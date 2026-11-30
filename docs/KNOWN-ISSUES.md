@@ -8,3 +8,5 @@
 ## Code health
 - Many core functions are wrapped by reassignment in later modules (`render` ×11, `applyIntent` ×6, `drawTokens`/`loadLib` ×5). Order of wrapping = module filename order; see `docs/MODULES.md`.
 - Browser tests `test/net/t_trap.js` and `t_trap2.js` are intermittent (sometimes time out or fail, sometimes pass), also on the version before the module split. Rerun before investigating; if one keeps failing, check whether it's a real trap bug.
+- **Storm Surge slowness** (reported in playtest: ~5 minutes): was one separate roll + animation per surging unit. Fixed: all surging units now roll in one burst (one animation, one log line per player); attacks outside battles show at most 6 hits one by one. Timing test: test/net/t_surgespeed.js. The earlier "breaks against large armies" report was this slowness; no wrong results were ever found.
+- **Bountiful Harvest paying too much** (reported in playtest): could not reproduce. The card pays 2g per region where every space is yours, which is stricter than normal income (income also counts shared spaces). Need an example: turn, regions held, gold before/after.

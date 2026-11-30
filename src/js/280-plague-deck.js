@@ -1580,6 +1580,10 @@ window.RealmDebug = function () {
       income: income,
       assistRolls: assistRolls,
       stormSurge: stormSurge,
+      rollBoxPos: rollBoxPos,
+      animBusy: function () {
+        return !!ABUSY || AQ.length > 0;
+      },
       attackSpace: attackSpace,
       tokClick: tokClick,
       legalDist: legalDist,

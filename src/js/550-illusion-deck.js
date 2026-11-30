@@ -699,6 +699,18 @@ function capDecor() {
 (function () {
   var db = doBuy;
   doBuy = function (id, k, z) {
+    if (G.ilgq && G.ilgq.length) {
+      G.ilgq = G.ilgq.filter(function (e) {
+        var gu = unitById(e.u);
+        return gu && !gu.dead;
+      });
+      if (
+        G.ilgq.some(function (e) {
+          return e.k === k;
+        })
+      )
+        return "Choose a disguise for your last new unit first (in the Illusion box), then buy more.";
+    }
     var n0 = G.units.length,
       r = db(id, k, z);
     if (r) return r;

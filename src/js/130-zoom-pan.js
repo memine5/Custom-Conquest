@@ -95,9 +95,14 @@ function cellUnder(ev) {
 }
 function tokDown(ev, at, o, d) {
   if (!G || !moveOn() || o !== acting || (ev.button !== undefined && ev.button > 0) || (fxSt && fxSt.pick)) return;
-  var us = G.units.filter(function (u) {
-    return u.at === at && u.owner === o && u.def === d && !u.dead && u.left > 0 && !u.on;
-  });
+  var here = G.units.filter(function (u) {
+      return u.at === at && u.owner === o && u.def === d && !u.dead && u.left > 0;
+    }),
+    us = here.filter(function (u) {
+      return !u.on;
+    });
+  /* a token made only of units aboard a transporter can be dragged too (that is how they disembark) */
+  if (!us.length) us = here;
   if (!us.length) return;
   DRAG = { sx: ev.clientX, sy: ev.clientY, at: at, o: o, d: d, us: us, on: false };
   window.addEventListener("pointermove", dragMove);

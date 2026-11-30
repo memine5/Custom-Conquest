@@ -2208,7 +2208,7 @@ function canStep(u) {
     u.left > 0 &&
     !u.dead &&
     u.stuck !== G.turn &&
-    !(xc() && inFight(u)) &&
+    !(!sbFree() && inFight(u) && u.cb !== G.turn) &&
     !(u.bt === G.turn - 1 && wellsAt(u.owner)) &&
     (PH[G.ph] === "Move" || (u.fl === G.turn && (u.flp === undefined || u.flp === G.ph) && !inFight(u)))
   );
@@ -2368,7 +2368,7 @@ function oocRun(at, lab, src, ic, fn) {
       if (ph) x.ph = ic || "\u2694\ufe0f";
       else {
         x.ic = ic || icon(src);
-        if (fa !== null && fa !== undefined) x.fa = fa;
+        if (x.fa === undefined && fa !== null && fa !== undefined) x.fa = fa;
       }
     };
   ctx.hx.forEach(dec);
@@ -2411,82 +2411,45 @@ function stormSurge(n, mo, moved, from) {
   var was = function (e) {
     return from !== undefined && cells[from] && (from === e.at || cells[e.at].nb.indexOf(from) >= 0);
   };
-  G.units
-    .filter(function (e) {
-      return (
-        e.owner !== mo &&
-        e.owner !== 9 &&
-        !allied(e.owner, mo) &&
-        !e.dead &&
-        (kw(e, "storm surge") || e.ssT === G.turn) &&
-        cells[e.at].nb.indexOf(n) >= 0 &&
-        cells[e.at].sea === cells[n].sea &&
-        !(was(e) && cells[from].sea === cells[e.at].sea)
-      );
+  var es = G.units.filter(function (e) {
+    return (
+      e.owner !== mo &&
+      e.owner !== 9 &&
+      !allied(e.owner, mo) &&
+      !e.dead &&
+      (kw(e, "storm surge") || e.ssT === G.turn) &&
+      cells[e.at].nb.indexOf(n) >= 0 &&
+      cells[e.at].sea === cells[n].sea &&
+      !(was(e) && cells[from].sea === cells[e.at].sea)
+    );
+  });
+  if (!es.length) return;
+  if (
+    !G.units.some(function (u) {
+      return u.at === n && u.owner === mo && !u.dead;
     })
-    .forEach(function (e) {
-      if (
-        !G.units.some(function (u) {
-          return u.at === n && u.owner === mo && !u.dead;
-        })
-      )
-        return;
-      var fb = { at: n, att: {}, round: 0, log: [], remote: {}, assist: {} },
-        r = rollSet(fb, [e]),
-        res;
-      oocRun(n, "Storm surge at " + cells[n].name, e, null, function (cx) {
-        fb.hx = cx.hx;
-        fb.rx = cx.rx;
-        res = applyHits(fb, r, mo);
-      });
-      rep(fb, "Storm surge at " + cells[n].name, r, res);
-      purge();
-      fb.log
-        .slice()
-        .reverse()
-        .forEach(function (l) {
-          log(l);
-        });
+  )
+    return;
+  /* every surging unit rolls in ONE burst (one set of dice, one animation), like a combat round */
+  var fb = { at: n, att: {}, round: 0, log: [], remote: {}, assist: {} },
+    r = rollSet(fb, es),
+    res;
+  oocRun(n, "Storm surge at " + cells[n].name, es[0], null, function (cx) {
+    fb.hx = cx.hx;
+    fb.rx = cx.rx;
+    res = applyHits(fb, r, mo);
+    /* each die is drawn beside the unit that rolled it */
+    cx.rx.forEach(function (x, i) {
+      if (r[i] && r[i].u && r[i].u.at !== n) x.fa = r[i].u.at;
     });
-  G.units
-    .filter(function (m) {
-      return (
-        m.owner !== mo &&
-        m.owner !== 9 &&
-        !allied(m.owner, mo) &&
-        !m.dead &&
-        hasKw(def(m.def), "the maelstrom") &&
-        cells[m.at].nb.indexOf(n) >= 0
-      );
-    })
-    .forEach(function (m) {
-      (moved || []).forEach(function (u) {
-        if (u.dead) return;
-        var r = 1 + Math.floor(Math.random() * 6),
-          h = r >= RULES.hit;
-        log(
-          F[m.owner].name +
-            "\u2019s Maelstrom rolls a d6 against " +
-            (def(u.def) ? def(u.def).name : "a unit") +
-            ": " +
-            r +
-            (h ? "* \u2192 hit" : ""),
-        );
-        if (h) {
-          var res = { kill: [], cap: [] };
-          oocRun(u.at, "Maelstrom at " + cells[u.at].name, m, null, function (cx) {
-            var oc = CTX;
-            CTX = cx;
-            try {
-              dealHit({ o: m.owner, u: m }, u, res, 2);
-            } finally {
-              CTX = oc;
-            }
-          });
-          if (res.kill.length) log("Destroyed: " + res.kill.join(", ") + ".");
-          purge();
-        }
-      });
+  });
+  rep(fb, "Storm surge at " + cells[n].name, r, res);
+  purge();
+  fb.log
+    .slice()
+    .reverse()
+    .forEach(function (l) {
+      log(l);
     });
 }
 function doMove(idm, n, seat) {
@@ -2494,7 +2457,16 @@ function doMove(idm, n, seat) {
   var btc = btCur();
   if (btc && btc.k !== seat) return F[btc.k].name + " is in Bullet time: wait until they end their move.";
   var r = computeReach(idm, seat);
-  if (!r || !(r.dist[n] > 0)) return "That move isn\u2019t possible.";
+  if (!r || !(r.dist[n] > 0)) {
+    if (
+      !sbFree() &&
+      G.units.some(function (u) {
+        return idm[u.id] && u.owner === seat && !u.dead && u.left > 0 && inFight(u) && u.cb !== G.turn;
+      })
+    )
+      return "Units in a battle can\u2019t move away. They can retreat after a combat round.";
+    return "That move isn\u2019t possible.";
+  }
   if (
     PH[G.ph] !== "Move" &&
     (cells[n].dungeon ||
