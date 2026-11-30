@@ -4,6 +4,7 @@ A digital, Conquest-of-Nerath-style board game for **Mitch** (who also designs D
 
 ## Working agreements (Mitch's standing preferences)
 - **Don't ask permission to publish/deploy changes — just update.** Reply briefly (what changed, one or two sentences). Mention a list only when it helps.
+- **Plan first.** Treat every message that asks for a change to the game as starting in plan mode (`/plan`): look at the code, write a short plain-language plan (what will change, what will look or play differently, how it will be checked), get Mitch's approval, and only then change anything. Questions and discussion don't need a plan. Explain things in plain, non-technical language.
 - **Once ALL the changes in a request are in (not after each individual change), refresh the preview artifact** so Mitch can play them before merging: `npm run build`, then `node scripts/make-preview.js <scratchpad>/custom-conquest-preview.html`, then publish that same file with the Artifact tool to https://claude.ai/artifact/CAXrD3g3aNbo8yQ6UTs1U7 (use `url` if working from a fresh session; keeps the link). The preview is solo/sandbox only (online play needs the GitHub Pages copy). Mention the link in the reply.
 - Don't code speculative features. When he says "not yet" (e.g. card ideas he is still designing), only discuss.
 - Ask for clarification only when the request is truly ambiguous or expensive to redo; otherwise pick the sensible reading and say which.
