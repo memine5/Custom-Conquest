@@ -1,0 +1,10 @@
+const {setup,toPh}=require('./harness');const CID=process.argv[2]||'blood-monstrous-transmutation';(async()=>{const S=await setup({lobby:async(H,Gp)=>{
+ const pick=async(p,v)=>p.evaluate((v)=>{const s=[...document.querySelectorAll('#lobby select')].filter(x=>!x.id&&!x.disabled&&[...x.options].some(o=>o.value===v));s.forEach(x=>{x.value=v;x.dispatchEvent(new Event('change',{bubbles:true}))});return s.length},v);
+ await pick(Gp,'fate');await Gp.waitForTimeout(400);await pick(H,'blood');await H.waitForTimeout(400)}});const {H,Gp,errs}=S;
+await toPh(S,'Move');
+await H.evaluate((c)=>{const D=window.RealmDebug();D.G.cards.hand[2].push(c);D.G.cards.hand[1].push(c);D.perform({a:'allycancel',to:3})},CID);await H.waitForTimeout(800);
+for(const [n,p] of [['g',Gp]]){
+ const r=await p.evaluate((c)=>{const cards=[...document.querySelectorAll('#handbar .hcard')];const d=cards[cards.length-1];d.dispatchEvent(new MouseEvent('mouseenter'));const b=[...d.querySelectorAll('button')].find(b=>/Play/.test(b.textContent));if(!b)return 'noplay '+d.textContent.slice(0,80)+' cls='+d.className;b.click();return 'clicked '+d.querySelector('b').textContent+' '+d.className+' dis='+b.disabled+' '+b.title},CID);console.log(r);
+ await p.waitForTimeout(2500);await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&b.textContent.trim()==='Confirm');b&&b.click()});for(let i=0;i<8;i++){await p.waitForTimeout(500);await H.screenshot({path:'ev_'+n+i+'.png'});if(i==3){console.log('csel',await H.evaluate(()=>JSON.stringify(window.RealmDebug().G.csel)));await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&b.textContent.trim()==='Cancel');b&&b.click()})}}console.log('csel',await H.evaluate(()=>JSON.stringify(window.RealmDebug().G.csel)));
+ console.log(await p.evaluate(()=>[document.getElementById('bhint')&&document.getElementById('bhint').textContent,document.body.className].join(' | ')));}
+console.log(errs.filter(e=>!/ERR_FAILED/.test(e)).slice(0,5));await S.b.close()})()

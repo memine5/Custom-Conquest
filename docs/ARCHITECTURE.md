@@ -1,0 +1,37 @@
+# Architecture
+
+## Shape of the code
+`src/realm-map.html`: head (d3 7.9 from cdnjs, CSS) → body markup → two `<script>` blocks → main script (lines ~948–5506) = one IIFE. It is organised as layered `/* ===== Section ===== */` banners (map generation, units/combat, phases, sandbox, treasure deck, one block per event deck, animations, map art, capital art, networking UI…). Later layers wrap earlier functions (see "Wrapper pattern"). New code goes just before `\ninitTurnUI();try{document.getElementById("sbmenu")`.
+
+## Wrapper pattern
+```js
+(function(){var r0=render;render=function(){r0.apply(this,arguments); /* extra drawing */}})();
+```
+Wrapped so far include: render, commit, snapshot, applyIntent, nextPhase, doMove, moveTo, startBattles, watchBattles, pickBar, drawTokens. Order of definition = order of wrapping, so a later wrapper sees the earlier wrapper's behaviour.
+
+## Turn structure
+`PH=["Setup","Draw","Move","Combat","Conquest","Reinforce","Income"]`. Simultaneous: each player locks in (`G.ready[seat]`); `checkReady` advances when all (human) seats are ready. Phases nobody can act in are auto-skipped. Sandbox mode (`G.sandbox`) removes costs/limits and shows a phase selector (hidden in normal games).
+
+### Combat = Prep + Strike
+`G.cs` is `"prep" | "strike" | null` (`csOn()`), `G.csT` a timer, `G.csn` counter.
+- **Prep**: play cards, declare early reinforce/retreat, see pending battles. Players must lock in to continue.
+- **Strike**: all battles play out automatically one after another (`strikeRun()`, `roundAuto(b)`). After each round a **retreat window** (`G.rwin={at,need,ok,t,rd}`, intent `rwgo`, UI `#rwbar`, positioned using `#map`'s bounding rect, top-middle of the map) lets a side retreat or fight on (`rwNeed(b)`, `rwSeat(o)`). Extended combat (`xc()`) is unchanged.
+- `ct` on a battle = creation turn, part of the animation key (`ANIMSEEN`) so finished battles don't replay on the Draw phase.
+
+### Movement
+- Drag/click units; `computeReach` (in `RealmSim()`) gives reachable spaces. Moves **step through every space of the route** (`doMove`/`moveTo`/`GLIDES`/`glideArrive(n)`), triggering each trap on the way; a dashed **path preview** is drawn while choosing. Boats/transporters: moving a unit onto a boat opens a boarding confirmation. `capOf` = transport capacity; `capPos` = capital position.
+- **Run Amok** (keyword): the *player chooses* the destination; battle starts immediately. `G.amokQ=[{o,at,ids,opts,d}]`, intent `amok`, unit flag `amkd` = already ran amok this turn; `amokCheck` runs in the commit wrapper only during Combat.
+
+## Networking
+PeerJS WebRTC, host-authoritative. `NET.role` = `host|guest|solo`. Guests `send` intents; host runs `perform(it)` = `applyIntent` + `commit` and broadcasts `snapshot(k)` per seat (redacting hidden info: other seats' hands choices, `C.omen`, `C.mso`…). `ctl(o)` = local player controls seat `o`. Test double: `test/net/fakepeer.js`. The online build adds `<script src=unpkg peerjs@1.5.4>` after the d3 script (done by `scripts/ship.sh`).
+
+## Cards
+- **Event decks** (library `RealmCards`, saved in localStorage `realm-cards2`): Blood, Greed, Nature, Momentum, Fate, Plague, Stars, Stone, Forge, Illusion (+ Chaos = 1 copy of every card, "No deck" = double treasure). Each has `FX["deck-card-slug"]=function(k,p){…return "" | "error msg"}` and `FXSPEC[...]` (target spec for click-on-map picking). Some cards open private pick bars (Omen: `C.omen[k]`, `omenpick`/`doOmenPick`; Master's Order: `C.mso[k]={es:[…]}`, `msopick`/`doMsoPick`). `NEWTXT[slug]` stores previous texts so saved libraries migrate when card text changes. Counterspell is a 5-second reaction window; Premonition window exists. Each deck has draw/discard animations, codex previews, lasting-effect visuals, hover highlights, and "cut-in" camera close-ups.
+- **Treasure deck** (50 passive cards, single global deck): `ensureTr()` → `G.tr={pile,hand[k]}`; helpers `trOn, tName, tText, tmax, tSync`; 1 drawn per Draw phase, hand max 4 (`tmax`), visible to all, sell for 5g.
+- Traps (Nature/Shadow): resolved per space while stepping (`watchTraps`).
+
+## Map & art
+Procedural map each game (landmass + inland lake + islands; land zones > sea zones; sea zones larger; capitals near edges, equidistant; each faction's heartland is its own biome; every biome unique colour; bonus = capture a whole biome; 5 brown dungeon spaces spread evenly). Drawing: `mapArt(svg,land,lab,defs)` with the `maRect` clip inset by `MAI=12` so spaces end at the map edge; capital city art v2 (shared with `docs/capital-evolutions.html`). Camera: wheel zoom + drag pan; `camBattle` and `BLAY` battle layout; pings by double-click.
+
+## Misc state shapes
+Units `{id,def,owner,at,hp,left,…}`; `G.units`, `G.gold[k]`, `G.cards={hand,th,…}`, `G.nid` next unit id, `G.sandbox`, `G.ready`. Dungeons: 1 guardian initially, +1 per clear; guardians have 1–3 dice d6–d20 and lose a die instead of HP; cooldown + hidden guardians until a hero attacks; rewards (gold/artifacts) on clear; cannot be captured. Animation queue: `AQ`/`runAnims`.
