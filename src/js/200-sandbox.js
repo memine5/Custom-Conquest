@@ -1,0 +1,3535 @@
+/* ===== Testing sandbox ===== */
+var SBGOLD = 999999;
+function startSandbox() {
+  NET.role = "solo";
+  NET.lobby = defaultLobby();
+  var L = NET.lobby;
+  L.cfg[3].off = true;
+  L.cfg[4].off = true;
+  L.mt = "isle";
+  var st = L.set;
+  st.autoskip = false;
+  st.w_cap = false;
+  st.elites = true;
+  st.army = { fighter: 2 };
+  fresh(0, "isle");
+  SBSTART = 1;
+  for (var sbk = 1; sbk <= 4; sbk++) L.cfg[sbk].rd = true;
+  try {
+    startLobby();
+  } finally {
+    SBSTART = 0;
+  }
+  G.sandbox = true;
+  delete G.intro;
+  G.ph = SBPH;
+  G.turn = 1;
+  sandboxTick();
+  log(
+    "Testing sandbox: unlimited gold, and every event card, Treasure and unit is available under Sandbox tools. Switch kingdoms with the selector at the top.",
+  );
+  camSet(homeVB());
+  render();
+  save();
+}
+function sandGold() {
+  if (G && G.sandbox)
+    actSeats().forEach(function (k) {
+      G.gold[k] = SBGOLD;
+    });
+}
+function sbCards() {
+  var seen = {},
+    out = [];
+  ((LIB && LIB.cards) || []).forEach(function (c) {
+    if (!c || seen[c.id]) return;
+    seen[c.id] = 1;
+    out.push(c);
+  });
+  out.sort(function (a, b) {
+    var da = deckById(a.deck),
+      db = deckById(b.deck);
+    return ((da ? da.name : "") + a.name).localeCompare((db ? db.name : "") + b.name);
+  });
+  return out;
+}
+function sbTreasures() {
+  var out = [];
+  TDEF.forEach(function (c) {
+    if (!c.x) {
+      out.push({ k: c.k });
+      return;
+    }
+    roster().forEach(function (d) {
+      if (tEligible(c, d)) out.push({ k: c.k, x: d.id });
+    });
+  });
+  return out;
+}
+function doSandbox(k, it) {
+  if (!G.sandbox) return "Only in the testing sandbox.";
+  var C = ensureCards();
+  if (it.a === "sbcard") {
+    var c = cardById(String(it.id));
+    if (!c) return "Pick a card.";
+    C.hand[k].push(c.id);
+    log(F[k].name + " takes " + c.name + " (sandbox).");
+    return "";
+  }
+  if (it.a === "sbtr") {
+    var T = ensureTr(),
+      key = String(it.k),
+      x = it.x ? String(it.x) : undefined,
+      i = T.pile.findIndex(function (e) {
+        return e && e.k === key && e.x === x;
+      }),
+      e = i >= 0 ? T.pile.splice(i, 1)[0] : null;
+    if (!e) {
+      var held = false;
+      [1, 2, 3, 4].forEach(function (q) {
+        (T.hand[q] || []).forEach(function (h, j) {
+          if (!held && h.k === key && h.x === x) {
+            held = true;
+            e = T.hand[q].splice(j, 1)[0];
+          }
+        });
+      });
+    }
+    if (!e) e = { k: key, x: x };
+    if (!tdef(key)) return "Pick a Treasure.";
+    T.hand[k].push(e);
+    tSync();
+    log(F[k].name + " takes " + tName(e) + " (sandbox).");
+    return "";
+  }
+  if (it.a === "sbspawn") {
+    var at = +it.at,
+      d = def(String(it.def)),
+      o = +it.o,
+      n = Math.max(1, Math.min(20, +it.n || 1));
+    if (!cells[at]) return "Select a space on the map first.";
+    if (!d) return "Pick a unit.";
+    if (!(o >= 1 && o <= 4) || isOff(o)) return "Pick a kingdom.";
+    for (var i2 = 0; i2 < n; i2++) addUnit(d.id, o, at);
+    log(
+      n + " " + d.name + (n === 1 ? "" : "s") + " spawned for " + F[o].name + " at " + cells[at].name + " (sandbox).",
+    );
+    return "";
+  }
+  if (it.a === "sbclear") {
+    var at2 = +it.at;
+    if (!cells[at2]) return "Select a space on the map first.";
+    var before = G.units.length;
+    G.units = G.units.filter(function (u) {
+      return u.at !== at2 || u.def === "castle";
+    });
+    log(before - G.units.length + " units removed from " + cells[at2].name + " (sandbox).");
+    return "";
+  }
+  if (it.a === "sbround") {
+    G.turn++;
+    revertTransforms();
+    expireSummons();
+    G.units.forEach(function (u) {
+      u.moved = false;
+    });
+    log("New round " + G.turn + ": once-per-round abilities and card limits reset (sandbox).");
+    return "";
+  }
+  if (it.a === "sbheal") {
+    G.units.forEach(function (u) {
+      if (u.dice) {
+        u.dice = u.full ? u.full.slice() : u.dice;
+        u.hp = u.dice.length;
+        return;
+      }
+      var d = def(u.def);
+      if (d) u.hp = (u.fhp ? foBaseHp(u) : Math.min(d.hp, u.mhp || d.hp)) + (u.tb || 0);
+    });
+    log("Every unit is healed (sandbox).");
+    return "";
+  }
+  if (it.a === "sbown") {
+    var at3 = +it.at,
+      o3 = +it.o;
+    if (!cells[at3] || cells[at3].sea || cells[at3].dungeon) return "Select a land space first.";
+    cells[at3].owner = o3;
+    log(cells[at3].name + " given to " + (o3 ? F[o3].name : "no one") + " (sandbox).");
+    return "";
+  }
+  return "Unknown sandbox action.";
+}
+function homeVB() {
+  if (!(G && G.sandbox)) return [0, 0, W, H];
+  var x0 = 1e9,
+    y0 = 1e9,
+    x1 = -1e9,
+    y1 = -1e9;
+  cells.forEach(function (c) {
+    if (c.sea) return;
+    c.sites.forEach(function (si) {
+      var p = PTS ? PTS[si] : c.p;
+      if (!p) return;
+      x0 = Math.min(x0, p[0]);
+      y0 = Math.min(y0, p[1]);
+      x1 = Math.max(x1, p[0]);
+      y1 = Math.max(y1, p[1]);
+    });
+  });
+  if (x0 > x1) return [0, 0, W, H];
+  x0 -= 70;
+  y0 -= 60;
+  x1 += 70;
+  y1 += 60;
+  var w = x1 - x0,
+    h = y1 - y0;
+  if (w / h > W / H) h = (w * H) / W;
+  else w = (h * W) / H;
+  var cx = (x0 + x1) / 2,
+    cy = (y0 + y1) / 2;
+  w = Math.min(W, w);
+  h = Math.min(H, h);
+  return [Math.max(0, Math.min(W - w, cx - w / 2)), Math.max(0, Math.min(H - h, cy - h / 2)), w, h];
+}
+function renderSandbox() {
+  var B = document.getElementById("sbox");
+  if (!B) return;
+  var on = !!(G && G.sandbox);
+  B.hidden = !on;
+  if (!on) return;
+  var body = document.getElementById("sbox-body");
+  if (!body.getAttribute("data-built")) {
+    body.setAttribute("data-built", "1");
+    body.innerHTML = "";
+    function row(label) {
+      var r = mk("div", null, "sbrow");
+      if (label) {
+        var l = mk("span", label, "hint2");
+        l.style.width = "100%";
+        r.appendChild(l);
+      }
+      body.appendChild(r);
+      return r;
+    }
+    function btn(t, fn) {
+      var b = mk("button", t);
+      b.type = "button";
+      b.addEventListener("click", function () {
+        var e = fn();
+        if (e) {
+          bmsg = e;
+          logs.unshift("⚠ " + e);
+        }
+        render();
+      });
+      return b;
+    }
+    body.appendChild(
+      mk(
+        "p",
+        "Unlimited gold for both kingdoms. Switch kingdoms with the selector at the top. Cards, Treasure and units go to the kingdom you are playing.",
+        "hint2",
+      ),
+    );
+    var r1 = row("Event cards (hover for details, click to add to your hand)"),
+      fq = document.createElement("input");
+    fq.type = "search";
+    fq.placeholder = "Filter cards\u2026";
+    fq.style.cssText = "flex:1;min-width:0";
+    r1.appendChild(fq);
+    var lst = mk("div", null);
+    lst.id = "sb-cards";
+    lst.style.cssText = "max-height:230px;overflow:auto;border:1px solid var(--line);width:100%";
+    r1.appendChild(lst);
+    function fillCards() {
+      lst.innerHTML = "";
+      var q = fq.value.toLowerCase();
+      sbCards().forEach(function (c) {
+        var d = deckById(c.deck);
+        if (q && (c.name + " " + c.text + " " + (d ? d.name : "")).toLowerCase().indexOf(q) < 0) return;
+        var it = document.createElement("button");
+        it.type = "button";
+        it.setAttribute("data-card", c.id);
+        it.style.cssText =
+          "display:flex;width:100%;justify-content:space-between;gap:8px;border:0;border-bottom:1px solid var(--line);min-height:30px;padding:4px 8px;text-align:left";
+        it.appendChild(mk("span", c.name));
+        var sm = mk("span", (d ? d.name + " \u00b7 " : "") + (c.phase || "Any"), "hint2");
+        sm.style.whiteSpace = "nowrap";
+        sm.style.fontSize = ".75rem";
+        sm.style.flex = "none";
+        it.style.paddingRight = "14px";
+        it.style.boxSizing = "border-box";
+        it.appendChild(sm);
+        it.addEventListener("click", function () {
+          var e = perform({ a: "sbcard", id: c.id });
+          if (e) {
+            bmsg = e;
+            logs.unshift("\u26a0 " + e);
+          }
+          render();
+        });
+        lst.appendChild(it);
+      });
+    }
+    fq.addEventListener("input", fillCards);
+    fillCards();
+    var r2 = row("Treasure"),
+      ts = document.createElement("select");
+    ts.id = "sb-tr";
+    sbTreasures().forEach(function (e) {
+      var o = document.createElement("option");
+      o.value = e.k + "|" + (e.x || "");
+      o.textContent = tName(e) + ": " + tText(e);
+      ts.appendChild(o);
+    });
+    r2.appendChild(ts);
+    r2.appendChild(
+      btn("Add", function () {
+        var v = ts.value.split("|");
+        return perform({ a: "sbtr", k: v[0], x: v[1] || "" });
+      }),
+    );
+    var r3 = row("Spawn units on the selected space"),
+      us = document.createElement("select");
+    us.id = "sb-unit";
+    us.style.flex = "1 1 100%";
+    roster().forEach(function (d) {
+      if (d.id === "guardian") return;
+      var o = document.createElement("option");
+      o.value = d.id;
+      o.textContent = (d.icon || "") + " " + d.name + (d.elite ? " (elite)" : "");
+      us.appendChild(o);
+    });
+    var os = document.createElement("select");
+    os.id = "sb-own";
+    os.style.flex = "1 1 120px";
+    [1, 2].forEach(function (q) {
+      var o = document.createElement("option");
+      o.value = q;
+      o.textContent = F[q].name;
+      os.appendChild(o);
+    });
+    var ns = document.createElement("input");
+    ns.type = "number";
+    ns.min = 1;
+    ns.max = 20;
+    ns.value = 1;
+    ns.style.width = "56px";
+    ns.setAttribute("aria-label", "How many");
+    r3.appendChild(us);
+    r3.appendChild(os);
+    r3.appendChild(ns);
+    r3.appendChild(
+      btn("Spawn", function () {
+        return perform({ a: "sbspawn", def: us.value, o: +os.value, n: +ns.value, at: sel });
+      }),
+    );
+    var r5 = row("Rounds and health");
+    r5.appendChild(
+      btn("New round", function () {
+        return perform({ a: "sbround" });
+      }),
+    );
+    r5.appendChild(
+      btn("Heal all units", function () {
+        return perform({ a: "sbheal" });
+      }),
+    );
+    var r4 = row("Selected space");
+    r4.appendChild(
+      btn("Remove units", function () {
+        return perform({ a: "sbclear", at: sel });
+      }),
+    );
+    [0, 1, 2].forEach(function (q) {
+      r4.appendChild(
+        btn(q ? "Give to " + F[q].name.split(" ").pop() : "Make neutral", function () {
+          return perform({ a: "sbown", at: sel, o: q });
+        }),
+      );
+    });
+  }
+  var os2 = document.getElementById("sb-own");
+  if (os2 && !os2.getAttribute("data-k")) {
+    os2.value = String(acting);
+  }
+}
+function startLobby() {
+  var L = NET.lobby;
+  if (!L || NET.role === "guest") return;
+  var npend = [];
+  for (var k = 1; k <= 4; k++) if (!L.cfg[k].off && !L.cfg[k].rd) npend.push(L.cfg[k].kn || DEFN[k]);
+  if (npend.length) {
+    $g("l-status").textContent = "Waiting for " + npend.join(", ") + " to lock in.";
+    return;
+  }
+  var a = [null];
+  for (var k2 = 1; k2 <= 4; k2++) a.push({ n: L.cfg[k2].kn || DEFN[k2], ci: L.cfg[k2].col });
+  applyFac(a);
+  G.off = [0, false, false, false, false];
+  for (var ok2 = 2; ok2 <= 4; ok2++)
+    if (L.cfg[ok2].off && !seatTaken(ok2)) {
+      G.off[ok2] = true;
+      (function (o2) {
+        G.units = G.units.filter(function (u) {
+          return u.owner !== o2;
+        });
+        cells.forEach(function (c) {
+          if (c.owner === o2) c.owner = 0;
+          if (c.cap === o2) c.cap = 0;
+        });
+        G.gold[o2] = 0;
+      })(ok2);
+    }
+  if (L.set && L.set.expand) expandHomelands(G.off);
+  giveArmy(L.set && L.set.army, L.set && L.set.spread);
+  if (L.set && L.set.gold != null) {
+    var sg0 = Math.max(0, Math.min(999, +L.set.gold || 0));
+    for (var kg = 1; kg <= 4; kg++) if (!G.off[kg]) G.gold[kg] = sg0;
+  }
+  if (L.set && ((L.set.gold != null && +L.set.gold !== RULES.startGold) || (L.set.elites !== false && L.set.art > 0)))
+    log(
+      "Starting treasury: " +
+        (L.set.gold != null ? +L.set.gold : RULES.startGold) +
+        " gold" +
+        (L.set.elites !== false && L.set.art > 0
+          ? " and " + L.set.art + " artifact" + (+L.set.art === 1 ? "" : "s")
+          : "") +
+        " each.",
+    );
+  for (var k3 = 1; k3 <= 4; k3++) if (!(L.set && L.set.nocards) && !G.off[k3]) doDeck(k3, L.cfg[k3].dk || "none");
+  G.elites = !L.set || L.set.elites !== false;
+  G.dtreas = !!(L.set && L.set.dtreas);
+  G.xcombat = !!(L.set && L.set.xcombat);
+  if (G.elites && L.set && L.set.art > 0) {
+    G.art = G.art || [0, 0, 0, 0, 0];
+    for (var ka = 1; ka <= 4; ka++) if (!G.off[ka]) G.art[ka] = Math.min(20, +L.set.art);
+  }
+  G.hideUnits = !!(L.set && L.set.fogu);
+  G.noCards = !!(L.set && L.set.nocards);
+  G.autoSkip = !(L.set && L.set.autoskip === false);
+  G.win = winInit(L.set);
+  G.mode = modeById(L.set && L.set.mode).k;
+  if (modeById(G.mode).init) modeById(G.mode).init(G);
+  G.fogOn = !!(L.set && L.set.fog);
+  if (G.fogOn) {
+    G.fog = { rev: [null, {}, {}, {}, {}] };
+    updateFog();
+  }
+  try {
+    if (!SBSTART) G.intro = introData(L);
+  } catch (e) {}
+  NET.lobby = null;
+  acting = 1;
+  log(
+    "The game begins. " +
+      [1, 2, 3, 4]
+        .map(function (q) {
+          return F[q].name;
+        })
+        .join(", ") +
+      " take the field.",
+  );
+  showScreen("game");
+  showTab("zone");
+  commit();
+}
+function leaveToMenu() {
+  try {
+    NET.peer && NET.peer.destroy();
+  } catch (e) {}
+  try {
+    location.hash = "";
+  } catch (e) {}
+  location.reload();
+}
+function syncScreen() {
+  if (NET.role !== "guest") return;
+  if (NET.lobby) {
+    if (UI.screen !== "lobby") showScreen("lobby");
+    else renderLobby();
+  } else if (UI.screen !== "game") showScreen("game");
+}
+function fixChaos() {
+  LIB.decks.forEach(function (d) {
+    if (d.id === "chaos" && d.kind === "chaos") d.tagline = "One of every card";
+  });
+}
+var HOWTO = [
+  [
+    "The goal",
+    "<p>Up to four kingdoms fight over a shared map. You win by meeting one of the <b>win conditions</b> chosen in the lobby. The default is <b>Capital capture</b>: hold every capital on the map at once. Other options are <b>Domination</b> (hold a set share of all land), <b>King of the hill</b> (hold the flag space for a set number of turns in total) and <b>Turn limit</b> (whoever holds the most spaces when the last turn ends).</p>",
+  ],
+  [
+    "Starting a game",
+    "<ul><li><b>Play on this screen</b>: everyone shares one device and takes turns. Switch kingdoms with the selector at the top right.</li><li><b>Host a game</b>: opens an online room. Share the room code or invite link, and friends join from their own devices.</li><li><b>Testing sandbox</b>: a small practice island with unlimited gold and every card, with no turns.</li></ul><p>In the <b>lobby</b>, each player names their kingdom and picks a colour and an event deck (or No deck, the default, to hold up to 8 Treasure instead). The host picks the map type and size, and can change the rules under <b>Game mode → Rules &amp; setup</b>: modifiers, win conditions, starting army and starting treasury.</p>",
+  ],
+  [
+    "Your kingdom",
+    "<p>Each kingdom starts with a <b>capital</b> (♛) and a ring of <b>heartland</b> spaces around it, plus a castle and a starting army. In <b>Setup</b>, spend your starting gold on more units. Buying happens at your castles: select a castle space, then click a unit to buy it. If you have only one castle, bought units go there automatically.</p>",
+  ],
+  [
+    "A turn",
+    "<p>Every turn runs through the same phases, shown along the top bar. Press <b>Next</b> to move on. Online, every player presses Ready. Phases where nobody can do anything are skipped automatically.</p><ol><li><b>Draw</b>: everyone draws an event card (and Treasure). Play any Draw-phase cards. Once per round, at any time, you may also discard one card from your hand.</li><li><b>Move</b>: drag a unit token onto a highlighted space. To move only some units, click their space and pick who goes first. Drag land units onto your own ship to board it. Moving into an enemy space stops your units there and starts a battle.</li><li><b>Combat</b>: every space holding enemies becomes a battle (see below).</li><li><b>Conquest</b>: any space holding only your units becomes yours. Heroes inside cleared dungeons collect their reward.</li><li><b>Reinforce</b>: buy new units at your castles, and promote a unit to an elite if you can.</li><li><b>Income</b>: collect gold. Everyone gets 10g, plus the bonus for each whole region they hold.</li></ol>",
+  ],
+  [
+    "Combat",
+    "<p>Battles are fought in rounds. Each round has two steps:</p><ol><li><b>First strike</b>: units with First strike roll and deal their hits first.</li><li><b>Main attack</b>: every other unit rolls.</li></ol><p>Each unit rolls its dice. Every die showing <b>6 or more</b> is a hit. Hits must go to the <b>lowest-level</b> enemy units first (target priority). When a hit could land on more than one kind of unit, the attacking player clicks which one it hits. Between rounds you can <b>retreat</b> to a safe neighbouring space or <b>call in reinforcements</b> from nearby. A battle ends when only one side is left. <b>Auto-resolve</b> plays out every remaining battle for you.</p>",
+  ],
+  [
+    "Units",
+    "<p>Every unit has a <b>cost</b>, <b>hit points</b>, <b>move</b>, <b>damage dice</b> and a <b>level</b> (its place in target priority), plus keywords that give it special rules. Open <b>Reinforce → View units</b> during a game to see them all, and check the Glossary for what each keyword does.</p><ul><li><b>Heroes</b> (fighters and wizards) are the only units that can enter dungeons.</li><li><b>Warships</b> carry units across the sea. Units with <b>Flying</b> can pass over enemies.</li><li><b>Elites</b>: with the Elites modifier on, spend an <b>artifact</b> plus 50g in the Reinforce phase to promote a unit to its powerful elite version. You can have one elite on the board at a time.</li></ul>",
+  ],
+  [
+    "Regions and income",
+    "<p>The map is split into <b>regions</b>. The number on a region (like <b>+5</b>) is the bonus gold you earn each Income phase while you hold <b>every space</b> in it. Your heartland is worth +10. Capturing whole regions is the main way to grow your income.</p>",
+  ],
+  [
+    "Dungeons",
+    "<p>Dungeons (❓) hold <b>guardians</b>. Only heroes can enter. Beat every guardian and the dungeon is cleared at Conquest: your heroes collect gold (or a Treasure card, with the Dungeon treasure modifier), sometimes an artifact, and are pushed back out. The dungeon then refills with more guardians.</p>",
+  ],
+  [
+    "Cards",
+    "<ul><li><b>Event cards</b> come from the deck you picked. Each is played in a particular phase (or any phase). Some ask you to pick targets on the map; the card shows where your hand bar sits until you confirm. Everyone sees a popup of the card you play.</li><li><b>Traps</b> are hidden cards placed on spaces next to your own. They go off when an enemy moves in.</li><li><b>Capitals grow</b> as your kingdom prospers: the more spaces, income and gold you have, the bigger your capital gets, at most one step every 5 turns. It goes from a castle to a town, which spreads into nearby spaces and gains a palisade, then a greater castle, a city, stone walls and finally a grand citadel. This is just for show and has no effect on play.</li><li><b>Hidden units</b> stay hidden, even while they move, until they are in or next to a space with enemy units, unless a card says otherwise.</li><li><b>Treasure</b> cards give lasting bonuses while you hold them. Sell one for 5g at any time.</li><li><b>Premonition</b>: after another player plays a card, a short window lets anyone holding Premonition cancel it.</li></ul>",
+  ],
+  [
+    "Playing with others",
+    "<ul><li><b>Messages</b>: in online games, the Players tab lets you privately message any kingdom. (The Players tab only appears in online games.)</li><li><b>Alliances</b>: propose one from <b>Other players</b> in the Game tab, and both sides must agree. Allies can pass through and share each other’s spaces, fight battles together, and show each other hidden units and traps. Shared spaces count as owned by both, and become unclaimed if the alliance breaks. You can break an alliance at any time, or betray your ally by attacking their space; the attack is only revealed when combat starts.</li></ul>",
+  ],
+  [
+    "Tips",
+    "<ul><li>Click any space to see who owns it, its units, and any traps you know about.</li><li>Hover a unit, keyword or card name for details.</li><li>Use the Testing sandbox to try out units and cards before a real game.</li></ul>",
+  ],
+];
+var GTERMS = [
+  [
+    "Alliance",
+    "An agreement between two kingdoms. Allies pass through and share each other’s spaces and fight battles together.",
+  ],
+  [
+    "Artifact",
+    "Needed, along with 50g, to promote a unit to an elite. Sometimes found in dungeons, or given as starting treasury.",
+  ],
+  ["Auto-resolve", "Fights out every remaining battle automatically. Hit targets are chosen for you."],
+  ["Battle", "A fight in a space holding enemy units. Fought in rounds until only one side is left."],
+  ["Betrayal", "Attacking an ally’s space. It stays secret until combat starts, then the alliance breaks."],
+  ["Capital", "A kingdom’s starting space, marked ♛. Holding every capital wins under Capital capture."],
+  ["Castle", "Where you buy new units. Bought units appear on the castle’s space, and warships on the sea next to it."],
+  [
+    "Premonition window",
+    "A few seconds after a card is played, during which anyone holding Premonition can cancel it.",
+  ],
+  ["Domination", "Win condition: hold the set share of all land on the map."],
+  [
+    "Dungeon",
+    "A special space only heroes can enter. Clearing it gives gold (or Treasure), and sometimes an artifact.",
+  ],
+  [
+    "Elite",
+    "A powerful upgraded version of a unit. Promote one with an artifact and 50g. Only one elite per kingdom at a time.",
+  ],
+  ["Event card", "A card from your chosen deck, played in the phase printed on it."],
+  ["Extended combat", "Modifier: each battle fights only one round per turn, carrying on across turns."],
+  [
+    "First strike",
+    "The first step of each combat round. Units with First strike deal their hits before anyone else rolls.",
+  ],
+  ["Guardian", "A neutral defender inside a dungeon. Rolls its own dice and fights any hero that enters."],
+  ["Heartland", "Your home region around your capital. Worth +10 gold per turn while you hold all of it."],
+  ["Hero", "A unit that can enter dungeons (fighters, wizards and their elites)."],
+  ["Hit", "A die that shows 6 or more. Each hit removes one hit point from an enemy unit."],
+  ["Income", "Gold collected each Income phase: 10g base, plus each whole region you hold, plus any Treasure bonuses."],
+  ["King of the hill", "Win condition: hold the flag space (⚑) for a set number of turns in total."],
+  ["Level", "A unit’s place in target priority. Hits must go to the lowest-level enemy units first."],
+  ["Main attack", "The second step of each combat round, when every unit without First strike rolls."],
+  ["Map code", "A short code for the current map. Paste it in the lobby to play the same map again."],
+  ["Region", "A group of spaces sharing a colour. Hold them all to earn the region’s bonus gold each turn."],
+  ["Retreat", "Pull your units out of a battle into a neighbouring safe space. The enemy may get a free attack."],
+  ["Shared space", "A space held by two allies at once, outlined half in each colour. Counts as owned by both."],
+  ["Starting treasury", "The gold and artifacts every kingdom starts with, set in the lobby."],
+  ["Target priority", "The rule that hits must go to the lowest-level enemies first. Some keywords bend it."],
+  ["Treasure", "Cards that give lasting bonuses while held. Sell one for 5g at any time."],
+  ["Turn limit", "Win condition: whoever holds the most spaces when the last turn ends wins."],
+];
+var CODEXSUB = "how";
+function codexDraw(B) {
+  var body = mk("div", null, "cxbody");
+  B.appendChild(body);
+  if (CODEXSUB === "units") {
+    var all = roster().filter(function (d) {
+        return d.id !== "fort";
+      }),
+      base = all.filter(function (d) {
+        return !d.elite;
+      }),
+      el = all.filter(function (d) {
+        return d.elite;
+      });
+    body.appendChild(
+      mk(
+        "p",
+        "Every unit in the game. Elites (shown with their base unit) need the Elites modifier and are promoted with an artifact and 50g.",
+        "hint",
+      ),
+    );
+    var card = function (d, isEl) {
+      var c = mk("div", null, "cxu" + (isEl ? " el" : ""));
+      var h = mk("div", null, "cxuh");
+      h.appendChild(mk("span", d.icon || icon({ def: d.id }), "cxic"));
+      var nm = mk("div");
+      nm.appendChild(mk("b", d.name));
+      nm.appendChild(mk("span", (isEl ? "Elite · " : "") + (d.role || ""), "cxrole"));
+      h.appendChild(nm);
+      c.appendChild(h);
+      var st = mk("div", null, "cxst");
+      [
+        ["Cost", (d.cost || 0) + "g"],
+        ["HP", d.hp],
+        ["Move", d.move],
+        ["Damage", d.dmg],
+        ["Level", d.lvl],
+      ].forEach(function (x) {
+        var e = mk("div");
+        e.appendChild(mk("span", x[0]));
+        e.appendChild(mk("b", String(x[1])));
+        st.appendChild(e);
+      });
+      c.appendChild(st);
+      var kl = mk("ul", null, "cxkw");
+      (d.kw || []).forEach(function (k) {
+        if (/^D\d+$/.test(k.n) || /^durable$/i.test(k.n)) return;
+        var li = document.createElement("li");
+        li.appendChild(mk("b", k.n));
+        if (k.d) li.appendChild(document.createTextNode(": " + k.d));
+        kl.appendChild(li);
+      });
+      if (kl.children.length) c.appendChild(kl);
+      return c;
+    };
+    var grid = mk("div", null, "cxgrid");
+    base.forEach(function (d) {
+      grid.appendChild(card(d, false));
+      el.filter(function (e) {
+        return e.base === d.id;
+      }).forEach(function (e) {
+        grid.appendChild(card(e, true));
+      });
+    });
+    el.filter(function (e) {
+      return !base.some(function (d) {
+        return d.id === e.base;
+      });
+    }).forEach(function (e) {
+      grid.appendChild(card(e, true));
+    });
+    body.appendChild(grid);
+    return;
+  }
+  if (CODEXSUB === "decks") {
+    var inG = !!(G && UI && UI.screen === "game" && !G.sandbox),
+      myK = NET.role === "guest" ? NET.seat : acting,
+      myD = inG && G.cards && G.cards.deck ? G.cards.deck[myK] : null;
+    var dl = LIB.decks || [];
+    if (inG) {
+      dl = dl.filter(function (d) {
+        return d.id === myD;
+      });
+      body.appendChild(
+        mk(
+          "p",
+          G.noCards
+            ? "Event cards are turned off in this game."
+            : dl.length
+              ? F[myK].name +
+                "’s deck. Every card says which phase it’s played in, and the × number is how many copies are in the deck."
+              : F[myK].name + " hasn’t picked a deck yet.",
+          "hint",
+        ),
+      );
+    } else
+      body.appendChild(
+        mk(
+          "p",
+          "Each kingdom picks one event deck in the lobby. Every card says which phase it’s played in, and the × number is how many copies are in the deck.",
+          "hint",
+        ),
+      );
+    dl.forEach(function (d) {
+      var cs = (LIB.cards || []).filter(function (c) {
+        return c.deck === d.id;
+      });
+      if (d.kind === "chaos" && inG)
+        cs = (LIB.cards || []).map(function (c) {
+          var o = {};
+          for (var q in c) o[q] = c[q];
+          o.amount = 1;
+          return o;
+        });
+      var det = document.createElement("details");
+      det.className = "cxdeck";
+      det.dataset.dk = d.kind === "chaos" ? "chaos" : d.id;
+      if (d.color) det.style.setProperty("--dc", d.color);
+      if (inG) det.open = true;
+      det.style.borderColor = d.color || "";
+      if (deckGrad(d)) {
+        det.style.borderImage = deckGrad(d) + " 1";
+      }
+      var sm = document.createElement("summary");
+      var dot = mk("span", null, "cpsw");
+      dot.style.background = deckBg(d);
+      sm.appendChild(dot);
+      sm.appendChild(mk("b", d.name));
+      var n = cs.reduce(function (a, c) {
+        return a + (c.amount || 1);
+      }, 0);
+      sm.appendChild(
+        mk(
+          "span",
+          d.kind === "chaos" ? "one of every card" : d.kind === "none" ? "no event cards" : n + " cards",
+          "cxrole",
+        ),
+      );
+      det.appendChild(sm);
+      if (d.tagline) det.appendChild(mk("p", d.tagline, "cxtag"));
+      if (d.kind === "none")
+        det.appendChild(mk("p", "You draw no event cards, but can hold up to 8 Treasure cards instead of 4.", "hint"));
+      else if (d.kind === "chaos")
+        det.appendChild(mk("p", "A deck made of one copy of every event card from every other deck.", "hint"));
+      var ph = ["Draw", "Move", "Combat", "Conquest", "Reinforce", "Income", "Any"];
+      cs.slice()
+        .sort(function (a, b) {
+          return ph.indexOf(a.phase) - ph.indexOf(b.phase) || a.name.localeCompare(b.name);
+        })
+        .forEach(function (c) {
+          var r = mk("div", null, "cxcard");
+          var h = mk("div", null, "hpth");
+          h.appendChild(mk("b", c.name + ((c.amount || 1) > 1 ? " ×" + c.amount : "")));
+          h.appendChild(mk("span", (c.phase || "Any") + " phase", "hpkind"));
+          r.appendChild(h);
+          r.appendChild(mk("p", c.text || ""));
+          if (cardFlav(c)) r.appendChild(mk("p", cardFlav(c), "cxflv"));
+          try {
+            var pvw = cardPreview(c.id);
+            if (pvw) r.appendChild(pvw);
+          } catch (e) {}
+          det.appendChild(r);
+        });
+      body.appendChild(det);
+    });
+    return;
+  }
+  body.appendChild(
+    mk(
+      "p",
+      "Treasure cards come from one shared deck: during the Draw phase, if your event card hand is already full you draw a Treasure instead (or win them from dungeons with the Dungeon treasure modifier). They work for as long as you hold them, and can be sold for 5g. You can hold 4 at a time, or 8 with No deck.",
+      "hint",
+    ),
+  );
+  TDEF.forEach(function (c) {
+    var r = mk("div", null, "cxcard");
+    var h = mk("div", null, "hpth");
+    h.appendChild(mk("b", c.n));
+    var units = c.x
+      ? roster().filter(function (d) {
+          return tEligible(c, d);
+        })
+      : [];
+    h.appendChild(mk("span", c.x ? units.length + " cards, one per unit" : "1 card", "hpkind"));
+    r.appendChild(h);
+    r.appendChild(mk("p", c.x ? c.t.replace("Xs", "[unit]s") : c.t));
+    if (c.x && units.length)
+      r.appendChild(
+        mk(
+          "p",
+          "Comes in: " +
+            units
+              .map(function (d) {
+                return (d.icon || "") + " " + d.name;
+              })
+              .join(", "),
+          "hint",
+        ),
+      );
+    body.appendChild(r);
+  });
+}
+
+function helpOpen(which) {
+  var ov = document.getElementById("helpov");
+  if (!ov) {
+    ov = document.createElement("div");
+    ov.id = "helpov";
+    ov.className = "ov";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.setAttribute("aria-labelledby", "help-h");
+    ov.innerHTML =
+      '<div class="hpnl"><div class="hphd"><h2 id="help-h" class="cxtitle">📜 Codex</h2><button type="button" id="hp-x" aria-label="Close">✕</button></div><div class="hptabs" role="tablist" aria-label="Codex sections"><button type="button" role="tab" data-cx="how">📖 How to play</button><button type="button" role="tab" data-cx="gl">📚 Glossary</button><button type="button" role="tab" data-cx="units">⚔️ Units</button><button type="button" role="tab" data-cx="decks">🃏 Decks</button><button type="button" role="tab" data-cx="treasure">💰 Treasure</button></div><div id="hp-body"></div></div>';
+    document.body.appendChild(ov);
+    document.getElementById("hp-x").addEventListener("click", helpClose);
+    Array.prototype.forEach.call(ov.querySelectorAll("[data-cx]"), function (b) {
+      b.addEventListener("click", function () {
+        helpShow(b.getAttribute("data-cx"));
+      });
+    });
+    ov.addEventListener("click", function (e) {
+      if (e.target === ov) helpClose();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !ov.hidden) helpClose();
+    });
+  }
+  ov.hidden = false;
+  var dk = ov.querySelector("[data-cx=decks]");
+  if (dk) dk.textContent = G && UI && UI.screen === "game" && !G.sandbox ? "🃏 Your deck" : "🃏 Decks";
+  helpShow(which);
+  document.getElementById("hp-x").focus();
+}
+function helpClose() {
+  var ov = document.getElementById("helpov");
+  if (ov) ov.hidden = true;
+}
+function helpShow(which) {
+  var B = document.getElementById("hp-body");
+  if (which === "cx") which = CODEXSUB || "how";
+  Array.prototype.forEach.call(document.querySelectorAll("#helpov [data-cx]"), function (b) {
+    b.setAttribute("aria-selected", String(b.getAttribute("data-cx") === which));
+  });
+  CODEXSUB = which;
+  B.innerHTML = "";
+  B.scrollTop = 0;
+  if (which === "units" || which === "decks" || which === "treasure") {
+    codexDraw(B);
+    return;
+  }
+  if (which === "how") {
+    var nav = mk("div", null, "hpnav");
+    HOWTO.forEach(function (s, i) {
+      var a = mk("button", s[0]);
+      a.type = "button";
+      a.addEventListener("click", function () {
+        var t = document.getElementById("hp-s" + i);
+        if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      nav.appendChild(a);
+    });
+    B.appendChild(nav);
+    HOWTO.forEach(function (s, i) {
+      var sec = mk("section", null, "hpsec");
+      sec.id = "hp-s" + i;
+      sec.appendChild(mk("h3", s[0]));
+      var d = document.createElement("div");
+      d.innerHTML = s[1];
+      sec.appendChild(d);
+      B.appendChild(sec);
+    });
+    return;
+  }
+  var inp = document.createElement("input");
+  inp.type = "search";
+  inp.placeholder = "Search terms and keywords…";
+  inp.setAttribute("aria-label", "Search the glossary");
+  inp.className = "hpsearch";
+  B.appendChild(inp);
+  var list = mk("div", null, "hplist");
+  B.appendChild(list);
+  var all = [];
+  GTERMS.forEach(function (t) {
+    all.push({ n: t[0], d: t[1], k: "Game term" });
+  });
+  (typeof BDEFS !== "undefined" ? BDEFS : []).forEach(function (t) {
+    if (
+      !all.some(function (x) {
+        return x.n.toLowerCase() === t[0].toLowerCase();
+      })
+    )
+      all.push({ n: t[0], d: t[1].charAt(0).toUpperCase() + t[1].slice(1) + ".", k: "Card term" });
+  });
+  var kwSeen = {};
+  (window.RealmKW ? window.RealmKW() : []).forEach(function (t) {
+    kwSeen[t[0].toLowerCase()] = 1;
+    all.push({ n: t[0], d: t[1], k: "Unit keyword" });
+  });
+  try {
+    roster().forEach(function (u) {
+      (u.kw || []).forEach(function (k) {
+        var nm = k.n || "";
+        if (!nm || !k.d || kwSeen[nm.toLowerCase()] || /^D\d+$/.test(nm)) return;
+        kwSeen[nm.toLowerCase()] = 1;
+        all.push({ n: nm, d: k.d, k: "Unit keyword" });
+      });
+    });
+  } catch (e) {}
+  var dsn = {};
+  all = all.filter(function (t) {
+    var key = t.n.replace(/\s*\(.*\)$/, "").toLowerCase() + "|" + t.d.toLowerCase();
+    if (dsn[key]) return false;
+    dsn[key] = 1;
+    return true;
+  });
+  all.sort(function (a, b) {
+    return a.n.localeCompare(b.n);
+  });
+  function draw() {
+    var q = inp.value.trim().toLowerCase();
+    list.innerHTML = "";
+    var shown = all.filter(function (t) {
+      return !q || t.n.toLowerCase().indexOf(q) >= 0 || t.d.toLowerCase().indexOf(q) >= 0;
+    });
+    if (!shown.length) {
+      list.appendChild(mk("p", "Nothing matches “" + inp.value + "”.", "hint"));
+      return;
+    }
+    var last = "";
+    shown.forEach(function (t) {
+      var L = t.n.charAt(0).toUpperCase();
+      if (L !== last && !q) {
+        last = L;
+        list.appendChild(mk("div", L, "hpletter"));
+      }
+      var r = mk("div", null, "hpterm");
+      var h = mk("div", null, "hpth");
+      h.appendChild(mk("b", t.n));
+      h.appendChild(mk("span", t.k, "hpkind"));
+      r.appendChild(h);
+      r.appendChild(mk("p", t.d));
+      list.appendChild(r);
+    });
+  }
+  inp.addEventListener("input", draw);
+  draw();
+}
+
+var EXPV = 1;
+function b64FromBytes(u8) {
+  var s = "",
+    CH = 0x8000;
+  for (var i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH));
+  return btoa(s);
+}
+function bytesFromB64(b) {
+  var s = atob(b),
+    u = new Uint8Array(s.length);
+  for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+  return u;
+}
+function gameBundle() {
+  return {
+    v: EXPV,
+    app: "custom-conquest",
+    at: new Date().toISOString(),
+    role: NET.role,
+    seat: NET.role === "guest" ? NET.seat : 1,
+    acting: acting,
+    map: exportMap(),
+    G: G,
+    logs: logs,
+    fac: facArr(),
+    lib: LIB,
+    roster: roster(),
+    rules: RULES,
+    seats: (NET.seats || []).map(function (s) {
+      return s ? { n: s.n, host: !!s.host } : null;
+    }),
+    chat: { log: CHAT.log },
+  };
+}
+function exportGame(cb) {
+  if (!G) {
+    cb("", "There’s no game to export yet.");
+    return;
+  }
+  var json = JSON.stringify(gameBundle());
+  if (typeof CompressionStream === "undefined") {
+    cb("CCQJ:" + json, "");
+    return;
+  }
+  try {
+    var cs = new CompressionStream("gzip"),
+      w = cs.writable.getWriter();
+    w.write(new TextEncoder().encode(json)).catch(function () {});
+    w.close().catch(function () {});
+    new Response(cs.readable).arrayBuffer().then(
+      function (buf) {
+        cb("CCQ1:" + b64FromBytes(new Uint8Array(buf)), "");
+      },
+      function () {
+        cb("CCQJ:" + json, "");
+      },
+    );
+  } catch (e) {
+    cb("CCQJ:" + json, "");
+  }
+}
+function decodeGame(text, cb) {
+  text = String(text || "").trim();
+  if (/^CCQJ:/.test(text)) {
+    try {
+      cb(JSON.parse(text.slice(5)), "");
+    } catch (e) {
+      cb(null, "That text isn’t a valid game export.");
+    }
+    return;
+  }
+  if (text.charAt(0) === "{") {
+    try {
+      cb(JSON.parse(text), "");
+    } catch (e) {
+      cb(null, "That text isn’t a valid game export.");
+    }
+    return;
+  }
+  if (!/^CCQ1:/.test(text)) {
+    cb(null, "That doesn’t look like a Custom Conquest game export. It should start with CCQ1:");
+    return;
+  }
+  if (typeof DecompressionStream === "undefined") {
+    cb(null, "This browser can’t unpack compressed exports. Try a newer browser.");
+    return;
+  }
+  try {
+    var bytes = bytesFromB64(text.slice(5).replace(/\s+/g, "")),
+      ds = new DecompressionStream("gzip"),
+      w = ds.writable.getWriter();
+    w.write(bytes).catch(function () {});
+    w.close().catch(function () {});
+    new Response(ds.readable).text().then(
+      function (t) {
+        try {
+          cb(JSON.parse(t), "");
+        } catch (e) {
+          cb(null, "That export is damaged — make sure you copied all of it.");
+        }
+      },
+      function () {
+        cb(null, "That export is damaged — make sure you copied all of it.");
+      },
+    );
+  } catch (e) {
+    cb(null, "That export is damaged — make sure you copied all of it.");
+  }
+}
+function importGame(d) {
+  if (!d || d.app !== "custom-conquest" || !d.map || !d.G) return "That isn’t a Custom Conquest game export.";
+  if (NET.role === "guest") return "Only the host can load a game into an online room.";
+  try {
+    if (d.lib && d.lib.decks && d.lib.cards) {
+      LIB = d.lib;
+      try {
+        saveLib();
+      } catch (e) {}
+    }
+    if (d.roster && d.roster.length && window.RealmSetRoster) window.RealmSetRoster(d.roster);
+    if (d.rules) for (var rk in d.rules) if (RULES.hasOwnProperty(rk)) RULES[rk] = d.rules[rk];
+    if (d.fac) applyFac(d.fac);
+    importMap(d.map);
+    G = d.G;
+    logs = d.logs || [];
+    acting = d.acting || 1;
+    if (!localOK(acting)) {
+      var la = actSeats().filter(function (k) {
+        return localOK(k);
+      })[0];
+      if (la) acting = la;
+    }
+    NET.lobby = null;
+    moveSel = {};
+    reach = null;
+    sel = -1;
+    ANIMSEEN = {};
+    AQ = [];
+    GHOST = {};
+    RTDEF = {};
+    BLAY = {};
+    HPV = {};
+    WBI = 0;
+    OASEEN = -1;
+    CPSEEN = null;
+    CSSEEN = null;
+    ANSEEN = null;
+    ARSEEN = null;
+    if (d.chat && d.chat.log && d.role === NET.role && d.seat === chatMe()) CHAT.log = d.chat.log;
+    log("Game loaded from text" + (d.at ? " (exported " + new Date(d.at).toLocaleString() + ")" : "") + ".");
+    try {
+      renderCards();
+    } catch (e) {}
+    showScreen("game");
+    showTab("zone");
+    render();
+    save();
+    if (NET.role === "host") {
+      netMapAll();
+      NET.conns.forEach(function (c) {
+        if (c && c.open) c.send({ t: "lib", lib: LIB });
+      });
+    }
+    return "";
+  } catch (e) {
+    return "Couldn’t load that game: " + ((e && e.message) || e);
+  }
+}
+function ioOpen(mode) {
+  var ov = document.getElementById("ioov");
+  if (!ov) {
+    ov = document.createElement("div");
+    ov.id = "ioov";
+    ov.className = "ov";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.setAttribute("aria-labelledby", "io-h");
+    ov.innerHTML =
+      '<div class="hpnl iop"><div class="hphd"><h2 id="io-h" class="cxtitle"></h2><button type="button" id="io-x" aria-label="Close">✕</button></div><div id="io-body"></div></div>';
+    document.body.appendChild(ov);
+    document.getElementById("io-x").addEventListener("click", function () {
+      ov.hidden = true;
+    });
+    ov.addEventListener("click", function (e) {
+      if (e.target === ov) ov.hidden = true;
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !ov.hidden) ov.hidden = true;
+    });
+  }
+  ov.hidden = false;
+  var B = document.getElementById("io-body");
+  B.innerHTML = "";
+  var H = document.getElementById("io-h");
+  var ta = document.createElement("textarea");
+  ta.className = "iota";
+  ta.spellcheck = false;
+  ta.setAttribute("aria-label", mode === "out" ? "Exported game text" : "Paste a game export here");
+  var msg = mk("p", "", "hint iomsg");
+  msg.setAttribute("aria-live", "polite");
+  var row = mk("div", null, "row");
+  if (mode === "out") {
+    H.textContent = "📋 Export game";
+    B.appendChild(
+      mk(
+        "p",
+        (NET.role === "guest"
+          ? "You’re a guest, so this only includes what you can see. Ask the host to export for a complete save. "
+          : "") +
+          "This text holds the whole game: the map, every unit, gold, cards, Treasure, traps, alliances, battles in progress, the chronicle, and the card and unit lists it uses. Keep it somewhere safe and paste it back in with “Load game from text” to carry on.",
+        "hint",
+      ),
+    );
+    ta.readOnly = true;
+    ta.value = "Preparing…";
+    B.appendChild(ta);
+    var cp = mk("button", "Copy to clipboard", "pri");
+    cp.type = "button";
+    cp.disabled = true;
+    row.appendChild(cp);
+    var dl = mk("button", "Download as a file");
+    dl.type = "button";
+    dl.disabled = true;
+    row.appendChild(dl);
+    B.appendChild(row);
+    B.appendChild(msg);
+    exportGame(function (t, err) {
+      if (err) {
+        ta.value = "";
+        msg.textContent = err;
+        return;
+      }
+      ta.value = t;
+      cp.disabled = false;
+      dl.disabled = false;
+      msg.textContent = Math.round(t.length / 1024) + " KB of text.";
+      cp.addEventListener("click", function () {
+        var ok = function () {
+          msg.textContent = "Copied! " + Math.round(t.length / 1024) + " KB of text is on your clipboard.";
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText)
+          navigator.clipboard.writeText(t).then(ok, function () {
+            ta.select();
+            try {
+              document.execCommand("copy");
+              ok();
+            } catch (e) {
+              msg.textContent = "Couldn’t copy automatically — select the text and copy it yourself.";
+            }
+          });
+        else {
+          ta.select();
+          try {
+            document.execCommand("copy");
+            ok();
+          } catch (e) {
+            msg.textContent = "Select the text and copy it yourself.";
+          }
+        }
+      });
+      dl.addEventListener("click", function () {
+        try {
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([t], { type: "text/plain" }));
+          a.download = "custom-conquest-turn" + (G ? G.turn : 0) + ".txt";
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function () {
+            URL.revokeObjectURL(a.href);
+            a.remove();
+          }, 500);
+        } catch (e) {
+          msg.textContent = "Download isn’t available here — copy the text instead.";
+        }
+      });
+    });
+    setTimeout(function () {
+      ta.focus();
+    }, 50);
+    return;
+  }
+  H.textContent = "📥 Load game from text";
+  B.appendChild(
+    mk(
+      "p",
+      "Paste a game you exported earlier. It replaces the game on this screen." +
+        (NET.role === "host" ? " Everyone in your online room switches to the loaded game." : ""),
+      "hint",
+    ),
+  );
+  ta.placeholder = "CCQ1:…";
+  B.appendChild(ta);
+  var go = mk("button", "Load game", "pri");
+  go.type = "button";
+  row.appendChild(go);
+  var fl = document.createElement("input");
+  fl.type = "file";
+  fl.accept = ".txt,text/plain";
+  fl.className = "iofile";
+  fl.setAttribute("aria-label", "Or open an exported file");
+  row.appendChild(fl);
+  B.appendChild(row);
+  B.appendChild(msg);
+  fl.addEventListener("change", function () {
+    var f = fl.files && fl.files[0];
+    if (!f) return;
+    f.text().then(function (t) {
+      ta.value = t;
+      msg.textContent = "File read — press Load game.";
+    });
+  });
+  go.addEventListener("click", function () {
+    if (!ta.value.trim()) {
+      msg.textContent = "Paste the exported text first.";
+      return;
+    }
+    msg.textContent = "Loading…";
+    decodeGame(ta.value, function (d, err) {
+      if (err) {
+        msg.textContent = err;
+        return;
+      }
+      var e = importGame(d);
+      if (e) {
+        msg.textContent = e;
+        return;
+      }
+      ov.hidden = true;
+    });
+  });
+  setTimeout(function () {
+    ta.focus();
+  }, 50);
+}
+
+function initMenu() {
+  $g("m-load").addEventListener("click", function () {
+    ioOpen("in");
+  });
+  $g("io-exp").addEventListener("click", function () {
+    ioOpen("out");
+  });
+  $g("io-imp").addEventListener("click", function () {
+    ioOpen("in");
+  });
+  var cxb = $g("cxbtn");
+  if (cxb)
+    cxb.addEventListener("click", function () {
+      helpOpen("cx");
+    });
+  $g("m-codex").addEventListener("click", function () {
+    helpOpen("cx");
+  });
+  fixChaos();
+  var _r = render;
+  render = function () {
+    _r.apply(this, arguments);
+    if (UI.screen === "lobby") renderLobby();
+  };
+  $g("m-host").addEventListener("click", function () {
+    $g("net-name").value = $g("m-name").value || "Player";
+    hostGame();
+  });
+  $g("m-join").addEventListener("click", function () {
+    $g("net-name").value = $g("m-name").value || "Player";
+    $g("net-code").value = $g("m-code").value;
+    joinGame();
+  });
+  $g("m-code").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") $g("m-join").click();
+  });
+  $g("m-local").addEventListener("click", function () {
+    enterLobby();
+  });
+  $g("m-sand").addEventListener("click", function () {
+    startSandbox();
+  });
+  $g("m-cont").addEventListener("click", function () {
+    showScreen("game");
+    render();
+  });
+  $g("l-leave").addEventListener("click", leaveToMenu);
+  $g("l-start").addEventListener("click", startLobby);
+  $g("l-pv").addEventListener("change", function (e) {
+    UI.pv = +e.target.value;
+    renderLobby();
+  });
+  function doLoad() {
+    if (NET.role === "guest" || !NET.lobby) return;
+    var e = perform({ a: "loadmap", code: $g("l-mcode").value });
+    $g("l-status").textContent = e || "Map loaded.";
+    if (!e) $g("l-mcode").value = "";
+  }
+  $g("l-mload").addEventListener("click", doLoad);
+  $g("l-mcode").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") doLoad();
+  });
+  $g("l-mtype").addEventListener("change", function (e) {
+    if (NET.role === "guest" || !NET.lobby) return;
+    NET.lobby.mt = e.target.value;
+    perform({ a: "newmap" });
+  });
+  $g("l-msize").addEventListener("change", function (e) {
+    if (NET.role === "guest" || !NET.lobby) return;
+    NET.lobby.ms = e.target.value;
+    perform({ a: "newmap" });
+  });
+  $g("l-map").addEventListener("click", function () {
+    perform({ a: "newmap" });
+  });
+  $g("l-copy").addEventListener("click", function () {
+    $g("net-copy").click();
+    $g("l-status").textContent = "Invite link copied.";
+  });
+  var ml = $g("menulist"),
+    b = document.createElement("button");
+  b.type = "button";
+  b.setAttribute("role", "menuitem");
+  b.textContent = "Main menu";
+  b.addEventListener("click", function () {
+    if (confirm("Leave to the main menu? An online room will close.")) leaveToMenu();
+  });
+  ml.appendChild(b);
+  try {
+    var m = sessionStorage.getItem("ccmsg");
+    if (m) {
+      $g("m-msg").textContent = m;
+      sessionStorage.removeItem("ccmsg");
+    }
+  } catch (e) {}
+}
+applyFac(facArr());
+function seatTaken(k) {
+  return !!NET.seats[k] && !NET.seats[k].host;
+}
+function localOK(k) {
+  return k >= 1 && k <= 4 && !isOff(k) && !seatTaken(k);
+}
+function humanSeats() {
+  return [1, 2, 3, 4].filter(function (k) {
+    return NET.seats[k];
+  });
+}
+function multi() {
+  return (
+    NET.role === "guest" ||
+    (NET.role === "host" &&
+      NET.conns.some(function (c) {
+        return c && c.open;
+      }))
+  );
+}
+function bAt(at) {
+  return (
+    (G.battles || []).filter(function (b) {
+      return b.at === at;
+    })[0] || null
+  );
+}
+function nextLabel() {
+  var b = document.getElementById("nextph");
+  b.hidden = !!sbFree();
+  var nb0 = 0,
+    nx = PH[G.ph + 1 >= PH.length ? 1 : G.ph + 1];
+  var btl = btCur();
+  if (btl && (!multi() || (NET.role === "guest" ? NET.seat : 1) === btl.k)) {
+    b.textContent = "\u23f1 End Bullet time";
+    return;
+  }
+  if (!multi()) {
+    b.textContent = "Next: " + nx;
+    return;
+  }
+  var need = humanSeats(),
+    got = need.filter(function (k) {
+      return G.ready && G.ready[k];
+    }).length,
+    me = G.ready && G.ready[NET.role === "guest" ? NET.seat : 1];
+  b.textContent = me
+    ? "Waiting for others (" + got + "/" + need.length + ")"
+    : "Ready for " + nx + " (" + got + "/" + need.length + ")";
+}
+function checkReady() {
+  if (!G || !G.ready) return;
+  var need = humanSeats();
+  if (
+    need.length &&
+    need.every(function (k) {
+      return G.ready[k];
+    })
+  ) {
+    var ph = G.ph;
+    nextPhase();
+    if (G.ph === ph) G.ready = {};
+  }
+}
+function applyIntent(from, it) {
+  if (!G || !it || !sbFree()) return applyIntent0(from, it);
+  if (it.a === "next" || it.a === "ready")
+    return "There are no turns in the sandbox. Use \u201cNew round\u201d in Sandbox tools to reset once-per-round abilities.";
+  var want = {
+    move: "Move",
+    buy: "Reinforce",
+    promote: "Reinforce",
+    fight: "Combat",
+    hitpick: "Combat",
+    retreat: "Combat",
+    join: "Combat",
+    auto: "Combat",
+    dice: "Combat",
+    discard: "",
+  }[it.a];
+  if (it.a === "play" || it.a === "playfx") {
+    var C0 = ensureCards(),
+      k0 = from || +it.as || acting,
+      L0 = it.src === "th" ? (C0.th && C0.th[k0]) || [] : C0.hand[k0] || [],
+      c0 = cardById(L0[+it.i]);
+    if (c0 && c0.phase && c0.phase !== "Any") want = c0.phase;
+  }
+  var ph0 = G.ph;
+  if (want) G.ph = PH.indexOf(want);
+  var r;
+  try {
+    r = applyIntent0(from, it);
+  } finally {
+    if (G) G.ph = SBPH;
+  }
+  if (G && G.sandbox) sandboxTick();
+  return r;
+}
+var SBPH = 2;
+function sandboxTick() {
+  if (!sbFree()) return;
+  G.ph = SBPH;
+  var open = (G.battles || []).filter(function (b) {
+      return !b.done;
+    }),
+    cs = contested().filter(function (n) {
+      return !open.some(function (b) {
+        return b.at === n;
+      });
+    });
+  if (cs.length) {
+    var keep = open;
+    startBattles();
+    G.battles = keep.concat(
+      G.battles.filter(function (b) {
+        return !keep.some(function (x) {
+          return x.at === b.at;
+        });
+      }),
+    );
+    log(
+      "Battle" +
+        (cs.length > 1 ? "s" : "") +
+        " at " +
+        cs
+          .map(function (n) {
+            return cells[n].name;
+          })
+          .join(", ") +
+        ".",
+    );
+    G.units.forEach(function (u) {
+      u.moved = false;
+    });
+  }
+  if (
+    !(G.battles || []).some(function (b) {
+      return !b.done;
+    })
+  ) {
+    dungeons();
+    cells.forEach(function (c, n) {
+      var o = {};
+      G.units.forEach(function (u) {
+        if (u.at === n && !u.dead) o[u.owner] = 1;
+      });
+      var k = Object.keys(o).map(Number);
+      if (k.length === 2 && allied(k[0], k[1]) && !c.dungeon) {
+        var was = c.own2 && ownC(c, k[0]) && ownC(c, k[1]);
+        shareCell(c, k[0], k[1]);
+        if (!was && !c.sea) log(F[k[0]].name + " and " + F[k[1]].name + " share " + c.name + ".");
+      } else if (c.own2 && k.length === 1 && ownC(c, k[0]) && allied(c.owner, c.own2)) {
+      } else if (c.sea) {
+        var no = k.length === 1 ? k[0] : 0;
+        if (c.owner !== no || c.own2) {
+          c.owner = no;
+          c.own2 = 0;
+          c.shp = null;
+        }
+      } else if (!c.dungeon && k.length === 1 && k[0] !== 9 && (c.owner !== k[0] || c.own2)) {
+        if (c.owner !== k[0]) log(F[k[0]].name + " captures " + c.name + ".");
+        c.owner = k[0];
+        c.own2 = 0;
+        c.shp = null;
+      }
+    });
+  }
+  G.units.forEach(function (u) {
+    if (u.dead || u.dice) return;
+    u.left = mvOf(u);
+  });
+  sandGold();
+}
+function applyIntent0(from, it) {
+  if (!G || !it) return "No game loaded.";
+  var k = from || +it.as || acting;
+  if (G.win && G.win.over && it.a !== "newmap" && it.a !== "loadmap") return "The game is over.";
+  if (G.pend && it.a !== "counter" && it.a !== "cardsel" && !PREPLAY) {
+    try {
+      PENDLOG.push({ from: from, it: JSON.parse(JSON.stringify(it)) });
+    } catch (e) {}
+  }
+  if (!from && !localOK(k)) return "That faction is played by someone else.";
+  if (
+    ["retreat", "join", "play", "playfx", "next", "ready"].indexOf(it.a) >= 0 &&
+    (G.battles || []).some(function (x) {
+      return !x.done && x.pk;
+    })
+  )
+    return "Pick a target for the hit first.";
+  switch (it.a) {
+    case "move": {
+      var at0 = it.atk ? allyTarget(k, +it.to) : 0;
+      var em = doMove(it.ids || {}, +it.to, k);
+      if (!em && at0) {
+        if (G.sandbox) allyBreak(k, at0, "attack");
+        else {
+          G.betray = (G.betray || []).filter(function (x) {
+            return !(x.by === k && x.o === at0 && x.at === +it.to);
+          });
+          G.betray.push({ by: k, o: at0, at: +it.to });
+        }
+      }
+      return em;
+    }
+    case "allyreq":
+    case "allyans":
+    case "allycancel":
+    case "allybrk":
+      return allyIntent(k, it);
+    case "allyshow": {
+      var to = +it.to;
+      if (!allied(k, to)) return "You can only show hidden things to an ally.";
+      var on = !!it.on,
+        cnt = 0;
+      (it.ids || []).forEach(function (id) {
+        var u = G.units.filter(function (x) {
+          return x.id === +id && x.owner === k;
+        })[0];
+        if (!u) return;
+        u.shw = u.shw || {};
+        if (on) u.shw[to] = 1;
+        else delete u.shw[to];
+        cnt++;
+      });
+      (it.tids || []).forEach(function (id) {
+        var t = (G.traps || []).filter(function (x) {
+          return x.id === +id && x.o === k;
+        })[0];
+        if (!t) return;
+        t.shw = t.shw || {};
+        if (on) t.shw[to] = 1;
+        else delete t.shw[to];
+        cnt++;
+      });
+      return cnt ? "" : "Nothing to share.";
+    }
+    case "buy":
+      return doBuy(String(it.def), k, +it.at);
+    case "promote":
+      return doPromote(+it.uid, k);
+    case "fight": {
+      var b = bAt(+it.at);
+      if (!b) return "There is no such battle.";
+      if (b.done) return "";
+      if (xc() && b.xr === G.turn && !b.rs)
+        return "Extended combat: this battle has fought its round this turn. It continues next turn.";
+      if (from && b.sides.indexOf(from) < 0) return "You aren\u2019t in that battle.";
+      if (b.rs) return "Pick a target for the hit first.";
+      fightRound(b);
+      return "";
+    }
+    case "hitpick": {
+      var bp = bAt(+it.at);
+      if (!bp || bp.done || !bp.pk) return "There\u2019s no hit waiting for a target.";
+      if (k !== bp.pk.o) return "It\u2019s " + F[bp.pk.o].name + "\u2019s hit to place.";
+      return pickHit(bp, +it.o, String(it.d));
+    }
+    case "retreat": {
+      var b2 = bAt(+it.at);
+      if (!b2 || b2.done) return "There is no such battle.";
+      if (from && b2.sides.indexOf(from) < 0) return "You aren\u2019t in that battle.";
+      if (retreatOptions(b2, k).indexOf(+it.dest) < 0) return "That retreat isn\u2019t possible.";
+      doRetreat(b2, k, +it.dest);
+      return "";
+    }
+    case "join": {
+      var b3 = bAt(+it.at);
+      if (!b3 || b3.done) return "There is no such battle.";
+      var ids = (it.uids || []).map(Number),
+        op = reinfOptions(b3, k),
+        list = [];
+      Object.keys(op).forEach(function (sp) {
+        op[sp].forEach(function (e) {
+          if (ids.indexOf(e.u.id) >= 0) list.push(e);
+        });
+      });
+      if (!list.length) return "Nobody can join from there.";
+      joinFrom(b3, k, list);
+      return "";
+    }
+    case "dice": {
+      var u = G.units.filter(function (x) {
+        return x.id === +it.uid;
+      })[0];
+      if (!u || u.owner !== k) return "That isn\u2019t your unit.";
+      u.dm = Math.max(0, +it.i || 0);
+      return "";
+    }
+    case "auto":
+      if (
+        from &&
+        !(G.battles || []).some(function (x) {
+          return !x.done && x.sides.indexOf(from) >= 0;
+        })
+      )
+        return "You aren\u2019t in a battle.";
+      autoAll();
+      return "";
+    case "ready": {
+      if (!multi()) {
+        if (btEnd()) return "";
+        nextPhase();
+        return "";
+      }
+      G.ready = G.ready || {};
+      var rk = from || 1;
+      var btc2 = btCur();
+      if (btc2 && btc2.k === rk) {
+        btEnd();
+        return "";
+      }
+      G.ready[rk] = !G.ready[rk];
+      checkReady();
+      return "";
+    }
+    case "next":
+      if (from) return "Only the host can skip ahead.";
+      if (btEnd()) return "";
+      nextPhase();
+      return "";
+    case "give":
+      if (from) return "Only the host can edit the map.";
+      give(+it.zone, +it.owner);
+      return "";
+    case "spread":
+      if (from) return "Only the host can do that.";
+      spread();
+      return "";
+    case "newmap":
+      if (from) return "Only the host can start a new map.";
+      fresh();
+      return "";
+    case "loadmap":
+      if (from) return "Only the host can load a map.";
+      return loadMap(it.code);
+    case "elites":
+      if (from) return "Only the host can change that.";
+      G.elites = !G.elites;
+      return "";
+    case "deck":
+      return doDeck(k, String(it.deck));
+    case "tsell":
+      return doTSell(k, +it.i);
+    case "sbcard":
+    case "sbtr":
+    case "sbspawn":
+    case "sbclear":
+    case "sbown":
+    case "sbround":
+    case "sbheal":
+      return doSandbox(k, it);
+    case "peek":
+      return doPeek(k, +it.at);
+    case "draw":
+      return doDraw(k);
+    case "play":
+      return wrapPlay(k, it, function () {
+        return doPlay(k, +it.i);
+      });
+    case "playfx":
+      return wrapPlay(k, it, function () {
+        return doPlayFx(k, +it.i, it.p || {}, it.src);
+      });
+    case "counter":
+      return doCounter(k, it.cid);
+    case "spick":
+      return doStarPick(k, +it.j);
+    case "cardsel": {
+      var Cs = ensureCards();
+      if (!(+it.i >= 0)) {
+        if (G.csel && G.csel.k === k) G.csel = null;
+        return "";
+      }
+      {
+        var Ls0 = it.src === "th" ? (Cs.th && Cs.th[k]) || [] : Cs.hand[k] || [];
+        if (secretCard(Ls0[+it.i])) return "";
+      }
+      var Ls = it.src === "th" ? (Cs.th && Cs.th[k]) || [] : Cs.hand[k] || [],
+        cs = Ls[+it.i];
+      if (!cs || !cardById(cs)) return "That card isn\u2019t in your hand.";
+      G.csel = { k: k, cid: cs, t: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
+      return "";
+    }
+    case "bmpick":
+      return doBmPick(k, +it.j);
+    case "cpdisc":
+      return doCpDisc(k, +it.i);
+    case "scrydone": {
+      var CC = ensureCards();
+      if (CC.scry) CC.scry[k] = null;
+      return "";
+    }
+    case "omenpick":
+      return doOmenPick(k, +it.j);
+    case "swapans":
+      return doSwapAns(k, !!it.yes);
+    case "discard":
+      return doDiscard(k, +it.i);
+  }
+  return "Unknown action.";
+}
+function xTidy() {
+  if (!xc()) return;
+  (G.battles || []).forEach(function (b) {
+    if (b.done || b.rs) return;
+    var sd = sidesOf(b);
+    if (
+      sd.some(function (x) {
+        return sd.some(function (y) {
+          return foe(x, y);
+        });
+      })
+    )
+      return;
+    if (sd.length > 1) {
+      b.done = true;
+      b.sides = sd;
+      b.log.push(
+        "The fighting stops \u2014 " +
+          sd
+            .map(function (o) {
+              return F[o].name;
+            })
+            .join(" and ") +
+          " are now allies.",
+      );
+    } else {
+      var oc = CTX;
+      CTX = b;
+      try {
+        settle(b);
+      } finally {
+        CTX = oc;
+      }
+    }
+  });
+}
+function xAdvance() {
+  xTidy();
+  if (!xc() || PH[G.ph] !== "Combat" || (G.win && G.win.over)) return;
+  var bs = G.battles || [];
+  if (
+    !bs.length ||
+    !bs.some(function (b) {
+      return b.xr === G.turn;
+    })
+  )
+    return;
+  if (
+    bs.every(function (b) {
+      return xDone(b) && !b.rs;
+    })
+  ) {
+    log("Every battle has fought its round \u2014 on to Conquest.");
+    nextPhase();
+  }
+}
+function hidSweep() {
+  if (!G || !G.units || !cells) return;
+  var ids = {};
+  G.units.forEach(function (x) {
+    ids[x.id] = x;
+  });
+  var pf = {};
+  G.units.forEach(function (u) {
+    if (!u.hid || u.dead || u.ph) return;
+    var nm = def(u.def) ? def(u.def).name : "unit";
+    if (u.ilc !== undefined) {
+      var c = ids[u.ilc];
+      if (!c || c.dead) {
+        u.hid = false;
+        delete u.ilc;
+        pf[u.at] = 1;
+        log(
+          "Poof! With its copy gone, " +
+            F[u.owner].name +
+            "’s hidden " +
+            nm +
+            " is revealed at " +
+            cells[u.at].name +
+            ".",
+        );
+      }
+      return;
+    }
+    if (u.hidx || !cells[u.at]) return;
+    var nb = cells[u.at].nb;
+    if (
+      G.units.some(function (x) {
+        return (
+          !x.dead &&
+          !x.cd &&
+          !x.ph &&
+          x.owner !== 9 &&
+          x.owner !== u.owner &&
+          foe(x.owner, u.owner) &&
+          (x.at === u.at || nb.indexOf(x.at) >= 0)
+        );
+      })
+    ) {
+      u.hid = false;
+      log(F[u.owner].name + "’s hidden " + nm + " is spotted at " + cells[u.at].name + ".");
+    }
+  });
+  Object.keys(pf).forEach(function (z) {
+    (G.ilpf = G.ilpf || []).push({ t: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: +z });
+    if (G.ilpf.length > 8) G.ilpf.shift();
+  });
+}
+function commit() {
+  try {
+    shareFix();
+  } catch (e) {}
+  try {
+    hidSweep();
+  } catch (e) {}
+  try {
+    xAdvance();
+  } catch (e) {}
+  tSync();
+  strandFix();
+  sandGold();
+  updateFog();
+  render();
+  save();
+  broadcast();
+}
+function perform(it) {
+  if (NET.role === "guest") {
+    if (NET.conn && NET.conn.open) NET.conn.send({ t: "act", it: it });
+    else {
+      logs.unshift("\u26a0 Not connected to the host.");
+      render();
+    }
+    return "";
+  }
+  var err = applyIntent(0, it);
+  if (!err) commit();
+  return err;
+}
+function snapshot(forSeat) {
+  var g = G;
+  if (forSeat && G && G.cards) {
+    g = JSON.parse(JSON.stringify(G));
+    if (g.tr)
+      g.tr.pile = g.tr.pile.map(function () {
+        return null;
+      });
+    [1, 2, 3, 4].forEach(function (k) {
+      g.cards.pile[k] = g.cards.pile[k].map(function () {
+        return null;
+      });
+      if (k !== forSeat)
+        g.cards.hand[k] = g.cards.hand[k].map(function () {
+          return null;
+        });
+      if (g.cards.peek && k !== forSeat) g.cards.peek[k] = null;
+      if (g.cards.th && k !== forSeat)
+        g.cards.th[k] = g.cards.th[k].map(function () {
+          return null;
+        });
+      if (g.cards.thr && k !== forSeat) g.cards.thr[k] = [];
+    });
+    g.units = g.units.filter(function (u) {
+      return (
+        rvAll(forSeat) ||
+        ((!autoHid(u) || u.owner === forSeat || shownTo(u, forSeat)) && !(u.def === "guardian" && !gSeen(u, forSeat)))
+      );
+    });
+    [1, 2, 3, 4].forEach(function (k) {
+      if (k !== forSeat) {
+        if (g.cards.scry) g.cards.scry[k] = null;
+        if (g.cards.omen) g.cards.omen[k] = null;
+        if (g.cards.sp) g.cards.sp[k] = null;
+        if (g.cards.cs) g.cards.cs[k] = 0;
+      }
+    });
+    if (g.traps)
+      g.traps = g.traps.filter(function (t) {
+        return !t.hid || t.o === forSeat || shownTo(t, forSeat);
+      });
+    if (g.betray)
+      g.betray = g.betray.filter(function (x) {
+        return x.by === forSeat;
+      });
+    if (g.pend && g.pend.hid && g.pend.k !== forSeat) g.pend.cid = null;
+    if (g.vgfx && g.vgfx.k !== forSeat) g.vgfx = null;
+    if (g.cp && secretCard(g.cp.cid) && g.cp.k !== forSeat) g.cp = null;
+    if (g.csel && secretCard(g.csel.cid) && g.csel.k !== forSeat) g.csel = null;
+  }
+  if (forSeat && g !== G && g.hideUnits && !rvAll(forSeat)) {
+    var fv2 = losVisFor(forSeat);
+    g.units = g.units.filter(function (u) {
+      return u.owner === forSeat || fv2[u.at] !== undefined;
+    });
+  }
+  if (forSeat && g !== G && g.fogOn) {
+    if (g.fog && g.fog.rev)
+      g.fog.rev = g.fog.rev.map(function (r, k) {
+        return k === forSeat ? r : {};
+      });
+  }
+  return {
+    G: g,
+    o: cells.map(function (c) {
+      return c.owner;
+    }),
+    logs: forSeat
+      ? logs.filter(function (l) {
+          var m = /^\u0001(\d)\u0001/.exec(l);
+          return !m || +m[1] === forSeat;
+        })
+      : logs,
+    seats: NET.seats.map(function (s) {
+      return s ? { n: s.n, host: !!s.host } : null;
+    }),
+    lobby: NET.lobby || null,
+    fac: facArr(),
+  };
+}
+function exportMap() {
+  return {
+    S: S,
+    mt: MT,
+    ms: MSZ,
+    cells: JSON.parse(
+      JSON.stringify(cells, function (k, v) {
+        return k === "g" || k === "border" ? undefined : v;
+      }),
+    ),
+    regs: JSON.parse(
+      JSON.stringify(regs, function (k, v) {
+        return k === "tx" ? undefined : v;
+      }),
+    ),
+  };
+}
+function importMap(m) {
+  S = m.S;
+  MT = m.mt || "continent";
+  setSize(m.ms);
+  cells = m.cells;
+  regs = m.regs;
+  mainLand = [];
+  sel = -1;
+  moveSel = {};
+  reach = null;
+  draw();
+}
+function broadcast() {
+  if (NET.role !== "host") return;
+  NET.conns.forEach(function (c, k) {
+    if (c && c.open) c.send({ t: "state", st: snapshot(k) });
+  });
+}
+function netMapAll() {
+  if (NET.role !== "host") return;
+  var m = exportMap();
+  NET.conns.forEach(function (c, k) {
+    if (c && c.open) c.send({ t: "map", map: m, st: snapshot(k) });
+  });
+}
+function netMsg(t) {
+  NET.status = t;
+  renderOnline();
+  var mm = document.getElementById("m-msg");
+  if (mm) mm.textContent = t;
+}
+function peerOK() {
+  return typeof Peer !== "undefined";
+}
+function nameVal() {
+  var v = (document.getElementById("net-name").value || "").replace(/[<>]/g, "").trim().slice(0, 20);
+  return v || "Player";
+}
+function seatsChanged() {
+  checkReady();
+  render();
+  broadcast();
+}
+function hostGame() {
+  if (NET.role !== "solo") return;
+  if (!peerOK()) {
+    netMsg("Online play needs the hosted copy of this page.");
+    return;
+  }
+  NET.name = nameVal();
+  var code = Math.random().toString(36).slice(2, 7);
+  netMsg("Opening a room\u2026");
+  var p = new Peer("ccq-" + code);
+  NET.peer = p;
+  p.on("open", function () {
+    NET.role = "host";
+    NET.code = code;
+    NET.seats = [null, { n: NET.name, host: true }, null, null, null];
+    NET.conns = [];
+    acting = 1;
+    netMsg("Room open. Share the code or the invite link.");
+    enterLobby();
+    showTab("online");
+    render();
+    save();
+  });
+  p.on("connection", function (c) {
+    c.on("open", function () {
+      var seat = 0;
+      for (var k = 2; k <= 4; k++)
+        if (!NET.seats[k] && !(NET.lobby && NET.lobby.cfg[k] && NET.lobby.cfg[k].off)) {
+          seat = k;
+          break;
+        }
+      if (!seat) {
+        c.send({ t: "full" });
+        setTimeout(function () {
+          c.close();
+        }, 300);
+        return;
+      }
+      NET.seats[seat] = { n: "Guest", conn: c };
+      NET.conns[seat] = c;
+      c.__seat = seat;
+      c.send({ t: "welcome", seat: seat, map: exportMap(), st: snapshot(seat), lib: LIB });
+      seatsChanged();
+    });
+    c.on("data", function (m) {
+      if (!m || !c.__seat) return;
+      var seat = c.__seat;
+      if (m.t === "hello") {
+        NET.seats[seat].n =
+          String(m.name || "Guest")
+            .replace(/[<>]/g, "")
+            .slice(0, 20) || "Guest";
+        var gn = NET.seats[seat].n;
+        if (
+          NET.lobby &&
+          NET.lobby.cfg[seat] &&
+          NET.lobby.cfg[seat].kn === DEFN[seat] &&
+          gn !== "Guest" &&
+          gn !== "Player"
+        )
+          NET.lobby.cfg[seat].kn = gn;
+        seatsChanged();
+      } else if (m.t === "cfg") {
+        if (NET.lobby && m.p && typeof m.p === "object") {
+          var ce = setCfg(seat, { kn: m.p.kn, col: m.p.col, dk: m.p.dk, rd: m.p.rd });
+          if (ce) c.send({ t: "reject", msg: ce });
+        }
+      } else if (m.t === "act") {
+        var err = applyIntent(seat, m.it);
+        if (err) c.send({ t: "reject", msg: err });
+        else commit();
+      } else if (m.t === "chat") {
+        var ce2 = chatRoute(seat, +m.to, m.tx);
+        if (ce2) c.send({ t: "reject", msg: ce2 });
+      } else if (m.t === "ping") {
+        pingRelay(seat, +m.x, +m.y);
+      }
+    });
+    c.on("close", function () {
+      var sd = c.__seat;
+      if (sd && NET.conns[sd] === c) {
+        NET.conns[sd] = null;
+        NET.seats[sd] = null;
+        if (acting === sd) acting = 1;
+        seatsChanged();
+      }
+    });
+  });
+  p.on("error", function (e) {
+    if (e && e.type === "unavailable-id" && NET.role === "solo") {
+      NET.peer = null;
+      hostGame();
+      return;
+    }
+    netMsg("Network problem: " + ((e && e.type) || e));
+  });
+}
+function applyState(st) {
+  var pp = G ? G.ph : -1,
+    pt = G ? G.turn : -1;
+  if (st.fac) applyFac(st.fac);
+  NET.lobby = st.lobby || null;
+  G = st.G;
+  cells.forEach(function (c, i) {
+    if (st.o[i] !== undefined) c.owner = st.o[i];
+  });
+  logs = st.logs || [];
+  NET.seats = st.seats || NET.seats;
+  if (G.ph !== pp || G.turn !== pt) {
+    moveSel = {};
+    reach = null;
+    if (PH[G.ph] === "Combat" && G.battles && G.battles.length) showTab("zone");
+    else if (G.ph === 0 || G.ph === 2 || G.ph === 5) showTab("zone");
+  }
+  syncScreen();
+  render();
+}
+function guestMsg(m) {
+  if (!m || !m.t) return;
+  if (m.t === "welcome") {
+    NET.role = "guest";
+    NET.seat = m.seat;
+    G = null;
+    if (m.lib) {
+      LIB = m.lib;
+      renderCards();
+    }
+    importMap(m.map);
+    acting = m.seat;
+    applyState(m.st);
+    netMsg("Connected. You play " + F[m.seat].name + ".");
+    showTab("zone");
+  } else if (m.t === "state") applyState(m.st);
+  else if (m.t === "chat") {
+    if (m.m) chatGot(m.m);
+  } else if (m.t === "ping") {
+    if (m.p) pingShow(m.p);
+  } else if (m.t === "map") {
+    G = null;
+    importMap(m.map);
+    applyState(m.st);
+  } else if (m.t === "reject") {
+    bmsg = m.msg;
+    logs.unshift("\u26a0 " + m.msg);
+    render();
+  } else if (m.t === "lib") {
+    LIB = m.lib;
+    renderCards();
+  } else if (m.t === "full") {
+    netMsg("That game already has four players.");
+  }
+}
+function joinGame() {
+  if (NET.role !== "solo" || NET.peer) return;
+  if (!peerOK()) {
+    netMsg("Online play needs the hosted copy of this page.");
+    return;
+  }
+  var code = (document.getElementById("net-code").value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+  if (!code) {
+    netMsg("Type the host\u2019s code first.");
+    return;
+  }
+  NET.name = nameVal();
+  netMsg("Connecting\u2026");
+  var p = new Peer();
+  NET.peer = p;
+  p.on("open", function () {
+    var c = p.connect("ccq-" + code, { reliable: true });
+    NET.conn = c;
+    NET.code = code;
+    c.on("open", function () {
+      c.send({ t: "hello", name: NET.name });
+    });
+    c.on("data", guestMsg);
+    c.on("close", function () {
+      if (NET.role === "guest") {
+        try {
+          sessionStorage.setItem("ccmsg", "The host disconnected. Ask them to host again and rejoin.");
+        } catch (e) {}
+        netMsg("The host disconnected.");
+        location.hash = "";
+        location.reload();
+      }
+    });
+  });
+  p.on("error", function (e) {
+    netMsg(
+      e && e.type === "peer-unavailable" ? "No game found with that code." : "Network problem: " + ((e && e.type) || e),
+    );
+    NET.peer = null;
+    try {
+      p.destroy();
+    } catch (x) {}
+  });
+  setTimeout(function () {
+    if (NET.role === "solo" && NET.peer) {
+      netMsg("Couldn\u2019t reach that game. Check the code and try again.");
+      try {
+        NET.peer.destroy();
+      } catch (x) {}
+      NET.peer = null;
+    }
+  }, 20000);
+}
+function leaveNet() {
+  if (NET.role === "guest") {
+    try {
+      NET.peer.destroy();
+    } catch (e) {}
+    location.hash = "";
+    location.reload();
+    return;
+  }
+  NET.conns.forEach(function (c) {
+    try {
+      c && c.close();
+    } catch (e) {}
+  });
+  try {
+    NET.peer && NET.peer.destroy();
+  } catch (e) {}
+  NET.role = "solo";
+  NET.peer = null;
+  NET.conns = [];
+  NET.seats = [null, null, null, null, null];
+  NET.code = "";
+  netMsg("Online room closed. You can keep playing on this screen.");
+  render();
+}
+function checkHashJoin() {
+  var m = /#join=([a-z0-9]+)/i.exec(location.hash || "");
+  if (m) {
+    document.getElementById("net-code").value = m[1];
+    var mc = document.getElementById("m-code");
+    if (mc) mc.value = m[1];
+    showTab("online");
+    netMsg(peerOK() ? "Enter your name and press Join game." : "Online play needs the hosted copy of this page.");
+  }
+}
+function applyRoleUI() {
+  var A = document.getElementById("actsel"),
+    opts = [],
+    k;
+  if (NET.role === "guest") opts = [NET.seat];
+  else for (k = 1; k <= 4; k++) if (localOK(k)) opts.push(k);
+  if (opts.length && opts.indexOf(acting) < 0) acting = opts[0];
+  var sig =
+    opts.join(",") +
+    "|" +
+    opts
+      .map(function (x) {
+        return F[x].name;
+      })
+      .join(",");
+  if (A.getAttribute("data-sig") !== sig) {
+    A.innerHTML = "";
+    opts.forEach(function (x) {
+      var o = document.createElement("option");
+      o.value = x;
+      o.textContent = F[x].name;
+      A.appendChild(o);
+    });
+    A.setAttribute("data-sig", sig);
+  }
+  A.value = String(acting);
+  A.disabled = opts.length < 2;
+  if (A.parentNode) A.parentNode.style.display = opts.length < 2 ? "none" : "";
+  var h = NET.role !== "guest";
+  ["newmap", "eliteopt"].forEach(function (id) {
+    document.getElementById(id).hidden = !h;
+  });
+  document.getElementById("tools").hidden = !h;
+  var im = document.getElementById("cd-import");
+  if (im) im.hidden = !h;
+  var ca = document.getElementById("cd-clear");
+  if (ca) ca.hidden = !h;
+  var cr = document.getElementById("cd-reset");
+  if (cr) cr.hidden = !h;
+}
+function renderOnline() {
+  var m = document.getElementById("net-msg");
+  if (!m) return;
+  m.textContent =
+    NET.status ||
+    (peerOK()
+      ? "Host a game and share the code. Friends join from their own browser, no account needed."
+      : "Online play needs the hosted copy of this page.");
+  var solo = NET.role === "solo";
+  document.getElementById("net-start").hidden = !solo;
+  document.getElementById("net-joinbox").hidden = !solo;
+  document.getElementById("net-room").hidden = solo;
+  document.getElementById("net-roomtext").textContent =
+    NET.role === "host"
+      ? "Share this code or the invite link:"
+      : NET.role === "guest"
+        ? "You are in room " + NET.code.toUpperCase() + " and play " + F[NET.seat].name + "."
+        : "";
+  document.getElementById("net-code-show").textContent = NET.role === "host" ? NET.code.toUpperCase() : "";
+  document.getElementById("net-code-show").hidden = NET.role !== "host";
+  document.getElementById("net-copy").hidden = NET.role !== "host";
+  var S2 = document.getElementById("net-seats");
+  S2.innerHTML = "";
+  [1, 2, 3, 4].forEach(function (k) {
+    var r = mk("div", null, "urow"),
+      d = mk("span");
+    d.className = "dot";
+    d.style.borderColor = F[k].c;
+    r.appendChild(d);
+    var s = NET.seats[k];
+    var who = s
+      ? s.n +
+        (s.host ? " (host)" : "") +
+        ((NET.role === "guest" && k === NET.seat) || (NET.role === "host" && s.host) ? " \u00b7 you" : "")
+      : solo
+        ? "This screen"
+        : NET.role === "host"
+          ? "Open (you control it until someone joins)"
+          : "Open";
+    r.appendChild(mk("span", F[k].name + ": " + who));
+    S2.appendChild(r);
+  });
+}
+var CPH = ["Draw", "Move", "Combat", "Conquest", "Reinforce", "Income", "Any"],
+  BUILTIN_LIB = null,
+  LIB = { decks: [], cards: [] },
+  DCOL = [
+    "#c0392b",
+    "#2e86c1",
+    "#7d3c98",
+    "#d4ac0d",
+    "#1e8449",
+    "#ca6f1e",
+    "#5d6d7e",
+    "#148f77",
+    "#a04000",
+    "#2874a6",
+    "#884ea0",
+    "#cb4335",
+  ],
+  PMAP = {
+    draw: "Draw",
+    "draw phase": "Draw",
+    start: "Draw",
+    "start of turn": "Draw",
+    move: "Move",
+    movement: "Move",
+    "move phase": "Move",
+    combat: "Combat",
+    battle: "Combat",
+    fight: "Combat",
+    "combat phase": "Combat",
+    "combat reaction": "Combat",
+    conquest: "Conquest",
+    capture: "Conquest",
+    "conquest phase": "Conquest",
+    reinforce: "Reinforce",
+    reinforcement: "Reinforce",
+    reinforcements: "Reinforce",
+    "reinforce phase": "Reinforce",
+    income: "Income",
+    economy: "Income",
+    "income phase": "Income",
+    any: "Any",
+    anytime: "Any",
+    "any time": "Any",
+    reaction: "Any",
+    instant: "Any",
+  };
+function slug(t) {
+  return (
+    String(t)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "x"
+  );
+}
+function cleanMd(t) {
+  return String(t == null ? "" : t)
+    .replace(/\*\*|__|`/g, "")
+    .replace(/^[*_]+|[*_]+$/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function normPhase(p) {
+  return (
+    PMAP[
+      cleanMd(p)
+        .toLowerCase()
+        .replace(/[^a-z ]/g, "")
+        .trim()
+    ] || ""
+  );
+}
+function newParse(fmt) {
+  return { decks: [], cards: [], warnings: [], skipped: 0, format: fmt };
+}
+function deckIn(o, name, tag) {
+  var id = slug(name),
+    d = o.decks.filter(function (x) {
+      return x.id === id;
+    })[0];
+  if (!d) {
+    d = { id: id, name: name, tagline: "", color: DCOL[o.decks.length % DCOL.length] };
+    o.decks.push(d);
+  }
+  if (tag && !d.tagline) d.tagline = cleanMd(tag);
+  return d;
+}
+function addCard(o, c) {
+  var name = cleanMd(c.name),
+    text = cleanMd(c.text);
+  if (!name || !text) {
+    o.warnings.push(
+      "Skipped a line with no " + (name ? "effect text" : "card name") + (name ? " (" + name + ")" : "") + ".",
+    );
+    return;
+  }
+  var ph = normPhase(c.phase);
+  if (!c.phase) o.warnings.push("\u201c" + name + "\u201d has no phase.");
+  else if (!ph) o.warnings.push("\u201c" + name + "\u201d has an unknown phase \u201c" + cleanMd(c.phase) + "\u201d.");
+  var d = deckIn(o, cleanMd(c.deck) || "Unsorted", c.tagline),
+    id = d.id + "-" + slug(name),
+    n = 2,
+    base = id;
+  while (
+    o.cards.some(function (x) {
+      return x.id === id;
+    })
+  ) {
+    if (n === 2)
+      o.warnings.push("Duplicate card name \u201c" + name + "\u201d in " + d.name + " was kept as a separate card.");
+    id = base + "-" + n++;
+  }
+  o.cards.push({
+    id: id,
+    deck: d.id,
+    name: name,
+    phase: ph,
+    text: text,
+    amount: Math.max(1, parseInt(c.amount, 10) || 1),
+    cost: Math.max(0, parseInt(c.cost, 10) || 0),
+    fx: String(c.fx || "").trim(),
+    tags: Array.isArray(c.tags)
+      ? c.tags.map(String)
+      : c.tags
+        ? String(c.tags)
+            .split(/[;,]/)
+            .map(function (x) {
+              return x.trim();
+            })
+            .filter(Boolean)
+        : [],
+  });
+}
+function lineCard(b) {
+  var am = 1,
+    m = /^(\d+)\s*[x\u00d7]\s+(.*)$/i.exec(b);
+  if (m) {
+    am = +m[1];
+    b = m[2];
+  }
+  var c = lineCard0(b);
+  if (c) c.amount = am;
+  return c;
+}
+function lineCard0(b) {
+  var m,
+    N = "[:\\u2014\\u2013\\-]";
+  if ((m = new RegExp("^\\*\\*(.+?)\\*\\*\\s*\\(([^)]*)\\)\\s*" + N + "\\s*(.+)$").exec(b)))
+    return { name: m[1], phase: m[2], text: m[3] };
+  if (
+    (m = new RegExp(
+      "^(Draw|Move|Combat|Conquest|Reinforce|Income|Any)\\s*" +
+        N +
+        "\\s*\\**([^:\\u2014\\u2013*]{2,45}?)\\**\\s*" +
+        N +
+        "\\s+(.+)$",
+      "i",
+    ).exec(b))
+  )
+    return { phase: m[1], name: m[2], text: m[3] };
+  if ((m = new RegExp("^([A-Za-z][^:()\\u2014\\u2013]{1,45}?)\\s*\\(([^)]*)\\)\\s*" + N + "\\s*(.+)$").exec(b))) {
+    if (normPhase(m[2])) return { name: m[1], phase: m[2], text: m[3] };
+  }
+  if ((m = new RegExp("^\\*\\*(.+?)\\*\\*\\s*" + N + "\\s*(.+)$").exec(b)))
+    return { name: m[1], phase: "", text: m[2] };
+  if ((m = /^\*\*(.+?)\*\*\s+(.+)$/.exec(b))) return { name: m[1], phase: "", text: m[2] };
+  return null;
+}
+function colMap(names) {
+  var ix = {};
+  names.forEach(function (n, i) {
+    n = String(n).toLowerCase().trim();
+    if (/^(amount|qty|copies|count)$/.test(n) && ix.amount === undefined) ix.amount = i;
+    else if (/^(card|name|title)$/.test(n) && ix.name === undefined) ix.name = i;
+    else if (/phase|when|timing/.test(n) && ix.phase === undefined) ix.phase = i;
+    else if (/effect|text|ability|description|rules/.test(n) && ix.text === undefined) ix.text = i;
+    else if (/^deck/.test(n) && ix.deck === undefined) ix.deck = i;
+    else if (/cost|price/.test(n) && ix.cost === undefined) ix.cost = i;
+    else if (/^fx/.test(n) && ix.fx === undefined) ix.fx = i;
+    else if (/tag/.test(n) && ix.tags === undefined) ix.tags = i;
+  });
+  return ix;
+}
+function rowCard(ix, cells, head) {
+  var g = function (k) {
+    return ix[k] === undefined ? "" : cells[ix[k]] || "";
+  };
+  return {
+    deck: g("deck") || head,
+    name: g("name"),
+    phase: g("phase"),
+    text: g("text"),
+    cost: g("cost"),
+    fx: g("fx"),
+    tags: g("tags"),
+    amount: g("amount"),
+  };
+}
+function csvRows(t) {
+  var rows = [],
+    row = [],
+    f = "",
+    q = false,
+    i,
+    c;
+  for (i = 0; i < t.length; i++) {
+    c = t.charAt(i);
+    if (q) {
+      if (c === '"') {
+        if (t.charAt(i + 1) === '"') {
+          f += '"';
+          i++;
+        } else q = false;
+      } else f += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") {
+      row.push(f);
+      f = "";
+    } else if (c === "\n") {
+      row.push(f);
+      rows.push(row);
+      row = [];
+      f = "";
+    } else f += c;
+  }
+  row.push(f);
+  rows.push(row);
+  return rows.filter(function (r) {
+    return r.some(function (x) {
+      return x.trim();
+    });
+  });
+}
+function fromCsv(t) {
+  var o = newParse("csv"),
+    rows = csvRows(t),
+    ix = colMap(rows[0]);
+  if (ix.name === undefined || ix.text === undefined) {
+    o.warnings.push("The CSV needs a header row with name and effect columns.");
+    return o;
+  }
+  rows.slice(1).forEach(function (r) {
+    addCard(o, rowCard(ix, r, ""));
+  });
+  return o;
+}
+function fromJson(x) {
+  var o = newParse("json"),
+    arr = Array.isArray(x) ? x : (x && x.cards) || [],
+    dn = {};
+  ((x && x.decks) || []).forEach(function (d) {
+    if (d && d.name) {
+      dn[d.id || slug(d.name)] = d.name;
+      deckIn(o, d.name, d.tagline);
+      var dd = o.decks[o.decks.length - 1];
+      if (d.color) dd.color = d.color;
+      if (d.kind) dd.kind = d.kind;
+    }
+  });
+  if (!arr.length) o.warnings.push("The JSON had no cards in it.");
+  arr.forEach(function (c) {
+    c = c || {};
+    addCard(o, {
+      deck: dn[c.deck] || c.deck || c.deckName,
+      name: c.name || c.card || c.title,
+      phase: c.phase,
+      text: c.text || c.effect || c.description,
+      cost: c.cost,
+      fx: c.fx,
+      tags: c.tags,
+      amount: c.amount,
+    });
+  });
+  return o;
+}
+function fromText(t) {
+  var o = newParse("text"),
+    secs = [],
+    cur = null,
+    tbl = null;
+  function sec(h) {
+    cur = { head: h, tag: "", c: [] };
+    secs.push(cur);
+    tbl = null;
+  }
+  t.split("\n").forEach(function (raw) {
+    var ln = raw.trim();
+    if (!ln) {
+      tbl = null;
+      return;
+    }
+    var h = /^#{1,6}\s+(.+)$/.exec(ln);
+    if (h) {
+      sec(cleanMd(h[1]));
+      return;
+    }
+    if (!cur) sec("");
+    var it = /^[*_]([^*_\s][^*_]*[^*_\s])[*_]$/.exec(ln);
+    if (it && !cur.c.length && !cur.tag) {
+      cur.tag = cleanMd(it[1]);
+      return;
+    }
+    if (ln.charAt(0) === "|") {
+      var cells = ln
+        .replace(/^\||\|$/g, "")
+        .split("|")
+        .map(function (x) {
+          return x.trim();
+        });
+      if (
+        cells.every(function (x) {
+          return /^:?-{2,}:?$/.test(x);
+        })
+      )
+        return;
+      if (!tbl) {
+        var ix = colMap(cells);
+        if (ix.name !== undefined && ix.text !== undefined) {
+          tbl = ix;
+          return;
+        }
+        tbl = { phase: 0, name: 1, text: 2 };
+      }
+      cur.c.push(rowCard(tbl, cells, cur.head));
+      return;
+    }
+    var b = ln.replace(/^(?:[-*\u2022]|\d+[.)])\s+/, ""),
+      c = lineCard(b);
+    if (c) {
+      c.deck = cur.head;
+      cur.c.push(c);
+      return;
+    }
+    o.skipped++;
+  });
+  secs.forEach(function (s) {
+    if (
+      s.c.some(function (c) {
+        return normPhase(c.phase);
+      })
+    ) {
+      s.c.forEach(function (c) {
+        c.deck = c.deck || s.head;
+        c.tagline = s.tag;
+        addCard(o, c);
+      });
+    } else o.skipped += s.c.length;
+  });
+  return o;
+}
+function parseCards(text) {
+  text = String(text || "")
+    .replace(/\r/g, "")
+    .trim();
+  if (!text) {
+    var o = newParse("empty");
+    o.warnings.push("Nothing to import yet.");
+    return o;
+  }
+  if (/^[\[{]/.test(text)) {
+    try {
+      return fromJson(JSON.parse(text));
+    } catch (e) {
+      var o2 = newParse("json");
+      o2.warnings.push("That looks like JSON but could not be read: " + e.message);
+      return o2;
+    }
+  }
+  var first = text.split("\n")[0];
+  if (
+    first.indexOf(",") > 0 &&
+    first.charAt(0) !== "#" &&
+    first.charAt(0) !== "|" &&
+    /(^|,)\s*"?(name|card|title)"?\s*(,|$)/i.test(first) &&
+    /(effect|text|description)/i.test(first)
+  )
+    return fromCsv(text);
+  return fromText(text);
+}
+function mergeLib(base, add, replace) {
+  if (replace)
+    return {
+      decks: add.decks.map(function (d) {
+        return Object.assign({}, d);
+      }),
+      cards: add.cards.slice(),
+      defs: add.defs || base.defs || [],
+    };
+  var L = { decks: base.decks.slice(), cards: base.cards.slice(), defs: base.defs || [] };
+  add.decks.forEach(function (d) {
+    var i = L.decks.findIndex(function (x) {
+      return x.id === d.id;
+    });
+    if (i < 0) L.decks.push(d);
+    else L.decks[i] = Object.assign({}, L.decks[i], d);
+  });
+  add.cards.forEach(function (c) {
+    var i = L.cards.findIndex(function (x) {
+      return x.id === c.id;
+    });
+    if (i < 0) L.cards.push(c);
+    else L.cards[i] = c;
+  });
+  return L;
+}
+function rebuildPal() {
+  try {
+    var ds = ((LIB && LIB.decks) || []).filter(function (d) {
+      return d && d.id !== "chaos" && d.id !== "none" && !d.kind && /^#[0-9a-fA-F]{6}$/.test(d.color || "");
+    });
+    if (!ds.length) return;
+    function mix(h, t, a) {
+      var n = parseInt(h.slice(1), 16),
+        r = n >> 16,
+        g = (n >> 8) & 255,
+        b = n & 255;
+      r = Math.round(r + (t - r) * a);
+      g = Math.round(g + (t - g) * a);
+      b = Math.round(b + (t - b) * a);
+      return "#" + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+    }
+    PAL.length = 0;
+    ds.forEach(function (d) {
+      PAL.push({
+        n: d.name,
+        c: mix(
+          d.color,
+          255,
+          (function (h) {
+            var n = parseInt(h.slice(1), 16);
+            return (0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255)) / 255;
+          })(d.color) < 0.2
+            ? 0.28
+            : 0.22,
+        ),
+        h: mix(d.color, 0, 0.18),
+        dk: d.id,
+      });
+    });
+    var old = [
+      { n: "Red", c: "#ff5a4a", h: "#b33f34" },
+      { n: "Blue", c: "#4a7dff", h: "#3057b3" },
+      { n: "Yellow", c: "#e8f53a", h: "#98a51c" },
+      { n: "Green", c: "#4fd45e", h: "#3b9a47" },
+    ];
+    while (PAL.length < 4) PAL.push(old[PAL.length]);
+    var pref = ["momentum", "blood", "nature", "undead"],
+      used = [];
+    for (var k = 1; k <= 4; k++) {
+      var ix = -1;
+      for (var j = 0; j < PAL.length; j++)
+        if (PAL[j].dk === pref[k - 1] && used.indexOf(j) < 0) {
+          ix = j;
+          break;
+        }
+      if (ix < 0)
+        for (j = 0; j < PAL.length; j++)
+          if (used.indexOf(j) < 0) {
+            ix = j;
+            break;
+          }
+      used.push(ix);
+      DEFC[k] = ix < 0 ? 0 : ix;
+    }
+    if (!applyFac.sig)
+      for (var q = 1; q <= 4; q++) {
+        FC[q] = DEFC[q];
+        try {
+          document.documentElement.style.setProperty("--c" + q, PAL[FC[q]].c);
+          if (typeof TER !== "undefined" && TER["home" + q]) TER["home" + q].c = PAL[FC[q]].h;
+        } catch (e) {}
+      }
+  } catch (e) {}
+}
+function loadLib() {
+  var d = null;
+  try {
+    d = JSON.parse(localStorage.getItem("realm-cards2"));
+  } catch (e) {}
+  if (d && d.cleared) LIB = { decks: [], cards: [], cleared: true };
+  else if (d && Array.isArray(d.cards) && d.cards.length && Array.isArray(d.decks)) LIB = d;
+  else LIB = BUILTIN_LIB || { decks: [], cards: [] };
+  try {
+    fixTexts();
+  } catch (e) {}
+  if (LIB && LIB.cards && !LIB.fix12) {
+    if (
+      !LIB.cards.some(function (c) {
+        return c.id === "momentum-bullet-time";
+      })
+    ) {
+      var rfx = LIB.cards.filter(function (c) {
+        return c.id === "momentum-reflexes";
+      })[0];
+      if (rfx && rfx.amount > 1) {
+        rfx.amount--;
+        LIB.cards.push({
+          id: "momentum-bullet-time",
+          deck: "momentum",
+          name: "Bullet time",
+          phase: "Any",
+          text: "Take your next Move phase before everyone else: other kingdoms can\u2019t move until you end your move",
+          amount: 1,
+          cost: 0,
+          fx: "",
+          tags: [],
+        });
+      }
+    }
+    LIB.fix12 = 1;
+  }
+  if (LIB && LIB.cards && !LIB.fix13) {
+    var fsd = LIB.cards.filter(function (c) {
+      return c.id === "fate-future-sight";
+    })[0];
+    if (fsd && fsd.name === "Future sight") {
+      fsd.name = "Dowsing";
+      if (
+        fsd.amount > 1 &&
+        !LIB.cards.some(function (c) {
+          return c.id === "fate-rewind";
+        })
+      ) {
+        fsd.amount--;
+        LIB.cards.push({
+          id: "fate-rewind",
+          deck: "fate",
+          name: "Future sight",
+          phase: "Move",
+          text: "Undo your moves this Move phase: your units return to where they started it and can move again",
+          amount: 1,
+          cost: 0,
+          fx: "",
+          tags: [],
+        });
+      }
+    }
+    LIB.cards.forEach(function (c) {
+      if (
+        c.id === "fate-rewrite" &&
+        (c.text === "Pick a unit: every roll it makes until the end of the round is its highest or lowest value" ||
+          c.text === "Pick any roll: it rolls its highest or lowest value")
+      )
+        c.text = "Pick a unit: every die of its next roll lands on its highest or lowest value";
+    });
+    LIB.fix13 = 1;
+  }
+  if (LIB && LIB.cards && !LIB.fix14) {
+    LIB.cards.forEach(function (c) {
+      if (c.id === "momentum-momentum" && c.name === "Momentum") c.name = "Onslaught";
+    });
+    LIB.fix14 = 1;
+  }
+  if (LIB && LIB.cards && !LIB.fix15) {
+    LIB.cards.forEach(function (c) {
+      if (c.id === "momentum-forced-march" && c.text === "One unit gets to move again")
+        c.text = "One unit gets to move again, in any phase";
+    });
+    LIB.fix15 = 1;
+  }
+  if (LIB && LIB.decks && !LIB.fix16) {
+    LIB.decks.forEach(function (d) {
+      if (d.id === "fate" && d.color === "#e67e22") d.color = "#f2f2f2";
+    });
+    LIB.fix16 = 1;
+  }
+  if (LIB && LIB.cards && !LIB.fix17) {
+    LIB.cards.forEach(function (c) {
+      if (c.id === "undead-silence" && c.name === "Silence") c.name = "Atrophy";
+    });
+    LIB.fix17 = 1;
+  }
+  if (LIB && LIB.cards && !LIB.fix11) {
+    LIB.cards.forEach(function (c) {
+      if (c.id === "fate-counterspell" && c.name === "Counterspell") c.name = "Premonition";
+    });
+    LIB.fix11 = 1;
+  }
+  if (LIB && LIB.cards && !LIB.fix10) {
+    LIB.cards.forEach(function (c) {
+      if (c.id === "fate-windfall") {
+        c.id = "fate-unravel";
+        c.name = "Unravel";
+        c.phase = "Move";
+        c.text =
+          "Pick an enemy group that moved this turn: it returns to where it started and can\u2019t move again this turn";
+      }
+    });
+    LIB.fix10 = 1;
+  }
+  if (LIB && LIB.decks && !LIB.fix9) {
+    LIB.decks.forEach(function (d) {
+      if (d.id === "undead" && d.color === "#5d6d7e") d.color = "#8e44ad";
+      if (d.id === "fate" && (d.color === "#7d3c98" || d.color === "#e67e22")) d.color = "#f2f2f2";
+      if (d.kind === "chaos" && d.color === "#e67e22") d.color = "#c0392b";
+    });
+    LIB.fix9 = 1;
+  }
+  if (LIB && LIB.cards && !LIB.fix8) {
+    LIB.cards.forEach(function (c) {
+      if (c.id === "fate-reversal-of-fortune") {
+        c.phase = "Any";
+        c.text = "All hidden units are revealed to you for one round";
+      }
+    });
+    LIB.fix8 = 1;
+  }
+  if (LIB && LIB.cards && !LIB.fix7) {
+    LIB.cards.forEach(function (c) {
+      if (c.id === "greed-treasure-broker") c.text = "Pay 5g: steal one treasure card from another player";
+    });
+    LIB.fix7 = 1;
+  }
+  if (LIB && LIB.cards && !LIB.fix1) {
+    LIB.cards.forEach(function (c) {
+      if (c.name === "Summon Storm" && c.amount === 2) c.amount = 1;
+    });
+    LIB.fix1 = 1;
+  }
+  if (LIB && LIB.cards && !LIB.fix3) {
+    LIB.cards.forEach(function (c) {
+      if ((c.name === "Favoured" || c.name === "Unlucky") && c.amount === 3) c.amount = 2;
+    });
+    LIB.fix3 = 1;
+  }
+  if (LIB && LIB.decks && !LIB.fix2) {
+    LIB.decks.forEach(function (d) {
+      if (d.kind === "chaos" && /all its copies/.test(d.tagline || "")) d.tagline = "One of every card";
+    });
+    LIB.fix2 = 1;
+  }
+  if (LIB && LIB.cards && !LIB.fix4) {
+    LIB.cards.forEach(function (c) {
+      if (c.id === "undead-noxious-gas" && c.text === "Place a trap that can be seen by all players that deals 1 hit")
+        c.text =
+          "Place a hidden trap that, when triggered, marks the space for 3 turns. Enemy units that move through the marked space have their move score reduced by 1";
+    });
+    LIB.fix4 = 1;
+  }
+  if (LIB && LIB.cards && !LIB.fix5) {
+    LIB.cards.forEach(function (c) {
+      if (c.id === "undead-rot" && c.name === "Rot") {
+        c.name = "Miasma";
+        c.text =
+          "Place a hidden trap that, when triggered, marks the space for 3 turns. Enemy units that move through the marked space have -1 to their next attack roll";
+      }
+    });
+    LIB.fix5 = 1;
+  }
+  if (LIB && LIB.cards && !LIB.fix6) {
+    LIB.cards.forEach(function (c) {
+      if (c.id === "undead-rot" && /for a round$/.test(c.text || ""))
+        c.text = c.text.replace(/have -1 to their attack rolls for a round$/, "have -1 to their next attack roll");
+    });
+    LIB.fix6 = 1;
+  }
+}
+function saveLib() {
+  if (NET.role === "guest") return;
+  try {
+    localStorage.setItem("realm-cards2", JSON.stringify(LIB));
+  } catch (e) {}
+}
+function libChanged() {
+  saveLib();
+  renderCards();
+  if (NET.role === "host")
+    NET.conns.forEach(function (c) {
+      if (c && c.open) c.send({ t: "lib", lib: LIB });
+    });
+}
+function reportParse(p, done) {
+  var R = document.getElementById("cd-report");
+  R.innerHTML = "";
+  if (!p.cards.length) {
+    R.appendChild(mk("p", done || "No cards found.", "warn"));
+    p.warnings.slice(0, 8).forEach(function (w) {
+      R.appendChild(mk("p", w, "warn"));
+    });
+    return;
+  }
+  R.appendChild(
+    mk(
+      "p",
+      (done || "Preview: ") +
+        p.cards.length +
+        " cards in " +
+        p.decks.length +
+        (p.decks.length === 1 ? " deck" : " decks") +
+        (p.skipped ? " (" + p.skipped + " other lines skipped)" : "") +
+        ".",
+      "hint",
+    ),
+  );
+  R.appendChild(matrix(p));
+  p.warnings.slice(0, 12).forEach(function (w) {
+    R.appendChild(mk("p", w, "warn"));
+  });
+  if (p.warnings.length > 12)
+    R.appendChild(mk("p", "\u2026and " + (p.warnings.length - 12) + " more warnings.", "warn"));
+}
+function matrix(L) {
+  var t = mk("table", null, "mx"),
+    hr = mk("tr");
+  ["Deck", "Draw", "Move", "Combat", "Conquest", "Reinf.", "Income", "Any", "Total"].forEach(function (x) {
+    hr.appendChild(mk("th", x));
+  });
+  t.appendChild(hr);
+  var real = L.cards.filter(function (c) {
+    var d = L.decks.filter(function (x) {
+      return x.id === c.deck;
+    })[0];
+    return !(d && d.kind);
+  });
+  L.decks.forEach(function (d) {
+    var r = mk("tr");
+    r.appendChild(mk("td", d.name));
+    if (d.kind) {
+      CPH.forEach(function () {
+        r.appendChild(mk("td", "\u00b7"));
+      });
+      r.appendChild(mk("td", d.kind === "chaos" ? String(real.length) : "0"));
+      t.appendChild(r);
+      return;
+    }
+    var tot = 0;
+    CPH.forEach(function (ph) {
+      var n = 0;
+      L.cards.forEach(function (c) {
+        if (c.deck !== d.id) return;
+        if (ph === "Any" ? !c.phase || c.phase === "Any" : c.phase === ph) n += c.amount || 1;
+      });
+      tot += n;
+      r.appendChild(mk("td", n ? String(n) : "\u00b7"));
+    });
+    r.appendChild(mk("td", String(tot)));
+    t.appendChild(r);
+  });
+  return t;
+}
+function renderCards() {
+  var st = document.getElementById("cd-status");
+  if (!st) return;
+  var empty = !LIB.cards.length,
+    copies = LIB.cards.reduce(function (a, c) {
+      return a + (c.amount || 1);
+    }, 0);
+  st.textContent = empty
+    ? "No cards in the library yet. Import your card document below."
+    : LIB.cards.length + " different cards (" + copies + " copies) in " + LIB.decks.length + " decks.";
+  var M = document.getElementById("cd-matrix");
+  M.innerHTML = "";
+  if (!empty) M.appendChild(matrix(LIB));
+  var ds = document.getElementById("cd-deck"),
+    ps = document.getElementById("cd-phase"),
+    dv = ds.value,
+    pv = ps.value;
+  ds.innerHTML = "";
+  ds.appendChild(mk("option", "All decks"));
+  ds.firstChild.value = "";
+  LIB.decks.forEach(function (d) {
+    var o = mk("option", d.name);
+    o.value = d.id;
+    ds.appendChild(o);
+  });
+  ds.value = dv;
+  if (ds.value !== dv) ds.value = "";
+  if (!ps.options.length) {
+    var a = mk("option", "All phases");
+    a.value = "";
+    ps.appendChild(a);
+    CPH.forEach(function (x) {
+      var o = mk("option", x);
+      o.value = x;
+      ps.appendChild(o);
+    });
+  }
+  ps.value = pv;
+  var q = (document.getElementById("cd-q").value || "").toLowerCase(),
+    L = document.getElementById("cd-list");
+  L.innerHTML = "";
+  var shown = LIB.cards.filter(function (c) {
+    return (
+      (!ds.value || c.deck === ds.value) &&
+      (!ps.value || (ps.value === "Any" ? !c.phase || c.phase === "Any" : c.phase === ps.value)) &&
+      (!q || (c.name + " " + c.text).toLowerCase().indexOf(q) >= 0)
+    );
+  });
+  if (!empty && !shown.length) L.appendChild(mk("p", "No cards match those filters.", "hint"));
+  shown.forEach(function (c) {
+    var d = LIB.decks.filter(function (x) {
+        return x.id === c.deck;
+      })[0],
+      r = mk("div", null, "crd"),
+      b = mk("b", c.name);
+    b.setAttribute("data-card", c.id);
+    b.style.cursor = "help";
+    var pb = mk("span", c.phase || "\u2014", "pb");
+    r.appendChild(b);
+    r.appendChild(pb);
+    if ((c.amount || 1) > 1) r.appendChild(mk("span", "\u00d7" + c.amount, "pb"));
+    if (!ds.value && d) {
+      var dn = mk("span", d.name, "pb");
+      dn.style.borderColor = d.color;
+      dn.style.color = d.color;
+      r.appendChild(dn);
+    }
+    r.appendChild(mk("div", c.text));
+    L.appendChild(r);
+  });
+  var DF = document.getElementById("cd-defs");
+  DF.innerHTML = "";
+  (LIB.defs || []).forEach(function (x) {
+    var p = mk("p", null, "kwl");
+    p.appendChild(mk("b", x[0]));
+    p.appendChild(mk("span", ": " + x[1]));
+    DF.appendChild(p);
+  });
+  document.getElementById("cd-defs-box").hidden = !(LIB.defs && LIB.defs.length);
+  document.getElementById("cd-export").disabled = empty;
+  document.getElementById("cd-clear").disabled = empty;
+  if (G) renderHand();
+}
+var clearArm = 0;
+function initCards() {
+  loadLib();
+  rebuildPal();
+  var T = function () {
+    return document.getElementById("cd-text").value;
+  };
+  document.getElementById("cd-preview").addEventListener("click", function () {
+    reportParse(parseCards(T()));
+  });
+  function imp(replace) {
+    var p = parseCards(T());
+    if (!p.cards.length) {
+      reportParse(p);
+      return;
+    }
+    LIB = mergeLib(LIB, p, replace);
+    libChanged();
+    reportParse(p, replace ? "Replaced the library. Imported " : "Added to the library. Imported ");
+  }
+  document.getElementById("cd-merge").addEventListener("click", function () {
+    imp(false);
+  });
+  document.getElementById("cd-replace").addEventListener("click", function () {
+    imp(true);
+  });
+  document.getElementById("cd-file").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      document.getElementById("cd-text").value = String(r.result || "");
+      reportParse(parseCards(String(r.result || "")));
+    };
+    r.readAsText(f);
+  });
+  ["cd-deck", "cd-phase"].forEach(function (i) {
+    document.getElementById(i).addEventListener("change", renderCards);
+  });
+  document.getElementById("cd-q").addEventListener("input", renderCards);
+  document.getElementById("cd-export").addEventListener("click", function () {
+    var t = JSON.stringify(LIB, null, 2);
+    document.getElementById("cd-text").value = t;
+    try {
+      navigator.clipboard.writeText(t);
+    } catch (e) {}
+    reportParse(
+      { cards: [], decks: [], warnings: [], skipped: 0 },
+      "Library exported to the box above (and copied if your browser allows).",
+    );
+  });
+  document.getElementById("cd-clear").addEventListener("click", function () {
+    var b = document.getElementById("cd-clear");
+    if (!clearArm) {
+      clearArm = 1;
+      b.textContent = "Click again to clear";
+      setTimeout(function () {
+        clearArm = 0;
+        b.textContent = "Clear library";
+      }, 4000);
+      return;
+    }
+    clearArm = 0;
+    b.textContent = "Clear library";
+    LIB = { decks: [], cards: [], cleared: true };
+    libChanged();
+  });
+  document.getElementById("cd-reset").addEventListener("click", function () {
+    LIB = builtinLib();
+    libChanged();
+    reportParse({ cards: [], decks: [], warnings: [], skipped: 0 }, "Library reset to the built-in cards.");
+  });
+  renderCards();
+  initHand();
+}
+var BDEFS = [
+    ["Round", "all phases"],
+    ["Group", "all units in one space"],
+    ["Combat round", "one round of attacks"],
+    ["Phase", "the phases in a round"],
+    ["Shuffle", "place back in the deck and shuffle it"],
+    [
+      "Trap",
+      "a token that\u2019s placed on a space adjacent to a friendly one that is consumed and activated when an enemy moves into that space.",
+    ],
+    ["Hidden", "can only be seen by the controlling player"],
+    ["Revealed", "can be seen by all players"],
+  ],
+  BDECKS = [
+    [
+      "blood",
+      "Blood",
+      "Feed your own soldiers to the altar: sacrifice the weak, transmute them into monstrosities, and let the blood buy your victory.",
+      "#c0392b",
+    ],
+    [
+      "greed",
+      "Greed",
+      "Gold buys everything: drain your rivals’ coffers, bend the market to your will and make others pay for your wars.",
+      "#d4ac0d",
+    ],
+    [
+      "nature",
+      "Nature",
+      "Turn the wild itself into a weapon: hide traps across the lands you hold, call storms and tides, and let your enemies march into the thorns.",
+      "#1e8449",
+    ],
+    [
+      "momentum",
+      "Momentum",
+      "Strike first, strike fast: outpace your foes with extra moves, surprise reactions and perfect timing.",
+      "#2e86c1",
+    ],
+    [
+      "fate",
+      "Fate",
+      "Bend chance to your will: reroll the dice, glimpse what is coming and turn back time to undo your moves.",
+      "#f2f2f2",
+    ],
+    [
+      "undead",
+      "Plague",
+      "Spread sickness and famine: starve your rivals of gold, cripple their armies with disease, and leave nothing behind but corpses.",
+      "#8e44ad",
+    ],
+  ],
+  BC = {
+    blood: [
+      [2, "Draw", "Offering", "Sacrifice 1 foot soldier to draw 2 blood cards"],
+      [
+        1,
+        "Move",
+        "Blood Gate",
+        "Sacrifice 1 foot soldier to teleport a group of units in the same space as the sacrifice to one of your castles (not a captured one)",
+      ],
+      [1, "Combat", "Sacrificial Pact", "Sacrifice up to 10 of foot soldiers: deal 1 hit per foot soldier sacrificed"],
+      [
+        1,
+        "Combat",
+        "Boiling Blood",
+        "Sacrifice 1 foot soldier to give all allied units in the same space +1 for one combat round",
+      ],
+      [
+        1,
+        "Combat",
+        "Blinding Blood",
+        "Sacrifice 1 foot soldier to give all enemy units in the same space -1 for one combat round",
+      ],
+      [3, "Reinforce", "Dissolve", "Sacrifice 1 unit to gain foot soldiers equal to its cost at the same space"],
+      [
+        3,
+        "Reinforce",
+        "Transmutation",
+        "Sacrifice any number of foot soldiers on a space to create any mix of units on that space whose total combined cost equals the number of foot soldiers sacrificed",
+      ],
+      [1, "Income", "Blood Money", "Sacrifice a unit to gain 2x its cost in gold"],
+      [2, "Any", "Fresh Meat", "Gain a free foot soldier at each castle at the start of the next 3 draw phases"],
+      [1, "Any", "Arcane Awakening", "Transform a foot soldier into a Wizard"],
+      [1, "Any", "Martial Training", "Transform a foot soldier into a Fighter"],
+      [1, "Any", "Monstrous Transmutation", "Transform a foot soldier into a Monster for two rounds"],
+      [1, "Any", "Vaporous Transmutation", "Transform a foot soldier into a Storm Elemental for two rounds"],
+      [1, "Any", "Draconic Transmutation", "Transform a foot soldier into a Dragon until the end of the round"],
+    ],
+    greed: [
+      [
+        1,
+        "Draw",
+        "Truce",
+        "Pick a player: neither of you can start battles against each other until the end of the round",
+      ],
+      [
+        1,
+        "Combat",
+        "Bribe",
+        "Spend an enemy unit\u2019s cost to send it out of the battle to an adjacent space its kingdom holds (or an unclaimed one). It can\u2019t rejoin the battle this round",
+      ],
+      [1, "Conquest", "Tribute", "An opponent who lost a battle to you this round pays you 5g."],
+      [
+        1,
+        "Conquest",
+        "Plunder",
+        "Each player must pay you 1g for each of their pieces you destroyed last phase (max 10g)",
+      ],
+      [2, "Conquest", "Inflation", "The next 5 units other players buy this round cost 1 more gold"],
+      [1, "Reinforce", "Mercenary", "Place a fighter or wizard on any space you control, ignoring castle placement"],
+      [1, "Reinforce", "Bulk Order", "The next 5 units you buy this round are 1g off"],
+      [2, "Income", "Shared wealth", "Every other player gains 2g. You gain 10g"],
+      [1, "Income", "Treasure Broker", "Pay 5g: steal one treasure card from another player"],
+      [2, "Any", "Black Market", "Look at the top three cards of another players deck, draw 1 and shuffle the rest"],
+      [2, "Any", "Trade Embargo", "Each player must pay you 1g for each space they own adjacent to yours"],
+      [1, "Any", "Land Swap", "Trade two empty land spaces with a willing player (not capitals, castles or dungeons)"],
+      [
+        1,
+        "Any",
+        "Hostile takeover",
+        "Pay 2x that unit\u2019s cost to convert an enemy unit to an allied one (up to 5 units, not elites)",
+      ],
+      [1, "Any", "Embezzlement", "Steal 5g from the richest other player"],
+      [1, "Any", "Interest", "Gain 10% of your current gold"],
+      [1, "Any", "Market crash", "Reduce all player\u2019s income by 10% for this round"],
+    ],
+    nature: [
+      [
+        2,
+        "Draw",
+        "Scavenge",
+        "Create 1 random trap card to your hand that doesn't count for hand size but is destroyed after use (can be from other decks)",
+      ],
+      [2, "Draw", "Forage", "Draw 1 trap card and 1 random card"],
+      [1, "Move", "Summon Storm", "Place a free storm elemental on any space that lasts one turn"],
+      [2, "Move", "Gift of the deep", "Gain a free warship"],
+      [1, "Move", "Root Bridge", "One group of land units may cross one sea space to an adjacent land space this turn"],
+      [1, "Combat", "Tsunami", "Deal 1 hit against all enemy spaces adjacent to your controlled sea spaces"],
+      [2, "Reinforce", "Sinkhole", "Place a hidden trap that deals 2 hits when triggered"],
+      [
+        2,
+        "Reinforce",
+        "Brambles",
+        "Place a hidden trap that stops enemy units from moving for the rest of the turn when triggered",
+      ],
+      [
+        2,
+        "Reinforce",
+        "Ambush",
+        "Place a hidden Trap that allows you to buy up to 5 units a round at it. (any units you buy at it remain hidden) When it\u2019s triggered reveal all units in that space",
+      ],
+      [2, "Income", "Bountiful harvest", "Gain 2g for each region you control"],
+      [1, "Any", "Locust swarm", "One opponent\u2019s region bonuses don\u2019t count this turn"],
+      [1, "Any", "Whirlpool", "Give all warships storm surge for one turn"],
+      [
+        1,
+        "Any",
+        "Verdant growth",
+        "The next trap card you play is copied onto every space you control in the region it\u2019s placed on",
+      ],
+    ],
+    momentum: [
+      [2, "Move", "Sprint", "All allied units gain +1 to their move score"],
+      [1, "Move", "Reflexes", "Give an allied group alert until the end of the turn"],
+      [
+        1,
+        "Any",
+        "Bullet time",
+        "Take your next Move phase before everyone else: other kingdoms can\u2019t move until you end your move",
+      ],
+      [1, "Move", "Clean break", "One group can move through enemy-held spaces without stopping this turn"],
+      [1, "Combat", "Rapid Retreat", "Automatically succeed your next retreat roll"],
+      [1, "Combat", "Reposition", "One group may move 1 space after combat (not into combat)"],
+      [1, "Combat", "Preemptive strike", "A group gains first strike for a combat turn"],
+      [1, "Combat", "Flanking maneuvers", "A group gains arcane sight for a combat turn"],
+      [1, "Reinforce", "Rapid deployment", "Ignore castle placement limit until the end of the round"],
+      [1, "Reinforce", "Fresh legs", "Units you bought this turn can move 1 space"],
+      [1, "Income", "Taxes", "Gain 1g for each space you captured this turn (max 10g)"],
+      [1, "Any", "Onslaught", "One group gains run amok until the end of the turn"],
+      [3, "Any", "Forced march", "One unit gets to move again, in any phase"],
+      [1, "Any", "Evasive maneuvers", "Your units can only be hit on 7+ for one combat round"],
+      [3, "Any", "Change of plans", "Draw 2 cards. Discard 1 card"],
+    ],
+    fate: [
+      [1, "Any", "Reroll", "Discard your hand. Draw cards equal to the cards discarded"],
+      [2, "Combat", "Favoured", "Reroll any missed attacks until the next combat turn"],
+      [2, "Combat", "Unlucky", "An enemy group rerolls any hits"],
+      [2, "Draw", "Scry", "Pick a player to reveal their cards to you"],
+      [1, "Any", "Premonition", "When another player uses a card: Cancel the effect and discard it"],
+      [2, "Draw", "Omen", "Look at the top 5 Fate cards, pick 1 to draw and put the rest back in order"],
+      [
+        1,
+        "Move",
+        "Unravel",
+        "Pick an enemy group that moved this turn: it returns to where it started and can\u2019t move again this turn",
+      ],
+      [1, "Any", "Rewrite", "Pick a unit: every die of its next roll lands on its highest or lowest value"],
+      [1, "Draw", "Fated Ground", "Choose an allied space: it can\u2019t be captured until the end of the next round"],
+      [1, "Any", "Reversal of fortune", "All hidden units are revealed to you for one round"],
+      [1, "Any", "Dowsing", "Reveal a dungeon\u2019s guardians only to you"],
+      [
+        1,
+        "Move",
+        "Future sight",
+        "Undo your moves this Move phase: your units return to where they started it and can move again",
+      ],
+      [2, "Any", "Expedite Profit", "Gain half of your income now. Your next income is reduced by the same amount"],
+      [1, "Combat", "Dimension hop", "Both sides reroll a round of combat"],
+      [1, "Any", "Recall", "Move an allied group back to your capital"],
+    ],
+    undead: [
+      [1, "Draw", "Wither", "Permanently reduce all other players' income by 1g."],
+      [1, "Draw", "Enfeeble", "A group of enemies have -1 to their move score for one turn"],
+      [1, "Move", "Atrophy", "Permanently remove one non-elite unit\u2019s keywords"],
+      [1, "Combat", "Blight", "Choose an enemy group: durable units don't heal this turn"],
+      [
+        2,
+        "Reinforce",
+        "Noxious gas",
+        "Place a hidden trap that, when triggered, marks the space for 3 turns. Enemy units that move through the marked space have their move score reduced by 1",
+      ],
+      [
+        2,
+        "Reinforce",
+        "Miasma",
+        "Place a hidden trap that, when triggered, marks the space for 3 turns. Enemy units that move through the marked space have -1 to their next attack roll",
+      ],
+      [
+        2,
+        "Reinforce",
+        "Zombie horde",
+        "Place 5 free Foot Soldiers on a space where an enemy unit was destroyed this turn",
+      ],
+      [
+        1,
+        "Reinforce",
+        "Reanimate",
+        "Return up to 5 units that were destroyed this turn to a castle with their max hp set to 1",
+      ],
+      [1, "Reinforce", "Poisoned wells", "One opponent\u2019s newly placed units this turn can\u2019t move next turn."],
+      [1, "Reinforce", "Famine", "All players income is set to 0 for this turn"],
+      [1, "Income", "Cannibalise", "Gain 1g for each friendly unit that died this turn"],
+      [1, "Income", "Restoring Decay", "Gain gold equal to income lost to wither (max 10g)"],
+      [2, "Any", "Mounting dread", "Move Wither to the top of your deck and draw 2 cards"],
+      [1, "Any", "Decay", "The next Wither you play plays twice"],
+      [1, "Any", "Touch of death", "One non-elite enemy unit anywhere has it\u2019s max hp reduced to 1"],
+      [1, "Any", "Pandemic", "Each enemy group in a space next to your units takes 1 hit"],
+    ],
+  };
+function builtinLib() {
+  var L = {
+    decks: [],
+    cards: [],
+    defs: BDEFS.map(function (x) {
+      return x.slice();
+    }),
+  };
+  BDECKS.forEach(function (d) {
+    L.decks.push({ id: d[0], name: d[1], tagline: d[2], color: d[3] });
+  });
+  L.decks.push({ id: "chaos", name: "Chaos", tagline: "One of every card", color: "#c0392b", kind: "chaos" });
+  L.decks.push({
+    id: "none",
+    name: "No deck",
+    tagline: "Forgo a deck to hold twice the amount of treasure",
+    color: "#7f8c8d",
+    kind: "none",
+  });
+  BDECKS.forEach(function (d) {
+    BC[d[0]].forEach(function (c) {
+      L.cards.push({
+        id:
+          {
+            "undead-miasma": "undead-rot",
+            "fate-premonition": "fate-counterspell",
+            "fate-dowsing": "fate-future-sight",
+            "fate-future-sight": "fate-rewind",
+            "momentum-onslaught": "momentum-momentum",
+            "undead-atrophy": "undead-silence",
+            "stars-eclipse": "stars-silence",
+            "stars-retrograde": "stars-counterspell",
+          }[d[0] + "-" + slug(c[2])] || d[0] + "-" + slug(c[2]),
+        deck: d[0],
+        name: c[2],
+        phase: c[1],
+        text: c[3],
+        amount: c[0],
+        cost: 0,
+        fx: "",
+        tags: [],
+      });
+    });
+  });
+  return L;
+}
+BUILTIN_LIB = builtinLib();
+var HANDMAX = 4;

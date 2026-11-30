@@ -1,4 +1,6 @@
 node_modules/
+build/
 test/out/
 test/net/*.png
+dist/index.html
 dist/realm-map.min.html

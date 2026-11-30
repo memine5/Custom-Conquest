@@ -1,0 +1,466 @@
+/* ===== Treasure deck ===== */
+var TDEF = [
+  { k: "inc5", n: "Golden Goose", t: "+5g income" },
+  { k: "fly", n: "Wings of the Wind", t: "Give all Xs Flying", kw: "flying", x: 1 },
+  { k: "arc", n: "Seer’s Lens", t: "Give all Xs Arcane sight", kw: "arcane sight", x: 1 },
+  { k: "fst", n: "Hunter’s Edge", t: "Give all Xs First strike", kw: "first strike", x: 1 },
+  { k: "amok", n: "Berserker’s Horn", t: "Give all Xs Run amok", kw: "run amok", x: 1 },
+  { k: "trn", n: "Drill Manual", t: "Give all Xs Training", kw: "training", x: 1 },
+  { k: "mv", n: "Seven-League Boots", t: "Give all Xs +1 move score", x: 1 },
+  { k: "cost", n: "Bulk Contract", t: "All Xs cost 1g less (min 1g)", x: 1 },
+  { k: "footneg", n: "Commoner’s Ward", t: "Foot soldiers negate arcane sight" },
+  { k: "sn8", n: "Rallying Banner", t: "Strength in numbers now gives 1d8 instead of 1d6" },
+  { k: "fcrit", n: "Duelist’s Crest", t: "Fighters deal 2 hits on a roll of 10+" },
+  { k: "fhide", n: "Shadowmantle", t: "Fighters are hidden while not adjacent to enemy units" },
+  { k: "wizadj", n: "Deathcurse Staff", t: "When a wizard dies in battle, it rolls one last attack" },
+  { k: "wiztp", n: "Waystone", t: "Wizards now teleport to their move destination" },
+  { k: "wcap", n: "Deep Hold", t: "Warships can hold 10 units" },
+  { k: "whp", n: "Ironclad Plating", t: "Warships gain +1 hp" },
+  { k: "msteal", n: "Plunderer’s Brand", t: "Monsters steal 1g from the space’s owner when they run amok" },
+  { k: "norampage", n: "Tamer’s Collar", t: "Monsters lose Rampage but gain +2 hp" },
+  { k: "dragc", n: "Dragon Bastion", t: "Dragons count as castles to siege engines" },
+  { k: "sgmv", n: "Sappers’ Roads", t: "Siege engines get +1 move score while in spaces you control" },
+  { k: "stormslow", n: "Tempest Veil", t: "Enemies adjacent to your storm elementals have -1 to their move score" },
+  { k: "ssh", n: "Mist Shroud", t: "Storm surge now makes allies within adjacent spaces hidden" },
+  { k: "dcrit", n: "Dragonfang", t: "Dragons deal 2 hits on a roll of 12+" },
+  { k: "noflyd", n: "Grounded Wyrm", t: "Dragons lose Flying but gain +2 hp" },
+  { k: "unlim", n: "Open Barracks", t: "Unlimited buy limit on all castles" },
+  { k: "castle2", n: "Second Keep", t: "You can buy 1 more castle" },
+  { k: "peek", n: "Delver’s Map", t: "You can peek at one dungeon per turn" },
+  { k: "dcap", n: "Dungeon Deed", t: "You can capture dungeons, giving +1g per turn for each guardian inhabiting it" },
+  { k: "regp", n: "Trade Charter", t: "Increase each region bonus you hold by 1g" },
+  { k: "nearreg", n: "Surveyor’s Writ", t: "You still get the region bonus if you are missing one space" },
+  { k: "hand", n: "Scribe’s Satchel", t: "You can hold +1 more event cards" },
+];
+var TKW = { flying: "fly", "arcane sight": "arc", "first strike": "fst", "run amok": "amok", training: "trn" };
+function tdef(k) {
+  return (
+    TDEF.filter(function (c) {
+      return c.k === k;
+    })[0] || null
+  );
+}
+function tUnitName(id) {
+  var d = def(id);
+  if (!d) return "?";
+  return /s$/i.test(d.name) ? d.name : d.name + "s";
+}
+function tText(e) {
+  var c = tdef(e.k);
+  if (!c) return "";
+  return c.x ? c.t.replace("Xs", e.x ? tUnitName(e.x) : "Xs") : c.t;
+}
+function tName(e) {
+  var c = tdef(e.k);
+  if (!c) return "?";
+  return c.x && e.x ? c.n + " (" + (def(e.x) ? def(e.x).name : e.x) + ")" : c.n;
+}
+function tEligible(c, d) {
+  if (d.elite || d.id === "fort" || d.id === "guardian") return false;
+  var cas = d.lvl === 4;
+  if (c.k === "mv" || c.k === "fly" || c.k === "amok") {
+    if (cas || !(d.move > 0)) return false;
+  }
+  if (c.k === "cost" && !((d.cost || 0) > 1)) return false;
+  if (c.kw && hasKw(d, c.kw)) return false;
+  return true;
+}
+function tBuildPile() {
+  var out = [];
+  TDEF.forEach(function (c) {
+    if (!c.x) {
+      out.push({ k: c.k });
+      return;
+    }
+    roster().forEach(function (d) {
+      if (tEligible(c, d)) out.push({ k: c.k, x: d.id });
+    });
+  });
+  return shuffleArr(out);
+}
+function ensureTr() {
+  if (!G.tr) G.tr = { pile: tBuildPile(), hand: [[], [], [], [], []], pk: [0, 0, 0, 0, 0], br: [0, 0, 0, 0, 0] };
+  return G.tr;
+}
+function trOn() {
+  return !!G && (!G.noCards || !!G.dtreas);
+}
+function tHas(k, key) {
+  var T = G && G.tr;
+  if (!T || !k || !trOn()) return null;
+  var h = T.hand[k];
+  if (!h) return null;
+  for (var i = 0; i < h.length; i++) if (h[i] && h[i].k === key) return h[i];
+  return null;
+}
+function tX(k, key, id) {
+  var e = tHas(k, key);
+  return !!e && e.x === id;
+}
+function tGrant(u, k) {
+  var key = TKW[k];
+  return !!key && tX(u.owner, key, u.def);
+}
+function tmax(k) {
+  if (G && G.sandbox) return 99;
+  var C = ensureCards(),
+    d = deckById(C.deck[k]);
+  return d && d.kind === "none" ? 8 : 4;
+}
+function hmax(k) {
+  if (G && G.sandbox) return 99;
+  return HANDMAX + (tHas(k, "hand") ? 1 : 0);
+}
+function holdsR(r, k) {
+  if (
+    holder(r) === k ||
+    regs[r].cells.every(function (c) {
+      return ownC(cells[c], k);
+    })
+  )
+    return true;
+  if (!tHas(k, "nearreg")) return false;
+  var g = regs[r],
+    n = 0;
+  g.cells.forEach(function (c) {
+    if (ownC(cells[c], k)) n++;
+  });
+  return n >= 1 && n >= g.cells.length - 1;
+}
+function tbOf(u) {
+  if (u.dice) return 0;
+  var o = u.owner;
+  if (u.def === "warship" && tHas(o, "whp")) return 1;
+  if (u.def === "monster" && tHas(o, "norampage")) return 2;
+  if (u.def === "dragon" && tHas(o, "noflyd")) return 2;
+  return 0;
+}
+function tSync() {
+  if (!G || !G.units) return;
+  G.units.forEach(function (u) {
+    var b = tbOf(u),
+      o = u.tb || 0;
+    if (b !== o) {
+      u.hp = Math.max(1, u.hp + b - o);
+      u.tb = b;
+    }
+  });
+}
+function mvOf(u) {
+  var d = def(u.def);
+  if (!d) return 0;
+  var m = d.move;
+  if (m > 0 && tX(u.owner, "mv", u.def)) m++;
+  return m;
+}
+function stormPen(u) {
+  return G.units.some(function (x) {
+    return (
+      !x.dead &&
+      x.owner !== u.owner &&
+      x.owner !== 9 &&
+      x.def === "storm" &&
+      tHas(x.owner, "stormslow") &&
+      cells[x.at].nb.indexOf(u.at) >= 0
+    );
+  })
+    ? 1
+    : 0;
+}
+function autoHid(u) {
+  if (u.hid) return true;
+  if (u.dead || u.def === "guardian" || !G.tr) return false;
+  var o = u.owner,
+    c = cells[u.at];
+  function foe() {
+    return G.units.some(function (x) {
+      return !x.dead && x.owner !== o && x.at === u.at;
+    });
+  }
+  if (
+    u.def === "fighter" &&
+    tHas(o, "fhide") &&
+    !G.units.some(function (x) {
+      return !x.dead && x.owner !== o && (x.at === u.at || c.nb.indexOf(x.at) >= 0);
+    })
+  )
+    return true;
+  if (
+    tHas(o, "ssh") &&
+    !foe() &&
+    G.units.some(function (s) {
+      return (
+        !s.dead &&
+        s.owner === o &&
+        s !== u &&
+        hasKw(def(s.def), "storm surge") &&
+        (s.at === u.at || cells[s.at].nb.indexOf(u.at) >= 0)
+      );
+    })
+  )
+    return true;
+  return false;
+}
+function footNeg(u, b) {
+  return inB(b).some(function (x) {
+    return x.owner !== u.owner && x.def === "foot" && tHas(x.owner, "footneg");
+  });
+}
+function castleLike(x, u) {
+  return isCastle(x) || (baseId(x) === "dragon" && tHas(u.owner, "dragc"));
+}
+function remoteWiz(b) {
+  return [];
+  var sd = sidesOf(b);
+  return G.units.filter(function (u) {
+    return (
+      !u.dead &&
+      !u.cd &&
+      !u.on &&
+      u.def === "wizard" &&
+      u.wzT !== G.turn &&
+      u.at !== b.at &&
+      tHas(u.owner, "wizadj") &&
+      sd.indexOf(u.owner) >= 0 &&
+      cells[b.at].nb.indexOf(u.at) >= 0 &&
+      !(b.remote && b.remote[u.id] !== undefined)
+    );
+  });
+}
+function dungeonInc(k) {
+  var n = 0;
+  if (!tHas(k, "dcap") || !G.dcap) return 0;
+  Object.keys(G.dcap).forEach(function (d) {
+    if (G.dcap[d] === k)
+      n += G.units.filter(function (u) {
+        return u.at === +d && u.owner === 9 && !u.dead;
+      }).length;
+  });
+  return n;
+}
+function tDraw(k) {
+  var T = ensureTr();
+  if (T.hand[k].length >= tmax(k)) return 0;
+  if (!T.pile.length) return 0;
+  var e = T.pile.pop();
+  T.hand[k].push(e);
+  log(F[k].name + " draws a Treasure: " + tName(e) + ".");
+  return 1;
+}
+
+function doTSell(k, i) {
+  if (!trOn()) return "Cards are turned off for this game.";
+  var T = ensureTr(),
+    e = T.hand[k][i];
+  if (!e) return "You don’t hold that Treasure.";
+  if (
+    e.k === "fly" &&
+    G.units.some(function (u) {
+      return !u.dead && u.owner === k && u.def === e.x && !u.on && cells[u.at].sea;
+    })
+  ) {
+    var dn = def(e.x);
+    return (
+      "Some of your " + (dn ? dn.name : "units") + "s are flying over the sea. Land them before selling this card."
+    );
+  }
+  var pay = T.br[k] === G.turn ? 10 : 5;
+  if (T.br[k] === G.turn) T.br[k] = 0;
+  T.hand[k].splice(i, 1);
+  G.gold[k] += pay;
+  T.pile.push(e);
+  shuffleArr(T.pile);
+  log(F[k].name + " sells " + tName(e) + " for " + pay + "g. It is shuffled back into the Treasure deck.");
+  tSync();
+  return "";
+}
+function doPeek(k, n) {
+  if (!tHas(k, "peek")) return "You need Delver’s Map.";
+  var c = cells[n];
+  if (!c || !c.dungeon) return "Select a dungeon space.";
+  var T = G.tr;
+  if (T.pk[k] === G.turn) return "You already peeked at a dungeon this turn.";
+  T.pk[k] = G.turn;
+  G.units.forEach(function (u) {
+    if (u.at === n && u.owner === 9 && !u.dead) {
+      u.seen = u.seen || [];
+      if (u.seen.indexOf(k) < 0) u.seen.push(k);
+    }
+  });
+  log(F[k].name + " peeks into " + c.name + ".");
+  return "";
+}
+function cardById(id) {
+  return (
+    LIB.cards.filter(function (c) {
+      return c.id === id;
+    })[0] || null
+  );
+}
+function deckGrad(d) {
+  if (!d || d.kind !== "chaos") return null;
+  var cs = LIB.decks
+    .filter(function (x) {
+      return !x.kind && /^#[0-9a-f]{6}$/i.test(x.color || "");
+    })
+    .map(function (x) {
+      var h = x.color,
+        r = parseInt(h.slice(1, 3), 16) / 255,
+        g = parseInt(h.slice(3, 5), 16) / 255,
+        b = parseInt(h.slice(5, 7), 16) / 255,
+        mx = Math.max(r, g, b),
+        mn = Math.min(r, g, b),
+        dl = mx - mn,
+        hu = 0;
+      if (dl) {
+        hu = mx === r ? ((g - b) / dl) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4;
+        hu *= 60;
+        if (hu < 0) hu += 360;
+      }
+      return { c: h, h: hu };
+    })
+    .sort(function (a, b) {
+      return a.h - b.h;
+    })
+    .map(function (x) {
+      return x.c;
+    });
+  return cs.length > 1 ? "linear-gradient(90deg," + cs.join(",") + ")" : null;
+}
+function deckBg(d) {
+  return deckGrad(d) || (d && d.color) || "#888";
+}
+function deckById(id) {
+  return (
+    LIB.decks.filter(function (d) {
+      return d.id === id;
+    })[0] || null
+  );
+}
+function ensureCards() {
+  if (!G.cards)
+    G.cards = {
+      deck: ["", "", "", "", ""],
+      pile: [[], [], [], [], []],
+      hand: [[], [], [], [], []],
+      disc: [[], [], [], [], []],
+      started: false,
+    };
+  return G.cards;
+}
+function shuffleArr(a) {
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1)),
+      t = a[i];
+    a[i] = a[j];
+    a[j] = t;
+  }
+  return a;
+}
+function buildPile(id) {
+  var d = deckById(id),
+    out = [];
+  if (!d || d.kind === "none") return out;
+  if (d.kind === "chaos") {
+    LIB.cards.forEach(function (c) {
+      var own = deckById(c.deck);
+      if (own && !own.kind) out.push(c.id);
+    });
+  } else
+    LIB.cards.forEach(function (c) {
+      if (c.deck === id) for (var i = 0; i < (c.amount || 1); i++) out.push(c.id);
+    });
+  return shuffleArr(out);
+}
+function doDeck(k, id) {
+  var C = ensureCards();
+  if (G.noCards) return "Cards are turned off for this game.";
+  if (G.ph !== 0) return "Decks are chosen during Setup.";
+  var d = deckById(id);
+  if (!d) return "Pick a deck from the list.";
+  C.deck[k] = id;
+  C.pile[k] = buildPile(id);
+  C.hand[k] = [];
+  C.disc[k] = [];
+  log(F[k].name + " chooses the " + d.name + " deck.");
+  return "";
+}
+function drawFor(k, n) {
+  var C = ensureCards(),
+    got = 0;
+  for (var i = 0; i < n; i++) {
+    if (C.hand[k].length >= hmax(k)) {
+      log(F[k].name + "\u2019s hand is full.");
+      break;
+    }
+    if (!C.pile[k].length && C.disc[k].length) {
+      C.pile[k] = shuffleArr(C.disc[k].slice());
+      C.disc[k] = [];
+      log(F[k].name + " reshuffles their discard pile.");
+    }
+    if (!C.pile[k].length) {
+      log(F[k].name + " has no cards left to draw.");
+      break;
+    }
+    C.hand[k].push(C.pile[k].pop());
+    got++;
+  }
+  return got;
+}
+function drawPhase() {
+  var C = ensureCards();
+  freshMeat();
+  if (!C.started) {
+    C.started = true;
+    [1, 2, 3, 4].forEach(function (k) {
+      if (!C.deck[k]) {
+        var nd = LIB.decks.filter(function (d) {
+          return d.kind === "none";
+        })[0];
+        if (nd) C.deck[k] = nd.id;
+        log(F[k].name + " didn\u2019t choose an event deck.");
+      }
+    });
+  }
+  [1, 2, 3, 4].forEach(function (k) {
+    if (isOff(k)) return;
+    var d = deckById(C.deck[k]),
+      noEv = !d || d.kind === "none";
+    if (!noEv && C.hand[k].length < hmax(k)) {
+      if (drawFor(k, 1)) log(F[k].name + " draws an event card.");
+      return;
+    }
+    if (G.noCards || G.dtreas) return;
+    var T = ensureTr();
+    if (T.hand[k].length >= tmax(k)) {
+      log(
+        F[k].name +
+          (noEv
+            ? "\u2019s Treasure hand is full, so no Treasure is drawn."
+            : "\u2019s event and Treasure hands are both full, so nothing is drawn."),
+      );
+      return;
+    }
+    tDraw(k);
+  });
+}
+function doDraw(k) {
+  var C = ensureCards(),
+    d = deckById(C.deck[k]);
+  if (!d || d.kind === "none") return "You have no event deck to draw from.";
+  if (!drawFor(k, 1)) return "No card could be drawn.";
+  log(F[k].name + " draws a card.");
+  return "";
+}
+function doPlay(k, i) {
+  var C = ensureCards(),
+    id = C.hand[k][i],
+    c = id && cardById(id);
+  if (!c) return "That card isn\u2019t in your hand.";
+  var ph = PH[G.ph];
+  if (c.phase && c.phase !== "Any" && c.phase !== ph) return "Play " + c.name + " during the " + c.phase + " phase.";
+  C.hand[k].splice(i, 1);
+  C.disc[k].push(id);
+  log(F[k].name + " plays " + c.name + ": " + c.text);
+  return "";
+}

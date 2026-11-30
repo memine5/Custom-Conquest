@@ -4,3 +4,7 @@
 - Strike resolves battles automatically; extended combat (`xc()`) was left as it was.
 - Mitch has more event deck / trap card ideas pending — do not implement until he sends the list.
 - Codebase is a single 1.1 MB file built by layering wrappers; a future cleanup could split into modules, but only if Mitch asks (risk of regressions; the 100+ tests depend on the current hooks).
+
+## Code health
+- Many core functions are wrapped by reassignment in later modules (`render` ×11, `applyIntent` ×6, `drawTokens`/`loadLib` ×5). Order of wrapping = module filename order; see `docs/MODULES.md`.
+- Browser tests `test/net/t_trap.js` and `t_trap2.js` are intermittent (sometimes time out or fail, sometimes pass), also on the version before the module split. Rerun before investigating; if one keeps failing, check whether it's a real trap bug.

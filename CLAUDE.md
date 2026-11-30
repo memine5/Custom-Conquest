@@ -1,6 +1,6 @@
 # Custom Conquest — project context for Claude Code
 
-A digital, Conquest-of-Nerath-style board game for **Mitch** (who also designs Daggerheart RPG content). Players: 2–4, simultaneous turns, local/sandbox or **peer-to-peer online** (PeerJS, host-authoritative). Ships as **one self-contained HTML file** (`src/realm-map.html`, ~1.1 MB, ~5,500 lines, one big IIFE of vanilla JS + d3 + SVG). Mitch's rules PDFs ("Custom Conquest" + a keyword PDF) are the source of truth for game rules; he iterates by sending bug lists / feature requests.
+A digital, Conquest-of-Nerath-style board game for **Mitch** (who also designs Daggerheart RPG content). Players: 2–4, simultaneous turns, local/sandbox or **peer-to-peer online** (PeerJS, host-authoritative). Ships as **one self-contained HTML file**, but the source is split into parts under `src/` that `scripts/assemble.js` concatenates into `build/realm-map.html` (~1.1 MB, one big IIFE of vanilla JS + d3 + SVG). Mitch's rules PDFs ("Custom Conquest" + a keyword PDF) are the source of truth for game rules; he iterates by sending bug lists / feature requests.
 
 ## Working agreements (Mitch's standing preferences)
 - **Don't ask permission to publish/deploy changes — just update.** Reply briefly (what changed, one or two sentences). Mention a list only when it helps.
@@ -10,32 +10,42 @@ A digital, Conquest-of-Nerath-style board game for **Mitch** (who also designs D
 
 ## Layout
 ```
-src/realm-map.html      THE game (edit this; never edit dist/)
-scripts/build.js        html-minifier-terser minify (src -> dist/realm-map.min.html)
-scripts/ship.sh         build + online build: dist/index.html (adds PeerJS script, title "Custom Conquest") -> deploy to GitHub Pages
-scripts/runall.sh       runs all test/t*.js in parallel, prints failures
-test/t1..t70*.js        jsdom logic tests (RealmDebug()/RealmSim() hooks)
-test/net/               Playwright 2-browser online tests + harness.js + fakepeer.js (in-memory PeerJS stand-in)
-docs/                   ARCHITECTURE, GAME-DESIGN, WORKFLOW, CHANGELOG, KNOWN-ISSUES (+ capital-evolutions.html / deck-draws.html preview pages)
-.github/workflows/pages.yml   deploys dist/index.html to GitHub Pages on push to main
+src/head.html, body.html, tail.html   page skeleton (d3 script tag, markup)
+src/css/*.css                         the two <style> blocks (010 base, 020 turn UI)
+src/js/005-lobby-pre.js               tiny script that runs before the main one
+src/js/110-core.js ... 720-*.js       THE GAME: main script, one module per feature/section, concatenated in filename order
+src/js/999-boot.js                    init + load saved game; closes the IIFE; must stay last
+src/manifest.json                     assembly order (edit when adding a css/html part; js modules are listed too)
+scripts/assemble.js                   src/ -> build/realm-map.html (gitignored)
+scripts/build.js, ship.sh             minify + online build: dist/index.html (adds PeerJS, title) -> GitHub Pages
+scripts/test.js                       parallel jsdom test runner;  scripts/lint.js  syntax + duplicate-name guard
+scripts/modules-index.js              regenerates docs/MODULES.md
+test/t1..t70*.js, test/lib.js         jsdom logic tests (RealmDebug()/RealmSim() hooks); lib.js loads the assembled game
+test/net/                             Playwright 2-browser online tests + harness.js + fakepeer.js (in-memory PeerJS stand-in)
+docs/                                 ARCHITECTURE, MODULES (index of src/js), GAME-DESIGN, WORKFLOW, CHANGELOG, KNOWN-ISSUES (+ preview pages)
+.github/workflows/pages.yml           builds + deploys dist/index.html to GitHub Pages on push to main
 ```
+**Never edit `build/` or `dist/`.** To find where something lives: `docs/MODULES.md` (one row per module), or `grep -n "name" src/js/*.js`.
 
 ## Setup / commands
 ```
-npm install                      # d3, jsdom, html-minifier-terser, playwright (+ `npx playwright install chromium`)
-npm run build                    # = bash scripts/ship.sh  -> dist/index.html
-npm test                         # = bash scripts/runall.sh; prints only non-zero exits; "DONE" alone = all pass
-cd test/net && node t_mso.js     # a single browser/online test (needs dist/index.html built first)
+npm install                      # d3, jsdom, html-minifier-terser, playwright, prettier, acorn (+ `npx playwright install chromium`)
+npm run build                    # assemble + minify + online build -> dist/index.html
+npm test                         # assemble + lint + all jsdom tests in parallel; last line "ALL n TESTS PASS" or the failures
+npm test -- t38 t50              # only some tests (logs in test/out/<name>.log)
+npm run lint                     # syntax errors (as module:line) + duplicate top-level names (scripts/lint-allow.json = known repeats)
+npm run fmt                      # Prettier on src/js (120 cols); fmt:check to verify
+cd test/net && node t_mso.js     # a single browser/online test (needs dist/index.html built first; PW_CHROMIUM=/path/to/chrome overrides the browser)
 ```
-Tests that use jsdom load `src/realm-map.html` directly, with d3 inlined from `node_modules`. Net tests load `dist/index.html` and replace unpkg/cdnjs with local fakes. **t38 is occasionally flaky** — rerun before investigating.
+jsdom tests load `build/realm-map.html` via `test/lib.js` (d3 inlined from `node_modules`). Net tests load `dist/index.html` and replace unpkg/cdnjs with local fakes. **t38 is occasionally flaky** (the runner retries it once).
 
 ## Definition of done for any change
-1. Edit `src/realm-map.html`. 2. `node --check` the extracted script if you did a big edit. 3. `npm run build`. 4. Add/extend a test (jsdom `test/tNN.js` for logic, `test/net/t_*.js` for online/UI). 5. `npm test` → only `DONE`. 6. Deploy (push to main → Pages) — no need to ask.
+1. Edit the right module in `src/js/` (or add `src/js/NNN-name.js`, numbered below 999). 2. `npm run fmt` if you wrote a lot. 3. `npm run build`. 4. Add/extend a test (jsdom `test/tNN.js` for logic, `test/net/t_*.js` for online/UI). 5. `npm test` → "ALL n TESTS PASS". 6. Deploy (push to main → Pages) — no need to ask.
 
 ## Code conventions that matter (read docs/ARCHITECTURE.md for the full picture)
-- **Append-only, wrapper style.** The file grew by layers: new features are added in blocks placed just before `initTurnUI();try{document.getElementById("sbmenu")` near the end of the main script, and **existing functions are extended by reassignment**: `(function(){var r0=render;render=function(){r0.apply(this,arguments);/*extra*/}})()`. Hooked so far: render, commit, snapshot, applyIntent, nextPhase, doMove, moveTo, startBattles, watchBattles, pickBar, drawTokens… Follow the pattern; if you must change original behaviour, edit in place (e.g. watchTraps was edited in place).
-- CSS: append before the last `</style>`.
-- **Name collisions are silent bugs** (everything shares one IIFE scope): a later `capOf` once overrode the transport-capacity `capOf`; the later one was renamed `capPos`. grep before naming helpers.
+- **Append-only, wrapper style.** The game grew by layers: each new feature is a new module in `src/js/` (numbered after the last one, before `999-boot.js`), and **existing functions are extended by reassignment**: `(function(){var r0=render;render=function(){r0.apply(this,arguments);/*extra*/}})()`. Hooked so far: render, commit, snapshot, applyIntent, nextPhase, doMove, moveTo, startBattles, watchBattles, pickBar, drawTokens… Follow the pattern; if you must change original behaviour, edit in place (e.g. watchTraps was edited in place).
+- CSS: append to `src/css/020-turn-ui.css`.
+- **Name collisions are silent bugs** (everything shares one IIFE scope; a later declaration replaces an earlier one): `npm run lint` fails on a new duplicate top-level name.
 - Multiplayer: every state change goes through `perform(intent)` → `applyIntent(seat,intent)` + `commit()`; guests send intents to the host and receive `snapshot(k)` (per-seat redacted copy, e.g. other players' private picks are nulled). New private/hidden state must be redacted in the snapshot wrapper. `ctl(o)` = does the local player control seat `o`.
 - Game state lives in `G` (units, gold, ph, cards, tr, cs, rwin, amokQ, …). Debug hooks: `window.RealmDebug()` → `{NET,perform,applyIntent,G,cells,snapshot,…}`, `RealmSim()` (reach computation), `RealmCards` (library), `RealmKW`, `RealmRoster`.
 - localStorage keys: `realm-map20` (saved map), `realm-cards2` (card library; `NEWTXT[...]` migrates old card text), `realm-modes`, `cc-batch`.

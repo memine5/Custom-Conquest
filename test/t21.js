@@ -1,7 +1,5 @@
 const {JSDOM}=require('jsdom');const fs=require('fs');
-let h=fs.readFileSync(process.argv[2]||'src/realm-map.html','utf8');
-const d3=fs.readFileSync('node_modules/d3/dist/d3.min.js','utf8');
-h=h.replace(/<script src="https:\/\/cdnjs[^>]*><\/script>/,()=>'<script>'+d3+'</script>');
+let h=require('./lib').html(process.argv[2]);
 const w=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true}).window;
 setTimeout(()=>{const $=i=>w.document.getElementById(i);$('m-local').click();const m=$('l-mtype');let one=0,two=0,bad=0;
 for(let i=0;i<12;i++){m.value='ring';m.dispatchEvent(new w.Event('change'));const c=w.RealmDebug().cells;

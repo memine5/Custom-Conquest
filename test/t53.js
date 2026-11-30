@@ -1,7 +1,5 @@
 const {JSDOM}=require('jsdom');const fs=require('fs');
-let h=fs.readFileSync('src/realm-map.html','utf8');
-const d3=fs.readFileSync('node_modules/d3/dist/d3.min.js','utf8');
-h=h.replace(/<script src="https:\/\/cdnjs[^>]*><\/script>/,()=>'<script>'+d3+'</script>');
+let h=require('./lib').html(process.argv[2]);
 let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
 const P=['Setup','Draw','Move','Combat','Conquest','Reinforce','Income'];
 async function boot(f){const w=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true}).window;await new Promise(r=>setTimeout(r,150));

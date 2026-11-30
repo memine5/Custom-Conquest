@@ -1,10 +1,11 @@
 #!/bin/bash
-# Build: src/realm-map.html -> dist/realm-map.min.html (minified, artifact-friendly)
+# Build: src/ parts -> build/realm-map.html -> dist/realm-map.min.html (minified, artifact-friendly)
 #        and dist/index.html (online build: adds PeerJS, title "Custom Conquest"; deploy this to GitHub Pages)
 set -e
 cd "$(dirname "$0")/.."
 mkdir -p dist
-node scripts/build.js src/realm-map.html dist/realm-map.min.html >/dev/null
+node scripts/assemble.js >/dev/null
+node scripts/build.js build/realm-map.html dist/realm-map.min.html >/dev/null
 python3 - <<'P'
 import re
 s=open('dist/realm-map.min.html').read()

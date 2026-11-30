@@ -1,0 +1,91 @@
+[
+ {
+  "file": "head.html"
+ },
+ {
+  "wrap": "style",
+  "file": "css/010-base.css"
+ },
+ {
+  "file": "body.html"
+ },
+ {
+  "wrap": "script",
+  "file": "js/005-lobby-pre.js"
+ },
+ {
+  "wrap": "style",
+  "file": "css/020-turn-ui.css"
+ },
+ {
+  "wrap": "script",
+  "files": [
+   "js/110-core.js",
+   "js/120-drag-units.js",
+   "js/130-zoom-pan.js",
+   "js/140-glide.js",
+   "js/150-battle-camera.js",
+   "js/160-win-conditions.js",
+   "js/170-auto-skip.js",
+   "js/180-game-modes.js",
+   "js/190-starting-army.js",
+   "js/200-sandbox.js",
+   "js/210-treasure-deck.js",
+   "js/220-blood-deck.js",
+   "js/230-greed-deck.js",
+   "js/240-momentum-deck.js",
+   "js/250-nature-deck-traps.js",
+   "js/260-fate-deck.js",
+   "js/270-premonition.js",
+   "js/280-plague-deck.js",
+   "js/290-visual-polish-diff.js",
+   "js/300-drag-card-to-map.js",
+   "js/310-collapsible-sections.js",
+   "js/320-opening-overview.js",
+   "js/330-battle-summary-retreat.js",
+   "js/340-flavour-quotes.js",
+   "js/350-card-effects-r2.js",
+   "js/360-codex-previews.js",
+   "js/370-blood-deck-r3.js",
+   "js/380-greed-deck-r2.js",
+   "js/390-greed-deck-r3.js",
+   "js/400-castle-capture-a.js",
+   "js/410-castle-capture-b.js",
+   "js/420-nature-misc-r3.js",
+   "js/430-momentum-fate-plague-fx.js",
+   "js/440-lasting-effects.js",
+   "js/450-previews-mfp.js",
+   "js/460-map-anims-draw-style.js",
+   "js/470-hover-effects.js",
+   "js/480-card-cut-in-camera.js",
+   "js/490-discard-anims.js",
+   "js/500-draw-anims.js",
+   "js/510-stars-deck.js",
+   "js/520-stone-deck.js",
+   "js/530-blood-pentagrams.js",
+   "js/540-forge-deck.js",
+   "js/550-illusion-deck.js",
+   "js/560-map-art.js",
+   "js/570-capital-art-v2.js",
+   "js/580-pings.js",
+   "js/590-hand-bar-lock.js",
+   "js/600-dungeon-cooldown.js",
+   "js/610-batch-select.js",
+   "js/620-lockin-spent-move.js",
+   "js/630-boarding-confirm.js",
+   "js/640-battle-replay-key.js",
+   "js/650-no-target-cards.js",
+   "js/660-dungeon-reward-float.js",
+   "js/670-run-amok.js",
+   "js/680-step-moves-traps.js",
+   "js/690-trap-wait-tokens.js",
+   "js/700-combat-prep-strike.js",
+   "js/710-path-preview.js",
+   "js/720-masters-order.js",
+   "js/999-boot.js"
+  ]
+ },
+ {
+  "file": "tail.html"
+ }
+]
