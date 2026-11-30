@@ -615,6 +615,18 @@ function runAnims() {
                 return;
               }
               var sp = spd();
+              /* attacks outside a battle (storm surge, traps, cards): show the first few hits one by one,
+                 then land the rest together, so a big one doesn't hold the game up for minutes */
+              if (A.ooc && bi >= 6) {
+                while (bi < hs.length) {
+                  try {
+                    hitOnly(BA, hs[bi], 3);
+                  } catch (e) {}
+                  bi++;
+                }
+                setTimeout(nx, gap / 3);
+                return;
+              }
               try {
                 var hh = hs[bi];
                 if (RT !== null && (hh.fa === undefined || hh.fa === null)) {

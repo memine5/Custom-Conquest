@@ -8,11 +8,11 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 
 | Module | Lines | What it is | Wraps |
 |---|---|---|---|
-| `110-core.js` | 3991 | Core: map generation, units, combat, phases, networking, render, menus |  |
+| `110-core.js` | 3954 | Core: map generation, units, combat, phases, networking, render, menus |  |
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 189 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 241 | Movement glide | glideFor |
-| `150-battle-camera.js` | 3989 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 4001 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 362 | Win conditions |  |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
@@ -25,7 +25,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `250-nature-deck-traps.js` | 623 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 488 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 301 | Premonition window |  |
-| `280-plague-deck.js` | 2121 | Plague deck effects |  |
+| `280-plague-deck.js` | 2124 | Plague deck effects |  |
 | `290-visual-polish-diff.js` | 574 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |

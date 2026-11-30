@@ -22,3 +22,6 @@ Map generator, biomes/heartlands, dungeons, units + elites + keywords, sandbox, 
 6. **Move preview line** starts at the moving token, not the middle of its space.
 7. **Start-up hardening**: an unreadable saved game/card library in the browser no longer kills the menu buttons.
 8. **Online**: a guest whose connection drops mid-game reconnects to its own seat (the host holds it 90 s) instead of being reloaded out; keep-alive pings; guests get the newest 150 log lines per update instead of up to 500.
+
+## Storm Surge speed (branch storm-surge-speed)
+All surging units roll together in one burst (like a combat round) instead of one animation each; out-of-battle attacks show at most 6 hits one by one and land the rest together. A 20-castle surge against 150 units went from ~35 s to ~8 s. Tests: test/t76.js, test/net/t_surgespeed.js.
