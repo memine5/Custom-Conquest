@@ -18,12 +18,20 @@ function mvPathDraw(from, to) {
   }
   rt.push(from);
   rt.reverse();
-  mvPathShape(MVPATH, rt, (PAL[FC[acting]] || PAL[0]).c, true);
+  /* start the line where the moving token really sits (tokens are offset inside their space), not at the space's centre */
+  var p0 = null,
+    mu = G.units.filter(function (u) {
+      return moveSel[u.id] && u.at === from && !u.dead;
+    })[0],
+    tk = mu && tokAt(from, mu.owner, mu.def);
+  if (tk && tk.getAttribute("data-x") !== null) p0 = [+tk.getAttribute("data-x"), +tk.getAttribute("data-y")];
+  mvPathShape(MVPATH, rt, (PAL[FC[acting]] || PAL[0]).c, true, p0);
 }
-function mvPathShape(par, rt, col, live) {
+function mvPathShape(par, rt, col, live, p0) {
   var pts = rt.map(function (n) {
     return cells[n].p;
   });
+  if (p0 && p0[0] === p0[0] && p0[1] === p0[1]) pts[0] = p0;
   if (pts.length < 2) return null;
   var d = "M" + pts[0][0].toFixed(1) + " " + pts[0][1].toFixed(1);
   for (var i = 1; i < pts.length; i++) {
