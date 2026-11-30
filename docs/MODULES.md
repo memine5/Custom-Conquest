@@ -8,7 +8,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 
 | Module | Lines | What it is | Wraps |
 |---|---|---|---|
-| `110-core.js` | 3999 | Core: map generation, units, combat, phases, networking, render, menus |  |
+| `110-core.js` | 3982 | Core: map generation, units, combat, phases, networking, render, menus |  |
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 184 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 241 | Movement glide | glideFor |

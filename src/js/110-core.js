@@ -1516,23 +1516,6 @@ F.forEach(function (f, k) {
   pick.appendChild(b);
 });
 var SIMQUIET = false;
-function capPos(k) {
-  var c = cells.filter(function (z) {
-    return z.cap === k;
-  })[0];
-  if (c) return c.p;
-  var xs = 0,
-    ys = 0,
-    m = 0;
-  cells.forEach(function (z) {
-    if (z.owner === k && !z.own2) {
-      xs += z.p[0];
-      ys += z.p[1];
-      m++;
-    }
-  });
-  return m ? [xs / m, ys / m] : null;
-}
 function halfBorder(c, n) {
   var on = !!(G && c.own2 && F[c.own2] && c.owner);
   if (!on) {
