@@ -7,7 +7,8 @@
     "test": "node scripts/test.js",
     "test:net": "cd test/net && for f in t_*.js; do echo == $f; node $f || exit 1; done",
     "fmt": "prettier --write src/js",
-    "fmt:check": "prettier --check src/js"
+    "fmt:check": "prettier --check src/js",
+    "lint": "node scripts/lint.js"
   },
   "devDependencies": {
     "acorn": "^8.19.0",
