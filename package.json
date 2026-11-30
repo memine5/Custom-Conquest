@@ -1,0 +1,16 @@
+{
+  "name": "custom-conquest",
+  "private": true,
+  "description": "Custom Conquest - a Conquest-of-Nerath-style digital board game (single-file HTML/JS/SVG, P2P online via PeerJS)",
+  "scripts": {
+    "build": "bash scripts/ship.sh",
+    "test": "bash scripts/runall.sh",
+    "test:net": "cd test/net && for f in t_*.js; do echo == $f; node $f || exit 1; done"
+  },
+  "devDependencies": {
+    "d3": "^7.9.0",
+    "html-minifier-terser": "^7.2.0",
+    "jsdom": "^31.0.1",
+    "playwright": "^1.48.0"
+  }
+}

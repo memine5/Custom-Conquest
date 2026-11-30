@@ -1,0 +1,3 @@
+const {setup}=require('./harness');(async()=>{const f=()=>{const D=window.RealmDebug();const c={};D.cells.forEach((x,i)=>{const m=/^home(\d)/.exec(x.t||'');if(m){c[m[1]]=c[m[1]]||[0,0,0];c[m[1]][0]+=x.p[0];c[m[1]][1]+=x.p[1];c[m[1]][2]++}});return JSON.stringify(Object.entries(c).map(([k,v])=>[k,Math.round(v[0]/v[2]),Math.round(v[1]/v[2])]))+' n='+D.cells.length};let L;
+const S=await setup({lobby:async(H,Gp)=>{await H.waitForTimeout(800);L=[await H.evaluate(f),await Gp.evaluate(f)];await H.locator('#lobby canvas, #l-pv').first().screenshot({path:'pv.png'}).catch(()=>{})}});
+console.log(L,await S.H.evaluate(f),await S.Gp.evaluate(f));await S.b.close()})()
