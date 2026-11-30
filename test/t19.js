@@ -1,7 +1,5 @@
 const {JSDOM}=require('jsdom');const fs=require('fs');
-let h=fs.readFileSync('build/realm-map.html','utf8');
-const d3=fs.readFileSync('node_modules/d3/dist/d3.min.js','utf8');
-h=h.replace(/<script src="https:\/\/cdnjs[^>]*><\/script>/,()=>'<script>'+d3+'</script>');
+let h=require('./lib').html(process.argv[2]);
 const w=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true}).window;
 setTimeout(()=>{const D=w.RealmDebug();let bad=[],rows=[];
 for(let s=1;s<=80;s++){try{D.api.build(70000+s*104729,null,'arch')}catch(e){bad.push(s+':ERR '+e.message);continue}
