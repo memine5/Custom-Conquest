@@ -1,5 +1,5 @@
 const {JSDOM}=require('jsdom');const fs=require('fs');
-let h=fs.readFileSync(process.argv[2]||'src/realm-map.html','utf8');
+let h=fs.readFileSync(process.argv[2]||'build/realm-map.html','utf8');
 const d3=fs.readFileSync('node_modules/d3/dist/d3.min.js','utf8');
 h=h.replace(/<script src="https:\/\/cdnjs[^>]*><\/script>/,()=>'<script>'+d3+'</script>');
 let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};

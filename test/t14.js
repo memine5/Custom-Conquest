@@ -1,5 +1,5 @@
 const {JSDOM}=require('jsdom');const fs=require('fs');
-let h=fs.readFileSync('src/realm-map.html','utf8');
+let h=fs.readFileSync('build/realm-map.html','utf8');
 const d3=fs.readFileSync('node_modules/d3/dist/d3.min.js','utf8');
 h=h.replace(/<script src="https:\/\/cdnjs[^>]*><\/script>/,()=>'<script>'+d3+'</script>');
 let peers=[];

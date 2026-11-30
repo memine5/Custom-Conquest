@@ -1,0 +1,18 @@
+#!/usr/bin/env node
+// Assembles the game from its parts (see src/manifest.json) into build/realm-map.html.
+// Usage: node scripts/assemble.js [outfile]   (default build/realm-map.html)
+// Parts are concatenated byte-for-byte; <style>/<script> wrapper tags are added per manifest entry.
+const fs = require('fs'), path = require('path');
+const root = path.resolve(__dirname, '..'), src = path.join(root, 'src');
+const manifest = JSON.parse(fs.readFileSync(path.join(src, 'manifest.json'), 'utf8'));
+const read = f => fs.readFileSync(path.join(src, f), 'utf8');
+let out = '';
+for (const part of manifest) {
+  const files = part.files || [part.file];
+  const body = files.map(read).join('');
+  out += part.wrap ? `<${part.wrap}>\n${body}</${part.wrap}>\n` : body;
+}
+const dest = path.resolve(process.argv[2] || path.join(root, 'build/realm-map.html'));
+fs.mkdirSync(path.dirname(dest), { recursive: true });
+fs.writeFileSync(dest, out);
+console.log('assembled', path.relative(root, dest), out.length, 'bytes');

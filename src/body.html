@@ -1,0 +1,148 @@
+</head>
+<body>
+<div class="app">
+<header class="top">
+<div class="brand"><h1>The Shattered Realm</h1><span class="seed" id="seedtxt"></span></div>
+<div id="winslot" class="winslot"></div>
+<div class="ctrl">
+<label class="actas"><span class="dot" id="actdot"></span><select id="actsel" aria-label="Playing as"></select></label>
+<button id="ovbtn" type="button" title="Overview of the kingdoms, decks and rules for this game" hidden>🏰 Overview</button><button id="cxbtn" type="button" title="Codex: how to play, glossary, units, your deck and treasure">📜 Codex</button><button id="sbmenu" type="button" hidden title="Leave the sandbox and go back to the main menu">⌂ Menu</button><button id="nextph" type="button" class="primary">Next phase</button>
+<div class="menu" style="display:none"><button id="menubtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menulist">Menu ▾</button>
+<div id="menulist" class="menulist" role="menu" hidden><button id="newmap" type="button" role="menuitem">New random map</button><button id="eliteopt" type="button" role="menuitem">Elites: on</button></div></div>
+</div>
+<div class="status"><div class="turnbar"><b id="tt">Setup</b><div class="phases" id="phases"></div></div><span class="phelp" id="phelp"></span></div>
+</header>
+<main class="stage">
+<section class="mapwrap"><svg id="map" viewBox="0 0 1000 640" role="group" aria-label="Territory map"></svg><div id="handbar" class="handbar" aria-label="Your cards" hidden></div><div id="cd-fx" class="fxpop" role="dialog" aria-label="Play a card" hidden></div>
+<div id="upop" class="upop" role="dialog" aria-label="Units here" hidden><div class="uphead" id="uphead"><b id="upn">Units here</b><button id="upx" type="button" aria-label="Close units menu">×</button></div><div id="ulistz"></div><p class="hint" id="uhint"></p></div></section>
+<div id="utip" class="utip" role="tooltip" hidden></div>
+<aside class="side">
+<div id="sidehud" class="sidehud"><div class="hud" id="hud" aria-label="Gold"></div></div>
+<nav class="tabs" role="tablist" aria-label="Panels">
+<button role="tab" id="tab-zone" aria-selected="true" type="button">Game <span id="tabbadge" class="badge" hidden></span></button>
+<button role="tab" id="tab-online" aria-selected="false" type="button">Online</button>
+<button role="tab" id="tab-cards" aria-selected="false" type="button">Players <span id="cardbadge" class="badge" hidden></span></button>
+<button role="tab" id="tab-log" aria-selected="false" type="button">Chronicle</button>
+</nav>
+<div class="panes">
+<div id="pane-zone" role="tabpanel">
+<details class="card" id="sbox" open hidden><summary class="bsum"><h2>Sandbox tools</h2><span class="car" aria-hidden="true">▾</span></summary><div id="sbox-body"></div></details>
+<section class="card" id="bsec"><h2>Battles</h2><div id="battles"></div></section>
+<section class="card" aria-live="polite"><h2 id="zname">No space selected</h2><p class="hint" id="zinfo">Click a space on the map. Its neighbours are highlighted.</p></section>
+<details class="card" id="buybox" open><summary class="bsum"><h2>Reinforce</h2><span class="bst"><span id="bsumh" class="hint2"></span><span class="car" aria-hidden="true">▾</span></span></summary><div id="buybatch"></div><div class="pick" id="buy"></div><p class="hint" id="bhint" aria-live="polite"></p></details>
+<details class="card" id="iobox"><summary class="bsum"><h2>Save &amp; share</h2><span class="car" aria-hidden="true">▾</span></summary><p class="hint">Copy the whole game as text to keep it, move it to another device, or pick it up later. Online, the host’s export has everything.</p><div class="row" style="margin-top:8px"><button id="io-exp" type="button">📋 Export game as text</button><button id="io-imp" type="button">📥 Load game from text</button></div></details>
+<details class="card" id="tools"><summary>Map editor tools</summary><p class="hint">Give the selected space to a faction by hand.</p><div class="pick" id="pick"></div></details>
+</div>
+<div id="pane-online" role="tabpanel" hidden>
+<section class="card"><h2>Play online</h2>
+<p class="hint" id="net-msg"></p>
+<label>Your name<input id="net-name" type="text" maxlength="20" value="Player" autocomplete="off"></label>
+<div class="row" id="net-start" style="margin-top:8px"><button id="net-host" type="button">Host a game</button></div>
+<div id="net-joinbox" style="margin-top:8px"><label>Join with a code<input id="net-code" type="text" maxlength="12" placeholder="e.g. k4t9x" autocomplete="off"></label>
+<div class="row" style="margin-top:8px"><button id="net-join" type="button">Join game</button></div></div>
+<div id="net-room" hidden><p class="hint" id="net-roomtext"></p><p id="net-code-show" class="bigcode"></p>
+<div class="row"><button id="net-copy" type="button">Copy invite link</button><button id="net-leave" type="button">Leave</button></div></div>
+</section>
+<section class="card"><h2>Players</h2><div id="net-seats"></div></section>
+
+</div>
+<div id="pane-log" role="tabpanel" hidden>
+<section class="card" id="chron"><h2>Chronicle</h2><p class="hint" style="margin:0 0 8px">Everything that has happened this game, newest first.</p><ul id="log"></ul></section>
+</div>
+<div id="pane-cards" role="tabpanel" hidden>
+<section class="card" id="kbox"><h2>Players <span id="kbadge" class="badge" hidden></span></h2><div id="totals" hidden style="display:none"></div><div id="cd-all"></div>
+<div class="psub" id="chatsec" hidden><h3>Messages</h3><div id="chat-to" class="row" role="tablist" aria-label="Message a kingdom"></div><div id="chat-log" aria-live="polite"></div><form id="chat-f" class="row"><input id="chat-in" type="text" maxlength="300" autocomplete="off" placeholder="Write a private message…" aria-label="Message"><button type="submit">Send</button></form><p class="hint" style="margin:6px 0 0">Only you and that kingdom can see these messages.</p></div>
+<div class="psub" id="tr-box" hidden><h3>Your Treasure</h3><p class="hint" id="tr-info"></p><div id="tr-hand"></div><div id="tr-all" style="margin-top:8px"></div></div>
+</section>
+<section class="card" id="cd-mine" hidden style="display:none"><h2 id="cd-who">Your deck</h2>
+<label>Event deck<select id="cd-mydeck"></select></label>
+<p class="hint" id="cd-deckinfo"></p>
+<div id="cd-hand" hidden></div>
+<div class="row" style="margin-top:8px" hidden><button id="cd-draw" type="button">Draw a card</button></div>
+</section>
+
+<details class="card" id="cd-lib" hidden style="display:none"><summary class="bsum"><h2>Card library</h2><span class="car" aria-hidden="true">▾</span></summary><section><h2 style="font-size:.95rem">Event cards</h2>
+<p class="hint" id="cd-status"></p>
+<div id="cd-matrix"></div>
+<div class="stats4" style="margin-top:8px"><label>Deck<select id="cd-deck"></select></label><label>Phase<select id="cd-phase"></select></label></div>
+<label style="margin-top:8px">Search<input id="cd-q" type="search" placeholder="Name or effect" autocomplete="off"></label>
+<div id="cd-list" style="margin-top:8px"></div>
+<div class="row" id="cd-admin" style="margin-top:8px"><button id="cd-export" type="button">Export JSON</button><button id="cd-reset" type="button">Reset to built-in cards</button><button id="cd-clear" type="button">Clear library</button></div>
+<details id="cd-defs-box" style="margin-top:8px" hidden><summary>Definitions</summary><div id="cd-defs"></div></details>
+</section>
+<section class="card" id="cd-import"><h2>Import cards</h2>
+<p class="hint">Paste your card document, or choose a file. Nothing changes until you press an Import button.</p>
+<textarea id="cd-text" rows="8" spellcheck="false" aria-label="Card document" placeholder="## Deck name&#10;- **Card name** (Phase): What it does."></textarea>
+<label style="margin-top:8px">Or choose a file<input id="cd-file" type="file" accept=".md,.txt,.csv,.json,text/*,application/json"></label>
+<div class="row" style="margin-top:8px"><button id="cd-preview" type="button">Preview</button><button id="cd-merge" type="button">Import: add to library</button><button id="cd-replace" type="button">Import: replace library</button></div>
+<div id="cd-report" aria-live="polite" style="margin-top:8px"></div>
+<details style="margin-top:8px"><summary>Supported formats</summary>
+<p class="hint"><b>Markdown or plain text.</b> A heading starts a deck, an optional italic line under it is the tagline, and each card is a line like <code>- **Card name** (Phase): Effect text.</code> Phases: Draw, Move, Combat, Conquest, Reinforce, Income, Any.</p>
+<p class="hint"><b>Tables.</b> Rows with Phase, Card and Effect columns (a header row is detected). Add a Deck column to put several decks in one table.</p>
+<p class="hint"><b>CSV.</b> A header row with name, effect and phase columns, plus deck, cost and fx if you have them.</p>
+<p class="hint"><b>JSON.</b> A list of cards, or an object with decks and cards. Each card can carry name, deck, phase, text, cost, fx (effect id for later) and tags.</p>
+</details></section></details>
+</div>
+<div id="pane-roster" role="tabpanel" hidden>
+<h2>Unit Template</h2>
+<p class="hint">Every unit from your rules is loaded here. Edit them, or fill in the template to add new ones. The game reads this list when you buy units.</p>
+<div class="ugrid">
+<form id="uform" class="card" autocomplete="off">
+<label>Name<input id="u-name" type="text" maxlength="40" placeholder="e.g. Foot Soldier" required></label>
+<label>Map icon (emoji)<input id="u-icon" type="text" maxlength="4" placeholder="e.g. 🐴"></label>
+<div class="chips sug" id="u-icons"></div>
+<label>Role<input id="u-role" type="text" maxlength="40" placeholder="e.g. Cannon Fodder"></label>
+<div class="stats4">
+<label>Target level<select id="u-lvl"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+<label>Hit points<input id="u-hp" type="number" min="1" value="1"></label>
+<label>Buy cost<input id="u-cost" type="number" min="0" value="1"></label>
+<label>Move<input id="u-move" type="number" min="0" value="1"></label>
+</div>
+<label>Damage dice<input id="u-dmg" type="text" maxlength="24" value="1d6" placeholder="e.g. 1d6 or 5d12"></label>
+<label class="chk"><input id="u-elite" type="checkbox"> Elite unit</label>
+<label>Counts as (elites only)<select id="u-base"><option value="">None</option></select></label>
+<label>Keyword<input id="u-kw" type="text" maxlength="30" placeholder="e.g. Sure footed"></label>
+<label>What it does<input id="u-kd" type="text" maxlength="200" placeholder="e.g. Can fight while being transported"></label>
+<div class="row"><button type="button" id="u-addkw">Add keyword</button></div>
+<div class="chips" id="u-chips" aria-live="polite"></div>
+<p class="hint" style="margin:0">Reuse a keyword:</p>
+<div class="chips sug" id="u-sug"></div>
+<div class="row"><button type="submit" id="u-save">Add unit</button><button type="button" id="u-cancel" hidden>Cancel edit</button></div>
+</form>
+<div id="ulist"></div>
+</div>
+<details class="card" style="margin-top:16px"><summary>Import / export as JSON</summary>
+<textarea id="ujson" rows="6" spellcheck="false" aria-label="Units as JSON" style="margin-top:10px"></textarea>
+<div class="row" style="margin-top:8px"><button type="button" id="u-export">Export to box</button><button type="button" id="u-import">Import from box</button><button type="button" id="u-reset">Reset to rulebook units</button></div>
+<p class="hint" id="u-msg" aria-live="polite"></p>
+</details>
+<details class="card" style="margin-top:12px"><summary>Keyword reference</summary><div id="u-glossary"></div></details>
+</div>
+</div>
+</aside>
+</main>
+</div>
+<div id="menu" class="ov" role="dialog" aria-labelledby="m-title">
+<div class="mp">
+<h1 id="m-title">Custom Conquest</h1><p class="sub">The Shattered Realm</p>
+<label>Your name<input id="m-name" type="text" maxlength="20" placeholder="Player" autocomplete="off"></label>
+<button id="m-host" type="button" class="big">Host a game</button>
+<div class="or">or join a friend</div>
+<div class="mrow"><input id="m-code" type="text" maxlength="12" placeholder="ROOM CODE" aria-label="Room code" autocomplete="off"><button id="m-join" type="button">Join game</button></div>
+<div class="or">or</div>
+<button id="m-local" type="button" class="big">Local play</button>
+<button id="m-cont" type="button" class="big" hidden>Continue saved game</button>
+<div class="mhelp"><button id="m-load" type="button">📥 Load game from text</button></div>
+<div class="mhelp"><button id="m-codex" type="button">📜 Codex: how to play, glossary, units, decks &amp; treasure</button></div>
+<button id="m-sand" type="button" class="sandbtn" title="A small two-kingdom island with unlimited gold and every card, for trying things out">🧪 Testing sandbox</button>
+<p id="m-msg" class="hint2" aria-live="polite" style="text-align:center;min-height:1.4em"></p>
+</div></div>
+<div id="lobby" class="ov" role="dialog" aria-labelledby="l-title" hidden>
+<div class="lp">
+<div class="lh"><h1 id="l-title">Pre-game lobby</h1><div id="l-roomwrap" class="lh" style="gap:8px"><span id="l-code" class="code"></span><button id="l-copy" type="button">Copy invite link</button></div></div>
+<p id="l-note" class="hint2" style="margin:0"></p>
+<div class="lbody"><div class="lcol"><div class="mprev"><svg id="l-prev" viewBox="0 0 1000 640" role="img" aria-label="Map preview"></svg><div id="l-seed" class="hint2"></div><label class="mtl" id="l-pvw" hidden>Preview as<select id="l-pv"></select></label><label class="mtl">Paste a map code<span class="mcr"><input id="l-mcode" type="text" maxlength="16" placeholder="e.g. a3k9fz2" autocomplete="off"><button id="l-mload" type="button">Load</button></span></label><label class="mtl">Map type<select id="l-mtype"><option value="random">Random</option><option value="continent">Continent</option><option value="ring">Inland sea</option><option value="arch">Archipelago</option></select></label><label class="mtl">Map size<select id="l-msize"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label><button id="l-map" type="button" class="rr">↻ Re-roll map</button></div><section class="gset" id="l-mode"><h2>Game mode</h2><select id="lm-sel" aria-label="Game mode" style="margin-top:8px"></select><p class="hint2" id="lm-desc" style="margin:6px 0 0"></p><div id="lm-savebox" style="margin-top:8px"><div style="display:flex;gap:6px"><input id="lm-name" type="text" maxlength="30" placeholder="Name for these settings" autocomplete="off" style="flex:1;min-width:0"><button id="lm-save" type="button">Save as mode</button></div><button id="lm-del" type="button" style="margin-top:6px" hidden>Delete this saved mode</button><p class="hint2" id="lm-msg" aria-live="polite" style="margin:4px 0 0"></p></div><details class="gset" id="lm-more"><summary><h2>Rules &amp; setup</h2><span id="lm-more-n" class="hint2">Rules, army &amp; gold</span></summary><div class="lmsub"><details class="gset" id="l-gset"><summary><h2 id="gs-h">Game modifiers</h2><span id="gs-n" class="hint2"></span></summary><div id="l-set"></div></details><details class="gset" id="l-wset"><summary><h2>Win conditions</h2><span id="ws-n" class="hint2"></span></summary><div id="l-win"></div></details><details class="gset" id="l-army"><summary><h2>Starting army</h2><span id="la-n" class="hint2"></span></summary><label class="ltr" id="la-sprow"><input type="checkbox" id="la-spread" style="width:20px;height:20px;min-height:0;flex:none;margin:0;padding:0"> Spread across the homeland</label><p class="hint2" id="la-hint" style="margin:6px 0">Every kingdom starts with these units at its capital (warships on the sea beside it), on top of its starting gold.</p><div id="la-list"></div></details><details class="gset" id="l-tre"><summary><h2>Starting treasury</h2><span id="lt-n" class="hint2"></span></summary><label class="ltr">Starting gold<input id="lt-gold" type="number" min="0" max="999" aria-label="Starting gold"></label><label class="ltr" id="lt-artrow">Starting artifacts<input id="lt-art" type="number" min="0" max="20" aria-label="Starting artifacts"></label><p class="hint2" id="lt-hint" style="margin:6px 0 0"></p></details></div></details></section>
+</div><div class="rcol"><div id="l-seats" class="seats"></div>
+</div></div>
+<div class="lf"><button id="l-leave" type="button">← Leave</button><span id="l-status" class="hint2" aria-live="polite"></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button id="l-start" type="button" class="go primary">Start game</button></span></div>
+</div></div>
