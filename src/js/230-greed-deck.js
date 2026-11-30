@@ -1,63 +1,543 @@
 /* ===== Greed deck effects ===== */
-function truced(a,b){return(ensureFx().truce||[]).some(function(t){return t.t===G.turn&&((t.a===a&&t.b===b)||(t.a===b&&t.b===a))})}
-function truceBlock(seat,n){var bad=G.units.some(function(u){return u.at===n&&!u.dead&&u.owner!==seat&&truced(seat,u.owner)});return bad?"A truce stops you attacking that space this round.":""}
-function trackKill(a,v){if(!G||!a||!v||v===9)return;var f=ensureFx(),key=a+"-"+v;f.kills.m[key]=(f.kills.m[key]||0)+1}
-function recWin(b,win){if(!win)return;var f=ensureFx();(b.all||[]).forEach(function(o){if(o&&o!==9&&o!==win)f.lost.push([win,o,G.turn])})}
-function priceFor(d,k){var c=d.cost,f=G&&G.fx;if(G&&tX(k,"cost",d.id))c=Math.max(1,c-1);if(!f)return c;(f.bulk||[]).forEach(function(x){if(x.t===G.turn&&x.k===k&&x.left>0)c--});(f.infl||[]).forEach(function(x){if(x.t===G.turn&&x.by!==k&&x.left>0)c++});return Math.max(0,c)}
-function usePrice(d,k){var f=G.fx;if(!f)return;(f.bulk||[]).forEach(function(x){if(x.t===G.turn&&x.k===k&&x.left>0)x.left--});(f.infl||[]).forEach(function(x){if(x.t===G.turn&&x.by!==k&&x.left>0)x.left--})}
-function otherSeat(k,q){q=+q;return q>=1&&q<=4&&q!==k&&!isOff(q)}
-function landFree(n){var c=cells[n];return c&&!c.sea&&!c.dungeon&&!c.cap&&!G.units.some(function(u){return u.at===n&&!u.dead})}
-function convertible(u,k){var d=def(u.def);return!u.dead&&!u.cd&&u.owner!==k&&u.owner!==9&&u.owner>=1&&d&&!d.elite&&u.def!=="castle"&&u.def!=="fort"&&u.def!=="guardian"&&!carriedBy(u.id).length&&!u.on}
-function paid(k,q,amt){var t=Math.min(Math.max(0,amt),G.gold[q]);G.gold[q]-=t;G.gold[k]+=t;return t}
-function fxOpts2(k,kind,id,P,o){if(kind==="tcard"){[1,2,3,4].forEach(function(q){if(q!==k)((G.tr&&G.tr.hand[q])||[]).forEach(function(e,i){o.push([q+":"+i,F[q].name+": "+tName(e)])})});return true}if(["tat","sat","anyat","rv1","rv2","dun","bpl","hl","auid","xuid","eat2","zat","uat"].indexOf(kind)>=0)return fxNatOpts(k,kind,id,P,o);if(["gat","bbat","rat","rto","muid"].indexOf(kind)>=0)return fxMoveOpts2(k,kind,P,o,id);
-if(kind==="pl"){var tgt=id==="greed-land-swap"||id==="greed-black-market"||id==="greed-truce"||id==="nature-locust-swarm"||id==="fate-scry"||id==="undead-poisoned-wells";if(!tgt)return false;[1,2,3,4].forEach(function(q){if(q===k||isOff(q))return;if(id==="greed-black-market"){var d=deckById(ensureCards().deck[q]);if(!d||d.kind==="none"||!ensureCards().pile[q].length)return}o.push([q,F[q].name])});return true}
-if(kind==="mya"){cells.forEach(function(c,n){if(ownC(c,k)&&landFree(n))o.push([n,c.name])});return true}
-if(kind==="tha"){cells.forEach(function(c,n){if(P.pl&&c.owner===+P.pl&&landFree(n))o.push([n,c.name])});return true}
-if(kind==="own"){cells.forEach(function(c,n){if(ownC(c,k)&&!c.sea&&!c.dungeon)o.push([n,c.name])});return true}
-if(kind==="mtype"){["fighter","wizard"].forEach(function(t){var d=def(t);if(d)o.push([t,d.name])});return true}
-if(kind==="euid"){G.units.forEach(function(u){if(u.dead||u.cd||u.owner===k||u.owner===9||u.dice)return;if(!battleAt(u.at))return;var d=def(u.def);if(d&&d.cost<=G.gold[k])o.push([u.id,F[u.owner].name+" "+d.name+" at "+cells[u.at].name+" (cost "+d.cost+")"])});return true}
-if(kind==="eat"){var s={};G.units.forEach(function(u){if(!convertible(u,k)||s[u.at])return;s[u.at]=1;o.push([u.at,cells[u.at].name])});return true}
-if(kind==="etype"){var s2={};G.units.forEach(function(u){if(!convertible(u,k)||u.at!==+P.eat||s2[u.def])return;s2[u.def]=1;var d=def(u.def);o.push([u.def,d.name+" (pay "+2*d.cost+" each)"])});return true}
-return false}
+function truced(a, b) {
+  return (ensureFx().truce || []).some(function (t) {
+    return t.t === G.turn && ((t.a === a && t.b === b) || (t.a === b && t.b === a));
+  });
+}
+function truceBlock(seat, n) {
+  var bad = G.units.some(function (u) {
+    return u.at === n && !u.dead && u.owner !== seat && truced(seat, u.owner);
+  });
+  return bad ? "A truce stops you attacking that space this round." : "";
+}
+function trackKill(a, v) {
+  if (!G || !a || !v || v === 9) return;
+  var f = ensureFx(),
+    key = a + "-" + v;
+  f.kills.m[key] = (f.kills.m[key] || 0) + 1;
+}
+function recWin(b, win) {
+  if (!win) return;
+  var f = ensureFx();
+  (b.all || []).forEach(function (o) {
+    if (o && o !== 9 && o !== win) f.lost.push([win, o, G.turn]);
+  });
+}
+function priceFor(d, k) {
+  var c = d.cost,
+    f = G && G.fx;
+  if (G && tX(k, "cost", d.id)) c = Math.max(1, c - 1);
+  if (!f) return c;
+  (f.bulk || []).forEach(function (x) {
+    if (x.t === G.turn && x.k === k && x.left > 0) c--;
+  });
+  (f.infl || []).forEach(function (x) {
+    if (x.t === G.turn && x.by !== k && x.left > 0) c++;
+  });
+  return Math.max(0, c);
+}
+function usePrice(d, k) {
+  var f = G.fx;
+  if (!f) return;
+  (f.bulk || []).forEach(function (x) {
+    if (x.t === G.turn && x.k === k && x.left > 0) x.left--;
+  });
+  (f.infl || []).forEach(function (x) {
+    if (x.t === G.turn && x.by !== k && x.left > 0) x.left--;
+  });
+}
+function otherSeat(k, q) {
+  q = +q;
+  return q >= 1 && q <= 4 && q !== k && !isOff(q);
+}
+function landFree(n) {
+  var c = cells[n];
+  return (
+    c &&
+    !c.sea &&
+    !c.dungeon &&
+    !c.cap &&
+    !G.units.some(function (u) {
+      return u.at === n && !u.dead;
+    })
+  );
+}
+function convertible(u, k) {
+  var d = def(u.def);
+  return (
+    !u.dead &&
+    !u.cd &&
+    u.owner !== k &&
+    u.owner !== 9 &&
+    u.owner >= 1 &&
+    d &&
+    !d.elite &&
+    u.def !== "castle" &&
+    u.def !== "fort" &&
+    u.def !== "guardian" &&
+    !carriedBy(u.id).length &&
+    !u.on
+  );
+}
+function paid(k, q, amt) {
+  var t = Math.min(Math.max(0, amt), G.gold[q]);
+  G.gold[q] -= t;
+  G.gold[k] += t;
+  return t;
+}
+function fxOpts2(k, kind, id, P, o) {
+  if (kind === "tcard") {
+    [1, 2, 3, 4].forEach(function (q) {
+      if (q !== k)
+        ((G.tr && G.tr.hand[q]) || []).forEach(function (e, i) {
+          o.push([q + ":" + i, F[q].name + ": " + tName(e)]);
+        });
+    });
+    return true;
+  }
+  if (
+    ["tat", "sat", "anyat", "rv1", "rv2", "dun", "bpl", "hl", "auid", "xuid", "eat2", "zat", "uat"].indexOf(kind) >= 0
+  )
+    return fxNatOpts(k, kind, id, P, o);
+  if (["gat", "bbat", "rat", "rto", "muid"].indexOf(kind) >= 0) return fxMoveOpts2(k, kind, P, o, id);
+  if (kind === "pl") {
+    var tgt =
+      id === "greed-land-swap" ||
+      id === "greed-black-market" ||
+      id === "greed-truce" ||
+      id === "nature-locust-swarm" ||
+      id === "fate-scry" ||
+      id === "undead-poisoned-wells";
+    if (!tgt) return false;
+    [1, 2, 3, 4].forEach(function (q) {
+      if (q === k || isOff(q)) return;
+      if (id === "greed-black-market") {
+        var d = deckById(ensureCards().deck[q]);
+        if (!d || d.kind === "none" || !ensureCards().pile[q].length) return;
+      }
+      o.push([q, F[q].name]);
+    });
+    return true;
+  }
+  if (kind === "mya") {
+    cells.forEach(function (c, n) {
+      if (ownC(c, k) && landFree(n)) o.push([n, c.name]);
+    });
+    return true;
+  }
+  if (kind === "tha") {
+    cells.forEach(function (c, n) {
+      if (P.pl && c.owner === +P.pl && landFree(n)) o.push([n, c.name]);
+    });
+    return true;
+  }
+  if (kind === "own") {
+    cells.forEach(function (c, n) {
+      if (ownC(c, k) && !c.sea && !c.dungeon) o.push([n, c.name]);
+    });
+    return true;
+  }
+  if (kind === "mtype") {
+    ["fighter", "wizard"].forEach(function (t) {
+      var d = def(t);
+      if (d) o.push([t, d.name]);
+    });
+    return true;
+  }
+  if (kind === "euid") {
+    G.units.forEach(function (u) {
+      if (u.dead || u.cd || u.owner === k || u.owner === 9 || u.dice) return;
+      if (!battleAt(u.at)) return;
+      var d = def(u.def);
+      if (d && d.cost <= G.gold[k])
+        o.push([u.id, F[u.owner].name + " " + d.name + " at " + cells[u.at].name + " (cost " + d.cost + ")"]);
+    });
+    return true;
+  }
+  if (kind === "eat") {
+    var s = {};
+    G.units.forEach(function (u) {
+      if (!convertible(u, k) || s[u.at]) return;
+      s[u.at] = 1;
+      o.push([u.at, cells[u.at].name]);
+    });
+    return true;
+  }
+  if (kind === "etype") {
+    var s2 = {};
+    G.units.forEach(function (u) {
+      if (!convertible(u, k) || u.at !== +P.eat || s2[u.def]) return;
+      s2[u.def] = 1;
+      var d = def(u.def);
+      o.push([u.def, d.name + " (pay " + 2 * d.cost + " each)"]);
+    });
+    return true;
+  }
+  return false;
+}
 
-FX["greed-truce"]=function(k,p){if(!otherSeat(k,p.pl))return"Pick another player.";var f=ensureFx();f.truce.push({a:k,b:+p.pl,t:G.turn});log(F[k].name+" and "+F[+p.pl].name+" agree a truce until the end of the round.");return""};
-FXSPEC["greed-truce"]=["pl"];
-FX["greed-bribe"]=function(k,p){var bid=p.euid!==undefined?p.euid:p.uid,u=G.units.filter(function(x){return x.id===+bid})[0];if(!u||u.dead||u.owner===k||u.owner===9||u.dice)return"Pick an enemy unit.";var b=battleAt(u.at);if(!b)return"That unit isn’t in an unresolved battle.";var c=def(u.def).cost;if(G.gold[k]<c)return"You need "+c+" gold.";if(u.on)return"That unit is aboard a ship — pick another one.";
-var o=u.owner,fly=kw(u,"flying"),sea=isSeaU(u),opts=cells[b.at].nb.filter(function(w){var z=cells[w];if(z.dungeon)return false;if(!fly&&sea!==!!z.sea)return false;return!G.units.some(function(x){return x.at===w&&!x.dead&&!x.cd&&foe(x.owner,o)})}),
-own=opts.filter(function(w){return ownC(cells[w],o)||(cells[w].owner&&allied(cells[w].owner,o))}),free=opts.filter(function(w){return!cells[w].owner});
-var dest=own.length?own[0]:free.length?free[0]:-1;if(dest<0)return"That unit has nowhere to go — it needs an adjacent space held by its kingdom or unclaimed.";
-G.gold[k]-=c;u.brb=G.turn;G.mvseq=(G.mvseq||0)+1;var mv={s:G.mvseq,r:[b.at,dest],tp:0};u.mv=mv;u.at=dest;delete u.wait;carriedBy(u.id).forEach(function(x){x.mv=mv;x.at=dest});if(b.remote)delete b.remote[u.id];
-var oc=CTX;CTX=b;b.log.push(F[k].name+" bribes "+F[o].name+"’s "+def(u.def).name+" ("+c+"g) to leave for "+cells[dest].name+".");settle(b);CTX=oc;log(F[k].name+" bribes "+F[o].name+"’s "+def(u.def).name+" away to "+cells[dest].name+" for "+c+"g.");return""};
-FXSPEC["greed-bribe"]=["euid"];
-FX["greed-tribute"]=function(k,p){var f=ensureFx(),n=0,seen={};f.lost.forEach(function(x){if(x[0]===k&&x[2]===G.turn&&!seen[x[1]]){seen[x[1]]=1;n+=paid(k,x[1],5)}});if(!Object.keys(seen).length)return"No opponent has lost a battle to you this round.";log(F[k].name+" collects "+n+"g in Tribute.");return""};
-FXSPEC["greed-tribute"]=[];
-FX["greed-plunder"]=function(k,p){var f=ensureFx(),tot=0,cap=10,parts=[];[1,2,3,4].forEach(function(q){if(q===k)return;var c=f.kills.m[k+"-"+q]||0;if(!c)return;var t=paid(k,q,Math.min(c,cap-tot));tot+=t});if(!Object.keys(f.kills.m).some(function(x){return x.indexOf(k+"-")===0}))return"You haven’t destroyed any pieces this round.";log(F[k].name+" plunders "+tot+"g.");return""};
-FXSPEC["greed-plunder"]=[];
-FX["greed-inflation"]=function(k,p){ensureFx().infl.push({t:G.turn,by:k,left:5});log(F[k].name+" causes Inflation: the next 5 units other players buy cost 1 more.");return""};FXSPEC["greed-inflation"]=[];
-FX["greed-bulk-order"]=function(k,p){ensureFx().bulk.push({t:G.turn,k:k,left:5});log(F[k].name+" places a Bulk Order: the next 5 units cost 1g less.");return""};FXSPEC["greed-bulk-order"]=[];
-FX["greed-mercenary"]=function(k,p){var at=+(p.own!==undefined?p.own:p.at),t=String(p.mtype||p.type),c=cells[at];if(["fighter","wizard"].indexOf(t)<0)return"Pick a fighter or a wizard.";if(!c||c.sea||c.dungeon||!ownC(c,k))return"Pick a land space you control.";addUnit(t,k,at);log(F[k].name+" hires a "+def(t).name+" at "+c.name+".");return""};
-FXSPEC["greed-mercenary"]=["own","mtype"];
-FXSPEC["greed-mercenary"]=["own","mtype"];
-FX["greed-shared-wealth"]=function(k,p){[1,2,3,4].forEach(function(q){G.gold[q]+=q===k?10:2});log(F[k].name+" shares wealth: +10g for them, +2g for everyone else.");return""};FXSPEC["greed-shared-wealth"]=[];
-FX["greed-treasure-broker"]=function(k,p){var T=ensureTr(),pr=String(p.tcard||"").split(":"),q=+pr[0],i=+pr[1];if(!(q>=1&&q<=4)||q===k||!T.hand[q][i])return"Pick a Treasure card held by another player.";if(G.gold[k]<5)return"You need 5g.";if(T.hand[k].length>=tmax(k))return"Your Treasure hand is full. Sell a card first.";var e=T.hand[q].splice(i,1)[0];G.gold[k]-=5;T.hand[k].push(e);tSync();log(F[k].name+" pays 5g and steals "+tName(e)+" from "+F[q].name+".");return""};FXSPEC["greed-treasure-broker"]=["tcard"];
-FX["greed-black-market"]=function(k,p){var q=+p.pl,C=ensureCards();if(!otherSeat(k,q))return"Pick another player.";C.peek=C.peek||[null,null,null,null,null];if(C.peek[k])return"Finish your current Black Market pick first.";var d=deckById(C.deck[q]);if(!d||d.kind==="none"||!C.pile[q].length)return"That player has no cards to look at.";
-C.peek[k]={t:q,ids:C.pile[q].slice(-3).reverse()};log(F[k].name+" browses the Black Market for "+F[q].name+"’s cards.");return""};FXSPEC["greed-black-market"]=["pl"];
-function doBmPick(k,j){var C=ensureCards(),pk=C.peek&&C.peek[k];if(!pk)return"Nothing to pick from.";if(!(j>=0&&j<pk.ids.length))return"Pick one of the cards.";if(C.hand[k].length>=hmax(k))return"Your hand is full. Discard a card first.";
-var id=pk.ids[j],q=pk.t,ix=C.pile[q].indexOf(id);C.peek[k]=null;if(ix<0){log(F[k].name+"’s Black Market pick is gone.");return""}C.pile[q].splice(ix,1);C.pile[q]=shuffleArr(C.pile[q]);C.hand[k].push(id);log(F[k].name+" takes a card from "+F[q].name+"’s deck; the rest is shuffled.");return""}
-FX["greed-trade-embargo"]=function(k,p){var n=0,tot=0;[1,2,3,4].forEach(function(q){if(q===k)return;var c=0;cells.forEach(function(z,i){if(z.owner===q&&z.nb.some(function(w){return cells[w].owner===k}))c++});if(c){n++;tot+=paid(k,q,c)}});log(F[k].name+" enforces a Trade Embargo and collects "+tot+"g.");return""};FXSPEC["greed-trade-embargo"]=[];
-FX["greed-land-swap"]=function(k,p){var q=+p.pl,a=+p.mya,b=+p.tha,f=ensureFx();if(!otherSeat(k,q))return"Pick another player.";if(f.offer)return"A land swap offer is already pending.";if(!cells[a]||cells[a].owner!==k||!landFree(a))return"Pick an empty land space of yours (not a capital or dungeon).";if(!cells[b]||cells[b].owner!==q||!landFree(b))return"Pick an empty land space of theirs.";
-f.offer={from:k,to:q,a:a,b:b,cid:"greed-land-swap"};log(F[k].name+" offers "+F[q].name+" a land swap: "+cells[a].name+" for "+cells[b].name+".");return""};FXSPEC["greed-land-swap"]=["pl","mya","tha"];
-function doSwapAns(k,yes){var f=ensureFx(),o=f.offer;if(!o||o.to!==k)return"There is no offer for you.";f.offer=null;
-if(!yes){var C=ensureCards(),ix=C.disc[o.from].lastIndexOf(o.cid);if(ix>=0){C.disc[o.from].splice(ix,1);C.hand[o.from].push(o.cid)}log(F[k].name+" declines the land swap; the card returns to "+F[o.from].name+".");return""}
-if(!landFree(o.a)||!landFree(o.b)||cells[o.a].owner!==o.from||cells[o.b].owner!==o.to){log("The land swap is no longer possible.");return""}
-give(o.a,o.to);give(o.b,o.from);G.cfx={t:Date.now().toString(36)+Math.random().toString(36).slice(2,6),cid:"greed-land-swap",k:o.from,at:[o.a,o.b],sac:[],q:{a:o.a,b:o.b,pl:o.to},acc:1};log(F[k].name+" accepts: "+cells[o.a].name+" and "+cells[o.b].name+" swap hands.");return""}
-FX["greed-hostile-takeover"]=function(k,p){var at=+p.eat,t=String(p.etype),n=Math.floor(+p.n||0),d=def(t);if(!d||d.elite)return"Pick a unit type.";if(n<1||n>5)return"Pick 1 to 5 units.";var us=G.units.filter(function(u){return convertible(u,k)&&u.at===at&&u.def===t}).slice(0,n);if(us.length<n)return"There aren’t that many of those units there.";var cost=2*d.cost*n;if(G.gold[k]<cost)return"You need "+cost+" gold.";
-G.gold[k]-=cost;us.forEach(function(u){u.owner=k;u.on=0});log(F[k].name+" buys out "+n+" "+d.name+(n===1?"":"s")+" at "+cells[at].name+" for "+cost+"g.");return""};FXSPEC["greed-hostile-takeover"]=["eat","etype","n"];
-FX["greed-embezzlement"]=function(k,p){var others=[1,2,3,4].filter(function(x){return x!==k&&!isOff(x)});if(!others.length)return"There is nobody to steal from.";var mx=Math.max.apply(null,others.map(function(q){return G.gold[q]||0}));if(!(mx>0))return"No other kingdom has any gold to steal.";var q=others.filter(function(x){return(G.gold[x]||0)===mx})[0],t=paid(k,q,5);log(F[k].name+" embezzles "+t+"g from "+F[q].name+".");return""};FXSPEC["greed-embezzlement"]=[];
-FX["greed-interest"]=function(k,p){var g=Math.floor(G.gold[k]*0.1);G.gold[k]+=g;log(F[k].name+" earns "+g+"g of Interest.");return""};FXSPEC["greed-interest"]=[];
-FX["greed-market-crash"]=function(k,p){var f=ensureFx();if(f.crash===G.turn)return"The market has already crashed this round.";f.crash=G.turn;if(PH[G.ph]==="Income"){[1,2,3,4].forEach(function(q){G.gold[q]-=Math.min(G.gold[q],Math.ceil((f.last[q]||0)*0.1))})}log(F[k].name+" crashes the market: everyone’s income is cut by 10% this round.");return""};FXSPEC["greed-market-crash"]=[];
-function pendingUI(X,k){var C=ensureCards(),f=G.fx||{},pk=C.peek&&C.peek[k];
+FX["greed-truce"] = function (k, p) {
+  if (!otherSeat(k, p.pl)) return "Pick another player.";
+  var f = ensureFx();
+  f.truce.push({ a: k, b: +p.pl, t: G.turn });
+  log(F[k].name + " and " + F[+p.pl].name + " agree a truce until the end of the round.");
+  return "";
+};
+FXSPEC["greed-truce"] = ["pl"];
+FX["greed-bribe"] = function (k, p) {
+  var bid = p.euid !== undefined ? p.euid : p.uid,
+    u = G.units.filter(function (x) {
+      return x.id === +bid;
+    })[0];
+  if (!u || u.dead || u.owner === k || u.owner === 9 || u.dice) return "Pick an enemy unit.";
+  var b = battleAt(u.at);
+  if (!b) return "That unit isn’t in an unresolved battle.";
+  var c = def(u.def).cost;
+  if (G.gold[k] < c) return "You need " + c + " gold.";
+  if (u.on) return "That unit is aboard a ship — pick another one.";
+  var o = u.owner,
+    fly = kw(u, "flying"),
+    sea = isSeaU(u),
+    opts = cells[b.at].nb.filter(function (w) {
+      var z = cells[w];
+      if (z.dungeon) return false;
+      if (!fly && sea !== !!z.sea) return false;
+      return !G.units.some(function (x) {
+        return x.at === w && !x.dead && !x.cd && foe(x.owner, o);
+      });
+    }),
+    own = opts.filter(function (w) {
+      return ownC(cells[w], o) || (cells[w].owner && allied(cells[w].owner, o));
+    }),
+    free = opts.filter(function (w) {
+      return !cells[w].owner;
+    });
+  var dest = own.length ? own[0] : free.length ? free[0] : -1;
+  if (dest < 0) return "That unit has nowhere to go — it needs an adjacent space held by its kingdom or unclaimed.";
+  G.gold[k] -= c;
+  u.brb = G.turn;
+  G.mvseq = (G.mvseq || 0) + 1;
+  var mv = { s: G.mvseq, r: [b.at, dest], tp: 0 };
+  u.mv = mv;
+  u.at = dest;
+  delete u.wait;
+  carriedBy(u.id).forEach(function (x) {
+    x.mv = mv;
+    x.at = dest;
+  });
+  if (b.remote) delete b.remote[u.id];
+  var oc = CTX;
+  CTX = b;
+  b.log.push(
+    F[k].name +
+      " bribes " +
+      F[o].name +
+      "’s " +
+      def(u.def).name +
+      " (" +
+      c +
+      "g) to leave for " +
+      cells[dest].name +
+      ".",
+  );
+  settle(b);
+  CTX = oc;
+  log(
+    F[k].name + " bribes " + F[o].name + "’s " + def(u.def).name + " away to " + cells[dest].name + " for " + c + "g.",
+  );
+  return "";
+};
+FXSPEC["greed-bribe"] = ["euid"];
+FX["greed-tribute"] = function (k, p) {
+  var f = ensureFx(),
+    n = 0,
+    seen = {};
+  f.lost.forEach(function (x) {
+    if (x[0] === k && x[2] === G.turn && !seen[x[1]]) {
+      seen[x[1]] = 1;
+      n += paid(k, x[1], 5);
+    }
+  });
+  if (!Object.keys(seen).length) return "No opponent has lost a battle to you this round.";
+  log(F[k].name + " collects " + n + "g in Tribute.");
+  return "";
+};
+FXSPEC["greed-tribute"] = [];
+FX["greed-plunder"] = function (k, p) {
+  var f = ensureFx(),
+    tot = 0,
+    cap = 10,
+    parts = [];
+  [1, 2, 3, 4].forEach(function (q) {
+    if (q === k) return;
+    var c = f.kills.m[k + "-" + q] || 0;
+    if (!c) return;
+    var t = paid(k, q, Math.min(c, cap - tot));
+    tot += t;
+  });
+  if (
+    !Object.keys(f.kills.m).some(function (x) {
+      return x.indexOf(k + "-") === 0;
+    })
+  )
+    return "You haven’t destroyed any pieces this round.";
+  log(F[k].name + " plunders " + tot + "g.");
+  return "";
+};
+FXSPEC["greed-plunder"] = [];
+FX["greed-inflation"] = function (k, p) {
+  ensureFx().infl.push({ t: G.turn, by: k, left: 5 });
+  log(F[k].name + " causes Inflation: the next 5 units other players buy cost 1 more.");
+  return "";
+};
+FXSPEC["greed-inflation"] = [];
+FX["greed-bulk-order"] = function (k, p) {
+  ensureFx().bulk.push({ t: G.turn, k: k, left: 5 });
+  log(F[k].name + " places a Bulk Order: the next 5 units cost 1g less.");
+  return "";
+};
+FXSPEC["greed-bulk-order"] = [];
+FX["greed-mercenary"] = function (k, p) {
+  var at = +(p.own !== undefined ? p.own : p.at),
+    t = String(p.mtype || p.type),
+    c = cells[at];
+  if (["fighter", "wizard"].indexOf(t) < 0) return "Pick a fighter or a wizard.";
+  if (!c || c.sea || c.dungeon || !ownC(c, k)) return "Pick a land space you control.";
+  addUnit(t, k, at);
+  log(F[k].name + " hires a " + def(t).name + " at " + c.name + ".");
+  return "";
+};
+FXSPEC["greed-mercenary"] = ["own", "mtype"];
+FXSPEC["greed-mercenary"] = ["own", "mtype"];
+FX["greed-shared-wealth"] = function (k, p) {
+  [1, 2, 3, 4].forEach(function (q) {
+    G.gold[q] += q === k ? 10 : 2;
+  });
+  log(F[k].name + " shares wealth: +10g for them, +2g for everyone else.");
+  return "";
+};
+FXSPEC["greed-shared-wealth"] = [];
+FX["greed-treasure-broker"] = function (k, p) {
+  var T = ensureTr(),
+    pr = String(p.tcard || "").split(":"),
+    q = +pr[0],
+    i = +pr[1];
+  if (!(q >= 1 && q <= 4) || q === k || !T.hand[q][i]) return "Pick a Treasure card held by another player.";
+  if (G.gold[k] < 5) return "You need 5g.";
+  if (T.hand[k].length >= tmax(k)) return "Your Treasure hand is full. Sell a card first.";
+  var e = T.hand[q].splice(i, 1)[0];
+  G.gold[k] -= 5;
+  T.hand[k].push(e);
+  tSync();
+  log(F[k].name + " pays 5g and steals " + tName(e) + " from " + F[q].name + ".");
+  return "";
+};
+FXSPEC["greed-treasure-broker"] = ["tcard"];
+FX["greed-black-market"] = function (k, p) {
+  var q = +p.pl,
+    C = ensureCards();
+  if (!otherSeat(k, q)) return "Pick another player.";
+  C.peek = C.peek || [null, null, null, null, null];
+  if (C.peek[k]) return "Finish your current Black Market pick first.";
+  var d = deckById(C.deck[q]);
+  if (!d || d.kind === "none" || !C.pile[q].length) return "That player has no cards to look at.";
+  C.peek[k] = { t: q, ids: C.pile[q].slice(-3).reverse() };
+  log(F[k].name + " browses the Black Market for " + F[q].name + "’s cards.");
+  return "";
+};
+FXSPEC["greed-black-market"] = ["pl"];
+function doBmPick(k, j) {
+  var C = ensureCards(),
+    pk = C.peek && C.peek[k];
+  if (!pk) return "Nothing to pick from.";
+  if (!(j >= 0 && j < pk.ids.length)) return "Pick one of the cards.";
+  if (C.hand[k].length >= hmax(k)) return "Your hand is full. Discard a card first.";
+  var id = pk.ids[j],
+    q = pk.t,
+    ix = C.pile[q].indexOf(id);
+  C.peek[k] = null;
+  if (ix < 0) {
+    log(F[k].name + "’s Black Market pick is gone.");
+    return "";
+  }
+  C.pile[q].splice(ix, 1);
+  C.pile[q] = shuffleArr(C.pile[q]);
+  C.hand[k].push(id);
+  log(F[k].name + " takes a card from " + F[q].name + "’s deck; the rest is shuffled.");
+  return "";
+}
+FX["greed-trade-embargo"] = function (k, p) {
+  var n = 0,
+    tot = 0;
+  [1, 2, 3, 4].forEach(function (q) {
+    if (q === k) return;
+    var c = 0;
+    cells.forEach(function (z, i) {
+      if (
+        z.owner === q &&
+        z.nb.some(function (w) {
+          return cells[w].owner === k;
+        })
+      )
+        c++;
+    });
+    if (c) {
+      n++;
+      tot += paid(k, q, c);
+    }
+  });
+  log(F[k].name + " enforces a Trade Embargo and collects " + tot + "g.");
+  return "";
+};
+FXSPEC["greed-trade-embargo"] = [];
+FX["greed-land-swap"] = function (k, p) {
+  var q = +p.pl,
+    a = +p.mya,
+    b = +p.tha,
+    f = ensureFx();
+  if (!otherSeat(k, q)) return "Pick another player.";
+  if (f.offer) return "A land swap offer is already pending.";
+  if (!cells[a] || cells[a].owner !== k || !landFree(a))
+    return "Pick an empty land space of yours (not a capital or dungeon).";
+  if (!cells[b] || cells[b].owner !== q || !landFree(b)) return "Pick an empty land space of theirs.";
+  f.offer = { from: k, to: q, a: a, b: b, cid: "greed-land-swap" };
+  log(F[k].name + " offers " + F[q].name + " a land swap: " + cells[a].name + " for " + cells[b].name + ".");
+  return "";
+};
+FXSPEC["greed-land-swap"] = ["pl", "mya", "tha"];
+function doSwapAns(k, yes) {
+  var f = ensureFx(),
+    o = f.offer;
+  if (!o || o.to !== k) return "There is no offer for you.";
+  f.offer = null;
+  if (!yes) {
+    var C = ensureCards(),
+      ix = C.disc[o.from].lastIndexOf(o.cid);
+    if (ix >= 0) {
+      C.disc[o.from].splice(ix, 1);
+      C.hand[o.from].push(o.cid);
+    }
+    log(F[k].name + " declines the land swap; the card returns to " + F[o.from].name + ".");
+    return "";
+  }
+  if (!landFree(o.a) || !landFree(o.b) || cells[o.a].owner !== o.from || cells[o.b].owner !== o.to) {
+    log("The land swap is no longer possible.");
+    return "";
+  }
+  give(o.a, o.to);
+  give(o.b, o.from);
+  G.cfx = {
+    t: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    cid: "greed-land-swap",
+    k: o.from,
+    at: [o.a, o.b],
+    sac: [],
+    q: { a: o.a, b: o.b, pl: o.to },
+    acc: 1,
+  };
+  log(F[k].name + " accepts: " + cells[o.a].name + " and " + cells[o.b].name + " swap hands.");
+  return "";
+}
+FX["greed-hostile-takeover"] = function (k, p) {
+  var at = +p.eat,
+    t = String(p.etype),
+    n = Math.floor(+p.n || 0),
+    d = def(t);
+  if (!d || d.elite) return "Pick a unit type.";
+  if (n < 1 || n > 5) return "Pick 1 to 5 units.";
+  var us = G.units
+    .filter(function (u) {
+      return convertible(u, k) && u.at === at && u.def === t;
+    })
+    .slice(0, n);
+  if (us.length < n) return "There aren’t that many of those units there.";
+  var cost = 2 * d.cost * n;
+  if (G.gold[k] < cost) return "You need " + cost + " gold.";
+  G.gold[k] -= cost;
+  us.forEach(function (u) {
+    u.owner = k;
+    u.on = 0;
+  });
+  log(
+    F[k].name +
+      " buys out " +
+      n +
+      " " +
+      d.name +
+      (n === 1 ? "" : "s") +
+      " at " +
+      cells[at].name +
+      " for " +
+      cost +
+      "g.",
+  );
+  return "";
+};
+FXSPEC["greed-hostile-takeover"] = ["eat", "etype", "n"];
+FX["greed-embezzlement"] = function (k, p) {
+  var others = [1, 2, 3, 4].filter(function (x) {
+    return x !== k && !isOff(x);
+  });
+  if (!others.length) return "There is nobody to steal from.";
+  var mx = Math.max.apply(
+    null,
+    others.map(function (q) {
+      return G.gold[q] || 0;
+    }),
+  );
+  if (!(mx > 0)) return "No other kingdom has any gold to steal.";
+  var q = others.filter(function (x) {
+      return (G.gold[x] || 0) === mx;
+    })[0],
+    t = paid(k, q, 5);
+  log(F[k].name + " embezzles " + t + "g from " + F[q].name + ".");
+  return "";
+};
+FXSPEC["greed-embezzlement"] = [];
+FX["greed-interest"] = function (k, p) {
+  var g = Math.floor(G.gold[k] * 0.1);
+  G.gold[k] += g;
+  log(F[k].name + " earns " + g + "g of Interest.");
+  return "";
+};
+FXSPEC["greed-interest"] = [];
+FX["greed-market-crash"] = function (k, p) {
+  var f = ensureFx();
+  if (f.crash === G.turn) return "The market has already crashed this round.";
+  f.crash = G.turn;
+  if (PH[G.ph] === "Income") {
+    [1, 2, 3, 4].forEach(function (q) {
+      G.gold[q] -= Math.min(G.gold[q], Math.ceil((f.last[q] || 0) * 0.1));
+    });
+  }
+  log(F[k].name + " crashes the market: everyone’s income is cut by 10% this round.");
+  return "";
+};
+FXSPEC["greed-market-crash"] = [];
+function pendingUI(X, k) {
+  var C = ensureCards(),
+    f = G.fx || {},
+    pk = C.peek && C.peek[k];
 
-var o=f.offer;if(o&&o.to===k){var bx2=mk("div",null,"crd");bx2.appendChild(mk("b","Land swap offer"));bx2.appendChild(mk("div",F[o.from].name+" offers "+cells[o.a].name+" for your "+cells[o.b].name+"."));var rw=mk("div",null,"row"),y=mk("button","Accept"),n=mk("button","Decline");y.type=n.type="button";y.addEventListener("click",function(){perform({a:"swapans",yes:true})});n.addEventListener("click",function(){perform({a:"swapans",yes:false})});rw.appendChild(y);rw.appendChild(n);bx2.appendChild(rw);X.appendChild(bx2)}
-else if(o&&o.from===k)X.appendChild(mk("p","Waiting for "+F[o.to].name+" to answer your land swap offer…","hint"))}
-
+  var o = f.offer;
+  if (o && o.to === k) {
+    var bx2 = mk("div", null, "crd");
+    bx2.appendChild(mk("b", "Land swap offer"));
+    bx2.appendChild(mk("div", F[o.from].name + " offers " + cells[o.a].name + " for your " + cells[o.b].name + "."));
+    var rw = mk("div", null, "row"),
+      y = mk("button", "Accept"),
+      n = mk("button", "Decline");
+    y.type = n.type = "button";
+    y.addEventListener("click", function () {
+      perform({ a: "swapans", yes: true });
+    });
+    n.addEventListener("click", function () {
+      perform({ a: "swapans", yes: false });
+    });
+    rw.appendChild(y);
+    rw.appendChild(n);
+    bx2.appendChild(rw);
+    X.appendChild(bx2);
+  } else if (o && o.from === k)
+    X.appendChild(mk("p", "Waiting for " + F[o.to].name + " to answer your land swap offer…", "hint"));
+}

@@ -1,197 +1,2120 @@
 /* ===== Plague deck effects ===== */
-function trackDead(t){if(!G||t.owner===9||!t.owner)return;var f=ensureFx();f.dead=(f.dead||[]).filter(function(x){return x.t>=G.turn-1});f.dead.push({def:t.def,o:t.owner,at:t.at,t:G.turn})}
-function wellsAt(o){var f=G.fx;return!!(f&&f.wells&&f.wells.some(function(w){return w.q===o&&w.t===G.turn-1}))}
-FX["undead-wither"]=function(k,p){var f=ensureFx();f.wither=f.wither||[0,0,0,0,0];f.wk=f.wk||[0,0,0,0,0];var n=f.decay&&f.decay[k]?2:1;if(n===2)f.decay[k]=false;[1,2,3,4].forEach(function(q){if(q!==k)f.wither[q]+=n});f.wk[k]+=n;log(F[k].name+" casts Wither"+(n===2?" twice (Decay)":"")+": all other players permanently lose "+n+"g income.");return""};FXSPEC["undead-wither"]=[];
-FX["undead-decay"]=function(k,p){var f=ensureFx();f.decay=f.decay||[false,false,false,false,false];if(f.decay[k])return"Decay is already active.";f.decay[k]=true;log(F[k].name+"’s next Wither will play twice.");return""};FXSPEC["undead-decay"]=[];
-FX["undead-enfeeble"]=function(k,p){var at=+p.eat2,n=0;G.units.forEach(function(u){if(!u.dead&&u.at===at&&u.owner!==k&&u.owner!==9&&!hidU(u)){u.enf=G.turn;n++}});if(!n)return"Pick a space with enemy units.";log(F[k].name+" enfeebles "+n+" enemy unit"+(n===1?"":"s")+" at "+cells[at].name+": -1 move this turn.");return""};FXSPEC["undead-enfeeble"]=["eat2"];
-FX["undead-silence"]=function(k,p){var u=unitById(p.auid);if(!u||u.dead||u.dice||hidU(u))return"Pick a unit.";var d=def(u.def);if(!d||d.elite||u.def==="castle"||u.def==="fort")return"Pick a non-elite unit.";u.sil=true;log(F[k].name+" inflicts Atrophy on "+F[u.owner].name+"’s "+d.name+": its keywords wither away for good.");return""};FXSPEC["undead-silence"]=["auid"];
-FX["undead-blight"]=function(k,p){var at=+p.eat2,n=0;G.units.forEach(function(u){if(!u.dead&&u.at===at&&u.owner!==k&&u.owner!==9&&!hidU(u)){u.blt=G.turn;n++}});if(!n)return"Pick a space with enemy units.";log(F[k].name+" blights "+n+" enemy unit"+(n===1?"":"s")+" at "+cells[at].name+": no healing this turn.");return""};FXSPEC["undead-blight"]=["eat2"];
-FX["undead-zombie-horde"]=function(k,p){var at=+p.zat,o=[];fxNatOpts(k,"zat","undead-zombie-horde",{},o);if(!o.some(function(x){return x[0]===at}))return"Pick a space where an enemy unit was destroyed this turn.";for(var i=0;i<5;i++)addUnit("foot",k,at);log(F[k].name+" raises a Zombie horde of 5 foot soldiers at "+cells[at].name+".");return""};FXSPEC["undead-zombie-horde"]=["zat"];
-FX["undead-reanimate"]=function(k,p){var to=+p.to,f=ensureFx();if(myCastleSpaces(k).indexOf(to)<0)return"Pick one of your castles.";var list=(f.dead||[]).filter(function(x){var d=def(x.def);return x.t===G.turn&&x.o===k&&d&&!d.elite&&x.def!=="castle"&&x.def!=="fort"&&!hasKw(d,"seaborne")});if(!list.length)return"None of your land units were destroyed this turn.";
-list.sort(function(a,b){return def(b.def).cost-def(a.def).cost});var take=list.slice(0,5);take.forEach(function(x){var u=addUnit(x.def,k,to);u.hp=1;u.mhp=1;f.dead.splice(f.dead.indexOf(x),1)});log(F[k].name+" reanimates "+take.length+" unit"+(take.length===1?"":"s")+" at "+cells[to].name+" with 1 max hp.");return""};FXSPEC["undead-reanimate"]=["to"];
-FX["undead-poisoned-wells"]=function(k,p){var q=+p.pl;if(!otherSeat(k,q))return"Pick another player.";var f=ensureFx();f.wells=f.wells||[];f.wells.push({q:q,t:G.turn});log(F[k].name+" poisons the wells: "+F[q].name+"’s units placed this turn can’t move next turn.");return""};FXSPEC["undead-poisoned-wells"]=["pl"];
-FX["undead-famine"]=function(k,p){var f=ensureFx();if(f.famine===G.turn)return"Famine is already in effect.";f.famine=G.turn;log(F[k].name+" brings Famine: everyone’s income is 0 this turn.");return""};FXSPEC["undead-famine"]=[];
-FX["undead-cannibalise"]=function(k,p){var f=ensureFx(),n=(f.dead||[]).filter(function(x){return x.t===G.turn&&x.o===k}).length;if(!n)return"None of your units died this turn.";G.gold[k]+=n;log(F[k].name+" cannibalises "+n+" fallen unit"+(n===1?"":"s")+" for "+n+"g.");return""};FXSPEC["undead-cannibalise"]=[];
-FX["undead-restoring-decay"]=function(k,p){var f=ensureFx(),lost=Math.min(10,(f.wk&&f.wk[k]?f.wk[k]:0)*3);if(!lost)return"You haven’t played Wither.";G.gold[k]+=lost;log(F[k].name+" restores "+lost+"g from decay.");return""};FXSPEC["undead-restoring-decay"]=[];
-FX["undead-mounting-dread"]=function(k,p){var C=ensureCards(),i=C.pile[k].indexOf("undead-wither");if(i>=0){C.pile[k].push(C.pile[k].splice(i,1)[0])}else{var di=C.disc[k].lastIndexOf("undead-wither");if(di>=0){C.disc[k].splice(di,1);C.pile[k].push("undead-wither")}}var n=drawFor(k,2);log(F[k].name+" feels Mounting dread: Wither moved to the top, "+n+" card"+(n===1?"":"s")+" drawn.");return""};FXSPEC["undead-mounting-dread"]=[];
-FX["undead-touch-of-death"]=function(k,p){var u=unitById(p.xuid);if(!u||u.dead||u.dice||u.owner===k||u.owner===9||hidU(u))return"Pick an enemy unit.";var d=def(u.def);if(!d||d.elite||u.def==="castle"||u.def==="fort")return"Pick a non-elite enemy unit.";u.mhp=1;u.hp=Math.min(u.hp,1);log(F[k].name+" touches "+F[u.owner].name+"’s "+d.name+": its max hp is now 1.");return""};FXSPEC["undead-touch-of-death"]=["xuid"];
-FX["undead-pandemic"]=function(k,p){var mine={},hits=0;G.units.forEach(function(u){if(!u.dead&&!u.cd&&u.owner===k)mine[u.at]=1});var seen={};Object.keys(mine).forEach(function(a){cells[+a].nb.forEach(function(w){if(cells[w].dungeon)return;G.units.filter(function(u){return u.at===w&&!u.dead&&!u.cd&&u.owner!==k&&u.owner!==9}).map(function(u){return u.owner}).filter(function(o,i,ar){return ar.indexOf(o)===i}).forEach(function(o){var key=w+"-"+o;if(seen[key])return;seen[key]=1;if(G.cfxNext&&G.cfxNext.cid==="undead-pandemic"&&G.cfxNext.at.indexOf(w)<0)G.cfxNext.at.push(w);trapHit({o:k,t:"pandemic"},w,o,1);hits++})})});if(!hits)return"No enemy groups are next to your units.";log(F[k].name+" spreads a Pandemic to "+hits+" enemy group"+(hits===1?"":"s")+".");return""};FXSPEC["undead-pandemic"]=[];
-function doPlayFx(k,i,p,src){var C=ensureCards(),L=src==="th"?((C.th&&C.th[k])||[]):C.hand[k],id=L[i],c=id&&cardById(id);if(!c)return"That card isn\u2019t in your hand.";var f=FX[id];if(!f)return src==="th"?"That trap can\u2019t be played.":doPlay(k,i);var ph=PH[G.ph];
-if(c.phase&&c.phase!=="Any"&&c.phase!==ph)return"Play "+c.name+" during the "+c.phase+" phase.";
-var q={};Object.keys(p).forEach(function(x){q[x]=p[x]});if(q.bat!==undefined&&q.at===undefined)q.at=q.bat;
-var fxat=[],fxsac=[];try{Object.keys(q).forEach(function(x){if(x==="tat")return;if(isUK(x)){[].concat(q[x]).forEach(function(uid){var uu=unitById(uid);if(uu){fxat.push(uu.at);fxsac.push(uu.def)}})}else if(SPACEK.indexOf(x)>=0){var v=+q[x];if(q[x]!==""&&q[x]!==undefined&&cells[v])fxat.push(v)}});if((POOLC[id]&&POOLC[id]!=="*")||id==="blood-transmutation"||id==="blood-offering"||BCOVER[id])fxsac=fxsac.length?fxsac:["foot"];var fxgrp=id==="blood-blood-gate"?G.units.filter(function(u){return u.at===+q.at&&u.owner===k&&!u.dead}).map(function(u){return u.def}):null;if(id==="blood-transmutation"){var nf=0;try{nf=+q.n||0}catch(e){}}}catch(e){}var fxx=null;if(id==="nature-tsunami"){try{fxx=[];cells.forEach(function(c,sn){if(!(c.sea&&(ownC(c,k)||G.units.some(function(u){return u.at===sn&&u.owner===k&&!u.dead}))))return;c.nb.forEach(function(w){if(cells[w].dungeon||cells[w].sea)return;if(G.units.some(function(u){return u.at===w&&!u.dead&&!u.cd&&u.owner!==k&&u.owner!==9})&&!fxx.some(function(z){return z[1]===w}))fxx.push([sn,w])})})}catch(e){}}var fq={};Object.keys(q).forEach(function(x){if(x!=="tat"&&(typeof q[x]==="number"||typeof q[x]==="string")&&String(q[x]).length<12)fq[x]=q[x]});G.cfxNext={cid:id,at:fxat.filter(function(v,i,a){return a.indexOf(v)===i}),sac:fxsac,q:fq,grp:fxgrp,g0:(G.gold||[]).slice(),x:fxx};
-var pre=(id==="fate-reroll"||id==="undead-mounting-dread"||id==="nature-forage"||id==="blood-offering");if(pre){var j0=L.indexOf(id);if(j0>=0)L.splice(j0,1);C.disc[k].push(id)}var _snap=fxSnap();var e=f(k,q);if(!e&&G.cfxNext&&G.cfxNext.cid===id)try{G.cfxNext.aff=fxDiff(_snap)}catch(x){}if(e){if(pre){var jd=C.disc[k].lastIndexOf(id);if(jd>=0)C.disc[k].splice(jd,1);L.splice(i,0,id)}return e}if(!pre){var j=L.indexOf(id);if(j>=0)L.splice(j,1);if(src!=="th")C.disc[k].push(id)}(secretCard(id)?function(x){plog(k,x)}:log)(F[k].name+" plays "+c.name+(src==="th"?" (destroyed after use)":"")+".");if(src!=="th"){var hc=[];SPACEK.forEach(function(x){if(x==="tat")return;var v=q[x];if(v!==undefined&&v!==""&&cells[+v]&&hc.indexOf(+v)<0)hc.push(+v)});if(hc.length){G.cardHl=(G.cardHl||[]).filter(function(h){return h.t===G.turn&&h.ph===G.ph});G.cardHl.push({c:hc,k:k,n:c.name,t:G.turn,ph:G.ph})}}return""}
-function isUK(q){return q==="uid"||q==="euid"||q==="muid"||q==="auid"||q==="xuid"}
-function specOf(id){var out=[];(FXSPEC[id]||[]).forEach(function(q){if(isUK(q))out.push("usp");out.push(q)});return out}
-function unitById(i){return G.units.filter(function(u){return u.id===+i})[0]}
-function fxOpts(k,kind,id,P){P=P||{};if(kind==="usp"){var uk=(FXSPEC[id]||[]).filter(isUK)[0]||"uid",seen={},o=[];fxOptsBase(k,uk,id,{}).forEach(function(x){var u=unitById(x[0]);if(u&&!seen[u.at]){seen[u.at]=1;o.push([u.at,cells[u.at].name])}});return o}
-var o2=fxOptsBase(k,kind,id,P);if(isUK(kind)&&P.usp!==undefined&&P.usp!=="")o2=o2.filter(function(x){var u=unitById(x[0]);return u&&u.at===+P.usp});return o2}
-var fxSt=null,SPACEK=["at","bat","to","mya","tha","own","eat","usp","gat","bbat","rat","rto","tat","sat","anyat","rv1","rv2","dun","eat2","zat","uat"];
-var OPTPK={s_c3:1};function nextPick(spec,P){for(var i=0;i<spec.length;i++)if(SPACEK.indexOf(spec[i])>=0&&(P[spec[i]]===undefined||(P[spec[i]]===""&&!OPTPK[spec[i]])))return spec[i];return null}
-function fxHl(valid){cells.forEach(function(c){if(c.g&&c.g.classList)c.g.classList.remove("fxok")});(valid||[]).forEach(function(n){var c=cells[n];if(c&&c.g&&c.g.classList)c.g.classList.add("fxok")})}
-function fxPickCell(n){if(!fxSt||!fxSt.pick||!G)return false;var kind=fxSt.pick,ok=fxOpts(acting,kind,fxSt.id,fxSt.p).some(function(x){return+x[0]===n});
-if(!ok){fxSt.err="That space can\u2019t be used for this card \u2014 pick one of the glowing spaces.";renderFx();return true}
-fxSt.p[kind]=n;fxSt.err="";fxSt.pick=nextPick(specOf(fxSt.id),fxSt.p);renderFx();return true}
-function openFx(i,id,src){var spec=specOf(id);if(fxNoTgt(id,acting)){var cn0=cardById(id);bmsg="No valid targets for "+(cn0?cn0.name:"that card")+" right now.";render();return}if(!spec.length){var e=dcUse(dcCardEl(i,src),function(){return perform({a:"playfx",i:i,p:{},src:src})});if(e){bmsg=e;logs.unshift("⚠ "+e);render()}return}fxSt={i:i,id:id,src:src,p:{},err:"",pick:null};try{perform({a:"cardsel",i:i,src:src||""})}catch(e){}fxSt.pick=nextPick(spec,fxSt.p);renderFx()}
-function fxOptsBase(k,kind,id,P){var o=[],seen={};if(fxOpts2(k,kind,id,P||{},o))return o;
-if(kind==="at"||kind==="bat"){G.units.forEach(function(u){if(u.dead||u.cd||u.owner!==k||u.def!=="foot"||seen[u.at])return;if(id==="blood-vaporous-transmutation"&&cells[u.at].sea)return;if(kind==="bat"&&!battleAt(u.at))return;seen[u.at]=1;o.push([u.at,cells[u.at].name+" ("+footAt(k,u.at).length+" foot)"])})}
-else if(kind==="to"){(id==="blood-blood-gate"?bgCastles(k):myCastleSpaces(k)).forEach(function(a){if(id==="blood-blood-gate"&&P&&P.at!==undefined&&+P.at===a)return;o.push([a,cells[a].name+" (castle)"])})}
-else if(kind==="uid"){sacUnits(k).forEach(function(u){if(id==="blood-dissolve"&&(u.def==="foot"||cells[u.at].sea))return;o.push([u.id,def(u.def).name+" at "+cells[u.at].name+" (cost "+def(u.def).cost+")"])})}
-else if(kind==="type"){roster().forEach(function(d){if(d.elite||d.id==="castle"||d.id==="fort"||hasKw(d,"seaborne"))return;o.push([d.id,d.name+" (cost "+d.cost+")"])})}
-return o}
-function renderFx(){renderFx0();positionFx()}
-function positionFx(){var X=document.getElementById("cd-fx");if(!X)return;X.hidden=!X.children.length;var hb=document.getElementById("handbar");if(hb)Array.prototype.forEach.call(hb.querySelectorAll(".hcard"),function(c){c.classList.toggle("playing",!!fxSt&&c.dataset.key===(fxSt.src||"h")+":"+fxSt.i)});if(hb)hb.style.display=X.hidden?"":"none"}
-function renderFx0(){var X=document.getElementById("cd-fx");if(!X)return;X.innerHTML="";fxHl(null);if(!G)return;var k=acting,C=ensureCards();pendingUI(X,k);if(!fxSt)return;
-if((fxSt.src==="th"?((C.th&&C.th[k])||[]):C.hand[k])[fxSt.i]!==fxSt.id){fxSt=null;return}var c=cardById(fxSt.id),spec=specOf(fxSt.id);
-var box=mk("div",null,"crd");box.appendChild(mk("b","Play "+c.name));box.appendChild(mk("div",c.text));
-var LB={il_u:"Your unit",il_eu:"Enemy unit",il_grp:"Your group (space)",il_to:"Becomes",il_eg:"Enemy group",il_pl:"Player",il_rps:"Your throw",il_ci:"Their card",il_n:"Your secret number",fuid:"Unit",fo_att:"Attachment",fo_tr:"Treasure to discard",fo_grp:"Group (space)",fo_tp:"Treasure to take",fo_dun:"Dungeon",st_own:"Space you control",st_cas:"Castle or Fortification",st_grp:"Group (space)",s_hit:"Target space",s_grp:"Group (space)",s_to:"Teleport to",s_bh:"Centre of the black hole",s_c1:"First space",s_c2:"Second space",s_c3:"Third space (optional)",s_w1:"First portal",s_w2:"Second portal",s_sf:"Space",s_wz:"Your wizards",s_lt:"Target space",at:"Space",bat:"Battle space",to:"Destination castle",uid:"Unit",type:"Create",mix:"Create",n:"How many",pl:"Player",mya:"Your empty space",tha:"Their empty space",euid:"Enemy unit",eat:"Space",etype:"Unit type",mtype:"Unit",own:"Space you control",usp:"Space with the unit",gat:"Group (space)",bbat:"Battle space",rat:"Group (space)",rto:"Move to",muid:"Unit",tat:"Place the trap on",sat:"Sea space",anyat:"Space",eat2:"Enemy group",uat:"Enemy group that moved",zat:"Space",xuid:"Enemy unit",rv1:"Your space",rv2:"Their space",dun:"Dungeon",bpl:"Enemy",hl:"Roll",auid:"Unit",tcard:"Treasure to steal"};
-spec.forEach(function(kind){var lab=document.createElement("label");lab.textContent=LB[kind]||kind;
-if(SPACEK.indexOf(kind)>=0){var vo=fxOpts(k,kind,fxSt.id,fxSt.p),vv=vo.map(function(x){return+x[0]});if(fxSt.p[kind]!==undefined&&fxSt.p[kind]!==""&&vv.indexOf(+fxSt.p[kind])<0)delete fxSt.p[kind];
-var opt=OPTPK[kind];if(opt&&!vv.length&&fxSt.p[kind]===undefined){fxSt.p[kind]="";if(fxSt.pick===kind)fxSt.pick=nextPick(spec,fxSt.p)}
-var has=fxSt.p[kind]!==undefined&&fxSt.p[kind]!=="",sp=mk("span",has?" "+cells[+fxSt.p[kind]].name:(opt&&fxSt.p[kind]===""?" none (just link two)":(vv.length?" click a space on the map":" no valid space available")));sp.style.fontWeight="600";lab.appendChild(sp);
-var pbt=mk("button",fxSt.pick===kind?"Picking\u2026":(has?"Change":"Pick on map"));pbt.type="button";pbt.style.marginLeft="8px";pbt.addEventListener("click",function(){fxSt.pick=fxSt.pick===kind?null:kind;renderFx()});lab.appendChild(pbt);if(opt&&fxSt.p[kind]!==""&&vv.length){var skb=mk("button","Skip");skb.type="button";skb.style.marginLeft="6px";skb.addEventListener("click",function(){fxSt.p[kind]="";if(fxSt.pick===kind)fxSt.pick=nextPick(spec,fxSt.p);renderFx()});lab.appendChild(skb)}
-if(fxSt.pick===kind)fxHl(vv);box.appendChild(lab);return}
-if(kind==="mix"){if(!fxSt.p.mix)fxSt.p.mix={};var mw=mk("div"),sm=mk("div",null,"hint");function upd(){var tc=0,tn=0;roster().forEach(function(d){var c=+fxSt.p.mix[d.id]||0;tc+=c*d.cost;tn+=c});var av=(fxSt.p.at!==undefined&&fxSt.p.at!=="")?footAt(k,+fxSt.p.at).length:0;sm.textContent="Total cost "+tc+" \u00b7 foot soldiers on the space: "+av+(tc>av?" (not enough)":"")}
-roster().forEach(function(d){if(d.elite||d.id==="castle"||d.id==="fort"||hasKw(d,"seaborne"))return;var rw=mk("div");rw.style.cssText="display:flex;align-items:center;gap:8px;margin:3px 0";var nm=mk("span",d.name+" (cost "+d.cost+")");nm.style.flex="1";var ni=document.createElement("input");ni.type="number";ni.min=0;ni.max=20;ni.style.width="64px";ni.value=fxSt.p.mix[d.id]||0;ni.setAttribute("aria-label","How many "+d.name);ni.addEventListener("input",function(){var v=Math.max(0,Math.min(20,Math.floor(+ni.value||0)));if(v)fxSt.p.mix[d.id]=v;else delete fxSt.p.mix[d.id];upd()});rw.appendChild(nm);rw.appendChild(ni);mw.appendChild(rw)});
-upd();mw.appendChild(sm);lab.appendChild(mw);box.appendChild(lab);return}
-if(kind==="n"){var inp=document.createElement("input");inp.type="number";inp.min=1;inp.max=fxSt.id==="blood-sacrificial-pact"?10:(fxSt.id==="greed-hostile-takeover"?5:20);if(fxSt.p.n===undefined)fxSt.p.n=1;inp.value=fxSt.p.n;inp.addEventListener("input",function(){fxSt.p.n=+inp.value||1});lab.appendChild(inp)}
-else{if(isUK(kind)&&(fxSt.p.usp===undefined||fxSt.p.usp==="")){lab.appendChild(mk("span"," click a space first"));box.appendChild(lab);return}var s=document.createElement("select"),op=fxOpts(k,kind,fxSt.id,fxSt.p);if(!op.length){var o0=mk("option","(none available)");o0.value="";s.appendChild(o0)}
-op.forEach(function(x){var o=mk("option",x[1]);o.value=x[0];s.appendChild(o)});var pk=kind==="bat"?"bat":kind;
-if(fxSt.p[pk]===undefined||!op.some(function(x){return String(x[0])===String(fxSt.p[pk])}))fxSt.p[pk]=op.length?op[0][0]:"";s.value=fxSt.p[pk];s.addEventListener("change",function(){fxSt.p[pk]=s.value;renderFx()});lab.appendChild(s)}
-box.appendChild(lab)});
-if(fxSt.err)box.appendChild(mk("p",fxSt.err,"hint"));
-var row=mk("div",null,"row"),go=mk("button","Confirm");go.type="button";go.addEventListener("click",function(){var np=nextPick(spec,fxSt.p);if(np){fxSt.pick=np;fxSt.err="Click a space on the map first.";renderFx();return}var e=dcUse(dcCardEl(fxSt.i,fxSt.src),function(){return perform({a:"playfx",i:fxSt.i,p:fxSt.p,src:fxSt.src})});if(e){fxSt.err=e;renderFx()}else{fxSt=null;renderFx()}});
-var cn=mk("button","Cancel");cn.type="button";cn.addEventListener("click",function(){fxSt=null;try{perform({a:"cardsel",i:-1})}catch(e){}renderFx()});row.appendChild(go);row.appendChild(cn);box.appendChild(row);X.appendChild(box)}
-function doDiscard(k,i){var C=ensureCards(),id=C.hand[k][i],c=id&&cardById(id);if(!c)return"That card isn\u2019t in your hand.";if(!G.ph&&!sbFree())return"You can discard once the game has started.";C.dsc=C.dsc||[0,0,0,0,0];if(C.dsc[k]===G.turn&&!sbFree())return"You have already discarded a card this round.";C.dsc[k]=G.turn;C.hand[k].splice(i,1);C.disc[k].push(id);log(F[k].name+" discards "+c.name+".");return""}
-function renderHand(){var H=document.getElementById("cd-hand");if(!H||!G)return;var ctb=document.getElementById("tab-cards");if(G.noCards){var tb0=document.getElementById("tr-box");if(G.dtreas){try{renderTreasure()}catch(e){}if(tb0)tb0.hidden=false}else if(tb0)tb0.hidden=true;renderPlayers();return}var C=ensureCards(),k=acting;
-document.getElementById("cd-who").textContent="Your event deck";
-var sd=document.getElementById("cd-mydeck"),sig=LIB.decks.map(function(d){return d.id}).join(",");
-if(sd.getAttribute("data-sig")!==sig){sd.innerHTML="";var o0=mk("option","Choose a deck\u2026");o0.value="";sd.appendChild(o0);LIB.decks.forEach(function(d){var o=mk("option",d.name);o.value=d.id;sd.appendChild(o)});sd.setAttribute("data-sig",sig)}
-sd.value=C.deck[k]||"";sd.disabled=G.ph!==0||!LIB.decks.length;
-var dk=deckById(C.deck[k]),info=document.getElementById("cd-deckinfo");
-info.textContent=!LIB.decks.length?"Import cards first.":(dk?dk.tagline+(dk.kind==="none"?" (you can hold up to 8 Treasure cards).":" \u00b7 "+C.pile[k].length+" cards in the draw pile."):(G.ph===0?"Pick your deck during Setup.":"No deck chosen."));
-H.innerHTML="";var hand=C.hand[k];if(!hand.length)H.appendChild(mk("p","Your hand is empty.","hint"));
-hand.forEach(function(id,i){var c=id&&cardById(id);if(!c){H.appendChild(mk("div","(hidden card)","crd"));return}
-var r=mk("div",null,"crd"),dd=deckById(c.deck);r.appendChild(mk("b",c.name));r.appendChild(mk("span",c.phase||"\u2014","pb"));if(dd){var dn=mk("span",dd.name,"pb");dn.style.borderColor=dd.color;dn.style.color=dd.color;r.appendChild(dn)}
-r.appendChild(mk("div",c.text));var row=mk("div",null,"row");row.style.marginTop="6px";
-var pb=mk("button","Play"),ok=!c.phase||c.phase==="Any"||c.phase===PH[G.ph];pb.type="button";pb.disabled=!ok;pb.title=ok?"Announce the card and discard it":"Play during the "+c.phase+" phase";pb.addEventListener("click",function(){if(FX[id]){openFx(i,id);return}var e=perform({a:"play",i:i});if(e){bmsg=e;logs.unshift("\u26a0 "+e);render()}});
-var db=mk("button","Discard");db.type="button";db.addEventListener("click",function(){perform({a:"discard",i:i})});row.appendChild(pb);row.appendChild(db);r.appendChild(row);H.appendChild(r)});
-var thl=(C.th&&C.th[k])||[];thl.forEach(function(id,i){var c=id&&cardById(id);if(!c){H.appendChild(mk("div","(hidden trap)","crd"));return}var r=mk("div",null,"crd");r.appendChild(mk("b",c.name));r.appendChild(mk("span","Trap \u00b7 not in hand","pb"));r.appendChild(mk("div",c.text));var row=mk("div",null,"row");row.style.marginTop="6px";var pb=mk("button","Play"),okp=!c.phase||c.phase==="Any"||c.phase===PH[G.ph];pb.type="button";pb.disabled=!okp;pb.title=okp?"Place this trap (it is destroyed after use)":"Play during the "+c.phase+" phase";pb.addEventListener("click",function(){openFx(i,id,"th")});row.appendChild(pb);r.appendChild(row);H.appendChild(r)});
-renderTreasure();renderPend();try{renderChat()}catch(e){}
-var dr=document.getElementById("cd-draw");dr.disabled=!dk||dk.kind==="none"||hand.length>=hmax(k);
-var A=document.getElementById("cd-all");A.innerHTML="";actSeats().forEach(function(q){var r=mk("div",null,"urow"),dt=mk("span");dt.className="dot";dt.style.borderColor=F[q].c;r.appendChild(dt);
-var d2=deckById(C.deck[q]);r.appendChild(mk("span",F[q].name+": "+(d2?d2.name:"no deck yet")+" \u00b7 hand "+C.hand[q].length+" \u00b7 pile "+C.pile[q].length+" \u00b7 discard "+C.disc[q].length));A.appendChild(r)});renderFx()}
-function renderTreasure(){var H=document.getElementById("tr-hand");if(!H||!G)return;var T=G.tr||{pile:[],hand:[[],[],[],[],[]],pk:[0,0,0,0,0],br:[0,0,0,0,0]},k=acting,hand=T.hand[k]||[];
-var info=document.getElementById("tr-info");info.textContent=(G.dtreas?"Treasure comes from clearing dungeons: one card each time your heroes clear a whole dungeon (none while your hand is full).":"In the Draw phase you draw a Treasure from the shared deck instead of an event card once your event hand is full (no draw while your Treasure hand is full).")+" Hold up to "+tmax(k)+". Sell any card for "+(T.br[k]===G.turn?"10g (Treasure Broker)":"5g")+"; it goes straight back into the deck. "+T.pile.length+" cards in the deck.";
-H.innerHTML="";if(!hand.length)H.appendChild(mk("p","You hold no Treasure.","hint"));
-hand.forEach(function(e,i){var r=mk("div",null,"crd");r.appendChild(mk("b",tName(e)));r.appendChild(mk("div",tText(e)));var row=mk("div",null,"row");row.style.marginTop="6px";
-var sb=mk("button","Sell for "+(T.br[k]===G.turn?10:5)+"g");sb.type="button";sb.addEventListener("click",function(){var er=perform({a:"tsell",i:i});if(er){bmsg=er;logs.unshift("⚠ "+er);render()}});row.appendChild(sb);
-if(e.k==="peek"){var pb=mk("button","Peek at selected dungeon");pb.type="button";pb.disabled=T.pk[k]===G.turn||!(sel>=0&&cells[sel]&&cells[sel].dungeon);pb.addEventListener("click",function(){var er=perform({a:"peek",at:sel});if(er){bmsg=er;logs.unshift("⚠ "+er);render()}});row.appendChild(pb)}
-r.appendChild(row);H.appendChild(r)});
-var A=document.getElementById("tr-all");A.innerHTML="";actSeats().forEach(function(q){if(q===k)return;var r=mk("div",null,"urow"),dt=mk("span");dt.className="dot";dt.style.borderColor=F[q].c;r.appendChild(dt);var l=(T.hand[q]||[]).map(function(e){return tName(e)+": "+tText(e)});r.appendChild(mk("span",F[q].name+": "+(l.length?l.join(" · "):"no Treasure")));A.appendChild(r)})}
-function renderPlayers(){var A=document.getElementById("cd-all");if(!A||!G)return;A.innerHTML="";var C=ensureCards(),T=G.tr||{hand:[[],[],[],[],[]]},me=document.getElementById("cd-mine");if(me)me.hidden=!!G.noCards;
-actSeats().forEach(function(q){if(q===acting&&actSeats().length>1&&!(NET.role==="solo"||!multi())&&false)return;if(q===acting)return;var box=mk("div",null,"crd");var hd=mk("div",null,"row");hd.style.cssText="align-items:center;gap:8px;margin:0";var dt=mk("span");dt.className="dot";dt.style.borderColor=F[q].c;dt.style.background=F[q].c;hd.appendChild(dt);hd.appendChild(mk("b",F[q].name));box.appendChild(hd);
-var sp=cells.filter(function(c){return ownC(c,q)&&!c.sea}).length,d2=deckById(C.deck[q]);
-box.appendChild(mk("div",sp+" spaces"+(G.art&&G.art[q]?" · "+G.art[q]+" artifact"+(G.art[q]===1?"":"s"):""),"hint"));
-if(!G.noCards&&G.sandbox){var ch=mk("div",null);ch.style.margin="4px 0";(C.hand[q]||[]).forEach(function(id){var c=cardById(id);if(!c)return;var sp=mk("span",c.name,"pb");sp.setAttribute("data-card",c.id);sp.style.cursor="help";sp.style.marginRight="4px";ch.appendChild(sp)});if(!(C.hand[q]||[]).length)ch.appendChild(mk("span","No event cards","hint"));box.appendChild(ch)}
-if(!G.noCards){box.appendChild(mk("div","Deck: "+(d2?d2.name:"none yet")+" · "+(C.hand[q]||[]).length+" event card"+((C.hand[q]||[]).length===1?"":"s")+" in hand"+(C.th&&C.th[q]&&C.th[q].length?" · "+C.th[q].length+" bonus card"+(C.th[q].length===1?"":"s")+" ready":"")+" · "+(C.pile[q]||[]).length+" left in deck","hint"))}
-if(trOn()){var tl=T.hand[q]||[];var tt=mk("div",null);tt.style.marginTop="4px";if(!tl.length)tt.appendChild(mk("div","No Treasure","hint"));tl.forEach(function(e){var r=mk("div",null);r.style.cssText="border-left:2px solid #6b5a2a;padding:2px 0 2px 8px;margin:4px 0";r.appendChild(mk("b",tName(e)));r.appendChild(mk("div",tText(e),"hint"));tt.appendChild(r)});box.appendChild(tt)}
-if(!G.sandbox&&acting>=1&&acting<=4){var me=acting,ar=mk("div",null,"row allyrow"),rq=G.allyReq||[],inc=rq.filter(function(r){return r.f===q&&r.to===me})[0],out=rq.filter(function(r){return r.f===me&&r.to===q})[0],ab=function(t,it,cls){var b=mk("button",t,cls||"");b.type="button";b.addEventListener("click",function(){var e=perform(it);if(e){bmsg=e;logs.unshift("⚠ "+e);render()}});ar.appendChild(b);return b};
-if(allied(me,q)){(function(){var hu=G.units.filter(function(u){return u.owner===me&&!u.dead&&autoHid(u)}),ht=(G.traps||[]).filter(function(t){return t.o===me&&t.hid});var dt=document.createElement("details");dt.className="allyshare";var su=mk("summary","Show hidden units & traps to "+F[q].name+" ("+(hu.length+ht.length)+")");dt.appendChild(su);if(ALLYOPEN[q])dt.open=true;dt.addEventListener("toggle",function(){ALLYOPEN[q]=dt.open});
-if(!hu.length&&!ht.length)dt.appendChild(mk("p","You have no hidden units or traps right now.","hint"));var grp={};hu.forEach(function(u){var key=u.at+"|"+u.def;(grp[key]=grp[key]||[]).push(u)});
-var addRow=function(label,ids,tids,on){var lb=document.createElement("label");lb.className="chk";var cb=document.createElement("input");cb.type="checkbox";cb.checked=on;cb.addEventListener("change",function(){var e=perform({a:"allyshow",to:q,ids:ids,tids:tids,on:cb.checked});if(e){bmsg=e;logs.unshift("\u26a0 "+e);render()}});lb.appendChild(cb);lb.appendChild(document.createTextNode(label));dt.appendChild(lb)};
-Object.keys(grp).forEach(function(key){var us=grp[key],d=def(us[0].def);addRow(icon(us[0])+" "+(d?d.name:us[0].def)+(us.length>1?" \u00d7"+us.length:"")+" at "+cells[us[0].at].name,us.map(function(u){return u.id}),[],us.every(function(u){return u.shw&&u.shw[q]}))});
-ht.forEach(function(t){addRow(trapIcon(t.t)+" "+TRAPT_NAME(t.t)+" trap at "+cells[t.at].name,[],[t.id],!!(t.shw&&t.shw[q]))});box.appendChild(dt)})();box.appendChild(mk("div","🤝 Allied — your units can pass through and share each other’s spaces and fight side by side. Shared spaces count as yours for both of you, and become unclaimed if the alliance breaks.","hint allyst on"));ab("Break alliance",{a:"allybrk",to:q})}
-else if(inc){box.appendChild(mk("div","🤝 "+F[q].name+" wants to form an alliance with you.","hint allyst ask"));ab("Accept alliance",{a:"allyans",to:q,yes:1},"pri");ab("Decline",{a:"allyans",to:q,yes:0})}
-else if(out){box.appendChild(mk("div","Alliance offer sent — waiting for "+F[q].name+" to answer.","hint allyst"));ab("Withdraw offer",{a:"allycancel",to:q})}
-else ab("Propose alliance",{a:"allyreq",to:q});ar.style.marginTop="6px";box.appendChild(ar)}
-A.appendChild(box)});if(!A.children.length)A.appendChild(mk("p","No other kingdoms.","hint"))}
-function renderHandBar(){var H=document.getElementById("handbar");if(!H)return;if(!G||(G.noCards&&!G.dtreas)||G.ph===undefined){H.hidden=true;["pickbar","cpprompt"].forEach(function(x){var e=document.getElementById(x);if(e)e.remove()});return}H.hidden=false;H.innerHTML="";var C=ensureCards(),k=acting,ph=PH[G.ph],T=G.tr||{hand:[[],[],[],[],[]],br:[]},n=0;
-var lb=mk("span","Your hand","hlb");H.appendChild(lb);
-function card(cls,name,sub,text,btn,fn,ok,tip,key,cid){var d=mk("div",null,"hcard"+(cls?" "+cls:""));if(key)d.dataset.key=key;if(cid)d.setAttribute("data-card",cid);d.title=text;d.appendChild(mk("b",name));d.appendChild(mk("span",sub,"hph"));d.appendChild(mk("span",text,"ht"));if(cid){var fq=cardFlav(cardById(cid));if(fq)d.appendChild(mk("span","\u201c"+fq+"\u201d","hq"))}var row=mk("div",null,"hb");if(btn&&!ok&&cls!=="tre")d.classList.add("nop");if(btn){var b=mk("button",btn);b.type="button";b.disabled=!ok;if(tip)b.title=tip;b.addEventListener("click",fn);row.appendChild(b)}d.appendChild(row);if(btn&&fn&&cls!=="tre"){d.classList.add("hdragable");d.addEventListener("pointerdown",function(ev){cardDown(ev,d,fn,ok,tip)})}H.appendChild(d);n++;return row}
-(C.hand[k]||[]).forEach(function(id,i){var c=id&&cardById(id);if(!c)return;var dd=deckById(c.deck), ok=sbFree()||!c.phase||c.phase==="Any"||c.phase===ph;var nt=ok&&!!FX[id]&&fxNoTgt(id,k);if(nt)ok=false;
-var iscs=id==="fate-counterspell"||id==="stars-counterspell",cdr=iscs?card("",c.name,(c.phase||"Any")+" phase"+(dd?" · "+dd.name:""),c.text,"Counter",function(){var e=dcUse(cdr.parentNode,function(){return perform({a:"counter",as:k,cid:id})});if(e){bmsg=e;logs.unshift("\u26a0 "+e);render()}},false,"Lights up when another player plays a card","h:"+i):card("",c.name,(c.phase||"Any")+" phase"+(dd?" · "+dd.name:""),c.text,"Play",function(){if(FX[id]){openFx(i,id);return}var e=dcUse(cdr.parentNode,function(){return perform({a:"play",i:i})});if(e){bmsg=e;logs.unshift("\u26a0 "+e);render()}},ok,ok?"":nt?"No valid targets right now":"Play during the "+c.phase+" phase","h:"+i,id);if(iscs){cdr.parentNode.dataset.cs="1";cdr.parentNode.classList.remove("hdragable")}try{cdr.parentNode.dataset.deck=dd?(dd.kind?"":dd.id):"";if(dd&&dd.color)cdr.parentNode.style.setProperty("--dc",dd.color);if(cardFlav(c))cdr.parentNode.title=c.text+"\n\n\u201c"+cardFlav(c)+"\u201d"}catch(e){}var cpm=!!(C.cp&&C.cp[k]),dsd=(C.dsc&&C.dsc[k]===G.turn)&&!sbFree(),dok=cpm||((!!G.ph||sbFree())&&!dsd),db=mk("button","Discard");db.type="button";db.disabled=!dok;db.title=cpm?((C.cpn&&C.cpn[k])||"Discard")+": discard this card":dok?"Discard this card (once per round, any phase)":(dsd?"You already discarded a card this round":"Discard once the game has started");if(cpm){db.classList.add("cpdb");cdr.parentNode.classList.add("cpsel")}db.addEventListener("click",function(){var e=dcUse(cdr.parentNode,function(){return perform(cpm?{a:"cpdisc",i:i}:{a:"discard",i:i})});if(e){bmsg=e;logs.unshift("\u26a0 "+e);render()}});cdr.appendChild(db)});try{cpPrompt(k)}catch(e){}try{pickBar(k)}catch(e){}
-((C.th&&C.th[k])||[]).forEach(function(id,i){var c=id&&cardById(id);if(!c)return;var  ok=sbFree()||!c.phase||c.phase==="Any"||c.phase===ph;
-var trw=card("trp",c.name,"Trap · "+(c.phase||"Any")+" phase",c.text,"Place",function(){openFx(i,id,"th")},ok,ok?"":"Place during the "+c.phase+" phase","th:"+i,id);try{var tdd=deckById(c.deck);trw.parentNode.dataset.deck=tdd?tdd.id:"";if(tdd&&tdd.color)trw.parentNode.style.setProperty("--dc",tdd.color)}catch(e){}});
-(T.hand[k]||[]).forEach(function(e,i){var pay=T.br&&T.br[k]===G.turn?10:5;var trr=card("tre",tName(e),"Treasure · passive",tText(e),"Sell "+pay+"g",function(){var er=dcUse(trr.parentNode,function(){return perform({a:"tsell",i:i})});if(er){bmsg=er;logs.unshift("⚠ "+er);render()}},true)});
-try{renderPend()}catch(e){}positionFx();if(!n)H.appendChild(mk("span",G.ph===0?"No cards yet. Cards are drawn automatically each Draw phase.":G.sandbox?"No cards in hand. Add any card from Sandbox tools.":"No cards in hand. You draw automatically each Draw phase.","hempty"))}
-function initHand(){document.getElementById("cd-mydeck").addEventListener("change",function(e){if(!e.target.value)return;var err=perform({a:"deck",deck:e.target.value});if(err){bmsg=err;logs.unshift("\u26a0 "+err);render()}});
-document.getElementById("cd-draw").addEventListener("click",function(){var err=perform({a:"draw"});if(err){logs.unshift("\u26a0 "+err);render()}})}
-window.RealmCards={parse:parseCards,get:function(){return LIB},set:function(l){LIB=l;libChanged()},builtin:builtinLib};
-window.RealmSim=function(){return{get G(){return G},cells:cells,regs:regs,PH:PH,FX:FX,fxOpts:fxOpts,specOf:specOf,nextPick:nextPick,SPACEK:SPACEK,computeReach:computeReach,castlesOf:castlesOf,priceFor:priceFor,placeCheck:placeCheck,actSeats:actSeats,roster:roster,def:def,kw:kw,cardById:cardById,perform:perform,income:income,eliteFor:eliteFor,promoteCheck:promoteCheck,retreatOptions:retreatOptions,reinfOptions:reinfOptions,quiet:function(v){SIMQUIET=!!v},render:function(){render()},tmax:tmax,endPend:function(){if(G&&G.pend)endPend(G.pend.tok)},deckById:deckById,LIB:function(){return LIB},logs:function(){return logs},acting:function(k){acting=k}}};
-window.RealmDebug=function(){return{chatGot:chatGot,chatRoute:chatRoute,NET:NET,perform:perform,applyIntent:applyIntent,exportMap:exportMap,snapshot:snapshot,G:G,cells:cells,regs:regs,api:{kw:kw,fstrike:fstrike,karc:karc,build:build,promote:promote,promoteCheck:promoteCheck,eliteFor:eliteFor,income:income,assistRolls:assistRolls,stormSurge:stormSurge,attackSpace:attackSpace,tokClick:tokClick,legalDist:legalDist,applyHits:applyHits,rollSet:rollSet,pickTarget:pickTarget,fightRound:fightRound,startBattles:startBattles,inB:inB,calcReach:calcReach,reinfOptions:reinfOptions,joinFrom:joinFrom,runAmok:runAmok,placeCheck:placeCheck,dealHit:dealHit,pres:pres,sidesOf:sidesOf}}};
-var CHAT={log:{},unread:{},to:0,built:false};
-function chatMe(){return NET.role==="guest"?NET.seat:1}
-function chatOn(){return(NET.role==="host"||NET.role==="guest")&&!!G&&!G.sandbox}
-function chatPeers(){var me=chatMe();return[1,2,3,4].filter(function(k){return k!==me&&NET.seats&&NET.seats[k]&&!isOff(k)})}
-function chatRoute(from,to,tx){tx=String(tx||"").replace(/\s+/g," ").trim().slice(0,300);if(!tx)return"Write a message first.";if(!(to>=1&&to<=4)||to===from||!NET.seats[to])return"That kingdom isn’t in this game.";
-var m={f:from,to:to,tx:tx,ts:Date.now()},send=function(k){if(k===1)chatGot(m);else{var c=NET.conns[k];if(c&&c.open)c.send({t:"chat",m:m})}};if(to!==1&&!(NET.conns[to]&&NET.conns[to].open))return F[to].name+" isn’t connected right now.";send(to);send(from);return""}
-function chatSend(to,tx){if(NET.role==="guest"){if(NET.conn&&NET.conn.open){NET.conn.send({t:"chat",to:to,tx:tx});return""}return"Not connected to the host."}if(NET.role==="host")return chatRoute(1,to,tx);return"Messages work in online games."}
-function chatGot(m){if(!m||!F[m.f]||!F[m.to])return;var me=chatMe(),o=m.f===me?m.to:m.f;(CHAT.log[o]=CHAT.log[o]||[]).push(m);if(CHAT.log[o].length>200)CHAT.log[o].shift();
-if(m.f!==me){var seeing=curTab==="cards"&&CHAT.to===o&&!document.hidden;if(!seeing){CHAT.unread[o]=(CHAT.unread[o]||0)+1;chatToast(m)}if(!CHAT.to)CHAT.to=o}renderChat()}
-function chatToast(m){notifyToast(m.f,F[m.f].name+" messaged you",m.tx.length>70?m.tx.slice(0,70)+"\u2026":m.tx,function(){CHAT.to=m.f;showTab("cards");renderChat();var i=document.getElementById("chat-in");if(i)i.focus()})}
-function notifyToast(seat,title,text,onClick){try{var t=document.getElementById("chattoast");if(t)t.parentNode.removeChild(t);t=document.createElement("button");t.type="button";t.id="chattoast";t.setAttribute("role","status");var sw=mk("span",null,"cpsw");sw.style.background=(PAL[FC[seat]]||PAL[0]).c;t.appendChild(sw);var tx=mk("span");tx.appendChild(mk("b",title));tx.appendChild(mk("span",text,"ctx"));t.appendChild(tx);
-t.addEventListener("click",function(){if(t.parentNode)t.parentNode.removeChild(t);if(onClick)onClick()});document.body.appendChild(t);setTimeout(function(){t.classList.add("out");setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},400)},6000);
-var AC=window.AudioContext||window.webkitAudioContext;if(AC){CHAT.ac=CHAT.ac||new AC();var a=CHAT.ac,o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.setValueAtTime(880,a.currentTime);o.frequency.setValueAtTime(1320,a.currentTime+.09);g.gain.setValueAtTime(.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(.08,a.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.28);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.3)}}catch(e){}}
-function renderChat(){var sec=document.getElementById("chatsec");if(!sec)return;var on=chatOn(),peers=on?chatPeers():[];sec.hidden=!on;var tot=0;Object.keys(CHAT.unread).forEach(function(k){if(peers.indexOf(+k)>=0)tot+=CHAT.unread[k]||0});var arq=G&&!G.sandbox?(G.allyReq||[]).filter(function(r){return ctl(r.to)}).length:0;var kb=document.getElementById("kbadge");if(kb){kb.textContent=arq?String(arq):"";kb.hidden=!arq}var tcb=document.getElementById("tab-cards");if(tcb){tcb.hidden=false}var bd=document.getElementById("cardbadge");if(bd){bd.textContent=tot?String(tot):"";bd.hidden=!tot}try{allyWatch()}catch(e){}if(!on)return;
-if(!CHAT.built){CHAT.built=true;document.getElementById("chat-f").addEventListener("submit",function(ev){ev.preventDefault();var i=document.getElementById("chat-in");if(!CHAT.to||!i.value.trim())return;var e=chatSend(CHAT.to,i.value);if(e){logs.unshift("⚠ "+e);render()}else i.value=""})}
-if(peers.indexOf(CHAT.to)<0)CHAT.to=peers[0]||0;if(curTab==="cards"&&CHAT.to&&!document.hidden)CHAT.unread[CHAT.to]=0;
-var bar=document.getElementById("chat-to");bar.innerHTML="";peers.forEach(function(k){var b=mk("button",null,"chatk");b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",String(k===CHAT.to));var dt=mk("span");dt.className="dot";dt.style.borderColor=F[k].c;dt.style.background=F[k].c;b.appendChild(dt);b.appendChild(document.createTextNode(F[k].name));if(CHAT.unread[k]){var u=mk("span",String(CHAT.unread[k]),"badge");b.appendChild(u)}b.addEventListener("click",function(){CHAT.to=k;CHAT.unread[k]=0;renderChat()});bar.appendChild(b)});
-var L=document.getElementById("chat-log"),f=document.getElementById("chat-f"),list=CHAT.log[CHAT.to]||[],me=chatMe(),key=CHAT.to+":"+list.length;f.hidden=!peers.length;
-if(!peers.length){L.innerHTML="";L.appendChild(mk("p","No other players are connected yet.","hint"));return}if(L.getAttribute("data-k")===key)return;L.setAttribute("data-k",key);L.innerHTML="";
-if(!list.length)L.appendChild(mk("p","No messages with "+F[CHAT.to].name+" yet.","hint"));list.forEach(function(m){var r=mk("div",null,"cmsg"+(m.f===me?" me":""));r.style.borderColor=(PAL[FC[m.f]]||PAL[0]).c;var hd=mk("div",(m.f===me?"You":F[m.f].name)+" · "+new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}),"cmh");r.appendChild(hd);r.appendChild(mk("div",m.tx,"cmt"));L.appendChild(r)});L.scrollTop=L.scrollHeight}
-var curTab="zone",TABS=["zone","roster","online","cards","log"];
-function showTab(t){curTab=t;if(t==="cards")setTimeout(renderChat,0);TABS.forEach(function(k){var p=document.getElementById("pane-"+k),b=document.getElementById("tab-"+k);if(p)p.hidden=k!==t;if(b)b.setAttribute("aria-selected",String(k===t))})}
-function badge(n){var e=document.getElementById("tabbadge");e.textContent=n||"";e.hidden=!n}
-function initTurnUI(){var A=document.getElementById("actsel");
-A.addEventListener("change",function(){acting=+A.value;moveSel={};bmsg="";render()});
-document.getElementById("nextph").addEventListener("click",function(){if(!multi())perform({a:"next"});else perform({a:"ready",as:1})});
-document.getElementById("eliteopt").addEventListener("click",function(){perform({a:"elites"})});
-document.getElementById("ovbtn").addEventListener("click",function(){showIntro(true)});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&G){hideTip();if(upOpen&&!reach&&!Object.keys(moveSel).length){closePop();return}moveSel={};reach=null;render()}});
-TABS.forEach(function(k){var tb=document.getElementById("tab-"+k);if(tb)tb.addEventListener("click",function(){showTab(k)})});
-document.getElementById("net-host").addEventListener("click",hostGame);document.getElementById("net-join").addEventListener("click",joinGame);
-document.getElementById("net-leave").addEventListener("click",leaveNet);
-document.getElementById("net-copy").addEventListener("click",function(){var u=location.href.split("#")[0]+"#join="+NET.code;try{navigator.clipboard.writeText(u).then(function(){netMsg("Invite link copied.")},function(){netMsg(u)})}catch(e){netMsg(u)}});
-var mb=document.getElementById("menubtn"),ml=document.getElementById("menulist");
-function closeMenu(){ml.hidden=true;mb.setAttribute("aria-expanded","false")}
-mb.addEventListener("click",function(e){e.stopPropagation();var open=ml.hidden;ml.hidden=!open;mb.setAttribute("aria-expanded",String(open))});
-document.addEventListener("click",closeMenu);document.addEventListener("keydown",function(e){if(e.key==="Escape")closeMenu()})}
-function expandPlan(off){off=off||[];var own=cells.map(function(c){return off[c.owner]?0:(c.owner||0)}),caps=[0,0,0,0];cells.forEach(function(c,n){if(c.cap)caps[c.cap-1]=n});
-var land=[];cells.forEach(function(c,n){if(!c.sea&&!c.dungeon)land.push(n)});
-function ok(w){return!own[w]&&!cells[w].sea&&!cells[w].dungeon}
-function jit(n,f){return(((n+1)*2654435761+(f+1)*40503)>>>0)%1000/1000*30}
-for(var more=true;more;){more=false;for(var f=0;f<4;f++){if(off[f+1])continue;var opts=[];
-land.forEach(function(q){if(own[q]===f+1)cells[q].nb.forEach(function(w){if(ok(w)){if(opts.indexOf(w)<0)opts.push(w)}else if(cells[w].dungeon)cells[w].nb.forEach(function(w2){if(ok(w2)&&opts.indexOf(w2)<0)opts.push(w2)})})});
-if(!opts.length)continue;var cp=cells[caps[f]].p,pick=opts[0],ps=1e9;
-opts.forEach(function(w){var v=Math.hypot(cells[w].p[0]-cp[0],cells[w].p[1]-cp[1])+jit(w,f);if(v<ps){ps=v;pick=w}});
-own[pick]=f+1;more=true}}
-var lc=[],lseen={};land.forEach(function(q){if(own[q]||lseen[q])return;var cp=[q];lseen[q]=1;for(var i=0;i<cp.length;i++)cells[cp[i]].nb.forEach(function(w){if(ok(w)&&!lseen[w]){lseen[w]=1;cp.push(w)}});lc.push(cp)});
-lc.sort(function(a,b){return b.length-a.length});
-lc.forEach(function(comp){var cnt=[0,0,0,0,0];land.forEach(function(q){if(own[q])cnt[own[q]]++});
-var best=1,bs=1e9;for(var k=1;k<=4;k++){if(off[k])continue;var nd=1e9;comp.forEach(function(q){land.forEach(function(o){if(own[o]===k){var d=Math.hypot(cells[o].p[0]-cells[q].p[0],cells[o].p[1]-cells[q].p[1]);if(d<nd)nd=d}})});var sc=cnt[k]*1000+nd;if(sc<bs){bs=sc;best=k}}
-comp.forEach(function(q){own[q]=best})});
-return own}
-function expandHomelands(off){var own=expandPlan(off);cells.forEach(function(c,n){if(!c.sea&&!c.dungeon)c.owner=own[n]});
-regs.forEach(function(g,r){if(r>3){g.cells.forEach(function(q){cells[q].reg=-1});g.cells=[]}});
-for(var k=1;k<=4;k++){var g=regs[k-1];g.cells=[];g.biome="home"+k;
-cells.forEach(function(c,n){if(c.owner===k&&!c.sea&&!c.dungeon){c.reg=k-1;c.t="home"+k;g.cells.push(n)}});
-var n2=g.cells.length,sx=0,sy=0;g.cells.forEach(function(q){sx+=cells[q].p[0];sy+=cells[q].p[1]});sx/=n2;sy/=n2;
-var b=g.cells[0],bd2=1e9;g.cells.forEach(function(q){var d=Math.hypot(cells[q].p[0]-sx,cells[q].p[1]-sy);if(d<bd2){bd2=d;b=q}});g.badge=b;g.bonus=n2}
-regs.forEach(function(g){delete g.tx});draw();log("Each homeland has expanded to fill the map.")}
-function spread(){
-if(timer){clearInterval(timer);timer=null}
-var caps=[0,0,0,0];cells.forEach(function(c,n){if(c.cap)caps[c.cap-1]=n});
-cells.forEach(function(c){c.owner=0});caps.forEach(function(q,k){cells[q].owner=k+1});
-logs=[];log("Influence spreads outward from the four capitals.");render();
-timer=setInterval(function(){var moved=0;
-for(var f=0;f<4;f++){var opts=[];
-mainLand.forEach(function(q){if(cells[q].owner===f+1)cells[q].nb.forEach(function(w){if(!cells[w].owner&&!cells[w].sea&&opts.indexOf(w)<0)opts.push(w)})});
-if(!opts.length)continue;var cp=cells[caps[f]].p,pick=opts[0],ps=1e9;
-opts.forEach(function(w){var v=Math.hypot(cells[w].p[0]-cp[0],cells[w].p[1]-cp[1])+R()*30;if(v<ps){ps=v;pick=w}});
-cells[pick].owner=f+1;moved++}
-render();
-if(!moved){clearInterval(timer);timer=null;log("The whole island has been claimed.");render();save()}},90)}
-function pickType(){var m=(NET.lobby&&NET.lobby.mt)||"random";if(m!=="random")return m;var q=Math.random();return q<.3?"ring":q<.6?"arch":"continent"}
-function pickSize(){var z=NET.lobby&&NET.lobby.ms;return z==="s"||z==="l"?z:"m"}
-
+function trackDead(t) {
+  if (!G || t.owner === 9 || !t.owner) return;
+  var f = ensureFx();
+  f.dead = (f.dead || []).filter(function (x) {
+    return x.t >= G.turn - 1;
+  });
+  f.dead.push({ def: t.def, o: t.owner, at: t.at, t: G.turn });
+}
+function wellsAt(o) {
+  var f = G.fx;
+  return !!(
+    f &&
+    f.wells &&
+    f.wells.some(function (w) {
+      return w.q === o && w.t === G.turn - 1;
+    })
+  );
+}
+FX["undead-wither"] = function (k, p) {
+  var f = ensureFx();
+  f.wither = f.wither || [0, 0, 0, 0, 0];
+  f.wk = f.wk || [0, 0, 0, 0, 0];
+  var n = f.decay && f.decay[k] ? 2 : 1;
+  if (n === 2) f.decay[k] = false;
+  [1, 2, 3, 4].forEach(function (q) {
+    if (q !== k) f.wither[q] += n;
+  });
+  f.wk[k] += n;
+  log(
+    F[k].name +
+      " casts Wither" +
+      (n === 2 ? " twice (Decay)" : "") +
+      ": all other players permanently lose " +
+      n +
+      "g income.",
+  );
+  return "";
+};
+FXSPEC["undead-wither"] = [];
+FX["undead-decay"] = function (k, p) {
+  var f = ensureFx();
+  f.decay = f.decay || [false, false, false, false, false];
+  if (f.decay[k]) return "Decay is already active.";
+  f.decay[k] = true;
+  log(F[k].name + "’s next Wither will play twice.");
+  return "";
+};
+FXSPEC["undead-decay"] = [];
+FX["undead-enfeeble"] = function (k, p) {
+  var at = +p.eat2,
+    n = 0;
+  G.units.forEach(function (u) {
+    if (!u.dead && u.at === at && u.owner !== k && u.owner !== 9 && !hidU(u)) {
+      u.enf = G.turn;
+      n++;
+    }
+  });
+  if (!n) return "Pick a space with enemy units.";
+  log(
+    F[k].name +
+      " enfeebles " +
+      n +
+      " enemy unit" +
+      (n === 1 ? "" : "s") +
+      " at " +
+      cells[at].name +
+      ": -1 move this turn.",
+  );
+  return "";
+};
+FXSPEC["undead-enfeeble"] = ["eat2"];
+FX["undead-silence"] = function (k, p) {
+  var u = unitById(p.auid);
+  if (!u || u.dead || u.dice || hidU(u)) return "Pick a unit.";
+  var d = def(u.def);
+  if (!d || d.elite || u.def === "castle" || u.def === "fort") return "Pick a non-elite unit.";
+  u.sil = true;
+  log(F[k].name + " inflicts Atrophy on " + F[u.owner].name + "’s " + d.name + ": its keywords wither away for good.");
+  return "";
+};
+FXSPEC["undead-silence"] = ["auid"];
+FX["undead-blight"] = function (k, p) {
+  var at = +p.eat2,
+    n = 0;
+  G.units.forEach(function (u) {
+    if (!u.dead && u.at === at && u.owner !== k && u.owner !== 9 && !hidU(u)) {
+      u.blt = G.turn;
+      n++;
+    }
+  });
+  if (!n) return "Pick a space with enemy units.";
+  log(
+    F[k].name +
+      " blights " +
+      n +
+      " enemy unit" +
+      (n === 1 ? "" : "s") +
+      " at " +
+      cells[at].name +
+      ": no healing this turn.",
+  );
+  return "";
+};
+FXSPEC["undead-blight"] = ["eat2"];
+FX["undead-zombie-horde"] = function (k, p) {
+  var at = +p.zat,
+    o = [];
+  fxNatOpts(k, "zat", "undead-zombie-horde", {}, o);
+  if (
+    !o.some(function (x) {
+      return x[0] === at;
+    })
+  )
+    return "Pick a space where an enemy unit was destroyed this turn.";
+  for (var i = 0; i < 5; i++) addUnit("foot", k, at);
+  log(F[k].name + " raises a Zombie horde of 5 foot soldiers at " + cells[at].name + ".");
+  return "";
+};
+FXSPEC["undead-zombie-horde"] = ["zat"];
+FX["undead-reanimate"] = function (k, p) {
+  var to = +p.to,
+    f = ensureFx();
+  if (myCastleSpaces(k).indexOf(to) < 0) return "Pick one of your castles.";
+  var list = (f.dead || []).filter(function (x) {
+    var d = def(x.def);
+    return (
+      x.t === G.turn && x.o === k && d && !d.elite && x.def !== "castle" && x.def !== "fort" && !hasKw(d, "seaborne")
+    );
+  });
+  if (!list.length) return "None of your land units were destroyed this turn.";
+  list.sort(function (a, b) {
+    return def(b.def).cost - def(a.def).cost;
+  });
+  var take = list.slice(0, 5);
+  take.forEach(function (x) {
+    var u = addUnit(x.def, k, to);
+    u.hp = 1;
+    u.mhp = 1;
+    f.dead.splice(f.dead.indexOf(x), 1);
+  });
+  log(
+    F[k].name +
+      " reanimates " +
+      take.length +
+      " unit" +
+      (take.length === 1 ? "" : "s") +
+      " at " +
+      cells[to].name +
+      " with 1 max hp.",
+  );
+  return "";
+};
+FXSPEC["undead-reanimate"] = ["to"];
+FX["undead-poisoned-wells"] = function (k, p) {
+  var q = +p.pl;
+  if (!otherSeat(k, q)) return "Pick another player.";
+  var f = ensureFx();
+  f.wells = f.wells || [];
+  f.wells.push({ q: q, t: G.turn });
+  log(F[k].name + " poisons the wells: " + F[q].name + "’s units placed this turn can’t move next turn.");
+  return "";
+};
+FXSPEC["undead-poisoned-wells"] = ["pl"];
+FX["undead-famine"] = function (k, p) {
+  var f = ensureFx();
+  if (f.famine === G.turn) return "Famine is already in effect.";
+  f.famine = G.turn;
+  log(F[k].name + " brings Famine: everyone’s income is 0 this turn.");
+  return "";
+};
+FXSPEC["undead-famine"] = [];
+FX["undead-cannibalise"] = function (k, p) {
+  var f = ensureFx(),
+    n = (f.dead || []).filter(function (x) {
+      return x.t === G.turn && x.o === k;
+    }).length;
+  if (!n) return "None of your units died this turn.";
+  G.gold[k] += n;
+  log(F[k].name + " cannibalises " + n + " fallen unit" + (n === 1 ? "" : "s") + " for " + n + "g.");
+  return "";
+};
+FXSPEC["undead-cannibalise"] = [];
+FX["undead-restoring-decay"] = function (k, p) {
+  var f = ensureFx(),
+    lost = Math.min(10, (f.wk && f.wk[k] ? f.wk[k] : 0) * 3);
+  if (!lost) return "You haven’t played Wither.";
+  G.gold[k] += lost;
+  log(F[k].name + " restores " + lost + "g from decay.");
+  return "";
+};
+FXSPEC["undead-restoring-decay"] = [];
+FX["undead-mounting-dread"] = function (k, p) {
+  var C = ensureCards(),
+    i = C.pile[k].indexOf("undead-wither");
+  if (i >= 0) {
+    C.pile[k].push(C.pile[k].splice(i, 1)[0]);
+  } else {
+    var di = C.disc[k].lastIndexOf("undead-wither");
+    if (di >= 0) {
+      C.disc[k].splice(di, 1);
+      C.pile[k].push("undead-wither");
+    }
+  }
+  var n = drawFor(k, 2);
+  log(F[k].name + " feels Mounting dread: Wither moved to the top, " + n + " card" + (n === 1 ? "" : "s") + " drawn.");
+  return "";
+};
+FXSPEC["undead-mounting-dread"] = [];
+FX["undead-touch-of-death"] = function (k, p) {
+  var u = unitById(p.xuid);
+  if (!u || u.dead || u.dice || u.owner === k || u.owner === 9 || hidU(u)) return "Pick an enemy unit.";
+  var d = def(u.def);
+  if (!d || d.elite || u.def === "castle" || u.def === "fort") return "Pick a non-elite enemy unit.";
+  u.mhp = 1;
+  u.hp = Math.min(u.hp, 1);
+  log(F[k].name + " touches " + F[u.owner].name + "’s " + d.name + ": its max hp is now 1.");
+  return "";
+};
+FXSPEC["undead-touch-of-death"] = ["xuid"];
+FX["undead-pandemic"] = function (k, p) {
+  var mine = {},
+    hits = 0;
+  G.units.forEach(function (u) {
+    if (!u.dead && !u.cd && u.owner === k) mine[u.at] = 1;
+  });
+  var seen = {};
+  Object.keys(mine).forEach(function (a) {
+    cells[+a].nb.forEach(function (w) {
+      if (cells[w].dungeon) return;
+      G.units
+        .filter(function (u) {
+          return u.at === w && !u.dead && !u.cd && u.owner !== k && u.owner !== 9;
+        })
+        .map(function (u) {
+          return u.owner;
+        })
+        .filter(function (o, i, ar) {
+          return ar.indexOf(o) === i;
+        })
+        .forEach(function (o) {
+          var key = w + "-" + o;
+          if (seen[key]) return;
+          seen[key] = 1;
+          if (G.cfxNext && G.cfxNext.cid === "undead-pandemic" && G.cfxNext.at.indexOf(w) < 0) G.cfxNext.at.push(w);
+          trapHit({ o: k, t: "pandemic" }, w, o, 1);
+          hits++;
+        });
+    });
+  });
+  if (!hits) return "No enemy groups are next to your units.";
+  log(F[k].name + " spreads a Pandemic to " + hits + " enemy group" + (hits === 1 ? "" : "s") + ".");
+  return "";
+};
+FXSPEC["undead-pandemic"] = [];
+function doPlayFx(k, i, p, src) {
+  var C = ensureCards(),
+    L = src === "th" ? (C.th && C.th[k]) || [] : C.hand[k],
+    id = L[i],
+    c = id && cardById(id);
+  if (!c) return "That card isn\u2019t in your hand.";
+  var f = FX[id];
+  if (!f) return src === "th" ? "That trap can\u2019t be played." : doPlay(k, i);
+  var ph = PH[G.ph];
+  if (c.phase && c.phase !== "Any" && c.phase !== ph) return "Play " + c.name + " during the " + c.phase + " phase.";
+  var q = {};
+  Object.keys(p).forEach(function (x) {
+    q[x] = p[x];
+  });
+  if (q.bat !== undefined && q.at === undefined) q.at = q.bat;
+  var fxat = [],
+    fxsac = [];
+  try {
+    Object.keys(q).forEach(function (x) {
+      if (x === "tat") return;
+      if (isUK(x)) {
+        [].concat(q[x]).forEach(function (uid) {
+          var uu = unitById(uid);
+          if (uu) {
+            fxat.push(uu.at);
+            fxsac.push(uu.def);
+          }
+        });
+      } else if (SPACEK.indexOf(x) >= 0) {
+        var v = +q[x];
+        if (q[x] !== "" && q[x] !== undefined && cells[v]) fxat.push(v);
+      }
+    });
+    if ((POOLC[id] && POOLC[id] !== "*") || id === "blood-transmutation" || id === "blood-offering" || BCOVER[id])
+      fxsac = fxsac.length ? fxsac : ["foot"];
+    var fxgrp =
+      id === "blood-blood-gate"
+        ? G.units
+            .filter(function (u) {
+              return u.at === +q.at && u.owner === k && !u.dead;
+            })
+            .map(function (u) {
+              return u.def;
+            })
+        : null;
+    if (id === "blood-transmutation") {
+      var nf = 0;
+      try {
+        nf = +q.n || 0;
+      } catch (e) {}
+    }
+  } catch (e) {}
+  var fxx = null;
+  if (id === "nature-tsunami") {
+    try {
+      fxx = [];
+      cells.forEach(function (c, sn) {
+        if (!(
+          c.sea &&
+          (ownC(c, k) ||
+            G.units.some(function (u) {
+              return u.at === sn && u.owner === k && !u.dead;
+            }))
+        ))
+          return;
+        c.nb.forEach(function (w) {
+          if (cells[w].dungeon || cells[w].sea) return;
+          if (
+            G.units.some(function (u) {
+              return u.at === w && !u.dead && !u.cd && u.owner !== k && u.owner !== 9;
+            }) &&
+            !fxx.some(function (z) {
+              return z[1] === w;
+            })
+          )
+            fxx.push([sn, w]);
+        });
+      });
+    } catch (e) {}
+  }
+  var fq = {};
+  Object.keys(q).forEach(function (x) {
+    if (x !== "tat" && (typeof q[x] === "number" || typeof q[x] === "string") && String(q[x]).length < 12) fq[x] = q[x];
+  });
+  G.cfxNext = {
+    cid: id,
+    at: fxat.filter(function (v, i, a) {
+      return a.indexOf(v) === i;
+    }),
+    sac: fxsac,
+    q: fq,
+    grp: fxgrp,
+    g0: (G.gold || []).slice(),
+    x: fxx,
+  };
+  var pre = id === "fate-reroll" || id === "undead-mounting-dread" || id === "nature-forage" || id === "blood-offering";
+  if (pre) {
+    var j0 = L.indexOf(id);
+    if (j0 >= 0) L.splice(j0, 1);
+    C.disc[k].push(id);
+  }
+  var _snap = fxSnap();
+  var e = f(k, q);
+  if (!e && G.cfxNext && G.cfxNext.cid === id)
+    try {
+      G.cfxNext.aff = fxDiff(_snap);
+    } catch (x) {}
+  if (e) {
+    if (pre) {
+      var jd = C.disc[k].lastIndexOf(id);
+      if (jd >= 0) C.disc[k].splice(jd, 1);
+      L.splice(i, 0, id);
+    }
+    return e;
+  }
+  if (!pre) {
+    var j = L.indexOf(id);
+    if (j >= 0) L.splice(j, 1);
+    if (src !== "th") C.disc[k].push(id);
+  }
+  (secretCard(id)
+    ? function (x) {
+        plog(k, x);
+      }
+    : log)(F[k].name + " plays " + c.name + (src === "th" ? " (destroyed after use)" : "") + ".");
+  if (src !== "th") {
+    var hc = [];
+    SPACEK.forEach(function (x) {
+      if (x === "tat") return;
+      var v = q[x];
+      if (v !== undefined && v !== "" && cells[+v] && hc.indexOf(+v) < 0) hc.push(+v);
+    });
+    if (hc.length) {
+      G.cardHl = (G.cardHl || []).filter(function (h) {
+        return h.t === G.turn && h.ph === G.ph;
+      });
+      G.cardHl.push({ c: hc, k: k, n: c.name, t: G.turn, ph: G.ph });
+    }
+  }
+  return "";
+}
+function isUK(q) {
+  return q === "uid" || q === "euid" || q === "muid" || q === "auid" || q === "xuid";
+}
+function specOf(id) {
+  var out = [];
+  (FXSPEC[id] || []).forEach(function (q) {
+    if (isUK(q)) out.push("usp");
+    out.push(q);
+  });
+  return out;
+}
+function unitById(i) {
+  return G.units.filter(function (u) {
+    return u.id === +i;
+  })[0];
+}
+function fxOpts(k, kind, id, P) {
+  P = P || {};
+  if (kind === "usp") {
+    var uk = (FXSPEC[id] || []).filter(isUK)[0] || "uid",
+      seen = {},
+      o = [];
+    fxOptsBase(k, uk, id, {}).forEach(function (x) {
+      var u = unitById(x[0]);
+      if (u && !seen[u.at]) {
+        seen[u.at] = 1;
+        o.push([u.at, cells[u.at].name]);
+      }
+    });
+    return o;
+  }
+  var o2 = fxOptsBase(k, kind, id, P);
+  if (isUK(kind) && P.usp !== undefined && P.usp !== "")
+    o2 = o2.filter(function (x) {
+      var u = unitById(x[0]);
+      return u && u.at === +P.usp;
+    });
+  return o2;
+}
+var fxSt = null,
+  SPACEK = [
+    "at",
+    "bat",
+    "to",
+    "mya",
+    "tha",
+    "own",
+    "eat",
+    "usp",
+    "gat",
+    "bbat",
+    "rat",
+    "rto",
+    "tat",
+    "sat",
+    "anyat",
+    "rv1",
+    "rv2",
+    "dun",
+    "eat2",
+    "zat",
+    "uat",
+  ];
+var OPTPK = { s_c3: 1 };
+function nextPick(spec, P) {
+  for (var i = 0; i < spec.length; i++)
+    if (SPACEK.indexOf(spec[i]) >= 0 && (P[spec[i]] === undefined || (P[spec[i]] === "" && !OPTPK[spec[i]])))
+      return spec[i];
+  return null;
+}
+function fxHl(valid) {
+  cells.forEach(function (c) {
+    if (c.g && c.g.classList) c.g.classList.remove("fxok");
+  });
+  (valid || []).forEach(function (n) {
+    var c = cells[n];
+    if (c && c.g && c.g.classList) c.g.classList.add("fxok");
+  });
+}
+function fxPickCell(n) {
+  if (!fxSt || !fxSt.pick || !G) return false;
+  var kind = fxSt.pick,
+    ok = fxOpts(acting, kind, fxSt.id, fxSt.p).some(function (x) {
+      return +x[0] === n;
+    });
+  if (!ok) {
+    fxSt.err = "That space can\u2019t be used for this card \u2014 pick one of the glowing spaces.";
+    renderFx();
+    return true;
+  }
+  fxSt.p[kind] = n;
+  fxSt.err = "";
+  fxSt.pick = nextPick(specOf(fxSt.id), fxSt.p);
+  renderFx();
+  return true;
+}
+function openFx(i, id, src) {
+  var spec = specOf(id);
+  if (fxNoTgt(id, acting)) {
+    var cn0 = cardById(id);
+    bmsg = "No valid targets for " + (cn0 ? cn0.name : "that card") + " right now.";
+    render();
+    return;
+  }
+  if (!spec.length) {
+    var e = dcUse(dcCardEl(i, src), function () {
+      return perform({ a: "playfx", i: i, p: {}, src: src });
+    });
+    if (e) {
+      bmsg = e;
+      logs.unshift("⚠ " + e);
+      render();
+    }
+    return;
+  }
+  fxSt = { i: i, id: id, src: src, p: {}, err: "", pick: null };
+  try {
+    perform({ a: "cardsel", i: i, src: src || "" });
+  } catch (e) {}
+  fxSt.pick = nextPick(spec, fxSt.p);
+  renderFx();
+}
+function fxOptsBase(k, kind, id, P) {
+  var o = [],
+    seen = {};
+  if (fxOpts2(k, kind, id, P || {}, o)) return o;
+  if (kind === "at" || kind === "bat") {
+    G.units.forEach(function (u) {
+      if (u.dead || u.cd || u.owner !== k || u.def !== "foot" || seen[u.at]) return;
+      if (id === "blood-vaporous-transmutation" && cells[u.at].sea) return;
+      if (kind === "bat" && !battleAt(u.at)) return;
+      seen[u.at] = 1;
+      o.push([u.at, cells[u.at].name + " (" + footAt(k, u.at).length + " foot)"]);
+    });
+  } else if (kind === "to") {
+    (id === "blood-blood-gate" ? bgCastles(k) : myCastleSpaces(k)).forEach(function (a) {
+      if (id === "blood-blood-gate" && P && P.at !== undefined && +P.at === a) return;
+      o.push([a, cells[a].name + " (castle)"]);
+    });
+  } else if (kind === "uid") {
+    sacUnits(k).forEach(function (u) {
+      if (id === "blood-dissolve" && (u.def === "foot" || cells[u.at].sea)) return;
+      o.push([u.id, def(u.def).name + " at " + cells[u.at].name + " (cost " + def(u.def).cost + ")"]);
+    });
+  } else if (kind === "type") {
+    roster().forEach(function (d) {
+      if (d.elite || d.id === "castle" || d.id === "fort" || hasKw(d, "seaborne")) return;
+      o.push([d.id, d.name + " (cost " + d.cost + ")"]);
+    });
+  }
+  return o;
+}
+function renderFx() {
+  renderFx0();
+  positionFx();
+}
+function positionFx() {
+  var X = document.getElementById("cd-fx");
+  if (!X) return;
+  X.hidden = !X.children.length;
+  var hb = document.getElementById("handbar");
+  if (hb)
+    Array.prototype.forEach.call(hb.querySelectorAll(".hcard"), function (c) {
+      c.classList.toggle("playing", !!fxSt && c.dataset.key === (fxSt.src || "h") + ":" + fxSt.i);
+    });
+  if (hb) hb.style.display = X.hidden ? "" : "none";
+}
+function renderFx0() {
+  var X = document.getElementById("cd-fx");
+  if (!X) return;
+  X.innerHTML = "";
+  fxHl(null);
+  if (!G) return;
+  var k = acting,
+    C = ensureCards();
+  pendingUI(X, k);
+  if (!fxSt) return;
+  if ((fxSt.src === "th" ? (C.th && C.th[k]) || [] : C.hand[k])[fxSt.i] !== fxSt.id) {
+    fxSt = null;
+    return;
+  }
+  var c = cardById(fxSt.id),
+    spec = specOf(fxSt.id);
+  var box = mk("div", null, "crd");
+  box.appendChild(mk("b", "Play " + c.name));
+  box.appendChild(mk("div", c.text));
+  var LB = {
+    il_u: "Your unit",
+    il_eu: "Enemy unit",
+    il_grp: "Your group (space)",
+    il_to: "Becomes",
+    il_eg: "Enemy group",
+    il_pl: "Player",
+    il_rps: "Your throw",
+    il_ci: "Their card",
+    il_n: "Your secret number",
+    fuid: "Unit",
+    fo_att: "Attachment",
+    fo_tr: "Treasure to discard",
+    fo_grp: "Group (space)",
+    fo_tp: "Treasure to take",
+    fo_dun: "Dungeon",
+    st_own: "Space you control",
+    st_cas: "Castle or Fortification",
+    st_grp: "Group (space)",
+    s_hit: "Target space",
+    s_grp: "Group (space)",
+    s_to: "Teleport to",
+    s_bh: "Centre of the black hole",
+    s_c1: "First space",
+    s_c2: "Second space",
+    s_c3: "Third space (optional)",
+    s_w1: "First portal",
+    s_w2: "Second portal",
+    s_sf: "Space",
+    s_wz: "Your wizards",
+    s_lt: "Target space",
+    at: "Space",
+    bat: "Battle space",
+    to: "Destination castle",
+    uid: "Unit",
+    type: "Create",
+    mix: "Create",
+    n: "How many",
+    pl: "Player",
+    mya: "Your empty space",
+    tha: "Their empty space",
+    euid: "Enemy unit",
+    eat: "Space",
+    etype: "Unit type",
+    mtype: "Unit",
+    own: "Space you control",
+    usp: "Space with the unit",
+    gat: "Group (space)",
+    bbat: "Battle space",
+    rat: "Group (space)",
+    rto: "Move to",
+    muid: "Unit",
+    tat: "Place the trap on",
+    sat: "Sea space",
+    anyat: "Space",
+    eat2: "Enemy group",
+    uat: "Enemy group that moved",
+    zat: "Space",
+    xuid: "Enemy unit",
+    rv1: "Your space",
+    rv2: "Their space",
+    dun: "Dungeon",
+    bpl: "Enemy",
+    hl: "Roll",
+    auid: "Unit",
+    tcard: "Treasure to steal",
+  };
+  spec.forEach(function (kind) {
+    var lab = document.createElement("label");
+    lab.textContent = LB[kind] || kind;
+    if (SPACEK.indexOf(kind) >= 0) {
+      var vo = fxOpts(k, kind, fxSt.id, fxSt.p),
+        vv = vo.map(function (x) {
+          return +x[0];
+        });
+      if (fxSt.p[kind] !== undefined && fxSt.p[kind] !== "" && vv.indexOf(+fxSt.p[kind]) < 0) delete fxSt.p[kind];
+      var opt = OPTPK[kind];
+      if (opt && !vv.length && fxSt.p[kind] === undefined) {
+        fxSt.p[kind] = "";
+        if (fxSt.pick === kind) fxSt.pick = nextPick(spec, fxSt.p);
+      }
+      var has = fxSt.p[kind] !== undefined && fxSt.p[kind] !== "",
+        sp = mk(
+          "span",
+          has
+            ? " " + cells[+fxSt.p[kind]].name
+            : opt && fxSt.p[kind] === ""
+              ? " none (just link two)"
+              : vv.length
+                ? " click a space on the map"
+                : " no valid space available",
+        );
+      sp.style.fontWeight = "600";
+      lab.appendChild(sp);
+      var pbt = mk("button", fxSt.pick === kind ? "Picking\u2026" : has ? "Change" : "Pick on map");
+      pbt.type = "button";
+      pbt.style.marginLeft = "8px";
+      pbt.addEventListener("click", function () {
+        fxSt.pick = fxSt.pick === kind ? null : kind;
+        renderFx();
+      });
+      lab.appendChild(pbt);
+      if (opt && fxSt.p[kind] !== "" && vv.length) {
+        var skb = mk("button", "Skip");
+        skb.type = "button";
+        skb.style.marginLeft = "6px";
+        skb.addEventListener("click", function () {
+          fxSt.p[kind] = "";
+          if (fxSt.pick === kind) fxSt.pick = nextPick(spec, fxSt.p);
+          renderFx();
+        });
+        lab.appendChild(skb);
+      }
+      if (fxSt.pick === kind) fxHl(vv);
+      box.appendChild(lab);
+      return;
+    }
+    if (kind === "mix") {
+      if (!fxSt.p.mix) fxSt.p.mix = {};
+      var mw = mk("div"),
+        sm = mk("div", null, "hint");
+      function upd() {
+        var tc = 0,
+          tn = 0;
+        roster().forEach(function (d) {
+          var c = +fxSt.p.mix[d.id] || 0;
+          tc += c * d.cost;
+          tn += c;
+        });
+        var av = fxSt.p.at !== undefined && fxSt.p.at !== "" ? footAt(k, +fxSt.p.at).length : 0;
+        sm.textContent =
+          "Total cost " + tc + " \u00b7 foot soldiers on the space: " + av + (tc > av ? " (not enough)" : "");
+      }
+      roster().forEach(function (d) {
+        if (d.elite || d.id === "castle" || d.id === "fort" || hasKw(d, "seaborne")) return;
+        var rw = mk("div");
+        rw.style.cssText = "display:flex;align-items:center;gap:8px;margin:3px 0";
+        var nm = mk("span", d.name + " (cost " + d.cost + ")");
+        nm.style.flex = "1";
+        var ni = document.createElement("input");
+        ni.type = "number";
+        ni.min = 0;
+        ni.max = 20;
+        ni.style.width = "64px";
+        ni.value = fxSt.p.mix[d.id] || 0;
+        ni.setAttribute("aria-label", "How many " + d.name);
+        ni.addEventListener("input", function () {
+          var v = Math.max(0, Math.min(20, Math.floor(+ni.value || 0)));
+          if (v) fxSt.p.mix[d.id] = v;
+          else delete fxSt.p.mix[d.id];
+          upd();
+        });
+        rw.appendChild(nm);
+        rw.appendChild(ni);
+        mw.appendChild(rw);
+      });
+      upd();
+      mw.appendChild(sm);
+      lab.appendChild(mw);
+      box.appendChild(lab);
+      return;
+    }
+    if (kind === "n") {
+      var inp = document.createElement("input");
+      inp.type = "number";
+      inp.min = 1;
+      inp.max = fxSt.id === "blood-sacrificial-pact" ? 10 : fxSt.id === "greed-hostile-takeover" ? 5 : 20;
+      if (fxSt.p.n === undefined) fxSt.p.n = 1;
+      inp.value = fxSt.p.n;
+      inp.addEventListener("input", function () {
+        fxSt.p.n = +inp.value || 1;
+      });
+      lab.appendChild(inp);
+    } else {
+      if (isUK(kind) && (fxSt.p.usp === undefined || fxSt.p.usp === "")) {
+        lab.appendChild(mk("span", " click a space first"));
+        box.appendChild(lab);
+        return;
+      }
+      var s = document.createElement("select"),
+        op = fxOpts(k, kind, fxSt.id, fxSt.p);
+      if (!op.length) {
+        var o0 = mk("option", "(none available)");
+        o0.value = "";
+        s.appendChild(o0);
+      }
+      op.forEach(function (x) {
+        var o = mk("option", x[1]);
+        o.value = x[0];
+        s.appendChild(o);
+      });
+      var pk = kind === "bat" ? "bat" : kind;
+      if (
+        fxSt.p[pk] === undefined ||
+        !op.some(function (x) {
+          return String(x[0]) === String(fxSt.p[pk]);
+        })
+      )
+        fxSt.p[pk] = op.length ? op[0][0] : "";
+      s.value = fxSt.p[pk];
+      s.addEventListener("change", function () {
+        fxSt.p[pk] = s.value;
+        renderFx();
+      });
+      lab.appendChild(s);
+    }
+    box.appendChild(lab);
+  });
+  if (fxSt.err) box.appendChild(mk("p", fxSt.err, "hint"));
+  var row = mk("div", null, "row"),
+    go = mk("button", "Confirm");
+  go.type = "button";
+  go.addEventListener("click", function () {
+    var np = nextPick(spec, fxSt.p);
+    if (np) {
+      fxSt.pick = np;
+      fxSt.err = "Click a space on the map first.";
+      renderFx();
+      return;
+    }
+    var e = dcUse(dcCardEl(fxSt.i, fxSt.src), function () {
+      return perform({ a: "playfx", i: fxSt.i, p: fxSt.p, src: fxSt.src });
+    });
+    if (e) {
+      fxSt.err = e;
+      renderFx();
+    } else {
+      fxSt = null;
+      renderFx();
+    }
+  });
+  var cn = mk("button", "Cancel");
+  cn.type = "button";
+  cn.addEventListener("click", function () {
+    fxSt = null;
+    try {
+      perform({ a: "cardsel", i: -1 });
+    } catch (e) {}
+    renderFx();
+  });
+  row.appendChild(go);
+  row.appendChild(cn);
+  box.appendChild(row);
+  X.appendChild(box);
+}
+function doDiscard(k, i) {
+  var C = ensureCards(),
+    id = C.hand[k][i],
+    c = id && cardById(id);
+  if (!c) return "That card isn\u2019t in your hand.";
+  if (!G.ph && !sbFree()) return "You can discard once the game has started.";
+  C.dsc = C.dsc || [0, 0, 0, 0, 0];
+  if (C.dsc[k] === G.turn && !sbFree()) return "You have already discarded a card this round.";
+  C.dsc[k] = G.turn;
+  C.hand[k].splice(i, 1);
+  C.disc[k].push(id);
+  log(F[k].name + " discards " + c.name + ".");
+  return "";
+}
+function renderHand() {
+  var H = document.getElementById("cd-hand");
+  if (!H || !G) return;
+  var ctb = document.getElementById("tab-cards");
+  if (G.noCards) {
+    var tb0 = document.getElementById("tr-box");
+    if (G.dtreas) {
+      try {
+        renderTreasure();
+      } catch (e) {}
+      if (tb0) tb0.hidden = false;
+    } else if (tb0) tb0.hidden = true;
+    renderPlayers();
+    return;
+  }
+  var C = ensureCards(),
+    k = acting;
+  document.getElementById("cd-who").textContent = "Your event deck";
+  var sd = document.getElementById("cd-mydeck"),
+    sig = LIB.decks
+      .map(function (d) {
+        return d.id;
+      })
+      .join(",");
+  if (sd.getAttribute("data-sig") !== sig) {
+    sd.innerHTML = "";
+    var o0 = mk("option", "Choose a deck\u2026");
+    o0.value = "";
+    sd.appendChild(o0);
+    LIB.decks.forEach(function (d) {
+      var o = mk("option", d.name);
+      o.value = d.id;
+      sd.appendChild(o);
+    });
+    sd.setAttribute("data-sig", sig);
+  }
+  sd.value = C.deck[k] || "";
+  sd.disabled = G.ph !== 0 || !LIB.decks.length;
+  var dk = deckById(C.deck[k]),
+    info = document.getElementById("cd-deckinfo");
+  info.textContent = !LIB.decks.length
+    ? "Import cards first."
+    : dk
+      ? dk.tagline +
+        (dk.kind === "none"
+          ? " (you can hold up to 8 Treasure cards)."
+          : " \u00b7 " + C.pile[k].length + " cards in the draw pile.")
+      : G.ph === 0
+        ? "Pick your deck during Setup."
+        : "No deck chosen.";
+  H.innerHTML = "";
+  var hand = C.hand[k];
+  if (!hand.length) H.appendChild(mk("p", "Your hand is empty.", "hint"));
+  hand.forEach(function (id, i) {
+    var c = id && cardById(id);
+    if (!c) {
+      H.appendChild(mk("div", "(hidden card)", "crd"));
+      return;
+    }
+    var r = mk("div", null, "crd"),
+      dd = deckById(c.deck);
+    r.appendChild(mk("b", c.name));
+    r.appendChild(mk("span", c.phase || "\u2014", "pb"));
+    if (dd) {
+      var dn = mk("span", dd.name, "pb");
+      dn.style.borderColor = dd.color;
+      dn.style.color = dd.color;
+      r.appendChild(dn);
+    }
+    r.appendChild(mk("div", c.text));
+    var row = mk("div", null, "row");
+    row.style.marginTop = "6px";
+    var pb = mk("button", "Play"),
+      ok = !c.phase || c.phase === "Any" || c.phase === PH[G.ph];
+    pb.type = "button";
+    pb.disabled = !ok;
+    pb.title = ok ? "Announce the card and discard it" : "Play during the " + c.phase + " phase";
+    pb.addEventListener("click", function () {
+      if (FX[id]) {
+        openFx(i, id);
+        return;
+      }
+      var e = perform({ a: "play", i: i });
+      if (e) {
+        bmsg = e;
+        logs.unshift("\u26a0 " + e);
+        render();
+      }
+    });
+    var db = mk("button", "Discard");
+    db.type = "button";
+    db.addEventListener("click", function () {
+      perform({ a: "discard", i: i });
+    });
+    row.appendChild(pb);
+    row.appendChild(db);
+    r.appendChild(row);
+    H.appendChild(r);
+  });
+  var thl = (C.th && C.th[k]) || [];
+  thl.forEach(function (id, i) {
+    var c = id && cardById(id);
+    if (!c) {
+      H.appendChild(mk("div", "(hidden trap)", "crd"));
+      return;
+    }
+    var r = mk("div", null, "crd");
+    r.appendChild(mk("b", c.name));
+    r.appendChild(mk("span", "Trap \u00b7 not in hand", "pb"));
+    r.appendChild(mk("div", c.text));
+    var row = mk("div", null, "row");
+    row.style.marginTop = "6px";
+    var pb = mk("button", "Play"),
+      okp = !c.phase || c.phase === "Any" || c.phase === PH[G.ph];
+    pb.type = "button";
+    pb.disabled = !okp;
+    pb.title = okp ? "Place this trap (it is destroyed after use)" : "Play during the " + c.phase + " phase";
+    pb.addEventListener("click", function () {
+      openFx(i, id, "th");
+    });
+    row.appendChild(pb);
+    r.appendChild(row);
+    H.appendChild(r);
+  });
+  renderTreasure();
+  renderPend();
+  try {
+    renderChat();
+  } catch (e) {}
+  var dr = document.getElementById("cd-draw");
+  dr.disabled = !dk || dk.kind === "none" || hand.length >= hmax(k);
+  var A = document.getElementById("cd-all");
+  A.innerHTML = "";
+  actSeats().forEach(function (q) {
+    var r = mk("div", null, "urow"),
+      dt = mk("span");
+    dt.className = "dot";
+    dt.style.borderColor = F[q].c;
+    r.appendChild(dt);
+    var d2 = deckById(C.deck[q]);
+    r.appendChild(
+      mk(
+        "span",
+        F[q].name +
+          ": " +
+          (d2 ? d2.name : "no deck yet") +
+          " \u00b7 hand " +
+          C.hand[q].length +
+          " \u00b7 pile " +
+          C.pile[q].length +
+          " \u00b7 discard " +
+          C.disc[q].length,
+      ),
+    );
+    A.appendChild(r);
+  });
+  renderFx();
+}
+function renderTreasure() {
+  var H = document.getElementById("tr-hand");
+  if (!H || !G) return;
+  var T = G.tr || { pile: [], hand: [[], [], [], [], []], pk: [0, 0, 0, 0, 0], br: [0, 0, 0, 0, 0] },
+    k = acting,
+    hand = T.hand[k] || [];
+  var info = document.getElementById("tr-info");
+  info.textContent =
+    (G.dtreas
+      ? "Treasure comes from clearing dungeons: one card each time your heroes clear a whole dungeon (none while your hand is full)."
+      : "In the Draw phase you draw a Treasure from the shared deck instead of an event card once your event hand is full (no draw while your Treasure hand is full).") +
+    " Hold up to " +
+    tmax(k) +
+    ". Sell any card for " +
+    (T.br[k] === G.turn ? "10g (Treasure Broker)" : "5g") +
+    "; it goes straight back into the deck. " +
+    T.pile.length +
+    " cards in the deck.";
+  H.innerHTML = "";
+  if (!hand.length) H.appendChild(mk("p", "You hold no Treasure.", "hint"));
+  hand.forEach(function (e, i) {
+    var r = mk("div", null, "crd");
+    r.appendChild(mk("b", tName(e)));
+    r.appendChild(mk("div", tText(e)));
+    var row = mk("div", null, "row");
+    row.style.marginTop = "6px";
+    var sb = mk("button", "Sell for " + (T.br[k] === G.turn ? 10 : 5) + "g");
+    sb.type = "button";
+    sb.addEventListener("click", function () {
+      var er = perform({ a: "tsell", i: i });
+      if (er) {
+        bmsg = er;
+        logs.unshift("⚠ " + er);
+        render();
+      }
+    });
+    row.appendChild(sb);
+    if (e.k === "peek") {
+      var pb = mk("button", "Peek at selected dungeon");
+      pb.type = "button";
+      pb.disabled = T.pk[k] === G.turn || !(sel >= 0 && cells[sel] && cells[sel].dungeon);
+      pb.addEventListener("click", function () {
+        var er = perform({ a: "peek", at: sel });
+        if (er) {
+          bmsg = er;
+          logs.unshift("⚠ " + er);
+          render();
+        }
+      });
+      row.appendChild(pb);
+    }
+    r.appendChild(row);
+    H.appendChild(r);
+  });
+  var A = document.getElementById("tr-all");
+  A.innerHTML = "";
+  actSeats().forEach(function (q) {
+    if (q === k) return;
+    var r = mk("div", null, "urow"),
+      dt = mk("span");
+    dt.className = "dot";
+    dt.style.borderColor = F[q].c;
+    r.appendChild(dt);
+    var l = (T.hand[q] || []).map(function (e) {
+      return tName(e) + ": " + tText(e);
+    });
+    r.appendChild(mk("span", F[q].name + ": " + (l.length ? l.join(" · ") : "no Treasure")));
+    A.appendChild(r);
+  });
+}
+function renderPlayers() {
+  var A = document.getElementById("cd-all");
+  if (!A || !G) return;
+  A.innerHTML = "";
+  var C = ensureCards(),
+    T = G.tr || { hand: [[], [], [], [], []] },
+    me = document.getElementById("cd-mine");
+  if (me) me.hidden = !!G.noCards;
+  actSeats().forEach(function (q) {
+    if (q === acting && actSeats().length > 1 && !(NET.role === "solo" || !multi()) && false) return;
+    if (q === acting) return;
+    var box = mk("div", null, "crd");
+    var hd = mk("div", null, "row");
+    hd.style.cssText = "align-items:center;gap:8px;margin:0";
+    var dt = mk("span");
+    dt.className = "dot";
+    dt.style.borderColor = F[q].c;
+    dt.style.background = F[q].c;
+    hd.appendChild(dt);
+    hd.appendChild(mk("b", F[q].name));
+    box.appendChild(hd);
+    var sp = cells.filter(function (c) {
+        return ownC(c, q) && !c.sea;
+      }).length,
+      d2 = deckById(C.deck[q]);
+    box.appendChild(
+      mk(
+        "div",
+        sp + " spaces" + (G.art && G.art[q] ? " · " + G.art[q] + " artifact" + (G.art[q] === 1 ? "" : "s") : ""),
+        "hint",
+      ),
+    );
+    if (!G.noCards && G.sandbox) {
+      var ch = mk("div", null);
+      ch.style.margin = "4px 0";
+      (C.hand[q] || []).forEach(function (id) {
+        var c = cardById(id);
+        if (!c) return;
+        var sp = mk("span", c.name, "pb");
+        sp.setAttribute("data-card", c.id);
+        sp.style.cursor = "help";
+        sp.style.marginRight = "4px";
+        ch.appendChild(sp);
+      });
+      if (!(C.hand[q] || []).length) ch.appendChild(mk("span", "No event cards", "hint"));
+      box.appendChild(ch);
+    }
+    if (!G.noCards) {
+      box.appendChild(
+        mk(
+          "div",
+          "Deck: " +
+            (d2 ? d2.name : "none yet") +
+            " · " +
+            (C.hand[q] || []).length +
+            " event card" +
+            ((C.hand[q] || []).length === 1 ? "" : "s") +
+            " in hand" +
+            (C.th && C.th[q] && C.th[q].length
+              ? " · " + C.th[q].length + " bonus card" + (C.th[q].length === 1 ? "" : "s") + " ready"
+              : "") +
+            " · " +
+            (C.pile[q] || []).length +
+            " left in deck",
+          "hint",
+        ),
+      );
+    }
+    if (trOn()) {
+      var tl = T.hand[q] || [];
+      var tt = mk("div", null);
+      tt.style.marginTop = "4px";
+      if (!tl.length) tt.appendChild(mk("div", "No Treasure", "hint"));
+      tl.forEach(function (e) {
+        var r = mk("div", null);
+        r.style.cssText = "border-left:2px solid #6b5a2a;padding:2px 0 2px 8px;margin:4px 0";
+        r.appendChild(mk("b", tName(e)));
+        r.appendChild(mk("div", tText(e), "hint"));
+        tt.appendChild(r);
+      });
+      box.appendChild(tt);
+    }
+    if (!G.sandbox && acting >= 1 && acting <= 4) {
+      var me = acting,
+        ar = mk("div", null, "row allyrow"),
+        rq = G.allyReq || [],
+        inc = rq.filter(function (r) {
+          return r.f === q && r.to === me;
+        })[0],
+        out = rq.filter(function (r) {
+          return r.f === me && r.to === q;
+        })[0],
+        ab = function (t, it, cls) {
+          var b = mk("button", t, cls || "");
+          b.type = "button";
+          b.addEventListener("click", function () {
+            var e = perform(it);
+            if (e) {
+              bmsg = e;
+              logs.unshift("⚠ " + e);
+              render();
+            }
+          });
+          ar.appendChild(b);
+          return b;
+        };
+      if (allied(me, q)) {
+        (function () {
+          var hu = G.units.filter(function (u) {
+              return u.owner === me && !u.dead && autoHid(u);
+            }),
+            ht = (G.traps || []).filter(function (t) {
+              return t.o === me && t.hid;
+            });
+          var dt = document.createElement("details");
+          dt.className = "allyshare";
+          var su = mk("summary", "Show hidden units & traps to " + F[q].name + " (" + (hu.length + ht.length) + ")");
+          dt.appendChild(su);
+          if (ALLYOPEN[q]) dt.open = true;
+          dt.addEventListener("toggle", function () {
+            ALLYOPEN[q] = dt.open;
+          });
+          if (!hu.length && !ht.length) dt.appendChild(mk("p", "You have no hidden units or traps right now.", "hint"));
+          var grp = {};
+          hu.forEach(function (u) {
+            var key = u.at + "|" + u.def;
+            (grp[key] = grp[key] || []).push(u);
+          });
+          var addRow = function (label, ids, tids, on) {
+            var lb = document.createElement("label");
+            lb.className = "chk";
+            var cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.checked = on;
+            cb.addEventListener("change", function () {
+              var e = perform({ a: "allyshow", to: q, ids: ids, tids: tids, on: cb.checked });
+              if (e) {
+                bmsg = e;
+                logs.unshift("\u26a0 " + e);
+                render();
+              }
+            });
+            lb.appendChild(cb);
+            lb.appendChild(document.createTextNode(label));
+            dt.appendChild(lb);
+          };
+          Object.keys(grp).forEach(function (key) {
+            var us = grp[key],
+              d = def(us[0].def);
+            addRow(
+              icon(us[0]) +
+                " " +
+                (d ? d.name : us[0].def) +
+                (us.length > 1 ? " \u00d7" + us.length : "") +
+                " at " +
+                cells[us[0].at].name,
+              us.map(function (u) {
+                return u.id;
+              }),
+              [],
+              us.every(function (u) {
+                return u.shw && u.shw[q];
+              }),
+            );
+          });
+          ht.forEach(function (t) {
+            addRow(
+              trapIcon(t.t) + " " + TRAPT_NAME(t.t) + " trap at " + cells[t.at].name,
+              [],
+              [t.id],
+              !!(t.shw && t.shw[q]),
+            );
+          });
+          box.appendChild(dt);
+        })();
+        box.appendChild(
+          mk(
+            "div",
+            "🤝 Allied — your units can pass through and share each other’s spaces and fight side by side. Shared spaces count as yours for both of you, and become unclaimed if the alliance breaks.",
+            "hint allyst on",
+          ),
+        );
+        ab("Break alliance", { a: "allybrk", to: q });
+      } else if (inc) {
+        box.appendChild(mk("div", "🤝 " + F[q].name + " wants to form an alliance with you.", "hint allyst ask"));
+        ab("Accept alliance", { a: "allyans", to: q, yes: 1 }, "pri");
+        ab("Decline", { a: "allyans", to: q, yes: 0 });
+      } else if (out) {
+        box.appendChild(mk("div", "Alliance offer sent — waiting for " + F[q].name + " to answer.", "hint allyst"));
+        ab("Withdraw offer", { a: "allycancel", to: q });
+      } else ab("Propose alliance", { a: "allyreq", to: q });
+      ar.style.marginTop = "6px";
+      box.appendChild(ar);
+    }
+    A.appendChild(box);
+  });
+  if (!A.children.length) A.appendChild(mk("p", "No other kingdoms.", "hint"));
+}
+function renderHandBar() {
+  var H = document.getElementById("handbar");
+  if (!H) return;
+  if (!G || (G.noCards && !G.dtreas) || G.ph === undefined) {
+    H.hidden = true;
+    ["pickbar", "cpprompt"].forEach(function (x) {
+      var e = document.getElementById(x);
+      if (e) e.remove();
+    });
+    return;
+  }
+  H.hidden = false;
+  H.innerHTML = "";
+  var C = ensureCards(),
+    k = acting,
+    ph = PH[G.ph],
+    T = G.tr || { hand: [[], [], [], [], []], br: [] },
+    n = 0;
+  var lb = mk("span", "Your hand", "hlb");
+  H.appendChild(lb);
+  function card(cls, name, sub, text, btn, fn, ok, tip, key, cid) {
+    var d = mk("div", null, "hcard" + (cls ? " " + cls : ""));
+    if (key) d.dataset.key = key;
+    if (cid) d.setAttribute("data-card", cid);
+    d.title = text;
+    d.appendChild(mk("b", name));
+    d.appendChild(mk("span", sub, "hph"));
+    d.appendChild(mk("span", text, "ht"));
+    if (cid) {
+      var fq = cardFlav(cardById(cid));
+      if (fq) d.appendChild(mk("span", "\u201c" + fq + "\u201d", "hq"));
+    }
+    var row = mk("div", null, "hb");
+    if (btn && !ok && cls !== "tre") d.classList.add("nop");
+    if (btn) {
+      var b = mk("button", btn);
+      b.type = "button";
+      b.disabled = !ok;
+      if (tip) b.title = tip;
+      b.addEventListener("click", fn);
+      row.appendChild(b);
+    }
+    d.appendChild(row);
+    if (btn && fn && cls !== "tre") {
+      d.classList.add("hdragable");
+      d.addEventListener("pointerdown", function (ev) {
+        cardDown(ev, d, fn, ok, tip);
+      });
+    }
+    H.appendChild(d);
+    n++;
+    return row;
+  }
+  (C.hand[k] || []).forEach(function (id, i) {
+    var c = id && cardById(id);
+    if (!c) return;
+    var dd = deckById(c.deck),
+      ok = sbFree() || !c.phase || c.phase === "Any" || c.phase === ph;
+    var nt = ok && !!FX[id] && fxNoTgt(id, k);
+    if (nt) ok = false;
+    var iscs = id === "fate-counterspell" || id === "stars-counterspell",
+      cdr = iscs
+        ? card(
+            "",
+            c.name,
+            (c.phase || "Any") + " phase" + (dd ? " · " + dd.name : ""),
+            c.text,
+            "Counter",
+            function () {
+              var e = dcUse(cdr.parentNode, function () {
+                return perform({ a: "counter", as: k, cid: id });
+              });
+              if (e) {
+                bmsg = e;
+                logs.unshift("\u26a0 " + e);
+                render();
+              }
+            },
+            false,
+            "Lights up when another player plays a card",
+            "h:" + i,
+          )
+        : card(
+            "",
+            c.name,
+            (c.phase || "Any") + " phase" + (dd ? " · " + dd.name : ""),
+            c.text,
+            "Play",
+            function () {
+              if (FX[id]) {
+                openFx(i, id);
+                return;
+              }
+              var e = dcUse(cdr.parentNode, function () {
+                return perform({ a: "play", i: i });
+              });
+              if (e) {
+                bmsg = e;
+                logs.unshift("\u26a0 " + e);
+                render();
+              }
+            },
+            ok,
+            ok ? "" : nt ? "No valid targets right now" : "Play during the " + c.phase + " phase",
+            "h:" + i,
+            id,
+          );
+    if (iscs) {
+      cdr.parentNode.dataset.cs = "1";
+      cdr.parentNode.classList.remove("hdragable");
+    }
+    try {
+      cdr.parentNode.dataset.deck = dd ? (dd.kind ? "" : dd.id) : "";
+      if (dd && dd.color) cdr.parentNode.style.setProperty("--dc", dd.color);
+      if (cardFlav(c)) cdr.parentNode.title = c.text + "\n\n\u201c" + cardFlav(c) + "\u201d";
+    } catch (e) {}
+    var cpm = !!(C.cp && C.cp[k]),
+      dsd = C.dsc && C.dsc[k] === G.turn && !sbFree(),
+      dok = cpm || ((!!G.ph || sbFree()) && !dsd),
+      db = mk("button", "Discard");
+    db.type = "button";
+    db.disabled = !dok;
+    db.title = cpm
+      ? ((C.cpn && C.cpn[k]) || "Discard") + ": discard this card"
+      : dok
+        ? "Discard this card (once per round, any phase)"
+        : dsd
+          ? "You already discarded a card this round"
+          : "Discard once the game has started";
+    if (cpm) {
+      db.classList.add("cpdb");
+      cdr.parentNode.classList.add("cpsel");
+    }
+    db.addEventListener("click", function () {
+      var e = dcUse(cdr.parentNode, function () {
+        return perform(cpm ? { a: "cpdisc", i: i } : { a: "discard", i: i });
+      });
+      if (e) {
+        bmsg = e;
+        logs.unshift("\u26a0 " + e);
+        render();
+      }
+    });
+    cdr.appendChild(db);
+  });
+  try {
+    cpPrompt(k);
+  } catch (e) {}
+  try {
+    pickBar(k);
+  } catch (e) {}
+  ((C.th && C.th[k]) || []).forEach(function (id, i) {
+    var c = id && cardById(id);
+    if (!c) return;
+    var ok = sbFree() || !c.phase || c.phase === "Any" || c.phase === ph;
+    var trw = card(
+      "trp",
+      c.name,
+      "Trap · " + (c.phase || "Any") + " phase",
+      c.text,
+      "Place",
+      function () {
+        openFx(i, id, "th");
+      },
+      ok,
+      ok ? "" : "Place during the " + c.phase + " phase",
+      "th:" + i,
+      id,
+    );
+    try {
+      var tdd = deckById(c.deck);
+      trw.parentNode.dataset.deck = tdd ? tdd.id : "";
+      if (tdd && tdd.color) trw.parentNode.style.setProperty("--dc", tdd.color);
+    } catch (e) {}
+  });
+  (T.hand[k] || []).forEach(function (e, i) {
+    var pay = T.br && T.br[k] === G.turn ? 10 : 5;
+    var trr = card(
+      "tre",
+      tName(e),
+      "Treasure · passive",
+      tText(e),
+      "Sell " + pay + "g",
+      function () {
+        var er = dcUse(trr.parentNode, function () {
+          return perform({ a: "tsell", i: i });
+        });
+        if (er) {
+          bmsg = er;
+          logs.unshift("⚠ " + er);
+          render();
+        }
+      },
+      true,
+    );
+  });
+  try {
+    renderPend();
+  } catch (e) {}
+  positionFx();
+  if (!n)
+    H.appendChild(
+      mk(
+        "span",
+        G.ph === 0
+          ? "No cards yet. Cards are drawn automatically each Draw phase."
+          : G.sandbox
+            ? "No cards in hand. Add any card from Sandbox tools."
+            : "No cards in hand. You draw automatically each Draw phase.",
+        "hempty",
+      ),
+    );
+}
+function initHand() {
+  document.getElementById("cd-mydeck").addEventListener("change", function (e) {
+    if (!e.target.value) return;
+    var err = perform({ a: "deck", deck: e.target.value });
+    if (err) {
+      bmsg = err;
+      logs.unshift("\u26a0 " + err);
+      render();
+    }
+  });
+  document.getElementById("cd-draw").addEventListener("click", function () {
+    var err = perform({ a: "draw" });
+    if (err) {
+      logs.unshift("\u26a0 " + err);
+      render();
+    }
+  });
+}
+window.RealmCards = {
+  parse: parseCards,
+  get: function () {
+    return LIB;
+  },
+  set: function (l) {
+    LIB = l;
+    libChanged();
+  },
+  builtin: builtinLib,
+};
+window.RealmSim = function () {
+  return {
+    get G() {
+      return G;
+    },
+    cells: cells,
+    regs: regs,
+    PH: PH,
+    FX: FX,
+    fxOpts: fxOpts,
+    specOf: specOf,
+    nextPick: nextPick,
+    SPACEK: SPACEK,
+    computeReach: computeReach,
+    castlesOf: castlesOf,
+    priceFor: priceFor,
+    placeCheck: placeCheck,
+    actSeats: actSeats,
+    roster: roster,
+    def: def,
+    kw: kw,
+    cardById: cardById,
+    perform: perform,
+    income: income,
+    eliteFor: eliteFor,
+    promoteCheck: promoteCheck,
+    retreatOptions: retreatOptions,
+    reinfOptions: reinfOptions,
+    quiet: function (v) {
+      SIMQUIET = !!v;
+    },
+    render: function () {
+      render();
+    },
+    tmax: tmax,
+    endPend: function () {
+      if (G && G.pend) endPend(G.pend.tok);
+    },
+    deckById: deckById,
+    LIB: function () {
+      return LIB;
+    },
+    logs: function () {
+      return logs;
+    },
+    acting: function (k) {
+      acting = k;
+    },
+  };
+};
+window.RealmDebug = function () {
+  return {
+    chatGot: chatGot,
+    chatRoute: chatRoute,
+    NET: NET,
+    perform: perform,
+    applyIntent: applyIntent,
+    exportMap: exportMap,
+    snapshot: snapshot,
+    G: G,
+    cells: cells,
+    regs: regs,
+    api: {
+      kw: kw,
+      fstrike: fstrike,
+      karc: karc,
+      build: build,
+      promote: promote,
+      promoteCheck: promoteCheck,
+      eliteFor: eliteFor,
+      income: income,
+      assistRolls: assistRolls,
+      stormSurge: stormSurge,
+      attackSpace: attackSpace,
+      tokClick: tokClick,
+      legalDist: legalDist,
+      applyHits: applyHits,
+      rollSet: rollSet,
+      pickTarget: pickTarget,
+      fightRound: fightRound,
+      startBattles: startBattles,
+      inB: inB,
+      calcReach: calcReach,
+      reinfOptions: reinfOptions,
+      joinFrom: joinFrom,
+      runAmok: runAmok,
+      placeCheck: placeCheck,
+      dealHit: dealHit,
+      pres: pres,
+      sidesOf: sidesOf,
+    },
+  };
+};
+var CHAT = { log: {}, unread: {}, to: 0, built: false };
+function chatMe() {
+  return NET.role === "guest" ? NET.seat : 1;
+}
+function chatOn() {
+  return (NET.role === "host" || NET.role === "guest") && !!G && !G.sandbox;
+}
+function chatPeers() {
+  var me = chatMe();
+  return [1, 2, 3, 4].filter(function (k) {
+    return k !== me && NET.seats && NET.seats[k] && !isOff(k);
+  });
+}
+function chatRoute(from, to, tx) {
+  tx = String(tx || "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 300);
+  if (!tx) return "Write a message first.";
+  if (!(to >= 1 && to <= 4) || to === from || !NET.seats[to]) return "That kingdom isn’t in this game.";
+  var m = { f: from, to: to, tx: tx, ts: Date.now() },
+    send = function (k) {
+      if (k === 1) chatGot(m);
+      else {
+        var c = NET.conns[k];
+        if (c && c.open) c.send({ t: "chat", m: m });
+      }
+    };
+  if (to !== 1 && !(NET.conns[to] && NET.conns[to].open)) return F[to].name + " isn’t connected right now.";
+  send(to);
+  send(from);
+  return "";
+}
+function chatSend(to, tx) {
+  if (NET.role === "guest") {
+    if (NET.conn && NET.conn.open) {
+      NET.conn.send({ t: "chat", to: to, tx: tx });
+      return "";
+    }
+    return "Not connected to the host.";
+  }
+  if (NET.role === "host") return chatRoute(1, to, tx);
+  return "Messages work in online games.";
+}
+function chatGot(m) {
+  if (!m || !F[m.f] || !F[m.to]) return;
+  var me = chatMe(),
+    o = m.f === me ? m.to : m.f;
+  (CHAT.log[o] = CHAT.log[o] || []).push(m);
+  if (CHAT.log[o].length > 200) CHAT.log[o].shift();
+  if (m.f !== me) {
+    var seeing = curTab === "cards" && CHAT.to === o && !document.hidden;
+    if (!seeing) {
+      CHAT.unread[o] = (CHAT.unread[o] || 0) + 1;
+      chatToast(m);
+    }
+    if (!CHAT.to) CHAT.to = o;
+  }
+  renderChat();
+}
+function chatToast(m) {
+  notifyToast(m.f, F[m.f].name + " messaged you", m.tx.length > 70 ? m.tx.slice(0, 70) + "\u2026" : m.tx, function () {
+    CHAT.to = m.f;
+    showTab("cards");
+    renderChat();
+    var i = document.getElementById("chat-in");
+    if (i) i.focus();
+  });
+}
+function notifyToast(seat, title, text, onClick) {
+  try {
+    var t = document.getElementById("chattoast");
+    if (t) t.parentNode.removeChild(t);
+    t = document.createElement("button");
+    t.type = "button";
+    t.id = "chattoast";
+    t.setAttribute("role", "status");
+    var sw = mk("span", null, "cpsw");
+    sw.style.background = (PAL[FC[seat]] || PAL[0]).c;
+    t.appendChild(sw);
+    var tx = mk("span");
+    tx.appendChild(mk("b", title));
+    tx.appendChild(mk("span", text, "ctx"));
+    t.appendChild(tx);
+    t.addEventListener("click", function () {
+      if (t.parentNode) t.parentNode.removeChild(t);
+      if (onClick) onClick();
+    });
+    document.body.appendChild(t);
+    setTimeout(function () {
+      t.classList.add("out");
+      setTimeout(function () {
+        if (t.parentNode) t.parentNode.removeChild(t);
+      }, 400);
+    }, 6000);
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) {
+      CHAT.ac = CHAT.ac || new AC();
+      var a = CHAT.ac,
+        o = a.createOscillator(),
+        g = a.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(880, a.currentTime);
+      o.frequency.setValueAtTime(1320, a.currentTime + 0.09);
+      g.gain.setValueAtTime(0.0001, a.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.08, a.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.28);
+      o.connect(g);
+      g.connect(a.destination);
+      o.start();
+      o.stop(a.currentTime + 0.3);
+    }
+  } catch (e) {}
+}
+function renderChat() {
+  var sec = document.getElementById("chatsec");
+  if (!sec) return;
+  var on = chatOn(),
+    peers = on ? chatPeers() : [];
+  sec.hidden = !on;
+  var tot = 0;
+  Object.keys(CHAT.unread).forEach(function (k) {
+    if (peers.indexOf(+k) >= 0) tot += CHAT.unread[k] || 0;
+  });
+  var arq =
+    G && !G.sandbox
+      ? (G.allyReq || []).filter(function (r) {
+          return ctl(r.to);
+        }).length
+      : 0;
+  var kb = document.getElementById("kbadge");
+  if (kb) {
+    kb.textContent = arq ? String(arq) : "";
+    kb.hidden = !arq;
+  }
+  var tcb = document.getElementById("tab-cards");
+  if (tcb) {
+    tcb.hidden = false;
+  }
+  var bd = document.getElementById("cardbadge");
+  if (bd) {
+    bd.textContent = tot ? String(tot) : "";
+    bd.hidden = !tot;
+  }
+  try {
+    allyWatch();
+  } catch (e) {}
+  if (!on) return;
+  if (!CHAT.built) {
+    CHAT.built = true;
+    document.getElementById("chat-f").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var i = document.getElementById("chat-in");
+      if (!CHAT.to || !i.value.trim()) return;
+      var e = chatSend(CHAT.to, i.value);
+      if (e) {
+        logs.unshift("⚠ " + e);
+        render();
+      } else i.value = "";
+    });
+  }
+  if (peers.indexOf(CHAT.to) < 0) CHAT.to = peers[0] || 0;
+  if (curTab === "cards" && CHAT.to && !document.hidden) CHAT.unread[CHAT.to] = 0;
+  var bar = document.getElementById("chat-to");
+  bar.innerHTML = "";
+  peers.forEach(function (k) {
+    var b = mk("button", null, "chatk");
+    b.type = "button";
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", String(k === CHAT.to));
+    var dt = mk("span");
+    dt.className = "dot";
+    dt.style.borderColor = F[k].c;
+    dt.style.background = F[k].c;
+    b.appendChild(dt);
+    b.appendChild(document.createTextNode(F[k].name));
+    if (CHAT.unread[k]) {
+      var u = mk("span", String(CHAT.unread[k]), "badge");
+      b.appendChild(u);
+    }
+    b.addEventListener("click", function () {
+      CHAT.to = k;
+      CHAT.unread[k] = 0;
+      renderChat();
+    });
+    bar.appendChild(b);
+  });
+  var L = document.getElementById("chat-log"),
+    f = document.getElementById("chat-f"),
+    list = CHAT.log[CHAT.to] || [],
+    me = chatMe(),
+    key = CHAT.to + ":" + list.length;
+  f.hidden = !peers.length;
+  if (!peers.length) {
+    L.innerHTML = "";
+    L.appendChild(mk("p", "No other players are connected yet.", "hint"));
+    return;
+  }
+  if (L.getAttribute("data-k") === key) return;
+  L.setAttribute("data-k", key);
+  L.innerHTML = "";
+  if (!list.length) L.appendChild(mk("p", "No messages with " + F[CHAT.to].name + " yet.", "hint"));
+  list.forEach(function (m) {
+    var r = mk("div", null, "cmsg" + (m.f === me ? " me" : ""));
+    r.style.borderColor = (PAL[FC[m.f]] || PAL[0]).c;
+    var hd = mk(
+      "div",
+      (m.f === me ? "You" : F[m.f].name) +
+        " · " +
+        new Date(m.ts).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
+      "cmh",
+    );
+    r.appendChild(hd);
+    r.appendChild(mk("div", m.tx, "cmt"));
+    L.appendChild(r);
+  });
+  L.scrollTop = L.scrollHeight;
+}
+var curTab = "zone",
+  TABS = ["zone", "roster", "online", "cards", "log"];
+function showTab(t) {
+  curTab = t;
+  if (t === "cards") setTimeout(renderChat, 0);
+  TABS.forEach(function (k) {
+    var p = document.getElementById("pane-" + k),
+      b = document.getElementById("tab-" + k);
+    if (p) p.hidden = k !== t;
+    if (b) b.setAttribute("aria-selected", String(k === t));
+  });
+}
+function badge(n) {
+  var e = document.getElementById("tabbadge");
+  e.textContent = n || "";
+  e.hidden = !n;
+}
+function initTurnUI() {
+  var A = document.getElementById("actsel");
+  A.addEventListener("change", function () {
+    acting = +A.value;
+    moveSel = {};
+    bmsg = "";
+    render();
+  });
+  document.getElementById("nextph").addEventListener("click", function () {
+    if (!multi()) perform({ a: "next" });
+    else perform({ a: "ready", as: 1 });
+  });
+  document.getElementById("eliteopt").addEventListener("click", function () {
+    perform({ a: "elites" });
+  });
+  document.getElementById("ovbtn").addEventListener("click", function () {
+    showIntro(true);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && G) {
+      hideTip();
+      if (upOpen && !reach && !Object.keys(moveSel).length) {
+        closePop();
+        return;
+      }
+      moveSel = {};
+      reach = null;
+      render();
+    }
+  });
+  TABS.forEach(function (k) {
+    var tb = document.getElementById("tab-" + k);
+    if (tb)
+      tb.addEventListener("click", function () {
+        showTab(k);
+      });
+  });
+  document.getElementById("net-host").addEventListener("click", hostGame);
+  document.getElementById("net-join").addEventListener("click", joinGame);
+  document.getElementById("net-leave").addEventListener("click", leaveNet);
+  document.getElementById("net-copy").addEventListener("click", function () {
+    var u = location.href.split("#")[0] + "#join=" + NET.code;
+    try {
+      navigator.clipboard.writeText(u).then(
+        function () {
+          netMsg("Invite link copied.");
+        },
+        function () {
+          netMsg(u);
+        },
+      );
+    } catch (e) {
+      netMsg(u);
+    }
+  });
+  var mb = document.getElementById("menubtn"),
+    ml = document.getElementById("menulist");
+  function closeMenu() {
+    ml.hidden = true;
+    mb.setAttribute("aria-expanded", "false");
+  }
+  mb.addEventListener("click", function (e) {
+    e.stopPropagation();
+    var open = ml.hidden;
+    ml.hidden = !open;
+    mb.setAttribute("aria-expanded", String(open));
+  });
+  document.addEventListener("click", closeMenu);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeMenu();
+  });
+}
+function expandPlan(off) {
+  off = off || [];
+  var own = cells.map(function (c) {
+      return off[c.owner] ? 0 : c.owner || 0;
+    }),
+    caps = [0, 0, 0, 0];
+  cells.forEach(function (c, n) {
+    if (c.cap) caps[c.cap - 1] = n;
+  });
+  var land = [];
+  cells.forEach(function (c, n) {
+    if (!c.sea && !c.dungeon) land.push(n);
+  });
+  function ok(w) {
+    return !own[w] && !cells[w].sea && !cells[w].dungeon;
+  }
+  function jit(n, f) {
+    return (((((n + 1) * 2654435761 + (f + 1) * 40503) >>> 0) % 1000) / 1000) * 30;
+  }
+  for (var more = true; more;) {
+    more = false;
+    for (var f = 0; f < 4; f++) {
+      if (off[f + 1]) continue;
+      var opts = [];
+      land.forEach(function (q) {
+        if (own[q] === f + 1)
+          cells[q].nb.forEach(function (w) {
+            if (ok(w)) {
+              if (opts.indexOf(w) < 0) opts.push(w);
+            } else if (cells[w].dungeon)
+              cells[w].nb.forEach(function (w2) {
+                if (ok(w2) && opts.indexOf(w2) < 0) opts.push(w2);
+              });
+          });
+      });
+      if (!opts.length) continue;
+      var cp = cells[caps[f]].p,
+        pick = opts[0],
+        ps = 1e9;
+      opts.forEach(function (w) {
+        var v = Math.hypot(cells[w].p[0] - cp[0], cells[w].p[1] - cp[1]) + jit(w, f);
+        if (v < ps) {
+          ps = v;
+          pick = w;
+        }
+      });
+      own[pick] = f + 1;
+      more = true;
+    }
+  }
+  var lc = [],
+    lseen = {};
+  land.forEach(function (q) {
+    if (own[q] || lseen[q]) return;
+    var cp = [q];
+    lseen[q] = 1;
+    for (var i = 0; i < cp.length; i++)
+      cells[cp[i]].nb.forEach(function (w) {
+        if (ok(w) && !lseen[w]) {
+          lseen[w] = 1;
+          cp.push(w);
+        }
+      });
+    lc.push(cp);
+  });
+  lc.sort(function (a, b) {
+    return b.length - a.length;
+  });
+  lc.forEach(function (comp) {
+    var cnt = [0, 0, 0, 0, 0];
+    land.forEach(function (q) {
+      if (own[q]) cnt[own[q]]++;
+    });
+    var best = 1,
+      bs = 1e9;
+    for (var k = 1; k <= 4; k++) {
+      if (off[k]) continue;
+      var nd = 1e9;
+      comp.forEach(function (q) {
+        land.forEach(function (o) {
+          if (own[o] === k) {
+            var d = Math.hypot(cells[o].p[0] - cells[q].p[0], cells[o].p[1] - cells[q].p[1]);
+            if (d < nd) nd = d;
+          }
+        });
+      });
+      var sc = cnt[k] * 1000 + nd;
+      if (sc < bs) {
+        bs = sc;
+        best = k;
+      }
+    }
+    comp.forEach(function (q) {
+      own[q] = best;
+    });
+  });
+  return own;
+}
+function expandHomelands(off) {
+  var own = expandPlan(off);
+  cells.forEach(function (c, n) {
+    if (!c.sea && !c.dungeon) c.owner = own[n];
+  });
+  regs.forEach(function (g, r) {
+    if (r > 3) {
+      g.cells.forEach(function (q) {
+        cells[q].reg = -1;
+      });
+      g.cells = [];
+    }
+  });
+  for (var k = 1; k <= 4; k++) {
+    var g = regs[k - 1];
+    g.cells = [];
+    g.biome = "home" + k;
+    cells.forEach(function (c, n) {
+      if (c.owner === k && !c.sea && !c.dungeon) {
+        c.reg = k - 1;
+        c.t = "home" + k;
+        g.cells.push(n);
+      }
+    });
+    var n2 = g.cells.length,
+      sx = 0,
+      sy = 0;
+    g.cells.forEach(function (q) {
+      sx += cells[q].p[0];
+      sy += cells[q].p[1];
+    });
+    sx /= n2;
+    sy /= n2;
+    var b = g.cells[0],
+      bd2 = 1e9;
+    g.cells.forEach(function (q) {
+      var d = Math.hypot(cells[q].p[0] - sx, cells[q].p[1] - sy);
+      if (d < bd2) {
+        bd2 = d;
+        b = q;
+      }
+    });
+    g.badge = b;
+    g.bonus = n2;
+  }
+  regs.forEach(function (g) {
+    delete g.tx;
+  });
+  draw();
+  log("Each homeland has expanded to fill the map.");
+}
+function spread() {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+  var caps = [0, 0, 0, 0];
+  cells.forEach(function (c, n) {
+    if (c.cap) caps[c.cap - 1] = n;
+  });
+  cells.forEach(function (c) {
+    c.owner = 0;
+  });
+  caps.forEach(function (q, k) {
+    cells[q].owner = k + 1;
+  });
+  logs = [];
+  log("Influence spreads outward from the four capitals.");
+  render();
+  timer = setInterval(function () {
+    var moved = 0;
+    for (var f = 0; f < 4; f++) {
+      var opts = [];
+      mainLand.forEach(function (q) {
+        if (cells[q].owner === f + 1)
+          cells[q].nb.forEach(function (w) {
+            if (!cells[w].owner && !cells[w].sea && opts.indexOf(w) < 0) opts.push(w);
+          });
+      });
+      if (!opts.length) continue;
+      var cp = cells[caps[f]].p,
+        pick = opts[0],
+        ps = 1e9;
+      opts.forEach(function (w) {
+        var v = Math.hypot(cells[w].p[0] - cp[0], cells[w].p[1] - cp[1]) + R() * 30;
+        if (v < ps) {
+          ps = v;
+          pick = w;
+        }
+      });
+      cells[pick].owner = f + 1;
+      moved++;
+    }
+    render();
+    if (!moved) {
+      clearInterval(timer);
+      timer = null;
+      log("The whole island has been claimed.");
+      render();
+      save();
+    }
+  }, 90);
+}
+function pickType() {
+  var m = (NET.lobby && NET.lobby.mt) || "random";
+  if (m !== "random") return m;
+  var q = Math.random();
+  return q < 0.3 ? "ring" : q < 0.6 ? "arch" : "continent";
+}
+function pickSize() {
+  var z = NET.lobby && NET.lobby.ms;
+  return z === "s" || z === "l" ? z : "m";
+}
