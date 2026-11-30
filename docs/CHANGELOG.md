@@ -12,3 +12,13 @@ Map generator, biomes/heartlands, dungeons, units + elites + keywords, sandbox, 
 6. Fight-on/retreat popup placed top-middle of the map.
 7. Spaces now end/clip at the map edge (`MAI=12` inset on `maRect`).
 8. **Master's Order** → pick 1 of top 5 Treasures (10g).
+
+## Playtest bug fixes (branch playtest-bug-fixes)
+1. **Declared battles lock units**: once enemy units share a space, every unit there stays until combat (retreat is via the retreat choice). Clean break and sandbox free-play are exempt.
+2. **Glamor**: buying more units is blocked until you choose a disguise for the last one.
+3. **Map border** is drawn under tokens/effects (it used to cover tokens near the edge); battle dice boxes flip/clamp so they are never cut off at the map edge.
+4. **Popups above animations**: battle summary, retreat popup and the round/retreat/pick bars now sit above every animation layer.
+5. **Transported units** can be dragged off a boat (dragging used to start only for units not aboard).
+6. **Move preview line** starts at the moving token, not the middle of its space.
+7. **Start-up hardening**: an unreadable saved game/card library in the browser no longer kills the menu buttons.
+8. **Online**: a guest whose connection drops mid-game reconnects to its own seat (the host holds it 90 s) instead of being reloaded out; keep-alive pings; guests get the newest 150 log lines per update instead of up to 500.
