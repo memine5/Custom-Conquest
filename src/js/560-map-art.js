@@ -462,12 +462,23 @@ function maFill(c, n, g, sp, pts) {
       g,
     );
 }
+/* the dark map border is drawn UNDER the effects and tokens, so it only frames the edge and never covers a unit */
+function maFrameDown() {
+  var svg = document.getElementById("map"),
+    fr = svg && svg.querySelector(":scope > .maframe"),
+    ref = document.getElementById("pfx");
+  if (!ref || ref.parentNode !== svg) ref = tokG && tokG.parentNode === svg ? tokG : null;
+  if (fr && ref && fr.nextSibling !== ref) svg.insertBefore(fr, ref);
+}
 (function () {
   var r0 = render;
   render = function () {
     var r = r0.apply(this, arguments);
     try {
       maRefreshHomes();
+    } catch (e) {}
+    try {
+      maFrameDown();
     } catch (e) {}
     return r;
   };

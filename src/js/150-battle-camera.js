@@ -332,6 +332,29 @@ function killGhost(at, o, d, tg) {
   }
 }
 
+var MAPEDGE = 12; /* playable-area inset: same value as MAI in the map art */
+/* where the dice boxes for a token go: normally above (dir -1) or below (dir 1) it, but flipped or pulled back so they
+   stay inside the playable map instead of being cut off at the edge */
+function rollBoxPos(tx, ty, dir, rows) {
+  var lo = MAPEDGE + 8,
+    hi = H - MAPEDGE - 8,
+    span = (Math.max(1, rows) - 1) * 15 + 4;
+  function fits(d) {
+    var y = ty + d * (d < 0 ? 39 : 20),
+      far = y + d * (rows > 1 ? (rows - 1) * 15 : 0);
+    return Math.min(y, far) - 8 >= lo && Math.max(y, far) + 4 <= hi;
+  }
+  if (!fits(dir) && fits(-dir)) dir = -dir;
+  var y = ty + dir * (dir < 0 ? 39 : 20);
+  if (!fits(dir)) {
+    /* neither side has room: clamp the whole stack into the map */
+    var top = Math.min(y, y + dir * (rows - 1) * 15) - 8;
+    if (top < lo) y += lo - top;
+    var bot = Math.max(y, y + dir * (rows - 1) * 15) + 4;
+    if (bot > hi) y -= bot - hi;
+  }
+  return { x: Math.max(MAPEDGE + 10, Math.min(W - MAPEDGE - 10, tx)), y: y, dir: dir, span: span };
+}
 function showRolls(at, rs, nf) {
   var svg = document.getElementById("map");
   if (!svg || !rs || !rs.length) return 0;
@@ -348,10 +371,11 @@ function showRolls(at, rs, nf) {
     var kp = k.split("|"),
       tk = tokAt(+kp[2], kp[0], kp[1]);
     if (!tk) return;
-    var dir = +tk.getAttribute("data-dir") || -1,
-      x0 = +tk.getAttribute("data-x"),
-      yb = +tk.getAttribute("data-y") + dir * (dir < 0 ? 39 : 20),
-      list = grp[k].slice(0, 5),
+    var list = grp[k].slice(0, 5),
+      rp = rollBoxPos(+tk.getAttribute("data-x"), +tk.getAttribute("data-y"), +tk.getAttribute("data-dir") || -1, list.length),
+      dir = rp.dir,
+      x0 = rp.x,
+      yb = rp.y,
       w = 15,
       cols = 1;
     list.forEach(function (r, i) {
