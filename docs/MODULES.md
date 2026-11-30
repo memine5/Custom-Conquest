@@ -8,16 +8,16 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 
 | Module | Lines | What it is | Wraps |
 |---|---|---|---|
-| `110-core.js` | 3982 | Core: map generation, units, combat, phases, networking, render, menus |  |
+| `110-core.js` | 3991 | Core: map generation, units, combat, phases, networking, render, menus |  |
 | `120-drag-units.js` | 3 | Drag units to move |  |
-| `130-zoom-pan.js` | 184 | Wheel zoom + drag pan |  |
+| `130-zoom-pan.js` | 189 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 241 | Movement glide | glideFor |
-| `150-battle-camera.js` | 3965 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 3989 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 362 | Win conditions |  |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
 | `190-starting-army.js` | 194 | Starting army |  |
-| `200-sandbox.js` | 3535 | Testing sandbox | render |
+| `200-sandbox.js` | 3636 | Testing sandbox | render |
 | `210-treasure-deck.js` | 466 | Treasure deck |  |
 | `220-blood-deck.js` | 448 | Blood deck effects |  |
 | `230-greed-deck.js` | 543 | Greed deck effects |  |
@@ -25,7 +25,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `250-nature-deck-traps.js` | 623 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 488 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 301 | Premonition window |  |
-| `280-plague-deck.js` | 2120 | Plague deck effects |  |
+| `280-plague-deck.js` | 2121 | Plague deck effects |  |
 | `290-visual-polish-diff.js` | 574 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
@@ -52,8 +52,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `520-stone-deck.js` | 2606 | Stone deck (construction, defences and stone) | loadLib, revertTransforms, maxHp, secretCard, annCard, kw, reachCore, doMove, doPlayFx, fxOpts2 |
 | `530-blood-pentagrams.js` | 141 | Blood pentagrams: a blood-red summoning circle with a pentagram is drawn under every Blood effect (map + codex previews) | mapFx |
 | `540-forge-deck.js` | 2098 | Forge deck (smithing, attachments, treasure and dungeons) | loadLib, purge, drawFor, nextPhase, maxHp, kw, mvOf, cardMod, incomeBase, isUK, fxOpts, doPlayFx, fxOpts2 |
-| `550-illusion-deck.js` | 3493 | Illusion deck (stage magic: phantoms, disguises and mind games) | loadLib, secretCard, annCard, isUK, dealHit0, dealHit, fightRound0, fightRound, applyHits, sacUnits, kw, mvOf, rollSet, revertTransforms, foSweep, def, drawTokens, perform, snapshot, doBuy, fxOpts2, specOf, fxOpts, doPlayFx, applyIntent0, render, showDeckCards, renderLobby, showScreen |
-| `560-map-art.js` | 474 | map art: terrain detail, coast rings, waves, paper texture, compass, frame | renderLobby, render |
+| `550-illusion-deck.js` | 3505 | Illusion deck (stage magic: phantoms, disguises and mind games) | loadLib, secretCard, annCard, isUK, dealHit0, dealHit, fightRound0, fightRound, applyHits, sacUnits, kw, mvOf, rollSet, revertTransforms, foSweep, def, drawTokens, perform, snapshot, doBuy, fxOpts2, specOf, fxOpts, doPlayFx, applyIntent0, render, showDeckCards, renderLobby, showScreen |
+| `560-map-art.js` | 485 | map art: terrain detail, coast rings, waves, paper texture, compass, frame | renderLobby, render |
 | `570-capital-art-v2.js` | 3072 | capital city art v2 (shared with the evolution preview page) | drawTokens, render, commit |
 | `580-pings.js` | 105 | pings: double-click the map to drop a marker everyone sees |  |
 | `590-hand-bar-lock.js` | 205 | hand bar: lock to the tallest card in your deck | renderHandBar, drawCardAnim, hbSmooth |
@@ -68,6 +68,6 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `680-step-moves-traps.js` | 144 | moves step through every space: traps on the route trigger in order | doMove |
 | `690-trap-wait-tokens.js` | 44 | trap effects wait for moving tokens to arrive | watchBattles |
 | `700-combat-prep-strike.js` | 335 | Combat split into Prep and Strike | applyIntent, render, nextPhase, commit, phaseIdle, nextLabel |
-| `710-path-preview.js` | 181 | movement path preview while dragging, and a fading trail for every move | dragMove, dragEnd, startGlides |
+| `710-path-preview.js` | 189 | movement path preview while dragging, and a fading trail for every move | dragMove, dragEnd, startGlides |
 | `720-masters-order.js` | 120 | Master's Order: pick 1 of the top 5 Treasures | applyIntent, snapshot, pickBar |
-| `999-boot.js` | 31 | Boot: init + load saved game (must stay LAST) |  |
+| `999-boot.js` | 63 | Boot: init + load saved game (must stay LAST) |  |

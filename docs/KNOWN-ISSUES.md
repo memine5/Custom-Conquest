@@ -8,3 +8,5 @@
 ## Code health
 - Many core functions are wrapped by reassignment in later modules (`render` ×11, `applyIntent` ×6, `drawTokens`/`loadLib` ×5). Order of wrapping = module filename order; see `docs/MODULES.md`.
 - Browser tests `test/net/t_trap.js` and `t_trap2.js` are intermittent (sometimes time out or fail, sometimes pass), also on the version before the module split. Rerun before investigating; if one keeps failing, check whether it's a real trap bug.
+- **Storm Surge vs large armies** (reported in playtest): could not reproduce. Tried armies of 3-150 units entering next to a Storm-surge castle (Razorwire), fleets next to a Storm-surge warship, in the logic tests and in a real browser with animations; the surge rolls once per surge unit, hits land, no errors. Need: what happened (nothing, an error, a freeze?), which unit had Storm surge, and the army/boat types.
+- **Bountiful Harvest paying too much** (reported in playtest): could not reproduce. The card pays 2g per region where every space is yours, which is stricter than normal income (income also counts shared spaces). Need an example: turn, regions held, gold before/after.
