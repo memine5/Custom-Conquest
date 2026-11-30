@@ -2208,7 +2208,7 @@ function canStep(u) {
     u.left > 0 &&
     !u.dead &&
     u.stuck !== G.turn &&
-    !(xc() && inFight(u)) &&
+    !(!sbFree() && inFight(u) && u.cb !== G.turn) &&
     !(u.bt === G.turn - 1 && wellsAt(u.owner)) &&
     (PH[G.ph] === "Move" || (u.fl === G.turn && (u.flp === undefined || u.flp === G.ph) && !inFight(u)))
   );
@@ -2494,7 +2494,16 @@ function doMove(idm, n, seat) {
   var btc = btCur();
   if (btc && btc.k !== seat) return F[btc.k].name + " is in Bullet time: wait until they end their move.";
   var r = computeReach(idm, seat);
-  if (!r || !(r.dist[n] > 0)) return "That move isn\u2019t possible.";
+  if (!r || !(r.dist[n] > 0)) {
+    if (
+      !sbFree() &&
+      G.units.some(function (u) {
+        return idm[u.id] && u.owner === seat && !u.dead && u.left > 0 && inFight(u) && u.cb !== G.turn;
+      })
+    )
+      return "Units in a battle can\u2019t move away. They can retreat after a combat round.";
+    return "That move isn\u2019t possible.";
+  }
   if (
     PH[G.ph] !== "Move" &&
     (cells[n].dungeon ||
