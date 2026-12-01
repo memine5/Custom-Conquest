@@ -98,3 +98,15 @@
 .upall{margin:0 0 4px 0;font-size:12px}
 .fxtok{filter:drop-shadow(0 0 5px #ffd84a) drop-shadow(0 0 2px #ffd84a)}
 @media (prefers-reduced-motion:no-preference){.fxtok{animation:fxtokpulse 1.1s ease-in-out infinite}@keyframes fxtokpulse{50%{filter:drop-shadow(0 0 9px #ffd84a) drop-shadow(0 0 3px #fff)}}}
+
+/* badge chips in unit lists, summaries, retreat bar */
+.urow .upb{margin-left:3px;white-space:nowrap}
+.bsb{font-size:12px;color:#cbb88f;margin-top:2px}
+#rtbar .rfl{display:block;margin-top:4px;font-size:12px;color:#cbb88f}
+
+/* card seals */
+.seals{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}
+.seal{display:inline-flex;align-items:center;gap:3px;font:700 10px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:3px 7px 3px 4px;border-radius:12px;border:1.5px solid var(--sc,#9c7420);color:var(--sc,#e8d6a0);background:rgba(0,0,0,.35);cursor:help;white-space:nowrap}
+.seal i{font-style:normal;font-size:12px}
+.seal-secret{--sc:#c07bff}.seal-reaction{--sc:#ffd84a}.seal-trap{--sc:#6fe07a}.seal-attach{--sc:#ffb36b}.seal-bonus{--sc:#7fd1ff}.seal-burn{--sc:#ff6a3a}.seal-lasting{--sc:#e0a630}
+.hcard .seals{gap:3px;margin:2px 0}.hcard .seal{font-size:9px;padding:2px 5px 2px 3px;gap:2px}.hcard .seal i{font-size:10px}

@@ -37,6 +37,12 @@ function unitFxList(u) {
       else if (T === w.t + 1) A("☠️", "Poisoned wells", "Can’t move this turn");
     }
   });
+  /* the same badges the unit lists show (copy, attachments, disguise, hidden, aboard, temporary...) */
+  try {
+    unitBadges(u, acting).forEach(function (bd) {
+      A(bd.s || BADGEIC[bd.c] || "\u2022", bd.t, bd.tip || "");
+    });
+  } catch (e) {}
   (G.battles || []).forEach(function (b) {
     if (b.done || b.at !== u.at) return;
     if (b.pre && b.pre[u.id]) A("⚡", "Preemptive strike", "First strike for the next combat round");

@@ -41,3 +41,9 @@ Tests: t78, t79, test/net/t_dragmodes.js, t_bashdeath.js.
 
 ## Card box unit picker (branch unit-pick-ui)
 Choosing a unit for a card is now a list of rows (icon, name, HP, badges for copies, attachments, disguised/hidden/aboard, temporary, elite, can't move) grouped by space, with identical units grouped (x4). Units you may pick glow on the map and can be clicked there; arrow keys + Enter work; Confirm asks you to pick a unit first if none is chosen. Enemy units show only what you can see. No card rules changed. Tests: t80, test/net/t_unitpick.js.
+
+## Unit badges everywhere + card seals (branch badges-and-seals)
+- Unit badges (copy, attachments incl. replica, disguised, hidden, aboard, temporary, elite, can't move) now show in the side/space-popup unit list (special units get their own rows), map hover tips, the battle summary (recorded when a unit falls), the retreat bar, and the battle pick-a-target bar.
+- Card seals: Secret, Reaction, Trap, Attach, Bonus, Destroyed, Lasting, shown on hand cards, the card box, the card library and the codex. Seals come from rules in code (src/js/750-card-seals.js), not card text. Cards in the bonus slot get Bonus + Destroyed.
+- The seal wording ("Played in secret:", "destroyed when played", the hand-size/bonus explanations) is removed from built-in card texts; saved libraries with the unedited old text are upgraded.
+Tests: t81, t82.

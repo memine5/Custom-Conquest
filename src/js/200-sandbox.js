@@ -706,6 +706,8 @@ function codexDraw(B) {
           h.appendChild(mk("b", c.name + ((c.amount || 1) > 1 ? " ×" + c.amount : "")));
           h.appendChild(mk("span", (c.phase || "Any") + " phase", "hpkind"));
           r.appendChild(h);
+          var sr2 = sealRow(c.id, "lib");
+          if (sr2) r.appendChild(sr2);
           r.appendChild(mk("p", c.text || ""));
           if (cardFlav(c)) r.appendChild(mk("p", cardFlav(c), "cxflv"));
           try {
@@ -3422,6 +3424,8 @@ function renderCards() {
     r.appendChild(b);
     r.appendChild(pb);
     if ((c.amount || 1) > 1) r.appendChild(mk("span", "\u00d7" + c.amount, "pb"));
+    var sr1 = sealRow(c.id, "lib");
+    if (sr1) r.appendChild(sr1);
     if (!ds.value && d) {
       var dn = mk("span", d.name, "pb");
       dn.style.borderColor = d.color;

@@ -775,10 +775,23 @@ function pkBar() {
     bar.hidden = true;
     return;
   }
-  var d = def(b.pk.ad);
+  var d = def(b.pk.ad),
+    atk = "";
+  try {
+    /* what the attacking unit carries (only what you are allowed to see of it) */
+    var seen = {};
+    G.units.forEach(function (u) {
+      if (u.at === b.at && u.owner === b.pk.o && u.def === b.pk.ad && !u.dead && !u.cd)
+        unitBadges(u, acting).forEach(function (bd) {
+          seen[bd.t] = 1;
+        });
+    });
+    var bl = Object.keys(seen).slice(0, 3);
+    if (bl.length) atk = " (" + bl.join(", ") + ")";
+  } catch (e) {}
   bar.textContent = ctl(b.pk.o)
-    ? F[b.pk.o].name + ": click the enemy your " + (d ? d.name : b.pk.ad) + " hits"
-    : "Waiting for " + F[b.pk.o].name + " to pick a target for their " + (d ? d.name : b.pk.ad);
+    ? F[b.pk.o].name + ": click the enemy your " + (d ? d.name : b.pk.ad) + atk + " hits"
+    : "Waiting for " + F[b.pk.o].name + " to pick a target for their " + (d ? d.name : b.pk.ad) + atk;
   bar.style.borderColor = (PAL[FC[b.pk.o]] || PAL[0]).c;
   bar.hidden = false;
   document.body.classList.add("inbattle");
@@ -1918,12 +1931,23 @@ function dealHit(x, t, res, amt) {
   }
   var wasO = t.owner,
     wasD = !!(t.dead || t.cd),
+    /* what made this unit special, noted before it dies (attachments leave with it) for the battle summary */
+    bpre = !wasD && !t.dice && t.owner !== 9 ? unitBadges(t, t.owner) : [],
     rv = dealHit0(x, t, res, amt);
   if (hr && (t.dead || t.cd)) hr.k = 1;
   if (!wasD && (t.dead || t.cd) && CTX && (G.battles || []).indexOf(CTX) >= 0) {
     var lo = (CTX.lost = CTX.lost || {}),
       lw = (lo[wasO] = lo[wasO] || {});
     lw[t.def] = (lw[t.def] || 0) + 1;
+    if (bpre.length) {
+      var lb = (CTX.lostB = CTX.lostB || {});
+      (lb[wasO] = lb[wasO] || []).push({
+        d: t.def,
+        b: bpre.map(function (x) {
+          return { c: x.c, t: x.t, s: x.s || "" };
+        }),
+      });
+    }
   }
   return rv;
 }
@@ -2068,6 +2092,7 @@ function settle(b) {
           return o;
         }),
         lost: JSON.parse(JSON.stringify(b.lost || {})),
+        lostB: JSON.parse(JSON.stringify(b.lostB || {})),
         rt: b.rtd || null,
       };
     } catch (e) {}
@@ -2808,6 +2833,12 @@ function rtBar() {
       "rft",
     ),
   );
+  try {
+    var rg = G.units.filter(function (u) {
+      return u.at === RTSEL.at && u.owner === RTSEL.o && !u.dead && !u.cd && !u.on && !hidU(u);
+    });
+    if (rg.length) bar.appendChild(mk("span", "Retreating: " + unitGroupLine(rg, acting), "rfl"));
+  } catch (e) {}
   var cn = mk("button", "Cancel");
   cn.type = "button";
   cn.addEventListener("click", function () {

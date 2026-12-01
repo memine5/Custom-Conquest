@@ -583,6 +583,8 @@ function renderFx0() {
     spec = specOf(fxSt.id);
   var box = mk("div", null, "crd");
   box.appendChild(mk("b", "Play " + c.name));
+  var sr0 = sealRow(fxSt.id, fxSt.src === "th" ? "th" : "h");
+  if (sr0) box.appendChild(sr0);
   box.appendChild(mk("div", c.text));
   var LB = {
     il_u: "Your unit",
@@ -1612,6 +1614,11 @@ window.RealmDebug = function () {
         return fxSt;
       },
       unitBadges: unitBadges,
+      unitFxList: unitFxList,
+      showSum: showSum,
+      unitGroupLine: unitGroupLine,
+      cardSeals: cardSeals,
+      sealClean: sealClean,
       unitLook: unitLook,
       moveSelIds: function () {
         return Object.keys(moveSel)

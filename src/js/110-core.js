@@ -3787,7 +3787,18 @@ function _renderUnits() {
   var groups = [],
     gi = {};
   us.forEach(function (u) {
-    var k = [u.owner, u.def, u.hp, u.on || 0, mv ? u.left : 0].join("|"),
+    var k = [
+        u.owner,
+        u.def,
+        u.hp,
+        u.on || 0,
+        mv ? u.left : 0,
+        unitBadges(u, acting)
+          .map(function (x) {
+            return x.t;
+          })
+          .join(","),
+      ].join("|"),
       g = gi[k];
     if (!g) {
       g = gi[k] = { u0: u, us: [], o: u.owner };
@@ -3828,10 +3839,14 @@ function _renderUnits() {
             ? ""
             : " \u00b7 " + u.hp + "/" + maxHp(u) + " HP") +
         (mv && u.owner === acting ? " \u00b7 " + u.left + " move left" : "") +
-        (u.on ? " \u00b7 aboard" : "") +
         (cp && u.owner !== 9 ? " \u00b7 carrying " + carriedBy(u.id).length + (cp < 99 ? "/" + cp : "") : "");
     var t = mk("span", txt);
     t.style.flex = "1";
+    if (!u.dice)
+      badgeEls(u, acting).forEach(function (be) {
+        t.appendChild(document.createTextNode(" "));
+        t.appendChild(be);
+      });
     if (d && !u.dice) {
       t.tabIndex = 0;
       tipOn(t, d);

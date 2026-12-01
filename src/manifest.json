@@ -84,6 +84,7 @@
    "js/720-masters-order.js",
    "js/730-online-popups.js",
    "js/740-unit-pick.js",
+   "js/750-card-seals.js",
    "js/999-boot.js"
   ]
  },

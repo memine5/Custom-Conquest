@@ -17,7 +17,13 @@ function unitBadges(u, v) {
   try {
     foOn(u).forEach(function (a) {
       var c = cardById(a.c);
-      b.push({ c: "att", t: c ? c.name : "Attachment" });
+      /* a replica copy is lost with its unit: it carries the Destroyed seal's flame */
+      b.push({
+        c: "att",
+        t: (c ? c.name : "Attachment") + (a.d ? " (replica)" : ""),
+        s: a.d ? "\ud83d\udd25" : "",
+        tip: a.d ? "Replica: lost if this unit dies" : "",
+      });
     });
   } catch (e) {}
   if (u.on) {
@@ -28,6 +34,53 @@ function unitBadges(u, v) {
   if (d.elite) b.push({ c: "elite", t: "Elite" });
   if (u.stuck === G.turn) b.push({ c: "stuck", t: "Can’t move this turn" });
   return b;
+}
+/* the small icon in front of each kind of badge (hover tips, summaries) */
+var BADGEIC = {
+  copy: "\ud83d\udc65",
+  hid: "\ud83e\udee5",
+  disg: "\ud83c\udfad",
+  att: "\ud83d\udd17",
+  boat: "\u26f5",
+  temp: "\u23f3",
+  elite: "\u2605",
+  stuck: "\ud83c\udf3f",
+};
+function badgeLabel(bd) {
+  return (bd.s ? bd.s + " " : "") + bd.t;
+}
+/* badge chips for one unit, ready to append (used by every screen that lists units) */
+function badgeEls(u, v) {
+  return unitBadges(u, v).map(function (bd) {
+    var e = mk("span", badgeLabel(bd), "upb up-" + bd.c);
+    e.title = bd.tip || bd.t;
+    return e;
+  });
+}
+/* "Foot Soldier ×3, Fighter (Masterwork Plate, Copy of Fighter)" for a list of units, as the viewer may see them */
+function unitGroupLine(units, v) {
+  var order = [],
+    g = {};
+  units.forEach(function (u) {
+    var l = unitLook(u, v) || {},
+      bt = unitBadges(u, v)
+        .map(function (x) {
+          return x.t;
+        })
+        .join(", "),
+      key = (l.id || u.def) + "|" + bt;
+    if (!g[key]) {
+      g[key] = { n: 0, name: l.name || "Unit", bt: bt };
+      order.push(key);
+    }
+    g[key].n++;
+  });
+  return order
+    .map(function (k) {
+      var e = g[k];
+      return e.name + (e.n > 1 ? " \u00d7" + e.n : "") + (e.bt ? " (" + e.bt + ")" : "");
+    })
+    .join(", ");
 }
 /* one row's worth of text the same units share, so identical units can be grouped */
 function unitSig(u, v) {
@@ -139,7 +192,7 @@ function unitPickBlock(k, kind, spec) {
       var mhp = typeof maxHp === "function" ? maxHp(u0) : u0.hp;
       row.appendChild(mk("span", "❤ " + u0.hp + (mhp && mhp > u0.hp ? "/" + mhp : ""), "uph"));
       unitBadges(u0, k).forEach(function (bd) {
-        row.appendChild(mk("span", bd.t, "upb up-" + bd.c));
+        row.appendChild(mk("span", badgeLabel(bd), "upb up-" + bd.c));
       });
       row.addEventListener("click", function () {
         P[kind] = isC ? chosen.id : u0.id;
