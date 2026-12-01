@@ -32,3 +32,9 @@ All surging units roll together in one burst (like a combat round) instead of on
 - Loading a game into an open room re-seats everyone the same way.
 - Popup for everyone while a player is disconnected (countdown from 90 s, "not waiting any more", "is back") and a "Reconnecting" popup for the player who dropped.
 Tests: t77, test/net/t_rejoin2.js, t_hostsaved.js, t_awaypopup.js.
+
+## Stack shortcuts, dying attackers, stacked ships (branch stack-select-boarding)
+- Unit stacks: right click = one unit (each further click adds one), Shift+click = half, Shift+right click = all but one. Dragging with the same button/Shift moves the same units (the drag preview shows the count). Right-drag no longer opens the browser menu.
+- Combat animation: units that die in the same round still lunge and show their damage before they fade ("bash and die on impact").
+- Boarding: seats of all your ships in a space add up (3 stacked warships = 15); as many as fit board and the rest stay behind; the boarding window shows the real numbers.
+Tests: t78, t79, test/net/t_dragmodes.js, t_bashdeath.js.
