@@ -77,6 +77,11 @@ function drawDeclared() {
       el("path", { d: "M-3.6 3.6 H3.6", stroke: "#ffd877", "stroke-width": 1.6, "stroke-linecap": "round" }, s);
       el("path", { d: "M0 3.6 V8", stroke: "#b07b3a", "stroke-width": 1.8, "stroke-linecap": "round" }, s);
     });
+    el(
+      "path",
+      { class: "dspark", d: "M0 -7 L1.5 -1.5 L7 0 L1.5 1.5 L0 7 L-1.5 1.5 L-7 0 L-1.5 -1.5 Z", fill: "#fff6c8" },
+      ic,
+    );
     if (d.live)
       ic.addEventListener("click", function (ev) {
         ev.stopPropagation();

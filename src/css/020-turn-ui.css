@@ -117,8 +117,10 @@
 @keyframes declPulse{0%,100%{fill-opacity:.05;stroke-opacity:.35}50%{fill-opacity:.2;stroke-opacity:.95}}
 .declic{filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
 .dsw{transform-box:fill-box;transform-origin:50% 50%}
-.dswa{transform:rotate(45deg);animation:dswA 2.4s ease-in-out infinite}
-.dswb{transform:rotate(-45deg);animation:dswB 2.4s ease-in-out infinite}
-@keyframes dswA{0%,55%{transform:rotate(45deg)}68%{transform:rotate(8deg)}78%{transform:rotate(50deg)}84%{transform:rotate(40deg)}92%,100%{transform:rotate(45deg)}}
-@keyframes dswB{0%,55%{transform:rotate(-45deg)}68%{transform:rotate(-8deg)}78%{transform:rotate(-50deg)}84%{transform:rotate(-40deg)}92%,100%{transform:rotate(-45deg)}}
-@media(prefers-reduced-motion:reduce){.declpulse{animation:none;fill-opacity:.12}.dswa,.dswb{animation:none}}
+.dswa{transform:rotate(45deg);animation:dswA 1.2s cubic-bezier(.3,.7,.3,1) both}
+.dswb{transform:rotate(-45deg);animation:dswB 1.2s cubic-bezier(.3,.7,.3,1) both}
+@keyframes dswA{0%{opacity:0;transform:translate(-17px,-13px) rotate(15deg)}35%{opacity:1}58%{opacity:1;transform:translate(1.5px,0) rotate(52deg)}70%{transform:translate(-.5px,0) rotate(41deg)}100%{opacity:1;transform:rotate(45deg)}}
+@keyframes dswB{0%{opacity:0;transform:translate(17px,-13px) rotate(-15deg)}35%{opacity:1}58%{opacity:1;transform:translate(-1.5px,0) rotate(-52deg)}70%{transform:translate(.5px,0) rotate(-41deg)}100%{opacity:1;transform:rotate(-45deg)}}
+.dspark{transform-box:fill-box;transform-origin:50% 50%;opacity:0;animation:dspark 1.2s ease-out both}
+@keyframes dspark{0%,54%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.5)}85%,100%{opacity:0;transform:scale(1.9)}}
+@media(prefers-reduced-motion:reduce){.declpulse{animation:none;fill-opacity:.12}.dswa,.dswb{animation:none}.dspark{display:none}}
