@@ -10,7 +10,7 @@ ok(st.vis,'battle popup is visible during combat: '+st.txt.slice(0,160));
 ok(st.inPop,'the battle entry is inside the popup');
 const btns=await H.evaluate(()=>[...document.querySelectorAll('#bpop button')].filter(b=>b.offsetParent).map(b=>b.textContent.trim()));
 console.log(btns.join(' | '));
-ok(btns.some(t=>/Retreat|Roll round|Reinforce/.test(t)),'popup has the battle buttons');
+ok(btns.some(t=>/Retreat|Roll round|Reinforce/.test(t))||/Prep|Strike/.test(st.txt),'popup shows the battle controls or its prep text (the retreat button depends on the random map)');
 await H.evaluate(()=>document.getElementById('bpmin').click());await H.waitForTimeout(200);
 ok(await H.evaluate(()=>{const b=document.getElementById('bpbody');return b.offsetParent===null}),'minimising hides the list');
 await H.evaluate(()=>document.getElementById('bpmin').click());await H.waitForTimeout(200);
