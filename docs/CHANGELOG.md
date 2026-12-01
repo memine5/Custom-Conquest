@@ -25,3 +25,10 @@ Map generator, biomes/heartlands, dungeons, units + elites + keywords, sandbox, 
 
 ## Storm Surge speed (branch storm-surge-speed)
 All surging units roll together in one burst (like a combat round) instead of one animation each; out-of-battle attacks show at most 6 hits one by one and land the rest together. A 20-castle surge against 150 units went from ~35 s to ~8 s. Tests: test/t76.js, test/net/t_surgespeed.js.
+
+## Rejoin / resume online games (branch online-rejoin)
+- Players can rejoin a game in progress with the same join code: ticket (same browser), then name, otherwise a "Choose your kingdom" list. Open kingdoms only; connected players are never displaced.
+- "Host this game online" (main menu and in-game menu) reopens a saved game or loaded text as a room with its old join code (new code if still in use). Saves and exports carry the room code and who sat where.
+- Loading a game into an open room re-seats everyone the same way.
+- Popup for everyone while a player is disconnected (countdown from 90 s, "not waiting any more", "is back") and a "Reconnecting" popup for the player who dropped.
+Tests: t77, test/net/t_rejoin2.js, t_hostsaved.js, t_awaypopup.js.

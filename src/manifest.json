@@ -82,6 +82,7 @@
    "js/700-combat-prep-strike.js",
    "js/710-path-preview.js",
    "js/720-masters-order.js",
+   "js/730-online-popups.js",
    "js/999-boot.js"
   ]
  },

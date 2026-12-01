@@ -1581,6 +1581,9 @@ window.RealmDebug = function () {
       assistRolls: assistRolls,
       stormSurge: stormSurge,
       rollBoxPos: rollBoxPos,
+      exportGame: exportGame,
+      decodeGame: decodeGame,
+      importGame: importGame,
       animBusy: function () {
         return !!ABUSY || AQ.length > 0;
       },

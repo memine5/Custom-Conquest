@@ -8,7 +8,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 
 | Module | Lines | What it is | Wraps |
 |---|---|---|---|
-| `110-core.js` | 3954 | Core: map generation, units, combat, phases, networking, render, menus |  |
+| `110-core.js` | 3956 | Core: map generation, units, combat, phases, networking, render, menus |  |
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 189 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 241 | Movement glide | glideFor |
@@ -17,7 +17,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
 | `190-starting-army.js` | 194 | Starting army |  |
-| `200-sandbox.js` | 3636 | Testing sandbox | render |
+| `200-sandbox.js` | 3818 | Testing sandbox | render |
 | `210-treasure-deck.js` | 466 | Treasure deck |  |
 | `220-blood-deck.js` | 448 | Blood deck effects |  |
 | `230-greed-deck.js` | 543 | Greed deck effects |  |
@@ -25,7 +25,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `250-nature-deck-traps.js` | 623 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 488 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 301 | Premonition window |  |
-| `280-plague-deck.js` | 2124 | Plague deck effects |  |
+| `280-plague-deck.js` | 2127 | Plague deck effects |  |
 | `290-visual-polish-diff.js` | 574 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
@@ -70,4 +70,5 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `700-combat-prep-strike.js` | 335 | Combat split into Prep and Strike | applyIntent, render, nextPhase, commit, phaseIdle, nextLabel |
 | `710-path-preview.js` | 189 | movement path preview while dragging, and a fading trail for every move | dragMove, dragEnd, startGlides |
 | `720-masters-order.js` | 120 | Master's Order: pick 1 of the top 5 Treasures | applyIntent, snapshot, pickBar |
-| `999-boot.js` | 63 | Boot: init + load saved game (must stay LAST) |  |
+| `730-online-popups.js` | 118 | online popups: "choose your kingdom" for players joining a running game, and the "a player lost connection, waiting for them" notice |  |
+| `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

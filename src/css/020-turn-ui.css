@@ -77,3 +77,11 @@
 #rwbar{position:fixed;left:50%;top:98px;transform:translateX(-50%);z-index:62;background:#160f06;color:#f3e6c0;border:2px solid #ffd84a;border-radius:10px;padding:9px 14px;font:500 14px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.55);max-width:calc(100vw - 32px);text-align:center}#rwbar[hidden]{display:none}#rwbar>b{display:block;font-family:Cinzel,Georgia,serif;color:#ffd877;margin-bottom:6px}#rwbar .rwr{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:4px}#rwbar .rww{color:#cbb88f;font-size:13px}
 /* popups and pick bars always sit above every animation layer (animations are at most 96); only a card being dragged (100) is higher */
 #bsum,#rtpop,#rndbar,#rtbar,#rfbar,#rwbar,#amokbar,#pkbar,#pickbar,#cpop,#cpprompt,#achoice,#ilp,.ilres,#polwin{z-index:98}
+
+/* online popups: lost-connection notice (top-middle, click-through) and the "choose your kingdom" window */
+#awaypop{position:fixed;left:50%;top:98px;transform:translateX(-50%);z-index:98;pointer-events:none;display:flex;flex-direction:column;gap:6px;align-items:center;max-width:calc(100vw - 32px)}#awaypop[hidden]{display:none}
+#awaypop>div{background:#160f06;color:#f3e6c0;border:2px solid #ffd84a;border-radius:10px;padding:8px 14px;font:600 14px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.55);text-align:center}
+#seatpick{position:fixed;left:0;top:0;right:0;bottom:0;z-index:98;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:16px}
+#seatpick .spbox{background:#160f06;color:#f3e6c0;border:2px solid #ffd84a;border-radius:12px;padding:16px 20px;max-width:min(420px,100%);display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#seatpick h3{margin:0;font-family:Cinzel,Georgia,serif;color:#ffd877}#seatpick p{margin:0 0 4px}
+#seatpick .spopt{display:flex;align-items:center;gap:10px;text-align:left;min-height:40px}#seatpick .spsw{width:16px;height:16px;border-radius:50%;border:2px solid #0008;flex:none}

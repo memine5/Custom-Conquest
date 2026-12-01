@@ -1850,6 +1850,8 @@ function save() {
         f: facArr(),
         mt: MT,
         ms: MSZ,
+        room: NET.code || NET.savedRoom || null,
+        known: NET.known || null,
       }),
     );
   } catch (e) {}
