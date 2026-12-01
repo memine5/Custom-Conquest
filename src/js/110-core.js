@@ -2176,10 +2176,19 @@ function allyIntent(k, it) {
   }
   return "Unknown action.";
 }
+/* free seats on ALL of one player's transports in a space, added up (stacked ships carry more together) */
+function seatsAt(w, owner) {
+  return G.units
+    .filter(function (t) {
+      return t.at === w && t.owner === owner && !t.on && !t.dead && kw(t, "transportation");
+    })
+    .reduce(function (sum, t) {
+      return sum + Math.max(0, freeCap(t));
+    }, 0);
+}
+/* can a group step onto the sea space w? yes if there is at least one free seat; as many as fit will board */
 function boardable(w, cnt) {
-  return G.units.some(function (t) {
-    return t.at === w && t.owner === acting && !t.on && !t.dead && kw(t, "transportation") && freeCap(t) >= cnt;
-  });
+  return seatsAt(w, acting) > 0;
 }
 var reachPar = {};
 function computeReach(ids, seat) {
@@ -2508,6 +2517,23 @@ function doMove(idm, n, seat) {
   sl = sl.filter(function (u) {
     return !u.dead;
   });
+  /* boarding: the seats of all your ships in that space add up; units that don't fit stay where they were */
+  var boarders = cells[n].sea
+    ? sl.filter(function (u) {
+        return !u.on && !isSeaU(u) && !kw(u, "flying");
+      })
+    : [];
+  if (boarders.length) {
+    var seats = seatsAt(n, seat);
+    if (seats < 1) return "There are no free seats on a ship at " + cells[n].name + ".";
+    if (seats < boarders.length) {
+      var stay = boarders.slice(seats);
+      sl = sl.filter(function (u) {
+        return stay.indexOf(u) < 0;
+      });
+      log(F[seat].name + ": " + seats + " of " + boarders.length + " boarded; " + stay.length + " stayed behind.");
+    }
+  }
   var tpm =
     sl.length &&
     sl.every(function (u) {
@@ -3920,6 +3946,15 @@ function icon(u) {
   }
   return d && d.icon ? d.icon : "\u2694\ufe0f";
 }
+/* modifier keys of the click that is being handled (set by the token's click / right-click handler) */
+var TOKMOD = null;
+/* how many units of a stack of len a click picks: right = one more than now, Shift = half, Shift+right = all but one;
+   cur is how many are selected now (clicking the same thing again clears it). Plain drags pass cur = -1. */
+function stackCount(len, md, cur) {
+  var n = md.right && md.shift ? Math.max(1, len - 1) : md.shift ? Math.ceil(len / 2) : Math.min(len, Math.max(0, cur) + 1);
+  if (md.shift && cur === n) return 0;
+  return n;
+}
 function tokClick(at, o, did) {
   if (!G || Date.now() - NOCLICK < 400) return;
   if (RTSEL) {
@@ -3939,15 +3974,31 @@ function tokClick(at, o, did) {
       us = G.units.filter(function (u) {
         return u.at === at && u.owner === acting && u.def === did && u.left > 0 && !u.dead;
       });
-    var all =
-      us.length &&
-      us.every(function (u) {
-        return moveSel[u.id];
+    var md = TOKMOD || {};
+    TOKMOD = null;
+    if (md.right || md.shift) {
+      /* right click = one more; Shift = half; Shift + right = all but one (a repeat of the same click clears it) */
+      var cur = us.filter(function (u) {
+          return moveSel[u.id];
+        }).length,
+        want = stackCount(us.length, md, cur);
+      us.forEach(function (u) {
+        delete moveSel[u.id];
       });
-    us.forEach(function (u) {
-      if (all) delete moveSel[u.id];
-      else moveSel[u.id] = true;
-    });
+      us.slice(0, want).forEach(function (u) {
+        moveSel[u.id] = true;
+      });
+    } else {
+      var all =
+        us.length &&
+        us.every(function (u) {
+          return moveSel[u.id];
+        });
+      us.forEach(function (u) {
+        if (all) delete moveSel[u.id];
+        else moveSel[u.id] = true;
+      });
+    }
     showTab("zone");
     render();
     return;

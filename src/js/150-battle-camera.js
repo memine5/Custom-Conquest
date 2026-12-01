@@ -85,8 +85,36 @@ function camBattle(at) {
 function tokAt(at, o, d) {
   return tokG ? tokG.querySelector('[data-tok="' + at + "|" + o + "|" + d + '"]') : null;
 }
+/* A unit that dies this round must still get its own attacks out: its token stays until its last attack has
+   landed ("bash and die on impact"). OUTLEFT counts the attacks each group still has to play in the current stage;
+   KILLWAIT holds removals that are waiting for that. */
+var OUTLEFT = {},
+  KILLWAIT = {};
+function bashKill(at, hit, tg) {
+  var vk = hit.to + "|" + hit.td;
+  if (OUTLEFT[vk] > 0) (KILLWAIT[vk] = KILLWAIT[vk] || []).push({ at: at, o: hit.to, d: hit.td, tg: tg });
+  else killGhost(at, hit.to, hit.td, tg);
+}
+function bashFlush(k) {
+  var L = KILLWAIT[k];
+  if (!L) return;
+  delete KILLWAIT[k];
+  L.forEach(function (w) {
+    try {
+      killGhost(w.at, w.o, w.d, tokAt(w.at, w.o, w.d) || w.tg);
+    } catch (e) {}
+  });
+}
+function bashFlushAll() {
+  Object.keys(KILLWAIT).forEach(bashFlush);
+}
+function outDone(ak) {
+  if (OUTLEFT[ak] > 0) OUTLEFT[ak]--;
+  if (!OUTLEFT[ak]) bashFlush(ak);
+}
 function bash(at, hit, sp) {
   sp = sp || 1;
+  var ak = hit.ao + "|" + hit.ad;
   var a = hit.ph ? null : tokAt(hit.fa !== undefined && hit.fa !== null ? hit.fa : at, hit.ao, hit.ad);
   if (!a && (hit.ph || hit.ic)) {
     var t0 = tokAt(at, hit.to, hit.td),
@@ -118,7 +146,10 @@ function bash(at, hit, sp) {
       );
     })(a);
   }
-  if (!a) return;
+  if (!a) {
+    outDone(ak);
+    return;
+  }
   var ax = +a.getAttribute("data-x"),
     ay = +a.getAttribute("data-y"),
     tg = tokAt(at, hit.to, hit.td),
@@ -228,8 +259,9 @@ function bash(at, hit, sp) {
           if (hl) hl.textContent = "\u2764" + HPV[at][hk].h + "/" + HPV[at][hk].m;
         }
       } catch (e) {}
-      if (hit.k) killGhost(at, hit.to, hit.td, tg);
+      if (hit.k) bashKill(at, hit, tg);
     } catch (e) {}
+    outDone(ak);
   }, BD * 0.5);
 }
 /* out-of-combat hits (event cards etc.): no lunge, no attacker token, no camera - the target just takes the damage */
@@ -600,6 +632,13 @@ function runAnims() {
         }
         var S = stg[si++],
           hs = S.h || [];
+        bashFlushAll();
+        OUTLEFT = {};
+        if (!A.ooc)
+          hs.forEach(function (h) {
+            var k = h.ao + "|" + h.ad;
+            OUTLEFT[k] = (OUTLEFT[k] || 0) + 1;
+          });
         rndBar(stLab(S, A));
         if (si > 1 || !S.nf) clearRolls();
         var rd = 0;
@@ -611,6 +650,7 @@ function runAnims() {
             var bi = 0;
             (function nx() {
               if (bi >= hs.length) {
+                bashFlushAll();
                 setTimeout(stage, si < stg.length && !reduceMo() ? Math.max(150, 500 / spd()) : 0);
                 return;
               }
@@ -646,6 +686,8 @@ function runAnims() {
     (reduceMo() ? 0 : cont ? 150 : 680) + CH,
   );
   function fin() {
+    bashFlushAll();
+    OUTLEFT = {};
     rtRelease(b.at);
     delete GHOST[b.at];
     delete HPV[b.at];
@@ -1341,7 +1383,17 @@ function drawTokens() {
       }
       gi.addEventListener("click", function (ev) {
         ev.stopPropagation();
+        TOKMOD = { shift: ev.shiftKey, right: false };
         tokClick(+at, e.o, e.d);
+        TOKMOD = null;
+      });
+      /* right click on a unit stack picks units instead of opening the browser menu */
+      gi.addEventListener("contextmenu", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        TOKMOD = { shift: ev.shiftKey, right: true };
+        tokClick(+at, e.o, e.d);
+        TOKMOD = null;
       });
       el(
         "circle",

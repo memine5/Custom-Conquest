@@ -1581,6 +1581,13 @@ window.RealmDebug = function () {
       assistRolls: assistRolls,
       stormSurge: stormSurge,
       rollBoxPos: rollBoxPos,
+      moveSelIds: function () {
+        return Object.keys(moveSel)
+          .filter(function (k) {
+            return moveSel[k];
+          })
+          .map(Number);
+      },
       exportGame: exportGame,
       decodeGame: decodeGame,
       importGame: importGame,

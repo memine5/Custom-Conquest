@@ -93,8 +93,14 @@ function cellUnder(ev) {
   }
   return -1;
 }
+var RIGHTDRAG = 0;
+/* no browser menu popping up when a right-drag ends */
+window.addEventListener("contextmenu", function (ev) {
+  if (Date.now() - RIGHTDRAG < 800) ev.preventDefault();
+});
 function tokDown(ev, at, o, d) {
-  if (!G || !moveOn() || o !== acting || (ev.button !== undefined && ev.button > 0) || (fxSt && fxSt.pick)) return;
+  if (!G || !moveOn() || o !== acting || (ev.button !== undefined && ev.button > 2) || ev.button === 1 || (fxSt && fxSt.pick))
+    return;
   var here = G.units.filter(function (u) {
       return u.at === at && u.owner === o && u.def === d && !u.dead && u.left > 0;
     }),
@@ -104,7 +110,16 @@ function tokDown(ev, at, o, d) {
   /* a token made only of units aboard a transporter can be dragged too (that is how they disembark) */
   if (!us.length) us = here;
   if (!us.length) return;
-  DRAG = { sx: ev.clientX, sy: ev.clientY, at: at, o: o, d: d, us: us, on: false };
+  DRAG = {
+    sx: ev.clientX,
+    sy: ev.clientY,
+    at: at,
+    o: o,
+    d: d,
+    us: us,
+    on: false,
+    md: { right: ev.button === 2, shift: !!ev.shiftKey },
+  };
   window.addEventListener("pointermove", dragMove);
   window.addEventListener("pointerup", dragUp);
   window.addEventListener("pointercancel", dragEnd);
@@ -126,7 +141,12 @@ function dragMove(ev) {
         );
       }),
       ids = {};
-    if (
+    if (D.md && (D.md.right || D.md.shift)) {
+      /* the same pick as the matching click: right = one, Shift = half, Shift + right = all but one */
+      D.us.slice(0, stackCount(D.us.length, D.md, -1)).forEach(function (u) {
+        ids[u.id] = true;
+      });
+    } else if (
       sel === D.at &&
       here.length &&
       D.us.some(function (u) {
@@ -155,6 +175,13 @@ function dragMove(ev) {
     gh.style.pointerEvents = "none";
     gh.style.opacity = ".9";
     gh.style.filter = "drop-shadow(0 4px 6px rgba(0,0,0,.7))";
+    /* the preview shows how many units this drag moves */
+    var gl = gh.querySelector("text.lbl"),
+      gn = Object.keys(ids).length;
+    if (gl) {
+      if (gn > 1) gl.textContent = gn + "\u00d7";
+      else if (gl.parentNode) gl.parentNode.removeChild(gl);
+    }
     tokG.parentNode.appendChild(gh);
     D.gh = gh;
     D.x0 = +tk.getAttribute("data-x");
@@ -180,6 +207,7 @@ function dragUp(ev) {
   var D = dragEnd();
   if (!D || !D.on) return;
   NOCLICK = Date.now();
+  if (D.md && D.md.right) RIGHTDRAG = Date.now();
   var n = cellUnder(ev);
   if (n >= 0 && n !== D.at && reach && reach[n] > 0) moveTo(n);
   else {

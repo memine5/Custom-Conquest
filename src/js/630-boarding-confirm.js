@@ -7,27 +7,33 @@ function boardChoice(n, ship, cnt, cb) {
   ov.setAttribute("role", "dialog");
   ov.setAttribute("aria-modal", "true");
   ov.setAttribute("aria-labelledby", "achoice-t");
-  var nm = (def(ship.def) || {}).name || "transport",
-    fc = freeCap(ship),
-    cp = fc + carriedBy(ship.id).length;
+  var ships = G.units.filter(function (t) {
+      return t.at === n && t.owner === acting && !t.on && !t.dead && kw(t, "transportation");
+    }),
+    nm = ships.length > 1 ? "ships" : (def(ship.def) || {}).name || "transport",
+    fc = seatsAt(n, acting),
+    going = Math.min(cnt, fc);
   var bx = mk("div", null, "acbox");
   bx.appendChild(mk("h3", "Board the " + nm + "?"));
   bx.firstChild.id = "achoice-t";
   bx.appendChild(
     mk(
       "p",
-      cnt +
+      going +
         " unit" +
-        (cnt === 1 ? "" : "s") +
+        (going === 1 ? "" : "s") +
         " will climb aboard your " +
         nm +
         " at " +
         cells[n].name +
         " (" +
         fc +
-        " of " +
-        cp +
-        " seats free). They sail wherever it goes and can step off onto any coast next to it.",
+        (fc === 1 ? " seat" : " seats") +
+        " free" +
+        (ships.length > 1 ? " in total" : "") +
+        ")." +
+        (cnt > going ? " The other " + (cnt - going) + " will stay behind." : "") +
+        " They sail wherever it goes and can step off onto any coast next to it.",
       "hint",
     ),
   );
@@ -89,11 +95,9 @@ function boardChoice(n, ship, cnt, cb) {
           return kw(u, "flying");
         })
       ) {
-        var ship = G.units.find(function (t) {
-          return (
-            t.at === n && t.owner === acting && !t.on && !t.dead && kw(t, "transportation") && freeCap(t) >= mv.length
-          );
-        });
+        var ship = seatsAt(n, acting) > 0 ? G.units.find(function (t) {
+          return t.at === n && t.owner === acting && !t.on && !t.dead && kw(t, "transportation") && freeCap(t) > 0;
+        }) : null;
         if (ship) {
           var keep = {};
           Object.keys(moveSel).forEach(function (k) {
