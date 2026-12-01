@@ -3,6 +3,15 @@
 ## Earlier (see docs/GAME-DESIGN.md)
 Map generator, biomes/heartlands, dungeons, units + elites + keywords, sandbox, online P2P, all event decks (Blood, Greed, Nature, Momentum, Fate, Plague, Stars, Stone, Forge, Illusion), Treasure deck, animations, codex previews, capital art evolutions.
 
+## Rules + battle popup (branch rules-battle-popup)
+1. Dungeon artifacts: none while you have an elite, never a second one (max one held).
+2. Seven-League Boots can't go on units with base move 3+ (only that card).
+3. Strength in Numbers capped at 10 extra dice per kingdom per battle.
+4. Reinforce card: "How placing units works" fold-out (castles, airship, citadel, Ambush, limits).
+5. Artifact shown as a sparkle by your gold (top chips + Players totals).
+6. Battles card removed; `#bpop` (src/js/760-battle-popup.js) holds `#battles` + the round-over `#rwbar` on the map; minimisable.
+7. Token keyword icons (src/js/770-token-keywords.js): `KWICON` table (also in unit hover tips); tokens show only given keywords + active effects (max 3 + "+n").
+
 ## Latest session
 1. **Online bug batch (11)**: unit/space select (not reproducible), dungeon rewards (gold/artifacts) fixed, boats/transporters boarding confirmation, finished battles no longer replay on Draw, guest draw/skip (not reproducible), tokens misaligned at combat start, looping event animation with no eligible targets, Reroll not counting itself, phase checkbox hidden in non-sandbox games, tokens leaving the map during combat, homeland colours swapping at game start.
 2. **Run Amok**: player chooses the move; battle starts straight away.

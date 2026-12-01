@@ -1844,7 +1844,8 @@ function rollSet(b, us) {
       var c = inB(b).filter(function (x) {
         return x.owner === u.owner && baseId(x) === "foot";
       }).length;
-      for (i = 0; i < Math.floor(c / 5); i++) push(tHas(u.owner, "sn8") ? 8 : 6);
+      /* capped at 10 extra dice per kingdom in one battle */
+      for (i = 0; i < Math.min(10, Math.floor(c / 5)); i++) push(tHas(u.owner, "sn8") ? 8 : 6);
     }
   });
   us.forEach(function (u) {

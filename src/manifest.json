@@ -85,6 +85,8 @@
    "js/730-online-popups.js",
    "js/740-unit-pick.js",
    "js/750-card-seals.js",
+   "js/760-battle-popup.js",
+   "js/770-token-keywords.js",
    "js/999-boot.js"
   ]
  },

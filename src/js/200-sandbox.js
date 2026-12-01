@@ -508,7 +508,7 @@ var GTERMS = [
   ],
   [
     "Artifact",
-    "Needed, along with 50g, to promote a unit to an elite. Sometimes found in dungeons, or given as starting treasury.",
+    "Needed, along with 50g, to promote a unit to an elite. Sometimes found in dungeons (you can hold only one, and none drop while you have an elite), or given as starting treasury.",
   ],
   ["Auto-resolve", "Fights out every remaining battle automatically. Hit targets are chosen for you."],
   ["Battle", "A fight in a space holding enemy units. Fought in rounds until only one side is left."],

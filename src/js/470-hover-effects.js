@@ -1,5 +1,5 @@
 /* ===== hover: show temporary effects on units and kingdoms ===== */
-function unitFxList(u) {
+function unitFxList(u, noBadges) {
   var o = [],
     f = G.fx || {},
     T = G.turn;
@@ -38,11 +38,12 @@ function unitFxList(u) {
     }
   });
   /* the same badges the unit lists show (copy, attachments, disguise, hidden, aboard, temporary...) */
-  try {
-    unitBadges(u, acting).forEach(function (bd) {
-      A(bd.s || BADGEIC[bd.c] || "\u2022", bd.t, bd.tip || "");
-    });
-  } catch (e) {}
+  if (!noBadges)
+    try {
+      unitBadges(u, acting).forEach(function (bd) {
+        A(bd.s || BADGEIC[bd.c] || "\u2022", bd.t, bd.tip || "");
+      });
+    } catch (e) {}
   (G.battles || []).forEach(function (b) {
     if (b.done || b.at !== u.at) return;
     if (b.pre && b.pre[u.id]) A("⚡", "Preemptive strike", "First strike for the next combat round");

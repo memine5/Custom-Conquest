@@ -1608,6 +1608,10 @@ window.RealmDebug = function () {
       income: income,
       assistRolls: assistRolls,
       stormSurge: stormSurge,
+      dungeons: dungeons,
+      render: render,
+      tEligible: tEligible,
+      tokenKwIcons: tokenKwIcons,
       rollBoxPos: rollBoxPos,
       openFx: openFx,
       fxState: function () {

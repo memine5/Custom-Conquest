@@ -61,6 +61,7 @@ function tEligible(c, d) {
   if (c.k === "mv" || c.k === "fly" || c.k === "amok") {
     if (cas || !(d.move > 0)) return false;
   }
+  if (c.k === "mv" && d.move >= 3) return false;
   if (c.k === "cost" && !((d.cost || 0) > 1)) return false;
   if (c.kw && hasKw(d, c.kw)) return false;
   return true;

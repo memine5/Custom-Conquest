@@ -145,14 +145,9 @@ function rwUI() {
     bar = document.createElement("div");
     bar.id = "rwbar";
     bar.setAttribute("role", "status");
-    document.body.appendChild(bar);
+    /* lives at the top of the battle popup (#bpop) */
+    (document.getElementById("bprw") || document.body).appendChild(bar);
   }
-  try {
-    var mr = (document.getElementById("map") || document.body).getBoundingClientRect();
-    bar.style.left = (mr.left + mr.width / 2).toFixed(0) + "px";
-    bar.style.top = (Math.max(0, mr.top) + 10).toFixed(0) + "px";
-    bar.style.maxWidth = Math.max(240, mr.width - 24).toFixed(0) + "px";
-  } catch (e) {}
   var nd0 = w.need || [],
     mine = nd0.filter(function (o) {
       return ctl(o) && !w.ok[o];

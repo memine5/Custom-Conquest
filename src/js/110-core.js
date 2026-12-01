@@ -1783,9 +1783,8 @@ function render() {
       n +
       " spaces" +
       (nbm ? ", " + nbm + (nbm === 1 ? " region" : " regions") : "") +
-      (G && G.art && G.art[k] ? ", " + G.art[k] + (G.art[k] === 1 ? " artifact" : " artifacts") : "") +
       "</small><b>" +
-      (k && G ? G.gold[k] + "g (+" + income(k) + ")" : "") +
+      (k && G ? G.gold[k] + "g (+" + income(k) + ")" + (G.art && G.art[k] ? " \u2728" : "") : "") +
       "</b>";
     tot.appendChild(r);
   });
@@ -2787,7 +2786,8 @@ function dungeons() {
       gold = dtr ? 0 : (2 + 2 * had) * foDblTake(k),
       art = 0,
       tcard = null;
-    if (G.elites) for (var i = 0; i < had; i++) if (Math.random() * 6 >= 5) art++;
+    /* you can hold one artifact at most, and none while one of your units is an elite */
+    if (G.elites && !G.art[k] && !hasElite(k)) for (var i = 0; i < had && !art; i++) if (Math.random() * 6 >= 5) art++;
     G.gold[k] += gold;
     G.art[k] += art;
     G.dTok[n] = tok + 1;
@@ -3360,6 +3360,12 @@ function renderTurn() {
     c.appendChild(document.createTextNode(G.sandbox ? "∞" : G.gold[k] + "g"));
     var ic = mk("small", "+" + income(k), "inc");
     c.appendChild(ic);
+    if (G.art && G.art[k]) {
+      var ai = mk("span", "\u2728", "art");
+      ai.title = F[k].name + " holds an artifact";
+      c.appendChild(ai);
+      c.title += " \u00b7 holds an artifact";
+    }
     if (G.ready && G.ready[k]) {
       c.classList.add("locked");
       if (!(LOCKSEEN[G.turn + "|" + G.ph] || {})[k]) {
@@ -3414,7 +3420,7 @@ function unitTip(d, anchor) {
   (d.kw || []).forEach(function (k) {
     if (/^durable$/i.test(k.n)) return;
     var p = mk("p", null, "kwl");
-    p.appendChild(mk("b", k.n));
+    p.appendChild(mk("b", (KWICON[k.n.toLowerCase()] ? KWICON[k.n.toLowerCase()] + " " : "") + k.n));
     p.appendChild(mk("span", k.d ? ": " + k.d : ""));
     t.appendChild(p);
   });

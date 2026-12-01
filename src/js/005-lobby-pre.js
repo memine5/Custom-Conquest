@@ -74,7 +74,7 @@
       "1d6",
       2,
       0,
-      ["Sure footed", ["Strength in numbers", "+1d6 for every 5 allied foot soldiers in a battle"]],
+      ["Sure footed", ["Strength in numbers", "+1d6 for every 5 allied foot soldiers in a battle (max 10 dice)"]],
     ],
     [
       "fighter",
@@ -409,7 +409,7 @@
       "Flying",
       "Can move through enemy spaces without starting a fight except when there are enemy flying pieces. Can stop over both land and sea spaces",
     ],
-    ["Strength in numbers", "Add 1d6 to your combat roll for every 5 allied foot soldier in a battle"],
+    ["Strength in numbers", "Add 1d6 to your combat roll for every 5 allied foot soldier in a battle (max 10 dice)"],
     ["Training", "Increase this unit\u2019s attack roll by 1"],
     ["Alert", "Can reinforce declared battles immediately and from outside adjacent spaces"],
     ["First strike", "Rolls damage in the first strike phase, resolving damage before other units"],
