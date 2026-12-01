@@ -25,7 +25,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `250-nature-deck-traps.js` | 623 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 488 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 301 | Premonition window |  |
-| `280-plague-deck.js` | 2134 | Plague deck effects |  |
+| `280-plague-deck.js` | 2166 | Plague deck effects |  |
 | `290-visual-polish-diff.js` | 574 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
@@ -71,4 +71,5 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `710-path-preview.js` | 189 | movement path preview while dragging, and a fading trail for every move | dragMove, dragEnd, startGlides |
 | `720-masters-order.js` | 120 | Master's Order: pick 1 of the top 5 Treasures | applyIntent, snapshot, pickBar |
 | `730-online-popups.js` | 118 | online popups: "choose your kingdom" for players joining a running game, and the "a player lost connection, waiting for them" notice |  |
+| `740-unit-pick.js` | 224 | unit pick list for the card box: rows with icon, HP and badges (copies, attachments, disguises...), grouped by space, and picking a unit by clicking it on the map | tokClick, drawTokens |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

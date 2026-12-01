@@ -85,3 +85,16 @@
 #seatpick .spbox{background:#160f06;color:#f3e6c0;border:2px solid #ffd84a;border-radius:12px;padding:16px 20px;max-width:min(420px,100%);display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
 #seatpick h3{margin:0;font-family:Cinzel,Georgia,serif;color:#ffd877}#seatpick p{margin:0 0 4px}
 #seatpick .spopt{display:flex;align-items:center;gap:10px;text-align:left;min-height:40px}#seatpick .spsw{width:16px;height:16px;border-radius:50%;border:2px solid #0008;flex:none}
+
+/* unit pick list in the card box */
+.upwrap{display:block;margin-top:6px}.uphint{color:#cbb88f;font-size:13px;margin-bottom:4px}
+.upick{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding:2px;border:1px solid #3a2f17;border-radius:8px;background:#0d0b08}
+.uphead{font:600 12px system-ui,sans-serif;color:#9c7420;text-transform:uppercase;letter-spacing:.04em;padding:5px 6px 1px}
+.uprow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;text-align:left;min-height:36px;padding:4px 8px;border:1px solid #3a2f17;border-radius:7px;background:#17130b;color:#f3e6c0;cursor:pointer}
+.uprow:hover,.uprow:focus-visible{border-color:#e0a630;outline:none}.uprow.chosen{border-color:#ffd84a;background:#2c2210;box-shadow:inset 3px 0 0 #ffd84a}
+.upi{font-size:18px}.upn{font-weight:600}.upx{font-style:normal;color:#ffd877}.uph{color:#ff9a8a;font-size:13px}
+.upb{font-size:11px;padding:1px 6px;border-radius:9px;background:#2a2418;border:1px solid #5a4a24;color:#e8d6a0}
+.up-copy{border-color:#7fd1ff;color:#bfe6ff}.up-att{border-color:#ffb36b;color:#ffd9b0}.up-disg,.up-hid{border-color:#c07bff;color:#e0c4ff}.up-boat{border-color:#6fe07a;color:#c4f5c9}.up-temp{border-color:#ff6a3a;color:#ffc2ad}.up-elite{border-color:#ffd84a}.up-stuck{border-color:#888;color:#bbb}
+.upall{margin:0 0 4px 0;font-size:12px}
+.fxtok{filter:drop-shadow(0 0 5px #ffd84a) drop-shadow(0 0 2px #ffd84a)}
+@media (prefers-reduced-motion:no-preference){.fxtok{animation:fxtokpulse 1.1s ease-in-out infinite}@keyframes fxtokpulse{50%{filter:drop-shadow(0 0 9px #ffd84a) drop-shadow(0 0 3px #fff)}}}

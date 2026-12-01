@@ -485,6 +485,7 @@ function fxPickCell(n) {
     return true;
   }
   fxSt.p[kind] = n;
+  if (kind === "usp") fxSt.narrowAt = n;
   fxSt.err = "";
   fxSt.pick = nextPick(specOf(fxSt.id), fxSt.p);
   renderFx();
@@ -549,6 +550,9 @@ function fxOptsBase(k, kind, id, P) {
 function renderFx() {
   renderFx0();
   positionFx();
+  try {
+    unitPickGlow();
+  } catch (e) {}
 }
 function positionFx() {
   var X = document.getElementById("cd-fx");
@@ -647,7 +651,13 @@ function renderFx0() {
     auid: "Unit",
     tcard: "Treasure to steal",
   };
+  fxSt.ukind = null;
+  fxSt.cands = null;
+  fxSt.ukOpen = false;
+  fxSt.ukinds = [];
   spec.forEach(function (kind) {
+    /* the "space with the unit" step is no longer a separate chore: pick the unit itself (list or map) */
+    if (kind === "usp" && spec.some(isUK)) return;
     var lab = document.createElement("label");
     lab.textContent = LB[kind] || kind;
     if (SPACEK.indexOf(kind) >= 0) {
@@ -754,6 +764,14 @@ function renderFx0() {
       });
       lab.appendChild(inp);
     } else {
+      if (UNITK[kind]) {
+        var ul = unitPickBlock(k, kind, spec);
+        if (ul) {
+          lab.appendChild(ul);
+          box.appendChild(lab);
+          return;
+        }
+      }
       if (isUK(kind) && (fxSt.p.usp === undefined || fxSt.p.usp === "")) {
         lab.appendChild(mk("span", " click a space first"));
         box.appendChild(lab);
@@ -793,6 +811,14 @@ function renderFx0() {
     go = mk("button", "Confirm");
   go.type = "button";
   go.addEventListener("click", function () {
+    var miss = (fxSt.ukinds || []).filter(function (q) {
+      return fxSt.p[q] === undefined || fxSt.p[q] === "";
+    })[0];
+    if (miss) {
+      fxSt.err = "Pick a unit first \u2014 click one in the list or on the map.";
+      renderFx();
+      return;
+    }
     var np = nextPick(spec, fxSt.p);
     if (np) {
       fxSt.pick = np;
@@ -1581,6 +1607,12 @@ window.RealmDebug = function () {
       assistRolls: assistRolls,
       stormSurge: stormSurge,
       rollBoxPos: rollBoxPos,
+      openFx: openFx,
+      fxState: function () {
+        return fxSt;
+      },
+      unitBadges: unitBadges,
+      unitLook: unitLook,
       moveSelIds: function () {
         return Object.keys(moveSel)
           .filter(function (k) {

@@ -1,0 +1,32 @@
+// Card box unit picker in a real browser: glowing units, picking by clicking the map, keyboard selection.
+const {setup,toPh}=require('./harness');
+(async()=>{const S=await setup({});const p=S.H;await p.waitForTimeout(800);await toPh(S,'Move',8);
+let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
+const r=await p.evaluate(()=>{const D=window.RealmDebug(),G=D.G,cells=D.cells;
+  const lib=window.RealmCards.get();const ild=lib.decks.find(x=>/illusion/i.test(x.name));D.perform({a:'deck',deck:ild.id});
+  G.sandbox=true;G.units=G.units.filter(u=>u.owner===9||u.def==='castle');
+  const L=n=>!cells[n].sea&&!cells[n].dungeon&&!G.units.some(u=>u.at===n);
+  const free=cells.map((c,i)=>i).filter(L);const A=free[0],B=free[1];
+  const add=(def,at,l)=>{const u={id:G.nid++,def,owner:1,at,hp:def==='foot'?1:3,left:3};G.units.push(u);return u};
+  const w1=add('wizard',A),f1=add('fighter',B),f2=add('fighter',B);
+  G.cards.hand[1]=['illusion-doppelgangers'];window.RealmSim().render();
+  window.RealmDebug().api.openFx(0,'illusion-doppelgangers','');
+  return {A,B,w1:w1.id,f1:f1.id}});
+await p.waitForTimeout(500);
+const glow=await p.evaluate(()=>document.querySelectorAll('.fxtok').length);ok(glow>=2,'pickable units glow on the map ('+glow+')');
+const pt=await p.evaluate(A=>{const t=document.querySelector('[data-tok="'+A+'|1|wizard"]').getBoundingClientRect();return[t.x+t.width/2,t.y+t.height/2]},r.A);
+await p.mouse.click(pt[0],pt[1]);await p.waitForTimeout(400);
+let chosen=await p.evaluate(()=>{const c=document.querySelector('#cd-fx .uprow.chosen');return c?c.textContent:''});
+ok(/Wizard/.test(chosen),'clicking the wizard token on the map chose it: "'+chosen.replace(/\s+/g,' ')+'"');
+// keyboard: focus the first row, arrow down, Enter
+await p.focus('#cd-fx .uprow');await p.keyboard.press('ArrowDown');
+const fo=await p.evaluate(()=>{const a=document.activeElement;return a&&a.classList.contains('uprow')?a.textContent:''});
+ok(fo!==''&&!/Wizard/.test(fo),'arrow down moves to the next row: "'+fo.replace(/\s+/g,' ')+'"');
+await p.keyboard.press('Enter');await p.waitForTimeout(300);
+chosen=await p.evaluate(()=>{const c=document.querySelector('#cd-fx .uprow.chosen');return c?c.textContent:''});
+ok(/Fighter/.test(chosen),'Enter chooses the focused row: "'+chosen.replace(/\s+/g,' ')+'"');
+await p.click('#cd-fx button:has-text("Confirm")');await p.waitForTimeout(500);
+const made=await p.evaluate(()=>window.RealmDebug().G.units.filter(u=>u.ph).length);ok(made===2,'Confirm played the card ('+made+' copies)');
+ok((await p.evaluate(()=>document.querySelectorAll('.fxtok').length))===0,'the glow is gone once the card is played');
+const errs=S.errs.filter(e=>!/Failed to load resource/.test(e));ok(!errs.length,'no page errors '+JSON.stringify(errs.slice(0,3)));
+console.log('fails',fails);await S.b.close();process.exit(fails?1:0)})();

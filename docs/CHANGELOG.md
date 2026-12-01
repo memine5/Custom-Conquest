@@ -38,3 +38,6 @@ Tests: t77, test/net/t_rejoin2.js, t_hostsaved.js, t_awaypopup.js.
 - Combat animation: units that die in the same round still lunge and show their damage before they fade ("bash and die on impact").
 - Boarding: seats of all your ships in a space add up (3 stacked warships = 15); as many as fit board and the rest stay behind; the boarding window shows the real numbers.
 Tests: t78, t79, test/net/t_dragmodes.js, t_bashdeath.js.
+
+## Card box unit picker (branch unit-pick-ui)
+Choosing a unit for a card is now a list of rows (icon, name, HP, badges for copies, attachments, disguised/hidden/aboard, temporary, elite, can't move) grouped by space, with identical units grouped (x4). Units you may pick glow on the map and can be clicked there; arrow keys + Enter work; Confirm asks you to pick a unit first if none is chosen. Enemy units show only what you can see. No card rules changed. Tests: t80, test/net/t_unitpick.js.
