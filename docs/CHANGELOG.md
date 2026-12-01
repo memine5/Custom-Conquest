@@ -7,9 +7,10 @@ Map generator, biomes/heartlands, dungeons, units + elites + keywords, sandbox, 
 1. Dungeon artifacts: none while you have an elite, never a second one (max one held).
 2. Seven-League Boots can't go on units with base move 3+ (only that card).
 3. Strength in Numbers capped at 10 extra dice per kingdom per battle.
-4. Reinforce card: "How placing units works" fold-out (castles, airship, citadel, Ambush, limits).
+4. Reinforce card: short note that with several places to put units you click the space first, then buy.
 5. Artifact shown as a sparkle by your gold (top chips + Players totals).
-6. Battles card removed; `#bpop` (src/js/760-battle-popup.js) holds `#battles` + the round-over `#rwbar` on the map; minimisable.
+6. Battles card removed. (A big popup was tried and reverted.) The small round-over popup `#rwbar` (rwUI) now has Fight on / Retreat / Reinforce; clicking a battle's swords icon opens it for that battle in Prep / sandbox.
+6b. Declared battles (src/js/760-declared-battles.js): clashing-swords icon + pulsing outline from the moment enemies share a space until round 1 is rolled.
 7. Token keyword icons (src/js/770-token-keywords.js): `KWICON` table (also in unit hover tips); tokens show only given keywords + active effects (max 3 + "+n").
 
 ## Latest session

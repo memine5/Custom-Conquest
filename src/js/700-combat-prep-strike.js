@@ -133,11 +133,55 @@ function strikeRun() {
     return a0.apply(this, arguments);
   };
 })();
+/* set when a swords icon is clicked: the same popup opens for that battle (Retreat / Reinforce / dice ...) */
+var RWOPEN = null;
+function rwOpen(at) {
+  RWOPEN = RWOPEN && RWOPEN.at === at ? null : { at: at };
+  rwUI();
+}
+function rwBtn(txt, cls, fn) {
+  var b = mk("button", txt, cls || "");
+  b.type = "button";
+  b.addEventListener("click", fn);
+  return b;
+}
+/* Retreat… and Reinforce buttons for one side of a battle */
+function rwSideBtns(row, b, o, withRetreat) {
+  if (withRetreat && retreatOptions(b, o).length)
+    row.appendChild(
+      rwBtn("🏳️ Retreat…", "", function () {
+        RWOPEN = null;
+        try {
+          camBattle(b.at);
+        } catch (e) {}
+        rtStart(b, o);
+      }),
+    );
+  if (Object.keys(reinfOptions(b, o)).length)
+    row.appendChild(
+      rwBtn("➕ Reinforce", "", function () {
+        RWOPEN = null;
+        rfStart(b, o);
+      }),
+    );
+}
 function rwUI() {
   var bar = document.getElementById("rwbar");
   var w = G && UI && UI.screen === "game" && csOn() && G.rwin ? G.rwin : null,
-    b = w ? bAt(w.at) : null;
-  if (!w || !b || ABUSY || AQ.length || RTSEL) {
+    b = w ? bAt(w.at) : null,
+    ob = null;
+  if (!b && RWOPEN && G && UI && UI.screen === "game") {
+    ob = bAt(RWOPEN.at);
+    if (!ob || ob.done || (PH[G.ph] !== "Combat" && !sbFree())) {
+      RWOPEN = null;
+      ob = null;
+    }
+  }
+  if ((!w || !b) && !ob) {
+    if (bar) bar.hidden = true;
+    return;
+  }
+  if (ABUSY || AQ.length || RTSEL || RSEL) {
     if (bar) bar.hidden = true;
     return;
   }
@@ -145,8 +189,17 @@ function rwUI() {
     bar = document.createElement("div");
     bar.id = "rwbar";
     bar.setAttribute("role", "status");
-    /* lives at the top of the battle popup (#bpop) */
-    (document.getElementById("bprw") || document.body).appendChild(bar);
+    document.body.appendChild(bar);
+  }
+  try {
+    var mr = (document.getElementById("map") || document.body).getBoundingClientRect();
+    bar.style.left = (mr.left + mr.width / 2).toFixed(0) + "px";
+    bar.style.top = (Math.max(0, mr.top) + 10).toFixed(0) + "px";
+    bar.style.maxWidth = Math.max(240, mr.width - 24).toFixed(0) + "px";
+  } catch (e) {}
+  if (ob) {
+    rwOpened(bar, ob);
+    return;
   }
   var nd0 = w.need || [],
     mine = nd0.filter(function (o) {
@@ -155,7 +208,18 @@ function rwUI() {
     wait = nd0.filter(function (o) {
       return !w.ok[o] && !ctl(o);
     }),
-    sig = w.t + "|" + mine.join(",") + "|" + wait.join(",");
+    sig =
+      w.t +
+      "|" +
+      mine.join(",") +
+      "|" +
+      wait.join(",") +
+      "|" +
+      mine
+        .map(function (o) {
+          return Object.keys(reinfOptions(b, o)).length;
+        })
+        .join(",");
   if (bar.dataset.sig === sig && !bar.hidden) return;
   bar.dataset.sig = sig;
   bar.innerHTML = "";
@@ -164,25 +228,16 @@ function rwUI() {
     mine.forEach(function (o) {
       var row = mk("div", null, "rwr");
       if (mine.length > 1 || !multi()) row.appendChild(mk("span", F[o].name + ": ", "rwk"));
-      var r1 = mk("button", "🏳️ Retreat…");
-      r1.type = "button";
-      r1.addEventListener("click", function () {
-        try {
-          camBattle(b.at);
-        } catch (e) {}
-        rtStart(b, o);
-      });
-      var r2 = mk("button", "⚔️ Fight on", "pri");
-      r2.type = "button";
-      r2.addEventListener("click", function () {
-        var e = perform({ a: "rwgo", as: o, at: b.at });
-        if (e) {
-          bmsg = e;
-          render();
-        }
-      });
-      row.appendChild(r2);
-      row.appendChild(r1);
+      row.appendChild(
+        rwBtn("⚔️ Fight on", "pri", function () {
+          var e = perform({ a: "rwgo", as: o, at: b.at });
+          if (e) {
+            bmsg = e;
+            render();
+          }
+        }),
+      );
+      rwSideBtns(row, b, o, true);
       bar.appendChild(row);
     });
   }
@@ -205,6 +260,70 @@ function rwUI() {
   try {
     camBattle(b.at);
   } catch (e) {}
+}
+/* the popup opened from a battle's swords icon: Retreat, Reinforce, dice choice; sandbox free-play adds Roll / Auto-resolve */
+function rwOpened(bar, b) {
+  bar.dataset.sig = "";
+  bar.innerHTML = "";
+  var hd = mk("b", "⚔️ Battle of " + cells[b.at].name);
+  var x = rwBtn("×", "", function () {
+    RWOPEN = null;
+    rwUI();
+  });
+  x.setAttribute("aria-label", "Close");
+  hd.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px";
+  hd.appendChild(x);
+  bar.appendChild(hd);
+  var prep = csOn() && G.cs === "prep",
+    any = false;
+  b.sides.forEach(function (o) {
+    if (o === 9 || !ctl(o)) return;
+    var row = mk("div", null, "rwr");
+    if (b.sides.filter(ctl).length > 1 || !multi()) row.appendChild(mk("span", F[o].name + ": ", "rwk"));
+    rwSideBtns(row, b, o, !!(b.round || prep));
+    pres(b)
+      .filter(function (u) {
+        return u.owner === o && def(u.def) && /\sor\s/i.test(def(u.def).dmg || "");
+      })
+      .forEach(function (u) {
+        row.appendChild(mk("span", icon(u) + " " + def(u.def).name + " dice:", "rww"));
+        def(u.def)
+          .dmg.split(/\s+or\s+/i)
+          .forEach(function (op, i) {
+            var bt = rwBtn(op.trim(), "", function () {
+              perform({ a: "dice", uid: u.id, i: i });
+            });
+            bt.setAttribute("aria-pressed", String((u.dm || 0) === i));
+            row.appendChild(bt);
+          });
+      });
+    if (row.querySelector("button")) {
+      bar.appendChild(row);
+      any = true;
+    }
+  });
+  if (!csOn() && !b.pk) {
+    var r2 = mk("div", null, "rwr"),
+      go = rwBtn(b.round ? "Press the attack (round " + (b.round + 1) + ")" : "Roll round 1", "pri", function () {
+        RWOPEN = null;
+        perform({ a: "fight", at: b.at });
+      });
+    if (xc() && b.xr === G.turn) {
+      go.disabled = true;
+      go.textContent = "Round " + b.round + " fought — the battle continues next turn";
+    }
+    r2.appendChild(go);
+    r2.appendChild(
+      rwBtn("Auto-resolve all battles", "", function () {
+        RWOPEN = null;
+        perform({ a: "auto" });
+      }),
+    );
+    bar.appendChild(r2);
+    any = true;
+  }
+  if (!any) bar.appendChild(mk("span", "Nothing to choose here right now.", "rww"));
+  bar.hidden = false;
 }
 (function () {
   var r0 = render;

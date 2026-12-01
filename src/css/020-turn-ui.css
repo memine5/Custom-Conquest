@@ -110,17 +110,15 @@
 .seal i{font-style:normal;font-size:12px}
 .seal-secret{--sc:#c07bff}.seal-reaction{--sc:#ffd84a}.seal-trap{--sc:#6fe07a}.seal-attach{--sc:#ffb36b}.seal-bonus{--sc:#7fd1ff}.seal-burn{--sc:#ff6a3a}.seal-lasting{--sc:#e0a630}
 .hcard .seals{gap:3px;margin:2px 0}.hcard .seal{font-size:9px;padding:2px 5px 2px 3px;gap:2px}.hcard .seal i{font-size:10px}
-/* battle popup (the old Battles card + the round-over box) */
-#bpop{position:absolute;right:8px;top:8px;width:min(380px,calc(100% - 16px));max-height:calc(100% - 150px);display:flex;flex-direction:column;z-index:61;background:#160f06;border:2px solid #ffd84a;border-radius:10px;color:#f3e6c0;box-shadow:0 4px 18px rgba(0,0,0,.55)}
-#bpop[hidden]{display:none}
-#bpop .bphead{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;font-family:Cinzel,Georgia,serif;color:#ffd877}
-#bpop .bphead button{min-width:30px;padding:0 8px}
-#bpbody{overflow:auto;padding:0 12px 10px;min-height:0}
-#bpop.min #bpbody{display:none}
-#bpop #rwbar{position:static;transform:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;background:transparent;max-width:none;padding:2px 0 8px;margin-bottom:4px;text-align:left}
-#bpop #rwbar>b{font-size:14px}
-#bpop #rwbar .rwr{justify-content:flex-start}
-#bpop .btl:first-child{border-top:0}
-@media(max-width:820px){#bpop{position:fixed;left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:50vh}}
-#spawnhelp{margin-top:8px}#spawnhelp summary{cursor:pointer;color:var(--muted);font-size:.9rem}#spawnhelp ul{margin:6px 0 0 18px;padding:0}#spawnhelp li{margin:3px 0}
+#spawnhelp{margin-top:8px;font-size:.9rem}
 .chip2 .art{font-size:.85rem;margin-left:-2px}
+/* declared battles: clashing swords above the space + soft pulse */
+.declpulse{fill:#ffd877;fill-opacity:.1;stroke:#ffd877;stroke-width:2.4;stroke-linejoin:round;animation:declPulse 2s ease-in-out infinite}
+@keyframes declPulse{0%,100%{fill-opacity:.05;stroke-opacity:.35}50%{fill-opacity:.2;stroke-opacity:.95}}
+.declic{filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
+.dsw{transform-box:fill-box;transform-origin:50% 50%}
+.dswa{transform:rotate(45deg);animation:dswA 2.4s ease-in-out infinite}
+.dswb{transform:rotate(-45deg);animation:dswB 2.4s ease-in-out infinite}
+@keyframes dswA{0%,55%{transform:rotate(45deg)}68%{transform:rotate(8deg)}78%{transform:rotate(50deg)}84%{transform:rotate(40deg)}92%,100%{transform:rotate(45deg)}}
+@keyframes dswB{0%,55%{transform:rotate(-45deg)}68%{transform:rotate(-8deg)}78%{transform:rotate(-50deg)}84%{transform:rotate(-40deg)}92%,100%{transform:rotate(-45deg)}}
+@media(prefers-reduced-motion:reduce){.declpulse{animation:none;fill-opacity:.12}.dswa,.dswb{animation:none}}

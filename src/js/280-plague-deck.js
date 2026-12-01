@@ -1609,6 +1609,8 @@ window.RealmDebug = function () {
       assistRolls: assistRolls,
       stormSurge: stormSurge,
       dungeons: dungeons,
+      declaredBattles: declaredBattles,
+      showScreen: showScreen,
       render: render,
       tEligible: tEligible,
       tokenKwIcons: tokenKwIcons,

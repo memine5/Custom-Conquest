@@ -47,12 +47,11 @@ const hud=d.getElementById('hud');
 ok(/✨/.test(hud.textContent)&&!/✨1/.test(hud.textContent),'hud shows a sparkle (no number) while holding an artifact: '+hud.textContent);
 G().art[1]=0;api.render();
 ok(!/✨/.test(d.getElementById('hud').textContent),'no sparkle without an artifact');
-// ---- 4. explainer
-ok(!!d.querySelector('#buybox #spawnhelp')&&/Ambush/.test(d.getElementById('spawnhelp').textContent)&&/castle/i.test(d.getElementById('spawnhelp').textContent),'Reinforce card has a "How placing units works" fold-out');
+// ---- 4. short note about choosing where units go
+ok(!!d.querySelector('#buybox #spawnhelp')&&/more than one place/i.test(d.getElementById('spawnhelp').textContent)&&/select/i.test(d.getElementById('spawnhelp').textContent),'Reinforce card explains choosing the space when there are several places');
 // ---- 6. battle popup
 ok(!d.getElementById('bsec'),'the Battles card is gone from the Game tab');
-const bp=d.getElementById('bpop');ok(!!bp&&bp.contains(d.getElementById('battles')),'#battles now lives in the battle popup');
-ok(bp.hidden,'popup hidden with no battle');
+ok(!d.getElementById('bpop'),'the big battle popup is gone too');
 // ---- 7. keyword icons
 G().units=G().units.filter(u=>u.owner===9||u.def==='castle');
 const f1=add('fighter',land[3],1),f2=add('fighter',land[3],1);
