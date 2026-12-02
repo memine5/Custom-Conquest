@@ -27,6 +27,7 @@ var CHANGELOG = [
           "Units in a declared battle can't walk away; they retreat after a round instead.",
           "Combat's first step is now called Plan (then Strike).",
           "When a battle starts, tokens wait for the camera to finish zooming in, then glide into their combat lines.",
+          "Nature cards now fall apart into pink petals that sway down when discarded.",
           "Illusory copies pop about a second after combat starts, all at once in a big cloud of smoke, before any dice are rolled.",
           "Each die in the roll boxes has its own shape and outline colour (d4 pink triangle, d6 green square, d8 blue diamond, d10 red diamond, d12 black pentagon, d20 white hexagon), with a count label such as 2 with a d10 icon.",
           "Storm Surge plays as one pulse of water that rolls out from the surging units and sweeps over the target space; all the damage lands as it hits.",

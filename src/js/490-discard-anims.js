@@ -334,129 +334,48 @@ function dcPlay(sn) {
     );
     T += 400;
   } else if (dk === "nature") {
-    T = 1800;
+    /* petal fall: the card blushes pink and comes apart into petals that sway down to the ground */
+    T = 2500;
     A(
       c,
       [
-        { opacity: 1, filter: "none", transform: "none" },
-        { opacity: 1, filter: "none", transform: "none", offset: 0.1 },
-        { opacity: 0, filter: "blur(3px) brightness(1.8)", transform: "scale(.96)", offset: 0.24 },
-        { opacity: 0 },
+        { opacity: 1, filter: "none" },
+        { opacity: 1, filter: "brightness(1.3) saturate(1.3) hue-rotate(-40deg)", offset: 0.35 },
+        { opacity: 0, filter: "brightness(1.6) blur(2px) hue-rotate(-60deg)" },
       ],
-      { duration: T, easing: "linear" },
+      { duration: 900, easing: "ease-in" },
     );
-    var fl0 = E("dsmk", "left:" + W / 2 + "px;top:" + H / 2 + "px;width:" + W * 0.5 + "px;height:" + W * 0.5 + "px");
-    A(
-      fl0,
-      [
-        { transform: "translate(-50%,-50%) scale(.1)", opacity: 0 },
-        { transform: "translate(-50%,-50%) scale(1.6)", opacity: 1, offset: 0.08 },
-        { transform: "translate(-50%,-50%) scale(2.2)", opacity: 0, offset: 0.25 },
-        { opacity: 0 },
-      ],
-      { duration: T, easing: "linear" },
-    );
-    for (var sm = 0; sm < 16; sm++) {
-      var sx2 = rnd(W * 0.05, W * 0.95),
-        sy2 = rnd(H * 0.05, H * 0.95),
-        ss = rnd(W * 0.55, W * 0.95),
-        ad = rnd(0, 0.07),
-        da = rnd(0, 6.283),
-        dd2 = rnd(W * 0.15, W * 0.45),
-        ps = E(
-          "dsmk",
+    var psc = W / 122,
+      pcol = ["#f8bbd0", "#f48fb1", "#fce4ec", "#f06292"];
+    for (var pi2 = 0; pi2 < 36; pi2++) {
+      var px0 = rnd(0, W),
+        py0 = rnd(0, H),
+        sw = rnd(15, 35) * psc,
+        fall = H * 1.35 - py0,
+        pe = E(
+          "dpetal",
           "left:" +
-            sx2.toFixed(0) +
+            px0.toFixed(0) +
             "px;top:" +
-            sy2.toFixed(0) +
+            py0.toFixed(0) +
             "px;width:" +
-            ss.toFixed(0) +
+            (rnd(7, 12) * psc).toFixed(1) +
             "px;height:" +
-            ss.toFixed(0) +
-            "px",
+            (rnd(5, 8) * psc).toFixed(1) +
+            "px;background:" +
+            pcol[pi2 % 4],
         );
       A(
-        ps,
+        pe,
         [
-          { transform: "translate(-50%,-50%) scale(.15)", opacity: 0 },
-          { transform: "translate(-50%,-50%) scale(.15)", opacity: 0, offset: ad, easing: "cubic-bezier(.2,.8,.3,1)" },
-          { transform: "translate(-50%,-50%) scale(.95)", opacity: 0.95, offset: ad + 0.12 },
-          {
-            transform:
-              "translate(calc(-50% + " +
-              (Math.cos(da) * dd2 * 0.3).toFixed(0) +
-              "px),calc(-50% + " +
-              (Math.sin(da) * dd2 * 0.3 - 6).toFixed(0) +
-              "px)) scale(1.1)",
-            opacity: 0.9,
-            offset: 0.45,
-          },
-          {
-            transform:
-              "translate(calc(-50% + " +
-              (Math.cos(da) * dd2).toFixed(0) +
-              "px),calc(-50% + " +
-              (Math.sin(da) * dd2 - H * 0.25).toFixed(0) +
-              "px)) scale(1.7)",
-            opacity: 0,
-          },
+          { transform: "translate(0,0) rotate(0)", opacity: 0 },
+          { transform: "translate(0,0) rotate(0)", opacity: 0, offset: 0.15 },
+          { transform: "translate(0,0) rotate(20deg)", opacity: 1, offset: 0.25 },
+          { transform: "translate(" + sw.toFixed(0) + "px," + (fall * 0.4).toFixed(0) + "px) rotate(160deg)", opacity: 1, offset: 0.5 },
+          { transform: "translate(" + (-sw).toFixed(0) + "px," + (fall * 0.75).toFixed(0) + "px) rotate(300deg)", opacity: 1, offset: 0.75 },
+          { transform: "translate(" + (sw * 0.5).toFixed(0) + "px," + fall.toFixed(0) + "px) rotate(420deg)", opacity: 0 },
         ],
-        { duration: T, easing: "linear" },
-      );
-    }
-    for (var lf = 0; lf < 16; lf++) {
-      var a = rnd(0, 6.283),
-        d = rnd(W * 0.35, W * 0.9),
-        lx = W / 2 + rnd(-W * 0.35, W * 0.35),
-        ly = H / 2 + rnd(-H * 0.35, H * 0.35),
-        r1 = rnd(-200, 200),
-        le = E(
-          "dleaf2",
-          "left:" + lx.toFixed(0) + "px;top:" + ly.toFixed(0) + "px;font-size:" + rnd(13, 21).toFixed(0) + "px",
-          ["🍃", "🍂", "🌿", "🍃"][lf % 4],
-        );
-      A(
-        le,
-        [
-          { transform: "translate(-50%,-50%) scale(.3) rotate(0)", opacity: 0 },
-          { transform: "translate(-50%,-50%) scale(.3) rotate(0)", opacity: 0, offset: 0.06, easing: "ease-out" },
-          {
-            transform:
-              "translate(calc(-50% + " +
-              (Math.cos(a) * d * 0.35).toFixed(0) +
-              "px),calc(-50% + " +
-              (Math.sin(a) * d * 0.35).toFixed(0) +
-              "px)) scale(1) rotate(" +
-              (r1 * 0.5).toFixed(0) +
-              "deg)",
-            opacity: 1,
-            offset: 0.2,
-          },
-          {
-            transform:
-              "translate(calc(-50% + " +
-              (Math.cos(a + 0.8) * d * 0.7).toFixed(0) +
-              "px),calc(-50% + " +
-              (Math.sin(a + 0.8) * d * 0.7 - 10).toFixed(0) +
-              "px)) scale(1) rotate(" +
-              r1.toFixed(0) +
-              "deg)",
-            opacity: 1,
-            offset: 0.55,
-          },
-          {
-            transform:
-              "translate(calc(-50% + " +
-              (Math.cos(a + 1.3) * d).toFixed(0) +
-              "px),calc(-50% + " +
-              (Math.sin(a + 1.3) * d + H * 0.3).toFixed(0) +
-              "px)) scale(.8) rotate(" +
-              (r1 * 1.8).toFixed(0) +
-              "deg)",
-            opacity: 0,
-          },
-        ],
-        { duration: T, easing: "linear" },
+        { duration: 2200, delay: rnd(0, 250), easing: "linear" },
       );
     }
   } else if (dk === "momentum") {

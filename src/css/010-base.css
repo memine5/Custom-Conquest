@@ -619,7 +619,7 @@ summary::after{color:color-mix(in srgb,var(--me) 60%,#fff1cf)}
 .dcard{z-index:2}
 .dknife{position:absolute;line-height:1;font-style:normal;z-index:4;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
 .dpud{position:absolute;border-radius:50%;background:radial-gradient(#9e1a10,#5a0905 70%,rgba(90,9,5,0) 72%);z-index:1}
-.dleaf2{position:absolute;line-height:1;font-style:normal;z-index:4}
+.dpetal{position:absolute;border-radius:80% 0 80% 0;z-index:4;pointer-events:none}.dleaf2{position:absolute;line-height:1;font-style:normal;z-index:4}
 .dmia{position:absolute;border-radius:50%;pointer-events:none;z-index:5}
 .dbl{position:absolute;background:radial-gradient(circle at 35% 35%,#d4372a,#8e1208 70%);z-index:3}
 .dsmk{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.97) 0%,rgba(238,242,238,.85) 38%,rgba(225,230,225,0) 70%);z-index:3;pointer-events:none}
