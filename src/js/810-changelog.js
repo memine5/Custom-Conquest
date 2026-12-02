@@ -18,6 +18,10 @@ var CHANGELOG = [
     title: "Everything since the last merge",
     areas: [
       [
+        "map",
+        ["Clickable glossary words are now underlined as well as bold."],
+      ],
+      [
         "rules",
         [
           "The lobby\u2019s rules and setup dropdowns are now one Customise rules button that opens a Codex-style panel with tabs: Modifiers, Win conditions, Starting army, Treasury, Cards and Catch-up. Every setting is a row with a short explanation, and a dot marks tabs where something differs from the default.",
