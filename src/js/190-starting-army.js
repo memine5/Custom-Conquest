@@ -141,8 +141,6 @@ function renderTreasury() {
       RULES.promoGold +
       "g) promote a unit to its elite version."
     : "Every kingdom starts with this gold. Artifacts need the Elites modifier.";
-  $g("lt-hint").textContent +=
-    " Card options: hand sizes, cards drawn each Draw phase and the opening hand (your deck\u2019s permanent buff card, if it has one, is dealt first and doesn\u2019t use up a starting card).";
   var n = $g("lt-n");
   if (n) n.textContent = gv + "g" + (el && av ? " · " + av + " artifact" + (av === 1 ? "" : "s") : "");
 }

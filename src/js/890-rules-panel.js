@@ -60,8 +60,14 @@ var RPTABS = [
   },
   {
     id: "tre",
-    t: "💰 Treasury & cards",
-    intro: "Starting gold and artifacts, hand sizes, how many cards you draw, and the opening hand.",
+    t: "💰 Treasury",
+    intro: "The gold and artifacts every kingdom starts with.",
+  },
+  {
+    id: "crd",
+    t: "🃏 Cards",
+    intro:
+      "How many event and Treasure cards you can hold, how many you draw each Draw phase, and how many event cards you start with. Your deck\u2019s permanent buff card, if it has one, is dealt first and doesn\u2019t use up a starting card.",
   },
   {
     id: "cu",
@@ -87,9 +93,8 @@ function rpCounts() {
       return (A[k] || 0) !== (A0[k] || 0);
     }).length + (S.spread ? 1 : 0);
   var dflt = { eh: 5, th: 3, ed: 1, td: 1, so: 2 };
-  c.tre =
-    (S.gold != null && +S.gold !== RULES.startGold ? 1 : 0) +
-    (S.elites !== false && S.art > 0 ? 1 : 0) +
+  c.tre = (S.gold != null && +S.gold !== RULES.startGold ? 1 : 0) + (S.elites !== false && S.art > 0 ? 1 : 0);
+  c.crd =
     Object.keys(dflt).filter(function (k) {
       return S[k] != null && +S[k] !== dflt[k];
     }).length +
@@ -166,7 +171,9 @@ function rpInit() {
   });
   mv("tre", "lt-n");
   Array.prototype.slice.call($g("l-tre").children).forEach(function (ch) {
-    if (ch.tagName !== "SUMMARY") pane("tre").appendChild(ch);
+    if (ch.tagName === "SUMMARY") return;
+    var cid = ch.id || (ch.querySelector("input") || {}).id || "";
+    pane(/^lt-(eh|th|ed|td|so|bf)/.test(cid) ? "crd" : "tre").appendChild(ch);
   });
   ["gs-n", "ws-n", "la-n", "lt-n"].forEach(function (n) {
     var e = $g(n);
