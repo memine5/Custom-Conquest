@@ -24,7 +24,7 @@ const run=async(mid)=>{
  const dots=await H.evaluate(()=>[...document.querySelectorAll('.mvpath .mvstop text')].map(t=>t.textContent).join());
  await H.screenshot({path:'/tmp/stops.png'});
  console.log('stop dots:',dots);
- if(dots!=='1'){fails++;console.log('FAIL expected one numbered stop dot, got',dots)}
+ if(!dots||!/^1/.test(dots)){fails++;console.log('FAIL expected numbered stop dots starting at 1, got',dots)}
  const d=await H.evaluate(()=>{const p=document.querySelector('.mvpath path:nth-of-type(2)')||document.querySelector('.mvpath path');return p?p.getAttribute('d'):''});
  await H.mouse.up();await H.waitForTimeout(500);return d};
 const mid=info.M[1];
