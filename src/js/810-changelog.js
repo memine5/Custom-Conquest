@@ -21,10 +21,11 @@ var CHANGELOG = [
         "battle",
         [
           "Declared battles now get a clashing-swords icon above the space and a soft pulsing outline: the swords fly in, clash once and stay crossed until the battle's first round is rolled. Click the icon during Combat to open the battle popup.",
-          "The Battles tab is gone. Fight on / Retreat / Reinforce live in the small round-over popup at the top of the map; during Prep, click a battle's swords icon to open the same popup (it also has the dice choice and, in sandbox free-play, Roll round and Auto-resolve).",
+          "The Battles tab is gone. Fight on / Retreat / Reinforce live in the small round-over popup at the top of the map; during Plan, click a battle's swords icon to open the same popup (it also has the dice choice and, in sandbox free-play, Roll round and Auto-resolve).",
           "Units that die in a round still lunge and show their damage before fading (“bash and die on impact”).",
           "Storm Surge is much faster: all surging units roll in one burst, and big out-of-battle attacks show the first few hits and land the rest together (a 20-castle surge went from about 35 s to 8 s).",
           "Units in a declared battle can't walk away; they retreat after a round instead.",
+          "Combat's first step is now called Plan (then Strike).",
         ],
       ],
       [
@@ -52,6 +53,7 @@ var CHANGELOG = [
         [
           "Captured spaces have a thicker faction-coloured edge with a bright inner line, so owned land stands out.",
           "Sea spaces are smoother: the dark inner edge is gone, so they no longer look stitched together.",
+          "The Move phase has a Plan step (only when someone holds a Move card) before Go: play cards, then sketch moves. In Plan, dragging units draws a dashed path and a transparent copy on the landing space instead of moving; plans stay visible for the whole Move phase as reminders, only you (and allies, unless you hide them with the toggle) see them.",
           "Moves follow the order you drag across spaces (the preview line too), as long as the route is open and short enough; otherwise the shortest route is used.",
           "Units aboard ships are drawn in a small box beside their ship. If you move only some of your ships, the move waits while a panel lets you tick which passengers sail along; press Move here to go (or Cancel).",
           "Keyword icons: every keyword has its own icon. Tokens show small icons for keywords a unit was given (Treasure cards) and for active unit effects.",

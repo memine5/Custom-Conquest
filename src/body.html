@@ -29,7 +29,7 @@
 <details class="card" id="sbox" open hidden><summary class="bsum"><h2>Sandbox tools</h2><span class="car" aria-hidden="true">▾</span></summary><div id="sbox-body"></div></details>
 <section class="card" aria-live="polite"><h2 id="zname">No space selected</h2><p class="hint" id="zinfo">Click a space on the map. Its neighbours are highlighted.</p></section>
 <details class="card" id="buybox" open><summary class="bsum"><h2>Reinforce</h2><span class="bst"><span id="bsumh" class="hint2"></span><span class="car" aria-hidden="true">▾</span></span></summary><div id="buybatch"></div><div class="pick" id="buy"></div><p class="hint" id="bhint" aria-live="polite"></p><p class="hint" id="spawnhelp">Got more than one place to put units (several castles, an airship, an Ambush trap…)? Click the space you want on the map first, then buy: your units appear on the space you selected.</p></details>
-<details class="card" id="iobox"><summary class="bsum"><h2>Save &amp; share</h2><span class="car" aria-hidden="true">▾</span></summary><p class="hint">Copy the whole game as text to keep it, move it to another device, or pick it up later. Online, the host’s export has everything.</p><div class="row" style="margin-top:8px"><button id="io-exp" type="button">📋 Export game as text</button><button id="io-imp" type="button">📥 Load game from text</button></div></details>
+<details class="card" id="iobox"><summary class="bsum"><h2>Save &amp; share</h2><span class="car" aria-hidden="true">▾</span></summary><p class="hint">Copy the whole game as text to keep it, move it to another device, or pick it up later. Online, the host’s export has everything.</p><div class="row" style="margin-top:8px"><button id="io-exp" type="button">📋 Export game as text</button><button id="io-imp" type="button">📥 Load game from text</button></div><p class="hint oldsave" style="margin-top:6px">⚠ Games saved with an older version of the game may not load or may act oddly after updates.</p></details>
 <details class="card" id="tools"><summary>Map editor tools</summary><p class="hint">Give the selected space to a faction by hand.</p><div class="pick" id="pick"></div></details>
 </div>
 <div id="pane-online" role="tabpanel" hidden>
@@ -133,6 +133,7 @@
 <button id="m-cont" type="button" class="big" hidden>Continue saved game</button>
 <button id="m-hostgame" type="button" class="big" hidden>🌐 Host this game online</button>
 <div class="mhelp"><button id="m-load" type="button">📥 Load game from text</button></div>
+<p class="hint2 oldsave" style="text-align:center">⚠ Games saved with an older version of the game may not load or may act oddly after updates.</p>
 <div class="mhelp"><button id="m-codex" type="button">📜 Codex: how to play, glossary, units, decks &amp; treasure</button></div>
 <button id="m-sand" type="button" class="sandbtn" title="A small two-kingdom island with unlimited gold and every card, for trying things out">🧪 Testing sandbox</button>
 <p id="m-msg" class="hint2" aria-live="polite" style="text-align:center;min-height:1.4em"></p>

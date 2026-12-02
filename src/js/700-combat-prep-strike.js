@@ -1,4 +1,4 @@
-/* ===== Combat split into Prep and Strike ===== */
+/* ===== Combat split into Plan and Strike (internally G.cs = "prep" | "strike") ===== */
 function csOn() {
   return !!(G && !sbFree() && PH[G.ph] === "Combat" && (G.cs === "prep" || G.cs === "strike"));
 }
@@ -366,7 +366,7 @@ setInterval(function () {
           G.cs = "prep";
           G.csT = G.turn;
           if ((G.battles || []).length)
-            log("Combat prep: play cards, reinforce or retreat, then lock in to start the Strike.");
+            log("Combat plan: play cards, reinforce or retreat, then lock in to start the Strike.");
         }
       } else {
         G.cs = null;
@@ -423,7 +423,7 @@ var CSNSEEN = null;
       if (G && UI && UI.screen === "game") {
         var on = document.querySelector("#phases .ph.on");
         if (on && csOn()) {
-          on.textContent = "Combat · " + (G.cs === "prep" ? "Prep" : "Strike");
+          on.textContent = "Combat · " + (G.cs === "prep" ? "Plan" : "Strike");
           on.classList.toggle("csprep", G.cs === "prep");
           on.classList.toggle("csstrike", G.cs === "strike");
         }
@@ -431,7 +431,7 @@ var CSNSEEN = null;
         if (phh && csOn())
           phh.textContent =
             G.cs === "prep"
-              ? "Prep: play cards, bring in reinforcements or retreat. Lock in to start the Strike."
+              ? "Plan: play cards, bring in reinforcements or retreat. Lock in to start the Strike."
               : "Strike: battles play out round by round. After each round you can retreat or fight on. Lock in when they’re done.";
         var cn = G.csn || 0;
         if (CSNSEEN === null) CSNSEEN = cn;

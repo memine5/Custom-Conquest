@@ -1208,6 +1208,7 @@ function ioOpen(mode) {
       "hint",
     ),
   );
+  B.appendChild(mk("p", "\u26a0 Games saved with an older version of the game may not load or may act oddly after updates.", "hint oldsave"));
   ta.placeholder = "CCQ1:…";
   B.appendChild(ta);
   var go = mk("button", "Load game", "pri");

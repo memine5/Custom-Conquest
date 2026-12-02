@@ -44,7 +44,7 @@ function readyNudge() {
     RNUDGE.sig = "";
     return;
   }
-  var sig = G.turn + "|" + G.ph + "|" + (G.cs || ""),
+  var sig = G.turn + "|" + G.ph + "|" + (G.cs || "") + "|" + (G.ms || ""),
     now = Date.now();
   if (sig !== RNUDGE.sig) {
     RNUDGE = { sig: sig, at: now, again: 0 };
