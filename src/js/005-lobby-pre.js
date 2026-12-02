@@ -196,6 +196,7 @@
         ["Place pieces", "Can place bought units at castles"],
         "Capturable",
         ["Fortress", "Gives all friendly units in the same space First strike and Training"],
+        "D3",
       ],
     ],
     [
@@ -365,7 +366,7 @@
       "1d20",
       0,
       0,
-      [["Fortress", "Gives all friendly units in the same space the First strike keyword and +1 to their attack roll"]],
+      [["Fortress", "Gives all friendly units in the same space the First strike keyword and +1 to their attack roll"], "D3"],
     ],
   ];
   function seed() {

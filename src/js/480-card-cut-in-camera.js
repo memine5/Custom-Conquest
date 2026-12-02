@@ -1088,7 +1088,7 @@ function btFreeze() {
     cap2: "A gust of wind sweeps through and marks your group: it’s on alert until the end of the turn.",
   };
 
-  P["fate-future-sight"].cap2 = "Dowsing the dungeon reveals its guardians to you alone.";
+  P["fate-future-sight"].cap2 = "From now on every card you draw is chosen: look at the top 3 of your deck, keep 1 and shuffle the rest back.";
   var bt = P["momentum-bullet-time"];
   if (bt) {
     var r0 = bt.run;

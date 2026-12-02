@@ -177,3 +177,12 @@ b.gterm{font:inherit!important;font-weight:700!important;letter-spacing:inherit!
 #artpop .aps{position:absolute;left:50%;top:40%;width:6px;height:6px;border-radius:50%;background:#fff3c4;box-shadow:0 0 8px #ffd877;opacity:0;animation:artSpark 1.4s ease-out both}
 @keyframes artIn{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes artSpark{0%{opacity:0;transform:translate(0,0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(var(--ax),var(--ay)) scale(1.1)}}
+#polwin .pwtime{color:var(--muted);margin:0 0 6px;font-size:.95rem}
+/* Encore: copy of the last played card, mirror sheen and smoke */
+.hcard.encmorph{position:relative;overflow:hidden}
+.hcard .enctag{position:absolute;top:4px;right:6px;font-size:.6rem;letter-spacing:.04em;color:#e9defc;background:rgba(80,60,120,.6);border-radius:8px;padding:0 6px}
+.hcard .encmirror{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,.08) 55%,rgba(255,255,255,0) 80%)}
+.hcard .encsheen{position:absolute;top:-20%;bottom:-20%;left:0;width:45%;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-130%) skewX(-12deg);animation:encSheen .95s ease-out .15s both}
+.hcard .encpuff{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(226,214,240,.95),rgba(150,130,180,.55) 55%,transparent 72%);opacity:0;animation:encPuff 1s ease-out both}
+@keyframes encSheen{to{transform:translateX(330%) skewX(-12deg)}}
+@keyframes encPuff{0%{opacity:0;transform:scale(.3)}25%{opacity:.95}100%{opacity:0;transform:scale(2.2) translateY(-14px)}}

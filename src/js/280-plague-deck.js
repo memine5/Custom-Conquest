@@ -620,6 +620,7 @@ function renderFx0() {
     il_u: "Your unit",
     il_eu: "Enemy unit",
     il_grp: "Your group (space)",
+    il_bg: "Group to banish",
     il_to: "Becomes",
     il_eg: "Enemy group",
     il_pl: "Player",
@@ -658,6 +659,8 @@ function renderFx0() {
     mya: "Your empty space",
     tha: "Their empty space",
     euid: "Enemy unit",
+    bmu: "Enemy units to bribe",
+    tkn: "Units to buy out",
     eat: "Space",
     etype: "Unit type",
     mtype: "Unit",
@@ -736,6 +739,75 @@ function renderFx0() {
         lab.appendChild(skb);
       }
       if (fxSt.pick === kind) fxHl(vv);
+      box.appendChild(lab);
+      return;
+    }
+    if (kind === "bmu" || kind === "tkn") {
+      var mo = fxOpts(k, kind, fxSt.id, fxSt.p),
+        mw2 = mk("div"),
+        sm2 = mk("div", null, "hint"),
+        tk = kind === "tkn";
+      fxSt.p[kind] = tk ? fxSt.p[kind] || {} : fxSt.p[kind] || [];
+      function upd2() {
+        var tot = 0,
+          cnt = 0;
+        mo.forEach(function (x) {
+          if (tk) {
+            var n = +fxSt.p.tkn[x[0]] || 0;
+            tot += n * x[3];
+            cnt += n;
+          } else if (fxSt.p.bmu.indexOf(x[0]) >= 0) {
+            tot += x[2];
+            cnt++;
+          }
+        });
+        sm2.textContent =
+          (cnt || "No") + " unit" + (cnt === 1 ? "" : "s") + " picked \u00b7 total " + tot + "g (you have " + G.gold[k] + "g)" + (tot > G.gold[k] ? " \u2014 not enough" : "");
+      }
+      if (!mo.length) mw2.appendChild(mk("span", "(none available)", "hint"));
+      mo.forEach(function (x) {
+        var rw = mk("div");
+        rw.style.cssText = "display:flex;align-items:center;gap:8px;margin:3px 0";
+        if (tk) {
+          var nm = mk("span", x[1] + " \u00b7 " + x[3] + "g each");
+          nm.style.flex = "1";
+          var ni = document.createElement("input");
+          ni.type = "number";
+          ni.min = 0;
+          ni.max = x[2];
+          ni.style.width = "64px";
+          ni.value = fxSt.p.tkn[x[0]] || 0;
+          ni.setAttribute("aria-label", "How many of " + x[1]);
+          ni.addEventListener("input", function () {
+            var v = Math.max(0, Math.min(x[2], Math.floor(+ni.value || 0)));
+            if (v) fxSt.p.tkn[x[0]] = v;
+            else delete fxSt.p.tkn[x[0]];
+            upd2();
+          });
+          rw.appendChild(nm);
+          rw.appendChild(mk("span", "of " + x[2]));
+          rw.appendChild(ni);
+        } else {
+          var lb2 = document.createElement("label"),
+            cb = document.createElement("input");
+          lb2.style.cssText = "display:flex;align-items:center;gap:6px;flex-direction:row";
+          cb.type = "checkbox";
+          cb.checked = fxSt.p.bmu.indexOf(x[0]) >= 0;
+          cb.addEventListener("change", function () {
+            var ix = fxSt.p.bmu.indexOf(x[0]);
+            if (cb.checked && ix < 0) fxSt.p.bmu.push(x[0]);
+            else if (!cb.checked && ix >= 0) fxSt.p.bmu.splice(ix, 1);
+            upd2();
+          });
+          lb2.appendChild(cb);
+          lb2.appendChild(document.createTextNode(x[1]));
+          rw.appendChild(lb2);
+        }
+        mw2.appendChild(rw);
+      });
+      upd2();
+      mw2.appendChild(sm2);
+      lab.appendChild(mw2);
       box.appendChild(lab);
       return;
     }
@@ -1640,6 +1712,8 @@ window.RealmDebug = function () {
       stormSurge: stormSurge,
       dungeons: dungeons,
       routeVia: routeVia,
+      drawFor: drawFor,
+      clockText: clockText,
       polWin: polWin,
       winRank: winRank,
       ilSmokeScreen: ilSmokeScreen,

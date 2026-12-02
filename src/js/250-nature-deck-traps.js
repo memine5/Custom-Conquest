@@ -180,11 +180,11 @@ function trapIcon(t) {
   for (var k in TRAPT) if (TRAPT[k].t === t) return TRAPT[k].ic;
   return "?";
 }
-function trapHit(t, n, seat, amt) {
+function trapHit(t, n, seat, amt, dm) {
   var fb = { at: n, att: {}, round: 0, log: [], remote: {}, assist: {} },
     src = { id: -1, def: "foot", owner: t.o, at: n, hp: 1, left: 0 },
     rolls = [];
-  for (var i = 0; i < amt; i++) rolls.push({ u: src, r: 6, v: 6, hit: true, o: t.o });
+  for (var i = 0; i < amt; i++) rolls.push({ u: src, r: 6, v: 6, hit: true, o: t.o, dm: dm || 0 });
   var res,
     tic = trapIcon(t.t);
   if (tic === "?") tic = { pandemic: "\ud83e\udda0", tsunami: "\ud83c\udf0a" }[t.t] || "\u26a0\ufe0f";

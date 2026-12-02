@@ -3237,7 +3237,7 @@ function loadLib() {
     LIB.cards.forEach(function (c) {
       if (c.id === "fate-reversal-of-fortune") {
         c.phase = "Any";
-        c.text = "All hidden units are revealed to you for one round";
+        c.text = "All hidden units, including dungeon guardians, are revealed to you for one round";
       }
     });
     LIB.fix8 = 1;
@@ -3634,7 +3634,7 @@ var BDEFS = [
         1,
         "Combat",
         "Bribe",
-        "Spend an enemy unit\u2019s cost to send it out of the battle to an adjacent space its kingdom holds (or an unclaimed one). It can\u2019t rejoin the battle this round",
+        "Spend the cost of any enemy units in battles to send them out to adjacent spaces their kingdom holds (or unclaimed ones). They can\u2019t rejoin the battle this round",
       ],
       [1, "Conquest", "Tribute", "An opponent who lost a battle to you this round pays you 5g."],
       [
@@ -3655,7 +3655,7 @@ var BDEFS = [
         1,
         "Any",
         "Hostile takeover",
-        "Pay 2x that unit\u2019s cost to convert an enemy unit to an allied one (up to 5 units, not elites)",
+        "Pay 2x their cost to convert any enemy units, in any spaces, to allied ones (not elites)",
       ],
       [1, "Any", "Embezzlement", "Steal 5g from the richest other player"],
       [1, "Any", "Interest", "Gain 10% of your current gold"],
@@ -3733,8 +3733,8 @@ var BDEFS = [
       ],
       [1, "Any", "Rewrite", "Pick a unit: every die of its next roll lands on its highest or lowest value"],
       [1, "Draw", "Fated Ground", "Choose an allied space: it can\u2019t be captured until the end of the next round"],
-      [1, "Any", "Reversal of fortune", "All hidden units are revealed to you for one round"],
-      [1, "Any", "Dowsing", "Reveal a dungeon\u2019s guardians only to you"],
+      [1, "Any", "Reversal of fortune", "All hidden units, including dungeon guardians, are revealed to you for one round"],
+      [1, "Any", "Dowsing", "For the rest of the game, whenever you draw an event card, look at the top 3 cards of your deck and pick 1 to draw. Shuffle the others back"],
       [
         1,
         "Move",

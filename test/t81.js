@@ -9,14 +9,14 @@ const lib=w.RealmCards.get();const byId=id=>lib.cards.find(c=>c.id===id);
 // ---------- seals follow the rules
 const S=(id,where)=>api.cardSeals(id,where||'lib').join(',');
 ok(S('stars-celestial-alignment')==='burn,lasting','Celestial Alignment: Destroyed + Lasting ('+S('stars-celestial-alignment')+')');
-ok(S('stone-stone-roads')==='burn','Stone Roads: Destroyed');
+ok(S('stone-stone-roads')==='','Stone Roads: no badges (it is not destroyed any more)');
 ok(S('forge-delver-s-anvil')==='burn,lasting','Delver\'s Anvil: Destroyed + Lasting');
 ok(S('illusion-stunt-double')==='secret'&&S('illusion-sleight-of-hand')==='secret'&&S('stone-unyielding')==='secret','Stunt Double, Sleight of Hand, Unyielding: Secret');
 ok(S('momentum-bullet-time')==='secret','Bullet Time: Secret');
 ok(S('fate-counterspell')==='secret,reaction'&&S('stars-counterspell')==='secret,reaction','both Counterspells: Secret + Reaction');
 ok(S('nature-sinkhole')==='secret,trap','a trap: Secret + Trap ('+S('nature-sinkhole')+')');
 ok(S('forge-masterwork-plate')==='attach'&&S('forge-berserker-greaves')==='attach'&&S('forge-war-standard')==='attach'&&S('forge-champion-s-crown')==='attach','attach cards: Attach');
-ok(S('stars-stargazing')==='lasting'&&S('forge-tempering')==='lasting','Stargazing and Tempering: Lasting');
+ok(S('stars-stargazing')==='burn,lasting'&&S('forge-tempering')==='burn,lasting'&&S('fate-future-sight')==='burn,lasting','Stargazing, Tempering and Dowsing: Lasting + Destroyed');
 ok(S('blood-offering')==='','an ordinary card has no seal');
 // created cards: the bonus slot adds Bonus + Destroyed to whatever sits there
 ok(S('nature-sinkhole','th')==='secret,trap,bonus,burn','a trap in the bonus slot also gets Bonus + Destroyed ('+S('nature-sinkhole','th')+')');
@@ -29,7 +29,7 @@ const T=id=>byId(id).text;
 ok(!/Played in secret/i.test(JSON.stringify(lib.cards.map(c=>c.text))),'no card text says "Played in secret" any more');
 ok(T('stone-unyielding').startsWith('Until the end of the turn, other players’ cards can’t move or take control'),'Unyielding text starts cleanly: '+T('stone-unyielding').slice(0,50));
 ok(T('illusion-stunt-double').startsWith('One of your units becomes hidden'),'Stunt Double starts with a capital');
-ok(!/destroyed when played/i.test(T('stone-stone-roads'))&&T('stone-stone-roads').endsWith('on its bridges'),'Stone Roads: "destroyed when played" removed');
+ok(!/destroyed/i.test(T('stone-stone-roads'))&&T('stone-stone-roads').endsWith('every unit can cross'),'Stone Roads text no longer says destroyed');
 ok(T('forge-delver-s-anvil')==='For the rest of the game, each dungeon you clear also gives you a random attach card','Delver\'s Anvil text: '+T('forge-delver-s-anvil'));
 ok(T('nature-scavenge')==='Add 1 random trap card to your hand (it can come from any deck)','Scavenge text: '+T('nature-scavenge'));
 ok(T('forge-commission')==='Take an attach card from your deck (or discard pile)','Commission text: '+T('forge-commission'));

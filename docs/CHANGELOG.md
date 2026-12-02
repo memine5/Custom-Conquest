@@ -3,6 +3,9 @@
 ## Earlier (see docs/GAME-DESIGN.md)
 Map generator, biomes/heartlands, dungeons, units + elites + keywords, sandbox, online P2P, all event decks (Blood, Greed, Nature, Momentum, Fate, Plague, Stars, Stone, Forge, Illusion), Treasure deck, animations, codex previews, capital art evolutions.
 
+## Card reworks batch (branch more-polish)
+- Dowsing = permanent pick-from-top-3 (`C.dws`, `C.dpk`, src/js/860-dowsing.js); lasting cards destroyed on play (750); reveal-all dungeons (540); Shooting Star 1d4x2dmg (`trapHit` dm); Encore morph (870) + last played card of any deck; Banish any group (`il_bg`); Stone Roads bridges for all (`stBridgeCells`), no destroy, new road art; Pick a Card hand reveal (880, `C.ilpk`); multi Bribe (`bmu`) / Hostile Takeover (`tkn`); castles/forts 3 hp; guardian reveals; game clock (850, `G.pt`).
+
 ## Small batch (branch more-polish)
 - Type-in selection amount (`.selnum`), artifact popup (src/js/840-artifact-fanfare.js, watches `G.dfx`), persistent win screen with `winRank()` (kind of win stored in `G.win.over.kind`), citadel hidden on capitals (`capTokHide`), smoke inside `.mapwrap`, the first part of the deck tagline (before the colon) in collapsed Codex decks.
 

@@ -204,6 +204,12 @@ function polWin(w, why) {
   var p = document.createElement("p");
   p.textContent = why || "";
   box.appendChild(p);
+  if (G && !G.sandbox) {
+    var fin = document.createElement("div");
+    fin.className = "pwtime";
+    fin.textContent = "Finished on turn " + G.turn + (G.pt ? " \u00b7 " + clockText(G.pt) : "");
+    box.appendChild(fin);
+  }
   /* the final standings */
   try {
     var rk = winRank(),

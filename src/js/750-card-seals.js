@@ -24,8 +24,8 @@ var SEALIDS = {
     "momentum-bullet-time",
   ],
   reaction: ["fate-counterspell", "stars-counterspell"],
-  burn: ["stars-celestial-alignment", "stone-stone-roads", "forge-delver-s-anvil"],
-  lasting: ["stars-stargazing", "stars-celestial-alignment", "forge-tempering", "forge-delver-s-anvil"],
+  burn: [],
+  lasting: ["stars-stargazing", "stars-celestial-alignment", "forge-tempering", "forge-delver-s-anvil", "fate-future-sight"],
 };
 /* the seals for a card. where: "h" = in your hand, "th" = in your bonus slot, "lib" = just the card itself.
    A card sitting in the bonus slot gets Bonus + Destroyed even if it is normally an ordinary card. */
@@ -37,7 +37,11 @@ function cardSeals(cid, where) {
   if (typeof TRAPT !== "undefined" && TRAPT[cid]) out.trap = 1;
   if (typeof foIsAtt === "function" && foIsAtt(cid)) out.attach = 1;
   if (SEALIDS.burn.indexOf(cid) >= 0) out.burn = 1;
-  if (SEALIDS.lasting.indexOf(cid) >= 0) out.lasting = 1;
+  /* a card whose effect lasts for the rest of the game is destroyed when played (it would only clog your deck) */
+  if (SEALIDS.lasting.indexOf(cid) >= 0) {
+    out.lasting = 1;
+    out.burn = 1;
+  }
   if (where === "th") {
     out.bonus = 1;
     out.burn = 1;
@@ -140,5 +144,21 @@ var SEALORIG = {};
           if (SEALORIG[c.id] && SEALORIG[c.id].indexOf(c.text) >= 0) c.text = sealClean(c.text);
         });
     } catch (e) {}
+  };
+})();
+
+/* Lasting cards are removed from the game when played: they never reach the discard pile or the reshuffle */
+(function () {
+  var dpf = doPlayFx;
+  doPlayFx = function (k, i, p, src) {
+    var C = ensureCards(),
+      L = src === "th" ? (C.th && C.th[k]) || [] : C.hand[k],
+      id = L[i];
+    var r = dpf.apply(this, arguments);
+    if (!r && id && src !== "th" && SEALIDS.lasting.indexOf(id) >= 0) {
+      var j = C.disc[k].lastIndexOf(id);
+      if (j >= 0) C.disc[k].splice(j, 1);
+    }
+    return r;
   };
 })();

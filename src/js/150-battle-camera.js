@@ -2010,7 +2010,7 @@ function applyHits(b, rolls, only) {
     if (kw(x.u, "draconic wrath") && b.round % 2 === 1) n *= 3;
     if (x.u.def === "fighter" && x.v >= 10 && tHas(x.u.owner, "fcrit")) n *= 2;
     if (x.u.def === "dragon" && x.v >= 12 && tHas(x.u.owner, "dcrit")) n *= 2;
-    var base = kw(x.u, "slashing winds") ? 2 : 1;
+    var base = x.dm || (kw(x.u, "slashing winds") ? 2 : 1);
     for (var i = 0; i < n; i++) {
       var t = pick1(b, x.u, only, false, x.v);
       if (!t) return;

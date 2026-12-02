@@ -42,7 +42,7 @@ BC.illusion = [
     1,
     "Move",
     "Banish",
-    "One of your groups vanishes until the start of the next turn, then reappears in the same space. It can’t be attacked or targeted while it’s gone",
+    "One group of any kingdom (yours or an enemy’s) vanishes until the start of the next turn, then reappears in the same space. It can’t be attacked or targeted while it’s gone",
   ],
   [
     1,
@@ -60,7 +60,7 @@ BC.illusion = [
     3,
     "Any",
     "Encore!",
-    "Play the last Illusion card you played again, with new targets. It follows that card’s phase, and stays secret if that card was secret",
+    "Play the last card you played again, with new targets (in your hand it turns into a copy of that card). It follows that card’s phase, and stays secret if that card was secret",
   ],
   [1, "Any", "Polymorph", "Turn an enemy unit on land into a foot soldier until the end of the turn"],
   [
@@ -73,7 +73,7 @@ BC.illusion = [
     1,
     "Income",
     "Pick a Card",
-    "Pick a player and one of their cards, face down. They then pick one of their own cards: if they picked a different card you steal yours; if it’s the same card you both gain 5g",
+    "Pick a player: their hand is revealed to you and you pick one of their cards. They then pick one of their own cards: if they picked a different card you steal yours (it is destroyed when you use it, and they keep a copy in their discard pile); if it’s the same card you both gain 5g",
   ],
   [
     1,
@@ -772,6 +772,22 @@ function capDecor() {
       });
       return true;
     }
+    if (kind === "il_bg") {
+      /* any group you can see: yours or an enemy's */
+      var seen = {};
+      G.units.forEach(function (u) {
+        if (u.dead || u.cd || u.owner === 9 || u.ph || !ilMobile(u)) return;
+        if (u.owner !== k && hidU(u)) return;
+        var key = u.at + "|" + u.owner;
+        if (seen[key]) return;
+        seen[key] = 1;
+        var n2 = ilGrp(u.owner, u.at).filter(function (x) {
+          return x.owner === k || !hidU(x);
+        }).length;
+        if (n2) o.push([key, (u.owner === k ? "Your" : F[u.owner].name + "\u2019s") + " group at " + cells[u.at].name + " (" + n2 + " unit" + (n2 === 1 ? "" : "s") + ")"]);
+      });
+      return true;
+    }
     if (kind === "il_grp") {
       var sn = {};
       G.units.forEach(function (u) {
@@ -840,7 +856,8 @@ function capDecor() {
     return o2(k, kind, id, P, o);
   };
 })();
-/* Encore! borrows the target and options of the last Illusion card */
+/* Encore! borrows the target and options of the last card you played (reactions and Encore itself can't be copied) */
+var ENCNO = { "illusion-encore": 1, "fate-counterspell": 1, "stars-counterspell": 1 };
 function ilLastOf(k) {
   return (G && G.ilLast && G.ilLast[k]) || "";
 }
@@ -872,7 +889,7 @@ function ilLastOf(k) {
       id = L[i];
     if (id === "illusion-encore") {
       var last = ilLastOf(k);
-      if (!last || !FX[last]) return "You haven’t played an Illusion card to repeat yet.";
+      if (!last || !FX[last]) return "You haven’t played a card to repeat yet.";
       var lc = cardById(last);
       if (lc && lc.phase && lc.phase !== "Any" && lc.phase !== PH[G.ph] && !sbFree())
         return "Encore! repeats " + lc.name + ": play it during the " + lc.phase + " phase.";
@@ -910,7 +927,7 @@ function ilLastOf(k) {
       return r;
     }
     var r2 = dpf(k, i, p, src);
-    if (!r2 && id && id.indexOf("illusion-") === 0) {
+    if (!r2 && id && !ENCNO[id]) {
       G.ilLast = G.ilLast || [0, 0, 0, 0, 0];
       G.ilLast[k] = id;
     }
@@ -995,7 +1012,12 @@ function ilAnswer(k, it) {
         j = h2.indexOf(e.a);
       if (j >= 0) {
         h2.splice(j, 1);
-        G.cards.hand[e.k].push(e.a);
+        /* they keep a copy in their discard pile; the stolen card goes to your bonus slot (destroyed after use) */
+        G.cards.disc[e.q] = G.cards.disc[e.q] || [];
+        G.cards.disc[e.q].push(e.a);
+        G.cards.th = G.cards.th || [[], [], [], [], []];
+        G.cards.th[e.k] = G.cards.th[e.k] || [];
+        G.cards.th[e.k].push(e.a);
         var c = cardById(e.a);
         log(Q + " picked a different card, so " + K + " steals one of their cards.");
         plog(e.k, "You steal " + (c ? c.name : "a card") + " from " + Q + ".");
@@ -1113,15 +1135,31 @@ FX["illusion-levitation"] = function (k, p) {
 };
 FXSPEC["illusion-levitation"] = ["il_grp"];
 FX["illusion-banish"] = function (k, p) {
-  var n = +p.il_grp,
-    g = ilGrp(k, n);
-  if (!g.length) return "Pick a space with your units.";
-  if (battleAt(n)) return "That group is in the middle of a battle.";
+  var pr = String(p.il_bg !== undefined ? p.il_bg : p.il_grp + "|" + k).split("|"),
+    n = +pr[0],
+    q = pr[1] === undefined ? k : +pr[1];
+  if (!cells[n] || !(q >= 1 && q <= 4)) return "Pick a group to banish.";
+  var sv = acting;
+  acting = k;
+  var g;
+  try {
+    g = ilGrp(q, n).filter(function (u) {
+      return q === k || !hidU(u);
+    });
+  } finally {
+    acting = sv;
+  }
+  if (!g.length) return "Pick a group you can see.";
   g.forEach(function (u) {
     carriedBy(u.id).forEach(function (c) {
       if (g.indexOf(c) < 0) g.push(c);
     });
   });
+  if (G.cfxNext) {
+    G.cfxNext.at = [n];
+    G.cfxNext.x = G.cfxNext.x || {};
+    G.cfxNext.x.q = q;
+  }
   G.ilban = G.ilban || [];
   g.forEach(function (u) {
     G.ilban.push({ u: u, at: n, back: G.turn + 1, k: k });
@@ -1129,19 +1167,33 @@ FX["illusion-banish"] = function (k, p) {
   G.units = G.units.filter(function (u) {
     return g.indexOf(u) < 0;
   });
+  /* a banished group leaves any battle it was in */
+  var bt = battleAt(n);
+  if (bt) {
+    var oc = CTX;
+    CTX = bt;
+    try {
+      bt.sides = sidesOf(bt);
+      settle(bt);
+    } catch (e) {}
+    CTX = oc;
+  }
   log(
     F[k].name +
       " banishes " +
+      (q === k ? "" : F[q].name + "\u2019s ") +
       g.length +
       " unit" +
       (g.length === 1 ? "" : "s") +
       " at " +
       cells[n].name +
-      ": they vanish until the start of next turn.",
+      ": they vanish until the start of next turn" +
+      (bt ? ", leaving the battle" : "") +
+      ".",
   );
   return "";
 };
-FXSPEC["illusion-banish"] = ["il_grp"];
+FXSPEC["illusion-banish"] = ["il_bg"];
 FX["illusion-misdirection"] = function (k, p) {
   var s = String(p.il_eg || "").split("|"),
     at = +s[0],
@@ -1188,7 +1240,7 @@ FX["illusion-masquerade"] = function (k, p) {
 };
 FXSPEC["illusion-masquerade"] = ["il_u", "il_to"];
 FX["illusion-encore"] = function (k, p) {
-  return "You haven’t played an Illusion card to repeat yet.";
+  return "You haven’t played a card to repeat yet.";
 };
 FXSPEC["illusion-encore"] = [];
 FX["illusion-polymorph"] = function (k, p) {
@@ -2140,7 +2192,7 @@ function illusionSpecial(fx) {
   if (cid === "illusion-banish")
     each(fx.at, function (p, i, n) {
       var tt = ilHat(L, p[0], p[1] + 10, 0, 1.3, 2400);
-      ilGhost(L, p[0], p[1] - 12, ilIconAt(n, fx.k) === "⚔️" ? "🎩" : ilIconAt(n, fx.k), 0, 1, 0, 18);
+      ilGhost(L, p[0], p[1] - 12, ilIconAt(n, (fx.x && fx.x.q) || fx.k) === "⚔️" ? "🎩" : ilIconAt(n, (fx.x && fx.x.q) || fx.k), 0, 1, 0, 18);
       setTimeout(function () {
         ilPuff(L, p[0], p[1] + 2, 0, 1.4);
       }, tt + 80);
@@ -3265,7 +3317,7 @@ function lobbyTiles() {
       }, 700);
       return 3600;
     },
-    cap2: "The crowd wants more: your last Illusion card plays again.",
+    cap2: "The crowd wants more: Encore turns into your last played card, which plays again.",
   };
   PREVS["illusion-polymorph"] = {
     cells: { A: B, B: R, C: B },
@@ -3379,7 +3431,7 @@ var NEWTXT = {
     "Pick a dungeon: its guardians lose their keywords",
     "Pick a dungeon: its guardians lose their keywords and the dungeon is revealed to you",
   ],
-  "stars-shooting-star": ["Deal 1d4+2 hits against a space"],
+  "stars-shooting-star": ["Deal 1d4 hits of 2 damage against a space"],
   "stars-meteor-shower": ["Deal 1d4 hits to a space and half that amount (rounded down) to each adjacent enemy space"],
   "stars-moonlit-path": ["Teleport a group up to 2 spaces (instantly ends its combat)"],
   "stars-silence": ["Pick a player: they can’t play event cards this turn"],
@@ -3403,7 +3455,7 @@ var NEWTXT = {
   "stars-celestial-alignment": ["Permanently increase your event hand size to 6. This card is destroyed when used"],
   "stone-raise-fortifications": ["Pay 10g: place a Fortification on any friendly space"],
   "stone-stone-roads": [
-    "Connect each castle and Fortification to your capital with roads. Your units moving along them get +1 move and can cross sea spaces over bridges. This card is destroyed after use",
+    "Connect each castle and Fortification to your capital with roads. Your units moving along them get +1 move. Roads stay for the rest of the game, and over sea spaces they are bridges that every unit can cross",
   ],
   "stone-trench-line": [
     "Enemy units must stop when they enter any space next to your castles or Fortifications until the end of the turn",
@@ -3461,7 +3513,7 @@ var NEWTXT = {
   "illusion-masquerade": [
     "One of your units becomes a different unit type of equal or lower cost until the end of the round",
   ],
-  "illusion-encore": ["Play the last Illusion card you used again (in that card’s phase)"],
+  "illusion-encore": ["Play the last card you used again (in that card’s phase)"],
   "illusion-polymorph": ["Transform an enemy unit into a foot soldier until the end of the turn"],
   "illusion-smoke-and-mirrors": [
     "Until the end of the round, all your units look like random unit types to other players",

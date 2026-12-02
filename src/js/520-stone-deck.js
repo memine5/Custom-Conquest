@@ -17,7 +17,7 @@ BC.stone = [
     1,
     "Move",
     "Stone Roads",
-    "Build roads linking each of your castles and Fortifications to your capital. Your units moving along a road get +1 move and can cross sea spaces on its bridges. This card is destroyed when played",
+    "Build roads linking each of your castles and Fortifications to your capital. Your units moving along a road get +1 move. Roads stay for the rest of the game, and over sea spaces they are bridges that every unit can cross",
   ],
   [
     1,
@@ -60,7 +60,7 @@ BC.stone = [
     1,
     "Any",
     "Watchtowers",
-    "Reveal all enemy hidden units and destroy all enemy traps within 2 spaces of your castles and Fortifications",
+    "Reveal all enemy hidden units and destroy all enemy traps within 2 spaces of your castles and Fortifications. Also reveals dungeon guardians in range",
   ],
   [2, "Income", "Toll Gates", "Gain 2g for each castle and Fortification you own"],
   [1, "Any", "Boiling Oil", "Enemy siege engines lose all their keywords until the end of the turn"],
@@ -242,6 +242,19 @@ function stRoadEdges(k) {
   var f = G && G.fx;
   return (f && f.roads && f.roads[k]) || [];
 }
+/* sea spaces that some kingdom's road runs over (bridges) */
+function stBridgeCells() {
+  var o = {},
+    f = G && G.fx;
+  if (f && f.roads)
+    f.roads.forEach(function (E) {
+      (E || []).forEach(function (e) {
+        if (cells[e[0]] && cells[e[0]].sea) o[e[0]] = 1;
+        if (cells[e[1]] && cells[e[1]].sea) o[e[1]] = 1;
+      });
+    });
+  return o;
+}
 function stRoadNb(c, k) {
   var o = [];
   stRoadEdges(k).forEach(function (e) {
@@ -306,6 +319,40 @@ function stRoadNb(c, k) {
           if (cells[z].sea && !fly && !boardable(z, sl.length)) delete r.dist[z];
         });
       }
+      /* road bridges: every unit may walk across the sea spaces any kingdom's roads run over (no +1 move for that) */
+      if (!seaN && !fly) {
+        var BR = stBridgeCells();
+        if (Object.keys(BR).length) {
+          var heroes = sl.every(function (u) {
+              return kw(u, "hero");
+            }),
+            dd = {},
+            qq = [from];
+          dd[from] = 0;
+          for (var bi = 0; bi < qq.length; bi++) {
+            var bc = qq[bi];
+            if (dd[bc] >= mv) continue;
+            if (bc !== from) {
+              if (!cb && enemyAt(bc, 1)) continue;
+              if (trenchStop(bc, k)) continue;
+            }
+            sMvNb(bc, k).forEach(function (w) {
+              if (dd[w] !== undefined) return;
+              var zc = cells[w];
+              if (zc.dungeon && !heroes) return;
+              if (zc.sea && !BR[w]) return;
+              dd[w] = dd[bc] + 1;
+              qq.push(w);
+              if (zc.sea) {
+                if (r.dist[w] === undefined && r.par[w] === undefined) r.par[w] = bc;
+              } else if (r.dist[w] === undefined || r.dist[w] > dd[w]) {
+                r.dist[w] = dd[w];
+                r.par[w] = bc;
+              }
+            });
+          }
+        }
+      }
       if (stOn("dig", k))
         Object.keys(r.dist).forEach(function (z) {
           if (
@@ -338,16 +385,22 @@ function stImm(q, k) {
 }
 function stNegCheck(k, id, p) {
   if (id === "greed-bribe") {
-    var u = unitById(p.euid !== undefined ? p.euid : p.uid);
-    if (u && stImm(u.owner, k)) return { q: u.owner, at: [u.at] };
+    var hit = null;
+    [].concat(p.bmu !== undefined ? p.bmu : p.euid !== undefined ? p.euid : p.uid).forEach(function (i) {
+      var u = unitById(i);
+      if (u && !hit && stImm(u.owner, k)) hit = { q: u.owner, at: [u.at] };
+    });
+    if (hit) return hit;
   }
   if (id === "greed-hostile-takeover") {
-    var at = +p.eat,
-      o = null;
-    G.units.forEach(function (x) {
-      if (x.at === at && !x.dead && stImm(x.owner, k)) o = x.owner;
+    var tk = null;
+    Object.keys(p.tkn || {}).forEach(function (key) {
+      var at = +key.split("|")[0];
+      G.units.forEach(function (x) {
+        if (!tk && x.at === at && !x.dead && stImm(x.owner, k)) tk = { q: x.owner, at: [at] };
+      });
     });
-    if (o) return { q: o, at: [at] };
+    if (tk) return tk;
   }
   if (id === "fate-unravel") {
     var a2 = +p.uat,
@@ -384,12 +437,7 @@ function stNegCheck(k, id, p) {
         return "";
       }
     }
-    var r = dpf(k, i, p, src);
-    if (!r && id === "stone-stone-roads" && src !== "th") {
-      var j = C.disc[k].lastIndexOf(id);
-      if (j >= 0) C.disc[k].splice(j, 1);
-    }
-    return r;
+    return dpf(k, i, p, src);
   };
 })();
 
@@ -510,7 +558,7 @@ FX["stone-stone-roads"] = function (k, p) {
       (src.length === 1 ? "" : "s") +
       " to their capital" +
       (br ? " (with bridges over the sea)" : "") +
-      ". The card is destroyed.",
+      ".",
   );
   return "";
 };
@@ -663,6 +711,12 @@ FX["stone-watchtowers"] = function (k, p) {
     if (!u.dead && u.owner !== k && area[u.at] && u.hid) {
       u.hid = false;
       nu++;
+    }
+  });
+  G.units.forEach(function (u) {
+    if (!u.dead && u.owner === 9 && u.def === "guardian" && area[u.at]) {
+      u.seen = u.seen || [];
+      if (u.seen.indexOf(k) < 0) u.seen.push(k);
     }
   });
   var before = (G.traps || []).length;
@@ -888,7 +942,22 @@ function stBlocks(L, x, y, dl, sc, col) {
   sRm(g, dl + k * 130 + 2700);
   return g;
 }
-function stRoad(L, path, dl, perm) {
+/* one stretch of road: a white outline, a black road and a streak in the kingdom colour down the middle;
+   over the sea a plank bridge deck is drawn underneath */
+function stRoadSeg(g, a, b, bridge, col) {
+  var parts = [];
+  if (bridge) {
+    parts.push(sLine(g, a, b, "#4a3320", 16, 0.95));
+    var pl = sLine(g, a, b, "#a97c4a", 14, 1);
+    pl.setAttribute("stroke-dasharray", "2.4 2.4");
+    parts.push(pl);
+  }
+  parts.push(sLine(g, a, b, "#ffffff", 9.6, 0.97));
+  parts.push(sLine(g, a, b, "#101010", 7, 1));
+  parts.push(sLine(g, a, b, col || "#ffd877", 2.6, 1));
+  return parts;
+}
+function stRoad(L, path, dl, perm, col) {
   var segs = [];
   for (var i = 0; i + 1 < path.length; i++) {
     var a = cells[path[i]],
@@ -898,18 +967,10 @@ function stRoad(L, path, dl, perm) {
   }
   var g = mfx(L, "g", {});
   segs.forEach(function (s, i) {
-    var bridge = s[2],
-      w = bridge ? 3.6 : 2.4,
-      ln = sLine(g, s[0], s[1], bridge ? "#8b5e34" : "#b49a72", w, 0.95);
-    var d = Math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]);
-    if (bridge) {
-      var pl = sLine(g, s[0], s[1], "#d8b48a", w * 0.7, 1);
-      pl.setAttribute("stroke-dasharray", "1 1.6");
-    } else {
-      ln.setAttribute("stroke-dasharray", "2.4 1.6");
-    }
+    var parts = stRoadSeg(g, s[0], s[1], s[2], col),
+      d = Math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]);
     if (!perm) {
-      [ln].forEach(function (e) {
+      parts.forEach(function (e) {
         var da = e.getAttribute("stroke-dasharray");
         e.setAttribute("stroke-dasharray", d);
         sAn(e, [{ strokeDashoffset: d }, { strokeDashoffset: 0 }], {
@@ -920,6 +981,7 @@ function stRoad(L, path, dl, perm) {
         setTimeout(
           function () {
             if (da) e.setAttribute("stroke-dasharray", da);
+            else e.removeAttribute("stroke-dasharray");
           },
           (dl || 0) + i * 260 + 430,
         );
@@ -1443,7 +1505,7 @@ function stoneSpecial(fx) {
           return !fogged(n);
         })
       )
-        stRoad(L, pt, i * 200);
+        stRoad(L, pt, i * 200, false, kc);
     });
   if (cid === "stone-trench-line")
     stCasCells(fx.k)
@@ -1572,14 +1634,7 @@ function stonePers(L, W, f) {
         var g = mfx(L, "g", { class: "proad" });
         E.forEach(function (e) {
           if (fogged(e[0]) && fogged(e[1])) return;
-          var a = cells[e[0]].p,
-            b = cells[e[1]].p,
-            br = cells[e[0]].sea || cells[e[1]].sea;
-          var ln = sLine(g, a, b, br ? "#8b5e34" : "#b49a72", br ? 3.2 : 2.1, 0.7);
-          if (br) {
-            var pl = sLine(g, a, b, "#d8b48a", 2.2, 0.9);
-            pl.setAttribute("stroke-dasharray", "1 1.6");
-          } else ln.setAttribute("stroke-dasharray", "2.4 1.6");
+          stRoadSeg(g, cells[e[0]].p, cells[e[1]].p, cells[e[0]].sea || cells[e[1]].sea, (PAL[FC[k]] || PAL[0]).c);
         });
         return g;
       });
@@ -2377,17 +2432,15 @@ function stoneMapBurst(g, x, y, anim) {
           [Bc, A, 1],
         ];
       segs.forEach(function (s, i) {
-        var ln = sLine(g, s[0], s[1], "#8b5e34", 3.6, 0.95),
-          d = Math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]);
-        ln.setAttribute("stroke-dasharray", d);
-        ln.animate([{ strokeDashoffset: d }, { strokeDashoffset: 0 }], {
-          duration: 500,
-          delay: 200 + i * 500,
-          fill: "both",
+        var d = Math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]);
+        stRoadSeg(g, s[0], s[1], true, "#7fd1ff").forEach(function (ln) {
+          ln.setAttribute("stroke-dasharray", d);
+          ln.animate([{ strokeDashoffset: d }, { strokeDashoffset: 0 }], {
+            duration: 500,
+            delay: 200 + i * 500,
+            fill: "both",
+          });
         });
-        var pl = sLine(g, s[0], s[1], "#d8b48a", 2.4, 1);
-        pl.setAttribute("stroke-dasharray", "1 1.6");
-        pl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 700 + i * 500, fill: "both" });
       });
       var t = tk(S, [C[0] - 12, C[1] + 8], "🐴", "2×", B);
       pvMove(S, t, [C[0] - 12, C[1] + 8], [A[0] + 10, A[1] + 8], 1100, 1500);

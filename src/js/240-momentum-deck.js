@@ -44,6 +44,26 @@ function pickBar(k) {
         return { a: "spick", j: j };
       },
     };
+  else if (on && C.ilpk && C.ilpk[k])
+    P = {
+      t: "\ud83c\udccf Pick a Card",
+      s: F[C.ilpk[k].q].name + "\u2019s hand: pick one. If they pick a different card, you steal yours",
+      ids: C.ilpk[k].ids,
+      btn: "Pick",
+      act: function (j) {
+        return { a: "ilpickcard", j: j };
+      },
+    };
+  else if (on && C.dpk && C.dpk[k])
+    P = {
+      t: "🔮 Dowsing",
+      s: "Pick 1 of your top cards to draw (the rest are shuffled back)",
+      ids: C.dpk[k].ids,
+      btn: "Draw",
+      act: function (j) {
+        return { a: "dowsepick", j: j };
+      },
+    };
   else if (on && C.omen && C.omen[k])
     P = {
       t: "🔮 Omen",

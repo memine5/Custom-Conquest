@@ -61,9 +61,9 @@ BC.forge = [
     1,
     "Any",
     "Blunted Blades",
-    "Pick a dungeon: all of its guardians’ dice become d6, and you can see what’s inside it",
+    "Every dungeon is revealed to you. Then pick one: all of its guardians’ dice become d6",
   ],
-  [1, "Any", "Corrode", "Pick a dungeon: its guardians lose their keywords, and you can see what’s inside it"],
+  [1, "Any", "Corrode", "Every dungeon is revealed to you. Then pick one: its guardians lose their keywords"],
   [
     1,
     "Any",
@@ -71,7 +71,7 @@ BC.forge = [
     "For the rest of the game, each dungeon you clear also gives you a random attach card as a bonus card (it doesn’t count towards your hand size and is destroyed after use). This card is destroyed when played",
   ],
   [2, "Reinforce", "Reclaim", "Take an attachment off one of your units and return it to your hand"],
-  [1, "Any", "Prospector’s Claim", "The next dungeon you clear gives double gold"],
+  [1, "Any", "Prospector’s Claim", "Every dungeon is revealed to you. The next dungeon you clear gives double gold"],
 ];
 BUILTIN_LIB = builtinLib();
 (function () {
@@ -404,7 +404,7 @@ function foClear(k, n, gold) {
     } finally {
       FOSRC = "";
     }
-    if (!r && id && (foIsAtt(id) || id === "forge-delver-s-anvil") && src !== "th") {
+    if (!r && id && foIsAtt(id) && src !== "th") {
       var j = C.disc[k].lastIndexOf(id);
       if (j >= 0) C.disc[k].splice(j, 1);
     }
@@ -739,7 +739,41 @@ function foReveal(k, gs) {
     if (u.seen.indexOf(k) < 0) u.seen.push(k);
   });
 }
+/* every dungeon's guardians become visible to kingdom k for good */
+function foRevealAll(k) {
+  foReveal(
+    k,
+    G.units.filter(function (u) {
+      return u.owner === 9 && u.def === "guardian" && !u.dead;
+    }),
+  );
+}
+/* while a dungeon card is open for picking, all guardians show on the map (view only) */
+function foPicking() {
+  return !!(fxSt && (fxSt.id === "forge-blunted-blades" || fxSt.id === "forge-corrode"));
+}
+(function () {
+  var hu0 = hidU,
+    rf0 = renderFx,
+    was = false;
+  hidU = function (u) {
+    if (u && u.def === "guardian" && foPicking()) return false;
+    return hu0.apply(this, arguments);
+  };
+  renderFx = function () {
+    var r = rf0.apply(this, arguments);
+    var now = foPicking();
+    if (now !== was) {
+      was = now;
+      try {
+        drawTokens();
+      } catch (e) {}
+    }
+    return r;
+  };
+})();
 FX["forge-blunted-blades"] = function (k, p) {
+  foRevealAll(k);
   var n = +p.fo_dun,
     c = cells[n];
   if (!c || !c.dungeon) return "Pick a dungeon.";
@@ -765,6 +799,7 @@ FX["forge-blunted-blades"] = function (k, p) {
 };
 FXSPEC["forge-blunted-blades"] = ["fo_dun"];
 FX["forge-corrode"] = function (k, p) {
+  foRevealAll(k);
   var n = +p.fo_dun,
     c = cells[n];
   if (!c || !c.dungeon) return "Pick a dungeon.";
@@ -833,10 +868,11 @@ window.RealmForge = function () {
   };
 };
 FX["forge-prospector-s-claim"] = function (k, p) {
+  foRevealAll(k);
   var f = ensureFx();
   f.fdbl = f.fdbl || [0, 0, 0, 0, 0];
   f.fdbl[k] = (f.fdbl[k] || 0) + 1;
-  log(F[k].name + " stakes a Prospector’s Claim: the next dungeon they conquer gives double gold.");
+  log(F[k].name + " stakes a Prospector’s Claim: every dungeon is revealed to them and the next one they conquer gives double gold.");
   return "";
 };
 FXSPEC["forge-prospector-s-claim"] = [];

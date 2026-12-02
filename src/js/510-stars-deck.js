@@ -7,7 +7,7 @@ BDECKS.push([
   STARC,
 ]);
 BC.stars = [
-  [2, "Any", "Shooting Star", "Pick a space with enemy units: a star strikes it for 1d4+2 hits"],
+  [2, "Any", "Shooting Star", "Pick a space with enemy units: a star strikes it with 1d4 hits that deal 2 damage each"],
   [
     2,
     "Any",
@@ -49,7 +49,7 @@ BC.stars = [
     1,
     "Move",
     "Starlight",
-    "Reveal every hidden enemy unit and hidden trap within 2 spaces of your units (only you can see them)",
+    "Reveal every hidden enemy unit and hidden trap within 2 spaces of your units (only you can see them). Also reveals dungeon guardians in range",
   ],
   [
     1,
@@ -492,12 +492,7 @@ function sPlayBlock(k, id, src) {
         if (VEILK.indexOf(q) >= 0 && sVeilBad(k, q, p[q])) return VEILMSG;
       }
     }
-    var r = dpf(k, i, p, src);
-    if (!r && id === "stars-celestial-alignment" && src !== "th") {
-      var j = C.disc[k].lastIndexOf(id);
-      if (j >= 0) C.disc[k].splice(j, 1);
-    }
-    return r;
+    return dpf(k, i, p, src);
   };
   doPlay = function (k, i) {
     var C = ensureCards(),
@@ -653,11 +648,11 @@ FX["stars-shooting-star"] = function (k, p) {
   if (sVeilSpace(n, k) && !sFoes(k, n).length) return VEILMSG;
   var os = sEnemyOwners(k, n);
   if (!os.length) return "Pick a space with enemy units.";
-  var h = sRoll(1, 4) + 2;
+  var h = sRoll(1, 4);
   sX("stars-shooting-star", { h: h });
-  log(F[k].name + "’s Shooting Star strikes " + c.name + " for " + h + " hits.");
+  log(F[k].name + "’s Shooting Star strikes " + c.name + " with " + h + " hit" + (h === 1 ? "" : "s") + " of 2 damage.");
   os.forEach(function (o) {
-    trapHit({ o: k, t: "s-star" }, n, o, h);
+    trapHit({ o: k, t: "s-star" }, n, o, h, 2);
   });
   return "";
 };
@@ -910,6 +905,12 @@ FX["stars-starlight"] = function (k, p) {
     return e.t === G.turn;
   });
   f.slt.push({ k: k, t: G.turn, c: c });
+  G.units.forEach(function (u) {
+    if (!u.dead && u.owner === 9 && u.def === "guardian" && c[u.at]) {
+      u.seen = u.seen || [];
+      if (u.seen.indexOf(k) < 0) u.seen.push(k);
+    }
+  });
   G.units.forEach(function (u) {
     if (!u.dead && u.owner !== k && c[u.at] && autoHid(u)) n++;
   });
@@ -2311,7 +2312,7 @@ function starSpecial(fx) {
     var p = sP(q.s_hit);
     if (p) {
       var gc = grpCenter(+q.s_hit) || p;
-      if (x.h === 6) shootMax(L, gc[0], gc[1], 0, 1.15);
+      if (x.h === 4) shootMax(L, gc[0], gc[1], 0, 1.15);
       else shootFx(L, gc[0], gc[1], 0, 1.15);
     }
   }
@@ -2978,7 +2979,7 @@ function starMapBurst(g, x, y, anim) {
       shk(S.tok.C[0], I);
       return S.mx ? 3200 : 2800;
     },
-    cap2: "A magic circle locks onto one target and a single star drops onto it. Roll a 6 and a far bigger star falls through a second circle.",
+    cap2: "A magic circle locks onto one target and a single star drops onto it. Roll a 4 and a far bigger star falls through a second circle.",
   };
   PREVS["stars-meteor-shower"] = {
     cells: { A: B, B: R, C: R },
