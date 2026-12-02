@@ -22,6 +22,14 @@ var CHANGELOG = [
         ["Clickable glossary words are now underlined as well as bold."],
       ],
       [
+        "cards",
+        [
+          "All card descriptions use one layout and the same words: a cost sentence, a choice, the effect, then how long it lasts, each ending in a full stop. Same terms everywhere: space, Event card, Treasure card, Trap card, 5g, Pick, Destroy, Sacrifice, this turn, for the rest of the game, +1 move and HP.",
+          "A stack is all your units of the same type in one space (a stack of 10 Foot Soldiers); cards now say stack instead of group. Unit and keyword names are capitalised.",
+          "Attach cards are now Equip cards (the badge, card text and Forge deck wording all say Equip and equipment). The wording guide is in docs/WORDING.md.",
+        ],
+      ],
+      [
         "rules",
         [
           "The lobby\u2019s rules and setup dropdowns are now one Customise rules button that opens a Codex-style panel with tabs: Modifiers, Win conditions, Starting army, Treasury, Cards and Catch-up. Every setting is a row with a short explanation, and a dot marks tabs where something differs from the default.",

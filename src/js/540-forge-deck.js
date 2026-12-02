@@ -1,9 +1,9 @@
-/* ===== Forge deck (smithing, attachments, treasure and dungeons) ===== */
+/* ===== Forge deck (smithing, equipment, treasure and dungeons) ===== */
 var FORGEC = "#7f8c8d";
 BDECKS.push([
   "forge",
   "Forge",
-  "Hammer out arms and armour: fit your champions with attachments, temper Treasure into your troops and strip the dungeons bare.",
+  "Hammer out arms and armour: fit your champions with equipment, temper Treasure into your troops and strip the dungeons bare.",
   FORGEC,
 ]);
 BC.forge = [
@@ -11,7 +11,7 @@ BC.forge = [
     1,
     "Reinforce",
     "Masterwork Plate",
-    "Attach to one of your units: its max hp becomes 5 and enemy rolls below 7 can’t hit it. If the unit dies, this card goes to your discard pile",
+    "Equip one of your units: its max hp becomes 5 and enemy rolls below 7 can’t hit it. If the unit dies, this card goes to your discard pile",
   ],
   [
     2,
@@ -24,38 +24,38 @@ BC.forge = [
     1,
     "Reinforce",
     "Berserker Greaves",
-    "Attach to one of your units (not a castle or Fortification): it gets +2 move score and Run amok",
+    "Equip one of your units (not a castle or Fortification): it gets +2 move score and Run amok",
   ],
   [
     1,
     "Reinforce",
     "War Standard",
-    "Attach to one of your units: you and your allies get +1 to attack rolls in battles in its space",
+    "Equip one of your units: you and your allies get +1 to attack rolls in battles in its space",
   ],
   [
     1,
     "Reinforce",
     "Champion’s Crown",
-    "Attach to one of your units: it becomes a Hero (it can enter dungeons) and you gain +2g income while it lives",
+    "Equip one of your units: it becomes a Hero (it can enter dungeons) and you gain +2g income while it lives",
   ],
   [
     2,
     "Any",
     "Commission",
-    "Take an attach card from your deck (or discard pile) as a bonus card that doesn’t count towards your hand size",
+    "Take an Equip card from your deck (or discard pile) as a bonus card that doesn’t count towards your hand size",
   ],
   [
     2,
     "Reinforce",
     "Refit",
-    "Move an attachment from one of your units to another of your units in the same or an adjacent space",
+    "Move a piece of equipment from one of your units to another of your units in the same or an adjacent space",
   ],
   [1, "Draw", "Master’s Order", "Pay 10g: look at the top 5 Treasure cards and take 1. The rest stay in order"],
   [
     1,
     "Reinforce",
     "Replica",
-    "Copy an attachment from one of your units onto another of your units in the same space. The copy is lost if its unit dies",
+    "Copy a piece of equipment from one of your units onto another of your units in the same space. The copy is lost if its unit dies",
   ],
   [
     1,
@@ -68,9 +68,9 @@ BC.forge = [
     1,
     "Any",
     "Delver’s Anvil",
-    "For the rest of the game, each dungeon you clear also gives you a random attach card as a bonus card (it doesn’t count towards your hand size and is destroyed after use). This card is destroyed when played",
+    "For the rest of the game, each dungeon you clear also gives you a random Equip card as a bonus card (it doesn’t count towards your hand size and is destroyed after use). This card is destroyed when played",
   ],
-  [2, "Reinforce", "Reclaim", "Take an attachment off one of your units and return it to your hand"],
+  [2, "Reinforce", "Reclaim", "Take a piece of equipment off one of your units and return it to your hand"],
   [1, "Any", "Prospector’s Claim", "Every dungeon is revealed to you. The next dungeon you clear gives double gold"],
 ];
 BUILTIN_LIB = builtinLib();
@@ -207,7 +207,7 @@ function foSweep() {
       return;
     }
     var c = cardById(a.c),
-      nm = c ? c.name : "An attachment";
+      nm = c ? c.name : "A piece of equipment";
     if (!a.d) {
       var C = ensureCards();
       if (C.disc[a.k]) C.disc[a.k].push(a.c);
@@ -224,7 +224,7 @@ function foThReal(k, id) {
   C.thr[k].splice(j, 1);
   return true;
 }
-/* lasting effects of attachments and tempered treasure */
+/* lasting effects of equipment and tempered treasure */
 (function () {
   var pg = purge;
   purge = function () {
@@ -344,7 +344,7 @@ function foThReal(k, id) {
     return fo(k, kind, id, P);
   };
 })();
-/* dungeon rewards: Prospector's Claim doubles the gold, Delver's Anvil hands out an attach card */
+/* dungeon rewards: Prospector's Claim doubles the gold, Delver's Anvil hands out an Equip card */
 function foDblTake(k) {
   var f = G && G.fx;
   if (f && f.fdbl && f.fdbl[k] > 0) {
@@ -377,17 +377,17 @@ function foClear(k, n, gold) {
         k,
         F[k].name +
           "’s Delver’s Anvil turns the dungeon’s spoils into " +
-          (c ? c.name : "an attach card") +
+          (c ? c.name : "an Equip card") +
           " (destroyed after use).",
       );
-      log(F[k].name + "’s Delver’s Anvil forges an attach card from the spoils.");
+      log(F[k].name + "’s Delver’s Anvil forges an Equip card from the spoils.");
       try {
         G.foClr = { n: n, k: k, t: Date.now() };
       } catch (e) {}
     }
   }
 }
-/* card plays: attach cards stay on their unit instead of the discard pile */
+/* card plays: Equip cards stay on their unit instead of the discard pile */
 (function () {
   var dpf = doPlayFx;
   doPlayFx = function (k, i, p, src) {
@@ -559,7 +559,7 @@ function foAttach(k, p, id) {
       " at " +
       cells[u.at].name +
       " with " +
-      (c ? c.name : "an attachment") +
+      (c ? c.name : "a piece of equipment") +
       ".",
   );
   return "";
@@ -645,7 +645,7 @@ FX["forge-commission"] = function (k, p) {
         break;
       }
   }
-  if (j < 0) return "There are no attach cards left in your deck or discard pile.";
+  if (j < 0) return "There are no Equip cards left in your deck or discard pile.";
   var id = C[from][k].splice(j, 1)[0];
   C.th = C.th || [[], [], [], [], []];
   C.th[k].push(id);
@@ -655,9 +655,9 @@ FX["forge-commission"] = function (k, p) {
   var c = cardById(id);
   plog(
     k,
-    F[k].name + " commissions " + (c ? c.name : "an attach card") + " (it doesn’t count towards your hand size).",
+    F[k].name + " commissions " + (c ? c.name : "an Equip card") + " (it doesn’t count towards your hand size).",
   );
-  log(F[k].name + " commissions an attach card from the forge.");
+  log(F[k].name + " commissions an Equip card from the forge.");
   return "";
 };
 FXSPEC["forge-commission"] = [];
@@ -665,7 +665,7 @@ FX["forge-refit"] = function (k, p) {
   var a = foList()[+p.fo_att],
     su = a && unitById(a.u),
     du = unitById(p.fuid);
-  if (!a || !su || su.dead || su.owner !== k) return "Pick one of your attachments.";
+  if (!a || !su || su.dead || su.owner !== k) return "Pick one of your pieces of equipment.";
   if (!du || du === su || du.owner !== k || !foValid(du, a.c) || (du.at !== su.at && !adj(du.at, su.at)))
     return "Pick another of your units in the same or an adjacent space that can take it.";
   foApply(su, a.c, false);
@@ -676,7 +676,7 @@ FX["forge-refit"] = function (k, p) {
   log(
     F[k].name +
       " refits " +
-      (c ? c.name : "an attachment") +
+      (c ? c.name : "a piece of equipment") +
       " from their " +
       def(su.def).name +
       " to their " +
@@ -717,14 +717,14 @@ FX["forge-replica"] = function (k, p) {
   var a = foList()[+p.fo_att],
     su = a && unitById(a.u),
     du = unitById(p.fuid);
-  if (!a || !su || su.dead || su.owner !== k) return "Pick one of your attachments.";
+  if (!a || !su || su.dead || su.owner !== k) return "Pick one of your pieces of equipment.";
   if (!du || du === su || du.owner !== k || du.at !== su.at || !foValid(du, a.c))
     return "Pick another of your units in the same space that can take it.";
   G.foA.push({ u: du.id, c: a.c, k: k, d: 1 });
   foApply(du, a.c, true);
   sX("forge-replica", { at: [su.at], ic: foIcon(a.c) });
   var c = cardById(a.c);
-  log(F[k].name + " forges a replica of " + (c ? c.name : "an attachment") + " for their " + def(du.def).name + ".");
+  log(F[k].name + " forges a replica of " + (c ? c.name : "a piece of equipment") + " for their " + def(du.def).name + ".");
   return "";
 };
 FXSPEC["forge-replica"] = ["fo_att", "fuid"];
@@ -825,7 +825,7 @@ FX["forge-delver-s-anvil"] = function (k, p) {
   f.fanv[k] = 1;
   log(
     F[k].name +
-      " sets up a Delver’s Anvil: every dungeon they conquer now yields an attach card. The card is destroyed.",
+      " sets up a Delver’s Anvil: every dungeon they conquer now yields an Equip card. The card is destroyed.",
   );
   return "";
 };
@@ -834,7 +834,7 @@ FX["forge-reclaim"] = function (k, p) {
   var i = +p.fo_att,
     a = foList()[i],
     su = a && unitById(a.u);
-  if (!a || !su || su.dead || su.owner !== k) return "Pick one of your attachments.";
+  if (!a || !su || su.dead || su.owner !== k) return "Pick one of your pieces of equipment.";
   foApply(su, a.c, false);
   G.foA.splice(i, 1);
   var C = ensureCards();
@@ -847,7 +847,7 @@ FX["forge-reclaim"] = function (k, p) {
   log(
     F[k].name +
       " reclaims " +
-      (c ? c.name : "an attachment") +
+      (c ? c.name : "a piece of equipment") +
       " from their " +
       def(su.def).name +
       (a.d ? " (the copy is destroyed after use)" : "") +
@@ -1539,7 +1539,7 @@ function forgeSpecial(fx) {
     return;
   }
 }
-/* lasting markers: attachments on groups, a Delver's Anvil and a Prospector's Claim at the capital */
+/* lasting markers: equipment on groups, a Delver's Anvil and a Prospector's Claim at the capital */
 function forgePers(L, W, f) {
   var by = {};
   foList().forEach(function (a) {
@@ -1989,7 +1989,7 @@ function forgeMapBurst(g, x, y, anim) {
       }, 1200);
       return 3000;
     },
-    cap2: "The smith takes your order and an attach card joins your hand, free of the hand limit.",
+    cap2: "The smith takes your order and an Equip card joins your hand, free of the hand limit.",
   };
   PREVS["forge-refit"] = {
     cells: ALL,
@@ -2008,7 +2008,7 @@ function forgeMapBurst(g, x, y, anim) {
       cornerIcon(S.tok.B[0], "🛡️", 1650);
       return 2800;
     },
-    cap2: "An attachment is unbuckled and refitted to a unit next door.",
+    cap2: "An equipment is unbuckled and refitted to a unit next door.",
   };
   PREVS["forge-master-s-order"] = {
     cells: ALL,
@@ -2044,7 +2044,7 @@ function forgeMapBurst(g, x, y, anim) {
       cornerIcon(S.tok.B[1], "🚩", t + 200);
       return t + 1300;
     },
-    cap2: "The smith copies an attachment for a second unit in the same space.",
+    cap2: "The smith copies a piece of equipment for a second unit in the same space.",
   };
   PREVS["forge-blunted-blades"] = {
     cells: { A: B, B: DG, C: B },
@@ -2096,7 +2096,7 @@ function forgeMapBurst(g, x, y, anim) {
       }, 1100);
       return 3600;
     },
-    cap2: "With the anvil set up, every dungeon you conquer also hands you an attach card.",
+    cap2: "With the anvil set up, every dungeon you conquer also hands you an Equip card.",
   };
   PREVS["forge-reclaim"] = {
     cells: ALL,
@@ -2114,7 +2114,7 @@ function forgeMapBurst(g, x, y, anim) {
       foFly(g, Bc, A, "👑", 400, 1);
       return 2400;
     },
-    cap2: "An attachment is taken off and returned to your hand.",
+    cap2: "An equipment is taken off and returned to your hand.",
   };
   PREVS["forge-prospector-s-claim"] = {
     cells: { A: B, B: B, C: DG },

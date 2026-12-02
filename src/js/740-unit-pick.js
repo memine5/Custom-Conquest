@@ -20,7 +20,7 @@ function unitBadges(u, v) {
       /* a replica copy is lost with its unit: it carries the Destroyed seal's flame */
       b.push({
         c: "att",
-        t: (c ? c.name : "Attachment") + (a.d ? " (replica)" : ""),
+        t: (c ? c.name : "Equipment") + (a.d ? " (replica)" : ""),
         s: a.d ? "\ud83d\udd25" : "",
         tip: a.d ? "Replica: lost if this unit dies" : "",
       });

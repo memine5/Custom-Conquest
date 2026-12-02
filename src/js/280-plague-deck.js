@@ -628,7 +628,7 @@ function renderFx0() {
     il_ci: "Their card",
     il_n: "Your secret number",
     fuid: "Unit",
-    fo_att: "Attachment",
+    fo_att: "Equipment",
     fo_tr: "Treasure to discard",
     fo_grp: "Group (space)",
     fo_tp: "Treasure to take",

@@ -3552,7 +3552,8 @@ function initCards() {
 }
 var BDEFS = [
     ["Round", "all phases"],
-    ["Group", "all units in one space"],
+    ["Stack", "all your units of the same type in one space (for example a stack of 10 Foot Soldiers)"],
+    ["Group", "another word for a stack"],
     ["Combat round", "one round of attacks"],
     ["Phase", "the phases in a round"],
     ["Shuffle", "place back in the deck and shuffle it"],
