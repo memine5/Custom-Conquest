@@ -233,6 +233,18 @@ function ilPhantom(src, at) {
     return dh(x, t, res, amt);
   };
 })();
+/* extra pause before the first roll while a battle's illusions are about to pop (pop at ~1.3s, then the smoke clears) */
+function ilWait(at) {
+  try {
+    return (G.ilpf || []).some(function (p) {
+      return p.bt && p.at === at && Date.now() - parseInt(String(p.t).slice(0, -3), 36) < 8000;
+    })
+      ? 1000
+      : 0;
+  } catch (e) {
+    return 0;
+  }
+}
 /* every illusory copy in a battle vanishes in a puff of smoke before the first attack */
 function ilBattlePoof(b) {
   var ps = G.units.filter(function (u) {
@@ -1387,6 +1399,11 @@ window.RealmIllusion = function () {
     maKDeck: maKDeck,
     MADT: MADT,
     cityTick: cityTick,
+    cityHome: cityHome,
+    citySpread: citySpread,
+    maColTy: maColTy,
+    diePts: diePts,
+    ilWait: ilWait,
     cityScore: cityScore,
     cityDraw: function () {
       MACITYSIG = "";
@@ -2337,12 +2354,12 @@ function ilPuffWatch() {
           if (L2) {
             if (!pts.length && c2) pts.push(c2);
             pts.forEach(function (q) {
-              ilPuff(L2, q[0], q[1], 0, 1.1);
+              ilPuff(L2, q[0], q[1], 0, 1.9);
             });
           }
           drawTokens();
         } catch (e) {}
-      }, 720);
+      }, 1300);
       return;
     }
     if (c && !reduceMo()) ilPuff(L, c[0], c[1], 0, 1.2);

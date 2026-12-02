@@ -2586,6 +2586,16 @@ function stormSurge(n, mo, moved, from) {
       if (r[i] && r[i].u && r[i].u.at !== n) x.fa = r[i].u.at;
     });
   });
+  try {
+    var sev = G.oa && G.oa.ev[G.oa.ev.length - 1];
+    if (sev && sev.lab === "Storm surge at " + cells[n].name) {
+      sev.ss = 1;
+      sev.sf = [];
+      es.forEach(function (e) {
+        if (sev.sf.indexOf(e.at) < 0) sev.sf.push(e.at);
+      });
+    }
+  } catch (e) {}
   rep(fb, "Storm surge at " + cells[n].name, r, res);
   purge();
   fb.log

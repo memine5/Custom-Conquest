@@ -1128,24 +1128,71 @@ function drawRoads() {
     return r;
   };
 })();
+function stRoadDur(len) {
+  return Math.max(900, Math.min(3200, len * 11));
+}
+/* hammers pound the road into place, working outward from the capital to the end of the road */
+function stHammers(g, p0, len, dl, dur) {
+  var N = Math.max(6, Math.round(dur / 120));
+  [-1, 1].forEach(function (side, hi) {
+    var h = mfx(g, "g", { opacity: 0 }),
+      t = el("text", { x: 0, y: 4, "text-anchor": "middle", style: "font-size:14px" }, h);
+    t.textContent = "\ud83d\udd28";
+    var kf = [];
+    for (var i = 0; i <= N; i++) {
+      var f = i / N,
+        pt;
+      try {
+        pt = p0.getPointAtLength(len * Math.min(1, f + (hi ? 0.04 : 0)));
+      } catch (e) {
+        return;
+      }
+      kf.push({
+        transform:
+          "translate(" +
+          (pt.x + side * 5).toFixed(1) +
+          "px," +
+          (pt.y - 9).toFixed(1) +
+          "px) rotate(" +
+          ((i + hi) % 2 ? 20 : -55) +
+          "deg)",
+        opacity: 1,
+        offset: f,
+      });
+      if (i % 3 === hi) stDust(g, pt.x, pt.y, 1, dl + f * dur, 0.35);
+    }
+    kf[kf.length - 1].opacity = 0;
+    sAn(h, kf, { duration: dur + 150, delay: dl, easing: "linear" });
+    sRm(h, dl + dur + 400);
+  });
+}
 function stRoad(L, path, dl, perm, col) {
+  /* build outward from the capital */
+  var last = cells[path[path.length - 1]];
+  if (last && last.cap && !(cells[path[0]] && cells[path[0]].cap)) path = path.slice().reverse();
   var g = mfx(L, "g", {}),
     r = stRoadLine(g, path, col),
     total = 0;
   if (!perm) {
+    var big = null,
+      bigLen = 0;
     r.paths.forEach(function (e) {
       var len = 0;
       try {
         len = e.getTotalLength();
       } catch (x) {}
+      if (len > bigLen) {
+        bigLen = len;
+        big = e;
+      }
       total = Math.max(total, len);
       var da = e.getAttribute("stroke-dasharray"),
-        dur = Math.max(500, Math.min(2400, len * 7));
+        dur = stRoadDur(len);
       e.setAttribute("stroke-dasharray", len + " " + len);
       sAn(e, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], {
         duration: dur,
         delay: dl || 0,
-        easing: "ease-in-out",
+        easing: "linear",
         fill: "backwards",
       });
       setTimeout(
@@ -1156,9 +1203,10 @@ function stRoad(L, path, dl, perm, col) {
         (dl || 0) + dur + 20,
       );
     });
+    if (big && !reduceMo()) stHammers(g, big, bigLen, dl || 0, stRoadDur(bigLen));
     var end = cells[path[path.length - 1]];
-    if (end) stDust(L, end.p[0], end.p[1], 3, (dl || 0) + Math.max(500, Math.min(2400, total * 7)), 0.6);
-    var span = (dl || 0) + Math.max(500, Math.min(2400, total * 7));
+    if (end) stDust(L, end.p[0], end.p[1], 3, (dl || 0) + stRoadDur(total), 0.6);
+    var span = (dl || 0) + stRoadDur(total);
     sAn(g, [{ opacity: 1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: span + 1600 });
     sRm(g, span + 1700);
   }

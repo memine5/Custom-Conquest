@@ -364,6 +364,47 @@ function killGhost(at, o, d, tg) {
   }
 }
 
+/* while the camera is still zooming in on a new battle, tokens stay where they were; once it has arrived they glide
+   into their combat lines (LHOLD = space being held back, LGL = this redraw should glide) */
+var LHOLD = -1,
+  LGL = false,
+  LPOS = {};
+function blay(at) {
+  return !!BLAY[at] && +at !== LHOLD;
+}
+/* each kind of die has its own box: shape, outline colour (the outline of a d12 is black with a white halo so it shows) */
+var DIEBOX = {
+  4: { c: "#ff7ac8", n: 3 },
+  6: { c: "#4fd45e", n: 4 },
+  8: { c: "#4aa8ff", n: 4 },
+  10: { c: "#ff4a4a", n: 4 },
+  12: { c: "#000000", n: 5, halo: "#ffffff" },
+  20: { c: "#ffffff", n: 6 },
+};
+function diePts(sides, cx, cy, r) {
+  var k = DIEBOX[sides] || DIEBOX[6],
+    n = k.n,
+    pts = [];
+  if (sides === 4) return [[cx, cy - r], [cx + r * 1.05, cy + r * 0.8], [cx - r * 1.05, cy + r * 0.8]];
+  if (sides === 6) return [[cx - r * 0.85, cy - r * 0.85], [cx + r * 0.85, cy - r * 0.85], [cx + r * 0.85, cy + r * 0.85], [cx - r * 0.85, cy + r * 0.85]];
+  if (sides === 8) return [[cx, cy - r], [cx + r * 0.85, cy], [cx, cy + r], [cx - r * 0.85, cy]];
+  if (sides === 10) return [[cx, cy - r * 1.05], [cx + r * 0.85, cy - r * 0.1], [cx, cy + r], [cx - r * 0.85, cy - r * 0.1]];
+  for (var i = 0; i < n; i++) {
+    var a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+    pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+  }
+  return pts;
+}
+function dieShape(parent, sides, cx, cy, r) {
+  var k = DIEBOX[sides] || { c: "#e8d6a0", n: 4 },
+    ps = diePts(DIEBOX[sides] ? sides : 6, cx, cy, r)
+      .map(function (q) {
+        return q[0].toFixed(1) + "," + q[1].toFixed(1);
+      })
+      .join(" ");
+  if (k.halo) el("polygon", { points: ps, fill: "none", stroke: k.halo, "stroke-width": 2.6, "stroke-linejoin": "round" }, parent);
+  return el("polygon", { points: ps, fill: "#1a1408", stroke: k.c, "stroke-width": 1.2, "stroke-linejoin": "round", class: "dieshape" }, parent);
+}
 var MAPEDGE = 12; /* playable-area inset: same value as MAI in the map art */
 /* where the dice boxes for a token go: normally above (dir -1) or below (dir 1) it, but flipped or pulled back so they
    stay inside the playable map instead of being cut off at the edge */
@@ -404,7 +445,7 @@ function showRolls(at, rs, nf) {
       tk = tokAt(+kp[2], kp[0], kp[1]);
     if (!tk) return;
     var list = grp[k].slice(0, 5),
-      rp = rollBoxPos(+tk.getAttribute("data-x"), +tk.getAttribute("data-y"), +tk.getAttribute("data-dir") || -1, list.length),
+      rp = rollBoxPos(+tk.getAttribute("data-x"), +tk.getAttribute("data-y"), +tk.getAttribute("data-dir") || -1, list.length + 1),
       dir = rp.dir,
       x0 = rp.x,
       yb = rp.y,
@@ -416,46 +457,44 @@ function showRolls(at, rs, nf) {
         gx = x0 + (cc - (cols - 1) / 2) * w,
         y0 = yb + dir * rr * 15,
         g = el("g", {}, layer);
-      el(
-        "rect",
-        {
-          x: gx - 6,
-          y: y0 - 8,
-          width: 12,
-          height: 12,
-          rx: 2.5,
-          fill: "#1a1408",
-          stroke: "#e8d6a0",
-          "stroke-width": 0.8,
-        },
-        g,
-      );
+      var sh = dieShape(g, r.s, gx, y0 - 2, 7.4);
       var t = el(
         "text",
         {
           x: gx,
-          y: y0 + 1.8,
+          y: y0 + (r.s === 4 ? 3.2 : 1.8),
           "text-anchor": "middle",
-          style: "font-size:8px;font-weight:700;fill:#e8d6a0;font-family:system-ui,sans-serif",
+          style: "font-size:" + (r.s >= 10 ? 7 : 8) + "px;font-weight:700;fill:#e8d6a0;font-family:system-ui,sans-serif",
         },
         g,
       );
       t.textContent = String(1 + Math.floor(Math.random() * r.s));
-      boxes.push({ g: g, t: t, r: r });
+      boxes.push({ g: g, t: t, r: r, sh: sh });
     });
-    if (grp[k].length > 5) {
-      var more = el(
+    /* a count label for the group's dice: "2" + a d10 icon with its 10 inside */
+    var cnt = {},
+      ord = [];
+    grp[k].forEach(function (r) {
+      if (!cnt[r.s]) {
+        cnt[r.s] = 0;
+        ord.push(r.s);
+      }
+      cnt[r.s]++;
+    });
+    var ly = yb + dir * list.length * 15 + (dir > 0 ? 3 : 2),
+      lx = x0 - (ord.length * 24) / 2 + 2;
+    ord.forEach(function (sd, i) {
+      var q = lx + i * 24,
+        tn = el("text", { x: q, y: ly + 2, "text-anchor": "end", style: "font-size:7px;font-weight:700;fill:#e8d6a0" }, layer);
+      tn.textContent = cnt[sd];
+      dieShape(layer, sd, q + 7, ly, 5.4);
+      var ts = el(
         "text",
-        {
-          x: x0,
-          y: yb + dir * 5 * 15 + 4,
-          "text-anchor": "middle",
-          style: "font-size:8px;font-weight:700;fill:#e8d6a0",
-        },
+        { x: q + 7, y: ly + 2.2, "text-anchor": "middle", style: "font-size:5.2px;font-weight:700;fill:#e8d6a0" },
         layer,
       );
-      more.textContent = "+" + (grp[k].length - 5);
-    }
+      ts.textContent = sd;
+    });
   });
   if (!boxes.length) {
     layer.parentNode.removeChild(layer);
@@ -496,9 +535,9 @@ function showRolls(at, rs, nf) {
           }, 65);
       }
       b.t.textContent = String(b.r.v);
-      var rc = b.g.firstChild;
+      var rc = b.sh;
       rc.setAttribute("fill", b.r.hit ? "#2f6b1f" : "#2a2a2a");
-      rc.setAttribute("stroke", b.r.hit ? "#9fe07a" : "#777");
+      b.g.style.opacity = b.r.hit ? "1" : "0.8";
       b.t.style.fill = b.r.hit ? "#eaffd8" : "#aaa";
     });
   }
@@ -585,7 +624,9 @@ function runAnims() {
     RT = A.rt !== undefined && A.rt !== null && cells[A.rt] ? A.rt : null,
     BA = RT !== null ? RT : b.at,
     CH = 0;
+  var lhold = !cont && !A.ooc && RT === null && !reduceMo();
   BLAY[b.at] = 1;
+  if (lhold) LHOLD = b.at;
   if (RT !== null) {
     var gl = (GHOST[b.at] || []).filter(function (g) {
       return !g.h;
@@ -605,6 +646,10 @@ function runAnims() {
     if (x.fa !== undefined && x.fa !== null) BX[x.fa] = 1;
   });
   clearRolls();
+  if (A.ss && !reduceMo())
+    try {
+      ssPulse(A.sf || [], b.at);
+    } catch (er) {}
   if (!A.ooc) {
     document.body.classList.add("inbattle");
     if (upOpen) {
@@ -615,6 +660,15 @@ function runAnims() {
   }
   drawTokens();
   if (!A.ooc) camBattle(b.at);
+  if (lhold)
+    setTimeout(function () {
+      LHOLD = -1;
+      LGL = true;
+      try {
+        drawTokens();
+      } catch (er) {}
+      LGL = false;
+    }, 660);
   var T0 = Date.now() - (BEL[b.at] || 0),
     gap = reduceMo() ? 0 : 540,
     stg = A.st && A.st.length ? A.st : [{ lab: A.lab || "", r: A.r || [], h: A.h || [], nf: A.nf }],
@@ -657,7 +711,7 @@ function runAnims() {
               var sp = spd();
               /* attacks outside a battle (storm surge, traps, cards): show the first few hits one by one,
                  then land the rest together, so a big one doesn't hold the game up for minutes */
-              if (A.ooc && bi >= 6) {
+              if (A.ooc && (bi >= 6 || (A.ss && !reduceMo()))) {
                 while (bi < hs.length) {
                   try {
                     hitOnly(BA, hs[bi], 3);
@@ -683,7 +737,7 @@ function runAnims() {
         );
       })();
     },
-    (reduceMo() ? 0 : cont ? 150 : 680) + CH,
+    (reduceMo() ? 0 : cont ? 150 : lhold ? 1150 + ilWait(b.at) : 680) + CH + (A.ss && !reduceMo() ? 900 : 0),
   );
   function fin() {
     bashFlushAll();
@@ -1094,7 +1148,7 @@ function watchBattles() {
     var addo = false;
     oa.ev.forEach(function (e) {
       if (e.n <= OASEEN) return;
-      AQ.push({ at: e.at, anim: { ooc: 1, lab: e.lab, h: e.h, r: e.r, g: e.g, n: e.n } });
+      AQ.push({ at: e.at, anim: { ooc: 1, lab: e.lab, h: e.h, r: e.r, g: e.g, n: e.n, ss: e.ss, sf: e.sf } });
       if (e.g && e.g.length && !reduceMo()) {
         GHOST[e.at] = (GHOST[e.at] || []).concat(
           e.g.map(function (g) {
@@ -1181,6 +1235,70 @@ function liveBat(at) {
     return b.at === at && !b.done;
   });
 }
+/* storm surge: one pulse of water rolls out from the surging units and sweeps over the target space; the damage lands as it hits */
+function ssPulse(srcs, at) {
+  var L = pfxTop(),
+    c = cells[at] && cells[at].p;
+  if (!L || !c) return;
+  var g = mfx(L, "g", {});
+  var ring = function (x, y, r0, r1, dl, dur, w, op) {
+    var e = mfx(g, "ellipse", {
+      cx: x,
+      cy: y,
+      rx: r0,
+      ry: r0 * 0.7,
+      fill: "rgba(120,200,255,.18)",
+      stroke: "#bfe9ff",
+      "stroke-width": w,
+    });
+    sAn(
+      e,
+      [
+        { transform: "scale(1)", opacity: 0 },
+        { transform: "scale(" + (r1 / r0) * 0.5 + ")", opacity: op, offset: 0.3 },
+        { transform: "scale(" + r1 / r0 + ")", opacity: 0 },
+      ],
+      { duration: dur, delay: dl, easing: "ease-out" },
+    );
+  };
+  (srcs.length ? srcs : [at]).forEach(function (s) {
+    var p = cells[s] && cells[s].p;
+    if (!p) return;
+    if (s === at) return;
+    ring(p[0], p[1], 6, 26, 0, 600, 2, 0.9);
+    var b = mfx(g, "circle", { cx: p[0], cy: p[1], r: 7, fill: "rgba(150,215,255,.55)", stroke: "#e8f8ff", "stroke-width": 1.5 });
+    sAn(
+      b,
+      [
+        { transform: "translate(0,0) scale(.6)", opacity: 0 },
+        { transform: "translate(0,0) scale(1)", opacity: 1, offset: 0.1 },
+        { transform: "translate(" + (c[0] - p[0]) + "px," + (c[1] - p[1]) + "px) scale(1.3)", opacity: 1, offset: 0.9 },
+        { transform: "translate(" + (c[0] - p[0]) + "px," + (c[1] - p[1]) + "px) scale(1.6)", opacity: 0 },
+      ],
+      { duration: 800, delay: 150, easing: "ease-in-out" },
+    );
+  });
+  /* the swell passes over the units, all hit at once */
+  ring(c[0], c[1], 8, 62, 900, 750, 3, 0.95);
+  ring(c[0], c[1], 8, 44, 1000, 650, 1.6, 0.8);
+  sAn(g, [{ opacity: 1 }, { opacity: 1 }], { duration: 2000 });
+  sRm(g, 2100);
+}
+function lineGlide(gi, at, e, x, y) {
+  var k = at + "|" + e.o + "|" + e.d,
+    pv = LPOS[k];
+  LPOS[k] = { x: x, y: y };
+  if (!LGL || !pv || !gi.animate || (Math.abs(pv.x - x) < 1 && Math.abs(pv.y - y) < 1)) return;
+  try {
+    gi.animate(
+      [
+        { transform: "translate(" + (pv.x - x) + "px," + (pv.y - y) + "px)" },
+        { transform: "translate(0,0)" },
+      ],
+      { duration: 450, easing: "ease-in-out" },
+    );
+  } catch (er) {}
+}
 function drawTokens() {
   if (!tokG) return;
   tokG.innerHTML = "";
@@ -1254,7 +1372,7 @@ function drawTokens() {
         : 1,
       gx = 23 * sc * ek,
       gy = 21 * sc * ek;
-    if (BLAY[at] || pkShow(+at) || liveBat(+at)) {
+    if (blay(at) || pkShow(+at) || liveBat(+at)) {
       var bb = bAt(+at),
         att = (bb && bb.att) || {},
         own = [];
@@ -1264,12 +1382,12 @@ function drawTokens() {
       own.sort(function (a, b) {
         return (att[b] ? 1 : 0) - (att[a] ? 1 : 0) || a - b;
       });
-      if (own.length > 1 || (BLAY[at] && list.length > 1)) {
+      if (own.length > 1 || (blay(at) && list.length > 1)) {
         sc = 1;
         var nr = own.length,
           bsp = ek > 1 ? 54 : 46;
-        var rsp = BLAY[at] ? 62 : nr > 2 ? 26 : 30,
-          hsp = BLAY[at] ? bsp : Math.min(bsp, 30);
+        var rsp = blay(at) ? 62 : nr > 2 ? 26 : 30,
+          hsp = blay(at) ? bsp : Math.min(bsp, 30);
         own.forEach(function (o, ri) {
           var row = list.filter(function (e) {
               return e.o === o;
@@ -1296,7 +1414,7 @@ function drawTokens() {
           var mw = W,
             mh = H;
           if (mw > 0 && gx0 < 1e9) {
-            var top = BLAY[at] ? 58 : 26,
+            var top = blay(at) ? 58 : 26,
               dx = 0,
               dy = 0;
             if (gx0 + dx < 18) dx = 18 - gx0;
@@ -1335,7 +1453,7 @@ function drawTokens() {
         },
         tokG,
       );
-      if (BLAY[at] || BX[at] || pkShow(+at)) gi.classList.add("btok");
+      if (blay(at) || BX[at] || pkShow(+at)) gi.classList.add("btok");
       if (e.hd && e.hd >= e.n) gi.classList.add("hidtok");
       if (RSEL) {
         var rids = rfGroupIds(+at, e.o, e.d);
@@ -1388,6 +1506,7 @@ function drawTokens() {
         } else if (e.o !== pb.pk.o) gi.classList.add("pkno");
       })();
       applyGlide(gi, +at, e.o, e.d, x, y);
+      lineGlide(gi, at, e, x, y);
       if (e.o === acting && moveOn()) {
         gi.style.touchAction = "none";
         gi.style.pointerEvents = "auto";
@@ -1450,7 +1569,7 @@ function drawTokens() {
         );
         n.textContent = e.n + "\u00d7";
       }
-      if (BLAY[at] || pkShow(+at)) {
+      if (blay(at) || pkShow(+at)) {
         var hv = hpOf(+at, e.o, e.d);
         if (hv) {
           var ht = el(

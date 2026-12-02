@@ -358,8 +358,43 @@ function maRefreshHomes() {
     maFill(cells[n], n, ce.dt, sp, PL[n]);
   });
 }
+/* the drawings in a region follow the region's colour: greens grow trees, sand gets dunes, greys are rock, and so on */
+function maColTy(fc) {
+  if (!fc || !/^(#|rgb)/.test(fc)) return null;
+  var c = maRGB(fc),
+    r = c[0] / 255,
+    g = c[1] / 255,
+    b = c[2] / 255,
+    mx = Math.max(r, g, b),
+    mn = Math.min(r, g, b),
+    l = (mx + mn) / 2,
+    d = mx - mn,
+    sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1)),
+    h = 0;
+  if (d) {
+    if (mx === r) h = ((g - b) / d + 6) % 6;
+    else if (mx === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 60;
+  }
+  if (sat < 0.14) return l > 0.82 ? "snow" : l < 0.5 ? "mtn" : "crack";
+  if (h < 20 || h >= 340) return l < 0.42 ? "volc" : "hill";
+  if (h < 45) return l > 0.6 ? "dune" : "hill";
+  if (h < 70) return l > 0.62 ? "dune" : "tuft";
+  if (h < 100) return "tuft";
+  if (h < 165) return l < 0.3 ? "pine" : l > 0.62 ? "orch" : "tree";
+  if (h < 200) return "reed";
+  if (h < 260) return l > 0.7 ? "snow" : "reed";
+  if (h < 300) return "shroom";
+  return "glow";
+}
 function maTy(c) {
-  return c.sea ? "wave" : maHomeTy(c) || TGLY[c.t] || "tuft";
+  if (c.sea) return "wave";
+  var h = maHomeTy(c);
+  if (h) return h;
+  var f0 = c.g && c.g.firstChild,
+    fc = f0 && f0.getAttribute && f0.getAttribute("fill");
+  return maColTy(fc) || TGLY[c.t] || "tuft";
 }
 function maS(sp) {
   return Math.max(0.9, Math.min(1.3, sp / 26));

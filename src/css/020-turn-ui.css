@@ -186,3 +186,4 @@ b.gterm{font:inherit!important;font-weight:700!important;letter-spacing:inherit!
 .hcard .encpuff{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(226,214,240,.95),rgba(150,130,180,.55) 55%,transparent 72%);opacity:0;animation:encPuff 1s ease-out both}
 @keyframes encSheen{to{transform:translateX(330%) skewX(-12deg)}}
 @keyframes encPuff{0%{opacity:0;transform:scale(.3)}25%{opacity:.95}100%{opacity:0;transform:scale(2.2) translateY(-14px)}}
+.rwgl polygon.dieshape{stroke:#ffd9a0!important;filter:drop-shadow(2px 0 0 rgba(255,0,200,.9)) drop-shadow(-2px 0 0 rgba(0,255,255,.9))}

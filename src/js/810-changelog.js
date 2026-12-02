@@ -26,6 +26,10 @@ var CHANGELOG = [
           "Storm Surge is much faster: all surging units roll in one burst, and big out-of-battle attacks show the first few hits and land the rest together (a 20-castle surge went from about 35 s to 8 s).",
           "Units in a declared battle can't walk away; they retreat after a round instead.",
           "Combat's first step is now called Plan (then Strike).",
+          "When a battle starts, tokens wait for the camera to finish zooming in, then glide into their combat lines.",
+          "Illusory copies pop about a second after combat starts, all at once in a big cloud of smoke, before any dice are rolled.",
+          "Each die in the roll boxes has its own shape and outline colour (d4 pink triangle, d6 green square, d8 blue diamond, d10 red diamond, d12 black pentagon, d20 white hexagon), with a count label such as 2 with a d10 icon.",
+          "Storm Surge plays as one pulse of water that rolls out from the surging units and sweeps over the target space; all the damage lands as it hits.",
         ],
       ],
       [
@@ -41,7 +45,7 @@ var CHANGELOG = [
           "Shooting Star is 1d4 hits of 2 damage each (the big-star animation plays on a 4).",
           "Encore turns into a copy of the last card you played (any deck) in your hand, with a puff of smoke and a mirror sheen.",
           "Banish can vanish any visible group, enemy groups and groups in a battle included.",
-          "Stone Roads is no longer destroyed on use: roads are thin, straight, see-through black lines (white edge, kingdom-coloured streak) drawn behind tokens and effects, with no doubled-up overlap where roads meet, and over the sea they become bridges every unit can cross (only you get +1 move).",
+          "Stone Roads is no longer destroyed on use: roads are thin, straight, see-through black lines (white edge, kingdom-coloured streak) drawn behind tokens and effects, with no doubled-up overlap where roads meet, and over the sea they become bridges every unit can cross (only you get +1 move). When played, hammers pound the road into place from the capital out to each target.",
           "Pick a Card shows you the target\u2019s whole hand. A stolen card goes to your bonus slot (destroyed after use) and the victim keeps a copy in their discard pile.",
           "Bribe and Hostile Takeover can target several units across several spaces and show the combined cost.",
           "Land Swap and the other kingdom-targeting cards pick the kingdom from the space you click on the map. With Land Swap you can start by clicking their space.",
@@ -62,6 +66,8 @@ var CHANGELOG = [
       [
         "map",
         [
+          "A capital's town spreads over one more homeland space every round, until the whole homeland is covered; the capital can't level up while it still has room to spread.",
+          "The drawings on each region (trees, dunes, rock, reeds, mushrooms\u2026) follow the region\u2019s colour.",
           "Captured spaces have a thicker faction-coloured edge with a bright inner line, so owned land stands out.",
           "Sea spaces are smoother: the dark inner edge is gone, so they no longer look stitched together.",
           "The Move phase has a Plan step (only when someone holds a Move card) before Go: play cards, then sketch moves. In Plan, dragging units draws a dashed path and a transparent copy on the landing space instead of moving; plans stay visible for the whole Move phase as reminders, only you (and allies, unless you hide them with the toggle) see them.",
