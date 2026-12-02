@@ -214,13 +214,13 @@ function endPend(tok) {
 function doCounter(k) {
   var pd = G.pend;
   if (!pd) return "There is nothing to counter.";
-  if (k === pd.k) return "You can’t counter your own card.";
+  if (k === pd.k) return "You can’t counter your own Event card.";
   var C0 = ensureCards();
   if (C0.hand[k].indexOf("fate-counterspell") < 0) return "You don’t have a Premonition in hand.";
   if (Date.now() > pd.until + 250 || !UNDO) {
     G.pend = null;
     UNDO = null;
-    return "Too late — the card has already resolved.";
+    return "Too late — the Event card has already resolved.";
   }
   var u = UNDO;
   UNDO = null;
@@ -290,7 +290,7 @@ function renderPend() {
     if (b) {
       b.disabled = !live;
       b.textContent = live ? "\u26a1 Counter " + Math.ceil(rem / 1000) + "s" : "Counter";
-      b.title = live ? "Cancel " + F[pd.k].name + "\u2019s " + pd.name : "Lights up when another player plays a card";
+      b.title = live ? "Cancel " + F[pd.k].name + "\u2019s " + pd.name : "Lights up when another player plays an Event card";
     }
   });
 }

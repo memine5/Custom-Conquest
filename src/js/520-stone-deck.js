@@ -432,7 +432,7 @@ function stNegCheck(k, id, p) {
             c.name +
             ", but " +
             F[ng.q].name +
-            "’s Unyielding holds firm: the card has no effect.",
+            "’s Unyielding holds firm: the Event card has no effect.",
         );
         return "";
       }
@@ -674,7 +674,7 @@ FX["stone-muster"] = function (k, p) {
 FXSPEC["stone-muster"] = ["st_cas"];
 FX["stone-unyielding"] = function (k, p) {
   stSet("immov", k);
-  plog(k, F[k].name + " stands Unyielding: other players’ cards can’t move or convert their units this turn.");
+  plog(k, F[k].name + " stands Unyielding: other players’ Event cards can’t move or convert their units this turn.");
   return "";
 };
 FXSPEC["stone-unyielding"] = [];
@@ -2832,7 +2832,7 @@ function stoneMapBurst(g, x, y, anim) {
       }, 1200);
       return 3000;
     },
-    cap2: "A pickaxe cracks the rock, and two cards come out: one of them Raise Fortifications.",
+    cap2: "A pickaxe cracks the rock, and two Event cards come out: one of them Raise Fortifications.",
   };
   PREVS["stone-razorwire"] = {
     cells: { A: B, B: B, C: R },

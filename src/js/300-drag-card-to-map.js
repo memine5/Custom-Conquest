@@ -114,7 +114,7 @@ function cardUp(ev) {
   }
   if (!D.ok) {
     back();
-    bmsg = D.tip || "You can't play that card now.";
+    bmsg = D.tip || "You can't play that Event card now.";
     logs.unshift("⚠ " + bmsg);
     render();
     return;

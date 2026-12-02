@@ -462,11 +462,11 @@ function randTrap() {
 }
 FX["nature-scavenge"] = function (k, p) {
   var t = randTrap();
-  if (!t) return "No trap cards exist in the library.";
+  if (!t) return "No Trap cards exist in the library.";
   var C = ensureCards();
   C.th = C.th || [[], [], [], [], []];
   C.th[k].push(t);
-  log(F[k].name + " scavenges a trap card.");
+  log(F[k].name + " scavenges a Trap card.");
   return "";
 };
 FXSPEC["nature-scavenge"] = [];
@@ -496,7 +496,7 @@ FX["nature-forage"] = function (k, p) {
     }),
     b = drawFor(k, 1);
   if (!a && !b) return "There was nothing to draw.";
-  log(F[k].name + " forages: " + (a ? "a trap card and " : "") + (b ? "a random card." : "no other card."));
+  log(F[k].name + " forages: " + (a ? "a Trap card and " : "") + (b ? "a random Event card." : "no other Event card."));
   return "";
 };
 FXSPEC["nature-forage"] = [];

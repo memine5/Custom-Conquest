@@ -30,7 +30,7 @@ var TDEF = [
   { k: "dcap", n: "Dungeon Deed", t: "You can capture dungeons, giving +1g per turn for each guardian inhabiting it" },
   { k: "regp", n: "Trade Charter", t: "Increase each region bonus you hold by 1g" },
   { k: "nearreg", n: "Surveyor’s Writ", t: "You still get the region bonus if you are missing one space" },
-  { k: "hand", n: "Scribe’s Satchel", t: "You can hold +1 more event cards" },
+  { k: "hand", n: "Scribe’s Satchel", t: "You can hold +1 more Event cards" },
 ];
 var TKW = { flying: "fly", "arcane sight": "arc", "first strike": "fst", "run amok": "amok", training: "trn" };
 function tdef(k) {
@@ -401,7 +401,7 @@ function drawFor(k, n) {
       log(F[k].name + " reshuffles their discard pile.");
     }
     if (!C.pile[k].length) {
-      log(F[k].name + " has no cards left to draw.");
+      log(F[k].name + " has no Event cards left to draw.");
       break;
     }
     C.hand[k].push(C.pile[k].pop());
@@ -420,7 +420,7 @@ function drawPhase() {
           return d.kind === "none";
         })[0];
         if (nd) C.deck[k] = nd.id;
-        log(F[k].name + " didn\u2019t choose an event deck.");
+        log(F[k].name + " didn\u2019t choose an Event deck.");
       }
     });
   }
@@ -452,7 +452,7 @@ function drawPhase() {
           F[k].name +
             " starts with " +
             (n0 + bufs) +
-            " event card" +
+            " Event card" +
             (n0 + bufs === 1 ? "" : "s") +
             (bufs ? " (including a permanent buff)" : "") +
             ".",
@@ -466,7 +466,7 @@ function drawPhase() {
       noEv = !d || d.kind === "none";
     if (!noEv && C.hand[k].length < hmax(k)) {
       var gotE = drawFor(k, cs.ed);
-      if (gotE) log(F[k].name + " draws " + (gotE === 1 ? "an event card" : gotE + " event cards") + ".");
+      if (gotE) log(F[k].name + " draws " + (gotE === 1 ? "an Event card" : gotE + " Event cards") + ".");
       return;
     }
     if (G.noCards || G.dtreas) return;
@@ -486,16 +486,16 @@ function drawPhase() {
 function doDraw(k) {
   var C = ensureCards(),
     d = deckById(C.deck[k]);
-  if (!d || d.kind === "none") return "You have no event deck to draw from.";
-  if (!drawFor(k, 1)) return "No card could be drawn.";
-  log(F[k].name + " draws a card.");
+  if (!d || d.kind === "none") return "You have no Event deck to draw from.";
+  if (!drawFor(k, 1)) return "No Event card could be drawn.";
+  log(F[k].name + " draws an Event card.");
   return "";
 }
 function doPlay(k, i) {
   var C = ensureCards(),
     id = C.hand[k][i],
     c = id && cardById(id);
-  if (!c) return "That card isn\u2019t in your hand.";
+  if (!c) return "That Event card isn\u2019t in your hand.";
   var ph = PH[G.ph];
   if (c.phase && c.phase !== "Any" && c.phase !== ph) return "Play " + c.name + " during the " + c.phase + " phase.";
   C.hand[k].splice(i, 1);

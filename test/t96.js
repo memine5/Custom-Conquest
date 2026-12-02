@@ -19,7 +19,7 @@ bad(/\bmove score\b/i,'"+1 move", not "move score"');
 bad(/\bopponent/i,'enemy / another player, not opponent');
 bad(/\b[Pp]ermanent/,'"for the rest of the game", not permanently');
 bad(/\b(hp|hit points)\b/,'HP is written in capitals');
-bad(/\bgroups?\b/,'stack, not group');
+bad(/\bstacks?\b/,'cards say group (all units in a space), not stack');
 bad(/\b[Cc]hoose\b|\b[Ss]elect\b/,'Pick, not Choose or Select');
 bad(/until the end of the (turn|round)|for one turn|for the rest of (this|the) turn/,'"this turn", not "until the end of the turn"');
 bad(/\b(territor|tiles?\b)/i,'space, not territory or tile');
@@ -27,7 +27,8 @@ bad(/\b\d+ gold\b/,'5g, not "5 gold"');
 bad(/(?<!combat )\brounds?\b(?! of combat)/i,'"turn" unless it is a combat round');
 bad(/\b(foot soldier|storm elemental|siege engine|warship)s?\b/,'unit names are capitalised');
 bad(/\b(alert|durable|first strike|arcane sight|powerful attack|storm surge|flying|fortress|run amok)\b/,'keywords are capitalised');
-const fe=w.RealmIllusion&&w.RealmIllusion();
+bad(/(?<!Event |Treasure |Trap |Fate |Blood |Equip )\bcards?\b(?! in your hand)/,'plain "card" only where it means either kind (none of the built-in cards do)');
+const gl=[...w.document.querySelectorAll('*')].length;
 const seal=w.document.body.innerHTML.length;ok(seal>0,'page loaded');
 }catch(e){fails++;console.log('ERR',e.stack)}
 console.log(fails?'FAILED '+fails:'PASS');process.exit(fails?1:0)},500);

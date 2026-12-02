@@ -26,7 +26,7 @@ function startSandbox() {
   G.turn = 1;
   sandboxTick();
   log(
-    "Testing sandbox: unlimited gold, and every event card, Treasure and unit is available under Sandbox tools. Switch kingdoms with the selector at the top.",
+    "Testing sandbox: unlimited gold, and every Event card, Treasure and unit is available under Sandbox tools. Switch kingdoms with the selector at the top.",
   );
   camSet(homeVB());
   render();
@@ -477,7 +477,7 @@ var HOWTO = [
   ],
   [
     "Starting a game",
-    "<ul><li><b>Play on this screen</b>: everyone shares one device and takes turns. Switch kingdoms with the selector at the top right.</li><li><b>Host a game</b>: opens an online room. Share the room code or invite link, and friends join from their own devices.</li><li><b>Testing sandbox</b>: a small practice island with unlimited gold and every card, with no turns.</li></ul><p>In the <b>lobby</b>, each player names their kingdom and picks a colour and an event deck (or No deck, the default, to hold up to 8 Treasure instead). The host picks the map type and size, and can change the rules under <b>Game mode → Rules &amp; setup</b>: modifiers, win conditions, starting army and starting treasury.</p>",
+    "<ul><li><b>Play on this screen</b>: everyone shares one device and takes turns. Switch kingdoms with the selector at the top right.</li><li><b>Host a game</b>: opens an online room. Share the room code or invite link, and friends join from their own devices.</li><li><b>Testing sandbox</b>: a small practice island with unlimited gold and every card, with no turns.</li></ul><p>In the <b>lobby</b>, each player names their kingdom and picks a colour and an Event deck (or No deck, the default, to hold up to 8 Treasure instead). The host picks the map type and size, and can change the rules under <b>Game mode → Rules &amp; setup</b>: modifiers, win conditions, starting army and starting treasury.</p>",
   ],
   [
     "Your kingdom",
@@ -485,7 +485,7 @@ var HOWTO = [
   ],
   [
     "A turn",
-    "<p>Every turn runs through the same phases, shown along the top bar. Press <b>Next</b> to move on. Online, every player presses Ready. Phases where nobody can do anything are skipped automatically.</p><ol><li><b>Draw</b>: everyone draws an event card (and Treasure). Play any Draw-phase cards. Once per round, at any time, you may also discard one card from your hand.</li><li><b>Move</b>: drag a unit token onto a highlighted space. To move only some units, click their space and pick who goes first. Drag land units onto your own ship to board it. Moving into an enemy space stops your units there and starts a battle.</li><li><b>Combat</b>: every space holding enemies becomes a battle (see below).</li><li><b>Conquest</b>: any space holding only your units becomes yours. Heroes inside cleared dungeons collect their reward.</li><li><b>Reinforce</b>: buy new units at your castles, and promote a unit to an elite if you can.</li><li><b>Income</b>: collect gold. Everyone gets 10g, plus the bonus for each whole region they hold.</li></ol>",
+    "<p>Every turn runs through the same phases, shown along the top bar. Press <b>Next</b> to move on. Online, every player presses Ready. Phases where nobody can do anything are skipped automatically.</p><ol><li><b>Draw</b>: everyone draws an Event card (and Treasure). Play any Draw-phase cards. Once per round, at any time, you may also discard one card from your hand.</li><li><b>Move</b>: drag a unit token onto a highlighted space. To move only some units, click their space and pick who goes first. Drag land units onto your own ship to board it. Moving into an enemy space stops your units there and starts a battle.</li><li><b>Combat</b>: every space holding enemies becomes a battle (see below).</li><li><b>Conquest</b>: any space holding only your units becomes yours. Heroes inside cleared dungeons collect their reward.</li><li><b>Reinforce</b>: buy new units at your castles, and promote a unit to an elite if you can.</li><li><b>Income</b>: collect gold. Everyone gets 10g, plus the bonus for each whole region they hold.</li></ol>",
   ],
   [
     "Combat",
@@ -544,6 +544,7 @@ var GTERMS = [
     "A powerful upgraded version of a unit. Promote one with an artifact and 50g. Only one elite per kingdom at a time.",
   ],
   ["Event card", "A card from your chosen deck, played in the phase printed on it."],
+  ["Card", "Either an Event card or a Treasure card. The word is used when it could be either."],
   ["Extended combat", "Modifier: each battle fights only one round per turn, carrying on across turns."],
   [
     "First strike",
@@ -563,7 +564,7 @@ var GTERMS = [
   ["Shared space", "A space held by two allies at once, outlined half in each colour. Counts as owned by both."],
   ["Starting treasury", "The gold and artifacts every kingdom starts with, set in the lobby."],
   ["Target priority", "The rule that hits must go to the lowest-level enemies first. Some keywords bend it."],
-  ["Treasure", "Cards that give lasting bonuses while held. Sell one for 5g at any time."],
+  ["Treasure", "Treasure cards give lasting bonuses while held. Sell one for 5g at any time."],
   ["Turn limit", "Win condition: whoever holds the most spaces when the last turn ends wins."],
 ];
 var CODEXSUB = "how";
@@ -665,7 +666,7 @@ function codexDraw(B) {
       body.appendChild(
         mk(
           "p",
-          "Each kingdom picks one event deck in the lobby. Every card says which phase it’s played in, and the × number is how many copies are in the deck.",
+          "Each kingdom picks one Event deck in the lobby. Every card says which phase it’s played in, and the × number is how many copies are in the deck.",
           "hint",
         ),
       );
@@ -700,7 +701,7 @@ function codexDraw(B) {
       sm.appendChild(
         mk(
           "span",
-          d.kind === "chaos" ? "one of every card" : d.kind === "none" ? "no event cards" : n + " cards",
+          d.kind === "chaos" ? "one of every card" : d.kind === "none" ? "no Event cards" : n + " cards",
           "cxrole",
         ),
       );
@@ -712,9 +713,9 @@ function codexDraw(B) {
       det.appendChild(sm);
       if (d.tagline) det.appendChild(mk("p", d.tagline, "cxtag"));
       if (d.kind === "none")
-        det.appendChild(mk("p", "You draw no event cards, but can hold up to 8 Treasure cards instead of 4.", "hint"));
+        det.appendChild(mk("p", "You draw no Event cards, but can hold up to 8 Treasure cards instead of 4.", "hint"));
       else if (d.kind === "chaos")
-        det.appendChild(mk("p", "A deck made of one copy of every event card from every other deck.", "hint"));
+        det.appendChild(mk("p", "A deck made of one copy of every Event card from every other deck.", "hint"));
       var ph = ["Draw", "Move", "Combat", "Conquest", "Reinforce", "Income", "Any"];
       cs.slice()
         .sort(function (a, b) {
@@ -743,7 +744,7 @@ function codexDraw(B) {
   body.appendChild(
     mk(
       "p",
-      "Treasure cards come from one shared deck: during the Draw phase, if your event card hand is already full you draw a Treasure instead (or win them from dungeons with the Dungeon treasure modifier). They work for as long as you hold them, and can be sold for 5g. The host sets how many you can hold (3 by default, double with No deck).",
+      "Treasure cards come from one shared deck: during the Draw phase, if your Event card hand is already full you draw a Treasure instead (or win them from dungeons with the Dungeon treasure modifier). They work for as long as you hold them, and can be sold for 5g. The host sets how many you can hold (3 by default, double with No deck).",
       "hint",
     ),
   );
@@ -1775,7 +1776,7 @@ function applyIntent0(from, it) {
       }
       var Ls = it.src === "th" ? (Cs.th && Cs.th[k]) || [] : Cs.hand[k] || [],
         cs = Ls[+it.i];
-      if (!cs || !cardById(cs)) return "That card isn\u2019t in your hand.";
+      if (!cs || !cardById(cs)) return "That Event card isn\u2019t in your hand.";
       G.csel = { k: k, cid: cs, t: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
       return "";
     }
@@ -3551,11 +3552,11 @@ function initCards() {
   initHand();
 }
 var BDEFS = [
-    ["Round", "all phases"],
-    ["Stack", "all your units of the same type in one space (for example a stack of 10 Foot Soldiers)"],
-    ["Group", "another word for a stack"],
+    ["Turn", "all phases, from Draw to Income"],
+    ["Group", "all your units in one space, of any type"],
+    ["Stack", "all your units of one type in one space (for example 5x Dragons)"],
     ["Combat round", "one round of attacks"],
-    ["Phase", "the phases in a round"],
+    ["Phase", "one step of a turn"],
     ["Shuffle", "place back in the deck and shuffle it"],
     [
       "Trap",
@@ -3663,7 +3664,7 @@ var BDEFS = [
       [1, "Reinforce", "Mercenary", "Place a fighter or wizard on any space you control, ignoring castle placement"],
       [1, "Reinforce", "Bulk Order", "The next 5 units you buy this round are 1g off"],
       [2, "Income", "Shared wealth", "Every other player gains 2g. You gain 10g"],
-      [1, "Income", "Treasure Broker", "Pay 5g: steal one treasure card from another player"],
+      [1, "Income", "Treasure Broker", "Pay 5g: steal one Treasure card from another player"],
       [2, "Any", "Black Market", "Look at the top three cards of another players deck, draw 1 and shuffle the rest"],
       [2, "Any", "Trade Embargo", "Each player must pay you 1g for each space they own adjacent to yours"],
       [1, "Any", "Land Swap", "Trade two empty land spaces with a willing player (not capitals, castles or dungeons)"],
@@ -3682,9 +3683,9 @@ var BDEFS = [
         2,
         "Draw",
         "Scavenge",
-        "Create 1 random trap card to your hand that doesn't count for hand size but is destroyed after use (can be from other decks)",
+        "Create 1 random Trap card to your hand that doesn't count for hand size but is destroyed after use (can be from other decks)",
       ],
-      [2, "Draw", "Forage", "Draw 1 trap card and 1 random card"],
+      [2, "Draw", "Forage", "Draw 1 Trap card and 1 random card"],
       [1, "Move", "Summon Storm", "Place a free storm elemental on any space that lasts one turn"],
       [2, "Move", "Gift of the deep", "Gain a free warship"],
       [1, "Move", "Root Bridge", "One group of land units may cross one sea space to an adjacent land space this turn"],
@@ -3709,7 +3710,7 @@ var BDEFS = [
         1,
         "Any",
         "Verdant growth",
-        "The next trap card you play is copied onto every space you control in the region it\u2019s placed on",
+        "The next Trap card you play is copied onto every space you control in the region it\u2019s placed on",
       ],
     ],
     momentum: [
@@ -3750,7 +3751,7 @@ var BDEFS = [
       [1, "Any", "Rewrite", "Pick a unit: every die of its next roll lands on its highest or lowest value"],
       [1, "Draw", "Fated Ground", "Choose an allied space: it can\u2019t be captured until the end of the next round"],
       [1, "Any", "Reversal of fortune", "All hidden units, including dungeon guardians, are revealed to you for one round"],
-      [1, "Any", "Dowsing", "For the rest of the game, whenever you draw an event card, look at the top 3 cards of your deck and pick 1 to draw. Shuffle the others back"],
+      [1, "Any", "Dowsing", "For the rest of the game, whenever you draw an Event card, look at the top 3 cards of your deck and pick 1 to draw. Shuffle the others back"],
       [
         1,
         "Move",

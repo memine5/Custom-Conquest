@@ -358,7 +358,7 @@ FX["greed-treasure-broker"] = function (k, p) {
     i = +pr[1];
   if (!(q >= 1 && q <= 4) || q === k || !T.hand[q][i]) return "Pick a Treasure card held by another player.";
   if (G.gold[k] < 5) return "You need 5g.";
-  if (T.hand[k].length >= tmax(k)) return "Your Treasure hand is full. Sell a card first.";
+  if (T.hand[k].length >= tmax(k)) return "Your Treasure hand is full. Sell a Treasure card first.";
   var e = T.hand[q].splice(i, 1)[0];
   G.gold[k] -= 5;
   T.hand[k].push(e);
@@ -374,7 +374,7 @@ FX["greed-black-market"] = function (k, p) {
   C.peek = C.peek || [null, null, null, null, null];
   if (C.peek[k]) return "Finish your current Black Market pick first.";
   var d = deckById(C.deck[q]);
-  if (!d || d.kind === "none" || !C.pile[q].length) return "That player has no cards to look at.";
+  if (!d || d.kind === "none" || !C.pile[q].length) return "That player has no Event cards to look at.";
   C.peek[k] = { t: q, ids: C.pile[q].slice(-3).reverse() };
   log(F[k].name + " browses the Black Market for " + F[q].name + "’s cards.");
   return "";
@@ -384,8 +384,8 @@ function doBmPick(k, j) {
   var C = ensureCards(),
     pk = C.peek && C.peek[k];
   if (!pk) return "Nothing to pick from.";
-  if (!(j >= 0 && j < pk.ids.length)) return "Pick one of the cards.";
-  if (C.hand[k].length >= hmax(k)) return "Your hand is full. Discard a card first.";
+  if (!(j >= 0 && j < pk.ids.length)) return "Pick one of the Event cards.";
+  if (C.hand[k].length >= hmax(k)) return "Your Event hand is full. Discard an Event card first.";
   var id = pk.ids[j],
     q = pk.t,
     ix = C.pile[q].indexOf(id);

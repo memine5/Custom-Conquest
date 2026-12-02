@@ -1048,7 +1048,7 @@ function watchTraps() {
       flyArc(c, PV_C.C, PV_C.A, 1400, 300, undefined, 360);
       return 2600;
     },
-    cap2: "A card is quietly bought from a rival's deck.",
+    cap2: "A Treasure card is quietly bought from a rival.",
   };
   ["nature-forage", "nature-scavenge"].forEach(function (id) {
     var n = id === "nature-forage" ? 2 : 1;
@@ -1067,8 +1067,8 @@ function watchTraps() {
       },
       cap2:
         n === 2
-          ? "A bush rustles, and two cards burst out into your hand."
-          : "A bush rustles, and a card bursts out into your hand.",
+          ? "A bush rustles, and two Event cards burst out into your hand."
+          : "A bush rustles, and an Event card bursts out into your hand.",
     };
   });
   PREVS["nature-gift-of-the-deep"] = {

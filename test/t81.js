@@ -27,7 +27,7 @@ byId('stars-celestial-alignment').text='something else entirely';ok(S('stars-cel
 // ---------- cleaned texts
 const T=id=>byId(id).text;
 ok(!/Played in secret/i.test(JSON.stringify(lib.cards.map(c=>c.text))),'no card text says "Played in secret" any more');
-ok(T('stone-unyielding').startsWith('Other players’ cards can’t move or take control'),'Unyielding text starts cleanly: '+T('stone-unyielding').slice(0,50));
+ok(T('stone-unyielding').startsWith('Other players’ Event cards can’t move or take control'),'Unyielding text starts cleanly: '+T('stone-unyielding').slice(0,50));
 ok(T('illusion-stunt-double').startsWith('One of your units becomes hidden'),'Stunt Double starts with a capital');
 ok(!/destroyed/i.test(T('stone-stone-roads'))&&T('stone-stone-roads').endsWith('every unit can cross.'),'Stone Roads text no longer says destroyed');
 ok(T('forge-delver-s-anvil')==='Each dungeon you clear also gives you a random Equip card, for the rest of the game.','Delver\'s Anvil text: '+T('forge-delver-s-anvil'));

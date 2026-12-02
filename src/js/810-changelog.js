@@ -24,8 +24,8 @@ var CHANGELOG = [
       [
         "cards",
         [
-          "All card descriptions use one layout and the same words: a cost sentence, a choice, the effect, then how long it lasts, each ending in a full stop. Same terms everywhere: space, Event card, Treasure card, Trap card, 5g, Pick, Destroy, Sacrifice, this turn, for the rest of the game, +1 move and HP.",
-          "A stack is all your units of the same type in one space (a stack of 10 Foot Soldiers); cards now say stack instead of group. Unit and keyword names are capitalised.",
+          "All card descriptions use one layout and the same words: a cost sentence, a choice, the effect, then how long it lasts, each ending in a full stop. Same terms everywhere (cards, game messages, panels and help): space, Event card, Treasure card, Trap card, card for either kind, 5g, Pick, Destroy, Sacrifice, this turn, for the rest of the game, +1 move and HP.",
+          "A group is all your units in one space; a stack is all your units of one type in one space (for example 5x Dragons). Both are in the Glossary. Unit and keyword names are capitalised.",
           "Attach cards are now Equip cards (the badge, card text and Forge deck wording all say Equip and equipment). The wording guide is in docs/WORDING.md.",
         ],
       ],

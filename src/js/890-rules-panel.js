@@ -14,7 +14,7 @@ var CUSET = [
   {
     k: "cu2",
     t: "Underdog draws",
-    d: "A kingdom that is behind draws extra event cards in the Draw phase, just like a normal draw (hand size still applies).",
+    d: "A kingdom that is behind draws extra Event cards in the Draw phase, just like a normal draw (hand size still applies).",
     n: "cu2n",
     nl: "extra cards",
     v: 1,
@@ -67,7 +67,7 @@ var RPTABS = [
     id: "crd",
     t: "🃏 Cards",
     intro:
-      "How many event and Treasure cards you can hold, how many you draw each Draw phase, and how many event cards you start with. Your deck\u2019s permanent buff card, if it has one, is dealt first and doesn\u2019t use up a starting card.",
+      "How many event and Treasure cards you can hold, how many you draw each Draw phase, and how many Event cards you start with. Your deck\u2019s permanent buff card, if it has one, is dealt first and doesn\u2019t use up a starting card.",
   },
   {
     id: "cu",

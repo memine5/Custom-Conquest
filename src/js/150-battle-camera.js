@@ -3563,7 +3563,7 @@ function fillDesc(el, id, off) {
   el.innerHTML = "";
   var d = deckById(id || "none");
   if (!d) {
-    el.textContent = "No deck: no event cards, but you can hold up to 8 Treasure.";
+    el.textContent = "No deck: no Event cards, but you can hold up to 8 Treasure.";
     return;
   }
   var t = document.createElement("div");
@@ -3868,7 +3868,7 @@ var LSET = [
   {
     k: "dtreas",
     t: "Dungeon treasure",
-    d: "Treasure cards are no longer drawn each turn. Instead, a kingdom gains one Treasure card each time its heroes clear a whole dungeon, and clearing a dungeon no longer gives gold (artifacts still drop as normal). Works even when event cards are disabled.",
+    d: "Treasure cards are no longer drawn each turn. Instead, a kingdom gains one Treasure card each time its heroes clear a whole dungeon, and clearing a dungeon no longer gives gold (artifacts still drop as normal). Works even when Event cards are disabled.",
     def: false,
   },
   {
@@ -3880,7 +3880,7 @@ var LSET = [
   {
     k: "nocards",
     t: "Disable cards and decks",
-    d: "No event cards or decks this game. Players do not draw or play cards, and the hand bar is hidden.",
+    d: "No Event cards or decks this game. Players do not draw or play cards, and the hand bar is hidden.",
     def: false,
   },
 ];

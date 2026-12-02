@@ -104,7 +104,7 @@ function showIntro(again) {
       var dt = mk("span", null, "ikdt");
       dt.appendChild(mk("b", d ? d.name : "No deck"));
       var tg =
-        d && d.tagline ? d.tagline : !d || d.kind === "none" ? "Holds up to 8 Treasure instead of event cards" : "";
+        d && d.tagline ? d.tagline : !d || d.kind === "none" ? "Holds up to 8 Treasure instead of Event cards" : "";
       if (tg) dt.appendChild(mk("small", tg));
       dr.appendChild(dt);
     }

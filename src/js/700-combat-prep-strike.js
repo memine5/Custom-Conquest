@@ -366,7 +366,7 @@ setInterval(function () {
           G.cs = "prep";
           G.csT = G.turn;
           if ((G.battles || []).length)
-            log("Combat plan: play cards, reinforce or retreat, then lock in to start the Strike.");
+            log("Combat plan: play Event cards, reinforce or retreat, then lock in to start the Strike.");
         }
       } else {
         G.cs = null;
@@ -431,7 +431,7 @@ var CSNSEEN = null;
         if (phh && csOn())
           phh.textContent =
             G.cs === "prep"
-              ? "Plan: play cards, bring in reinforcements or retreat. Lock in to start the Strike."
+              ? "Plan: play Event cards, bring in reinforcements or retreat. Lock in to start the Strike."
               : "Strike: battles play out round by round. After each round you can retreat or fight on. Lock in when they’re done.";
         var cn = G.csn || 0;
         if (CSNSEEN === null) CSNSEEN = cn;

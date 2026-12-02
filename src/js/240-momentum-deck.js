@@ -36,8 +36,8 @@ function pickBar(k) {
       t: C.sp[k].m === "wish" ? "\ud83c\udf20 Wishing Star" : "\ud83d\udd2d Stargazing",
       s:
         C.sp[k].m === "wish"
-          ? "Take one card back from your discard pile"
-          : "Add one of these cards to your deck for good",
+          ? "Take one Event card back from your discard pile"
+          : "Add one of these Event cards to your deck for good",
       ids: C.sp[k].ids,
       btn: "Take",
       act: function (j) {
@@ -47,7 +47,7 @@ function pickBar(k) {
   else if (on && C.ilpk && C.ilpk[k])
     P = {
       t: "\ud83c\udccf Pick a Card",
-      s: F[C.ilpk[k].q].name + "\u2019s hand: pick one. If they pick a different card, you steal yours",
+      s: F[C.ilpk[k].q].name + "\u2019s hand: pick one. If they pick a different Event card, you steal yours",
       ids: C.ilpk[k].ids,
       btn: "Pick",
       act: function (j) {
@@ -57,7 +57,7 @@ function pickBar(k) {
   else if (on && C.dpk && C.dpk[k])
     P = {
       t: "🔮 Dowsing",
-      s: "Pick 1 of your top cards to draw (the rest are shuffled back)",
+      s: "Pick 1 of your top Event cards to draw (the rest are shuffled back)",
       ids: C.dpk[k].ids,
       btn: "Draw",
       act: function (j) {
@@ -218,13 +218,13 @@ function mustDiscard(k, n, src) {
 function doCpDisc(k, i) {
   var C = ensureCards();
   if (!(C.cp && C.cp[k])) return "Nothing to discard.";
-  if (!(i >= 0 && i < C.hand[k].length)) return "Pick a card.";
+  if (!(i >= 0 && i < C.hand[k].length)) return "Pick an Event card.";
   var id = C.hand[k].splice(i, 1)[0];
   C.disc[k].push(id);
   C.cp[k] = Math.max(0, C.cp[k] - 1);
   if (!C.hand[k].length) C.cp[k] = 0;
   var src = (C.cpn && C.cpn[k]) || "";
-  log(F[k].name + " discards a card" + (src ? " (" + src + ")" : "") + ".");
+  log(F[k].name + " discards an Event card" + (src ? " (" + src + ")" : "") + ".");
   return "";
 }
 function fxMoveOpts2(k, kind, P, o, id) {
@@ -516,9 +516,9 @@ FX["momentum-change-of-plans"] = function (k, p) {
   C.cp = C.cp || [0, 0, 0, 0, 0];
   if (C.cp[k]) return "Finish discarding first.";
   var n = drawNoLimit(k, 2);
-  if (!n) return "Your deck has no cards left to draw.";
+  if (!n) return "Your deck has no Event cards left to draw.";
   mustDiscard(k, 1, "Change of plans");
-  log(F[k].name + " draws " + n + " cards and must discard 1.");
+  log(F[k].name + " draws " + n + " Event cards and must discard 1.");
   return "";
 };
 FXSPEC["momentum-change-of-plans"] = [];

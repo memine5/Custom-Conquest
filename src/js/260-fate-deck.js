@@ -56,15 +56,15 @@ function doOmenPick(k, j) {
   var C = ensureCards(),
     om = C.omen && C.omen[k];
   if (!om) return "Nothing to pick from.";
-  if (!(j >= 0 && j < om.ids.length)) return "Pick one of the cards.";
-  if (C.hand[k].length >= hmax(k)) return "Your hand is full. Discard a card first.";
+  if (!(j >= 0 && j < om.ids.length)) return "Pick one of the Event cards.";
+  if (C.hand[k].length >= hmax(k)) return "Your Event hand is full. Discard an Event card first.";
   var id = om.ids[j],
     ix = C.pile[k].lastIndexOf(id);
   C.omen[k] = null;
   if (ix >= 0) {
     C.pile[k].splice(ix, 1);
     C.hand[k].push(id);
-    log(F[k].name + " draws a card chosen with Omen; the rest stay in order.");
+    log(F[k].name + " draws an Event card chosen with Omen; the rest stay in order.");
   }
   return "";
 }
@@ -111,7 +111,7 @@ FX["fate-scry"] = function (k, p) {
 };
 FXSPEC["fate-scry"] = ["pl"];
 FX["fate-counterspell"] = function (k, p) {
-  return "Premonition is used from your hand: press the Premonition button that appears for 5 seconds after another player plays a card.";
+  return "Premonition is used from your hand: press the Premonition button that appears for 5 seconds after another player plays an Event card.";
 };
 FXSPEC["fate-counterspell"] = [];
 FX["fate-omen"] = function (k, p) {

@@ -1301,11 +1301,11 @@ FX["illusion-pick-a-card"] = function (k, p) {
   if (!(q >= 1 && q <= 4) || q === k || isOff(q)) return "Pick another player.";
   var h = G.cards.hand[q] || [],
     i = +p.il_ci;
-  if (!h.length) return F[q].name + " has no cards in hand.";
-  if (!(i >= 0 && i < h.length)) return "Pick one of their face-down cards.";
+  if (!h.length) return F[q].name + " has no Event cards in hand.";
+  if (!(i >= 0 && i < h.length)) return "Pick one of their face-down Event cards.";
   ilQ("pick", k, q, h[i]);
   sX("illusion-pick-a-card", { q: q });
-  log(F[k].name + " fans out " + F[q].name + "’s cards: pick a card, any card…");
+  log(F[k].name + " fans out " + F[q].name + "’s Event cards: pick a card, any card…");
   return "";
 };
 FXSPEC["illusion-pick-a-card"] = ["il_pl", "il_ci"];

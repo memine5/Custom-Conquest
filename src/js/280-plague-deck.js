@@ -258,7 +258,7 @@ function doPlayFx(k, i, p, src) {
     L = src === "th" ? (C.th && C.th[k]) || [] : C.hand[k],
     id = L[i],
     c = id && cardById(id);
-  if (!c) return "That card isn\u2019t in your hand.";
+  if (!c) return "That Event card isn\u2019t in your hand.";
   var f = FX[id];
   if (!f) return src === "th" ? "That trap can\u2019t be played." : doPlay(k, i);
   var ph = PH[G.ph];
@@ -959,7 +959,7 @@ function doDiscard(k, i) {
   var C = ensureCards(),
     id = C.hand[k][i],
     c = id && cardById(id);
-  if (!c) return "That card isn\u2019t in your hand.";
+  if (!c) return "That Event card isn\u2019t in your hand.";
   if (!G.ph && !sbFree()) return "You can discard once the game has started.";
   C.hand[k].splice(i, 1);
   C.disc[k].push(id);
@@ -983,7 +983,7 @@ function renderHand() {
   }
   var C = ensureCards(),
     k = acting;
-  document.getElementById("cd-who").textContent = "Your event deck";
+  document.getElementById("cd-who").textContent = "Your Event deck";
   var sd = document.getElementById("cd-mydeck"),
     sig = LIB.decks
       .map(function (d) {
@@ -1134,7 +1134,7 @@ function renderTreasure() {
   info.textContent =
     (G.dtreas
       ? "Treasure comes from clearing dungeons: one card each time your heroes clear a whole dungeon (none while your hand is full)."
-      : "In the Draw phase you draw a Treasure from the shared deck instead of an event card once your event hand is full (no draw while your Treasure hand is full).") +
+      : "In the Draw phase you draw a Treasure from the shared deck instead of an Event card once your Event hand is full (no draw while your Treasure hand is full).") +
     " Hold up to " +
     tmax(k) +
     ". Sell any card for " +
@@ -1239,7 +1239,7 @@ function renderPlayers() {
         sp.style.marginRight = "4px";
         ch.appendChild(sp);
       });
-      if (!(C.hand[q] || []).length) ch.appendChild(mk("span", "No event cards", "hint"));
+      if (!(C.hand[q] || []).length) ch.appendChild(mk("span", "No Event cards", "hint"));
       box.appendChild(ch);
     }
     if (!G.noCards) {
@@ -1250,7 +1250,7 @@ function renderPlayers() {
             (d2 ? d2.name : "none yet") +
             " · " +
             (C.hand[q] || []).length +
-            " event card" +
+            " Event card" +
             ((C.hand[q] || []).length === 1 ? "" : "s") +
             " in hand" +
             (C.th && C.th[q] && C.th[q].length
@@ -1472,7 +1472,7 @@ function renderHandBar() {
               }
             },
             false,
-            "Lights up when another player plays a card",
+            "Lights up when another player plays an Event card",
             "h:" + i,
           )
         : card(
@@ -1517,7 +1517,7 @@ function renderHandBar() {
     db.title = cpm
       ? ((C.cpn && C.cpn[k]) || "Discard") + ": discard this card"
       : dok
-        ? "Discard this card (any phase)"
+        ? "Discard this Event card (any phase)"
         : "Discard once the game has started";
     if (cpm) {
       db.classList.add("cpdb");
@@ -1595,10 +1595,10 @@ function renderHandBar() {
       mk(
         "span",
         G.ph === 0
-          ? "No cards yet. Cards are drawn automatically each Draw phase."
+          ? "No Event cards yet. Event cards are drawn automatically each Draw phase."
           : G.sandbox
-            ? "No cards in hand. Add any card from Sandbox tools."
-            : "No cards in hand. You draw automatically each Draw phase.",
+            ? "No Event cards in hand. Add any Event card from Sandbox tools."
+            : "No Event cards in hand. You draw automatically each Draw phase.",
         "hempty",
       ),
     );
