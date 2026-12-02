@@ -17,7 +17,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
 | `190-starting-army.js` | 194 | Starting army |  |
-| `200-sandbox.js` | 3828 | Testing sandbox | render |
+| `200-sandbox.js` | 3829 | Testing sandbox | render |
 | `210-treasure-deck.js` | 467 | Treasure deck |  |
 | `220-blood-deck.js` | 448 | Blood deck effects |  |
 | `230-greed-deck.js` | 543 | Greed deck effects |  |
@@ -67,7 +67,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `670-run-amok.js` | 275 | Run amok: chosen destination, battle starts at once | commit, applyIntent, select, tokClick, render |
 | `680-step-moves-traps.js` | 147 | moves step through every space: traps on the route trigger in order | doMove |
 | `690-trap-wait-tokens.js` | 44 | trap effects wait for moving tokens to arrive | watchBattles |
-| `700-combat-prep-strike.js` | 449 | Combat split into Prep and Strike | applyIntent, render, nextPhase, commit, phaseIdle, nextLabel |
+| `700-combat-prep-strike.js` | 449 | Combat split into Plan and Strike (internally G.cs | applyIntent, render, nextPhase, commit, phaseIdle, nextLabel |
 | `710-path-preview.js` | 207 | movement path preview while dragging, and a fading trail for every move | dragMove, dragEnd, startGlides |
 | `720-masters-order.js` | 120 | Master's Order: pick 1 of the top 5 Treasures | applyIntent, snapshot, pickBar |
 | `730-online-popups.js` | 118 | online popups: "choose your kingdom" for players joining a running game, and the "a player lost connection, waiting for them" notice |  |
@@ -77,7 +77,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `770-token-keywords.js` | 143 | Keyword icons | drawTokens |
 | `780-ready-nudge.js` | 71 | "Everyone's ready, waiting for you" popup + chime (online only) | render |
 | `820-card-short.js` | 53 | shorter wording for long card descriptions |  |
+| `830-move-plan.js` | 314 | Move phase split into Plan and Go | nextPhase, applyIntent, commit, snapshot, drawTokens, nextLabel, render |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 134 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 136 | Changelog tab in the Codex | helpShow |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

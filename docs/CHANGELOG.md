@@ -3,6 +3,11 @@
 ## Earlier (see docs/GAME-DESIGN.md)
 Map generator, biomes/heartlands, dungeons, units + elites + keywords, sandbox, online P2P, all event decks (Blood, Greed, Nature, Momentum, Fate, Plague, Stars, Stone, Forge, Illusion), Treasure deck, animations, codex previews, capital art evolutions.
 
+## Move Plan/Go (branch more-polish)
+- `G.ms` ("prep" shown as Plan / "move" shown as Go) set when Move starts; Plan only if `cardsFor("Move")`. Combat's "Prep" label is now "Plan" (internal `G.cs` unchanged).
+- In Plan, `move` intents store plans (`G.plans`, src/js/830-move-plan.js) instead of moving; plans shown as dashed path + transparent copy for the whole Move phase; private to the owner, allies unless `G.planHide`; snapshot redacts.
+- No old-save handling any more (CLAUDE.md); disclaimer on the save-loading screens.
+
 ## Card wording + surprise + split pause (branch more-polish)
 - `CARDSHORT` (src/js/820-card-short.js): 30 long cards show a ~100-char version on cards (full text in codex/tooltip); font-fit module removed.
 - Glossary words keep the surrounding font (bold only).
