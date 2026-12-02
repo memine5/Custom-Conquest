@@ -1648,14 +1648,27 @@ function ilSmokeScreen() {
   try {
     /* the smoke covers the map area only, not the whole window */
     var mw = document.querySelector(".mapwrap"),
-      W = mw ? mw.clientWidth : 0,
-      H = mw ? mw.clientHeight : 0;
+      sv = document.getElementById("map"),
+      mr = mw && mw.getBoundingClientRect(),
+      sr = sv && sv.getBoundingClientRect(),
+      W = sr ? Math.round(sr.width) : 0,
+      H = sr ? Math.round(sr.height) : 0;
     if (!W || !H) return;
     var old = document.getElementById("ilsm");
     if (old) old.remove();
     var ov = document.createElement("div");
     ov.id = "ilsm";
-    ov.style.cssText = "position:absolute;inset:0;z-index:60;pointer-events:none;overflow:hidden";
+    /* exactly over the map picture: the hand tab underneath stays clear */
+    ov.style.cssText =
+      "position:absolute;z-index:60;pointer-events:none;overflow:hidden;left:" +
+      Math.round(sr.left - mr.left) +
+      "px;top:" +
+      Math.round(sr.top - mr.top) +
+      "px;width:" +
+      W +
+      "px;height:" +
+      H +
+      "px";
     mw.appendChild(ov);
     var dpr = 0.5,
       cv = document.createElement("canvas");
