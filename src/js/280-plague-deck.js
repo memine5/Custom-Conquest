@@ -1712,6 +1712,7 @@ window.RealmDebug = function () {
       stormSurge: stormSurge,
       dungeons: dungeons,
       routeVia: routeVia,
+      stRoadChains: stRoadChains,
       drawFor: drawFor,
       clockText: clockText,
       polWin: polWin,

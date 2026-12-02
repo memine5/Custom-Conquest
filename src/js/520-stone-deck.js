@@ -942,58 +942,170 @@ function stBlocks(L, x, y, dl, sc, col) {
   sRm(g, dl + k * 130 + 2700);
   return g;
 }
-/* one stretch of road: a white outline, a black road and a streak in the kingdom colour down the middle;
-   over the sea a plank bridge deck is drawn underneath */
-function stRoadSeg(g, a, b, bridge, col) {
-  var parts = [];
-  if (bridge) {
-    parts.push(sLine(g, a, b, "#4a3320", 16, 0.95));
-    var pl = sLine(g, a, b, "#a97c4a", 14, 1);
-    pl.setAttribute("stroke-dasharray", "2.4 2.4");
-    parts.push(pl);
+/* a smooth line through points (curves through the midpoints, like the move preview line) */
+function stSmoothD(pts) {
+  var d = "M" + pts[0][0].toFixed(1) + " " + pts[0][1].toFixed(1);
+  for (var i = 1; i < pts.length; i++) {
+    if (i < pts.length - 1) {
+      var mx = (pts[i][0] + pts[i + 1][0]) / 2,
+        my = (pts[i][1] + pts[i + 1][1]) / 2;
+      d += " Q" + pts[i][0].toFixed(1) + " " + pts[i][1].toFixed(1) + " " + mx.toFixed(1) + " " + my.toFixed(1);
+    } else d += " L" + pts[i][0].toFixed(1) + " " + pts[i][1].toFixed(1);
   }
-  parts.push(sLine(g, a, b, "#ffffff", 9.6, 0.97));
-  parts.push(sLine(g, a, b, "#101010", 7, 1));
-  parts.push(sLine(g, a, b, col || "#ffd877", 2.6, 1));
-  return parts;
+  return d;
+}
+/* the part of stSmoothD(pts) that belongs to points a..b (same curve, so a bridge deck lies exactly under the road) */
+function stSmoothSub(pts, a, b) {
+  var n = pts.length,
+    mid = function (i) {
+      return [(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2];
+    },
+    st = a <= 1 ? pts[0] : mid(a - 1),
+    d = "M" + st[0].toFixed(1) + " " + st[1].toFixed(1),
+    any = false;
+  for (var i = Math.max(a, 1); i <= b && i < n; i++) {
+    any = true;
+    if (i < n - 1) {
+      var m = mid(i);
+      d += " Q" + pts[i][0].toFixed(1) + " " + pts[i][1].toFixed(1) + " " + m[0].toFixed(1) + " " + m[1].toFixed(1);
+    } else d += " L" + pts[i][0].toFixed(1) + " " + pts[i][1].toFixed(1);
+  }
+  return any ? d : "";
+}
+/* one road as ONE shape: white edge, black road and a streak in the kingdom colour, plus a plank deck under the
+   stretches that cross the sea. sea[i] says whether point i is a sea space. Returns the paths (for the draw-on). */
+function stRoadPts(g, pts, sea, col) {
+  var out = [],
+    P = function (d, c, w, dash) {
+      var e = mfx(g, "path", {
+        d: d,
+        fill: "none",
+        stroke: c,
+        "stroke-width": w,
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      });
+      if (dash) e.setAttribute("stroke-dasharray", dash);
+      out.push(e);
+      return e;
+    };
+  if (pts.length < 2) return out;
+  /* sea runs, plus one point either side so the bridge reaches the shore */
+  var i = 0;
+  while (i < pts.length) {
+    if (!sea[i]) {
+      i++;
+      continue;
+    }
+    var a = i;
+    while (i < pts.length && sea[i]) i++;
+    if (i - 1 >= 1 || a === 0) {
+      var dd = stSmoothSub(pts, a, i - 1);
+      if (dd) {
+        P(dd, "#4a3320", 11);
+        P(dd, "#a97c4a", 9, "1.8 1.8");
+      }
+    }
+  }
+  var d = stSmoothD(pts);
+  P(d, "#ffffff", 6);
+  P(d, "#101010", 4.4);
+  P(d, col || "#ffd877", 1.8);
+  return out;
+}
+/* chains of road edges: each chain runs between junctions / ends, as a list of space ids */
+function stRoadChains(E) {
+  var adj = {},
+    used = {},
+    chains = [];
+  E.forEach(function (e) {
+    (adj[e[0]] = adj[e[0]] || []).push(e[1]);
+    (adj[e[1]] = adj[e[1]] || []).push(e[0]);
+  });
+  var key = function (a, b) {
+    return a < b ? a + "-" + b : b + "-" + a;
+  };
+  function walk(a, b) {
+    var ch = [a, b];
+    used[key(a, b)] = 1;
+    var prev = a,
+      cur = b;
+    while (adj[cur].length === 2) {
+      var nx = adj[cur][0] === prev ? adj[cur][1] : adj[cur][0];
+      if (used[key(cur, nx)]) break;
+      used[key(cur, nx)] = 1;
+      ch.push(nx);
+      prev = cur;
+      cur = nx;
+    }
+    return ch;
+  }
+  Object.keys(adj).forEach(function (n) {
+    n = +n;
+    if (adj[n].length === 2) return;
+    adj[n].forEach(function (m) {
+      if (!used[key(n, m)]) chains.push(walk(n, m));
+    });
+  });
+  /* anything left over is a loop: draw it once */
+  E.forEach(function (e) {
+    if (!used[key(e[0], e[1])]) chains.push(walk(e[0], e[1]));
+  });
+  return chains;
+}
+/* the whole road as one see-through shape */
+function stRoadLine(g, list, col) {
+  var cs = list.filter(function (n) {
+      return !!cells[n];
+    }),
+    inner = mfx(g, "g", { opacity: 0.65 });
+  return {
+    g: inner,
+    paths: stRoadPts(
+      inner,
+      cs.map(function (n) {
+        return cells[n].p;
+      }),
+      cs.map(function (n) {
+        return !!cells[n].sea;
+      }),
+      col,
+    ),
+  };
 }
 function stRoad(L, path, dl, perm, col) {
-  var segs = [];
-  for (var i = 0; i + 1 < path.length; i++) {
-    var a = cells[path[i]],
-      b = cells[path[i + 1]];
-    if (!a || !b) continue;
-    segs.push([a.p, b.p, a.sea || b.sea]);
-  }
-  var g = mfx(L, "g", {});
-  segs.forEach(function (s, i) {
-    var parts = stRoadSeg(g, s[0], s[1], s[2], col),
-      d = Math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]);
-    if (!perm) {
-      parts.forEach(function (e) {
-        var da = e.getAttribute("stroke-dasharray");
-        e.setAttribute("stroke-dasharray", d);
-        sAn(e, [{ strokeDashoffset: d }, { strokeDashoffset: 0 }], {
-          duration: 420,
-          delay: (dl || 0) + i * 260,
-          easing: "linear",
-        });
-        setTimeout(
-          function () {
-            if (da) e.setAttribute("stroke-dasharray", da);
-            else e.removeAttribute("stroke-dasharray");
-          },
-          (dl || 0) + i * 260 + 430,
-        );
-      });
-      stDust(L, s[1][0], s[1][1], 3, (dl || 0) + i * 260 + 380, 0.6);
-    }
-  });
+  var g = mfx(L, "g", {}),
+    r = stRoadLine(g, path, col),
+    total = 0;
   if (!perm) {
-    sAn(g, [{ opacity: 1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], {
-      duration: (dl || 0) + segs.length * 260 + 1600,
+    r.paths.forEach(function (e) {
+      var len = 0;
+      try {
+        len = e.getTotalLength();
+      } catch (x) {}
+      total = Math.max(total, len);
+      var da = e.getAttribute("stroke-dasharray"),
+        dur = Math.max(500, Math.min(2400, len * 7));
+      e.setAttribute("stroke-dasharray", len + " " + len);
+      sAn(e, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], {
+        duration: dur,
+        delay: dl || 0,
+        easing: "ease-in-out",
+        fill: "backwards",
+      });
+      setTimeout(
+        function () {
+          if (da) e.setAttribute("stroke-dasharray", da);
+          else e.removeAttribute("stroke-dasharray");
+        },
+        (dl || 0) + dur + 20,
+      );
     });
-    sRm(g, (dl || 0) + segs.length * 260 + 1700);
+    var end = cells[path[path.length - 1]];
+    if (end) stDust(L, end.p[0], end.p[1], 3, (dl || 0) + Math.max(500, Math.min(2400, total * 7)), 0.6);
+    var span = (dl || 0) + Math.max(500, Math.min(2400, total * 7));
+    sAn(g, [{ opacity: 1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: span + 1600 });
+    sRm(g, span + 1700);
   }
   return g;
 }
@@ -1632,9 +1744,14 @@ function stonePers(L, W, f) {
       if (!E.length) return;
       W("srd|" + k + "|" + E.length, function () {
         var g = mfx(L, "g", { class: "proad" });
-        E.forEach(function (e) {
-          if (fogged(e[0]) && fogged(e[1])) return;
-          stRoadSeg(g, cells[e[0]].p, cells[e[1]].p, cells[e[0]].sea || cells[e[1]].sea, (PAL[FC[k]] || PAL[0]).c);
+        stRoadChains(E).forEach(function (ch) {
+          if (
+            ch.every(function (n) {
+              return fogged(n);
+            })
+          )
+            return;
+          stRoadLine(g, ch, (PAL[FC[k]] || PAL[0]).c);
         });
         return g;
       });
@@ -2427,20 +2544,23 @@ function stoneMapBurst(g, x, y, anim) {
     toks: { C: [["🧱", ""]] },
     run: function (S) {
       var g = pvG(S),
-        segs = [
-          [C, Bc, 1],
-          [Bc, A, 1],
-        ];
-      segs.forEach(function (s, i) {
-        var d = Math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]);
-        stRoadSeg(g, s[0], s[1], true, "#7fd1ff").forEach(function (ln) {
-          ln.setAttribute("stroke-dasharray", d);
-          ln.animate([{ strokeDashoffset: d }, { strokeDashoffset: 0 }], {
-            duration: 500,
-            delay: 200 + i * 500,
-            fill: "both",
-          });
+        rg = mfx(g, "g", { opacity: 0.65 });
+      stRoadPts(rg, [C, Bc, A], [false, true, false], "#7fd1ff").forEach(function (ln) {
+        var len = 0;
+        try {
+          len = ln.getTotalLength();
+        } catch (e) {}
+        var da = ln.getAttribute("stroke-dasharray");
+        ln.setAttribute("stroke-dasharray", len + " " + len);
+        ln.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], {
+          duration: 1500,
+          delay: 200,
+          fill: "both",
         });
+        setTimeout(function () {
+          if (da) ln.setAttribute("stroke-dasharray", da);
+          else ln.removeAttribute("stroke-dasharray");
+        }, 1750);
       });
       var t = tk(S, [C[0] - 12, C[1] + 8], "🐴", "2×", B);
       pvMove(S, t, [C[0] - 12, C[1] + 8], [A[0] + 10, A[1] + 8], 1100, 1500);
