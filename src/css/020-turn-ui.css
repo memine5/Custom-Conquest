@@ -136,7 +136,7 @@
 #cargopick .hint{margin-top:6px;font-size:.78rem}
 .cargoic .lbl{pointer-events:none}
 /* glossary words: bold + right-click to open in the Glossary */
-b.gterm{font:inherit!important;font-weight:700!important;letter-spacing:inherit!important;text-transform:inherit!important;color:inherit;cursor:help;margin:0}
+b.gterm{font:inherit!important;font-weight:700!important;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;letter-spacing:inherit!important;text-transform:inherit!important;color:inherit;cursor:help;margin:0}
 
 .hpterm.hit{outline:2px solid #ffd877;background:rgba(255,216,119,.12);border-radius:6px;animation:glHit 1.6s ease-out 2}
 @keyframes glHit{0%,100%{background:rgba(255,216,119,.12)}50%{background:rgba(255,216,119,.35)}}
