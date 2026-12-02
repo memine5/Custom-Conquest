@@ -31,7 +31,7 @@ var CHANGELOG = [
         "cards",
         [
           "Unit badges (copy, attachments, disguised, hidden, aboard, temporary, elite, can't move) now show everywhere units are listed: the space popup and side panel, map hover tips, the battle summary and retreat popups, and the pick-a-target bar.",
-          "Cards that work differently get a seal instead of wording in their description: Surprise (stays hidden until its effect goes off: Counterspells, Unyielding, traps), Secret, Reaction, Trap, Attach, Bonus, Destroyed and Lasting, shown on hand cards, the card box, the library and the Codex.",
+          "Cards that work differently get a badge instead of wording in their description: Secret (hidden from other players until it takes effect: Counterspells, Unyielding, traps, Stunt Double…), Reaction, Trap, Attach, Bonus, Destroyed and Lasting. They show on hand cards, the card box, the library and the Codex, and each has a Glossary entry (right-click a badge to open it).",
           "Choosing a unit for a card is now a clear list (icon, name, HP and badges) grouped by space.",
           "Long card descriptions are reworded shorter on the cards themselves (about 100 characters, normal font size); the full rules text stays in the Codex, the library and the hover tooltip.",
           "Land Swap and the other kingdom-targeting cards pick the kingdom from the space you click on the map. With Land Swap you can start by clicking their space.",

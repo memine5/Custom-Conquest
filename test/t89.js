@@ -15,13 +15,13 @@ const shorter=ids.filter(id=>{const c=lib.cards.find(c=>c.id===id);return CS[id]
 const c=lib.cards.find(c=>c.id==='illusion-stunt-double');
 ok(api.cardBlurb('illusion-stunt-double',c.text)===CS['illusion-stunt-double'],'an unedited card shows the short wording');
 ok(api.cardBlurb('illusion-stunt-double','my own words that are rather long and I wrote them myself ok')==='my own words that are rather long and I wrote them myself ok','an edited text is shown as written');
-// surprise badge
+// one Secret badge (no Surprise any more)
 const sc=id=>api.cardSeals(id,'lib').join();
-const surprise=['stone-unyielding','fate-counterspell','stars-counterspell','nature-sinkhole','nature-brambles','nature-ambush','undead-noxious-gas','undead-rot'];
-ok(surprise.every(id=>/surprise/.test(sc(id))),'Surprise is on the counterspells, Unyielding and all traps: '+surprise.map(sc).join(' | '));
-ok(surprise.every(id=>!/secret/.test(sc(id))),'those cards no longer say Secret');
-ok(['illusion-stunt-double','illusion-sleight-of-hand','momentum-bullet-time'].every(id=>/secret/.test(sc(id))&&!/surprise/.test(sc(id))),'Stunt Double, Sleight of Hand, Bullet Time stay Secret');
-ok(/reaction/.test(sc('stars-counterspell'))&&/trap/.test(sc('nature-sinkhole')),'Reaction and Trap seals are kept');
+const hidden=['stone-unyielding','fate-counterspell','stars-counterspell','nature-sinkhole','nature-brambles','nature-ambush','undead-noxious-gas','undead-rot','illusion-stunt-double','illusion-sleight-of-hand','momentum-bullet-time'];
+ok(hidden.every(id=>/secret/.test(sc(id))),'Secret is on all 11 hidden cards: '+hidden.map(sc).join(' | '));
+ok(hidden.every(id=>!/surprise/.test(sc(id))),'there is no Surprise badge any more');
+ok(/reaction/.test(sc('stars-counterspell'))&&/trap/.test(sc('nature-sinkhole')),'Reaction and Trap badges are kept');
+const tip=api.seals().secret.tip;ok(/face down/.test(tip)&&/revealed/.test(tip),'Secret\'s description covers both meanings: '+tip);
 const un=lib.cards.find(c=>c.id==='stone-unyielding').text, sk=lib.cards.find(c=>c.id==='nature-sinkhole').text;
 ok(!/only revealed/.test(un)&&!/hidden trap/.test(sk),'the "revealed" / "hidden trap" wording is gone from the built-in text: '+un.slice(-40)+' / '+sk.slice(0,30));
 // bold-only glossary word: same font size as its sentence
@@ -32,5 +32,13 @@ const cs=getComputedStyle=>0;
 const fs=e=>w.getComputedStyle(e).fontSize,ff=e=>w.getComputedStyle(e).fontFamily;
 ok(g&&fs(g)===fs(sp)&&ff(g)===ff(sp),'glossary word has the same size and font as its sentence: '+(g&&fs(g)+' vs '+fs(sp)));
 ok(g&&/700|bold/.test(w.getComputedStyle(g).fontWeight),'and is bold: '+(g&&w.getComputedStyle(g).fontWeight));
+// glossary: 7 badge entries, right-click on a badge opens its entry
+api.helpOpen('gl');const rows=[...d.querySelectorAll('#hp-body .hpterm')].filter(r=>/Card badge/.test(r.textContent));
+ok(rows.length===7,'the Glossary has 7 card-badge entries: '+rows.length);
+d.getElementById('helpov').hidden=true;
+const seal=d.createElement('span');seal.className='seal seal-trap';seal.textContent='Trap';d.body.appendChild(seal);
+const ev=new w.MouseEvent('contextmenu',{bubbles:true,cancelable:true});seal.dispatchEvent(ev);
+const hit=d.querySelector('#hp-body .hpterm.hit');
+ok(ev.defaultPrevented&&hit&&/Trap/.test(hit.querySelector('b').textContent),'right-clicking a badge opens the Glossary on its entry: '+(hit&&hit.querySelector('b').textContent));
 }catch(e){fails++;console.log('ERR',e.stack)}
 console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0)},2500);

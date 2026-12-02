@@ -1645,6 +1645,9 @@ window.RealmDebug = function () {
       },
       cardBlurb: cardBlurb,
       cardSeals: cardSeals,
+      seals: function () {
+        return SEALS;
+      },
       helpOpen: helpOpen,
       setMoveSel: function (ids, at) {
         moveSel = ids;

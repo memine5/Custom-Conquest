@@ -3,7 +3,10 @@ var GLTARGET = "",
   GLNAMES = null,
   GLRE = null;
 function glName(n) {
-  return (n || "").replace(/\s*\(.*\)$/, "").trim();
+  return (n || "")
+    .replace(/\s*\(.*\)$/, "")
+    .replace(/^[^A-Za-z0-9]+/, "")
+    .trim();
 }
 function glossaryNames() {
   if (GLNAMES) return GLNAMES;
@@ -141,6 +144,15 @@ function glossaryOpen(name) {
       var t = ev.target;
       if (t && t.closest && t.closest("input,textarea,select,[contenteditable]")) return;
       ev.preventDefault();
+      var sl = t && t.closest ? t.closest(".seal") : null;
+      if (sl) {
+        var m = /seal-(\w+)/.exec(sl.className);
+        if (m && SEALS[m[1]]) {
+          ev.stopPropagation();
+          glossaryOpen(SEALS[m[1]].t);
+          return;
+        }
+      }
       var g = t && t.closest ? t.closest(".gterm") : null;
       if (g && g.dataset.term) {
         ev.stopPropagation();

@@ -839,6 +839,12 @@ function helpShow(which) {
   GTERMS.forEach(function (t) {
     all.push({ n: t[0], d: t[1], k: "Game term" });
   });
+  /* the card badges (seals) */
+  try {
+    SEALORDER.forEach(function (k) {
+      all.push({ n: SEALS[k].ic + " " + SEALS[k].t, d: SEALS[k].tip, k: "Card badge" });
+    });
+  } catch (e) {}
   (typeof BDEFS !== "undefined" ? BDEFS : []).forEach(function (t) {
     if (
       !all.some(function (x) {

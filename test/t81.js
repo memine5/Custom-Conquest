@@ -11,15 +11,15 @@ const S=(id,where)=>api.cardSeals(id,where||'lib').join(',');
 ok(S('stars-celestial-alignment')==='burn,lasting','Celestial Alignment: Destroyed + Lasting ('+S('stars-celestial-alignment')+')');
 ok(S('stone-stone-roads')==='burn','Stone Roads: Destroyed');
 ok(S('forge-delver-s-anvil')==='burn,lasting','Delver\'s Anvil: Destroyed + Lasting');
-ok(S('illusion-stunt-double')==='secret'&&S('illusion-sleight-of-hand')==='secret'&&S('stone-unyielding')==='surprise','Stunt Double, Sleight of Hand: Secret; Unyielding: Surprise');
+ok(S('illusion-stunt-double')==='secret'&&S('illusion-sleight-of-hand')==='secret'&&S('stone-unyielding')==='secret','Stunt Double, Sleight of Hand, Unyielding: Secret');
 ok(S('momentum-bullet-time')==='secret','Bullet Time: Secret');
-ok(S('fate-counterspell')==='surprise,reaction'&&S('stars-counterspell')==='surprise,reaction','both Counterspells: Surprise + Reaction');
-ok(S('nature-sinkhole')==='surprise,trap','a trap: Surprise + Trap ('+S('nature-sinkhole')+')');
+ok(S('fate-counterspell')==='secret,reaction'&&S('stars-counterspell')==='secret,reaction','both Counterspells: Secret + Reaction');
+ok(S('nature-sinkhole')==='secret,trap','a trap: Secret + Trap ('+S('nature-sinkhole')+')');
 ok(S('forge-masterwork-plate')==='attach'&&S('forge-berserker-greaves')==='attach'&&S('forge-war-standard')==='attach'&&S('forge-champion-s-crown')==='attach','attach cards: Attach');
 ok(S('stars-stargazing')==='lasting'&&S('forge-tempering')==='lasting','Stargazing and Tempering: Lasting');
 ok(S('blood-offering')==='','an ordinary card has no seal');
 // created cards: the bonus slot adds Bonus + Destroyed to whatever sits there
-ok(S('nature-sinkhole','th')==='surprise,trap,bonus,burn','a trap in the bonus slot also gets Bonus + Destroyed ('+S('nature-sinkhole','th')+')');
+ok(S('nature-sinkhole','th')==='secret,trap,bonus,burn','a trap in the bonus slot also gets Bonus + Destroyed ('+S('nature-sinkhole','th')+')');
 ok(S('forge-masterwork-plate','th')==='attach,bonus,burn','an attach card made by Commission/Anvil: Attach + Bonus + Destroyed');
 ok(S('blood-offering','th')==='bonus,burn','any ordinary card in the bonus slot gets Bonus + Destroyed');
 // the text cannot change a seal

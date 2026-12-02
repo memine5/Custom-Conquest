@@ -6,7 +6,7 @@ Map generator, biomes/heartlands, dungeons, units + elites + keywords, sandbox, 
 ## Card wording + surprise + split pause (branch more-polish)
 - `CARDSHORT` (src/js/820-card-short.js): 30 long cards show a ~100-char version on cards (full text in codex/tooltip); font-fit module removed.
 - Glossary words keep the surrounding font (bold only).
-- `surprise` seal for Counterspells, Unyielding and traps (replaces Secret there); card text cleanup in `SEALCLEAN`.
+- Secret seal now covers every hidden card (Counterspells, Unyielding, traps, Stunt Double...); a short-lived separate Surprise seal was merged back into it. Card text cleanup in `SEALCLEAN`. Badges have Glossary entries (kind "Card badge") and right-click opens them.
 - Ship split: drop/click is held (`CARGOHOLD`) until "Move here"; Cancel drops it.
 
 ## Polish batch (branch more-polish)

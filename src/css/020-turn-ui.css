@@ -108,7 +108,7 @@
 .seals{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}
 .seal{display:inline-flex;align-items:center;gap:3px;font:700 10px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:3px 7px 3px 4px;border-radius:12px;border:1.5px solid var(--sc,#9c7420);color:var(--sc,#e8d6a0);background:rgba(0,0,0,.35);cursor:help;white-space:nowrap}
 .seal i{font-style:normal;font-size:12px}
-.seal-surprise{--sc:#ff7ad9}.seal-secret{--sc:#c07bff}.seal-reaction{--sc:#ffd84a}.seal-trap{--sc:#6fe07a}.seal-attach{--sc:#ffb36b}.seal-bonus{--sc:#7fd1ff}.seal-burn{--sc:#ff6a3a}.seal-lasting{--sc:#e0a630}
+.seal-secret{--sc:#c07bff}.seal-reaction{--sc:#ffd84a}.seal-trap{--sc:#6fe07a}.seal-attach{--sc:#ffb36b}.seal-bonus{--sc:#7fd1ff}.seal-burn{--sc:#ff6a3a}.seal-lasting{--sc:#e0a630}
 .hcard .seals{gap:3px;margin:2px 0}.hcard .seal{font-size:9px;padding:2px 5px 2px 3px;gap:2px}.hcard .seal i{font-size:10px}
 #spawnhelp{margin-top:8px;font-size:.9rem}
 .chip2 .art{font-size:.85rem;margin-left:-2px}
@@ -149,3 +149,4 @@ b.gterm{font:inherit!important;font-weight:700!important;letter-spacing:inherit!
 #hp-body details.clver h4{margin:12px 0 4px;color:#9fdcff;font-size:.9rem}
 #hp-body details.clver ul{margin:0 0 6px 18px;padding:0}#hp-body details.clver li{margin:3px 0;line-height:1.35}
 #cargopick .cprow{display:flex;gap:8px;margin-top:8px}
+.seal{cursor:help}
