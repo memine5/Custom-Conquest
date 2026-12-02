@@ -4010,7 +4010,35 @@ function _renderUnits() {
       var st = mk("span", null, "stk"),
         dec = mk("button", "\u2212"),
         inc = mk("button", "+"),
-        lb = mk("span", nsel + "/" + mvb.length);
+        lb = mk("span", null, "selamt"),
+        ai = document.createElement("input");
+      ai.type = "text";
+      ai.inputMode = "numeric";
+      ai.className = "selnum";
+      ai.value = String(nsel);
+      ai.size = 3;
+      ai.setAttribute("aria-label", "How many to select");
+      ai.addEventListener("focus", function () {
+        ai.select();
+      });
+      ai.addEventListener("keydown", function (e) {
+        e.stopPropagation();
+        if (e.key === "Enter") ai.blur();
+        else if (e.key === "Escape") {
+          ai.value = String(nsel);
+          ai.blur();
+        }
+      });
+      ai.addEventListener("change", function () {
+        var want = Math.max(0, Math.min(mvb.length, parseInt(ai.value, 10) || 0));
+        mvb.forEach(function (x, i) {
+          if (i < want) moveSel[x.id] = true;
+          else delete moveSel[x.id];
+        });
+        render();
+      });
+      lb.appendChild(ai);
+      lb.appendChild(document.createTextNode("/" + mvb.length));
       dec.type = inc.type = "button";
       dec.setAttribute("aria-label", "Fewer");
       inc.setAttribute("aria-label", "More");

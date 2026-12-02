@@ -3,6 +3,9 @@
 ## Earlier (see docs/GAME-DESIGN.md)
 Map generator, biomes/heartlands, dungeons, units + elites + keywords, sandbox, online P2P, all event decks (Blood, Greed, Nature, Momentum, Fate, Plague, Stars, Stone, Forge, Illusion), Treasure deck, animations, codex previews, capital art evolutions.
 
+## Small batch (branch more-polish)
+- Type-in selection amount (`.selnum`), artifact popup (src/js/840-artifact-fanfare.js, watches `G.dfx`), persistent win screen with `winRank()` (kind of win stored in `G.win.over.kind`), citadel hidden on capitals (`capTokHide`), smoke inside `.mapwrap`, deck tagline in collapsed Codex decks.
+
 ## Move Plan/Go (branch more-polish)
 - `G.ms` ("prep" shown as Plan / "move" shown as Go) set when Move starts; Plan only if `cardsFor("Move")`. Combat's "Prep" label is now "Plan" (internal `G.cs` unchanged).
 - In Plan, `move` intents store plans (`G.plans`, src/js/830-move-plan.js) instead of moving; plans shown as dashed path + transparent copy for the whole Move phase; private to the owner, allies unless `G.planHide`; snapshot redacts.

@@ -1646,15 +1646,17 @@ function ilIconAt(n, k) {
 }
 function ilSmokeScreen() {
   try {
-    var W = innerWidth,
-      H = innerHeight;
-    if (!W || !H || !document.body) return;
+    /* the smoke covers the map area only, not the whole window */
+    var mw = document.querySelector(".mapwrap"),
+      W = mw ? mw.clientWidth : 0,
+      H = mw ? mw.clientHeight : 0;
+    if (!W || !H) return;
     var old = document.getElementById("ilsm");
     if (old) old.remove();
     var ov = document.createElement("div");
     ov.id = "ilsm";
-    ov.style.cssText = "position:fixed;inset:0;z-index:9000;pointer-events:none;overflow:hidden";
-    document.body.appendChild(ov);
+    ov.style.cssText = "position:absolute;inset:0;z-index:60;pointer-events:none;overflow:hidden";
+    mw.appendChild(ov);
     var dpr = 0.5,
       cv = document.createElement("canvas");
     cv.width = W * dpr;

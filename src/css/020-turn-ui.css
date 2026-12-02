@@ -152,3 +152,28 @@ b.gterm{font:inherit!important;font-weight:700!important;letter-spacing:inherit!
 .seal{cursor:help}
 .oldsave{color:var(--muted);font-size:.82rem}
 #planvis{font-size:.8rem;padding:2px 8px;margin-right:6px}
+/* type-in selection amount */
+.selamt{display:inline-flex;align-items:center;white-space:nowrap}
+.selamt .selnum{width:2.6em;min-width:0;padding:1px 3px;text-align:right;font:inherit;background:#120f08;color:inherit;border:1px solid var(--line);border-radius:4px}
+.selamt .selnum:focus{border-color:var(--gold)}
+/* deck description next to the card count in collapsed Codex decks */
+.cxdeck summary .cxsub{display:inline-block;max-width:55%;margin-left:8px;color:var(--muted);font-size:.8rem;font-weight:400;font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.cxdeck[open] summary .cxsub{display:none}
+/* win screen stays; ranking table + buttons */
+#polwin{cursor:default}
+#polwin .pwrank{margin:10px auto 6px;border-collapse:collapse;font-size:.95rem;min-width:min(520px,80vw)}
+#polwin .pwrank th{color:var(--muted);font-weight:600;text-align:left;padding:3px 10px;border-bottom:1px solid var(--line)}
+#polwin .pwrank td{padding:4px 10px;text-align:left}
+#polwin .pwrank tr.pwwin td{font-weight:700;background:rgba(255,216,119,.1)}
+#polwin .pwbtns{display:flex;gap:10px;justify-content:center;margin-top:12px}
+#winres{position:fixed;right:12px;bottom:12px;z-index:96;padding:6px 12px}
+#winres[hidden],#polwin[hidden]{display:none}
+/* artifact popup */
+#artpop{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:64;text-align:center;padding:16px 34px;background:#150f05;border:2px solid #ffd877;border-radius:14px;box-shadow:0 0 40px rgba(255,216,119,.45);color:#f3e6c0;max-width:min(380px,90%);cursor:pointer;animation:artIn .6s cubic-bezier(.2,1.4,.4,1) both}
+#artpop.out{animation:polOut .5s ease-in forwards}
+#artpop .apic{font-size:2.6rem;animation:polBob 1.6s ease-in-out infinite}
+#artpop b{display:block;font-family:Cinzel,Georgia,serif;font-size:1.4rem;color:#ffd877;margin:2px 0 4px}
+#artpop small{display:block;color:#cdbb8c;line-height:1.3}
+#artpop .aps{position:absolute;left:50%;top:40%;width:6px;height:6px;border-radius:50%;background:#fff3c4;box-shadow:0 0 8px #ffd877;opacity:0;animation:artSpark 1.4s ease-out both}
+@keyframes artIn{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes artSpark{0%{opacity:0;transform:translate(0,0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(var(--ax),var(--ay)) scale(1.1)}}

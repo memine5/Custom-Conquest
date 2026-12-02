@@ -90,6 +90,7 @@
    "js/780-ready-nudge.js",
    "js/820-card-short.js",
    "js/830-move-plan.js",
+   "js/840-artifact-fanfare.js",
    "js/790-cargo-box.js",
    "js/800-glossary-links.js",
    "js/810-changelog.js",

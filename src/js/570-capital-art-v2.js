@@ -1806,7 +1806,7 @@ function capTokHide() {
   cells.forEach(function (c, n) {
     if (!c.cap) return;
     var show = sel === n || bat(n) || !!(fxSt && fxSt.pick) || !!RTSEL || (reach && reach[n] > 0);
-    Array.prototype.forEach.call(tokG.querySelectorAll('[data-tok^="' + n + '|"][data-tok$="|castle"]'), function (t) {
+    Array.prototype.forEach.call(tokG.querySelectorAll('[data-tok^="' + n + '|"][data-tok$="|castle"],[data-tok^="' + n + '|"][data-tok$="|citadel"]'), function (t) {
       t.style.transition = "opacity .25s";
       t.style.opacity = show ? "" : "0";
     });

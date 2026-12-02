@@ -689,6 +689,11 @@ function codexDraw(B) {
           "cxrole",
         ),
       );
+      if (d.tagline && d.kind !== "chaos" && d.kind !== "none") {
+        var tg = mk("span", d.tagline, "cxsub");
+        tg.title = d.tagline;
+        sm.appendChild(tg);
+      }
       det.appendChild(sm);
       if (d.tagline) det.appendChild(mk("p", d.tagline, "cxtag"));
       if (d.kind === "none")

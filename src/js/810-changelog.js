@@ -72,6 +72,12 @@ var CHANGELOG = [
       [
         "misc",
         [
+          "In the units list you can type how many to select (click the first number in 3/10, type, press Enter).",
+          "An \u2728 \u201cArtifact found!\u201d popup with a fanfare appears for the player whose heroes get an artifact.",
+          "The win screen stays until you leave: it ranks the players (the winner first, then by the condition that ended the game) and has Return to menu and View the map buttons.",
+          "The Citadel icon is hidden on your capital, like castles.",
+          "Smoke and Mirrors' smoke only covers the map.",
+          "Collapsed decks in the Codex show their description next to the card count.",
           "Buy buttons show the real price for 10× / 100× (and only what you can afford).",
           "The Reinforce card explains that with several places for units you click the space first, then buy.",
           "Glossary words are bold wherever they appear; right-click one to open it in the Glossary. The browser's own right-click menu is switched off in the game (typing fields keep it for pasting).",

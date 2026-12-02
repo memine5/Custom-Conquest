@@ -1640,6 +1640,9 @@ window.RealmDebug = function () {
       stormSurge: stormSurge,
       dungeons: dungeons,
       routeVia: routeVia,
+      polWin: polWin,
+      winRank: winRank,
+      ilSmokeScreen: ilSmokeScreen,
       cardShort: function () {
         return CARDSHORT;
       },
