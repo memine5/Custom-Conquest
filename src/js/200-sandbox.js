@@ -690,7 +690,7 @@ function codexDraw(B) {
         ),
       );
       if (d.tagline && d.kind !== "chaos" && d.kind !== "none") {
-        var tg = mk("span", d.tagline, "cxsub");
+        var tg = mk("span", d.tagline.split(":")[0], "cxsub"); /* just the first part, e.g. "Strike first, strike fast" */
         tg.title = d.tagline;
         sm.appendChild(tg);
       }

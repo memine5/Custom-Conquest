@@ -55,6 +55,6 @@ ok(!sm||sm.parentNode.classList.contains('mapwrap'),'the smoke is inside the map
 api.showScreen('menu');api.helpOpen('decks');
 const subs=d.querySelectorAll('#hp-body .cxdeck summary .cxsub');
 ok(subs.length>=3,'collapsed decks show their description next to the card count: '+subs.length);
-ok([...d.querySelectorAll('#hp-body .cxdeck summary')].every(s=>!s.querySelector('.cxsub')||/cards/.test(s.textContent)),'next to the count');
+ok([...d.querySelectorAll('#hp-body .cxdeck summary .cxsub')].every(e=>e.textContent&&!/:/.test(e.textContent)&&e.textContent.length<45),'only the first part of the description is shown: '+[...subs].slice(0,3).map(e=>e.textContent).join(' / '));
 }catch(e){fails++;console.log('ERR',e.stack)}
 console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0)},2500);
