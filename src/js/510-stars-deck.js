@@ -771,7 +771,7 @@ FX["stars-aurora-veil"] = function (k, p) {
   f.veil = f.veil || [0, 0, 0, 0, 0];
   f.veil[k] = G.turn;
   log(
-    F[k].name + " raises an Aurora Veil: their units and spaces can’t be targeted by other players’ Event cards this round.",
+    F[k].name + " raises an Aurora Veil: their units and spaces can’t be targeted by other players’ Event cards this turn.",
   );
   return "";
 };
@@ -884,7 +884,7 @@ FX["stars-constellation"] = function (k, p) {
           return cells[n].name;
         })
         .join(", ") +
-      ": they count as adjacent until the end of the round.",
+      ": they count as adjacent this turn.",
   );
   return "";
 };
@@ -1010,7 +1010,7 @@ FX["stars-wormhole"] = function (k, p) {
     return G.turn <= e.t + 2;
   });
   f.worm.push({ k: k, a: a, b: b, t: G.turn });
-  log(F[k].name + " opens a Wormhole between " + cells[a].name + " and " + cells[b].name + " for 3 rounds.");
+  log(F[k].name + " opens a Wormhole between " + cells[a].name + " and " + cells[b].name + " for 3 turns.");
   return "";
 };
 FXSPEC["stars-wormhole"] = ["s_w1", "s_w2"];

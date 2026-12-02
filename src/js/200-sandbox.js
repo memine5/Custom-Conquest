@@ -133,7 +133,7 @@ function doSandbox(k, it) {
     G.units.forEach(function (u) {
       u.moved = false;
     });
-    log("New round " + G.turn + ": once-per-round abilities and card limits reset (sandbox).");
+    log("New turn " + G.turn + ": once-per-turn abilities and card limits reset (sandbox).");
     return "";
   }
   if (it.a === "sbheal") {
@@ -324,9 +324,9 @@ function renderSandbox() {
         return perform({ a: "sbspawn", def: us.value, o: +os.value, n: +ns.value, at: sel });
       }),
     );
-    var r5 = row("Rounds and health");
+    var r5 = row("Turns and health");
     r5.appendChild(
-      btn("New round", function () {
+      btn("New turn", function () {
         return perform({ a: "sbround" });
       }),
     );
@@ -485,15 +485,15 @@ var HOWTO = [
   ],
   [
     "A turn",
-    "<p>Every turn runs through the same phases, shown along the top bar. Press <b>Next</b> to move on. Online, every player presses Ready. Phases where nobody can do anything are skipped automatically.</p><ol><li><b>Draw</b>: everyone draws an Event card (and Treasure). Play any Draw-phase cards. Once per round, at any time, you may also discard one card from your hand.</li><li><b>Move</b>: drag a unit token onto a highlighted space. To move only some units, click their space and pick who goes first. Drag land units onto your own ship to board it. Moving into an enemy space stops your units there and starts a battle.</li><li><b>Combat</b>: every space holding enemies becomes a battle (see below).</li><li><b>Conquest</b>: any space holding only your units becomes yours. Heroes inside cleared dungeons collect their reward.</li><li><b>Reinforce</b>: buy new units at your castles, and promote a unit to an elite if you can.</li><li><b>Income</b>: collect gold. Everyone gets 10g, plus the bonus for each whole region they hold.</li></ol>",
+    "<p>Every turn runs through the same phases, shown along the top bar. Press <b>Next</b> to move on. Online, every player presses Ready. Phases where nobody can do anything are skipped automatically.</p><ol><li><b>Draw</b>: everyone draws an Event card (and Treasure). Play any Draw-phase cards. At any time, you may also discard Event cards from your hand.</li><li><b>Move</b>: drag a unit token onto a highlighted space. To move only some units, click their space and pick who goes first. Drag land units onto your own ship to board it. Moving into an enemy space stops your units there and starts a battle.</li><li><b>Combat</b>: every space holding enemies becomes a battle (see below).</li><li><b>Conquest</b>: any space holding only your units becomes yours. Heroes inside cleared dungeons collect their reward.</li><li><b>Reinforce</b>: buy new units at your castles, and promote a unit to an elite if you can.</li><li><b>Income</b>: collect gold. Everyone gets 10g, plus the bonus for each whole region they hold.</li></ol>",
   ],
   [
     "Combat",
-    "<p>Battles are fought in rounds. Each round has two steps:</p><ol><li><b>First strike</b>: units with First strike roll and deal their hits first.</li><li><b>Main attack</b>: every other unit rolls.</li></ol><p>Each unit rolls its dice. Every die showing <b>6 or more</b> is a hit. Hits must go to the <b>lowest-level</b> enemy units first (target priority). When a hit could land on more than one kind of unit, the attacking player clicks which one it hits. Between rounds you can <b>retreat</b> to a safe neighbouring space or <b>call in reinforcements</b> from nearby. A battle ends when only one side is left. <b>Auto-resolve</b> plays out every remaining battle for you.</p>",
+    "<p>Battles are fought in combat rounds. Each combat round has two steps:</p><ol><li><b>First strike</b>: units with First strike roll and deal their hits first.</li><li><b>Main attack</b>: every other unit rolls.</li></ol><p>Each unit rolls its dice. Every die showing <b>6 or more</b> is a hit. Hits must go to the <b>lowest-level</b> enemy units first (target priority). When a hit could land on more than one kind of unit, the attacking player clicks which one it hits. Between combat rounds you can <b>retreat</b> to a safe neighbouring space or <b>call in reinforcements</b> from nearby. A battle ends when only one side is left. <b>Auto-resolve</b> plays out every remaining battle for you.</p>",
   ],
   [
     "Units",
-    "<p>Every unit has a <b>cost</b>, <b>hit points</b>, <b>move</b>, <b>damage dice</b> and a <b>level</b> (its place in target priority), plus keywords that give it special rules. Open <b>Reinforce → View units</b> during a game to see them all, and check the Glossary for what each keyword does.</p><ul><li><b>Heroes</b> (fighters and wizards) are the only units that can enter dungeons.</li><li><b>Warships</b> carry units across the sea. Units with <b>Flying</b> can pass over enemies.</li><li><b>Elites</b>: with the Elites modifier on, spend an <b>artifact</b> plus 50g in the Reinforce phase to promote a unit to its powerful elite version. You can have one elite on the board at a time.</li></ul>",
+    "<p>Every unit has a <b>cost</b>, <b>HP</b>, <b>move</b>, <b>damage dice</b> and a <b>level</b> (its place in target priority), plus keywords that give it special rules. Open <b>Reinforce → View units</b> during a game to see them all, and check the Glossary for what each keyword does.</p><ul><li><b>Heroes</b> (fighters and wizards) are the only units that can enter dungeons.</li><li><b>Warships</b> carry units across the sea. Units with <b>Flying</b> can pass over enemies.</li><li><b>Elites</b>: with the Elites modifier on, spend an <b>artifact</b> plus 50g in the Reinforce phase to promote a unit to its powerful elite version. You can have one elite on the board at a time.</li></ul>",
   ],
   [
     "Regions and income",
@@ -505,7 +505,7 @@ var HOWTO = [
   ],
   [
     "Cards",
-    "<ul><li><b>Event cards</b> come from the deck you picked. Each is played in a particular phase (or any phase). Some ask you to pick targets on the map; the card shows where your hand bar sits until you confirm. Everyone sees a popup of the card you play.</li><li><b>Traps</b> are hidden cards placed on spaces next to your own. They go off when an enemy moves in.</li><li><b>Capitals grow</b> as your kingdom prospers: the more spaces, income and gold you have, the bigger your capital gets, at most one step every 5 turns. It goes from a castle to a town, which spreads one space per round across your whole homeland (it can't grow further until the homeland is covered) and gains a palisade, then a greater castle, a city, stone walls and finally a grand citadel. This is just for show and has no effect on play.</li><li><b>Hidden units</b> stay hidden, even while they move, until they are in or next to a space with enemy units, unless a card says otherwise.</li><li><b>Treasure</b> cards give lasting bonuses while you hold them. Sell one for 5g at any time.</li><li><b>Premonition</b>: after another player plays a card, a short window lets anyone holding Premonition cancel it.</li></ul>",
+    "<ul><li><b>Event cards</b> come from the deck you picked. Each is played in a particular phase (or any phase). Some ask you to pick targets on the map; the card shows where your hand bar sits until you confirm. Everyone sees a popup of the card you play.</li><li><b>Traps</b> are hidden cards placed on spaces next to your own. They go off when an enemy moves in.</li><li><b>Capitals grow</b> as your kingdom prospers: the more spaces, income and gold you have, the bigger your capital gets, at most one step every 5 turns. It goes from a castle to a town, which spreads one space per turn across your whole homeland (it can't grow further until the homeland is covered) and gains a palisade, then a greater castle, a city, stone walls and finally a grand citadel. This is just for show and has no effect on play.</li><li><b>Hidden units</b> stay hidden, even while they move, until they are in or next to a space with enemy units, unless a card says otherwise.</li><li><b>Treasure</b> cards give lasting bonuses while you hold them. Sell one for 5g at any time.</li><li><b>Premonition</b>: after another player plays an Event card, a short window lets anyone holding Premonition cancel it.</li></ul>",
   ],
   [
     "Playing with others",
@@ -1463,7 +1463,7 @@ function checkReady() {
 function applyIntent(from, it) {
   if (!G || !it || !sbFree()) return applyIntent0(from, it);
   if (it.a === "next" || it.a === "ready")
-    return "There are no turns in the sandbox. Use \u201cNew round\u201d in Sandbox tools to reset once-per-round abilities.";
+    return "There are no turns in the sandbox. Use \u201cNew turn\u201d in Sandbox tools to reset once-per-turn abilities.";
   var want = {
     move: "Move",
     buy: "Reinforce",

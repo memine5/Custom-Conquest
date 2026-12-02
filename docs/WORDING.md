@@ -39,3 +39,8 @@ Pick (choose), Place (put something on the map), Gain (get something), Pay (gold
 - "Round" on its own became "turn"; "combat round" is kept where a card means one round of a battle.
 - Unit and keyword names are capitalised the way the Codex does.
 - The before/after text of every card is in the `CARDWORDS` table of `896-card-wording.js` (previous text, final text).
+
+## Units, keywords and other text
+- Keyword and unit-ability descriptions are full sentences ending in a full stop, using the same terms: allied (not friendly), level N (not lvl N), HP, +1 move, once per turn, combat round, Foot Soldier / Storm Elemental / Siege Engine capitalised.
+- Treasure card descriptions, game log lines, hover tips, help text, lobby and rules-panel text follow the same terms (Event card, Treasure card, space, this turn, enemy, another player).
+- `test/t97.js` checks the keyword and unit tables and the Treasure descriptions.

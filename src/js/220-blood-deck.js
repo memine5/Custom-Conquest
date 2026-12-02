@@ -305,7 +305,7 @@ var FX = {
     if (e) return e;
     killAll(getFoot(k, +p.at, 1));
     (b.mods = b.mods || []).push({ o: k, v: 1 });
-    b.log.push(F[k].name + " sacrifices a foot soldier: allied units get +1 next round.");
+    b.log.push(F[k].name + " sacrifices a foot soldier: allied units get +1 for 1 combat round.");
     log(F[k].name + " casts Boiling Blood at " + cells[+p.at].name + ".");
     return "";
   },
@@ -319,7 +319,7 @@ var FX = {
     b.sides.forEach(function (o) {
       if (o !== k) b.mods.push({ o: o, v: -1 });
     });
-    b.log.push(F[k].name + " sacrifices a foot soldier: enemy units get -1 next round.");
+    b.log.push(F[k].name + " sacrifices a foot soldier: enemy units get -1 for 1 combat round.");
     log(F[k].name + " casts Blinding Blood at " + cells[+p.at].name + ".");
     return "";
   },
@@ -411,7 +411,7 @@ var FX = {
     var e = needFoot(k, p, 1);
     if (e) return e;
     transform(getFoot(k, +p.at, 1)[0], "monster", 2);
-    log(F[k].name + " turns a foot soldier into a Monster for two rounds.");
+    log(F[k].name + " turns a foot soldier into a Monster for 2 turns.");
     return "";
   },
   "blood-vaporous-transmutation": function (k, p) {
@@ -419,14 +419,14 @@ var FX = {
     if (e) return e;
     if (cells[+p.at].sea) return "Pick a land space.";
     transform(getFoot(k, +p.at, 1)[0], "storm", 2);
-    log(F[k].name + " turns a foot soldier into a Storm Elemental for two rounds.");
+    log(F[k].name + " turns a foot soldier into a Storm Elemental for 2 turns.");
     return "";
   },
   "blood-draconic-transmutation": function (k, p) {
     var e = needFoot(k, p, 1);
     if (e) return e;
     transform(getFoot(k, +p.at, 1)[0], "dragon", 1);
-    log(F[k].name + " turns a foot soldier into a Dragon until the end of the round.");
+    log(F[k].name + " turns a foot soldier into a Dragon this turn.");
     return "";
   },
 };

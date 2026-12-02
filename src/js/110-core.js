@@ -3484,10 +3484,10 @@ function renderTurn() {
   nextLabel();
   var PHH = {
       Setup: "Buy your starting units under Reinforce.",
-      Draw: "Cards are drawn. Play any Draw cards, then press Next. You can discard one card per round at any time.",
+      Draw: "Event cards are drawn. Play any Draw Event cards, then press Next. You can discard Event cards at any time.",
       Move: "Drag a unit token onto a highlighted space to move it. Click a space first to choose how many go.",
       Combat:
-        "Plan: play cards, reinforce or retreat, then lock in. Strike: every battle plays out round by round. After each round you can retreat or fight on.",
+        "Plan: play Event cards, reinforce or retreat, then lock in. Strike: every battle plays out combat round by combat round. After each combat round you can retreat or fight on.",
       Conquest: "Spaces holding only your units become yours.",
       Reinforce: "Select one of your castles and buy units. Promote elites here too.",
       Income: "Gold has been collected. Press Next to start the next turn.",

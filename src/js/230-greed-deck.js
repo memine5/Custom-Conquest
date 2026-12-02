@@ -8,7 +8,7 @@ function truceBlock(seat, n) {
   var bad = G.units.some(function (u) {
     return u.at === n && !u.dead && u.owner !== seat && truced(seat, u.owner);
   });
-  return bad ? "A truce stops you attacking that space this round." : "";
+  return bad ? "A truce stops you attacking that space this turn." : "";
 }
 function trackKill(a, v) {
   if (!G || !a || !v || v === 9) return;
@@ -200,7 +200,7 @@ FX["greed-truce"] = function (k, p) {
   if (!otherSeat(k, p.pl)) return "Pick another player.";
   var f = ensureFx();
   f.truce.push({ a: k, b: +p.pl, t: G.turn });
-  log(F[k].name + " and " + F[+p.pl].name + " agree a truce until the end of the round.");
+  log(F[k].name + " and " + F[+p.pl].name + " agree a truce this turn.");
   return "";
 };
 FXSPEC["greed-truce"] = ["pl"];
@@ -292,7 +292,7 @@ FX["greed-tribute"] = function (k, p) {
       n += paid(k, x[1], 5);
     }
   });
-  if (!Object.keys(seen).length) return "No opponent has lost a battle to you this round.";
+  if (!Object.keys(seen).length) return "No player has lost a battle to you this turn.";
   log(F[k].name + " collects " + n + "g in Tribute.");
   return "";
 };
@@ -314,7 +314,7 @@ FX["greed-plunder"] = function (k, p) {
       return x.indexOf(k + "-") === 0;
     })
   )
-    return "You haven’t destroyed any pieces this round.";
+    return "You haven’t destroyed any units this turn.";
   log(F[k].name + " plunders " + tot + "g.");
   return "";
 };
@@ -572,14 +572,14 @@ FX["greed-interest"] = function (k, p) {
 FXSPEC["greed-interest"] = [];
 FX["greed-market-crash"] = function (k, p) {
   var f = ensureFx();
-  if (f.crash === G.turn) return "The market has already crashed this round.";
+  if (f.crash === G.turn) return "The market has already crashed this turn.";
   f.crash = G.turn;
   if (PH[G.ph] === "Income") {
     [1, 2, 3, 4].forEach(function (q) {
       G.gold[q] -= Math.min(G.gold[q], Math.ceil((f.last[q] || 0) * 0.1));
     });
   }
-  log(F[k].name + " crashes the market: everyone’s income is cut by 10% this round.");
+  log(F[k].name + " crashes the market: everyone’s income is cut by 10% this turn.");
   return "";
 };
 FXSPEC["greed-market-crash"] = [];

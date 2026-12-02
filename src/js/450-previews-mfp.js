@@ -225,7 +225,7 @@
       }, 300);
       return 2800;
     },
-    cap2: "The whole battle glitches back one round.",
+    cap2: "The whole battle glitches back 1 combat round.",
   };
   P["fate-reversal-of-fortune"] = {
     cells: TWO,
@@ -514,7 +514,7 @@
       skullBite(pvG(S), C[0], C[1] - 2, 300, 1);
       return 2600;
     },
-    cap2: "A skull bites the unit, leaving it with 1 max hp.",
+    cap2: "A skull bites the unit, leaving it with 1 max HP.",
   };
 
   P["undead-rot"] = {

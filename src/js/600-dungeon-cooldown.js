@@ -49,7 +49,7 @@ function dgDecor() {
       return;
     }
     var left = G.dCD[n] - G.turn,
-      txt = left >= 1 ? "Sealed · " + left + " round" + (left === 1 ? "" : "s") : "Sealed · reopens next round";
+      txt = left >= 1 ? "Sealed · " + left + " round" + (left === 1 ? "" : "s") : "Sealed · reopens next turn";
     if (ce.dgx && ce.dgx.isConnected) {
       var tx = ce.dgx.querySelector("text.dgsealt");
       if (tx && tx.textContent !== txt) tx.textContent = txt;

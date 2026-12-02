@@ -1247,7 +1247,7 @@ FX["illusion-masquerade"] = function (k, p) {
   var nm = ud.name;
   ilMorph(u, d.id);
   sX("illusion-masquerade", { at: [u.at] });
-  log(F[k].name + "’s " + nm + " at " + cells[u.at].name + " becomes a " + d.name + " until the end of the round.");
+  log(F[k].name + "’s " + nm + " at " + cells[u.at].name + " becomes a " + d.name + " this turn.");
   return "";
 };
 FXSPEC["illusion-masquerade"] = ["il_u", "il_to"];
@@ -1280,7 +1280,7 @@ FX["illusion-polymorph"] = function (k, p) {
       nm +
       " at " +
       cells[u.at].name +
-      " into a foot soldier until the end of the turn.",
+      " into a Foot Soldier this turn.",
   );
   return "";
 };
@@ -1292,7 +1292,7 @@ FX["illusion-smoke-and-mirrors"] = function (k, p) {
     if (u.owner === k && ilMobile(u) && at.indexOf(u.at) < 0) at.push(u.at);
   });
   sX("illusion-smoke-and-mirrors", { at: at.slice(0, 10) });
-  log(F[k].name + " fills the field with Smoke and Mirrors: their units look like anything to anyone else this round.");
+  log(F[k].name + " fills the field with Smoke and Mirrors: their units look like anything to anyone else this turn.");
   return "";
 };
 FXSPEC["illusion-smoke-and-mirrors"] = [];
@@ -1404,6 +1404,7 @@ window.RealmIllusion = function () {
     maColTy: maColTy,
     diePts: diePts,
     ilWait: ilWait,
+    TDEF: TDEF,
     cuSnap: cuSnap,
     cuScale: cuScale,
     cuIncome: cuIncome,

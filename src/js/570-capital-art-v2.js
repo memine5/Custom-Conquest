@@ -1665,7 +1665,7 @@ function cityTick() {
   C.sg = C.sg || [0, 0, 0, 0, 0];
   actSeats().forEach(function (k) {
     if (isOff(k)) return;
-    /* the town spreads over one more homeland space per round; the capital can't level up while it still has room to spread */
+    /* the town spreads over one more homeland space per turn; the capital can't level up while it still has room to spread */
     var hl = cityHome(k).length;
     if (C.lv[k] >= 2 && C.sg[k] !== G.turn) {
       C.sg[k] = G.turn;

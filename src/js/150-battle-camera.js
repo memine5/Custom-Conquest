@@ -3183,7 +3183,7 @@ function joinFrom(b, o, list) {
         return e.alert;
       })
         ? " (Alert: they fight at once)."
-        : " (they join after one round)."),
+        : " (they join after one combat round)."),
   );
   b.sides = sidesOf(b);
 }
@@ -3862,7 +3862,7 @@ var LSET = [
   {
     k: "xcombat",
     t: "Extended combat",
-    d: "Battles are fought one round per turn. Each Combat phase every battle fights a single round (first strike, then the main attack), then the game moves on to Conquest. Unfinished battles carry over to the next turn, units caught in them can\u2019t move away (they can still retreat), and both sides can send reinforcements in the meantime.",
+    d: "Battles are fought one combat round per turn. Each Combat phase, every battle fights a single combat round (First strike, then the main attack), then the game moves on to Conquest. Unfinished battles carry over to the next turn, units caught in them can\u2019t move away (they can still retreat), and both sides can send reinforcements in the meantime.",
     def: false,
   },
   {
@@ -3874,13 +3874,13 @@ var LSET = [
   {
     k: "autoskip",
     t: "Skip idle phases",
-    d: "A phase ends by itself when no kingdom has anything to do in it: no cards for that phase, no battles, no units that can move, or no gold to spend.",
+    d: "A phase ends by itself when no kingdom has anything to do in it: no Event cards for that phase, no battles, no units that can move, or no gold to spend.",
     def: true,
   },
   {
     k: "nocards",
     t: "Disable cards and decks",
-    d: "No Event cards or decks this game. Players do not draw or play cards, and the hand bar is hidden.",
+    d: "No Event cards or decks this game. Players do not draw or play Event cards, and the hand bar is hidden.",
     def: false,
   },
 ];

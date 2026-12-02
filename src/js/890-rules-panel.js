@@ -24,9 +24,9 @@ var CUSET = [
   {
     k: "cu3",
     t: "Home defence",
-    d: "A kingdom that is behind gains 1g for each of its units killed by an enemy while fighting on its own homeland. The most it can gain in one round grows with the gap, up to the number set here.",
+    d: "A kingdom that is behind gains 1g for each of its units killed by an enemy while fighting on its own homeland. The most it can gain in one turn grows with the gap, up to the number set here.",
     n: "cu3n",
-    nl: "gold cap per round at the biggest gap",
+    nl: "gold cap per turn at the biggest gap",
     v: 5,
     min: 1,
     max: 50,
@@ -67,7 +67,7 @@ var RPTABS = [
     id: "crd",
     t: "🃏 Cards",
     intro:
-      "How many event and Treasure cards you can hold, how many you draw each Draw phase, and how many Event cards you start with. Your deck\u2019s permanent buff card, if it has one, is dealt first and doesn\u2019t use up a starting card.",
+      "How many Event and Treasure cards you can hold, how many you draw each Draw phase, and how many Event cards you start with. Your deck\u2019s permanent buff card, if it has one, is dealt first and doesn\u2019t use up a starting card.",
   },
   {
     id: "cu",

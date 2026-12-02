@@ -147,7 +147,7 @@ FX["undead-reanimate"] = function (k, p) {
       (take.length === 1 ? "" : "s") +
       " at " +
       cells[to].name +
-      " with 1 max hp.",
+      " with 1 max HP.",
   );
   return "";
 };
@@ -214,7 +214,7 @@ FX["undead-touch-of-death"] = function (k, p) {
   if (!d || d.elite || u.def === "castle" || u.def === "fort") return "Pick a non-elite enemy unit.";
   u.mhp = 1;
   u.hp = Math.min(u.hp, 1);
-  log(F[k].name + " touches " + F[u.owner].name + "’s " + d.name + ": its max hp is now 1.");
+  log(F[k].name + " touches " + F[u.owner].name + "’s " + d.name + ": its max HP is now 1.");
   return "";
 };
 FXSPEC["undead-touch-of-death"] = ["xuid"];

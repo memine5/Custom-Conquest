@@ -11,9 +11,9 @@ function unitFxList(u, noBadges) {
     )
       o.push([ic, n, t]);
   }
-  if (u.alertT === T) A("👁️", "Reflexes", "Alert until the end of the turn");
+  if (u.alertT === T) A("👁️", "Reflexes", "Alert this turn");
   if (u.cb === T) A("💨", "Clean break", "Can move through enemy-held spaces this turn");
-  if (u.amokT === T) A("💢", "Momentum", "Run amok until the end of the turn");
+  if (u.amokT === T) A("💢", "Momentum", "Run amok this turn");
   if (u.fm === T) A("💨", "Forced march", "Can move again this turn");
   else if (u.fl === T && u.bt === T) A("💨", "Fresh legs", "Can move 1 space this phase");
   if (u.unr === T) A("⏪", "Unravelled", "Can’t move again this turn");
@@ -26,10 +26,10 @@ function unitFxList(u, noBadges) {
   if (u.ssT === T) A("🌀", "Whirlpool", "Storm surge this turn");
   if (u.def === "storm" && u.exp === T) A("⚡", "Summon Storm", "Disappears at the end of the turn");
   if (u.stuck === T) A("🌿", "Brambles", "Can’t move for the rest of the turn");
-  if (u.brb === T) A("🤝", "Bribed", "Can’t rejoin the battle this round");
+  if (u.brb === T) A("🤝", "Bribed", "Can’t rejoin the battle this turn");
   if (u.rv) {
     var rd = u.rv.t - T;
-    A("🩸", "Transmuted", "Turns back " + (rd <= 1 ? "at the end of this round" : "in " + rd + " rounds"));
+    A("🩸", "Transmuted", "Turns back " + (rd <= 1 ? "at the end of this turn" : "in " + rd + " rounds"));
   }
   (f.wells || []).forEach(function (w) {
     if (w.q === u.owner && u.bt === w.t && u.def !== "castle") {
@@ -79,7 +79,7 @@ function kingFxList(k) {
         ? "Moving first: others wait until you end your move"
         : "You move first in " + (f.bt.t === G.turn ? "this" : "next") + " turn\u2019s Move phase",
     );
-  if (f.rd && f.rd[k] === T) A("🚩", "Rapid deployment", "No castle placement limit this round");
+  if (f.rd && f.rd[k] === T) A("🚩", "Rapid deployment", "No castle placement limit this turn");
   if (f.fresh && f.fresh[k] > 0)
     A(
       "🩸",
@@ -90,7 +90,7 @@ function kingFxList(k) {
   (f.truce || []).forEach(function (t) {
     if (t.t !== T) return;
     var w = t.a === k ? t.b : t.b === k ? t.a : 0;
-    if (w && F[w]) A("🤝", "Truce", "No battles with " + F[w].name + " until the end of the round");
+    if (w && F[w]) A("🤝", "Truce", "No battles with " + F[w].name + " this turn");
   });
   (f.infl || []).forEach(function (x) {
     if (x.t === T && x.left > 0 && x.by !== k) A("📈", "Inflation", "Units cost 1g more (" + x.left + " left)");
@@ -98,7 +98,7 @@ function kingFxList(k) {
   (f.bulk || []).forEach(function (x) {
     if (x.t === T && x.left > 0 && x.k === k) A("📦", "Bulk Order", "Units cost 1g less (" + x.left + " left)");
   });
-  if (f.crash === T) A("📉", "Market crash", "Income −10% this round");
+  if (f.crash === T) A("📉", "Market crash", "Income −10% this turn");
   if (f.famine === T) A("🌾", "Famine", "Income is 0 this turn");
   if (f.expd && f.expd[k]) A("⏩", "Expedite Profit", "Next income is " + f.expd[k] + "g lower (already collected)");
   if (f.locust && f.locust.t === T && f.locust.q === k) A("🦗", "Locust swarm", "Region bonuses don’t count this turn");
@@ -111,7 +111,7 @@ function kingFxList(k) {
       );
   });
   if (f.rvall && f.rvall[k] && rvAll(k) && csSeat() === k)
-    A("🔮", "Reversal of fortune", "You can see all hidden units this round");
+    A("🔮", "Reversal of fortune", "You can see all hidden units this turn");
   return o;
 }
 (function () {

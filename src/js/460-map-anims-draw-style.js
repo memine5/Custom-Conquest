@@ -407,7 +407,7 @@ function pvContract(S, title, shake) {
       });
       return 5000;
     },
-    cap2: "Both rulers sign the treaty, and a handshake marks each capital for the round.",
+    cap2: "Both rulers sign the treaty, and a handshake marks each capital for the turn.",
   };
   function tail(id, extra, fn) {
     var P = PREVS[id];

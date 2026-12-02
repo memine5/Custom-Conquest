@@ -613,7 +613,7 @@ FX["forge-tempering"] = function (k, p) {
       " at " +
       cells[n].name +
       ": " +
-      (c.kw ? gname(c.kw) : "+1 move score") +
+      (c.kw ? gname(c.kw) : "+1 move") +
       " for good.",
   );
   return "";
@@ -1560,7 +1560,7 @@ function forgePers(L, W, f) {
       ics.forEach(function (ic, i) {
         var b = emojiBadge(g, c[0] + 15 + i * 12, c[1] + 11, ic);
         var ti = el("title", {}, b);
-        ti.textContent = "Attachment";
+        ti.textContent = "Equipment";
       });
       return g;
     });
@@ -1937,7 +1937,7 @@ function forgeMapBurst(g, x, y, anim) {
       cap2: cap2,
     };
   }
-  att(FO_PLATE, "⚔️", "Masterwork plate is hammered out and strapped on: 5 hp, and only rolls of 7+ can hit.");
+  att(FO_PLATE, "⚔️", "Masterwork plate is hammered out and strapped on: 5 HP, and only rolls of 7+ can hit.");
   att(FO_GREAVES, "🗡️", "Berserker greaves are forged and laced on: +2 move and Run amok.");
   att(FO_STD, "⚔️", "A war standard is forged and raised: units in its space get +1 to attack rolls.");
   att(FO_CROWN, "🗡️", "A champion’s crown is forged: the unit becomes a Hero and its kingdom earns +2g.");

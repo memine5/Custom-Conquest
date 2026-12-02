@@ -508,7 +508,7 @@ FX["nature-summon-storm"] = function (k, p) {
   var u = addUnit("storm", k, at);
   u.exp = G.turn;
   u.left = d.move;
-  log(F[k].name + " summons a Storm Elemental at " + c.name + " for one turn.");
+  log(F[k].name + " summons a Storm Elemental at " + c.name + " for 1 turn.");
   return "";
 };
 FXSPEC["nature-summon-storm"] = ["anyat"];

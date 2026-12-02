@@ -26,6 +26,7 @@ var CHANGELOG = [
         [
           "All card descriptions use one layout and the same words: a cost sentence, a choice, the effect, then how long it lasts, each ending in a full stop. Same terms everywhere (cards, game messages, panels and help): space, Event card, Treasure card, Trap card, card for either kind, 5g, Pick, Destroy, Sacrifice, this turn, for the rest of the game, +1 move and HP.",
           "A group is all your units in one space; a stack is all your units of one type in one space (for example 5x Dragons). Both are in the Glossary. Unit and keyword names are capitalised.",
+          "The rest of the game text follows the same wording: keyword and unit ability descriptions are full sentences (allied, level 3, once per turn, HP), Treasure card descriptions, game messages, hover tips, help text and the lobby settings use the same terms, and the old once-per-round discard hint is gone.",
           "Attach cards are now Equip cards (the badge, card text and Forge deck wording all say Equip and equipment). The wording guide is in docs/WORDING.md.",
         ],
       ],
@@ -33,7 +34,7 @@ var CHANGELOG = [
         "rules",
         [
           "The lobby\u2019s rules and setup dropdowns are now one Customise rules button that opens a Codex-style panel with tabs: Modifiers, Win conditions, Starting army, Treasury, Cards and Catch-up. Every setting is a row with a short explanation, and a dot marks tabs where something differs from the default.",
-          "New optional Catch-up tab (all off by default). A kingdom counts as behind when its standing (spaces, income and a little gold) is at least 10% under the players\u2019 average, and as the leader when it is 10% over; every bonus is 1 at a 10% gap and reaches its full value at a 30% gap. Underdog income: extra gold in the Income phase. Underdog draws: extra event cards in the Draw phase. Home defence: a kingdom that is behind gains 1g for each of its units killed on its own homeland, up to a cap per round. Bounty on the leader: win one of the leader\u2019s spaces in combat and collect a bounty that grows with their lead. The Players panel tags kingdoms as Behind or Leader.",
+          "New optional Catch-up tab (all off by default). A kingdom counts as behind when its standing (spaces, income and a little gold) is at least 10% under the players\u2019 average, and as the leader when it is 10% over; every bonus is 1 at a 10% gap and reaches its full value at a 30% gap. Underdog income: extra gold in the Income phase. Underdog draws: extra event cards in the Draw phase. Home defence: a kingdom that is behind gains 1g for each of its units killed on its own homeland, up to a cap per turn. Bounty on the leader: win one of the leader\u2019s spaces in combat and collect a bounty that grows with their lead. The Players panel tags kingdoms as Behind or Leader.",
         ],
       ],
     ],
@@ -96,7 +97,7 @@ var CHANGELOG = [
       [
         "map",
         [
-          "A capital's town spreads over one more homeland space every round, until the whole homeland is covered; the capital can't level up while it still has room to spread.",
+          "A capital's town spreads over one more homeland space every turn, until the whole homeland is covered; the capital can't level up while it still has room to spread.",
           "The drawings on each region (trees, dunes, rock, reeds, mushrooms\u2026) follow the region\u2019s colour.",
           "Captured spaces have a thicker faction-coloured edge with a bright inner line, so owned land stands out.",
           "Sea spaces are smoother: the dark inner edge is gone, so they no longer look stitched together.",

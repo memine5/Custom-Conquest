@@ -366,7 +366,7 @@ FX["momentum-reflexes"] = function (k, p) {
   g.forEach(function (u) {
     u.alertT = G.turn;
   });
-  log(F[k].name + "’s group at " + cells[+p.gat].name + " gains Alert until the end of the turn.");
+  log(F[k].name + "’s group at " + cells[+p.gat].name + " gains Alert this turn.");
   return "";
 };
 FXSPEC["momentum-reflexes"] = ["gat"];
@@ -444,7 +444,7 @@ FX["momentum-rapid-deployment"] = function (k, p) {
   var f = ensureFx();
   f.rd = f.rd || [0, 0, 0, 0, 0];
   f.rd[k] = G.turn;
-  log(F[k].name + " ignores castle placement limits until the end of the round.");
+  log(F[k].name + " ignores castle placement limits this turn.");
   return "";
 };
 FXSPEC["momentum-rapid-deployment"] = [];
@@ -479,7 +479,7 @@ FX["momentum-momentum"] = function (k, p) {
   g.forEach(function (u) {
     u.amokT = G.turn;
   });
-  log(F[k].name + "’s group at " + cells[+p.gat].name + " gains Run amok until the end of the turn.");
+  log(F[k].name + "’s group at " + cells[+p.gat].name + " gains Run amok this turn.");
   return "";
 };
 FXSPEC["momentum-momentum"] = ["gat"];
@@ -506,7 +506,7 @@ FX["momentum-evasive-maneuvers"] = function (k, p) {
   if (!b || b.sides.indexOf(k) < 0) return "Pick a battle you are in.";
   b.evade = b.evade || {};
   b.evade[k] = 1;
-  b.log.push(F[k].name + " uses Evasive maneuvers: enemies need 7+ to hit them next round.");
+  b.log.push(F[k].name + " uses Evasive maneuvers: enemies need 7+ to hit them for 1 combat round.");
   log(F[k].name + " uses Evasive maneuvers.");
   return "";
 };

@@ -83,7 +83,7 @@ FX["fate-favoured"] = function (k, p) {
   if (!b || b.sides.indexOf(k) < 0) return "Pick a battle you are in.";
   b.fav = b.fav || {};
   b.fav[k] = 1;
-  b.log.push(F[k].name + " is Favoured: missed attacks are rerolled next round.");
+  b.log.push(F[k].name + " is Favoured: missed attacks are rerolled for 1 combat round.");
   log(F[k].name + " is Favoured.");
   return "";
 };
@@ -95,7 +95,7 @@ FX["fate-unlucky"] = function (k, p) {
   if (q === k || b.sides.indexOf(q) < 0 || q === 9) return "Pick an enemy in that battle.";
   b.unl = b.unl || {};
   b.unl[q] = 1;
-  b.log.push(F[q].name + " is Unlucky: their hits are rerolled next round.");
+  b.log.push(F[q].name + " is Unlucky: their hits are rerolled for 1 combat round.");
   log(F[k].name + " curses " + F[q].name + " with bad luck.");
   return "";
 };
@@ -217,7 +217,7 @@ FX["fate-fated-ground"] = function (k, p) {
   var f = ensureFx();
   f.fated = f.fated || [];
   f.fated.push({ at: n, t: G.turn });
-  log(F[k].name + "’s " + c.name + " can’t be captured until the end of next round.");
+  log(F[k].name + "’s " + c.name + " can’t be captured until the end of next turn.");
   return "";
 };
 FXSPEC["fate-fated-ground"] = ["own"];
@@ -225,7 +225,7 @@ FX["fate-reversal-of-fortune"] = function (k, p) {
   var f = ensureFx();
   f.rvall = f.rvall || {};
   f.rvall[k] = { t: G.turn, ph: G.ph };
-  log(F[k].name + " reverses fortune: every hidden unit is revealed to them for one round.");
+  log(F[k].name + " reverses fortune: every hidden unit is revealed to them this turn.");
   return "";
 };
 FXSPEC["fate-reversal-of-fortune"] = [];
