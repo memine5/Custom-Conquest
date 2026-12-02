@@ -41,7 +41,7 @@ var CHANGELOG = [
           "Shooting Star is 1d4 hits of 2 damage each (the big-star animation plays on a 4).",
           "Encore turns into a copy of the last card you played (any deck) in your hand, with a puff of smoke and a mirror sheen.",
           "Banish can vanish any visible group, enemy groups and groups in a battle included.",
-          "Stone Roads is no longer destroyed on use: each road is one smooth see-through black line with a white edge and a kingdom-coloured streak, and over the sea it becomes a bridge every unit can cross (only you get +1 move).",
+          "Stone Roads is no longer destroyed on use: roads are thin, straight, see-through black lines (white edge, kingdom-coloured streak) drawn behind tokens and effects, with no doubled-up overlap where roads meet, and over the sea they become bridges every unit can cross (only you get +1 move).",
           "Pick a Card shows you the target\u2019s whole hand. A stolen card goes to your bonus slot (destroyed after use) and the victim keeps a copy in their discard pile.",
           "Bribe and Hostile Takeover can target several units across several spaces and show the combined cost.",
           "Land Swap and the other kingdom-targeting cards pick the kingdom from the space you click on the map. With Land Swap you can start by clicking their space.",

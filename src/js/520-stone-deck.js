@@ -942,41 +942,43 @@ function stBlocks(L, x, y, dl, sc, col) {
   sRm(g, dl + k * 130 + 2700);
   return g;
 }
-/* a smooth line through points (curves through the midpoints, like the move preview line) */
-function stSmoothD(pts) {
-  var d = "M" + pts[0][0].toFixed(1) + " " + pts[0][1].toFixed(1);
-  for (var i = 1; i < pts.length; i++) {
-    if (i < pts.length - 1) {
-      var mx = (pts[i][0] + pts[i + 1][0]) / 2,
-        my = (pts[i][1] + pts[i + 1][1]) / 2;
-      d += " Q" + pts[i][0].toFixed(1) + " " + pts[i][1].toFixed(1) + " " + mx.toFixed(1) + " " + my.toFixed(1);
-    } else d += " L" + pts[i][0].toFixed(1) + " " + pts[i][1].toFixed(1);
-  }
-  return d;
+/* a straight-edged line through points */
+function stLineD(pts) {
+  return pts
+    .map(function (q, i) {
+      return (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1);
+    })
+    .join(" ");
 }
-/* the part of stSmoothD(pts) that belongs to points a..b (same curve, so a bridge deck lies exactly under the road) */
-function stSmoothSub(pts, a, b) {
-  var n = pts.length,
-    mid = function (i) {
-      return [(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2];
-    },
-    st = a <= 1 ? pts[0] : mid(a - 1),
-    d = "M" + st[0].toFixed(1) + " " + st[1].toFixed(1),
-    any = false;
-  for (var i = Math.max(a, 1); i <= b && i < n; i++) {
-    any = true;
-    if (i < n - 1) {
-      var m = mid(i);
-      d += " Q" + pts[i][0].toFixed(1) + " " + pts[i][1].toFixed(1) + " " + m[0].toFixed(1) + " " + m[1].toFixed(1);
-    } else d += " L" + pts[i][0].toFixed(1) + " " + pts[i][1].toFixed(1);
+/* the sea stretches of one road, as straight pieces that reach the shore (half way to the land space either side) */
+function stDeckD(pts, sea) {
+  var out = [],
+    n = pts.length,
+    i = 0,
+    mid = function (a, b) {
+      return [(pts[a][0] + pts[b][0]) / 2, (pts[a][1] + pts[b][1]) / 2];
+    };
+  while (i < n) {
+    if (!sea[i]) {
+      i++;
+      continue;
+    }
+    var a = i;
+    while (i < n && sea[i]) i++;
+    var run = [];
+    run.push(a > 0 ? mid(a - 1, a) : pts[a]);
+    for (var q = a; q < i; q++) run.push(pts[q]);
+    run.push(i < n ? mid(i - 1, i) : pts[i - 1]);
+    out.push(stLineD(run));
   }
-  return any ? d : "";
+  return out.join(" ");
 }
-/* one road as ONE shape: white edge, black road and a streak in the kingdom colour, plus a plank deck under the
-   stretches that cross the sea. sea[i] says whether point i is a sea space. Returns the paths (for the draw-on). */
-function stRoadPts(g, pts, sea, col) {
+/* all the roads of one kingdom as ONE shape per layer (deck, white edge, black road, kingdom streak). Every road is a
+   piece of the same path, so where roads meet there is no doubled-up overlap. chains = [{ pts, sea }]. Returns the paths. */
+function stRoadPts(g, chains, col) {
   var out = [],
     P = function (d, c, w, dash) {
+      if (!d) return null;
       var e = mfx(g, "path", {
         d: d,
         fill: "none",
@@ -989,28 +991,27 @@ function stRoadPts(g, pts, sea, col) {
       out.push(e);
       return e;
     };
-  if (pts.length < 2) return out;
-  /* sea runs, plus one point either side so the bridge reaches the shore */
-  var i = 0;
-  while (i < pts.length) {
-    if (!sea[i]) {
-      i++;
-      continue;
-    }
-    var a = i;
-    while (i < pts.length && sea[i]) i++;
-    if (i - 1 >= 1 || a === 0) {
-      var dd = stSmoothSub(pts, a, i - 1);
-      if (dd) {
-        P(dd, "#4a3320", 11);
-        P(dd, "#a97c4a", 9, "1.8 1.8");
-      }
-    }
+  chains = chains.filter(function (c) {
+    return c.pts.length > 1;
+  });
+  if (!chains.length) return out;
+  var deck = chains
+      .map(function (c) {
+        return stDeckD(c.pts, c.sea);
+      })
+      .join(" "),
+    road = chains
+      .map(function (c) {
+        return stLineD(c.pts);
+      })
+      .join(" ");
+  if (deck.replace(/\s/g, "")) {
+    P(deck, "#4a3320", 11);
+    P(deck, "#a97c4a", 9, "1.8 1.8");
   }
-  var d = stSmoothD(pts);
-  P(d, "#ffffff", 6);
-  P(d, "#101010", 4.4);
-  P(d, col || "#ffd877", 1.8);
+  P(road, "#ffffff", 6);
+  P(road, "#101010", 4.4);
+  P(road, col || "#ffd877", 1.8);
   return out;
 }
 /* chains of road edges: each chain runs between junctions / ends, as a list of space ids */
@@ -1053,26 +1054,80 @@ function stRoadChains(E) {
   });
   return chains;
 }
-/* the whole road as one see-through shape */
-function stRoadLine(g, list, col) {
-  var cs = list.filter(function (n) {
-      return !!cells[n];
+/* roads (a list of space-id chains) as one see-through shape */
+function stRoadLine(g, lists, col) {
+  if (lists.length && typeof lists[0] === "number") lists = [lists];
+  var chains = lists.map(function (list) {
+      var cs = list.filter(function (n) {
+        return !!cells[n];
+      });
+      return {
+        pts: cs.map(function (n) {
+          return cells[n].p;
+        }),
+        sea: cs.map(function (n) {
+          return !!cells[n].sea;
+        }),
+      };
     }),
     inner = mfx(g, "g", { opacity: 0.65 });
-  return {
-    g: inner,
-    paths: stRoadPts(
-      inner,
-      cs.map(function (n) {
-        return cells[n].p;
-      }),
-      cs.map(function (n) {
-        return !!cells[n].sea;
-      }),
-      col,
-    ),
-  };
+  return { g: inner, paths: stRoadPts(inner, chains, col) };
 }
+/* roads live on their own layer under the tokens and the effects */
+function roadLayer() {
+  var g = document.getElementById("roadlayer");
+  if (g && g.isConnected) return g;
+  var ref = document.getElementById("pfx") || (typeof tokG !== "undefined" && tokG);
+  if (!ref || !ref.parentNode) return null;
+  g = el("g", { id: "roadlayer", "pointer-events": "none" });
+  ref.parentNode.insertBefore(g, ref);
+  return g;
+}
+var ROADSIG = "";
+function drawRoads() {
+  var g = roadLayer();
+  if (!g || !G) return;
+  var f = G.fx,
+    parts = [],
+    work = [];
+  if (f && f.roads)
+    [1, 2, 3, 4].forEach(function (k) {
+      var vis = stRoadChains(f.roads[k] || []).filter(function (ch) {
+        return !ch.every(function (n) {
+          return fogged(n);
+        });
+      });
+      if (!vis.length) return;
+      parts.push(
+        k +
+          ":" +
+          vis
+            .map(function (c) {
+              return c.join(",");
+            })
+            .join(";"),
+      );
+      work.push([k, vis]);
+    });
+  var sig = parts.join("|");
+  if (sig === ROADSIG && (sig ? g.childNodes.length : true)) return;
+  ROADSIG = sig;
+  g.innerHTML = "";
+  work.forEach(function (w) {
+    var wg = el("g", { class: "proad" }, g);
+    stRoadLine(wg, w[1], (PAL[FC[w[0]]] || PAL[0]).c);
+  });
+}
+(function () {
+  var r0 = render;
+  render = function () {
+    var r = r0.apply(this, arguments);
+    try {
+      drawRoads();
+    } catch (e) {}
+    return r;
+  };
+})();
 function stRoad(L, path, dl, perm, col) {
   var g = mfx(L, "g", {}),
     r = stRoadLine(g, path, col),
@@ -1617,7 +1672,7 @@ function stoneSpecial(fx) {
           return !fogged(n);
         })
       )
-        stRoad(L, pt, i * 200, false, kc);
+        stRoad(roadLayer() || L, pt, i * 200, false, kc);
     });
   if (cid === "stone-trench-line")
     stCasCells(fx.k)
@@ -1738,24 +1793,6 @@ function stoneSpecial(fx) {
 }
 /* lasting markers */
 function stonePers(L, W, f) {
-  if (f.roads)
-    [1, 2, 3, 4].forEach(function (k) {
-      var E = f.roads[k] || [];
-      if (!E.length) return;
-      W("srd|" + k + "|" + E.length, function () {
-        var g = mfx(L, "g", { class: "proad" });
-        stRoadChains(E).forEach(function (ch) {
-          if (
-            ch.every(function (n) {
-              return fogged(n);
-            })
-          )
-            return;
-          stRoadLine(g, ch, (PAL[FC[k]] || PAL[0]).c);
-        });
-        return g;
-      });
-    });
   [1, 2, 3, 4].forEach(function (k) {
     if (f.trench && f.trench[k] === G.turn)
       stCasCells(k).forEach(function (n) {
@@ -2545,7 +2582,7 @@ function stoneMapBurst(g, x, y, anim) {
     run: function (S) {
       var g = pvG(S),
         rg = mfx(g, "g", { opacity: 0.65 });
-      stRoadPts(rg, [C, Bc, A], [false, true, false], "#7fd1ff").forEach(function (ln) {
+      stRoadPts(rg, [{ pts: [C, Bc, A], sea: [false, true, false] }], "#7fd1ff").forEach(function (ln) {
         var len = 0;
         try {
           len = ln.getTotalLength();

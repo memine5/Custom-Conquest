@@ -85,6 +85,12 @@ ok(!e&&[a1,a2,a3].every(u=>u.owner===1)&&G().gold[1]===g0-(2*1*2+2*3*1),'Hostile
 // ---- roads are one shape per road
 const ch1=api.stRoadChains([[1,2],[2,3],[3,4]]);ok(ch1.length===1&&ch1[0].join()==='1,2,3,4'||ch1[0].join()==='4,3,2,1','a road across several spaces is one chain: '+JSON.stringify(ch1));
 const ch2=api.stRoadChains([[1,2],[2,3],[2,4]]);ok(ch2.length===3,'a junction splits roads into one line per stretch: '+ch2.length);
+// ---- roads are drawn under the tokens and effects
+G().fx=G().fx||{};G().fx.roads=[[],[[cells.findIndex(c=>!c.sea&&!c.dungeon),cells.findIndex(c=>!c.sea&&!c.dungeon)+1]],[],[],[]];api.render();
+const rl=d.getElementById('roadlayer'),kids=[...d.getElementById('map').children];
+const tokIdx=kids.findIndex(e=>e.querySelector&&e.querySelector('[data-tok]')||e.id==='tokG'),rlIdx=kids.indexOf(rl);
+ok(!!rl&&rl.querySelectorAll('.proad').length>=1,'roads are drawn on their own layer');
+ok(rlIdx>=0&&(tokIdx<0||rlIdx<tokIdx)&&rlIdx<kids.indexOf(d.getElementById('pfxt')||kids[kids.length-1]),'the road layer sits under the tokens and the top effects');
 // ---- 12. timer
 G().pt=1*3600000+23*60000+5000;G().turn=4;G().ph=2;api.render();
 ok(/Turn 4 . 1h 23m/.test(d.getElementById('tt').textContent),'the turn label shows the play time: '+d.getElementById('tt').textContent);
