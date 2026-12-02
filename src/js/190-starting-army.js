@@ -101,6 +101,36 @@ function renderTreasury() {
       broadcast();
     });
   }
+  var CD = { eh: [5, 1, 12], th: [3, 1, 12], ed: [1, 0, 5], td: [1, 0, 5], so: [2, 0, 10] };
+  Object.keys(CD).forEach(function (key) {
+    var inp = $g("lt-" + key);
+    if (!inp) return;
+    if (!inp.getAttribute("data-b")) {
+      inp.setAttribute("data-b", "1");
+      inp.addEventListener("change", function () {
+        if (NET.role === "guest" || !NET.lobby) return;
+        NET.lobby.set[key] = Math.max(CD[key][1], Math.min(CD[key][2], Math.floor(+inp.value) || 0));
+        render();
+        broadcast();
+      });
+    }
+    if (document.activeElement !== inp) inp.value = L.set[key] != null ? L.set[key] : CD[key][0];
+    inp.disabled = !host;
+  });
+  var bf = $g("lt-bf");
+  if (bf) {
+    if (!bf.getAttribute("data-b")) {
+      bf.setAttribute("data-b", "1");
+      bf.addEventListener("change", function () {
+        if (NET.role === "guest" || !NET.lobby) return;
+        NET.lobby.set.bf = !!bf.checked;
+        render();
+        broadcast();
+      });
+    }
+    bf.checked = L.set.bf !== false;
+    bf.disabled = !host;
+  }
   if (document.activeElement !== g) g.value = gv;
   if (document.activeElement !== a) a.value = av;
   g.disabled = !host;
@@ -111,6 +141,8 @@ function renderTreasury() {
       RULES.promoGold +
       "g) promote a unit to its elite version."
     : "Every kingdom starts with this gold. Artifacts need the Elites modifier.";
+  $g("lt-hint").textContent +=
+    " Card options: hand sizes, cards drawn each Draw phase and the opening hand (your deck\u2019s permanent buff card, if it has one, is dealt first and doesn\u2019t use up a starting card).";
   var n = $g("lt-n");
   if (n) n.textContent = gv + "g" + (el && av ? " · " + av + " artifact" + (av === 1 ? "" : "s") : "");
 }

@@ -77,3 +77,113 @@
 #rwbar{position:fixed;left:50%;top:98px;transform:translateX(-50%);z-index:62;background:#160f06;color:#f3e6c0;border:2px solid #ffd84a;border-radius:10px;padding:9px 14px;font:500 14px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.55);max-width:calc(100vw - 32px);text-align:center}#rwbar[hidden]{display:none}#rwbar>b{display:block;font-family:Cinzel,Georgia,serif;color:#ffd877;margin-bottom:6px}#rwbar .rwr{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:4px}#rwbar .rww{color:#cbb88f;font-size:13px}
 /* popups and pick bars always sit above every animation layer (animations are at most 96); only a card being dragged (100) is higher */
 #bsum,#rtpop,#rndbar,#rtbar,#rfbar,#rwbar,#amokbar,#pkbar,#pickbar,#cpop,#cpprompt,#achoice,#ilp,.ilres,#polwin{z-index:98}
+
+/* online popups: lost-connection notice (top-middle, click-through) and the "choose your kingdom" window */
+#awaypop{position:fixed;left:50%;top:98px;transform:translateX(-50%);z-index:98;pointer-events:none;display:flex;flex-direction:column;gap:6px;align-items:center;max-width:calc(100vw - 32px)}#awaypop[hidden]{display:none}
+#awaypop>div{background:#160f06;color:#f3e6c0;border:2px solid #ffd84a;border-radius:10px;padding:8px 14px;font:600 14px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.55);text-align:center}
+#seatpick{position:fixed;left:0;top:0;right:0;bottom:0;z-index:98;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:16px}
+#seatpick .spbox{background:#160f06;color:#f3e6c0;border:2px solid #ffd84a;border-radius:12px;padding:16px 20px;max-width:min(420px,100%);display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#seatpick h3{margin:0;font-family:Cinzel,Georgia,serif;color:#ffd877}#seatpick p{margin:0 0 4px}
+#seatpick .spopt{display:flex;align-items:center;gap:10px;text-align:left;min-height:40px}#seatpick .spsw{width:16px;height:16px;border-radius:50%;border:2px solid #0008;flex:none}
+
+/* unit pick list in the card box */
+.upwrap{display:block;margin-top:6px}.uphint{color:#cbb88f;font-size:13px;margin-bottom:4px}
+.upick{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding:2px;border:1px solid #3a2f17;border-radius:8px;background:#0d0b08}
+.uphead{font:600 12px system-ui,sans-serif;color:#9c7420;text-transform:uppercase;letter-spacing:.04em;padding:5px 6px 1px}
+.uprow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;text-align:left;min-height:36px;padding:4px 8px;border:1px solid #3a2f17;border-radius:7px;background:#17130b;color:#f3e6c0;cursor:pointer}
+.uprow:hover,.uprow:focus-visible{border-color:#e0a630;outline:none}.uprow.chosen{border-color:#ffd84a;background:#2c2210;box-shadow:inset 3px 0 0 #ffd84a}
+.upi{font-size:18px}.upn{font-weight:600}.upx{font-style:normal;color:#ffd877}.uph{color:#ff9a8a;font-size:13px}
+.upb{font-size:11px;padding:1px 6px;border-radius:9px;background:#2a2418;border:1px solid #5a4a24;color:#e8d6a0}
+.up-copy{border-color:#7fd1ff;color:#bfe6ff}.up-att{border-color:#ffb36b;color:#ffd9b0}.up-disg,.up-hid{border-color:#c07bff;color:#e0c4ff}.up-boat{border-color:#6fe07a;color:#c4f5c9}.up-temp{border-color:#ff6a3a;color:#ffc2ad}.up-elite{border-color:#ffd84a}.up-stuck{border-color:#888;color:#bbb}
+.upall{margin:0 0 4px 0;font-size:12px}
+.fxtok{filter:drop-shadow(0 0 5px #ffd84a) drop-shadow(0 0 2px #ffd84a)}
+@media (prefers-reduced-motion:no-preference){.fxtok{animation:fxtokpulse 1.1s ease-in-out infinite}@keyframes fxtokpulse{50%{filter:drop-shadow(0 0 9px #ffd84a) drop-shadow(0 0 3px #fff)}}}
+
+/* badge chips in unit lists, summaries, retreat bar */
+.urow .upb{margin-left:3px;white-space:nowrap}
+.bsb{font-size:12px;color:#cbb88f;margin-top:2px}
+#rtbar .rfl{display:block;margin-top:4px;font-size:12px;color:#cbb88f}
+
+/* card seals */
+.seals{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}
+.seal{display:inline-flex;align-items:center;gap:3px;font:700 10px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:3px 7px 3px 4px;border-radius:12px;border:1.5px solid var(--sc,#9c7420);color:var(--sc,#e8d6a0);background:rgba(0,0,0,.35);cursor:help;white-space:nowrap}
+.seal i{font-style:normal;font-size:12px}
+.seal-secret{--sc:#c07bff}.seal-reaction{--sc:#ffd84a}.seal-trap{--sc:#6fe07a}.seal-attach{--sc:#ffb36b}.seal-bonus{--sc:#7fd1ff}.seal-burn{--sc:#ff6a3a}.seal-lasting{--sc:#e0a630}
+.hcard .seals{gap:3px;margin:2px 0}.hcard .seal{font-size:9px;padding:2px 5px 2px 3px;gap:2px}.hcard .seal i{font-size:10px}
+#spawnhelp{margin-top:8px;font-size:.9rem}
+.chip2 .art{font-size:.85rem;margin-left:-2px}
+/* declared battles: clashing swords above the space + soft pulse */
+.declpulse{fill:#ffd877;fill-opacity:.1;stroke:#ffd877;stroke-width:2.4;stroke-linejoin:round;animation:declPulse 2s ease-in-out infinite}
+@keyframes declPulse{0%,100%{fill-opacity:.05;stroke-opacity:.35}50%{fill-opacity:.2;stroke-opacity:.95}}
+.declic{filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
+.dsw{transform-box:fill-box;transform-origin:50% 50%}
+.dswa{transform:rotate(45deg);animation:dswA 1.2s cubic-bezier(.3,.7,.3,1) both}
+.dswb{transform:rotate(-45deg);animation:dswB 1.2s cubic-bezier(.3,.7,.3,1) both}
+@keyframes dswA{0%{opacity:0;transform:translate(-17px,-13px) rotate(15deg)}35%{opacity:1}58%{opacity:1;transform:translate(1.5px,0) rotate(52deg)}70%{transform:translate(-.5px,0) rotate(41deg)}100%{opacity:1;transform:rotate(45deg)}}
+@keyframes dswB{0%{opacity:0;transform:translate(17px,-13px) rotate(-15deg)}35%{opacity:1}58%{opacity:1;transform:translate(-1.5px,0) rotate(-52deg)}70%{transform:translate(.5px,0) rotate(-41deg)}100%{opacity:1;transform:rotate(-45deg)}}
+.dspark{transform-box:fill-box;transform-origin:50% 50%;opacity:0;animation:dspark 1.2s ease-out both}
+@keyframes dspark{0%,54%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.5)}85%,100%{opacity:0;transform:scale(1.9)}}
+@media(prefers-reduced-motion:reduce){.declpulse{animation:none;fill-opacity:.12}.dswa,.dswb{animation:none}.dspark{display:none}}
+/* card text is never cut off (long descriptions are reworded shorter in CARDSHORT instead) */
+.hcard .ht{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+@media(max-width:820px){.hcard .ht{display:block!important;font-size:.7rem;line-height:1.2}}
+/* cargo split panel */
+#cargopick{position:absolute;left:8px;top:8px;z-index:61;max-width:min(300px,calc(100% - 16px));background:#160f06;border:2px solid #7fd1ff;border-radius:10px;padding:8px 10px;color:#f3e6c0;box-shadow:0 4px 18px rgba(0,0,0,.55)}
+#cargopick[hidden]{display:none}
+#cargopick b{font-family:Cinzel,Georgia,serif;color:#9fdcff;display:block;margin-bottom:6px;font-size:.85rem}
+#cargopick .cplist{display:flex;flex-wrap:wrap;gap:4px 10px}
+#cargopick .cpi{display:inline-flex;align-items:center;gap:3px;font-size:.82rem;cursor:pointer}
+#cargopick .hint{margin-top:6px;font-size:.78rem}
+.cargoic .lbl{pointer-events:none}
+/* glossary words: bold + right-click to open in the Glossary */
+b.gterm{font:inherit!important;font-weight:700!important;letter-spacing:inherit!important;text-transform:inherit!important;color:inherit;cursor:help;margin:0}
+
+.hpterm.hit{outline:2px solid #ffd877;background:rgba(255,216,119,.12);border-radius:6px;animation:glHit 1.6s ease-out 2}
+@keyframes glHit{0%,100%{background:rgba(255,216,119,.12)}50%{background:rgba(255,216,119,.35)}}
+#cargopick input[type=checkbox]{width:15px;height:15px;min-width:0;padding:0;margin:0;accent-color:#7fd1ff;flex:none}
+#cargopick label.cpi{display:inline-flex;flex-direction:row;align-items:center;gap:4px;margin:0;width:auto}
+/* changelog tab */
+#hp-body details.clver{border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:6px 12px;background:#0f0b06}
+#hp-body details.clver summary{cursor:pointer;font-size:1rem;color:#ffd877}
+#hp-body details.clver .clt{color:var(--muted);font-weight:400}
+#hp-body details.clver h4{margin:12px 0 4px;color:#9fdcff;font-size:.9rem}
+#hp-body details.clver ul{margin:0 0 6px 18px;padding:0}#hp-body details.clver li{margin:3px 0;line-height:1.35}
+#cargopick .cprow{display:flex;gap:8px;margin-top:8px}
+.seal{cursor:help}
+.oldsave{color:var(--muted);font-size:.82rem}
+#planvis{font-size:.8rem;padding:2px 8px;margin-right:6px}
+/* type-in selection amount */
+.selamt{display:inline-flex;align-items:center;white-space:nowrap}
+.selamt .selnum{width:2.6em;min-width:0;padding:1px 3px;text-align:right;font:inherit;background:#120f08;color:inherit;border:1px solid var(--line);border-radius:4px}
+.selamt .selnum:focus{border-color:var(--gold)}
+/* deck description next to the card count in collapsed Codex decks */
+.cxdeck summary .cxsub{display:inline-block;max-width:55%;margin-left:8px;color:var(--muted);font-size:.8rem;font-weight:400;font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.cxdeck[open] summary .cxsub{display:none}
+/* win screen stays; ranking table + buttons */
+#polwin{cursor:default}
+#polwin .pwrank{margin:10px auto 6px;border-collapse:collapse;font-size:.95rem;min-width:min(520px,80vw)}
+#polwin .pwrank th{color:var(--muted);font-weight:600;text-align:left;padding:3px 10px;border-bottom:1px solid var(--line)}
+#polwin .pwrank td{padding:4px 10px;text-align:left}
+#polwin .pwrank tr.pwwin td{font-weight:700;background:rgba(255,216,119,.1)}
+#polwin .pwbtns{display:flex;gap:10px;justify-content:center;margin-top:12px}
+#winres{position:fixed;right:12px;bottom:12px;z-index:96;padding:6px 12px}
+#winres[hidden],#polwin[hidden]{display:none}
+/* artifact popup */
+#artpop{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:64;text-align:center;padding:16px 34px;background:#150f05;border:2px solid #ffd877;border-radius:14px;box-shadow:0 0 40px rgba(255,216,119,.45);color:#f3e6c0;max-width:min(380px,90%);cursor:pointer;animation:artIn .6s cubic-bezier(.2,1.4,.4,1) both}
+#artpop.out{animation:polOut .5s ease-in forwards}
+#artpop .apic{font-size:2.6rem;animation:polBob 1.6s ease-in-out infinite}
+#artpop b{display:block;font-family:Cinzel,Georgia,serif;font-size:1.4rem;color:#ffd877;margin:2px 0 4px}
+#artpop small{display:block;color:#cdbb8c;line-height:1.3}
+#artpop .aps{position:absolute;left:50%;top:40%;width:6px;height:6px;border-radius:50%;background:#fff3c4;box-shadow:0 0 8px #ffd877;opacity:0;animation:artSpark 1.4s ease-out both}
+@keyframes artIn{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes artSpark{0%{opacity:0;transform:translate(0,0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(var(--ax),var(--ay)) scale(1.1)}}
+#polwin .pwtime{color:var(--muted);margin:0 0 6px;font-size:.95rem}
+/* Encore: copy of the last played card, mirror sheen and smoke */
+.hcard.encmorph{position:relative;overflow:hidden}
+.hcard .enctag{position:absolute;top:4px;right:6px;font-size:.6rem;letter-spacing:.04em;color:#e9defc;background:rgba(80,60,120,.6);border-radius:8px;padding:0 6px}
+.hcard .encmirror{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,.08) 55%,rgba(255,255,255,0) 80%)}
+.hcard .encsheen{position:absolute;top:-20%;bottom:-20%;left:0;width:45%;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-130%) skewX(-12deg);animation:encSheen .95s ease-out .15s both}
+.hcard .encpuff{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(226,214,240,.95),rgba(150,130,180,.55) 55%,transparent 72%);opacity:0;animation:encPuff 1s ease-out both}
+@keyframes encSheen{to{transform:translateX(330%) skewX(-12deg)}}
+@keyframes encPuff{0%{opacity:0;transform:scale(.3)}25%{opacity:.95}100%{opacity:0;transform:scale(2.2) translateY(-14px)}}
+.rwgl polygon.dieshape{stroke:#ffd9a0!important;filter:drop-shadow(2px 0 0 rgba(255,0,200,.9)) drop-shadow(-2px 0 0 rgba(0,255,255,.9))}

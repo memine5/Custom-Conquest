@@ -205,8 +205,8 @@ function landCount(k) {
   });
   return { t: t, o: o };
 }
-function winEnd(w, why) {
-  G.win.over = { w: w, why: why };
+function winEnd(w, why, kind) {
+  G.win.over = { w: w, why: why, kind: kind || "" };
   log("★ Game over: " + (w ? F[w].name + " wins — " : "") + why);
 }
 function winCheck(stage) {
@@ -226,7 +226,7 @@ function winCheck(stage) {
           return c.owner === o;
         })
       )
-        return winEnd(o, "holds every capital.");
+        return winEnd(o, "holds every capital.", "cap");
     }
     if (m.dom) {
       var ls = {};
@@ -256,6 +256,7 @@ function winCheck(stage) {
             " of " +
             ls[dw].t +
             " spaces).",
+          "dom",
         );
     }
     if (m.koth && W.hill >= 0 && W.hold && W.hold.t) {
@@ -263,7 +264,7 @@ function winCheck(stage) {
       if (ho) {
         W.hold.t[ho]++;
         if (W.hold.t[ho] >= m.koth)
-          return winEnd(ho, "held the hill for " + m.koth + " turn" + (m.koth === 1 ? "" : "s") + " in total.");
+          return winEnd(ho, "held the hill for " + m.koth + " turn" + (m.koth === 1 ? "" : "s") + " in total.", "koth");
       }
     }
   }
@@ -281,7 +282,7 @@ function winCheck(stage) {
       .sort(function (a, b) {
         return b.n - a.n || b.g - a.g;
       });
-    winEnd(sc[0].k, "most spaces after turn " + m.turn + " (" + sc[0].n + " spaces, " + sc[0].g + "g).");
+    winEnd(sc[0].k, "most spaces after turn " + m.turn + " (" + sc[0].n + " spaces, " + sc[0].g + "g).", "turn");
   }
 }
 function syncOnlineTab() {
@@ -359,4 +360,73 @@ function actSeats() {
   return [1, 2, 3, 4].filter(function (k) {
     return !isOff(k);
   });
+}
+
+/* final standings: the winner first, then everyone by how close they were on the condition that ended the game,
+   ties broken by the other win conditions that are on, then spaces and gold */
+function winRank() {
+  var W = G && G.win,
+    m = (W && W.m) || {},
+    over = (W && W.over) || {},
+    ks = actSeats(),
+    caps = cells.filter(function (c) {
+      return c.cap;
+    }),
+    st = {};
+  ks.forEach(function (k) {
+    var ld = landCount(k);
+    st[k] = {
+      cap: caps.filter(function (c) {
+        return c.owner === k;
+      }).length,
+      dom: ld.o,
+      domT: ld.t,
+      koth: (W && W.hold && W.hold.t && W.hold.t[k]) || 0,
+      sp: cells.filter(function (c) {
+        return ownC(c, k) && !c.sea;
+      }).length,
+      gold: G.gold[k],
+    };
+  });
+  var val = {
+    cap: function (s) {
+      return s.cap;
+    },
+    dom: function (s) {
+      return s.dom;
+    },
+    koth: function (s) {
+      return s.koth;
+    },
+    turn: function (s) {
+      return s.sp * 1e6 + s.gold;
+    },
+  };
+  var order = [];
+  if (over.kind && m[over.kind]) order.push(over.kind);
+  ["cap", "dom", "koth", "turn"].forEach(function (q) {
+    if (m[q] && order.indexOf(q) < 0) order.push(q);
+  });
+  var rows = ks.slice().sort(function (a, b) {
+    if (over.w) {
+      if (a === over.w) return -1;
+      if (b === over.w) return 1;
+    }
+    for (var i = 0; i < order.length; i++) {
+      var d = val[order[i]](st[b]) - val[order[i]](st[a]);
+      if (d) return d;
+    }
+    return st[b].sp - st[a].sp || st[b].gold - st[a].gold;
+  });
+  var cols = Object.keys(m).filter(function (q) {
+    return ["cap", "dom", "koth", "turn"].indexOf(q) >= 0;
+  });
+  return {
+    cols: cols,
+    caps: caps.length,
+    m: m,
+    rows: rows.map(function (k, i) {
+      return { k: k, rank: i + 1, s: st[k] };
+    }),
+  };
 }

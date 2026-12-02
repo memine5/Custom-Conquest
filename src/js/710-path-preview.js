@@ -1,6 +1,12 @@
 /* ===== movement path preview while dragging, and a fading trail for every move ===== */
 var MVPATH = null;
-function mvPathDraw(from, to) {
+/* the spaces a drag passed over between its start and the target n */
+function dragVia(D, n) {
+  return (D.vp || []).filter(function (c) {
+    return c !== D.at && c !== n;
+  });
+}
+function mvPathDraw(from, to, via) {
   var L = tokG && tokG.parentNode;
   if (!L) return;
   if (!MVPATH || !MVPATH.isConnected) {
@@ -11,13 +17,17 @@ function mvPathDraw(from, to) {
   if (to === null || to === undefined || to === from || !reach || !(reach[to] > 0)) return;
   var rt = [to],
     z = reachPar[to],
-    g = 0;
-  while (z !== undefined && z !== from && g++ < 60) {
-    rt.push(z);
-    z = reachPar[z];
+    g = 0,
+    rv = via && via.length ? routeVia(moveSel, acting, via, to) : null;
+  if (rv) rt = [from].concat(rv.mid, [to]);
+  else {
+    while (z !== undefined && z !== from && g++ < 60) {
+      rt.push(z);
+      z = reachPar[z];
+    }
+    rt.push(from);
+    rt.reverse();
   }
-  rt.push(from);
-  rt.reverse();
   /* start the line where the moving token really sits (tokens are offset inside their space), not at the space's centre */
   var p0 = null,
     mu = G.units.filter(function (u) {
@@ -26,6 +36,27 @@ function mvPathDraw(from, to) {
     tk = mu && tokAt(from, mu.owner, mu.def);
   if (tk && tk.getAttribute("data-x") !== null) p0 = [+tk.getAttribute("data-x"), +tk.getAttribute("data-y")];
   mvPathShape(MVPATH, rt, (PAL[FC[acting]] || PAL[0]).c, true, p0);
+  if (rv && rv.used) mvStopDots(MVPATH, rv.used, (PAL[FC[acting]] || PAL[0]).c);
+}
+/* numbered dots on the stops of a queue */
+function mvStopDots(par, used, col) {
+  used.forEach(function (n, i) {
+    var c = cells[n];
+    if (!c) return;
+    var g = el("g", { class: "mvstop", "pointer-events": "none" }, par);
+    el("circle", { cx: c.p[0], cy: c.p[1] - 14, r: 7, fill: "#1a1206", stroke: col, "stroke-width": 2 }, g);
+    var t = el(
+      "text",
+      {
+        x: c.p[0],
+        y: c.p[1] - 10.8,
+        "text-anchor": "middle",
+        style: "font:800 9px system-ui,sans-serif;fill:#fff6c8",
+      },
+      g,
+    );
+    t.textContent = String(i + 1);
+  });
 }
 function mvPathShape(par, rt, col, live, p0) {
   var pts = rt.map(function (n) {
@@ -135,10 +166,20 @@ function mvPathShape(par, rt, col, live, p0) {
     try {
       var D = DRAG;
       if (D && D.on) {
-        var n = cellUnder(ev);
+        var n = cellUnder(ev),
+          now = Date.now();
+        /* the spaces you linger on (about 0.1 s) become numbered stops, in order; going back to an earlier stop drops the ones after it */
+        if (n >= 0 && n !== D.vl) {
+          D.vp = D.vp || [D.at];
+          if (D.vl !== undefined && D.vl >= 0 && D.vl !== D.at && now - D.vt >= 100 && D.vp.indexOf(D.vl) < 0) D.vp.push(D.vl);
+          var vi = D.vp.indexOf(n);
+          if (vi >= 0) D.vp.length = vi + 1;
+          D.vl = n;
+          D.vt = now;
+        }
         if (n !== D.pn) {
           D.pn = n;
-          mvPathDraw(D.at, n);
+          mvPathDraw(D.at, n, dragVia(D, n));
         }
       }
     } catch (e) {}

@@ -9,9 +9,9 @@ const bs=[...w.document.querySelectorAll('#handbar .hcard button')].filter(b=>b.
 (function(){const hc=w.document.querySelector('#handbar .hcard');hc.dispatchEvent(new w.MouseEvent('mouseover',{bubbles:true}));const t=w.document.getElementById('utip');ok(!t||t.hidden,'no hover popup in hand')})();
 const db=[...w.document.querySelectorAll('#handbar .hcard button')].filter(b=>b.textContent==='Discard');ok(db.every(b=>!b.disabled),'discard anytime');
 ok(P({a:'discard',i:0,as:1})===''&&P({a:'discard',i:0,as:1})==='','discard twice in sandbox');
-// battle list condensed
+// stacks are condensed (the Battles card is gone; the same grouping is used by the unit lists)
 const cap=C.findIndex(c=>c.cap===1);const nb=C[cap].nb.find(m=>!C[m].sea&&!C[m].dungeon);
 P({a:'sbspawn',def:'foot',o:2,n:4,at:nb,as:2});P({a:'sbspawn',def:'foot',o:1,n:3,at:cap,as:1});
 const ids={};G.units.filter(u=>u.owner===1&&u.at===cap&&u.def!=='castle').forEach(u=>ids[u.id]=true);P({a:'move',ids,to:nb,as:1});
-const txt=w.document.getElementById('battles').textContent;ok(/Foot Soldier ×4/.test(txt)&&/Fighter ×2/.test(txt)&&/Foot Soldier ×3/.test(txt),'condensed: '+txt.slice(0,160));
+const txt=[1,2].map(o=>D.api.unitGroupLine(G.units.filter(u=>u.at===nb&&u.owner===o&&u.def!=='castle'),1)).join(' | ');ok(/Foot Soldier ×4/.test(txt)&&/Foot Soldier ×3/.test(txt),'condensed: '+txt.slice(0,160));
 ok(errs.length===0,errs.join('|'));console.log(fails?'fails '+fails:'fails 0');process.exit(0)})()

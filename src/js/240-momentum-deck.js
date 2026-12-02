@@ -44,6 +44,26 @@ function pickBar(k) {
         return { a: "spick", j: j };
       },
     };
+  else if (on && C.ilpk && C.ilpk[k])
+    P = {
+      t: "\ud83c\udccf Pick a Card",
+      s: F[C.ilpk[k].q].name + "\u2019s hand: pick one. If they pick a different card, you steal yours",
+      ids: C.ilpk[k].ids,
+      btn: "Pick",
+      act: function (j) {
+        return { a: "ilpickcard", j: j };
+      },
+    };
+  else if (on && C.dpk && C.dpk[k])
+    P = {
+      t: "🔮 Dowsing",
+      s: "Pick 1 of your top cards to draw (the rest are shuffled back)",
+      ids: C.dpk[k].ids,
+      btn: "Draw",
+      act: function (j) {
+        return { a: "dowsepick", j: j };
+      },
+    };
   else if (on && C.omen && C.omen[k])
     P = {
       t: "🔮 Omen",
@@ -119,7 +139,7 @@ function pickBar(k) {
       d.title = c.text + (cardFlav(c) ? "\n\n\u201c" + cardFlav(c) + "\u201d" : "");
       d.appendChild(mk("b", c.name));
       d.appendChild(mk("span", (c.phase || "Any") + " phase" + (dd ? " \u00b7 " + dd.name : ""), "hph"));
-      d.appendChild(mk("span", c.text, "ht"));
+      d.appendChild(mk("span", cardBlurb(c.id, c.text), "ht"));
       if (cardFlav(c)) d.appendChild(mk("span", "\u201c" + cardFlav(c) + "\u201d", "hq"));
       var hb = mk("div", null, "hb");
       if (P.btn) {

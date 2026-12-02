@@ -1381,7 +1381,7 @@ function draw() {
     var cp = el("clipPath", { id: "cp" + n }, defs);
     el("path", { d: d }, cp);
     var g = el("g", { class: "cell", tabindex: "0", role: "button", "data-cell": n }, land);
-    var fc = shade(TER[c.t].c, c.sh);
+    var fc = shade(TER[c.t].c, c.sea ? 1 + (c.sh - 1) * 0.3 : c.sh);
     CEL[n] = { fc: fc };
     el("path", { d: d, fill: fc, stroke: fc, "stroke-width": 1, "stroke-linejoin": "round", class: "f" }, g);
     c.border = el(
@@ -1495,7 +1495,7 @@ function select(n) {
     rtCancel();
     return;
   }
-  if (fxSt && fxSt.pick && fxPickCell(n)) return;
+  if (fxSt && fxPickCell(n)) return;
   if (n !== sel) moveSel = {};
   sel = n;
   upOpen = true;
@@ -1516,6 +1516,33 @@ F.forEach(function (f, k) {
   pick.appendChild(b);
 });
 var SIMQUIET = false;
+var OWNW = 20;
+function ownRing(c, o) {
+  if (!c.g) return;
+  if (!o || c.sea) {
+    if (c.ring) c.ring.style.display = "none";
+    c.border.style.filter = "";
+    return;
+  }
+  if (!c.ring || !c.ring.isConnected) {
+    c.ring = el(
+      "path",
+      {
+        d: c.bd,
+        fill: "none",
+        "stroke-linejoin": "round",
+        "pointer-events": "none",
+        class: "ownring",
+        transform: "translate(" + c.p[0] + " " + c.p[1] + ") scale(.9) translate(" + -c.p[0] + " " + -c.p[1] + ")",
+      },
+      c.g,
+    );
+    c.ring.setAttribute("stroke", "rgba(255,246,210,.75)");
+    c.ring.setAttribute("stroke-width", 2);
+  }
+  c.ring.style.display = "";
+  c.border.style.filter = "drop-shadow(0 0 3px " + F[o].c + ")";
+}
 function halfBorder(c, n) {
   var on = !!(G && c.own2 && F[c.own2] && c.owner);
   if (!on) {
@@ -1544,7 +1571,7 @@ function halfBorder(c, n) {
   }
   c.b2.parentNode.style.display = "";
   c.b2.setAttribute("stroke", F[c.own2].c);
-  c.b2.setAttribute("stroke-width", 11);
+  c.b2.setAttribute("stroke-width", OWNW);
   var pa = capPos(c.owner),
     pb = capPos(c.own2),
     vx = 1,
@@ -1586,8 +1613,12 @@ function render() {
   if (SIMQUIET) return;
   cells.forEach(function (c, n) {
     var o = c.owner;
-    c.border.setAttribute("stroke", o ? F[o].c : c.sea ? "rgba(6,26,36,.6)" : c.dungeon ? "#3a2210" : "#1a120a");
-    c.border.setAttribute("stroke-width", o ? 11 : c.dungeon ? 8 : c.sea ? 2.2 : 4.5);
+    c.border.setAttribute("stroke", o ? F[o].c : c.sea ? "rgba(6,26,36,.38)" : c.dungeon ? "#3a2210" : "#1a120a");
+    c.border.setAttribute("stroke-width", o ? OWNW : c.dungeon ? 8 : c.sea ? 1.6 : 4.5);
+    /* captured spaces: a bright thin line just inside the thick edge makes them stand out */
+    try {
+      ownRing(c, o);
+    } catch (e) {}
     try {
       halfBorder(c, n);
     } catch (e) {}
@@ -1618,6 +1649,8 @@ function render() {
     if (fg) {
       c.border.setAttribute("stroke", c.sea ? "#2c3b4a" : "#2a2a2e");
       c.border.setAttribute("stroke-width", 5);
+      c.border.style.filter = "";
+      if (c.ring) c.ring.style.display = "none";
       c.g.setAttribute("aria-label", "Unexplored space");
     }
     ["lb", "dg", "cr", "dt"].forEach(function (k) {
@@ -1783,9 +1816,8 @@ function render() {
       n +
       " spaces" +
       (nbm ? ", " + nbm + (nbm === 1 ? " region" : " regions") : "") +
-      (G && G.art && G.art[k] ? ", " + G.art[k] + (G.art[k] === 1 ? " artifact" : " artifacts") : "") +
       "</small><b>" +
-      (k && G ? G.gold[k] + "g (+" + income(k) + ")" : "") +
+      (k && G ? G.gold[k] + "g (+" + income(k) + ")" + (G.art && G.art[k] ? " \u2728" : "") : "") +
       "</b>";
     tot.appendChild(r);
   });
@@ -1850,6 +1882,8 @@ function save() {
         f: facArr(),
         mt: MT,
         ms: MSZ,
+        room: NET.code || NET.savedRoom || null,
+        known: NET.known || null,
       }),
     );
   } catch (e) {}
@@ -2174,10 +2208,19 @@ function allyIntent(k, it) {
   }
   return "Unknown action.";
 }
+/* free seats on ALL of one player's transports in a space, added up (stacked ships carry more together) */
+function seatsAt(w, owner) {
+  return G.units
+    .filter(function (t) {
+      return t.at === w && t.owner === owner && !t.on && !t.dead && kw(t, "transportation");
+    })
+    .reduce(function (sum, t) {
+      return sum + Math.max(0, freeCap(t));
+    }, 0);
+}
+/* can a group step onto the sea space w? yes if there is at least one free seat; as many as fit will board */
 function boardable(w, cnt) {
-  return G.units.some(function (t) {
-    return t.at === w && t.owner === acting && !t.on && !t.dead && kw(t, "transportation") && freeCap(t) >= cnt;
-  });
+  return seatsAt(w, acting) > 0;
 }
 var reachPar = {};
 function computeReach(ids, seat) {
@@ -2330,6 +2373,106 @@ function reachCore(idm) {
   delete dist[from];
   return { dist: dist, par: par };
 }
+/* the route a drag took: from the units' space through the spaces you dragged over (in that order) to n.
+   Gaps between two spaces are filled with the shortest way; null when any part is blocked, out of reach or too long,
+   and the normal shortest route is used instead. Returns { mid: [cells between], cost } */
+function routeVia(idm, seat, via, n) {
+  /* your stops, in order; if the whole queue doesn't work, keep as many of them as still do (dropping the last one each time) */
+  var v = (via || []).slice();
+  while (v.length) {
+    var r = routeViaTry(idm, seat, v, n);
+    if (r) {
+      r.used = v.slice();
+      return r;
+    }
+    v.pop();
+  }
+  return null;
+}
+function routeViaTry(idm, seat, via, n) {
+  var sv = acting;
+  acting = seat;
+  try {
+    if (!via || !via.length) return null;
+    var r0 = reachCore(idm);
+    if (!r0 || !(r0.dist[n] > 0)) return null;
+    var sl = G.units.filter(function (u) {
+        return idm[u.id] && u.owner === seat && canStep(u) && !(u.on && idm[u.on]);
+      }),
+      from = sl[0].at,
+      cb = sl.every(function (u) {
+        return u.cb === G.turn;
+      }),
+      fly = sl.every(function (u) {
+        return kw(u, "flying");
+      }),
+      seaN = sl.filter(isSeaU).length,
+      rb = sl.every(function (u) {
+        return u.rb === G.turn;
+      }),
+      mv = Math.min.apply(
+        null,
+        sl.map(function (u) {
+          return u.left;
+        }),
+      );
+    var ok = function (c) {
+      return c === from || c === n || r0.dist[c] > 0;
+    };
+    /* a space you can enter but not leave (enemy, trench, open sea for land units) can't be passed through */
+    var stops = function (c) {
+      if (c === from) return false;
+      if (trenchStop(c, seat)) return true;
+      if (!cb && (fly ? enemyFlyAt(c, 1) : enemyAt(c, 1))) return true;
+      return !fly && !seaN && cells[c].sea && !(rb && c !== from);
+    };
+    var wps = [];
+    via.forEach(function (c) {
+      c = +c;
+      if (c !== from && c !== n && wps.indexOf(c) < 0) wps.push(c);
+    });
+    wps.push(n);
+    var cur = from,
+      route = [from];
+    for (var i = 0; i < wps.length; i++) {
+      var tgt = wps[i];
+      if (!cells[tgt] || !ok(tgt)) return null;
+      if (tgt !== n && stops(tgt)) return null;
+      /* shortest way cur -> tgt through spaces the units may use */
+      var prev = {},
+        q = [cur],
+        seen = {};
+      seen[cur] = 1;
+      while (q.length && !seen[tgt]) {
+        var c = q.shift();
+        if (c !== cur && stops(c)) continue;
+        sMvNb(c, seat).forEach(function (w) {
+          if (seen[w] || !ok(w) || w === from) return;
+          seen[w] = 1;
+          prev[w] = c;
+          q.push(w);
+        });
+      }
+      if (!seen[tgt]) return null;
+      var seg = [],
+        z = tgt;
+      while (z !== cur) {
+        seg.push(z);
+        z = prev[z];
+      }
+      seg.reverse().forEach(function (c2) {
+        route.push(c2);
+      });
+      cur = tgt;
+    }
+    var cost = 0;
+    for (var j = 1; j < route.length; j++) cost += 1 + (gasAt(route[j], seat) ? 1 : 0);
+    if (cost > mv || route.length > 40) return null;
+    return { mid: route.slice(1, -1), cost: cost };
+  } finally {
+    acting = sv;
+  }
+}
 function calcReach() {
   reach = null;
   reachPar = {};
@@ -2443,6 +2586,16 @@ function stormSurge(n, mo, moved, from) {
       if (r[i] && r[i].u && r[i].u.at !== n) x.fa = r[i].u.at;
     });
   });
+  try {
+    var sev = G.oa && G.oa.ev[G.oa.ev.length - 1];
+    if (sev && sev.lab === "Storm surge at " + cells[n].name) {
+      sev.ss = 1;
+      sev.sf = [];
+      es.forEach(function (e) {
+        if (sev.sf.indexOf(e.at) < 0) sev.sf.push(e.at);
+      });
+    }
+  } catch (e) {}
   rep(fb, "Storm surge at " + cells[n].name, r, res);
   purge();
   fb.log
@@ -2452,7 +2605,7 @@ function stormSurge(n, mo, moved, from) {
       log(l);
     });
 }
-function doMove(idm, n, seat) {
+function doMove(idm, n, seat, via) {
   if (!moveOn()) return "Units move during the Move phase.";
   var btc = btCur();
   if (btc && btc.k !== seat) return F[btc.k].name + " is in Bullet time: wait until they end their move.";
@@ -2487,11 +2640,17 @@ function doMove(idm, n, seat) {
     }),
     from = sl[0].at,
     path = [],
-    z = r.par[n];
-  while (z !== undefined && z !== from) {
-    path.push(z);
-    z = r.par[z];
-  }
+    z = r.par[n],
+    rv = via && via.length ? routeVia(idm, seat, via, n) : null;
+  if (rv) {
+    /* follow the spaces the player dragged over */
+    path = rv.mid.slice().reverse();
+    d = rv.cost;
+  } else
+    while (z !== undefined && z !== from) {
+      path.push(z);
+      z = r.par[z];
+    }
   sl.forEach(function (u) {
     if (hasKw(def(u.def), "the hydra"))
       path.forEach(function (pz) {
@@ -2506,6 +2665,23 @@ function doMove(idm, n, seat) {
   sl = sl.filter(function (u) {
     return !u.dead;
   });
+  /* boarding: the seats of all your ships in that space add up; units that don't fit stay where they were */
+  var boarders = cells[n].sea
+    ? sl.filter(function (u) {
+        return !u.on && !isSeaU(u) && !kw(u, "flying");
+      })
+    : [];
+  if (boarders.length) {
+    var seats = seatsAt(n, seat);
+    if (seats < 1) return "There are no free seats on a ship at " + cells[n].name + ".";
+    if (seats < boarders.length) {
+      var stay = boarders.slice(seats);
+      sl = sl.filter(function (u) {
+        return stay.indexOf(u) < 0;
+      });
+      log(F[seat].name + ": " + seats + " of " + boarders.length + " boarded; " + stay.length + " stayed behind.");
+    }
+  }
   var tpm =
     sl.length &&
     sl.every(function (u) {
@@ -2616,7 +2792,10 @@ function allyChoice(n, ao, cb) {
   document.addEventListener("keydown", esc);
   b1.focus();
 }
+var MVVIA = null;
 function moveTo(n) {
+  var via = MVVIA;
+  MVVIA = null;
   var ids = {};
   Object.keys(moveSel).forEach(function (k) {
     if (moveSel[k]) ids[k] = true;
@@ -2624,6 +2803,7 @@ function moveTo(n) {
   var ao = G && allyTarget(acting, n);
   if (ao && arguments[1] === undefined) {
     allyChoice(n, ao, function (atk) {
+      MVVIA = via;
       moveTo(n, atk);
     });
     return;
@@ -2632,7 +2812,9 @@ function moveTo(n) {
   moveSel = {};
   reach = null;
   sel = n;
-  var err = perform({ a: "move", ids: ids, to: n, atk: atk });
+  var mi = { a: "move", ids: ids, to: n, atk: atk };
+  if (via && via.length) mi.via = via;
+  var err = perform(mi);
   if (err) {
     bmsg = err;
     render();
@@ -2759,7 +2941,8 @@ function dungeons() {
       gold = dtr ? 0 : (2 + 2 * had) * foDblTake(k),
       art = 0,
       tcard = null;
-    if (G.elites) for (var i = 0; i < had; i++) if (Math.random() * 6 >= 5) art++;
+    /* you can hold one artifact at most, and none while one of your units is an elite */
+    if (G.elites && !G.art[k] && !hasElite(k)) for (var i = 0; i < had && !art; i++) if (Math.random() * 6 >= 5) art++;
     G.gold[k] += gold;
     G.art[k] += art;
     G.dTok[n] = tok + 1;
@@ -3302,7 +3485,7 @@ function renderTurn() {
       Draw: "Cards are drawn. Play any Draw cards, then press Next. You can discard one card per round at any time.",
       Move: "Drag a unit token onto a highlighted space to move it. Click a space first to choose how many go.",
       Combat:
-        "Prep: play cards, reinforce or retreat, then lock in. Strike: every battle plays out round by round. After each round you can retreat or fight on.",
+        "Plan: play cards, reinforce or retreat, then lock in. Strike: every battle plays out round by round. After each round you can retreat or fight on.",
       Conquest: "Spaces holding only your units become yours.",
       Reinforce: "Select one of your castles and buy units. Promote elites here too.",
       Income: "Gold has been collected. Press Next to start the next turn.",
@@ -3332,6 +3515,12 @@ function renderTurn() {
     c.appendChild(document.createTextNode(G.sandbox ? "∞" : G.gold[k] + "g"));
     var ic = mk("small", "+" + income(k), "inc");
     c.appendChild(ic);
+    if (G.art && G.art[k]) {
+      var ai = mk("span", "\u2728", "art");
+      ai.title = F[k].name + " holds an artifact";
+      c.appendChild(ai);
+      c.title += " \u00b7 holds an artifact";
+    }
     if (G.ready && G.ready[k]) {
       c.classList.add("locked");
       if (!(LOCKSEEN[G.turn + "|" + G.ph] || {})[k]) {
@@ -3386,7 +3575,10 @@ function unitTip(d, anchor) {
   (d.kw || []).forEach(function (k) {
     if (/^durable$/i.test(k.n)) return;
     var p = mk("p", null, "kwl");
-    p.appendChild(mk("b", k.n));
+    var kb = mk("b", (KWICON[k.n.toLowerCase()] ? KWICON[k.n.toLowerCase()] + " " : "") + k.n);
+    kb.className = "gterm";
+    kb.dataset.term = k.n;
+    p.appendChild(kb);
     p.appendChild(mk("span", k.d ? ": " + k.d : ""));
     t.appendChild(p);
   });
@@ -3759,7 +3951,18 @@ function _renderUnits() {
   var groups = [],
     gi = {};
   us.forEach(function (u) {
-    var k = [u.owner, u.def, u.hp, u.on || 0, mv ? u.left : 0].join("|"),
+    var k = [
+        u.owner,
+        u.def,
+        u.hp,
+        u.on || 0,
+        mv ? u.left : 0,
+        unitBadges(u, acting)
+          .map(function (x) {
+            return x.t;
+          })
+          .join(","),
+      ].join("|"),
       g = gi[k];
     if (!g) {
       g = gi[k] = { u0: u, us: [], o: u.owner };
@@ -3800,10 +4003,14 @@ function _renderUnits() {
             ? ""
             : " \u00b7 " + u.hp + "/" + maxHp(u) + " HP") +
         (mv && u.owner === acting ? " \u00b7 " + u.left + " move left" : "") +
-        (u.on ? " \u00b7 aboard" : "") +
         (cp && u.owner !== 9 ? " \u00b7 carrying " + carriedBy(u.id).length + (cp < 99 ? "/" + cp : "") : "");
     var t = mk("span", txt);
     t.style.flex = "1";
+    if (!u.dice)
+      badgeEls(u, acting).forEach(function (be) {
+        t.appendChild(document.createTextNode(" "));
+        t.appendChild(be);
+      });
     if (d && !u.dice) {
       t.tabIndex = 0;
       tipOn(t, d);
@@ -3813,7 +4020,35 @@ function _renderUnits() {
       var st = mk("span", null, "stk"),
         dec = mk("button", "\u2212"),
         inc = mk("button", "+"),
-        lb = mk("span", nsel + "/" + mvb.length);
+        lb = mk("span", null, "selamt"),
+        ai = document.createElement("input");
+      ai.type = "text";
+      ai.inputMode = "numeric";
+      ai.className = "selnum";
+      ai.value = String(nsel);
+      ai.size = 3;
+      ai.setAttribute("aria-label", "How many to select");
+      ai.addEventListener("focus", function () {
+        ai.select();
+      });
+      ai.addEventListener("keydown", function (e) {
+        e.stopPropagation();
+        if (e.key === "Enter") ai.blur();
+        else if (e.key === "Escape") {
+          ai.value = String(nsel);
+          ai.blur();
+        }
+      });
+      ai.addEventListener("change", function () {
+        var want = Math.max(0, Math.min(mvb.length, parseInt(ai.value, 10) || 0));
+        mvb.forEach(function (x, i) {
+          if (i < want) moveSel[x.id] = true;
+          else delete moveSel[x.id];
+        });
+        render();
+      });
+      lb.appendChild(ai);
+      lb.appendChild(document.createTextNode("/" + mvb.length));
       dec.type = inc.type = "button";
       dec.setAttribute("aria-label", "Fewer");
       inc.setAttribute("aria-label", "More");
@@ -3889,7 +4124,15 @@ function renderBuy() {
     .forEach(function (d) {
       var b = document.createElement("button");
       b.type = "button";
-      b.textContent = (d.icon || "\u2694\ufe0f") + " " + d.name + " \u00b7 " + priceFor(d, acting) + "g";
+      var bq = can && BATCH > 1 && d.id !== "castle" ? batchQuote(d, acting, BATCH) : null;
+      b.textContent =
+        (d.icon || "\u2694\ufe0f") +
+        " " +
+        d.name +
+        (bq && bq.n > 0 ? " \u00d7" + bq.n : "") +
+        " \u00b7 " +
+        (bq && bq.n > 0 ? bq.gold : priceFor(d, acting)) +
+        "g";
       var off = !can || G.gold[acting] < priceFor(d, acting);
       b.setAttribute("aria-disabled", String(off));
       if (off) b.className = "dis";
@@ -3918,6 +4161,15 @@ function icon(u) {
   }
   return d && d.icon ? d.icon : "\u2694\ufe0f";
 }
+/* modifier keys of the click that is being handled (set by the token's click / right-click handler) */
+var TOKMOD = null;
+/* how many units of a stack of len a click picks: right = one more than now, Shift = half, Shift+right = all but one;
+   cur is how many are selected now (clicking the same thing again clears it). Plain drags pass cur = -1. */
+function stackCount(len, md, cur) {
+  var n = md.right && md.shift ? Math.max(1, len - 1) : md.shift ? Math.ceil(len / 2) : Math.min(len, Math.max(0, cur) + 1);
+  if (md.shift && cur === n) return 0;
+  return n;
+}
 function tokClick(at, o, did) {
   if (!G || Date.now() - NOCLICK < 400) return;
   if (RTSEL) {
@@ -3925,7 +4177,7 @@ function tokClick(at, o, did) {
     rtCancel();
     return;
   }
-  if (fxSt && fxSt.pick && fxPickCell(at)) return;
+  if (fxSt && fxPickCell(at)) return;
   if (moveOn() && o === acting) {
     if (sel !== at) moveSel = {};
     sel = at;
@@ -3937,15 +4189,31 @@ function tokClick(at, o, did) {
       us = G.units.filter(function (u) {
         return u.at === at && u.owner === acting && u.def === did && u.left > 0 && !u.dead;
       });
-    var all =
-      us.length &&
-      us.every(function (u) {
-        return moveSel[u.id];
+    var md = TOKMOD || {};
+    TOKMOD = null;
+    if (md.right || md.shift) {
+      /* right click = one more; Shift = half; Shift + right = all but one (a repeat of the same click clears it) */
+      var cur = us.filter(function (u) {
+          return moveSel[u.id];
+        }).length,
+        want = stackCount(us.length, md, cur);
+      us.forEach(function (u) {
+        delete moveSel[u.id];
       });
-    us.forEach(function (u) {
-      if (all) delete moveSel[u.id];
-      else moveSel[u.id] = true;
-    });
+      us.slice(0, want).forEach(function (u) {
+        moveSel[u.id] = true;
+      });
+    } else {
+      var all =
+        us.length &&
+        us.every(function (u) {
+          return moveSel[u.id];
+        });
+      us.forEach(function (u) {
+        if (all) delete moveSel[u.id];
+        else moveSel[u.id] = true;
+      });
+    }
     showTab("zone");
     render();
     return;

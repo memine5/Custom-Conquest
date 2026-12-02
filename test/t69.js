@@ -37,7 +37,7 @@ const g1=G().gold[1],g2=G().gold[2];e=P({a:'ilans',id:q.id,v:'r',as:2});ok(e==='
 // mind reader
 e=play('illusion-mind-reader',{il_pl:2,il_n:4});q=G().ilq[0];e=P({a:'ilans',id:q.id,v:2,as:2});ok(/gains 8g/.test(lg()),'wrong guess pays double');
 // pick a card
-G().cards.hand[2]=['greed-bribe','stone-quarry'];e=play('illusion-pick-a-card',{il_pl:2,il_ci:0});ok(e==='','pick a card '+e);q=G().ilq[0];e=P({a:'ilans',id:q.id,v:1,as:2});ok(G().cards.hand[1].indexOf('greed-bribe')>=0&&G().cards.hand[2].indexOf('greed-bribe')<0,'different card: stolen');
+G().cards.hand[2]=['greed-bribe','stone-quarry'];e=play('illusion-pick-a-card',{il_pl:2});ok(e==='','pick a card '+e);P({a:'ilpickcard',j:0,as:1});q=G().ilq[0];e=P({a:'ilans',id:q.id,v:1,as:2});ok(G().cards.th[1].indexOf('greed-bribe')>=0&&G().cards.hand[2].indexOf('greed-bribe')<0&&G().cards.disc[2].indexOf('greed-bribe')>=0,'different card: stolen into the bonus slot, they keep a copy in their discard');
 // levitation
 clr();P({a:'sbspawn',def:'foot',o:1,n:2,at:nb[0],as:1});e=play('illusion-levitation',{il_grp:nb[0]});ok(e===''&&mine('foot',nb[0]).every(u=>api().kw(u,'flying')),'group flies '+e);
 // masquerade + revert

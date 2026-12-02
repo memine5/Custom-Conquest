@@ -8,29 +8,29 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 
 | Module | Lines | What it is | Wraps |
 |---|---|---|---|
-| `110-core.js` | 3954 | Core: map generation, units, combat, phases, networking, render, menus |  |
+| `110-core.js` | 4212 | Core: map generation, units, combat, phases, networking, render, menus |  |
 | `120-drag-units.js` | 3 | Drag units to move |  |
-| `130-zoom-pan.js` | 189 | Wheel zoom + drag pan |  |
+| `130-zoom-pan.js` | 220 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 241 | Movement glide | glideFor |
-| `150-battle-camera.js` | 4001 | Battle camera + hit animations |  |
-| `160-win-conditions.js` | 362 | Win conditions |  |
+| `150-battle-camera.js` | 3805 | Battle camera + hit animations |  |
+| `160-win-conditions.js` | 432 | Win conditions |  |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
 | `190-starting-army.js` | 194 | Starting army |  |
-| `200-sandbox.js` | 3636 | Testing sandbox | render |
-| `210-treasure-deck.js` | 466 | Treasure deck |  |
+| `200-sandbox.js` | 3834 | Testing sandbox | render |
+| `210-treasure-deck.js` | 467 | Treasure deck |  |
 | `220-blood-deck.js` | 448 | Blood deck effects |  |
-| `230-greed-deck.js` | 543 | Greed deck effects |  |
-| `240-momentum-deck.js` | 504 | Momentum deck effects |  |
+| `230-greed-deck.js` | 612 | Greed deck effects |  |
+| `240-momentum-deck.js` | 524 | Momentum deck effects |  |
 | `250-nature-deck-traps.js` | 623 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 488 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 301 | Premonition window |  |
-| `280-plague-deck.js` | 2124 | Plague deck effects |  |
-| `290-visual-polish-diff.js` | 574 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
+| `280-plague-deck.js` | 2304 | Plague deck effects |  |
+| `290-visual-polish-diff.js` | 652 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
 | `320-opening-overview.js` | 206 | Opening overview: kingdoms, decks and rules |  |
-| `330-battle-summary-retreat.js` | 163 | Battle summary card and retreat popup |  |
+| `330-battle-summary-retreat.js` | 194 | Battle summary card and retreat popup |  |
 | `340-flavour-quotes.js` | 635 | Flavour: card quotes, wording fixes, deck effects |  |
 | `350-card-effects-r2.js` | 503 | Card-specific effects (round 2) |  |
 | `360-codex-previews.js` | 617 | Codex: animated previews of cards with unique animations |  |
@@ -44,30 +44,46 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `440-lasting-effects.js` | 971 | lasting effects: visuals persist until the effect ends |  |
 | `450-previews-mfp.js` | 698 | previews: momentum / fate / plague |  |
 | `460-map-anims-draw-style.js` | 503 | card-draw style map animations: change of plans, reroll, mounting dread |  |
-| `470-hover-effects.js` | 202 | hover: show temporary effects on units and kingdoms |  |
+| `470-hover-effects.js` | 209 | hover: show temporary effects on units and kingdoms |  |
 | `480-card-cut-in-camera.js` | 1199 | card "cut-in" camera: split-screen close-ups of the affected spaces | pfxTop, polLayer |
 | `490-discard-anims.js` | 1477 | discard animations (per deck) | renderHandBar |
 | `500-draw-anims.js` | 934 | Per-deck draw animations |  |
-| `510-stars-deck.js` | 3232 | Stars deck (celestial magic: utility and ranged attacks) | loadLib, fxOpts2, doPlayFx, doPlay, hmax, counterNeeded, doCounter, adj, shownTo, kw, TRAPT_NAME, trapIcon |
-| `520-stone-deck.js` | 2606 | Stone deck (construction, defences and stone) | loadLib, revertTransforms, maxHp, secretCard, annCard, kw, reachCore, doMove, doPlayFx, fxOpts2 |
+| `510-stars-deck.js` | 3233 | Stars deck (celestial magic: utility and ranged attacks) | loadLib, fxOpts2, doPlayFx, doPlay, hmax, counterNeeded, doCounter, adj, shownTo, kw, TRAPT_NAME, trapIcon |
+| `520-stone-deck.js` | 2659 | Stone deck (construction, defences and stone) | loadLib, revertTransforms, maxHp, secretCard, annCard, kw, reachCore, doMove, doPlayFx, fxOpts2 |
 | `530-blood-pentagrams.js` | 141 | Blood pentagrams: a blood-red summoning circle with a pentagram is drawn under every Blood effect (map + codex previews) | mapFx |
-| `540-forge-deck.js` | 2098 | Forge deck (smithing, attachments, treasure and dungeons) | loadLib, purge, drawFor, nextPhase, maxHp, kw, mvOf, cardMod, incomeBase, isUK, fxOpts, doPlayFx, fxOpts2 |
-| `550-illusion-deck.js` | 3505 | Illusion deck (stage magic: phantoms, disguises and mind games) | loadLib, secretCard, annCard, isUK, dealHit0, dealHit, fightRound0, fightRound, applyHits, sacUnits, kw, mvOf, rollSet, revertTransforms, foSweep, def, drawTokens, perform, snapshot, doBuy, fxOpts2, specOf, fxOpts, doPlayFx, applyIntent0, render, showDeckCards, renderLobby, showScreen |
-| `560-map-art.js` | 485 | map art: terrain detail, coast rings, waves, paper texture, compass, frame | renderLobby, render |
+| `540-forge-deck.js` | 2134 | Forge deck (smithing, attachments, treasure and dungeons) | loadLib, purge, drawFor, nextPhase, maxHp, kw, mvOf, cardMod, incomeBase, isUK, fxOpts, doPlayFx, fxOpts2, hidU, renderFx |
+| `550-illusion-deck.js` | 3572 | Illusion deck (stage magic: phantoms, disguises and mind games) | loadLib, secretCard, annCard, isUK, dealHit0, dealHit, fightRound0, fightRound, applyHits, sacUnits, kw, mvOf, rollSet, revertTransforms, foSweep, def, drawTokens, perform, snapshot, doBuy, fxOpts2, specOf, fxOpts, doPlayFx, applyIntent0, render, showDeckCards, renderLobby, showScreen |
+| `560-map-art.js` | 487 | map art: terrain detail, coast rings, waves, paper texture, compass, frame | renderLobby, render |
 | `570-capital-art-v2.js` | 3072 | capital city art v2 (shared with the evolution preview page) | drawTokens, render, commit |
 | `580-pings.js` | 105 | pings: double-click the map to drop a marker everyone sees |  |
-| `590-hand-bar-lock.js` | 205 | hand bar: lock to the tallest card in your deck | renderHandBar, drawCardAnim, hbSmooth |
+| `590-hand-bar-lock.js` | 206 | hand bar: lock to the tallest card in your deck | renderHandBar, drawCardAnim, hbSmooth |
 | `600-dungeon-cooldown.js` | 109 | dungeon cooldown + guardian counts | snapshot, render |
-| `610-batch-select.js` | 70 | 1x / 10x / 100x batch selection | renderBuy, applyIntent |
+| `610-batch-select.js` | 113 | 1x / 10x / 100x batch selection | renderBuy, applyIntent |
 | `620-lockin-spent-move.js` | 48 | lock-in + spent movement indicators | drawTokens |
-| `630-boarding-confirm.js` | 112 | boarding confirmation | moveTo |
+| `630-boarding-confirm.js` | 116 | boarding confirmation | moveTo |
 | `640-battle-replay-key.js` | 34 | battle replay key: creation turn | startBattles, commit, render |
 | `650-no-target-cards.js` | 14 | cards with no valid targets can't be started |  |
 | `660-dungeon-reward-float.js` | 71 | dungeon reward float | render |
 | `670-run-amok.js` | 275 | Run amok: chosen destination, battle starts at once | commit, applyIntent, select, tokClick, render |
-| `680-step-moves-traps.js` | 144 | moves step through every space: traps on the route trigger in order | doMove |
+| `680-step-moves-traps.js` | 147 | moves step through every space: traps on the route trigger in order | doMove |
 | `690-trap-wait-tokens.js` | 44 | trap effects wait for moving tokens to arrive | watchBattles |
-| `700-combat-prep-strike.js` | 335 | Combat split into Prep and Strike | applyIntent, render, nextPhase, commit, phaseIdle, nextLabel |
-| `710-path-preview.js` | 189 | movement path preview while dragging, and a fading trail for every move | dragMove, dragEnd, startGlides |
+| `700-combat-prep-strike.js` | 449 | Combat split into Plan and Strike (internally G.cs | applyIntent, render, nextPhase, commit, phaseIdle, nextLabel |
+| `710-path-preview.js` | 230 | movement path preview while dragging, and a fading trail for every move | dragMove, dragEnd, startGlides |
 | `720-masters-order.js` | 120 | Master's Order: pick 1 of the top 5 Treasures | applyIntent, snapshot, pickBar |
-| `999-boot.js` | 63 | Boot: init + load saved game (must stay LAST) |  |
+| `730-online-popups.js` | 118 | online popups: "choose your kingdom" for players joining a running game, and the "a player lost connection, waiting for them" notice |  |
+| `740-unit-pick.js` | 277 | unit pick list for the card box: rows with icon, HP and badges (copies, attachments, disguises...), grouped by space, and picking a unit by clicking it on the map | tokClick, drawTokens |
+| `750-card-seals.js` | 164 | card seals: small stamps on cards that work differently from normal. The seals come from the game's own rules (the lists below and where the card sits), never from reading the card text, so editing a card's text can't change them. | renderHandBar, loadLib, doPlayFx |
+| `760-declared-battles.js` | 104 | Declared battles | render |
+| `770-token-keywords.js` | 143 | Keyword icons | drawTokens |
+| `780-ready-nudge.js` | 71 | "Everyone's ready, waiting for you" popup + chime (online only) | render |
+| `820-card-short.js` | 52 | shorter wording for long card descriptions |  |
+| `830-move-plan.js` | 315 | Move phase split into Plan and Go | nextPhase, applyIntent, commit, snapshot, drawTokens, nextLabel, render |
+| `840-artifact-fanfare.js` | 83 | "Artifact found!" popup + fanfare for the player whose heroes get one | render |
+| `850-game-clock.js` | 34 | Game timer: play time (hours and minutes) next to the turn number | render |
+| `860-dowsing.js` | 102 | Dowsing: a permanent buff for event card draws | drawFor, applyIntent, snapshot |
+| `870-encore-morph.js` | 66 | Encore in your hand turns into a copy of the last card you played | render |
+| `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
+| `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
+| `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
+| `810-changelog.js` | 153 | Changelog tab in the Codex | helpShow |
+| `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

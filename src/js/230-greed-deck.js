@@ -62,6 +62,12 @@ function landFree(n) {
     })
   );
 }
+function ownerAt(at, d, k) {
+  var u = G.units.filter(function (x) {
+    return x.at === at && x.def === d && convertible(x, k);
+  })[0];
+  return u ? u.owner : k;
+}
 function convertible(u, k) {
   var d = def(u.def);
   return (
@@ -100,6 +106,20 @@ function fxOpts2(k, kind, id, P, o) {
   )
     return fxNatOpts(k, kind, id, P, o);
   if (["gat", "bbat", "rat", "rto", "muid"].indexOf(kind) >= 0) return fxMoveOpts2(k, kind, P, o, id);
+  if (kind === "bmu") {
+    G.units.forEach(function (u) {
+      if (!bribeOk(k, u) || hidU(u)) return;
+      var d = def(u.def);
+      o.push([u.id, F[u.owner].name + "\u2019s " + d.name + " at " + cells[u.at].name + " (" + d.cost + "g)", d.cost]);
+    });
+    return true;
+  }
+  if (kind === "tkn") {
+    tkGroups(k).forEach(function (g) {
+      o.push([g.key, def(g.def).name + " at " + cells[g.at].name + " (" + F[ownerAt(g.at, g.def, k)].name + ")", g.n, g.cost]);
+    });
+    return true;
+  }
   if (kind === "pl") {
     var tgt =
       id === "greed-land-swap" ||
@@ -127,7 +147,7 @@ function fxOpts2(k, kind, id, P, o) {
   }
   if (kind === "tha") {
     cells.forEach(function (c, n) {
-      if (P.pl && c.owner === +P.pl && landFree(n)) o.push([n, c.name]);
+      if (c.owner && c.owner !== k && !isOff(c.owner) && (!P.pl || c.owner === +P.pl) && landFree(n)) o.push([n, c.name]);
     });
     return true;
   }
@@ -184,17 +204,8 @@ FX["greed-truce"] = function (k, p) {
   return "";
 };
 FXSPEC["greed-truce"] = ["pl"];
-FX["greed-bribe"] = function (k, p) {
-  var bid = p.euid !== undefined ? p.euid : p.uid,
-    u = G.units.filter(function (x) {
-      return x.id === +bid;
-    })[0];
-  if (!u || u.dead || u.owner === k || u.owner === 9 || u.dice) return "Pick an enemy unit.";
-  var b = battleAt(u.at);
-  if (!b) return "That unit isn’t in an unresolved battle.";
-  var c = def(u.def).cost;
-  if (G.gold[k] < c) return "You need " + c + " gold.";
-  if (u.on) return "That unit is aboard a ship — pick another one.";
+/* where a bribed unit goes (an adjacent space its kingdom holds, else an unclaimed one); -1 = nowhere */
+function bribeDest(u, b) {
   var o = u.owner,
     fly = kw(u, "flying"),
     sea = isSeaU(u),
@@ -212,42 +223,65 @@ FX["greed-bribe"] = function (k, p) {
     free = opts.filter(function (w) {
       return !cells[w].owner;
     });
-  var dest = own.length ? own[0] : free.length ? free[0] : -1;
-  if (dest < 0) return "That unit has nowhere to go — it needs an adjacent space held by its kingdom or unclaimed.";
-  G.gold[k] -= c;
-  u.brb = G.turn;
-  G.mvseq = (G.mvseq || 0) + 1;
-  var mv = { s: G.mvseq, r: [b.at, dest], tp: 0 };
-  u.mv = mv;
-  u.at = dest;
-  delete u.wait;
-  carriedBy(u.id).forEach(function (x) {
-    x.mv = mv;
-    x.at = dest;
+  return own.length ? own[0] : free.length ? free[0] : -1;
+}
+function bribeOk(k, u) {
+  if (!u || u.dead || u.owner === k || u.owner === 9 || u.dice || u.on) return null;
+  var b = battleAt(u.at);
+  if (!b || bribeDest(u, b) < 0) return null;
+  return b;
+}
+FX["greed-bribe"] = function (k, p) {
+  var ids = [].concat(p.bmu !== undefined ? p.bmu : p.euid !== undefined ? p.euid : p.uid),
+    us = [],
+    skipped = 0;
+  ids.forEach(function (id) {
+    var u = G.units.filter(function (x) {
+      return x.id === +id;
+    })[0];
+    if (u && us.indexOf(u) < 0 && bribeOk(k, u)) us.push(u);
+    else skipped++;
   });
-  if (b.remote) delete b.remote[u.id];
-  var oc = CTX;
-  CTX = b;
-  b.log.push(
-    F[k].name +
-      " bribes " +
-      F[o].name +
-      "’s " +
-      def(u.def).name +
-      " (" +
-      c +
-      "g) to leave for " +
-      cells[dest].name +
-      ".",
-  );
-  settle(b);
-  CTX = oc;
-  log(
-    F[k].name + " bribes " + F[o].name + "’s " + def(u.def).name + " away to " + cells[dest].name + " for " + c + "g.",
-  );
+  if (!us.length) return "Pick enemy units in a battle that have somewhere to go (an adjacent space their kingdom holds or an unclaimed one).";
+  var tot = us.reduce(function (s, u) {
+    return s + def(u.def).cost;
+  }, 0);
+  if (G.gold[k] < tot) return "You need " + tot + " gold to bribe " + us.length + " unit" + (us.length === 1 ? "" : "s") + ".";
+  G.gold[k] -= tot;
+  var by = {};
+  us.forEach(function (u) {
+    var b = battleAt(u.at),
+      dest = bribeDest(u, b),
+      o = u.owner,
+      c = def(u.def).cost;
+    u.brb = G.turn;
+    G.mvseq = (G.mvseq || 0) + 1;
+    var mv = { s: G.mvseq, r: [b.at, dest], tp: 0 };
+    u.mv = mv;
+    u.at = dest;
+    delete u.wait;
+    carriedBy(u.id).forEach(function (x) {
+      x.mv = mv;
+      x.at = dest;
+    });
+    if (b.remote) delete b.remote[u.id];
+    b.log.push(
+      F[k].name + " bribes " + F[o].name + "\u2019s " + def(u.def).name + " (" + c + "g) to leave for " + cells[dest].name + ".",
+    );
+    by[b.at] = b;
+    log(F[k].name + " bribes " + F[o].name + "\u2019s " + def(u.def).name + " away to " + cells[dest].name + " for " + c + "g.");
+  });
+  if (G.cfxNext) G.cfxNext.at = Object.keys(by).map(Number);
+  Object.keys(by).forEach(function (n) {
+    var oc = CTX;
+    CTX = by[n];
+    settle(by[n]);
+    CTX = oc;
+  });
+  if (skipped) log(skipped + " unit" + (skipped === 1 ? "" : "s") + " couldn\u2019t be bribed (nowhere to go).");
   return "";
 };
-FXSPEC["greed-bribe"] = ["euid"];
+FXSPEC["greed-bribe"] = ["bmu"];
 FX["greed-tribute"] = function (k, p) {
   var f = ensureFx(),
     n = 0,
@@ -438,42 +472,77 @@ function doSwapAns(k, yes) {
   log(F[k].name + " accepts: " + cells[o.a].name + " and " + cells[o.b].name + " swap hands.");
   return "";
 }
+/* enemy units you could buy out, grouped by space and type: [{key, at, def, n, cost}] */
+function tkGroups(k) {
+  var by = {},
+    out = [];
+  G.units.forEach(function (u) {
+    if (!convertible(u, k) || !cells[u.at]) return;
+    var sv = acting;
+    acting = k;
+    var h = hidU(u);
+    acting = sv;
+    if (h) return;
+    var key = u.at + "|" + u.def;
+    if (!by[key]) {
+      by[key] = { key: key, at: u.at, def: u.def, n: 0, cost: 2 * def(u.def).cost };
+      out.push(by[key]);
+    }
+    by[key].n++;
+  });
+  return out;
+}
 FX["greed-hostile-takeover"] = function (k, p) {
-  var at = +p.eat,
-    t = String(p.etype),
-    n = Math.floor(+p.n || 0),
-    d = def(t);
-  if (!d || d.elite) return "Pick a unit type.";
-  if (n < 1 || n > 5) return "Pick 1 to 5 units.";
-  var us = G.units
-    .filter(function (u) {
-      return convertible(u, k) && u.at === at && u.def === t;
-    })
-    .slice(0, n);
-  if (us.length < n) return "There aren’t that many of those units there.";
-  var cost = 2 * d.cost * n;
+  var want = p.tkn || {},
+    groups = tkGroups(k),
+    chosen = [],
+    cost = 0,
+    total = 0;
+  Object.keys(want).forEach(function (key) {
+    var n = Math.floor(+want[key] || 0);
+    if (n < 1) return;
+    var g = groups.filter(function (x) {
+      return x.key === key;
+    })[0];
+    if (!g || n > g.n) return;
+    chosen.push({ g: g, n: n });
+    cost += g.cost * n;
+    total += n;
+  });
+  if (!total) return "Pick the units you want to buy out.";
+  if (G.cfxNext)
+    G.cfxNext.at = chosen.map(function (c) {
+      return c.g.at;
+    });
   if (G.gold[k] < cost) return "You need " + cost + " gold.";
   G.gold[k] -= cost;
-  us.forEach(function (u) {
-    u.owner = k;
-    u.on = 0;
+  chosen.forEach(function (c) {
+    G.units
+      .filter(function (u) {
+        return convertible(u, k) && u.at === c.g.at && u.def === c.g.def;
+      })
+      .slice(0, c.n)
+      .forEach(function (u) {
+        u.owner = k;
+        u.on = 0;
+      });
+    log(
+      F[k].name +
+        " buys out " +
+        c.n +
+        " " +
+        def(c.g.def).name +
+        (c.n === 1 ? "" : "s") +
+        " at " +
+        cells[c.g.at].name +
+        " for " +
+        c.g.cost * c.n +
+        "g.",
+    );
   });
-  log(
-    F[k].name +
-      " buys out " +
-      n +
-      " " +
-      d.name +
-      (n === 1 ? "" : "s") +
-      " at " +
-      cells[at].name +
-      " for " +
-      cost +
-      "g.",
-  );
   return "";
 };
-FXSPEC["greed-hostile-takeover"] = ["eat", "etype", "n"];
+FXSPEC["greed-hostile-takeover"] = ["tkn"];
 FX["greed-embezzlement"] = function (k, p) {
   var others = [1, 2, 3, 4].filter(function (x) {
     return x !== k && !isOff(x);

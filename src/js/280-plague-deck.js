@@ -473,18 +473,49 @@ function fxHl(valid) {
     if (c && c.g && c.g.classList) c.g.classList.add("fxok");
   });
 }
+/* a card that targets a kingdom: clicking one of that kingdom's spaces on the map chooses it */
+function fxPickKingdom(n) {
+  if (!fxSt || !G || specOf(fxSt.id).indexOf("pl") < 0 || !cells[n] || !cells[n].owner) return false;
+  var o = cells[n].owner;
+  if (
+    !fxOpts(acting, "pl", fxSt.id, fxSt.p).some(function (x) {
+      return +x[0] === o;
+    })
+  )
+    return false;
+  fxSt.p.pl = o;
+  fxSt.err = "";
+  renderFx();
+  return true;
+}
 function fxPickCell(n) {
-  if (!fxSt || !fxSt.pick || !G) return false;
+  if (!fxSt || !G) return false;
+  if (!fxSt.pick) return fxPickKingdom(n);
   var kind = fxSt.pick,
     ok = fxOpts(acting, kind, fxSt.id, fxSt.p).some(function (x) {
       return +x[0] === n;
     });
+  /* Land Swap: clicking THEIR space while asked for yours fills in the kingdom and that space; yours comes next */
+  if (!ok && kind === "mya" && specOf(fxSt.id).indexOf("tha") >= 0 && cells[n] && cells[n].owner) {
+    var tp = fxOpts(acting, "tha", fxSt.id, {}).some(function (x) {
+      return +x[0] === n;
+    });
+    if (tp) {
+      fxSt.p.pl = cells[n].owner;
+      fxSt.p.tha = n;
+      fxSt.err = "";
+      renderFx();
+      return true;
+    }
+  }
   if (!ok) {
     fxSt.err = "That space can\u2019t be used for this card \u2014 pick one of the glowing spaces.";
     renderFx();
     return true;
   }
   fxSt.p[kind] = n;
+  if (kind === "tha" && cells[n] && cells[n].owner) fxSt.p.pl = cells[n].owner;
+  if (kind === "usp") fxSt.narrowAt = n;
   fxSt.err = "";
   fxSt.pick = nextPick(specOf(fxSt.id), fxSt.p);
   renderFx();
@@ -549,6 +580,9 @@ function fxOptsBase(k, kind, id, P) {
 function renderFx() {
   renderFx0();
   positionFx();
+  try {
+    unitPickGlow();
+  } catch (e) {}
 }
 function positionFx() {
   var X = document.getElementById("cd-fx");
@@ -579,11 +613,14 @@ function renderFx0() {
     spec = specOf(fxSt.id);
   var box = mk("div", null, "crd");
   box.appendChild(mk("b", "Play " + c.name));
+  var sr0 = sealRow(fxSt.id, fxSt.src === "th" ? "th" : "h");
+  if (sr0) box.appendChild(sr0);
   box.appendChild(mk("div", c.text));
   var LB = {
     il_u: "Your unit",
     il_eu: "Enemy unit",
     il_grp: "Your group (space)",
+    il_bg: "Group to banish",
     il_to: "Becomes",
     il_eg: "Enemy group",
     il_pl: "Player",
@@ -622,6 +659,8 @@ function renderFx0() {
     mya: "Your empty space",
     tha: "Their empty space",
     euid: "Enemy unit",
+    bmu: "Enemy units to bribe",
+    tkn: "Units to buy out",
     eat: "Space",
     etype: "Unit type",
     mtype: "Unit",
@@ -647,7 +686,13 @@ function renderFx0() {
     auid: "Unit",
     tcard: "Treasure to steal",
   };
+  fxSt.ukind = null;
+  fxSt.cands = null;
+  fxSt.ukOpen = false;
+  fxSt.ukinds = [];
   spec.forEach(function (kind) {
+    /* the "space with the unit" step is no longer a separate chore: pick the unit itself (list or map) */
+    if (kind === "usp" && spec.some(isUK)) return;
     var lab = document.createElement("label");
     lab.textContent = LB[kind] || kind;
     if (SPACEK.indexOf(kind) >= 0) {
@@ -694,6 +739,75 @@ function renderFx0() {
         lab.appendChild(skb);
       }
       if (fxSt.pick === kind) fxHl(vv);
+      box.appendChild(lab);
+      return;
+    }
+    if (kind === "bmu" || kind === "tkn") {
+      var mo = fxOpts(k, kind, fxSt.id, fxSt.p),
+        mw2 = mk("div"),
+        sm2 = mk("div", null, "hint"),
+        tk = kind === "tkn";
+      fxSt.p[kind] = tk ? fxSt.p[kind] || {} : fxSt.p[kind] || [];
+      function upd2() {
+        var tot = 0,
+          cnt = 0;
+        mo.forEach(function (x) {
+          if (tk) {
+            var n = +fxSt.p.tkn[x[0]] || 0;
+            tot += n * x[3];
+            cnt += n;
+          } else if (fxSt.p.bmu.indexOf(x[0]) >= 0) {
+            tot += x[2];
+            cnt++;
+          }
+        });
+        sm2.textContent =
+          (cnt || "No") + " unit" + (cnt === 1 ? "" : "s") + " picked \u00b7 total " + tot + "g (you have " + G.gold[k] + "g)" + (tot > G.gold[k] ? " \u2014 not enough" : "");
+      }
+      if (!mo.length) mw2.appendChild(mk("span", "(none available)", "hint"));
+      mo.forEach(function (x) {
+        var rw = mk("div");
+        rw.style.cssText = "display:flex;align-items:center;gap:8px;margin:3px 0";
+        if (tk) {
+          var nm = mk("span", x[1] + " \u00b7 " + x[3] + "g each");
+          nm.style.flex = "1";
+          var ni = document.createElement("input");
+          ni.type = "number";
+          ni.min = 0;
+          ni.max = x[2];
+          ni.style.width = "64px";
+          ni.value = fxSt.p.tkn[x[0]] || 0;
+          ni.setAttribute("aria-label", "How many of " + x[1]);
+          ni.addEventListener("input", function () {
+            var v = Math.max(0, Math.min(x[2], Math.floor(+ni.value || 0)));
+            if (v) fxSt.p.tkn[x[0]] = v;
+            else delete fxSt.p.tkn[x[0]];
+            upd2();
+          });
+          rw.appendChild(nm);
+          rw.appendChild(mk("span", "of " + x[2]));
+          rw.appendChild(ni);
+        } else {
+          var lb2 = document.createElement("label"),
+            cb = document.createElement("input");
+          lb2.style.cssText = "display:flex;align-items:center;gap:6px;flex-direction:row";
+          cb.type = "checkbox";
+          cb.checked = fxSt.p.bmu.indexOf(x[0]) >= 0;
+          cb.addEventListener("change", function () {
+            var ix = fxSt.p.bmu.indexOf(x[0]);
+            if (cb.checked && ix < 0) fxSt.p.bmu.push(x[0]);
+            else if (!cb.checked && ix >= 0) fxSt.p.bmu.splice(ix, 1);
+            upd2();
+          });
+          lb2.appendChild(cb);
+          lb2.appendChild(document.createTextNode(x[1]));
+          rw.appendChild(lb2);
+        }
+        mw2.appendChild(rw);
+      });
+      upd2();
+      mw2.appendChild(sm2);
+      lab.appendChild(mw2);
       box.appendChild(lab);
       return;
     }
@@ -754,6 +868,14 @@ function renderFx0() {
       });
       lab.appendChild(inp);
     } else {
+      if (UNITK[kind]) {
+        var ul = unitPickBlock(k, kind, spec);
+        if (ul) {
+          lab.appendChild(ul);
+          box.appendChild(lab);
+          return;
+        }
+      }
       if (isUK(kind) && (fxSt.p.usp === undefined || fxSt.p.usp === "")) {
         lab.appendChild(mk("span", " click a space first"));
         box.appendChild(lab);
@@ -793,6 +915,14 @@ function renderFx0() {
     go = mk("button", "Confirm");
   go.type = "button";
   go.addEventListener("click", function () {
+    var miss = (fxSt.ukinds || []).filter(function (q) {
+      return fxSt.p[q] === undefined || fxSt.p[q] === "";
+    })[0];
+    if (miss) {
+      fxSt.err = "Pick a unit first \u2014 click one in the list or on the map.";
+      renderFx();
+      return;
+    }
     var np = nextPick(spec, fxSt.p);
     if (np) {
       fxSt.pick = np;
@@ -831,9 +961,6 @@ function doDiscard(k, i) {
     c = id && cardById(id);
   if (!c) return "That card isn\u2019t in your hand.";
   if (!G.ph && !sbFree()) return "You can discard once the game has started.";
-  C.dsc = C.dsc || [0, 0, 0, 0, 0];
-  if (C.dsc[k] === G.turn && !sbFree()) return "You have already discarded a card this round.";
-  C.dsc[k] = G.turn;
   C.hand[k].splice(i, 1);
   C.disc[k].push(id);
   log(F[k].name + " discards " + c.name + ".");
@@ -1292,7 +1419,7 @@ function renderHandBar() {
     d.title = text;
     d.appendChild(mk("b", name));
     d.appendChild(mk("span", sub, "hph"));
-    d.appendChild(mk("span", text, "ht"));
+    d.appendChild(mk("span", cid ? cardBlurb(cid, text) : text, "ht"));
     if (cid) {
       var fq = cardFlav(cardById(cid));
       if (fq) d.appendChild(mk("span", "\u201c" + fq + "\u201d", "hq"));
@@ -1382,18 +1509,15 @@ function renderHandBar() {
       if (cardFlav(c)) cdr.parentNode.title = c.text + "\n\n\u201c" + cardFlav(c) + "\u201d";
     } catch (e) {}
     var cpm = !!(C.cp && C.cp[k]),
-      dsd = C.dsc && C.dsc[k] === G.turn && !sbFree(),
-      dok = cpm || ((!!G.ph || sbFree()) && !dsd),
+      dok = cpm || !!G.ph || sbFree(),
       db = mk("button", "Discard");
     db.type = "button";
     db.disabled = !dok;
     db.title = cpm
       ? ((C.cpn && C.cpn[k]) || "Discard") + ": discard this card"
       : dok
-        ? "Discard this card (once per round, any phase)"
-        : dsd
-          ? "You already discarded a card this round"
-          : "Discard once the game has started";
+        ? "Discard this card (any phase)"
+        : "Discard once the game has started";
     if (cpm) {
       db.classList.add("cpdb");
       cdr.parentNode.classList.add("cpsel");
@@ -1580,7 +1704,58 @@ window.RealmDebug = function () {
       income: income,
       assistRolls: assistRolls,
       stormSurge: stormSurge,
+      dungeons: dungeons,
+      routeVia: routeVia,
+      stRoadChains: stRoadChains,
+      drawFor: drawFor,
+      clockText: clockText,
+      polWin: polWin,
+      winRank: winRank,
+      ilSmokeScreen: ilSmokeScreen,
+      cardShort: function () {
+        return CARDSHORT;
+      },
+      cardBlurb: cardBlurb,
+      cardSeals: cardSeals,
+      seals: function () {
+        return SEALS;
+      },
+      helpOpen: helpOpen,
+      setMoveSel: function (ids, at) {
+        moveSel = ids;
+        sel = at;
+      },
+      moveTo: moveTo,
+      fxPickCell: fxPickCell,
+      batchQuote: batchQuote,
+      waitingForMe: waitingForMe,
+      declaredBattles: declaredBattles,
+      showScreen: showScreen,
+      render: render,
+      tEligible: tEligible,
+      tokenKwIcons: tokenKwIcons,
       rollBoxPos: rollBoxPos,
+      openFx: openFx,
+      fxState: function () {
+        return fxSt;
+      },
+      unitBadges: unitBadges,
+      unitFxList: unitFxList,
+      showSum: showSum,
+      unitGroupLine: unitGroupLine,
+      cardSeals: cardSeals,
+      sealClean: sealClean,
+      unitLook: unitLook,
+      moveSelIds: function () {
+        return Object.keys(moveSel)
+          .filter(function (k) {
+            return moveSel[k];
+          })
+          .map(Number);
+      },
+      exportGame: exportGame,
+      decodeGame: decodeGame,
+      importGame: importGame,
       animBusy: function () {
         return !!ABUSY || AQ.length > 0;
       },

@@ -19,6 +19,8 @@ try {
     if (d.g && d.g.units) G = d.g;
     else newGame();
     render();
+    NET.savedRoom = d.room || null;
+    NET.known = d.known || [];
     restored = true;
   }
 } catch (e) {
@@ -58,6 +60,7 @@ showScreen("menu");
 if (d && d.g && d.g.units) {
   var mc2 = $g("m-cont");
   mc2.hidden = false;
+  $g("m-hostgame").hidden = false;
   mc2.textContent = "Continue saved game (turn " + d.g.turn + ")";
 }
 })();

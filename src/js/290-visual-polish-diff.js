@@ -204,9 +204,97 @@ function polWin(w, why) {
   var p = document.createElement("p");
   p.textContent = why || "";
   box.appendChild(p);
-  var s = document.createElement("small");
-  s.textContent = "Click anywhere to continue";
-  box.appendChild(s);
+  if (G && !G.sandbox) {
+    var fin = document.createElement("div");
+    fin.className = "pwtime";
+    fin.textContent = "Finished on turn " + G.turn + (G.pt ? " \u00b7 " + clockText(G.pt) : "");
+    box.appendChild(fin);
+  }
+  /* the final standings */
+  try {
+    var rk = winRank(),
+      tb = document.createElement("table");
+    tb.className = "pwrank";
+    var hr = document.createElement("tr");
+    ["#", "Kingdom"].concat(
+      rk.cols.length ? rk.cols.map(function (q) {
+        return { cap: "Capitals", dom: "Land", koth: "Hill turns", turn: "Spaces \u00b7 gold" }[q];
+      }) : ["Spaces", "Gold"],
+    ).forEach(function (t) {
+      var th = document.createElement("th");
+      th.textContent = t;
+      hr.appendChild(th);
+    });
+    tb.appendChild(hr);
+    rk.rows.forEach(function (r) {
+      var tr = document.createElement("tr"),
+        cells2 = [String(r.rank), (r.k === w ? "\ud83d\udc51 " : "") + F[r.k].name];
+      if (rk.cols.length)
+        rk.cols.forEach(function (q) {
+          cells2.push(
+            q === "cap"
+              ? r.s.cap + "/" + rk.caps
+              : q === "dom"
+                ? r.s.dom + "/" + r.s.domT + " (" + Math.floor((r.s.dom * 100) / Math.max(1, r.s.domT)) + "%)"
+                : q === "koth"
+                  ? r.s.koth + "/" + rk.m.koth
+                  : r.s.sp + " \u00b7 " + r.s.gold + "g",
+          );
+        });
+      else cells2.push(String(r.s.sp), r.s.gold + "g");
+      cells2.forEach(function (t, i) {
+        var td = document.createElement("td");
+        td.textContent = t;
+        if (i === 1) td.style.color = F[r.k].c;
+        tr.appendChild(td);
+      });
+      if (r.k === w) tr.className = "pwwin";
+      tb.appendChild(tr);
+    });
+    box.appendChild(tb);
+  } catch (e) {}
+  var br = document.createElement("div");
+  br.className = "pwbtns";
+  var bm = document.createElement("button");
+  bm.type = "button";
+  bm.className = "pri";
+  bm.textContent = "Return to menu";
+  bm.addEventListener("click", function () {
+    try {
+      save();
+    } catch (e) {}
+    var wr = document.getElementById("winres");
+    if (wr) wr.remove();
+    o.remove();
+    if (NET.role === "host" || NET.role === "guest") {
+      try {
+        leaveNet();
+      } catch (e) {}
+    }
+    showScreen("menu");
+  });
+  var bv = document.createElement("button");
+  bv.type = "button";
+  bv.textContent = "View the map";
+  bv.addEventListener("click", function () {
+    o.hidden = true;
+    var wr = document.getElementById("winres");
+    if (!wr) {
+      wr = document.createElement("button");
+      wr.id = "winres";
+      wr.type = "button";
+      wr.textContent = "\ud83c\udfc6 Results";
+      wr.addEventListener("click", function () {
+        o.hidden = false;
+        wr.hidden = true;
+      });
+      document.body.appendChild(wr);
+    }
+    wr.hidden = false;
+  });
+  br.appendChild(bm);
+  br.appendChild(bv);
+  box.appendChild(br);
   o.appendChild(box);
   var cols = [col, "#ffd877", "#fff3c4", "#e8c06a", col];
   for (var i = 0; i < 90; i++) {
@@ -225,17 +313,7 @@ function polWin(w, why) {
     }
     o.appendChild(c);
   }
-  o.addEventListener("click", function () {
-    o.classList.add("out");
-    polKill(o, 450);
-  });
   document.body.appendChild(o);
-  setTimeout(function () {
-    if (o.parentNode) {
-      o.classList.add("out");
-      polKill(o, 450);
-    }
-  }, 9000);
 }
 function polRender() {
   if (!G || SIMQUIET) return;

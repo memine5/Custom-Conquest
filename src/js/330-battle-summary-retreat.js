@@ -75,6 +75,37 @@ function showSum(b, sm, cb) {
       tot += sm.lost[o][d];
     });
     row.appendChild(mk("div", tot ? "Lost " + tot + ": " + lt : "No losses", "bsx" + (tot ? "" : " none")));
+    /* what the lost units carried (copies, attachments...); secrets only for your own units */
+    try {
+      var SEC = { copy: 1, hid: 1, disg: 1 },
+        cnt = {},
+        ord = [];
+      ((sm.lostB && sm.lostB[o]) || []).forEach(function (e) {
+        var bl = e.b.filter(function (x) {
+          return o === acting || !SEC[x.c];
+        });
+        if (!bl.length) return;
+        var dd = def(e.d),
+          key = (dd ? dd.name : e.d) + ": " + bl.map(function (x) { return (x.s ? x.s + " " : "") + x.t; }).join(", ");
+        if (!cnt[key]) {
+          cnt[key] = 0;
+          ord.push(key);
+        }
+        cnt[key]++;
+      });
+      if (ord.length)
+        row.appendChild(
+          mk(
+            "div",
+            ord
+              .map(function (k) {
+                return k + (cnt[k] > 1 ? " \u00d7" + cnt[k] : "");
+              })
+              .join(" \u00b7 "),
+            "bsx bsb",
+          ),
+        );
+    } catch (e) {}
     L.appendChild(row);
   });
   ov.appendChild(L);

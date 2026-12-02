@@ -61,6 +61,7 @@ function tEligible(c, d) {
   if (c.k === "mv" || c.k === "fly" || c.k === "amok") {
     if (cas || !(d.move > 0)) return false;
   }
+  if (c.k === "mv" && d.move >= 3) return false;
   if (c.k === "cost" && !((d.cost || 0) > 1)) return false;
   if (c.kw && hasKw(d, c.kw)) return false;
   return true;
@@ -105,11 +106,12 @@ function tmax(k) {
   if (G && G.sandbox) return 99;
   var C = ensureCards(),
     d = deckById(C.deck[k]);
-  return d && d.kind === "none" ? 8 : 4;
+  var th = G && G.cardset ? G.cardset.th : 3;
+  return d && d.kind === "none" ? th * 2 : th;
 }
 function hmax(k) {
   if (G && G.sandbox) return 99;
-  return HANDMAX + (tHas(k, "hand") ? 1 : 0);
+  return (G && G.cardset ? G.cardset.eh : 5) + (tHas(k, "hand") ? 1 : 0);
 }
 function holdsR(r, k) {
   if (
@@ -422,12 +424,49 @@ function drawPhase() {
       }
     });
   }
+  if (!C.opened) {
+    C.opened = true;
+    var cs0 = G.cardset || { so: 2, bf: true };
+    [1, 2, 3, 4].forEach(function (k) {
+      var d0 = deckById(C.deck[k]);
+      if (isOff(k) || !d0 || d0.kind === "none" || G.noCards) return;
+      var bufs = 0;
+      if (cs0.bf !== false)
+        SEALIDS.lasting.slice().forEach(function (id) {
+          var j = C.pile[k].indexOf(id);
+          if (j >= 0) {
+            C.pile[k].splice(j, 1);
+            C.hand[k].push(id);
+            bufs++;
+          }
+        });
+      var n0 = 0;
+      for (var q = 0; q < cs0.so; q++) {
+        if (C.hand[k].length - bufs >= hmax(k)) break;
+        var before = C.hand[k].length;
+        drawFor(k, 1);
+        if (C.hand[k].length > before) n0++;
+      }
+      if (n0 || bufs)
+        log(
+          F[k].name +
+            " starts with " +
+            (n0 + bufs) +
+            " event card" +
+            (n0 + bufs === 1 ? "" : "s") +
+            (bufs ? " (including a permanent buff)" : "") +
+            ".",
+        );
+    });
+  }
+  var cs = G.cardset || { ed: 1, td: 1 };
   [1, 2, 3, 4].forEach(function (k) {
     if (isOff(k)) return;
     var d = deckById(C.deck[k]),
       noEv = !d || d.kind === "none";
     if (!noEv && C.hand[k].length < hmax(k)) {
-      if (drawFor(k, 1)) log(F[k].name + " draws an event card.");
+      var gotE = drawFor(k, cs.ed);
+      if (gotE) log(F[k].name + " draws " + (gotE === 1 ? "an event card" : gotE + " event cards") + ".");
       return;
     }
     if (G.noCards || G.dtreas) return;
@@ -441,7 +480,7 @@ function drawPhase() {
       );
       return;
     }
-    tDraw(k);
+    for (var t = 0; t < cs.td && T.hand[k].length < tmax(k); t++) tDraw(k);
   });
 }
 function doDraw(k) {

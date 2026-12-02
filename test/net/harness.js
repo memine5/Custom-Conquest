@@ -21,5 +21,5 @@ async function nextPh(S,n){n=n||1;for(let i=0;i<n;i++){const ph0=await S.H.evalu
  for(let t=0;t<40;t++){await S.H.waitForTimeout(150);const ph=await S.H.evaluate(()=>window.RealmDebug().G.ph+'|'+window.RealmDebug().G.turn);if(ph!==ph0)break}await S.H.waitForTimeout(500)}}
 async function info(p){return p.evaluate(()=>{const D=window.RealmDebug(),G=D.G,S=window.RealmSim();return{ph:S.PH[G.ph],turn:G.turn,acting:typeof acting!=='undefined'?acting:null}})}
 module.exports.nextPh=nextPh;module.exports.info=info;
-async function toPh(S,name,max){for(let i=0;i<(max||12);i++){const f=await info(S.H);if(f.ph===name)return f;await nextPh(S,1)}return info(S.H)}
+async function toPh(S,name,max){for(let i=0;i<(max||12);i++){const f=await info(S.H);if(f.ph===name){if(name==='Move'&&await S.H.evaluate(()=>window.RealmDebug().G.ms==='prep'))await nextPh(S,1);return info(S.H)}await nextPh(S,1)}return info(S.H)}
 module.exports.toPh=toPh;

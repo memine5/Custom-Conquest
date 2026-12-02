@@ -1524,7 +1524,7 @@ function cityCompose(mk, g, defs, o) {
     y = o.y;
   var dock = mk("g", {}, g);
   cityDocks(mk, dock, { x: x, y: y, lv: lv, th: o.th, col: o.col, sea: o.sea }, r);
-  var spread = lv >= 5 ? o.spread : lv >= 2 ? o.spread.slice(0, 2) : [];
+  var spread = lv >= 2 ? o.spread : [];
   if (lv >= 2)
     spread.forEach(function (s) {
       var dx = s.c[0] - x,
@@ -1628,11 +1628,49 @@ function cityScore(k) {
 function cityLv(k) {
   return G && G.city && G.city.lv ? G.city.lv[k] | 0 : 0;
 }
+/* the homeland spaces around a capital, nearest first (the order the town spreads over them) */
+function cityHome(k) {
+  var cp = cells.findIndex(function (c) {
+      return c.cap === k;
+    }),
+    out = [];
+  if (cp < 0) return out;
+  var seen = {},
+    q = [cp];
+  seen[cp] = 1;
+  while (q.length) {
+    var n = q.shift();
+    cells[n].nb
+      .slice()
+      .sort(function (a, b) {
+        return a - b;
+      })
+      .forEach(function (w) {
+        var cw = cells[w];
+        if (seen[w] || !cw || cw.sea || cw.dungeon || cw.cap || cw.t !== "home" + k) return;
+        seen[w] = 1;
+        out.push(w);
+        q.push(w);
+      });
+  }
+  return out;
+}
+function citySpread(k) {
+  return G && G.city && G.city.sp ? G.city.sp[k] | 0 : 0;
+}
 function cityTick() {
   if (!G || G.sandbox || !G.turn || (G.ph === 0 && G.turn <= 1 && !G.city)) return;
   var C = (G.city = G.city || { lv: [0, 0, 0, 0, 0], t: [0, 0, 0, 0, 0] });
+  C.sp = C.sp || [0, 0, 0, 0, 0];
+  C.sg = C.sg || [0, 0, 0, 0, 0];
   actSeats().forEach(function (k) {
     if (isOff(k)) return;
+    /* the town spreads over one more homeland space per round; the capital can't level up while it still has room to spread */
+    var hl = cityHome(k).length;
+    if (C.lv[k] >= 2 && C.sg[k] !== G.turn) {
+      C.sg[k] = G.turn;
+      if (C.sp[k] < hl) C.sp[k]++;
+    }
     var sc = cityScore(k),
       tg = 0;
     for (var i = CITYT.length - 1; i > 0; i--)
@@ -1640,7 +1678,7 @@ function cityTick() {
         tg = i;
         break;
       }
-    if (tg > C.lv[k] && G.turn >= C.t[k] + 5) {
+    if (tg > C.lv[k] && G.turn >= C.t[k] + 5 && !((C.lv[k] === 2 || C.lv[k] === 5) && C.sp[k] < hl)) {
       C.lv[k]++;
       C.t[k] = G.turn;
       var cp = cells.findIndex(function (c) {
@@ -1712,14 +1750,13 @@ function cityDraw() {
     var c = cells[n],
       k = c.cap,
       lv = cityLv(k),
-      nbs = c.nb
-        .filter(function (w) {
-          var cw = cells[w];
-          return cw && !cw.sea && !cw.dungeon && cw.owner === k && !cw.cap;
-        })
-        .sort(function (a, b) {
-          return a - b;
-        }),
+      nbs = lv >= 2
+        ? cityHome(k)
+            .slice(0, citySpread(k))
+            .filter(function (w) {
+              return cells[w].owner === k;
+            })
+        : [],
       sea = c.nb
         .filter(function (w) {
           return cells[w] && cells[w].sea;
@@ -1761,7 +1798,7 @@ function cityDraw() {
       nbs = q.nbs.filter(function (w) {
         return !cityFogHid(w);
       }),
-      spreadN = q.lv >= 5 ? nbs : q.lv >= 2 ? nbs.slice(0, 2) : [];
+      spreadN = q.lv >= 2 ? nbs : [];
     var res = cityCompose(el, g, defs, {
       x: c.p[0],
       y: c.p[1] - 9,
@@ -1806,7 +1843,7 @@ function capTokHide() {
   cells.forEach(function (c, n) {
     if (!c.cap) return;
     var show = sel === n || bat(n) || !!(fxSt && fxSt.pick) || !!RTSEL || (reach && reach[n] > 0);
-    Array.prototype.forEach.call(tokG.querySelectorAll('[data-tok^="' + n + '|"][data-tok$="|castle"]'), function (t) {
+    Array.prototype.forEach.call(tokG.querySelectorAll('[data-tok^="' + n + '|"][data-tok$="|castle"],[data-tok^="' + n + '|"][data-tok$="|citadel"]'), function (t) {
       t.style.transition = "opacity .25s";
       t.style.opacity = show ? "" : "0";
     });

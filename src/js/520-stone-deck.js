@@ -17,7 +17,7 @@ BC.stone = [
     1,
     "Move",
     "Stone Roads",
-    "Build roads linking each of your castles and Fortifications to your capital. Your units moving along a road get +1 move and can cross sea spaces on its bridges. This card is destroyed when played",
+    "Build roads linking each of your castles and Fortifications to your capital. Your units moving along a road get +1 move. Roads stay for the rest of the game, and over sea spaces they are bridges that every unit can cross",
   ],
   [
     1,
@@ -60,7 +60,7 @@ BC.stone = [
     1,
     "Any",
     "Watchtowers",
-    "Reveal all enemy hidden units and destroy all enemy traps within 2 spaces of your castles and Fortifications",
+    "Reveal all enemy hidden units and destroy all enemy traps within 2 spaces of your castles and Fortifications. Also reveals dungeon guardians in range",
   ],
   [2, "Income", "Toll Gates", "Gain 2g for each castle and Fortification you own"],
   [1, "Any", "Boiling Oil", "Enemy siege engines lose all their keywords until the end of the turn"],
@@ -242,6 +242,19 @@ function stRoadEdges(k) {
   var f = G && G.fx;
   return (f && f.roads && f.roads[k]) || [];
 }
+/* sea spaces that some kingdom's road runs over (bridges) */
+function stBridgeCells() {
+  var o = {},
+    f = G && G.fx;
+  if (f && f.roads)
+    f.roads.forEach(function (E) {
+      (E || []).forEach(function (e) {
+        if (cells[e[0]] && cells[e[0]].sea) o[e[0]] = 1;
+        if (cells[e[1]] && cells[e[1]].sea) o[e[1]] = 1;
+      });
+    });
+  return o;
+}
 function stRoadNb(c, k) {
   var o = [];
   stRoadEdges(k).forEach(function (e) {
@@ -306,6 +319,40 @@ function stRoadNb(c, k) {
           if (cells[z].sea && !fly && !boardable(z, sl.length)) delete r.dist[z];
         });
       }
+      /* road bridges: every unit may walk across the sea spaces any kingdom's roads run over (no +1 move for that) */
+      if (!seaN && !fly) {
+        var BR = stBridgeCells();
+        if (Object.keys(BR).length) {
+          var heroes = sl.every(function (u) {
+              return kw(u, "hero");
+            }),
+            dd = {},
+            qq = [from];
+          dd[from] = 0;
+          for (var bi = 0; bi < qq.length; bi++) {
+            var bc = qq[bi];
+            if (dd[bc] >= mv) continue;
+            if (bc !== from) {
+              if (!cb && enemyAt(bc, 1)) continue;
+              if (trenchStop(bc, k)) continue;
+            }
+            sMvNb(bc, k).forEach(function (w) {
+              if (dd[w] !== undefined) return;
+              var zc = cells[w];
+              if (zc.dungeon && !heroes) return;
+              if (zc.sea && !BR[w]) return;
+              dd[w] = dd[bc] + 1;
+              qq.push(w);
+              if (zc.sea) {
+                if (r.dist[w] === undefined && r.par[w] === undefined) r.par[w] = bc;
+              } else if (r.dist[w] === undefined || r.dist[w] > dd[w]) {
+                r.dist[w] = dd[w];
+                r.par[w] = bc;
+              }
+            });
+          }
+        }
+      }
       if (stOn("dig", k))
         Object.keys(r.dist).forEach(function (z) {
           if (
@@ -321,8 +368,8 @@ function stRoadNb(c, k) {
 })();
 (function () {
   var dm = doMove;
-  doMove = function (idm, n, seat) {
-    var r = dm(idm, n, seat);
+  doMove = function (idm, n, seat, via) {
+    var r = dm(idm, n, seat, via);
     if (!r && trenchStop(n, seat))
       G.units.forEach(function (u) {
         if (idm[u.id] && u.owner === seat && u.at === n) {
@@ -338,16 +385,22 @@ function stImm(q, k) {
 }
 function stNegCheck(k, id, p) {
   if (id === "greed-bribe") {
-    var u = unitById(p.euid !== undefined ? p.euid : p.uid);
-    if (u && stImm(u.owner, k)) return { q: u.owner, at: [u.at] };
+    var hit = null;
+    [].concat(p.bmu !== undefined ? p.bmu : p.euid !== undefined ? p.euid : p.uid).forEach(function (i) {
+      var u = unitById(i);
+      if (u && !hit && stImm(u.owner, k)) hit = { q: u.owner, at: [u.at] };
+    });
+    if (hit) return hit;
   }
   if (id === "greed-hostile-takeover") {
-    var at = +p.eat,
-      o = null;
-    G.units.forEach(function (x) {
-      if (x.at === at && !x.dead && stImm(x.owner, k)) o = x.owner;
+    var tk = null;
+    Object.keys(p.tkn || {}).forEach(function (key) {
+      var at = +key.split("|")[0];
+      G.units.forEach(function (x) {
+        if (!tk && x.at === at && !x.dead && stImm(x.owner, k)) tk = { q: x.owner, at: [at] };
+      });
     });
-    if (o) return { q: o, at: [at] };
+    if (tk) return tk;
   }
   if (id === "fate-unravel") {
     var a2 = +p.uat,
@@ -384,12 +437,7 @@ function stNegCheck(k, id, p) {
         return "";
       }
     }
-    var r = dpf(k, i, p, src);
-    if (!r && id === "stone-stone-roads" && src !== "th") {
-      var j = C.disc[k].lastIndexOf(id);
-      if (j >= 0) C.disc[k].splice(j, 1);
-    }
-    return r;
+    return dpf(k, i, p, src);
   };
 })();
 
@@ -510,7 +558,7 @@ FX["stone-stone-roads"] = function (k, p) {
       (src.length === 1 ? "" : "s") +
       " to their capital" +
       (br ? " (with bridges over the sea)" : "") +
-      ". The card is destroyed.",
+      ".",
   );
   return "";
 };
@@ -663,6 +711,12 @@ FX["stone-watchtowers"] = function (k, p) {
     if (!u.dead && u.owner !== k && area[u.at] && u.hid) {
       u.hid = false;
       nu++;
+    }
+  });
+  G.units.forEach(function (u) {
+    if (!u.dead && u.owner === 9 && u.def === "guardian" && area[u.at]) {
+      u.seen = u.seen || [];
+      if (u.seen.indexOf(k) < 0) u.seen.push(k);
     }
   });
   var before = (G.traps || []).length;
@@ -888,50 +942,273 @@ function stBlocks(L, x, y, dl, sc, col) {
   sRm(g, dl + k * 130 + 2700);
   return g;
 }
-function stRoad(L, path, dl, perm) {
-  var segs = [];
-  for (var i = 0; i + 1 < path.length; i++) {
-    var a = cells[path[i]],
-      b = cells[path[i + 1]];
-    if (!a || !b) continue;
-    segs.push([a.p, b.p, a.sea || b.sea]);
+/* a straight-edged line through points */
+function stLineD(pts) {
+  return pts
+    .map(function (q, i) {
+      return (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1);
+    })
+    .join(" ");
+}
+/* the sea stretches of one road, as straight pieces that reach the shore (half way to the land space either side) */
+function stDeckD(pts, sea) {
+  var out = [],
+    n = pts.length,
+    i = 0,
+    mid = function (a, b) {
+      return [(pts[a][0] + pts[b][0]) / 2, (pts[a][1] + pts[b][1]) / 2];
+    };
+  while (i < n) {
+    if (!sea[i]) {
+      i++;
+      continue;
+    }
+    var a = i;
+    while (i < n && sea[i]) i++;
+    var run = [];
+    run.push(a > 0 ? mid(a - 1, a) : pts[a]);
+    for (var q = a; q < i; q++) run.push(pts[q]);
+    run.push(i < n ? mid(i - 1, i) : pts[i - 1]);
+    out.push(stLineD(run));
   }
-  var g = mfx(L, "g", {});
-  segs.forEach(function (s, i) {
-    var bridge = s[2],
-      w = bridge ? 3.6 : 2.4,
-      ln = sLine(g, s[0], s[1], bridge ? "#8b5e34" : "#b49a72", w, 0.95);
-    var d = Math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]);
-    if (bridge) {
-      var pl = sLine(g, s[0], s[1], "#d8b48a", w * 0.7, 1);
-      pl.setAttribute("stroke-dasharray", "1 1.6");
-    } else {
-      ln.setAttribute("stroke-dasharray", "2.4 1.6");
-    }
-    if (!perm) {
-      [ln].forEach(function (e) {
-        var da = e.getAttribute("stroke-dasharray");
-        e.setAttribute("stroke-dasharray", d);
-        sAn(e, [{ strokeDashoffset: d }, { strokeDashoffset: 0 }], {
-          duration: 420,
-          delay: (dl || 0) + i * 260,
-          easing: "linear",
-        });
-        setTimeout(
-          function () {
-            if (da) e.setAttribute("stroke-dasharray", da);
-          },
-          (dl || 0) + i * 260 + 430,
-        );
+  return out.join(" ");
+}
+/* all the roads of one kingdom as ONE shape per layer (deck, white edge, black road, kingdom streak). Every road is a
+   piece of the same path, so where roads meet there is no doubled-up overlap. chains = [{ pts, sea }]. Returns the paths. */
+function stRoadPts(g, chains, col) {
+  var out = [],
+    P = function (d, c, w, dash) {
+      if (!d) return null;
+      var e = mfx(g, "path", {
+        d: d,
+        fill: "none",
+        stroke: c,
+        "stroke-width": w,
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
       });
-      stDust(L, s[1][0], s[1][1], 3, (dl || 0) + i * 260 + 380, 0.6);
-    }
+      if (dash) e.setAttribute("stroke-dasharray", dash);
+      out.push(e);
+      return e;
+    };
+  chains = chains.filter(function (c) {
+    return c.pts.length > 1;
   });
-  if (!perm) {
-    sAn(g, [{ opacity: 1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], {
-      duration: (dl || 0) + segs.length * 260 + 1600,
+  if (!chains.length) return out;
+  var deck = chains
+      .map(function (c) {
+        return stDeckD(c.pts, c.sea);
+      })
+      .join(" "),
+    road = chains
+      .map(function (c) {
+        return stLineD(c.pts);
+      })
+      .join(" ");
+  if (deck.replace(/\s/g, "")) {
+    P(deck, "#4a3320", 11);
+    P(deck, "#a97c4a", 9, "1.8 1.8");
+  }
+  P(road, "#ffffff", 6);
+  P(road, "#101010", 4.4);
+  P(road, col || "#ffd877", 1.8);
+  return out;
+}
+/* chains of road edges: each chain runs between junctions / ends, as a list of space ids */
+function stRoadChains(E) {
+  var adj = {},
+    used = {},
+    chains = [];
+  E.forEach(function (e) {
+    (adj[e[0]] = adj[e[0]] || []).push(e[1]);
+    (adj[e[1]] = adj[e[1]] || []).push(e[0]);
+  });
+  var key = function (a, b) {
+    return a < b ? a + "-" + b : b + "-" + a;
+  };
+  function walk(a, b) {
+    var ch = [a, b];
+    used[key(a, b)] = 1;
+    var prev = a,
+      cur = b;
+    while (adj[cur].length === 2) {
+      var nx = adj[cur][0] === prev ? adj[cur][1] : adj[cur][0];
+      if (used[key(cur, nx)]) break;
+      used[key(cur, nx)] = 1;
+      ch.push(nx);
+      prev = cur;
+      cur = nx;
+    }
+    return ch;
+  }
+  Object.keys(adj).forEach(function (n) {
+    n = +n;
+    if (adj[n].length === 2) return;
+    adj[n].forEach(function (m) {
+      if (!used[key(n, m)]) chains.push(walk(n, m));
     });
-    sRm(g, (dl || 0) + segs.length * 260 + 1700);
+  });
+  /* anything left over is a loop: draw it once */
+  E.forEach(function (e) {
+    if (!used[key(e[0], e[1])]) chains.push(walk(e[0], e[1]));
+  });
+  return chains;
+}
+/* roads (a list of space-id chains) as one see-through shape */
+function stRoadLine(g, lists, col) {
+  if (lists.length && typeof lists[0] === "number") lists = [lists];
+  var chains = lists.map(function (list) {
+      var cs = list.filter(function (n) {
+        return !!cells[n];
+      });
+      return {
+        pts: cs.map(function (n) {
+          return cells[n].p;
+        }),
+        sea: cs.map(function (n) {
+          return !!cells[n].sea;
+        }),
+      };
+    }),
+    inner = mfx(g, "g", { opacity: 0.65 });
+  return { g: inner, paths: stRoadPts(inner, chains, col) };
+}
+/* roads live on their own layer under the tokens and the effects */
+function roadLayer() {
+  var g = document.getElementById("roadlayer");
+  if (g && g.isConnected) return g;
+  var ref = document.getElementById("pfx") || (typeof tokG !== "undefined" && tokG);
+  if (!ref || !ref.parentNode) return null;
+  g = el("g", { id: "roadlayer", "pointer-events": "none" });
+  ref.parentNode.insertBefore(g, ref);
+  return g;
+}
+var ROADSIG = "";
+function drawRoads() {
+  var g = roadLayer();
+  if (!g || !G) return;
+  var f = G.fx,
+    parts = [],
+    work = [];
+  if (f && f.roads)
+    [1, 2, 3, 4].forEach(function (k) {
+      var vis = stRoadChains(f.roads[k] || []).filter(function (ch) {
+        return !ch.every(function (n) {
+          return fogged(n);
+        });
+      });
+      if (!vis.length) return;
+      parts.push(
+        k +
+          ":" +
+          vis
+            .map(function (c) {
+              return c.join(",");
+            })
+            .join(";"),
+      );
+      work.push([k, vis]);
+    });
+  var sig = parts.join("|");
+  if (sig === ROADSIG && (sig ? g.childNodes.length : true)) return;
+  ROADSIG = sig;
+  g.innerHTML = "";
+  work.forEach(function (w) {
+    var wg = el("g", { class: "proad" }, g);
+    stRoadLine(wg, w[1], (PAL[FC[w[0]]] || PAL[0]).c);
+  });
+}
+(function () {
+  var r0 = render;
+  render = function () {
+    var r = r0.apply(this, arguments);
+    try {
+      drawRoads();
+    } catch (e) {}
+    return r;
+  };
+})();
+function stRoadDur(len) {
+  return Math.max(900, Math.min(3200, len * 11));
+}
+/* hammers pound the road into place, working outward from the capital to the end of the road */
+function stHammers(g, p0, len, dl, dur) {
+  var N = Math.max(6, Math.round(dur / 120));
+  [-1, 1].forEach(function (side, hi) {
+    var h = mfx(g, "g", { opacity: 0 }),
+      t = el("text", { x: 0, y: 4, "text-anchor": "middle", style: "font-size:14px" }, h);
+    t.textContent = "\ud83d\udd28";
+    var kf = [];
+    for (var i = 0; i <= N; i++) {
+      var f = i / N,
+        pt;
+      try {
+        pt = p0.getPointAtLength(len * Math.min(1, f + (hi ? 0.04 : 0)));
+      } catch (e) {
+        return;
+      }
+      kf.push({
+        transform:
+          "translate(" +
+          (pt.x + side * 5).toFixed(1) +
+          "px," +
+          (pt.y - 9).toFixed(1) +
+          "px) rotate(" +
+          ((i + hi) % 2 ? 20 : -55) +
+          "deg)",
+        opacity: 1,
+        offset: f,
+      });
+      if (i % 3 === hi) stDust(g, pt.x, pt.y, 1, dl + f * dur, 0.35);
+    }
+    kf[kf.length - 1].opacity = 0;
+    sAn(h, kf, { duration: dur + 150, delay: dl, easing: "linear" });
+    sRm(h, dl + dur + 400);
+  });
+}
+function stRoad(L, path, dl, perm, col) {
+  /* build outward from the capital */
+  var last = cells[path[path.length - 1]];
+  if (last && last.cap && !(cells[path[0]] && cells[path[0]].cap)) path = path.slice().reverse();
+  var g = mfx(L, "g", {}),
+    r = stRoadLine(g, path, col),
+    total = 0;
+  if (!perm) {
+    var big = null,
+      bigLen = 0;
+    r.paths.forEach(function (e) {
+      var len = 0;
+      try {
+        len = e.getTotalLength();
+      } catch (x) {}
+      if (len > bigLen) {
+        bigLen = len;
+        big = e;
+      }
+      total = Math.max(total, len);
+      var da = e.getAttribute("stroke-dasharray"),
+        dur = stRoadDur(len);
+      e.setAttribute("stroke-dasharray", len + " " + len);
+      sAn(e, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], {
+        duration: dur,
+        delay: dl || 0,
+        easing: "linear",
+        fill: "backwards",
+      });
+      setTimeout(
+        function () {
+          if (da) e.setAttribute("stroke-dasharray", da);
+          else e.removeAttribute("stroke-dasharray");
+        },
+        (dl || 0) + dur + 20,
+      );
+    });
+    if (big && !reduceMo()) stHammers(g, big, bigLen, dl || 0, stRoadDur(bigLen));
+    var end = cells[path[path.length - 1]];
+    if (end) stDust(L, end.p[0], end.p[1], 3, (dl || 0) + stRoadDur(total), 0.6);
+    var span = (dl || 0) + stRoadDur(total);
+    sAn(g, [{ opacity: 1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: span + 1600 });
+    sRm(g, span + 1700);
   }
   return g;
 }
@@ -1443,7 +1720,7 @@ function stoneSpecial(fx) {
           return !fogged(n);
         })
       )
-        stRoad(L, pt, i * 200);
+        stRoad(roadLayer() || L, pt, i * 200, false, kc);
     });
   if (cid === "stone-trench-line")
     stCasCells(fx.k)
@@ -1564,26 +1841,6 @@ function stoneSpecial(fx) {
 }
 /* lasting markers */
 function stonePers(L, W, f) {
-  if (f.roads)
-    [1, 2, 3, 4].forEach(function (k) {
-      var E = f.roads[k] || [];
-      if (!E.length) return;
-      W("srd|" + k + "|" + E.length, function () {
-        var g = mfx(L, "g", { class: "proad" });
-        E.forEach(function (e) {
-          if (fogged(e[0]) && fogged(e[1])) return;
-          var a = cells[e[0]].p,
-            b = cells[e[1]].p,
-            br = cells[e[0]].sea || cells[e[1]].sea;
-          var ln = sLine(g, a, b, br ? "#8b5e34" : "#b49a72", br ? 3.2 : 2.1, 0.7);
-          if (br) {
-            var pl = sLine(g, a, b, "#d8b48a", 2.2, 0.9);
-            pl.setAttribute("stroke-dasharray", "1 1.6");
-          } else ln.setAttribute("stroke-dasharray", "2.4 1.6");
-        });
-        return g;
-      });
-    });
   [1, 2, 3, 4].forEach(function (k) {
     if (f.trench && f.trench[k] === G.turn)
       stCasCells(k).forEach(function (n) {
@@ -2372,22 +2629,23 @@ function stoneMapBurst(g, x, y, anim) {
     toks: { C: [["🧱", ""]] },
     run: function (S) {
       var g = pvG(S),
-        segs = [
-          [C, Bc, 1],
-          [Bc, A, 1],
-        ];
-      segs.forEach(function (s, i) {
-        var ln = sLine(g, s[0], s[1], "#8b5e34", 3.6, 0.95),
-          d = Math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]);
-        ln.setAttribute("stroke-dasharray", d);
-        ln.animate([{ strokeDashoffset: d }, { strokeDashoffset: 0 }], {
-          duration: 500,
-          delay: 200 + i * 500,
+        rg = mfx(g, "g", { opacity: 0.65 });
+      stRoadPts(rg, [{ pts: [C, Bc, A], sea: [false, true, false] }], "#7fd1ff").forEach(function (ln) {
+        var len = 0;
+        try {
+          len = ln.getTotalLength();
+        } catch (e) {}
+        var da = ln.getAttribute("stroke-dasharray");
+        ln.setAttribute("stroke-dasharray", len + " " + len);
+        ln.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], {
+          duration: 1500,
+          delay: 200,
           fill: "both",
         });
-        var pl = sLine(g, s[0], s[1], "#d8b48a", 2.4, 1);
-        pl.setAttribute("stroke-dasharray", "1 1.6");
-        pl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 700 + i * 500, fill: "both" });
+        setTimeout(function () {
+          if (da) ln.setAttribute("stroke-dasharray", da);
+          else ln.removeAttribute("stroke-dasharray");
+        }, 1750);
       });
       var t = tk(S, [C[0] - 12, C[1] + 8], "🐴", "2×", B);
       pvMove(S, t, [C[0] - 12, C[1] + 8], [A[0] + 10, A[1] + 8], 1100, 1500);
