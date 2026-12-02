@@ -1,0 +1,134 @@
+/* ===== Changelog tab in the Codex =====
+   A "version" is everything since the last merge. The newest entry is the version in progress: new changes are
+   added to it as they are made, and when Mitch merges, `cur` moves on to the next number (see CLAUDE.md).
+   Each version: { v, cur (still open), title, areas: [[area key, [sentences...]], ...] } */
+var CLAREAS = {
+  battle: "⚔️ Battles",
+  cards: "🃏 Cards",
+  map: "🗺️ Map & looks",
+  online: "🌐 Online",
+  rules: "⚙️ Rules",
+  fixes: "🐞 Fixes",
+  misc: "✨ Other",
+};
+var CHANGELOG = [
+  {
+    v: 2,
+    cur: true,
+    title: "Everything since the last merge",
+    areas: [
+      [
+        "battle",
+        [
+          "Declared battles now get a clashing-swords icon above the space and a soft pulsing outline: the swords fly in, clash once and stay crossed until the battle's first round is rolled. Click the icon during Combat to open the battle popup.",
+          "The Battles tab is gone. Fight on / Retreat / Reinforce live in the small round-over popup at the top of the map; during Prep, click a battle's swords icon to open the same popup (it also has the dice choice and, in sandbox free-play, Roll round and Auto-resolve).",
+          "Units that die in a round still lunge and show their damage before fading (“bash and die on impact”).",
+          "Storm Surge is much faster: all surging units roll in one burst, and big out-of-battle attacks show the first few hits and land the rest together (a 20-castle surge went from about 35 s to 8 s).",
+          "Units in a declared battle can't walk away; they retreat after a round instead.",
+        ],
+      ],
+      [
+        "cards",
+        [
+          "Unit badges (copy, attachments, disguised, hidden, aboard, temporary, elite, can't move) now show everywhere units are listed: the space popup and side panel, map hover tips, the battle summary and retreat popups, and the pick-a-target bar.",
+          "Cards that work differently get a seal instead of wording in their description: Secret, Reaction, Trap, Attach, Bonus, Destroyed and Lasting, shown on hand cards, the card box, the library and the Codex.",
+          "Choosing a unit for a card is now a clear list (icon, name, HP and badges) grouped by space.",
+          "Card descriptions are shown in full on cards; long ones use a smaller font. (Also on phones.)",
+          "Land Swap and the other kingdom-targeting cards pick the kingdom from the space you click on the map. With Land Swap you can start by clicking their space.",
+        ],
+      ],
+      [
+        "rules",
+        [
+          "Dungeon artifacts: you can't gain one while you have an elite, and never hold more than one.",
+          "Seven-League Boots only work on units with a base move below 3.",
+          "Strength in Numbers gives at most 10 extra dice per kingdom in a battle.",
+          "Ships can board fewer or more than 5 units at a time: the seats of all your ships in a space add up.",
+          "Right-click a stack to move just one unit, Shift+click for half, Shift+right-click for all but one. Dragging uses the same pick.",
+        ],
+      ],
+      [
+        "map",
+        [
+          "Captured spaces have a thicker faction-coloured edge with a bright inner line, so owned land stands out.",
+          "Sea spaces are smoother: the dark inner edge is gone, so they no longer look stitched together.",
+          "Moves follow the order you drag across spaces (the preview line too), as long as the route is open and short enough; otherwise the shortest route is used.",
+          "Units aboard ships are drawn in a small box beside their ship. If you move only some of your ships, a panel lets you tick which passengers sail along.",
+          "Keyword icons: every keyword has its own icon. Tokens show small icons for keywords a unit was given (Treasure cards) and for active unit effects.",
+          "An artifact shows as a ✨ next to your gold.",
+        ],
+      ],
+      [
+        "online",
+        [
+          "Players can rejoin a game in progress with the same join code (same browser first, then by name, otherwise a “Choose your kingdom” list).",
+          "“Host this game online” reopens a saved game or loaded text as a room with its old code; saves carry the room code.",
+          "A popup tells everyone when a player has disconnected and counts down 90 seconds; the dropped player gets a “Reconnecting” popup.",
+          "When everyone else is ready and you aren't, a “Waiting for you” banner pops up with a chime.",
+        ],
+      ],
+      [
+        "misc",
+        [
+          "Buy buttons show the real price for 10× / 100× (and only what you can afford).",
+          "The Reinforce card explains that with several places for units you click the space first, then buy.",
+          "Glossary words are bold wherever they appear; right-click one to open it in the Glossary. The browser's own right-click menu is switched off in the game (typing fields keep it for pasting).",
+          "This Changelog tab.",
+        ],
+      ],
+    ],
+  },
+  {
+    v: 1,
+    title: "Everything before the changelog",
+    areas: [
+      [
+        "misc",
+        [
+          "The whole game up to this point: the map generator with heartlands and dungeons, units with elites and keywords, simultaneous turns, solo sandbox and peer-to-peer online play, all ten event decks plus the Treasure deck, card and combat animations, the Codex, capital art, and the first big batch of playtest bug fixes (declared battles lock units, Glamor, map border, popups above animations, boarding/unboarding, move preview line, start-up hardening, reconnecting guests).",
+        ],
+      ],
+    ],
+  },
+];
+function changelogDraw(B) {
+  B.appendChild(
+    mk("p", "What changed in each version. A version is everything since the last merge; the top one is in progress.", "hint"),
+  );
+  CHANGELOG.slice()
+    .sort(function (a, b) {
+      return b.v - a.v;
+    })
+    .forEach(function (ver, i) {
+      var det = document.createElement("details");
+      det.className = "clver";
+      det.open = i === 0;
+      var sm = document.createElement("summary");
+      sm.appendChild(mk("b", "Version " + ver.v));
+      sm.appendChild(mk("span", " — " + ver.title + (ver.cur ? " (in progress)" : ""), "clt"));
+      det.appendChild(sm);
+      ver.areas.forEach(function (a) {
+        det.appendChild(mk("h4", CLAREAS[a[0]] || a[0]));
+        var ul = document.createElement("ul");
+        a[1].forEach(function (t) {
+          ul.appendChild(mk("li", t));
+        });
+        det.appendChild(ul);
+      });
+      B.appendChild(det);
+    });
+}
+(function () {
+  var hs0 = helpShow;
+  helpShow = function (which) {
+    if (which !== "log") return hs0.apply(this, arguments);
+    var B = document.getElementById("hp-body");
+    Array.prototype.forEach.call(document.querySelectorAll("#helpov [data-cx]"), function (b) {
+      b.setAttribute("aria-selected", String(b.getAttribute("data-cx") === "log"));
+    });
+    CODEXSUB = "log";
+    B.innerHTML = "";
+    B.scrollTop = 0;
+    changelogDraw(B);
+  };
+})();

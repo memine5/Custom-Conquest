@@ -766,7 +766,7 @@ function helpOpen(which) {
     ov.setAttribute("aria-modal", "true");
     ov.setAttribute("aria-labelledby", "help-h");
     ov.innerHTML =
-      '<div class="hpnl"><div class="hphd"><h2 id="help-h" class="cxtitle">📜 Codex</h2><button type="button" id="hp-x" aria-label="Close">✕</button></div><div class="hptabs" role="tablist" aria-label="Codex sections"><button type="button" role="tab" data-cx="how">📖 How to play</button><button type="button" role="tab" data-cx="gl">📚 Glossary</button><button type="button" role="tab" data-cx="units">⚔️ Units</button><button type="button" role="tab" data-cx="decks">🃏 Decks</button><button type="button" role="tab" data-cx="treasure">💰 Treasure</button></div><div id="hp-body"></div></div>';
+      '<div class="hpnl"><div class="hphd"><h2 id="help-h" class="cxtitle">📜 Codex</h2><button type="button" id="hp-x" aria-label="Close">✕</button></div><div class="hptabs" role="tablist" aria-label="Codex sections"><button type="button" role="tab" data-cx="how">📖 How to play</button><button type="button" role="tab" data-cx="gl">📚 Glossary</button><button type="button" role="tab" data-cx="units">⚔️ Units</button><button type="button" role="tab" data-cx="decks">🃏 Decks</button><button type="button" role="tab" data-cx="treasure">💰 Treasure</button><button type="button" role="tab" data-cx="log">🆕 Changelog</button></div><div id="hp-body"></div></div>';
     document.body.appendChild(ov);
     document.getElementById("hp-x").addEventListener("click", helpClose);
     Array.prototype.forEach.call(ov.querySelectorAll("[data-cx]"), function (b) {

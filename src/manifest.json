@@ -91,6 +91,7 @@
    "js/785-card-text-fit.js",
    "js/790-cargo-box.js",
    "js/800-glossary-links.js",
+   "js/810-changelog.js",
    "js/999-boot.js"
   ]
  },
