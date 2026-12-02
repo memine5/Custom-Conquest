@@ -3184,9 +3184,11 @@ function nextPhase() {
     runAmok();
   }
   if (p === "Income") {
+    var cuS = cuSnap();
     [1, 2, 3, 4].forEach(function (k) {
       var iv = income(k);
       if (ensureFx().crash === G.turn) iv = Math.floor(iv * 0.9);
+      iv += cuIncome(cuS, k);
       G.fx.last[k] = iv;
       G.gold[k] += iv;
       if (G.fx.expd) G.fx.expd[k] = 0;

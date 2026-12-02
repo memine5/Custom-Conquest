@@ -16,7 +16,15 @@ var CHANGELOG = [
     v: 3,
     cur: true,
     title: "Everything since the last merge",
-    areas: [],
+    areas: [
+      [
+        "rules",
+        [
+          "The lobby\u2019s rules and setup dropdowns are now one Customise rules button that opens a Codex-style panel with tabs: Modifiers, Win conditions, Starting army, Treasury & cards and Catch-up. Every setting is a row with a short explanation, and a dot marks tabs where something differs from the default.",
+          "New optional Catch-up tab (all off by default). A kingdom counts as behind when its standing (spaces, income and a little gold) is at least 10% under the players\u2019 average, and as the leader when it is 10% over; every bonus is 1 at a 10% gap and reaches its full value at a 30% gap. Underdog income: extra gold in the Income phase. Underdog draws: extra event cards in the Draw phase. Home defence: a kingdom that is behind gains 1g for each of its units killed on its own homeland, up to a cap per round. Bounty on the leader: win one of the leader\u2019s spaces in combat and collect a bounty that grows with their lead. The Players panel tags kingdoms as Behind or Leader.",
+        ],
+      ],
+    ],
   },
   {
     v: 2,

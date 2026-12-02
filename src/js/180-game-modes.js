@@ -4,7 +4,7 @@
    set: lobby settings applied when the mode is picked (any Game modifier or Win condition key, e.g. {expand:true,w_dom:true,w_dom_n:50}),
    init: function(G) run once when the game starts (for rules that need their own code). */
 var MODES = [
-  { k: "classic", t: "Classic", d: "The standard game. Use the modifiers and win conditions below to tune it." },
+  { k: "classic", t: "Classic", d: "The standard game. Use Customise rules to tune it." },
 ];
 var CMODES = (function () {
   try {

@@ -187,3 +187,12 @@ b.gterm{font:inherit!important;font-weight:700!important;letter-spacing:inherit!
 @keyframes encSheen{to{transform:translateX(330%) skewX(-12deg)}}
 @keyframes encPuff{0%{opacity:0;transform:scale(.3)}25%{opacity:.95}100%{opacity:0;transform:scale(2.2) translateY(-14px)}}
 .rwgl polygon.dieshape{stroke:#ffd9a0!important;filter:drop-shadow(2px 0 0 rgba(255,0,200,.9)) drop-shadow(-2px 0 0 rgba(0,255,255,.9))}
+#rulesov{z-index:75;align-items:center}
+#rulesov .lp{width:min(780px,100%)}
+#rp-body{overflow:auto;padding:10px 16px 16px}
+#rulesov .rppane{border:0;background:none;padding:0;box-shadow:none}
+#rulesov .rpintro{margin:4px 0 10px}
+#rulesov .rpsum{display:block;margin-bottom:6px;color:var(--gold)}
+.rpdot::after{content:" \25CF";color:var(--gold);font-size:.7em}
+.cutag{font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:9px;border:1px solid #5aa0d8;color:#8fc4ee}
+.cutag.culdr{border-color:var(--gold);color:var(--gold)}

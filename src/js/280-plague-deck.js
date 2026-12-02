@@ -1214,6 +1214,7 @@ function renderPlayers() {
     dt.style.background = F[q].c;
     hd.appendChild(dt);
     hd.appendChild(mk("b", F[q].name));
+    hd.appendChild(cuTag(q));
     box.appendChild(hd);
     var sp = cells.filter(function (c) {
         return ownC(c, q) && !c.sea;

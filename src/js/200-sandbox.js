@@ -383,6 +383,13 @@ function startLobby() {
     }
   if (L.set && L.set.expand) expandHomelands(G.off);
   giveArmy(L.set && L.set.army, L.set && L.set.spread);
+  G.catchup = {};
+  CUSET.forEach(function (o) {
+    if (L.set && L.set[o.k]) {
+      G.catchup[o.k] = true;
+      G.catchup[o.n] = L.set[o.n] != null ? +L.set[o.n] : o.v;
+    }
+  });
   G.cardset = {
     eh: L.set && L.set.eh != null ? +L.set.eh : 5,
     th: L.set && L.set.th != null ? +L.set.th : 3,
