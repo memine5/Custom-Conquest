@@ -54,7 +54,7 @@ var CHANGELOG = [
           "Captured spaces have a thicker faction-coloured edge with a bright inner line, so owned land stands out.",
           "Sea spaces are smoother: the dark inner edge is gone, so they no longer look stitched together.",
           "The Move phase has a Plan step (only when someone holds a Move card) before Go: play cards, then sketch moves. In Plan, dragging units draws a dashed path and a transparent copy on the landing space instead of moving; plans stay visible for the whole Move phase as reminders, only you (and allies, unless you hide them with the toggle) see them.",
-          "Moves follow the order you drag across spaces (the preview line too), as long as the route is open and short enough; otherwise the shortest route is used.",
+          "Moves follow the spaces you drag over: the ones you pause on become numbered stops on the path, and they stay put while you change the end space. If the end space can’t be reached through your stops, the queue is rebuilt keeping as many stops as still work.",
           "Units aboard ships are drawn in a small box beside their ship. If you move only some of your ships, the move waits while a panel lets you tick which passengers sail along; press Move here to go (or Cancel).",
           "Keyword icons: every keyword has its own icon. Tokens show small icons for keywords a unit was given (Treasure cards) and for active unit effects.",
           "An artifact shows as a ✨ next to your gold.",

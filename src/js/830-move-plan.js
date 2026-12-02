@@ -53,7 +53,7 @@ function planMove(idm, n, seat, via) {
       });
   });
   G.pln = (G.pln || 0) + 1;
-  G.plans.push({ id: G.pln, o: seat, ids: ids, from: from, to: n, mid: mid });
+  G.plans.push({ id: G.pln, o: seat, ids: ids, from: from, to: n, mid: mid, stops: rv && rv.used ? rv.used : [] });
   planClean();
   return "";
 }
@@ -154,6 +154,7 @@ function drawPlans() {
       Array.prototype.forEach.call(sh.querySelectorAll("path"), function (e) {
         e.setAttribute("stroke-dasharray", "7 6");
       });
+    if (p.stops && p.stops.length) mvStopDots(pg, p.stops, col);
     var groups = {},
       ord = [];
     live.forEach(function (u) {

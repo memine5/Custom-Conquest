@@ -36,6 +36,27 @@ function mvPathDraw(from, to, via) {
     tk = mu && tokAt(from, mu.owner, mu.def);
   if (tk && tk.getAttribute("data-x") !== null) p0 = [+tk.getAttribute("data-x"), +tk.getAttribute("data-y")];
   mvPathShape(MVPATH, rt, (PAL[FC[acting]] || PAL[0]).c, true, p0);
+  if (rv && rv.used) mvStopDots(MVPATH, rv.used, (PAL[FC[acting]] || PAL[0]).c);
+}
+/* numbered dots on the stops of a queue */
+function mvStopDots(par, used, col) {
+  used.forEach(function (n, i) {
+    var c = cells[n];
+    if (!c) return;
+    var g = el("g", { class: "mvstop", "pointer-events": "none" }, par);
+    el("circle", { cx: c.p[0], cy: c.p[1] - 14, r: 7, fill: "#1a1206", stroke: col, "stroke-width": 2 }, g);
+    var t = el(
+      "text",
+      {
+        x: c.p[0],
+        y: c.p[1] - 10.8,
+        "text-anchor": "middle",
+        style: "font:800 9px system-ui,sans-serif;fill:#fff6c8",
+      },
+      g,
+    );
+    t.textContent = String(i + 1);
+  });
 }
 function mvPathShape(par, rt, col, live, p0) {
   var pts = rt.map(function (n) {
@@ -145,14 +166,16 @@ function mvPathShape(par, rt, col, live, p0) {
     try {
       var D = DRAG;
       if (D && D.on) {
-        var n = cellUnder(ev);
-        /* remember the spaces dragged over, in order (going back over one drops what came after it) */
+        var n = cellUnder(ev),
+          now = Date.now();
+        /* the spaces you linger on (about 0.1 s) become numbered stops, in order; going back to an earlier stop drops the ones after it */
         if (n >= 0 && n !== D.vl) {
-          D.vl = n;
           D.vp = D.vp || [D.at];
+          if (D.vl !== undefined && D.vl >= 0 && D.vl !== D.at && now - D.vt >= 100 && D.vp.indexOf(D.vl) < 0) D.vp.push(D.vl);
           var vi = D.vp.indexOf(n);
           if (vi >= 0) D.vp.length = vi + 1;
-          else D.vp.push(n);
+          D.vl = n;
+          D.vt = now;
         }
         if (n !== D.pn) {
           D.pn = n;

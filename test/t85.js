@@ -26,9 +26,11 @@ ok(route([999])===null,'a nonsense space falls back (null)');
 const u=add('fighter',X,1);const e=D().perform({a:'move',ids:{[u.id]:true},to:T,via:[M2]});
 ok(!e&&u.at===T&&u.mv&&u.mv.r.join()===[X,M2,T].join(),'the real move walked X -> M2 -> T: '+(u.mv&&u.mv.r)+' '+e);
 ok(u.left===1,'two steps used: '+u.left);
-// too long for the units' move: ignored, normal route used
+// too long for the units' move: the queue is rebuilt from the stops that still work
 const u3=add('foot',X,1,{left:2});const r3=api.routeVia({[u3.id]:true},1,[M1,M2],T);
-ok(r3===null,'a route longer than the units can walk is ignored: '+JSON.stringify(r3));
+ok(r3&&r3.used.join()===[M1].join()&&r3.mid.join()===[M1].join(),'a queue too long for the units keeps its working first stop and drops the rest: '+JSON.stringify(r3));
+const r4=api.routeVia({[u3.id]:true},1,[M1],T);ok(r4&&r4.used.join()===[M1].join(),'a queue that works is used whole');
+const u4=add('foot',X,1,{left:1});ok(api.routeVia({[u4.id]:true},1,[M1],T)===null,'when no stop can work, the plain shortest route is used (null)');
 // ---- buy price label
 G().units=G().units.filter(x=>x.owner===9||x.def==='castle');G().ph=5;G().gold[1]=100;
 const fd=w.RealmRoster().find(x=>x.id==='fighter');

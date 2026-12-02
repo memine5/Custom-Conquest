@@ -2377,6 +2377,19 @@ function reachCore(idm) {
    Gaps between two spaces are filled with the shortest way; null when any part is blocked, out of reach or too long,
    and the normal shortest route is used instead. Returns { mid: [cells between], cost } */
 function routeVia(idm, seat, via, n) {
+  /* your stops, in order; if the whole queue doesn't work, keep as many of them as still do (dropping the last one each time) */
+  var v = (via || []).slice();
+  while (v.length) {
+    var r = routeViaTry(idm, seat, v, n);
+    if (r) {
+      r.used = v.slice();
+      return r;
+    }
+    v.pop();
+  }
+  return null;
+}
+function routeViaTry(idm, seat, via, n) {
   var sv = acting;
   acting = seat;
   try {

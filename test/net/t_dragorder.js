@@ -18,8 +18,13 @@ const run=async(mid)=>{
  const pm=await pt(mid),pt2=await pt(info.T);
  await H.mouse.move(tok.x+20,tok.y+20,{steps:3});
  await H.mouse.move(pm.x,pm.y,{steps:8});
+ await H.waitForTimeout(180);
  await H.mouse.move(pt2.x,pt2.y,{steps:8});
  await H.waitForTimeout(200);
+ const dots=await H.evaluate(()=>[...document.querySelectorAll('.mvpath .mvstop text')].map(t=>t.textContent).join());
+ await H.screenshot({path:'/tmp/stops.png'});
+ console.log('stop dots:',dots);
+ if(dots!=='1'){fails++;console.log('FAIL expected one numbered stop dot, got',dots)}
  const d=await H.evaluate(()=>{const p=document.querySelector('.mvpath path:nth-of-type(2)')||document.querySelector('.mvpath path');return p?p.getAttribute('d'):''});
  await H.mouse.up();await H.waitForTimeout(500);return d};
 const mid=info.M[1];
