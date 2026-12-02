@@ -1640,6 +1640,7 @@ window.RealmDebug = function () {
       stormSurge: stormSurge,
       dungeons: dungeons,
       routeVia: routeVia,
+      helpOpen: helpOpen,
       setMoveSel: function (ids, at) {
         moveSel = ids;
         sel = at;

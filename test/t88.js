@@ -5,7 +5,7 @@ const w=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToB
 const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
 setTimeout(()=>{try{
 const d=w.document;w.RealmDebug().api.showScreen('game');
-const btn=d.querySelector('#helpov [data-cx=log]')||(w.eval('helpOpen("how")'),d.querySelector('#helpov [data-cx=log]'));
+w.RealmDebug().api.helpOpen('how');const btn=d.querySelector('#helpov [data-cx=log]');
 ok(!!btn,'the Codex has a Changelog tab');
 btn.click();
 const B=d.getElementById('hp-body');
