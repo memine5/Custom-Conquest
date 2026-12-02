@@ -1,7 +1,7 @@
 /* ===== moves step through every space: traps on the route trigger in order ===== */
 (function () {
   var dm0 = doMove;
-  doMove = function (idm, n, seat) {
+  doMove = function (idm, n, seat, via) {
     if (!G || !G.traps || !G.traps.length) return dm0.apply(this, arguments);
     var r = computeReach(idm, seat);
     if (!r || !(r.dist[n] > 0)) return dm0.apply(this, arguments);
@@ -28,11 +28,14 @@
       return dm0.apply(this, arguments);
     var from = sl[0].at,
       path = [],
-      z = r.par[n];
-    while (z !== undefined && z !== from) {
-      path.push(z);
-      z = r.par[z];
-    }
+      z = r.par[n],
+      rv = via && via.length ? routeVia(idm, seat, via, n) : null;
+    if (rv) path = rv.mid.slice().reverse();
+    else
+      while (z !== undefined && z !== from) {
+        path.push(z);
+        z = r.par[z];
+      }
     path.reverse();
     if (
       !path.some(function (c) {

@@ -87,6 +87,10 @@
    "js/750-card-seals.js",
    "js/760-declared-battles.js",
    "js/770-token-keywords.js",
+   "js/780-ready-nudge.js",
+   "js/785-card-text-fit.js",
+   "js/790-cargo-box.js",
+   "js/800-glossary-links.js",
    "js/999-boot.js"
   ]
  },

@@ -1201,6 +1201,7 @@ function drawTokens() {
   } catch (e) {}
   G.units.concat(gU).forEach(function (u) {
     if (u.dead || (!u.ghost && hidU(u))) return;
+    if (!u.ghost && cargoBoxed(u)) return;
     if (!u.ghost && rtHeld(u)) return;
     if (!u.ghost && GHOST[u.at] && GHOST[u.at].length) {
       var cdd = def(u.def);

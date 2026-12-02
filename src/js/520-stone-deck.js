@@ -321,8 +321,8 @@ function stRoadNb(c, k) {
 })();
 (function () {
   var dm = doMove;
-  doMove = function (idm, n, seat) {
-    var r = dm(idm, n, seat);
+  doMove = function (idm, n, seat, via) {
+    var r = dm(idm, n, seat, via);
     if (!r && trenchStop(n, seat))
       G.units.forEach(function (u) {
         if (idm[u.id] && u.owner === seat && u.at === n) {

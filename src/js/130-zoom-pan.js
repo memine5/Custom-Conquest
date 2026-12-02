@@ -209,7 +209,10 @@ function dragUp(ev) {
   NOCLICK = Date.now();
   if (D.md && D.md.right) RIGHTDRAG = Date.now();
   var n = cellUnder(ev);
-  if (n >= 0 && n !== D.at && reach && reach[n] > 0) moveTo(n);
+  if (n >= 0 && n !== D.at && reach && reach[n] > 0) {
+    MVVIA = dragVia(D, n);
+    moveTo(n);
+  }
   else {
     bmsg = n >= 0 && n !== D.at ? "Those units can’t reach " + cells[n].name + "." : "";
     render();

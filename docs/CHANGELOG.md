@@ -3,6 +3,17 @@
 ## Earlier (see docs/GAME-DESIGN.md)
 Map generator, biomes/heartlands, dungeons, units + elites + keywords, sandbox, online P2P, all event decks (Blood, Greed, Nature, Momentum, Fate, Plague, Stars, Stone, Forge, Illusion), Treasure deck, animations, codex previews, capital art evolutions.
 
+## Polish batch (branch more-polish)
+1. Captured spaces: thicker faction edge (`OWNW`) + bright inner ring (`ownRing`).
+2. Ready nudge (src/js/780-ready-nudge.js): banner + chime when everyone else is locked in and you aren't (online).
+3. Move path follows the drag order: `routeVia`, `via` on the move intent, `dragVia`; falls back to the shortest route.
+4. Cargo box (src/js/790-cargo-box.js): passengers drawn in a box by their ship; split-ships panel with tick-boxes + `reseat` intent.
+5. Buy buttons show the batch price (`batchQuote`).
+6. Cards pick the kingdom from a clicked space (`fxPickKingdom`; Land Swap can start from their space).
+7. Full card text (src/js/785-card-text-fit.js: smaller font for long text).
+8. Sea: no inner dark edge (map art) and softer sea shading.
+9. Glossary words bold + right-click opens the Glossary (src/js/800-glossary-links.js); browser right-click menu disabled except in typing fields.
+
 ## Rules + battle popup (branch rules-battle-popup)
 1. Dungeon artifacts: none while you have an elite, never a second one (max one held).
 2. Seven-League Boots can't go on units with base move 3+ (only that card).

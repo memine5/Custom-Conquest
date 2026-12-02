@@ -8,11 +8,11 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 
 | Module | Lines | What it is | Wraps |
 |---|---|---|---|
-| `110-core.js` | 4028 | Core: map generation, units, combat, phases, networking, render, menus |  |
+| `110-core.js` | 4171 | Core: map generation, units, combat, phases, networking, render, menus |  |
 | `120-drag-units.js` | 3 | Drag units to move |  |
-| `130-zoom-pan.js` | 217 | Wheel zoom + drag pan |  |
+| `130-zoom-pan.js` | 220 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 241 | Movement glide | glideFor |
-| `150-battle-camera.js` | 3803 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 3804 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 362 | Win conditions |  |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
@@ -25,7 +25,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `250-nature-deck-traps.js` | 623 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 488 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 301 | Premonition window |  |
-| `280-plague-deck.js` | 2179 | Plague deck effects |  |
+| `280-plague-deck.js` | 2219 | Plague deck effects |  |
 | `290-visual-polish-diff.js` | 574 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
@@ -53,26 +53,30 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `530-blood-pentagrams.js` | 141 | Blood pentagrams: a blood-red summoning circle with a pentagram is drawn under every Blood effect (map + codex previews) | mapFx |
 | `540-forge-deck.js` | 2098 | Forge deck (smithing, attachments, treasure and dungeons) | loadLib, purge, drawFor, nextPhase, maxHp, kw, mvOf, cardMod, incomeBase, isUK, fxOpts, doPlayFx, fxOpts2 |
 | `550-illusion-deck.js` | 3505 | Illusion deck (stage magic: phantoms, disguises and mind games) | loadLib, secretCard, annCard, isUK, dealHit0, dealHit, fightRound0, fightRound, applyHits, sacUnits, kw, mvOf, rollSet, revertTransforms, foSweep, def, drawTokens, perform, snapshot, doBuy, fxOpts2, specOf, fxOpts, doPlayFx, applyIntent0, render, showDeckCards, renderLobby, showScreen |
-| `560-map-art.js` | 485 | map art: terrain detail, coast rings, waves, paper texture, compass, frame | renderLobby, render |
+| `560-map-art.js` | 487 | map art: terrain detail, coast rings, waves, paper texture, compass, frame | renderLobby, render |
 | `570-capital-art-v2.js` | 3072 | capital city art v2 (shared with the evolution preview page) | drawTokens, render, commit |
 | `580-pings.js` | 105 | pings: double-click the map to drop a marker everyone sees |  |
 | `590-hand-bar-lock.js` | 205 | hand bar: lock to the tallest card in your deck | renderHandBar, drawCardAnim, hbSmooth |
 | `600-dungeon-cooldown.js` | 109 | dungeon cooldown + guardian counts | snapshot, render |
-| `610-batch-select.js` | 70 | 1x / 10x / 100x batch selection | renderBuy, applyIntent |
+| `610-batch-select.js` | 113 | 1x / 10x / 100x batch selection | renderBuy, applyIntent |
 | `620-lockin-spent-move.js` | 48 | lock-in + spent movement indicators | drawTokens |
 | `630-boarding-confirm.js` | 116 | boarding confirmation | moveTo |
 | `640-battle-replay-key.js` | 34 | battle replay key: creation turn | startBattles, commit, render |
 | `650-no-target-cards.js` | 14 | cards with no valid targets can't be started |  |
 | `660-dungeon-reward-float.js` | 71 | dungeon reward float | render |
 | `670-run-amok.js` | 275 | Run amok: chosen destination, battle starts at once | commit, applyIntent, select, tokClick, render |
-| `680-step-moves-traps.js` | 144 | moves step through every space: traps on the route trigger in order | doMove |
+| `680-step-moves-traps.js` | 147 | moves step through every space: traps on the route trigger in order | doMove |
 | `690-trap-wait-tokens.js` | 44 | trap effects wait for moving tokens to arrive | watchBattles |
 | `700-combat-prep-strike.js` | 449 | Combat split into Prep and Strike | applyIntent, render, nextPhase, commit, phaseIdle, nextLabel |
-| `710-path-preview.js` | 189 | movement path preview while dragging, and a fading trail for every move | dragMove, dragEnd, startGlides |
+| `710-path-preview.js` | 207 | movement path preview while dragging, and a fading trail for every move | dragMove, dragEnd, startGlides |
 | `720-masters-order.js` | 120 | Master's Order: pick 1 of the top 5 Treasures | applyIntent, snapshot, pickBar |
 | `730-online-popups.js` | 118 | online popups: "choose your kingdom" for players joining a running game, and the "a player lost connection, waiting for them" notice |  |
 | `740-unit-pick.js` | 277 | unit pick list for the card box: rows with icon, HP and badges (copies, attachments, disguises...), grouped by space, and picking a unit by clicking it on the map | tokClick, drawTokens |
 | `750-card-seals.js` | 131 | card seals: small stamps on cards that work differently from normal. The seals come from the game's own rules (the lists below and where the card sits), never from reading the card text, so editing a card's text can't change them. | renderHandBar, loadLib |
-| `760-declared-battles.js` | 99 | Declared battles | render |
+| `760-declared-battles.js` | 104 | Declared battles | render |
 | `770-token-keywords.js` | 143 | Keyword icons | drawTokens |
+| `780-ready-nudge.js` | 71 | "Everyone's ready, waiting for you" popup + chime (online only) | render |
+| `785-card-text-fit.js` | 30 | Card descriptions are shown in full; the longer the text, the smaller the font |  |
+| `790-cargo-box.js` | 366 | Cargo box | drawTokens, moveTo, applyIntent, render |
+| `800-glossary-links.js` | 165 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

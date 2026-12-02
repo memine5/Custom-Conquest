@@ -1,6 +1,12 @@
 /* ===== movement path preview while dragging, and a fading trail for every move ===== */
 var MVPATH = null;
-function mvPathDraw(from, to) {
+/* the spaces a drag passed over between its start and the target n */
+function dragVia(D, n) {
+  return (D.vp || []).filter(function (c) {
+    return c !== D.at && c !== n;
+  });
+}
+function mvPathDraw(from, to, via) {
   var L = tokG && tokG.parentNode;
   if (!L) return;
   if (!MVPATH || !MVPATH.isConnected) {
@@ -11,13 +17,17 @@ function mvPathDraw(from, to) {
   if (to === null || to === undefined || to === from || !reach || !(reach[to] > 0)) return;
   var rt = [to],
     z = reachPar[to],
-    g = 0;
-  while (z !== undefined && z !== from && g++ < 60) {
-    rt.push(z);
-    z = reachPar[z];
+    g = 0,
+    rv = via && via.length ? routeVia(moveSel, acting, via, to) : null;
+  if (rv) rt = [from].concat(rv.mid, [to]);
+  else {
+    while (z !== undefined && z !== from && g++ < 60) {
+      rt.push(z);
+      z = reachPar[z];
+    }
+    rt.push(from);
+    rt.reverse();
   }
-  rt.push(from);
-  rt.reverse();
   /* start the line where the moving token really sits (tokens are offset inside their space), not at the space's centre */
   var p0 = null,
     mu = G.units.filter(function (u) {
@@ -136,9 +146,17 @@ function mvPathShape(par, rt, col, live, p0) {
       var D = DRAG;
       if (D && D.on) {
         var n = cellUnder(ev);
+        /* remember the spaces dragged over, in order (going back over one drops what came after it) */
+        if (n >= 0 && n !== D.vl) {
+          D.vl = n;
+          D.vp = D.vp || [D.at];
+          var vi = D.vp.indexOf(n);
+          if (vi >= 0) D.vp.length = vi + 1;
+          else D.vp.push(n);
+        }
         if (n !== D.pn) {
           D.pn = n;
-          mvPathDraw(D.at, n);
+          mvPathDraw(D.at, n, dragVia(D, n));
         }
       }
     } catch (e) {}

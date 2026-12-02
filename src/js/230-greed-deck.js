@@ -127,7 +127,7 @@ function fxOpts2(k, kind, id, P, o) {
   }
   if (kind === "tha") {
     cells.forEach(function (c, n) {
-      if (P.pl && c.owner === +P.pl && landFree(n)) o.push([n, c.name]);
+      if (c.owner && c.owner !== k && !isOff(c.owner) && (!P.pl || c.owner === +P.pl) && landFree(n)) o.push([n, c.name]);
     });
     return true;
   }

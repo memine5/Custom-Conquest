@@ -124,3 +124,22 @@
 .dspark{transform-box:fill-box;transform-origin:50% 50%;opacity:0;animation:dspark 1.2s ease-out both}
 @keyframes dspark{0%,54%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.5)}85%,100%{opacity:0;transform:scale(1.9)}}
 @media(prefers-reduced-motion:reduce){.declpulse{animation:none;fill-opacity:.12}.dswa,.dswb{animation:none}.dspark{display:none}}
+/* full card text on cards: no cut-off, long descriptions get a smaller font */
+.hcard .ht{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+.hcard .ht.tf1{font-size:.68rem}.hcard .ht.tf2{font-size:.62rem;line-height:1.2}.hcard .ht.tf3{font-size:.57rem;line-height:1.18}
+@media(max-width:820px){.hcard .ht{display:block!important;font-size:.6rem;line-height:1.2}.hcard .ht.tf2,.hcard .ht.tf3{font-size:.55rem}}
+/* cargo split panel */
+#cargopick{position:absolute;left:8px;top:8px;z-index:61;max-width:min(300px,calc(100% - 16px));background:#160f06;border:2px solid #7fd1ff;border-radius:10px;padding:8px 10px;color:#f3e6c0;box-shadow:0 4px 18px rgba(0,0,0,.55)}
+#cargopick[hidden]{display:none}
+#cargopick b{font-family:Cinzel,Georgia,serif;color:#9fdcff;display:block;margin-bottom:6px;font-size:.85rem}
+#cargopick .cplist{display:flex;flex-wrap:wrap;gap:4px 10px}
+#cargopick .cpi{display:inline-flex;align-items:center;gap:3px;font-size:.82rem;cursor:pointer}
+#cargopick .hint{margin-top:6px;font-size:.78rem}
+.cargoic .lbl{pointer-events:none}
+/* glossary words: bold + right-click to open in the Glossary */
+b.gterm{font-weight:800;cursor:help;color:inherit}
+.hcard .ht b.gterm,.hq b.gterm{color:#fff1cf}
+.hpterm.hit{outline:2px solid #ffd877;background:rgba(255,216,119,.12);border-radius:6px;animation:glHit 1.6s ease-out 2}
+@keyframes glHit{0%,100%{background:rgba(255,216,119,.12)}50%{background:rgba(255,216,119,.35)}}
+#cargopick input[type=checkbox]{width:15px;height:15px;min-width:0;padding:0;margin:0;accent-color:#7fd1ff;flex:none}
+#cargopick label.cpi{display:inline-flex;flex-direction:row;align-items:center;gap:4px;margin:0;width:auto}

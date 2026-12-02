@@ -473,18 +473,48 @@ function fxHl(valid) {
     if (c && c.g && c.g.classList) c.g.classList.add("fxok");
   });
 }
+/* a card that targets a kingdom: clicking one of that kingdom's spaces on the map chooses it */
+function fxPickKingdom(n) {
+  if (!fxSt || !G || specOf(fxSt.id).indexOf("pl") < 0 || !cells[n] || !cells[n].owner) return false;
+  var o = cells[n].owner;
+  if (
+    !fxOpts(acting, "pl", fxSt.id, fxSt.p).some(function (x) {
+      return +x[0] === o;
+    })
+  )
+    return false;
+  fxSt.p.pl = o;
+  fxSt.err = "";
+  renderFx();
+  return true;
+}
 function fxPickCell(n) {
-  if (!fxSt || !fxSt.pick || !G) return false;
+  if (!fxSt || !G) return false;
+  if (!fxSt.pick) return fxPickKingdom(n);
   var kind = fxSt.pick,
     ok = fxOpts(acting, kind, fxSt.id, fxSt.p).some(function (x) {
       return +x[0] === n;
     });
+  /* Land Swap: clicking THEIR space while asked for yours fills in the kingdom and that space; yours comes next */
+  if (!ok && kind === "mya" && specOf(fxSt.id).indexOf("tha") >= 0 && cells[n] && cells[n].owner) {
+    var tp = fxOpts(acting, "tha", fxSt.id, {}).some(function (x) {
+      return +x[0] === n;
+    });
+    if (tp) {
+      fxSt.p.pl = cells[n].owner;
+      fxSt.p.tha = n;
+      fxSt.err = "";
+      renderFx();
+      return true;
+    }
+  }
   if (!ok) {
     fxSt.err = "That space can\u2019t be used for this card \u2014 pick one of the glowing spaces.";
     renderFx();
     return true;
   }
   fxSt.p[kind] = n;
+  if (kind === "tha" && cells[n] && cells[n].owner) fxSt.p.pl = cells[n].owner;
   if (kind === "usp") fxSt.narrowAt = n;
   fxSt.err = "";
   fxSt.pick = nextPick(specOf(fxSt.id), fxSt.p);
@@ -1609,6 +1639,16 @@ window.RealmDebug = function () {
       assistRolls: assistRolls,
       stormSurge: stormSurge,
       dungeons: dungeons,
+      routeVia: routeVia,
+      setMoveSel: function (ids, at) {
+        moveSel = ids;
+        sel = at;
+      },
+      moveTo: moveTo,
+      fxPickCell: fxPickCell,
+      fitCardText: fitCardText,
+      batchQuote: batchQuote,
+      waitingForMe: waitingForMe,
       declaredBattles: declaredBattles,
       showScreen: showScreen,
       render: render,

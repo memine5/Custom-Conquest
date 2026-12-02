@@ -4,6 +4,49 @@ try {
   BATCH = +localStorage.getItem("cc-batch") || 1;
   if ([1, 10, 100].indexOf(BATCH) < 0) BATCH = 1;
 } catch (e) {}
+/* what buying up to n of d would really cost (bulk discounts / inflation only last for a few units) and how many you can afford */
+function batchQuote(d, k, n) {
+  var c0 = d.cost,
+    f = (G && G.fx) || {};
+  if (tX(k, "cost", d.id)) c0 = Math.max(1, c0 - 1);
+  var bulk = (f.bulk || [])
+      .filter(function (x) {
+        return x.t === G.turn && x.k === k;
+      })
+      .map(function (x) {
+        return x.left;
+      }),
+    infl = (f.infl || [])
+      .filter(function (x) {
+        return x.t === G.turn && x.by !== k;
+      })
+      .map(function (x) {
+        return x.left;
+      }),
+    have = G.sandbox ? Infinity : G.gold[k],
+    tot = 0,
+    got = 0;
+  for (var i = 0; i < n; i++) {
+    var c = c0;
+    bulk.forEach(function (l) {
+      if (l > 0) c--;
+    });
+    infl.forEach(function (l) {
+      if (l > 0) c++;
+    });
+    c = Math.max(0, c);
+    if (tot + c > have) break;
+    tot += c;
+    got++;
+    bulk = bulk.map(function (l) {
+      return l > 0 ? l - 1 : l;
+    });
+    infl = infl.map(function (l) {
+      return l > 0 ? l - 1 : l;
+    });
+  }
+  return { n: got, gold: tot };
+}
 function batchCtl() {
   var w = mk("span", null, "batch");
   w.setAttribute("role", "group");

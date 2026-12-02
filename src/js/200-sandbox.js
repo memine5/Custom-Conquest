@@ -1561,7 +1561,7 @@ function applyIntent0(from, it) {
   switch (it.a) {
     case "move": {
       var at0 = it.atk ? allyTarget(k, +it.to) : 0;
-      var em = doMove(it.ids || {}, +it.to, k);
+      var em = doMove(it.ids || {}, +it.to, k, Array.isArray(it.via) ? it.via.slice(0, 40).map(Number) : null);
       if (!em && at0) {
         if (G.sandbox) allyBreak(k, at0, "attack");
         else {

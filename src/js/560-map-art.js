@@ -159,11 +159,13 @@ function mapArt(svg, land, lab, defs) {
     var ce = CEL[n] || (CEL[n] = {});
     var g = el("g", {}, dg);
     ce.dt = g;
-    el(
-      "path",
-      { d: c.d, fill: "none", stroke: "rgba(20,12,4,.22)", "stroke-width": 9, "clip-path": "url(#cp" + n + ")" },
-      g,
-    );
+    /* the soft dark inner edge is for land only: in the sea it made every space look stitched to its neighbours */
+    if (!c.sea)
+      el(
+        "path",
+        { d: c.d, fill: "none", stroke: "rgba(20,12,4,.22)", "stroke-width": 9, "clip-path": "url(#cp" + n + ")" },
+        g,
+      );
   });
   var PL = maPlan(
     cells.map(function (c, n) {
