@@ -28,12 +28,24 @@ boxes[3].checked=true;boxes[3].dispatchEvent(new w.Event('change'));
 boxes[0].checked=false;boxes[0].dispatchEvent(new w.Event('change'));
 // move
 api.moveTo(S2);
+ok(A.at===S&&B.at===S,'the split move is paused: nothing has moved yet');
+const P2=d.getElementById('cargopick');const go=[...P2.querySelectorAll('button')].find(b=>/Move here/.test(b.textContent));
+ok(!!go&&!!P2.querySelector('button:not(.pri)'),'the menu stays open with Move here and Cancel');
+// Cancel drops the pending move, then do it again
+[...P2.querySelectorAll('button')].find(b=>b.textContent==='Cancel').click();
+ok(!d.querySelector('#cargopick .cprow'),'Cancel drops the pending move');
+api.moveTo(S2);
+[...d.getElementById('cargopick').querySelectorAll('button')].find(b=>/Move here/.test(b.textContent)).click();
 const onA=G().units.filter(u=>u.on===A.id&&!u.dead).map(u=>u.id).sort().join(),
  want=[pa[1].id,pa[2].id,pb[0].id].sort().join();
 ok(A.at===S2&&B.at===S,'ship A sailed, ship B stayed');
 ok(onA===want,'A carries exactly the ticked passengers: '+onA+' vs '+want);
 ok(pa[0].at===S&&pa[0].on===B.id,'the unticked passenger stayed on ship B');
 ok(pb[0].at===S2,'the ticked passenger from B sailed with A');
+// moving ALL ships (no split) goes straight away
+const C1=add('warship',S2,1),C2=add('warship',S2,1);const q1=add('foot',S2,1,{on:C1.id});
+const S3=cells[S2].nb.find(n=>cells[n].sea&&!G().units.some(u=>u.at===n));
+if(S3!==undefined){api.setMoveSel({[A.id]:true,[C1.id]:true,[C2.id]:true},S2);api.moveTo(S3);ok(A.at===S3&&C1.at===S3&&C2.at===S3&&q1.at===S3,'moving all the ships needs no pause');}
 // capacity guard
 const r=D().applyIntent(1,{a:'reseat',moves:[[pa[0].id,A.id]]});
 ok(typeof r==='string','reseat is refused across spaces: '+r);

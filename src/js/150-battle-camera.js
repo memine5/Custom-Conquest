@@ -1028,7 +1028,8 @@ function showCardPop() {
   cd.style.setProperty("--me", col);
   cd.appendChild(mk("b", c.name));
   cd.appendChild(mk("span", (c.phase || "Any") + " phase" + (dd ? " \u00b7 " + dd.name : ""), "hph"));
-  cd.appendChild(mk("span", c.text || "", "ht"));
+  cd.title = c.text || "";
+  cd.appendChild(mk("span", cardBlurb(c.id, c.text || ""), "ht"));
   if (cardFlav(c)) cd.appendChild(mk("span", "\u201c" + cardFlav(c) + "\u201d", "hq"));
   ov.appendChild(cd);
   cp.el = ov;

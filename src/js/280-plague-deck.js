@@ -1350,7 +1350,7 @@ function renderHandBar() {
     d.title = text;
     d.appendChild(mk("b", name));
     d.appendChild(mk("span", sub, "hph"));
-    d.appendChild(mk("span", text, "ht"));
+    d.appendChild(mk("span", cid ? cardBlurb(cid, text) : text, "ht"));
     if (cid) {
       var fq = cardFlav(cardById(cid));
       if (fq) d.appendChild(mk("span", "\u201c" + fq + "\u201d", "hq"));
@@ -1640,6 +1640,11 @@ window.RealmDebug = function () {
       stormSurge: stormSurge,
       dungeons: dungeons,
       routeVia: routeVia,
+      cardShort: function () {
+        return CARDSHORT;
+      },
+      cardBlurb: cardBlurb,
+      cardSeals: cardSeals,
       helpOpen: helpOpen,
       setMoveSel: function (ids, at) {
         moveSel = ids;
@@ -1647,7 +1652,6 @@ window.RealmDebug = function () {
       },
       moveTo: moveTo,
       fxPickCell: fxPickCell,
-      fitCardText: fitCardText,
       batchQuote: batchQuote,
       waitingForMe: waitingForMe,
       declaredBattles: declaredBattles,

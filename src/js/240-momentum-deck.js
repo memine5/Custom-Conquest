@@ -119,7 +119,7 @@ function pickBar(k) {
       d.title = c.text + (cardFlav(c) ? "\n\n\u201c" + cardFlav(c) + "\u201d" : "");
       d.appendChild(mk("b", c.name));
       d.appendChild(mk("span", (c.phase || "Any") + " phase" + (dd ? " \u00b7 " + dd.name : ""), "hph"));
-      d.appendChild(mk("span", c.text, "ht"));
+      d.appendChild(mk("span", cardBlurb(c.id, c.text), "ht"));
       if (cardFlav(c)) d.appendChild(mk("span", "\u201c" + cardFlav(c) + "\u201d", "hq"));
       var hb = mk("div", null, "hb");
       if (P.btn) {

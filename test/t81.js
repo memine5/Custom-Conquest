@@ -11,15 +11,15 @@ const S=(id,where)=>api.cardSeals(id,where||'lib').join(',');
 ok(S('stars-celestial-alignment')==='burn,lasting','Celestial Alignment: Destroyed + Lasting ('+S('stars-celestial-alignment')+')');
 ok(S('stone-stone-roads')==='burn','Stone Roads: Destroyed');
 ok(S('forge-delver-s-anvil')==='burn,lasting','Delver\'s Anvil: Destroyed + Lasting');
-ok(S('illusion-stunt-double')==='secret'&&S('illusion-sleight-of-hand')==='secret'&&S('stone-unyielding')==='secret','Stunt Double, Sleight of Hand, Unyielding: Secret');
+ok(S('illusion-stunt-double')==='secret'&&S('illusion-sleight-of-hand')==='secret'&&S('stone-unyielding')==='surprise','Stunt Double, Sleight of Hand: Secret; Unyielding: Surprise');
 ok(S('momentum-bullet-time')==='secret','Bullet Time: Secret');
-ok(S('fate-counterspell')==='reaction'&&S('stars-counterspell')==='reaction','both Counterspells: Reaction');
-ok(S('nature-sinkhole')==='secret,trap','a hidden trap: Secret + Trap ('+S('nature-sinkhole')+')');
+ok(S('fate-counterspell')==='surprise,reaction'&&S('stars-counterspell')==='surprise,reaction','both Counterspells: Surprise + Reaction');
+ok(S('nature-sinkhole')==='surprise,trap','a trap: Surprise + Trap ('+S('nature-sinkhole')+')');
 ok(S('forge-masterwork-plate')==='attach'&&S('forge-berserker-greaves')==='attach'&&S('forge-war-standard')==='attach'&&S('forge-champion-s-crown')==='attach','attach cards: Attach');
 ok(S('stars-stargazing')==='lasting'&&S('forge-tempering')==='lasting','Stargazing and Tempering: Lasting');
 ok(S('blood-offering')==='','an ordinary card has no seal');
 // created cards: the bonus slot adds Bonus + Destroyed to whatever sits there
-ok(S('nature-sinkhole','th')==='secret,trap,bonus,burn','a trap in the bonus slot also gets Bonus + Destroyed ('+S('nature-sinkhole','th')+')');
+ok(S('nature-sinkhole','th')==='surprise,trap,bonus,burn','a trap in the bonus slot also gets Bonus + Destroyed ('+S('nature-sinkhole','th')+')');
 ok(S('forge-masterwork-plate','th')==='attach,bonus,burn','an attach card made by Commission/Anvil: Attach + Bonus + Destroyed');
 ok(S('blood-offering','th')==='bonus,burn','any ordinary card in the bonus slot gets Bonus + Destroyed');
 // the text cannot change a seal
@@ -34,7 +34,7 @@ ok(T('forge-delver-s-anvil')==='For the rest of the game, each dungeon you clear
 ok(T('nature-scavenge')==='Add 1 random trap card to your hand (it can come from any deck)','Scavenge text: '+T('nature-scavenge'));
 ok(T('forge-commission')==='Take an attach card from your deck (or discard pile)','Commission text: '+T('forge-commission'));
 ok(!/hand size/i.test(T('stars-counterspell'))&&/gain a copy/.test(T('stars-counterspell')),'Retrograde (Counterspell) no longer explains the free slot: '+T('stars-counterspell').slice(0,90));
-ok(/rest of the game/.test(T('stars-stargazing'))&&/hidden trap/.test(T('nature-sinkhole')),'what a card DOES stays in its text (lasting wording, "hidden trap")');
+ok(/rest of the game/.test(T('stars-stargazing'))&&/Place a trap that deals 2 hits/.test(T('nature-sinkhole')),'what a card DOES stays in its text (lasting wording, "Place a trap that deals 2 hits")');
 ok(lib.cards.every(c=>!/is destroyed (when played|after use)|doesn[’']t count towards your hand size/i.test(c.text)||c.id==='stars-celestial-alignment'),'no remaining "destroyed"/"hand size" seal wording anywhere');
 // ---------- old saved libraries
 // saved libraries: unedited old wording is upgraded, a text the player edited is kept
@@ -61,7 +61,7 @@ api.openFx(0,'stone-stone-roads','');
 // (stone roads needs no target, so open a card that does)
 G().cards.hand[1]=['illusion-doppelgangers'];G().cards.hand[1].unshift('illusion-stunt-double');
 api.openFx(0,'illusion-stunt-double','');
-ok(!!d.querySelector('#cd-fx .seal-secret'),'the card box shows the Secret seal');
+ok(!!d.querySelector('#cd-fx .seal-secret'),'the card box shows the Secret seal (Stunt Double)');
 // ---------- unit badges on every list
 const L=n=>!C[n].sea&&!C[n].dungeon&&!G().units.some(u=>u.at===n);const X=C.map((c,i)=>i).filter(L)[0];
 const add=(def,extra)=>{const u=Object.assign({id:G().nid++,def,owner:1,at:X,hp:def==='foot'?1:3,left:3},extra||{});G().units.push(u);return u};

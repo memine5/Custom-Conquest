@@ -227,6 +227,7 @@ function cargoPanel() {
     P = document.getElementById("cargopick"),
     sp = UI && UI.screen === "game" ? cargoSplit() : null;
   if (!sp || !mw) {
+    CARGOHOLD = null;
     if (P) P.hidden = true;
     return;
   }
@@ -244,7 +245,10 @@ function cargoPanel() {
         return u.id + ":" + u.on;
       })
       .join(",");
-  if (CARGOSEL.sig !== sig) CARGOSEL = { sig: sig, want: cargoWantDefault(sp) };
+  if (CARGOSEL.sig !== sig) {
+    CARGOSEL = { sig: sig, want: cargoWantDefault(sp) };
+    CARGOHOLD = null;
+  }
   if (!P) {
     P = document.createElement("div");
     P.id = "cargopick";
@@ -273,6 +277,9 @@ function cargoPanel() {
     ticked = sp.pas.filter(function (u) {
       return CARGOSEL.want[u.id];
     }).length;
+  if (CARGOHOLD && sp.sel.length && (cells[CARGOHOLD.to] || {}).name) {
+    P.appendChild(mk("p", "Moving to " + cells[CARGOHOLD.to].name + ".", "hint"));
+  }
   P.appendChild(
     mk(
       "p",
@@ -282,34 +289,67 @@ function cargoPanel() {
       "hint",
     ),
   );
+  if (CARGOHOLD) {
+    var row = mk("div", null, "cprow"),
+      go = mk("button", "Move here", "pri");
+    go.type = "button";
+    go.disabled = typeof pl === "string";
+    go.addEventListener("click", function () {
+      cargoGo(CARGOHOLD);
+    });
+    var cn = mk("button", "Cancel");
+    cn.type = "button";
+    cn.addEventListener("click", function () {
+      CARGOHOLD = null;
+      cargoPanel();
+    });
+    row.appendChild(go);
+    row.appendChild(cn);
+    P.appendChild(row);
+  }
   P.hidden = false;
 }
-/* before the move: seat the ticked passengers on the selected ships */
-(function () {
-  var mt0 = moveTo;
-  moveTo = function (n) {
-    try {
-      var sp = cargoSplit();
-      if (sp && CARGOSEL.sig) {
-        var pl = cargoPlanFor(sp, CARGOSEL.want);
-        if (typeof pl === "string") {
-          bmsg = pl;
-          render();
-          return;
-        }
-        if (pl.length) {
-          var e = perform({ a: "reseat", moves: pl });
-          if (e) {
-            bmsg = e;
-            render();
-            return;
-          }
-        }
+/* a split move waits for your choice: the drop / click is remembered (CARGOHOLD) and the tick-box panel gets
+   "Move here" and "Cancel"; nothing moves until you press Move here */
+var CARGOHOLD = null,
+  mt0 = moveTo;
+function cargoGo(h) {
+  var sp = cargoSplit();
+  if (sp) {
+    var pl = cargoPlanFor(sp, CARGOSEL.want);
+    if (typeof pl === "string") {
+      bmsg = pl;
+      render();
+      return;
+    }
+    if (pl.length) {
+      var e = perform({ a: "reseat", moves: pl });
+      if (e) {
+        bmsg = e;
+        render();
+        return;
       }
-    } catch (x) {}
+    }
+  }
+  CARGOHOLD = null;
+  MVVIA = h.via;
+  mt0.apply(null, h.args);
+}
+moveTo = function (n) {
+  var sp = null;
+  try {
+    sp = cargoSplit();
+  } catch (x) {}
+  if (!sp) {
+    CARGOHOLD = null;
     return mt0.apply(this, arguments);
-  };
-})();
+  }
+  /* a split: remember where to, keep the menu open */
+  CARGOHOLD = { to: n, args: Array.prototype.slice.call(arguments), via: MVVIA };
+  MVVIA = null;
+  bmsg = "Choose who sails along, then press Move here.";
+  render();
+};
 (function () {
   var a0 = applyIntent;
   applyIntent = function (from, it) {

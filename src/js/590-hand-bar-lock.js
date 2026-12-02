@@ -74,7 +74,8 @@ function handLock() {
         d = mk("div", null, "hcard");
       d.appendChild(mk("b", c.name));
       d.appendChild(mk("span", (c.phase || "Any") + " phase" + (dd ? " · " + dd.name : ""), "hph"));
-      d.appendChild(mk("span", c.text, "ht"));
+      d.title = c.text;
+      d.appendChild(mk("span", cardBlurb(c.id, c.text), "ht"));
       var fq = cardFlav(c);
       if (fq) d.appendChild(mk("span", "“" + fq + "”", "hq"));
       var row = mk("div", null, "hb");

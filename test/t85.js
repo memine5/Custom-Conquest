@@ -35,10 +35,6 @@ const fd=w.RealmRoster().find(x=>x.id==='fighter');
 const q=api.batchQuote(fd,1,10);
 ok(q.n*fd.cost===q.gold&&q.n<=10,'10x quote: '+JSON.stringify(q));
 G().gold[1]=7;const q2=api.batchQuote(fd,1,10);ok(q2.n===Math.floor(7/fd.cost)&&q2.gold<=7,'only what you can afford is quoted: '+JSON.stringify(q2));
-// ---- card text fit
-const dv=d.createElement('div');dv.className='hcard';const sp=d.createElement('span');sp.className='ht';sp.textContent='x'.repeat(240);dv.appendChild(sp);d.body.appendChild(dv);api.fitCardText();
-ok(sp.classList.contains('tf3'),'very long card text gets the smallest font class');
-sp.textContent='short';api.fitCardText();ok(!/tf/.test(sp.className),'short text keeps the normal font');
 // ---- kingdom picked from the space you click (Land Swap)
 G().units=G().units.filter(x=>x.owner===9||x.def==='castle');
 const lands=cells.map((c,i)=>i).filter(n=>free(n));const A=lands[0],B=lands[1],B2=lands[2];

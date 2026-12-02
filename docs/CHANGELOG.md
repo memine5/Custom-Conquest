@@ -3,6 +3,12 @@
 ## Earlier (see docs/GAME-DESIGN.md)
 Map generator, biomes/heartlands, dungeons, units + elites + keywords, sandbox, online P2P, all event decks (Blood, Greed, Nature, Momentum, Fate, Plague, Stars, Stone, Forge, Illusion), Treasure deck, animations, codex previews, capital art evolutions.
 
+## Card wording + surprise + split pause (branch more-polish)
+- `CARDSHORT` (src/js/820-card-short.js): 30 long cards show a ~100-char version on cards (full text in codex/tooltip); font-fit module removed.
+- Glossary words keep the surrounding font (bold only).
+- `surprise` seal for Counterspells, Unyielding and traps (replaces Secret there); card text cleanup in `SEALCLEAN`.
+- Ship split: drop/click is held (`CARGOHOLD`) until "Move here"; Cancel drops it.
+
 ## Polish batch (branch more-polish)
 1. Captured spaces: thicker faction edge (`OWNW`) + bright inner ring (`ownRing`).
 2. Ready nudge (src/js/780-ready-nudge.js): banner + chime when everyone else is locked in and you aren't (online).

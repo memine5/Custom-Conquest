@@ -12,7 +12,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 220 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 241 | Movement glide | glideFor |
-| `150-battle-camera.js` | 3804 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 3805 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 362 | Win conditions |  |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
@@ -25,7 +25,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `250-nature-deck-traps.js` | 623 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 488 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 301 | Premonition window |  |
-| `280-plague-deck.js` | 2219 | Plague deck effects |  |
+| `280-plague-deck.js` | 2224 | Plague deck effects |  |
 | `290-visual-polish-diff.js` | 574 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
@@ -56,7 +56,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `560-map-art.js` | 487 | map art: terrain detail, coast rings, waves, paper texture, compass, frame | renderLobby, render |
 | `570-capital-art-v2.js` | 3072 | capital city art v2 (shared with the evolution preview page) | drawTokens, render, commit |
 | `580-pings.js` | 105 | pings: double-click the map to drop a marker everyone sees |  |
-| `590-hand-bar-lock.js` | 205 | hand bar: lock to the tallest card in your deck | renderHandBar, drawCardAnim, hbSmooth |
+| `590-hand-bar-lock.js` | 206 | hand bar: lock to the tallest card in your deck | renderHandBar, drawCardAnim, hbSmooth |
 | `600-dungeon-cooldown.js` | 109 | dungeon cooldown + guardian counts | snapshot, render |
 | `610-batch-select.js` | 113 | 1x / 10x / 100x batch selection | renderBuy, applyIntent |
 | `620-lockin-spent-move.js` | 48 | lock-in + spent movement indicators | drawTokens |
@@ -72,11 +72,12 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `720-masters-order.js` | 120 | Master's Order: pick 1 of the top 5 Treasures | applyIntent, snapshot, pickBar |
 | `730-online-popups.js` | 118 | online popups: "choose your kingdom" for players joining a running game, and the "a player lost connection, waiting for them" notice |  |
 | `740-unit-pick.js` | 277 | unit pick list for the card box: rows with icon, HP and badges (copies, attachments, disguises...), grouped by space, and picking a unit by clicking it on the map | tokClick, drawTokens |
-| `750-card-seals.js` | 131 | card seals: small stamps on cards that work differently from normal. The seals come from the game's own rules (the lists below and where the card sits), never from reading the card text, so editing a card's text can't change them. | renderHandBar, loadLib |
+| `750-card-seals.js` | 141 | card seals: small stamps on cards that work differently from normal. The seals come from the game's own rules (the lists below and where the card sits), never from reading the card text, so editing a card's text can't change them. | renderHandBar, loadLib |
 | `760-declared-battles.js` | 104 | Declared battles | render |
 | `770-token-keywords.js` | 143 | Keyword icons | drawTokens |
 | `780-ready-nudge.js` | 71 | "Everyone's ready, waiting for you" popup + chime (online only) | render |
-| `785-card-text-fit.js` | 30 | Card descriptions are shown in full; the longer the text, the smaller the font |  |
-| `790-cargo-box.js` | 366 | Cargo box | drawTokens, moveTo, applyIntent, render |
+| `820-card-short.js` | 53 | shorter wording for long card descriptions |  |
+| `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 165 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
+| `810-changelog.js` | 134 | Changelog tab in the Codex | helpShow |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |
