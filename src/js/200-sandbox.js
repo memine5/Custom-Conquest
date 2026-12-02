@@ -383,6 +383,14 @@ function startLobby() {
     }
   if (L.set && L.set.expand) expandHomelands(G.off);
   giveArmy(L.set && L.set.army, L.set && L.set.spread);
+  G.cardset = {
+    eh: L.set && L.set.eh != null ? +L.set.eh : 5,
+    th: L.set && L.set.th != null ? +L.set.th : 3,
+    ed: L.set && L.set.ed != null ? +L.set.ed : 1,
+    td: L.set && L.set.td != null ? +L.set.td : 1,
+    so: L.set && L.set.so != null ? +L.set.so : 2,
+    bf: !(L.set && L.set.bf === false),
+  };
   if (L.set && L.set.gold != null) {
     var sg0 = Math.max(0, Math.min(999, +L.set.gold || 0));
     for (var kg = 1; kg <= 4; kg++) if (!G.off[kg]) G.gold[kg] = sg0;
@@ -728,7 +736,7 @@ function codexDraw(B) {
   body.appendChild(
     mk(
       "p",
-      "Treasure cards come from one shared deck: during the Draw phase, if your event card hand is already full you draw a Treasure instead (or win them from dungeons with the Dungeon treasure modifier). They work for as long as you hold them, and can be sold for 5g. You can hold 4 at a time, or 8 with No deck.",
+      "Treasure cards come from one shared deck: during the Draw phase, if your event card hand is already full you draw a Treasure instead (or win them from dungeons with the Dungeon treasure modifier). They work for as long as you hold them, and can be sold for 5g. The host sets how many you can hold (3 by default, double with No deck).",
       "hint",
     ),
   );

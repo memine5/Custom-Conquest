@@ -2,7 +2,7 @@
 const fs=require('fs');
 const [,, inp, outp, ...extra]=process.argv;
 const clips=Object.assign({},JSON.parse(fs.readFileSync(inp,'utf8')),...extra.map(f=>JSON.parse(fs.readFileSync(f,'utf8'))));
-const order=['battle','discard','surge','roads','town','regions'];
+const order=Object.keys(clips);
 const data=order.filter(k=>clips[k]).map(k=>{const c=clips[k],th=c.frames.length>40?2:1;return{title:c.title,text:c.text,ms:c.ms*th,frames:c.frames.filter((_,i)=>i%th===0)}});
 const html=`<title>Recent Changes Reel</title>
 <meta name="claude:viewport-fit-sides" content="cover">

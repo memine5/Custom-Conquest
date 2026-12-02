@@ -55,6 +55,9 @@ var CHANGELOG = [
       [
         "rules",
         [
+          "New card options in the lobby (Starting treasury & cards): event hand size (default 5), Treasure hand size (default 3), event and Treasure cards drawn per turn (default 1 each) and how many event cards you start with (default 2). A switch (on by default) always puts your deck\u2019s permanent buff card in your opening hand on top of those.",
+          "There is no limit on discarding any more: discard as many cards as you like.",
+          "Celestial Alignment permanently raises your event hand size by 1.",
           "Dungeon artifacts: you can't gain one while you have an elite, and never hold more than one.",
           "Seven-League Boots only work on units with a base move below 3.",
           "Strength in Numbers gives at most 10 extra dice per kingdom in a battle.",

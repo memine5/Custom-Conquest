@@ -961,9 +961,6 @@ function doDiscard(k, i) {
     c = id && cardById(id);
   if (!c) return "That card isn\u2019t in your hand.";
   if (!G.ph && !sbFree()) return "You can discard once the game has started.";
-  C.dsc = C.dsc || [0, 0, 0, 0, 0];
-  if (C.dsc[k] === G.turn && !sbFree()) return "You have already discarded a card this round.";
-  C.dsc[k] = G.turn;
   C.hand[k].splice(i, 1);
   C.disc[k].push(id);
   log(F[k].name + " discards " + c.name + ".");
@@ -1512,18 +1509,15 @@ function renderHandBar() {
       if (cardFlav(c)) cdr.parentNode.title = c.text + "\n\n\u201c" + cardFlav(c) + "\u201d";
     } catch (e) {}
     var cpm = !!(C.cp && C.cp[k]),
-      dsd = C.dsc && C.dsc[k] === G.turn && !sbFree(),
-      dok = cpm || ((!!G.ph || sbFree()) && !dsd),
+      dok = cpm || !!G.ph || sbFree(),
       db = mk("button", "Discard");
     db.type = "button";
     db.disabled = !dok;
     db.title = cpm
       ? ((C.cpn && C.cpn[k]) || "Discard") + ": discard this card"
       : dok
-        ? "Discard this card (once per round, any phase)"
-        : dsd
-          ? "You already discarded a card this round"
-          : "Discard once the game has started";
+        ? "Discard this card (any phase)"
+        : "Discard once the game has started";
     if (cpm) {
       db.classList.add("cpdb");
       cdr.parentNode.classList.add("cpsel");

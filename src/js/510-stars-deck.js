@@ -87,7 +87,7 @@ BC.stars = [
     1,
     "Any",
     "Celestial Alignment",
-    "Your event hand size becomes 6 for the rest of the game. This card is destroyed when played",
+    "Permanently increase your event hand size by 1. This card is destroyed when played",
   ],
 ];
 BUILTIN_LIB = builtinLib();
@@ -504,7 +504,7 @@ function sPlayBlock(k, id, src) {
   var hm = hmax;
   hmax = function (k) {
     var v = hm(k);
-    if (G && !G.sandbox && G.cards && G.cards.hs && G.cards.hs[k]) v = Math.max(v, v - HANDMAX + 6);
+    if (G && !G.sandbox && G.cards && G.cards.hs && G.cards.hs[k]) v += 1;
     return v;
   };
 })();
@@ -1099,9 +1099,9 @@ FXSPEC["stars-stardust"] = [];
 FX["stars-celestial-alignment"] = function (k, p) {
   var C = ensureCards();
   C.hs = C.hs || [0, 0, 0, 0, 0];
-  if (C.hs[k]) return "Your hand size is already 6.";
+  if (C.hs[k]) return "Your hand size is already increased.";
   C.hs[k] = 1;
-  log(F[k].name + "’s stars align: their event hand size is now 6. The card is destroyed.");
+  log(F[k].name + "’s stars align: their event hand size is up by 1. The card is destroyed.");
   return "";
 };
 FXSPEC["stars-celestial-alignment"] = [];
