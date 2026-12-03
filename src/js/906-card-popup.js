@@ -56,6 +56,8 @@
     var P = menu(),
       X = document.getElementById("cd-fx");
     if (!P || !X) return;
+    /* the card box is as tall as the hand it covers */
+    if (X && !X.hidden) X.style.minHeight = X.classList.contains("fxcompact") ? "0" : bottomBarOff() + "px";
     var crd = X.querySelector(".crd");
     var unitCard = !!(fxSt && fxSt.ukind && fxSt.cands && fxSt.cands.length);
     if (!fxSt || !crd || (fxSt.pick && !unitCard)) {

@@ -1000,17 +1000,28 @@ function arPickMark() {
     if (!bar) return;
     if (ARN && !bar.hidden) {
       try {
-        var r = ARN.root.getBoundingClientRect();
+        /* the bar slides down over the arena's title strip and covers it exactly */
+        var r = ARN.root.getBoundingClientRect(),
+          hd = ARN.root.querySelector(".arhd"),
+          hh = hd ? hd.getBoundingClientRect().height : 32;
         bar.classList.add("inarena");
-        bar.style.left = (r.left + r.width / 2).toFixed(0) + "px";
-        bar.style.maxWidth = Math.max(240, r.width - 16).toFixed(0) + "px";
-        bar.style.top = (r.top + 4).toFixed(0) + "px";
+        bar.style.left = r.left.toFixed(0) + "px";
+        bar.style.width = r.width.toFixed(0) + "px";
+        bar.style.maxWidth = "none";
+        bar.style.height = hh.toFixed(0) + "px";
+        bar.style.top = r.top.toFixed(0) + "px";
         /* the page can shift fixed boxes (a transformed ancestor): measure where it really landed and correct */
-        var q = bar.getBoundingClientRect();
-        bar.style.left = (parseFloat(bar.style.left) + (r.left + r.width / 2 - (q.left + q.width / 2))).toFixed(0) + "px";
-        bar.style.top = (parseFloat(bar.style.top) + (r.top + 4 - q.top)).toFixed(0) + "px";
+        var q = bar.getBoundingClientRect(),
+          tm = (getComputedStyle(bar).transform || "").match(/matrix\(([^)]+)\)/),
+          ty = tm ? parseFloat(tm[1].split(",")[5]) || 0 : 0,
+          tx = tm ? parseFloat(tm[1].split(",")[4]) || 0 : 0;
+        bar.style.left = (parseFloat(bar.style.left) + (r.left - (q.left - tx))).toFixed(0) + "px";
+        bar.style.top = (parseFloat(bar.style.top) + (r.top - (q.top - ty))).toFixed(0) + "px";
       } catch (e) {}
-    } else bar.classList.remove("inarena");
+    } else {
+      bar.classList.remove("inarena");
+      bar.style.height = bar.style.width = "";
+    }
   };
   var dt1 = drawTokens;
   drawTokens = function () {

@@ -44,7 +44,7 @@ var CHANGELOG = [
           "Battles play in a themed arena in the middle of the map: units glide in from their space, and dice and hits play inside it.",
           "The round menu (Fight on, Retreat, Reinforce) sits in the arena; choosing Retreat or Reinforce closes the arena for you and zooms the map.",
           "A retreat shows its roll in the arena: both d20 rolls with the Move modifiers, the guardian die or Rapid Retreat, and the result.",
-          "The round menu and the battle summary are bars that slide up from just above your hand without resizing the map; the summary shows for 3 seconds.",
+          "The battle summary is a bar that slides up from just above your hand and shows for 3 seconds; the Fight on menu slides down over the arena title, covering it exactly.",
           "Dice stay on their own side of the arena and face off, each group\u2019s token toward the middle with its dice behind it; a successful retreat sends the units running off their side.",
           "Card effects land on the right units in the arena, and card unit and space choices can be made by clicking arena units.",
           "Hit targets are picked in the arena, unit icons show on arena units, reinforcements walk in, and card effects play inside an open arena.",
@@ -56,6 +56,7 @@ var CHANGELOG = [
       [
         "cards",
         [
+          "The card box covers your hand instead of sitting under it, and card, battle, unit and space popups are smaller so the screen stays clearer.",
           "Card choices (unit lists, types, amounts) open in a popup next to the space instead of the bottom box; on phones it is a bottom sheet.",
           "Picking a space for a card: valid spaces pulse and the rest dim, a banner shows the step with Cancel, and Esc cancels.",
           "Hover or click an invalid space to see why it can\u2019t be picked; picked spaces are numbered.",

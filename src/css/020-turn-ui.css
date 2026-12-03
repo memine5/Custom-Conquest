@@ -249,12 +249,12 @@ body.fxpick .cell.fxok .f{animation:fxpulse 1.3s ease-in-out infinite}
 .arena .arhp{font-size:10px;font-weight:800;fill:#ffb3b3;stroke:#1a0505;stroke-width:2.5px;paint-order:stroke;pointer-events:none;font-family:system-ui,sans-serif}
 .arena .arboom{font-size:18px;font-weight:900;fill:#ff6b6b;stroke:#1a0505;stroke-width:3px;paint-order:stroke;font-family:system-ui,sans-serif}
 body.inarena #rndbar{display:none!important}
-#rwbar.inarena{transform:translateX(-50%);z-index:98}
+#rwbar.inarena{transform:none;z-index:98}
 @media(max-width:820px){.arena{width:98%}}
 
 /* round menu slides down over the arena's title strip; summary slides up from the bottom of the map */
-#rwbar.inarena{animation:rwDown .35s cubic-bezier(.2,.9,.3,1) both}
-@keyframes rwDown{from{opacity:0;margin-top:-46px}to{opacity:1;margin-top:0}}
+#rwbar.inarena{animation:rwSlide .35s cubic-bezier(.2,.9,.3,1) both}
+@keyframes rwDown{from{opacity:0;margin-top:-46px}to{opacity:1;margin-top:0}}@keyframes rwSlide{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}
 #bsum{left:0;right:0;top:auto;bottom:0;width:auto;transform:none;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px 6px;border-left:0;border-right:0;border-bottom:0;box-shadow:0 -8px 24px rgba(0,0,0,.55);cursor:default}
 #bsum .bst{font-size:.9rem;text-align:left}#bsum .bsr{font-size:.95rem;text-align:left}#bsum .bsn{text-align:left}
 #bsum .bsl{flex-direction:row;flex-wrap:wrap;gap:6px;margin:0;flex:1 1 260px}
@@ -275,5 +275,23 @@ body.inarena #rndbar{display:none!important}
 #fxmenu[hidden]{display:none}#fxmenu .upall{display:none}
 #fxmenu.sheet{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:50vh;border-radius:12px 12px 0 0;z-index:60}
 
-#rwbar.botbar{position:absolute;left:0;right:0;top:auto;transform:none;max-width:none;border-radius:10px 10px 0 0;border-width:2px 0 0;z-index:98;animation:bsUp .4s cubic-bezier(.2,.9,.3,1) both}
 #arena .arfx{cursor:pointer;animation:arPk 1s ease-in-out infinite}#arena .arfx circle:first-of-type{stroke:#7fd1ff;stroke-width:3.5}#arena .arfxno{opacity:.45}
+/* Fight on bar: one compact row exactly as tall as the arena title it covers */
+#rwbar.inarena{display:flex;align-items:center;justify-content:center;gap:10px;padding:0 10px;border-radius:0;border-width:0 0 2px;box-sizing:border-box;overflow-x:auto;overflow-y:hidden;white-space:nowrap;font-size:.85rem}
+#rwbar.inarena>b{display:inline;margin:0;font-size:.85rem}#rwbar.inarena .rwr{margin:0;flex-wrap:nowrap;gap:6px}
+#rwbar.inarena button{padding:1px 9px;min-height:0;font-size:.8rem;line-height:1.5}#rwbar.inarena .rww{font-size:.78rem}
+/* the card box covers the hand instead of sitting under it */
+#cd-fx.fxpop{position:absolute;left:0;right:0;bottom:0;width:auto;z-index:30;max-height:55%;animation:bsUp .3s cubic-bezier(.2,.9,.3,1) both;box-shadow:0 -6px 22px rgba(0,0,0,.55)}
+#cd-fx.fxpop[hidden]{display:none}
+#cd-fx.fxcompact{min-height:0!important}
+/* smaller popups */
+#fxmenu{width:min(230px,calc(100% - 12px));max-height:40%;padding:6px 8px;font-size:12px}
+#fxmenu .uprow{padding:3px 6px;font-size:12px;min-height:0}#fxmenu button{min-height:28px;font-size:12px}#fxmenu label{margin:2px 8px 2px 0}
+.fxconf{max-width:min(210px,calc(100% - 12px));padding:6px 8px;font-size:12px}.fxconf .fxcr button{min-height:28px}
+#rtpop{width:min(300px,calc(100% - 32px));padding:8px 12px 6px;gap:5px}#rtpop .bst{font-size:.9rem}#rtpop .bsr{font-size:.88rem}#rtpop .bsn{font-size:.78rem}
+#hidpop{padding:8px 18px;max-width:min(300px,80%)}#hidpop .apic{font-size:1.6rem}#hidpop b{font-size:1rem}#hidpop small{font-size:.8rem}
+#dmgcam{width:min(250px,38vw)}#dmgcam svg{aspect-ratio:16/8}#dmgcam .dchd{padding:3px 8px;font-size:.78rem}#dmgcam .dcd{padding:3px 8px;font-size:.74rem}
+#awaypop>div{padding:5px 10px;font-size:12px;border-width:1px}
+#bsum .bsrow{padding:3px 7px}#bsum .bsx{font-size:.78rem}
+.upop{width:min(240px,calc(100% - 16px));max-height:min(60%,300px);padding:5px 8px 6px;font-size:.88em}
+@media(max-width:820px){.upop{width:auto;max-height:40dvh}}
