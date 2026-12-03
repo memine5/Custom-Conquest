@@ -2352,7 +2352,7 @@ function illusionPers(L, W, f) {
     var pr = key.split("|");
     W("ilmo|" + key, function () {
       var c = grpCenter(+pr[0], +pr[1]);
-      return c ? emojiBadge(L, c[0] + 16, c[1] - 20, "🪄") : null;
+      return c ? emojiBadge(L, c[0] + 16, c[1] - 20, "🌀") : null;
     });
   });
 }

@@ -7,7 +7,7 @@ var SCHOOLS = {
   },
   div: { i: "🔮", n: "Divination", t: "Gain +5g income and draw 1 extra Event card each Draw phase." },
   evo: { i: "⚡", n: "Evocation", t: "It rolls 4d20 and has Powerful attack." },
-  enc: { i: "🪄", n: "Enchantment", t: "It gets +1 move, Flying and Storm surge (1d20)." },
+  enc: { i: "🌀", n: "Enchantment", t: "It gets +1 move, Flying and Storm surge (1d20)." },
   abj: {
     i: "🛡️",
     n: "Abjuration",
