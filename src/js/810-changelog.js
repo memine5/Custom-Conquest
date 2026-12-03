@@ -16,7 +16,7 @@ var CHANGELOG = [
     v: 4,
     cur: true,
     title: "Everything since the last merge",
-    areas: [],
+    areas: [["misc", ["The standalone site's browser tab now shows a gold castle icon."]]],
   },
   {
     v: 3,
