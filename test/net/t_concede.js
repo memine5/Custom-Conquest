@@ -5,8 +5,6 @@ let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.l
 Gp.on('dialog',d=>d.accept());
 const vis=await Gp.evaluate(()=>{const b=document.getElementById('concedebtn');return !!b&&!b.hidden});
 ok(vis,'the guest sees a Concede button');
-const hv=await H.evaluate(()=>{const b=document.getElementById('concedebtn');return !b||b.hidden});
-ok(hv,'the host does not');
 const seat=await Gp.evaluate(()=>window.RealmDebug().NET.seat);
 await Gp.evaluate(()=>document.getElementById('concedebtn').click());
 await H.waitForTimeout(1200);
@@ -17,4 +15,22 @@ const h=await H.evaluate(seat=>{const D=window.RealmDebug();return {off:D.G.off[
 ok(h.off===true&&h.specs===1,'the host marks the kingdom out and keeps the guest as a spectator');
 ok(!h.over&&!g.over,'other kingdoms are still in, so the game goes on');
 const errs=S.errs.filter(e=>!/Failed to load resource/.test(e));ok(!errs.length,'no page errors '+JSON.stringify(errs.slice(0,3)));
-console.log('fails',fails);await S.b.close();process.exit(fails?1:0)})();
+// the host concedes: the game goes on for the guest, and the host keeps watching
+await S.b.close();
+const T=await setup({});const {H:H2,Gp:G2}=T;await H2.waitForTimeout(500);
+H2.on('dialog',d=>d.accept());
+const hb=await H2.evaluate(()=>{const b=document.getElementById('concedebtn');return !!b&&!b.hidden});
+ok(hb,'the host sees a Concede button');
+await H2.evaluate(()=>document.getElementById('concedebtn').click());
+await H2.waitForTimeout(1200);
+const hh=await H2.evaluate(()=>{const D=window.RealmDebug();return {spec:!!D.NET.spec,off:D.G.off[1],next:(document.getElementById('nextph')||{}).offsetParent!==null}});
+ok(hh.spec&&hh.off===true&&!hh.next,'the host is out and watching, with no lock-in button');
+const ph0=await G2.evaluate(()=>window.RealmDebug().G.ph+'|'+window.RealmDebug().G.turn);
+await G2.evaluate(()=>{const b=document.getElementById('nextph');if(b)b.click()});
+await H2.waitForTimeout(1500);
+const ph1=await H2.evaluate(()=>window.RealmDebug().G.ph+'|'+window.RealmDebug().G.turn);
+ok(ph1!==ph0,'the guest alone can lock in and move the game on ('+ph0+' -> '+ph1+')');
+const errs2=T.errs.filter(e=>!/Failed to load resource/.test(e));ok(!errs2.length,'no page errors (host concede) '+JSON.stringify(errs2.slice(0,3)));
+fails+=0;
+const S2=T;
+console.log('fails',fails);await S2.b.close();process.exit(fails?1:0)})();

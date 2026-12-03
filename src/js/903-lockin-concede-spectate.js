@@ -50,7 +50,6 @@ function doAutoLock(k, on) {
 function doConcede(k) {
   if (!multi()) return "Conceding is for online games.";
   if (!(k >= 1 && k <= 4) || isOff(k)) return "";
-  if (k === 1) return "The host can’t concede, because the game runs on their computer.";
   G.off = G.off || [0, false, false, false, false];
   G.off[k] = true;
   G.units.forEach(function (u) {
@@ -79,17 +78,22 @@ function doConcede(k) {
       } catch (e) {}
   });
   log(F[k].name + " concedes. Their units stay behind as neutral guards.");
-  var c = NET.conns && NET.conns[k],
-    nm = (NET.seats[k] && NET.seats[k].n) || "";
-  NET.conns[k] = null;
-  NET.seats[k] = null;
-  if (NET.away && NET.away[k]) {
-    clearTimeout(NET.away[k].t);
-    delete NET.away[k];
-  }
-  if (c) {
-    c.__seat = 0;
-    hostSpec(c, nm);
+  if (k === 1) {
+    /* the host keeps hosting (the game runs on their computer) and watches like any spectator */
+    NET.spec = true;
+  } else {
+    var c = NET.conns && NET.conns[k],
+      nm = (NET.seats[k] && NET.seats[k].n) || "";
+    NET.conns[k] = null;
+    NET.seats[k] = null;
+    if (NET.away && NET.away[k]) {
+      clearTimeout(NET.away[k].t);
+      delete NET.away[k];
+    }
+    if (c) {
+      c.__seat = 0;
+      hostSpec(c, nm);
+    }
   }
   var left = actSeats();
   if (left.length === 1) {
@@ -102,6 +106,20 @@ function doConcede(k) {
   checkReady();
   return "";
 }
+/* a kingdom that is out is never waited on, and a watching host sees the whole map */
+(function () {
+  var hs0 = humanSeats;
+  humanSeats = function () {
+    return hs0.apply(this, arguments).filter(function (k) {
+      return !isOff(k);
+    });
+  };
+  var fg0 = fogged;
+  fogged = function () {
+    if (NET.spec) return false;
+    return fg0.apply(this, arguments);
+  };
+})();
 (function () {
   var a0 = applyIntent;
   applyIntent = function (from, it) {
@@ -265,12 +283,18 @@ function lockUI() {
     cc.textContent = "🏳️ Concede";
     cc.title = "Leave the game: your units stay behind as neutral guards and you keep watching.";
     cc.addEventListener("click", function () {
-      if (window.confirm("Concede? Your kingdom leaves the game, its units stay behind as neutral guards, and you keep watching."))
-        perform({ a: "concede" });
+      var host = NET.role === "host";
+      if (
+        window.confirm(
+          "Concede? Your kingdom leaves the game, its units stay behind as neutral guards, and you keep watching." +
+            (host ? " The game keeps running on this computer, so closing this page ends it for everyone." : ""),
+        )
+      )
+        perform({ a: "concede", as: host ? 1 : NET.seat });
     });
     box.appendChild(cc);
   }
-  if (cc) cc.hidden = !(G && NET.role === "guest" && !NET.spec && !isOff(NET.seat) && !(G.win && G.win.over));
+  if (cc) cc.hidden = !(G && multi() && !NET.spec && !isOff(me) && !(G.win && G.win.over));
 }
 (function () {
   var r0 = render;
@@ -289,6 +313,9 @@ window.RealmLock = function () {
     autoReadyNow: autoReadyNow,
     hostSpec: hostSpec,
     hostSeat: hostSeat,
+    conquest: function () {
+      return conquest();
+    },
     snapshot: snapshot,
     guestMsg: function (m) {
       return guestMsg(m);

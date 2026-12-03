@@ -21,18 +21,18 @@ var CHANGELOG = [
         "rules",
         [
           "Final standings rank by capitals first only when Capital capture is the only win condition.",
-          "Offering an alliance costs 5g, refunded if it is declined, withdrawn or can no longer be answered.",
+          "Offering an alliance costs 10g, refunded if it is declined, withdrawn or can no longer be answered.",
           "A guest can join a lobby into a switched-off kingdom, which switches back on for them.",
         ],
       ],
       [
         "online",
         [
-          "Concede button in the Players card: your units become neutral guards and you keep watching.",
+          "Concede button in the Players card (host too): your units become neutral guards, which hold their land, and you keep watching.",
           "Spectators: join by choice or when the lobby is full; they see the whole map but no hands or hidden things.",
           "An Auto lock-in button next to the lock-in button locks you in at the start of every phase.",
           "The Players card can be collapsed.",
-          "The battle summary lasts a fixed 3 seconds and can't be skipped, so everyone stays in step.",
+          "The battle summary lasts a fixed 2 seconds and can't be skipped, so everyone stays in step.",
         ],
       ],
       [

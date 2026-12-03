@@ -2159,8 +2159,8 @@ function allyBreak(by, o, why) {
   );
   allyAnn(why === "attack" ? "betray" : "break", by, o, by);
 }
-/* an alliance offer costs 5g; it comes back if the offer is declined, withdrawn or can no longer be answered */
-var ALLYCOST = 5;
+/* an alliance offer costs 10g; it comes back if the offer is declined, withdrawn or can no longer be answered */
+var ALLYCOST = 10;
 function allyRefund(r) {
   if (!r || !r.paid || !G.gold) return;
   G.gold[r.f] = (G.gold[r.f] | 0) + r.paid;
@@ -3128,6 +3128,14 @@ function conquest() {
   var cap = 0;
   dungeons();
   cells.forEach(function (c, n) {
+    /* neutral guards (a conceded kingdom's units) hold their space: nobody claims it until they are beaten */
+    if (
+      !c.dungeon &&
+      G.units.some(function (u) {
+        return u.at === n && u.owner === 9 && !u.dead && !u.cd;
+      })
+    )
+      return;
     var o = {};
     G.units.forEach(function (u) {
       if (u.at === n) o[u.owner] = 1;
