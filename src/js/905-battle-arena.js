@@ -270,6 +270,37 @@ function arPlace() {
     ARN.root.style.maxHeight = Math.max(120, mr.height - 8).toFixed(0) + "px";
   } catch (e) {}
 }
+function arShell(at, title, list) {
+  var mw = document.querySelector(".mapwrap");
+  var root = document.createElement("div");
+  root.id = "arena";
+  root.className = "arena";
+  root.innerHTML = '<div class="arhd"><b></b><span class="art"></span><span class="arr"></span></div>';
+  var svg = el("svg", { viewBox: "0 0 " + ARW + " " + ARH, role: "img", "aria-label": "Battle arena" }, root);
+  var df = el("defs", {}, svg),
+    rg = el("radialGradient", { id: "argrad", cx: "50%", cy: "50%", r: "70%" }, df);
+  el("stop", { offset: "55%", "stop-color": "#000", "stop-opacity": 0 }, rg);
+  el("stop", { offset: "100%", "stop-color": "#000", "stop-opacity": 0.55 }, rg);
+  var bgt = el("g", {}, svg),
+    bg2 = el("g", {}, svg),
+    tg = el("g", {}, svg),
+    dg = el("g", { "pointer-events": "none" }, svg),
+    fx = el("g", { "pointer-events": "none" }, svg);
+  mw.appendChild(root);
+  var c = cells[at] || {},
+    t = TER[c.t] || {};
+  root.querySelector("b").textContent = title + (c.name || "the space");
+  root.querySelector(".art").textContent = c.sea ? "Sea" : c.dungeon ? "Dungeon" : t.l || "";
+  ARN = { at: at, root: root, svg: svg, tg: tg, dg: dg, fx: fx, bg2: bg2, tok: {}, side: {}, list: list, play: true, ct: 0, rr: root.querySelector(".arr") };
+  arTheme(bgt, at);
+  arPlace();
+  document.body.classList.add("inarena");
+  if (!reduceMo()) {
+    try {
+      root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" });
+    } catch (e) {}
+  }
+}
 function arenaOpen(b, A, RT) {
   var at = b.at,
     mw = document.querySelector(".mapwrap");
@@ -278,34 +309,7 @@ function arenaOpen(b, A, RT) {
     cont = !!(ARN && ARN.at === at);
   if (ARN && !cont) arenaKill();
   if (!cont) {
-    var root = document.createElement("div");
-    root.id = "arena";
-    root.className = "arena";
-    root.innerHTML = '<div class="arhd"><b></b><span class="art"></span><span class="arr"></span></div>';
-    var svg = el("svg", { viewBox: "0 0 " + ARW + " " + ARH, role: "img", "aria-label": "Battle arena" }, root);
-    var df = el("defs", {}, svg),
-      rg = el("radialGradient", { id: "argrad", cx: "50%", cy: "50%", r: "70%" }, df);
-    el("stop", { offset: "55%", "stop-color": "#000", "stop-opacity": 0 }, rg);
-    el("stop", { offset: "100%", "stop-color": "#000", "stop-opacity": 0.55 }, rg);
-    var bgt = el("g", {}, svg),
-      bg2 = el("g", {}, svg),
-      tg = el("g", {}, svg),
-      dg = el("g", { "pointer-events": "none" }, svg),
-      fx = el("g", { "pointer-events": "none" }, svg);
-    mw.appendChild(root);
-    var c = cells[at] || {},
-      t = TER[c.t] || {};
-    root.querySelector("b").textContent = "⚔️ Battle of " + (c.name || "the space");
-    root.querySelector(".art").textContent = c.sea ? "Sea" : c.dungeon ? "Dungeon" : t.l || "";
-    ARN = { at: at, root: root, svg: svg, tg: tg, dg: dg, fx: fx, bg2: bg2, tok: {}, side: {}, list: list, play: true, ct: 0, rr: root.querySelector(".arr") };
-    arTheme(bgt, at);
-    arPlace();
-    document.body.classList.add("inarena");
-    if (!reduceMo()) {
-      try {
-        root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" });
-      } catch (e) {}
-    }
+    arShell(at, "⚔️ Battle of ", list);
     arBuild(true);
     return false;
   }
@@ -345,37 +349,55 @@ function arRolls(at, rs, nf) {
     }
     grp[k].push(x);
   });
-  var rowH = order.length > 15 ? 22 : order.length > 10 ? 26 : 32,
-    dr = rowH < 30 ? 6 : 7.4,
-    gw = 28 + 6 * (dr * 2 + 3),
-    perRow = Math.max(1, Math.floor((ARW - 20) / gw)),
+  /* each side's dice stay in that side's lane; dice and rows shrink to fit */
+  var nS = 1;
+  Object.keys(ARN.side || {}).forEach(function (o) {
+    nS = Math.max(nS, ARN.side[o] + 1);
+  });
+  var bw = (ARW - 40) / nS,
+    lanes = {},
     boxes = [],
     layer = arEl("g", {}, ARN.dg),
     flip = reduceMo() || nf ? 0 : 750;
-  order.forEach(function (k, gi) {
-    var kp = k.split("|"),
-      r = Math.floor(gi / perRow),
-      cc = gi % perRow,
-      inRow = Math.min(perRow, order.length - r * perRow),
-      x0 = ARW / 2 + (cc - (inRow - 1) / 2) * gw - gw / 2 + 12,
-      y0 = 318 + r * rowH,
-      list = grp[k].slice(0, 6);
-    if (y0 > ARH - 8) return;
-    arEl("circle", { cx: x0, cy: y0, r: 10, fill: F[kp[0]].c, stroke: "#000", "stroke-width": 1 }, layer);
-    var ic = arEl("text", { x: x0, y: y0 + 4, "text-anchor": "middle", style: "font-size:12px" }, layer);
-    ic.textContent = icon({ owner: +kp[0], def: kp[1] });
-    list.forEach(function (rr, i) {
-      var gx = x0 + 18 + i * (dr * 2 + 3),
-        g = arEl("g", {}, layer),
-        sh = dieShape(g, rr.s, gx, y0, dr),
-        t = arEl("text", { x: gx, y: y0 + (rr.s === 4 ? 3.4 : 2.6), "text-anchor": "middle", style: "font-size:" + (rr.s >= 10 ? 7 : 8) + "px;font-weight:700;fill:#e8d6a0;font-family:system-ui,sans-serif" }, g);
-      t.textContent = String(1 + Math.floor(Math.random() * rr.s));
-      boxes.push({ t: t, r: rr, sh: sh, g: g });
+  order.forEach(function (k) {
+    var si = ARN.side[+k.split("|")[0]] || 0;
+    (lanes[si] = lanes[si] || []).push(k);
+  });
+  Object.keys(lanes).forEach(function (si) {
+    var ks = lanes[si],
+      x00 = 20 + si * bw,
+      maxDice = Math.min(6, Math.max.apply(null, ks.map(function (k) { return grp[k].length; }))),
+      dr = Math.max(3.6, Math.min(7.4, (bw - 14 - 26) / Math.max(1, maxDice) / 2 - 1.5)),
+      gw = 26 + maxDice * (dr * 2 + 3) + (ks.some(function (k) { return grp[k].length > 6; }) ? 16 : 0),
+      perRow = Math.max(1, Math.floor((bw - 8) / gw)),
+      nRows = Math.ceil(ks.length / perRow),
+      rowH = Math.max(15, Math.min(32, (ARH - 318 - 6) / Math.max(1, nRows)));
+    if (rowH < 24) dr = Math.min(dr, rowH / 2 - 1.5);
+    ks.forEach(function (k, gi) {
+      var kp = k.split("|"),
+        r = Math.floor(gi / perRow),
+        cc = gi % perRow,
+        inRow = Math.min(perRow, ks.length - r * perRow),
+        x0 = x00 + bw / 2 + (cc - (inRow - 1) / 2) * gw - gw / 2 + 12,
+        y0 = 318 + r * rowH,
+        list = grp[k].slice(0, 6);
+      if (y0 > ARH - 6) return;
+      arEl("circle", { cx: x0, cy: y0, r: Math.min(10, rowH / 2 - 1), fill: F[kp[0]].c, stroke: "#000", "stroke-width": 1 }, layer);
+      var ic = arEl("text", { x: x0, y: y0 + 4, "text-anchor": "middle", style: "font-size:" + (rowH < 24 ? 10 : 12) + "px" }, layer);
+      ic.textContent = icon({ owner: +kp[0], def: kp[1] });
+      list.forEach(function (rr, i) {
+        var gx = x0 + 16 + dr + i * (dr * 2 + 3),
+          g = arEl("g", {}, layer),
+          sh = dieShape(g, rr.s, gx, y0, dr),
+          t = arEl("text", { x: gx, y: y0 + (rr.s === 4 ? 3.4 : 2.6), "text-anchor": "middle", style: "font-size:" + (dr < 6 ? 6 : rr.s >= 10 ? 7 : 8) + "px;font-weight:700;fill:#e8d6a0;font-family:system-ui,sans-serif" }, g);
+        t.textContent = String(1 + Math.floor(Math.random() * rr.s));
+        boxes.push({ t: t, r: rr, sh: sh, g: g });
+      });
+      if (grp[k].length > 6) {
+        var more = arEl("text", { x: x0 + 16 + 6 * (dr * 2 + 3), y: y0 + 3, style: "font-size:9px;fill:#e8d6a0" }, layer);
+        more.textContent = "+" + (grp[k].length - 6);
+      }
     });
-    if (grp[k].length > 6) {
-      var more = arEl("text", { x: x0 + 18 + 6 * (dr * 2 + 3), y: y0 + 3, style: "font-size:9px;fill:#e8d6a0" }, layer);
-      more.textContent = "+" + (grp[k].length - 6);
-    }
   });
   if (!boxes.length) return 0;
   function land() {
@@ -487,6 +509,40 @@ function arHome(T) {
     );
   } catch (e) {}
 }
+/* a successful retreat: the retreating units run off the edge of their side, then the arena fades */
+function arRunOff(R) {
+  if (!ARN) return;
+  var nS = 1;
+  Object.keys(ARN.side || {}).forEach(function (o) {
+    nS = Math.max(nS, ARN.side[o] + 1);
+  });
+  var si = ARN.side[R.o] || 0,
+    dir = si < nS / 2 || nS === 1 ? -1 : 1,
+    ms = 650,
+    any = false;
+  if (!reduceMo())
+    Object.keys(ARN.tok).forEach(function (k) {
+      var T = ARN.tok[k];
+      if (!T || T.e.o !== R.o || !T.g.animate) return;
+      any = true;
+      try {
+        var dx = dir < 0 ? -(T.x + 60) : ARW - T.x + 60;
+        T.g.animate(
+          [
+            { transform: "translate(0,0)", opacity: 1 },
+            { transform: "translate(" + dx * 0.5 + "px,-6px)", opacity: 1, offset: 0.5 },
+            { transform: "translate(" + dx + "px,0)", opacity: 0.4 },
+          ],
+          { duration: ms, easing: "ease-in", fill: "forwards", delay: Math.random() * 120 },
+        );
+      } catch (e) {}
+    });
+  var A = ARN;
+  if (!any) return arenaClose(true);
+  setTimeout(function () {
+    if (ARN === A) arenaClose(true);
+  }, ms + 160);
+}
 function arenaKill() {
   var A = ARN;
   ARN = null;
@@ -580,9 +636,21 @@ function arenaRetreat(b, R, cb) {
       return e;
     };
   word(cx, 318, "🏃 " + me.name + " tries to retreat", "font-size:14px;fill:#f3e6c0;font-weight:800;paint-order:stroke;stroke:#000;stroke-width:3px");
-  var lx = ARW * 0.26,
-    rx = ARW * 0.74,
+  var nS = 1;
+  Object.keys(ARN.side || {}).forEach(function (o) {
+    nS = Math.max(nS, ARN.side[o] + 1);
+  });
+  var laneX = function (o, dflt) {
+    var si = ARN.side && ARN.side[o];
+    return si === undefined ? dflt : 20 + (si + 0.5) * ((ARW - 40) / nS);
+  };
+  var lx = laneX(R.o, ARW * 0.26),
+    rx = laneX((R.eo || [])[0], ARW * 0.74),
     y0 = 358;
+  if (Math.abs(lx - rx) < 80) {
+    lx = ARW * 0.26;
+    rx = ARW * 0.74;
+  }
   var dl = dieShape(L, 20, lx, y0, 22),
     dr = dieShape(L, 20, rx, y0, 22),
     tl = word(lx, y0 + 5, "?", "font-size:15px;font-weight:800;fill:#e8d6a0"),
@@ -619,13 +687,90 @@ function arenaRetreat(b, R, cb) {
           if (R.caught) {
             ARN.play = false;
             arClearDice(false);
-          } else arenaClose(true);
+          } else arRunOff(R);
         }
         cb();
       },
       fast ? 400 : 2200,
     );
   }, flipMs + 100);
+}
+/* ---- castle capture and dungeon rewards play in the arena too ---- */
+function arText(parent, x, y, txt, st) {
+  var t = arEl("text", { x: x, y: y, "text-anchor": "middle", style: st }, parent);
+  t.textContent = txt;
+  return t;
+}
+function arScene(at, title) {
+  if (ARN) arenaKill();
+  arShell(at, title, []);
+  ARN.play = true;
+  return ARN;
+}
+function arAnim(e, frames, o) {
+  try {
+    if (e.animate) return e.animate(frames, o);
+  } catch (er) {}
+  return null;
+}
+function arCastle(at, A, cb) {
+  var c = cells[at],
+    oc = F[A.o] ? F[A.o].c : "#888",
+    nc = F[A.n] ? F[A.n].c : "#fff";
+  var R = arScene(at, "🏰 Castle of "),
+    cx = ARW / 2,
+    cy = 190,
+    L = R.tg;
+  [0, ARH - 18].forEach(function (yy) {
+    arEl("rect", { x: 0, y: yy + (yy ? 8 : 0), width: ARW, height: 10, fill: "rgba(210,198,170,.32)" }, R.bg2);
+  });
+  var cg = arEl("g", {}, L);
+  arEl("circle", { cx: cx, cy: cy, r: 40, fill: oc, "fill-opacity": 0.95, stroke: oc, "stroke-width": 4 }, cg);
+  var ring = cg.firstChild;
+  arText(cg, cx, cy + 16, "🏰", "font-size:48px;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif");
+  var ban = arText(R.fx, cx, 60, "🏰 Castle captured!", "font:800 24px Cinzel,Georgia,serif;fill:" + nc + ";stroke:#0b0906;stroke-width:4px;paint-order:stroke;letter-spacing:.06em");
+  arAnim(ban, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "translateY(0)", offset: 0.2 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 3000, fill: "both" });
+  var us = G.units.filter(function (u) {
+    return u.at === at && !u.dead && u.owner === A.n && !isCastle(u);
+  }).slice(0, 8);
+  us.forEach(function (u, i) {
+    var x = 60 + (i % 4) * 36,
+      y = 110 + Math.floor(i / 4) * 160 + (i % 2) * 18,
+      g = arEl("g", {}, L);
+    arEl("circle", { cx: x, cy: y, r: 16, fill: nc, "fill-opacity": 0.95, stroke: "#000", "stroke-width": 1.4 }, g);
+    arText(g, x, y + 6.5, icon(u), "font-size:19px;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif");
+    arAnim(g, [{ transform: "translate(0,0)", opacity: 1 }, { transform: "translate(" + (cx - x) * 0.55 + "px," + ((cy - y) * 0.55 - 8) + "px)", opacity: 1, offset: 0.55 }, { transform: "translate(" + (cx - x) + "px," + (cy - y) + "px) scale(.3)", opacity: 0 }], { duration: 800, delay: 500 + i * 130, easing: "ease-in", fill: "forwards" });
+  });
+  var tIn = 500 + us.length * 130 + 850;
+  setTimeout(function () {
+    if (ARN !== R) return;
+    ring.setAttribute("stroke", nc);
+    ring.setAttribute("fill", nc);
+    arAnim(cg, [{ transform: "scale(1)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], { duration: 600 });
+    var fl = arEl("g", {}, R.fx);
+    arEl("line", { x1: cx + 30, y1: cy - 30, x2: cx + 30, y2: cy - 90, stroke: "#d9c8a0", "stroke-width": 3 }, fl);
+    arEl("path", { d: "M" + (cx + 30) + " " + (cy - 90) + " l40 12 l-40 14 Z", fill: nc, stroke: "#1a1206", "stroke-width": 1.5 }, fl);
+    fl.style.transformBox = "fill-box";
+    fl.style.transformOrigin = "0% 100%";
+    arAnim(fl, [{ transform: "scaleY(0)", opacity: 0 }, { transform: "scaleY(1)", opacity: 1, offset: 0.4 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 1300, fill: "both" });
+  }, tIn);
+  setTimeout(function () {
+    if (ARN === R) arenaClose(true);
+    cb();
+  }, tIn + 1500);
+}
+function arDungeon(x, cb) {
+  var R = arScene(x.at, "🗝️ Dungeon of "),
+    col = (PAL[FC[x.k]] || PAL[0]).c,
+    dur = reduceMo() ? 2200 : 3600,
+    g = arEl("g", {}, R.fx);
+  arText(g, ARW / 2, 170, (F[x.k] ? F[x.k].name : "") + " clears the dungeon", "font:700 16px system-ui,sans-serif;fill:" + col + ";stroke:#000;stroke-width:4px;paint-order:stroke;letter-spacing:.06em");
+  arText(g, ARW / 2, 215, x.tx, "font:800 28px Cinzel,Georgia,serif;fill:#ffe08a;stroke:#1a0f02;stroke-width:5px;paint-order:stroke");
+  arAnim(g, [{ transform: "translateY(16px)", opacity: 0 }, { transform: "translateY(0)", opacity: 1, offset: 0.15 }, { transform: "translateY(-10px)", opacity: 1, offset: 0.8 }, { transform: "translateY(-24px)", opacity: 0 }], { duration: dur, easing: "ease-out", fill: "forwards" });
+  setTimeout(cb, dur - 300);
+  setTimeout(function () {
+    if (ARN === R) arenaClose(true);
+  }, dur);
 }
 /* ---- wiring ---- */
 (function () {
@@ -680,6 +825,16 @@ function arenaRetreat(b, R, cb) {
       rp0.apply(self, args);
     })();
   };
+  var cc0 = castleCapAnim;
+  castleCapAnim = function (at, A, cb) {
+    if (!arenaWant() || reduceMo() || !cells[at]) return cc0.apply(this, arguments);
+    arCastle(at, A, cb);
+  };
+  var df0 = dfxShow;
+  dfxShow = function (x, cb) {
+    if (!arenaWant() || reduceMo() || !cells[x.at]) return df0.apply(this, arguments);
+    arDungeon(x, cb);
+  };
   var af0 = animForget;
   animForget = function () {
     af0.apply(this, arguments);
@@ -696,11 +851,11 @@ function arenaRetreat(b, R, cb) {
         bar.classList.add("inarena");
         bar.style.left = (r.left + r.width / 2).toFixed(0) + "px";
         bar.style.maxWidth = Math.max(240, r.width - 16).toFixed(0) + "px";
-        bar.style.top = Math.max(0, r.bottom - bar.offsetHeight - 8).toFixed(0) + "px";
+        bar.style.top = (r.top + 4).toFixed(0) + "px";
         /* the page can shift fixed boxes (a transformed ancestor): measure where it really landed and correct */
         var q = bar.getBoundingClientRect();
         bar.style.left = (parseFloat(bar.style.left) + (r.left + r.width / 2 - (q.left + q.width / 2))).toFixed(0) + "px";
-        bar.style.top = (parseFloat(bar.style.top) + (r.bottom - 8 - q.height - q.top)).toFixed(0) + "px";
+        bar.style.top = (parseFloat(bar.style.top) + (r.top + 4 - q.top)).toFixed(0) + "px";
       } catch (e) {}
     } else bar.classList.remove("inarena");
   };
