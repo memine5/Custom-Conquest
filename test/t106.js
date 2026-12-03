@@ -9,20 +9,20 @@ api.showScreen('game');G().sandbox=false;
 const free=n=>!cells[n].sea&&!cells[n].dungeon&&!cells[n].cap&&!G().units.some(u=>u.at===n);
 G().units=G().units.filter(u=>u.def==='castle');
 const add=(def,at,o,ex)=>{const u=Object.assign({id:G().nid++,def,owner:o,at,hp:3,left:3},ex||{});G().units.push(u);return u};
-// ---- alliance offers cost 5g ----
-G().ally=[];G().allyReq=[];G().gold[1]=20;G().gold[2]=20;
+// ---- alliance offers cost 10g ----
+G().ally=[];G().allyReq=[];G().gold[1]=30;G().gold[2]=30;
 S().acting(1);
 let e=D().perform({a:'allyreq',to:2});
-ok(!e&&G().gold[1]===15&&G().allyReq.length===1,'an offer costs 5g ('+G().gold[1]+') '+e);
+ok(!e&&G().gold[1]===20&&G().allyReq.length===1,'an offer costs 10g ('+G().gold[1]+') '+e);
 S().acting(2);e=D().perform({a:'allyans',to:1,yes:0});
-ok(!e&&G().gold[1]===20&&!G().allyReq.length,'declining refunds the 5g ('+G().gold[1]+')');
+ok(!e&&G().gold[1]===30&&!G().allyReq.length,'declining refunds the 10g ('+G().gold[1]+')');
 S().acting(1);D().perform({a:'allyreq',to:2});D().perform({a:'allycancel',to:2});
-ok(G().gold[1]===20,'withdrawing refunds the 5g');
+ok(G().gold[1]===30,'withdrawing refunds the 10g');
 D().perform({a:'allyreq',to:2});S().acting(2);D().perform({a:'allyans',to:1,yes:1});
-ok(G().gold[1]===15&&G().ally.length===1,'accepting keeps the 5g spent');
-G().ally=[];G().allyReq=[];G().gold[1]=3;S().acting(1);
+ok(G().gold[1]===20&&G().ally.length===1,'accepting keeps the 10g spent');
+G().ally=[];G().allyReq=[];G().gold[1]=9;S().acting(1);
 e=D().perform({a:'allyreq',to:2});
-ok(e&&/5g/.test(e)&&G().gold[1]===3,'with under 5g the offer is refused: '+e);
+ok(e&&/10g/.test(e)&&G().gold[1]===9,'with under 10g the offer is refused: '+e);
 // ---- hidden reason popups ----
 G().ally=[];G().allyReq=[];G().gold[1]=20;
 const X=cells.map((c,i)=>i).find(n=>free(n)&&cells[n].nb.some(m=>free(m)));
@@ -65,8 +65,20 @@ ok(N.conns[2]===null&&N.seats[2]===null&&(N.specs||[]).length===1,'the conceded 
 ok(!G().win||!G().win.over,'the game goes on with two kingdoms left');
 e=D().perform({a:'concede',as:3});
 ok(G().win&&G().win.over&&G().win.over.w===1,'when one kingdom is left it wins');
-e=D().perform({a:'concede',as:1});
-ok(/host/i.test(e||'')||G().off[1]!==true,'the host cannot concede ('+e+')');
+
+// the host can concede too: the game goes on without waiting for them, and they keep watching
+{N.role='host';N.spec=false;N.seats=[null,{n:'Host',host:true},{n:'B'},{n:'C'},null];N.conns=[null,null,stub(2),stub(3),null];
+ G().off=[0,false,false,false,true];G().win=null;G().ready={};G().allyReq=[];G().ally=[];
+ const hu=add('fighter',cells.map((c,i)=>i).find(n=>free(n)),1);
+ e=D().perform({a:'concede',as:1});
+ ok(!e&&G().off[1]===true&&hu.owner===9&&N.spec===true,'the host can concede and keeps watching');
+  G().ph=S().PH.indexOf('Draw');G().ms=null;G().cs=null;G().battles=[];G().ready={2:true};const phh=G().ph;D().applyIntent(3,{a:'ready'});
+ ok(G().ph!==phh,'the phase moves on without waiting for the conceded host');
+ cells[hu.at].owner=0;L().conquest();
+ ok(cells[hu.at].owner===0,'neutral guards do not claim their space in the Conquest phase');
+ e=D().perform({a:'move',ids:{},to:0});
+ ok(e==='You are watching this game.','a conceded host has no controls');
+ N.spec=false;}
 // ---- spectator view ----
 G().win=null;
 const sn=JSON.parse(JSON.stringify(L().snapshot(5)));

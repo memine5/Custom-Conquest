@@ -509,7 +509,7 @@ var HOWTO = [
   ],
   [
     "Playing with others",
-    "<ul><li><b>Messages</b>: in online games, the Players tab lets you privately message any kingdom. (The Players tab only appears in online games.)</li><li><b>Alliances</b>: offer one from <b>Other players</b> in the Game tab for 5g (refunded if declined), and both sides must agree. Allies can pass through and share each other’s spaces, fight battles together, and show each other hidden units and traps. Shared spaces count as owned by both, and become unclaimed if the alliance breaks. You can break an alliance at any time, or betray your ally by attacking their space; the attack is only revealed when combat starts.</li></ul>",
+    "<ul><li><b>Messages</b>: in online games, the Players tab lets you privately message any kingdom. (The Players tab only appears in online games.)</li><li><b>Alliances</b>: offer one from <b>Other players</b> in the Game tab for 10g (refunded if declined), and both sides must agree. Allies can pass through and share each other’s spaces, fight battles together, and show each other hidden units and traps. Shared spaces count as owned by both, and become unclaimed if the alliance breaks. You can break an alliance at any time, or betray your ally by attacking their space; the attack is only revealed when combat starts.</li></ul>",
   ],
   [
     "Tips",
@@ -519,7 +519,7 @@ var HOWTO = [
 var GTERMS = [
   [
     "Alliance",
-    "An agreement between two kingdoms. Allies pass through and share each other’s spaces and fight battles together. Offering one costs 5g, refunded if it is declined or withdrawn.",
+    "An agreement between two kingdoms. Allies pass through and share each other’s spaces and fight battles together. Offering one costs 10g, refunded if it is declined or withdrawn.",
   ],
   [
     "Artifact",

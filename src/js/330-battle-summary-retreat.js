@@ -114,7 +114,7 @@ function showSum(b, sm, cb) {
   bar.appendChild(fill);
   ov.appendChild(bar);
   w.appendChild(ov);
-  var ms = 3000,
+  var ms = 2000,
     done = false;
   fill.style.animationDuration = ms + "ms";
   function close() {
@@ -130,7 +130,7 @@ function showSum(b, sm, cb) {
       reduceMo() ? 0 : 320,
     );
   }
-  /* the same 3 seconds for everyone (fade included), no skipping, so online clients stay in step */
+  /* the same 2 seconds for everyone (fade included), no skipping, so online clients stay in step */
   var tm = setTimeout(close, reduceMo() ? ms : ms - 320);
 }
 function rtPop(a) {
