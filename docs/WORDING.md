@@ -33,14 +33,23 @@ Every sentence ends with a full stop. No colons used as separators and no semico
 | Foot Soldier, Storm Elemental, Siege Engine, Warship, Alert, Durable, First strike, Arcane sight, Powerful attack, Storm surge, Flying, Fortress, Run amok | lower case | unit and keyword names are capitalised |
 
 ## Verbs
-Pick (choose), Place (put something on the map), Gain (get something), Pay (gold cost), Draw (from your deck), Take (from a pile or another player), Give (to a unit), Attach (card to a unit), Move, Teleport, Reveal, Look at.
+Pick (choose), Place (put something on the map), Gain (get something), Pay (gold cost), Draw (from your deck), Take (from a pile or another player), Give (to a unit), Equip (card to a unit), Move, Teleport, Reveal, Look at.
 
 ## Decisions
 - "Round" on its own became "turn"; "combat round" is kept where a card means one round of a battle.
 - Unit and keyword names are capitalised the way the Codex does.
-- The before/after text of every card is in the `CARDWORDS` table of `896-card-wording.js` (previous text, final text).
+- The wording of every card is in the `CARDWORDS` table of `896-card-wording.js`: `[original, previous, final]`. The first two are only used to update saved card libraries.
 
 ## Units, keywords and other text
 - Keyword and unit-ability descriptions are full sentences ending in a full stop, using the same terms: allied (not friendly), level N (not lvl N), HP, +1 move, once per turn, combat round, Foot Soldier / Storm Elemental / Siege Engine capitalised.
 - Treasure card descriptions, game log lines, hover tips, help text, lobby and rules-panel text follow the same terms (Event card, Treasure card, space, this turn, enemy, another player).
 - `test/t97.js` checks the keyword and unit tables and the Treasure descriptions.
+
+## Adding new content (checklist)
+Anything players read has to follow this guide. Put it in the right place, then run `npm test`: `t96` (cards), `t97` (keywords, unit abilities, Treasure, settings, Glossary) and `t98` (a scan of every player-facing string in `src/js`) fail when a rule is broken.
+- **New Event card**: the card itself in its deck module (`src/js/2xx-*.js`, `5xx-*.js`) as before, then its final text in `CARDWORDS` (`896-card-wording.js`, use the same text for all three slots) and, if it is long, a short version of 105 characters or less in `CARDSHORT` (`820-card-short.js`).
+- **New keyword or unit ability**: `005-lobby-pre.js` (unit table and keyword list), one or two full sentences.
+- **New Treasure card**: `TDEF` in `210-treasure-deck.js`.
+- **New lobby or rules setting**: `LSET` (`150-battle-camera.js`), `WSET` (`160-win-conditions.js`) or `CUSET` (`890-rules-panel.js`): a short name plus a full-sentence description.
+- **New Glossary or help entry, log line, error message, hover tip**: same terms and sentence layout; log lines and messages end with a full stop.
+- If a rule really has to be broken for one string (for example text that must match an older saved text exactly), put the string in the allowed list at the top of `test/t98.js` with a one-line reason.

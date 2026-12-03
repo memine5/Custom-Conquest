@@ -19,5 +19,15 @@ const tt=tr.map(c=>['treasure '+c.k,c.t]);
 ok(tt.length>20,'Treasure texts found: '+tt.length);
 bad(/[^.]$/,'Treasure texts end with a full stop',tt);
 bad(BAN,'no banned terms in Treasure texts',tt);
+const I=w.RealmIllusion();
+const st=[].concat(I.LSET.map(o=>['modifier '+o.k,o.d]),I.WSET.map(o=>['win '+o.k,o.d]),I.CUSET.map(o=>['catch-up '+o.k,o.d]));
+ok(st.length>=15,'lobby and rules settings found: '+st.length);
+bad(/[^.]$/,'setting descriptions end with a full stop',st);
+bad(BAN,'no banned terms in setting descriptions',st);
+const gl=I.GTERMS.map(g=>['glossary '+g[0],g[1]]);
+ok(gl.length>20,'Glossary entries found: '+gl.length);
+bad(/[^.]$/,'Glossary entries end with a full stop',gl);
+bad(BAN,'no banned terms in Glossary entries',gl);
+bad(BAN,'no banned terms in the short definitions',I.BDEFS.map(g=>['term '+g[0],g[1]]));
 }catch(e){fails++;console.log('ERR',e.stack)}
 console.log(fails?'FAILED '+fails:'PASS');process.exit(fails?1:0)},500);

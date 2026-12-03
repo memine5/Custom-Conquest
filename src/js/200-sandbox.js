@@ -3560,7 +3560,7 @@ var BDEFS = [
     ["Shuffle", "place back in the deck and shuffle it"],
     [
       "Trap",
-      "a token that\u2019s placed on a space adjacent to a friendly one that is consumed and activated when an enemy moves into that space.",
+      "a token placed on a space next to one of yours. It is used up and goes off when an enemy moves into that space.",
     ],
     ["Hidden", "can only be seen by the controlling player"],
     ["Revealed", "can be seen by all players"],
