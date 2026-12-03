@@ -190,6 +190,7 @@ function arTok(e, x, y, sc) {
   var at = ARN.at;
   g.addEventListener("click", function (ev) {
     ev.stopPropagation();
+    if (g.classList.contains("arpkopt")) return;
     try {
       tokClick(at, e.o, e.d);
     } catch (er) {}
@@ -211,6 +212,7 @@ function arBuild(glide) {
     sides = S.sides,
     nS = Math.max(1, sides.length),
     bw = (ARW - 40) / nS;
+  var prevTok = glide ? null : ARN.tok || {};
   ARN.tg.innerHTML = "";
   ARN.bg2.innerHTML = "";
   ARN.tok = {};
@@ -244,6 +246,8 @@ function arBuild(glide) {
         y = 60 + 120 + (r - (rows - 1) / 2) * sy + 10,
         T = arTok(e, x, y, sc);
       var from = glide ? arMapPt(at) : null;
+      /* reinforcements that arrive between rounds walk in from the edge of their side */
+      if (prevTok && !prevTok[e.k] && Object.keys(prevTok).length) from = { x: si < nS / 2 ? -40 : ARW + 40, y: y };
       if (from && T.g.animate && !reduceMo())
         try {
           T.g.animate(
@@ -254,6 +258,31 @@ function arBuild(glide) {
             { duration: 620, delay: i * 25, easing: "ease-out", fill: "backwards" },
           );
         } catch (er) {}
+    });
+  });
+  arIcons();
+}
+/* keyword, equipment, disguise, hidden and flag icons: copied from the map token onto the arena token */
+function arIcons() {
+  if (!ARN || typeof tokG === "undefined" || !tokG) return;
+  Object.keys(ARN.tok).forEach(function (k) {
+    var T = ARN.tok[k],
+      old = T.g.querySelector(".aricons");
+    if (old) old.remove();
+    var m = tokG.querySelector('[data-tok="' + ARN.at + "|" + T.e.o + "|" + T.e.d + '"]');
+    if (!m) return;
+    var mx = +m.getAttribute("data-x"),
+      my = +m.getAttribute("data-y");
+    if (!isFinite(mx) || !isFinite(my)) return;
+    var kids = Array.prototype.filter.call(m.children, function (c, i) {
+      var cl = c.getAttribute("class") || "";
+      return i > 1 && !/\blbl\b|\bhpl\b/.test(cl);
+    });
+    if (!kids.length) return;
+    var kk = (16 / 9.5) * T.sc * T.es,
+      g = arEl("g", { class: "aricons", "pointer-events": "none", transform: "translate(" + T.x + "," + T.y + ") scale(" + kk + ") translate(" + -mx + "," + -my + ")" }, T.g);
+    kids.forEach(function (c) {
+      g.appendChild(c.cloneNode(true));
     });
   });
 }
@@ -269,6 +298,32 @@ function arPlace() {
     ARN.root.style.top = (mr.top - wr.top + mr.height / 2).toFixed(0) + "px";
     ARN.root.style.maxHeight = Math.max(120, mr.height - 8).toFixed(0) + "px";
   } catch (e) {}
+}
+/* spell, trap and card effects are drawn on the map's effect layers around the space: the arena shows a scaled live copy */
+function arMirror() {
+  var A = ARN;
+  if (!A || !A.mir || !cells[A.at]) return;
+  var ids = ["pfx", "pfxt"].filter(function (i) {
+    var n = document.getElementById(i);
+    return n && n.childNodes.length;
+  });
+  var key = ids.join(",");
+  if (!ids.length) {
+    if (A.mir.firstChild) A.mir.innerHTML = "";
+    A.mkey = "";
+    return;
+  }
+  if (A.mkey === key && A.mir.firstChild) return;
+  A.mkey = key;
+  A.mir.innerHTML = "";
+  var c = cells[A.at],
+    k = 2.4,
+    g = arEl("g", { transform: "translate(" + ARW / 2 + "," + (ARH / 2 - 30) + ") scale(" + k + ") translate(" + -c.p[0] + "," + -c.p[1] + ")" }, A.mir);
+  ids.forEach(function (i) {
+    var u = document.createElementNS(NS, "use");
+    u.setAttribute("href", "#" + i);
+    g.appendChild(u);
+  });
 }
 function arShell(at, title, list) {
   var mw = document.querySelector(".mapwrap");
@@ -292,6 +347,8 @@ function arShell(at, title, list) {
   root.querySelector("b").textContent = title + (c.name || "the space");
   root.querySelector(".art").textContent = c.sea ? "Sea" : c.dungeon ? "Dungeon" : t.l || "";
   ARN = { at: at, root: root, svg: svg, tg: tg, dg: dg, fx: fx, bg2: bg2, tok: {}, side: {}, list: list, play: true, ct: 0, rr: root.querySelector(".arr") };
+  ARN.mir = el("g", { "pointer-events": "none" }, svg);
+  ARN.mt = setInterval(arMirror, 100);
   arTheme(bgt, at);
   arPlace();
   document.body.classList.add("inarena");
@@ -317,6 +374,11 @@ function arenaOpen(b, A, RT) {
   ARN.ct = 0;
   ARN.play = true;
   ARN.list = list;
+  try {
+    var hb = ARN.root.querySelector("b"),
+      cn = (cells[at] || {}).name || "the space";
+    hb.textContent = A && A.ooc && A.lab ? A.lab : "⚔️ Battle of " + cn;
+  } catch (e) {}
   arClearDice(true);
   arBuild(false);
   return true;
@@ -549,6 +611,7 @@ function arenaKill() {
   document.body.classList.remove("inarena");
   if (A) {
     if (A.ct) clearTimeout(A.ct);
+    if (A.mt) clearInterval(A.mt);
     if (A.root.parentNode) A.root.parentNode.removeChild(A.root);
   }
   arenaBarBack();
@@ -564,6 +627,7 @@ function arenaClose(quick) {
   ARN = null;
   A.play = false;
   if (A.ct) clearTimeout(A.ct);
+  if (A.mt) setTimeout(function () { clearInterval(A.mt); }, 500);
   document.body.classList.remove("inarena");
   r.removeAttribute("id");
   r.style.pointerEvents = "none";
@@ -579,11 +643,16 @@ function arenaClose(quick) {
   }
   arenaBarBack();
 }
+function arPicking(at) {
+  var b = G && bAt(at);
+  return !!(b && !b.done && b.pk && !AQ.some(function (q) { return q.at === at; }));
+}
 function arStayCond(at) {
   var strike = !!(G && csOn() && G.cs === "strike");
   return !!(
     G &&
-    ((G.rwin && G.rwin.at === at && csOn() && bAt(at) && !bAt(at).done) ||
+    (arPicking(at) ||
+    (G.rwin && G.rwin.at === at && csOn() && bAt(at) && !bAt(at).done) ||
       (!strike && RWOPEN && RWOPEN.at === at && bAt(at) && !bAt(at).done))
   );
 }
@@ -772,6 +841,43 @@ function arDungeon(x, cb) {
     if (ARN === R) arenaClose(true);
   }, dur);
 }
+/* ---- hit target picks happen in the arena: eligible enemies glow, click one ---- */
+function arPickMark() {
+  var bar = document.getElementById("pkbar");
+  if (!ARN) {
+    if (bar) bar.classList.remove("inarena");
+    return;
+  }
+  var pb = arPicking(ARN.at) ? bAt(ARN.at) : null;
+  Object.keys(ARN.tok).forEach(function (k) {
+    var T = ARN.tok[k],
+      g = T.g;
+    g.classList.remove("arpkatk", "arpkopt", "arpkno");
+    g.onclick = null;
+    if (!pb) return;
+    var e = T.e;
+    if (e.o === pb.pk.o && e.d === pb.pk.ad) g.classList.add("arpkatk");
+    else if (pb.pk.opts.some(function (q) { return q.o === e.o && q.d === e.d; })) {
+      g.classList.add("arpkopt");
+      if (ctl(pb.pk.o))
+        g.onclick = function (ev) {
+          ev.stopPropagation();
+          perform({ a: "hitpick", as: pb.pk.o, at: pb.at, o: e.o, d: e.d });
+        };
+    } else if (e.o !== pb.pk.o) g.classList.add("arpkno");
+  });
+  if (bar && pb && !bar.hidden) {
+    try {
+      var r = ARN.root.getBoundingClientRect();
+      bar.classList.add("inarena");
+      bar.style.left = (r.left + r.width / 2).toFixed(0) + "px";
+      bar.style.top = (r.top + 4).toFixed(0) + "px";
+      var q = bar.getBoundingClientRect();
+      bar.style.left = (parseFloat(bar.style.left) + (r.left + r.width / 2 - (q.left + q.width / 2))).toFixed(0) + "px";
+      bar.style.top = (parseFloat(bar.style.top) + (r.top + 4 - q.top)).toFixed(0) + "px";
+    } catch (e) {}
+  } else if (bar) bar.classList.remove("inarena");
+}
 /* ---- wiring ---- */
 (function () {
   var sr0 = showRolls;
@@ -783,6 +889,11 @@ function arDungeon(x, cb) {
   bash = function (at, h, sp) {
     if (ARN && ARN.play) return arHit(h, sp);
     return b0.apply(this, arguments);
+  };
+  var ho0 = hitOnly;
+  hitOnly = function (at, h, sp) {
+    if (ARN && ARN.play && +at === ARN.at) return arHit(h, sp);
+    return ho0.apply(this, arguments);
   };
   var cr0 = clearRolls;
   clearRolls = function () {
@@ -859,11 +970,18 @@ function arDungeon(x, cb) {
       } catch (e) {}
     } else bar.classList.remove("inarena");
   };
+  var pb0 = pkBar;
+  pkBar = function () {
+    pb0.apply(this, arguments);
+    arPickMark();
+  };
   var rd0 = render;
   render = function () {
     rd0.apply(this, arguments);
     if (!ARN) return;
     arPlace();
+    arPickMark();
+    arIcons();
     if (!G || !UI || UI.screen !== "game") return arenaKill();
     if (!ARN.play && !ABUSY && !AQ.length && !arStayCond(ARN.at) && !ARN.ct)
       ARN.ct = setTimeout(function () {

@@ -264,3 +264,9 @@ body.inarena #rndbar{display:none!important}
 @media (prefers-reduced-motion:no-preference){#bsum{animation:bsUp .4s cubic-bezier(.2,.9,.3,1) both}#bsum .bsrow{animation:none}}
 @keyframes bsUp{from{transform:translateY(105%)}to{transform:translateY(0)}}
 @keyframes bsDown{to{transform:translateY(105%)}}
+
+#pkbar.inarena{transform:translateX(-50%);z-index:98;animation:rwDown .35s cubic-bezier(.2,.9,.3,1) both}
+#arena .arpkopt{cursor:crosshair}#arena .arpkopt circle:first-of-type{stroke:#ffd84a;stroke-width:3.5}
+#arena .arpkopt{animation:arPk 1s ease-in-out infinite}
+#arena .arpkno{opacity:.45}#arena .arpkatk circle:first-of-type{stroke:#fff;stroke-width:3}
+@keyframes arPk{50%{filter:drop-shadow(0 0 7px #ffd84a)}}

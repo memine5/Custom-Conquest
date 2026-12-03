@@ -24,6 +24,10 @@ const toks=d.querySelectorAll('#arena [data-ar]');
 ok(toks.length>=2,'both sides have tokens in the arena ('+toks.length+')');
 ok(/Battle of/.test(d.querySelector('#arena .arhd').textContent),'header names the battle');
 ok(!d.querySelector('#map .rolls'),'no dice are drawn on the map');
+b.pk={o:1,ad:'foot',opts:[{o:2,d:'foot'}]};api.render();
+ok(d.querySelectorAll('#arena .arpkopt').length===1&&d.querySelectorAll('#arena .arpkatk').length===1,'a hit pick marks the targets in the arena');
+delete b.pk;api.render();
+ok(!d.querySelector('#arena .arpkopt'),'marks go away after the pick');
 let dice=0;for(let i=0;i<60&&!dice;i++){await sleep(150);dice=d.querySelectorAll('#arena polygon.dieshape').length}
 ok(dice>0,'dice are drawn inside the arena');
 // wait for the animation to finish

@@ -750,7 +750,7 @@ function runAnims() {
     RT = A.rt !== undefined && A.rt !== null && cells[A.rt] ? A.rt : null,
     BA = RT !== null ? RT : b.at,
     CH = 0;
-  var arOn = !A.ooc && arenaWant(),
+  var arOn = (!A.ooc || (ARN && ARN.at === b.at)) && arenaWant(),
     arCont = false,
     lhold = !cont && !A.ooc && RT === null && !reduceMo() && !arOn;
   BLAY[b.at] = 1;
@@ -793,7 +793,7 @@ function runAnims() {
     }
   }
   drawTokens();
-  if (A.ooc) insetOpen(b.at, A);
+  if (A.ooc && !arOn) insetOpen(b.at, A);
   else if (!arOn) camBattle(b.at);
   try {
     ilStartPop(b.at);
@@ -901,8 +901,11 @@ function runAnims() {
     ) {
       BEL[b.at] = Date.now() - T0;
       ABUSY = false;
-      arenaClose();
-      camBattle(b.at);
+      if (ARN && ARN.at === b.at) ARN.play = false;
+      else {
+        arenaClose();
+        camBattle(b.at);
+      }
       drawTokens();
       pkBar();
       if (AQ.length) runAnims();
