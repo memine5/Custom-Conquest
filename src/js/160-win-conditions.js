@@ -405,7 +405,9 @@ function winRank() {
   };
   var order = [];
   if (over.kind && m[over.kind]) order.push(over.kind);
-  ["cap", "dom", "koth", "turn"].forEach(function (q) {
+  /* capitals only lead the standings when they are the only win condition (or ended the game); with others on, the
+     other conditions rank first and capitals only break ties */
+  ["dom", "koth", "turn", "cap"].forEach(function (q) {
     if (m[q] && order.indexOf(q) < 0) order.push(q);
   });
   var rows = ks.slice().sort(function (a, b) {
