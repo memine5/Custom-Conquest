@@ -357,13 +357,14 @@ FX["greed-treasure-broker"] = function (k, p) {
     q = +pr[0],
     i = +pr[1];
   if (!(q >= 1 && q <= 4) || q === k || !T.hand[q][i]) return "Pick a Treasure card held by another player.";
-  if (G.gold[k] < 5) return "You need 5g.";
+  if (G.gold[k] < 10) return "You need 10g.";
   if (T.hand[k].length >= tmax(k)) return "Your Treasure hand is full. Sell a Treasure card first.";
   var e = T.hand[q].splice(i, 1)[0];
-  G.gold[k] -= 5;
+  G.gold[k] -= 10;
+  G.gold[q] += 10;
   T.hand[k].push(e);
   tSync();
-  log(F[k].name + " pays 5g and steals " + tName(e) + " from " + F[q].name + ".");
+  log(F[k].name + " pays " + F[q].name + " 10g and takes " + tName(e) + ".");
   return "";
 };
 FXSPEC["greed-treasure-broker"] = ["tcard"];

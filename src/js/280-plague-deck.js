@@ -372,7 +372,7 @@ function doPlayFx(k, i, p, src) {
   if (!pre) {
     var j = L.indexOf(id);
     if (j >= 0) L.splice(j, 1);
-    if (src !== "th") C.disc[k].push(id);
+    if (src !== "th" && !bonusTake(C, k, id)) C.disc[k].push(id);
   }
   (secretCard(id)
     ? function (x) {
@@ -963,9 +963,22 @@ function doDiscard(k, i) {
   if (!c) return "That Event card isn\u2019t in your hand.";
   if (!G.ph && !sbFree()) return "You can discard once the game has started.";
   C.hand[k].splice(i, 1);
-  C.disc[k].push(id);
-  log(F[k].name + " discards " + c.name + ".");
+  if (bonusTake(C, k, id)) log(F[k].name + " discards a bonus " + c.name + ". It is destroyed.");
+  else {
+    C.disc[k].push(id);
+    log(F[k].name + " discards " + c.name + ".");
+  }
   return "";
+}
+/* Stargazing's bonus copies: C.bz[k][id] counts copies that are destroyed (not discarded) when played or discarded */
+function bonusTake(C, k, id) {
+  var b = C.bz && C.bz[k];
+  if (!b || !b[id]) return false;
+  b[id]--;
+  return true;
+}
+function bonusCount(C, k, id) {
+  return (C.bz && C.bz[k] && C.bz[k][id]) || 0;
 }
 function renderHand() {
   var H = document.getElementById("cd-hand");
@@ -1012,7 +1025,7 @@ function renderHand() {
     : dk
       ? dk.tagline +
         (dk.kind === "none"
-          ? " (you can hold up to 8 Treasure cards)."
+          ? "."
           : " \u00b7 " + C.pile[k].length + " cards in the draw pile.")
       : G.ph === 0
         ? "Pick your deck during Setup."

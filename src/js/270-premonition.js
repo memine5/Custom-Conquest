@@ -48,6 +48,8 @@ var FXF = [
   "alertT",
   "cb",
   "amokT",
+  "preT",
+  "flkT",
   "fl",
   "fm",
   "enf",

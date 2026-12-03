@@ -612,13 +612,42 @@ function showRolls(at, rs, nf) {
     }, 60);
   } else land();
   ROLLLAYER = layer;
+  attachPopRolls();
   return nf ? 0 : flip + 150;
 }
 var ROLLLAYER = null;
+/* a card pop-up that is open shows the same dice as the map: a live, enlarged copy of the roll layer */
+function attachPopRolls() {
+  try {
+    var pop = document.getElementById("cpop"),
+      layer = ROLLLAYER;
+    if (!pop || !layer || !layer.parentNode || !pop.querySelector(".cphc")) return;
+    layer.id = "rollslive";
+    var old = pop.querySelector(".cprolls");
+    if (old) old.remove();
+    var bb = layer.getBBox();
+    if (!bb.width) return;
+    var NSV = "http://www.w3.org/2000/svg",
+      sv = document.createElementNS(NSV, "svg"),
+      u = document.createElementNS(NSV, "use"),
+      pw = Math.max(70, Math.min(260, (bb.width + 8) * 4));
+    sv.setAttribute("class", "cprolls");
+    sv.setAttribute("viewBox", [bb.x - 4, bb.y - 4, bb.width + 8, bb.height + 8].join(" "));
+    sv.style.width = pw + "px";
+    sv.style.aspectRatio = (bb.width + 8) / (bb.height + 8);
+    u.setAttribute("href", "#rollslive");
+    sv.appendChild(u);
+    pop.appendChild(sv);
+  } catch (e) {}
+}
 function clearRolls() {
+  Array.prototype.forEach.call(document.querySelectorAll("#cpop .cprolls"), function (o) {
+    o.remove();
+  });
   var L = ROLLLAYER;
   ROLLLAYER = null;
   if (L) {
+    L.removeAttribute("id");
     L.style.transition = "opacity .35s";
     L.style.opacity = "0";
     setTimeout(function () {
@@ -1150,6 +1179,7 @@ function showCardPop() {
     ov.appendChild(cp.sub);
   }
   document.body.appendChild(ov);
+  attachPopRolls();
   ov.style.animation = "none";
   CPCUR = cp;
   cp.cdel = cd;
@@ -1864,7 +1894,7 @@ function nullAtk(u, b) {
 }
 function karc(u, b) {
   if (footNeg(u, b)) return false;
-  return !!(b.flk && b.flk[u.id]) || kw(u, "arcane sight") || nullAtk(u, b) || (kw(u, "battlement") && defCastle(u, b));
+  return !!(b.flk && b.flk[u.id]) || u.flkT === G.turn || kw(u, "arcane sight") || nullAtk(u, b) || (kw(u, "battlement") && defCastle(u, b));
 }
 function lvlB(u, b) {
   return (kw(u, "battlement") && defCastle(u, b)) || (kw(u, "immovable object") && !b.att[u.owner]) ? 3 : lvlOf(u);
@@ -1982,6 +2012,7 @@ function fstrike(u, b) {
     (kw(u, "stampede") && b.round === 0) ||
     fortress(b, u.owner) ||
     bastion(b, u.owner) ||
+    u.preT === G.turn ||
     !!(b.pre && b.pre[u.id])
   );
 }
@@ -3668,7 +3699,7 @@ function fillDesc(el, id, off) {
   el.innerHTML = "";
   var d = deckById(id || "none");
   if (!d) {
-    el.textContent = "No deck: no Event cards, but you can hold up to 8 Treasure.";
+    el.textContent = "No deck: no Event cards. Your Event hand space becomes Treasure hand space, and you start with Treasure cards.";
     return;
   }
   var t = document.createElement("div");

@@ -34,7 +34,7 @@ ok(T('forge-delver-s-anvil')==='Each dungeon you clear also gives you a random E
 ok(T('nature-scavenge')==='Add 1 random Trap card from any deck to your hand.','Scavenge text: '+T('nature-scavenge'));
 ok(T('forge-commission')==='Take an Equip card from your deck (or discard pile).','Commission text: '+T('forge-commission'));
 ok(!/hand size/i.test(T('stars-counterspell'))&&/gain a copy/.test(T('stars-counterspell')),'Retrograde (Counterspell) no longer explains the free slot: '+T('stars-counterspell').slice(0,90));
-ok(/rest of the game/.test(T('stars-stargazing'))&&/Place a Trap that deals 2 hits/.test(T('nature-sinkhole')),'what a card DOES stays in its text (lasting wording, "Place a trap that deals 2 hits")');
+ok(/bonus copy/.test(T('stars-stargazing'))&&/Place a Trap that deals 2 hits/.test(T('nature-sinkhole')),'what a card DOES stays in its text (lasting wording, "Place a trap that deals 2 hits")');
 ok(lib.cards.every(c=>!/is destroyed (when played|after use)|doesn[’']t count towards your hand size/i.test(c.text)||c.id==='stars-celestial-alignment'),'no remaining "destroyed"/"hand size" seal wording anywhere');
 // ---------- old saved libraries
 // saved libraries: unedited old wording is upgraded, a text the player edited is kept

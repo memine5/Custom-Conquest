@@ -847,13 +847,11 @@ function doStarPick(k, j) {
     return "";
   }
   C.sp[k] = null;
-  if (C.hand[k].length < hmax(k)) {
-    C.hand[k].push(id);
-    log(F[k].name + " reads " + (c ? c.name : "a card") + " in the stars and adds it to their deck.");
-  } else {
-    C.pile[k].push(id);
-    log(F[k].name + " reads " + (c ? c.name : "a card") + " in the stars; it goes on top of their deck.");
-  }
+  C.bz = C.bz || [{}, {}, {}, {}, {}];
+  C.bz[k] = C.bz[k] || {};
+  C.bz[k][id] = (C.bz[k][id] || 0) + 1;
+  C.hand[k].push(id);
+  log(F[k].name + " reads " + (c ? c.name : "a card") + " in the stars and gains a bonus copy. It is destroyed when played.");
   return "";
 }
 FX["stars-constellation"] = function (k, p) {
@@ -1101,7 +1099,8 @@ FX["stars-celestial-alignment"] = function (k, p) {
   C.hs = C.hs || [0, 0, 0, 0, 0];
   if (C.hs[k]) return "Your hand size is already increased.";
   C.hs[k] = 1;
-  log(F[k].name + "’s stars align: their Event hand size is up by 1. The Event card is destroyed.");
+  var dn = drawNoLimit(k, 1);
+  log(F[k].name + "’s stars align: their Event hand size is up by 1" + (dn ? " and they draw a card" : "") + ". The Event card is destroyed.");
   return "";
 };
 FXSPEC["stars-celestial-alignment"] = [];

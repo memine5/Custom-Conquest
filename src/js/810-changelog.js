@@ -68,6 +68,14 @@ var CHANGELOG = [
       [
         "cards",
         [
+          "Cards that roll dice show the roll on their card popup, like the combat rolls.",
+          "Event cards in your hand that give gold (Cannibalise, Taxes, Stardust, Restoring Decay, Toll Gates, Shared Wealth, Plunder, Trade Embargo) show what they are worth right now. Cards you can’t play (under Eclipse, or countered by Retrograde) turn grey and sink down.",
+          "Trade Embargo is a Draw phase card.",
+          "Preemptive strike and Flanking maneuvers work like Onslaught: pick a group, play them in any phase, and they last the whole turn.",
+          "Treasure Broker: pay another player 10g and take one of their Treasure cards.",
+          "Celestial Alignment also draws 1 Event card.",
+          "Stargazing: look at 3 random Event cards from any deck, pick 1 and gain a bonus copy in your hand (even when it is full). The bonus copy is destroyed when played or discarded.",
+          "No deck: your Event hand space becomes Treasure hand space (Treasure hand + Event hand), and you start with Treasure cards instead of Event cards.",
           "All card descriptions use one layout and the same words: a cost sentence, a choice, the effect, then how long it lasts, each ending in a full stop. Same terms everywhere (cards, game messages, panels and help): space, Event card, Treasure card, Trap card, card for either kind, 5g, Pick, Destroy, Sacrifice, this turn, for the rest of the game, +1 move and HP.",
           "A group is all your units in one space; a stack is all your units of one type in one space (for example 5x Dragons). Both are in the Glossary. Unit and keyword names are capitalised.",
           "The rest of the game text follows the same wording: keyword and unit ability descriptions are full sentences (allied, level 3, once per turn, HP), Treasure card descriptions, game messages, hover tips, help text and the lobby settings use the same terms, and the old once-per-round discard hint is gone.",

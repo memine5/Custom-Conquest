@@ -3043,7 +3043,7 @@ function lobbyTiles() {
           d.kind === "none" ? "repeating-linear-gradient(135deg,#3a3326 0 4px,#2a2418 4px 8px)" : deckBg(d);
         b.appendChild(bar);
         b.appendChild(mk("b", d.name));
-        b.appendChild(mk("small", d.kind === "none" ? "8 Treasure" : d.kind === "chaos" ? "every deck" : n + " cards"));
+        b.appendChild(mk("small", d.kind === "none" ? "Treasure only" : d.kind === "chaos" ? "every deck" : n + " cards"));
         b.title = d.tagline || d.name;
         (function (id, kk) {
           b.addEventListener("click", function () {

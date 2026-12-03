@@ -107,7 +107,7 @@ function tmax(k) {
   var C = ensureCards(),
     d = deckById(C.deck[k]);
   var th = G && G.cardset ? G.cardset.th : 3;
-  return d && d.kind === "none" ? th * 2 : th;
+  return d && d.kind === "none" ? th + (G && G.cardset ? G.cardset.eh : 5) : th;
 }
 function hmax(k) {
   if (G && G.sandbox) return 99;
@@ -429,7 +429,20 @@ function drawPhase() {
     var cs0 = G.cardset || { so: 2, bf: true };
     [1, 2, 3, 4].forEach(function (k) {
       var d0 = deckById(C.deck[k]);
-      if (isOff(k) || !d0 || d0.kind === "none" || G.noCards) return;
+      if (isOff(k) || G.noCards) return;
+      if (!d0 || d0.kind === "none") {
+        /* no Event deck: the starting hand is Treasure cards instead */
+        if (G.dtreas) return;
+        var T0 = ensureTr(),
+          n1 = 0;
+        for (var q1 = 0; q1 < cs0.so && T0.hand[k].length < tmax(k); q1++) {
+          var b1 = T0.hand[k].length;
+          tDraw(k);
+          if (T0.hand[k].length > b1) n1++;
+        }
+        if (n1) log(F[k].name + " starts with " + n1 + " Treasure card" + (n1 === 1 ? "" : "s") + ".");
+        return;
+      }
       var bufs = 0;
       /* the deck's permanent buff card counts as one of the starting cards, so everyone starts with the same number */
       if (cs0.bf !== false)

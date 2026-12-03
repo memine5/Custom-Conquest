@@ -37,7 +37,7 @@ function pickBar(k) {
       s:
         C.sp[k].m === "wish"
           ? "Take one Event card back from your discard pile"
-          : "Add one of these Event cards to your deck for good",
+          : "Gain a bonus copy of one of these Event cards. It is destroyed when played",
       ids: C.sp[k].ids,
       btn: "Take",
       act: function (j) {
@@ -432,14 +432,23 @@ function battleGroup(k, at, key, txt) {
   log(F[k].name + " " + txt);
   return "";
 }
+function groupFlag(k, p, key, txt) {
+  var g = needGrp(k, p.gat);
+  if (!g) return "Pick a space with your units.";
+  g.forEach(function (u) {
+    u[key] = G.turn;
+  });
+  log(F[k].name + "’s group at " + cells[+p.gat].name + " " + txt);
+  return "";
+}
 FX["momentum-preemptive-strike"] = function (k, p) {
-  return battleGroup(k, p.bbat, "pre", "gains First strike for the next combat round.");
+  return groupFlag(k, p, "preT", "gains First strike this turn.");
 };
-FXSPEC["momentum-preemptive-strike"] = ["bbat"];
+FXSPEC["momentum-preemptive-strike"] = ["gat"];
 FX["momentum-flanking-maneuvers"] = function (k, p) {
-  return battleGroup(k, p.bbat, "flk", "gains Arcane sight for the next combat round.");
+  return groupFlag(k, p, "flkT", "gains Arcane sight this turn.");
 };
-FXSPEC["momentum-flanking-maneuvers"] = ["bbat"];
+FXSPEC["momentum-flanking-maneuvers"] = ["gat"];
 FX["momentum-rapid-deployment"] = function (k, p) {
   var f = ensureFx();
   f.rd = f.rd || [0, 0, 0, 0, 0];

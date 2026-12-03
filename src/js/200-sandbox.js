@@ -713,7 +713,7 @@ function codexDraw(B) {
       det.appendChild(sm);
       if (d.tagline) det.appendChild(mk("p", d.tagline, "cxtag"));
       if (d.kind === "none")
-        det.appendChild(mk("p", "You draw no Event cards, but can hold up to 8 Treasure cards instead of 4.", "hint"));
+        det.appendChild(mk("p", "You have no Event cards. Your Event hand space becomes Treasure hand space, and you start with Treasure cards instead.", "hint"));
       else if (d.kind === "chaos")
         det.appendChild(mk("p", "A deck made of one copy of every Event card from every other deck.", "hint"));
       var ph = ["Draw", "Move", "Combat", "Conquest", "Reinforce", "Income", "Any"];
@@ -3664,9 +3664,9 @@ var BDEFS = [
       [1, "Reinforce", "Mercenary", "Place a fighter or wizard on any space you control, ignoring castle placement"],
       [1, "Reinforce", "Bulk Order", "The next 5 units you buy this round are 1g off"],
       [2, "Income", "Shared wealth", "Every other player gains 2g. You gain 10g"],
-      [1, "Income", "Treasure Broker", "Pay 5g: steal one Treasure card from another player"],
+      [1, "Income", "Treasure Broker", "Pay 10g to another player: steal one of their Treasure cards"],
       [2, "Any", "Black Market", "Look at the top three cards of another players deck, draw 1 and shuffle the rest"],
-      [2, "Any", "Trade Embargo", "Each player must pay you 1g for each space they own adjacent to yours"],
+      [2, "Draw", "Trade Embargo", "Each player must pay you 1g for each space they own adjacent to yours"],
       [1, "Any", "Land Swap", "Trade two empty land spaces with a willing player (not capitals, castles or dungeons)"],
       [
         1,
@@ -3725,8 +3725,8 @@ var BDEFS = [
       [1, "Move", "Clean break", "One group can move through enemy-held spaces without stopping this turn"],
       [1, "Combat", "Rapid Retreat", "Automatically succeed your next retreat roll"],
       [1, "Combat", "Reposition", "One group may move 1 space after combat (not into combat)"],
-      [1, "Combat", "Preemptive strike", "A group gains first strike for a combat turn"],
-      [1, "Combat", "Flanking maneuvers", "A group gains arcane sight for a combat turn"],
+      [1, "Any", "Preemptive strike", "A group gains first strike until the end of the turn"],
+      [1, "Any", "Flanking maneuvers", "A group gains arcane sight until the end of the turn"],
       [1, "Reinforce", "Rapid deployment", "Ignore castle placement limit until the end of the round"],
       [1, "Reinforce", "Fresh legs", "Units you bought this turn can move 1 space"],
       [1, "Income", "Taxes", "Gain 1g for each space you captured this turn (max 10g)"],
@@ -3816,7 +3816,7 @@ function builtinLib() {
   L.decks.push({
     id: "none",
     name: "No deck",
-    tagline: "Forgo a deck to hold twice the amount of treasure",
+    tagline: "Forgo a deck: your Event hand space becomes Treasure hand space",
     color: "#7f8c8d",
     kind: "none",
   });
