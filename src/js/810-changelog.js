@@ -16,7 +16,10 @@ var CHANGELOG = [
     v: 4,
     cur: true,
     title: "Everything since the last merge",
-    areas: [["misc", ["The standalone site's browser tab now shows a gold castle icon."]]],
+    areas: [
+      ["rules", ["Final standings rank by capitals first only when Capital capture is the only win condition."]],
+      ["misc", ["The standalone site's browser tab now shows a gold castle icon."]],
+    ],
   },
   {
     v: 3,
