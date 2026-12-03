@@ -274,3 +274,6 @@ body.inarena #rndbar{display:none!important}
 #fxmenu{position:absolute;z-index:40;width:min(300px,calc(100% - 12px));max-height:60%;overflow:auto;background:linear-gradient(180deg,#17120a,#0d0a05);border:1px solid #6b5a2c;border-top:3px solid #ffd84a;border-radius:8px;box-shadow:0 12px 34px rgba(0,0,0,.7);padding:8px 10px;color:#f3e6c0;font:500 13px system-ui,sans-serif}
 #fxmenu[hidden]{display:none}#fxmenu .upall{display:none}
 #fxmenu.sheet{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:50vh;border-radius:12px 12px 0 0;z-index:60}
+
+#rwbar.botbar{position:absolute;left:0;right:0;top:auto;transform:none;max-width:none;border-radius:10px 10px 0 0;border-width:2px 0 0;z-index:98;animation:bsUp .4s cubic-bezier(.2,.9,.3,1) both}
+#arena .arfx{cursor:pointer;animation:arPk 1s ease-in-out infinite}#arena .arfx circle:first-of-type{stroke:#7fd1ff;stroke-width:3.5}#arena .arfxno{opacity:.45}

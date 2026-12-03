@@ -3,7 +3,8 @@
    retreat roll show in it. Retreat / reinforce / hit picks close it and use the map as before. Playback only: the rules
    and the battle data are untouched (it reads b.anim through runAnims). */
 var ARN = null;
-var ARW = 760,
+var ARK = 2.4,
+  ARW = 760,
   ARH = 420;
 function arenaWant() {
   return !!(typeof UI !== "undefined" && UI && UI.screen === "game" && document.querySelector(".mapwrap"));
@@ -191,6 +192,10 @@ function arTok(e, x, y, sc) {
   g.addEventListener("click", function (ev) {
     ev.stopPropagation();
     if (g.classList.contains("arpkopt")) return;
+    if (arCardSpace()) {
+      fxPickCell(at);
+      return;
+    }
     try {
       tokClick(at, e.o, e.d);
     } catch (er) {}
@@ -261,6 +266,24 @@ function arBuild(glide) {
     });
   });
   arIcons();
+  arRelocate();
+}
+/* effects look up a unit's spot on the map token: while the arena is up, that spot is where the arena token stands
+   (through the inverse of the effect mirror), so every effect lands on the right arena unit */
+function arRelocate() {
+  if (!ARN || typeof tokG === "undefined" || !tokG || !cells[ARN.at]) return;
+  var c = cells[ARN.at];
+  Object.keys(ARN.tok).forEach(function (k) {
+    var T = ARN.tok[k],
+      m = tokG.querySelector('[data-tok="' + ARN.at + "|" + T.e.o + "|" + T.e.d + '"]');
+    if (!m) return;
+    if (!m.getAttribute("data-ox")) {
+      m.setAttribute("data-ox", m.getAttribute("data-x"));
+      m.setAttribute("data-oy", m.getAttribute("data-y"));
+    }
+    m.setAttribute("data-x", (c.p[0] + (T.x - ARW / 2) / ARK).toFixed(2));
+    m.setAttribute("data-y", (c.p[1] + (T.y - (ARH / 2 - 30)) / ARK).toFixed(2));
+  });
 }
 /* keyword, equipment, disguise, hidden and flag icons: copied from the map token onto the arena token */
 function arIcons() {
@@ -271,8 +294,8 @@ function arIcons() {
     if (old) old.remove();
     var m = tokG.querySelector('[data-tok="' + ARN.at + "|" + T.e.o + "|" + T.e.d + '"]');
     if (!m) return;
-    var mx = +m.getAttribute("data-x"),
-      my = +m.getAttribute("data-y");
+    var mx = +(m.getAttribute("data-ox") || m.getAttribute("data-x")),
+      my = +(m.getAttribute("data-oy") || m.getAttribute("data-y"));
     if (!isFinite(mx) || !isFinite(my)) return;
     var kids = Array.prototype.filter.call(m.children, function (c, i) {
       var cl = c.getAttribute("class") || "";
@@ -317,7 +340,7 @@ function arMirror() {
   A.mkey = key;
   A.mir.innerHTML = "";
   var c = cells[A.at],
-    k = 2.4,
+    k = ARK,
     g = arEl("g", { transform: "translate(" + ARW / 2 + "," + (ARH / 2 - 30) + ") scale(" + k + ") translate(" + -c.p[0] + "," + -c.p[1] + ")" }, A.mir);
   ids.forEach(function (i) {
     var u = document.createElementNS(NS, "use");
@@ -347,6 +370,9 @@ function arShell(at, title, list) {
   root.querySelector("b").textContent = title + (c.name || "the space");
   root.querySelector(".art").textContent = c.sea ? "Sea" : c.dungeon ? "Dungeon" : t.l || "";
   ARN = { at: at, root: root, svg: svg, tg: tg, dg: dg, fx: fx, bg2: bg2, tok: {}, side: {}, list: list, play: true, ct: 0, rr: root.querySelector(".arr") };
+  svg.addEventListener("click", function () {
+    if (ARN && ARN.svg === svg && arCardSpace()) fxPickCell(at);
+  });
   ARN.mir = el("g", { "pointer-events": "none" }, svg);
   ARN.mt = setInterval(arMirror, 100);
   arTheme(bgt, at);
@@ -435,12 +461,15 @@ function arRolls(at, rs, nf) {
       nRows = Math.ceil(ks.length / perRow),
       rowH = Math.max(15, Math.min(32, (ARH - 318 - 6) / Math.max(1, nRows)));
     if (rowH < 24) dr = Math.min(dr, rowH / 2 - 1.5);
+    var dir = x00 + bw / 2 < ARW / 2 - 1 ? -1 : 1;
     ks.forEach(function (k, gi) {
       var kp = k.split("|"),
         r = Math.floor(gi / perRow),
         cc = gi % perRow,
         inRow = Math.min(perRow, ks.length - r * perRow),
-        x0 = x00 + bw / 2 + (cc - (inRow - 1) / 2) * gw - gw / 2 + 12,
+        /* face-off: the token sits on the lane's inner edge (toward the middle) with its dice trailing behind it */
+        bl = x00 + bw / 2 + (cc - (inRow - 1) / 2) * gw - gw / 2,
+        x0 = dir > 0 ? bl + 12 : bl + gw - 12,
         y0 = 318 + r * rowH,
         list = grp[k].slice(0, 6);
       if (y0 > ARH - 6) return;
@@ -448,7 +477,7 @@ function arRolls(at, rs, nf) {
       var ic = arEl("text", { x: x0, y: y0 + 4, "text-anchor": "middle", style: "font-size:" + (rowH < 24 ? 10 : 12) + "px" }, layer);
       ic.textContent = icon({ owner: +kp[0], def: kp[1] });
       list.forEach(function (rr, i) {
-        var gx = x0 + 16 + dr + i * (dr * 2 + 3),
+        var gx = x0 + dir * (16 + dr + i * (dr * 2 + 3)),
           g = arEl("g", {}, layer),
           sh = dieShape(g, rr.s, gx, y0, dr),
           t = arEl("text", { x: gx, y: y0 + (rr.s === 4 ? 3.4 : 2.6), "text-anchor": "middle", style: "font-size:" + (dr < 6 ? 6 : rr.s >= 10 ? 7 : 8) + "px;font-weight:700;fill:#e8d6a0;font-family:system-ui,sans-serif" }, g);
@@ -456,7 +485,7 @@ function arRolls(at, rs, nf) {
         boxes.push({ t: t, r: rr, sh: sh, g: g });
       });
       if (grp[k].length > 6) {
-        var more = arEl("text", { x: x0 + 16 + 6 * (dr * 2 + 3), y: y0 + 3, style: "font-size:9px;fill:#e8d6a0" }, layer);
+        var more = arEl("text", { x: x0 + dir * (16 + 6 * (dr * 2 + 3)), y: y0 + 3, "text-anchor": dir > 0 ? "start" : "end", style: "font-size:9px;fill:#e8d6a0" }, layer);
         more.textContent = "+" + (grp[k].length - 6);
       }
     });
@@ -842,17 +871,30 @@ function arDungeon(x, cb) {
   }, dur);
 }
 /* ---- hit target picks happen in the arena: eligible enemies glow, click one ---- */
+/* a card is waiting for this battle space itself (not for a unit) */
+function arCardSpace() {
+  return !!(fxSt && fxSt.pick && !(fxSt.ukind && fxSt.cands && fxSt.cands.length));
+}
 function arPickMark() {
   var bar = document.getElementById("pkbar");
   if (!ARN) {
     if (bar) bar.classList.remove("inarena");
     return;
   }
-  var pb = arPicking(ARN.at) ? bAt(ARN.at) : null;
+  var pb = arPicking(ARN.at) ? bAt(ARN.at) : null,
+    cd = fxSt && fxSt.cands && fxSt.cands.length ? fxSt.cands : null;
   Object.keys(ARN.tok).forEach(function (k) {
     var T = ARN.tok[k],
       g = T.g;
-    g.classList.remove("arpkatk", "arpkopt", "arpkno");
+    g.classList.remove("arpkatk", "arpkopt", "arpkno", "arfx", "arfxno");
+    if (cd && !pb)
+      g.classList.add(
+        cd.some(function (u) {
+          return u.at === ARN.at && u.owner === T.e.o && unitLook(u, acting).id === T.e.d;
+        })
+          ? "arfx"
+          : "arfxno",
+      );
     g.onclick = null;
     if (!pb) return;
     var e = T.e;
@@ -970,6 +1012,14 @@ function arPickMark() {
       } catch (e) {}
     } else bar.classList.remove("inarena");
   };
+  var dt1 = drawTokens;
+  drawTokens = function () {
+    var r = dt1.apply(this, arguments);
+    try {
+      arRelocate();
+    } catch (e) {}
+    return r;
+  };
   var pb0 = pkBar;
   pkBar = function () {
     pb0.apply(this, arguments);
@@ -982,6 +1032,7 @@ function arPickMark() {
     arPlace();
     arPickMark();
     arIcons();
+    arRelocate();
     if (!G || !UI || UI.screen !== "game") return arenaKill();
     if (!ARN.play && !ABUSY && !AQ.length && !arStayCond(ARN.at) && !ARN.ct)
       ARN.ct = setTimeout(function () {

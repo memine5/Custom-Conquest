@@ -20,6 +20,7 @@ var CHANGELOG = [
       [
         "rules",
         [
+          "A capital can gain a level every turn instead of waiting 5 turns between levels.",
           "Final standings rank by capitals first only when Capital capture is the only win condition.",
           "Offering an alliance costs 10g, refunded if it is declined, withdrawn or can no longer be answered.",
           "A guest can join a lobby into a switched-off kingdom, which switches back on for them.",
@@ -43,8 +44,9 @@ var CHANGELOG = [
           "Battles play in a themed arena in the middle of the map: units glide in from their space, and dice and hits play inside it.",
           "The round menu (Fight on, Retreat, Reinforce) sits in the arena; choosing Retreat or Reinforce closes the arena for you and zooms the map.",
           "A retreat shows its roll in the arena: both d20 rolls with the Move modifiers, the guardian die or Rapid Retreat, and the result.",
-          "The round menu slides down over the arena title, and the battle summary is a bar that slides up from the bottom of the map.",
-          "Dice stay on their own side of the arena, shrinking to fit; a successful retreat sends the retreating units running off their side.",
+          "The round menu and the battle summary are bars that slide up from just above your hand without resizing the map; the summary shows for 3 seconds.",
+          "Dice stay on their own side of the arena and face off, each group\u2019s token toward the middle with its dice behind it; a successful retreat sends the units running off their side.",
+          "Card effects land on the right units in the arena, and card unit and space choices can be made by clicking arena units.",
           "Hit targets are picked in the arena, unit icons show on arena units, reinforcements walk in, and card effects play inside an open arena.",
           "Castle capture and dungeon rewards play in the arena.",
           "Battles in the Strike step play one at a time; other battles can\u2019t be retreated from or joined until it ends.",

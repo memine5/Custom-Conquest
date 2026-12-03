@@ -20,8 +20,8 @@ await Gp.screenshot({path:shots+'/arena1.png'});
 ok((await lay(Gp))===lay0,'page layout does not change while the arena is open ('+lay0+' vs '+(await lay(Gp))+')');
 // wait for the round menu to show inside the arena for the guest
 let bar='';
-for(let i=0;i<60&&!bar;i++){await Gp.waitForTimeout(400);bar=await Gp.evaluate(()=>{const b=document.getElementById('rwbar'),a=document.getElementById('arena');if(!b||b.hidden||!b.querySelector('button')||!a)return '';const r=a.getBoundingClientRect(),q=b.getBoundingClientRect();return q.left>=r.left-2&&q.right<=r.right+2&&q.bottom<=r.bottom+2&&q.top>=r.top?'in':'out'})}
-ok(bar==='in','round menu sits inside the arena ('+bar+')');
+for(let i=0;i<60&&bar!=='in';i++){await Gp.waitForTimeout(400);bar=await Gp.evaluate(()=>{const b=document.getElementById('rwbar'),a=document.getElementById('arena');if(!b||b.hidden||!b.querySelector('button')||!a)return '';const mw=document.querySelector('.mapwrap').getBoundingClientRect(),hb=document.getElementById('handbar'),hr=hb&&!hb.hidden?hb.getBoundingClientRect():null,q=b.getBoundingClientRect();return q.left>=mw.left-2&&q.right<=mw.right+2&&(!hr||q.bottom<=hr.top+2)&&q.top>=mw.top?'in':'out'})}
+ok(bar==='in','round menu sits on the map just above the hand ('+bar+')');
 await Gp.screenshot({path:shots+"/arena2.png"});console.log(await Gp.evaluate(()=>{const b=document.getElementById("rwbar"),a=document.getElementById("arena");return JSON.stringify([b.style.cssText,b.className,b.getBoundingClientRect(),a.getBoundingClientRect(),getComputedStyle(b).transform])}));
 ok(await arena(H),'host arena stays during the round menu');
 // guest retreats: guest arena closes, host keeps it until the roll

@@ -1678,7 +1678,7 @@ function cityTick() {
         tg = i;
         break;
       }
-    if (tg > C.lv[k] && G.turn >= C.t[k] + 5 && !((C.lv[k] === 2 || C.lv[k] === 5) && C.sp[k] < hl)) {
+    if (tg > C.lv[k] && C.t[k] !== G.turn && !((C.lv[k] === 2 || C.lv[k] === 5) && C.sp[k] < hl)) {
       C.lv[k]++;
       C.t[k] = G.turn;
       var cp = cells.findIndex(function (c) {

@@ -114,7 +114,10 @@ function showSum(b, sm, cb) {
   bar.appendChild(fill);
   ov.appendChild(bar);
   w.appendChild(ov);
-  var ms = 2000,
+  try {
+    ov.style.bottom = bottomBarOff() + "px";
+  } catch (e) {}
+  var ms = 3000,
     done = false;
   fill.style.animationDuration = ms + "ms";
   function close() {
