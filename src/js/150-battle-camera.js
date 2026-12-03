@@ -737,7 +737,7 @@ function runAnims() {
         );
       })();
     },
-    (reduceMo() ? 0 : cont ? 150 : lhold ? 1150 + ilWait(b.at) : 680) + CH + (A.ss && !reduceMo() ? 900 : 0),
+    (reduceMo() ? 0 : cont ? 150 : lhold ? 1150 + ilWait(b.at) : 680) + CH + (A.ss && !reduceMo() ? 900 : 0) + (A.dl && !reduceMo() ? A.dl : 0),
   );
   function fin() {
     bashFlushAll();
@@ -1148,7 +1148,7 @@ function watchBattles() {
     var addo = false;
     oa.ev.forEach(function (e) {
       if (e.n <= OASEEN) return;
-      AQ.push({ at: e.at, anim: { ooc: 1, lab: e.lab, h: e.h, r: e.r, g: e.g, n: e.n, ss: e.ss, sf: e.sf } });
+      AQ.push({ at: e.at, anim: { ooc: 1, lab: e.lab, h: e.h, r: e.r, g: e.g, n: e.n, ss: e.ss, sf: e.sf, dl: e.dl } });
       if (e.g && e.g.length && !reduceMo()) {
         GHOST[e.at] = (GHOST[e.at] || []).concat(
           e.g.map(function (g) {
@@ -2024,6 +2024,8 @@ function okT(b, src, only, l1, v) {
 function pick1(b, src, only, l1, v) {
   var ok = okT(b, src, only, l1, v);
   if (!ok || !ok.length) return null;
+  /* Arcane sight can hit the lowest level or one above it: when nobody picks (auto-resolve, cards), any eligible unit can be hit */
+  if (!l1 && karc(src, b) && ok.length > 1 && !ok[0].dice) return ok[Math.floor(Math.random() * ok.length)];
   ok.sort(function (a, c) {
     return lvlB(c, b) - lvlB(a, b) || def(c.def).cost - def(a.def).cost;
   });

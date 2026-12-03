@@ -18,6 +18,20 @@ var CHANGELOG = [
     title: "Everything since the last merge",
     areas: [
       [
+        "fixes",
+        [
+          "Everyone starts with the same number of cards: a deck\u2019s permanent buff card now counts as one of the starting cards instead of being dealt on top of them.",
+          "A dungeon is still cleared (and refills) when every hero and every guardian die on the same turn. The kingdom that killed the last guardian gets the reward.",
+          "Touch of Death always leaves max HP at exactly 1, even on units with an HP bonus from Treasure.",
+          "Both sides get the Fight on / Retreat / Reinforce choice after a round, including a side that can only call in reinforcements.",
+          "You can board an Airship over a land space: move land units onto it and pick Board.",
+          "Moves now play space by space: units glide to a space, stop briefly, then glide to the next. Storm surge, traps and \u201cmust stop\u201d effects are checked on every space of the route, and their hits play when the units arrive there.",
+          "Shooting Star, Meteor Shower and Starlance damage now lands when the strike does.",
+          "Arcane sight units can hit any eligible target (the lowest level or one above) when nobody picks.",
+          "The King of the hill flag starts on the space closest to the middle of the map that every capital can reach.",
+        ],
+      ],
+      [
         "map",
         ["Clickable glossary words are now underlined as well as bold."],
       ],
@@ -82,7 +96,7 @@ var CHANGELOG = [
       [
         "rules",
         [
-          "New card options in the lobby (Starting treasury & cards): event hand size (default 5), Treasure hand size (default 3), event and Treasure cards drawn per turn (default 1 each) and how many event cards you start with (default 2). A switch (on by default) always puts your deck\u2019s permanent buff card in your opening hand on top of those.",
+          "New card options in the lobby (Starting treasury & cards): event hand size (default 5), Treasure hand size (default 3), event and Treasure cards drawn per turn (default 1 each) and how many event cards you start with (default 2). A switch (on by default) puts your deck\u2019s permanent buff card in your opening hand as one of those starting cards, so everyone starts with the same number.",
           "There is no limit on discarding any more: discard as many cards as you like.",
           "Celestial Alignment permanently raises your event hand size by 1.",
           "Dungeon artifacts: you can't gain one while you have an elite, and never hold more than one.",

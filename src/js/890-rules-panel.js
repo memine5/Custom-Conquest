@@ -67,7 +67,7 @@ var RPTABS = [
     id: "crd",
     t: "🃏 Cards",
     intro:
-      "How many Event and Treasure cards you can hold, how many you draw each Draw phase, and how many Event cards you start with. Your deck\u2019s permanent buff card, if it has one, is dealt first and doesn\u2019t use up a starting card.",
+      "How many Event and Treasure cards you can hold, how many you draw each Draw phase, and how many Event cards you start with. Your deck\u2019s permanent buff card, if it has one, is dealt first and counts as one of your starting cards.",
   },
   {
     id: "cu",

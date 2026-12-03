@@ -1,8 +1,24 @@
-/* ===== moves step through every space: traps on the route trigger in order ===== */
+/* ===== moves step through every space: traps, storm surge and stops on the route trigger in order ===== */
+/* an enemy Storm surge unit next to any space of the route means the move has to be played one space at a time */
+function surgeNear(spaces, seat) {
+  return G.units.some(function (e) {
+    return (
+      !e.dead &&
+      e.owner !== seat &&
+      e.owner !== 9 &&
+      !allied(e.owner, seat) &&
+      (kw(e, "storm surge") || e.ssT === G.turn) &&
+      spaces.some(function (c) {
+        return cells[e.at].nb.indexOf(c) >= 0 && cells[e.at].sea === cells[c].sea;
+      })
+    );
+  });
+}
+var STEPMS = 370; /* one space of a move on screen: glide plus a short stop */
 (function () {
   var dm0 = doMove;
   doMove = function (idm, n, seat, via) {
-    if (!G || !G.traps || !G.traps.length) return dm0.apply(this, arguments);
+    if (!G) return dm0.apply(this, arguments);
     var r = computeReach(idm, seat);
     if (!r || !(r.dist[n] > 0)) return dm0.apply(this, arguments);
     var ok2 = {};
@@ -39,10 +55,11 @@
     path.reverse();
     if (
       !path.some(function (c) {
-        return G.traps.some(function (t) {
+        return (G.traps || []).some(function (t) {
           return t.at === c && foe(t.o, seat);
         });
-      })
+      }) &&
+      !surgeNear(path.concat([n]), seat)
     )
       return dm0.apply(this, arguments);
     var steps = path.concat([n]),
@@ -59,7 +76,13 @@
     for (var i = 0; i < steps.length; i++) {
       var w = steps[i],
         lg0 = logs.length,
+        on0 = G.oa ? G.oa.n : 0,
         e = dm0.call(this, ids, w, seat);
+      /* hits caused on this space play when the units arrive there */
+      if (!e && G.oa && G.oa.ev)
+        G.oa.ev.forEach(function (ev) {
+          if (ev.n > on0 && ev.dl === undefined) ev.dl = i * STEPMS + 240;
+        });
       if (e) {
         if (i === 0) return e;
         why = e;
@@ -85,9 +108,21 @@
           cur.some(function (u) {
             return u.stuck === G.turn;
           }) ||
-          G.units.some(function (x) {
-            return x.at === w && !x.dead && !x.cd && foe(x.owner, seat);
-          })
+          (!cur.every(function (u) {
+            return u.cb === G.turn;
+          }) &&
+            (function () {
+              var sv = acting,
+                fl = cur.every(function (u) {
+                  return kw(u, "flying");
+                });
+              acting = seat;
+              try {
+                return fl ? enemyFlyAt(w, 1) : enemyAt(w, 1);
+              } finally {
+                acting = sv;
+              }
+            })())
         ) {
           stopAt = w;
           break;

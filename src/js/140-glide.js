@@ -82,7 +82,7 @@ function startGlides() {
             ? 1000
             : m.rf
               ? 1700
-              : Math.min(cbz ? 2000 : 1600, (cbz ? 320 : 240) * steps);
+              : Math.min(cbz ? 2000 : 2600, (cbz ? 320 : 240) * steps + (cbz ? 0 : 130 * (steps - 1)));
     GLIDES = GLIDES.filter(function (g) {
       return g.key !== key;
     });
@@ -226,14 +226,36 @@ function applyGlide(gi, at, o, d, x, y) {
       }
       pts = zz;
     }
-    fr = pts.map(function (p) {
-      return { transform: "translate(" + p[0] + "px," + p[1] + "px)" };
-    });
+    /* a move that crosses several spaces glides to one, stops for a moment, then glides to the next */
+    var stepped = !g.cb && !g.tp && !g.ug && !g.rf && pts.length > 2;
+    if (stepped) {
+      var tot = pts.length - 1 + 0.55 * (pts.length - 2),
+        at2 = 0;
+      fr = pts.map(function (p, pi) {
+        var o = at2 / tot;
+        at2 += 1 + (pi > 0 && pi < pts.length - 1 ? 0.55 : 0);
+        return { transform: "translate(" + p[0] + "px," + p[1] + "px)", offset: o, easing: "ease-in-out" };
+      });
+      /* hold at every space on the way */
+      var held = [];
+      fr.forEach(function (f, fi) {
+        held.push(f);
+        if (fi > 0 && fi < fr.length - 1) {
+          var o2 = f.offset + 0.55 / tot;
+          held.push({ transform: f.transform, offset: o2, easing: "ease-in-out" });
+        }
+      });
+      fr = held;
+      fr[fr.length - 1].offset = 1;
+    } else
+      fr = pts.map(function (p) {
+        return { transform: "translate(" + p[0] + "px," + p[1] + "px)" };
+      });
   }
   try {
     var an = gi.animate(fr, {
       duration: g.dur,
-      easing: g.tp ? "ease-out" : g.ug ? "steps(8,jump-none)" : g.rf ? "linear" : "ease-in-out",
+      easing: g.tp ? "ease-out" : g.ug ? "steps(8,jump-none)" : g.rf ? "linear" : fr.length > 2 && fr[1].offset !== undefined ? "linear" : "ease-in-out",
       fill: "none",
     });
     an.currentTime = el2;

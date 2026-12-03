@@ -101,6 +101,7 @@
    "js/890-rules-panel.js",
    "js/896-card-wording.js",
    "js/895-catchup.js",
+   "js/897-bug-fixes.js",
    "js/999-boot.js"
   ]
  },

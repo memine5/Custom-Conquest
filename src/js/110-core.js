@@ -2814,6 +2814,8 @@ function moveTo(n) {
   sel = n;
   var mi = { a: "move", ids: ids, to: n, atk: atk };
   if (via && via.length) mi.via = via;
+  if (MVBOARD) mi.board = 1;
+  MVBOARD = false;
   var err = perform(mi);
   if (err) {
     bmsg = err;
@@ -2914,8 +2916,12 @@ function dungeons() {
         }
       });
     }
-    var wait = G.dRe && G.dRe[n];
-    if (!hs.length) {
+    var wait = G.dRe && G.dRe[n],
+      lk = G.dLK && G.dLK[n],
+      /* every hero and guardian fell on the same turn: the kingdom that killed the last guardian still clears it */
+      credit = !hs.length && !wait && lk && lk.t === G.turn ? lk.k : 0;
+    if (G.dLK && G.dLK[n]) delete G.dLK[n];
+    if (!hs.length && !credit) {
       if (wait) {
         spawnGuardians(n, wait);
         delete G.dRe[n];
@@ -2934,7 +2940,7 @@ function dungeons() {
       }
       return;
     }
-    var k = hs[0].owner,
+    var k = hs.length ? hs[0].owner : credit,
       tok = G.dTok[n] || 0,
       had = tok + 1,
       dtr = !!G.dtreas,
@@ -3097,8 +3103,9 @@ function conquest() {
     }
     var d = def(u.def);
     if (d && u.blt !== G.turn)
-      u.hp =
-        (u.fhp ? foBaseHp(u) : Math.min(d.hp, u.mhp || d.hp)) + (u.tb || 0) + (u.xb && u.xbT === G.turn ? u.xb : 0);
+      u.hp = u.tod
+        ? 1
+        : (u.fhp ? foBaseHp(u) : Math.min(d.hp, u.mhp || d.hp)) + (u.tb || 0) + (u.xb && u.xbT === G.turn ? u.xb : 0);
   });
   if (!cap) log("No land spaces changed hands.");
 }
@@ -4152,6 +4159,7 @@ function renderBuy() {
     });
 }
 function maxHp(u) {
+  if (u.tod) return 1;
   var d = def(u.def);
   return (u.mhp || (d ? d.hp : 1)) + (u.tb || 0);
 }

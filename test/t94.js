@@ -17,7 +17,7 @@ const buffs=['stars-stargazing','stars-celestial-alignment'].filter(id=>C().pile
 G().ph=0;I.drawPhase();
 const hand=C().hand[1];
 ok(buffs.every(b=>hand.includes(b)),'permanent buff cards are in the opening hand: '+hand.join(','));
-ok(hand.length===2+buffs.length,'buffs are extra: hand '+hand.length+' = 2 + '+buffs.length);
+ok(hand.length===2,'the buff counts as a starting card: hand '+hand.length+' (buffs '+buffs.length+')');
 fresh({eh:5,th:3,ed:0,td:0,so:2,bf:false});I.drawPhase();
 ok(C().hand[1].length===2,'toggle off: just 2 cards ('+C().hand[1].length+')');
 fresh({eh:5,th:3,ed:0,td:0,so:0,bf:false});I.drawPhase();

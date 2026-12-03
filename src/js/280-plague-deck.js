@@ -213,6 +213,7 @@ FX["undead-touch-of-death"] = function (k, p) {
   var d = def(u.def);
   if (!d || d.elite || u.def === "castle" || u.def === "fort") return "Pick a non-elite enemy unit.";
   u.mhp = 1;
+  u.tod = 1;
   u.hp = Math.min(u.hp, 1);
   log(F[k].name + " touches " + F[u.owner].name + "’s " + d.name + ": its max HP is now 1.");
   return "";

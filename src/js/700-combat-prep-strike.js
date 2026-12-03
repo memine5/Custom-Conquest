@@ -7,10 +7,14 @@ function rwSeat(o) {
   if (multi()) return !!NET.seats[o];
   return localOK(o);
 }
+/* a side has a choice to make when it can retreat or call in reinforcements (otherwise it just fights on) */
+function rwChoice(b, o) {
+  return retreatOptions(b, o).length > 0 || Object.keys(reinfOptions(b, o)).length > 0;
+}
 function rwNeed(b) {
   if (b.done || xDone(b) || b.rs) return [];
   return b.sides.filter(function (o) {
-    return rwSeat(o) && retreatOptions(b, o).length > 0;
+    return rwSeat(o) && rwChoice(b, o);
   });
 }
 function roundAuto(b) {
@@ -52,7 +56,7 @@ function strikeRun() {
         !bw.done &&
         !xDone(bw) &&
         (G.rwin.need || []).some(function (o) {
-          return !G.rwin.ok[o] && retreatOptions(bw, o).length;
+          return !G.rwin.ok[o] && rwChoice(bw, o);
         })
       )
         break;

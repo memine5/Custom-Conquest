@@ -431,18 +431,19 @@ function drawPhase() {
       var d0 = deckById(C.deck[k]);
       if (isOff(k) || !d0 || d0.kind === "none" || G.noCards) return;
       var bufs = 0;
+      /* the deck's permanent buff card counts as one of the starting cards, so everyone starts with the same number */
       if (cs0.bf !== false)
         SEALIDS.lasting.slice().forEach(function (id) {
           var j = C.pile[k].indexOf(id);
-          if (j >= 0) {
+          if (j >= 0 && bufs < cs0.so) {
             C.pile[k].splice(j, 1);
             C.hand[k].push(id);
             bufs++;
           }
         });
       var n0 = 0;
-      for (var q = 0; q < cs0.so; q++) {
-        if (C.hand[k].length - bufs >= hmax(k)) break;
+      for (var q = 0; q < cs0.so - bufs; q++) {
+        if (C.hand[k].length >= hmax(k)) break;
         var before = C.hand[k].length;
         drawFor(k, 1);
         if (C.hand[k].length > before) n0++;

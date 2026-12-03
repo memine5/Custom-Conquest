@@ -1,5 +1,5 @@
 /* ===== boarding confirmation ===== */
-function boardChoice(n, ship, cnt, cb) {
+function boardChoice(n, ship, cnt, cb, plain) {
   var ov = document.getElementById("achoice");
   if (ov) ov.parentNode.removeChild(ov);
   ov = document.createElement("div");
@@ -48,19 +48,30 @@ function boardChoice(n, ship, cnt, cb) {
         render();
       }
     };
-  var b1 = mk("button", "⛵ Board", "pri");
+  var b1 = mk("button", plain ? "\ud83c\udf88 Board" : "⛵ Board", "pri");
   b1.type = "button";
   b1.addEventListener("click", function () {
     close();
     cb();
   });
+  if (plain) {
+    var b2 = mk("button", "Move without boarding");
+    b2.type = "button";
+    b2.addEventListener("click", function () {
+      close();
+      plain();
+    });
+    row.appendChild(b1);
+    row.appendChild(b2);
+    b1 = null;
+  }
   var b3 = mk("button", "Cancel");
   b3.type = "button";
   b3.addEventListener("click", function () {
     close();
     render();
   });
-  row.appendChild(b1);
+  if (b1) row.appendChild(b1);
   row.appendChild(b3);
   bx.appendChild(row);
   ov.appendChild(bx);
@@ -79,6 +90,36 @@ function boardChoice(n, ship, cnt, cb) {
 (function () {
   var m0 = moveTo;
   moveTo = function (n) {
+    if (arguments.length < 2 && G && cells[n] && !cells[n].sea) {
+      /* an allied Airship over a land space: land units can climb aboard it */
+      var air = G.units.find(function (t) {
+          return t.at === n && t.owner === acting && !t.on && !t.dead && kw(t, "transportation") && kw(t, "flying") && freeCap(t) > 0;
+        }),
+        lmv = G.units.filter(function (u) {
+          return moveSel[u.id] && !u.dead && u.owner === acting && u.at !== n && !u.on && !isSeaU(u) && !kw(u, "flying");
+        });
+      if (air && lmv.length) {
+        var keepL = {};
+        Object.keys(moveSel).forEach(function (k) {
+          keepL[k] = moveSel[k];
+        });
+        boardChoice(
+          n,
+          air,
+          lmv.length,
+          function () {
+            moveSel = keepL;
+            MVBOARD = true;
+            m0(n, 0);
+          },
+          function () {
+            moveSel = keepL;
+            m0(n, 0);
+          },
+        );
+        return;
+      }
+    }
     if (arguments.length < 2 && G && cells[n] && cells[n].sea) {
       var sl = G.units.filter(function (u) {
         return moveSel[u.id] && !u.dead && u.owner === acting;
