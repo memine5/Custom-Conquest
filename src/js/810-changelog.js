@@ -18,8 +18,18 @@ var CHANGELOG = [
     title: "Everything since the last merge",
     areas: [
       [
+        "battle",
+        [
+          "A dungeon pays its reward the moment its last guardian falls (the dungeon refills and the heroes step out at once). The camera stays on the dungeon while the reward text shows, then zooms out a second later.",
+          "Battles are declared in every phase: units that appear on an enemy space (summoned or placed in any phase) show the crossed swords straight away. The fighting still starts in the Strike step.",
+          "A reinforcement that has to wait a combat round stops on a space next to the battle and glides in when its round comes. Alert units still fight at once.",
+          "In combat, a group of units with more than 1 HP each (dungeon guardians too) shows its unit count next to the hearts.",
+        ],
+      ],
+      [
         "fixes",
         [
+          "When a move can reach a space by a normal route or through a wormhole in the same number of steps, it goes through the wormhole.",
           "Everyone starts with the same number of cards: a deck\u2019s permanent buff card now counts as one of the starting cards instead of being dealt on top of them.",
           "A dungeon is still cleared (and refills) when every hero and every guardian die on the same turn. The kingdom that killed the last guardian gets the reward.",
           "Touch of Death always leaves max HP at exactly 1, even on units with an HP bonus from Treasure.",
@@ -33,7 +43,11 @@ var CHANGELOG = [
       ],
       [
         "map",
-        ["Clickable glossary words are now underlined as well as bold."],
+        [
+          "Clickable glossary words are now underlined as well as bold.",
+          "The phase popup shows the step you are in: Plan or Go for Move, Plan or Strike for Combat.",
+          "In the Move Plan step, clicking a stack picks the units that have no plan yet, so you can plan the rest of a split stack separately (click a planned copy to cancel its plan). The path preview shows how many units the move carries.",
+        ],
       ],
       [
         "cards",

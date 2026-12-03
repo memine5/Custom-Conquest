@@ -443,7 +443,7 @@ var CSNSEEN = null;
           CSNSEEN = cn;
           if (G.cs === "strike" && !reduceMo())
             try {
-              polBanner("⚔️  Strike", "Turn " + G.turn);
+              polBanner("⚔️  Combat phase", "Turn " + G.turn + " \u00b7 Strike");
             } catch (e) {}
         }
       }

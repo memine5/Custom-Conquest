@@ -54,7 +54,7 @@ ok(G().units.some(u=>u.at===dn&&u.owner===9&&!u.dead),'the dungeon refilled with
  ok(I().inB(b).filter(u=>u.owner===1).length===2,'only the 2 Foot Soldiers already in the battle fight: '+I().inB(b).filter(u=>u.owner===1).length);
  const rolls=I().rollSet(b,I().inB(b).filter(u=>u.owner===1));
  ok(rolls.every(r=>!rf.includes(r.u)),'the waiting units roll no dice');
- b.round=2;
+ b.round=2;I().joinPending(b);
  ok(rf.every(u=>!I().waits(u,b))&&I().inB(b).filter(u=>u.owner===1).length===4,'next combat round they fight: '+I().inB(b).filter(u=>u.owner===1).length);
 }
 // ---- 8. units can board an Airship over land

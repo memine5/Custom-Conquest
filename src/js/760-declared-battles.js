@@ -1,5 +1,5 @@
 /* ===== Declared battles =====
-   From the moment enemy units share a space (Move phase) until that battle's first round is rolled,
+   From the moment enemy units share a space (in any phase) until that battle's first round is rolled,
    the space shows a crossed-swords icon above it (the swords clash now and then) and a soft pulsing outline.
    Clicking the icon during Combat opens the battle popup (Retreat / Reinforce / dice ...). */
 var DECLSIG = "";
@@ -8,7 +8,8 @@ function declaredBattles() {
   var out = [];
   if (!G || !UI || UI.screen !== "game") return out;
   var ph = PH[G.ph];
-  if (ph === "Move") {
+  /* enemy units sharing a space (moved, summoned or placed there in any phase) declare a battle at once; it is fought in the Strike step */
+  if (ph !== "Combat" && ph !== "Setup" && !sbFree()) {
     contested().forEach(function (n) {
       if (fogged(n)) return;
       var ow = [];

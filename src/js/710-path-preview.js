@@ -37,6 +37,18 @@ function mvPathDraw(from, to, via) {
   if (tk && tk.getAttribute("data-x") !== null) p0 = [+tk.getAttribute("data-x"), +tk.getAttribute("data-y")];
   mvPathShape(MVPATH, rt, (PAL[FC[acting]] || PAL[0]).c, true, p0);
   if (rv && rv.used) mvStopDots(MVPATH, rv.used, (PAL[FC[acting]] || PAL[0]).c);
+  /* how many units the move carries, at the end of the line */
+  var cnt = G.units.filter(function (u) {
+    return moveSel[u.id] && u.at === from && !u.dead;
+  }).length;
+  if (cnt > 1 && cells[to]) {
+    var cg = el("g", { class: "mvcount", "pointer-events": "none" }, MVPATH),
+      cx = cells[to].p[0],
+      cy = cells[to].p[1] - 20;
+    el("rect", { x: cx - 13, y: cy - 8, width: 26, height: 14, rx: 7, fill: "#1a1206", stroke: (PAL[FC[acting]] || PAL[0]).c, "stroke-width": 1.6 }, cg);
+    var ct = el("text", { x: cx, y: cy + 3, "text-anchor": "middle", style: "font:800 10px system-ui,sans-serif;fill:#fff6c8" }, cg);
+    ct.textContent = cnt + "\u00d7";
+  }
 }
 /* numbered dots on the stops of a queue */
 function mvStopDots(par, used, col) {

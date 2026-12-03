@@ -1199,8 +1199,12 @@ function hpNow(at) {
     if (u.dead || u.cd || u.at !== at || hidU(u)) return;
     var k = u.owner + "|" + u.def,
       e = (m[k] = m[k] || { h: 0, m: 0 });
+    var pm1 = u.dice ? (u.full || u.dice).length : maxHp(u);
     e.h += Math.max(0, u.hp || 0);
-    e.m += u.dice ? (u.full || u.dice).length : maxHp(u);
+    e.m += pm1;
+    /* how many units share this health display, and the most HP one of them has (the count is only shown for more than 1 HP) */
+    e.c = (e.c || 0) + 1;
+    e.pm = Math.max(e.pm || 0, pm1);
   });
   (GHOST[at] || []).forEach(function (g) {
     var k = g.o + "|" + g.d,
@@ -1208,6 +1212,8 @@ function hpNow(at) {
       d = def(g.d);
     e.m += d ? d.hp : 1;
     e.h += g.h || 0;
+    e.c = (e.c || 0) + 1;
+    e.pm = Math.max(e.pm || 0, d ? d.hp : 1);
   });
   return m;
 }
@@ -1584,7 +1590,7 @@ function drawTokens() {
             },
             gi,
           );
-          ht.textContent = "\u2764" + hv.h + "/" + hv.m;
+          ht.textContent = "\u2764" + hv.h + "/" + hv.m + (hv.c > 1 && hv.pm > 1 ? " \u00d7" + hv.c : "");
         }
       }
     });
@@ -2850,6 +2856,7 @@ function reinfOptions(b, o) {
   }
   G.units.forEach(function (u) {
     if (u.owner !== o || u.at === b.at || u.on || u.dead || u.cd || busy[u.at] || u.brb === G.turn) return;
+    if (b.pend && b.pend[u.id]) return;
     if ((b.remote && b.remote[u.id] !== undefined) || (b.assist && b.assist[u.id] !== undefined)) return;
     var d = def(u.def);
     if (!d) return;
@@ -3161,6 +3168,27 @@ function joinFrom(b, o, list) {
       return;
     }
     var src = u.at;
+    if (!e.alert) {
+      /* a unit that has to wait does not enter the battle yet: it stops on a space next to it (see joinPending) */
+      var stage = stagingFor(u, b);
+      (b.pend = b.pend || {})[u.id] = { round: b.round + 1, from: src };
+      u.wait = b.round + 1;
+      u.moved = true;
+      if (stage !== src) {
+        var sk = src + ">" + stage;
+        if (!mvs[sk]) {
+          G.mvseq = (G.mvseq || 0) + 1;
+          mvs[sk] = { s: G.mvseq, r: [src, stage], tp: 0, rf: 1 };
+        }
+        u.mv = mvs[sk];
+        u.at = stage;
+        carriedBy(u.id).forEach(function (c) {
+          c.at = stage;
+          c.mv = mvs[sk];
+        });
+      }
+      return;
+    }
     if (!mvs[src]) {
       G.mvseq = (G.mvseq || 0) + 1;
       mvs[src] = { s: G.mvseq, r: [src, b.at], tp: 0, rf: 1 };
@@ -3168,7 +3196,7 @@ function joinFrom(b, o, list) {
     u.mv = mvs[src];
     u.at = b.at;
     u.moved = true;
-    u.wait = e.alert ? 0 : b.round + 1;
+    u.wait = 0;
     carriedBy(u.id).forEach(function (c) {
       c.at = b.at;
       c.mv = mvs[src];
@@ -3185,7 +3213,7 @@ function joinFrom(b, o, list) {
         return e.alert;
       })
         ? " (Alert: they fight at once)."
-        : " (they join after one combat round)."),
+        : " (they stop next to the battle and join after one combat round)."),
   );
   b.sides = sidesOf(b);
 }

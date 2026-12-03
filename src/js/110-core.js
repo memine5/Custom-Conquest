@@ -2316,8 +2316,9 @@ function reachCore(idm) {
       if (!fly && !seaN && cells[c].sea && !(rb && c !== from)) continue;
     }
     sMvNb(c, acting).forEach(function (w) {
-      var nd = d + 1 + (gasAt(w, acting) ? 1 : 0);
-      if (dist[w] !== undefined && dist[w] <= nd) return;
+      var nd = d + 1 + (gasAt(w, acting) ? 1 : 0),
+        worm = cells[c].nb.indexOf(w) < 0; /* a wormhole link: preferred over normal movement when it is as short */
+      if (dist[w] !== undefined && (dist[w] < nd || (dist[w] === nd && !worm))) return;
       if (rb && !seaN && !fly && c !== from && cells[c].sea && cells[w].sea) return;
       if (!fly) {
         if (seaN > 0) {
@@ -2822,9 +2823,9 @@ function moveTo(n) {
     render();
   }
 }
-function dungeons() {
+function dungeons(only) {
   cells.forEach(function (c, n) {
-    if (!c.dungeon) return;
+    if (!c.dungeon || (only !== undefined && n !== only)) return;
     var gs = G.units.filter(function (u) {
         return u.at === n && u.owner === 9 && !u.dead && !u.cd;
       }),
@@ -4193,7 +4194,7 @@ function tokClick(at, o, did) {
     sel = at;
     upOpen = true;
     var us = G.units.filter(function (u) {
-      return u.at === at && u.owner === acting && u.def === did && u.left > 0 && !u.dead && !u.on;
+      return u.at === at && u.owner === acting && u.def === did && u.left > 0 && !u.dead && !u.on && !planLocked(u);
     });
     if (!us.length)
       us = G.units.filter(function (u) {

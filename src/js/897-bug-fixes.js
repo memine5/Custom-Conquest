@@ -72,3 +72,76 @@ var MVBOARD = false,
     return 950;
   });
 })();
+/* a dungeon is cleared (reward paid, guardians back, heroes out) the moment its last guardian falls, not at Conquest */
+(function () {
+  var st = settle;
+  settle = function (b) {
+    var was = !!(b && b.done),
+      r = st.apply(this, arguments);
+    try {
+      if (b && !was && b.done && cells[b.at] && cells[b.at].dungeon && !sbFree()) dungeons(b.at);
+    } catch (e) {}
+    return r;
+  };
+})();
+/* Reinforcements that have to wait a combat round stop next to the battle first and glide in when their round comes */
+function stagingFor(u, b) {
+  if (adj(u.at, b.at)) return u.at;
+  var best = u.at,
+    bd = 1e18;
+  cells[b.at].nb.forEach(function (w) {
+    var c = cells[w];
+    if (!c || c.sea !== cells[u.at].sea || c.dungeon) return;
+    if (
+      G.units.some(function (x) {
+        return x.at === w && !x.dead && !x.cd && foe(x.owner, u.owner);
+      })
+    )
+      return;
+    var d = Math.pow(c.p[0] - cells[u.at].p[0], 2) + Math.pow(c.p[1] - cells[u.at].p[1], 2);
+    if (d < bd) {
+      bd = d;
+      best = w;
+    }
+  });
+  return best;
+}
+function joinPending(b) {
+  if (!b || !b.pend) return;
+  var mvs = {};
+  Object.keys(b.pend).forEach(function (id) {
+    var p = b.pend[id],
+      u = unitById(+id);
+    if (!u || u.dead || u.cd) {
+      delete b.pend[id];
+      return;
+    }
+    if (b.round < p.round) return;
+    delete b.pend[id];
+    if (u.at !== b.at) {
+      var src = u.at;
+      if (!mvs[src]) {
+        G.mvseq = (G.mvseq || 0) + 1;
+        mvs[src] = { s: G.mvseq, r: [src, b.at], tp: 0, rf: 1 };
+      }
+      u.mv = mvs[src];
+      u.at = b.at;
+      carriedBy(u.id).forEach(function (c) {
+        c.at = b.at;
+        c.mv = mvs[src];
+      });
+    }
+    u.wait = 0;
+    u.moved = true;
+  });
+  b.sides = sidesOf(b);
+}
+(function () {
+  var fr = fightRound0;
+  fightRound0 = function (b) {
+    try {
+      joinPending(b);
+    } catch (e) {}
+    return fr.apply(this, arguments);
+  };
+})();

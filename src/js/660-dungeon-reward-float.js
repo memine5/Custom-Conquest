@@ -42,6 +42,17 @@ function dfxWatch() {
       g,
     );
     t2.textContent = (F[x.k] ? F[x.k].name : "") + " clears the dungeon";
+    /* keep the camera on the dungeon while the reward text shows, then zoom back out a second later */
+    try {
+      if (!reduceMo()) {
+        camBattle(x.at);
+        clearTimeout(CAMHOME_T);
+        CAMHOME_T = setTimeout(function () {
+          CAMHOME_T = 0;
+          if (!ABUSY && !AQ.length) camHome();
+        }, 1000);
+      }
+    } catch (e) {}
     if (g.animate && !reduceMo()) {
       g.animate(
         [
