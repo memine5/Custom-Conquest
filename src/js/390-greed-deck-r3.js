@@ -164,7 +164,7 @@ function greedSpecial2(fx) {
     (fx.gw || []).forEach(function (o) {
       var c = capPos(o);
       if (!c) return;
-      coinFlight(L, me, c, 5, 0);
+      coinFlight(L, me, c, 10, 0);
       chestFlight(L, c, me, 1200);
     });
   if (cid === "greed-land-swap" && fx.acc && fx.q) {
@@ -219,10 +219,10 @@ function greedSpecial2(fx) {
     toks: {},
     run: function (S) {
       var g = pvG(S);
-      coinFlight(g, PV_C.A, PV_C.C, 5, 100);
+      coinFlight(g, PV_C.A, PV_C.C, 10, 100);
       chestFlight(g, PV_C.C, PV_C.A, 1300);
       return 3400;
     },
-    cap2: "You pay the broker, and a treasure chest comes back to you.",
+    cap2: "You pay the other player, and a treasure chest comes back to you.",
   };
 })();

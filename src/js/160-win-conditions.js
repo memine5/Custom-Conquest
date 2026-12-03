@@ -172,7 +172,8 @@ function winInit(set) {
           return a + b;
         }, 0),
         geo = Math.pow(cells[n].p[0] - cx, 2) + Math.pow(cells[n].p[1] - cy, 2),
-        sc = spread * 1e9 + sum * 1e6 + geo;
+        /* the middle of the map first; being equally far from every capital only breaks ties */
+        sc = geo + spread * 0.01 + sum * 0.0001;
       if (sc < best) {
         best = sc;
         hill = n;

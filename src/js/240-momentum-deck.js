@@ -36,8 +36,8 @@ function pickBar(k) {
       t: C.sp[k].m === "wish" ? "\ud83c\udf20 Wishing Star" : "\ud83d\udd2d Stargazing",
       s:
         C.sp[k].m === "wish"
-          ? "Take one card back from your discard pile"
-          : "Add one of these cards to your deck for good",
+          ? "Take one Event card back from your discard pile"
+          : "Gain a bonus copy of one of these Event cards. It is destroyed when played",
       ids: C.sp[k].ids,
       btn: "Take",
       act: function (j) {
@@ -47,7 +47,7 @@ function pickBar(k) {
   else if (on && C.ilpk && C.ilpk[k])
     P = {
       t: "\ud83c\udccf Pick a Card",
-      s: F[C.ilpk[k].q].name + "\u2019s hand: pick one. If they pick a different card, you steal yours",
+      s: F[C.ilpk[k].q].name + "\u2019s hand: pick one. If they pick a different Event card, you steal yours",
       ids: C.ilpk[k].ids,
       btn: "Pick",
       act: function (j) {
@@ -57,7 +57,7 @@ function pickBar(k) {
   else if (on && C.dpk && C.dpk[k])
     P = {
       t: "🔮 Dowsing",
-      s: "Pick 1 of your top cards to draw (the rest are shuffled back)",
+      s: "Pick 1 of your top Event cards to draw (the rest are shuffled back)",
       ids: C.dpk[k].ids,
       btn: "Draw",
       act: function (j) {
@@ -218,13 +218,13 @@ function mustDiscard(k, n, src) {
 function doCpDisc(k, i) {
   var C = ensureCards();
   if (!(C.cp && C.cp[k])) return "Nothing to discard.";
-  if (!(i >= 0 && i < C.hand[k].length)) return "Pick a card.";
+  if (!(i >= 0 && i < C.hand[k].length)) return "Pick an Event card.";
   var id = C.hand[k].splice(i, 1)[0];
   C.disc[k].push(id);
   C.cp[k] = Math.max(0, C.cp[k] - 1);
   if (!C.hand[k].length) C.cp[k] = 0;
   var src = (C.cpn && C.cpn[k]) || "";
-  log(F[k].name + " discards a card" + (src ? " (" + src + ")" : "") + ".");
+  log(F[k].name + " discards an Event card" + (src ? " (" + src + ")" : "") + ".");
   return "";
 }
 function fxMoveOpts2(k, kind, P, o, id) {
@@ -366,7 +366,7 @@ FX["momentum-reflexes"] = function (k, p) {
   g.forEach(function (u) {
     u.alertT = G.turn;
   });
-  log(F[k].name + "’s group at " + cells[+p.gat].name + " gains Alert until the end of the turn.");
+  log(F[k].name + "’s group at " + cells[+p.gat].name + " gains Alert this turn.");
   return "";
 };
 FXSPEC["momentum-reflexes"] = ["gat"];
@@ -432,19 +432,28 @@ function battleGroup(k, at, key, txt) {
   log(F[k].name + " " + txt);
   return "";
 }
+function groupFlag(k, p, key, txt) {
+  var g = needGrp(k, p.gat);
+  if (!g) return "Pick a space with your units.";
+  g.forEach(function (u) {
+    u[key] = G.turn;
+  });
+  log(F[k].name + "’s group at " + cells[+p.gat].name + " " + txt);
+  return "";
+}
 FX["momentum-preemptive-strike"] = function (k, p) {
-  return battleGroup(k, p.bbat, "pre", "gains First strike for the next combat round.");
+  return groupFlag(k, p, "preT", "gains First strike this turn.");
 };
-FXSPEC["momentum-preemptive-strike"] = ["bbat"];
+FXSPEC["momentum-preemptive-strike"] = ["gat"];
 FX["momentum-flanking-maneuvers"] = function (k, p) {
-  return battleGroup(k, p.bbat, "flk", "gains Arcane sight for the next combat round.");
+  return groupFlag(k, p, "flkT", "gains Arcane sight this turn.");
 };
-FXSPEC["momentum-flanking-maneuvers"] = ["bbat"];
+FXSPEC["momentum-flanking-maneuvers"] = ["gat"];
 FX["momentum-rapid-deployment"] = function (k, p) {
   var f = ensureFx();
   f.rd = f.rd || [0, 0, 0, 0, 0];
   f.rd[k] = G.turn;
-  log(F[k].name + " ignores castle placement limits until the end of the round.");
+  log(F[k].name + " ignores castle placement limits this turn.");
   return "";
 };
 FXSPEC["momentum-rapid-deployment"] = [];
@@ -479,7 +488,7 @@ FX["momentum-momentum"] = function (k, p) {
   g.forEach(function (u) {
     u.amokT = G.turn;
   });
-  log(F[k].name + "’s group at " + cells[+p.gat].name + " gains Run amok until the end of the turn.");
+  log(F[k].name + "’s group at " + cells[+p.gat].name + " gains Run amok this turn.");
   return "";
 };
 FXSPEC["momentum-momentum"] = ["gat"];
@@ -506,7 +515,7 @@ FX["momentum-evasive-maneuvers"] = function (k, p) {
   if (!b || b.sides.indexOf(k) < 0) return "Pick a battle you are in.";
   b.evade = b.evade || {};
   b.evade[k] = 1;
-  b.log.push(F[k].name + " uses Evasive maneuvers: enemies need 7+ to hit them next round.");
+  b.log.push(F[k].name + " uses Evasive maneuvers: enemies need 7+ to hit them for 1 combat round.");
   log(F[k].name + " uses Evasive maneuvers.");
   return "";
 };
@@ -516,9 +525,9 @@ FX["momentum-change-of-plans"] = function (k, p) {
   C.cp = C.cp || [0, 0, 0, 0, 0];
   if (C.cp[k]) return "Finish discarding first.";
   var n = drawNoLimit(k, 2);
-  if (!n) return "Your deck has no cards left to draw.";
+  if (!n) return "Your deck has no Event cards left to draw.";
   mustDiscard(k, 1, "Change of plans");
-  log(F[k].name + " draws " + n + " cards and must discard 1.");
+  log(F[k].name + " draws " + n + " Event cards and must discard 1.");
   return "";
 };
 FXSPEC["momentum-change-of-plans"] = [];

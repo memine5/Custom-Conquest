@@ -215,6 +215,33 @@ function persTick(L, L0) {
         : null;
     });
   });
+  groupsWhere(function (u) {
+    return !!u.el && u.def === "archmage";
+  }).forEach(function (g) {
+    W("sch|" + g[0] + "|" + g[1], function () {
+      var c = grpCenter(g[0], g[1]),
+        a = archmages(g[1]).filter(function (x) {
+          return x.at === g[0];
+        })[0];
+      return c && a && SCHOOLS[a.el] ? emojiBadge(L, c[0], c[1] + 18, SCHOOLS[a.el].i) : null;
+    });
+  });
+  groupsWhere(function (u) {
+    return u.preT === G.turn;
+  }).forEach(function (g) {
+    W("pret|" + g[0] + "|" + g[1], function () {
+      var c = grpCenter(g[0], g[1]);
+      return c ? emojiBadge(L, c[0] - 16, c[1] - 20, "\u2728") : null;
+    });
+  });
+  groupsWhere(function (u) {
+    return u.flkT === G.turn;
+  }).forEach(function (g) {
+    W("flkt|" + g[0] + "|" + g[1], function () {
+      var c = grpCenter(g[0], g[1]);
+      return c ? smallEye(L, c[0] + 16, c[1] - 20) : null;
+    });
+  });
   (G.battles || []).forEach(function (b) {
     if (b.done || !cells[b.at] || fogged(b.at)) return;
     var own = function (m) {
@@ -521,14 +548,14 @@ function mfsSpecial(fx) {
     domCardsToHand(cells[at].p, 2, csSeat() === fx.k, "#c0392b");
   /* momentum */
   if (cid === "momentum-momentum" || cid === "momentum-preemptive-strike" || cid === "momentum-evasive-maneuvers") {
-    var a1 = cid === "momentum-momentum" ? +q.gat : +q.bbat;
+    var a1 = cid === "momentum-evasive-maneuvers" ? +q.bbat : +q.gat;
     if (cells[a1] && !fogged(a1))
       setTimeout(function () {
         vibrate(a1, fx.k);
       }, 250);
   }
   if (cid === "momentum-reflexes" || cid === "momentum-flanking-maneuvers") {
-    var a2 = cid === "momentum-reflexes" ? +q.gat : +q.bbat;
+    var a2 = +q.gat;
     if (cells[a2] && !fogged(a2)) {
       var c2 = grpCenter(a2, fx.k);
       if (c2) eyeFx(L, c2[0], c2[1] - 26, 0);

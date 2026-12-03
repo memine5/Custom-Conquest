@@ -325,7 +325,7 @@ function pvContract(S, title, shake) {
       changePlans(pvG(S), [A[0] + 8, A[1] + 6], 0.7);
       return 3400;
     },
-    cap2: "Two cards zoom in to your capital, then one zooms off again.",
+    cap2: "Two Event cards zoom in to your capital, then one zooms off again.",
   };
   PREVS["fate-reroll"] = {
     cells: ALL,
@@ -335,7 +335,7 @@ function pvContract(S, title, shake) {
       rerollFx(pvG(S), [PV_C.B[0], PV_C.B[1] + 14], 1);
       return 3300;
     },
-    cap2: "Your hand is tossed out, then rewinds back as new cards.",
+    cap2: "Your hand is tossed out, then rewinds back as new Event cards.",
   };
   PREVS["undead-mounting-dread"] = {
     cells: ALL,
@@ -345,7 +345,7 @@ function pvContract(S, title, shake) {
       dreadFx(pvG(S), [PV_C.B[0], PV_C.B[1] + 6], 0.6);
       return 4400;
     },
-    cap2: "Flies carry two cards to your capital.",
+    cap2: "Flies carry two Event cards to your capital.",
   };
   PREVS["greed-land-swap"] = {
     cells: { A: B, B: "#4a4a52", C: R },
@@ -407,7 +407,7 @@ function pvContract(S, title, shake) {
       });
       return 5000;
     },
-    cap2: "Both rulers sign the treaty, and a handshake marks each capital for the round.",
+    cap2: "Both rulers sign the treaty, and a handshake marks each capital for the turn.",
   };
   function tail(id, extra, fn) {
     var P = PREVS[id];

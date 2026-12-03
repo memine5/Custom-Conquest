@@ -8,7 +8,7 @@ var SEALS = {
   },
   reaction: { ic: "⚡", t: "Reaction", tip: "Played in answer to another player’s card." },
   trap: { ic: "🪤", t: "Trap", tip: "Placed face down on a space; it springs when an enemy comes in." },
-  attach: { ic: "🔗", t: "Attach", tip: "Attached to one of your units and stays on it." },
+  attach: { ic: "🔗", t: "Equip", tip: "Equipped to one of your units and stays on it." },
   bonus: { ic: "⭐", t: "Bonus", tip: "Bonus card: it doesn’t count towards your hand size." },
   burn: { ic: "🔥", t: "Destroyed", tip: "Destroyed when played: removed from the game once used." },
   lasting: { ic: "♾️", t: "Lasting", tip: "Its effect lasts for the rest of the game." },

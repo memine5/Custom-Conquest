@@ -121,7 +121,7 @@ var SNB = [],
   moveSel = {},
   reach = null,
   tokG = null,
-  RULES = { startGold: 20, base: 10, perSpace: 0, colour: 5, hit: 6, promoGold: 50 },
+  RULES = { startGold: 20, base: 15, perSpace: 0, colour: 5, hit: 6, promoGold: 50 },
   DEL = null,
   VOR = null,
   PTS = null,
@@ -662,7 +662,7 @@ function build(seed, owners, type, size) {
   makeRegions();
   addDungeons();
   regs.forEach(function (g) {
-    g.bonus = g.home ? 10 : g.cells.length;
+    g.bonus = g.home ? 5 : g.cells.length;
   });
   if (owners && owners.length === cells.length)
     owners.forEach(function (o, n) {
@@ -2316,8 +2316,9 @@ function reachCore(idm) {
       if (!fly && !seaN && cells[c].sea && !(rb && c !== from)) continue;
     }
     sMvNb(c, acting).forEach(function (w) {
-      var nd = d + 1 + (gasAt(w, acting) ? 1 : 0);
-      if (dist[w] !== undefined && dist[w] <= nd) return;
+      var nd = d + 1 + (gasAt(w, acting) ? 1 : 0),
+        worm = cells[c].nb.indexOf(w) < 0; /* a wormhole link: preferred over normal movement when it is as short */
+      if (dist[w] !== undefined && (dist[w] < nd || (dist[w] === nd && !worm))) return;
       if (rb && !seaN && !fly && c !== from && cells[c].sea && cells[w].sea) return;
       if (!fly) {
         if (seaN > 0) {
@@ -2574,7 +2575,7 @@ function stormSurge(n, mo, moved, from) {
   )
     return;
   /* every surging unit rolls in ONE burst (one set of dice, one animation), like a combat round */
-  var fb = { at: n, att: {}, round: 0, log: [], remote: {}, assist: {} },
+  var fb = { at: n, att: {}, round: 0, log: [], remote: {}, assist: {}, ss: 1 },
     r = rollSet(fb, es),
     res;
   oocRun(n, "Storm surge at " + cells[n].name, es[0], null, function (cx) {
@@ -2814,15 +2815,17 @@ function moveTo(n) {
   sel = n;
   var mi = { a: "move", ids: ids, to: n, atk: atk };
   if (via && via.length) mi.via = via;
+  if (MVBOARD) mi.board = 1;
+  MVBOARD = false;
   var err = perform(mi);
   if (err) {
     bmsg = err;
     render();
   }
 }
-function dungeons() {
+function dungeons(only) {
   cells.forEach(function (c, n) {
-    if (!c.dungeon) return;
+    if (!c.dungeon || (only !== undefined && n !== only)) return;
     var gs = G.units.filter(function (u) {
         return u.at === n && u.owner === 9 && !u.dead && !u.cd;
       }),
@@ -2914,8 +2917,12 @@ function dungeons() {
         }
       });
     }
-    var wait = G.dRe && G.dRe[n];
-    if (!hs.length) {
+    var wait = G.dRe && G.dRe[n],
+      lk = G.dLK && G.dLK[n],
+      /* every hero and guardian fell on the same turn: the kingdom that killed the last guardian still clears it */
+      credit = !hs.length && !wait && lk && lk.t === G.turn ? lk.k : 0;
+    if (G.dLK && G.dLK[n]) delete G.dLK[n];
+    if (!hs.length && !credit) {
       if (wait) {
         spawnGuardians(n, wait);
         delete G.dRe[n];
@@ -2934,7 +2941,7 @@ function dungeons() {
       }
       return;
     }
-    var k = hs[0].owner,
+    var k = hs.length ? hs[0].owner : credit,
       tok = G.dTok[n] || 0,
       had = tok + 1,
       dtr = !!G.dtreas,
@@ -3097,8 +3104,9 @@ function conquest() {
     }
     var d = def(u.def);
     if (d && u.blt !== G.turn)
-      u.hp =
-        (u.fhp ? foBaseHp(u) : Math.min(d.hp, u.mhp || d.hp)) + (u.tb || 0) + (u.xb && u.xbT === G.turn ? u.xb : 0);
+      u.hp = u.tod
+        ? 1
+        : (u.fhp ? foBaseHp(u) : Math.min(d.hp, u.mhp || d.hp)) + (u.tb || 0) + (u.xb && u.xbT === G.turn ? u.xb : 0);
   });
   if (!cap) log("No land spaces changed hands.");
 }
@@ -3184,9 +3192,11 @@ function nextPhase() {
     runAmok();
   }
   if (p === "Income") {
+    var cuS = cuSnap();
     [1, 2, 3, 4].forEach(function (k) {
       var iv = income(k);
       if (ensureFx().crash === G.turn) iv = Math.floor(iv * 0.9);
+      iv += cuIncome(cuS, k);
       G.fx.last[k] = iv;
       G.gold[k] += iv;
       if (G.fx.expd) G.fx.expd[k] = 0;
@@ -3482,10 +3492,10 @@ function renderTurn() {
   nextLabel();
   var PHH = {
       Setup: "Buy your starting units under Reinforce.",
-      Draw: "Cards are drawn. Play any Draw cards, then press Next. You can discard one card per round at any time.",
+      Draw: "Event cards are drawn. Play any Draw Event cards, then press Next. You can discard Event cards at any time.",
       Move: "Drag a unit token onto a highlighted space to move it. Click a space first to choose how many go.",
       Combat:
-        "Plan: play cards, reinforce or retreat, then lock in. Strike: every battle plays out round by round. After each round you can retreat or fight on.",
+        "Plan: play Event cards, reinforce or retreat, then lock in. Strike: every battle plays out combat round by combat round. After each combat round you can retreat or fight on.",
       Conquest: "Spaces holding only your units become yours.",
       Reinforce: "Select one of your castles and buy units. Promote elites here too.",
       Income: "Gold has been collected. Press Next to start the next turn.",
@@ -4150,6 +4160,7 @@ function renderBuy() {
     });
 }
 function maxHp(u) {
+  if (u.tod) return 1;
   var d = def(u.def);
   return (u.mhp || (d ? d.hp : 1)) + (u.tb || 0);
 }
@@ -4183,7 +4194,7 @@ function tokClick(at, o, did) {
     sel = at;
     upOpen = true;
     var us = G.units.filter(function (u) {
-      return u.at === at && u.owner === acting && u.def === did && u.left > 0 && !u.dead && !u.on;
+      return u.at === at && u.owner === acting && u.def === did && u.left > 0 && !u.dead && !u.on && !planLocked(u);
     });
     if (!us.length)
       us = G.units.filter(function (u) {

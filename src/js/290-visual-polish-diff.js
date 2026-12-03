@@ -438,7 +438,15 @@ function polRender() {
   if (POL.ph !== null && POL.ph !== pk && on && !sbFree() && !(G.win && G.win.over)) {
     var nm = PH[G.ph] || "",
       ico = { Draw: "🂠", Move: "🐎", Combat: "⚔️", Conquest: "🚩", Reinforce: "🏰", Income: "💰" }[nm] || "";
-    polBanner((ico ? ico + "  " : "") + nm + " phase", "Turn " + G.turn);
+    /* the step inside the phase (Move: Plan or Go, Combat: Plan or Strike) is set a moment after the phase changes, so look it up then */
+    setTimeout(function () {
+      try {
+        if (!G || PH[G.ph] !== nm) return;
+        var sub =
+          nm === "Move" && G.ms ? (G.ms === "prep" ? "Plan" : "Go") : nm === "Combat" && G.cs ? (G.cs === "prep" ? "Plan" : "Strike") : "";
+        polBanner((ico ? ico + "  " : "") + nm + " phase", "Turn " + G.turn + (sub ? " \u00b7 " + sub : ""));
+      } catch (e) {}
+    }, 0);
     var po = document.querySelector("#phases .ph.on");
     if (po) {
       po.classList.add("polpop");

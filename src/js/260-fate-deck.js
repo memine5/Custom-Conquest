@@ -56,15 +56,15 @@ function doOmenPick(k, j) {
   var C = ensureCards(),
     om = C.omen && C.omen[k];
   if (!om) return "Nothing to pick from.";
-  if (!(j >= 0 && j < om.ids.length)) return "Pick one of the cards.";
-  if (C.hand[k].length >= hmax(k)) return "Your hand is full. Discard a card first.";
+  if (!(j >= 0 && j < om.ids.length)) return "Pick one of the Event cards.";
+  if (C.hand[k].length >= hmax(k)) return "Your Event hand is full. Discard an Event card first.";
   var id = om.ids[j],
     ix = C.pile[k].lastIndexOf(id);
   C.omen[k] = null;
   if (ix >= 0) {
     C.pile[k].splice(ix, 1);
     C.hand[k].push(id);
-    log(F[k].name + " draws a card chosen with Omen; the rest stay in order.");
+    log(F[k].name + " draws an Event card chosen with Omen; the rest stay in order.");
   }
   return "";
 }
@@ -83,7 +83,7 @@ FX["fate-favoured"] = function (k, p) {
   if (!b || b.sides.indexOf(k) < 0) return "Pick a battle you are in.";
   b.fav = b.fav || {};
   b.fav[k] = 1;
-  b.log.push(F[k].name + " is Favoured: missed attacks are rerolled next round.");
+  b.log.push(F[k].name + " is Favoured: missed attacks are rerolled for 1 combat round.");
   log(F[k].name + " is Favoured.");
   return "";
 };
@@ -95,7 +95,7 @@ FX["fate-unlucky"] = function (k, p) {
   if (q === k || b.sides.indexOf(q) < 0 || q === 9) return "Pick an enemy in that battle.";
   b.unl = b.unl || {};
   b.unl[q] = 1;
-  b.log.push(F[q].name + " is Unlucky: their hits are rerolled next round.");
+  b.log.push(F[q].name + " is Unlucky: their hits are rerolled for 1 combat round.");
   log(F[k].name + " curses " + F[q].name + " with bad luck.");
   return "";
 };
@@ -111,7 +111,7 @@ FX["fate-scry"] = function (k, p) {
 };
 FXSPEC["fate-scry"] = ["pl"];
 FX["fate-counterspell"] = function (k, p) {
-  return "Premonition is used from your hand: press the Premonition button that appears for 5 seconds after another player plays a card.";
+  return "Premonition is used from your hand: press the Premonition button that appears for 5 seconds after another player plays an Event card.";
 };
 FXSPEC["fate-counterspell"] = [];
 FX["fate-omen"] = function (k, p) {
@@ -217,7 +217,7 @@ FX["fate-fated-ground"] = function (k, p) {
   var f = ensureFx();
   f.fated = f.fated || [];
   f.fated.push({ at: n, t: G.turn });
-  log(F[k].name + "’s " + c.name + " can’t be captured until the end of next round.");
+  log(F[k].name + "’s " + c.name + " can’t be captured until the end of next turn.");
   return "";
 };
 FXSPEC["fate-fated-ground"] = ["own"];
@@ -225,7 +225,7 @@ FX["fate-reversal-of-fortune"] = function (k, p) {
   var f = ensureFx();
   f.rvall = f.rvall || {};
   f.rvall[k] = { t: G.turn, ph: G.ph };
-  log(F[k].name + " reverses fortune: every hidden unit is revealed to them for one round.");
+  log(F[k].name + " reverses fortune: every hidden unit is revealed to them this turn.");
   return "";
 };
 FXSPEC["fate-reversal-of-fortune"] = [];

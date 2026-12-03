@@ -1247,7 +1247,7 @@ FX["illusion-masquerade"] = function (k, p) {
   var nm = ud.name;
   ilMorph(u, d.id);
   sX("illusion-masquerade", { at: [u.at] });
-  log(F[k].name + "’s " + nm + " at " + cells[u.at].name + " becomes a " + d.name + " until the end of the round.");
+  log(F[k].name + "’s " + nm + " at " + cells[u.at].name + " becomes a " + d.name + " this turn.");
   return "";
 };
 FXSPEC["illusion-masquerade"] = ["il_u", "il_to"];
@@ -1280,7 +1280,7 @@ FX["illusion-polymorph"] = function (k, p) {
       nm +
       " at " +
       cells[u.at].name +
-      " into a foot soldier until the end of the turn.",
+      " into a Foot Soldier this turn.",
   );
   return "";
 };
@@ -1292,7 +1292,7 @@ FX["illusion-smoke-and-mirrors"] = function (k, p) {
     if (u.owner === k && ilMobile(u) && at.indexOf(u.at) < 0) at.push(u.at);
   });
   sX("illusion-smoke-and-mirrors", { at: at.slice(0, 10) });
-  log(F[k].name + " fills the field with Smoke and Mirrors: their units look like anything to anyone else this round.");
+  log(F[k].name + " fills the field with Smoke and Mirrors: their units look like anything to anyone else this turn.");
   return "";
 };
 FXSPEC["illusion-smoke-and-mirrors"] = [];
@@ -1301,11 +1301,11 @@ FX["illusion-pick-a-card"] = function (k, p) {
   if (!(q >= 1 && q <= 4) || q === k || isOff(q)) return "Pick another player.";
   var h = G.cards.hand[q] || [],
     i = +p.il_ci;
-  if (!h.length) return F[q].name + " has no cards in hand.";
-  if (!(i >= 0 && i < h.length)) return "Pick one of their face-down cards.";
+  if (!h.length) return F[q].name + " has no Event cards in hand.";
+  if (!(i >= 0 && i < h.length)) return "Pick one of their face-down Event cards.";
   ilQ("pick", k, q, h[i]);
   sX("illusion-pick-a-card", { q: q });
-  log(F[k].name + " fans out " + F[q].name + "’s cards: pick a card, any card…");
+  log(F[k].name + " fans out " + F[q].name + "’s Event cards: pick a card, any card…");
   return "";
 };
 FXSPEC["illusion-pick-a-card"] = ["il_pl", "il_ci"];
@@ -1404,6 +1404,42 @@ window.RealmIllusion = function () {
     maColTy: maColTy,
     diePts: diePts,
     ilWait: ilWait,
+    TDEF: TDEF,
+    LSET: LSET,
+    WSET: WSET,
+    CUSET: CUSET,
+    GTERMS: GTERMS,
+    BDEFS: BDEFS,
+    cuSnap: cuSnap,
+    cuScale: cuScale,
+    cuIncome: cuIncome,
+    cuLeader: cuLeader,
+    dealHit: dealHit,
+    dungeons: dungeons,
+    conquest: conquest,
+    winInit: winInit,
+    maxHp: maxHp,
+    doMove: doMove,
+    stormSurge: stormSurge,
+    reinfOptions: reinfOptions,
+    joinFrom: joinFrom,
+    inB: inB,
+    pres: pres,
+    hpLabel: hpLabel,
+    joinPending: joinPending,
+    stagingFor: stagingFor,
+    hpNow: hpNow,
+    planLocked: planLocked,
+    planMove: planMove,
+    declaredBattles: declaredBattles,
+    doDeck: doDeck,
+    pick1: pick1,
+    rwNeed: rwNeed,
+    retreatOptions: retreatOptions,
+    fightRound: fightRound,
+    rollSet: rollSet,
+    waits: waits,
+    settle: settle,
     drawPhase: drawPhase,
     hmax: hmax,
     tmax: tmax,
@@ -2316,7 +2352,7 @@ function illusionPers(L, W, f) {
     var pr = key.split("|");
     W("ilmo|" + key, function () {
       var c = grpCenter(+pr[0], +pr[1]);
-      return c ? emojiBadge(L, c[0] + 16, c[1] - 20, "🪄") : null;
+      return c ? emojiBadge(L, c[0] + 16, c[1] - 20, "🌀") : null;
     });
   });
 }
@@ -3007,7 +3043,7 @@ function lobbyTiles() {
           d.kind === "none" ? "repeating-linear-gradient(135deg,#3a3326 0 4px,#2a2418 4px 8px)" : deckBg(d);
         b.appendChild(bar);
         b.appendChild(mk("b", d.name));
-        b.appendChild(mk("small", d.kind === "none" ? "8 Treasure" : d.kind === "chaos" ? "every deck" : n + " cards"));
+        b.appendChild(mk("small", d.kind === "none" ? "Treasure only" : d.kind === "chaos" ? "every deck" : n + " cards"));
         b.title = d.tagline || d.name;
         (function (id, kk) {
           b.addEventListener("click", function () {

@@ -1011,7 +1011,7 @@ function btFreeze() {
       });
       return 3000;
     },
-    cap2: "Your group surges forward and a fist marks it: it runs amok until the end of the turn.",
+    cap2: "Your group surges forward and a fist marks it: it runs amok this turn.",
   };
   P["momentum-preemptive-strike"] = {
     cells: BAT,
@@ -1085,10 +1085,10 @@ function btFreeze() {
       });
       return 3000;
     },
-    cap2: "A gust of wind sweeps through and marks your group: it’s on alert until the end of the turn.",
+    cap2: "A gust of wind sweeps through and marks your group: it’s on alert this turn.",
   };
 
-  P["fate-future-sight"].cap2 = "From now on every card you draw is chosen: look at the top 3 of your deck, keep 1 and shuffle the rest back.";
+  P["fate-future-sight"].cap2 = "From now on every Event card you draw is chosen: look at the top 3 of your deck, keep 1 and shuffle the rest back.";
   var bt = P["momentum-bullet-time"];
   if (bt) {
     var r0 = bt.run;
@@ -1171,8 +1171,8 @@ function btFreeze() {
   };
   [
     ["fate-omen", "An eye snaps open as you glimpse your future."],
-    ["momentum-change-of-plans", "Two cards zoom in, then one zooms off again."],
-    ["undead-mounting-dread", "Flies carry two cards in to you."],
+    ["momentum-change-of-plans", "Two Event cards zoom in, then one zooms off again."],
+    ["undead-mounting-dread", "Flies carry two Event cards in to you."],
   ].forEach(function (q) {
     if (P[q[0]]) P[q[0]].cap2 = q[1];
   });

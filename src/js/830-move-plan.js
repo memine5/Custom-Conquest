@@ -6,6 +6,20 @@
 function msOn() {
   return !!(G && !sbFree() && PH[G.ph] === "Move" && G.ms === "prep");
 }
+/* in the Plan step a click on a stack picks the units that have no plan yet, so the rest of a split stack can get its own plan
+   (click a planned copy to cancel its plan; when every unit of the stack is planned they can all be picked again) */
+function planLocked(u) {
+  if (!msOn() || !G.plans) return false;
+  var inPlan = function (x) {
+    return G.plans.some(function (p) {
+      return p.o === x.owner && p.ids.indexOf(x.id) >= 0;
+    });
+  };
+  if (!inPlan(u)) return false;
+  return G.units.some(function (x) {
+    return x !== u && x.at === u.at && x.owner === u.owner && x.def === u.def && !x.dead && !x.on && x.left > 0 && !inPlan(x);
+  });
+}
 function planSeat() {
   return logViewer();
 }
@@ -275,7 +289,7 @@ var MSNSEEN = null;
           MSNSEEN = mn;
           if (!reduceMo())
             try {
-              polBanner("🐎  Move", "Turn " + G.turn);
+              polBanner("🐎  Move phase", "Turn " + G.turn + " \u00b7 Go");
             } catch (e) {}
         }
       }

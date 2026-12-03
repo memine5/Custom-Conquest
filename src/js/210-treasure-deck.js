@@ -1,36 +1,36 @@
 /* ===== Treasure deck ===== */
 var TDEF = [
-  { k: "inc5", n: "Golden Goose", t: "+5g income" },
-  { k: "fly", n: "Wings of the Wind", t: "Give all Xs Flying", kw: "flying", x: 1 },
-  { k: "arc", n: "Seer’s Lens", t: "Give all Xs Arcane sight", kw: "arcane sight", x: 1 },
-  { k: "fst", n: "Hunter’s Edge", t: "Give all Xs First strike", kw: "first strike", x: 1 },
-  { k: "amok", n: "Berserker’s Horn", t: "Give all Xs Run amok", kw: "run amok", x: 1 },
-  { k: "trn", n: "Drill Manual", t: "Give all Xs Training", kw: "training", x: 1 },
-  { k: "mv", n: "Seven-League Boots", t: "Give all Xs +1 move score", x: 1 },
-  { k: "cost", n: "Bulk Contract", t: "All Xs cost 1g less (min 1g)", x: 1 },
-  { k: "footneg", n: "Commoner’s Ward", t: "Foot soldiers negate arcane sight" },
-  { k: "sn8", n: "Rallying Banner", t: "Strength in numbers now gives 1d8 instead of 1d6" },
-  { k: "fcrit", n: "Duelist’s Crest", t: "Fighters deal 2 hits on a roll of 10+" },
-  { k: "fhide", n: "Shadowmantle", t: "Fighters are hidden while not adjacent to enemy units" },
-  { k: "wizadj", n: "Deathcurse Staff", t: "When a wizard dies in battle, it rolls one last attack" },
-  { k: "wiztp", n: "Waystone", t: "Wizards now teleport to their move destination" },
-  { k: "wcap", n: "Deep Hold", t: "Warships can hold 10 units" },
-  { k: "whp", n: "Ironclad Plating", t: "Warships gain +1 hp" },
-  { k: "msteal", n: "Plunderer’s Brand", t: "Monsters steal 1g from the space’s owner when they run amok" },
-  { k: "norampage", n: "Tamer’s Collar", t: "Monsters lose Rampage but gain +2 hp" },
-  { k: "dragc", n: "Dragon Bastion", t: "Dragons count as castles to siege engines" },
-  { k: "sgmv", n: "Sappers’ Roads", t: "Siege engines get +1 move score while in spaces you control" },
-  { k: "stormslow", n: "Tempest Veil", t: "Enemies adjacent to your storm elementals have -1 to their move score" },
-  { k: "ssh", n: "Mist Shroud", t: "Storm surge now makes allies within adjacent spaces hidden" },
-  { k: "dcrit", n: "Dragonfang", t: "Dragons deal 2 hits on a roll of 12+" },
-  { k: "noflyd", n: "Grounded Wyrm", t: "Dragons lose Flying but gain +2 hp" },
-  { k: "unlim", n: "Open Barracks", t: "Unlimited buy limit on all castles" },
-  { k: "castle2", n: "Second Keep", t: "You can buy 1 more castle" },
-  { k: "peek", n: "Delver’s Map", t: "You can peek at one dungeon per turn" },
-  { k: "dcap", n: "Dungeon Deed", t: "You can capture dungeons, giving +1g per turn for each guardian inhabiting it" },
-  { k: "regp", n: "Trade Charter", t: "Increase each region bonus you hold by 1g" },
-  { k: "nearreg", n: "Surveyor’s Writ", t: "You still get the region bonus if you are missing one space" },
-  { k: "hand", n: "Scribe’s Satchel", t: "You can hold +1 more event cards" },
+  { k: "inc5", n: "Golden Goose", t: "+5g income." },
+  { k: "fly", n: "Wings of the Wind", t: "Give all Xs Flying.", kw: "flying", x: 1 },
+  { k: "arc", n: "Seer’s Lens", t: "Give all Xs Arcane sight.", kw: "arcane sight", x: 1 },
+  { k: "fst", n: "Hunter’s Edge", t: "Give all Xs First strike.", kw: "first strike", x: 1 },
+  { k: "amok", n: "Berserker’s Horn", t: "Give all Xs Run amok.", kw: "run amok", x: 1 },
+  { k: "trn", n: "Drill Manual", t: "Give all Xs Training.", kw: "training", x: 1 },
+  { k: "mv", n: "Seven-League Boots", t: "Give all Xs +1 move.", x: 1 },
+  { k: "cost", n: "Bulk Contract", t: "All Xs cost 1g less (min 1g).", x: 1 },
+  { k: "footneg", n: "Commoner’s Ward", t: "Foot Soldiers negate Arcane sight." },
+  { k: "sn8", n: "Rallying Banner", t: "Strength in numbers gives 1d8 instead of 1d6." },
+  { k: "fcrit", n: "Duelist’s Crest", t: "Fighters deal 2 hits on a roll of 10+." },
+  { k: "fhide", n: "Shadowmantle", t: "Fighters are hidden while not next to enemy units." },
+  { k: "wizadj", n: "Deathcurse Staff", t: "When a Wizard dies in battle, it rolls one last attack." },
+  { k: "wiztp", n: "Waystone", t: "Wizards teleport to their move destination." },
+  { k: "wcap", n: "Deep Hold", t: "Warships can hold 10 units." },
+  { k: "whp", n: "Ironclad Plating", t: "Warships get +1 HP." },
+  { k: "msteal", n: "Plunderer’s Brand", t: "Monsters steal 1g from the space’s owner when they run amok." },
+  { k: "norampage", n: "Tamer’s Collar", t: "Monsters lose Rampage but get +2 HP." },
+  { k: "dragc", n: "Dragon Bastion", t: "Dragons count as castles to Siege Engines." },
+  { k: "sgmv", n: "Sappers’ Roads", t: "Siege Engines get +1 move while in spaces you control." },
+  { k: "stormslow", n: "Tempest Veil", t: "Enemies next to your Storm Elementals get -1 move." },
+  { k: "ssh", n: "Mist Shroud", t: "Storm surge makes allied units in adjacent spaces hidden." },
+  { k: "dcrit", n: "Dragonfang", t: "Dragons deal 2 hits on a roll of 12+." },
+  { k: "noflyd", n: "Grounded Wyrm", t: "Dragons lose Flying but get +2 HP." },
+  { k: "unlim", n: "Open Barracks", t: "No buy limit on any of your castles." },
+  { k: "castle2", n: "Second Keep", t: "You can buy 1 more castle." },
+  { k: "peek", n: "Delver’s Map", t: "You can peek at 1 dungeon per turn." },
+  { k: "dcap", n: "Dungeon Deed", t: "You can capture dungeons, which gives +1g per turn for each guardian inside." },
+  { k: "regp", n: "Trade Charter", t: "Each region bonus you hold is 1g higher." },
+  { k: "nearreg", n: "Surveyor’s Writ", t: "You still get a region bonus if you are missing 1 space." },
+  { k: "hand", n: "Scribe’s Satchel", t: "You can hold 1 more Event card." },
 ];
 var TKW = { flying: "fly", "arcane sight": "arc", "first strike": "fst", "run amok": "amok", training: "trn" };
 function tdef(k) {
@@ -107,7 +107,7 @@ function tmax(k) {
   var C = ensureCards(),
     d = deckById(C.deck[k]);
   var th = G && G.cardset ? G.cardset.th : 3;
-  return d && d.kind === "none" ? th * 2 : th;
+  return d && d.kind === "none" ? th + (G && G.cardset ? G.cardset.eh : 5) : th;
 }
 function hmax(k) {
   if (G && G.sandbox) return 99;
@@ -401,7 +401,7 @@ function drawFor(k, n) {
       log(F[k].name + " reshuffles their discard pile.");
     }
     if (!C.pile[k].length) {
-      log(F[k].name + " has no cards left to draw.");
+      log(F[k].name + " has no Event cards left to draw.");
       break;
     }
     C.hand[k].push(C.pile[k].pop());
@@ -420,7 +420,7 @@ function drawPhase() {
           return d.kind === "none";
         })[0];
         if (nd) C.deck[k] = nd.id;
-        log(F[k].name + " didn\u2019t choose an event deck.");
+        log(F[k].name + " didn\u2019t choose an Event deck.");
       }
     });
   }
@@ -429,20 +429,34 @@ function drawPhase() {
     var cs0 = G.cardset || { so: 2, bf: true };
     [1, 2, 3, 4].forEach(function (k) {
       var d0 = deckById(C.deck[k]);
-      if (isOff(k) || !d0 || d0.kind === "none" || G.noCards) return;
+      if (isOff(k) || G.noCards) return;
+      if (!d0 || d0.kind === "none") {
+        /* no Event deck: the starting hand is Treasure cards instead */
+        if (G.dtreas) return;
+        var T0 = ensureTr(),
+          n1 = 0;
+        for (var q1 = 0; q1 < cs0.so && T0.hand[k].length < tmax(k); q1++) {
+          var b1 = T0.hand[k].length;
+          tDraw(k);
+          if (T0.hand[k].length > b1) n1++;
+        }
+        if (n1) log(F[k].name + " starts with " + n1 + " Treasure card" + (n1 === 1 ? "" : "s") + ".");
+        return;
+      }
       var bufs = 0;
+      /* the deck's permanent buff card counts as one of the starting cards, so everyone starts with the same number */
       if (cs0.bf !== false)
         SEALIDS.lasting.slice().forEach(function (id) {
           var j = C.pile[k].indexOf(id);
-          if (j >= 0) {
+          if (j >= 0 && bufs < cs0.so) {
             C.pile[k].splice(j, 1);
             C.hand[k].push(id);
             bufs++;
           }
         });
       var n0 = 0;
-      for (var q = 0; q < cs0.so; q++) {
-        if (C.hand[k].length - bufs >= hmax(k)) break;
+      for (var q = 0; q < cs0.so - bufs; q++) {
+        if (C.hand[k].length >= hmax(k)) break;
         var before = C.hand[k].length;
         drawFor(k, 1);
         if (C.hand[k].length > before) n0++;
@@ -452,7 +466,7 @@ function drawPhase() {
           F[k].name +
             " starts with " +
             (n0 + bufs) +
-            " event card" +
+            " Event card" +
             (n0 + bufs === 1 ? "" : "s") +
             (bufs ? " (including a permanent buff)" : "") +
             ".",
@@ -466,7 +480,7 @@ function drawPhase() {
       noEv = !d || d.kind === "none";
     if (!noEv && C.hand[k].length < hmax(k)) {
       var gotE = drawFor(k, cs.ed);
-      if (gotE) log(F[k].name + " draws " + (gotE === 1 ? "an event card" : gotE + " event cards") + ".");
+      if (gotE) log(F[k].name + " draws " + (gotE === 1 ? "an Event card" : gotE + " Event cards") + ".");
       return;
     }
     if (G.noCards || G.dtreas) return;
@@ -486,16 +500,16 @@ function drawPhase() {
 function doDraw(k) {
   var C = ensureCards(),
     d = deckById(C.deck[k]);
-  if (!d || d.kind === "none") return "You have no event deck to draw from.";
-  if (!drawFor(k, 1)) return "No card could be drawn.";
-  log(F[k].name + " draws a card.");
+  if (!d || d.kind === "none") return "You have no Event deck to draw from.";
+  if (!drawFor(k, 1)) return "No Event card could be drawn.";
+  log(F[k].name + " draws an Event card.");
   return "";
 }
 function doPlay(k, i) {
   var C = ensureCards(),
     id = C.hand[k][i],
     c = id && cardById(id);
-  if (!c) return "That card isn\u2019t in your hand.";
+  if (!c) return "That Event card isn\u2019t in your hand.";
   var ph = PH[G.ph];
   if (c.phase && c.phase !== "Any" && c.phase !== ph) return "Play " + c.name + " during the " + c.phase + " phase.";
   C.hand[k].splice(i, 1);

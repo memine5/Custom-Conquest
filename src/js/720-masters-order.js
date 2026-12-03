@@ -4,7 +4,7 @@ function doMsoPick(k, j) {
     m = C.mso && C.mso[k];
   if (!m) return "Nothing to pick from.";
   var e = m.es[j];
-  if (!e) return "Pick one of the cards.";
+  if (!e) return "Pick one of the Treasure cards.";
   var T = ensureTr();
   if (T.hand[k].length >= tmax(k)) return "Your Treasure hand is full. Sell one first.";
   var js = JSON.stringify(e),

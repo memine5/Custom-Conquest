@@ -408,9 +408,19 @@ function dieShape(parent, sides, cx, cy, r) {
 var MAPEDGE = 12; /* playable-area inset: same value as MAI in the map art */
 /* where the dice boxes for a token go: normally above (dir -1) or below (dir 1) it, but flipped or pulled back so they
    stay inside the playable map instead of being cut off at the edge */
+function viewBox4() {
+  var v = CAM.tgt || CAM.vb || [0, 0, W, H];
+  return [
+    Math.max(MAPEDGE, v[0]),
+    Math.max(MAPEDGE, v[1]),
+    Math.min(W - MAPEDGE, v[0] + v[2]),
+    Math.min(H - MAPEDGE, v[1] + v[3]),
+  ];
+}
 function rollBoxPos(tx, ty, dir, rows) {
-  var lo = MAPEDGE + 8,
-    hi = H - MAPEDGE - 8,
+  var vw = viewBox4(),
+    lo = vw[1] + 8,
+    hi = vw[3] - 8,
     span = (Math.max(1, rows) - 1) * 15 + 4;
   function fits(d) {
     var y = ty + d * (d < 0 ? 39 : 20),
@@ -426,7 +436,7 @@ function rollBoxPos(tx, ty, dir, rows) {
     var bot = Math.max(y, y + dir * (rows - 1) * 15) + 4;
     if (bot > hi) y -= bot - hi;
   }
-  return { x: Math.max(MAPEDGE + 10, Math.min(W - MAPEDGE - 10, tx)), y: y, dir: dir, span: span };
+  return { x: Math.max(vw[0] + 10, Math.min(vw[2] - 10, tx)), y: y, dir: dir, span: span };
 }
 function showRolls(at, rs, nf) {
   var svg = document.getElementById("map");
@@ -439,18 +449,73 @@ function showRolls(at, rs, nf) {
   var layer = el("g", { class: "rolls", "pointer-events": "none" }, svg);
   if (tokG && tokG.parentNode === svg) svg.insertBefore(layer, tokG);
   var boxes = [],
-    flip = reduceMo() || nf ? 0 : 750;
+    flip = reduceMo() || nf ? 0 : 750,
+    plan = [];
+  /* pass 1: work out where each group's dice go (more than 3 dice use two columns to stay short) */
   Object.keys(grp).forEach(function (k) {
     var kp = k.split("|"),
       tk = tokAt(+kp[2], kp[0], kp[1]);
     if (!tk) return;
-    var list = grp[k].slice(0, 5),
-      rp = rollBoxPos(+tk.getAttribute("data-x"), +tk.getAttribute("data-y"), +tk.getAttribute("data-dir") || -1, list.length + 1),
-      dir = rp.dir,
-      x0 = rp.x,
-      yb = rp.y,
+    var list = grp[k].slice(0, 6),
+      cols = list.length > 3 ? 2 : 1,
+      nrows = Math.ceil(list.length / cols),
+      rp = rollBoxPos(+tk.getAttribute("data-x"), +tk.getAttribute("data-y"), +tk.getAttribute("data-dir") || -1, nrows + 1),
+      cnt = {},
+      ord = [];
+    grp[k].forEach(function (r) {
+      if (!cnt[r.s]) {
+        cnt[r.s] = 0;
+        ord.push(r.s);
+      }
+      cnt[r.s]++;
+    });
+    var wd = Math.max(cols * 15, ord.length * 24) + 4,
+      ya = rp.y,
+      yz = rp.y + rp.dir * nrows * 15 + (rp.dir > 0 ? 3 : 2);
+    plan.push({
+      list: list,
+      cols: cols,
+      cnt: cnt,
+      ord: ord,
+      dir: rp.dir,
+      x: rp.x,
+      yb: rp.y,
+      wd: wd,
+      top: Math.min(ya, yz) - 9,
+      bot: Math.max(ya, yz) + 9,
+    });
+  });
+  /* pass 2: slide groups sideways so no two boxes overlap, and keep every box inside the map */
+  var vw4 = viewBox4(),
+    lox = vw4[0] + 4,
+    hix = vw4[2] - 4;
+  function clampX(q) {
+    return Math.max(lox + q.wd / 2, Math.min(hix - q.wd / 2, q.x));
+  }
+  function hits(q, placed) {
+    return placed.some(function (o) {
+      return Math.abs(q.x - o.x) < (q.wd + o.wd) / 2 && q.top < o.bot && o.top < q.bot;
+    });
+  }
+  var done = [];
+  plan.forEach(function (q) {
+    q.x = clampX(q);
+    var x0 = q.x;
+    for (var i = 1; i < 40 && hits(q, done); i++) {
+      var d = Math.ceil(i / 2) * (q.wd / 2 + 8) * (i % 2 ? 1 : -1);
+      q.x = x0 + d;
+      if (q.x - q.wd / 2 < lox || q.x + q.wd / 2 > hix) q.x = clampX(q);
+    }
+    done.push(q);
+  });
+  /* pass 3: draw */
+  plan.forEach(function (q) {
+    var list = q.list,
+      dir = q.dir,
+      x0 = q.x,
+      yb = q.yb,
       w = 15,
-      cols = 1;
+      cols = q.cols;
     list.forEach(function (r, i) {
       var cc = i % cols,
         rr = Math.floor(i / cols),
@@ -472,25 +537,18 @@ function showRolls(at, rs, nf) {
       boxes.push({ g: g, t: t, r: r, sh: sh });
     });
     /* a count label for the group's dice: "2" + a d10 icon with its 10 inside */
-    var cnt = {},
-      ord = [];
-    grp[k].forEach(function (r) {
-      if (!cnt[r.s]) {
-        cnt[r.s] = 0;
-        ord.push(r.s);
-      }
-      cnt[r.s]++;
-    });
-    var ly = yb + dir * list.length * 15 + (dir > 0 ? 3 : 2),
+    var ord = q.ord,
+      cnt = q.cnt,
+      ly = yb + dir * Math.ceil(list.length / cols) * 15 + (dir > 0 ? 3 : 2),
       lx = x0 - (ord.length * 24) / 2 + 2;
     ord.forEach(function (sd, i) {
-      var q = lx + i * 24,
-        tn = el("text", { x: q, y: ly + 2, "text-anchor": "end", style: "font-size:7px;font-weight:700;fill:#e8d6a0" }, layer);
+      var qx = lx + i * 24,
+        tn = el("text", { x: qx, y: ly + 2, "text-anchor": "end", style: "font-size:7px;font-weight:700;fill:#e8d6a0" }, layer);
       tn.textContent = cnt[sd];
-      dieShape(layer, sd, q + 7, ly, 5.4);
+      dieShape(layer, sd, qx + 7, ly, 5.4);
       var ts = el(
         "text",
-        { x: q + 7, y: ly + 2.2, "text-anchor": "middle", style: "font-size:5.2px;font-weight:700;fill:#e8d6a0" },
+        { x: qx + 7, y: ly + 2.2, "text-anchor": "middle", style: "font-size:5.2px;font-weight:700;fill:#e8d6a0" },
         layer,
       );
       ts.textContent = sd;
@@ -554,13 +612,42 @@ function showRolls(at, rs, nf) {
     }, 60);
   } else land();
   ROLLLAYER = layer;
+  attachPopRolls();
   return nf ? 0 : flip + 150;
 }
 var ROLLLAYER = null;
+/* a card pop-up that is open shows the same dice as the map: a live, enlarged copy of the roll layer */
+function attachPopRolls() {
+  try {
+    var pop = document.getElementById("cpop"),
+      layer = ROLLLAYER;
+    if (!pop || !layer || !layer.parentNode || !pop.querySelector(".cphc")) return;
+    layer.id = "rollslive";
+    var old = pop.querySelector(".cprolls");
+    if (old) old.remove();
+    var bb = layer.getBBox();
+    if (!bb.width) return;
+    var NSV = "http://www.w3.org/2000/svg",
+      sv = document.createElementNS(NSV, "svg"),
+      u = document.createElementNS(NSV, "use"),
+      pw = Math.max(70, Math.min(260, (bb.width + 8) * 4));
+    sv.setAttribute("class", "cprolls");
+    sv.setAttribute("viewBox", [bb.x - 4, bb.y - 4, bb.width + 8, bb.height + 8].join(" "));
+    sv.style.width = pw + "px";
+    sv.style.aspectRatio = (bb.width + 8) / (bb.height + 8);
+    u.setAttribute("href", "#rollslive");
+    sv.appendChild(u);
+    pop.appendChild(sv);
+  } catch (e) {}
+}
 function clearRolls() {
+  Array.prototype.forEach.call(document.querySelectorAll("#cpop .cprolls"), function (o) {
+    o.remove();
+  });
   var L = ROLLLAYER;
   ROLLLAYER = null;
   if (L) {
+    L.removeAttribute("id");
     L.style.transition = "opacity .35s";
     L.style.opacity = "0";
     setTimeout(function () {
@@ -659,7 +746,7 @@ function runAnims() {
     }
   }
   drawTokens();
-  if (!A.ooc) camBattle(b.at);
+  camBattle(b.at);
   if (lhold)
     setTimeout(function () {
       LHOLD = -1;
@@ -737,7 +824,7 @@ function runAnims() {
         );
       })();
     },
-    (reduceMo() ? 0 : cont ? 150 : lhold ? 1150 + ilWait(b.at) : 680) + CH + (A.ss && !reduceMo() ? 900 : 0),
+    (reduceMo() ? 0 : cont ? 150 : lhold ? 1150 + ilWait(b.at) : 680) + CH + (A.ss && !reduceMo() ? 900 : 0) + (A.dl && !reduceMo() ? A.dl : 0),
   );
   function fin() {
     bashFlushAll();
@@ -1092,6 +1179,7 @@ function showCardPop() {
     ov.appendChild(cp.sub);
   }
   document.body.appendChild(ov);
+  attachPopRolls();
   ov.style.animation = "none";
   CPCUR = cp;
   cp.cdel = cd;
@@ -1148,7 +1236,7 @@ function watchBattles() {
     var addo = false;
     oa.ev.forEach(function (e) {
       if (e.n <= OASEEN) return;
-      AQ.push({ at: e.at, anim: { ooc: 1, lab: e.lab, h: e.h, r: e.r, g: e.g, n: e.n, ss: e.ss, sf: e.sf } });
+      AQ.push({ at: e.at, anim: { ooc: 1, lab: e.lab, h: e.h, r: e.r, g: e.g, n: e.n, ss: e.ss, sf: e.sf, dl: e.dl } });
       if (e.g && e.g.length && !reduceMo()) {
         GHOST[e.at] = (GHOST[e.at] || []).concat(
           e.g.map(function (g) {
@@ -1199,8 +1287,18 @@ function hpNow(at) {
     if (u.dead || u.cd || u.at !== at || hidU(u)) return;
     var k = u.owner + "|" + u.def,
       e = (m[k] = m[k] || { h: 0, m: 0 });
+    var d0 = def(u.def),
+      pm1 = u.dice ? (u.full || u.dice).length : maxHp(u);
     e.h += Math.max(0, u.hp || 0);
-    e.m += u.dice ? (u.full || u.dice).length : maxHp(u);
+    e.m += pm1;
+    /* how many units share this health display, and the most HP one of them has (the count is only shown for more than 1 HP) */
+    e.c = (e.c || 0) + 1;
+    e.pm = Math.max(e.pm || 0, pm1);
+    /* Touch of Death: max HP cut to 1; the label shows current / normal HP with a broken heart */
+    if (u.tod && !u.dice && d0) {
+      e.tod = true;
+      e.nm = Math.max(e.nm || 0, d0.hp);
+    }
   });
   (GHOST[at] || []).forEach(function (g) {
     var k = g.o + "|" + g.d,
@@ -1208,8 +1306,21 @@ function hpNow(at) {
       d = def(g.d);
     e.m += d ? d.hp : 1;
     e.h += g.h || 0;
+    e.c = (e.c || 0) + 1;
+    e.pm = Math.max(e.pm || 0, d ? d.hp : 1);
   });
   return m;
+}
+/* the text above a group in combat: the health of ONE unit with a heart (a broken heart for Touch of Death units, current/normal)
+   and, for a group of several, how many there are. Units with 1 HP show only the count: their health is the count. */
+function hpLabel(hv) {
+  var c = hv.c || 1,
+    per = hv.h > 0 ? Math.max(1, Math.ceil(hv.h / c)) : 0,
+    out = "";
+  if (hv.tod) out = "\ud83d\udc94" + Math.min(per, hv.pm || per) + "/" + hv.nm;
+  else if (hv.pm > 1) out = "\u2764" + Math.min(per, hv.pm) + "/" + hv.pm;
+  if (c > 1) out += (out ? " " : "") + "\ud83d\udc65" + c;
+  return out;
 }
 function hpOf(at, o, d) {
   var k = o + "|" + d;
@@ -1584,7 +1695,7 @@ function drawTokens() {
             },
             gi,
           );
-          ht.textContent = "\u2764" + hv.h + "/" + hv.m;
+          ht.textContent = hpLabel(hv);
         }
       }
     });
@@ -1617,7 +1728,7 @@ var CTX = null,
   "tactics",
   "the general",
   "eldritch blast",
-  "the lich",
+  "attune",
   "the airship",
   "blind rage",
   "stampede",
@@ -1783,7 +1894,7 @@ function nullAtk(u, b) {
 }
 function karc(u, b) {
   if (footNeg(u, b)) return false;
-  return !!(b.flk && b.flk[u.id]) || kw(u, "arcane sight") || nullAtk(u, b) || (kw(u, "battlement") && defCastle(u, b));
+  return !!(b.flk && b.flk[u.id]) || u.flkT === G.turn || kw(u, "arcane sight") || nullAtk(u, b) || (kw(u, "battlement") && defCastle(u, b));
 }
 function lvlB(u, b) {
   return (kw(u, "battlement") && defCastle(u, b)) || (kw(u, "immovable object") && !b.att[u.owner]) ? 3 : lvlOf(u);
@@ -1901,6 +2012,7 @@ function fstrike(u, b) {
     (kw(u, "stampede") && b.round === 0) ||
     fortress(b, u.owner) ||
     bastion(b, u.owner) ||
+    u.preT === G.turn ||
     !!(b.pre && b.pre[u.id])
   );
 }
@@ -1925,6 +2037,8 @@ function rollSet(b, us) {
       n = m ? +m[1] : 1,
       f = m ? +m[2] : 6,
       i;
+    if (u.el === "evo" && u.def === "archmage") n = 4;
+    if (u.el === "enc" && u.def === "archmage" && b.ss) n = 1;
     if (kw(u, "rampage") && b.att[u.owner] && b.round === 0) n++;
     if (kw(u, "stampede") && b.round === 0) n += 2;
     if (pen[u.owner] === undefined) pen[u.owner] = maelPen(b, u.owner) ? 1 : 0;
@@ -2000,7 +2114,7 @@ function okT(b, src, only, l1, v) {
       u.hp > 0 &&
       !u.dead &&
       (!only || u.owner === only) &&
-      !(v !== undefined && (kw(u, "grit") || foPlate(u)) && v < 7)
+      !(v !== undefined && (kw(u, "grit") || foPlate(u) || wardedSpace(u)) && v < 7)
     );
   });
   if (!en.length) return [];
@@ -2024,6 +2138,8 @@ function okT(b, src, only, l1, v) {
 function pick1(b, src, only, l1, v) {
   var ok = okT(b, src, only, l1, v);
   if (!ok || !ok.length) return null;
+  /* Arcane sight can hit the lowest level or one above it: when nobody picks (auto-resolve, cards), any eligible unit can be hit */
+  if (!l1 && karc(src, b) && ok.length > 1 && !ok[0].dice) return ok[Math.floor(Math.random() * ok.length)];
   ok.sort(function (a, c) {
     return lvlB(c, b) - lvlB(a, b) || def(c.def).cost - def(a.def).cost;
   });
@@ -2342,30 +2458,6 @@ function fightRound0(b, auto) {
   var oc = CTX;
   CTX = b;
   b.log.push("\u2014 Round " + (b.round + 1) + " (hit on " + RULES.hit + "+) \u2014");
-  if (b.round === 0)
-    inB(b)
-      .filter(function (u) {
-        return kw(u, "the lich");
-      })
-      .forEach(function (l) {
-        for (var i = 0; i < 3; i++) {
-          var dc = rndDice(),
-            sg = {
-              id: G.nid++,
-              def: "guardian",
-              owner: l.owner,
-              at: b.at,
-              hp: dc.length,
-              left: 0,
-              dice: dc,
-              full: dc.slice(),
-              summoned: true,
-            };
-          if (Math.random() < 0.25) sg.gk = GKW[Math.floor(Math.random() * GKW.length)];
-          G.units.push(sg);
-        }
-        b.log.push("The Lich summons 3 guardians for " + F[l.owner].name + ".");
-      });
   var part = inB(b).slice(),
     fs = inB(b).filter(function (u) {
       return fstrike(u, b);
@@ -2848,6 +2940,7 @@ function reinfOptions(b, o) {
   }
   G.units.forEach(function (u) {
     if (u.owner !== o || u.at === b.at || u.on || u.dead || u.cd || busy[u.at] || u.brb === G.turn) return;
+    if (b.pend && b.pend[u.id]) return;
     if ((b.remote && b.remote[u.id] !== undefined) || (b.assist && b.assist[u.id] !== undefined)) return;
     var d = def(u.def);
     if (!d) return;
@@ -3159,6 +3252,27 @@ function joinFrom(b, o, list) {
       return;
     }
     var src = u.at;
+    if (!e.alert) {
+      /* a unit that has to wait does not enter the battle yet: it stops on a space next to it (see joinPending) */
+      var stage = stagingFor(u, b);
+      (b.pend = b.pend || {})[u.id] = { round: b.round + 1, from: src };
+      u.wait = b.round + 1;
+      u.moved = true;
+      if (stage !== src) {
+        var sk = src + ">" + stage;
+        if (!mvs[sk]) {
+          G.mvseq = (G.mvseq || 0) + 1;
+          mvs[sk] = { s: G.mvseq, r: [src, stage], tp: 0, rf: 1 };
+        }
+        u.mv = mvs[sk];
+        u.at = stage;
+        carriedBy(u.id).forEach(function (c) {
+          c.at = stage;
+          c.mv = mvs[sk];
+        });
+      }
+      return;
+    }
     if (!mvs[src]) {
       G.mvseq = (G.mvseq || 0) + 1;
       mvs[src] = { s: G.mvseq, r: [src, b.at], tp: 0, rf: 1 };
@@ -3166,7 +3280,7 @@ function joinFrom(b, o, list) {
     u.mv = mvs[src];
     u.at = b.at;
     u.moved = true;
-    u.wait = e.alert ? 0 : b.round + 1;
+    u.wait = 0;
     carriedBy(u.id).forEach(function (c) {
       c.at = b.at;
       c.mv = mvs[src];
@@ -3183,7 +3297,7 @@ function joinFrom(b, o, list) {
         return e.alert;
       })
         ? " (Alert: they fight at once)."
-        : " (they join after one round)."),
+        : " (they stop next to the battle and join after one combat round)."),
   );
   b.sides = sidesOf(b);
 }
@@ -3563,7 +3677,7 @@ function fillDesc(el, id, off) {
   el.innerHTML = "";
   var d = deckById(id || "none");
   if (!d) {
-    el.textContent = "No deck: no event cards, but you can hold up to 8 Treasure.";
+    el.textContent = "No deck: no Event cards. Your Event hand space becomes Treasure hand space, and you start with Treasure cards.";
     return;
   }
   var t = document.createElement("div");
@@ -3862,25 +3976,25 @@ var LSET = [
   {
     k: "xcombat",
     t: "Extended combat",
-    d: "Battles are fought one round per turn. Each Combat phase every battle fights a single round (first strike, then the main attack), then the game moves on to Conquest. Unfinished battles carry over to the next turn, units caught in them can\u2019t move away (they can still retreat), and both sides can send reinforcements in the meantime.",
+    d: "Battles are fought one combat round per turn. Each Combat phase, every battle fights a single combat round (First strike, then the main attack), then the game moves on to Conquest. Unfinished battles carry over to the next turn, units caught in them can\u2019t move away (they can still retreat), and both sides can send reinforcements in the meantime.",
     def: false,
   },
   {
     k: "dtreas",
     t: "Dungeon treasure",
-    d: "Treasure cards are no longer drawn each turn. Instead, a kingdom gains one Treasure card each time its heroes clear a whole dungeon, and clearing a dungeon no longer gives gold (artifacts still drop as normal). Works even when event cards are disabled.",
+    d: "Treasure cards are no longer drawn each turn. Instead, a kingdom gains one Treasure card each time its heroes clear a whole dungeon, and clearing a dungeon no longer gives gold (artifacts still drop as normal). Works even when Event cards are disabled.",
     def: false,
   },
   {
     k: "autoskip",
     t: "Skip idle phases",
-    d: "A phase ends by itself when no kingdom has anything to do in it: no cards for that phase, no battles, no units that can move, or no gold to spend.",
+    d: "A phase ends by itself when no kingdom has anything to do in it: no Event cards for that phase, no battles, no units that can move, or no gold to spend.",
     def: true,
   },
   {
     k: "nocards",
     t: "Disable cards and decks",
-    d: "No event cards or decks this game. Players do not draw or play cards, and the hand bar is hidden.",
+    d: "No Event cards or decks this game. Players do not draw or play Event cards, and the hand bar is hidden.",
     def: false,
   },
 ];

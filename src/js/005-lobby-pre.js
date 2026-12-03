@@ -12,7 +12,7 @@
       castle: "🏰",
       gladiator: "🤺",
       general: "🎖️",
-      lich: "☠️",
+      archmage: "🧙",
       airship: "🎈",
       abomination: "🧟",
       warwolf: "🐺",
@@ -50,7 +50,7 @@
   var BASE = {
     gladiator: "foot",
     general: "fighter",
-    lich: "wizard",
+    archmage: "wizard",
     airship: "warship",
     abomination: "monster",
     warwolf: "siege",
@@ -59,10 +59,10 @@
     citadel: "castle",
   };
   var SD = {
-    "Sure footed": "Can fight while being transported",
-    Hero: "Can explore dungeons",
-    Flying: "Can move through enemy spaces",
-    Capturable: "Can be captured by enemies after battles",
+    "Sure footed": "Can fight while being transported.",
+    Hero: "Can explore dungeons.",
+    Flying: "Can move through enemy spaces.",
+    Capturable: "Can be captured by enemies after battles.",
   };
   var U = [
     [
@@ -74,7 +74,7 @@
       "1d6",
       2,
       0,
-      ["Sure footed", ["Strength in numbers", "+1d6 for every 5 allied foot soldiers in a battle (max 10 dice)"]],
+      ["Sure footed", ["Strength in numbers", "+1d6 for every 5 allied Foot Soldiers in a battle (max 10 dice)"]],
     ],
     [
       "fighter",
@@ -88,8 +88,8 @@
       [
         "Hero",
         "Sure footed",
-        ["Training", "+1 to attack roll"],
-        ["Alert", "Can reinforce declared battles immediately and from outside adjacent spaces"],
+        ["Training", "+1 to attack roll."],
+        ["Alert", "Can reinforce declared battles immediately and from outside adjacent spaces."],
       ],
     ],
     [
@@ -104,8 +104,8 @@
       [
         "Hero",
         "Sure footed",
-        ["First strike", "Rolls damage in the first strike phase"],
-        ["Arcane sight", "Can hit 1 level higher in the target priority"],
+        ["First strike", "Rolls damage in the first strike phase."],
+        ["Arcane sight", "Can hit 1 level higher in the target priority."],
       ],
     ],
     [
@@ -119,9 +119,9 @@
       0,
       [
         "D2",
-        ["Seaborne", "Can only move over sea spaces"],
-        ["Transportation", "Can carry up to 5 units"],
-        ["Manned guns", "Can start/join sea adjacent land space battles if transporting 5 foot soldiers"],
+        ["Seaborne", "Can only move over sea spaces."],
+        ["Transportation", "Can carry up to 5 units."],
+        ["Manned guns", "Can start/join sea adjacent land space battles if transporting 5 Foot Soldiers."],
       ],
     ],
     [
@@ -134,10 +134,10 @@
       3,
       0,
       [
-        ["Rampage", "Gain First strike and +1d12 on the first round of an attack"],
+        ["Rampage", "Gains First strike and +1d12 in the first combat round of an attack."],
         [
           "Run amok",
-          "After winning an attack, charge into an adjacent enemy space of your choice and fight there at once (once per round)",
+          "After winning an attack, charge into an adjacent enemy space of your choice and fight there at once (once per turn).",
         ],
       ],
     ],
@@ -151,9 +151,9 @@
       2,
       0,
       [
-        ["Powerful attack", "Deals 2 hits per attack"],
-        ["Siege warfare", "When attacking a castle nullify Fortress and gain Arcane sight"],
-        ["Battlement", "When defending a castle gain Arcane sight and become a lvl 3 target"],
+        ["Powerful attack", "Deals 2 hits per attack."],
+        ["Siege warfare", "When attacking a castle nullify Fortress and gain Arcane sight."],
+        ["Battlement", "When defending a castle gain Arcane sight and become a level 3 target."],
       ],
     ],
     [
@@ -167,8 +167,8 @@
       0,
       [
         "Flying",
-        ["Capsize", "Deals 2 damage to transporters"],
-        ["Storm surge", "Roll an attack against adjacent spaces when enemy units enter them"],
+        ["Capsize", "Deals 2 damage to transporters."],
+        ["Storm surge", "Roll an attack when enemy units enter an adjacent space of the same type (sea or land) as the space it is on."],
       ],
     ],
     [
@@ -180,7 +180,7 @@
       "5d12",
       3,
       0,
-      ["D3", "Flying", ["Draconic breath", "Successful hits can destroy two lvl 1 targets"]],
+      ["D3", "Flying", ["Draconic breath", "Successful hits can destroy two level 1 targets."]],
     ],
     [
       "castle",
@@ -192,10 +192,10 @@
       0,
       0,
       [
-        ["One per game", "Can only buy 1 per game"],
-        ["Place pieces", "Can place bought units at castles"],
+        ["One per game", "Can only buy 1 per game."],
+        ["Place pieces", "Can place bought units at castles."],
         "Capturable",
-        ["Fortress", "Gives all friendly units in the same space First strike and Training"],
+        ["Fortress", "Gives all allied units in the same space First strike and Training."],
         "D3",
       ],
     ],
@@ -211,7 +211,7 @@
       [
         "D15",
         "Sure footed",
-        ["Grit", "Rolls +1d6 for each enemy unit and can only be hit on 7+"],
+        ["Grit", "Rolls +1d6 for each enemy unit and can only be hit on 7+."],
         [
           "The Gladiator",
           "Disables all enemy keywords (excl. Sure footed, Hero, Durable, Transportation, Flying, Capturable, Place pieces, Seaborne and elite keywords)",
@@ -230,24 +230,27 @@
       [
         "D5",
         "Sure footed",
-        ["Tactics", "Gives all allies in the same space +1 to their attack"],
-        ["The General", "All allies in the same space have Alert and can reinforce battles from 4 spaces away"],
+        ["Tactics", "Gives all allies in the same space +1 to their attack."],
+        ["The General", "All allies in the same space have Alert and can reinforce battles from 4 spaces away."],
       ],
     ],
     [
-      "lich",
-      "The Lich",
+      "archmage",
+      "The Archmage",
       "Elite wizard",
       2,
       53,
-      "2d20 or 5d12",
+      "2d20",
       2,
       1,
       [
         "D5",
         "Sure footed",
-        ["Eldritch Blast", "Rolls damage in the first strike phase and ignores target priority"],
-        ["The Lich", "At the start of battle summon 3 allied dungeon guardians to help fight"],
+        ["Eldritch Blast", "Rolls damage in the first strike phase and ignores target priority."],
+        [
+          "Attune",
+          "Choose a school in each Income phase. It lasts until your next Income phase: 💀 Necromancy, 🔮 Divination, ⚡ Evocation, 🛡️ Abjuration or 🌀 Enchantment.",
+        ],
       ],
     ],
     [
@@ -261,10 +264,10 @@
       1,
       [
         "D5",
-        ["Flying", "Can move through enemy spaces without flying pieces"],
-        ["Place pieces", "Can place up to 5 bought units per turn on the airship"],
-        ["Transportation", "Can carry any number of units"],
-        ["The Airship", "Gain 1d6 for each ally being transported that can be used to assist in adjacent battles"],
+        ["Flying", "Can move through enemy spaces without flying pieces."],
+        ["Place pieces", "Can place up to 5 bought units per turn on the airship."],
+        ["Transportation", "Can carry any number of units."],
+        ["The Airship", "Gains 1d6 for each ally being transported that can be used to assist in adjacent battles."],
       ],
     ],
     [
@@ -278,11 +281,11 @@
       1,
       [
         "D5",
-        ["Blind rage", "If an attack roll is 15 or higher it deals two hits"],
-        ["Stampede", "Gain First strike and +2d20 on the first round of combat"],
+        ["Blind rage", "If an attack roll is 15 or higher it deals two hits."],
+        ["Stampede", "Gains First strike and +2d20 in the first combat round."],
         [
           "The Abomination",
-          "After killing a unit you can move to an adjacent space containing enemy units to start another battle (once per round)",
+          "After killing a unit you can move to an adjacent space containing enemy units to start another battle (once per turn).",
         ],
       ],
     ],
@@ -297,9 +300,9 @@
       1,
       [
         "D5",
-        ["Unstoppable force", "When attacking nullify Fortress and gain Arcane sight"],
-        ["Immovable object", "When defending deal 2 hits and become a lvl 3 target"],
-        ["The Warwolf", "Damages all units in a tier (e.g. tier 1 hit damages 1 foot soldier and 1 monster)"],
+        ["Unstoppable force", "When attacking nullify Fortress and gain Arcane sight."],
+        ["Immovable object", "When defending deal 2 hits and become a level 3 target."],
+        ["The Warwolf", "Damages all units in a tier (e.g. tier 1 hit damages 1 Foot Soldier and 1 monster)"],
       ],
     ],
     [
@@ -313,11 +316,11 @@
       1,
       [
         "D5",
-        ["Flying", "Can move through enemy spaces without flying pieces"],
-        ["Slashing winds", "Attack rolls deal 2 damage"],
+        ["Flying", "Can move through enemy spaces without flying pieces."],
+        ["Slashing winds", "Attack rolls deal 2 damage."],
         [
           "The Maelstrom",
-          "-1 to all enemies in adjacent spaces and roll 1d6 against enemy units when they move within adjacent spaces",
+          "-1 to all enemies in adjacent spaces and roll 1d6 against enemy units when they move within adjacent spaces.",
         ],
       ],
     ],
@@ -332,9 +335,9 @@
       1,
       [
         "D10",
-        ["Flying", "Can move through enemy spaces without flying pieces"],
-        ["Draconic wrath", "Every other combat turn deal 3 hits per attack"],
-        ["The Hydra", "When flying over spaces with enemy pieces you roll a 5d12 attack against that space"],
+        ["Flying", "Can move through enemy spaces without flying pieces."],
+        ["Draconic wrath", "Every other combat turn deal 3 hits per attack."],
+        ["The Hydra", "When flying over spaces with enemy pieces you roll a 5d12 attack against that space."],
       ],
     ],
     [
@@ -348,13 +351,13 @@
       1,
       [
         "D5",
-        ["Place pieces", "Can place bought units on the space the citadel is currently in"],
-        ["Capturable", "Can be captured by enemies after battles (turns into a base castle)"],
+        ["Place pieces", "Can place bought units on the space the citadel is currently in."],
+        ["Capturable", "Can be captured by enemies after battles (turns into a base castle)."],
         [
           "Bastion",
-          "Can attack adjacent spaces and gives all friendly units in the same space First strike and +1 to their attack roll",
+          "Can attack adjacent spaces and gives all allied units in the same space First strike and +1 to their attack roll.",
         ],
-        ["The Citadel", "Place Fortifications on all adjacent spaces and increase your income by +5g"],
+        ["The Citadel", "Place Fortifications on all adjacent spaces and increase your income by +5g."],
       ],
     ],
     [
@@ -366,7 +369,7 @@
       "1d20",
       0,
       0,
-      [["Fortress", "Gives all friendly units in the same space the First strike keyword and +1 to their attack roll"], "D3"],
+      [["Fortress", "Gives all allied units in the same space the First strike keyword and +1 to their attack roll."], "D3"],
     ],
   ];
   function seed() {
@@ -377,7 +380,7 @@
         var m = typeof k === "string" && /^D(\d+)$/.exec(k);
         if (m) {
           hp = +m[1];
-          kw.push({ n: "Durable", d: "Can take " + hp + " hits" });
+          kw.push({ n: "Durable", d: "Has " + hp + " HP. Heals to full during the Conquest phase." });
         } else if (typeof k === "string") kw.push({ n: k, d: SD[k] || "" });
         else kw.push({ n: k[0], d: k[1] });
       });
@@ -398,78 +401,83 @@
     });
   }
   var KWDEF = [
-    ["Durable", "Can take X number of hits before dying (heals to full during the conquest phase)"],
-    ["Hero", "These pieces can explore and conquer dungeons"],
-    ["Sure footed", "Can fight while being transported by other units"],
-    ["Seaborne", "Can only move and stop over sea spaces"],
+    ["Durable", "Any unit with more than 1 HP. It can take that many hits before dying and heals to full during the Conquest phase."],
+    ["Hero", "These pieces can explore and conquer dungeons."],
+    ["Sure footed", "Can fight while being transported by other units."],
+    ["Seaborne", "Can only move and stop over sea spaces."],
     [
       "Transportation",
-      "Can carry up to X number of units to follow this unit\u2019s movement. The transported units die if they don\u2019t have Flying when the transporting unit dies",
+      "Can carry up to X number of units to follow this unit’s movement. The transported units die if they don’t have Flying when the transporting unit dies.",
     ],
     [
       "Flying",
-      "Can move through enemy spaces without starting a fight except when there are enemy flying pieces. Can stop over both land and sea spaces",
+      "Can move through enemy spaces without starting a fight except when there are enemy flying pieces. Can stop over both land and sea spaces.",
     ],
-    ["Strength in numbers", "Add 1d6 to your combat roll for every 5 allied foot soldier in a battle (max 10 dice)"],
-    ["Training", "Increase this unit\u2019s attack roll by 1"],
-    ["Alert", "Can reinforce declared battles immediately and from outside adjacent spaces"],
-    ["First strike", "Rolls damage in the first strike phase, resolving damage before other units"],
-    ["Arcane sight", "Can hit 1 level higher in the target priority"],
+    ["Strength in numbers", "Add 1d6 to your combat roll for every 5 allied Foot Soldier in a battle (max 10 dice)"],
+    ["Training", "Increase this unit’s attack roll by 1."],
+    ["Alert", "Can reinforce declared battles immediately and from outside adjacent spaces."],
+    ["First strike", "Rolls damage in the first strike phase, resolving damage before other units."],
+    ["Arcane sight", "Can hit 1 level higher in the target priority."],
     [
       "Manned guns",
-      "Can start and join adjacent land space battles if transporting 5 foot soldiers (counts as being on the land space for damage/hit point purposes)",
+      "Can start and join adjacent land space battles if transporting 5 Foot Soldiers (counts as being on the land space for damage/hit point purposes)",
     ],
-    ["Rampage", "Gain First strike and +1d12 on the first round of attacking combat"],
+    ["Rampage", "Gains First strike and +1d12 in the first combat round of an attack."],
     [
       "Run amok",
-      "After winning an attacking battle this unit charges into an adjacent space with enemy units (you choose which) and a new battle starts there straight away (1 time per round)",
+      "After winning an attacking battle this unit charges into an adjacent space with enemy units (you choose which) and a new battle starts there straight away (once per turn).",
     ],
-    ["Powerful attack", "Each successful attack counts as 2 hits"],
-    ["Siege warfare", "When attacking a castle nullify the Fortress keyword and gain the Arcane sight keyword"],
-    ["Battlement", "When defending a castle gain the Arcane sight keyword and become a lvl3 target"],
-    ["Capsize", "Each successful attack deals 2 damage to units with the Transportation keyword"],
+    ["Powerful attack", "Each successful attack counts as 2 hits."],
+    ["Siege warfare", "When attacking a castle nullify the Fortress keyword and gain the Arcane sight keyword."],
+    ["Battlement", "When defending a castle gain the Arcane sight keyword and become a level 3 target."],
+    ["Capsize", "Each successful attack deals 2 damage to units with the Transportation keyword."],
     [
       "Storm surge",
       "When enemy units enter an adjacent space of the same type the elemental is currently in, make an attack against that space (only when enemies move into range)",
     ],
     [
       "Draconic breath",
-      "Successful hits can destroy two lvl 1 targets (e.g. 3 hits destroy 4 lvl1 units and 1 lvl 2 unit)",
+      "Successful hits can destroy two level 1 targets (e.g. 3 hits destroy 4 level 1 units and 1 level 2 unit)",
     ],
-    ["Place pieces", "Can place bought units on this unit"],
-    ["Capturable", "Becomes the victor\u2019s unit at the end of a battle"],
-    ["Fortress", "Give all friendly units in the same space the First strike and Training keywords"],
-    ["Grit (Gladiator)", "Rolls +1d6 for each enemy unit and can only be hit on 7+"],
+    ["Place pieces", "Can place bought units on this unit."],
+    ["Capturable", "Becomes the victor’s unit at the end of a battle."],
+    ["Fortress", "Give all allied units in the same space the First strike and Training keywords."],
+    ["Grit (Gladiator)", "Rolls +1d6 for each enemy unit and can only be hit on 7+."],
     [
       "The Gladiator",
       "Disables all enemy keywords (except Sure footed, Hero, Durable, Transportation, Flying, Capturable, Place pieces, Seaborne and elite keywords)",
     ],
-    ["Tactics (General)", "Gives all allies in the same space +1 to their attack"],
-    ["The General", "All allies in the same space have Alert and can reinforce battles from 4 spaces away"],
-    ["Eldritch Blast (Lich)", "Rolls damage in the first strike phase and ignores target priority"],
-    ["The Lich", "At the start of battle summon 3 allied dungeon guardians to help fight"],
-    ["The Airship", "Gain 1d6 for each ally being transported that can be used to assist in adjacent battles"],
-    ["Blind rage (Abomination)", "If an attack roll is 15 or higher it deals two hits"],
-    ["Stampede (Abomination)", "Gain First strike and +2d20 on the first round of combat"],
+    ["Tactics (General)", "Gives all allies in the same space +1 to their attack."],
+    ["The General", "All allies in the same space have Alert and can reinforce battles from 4 spaces away."],
+    ["Eldritch Blast (Archmage)", "Rolls damage in the first strike phase and ignores target priority."],
+    ["Attune (Archmage)", "Choose a school in each Income phase. It lasts until your next Income phase."],
+    ["🌀 Enchantment", "The Archmage gets +1 move, Flying and Storm surge (1d20)."],
+    ["💀 Necromancy", "When a unit other than a Foot Soldier dies in the same space as the Archmage, a Foot Soldier of yours appears there."],
+    ["🔮 Divination", "Gain +5g income and draw 1 extra Event card each Draw phase."],
+    ["⚡ Evocation", "The Archmage rolls 4d20 and has Powerful attack."],
+    ["🛡️ Abjuration", "Units in the Archmage’s space can only be hit on 7+, and the first 5 hits against that space each turn are negated."],
+    ["The Airship", "Gains 1d6 for each ally being transported that can be used to assist in adjacent battles."],
+    ["Blind rage (Abomination)", "If an attack roll is 15 or higher it deals two hits."],
+    ["Stampede (Abomination)", "Gains First strike and +2d20 in the first combat round."],
     [
       "The Abomination",
-      "After killing a unit you can move to an adjacent space containing enemy units to start another battle (once per round)",
+      "After killing a unit you can move to an adjacent space containing enemy units to start another battle (once per turn).",
     ],
-    ["Unstoppable force (Warwolf)", "When attacking nullify Fortress and gain Arcane sight"],
-    ["Immovable object (Warwolf)", "When defending deal 2 hits and become a lvl 3 target"],
-    ["The Warwolf", "Damages all units in a tier (e.g. a tier 1 hit damages 1 foot soldier and 1 monster)"],
-    ["Slashing winds (Maelstrom)", "Attack rolls deal 2 damage"],
+    ["Unstoppable force (Warwolf)", "When attacking nullify Fortress and gain Arcane sight."],
+    ["Immovable object (Warwolf)", "When defending deal 2 hits and become a level 3 target."],
+    ["The Warwolf", "Damages all units in a tier (e.g. a tier 1 hit damages 1 Foot Soldier and 1 monster)"],
+    ["Slashing winds (Maelstrom)", "Attack rolls deal 2 damage."],
     [
       "The Maelstrom",
-      "-1 to all enemies in adjacent spaces and roll 1d6 against enemy units when they move within adjacent spaces",
+      "-1 to all enemies in adjacent spaces and roll 1d6 against enemy units when they move within adjacent spaces.",
     ],
-    ["Draconic wrath (Hydra)", "Every other combat turn deal 3 hits per attack"],
-    ["The Hydra", "When flying over spaces with enemy pieces you roll a 5d12 attack against that space"],
+    ["Draconic wrath (Hydra)", "Every other combat turn deal 3 hits per attack."],
+    ["The Hydra", "When flying over spaces with enemy pieces you roll a 5d12 attack against that space."],
     [
       "Bastion (Citadel)",
-      "Can attack adjacent spaces and gives all friendly units in the same space First strike and +1 to their attack roll",
+      "Can attack adjacent spaces and gives all allied units in the same space First strike and +1 to their attack roll.",
     ],
-    ["The Citadel", "Place Fortifications on all adjacent spaces and increase your income by +5g"],
+    ["The Citadel", "Place Fortifications on all adjacent spaces and increase your income by +5g."],
   ];
   var units,
     editing = null,
@@ -541,7 +549,7 @@
           if (u.id === "citadel" && u.hp === 6) {
             u.hp = 5;
             u.kw.forEach(function (k) {
-              if (k.n === "Durable") k.d = "Can take 5 hits";
+              if (k.n === "Durable") k.d = "Has 5 HP. Heals to full during the Conquest phase.";
             });
           }
           return u;

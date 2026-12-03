@@ -7,10 +7,14 @@ function rwSeat(o) {
   if (multi()) return !!NET.seats[o];
   return localOK(o);
 }
+/* a side has a choice to make when it can retreat or call in reinforcements (otherwise it just fights on) */
+function rwChoice(b, o) {
+  return retreatOptions(b, o).length > 0 || Object.keys(reinfOptions(b, o)).length > 0;
+}
 function rwNeed(b) {
   if (b.done || xDone(b) || b.rs) return [];
   return b.sides.filter(function (o) {
-    return rwSeat(o) && retreatOptions(b, o).length > 0;
+    return rwSeat(o) && rwChoice(b, o);
   });
 }
 function roundAuto(b) {
@@ -52,7 +56,7 @@ function strikeRun() {
         !bw.done &&
         !xDone(bw) &&
         (G.rwin.need || []).some(function (o) {
-          return !G.rwin.ok[o] && retreatOptions(bw, o).length;
+          return !G.rwin.ok[o] && rwChoice(bw, o);
         })
       )
         break;
@@ -366,7 +370,7 @@ setInterval(function () {
           G.cs = "prep";
           G.csT = G.turn;
           if ((G.battles || []).length)
-            log("Combat plan: play cards, reinforce or retreat, then lock in to start the Strike.");
+            log("Combat plan: play Event cards, reinforce or retreat, then lock in to start the Strike.");
         }
       } else {
         G.cs = null;
@@ -431,7 +435,7 @@ var CSNSEEN = null;
         if (phh && csOn())
           phh.textContent =
             G.cs === "prep"
-              ? "Plan: play cards, bring in reinforcements or retreat. Lock in to start the Strike."
+              ? "Plan: play Event cards, bring in reinforcements or retreat. Lock in to start the Strike."
               : "Strike: battles play out round by round. After each round you can retreat or fight on. Lock in when they’re done.";
         var cn = G.csn || 0;
         if (CSNSEEN === null) CSNSEEN = cn;
@@ -439,7 +443,7 @@ var CSNSEEN = null;
           CSNSEEN = cn;
           if (G.cs === "strike" && !reduceMo())
             try {
-              polBanner("⚔️  Strike", "Turn " + G.turn);
+              polBanner("⚔️  Combat phase", "Turn " + G.turn + " \u00b7 Strike");
             } catch (e) {}
         }
       }

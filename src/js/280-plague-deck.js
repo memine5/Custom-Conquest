@@ -147,7 +147,7 @@ FX["undead-reanimate"] = function (k, p) {
       (take.length === 1 ? "" : "s") +
       " at " +
       cells[to].name +
-      " with 1 max hp.",
+      " with 1 max HP.",
   );
   return "";
 };
@@ -213,8 +213,9 @@ FX["undead-touch-of-death"] = function (k, p) {
   var d = def(u.def);
   if (!d || d.elite || u.def === "castle" || u.def === "fort") return "Pick a non-elite enemy unit.";
   u.mhp = 1;
+  u.tod = 1;
   u.hp = Math.min(u.hp, 1);
-  log(F[k].name + " touches " + F[u.owner].name + "’s " + d.name + ": its max hp is now 1.");
+  log(F[k].name + " touches " + F[u.owner].name + "’s " + d.name + ": its max HP is now 1.");
   return "";
 };
 FXSPEC["undead-touch-of-death"] = ["xuid"];
@@ -258,7 +259,7 @@ function doPlayFx(k, i, p, src) {
     L = src === "th" ? (C.th && C.th[k]) || [] : C.hand[k],
     id = L[i],
     c = id && cardById(id);
-  if (!c) return "That card isn\u2019t in your hand.";
+  if (!c) return "That Event card isn\u2019t in your hand.";
   var f = FX[id];
   if (!f) return src === "th" ? "That trap can\u2019t be played." : doPlay(k, i);
   var ph = PH[G.ph];
@@ -371,7 +372,7 @@ function doPlayFx(k, i, p, src) {
   if (!pre) {
     var j = L.indexOf(id);
     if (j >= 0) L.splice(j, 1);
-    if (src !== "th") C.disc[k].push(id);
+    if (src !== "th" && !bonusTake(C, k, id)) C.disc[k].push(id);
   }
   (secretCard(id)
     ? function (x) {
@@ -628,7 +629,7 @@ function renderFx0() {
     il_ci: "Their card",
     il_n: "Your secret number",
     fuid: "Unit",
-    fo_att: "Attachment",
+    fo_att: "Equipment",
     fo_tr: "Treasure to discard",
     fo_grp: "Group (space)",
     fo_tp: "Treasure to take",
@@ -959,12 +960,25 @@ function doDiscard(k, i) {
   var C = ensureCards(),
     id = C.hand[k][i],
     c = id && cardById(id);
-  if (!c) return "That card isn\u2019t in your hand.";
+  if (!c) return "That Event card isn\u2019t in your hand.";
   if (!G.ph && !sbFree()) return "You can discard once the game has started.";
   C.hand[k].splice(i, 1);
-  C.disc[k].push(id);
-  log(F[k].name + " discards " + c.name + ".");
+  if (bonusTake(C, k, id)) log(F[k].name + " discards a bonus " + c.name + ". It is destroyed.");
+  else {
+    C.disc[k].push(id);
+    log(F[k].name + " discards " + c.name + ".");
+  }
   return "";
+}
+/* Stargazing's bonus copies: C.bz[k][id] counts copies that are destroyed (not discarded) when played or discarded */
+function bonusTake(C, k, id) {
+  var b = C.bz && C.bz[k];
+  if (!b || !b[id]) return false;
+  b[id]--;
+  return true;
+}
+function bonusCount(C, k, id) {
+  return (C.bz && C.bz[k] && C.bz[k][id]) || 0;
 }
 function renderHand() {
   var H = document.getElementById("cd-hand");
@@ -983,7 +997,7 @@ function renderHand() {
   }
   var C = ensureCards(),
     k = acting;
-  document.getElementById("cd-who").textContent = "Your event deck";
+  document.getElementById("cd-who").textContent = "Your Event deck";
   var sd = document.getElementById("cd-mydeck"),
     sig = LIB.decks
       .map(function (d) {
@@ -1011,7 +1025,7 @@ function renderHand() {
     : dk
       ? dk.tagline +
         (dk.kind === "none"
-          ? " (you can hold up to 8 Treasure cards)."
+          ? "."
           : " \u00b7 " + C.pile[k].length + " cards in the draw pile.")
       : G.ph === 0
         ? "Pick your deck during Setup."
@@ -1134,7 +1148,7 @@ function renderTreasure() {
   info.textContent =
     (G.dtreas
       ? "Treasure comes from clearing dungeons: one card each time your heroes clear a whole dungeon (none while your hand is full)."
-      : "In the Draw phase you draw a Treasure from the shared deck instead of an event card once your event hand is full (no draw while your Treasure hand is full).") +
+      : "In the Draw phase you draw a Treasure from the shared deck instead of an Event card once your Event hand is full (no draw while your Treasure hand is full).") +
     " Hold up to " +
     tmax(k) +
     ". Sell any card for " +
@@ -1214,6 +1228,7 @@ function renderPlayers() {
     dt.style.background = F[q].c;
     hd.appendChild(dt);
     hd.appendChild(mk("b", F[q].name));
+    hd.appendChild(cuTag(q));
     box.appendChild(hd);
     var sp = cells.filter(function (c) {
         return ownC(c, q) && !c.sea;
@@ -1238,7 +1253,7 @@ function renderPlayers() {
         sp.style.marginRight = "4px";
         ch.appendChild(sp);
       });
-      if (!(C.hand[q] || []).length) ch.appendChild(mk("span", "No event cards", "hint"));
+      if (!(C.hand[q] || []).length) ch.appendChild(mk("span", "No Event cards", "hint"));
       box.appendChild(ch);
     }
     if (!G.noCards) {
@@ -1249,7 +1264,7 @@ function renderPlayers() {
             (d2 ? d2.name : "none yet") +
             " · " +
             (C.hand[q] || []).length +
-            " event card" +
+            " Event card" +
             ((C.hand[q] || []).length === 1 ? "" : "s") +
             " in hand" +
             (C.th && C.th[q] && C.th[q].length
@@ -1471,7 +1486,7 @@ function renderHandBar() {
               }
             },
             false,
-            "Lights up when another player plays a card",
+            "Lights up when another player plays an Event card",
             "h:" + i,
           )
         : card(
@@ -1516,7 +1531,7 @@ function renderHandBar() {
     db.title = cpm
       ? ((C.cpn && C.cpn[k]) || "Discard") + ": discard this card"
       : dok
-        ? "Discard this card (any phase)"
+        ? "Discard this Event card (any phase)"
         : "Discard once the game has started";
     if (cpm) {
       db.classList.add("cpdb");
@@ -1594,10 +1609,10 @@ function renderHandBar() {
       mk(
         "span",
         G.ph === 0
-          ? "No cards yet. Cards are drawn automatically each Draw phase."
+          ? "No Event cards yet. Event cards are drawn automatically each Draw phase."
           : G.sandbox
-            ? "No cards in hand. Add any card from Sandbox tools."
-            : "No cards in hand. You draw automatically each Draw phase.",
+            ? "No Event cards in hand. Add any Event card from Sandbox tools."
+            : "No Event cards in hand. You draw automatically each Draw phase.",
         "hempty",
       ),
     );
@@ -1830,7 +1845,7 @@ function chatGot(m) {
   (CHAT.log[o] = CHAT.log[o] || []).push(m);
   if (CHAT.log[o].length > 200) CHAT.log[o].shift();
   if (m.f !== me) {
-    var seeing = curTab === "cards" && CHAT.to === o && !document.hidden;
+    var seeing = chatSeen() && CHAT.to === o && !document.hidden;
     if (!seeing) {
       CHAT.unread[o] = (CHAT.unread[o] || 0) + 1;
       chatToast(m);
@@ -1918,6 +1933,11 @@ function renderChat() {
   if (tcb) {
     tcb.hidden = false;
   }
+  var cbd = document.getElementById("chatbadge");
+  if (cbd) {
+    cbd.textContent = tot ? String(tot) : "";
+    cbd.hidden = !tot;
+  }
   var bd = document.getElementById("cardbadge");
   if (bd) {
     bd.textContent = tot ? String(tot) : "";
@@ -1929,6 +1949,9 @@ function renderChat() {
   if (!on) return;
   if (!CHAT.built) {
     CHAT.built = true;
+    document.getElementById("chatsec").addEventListener("toggle", function () {
+      if (this.open) renderChat();
+    });
     document.getElementById("chat-f").addEventListener("submit", function (ev) {
       ev.preventDefault();
       var i = document.getElementById("chat-in");
@@ -1941,7 +1964,7 @@ function renderChat() {
     });
   }
   if (peers.indexOf(CHAT.to) < 0) CHAT.to = peers[0] || 0;
-  if (curTab === "cards" && CHAT.to && !document.hidden) CHAT.unread[CHAT.to] = 0;
+  if (chatSeen() && CHAT.to) CHAT.unread[CHAT.to] = 0;
   var bar = document.getElementById("chat-to");
   bar.innerHTML = "";
   peers.forEach(function (k) {
@@ -1999,9 +2022,22 @@ function renderChat() {
 }
 var curTab = "zone",
   TABS = ["zone", "roster", "online", "cards", "log"];
+function chatSeen() {
+  var d = document.getElementById("chatsec");
+  return curTab === "zone" && !!d && d.open && !d.hidden && !document.hidden;
+}
 function showTab(t) {
+  if (t === "cards") {
+    t = "zone";
+    var cs = document.getElementById("chatsec");
+    if (cs && !cs.hidden) cs.open = true;
+    setTimeout(function () {
+      var kx = document.getElementById("kbox");
+      if (kx && kx.scrollIntoView) kx.scrollIntoView({ block: "nearest" });
+    }, 0);
+  }
   curTab = t;
-  if (t === "cards") setTimeout(renderChat, 0);
+  setTimeout(renderChat, 0);
   TABS.forEach(function (k) {
     var p = document.getElementById("pane-" + k),
       b = document.getElementById("tab-" + k);

@@ -6,12 +6,12 @@ FX["illusion-pick-a-card"] = function (k, p) {
   var h = (G.cards.hand[q] || []).filter(function (x) {
     return !!x;
   });
-  if (!h.length) return F[q].name + " has no cards in hand.";
+  if (!h.length) return F[q].name + " has no Event cards in hand.";
   var C = ensureCards();
   C.ilpk = C.ilpk || [null, null, null, null, null];
   C.ilpk[k] = { q: q, ids: h.slice() };
   sX("illusion-pick-a-card", { q: q });
-  log(F[k].name + " looks through " + F[q].name + "’s hand: pick a card, any card…");
+  log(F[k].name + " looks through " + F[q].name + "’s hand: pick an Event card, any card…");
   return "";
 };
 FXSPEC["illusion-pick-a-card"] = ["il_pl"];
@@ -19,7 +19,7 @@ function doIlPickCard(k, j) {
   var C = ensureCards(),
     pk = C.ilpk && C.ilpk[k];
   if (!pk) return "Nothing to pick from.";
-  if (!(j >= 0 && j < pk.ids.length)) return "Pick one of the cards.";
+  if (!(j >= 0 && j < pk.ids.length)) return "Pick one of their Event cards.";
   var h = G.cards.hand[pk.q] || [];
   C.ilpk[k] = null;
   if (h.indexOf(pk.ids[j]) < 0) {

@@ -432,7 +432,7 @@ function stNegCheck(k, id, p) {
             c.name +
             ", but " +
             F[ng.q].name +
-            "’s Unyielding holds firm: the card has no effect.",
+            "’s Unyielding holds firm: the Event card has no effect.",
         );
         return "";
       }
@@ -586,7 +586,7 @@ FX["stone-garrison"] = function (k, p) {
       .slice(0, 10),
   });
   log(
-    F[k].name + " garrisons " + n + " Fortification" + (n === 1 ? "" : "s") + ": units can be placed there this round.",
+    F[k].name + " garrisons " + n + " Fortification" + (n === 1 ? "" : "s") + ": units can be placed there this turn.",
   );
   return "";
 };
@@ -629,7 +629,7 @@ FX["stone-reinforced-walls"] = function (k, p) {
       cs.length +
       " wall" +
       (cs.length === 1 ? "" : "s") +
-      ": +2 hp until the end of the round.",
+      ": +2 HP this turn.",
   );
   return "";
 };
@@ -674,7 +674,7 @@ FX["stone-muster"] = function (k, p) {
 FXSPEC["stone-muster"] = ["st_cas"];
 FX["stone-unyielding"] = function (k, p) {
   stSet("immov", k);
-  plog(k, F[k].name + " stands Unyielding: other players’ cards can’t move or convert their units this turn.");
+  plog(k, F[k].name + " stands Unyielding: other players’ Event cards can’t move or convert their units this turn.");
   return "";
 };
 FXSPEC["stone-unyielding"] = [];
@@ -691,7 +691,7 @@ FX["stone-dig-in"] = function (k, p) {
   if (!n) return "You have no units to dig in.";
   stSet("dig", k);
   sX("stone-dig-in", { at: at.slice(0, 12) });
-  log(F[k].name + " digs in: " + n + " unit" + (n === 1 ? "" : "s") + " gain +1 hp but can’t start battles this turn.");
+  log(F[k].name + " digs in: " + n + " unit" + (n === 1 ? "" : "s") + " gain +1 HP but can’t start battles this turn.");
   return "";
 };
 FXSPEC["stone-dig-in"] = [];
@@ -799,7 +799,7 @@ FXSPEC["stone-quarry"] = [];
 FX["stone-razorwire"] = function (k, p) {
   if (!stCas(k).length) return "You have no castles or Fortifications.";
   stSet("razor", k);
-  log(F[k].name + " strings Razorwire: their castles and Fortifications gain Storm surge this round.");
+  log(F[k].name + " strings Razorwire: their castles and Fortifications gain Storm surge this turn.");
   return "";
 };
 FXSPEC["stone-razorwire"] = [];
@@ -2712,7 +2712,7 @@ function stoneMapBurst(g, x, y, anim) {
       stWallFx(pvG(S), Bc[0], Bc[1] + 2, 200, 1.2, "+2");
       return 2700;
     },
-    cap2: "A stone shield slams down over your stronghold: +2 hp.",
+    cap2: "A stone shield slams down over your stronghold: +2 HP.",
   };
   PREVS["stone-muster"] = {
     cells: ALL,
@@ -2757,7 +2757,7 @@ function stoneMapBurst(g, x, y, anim) {
       badge(g, Bc[0] - 14, Bc[1] - 10, "🪏", 1500);
       return 3000;
     },
-    cap2: "Your units dig in behind earthworks: +1 hp, but no attacking this turn.",
+    cap2: "Your units dig in behind earthworks: +1 HP, but no attacking this turn.",
   };
   PREVS["stone-watchtowers"] = {
     cells: { A: B, B: B, C: R },
@@ -2832,7 +2832,7 @@ function stoneMapBurst(g, x, y, anim) {
       }, 1200);
       return 3000;
     },
-    cap2: "A pickaxe cracks the rock, and two cards come out: one of them Raise Fortifications.",
+    cap2: "A pickaxe cracks the rock, and two Event cards come out: one of them Raise Fortifications.",
   };
   PREVS["stone-razorwire"] = {
     cells: { A: B, B: B, C: R },

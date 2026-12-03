@@ -327,7 +327,7 @@ function sSilenced(k) {
   var f = G && G.fx;
   return !!(f && f.sil && f.sil[k] === G.turn);
 }
-var SILMSG = "You’re under an Eclipse: you can’t play event cards this turn.";
+var SILMSG = "You’re under an Eclipse: you can’t play Event cards this turn.";
 
 /* --- options for the card targets --- */
 function starOpts(k, kind, id, P, o) {
@@ -465,7 +465,7 @@ function sVeilBad(k, kind, v) {
   };
 })();
 FX["stars-counterspell"] = function (k, p) {
-  return "Retrograde is used from your hand: press its Counter button when another player plays a card.";
+  return "Retrograde is used from your hand: press its Counter button when another player plays an Event card.";
 };
 FXSPEC["stars-counterspell"] = [];
 
@@ -474,7 +474,7 @@ function sPlayBlock(k, id, src) {
   if (sSilenced(k)) return SILMSG;
   var C = ensureCards();
   if (src !== "th" && C.lock && C.lock[k] && C.lock[k].cid === id && C.lock[k].t === G.turn)
-    return "That card was countered: it can’t be played again until next turn.";
+    return "That Event card was countered: it can’t be played again until next turn.";
   return "";
 }
 (function () {
@@ -542,12 +542,12 @@ function sPlayBlock(k, id, src) {
 function starCounter(k) {
   var pd = G.pend;
   if (!pd) return "There is nothing to counter.";
-  if (k === pd.k) return "You can’t counter your own card.";
+  if (k === pd.k) return "You can’t counter your own Event card.";
   if (ensureCards().hand[k].indexOf("stars-counterspell") < 0) return "You don’t have Retrograde in hand.";
   if (Date.now() > pd.until + 250 || !UNDO) {
     G.pend = null;
     UNDO = null;
-    return "Too late — the card has already resolved.";
+    return "Too late — the Event card has already resolved.";
   }
   var u = UNDO;
   UNDO = null;
@@ -583,7 +583,7 @@ function starCounter(k) {
       nm +
       ": " +
       F[k].name +
-      " keeps a copy, and the card goes back to " +
+      " keeps a copy, and the Event card goes back to " +
       F[pk].name +
       "’s hand until next turn.",
   );
@@ -762,7 +762,7 @@ FX["stars-silence"] = function (k, p) {
   var f = ensureFx();
   f.sil = f.sil || [0, 0, 0, 0, 0];
   f.sil[q] = G.turn;
-  log(F[k].name + " casts an Eclipse over " + F[q].name + ": they can’t play event cards this turn.");
+  log(F[k].name + " casts an Eclipse over " + F[q].name + ": they can’t play Event cards this turn.");
   return "";
 };
 FXSPEC["stars-silence"] = ["pl"];
@@ -771,7 +771,7 @@ FX["stars-aurora-veil"] = function (k, p) {
   f.veil = f.veil || [0, 0, 0, 0, 0];
   f.veil[k] = G.turn;
   log(
-    F[k].name + " raises an Aurora Veil: their units and spaces can’t be targeted by other players’ cards this round.",
+    F[k].name + " raises an Aurora Veil: their units and spaces can’t be targeted by other players’ Event cards this turn.",
   );
   return "";
 };
@@ -805,7 +805,7 @@ FX["stars-stargazing"] = function (k, p) {
     if (d && !d.kind && pool.indexOf(c.id) < 0) pool.push(c.id);
   });
   pool = shuffleArr(pool).slice(0, 3);
-  if (!pool.length) return "There are no cards to gaze upon.";
+  if (!pool.length) return "There are no Event cards to gaze upon.";
   C.sp = C.sp || [null, null, null, null, null];
   C.sp[k] = { m: "gaze", ids: pool };
   log(F[k].name + " gazes at the stars.");
@@ -830,11 +830,11 @@ function doStarPick(k, j) {
   var C = ensureCards(),
     sp = C.sp && C.sp[k];
   if (!sp) return "Nothing to pick from.";
-  if (!(j >= 0 && j < sp.ids.length)) return "Pick one of the cards.";
+  if (!(j >= 0 && j < sp.ids.length)) return "Pick one of the Event cards.";
   var id = sp.ids[j],
     c = cardById(id);
   if (sp.m === "wish") {
-    if (C.hand[k].length >= hmax(k)) return "Your hand is full. Discard a card first.";
+    if (C.hand[k].length >= hmax(k)) return "Your Event hand is full. Discard an Event card first.";
     var ix = C.disc[k].lastIndexOf(id);
     C.sp[k] = null;
     if (ix < 0) {
@@ -847,13 +847,11 @@ function doStarPick(k, j) {
     return "";
   }
   C.sp[k] = null;
-  if (C.hand[k].length < hmax(k)) {
-    C.hand[k].push(id);
-    log(F[k].name + " reads " + (c ? c.name : "a card") + " in the stars and adds it to their deck.");
-  } else {
-    C.pile[k].push(id);
-    log(F[k].name + " reads " + (c ? c.name : "a card") + " in the stars; it goes on top of their deck.");
-  }
+  C.bz = C.bz || [{}, {}, {}, {}, {}];
+  C.bz[k] = C.bz[k] || {};
+  C.bz[k][id] = (C.bz[k][id] || 0) + 1;
+  C.hand[k].push(id);
+  log(F[k].name + " reads " + (c ? c.name : "a card") + " in the stars and gains a bonus copy. It is destroyed when played.");
   return "";
 }
 FX["stars-constellation"] = function (k, p) {
@@ -884,7 +882,7 @@ FX["stars-constellation"] = function (k, p) {
           return cells[n].name;
         })
         .join(", ") +
-      ": they count as adjacent until the end of the round.",
+      ": they count as adjacent this turn.",
   );
   return "";
 };
@@ -1010,7 +1008,7 @@ FX["stars-wormhole"] = function (k, p) {
     return G.turn <= e.t + 2;
   });
   f.worm.push({ k: k, a: a, b: b, t: G.turn });
-  log(F[k].name + " opens a Wormhole between " + cells[a].name + " and " + cells[b].name + " for 3 rounds.");
+  log(F[k].name + " opens a Wormhole between " + cells[a].name + " and " + cells[b].name + " for 3 turns.");
   return "";
 };
 FXSPEC["stars-wormhole"] = ["s_w1", "s_w2"];
@@ -1089,7 +1087,7 @@ FXSPEC["stars-starlance"] = ["s_wz", "s_lt"];
 FX["stars-stardust"] = function (k, p) {
   var C = ensureCards(),
     n = Math.max(0, C.hand[k].length - (C.hand[k].indexOf("stars-stardust") >= 0 ? 1 : 0));
-  if (!n) return "You have no other event cards in hand.";
+  if (!n) return "You have no other Event cards in hand.";
   G.gold[k] += 2 * n;
   sX("stars-stardust", { n: n });
   log(F[k].name + " turns " + n + " card" + (n === 1 ? "" : "s") + " of Stardust into " + 2 * n + "g.");
@@ -1101,7 +1099,8 @@ FX["stars-celestial-alignment"] = function (k, p) {
   C.hs = C.hs || [0, 0, 0, 0, 0];
   if (C.hs[k]) return "Your hand size is already increased.";
   C.hs[k] = 1;
-  log(F[k].name + "’s stars align: their event hand size is up by 1. The card is destroyed.");
+  var dn = drawNoLimit(k, 1);
+  log(F[k].name + "’s stars align: their Event hand size is up by 1" + (dn ? " and they draw a card" : "") + ". The Event card is destroyed.");
   return "";
 };
 FXSPEC["stars-celestial-alignment"] = [];
@@ -3049,7 +3048,7 @@ function starMapBurst(g, x, y, anim) {
       eclipseFx(pvG(S), C[0], C[1] - 22, 200, 1.1);
       return 3400;
     },
-    cap2: "An eclipse darkens a rival’s capital: they can’t play cards this turn.",
+    cap2: "An eclipse darkens a rival’s capital: they can’t play Event cards this turn.",
   };
   PREVS["stars-aurora-veil"] = {
     cells: { A: B, B: B, C: R },
@@ -3059,7 +3058,7 @@ function starMapBurst(g, x, y, anim) {
       auroraFx(pvG(S), A[0], A[1] - 14, 200, 1);
       return 3300;
     },
-    cap2: "Ribbons of aurora shroud your kingdom from enemy cards.",
+    cap2: "Ribbons of aurora shroud your kingdom from enemy Event cards.",
   };
   PREVS["stars-supernova"] = {
     cells: { A: B, B: R, C: B },
@@ -3087,7 +3086,7 @@ function starMapBurst(g, x, y, anim) {
       }, 1900);
       return 3400;
     },
-    cap2: "Three cards drift down from the heavens; one joins your deck for good.",
+    cap2: "Three Event cards drift down from the heavens; one joins your deck for good.",
   };
   PREVS["stars-constellation"] = {
     cells: ALL,
@@ -3132,7 +3131,7 @@ function starMapBurst(g, x, y, anim) {
       }, 800);
       return 3000;
     },
-    cap2: "A wishing star falls, and a lost card comes back to your hand.",
+    cap2: "A wishing star falls, and a lost Event card comes back to your hand.",
   };
   PREVS["stars-black-hole"] = {
     cells: { A: B, B: GR, C: R },
@@ -3203,7 +3202,7 @@ function starMapBurst(g, x, y, anim) {
       }, 1400);
       return 3200;
     },
-    cap2: "A star sigil shatters a rival’s card: you keep a copy and theirs goes back to their hand.",
+    cap2: "A star sigil shatters a rival’s Event card: you keep a copy and theirs goes back to their hand.",
   };
   PREVS["stars-stardust"] = {
     cells: ALL,
@@ -3228,6 +3227,6 @@ function starMapBurst(g, x, y, anim) {
       alignFx(pvG(S), Bc[0], Bc[1] - 4, 100, 1);
       return 3500;
     },
-    cap2: "The planets line up, and your hand grows to six cards for good.",
+    cap2: "The planets line up, and your hand grows by one Event card for good.",
   };
 })();

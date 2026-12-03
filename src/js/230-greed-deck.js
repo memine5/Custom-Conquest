@@ -8,7 +8,7 @@ function truceBlock(seat, n) {
   var bad = G.units.some(function (u) {
     return u.at === n && !u.dead && u.owner !== seat && truced(seat, u.owner);
   });
-  return bad ? "A truce stops you attacking that space this round." : "";
+  return bad ? "A truce stops you attacking that space this turn." : "";
 }
 function trackKill(a, v) {
   if (!G || !a || !v || v === 9) return;
@@ -200,7 +200,7 @@ FX["greed-truce"] = function (k, p) {
   if (!otherSeat(k, p.pl)) return "Pick another player.";
   var f = ensureFx();
   f.truce.push({ a: k, b: +p.pl, t: G.turn });
-  log(F[k].name + " and " + F[+p.pl].name + " agree a truce until the end of the round.");
+  log(F[k].name + " and " + F[+p.pl].name + " agree a truce this turn.");
   return "";
 };
 FXSPEC["greed-truce"] = ["pl"];
@@ -292,7 +292,7 @@ FX["greed-tribute"] = function (k, p) {
       n += paid(k, x[1], 5);
     }
   });
-  if (!Object.keys(seen).length) return "No opponent has lost a battle to you this round.";
+  if (!Object.keys(seen).length) return "No player has lost a battle to you this turn.";
   log(F[k].name + " collects " + n + "g in Tribute.");
   return "";
 };
@@ -314,7 +314,7 @@ FX["greed-plunder"] = function (k, p) {
       return x.indexOf(k + "-") === 0;
     })
   )
-    return "You haven’t destroyed any pieces this round.";
+    return "You haven’t destroyed any units this turn.";
   log(F[k].name + " plunders " + tot + "g.");
   return "";
 };
@@ -357,13 +357,14 @@ FX["greed-treasure-broker"] = function (k, p) {
     q = +pr[0],
     i = +pr[1];
   if (!(q >= 1 && q <= 4) || q === k || !T.hand[q][i]) return "Pick a Treasure card held by another player.";
-  if (G.gold[k] < 5) return "You need 5g.";
-  if (T.hand[k].length >= tmax(k)) return "Your Treasure hand is full. Sell a card first.";
+  if (G.gold[k] < 10) return "You need 10g.";
+  if (T.hand[k].length >= tmax(k)) return "Your Treasure hand is full. Sell a Treasure card first.";
   var e = T.hand[q].splice(i, 1)[0];
-  G.gold[k] -= 5;
+  G.gold[k] -= 10;
+  G.gold[q] += 10;
   T.hand[k].push(e);
   tSync();
-  log(F[k].name + " pays 5g and steals " + tName(e) + " from " + F[q].name + ".");
+  log(F[k].name + " pays " + F[q].name + " 10g and takes " + tName(e) + ".");
   return "";
 };
 FXSPEC["greed-treasure-broker"] = ["tcard"];
@@ -374,7 +375,7 @@ FX["greed-black-market"] = function (k, p) {
   C.peek = C.peek || [null, null, null, null, null];
   if (C.peek[k]) return "Finish your current Black Market pick first.";
   var d = deckById(C.deck[q]);
-  if (!d || d.kind === "none" || !C.pile[q].length) return "That player has no cards to look at.";
+  if (!d || d.kind === "none" || !C.pile[q].length) return "That player has no Event cards to look at.";
   C.peek[k] = { t: q, ids: C.pile[q].slice(-3).reverse() };
   log(F[k].name + " browses the Black Market for " + F[q].name + "’s cards.");
   return "";
@@ -384,8 +385,8 @@ function doBmPick(k, j) {
   var C = ensureCards(),
     pk = C.peek && C.peek[k];
   if (!pk) return "Nothing to pick from.";
-  if (!(j >= 0 && j < pk.ids.length)) return "Pick one of the cards.";
-  if (C.hand[k].length >= hmax(k)) return "Your hand is full. Discard a card first.";
+  if (!(j >= 0 && j < pk.ids.length)) return "Pick one of the Event cards.";
+  if (C.hand[k].length >= hmax(k)) return "Your Event hand is full. Discard an Event card first.";
   var id = pk.ids[j],
     q = pk.t,
     ix = C.pile[q].indexOf(id);
@@ -572,14 +573,14 @@ FX["greed-interest"] = function (k, p) {
 FXSPEC["greed-interest"] = [];
 FX["greed-market-crash"] = function (k, p) {
   var f = ensureFx();
-  if (f.crash === G.turn) return "The market has already crashed this round.";
+  if (f.crash === G.turn) return "The market has already crashed this turn.";
   f.crash = G.turn;
   if (PH[G.ph] === "Income") {
     [1, 2, 3, 4].forEach(function (q) {
       G.gold[q] -= Math.min(G.gold[q], Math.ceil((f.last[q] || 0) * 0.1));
     });
   }
-  log(F[k].name + " crashes the market: everyone’s income is cut by 10% this round.");
+  log(F[k].name + " crashes the market: everyone’s income is cut by 10% this turn.");
   return "";
 };
 FXSPEC["greed-market-crash"] = [];

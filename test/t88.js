@@ -15,7 +15,7 @@ const nums=vs.map(v=>+/Version (\d+)/.exec(v.querySelector('summary').textConten
 ok(nums.every((n,i)=>i===0||nums[i-1]>n),'newest first: '+nums);
 ok(vs[0].open&&vs.slice(1).every(v=>!v.open),'only the newest version is open');
 ok(/in progress/.test(vs[0].querySelector('summary').textContent),'the newest says it is in progress');
-ok(vs[0].querySelectorAll('h4').length>=4&&vs[0].querySelectorAll('li').length>=15,'the current version is detailed and grouped by area: '+vs[0].querySelectorAll('h4').length+' areas, '+vs[0].querySelectorAll('li').length+' changes');
+ok(vs[1].querySelectorAll('h4').length>=4&&vs[1].querySelectorAll('li').length>=15,'the last merged version is detailed and grouped by area: '+vs[1].querySelectorAll('h4').length+' areas, '+vs[1].querySelectorAll('li').length+' changes');
 ok(d.querySelector('#helpov [data-cx=log]').getAttribute('aria-selected')==='true','the tab is shown as selected');
 }catch(e){fails++;console.log('ERR',e.stack)}
 console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0)},2500);

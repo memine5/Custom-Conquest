@@ -27,14 +27,14 @@ byId('stars-celestial-alignment').text='something else entirely';ok(S('stars-cel
 // ---------- cleaned texts
 const T=id=>byId(id).text;
 ok(!/Played in secret/i.test(JSON.stringify(lib.cards.map(c=>c.text))),'no card text says "Played in secret" any more');
-ok(T('stone-unyielding').startsWith('Until the end of the turn, other players’ cards can’t move or take control'),'Unyielding text starts cleanly: '+T('stone-unyielding').slice(0,50));
+ok(T('stone-unyielding').startsWith('Other players’ Event cards can’t move or take control'),'Unyielding text starts cleanly: '+T('stone-unyielding').slice(0,50));
 ok(T('illusion-stunt-double').startsWith('One of your units becomes hidden'),'Stunt Double starts with a capital');
-ok(!/destroyed/i.test(T('stone-stone-roads'))&&T('stone-stone-roads').endsWith('every unit can cross'),'Stone Roads text no longer says destroyed');
-ok(T('forge-delver-s-anvil')==='For the rest of the game, each dungeon you clear also gives you a random attach card','Delver\'s Anvil text: '+T('forge-delver-s-anvil'));
-ok(T('nature-scavenge')==='Add 1 random trap card to your hand (it can come from any deck)','Scavenge text: '+T('nature-scavenge'));
-ok(T('forge-commission')==='Take an attach card from your deck (or discard pile)','Commission text: '+T('forge-commission'));
+ok(!/destroyed/i.test(T('stone-stone-roads'))&&T('stone-stone-roads').endsWith('every unit can cross.'),'Stone Roads text no longer says destroyed');
+ok(T('forge-delver-s-anvil')==='Each dungeon you clear also gives you a random Equip card, for the rest of the game.','Delver\'s Anvil text: '+T('forge-delver-s-anvil'));
+ok(T('nature-scavenge')==='Add 1 random Trap card from any deck to your hand.','Scavenge text: '+T('nature-scavenge'));
+ok(T('forge-commission')==='Take an Equip card from your deck (or discard pile).','Commission text: '+T('forge-commission'));
 ok(!/hand size/i.test(T('stars-counterspell'))&&/gain a copy/.test(T('stars-counterspell')),'Retrograde (Counterspell) no longer explains the free slot: '+T('stars-counterspell').slice(0,90));
-ok(/rest of the game/.test(T('stars-stargazing'))&&/Place a trap that deals 2 hits/.test(T('nature-sinkhole')),'what a card DOES stays in its text (lasting wording, "Place a trap that deals 2 hits")');
+ok(/bonus copy/.test(T('stars-stargazing'))&&/Place a Trap that deals 2 hits/.test(T('nature-sinkhole')),'what a card DOES stays in its text (lasting wording, "Place a trap that deals 2 hits")');
 ok(lib.cards.every(c=>!/is destroyed (when played|after use)|doesn[’']t count towards your hand size/i.test(c.text)||c.id==='stars-celestial-alignment'),'no remaining "destroyed"/"hand size" seal wording anywhere');
 // ---------- old saved libraries
 // saved libraries: unedited old wording is upgraded, a text the player edited is kept
@@ -54,7 +54,7 @@ w.RealmSim().render();
 const hc=[...d.querySelectorAll('#handbar .hcard')];
 const sealsOf=c=>[...c.querySelectorAll('.seal')].map(s=>s.textContent.replace(/[^A-Za-z]/g,'')).join(',');
 ok(hc.some(c=>/Destroyed/.test(sealsOf(c))),'a hand card shows the Destroyed seal: '+hc.map(sealsOf).join(' | '));
-ok(hc.some(c=>/Attach/.test(sealsOf(c))),'an attach card shows Attach');
+ok(hc.some(c=>/Equip/.test(sealsOf(c))),'an Equip card shows Equip');
 ok(hc.some(c=>/Bonus/.test(sealsOf(c))&&/Destroyed/.test(sealsOf(c))&&/Trap/.test(sealsOf(c))),'the bonus-slot trap shows Trap, Bonus and Destroyed');
 // card box
 api.openFx(0,'stone-stone-roads','');

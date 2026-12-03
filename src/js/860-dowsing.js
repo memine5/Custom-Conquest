@@ -17,7 +17,7 @@ function dowsDeal(k, n) {
     }
     var m = Math.min(3, C.pile[k].length);
     if (!m) {
-      log(F[k].name + " has no cards left to draw.");
+      log(F[k].name + " has no Event cards left to draw.");
       C.dpk[k] = null;
       return;
     }
@@ -37,7 +37,7 @@ function doDowsePick(k, j) {
   var C = ensureCards(),
     dp = C.dpk && C.dpk[k];
   if (!dp) return "Nothing to pick from.";
-  if (!(j >= 0 && j < dp.ids.length)) return "Pick one of the cards.";
+  if (!(j >= 0 && j < dp.ids.length)) return "Pick one of the Event cards.";
   var m = dp.ids.length,
     top = C.pile[k].splice(C.pile[k].length - m, m),
     pick = dp.ids[j],
@@ -52,7 +52,7 @@ function doDowsePick(k, j) {
   shuffleArr(keep).forEach(function (id) {
     C.pile[k].splice(Math.floor(Math.random() * (C.pile[k].length + 1)), 0, id);
   });
-  log(F[k].name + " draws a card chosen with Dowsing; the others are shuffled back.");
+  log(F[k].name + " draws an Event card chosen with Dowsing; the others are shuffled back.");
   var left = dp.left - 1;
   C.dpk[k] = null;
   if (left > 0) dowsDeal(k, left);
@@ -77,7 +77,7 @@ FX["fate-future-sight"] = function (k, p) {
   C.dws = C.dws || [0, 0, 0, 0, 0];
   if (C.dws[k]) return "You already have Dowsing.";
   C.dws[k] = 1;
-  log(F[k].name + " takes up Dowsing: from now on they pick each drawn card from the top 3 of their deck.");
+  log(F[k].name + " takes up Dowsing: from now on they pick each drawn Event card from the top 3 of their deck.");
   return "";
 };
 FXSPEC["fate-future-sight"] = [];
