@@ -7,6 +7,7 @@ var SCHOOLS = {
   },
   div: { i: "🔮", n: "Divination", t: "Gain +5g income and draw 1 extra Event card each Draw phase." },
   evo: { i: "⚡", n: "Evocation", t: "It rolls 4d20 and has Powerful attack." },
+  enc: { i: "🪄", n: "Enchantment", t: "It gets +1 move, Flying and Storm surge (1d20)." },
   abj: {
     i: "🛡️",
     n: "Abjuration",
@@ -83,6 +84,7 @@ function doSchool(k, uid, s) {
   var kw0 = kw;
   kw = function (u, k) {
     if (k === "powerful attack" && u && u.def === "archmage" && u.el === "evo") return true;
+    if ((k === "flying" || k === "storm surge") && u && u.def === "archmage" && u.el === "enc") return true;
     return kw0(u, k);
   };
 })();
@@ -216,3 +218,9 @@ var ARCHMIN = { t: -1, open: false };
 window.RealmArch = function () {
   return { SCHOOLS: SCHOOLS, archmages: archmages, doSchool: doSchool, wardedSpace: wardedSpace };
 };
+(function () {
+  var m0 = mvOf;
+  mvOf = function (u) {
+    return m0(u) + (u && u.def === "archmage" && u.el === "enc" ? 1 : 0);
+  };
+})();

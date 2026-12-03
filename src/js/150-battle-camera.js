@@ -2038,6 +2038,7 @@ function rollSet(b, us) {
       f = m ? +m[2] : 6,
       i;
     if (u.el === "evo" && u.def === "archmage") n = 4;
+    if (u.el === "enc" && u.def === "archmage" && b.ss) n = 1;
     if (kw(u, "rampage") && b.att[u.owner] && b.round === 0) n++;
     if (kw(u, "stampede") && b.round === 0) n += 2;
     if (pen[u.owner] === undefined) pen[u.owner] = maelPen(b, u.owner) ? 1 : 0;

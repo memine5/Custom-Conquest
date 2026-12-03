@@ -2575,7 +2575,7 @@ function stormSurge(n, mo, moved, from) {
   )
     return;
   /* every surging unit rolls in ONE burst (one set of dice, one animation), like a combat round */
-  var fb = { at: n, att: {}, round: 0, log: [], remote: {}, assist: {} },
+  var fb = { at: n, att: {}, round: 0, log: [], remote: {}, assist: {}, ss: 1 },
     r = rollSet(fb, es),
     res;
   oocRun(n, "Storm surge at " + cells[n].name, es[0], null, function (cx) {

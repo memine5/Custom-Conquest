@@ -51,5 +51,14 @@ G().ph=6;ok(A().doSchool(1,ar.id,'nec')===''&&ar.el==='nec','Necromancy picked i
  ok(ar.el&&bar&&bar.classList.contains('archmini')&&/change/.test(bar.textContent),'it shrinks to a chip after you choose ('+(bar&&bar.textContent)+')');
  bar.querySelector('button').click();bar=d.getElementById('pickbar');
  ok(bar&&!bar.classList.contains('archmini'),'clicking the chip opens it again');}
+// Enchantment: +1 move, Flying, Storm surge with 1d20
+{const D2=()=>w.RealmDebug().api;ar.el='abj';const m0=I().TDEF?0:0;
+ const mv0=M().mvOf(ar);A().doSchool(1,ar.id,'enc');
+ ok(M().mvOf(ar)===mv0+1&&mv0===2,'Enchantment gives +1 move ('+mv0+' -> '+M().mvOf(ar)+')');
+ ok(M().kw(ar,'flying')&&M().kw(ar,'storm surge'),'it has Flying and Storm surge');
+ const b2={at:X,att:{},round:0,log:[],remote:{},assist:{},ss:1};
+ ok(I().rollSet(b2,[ar]).length===1,'its Storm surge rolls 1 die');
+ const b3={at:X,sides:[1,2],att:{1:1},round:1,done:false,retreating:0,reinf:0,log:[],remote:{},assist:{}};
+ ok(I().rollSet(b3,[ar]).length===2,'in battle it still rolls 2d20');}
 }catch(e){fails++;console.log('ERR',e.stack)}
 console.log(fails?'FAILED '+fails:'PASS');process.exit(fails?1:0)},500);
