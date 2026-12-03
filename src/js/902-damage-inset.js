@@ -1,0 +1,85 @@
+/* ===== Damage inset: damage outside combat (cards, Storm surge, traps) plays in a small cut-out camera in the top
+   right corner, with a title and a line about what happened. The main camera stays where it is. ===== */
+var INSET = null;
+function insetText(A) {
+  var hits = (A.h || []).length,
+    tg = {},
+    lost = (A.g || []).length;
+  (A.h || []).forEach(function (x) {
+    var d = def(x.td),
+      k = (F[x.to] ? F[x.to].name + "’s " : "") + (d ? d.name : "unit");
+    tg[k] = (tg[k] || 0) + 1;
+  });
+  var who = Object.keys(tg)
+    .slice(0, 3)
+    .join(", ");
+  var t = hits ? hits + (hits === 1 ? " hit" : " hits") + (who ? " on " + who : "") : "No hits";
+  t += lost ? ", " + lost + (lost === 1 ? " unit lost." : " units lost.") : ".";
+  return t;
+}
+function insetSync() {
+  if (!INSET) return;
+  var map = document.getElementById("map");
+  if (!map) return;
+  var sv = INSET.sv;
+  while (sv.firstChild) sv.removeChild(sv.firstChild);
+  Array.prototype.forEach.call(map.children, function (c, i) {
+    if (c.tagName === "defs") return;
+    if (!c.id) c.id = "dmap" + i;
+    var u = document.createElementNS(NS, "use");
+    u.setAttribute("href", "#" + c.id);
+    sv.appendChild(u);
+  });
+}
+function insetOpen(at, A) {
+  insetClose();
+  var box = camBoxAt(at);
+  if (!box || !document.getElementById("map")) return;
+  var w = document.createElement("div");
+  w.id = "dmgcam";
+  w.setAttribute("role", "status");
+  var hd = mk("div", null, "dchd");
+  hd.appendChild(mk("b", A.lab || "Damage"));
+  w.appendChild(hd);
+  var sv = document.createElementNS(NS, "svg");
+  sv.setAttribute("viewBox", box.map(function (n) { return n.toFixed(1); }).join(" "));
+  sv.setAttribute("preserveAspectRatio", "xMidYMid slice");
+  w.appendChild(sv);
+  w.appendChild(mk("div", insetText(A), "dcd"));
+  document.body.appendChild(w);
+  INSET = { el: w, sv: sv, vb: box, tm: setInterval(insetSync, 120) };
+  insetSync();
+}
+function insetClose() {
+  if (!INSET) return;
+  clearInterval(INSET.tm);
+  var e = INSET.el;
+  INSET = null;
+  e.classList.add("out");
+  setTimeout(function () {
+    e.remove();
+  }, 300);
+}
+(function () {
+  var v0 = viewBox4;
+  viewBox4 = function () {
+    if (!INSET) return v0.apply(this, arguments);
+    var v = INSET.vb;
+    return [
+      Math.max(MAPEDGE, v[0]),
+      Math.max(MAPEDGE, v[1]),
+      Math.min(W - MAPEDGE, v[0] + v[2]),
+      Math.min(H - MAPEDGE, v[1] + v[3]),
+    ];
+  };
+})();
+window.RealmInset = function () {
+  return {
+    open: insetOpen,
+    close: insetClose,
+    text: insetText,
+    state: function () {
+      return INSET;
+    },
+  };
+};

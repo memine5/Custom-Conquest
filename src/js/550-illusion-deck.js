@@ -524,7 +524,7 @@ function ilDecor() {
         "circle",
         {
           cx: x + 8.5,
-          cy: y - 8.5,
+          cy: y + 8.5,
           r: 5,
           fill: "#1a1424",
           stroke: "#c9b3ff",
@@ -535,7 +535,7 @@ function ilDecor() {
       );
       var gt = el(
         "text",
-        { x: x + 8.5, y: y - 6.4, "text-anchor": "middle", style: "font-size:6px;pointer-events:none" },
+        { x: x + 8.5, y: y + 10.6, "text-anchor": "middle", style: "font-size:6px;pointer-events:none" },
         gg,
       );
       gt.textContent = gd.icon || "?";
@@ -557,7 +557,7 @@ function ilDecor() {
     ics.forEach(function (ic, i) {
       var t = el(
         "text",
-        { x: x + 9 + i * 7, y: y + 10, "text-anchor": "middle", style: "font-size:7px;pointer-events:none" },
+        { x: x - 9 - i * 7, y: y + 10, "text-anchor": "middle", style: "font-size:7px;pointer-events:none" },
         g,
       );
       t.textContent = ic;
@@ -2358,7 +2358,18 @@ function illusionPers(L, W, f) {
 }
 /* puffs of smoke whenever a phantom pops or a banished group returns */
 var ILPF = {},
-  ILTMP = {};
+  ILTMP = {},
+  ILPEND = {};
+function ilStartPop(at) {
+  var l = ILPEND[at];
+  if (!l || !l.length) return;
+  delete ILPEND[at];
+  setTimeout(function () {
+    l.forEach(function (f) {
+      f();
+    });
+  }, 1300);
+}
 function ilPuffWatch() {
   if (!G || !G.ilpf) return;
   var L = pfxTop() || polLayer();
@@ -2371,35 +2382,41 @@ function ilPuffWatch() {
     if (!(age < 8000)) return;
     var c = sP(p.at);
     if (p.bt && p.us && !reduceMo()) {
-      var key = p.t;
+      var key = p.t,
+        fired = false,
+        fire = function () {
+          if (fired) return;
+          fired = true;
+          var pts = [];
+          try {
+            var os = {};
+            p.us.forEach(function (x) {
+              os[x.o] = 1;
+            });
+            Array.prototype.forEach.call(tokG.querySelectorAll('[data-tok^="' + p.at + '|"]'), function (t) {
+              var kk = t.getAttribute("data-tok").split("|");
+              if (os[kk[1]] && (+kk[1] !== acting || kk[2].indexOf("~ph") >= 0))
+                pts.push([+t.getAttribute("data-x"), +t.getAttribute("data-y")]);
+            });
+          } catch (e) {}
+          delete ILTMP[key];
+          try {
+            var L2 = pfxTop() || polLayer(),
+              c2 = sP(p.at);
+            if (L2) {
+              if (!pts.length && c2) pts.push(c2);
+              pts.forEach(function (q) {
+                ilPuff(L2, q[0], q[1], 0, 1.9);
+              });
+            }
+            drawTokens();
+          } catch (e) {}
+        };
       ILTMP[key] = { at: p.at, us: p.us };
       redraw = true;
-      setTimeout(function () {
-        var pts = [];
-        try {
-          var os = {};
-          p.us.forEach(function (x) {
-            os[x.o] = 1;
-          });
-          Array.prototype.forEach.call(tokG.querySelectorAll('[data-tok^="' + p.at + '|"]'), function (t) {
-            var kk = t.getAttribute("data-tok").split("|");
-            if (os[kk[1]] && (+kk[1] !== acting || kk[2].indexOf("~ph") >= 0))
-              pts.push([+t.getAttribute("data-x"), +t.getAttribute("data-y")]);
-          });
-        } catch (e) {}
-        delete ILTMP[key];
-        try {
-          var L2 = pfxTop() || polLayer(),
-            c2 = sP(p.at);
-          if (L2) {
-            if (!pts.length && c2) pts.push(c2);
-            pts.forEach(function (q) {
-              ilPuff(L2, q[0], q[1], 0, 1.9);
-            });
-          }
-          drawTokens();
-        } catch (e) {}
-      }, 1300);
+      /* the phantoms pop when THEIR battle's animation starts (ilStartPop), or after 12 s if it never plays */
+      (ILPEND[p.at] = ILPEND[p.at] || []).push(fire);
+      setTimeout(fire, 12000);
       return;
     }
     if (c && !reduceMo()) ilPuff(L, c[0], c[1], 0, 1.2);
@@ -3100,7 +3117,7 @@ function lobbyTiles() {
   function disg(t, ic) {
     var c = t.querySelector("circle"),
       x = +c.getAttribute("cx") + 8,
-      y = +c.getAttribute("cy") - 8,
+      y = +c.getAttribute("cy") + 8,
       g = el("g", {}, t);
     el(
       "circle",

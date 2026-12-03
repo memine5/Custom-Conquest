@@ -1,0 +1,20 @@
+// A guest concedes: they become a spectator and the guest's view is read-only.
+const {setup}=require('./harness');
+(async()=>{const S=await setup({});const {H,Gp}=S;await H.waitForTimeout(500);
+let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
+Gp.on('dialog',d=>d.accept());
+const vis=await Gp.evaluate(()=>{const b=document.getElementById('concedebtn');return !!b&&!b.hidden});
+ok(vis,'the guest sees a Concede button');
+const hv=await H.evaluate(()=>{const b=document.getElementById('concedebtn');return !b||b.hidden});
+ok(hv,'the host does not');
+const seat=await Gp.evaluate(()=>window.RealmDebug().NET.seat);
+await Gp.evaluate(()=>document.getElementById('concedebtn').click());
+await H.waitForTimeout(1200);
+const g=await Gp.evaluate(()=>{const D=window.RealmDebug();return {spec:!!D.NET.spec,body:document.body.classList.contains('spec'),over:!!(D.G.win&&D.G.win.over),next:(document.getElementById('nextph')||{}).offsetParent!==null,badge:!!document.getElementById('specbadge')}});
+ok(g.spec&&g.body&&g.badge,'the guest is now a spectator');
+ok(!g.next,'a spectator has no lock-in button');
+const h=await H.evaluate(seat=>{const D=window.RealmDebug();return {off:D.G.off[seat],specs:(D.NET.specs||[]).length,over:D.G.win&&D.G.win.over&&D.G.win.over.w}},seat);
+ok(h.off===true&&h.specs===1,'the host marks the kingdom out and keeps the guest as a spectator');
+ok(!h.over&&!g.over,'other kingdoms are still in, so the game goes on');
+const errs=S.errs.filter(e=>!/Failed to load resource/.test(e));ok(!errs.length,'no page errors '+JSON.stringify(errs.slice(0,3)));
+console.log('fails',fails);await S.b.close();process.exit(fails?1:0)})();

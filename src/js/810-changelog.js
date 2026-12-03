@@ -17,7 +17,37 @@ var CHANGELOG = [
     cur: true,
     title: "Everything since the last merge",
     areas: [
-      ["rules", ["Final standings rank by capitals first only when Capital capture is the only win condition."]],
+      [
+        "rules",
+        [
+          "Final standings rank by capitals first only when Capital capture is the only win condition.",
+          "Offering an alliance costs 5g, refunded if it is declined, withdrawn or can no longer be answered.",
+          "A guest can join a lobby into a switched-off kingdom, which switches back on for them.",
+        ],
+      ],
+      [
+        "online",
+        [
+          "Concede button in the Players card: your units become neutral guards and you keep watching.",
+          "Spectators: join by choice or when the lobby is full; they see the whole map but no hands or hidden things.",
+          "An Auto lock-in button next to the lock-in button locks you in at the start of every phase.",
+          "The Players card can be collapsed.",
+          "The battle summary lasts a fixed 3 seconds and can't be skipped, so everyone stays in step.",
+        ],
+      ],
+      [
+        "battle",
+        [
+          "Illusions pop at the start of their own combat, not the start of the turn's combats.",
+          "Hidden reasons that stop a move show a short popup: \u201cYou feel something is watching you\u201d, or \u201cYour allies are giving you strange looks\u201d.",
+        ],
+      ],
+      [
+        "map",
+        [
+          "Captured castles keep their icon during the capture animation; the disguise icon sits in the bottom right.",
+        ],
+      ],
       [
         "fixes",
         [
@@ -38,10 +68,10 @@ var CHANGELOG = [
       [
         "battle",
         [
-          "A dungeon pays its reward the moment its last guardian falls, and the camera stays on it while it shows.",
+          "A dungeon pays its reward when its last guardian falls; the reward text shows once the fight has finished animating.",
           "Units that appear on an enemy space in any phase show the crossed swords at once; fighting starts in Strike.",
           "A reinforcement that has to wait a combat round stops next to the battle and glides in when its round comes.",
-          "The camera zooms in whenever a unit takes damage, not just in combat, and zooms out afterwards.",
+          "Damage outside combat (cards, Storm surge, traps) plays in a small camera in the top right with a title and a note.",
           "Combat dice never overlap or run off the screen: big rolls use two columns and groups slide apart.",
           "Combat labels show one unit’s HP with a heart and a 👥 count; Touch of Death shows a broken heart.",
         ],

@@ -509,7 +509,7 @@ var HOWTO = [
   ],
   [
     "Playing with others",
-    "<ul><li><b>Messages</b>: in online games, the Players tab lets you privately message any kingdom. (The Players tab only appears in online games.)</li><li><b>Alliances</b>: propose one from <b>Other players</b> in the Game tab, and both sides must agree. Allies can pass through and share each other’s spaces, fight battles together, and show each other hidden units and traps. Shared spaces count as owned by both, and become unclaimed if the alliance breaks. You can break an alliance at any time, or betray your ally by attacking their space; the attack is only revealed when combat starts.</li></ul>",
+    "<ul><li><b>Messages</b>: in online games, the Players tab lets you privately message any kingdom. (The Players tab only appears in online games.)</li><li><b>Alliances</b>: offer one from <b>Other players</b> in the Game tab for 5g (refunded if declined), and both sides must agree. Allies can pass through and share each other’s spaces, fight battles together, and show each other hidden units and traps. Shared spaces count as owned by both, and become unclaimed if the alliance breaks. You can break an alliance at any time, or betray your ally by attacking their space; the attack is only revealed when combat starts.</li></ul>",
   ],
   [
     "Tips",
@@ -519,7 +519,7 @@ var HOWTO = [
 var GTERMS = [
   [
     "Alliance",
-    "An agreement between two kingdoms. Allies pass through and share each other’s spaces and fight battles together.",
+    "An agreement between two kingdoms. Allies pass through and share each other’s spaces and fight battles together. Offering one costs 5g, refunded if it is declined or withdrawn.",
   ],
   [
     "Artifact",
@@ -2181,10 +2181,7 @@ function hostSeat(c, hello) {
     if (!seat) {
       var list = openSeatList();
       if (!list.length) {
-        c.send({ t: "full" });
-        setTimeout(function () {
-          c.close();
-        }, 300);
+        hostSpec(c, name);
         return;
       }
       c.__hello = hello || { name: name };
@@ -2197,11 +2194,16 @@ function hostSeat(c, hello) {
         seat = k;
         break;
       }
+    /* a switched-off kingdom never blocks a join: the newcomer takes it and it is switched back on */
+    if (!seat && NET.lobby && NET.lobby.cfg)
+      for (k = 2; k <= 4; k++)
+        if (!NET.seats[k] && NET.lobby.cfg[k] && NET.lobby.cfg[k].off) {
+          NET.lobby.cfg[k].off = false;
+          seat = k;
+          break;
+        }
     if (!seat) {
-      c.send({ t: "full" });
-      setTimeout(function () {
-        c.close();
-      }, 300);
+      hostSpec(c, name);
       return;
     }
   }
@@ -2284,9 +2286,9 @@ function hostGame(opts) {
           else {
             var l2 = openSeatList();
             if (l2.length) c.send({ t: "pick", seats: l2 });
-            else c.send({ t: "full" });
+            else hostSpec(c, cleanName(c.__hello.name));
           }
-        }
+        } else if (m.t === "spec" && c.__hello) hostSpec(c, cleanName(c.__hello.name));
         return;
       }
       var seat = c.__seat;
@@ -2298,8 +2300,9 @@ function hostGame(opts) {
         }
       } else if (m.t === "act") {
         var err = applyIntent(seat, m.it);
-        if (err) c.send({ t: "reject", msg: err });
+        if (err) c.send({ t: "reject", msg: err, pop: HIDPOP || undefined });
         else commit();
+        HIDPOP = "";
       } else if (m.t === "chat") {
         var ce2 = chatRoute(seat, +m.to, m.tx);
         if (ce2) c.send({ t: "reject", msg: ce2 });
@@ -2412,6 +2415,7 @@ function guestMsg(m) {
   } else if (m.t === "reject") {
     bmsg = m.msg;
     logs.unshift("\u26a0 " + m.msg);
+    if (m.pop) hidPopup(m.pop);
     render();
   } else if (m.t === "lib") {
     LIB = m.lib;

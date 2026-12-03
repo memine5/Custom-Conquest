@@ -8,6 +8,8 @@ function animForget() {
   WBI = 0;
   OASEEN = -1;
   SUMSEEN = {};
+  DFXSEEN = -1;
+  ILPEND = {};
   ABUSY = false;
   try {
     document.body.classList.remove("inbattle");

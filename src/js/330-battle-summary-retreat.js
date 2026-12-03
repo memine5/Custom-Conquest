@@ -113,9 +113,8 @@ function showSum(b, sm, cb) {
     fill = mk("i");
   bar.appendChild(fill);
   ov.appendChild(bar);
-  ov.appendChild(mk("small", "Click to continue", "bsk"));
   w.appendChild(ov);
-  var ms = reduceMo() ? 3200 : 3600,
+  var ms = 3000,
     done = false;
   fill.style.animationDuration = ms + "ms";
   function close() {
@@ -131,8 +130,8 @@ function showSum(b, sm, cb) {
       reduceMo() ? 0 : 320,
     );
   }
-  var tm = setTimeout(close, ms);
-  ov.addEventListener("click", close);
+  /* the same 3 seconds for everyone (fade included), no skipping, so online clients stay in step */
+  var tm = setTimeout(close, reduceMo() ? ms : ms - 320);
 }
 function rtPop(a) {
   var w = document.querySelector(".mapwrap");
