@@ -109,6 +109,7 @@
    "js/903-lockin-concede-spectate.js",
    "js/904-card-space-pick.js",
    "js/905-battle-arena.js",
+   "js/906-card-popup.js",
    "js/999-boot.js"
   ]
  },

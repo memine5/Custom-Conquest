@@ -270,3 +270,7 @@ body.inarena #rndbar{display:none!important}
 #arena .arpkopt{animation:arPk 1s ease-in-out infinite}
 #arena .arpkno{opacity:.45}#arena .arpkatk circle:first-of-type{stroke:#fff;stroke-width:3}
 @keyframes arPk{50%{filter:drop-shadow(0 0 7px #ffd84a)}}
+/* card choices popup next to the space */
+#fxmenu{position:absolute;z-index:40;width:min(300px,calc(100% - 12px));max-height:60%;overflow:auto;background:linear-gradient(180deg,#17120a,#0d0a05);border:1px solid #6b5a2c;border-top:3px solid #ffd84a;border-radius:8px;box-shadow:0 12px 34px rgba(0,0,0,.7);padding:8px 10px;color:#f3e6c0;font:500 13px system-ui,sans-serif}
+#fxmenu[hidden]{display:none}#fxmenu .upall{display:none}
+#fxmenu.sheet{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:50vh;border-radius:12px 12px 0 0;z-index:60}
