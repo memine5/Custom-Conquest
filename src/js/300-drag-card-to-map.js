@@ -140,7 +140,7 @@ function cardUp(ev) {
     try {
       if (
         fxOpts(acting, fxSt.pick, fxSt.id, fxSt.p).some(function (o) {
-          return +o[0] === n;
+          return fxCell(o[0]) === n;
         })
       )
         fxPickCell(n);

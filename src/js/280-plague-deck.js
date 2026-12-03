@@ -476,26 +476,51 @@ function fxHl(valid) {
 }
 /* a card that targets a kingdom: clicking one of that kingdom's spaces on the map chooses it */
 function fxPickKingdom(n) {
-  if (!fxSt || !G || specOf(fxSt.id).indexOf("pl") < 0 || !cells[n] || !cells[n].owner) return false;
+  if (!fxSt || !G || !cells[n] || !cells[n].owner) return false;
+  var pk = ["pl", "bpl", "il_pl"].filter(function (q) {
+    return specOf(fxSt.id).indexOf(q) >= 0;
+  })[0];
+  if (!pk) return false;
   var o = cells[n].owner;
   if (
-    !fxOpts(acting, "pl", fxSt.id, fxSt.p).some(function (x) {
+    !fxOpts(acting, pk, fxSt.id, fxSt.p).some(function (x) {
       return +x[0] === o;
     })
   )
     return false;
-  fxSt.p.pl = o;
+  fxSt.p[pk] = o;
   fxSt.err = "";
   renderFx();
   return true;
+}
+/* picks whose value is "space|owner" (a group) still live on a space: the space part is what the map shows */
+function fxCell(v) {
+  return +String(v).split("|")[0];
 }
 function fxPickCell(n) {
   if (!fxSt || !G) return false;
   if (!fxSt.pick) return fxPickKingdom(n);
   var kind = fxSt.pick,
-    ok = fxOpts(acting, kind, fxSt.id, fxSt.p).some(function (x) {
-      return +x[0] === n;
-    });
+    all = fxOpts(acting, kind, fxSt.id, fxSt.p),
+    here = all.filter(function (x) {
+      return fxCell(x[0]) === n;
+    }),
+    ok = here.length > 0;
+  fxSt.chs = null;
+  if (ok && here.length > 1) {
+    /* several groups share this space (e.g. two enemies in one battle): ask which */
+    fxSt.chs = { kind: kind, opts: here };
+    fxSt.err = "";
+    renderFx();
+    return true;
+  }
+  if (ok && String(here[0][0]).indexOf("|") >= 0) {
+    fxSt.p[kind] = here[0][0];
+    fxSt.err = "";
+    fxSt.pick = nextPick(specOf(fxSt.id), fxSt.p);
+    renderFx();
+    return true;
+  }
   /* Land Swap: clicking THEIR space while asked for yours fills in the kingdom and that space; yours comes next */
   if (!ok && kind === "mya" && specOf(fxSt.id).indexOf("tha") >= 0 && cells[n] && cells[n].owner) {
     var tp = fxOpts(acting, "tha", fxSt.id, {}).some(function (x) {
@@ -510,7 +535,7 @@ function fxPickCell(n) {
     }
   }
   if (!ok) {
-    fxSt.err = "That space can\u2019t be used for this card \u2014 pick one of the glowing spaces.";
+    fxSt.err = fxWhyNot(kind, fxSt.id, n);
     renderFx();
     return true;
   }
@@ -521,6 +546,17 @@ function fxPickCell(n) {
   fxSt.pick = nextPick(specOf(fxSt.id), fxSt.p);
   renderFx();
   return true;
+}
+/* why a space can't be picked for this step (replaced with specific reasons in 904-card-space-pick.js) */
+function fxWhyNot(kind, id, n) {
+  return "That space can\u2019t be used for this card \u2014 pick one of the glowing spaces.";
+}
+function fxCancel() {
+  fxSt = null;
+  try {
+    perform({ a: "cardsel", i: -1 });
+  } catch (e) {}
+  renderFx();
 }
 function openFx(i, id, src) {
   var spec = specOf(id);
@@ -594,7 +630,14 @@ function positionFx() {
     Array.prototype.forEach.call(hb.querySelectorAll(".hcard"), function (c) {
       c.classList.toggle("playing", !!fxSt && c.dataset.key === (fxSt.src || "h") + ":" + fxSt.i);
     });
-  if (hb) hb.style.display = X.hidden ? "" : "none";
+  /* the hand stays visible while a card is being played, so other cards can still be seen */
+}
+function fxPickedName(kind, vo) {
+  var v = fxSt.p[kind],
+    m = vo.filter(function (x) {
+      return String(x[0]) === String(v);
+    })[0];
+  return m && String(v).indexOf("|") >= 0 ? m[1] : cells[fxCell(v)].name;
 }
 function renderFx0() {
   var X = document.getElementById("cd-fx");
@@ -699,9 +742,9 @@ function renderFx0() {
     if (SPACEK.indexOf(kind) >= 0) {
       var vo = fxOpts(k, kind, fxSt.id, fxSt.p),
         vv = vo.map(function (x) {
-          return +x[0];
+          return fxCell(x[0]);
         });
-      if (fxSt.p[kind] !== undefined && fxSt.p[kind] !== "" && vv.indexOf(+fxSt.p[kind]) < 0) delete fxSt.p[kind];
+      if (fxSt.p[kind] !== undefined && fxSt.p[kind] !== "" && vv.indexOf(fxCell(fxSt.p[kind])) < 0) delete fxSt.p[kind];
       var opt = OPTPK[kind];
       if (opt && !vv.length && fxSt.p[kind] === undefined) {
         fxSt.p[kind] = "";
@@ -711,7 +754,7 @@ function renderFx0() {
         sp = mk(
           "span",
           has
-            ? " " + cells[+fxSt.p[kind]].name
+            ? " " + fxPickedName(kind, vo)
             : opt && fxSt.p[kind] === ""
               ? " none (just link two)"
               : vv.length
@@ -741,6 +784,21 @@ function renderFx0() {
       }
       if (fxSt.pick === kind) fxHl(vv);
       box.appendChild(lab);
+      if (fxSt.chs && fxSt.chs.kind === kind) {
+        var chb = mk("div", null, "row");
+        fxSt.chs.opts.forEach(function (x) {
+          var cb2 = mk("button", x[1]);
+          cb2.type = "button";
+          cb2.addEventListener("click", function () {
+            fxSt.p[kind] = x[0];
+            fxSt.chs = null;
+            fxSt.pick = nextPick(spec, fxSt.p);
+            renderFx();
+          });
+          chb.appendChild(cb2);
+        });
+        box.appendChild(chb);
+      }
       return;
     }
     if (kind === "bmu" || kind === "tkn") {
@@ -883,9 +941,10 @@ function renderFx0() {
         return;
       }
       var s = document.createElement("select"),
-        op = fxOpts(k, kind, fxSt.id, fxSt.p);
-      if (!op.length) {
-        var o0 = mk("option", "(none available)");
+        op = fxOpts(k, kind, fxSt.id, fxSt.p),
+        ask = op.length > 1;
+      if (!op.length || ask) {
+        var o0 = mk("option", ask ? "Choose\u2026" : "(none available)");
         o0.value = "";
         s.appendChild(o0);
       }
@@ -901,7 +960,7 @@ function renderFx0() {
           return String(x[0]) === String(fxSt.p[pk]);
         })
       )
-        fxSt.p[pk] = op.length ? op[0][0] : "";
+        fxSt.p[pk] = op.length && !ask ? op[0][0] : "";
       s.value = fxSt.p[pk];
       s.addEventListener("change", function () {
         fxSt.p[pk] = s.value;
@@ -921,6 +980,16 @@ function renderFx0() {
     })[0];
     if (miss) {
       fxSt.err = "Pick a unit first \u2014 click one in the list or on the map.";
+      renderFx();
+      return;
+    }
+    var unch = spec.filter(function (q) {
+      return (
+        SPACEK.indexOf(q) < 0 && !isUK(q) && ["n", "mix", "bmu", "tkn"].indexOf(q) < 0 && fxSt.p[q] === "" && fxOpts(k, q, fxSt.id, fxSt.p).length > 1
+      );
+    })[0];
+    if (unch) {
+      fxSt.err = "Choose \u201c" + (LB[unch] || unch) + "\u201d first.";
       renderFx();
       return;
     }
@@ -944,13 +1013,7 @@ function renderFx0() {
   });
   var cn = mk("button", "Cancel");
   cn.type = "button";
-  cn.addEventListener("click", function () {
-    fxSt = null;
-    try {
-      perform({ a: "cardsel", i: -1 });
-    } catch (e) {}
-    renderFx();
-  });
+  cn.addEventListener("click", fxCancel);
   row.appendChild(go);
   row.appendChild(cn);
   box.appendChild(row);

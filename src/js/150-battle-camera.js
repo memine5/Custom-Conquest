@@ -733,11 +733,26 @@ function runAnims() {
     }
     return;
   }
+  if (A.rtroll) {
+    var rtEnd = function () {
+      ABUSY = false;
+      if (AQ.length) runAnims();
+      else afterAnims(b.at);
+    };
+    try {
+      arenaRetreat(b, A.rtroll, rtEnd);
+    } catch (e) {
+      rtEnd();
+    }
+    return;
+  }
   var cont = !!A.nf || !!BLAY[b.at],
     RT = A.rt !== undefined && A.rt !== null && cells[A.rt] ? A.rt : null,
     BA = RT !== null ? RT : b.at,
     CH = 0;
-  var lhold = !cont && !A.ooc && RT === null && !reduceMo();
+  var arOn = !A.ooc && arenaWant(),
+    arCont = false,
+    lhold = !cont && !A.ooc && RT === null && !reduceMo() && !arOn;
   BLAY[b.at] = 1;
   if (lhold) LHOLD = b.at;
   if (RT !== null) {
@@ -753,6 +768,12 @@ function runAnims() {
   try {
     hpStart(BA, A);
   } catch (e) {}
+  if (arOn)
+    try {
+      arCont = arenaOpen(b, A, RT);
+    } catch (e) {
+      arOn = false;
+    }
   BX = {};
   if (RT !== null) BX[RT] = 1;
   (A.h || []).concat(A.r || []).forEach(function (x) {
@@ -773,7 +794,7 @@ function runAnims() {
   }
   drawTokens();
   if (A.ooc) insetOpen(b.at, A);
-  else camBattle(b.at);
+  else if (!arOn) camBattle(b.at);
   try {
     ilStartPop(b.at);
   } catch (er) {}
@@ -854,7 +875,7 @@ function runAnims() {
         );
       })();
     },
-    (reduceMo() ? 0 : cont ? 150 : lhold ? 1150 + ilWait(b.at) : 680) + CH + (A.ss && !reduceMo() ? 900 : 0) + (A.dl && !reduceMo() ? A.dl : 0),
+    (reduceMo() ? 0 : cont || arCont ? 150 : lhold ? 1150 + ilWait(b.at) : 680) + CH + (A.ss && !reduceMo() ? 900 : 0) + (A.dl && !reduceMo() ? A.dl : 0),
   );
   function fin() {
     insetClose();
@@ -880,6 +901,8 @@ function runAnims() {
     ) {
       BEL[b.at] = Date.now() - T0;
       ABUSY = false;
+      arenaClose();
+      camBattle(b.at);
       drawTokens();
       pkBar();
       if (AQ.length) runAnims();
@@ -893,6 +916,7 @@ function runAnims() {
     pkBar();
     if (!Object.keys(BLAY).length) document.body.classList.remove("inbattle");
     var go2 = function () {
+        arenaStay(b.at);
         ABUSY = false;
         if (AQ.length) runAnims();
         else afterAnims(b.at);
@@ -2821,12 +2845,32 @@ function doRetreat(b, o, dest) {
     r2 = 1 + Math.floor(Math.random() * 20);
   b.log.push(F[o].name + " tries to retreat: d20 " + r1 + "+" + f1 + " against " + r2 + "+" + f2 + ".");
   var rrx = G.fx && G.fx.rr && G.fx.rr[o];
+  var rtDice = { r1: r1, f1: f1, r2: r2, f2: f2 },
+    rtEn = [];
+  en.forEach(function (u) {
+    if (rtEn.indexOf(u.owner) < 0) rtEn.push(u.owner);
+  });
   if (rrx) {
     G.fx.rr[o] = false;
     b.log.push(F[o].name + " uses Rapid Retreat: the retreat automatically succeeds.");
   }
   var CAUGHT = 0,
     go = function () {
+      G.rtroll = {
+        t: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        o: o,
+        from: b.at,
+        to: dest,
+        n: mv.length,
+        r1: rtDice.r1,
+        f1: rtDice.f1,
+        r2: rtDice.r2,
+        f2: rtDice.f2,
+        gd: gu.length ? 1 : 0,
+        rr: rrx ? 1 : 0,
+        caught: CAUGHT ? 1 : 0,
+        eo: rtEn,
+      };
       b.rtd = { o: o, to: dest, n: mv.length };
       if (!CAUGHT)
         G.rtann = {

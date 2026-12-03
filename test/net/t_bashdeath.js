@@ -8,7 +8,7 @@ await H.evaluate(()=>{const D=window.RealmDebug(),G=D.G,cells=D.cells;
   [1,2].forEach(o=>{for(let i=0;i<3;i++)G.units.push({id:G.nid++,def:'foot',owner:o,at:X,hp:1,left:0,moved:true})});
   D.perform({a:'allycancel',to:2});
   Math.random=()=>0.999;   // every die rolls its highest face, so every attack hits
-  window.__booms=0;new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.classList&&n.classList.contains('boom'))window.__booms++}))).observe(document.body,{subtree:true,childList:true});
+  window.__booms=0;new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.classList&&(n.classList.contains('boom')||n.classList.contains('arboom')))window.__booms++}))).observe(document.body,{subtree:true,childList:true});
   window.__X=X});
 await H.waitForTimeout(500);
 await nextPh(S,1);   // into Combat (prep)

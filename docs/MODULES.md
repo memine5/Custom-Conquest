@@ -8,11 +8,11 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 
 | Module | Lines | What it is | Wraps |
 |---|---|---|---|
-| `110-core.js` | 4297 | Core: map generation, units, combat, phases, networking, render, menus |  |
+| `110-core.js` | 4305 | Core: map generation, units, combat, phases, networking, render, menus |  |
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 220 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 263 | Movement glide | glideFor |
-| `150-battle-camera.js` | 4063 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 4107 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 435 | Win conditions |  |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
@@ -25,7 +25,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `250-nature-deck-traps.js` | 623 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 488 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 306 | Premonition window |  |
-| `280-plague-deck.js` | 2338 | Plague deck effects |  |
+| `280-plague-deck.js` | 2401 | Plague deck effects |  |
 | `290-visual-polish-diff.js` | 657 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 291 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 303 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 283 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 175 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 158 | Catch-up mechanics (lobby: Customise rules > Catch-up). All optional, all off by default. | drawPhase, dealHit, settle |
@@ -94,5 +94,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `900-anim-reliability.js` | 89 | Animation reliability: forget old animation memory on a new game / join, never stay "busy" forever | newGame, importMap, commit, render, runAnims |
 | `901-hidden-popup.js` | 32 | Hidden-reason popup: a short text popup (like the artifact one) when a secret reason stops something |  |
 | `902-damage-inset.js` | 85 | Damage inset: damage outside combat (cards, Storm surge, traps) plays in a small cut-out camera in the top right corner, with a title and a line about what happened. The main camera stays where it is. | viewBox4 |
-| `903-lockin-concede-spectate.js` | 297 | Auto lock-in, conceding, and spectators | applyIntent, nextPhase, snapshot, broadcast, netMapAll, perform, guestMsg, render |
+| `903-lockin-concede-spectate.js` | 324 | Auto lock-in, conceding, and spectators | humanSeats, fogged, applyIntent, nextPhase, snapshot, broadcast, netMapAll, perform, guestMsg, render |
+| `904-card-space-pick.js` | 209 | Picking spaces for cards: map picks for groups, banner, dim/pulse, reasons, confirm popup at the space | fxWhyNot, renderFx |
+| `905-battle-arena.js` | 749 | Battle arena: battles play in a themed box in the middle of the screen instead of zooming the map | showRolls, bash, clearRolls, rndBar, blay, rtStart, rfStart, camBattle, rtPop, animForget, rwUI, render, watchBattles |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

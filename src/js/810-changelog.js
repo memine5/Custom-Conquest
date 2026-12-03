@@ -40,6 +40,18 @@ var CHANGELOG = [
         [
           "Illusions pop at the start of their own combat, not the start of the turn's combats.",
           "Hidden reasons that stop a move show a short popup: \u201cYou feel something is watching you\u201d, or \u201cYour allies are giving you strange looks\u201d.",
+          "Battles play in a themed arena in the middle of the map: units glide in from their space, and dice and hits play inside it.",
+          "The round menu (Fight on, Retreat, Reinforce) sits in the arena; choosing Retreat or Reinforce closes the arena for you and zooms the map.",
+          "A retreat shows its roll in the arena: both d20 rolls with the Move modifiers, the guardian die or Rapid Retreat, and the result.",
+        ],
+      ],
+      [
+        "cards",
+        [
+          "Picking a space for a card: valid spaces pulse and the rest dim, a banner shows the step with Cancel, and Esc cancels.",
+          "Hover or click an invalid space to see why it can\u2019t be picked; picked spaces are numbered.",
+          "A popup under the picked space has Confirm and Cancel. The hand stays visible and the card box shrinks.",
+          "Banish and Misdirection pick their group by clicking its space; other lists start on \u201cChoose\u2026\u201d.",
         ],
       ],
       [

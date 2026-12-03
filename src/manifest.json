@@ -107,6 +107,8 @@
    "js/901-hidden-popup.js",
    "js/902-damage-inset.js",
    "js/903-lockin-concede-spectate.js",
+   "js/904-card-space-pick.js",
+   "js/905-battle-arena.js",
    "js/999-boot.js"
   ]
  },

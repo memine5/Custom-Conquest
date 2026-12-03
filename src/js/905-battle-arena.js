@@ -1,0 +1,749 @@
+/* ===== Battle arena: battles play in a themed box in the middle of the screen instead of zooming the map =====
+   Units glide from their space into lanes (one lane per side), dice and hits play inside the box, the round menu and the
+   retreat roll show in it. Retreat / reinforce / hit picks close it and use the map as before. Playback only: the rules
+   and the battle data are untouched (it reads b.anim through runAnims). */
+var ARN = null;
+var ARW = 760,
+  ARH = 420;
+function arenaWant() {
+  return !!(typeof UI !== "undefined" && UI && UI.screen === "game" && document.querySelector(".mapwrap"));
+}
+function arEl(tag, at, parent) {
+  return el(tag, at, parent);
+}
+function arMapPt(at) {
+  /* where a map space is, in the arena's own coordinates (null when the page can't tell, e.g. in tests) */
+  try {
+    var m = document.getElementById("map"),
+      c = cells[at],
+      a = ARN.svg.getScreenCTM(),
+      mc = m && m.getScreenCTM();
+    if (!a || !mc || !c) return null;
+    var p = m.createSVGPoint();
+    p.x = c.p[0];
+    p.y = c.p[1];
+    var s = p.matrixTransform(mc),
+      q = ARN.svg.createSVGPoint();
+    q.x = s.x;
+    q.y = s.y;
+    var r = q.matrixTransform(a.inverse());
+    return { x: r.x, y: r.y };
+  } catch (e) {
+    return null;
+  }
+}
+/* the groups in the battle space (what a player can see), with the health a round starts with */
+function arGroups(at, RT, A) {
+  var by = {},
+    mk2 = function (o, d, u) {
+      var k = o + "|" + d,
+        e = by[k];
+      if (!e) {
+        var df = def(d),
+          uu = u || { owner: o, def: d };
+        e = by[k] = { k: k, o: o, d: d, ic: icon(uu), el: !!(df && df.elite), lv: lvlOf(uu), n: 0, h: 0, m: 0, c: 0, pm: 0 };
+      }
+      return e;
+    };
+  G.units.forEach(function (u) {
+    if (u.dead || u.cd || hidU(u) || cargoBoxed(u)) return;
+    var here = u.at === at && !rtHeld(u),
+      leaving = RT !== null && RT !== undefined && u.at === RT && rtHeld(u);
+    if (!here && !leaving) return;
+    var e = mk2(u.owner, u.def, u),
+      d0 = def(u.def),
+      pm1 = u.dice ? (u.full || u.dice).length : maxHp(u);
+    e.n++;
+    e.h += Math.max(0, u.hp || 0);
+    e.m += pm1;
+    e.c++;
+    e.pm = Math.max(e.pm, pm1);
+    if (u.tod && !u.dice && d0) {
+      e.tod = true;
+      e.nm = Math.max(e.nm || 0, d0.hp);
+    }
+  });
+  var gh = (GHOST[at] || []).concat(RT !== null && RT !== undefined ? GHOST[RT] || [] : []);
+  gh.forEach(function (g) {
+    if (g.o !== acting && G.hideUnits) return;
+    var e = mk2(g.o, g.d, null),
+      d = def(g.d);
+    e.n++;
+    e.m += d ? d.hp : 1;
+    e.h += g.h || 0;
+    e.c++;
+    e.pm = Math.max(e.pm, d ? d.hp : 1);
+  });
+  var hs = [];
+  A = A || {};
+  (A.st && A.st.length ? A.st : [{ h: A.h || [] }]).forEach(function (s) {
+    hs = hs.concat(s.h || []);
+  });
+  hs.forEach(function (h) {
+    var e = by[h.to + "|" + h.td];
+    if (e) e.h = Math.min(e.m, e.h + (h.a || 1));
+  });
+  return Object.keys(by).map(function (k) {
+    return by[k];
+  });
+}
+function arSides(at, list) {
+  var bb = bAt(at),
+    att = (bb && bb.att) || {},
+    own = [];
+  list.forEach(function (e) {
+    if (own.indexOf(e.o) < 0) own.push(e.o);
+  });
+  own.sort(function (a, b) {
+    return (att[b] ? 1 : 0) - (att[a] ? 1 : 0) || a - b;
+  });
+  var sides = [];
+  own.forEach(function (o) {
+    var s = sides.filter(function (x) {
+      return x.some(function (q) {
+        return q === o || allied(q, o);
+      });
+    })[0];
+    if (s) s.push(o);
+    else sides.push([o]);
+  });
+  return { sides: sides, att: att };
+}
+function arTheme(g, at) {
+  var c = cells[at] || {},
+    t = TER[c.t] || TER.barren || { c: "#3b3a2a", l: "" },
+    col = c.sea ? "#12425e" : c.dungeon ? "#2a2420" : t.c || "#3b3a2a",
+    seed = (at * 9301 + 49297) % 233280,
+    rnd = function () {
+      seed = (seed * 9301 + 49297) % 233280;
+      return seed / 233280;
+    };
+  arEl("rect", { x: 0, y: 0, width: ARW, height: ARH, fill: col }, g);
+  arEl("rect", { x: 0, y: 0, width: ARW, height: ARH, fill: "#000", opacity: 0.5 }, g);
+  arEl("rect", { x: 0, y: 0, width: ARW, height: ARH, fill: "url(#argrad)" }, g);
+  var i,
+    lab = String(t.l || "").toLowerCase();
+  if (c.sea) {
+    for (i = 0; i < 9; i++) {
+      var y = 40 + i * 42,
+        d = "M0," + y;
+      for (var x = 0; x < ARW; x += 76) d += " q19,-12 38,0 t38,0";
+      arEl("path", { d: d, fill: "none", stroke: "rgba(190,230,255,.22)", "stroke-width": 2 }, g);
+    }
+  } else if (c.dungeon) {
+    for (i = 1; i < 15; i++) {
+      arEl("line", { x1: 0, y1: i * 30, x2: ARW, y2: i * 30, stroke: "rgba(0,0,0,.4)", "stroke-width": 2 }, g);
+      for (var bx = i % 2 ? 0 : 40; bx < ARW; bx += 80) arEl("line", { x1: bx, y1: (i - 1) * 30, x2: bx, y2: i * 30, stroke: "rgba(0,0,0,.4)", "stroke-width": 2 }, g);
+    }
+    [[24, 30], [ARW - 24, 30], [24, ARH - 90], [ARW - 24, ARH - 90]].forEach(function (p) {
+      var f = arEl("text", { x: p[0], y: p[1], "text-anchor": "middle", style: "font-size:26px" }, g);
+      f.textContent = "🔥";
+    });
+  } else {
+    var gl = /snow|ice|tundra|frost/.test(lab)
+      ? "❄️"
+      : /forest|wood|jungle|pine|taiga/.test(lab)
+        ? "🌲"
+        : /mount|peak|crag|hill|highland/.test(lab)
+          ? "⛰️"
+          : /desert|dune|waste|sand|badland/.test(lab)
+            ? "🌵"
+            : /swamp|marsh|bog|fen/.test(lab)
+              ? "🌿"
+              : /volcan|lava|ash|ember/.test(lab)
+                ? "🌋"
+                : "🌾";
+    for (i = 0; i < 16; i++) {
+      var tx = arEl(
+        "text",
+        { x: 20 + rnd() * (ARW - 40), y: 50 + rnd() * (ARH - 70), "text-anchor": "middle", opacity: 0.22, style: "font-size:" + (16 + rnd() * 14).toFixed(0) + "px" },
+        g,
+      );
+      tx.textContent = gl;
+    }
+  }
+  var hasCastle =
+    c.cap ||
+    G.units.some(function (u) {
+      return u.at === at && !u.dead && def(u.def) && def(u.def).lvl === 4;
+    });
+  if (hasCastle)
+    [0, ARH - 18].forEach(function (yy) {
+      arEl("rect", { x: 0, y: yy + (yy ? 8 : 0), width: ARW, height: 10, fill: "rgba(210,198,170,.32)" }, g);
+      for (var q = 6; q < ARW; q += 26) arEl("rect", { x: q, y: yy ? yy : 8, width: 14, height: 10, fill: "rgba(210,198,170,.32)" }, g);
+    });
+}
+function arTok(e, x, y, sc) {
+  var es = e.el ? 1.25 : 1,
+    g = arEl("g", { "data-ar": e.k, style: "cursor:pointer" }, ARN.tg);
+  arEl(
+    "circle",
+    { cx: x, cy: y, r: 16 * sc * es, fill: F[e.o].c, "fill-opacity": 0.95, stroke: e.el ? "#ffc928" : "#000", "stroke-width": e.el ? 2.8 : 1.4 },
+    g,
+  );
+  var ic = arEl("text", { x: x, y: y + 6.5 * sc * es, "text-anchor": "middle", style: "font-size:" + 19 * sc * es + "px;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif" }, g);
+  ic.textContent = e.ic;
+  var lbl = arEl("text", { x: x + 13 * sc * es, y: y - 10 * sc * es, class: "arlbl", style: "font-size:" + 12 * sc + "px;font-weight:800" }, g),
+    hpl = arEl("text", { x: x, y: y - (16 * es * sc + 5), "text-anchor": "middle", class: "arhp" }, g);
+  var T = { g: g, x: x, y: y, e: e, sc: sc, es: es, lbl: lbl, hpl: hpl, hv: { h: e.h, m: e.m, c: e.c, pm: e.pm, tod: e.tod, nm: e.nm } };
+  arLabel(T);
+  var at = ARN.at;
+  g.addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    try {
+      tokClick(at, e.o, e.d);
+    } catch (er) {}
+  });
+  ARN.tok[e.k] = T;
+  return T;
+}
+function arLabel(T) {
+  T.lbl.textContent = T.e.n > 1 ? T.e.n + "×" : "";
+  T.hv.c = T.e.n;
+  T.hpl.textContent = hpLabel(T.hv);
+}
+function arBuild(glide) {
+  var at = ARN.at,
+    list = ARN.list.slice().sort(function (a, b) {
+      return a.o - b.o || b.lv - a.lv;
+    }),
+    S = arSides(at, list),
+    sides = S.sides,
+    nS = Math.max(1, sides.length),
+    bw = (ARW - 40) / nS;
+  ARN.tg.innerHTML = "";
+  ARN.bg2.innerHTML = "";
+  ARN.tok = {};
+  ARN.side = {};
+  sides.forEach(function (s, si) {
+    var x0 = 20 + si * bw;
+    s.forEach(function (o) {
+      ARN.side[o] = si;
+    });
+    if (si) arEl("line", { x1: x0, y1: 40, x2: x0, y2: 300, stroke: "rgba(255,255,255,.18)", "stroke-dasharray": "6 6", "stroke-width": 2 }, ARN.bg2);
+    var tt = arEl("text", { x: x0 + bw / 2, y: 30, "text-anchor": "middle", style: "font-size:13px;font-weight:700;fill:#f3e6c0;paint-order:stroke;stroke:#000;stroke-width:3px" }, ARN.bg2);
+    tt.textContent =
+      s
+        .map(function (o) {
+          return F[o].name;
+        })
+        .join(" + ") + (S.att[s[0]] ? " ⚔️" : " 🛡️");
+    var ents = list.filter(function (e) {
+        return s.indexOf(e.o) >= 0;
+      }),
+      sc = ents.length > 12 ? 0.7 : ents.length > 6 ? 0.85 : 1,
+      sp = 52 * sc,
+      cols = Math.max(1, Math.min(Math.floor(bw / sp), Math.ceil(Math.sqrt(ents.length * 1.4)))),
+      rows = Math.ceil(ents.length / cols),
+      sy = Math.min(60 * sc, 250 / Math.max(1, rows));
+    ents.forEach(function (e, i) {
+      var r = Math.floor(i / cols),
+        cc = i % cols,
+        inRow = Math.min(cols, ents.length - r * cols),
+        x = x0 + bw / 2 + (cc - (inRow - 1) / 2) * sp,
+        y = 60 + 120 + (r - (rows - 1) / 2) * sy + 10,
+        T = arTok(e, x, y, sc);
+      var from = glide ? arMapPt(at) : null;
+      if (from && T.g.animate && !reduceMo())
+        try {
+          T.g.animate(
+            [
+              { transform: "translate(" + (from.x - x) + "px," + (from.y - y) + "px) scale(.5)", opacity: 0.2 },
+              { transform: "translate(0,0) scale(1)", opacity: 1 },
+            ],
+            { duration: 620, delay: i * 25, easing: "ease-out", fill: "backwards" },
+          );
+        } catch (er) {}
+    });
+  });
+}
+/* centre the box on the map itself (the hand bar and card box share the same wrapper) */
+function arPlace() {
+  if (!ARN) return;
+  try {
+    var m = document.getElementById("map"),
+      mw = document.querySelector(".mapwrap"),
+      mr = m.getBoundingClientRect(),
+      wr = mw.getBoundingClientRect();
+    if (mr.height < 20) return;
+    ARN.root.style.top = (mr.top - wr.top + mr.height / 2).toFixed(0) + "px";
+    ARN.root.style.maxHeight = Math.max(120, mr.height - 8).toFixed(0) + "px";
+  } catch (e) {}
+}
+function arenaOpen(b, A, RT) {
+  var at = b.at,
+    mw = document.querySelector(".mapwrap");
+  if (!mw) return false;
+  var list = arGroups(at, RT, A),
+    cont = !!(ARN && ARN.at === at);
+  if (ARN && !cont) arenaKill();
+  if (!cont) {
+    var root = document.createElement("div");
+    root.id = "arena";
+    root.className = "arena";
+    root.innerHTML = '<div class="arhd"><b></b><span class="art"></span><span class="arr"></span></div>';
+    var svg = el("svg", { viewBox: "0 0 " + ARW + " " + ARH, role: "img", "aria-label": "Battle arena" }, root);
+    var df = el("defs", {}, svg),
+      rg = el("radialGradient", { id: "argrad", cx: "50%", cy: "50%", r: "70%" }, df);
+    el("stop", { offset: "55%", "stop-color": "#000", "stop-opacity": 0 }, rg);
+    el("stop", { offset: "100%", "stop-color": "#000", "stop-opacity": 0.55 }, rg);
+    var bgt = el("g", {}, svg),
+      bg2 = el("g", {}, svg),
+      tg = el("g", {}, svg),
+      dg = el("g", { "pointer-events": "none" }, svg),
+      fx = el("g", { "pointer-events": "none" }, svg);
+    mw.appendChild(root);
+    var c = cells[at] || {},
+      t = TER[c.t] || {};
+    root.querySelector("b").textContent = "⚔️ Battle of " + (c.name || "the space");
+    root.querySelector(".art").textContent = c.sea ? "Sea" : c.dungeon ? "Dungeon" : t.l || "";
+    ARN = { at: at, root: root, svg: svg, tg: tg, dg: dg, fx: fx, bg2: bg2, tok: {}, side: {}, list: list, play: true, ct: 0, rr: root.querySelector(".arr") };
+    arTheme(bgt, at);
+    arPlace();
+    document.body.classList.add("arena");
+    if (!reduceMo()) {
+      try {
+        root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" });
+      } catch (e) {}
+    }
+    arBuild(true);
+    return false;
+  }
+  if (ARN.ct) clearTimeout(ARN.ct);
+  ARN.ct = 0;
+  ARN.play = true;
+  ARN.list = list;
+  arClearDice(true);
+  arBuild(false);
+  return true;
+}
+function arClearDice(now) {
+  if (!ARN) return;
+  var L = ARN.dg;
+  if (now) {
+    L.innerHTML = "";
+    return;
+  }
+  var old = Array.prototype.slice.call(L.childNodes);
+  old.forEach(function (n) {
+    n.style.transition = "opacity .3s";
+    n.style.opacity = "0";
+    setTimeout(function () {
+      if (n.parentNode) n.parentNode.removeChild(n);
+    }, 340);
+  });
+}
+function arRolls(at, rs, nf) {
+  if (!ARN || !rs || !rs.length) return 0;
+  var grp = {},
+    order = [];
+  rs.forEach(function (x) {
+    var k = x.ao + "|" + x.ad;
+    if (!grp[k]) {
+      grp[k] = [];
+      order.push(k);
+    }
+    grp[k].push(x);
+  });
+  var rowH = order.length > 15 ? 22 : order.length > 10 ? 26 : 32,
+    dr = rowH < 30 ? 6 : 7.4,
+    gw = 28 + 6 * (dr * 2 + 3),
+    perRow = Math.max(1, Math.floor((ARW - 20) / gw)),
+    boxes = [],
+    layer = arEl("g", {}, ARN.dg),
+    flip = reduceMo() || nf ? 0 : 750;
+  order.forEach(function (k, gi) {
+    var kp = k.split("|"),
+      r = Math.floor(gi / perRow),
+      cc = gi % perRow,
+      inRow = Math.min(perRow, order.length - r * perRow),
+      x0 = ARW / 2 + (cc - (inRow - 1) / 2) * gw - gw / 2 + 12,
+      y0 = 318 + r * rowH,
+      list = grp[k].slice(0, 6);
+    if (y0 > ARH - 8) return;
+    arEl("circle", { cx: x0, cy: y0, r: 10, fill: F[kp[0]].c, stroke: "#000", "stroke-width": 1 }, layer);
+    var ic = arEl("text", { x: x0, y: y0 + 4, "text-anchor": "middle", style: "font-size:12px" }, layer);
+    ic.textContent = icon({ owner: +kp[0], def: kp[1] });
+    list.forEach(function (rr, i) {
+      var gx = x0 + 18 + i * (dr * 2 + 3),
+        g = arEl("g", {}, layer),
+        sh = dieShape(g, rr.s, gx, y0, dr),
+        t = arEl("text", { x: gx, y: y0 + (rr.s === 4 ? 3.4 : 2.6), "text-anchor": "middle", style: "font-size:" + (rr.s >= 10 ? 7 : 8) + "px;font-weight:700;fill:#e8d6a0;font-family:system-ui,sans-serif" }, g);
+      t.textContent = String(1 + Math.floor(Math.random() * rr.s));
+      boxes.push({ t: t, r: rr, sh: sh, g: g });
+    });
+    if (grp[k].length > 6) {
+      var more = arEl("text", { x: x0 + 18 + 6 * (dr * 2 + 3), y: y0 + 3, style: "font-size:9px;fill:#e8d6a0" }, layer);
+      more.textContent = "+" + (grp[k].length - 6);
+    }
+  });
+  if (!boxes.length) return 0;
+  function land() {
+    boxes.forEach(function (b) {
+      b.t.textContent = String(b.r.v);
+      b.sh.setAttribute("fill", b.r.hit ? "#2f6b1f" : "#2a2a2a");
+      b.g.style.opacity = b.r.hit ? "1" : "0.8";
+      b.t.style.fill = b.r.hit ? "#eaffd8" : "#aaa";
+    });
+  }
+  if (flip) {
+    var t0 = performance.now(),
+      iv = setInterval(function () {
+        if (!ARN || performance.now() - t0 >= flip) {
+          clearInterval(iv);
+          land();
+          return;
+        }
+        boxes.forEach(function (b) {
+          b.t.textContent = String(1 + Math.floor(Math.random() * b.r.s));
+        });
+      }, 60);
+  } else land();
+  return nf ? 0 : flip + 150;
+}
+/* an attacker that fights from another space (remote strike, assist) gets a small token at the edge of its side */
+function arVisitor(o, d) {
+  var k = o + "|" + d;
+  if (ARN.tok[k]) return ARN.tok[k];
+  var si = ARN.side[o] === undefined ? 0 : ARN.side[o],
+    nS = Math.max(1, Object.keys(ARN.side).reduce(function (m, q) {
+      return Math.max(m, ARN.side[q] + 1);
+    }, 1)),
+    bw = (ARW - 40) / nS,
+    e = { k: k, o: o, d: d, ic: icon({ owner: o, def: d }), el: false, lv: 0, n: 1, h: 0, m: 0, c: 0, pm: 0 },
+    T = arTok(e, 20 + si * bw + bw / 2, 270, 0.8);
+  T.hpl.textContent = "";
+  T.lbl.textContent = "";
+  T.visitor = true;
+  return T;
+}
+function arFloat(x, y, txt, cls, sp) {
+  var t = arEl("text", { x: x, y: y, "text-anchor": "middle", class: cls }, ARN.fx);
+  t.textContent = txt;
+  if (t.animate)
+    try {
+      t.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-30px)", opacity: 0 }], { duration: 900 / (sp || 1), easing: "ease-out" });
+    } catch (e) {}
+  setTimeout(function () {
+    if (t.parentNode) t.parentNode.removeChild(t);
+  }, 950 / (sp || 1));
+}
+function arHit(h, sp) {
+  if (!ARN) return;
+  sp = sp || 1;
+  var T = ARN.tok[h.to + "|" + h.td];
+  if (!T) return;
+  var Atk = h.ic || h.ph ? null : ARN.tok[h.ao + "|" + h.ad] || arVisitor(h.ao, h.ad);
+  if (h.ic) arFloat(T.x, T.y - 34, h.ic, "arboom", sp);
+  if (Atk && Atk !== T && Atk.g.animate && !reduceMo())
+    try {
+      var dx = (T.x - Atk.x) * 0.45,
+        dy = (T.y - Atk.y) * 0.45;
+      Atk.g.animate(
+        [{ transform: "translate(0,0)" }, { transform: "translate(" + dx + "px," + dy + "px) scale(1.12)", offset: 0.45 }, { transform: "translate(0,0)" }],
+        { duration: 340 / sp, easing: "ease-in-out" },
+      );
+    } catch (e) {}
+  setTimeout(
+    function () {
+      if (!ARN || ARN.tok[T.e.k] !== T) return;
+      var fl = arEl("circle", { cx: T.x, cy: T.y, r: 18 * T.sc * T.es, fill: "#ff3b3b", opacity: 0.7 }, ARN.fx);
+      if (fl.animate)
+        try {
+          fl.animate([{ opacity: 0.8 }, { opacity: 0 }], { duration: 420 / sp });
+        } catch (e) {}
+      setTimeout(function () {
+        if (fl.parentNode) fl.parentNode.removeChild(fl);
+      }, 440 / sp);
+      arFloat(T.x, T.y - 10, "-" + (h.a || 1), "arboom", sp);
+      T.hv.h = Math.max(0, T.hv.h - (h.a || 1));
+      if (h.k) {
+        T.e.n = Math.max(0, T.e.n - 1);
+        T.hv.c = T.e.n;
+        T.hv.h = T.e.n ? Math.min(T.hv.h, T.hv.m) : 0;
+        if (T.g.animate && T.e.n === 0 && !reduceMo())
+          try {
+            T.g.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(10px)" }], { duration: 420 / sp, fill: "forwards" });
+          } catch (e) {}
+        if (T.e.n === 0)
+          setTimeout(function () {
+            if (T.g.parentNode) T.g.parentNode.removeChild(T.g);
+            if (ARN && ARN.tok[T.e.k] === T) delete ARN.tok[T.e.k];
+          }, 430 / sp);
+      }
+      arLabel(T);
+    },
+    reduceMo() ? 0 : 200 / sp,
+  );
+}
+function arHome(T) {
+  /* survivors glide back toward their space on the map */
+  var p = arMapPt(ARN.at);
+  if (!p || !T.g.animate || reduceMo()) return;
+  try {
+    T.g.animate(
+      [{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: "translate(" + (p.x - T.x) + "px," + (p.y - T.y) + "px) scale(.5)", opacity: 0 }],
+      { duration: 420, easing: "ease-in", fill: "forwards" },
+    );
+  } catch (e) {}
+}
+function arenaKill() {
+  var A = ARN;
+  ARN = null;
+  document.body.classList.remove("arena");
+  if (A) {
+    if (A.ct) clearTimeout(A.ct);
+    if (A.root.parentNode) A.root.parentNode.removeChild(A.root);
+  }
+  arenaBarBack();
+}
+function arenaClose(quick) {
+  if (!ARN) return;
+  var A = ARN,
+    r = A.root;
+  if (!quick)
+    Object.keys(A.tok).forEach(function (k) {
+      arHome(A.tok[k]);
+    });
+  ARN = null;
+  A.play = false;
+  if (A.ct) clearTimeout(A.ct);
+  document.body.classList.remove("arena");
+  r.removeAttribute("id");
+  r.style.pointerEvents = "none";
+  var done = function () {
+    if (r.parentNode) r.parentNode.removeChild(r);
+  };
+  if (reduceMo() || !r.animate) done();
+  else {
+    try {
+      r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: quick ? 0 : 260, easing: "ease-in", fill: "forwards" });
+    } catch (e) {}
+    setTimeout(done, (quick ? 380 : 640) + 40);
+  }
+  arenaBarBack();
+}
+function arStayCond(at) {
+  return !!(
+    G &&
+    ((G.rwin && G.rwin.at === at && csOn() && bAt(at) && !bAt(at).done) || (RWOPEN && RWOPEN.at === at && bAt(at) && !bAt(at).done))
+  );
+}
+/* when a battle's animation ends: stay open if the round menu is waiting, otherwise close */
+function arenaStay(at) {
+  if (!ARN) return;
+  ARN.play = false;
+  if (ARN.at === at && arStayCond(at)) {
+    var L = ARN.dg;
+    setTimeout(function () {
+      if (ARN && !ARN.play) arClearDice(false);
+    }, 900);
+    return;
+  }
+  arenaClose();
+}
+function arenaBarBack() {
+  var bar = document.getElementById("rwbar");
+  if (bar) bar.classList.remove("inarena");
+}
+/* ---- the retreat roll ---- */
+var ARROLL = 0;
+function arenaRetreat(b, R, cb) {
+  var at = b.at;
+  ARROLL++;
+  var cb0 = cb;
+  cb = function () {
+    ARROLL = Math.max(0, ARROLL - 1);
+    cb0();
+  };
+  if (!ARN || ARN.at !== at) {
+    arenaOpen(b, {}, R.to);
+  } else {
+    ARN.play = true;
+    if (ARN.ct) clearTimeout(ARN.ct);
+    arClearDice(true);
+  }
+  var L = arEl("g", {}, ARN.dg),
+    cx = ARW / 2,
+    fast = reduceMo(),
+    me = F[R.o],
+    en = (R.eo || [])
+      .map(function (o) {
+        return F[o] ? F[o].name : "";
+      })
+      .join(" + ") || "Enemy",
+    word = function (x, y, t, st, anchor) {
+      var e = arEl("text", { x: x, y: y, "text-anchor": anchor || "middle", style: st || "font-size:13px;fill:#e8d6a0;font-weight:700;paint-order:stroke;stroke:#000;stroke-width:3px" }, L);
+      e.textContent = t;
+      return e;
+    };
+  word(cx, 318, "🏃 " + me.name + " tries to retreat", "font-size:14px;fill:#f3e6c0;font-weight:800;paint-order:stroke;stroke:#000;stroke-width:3px");
+  var lx = ARW * 0.26,
+    rx = ARW * 0.74,
+    y0 = 358;
+  var dl = dieShape(L, 20, lx, y0, 22),
+    dr = dieShape(L, 20, rx, y0, 22),
+    tl = word(lx, y0 + 5, "?", "font-size:15px;font-weight:800;fill:#e8d6a0"),
+    tr = word(rx, y0 + 5, "?", "font-size:15px;font-weight:800;fill:#e8d6a0");
+  word(lx, y0 + 40, me.name, "font-size:11px;fill:#cfc3a0");
+  word(rx, y0 + 40, en, "font-size:11px;fill:#cfc3a0");
+  word(cx, y0 + 4, "vs", "font-size:14px;fill:#cfc3a0;font-weight:700");
+  var t0 = performance.now(),
+    flipMs = fast ? 0 : 800,
+    iv = setInterval(function () {
+      if (!ARN || performance.now() - t0 >= flipMs) {
+        clearInterval(iv);
+        return;
+      }
+      tl.textContent = String(1 + Math.floor(Math.random() * 20));
+      tr.textContent = String(1 + Math.floor(Math.random() * 20));
+    }, 60);
+  setTimeout(function () {
+    clearInterval(iv);
+    if (!ARN) return;
+    var tot1 = R.r1 + R.f1,
+      tot2 = R.r2 + R.f2;
+    tl.textContent = R.rr ? "★" : String(R.r1);
+    tr.textContent = String(R.r2);
+    word(lx, y0 + 56, R.rr ? "Rapid Retreat: automatic" : "+ " + R.f1 + " Move = " + tot1);
+    word(rx, y0 + 56, (R.gd ? "+ " + R.f2 + " guardian die = " : "+ " + R.f2 + " Move = ") + tot2);
+    var win = R.rr || tot1 >= tot2;
+    dl.setAttribute("fill", win ? "#2f6b1f" : "#2a2a2a");
+    dr.setAttribute("fill", win ? "#2a2a2a" : "#6b1f1f");
+    word(cx, y0 + 30, win ? "Retreat succeeds!" : "Caught! The enemy gets a free attack.", "font-size:13px;font-weight:800;fill:" + (win ? "#9fe08a" : "#ff9a86") + ";paint-order:stroke;stroke:#000;stroke-width:3px");
+    setTimeout(
+      function () {
+        if (ARN && ARN.at === at) {
+          if (R.caught) {
+            ARN.play = false;
+            arClearDice(false);
+          } else arenaClose(true);
+        }
+        cb();
+      },
+      fast ? 400 : 2200,
+    );
+  }, flipMs + 100);
+}
+/* ---- wiring ---- */
+(function () {
+  var sr0 = showRolls;
+  showRolls = function (at, rs, nf) {
+    if (ARN && ARN.play) return arRolls(at, rs, nf);
+    return sr0.apply(this, arguments);
+  };
+  var b0 = bash;
+  bash = function (at, h, sp) {
+    if (ARN && ARN.play) return arHit(h, sp);
+    return b0.apply(this, arguments);
+  };
+  var cr0 = clearRolls;
+  clearRolls = function () {
+    cr0.apply(this, arguments);
+    if (ARN && ARN.play) arClearDice(false);
+  };
+  var rb0 = rndBar;
+  rndBar = function (t) {
+    rb0.apply(this, arguments);
+    if (ARN && ARN.rr) ARN.rr.textContent = t || "";
+  };
+  var bl0 = blay;
+  blay = function (at) {
+    if (ARN && +at === ARN.at) return false;
+    return bl0.apply(this, arguments);
+  };
+  var rs0 = rtStart,
+    rf0 = rfStart;
+  rtStart = function () {
+    arenaClose();
+    return rs0.apply(this, arguments);
+  };
+  rfStart = function () {
+    arenaClose();
+    return rf0.apply(this, arguments);
+  };
+  var cb0 = camBattle;
+  camBattle = function (at) {
+    if (ARN && ARN.play) return;
+    return cb0.apply(this, arguments);
+  };
+  /* the "Retreat successful" popup waits until the roll in the arena has played */
+  var rp0 = rtPop;
+  rtPop = function (a) {
+    var self = this,
+      args = arguments,
+      n = 0;
+    (function tryPop() {
+      if (ARROLL > 0 && n++ < 30) return setTimeout(tryPop, 250);
+      rp0.apply(self, args);
+    })();
+  };
+  var af0 = animForget;
+  animForget = function () {
+    af0.apply(this, arguments);
+    arenaKill();
+  };
+  var rw0 = rwUI;
+  rwUI = function () {
+    rw0.apply(this, arguments);
+    var bar = document.getElementById("rwbar");
+    if (!bar) return;
+    if (ARN && !bar.hidden) {
+      try {
+        var r = ARN.root.getBoundingClientRect();
+        bar.classList.add("inarena");
+        bar.style.left = (r.left + r.width / 2).toFixed(0) + "px";
+        bar.style.maxWidth = Math.max(240, r.width - 16).toFixed(0) + "px";
+        bar.style.top = Math.max(0, r.bottom - bar.offsetHeight - 8).toFixed(0) + "px";
+        /* the page can shift fixed boxes (a transformed ancestor): measure where it really landed and correct */
+        var q = bar.getBoundingClientRect();
+        bar.style.left = (parseFloat(bar.style.left) + (r.left + r.width / 2 - (q.left + q.width / 2))).toFixed(0) + "px";
+        bar.style.top = (parseFloat(bar.style.top) + (r.bottom - 8 - q.height - q.top)).toFixed(0) + "px";
+      } catch (e) {}
+    } else bar.classList.remove("inarena");
+  };
+  var rd0 = render;
+  render = function () {
+    rd0.apply(this, arguments);
+    if (!ARN) return;
+    arPlace();
+    if (!G || !UI || UI.screen !== "game") return arenaKill();
+    if (!ARN.play && !ABUSY && !AQ.length && !arStayCond(ARN.at) && !ARN.ct)
+      ARN.ct = setTimeout(function () {
+        if (ARN) {
+          ARN.ct = 0;
+          if (!ARN.play && !ABUSY && !AQ.length && !arStayCond(ARN.at)) arenaClose();
+        }
+      }, 900);
+    if (ARN && ARN.ct && (ARN.play || ABUSY || AQ.length || arStayCond(ARN.at))) {
+      clearTimeout(ARN.ct);
+      ARN.ct = 0;
+    }
+  };
+  var RTSEEN = {},
+    RTINIT = false;
+  var wb0 = watchBattles;
+  watchBattles = function () {
+    try {
+      if (G && UI && UI.screen === "game") {
+        var R = G.rtroll;
+        if (!RTINIT) {
+          RTINIT = true;
+          if (R) RTSEEN[R.t] = 1;
+        } else if (R && !RTSEEN[R.t]) {
+          RTSEEN[R.t] = 1;
+          AQ.push({ at: R.from, anim: { rtroll: R } });
+        }
+      }
+    } catch (e) {}
+    return wb0.apply(this, arguments);
+  };
+  window.RealmArena = {
+    state: function () {
+      return ARN;
+    },
+    close: arenaClose,
+    kill: arenaKill,
+    groups: arGroups,
+  };
+})();
