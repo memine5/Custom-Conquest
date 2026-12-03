@@ -1728,7 +1728,7 @@ var CTX = null,
   "tactics",
   "the general",
   "eldritch blast",
-  "the lich",
+  "attune",
   "the airship",
   "blind rage",
   "stampede",
@@ -2037,6 +2037,7 @@ function rollSet(b, us) {
       n = m ? +m[1] : 1,
       f = m ? +m[2] : 6,
       i;
+    if (u.el === "evo" && u.def === "archmage") n = 4;
     if (kw(u, "rampage") && b.att[u.owner] && b.round === 0) n++;
     if (kw(u, "stampede") && b.round === 0) n += 2;
     if (pen[u.owner] === undefined) pen[u.owner] = maelPen(b, u.owner) ? 1 : 0;
@@ -2112,7 +2113,7 @@ function okT(b, src, only, l1, v) {
       u.hp > 0 &&
       !u.dead &&
       (!only || u.owner === only) &&
-      !(v !== undefined && (kw(u, "grit") || foPlate(u)) && v < 7)
+      !(v !== undefined && (kw(u, "grit") || foPlate(u) || wardedSpace(u)) && v < 7)
     );
   });
   if (!en.length) return [];
@@ -2456,30 +2457,6 @@ function fightRound0(b, auto) {
   var oc = CTX;
   CTX = b;
   b.log.push("\u2014 Round " + (b.round + 1) + " (hit on " + RULES.hit + "+) \u2014");
-  if (b.round === 0)
-    inB(b)
-      .filter(function (u) {
-        return kw(u, "the lich");
-      })
-      .forEach(function (l) {
-        for (var i = 0; i < 3; i++) {
-          var dc = rndDice(),
-            sg = {
-              id: G.nid++,
-              def: "guardian",
-              owner: l.owner,
-              at: b.at,
-              hp: dc.length,
-              left: 0,
-              dice: dc,
-              full: dc.slice(),
-              summoned: true,
-            };
-          if (Math.random() < 0.25) sg.gk = GKW[Math.floor(Math.random() * GKW.length)];
-          G.units.push(sg);
-        }
-        b.log.push("The Lich summons 3 guardians for " + F[l.owner].name + ".");
-      });
   var part = inB(b).slice(),
     fs = inB(b).filter(function (u) {
       return fstrike(u, b);

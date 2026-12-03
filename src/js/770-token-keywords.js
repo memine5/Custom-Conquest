@@ -32,7 +32,7 @@ var KWICON = {
   tactics: "♟️",
   "the general": "🎖️",
   "eldritch blast": "🔮",
-  "the lich": "💀",
+  attune: "🧙",
   "the airship": "🎈",
   "blind rage": "😡",
   stampede: "🐂",

@@ -138,6 +138,7 @@ window.RealmMore = function () {
     drawPhase: drawPhase,
     deckById: deckById,
     bonusCount: bonusCount,
+    income: income,
     LIB: LIB,
   };
 };

@@ -216,6 +216,17 @@ function persTick(L, L0) {
     });
   });
   groupsWhere(function (u) {
+    return !!u.el && u.def === "archmage";
+  }).forEach(function (g) {
+    W("sch|" + g[0] + "|" + g[1], function () {
+      var c = grpCenter(g[0], g[1]),
+        a = archmages(g[1]).filter(function (x) {
+          return x.at === g[0];
+        })[0];
+      return c && a && SCHOOLS[a.el] ? emojiBadge(L, c[0], c[1] + 18, SCHOOLS[a.el].i) : null;
+    });
+  });
+  groupsWhere(function (u) {
     return u.preT === G.turn;
   }).forEach(function (g) {
     W("pret|" + g[0] + "|" + g[1], function () {

@@ -14,6 +14,7 @@ function unitFxList(u, noBadges) {
   if (u.alertT === T) A("👁️", "Reflexes", "Alert this turn");
   if (u.cb === T) A("💨", "Clean break", "Can move through enemy-held spaces this turn");
   if (u.amokT === T) A("💢", "Momentum", "Run amok this turn");
+  if (u.el && u.def === "archmage" && SCHOOLS[u.el]) A(SCHOOLS[u.el].i, SCHOOLS[u.el].n, SCHOOLS[u.el].t);
   if (u.preT === T) A("⚡", "Preemptive strike", "First strike this turn");
   if (u.flkT === T) A("👁️", "Flanking maneuvers", "Arcane sight this turn");
   if (u.fm === T) A("💨", "Forced march", "Can move again this turn");

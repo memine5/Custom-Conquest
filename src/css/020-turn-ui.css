@@ -204,3 +204,4 @@ b.gterm{font:inherit!important;font-weight:700!important;text-decoration:underli
 @keyframes hsildrop{0%{filter:none;transform:none;opacity:1}35%{filter:grayscale(.6) brightness(.85);transform:translateY(2px)}100%{filter:grayscale(1) brightness(.72);transform:translateY(10px);opacity:.75}}
 @media (prefers-reduced-motion:reduce){.hcard.hsildrop{animation:none}}
 #cpop .cprolls{display:block;margin:6px auto 0;height:auto;max-width:100%}
+.hcard.archon{outline:2px solid var(--gold)}
