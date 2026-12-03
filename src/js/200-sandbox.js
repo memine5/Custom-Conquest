@@ -485,7 +485,7 @@ var HOWTO = [
   ],
   [
     "A turn",
-    "<p>Every turn runs through the same phases, shown along the top bar. Press <b>Next</b> to move on. Online, every player presses Ready. Phases where nobody can do anything are skipped automatically.</p><ol><li><b>Draw</b>: everyone draws an Event card (and Treasure). Play any Draw-phase cards. At any time, you may also discard Event cards from your hand.</li><li><b>Move</b>: drag a unit token onto a highlighted space. To move only some units, click their space and pick who goes first. Drag land units onto your own ship to board it. Moving into an enemy space stops your units there and starts a battle.</li><li><b>Combat</b>: every space holding enemies becomes a battle (see below).</li><li><b>Conquest</b>: any space holding only your units becomes yours. Heroes inside cleared dungeons collect their reward.</li><li><b>Reinforce</b>: buy new units at your castles, and promote a unit to an elite if you can.</li><li><b>Income</b>: collect gold. Everyone gets 10g, plus the bonus for each whole region they hold.</li></ol>",
+    "<p>Every turn runs through the same phases, shown along the top bar. Press <b>Next</b> to move on. Online, every player presses Ready. Phases where nobody can do anything are skipped automatically.</p><ol><li><b>Draw</b>: everyone draws an Event card (and Treasure). Play any Draw-phase cards. At any time, you may also discard Event cards from your hand.</li><li><b>Move</b>: drag a unit token onto a highlighted space. To move only some units, click their space and pick who goes first. Drag land units onto your own ship to board it. Moving into an enemy space stops your units there and starts a battle.</li><li><b>Combat</b>: every space holding enemies becomes a battle (see below).</li><li><b>Conquest</b>: any space holding only your units becomes yours. Heroes inside cleared dungeons collect their reward.</li><li><b>Reinforce</b>: buy new units at your castles, and promote a unit to an elite if you can.</li><li><b>Income</b>: collect gold. Everyone gets 15g, plus the bonus for each whole region they hold.</li></ol>",
   ],
   [
     "Combat",
@@ -497,7 +497,7 @@ var HOWTO = [
   ],
   [
     "Regions and income",
-    "<p>The map is split into <b>regions</b>. The number on a region (like <b>+5</b>) is the bonus gold you earn each Income phase while you hold <b>every space</b> in it. Your heartland is worth +10. Capturing whole regions is the main way to grow your income.</p>",
+    "<p>The map is split into <b>regions</b>. The number on a region (like <b>+5</b>) is the bonus gold you earn each Income phase while you hold <b>every space</b> in it. Your heartland is worth +5. Capturing whole regions is the main way to grow your income.</p>",
   ],
   [
     "Dungeons",
@@ -551,10 +551,10 @@ var GTERMS = [
     "The first step of each combat round. Units with First strike deal their hits before anyone else rolls.",
   ],
   ["Guardian", "A neutral defender inside a dungeon. Rolls its own dice and fights any hero that enters."],
-  ["Heartland", "Your home region around your capital. Worth +10 gold per turn while you hold all of it."],
+  ["Heartland", "Your home region around your capital. Worth +5 gold per turn while you hold all of it."],
   ["Hero", "A unit that can enter dungeons (fighters, wizards and their elites)."],
   ["Hit", "A die that shows 6 or more. Each hit removes one hit point from an enemy unit."],
-  ["Income", "Gold collected each Income phase: 10g base, plus each whole region you hold, plus any Treasure bonuses."],
+  ["Income", "Gold collected each Income phase: 15g base, plus each whole region you hold, plus any Treasure bonuses."],
   ["King of the hill", "Win condition: hold the flag space (⚑) for a set number of turns in total."],
   ["Level", "A unit’s place in target priority. Hits must go to the lowest-level enemy units first."],
   ["Main attack", "The second step of each combat round, when every unit without First strike rolls."],

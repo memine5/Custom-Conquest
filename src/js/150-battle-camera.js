@@ -408,9 +408,19 @@ function dieShape(parent, sides, cx, cy, r) {
 var MAPEDGE = 12; /* playable-area inset: same value as MAI in the map art */
 /* where the dice boxes for a token go: normally above (dir -1) or below (dir 1) it, but flipped or pulled back so they
    stay inside the playable map instead of being cut off at the edge */
+function viewBox4() {
+  var v = CAM.tgt || CAM.vb || [0, 0, W, H];
+  return [
+    Math.max(MAPEDGE, v[0]),
+    Math.max(MAPEDGE, v[1]),
+    Math.min(W - MAPEDGE, v[0] + v[2]),
+    Math.min(H - MAPEDGE, v[1] + v[3]),
+  ];
+}
 function rollBoxPos(tx, ty, dir, rows) {
-  var lo = MAPEDGE + 8,
-    hi = H - MAPEDGE - 8,
+  var vw = viewBox4(),
+    lo = vw[1] + 8,
+    hi = vw[3] - 8,
     span = (Math.max(1, rows) - 1) * 15 + 4;
   function fits(d) {
     var y = ty + d * (d < 0 ? 39 : 20),
@@ -426,7 +436,7 @@ function rollBoxPos(tx, ty, dir, rows) {
     var bot = Math.max(y, y + dir * (rows - 1) * 15) + 4;
     if (bot > hi) y -= bot - hi;
   }
-  return { x: Math.max(MAPEDGE + 10, Math.min(W - MAPEDGE - 10, tx)), y: y, dir: dir, span: span };
+  return { x: Math.max(vw[0] + 10, Math.min(vw[2] - 10, tx)), y: y, dir: dir, span: span };
 }
 function showRolls(at, rs, nf) {
   var svg = document.getElementById("map");
@@ -439,18 +449,73 @@ function showRolls(at, rs, nf) {
   var layer = el("g", { class: "rolls", "pointer-events": "none" }, svg);
   if (tokG && tokG.parentNode === svg) svg.insertBefore(layer, tokG);
   var boxes = [],
-    flip = reduceMo() || nf ? 0 : 750;
+    flip = reduceMo() || nf ? 0 : 750,
+    plan = [];
+  /* pass 1: work out where each group's dice go (more than 3 dice use two columns to stay short) */
   Object.keys(grp).forEach(function (k) {
     var kp = k.split("|"),
       tk = tokAt(+kp[2], kp[0], kp[1]);
     if (!tk) return;
-    var list = grp[k].slice(0, 5),
-      rp = rollBoxPos(+tk.getAttribute("data-x"), +tk.getAttribute("data-y"), +tk.getAttribute("data-dir") || -1, list.length + 1),
-      dir = rp.dir,
-      x0 = rp.x,
-      yb = rp.y,
+    var list = grp[k].slice(0, 6),
+      cols = list.length > 3 ? 2 : 1,
+      nrows = Math.ceil(list.length / cols),
+      rp = rollBoxPos(+tk.getAttribute("data-x"), +tk.getAttribute("data-y"), +tk.getAttribute("data-dir") || -1, nrows + 1),
+      cnt = {},
+      ord = [];
+    grp[k].forEach(function (r) {
+      if (!cnt[r.s]) {
+        cnt[r.s] = 0;
+        ord.push(r.s);
+      }
+      cnt[r.s]++;
+    });
+    var wd = Math.max(cols * 15, ord.length * 24) + 4,
+      ya = rp.y,
+      yz = rp.y + rp.dir * nrows * 15 + (rp.dir > 0 ? 3 : 2);
+    plan.push({
+      list: list,
+      cols: cols,
+      cnt: cnt,
+      ord: ord,
+      dir: rp.dir,
+      x: rp.x,
+      yb: rp.y,
+      wd: wd,
+      top: Math.min(ya, yz) - 9,
+      bot: Math.max(ya, yz) + 9,
+    });
+  });
+  /* pass 2: slide groups sideways so no two boxes overlap, and keep every box inside the map */
+  var vw4 = viewBox4(),
+    lox = vw4[0] + 4,
+    hix = vw4[2] - 4;
+  function clampX(q) {
+    return Math.max(lox + q.wd / 2, Math.min(hix - q.wd / 2, q.x));
+  }
+  function hits(q, placed) {
+    return placed.some(function (o) {
+      return Math.abs(q.x - o.x) < (q.wd + o.wd) / 2 && q.top < o.bot && o.top < q.bot;
+    });
+  }
+  var done = [];
+  plan.forEach(function (q) {
+    q.x = clampX(q);
+    var x0 = q.x;
+    for (var i = 1; i < 40 && hits(q, done); i++) {
+      var d = Math.ceil(i / 2) * (q.wd / 2 + 8) * (i % 2 ? 1 : -1);
+      q.x = x0 + d;
+      if (q.x - q.wd / 2 < lox || q.x + q.wd / 2 > hix) q.x = clampX(q);
+    }
+    done.push(q);
+  });
+  /* pass 3: draw */
+  plan.forEach(function (q) {
+    var list = q.list,
+      dir = q.dir,
+      x0 = q.x,
+      yb = q.yb,
       w = 15,
-      cols = 1;
+      cols = q.cols;
     list.forEach(function (r, i) {
       var cc = i % cols,
         rr = Math.floor(i / cols),
@@ -472,25 +537,18 @@ function showRolls(at, rs, nf) {
       boxes.push({ g: g, t: t, r: r, sh: sh });
     });
     /* a count label for the group's dice: "2" + a d10 icon with its 10 inside */
-    var cnt = {},
-      ord = [];
-    grp[k].forEach(function (r) {
-      if (!cnt[r.s]) {
-        cnt[r.s] = 0;
-        ord.push(r.s);
-      }
-      cnt[r.s]++;
-    });
-    var ly = yb + dir * list.length * 15 + (dir > 0 ? 3 : 2),
+    var ord = q.ord,
+      cnt = q.cnt,
+      ly = yb + dir * Math.ceil(list.length / cols) * 15 + (dir > 0 ? 3 : 2),
       lx = x0 - (ord.length * 24) / 2 + 2;
     ord.forEach(function (sd, i) {
-      var q = lx + i * 24,
-        tn = el("text", { x: q, y: ly + 2, "text-anchor": "end", style: "font-size:7px;font-weight:700;fill:#e8d6a0" }, layer);
+      var qx = lx + i * 24,
+        tn = el("text", { x: qx, y: ly + 2, "text-anchor": "end", style: "font-size:7px;font-weight:700;fill:#e8d6a0" }, layer);
       tn.textContent = cnt[sd];
-      dieShape(layer, sd, q + 7, ly, 5.4);
+      dieShape(layer, sd, qx + 7, ly, 5.4);
       var ts = el(
         "text",
-        { x: q + 7, y: ly + 2.2, "text-anchor": "middle", style: "font-size:5.2px;font-weight:700;fill:#e8d6a0" },
+        { x: qx + 7, y: ly + 2.2, "text-anchor": "middle", style: "font-size:5.2px;font-weight:700;fill:#e8d6a0" },
         layer,
       );
       ts.textContent = sd;
@@ -659,7 +717,7 @@ function runAnims() {
     }
   }
   drawTokens();
-  if (!A.ooc) camBattle(b.at);
+  camBattle(b.at);
   if (lhold)
     setTimeout(function () {
       LHOLD = -1;

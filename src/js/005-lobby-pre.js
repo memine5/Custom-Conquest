@@ -168,7 +168,7 @@
       [
         "Flying",
         ["Capsize", "Deals 2 damage to transporters."],
-        ["Storm surge", "Roll an attack against adjacent spaces when enemy units enter them."],
+        ["Storm surge", "Roll an attack when enemy units enter an adjacent space of the same type (sea or land) as the space it is on."],
       ],
     ],
     [
@@ -377,7 +377,7 @@
         var m = typeof k === "string" && /^D(\d+)$/.exec(k);
         if (m) {
           hp = +m[1];
-          kw.push({ n: "Durable", d: "Can take " + hp + " hits." });
+          kw.push({ n: "Durable", d: "Has " + hp + " HP. Heals to full during the Conquest phase." });
         } else if (typeof k === "string") kw.push({ n: k, d: SD[k] || "" });
         else kw.push({ n: k[0], d: k[1] });
       });
@@ -398,7 +398,7 @@
     });
   }
   var KWDEF = [
-    ["Durable", "Can take X hits before dying (heals to full during the Conquest phase)."],
+    ["Durable", "Any unit with more than 1 HP. It can take that many hits before dying and heals to full during the Conquest phase."],
     ["Hero", "These pieces can explore and conquer dungeons."],
     ["Sure footed", "Can fight while being transported by other units."],
     ["Seaborne", "Can only move and stop over sea spaces."],
@@ -541,7 +541,7 @@
           if (u.id === "citadel" && u.hp === 6) {
             u.hp = 5;
             u.kw.forEach(function (k) {
-              if (k.n === "Durable") k.d = "Can take 5 hits.";
+              if (k.n === "Durable") k.d = "Has 5 HP. Heals to full during the Conquest phase.";
             });
           }
           return u;

@@ -23,7 +23,23 @@ var CHANGELOG = [
           "A dungeon pays its reward the moment its last guardian falls (the dungeon refills and the heroes step out at once). The camera stays on the dungeon while the reward text shows, then zooms out a second later.",
           "Battles are declared in every phase: units that appear on an enemy space (summoned or placed in any phase) show the crossed swords straight away. The fighting still starts in the Strike step.",
           "A reinforcement that has to wait a combat round stops on a space next to the battle and glides in when its round comes. Alert units still fight at once.",
+          "The camera zooms in whenever a unit takes damage, not only in combat (Event cards, Storm surge and so on), and zooms out when the damage animation is done.",
+          "Combat dice never overlap each other or run off the edge of the screen: large rolls use two columns and groups slide apart.",
           "In combat, a group shows the health of one unit with a heart (a broken heart with current and normal HP for units hit by Touch of Death) and, for several units, a 👥 count. Units with 1 HP show only the count. Dungeon guardians work the same way.",
+        ],
+      ],
+      [
+        "rules",
+        [
+          "Base income is 15g and a homeland is worth +5.",
+          "Durable is any unit with more than 1 HP.",
+        ],
+      ],
+      [
+        "misc",
+        [
+          "The Players panel now lives in the Game tab, above Save & share, with chats in a Messages dropdown. Your player name is remembered on this device.",
+          "Storm surge’s short description says it only hits spaces of the same type as the one it stands on.",
         ],
       ],
       [

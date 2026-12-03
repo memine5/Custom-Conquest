@@ -1832,7 +1832,7 @@ function chatGot(m) {
   (CHAT.log[o] = CHAT.log[o] || []).push(m);
   if (CHAT.log[o].length > 200) CHAT.log[o].shift();
   if (m.f !== me) {
-    var seeing = curTab === "cards" && CHAT.to === o && !document.hidden;
+    var seeing = chatSeen() && CHAT.to === o && !document.hidden;
     if (!seeing) {
       CHAT.unread[o] = (CHAT.unread[o] || 0) + 1;
       chatToast(m);
@@ -1920,6 +1920,11 @@ function renderChat() {
   if (tcb) {
     tcb.hidden = false;
   }
+  var cbd = document.getElementById("chatbadge");
+  if (cbd) {
+    cbd.textContent = tot ? String(tot) : "";
+    cbd.hidden = !tot;
+  }
   var bd = document.getElementById("cardbadge");
   if (bd) {
     bd.textContent = tot ? String(tot) : "";
@@ -1931,6 +1936,9 @@ function renderChat() {
   if (!on) return;
   if (!CHAT.built) {
     CHAT.built = true;
+    document.getElementById("chatsec").addEventListener("toggle", function () {
+      if (this.open) renderChat();
+    });
     document.getElementById("chat-f").addEventListener("submit", function (ev) {
       ev.preventDefault();
       var i = document.getElementById("chat-in");
@@ -1943,7 +1951,7 @@ function renderChat() {
     });
   }
   if (peers.indexOf(CHAT.to) < 0) CHAT.to = peers[0] || 0;
-  if (curTab === "cards" && CHAT.to && !document.hidden) CHAT.unread[CHAT.to] = 0;
+  if (chatSeen() && CHAT.to) CHAT.unread[CHAT.to] = 0;
   var bar = document.getElementById("chat-to");
   bar.innerHTML = "";
   peers.forEach(function (k) {
@@ -2001,9 +2009,22 @@ function renderChat() {
 }
 var curTab = "zone",
   TABS = ["zone", "roster", "online", "cards", "log"];
+function chatSeen() {
+  var d = document.getElementById("chatsec");
+  return curTab === "zone" && !!d && d.open && !d.hidden && !document.hidden;
+}
 function showTab(t) {
+  if (t === "cards") {
+    t = "zone";
+    var cs = document.getElementById("chatsec");
+    if (cs && !cs.hidden) cs.open = true;
+    setTimeout(function () {
+      var kx = document.getElementById("kbox");
+      if (kx && kx.scrollIntoView) kx.scrollIntoView({ block: "nearest" });
+    }, 0);
+  }
   curTab = t;
-  if (t === "cards") setTimeout(renderChat, 0);
+  setTimeout(renderChat, 0);
   TABS.forEach(function (k) {
     var p = document.getElementById("pane-" + k),
       b = document.getElementById("tab-" + k);

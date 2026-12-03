@@ -121,7 +121,7 @@ var SNB = [],
   moveSel = {},
   reach = null,
   tokG = null,
-  RULES = { startGold: 20, base: 10, perSpace: 0, colour: 5, hit: 6, promoGold: 50 },
+  RULES = { startGold: 20, base: 15, perSpace: 0, colour: 5, hit: 6, promoGold: 50 },
   DEL = null,
   VOR = null,
   PTS = null,
@@ -662,7 +662,7 @@ function build(seed, owners, type, size) {
   makeRegions();
   addDungeons();
   regs.forEach(function (g) {
-    g.bonus = g.home ? 10 : g.cells.length;
+    g.bonus = g.home ? 5 : g.cells.length;
   });
   if (owners && owners.length === cells.length)
     owners.forEach(function (o, n) {
