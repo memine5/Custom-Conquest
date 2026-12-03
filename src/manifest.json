@@ -49,7 +49,6 @@
    "js/370-blood-deck-r3.js",
    "js/380-greed-deck-r2.js",
    "js/390-greed-deck-r3.js",
-   "js/400-castle-capture-a.js",
    "js/410-castle-capture-b.js",
    "js/420-nature-misc-r3.js",
    "js/430-momentum-fate-plague-fx.js",
@@ -104,6 +103,7 @@
    "js/897-bug-fixes.js",
    "js/898-more-changes.js",
    "js/899-archmage.js",
+   "js/900-anim-reliability.js",
    "js/999-boot.js"
   ]
  },

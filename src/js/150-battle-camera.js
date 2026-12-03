@@ -1255,12 +1255,17 @@ function watchBattles() {
   var add = false;
   (G.battles || []).forEach(function (b) {
     if (!b.anim) return;
-    var key = (b.ct != null ? b.ct : G.turn) + ":" + b.at + ":" + b.anim.n;
+    var key = (b.ct != null ? b.ct : G.turn) + ":" + b.at + (b.bid != null ? "#" + b.bid : "") + ":" + b.anim.n;
     if (ANIMSEEN[key]) return;
     ANIMSEEN[key] = 1;
-    var A = b.anim;
-    if (first || (!(A.h && A.h.length) && !(A.r && A.r.length) && !(A.st && A.st.length) && !(A.g && A.g.length)))
-      return;
+    var A = b.anim,
+      hasFx = function (x) {
+        return (x.h && x.h.length) || (x.r && x.r.length) || (x.st && x.st.length) || (x.g && x.g.length);
+      };
+    if (first || !hasFx(A)) return;
+    (A.pre || []).forEach(function (pa) {
+      if (hasFx(pa)) AQ.push({ at: b.at, anim: pa });
+    });
     AQ.push({ at: b.at, anim: b.anim });
     if (b.anim.g && b.anim.g.length && !reduceMo()) {
       GHOST[b.at] = (GHOST[b.at] || []).concat(
@@ -1959,6 +1964,7 @@ function startBattles() {
         Object.keys(o.att || {}).forEach(function (k) {
           b.att[k] = 1;
         });
+        if (o.bid != null) b.bid = o.bid;
         if (o.anim) b.anim = { n: o.anim.n, h: [], r: [], g: [] };
       }
     });
@@ -2423,6 +2429,7 @@ function bSeg(b, fn) {
         g.h = u.dice ? u.dice.length : Math.max(0, u.hp || 0);
       return g;
     });
+  var prevAnim = b.anim;
   b.anim = {
     n: ((b.anim && b.anim.n) || 0) + 1,
     h: (b.hx || []).slice(0, 40),
@@ -2430,7 +2437,14 @@ function bSeg(b, fn) {
     g: gone.slice(0, 60),
     nf: nf,
     st: stg,
+    q: G.cseq || 0,
   };
+  /* rounds resolved in the same commit all get played: earlier ones ride along as `pre` */
+  if (prevAnim && prevAnim.q === b.anim.q && prevAnim.n) {
+    var pv = Object.assign({}, prevAnim);
+    delete pv.pre;
+    b.anim.pre = (prevAnim.pre || []).concat([pv]).slice(-5);
+  }
   delete b.hx;
   delete b.rx;
   delete b.stg;

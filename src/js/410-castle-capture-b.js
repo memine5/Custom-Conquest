@@ -131,10 +131,33 @@ function castleCapAnim(at, A, cb) {
     try {
       polRipple(at, nc, 0);
     } catch (e) {}
+    /* the new owner's flag goes up over the castle */
+    var fl = mfx(L, "g", {});
+    el("line", { x1: cx + 9, y1: cy - 10, x2: cx + 9, y2: cy - 30, stroke: "#d9c8a0", "stroke-width": 1.6 }, fl);
+    el(
+      "path",
+      { d: "M" + (cx + 9) + " " + (cy - 30) + " l14 4 l-14 5 Z", fill: nc, stroke: "#1a1206", "stroke-width": 0.8 },
+      fl,
+    );
+    fl.style.transformBox = "fill-box";
+    fl.style.transformOrigin = "0% 100%";
+    fl.animate &&
+      fl.animate(
+        [
+          { transform: "scaleY(0)", opacity: 0 },
+          { transform: "scaleY(1.1)", opacity: 1, offset: 0.35 },
+          { transform: "scaleY(1)", opacity: 1, offset: 0.8 },
+          { transform: "scaleY(1)", opacity: 0 },
+        ],
+        { duration: 1500, fill: "both" },
+      );
     setTimeout(function () {
       r1.remove();
       r2.remove();
     }, 1000);
+    setTimeout(function () {
+      fl.remove();
+    }, 1550);
   }, tIn);
   setTimeout(function () {
     ban.remove();
