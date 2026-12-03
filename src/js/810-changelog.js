@@ -69,7 +69,7 @@ var CHANGELOG = [
         "cards",
         [
           "Cards that roll dice show the roll on their card popup, like the combat rolls.",
-          "The Archmage replaces the Lich: pick Necromancy, Divination, Evocation or Abjuration in each Income phase.",
+          "The Archmage replaces the Lich: pick a school in each Income phase; the picker shrinks to a chip.",
           "Hand cards that give gold show their current worth; cards you can’t play turn grey and sink down.",
           "Trade Embargo is a Draw phase card.",
           "Preemptive strike and Flanking maneuvers work like Onslaught: pick a group, any phase, lasting the turn.",

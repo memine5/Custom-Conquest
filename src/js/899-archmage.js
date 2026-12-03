@@ -123,13 +123,13 @@ function doSchool(k, uid, s) {
   };
 })();
 /* the school picker: a bar in the Income phase */
-var ARCHHIDE = -1;
+var ARCHMIN = { t: -1, open: false };
 (function () {
   var pb0 = pickBar;
   pickBar = function (k) {
     var r = pb0.apply(this, arguments);
     try {
-      var on = UI && UI.screen === "game" && G && PH[G.ph] === "Income" && ARCHHIDE !== G.turn,
+      var on = UI && UI.screen === "game" && G && PH[G.ph] === "Income",
         am = on ? archmages(k) : [],
         bar = document.getElementById("pickbar");
       if (!am.length) {
@@ -137,8 +137,11 @@ var ARCHHIDE = -1;
         return r;
       }
       if (bar && !bar.__arch) return r;
-      var a = am[0],
-        sig = "arch|" + a.id + "|" + (a.el || "");
+      var a = am[0];
+      /* minimised to a chip once a school is chosen (until the chip is clicked) */
+      if (ARCHMIN.t !== G.turn) ARCHMIN = { t: G.turn, open: !a.el };
+      var mini = !ARCHMIN.open,
+        sig = "arch|" + a.id + "|" + (a.el || "") + "|" + (mini ? "m" : "o");
       if (!bar) {
         bar = document.createElement("div");
         bar.id = "pickbar";
@@ -148,6 +151,17 @@ var ARCHHIDE = -1;
       if (bar.__sig !== sig) {
         bar.__sig = sig;
         bar.innerHTML = "";
+        bar.classList.toggle("archmini", mini);
+        if (mini) {
+          var chip = mk("button", "🧙 " + (a.el ? SCHOOLS[a.el].i + " " + SCHOOLS[a.el].n : "No school") + " · change");
+          chip.type = "button";
+          chip.addEventListener("click", function () {
+            ARCHMIN = { t: G.turn, open: true };
+            render();
+          });
+          bar.appendChild(chip);
+          return r;
+        }
         var hd = mk("div", null, "pkhd");
         hd.appendChild(mk("b", "🧙 Attune the Archmage"));
         hd.appendChild(mk("span", "Choose a school. It lasts until your next Income phase."));
@@ -155,7 +169,7 @@ var ARCHHIDE = -1;
         x.type = "button";
         x.setAttribute("aria-label", "Hide");
         x.addEventListener("click", function () {
-          ARCHHIDE = G.turn;
+          ARCHMIN = { t: G.turn, open: false };
           render();
         });
         hd.appendChild(x);
@@ -172,6 +186,7 @@ var ARCHHIDE = -1;
             b = mk("button", a.el === s ? "Keep" : "Attune");
           b.type = "button";
           b.addEventListener("click", function () {
+            ARCHMIN = { t: G.turn, open: false };
             var er = perform({ a: "school", as: k, uid: a.id, s: s });
             if (er) {
               bmsg = er;

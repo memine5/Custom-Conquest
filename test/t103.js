@@ -41,5 +41,15 @@ G().ph=6;ok(A().doSchool(1,ar.id,'nec')===''&&ar.el==='nec','Necromancy picked i
  ok(M().income(1)===i0+5,'Divination adds 5g income ('+i0+' -> '+M().income(1)+')');
  const C=M().ensureCards();C.deck[1]='stone';C.pile[1]=['stone-toll-gates','stone-toll-gates','stone-toll-gates'];C.hand[1]=[];C.started=true;C.opened=true;G().cardset={eh:5,th:3,ed:1,td:1,so:2,bf:true};
  M().drawPhase();ok(C.hand[1].length===2,'Divination draws 1 extra Event card in the Draw phase ('+C.hand[1].length+')');}
+// the picker minimises after a choice and opens again from the chip
+{G().ph=6;G().units.filter(u=>u.def==='archmage').forEach(u=>{if(u.id!==ar.id)u.dead=true});delete ar.el;
+ try{D().perform({a:'cardsel',i:-1})}catch(e){}
+ let bar=d.getElementById('pickbar');
+ ok(bar&&!bar.classList.contains('archmini')&&/Attune the Archmage/.test(bar.textContent),'the picker is open before a school is chosen');
+ [...bar.querySelectorAll('button')].find(b=>b.textContent==='Attune').click();
+ bar=d.getElementById('pickbar');
+ ok(ar.el&&bar&&bar.classList.contains('archmini')&&/change/.test(bar.textContent),'it shrinks to a chip after you choose ('+(bar&&bar.textContent)+')');
+ bar.querySelector('button').click();bar=d.getElementById('pickbar');
+ ok(bar&&!bar.classList.contains('archmini'),'clicking the chip opens it again');}
 }catch(e){fails++;console.log('ERR',e.stack)}
 console.log(fails?'FAILED '+fails:'PASS');process.exit(fails?1:0)},500);
