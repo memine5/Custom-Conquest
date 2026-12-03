@@ -535,9 +535,6 @@ function polRender() {
 }
 function polTok() {
   if (!G || !tokG) return;
-  try {
-    castleWatch();
-  } catch (e) {}
   var ids = {},
     nu = [];
   G.units.forEach(function (u) {

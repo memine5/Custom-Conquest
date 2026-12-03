@@ -2246,12 +2246,18 @@ function inFight(u) {
     return x.at === u.at && !x.dead && !x.cd && foe(x.owner, u.owner);
   });
 }
+/* a secret betrayal is queued until Combat: both sides' units in that space are held in place until then */
+function betrayLock(u) {
+  return (G.betray || []).some(function (b) {
+    return b.at === u.at && (u.owner === b.by || u.owner === b.o);
+  });
+}
 function canStep(u) {
   return (
     u.left > 0 &&
     !u.dead &&
     u.stuck !== G.turn &&
-    !(!sbFree() && inFight(u) && u.cb !== G.turn) &&
+    !(!sbFree() && (inFight(u) || betrayLock(u)) && u.cb !== G.turn) &&
     !(u.bt === G.turn - 1 && wellsAt(u.owner)) &&
     (PH[G.ph] === "Move" || (u.fl === G.turn && (u.flp === undefined || u.flp === G.ph) && !inFight(u)))
   );

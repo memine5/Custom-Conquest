@@ -15,6 +15,7 @@ function battleCt() {
   try {
     ((G && G.battles) || []).forEach(function (b) {
       if (b.ct == null) b.ct = G.turn;
+      if (b.bid == null) b.bid = G.bseq = (G.bseq || 0) + 1;
     });
   } catch (e) {}
 }

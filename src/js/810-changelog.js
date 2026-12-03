@@ -18,6 +18,15 @@ var CHANGELOG = [
     title: "Everything since the last merge",
     areas: [
       ["rules", ["Final standings rank by capitals first only when Capital capture is the only win condition."]],
+      [
+        "fixes",
+        [
+          "Castle capture now plays one combined animation, banner, units rushing in, flag and colour swap, instead of two.",
+          "A betrayed ally can no longer move out of the space, and the betrayer stays put, until Combat starts.",
+          "Move and battle animations are no longer lost after a new game, a rejoin, or an error mid-animation.",
+          "Repeat battles in one space and rounds resolved together now each play their animation.",
+        ],
+      ],
       ["misc", ["The standalone site's browser tab now shows a gold castle icon."]],
     ],
   },
