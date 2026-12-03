@@ -1425,6 +1425,7 @@ window.RealmIllusion = function () {
     joinFrom: joinFrom,
     inB: inB,
     pres: pres,
+    hpLabel: hpLabel,
     joinPending: joinPending,
     stagingFor: stagingFor,
     hpNow: hpNow,

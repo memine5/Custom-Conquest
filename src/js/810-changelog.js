@@ -23,7 +23,7 @@ var CHANGELOG = [
           "A dungeon pays its reward the moment its last guardian falls (the dungeon refills and the heroes step out at once). The camera stays on the dungeon while the reward text shows, then zooms out a second later.",
           "Battles are declared in every phase: units that appear on an enemy space (summoned or placed in any phase) show the crossed swords straight away. The fighting still starts in the Strike step.",
           "A reinforcement that has to wait a combat round stops on a space next to the battle and glides in when its round comes. Alert units still fight at once.",
-          "In combat, a group of units with more than 1 HP each (dungeon guardians too) shows its unit count next to the hearts.",
+          "In combat, a group shows the health of one unit with a heart (a broken heart with current and normal HP for units hit by Touch of Death) and, for several units, a 👥 count. Units with 1 HP show only the count. Dungeon guardians work the same way.",
         ],
       ],
       [

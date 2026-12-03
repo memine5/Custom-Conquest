@@ -1199,12 +1199,18 @@ function hpNow(at) {
     if (u.dead || u.cd || u.at !== at || hidU(u)) return;
     var k = u.owner + "|" + u.def,
       e = (m[k] = m[k] || { h: 0, m: 0 });
-    var pm1 = u.dice ? (u.full || u.dice).length : maxHp(u);
+    var d0 = def(u.def),
+      pm1 = u.dice ? (u.full || u.dice).length : maxHp(u);
     e.h += Math.max(0, u.hp || 0);
     e.m += pm1;
     /* how many units share this health display, and the most HP one of them has (the count is only shown for more than 1 HP) */
     e.c = (e.c || 0) + 1;
     e.pm = Math.max(e.pm || 0, pm1);
+    /* Touch of Death: max HP cut to 1; the label shows current / normal HP with a broken heart */
+    if (u.tod && !u.dice && d0) {
+      e.tod = true;
+      e.nm = Math.max(e.nm || 0, d0.hp);
+    }
   });
   (GHOST[at] || []).forEach(function (g) {
     var k = g.o + "|" + g.d,
@@ -1216,6 +1222,17 @@ function hpNow(at) {
     e.pm = Math.max(e.pm || 0, d ? d.hp : 1);
   });
   return m;
+}
+/* the text above a group in combat: the health of ONE unit with a heart (a broken heart for Touch of Death units, current/normal)
+   and, for a group of several, how many there are. Units with 1 HP show only the count: their health is the count. */
+function hpLabel(hv) {
+  var c = hv.c || 1,
+    per = hv.h > 0 ? Math.max(1, Math.ceil(hv.h / c)) : 0,
+    out = "";
+  if (hv.tod) out = "\ud83d\udc94" + Math.min(per, hv.pm || per) + "/" + hv.nm;
+  else if (hv.pm > 1) out = "\u2764" + Math.min(per, hv.pm) + "/" + hv.pm;
+  if (c > 1) out += (out ? " " : "") + "\ud83d\udc65" + c;
+  return out;
 }
 function hpOf(at, o, d) {
   var k = o + "|" + d;
@@ -1590,7 +1607,7 @@ function drawTokens() {
             },
             gi,
           );
-          ht.textContent = "\u2764" + hv.h + "/" + hv.m + (hv.c > 1 && hv.pm > 1 ? " \u00d7" + hv.c : "");
+          ht.textContent = hpLabel(hv);
         }
       }
     });

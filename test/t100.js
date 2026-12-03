@@ -59,7 +59,17 @@ const mk=(def,at,o,ex)=>{const u=Object.assign({id:G().nid++,def,owner:o,at,hp:3
  [1,2,3].forEach(()=>mk('warship',A,1,{hp:2}));[1,2].forEach(()=>mk('foot',A,1,{hp:1}));
  const m=I().hpNow(A);
  ok(m['1|warship'].c===3&&m['1|warship'].pm===2&&m['1|warship'].h===6,'3 Warships of 2 HP: count 3, per-unit max 2, total 6/6');
- ok(m['1|foot'].c===2&&m['1|foot'].pm===1,'Foot Soldiers have 1 HP each, so no count is shown for them (pm '+m['1|foot'].pm+')');
+ ok(m['1|foot'].c===2&&m['1|foot'].pm===1,'Foot Soldiers have 1 HP each (pm '+m['1|foot'].pm+')');
+ const L=I().hpLabel;
+ ok(L(m['1|warship'])==='\u27642/2 \ud83d\udc653','3 Warships of 2 HP: one unit\u2019s health and the count: '+L(m['1|warship']));
+ ok(L(m['1|foot'])==='\ud83d\udc652','2 Foot Soldiers (1 HP): only the count: '+L(m['1|foot']));
+ const dr=mk('dragon',A,1,{hp:3});I().FX['undead-touch-of-death'](2,{xuid:dr.id});
+ const m2=I().hpNow(A);
+ ok(L(m2['1|dragon'])==='\ud83d\udc941/3','Touch of Death Dragon: broken heart, current/normal HP: '+L(m2['1|dragon']));
+ const dr2=mk('dragon',A,1,{hp:3});I().FX['undead-touch-of-death'](2,{xuid:dr2.id});
+ ok(L(I().hpNow(A)['1|dragon'])==='\ud83d\udc941/3 \ud83d\udc652','two of them add the count: '+L(I().hpNow(A)['1|dragon']));
+ const solo=mk('dragon',A+0,2,{hp:2});const m3=I().hpNow(A);
+ ok(L(m3['2|dragon'])==='\u27642/3','a lone wounded Dragon shows 2/3 and no count: '+L(m3['2|dragon']));
 }
 // ---- 7. a reinforcement that has to wait stops next to the battle, then joins when its round comes
 {cells=D().cells;G().units=G().units.filter(u=>u.owner===9||u.def==='castle');G().ph=3;
