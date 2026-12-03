@@ -108,6 +108,9 @@ function strikeRun() {
         G.rwin.ok[k] = 1;
         return "";
       }
+      /* one battle at a time: while a battle's round menu is open, no other battle takes retreats or reinforcements */
+      if ((it.a === "retreat" || it.a === "join") && +it.at !== G.rwin.at && bAt(+it.at) && !bAt(+it.at).done)
+        return "Another battle is being fought. Wait for it to finish.";
       if (it.a === "retreat" && +it.at === G.rwin.at) {
         var e = a0.apply(this, arguments);
         if (!e && G.rwin) G.rwin.ok[k] = 1;
@@ -140,6 +143,7 @@ function strikeRun() {
 /* set when a swords icon is clicked: the same popup opens for that battle (Retreat / Reinforce / dice ...) */
 var RWOPEN = null;
 function rwOpen(at) {
+  if (csOn() && G.cs === "strike" && G.rwin && G.rwin.at !== at) return;
   RWOPEN = RWOPEN && RWOPEN.at === at ? null : { at: at };
   rwUI();
 }

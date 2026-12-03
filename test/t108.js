@@ -19,7 +19,7 @@ api.render();
 await sleep(300);
 const A=()=>w.RealmArena.state();
 ok(A()&&d.getElementById('arena'),'the arena opens when a battle plays');
-ok(d.body.classList.contains('arena'),'body marks the arena');
+ok(d.body.classList.contains('inarena'),'body marks the arena');
 const toks=d.querySelectorAll('#arena [data-ar]');
 ok(toks.length>=2,'both sides have tokens in the arena ('+toks.length+')');
 ok(/Battle of/.test(d.querySelector('#arena .arhd').textContent),'header names the battle');
@@ -40,7 +40,7 @@ await sleep(2600);
 ok(!d.getElementById('arena'),'arena closes after a successful retreat');
 // tidy
 w.RealmArena.kill();
-ok(!d.body.classList.contains('arena'),'killed arena clears the body class');
+ok(!d.body.classList.contains('inarena'),'killed arena clears the body class');
 console.log('done');
 }catch(e){fails++;console.log('ERR',e.stack)}
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)},600);

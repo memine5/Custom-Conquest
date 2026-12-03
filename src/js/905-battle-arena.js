@@ -300,7 +300,7 @@ function arenaOpen(b, A, RT) {
     ARN = { at: at, root: root, svg: svg, tg: tg, dg: dg, fx: fx, bg2: bg2, tok: {}, side: {}, list: list, play: true, ct: 0, rr: root.querySelector(".arr") };
     arTheme(bgt, at);
     arPlace();
-    document.body.classList.add("arena");
+    document.body.classList.add("inarena");
     if (!reduceMo()) {
       try {
         root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" });
@@ -490,7 +490,7 @@ function arHome(T) {
 function arenaKill() {
   var A = ARN;
   ARN = null;
-  document.body.classList.remove("arena");
+  document.body.classList.remove("inarena");
   if (A) {
     if (A.ct) clearTimeout(A.ct);
     if (A.root.parentNode) A.root.parentNode.removeChild(A.root);
@@ -508,7 +508,7 @@ function arenaClose(quick) {
   ARN = null;
   A.play = false;
   if (A.ct) clearTimeout(A.ct);
-  document.body.classList.remove("arena");
+  document.body.classList.remove("inarena");
   r.removeAttribute("id");
   r.style.pointerEvents = "none";
   var done = function () {
@@ -524,9 +524,11 @@ function arenaClose(quick) {
   arenaBarBack();
 }
 function arStayCond(at) {
+  var strike = !!(G && csOn() && G.cs === "strike");
   return !!(
     G &&
-    ((G.rwin && G.rwin.at === at && csOn() && bAt(at) && !bAt(at).done) || (RWOPEN && RWOPEN.at === at && bAt(at) && !bAt(at).done))
+    ((G.rwin && G.rwin.at === at && csOn() && bAt(at) && !bAt(at).done) ||
+      (!strike && RWOPEN && RWOPEN.at === at && bAt(at) && !bAt(at).done))
   );
 }
 /* when a battle's animation ends: stay open if the round menu is waiting, otherwise close */

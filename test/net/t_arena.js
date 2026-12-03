@@ -2,7 +2,9 @@
 const {setup,nextPh,toPh}=require('./harness');(async()=>{const S=await setup();const {H,Gp,errs}=S;
 let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
 const shots=process.env.SHOTS||'/tmp';
+const lay=p=>p.evaluate(()=>['map','app','side'].map(i=>{const e=document.getElementById(i)||document.querySelector('.'+i);if(!e)return -1;const r=e.getBoundingClientRect();return Math.round(r.left)+'/'+Math.round(r.width)}).join(' '));
 await toPh(S,'Move');
+const lay0=await lay(Gp);
 await H.evaluate(()=>{const D=window.RealmDebug(),G=D.G,C=D.cells;const g2=G.units.find(u=>u.owner===2&&u.def==='fighter');
 let A=-1;for(const w of C[g2.at].nb){if(!C[w].sea&&!C[w].dungeon&&!G.units.some(u=>u.at===w)){A=w;break}}
 for(let i=0;i<4;i++)G.units.push({id:G.nid++,def:'fighter',owner:1,at:A,hp:3,left:0});
@@ -15,6 +17,7 @@ let a1=false,a2=false;
 for(let i=0;i<30&&!(a1&&a2);i++){await H.waitForTimeout(250);a1=a1||await arena(H);a2=a2||await arena(Gp)}
 ok(a1&&a2,'arena opens for both players');
 await Gp.screenshot({path:shots+'/arena1.png'});
+ok((await lay(Gp))===lay0,'page layout does not change while the arena is open ('+lay0+' vs '+(await lay(Gp))+')');
 // wait for the round menu to show inside the arena for the guest
 let bar='';
 for(let i=0;i<60&&!bar;i++){await Gp.waitForTimeout(400);bar=await Gp.evaluate(()=>{const b=document.getElementById('rwbar'),a=document.getElementById('arena');if(!b||b.hidden||!b.querySelector('button')||!a)return '';const r=a.getBoundingClientRect(),q=b.getBoundingClientRect();return q.left>=r.left-2&&q.right<=r.right+2&&q.bottom<=r.bottom+2&&q.top>=r.top?'in':'out'})}
