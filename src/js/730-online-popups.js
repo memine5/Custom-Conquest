@@ -30,6 +30,18 @@ function seatPickOpen(list) {
     });
     bx.appendChild(b);
   });
+  var wb = document.createElement("button");
+  wb.type = "button";
+  wb.className = "spopt";
+  wb.id = "specjoin";
+  wb.textContent = "👁 Watch as a spectator";
+  wb.addEventListener("click", function () {
+    try {
+      NET.conn.send({ t: "spec" });
+    } catch (e) {}
+    wb.disabled = true;
+  });
+  bx.appendChild(wb);
   ov.appendChild(bx);
   document.body.appendChild(ov);
 }

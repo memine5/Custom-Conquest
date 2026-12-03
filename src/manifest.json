@@ -104,6 +104,9 @@
    "js/898-more-changes.js",
    "js/899-archmage.js",
    "js/900-anim-reliability.js",
+   "js/901-hidden-popup.js",
+   "js/902-damage-inset.js",
+   "js/903-lockin-concede-spectate.js",
    "js/999-boot.js"
   ]
  },

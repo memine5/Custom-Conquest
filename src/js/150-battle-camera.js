@@ -58,10 +58,16 @@ function camHome() {
   if (!atHome()) camTo(homeVB(), 650);
 }
 function camBattle(at) {
-  var c = cells[at];
-  if (!c) return;
+  var bx = camBoxAt(at);
+  if (!bx) return;
   clearTimeout(CAMHOME_T);
   CAMHOME_T = 0;
+  camTo(bx, 650);
+}
+/* the map box that frames a space and its neighbours (the battle camera, and the damage inset) */
+function camBoxAt(at) {
+  var c = cells[at];
+  if (!c) return null;
   var xs = [c.p[0]],
     ys = [c.p[1]];
   c.nb.forEach(function (n) {
@@ -80,7 +86,7 @@ function camBattle(at) {
     cy = (y0 + y1) / 2,
     x = Math.max(0, Math.min(W - w, cx - w / 2)),
     y = Math.max(0, Math.min(H - h, cy - h / 2));
-  camTo([x, y, Math.min(w, W), Math.min(h, H)], 650);
+  return [x, y, Math.min(w, W), Math.min(h, H)];
 }
 function tokAt(at, o, d) {
   return tokG ? tokG.querySelector('[data-tok="' + at + "|" + o + "|" + d + '"]') : null;
@@ -707,6 +713,26 @@ function runAnims() {
     }
     return;
   }
+  if (A.dfx) {
+    document.body.classList.add("inbattle");
+    BLAY[b.at] = 1;
+    drawTokens();
+    camBattle(b.at);
+    var dfxEnd = function () {
+      delete BLAY[b.at];
+      drawTokens();
+      if (!Object.keys(BLAY).length) document.body.classList.remove("inbattle");
+      ABUSY = false;
+      if (AQ.length) runAnims();
+      else afterAnims(b.at);
+    };
+    try {
+      dfxShow(A.dfx, dfxEnd);
+    } catch (e) {
+      dfxEnd();
+    }
+    return;
+  }
   var cont = !!A.nf || !!BLAY[b.at],
     RT = A.rt !== undefined && A.rt !== null && cells[A.rt] ? A.rt : null,
     BA = RT !== null ? RT : b.at,
@@ -746,7 +772,11 @@ function runAnims() {
     }
   }
   drawTokens();
-  camBattle(b.at);
+  if (A.ooc) insetOpen(b.at, A);
+  else camBattle(b.at);
+  try {
+    ilStartPop(b.at);
+  } catch (er) {}
   if (lhold)
     setTimeout(function () {
       LHOLD = -1;
@@ -827,6 +857,7 @@ function runAnims() {
     (reduceMo() ? 0 : cont ? 150 : lhold ? 1150 + ilWait(b.at) : 680) + CH + (A.ss && !reduceMo() ? 900 : 0) + (A.dl && !reduceMo() ? A.dl : 0),
   );
   function fin() {
+    insetClose();
     bashFlushAll();
     OUTLEFT = {};
     rtRelease(b.at);
@@ -1438,26 +1469,6 @@ function drawTokens() {
     if (u.dead || (!u.ghost && hidU(u))) return;
     if (!u.ghost && cargoBoxed(u)) return;
     if (!u.ghost && rtHeld(u)) return;
-    if (!u.ghost && GHOST[u.at] && GHOST[u.at].length) {
-      var cdd = def(u.def);
-      if (
-        cdd &&
-        hasKw(cdd, "capturable") &&
-        GHOST[u.at].some(function (g) {
-          return g.d === u.def && g.o !== u.owner;
-        })
-      )
-        return;
-    }
-    if (
-      !u.ghost &&
-      AQ.length &&
-      isCastle(u) &&
-      AQ.some(function (q) {
-        return q.anim && q.anim.cap && q.at === u.at && q.anim.d === u.def && q.anim.n === u.owner;
-      })
-    )
-      return;
     var a = (by[u.at] = by[u.at] || {}),
       k = u.owner + "|" + u.def,
       e = a[k];

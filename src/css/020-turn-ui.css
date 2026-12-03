@@ -207,3 +207,21 @@ b.gterm{font:inherit!important;font-weight:700!important;text-decoration:underli
 .hcard.archon{outline:2px solid var(--gold)}
 #pickbar.archmini{width:auto!important;left:auto!important;right:12px;padding:4px}
 #pickbar.archmini button{padding:6px 12px;border-radius:14px;cursor:pointer}
+
+#hidpop{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:64;text-align:center;padding:14px 30px;background:#150f05;border:2px solid #b9a9ff;border-radius:14px;box-shadow:0 0 34px rgba(150,130,255,.4);color:#e9e2ff;max-width:min(420px,86%);cursor:pointer}
+#hidpop.out{animation:polOut .5s ease-in forwards}
+#hidpop .apic{font-size:2.4rem;animation:polBob 1.6s ease-in-out infinite}
+#hidpop b{display:block;font-family:Cinzel,Georgia,serif;font-size:1.2rem;color:#d9ccff;margin:2px 0 4px}
+#hidpop small{display:block;color:#bdb2dc;line-height:1.3}
+
+#dmgcam{position:fixed;top:76px;right:16px;z-index:82;width:min(340px,44vw);background:#150f05;border:2px solid #c9a227;border-radius:10px;box-shadow:0 6px 28px rgba(0,0,0,.6);overflow:hidden;animation:dmgIn .25s ease-out both;pointer-events:none}
+@keyframes dmgIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+#dmgcam.out{animation:polOut .3s ease-in forwards}
+#dmgcam .dchd{padding:5px 10px;background:#241a08;border-bottom:1px solid #4a3a14;color:#ffd877;font-family:Cinzel,Georgia,serif;font-size:.85rem}
+#dmgcam svg{display:block;width:100%;aspect-ratio:16/10;background:#0b0906}
+#dmgcam .dcd{padding:5px 10px;color:#cdbb8c;font-size:.8rem;line-height:1.3}
+
+#autolockbtn{margin-left:6px}#autolockbtn.on{border-color:#ffd877;color:#ffd877}
+#concedebtn{margin-top:8px}
+#specbadge{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:90;padding:4px 14px;background:#150f05;border:1px solid #b9a9ff;border-radius:999px;color:#d9ccff;font-size:.85rem}
+body.spec #nextph,body.spec #planvis,body.spec #buybox,body.spec #concedebtn{display:none!important}

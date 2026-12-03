@@ -2159,6 +2159,14 @@ function allyBreak(by, o, why) {
   );
   allyAnn(why === "attack" ? "betray" : "break", by, o, by);
 }
+/* an alliance offer costs 5g; it comes back if the offer is declined, withdrawn or can no longer be answered */
+var ALLYCOST = 5;
+function allyRefund(r) {
+  if (!r || !r.paid || !G.gold) return;
+  G.gold[r.f] = (G.gold[r.f] | 0) + r.paid;
+  log(F[r.f].name + " gets " + r.paid + "g back.");
+  r.paid = 0;
+}
 function allyIntent(k, it) {
   var o = +it.to;
   if (!(o >= 1 && o <= 4) || o === k || isOff(o)) return "Pick another kingdom.";
@@ -2179,8 +2187,12 @@ function allyIntent(k, it) {
       })
     )
       return "You’ve already asked " + F[o].name + ".";
-    G.allyReq.push({ f: k, to: o, t: allyId() });
-    log(F[k].name + " proposes an alliance to " + F[o].name + ".");
+    if (!G.sandbox) {
+      if ((G.gold[k] | 0) < ALLYCOST) return "You need " + ALLYCOST + "g to offer an alliance.";
+      G.gold[k] -= ALLYCOST;
+    }
+    G.allyReq.push({ f: k, to: o, t: allyId(), paid: G.sandbox ? 0 : ALLYCOST });
+    log(F[k].name + " pays " + ALLYCOST + "g and proposes an alliance to " + F[o].name + ".");
     return "";
   }
   if (it.a === "allyans") {
@@ -2192,12 +2204,17 @@ function allyIntent(k, it) {
       return x !== r;
     });
     if (it.yes) allyForm(o, k);
-    else log(F[k].name + " turns down " + F[o].name + "’s alliance offer.");
+    else {
+      allyRefund(r);
+      log(F[k].name + " turns down " + F[o].name + "’s alliance offer.");
+    }
     return "";
   }
   if (it.a === "allycancel") {
     G.allyReq = G.allyReq.filter(function (x) {
-      return !(x.f === k && x.to === o);
+      if (!(x.f === k && x.to === o)) return true;
+      allyRefund(x);
+      return false;
     });
     return "";
   }
@@ -2612,12 +2629,53 @@ function stormSurge(n, mo, moved, from) {
       log(l);
     });
 }
+/* a secret reason that stops a move: shown as a vague popup, never naming who, what or where */
+var HIDPOP = "",
+  HIDMSG = {
+    watched: "You feel something is watching you.",
+    strange: "Your allies are giving you strange looks.",
+  };
+function hiddenReason(idm, seat) {
+  if (sbFree()) return "";
+  var us = G.units.filter(function (u) {
+    return idm[u.id] && u.owner === seat && !u.dead && u.left > 0;
+  });
+  if (
+    us.some(function (u) {
+      return (G.betray || []).some(function (b) {
+        return b.at === u.at && b.o === seat;
+      });
+    })
+  )
+    return "strange";
+  if (
+    us.some(function (u) {
+      return (
+        u.cb !== G.turn &&
+        G.units.some(function (x) {
+          return (
+            x.at === u.at && !x.dead && !x.cd && foe(x.owner, u.owner) && autoHid(x) && !shownTo(x, seat)
+          );
+        })
+      );
+    })
+  )
+    return "watched";
+  return "";
+}
 function doMove(idm, n, seat, via) {
+  HIDPOP = "";
   if (!moveOn()) return "Units move during the Move phase.";
   var btc = btCur();
   if (btc && btc.k !== seat) return F[btc.k].name + " is in Bullet time: wait until they end their move.";
   var r = computeReach(idm, seat);
   if (!r || !(r.dist[n] > 0)) {
+    var hr = hiddenReason(idm, seat);
+    if (hr) {
+      if (ctl(seat)) hidPopup(hr);
+      else HIDPOP = hr;
+      return HIDMSG[hr];
+    }
     if (
       !sbFree() &&
       G.units.some(function (u) {
