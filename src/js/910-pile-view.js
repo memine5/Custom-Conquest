@@ -26,13 +26,13 @@ function pileUI() {
     PILEV = "hand";
     return;
   }
-  var tabs = mk("span", null, "hptabs"),
+  var tabs = mk("span", null, "pvtabs"),
     n = { hand: (C.hand[k] || []).length + ((G.tr && G.tr.hand && G.tr.hand[k]) || []).length, disc: pileIds("disc").length, pile: pileIds("pile").length },
     nm = { hand: "Hand", disc: "Discard", pile: "Deck" };
   ["hand", "disc", "pile"].forEach(function (w) {
     var b = mk("button", nm[w] + " (" + n[w] + ")");
     b.type = "button";
-    b.className = "hptab" + (PILEV === w ? " on" : "");
+    b.className = "pvtab" + (PILEV === w ? " on" : "");
     b.setAttribute("data-pile", w);
     b.title =
       w === "hand"

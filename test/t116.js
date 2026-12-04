@@ -68,15 +68,15 @@ NET.role='';NET.conns=[];NET.seats=[null,null,null,null,null];
 G().win.over=null;G().ph=3;
 const C=G().cards;C.hand[1]=['momentum-sprint'];C.disc[1]=['momentum-taxes','momentum-blink','momentum-evasive-maneuvers'];C.pile[1]=['momentum-strafe','momentum-forced-march','momentum-bullet-time'];
 S().acting(1);api.render();
-const tab=[...d.querySelectorAll('.hptab')];
+const tab=[...d.querySelectorAll('.pvtab')];
 ok(tab.length===3,'hand bar has three tabs');
 if(tab.length===3){tab[2].click();
  const names=[...d.querySelectorAll('#handbar .hcard.pilec b')].map(x=>x.textContent);
  ok(names.length===3&&names.join('|')===names.slice().sort((a,b)=>a.localeCompare(b)).join('|'),'deck tab lists cards alphabetically: '+names);
- d.querySelectorAll('.hptab')[1].click();
+ d.querySelectorAll('.pvtab')[1].click();
  const n2=[...d.querySelectorAll('#handbar .hcard.pilec b')].map(x=>x.textContent);
  ok(n2.length===3&&n2.join('|')===n2.slice().sort((a,b)=>a.localeCompare(b)).join('|'),'discard tab alphabetical: '+n2);
- d.querySelectorAll('.hptab')[0].click();
+ d.querySelectorAll('.pvtab')[0].click();
  ok(d.querySelectorAll('#handbar .hcard.pilec').length===0,'hand tab shows the hand again');}
 }catch(e){console.log('EXC',e.stack);fails++}
 console.log('fails',fails);process.exit(fails?1:0)},1500)
