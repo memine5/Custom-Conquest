@@ -87,6 +87,7 @@ var CHANGELOG = [
           "Smoke cards have animations: Shade and form when drawn (a dark shade full of drifting smoke slides into the card) and Shredded by wind when discarded or played (the card tears into strips that blow away).",
           "Sleet cards have animations: Rising from the deep when drawn (the card floats up frozen, then the ice melts) and Shatter when discarded or played (the card breaks into ice shards).",
           "Smoke cards now puff up dark smoke with blinking eyes on the map when played, and every Smoke card has an animated preview in the Codex.",
+          "Every Spark card has an animated preview in the Codex: flames, fireballs, a wall of fire, a Wizard that explodes and more.",
           "Stone, Smoke, Spark, Sleet and Nature now sit side by side in the deck lists.",
           "The card box covers your hand instead of sitting under it, and card, battle, unit and space popups are smaller so the screen stays clearer.",
           "Card choices (unit lists, types, amounts) open in a popup next to the space instead of the bottom box; on phones it is a bottom sheet.",
