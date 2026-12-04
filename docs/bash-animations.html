@@ -41,6 +41,32 @@ function shake(t,hit,amp){var u=(t-hit)/.4;return u>0&&u<1?[Math.sin(u*40)*amp*(
 function ground(c){c.fillStyle='#3a4a33';c.fillRect(0,Y+22,W,H-Y-22);c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(AX,Y+24,26,7,0,0,6.283);c.fill();c.beginPath();c.ellipse(TX,Y+24,26,7,0,0,6.283);c.fill()}
 /* melee lunge offset: step forward and back */
 function lunge(t,a,b,dist){var u=seg(t,a,b);return Math.sin(u*Math.PI)*dist*(u<.5?1:1)}
+
+/* elite power layer: bigger flash, shockwaves, debris, afterglow, stronger shake, extra per-unit flourishes */
+var ELITE={'The Gladiator':{col:'#ffd25a',ty:0},'The General':{col:'#ff5a4a',ty:0},'The Archmage':{col:null,ty:0},'The Airship':{col:'#ff8a1e',ty:6},'The Abomination':{col:'#c8b890',ty:14},'The Warwolf':{col:'#ff7a1a',ty:10},'The Maelstrom':{col:'#6ac0ff',ty:6},'The Hydra':{col:'#7aff4a',ty:4},'The Citadel':{col:'#ffe27a',ty:12}};
+function eliteFx(c,t,u,n){var e=ELITE[u.n];if(!e)return;var col=e.col;if(!col){col=['#5ae04a','#b07aff','#ff7a2a','#4aa8ff'][Math.floor(n)%4]}
+ var h=u.hit+(u.n=='The Hydra'?0:0),x=TX,y=Y+e.ty,d=t-h;
+ /* charge-up glow on the attacker */
+ var cu=seg(t,h-.7,h-.1);if(cu>0&&cu<1&&t<h){c.globalAlpha=.55*cu;var g=c.createRadialGradient(AX,Y,0,AX,Y,60);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(AX,Y,60,0,6.283);c.fill();c.globalAlpha=1}
+ if(d>0&&d<1.1){
+  var f=1-d/.25;if(f>0){c.globalAlpha=f*.5;c.fillStyle='#fff';c.fillRect(0,0,W,H);c.globalAlpha=1}
+  flash(c,t,h,x,y,90,'#fff',.3);flash(c,t,h,x,y,70,col,.55);
+  burst(c,t,h,x,y,[col,'#fff',col],26,82,.8,5);
+  ring(c,t,h,x,y+10,110,'#fff',.5,5);ring(c,t,h+.08,x,y+12,86,col,.6,5);ring(c,t,h+.18,x,y+14,60,col,.6,3);
+  /* light rays */
+  var r=seg(t,h,h+.4);if(r>0&&r<1){c.globalAlpha=(1-r)*.7;c.strokeStyle=col;c.lineWidth=3;for(var i=0;i<10;i++){var a=i*.628+.3;c.beginPath();c.moveTo(x+Math.cos(a)*22,y+Math.sin(a)*22);c.lineTo(x+Math.cos(a)*(30+r*70),y+Math.sin(a)*(30+r*70));c.stroke()}c.globalAlpha=1}
+  /* afterglow embers */
+  var gl=seg(t,h+.2,h+1.1);if(gl>0&&gl<1){c.globalAlpha=(1-gl)*.8;c.fillStyle=col;for(var k=0;k<8;k++){c.beginPath();c.arc(x-30+k*8,y+12-gl*40-rnd(k)*18,2.5,0,6.283);c.fill()}c.globalAlpha=1}}
+ /* per-unit extra flourish */
+ if(u.n=='The Gladiator'){slash(c,t,h+.1,x-4,y-10,'#fff',-.8,90,.35);slash(c,t,h+.2,x+2,y+6,'#ffd25a',.7,90,.35)}
+ if(u.n=='The General'){slash(c,t,h+.12,x,y-4,'#fff',-.9,100,.35);if(d>0&&d<.6){c.globalAlpha=1-d/.6;c.fillStyle='#c33';for(var i=0;i<4;i++)c.fillRect(x-60+i*34,Y+24-(d*80)%1,14,10+d*40);c.globalAlpha=1}}
+ if(u.n=='The Archmage'){var rs=seg(t,.3,1.0);if(rs>0&&t<h+.3){c.globalAlpha=Math.min(1,rs)*.8;c.strokeStyle=col;c.lineWidth=2;c.save();c.translate(AX,Y+22);c.scale(1,.35);c.rotate(t*2);c.beginPath();c.arc(0,0,38,0,6.283);c.stroke();c.beginPath();for(var i=0;i<6;i++){var a=i*1.047;c.lineTo(Math.cos(a)*38,Math.sin(a)*38)}c.closePath();c.stroke();c.restore();c.globalAlpha=1}}
+ if(u.n=='The Airship'){for(var b=1;b<3;b++){var uu=seg(t,1.0+b*.18,1.4+b*.18);if(uu>0&&uu<1){var bx=TX-34+b*34;c.fillStyle='#222';c.beginPath();c.arc(bx,56+(Y-56)*uu*uu,6,0,6.283);c.fill()}if(t>1.4+b*.18){flash(c,t,1.4+b*.18,TX-34+b*34,Y,50,'#ffb347',.35);burst(c,t,1.4+b*.18,TX-34+b*34,Y,['#ff7a1a','#ffc23a','#555'],12,40,.6,4)}}}
+ if(u.n=='The Abomination'&&d>0&&d<.9){c.globalAlpha=1-d/.9;c.strokeStyle='#1a1a1a';c.lineWidth=3;for(var i=0;i<4;i++){c.beginPath();c.moveTo(TX-30,Y+26);c.lineTo(TX-30+(i-1.5)*40,Y+30+((i%2)?6:-2));c.lineTo(TX-30+(i-1.5)*74,Y+32);c.stroke()}c.globalAlpha=1;for(var k=0;k<6;k++){var yy=Y+20-Math.sin(Math.min(1,d/.6)*Math.PI)*(30+rnd(k)*30);rock(c,TX-60+k*22,yy,4+rnd(k)*4,d*8)}}
+ if(u.n=='The Maelstrom'&&d>0&&d<1){c.globalAlpha=(1-d)*.7;c.fillStyle='#8ad0ff';c.beginPath();c.ellipse(TX,Y-10-d*20,18+d*14,50*Math.min(1,d*4),0,0,6.283);c.fill();c.globalAlpha=1;for(var k=0;k<10;k++){var a=d*16+k*.63;c.fillStyle='#e6f6ff';c.beginPath();c.arc(TX+Math.cos(a)*26,Y+10-k*6+Math.sin(a)*6,2.5,0,6.283);c.fill()}}
+ if(u.n=='The Warwolf'&&d>0&&d<1){c.globalAlpha=(1-d)*.7;for(var k=0;k<8;k++){c.fillStyle=['#ff4a1a','#ff8a1e','#ffd23a'][k%3];c.beginPath();c.ellipse(TX-36+k*10,Y+22,4,10+rnd(k)*18*(1-d),0,0,6.283);c.fill()}c.globalAlpha=1;for(var k=0;k<6;k++){var yy=Y+14-Math.sin(Math.min(1,d/.6)*Math.PI)*(24+rnd(k+5)*30);rock(c,TX-50+k*20,yy,3+rnd(k)*4,d*10)}}
+ if(u.n=='The Citadel'&&d>0&&d<1){c.globalAlpha=(1-d)*.75;c.fillStyle='#bdb7a6';for(var k=0;k<5;k++){c.beginPath();c.ellipse(TX-40+k*20,Y+14-d*30,14+d*10,10+d*10,0,0,6.283);c.fill()}c.globalAlpha=1;for(var k=0;k<7;k++){var yy=Y+16-Math.sin(Math.min(1,d/.65)*Math.PI)*(30+rnd(k)*34);rock(c,TX-60+k*18,yy,4+rnd(k)*5,d*7)}}
+}
 var U=[];
 function add(name,role,desc,hit,fn){U.push({n:name,r:role,d:desc,hit:hit,fn:fn})}
 add('Foot Soldier','Melee','Short spear jab, soldiers jab in a ragged wave.',1.0,function(c,t){
@@ -144,12 +170,12 @@ add('Fortifications','Ranged, light','Arrow volley: a handful of arrows arc in a
   if(t>1.15+o&&t<2.3){arrow(c,TX-4+(i%3)*4,Y-18+i*6,.3+i*.1)}}
  spark(c,t,1.2,TX,Y,8,'#fff')});
 var g=document.getElementById('g'),cells=[];
-U.forEach(function(u,i){var d=document.createElement('div');d.className='c';var cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;d.appendChild(cv);var m=document.createElement('div');m.innerHTML='<b>'+u.n+'</b><span>'+u.r+' · '+u.d+'</span>';d.appendChild(m);g.appendChild(d);cells.push({u:u,c:cv.getContext('2d')})});
+U.forEach(function(u,i){var d=document.createElement('div');d.className='c';var cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;d.appendChild(cv);var m=document.createElement('div');m.innerHTML='<b>'+u.n+(ELITE[u.n]?' <small style="color:#c8902a">ELITE</small>':'')+'</b><span>'+u.r+' · '+u.d+'</span>';d.appendChild(m);g.appendChild(d);cells.push({u:u,c:cv.getContext('2d')})});
 var t0=performance.now();
 function frame(now){var el=(now-t0)/1000;cells.forEach(function(x,i){var c=x.c,u=x.u,n=el/T,t=reduce?u.hit+.25:(el%T);c.setTransform(2,0,0,2,0,0);c.fillStyle='#2a2f3a';c.fillRect(0,0,W,H);ground(c);
- var sh=shake(t,u.hit,2.5);c.save();c.translate(sh[0],sh[1]);target(c,t,u.hit);
+ var el2=!!ELITE[u.n];var sh=shake(t,u.hit,el2?7:2.5);c.save();c.translate(sh[0],sh[1]);target(c,t,u.hit);
  /* unit icon is drawn inside fn so lunges work */
- u.fn(c,t,n);c.restore()});requestAnimationFrame(frame)}
+ u.fn(c,t,n);eliteFx(c,t,u,n);c.restore()});requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 window.__setTime=function(ms){t0=performance.now()-ms};
 </script></body></html>
