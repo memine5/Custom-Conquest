@@ -78,7 +78,9 @@ var CHANGELOG = [
       [
         "cards",
         [
-          "A new Spark deck of fire cards: ignite spaces, wall off the map with flame, burn the enemy in the fire and blow up a Wizard. Ignited spaces attack enemy units that start the Conquest phase in them.",
+          "A new Spark deck of fire cards: ignite spaces, wall off the map with flame, burn the enemy in the fire and blow up a Wizard. Ignited spaces attack enemy units that start the Conquest phase in them, and Spark attacks hit on a 6 like unit attacks.",
+          "Root Bridge now links two allied land spaces across 1 or 2 sea spaces for 3 turns. Your land units can walk and stop on the bridge, and units still on it when it ends drown (a warning shows on its last turn).",
+          "Stone, Spark and Nature now sit side by side in the deck lists (Smoke and Sleet will join them).",
           "The card box covers your hand instead of sitting under it, and card, battle, unit and space popups are smaller so the screen stays clearer.",
           "Card choices (unit lists, types, amounts) open in a popup next to the space instead of the bottom box; on phones it is a bottom sheet.",
           "Picking a space for a card: valid spaces pulse and the rest dim, a banner shows the step with Cancel, and Esc cancels.",
@@ -118,7 +120,7 @@ var CHANGELOG = [
           "Repeat battles in one space and rounds resolved together now each play their animation.",
         ],
       ],
-      ["misc", ["The browser tab icon is the level 1 Momentum capital castle."]],
+      ["misc", ["The browser tab icon is the level 1 Momentum capital castle.", "The lobby seat cards are smaller on wide screens, so all 8 fit without scrolling on a full HD screen."]],
     ],
   },
   {

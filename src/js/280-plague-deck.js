@@ -675,6 +675,8 @@ function renderFx0() {
     sp_wz: "Wizard (space)",
     sp_bat: "Battle space",
     sp_t2: "Place the second trap on",
+    sp_rb1: "First allied space",
+    sp_rb2: "Second allied space",
     il_bg: "Group to banish",
     il_to: "Becomes",
     il_eg: "Enemy group",

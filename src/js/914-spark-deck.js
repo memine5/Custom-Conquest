@@ -45,7 +45,7 @@ BC.spark = [
     1,
     "Recruit",
     "Volcanic Fumes",
-    "Place 2 hidden Trap cards. Each triggers when an adjacent space ignites. Its own space then ignites and takes its ignite damage at once.",
+    "Place 2 hidden Trap cards. Each triggers when an adjacent space ignites. Its own space then ignites and deals its ignite damage at once.",
   ],
   [1, "Conquest", "Smouldering Ruins", "Spaces you capture this turn ignite for 2 turns."],
   [
@@ -145,10 +145,10 @@ function spFoeOwners(k, n) {
 function spHit(k, n, o, amt) {
   if (amt > 0) trapHit({ o: k, t: "ember" }, n, o, amt);
 }
-/* roll one attack die per unit: a hit on a 4 or more (d6 and d10 alike) */
+/* roll one attack die per unit: like unit attacks, a d6 hits on a 6; a d10 hits on a 6 or more */
 function spDice(count, sides) {
   var h = 0;
-  for (var i = 0; i < count; i++) if (1 + Math.floor(Math.random() * sides) >= 4) h++;
+  for (var i = 0; i < count; i++) if (1 + Math.floor(Math.random() * sides) >= 6) h++;
   return h;
 }
 function spUnitsAt(n, o) {

@@ -2384,7 +2384,7 @@ function reachCore(idm) {
     if (c !== from) {
       if (trenchStop(c, acting)) continue;
       if (!cb && (fly ? enemyFlyAt(c, 1) : enemyAt(c, 1))) continue;
-      if (!fly && !seaN && cells[c].sea && !(rb && c !== from)) continue;
+      if (!fly && !seaN && cells[c].sea && !(rb && c !== from) && !walkSea(c, acting)) continue;
     }
     sMvNb(c, acting).forEach(function (w) {
       var nd = d + 1 + (gasAt(w, acting) ? 1 : 0),
@@ -2394,7 +2394,7 @@ function reachCore(idm) {
       if (!fly) {
         if (seaN > 0) {
           if (!cells[w].sea) return;
-        } else if (cells[w].sea && !boardable(w, sl.length) && !(rb && !cells[c].sea)) return;
+        } else if (cells[w].sea && !boardable(w, sl.length) && !(rb && !cells[c].sea) && !walkSea(w, acting)) return;
       }
       dist[w] = nd;
       par[w] = c;
@@ -2424,7 +2424,7 @@ function reachCore(idm) {
     Object.keys(bd2).forEach(function (z) {
       z = +z;
       if (z === from) return;
-      if (cells[z].sea && !boardable(z, sl.length)) return;
+      if (cells[z].sea && !boardable(z, sl.length) && !walkSea(z, acting)) return;
       dist[z] = bd2[z];
       par[z] = from;
     });
@@ -2499,7 +2499,7 @@ function routeViaTry(idm, seat, via, n) {
       if (c === from) return false;
       if (trenchStop(c, seat)) return true;
       if (!cb && (fly ? enemyFlyAt(c, 1) : enemyAt(c, 1))) return true;
-      return !fly && !seaN && cells[c].sea && !(rb && c !== from);
+      return !fly && !seaN && cells[c].sea && !(rb && c !== from) && !walkSea(c, seat);
     };
     var wps = [];
     via.forEach(function (c) {
@@ -2785,7 +2785,7 @@ function doMove(idm, n, seat, via) {
     return !u.dead;
   });
   /* boarding: the seats of all your ships in that space add up; units that don't fit stay where they were */
-  var boarders = cells[n].sea
+  var boarders = cells[n].sea && !walkSea(n, seat)
     ? sl.filter(function (u) {
         return !u.on && !isSeaU(u) && !kw(u, "flying");
       })

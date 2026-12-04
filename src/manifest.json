@@ -116,6 +116,8 @@
    "js/910-pile-view.js",
    "js/913-bash-fx.js",
    "js/914-spark-deck.js",
+   "js/915-deck-order.js",
+   "js/916-root-bridge.js",
    "js/999-boot.js"
   ]
  },

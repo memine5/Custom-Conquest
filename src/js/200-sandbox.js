@@ -3071,6 +3071,10 @@ function rebuildPal() {
     var ds = ((LIB && LIB.decks) || []).filter(function (d) {
       return d && d.id !== "chaos" && d.id !== "none" && !d.kind && /^#[0-9a-fA-F]{6}$/.test(d.color || "");
     });
+    /* the colour swatches keep their original deck order (_po), even when the deck lists are reordered */
+    ds.sort(function (x, y) {
+      return (x._po === undefined ? 1e6 : x._po) - (y._po === undefined ? 1e6 : y._po);
+    });
     if (!ds.length) return;
     function mix(h, t, a) {
       var n = parseInt(h.slice(1), 16),
@@ -3698,7 +3702,7 @@ var BDEFS = [
       [2, "Draw", "Forage", "Draw 1 Trap card and 1 random card"],
       [1, "Move", "Summon Storm", "Place a free storm elemental on any space that lasts one turn"],
       [2, "Move", "Gift of the deep", "Gain a free warship"],
-      [1, "Move", "Root Bridge", "One group of land units may cross one sea space to an adjacent land space this turn"],
+      [1, "Move", "Root Bridge", "Pick two allied land spaces separated by sea. Link them with a root bridge that lasts 3 turns. Land units still on it when it ends drown."],
       [1, "Combat", "Tsunami", "Deal 1 hit against all enemy spaces adjacent to your controlled sea spaces"],
       [2, "Recruit", "Sinkhole", "Place a hidden trap that deals 2 hits when triggered"],
       [

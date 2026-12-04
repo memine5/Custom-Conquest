@@ -25,7 +25,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `250-nature-deck-traps.js` | 632 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 488 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 306 | Premonition window |  |
-| `280-plague-deck.js` | 2474 | Plague deck effects |  |
+| `280-plague-deck.js` | 2476 | Plague deck effects |  |
 | `290-visual-polish-diff.js` | 657 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
@@ -75,7 +75,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `760-declared-battles.js` | 105 | Declared battles | render |
 | `770-token-keywords.js` | 143 | Keyword icons | drawTokens |
 | `780-ready-nudge.js` | 71 | "Everyone's ready, waiting for you" popup + chime (online only) | render |
-| `820-card-short.js` | 59 | shorter wording for long card descriptions |  |
+| `820-card-short.js` | 60 | shorter wording for long card descriptions |  |
 | `830-move-plan.js` | 329 | Move phase split into Plan and Go | nextPhase, applyIntent, commit, snapshot, drawTokens, nextLabel, render |
 | `840-artifact-fanfare.js` | 83 | "Artifact found!" popup + fanfare for the player whose heroes get one | render |
 | `850-game-clock.js` | 34 | Game timer: play time (hours and minutes) next to the turn number | render |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 351 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 355 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 189 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -104,4 +104,6 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `910-pile-view.js` | 76 | Hand bar tabs: Hand / Discard / Deck. The piles are shown in alphabetical order, so the deck order is never leaked | renderHandBar |
 | `913-bash-fx.js` | 359 | Bash animations: every unit type has its own attack in the battle arena |  |
 | `914-spark-deck.js` | 689 | Spark deck (fire, embers and ash: ignited spaces, fire walls, explosions) | loadLib, conquest, stormSurge, nextPhase, kw, fxOpts2, fxWhyNot, drawTrapIcons |
+| `915-deck-order.js` | 36 | Deck order in the deck lists: Stone, Smoke, Spark, Sleet, Nature sit side by side | loadLib |
+| `916-root-bridge.js` | 192 | Walkable sea (Root Bridge now, Frozen Sea later) | fxOpts2, fxWhyNot, strandFix, drawTrapIcons |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

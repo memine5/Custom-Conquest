@@ -51,10 +51,10 @@ const sat=cells.findIndex((c,i)=>c.sea&&cells[cap].nb.includes(i));e=play('summo
 G().turn++;D().api&&0;
 e=play('gift-of-the-deep',{sat:sat},2);ok(e===''&&G().units.some(u=>u.def==='warship'&&u.at===sat&&u.owner===1),'gift of the deep '+e);
 // root bridge
-let RA=-1,RS=-1,RB=-1;cells.forEach((c,a)=>{if(RA>=0||c.sea||c.dungeon)return;c.nb.forEach(s=>{if(RA>=0||!cells[s].sea)return;cells[s].nb.forEach(b=>{if(RA>=0)return;if(b!==a&&!cells[b].sea&&!cells[b].dungeon&&!c.nb.includes(b)){RA=a;RS=s;RB=b}})})});
+let RA=-1,RS=-1,RB=-1;cells.forEach((c,a)=>{if(RA>=0||c.sea||c.dungeon||c.cap)return;c.nb.forEach(s=>{if(RA>=0||!cells[s].sea)return;cells[s].nb.forEach(b=>{if(RA>=0)return;if(b!==a&&!cells[b].sea&&!cells[b].dungeon&&!c.nb.includes(b)){RA=a;RS=s;RB=b}})})});
 G().units=G().units.filter(u=>u.def==='castle'||u.owner===9);const g1=add('fighter',RA,1);g1.left=3;cells[RA].nb.forEach(n=>{if(!cells[n].sea)add('foot',n,2)});G().ph=2;
 e=A(1,{a:'move',ids:{[g1.id]:true},to:RB});ok(e!=='','cannot cross sea without bridge');
-e=play('root-bridge',{gat:RA},2);ok(e==='','root bridge played '+e+' RA='+RA+' RS='+RS+' RB='+RB);e=A(1,{a:'move',ids:{[g1.id]:true},to:RB});ok(e===''&&g1.at===RB,'crossed one sea space '+e);
+cells[RA].owner=1;cells[RB].owner=1;e=play('root-bridge',{sp_rb1:RA,sp_rb2:RB},2);ok(e==='','root bridge played '+e+' RA='+RA+' RS='+RS+' RB='+RB);g1.left=3;e=A(1,{a:'move',ids:{[g1.id]:true},to:RB});ok(e===''&&g1.at===RB,'crossed one sea space '+e);
 // tsunami
 G().units=G().units.filter(u=>u.def==='castle'||u.owner===9);const sea=cells.findIndex((c,i)=>c.sea&&cells[i].nb.some(n=>!cells[n].sea&&!cells[n].dungeon));const land=cells[sea].nb.find(n=>!cells[n].sea&&!cells[n].dungeon);
 add('warship',sea,1);const tv=add('foot',land,2);tv.hp=1;e=play('tsunami',{},3);ok(e===''&&tv.dead,'tsunami kills adjacent enemy foot '+e);

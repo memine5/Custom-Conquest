@@ -3,6 +3,7 @@
    The full rules text stays in the Codex, the library, the card box and the hover tooltip. If a card's text
    has been edited (or imported), that text is shown as written. */
 var CARDSHORT = {
+  "nature-root-bridge": "Link 2 allied land spaces across 1 or 2 sea spaces for 3 turns. Units on it drown when it ends.",
   "spark-wall-of-fire": "A wall of fire joins 2 nearby spaces. Units entering either take a 1d10 attack.",
   "spark-blaze-of-glory": "A Wizard gets +1 move and Flying, then explodes at the end of the Move phase for 5 hits.",
   "spark-volcanic-fumes": "Place 2 hidden Traps. Each lights its own space when an adjacent space ignites.",
