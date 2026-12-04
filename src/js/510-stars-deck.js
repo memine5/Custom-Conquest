@@ -69,7 +69,7 @@ BC.stars = [
     "Wormhole",
     "Pick two land spaces you control: for 3 rounds your units can move between them as if they were adjacent",
   ],
-  [1, "Reinforce", "Starfall", "Pick a space: gain a free wizard on each space next to it that you control"],
+  [1, "Recruit", "Starfall", "Pick a space: gain a free wizard on each space next to it that you control"],
   [
     1,
     "Any",

@@ -485,7 +485,7 @@ var HOWTO = [
   ],
   [
     "A turn",
-    "<p>Every turn runs through the same phases, shown along the top bar. Press <b>Next</b> to move on. Online, every player presses Ready. Phases where nobody can do anything are skipped automatically.</p><ol><li><b>Draw</b>: everyone draws an Event card (and Treasure). Play any Draw-phase cards. At any time, you may also discard Event cards from your hand.</li><li><b>Move</b>: drag a unit token onto a highlighted space. To move only some units, click their space and pick who goes first. Drag land units onto your own ship to board it. Moving into an enemy space stops your units there and starts a battle.</li><li><b>Combat</b>: every space holding enemies becomes a battle (see below).</li><li><b>Conquest</b>: any space holding only your units becomes yours. Heroes inside cleared dungeons collect their reward.</li><li><b>Reinforce</b>: buy new units at your castles, and promote a unit to an elite if you can.</li><li><b>Income</b>: collect gold. Everyone gets 15g, plus the bonus for each whole region they hold.</li></ol>",
+    "<p>Every turn runs through the same phases, shown along the top bar. Press <b>Next</b> to move on. Online, every player presses Ready. Phases where nobody can do anything are skipped automatically.</p><ol><li><b>Draw</b>: everyone draws an Event card (and Treasure). Play any Draw-phase cards. At any time, you may also discard Event cards from your hand.</li><li><b>Move</b>: drag a unit token onto a highlighted space. To move only some units, click their space and pick who goes first. Drag land units onto your own ship to board it. Moving into an enemy space stops your units there and starts a battle.</li><li><b>Combat</b>: every space holding enemies becomes a battle (see below).</li><li><b>Conquest</b>: any space holding only your units becomes yours. Heroes inside cleared dungeons collect their reward.</li><li><b>Recruit</b>: buy new units at your castles, and promote a unit to an elite if you can.</li><li><b>Income</b>: collect gold. Everyone gets 15g, plus the bonus for each whole region they hold.</li></ol>",
   ],
   [
     "Combat",
@@ -493,7 +493,7 @@ var HOWTO = [
   ],
   [
     "Units",
-    "<p>Every unit has a <b>cost</b>, <b>HP</b>, <b>move</b>, <b>damage dice</b> and a <b>level</b> (its place in target priority), plus keywords that give it special rules. Open <b>Reinforce → View units</b> during a game to see them all, and check the Glossary for what each keyword does.</p><ul><li><b>Heroes</b> (fighters and wizards) are the only units that can enter dungeons.</li><li><b>Warships</b> carry units across the sea. Units with <b>Flying</b> can pass over enemies.</li><li><b>Elites</b>: with the Elites modifier on, spend an <b>artifact</b> plus 50g in the Reinforce phase to promote a unit to its powerful elite version. You can have one elite on the board at a time.</li></ul>",
+    "<p>Every unit has a <b>cost</b>, <b>HP</b>, <b>move</b>, <b>damage dice</b> and a <b>level</b> (its place in target priority), plus keywords that give it special rules. Open <b>Recruit → View units</b> during a game to see them all, and check the Glossary for what each keyword does.</p><ul><li><b>Heroes</b> (fighters and wizards) are the only units that can enter dungeons.</li><li><b>Warships</b> carry units across the sea. Units with <b>Flying</b> can pass over enemies.</li><li><b>Elites</b>: with the Elites modifier on, spend an <b>artifact</b> plus 50g in the Recruit phase to promote a unit to its powerful elite version. You can have one elite on the board at a time.</li></ul>",
   ],
   [
     "Regions and income",
@@ -716,7 +716,7 @@ function codexDraw(B) {
         det.appendChild(mk("p", "You have no Event cards. Your Event hand space becomes Treasure hand space, and you start with Treasure cards instead.", "hint"));
       else if (d.kind === "chaos")
         det.appendChild(mk("p", "A deck made of one copy of every Event card from every other deck.", "hint"));
-      var ph = ["Draw", "Move", "Combat", "Conquest", "Reinforce", "Income", "Any"];
+      var ph = ["Draw", "Move", "Combat", "Conquest", "Recruit", "Income", "Any"];
       cs.slice()
         .sort(function (a, b) {
           return ph.indexOf(a.phase) - ph.indexOf(b.phase) || a.name.localeCompare(b.name);
@@ -1466,8 +1466,8 @@ function applyIntent(from, it) {
     return "There are no turns in the sandbox. Use \u201cNew turn\u201d in Sandbox tools to reset once-per-turn abilities.";
   var want = {
     move: "Move",
-    buy: "Reinforce",
-    promote: "Reinforce",
+    buy: "Recruit",
+    promote: "Recruit",
     fight: "Combat",
     hitpick: "Combat",
     retreat: "Combat",
@@ -2656,7 +2656,7 @@ function renderOnline() {
     S2.appendChild(r);
   });
 }
-var CPH = ["Draw", "Move", "Combat", "Conquest", "Reinforce", "Income", "Any"],
+var CPH = ["Draw", "Move", "Combat", "Conquest", "Recruit", "Income", "Any"],
   BUILTIN_LIB = null,
   LIB = { decks: [], cards: [] },
   DCOL = [
@@ -2689,10 +2689,11 @@ var CPH = ["Draw", "Move", "Combat", "Conquest", "Reinforce", "Income", "Any"],
     conquest: "Conquest",
     capture: "Conquest",
     "conquest phase": "Conquest",
-    reinforce: "Reinforce",
-    reinforcement: "Reinforce",
-    reinforcements: "Reinforce",
-    "reinforce phase": "Reinforce",
+    recruit: "Recruit",
+    reinforce: "Recruit",
+    reinforcement: "Recruit",
+    reinforcements: "Recruit",
+    "reinforce phase": "Recruit",
     income: "Income",
     economy: "Income",
     "income phase": "Income",
@@ -2806,7 +2807,7 @@ function lineCard0(b) {
     return { name: m[1], phase: m[2], text: m[3] };
   if (
     (m = new RegExp(
-      "^(Draw|Move|Combat|Conquest|Reinforce|Income|Any)\\s*" +
+      "^(Draw|Move|Combat|Conquest|Recruit|Income|Any)\\s*" +
         N +
         "\\s*\\**([^:\\u2014\\u2013*]{2,45}?)\\**\\s*" +
         N +
@@ -3614,7 +3615,7 @@ var BDEFS = [
         1,
         "Move",
         "Blood Gate",
-        "Sacrifice 1 foot soldier to teleport a group of units in the same space as the sacrifice to one of your castles (not a captured one)",
+        "Sacrifice 1 foot soldier to teleport a group of units in the same space as the sacrifice to any of your spaces not next to an enemy space. They use all their move",
       ],
       [1, "Combat", "Sacrificial Pact", "Sacrifice up to 10 of foot soldiers: deal 1 hit per foot soldier sacrificed"],
       [
@@ -3629,10 +3630,10 @@ var BDEFS = [
         "Blinding Blood",
         "Sacrifice 1 foot soldier to give all enemy units in the same space -1 for one combat round",
       ],
-      [3, "Reinforce", "Dissolve", "Sacrifice 1 unit to gain foot soldiers equal to its cost at the same space"],
+      [3, "Recruit", "Dissolve", "Sacrifice 1 unit to gain foot soldiers equal to its cost at the same space"],
       [
         3,
-        "Reinforce",
+        "Recruit",
         "Transmutation",
         "Sacrifice any number of foot soldiers on a space to create any mix of units on that space whose total combined cost equals the number of foot soldiers sacrificed",
       ],
@@ -3665,8 +3666,8 @@ var BDEFS = [
         "Each player must pay you 1g for each of their pieces you destroyed last phase (max 10g)",
       ],
       [2, "Conquest", "Inflation", "The next 5 units other players buy this round cost 1 more gold"],
-      [1, "Reinforce", "Mercenary", "Place a fighter or wizard on any space you control, ignoring castle placement"],
-      [1, "Reinforce", "Bulk Order", "The next 5 units you buy this round are 1g off"],
+      [1, "Recruit", "Mercenary", "Place a fighter or wizard on any space you control, ignoring castle placement"],
+      [1, "Recruit", "Bulk Order", "The next 5 units you buy this round are 1g off"],
       [2, "Income", "Shared wealth", "Every other player gains 2g. You gain 10g"],
       [1, "Income", "Treasure Broker", "Pay 10g to another player: steal one of their Treasure cards"],
       [2, "Any", "Black Market", "Look at the top three cards of another players deck, draw 1 and shuffle the rest"],
@@ -3694,16 +3695,16 @@ var BDEFS = [
       [2, "Move", "Gift of the deep", "Gain a free warship"],
       [1, "Move", "Root Bridge", "One group of land units may cross one sea space to an adjacent land space this turn"],
       [1, "Combat", "Tsunami", "Deal 1 hit against all enemy spaces adjacent to your controlled sea spaces"],
-      [2, "Reinforce", "Sinkhole", "Place a hidden trap that deals 2 hits when triggered"],
+      [2, "Recruit", "Sinkhole", "Place a hidden trap that deals 2 hits when triggered"],
       [
         2,
-        "Reinforce",
+        "Recruit",
         "Brambles",
         "Place a hidden trap that stops enemy units from moving for the rest of the turn when triggered",
       ],
       [
         2,
-        "Reinforce",
+        "Recruit",
         "Ambush",
         "Place a hidden Trap that allows you to buy up to 5 units a round at it. (any units you buy at it remain hidden) When it\u2019s triggered reveal all units in that space",
       ],
@@ -3719,7 +3720,7 @@ var BDEFS = [
     ],
     momentum: [
       [2, "Move", "Sprint", "All allied units gain +1 to their move score"],
-      [1, "Move", "Reflexes", "Give an allied group alert until the end of the turn"],
+      [1, "Move", "Blink", "All your units teleport to their move destination this turn"],
       [
         1,
         "Any",
@@ -3728,16 +3729,15 @@ var BDEFS = [
       ],
       [1, "Move", "Clean break", "One group can move through enemy-held spaces without stopping this turn"],
       [1, "Combat", "Rapid Retreat", "Automatically succeed your next retreat roll"],
-      [1, "Combat", "Reposition", "One group may move 1 space after combat (not into combat)"],
+      [3, "Any", "Strafe", "Pick a space and choose some of your units there. They move to an adjacent space, even out of or into a battle"],
       [1, "Any", "Preemptive strike", "A group gains first strike until the end of the turn"],
       [1, "Any", "Flanking maneuvers", "A group gains arcane sight until the end of the turn"],
-      [1, "Reinforce", "Rapid deployment", "Ignore castle placement limit until the end of the round"],
-      [1, "Reinforce", "Fresh legs", "Units you bought this turn can move 1 space"],
-      [1, "Income", "Taxes", "Gain 1g for each space you captured this turn (max 10g)"],
+      [1, "Recruit", "Rapid deployment", "Place bought units anywhere in your homeland this turn"],
+      [1, "Income", "Taxes", "Gain 1g for each space you captured this turn (max 20g)"],
       [1, "Any", "Onslaught", "One group gains run amok until the end of the turn"],
       [3, "Any", "Forced march", "One unit gets to move again, in any phase"],
       [1, "Any", "Evasive maneuvers", "Your units can only be hit on 7+ for one combat round"],
-      [3, "Any", "Change of plans", "Draw 2 cards. Discard 1 card"],
+      [2, "Any", "Change of plans", "Draw 2 cards. Discard 1 card"],
     ],
     fate: [
       [1, "Any", "Reroll", "Discard your hand. Draw cards equal to the cards discarded"],
@@ -3773,30 +3773,30 @@ var BDEFS = [
       [1, "Combat", "Blight", "Choose an enemy group: durable units don't heal this turn"],
       [
         2,
-        "Reinforce",
+        "Recruit",
         "Noxious gas",
         "Place a hidden trap that, when triggered, marks the space for 3 turns. Enemy units that move through the marked space have their move score reduced by 1",
       ],
       [
         2,
-        "Reinforce",
+        "Recruit",
         "Miasma",
         "Place a hidden trap that, when triggered, marks the space for 3 turns. Enemy units that move through the marked space have -1 to their next attack roll",
       ],
       [
         2,
-        "Reinforce",
+        "Recruit",
         "Zombie horde",
         "Place 5 free Foot Soldiers on a space where an enemy unit was destroyed this turn",
       ],
       [
         1,
-        "Reinforce",
+        "Recruit",
         "Reanimate",
         "Return up to 5 units that were destroyed this turn to a castle with their max hp set to 1",
       ],
-      [1, "Reinforce", "Poisoned wells", "One opponent\u2019s newly placed units this turn can\u2019t move next turn."],
-      [1, "Reinforce", "Famine", "All players income is set to 0 for this turn"],
+      [1, "Recruit", "Poisoned wells", "One opponent\u2019s newly placed units this turn can\u2019t move next turn."],
+      [1, "Recruit", "Famine", "All players income is set to 0 for this turn"],
       [1, "Income", "Cannibalise", "Gain 1g for each friendly unit that died this turn"],
       [1, "Income", "Restoring Decay", "Gain gold equal to income lost to wither (max 10g)"],
       [2, "Any", "Mounting dread", "Move Wither to the top of your deck and draw 2 cards"],

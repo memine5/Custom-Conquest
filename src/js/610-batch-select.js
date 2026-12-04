@@ -76,7 +76,7 @@ function batchCtl() {
       if (h) {
         h.innerHTML = "";
         var ph = PH[G.ph];
-        if (ph === "Reinforce" || ph === "Setup") {
+        if (ph === "Recruit" || ph === "Setup") {
           var row = mk("div", null, "batchrow");
           row.appendChild(mk("span", "Buy", "hint2"));
           row.appendChild(batchCtl());

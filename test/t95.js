@@ -16,8 +16,8 @@ ok(pn('tre').contains(d.getElementById('lt-gold'))&&pn('tre').contains(d.getElem
 ok(['lt-eh','lt-th','lt-ed','lt-td','lt-so','lt-bf'].every(i=>pn('crd').contains(d.getElementById(i)))&&!pn('crd').contains(d.getElementById('lt-gold')),'the card options are in the Cards tab');
 const btn=d.getElementById('rp-open');ok(/default rules/.test(btn.textContent),'button says default rules: '+btn.textContent);
 btn.click();ok(!ov.hidden,'the button opens the panel');
-const cb=d.getElementById('ls-cu1');cb.checked=true;cb.dispatchEvent(new w.Event('change'));
-ok(D().NET.lobby.set.cu1===true&&/1 change/.test(d.getElementById('rp-open').textContent)&&ov.querySelector('[data-rp=cu]').classList.contains('rpdot'),'switching a catch-up option on is saved, counted and marks the tab: '+d.getElementById('rp-open').textContent);
+const cb=d.getElementById('ls-cu2');cb.checked=true;cb.dispatchEvent(new w.Event('change'));
+ok(D().NET.lobby.set.cu2===true&&/1 change/.test(d.getElementById('rp-open').textContent)&&ov.querySelector('[data-rp=cu]').classList.contains('rpdot'),'switching a catch-up option on is saved, counted and marks the tab: '+d.getElementById('rp-open').textContent);
 d.getElementById('rp-x').click();ok(ov.hidden,'closing works');
 // scaling
 const s=I().cuScale;ok(s(0.05,5)===0&&s(0.1,5)===1&&s(0.3,5)===5&&s(0.5,5)===5&&s(0.2,5)===3,'scaling: 0 under 10%, 1 at 10%, full at 30%: '+[s(.05,5),s(.1,5),s(.2,5),s(.3,5)]);

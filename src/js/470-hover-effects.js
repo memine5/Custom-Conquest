@@ -11,7 +11,6 @@ function unitFxList(u, noBadges) {
     )
       o.push([ic, n, t]);
   }
-  if (u.alertT === T) A("👁️", "Reflexes", "Alert this turn");
   if (u.cb === T) A("💨", "Clean break", "Can move through enemy-held spaces this turn");
   if (u.amokT === T) A("💢", "Momentum", "Run amok this turn");
   if (u.el && u.def === "archmage" && SCHOOLS[u.el]) A(SCHOOLS[u.el].i, SCHOOLS[u.el].n, SCHOOLS[u.el].t);
@@ -82,7 +81,7 @@ function kingFxList(k) {
         ? "Moving first: others wait until you end your move"
         : "You move first in " + (f.bt.t === G.turn ? "this" : "next") + " turn\u2019s Move phase",
     );
-  if (f.rd && f.rd[k] === T) A("🚩", "Rapid deployment", "No castle placement limit this turn");
+  if (f.rd && f.rd[k] === T) A("🚩", "Rapid deployment", "Bought units can be placed anywhere in your homeland this turn");
   if (f.fresh && f.fresh[k] > 0)
     A(
       "🩸",

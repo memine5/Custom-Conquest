@@ -8,30 +8,30 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 
 | Module | Lines | What it is | Wraps |
 |---|---|---|---|
-| `110-core.js` | 4310 | Core: map generation, units, combat, phases, networking, render, menus |  |
+| `110-core.js` | 4319 | Core: map generation, units, combat, phases, networking, render, menus |  |
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 220 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 263 | Movement glide | glideFor |
-| `150-battle-camera.js` | 4137 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 4171 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 435 | Win conditions |  |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
 | `190-starting-army.js` | 224 | Starting army |  |
 | `200-sandbox.js` | 3855 | Testing sandbox | render |
 | `210-treasure-deck.js` | 534 | Treasure deck |  |
-| `220-blood-deck.js` | 448 | Blood deck effects |  |
+| `220-blood-deck.js` | 455 | Blood deck effects |  |
 | `230-greed-deck.js` | 614 | Greed deck effects |  |
-| `240-momentum-deck.js` | 533 | Momentum deck effects |  |
+| `240-momentum-deck.js` | 558 | Momentum deck effects |  |
 | `250-nature-deck-traps.js` | 623 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 488 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 306 | Premonition window |  |
-| `280-plague-deck.js` | 2405 | Plague deck effects |  |
+| `280-plague-deck.js` | 2460 | Plague deck effects |  |
 | `290-visual-polish-diff.js` | 657 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
 | `320-opening-overview.js` | 206 | Opening overview: kingdoms, decks and rules |  |
 | `330-battle-summary-retreat.js` | 196 | Battle summary card and retreat popup |  |
-| `340-flavour-quotes.js` | 635 | Flavour: card quotes, wording fixes, deck effects |  |
+| `340-flavour-quotes.js` | 634 | Flavour: card quotes, wording fixes, deck effects |  |
 | `350-card-effects-r2.js` | 503 | Card-specific effects (round 2) |  |
 | `360-codex-previews.js` | 617 | Codex: animated previews of cards with unique animations |  |
 | `370-blood-deck-r3.js` | 681 | Blood deck effects (round 3) |  |
@@ -41,9 +41,9 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `420-nature-misc-r3.js` | 737 | Nature & misc effects (round 3) |  |
 | `430-momentum-fate-plague-fx.js` | 569 | momentum / fate / plague card effects |  |
 | `440-lasting-effects.js` | 998 | lasting effects: visuals persist until the effect ends |  |
-| `450-previews-mfp.js` | 698 | previews: momentum / fate / plague |  |
+| `450-previews-mfp.js` | 675 | previews: momentum / fate / plague |  |
 | `460-map-anims-draw-style.js` | 503 | card-draw style map animations: change of plans, reroll, mounting dread |  |
-| `470-hover-effects.js` | 212 | hover: show temporary effects on units and kingdoms |  |
+| `470-hover-effects.js` | 211 | hover: show temporary effects on units and kingdoms |  |
 | `480-card-cut-in-camera.js` | 1199 | card "cut-in" camera: split-screen close-ups of the affected spaces | pfxTop, polLayer |
 | `490-discard-anims.js` | 1396 | discard animations (per deck) | renderHandBar |
 | `500-draw-anims.js` | 934 | Per-deck draw animations |  |
@@ -64,7 +64,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `650-no-target-cards.js` | 14 | cards with no valid targets can't be started |  |
 | `660-dungeon-reward-float.js` | 88 | dungeon reward float | render |
 | `670-run-amok.js` | 282 | Run amok: chosen destination, battle starts at once | commit, applyIntent, select, tokClick, render |
-| `680-step-moves-traps.js` | 182 | moves step through every space: traps, storm surge and stops on the route trigger in order | doMove |
+| `680-step-moves-traps.js` | 183 | moves step through every space: traps, storm surge and stops on the route trigger in order | doMove |
 | `690-trap-wait-tokens.js` | 44 | trap effects wait for moving tokens to arrive | watchBattles |
 | `700-combat-prep-strike.js` | 457 | Combat split into Plan and Strike (internally G.cs | applyIntent, render, nextPhase, commit, phaseIdle, nextLabel |
 | `710-path-preview.js` | 242 | movement path preview while dragging, and a fading trail for every move | dragMove, dragEnd, startGlides |
@@ -84,20 +84,22 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 325 | Changelog tab in the Codex | helpShow |
-| `890-rules-panel.js` | 283 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
-| `896-card-wording.js` | 175 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
-| `895-catchup.js` | 158 | Catch-up mechanics (lobby: Customise rules > Catch-up). All optional, all off by default. | drawPhase, dealHit, settle |
+| `810-changelog.js` | 341 | Changelog tab in the Codex | helpShow |
+| `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
+| `896-card-wording.js` | 174 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
+| `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
 | `897-bug-fixes.js` | 147 | Bug fixes layered on top of the main game (see docs/KNOWN-ISSUES.md) | dealHit, applyIntent, doMove, settle, fightRound0 |
 | `898-more-changes.js` | 146 | Remember the player name on this device | renderHandBar |
 | `899-archmage.js` | 226 | The Archmage: Attune (a school chosen in each Income phase, lasting until the next Income phase) | applyIntent, dealHit, kw, incomeBase, drawPhase, pickBar, mvOf |
 | `900-anim-reliability.js` | 89 | Animation reliability: forget old animation memory on a new game / join, never stay "busy" forever | newGame, importMap, commit, render, runAnims |
 | `901-hidden-popup.js` | 32 | Hidden-reason popup: a short text popup (like the artifact one) when a secret reason stops something |  |
 | `902-damage-inset.js` | 85 | Damage inset: damage outside combat (cards, Storm surge, traps) plays in a small cut-out camera in the top right corner, with a title and a line about what happened. The main camera stays where it is. It sits over the map, not the side tab. | viewBox4 |
-| `903-lockin-concede-spectate.js` | 324 | Auto lock-in, conceding, and spectators | humanSeats, fogged, applyIntent, nextPhase, snapshot, broadcast, netMapAll, perform, guestMsg, render |
+| `903-lockin-concede-spectate.js` | 408 | Auto lock-in, conceding, and spectators | humanSeats, fogged, applyIntent, nextPhase, snapshot, broadcast, netMapAll, perform, guestMsg, render |
 | `904-card-space-pick.js` | 209 | Picking spaces for cards: map picks for groups, banner, dim/pulse, reasons, confirm popup at the space | fxWhyNot, renderFx |
 | `905-battle-arena.js` | 1157 | Battle arena: battles play in a themed box in the middle of the screen instead of zooming the map | showRolls, bash, hitOnly, bashFlushAll, clearRolls, rndBar, blay, rtStart, rfStart, camBattle, rtPop, castleCapAnim, dfxShow, animForget, rwUI, pfxTop, polLayer, drawTokens, pkBar, render, watchBattles |
 | `906-card-popup.js` | 169 | Card choices as a popup next to the space: the unit / option rows of a card move out of the bottom box into a small popup at the space they belong to. Unit cards: click a space with an eligible unit first, then pick from that space's list. Cards without a space (a player, a number) keep the small bottom box. Phones get a bottom sheet. | renderFx |
 | `907-bottom-bars.js` | 14 | Bottom bar: the battle summary slides up from the top edge of the hand, over the map. It is an overlay, so the map never changes size. |  |
 | `908-ward-clouds.js` | 24 | Ward of Clouds (Treasure): in a space with your Storm Elementals, your units ignore the first hit of the turn, plus one more for each extra Storm Elemental. Counted per space and owner, reset every turn. | dealHit |
+| `909-misdirect-tag.js` | 30 | Misdirection: the misdirected enemy group is tagged in the arena so everyone can see who is affected | arTok |
+| `910-pile-view.js` | 76 | Hand bar tabs: Hand / Discard / Deck. The piles are shown in alphabetical order, so the deck order is never leaked | renderHandBar |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

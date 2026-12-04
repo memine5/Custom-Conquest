@@ -5,7 +5,7 @@ const w=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToB
 const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
 setTimeout(()=>{try{
 const cards=w.RealmCards.get().cards;
-ok(cards.length>=152,'all built-in cards present: '+cards.length);
+ok(cards.length>=151,'all built-in cards present: '+cards.length);
 const bad=(re,why)=>{const l=cards.filter(c=>re.test(c.text)).map(c=>c.id+': '+c.text.slice(0,70));ok(!l.length,why+(l.length?' -> '+l.slice(0,4).join(' | '):''))};
 bad(/[^.)]$/,'every card text ends with a full stop (or a closing bracket after one)');
 bad(/\.\)$/,'text does not end with a stray ")"');

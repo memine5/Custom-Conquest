@@ -34,7 +34,7 @@ function artPopup() {
   p.setAttribute("role", "status");
   p.appendChild(mk("div", "✨", "apic"));
   p.appendChild(mk("b", "Artifact found!"));
-  p.appendChild(mk("small", "Your heroes brought back an artifact. Promote a unit to an elite with it in the Reinforce phase."));
+  p.appendChild(mk("small", "Your heroes brought back an artifact. Promote a unit to an elite with it in the Recruit phase."));
   if (!reduceMo())
     for (var i = 0; i < 18; i++) {
       var s = document.createElement("i");

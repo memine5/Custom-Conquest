@@ -99,8 +99,9 @@ function rpCounts() {
       return S[k] != null && +S[k] !== dflt[k];
     }).length +
     (S.bf === false ? 1 : 0);
+  var CU0 = (defaultLobby().set || {});
   c.cu = CUSET.filter(function (o) {
-    return !!S[o.k];
+    return !!S[o.k] !== !!CU0[o.k];
   }).length;
   return c;
 }

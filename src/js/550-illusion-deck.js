@@ -33,7 +33,7 @@ BC.illusion = [
   ],
   [
     1,
-    "Reinforce",
+    "Recruit",
     "Sleight of Hand",
     "Played in secret: each of the next 5 units you buy is hidden, and an illusory copy of it appears in its place. Each hidden unit is revealed in a puff of smoke when its copy vanishes",
   ],

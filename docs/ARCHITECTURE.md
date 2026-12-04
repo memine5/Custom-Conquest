@@ -10,7 +10,7 @@ Source lives in `src/` as parts; `scripts/assemble.js` joins them (per `src/mani
 Wrapped so far include: render, commit, snapshot, applyIntent, nextPhase, doMove, moveTo, startBattles, watchBattles, pickBar, drawTokens. Order of definition = order of wrapping, so a later wrapper sees the earlier wrapper's behaviour.
 
 ## Turn structure
-`PH=["Setup","Draw","Move","Combat","Conquest","Reinforce","Income"]`. Simultaneous: each player locks in (`G.ready[seat]`); `checkReady` advances when all (human) seats are ready. Phases nobody can act in are auto-skipped. Sandbox mode (`G.sandbox`) removes costs/limits and shows a phase selector (hidden in normal games).
+`PH=["Setup","Draw","Move","Combat","Conquest","Recruit","Income"]`. Simultaneous: each player locks in (`G.ready[seat]`); `checkReady` advances when all (human) seats are ready. Phases nobody can act in are auto-skipped. Sandbox mode (`G.sandbox`) removes costs/limits and shows a phase selector (hidden in normal games).
 
 ### Combat = Prep + Strike
 `G.cs` is `"prep" | "strike" | null` (`csOn()`), `G.csT` a timer, `G.csn` counter.

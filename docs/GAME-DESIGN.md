@@ -3,7 +3,7 @@
 Source of truth: Mitch's rules PDFs ("Custom Conquest", keyword glossary, event card list, treasure card list). If the code and the PDFs disagree, ask Mitch.
 
 ## Core rules
-- Simultaneous turns; phases Draw → Move → Combat → Conquest → Reinforce → Income. 20 starting gold. 9 base units + 9 elites (promotion, abilities). Each unit has name, HP, cost, move score, damage, keywords, its own icon; identical units in a space are stacked as icon + count (e.g. horse ×10), with 1x/10x/100x batch selection.
+- Simultaneous turns; phases Draw → Move → Combat → Conquest → Recruit → Income. 20 starting gold. 9 base units + 9 elites (promotion, abilities). Each unit has name, HP, cost, move score, damage, keywords, its own icon; identical units in a space are stacked as icon + count (e.g. horse ×10), with 1x/10x/100x batch selection.
 - **A hit is a roll of 6 or higher.** A "combat round" = one full attack, first strike through to the press-the-attack/retreat choice. Hydra's triple hits start on the second round. Lich lets the player pick its 2d20 or 5d12.
 - Keywords implemented: Durable, Hero, Sure footed, Seaborne, Transportation, Flying, Strength in numbers, Training, Alert, First strike, Arcane sight, Manned guns, Rampage, Run Amok, Powerful attack, Siege warfare, Battlement, Capsize, Storm surge, Draconic breath, Place pieces, Capturable, Fortress.
 - Income: capture an **entire biome** to get its bonus (numbers shown on the map); every biome unique type/colour, ≥3 zones; each faction starts with its own heartland biome (slightly darker faction colour) and starting income 20. Sea zones belong to no bonus group.

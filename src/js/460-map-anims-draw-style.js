@@ -481,7 +481,7 @@ function pvContract(S, title, shake) {
       });
     }, 1600);
   });
-  ["momentum-reflexes", "momentum-flanking-maneuvers"].forEach(function (id) {
+  ["momentum-flanking-maneuvers"].forEach(function (id) {
     tail(id, 1400, function (S, d) {
       setTimeout(function () {
         if (!S.svg.isConnected) return;

@@ -48,10 +48,20 @@ function battleAt(at) {
 function capCastle(u) {
   return u.ofo !== undefined && u.ofo !== u.owner;
 }
+/* Blood Gate destinations: any space you hold that has no enemy units and is not next to an enemy space */
 function bgCastles(k) {
   var s = [];
-  G.units.forEach(function (u) {
-    if (!u.dead && u.owner === k && u.def === "castle" && !capCastle(u) && s.indexOf(u.at) < 0) s.push(u.at);
+  cells.forEach(function (c, n) {
+    if (c.sea || c.dungeon || !ownC(c, k)) return;
+    var enemyAt = function (w) {
+      var z = cells[w];
+      if (z.owner && z.owner !== 9 && foe(z.owner, k)) return true;
+      return G.units.some(function (u) {
+        return u.at === w && !u.dead && !u.cd && u.owner !== 9 && foe(u.owner, k);
+      });
+    };
+    if (enemyAt(n) || c.nb.some(enemyAt)) return;
+    s.push(n);
   });
   return s;
 }
@@ -213,12 +223,8 @@ var FX = {
     var e = needFoot(k, p, 1);
     if (e) return e;
     if (bgCastles(k).indexOf(+p.to) < 0)
-      return G.units.some(function (u) {
-        return u.at === +p.to && u.def === "castle" && u.owner === k && capCastle(u);
-      })
-        ? "A Blood Gate can’t open into a captured castle."
-        : "Pick one of your castles.";
-    if (+p.to === +p.at) return "Pick a different castle.";
+      return "Pick one of your spaces that isn\u2019t next to an enemy space.";
+    if (+p.to === +p.at) return "Pick a different space.";
     var at = +p.at,
       gone = getFoot(k, at, 1)[0];
     var grp = G.units.filter(function (u) {
@@ -237,6 +243,7 @@ var FX = {
     grp.forEach(function (u) {
       u.at = +p.to;
       u.on = 0;
+      u.left = 0;
     });
     purge();
     log(

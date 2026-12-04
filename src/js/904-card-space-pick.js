@@ -23,7 +23,7 @@ var FXTIPAT = -1;
     if (kind === "tat") return "A trap can’t be placed here.";
     if (kind === "il_bg") return "There is no group here that you can see.";
     if (kind === "il_eg") return "There is no enemy group in a battle here.";
-    if (kind === "il_grp" || kind === "st_grp" || kind === "fo_grp" || kind === "gat" || kind === "rat" || kind === "s_grp")
+    if (kind === "il_grp" || kind === "st_grp" || kind === "fo_grp" || kind === "gat" || kind === "rat" || kind === "sto" || kind === "s_grp")
       return "You have no group here that this card can use.";
     if (kind === "eat" || kind === "eat2" || kind === "uat") return "There is no enemy group here that this card can target.";
     if (kind === "fo_dun" || kind === "dun") return "Choice: a dungeon.";

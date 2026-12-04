@@ -1,4 +1,4 @@
-/* ===== Catch-up mechanics (lobby: Customise rules > Catch-up). All optional, all off by default. ===== */
+/* ===== Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. ===== */
 /* standing = the same score the capital art uses; "behind" = 10%+ under the players' average, "leader" = 10%+ over it.
    Every bonus is 1 at a 10% gap and reaches its full value at a 30% gap. */
 function cuOn(key) {
@@ -47,6 +47,22 @@ function cuIncome(S, k) {
   if (b > 0) log(F[k].name + " is behind and collects " + b + "g of catch-up income.");
   return b;
 }
+/* the catch-up bonuses a kingdom has right now, for the Players card */
+function cuLine(k) {
+  if (!G || G.sandbox || !G.catchup) return "";
+  var S = cuSnap(),
+    out = [],
+    g = cuBehind(S, k);
+  if (g) {
+    if (cuOn("cu1")) out.push("+" + cuScale(g, G.catchup.cu1n || 5) + "g income");
+    if (cuOn("cu2")) out.push((G.catchup.cu2n || 1) + " extra draw" + ((G.catchup.cu2n || 1) === 1 ? "" : "s"));
+    if (cuOn("cu3")) out.push("home defence up to " + cuScale(g, G.catchup.cu3n || 5) + "g");
+    return out.length ? "Underdog: " + out.join(", ") : "";
+  }
+  var ld = cuLeader(S);
+  if (ld && ld.k === k && cuOn("cu4")) return "Leader: bounty " + cuScale(ld.lead, G.catchup.cu4n || 10) + "g";
+  return "";
+}
 /* extra draws for a kingdom that is behind */
 (function () {
   var dp = drawPhase;
@@ -61,7 +77,8 @@ function cuIncome(S, k) {
       var d = deckById(C.deck[k]),
         noEv = !d || d.kind === "none",
         got = 0;
-      for (var i = 0; i < n; i++) {
+      /* No deck players draw only the base Treasure count: no catch-up extras */
+      for (var i = 0; i < n && !noEv; i++) {
         if (!noEv && C.hand[k].length < hmax(k)) {
           if (drawFor(k, 1)) got++;
         } else if (!G.noCards && !G.dtreas) {

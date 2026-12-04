@@ -554,7 +554,7 @@ function mfsSpecial(fx) {
         vibrate(a1, fx.k);
       }, 250);
   }
-  if (cid === "momentum-reflexes" || cid === "momentum-flanking-maneuvers") {
+  if (cid === "momentum-flanking-maneuvers") {
     var a2 = +q.gat;
     if (cells[a2] && !fogged(a2)) {
       var c2 = grpCenter(a2, fx.k);

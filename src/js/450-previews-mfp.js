@@ -90,7 +90,7 @@
     },
     cap2: "Your units dash out of the battle with a speed trail.",
   };
-  P["momentum-reposition"] = {
+  P["momentum-strafe"] = {
     cells: ALL,
     cap: "A",
     toks: { B: [["🏹", "2×"]] },
@@ -98,30 +98,7 @@
       trailMove(S, S.tok.B[0], Bc, C, 800, 500);
       return 2800;
     },
-    cap2: "After the fight, your group darts to a new position.",
-  };
-  P["momentum-fresh-legs"] = {
-    cells: ALL,
-    cap: "A",
-    toks: {},
-    run: function (S) {
-      var t = T(S, A, "🗡️", "2×");
-      t.style.transformBox = "fill-box";
-      t.style.transformOrigin = "center";
-      t.animate(
-        [
-          { transform: "scale(0)", opacity: 0 },
-          { transform: "scale(1.2)", opacity: 1, offset: 0.6 },
-          { transform: "scale(1)", opacity: 1 },
-        ],
-        { duration: 500, fill: "backwards" },
-      );
-      setTimeout(function () {
-        trailMove(S, t, A, Bc, 700, 0);
-      }, 900);
-      return 3000;
-    },
-    cap2: "Freshly bought units sprint out of the castle.",
+    cap2: "Some of your units dart to an adjacent space, even out of a battle.",
   };
   P["momentum-forced-march"] = {
     cells: ALL,

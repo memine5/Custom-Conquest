@@ -126,7 +126,7 @@ var SNB = [],
   VOR = null,
   PTS = null,
   SMAP = null,
-  PH = ["Setup", "Draw", "Move", "Combat", "Conquest", "Reinforce", "Income"];
+  PH = ["Setup", "Draw", "Move", "Combat", "Conquest", "Recruit", "Income"];
 function mb(a) {
   return function () {
     a |= 0;
@@ -2356,7 +2356,7 @@ function reachCore(idm) {
     !aboard &&
     !seaN &&
     sl.every(function (u) {
-      return u.def === "wizard" && tHas(acting, "wiztp");
+      return (u.def === "wizard" && tHas(acting, "wiztp")) || blinkOn(acting);
     })
   ) {
     dist = {};
@@ -2666,6 +2666,9 @@ function hiddenReason(idm, seat) {
     return "watched";
   return "";
 }
+function blinkOn(k) {
+  return !!(G && G.fx && G.fx.bk && G.fx.bk[k] === G.turn);
+}
 function doMove(idm, n, seat, via) {
   HIDPOP = "";
   if (!moveOn()) return "Units move during the Move phase.";
@@ -2752,10 +2755,11 @@ function doMove(idm, n, seat, via) {
   }
   var tpm =
     sl.length &&
-    sl.every(function (u) {
+    ((sl.every(function (u) {
       return u.def === "wizard";
     }) &&
-    !!tHas(seat, "wiztp");
+      !!tHas(seat, "wiztp")) ||
+      blinkOn(seat));
   G.mvseq = (G.mvseq || 0) + 1;
   var route = [from].concat(path.slice().reverse()).concat([n]),
     mvr = { s: G.mvseq, r: tpm ? [from, n] : route, tp: tpm ? 1 : 0 };
@@ -3264,7 +3268,7 @@ function nextPhase() {
     conquest();
     winCheck("conquest");
   }
-  if (p === "Reinforce") {
+  if (p === "Recruit") {
     G.placed = {};
     runAmok();
   }
@@ -3293,7 +3297,7 @@ function nextPhase() {
   strandFix();
   sandGold();
   if (p === "Combat" && G.battles.length) showTab("zone");
-  else if (p === "Move" || p === "Reinforce") showTab("zone");
+  else if (p === "Move" || p === "Recruit") showTab("zone");
   autoSkip();
   render();
   save();
@@ -3331,6 +3335,8 @@ function placeCheck(d, k, z) {
     else if (zc.sea || !ownC(zc, k)) r.err = "Castles go on a land space you own.";
     return r;
   }
+  /* Rapid deployment: bought units go anywhere in your homeland this turn */
+  if (!sea && !zc.sea && G.fx && G.fx.rd && G.fx.rd[k] === G.turn && zc.t === "home" + k && ownC(zc, k)) return r;
   var am = ambushAt(k, z);
   if (am && !sea && !zc.sea) return { err: "", src: null, board: false, amb: am };
   var cand;
@@ -3394,7 +3400,7 @@ function promoteCheck(u, k) {
   var el = eliteFor(u);
   if (!el) return "No elite version of this unit.";
   if (!G.elites) return "Elites are switched off for this game.";
-  if (PH[G.ph] !== "Reinforce") return "Promote units during the Reinforce phase.";
+  if (PH[G.ph] !== "Recruit") return "Promote units during the Recruit phase.";
   if (u.owner !== k) return "Not your unit.";
   if (hasElite(k)) return "You can only have one elite on the board.";
   if (G.gold[k] < RULES.promoGold) return "Needs " + RULES.promoGold + " gold.";
@@ -3421,6 +3427,7 @@ function doPromote(id, k) {
   u.hp = el.hp;
   u.left = el.move;
   log(F[k].name + " promotes a unit to " + el.name + ".");
+  G.annc = { t: allyId(), kind: "elite", a: k, b: 0, el: el.id, at: u.at };
   if (hasKw(el, "the citadel"))
     cells[u.at].nb.forEach(function (w) {
       var z = cells[w];
@@ -3451,7 +3458,7 @@ function doBuy(id, k, z) {
   var d = def(id);
   if (!d) return "Unknown unit.";
   var ph = PH[G.ph];
-  if (ph !== "Reinforce" && ph !== "Setup") return "Buy units in the Setup or Reinforce phase.";
+  if (ph !== "Recruit" && ph !== "Setup") return "Buy units in the Setup or Recruit phase.";
   if (!(z >= 0) || !cells[z]) return "Select a space to place the unit on.";
   if (G.gold[k] < priceFor(d, k)) return F[k].name + " can\u2019t afford a " + d.name + ".";
   var r = placeCheck(d, k, z);
@@ -3568,13 +3575,13 @@ function renderTurn() {
         : "Turn " + G.turn;
   nextLabel();
   var PHH = {
-      Setup: "Buy your starting units under Reinforce.",
+      Setup: "Buy your starting units under Recruit.",
       Draw: "Event cards are drawn. Play any Draw Event cards, then press Next. You can discard Event cards at any time.",
       Move: "Drag a unit token onto a highlighted space to move it. Click a space first to choose how many go.",
       Combat:
         "Plan: play Event cards, reinforce or retreat, then lock in. Strike: every battle plays out combat round by combat round. After each combat round you can retreat or fight on.",
       Conquest: "Spaces holding only your units become yours.",
-      Reinforce: "Select one of your castles and buy units. Promote elites here too.",
+      Recruit: "Select one of your castles and buy units. Promote elites here too.",
       Income: "Gold has been collected. Press Next to start the next turn.",
     },
     phh = document.getElementById("phelp");
@@ -4162,10 +4169,10 @@ function _renderUnits() {
       st.appendChild(inc);
       row.appendChild(st);
     }
-    if (PH[G.ph] === "Reinforce" && u.owner === acting && eliteFor(u)) {
+    if (PH[G.ph] === "Recruit" && u.owner === acting && eliteFor(u)) {
       var el = eliteFor(u),
         err = promoteCheck(u, acting),
-        pb = mk("button", "\u2605 " + el.name);
+        pb = mk("button", "\u2605 " + el.name + " \u00b7 \u2764" + el.hp);
       pb.type = "button";
       pb.disabled = !!err;
       pb.title = err || "Promote for " + RULES.promoGold + " gold and 1 artifact";
@@ -4183,7 +4190,7 @@ function renderBuy() {
     bh = document.getElementById("bhint");
   B.innerHTML = "";
   var ph = PH[G.ph],
-    can = ph === "Reinforce" || ph === "Setup",
+    can = ph === "Recruit" || ph === "Setup",
     bx = document.getElementById("buybox"),
     bk = G.turn + ":" + G.ph;
   if (bx && renderBuy.k !== bk) {
@@ -4202,7 +4209,7 @@ function renderBuy() {
         (oc.length === 1
           ? "Units you buy go straight to your castle at " + cells[oc[0].at].name + "."
           : "Select a castle space, then buy.")
-    : "Units can be bought in the Setup and Reinforce phases." +
+    : "Units can be bought in the Setup and Recruit phases." +
       (window.matchMedia && window.matchMedia("(hover:hover)").matches ? " Hover a unit to see what it does." : "");
   roster()
     .filter(function (d) {
@@ -4217,6 +4224,8 @@ function renderBuy() {
         " " +
         d.name +
         (bq && bq.n > 0 ? " \u00d7" + bq.n : "") +
+        " \u00b7 \u2764" +
+        d.hp +
         " \u00b7 " +
         (bq && bq.n > 0 ? bq.gold : priceFor(d, acting)) +
         "g";

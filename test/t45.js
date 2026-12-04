@@ -42,16 +42,16 @@ G.ph=G.ph;
 D.perform({a:'next'});D.perform({a:'next'});
 ok(G.ph===2||true,'phase '+G.ph);
 // advance to Move
-let guard=0;while(['Setup','Draw','Move','Combat','Conquest','Reinforce','Income'][G.ph]!=='Move'&&guard++<10)D.perform({a:'next'});
+let guard=0;while(['Setup','Draw','Move','Combat','Conquest','Recruit','Income'][G.ph]!=='Move'&&guard++<10)D.perform({a:'next'});
 set(3,{k:'stormslow'});
 // re-trigger move start
-let g2=0;while(['Setup','Draw','Move','Combat','Conquest','Reinforce','Income'][G.ph]!=='Draw'&&g2++<10)D.perform({a:'next'});
+let g2=0;while(['Setup','Draw','Move','Combat','Conquest','Recruit','Income'][G.ph]!=='Draw'&&g2++<10)D.perform({a:'next'});
 set(3,{k:'stormslow'},{k:'sgmv'});
 const st2=G.units.find(u=>u.def==='storm'&&u.owner===3),vic2=G.units.find(u=>u.id===vic.id);
 D.perform({a:'next'});
 ok(vic2.left===1,'enemy adjacent to storm elemental has -1 move '+vic2.left);
 // siege own-space
-G.units=G.units.filter(u=>u.owner===9);let g3=0;while(['Setup','Draw','Move','Combat','Conquest','Reinforce','Income'][G.ph]!=='Draw'&&g3++<10)D.perform({a:'next'});
+G.units=G.units.filter(u=>u.owner===9);let g3=0;while(['Setup','Draw','Move','Combat','Conquest','Recruit','Income'][G.ph]!=='Draw'&&g3++<10)D.perform({a:'next'});
 const own=C.findIndex(c=>c.owner===3&&!c.sea&&!c.dungeon);const sg=mu('siege',3,own);set(3,{k:'sgmv'});D.perform({a:'next'});
 ok(sg.left===3,'siege +1 move in own space '+sg.left);
 // income with region

@@ -9,7 +9,7 @@ BDECKS.push([
 BC.forge = [
   [
     1,
-    "Reinforce",
+    "Recruit",
     "Masterwork Plate",
     "Equip one of your units: its max hp becomes 5 and enemy rolls below 7 can’t hit it. If the unit dies, this card goes to your discard pile",
   ],
@@ -22,19 +22,19 @@ BC.forge = [
   [2, "Draw", "Salvage", "Draw a Treasure card"],
   [
     1,
-    "Reinforce",
+    "Recruit",
     "Berserker Greaves",
     "Equip one of your units (not a castle or Fortification): it gets +2 move score and Run amok",
   ],
   [
     1,
-    "Reinforce",
+    "Recruit",
     "War Standard",
     "Equip one of your units: you and your allies get +1 to attack rolls in battles in its space",
   ],
   [
     1,
-    "Reinforce",
+    "Recruit",
     "Champion’s Crown",
     "Equip one of your units: it becomes a Hero (it can enter dungeons) and you gain +2g income while it lives",
   ],
@@ -46,14 +46,14 @@ BC.forge = [
   ],
   [
     2,
-    "Reinforce",
+    "Recruit",
     "Refit",
     "Move a piece of equipment from one of your units to another of your units in the same or an adjacent space",
   ],
   [1, "Draw", "Master’s Order", "Pay 10g: look at the top 5 Treasure cards and take 1. The rest stay in order"],
   [
     1,
-    "Reinforce",
+    "Recruit",
     "Replica",
     "Copy a piece of equipment from one of your units onto another of your units in the same space. The copy is lost if its unit dies",
   ],
@@ -70,7 +70,7 @@ BC.forge = [
     "Delver’s Anvil",
     "For the rest of the game, each dungeon you clear also gives you a random Equip card as a bonus card (it doesn’t count towards your hand size and is destroyed after use). This card is destroyed when played",
   ],
-  [2, "Reinforce", "Reclaim", "Take a piece of equipment off one of your units and return it to your hand"],
+  [2, "Recruit", "Reclaim", "Take a piece of equipment off one of your units and return it to your hand"],
   [1, "Any", "Prospector’s Claim", "Every dungeon is revealed to you. The next dungeon you clear gives double gold"],
 ];
 BUILTIN_LIB = builtinLib();

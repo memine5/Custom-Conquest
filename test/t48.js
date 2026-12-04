@@ -14,7 +14,7 @@ let D=w.RealmDebug(),G=D.G,C=D.cells;
 ok(G.win&&G.win.m.cap&&G.win.m.dom===50&&G.win.m.koth===5&&G.win.m.turn===3,'win config '+JSON.stringify(G.win&&G.win.m));
 ok(G.win.hill>=0&&!C[G.win.hill].sea,'hill chosen');
 // koth: give hill to 2 and run conquest phases
-const adv=(name)=>{let g=0;const P=['Setup','Draw','Move','Combat','Conquest','Reinforce','Income'];while(P[G.ph]!==name&&g++<12)D.perform({a:'next'})};
+const adv=(name)=>{let g=0;const P=['Setup','Draw','Move','Combat','Conquest','Recruit','Income'];while(P[G.ph]!==name&&g++<12)D.perform({a:'next'})};
 D.perform({a:'next'});
 
 adv('Conquest');D.perform({a:'next'});

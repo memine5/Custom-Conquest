@@ -105,7 +105,7 @@ function fxOpts2(k, kind, id, P, o) {
     ["tat", "sat", "anyat", "rv1", "rv2", "dun", "bpl", "hl", "auid", "xuid", "eat2", "zat", "uat"].indexOf(kind) >= 0
   )
     return fxNatOpts(k, kind, id, P, o);
-  if (["gat", "bbat", "rat", "rto", "muid"].indexOf(kind) >= 0) return fxMoveOpts2(k, kind, P, o, id);
+  if (["gat", "bbat", "rat", "rto", "sto", "muid"].indexOf(kind) >= 0) return fxMoveOpts2(k, kind, P, o, id);
   if (kind === "bmu") {
     G.units.forEach(function (u) {
       if (!bribeOk(k, u) || hidU(u)) return;

@@ -298,6 +298,18 @@ function fxMoveOpts2(k, kind, P, o, id) {
     });
     return true;
   }
+  if (kind === "sto") {
+    var sa = +P.gat,
+      sg = strafeGrp(k, sa, P.smix);
+    if (!sg.length || isNaN(sa)) return true;
+    cells[sa].nb.forEach(function (w) {
+      var z = cells[w];
+      if (z.dungeon && (dClosed(w) || !sg.every(function (u) { return hasKw(def(u.def), "hero"); }))) return;
+      if (!sg.every(function (u) { return u.on || hasKw(def(u.def), "flying") || isSeaU(u) === z.sea; })) return;
+      o.push([w, z.name]);
+    });
+    return true;
+  }
   if (kind === "muid") {
     G.units.forEach(function (u) {
       var d = def(u.def);
@@ -309,6 +321,20 @@ function fxMoveOpts2(k, kind, P, o, id) {
   return false;
 }
 
+function strafeGrp(k, at, mix) {
+  var g = myGrp(k, +at),
+    left = {},
+    out = [];
+  if (!mix || typeof mix !== "object") return g.length ? g : [];
+  for (var id in mix) left[id] = Math.max(0, Math.floor(+mix[id] || 0));
+  g.forEach(function (u) {
+    if (left[u.def] > 0) {
+      left[u.def]--;
+      out.push(u);
+    }
+  });
+  return out;
+}
 function needGrp(k, at) {
   var g = myGrp(k, +at);
   return g.length ? g : null;
@@ -360,16 +386,58 @@ FX["momentum-bullet-time"] = function (k, p) {
   return "";
 };
 FXSPEC["momentum-bullet-time"] = [];
-FX["momentum-reflexes"] = function (k, p) {
-  var g = needGrp(k, p.gat);
-  if (!g) return "Pick a space with your units.";
-  g.forEach(function (u) {
-    u.alertT = G.turn;
-  });
-  log(F[k].name + "’s group at " + cells[+p.gat].name + " gains Alert this turn.");
+FX["momentum-blink"] = function (k, p) {
+  var f = ensureFx();
+  f.bk = f.bk || [0, 0, 0, 0, 0];
+  if (f.bk[k] === G.turn) return "Blink is already active this turn.";
+  f.bk[k] = G.turn;
+  log(F[k].name + "’s units teleport to their move destination this turn.");
   return "";
 };
-FXSPEC["momentum-reflexes"] = ["gat"];
+FXSPEC["momentum-blink"] = [];
+FX["momentum-strafe"] = function (k, p) {
+  var at = +p.gat,
+    to = +p.sto,
+    g = strafeGrp(k, at, p.smix),
+    o = [];
+  if (!myGrp(k, at).length) return "Pick a space with your units.";
+  if (!g.length) return "Choose at least one unit to move.";
+  fxMoveOpts2(k, "sto", { gat: at, smix: p.smix }, o);
+  if (!o.some(function (x) { return x[0] === to; })) return "Those units can’t move to that space.";
+  G.mvseq = (G.mvseq || 0) + 1;
+  var mv = { s: G.mvseq, r: [at, to], tp: 0, spd: 1 };
+  g.forEach(function (u) {
+    u.mv = mv;
+    u.at = to;
+    u.on = 0;
+    u.moved = true;
+    carriedBy(u.id).forEach(function (c) {
+      c.mv = mv;
+      c.at = to;
+      c.moved = true;
+    });
+  });
+  log(F[k].name + " strafes " + g.length + " unit" + (g.length === 1 ? "" : "s") + " to " + cells[to].name + ".");
+  var foes = G.units.some(function (u) {
+    return u.at === to && !u.dead && foe(u.owner, k) && !truced(k, u.owner);
+  });
+  var ph = PH[G.ph];
+  if (foes && (ph === "Combat" || ph === "Conquest" || ph === "Recruit" || ph === "Income")) {
+    G.battles = G.battles || [];
+    var b = G.battles.filter(function (x) {
+      return x.at === to && !x.done;
+    })[0];
+    if (!b) {
+      b = { at: to, sides: [], att: {}, round: 0, done: false, retreating: 0, reinf: 0, log: [], remote: {}, assist: {}, ct: G.turn };
+      G.battles.push(b);
+    }
+    b.att[k] = 1;
+    b.sides = sidesOf(b);
+    b.log.push(F[k].name + " strafes in!");
+  }
+  return "";
+};
+FXSPEC["momentum-strafe"] = ["gat", "smix", "sto"];
 FX["momentum-clean-break"] = function (k, p) {
   var g = needGrp(k, p.gat);
   if (!g) return "Pick a space with your units.";
@@ -389,34 +457,6 @@ FX["momentum-rapid-retreat"] = function (k, p) {
   return "";
 };
 FXSPEC["momentum-rapid-retreat"] = [];
-FX["momentum-reposition"] = function (k, p) {
-  var at = +p.rat,
-    to = +p.rto,
-    g = myGrp(k, at),
-    o = [];
-  if (!g.length) return "Pick a space with your units.";
-  if (battleAt(at)) return "That space still has an unresolved battle.";
-  fxMoveOpts2(k, "rto", { rat: at }, o);
-  if (
-    !o.some(function (x) {
-      return x[0] === to;
-    })
-  )
-    return "That group can’t move to that space.";
-  G.mvseq = (G.mvseq || 0) + 1;
-  var rpm = { s: G.mvseq, r: [at, to], tp: 0, spd: 1 };
-  g.forEach(function (u) {
-    u.mv = rpm;
-    u.at = to;
-    carriedBy(u.id).forEach(function (c) {
-      c.mv = rpm;
-      c.at = to;
-    });
-  });
-  log(F[k].name + " repositions " + g.length + " unit" + (g.length === 1 ? "" : "s") + " to " + cells[to].name + ".");
-  return "";
-};
-FXSPEC["momentum-reposition"] = ["rat", "rto"];
 function battleGroup(k, at, key, txt) {
   var b = battleAt(+at);
   if (!b || b.sides.indexOf(k) < 0) return "Pick a battle you are in.";
@@ -453,29 +493,14 @@ FX["momentum-rapid-deployment"] = function (k, p) {
   var f = ensureFx();
   f.rd = f.rd || [0, 0, 0, 0, 0];
   f.rd[k] = G.turn;
-  log(F[k].name + " ignores castle placement limits this turn.");
+  log(F[k].name + " can place bought units anywhere in their homeland this turn.");
   return "";
 };
 FXSPEC["momentum-rapid-deployment"] = [];
-FX["momentum-fresh-legs"] = function (k, p) {
-  var n = 0;
-  G.units.forEach(function (u) {
-    if (!u.dead && u.owner === k && u.bt === G.turn && def(u.def) && def(u.def).move > 0) {
-      u.fl = G.turn;
-      u.flp = G.ph;
-      u.left = 1;
-      n++;
-    }
-  });
-  if (!n) return "You haven’t bought any units this turn.";
-  log(F[k].name + "’s " + n + " new unit" + (n === 1 ? "" : "s") + " can move 1 space.");
-  return "";
-};
-FXSPEC["momentum-fresh-legs"] = [];
 FX["momentum-taxes"] = function (k, p) {
   var f = ensureFx(),
     n = f.cap && f.cap.t === G.turn ? f.cap.m[k] : 0,
-    g = Math.min(10, n);
+    g = Math.min(20, n);
   if (!n) return "You haven’t captured any spaces this turn.";
   G.gold[k] += g;
   log(F[k].name + " collects " + g + "g in Taxes.");

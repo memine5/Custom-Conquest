@@ -448,6 +448,7 @@ var fxSt = null,
     "bbat",
     "rat",
     "rto",
+    "sto",
     "tat",
     "sat",
     "anyat",
@@ -599,7 +600,7 @@ function fxOptsBase(k, kind, id, P) {
   } else if (kind === "to") {
     (id === "blood-blood-gate" ? bgCastles(k) : myCastleSpaces(k)).forEach(function (a) {
       if (id === "blood-blood-gate" && P && P.at !== undefined && +P.at === a) return;
-      o.push([a, cells[a].name + " (castle)"]);
+      o.push([a, cells[a].name + (id === "blood-blood-gate" ? "" : " (castle)")]);
     });
   } else if (kind === "uid") {
     sacUnits(k).forEach(function (u) {
@@ -714,6 +715,8 @@ function renderFx0() {
     bbat: "Battle space",
     rat: "Group (space)",
     rto: "Move to",
+    sto: "Move to (next to the space)",
+    smix: "Units to move",
     muid: "Unit",
     tat: "Place the trap on",
     sat: "Sea space",
@@ -870,6 +873,54 @@ function renderFx0() {
       box.appendChild(lab);
       return;
     }
+    if (kind === "smix") {
+      var sat0 = fxSt.p.gat,
+        sw = mk("div");
+      if (sat0 === undefined || sat0 === "") {
+        sw.appendChild(mk("span", "Pick the space first.", "hint"));
+      } else {
+        var sg0 = myGrp(k, +sat0),
+          sc = {},
+          sn = [];
+        sg0.forEach(function (u) {
+          if (!sc[u.def]) {
+            sc[u.def] = 0;
+            sn.push(u.def);
+          }
+          sc[u.def]++;
+        });
+        if (!fxSt.p.smix || fxSt.p.smixAt !== sat0) {
+          fxSt.p.smix = {};
+          sn.forEach(function (id) {
+            fxSt.p.smix[id] = sc[id];
+          });
+          fxSt.p.smixAt = sat0;
+        }
+        sn.forEach(function (id) {
+          var rw = mk("div");
+          rw.style.cssText = "display:flex;align-items:center;gap:8px;margin:3px 0";
+          var nm = mk("span", def(id).name);
+          nm.style.flex = "1";
+          var ni = document.createElement("input");
+          ni.type = "number";
+          ni.min = 0;
+          ni.max = sc[id];
+          ni.style.width = "64px";
+          ni.value = fxSt.p.smix[id] || 0;
+          ni.setAttribute("aria-label", "How many " + def(id).name + " move");
+          ni.addEventListener("input", function () {
+            fxSt.p.smix[id] = Math.max(0, Math.min(sc[id], Math.floor(+ni.value || 0)));
+          });
+          rw.appendChild(nm);
+          rw.appendChild(mk("span", "of " + sc[id]));
+          rw.appendChild(ni);
+          sw.appendChild(rw);
+        });
+      }
+      lab.appendChild(sw);
+      box.appendChild(lab);
+      return;
+    }
     if (kind === "mix") {
       if (!fxSt.p.mix) fxSt.p.mix = {};
       var mw = mk("div"),
@@ -985,7 +1036,7 @@ function renderFx0() {
     }
     var unch = spec.filter(function (q) {
       return (
-        SPACEK.indexOf(q) < 0 && !isUK(q) && ["n", "mix", "bmu", "tkn"].indexOf(q) < 0 && fxSt.p[q] === "" && fxOpts(k, q, fxSt.id, fxSt.p).length > 1
+        SPACEK.indexOf(q) < 0 && !isUK(q) && ["n", "mix", "smix", "bmu", "tkn"].indexOf(q) < 0 && fxSt.p[q] === "" && fxOpts(k, q, fxSt.id, fxSt.p).length > 1
       );
     })[0];
     if (unch) {
@@ -1304,6 +1355,10 @@ function renderPlayers() {
         "hint",
       ),
     );
+    try {
+      var cl = cuLine(q);
+      if (cl) box.appendChild(mk("div", cl, "hint culine"));
+    } catch (e) {}
     if (!G.noCards && G.sandbox) {
       var ch = mk("div", null);
       ch.style.margin = "4px 0";

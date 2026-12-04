@@ -437,7 +437,7 @@ function polRender() {
   var pk = G.ph + "|" + G.turn;
   if (POL.ph !== null && POL.ph !== pk && on && !sbFree() && !(G.win && G.win.over)) {
     var nm = PH[G.ph] || "",
-      ico = { Draw: "🂠", Move: "🐎", Combat: "⚔️", Conquest: "🚩", Reinforce: "🏰", Income: "💰" }[nm] || "";
+      ico = { Draw: "🂠", Move: "🐎", Combat: "⚔️", Conquest: "🚩", Recruit: "🏰", Income: "💰" }[nm] || "";
     /* the step inside the phase (Move: Plan or Go, Combat: Plan or Strike) is set a moment after the phase changes, so look it up then */
     setTimeout(function () {
       try {

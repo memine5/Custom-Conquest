@@ -20,5 +20,4 @@ e.at=C[X].nb.find(n=>!C[n].sea);H();ok(!hu.hid,'adjacent enemy reveals');
 const a=mu('foot',3,X,{hid:true,hidx:1});H();ok(a.hid,'ambush unit stays hidden next to enemy');
 const ph=mu('foot',3,X,{ph:1});const s=mu('foot',3,X,{hid:true,ilc:ph.id});H();ok(s.hid,'linked unit ignores adjacency while copy lives');
 ph.dead=true;H();ok(!s.hid&&(G.ilpf||[]).some(p=>p.at===X),'linked unit revealed with puff when copy dies');
-{const FX=w.RealmIllusion().FX;const Y=free.find(n=>n!==X&&!C[X].nb.includes(n));const cs=mu('castle',3,Y,{ofo:2});mu('foot',3,X);mu('foot',3,X);const r=FX['blood-blood-gate'](3,{at:X,to:Y});ok(/captured/.test(r),'blood gate refuses captured castle: '+r);cs.ofo=3;const r2=FX['blood-blood-gate'](3,{at:X,to:Y});ok(r2==='','blood gate works on own castle: '+r2);}
 console.log('fails',fails,errs.join(';'));process.exit(fails?1:0)})();

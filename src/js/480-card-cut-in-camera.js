@@ -1049,7 +1049,7 @@ function btFreeze() {
     },
     cap2: "A sparkle marks your group: it strikes first in the next combat round.",
   };
-  P["momentum-reflexes"] = {
+  P["momentum-blink"] = {
     cells: ALL,
     cap: "A",
     toks: { B: [["🛡️", "3×"]] },
@@ -1085,7 +1085,7 @@ function btFreeze() {
       });
       return 3000;
     },
-    cap2: "A gust of wind sweeps through and marks your group: it’s on alert this turn.",
+    cap2: "A gust of wind sweeps through: your units will teleport to their move destination this turn.",
   };
 
   P["fate-future-sight"].cap2 = "From now on every Event card you draw is chosen: look at the top 3 of your deck, keep 1 and shuffle the rest back.";

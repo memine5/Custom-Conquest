@@ -209,7 +209,7 @@
       2,
       1,
       [
-        "D15",
+        "D10",
         "Sure footed",
         ["Grit", "Rolls +1d6 for each enemy unit and can only be hit on 7+."],
         [

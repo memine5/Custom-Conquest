@@ -55,7 +55,7 @@ function phaseIdle() {
     return !(G.battles || []).some(function (b) {
       return !xDone(b) || b.rs;
     });
-  if (ph === "Reinforce")
+  if (ph === "Recruit")
     return (
       !canBuyAny() &&
       !G.units.some(function (u) {

@@ -1,6 +1,6 @@
 // The move slide animation runs: plain move, multi-space move, mixed stack, and right after the Plan step with a plan on the destination.
 const {setup,nextPh,toPh}=require('./harness');(async()=>{const S=await setup();const {H,Gp}=S;let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
-await toPh(S,'Reinforce');
+await toPh(S,'Recruit');
 await H.evaluate(()=>{const D=window.RealmDebug(),G=D.G;const mc=window.RealmCards.get().cards.find(c=>c.phase==='Move');G.cards.hand[1]=[mc.id];G.msT=0});
 for(let i=0;i<4;i++){const p=await H.evaluate(()=>window.RealmSim().PH[window.RealmDebug().G.ph]);if(p==='Move')break;await nextPh(S,1)}
 const info=await H.evaluate(()=>{const D=window.RealmDebug(),G=D.G,cells=D.cells;

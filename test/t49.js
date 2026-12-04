@@ -11,7 +11,7 @@ for(let __i=0;__i<4;__i++)w.document.querySelectorAll('#lobby .rdy').forEach(b=>
 const D=w.RealmDebug(),G=D.G,C=D.cells,R=D.regs;
 ok(G.win.hill>=0&&!C[G.win.hill].sea,'hill space');
 
-const P=['Setup','Draw','Move','Combat','Conquest','Reinforce','Income'];
+const P=['Setup','Draw','Move','Combat','Conquest','Recruit','Income'];
 const conquest=()=>{let g=0;while(P[G.ph]!=='Draw'&&g++<12)D.perform({a:'next'});while(P[G.ph]!=='Conquest'&&g++<20)D.perform({a:'next'});};
 D.perform({a:'next'});
 const set=o=>{G.units=G.units.filter(u=>u.def==='castle'||u.owner===9);C[G.win.hill].owner=o};

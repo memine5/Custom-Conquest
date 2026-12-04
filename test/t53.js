@@ -1,7 +1,7 @@
 const {JSDOM}=require('jsdom');const fs=require('fs');
 let h=require('./lib').html(process.argv[2]);
 let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
-const P=['Setup','Draw','Move','Combat','Conquest','Reinforce','Income'];
+const P=['Setup','Draw','Move','Combat','Conquest','Recruit','Income'];
 async function boot(f){const w=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true}).window;await new Promise(r=>setTimeout(r,150));
 const errs=[];w.addEventListener('error',e=>errs.push(e.message));w.document.getElementById('m-local').click();{const e=w.document.getElementById('la-fighter');e.value=0;e.dispatchEvent(new w.Event('change'))}if(f)f(w);w.document.querySelectorAll('#lobby .rdy').forEach(function(b){if(!b.hidden&&b.getAttribute('aria-pressed')!=='true')b.click()});w.document.getElementById('l-start').click();return{w,errs,D:w.RealmDebug()}}
 (async()=>{
@@ -10,7 +10,7 @@ ok(w.document.getElementById('ls-autoskip').checked,'skip idle phases on by defa
 ok(w.document.getElementById('cd-draw').parentNode.hidden,'manual draw button hidden');
 // no movers at start: Setup -> straight to Reinforce
 D.perform({a:'next'});
-ok(P[G.ph]==='Reinforce','idle Draw/Move/Combat/Conquest skipped, stops at Reinforce: '+P[G.ph]);
+ok(P[G.ph]==='Recruit','idle Draw/Move/Combat/Conquest skipped, stops at Reinforce: '+P[G.ph]);
 ok(D.G.tr&&[1,2,3,4].every(k=>G.tr.hand[k].length===1),'treasure still drawn during skipped Draw phase');
 const hb=w.document.getElementById('handbar');ok(!hb.hidden&&hb.querySelectorAll('.hcard.tre').length===1,'hand bar shows treasure');
 // buy a unit -> next turn should stop at Move

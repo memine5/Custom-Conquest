@@ -106,6 +106,54 @@ function doConcede(k) {
   checkReady();
   return "";
 }
+/* ---- vote to end the game early: every kingdom still playing (human) has to agree; the leader on spaces then gold is the winner ---- */
+function voters() {
+  return humanSeats().filter(function (k) {
+    return !isOff(k);
+  });
+}
+function endVoteCheck() {
+  if (!G || !G.endVote || (G.win && G.win.over)) return;
+  var vs = voters();
+  if (!vs.length) return;
+  if (
+    !vs.every(function (k) {
+      return G.endVote[k];
+    })
+  )
+    return;
+  if (!G.win) G.win = { m: {}, over: null };
+  var ks = actSeats(),
+    sc = ks
+      .map(function (k) {
+        return {
+          k: k,
+          n: cells.filter(function (c) {
+            return ownC(c, k) && !c.sea;
+          }).length,
+          g: G.gold[k],
+        };
+      })
+      .sort(function (a, b) {
+        return b.n - a.n || b.g - a.g;
+      });
+  winEnd(sc[0].k, "most spaces when everyone agreed to end the game (" + sc[0].n + " spaces, " + sc[0].g + "g).", "vote");
+}
+function doEndVote(k, on) {
+  if (!multi()) return "Voting is for online games.";
+  if (!(k >= 1 && k <= 4) || isOff(k)) return "";
+  if (G.win && G.win.over) return "The game is over.";
+  G.endVote = G.endVote || {};
+  if (on) {
+    if (!G.endVote[k]) log(F[k].name + " votes to end the game now.");
+    G.endVote[k] = true;
+  } else {
+    if (G.endVote[k]) log(F[k].name + " takes back their vote to end the game.");
+    delete G.endVote[k];
+  }
+  endVoteCheck();
+  return "";
+}
 /* a kingdom that is out is never waited on, and a watching host sees the whole map */
 (function () {
   var hs0 = humanSeats;
@@ -124,7 +172,12 @@ function doConcede(k) {
   var a0 = applyIntent;
   applyIntent = function (from, it) {
     if (G && it && it.a === "autolock") return doAutoLock(from || +it.as || acting, !!it.on);
-    if (G && it && it.a === "concede") return doConcede(from || +it.as || acting);
+    if (G && it && it.a === "concede") {
+      var ce = doConcede(from || +it.as || acting);
+      endVoteCheck();
+      return ce;
+    }
+    if (G && it && it.a === "endvote") return doEndVote(from || +it.as || acting, !!it.on);
     return a0.apply(this, arguments);
   };
   var np0 = nextPhase;
@@ -265,7 +318,14 @@ function lockUI() {
       var cur = !!(G && G.autoLock && G.autoLock[NET.role === "guest" ? NET.seat : 1]);
       perform({ a: "autolock", on: !cur, as: NET.role === "guest" ? NET.seat : 1 });
     });
-    nx.parentNode.insertBefore(b, nx.nextSibling);
+    var col = document.getElementById("nxcol");
+    if (!col) {
+      col = document.createElement("div");
+      col.id = "nxcol";
+      nx.parentNode.insertBefore(col, nx);
+      col.appendChild(nx);
+    }
+    col.appendChild(b);
   }
   if (b) {
     var st = !!(G && G.autoLock && G.autoLock[me]);
@@ -295,6 +355,29 @@ function lockUI() {
     box.appendChild(cc);
   }
   if (cc) cc.hidden = !(G && multi() && !NET.spec && !isOff(me) && !(G.win && G.win.over));
+  var ev = document.getElementById("endvotebtn");
+  if (!ev && box) {
+    ev = document.createElement("button");
+    ev.id = "endvotebtn";
+    ev.type = "button";
+    ev.addEventListener("click", function () {
+      var cur = !!(G && G.endVote && G.endVote[me]);
+      perform({ a: "endvote", on: !cur, as: me });
+    });
+    box.appendChild(ev);
+  }
+  if (ev) {
+    var vs = G && multi() ? voters() : [],
+      yes = vs.filter(function (k) {
+        return G.endVote && G.endVote[k];
+      }).length,
+      mine = !!(G && G.endVote && G.endVote[me]);
+    ev.hidden = !(G && multi() && !NET.spec && !isOff(me) && !(G.win && G.win.over));
+    ev.textContent = (mine ? "🗳️ Taking back vote" : "🗳️ Vote to end game") + " (" + yes + "/" + vs.length + ")";
+    ev.title =
+      "End the game now when every player still playing agrees. The kingdom with the most spaces (then gold) wins. Click again to take your vote back.";
+    ev.classList.toggle("on", mine);
+  }
 }
 (function () {
   var r0 = render;
@@ -310,6 +393,7 @@ window.RealmLock = function () {
   return {
     doAutoLock: doAutoLock,
     doConcede: doConcede,
+    doEndVote: doEndVote,
     autoReadyNow: autoReadyNow,
     hostSpec: hostSpec,
     hostSeat: hostSeat,

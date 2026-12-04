@@ -1194,6 +1194,32 @@ function showCardPop() {
         fm ? "🤝 Alliance formed" : an.kind === "betray" ? "⚔️ Alliance betrayed" : "⚔️ Alliance broken",
       ),
     );
+    if (an.kind === "elite") {
+      tl.textContent = "\u2605 Elite recruited";
+      ov.appendChild(tl);
+      var ed = def(an.el) || {},
+        ec = mk("div", null, "cpc allyc"),
+        ep = mk("div", null, "allyp"),
+        ek = mk("div", null, "allyk"),
+        esw = mk("span", null, "cpsw");
+      esw.style.background = (PAL[FC[an.a]] || PAL[0]).c;
+      ek.appendChild(esw);
+      ek.appendChild(mk("b", F[an.a].name));
+      ep.appendChild(ek);
+      ep.appendChild(mk("span", ed.icon || "\u2605", "allyx"));
+      ec.appendChild(ep);
+      ec.appendChild(
+        mk("p", F[an.a].name + " promotes a unit to " + (ed.name || "an elite") + " (\u2764" + (ed.hp || "?") + ")" + (cells[an.at] ? " at " + cells[an.at].name : "") + "."),
+      );
+      ov.appendChild(ec);
+      document.body.appendChild(ov);
+      var me3 = { el: ov };
+      CPCUR = me3;
+      setTimeout(function () {
+        cpDismiss(me3);
+      }, 4000);
+      return;
+    }
     ov.appendChild(tl);
     var cd = mk("div", null, "cpc allyc" + (fm ? "" : " brk")),
       pr = mk("div", null, "allyp");
@@ -1239,6 +1265,14 @@ function showCardPop() {
   ov.id = "cpop";
   ov.setAttribute("role", "status");
   ov.setAttribute("aria-live", "polite");
+  try {
+    var ss = actSeats(),
+      si = ss.indexOf(cp.k);
+    if (si >= 0 && ss.length > 1) {
+      ov.setAttribute("data-slot", si);
+      ov.style.setProperty("--cps", ((si + 0.5) / ss.length).toFixed(3));
+    }
+  } catch (er) {}
   var col = (PAL[FC[cp.k]] || PAL[0]).c,
     dd = deckById(c.deck),
     ttl = mk("div", null, "cpt");
@@ -3503,7 +3537,7 @@ function defaultLobby() {
     cfg: c,
     mt: "random",
     ms: "m",
-    set: { elites: true, fog: false, fogu: false, nocards: false, expand: false, w_cap: true, army: { fighter: 2 } },
+    set: { elites: true, cu1: true, cu4: true, fog: false, fogu: false, nocards: false, expand: false, w_cap: true, army: { fighter: 2 } },
   };
 }
 function myName() {

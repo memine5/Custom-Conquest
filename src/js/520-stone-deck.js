@@ -9,7 +9,7 @@ BDECKS.push([
 BC.stone = [
   [
     3,
-    "Reinforce",
+    "Recruit",
     "Raise Fortifications",
     "Pay 10g: place a Fortification on a land space you control that doesn’t already have one",
   ],
@@ -27,7 +27,7 @@ BC.stone = [
   ],
   [
     1,
-    "Reinforce",
+    "Recruit",
     "Garrison",
     "Until the end of the round, all your Fortifications gain Place pieces: you can place newly bought units on them",
   ],
