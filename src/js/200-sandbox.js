@@ -3706,7 +3706,7 @@ var BDEFS = [
         1,
         "Combat",
         "Strangling Vines",
-        "Deal 1 hit against a space you control.",
+        "Deal 1 hit to the enemy units in each space you control.",
       ],
       [
         2,

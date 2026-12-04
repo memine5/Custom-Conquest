@@ -55,7 +55,7 @@
       hit(g, [Bc[0], Bc[1] + 4], 1500);
       return 3200;
     },
-    cap2: "Vines burst out of the ground and strangle a space you control: 1 hit.",
+    cap2: "Vines burst out of the ground in every space you control and strangle the enemy units there: 1 hit.",
   };
 })();
 /* map effects: Hunted marks the spot with a target and a guardian lunges in; Strangling Vines snap up out of the ground */

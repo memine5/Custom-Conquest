@@ -724,13 +724,19 @@ FXSPEC["smoke-twin-shadows"] = ["sm_twin"];
               d: d,
               fill: hid ? "#2b2438" : SMKC,
               opacity: hid ? 0.96 : 0.32,
-              stroke: SMKC,
-              "stroke-width": 2,
+              stroke: F[e.o].c,
+              "stroke-width": 3,
               "stroke-dasharray": hid ? "" : "6 4",
             },
             g,
           );
-        else el("circle", { cx: c.p[0], cy: c.p[1], r: 34, fill: hid ? "#2b2438" : SMKC, opacity: hid ? 0.96 : 0.32 }, g);
+        else el("circle", { cx: c.p[0], cy: c.p[1], r: 34, fill: hid ? "#2b2438" : SMKC, opacity: hid ? 0.96 : 0.32, stroke: F[e.o].c, "stroke-width": 3 }, g);
+        for (var pi = 0; pi < 6; pi++) {
+          var rx = ((+n * 7919 + pi * 104729) % 1000) / 1000,
+            ry = ((+n * 15731 + pi * 7727) % 1000) / 1000,
+            pf = el("circle", { cx: c.p[0] + (rx - 0.5) * 44, cy: c.p[1] + 8 + (ry - 0.5) * 24, r: 5 + ((pi * 37) % 5), fill: pi % 2 ? "#3c3150" : SMKC, class: "smk-pf" }, g);
+          pf.style.animationDelay = -pi * 0.65 + "s";
+        }
         var tt = el("title", {}, g);
         tt.textContent = hid
           ? "Smoke (" + F[e.o].name + "): you can’t see into this space. Units in or next to it reveal it."

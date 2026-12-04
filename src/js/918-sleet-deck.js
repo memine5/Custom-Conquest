@@ -18,13 +18,13 @@ BC.sleet = [
     2,
     "Move",
     "Rime of R'lyeh",
-    "Freeze a sea space next to one of your spaces for 5 turns. Land units can cross and stop on it. Land units still on it when it melts drown.",
+    "Freeze a sea space next to one of your spaces or to a frozen sea space for 5 turns. Land units can cross and stop on it. Land units still on it when it melts drown.",
   ],
   [
     2,
     "Recruit",
     "Ice Wall",
-    "Pick two adjacent spaces. Place an ice wall with 5 HP between them. Enemy units without Flying cannot move past it without destroying it.",
+    "Pick two adjacent spaces. Place an ice wall with 10 HP between them, or restore an ice wall there to full HP. Enemy units without Flying cannot move past it without destroying it.",
   ],
   [1, "Combat", "Tsunami", "Deal 1 hit against every enemy space next to a sea space you control."],
   [
@@ -33,13 +33,13 @@ BC.sleet = [
     "Tentacle Snare",
     "Place a hidden Trap card and pick an adjacent space. When triggered, units that step on the space are moved to the picked space this turn.",
   ],
-  [1, "Move", "Frozen Gaze", "Pick a group. It cannot move this turn."],
+  [1, "Move", "Frozen Gaze", "Pick an enemy group. It cannot move this turn."],
   [1, "Move", "Whispering Blizzard", "Pick a region. Entering or leaving it costs 1 extra move this turn."],
   [
     1,
     "Recruit",
     "Snowglobe",
-    "Pick a space. It and its adjacent spaces get an ice dome with 15 HP. Enemy units without Flying cannot move into it without destroying it, and it absorbs damaging effects.",
+    "Pick a space. It gets an ice dome with 15 HP, or an ice dome there is restored to full HP. Enemy units without Flying cannot move into it without destroying it, and it absorbs damaging effects.",
   ],
   [
     2,
@@ -158,7 +158,7 @@ Object.assign(FLAV, {
   "nature-hunted": "The woods have been counting your steps.",
   "nature-strangling-vines": "Slow, patient and green.",
 });
-SPACEK.push("sl_sea", "sl_w1", "sl_w2", "sl_dom", "sl_snare", "sl_ice", "sl_reg", "sl_brk", "sl_bat", "sl_ctl", "sl_frz");
+SPACEK.push("sl_sea", "sl_w1", "sl_w2", "sl_dom", "sl_snare", "sl_ice", "sl_reg", "sl_brk", "sl_bat", "sl_ctl", "sl_frz", "sl_fgz");
 TRAPT["sleet-tentacle-snare"] = { t: "snare", hid: 1, ic: "🐙", n: "Tentacle Snare" };
 TRAPT["sleet-iceberg"] = { t: "iceberg", hid: 1, ic: "🧊", n: "Iceberg" };
 TRAPT["nature-hunted"] = { t: "hunted", hid: 1, ic: "🐺", n: "Hunted" };
@@ -187,6 +187,11 @@ function slNextMine(k, n) {
         return !u.dead && u.owner === k && (u.at === n || c.nb.indexOf(u.at) >= 0);
       }))
   );
+}
+function slNextToIce(n) {
+  return wsEntries().some(function (e) {
+    return e.kind === "ice" && G.turn <= e.u && e.cells.some(function (c) { return c === n || cells[c].nb.indexOf(n) >= 0; });
+  });
 }
 function slFoeOwners(k, n) {
   return spFoeOwners(k, n);
@@ -304,6 +309,7 @@ function slBreak(dm, self, idm, n, seat, sl, from, steps, hitAt, bl) {
       return x.hit;
     }).length;
   bl.ref.hp -= hits;
+  slHitPush(bl, hits, bl.ref.hp <= 0);
   var nm = slBlockName(bl);
   log(
     F[seat].name + "’s units attack " + nm + ": " + hits + (hits === 1 ? " hit" : " hits") + (bl.ref.hp > 0 ? " (" + bl.ref.hp + " HP left)." : "."),
@@ -455,6 +461,7 @@ function slHuntRun() {
         if (c.sea && !c.dungeon && c.nb.some(function (w) { return ownC(cells[w], k); }))
           o.push([n, c.name]);
         else if (c.sea && ownC(c, k)) o.push([n, c.name]);
+        else if (c.sea && !c.dungeon && slNextToIce(n)) o.push([n, c.name]);
       });
       return true;
     }
@@ -532,6 +539,12 @@ function slHuntRun() {
       });
       return true;
     }
+    if (kind === "sl_fgz") {
+      cells.forEach(function (c, n) {
+        if (!c.dungeon && slFoeOwners(k, n).length) o.push([n, c.name]);
+      });
+      return true;
+    }
     if (kind === "sl_frz") {
       var s3 = {};
       wsEntries().forEach(function (e) {
@@ -555,7 +568,7 @@ function slHuntRun() {
   var w0 = fxWhyNot;
   fxWhyNot = function (kind, id, n) {
     var m = {
-      sl_sea: "Choice: a sea space next to one of your spaces.",
+      sl_sea: "Choice: a sea space next to one of your spaces or to a frozen sea space.",
       sl_w1: "A dungeon can’t be chosen for this card.",
       sl_w2: "Choice: a space next to the first space.",
       sl_dom: "A dungeon can’t be chosen for this card.",
@@ -566,6 +579,7 @@ function slHuntRun() {
       sl_bat: "Choice: the space of one of your battles.",
       sl_ctl: "Choice: a space you control.",
       sl_frz: "Choice: a frozen sea space.",
+      sl_fgz: "Choice: a space with enemy units.",
     };
     return m[kind] || w0(kind, id, n);
   };
@@ -601,8 +615,7 @@ FXSPEC["sleet-abyssal-aid"] = ["sat"];
 FX["sleet-rime-of-r-lyeh"] = function (k, p) {
   var n = +p.sl_sea;
   if (!cells[n] || !cells[n].sea || cells[n].dungeon) return "Pick a sea space.";
-  if (!cells[n].nb.some(function (w) { return ownC(cells[w], k); }) && !ownC(cells[n], k))
-    return "Pick a sea space next to one of your spaces.";
+  if (!cells[n].nb.some(function (w) { return ownC(cells[w], k); }) && !ownC(cells[n], k) && !slNextToIce(n)) return "Pick a sea space next to one of your spaces or to a frozen sea space.";
   var f = ensureFx();
   f.wsea = (f.wsea || []).filter(function (e) {
     return G.turn <= e.u;
@@ -619,8 +632,16 @@ FX["sleet-ice-wall"] = function (k, p) {
     return "Pick two adjacent spaces.";
   var f = ensureFx();
   f.iwall = f.iwall || [];
-  f.iwall.push({ id: G.nid++, a: a, b: b, hp: 5, o: k });
-  log("🧊 " + F[k].name + " raises an ice wall (5 HP) between " + cells[a].name + " and " + cells[b].name + ".");
+  var old = f.iwall.filter(function (w) {
+    return w.o === k && ((w.a === a && w.b === b) || (w.a === b && w.b === a));
+  })[0];
+  if (old) {
+    old.hp = 10;
+    log("🧊 " + F[k].name + " restores the ice wall between " + cells[a].name + " and " + cells[b].name + " to full HP (10).");
+    return "";
+  }
+  f.iwall.push({ id: G.nid++, a: a, b: b, hp: 10, o: k });
+  log("🧊 " + F[k].name + " raises an ice wall (10 HP) between " + cells[a].name + " and " + cells[b].name + ".");
   return "";
 };
 FXSPEC["sleet-ice-wall"] = ["sl_w1", "sl_w2"];
@@ -684,16 +705,22 @@ FX["nature-hunted"] = function (k, p) {
 };
 FXSPEC["nature-hunted"] = ["tat"];
 FX["sleet-frozen-gaze"] = function (k, p) {
-  var g = needGrp(k, p.gat);
-  if (!g) return "Pick a space with your units.";
+  var n = +p.sl_fgz,
+    os = cells[n] && !cells[n].dungeon ? slFoeOwners(k, n) : [];
+  if (!os.length) return "Pick a space with enemy units.";
+  var g = G.units.filter(function (u) {
+    return !u.dead && !u.cd && u.at === n && os.indexOf(u.owner) >= 0 && u.def !== "castle" && u.def !== "fort";
+  });
+  if (!g.length) return "Pick a space with enemy units.";
   g.forEach(function (u) {
     u.left = 0;
     u.stuck = G.turn;
   });
-  log("🧊 " + F[k].name + "’s group at " + cells[+p.gat].name + " is frozen in place this turn.");
+  if (G.cfxNext) G.cfxNext.at = [n];
+  log("🧊 " + F[k].name + " freezes the enemy group at " + cells[n].name + " in place this turn.");
   return "";
 };
-FXSPEC["sleet-frozen-gaze"] = ["gat"];
+FXSPEC["sleet-frozen-gaze"] = ["sl_fgz"];
 FX["sleet-whispering-blizzard"] = function (k, p) {
   var r = spRegionOf(+p.sl_reg);
   if (r < 0) return "Pick a region.";
@@ -709,15 +736,18 @@ FXSPEC["sleet-whispering-blizzard"] = ["sl_reg"];
 FX["sleet-snowglobe"] = function (k, p) {
   var n = +p.sl_dom;
   if (!cells[n] || cells[n].dungeon) return "Pick a space.";
-  var cs = [n].concat(
-    cells[n].nb.filter(function (w) {
-      return !cells[w].dungeon;
-    }),
-  );
   var f = ensureFx();
   f.dome = f.dome || [];
-  f.dome.push({ id: G.nid++, c: n, cells: cs, hp: 15, o: k });
-  log("🧊 " + F[k].name + " closes an ice dome (15 HP) over " + cells[n].name + " and " + (cs.length - 1) + " adjacent spaces.");
+  var old = f.dome.filter(function (d) {
+    return d.o === k && d.c === n;
+  })[0];
+  if (old) {
+    old.hp = 15;
+    log("🧊 " + F[k].name + " restores the ice dome over " + cells[n].name + " to full HP (15).");
+    return "";
+  }
+  f.dome.push({ id: G.nid++, c: n, cells: [n], hp: 15, o: k });
+  log("🧊 " + F[k].name + " closes an ice dome (15 HP) over " + cells[n].name + ".");
   return "";
 };
 FXSPEC["sleet-snowglobe"] = ["sl_dom"];
@@ -808,18 +838,21 @@ FX["sleet-spreading-madness"] = function (k, p) {
   return "";
 };
 FXSPEC["sleet-spreading-madness"] = ["sl_bat"];
-FX["nature-strangling-vines"] = function (k, p) {
-  var n = +p.sl_ctl;
-  if (!cells[n] || !ownC(cells[n], k)) return "Pick a space you control.";
+FX["nature-strangling-vines"] = function (k) {
   var any = 0;
-  slFoeOwners(k, n).forEach(function (o) {
+  cells.forEach(function (c, n) {
+    if (c.dungeon || !ownC(c, k)) return;
+    var fo = slFoeOwners(k, n);
+    if (!fo.length) return;
     any = 1;
-    spHit(k, n, o, 1);
+    if (G.cfxNext && G.cfxNext.at && G.cfxNext.at.indexOf(n) < 0) G.cfxNext.at.push(n);
+    fo.forEach(function (o) {
+      spHit(k, n, o, 1);
+    });
   });
-  if (!any) log(F[k].name + "’s vines find no enemy units at " + cells[n].name + ".");
+  if (!any) log(F[k].name + "’s vines find no enemy units in their spaces.");
   return "";
 };
-FXSPEC["nature-strangling-vines"] = ["sl_ctl"];
 
 /* ---------- map marks ---------- */
 function slIceDraw(e) {
@@ -858,7 +891,15 @@ function slIceDraw(e) {
           "line",
           {
             x1: mx - (dx / L) * 22, y1: my - (dy / L) * 22, x2: mx + (dx / L) * 22, y2: my + (dy / L) * 22,
-            stroke: "#bfe9f2", "stroke-width": 7, "stroke-linecap": "round", opacity: 0.95,
+            stroke: F[w.o].c, "stroke-width": 10, "stroke-linecap": "round", opacity: 0.95,
+          },
+          g,
+        );
+        el(
+          "line",
+          {
+            x1: mx - (dx / L) * 22, y1: my - (dy / L) * 22, x2: mx + (dx / L) * 22, y2: my + (dy / L) * 22,
+            stroke: "#bfe9f2", "stroke-width": 6, "stroke-linecap": "round", opacity: 0.95,
           },
           g,
         );
@@ -871,18 +912,85 @@ function slIceDraw(e) {
         if (fogged(d.c)) return;
         var c = cells[d.c].p,
           g = el("g", { class: "sleet-dome" }, tokG);
-        el("circle", { cx: c[0], cy: c[1], r: 40, fill: "#bfe9f2", opacity: 0.18, stroke: "#e8fbff", "stroke-width": 2.5, "stroke-dasharray": "5 4" }, g);
-        var t = el("text", { x: c[0], y: c[1] - 24, "text-anchor": "middle", style: "font-size:11px;font-weight:800;fill:#0d3a4a;paint-order:stroke;stroke:#e8fbff;stroke-width:3px" }, g);
+        el("circle", { cx: c[0], cy: c[1], r: 26, fill: "#bfe9f2", opacity: 0.45, stroke: F[d.o].c, "stroke-width": 3.5 }, g);
+        var t = el("text", { x: c[0], y: c[1] - 30, "text-anchor": "middle", style: "font-size:11px;font-weight:800;fill:#0d3a4a;paint-order:stroke;stroke:#e8fbff;stroke-width:3px" }, g);
         t.textContent = "🧊 " + d.hp;
         var tt = el("title", {}, g);
-        tt.textContent = "Ice dome (" + F[d.o].name + ", " + d.hp + " HP): covers " + d.cells.length + " spaces. Non-flying enemy units attack it to enter, and it absorbs damaging card effects.";
+        tt.textContent = "Ice dome (" + F[d.o].name + ", " + d.hp + " HP): non-flying enemy units attack it to enter, and it absorbs damaging card effects.";
       });
     } catch (x) {}
+  };
+})();
+/* ---------- hit animation on a wall or dome that enemies attack (the queue travels with G.fx, so every player sees it) ---------- */
+function slHitPush(b, hits, broke) {
+  var f = ensureFx();
+  f.whit = (f.whit || []).slice(-7);
+  f.whit.push({ id: G.nid++, t: b.t, ref: b.t === "wall" ? [b.ref.a, b.ref.b] : [b.ref.c], hits: hits, broke: broke ? 1 : 0 });
+}
+var slHitSeen = -1;
+function slHitFx(e) {
+  if (reduceMo() || !tokG) return;
+  var L = polLayer();
+  if (!L) return;
+  var pts = e.ref.map(function (n) {
+      return cells[n].p;
+    }),
+    x = pts.reduce(function (s, q) { return s + q[0]; }, 0) / pts.length,
+    y = pts.reduce(function (s, q) { return s + q[1]; }, 0) / pts.length;
+  if (e.ref.every(function (n) { return fogged(n); })) return;
+  var g = mfx(L, "g", { "pointer-events": "none" });
+  try {
+    var T = pfxTop();
+    if (T && g.parentNode !== T) T.appendChild(g);
+  } catch (x1) {}
+  setTimeout(function () {
+    g.remove();
+  }, 2200);
+  function an(el1, kf, o) {
+    o.fill = "both";
+    if (el1.animate) el1.animate(kf, o);
+  }
+  var fl = e.t === "wall" ? mfx(g, "circle", { cx: x, cy: y, r: 16, fill: "#ffffff", opacity: 0 }) : mfx(g, "circle", { cx: x, cy: y, r: 28, fill: "#ffffff", opacity: 0 });
+  an(fl, [{ opacity: 0.85, transform: "scale(.5)" }, { opacity: 0, transform: "scale(1.4)" }], { duration: 500, easing: "ease-out" });
+  var n = e.broke ? 16 : 8;
+  for (var i = 0; i < n; i++) {
+    var a = rnd(0, 6.2832),
+      d = rnd(14, e.broke ? 46 : 30),
+      s = mfx(g, "path", { d: "M0 -5 L3 0 L0 5 L-3 0 Z", fill: pk(["#eaf8ff", "#7ac0d2", "#bfe9f2"]), opacity: 0 });
+    an(s, [{ transform: "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(.3)", opacity: 1 }, { transform: "translate(" + (x + Math.cos(a) * d).toFixed(1) + "px," + (y + Math.sin(a) * d).toFixed(1) + "px) rotate(" + rnd(-120, 120).toFixed(0) + "deg) scale(1)", opacity: 0 }], { duration: rnd(700, 1100), delay: i * 20, easing: "ease-out" });
+  }
+  var t = mfx(g, "text", { x: x, y: y - 10, "text-anchor": "middle", style: "font:800 13px system-ui;fill:#ff6a5a;stroke:#000;stroke-width:3px;paint-order:stroke" }, e.hits > 0 ? "-" + e.hits : "0");
+  an(t, [{ transform: "translateY(0)", opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: "translateY(-22px)", opacity: 0 }], { duration: 1500, delay: 150, easing: "ease-out" });
+  if (e.broke) {
+    var bt = mfx(g, "text", { x: x, y: y + 18, "text-anchor": "middle", style: "font:800 9px system-ui;fill:#eaf8ff;stroke:#000;stroke-width:2.5px;paint-order:stroke" }, "Shattered");
+    an(bt, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0 }], { duration: 1500, delay: 250 });
+  }
+}
+(function () {
+  var r0 = render;
+  render = function () {
+    var r = r0.apply(this, arguments);
+    try {
+      var q = G && G.fx && G.fx.whit;
+      if (q && q.length) {
+        var first = slHitSeen < 0;
+        q.forEach(function (e) {
+          if (e.id > slHitSeen) {
+            if (!first) slHitFx(e);
+            slHitSeen = Math.max(slHitSeen, e.id);
+          }
+        });
+        if (first) slHitSeen = q[q.length - 1].id;
+      } else if (slHitSeen < 0) slHitSeen = 0;
+    } catch (x) {}
+    return r;
   };
 })();
 window.RealmSleet = {
   FX: FX,
   slBlocker: slBlocker,
+  slHitFx: slHitFx,
+  slHitPush: slHitPush,
   slHuntRun: slHuntRun,
   blzCost: blzCost,
 };

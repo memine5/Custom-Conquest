@@ -94,7 +94,7 @@
       ignite(g, "C", 1200, 1);
       return 3400;
     },
-    cap2: "A torch lands in an enemy space next to your unit and sets it alight.",
+    cap2: "A torch lands in a space next to your unit and sets it alight.",
   });
   pv("wildfire", {
     cells: ALL,

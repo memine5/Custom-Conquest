@@ -115,7 +115,7 @@ function sleetMapBurst(g, x, y, anim) {
       shards(g, [x, 60], 1850, 6);
       return 3400;
     },
-    cap2: "An ice wall with 5 HP blocks the way, and enemies must smash it to pass.",
+    cap2: "An ice wall with 10 HP blocks the way, and enemies must smash it to pass.",
   });
   pv("tentacle-snare", {
     cells: { A: B, B: SEA, C: R },
@@ -191,16 +191,16 @@ function sleetMapBurst(g, x, y, anim) {
     toks: { C: [["👹", "2×"]] },
     run: function (S) {
       var g = pvG(S),
-        d = el("ellipse", { cx: Bc[0], cy: Bc[1] + 2, rx: 56, ry: 44, fill: "#cdeffa", "fill-opacity": 0.28, stroke: SLTI2, "stroke-width": 2.4, opacity: 0 }, g);
+        d = el("ellipse", { cx: Bc[0], cy: Bc[1] + 2, rx: 26, ry: 26, fill: "#bfe9f2", "fill-opacity": 0.45, stroke: SLTI2, "stroke-width": 2.4, opacity: 0 }, g);
       d.animate([{ opacity: 0, transform: "scale(.2)" }, { opacity: 1, transform: "scale(1)" }], { duration: 900, delay: 100, fill: "both" });
       d.style.transformBox = "fill-box";
       d.style.transformOrigin = "center";
       label(g, Bc[0], 22, "15 HP", SLTI2, 700);
-      pvMove(S, S.tok.C[0], [C[0], C[1] + 4], [Bc[0] + 40, Bc[1] + 4], 700, 1200);
-      shards(g, [Bc[0] + 52, Bc[1]], 1900, 5);
+      pvMove(S, S.tok.C[0], [C[0], C[1] + 4], [Bc[0] + 18, Bc[1] + 4], 700, 1200);
+      shards(g, [Bc[0] + 26, Bc[1]], 1900, 5);
       return 3400;
     },
-    cap2: "An ice dome shields a space and its neighbours, and soaks up damaging effects.",
+    cap2: "An ice dome shields a space and soaks up damaging effects.",
   });
   pv("shatter", {
     cells: TWO,

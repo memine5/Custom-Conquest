@@ -16,7 +16,7 @@ BDECKS.push([
 ]);
 BC.spark = [
   [2, "Move", "Ignite", "Ignite an allied space for 3 turns."],
-  [2, "Move", "Hurl Torch", "Ignite an enemy space next to one of your units for 3 turns."],
+  [2, "Move", "Hurl Torch", "Ignite a space next to one of your units for 3 turns."],
   [1, "Move", "Wildfire", "Pick an ignited space. All adjacent land spaces become ignited for 3 turns."],
   [1, "Income", "Scorched Earth", "Pick a region next to your spaces. Enemy units that move through a space in it pay you 1g."],
   [
@@ -376,7 +376,7 @@ function spBlaze() {
     }
     if (kind === "sp_foe") {
       cells.forEach(function (c, n) {
-        if (!spLand(n) || !c.owner || !foe(k, c.owner)) return;
+        if (!spLand(n)) return;
         var near = c.nb.some(function (w) {
           return G.units.some(function (u) {
             return u.at === w && u.owner === k && !u.dead && !u.cd;
@@ -456,7 +456,7 @@ function spBlaze() {
   fxWhyNot = function (kind, id, n) {
     var m = {
       sp_own: "Choice: a land space you or an ally control.",
-      sp_foe: "Choice: an enemy space next to one of your units.",
+      sp_foe: "Choice: a land space next to one of your units.",
       sp_ign: "Choice: an ignited space.",
       sp_any: "Choice: a land space.",
       sp_reg: "Choice: a region next to your spaces.",
@@ -485,7 +485,12 @@ FX["spark-ignite"] = function (k, p) {
 FXSPEC["spark-ignite"] = ["sp_own"];
 FX["spark-hurl-torch"] = function (k, p) {
   var n = +p.sp_foe;
-  if (!spLand(n) || !cells[n].owner || !foe(k, cells[n].owner)) return "Pick an enemy space.";
+  if (!spLand(n) || !cells[n].nb.some(function (w) {
+    return G.units.some(function (u) {
+      return u.at === w && u.owner === k && !u.dead && !u.cd;
+    });
+  }))
+    return "Pick a space next to one of your units.";
   spIgnite(n, k, 3);
   return "";
 };
