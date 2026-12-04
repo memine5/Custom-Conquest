@@ -731,8 +731,6 @@ FXSPEC["smoke-twin-shadows"] = ["sm_twin"];
             g,
           );
         else el("circle", { cx: c.p[0], cy: c.p[1], r: 34, fill: hid ? "#2b2438" : SMKC, opacity: hid ? 0.96 : 0.32 }, g);
-        var t = el("text", { x: c.p[0], y: c.p[1] + 6, "text-anchor": "middle", style: "font-size:18px" }, g);
-        t.textContent = hid ? "🌫️" : e.ch ? "☁️" : "🌫️";
         var tt = el("title", {}, g);
         tt.textContent = hid
           ? "Smoke (" + F[e.o].name + "): you can’t see into this space. Units in or next to it reveal it."

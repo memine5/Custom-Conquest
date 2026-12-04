@@ -83,7 +83,7 @@ var CHANGELOG = [
           "Spark cards have fire animations: Kindling when drawn, Burn to ash when discarded or played, a fire burst on the map, and flickering flames on ignited spaces and fire walls.",
           "A new Sleet deck of ice and drowned-city cards: freeze the sea so land units can cross it, block the land with ice walls and a Snowglobe dome (groups stop and attack them), and snare ships and units with hidden traps.",
           "Gift of the Deep and Tsunami moved from Nature to Sleet. Nature gains Hunted (a guardian chases the trapped group) and Strangling Vines.",
-          "A new Smoke deck of shadow cards: cover spaces in smoke that hides the space and its units from other players, vanish, teleport and strike from the dark. Units in or next to enemy smoke reveal it for a turn (2 spaces with Arcane sight).",
+          "A new Smoke deck of shadow cards: cover spaces in smoke that hides the space and its units from other players, vanish, teleport and strike from the dark. Units in or next to enemy smoke reveal it for a turn (2 spaces with Arcane sight). Smoke spaces show just the cloud, with no icon on top.",
           "Smoke cards have animations: Shade and form when drawn (a dark shade full of drifting smoke slides into the card) and Shredded by wind when discarded or played (the card tears into strips that blow away).",
           "Sleet cards have animations: Rising from the deep when drawn (the card floats up frozen, then the ice melts) and Shatter when discarded or played (the card breaks into ice shards).",
           "Stone, Smoke, Spark, Sleet and Nature now sit side by side in the deck lists.",
