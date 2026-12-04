@@ -19,6 +19,12 @@
     }
     return e;
   }
+  function pickedSpace() {
+    var ks = specOf(fxSt.id).filter(function (q) {
+      return SPACEK.indexOf(q) >= 0 && q !== "usp" && fxSt.p[q] !== undefined && fxSt.p[q] !== "";
+    });
+    return ks.length ? fxCell(fxSt.p[ks[ks.length - 1]]) : -1;
+  }
   function anchorCell() {
     if (!fxSt) return -1;
     if (fxSt.narrowAt !== undefined) return fxSt.narrowAt;
@@ -67,6 +73,18 @@
       return;
     }
     var n = anchorCell();
+    /* a space was picked for the card (not only for a unit): the list shows just that space's units */
+    var sn = pickedSpace();
+    if (unitCard && fxSt.narrowAt === undefined && sn >= 0 && fxSt.cands.some(function (u) { return u.at === sn; })) {
+      fxSt.narrowAt = sn;
+      busy = true;
+      try {
+        renderFx();
+      } finally {
+        busy = false;
+      }
+      return renderFx();
+    }
     /* only one space has eligible units: open straight away */
     if (unitCard && fxSt.narrowAt === undefined && !(fxSt.p[fxSt.ukind] !== undefined && fxSt.p[fxSt.ukind] !== "")) {
       var ats = {};

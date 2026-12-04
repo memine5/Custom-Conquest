@@ -46,7 +46,7 @@ var CHANGELOG = [
           "A retreat shows its roll in the arena: both d20 rolls with the Move modifiers, the guardian die or Rapid Retreat, and the result.",
           "The battle summary is a bar that slides up from just above your hand and shows for 3 seconds; the Fight on menu slides down over the arena title, covering it exactly.",
           "Dice stay on their own side of the arena and face off, each group\u2019s token toward the middle with its dice behind it; a successful retreat sends the units running off their side.",
-          "Card effects land on the right units in the arena, and card unit and space choices can be made by clicking arena units.",
+          "Card animations (Sacrificial Pact, Storm surge and more) play inside the arena just as on the map, landing on the right units; card unit and space choices can be made by clicking arena units.",
           "Hit targets are picked in the arena, unit icons show on arena units, reinforcements walk in, and card effects play inside an open arena.",
           "Castle capture and dungeon rewards play in the arena.",
           "Battles in the Strike step play one at a time; other battles can\u2019t be retreated from or joined until it ends.",

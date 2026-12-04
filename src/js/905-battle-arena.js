@@ -322,32 +322,6 @@ function arPlace() {
     ARN.root.style.maxHeight = Math.max(120, mr.height - 8).toFixed(0) + "px";
   } catch (e) {}
 }
-/* spell, trap and card effects are drawn on the map's effect layers around the space: the arena shows a scaled live copy */
-function arMirror() {
-  var A = ARN;
-  if (!A || !A.mir || !cells[A.at]) return;
-  var ids = ["pfx", "pfxt"].filter(function (i) {
-    var n = document.getElementById(i);
-    return n && n.childNodes.length;
-  });
-  var key = ids.join(",");
-  if (!ids.length) {
-    if (A.mir.firstChild) A.mir.innerHTML = "";
-    A.mkey = "";
-    return;
-  }
-  if (A.mkey === key && A.mir.firstChild) return;
-  A.mkey = key;
-  A.mir.innerHTML = "";
-  var c = cells[A.at],
-    k = ARK,
-    g = arEl("g", { transform: "translate(" + ARW / 2 + "," + (ARH / 2 - 30) + ") scale(" + k + ") translate(" + -c.p[0] + "," + -c.p[1] + ")" }, A.mir);
-  ids.forEach(function (i) {
-    var u = document.createElementNS(NS, "use");
-    u.setAttribute("href", "#" + i);
-    g.appendChild(u);
-  });
-}
 function arShell(at, title, list) {
   var mw = document.querySelector(".mapwrap");
   var root = document.createElement("div");
@@ -373,8 +347,9 @@ function arShell(at, title, list) {
   svg.addEventListener("click", function () {
     if (ARN && ARN.svg === svg && arCardSpace()) fxPickCell(at);
   });
-  ARN.mir = el("g", { "pointer-events": "none" }, svg);
-  ARN.mt = setInterval(arMirror, 100);
+  /* effects are drawn straight into this layer (in map units, scaled and centred on the battle space) while the arena is up */
+  var cc = cells[at] || { p: [0, 0] };
+  ARN.fxl = el("g", { "pointer-events": "none", transform: "translate(" + ARW / 2 + "," + (ARH / 2 - 30) + ") scale(" + ARK + ") translate(" + -cc.p[0] + "," + -cc.p[1] + ")" }, svg);
   arTheme(bgt, at);
   arPlace();
   document.body.classList.add("inarena");
@@ -640,7 +615,6 @@ function arenaKill() {
   document.body.classList.remove("inarena");
   if (A) {
     if (A.ct) clearTimeout(A.ct);
-    if (A.mt) clearInterval(A.mt);
     if (A.root.parentNode) A.root.parentNode.removeChild(A.root);
   }
   arenaBarBack();
@@ -656,7 +630,6 @@ function arenaClose(quick) {
   ARN = null;
   A.play = false;
   if (A.ct) clearTimeout(A.ct);
-  if (A.mt) setTimeout(function () { clearInterval(A.mt); }, 500);
   document.body.classList.remove("inarena");
   r.removeAttribute("id");
   r.style.pointerEvents = "none";
@@ -1022,6 +995,16 @@ function arPickMark() {
       bar.classList.remove("inarena");
       bar.style.height = bar.style.width = "";
     }
+  };
+  var pt0 = pfxTop,
+    pl0 = polLayer;
+  pfxTop = function () {
+    if (ARN && ARN.fxl && ARN.root.isConnected) return ARN.fxl;
+    return pt0.apply(this, arguments);
+  };
+  polLayer = function () {
+    if (ARN && ARN.fxl && ARN.root.isConnected) return ARN.fxl;
+    return pl0.apply(this, arguments);
   };
   var dt1 = drawTokens;
   drawTokens = function () {
