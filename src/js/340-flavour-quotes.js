@@ -269,6 +269,8 @@ function mapFx(fx) {
       sparkMapBurst(g, x, y, anim);
     } else if (dk === "smoke") {
       smokeMapBurst(g, x, y, anim);
+    } else if (dk === "sleet") {
+      sleetMapBurst(g, x, y, anim);
     } else if (dk === "greed") {
       for (var i = 0; i < 12; i++) {
         var a = rnd(-2.6, -0.5),
