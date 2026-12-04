@@ -389,10 +389,8 @@ function polRender() {
       if (v !== POL.own[n]) ch.push(n);
     });
     if (ch.length && ch.length <= 40) {
-      var FO = fogOn(),
-        FR = FO ? (G.fog && G.fog.rev && G.fog.rev[acting]) || {} : null;
       ch.forEach(function (n, i) {
-        if (FO && !FR[n]) return;
+        if (fogged(n)) return;
         var o = cells[n].owner;
         polRipple(n, o && F[o] ? F[o].c : "#cbb98a", Math.min(i, 12) * 70);
       });

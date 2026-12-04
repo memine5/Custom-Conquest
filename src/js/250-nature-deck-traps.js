@@ -269,6 +269,7 @@ function trigTraps(n, seat, moved) {
     else if (t.t === "snare") slSnare(t, n, moved);
     else if (t.t === "iceberg") slIceberg(t, n, moved);
     else if (t.t === "hunted") slHunted(t, n, moved);
+    else if (t.t === "eyes") smEyes(t, n, moved);
     else if (t.t === "ambush")
       G.units.forEach(function (u) {
         if (u.at === n && u.owner === t.o && u.hid) {

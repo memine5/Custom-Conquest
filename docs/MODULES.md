@@ -8,7 +8,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 
 | Module | Lines | What it is | Wraps |
 |---|---|---|---|
-| `110-core.js` | 4367 | Core: map generation, units, combat, phases, networking, render, menus |  |
+| `110-core.js` | 4370 | Core: map generation, units, combat, phases, networking, render, menus |  |
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 220 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 263 | Movement glide | glideFor |
@@ -22,11 +22,11 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `220-blood-deck.js` | 455 | Blood deck effects |  |
 | `230-greed-deck.js` | 614 | Greed deck effects |  |
 | `240-momentum-deck.js` | 558 | Momentum deck effects |  |
-| `250-nature-deck-traps.js` | 635 | Nature deck effects and trap system |  |
+| `250-nature-deck-traps.js` | 636 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 488 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 306 | Premonition window |  |
-| `280-plague-deck.js` | 2488 | Plague deck effects |  |
-| `290-visual-polish-diff.js` | 657 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
+| `280-plague-deck.js` | 2492 | Plague deck effects |  |
+| `290-visual-polish-diff.js` | 655 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
 | `320-opening-overview.js` | 206 | Opening overview: kingdoms, decks and rules |  |
@@ -53,7 +53,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `540-forge-deck.js` | 2134 | Forge deck (smithing, equipment, treasure and dungeons) | loadLib, purge, drawFor, nextPhase, maxHp, kw, mvOf, cardMod, incomeBase, isUK, fxOpts, doPlayFx, fxOpts2, hidU, renderFx |
 | `550-illusion-deck.js` | 3646 | Illusion deck (stage magic: phantoms, disguises and mind games) | loadLib, secretCard, annCard, isUK, dealHit0, dealHit, fightRound0, fightRound, applyHits, sacUnits, kw, mvOf, rollSet, revertTransforms, foSweep, def, drawTokens, perform, snapshot, doBuy, fxOpts2, specOf, fxOpts, doPlayFx, applyIntent0, render, showDeckCards, renderLobby, showScreen |
 | `560-map-art.js` | 526 | map art: terrain detail, coast rings, waves, paper texture, compass, frame | renderLobby, render |
-| `570-capital-art-v2.js` | 3109 | capital city art v2 (shared with the evolution preview page) | drawTokens, render, commit |
+| `570-capital-art-v2.js` | 3107 | capital city art v2 (shared with the evolution preview page) | drawTokens, render, commit |
 | `580-pings.js` | 105 | pings: double-click the map to drop a marker everyone sees |  |
 | `590-hand-bar-lock.js` | 206 | hand bar: lock to the tallest card in your deck | renderHandBar, drawCardAnim, hbSmooth |
 | `600-dungeon-cooldown.js` | 109 | dungeon cooldown + guardian counts | snapshot, render |
@@ -64,7 +64,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `650-no-target-cards.js` | 14 | cards with no valid targets can't be started |  |
 | `660-dungeon-reward-float.js` | 88 | dungeon reward float | render |
 | `670-run-amok.js` | 282 | Run amok: chosen destination, battle starts at once | commit, applyIntent, select, tokClick, render |
-| `680-step-moves-traps.js` | 183 | moves step through every space: traps, storm surge and stops on the route trigger in order | doMove |
+| `680-step-moves-traps.js` | 186 | moves step through every space: traps, storm surge and stops on the route trigger in order | doMove |
 | `690-trap-wait-tokens.js` | 44 | trap effects wait for moving tokens to arrive | watchBattles |
 | `700-combat-prep-strike.js` | 457 | Combat split into Plan and Strike (internally G.cs | applyIntent, render, nextPhase, commit, phaseIdle, nextLabel |
 | `710-path-preview.js` | 242 | movement path preview while dragging, and a fading trail for every move | dragMove, dragEnd, startGlides |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 357 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 358 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 203 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -108,4 +108,5 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `916-root-bridge.js` | 196 | Walkable sea (Root Bridge now, Frozen Sea later) | fxOpts2, fxWhyNot, strandFix, drawTrapIcons |
 | `917-spark-anims.js` | 260 | Spark animations: Kindling (draw), Flash fire (discard), fire burst on the map, flame marks, fire wall |  |
 | `918-sleet-deck.js` | 888 | Sleet deck (ice, drowned cities and things beneath the waves) | loadLib, doMove, applyHits, nextPhase, fxOpts2, fxWhyNot, drawTrapIcons |
+| `919-smoke-deck.js` | 750 | Smoke deck (smoke, shadows and blades from the dark) | loadLib, commit, fogged, hidU, snapshot, kw, rollSet, doMove, fxOpts2, fxWhyNot, drawTrapIcons |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

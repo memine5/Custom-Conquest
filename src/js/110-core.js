@@ -1532,7 +1532,7 @@ function logViewer() {
   return NET.role === "guest" ? NET.seat : acting;
 }
 function secretCard(cid) {
-  return !!(cid && ((TRAPT[cid] && TRAPT[cid].hid) || cid === "momentum-bullet-time"));
+  return !!(cid && ((TRAPT[cid] && TRAPT[cid].hid) || cid === "momentum-bullet-time" || cid === "smoke-jumpscare"));
 }
 function select(n) {
   if (Date.now() - NOCLICK < 400) return;
@@ -1680,8 +1680,8 @@ function render() {
         c.inc,
     );
   });
-  var FO = fogOn(),
-    FR = FO ? (G.fog && G.fog.rev && G.fog.rev[acting]) || {} : null;
+  var FO = fogOn() || smkAny(),
+    FR = FO ? fogRevealMap() : null;
   cells.forEach(function (c, n) {
     var fg = FO && !FR[n],
       f0 = c.g.firstChild,
@@ -2404,7 +2404,7 @@ function reachCore(idm) {
     !aboard &&
     !seaN &&
     sl.every(function (u) {
-      return (u.def === "wizard" && tHas(acting, "wiztp")) || blinkOn(acting);
+      return (u.def === "wizard" && tHas(acting, "wiztp")) || blinkOn(acting) || !!u.stp;
     })
   ) {
     dist = {};
@@ -2807,7 +2807,10 @@ function doMove(idm, n, seat, via) {
       return u.def === "wizard";
     }) &&
       !!tHas(seat, "wiztp")) ||
-      blinkOn(seat));
+      blinkOn(seat) ||
+      sl.every(function (u) {
+        return !!u.stp;
+      }));
   G.mvseq = (G.mvseq || 0) + 1;
   var route = [from].concat(path.slice().reverse()).concat([n]),
     mvr = { s: G.mvseq, r: tpm ? [from, n] : route, tp: tpm ? 1 : 0 };
