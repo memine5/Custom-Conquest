@@ -16,7 +16,7 @@ const kn=seats[0].querySelector('input'),sw=seats[0].querySelectorAll('.swr butt
 ok(sel.options.length>5,'decks listed '+sel.options.length);
 kn.value='Dawnlands <b>';fire(kn,'change');
 ok(w.RealmDebug().NET.lobby.cfg[1].kn==='Dawnlands b','name sanitised');
-ok(sw.length===10,'9 swatches, one per deck colour');sw[0].click();
+ok(sw.length===11,'9 swatches, one per deck colour');sw[0].click();
 ok(w.RealmDebug().NET.lobby.cfg[1].col===3,'taken colour rejected');
 ok(sw[0].disabled,'taken swatch disabled');
 sw[1].click();ok(w.RealmDebug().NET.lobby.cfg[1].col===1,'colour changed to Greed gold');ok(w.document.querySelectorAll('#l-prev path').length>50&&w.document.querySelectorAll('#l-prev circle').length>=4,'preview drawn');

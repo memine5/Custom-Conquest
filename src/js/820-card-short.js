@@ -3,6 +3,10 @@
    The full rules text stays in the Codex, the library, the card box and the hover tooltip. If a card's text
    has been edited (or imported), that text is shown as written. */
 var CARDSHORT = {
+  "spark-wall-of-fire": "A wall of fire joins 2 nearby spaces. Units entering either take a 1d10 attack.",
+  "spark-blaze-of-glory": "A Wizard gets +1 move and Flying, then explodes at the end of the Move phase for 5 hits.",
+  "spark-volcanic-fumes": "Place 2 hidden Traps. Each lights its own space when an adjacent space ignites.",
+  "spark-firestorm": "A region burns: units moving within it, yours included, take a 1d6 attack.",
   "illusion-stunt-double": "Hide a unit and leave an illusory copy in its place. The copy vanishes when hit or when a battle starts.",
   "illusion-hall-of-mirrors":
     "Illusory copies of a group appear on 2 adjacent spaces and the real one hides. It can’t move this turn.",

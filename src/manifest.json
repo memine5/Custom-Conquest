@@ -115,6 +115,7 @@
    "js/909-misdirect-tag.js",
    "js/910-pile-view.js",
    "js/913-bash-fx.js",
+   "js/914-spark-deck.js",
    "js/999-boot.js"
   ]
  },
