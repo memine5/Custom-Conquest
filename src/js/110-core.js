@@ -2387,7 +2387,7 @@ function reachCore(idm) {
       if (!fly && !seaN && cells[c].sea && !(rb && c !== from) && !walkSea(c, acting)) continue;
     }
     sMvNb(c, acting).forEach(function (w) {
-      var nd = d + 1 + (gasAt(w, acting) ? 1 : 0),
+      var nd = d + 1 + (gasAt(w, acting) ? 1 : 0) + blzCost(c, w),
         worm = cells[c].nb.indexOf(w) < 0; /* a wormhole link: preferred over normal movement when it is as short */
       if (dist[w] !== undefined && (dist[w] < nd || (dist[w] === nd && !worm))) return;
       if (rb && !seaN && !fly && c !== from && cells[c].sea && cells[w].sea) return;
@@ -2541,7 +2541,7 @@ function routeViaTry(idm, seat, via, n) {
       cur = tgt;
     }
     var cost = 0;
-    for (var j = 1; j < route.length; j++) cost += 1 + (gasAt(route[j], seat) ? 1 : 0);
+    for (var j = 1; j < route.length; j++) cost += 1 + (gasAt(route[j], seat) ? 1 : 0) + blzCost(route[j - 1], route[j]);
     if (cost > mv || route.length > 40) return null;
     return { mid: route.slice(1, -1), cost: cost };
   } finally {

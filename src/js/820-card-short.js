@@ -4,6 +4,13 @@
    has been edited (or imported), that text is shown as written. */
 var CARDSHORT = {
   "nature-root-bridge": "Link 2 allied land spaces across 1 or 2 sea spaces for 3 turns. Units on it drown when it ends.",
+  "sleet-rime-of-r-lyeh": "Freeze a sea space next to yours for 5 turns. Land units cross it, then drown if it melts under them.",
+  "sleet-ice-wall": "Place an ice wall (5 HP) between 2 adjacent spaces. Enemies without Flying must destroy it to cross.",
+  "sleet-tentacle-snare": "Place a hidden Trap and pick an adjacent space. Units that step on the trap are moved to it.",
+  "sleet-snowglobe": "An ice dome (15 HP) covers a space and its neighbours: it blocks enemies and absorbs card damage.",
+  "sleet-iceberg": "Place a hidden Trap on a sea space. When triggered, enemy ships there cannot move this turn.",
+  "sleet-shatter": "Remove one of your ice walls or domes. Deal 2 hits to each enemy group in it and next to it.",
+  "nature-hunted": "Place a hidden Trap. The group that triggers it is Hunted: a dungeon guardian attacks it next Move phase.",
   "spark-wall-of-fire": "A wall of fire joins 2 nearby spaces. Units entering either take a 1d10 attack.",
   "spark-blaze-of-glory": "A Wizard gets +1 move and Flying, then explodes at the end of the Move phase for 5 hits.",
   "spark-volcanic-fumes": "Place 2 hidden Traps. Each lights its own space when an adjacent space ignites.",

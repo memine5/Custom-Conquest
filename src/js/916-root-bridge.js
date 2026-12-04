@@ -119,11 +119,11 @@ FXSPEC["nature-root-bridge"] = ["sp_rb1", "sp_rb2"];
             })[0];
             if (t) {
               u.on = t.id;
-              log(F[u.owner].name + "’s " + def(u.def).name + " climbs aboard a ship as the bridge ends.");
+              log(F[u.owner].name + "’s " + def(u.def).name + " climbs aboard a ship as " + slEndName(u.at) + ".");
             } else {
               u.dead = true;
               lost++;
-              log(F[u.owner].name + "’s " + def(u.def).name + " drowns as the bridge ends at " + cells[u.at].name + ".");
+              log(F[u.owner].name + "’s " + def(u.def).name + " drowns as " + slEndName(u.at) + " at " + cells[u.at].name + ".");
             }
           });
           if (lost) purge();
@@ -146,6 +146,10 @@ FXSPEC["nature-root-bridge"] = ["sp_rb1", "sp_rb2"];
       if (!tokG || !G) return;
       wsEntries().forEach(function (e) {
         if (G.turn > e.u) return;
+        if (e.kind === "ice") {
+          slIceDraw(e);
+          return;
+        }
         var path = [e.a].concat(e.cells, [e.b]),
           vis = path.some(function (n) {
             return !fogged(n);

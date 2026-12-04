@@ -266,6 +266,9 @@ function trigTraps(n, seat, moved) {
           u.stuck = G.turn;
         }
       });
+    else if (t.t === "snare") slSnare(t, n, moved);
+    else if (t.t === "iceberg") slIceberg(t, n, moved);
+    else if (t.t === "hunted") slHunted(t, n, moved);
     else if (t.t === "ambush")
       G.units.forEach(function (u) {
         if (u.at === n && u.owner === t.o && u.hid) {
@@ -521,7 +524,7 @@ FX["nature-summon-storm"] = function (k, p) {
   return "";
 };
 FXSPEC["nature-summon-storm"] = ["anyat"];
-FX["nature-gift-of-the-deep"] = function (k, p) {
+FX["sleet-abyssal-aid"] = function (k, p) {
   var at = +p.sat,
     d = def("warship"),
     r = placeCheck(d, k, at);
@@ -534,7 +537,7 @@ FX["nature-gift-of-the-deep"] = function (k, p) {
   log(F[k].name + " gains a free Warship at " + cells[at].name + ".");
   return "";
 };
-FXSPEC["nature-gift-of-the-deep"] = ["sat"];
+FXSPEC["sleet-abyssal-aid"] = ["sat"];
 FX["nature-root-bridge"] = function (k, p) {
   var g = needGrp(k, p.gat);
   if (!g) return "Pick a space with your units.";
@@ -549,7 +552,7 @@ FX["nature-root-bridge"] = function (k, p) {
   return "";
 };
 FXSPEC["nature-root-bridge"] = ["gat"];
-FX["nature-tsunami"] = function (k, p) {
+FX["sleet-tsunami"] = function (k, p) {
   var seas = cells
       .map(function (c, n) {
         return c.sea &&
@@ -581,7 +584,7 @@ FX["nature-tsunami"] = function (k, p) {
   log(F[k].name + " unleashes a Tsunami on " + hits + " space" + (hits === 1 ? "" : "s") + ".");
   return "";
 };
-FXSPEC["nature-tsunami"] = [];
+FXSPEC["sleet-tsunami"] = [];
 FX["nature-bountiful-harvest"] = function (k, p) {
   var n = 0;
   regs.forEach(function (g, r) {

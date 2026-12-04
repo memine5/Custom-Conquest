@@ -3701,9 +3701,19 @@ var BDEFS = [
       ],
       [2, "Draw", "Forage", "Draw 1 Trap card and 1 random card"],
       [1, "Move", "Summon Storm", "Place a free storm elemental on any space that lasts one turn"],
-      [2, "Move", "Gift of the deep", "Gain a free warship"],
       [1, "Move", "Root Bridge", "Pick two allied land spaces separated by sea. Link them with a root bridge that lasts 3 turns. Land units still on it when it ends drown."],
-      [1, "Combat", "Tsunami", "Deal 1 hit against all enemy spaces adjacent to your controlled sea spaces"],
+      [
+        1,
+        "Combat",
+        "Strangling Vines",
+        "Deal 1 hit against a space you control.",
+      ],
+      [
+        2,
+        "Recruit",
+        "Hunted",
+        "Place a hidden Trap card. When triggered, that group is Hunted. At the start of the next Move phase a dungeon guardian attacks it. If the Hunted units split up, a guardian attacks each space they are in.",
+      ],
       [2, "Recruit", "Sinkhole", "Place a hidden trap that deals 2 hits when triggered"],
       [
         2,

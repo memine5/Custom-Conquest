@@ -10,7 +10,7 @@ const play=(id,p,k)=>{k=k||1;give(id,k);return P({a:'playfx',i:hi(id,k),p:p||{},
 const clr=()=>{const g=G();g.units=g.units.filter(u=>u.def==='castle'||u.owner===9);g.battles=[];g.traps=[];g.fx=g.fx||{};g.fx.wsea=[];g.fx.ign=[]};
 const land=n=>!C[n].sea&&!C[n].dungeon;const empty=n=>!G().units.some(u=>u.at===n)&&!C[n].cap;
 // ---- deck order: Stone, Spark, Nature side by side (Smoke and Sleet slot in between when they exist)
-{const ids=SP.LIB.decks.map(d=>d.id);const i=ids.indexOf('stone');ok(ids.slice(i,i+3).join()==='stone,spark,nature','Stone, Spark, Nature sit side by side: '+ids.join());ok(ids[ids.length-1]==='none'||SP.LIB.decks[ids.length-1].kind,'No deck / Chaos stay last');}
+{const ids=SP.LIB.decks.map(d=>d.id);const i=ids.indexOf('stone');ok(ids.slice(i,i+3).join()==='stone,spark,sleet,nature','Stone, Spark, Nature sit side by side: '+ids.join());ok(ids[ids.length-1]==='none'||SP.LIB.decks[ids.length-1].kind,'No deck / Chaos stay last');}
 // ---- Spark: attacks hit on a 6
 clr();{const A=C.findIndex(c=>land(c.id===undefined?0:0)&&!c.sea&&!c.dungeon&&!c.cap);
  const n=C.findIndex(c=>!c.sea&&!c.dungeon&&!c.cap);P({a:'sbspawn',def:'foot',o:2,n:6,at:n,as:2});SP.spIgnite(n,1,3);

@@ -6,7 +6,7 @@ const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
 setTimeout(async()=>{try{
 const d=w.document;const D=w.RealmDebug(),api=D.api;api.showScreen('game');
 const lib=w.RealmCards.get();const CS=api.cardShort();const ids=Object.keys(CS);
-ok(ids.length===35,'35 cards have a short version: '+ids.length);
+ok(ids.length===42,'42 cards have a short version: '+ids.length);
 const long=ids.filter(id=>CS[id].length>105);
 ok(!long.length,'every short version is 105 characters or less '+long);
 const missing=ids.filter(id=>!lib.cards.some(c=>c.id===id));ok(!missing.length,'every id is a real card '+missing);

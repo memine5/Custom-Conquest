@@ -1073,7 +1073,7 @@ function watchTraps() {
           : "A bush rustles, and an Event card bursts out into your hand.",
     };
   });
-  PREVS["nature-gift-of-the-deep"] = {
+  PREVS["sleet-abyssal-aid"] = {
     cells: { A: B },
     cap: "A",
     toks: {},
@@ -1099,7 +1099,7 @@ function watchTraps() {
     },
     cap2: "A warship rises from the waves.",
   };
-  PREVS["nature-tsunami"] = {
+  PREVS["sleet-tsunami"] = {
     cells: { A: B, C: R },
     cap: "A",
     toks: { C: [["👹", ""]] },

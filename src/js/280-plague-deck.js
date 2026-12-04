@@ -307,7 +307,7 @@ function doPlayFx(k, i, p, src) {
     }
   } catch (e) {}
   var fxx = null;
-  if (id === "nature-tsunami") {
+  if (id === "sleet-tsunami") {
     try {
       fxx = [];
       cells.forEach(function (c, sn) {
@@ -666,6 +666,18 @@ function renderFx0() {
     il_eu: "Enemy unit",
     il_grp: "Your group (space)",
     sp_own: "Allied space",
+    sl_sea: "Sea space to freeze",
+    sl_w1: "First space",
+    sl_w2: "Second space (next to the first)",
+    sl_dom: "Space at the centre of the dome",
+    sl_snare: "Move units that step on it to",
+    sl_ice: "Sea space for the trap",
+    sl_reg: "Region (pick a space in it)",
+    sl_brk: "Space with your wall or dome",
+    sl_bat: "Battle space",
+    sl_ctl: "Space you control",
+    sl_frz: "Frozen sea space",
+    sl_trawl: "Copy of",
     sp_foe: "Enemy space",
     sp_ign: "Ignited space",
     sp_any: "Space",
