@@ -115,12 +115,13 @@ add('The Hydra','Melee and ranged','Three heads strike in turn: bite, bite, acid
   if(t>b-.05&&t<b+.35)slash(c,t,b-.05,TX-8,Y-12+i*14,'#fff',.5,50,.35)}
  var u2=seg(t,1.25,1.7);if(u2>0&&u2<1){var p=arcPos(u2,AX+30,Y-20,TX,Y,30);c.fillStyle='#7aff4a';c.beginPath();c.arc(p[0],p[1],5,0,6.283);c.fill()}
  burst(c,t,1.7,TX,Y,['#7aff4a','#4a9a3a','#c7ff9a'],18,40,.7,4);flash(c,t,1.7,TX,Y,40,'#7aff4a',.4)});
-add('The Citadel','Ranged','Heavier boulder plus a bright magic bolt from the tower.',1.5,function(c,t){
- icon(c,'🏰',AX,Y-6,64,0,0,false);flash(c,t,.7,AX+6,Y-44,30,'#ffe27a',.5);
+add('The Citadel','Ranged','Heavy boulder from the tower plus an arrow volley from the walls.',1.5,function(c,t){
+ icon(c,'🏰',AX,Y,64,0,0,false);
+ for(var i=0;i<7;i++){var o=i*.06,u=seg(t,.75+o,1.2+o);if(u>0&&u<1){var tx=TX-6+(i%3)*6,ty=Y-20+i*5,p=arcPos(u,AX+14,Y-40+i*4,tx,ty,55),q=arcPos(Math.min(1,u+.04),AX+14,Y-40+i*4,tx,ty,55);arrow(c,p[0],p[1],Math.atan2(q[1]-p[1],q[0]-p[0]))}
+  if(t>1.2+o&&t<2.4)arrow(c,TX-6+(i%3)*6,Y-20+i*5,.3+i*.1)}
+ if(t>1.2&&t<1.5)spark(c,t,1.2,TX,Y,8,'#fff');
  var u=seg(t,.8,1.5);if(u>0&&u<1){var p=arcPos(u,AX+10,Y-38,TX,Y+4,90);rock(c,p[0],p[1],12,u*6)}
- var v=seg(t,.9,1.25);if(v>0&&v<1){var p2=arcPos(v,AX+8,Y-46,TX,Y-4,10);orb(c,p2[0],p2[1],6,'#ffe27a')}
- if(t>1.25){flash(c,t,1.25,TX,Y,40,'#ffe27a',.3)}
- if(t>1.5){burst(c,t,1.5,TX,Y+14,['#9a9486','#6a6558','#bdb7a6'],22,58,.65,6);ring(c,t,1.5,TX,Y+20,64,'#cfc8b4',.6,5);ring(c,t,1.55,TX,Y+20,40,'#ffe27a',.5,3)}});
+ if(t>1.5){burst(c,t,1.5,TX,Y+14,['#9a9486','#6a6558','#bdb7a6'],22,58,.65,6);ring(c,t,1.5,TX,Y+20,64,'#cfc8b4',.6,5)}});
 add('Fortifications','Ranged, light','Arrow volley: a handful of arrows arc in and thunk into the target.',1.2,function(c,t){
  icon(c,'🧱',AX,Y,50,0,0,false);
  for(var i=0;i<6;i++){var o=i*.08,u=seg(t,.7+o,1.15+o);if(u>0&&u<1){var p=arcPos(u,AX+20,Y-24+i*3,TX-4+(i%3)*4,Y-18+i*6,60);var q=arcPos(Math.min(1,u+.04),AX+20,Y-24+i*3,TX-4+(i%3)*4,Y-18+i*6,60);arrow(c,p[0],p[1],Math.atan2(q[1]-p[1],q[0]-p[0]))}
