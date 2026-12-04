@@ -7,6 +7,7 @@ function doMsoPick(k, j) {
   if (!e) return "Pick one of the Treasure cards.";
   var T = ensureTr();
   if (T.hand[k].length >= tmax(k)) return "Your Treasure hand is full. Sell one first.";
+  if (tDup(k, e)) return "You already hold that Treasure card.";
   var js = JSON.stringify(e),
     ix = -1;
   for (var i = T.pile.length - 1; i >= Math.max(0, T.pile.length - 8); i--) {

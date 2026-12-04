@@ -33,6 +33,6 @@ const fxs=w.getComputedStyle(d.getElementById('cd-fx'));
 ok(fxs.position==='absolute'&&fxs.bottom==='0px','the card box is an overlay at the bottom of the map ('+fxs.position+')');
 ok(parseInt(w.getComputedStyle(d.createElement('div')).width||0)>=0,'ok');
 const css=[...d.querySelectorAll('style')].map(x=>x.textContent).join('\n');
-ok(/#fxmenu\{width:min\(230px/.test(css)&&/\.upop\{width:min\(240px/.test(css)&&/#dmgcam\{width:min\(250px/.test(css),'popups use the smaller sizes');
+ok(/#fxmenu\{width:min\(230px/.test(css)&&/\.upop\{width:min\(240px/.test(css)&&/#dmgcam\{width:min\(360px/.test(css),'popups use the smaller sizes');
 }catch(e){fails++;console.log('ERR',e.stack)}
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)},600);

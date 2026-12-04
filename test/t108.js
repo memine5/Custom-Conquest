@@ -16,7 +16,7 @@ G().ph=w.RealmSim().PH.indexOf('Combat');G().turn=1;
 const b={at:X,att:{1:1},round:0,log:[],done:false,sides:[1,2],remote:{},assist:{}};G().battles=[b];
 api.fightRound(b);
 api.render();
-await sleep(300);
+await sleep(1100);
 const A=()=>w.RealmArena.state();
 ok(A()&&d.getElementById('arena'),'the arena opens when a battle plays');
 ok(d.body.classList.contains('inarena'),'body marks the arena');

@@ -768,7 +768,18 @@ function runAnims() {
   try {
     hpStart(BA, A);
   } catch (e) {}
-  if (arOn)
+  /* the map zooms into the fight first, then the arena opens (rounds in an arena that is already open skip this) */
+  var zwait = arOn && !A.ooc && !reduceMo() && !(ARN && ARN.at === b.at) ? 750 : 0;
+  if (zwait) {
+    try {
+      camBattle(b.at);
+    } catch (e) {}
+    setTimeout(function () {
+      try {
+        arenaOpen(b, A, RT);
+      } catch (e) {}
+    }, zwait);
+  } else if (arOn)
     try {
       arCont = arenaOpen(b, A, RT);
     } catch (e) {
@@ -875,7 +886,7 @@ function runAnims() {
         );
       })();
     },
-    (reduceMo() ? 0 : cont || arCont ? 150 : lhold ? 1150 + ilWait(b.at) : 680) + CH + (A.ss && !reduceMo() ? 900 : 0) + (A.dl && !reduceMo() ? A.dl : 0),
+    (reduceMo() ? 0 : cont || arCont ? 150 : lhold ? 1150 + ilWait(b.at) : 680) + zwait + CH + (A.ss && !reduceMo() ? 900 : 0) + (A.dl && !reduceMo() ? A.dl : 0),
   );
   function fin() {
     insetClose();
@@ -934,14 +945,30 @@ function runAnims() {
               })
               .slice(-1)[0] || {}
           ).sum;
-    if (sm && !SUMSEEN[sm.t] && UI && UI.screen === "game") {
-      SUMSEEN[sm.t] = 1;
+    var after = function () {
+      if (sm && !SUMSEEN[sm.t] && UI && UI.screen === "game") {
+        SUMSEEN[sm.t] = 1;
+        try {
+          showSum(b, sm, go2);
+        } catch (e) {
+          go2();
+        }
+      } else go2();
+    };
+    /* a dungeon reward earned in this fight is paid out straight away, before the battle summary */
+    var di = -1;
+    if (!A.ooc)
+      AQ.forEach(function (q, i) {
+        if (di < 0 && q.at === b.at && q.anim && q.anim.dfx) di = i;
+      });
+    if (di >= 0) {
+      var dq = AQ.splice(di, 1)[0];
       try {
-        showSum(b, sm, go2);
+        dfxShow(dq.anim.dfx, after);
       } catch (e) {
-        go2();
+        after();
       }
-    } else go2();
+    } else after();
   }
 }
 function pkShow(at) {

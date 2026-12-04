@@ -359,6 +359,7 @@ FX["greed-treasure-broker"] = function (k, p) {
   if (!(q >= 1 && q <= 4) || q === k || !T.hand[q][i]) return "Pick a Treasure card held by another player.";
   if (G.gold[k] < 10) return "You need 10g.";
   if (T.hand[k].length >= tmax(k)) return "Your Treasure hand is full. Sell a Treasure card first.";
+  if (tDup(k, T.hand[q][i])) return "You already hold that Treasure card.";
   var e = T.hand[q].splice(i, 1)[0];
   G.gold[k] -= 10;
   G.gold[q] += 10;

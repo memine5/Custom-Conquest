@@ -1,5 +1,5 @@
 /* ===== Damage inset: damage outside combat (cards, Storm surge, traps) plays in a small cut-out camera in the top
-   right corner, with a title and a line about what happened. The main camera stays where it is. ===== */
+   right corner, with a title and a line about what happened. The main camera stays where it is. It sits over the map, not the side tab. ===== */
 var INSET = null;
 function insetText(A) {
   var hits = (A.h || []).length,
@@ -46,7 +46,7 @@ function insetOpen(at, A) {
   sv.setAttribute("preserveAspectRatio", "xMidYMid slice");
   w.appendChild(sv);
   w.appendChild(mk("div", insetText(A), "dcd"));
-  document.body.appendChild(w);
+  (document.querySelector(".mapwrap") || document.body).appendChild(w);
   INSET = { el: w, sv: sv, vb: box, tm: setInterval(insetSync, 120) };
   insetSync();
 }

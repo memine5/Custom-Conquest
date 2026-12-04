@@ -214,7 +214,7 @@ b.gterm{font:inherit!important;font-weight:700!important;text-decoration:underli
 #hidpop b{display:block;font-family:Cinzel,Georgia,serif;font-size:1.2rem;color:#d9ccff;margin:2px 0 4px}
 #hidpop small{display:block;color:#bdb2dc;line-height:1.3}
 
-#dmgcam{position:fixed;top:76px;right:16px;z-index:82;width:min(340px,44vw);background:#150f05;border:2px solid #c9a227;border-radius:10px;box-shadow:0 6px 28px rgba(0,0,0,.6);overflow:hidden;animation:dmgIn .25s ease-out both;pointer-events:none}
+#dmgcam{position:absolute;top:10px;right:10px;z-index:82;width:min(480px,56%);background:#150f05;border:2px solid #c9a227;border-radius:10px;box-shadow:0 6px 28px rgba(0,0,0,.6);overflow:hidden;animation:dmgIn .25s ease-out both;pointer-events:none}
 @keyframes dmgIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 #dmgcam.out{animation:polOut .3s ease-in forwards}
 #dmgcam .dchd{padding:5px 10px;background:#241a08;border-bottom:1px solid #4a3a14;color:#ffd877;font-family:Cinzel,Georgia,serif;font-size:.85rem}
@@ -243,7 +243,7 @@ body.fxpick .cell.fxok .f{animation:fxpulse 1.3s ease-in-out infinite}
 /* battle arena (905) */
 .arena{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:15;width:min(96%,820px);max-height:96%;display:flex;flex-direction:column;background:#0a0805;border:2px solid var(--gold);box-shadow:0 10px 40px rgba(0,0,0,.8)}
 .arena svg{width:100%;height:auto;min-height:0;flex:1;display:block}
-.arena .arhd{display:flex;align-items:center;gap:10px;padding:4px 10px;background:#120e07;border-bottom:1px solid var(--line);font-family:Cinzel,"Times New Roman",serif;color:var(--gold);font-size:.95rem}
+.arena .arhd{display:flex;align-items:center;gap:10px;padding:4px 12px;min-height:46px;box-sizing:border-box;background:#120e07;border-bottom:1px solid var(--line);font-family:Cinzel,"Times New Roman",serif;color:var(--gold);font-size:1.1rem}
 .arena .arhd .art{color:var(--muted);font-size:.8rem}.arena .arhd .arr{margin-left:auto;color:#f3e6c0;font:700 .8rem system-ui,sans-serif}
 .arena .arlbl{fill:#fff;stroke:#000;stroke-width:3px;paint-order:stroke}
 .arena .arhp{font-size:10px;font-weight:800;fill:#ffb3b3;stroke:#1a0505;stroke-width:2.5px;paint-order:stroke;pointer-events:none;font-family:system-ui,sans-serif}
@@ -290,8 +290,11 @@ body.inarena #rndbar{display:none!important}
 .fxconf{max-width:min(210px,calc(100% - 12px));padding:6px 8px;font-size:12px}.fxconf .fxcr button{min-height:28px}
 #rtpop{width:min(300px,calc(100% - 32px));padding:8px 12px 6px;gap:5px}#rtpop .bst{font-size:.9rem}#rtpop .bsr{font-size:.88rem}#rtpop .bsn{font-size:.78rem}
 #hidpop{padding:8px 18px;max-width:min(300px,80%)}#hidpop .apic{font-size:1.6rem}#hidpop b{font-size:1rem}#hidpop small{font-size:.8rem}
-#dmgcam{width:min(250px,38vw)}#dmgcam svg{aspect-ratio:16/8}#dmgcam .dchd{padding:3px 8px;font-size:.78rem}#dmgcam .dcd{padding:3px 8px;font-size:.74rem}
+#dmgcam{width:min(360px,56%)}#dmgcam svg{aspect-ratio:16/9}#dmgcam .dchd{padding:4px 10px;font-size:.9rem}#dmgcam .dcd{padding:4px 10px;font-size:.84rem}
 #awaypop>div{padding:5px 10px;font-size:12px;border-width:1px}
 #bsum .bsrow{padding:3px 7px}#bsum .bsx{font-size:.78rem}
 .upop{width:min(240px,calc(100% - 16px));max-height:min(60%,300px);padding:5px 8px 6px;font-size:.88em}
 @media(max-width:820px){.upop{width:auto;max-height:40dvh}}
+
+.arena .arwait{position:absolute;left:50%;transform:translateX(-50%);z-index:3;max-width:92%;padding:5px 14px;background:rgba(18,14,7,.88);border:1px solid #6b5a2c;border-radius:14px;color:#f3e6c0;font:600 .85rem system-ui,sans-serif;text-align:center;pointer-events:none;animation:arWaitIn .25s ease-out both}
+@keyframes arWaitIn{from{opacity:0;transform:translateX(-50%) translateY(-6px)}to{opacity:1;transform:translateX(-50%)}}

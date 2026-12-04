@@ -17,6 +17,7 @@ let a1=false,a2=false;
 for(let i=0;i<30&&!(a1&&a2);i++){await H.waitForTimeout(250);a1=a1||await arena(H);a2=a2||await arena(Gp)}
 ok(a1&&a2,'arena opens for both players');
 await Gp.screenshot({path:shots+'/arena1.png'});
+ok(await Gp.evaluate(()=>document.querySelector('#arena .arhd').getBoundingClientRect().height)>=44,'arena title is the taller size');
 ok((await lay(Gp))===lay0,'page layout does not change while the arena is open ('+lay0+' vs '+(await lay(Gp))+')');
 // wait for the round menu to show inside the arena for the guest
 let bar='';

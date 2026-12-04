@@ -51,6 +51,9 @@ var CHANGELOG = [
           "Castle capture and dungeon rewards play in the arena.",
           "Battles in the Strike step play one at a time; other battles can\u2019t be retreated from or joined until it ends.",
           "The page layout no longer changes when a battle starts.",
+          "The arena title is taller, and \u201cWaiting for \u2026\u201d notes show in a strip just under it, over the arena.",
+          "The map zooms into a fight, the arena opens, the battle plays, the arena fades and the map zooms out or on to the next fight.",
+          "A dungeon reward plays right after the fight that cleared it, before the battle summary.",
         ],
       ],
       [
@@ -62,12 +65,16 @@ var CHANGELOG = [
           "Hover or click an invalid space to see why it can\u2019t be picked; picked spaces are numbered.",
           "A popup under the picked space has Confirm and Cancel. The hand stays visible and the card box shrinks.",
           "Banish and Misdirection pick their group by clicking its space; other lists start on \u201cChoose\u2026\u201d.",
+          "No deck players sell Treasure cards for 1g.",
+          "You can hold only one copy of each Treasure card that gives something to all units of one type; a second copy is shuffled back and another is drawn.",
+          "Ward of Clouds (Treasure): in a space with your Storm Elementals, your units ignore the first hit in combat, plus one more for each extra Storm Elemental.",
         ],
       ],
       [
         "map",
         [
           "Captured castles keep their icon during the capture animation; the disguise icon sits in the bottom right.",
+          "The action camera for damage outside combat is bigger and sits over the map, not the side tab.",
         ],
       ],
       [

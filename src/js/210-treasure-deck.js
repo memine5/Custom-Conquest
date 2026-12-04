@@ -21,7 +21,7 @@ var TDEF = [
   { k: "dragc", n: "Dragon Bastion", t: "Dragons count as castles to Siege Engines." },
   { k: "sgmv", n: "Sappers’ Roads", t: "Siege Engines get +1 move while in spaces you control." },
   { k: "stormslow", n: "Tempest Veil", t: "Enemies next to your Storm Elementals get -1 move." },
-  { k: "ssh", n: "Mist Shroud", t: "Storm surge makes allied units in adjacent spaces hidden." },
+  { k: "ssh", n: "Ward of Clouds", t: "In a space with your Storm Elementals, your units ignore the first hit in combat, plus one more for each extra Storm Elemental." },
   { k: "dcrit", n: "Dragonfang", t: "Dragons deal 2 hits on a roll of 12+." },
   { k: "noflyd", n: "Grounded Wyrm", t: "Dragons lose Flying but get +2 HP." },
   { k: "unlim", n: "Open Barracks", t: "No buy limit on any of your castles." },
@@ -187,20 +187,6 @@ function autoHid(u) {
     })
   )
     return true;
-  if (
-    tHas(o, "ssh") &&
-    !foe() &&
-    G.units.some(function (s) {
-      return (
-        !s.dead &&
-        s.owner === o &&
-        s !== u &&
-        hasKw(def(s.def), "storm surge") &&
-        (s.at === u.at || cells[s.at].nb.indexOf(u.at) >= 0)
-      );
-    })
-  )
-    return true;
   return false;
 }
 function footNeg(u, b) {
@@ -240,16 +226,45 @@ function dungeonInc(k) {
   });
   return n;
 }
+/* the "Give all Xs ..." cards: a player holds at most one copy of each */
+function tDup(k, e) {
+  var c = tdef(e.k);
+  return !!(c && c.x && ensureTr().hand[k].some(function (h) { return h.k === e.k; }));
+}
+/* next Treasure from the deck that the player can hold: a second copy of a multi-unit card is shuffled back in */
+function tPop(k) {
+  var T = ensureTr(),
+    skip = [],
+    e = null;
+  while (T.pile.length && !e) {
+    var c = T.pile.pop();
+    if (tDup(k, c)) skip.push(c);
+    else e = c;
+  }
+  if (skip.length) {
+    T.pile = T.pile.concat(skip);
+    shuffleArr(T.pile);
+  }
+  return e;
+}
 function tDraw(k) {
   var T = ensureTr();
   if (T.hand[k].length >= tmax(k)) return 0;
   if (!T.pile.length) return 0;
-  var e = T.pile.pop();
+  var e = tPop(k);
+  if (!e) return 0;
   T.hand[k].push(e);
   log(F[k].name + " draws a Treasure: " + tName(e) + ".");
   return 1;
 }
 
+/* what a Treasure card sells for: 5g (1g with No deck); 10g once with Treasure Broker */
+function sellPay(k) {
+  var T = ensureTr(),
+    d = deckById(ensureCards().deck[k]);
+  if (T.br && T.br[k] === G.turn) return 10;
+  return d && d.kind === "none" ? 1 : 5;
+}
 function doTSell(k, i) {
   if (!trOn()) return "Cards are turned off for this game.";
   var T = ensureTr(),
@@ -266,7 +281,7 @@ function doTSell(k, i) {
       "Some of your " + (dn ? dn.name : "units") + "s are flying over the sea. Land them before selling this card."
     );
   }
-  var pay = T.br[k] === G.turn ? 10 : 5;
+  var pay = sellPay(k);
   if (T.br[k] === G.turn) T.br[k] = 0;
   T.hand[k].splice(i, 1);
   G.gold[k] += pay;

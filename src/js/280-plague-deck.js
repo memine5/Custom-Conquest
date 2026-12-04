@@ -1215,7 +1215,7 @@ function renderTreasure() {
     " Hold up to " +
     tmax(k) +
     ". Sell any card for " +
-    (T.br[k] === G.turn ? "10g (Treasure Broker)" : "5g") +
+    (T.br[k] === G.turn ? "10g (Treasure Broker)" : sellPay(k) + "g") +
     "; it goes straight back into the deck. " +
     T.pile.length +
     " cards in the deck.";
@@ -1227,7 +1227,7 @@ function renderTreasure() {
     r.appendChild(mk("div", tText(e)));
     var row = mk("div", null, "row");
     row.style.marginTop = "6px";
-    var sb = mk("button", "Sell for " + (T.br[k] === G.turn ? 10 : 5) + "g");
+    var sb = mk("button", "Sell for " + sellPay(k) + "g");
     sb.type = "button";
     sb.addEventListener("click", function () {
       var er = perform({ a: "tsell", i: i });
@@ -1646,7 +1646,7 @@ function renderHandBar() {
     } catch (e) {}
   });
   (T.hand[k] || []).forEach(function (e, i) {
-    var pay = T.br && T.br[k] === G.turn ? 10 : 5;
+    var pay = sellPay(k);
     var trr = card(
       "tre",
       tName(e),
@@ -1776,6 +1776,10 @@ window.RealmDebug = function () {
     regs: regs,
     api: {
       kw: kw,
+      tDraw: tDraw,
+      applyHit: function (x, t, res, a) {
+        return dealHit(x, t, res, a);
+      },
       fstrike: fstrike,
       karc: karc,
       build: build,

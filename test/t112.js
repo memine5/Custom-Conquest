@@ -16,7 +16,7 @@ const add=(def,at,o)=>{const u={id:G().nid++,def,owner:o,at,hp:3,left:3};G().uni
 add('fighter',dn,1).hp=5;
 gs.forEach(g=>g.rev=true);G().ph=w.RealmSim().PH.indexOf('Combat');G().turn=1;
 const b={at:dn,att:{1:1},round:0,log:[],done:false,sides:[1,9],remote:{},assist:{}};G().battles=[b];
-api.fightRound(b);api.render();await sleep(400);
+api.fightRound(b);api.render();await sleep(1100);
 const A=d.getElementById('arena');
 ok(!!A,'arena open');
 console.log(A&&A.textContent.slice(0,300));

@@ -13,7 +13,7 @@ const X=lands[3];
 const add=(def,at,o)=>{const u={id:G().nid++,def,owner:o,at,hp:3,left:3};G().units.push(u);return u};
 add('foot',X,1);add('foot',X,2);G().ph=w.RealmSim().PH.indexOf('Combat');G().turn=1;
 const b={at:X,att:{1:1},round:0,log:[],done:false,sides:[1,2],remote:{},assist:{}};G().battles=[b];
-api.fightRound(b);api.render();await sleep(150);
+api.fightRound(b);api.render();await sleep(850);
 const R=w.RealmArena,st=R.state();
 ok(!!st,'arena open');
 console.log(Object.keys(st.tok),st.play);st.play=true;R.out('1|foot',1);

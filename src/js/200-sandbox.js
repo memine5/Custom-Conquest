@@ -564,7 +564,7 @@ var GTERMS = [
   ["Shared space", "A space held by two allies at once, outlined half in each colour. Counts as owned by both."],
   ["Starting treasury", "The gold and artifacts every kingdom starts with, set in the lobby."],
   ["Target priority", "The rule that hits must go to the lowest-level enemies first. Some keywords bend it."],
-  ["Treasure", "Treasure cards give lasting bonuses while held. Sell one for 5g at any time."],
+  ["Treasure", "Treasure cards give lasting bonuses while held. You can hold one copy of each Treasure card that gives something to all units of one type. Sell one for 5g (1g with No deck) at any time."],
   ["Turn limit", "Win condition: whoever holds the most spaces when the last turn ends wins."],
 ];
 var CODEXSUB = "how";

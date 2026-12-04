@@ -861,7 +861,9 @@ function arCastle(at, A, cb) {
   }, tIn + 1500);
 }
 function arDungeon(x, cb) {
-  var R = arScene(x.at, "🗝️ Dungeon of "),
+  /* straight after the fight that cleared it: the reward shows on the arena that is already open */
+  var reuse = !!(ARN && ARN.at === x.at && ARN.root.isConnected),
+    R = reuse ? ARN : arScene(x.at, "🗝️ Dungeon of "),
     col = (PAL[FC[x.k]] || PAL[0]).c,
     dur = reduceMo() ? 2200 : 3600,
     g = arEl("g", {}, R.fx);
@@ -869,14 +871,33 @@ function arDungeon(x, cb) {
   arText(g, ARW / 2, 215, x.tx, "font:800 28px Cinzel,Georgia,serif;fill:#ffe08a;stroke:#1a0f02;stroke-width:5px;paint-order:stroke");
   arAnim(g, [{ transform: "translateY(16px)", opacity: 0 }, { transform: "translateY(0)", opacity: 1, offset: 0.15 }, { transform: "translateY(-10px)", opacity: 1, offset: 0.8 }, { transform: "translateY(-24px)", opacity: 0 }], { duration: dur, easing: "ease-out", fill: "forwards" });
   setTimeout(cb, dur - 300);
-  setTimeout(function () {
-    if (ARN === R) arenaClose(true);
-  }, dur);
+  if (!reuse)
+    setTimeout(function () {
+      if (ARN === R) arenaClose(true);
+    }, dur);
 }
 /* ---- hit target picks happen in the arena: eligible enemies glow, click one ---- */
 /* a card is waiting for this battle space itself (not for a unit) */
 function arCardSpace() {
   return !!(fxSt && fxSt.pick && !(fxSt.ukind && fxSt.cands && fxSt.cands.length));
+}
+/* "Waiting for X to ..." sits in a small strip just under the title, over the arena space */
+function arWait(txt) {
+  if (!ARN || !ARN.root) return;
+  var w = ARN.root.querySelector(".arwait");
+  if (!txt) {
+    if (w) w.remove();
+    return;
+  }
+  if (!w) {
+    w = document.createElement("div");
+    w.className = "arwait";
+    w.setAttribute("role", "status");
+    ARN.root.appendChild(w);
+  }
+  var hd = ARN.root.querySelector(".arhd");
+  w.style.top = (hd ? hd.offsetHeight : 40) + 8 + "px";
+  if (w.textContent !== txt) w.textContent = txt;
 }
 function arPickMark() {
   var bar = document.getElementById("pkbar");
@@ -911,6 +932,12 @@ function arPickMark() {
         };
     } else if (e.o !== pb.pk.o) g.classList.add("arpkno");
   });
+  var waitTxt = "";
+  if (bar && pb && !bar.hidden && /^Waiting for /.test(bar.textContent)) {
+    waitTxt = bar.textContent;
+    bar.hidden = true;
+  }
+  arWait(waitTxt);
   if (bar && pb && !bar.hidden) {
     try {
       var r = ARN.root.getBoundingClientRect();
@@ -1014,6 +1041,20 @@ function arPickMark() {
     rw0.apply(this, arguments);
     var bar = document.getElementById("rwbar");
     if (!bar) return;
+    if (ARN && !bar.hidden) {
+      var wt = "";
+      Array.prototype.slice.call(bar.querySelectorAll(".rww")).forEach(function (sp) {
+        var t = sp.textContent.trim();
+        if (/^Waiting for /.test(t)) {
+          wt = t;
+          sp.remove();
+        }
+      });
+      if (wt) {
+        arWait(wt);
+        if (!bar.querySelector("button")) bar.hidden = true;
+      } else if (!document.getElementById("pkbar") || document.getElementById("pkbar").hidden) arWait("");
+    }
     if (ARN && !bar.hidden) {
       try {
         /* the bar slides down over the arena's title strip and covers it exactly */

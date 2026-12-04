@@ -3028,9 +3028,11 @@ function dungeons(only) {
       if (T0.hand[k].length >= tmax(k)) tcard = "full";
       else if (!T0.pile.length) tcard = "empty";
       else {
-        var te = T0.pile.pop();
-        T0.hand[k].push(te);
-        tcard = tName(te);
+        var te = tPop(k);
+        if (te) {
+          T0.hand[k].push(te);
+          tcard = tName(te);
+        } else tcard = "empty";
       }
     }
     if (tHas(k, "dcap")) {

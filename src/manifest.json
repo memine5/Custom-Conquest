@@ -111,6 +111,7 @@
    "js/905-battle-arena.js",
    "js/906-card-popup.js",
    "js/907-bottom-bars.js",
+   "js/908-ward-clouds.js",
    "js/999-boot.js"
   ]
  },
