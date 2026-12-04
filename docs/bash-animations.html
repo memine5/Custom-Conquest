@@ -101,9 +101,10 @@ add('The Airship','Ranged','Bomb dropped from above, falling straight down.',1.4
 add('The Abomination','Melee','Heavy two-fist slam that sends out a shockwave.',1.3,function(c,t){
  var up=ez(seg(t,.5,.95)),dn=seg(t,.95,1.15);var dy=-up*12*(1-dn);icon(c,'👹',AX,Y,56,lunge(t,.7,1.5,70),dy,false);
  ring(c,t,1.3,TX-30,Y+22,100,'#c8b890',.6,5);if(t>1.3&&t<1.9){c.globalAlpha=1-(t-1.3)/.6;c.strokeStyle='#222';c.lineWidth=2;c.beginPath();c.moveTo(TX-60,Y+24);c.lineTo(TX-30,Y+28);c.lineTo(TX,Y+22);c.lineTo(TX+24,Y+30);c.stroke();c.globalAlpha=1}burst(c,t,1.3,TX-20,Y+20,['#9a9486','#6a6558'],12,34,.5,4)});
-add('The Warwolf','Melee','Leaping bite: jumps onto the target and back.',1.05,function(c,t){
- var u=seg(t,.7,1.5),x=AX+Math.sin(u*Math.PI)*(TX-AX-30),y=-Math.sin(u*Math.PI*2)*26*(u<.5?1:0)-(u>.5?0:0);var yy=Y-Math.sin(Math.min(1,u*2)*Math.PI)*34*(u<.5?1:0);icon(c,'🐺',AX,yy,44,x-AX,0,false);
- if(t>1.05&&t<1.5){c.globalAlpha=1-(t-1.05)/.45;c.fillStyle='#fff';c.beginPath();for(var i=0;i<4;i++){c.moveTo(TX-14+i*9,Y-12);c.lineTo(TX-10+i*9,Y-4);c.lineTo(TX-6+i*9,Y-12)}c.fill();c.fillStyle='#c22';for(var i=0;i<5;i++)c.fillRect(TX-14+i*8,Y-4+((t-1.05)*60*(1+i*.2)),2,3);c.globalAlpha=1}});
+add('The Warwolf','Ranged (elite Siege Engine)','Heavy engine hurls a larger flaming boulder with a fire trail, then a bigger crash.',1.4,function(c,t){
+ icon(c,'💣',AX,Y,52,t>.8&&t<1.0?-6:0,0,false);flash(c,t,.8,AX+16,Y-16,26,'#ffb347',.3);
+ var u=seg(t,.85,1.4);if(u>0&&u<1){var p=arcPos(u,AX+16,Y-16,TX,Y+6,105);var pts=[];for(var i=0;i<7;i++)pts.push(arcPos(Math.max(0,u-i*.035),AX+16,Y-16,TX,Y+6,105));trail(c,pts,'rgba(255,110,30,.65)',9);rock(c,p[0],p[1],10,u*9);orb(c,p[0],p[1],6,'#ff7a1a')}
+ if(t>1.4){flash(c,t,1.4,TX,Y+6,52,'#ffb347',.4);burst(c,t,1.4,TX,Y+14,['#9a9486','#6a6558','#bdb7a6'],16,50,.6,5);burst(c,t,1.4,TX,Y+4,['#ff7a1a','#ffc23a'],12,44,.5,4);ring(c,t,1.4,TX,Y+20,56,'#cfc8b4',.55,4)}});
 add('The Maelstrom','Ranged','A swirling water vortex spins out and hits the target.',1.2,function(c,t){
  icon(c,'🌀',AX,Y,46,0,0,false);var u=seg(t,.7,1.2);
  if(u>0&&u<1){var x=AX+24+(TX-AX-24)*u;for(var i=0;i<12;i++){var a=u*14+i*.52,r=6+i*1.3;c.fillStyle='rgba(120,200,255,'+(1-i/14)+')';c.beginPath();c.arc(x+Math.cos(a)*r*.4,Y+Math.sin(a)*r,3,0,6.283);c.fill()}}
