@@ -4,7 +4,7 @@ var INTRO = { seen: {} },
 function introData(L) {
   var pl = [null],
     dk = [null];
-  for (var k = 1; k <= 4; k++) {
+  for (var k = 1; k <= MAXP; k++) {
     pl.push(NET.seats && NET.seats[k] ? String(NET.seats[k].n || "") : "");
     dk.push(L.cfg[k].dk || "");
   }

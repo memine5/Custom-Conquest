@@ -464,7 +464,7 @@ FX["nature-scavenge"] = function (k, p) {
   var t = randTrap();
   if (!t) return "No Trap cards exist in the library.";
   var C = ensureCards();
-  C.th = C.th || [[], [], [], [], []];
+  C.th = C.th || seatArr(newList);
   C.th[k].push(t);
   log(F[k].name + " scavenges a Trap card.");
   return "";
@@ -614,7 +614,7 @@ FX["nature-whirlpool"] = function (k, p) {
 FXSPEC["nature-whirlpool"] = [];
 FX["nature-verdant-growth"] = function (k, p) {
   var f = ensureFx();
-  f.vg = f.vg || [false, false, false, false, false];
+  f.vg = f.vg || seatArr(false);
   if (f.vg[k]) return "Verdant growth is already active.";
   f.vg[k] = true;
   log(F[k].name + "’s next trap will be copied onto every space it controls in that region.");

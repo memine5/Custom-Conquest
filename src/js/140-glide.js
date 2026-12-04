@@ -217,7 +217,7 @@ function applyGlide(gi, at, o, d, x, y) {
           zdx = zb[0] - za[0],
           zdy = zb[1] - za[1],
           zl = Math.hypot(zdx, zdy) || 1;
-        for (var zs = 1; zs <= 4; zs++) {
+        for (var zs = 1; zs <= MAXP; zs++) {
           var zt = zs / 5,
             zo = (zs % 2 ? 1 : -1) * 8;
           zz.push([za[0] + zdx * zt - (zdy / zl) * zo, za[1] + zdy * zt + (zdx / zl) * zo]);

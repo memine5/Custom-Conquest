@@ -332,7 +332,7 @@ var SILMSG = "You’re under an Eclipse: you can’t play Event cards this turn.
 /* --- options for the card targets --- */
 function starOpts(k, kind, id, P, o) {
   if (kind === "pl" && id === "stars-silence") {
-    [1, 2, 3, 4].forEach(function (q) {
+    seatKs().forEach(function (q) {
       if (q === k || isOff(q)) return;
       o.push([q, F[q].name]);
     });
@@ -513,7 +513,7 @@ function sPlayBlock(k, id, src) {
   counterNeeded = function (k) {
     if (cn(k)) return true;
     var C = ensureCards();
-    return [1, 2, 3, 4].some(function (s) {
+    return seatKs().some(function (s) {
       if (s === k) return false;
       var d = deckById(C.deck[s]);
       if (d && d.id === "stars") return true;
@@ -561,7 +561,7 @@ function starCounter(k) {
   });
   logs = u.logs;
   var C = ensureCards();
-  C.lock = C.lock || [null, null, null, null, null];
+  C.lock = C.lock || seatArr(null);
   if (src !== "th") C.lock[pk] = { cid: cid, t: G.turn };
   var h2 = C.hand[k].indexOf("stars-counterspell");
   if (h2 >= 0) {
@@ -569,7 +569,7 @@ function starCounter(k) {
     C.disc[k].push("stars-counterspell");
   }
   if (cid && cardById(cid)) {
-    C.th = C.th || [[], [], [], [], []];
+    C.th = C.th || seatArr(newList);
     C.th[k].push(cid);
   }
   G.pend = null;
@@ -760,7 +760,7 @@ FX["stars-silence"] = function (k, p) {
   var q = +p.pl;
   if (!otherSeat(k, q)) return "Pick another player.";
   var f = ensureFx();
-  f.sil = f.sil || [0, 0, 0, 0, 0];
+  f.sil = f.sil || seatArr(0);
   f.sil[q] = G.turn;
   log(F[k].name + " casts an Eclipse over " + F[q].name + ": they can’t play Event cards this turn.");
   return "";
@@ -768,7 +768,7 @@ FX["stars-silence"] = function (k, p) {
 FXSPEC["stars-silence"] = ["pl"];
 FX["stars-aurora-veil"] = function (k, p) {
   var f = ensureFx();
-  f.veil = f.veil || [0, 0, 0, 0, 0];
+  f.veil = f.veil || seatArr(0);
   f.veil[k] = G.turn;
   log(
     F[k].name + " raises an Aurora Veil: their units and spaces can’t be targeted by other players’ Event cards this turn.",
@@ -806,7 +806,7 @@ FX["stars-stargazing"] = function (k, p) {
   });
   pool = shuffleArr(pool).slice(0, 3);
   if (!pool.length) return "There are no Event cards to gaze upon.";
-  C.sp = C.sp || [null, null, null, null, null];
+  C.sp = C.sp || seatArr(null);
   C.sp[k] = { m: "gaze", ids: pool };
   log(F[k].name + " gazes at the stars.");
   return "";
@@ -820,7 +820,7 @@ FX["stars-wishing-star"] = function (k, p) {
     if (u.indexOf(id) < 0 && cardById(id)) u.push(id);
   });
   if (!u.length) return "Your discard pile is empty.";
-  C.sp = C.sp || [null, null, null, null, null];
+  C.sp = C.sp || seatArr(null);
   C.sp[k] = { m: "wish", ids: shuffleArr(u).slice(0, 3) };
   log(F[k].name + " makes a wish on a falling star.");
   return "";
@@ -1096,7 +1096,7 @@ FX["stars-stardust"] = function (k, p) {
 FXSPEC["stars-stardust"] = [];
 FX["stars-celestial-alignment"] = function (k, p) {
   var C = ensureCards();
-  C.hs = C.hs || [0, 0, 0, 0, 0];
+  C.hs = C.hs || seatArr(0);
   if (C.hs[k]) return "Your hand size is already increased.";
   C.hs[k] = 1;
   var dn = drawNoLimit(k, 1);
@@ -2640,7 +2640,7 @@ function starPers(L, W, f) {
       });
     });
   });
-  [1, 2, 3, 4].forEach(function (q) {
+  seatKs().forEach(function (q) {
     if (f.sil && f.sil[q] === G.turn) {
       var n = homeIdx(q);
       if (n >= 0 && !fogged(n))

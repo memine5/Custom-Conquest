@@ -6,10 +6,10 @@ function myGrp(k, at) {
 }
 function trackCap(k, n) {
   var f = ensureFx();
-  if (!f.cap || f.cap.t !== G.turn) f.cap = { t: G.turn, m: [0, 0, 0, 0, 0] };
+  if (!f.cap || f.cap.t !== G.turn) f.cap = { t: G.turn, m: seatArr(0) };
   f.cap.m[k]++;
   if (n !== undefined) {
-    f.cap.l = f.cap.l || [[], [], [], [], []];
+    f.cap.l = f.cap.l || seatArr(newList);
     if (f.cap.l[k].length < 12) f.cap.l[k].push(n);
   }
 }
@@ -209,8 +209,8 @@ function cpPrompt(k) {
 }
 function mustDiscard(k, n, src) {
   var C = ensureCards();
-  C.cp = C.cp || [0, 0, 0, 0, 0];
-  C.cpn = C.cpn || ["", "", "", "", ""];
+  C.cp = C.cp || seatArr(0);
+  C.cpn = C.cpn || seatArr("");
   C.cp[k] = Math.min((C.cp[k] || 0) + n, C.hand[k].length);
   C.cpn[k] = src || "Discard";
   if (!C.cp[k]) C.cpn[k] = "";
@@ -388,7 +388,7 @@ FX["momentum-bullet-time"] = function (k, p) {
 FXSPEC["momentum-bullet-time"] = [];
 FX["momentum-blink"] = function (k, p) {
   var f = ensureFx();
-  f.bk = f.bk || [0, 0, 0, 0, 0];
+  f.bk = f.bk || seatArr(0);
   if (f.bk[k] === G.turn) return "Blink is already active this turn.";
   f.bk[k] = G.turn;
   log(F[k].name + "’s units teleport to their move destination this turn.");
@@ -450,7 +450,7 @@ FX["momentum-clean-break"] = function (k, p) {
 FXSPEC["momentum-clean-break"] = ["gat"];
 FX["momentum-rapid-retreat"] = function (k, p) {
   var f = ensureFx();
-  f.rr = f.rr || [false, false, false, false, false];
+  f.rr = f.rr || seatArr(false);
   if (f.rr[k]) return "Rapid Retreat is already active.";
   f.rr[k] = true;
   log(F[k].name + " will automatically succeed their next retreat roll.");
@@ -491,7 +491,7 @@ FX["momentum-flanking-maneuvers"] = function (k, p) {
 FXSPEC["momentum-flanking-maneuvers"] = ["gat"];
 FX["momentum-rapid-deployment"] = function (k, p) {
   var f = ensureFx();
-  f.rd = f.rd || [0, 0, 0, 0, 0];
+  f.rd = f.rd || seatArr(0);
   f.rd[k] = G.turn;
   log(F[k].name + " can place bought units anywhere in their homeland this turn.");
   return "";
@@ -547,7 +547,7 @@ FX["momentum-evasive-maneuvers"] = function (k, p) {
 FXSPEC["momentum-evasive-maneuvers"] = ["bbat"];
 FX["momentum-change-of-plans"] = function (k, p) {
   var C = ensureCards();
-  C.cp = C.cp || [0, 0, 0, 0, 0];
+  C.cp = C.cp || seatArr(0);
   if (C.cp[k]) return "Finish discarding first.";
   var n = drawNoLimit(k, 2);
   if (!n) return "Your deck has no Event cards left to draw.";

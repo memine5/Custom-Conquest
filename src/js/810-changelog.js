@@ -20,6 +20,10 @@ var CHANGELOG = [
       [
         "rules",
         [
+          "Games take two to eight players. Small maps allow up to 4 players (suggested 2), Medium up to 6 (suggested 4), Large up to 8 (suggested 6).",
+          "The lobby has eight seat cards. Kingdoms 5 to 8 have their own names and colours, which can be edited.",
+          "A map size that allows fewer players than are in the lobby cannot be picked.",
+          "Homelands get smaller as more players join, so every kingdom fits on the map.",
           "A capital can gain a level every turn instead of waiting 5 turns between levels.",
           "Final standings rank by capitals first only when Capital capture is the only win condition.",
           "Offering an alliance costs 10g, refunded if it is declined, withdrawn or can no longer be answered.",

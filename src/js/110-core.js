@@ -1,4 +1,38 @@
 (function(){
+/* seats: up to 8 kingdoms; per-seat arrays have one slot per seat (index 0 unused) */
+var MAXP = 8,
+  SEATMAX = { s: 4, m: 6, l: 8 },
+  SEATSUG = { s: 2, m: 4, l: 6 };
+function newList() {
+  return [];
+}
+function newObj() {
+  return {};
+}
+function seatArr(v) {
+  var a = [];
+  for (var i = 0; i <= MAXP; i++) a.push(typeof v === "function" ? v() : v);
+  return a;
+}
+function seatKs() {
+  var a = [];
+  for (var i = 1; i <= MAXP; i++) a.push(i);
+  return a;
+}
+function lobCap(z) {
+  return SEATMAX[z || (NET.lobby && NET.lobby.ms) || MSZ] || 4;
+}
+function lobOn() {
+  var n = 0;
+  if (NET.lobby && NET.lobby.cfg) {
+    for (var k = 1; k <= MAXP; k++) if (NET.lobby.cfg[k] && !NET.lobby.cfg[k].off) n++;
+    return n;
+  }
+  return ACT.length;
+}
+function isSeat(k) {
+  return k >= 1 && k <= MAXP && k === Math.floor(k);
+}
 var W = 1000,
   H = 640,
   W0 = 1000,
@@ -30,6 +64,10 @@ var F = [
   { name: "Iron Legion", c: "var(--c2)" },
   { name: "Wild Court", c: "var(--c3)" },
   { name: "Ashen Host", c: "var(--c4)" },
+  { name: "Sunspire Dominion", c: "var(--c5)" },
+  { name: "Tidewatch League", c: "var(--c6)" },
+  { name: "Ember Throne", c: "var(--c7)" },
+  { name: "Moonveil Order", c: "var(--c8)" },
 ];
 F[9] = { name: "Guardians", c: "#c9955c" };
 var TER = {
@@ -63,6 +101,10 @@ var TER = {
   home2: { c: "#b33f34", i: 0, l: F[2].name + " Heartland" },
   home3: { c: "#4e9d55", i: 0, l: F[3].name + " Heartland" },
   home4: { c: "#8656b3", i: 0, l: F[4].name + " Heartland" },
+  home5: { c: "#b86a1f", i: 0, l: F[5].name + " Heartland" },
+  home6: { c: "#98a51c", i: 0, l: F[6].name + " Heartland" },
+  home7: { c: "#4a9cc0", i: 0, l: F[7].name + " Heartland" },
+  home8: { c: "#b3558a", i: 0, l: F[8].name + " Heartland" },
   dungeon: { c: "#7b5230", i: 0, l: "dungeon" },
   sea: { c: "#1a4a5e", i: 0, l: "open sea" },
   barren: { c: "#5f5a4e", i: 0, l: "barren wilds" },
@@ -108,7 +150,7 @@ var SNB = [],
   NET = {
     role: "solo",
     seat: 0,
-    seats: [null, null, null, null, null],
+    seats: seatArr(null),
     conns: [],
     peer: null,
     conn: null,
@@ -892,7 +934,7 @@ function makeRegions() {
   cells.forEach(function (c) {
     c.reg = -1;
   });
-  for (var hf = 1; hf <= 4; hf++) {
+  for (var hf = 1; hf <= MAXP; hf++) {
     var hc = [];
     cells.forEach(function (c, n) {
       if (!c.sea && c.owner === hf) hc.push(n);
@@ -1042,10 +1084,11 @@ function makeRegions() {
       : A[Math.floor(R() * A.length)] + B[Math.floor(R() * B.length)] + " " + RL[Math.floor(R() * RL.length)];
   });
 }
+
 var ACT = [1, 2, 3, 4];
 function syncAct() {
   if (NET.lobby && NET.lobby.cfg) {
-    var a = [1, 2, 3, 4].filter(function (k) {
+    var a = seatKs().filter(function (k) {
       return !(NET.lobby.cfg[k] && NET.lobby.cfg[k].off);
     });
     if (a.length >= 2) ACT = a;
@@ -1080,13 +1123,13 @@ function seedArch() {
   var big = comps.filter(function (c) {
     return c.length >= 4;
   });
-  if (big.length < 4)
+  if (big.length < ACT.length)
     big = comps
       .slice()
       .sort(function (a, b) {
         return b.length - a.length;
       })
-      .slice(0, Math.max(4, big.length));
+      .slice(0, Math.max(ACT.length, big.length));
   var cs = big.map(cen),
     best = null,
     bs = -1;
@@ -1151,7 +1194,9 @@ function seedArch() {
   });
 }
 function homeN() {
-  return MSZ === "s" ? 6 : MSZ === "l" ? 12 : 10;
+  /* today's size up to 4 kingdoms; with more kingdoms every homeland shrinks so they all fit */
+  var base = MSZ === "s" ? 6 : MSZ === "l" ? 12 : 10;
+  return Math.max(5, Math.round(base * Math.min(1, 4 / Math.max(1, ACT.length))));
 }
 function seedStart() {
   if (GEO.type === "arch") return seedArch();
@@ -1200,12 +1245,13 @@ function seedStart() {
       return cells[w].sea && csz[comp[w]] >= 6;
     });
   });
-  if (edge.length < 4)
+  if (edge.length < Math.max(4, ACT.length))
     edge = land.filter(function (c) {
       return cells[c].nb.some(function (w) {
         return cells[w].sea;
       });
     });
+  if (edge.length < ACT.length) edge = land.slice();
   var best = null,
     bs = -1e9;
   for (var t = 0; t < 1500; t++) {
@@ -1235,7 +1281,7 @@ function seedStart() {
     c.owner = 0;
     c.keep = false;
   });
-  var own = [[], [], [], []];
+  var own = seatArr(newList);
   best.forEach(function (q, k) {
     cells[q].owner = ACT[k];
     cells[q].cap = ACT[k];
@@ -1342,8 +1388,8 @@ function fogged(n) {
 }
 function updateFog() {
   if (!fogOn()) return;
-  G.fog = G.fog || { rev: [null, {}, {}, {}, {}] };
-  for (var k = 1; k <= 4; k++) {
+  G.fog = G.fog || { rev: seatArr(newObj).map(function (o, i) { return i ? o : null; }) };
+  for (var k = 1; k <= MAXP; k++) {
     var r = (G.fog.rev[k] = G.fog.rev[k] || {}),
       v = fogVisFor(k);
     for (var q in v) r[q] = 1;
@@ -1504,7 +1550,7 @@ function select(n) {
 }
 var pick = document.getElementById("pick");
 F.forEach(function (f, k) {
-  if (k > 4) return;
+  if (k > MAXP) return;
   var b = document.createElement("button");
   b.type = "button";
   b.setAttribute("aria-pressed", "false");
@@ -1751,7 +1797,7 @@ function render() {
     var rt,
       g = s.reg >= 0 ? regs[s.reg] : null;
     if (g) {
-      var cn = [0, 0, 0, 0, 0];
+      var cn = seatArr(0);
       g.cells.forEach(function (q) {
         cn[cells[q].owner]++;
       });
@@ -1759,7 +1805,7 @@ function render() {
         " Region bonus: +" +
         g.bonus +
         " gold. Held by: " +
-        [1, 2, 3, 4]
+        seatKs()
           .filter(function (k) {
             return cn[k];
           })
@@ -1788,7 +1834,7 @@ function render() {
   var tot = document.getElementById("totals");
   tot.innerHTML = "";
   F.forEach(function (f, k) {
-    if (k > 4 || isOff(k)) return;
+    if (k > MAXP || isOff(k)) return;
     var n = 0,
       g = 0,
       bo = 0,
@@ -1956,19 +2002,21 @@ function newGame() {
     turn: 1,
     ph: 0,
     nid: 1,
-    gold: [0, RULES.startGold, RULES.startGold, RULES.startGold, RULES.startGold],
+    gold: seatArr(RULES.startGold).map(function (g, i) {
+      return i ? g : 0;
+    }),
     units: [],
     placed: {},
-    castleBought: [0, 0, 0, 0, 0],
+    castleBought: seatArr(0),
     dTok: {},
-    art: [0, 0, 0, 0, 0],
+    art: seatArr(0),
     elites: true,
     ready: {},
     cards: {
-      deck: ["", "", "", "", ""],
-      pile: [[], [], [], [], []],
-      hand: [[], [], [], [], []],
-      disc: [[], [], [], [], []],
+      deck: seatArr(""),
+      pile: seatArr(newList),
+      hand: seatArr(newList),
+      disc: seatArr(newList),
       started: false,
     },
   };
@@ -2169,7 +2217,7 @@ function allyRefund(r) {
 }
 function allyIntent(k, it) {
   var o = +it.to;
-  if (!(o >= 1 && o <= 4) || o === k || isOff(o)) return "Pick another kingdom.";
+  if (!isSeat(o) || o === k || isOff(o)) return "Pick another kingdom.";
   G.allyReq = G.allyReq || [];
   if (it.a === "allyreq") {
     if (allied(k, o)) return "You’re already allied with " + F[o].name + ".";
@@ -3274,7 +3322,7 @@ function nextPhase() {
   }
   if (p === "Income") {
     var cuS = cuSnap();
-    [1, 2, 3, 4].forEach(function (k) {
+    seatKs().forEach(function (k) {
       var iv = income(k);
       if (ensureFx().crash === G.turn) iv = Math.floor(iv * 0.9);
       iv += cuIncome(cuS, k);

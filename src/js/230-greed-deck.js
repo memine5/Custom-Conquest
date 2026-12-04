@@ -48,7 +48,7 @@ function usePrice(d, k) {
 }
 function otherSeat(k, q) {
   q = +q;
-  return q >= 1 && q <= 4 && q !== k && !isOff(q);
+  return isSeat(q) && q !== k && !isOff(q);
 }
 function landFree(n) {
   var c = cells[n];
@@ -93,7 +93,7 @@ function paid(k, q, amt) {
 }
 function fxOpts2(k, kind, id, P, o) {
   if (kind === "tcard") {
-    [1, 2, 3, 4].forEach(function (q) {
+    seatKs().forEach(function (q) {
       if (q !== k)
         ((G.tr && G.tr.hand[q]) || []).forEach(function (e, i) {
           o.push([q + ":" + i, F[q].name + ": " + tName(e)]);
@@ -129,7 +129,7 @@ function fxOpts2(k, kind, id, P, o) {
       id === "fate-scry" ||
       id === "undead-poisoned-wells";
     if (!tgt) return false;
-    [1, 2, 3, 4].forEach(function (q) {
+    seatKs().forEach(function (q) {
       if (q === k || isOff(q)) return;
       if (id === "greed-black-market") {
         var d = deckById(ensureCards().deck[q]);
@@ -302,7 +302,7 @@ FX["greed-plunder"] = function (k, p) {
     tot = 0,
     cap = 10,
     parts = [];
-  [1, 2, 3, 4].forEach(function (q) {
+  seatKs().forEach(function (q) {
     if (q === k) return;
     var c = f.kills.m[k + "-" + q] || 0;
     if (!c) return;
@@ -344,7 +344,7 @@ FX["greed-mercenary"] = function (k, p) {
 FXSPEC["greed-mercenary"] = ["own", "mtype"];
 FXSPEC["greed-mercenary"] = ["own", "mtype"];
 FX["greed-shared-wealth"] = function (k, p) {
-  [1, 2, 3, 4].forEach(function (q) {
+  seatKs().forEach(function (q) {
     G.gold[q] += q === k ? 10 : 2;
   });
   log(F[k].name + " shares wealth: +10g for them, +2g for everyone else.");
@@ -356,7 +356,7 @@ FX["greed-treasure-broker"] = function (k, p) {
     pr = String(p.tcard || "").split(":"),
     q = +pr[0],
     i = +pr[1];
-  if (!(q >= 1 && q <= 4) || q === k || !T.hand[q][i]) return "Pick a Treasure card held by another player.";
+  if (!isSeat(q) || q === k || !T.hand[q][i]) return "Pick a Treasure card held by another player.";
   if (G.gold[k] < 10) return "You need 10g.";
   if (T.hand[k].length >= tmax(k)) return "Your Treasure hand is full. Sell a Treasure card first.";
   if (tDup(k, T.hand[q][i])) return "You already hold that Treasure card.";
@@ -373,7 +373,7 @@ FX["greed-black-market"] = function (k, p) {
   var q = +p.pl,
     C = ensureCards();
   if (!otherSeat(k, q)) return "Pick another player.";
-  C.peek = C.peek || [null, null, null, null, null];
+  C.peek = C.peek || seatArr(null);
   if (C.peek[k]) return "Finish your current Black Market pick first.";
   var d = deckById(C.deck[q]);
   if (!d || d.kind === "none" || !C.pile[q].length) return "That player has no Event cards to look at.";
@@ -405,7 +405,7 @@ function doBmPick(k, j) {
 FX["greed-trade-embargo"] = function (k, p) {
   var n = 0,
     tot = 0;
-  [1, 2, 3, 4].forEach(function (q) {
+  seatKs().forEach(function (q) {
     if (q === k) return;
     var c = 0;
     cells.forEach(function (z, i) {
@@ -546,7 +546,7 @@ FX["greed-hostile-takeover"] = function (k, p) {
 };
 FXSPEC["greed-hostile-takeover"] = ["tkn"];
 FX["greed-embezzlement"] = function (k, p) {
-  var others = [1, 2, 3, 4].filter(function (x) {
+  var others = seatKs().filter(function (x) {
     return x !== k && !isOff(x);
   });
   if (!others.length) return "There is nobody to steal from.";
@@ -577,7 +577,7 @@ FX["greed-market-crash"] = function (k, p) {
   if (f.crash === G.turn) return "The market has already crashed this turn.";
   f.crash = G.turn;
   if (PH[G.ph] === "Income") {
-    [1, 2, 3, 4].forEach(function (q) {
+    seatKs().forEach(function (q) {
       G.gold[q] -= Math.min(G.gold[q], Math.ceil((f.last[q] || 0) * 0.1));
     });
   }

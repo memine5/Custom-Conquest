@@ -3475,15 +3475,15 @@ var UI = { screen: "game" },
     { n: "Grey", c: "#7a7a80", h: "#4e4e53", x: 1 },
     { n: "White", c: "#f2f2f2", h: "#b5b5b5" },
   ],
-  DEFC = [0, 1, 0, 3, 5],
-  FC = [0, 1, 0, 3, 5],
-  DEFN = ["", "Crown of Valen", "Iron Legion", "Wild Court", "Ashen Host"],
+  DEFC = [0, 1, 0, 3, 5, 4, 2, 7, 6],
+  FC = [0, 1, 0, 3, 5, 4, 2, 7, 6],
+  DEFN = ["", "Crown of Valen", "Iron Legion", "Wild Court", "Ashen Host", "Sunspire Dominion", "Tidewatch League", "Ember Throne", "Moonveil Order"],
   LOBW = null;
 function $g(i) {
   return document.getElementById(i);
 }
 function facArr() {
-  return [null, 1, 2, 3, 4].map(function (k) {
+  return [null].concat(seatKs()).map(function (k) {
     return k ? { n: F[k].name, ci: FC[k] } : null;
   });
 }
@@ -3492,7 +3492,7 @@ function applyFac(a) {
   var sig = JSON.stringify(a);
   if (applyFac.sig === sig) return;
   applyFac.sig = sig;
-  for (var k = 1; k <= 4; k++) {
+  for (var k = 1; k <= MAXP; k++) {
     var f = a[k];
     if (!f || !PAL[f.ci]) continue;
     F[k].name = String(f.n || DEFN[k]).slice(0, 24);
@@ -3505,7 +3505,7 @@ function applyFac(a) {
   }
   Array.prototype.forEach.call(document.querySelectorAll("#pick button[data-f]"), function (b) {
     var q = +b.dataset.f;
-    if (q >= 1 && q <= 4 && b.lastChild) b.lastChild.textContent = F[q].name;
+    if (isSeat(q) && b.lastChild) b.lastChild.textContent = F[q].name;
   });
   if (cells.length)
     try {
@@ -3532,7 +3532,7 @@ function showScreen(n) {
 }
 function defaultLobby() {
   var c = [null];
-  for (var k = 1; k <= 4; k++) c.push({ kn: DEFN[k], col: DEFC[k], dk: "", rd: false });
+  for (var k = 1; k <= MAXP; k++) c.push({ kn: DEFN[k], col: DEFC[k], dk: "", rd: false, off: k > 4 });
   return {
     cfg: c,
     mt: "random",
@@ -3569,7 +3569,7 @@ function setCfg(seat, p) {
   if (p.col !== undefined) {
     var ci = +p.col;
     if (!PAL[ci] || PAL[ci].x) return "Bad colour.";
-    for (var k = 1; k <= 4; k++) if (k !== seat && !L.cfg[k].off && L.cfg[k].col === ci) return "That colour is taken.";
+    for (var k = 1; k <= MAXP; k++) if (k !== seat && !L.cfg[k].off && L.cfg[k].col === ci) return "That colour is taken.";
     c.col = ci;
   }
   if (p.dk !== undefined) {
@@ -3581,15 +3581,16 @@ function setCfg(seat, p) {
   if (p.off !== undefined) {
     if (seat < 2 || seatTaken(seat) || NET.role === "guest") return "Only open seats can be removed.";
     var nv = !!p.off;
+    if (!nv && lobOn() >= lobCap()) return "This map size allows up to " + lobCap() + " players. Pick a bigger map to add more.";
     if (nv) {
       var left = 0;
-      for (var q2 = 1; q2 <= 4; q2++) if (q2 !== seat && !L.cfg[q2].off) left++;
+      for (var q2 = 1; q2 <= MAXP; q2++) if (q2 !== seat && !L.cfg[q2].off) left++;
       if (left < 2) return "At least two kingdoms must play.";
     }
     c.off = nv;
     if (!nv) {
       var clash = function (ci) {
-        for (var q3 = 1; q3 <= 4; q3++) if (q3 !== seat && !L.cfg[q3].off && L.cfg[q3].col === ci) return true;
+        for (var q3 = 1; q3 <= MAXP; q3++) if (q3 !== seat && !L.cfg[q3].off && L.cfg[q3].col === ci) return true;
         return false;
       };
       if (clash(c.col)) {
@@ -3612,14 +3613,17 @@ function lobbyEdit(seat, p) {
     if (NET.conn && NET.conn.open) NET.conn.send({ t: "cfg", p: p });
   } else {
     var e = setCfg(seat, p);
-    if (e) $g("l-status").textContent = e;
+    if (e) {
+      renderLobby();
+      $g("l-status").textContent = e;
+    }
   }
 }
 function buildLobbyDom() {
   var box = $g("l-seats");
   box.innerHTML = "";
   LOBW = [null];
-  for (var k = 1; k <= 4; k++)
+  for (var k = 1; k <= MAXP; k++)
     (function (k) {
       var d = document.createElement("section");
       d.className = "sc";
@@ -3833,7 +3837,7 @@ function renderLobby() {
       ? "Share the room code. Friends who join take the next open seat. Open seats stay under your control."
       : "You are seat " + NET.seat + ". Set up your kingdom, then press Lock in.";
   var pend = [];
-  for (var k = 1; k <= 4; k++) {
+  for (var k = 1; k <= MAXP; k++) {
     var w = LOBW[k],
       c = L.cfg[k],
       s = NET.seats[k],
@@ -3865,7 +3869,7 @@ function renderLobby() {
     w.kn.disabled = !ed;
     w.btns.forEach(function (b, i) {
       var taken = false;
-      for (var q = 1; q <= 4; q++) if (q !== k && !L.cfg[q].off && L.cfg[q].col === i) taken = true;
+      for (var q = 1; q <= MAXP; q++) if (q !== k && !L.cfg[q].off && L.cfg[q].col === i) taken = true;
       b.setAttribute("aria-pressed", String(c.col === i));
       b.disabled = !ed || taken;
     });
@@ -3892,6 +3896,8 @@ function renderLobby() {
     w.vb.disabled = nc || !c.dk || !deckById(c.dk);
     w.ol.hidden = !(NET.role !== "guest" && k >= 2 && !guestSeat);
     w.oc.checked = !!c.off;
+    w.oc.disabled = !!c.off && lobOn() >= lobCap();
+    w.oc.title = w.oc.disabled ? "This map size allows up to " + lobCap() + " players." : "";
     w.d.style.opacity = c.off ? ".5" : "";
     w.rd.hidden = !!c.off;
     if (!c.off) {
@@ -3918,6 +3924,11 @@ function renderLobby() {
   $g("l-mtype").disabled = !host;
   $g("l-msize").value = L.ms || "m";
   $g("l-msize").disabled = !host;
+  Array.prototype.forEach.call($g("l-msize").options, function (o) {
+    o.disabled = lobOn() > lobCap(o.value);
+    o.title = o.disabled ? "Too small for " + lobOn() + " players: remove kingdoms first." : "";
+  });
+  $g("l-mcap").textContent = " Suggested " + SEATSUG[L.ms || "m"] + " players, up to " + lobCap(L.ms || "m") + ".";
   $g("l-mcode").disabled = !host;
   $g("l-mload").disabled = !host;
   $g("l-map").hidden = !host;
@@ -3941,7 +3952,7 @@ function fillPv() {
   if (!w) return;
   w.hidden = !on;
   if (!on) return;
-  var sg = [1, 2, 3, 4]
+  var sg = seatKs()
     .map(function (k) {
       return L.cfg[k].kn;
     })
@@ -3949,7 +3960,7 @@ function fillPv() {
   if (sel.getAttribute("data-sg") !== sg) {
     sel.setAttribute("data-sg", sg);
     sel.innerHTML = "";
-    [1, 2, 3, 4].forEach(function (k) {
+    seatKs().forEach(function (k) {
       var o = document.createElement("option");
       o.value = k;
       o.textContent = L.cfg[k].kn;
@@ -3963,7 +3974,7 @@ function renderPrev() {
   if (!sv || !cells.length) return;
   var L = NET.lobby,
     cs = [];
-  for (var k = 1; k <= 4; k++) cs.push(L && L.cfg[k] ? L.cfg[k].col : FC[k]);
+  for (var k = 1; k <= MAXP; k++) cs.push(L && L.cfg[k] ? L.cfg[k].col : FC[k]);
   var fg = !!(L && L.set && L.set.fog),
     ex = !!(L && L.set && L.set.expand),
     pv = prevSeat(),
@@ -3987,8 +3998,8 @@ function renderPrev() {
         : "");
   if (renderPrev.sig === sig) return;
   renderPrev.sig = sig;
-  var offs = [0, 0, 0, 0, 0];
-  if (L) for (var oq = 2; oq <= 4; oq++) offs[oq] = L.cfg[oq] && L.cfg[oq].off ? 1 : 0;
+  var offs = seatArr(0);
+  if (L) for (var oq = 2; oq <= MAXP; oq++) offs[oq] = L.cfg[oq] && L.cfg[oq].off ? 1 : 0;
   var pl = ex ? expandPlan(offs) : null,
     ow = function (n) {
       var c = cells[n],
@@ -4010,7 +4021,7 @@ function renderPrev() {
   var o = ['<rect width="1000" height="640" fill="#0a2230"/>'];
   cells.forEach(function (c, n) {
     var oo = ow(n),
-      hm = oo >= 1 && oo <= 4 && !c.sea,
+      hm = isSeat(oo) && !c.sea,
       fc = hm ? (PAL[cs[oo - 1]] || PAL[0]).c : shade(TER[c.t].c, c.sh);
     if (fg && !vs[n]) {
       hm = false;
@@ -4079,6 +4090,8 @@ function loadMap(code) {
   if (!t) t = "continent";
   var sd = parseInt(body, 36);
   if (!(sd > 0) || sd > 4e9) return "That map code isn\u2019t valid.";
+  if (NET.lobby && lobOn() > lobCap(zz))
+    return "That map size allows up to " + lobCap(zz) + " players. Remove kingdoms first.";
   if (NET.lobby) {
     NET.lobby.mt = t;
     NET.lobby.ms = zz;
@@ -4103,7 +4116,7 @@ var LSET = [
   {
     k: "expand",
     t: "Expanded homeland",
-    d: "Each homeland grows outward until it covers the whole map, so the four homelands are the only regions. Region bonuses grow with their size.",
+    d: "Each homeland grows outward until it covers the whole map, so the homelands are the only regions. Region bonuses grow with their size.",
     def: false,
   },
   {

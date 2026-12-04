@@ -19,11 +19,11 @@ function wellsAt(o) {
 }
 FX["undead-wither"] = function (k, p) {
   var f = ensureFx();
-  f.wither = f.wither || [0, 0, 0, 0, 0];
-  f.wk = f.wk || [0, 0, 0, 0, 0];
+  f.wither = f.wither || seatArr(0);
+  f.wk = f.wk || seatArr(0);
   var n = f.decay && f.decay[k] ? 2 : 1;
   if (n === 2) f.decay[k] = false;
-  [1, 2, 3, 4].forEach(function (q) {
+  seatKs().forEach(function (q) {
     if (q !== k) f.wither[q] += n;
   });
   f.wk[k] += n;
@@ -40,7 +40,7 @@ FX["undead-wither"] = function (k, p) {
 FXSPEC["undead-wither"] = [];
 FX["undead-decay"] = function (k, p) {
   var f = ensureFx();
-  f.decay = f.decay || [false, false, false, false, false];
+  f.decay = f.decay || seatArr(false);
   if (f.decay[k]) return "Decay is already active.";
   f.decay[k] = true;
   log(F[k].name + "’s next Wither will play twice.");
@@ -1255,7 +1255,7 @@ function renderHand() {
 function renderTreasure() {
   var H = document.getElementById("tr-hand");
   if (!H || !G) return;
-  var T = G.tr || { pile: [], hand: [[], [], [], [], []], pk: [0, 0, 0, 0, 0], br: [0, 0, 0, 0, 0] },
+  var T = G.tr || { pile: [], hand: seatArr(newList), pk: seatArr(0), br: seatArr(0) },
     k = acting,
     hand = T.hand[k] || [];
   var info = document.getElementById("tr-info");
@@ -1327,7 +1327,7 @@ function renderPlayers() {
   if (!A || !G) return;
   A.innerHTML = "";
   var C = ensureCards(),
-    T = G.tr || { hand: [[], [], [], [], []] },
+    T = G.tr || { hand: seatArr(newList) },
     me = document.getElementById("cd-mine");
   if (me) me.hidden = !!G.noCards;
   actSeats().forEach(function (q) {
@@ -1409,7 +1409,7 @@ function renderPlayers() {
       });
       box.appendChild(tt);
     }
-    if (!G.sandbox && acting >= 1 && acting <= 4) {
+    if (!G.sandbox && isSeat(acting)) {
       var me = acting,
         ar = mk("div", null, "row allyrow"),
         rq = G.allyReq || [],
@@ -1544,7 +1544,7 @@ function renderHandBar() {
   var C = ensureCards(),
     k = acting,
     ph = PH[G.ph],
-    T = G.tr || { hand: [[], [], [], [], []], br: [] },
+    T = G.tr || { hand: seatArr(newList), br: [] },
     n = 0;
   var lb = mk("span", "Your hand", "hlb");
   H.appendChild(lb);
@@ -1928,7 +1928,7 @@ function chatOn() {
 }
 function chatPeers() {
   var me = chatMe();
-  return [1, 2, 3, 4].filter(function (k) {
+  return seatKs().filter(function (k) {
     return k !== me && NET.seats && NET.seats[k] && !isOff(k);
   });
 }
@@ -1938,7 +1938,7 @@ function chatRoute(from, to, tx) {
     .trim()
     .slice(0, 300);
   if (!tx) return "Write a message first.";
-  if (!(to >= 1 && to <= 4) || to === from || !NET.seats[to]) return "That kingdom isn’t in this game.";
+  if (!isSeat(to) || to === from || !NET.seats[to]) return "That kingdom isn’t in this game.";
   var m = { f: from, to: to, tx: tx, ts: Date.now() },
     send = function (k) {
       if (k === 1) chatGot(m);
@@ -2252,7 +2252,7 @@ function expandPlan(off) {
   var own = cells.map(function (c) {
       return off[c.owner] ? 0 : c.owner || 0;
     }),
-    caps = [0, 0, 0, 0];
+    caps = seatArr(0).slice(1);
   cells.forEach(function (c, n) {
     if (c.cap) caps[c.cap - 1] = n;
   });
@@ -2268,8 +2268,8 @@ function expandPlan(off) {
   }
   for (var more = true; more;) {
     more = false;
-    for (var f = 0; f < 4; f++) {
-      if (off[f + 1]) continue;
+    for (var f = 0; f < MAXP; f++) {
+      if (off[f + 1] || !cells.some(function (c) { return c.cap === f + 1; })) continue;
       var opts = [];
       land.forEach(function (q) {
         if (own[q] === f + 1)
@@ -2316,13 +2316,13 @@ function expandPlan(off) {
     return b.length - a.length;
   });
   lc.forEach(function (comp) {
-    var cnt = [0, 0, 0, 0, 0];
+    var cnt = seatArr(0);
     land.forEach(function (q) {
       if (own[q]) cnt[own[q]]++;
     });
     var best = 1,
       bs = 1e9;
-    for (var k = 1; k <= 4; k++) {
+    for (var k = 1; k <= MAXP; k++) {
       if (off[k]) continue;
       var nd = 1e9;
       comp.forEach(function (q) {
@@ -2350,21 +2350,24 @@ function expandHomelands(off) {
   cells.forEach(function (c, n) {
     if (!c.sea && !c.dungeon) c.owner = own[n];
   });
-  regs.forEach(function (g, r) {
-    if (r > 3) {
+  regs.forEach(function (g) {
+    if (!g.home) {
       g.cells.forEach(function (q) {
         cells[q].reg = -1;
       });
       g.cells = [];
     }
   });
-  for (var k = 1; k <= 4; k++) {
-    var g = regs[k - 1];
+  for (var k = 1; k <= MAXP; k++) {
+    var g = regs.filter(function (x) {
+      return x.home === k;
+    })[0];
+    if (!g) continue;
     g.cells = [];
     g.biome = "home" + k;
     cells.forEach(function (c, n) {
       if (c.owner === k && !c.sea && !c.dungeon) {
-        c.reg = k - 1;
+        c.reg = regs.indexOf(g);
         c.t = "home" + k;
         g.cells.push(n);
       }
@@ -2401,7 +2404,7 @@ function spread() {
     clearInterval(timer);
     timer = null;
   }
-  var caps = [0, 0, 0, 0];
+  var caps = seatArr(-1).slice(1);
   cells.forEach(function (c, n) {
     if (c.cap) caps[c.cap - 1] = n;
   });
@@ -2409,14 +2412,15 @@ function spread() {
     c.owner = 0;
   });
   caps.forEach(function (q, k) {
-    cells[q].owner = k + 1;
+    if (q >= 0) cells[q].owner = k + 1;
   });
   logs = [];
-  log("Influence spreads outward from the four capitals.");
+  log("Influence spreads outward from the capitals.");
   render();
   timer = setInterval(function () {
     var moved = 0;
-    for (var f = 0; f < 4; f++) {
+    for (var f = 0; f < MAXP; f++) {
+      if (caps[f] < 0) continue;
       var opts = [];
       mainLand.forEach(function (q) {
         if (cells[q].owner === f + 1)

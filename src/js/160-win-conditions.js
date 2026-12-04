@@ -189,7 +189,7 @@ function winInit(set) {
       });
     if (hill >= 0) cells[hill].owner = 0;
   }
-  return { m: m, hill: hill, reg: reg, hold: { t: [0, 0, 0, 0, 0] }, over: null };
+  return { m: m, hill: hill, reg: reg, hold: { t: seatArr(0) }, over: null };
 }
 function domGoal() {
   var m = G && G.win && G.win.m;
@@ -337,7 +337,7 @@ function renderWin() {
   }
   if (m.koth && W.hold && W.hold.t) {
     var ht = W.hold.t,
-      ld = [1, 2, 3, 4].sort(function (a, b) {
+      ld = seatKs().sort(function (a, b) {
         return ht[b] - ht[a];
       })[0],
       hh = W.hill >= 0 ? cells[W.hill].owner : 0;
@@ -355,10 +355,13 @@ function renderWin() {
 }
 
 function isOff(k) {
-  return !!(G && G.off && G.off[k]);
+  if (!G) return false;
+  /* a seat with no entry is not in this game: kingdoms 5-8 only exist when the lobby switched them on */
+  if (!G.off) return ACT.indexOf(k) < 0;
+  return G.off[k] === undefined ? true : !!G.off[k];
 }
 function actSeats() {
-  return [1, 2, 3, 4].filter(function (k) {
+  return seatKs().filter(function (k) {
     return !isOff(k);
   });
 }

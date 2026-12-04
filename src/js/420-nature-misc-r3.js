@@ -359,7 +359,7 @@ function thornsFx(L, n, dl) {
       d = "M" + x + " " + (y + 4),
       px = x,
       py = y + 4;
-    for (var j = 1; j <= 4; j++) {
+    for (var j = 1; j <= MAXP; j++) {
       var t = j / 4,
         nx = x + Math.cos(a) * len * t + Math.sin(j * 1.7 + i) * 3,
         ny = y + 4 + Math.sin(a) * len * t * 0.75 + Math.cos(j * 1.3 + i) * 3;

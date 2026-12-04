@@ -52,7 +52,7 @@ function cardWorth(k, id) {
     else if (id === "greed-shared-wealth") g = 10;
     else if (id === "greed-plunder") {
       var tot = 0;
-      [1, 2, 3, 4].forEach(function (q) {
+      seatKs().forEach(function (q) {
         if (q === k || !f.kills) return;
         var c = f.kills.m[k + "-" + q] || 0;
         tot += Math.min(Math.max(0, Math.min(c, 10 - tot)), G.gold[q]);
@@ -60,7 +60,7 @@ function cardWorth(k, id) {
       g = tot;
     } else if (id === "greed-trade-embargo") {
       var t2 = 0;
-      [1, 2, 3, 4].forEach(function (q) {
+      seatKs().forEach(function (q) {
         if (q === k) return;
         var c = 0;
         cells.forEach(function (z) {

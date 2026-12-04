@@ -62,7 +62,7 @@ function pingShow(p) {
 }
 function pingRelay(k, x, y) {
   var now = Date.now();
-  if (!(k >= 1 && k <= 4) || !isFinite(x) || !isFinite(y)) return;
+  if (!isSeat(k) || !isFinite(x) || !isFinite(y)) return;
   if (PINGT[k] && now - PINGT[k] < 450) return;
   PINGT[k] = now;
   var p = { k: k, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };

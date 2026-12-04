@@ -14,7 +14,7 @@ function startSandbox() {
   st.army = { fighter: 2 };
   fresh(0, "isle");
   SBSTART = 1;
-  for (var sbk = 1; sbk <= 4; sbk++) L.cfg[sbk].rd = true;
+  for (var sbk = 1; sbk <= MAXP; sbk++) L.cfg[sbk].rd = true;
   try {
     startLobby();
   } finally {
@@ -86,7 +86,7 @@ function doSandbox(k, it) {
       e = i >= 0 ? T.pile.splice(i, 1)[0] : null;
     if (!e) {
       var held = false;
-      [1, 2, 3, 4].forEach(function (q) {
+      seatKs().forEach(function (q) {
         (T.hand[q] || []).forEach(function (h, j) {
           if (!held && h.k === key && h.x === x) {
             held = true;
@@ -109,7 +109,7 @@ function doSandbox(k, it) {
       n = Math.max(1, Math.min(20, +it.n || 1));
     if (!cells[at]) return "Select a space on the map first.";
     if (!d) return "Pick a unit.";
-    if (!(o >= 1 && o <= 4) || isOff(o)) return "Pick a kingdom.";
+    if (!isSeat(o) || isOff(o)) return "Pick a kingdom.";
     for (var i2 = 0; i2 < n; i2++) addUnit(d.id, o, at);
     log(
       n + " " + d.name + (n === 1 ? "" : "s") + " spawned for " + F[o].name + " at " + cells[at].name + " (sandbox).",
@@ -358,16 +358,16 @@ function startLobby() {
   var L = NET.lobby;
   if (!L || NET.role === "guest") return;
   var npend = [];
-  for (var k = 1; k <= 4; k++) if (!L.cfg[k].off && !L.cfg[k].rd) npend.push(L.cfg[k].kn || DEFN[k]);
+  for (var k = 1; k <= MAXP; k++) if (!L.cfg[k].off && !L.cfg[k].rd) npend.push(L.cfg[k].kn || DEFN[k]);
   if (npend.length) {
     $g("l-status").textContent = "Waiting for " + npend.join(", ") + " to lock in.";
     return;
   }
   var a = [null];
-  for (var k2 = 1; k2 <= 4; k2++) a.push({ n: L.cfg[k2].kn || DEFN[k2], ci: L.cfg[k2].col });
+  for (var k2 = 1; k2 <= MAXP; k2++) a.push({ n: L.cfg[k2].kn || DEFN[k2], ci: L.cfg[k2].col });
   applyFac(a);
-  G.off = [0, false, false, false, false];
-  for (var ok2 = 2; ok2 <= 4; ok2++)
+  G.off = seatArr(false);
+  for (var ok2 = 2; ok2 <= MAXP; ok2++)
     if (L.cfg[ok2].off && !seatTaken(ok2)) {
       G.off[ok2] = true;
       (function (o2) {
@@ -400,7 +400,7 @@ function startLobby() {
   };
   if (L.set && L.set.gold != null) {
     var sg0 = Math.max(0, Math.min(999, +L.set.gold || 0));
-    for (var kg = 1; kg <= 4; kg++) if (!G.off[kg]) G.gold[kg] = sg0;
+    for (var kg = 1; kg <= MAXP; kg++) if (!G.off[kg]) G.gold[kg] = sg0;
   }
   if (L.set && ((L.set.gold != null && +L.set.gold !== RULES.startGold) || (L.set.elites !== false && L.set.art > 0)))
     log(
@@ -412,13 +412,13 @@ function startLobby() {
           : "") +
         " each.",
     );
-  for (var k3 = 1; k3 <= 4; k3++) if (!(L.set && L.set.nocards) && !G.off[k3]) doDeck(k3, L.cfg[k3].dk || "none");
+  for (var k3 = 1; k3 <= MAXP; k3++) if (!(L.set && L.set.nocards) && !G.off[k3]) doDeck(k3, L.cfg[k3].dk || "none");
   G.elites = !L.set || L.set.elites !== false;
   G.dtreas = !!(L.set && L.set.dtreas);
   G.xcombat = !!(L.set && L.set.xcombat);
   if (G.elites && L.set && L.set.art > 0) {
-    G.art = G.art || [0, 0, 0, 0, 0];
-    for (var ka = 1; ka <= 4; ka++) if (!G.off[ka]) G.art[ka] = Math.min(20, +L.set.art);
+    G.art = G.art || seatArr(0);
+    for (var ka = 1; ka <= MAXP; ka++) if (!G.off[ka]) G.art[ka] = Math.min(20, +L.set.art);
   }
   G.hideUnits = !!(L.set && L.set.fogu);
   G.noCards = !!(L.set && L.set.nocards);
@@ -428,7 +428,7 @@ function startLobby() {
   if (modeById(G.mode).init) modeById(G.mode).init(G);
   G.fogOn = !!(L.set && L.set.fog);
   if (G.fogOn) {
-    G.fog = { rev: [null, {}, {}, {}, {}] };
+    G.fog = { rev: seatArr(newObj).map(function (o, i) { return i ? o : null; }) };
     updateFog();
   }
   try {
@@ -438,7 +438,7 @@ function startLobby() {
   acting = 1;
   log(
     "The game begins. " +
-      [1, 2, 3, 4]
+      seatKs()
         .map(function (q) {
           return F[q].name;
         })
@@ -473,7 +473,7 @@ function fixChaos() {
 var HOWTO = [
   [
     "The goal",
-    "<p>Up to four kingdoms fight over a shared map. You win by meeting one of the <b>win conditions</b> chosen in the lobby. The default is <b>Capital capture</b>: hold every capital on the map at once. Other options are <b>Domination</b> (hold a set share of all land), <b>King of the hill</b> (hold the flag space for a set number of turns in total) and <b>Turn limit</b> (whoever holds the most spaces when the last turn ends).</p>",
+    "<p>Two to eight kingdoms fight over a shared map. You win by meeting one of the <b>win conditions</b> chosen in the lobby. The default is <b>Capital capture</b>: hold every capital on the map at once. Other options are <b>Domination</b> (hold a set share of all land), <b>King of the hill</b> (hold the flag space for a set number of turns in total) and <b>Turn limit</b> (whoever holds the most spaces when the last turn ends).</p>",
   ],
   [
     "Starting a game",
@@ -1357,6 +1357,11 @@ function initMenu() {
   });
   $g("l-msize").addEventListener("change", function (e) {
     if (NET.role === "guest" || !NET.lobby) return;
+    if (lobOn() > lobCap(e.target.value)) {
+      e.target.value = NET.lobby.ms || "m";
+      $g("l-status").textContent = "Remove kingdoms first: that map size allows up to " + lobCap(e.target.value) + " players.";
+      return;
+    }
     NET.lobby.ms = e.target.value;
     perform({ a: "newmap" });
   });
@@ -1400,10 +1405,10 @@ function seatTaken(k) {
   return !!NET.seats[k] && !NET.seats[k].host;
 }
 function localOK(k) {
-  return k >= 1 && k <= 4 && !isOff(k) && !seatTaken(k);
+  return isSeat(k) && !isOff(k) && !seatTaken(k);
 }
 function humanSeats() {
-  return [1, 2, 3, 4].filter(function (k) {
+  return seatKs().filter(function (k) {
     return NET.seats[k];
   });
 }
@@ -1945,17 +1950,17 @@ function snapshot(forSeat) {
       g.tr.pile = g.tr.pile.map(function () {
         return null;
       });
-    [1, 2, 3, 4].forEach(function (k) {
-      g.cards.pile[k] = g.cards.pile[k].map(function () {
+    seatKs().forEach(function (k) {
+      g.cards.pile[k] = (g.cards.pile[k] || []).map(function () {
         return null;
       });
       if (k !== forSeat)
-        g.cards.hand[k] = g.cards.hand[k].map(function () {
+        g.cards.hand[k] = (g.cards.hand[k] || []).map(function () {
           return null;
         });
       if (g.cards.peek && k !== forSeat) g.cards.peek[k] = null;
       if (g.cards.th && k !== forSeat)
-        g.cards.th[k] = g.cards.th[k].map(function () {
+        g.cards.th[k] = (g.cards.th[k] || []).map(function () {
           return null;
         });
       if (g.cards.thr && k !== forSeat) g.cards.thr[k] = [];
@@ -1966,7 +1971,7 @@ function snapshot(forSeat) {
         ((!autoHid(u) || u.owner === forSeat || shownTo(u, forSeat)) && !(u.def === "guardian" && !gSeen(u, forSeat)))
       );
     });
-    [1, 2, 3, 4].forEach(function (k) {
+    seatKs().forEach(function (k) {
       if (k !== forSeat) {
         if (g.cards.scry) g.cards.scry[k] = null;
         if (g.cards.omen) g.cards.omen[k] = null;
@@ -2103,7 +2108,7 @@ function cleanName(v) {
   );
 }
 function offSeat(k) {
-  return NET.lobby ? !!(NET.lobby.cfg[k] && NET.lobby.cfg[k].off) : isOff(k);
+  return NET.lobby ? !(NET.lobby.cfg[k] && !NET.lobby.cfg[k].off) : isOff(k);
 }
 function seatLive(k) {
   return !!(NET.conns && NET.conns[k] && NET.conns[k].open);
@@ -2111,11 +2116,11 @@ function seatLive(k) {
 /* can a joining player take kingdom k? Its rightful owner can while we wait for them; nobody else can until the
    waiting time is over */
 function seatOpenFor(k, owner) {
-  return k >= 2 && k <= 4 && !offSeat(k) && !seatLive(k) && (owner || !(NET.away && NET.away[k]));
+  return isSeat(k) && k >= 2 && !offSeat(k) && !seatLive(k) && (owner || !(NET.away && NET.away[k]));
 }
 function openSeatList() {
   var out = [];
-  for (var k = 2; k <= 4; k++)
+  for (var k = 2; k <= MAXP; k++)
     if (seatOpenFor(k, false))
       out.push({
         seat: k,
@@ -2167,7 +2172,7 @@ function hostSeat(c, hello) {
       }
     }
     if (!seat)
-      for (k = 2; k <= 4; k++)
+      for (k = 2; k <= MAXP; k++)
         if (
           NET.known[k] &&
           NET.known[k].n &&
@@ -2189,15 +2194,15 @@ function hostSeat(c, hello) {
       return;
     }
   } else {
-    for (k = 2; k <= 4; k++)
+    for (k = 2; k <= MAXP; k++)
       if (!NET.seats[k] && !offSeat(k)) {
         seat = k;
         break;
       }
     /* a switched-off kingdom never blocks a join: the newcomer takes it and it is switched back on */
     if (!seat && NET.lobby && NET.lobby.cfg)
-      for (k = 2; k <= 4; k++)
-        if (!NET.seats[k] && NET.lobby.cfg[k] && NET.lobby.cfg[k].off) {
+      for (k = 2; k <= MAXP; k++)
+        if (!NET.seats[k] && NET.lobby.cfg[k] && NET.lobby.cfg[k].off && lobOn() < lobCap()) {
           NET.lobby.cfg[k].off = false;
           seat = k;
           break;
@@ -2426,7 +2431,7 @@ function guestMsg(m) {
     try {
       seatPickClose();
     } catch (e) {}
-    netMsg("That game already has four players.");
+    netMsg("That game is full.");
   }
 }
 /* guest side of the link to the host; if it drops mid-game we reconnect to the same seat instead of reloading */
@@ -2558,7 +2563,7 @@ function leaveNet() {
   NET.role = "solo";
   NET.peer = null;
   NET.conns = [];
-  NET.seats = [null, null, null, null, null];
+  NET.seats = seatArr(null);
   NET.code = "";
   netMsg("Online room closed. You can keep playing on this screen.");
   render();
@@ -2578,7 +2583,7 @@ function applyRoleUI() {
     opts = [],
     k;
   if (NET.role === "guest") opts = [NET.seat];
-  else for (k = 1; k <= 4; k++) if (localOK(k)) opts.push(k);
+  else for (k = 1; k <= MAXP; k++) if (localOK(k)) opts.push(k);
   if (opts.length && opts.indexOf(acting) < 0) acting = opts[0];
   var sig =
     opts.join(",") +
@@ -2636,7 +2641,7 @@ function renderOnline() {
   document.getElementById("net-copy").hidden = NET.role !== "host";
   var S2 = document.getElementById("net-seats");
   S2.innerHTML = "";
-  [1, 2, 3, 4].forEach(function (k) {
+  seatKs().forEach(function (k) {
     var r = mk("div", null, "urow"),
       d = mk("span");
     d.className = "dot";
@@ -3102,9 +3107,9 @@ function rebuildPal() {
       { n: "Green", c: "#4fd45e", h: "#3b9a47" },
     ];
     while (PAL.length < 4) PAL.push(old[PAL.length]);
-    var pref = ["momentum", "blood", "nature", "undead"],
+    var pref = ["momentum", "blood", "nature", "undead", "greed", "stars", "stone", "fate"],
       used = [];
-    for (var k = 1; k <= 4; k++) {
+    for (var k = 1; k <= MAXP; k++) {
       var ix = -1;
       for (var j = 0; j < PAL.length; j++)
         if (PAL[j].dk === pref[k - 1] && used.indexOf(j) < 0) {
@@ -3121,7 +3126,7 @@ function rebuildPal() {
       DEFC[k] = ix < 0 ? 0 : ix;
     }
     if (!applyFac.sig)
-      for (var q = 1; q <= 4; q++) {
+      for (var q = 1; q <= MAXP; q++) {
         FC[q] = DEFC[q];
         try {
           document.documentElement.style.setProperty("--c" + q, PAL[FC[q]].c);

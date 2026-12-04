@@ -1660,9 +1660,9 @@ function citySpread(k) {
 }
 function cityTick() {
   if (!G || G.sandbox || !G.turn || (G.ph === 0 && G.turn <= 1 && !G.city)) return;
-  var C = (G.city = G.city || { lv: [0, 0, 0, 0, 0], t: [0, 0, 0, 0, 0] });
-  C.sp = C.sp || [0, 0, 0, 0, 0];
-  C.sg = C.sg || [0, 0, 0, 0, 0];
+  var C = (G.city = G.city || { lv: seatArr(0), t: seatArr(0) });
+  C.sp = C.sp || seatArr(0);
+  C.sg = C.sg || seatArr(0);
   actSeats().forEach(function (k) {
     if (isOff(k)) return;
     /* the town spreads over one more homeland space per turn; the capital can't level up while it still has room to spread */

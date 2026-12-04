@@ -916,7 +916,7 @@ function fresh(s0, t0, z0) {
   logs = [];
   build(s, null, t0 || pickType(), z0 || pickSize());
   newGame();
-  G.off = [false, 0, 0, 0, 0].map(function (x, k) {
+  G.off = seatArr(0).map(function (x, k) {
     return k > 0 && ACT.indexOf(k) < 0;
   });
   log("A new continent rises from the sea.");

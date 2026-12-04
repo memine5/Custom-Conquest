@@ -9,8 +9,8 @@ function cardMod(b, o) {
 function ensureFx() {
   var f = G.fx;
   if (!f) f = G.fx = {};
-  if (!f.fresh) f.fresh = [0, 0, 0, 0, 0];
-  if (!f.last) f.last = [0, 0, 0, 0, 0];
+  if (!f.fresh) f.fresh = seatArr(0);
+  if (!f.last) f.last = seatArr(0);
   if (!f.truce) f.truce = [];
   if (!f.infl) f.infl = [];
   if (!f.bulk) f.bulk = [];
@@ -166,7 +166,7 @@ function b_log_hook(u) {}
 function freshMeat() {
   var f = ensureFx(),
     fmat = [];
-  [1, 2, 3, 4].forEach(function (k) {
+  seatKs().forEach(function (k) {
     if (!(f.fresh[k] > 0)) return;
     var n = 0;
     G.units.slice().forEach(function (u) {

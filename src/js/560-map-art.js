@@ -31,6 +31,10 @@ var TGLY = {
   home2: "field",
   home3: "field",
   home4: "field",
+  home5: "field",
+  home6: "field",
+  home7: "field",
+  home8: "field",
 };
 function maRGB(c) {
   if (!c) return [128, 128, 128];
@@ -339,7 +343,7 @@ function maHomeTy(c) {
 }
 function maHomeSig() {
   var o = [];
-  for (var k = 1; k <= 4; k++) o.push(maKDeck(k));
+  for (var k = 1; k <= MAXP; k++) o.push(maKDeck(k));
   return o.join(",");
 }
 function maRefreshHomes() {

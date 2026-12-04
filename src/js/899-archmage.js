@@ -109,7 +109,7 @@ function doSchool(k, uid, s) {
     var r = dp.apply(this, arguments);
     try {
       if (!G.noCards)
-        [1, 2, 3, 4].forEach(function (k) {
+        seatKs().forEach(function (k) {
           if (
             !isOff(k) &&
             archmages(k).some(function (a) {

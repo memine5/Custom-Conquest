@@ -6,7 +6,7 @@
     var wasD = !!(t && (t.dead || t.cd)),
       r = dh.apply(this, arguments);
     try {
-      if (t && t.owner === 9 && !wasD && t.dead && cells[t.at] && cells[t.at].dungeon && x && x.o >= 1 && x.o <= 4) {
+      if (t && t.owner === 9 && !wasD && t.dead && cells[t.at] && cells[t.at].dungeon && x && isSeat(x.o)) {
         (G.dLK = G.dLK || {})[t.at] = { k: x.o, t: G.turn };
       }
     } catch (e) {}

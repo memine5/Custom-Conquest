@@ -189,7 +189,7 @@ Object.assign(TEXTFIX, {
 })();
 function ilF(key, k) {
   var f = ensureFx();
-  f[key] = f[key] || [0, 0, 0, 0, 0];
+  f[key] = f[key] || seatArr(0);
   return f[key];
 }
 function ilMobile(u) {
@@ -470,7 +470,7 @@ function ilRandDef(u) {
 function ilSmoke(v) {
   var f = G && G.fx;
   if (!f || !f.ilsmk || f.ilsmk[v] === G.turn) return false;
-  for (var c = 1; c <= 4; c++) if (f.ilsmk[c] === G.turn) return true;
+  for (var c = 1; c <= MAXP; c++) if (f.ilsmk[c] === G.turn) return true;
   return false;
 }
 function ilLook(u, v) {
@@ -940,7 +940,7 @@ function ilLastOf(k) {
     }
     var r2 = dpf(k, i, p, src);
     if (!r2 && id && !ENCNO[id]) {
-      G.ilLast = G.ilLast || [0, 0, 0, 0, 0];
+      G.ilLast = G.ilLast || seatArr(0);
       G.ilLast[k] = id;
     }
     return r2;
@@ -1027,7 +1027,7 @@ function ilAnswer(k, it) {
         /* they keep a copy in their discard pile; the stolen card goes to your bonus slot (destroyed after use) */
         G.cards.disc[e.q] = G.cards.disc[e.q] || [];
         G.cards.disc[e.q].push(e.a);
-        G.cards.th = G.cards.th || [[], [], [], [], []];
+        G.cards.th = G.cards.th || seatArr(newList);
         G.cards.th[e.k] = G.cards.th[e.k] || [];
         G.cards.th[e.k].push(e.a);
         var c = cardById(e.a);
@@ -1119,7 +1119,7 @@ FX["illusion-glamor"] = function (k, p) {
 FXSPEC["illusion-glamor"] = [];
 FX["illusion-parlour-game"] = function (k, p) {
   var q = +p.il_pl;
-  if (!(q >= 1 && q <= 4) || q === k || isOff(q)) return "Pick another player.";
+  if (!isSeat(q) || q === k || isOff(q)) return "Pick another player.";
   if (!ILRPS[p.il_rps]) return "Pick rock, paper or scissors.";
   ilQ("rps", k, q, p.il_rps);
   sX("illusion-parlour-game", { q: q });
@@ -1150,7 +1150,7 @@ FX["illusion-banish"] = function (k, p) {
   var pr = String(p.il_bg !== undefined ? p.il_bg : p.il_grp + "|" + k).split("|"),
     n = +pr[0],
     q = pr[1] === undefined ? k : +pr[1];
-  if (!cells[n] || !(q >= 1 && q <= 4)) return "Pick a group to banish.";
+  if (!cells[n] || !isSeat(q)) return "Pick a group to banish.";
   var sv = acting;
   acting = k;
   var g;
@@ -1210,7 +1210,7 @@ FX["illusion-misdirection"] = function (k, p) {
   var s = String(p.il_eg || "").split("|"),
     at = +s[0],
     o = +s[1];
-  if (!battleAt(at) || !(o >= 1 && o <= 4) || !foe(k, o)) return "Pick an enemy group in a battle.";
+  if (!battleAt(at) || !isSeat(o) || !foe(k, o)) return "Pick an enemy group in a battle.";
   var f = ensureFx();
   f.ilhalf = (f.ilhalf || []).filter(function (h) {
     return h.t === G.turn;
@@ -1298,7 +1298,7 @@ FX["illusion-smoke-and-mirrors"] = function (k, p) {
 FXSPEC["illusion-smoke-and-mirrors"] = [];
 FX["illusion-pick-a-card"] = function (k, p) {
   var q = +p.il_pl;
-  if (!(q >= 1 && q <= 4) || q === k || isOff(q)) return "Pick another player.";
+  if (!isSeat(q) || q === k || isOff(q)) return "Pick another player.";
   var h = G.cards.hand[q] || [],
     i = +p.il_ci;
   if (!h.length) return F[q].name + " has no Event cards in hand.";
@@ -1312,7 +1312,7 @@ FXSPEC["illusion-pick-a-card"] = ["il_pl", "il_ci"];
 FX["illusion-mind-reader"] = function (k, p) {
   var q = +p.il_pl,
     n = +p.il_n;
-  if (!(q >= 1 && q <= 4) || q === k || isOff(q)) return "Pick another player.";
+  if (!isSeat(q) || q === k || isOff(q)) return "Pick another player.";
   if (!(n >= 1 && n <= 6)) return "Pick a number from 1 to 6.";
   ilQ("guess", k, q, n);
   sX("illusion-mind-reader", { q: q });
@@ -3016,7 +3016,7 @@ showDeckCards = function (id) {
 function lobbyTiles() {
   if (!LOBW || !NET.lobby) return;
   var L = NET.lobby;
-  for (var k = 1; k <= 4; k++) {
+  for (var k = 1; k <= MAXP; k++) {
     var w = LOBW[k];
     if (!w || !w.dk) continue;
     var lab = w.dk.parentNode;

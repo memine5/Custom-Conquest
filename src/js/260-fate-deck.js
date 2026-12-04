@@ -104,7 +104,7 @@ FX["fate-scry"] = function (k, p) {
   var q = +p.pl,
     C = ensureCards();
   if (!otherSeat(k, q)) return "Pick another player.";
-  C.scry = C.scry || [null, null, null, null, null];
+  C.scry = C.scry || seatArr(null);
   C.scry[k] = { t: q, ids: C.hand[q].slice() };
   log(F[k].name + " scries " + F[q].name + "’s hand.");
   return "";
@@ -122,7 +122,7 @@ FX["fate-omen"] = function (k, p) {
     if (c && c.deck === "fate") ids.push(c.id);
   }
   if (!ids.length) return "There are no Fate cards in your draw pile.";
-  C.omen = C.omen || [null, null, null, null, null];
+  C.omen = C.omen || seatArr(null);
   C.omen[k] = { ids: ids };
   log(F[k].name + " studies an Omen.");
   return "";
@@ -434,7 +434,7 @@ FX["fate-expedite-profit"] = function (k, p) {
   var g = Math.floor(income(k) / 2);
   if (!g) return "You have no income to take from.";
   var f = ensureFx();
-  f.expd = f.expd || [0, 0, 0, 0, 0];
+  f.expd = f.expd || seatArr(0);
   f.expd[k] += g;
   G.gold[k] += g;
   log(F[k].name + " expedites profit: +" + g + "g now, and their next income is " + g + "g lower.");

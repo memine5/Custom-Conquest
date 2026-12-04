@@ -49,8 +49,8 @@ function doAutoLock(k, on) {
 /* ---- conceding: the kingdom is out, its units stay behind as neutral guards, and the player keeps watching ---- */
 function doConcede(k) {
   if (!multi()) return "Conceding is for online games.";
-  if (!(k >= 1 && k <= 4) || isOff(k)) return "";
-  G.off = G.off || [0, false, false, false, false];
+  if (!isSeat(k) || isOff(k)) return "";
+  G.off = G.off || seatArr(false);
   G.off[k] = true;
   G.units.forEach(function (u) {
     if (u.owner === k && !u.dead) {
@@ -141,7 +141,7 @@ function endVoteCheck() {
 }
 function doEndVote(k, on) {
   if (!multi()) return "Voting is for online games.";
-  if (!(k >= 1 && k <= 4) || isOff(k)) return "";
+  if (!isSeat(k) || isOff(k)) return "";
   if (G.win && G.win.over) return "The game is over.";
   G.endVote = G.endVote || {};
   if (on) {
@@ -234,7 +234,7 @@ function hostSpec(c, name) {
     }
     try {
       var cs = r.G.cards;
-      [1, 2, 3, 4].forEach(function (q) {
+      seatKs().forEach(function (q) {
         if (cs.hand) cs.hand[q] = [];
         if (cs.th) cs.th[q] = [];
         if (cs.thr) cs.thr[q] = [];

@@ -2,13 +2,13 @@
    Playing it reveals the hand (C.ilpk[k] = { q, ids }); picking a card starts the usual "they pick one too" challenge. */
 FX["illusion-pick-a-card"] = function (k, p) {
   var q = +p.il_pl;
-  if (!(q >= 1 && q <= 4) || q === k || isOff(q)) return "Pick another player.";
+  if (!isSeat(q) || q === k || isOff(q)) return "Pick another player.";
   var h = (G.cards.hand[q] || []).filter(function (x) {
     return !!x;
   });
   if (!h.length) return F[q].name + " has no Event cards in hand.";
   var C = ensureCards();
-  C.ilpk = C.ilpk || [null, null, null, null, null];
+  C.ilpk = C.ilpk || seatArr(null);
   C.ilpk[k] = { q: q, ids: h.slice() };
   sX("illusion-pick-a-card", { q: q });
   log(F[k].name + " looks through " + F[q].name + "’s hand: pick an Event card, any card…");

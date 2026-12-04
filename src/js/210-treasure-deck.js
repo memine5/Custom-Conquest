@@ -80,7 +80,7 @@ function tBuildPile() {
   return shuffleArr(out);
 }
 function ensureTr() {
-  if (!G.tr) G.tr = { pile: tBuildPile(), hand: [[], [], [], [], []], pk: [0, 0, 0, 0, 0], br: [0, 0, 0, 0, 0] };
+  if (!G.tr) G.tr = { pile: tBuildPile(), hand: seatArr(newList), pk: seatArr(0), br: seatArr(0) };
   return G.tr;
 }
 function trOn() {
@@ -357,10 +357,10 @@ function deckById(id) {
 function ensureCards() {
   if (!G.cards)
     G.cards = {
-      deck: ["", "", "", "", ""],
-      pile: [[], [], [], [], []],
-      hand: [[], [], [], [], []],
-      disc: [[], [], [], [], []],
+      deck: seatArr(""),
+      pile: seatArr(newList),
+      hand: seatArr(newList),
+      disc: seatArr(newList),
       started: false,
     };
   return G.cards;
@@ -429,7 +429,7 @@ function drawPhase() {
   freshMeat();
   if (!C.started) {
     C.started = true;
-    [1, 2, 3, 4].forEach(function (k) {
+    seatKs().forEach(function (k) {
       if (!C.deck[k]) {
         var nd = LIB.decks.filter(function (d) {
           return d.kind === "none";
@@ -442,7 +442,7 @@ function drawPhase() {
   if (!C.opened) {
     C.opened = true;
     var cs0 = G.cardset || { so: 2, bf: true };
-    [1, 2, 3, 4].forEach(function (k) {
+    seatKs().forEach(function (k) {
       var d0 = deckById(C.deck[k]);
       if (isOff(k) || G.noCards) return;
       if (!d0 || d0.kind === "none") {
@@ -489,7 +489,7 @@ function drawPhase() {
     });
   }
   var cs = G.cardset || { ed: 1, td: 1 };
-  [1, 2, 3, 4].forEach(function (k) {
+  seatKs().forEach(function (k) {
     if (isOff(k)) return;
     var d = deckById(C.deck[k]),
       noEv = !d || d.kind === "none";

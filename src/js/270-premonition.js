@@ -4,7 +4,7 @@ var PEND_MS = 5000,
   pendSeen = { tok: 0, t: 0 };
 function counterNeeded(k) {
   var C = ensureCards();
-  return [1, 2, 3, 4].some(function (s) {
+  return seatKs().some(function (s) {
     if (s === k) return false;
     var d = deckById(C.deck[s]);
     return d && (d.kind === "chaos" || d.id === "fate");
@@ -148,7 +148,7 @@ function annCard(k, cid, force) {
       var gl = [],
         gw = [],
         gd = {};
-      [1, 2, 3, 4].forEach(function (o) {
+      seatKs().forEach(function (o) {
         if (o === k) return;
         var d = (G.gold[o] || 0) - (nx.g0[o] || 0);
         if (d < 0) {

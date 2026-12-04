@@ -6,7 +6,7 @@ setTimeout(()=>{
 const err=[];w.addEventListener('error',e=>err.push(e.message));
 d.getElementById('m-local').click();
 setTimeout(()=>{
-const vbs=[...d.querySelectorAll('#l-seats .vbtn')];ok(vbs.length===4,'4 view buttons');ok(vbs[0].disabled,'disabled with no deck');
+const vbs=[...d.querySelectorAll('#l-seats .vbtn')];ok(vbs.length===8,'8 view buttons');ok(vbs[0].disabled,'disabled with no deck');
 const sel=d.querySelectorAll('#l-seats select');
 sel[0].value='nature';sel[0].dispatchEvent(new w.Event('change'));
 setTimeout(()=>{

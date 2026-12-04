@@ -370,7 +370,7 @@ function foClear(k, n, gold) {
     var id = foRandAtt();
     if (id) {
       var C = ensureCards();
-      C.th = C.th || [[], [], [], [], []];
+      C.th = C.th || seatArr(newList);
       C.th[k].push(id);
       var c = cardById(id);
       plog(
@@ -647,9 +647,9 @@ FX["forge-commission"] = function (k, p) {
   }
   if (j < 0) return "There are no Equip cards left in your deck or discard pile.";
   var id = C[from][k].splice(j, 1)[0];
-  C.th = C.th || [[], [], [], [], []];
+  C.th = C.th || seatArr(newList);
   C.th[k].push(id);
-  C.thr = C.thr || [[], [], [], [], []];
+  C.thr = C.thr || seatArr(newList);
   C.thr[k].push(id);
   if (from === "pile") shuffleArr(C.pile[k]);
   var c = cardById(id);
@@ -700,7 +700,7 @@ FX["forge-master-s-order"] = function (k, p) {
       .map(function (e) {
         return JSON.parse(JSON.stringify(e));
       });
-  C.mso = C.mso || [null, null, null, null, null];
+  C.mso = C.mso || seatArr(null);
   C.mso[k] = { es: es };
   log(
     F[k].name +
@@ -820,7 +820,7 @@ FX["forge-corrode"] = function (k, p) {
 FXSPEC["forge-corrode"] = ["fo_dun"];
 FX["forge-delver-s-anvil"] = function (k, p) {
   var f = ensureFx();
-  f.fanv = f.fanv || [0, 0, 0, 0, 0];
+  f.fanv = f.fanv || seatArr(0);
   if (f.fanv[k]) return "You already have a Delver’s Anvil.";
   f.fanv[k] = 1;
   log(
@@ -839,7 +839,7 @@ FX["forge-reclaim"] = function (k, p) {
   G.foA.splice(i, 1);
   var C = ensureCards();
   if (a.d) {
-    C.th = C.th || [[], [], [], [], []];
+    C.th = C.th || seatArr(newList);
     C.th[k].push(a.c);
   } else C.hand[k].push(a.c);
   sX("forge-reclaim", { at: [su.at], ic: foIcon(a.c) });
@@ -870,7 +870,7 @@ window.RealmForge = function () {
 FX["forge-prospector-s-claim"] = function (k, p) {
   foRevealAll(k);
   var f = ensureFx();
-  f.fdbl = f.fdbl || [0, 0, 0, 0, 0];
+  f.fdbl = f.fdbl || seatArr(0);
   f.fdbl[k] = (f.fdbl[k] || 0) + 1;
   log(F[k].name + " stakes a Prospector’s Claim: every dungeon is revealed to them and the next one they conquer gives double gold.");
   return "";
@@ -1565,7 +1565,7 @@ function forgePers(L, W, f) {
       return g;
     });
   });
-  [1, 2, 3, 4].forEach(function (k) {
+  seatKs().forEach(function (k) {
     var h = homeIdx(k);
     if (h < 0 || fogged(h)) return;
     if (f.fanv && f.fanv[k])

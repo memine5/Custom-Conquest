@@ -3,7 +3,7 @@
    your deck, pick 1 to draw, and the other cards are shuffled back into the deck. The pick is private (C.dpk[k]). */
 function dowsDeal(k, n) {
   var C = ensureCards();
-  C.dpk = C.dpk || [null, null, null, null, null];
+  C.dpk = C.dpk || seatArr(null);
   while (n > 0) {
     if (C.hand[k].length >= hmax(k)) {
       log(F[k].name + "’s hand is full.");
@@ -74,7 +74,7 @@ function doDowsePick(k, j) {
 })();
 FX["fate-future-sight"] = function (k, p) {
   var C = ensureCards();
-  C.dws = C.dws || [0, 0, 0, 0, 0];
+  C.dws = C.dws || seatArr(0);
   if (C.dws[k]) return "You already have Dowsing.";
   C.dws[k] = 1;
   log(F[k].name + " takes up Dowsing: from now on they pick each drawn Event card from the top 3 of their deck.");

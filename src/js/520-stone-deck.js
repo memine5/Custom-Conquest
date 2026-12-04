@@ -139,7 +139,7 @@ function stOn(key, k) {
 }
 function stSet(key, k) {
   var f = ensureFx();
-  f[key] = f[key] || [0, 0, 0, 0, 0];
+  f[key] = f[key] || seatArr(0);
   f[key][k] = G.turn;
 }
 function stCas(k) {
@@ -216,7 +216,7 @@ function stTempHp(u, n) {
         f.oil &&
         baseId(u) === "siege" &&
         !SILKEEP[k] &&
-        [1, 2, 3, 4].some(function (q) {
+        seatKs().some(function (q) {
           return f.oil[q] === G.turn && foe(q, u.owner);
         })
       )
@@ -233,7 +233,7 @@ function stTempHp(u, n) {
 function trenchStop(c, seat) {
   var f = G && G.fx;
   if (!f || !f.trench) return false;
-  for (var q = 1; q <= 4; q++) {
+  for (var q = 1; q <= MAXP; q++) {
     if (f.trench[q] === G.turn && foe(q, seat) && stNear(q, c)) return true;
   }
   return false;
@@ -523,7 +523,7 @@ FX["stone-stone-roads"] = function (k, p) {
     });
   }
   var f = ensureFx();
-  f.roads = f.roads || [[], [], [], [], []];
+  f.roads = f.roads || seatArr(newList);
   var E = f.roads[k],
     has = function (a, b) {
       return E.some(function (e) {
@@ -1091,7 +1091,7 @@ function drawRoads() {
     parts = [],
     work = [];
   if (f && f.roads)
-    [1, 2, 3, 4].forEach(function (k) {
+    seatKs().forEach(function (k) {
       var vis = stRoadChains(f.roads[k] || []).filter(function (ch) {
         return !ch.every(function (n) {
           return fogged(n);
@@ -1841,7 +1841,7 @@ function stoneSpecial(fx) {
 }
 /* lasting markers */
 function stonePers(L, W, f) {
-  [1, 2, 3, 4].forEach(function (k) {
+  seatKs().forEach(function (k) {
     if (f.trench && f.trench[k] === G.turn)
       stCasCells(k).forEach(function (n) {
         if (fogged(n)) return;

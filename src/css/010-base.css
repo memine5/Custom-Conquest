@@ -1,5 +1,5 @@
 :root{--bg:#000;--panel:#0d0b08;--line:#3a2f17;--gold:#e0a630;--gold-dim:#9c7420;--text:#e6dcc6;--muted:#8d836c;
---c1:#4aa3ff;--c2:#ff5a4a;--c3:#6fe07a;--c4:#c07bff;--c0:#2a2418;
+--c1:#4aa3ff;--c2:#ff5a4a;--c3:#6fe07a;--c4:#c07bff;--c5:#ff9a3c;--c6:#e8f53a;--c7:#7fd8ff;--c8:#ff8ec7;--c0:#2a2418;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:inherit}

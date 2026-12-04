@@ -11,7 +11,7 @@ ok(!$('menu').hidden&&$('lobby').hidden,'menu shown first');
 // local lobby
 $('m-local').click();await sleep(20);
 ok($('menu').hidden&&!$('lobby').hidden,'lobby shown');
-const seats=[...w.document.querySelectorAll('#l-seats .sc')];ok(seats.length===4,'4 seat cards');
+const seats=[...w.document.querySelectorAll('#l-seats .sc')];ok(seats.length===8,'8 seat cards');
 const kn=seats[0].querySelector('input'),sw=seats[0].querySelectorAll('.swr button'),sel=seats[0].querySelector('select');
 ok(sel.options.length>5,'decks listed '+sel.options.length);
 kn.value='Dawnlands <b>';fire(kn,'change');

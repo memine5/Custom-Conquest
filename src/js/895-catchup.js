@@ -72,7 +72,7 @@ function cuLine(k) {
     if (!S) return r;
     var n = G.catchup.cu2n || 1,
       C = ensureCards();
-    [1, 2, 3, 4].forEach(function (k) {
+    seatKs().forEach(function (k) {
       if (isOff(k) || !cuBehind(S, k)) return;
       var d = deckById(C.deck[k]),
         noEv = !d || d.kind === "none",
@@ -110,15 +110,15 @@ function cuLine(k) {
         x &&
         x.u &&
         t.owner >= 1 &&
-        t.owner <= 4 &&
+        t.owner <= MAXP &&
         x.u.owner !== t.owner &&
         cells[t.at] &&
         cells[t.at].t === "home" + t.owner
       ) {
-        var C3 = (G.catchup.hd = G.catchup.hd || { turn: 0, paid: [0, 0, 0, 0, 0] });
+        var C3 = (G.catchup.hd = G.catchup.hd || { turn: 0, paid: seatArr(0) });
         if (C3.turn !== G.turn) {
           C3.turn = G.turn;
-          C3.paid = [0, 0, 0, 0, 0];
+          C3.paid = seatArr(0);
         }
         var cap = cuScale(cuBehind(cuSnap(), t.owner), G.catchup.cu3n || 5);
         if (C3.paid[t.owner] < cap) {
@@ -146,7 +146,7 @@ function cuLine(k) {
         if (L && c && c.owner === L.k && (b.all || []).indexOf(L.k) >= 0 && b.sides.indexOf(L.k) < 0) {
           var amt = cuScale(L.lead, G.catchup.cu4n || 10);
           b.sides.forEach(function (w) {
-            if (w >= 1 && w <= 4 && foe(w, L.k) && amt > 0) {
+            if (isSeat(w) && foe(w, L.k) && amt > 0) {
               G.gold[w] += amt;
               log(F[w].name + " takes " + c.name + " from the leader and collects a " + amt + "g bounty.");
             }
