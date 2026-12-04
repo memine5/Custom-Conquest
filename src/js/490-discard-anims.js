@@ -744,6 +744,8 @@ function dcPlay(sn) {
     T = sparkDisc(c, L, W, H, A, E);
   } else if (dk === "smoke") {
     T = smokeDisc(c, L, W, H, A, E);
+  } else if (dk === "sleet") {
+    T = sleetDisc(c, L, W, H, A, E);
   } else {
     T = 500;
     A(

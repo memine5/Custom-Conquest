@@ -85,6 +85,7 @@ var CHANGELOG = [
           "Gift of the Deep and Tsunami moved from Nature to Sleet. Nature gains Hunted (a guardian chases the trapped group) and Strangling Vines.",
           "A new Smoke deck of shadow cards: cover spaces in smoke that hides the space and its units from other players, vanish, teleport and strike from the dark. Units in or next to enemy smoke reveal it for a turn (2 spaces with Arcane sight).",
           "Smoke cards have animations: Shade and form when drawn (a dark shade full of drifting smoke slides into the card) and Shredded by wind when discarded or played (the card tears into strips that blow away).",
+          "Sleet cards have animations: Rising from the deep when drawn (the card floats up frozen, then the ice melts) and Shatter when discarded or played (the card breaks into ice shards).",
           "Stone, Smoke, Spark, Sleet and Nature now sit side by side in the deck lists.",
           "The card box covers your hand instead of sitting under it, and card, battle, unit and space popups are smaller so the screen stays clearer.",
           "Card choices (unit lists, types, amounts) open in a popup next to the space instead of the bottom box; on phones it is a bottom sheet.",
