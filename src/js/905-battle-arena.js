@@ -554,7 +554,9 @@ function arHit(h, sp) {
   }
   var Atk = h.ic || h.ph ? null : ARN.tok[h.ao + "|" + h.ad] || arVisitor(h.ao, h.ad);
   if (h.ic) arFloat(T.x, T.y - 34, h.ic, "arboom", sp);
-  if (Atk && Atk !== T && Atk.g.animate && !reduceMo())
+  /* each unit type has its own attack animation (913-bash-fx.js); it moves the attacker and lands the hit after its lead time */
+  var BF = Atk && Atk !== T && !h.ic && !h.ph && !reduceMo() && typeof bfxPlay === "function" ? bfxPlay(h, Atk, T, sp) : null;
+  if (!BF && Atk && Atk !== T && Atk.g.animate && !reduceMo())
     try {
       var dx = (T.x - Atk.x) * 0.45,
         dy = (T.y - Atk.y) * 0.45;
@@ -577,7 +579,7 @@ function arHit(h, sp) {
       arFloat(T.x, T.y - 10, "-" + (h.a || 1), "arboom", sp);
       T.hv.h = Math.max(0, T.hv.h - (h.a || 1));
       if (h.k) {
-        T.e.n = Math.max(0, T.e.n - 1);
+        T.e.n = Math.max(0, T.e.n - (h.kn || 1));
         T.hv.c = T.e.n;
         T.hv.h = T.e.n ? Math.min(T.hv.h, T.hv.m) : 0;
         if (T.e.n === 0) {
@@ -591,7 +593,7 @@ function arHit(h, sp) {
       arLabel(T);
       if (!h.ic && !h.ph) arOut(ak);
     },
-    reduceMo() ? 0 : 200 / sp,
+    reduceMo() ? 0 : BF ? BF.lead : 200 / sp,
   );
 }
 function arHome(T) {

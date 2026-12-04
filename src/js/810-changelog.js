@@ -52,6 +52,9 @@ var CHANGELOG = [
       [
         "battle",
         [
+          "Every unit has its own attack in the arena: fire, boulders, arrows, bolts, claws, bites and slams.",
+          "Elite attacks hit harder visually, with a flash, shockwaves, flying debris and a shake.",
+          "Ranged attacks land when the effect arrives. Damage nobody chose a target for is dealt as one hit.",
           "Illusions pop at the start of their own combat, not the start of the turn's combats.",
           "Hidden reasons that stop a move show a short popup: \u201cYou feel something is watching you\u201d, or \u201cYour allies are giving you strange looks\u201d.",
           "Battles play in a themed arena in the middle of the map: units glide in from their space, and dice and hits play inside it.",

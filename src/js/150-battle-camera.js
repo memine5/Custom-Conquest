@@ -835,6 +835,7 @@ function runAnims() {
         }
         var S = stg[si++],
           hs = S.h || [];
+        if (arOn && !A.ooc && typeof bfxMerge === "function") hs = bfxMerge(hs);
         bashFlushAll();
         OUTLEFT = {};
         if (!A.ooc)
@@ -879,7 +880,7 @@ function runAnims() {
                 (A.ooc ? hitOnly : bash)(BA, hh, sp);
               } catch (e) {}
               bi++;
-              setTimeout(nx, gap / sp);
+              setTimeout(nx, gap / sp + (arOn && !A.ooc && typeof bfxGap === "function" ? bfxGap(hs[bi - 1], sp) : 0));
             })();
           },
           rd + (reduceMo() || S.nf || !(S.r && S.r.length) ? 0 : 300),
@@ -2676,6 +2677,7 @@ function qRun(b) {
     if (Q.pick !== null) {
       var pid = Q.pick;
       Q.pick = null;
+      Q.pk1 = true;
       t =
         G.units.filter(function (u) {
           return u.id === pid && !u.dead && u.hp > 0;
@@ -2701,7 +2703,11 @@ function qRun(b) {
     var base = kw(x.u, "slashing winds") ? 2 : 1,
       res = Q.res,
       only = Q.only;
+    var nh0 = CTX && CTX.hx ? CTX.hx.length : 0;
     dealHit(x, t, res, Math.max(base, kw(x.u, "capsize") && kw(t, "transportation") ? 2 : 1));
+    /* a hit whose target a player chose is marked, so the arena never merges it with the automatic ones */
+    if (Q.pk1 && CTX && CTX.hx && CTX.hx.length > nh0) CTX.hx[nh0].pk = 1;
+    Q.pk1 = false;
     if (kw(x.u, "draconic breath") && !t.dice && lvlB(t, b) === 1) {
       var t2 = pick1(b, x.u, only, true, x.v);
       if (t2 && t2 !== t) dealHit(x, t2, res, 1);
