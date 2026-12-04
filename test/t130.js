@@ -14,5 +14,6 @@ const S={svg,fx,toks,tok:{},tmp:[]};const C={A:[42,60],B:[110,60],C:[178,60]};
 Object.keys(P.toks||{}).forEach(k=>{S.tok[k]=P.toks[k].map((t,j)=>F.pvTok(S,C[k][0]+(j?16:0),C[k][1]+4,t[0],t[1],'#4a7dff'))});
 const before=n;let T=0,err=null;try{T=P.run(S)}catch(e){err=e.message}
 ok(!err&&T>=2000&&n>before,'nature-'+i+' runs, animates and returns '+T+(err?' '+err:''))}
+const gg=w.document.createElementNS(NS,'g');w.document.body.appendChild(gg);let k=0;F.natureNewBurst(gg,50,50,()=>{k++},'nature-hunted');const g2=w.document.createElementNS(NS,'g');w.document.body.appendChild(g2);let k2=0;F.natureNewBurst(g2,50,50,()=>{k2++},'nature-strangling-vines');ok(k>=2&&k2===5,'map effects: Hunted target and guardian ('+k+'), Vines x5 ('+k2+')');
 ok(errs.length===0,'no page errors '+errs.join('|'));
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

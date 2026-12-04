@@ -238,6 +238,10 @@ function mapFx(fx) {
       poolFx(g, x, y, fx, anim);
       return;
     }
+    if (fx.cid === "nature-hunted" || fx.cid === "nature-strangling-vines") {
+      natureNewBurst(g, x, y, anim, fx.cid);
+      return;
+    }
     if (dk === "blood") {
       for (var i = 0; i < 12; i++) {
         var a = rnd(0, 6.28),

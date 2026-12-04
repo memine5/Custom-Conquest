@@ -58,4 +58,27 @@
     cap2: "Vines burst out of the ground and strangle a space you control: 1 hit.",
   };
 })();
-window.RealmNatureFx2 = { PREVS: PREVS, pvTok: pvTok };
+/* map effects: Hunted marks the spot with a target and a guardian lunges in; Strangling Vines snap up out of the ground */
+function natureNewBurst(g, x, y, anim, cid) {
+  try {
+    var T = pfxTop();
+    if (T && g.parentNode !== T) T.appendChild(g);
+  } catch (e) {}
+  if (cid === "nature-hunted") {
+    var tg = mfx(g, "g", { opacity: 0 });
+    mfx(tg, "circle", { cx: x, cy: y, r: 13, fill: "none", stroke: "#e2431f", "stroke-width": 2 });
+    mfx(tg, "circle", { cx: x, cy: y, r: 6, fill: "none", stroke: "#e2431f", "stroke-width": 1.6 });
+    mfx(tg, "path", { d: "M" + (x - 18) + " " + y + "h10M" + (x + 8) + " " + y + "h10M" + x + " " + (y - 18) + "v10M" + x + " " + (y + 8) + "v10", stroke: "#e2431f", "stroke-width": 2 });
+    anim(tg, [{ opacity: 0, transform: "scale(2)" }, { opacity: 1, transform: "scale(1)", offset: 0.3 }, { opacity: 1, transform: "scale(.92)", offset: 0.7 }, { opacity: 0, transform: "scale(.9)" }], { duration: 1700, easing: "ease-out" });
+    var gd = mfx(g, "text", { x: x + 34, y: y + 5, "text-anchor": "middle", style: "font-size:13px" }, "🐉");
+    anim(gd, [{ opacity: 0, transform: "translateX(0)" }, { opacity: 1, transform: "translateX(0)", offset: 0.3 }, { opacity: 1, transform: "translateX(-34px)", offset: 0.65 }, { opacity: 0, transform: "translateX(-34px)" }], { duration: 1700, delay: 300, easing: "ease-in" });
+    return;
+  }
+  for (var i = 0; i < 5; i++) {
+    var vx = x + (i - 2) * 6 + rnd(-2, 2),
+      v = mfx(g, "path", { d: "M" + vx + " " + (y + 12) + " q" + (i % 2 ? -7 : 7) + " -8 0 -14 q" + (i % 2 ? 7 : -7) + " -6 2 -12", fill: "none", stroke: pk(["#2f8a4a", "#1e8449", "#4fc06c"]), "stroke-width": 2.6, "stroke-linecap": "round", opacity: 0 });
+    v.style.transformOrigin = "50% 100%";
+    anim(v, [{ opacity: 0, transform: "scaleY(.1)" }, { opacity: 1, transform: "scaleY(1)", offset: 0.4 }, { opacity: 1, transform: "scale(.9,1.05)", offset: 0.7 }, { opacity: 0, transform: "scaleY(.6)" }], { duration: 1500, delay: i * 90, easing: "ease-out" });
+  }
+}
+window.RealmNatureFx2 = { PREVS: PREVS, pvTok: pvTok, natureNewBurst: natureNewBurst };

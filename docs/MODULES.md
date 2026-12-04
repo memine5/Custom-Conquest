@@ -31,7 +31,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
 | `320-opening-overview.js` | 206 | Opening overview: kingdoms, decks and rules |  |
 | `330-battle-summary-retreat.js` | 196 | Battle summary card and retreat popup |  |
-| `340-flavour-quotes.js` | 640 | Flavour: card quotes, wording fixes, deck effects |  |
+| `340-flavour-quotes.js` | 644 | Flavour: card quotes, wording fixes, deck effects |  |
 | `350-card-effects-r2.js` | 503 | Card-specific effects (round 2) |  |
 | `360-codex-previews.js` | 617 | Codex: animated previews of cards with unique animations |  |
 | `370-blood-deck-r3.js` | 681 | Blood deck effects (round 3) |  |
@@ -114,5 +114,5 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `922-smoke-card-fx.js` | 357 | Smoke card effects: map burst when a Smoke card is played + Codex preview clips for every Smoke card |  |
 | `923-spark-previews.js` | 318 | Spark Codex previews: an animated clip for every Spark card (the map burst already lives in 917) |  |
 | `924-sleet-card-fx.js` | 290 | Sleet card effects: map burst when a Sleet card is played + Codex preview clips for the Sleet cards without one |  |
-| `925-nature-previews.js` | 61 | Codex previews for the new Nature cards: Hunted and Strangling Vines |  |
+| `925-nature-previews.js` | 84 | Codex previews for the new Nature cards: Hunted and Strangling Vines |  |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |
