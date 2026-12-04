@@ -84,6 +84,7 @@ var CHANGELOG = [
           "A new Sleet deck of ice and drowned-city cards: freeze the sea so land units can cross it, block the land with ice walls and a Snowglobe dome (groups stop and attack them), and snare ships and units with hidden traps.",
           "Gift of the Deep and Tsunami moved from Nature to Sleet. Nature gains Hunted (a guardian chases the trapped group) and Strangling Vines.",
           "A new Smoke deck of shadow cards: cover spaces in smoke that hides the space and its units from other players, vanish, teleport and strike from the dark. Units in or next to enemy smoke reveal it for a turn (2 spaces with Arcane sight).",
+          "Smoke cards have animations: Shade and form when drawn (a dark shade full of drifting smoke slides into the card) and Shredded by wind when discarded or played (the card tears into strips that blow away).",
           "Stone, Smoke, Spark, Sleet and Nature now sit side by side in the deck lists.",
           "The card box covers your hand instead of sitting under it, and card, battle, unit and space popups are smaller so the screen stays clearer.",
           "Card choices (unit lists, types, amounts) open in a popup next to the space instead of the bottom box; on phones it is a bottom sheet.",

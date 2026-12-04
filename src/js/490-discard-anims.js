@@ -742,6 +742,8 @@ function dcPlay(sn) {
     T = illusionDisc(c, L, W, H, A, E);
   } else if (dk === "spark") {
     T = sparkDisc(c, L, W, H, A, E);
+  } else if (dk === "smoke") {
+    T = smokeDisc(c, L, W, H, A, E);
   } else {
     T = 500;
     A(
