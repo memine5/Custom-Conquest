@@ -4318,6 +4318,11 @@ function stackCount(len, md, cur) {
   if (md.shift && cur === n) return 0;
   return n;
 }
+/* the Wizard that is blazing (Blaze of Glory) is its own stack on the map: a click on either stack picks only that stack's units */
+var TOKBZ = 0;
+function bzOk(u) {
+  return !TOKBZ || (TOKBZ === 1) === (u.bog === G.turn);
+}
 function tokClick(at, o, did) {
   if (!G || Date.now() - NOCLICK < 400) return;
   if (RTSEL) {
@@ -4331,11 +4336,11 @@ function tokClick(at, o, did) {
     sel = at;
     upOpen = true;
     var us = G.units.filter(function (u) {
-      return u.at === at && u.owner === acting && u.def === did && u.left > 0 && !u.dead && !u.on && !planLocked(u);
+      return u.at === at && u.owner === acting && u.def === did && u.left > 0 && !u.dead && !u.on && !planLocked(u) && bzOk(u);
     });
     if (!us.length)
       us = G.units.filter(function (u) {
-        return u.at === at && u.owner === acting && u.def === did && u.left > 0 && !u.dead;
+        return u.at === at && u.owner === acting && u.def === did && u.left > 0 && !u.dead && bzOk(u);
       });
     var md = TOKMOD || {};
     TOKMOD = null;

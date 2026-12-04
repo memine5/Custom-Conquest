@@ -39,7 +39,7 @@ BC.sleet = [
     1,
     "Recruit",
     "Snowglobe",
-    "Pick a space. It gets an ice dome with 15 HP, or an ice dome there is restored to full HP. Enemy units without Flying cannot move into it without destroying it, and it absorbs damaging effects.",
+    "Pick a space. It gets an ice dome with 15 HP, or an ice dome there is restored to full HP. Enemy units, Flying ones too, cannot move into it without destroying it, and it absorbs damaging effects.",
   ],
   [
     2,
@@ -64,7 +64,7 @@ BC.sleet = [
     2,
     "Draw",
     "Trawl",
-    "Draw 1 Event card. Create a free copy of Rime of R'lyeh or Ice Wall in your hand.",
+    "Draw 1 Event card. Create a free copy of Rime of R'lyeh, Ice Wall or Snowglobe in your hand.",
   ],
   [1, "Combat", "Spreading Madness", "Deal 2 hits to the enemy units in one of your battles."],
 ];
@@ -228,10 +228,11 @@ function blzCost(c, w) {
 
 /* ---------- ice walls and domes: a group that tries to cross attacks them ---------- */
 /* the wall or dome that blocks a step from -> to for this seat, or null */
-function slBlocker(from, to, seat) {
+function slBlocker(from, to, seat, noWalls) {
   var hit = null;
+  /* ice walls let Flying units pass; an ice dome stops everything */
   slWalls().forEach(function (w) {
-    if (hit || !foe(w.o, seat) || w.o === 9) return;
+    if (noWalls || hit || !foe(w.o, seat) || w.o === 9) return;
     if ((w.a === from && w.b === to) || (w.a === to && w.b === from)) hit = { t: "wall", ref: w };
   });
   slDomes().forEach(function (d) {
@@ -260,7 +261,10 @@ function slBlockName(b) {
           var sl = G.units.filter(function (u) {
             return idm[u.id] && u.owner === seat && canStep(u) && !(u.on && idm[u.on]);
           });
-          if (sl.length && sl.some(function (u) { return !kw(u, "flying"); })) {
+          var slGround = sl.some(function (u) {
+            return !kw(u, "flying");
+          });
+          if (sl.length && (slGround || slDomes().length)) {
             var from = sl[0].at,
               path = [],
               z = r.par[n],
@@ -277,7 +281,7 @@ function slBlockName(b) {
               hitAt = -1,
               bl = null;
             for (var i = 0; i < steps.length; i++) {
-              bl = slBlocker(prev, steps[i], seat);
+              bl = slBlocker(prev, steps[i], seat, !slGround);
               if (bl) {
                 hitAt = i;
                 break;
@@ -561,6 +565,7 @@ function slHuntRun() {
     if (kind === "sl_trawl") {
       o.push(["rime", "Rime of R'lyeh"]);
       o.push(["wall", "Ice Wall"]);
+      o.push(["globe", "Snowglobe"]);
       return true;
     }
     return o2(k, kind, id, P, o);
@@ -816,7 +821,7 @@ FX["sleet-gift-of-the-deep"] = function (k) {
 };
 FXSPEC["sleet-gift-of-the-deep"] = [];
 FX["sleet-trawl"] = function (k, p) {
-  var id = p.sl_trawl === "wall" ? "sleet-ice-wall" : p.sl_trawl === "rime" ? "sleet-rime-of-r-lyeh" : "";
+  var id = p.sl_trawl === "wall" ? "sleet-ice-wall" : p.sl_trawl === "globe" ? "sleet-snowglobe" : p.sl_trawl === "rime" ? "sleet-rime-of-r-lyeh" : "";
   if (!id) return "Pick which card to copy.";
   var d = drawNoLimit(k, 1),
     C = G.cards;
@@ -916,7 +921,7 @@ function slIceDraw(e) {
         var t = el("text", { x: c[0], y: c[1] - 30, "text-anchor": "middle", style: "font-size:11px;font-weight:800;fill:#0d3a4a;paint-order:stroke;stroke:#e8fbff;stroke-width:3px" }, g);
         t.textContent = "🧊 " + d.hp;
         var tt = el("title", {}, g);
-        tt.textContent = "Ice dome (" + F[d.o].name + ", " + d.hp + " HP): non-flying enemy units attack it to enter, and it absorbs damaging card effects.";
+        tt.textContent = "Ice dome (" + F[d.o].name + ", " + d.hp + " HP): enemy units, Flying ones too, attack it to enter, and it absorbs damaging card effects.";
       });
     } catch (x) {}
   };

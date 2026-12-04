@@ -267,7 +267,7 @@ function sleetMapBurst(g, x, y, anim) {
       b.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 0, transform: "translateY(16px)", offset: 0.4 }, { opacity: 1, transform: "translateX(24px)" }], { duration: 1700, delay: 1000, fill: "both" });
       return 3400;
     },
-    cap2: "You draw a card and haul in a free copy of Rime of R'lyeh or Ice Wall.",
+    cap2: "You draw a card and haul in a free copy of Rime of R'lyeh, Ice Wall or Snowglobe.",
   });
   pv("spreading-madness", {
     cells: TWO,

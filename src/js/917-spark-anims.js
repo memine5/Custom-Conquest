@@ -176,8 +176,10 @@ function sparkDisc(c, L, W, H, A, E) {
 }
 /* map: flame shape in SVG (outer orange, inner yellow) */
 function spFlameSvg(g, x, y, s) {
-  var o = el("path", { d: "M0 -14C7 -6 9 0 5 6C3 9.5 -3 9.5 -5 6C-9 0 -7 -6 0 -14Z", fill: "#f0701c", transform: "translate(" + x + " " + y + ") scale(" + s + ")" }, g);
-  var i = el("path", { d: "M0 -8C4 -3 5 1 2.5 4.5C1 6.5 -1 6.5 -2.5 4.5C-5 1 -4 -3 0 -8Z", fill: "#ffd27a", transform: "translate(" + x + " " + y + ") scale(" + s + ")" }, g);
+  /* the flicker animation owns `transform` on the flame paths, so the position lives on a wrapping group */
+  var h = el("g", { transform: "translate(" + x + " " + y + ") scale(" + s + ")" }, g);
+  var o = el("path", { d: "M0 -14C7 -6 9 0 5 6C3 9.5 -3 9.5 -5 6C-9 0 -7 -6 0 -14Z", fill: "#f0701c" }, h);
+  var i = el("path", { d: "M0 -8C4 -3 5 1 2.5 4.5C1 6.5 -1 6.5 -2.5 4.5C-5 1 -4 -3 0 -8Z", fill: "#ffd27a" }, h);
   o.setAttribute("class", "sp-fl");
   i.setAttribute("class", "sp-fl sp-fl2");
   return o;

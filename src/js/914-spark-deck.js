@@ -23,7 +23,7 @@ BC.spark = [
     1,
     "Move",
     "Wall of Fire",
-    "Pick two spaces within two spaces of each other. Create a wall of fire between them. Units that enter either space take a 1d10 attack.",
+    "Pick a space next to an allied space, and a second space within two spaces of it. Create a wall of fire between them. Units that enter either space take a 1d10 attack.",
   ],
   [2, "Any", "Fireball", "Ignite a space and deal 1 hit to it and to each adjacent space."],
   [
@@ -39,7 +39,7 @@ BC.spark = [
     2,
     "Move",
     "Blaze of Glory",
-    "Pick a Wizard. It gets +1 move and Flying, then explodes at the end of the Move phase. It dies and deals 5 hits to its space.",
+    "Pick a Wizard. It gets +1 move and Flying, then explodes at the start of the Combat phase. It dies and deals 5 hits to its space.",
   ],
   [
     1,
@@ -165,6 +165,12 @@ function spRegCells(r) {
 function spRegName(r) {
   var cs = spRegCells(r);
   return "Region of " + (cs.length ? cells[cs[0]].name : "?");
+}
+function spNextToAllied(k, n) {
+  return cells[n].nb.some(function (w) {
+    var ow = cells[w].owner;
+    return ow && (ow === k || allied(k, ow));
+  });
 }
 function spNearMine(k, r) {
   return spRegCells(r).some(function (n) {
@@ -329,14 +335,14 @@ function spStorm2(n, mo, from) {
     });
 }
 
-/* ---------- Blaze of Glory: the Wizard explodes when the Move phase ends ---------- */
+/* ---------- Blaze of Glory: the Wizard explodes when the Combat phase starts, before battles are declared ---------- */
 (function () {
-  var n0 = nextPhase;
-  nextPhase = function () {
+  var sb0 = startBattles;
+  startBattles = function () {
     try {
-      if (PH[G.ph] === "Move") spBlaze();
+      spBlaze();
     } catch (e) {}
-    return n0.apply(this, arguments);
+    return sb0.apply(this, arguments);
   };
 })();
 function spBlaze() {
@@ -406,7 +412,7 @@ function spBlaze() {
     }
     if (kind === "sp_w1") {
       cells.forEach(function (c, n) {
-        if (!c.dungeon) o.push([n, c.name]);
+        if (!c.dungeon && spNextToAllied(k, n)) o.push([n, c.name]);
       });
       return true;
     }
@@ -460,7 +466,7 @@ function spBlaze() {
       sp_ign: "Choice: an ignited space.",
       sp_any: "Choice: a land space.",
       sp_reg: "Choice: a region next to your spaces.",
-      sp_w1: "A dungeon can’t be chosen for this card.",
+      sp_w1: "Choice: a space next to a space you or an ally control.",
       sp_w2: "Choice: a space within two spaces of the first one.",
       sp_wz: "You have no Wizard here.",
       sp_bat: "Choice: the space of one of your battles.",
@@ -520,6 +526,7 @@ FX["spark-wall-of-fire"] = function (k, p) {
   var a = +p.sp_w1,
     b = +p.sp_w2;
   if (!cells[a] || !cells[b] || a === b || cells[a].dungeon || cells[b].dungeon) return "Pick two different spaces.";
+  if (!spNextToAllied(k, a)) return "The first space must be next to a space you or an ally control.";
   var near =
     cells[a].nb.indexOf(b) >= 0 ||
     cells[a].nb.some(function (w) {
@@ -601,7 +608,7 @@ FX["spark-blaze-of-glory"] = function (k, p) {
   if (!w) return "Pick a space with one of your Wizards.";
   w.bog = G.turn;
   w.left += 1;
-  log("💥 " + F[k].name + "’s Wizard at " + cells[n].name + " blazes: +1 move and Flying, then it explodes at the end of the Move phase.");
+  log("💥 " + F[k].name + "’s Wizard at " + cells[n].name + " blazes: +1 move and Flying, then it explodes at the start of the Combat phase.");
   return "";
 };
 FXSPEC["spark-blaze-of-glory"] = ["sp_wz"];

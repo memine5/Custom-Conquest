@@ -45,6 +45,7 @@ clr();C[nb[0]].owner=1;{const reg=C[nb[0]].reg;e=play('spark-scorched-earth',{sp
 clr();SP.spIgnite(nb[0],1,3);SP.spIgnite(nb[1]||nb[0],1,3);{give('spark-kindle',1);G().gold[1]=100;const g=G().gold[1];const ix=hi('spark-kindle',1);e=P({a:'playfx',i:ix,p:{},as:1});ok(e===''&&G().log&&JSON.stringify(G().log||[]).indexOf('gains 1g')>=0 || w.document.body.textContent.indexOf('gains 1g')>=0,'Kindle pays 1g per ignited space '+e);}
 // Blaze of glory
 clr();spawn('wizard',1,1,nb[0]);spawn('foot',2,3,nb[0]);const wz=G().units.find(u=>u.owner===1&&u.def==='wizard');e=play('spark-blaze-of-glory',{sp_wz:nb[0]});ok(e===''&&wz.bog===G().turn,'Blaze marks the Wizard '+e);ok(w.RealmDebug().api.kw(wz,'flying'),'Wizard gets Flying');SP.spBlaze();ok(wz.dead&&alive(2,nb[0])===0,'Wizard explodes: dies and deals 5 hits');
+clr();spawn('wizard',1,1,nb[0]);spawn('foot',2,3,nb[0]);const wz2=G().units.find(u=>u.owner===1&&u.def==='wizard');play('spark-blaze-of-glory',{sp_wz:nb[0]});ok(!wz2.dead,'the Wizard does not explode before Combat starts');w.RealmSmoke.startBattles();ok(wz2.dead&&alive(2,nb[0])===0,'the Wizard explodes when the Combat phase starts');
 // Volcanic fumes
 clr();{const t1=nb[0],t2=nb[1];e=play('spark-volcanic-fumes',{tat:t1,sp_t2:t2});ok(e===''&&G().traps.filter(t=>t.t==='fumes').length===2,'two fumes traps placed '+e);const x=C[t1].nb.find(n=>land(n)&&n!==t2&&n!==t1);SP.spIgnite(x,2,2);ok(SP.spIgnAll().indexOf(t1)>=0&&G().traps.filter(t=>t.t==='fumes'&&t.at===t1).length===0,'an adjacent ignite triggers the trap and lights its space');}
 // Ember trap placed

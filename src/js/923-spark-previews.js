@@ -139,7 +139,7 @@
       hit(g, [x + 10, C[1] + 4], 1800);
       return 3400;
     },
-    cap2: "A wall of fire stands between two spaces, and units entering them take an attack.",
+    cap2: "A wall of fire stands between two spaces, one next to your land, and units entering them take an attack.",
   });
   pv("fireball", {
     cells: CAP,
@@ -267,7 +267,7 @@
       hit(g, [C[0] - 14, C[1] + 4], 1900);
       return 3600;
     },
-    cap2: "A Wizard flies in blazing, then explodes and deals 5 hits to its space.",
+    cap2: "A Wizard flies in blazing, then explodes when combat starts and deals 5 hits to its space.",
   });
   pv("smouldering-ruins", {
     cells: CAP,

@@ -55,6 +55,8 @@ clr();{const pr=adjLand();if(pr){const [a,b]=pr;G().ph=2;const e=play('sleet-sno
  const out=C[b].nb.find(n=>land(n));
  if(out!==undefined){spawn('foot',2,1,out);const us=mine(2,out);us.forEach(u=>{u.left=3;u.moved=false});const far=b;
   if(far!==undefined){const r0=w.Math.random;w.Math.random=()=>0.99;P({a:'move',ids:idsOf(us),to:far,atk:0,as:2});w.Math.random=r0;ok(us.every(u=>u.at===out)&&G().fx.dome[0].hp<15,'an enemy group outside cannot enter: it attacks the dome (hp '+G().fx.dome[0].hp+')');}}
+ // an ice dome stops Flying units too (an ice wall does not)
+ {const fo=C[b].nb.find(n=>land(n));if(fo!==undefined){spawn('dragon',2,1,fo);const dr=mine(2,fo);dr.forEach(u=>{u.left=5;u.moved=false});const hp0=G().fx.dome[0].hp;const r1=w.Math.random;w.Math.random=()=>0.99;P({a:'move',ids:idsOf(dr),to:b,atk:0,as:2});w.Math.random=r1;ok(dr.every(u=>u.at===fo)&&G().fx.dome[0].hp<hp0,'Flying units are stopped by an ice dome and attack it');}}
  // casting it again on the same space restores it to full HP
  {const d0=G().fx.dome[0];if(d0){d0.hp=4;play('sleet-snowglobe',{sl_dom:b},1);ok(G().fx.dome.length===1&&G().fx.dome[0].hp===15,'recasting Snowglobe on the same space restores it to 15 HP and adds no second dome');}}
  // absorbs Fireball from an enemy
@@ -84,7 +86,7 @@ clr();{const pr=adjLand();if(pr){const [a,b]=pr;G().ph=2;play('sleet-ice-wall',{
  ok(e===''&&G().fx.iwall.length===0&&mine(2,a).length===0&&mine(2,b).length===0,'Shatter removes the wall and deals 2 hits to both spaces '+e);}}
 // ---- Gift of the Deep, Trawl, Madness, Vines, Tsunami
 clr();{const seas=C.map((c,n)=>n).filter(n=>C[n].sea);const mineSeas=seas.slice(0,3);mineSeas.forEach(n=>{spawn('warship',1,1,n)});const e=play('sleet-gift-of-the-deep',{},1);ok(e===''&&/gains [3-9]\d*g from [3-9]\d* sea spaces/.test(JSON.stringify(G().log||[])+w.document.body.textContent),'Gift of the Deep pays 1g for each sea space');}
-clr();{const n0=G().cards.hand[1].length;const e=play('sleet-trawl',{sl_trawl:'wall'},1);ok(e==='','Trawl played '+e);ok(G().cards.hand[1].includes('sleet-ice-wall'),'Trawl: a free copy of Ice Wall is in hand');}
+clr();{const n0=G().cards.hand[1].length;const e=play('sleet-trawl',{sl_trawl:'wall'},1);ok(e==='','Trawl played '+e);ok(G().cards.hand[1].includes('sleet-ice-wall'),'Trawl: a free copy of Ice Wall is in hand');const e2=play('sleet-trawl',{sl_trawl:'globe'},1);ok(e2===''&&G().cards.hand[1].includes('sleet-snowglobe'),'Trawl: a free copy of Snowglobe is in hand '+e2);}
 clr();{const a=C.findIndex((c,n)=>land(n)&&empty(n)&&!C[n].cap);C[a].owner=1;spawn('foot',1,1,a);spawn('foot',2,1,a);G().battles=[{at:a,att:{},round:0,log:[],remote:{},assist:{},sides:[1,2]}];const e=play('sleet-spreading-madness',{sl_bat:a},1);ok(e===''&&mine(2,a).length===0,'Spreading Madness hits the enemy in the battle '+e);}
 clr();{const ls=C.map((c,n)=>n).filter(n=>land(n)&&empty(n)&&!C[n].cap);const a=ls[0],a2=ls[1],a3=ls[2];spawn('foot',1,1,a);spawn('foot',2,1,a);spawn('foot',2,1,a2);spawn('foot',2,1,a3);C[a].owner=1;C[a2].owner=1;C[a3].owner=2;const e=play('nature-strangling-vines',{},1);ok(e===''&&mine(2,a).length===0&&mine(2,a2).length===0&&mine(2,a3).length===1&&mine(1,a).length===1,'Strangling Vines: 1 hit to the enemy units in every space you control, none elsewhere '+e);}
 // ---- Hunted: the guardian arrives at the next Move phase

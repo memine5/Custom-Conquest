@@ -1560,12 +1560,13 @@ function drawTokens() {
     if (u.dead || (!u.ghost && hidU(u))) return;
     if (!u.ghost && cargoBoxed(u)) return;
     if (!u.ghost && rtHeld(u)) return;
-    var a = (by[u.at] = by[u.at] || {}),
-      k = u.owner + "|" + u.def,
+    var bz = !u.ghost && u.bog === G.turn ? 1 : 0,
+      a = (by[u.at] = by[u.at] || {}),
+      k = u.owner + "|" + u.def + (bz ? "|bz" : ""),
       e = a[k];
     if (!e) {
       var d = def(u.def);
-      e = a[k] = { o: u.owner, d: u.def, ic: icon(u), el: !!(d && d.elite), lv: lvlOf(u), n: 0, sl: 0, hd: 0 };
+      e = a[k] = { o: u.owner, d: u.def, ic: icon(u), el: !!(d && d.elite), lv: lvlOf(u), n: 0, sl: 0, hd: 0, bz: bz };
     }
     e.n++;
     if (!u.ghost && autoHid(u)) e.hd++;
@@ -1673,6 +1674,7 @@ function drawTokens() {
         tokG,
       );
       if (blay(at) || BX[at] || pkShow(+at)) gi.classList.add("btok");
+      if (e.bz) gi.classList.add("bztok");
       if (e.hd && e.hd >= e.n) gi.classList.add("hidtok");
       if (RSEL) {
         var rids = rfGroupIds(+at, e.o, e.d);
@@ -1737,7 +1739,9 @@ function drawTokens() {
       gi.addEventListener("click", function (ev) {
         ev.stopPropagation();
         TOKMOD = { shift: ev.shiftKey, right: false };
+        TOKBZ = e.bz ? 1 : 2;
         tokClick(+at, e.o, e.d);
+        TOKBZ = 0;
         TOKMOD = null;
       });
       /* right click on a unit stack picks units instead of opening the browser menu */
@@ -1745,7 +1749,9 @@ function drawTokens() {
         ev.preventDefault();
         ev.stopPropagation();
         TOKMOD = { shift: ev.shiftKey, right: true };
+        TOKBZ = e.bz ? 1 : 2;
         tokClick(+at, e.o, e.d);
+        TOKBZ = 0;
         TOKMOD = null;
       });
       el(

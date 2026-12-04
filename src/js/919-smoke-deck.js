@@ -1,7 +1,7 @@
 /* ===== Smoke deck (smoke, shadows and blades from the dark) =====
    State (all in G.fx so it travels with saves and snapshots):
      G.fx.smoke {cellId: {o, ow, rv:{seat:turn}, bomb, spd, ch}}  smoke on a space: o = who covered it, ow = who held the
-        space then (a capture by someone else clears it), rv = last turn each other kingdom saw into it, bomb = turn a
+        space then (an enemy capturing the space clears it), rv = last turn each other kingdom saw into it, bomb = turn a
         Smoke Bomb was placed, spd = it has spread, ch = Choking Smoke on a capital
      G.fx.swk [turn per seat]   Shadow Walk: your units in your smoke have Flying
      G.fx.cls [turn per seat]   Cloak of Shadows: your units in your smoke have Training
@@ -15,10 +15,10 @@ BDECKS.push([
   SMKC,
 ]);
 BC.smoke = [
-  [1, "Recruit", "Shroud of Night", "Pick a region. Cover it in smoke."],
+  [1, "Recruit", "Shroud of Night", "Pick a region you control. Cover it in smoke."],
   [1, "Move", "Shadow Walk", "Your units in your smoke gain Flying this turn."],
   [1, "Move", "Night Wind", "Your units with Flying get +1 move this turn."],
-  [1, "Move", "Vanish", "Pick a group. It is hidden this turn."],
+  [1, "Move", "Vanish", "Pick an allied group. It is hidden this turn."],
   [
     1,
     "Any",
@@ -42,9 +42,9 @@ BC.smoke = [
   [1, "Any", "Jumpscare", "Pick one of your smoke spaces. 5 random illusions appear there."],
   [
     1,
-    "Combat",
+    "Move",
     "Assassinate",
-    "Your hidden units in battles deal 2 hits to the enemy units there and gain Arcane sight in the first combat round.",
+    "Your units that declare a battle while hidden deal 2 HP of damage with each hit and gain Arcane sight in the first combat round.",
   ],
   [1, "Conquest", "Smoke Trail", "Cover each space you captured this turn in smoke."],
   [2, "Recruit", "Creeping Shadow", "Cover a space next to your smoke in smoke."],
@@ -151,12 +151,12 @@ Object.assign(CARDSHORT, {
   "smoke-choking-smoke": "Cover your capital in smoke. Enemies in it get -1 to attack rolls, never below their natural roll.",
   "smoke-shadow-step": "Up to 5 units in a space: their next move teleports and they stay hidden until they move.",
   "smoke-watching-eyes": "Place a hidden Trap. When triggered, those enemy units cannot move towards your units this turn.",
-  "smoke-assassinate": "Your hidden units in battles deal 2 hits to the enemy units there and gain Arcane sight on round 1.",
+  "smoke-assassinate": "Your units that declare a battle while hidden hit for 2 HP and have Arcane sight in round 1.",
   "smoke-shadow-leap": "Up to 5 units in your smoke teleport to another of your smoke spaces.",
 });
 SEALIDS.secret.push("smoke-jumpscare");
 SEALIDS.lasting.push("smoke-choking-smoke");
-SPACEK.push("sm_adj", "sm_own", "sm_dst");
+SPACEK.push("sm_adj", "sm_own", "sm_dst", "sm_ag", "sm_rg");
 TRAPT["smoke-watching-eyes"] = { t: "eyes", hid: 1, ic: "👁️", n: "Watching Eyes" };
 
 /* ---------- smoke state ---------- */
@@ -220,7 +220,12 @@ function smkTick() {
   if (s) {
     for (n in s) {
       e = s[n];
-      if (!cells[+n] || e.ow !== (cells[+n].owner || 0)) delete s[n];
+      if (!cells[+n]) delete s[n];
+      else if (e.ow !== (cells[+n].owner || 0)) {
+        /* an enemy capturing the space removes its smoke for good; allies and the owner changing hands leave it */
+        if (cells[+n].owner && cells[+n].owner !== 9 && foe(e.o, cells[+n].owner)) delete s[n];
+        else e.ow = cells[+n].owner || 0;
+      }
     }
     var seen = {};
     G.units.forEach(function (u) {
@@ -302,6 +307,8 @@ function smkTick() {
     if (k === "flying" && f.swk && f.swk[u.owner] === G.turn && smkMine(u.owner, u.at)) return true;
     if (k === "training" && f.cls && f.cls[u.owner] === G.turn && smkMine(u.owner, u.at)) return true;
     if (k === "rampage" && u.bsT === G.turn) return true;
+    /* Assassinate: units that declared the battle while hidden hit for 2 HP in the first combat round */
+    if (k === "slashing winds" && u.asn1 === G.turn && CTX && CTX.round === 0) return true;
     return r;
   };
 })();
@@ -420,6 +427,24 @@ function smAdjOK(k, n) {
   var c = cells[n];
   return !!c && !c.dungeon && !smkMine(k, n) && c.nb.some(function (w) { return smkMine(k, w); });
 }
+/* allied groups (yours and your allies' units in a space) and regions you control all of */
+function smAlliedGrp(k, n) {
+  return G.units.filter(function (u) {
+    return u.at === n && !u.dead && !u.cd && u.owner !== 9 && (u.owner === k || allied(k, u.owner)) && u.def !== "castle" && u.def !== "fort";
+  });
+}
+function smRegionMine(k, r) {
+  var cs = spRegCells(r).filter(function (n) {
+    return !cells[n].sea && !cells[n].dungeon;
+  });
+  return (
+    cs.length > 0 &&
+    cs.every(function (n) {
+      var ow = cells[n].owner;
+      return ow && (ow === k || allied(k, ow));
+    })
+  );
+}
 (function () {
   var o2 = fxOpts2;
   fxOpts2 = function (k, kind, id, P, o) {
@@ -442,6 +467,19 @@ function smAdjOK(k, n) {
       });
       return true;
     }
+    if (kind === "sm_ag") {
+      cells.forEach(function (c, n) {
+        var g = smAlliedGrp(k, n);
+        if (g.length) o.push([n, c.name + " (" + g.length + " unit" + (g.length === 1 ? "" : "s") + ")"]);
+      });
+      return true;
+    }
+    if (kind === "sm_rg") {
+      regs.forEach(function (rg, r) {
+        if (smRegionMine(k, r)) o.push([rg.cells[0], spRegName(r)]);
+      });
+      return true;
+    }
     if (kind === "sm_twin") {
       o.push(["bomb", "Smoke Bomb"]);
       o.push(["step", "Shadow Step"]);
@@ -455,6 +493,8 @@ function smAdjOK(k, n) {
       sm_adj: "Choice: a space next to one of your smoke spaces that isn’t covered by your smoke.",
       sm_own: "Choice: a space covered by your smoke.",
       sm_dst: "Choice: another space covered by your smoke.",
+      sm_ag: "Choice: a space with an allied group.",
+      sm_rg: "Choice: a region where you or an ally control every space.",
     };
     return m[kind] || w0(kind, id, n);
   };
@@ -465,8 +505,8 @@ function smSpaces(k, n) {
   return n === 1 ? "1 space" : n + " spaces";
 }
 FX["smoke-shroud-of-night"] = function (k, p) {
-  var r = spRegionOf(+p.sl_reg);
-  if (r < 0) return "Pick a region.";
+  var r = spRegionOf(+p.sm_rg);
+  if (r < 0 || !smRegionMine(k, r)) return "Pick a region where you or an ally control every space.";
   var n = 0;
   spRegCells(r).forEach(function (c) {
     n += smCover(k, c);
@@ -474,7 +514,7 @@ FX["smoke-shroud-of-night"] = function (k, p) {
   log("🌫️ " + F[k].name + " covers " + spRegName(r) + " in smoke (" + smSpaces(k, n) + ").");
   return "";
 };
-FXSPEC["smoke-shroud-of-night"] = ["sl_reg"];
+FXSPEC["smoke-shroud-of-night"] = ["sm_rg"];
 FX["smoke-shadow-walk"] = function (k) {
   var f = ensureFx();
   f.swk = f.swk || seatArr(0);
@@ -497,8 +537,8 @@ FX["smoke-night-wind"] = function (k) {
 };
 FXSPEC["smoke-night-wind"] = [];
 FX["smoke-vanish"] = function (k, p) {
-  var g = needGrp(k, p.gat);
-  if (!g) return "Pick a space with your units.";
+  var g = smAlliedGrp(k, +p.sm_ag);
+  if (!g.length) return "Pick a space with an allied group.";
   var n = 0;
   g.forEach(function (u) {
     if (!u.hid) {
@@ -509,10 +549,10 @@ FX["smoke-vanish"] = function (k, p) {
     }
   });
   if (!n) return "That group is already hidden.";
-  log(F[k].name + "’s group at " + cells[+p.gat].name + " vanishes from sight this turn.");
+  log(F[k].name + " hides the allied group at " + cells[+p.sm_ag].name + " from sight this turn.");
   return "";
 };
-FXSPEC["smoke-vanish"] = ["gat"];
+FXSPEC["smoke-vanish"] = ["sm_ag"];
 FX["smoke-backstab"] = function (k) {
   var f = ensureFx();
   f.bs = f.bs || seatArr(0);
@@ -585,30 +625,45 @@ FX["smoke-jumpscare"] = function (k, p) {
 };
 FXSPEC["smoke-jumpscare"] = ["sm_own"];
 FX["smoke-assassinate"] = function (k) {
-  var done = 0;
-  (G.battles || []).forEach(function (b) {
-    if (b.done) return;
-    var hid = G.units.filter(function (u) {
-      return u.at === b.at && u.owner === k && !u.dead && u.hid;
-    });
-    var fo = spFoeOwners(k, b.at);
-    if (!hid.length || !fo.length) return;
-    done++;
-    b.flk = b.flk || {};
-    hid.forEach(function (u) {
-      u.hid = false;
-      delete u.hidx;
-      delete u.vnT;
-      b.flk[u.id] = 1;
-    });
-    log("🗡️ " + F[k].name + "’s hidden units strike from the dark at " + cells[b.at].name + ".");
-    fo.forEach(function (o) {
-      spHit(k, b.at, o, 2);
-    });
-  });
-  if (!done) return "You have no hidden units in a battle.";
+  var f = ensureFx();
+  f.asn = f.asn || seatArr(0);
+  f.asn[k] = G.turn;
+  log("🗡️ " + F[k].name + "’s hidden units will strike from the dark in the battles they declare.");
   return "";
 };
+/* the units that declared a battle while hidden: 2 HP per hit and Arcane sight in the first combat round */
+(function () {
+  var sb0 = startBattles;
+  startBattles = function () {
+    var hs = [];
+    try {
+      var f = G && G.fx;
+      if (f && f.asn)
+        G.units.forEach(function (u) {
+          if (!u.dead && !u.cd && u.hid && u.moved && f.asn[u.owner] === G.turn) hs.push(u);
+        });
+    } catch (e) {}
+    var r = sb0.apply(this, arguments);
+    try {
+      hs.forEach(function (u) {
+        var bs = (G.battles || []).filter(function (b) {
+          return b.at === u.at || b.remote[u.id] !== undefined;
+        });
+        if (!bs.length) return;
+        u.asn1 = G.turn;
+        u.hid = false;
+        delete u.hidx;
+        delete u.vnT;
+        bs.forEach(function (b) {
+          b.flk = b.flk || {};
+          b.flk[u.id] = 1;
+        });
+      });
+      if (hs.some(function (u) { return u.asn1 === G.turn; })) log("🗡️ Hidden units strike from the dark: 2 HP per hit in the first combat round.");
+    } catch (e) {}
+    return r;
+  };
+})();
 FXSPEC["smoke-assassinate"] = [];
 FX["smoke-smoke-trail"] = function (k) {
   var c = G.fx && G.fx.capt,
@@ -751,4 +806,7 @@ window.RealmSmoke = {
   smkTick: smkTick,
   smkHidFor: smkHidFor,
   smkCount: smkCount,
+  startBattles: function () {
+    return startBattles.apply(this, arguments);
+  },
 };

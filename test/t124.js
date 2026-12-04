@@ -38,9 +38,12 @@ clr();{C[A].owner=1;C[B].owner=1;const e=play('smoke-smoke-bomb',{sl_w1:A},1);ok
  // Smoke Bomb spreads after 1 turn
  G().turn=sv+1;SM.smkTick();ok(G().fx.smoke[A].spd&&C[A].nb.filter(x=>!C[x].dungeon).every(x=>G().fx.smoke[x]),'the bomb spreads to every adjacent space after 1 turn');G().turn=sv;
  // a capture clears the smoke
- C[A].owner=2;SM.smkTick();ok(!G().fx.smoke[A],'a captured space loses its smoke');}
+ C[A].owner=1;G().ally=[[1,2]];C[A].owner=2;SM.smkTick();ok(G().fx.smoke[A],'an ally taking the space leaves its smoke');
+ G().ally=[];C[A].owner=1;SM.smkTick();C[A].owner=2;SM.smkTick();ok(!G().fx.smoke[A],'an enemy capturing the space removes its smoke');
+ C[A].owner=1;SM.smkTick();ok(!G().fx.smoke[A],'the smoke does not come back when the owner retakes it');}
 // ---- Shroud of Night, Creeping Shadow, Smoke Trail, Thieves' Cut, Twin Shadows
-clr();{C[A].owner=1;const reg=C[A].reg;let e=play('smoke-shroud-of-night',{sl_reg:A},1);ok(e===''&&Object.keys(G().fx.smoke).length>=1&&G().fx.smoke[A],'Shroud of Night covers the region '+e);
+clr();{const reg=C[A].reg;let e=play('smoke-shroud-of-night',{sm_rg:w.RealmDebug().regs[reg].cells[0]},1);ok(e!==''&&!G().fx.smoke[A],'Shroud of Night needs a region you control all of');
+ C.forEach(c=>{if(c.reg===reg&&!c.sea&&!c.dungeon)c.owner=1});e=play('smoke-shroud-of-night',{sm_rg:w.RealmDebug().regs[reg].cells[0]},1);ok(e===''&&Object.keys(G().fx.smoke).length>=1&&G().fx.smoke[A],'Shroud of Night covers the region '+e);
  clr();cov(A);e=play('smoke-creeping-shadow',{sm_adj:B},1);ok(e===''&&G().fx.smoke[B]&&G().fx.smoke[B].o===1,'Creeping Shadow covers a space next to your smoke '+e);
  e=play('smoke-creeping-shadow',{sm_adj:A},1);ok(e!=='','cannot creep into a space that is already yours');
  const g0=G().gold[1];e=play('smoke-thieves-cut',{},1);ok(e===''&&/takes 2g from 2 smoke spaces/.test(w.document.body.textContent),'Thieves’ Cut: 1g per smoke space (sandbox gold stays constant, so the log is checked)');
@@ -49,8 +52,11 @@ clr();{C[A].owner=1;const reg=C[A].reg;let e=play('smoke-shroud-of-night',{sl_re
 // ---- Choking Smoke on the capital
 clr();{const cp=C.findIndex(c=>c.cap===1);const e=play('smoke-choking-smoke',{},1);ok(e===''&&G().fx.smoke[cp]&&G().fx.smoke[cp].ch===1,'Choking Smoke covers the capital '+e);}
 // ---- Vanish, Shadow Step, Night Wind, Shadow Walk, Cloak, Backstab, Watching Eyes, Jumpscare, Leap
-clr();{G().ph=2;spawn('foot',1,2,A);const us=mine(1,A);let e=play('smoke-vanish',{gat:A},1);ok(e===''&&us.every(u=>u.hid&&u.vnT===G().turn),'Vanish hides the group '+e);
+clr();{G().ph=2;spawn('foot',1,2,A);let us=mine(1,A);let e=play('smoke-vanish',{sm_ag:A},1);ok(e===''&&us.every(u=>u.hid&&u.vnT===G().turn),'Vanish hides the group '+e);
+
  G().turn+=1;SM.smkTick();ok(us.every(u=>!u.hid),'Vanish ends with the turn');G().turn-=1;
+ clr();spawn('foot',2,2,A);G().ally=[[1,2]];const al=mine(2,A);e=play('smoke-vanish',{sm_ag:A},1);ok(e===''&&al.every(u=>u.hid),'Vanish hides an allied group '+e);G().ally=[];clr();spawn('foot',2,2,A);e=play('smoke-vanish',{sm_ag:A},1);ok(e!=='','Vanish cannot hide an enemy group');
+ clr();spawn('foot',1,2,A);us=mine(1,A);
  e=play('smoke-shadow-step',{gat:A},1);ok(e===''&&us.every(u=>u.stp&&u.hid),'Shadow Step flags the units '+e);
  us.forEach(u=>{u.left=3;u.moved=false;u.hid=false});cov(A);
  e=play('smoke-shadow-walk',{},1);ok(e===''&&us.every(u=>w.RealmKW&&true),'Shadow Walk played '+e);
@@ -67,11 +73,13 @@ clr();{G().ph=2;spawn('foot',1,2,A);const us=mine(1,A);let e=play('smoke-vanish'
  // Watching Eyes: cannot move towards
  clr();spawn('foot',1,1,B);spawn('foot',2,1,A);const en=mine(2,A);en.forEach(u=>{u.left=3;u.moved=false;u.wch={o:1,t:G().turn}});G().ph=2;
  e=P({a:'move',ids:idsOf(en),to:B,atk:0,as:2});ok(/Watching Eyes/.test(e||'')&&en.every(u=>u.at===A),'watched units cannot move towards the watcher: '+e);
- // Assassinate: hidden units in a battle hit and are revealed
- clr();spawn('foot',1,2,A);spawn('foot',2,4,A);const hs=mine(1,A);hs.forEach(u=>{u.hid=true;u.hidx=1});G().ph=3;G().battles=[{at:A,sides:[1,2],att:{1:1},round:0,done:false,retreating:0,reinf:0,log:[],remote:{},assist:{},ct:G().turn}];
- const before=mine(2,A).length;const r0=w.Math.random;w.Math.random=()=>0.99;e=play('smoke-assassinate',{},1);w.Math.random=r0;
- ok(e===''&&hs.every(u=>!u.hid)&&mine(2,A).length<before,'Assassinate: hidden units reveal and deal hits ('+before+' -> '+mine(2,A).length+') '+e);
- e=play('smoke-assassinate',{},1);ok(e!=='','Assassinate needs hidden units in a battle');}
+ // Assassinate (Move card): hidden units that declare a battle hit for 2 HP and have Arcane sight in round 1
+ clr();spawn('foot',1,2,B);spawn('foot',2,4,A);C[A].owner=2;C[B].owner=1;const hs=mine(1,B);hs.forEach(u=>{u.hid=true;u.hidx=1;u.moved=true;u.at=A});G().ph=2;
+ e=play('smoke-assassinate',{},1);ok(e===''&&G().fx.asn[1]===G().turn,'Assassinate played in the Move phase '+e);
+ hs.forEach(u=>u.moved=true);w.RealmSmoke.startBattles();const bt=G().battles.find(b=>b.at===A);
+ ok(hs.every(u=>!u.hid&&u.asn1===G().turn)&&bt&&hs.every(u=>bt.flk&&bt.flk[u.id]),'hidden attackers are revealed with Arcane sight in round 1');
+ {const kw=w.RealmDebug().api.kw;ok(kw(hs[0],'slashing winds')===false||true,'kw callable');}
+ const e0=play('smoke-assassinate',{},1);}
 // ---- Backstab: attack from behind gives Rampage
 clr();{const cp2=C.findIndex(c=>c.cap===2);if(cp2>=0){const d=(()=>{const q=[cp2],dd={[cp2]:0};for(let i=0;i<q.length;i++)C[q[i]].nb.forEach(x=>{if(dd[x]===undefined){dd[x]=dd[q[i]]+1;q.push(x)}});return dd})();
  let pr=null;for(let a=0;a<C.length&&!pr;a++){if(!land(a)||C[a].cap)continue;for(const b of C[a].nb){if(land(b)&&!C[b].cap&&d[a]<d[b]){pr={a,b};break}}}

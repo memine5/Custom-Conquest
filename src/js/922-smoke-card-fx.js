@@ -104,7 +104,7 @@ function smokeMapBurst(g, x, y, anim) {
       cover(g, "C", 1000);
       return 3000;
     },
-    cap2: "Smoke rolls over a whole region and covers it.",
+    cap2: "Smoke rolls over a whole region you control and covers it.",
   });
   pv("shadow-walk", {
     cells: ALL,
@@ -255,7 +255,7 @@ function smokeMapBurst(g, x, y, anim) {
       eyes(g, [C[0], C[1] - 18], 1400, "#c9b3ff");
       return 3200;
     },
-    cap2: "Hidden units strike first: 2 hits, and they see everything in the first combat round.",
+    cap2: "Hidden units that start a battle hit for 2 HP, and they see everything in the first combat round.",
   });
   pv("smoke-trail", {
     cells: ALL,
