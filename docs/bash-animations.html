@@ -114,16 +114,23 @@ add('The Maelstrom','Ranged','A swirling water vortex spins out and hits the tar
  icon(c,'🌀',AX,Y,46,0,0,false);var u=seg(t,.7,1.2);
  if(u>0&&u<1){var x=AX+24+(TX-AX-24)*u;for(var i=0;i<12;i++){var a=u*14+i*.52,r=6+i*1.3;c.fillStyle='rgba(120,200,255,'+(1-i/14)+')';c.beginPath();c.arc(x+Math.cos(a)*r*.4,Y+Math.sin(a)*r,3,0,6.283);c.fill()}}
  if(t>1.2){for(var k=0;k<3;k++)ring(c,t,1.2+k*.1,TX,Y+10,34+k*8,'#8ad0ff',.6,3);burst(c,t,1.2,TX,Y,['#8ad0ff','#e6f6ff'],16,40,.6,3)}});
-add('The Hydra','Ranged (three heads)','Three heads pop out and float near the target: one breathes fire, one frost, one poison.',1.5,function(c,t){
- icon(c,'🐉',AX,Y+4,56,0,0,false);
- var H=[{x:TX-62,y:Y-52,col:['#ff4a1a','#ff8a1e','#ffd23a'],t0:.9},{x:TX-70,y:Y-6,col:['#8ad0ff','#e6f6ff','#bfe3ff'],t0:1.1},{x:TX-62,y:Y+40,col:['#7aff4a','#4a9a3a','#c7ff9a'],t0:1.3}];
- H.forEach(function(h,i){var pop=ez(seg(t,.4+i*.15,.75+i*.15));if(pop<=0)return;var bob=Math.sin(t*4+i*2)*3,hx=AX+30+(h.x-AX-30)*pop,hy=Y-4+(h.y-Y+4)*pop+bob;
-  c.strokeStyle='#3f7a35';c.lineWidth=7*pop;c.lineCap='round';c.beginPath();c.moveTo(AX+22,Y-6);c.quadraticCurveTo((AX+hx)/2,Y-30+i*12,hx,hy);c.stroke();
-  c.save();c.globalAlpha=pop;c.font='26px serif';c.textAlign='center';c.textBaseline='middle';c.translate(hx,hy);c.fillText('🐲',0,0);c.restore();
-  var u=seg(t,h.t0,h.t0+.7);if(u>0&&u<1){var fx=hx+14,fy=hy,len=(TX-fx)*Math.min(1,u*2.5);for(var k=0;k<14;k++){var p=((t*3+k/14)%1),x=fx+len*p,y=fy+(Y-fy)*p*Math.min(1,u*2.5)+(rnd(k+i*7)-.5)*8*p;c.globalAlpha=(1-p)*.9;c.fillStyle=h.col[k%3];c.beginPath();
-   if(i==1){c.save();c.translate(x,y);c.rotate(k);c.fillRect(-2.5-p*3,-2.5-p*3,5+p*6,5+p*6);c.restore()}else c.arc(x,y,2.5+p*(i==0?8:6),0,6.283);c.fill()}c.globalAlpha=1}
-  if(t>h.t0+.35&&t<h.t0+.85){flash(c,t,h.t0+.35,TX,Y,40,h.col[1],.5);burst(c,t,h.t0+.35,TX,Y+(i-1)*10,h.col,8,34,.5,3)}});
- if(t>1.8){var a=(t-1.8)/.5;if(a<1){c.globalAlpha=1-a;c.fillStyle='#ff4a1a';c.fillRect(TX-26,Y+30,10,2);c.fillStyle='#8ad0ff';c.fillRect(TX-8,Y+30,10,2);c.fillStyle='#7aff4a';c.fillRect(TX+10,Y+30,10,2);c.globalAlpha=1}}});
+add('The Hydra','Ranged (three heads)','All three heads burst out together beside the hydra and blast fire, frost and poison at the target.',1.1,function(c,t){
+ icon(c,'🐉',AX-6,Y+4,56,0,0,false);
+ var H=[{x:AX+62,y:Y-46,col:['#ff2a0a','#ff7a1a','#ffd23a','#fff1a0'],ty:-8},{x:AX+74,y:Y-4,col:['#6ac0ff','#bfe9ff','#fff','#8ad0ff'],ty:0},{x:AX+62,y:Y+38,col:['#5aff2a','#2a9a1a','#c7ff6a','#8aff4a'],ty:8}];
+ var pop=ez(seg(t,.35,.6)),pw=seg(t,.75,.85);
+ H.forEach(function(h,i){if(pop<=0)return;var bob=Math.sin(t*5+i*2)*2.5+(t>.8&&t<1.9?Math.sin(t*50+i)*1.8:0),hx=AX+18+(h.x-AX-18)*pop,hy=Y-4+(h.y-Y+4)*pop+bob;
+  c.strokeStyle='#3f7a35';c.lineWidth=8*pop;c.lineCap='round';c.beginPath();c.moveTo(AX+12,Y-4);c.quadraticCurveTo((AX+hx)/2+4,Y-22+i*10,hx,hy);c.stroke();
+  c.save();c.globalAlpha=pop;c.font='28px serif';c.textAlign='center';c.textBaseline='middle';c.translate(hx,hy);c.fillText('🐲',0,0);c.restore();
+  var u=seg(t,.75,1.95);
+  if(u>0&&u<1){var fx=hx+16,fy=hy+2,reach=Math.min(1,seg(t,.75,1.0));var ex=TX-8,ey=Y+h.ty;
+   for(var k=0;k<44;k++){var p=((t*4.5+k/44)%1)*reach,sp=(rnd(k+i*9)-.5),x=fx+(ex-fx)*p+sp*10*p*(1+p),y=fy+(ey-fy)*p+(rnd(k+i*3+60)-.5)*26*p;
+    var sz=3+p*(i==1?9:12);c.globalAlpha=(1-p*.7)*Math.min(1,(1-u)*5)*.9;c.fillStyle=h.col[k%4];
+    if(i==1){c.save();c.translate(x,y);c.rotate(k*1.3+t*6);c.fillRect(-sz/2,-sz/2,sz,sz);c.restore()}else{c.beginPath();c.arc(x,y,sz,0,6.283);c.fill()}}
+   c.globalAlpha=1;c.shadowColor=h.col[1];c.shadowBlur=18;c.strokeStyle=h.col[3];c.globalAlpha=.55*Math.min(1,(1-u)*5);c.lineWidth=6;c.beginPath();c.moveTo(fx,fy);c.lineTo(fx+(ex-fx)*reach,fy+(ey-fy)*reach);c.stroke();c.shadowBlur=0;c.globalAlpha=1;
+   flash(c,t,.75,fx,fy,26,h.col[1],.25)}
+  if(t>1.0&&t<2.0){flash(c,t,1.0+i*.05,TX,Y+h.ty,52,h.col[1],.55);burst(c,t,1.0+i*.05,TX,Y+h.ty,h.col,14,52,.6,4)}});
+ if(t>1.0){ring(c,t,1.0,TX,Y+14,60,'#fff',.45,4);ring(c,t,1.2,TX,Y+16,72,'#ffb347',.55,3)}
+ if(t>1.9&&t<2.4){var a=(t-1.9)/.5;c.globalAlpha=1-a;c.fillStyle='#ff4a1a';c.fillRect(TX-26,Y+30,10,2);c.fillStyle='#8ad0ff';c.fillRect(TX-8,Y+30,10,2);c.fillStyle='#7aff4a';c.fillRect(TX+10,Y+30,10,2);c.globalAlpha=1}});
 add('The Citadel','Ranged','Heavy boulder from the tower plus an arrow volley from the walls.',1.5,function(c,t){
  icon(c,'🏰',AX,Y,64,0,0,false);
  for(var i=0;i<7;i++){var o=i*.06,u=seg(t,.75+o,1.2+o);if(u>0&&u<1){var tx=TX-6+(i%3)*6,ty=Y-20+i*5,p=arcPos(u,AX+14,Y-40+i*4,tx,ty,55),q=arcPos(Math.min(1,u+.04),AX+14,Y-40+i*4,tx,ty,55);arrow(c,p[0],p[1],Math.atan2(q[1]-p[1],q[0]-p[0]))}
