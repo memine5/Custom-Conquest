@@ -325,12 +325,7 @@ reg('fort',1.2,function(c,t){
         });
       }
     }
-    return { lead: lead, melee: !!MELEE[id] };
-  }
-  /* a little extra time after a ranged hit so the effect is seen before the next one starts */
-  function gap(h, sp) {
-    var id = h && animOf(h.ad);
-    return id && !MELEE[id] ? 250 / (sp || 1) : 0;
+    return { lead: lead, dur: lead + (elite ? 650 : 450) / sp, melee: !!MELEE[id] };
   }
   /* automatic hits from one attacker type onto one target type become one hit with all the damage and kills */
   function merge(hs) {
@@ -353,13 +348,10 @@ reg('fort',1.2,function(c,t){
     });
     return out;
   }
-  return { play: play, gap: gap, merge: merge, animOf: animOf };
+  return { play: play, merge: merge, animOf: animOf };
 })();
 function bfxPlay(h, Atk, T, sp) {
   return bfx.play(h, Atk, T, sp);
-}
-function bfxGap(h, sp) {
-  return bfx.gap(h, sp);
 }
 function bfxMerge(hs) {
   return bfx.merge(hs);

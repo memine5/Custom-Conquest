@@ -550,7 +550,7 @@ function arHit(h, sp) {
   var T = ARN.tok[h.to + "|" + h.td];
   if (!T) {
     if (!h.ic && !h.ph) arOut(ak);
-    return;
+    return 0;
   }
   var Atk = h.ic || h.ph ? null : ARN.tok[h.ao + "|" + h.ad] || arVisitor(h.ao, h.ad);
   if (h.ic) arFloat(T.x, T.y - 34, h.ic, "arboom", sp);
@@ -595,6 +595,8 @@ function arHit(h, sp) {
     },
     reduceMo() ? 0 : BF ? BF.lead : 200 / sp,
   );
+  /* how long this attack takes in all, so the next one can wait for it (nx in runAnims) */
+  return reduceMo() ? 0 : BF ? BF.dur : 560 / sp;
 }
 function arHome(T) {
   /* survivors glide back toward their space on the map */

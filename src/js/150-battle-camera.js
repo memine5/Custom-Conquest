@@ -823,7 +823,7 @@ function runAnims() {
     stg = A.st && A.st.length ? A.st : [{ lab: A.lab || "", r: A.r || [], h: A.h || [], nf: A.nf }],
     spd = function () {
       var t = (Date.now() - T0) / 1000;
-      return t > 5 ? 1 + 0.5 * (t - 5) : 1;
+      return t > 20 ? Math.min(2, 1 + 0.05 * (t - 20)) : 1;
     };
   setTimeout(
     function () {
@@ -871,16 +871,18 @@ function runAnims() {
                 setTimeout(nx, gap / 3);
                 return;
               }
+              var took;
               try {
                 var hh = hs[bi];
                 if (RT !== null && (hh.fa === undefined || hh.fa === null)) {
                   hh = JSON.parse(JSON.stringify(hh));
                   hh.fa = b.at;
                 }
-                (A.ooc ? hitOnly : bash)(BA, hh, sp);
+                took = (A.ooc ? hitOnly : bash)(BA, hh, sp);
               } catch (e) {}
               bi++;
-              setTimeout(nx, gap / sp + (arOn && !A.ooc && typeof bfxGap === "function" ? bfxGap(hs[bi - 1], sp) : 0));
+              /* in the arena each attack waits for the previous one to finish (arHit says how long it takes) */
+              setTimeout(nx, arOn && !A.ooc && typeof took === "number" ? took : gap / sp);
             })();
           },
           rd + (reduceMo() || S.nf || !(S.r && S.r.length) ? 0 : 300),
@@ -1588,7 +1590,8 @@ function drawTokens() {
         : 1,
       gx = 23 * sc * ek,
       gy = 21 * sc * ek;
-    if (blay(at) || pkShow(+at) || liveBat(+at)) {
+    /* with the arena in use, tokens stay in their normal grid when combat starts; only placing a hit on the map shows the rows */
+    if (((blay(at) || liveBat(+at)) && !arenaWant()) || pkShow(+at)) {
       var bb = bAt(+at),
         att = (bb && bb.att) || {},
         own = [];

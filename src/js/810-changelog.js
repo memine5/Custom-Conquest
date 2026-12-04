@@ -54,7 +54,10 @@ var CHANGELOG = [
         [
           "Every unit has its own attack in the arena: fire, boulders, arrows, bolts, claws, bites and slams.",
           "Elite attacks hit harder visually, with a flash, shockwaves, flying debris and a shake.",
-          "Ranged attacks land when the effect arrives. Damage nobody chose a target for is dealt as one hit.",
+          "Attacks play one at a time, each waiting for the one before to finish. Ranged attacks land when the effect arrives.",
+          "Damage nobody chose a target for is dealt as one hit per attacking stack.",
+          "Battles only speed up after 20 seconds, slowly, and never beyond double speed.",
+          "Units stay where they are on the map when combat starts instead of moving into lines.",
           "Illusions pop at the start of their own combat, not the start of the turn's combats.",
           "Hidden reasons that stop a move show a short popup: \u201cYou feel something is watching you\u201d, or \u201cYour allies are giving you strange looks\u201d.",
           "Battles play in a themed arena in the middle of the map: units glide in from their space, and dice and hits play inside it.",
