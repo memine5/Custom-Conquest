@@ -8,7 +8,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 
 | Module | Lines | What it is | Wraps |
 |---|---|---|---|
-| `110-core.js` | 4375 | Core: map generation, units, combat, phases, networking, render, menus |  |
+| `110-core.js` | 4376 | Core: map generation, units, combat, phases, networking, render, menus |  |
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 220 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 263 | Movement glide | glideFor |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 371 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 373 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 203 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -107,8 +107,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `915-deck-order.js` | 40 | Deck order in the deck lists: Stone, Smoke, Spark, Sleet, Nature sit side by side | loadLib |
 | `916-root-bridge.js` | 196 | Walkable sea (Root Bridge now, Frozen Sea later) | fxOpts2, fxWhyNot, strandFix, drawTrapIcons |
 | `917-spark-anims.js` | 262 | Spark animations: Kindling (draw), Flash fire (discard), fire burst on the map, flame marks, fire wall |  |
-| `918-sleet-deck.js` | 1001 | Sleet deck (ice, drowned cities and things beneath the waves) | loadLib, doMove, applyHits, nextPhase, fxOpts2, fxWhyNot, drawTrapIcons, render |
-| `919-smoke-deck.js` | 812 | Smoke deck (smoke, shadows and blades from the dark) | loadLib, commit, fogged, hidU, snapshot, kw, rollSet, doMove, fxOpts2, fxWhyNot, startBattles, drawTrapIcons |
+| `918-sleet-deck.js` | 1000 | Sleet deck (ice, drowned cities and things beneath the waves) | loadLib, doMove, applyHits, nextPhase, fxOpts2, fxWhyNot, drawTrapIcons, render |
+| `919-smoke-deck.js` | 815 | Smoke deck (smoke, shadows and blades from the dark) | loadLib, commit, fogged, hidU, snapshot, kw, rollSet, doMove, fxOpts2, fxWhyNot, startBattles, drawTrapIcons |
 | `920-smoke-anims.js` | 89 | Smoke animations: "Shade and form" (draw) and "Shredded by wind" (discard) |  |
 | `921-sleet-anims.js` | 79 | Sleet animations: "Rising from the deep" (draw) and "Shatter" (discard) |  |
 | `922-smoke-card-fx.js` | 357 | Smoke card effects: map burst when a Smoke card is played + Codex preview clips for every Smoke card |  |

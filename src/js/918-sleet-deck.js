@@ -1,7 +1,7 @@
 /* ===== Sleet deck (ice, drowned cities and things beneath the waves) =====
    State (all in G.fx so it travels with saves and snapshots):
      G.fx.wsea  frozen sea entries (kind "ice", shared with the Root Bridge in 916): walkable by everyone
-     G.fx.iwall [{id,a,b,hp,o}]     ice wall on the edge between two adjacent spaces
+     G.fx.iwall [{id,a,b,hp,o}]     ice wall over two adjacent spaces
      G.fx.dome  [{id,c,cells,hp,o}] ice dome over a space and its neighbours
      G.fx.blz   [{r,o,u}]           Whispering Blizzard: entering or leaving region r costs 1 extra move through turn u
      G.fx.hunt  [{ids,o,t,done}]    Hunted groups (Nature): a dungeon guardian attacks them at the next Move phase */
@@ -24,7 +24,7 @@ BC.sleet = [
     2,
     "Recruit",
     "Ice Wall",
-    "Pick two adjacent spaces. Place an ice wall with 10 HP between them, or restore an ice wall there to full HP. Enemy units without Flying cannot move past it without destroying it.",
+    "Pick an allied space and a space next to it. Place an ice wall with 10 HP over both, or restore an ice wall there to full HP. Enemy units without Flying cannot move into either space without destroying it.",
   ],
   [1, "Combat", "Tsunami", "Deal 1 hit against every enemy space next to a sea space you control."],
   [
@@ -39,7 +39,7 @@ BC.sleet = [
     1,
     "Recruit",
     "Snowglobe",
-    "Pick a space. It gets an ice dome with 15 HP, or an ice dome there is restored to full HP. Enemy units, Flying ones too, cannot move into it without destroying it, and it absorbs damaging effects.",
+    "Pick an allied space. It gets an ice dome with 15 HP, or an ice dome there is restored to full HP. Enemy units, Flying ones too, cannot move into it without destroying it, and it absorbs damaging effects.",
   ],
   [
     2,
@@ -233,7 +233,7 @@ function slBlocker(from, to, seat, noWalls) {
   /* ice walls let Flying units pass; an ice dome stops everything */
   slWalls().forEach(function (w) {
     if (noWalls || hit || !foe(w.o, seat) || w.o === 9) return;
-    if ((w.a === from && w.b === to) || (w.a === to && w.b === from)) hit = { t: "wall", ref: w };
+    if ((w.a === to || w.b === to) && w.a !== from && w.b !== from) hit = { t: "wall", ref: w };
   });
   slDomes().forEach(function (d) {
     if (hit || !foe(d.o, seat) || d.o === 9) return;
@@ -248,8 +248,13 @@ function slRemove(b) {
 }
 function slBlockName(b) {
   return b.t === "wall"
-    ? "the ice wall between " + cells[b.ref.a].name + " and " + cells[b.ref.b].name
+    ? "the ice wall over " + cells[b.ref.a].name + " and " + cells[b.ref.b].name
     : "the ice dome over " + cells[b.ref.c].name;
+}
+/* a space you or an ally control (land or sea, no dungeon) */
+function slAllyC(k, n) {
+  var c = cells[n];
+  return !!c && !c.dungeon && (ownC(c, k) || (!!c.owner && allied(k, c.owner)) || (!!c.own2 && allied(k, c.own2)));
 }
 (function () {
   var dm = doMove;
@@ -471,7 +476,7 @@ function slHuntRun() {
     }
     if (kind === "sl_w1") {
       cells.forEach(function (c, n) {
-        if (!c.dungeon) o.push([n, c.name]);
+        if (slAllyC(k, n)) o.push([n, c.name]);
       });
       return true;
     }
@@ -485,7 +490,7 @@ function slHuntRun() {
     }
     if (kind === "sl_dom") {
       cells.forEach(function (c, n) {
-        if (!c.dungeon) o.push([n, c.name]);
+        if (slAllyC(k, n)) o.push([n, c.name]);
       });
       return true;
     }
@@ -574,9 +579,9 @@ function slHuntRun() {
   fxWhyNot = function (kind, id, n) {
     var m = {
       sl_sea: "Choice: a sea space next to one of your spaces or to a frozen sea space.",
-      sl_w1: "A dungeon can’t be chosen for this card.",
+      sl_w1: "Choice: a space you or an ally control.",
       sl_w2: "Choice: a space next to the first space.",
-      sl_dom: "A dungeon can’t be chosen for this card.",
+      sl_dom: "Choice: a space you or an ally control.",
       sl_snare: "Choice: a land space next to the trap.",
       sl_ice: "Choice: a sea space next to your spaces with no enemy units.",
       sl_reg: "Choice: a region.",
@@ -634,7 +639,8 @@ FX["sleet-ice-wall"] = function (k, p) {
   var a = +p.sl_w1,
     b = +p.sl_w2;
   if (!cells[a] || !cells[b] || cells[a].dungeon || cells[b].dungeon || cells[a].nb.indexOf(b) < 0)
-    return "Pick two adjacent spaces.";
+    return "Pick a space and a space next to it.";
+  if (!slAllyC(k, a)) return "The first space must be one you or an ally control.";
   var f = ensureFx();
   f.iwall = f.iwall || [];
   var old = f.iwall.filter(function (w) {
@@ -642,11 +648,11 @@ FX["sleet-ice-wall"] = function (k, p) {
   })[0];
   if (old) {
     old.hp = 10;
-    log("🧊 " + F[k].name + " restores the ice wall between " + cells[a].name + " and " + cells[b].name + " to full HP (10).");
+    log("🧊 " + F[k].name + " restores the ice wall over " + cells[a].name + " and " + cells[b].name + " to full HP (10).");
     return "";
   }
   f.iwall.push({ id: G.nid++, a: a, b: b, hp: 10, o: k });
-  log("🧊 " + F[k].name + " raises an ice wall (10 HP) between " + cells[a].name + " and " + cells[b].name + ".");
+  log("🧊 " + F[k].name + " raises an ice wall (10 HP) over " + cells[a].name + " and " + cells[b].name + ".");
   return "";
 };
 FXSPEC["sleet-ice-wall"] = ["sl_w1", "sl_w2"];
@@ -741,6 +747,7 @@ FXSPEC["sleet-whispering-blizzard"] = ["sl_reg"];
 FX["sleet-snowglobe"] = function (k, p) {
   var n = +p.sl_dom;
   if (!cells[n] || cells[n].dungeon) return "Pick a space.";
+  if (!slAllyC(k, n)) return "Pick a space you or an ally control.";
   var f = ensureFx();
   f.dome = f.dome || [];
   var old = f.dome.filter(function (d) {
@@ -779,7 +786,7 @@ FX["sleet-shatter"] = function (k, p) {
       return x !== w;
     });
     cs = [w.a, w.b];
-    what = "the ice wall between " + cells[w.a].name + " and " + cells[w.b].name;
+    what = "the ice wall over " + cells[w.a].name + " and " + cells[w.b].name;
   }
   log("🧊 " + F[k].name + " shatters " + what + ".");
   var all = {};
@@ -888,24 +895,16 @@ function slIceDraw(e) {
           b = cells[w.b].p,
           mx = (a[0] + b[0]) / 2,
           my = (a[1] + b[1]) / 2,
-          dx = b[1] - a[1],
-          dy = a[0] - b[0],
-          L = Math.hypot(dx, dy) || 1,
           g = el("g", { class: "sleet-wall" }, tokG);
+        /* the wall runs along both covered spaces, from one centre to the other */
         el(
           "line",
-          {
-            x1: mx - (dx / L) * 22, y1: my - (dy / L) * 22, x2: mx + (dx / L) * 22, y2: my + (dy / L) * 22,
-            stroke: F[w.o].c, "stroke-width": 10, "stroke-linecap": "round", opacity: 0.95,
-          },
+          { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: F[w.o].c, "stroke-width": 10, "stroke-linecap": "round", opacity: 0.95 },
           g,
         );
         el(
           "line",
-          {
-            x1: mx - (dx / L) * 22, y1: my - (dy / L) * 22, x2: mx + (dx / L) * 22, y2: my + (dy / L) * 22,
-            stroke: "#bfe9f2", "stroke-width": 6, "stroke-linecap": "round", opacity: 0.95,
-          },
+          { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "#bfe9f2", "stroke-width": 6, "stroke-linecap": "round", opacity: 0.95 },
           g,
         );
         var t = el("text", { x: mx, y: my + 4, "text-anchor": "middle", style: "font-size:10px;font-weight:800;fill:#0d3a4a;paint-order:stroke;stroke:#e8fbff;stroke-width:3px" }, g);

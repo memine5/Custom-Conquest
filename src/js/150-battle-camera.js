@@ -2142,7 +2142,7 @@ function rollSet(b, us) {
       u.dice.forEach(function (f) {
         var r = rw(u, f),
           v = r + (kw(u, "training") ? 1 : 0);
-        out.push({ u: u, r: r, v: v, hit: v >= RULES.hit, o: u.owner });
+        out.push({ u: u, r: r, v: v, hit: v >= RULES.hit, o: u.owner, fc: f });
       });
       return;
     }
@@ -2180,7 +2180,7 @@ function rollSet(b, us) {
         r = rw(u, faces);
         v = r + bb;
       }
-      out.push({ u: u, r: r, v: v, hit: v >= RULES.hit, o: u.owner, rwf: wr ? 1 : 0 });
+      out.push({ u: u, r: r, v: v, hit: v >= RULES.hit, o: u.owner, rwf: wr ? 1 : 0, fc: faces });
     }
     for (i = 0; i < n; i++) push(f);
     if (kw(u, "grit")) {

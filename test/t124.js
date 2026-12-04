@@ -50,7 +50,8 @@ clr();{const reg=C[A].reg;let e=play('smoke-shroud-of-night',{sm_rg:w.RealmDebug
  const h0=G().cards.hand[1].length;e=play('smoke-twin-shadows',{sm_twin:'bomb'},1);ok(e===''&&G().cards.hand[1].includes('smoke-smoke-bomb'),'Twin Shadows creates a Smoke Bomb copy '+e);
  G().fx.capt={t:G().turn,by:[0,[B],[],[],[],[],[],[],[]]};clr();G().fx.capt={t:G().turn,by:[0,[A],[],[],[],[],[],[],[]]};e=play('smoke-smoke-trail',{},1);ok(e===''&&G().fx.smoke[A],'Smoke Trail covers captured spaces '+e);}
 // ---- Choking Smoke on the capital
-clr();{const cp=C.findIndex(c=>c.cap===1);const e=play('smoke-choking-smoke',{},1);ok(e===''&&G().fx.smoke[cp]&&G().fx.smoke[cp].ch===1,'Choking Smoke covers the capital '+e);}
+clr();{const cp=C.findIndex(c=>c.cap===1);const e=play('smoke-choking-smoke',{},1);ok(e===''&&G().fx.smoke[cp]&&G().fx.smoke[cp].ch===1&&G().fx.chk[1],'Choking Smoke covers the capital '+e);
+ ok(G().fx.chk&&G().fx.chk[1]===1,'Choking Smoke flags all of the player’s smoke');}
 // ---- Vanish, Shadow Step, Night Wind, Shadow Walk, Cloak, Backstab, Watching Eyes, Jumpscare, Leap
 clr();{G().ph=2;spawn('foot',1,2,A);let us=mine(1,A);let e=play('smoke-vanish',{sm_ag:A},1);ok(e===''&&us.every(u=>u.hid&&u.vnT===G().turn),'Vanish hides the group '+e);
 

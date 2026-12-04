@@ -179,7 +179,7 @@ function smokeMapBurst(g, x, y, anim) {
       t.animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], { duration: 2400, fill: "both" });
       return 3200;
     },
-    cap2: "Your capital fills with choking smoke and enemy attacks inside it get worse.",
+    cap2: "Your capital fills with choking smoke, and enemy attacks in any of your smoke get worse.",
   });
   pv("shadow-step", {
     cells: ALL,

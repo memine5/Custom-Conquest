@@ -663,7 +663,7 @@ FXSPEC["spark-napalm"] = ["sp_bat"];
           ig = spIgnAt(n)[0],
           g = el("g", { class: "spark-ign" }, tokG),
           left = ig ? ig.u - G.turn + 1 : 1;
-        sparkMark(g, c.p[0] - 14, c.p[1] + 14);
+        sparkMark(g, c.p[0], c.p[1]);
         var tt = el("title", {}, g);
         tt.textContent = "Ignited (" + left + (left === 1 ? " turn" : " turns") + " left): enemy units that start the Conquest phase here are attacked.";
       });

@@ -5,9 +5,9 @@
 var CARDSHORT = {
   "nature-root-bridge": "Link 2 allied land spaces across 1 or 2 sea spaces for 3 turns. Units on it drown when it ends.",
   "sleet-rime-of-r-lyeh": "Freeze a sea space next to yours or to ice for 5 turns. Land units cross it, then drown if it melts.",
-  "sleet-ice-wall": "Place or restore an ice wall (10 HP) between 2 spaces. Enemies without Flying must destroy it to cross.",
+  "sleet-ice-wall": "Ice wall (10 HP) over 2 adjacent spaces, or restore it. Enemies without Flying must smash it to enter.",
   "sleet-tentacle-snare": "Place a hidden Trap and pick an adjacent space. Units that step on the trap are moved to it.",
-  "sleet-snowglobe": "An ice dome (15 HP) covers a space, or is restored there: it stops all enemies and absorbs card damage.",
+  "sleet-snowglobe": "An ice dome (15 HP) covers an allied space, or is restored: it stops all enemies and absorbs card damage.",
   "sleet-iceberg": "Place a hidden Trap on a sea space. When triggered, enemy ships there cannot move this turn.",
   "sleet-shatter": "Remove one of your ice walls or domes. Deal 2 hits to each enemy group in it and next to it.",
   "nature-hunted": "Place a hidden Trap. The group that triggers it is Hunted: a dungeon guardian attacks it next Move phase.",

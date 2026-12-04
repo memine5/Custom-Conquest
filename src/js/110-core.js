@@ -3210,8 +3210,9 @@ function conquest() {
       }
     } else if (c.own2 && k.length === 1 && ownC(c, k[0]) && allied(c.owner, c.own2)) {
     } else if (c.sea) {
-      var no = k.length === 1 ? k[0] : 0;
-      if (c.owner !== no || c.own2) {
+      /* a sea space stays captured: it only changes hands when exactly one kingdom has ships in it */
+      var no = k.length === 1 ? k[0] : c.owner;
+      if (k.length === 1 && (c.owner !== no || c.own2)) {
         c.owner = no;
         c.own2 = 0;
         c.shp = null;
