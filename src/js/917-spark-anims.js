@@ -100,22 +100,78 @@ var SPARKKF = [
   { opacity: 0, transform: "translateY(30%) scale(.7)", offset: 0.62 },
   { opacity: 1, transform: "none" },
 ];
-/* discard ("Flash fire"): the card goes up in one bright whoosh and is gone, leaving drifting embers */
+/* discard ("Burn to ash"): a row of flames rides a burn front up the card, blackening it behind them, then the card crumbles into drifting ash */
 function sparkDisc(c, L, W, H, A, E) {
-  var T = 1500;
+  var T = 2100,
+    BT = 1500,
+    f = BT / T;
+  A(c, [{ opacity: 1 }, { opacity: 1, offset: f }, { opacity: 0, offset: f + 0.02 }, { opacity: 0 }], { duration: T, easing: "linear" });
+  var ch = E(
+    "dspk",
+    "left:0;top:0;width:" + W + "px;height:" + H + "px;border-radius:9px;background:linear-gradient(0deg,#120d07,#241a10 70%,#2e2218);transform-origin:50% 100%;z-index:7",
+  );
   A(
-    c,
+    ch,
     [
-      { opacity: 1, filter: "none" },
-      { opacity: 1, filter: "brightness(1.6) sepia(.8)", offset: 0.17 },
-      { opacity: 0, filter: "brightness(1.6) sepia(.8)", offset: 0.18 },
-      { opacity: 0 },
+      { transform: "scaleY(0)", opacity: 1 },
+      { transform: "scaleY(1)", opacity: 1, offset: f },
+      { transform: "scaleY(1)", opacity: 0.9, offset: f + 0.02 },
+      { transform: "scaleY(1)", opacity: 0 },
     ],
     { duration: T, easing: "linear" },
   );
-  spGlowDom(L, W / 2, H / 2, W * 1.15, 260, 900);
-  for (var i = 0; i < 7; i++) spFlameDom(L, W * (0.08 + i * 0.14), H, W * 0.33, 260 + i * 30, 800, 9);
-  spEmbersDom(L, W / 2, H * 0.58, 18, 260, W * 0.4, H * 0.75);
+  var fr = E("dspk", "left:0;top:" + H + "px;width:" + W + "px;height:0;z-index:11");
+  for (var i = 0; i < 7; i++) {
+    var fw = rnd(W * 0.2, W * 0.28),
+      fe = dfxEl(
+        fr,
+        "dspk",
+        "position:absolute;display:block;left:" + (i * (W - fw)) / 6 + "px;top:" + (-fw * 1.5 + 8) + "px;width:" + fw + "px;height:" + fw * 1.5 +
+          "px;border-radius:50% 50% 46% 46%/70% 70% 30% 30%;background:" + SPKFL + ";transform-origin:50% 100%",
+      );
+    fe.animate(
+      [
+        { transform: "scale(1,1)" },
+        { transform: "scale(.85,1.2) skewX(6deg)" },
+        { transform: "scale(1.05,.9) skewX(-6deg)" },
+        { transform: "scale(.9,1.15) skewX(3deg)" },
+        { transform: "scale(1,1)" },
+      ],
+      { duration: rnd(300, 420), delay: -rnd(0, 300), iterations: Infinity },
+    );
+  }
+  A(
+    fr,
+    [
+      { transform: "translateY(0)", opacity: 1 },
+      { transform: "translateY(" + -(H + 6) + "px)", opacity: 1, offset: f * 0.95 },
+      { transform: "translateY(" + -(H + 6) + "px)", opacity: 0, offset: f },
+      { transform: "translateY(" + -(H + 6) + "px)", opacity: 0 },
+    ],
+    { duration: T, easing: "linear" },
+  );
+  spGlowDom(L, W / 2, H / 2, W * 1.1, 0, BT);
+  for (var k = 0; k < 5; k++) spEmbersDom(L, W / 2, H * (1 - (k + 0.5) / 5), 3, (BT * (k + 0.5)) / 5, W * 0.4, H * 0.3);
+  for (var j = 0; j < 28; j++) {
+    var x = rnd(0, W),
+      y = rnd(0, H),
+      e = dfxEl(
+        L,
+        "dspk",
+        "left:" + x.toFixed(0) + "px;top:" + y.toFixed(0) + "px;width:" + rnd(4, 8).toFixed(1) + "px;height:" + rnd(3, 5).toFixed(1) +
+          "px;border-radius:40%;background:" + pk(["#5a554f", "#7a746c", "#3a3632", "#9a948a"]) + ";z-index:10",
+      );
+    A(
+      e,
+      [
+        { transform: "translate(0,0) rotate(0)", opacity: 0 },
+        { transform: "translate(0,0) rotate(0)", opacity: 0, offset: f },
+        { opacity: 1, offset: f + 0.04 },
+        { transform: "translate(" + rnd(-40, 40).toFixed(0) + "px," + rnd(40, 110).toFixed(0) + "px) rotate(" + rnd(-260, 260).toFixed(0) + "deg)", opacity: 0 },
+      ],
+      { duration: T, easing: "ease-in-out", delay: 0 },
+    );
+  }
   return T;
 }
 /* map: flame shape in SVG (outer orange, inner yellow) */

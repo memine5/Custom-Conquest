@@ -15,8 +15,8 @@ ok(FX.SPARKKF.length===3&&FX.SPARKKF[0].opacity===0&&FX.SPARKKF[2].opacity===1,'
 // discard: Flash fire returns a duration and fades the card
 const L2=w.document.createElement('div');w.document.body.appendChild(L2);const c=w.document.createElement('div');let cardKf=null;
 const T=FX.sparkDisc(c,L2,122,168,(e,kf,o)=>{if(e===c)cardKf=kf;return e.animate(kf,o)},(cls,css,txt)=>{const e=w.document.createElement('i');e.className=cls;e.style.cssText=css;L2.appendChild(e);return e});
-ok(T>=1000&&cardKf&&cardKf[cardKf.length-1].opacity===0,'Flash fire fades the card out and returns its length ('+T+')');
-ok(L2.children.length>=20,'Flash fire adds flames, glow and embers ('+L2.children.length+')');
+ok(T>=1000&&cardKf&&cardKf[cardKf.length-1].opacity===0,'Burn to ash fades the card out and returns its length ('+T+')');
+ok(L2.querySelectorAll('*').length>=40,'Burn to ash adds char, flame row, glow, embers and ash ('+L2.querySelectorAll('*').length+')');
 // map burst
 const svg=w.document.createElementNS('http://www.w3.org/2000/svg','g');w.document.body.appendChild(svg);let n=0;FX.sparkMapBurst(svg,50,50,(e,kf,o)=>{n++});
 ok(n>=19&&svg.querySelectorAll('path').length===6,'map burst: glow, 6 flames and 12 embers animate ('+n+')');

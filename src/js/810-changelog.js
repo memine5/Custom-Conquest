@@ -80,7 +80,7 @@ var CHANGELOG = [
         [
           "A new Spark deck of fire cards: ignite spaces, wall off the map with flame, burn the enemy in the fire and blow up a Wizard. Ignited spaces attack enemy units that start the Conquest phase in them, and Spark attacks hit on a 6 like unit attacks.",
           "Root Bridge now links two allied land spaces across 1 or 2 sea spaces for 3 turns. Your land units can walk and stop on the bridge, and units still on it when it ends drown (a warning shows on its last turn).",
-          "Spark cards have fire animations: Kindling when drawn, Flash fire when discarded or played, a fire burst on the map, and flickering flames on ignited spaces and fire walls.",
+          "Spark cards have fire animations: Kindling when drawn, Burn to ash when discarded or played, a fire burst on the map, and flickering flames on ignited spaces and fire walls.",
           "Stone, Spark and Nature now sit side by side in the deck lists (Smoke and Sleet will join them).",
           "The card box covers your hand instead of sitting under it, and card, battle, unit and space popups are smaller so the screen stays clearer.",
           "Card choices (unit lists, types, amounts) open in a popup next to the space instead of the bottom box; on phones it is a bottom sheet.",
