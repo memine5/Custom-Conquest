@@ -89,6 +89,7 @@ var CHANGELOG = [
           "Smoke cards now puff up dark smoke with blinking eyes on the map when played, and every Smoke card has an animated preview in the Codex.",
           "Every Spark card has an animated preview in the Codex: flames, fireballs, a wall of fire, a Wizard that explodes and more.",
           "Sleet cards frost the map with a ring of ice shards and snowflakes when played, and every Sleet card has an animated preview in the Codex.",
+          "Hunted and Strangling Vines have animated previews in the Codex.",
           "Stone, Smoke, Spark, Sleet and Nature now sit side by side in the deck lists.",
           "The card box covers your hand instead of sitting under it, and card, battle, unit and space popups are smaller so the screen stays clearer.",
           "Card choices (unit lists, types, amounts) open in a popup next to the space instead of the bottom box; on phones it is a bottom sheet.",
