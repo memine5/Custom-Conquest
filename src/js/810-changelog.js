@@ -73,6 +73,11 @@ var CHANGELOG = [
       [
         "fixes",
         [
+          "A sealed dungeon can\u2019t be entered by heroes until it reopens.",
+          "Run Amok moves happen after every battle of the phase has finished.",
+          "Guardians show their dice HP in the battle area.",
+          "A defeated unit stays in the battle area until its own attack has landed.",
+          "The dungeon reward is queued after the fight that earned it, for every player.",
           "Castle capture now plays one combined animation, banner, units rushing in, flag and colour swap, instead of two.",
           "A betrayed ally can no longer move out of the space, and the betrayer stays put, until Combat starts.",
           "Move and battle animations are no longer lost after a new game, a rejoin, or an error mid-animation.",

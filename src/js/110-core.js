@@ -2394,6 +2394,9 @@ function reachCore(idm) {
     Object.keys(dist).forEach(function (z) {
       if (cells[z].dungeon) delete dist[z];
     });
+  Object.keys(dist).forEach(function (z) {
+    if (cells[z].dungeon && dClosed(z)) delete dist[z];
+  });
   delete dist[from];
   return { dist: dist, par: par };
 }

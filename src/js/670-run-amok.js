@@ -79,6 +79,13 @@ function amokGo(ids, w) {
 function amokCheck() {
   if (!G || !G.units) return;
   if (PH[G.ph] !== "Combat" || sbFree()) return;
+  /* Run Amok moves happen after every battle of the phase is finished */
+  if (
+    (G.battles || []).some(function (x) {
+      return !xDone(x) || x.rs;
+    })
+  )
+    return;
   var grp = {};
   G.units.forEach(function (u) {
     if (!u.amok || u.dead) return;

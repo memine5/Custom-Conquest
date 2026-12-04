@@ -62,6 +62,11 @@ function dfxWatch() {
     return;
   }
   if (top <= DFXSEEN) return;
+  /* queue this snapshot's battle animations first, so the reward always plays after the fight that earned it (a guest
+     can get both in one snapshot) */
+  try {
+    watchBattles();
+  } catch (e) {}
   L.forEach(function (x) {
     if (x.s <= DFXSEEN) return;
     if (!cells[x.at] || fogged(x.at)) return;

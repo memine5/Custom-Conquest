@@ -57,6 +57,10 @@ function arGroups(at, RT, A) {
     e.n++;
     e.h += Math.max(0, u.hp || 0);
     e.m += pm1;
+    if (u.dice) {
+      e.dd = true;
+      e.dm = (e.dm || 0) + (u.full || u.dice).length;
+    }
     e.c++;
     e.pm = Math.max(e.pm, pm1);
     if (u.tod && !u.dice && d0) {
@@ -70,6 +74,7 @@ function arGroups(at, RT, A) {
     var e = mk2(g.o, g.d, null),
       d = def(g.d);
     e.n++;
+    if (g.d === "guardian") e.dd = true;
     e.m += d ? d.hp : 1;
     e.h += g.h || 0;
     e.c++;
@@ -206,7 +211,7 @@ function arTok(e, x, y, sc) {
 function arLabel(T) {
   T.lbl.textContent = T.e.n > 1 ? T.e.n + "×" : "";
   T.hv.c = T.e.n;
-  T.hpl.textContent = hpLabel(T.hv);
+  T.hpl.textContent = T.e.dd ? "\ud83c\udfb2" + T.hv.h + (T.e.dm ? "/" + T.e.dm : "") : hpLabel(T.hv);
 }
 function arBuild(glide) {
   var at = ARN.at,
@@ -516,11 +521,37 @@ function arFloat(x, y, txt, cls, sp) {
     if (t.parentNode) t.parentNode.removeChild(t);
   }, 950 / (sp || 1));
 }
+/* a unit that dies this round still plays its own attacks first: its token stays until its last attack has landed
+   (the same OUTLEFT / KILLWAIT counting the map uses) */
+function arDie(T, sp) {
+  if (T.g.animate && !reduceMo())
+    try {
+      T.g.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(10px)" }], { duration: 420 / sp, fill: "forwards" });
+    } catch (e) {}
+  setTimeout(function () {
+    if (T.g.parentNode) T.g.parentNode.removeChild(T.g);
+    if (ARN && ARN.tok[T.e.k] === T) delete ARN.tok[T.e.k];
+  }, 430 / sp);
+}
+function arOut(ak) {
+  if (OUTLEFT[ak] > 0) OUTLEFT[ak]--;
+  if (!OUTLEFT[ak] && ARN && ARN.kw && ARN.kw[ak]) {
+    var L = ARN.kw[ak];
+    delete ARN.kw[ak];
+    L.forEach(function (w) {
+      arDie(w.T, w.sp);
+    });
+  }
+}
 function arHit(h, sp) {
+  var ak = h.ao + "|" + h.ad;
   if (!ARN) return;
   sp = sp || 1;
   var T = ARN.tok[h.to + "|" + h.td];
-  if (!T) return;
+  if (!T) {
+    if (!h.ic && !h.ph) arOut(ak);
+    return;
+  }
   var Atk = h.ic || h.ph ? null : ARN.tok[h.ao + "|" + h.ad] || arVisitor(h.ao, h.ad);
   if (h.ic) arFloat(T.x, T.y - 34, h.ic, "arboom", sp);
   if (Atk && Atk !== T && Atk.g.animate && !reduceMo())
@@ -549,17 +580,16 @@ function arHit(h, sp) {
         T.e.n = Math.max(0, T.e.n - 1);
         T.hv.c = T.e.n;
         T.hv.h = T.e.n ? Math.min(T.hv.h, T.hv.m) : 0;
-        if (T.g.animate && T.e.n === 0 && !reduceMo())
-          try {
-            T.g.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(10px)" }], { duration: 420 / sp, fill: "forwards" });
-          } catch (e) {}
-        if (T.e.n === 0)
-          setTimeout(function () {
-            if (T.g.parentNode) T.g.parentNode.removeChild(T.g);
-            if (ARN && ARN.tok[T.e.k] === T) delete ARN.tok[T.e.k];
-          }, 430 / sp);
+        if (T.e.n === 0) {
+          var vk = h.to + "|" + h.td;
+          if (OUTLEFT[vk] > 0 && vk !== ak) {
+            ARN.kw = ARN.kw || {};
+            (ARN.kw[vk] = ARN.kw[vk] || []).push({ T: T, sp: sp });
+          } else arDie(T, sp);
+        }
       }
       arLabel(T);
+      if (!h.ic && !h.ph) arOut(ak);
     },
     reduceMo() ? 0 : 200 / sp,
   );
@@ -910,6 +940,19 @@ function arPickMark() {
     if (ARN && ARN.play && +at === ARN.at) return arHit(h, sp);
     return ho0.apply(this, arguments);
   };
+  var bfa0 = bashFlushAll;
+  bashFlushAll = function () {
+    bfa0.apply(this, arguments);
+    if (ARN && ARN.kw) {
+      var K = ARN.kw;
+      ARN.kw = {};
+      Object.keys(K).forEach(function (k) {
+        K[k].forEach(function (w) {
+          arDie(w.T, w.sp);
+        });
+      });
+    }
+  };
   var cr0 = clearRolls;
   clearRolls = function () {
     cr0.apply(this, arguments);
@@ -1065,5 +1108,9 @@ function arPickMark() {
     close: arenaClose,
     kill: arenaKill,
     groups: arGroups,
+    hit: arHit,
+    out: function (k, n) {
+      OUTLEFT[k] = n;
+    },
   };
 })();
