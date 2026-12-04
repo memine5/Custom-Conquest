@@ -33,7 +33,7 @@ function dfxEl(c, cls, css, txt) {
   c.appendChild(e);
   return e;
 }
-var DRAWDUR = { blood: 2000, treasure: 1800, nature: 2000, momentum: 650, fate: 1100, undead: 2000, greed: 1700 };
+var DRAWDUR = { blood: 2000, treasure: 1800, nature: 2000, momentum: 650, fate: 1100, undead: 2000, greed: 1700, spark: 2300 };
 var D0 = null;
 function drawFx3(dk, L, W, H, dur) {
   var cx = W / 2,
@@ -590,6 +590,9 @@ function drawCardAnim(d, dk, dl, el2, first) {
   } else if (dk === "illusion") {
     kf = ILLKF;
     ease = "linear";
+  } else if (dk === "spark") {
+    kf = SPARKKF;
+    ease = "ease-out";
   } else {
     var dist = Math.max(200, r.right + 60);
     kf = [
@@ -613,6 +616,7 @@ function drawCardAnim(d, dk, dl, el2, first) {
   setTimeout(function () {
     var rr =
       dk === "illusion" ||
+      dk === "spark" ||
       dk === "forge" ||
       dk === "stone" ||
       dk === "stars" ||
@@ -817,6 +821,8 @@ function drawCardAnim(d, dk, dl, el2, first) {
       forgeDrawFx(L, W, H, dur);
     } else if (dk === "illusion") {
       illusionDrawFx(L, W, H, dur);
+    } else if (dk === "spark") {
+      sparkDrawFx(L, W, H, dur);
     } else if (dk === "greed") {
       var CS = Math.min(W, H) * 0.48,
         coin = dfxEl(

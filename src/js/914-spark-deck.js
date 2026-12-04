@@ -651,9 +651,7 @@ FXSPEC["spark-napalm"] = ["sp_bat"];
           ig = spIgnAt(n)[0],
           g = el("g", { class: "spark-ign" }, tokG),
           left = ig ? ig.u - G.turn + 1 : 1;
-        el("circle", { cx: c.p[0] - 16, cy: c.p[1] + 18, r: 9, fill: "#5a1d0a", stroke: "#ff9a3d", "stroke-width": 1.6 }, g);
-        var t = el("text", { x: c.p[0] - 16, y: c.p[1] + 22, "text-anchor": "middle", style: "font-size:12px" }, g);
-        t.textContent = "🔥";
+        sparkMark(g, c.p[0] - 14, c.p[1] + 14);
         var tt = el("title", {}, g);
         tt.textContent = "Ignited (" + left + (left === 1 ? " turn" : " turns") + " left): enemy units that start the Conquest phase here are attacked.";
       });
@@ -665,11 +663,8 @@ FXSPEC["spark-napalm"] = ["sp_bat"];
         if (fogged(w.a) || fogged(w.b)) return;
         var a = cells[w.a],
           b = cells[w.b],
-          ln = el(
-            "line",
-            { x1: a.p[0], y1: a.p[1], x2: b.p[0], y2: b.p[1], stroke: "#ff8a2a", "stroke-width": 4, "stroke-dasharray": "2 5", "stroke-linecap": "round", opacity: 0.9 },
-            tokG,
-          );
+          ln = el("g", { class: "spark-wall" }, tokG);
+        sparkWallLine(ln, a, b);
         var tt = el("title", {}, ln);
         tt.textContent = "Wall of fire (" + F[w.o].name + "): units entering either space take an attack.";
       });

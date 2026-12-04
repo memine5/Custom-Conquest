@@ -740,6 +740,8 @@ function dcPlay(sn) {
     T = forgeDisc(c, L, W, H, A, E);
   } else if (dk === "illusion") {
     T = illusionDisc(c, L, W, H, A, E);
+  } else if (dk === "spark") {
+    T = sparkDisc(c, L, W, H, A, E);
   } else {
     T = 500;
     A(

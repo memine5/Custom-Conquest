@@ -328,3 +328,10 @@ body.spec #endvotebtn{display:none!important}
 .lp .vbtn,.lp .rdy{min-height:26px;padding:2px 8px;font-size:.82rem}
 .lp .sc input[type=checkbox]{width:16px!important;height:16px!important}
 }
+/* Spark flame marks and fire walls on the map */
+.sp-fl{transform-box:fill-box;transform-origin:50% 100%;animation:spflick .55s ease-in-out infinite}
+.sp-fl2{animation-duration:.43s}
+@keyframes spflick{0%,100%{transform:scale(1,1)}30%{transform:scale(.9,1.18) skewX(6deg)}60%{transform:scale(1.05,.92) skewX(-6deg)}85%{transform:scale(.92,1.1) skewX(3deg)}}
+.sp-em{animation:spember 2.1s ease-out infinite}
+@keyframes spember{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-22px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sp-fl,.sp-em{animation:none}.sp-em{display:none}}

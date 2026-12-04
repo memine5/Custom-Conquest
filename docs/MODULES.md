@@ -17,7 +17,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
 | `190-starting-army.js` | 224 | Starting army |  |
-| `200-sandbox.js` | 3860 | Testing sandbox | render |
+| `200-sandbox.js` | 3864 | Testing sandbox | render |
 | `210-treasure-deck.js` | 534 | Treasure deck |  |
 | `220-blood-deck.js` | 455 | Blood deck effects |  |
 | `230-greed-deck.js` | 614 | Greed deck effects |  |
@@ -31,7 +31,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
 | `320-opening-overview.js` | 206 | Opening overview: kingdoms, decks and rules |  |
 | `330-battle-summary-retreat.js` | 196 | Battle summary card and retreat popup |  |
-| `340-flavour-quotes.js` | 634 | Flavour: card quotes, wording fixes, deck effects |  |
+| `340-flavour-quotes.js` | 636 | Flavour: card quotes, wording fixes, deck effects |  |
 | `350-card-effects-r2.js` | 503 | Card-specific effects (round 2) |  |
 | `360-codex-previews.js` | 617 | Codex: animated previews of cards with unique animations |  |
 | `370-blood-deck-r3.js` | 681 | Blood deck effects (round 3) |  |
@@ -45,8 +45,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `460-map-anims-draw-style.js` | 503 | card-draw style map animations: change of plans, reroll, mounting dread |  |
 | `470-hover-effects.js` | 211 | hover: show temporary effects on units and kingdoms |  |
 | `480-card-cut-in-camera.js` | 1199 | card "cut-in" camera: split-screen close-ups of the affected spaces | pfxTop, polLayer |
-| `490-discard-anims.js` | 1396 | discard animations (per deck) | renderHandBar |
-| `500-draw-anims.js` | 934 | Per-deck draw animations |  |
+| `490-discard-anims.js` | 1398 | discard animations (per deck) | renderHandBar |
+| `500-draw-anims.js` | 940 | Per-deck draw animations |  |
 | `510-stars-deck.js` | 3232 | Stars deck (celestial magic: utility and ranged attacks) | loadLib, fxOpts2, doPlayFx, doPlay, hmax, counterNeeded, doCounter, adj, shownTo, kw, TRAPT_NAME, trapIcon |
 | `520-stone-deck.js` | 2864 | Stone deck (construction, defences and stone) | loadLib, revertTransforms, maxHp, secretCard, annCard, kw, reachCore, doMove, doPlayFx, fxOpts2, render |
 | `530-blood-pentagrams.js` | 141 | Blood pentagrams: a blood-red summoning circle with a pentagram is drawn under every Blood effect (map + codex previews) | mapFx |
@@ -103,7 +103,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `909-misdirect-tag.js` | 30 | Misdirection: the misdirected enemy group is tagged in the arena so everyone can see who is affected | arTok |
 | `910-pile-view.js` | 76 | Hand bar tabs: Hand / Discard / Deck. The piles are shown in alphabetical order, so the deck order is never leaked | renderHandBar |
 | `913-bash-fx.js` | 359 | Bash animations: every unit type has its own attack in the battle arena |  |
-| `914-spark-deck.js` | 689 | Spark deck (fire, embers and ash: ignited spaces, fire walls, explosions) | loadLib, conquest, stormSurge, nextPhase, kw, fxOpts2, fxWhyNot, drawTrapIcons |
-| `915-deck-order.js` | 36 | Deck order in the deck lists: Stone, Smoke, Spark, Sleet, Nature sit side by side | loadLib |
+| `914-spark-deck.js` | 684 | Spark deck (fire, embers and ash: ignited spaces, fire walls, explosions) | loadLib, conquest, stormSurge, nextPhase, kw, fxOpts2, fxWhyNot, drawTrapIcons |
+| `915-deck-order.js` | 40 | Deck order in the deck lists: Stone, Smoke, Spark, Sleet, Nature sit side by side | loadLib |
 | `916-root-bridge.js` | 192 | Walkable sea (Root Bridge now, Frozen Sea later) | fxOpts2, fxWhyNot, strandFix, drawTrapIcons |
+| `917-spark-anims.js` | 204 | Spark animations: Kindling (draw), Flash fire (discard), fire burst on the map, flame marks, fire wall |  |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

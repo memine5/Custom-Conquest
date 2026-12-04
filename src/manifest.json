@@ -118,6 +118,7 @@
    "js/914-spark-deck.js",
    "js/915-deck-order.js",
    "js/916-root-bridge.js",
+   "js/917-spark-anims.js",
    "js/999-boot.js"
   ]
  },
