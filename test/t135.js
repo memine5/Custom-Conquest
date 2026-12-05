@@ -35,6 +35,16 @@ ok(w.RealmAJ.MADT.spark==='ember'&&w.RealmAJ.MADT.sleet==='frost'&&w.RealmAJ.MAD
 {const c=w.document.createElement('div');c.textContent='Deal 1 hit to every enemy space.';w.document.body.appendChild(c);const n=w.RealmAJ.sleetRuneText(c,300,300);ok(n===1,'rune text swaps one text node');
  await new Promise(r=>setTimeout(r,160));ok(c.textContent!=='Deal 1 hit to every enemy space.'&&/[ᚠ-᛿]/.test(c.textContent),'text shows runes while swapping');
  await new Promise(r=>setTimeout(r,320));ok(c.textContent==='Deal 1 hit to every enemy space.','text settles back to the real words');}
+// AN: draw runes are still (no flipping), hidden units are their own stack
+{const c=w.document.createElement('div');c.textContent='Deal 1 hit to every enemy space.';w.document.body.appendChild(c);w.RealmAJ.sleetRuneText(c,600,600,true);
+ await new Promise(r=>setTimeout(r,100));const a=c.textContent;await new Promise(r=>setTimeout(r,150));const b=c.textContent;
+ ok(/[ᚠ-᛿]/.test(a)&&a.replace(/\S/g,'x')===b.replace(/\S/g,'x'),'still runes show at once');
+ ok(a.slice(-6)===b.slice(-6),'the runes do not flip between samples: '+a.slice(-6)+' / '+b.slice(-6));
+ await new Promise(r=>setTimeout(r,550));ok(c.textContent==='Deal 1 hit to every enemy space.','still runes settle on the real words');}
+{const P=o=>w.RealmDebug().perform(o);const g=G();const n=g.units.find(u=>u.def==='castle'&&u.owner===1).at;
+ P({a:'sbspawn',def:'foot',o:1,n:2,at:n,as:1});const fs=G().units.filter(u=>u.at===n&&u.owner===1&&u.def==='foot'&&!u.dead);
+ const before=w.document.querySelectorAll('.hidtok').length;fs[0].hid=true;P({a:'sbspawn',def:'foot',o:1,n:1,at:n,as:1});
+ ok(w.document.querySelectorAll('.hidtok').length===before+1,'a hidden Foot Soldier gets its own (hidden) token while the others keep theirs');}
 // colour menu
 {const M=w.RealmColourMenu;ok(!!M,'colour menu exists');}
 // cam min life

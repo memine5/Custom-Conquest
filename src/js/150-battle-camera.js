@@ -1564,11 +1564,12 @@ function drawTokens() {
     if (!u.ghost && rtHeld(u)) return;
     var bz = !u.ghost && u.bog === G.turn ? 1 : 0,
       a = (by[u.at] = by[u.at] || {}),
-      k = u.owner + "|" + u.def + (bz ? "|bz" : ""),
+      hz = !u.ghost && autoHid(u) ? 1 : 0,
+      k = u.owner + "|" + u.def + (bz ? "|bz" : "") + (hz ? "|hd" : ""),
       e = a[k];
     if (!e) {
       var d = def(u.def);
-      e = a[k] = { o: u.owner, d: u.def, ic: icon(u), el: !!(d && d.elite), lv: lvlOf(u), n: 0, sl: 0, hd: 0, bz: bz };
+      e = a[k] = { o: u.owner, d: u.def, ic: icon(u), el: !!(d && d.elite), lv: lvlOf(u), n: 0, sl: 0, hd: 0, bz: bz, hz: hz };
     }
     e.n++;
     if (!u.ghost && autoHid(u)) e.hd++;
@@ -1735,15 +1736,21 @@ function drawTokens() {
         gi.style.pointerEvents = "auto";
         gi.style.cursor = "grab";
         gi.addEventListener("pointerdown", function (ev) {
+          TOKBZ = e.bz ? 1 : 2;
+          TOKHD = e.hz ? 1 : 2;
           tokDown(ev, +at, e.o, e.d);
+          TOKBZ = 0;
+          TOKHD = 0;
         });
       }
       gi.addEventListener("click", function (ev) {
         ev.stopPropagation();
         TOKMOD = { shift: ev.shiftKey, right: false };
         TOKBZ = e.bz ? 1 : 2;
+        TOKHD = e.hz ? 1 : 2;
         tokClick(+at, e.o, e.d);
         TOKBZ = 0;
+        TOKHD = 0;
         TOKMOD = null;
       });
       /* right click on a unit stack picks units instead of opening the browser menu */
@@ -1752,8 +1759,10 @@ function drawTokens() {
         ev.stopPropagation();
         TOKMOD = { shift: ev.shiftKey, right: true };
         TOKBZ = e.bz ? 1 : 2;
+        TOKHD = e.hz ? 1 : 2;
         tokClick(+at, e.o, e.d);
         TOKBZ = 0;
+        TOKHD = 0;
         TOKMOD = null;
       });
       el(

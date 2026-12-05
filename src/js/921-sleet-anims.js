@@ -7,11 +7,18 @@ function sleetRuneChar() {
 }
 /* every letter of the card's text becomes a rune; the runes settle back left to right so the text is real again after `settle` ms.
    Returns the number of text nodes it is swapping. */
-function sleetRuneText(el, ms, settle) {
+function sleetRuneText(el, ms, settle, still) {
   var tn = [];
   (function walk(n) {
     if (n.nodeType === 3) {
-      if (n.nodeValue.trim()) tn.push({ n: n, o: n.nodeValue });
+      if (n.nodeValue.trim()) {
+        var f = still
+          ? n.nodeValue.replace(/\S/g, function () {
+              return sleetRuneChar();
+            })
+          : null;
+        tn.push({ n: n, o: n.nodeValue, f: f });
+      }
     } else Array.prototype.forEach.call(n.childNodes, walk);
   })(el);
   if (!tn.length) return 0;
@@ -22,7 +29,7 @@ function sleetRuneText(el, ms, settle) {
         if (!x.n.isConnected) return;
         var len = x.o.length;
         x.n.nodeValue = x.o.replace(/\S/g, function (ch, i) {
-          return i / len < p - 0.02 ? ch : sleetRuneChar();
+          return i / len < p - 0.02 ? ch : x.f ? x.f.charAt(i) : sleetRuneChar();
         });
       });
       if (Date.now() - t0 >= ms) {

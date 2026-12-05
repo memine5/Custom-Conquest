@@ -12,15 +12,18 @@ const give=(id,k)=>P({a:'sbcard',id,as:k||1}),hi=(id,k)=>G().cards.hand[k||1].la
 const play=(id,p,k)=>{k=k||1;give(id,k);return P({a:'playfx',i:hi(id,k),p:p||{},as:k})};
 const clr=()=>{const g=G();g.units=g.units.filter(u=>u.def==='castle'||u.owner===9);g.battles=[];g.traps=[]};
 const land=n=>!C[n].sea&&!C[n].dungeon;
-// ---- Conquer: one unit per neutral space, nearest first, extras stay
+// ---- Conquer: one unit stays, the rest fill outward (farthest first), extras double up on the edge
 clr();{const CQ=w.RealmConquer;ok(!!CQ,'conquer module loaded');
  const a=C.findIndex((c,n)=>land(n)&&c.nb.filter(x=>land(x)).length>=2);const ns=C[a].nb.filter(x=>land(x)).slice(0,2);
  C[a].owner=1;ns.forEach(n=>{C[n].owner=0});G().ph=2;
- spawn('foot',1,3,a);const us=mine(1,a);us.forEach(u=>{u.left=3;u.moved=false});
+ spawn('foot',1,5,a);const us=mine(1,a);us.forEach(u=>{u.left=3;u.moved=false});
  ok(ns.every(n=>CQ.cqNeutral(n)),'the neighbours are neutral');
  const plan=CQ.conquerPlan(us,1);const tg=plan.map(p=>p.n);
- ok(ns.every(n=>tg.includes(n)),'the plan sends a unit to each neutral neighbour '+tg);
- ok(new Set(tg).size===tg.length&&plan.every(p=>Object.keys(p.ids).length===1),'one unit per space');
+ const nm=plan.reduce((t,p)=>t+Object.keys(p.ids).length,0);
+ ok(nm===4&&!tg.includes(a),'one of five stays home, the other four all go out '+nm);
+ ok(new Set(tg).size===tg.length&&plan.some(p=>Object.keys(p.ids).length>1)||tg.length>=4,'extras double up on outer spaces instead of staying');
+ const far=Math.max(...plan.map(p=>w.RealmSim().computeReach(idsOf(us),1).dist[p.n]||0));ok(far>0,'the plan reaches outward');
+ const one=CQ.conquerPlan([us[0]],1);ok(one.length===1&&!one[0].ids[us[1].id],'a lone selected unit still goes out');
  // run it through the real button code
  us.forEach(u=>{u.left=3;u.moved=false});
  const d=w.document;ok(true,'ran');}
