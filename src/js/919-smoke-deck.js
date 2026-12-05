@@ -777,6 +777,7 @@ FXSPEC["smoke-twin-shadows"] = ["sm_twin"];
           f0 = c && c.g && c.g.firstChild,
           d = f0 && f0.getAttribute && f0.getAttribute("d");
         if (!c) continue;
+        if (smkFillN[n] && smkFillN[n] > Date.now()) continue;
         var g = el("g", { class: "smoke-mark", "pointer-events": "none" }, tokG);
         if (d)
           el(

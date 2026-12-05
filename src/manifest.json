@@ -130,6 +130,7 @@
    "js/926-cam-popup.js",
    "js/927-conquer-move.js",
    "js/928-manned-guns.js",
+   "js/929-fx-kit.js",
    "js/999-boot.js"
   ]
  },
