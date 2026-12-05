@@ -41,7 +41,7 @@ ok(lib.cards.every(c=>!/is destroyed (when played|after use)|doesn[’']t count 
 {const mk=(id,text)=>({id,text});
  const L2={cards:[mk('stone-stone-roads','Build roads linking each of your castles and Fortifications to your capital. Your units moving along a road get +1 move and can cross sea spaces on its bridges. This card is destroyed when played'),mk('nature-scavenge','Add 1 random trap card to your hand. It doesn\'t count towards your hand size and is destroyed after use (it can come from any deck)'),mk('stars-celestial-alignment','my own wording: destroyed when played')]};
  // run the same upgrade a saved library goes through
- const keep=w.localStorage.getItem('realm-cards2');
+ const keep=w.localStorage.getItem('realm-cards3');
  const before=JSON.stringify(L2);ok(api.sealClean(L2.cards[0].text)===L2.cards[0].text.replace('. This card is destroyed when played',''),'sealClean removes the old wording');
  ok(api.sealClean('my own wording: destroyed when played')==='My own wording: destroyed when played','sealClean leaves other wording alone');}
 // ---------- where seals show: library list, codex, hand, card box

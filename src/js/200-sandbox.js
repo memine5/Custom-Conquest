@@ -3146,7 +3146,7 @@ function rebuildPal() {
 function loadLib() {
   var d = null;
   try {
-    d = JSON.parse(localStorage.getItem("realm-cards2"));
+    d = JSON.parse(localStorage.getItem("realm-cards3"));
   } catch (e) {}
   if (d && d.cleared) LIB = { decks: [], cards: [], cleared: true };
   else if (d && Array.isArray(d.cards) && d.cards.length && Array.isArray(d.decks)) LIB = d;
@@ -3329,7 +3329,7 @@ function loadLib() {
 function saveLib() {
   if (NET.role === "guest") return;
   try {
-    localStorage.setItem("realm-cards2", JSON.stringify(LIB));
+    localStorage.setItem("realm-cards3", JSON.stringify(LIB));
   } catch (e) {}
 }
 function libChanged() {

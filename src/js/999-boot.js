@@ -42,7 +42,7 @@ function bootCards() {
   } catch (e) {
     /* unreadable saved card library: drop it and load the built-in cards */
     try {
-      localStorage.removeItem("realm-cards2");
+      localStorage.removeItem("realm-cards3");
     } catch (x) {}
     initCards();
   }
