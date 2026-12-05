@@ -1435,6 +1435,7 @@ window.RealmIllusion = function () {
     doDeck: doDeck,
     pick1: pick1,
     rwNeed: rwNeed,
+    rwSideBtns: rwSideBtns,
     retreatOptions: retreatOptions,
     fightRound: fightRound,
     rollSet: rollSet,

@@ -20,6 +20,8 @@ var CHANGELOG = [
       [
         "battle",
         [
+          "After every combat round, both players get the Fight on / Retreat / Reinforce menu; Retreat and Reinforce are greyed out (with the reason on hover) when they cannot be done.",
+          "Retreating does not use up moves, so units that used all their move can still retreat; units with a base move of 0 cannot.",
           "When you pick a target, all hits from that stack go to it until it is dead; you only pick again after it dies.",
         ],
       ],

@@ -489,7 +489,7 @@ var HOWTO = [
   ],
   [
     "Combat",
-    "<p>Battles are fought in combat rounds. Each combat round has two steps:</p><ol><li><b>First strike</b>: units with First strike roll and deal their hits first.</li><li><b>Main attack</b>: every other unit rolls.</li></ol><p>Each unit rolls its dice. Every die showing <b>6 or more</b> is a hit. Hits must go to the <b>lowest-level</b> enemy units first (target priority). When a hit could land on more than one kind of unit, the attacking player clicks which one it hits. Between combat rounds you can <b>retreat</b> to a safe neighbouring space or <b>call in reinforcements</b> from nearby. A battle ends when only one side is left. <b>Auto-resolve</b> plays out every remaining battle for you.</p>",
+    "<p>Battles are fought in combat rounds. Each combat round has two steps:</p><ol><li><b>First strike</b>: units with First strike roll and deal their hits first.</li><li><b>Main attack</b>: every other unit rolls.</li></ol><p>Each unit rolls its dice. Every die showing <b>6 or more</b> is a hit. Hits must go to the <b>lowest-level</b> enemy units first (target priority). When a hit could land on more than one kind of unit, the attacking player clicks which one it hits. Between combat rounds every player can <b>fight on</b>, <b>retreat</b> to a safe neighbouring space or <b>call in reinforcements</b> from nearby; a button that cannot be used is greyed out. Retreating does not use up moves, but units with a base move of 0 cannot retreat. A battle ends when only one side is left. <b>Auto-resolve</b> plays out every remaining battle for you.</p>",
   ],
   [
     "Units",

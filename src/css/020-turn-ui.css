@@ -366,3 +366,5 @@ body.spec #endvotebtn{display:none!important}
 .dkv .clpo .clpv{width:100%;height:auto;display:block;border-radius:6px}
 .dkv .clpo .cxrole{font-size:.8rem;color:var(--muted);min-height:1em}
 .lp .clbtn{margin-top:2px}
+
+#rwbar button:disabled{opacity:.4;cursor:not-allowed}
