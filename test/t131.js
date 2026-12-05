@@ -22,6 +22,9 @@ clr();{const CQ=w.RealmConquer;ok(!!CQ,'conquer module loaded');
  const nm=plan.reduce((t,p)=>t+Object.keys(p.ids).length,0);
  ok(nm===4&&!tg.includes(a),'one of five stays home, the other four all go out '+nm);
  ok(new Set(tg).size===tg.length&&plan.some(p=>Object.keys(p.ids).length>1)||tg.length>=4,'extras double up on outer spaces instead of staying');
+ {const R=w.RealmSim().computeReach(idsOf(us),1);const chosen=new Set(tg);const dmax=Math.max(...tg.map(n=>R.dist[n]));
+  const nearAll=Object.keys(R.dist).map(Number).filter(n=>R.dist[n]>0&&n!==a&&CQ.cqNeutral(n,us[0])&&R.dist[n]<dmax);
+  ok(nearAll.every(n=>chosen.has(n)),'no neutral space closer than the farthest chosen one is skipped');}
  const far=Math.max(...plan.map(p=>w.RealmSim().computeReach(idsOf(us),1).dist[p.n]||0));ok(far>0,'the plan reaches outward');
  const one=CQ.conquerPlan([us[0]],1);ok(one.length===1&&!one[0].ids[us[1].id],'a lone selected unit still goes out');
  // run it through the real button code

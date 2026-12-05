@@ -17,7 +17,7 @@ function cqNeutral(n, u) {
   );
 }
 /* plan: [{n: space, ids: {unit id: true}}]. One unit stays on each space that has two or more selected units; the others fill
-   the neutral spaces farthest first, and any left over join those outer spaces, so more units end up at the edge. */
+   the neutral spaces nearest first (spreading outward), and any left over join the outermost spaces, so more units end up at the edge. */
 function conquerPlan(units, seat) {
   var reach = {},
     options = {},
@@ -34,7 +34,7 @@ function conquerPlan(units, seat) {
     Object.keys(r.dist).forEach(function (k) {
       var n = +k;
       if (r.dist[n] > 0 && n !== u.at && cqNeutral(n, u)) {
-        tg[n] = Math.max(tg[n] || 0, r.dist[n]);
+        tg[n] = Math.min(tg[n] === undefined ? 99 : tg[n], r.dist[n]);
         options[u.id]++;
       }
     });
@@ -60,7 +60,7 @@ function conquerPlan(units, seat) {
   var order = Object.keys(tg)
       .map(Number)
       .sort(function (a, b) {
-        return tg[b] - tg[a] || a - b;
+        return tg[a] - tg[b] || a - b;
       }),
     used = {},
     to = {};
@@ -68,7 +68,7 @@ function conquerPlan(units, seat) {
     used[u.id] = true;
     (to[n] = to[n] || {})[u.id] = true;
   }
-  /* round 1: a unit for every space, farthest first (the unit with the fewest choices first) */
+  /* round 1: a unit for every space, nearest first so the spread grows outward without gaps (the unit with the fewest choices first) */
   order.forEach(function (n) {
     var best = null;
     free.forEach(function (u) {
@@ -77,7 +77,7 @@ function conquerPlan(units, seat) {
     });
     if (best) give(n, best);
   });
-  /* round 2: the rest go to the outer spaces, farthest first, one more each time round */
+  /* round 2: the rest go to the outermost spaces (farthest first), one more each time round */
   var left = free.filter(function (u) {
     return !used[u.id];
   });
