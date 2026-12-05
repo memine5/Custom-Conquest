@@ -12,7 +12,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 220 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 263 | Movement glide | glideFor |
-| `150-battle-camera.js` | 4200 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 4202 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 438 | Win conditions |  |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
@@ -103,7 +103,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `909-misdirect-tag.js` | 30 | Misdirection: the misdirected enemy group is tagged in the arena so everyone can see who is affected | arTok |
 | `910-pile-view.js` | 76 | Hand bar tabs: Hand / Discard / Deck. The piles are shown in alphabetical order, so the deck order is never leaked | renderHandBar |
 | `913-bash-fx.js` | 359 | Bash animations: every unit type has its own attack in the battle arena |  |
-| `914-spark-deck.js` | 711 | Spark deck (fire, embers and ash: ignited spaces, fire walls, explosions) | loadLib, conquest, stormSurge, startBattles, kw, fxOpts2, fxWhyNot, drawTrapIcons |
+| `914-spark-deck.js` | 735 | Spark deck (fire, embers and ash: ignited spaces, fire walls, explosions) | loadLib, conquest, stormSurge, startBattles, kw, fxOpts2, fxWhyNot, drawTrapIcons |
 | `915-deck-order.js` | 40 | Deck order in the deck lists: Stone, Smoke, Spark, Sleet, Nature sit side by side | loadLib |
 | `916-root-bridge.js` | 196 | Walkable sea (Root Bridge now, Frozen Sea later) | fxOpts2, fxWhyNot, strandFix, drawTrapIcons |
 | `917-spark-anims.js` | 269 | Spark animations: Kindling (draw), Flash fire (discard), fire burst on the map, flame marks, fire wall |  |
@@ -112,11 +112,11 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `920-smoke-anims.js` | 89 | Smoke animations: "Shade and form" (draw) and "Shredded by wind" (discard) |  |
 | `921-sleet-anims.js` | 79 | Sleet animations: "Rising from the deep" (draw) and "Shatter" (discard) |  |
 | `922-smoke-card-fx.js` | 357 | Smoke card effects: map burst when a Smoke card is played + Codex preview clips for every Smoke card |  |
-| `923-spark-previews.js` | 318 | Spark Codex previews: an animated clip for every Spark card (the map burst already lives in 917) |  |
+| `923-spark-previews.js` | 320 | Spark Codex previews: an animated clip for every Spark card (the map burst already lives in 917) |  |
 | `924-sleet-card-fx.js` | 290 | Sleet card effects: map burst when a Sleet card is played + Codex preview clips for the Sleet cards without one |  |
 | `925-nature-previews.js` | 84 | Codex previews for the new Nature cards: Hunted and Strangling Vines |  |
 | `926-cam-popup.js` | 57 | Action cam: effects play inside the cam, and card popups wait until the cam has gone | pfxTop, polLayer, showCardPop, insetOpen, insetClose |
 | `927-conquer-move.js` | 103 | Conquer button: spread the selected units over every neutral land space they can reach |  |
 | `928-manned-guns.js` | 117 | Manned guns: a ship with 5+ Foot Soldiers aboard declares a land attack by moving onto the enemy land space. The ship stays at sea; the move only declares the fight (u.mg | reachCore, doMove, drawTrapIcons |
-| `929-fx-kit.js` | 824 | Effect kit: one map effect per Spark / Sleet / Smoke card, and the smoke fill animation | drawTrapIcons |
+| `929-fx-kit.js` | 844 | Effect kit: one map effect per Spark / Sleet / Smoke card, and the smoke fill animation | drawTrapIcons |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

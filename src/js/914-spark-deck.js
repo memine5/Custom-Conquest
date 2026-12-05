@@ -39,7 +39,7 @@ BC.spark = [
     2,
     "Move",
     "Blaze of Glory",
-    "Pick a Wizard. It gets +1 move and Flying, then explodes at the start of the Combat phase. It dies and deals 5 hits to its space.",
+    "Pick a Wizard. It gets +1 move and Flying, then explodes at the start of the Combat phase. It dies and deals 5 hits to its space and to each adjacent space, split between all units there, allied units included.",
   ],
   [
     1,
@@ -345,6 +345,19 @@ function spStorm2(n, mo, from) {
     return sb0.apply(this, arguments);
   };
 })();
+/* Blaze of Glory: 5 hits on a space, each on a random unit there (any player's, neutral guards excepted); returns the hits per seat */
+function spBlastSplit(n, hits) {
+  var us = G.units.filter(function (u) {
+      return u.at === n && !u.dead && !u.cd && u.owner !== 9;
+    }),
+    by = {};
+  if (!us.length) return by;
+  for (var i = 0; i < hits; i++) {
+    var o = us[Math.floor(Math.random() * us.length)].owner;
+    by[o] = (by[o] || 0) + 1;
+  }
+  return by;
+}
 function spBlaze() {
   G.units
     .filter(function (u) {
@@ -360,9 +373,16 @@ function spBlaze() {
       G.fx = G.fx || {};
       G.fx.bzq = (G.fx.bzq || []).slice(-5);
       G.fx.bzq.push({ id: G.nid++, at: n });
-      spFoeOwners(k, n).forEach(function (o) {
-        spHit(k, n, o, 5);
+      var hitSp = 0;
+      [n].concat(cells[n].nb).forEach(function (sp) {
+        if (cells[sp].dungeon) return;
+        var by = spBlastSplit(sp, 5);
+        Object.keys(by).forEach(function (o) {
+          hitSp++;
+          spHit(k, sp, +o, by[o]);
+        });
       });
+      log("💥 The blast reaches " + hitSp + (hitSp === 1 ? " group." : " groups."));
       /* the star plays first: the damage and deaths are shown with the BOOM */
       if (G.oa && G.oa.ev)
         G.oa.ev.forEach(function (ev) {
@@ -711,4 +731,5 @@ window.RealmSpark = {
   spTickAt: spTickAt,
   spStep: spStep,
   spBlaze: spBlaze,
+  spBlastSplit: spBlastSplit,
 };

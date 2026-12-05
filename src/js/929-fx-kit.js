@@ -81,8 +81,16 @@ function fxStar(g, x, y, anim, dl, dur) {
     var st = mfx(vg, "polygon", { points: pts.join(" "), fill: q[0], opacity: 0 });
     anim(st, [{ opacity: 0, transform: "scale(.2) rotate(0)", fill: q[0] }, { opacity: q[4], transform: "scale(" + q[3] * 0.6 + ") rotate(60deg)", fill: q[0], offset: 0.12 }, { opacity: q[4], transform: "scale(" + q[3] * 0.8 + ") rotate(180deg)", fill: q[1], offset: 0.55 }, { opacity: 1, transform: "scale(" + q[3] * 1.05 + ") rotate(300deg)", fill: q[2] }], { duration: dur, delay: dl, easing: "ease-in" });
   });
-  var gl = mfx(vg, "circle", { cx: x, cy: y, r: 24, fill: "#ff8a2a", opacity: 0 });
-  anim(gl, [{ opacity: 0.2, transform: "scale(.6)", fill: "#ff5a1a" }, { opacity: 0.5, transform: "scale(1.2)", fill: "#ff9a2a", offset: 0.4 }, { opacity: 0.8, transform: "scale(2)", fill: "#ffe8b0", offset: 0.8 }, { opacity: 1, transform: "scale(3.4)", fill: "#ffffff" }], { duration: dur, delay: dl, easing: "ease-in" });
+  /* soft glow with no edge: an orange one that fades as a white one swells */
+  ["#ff7a1a", "#ffffff"].forEach(function (col, gi) {
+    var gid = "bzg" + gi + "-" + ++smkFillId,
+      rg = el("radialGradient", { id: gid }, vg);
+    el("stop", { offset: "0", "stop-color": col, "stop-opacity": "0.9" }, rg);
+    el("stop", { offset: "0.55", "stop-color": col, "stop-opacity": "0.35" }, rg);
+    el("stop", { offset: "1", "stop-color": col, "stop-opacity": "0" }, rg);
+    var gl = mfx(vg, "circle", { cx: x, cy: y, r: 40, fill: "url(#" + gid + ")", opacity: 0 });
+    anim(gl, gi ? [{ opacity: 0, transform: "scale(.5)" }, { opacity: 0, transform: "scale(.8)", offset: 0.4 }, { opacity: 0.9, transform: "scale(1.8)", offset: 0.85 }, { opacity: 1, transform: "scale(3.2)" }] : [{ opacity: 0.4, transform: "scale(.6)" }, { opacity: 0.8, transform: "scale(1.3)", offset: 0.5 }, { opacity: 0.2, transform: "scale(2)" }], { duration: dur, delay: dl, easing: "ease-in" });
+  });
 }
 /* the Wizard is about to blow: the screen dims, the Wizard becomes a swelling star in a moment of stillness, then BOOM */
 function fxMega(g, x, y, anim, dl) {
