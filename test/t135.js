@@ -27,6 +27,7 @@ ok(/Frozen/.test(w.document.body.innerHTML+JSON.stringify(w.RealmAJ.GTERMS)),'Gl
 {const ids=D.NET&&w.RealmDebug().cells?null:null;}
 // decorations: new themes exist and draw
 ['ember','frost','haze'].forEach(ty=>{const Dd={dk:'',lt:'',st:'',sl:'',ex:'',fl:'',tk:'',bn:''};for(let i=0;i<8;i++)w.RealmAJ.maGlyph(Dd,ty,10+i*3,10,1,Math.random);ok(Object.keys(Dd).some(k=>Dd[k]),ty+' decoration draws paths');});
+{const Dd={dk:'',lt:'',st:'',sl:'',ex:'',fl:'',tk:'',bn:''};let seen=false;for(let i=0;i<30;i++)w.RealmAJ.maGlyph(Dd,'frost',10,10,1,Math.random);seen=/ 0 1 0 /.test(Dd.ex)&&Dd.tk.length>0;ok(seen,'Sleet decoration draws frozen lakes (oval ponds) and tentacles');}
 ok(w.RealmAJ.MADT.spark==='ember'&&w.RealmAJ.MADT.sleet==='frost'&&w.RealmAJ.MADT.smoke==='haze','Spark, Sleet and Smoke have decoration themes');
 ['ember','frost','haze'].forEach(th=>{const g=w.document.createElementNS('http://www.w3.org/2000/svg','g');const mk=(t,a,p)=>{const e=w.document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a||{})e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};for(const lv of [1,4,8]){const info=w.RealmAJ.cityCastle(mk,g,{x:0,y:0,lv,th,col:'#888'});ok(info&&info.half>0,th+' castle draws at level '+lv)}
  const g2=w.document.createElementNS('http://www.w3.org/2000/svg','g');w.RealmAJ.cityHouse(mk,g2,0,0,1,{th,col:'#888',lv:4},Math.random);ok(g2.childNodes.length>0,th+' houses draw')});

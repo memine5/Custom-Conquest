@@ -37,7 +37,7 @@ var CHANGELOG = [
       [
         "map",
         [
-          "Spark, Sleet and Smoke now have their own look: space decorations, castles and the town around the capital (burnt trees and flames; tentacles and rune-carved ice blocks; eyes in the haze and lanterns).",
+          "Spark, Sleet and Smoke now have their own look: space decorations, castles and the town around the capital (burnt trees and flames; tentacles and frozen lakes; eyes in the haze and lanterns).",
           "The lobby deck menu lists Stone, Sleet, Smoke, Spark, then Nature next to each other.",
           "Kingdom colour is picked from a menu in the lobby; each colour shows its capital castle, town and space decorations.",
           "Sleet runes swap places like Fate's numbers: in the Sleet draw and discard text and in the rune rings of the Sleet map effects.",

@@ -2002,9 +2002,13 @@ function maGlyph(D, ty, x, y, s, r) {
       D.tk += "M" + f(x) + " " + f(y) + "q" + f(3.2 * s * sg) + " " + f(-tl * 0.35) + " " + f(1 * s * sg) + " " + f(-tl * 0.65) + "q" + f(-2 * s * sg) + " " + f(-tl * 0.25) + " " + f(1.6 * s * sg) + " " + f(-tl * 0.35);
       return;
     }
-    var bw = 3 * s;
-    D.ex += "M" + f(x - bw) + " " + f(y) + "v" + f(-bw * 1.5) + "l" + f(bw * 0.5) + " " + f(-bw * 0.6) + "h" + f(bw * 1.5) + "l" + f(bw * 0.5) + " " + f(bw * 0.6) + "v" + f(bw * 1.5) + "z";
-    D.st += "M" + f(x - 0.9 * s) + " " + f(y - 3.8 * s) + "l" + f(0.9 * s) + " " + f(1.3 * s) + "l" + f(0.9 * s) + " " + f(-1.3 * s) + "M" + f(x) + " " + f(y - 2.5 * s) + "v" + f(2 * s);
+    /* a frozen lake: a pale oval pond with a darker shore line, a few ice cracks and a glint */
+    var lw = (5 + r() * 1.4) * s,
+      lh = (2.1 + r() * 0.5) * s,
+      ell = "M" + f(x - lw) + " " + f(y) + "a" + f(lw) + " " + f(lh) + " 0 1 0 " + f(2 * lw) + " 0a" + f(lw) + " " + f(lh) + " 0 1 0 " + f(-2 * lw) + " 0z";
+    D.ex += ell;
+    D.st += ell + "M" + f(x - lw * 0.95) + " " + f(y + lh * 0.1) + "l" + f(lw * 0.6) + " " + f(lh * 0.35) + "l" + f(lw * 0.25) + " " + f(-lh * 0.2) + "M" + f(x + lw * 0.9) + " " + f(y - lh * 0.15) + "l" + f(-lw * 0.5) + " " + f(lh * 0.3) + "l" + f(-lw * 0.1) + " " + f(lh * 0.35) + "";
+    D.lt += "M" + f(x - lw * 0.35) + " " + f(y - lh * 0.7) + "h" + f(lw * 0.3) + "v" + f(0.6 * s) + "h" + f(-lw * 0.3) + "z";
     return;
   }
   if (ty === "haze") {
