@@ -12,7 +12,7 @@ var CARDSHORT = {
   "sleet-shatter": "Remove one of your ice walls or domes. Deal 2 hits to each enemy group in it and next to it.",
   "nature-hunted": "Place a hidden Trap. The group that triggers it is Hunted: a dungeon guardian attacks it next Move phase.",
   "spark-wall-of-fire": "A wall of fire joins a space next to yours and one nearby. Units entering either take a 1d10 attack.",
-  "spark-blaze-of-glory": "A Wizard gets +1 move and Flying, then explodes at Combat start: 5 hits to its space and each next to it.",
+  "spark-blaze-of-glory": "A Wizard gets +1 move and Flying, then explodes at Combat start: 5 hits here, 2 to each adjacent space.",
   "spark-volcanic-fumes": "Place 2 hidden Traps. Each lights its own space when an adjacent space ignites.",
   "spark-firestorm": "A region burns: units moving within it, yours included, take a 1d6 attack.",
   "illusion-stunt-double": "Hide a unit and leave an illusory copy in its place. The copy vanishes when hit or when a battle starts.",

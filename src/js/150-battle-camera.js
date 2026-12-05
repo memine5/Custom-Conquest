@@ -2228,7 +2228,7 @@ function assistRolls(b) {
 function okT(b, src, only, l1, v) {
   var en = inB(b).filter(function (u) {
     return (
-      foe(u.owner, src.owner) &&
+      (foe(u.owner, src.owner) || src.all) &&
       u.hp > 0 &&
       !u.dead &&
       (!only || u.owner === only) &&

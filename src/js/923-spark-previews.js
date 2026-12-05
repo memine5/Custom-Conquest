@@ -269,7 +269,7 @@
       hit(g, [C[0] - 14, C[1] + 4], 1900);
       return 3600;
     },
-    cap2: "A Wizard flies in blazing, then explodes when combat starts and deals 5 hits to its space and each space next to it.",
+    cap2: "A Wizard flies in blazing, then explodes when combat starts and deals 5 hits to its space and 2 to each space next to it.",
   });
   pv("smouldering-ruins", {
     cells: CAP,

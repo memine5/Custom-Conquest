@@ -39,7 +39,7 @@ BC.spark = [
     2,
     "Move",
     "Blaze of Glory",
-    "Pick a Wizard. It gets +1 move and Flying, then explodes at the start of the Combat phase. It dies and deals 5 hits to its space and to each adjacent space, split between all units there, allied units included.",
+    "Pick a Wizard. It gets +1 move and Flying, then explodes at the start of the Combat phase. It dies and deals 5 hits to its space and 2 hits to each adjacent space, split between all units there, allied units included.",
   ],
   [
     1,
@@ -146,6 +146,10 @@ function spHit(k, n, o, amt) {
   if (amt > 0) trapHit({ o: k, t: "ember" }, n, o, amt);
 }
 /* roll one attack die per unit: like unit attacks, a d6 hits on a 6; a d10 hits on a 6 or more */
+/* a blast that hits every unit in the space, the caster's own and allied ones too */
+function spHitAll(k, n, o, amt) {
+  if (amt > 0) trapHit({ o: k, t: "ember" }, n, o, amt, 0, true);
+}
 function spDice(count, sides) {
   var h = 0;
   for (var i = 0; i < count; i++) if (1 + Math.floor(Math.random() * sides) >= 6) h++;
@@ -348,7 +352,7 @@ function spStorm2(n, mo, from) {
     return sb0.apply(this, arguments);
   };
 })();
-/* Blaze of Glory: 5 hits on a space, each on a random unit there (any player's, neutral guards excepted); returns the hits per seat */
+/* Blaze of Glory: 5 hits on its own space and 2 on each adjacent one, each on a random unit there (any player's, neutral guards excepted); returns the hits per seat */
 function spBlastSplit(n, hits) {
   var us = G.units.filter(function (u) {
       return u.at === n && !u.dead && !u.cd && u.owner !== 9;
@@ -379,10 +383,10 @@ function spBlaze() {
       var hitSp = 0;
       [n].concat(cells[n].nb).forEach(function (sp) {
         if (cells[sp].dungeon) return;
-        var by = spBlastSplit(sp, 5);
+        var by = spBlastSplit(sp, sp === n ? 5 : 2);
         Object.keys(by).forEach(function (o) {
           hitSp++;
-          spHit(k, sp, +o, by[o]);
+          spHitAll(k, sp, +o, by[o]);
         });
       });
       log("💥 The blast reaches " + hitSp + (hitSp === 1 ? " group." : " groups."));
