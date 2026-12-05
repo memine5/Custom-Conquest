@@ -357,6 +357,7 @@ function changelogDraw(B) {
       sm.appendChild(mk("b", "Version " + ver.v));
       sm.appendChild(mk("span", " — " + ver.title + (ver.cur ? " (in progress)" : ""), "clt"));
       det.appendChild(sm);
+      if (!ver.areas.length) det.appendChild(mk("p", "No changes yet.", "hint"));
       ver.areas.forEach(function (a) {
         det.appendChild(mk("h4", CLAREAS[a[0]] || a[0]));
         var ul = document.createElement("ul");
