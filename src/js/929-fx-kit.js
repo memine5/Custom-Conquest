@@ -618,7 +618,23 @@ function fxCardBurst(g, x, y, anim, cid, fx, si) {
 var smkFillN = {},
   smkSeen = null,
   smkSeenG = null,
-  smkFillId = 0;
+  smkFillId = 0,
+  fxGameN = 0,
+  fxGameT = 0,
+  fxGameG = null,
+  fxGameR = false;
+/* a guest gets a new game object with every update from the host, so the object changing is not a new game:
+   it is one only when the turn or the id counter goes backwards (or there was no game before) */
+function fxNewGame() {
+  if (!G) return false;
+  if (G === fxGameG) return fxGameR;
+  var fresh = !fxGameN || G.nid < fxGameN || G.turn < fxGameT;
+  fxGameN = G.nid || 1;
+  fxGameT = G.turn || 0;
+  fxGameG = G;
+  fxGameR = fresh;
+  return fresh;
+}
 function fxSmokeFill(n, src, dur) {
   if (reduceMo() || !cells[n]) return 0;
   var L = polLayer();
@@ -677,8 +693,10 @@ function fxSmokeFill(n, src, dur) {
       var s = G && G.fx && G.fx.smoke;
       if (G !== smkSeenG) {
         smkSeenG = G;
-        smkSeen = null;
-        smkFillN = {};
+        if (fxNewGame()) {
+          smkSeen = null;
+          smkFillN = {};
+        }
       }
       if (s) {
         var now = {},
@@ -773,8 +791,10 @@ function bzTrail(a, b) {
     try {
       if (G !== bzSeenG) {
         bzSeenG = G;
-        bzSeen = -1;
-        bzPos = {};
+        if (fxNewGame()) {
+          bzSeen = -1;
+          bzPos = {};
+        }
       }
       var q = G && G.fx && G.fx.bzq;
       if (q && q.length) {
@@ -846,4 +866,4 @@ function bzTrail(a, b) {
     };
   });
 })();
-window.RealmFx = { bzPlay: bzPlay, bzTrail: bzTrail, FXKIT: FXKIT, fxCardBurst: fxCardBurst, fxMega: fxMega, fxBlast: fxBlast, fxSmokeFill: fxSmokeFill, drawTrapIcons: function () { return drawTrapIcons.apply(this, arguments); } };
+window.RealmFx = { swapG: function (g) { G = g; }, bzPlay: bzPlay, bzTrail: bzTrail, FXKIT: FXKIT, fxCardBurst: fxCardBurst, fxMega: fxMega, fxBlast: fxBlast, fxSmokeFill: fxSmokeFill, drawTrapIcons: function () { return drawTrapIcons.apply(this, arguments); } };

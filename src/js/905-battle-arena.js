@@ -46,12 +46,22 @@ function arGroups(at, RT, A) {
       }
       return e;
     };
+  var pcap = null;
+  (AQ || []).forEach(function (q) {
+    if (q && q.at === at && q.anim && q.anim.cap && !pcap) pcap = q.anim;
+  });
   G.units.forEach(function (u) {
     if (u.dead || u.cd || hidU(u) || cargoBoxed(u)) return;
-    var here = u.at === at && !rtHeld(u),
+    /* a manned ship fires from the sea but fights as itself in the arena; its crew (aboard it) never count as being there */
+    var mgb = u.mg && !u.on ? bAt(at) : null,
+      mgHere = !!(mgb && !mgb.done && mgb.remote && mgb.remote[u.id] !== undefined),
+      here = (u.at === at || mgHere) && !rtHeld(u),
       leaving = RT !== null && RT !== undefined && u.at === RT && rtHeld(u);
     if (!here && !leaving) return;
-    var e = mk2(u.owner, u.def, u),
+    /* a castle that changes hands at the end of this battle is still its old owner's until the capture plays */
+    var uo = u;
+    if (pcap && isCastle(u) && u.owner === pcap.n && pcap.o !== undefined) uo = Object.assign({}, u, { owner: pcap.o });
+    var e = mk2(uo.owner, uo.def, uo),
       d0 = def(u.def),
       pm1 = u.dice ? (u.full || u.dice).length : maxHp(u);
     e.n++;
@@ -844,7 +854,10 @@ function arCastle(at, A, cb) {
       g = arEl("g", {}, L);
     arEl("circle", { cx: x, cy: y, r: 16, fill: nc, "fill-opacity": 0.95, stroke: "#000", "stroke-width": 1.4 }, g);
     arText(g, x, y + 6.5, icon(u), "font-size:19px;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif");
-    arAnim(g, [{ transform: "translate(0,0)", opacity: 1 }, { transform: "translate(" + (cx - x) * 0.55 + "px," + ((cy - y) * 0.55 - 8) + "px)", opacity: 1, offset: 0.55 }, { transform: "translate(" + (cx - x) + "px," + (cy - y) + "px) scale(.3)", opacity: 0 }], { duration: 800, delay: 500 + i * 130, easing: "ease-in", fill: "forwards" });
+    /* scale around the unit's own centre: around the arena's top-left corner the shrink dragged every unit upward */
+    g.style.transformBox = "fill-box";
+    g.style.transformOrigin = "50% 50%";
+    arAnim(g, [{ transform: "translate(0,0)", opacity: 1 },{ transform: "translate(" + (cx - x) * 0.55 + "px," + ((cy - y) * 0.55 - 8) + "px)", opacity: 1, offset: 0.55 }, { transform: "translate(" + (cx - x) + "px," + (cy - y) + "px) scale(.3)", opacity: 0 }], { duration: 800, delay: 500 + i * 130, easing: "ease-in", fill: "forwards" });
   });
   var tIn = 500 + us.length * 130 + 850;
   setTimeout(function () {

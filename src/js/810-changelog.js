@@ -16,7 +16,17 @@ var CHANGELOG = [
     v: 5,
     cur: true,
     title: "Everything since the last merge",
-    areas: [["map", ["The browser-tab icon shows the level 1 Momentum castle filling the whole icon."]]],
+    areas: [
+      ["map", ["The browser-tab icon shows the level 1 Momentum castle filling the whole icon."]],
+      [
+        "fixes",
+        [
+          "Blaze of Glory's explosion and the smoke filling a space now play for guests in online games too.",
+          "In the arena, a castle that is about to be captured shows as its old owner's until the capture plays, and the units fly onto the castle instead of upwards.",
+          "A ship using Manned guns appears in the arena as itself; its crew does not count as being in the battle.",
+        ],
+      ],
+    ],
   },
   {
     v: 4,
