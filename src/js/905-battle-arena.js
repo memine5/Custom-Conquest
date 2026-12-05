@@ -699,6 +699,7 @@ function arStayCond(at) {
   return !!(
     G &&
     (arPicking(at) ||
+    (bAt(at) && !bAt(at).done && bAt(at).rs && csOn() && G.cs === "strike") ||
     (G.rwin && G.rwin.at === at && csOn() && bAt(at) && !bAt(at).done) ||
       (!strike && RWOPEN && RWOPEN.at === at && bAt(at) && !bAt(at).done))
   );
@@ -707,7 +708,11 @@ function arStayCond(at) {
 function arenaStay(at) {
   if (!ARN) return;
   ARN.play = false;
-  if (ARN.at === at && arStayCond(at)) {
+  /* the same battle has more to show (the next attack, a pick, the round menu): the arena stays up between them */
+  var more = AQ.some(function (q) {
+    return q.at === at;
+  });
+  if (ARN.at === at && (more || arStayCond(at))) {
     var L = ARN.dg;
     setTimeout(function () {
       if (ARN && !ARN.play) arClearDice(false);

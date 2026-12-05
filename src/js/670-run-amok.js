@@ -5,7 +5,7 @@ function amokOpts(u) {
   return cells[u.at].nb.filter(function (w) {
     var z = cells[w];
     if (!z) return false;
-    if (z.dungeon && (!kw(u, "hero") || dClosed(w))) return false;
+    if (z.dungeon) return false;
     if (!fly && sea !== z.sea) return false;
     return G.units.some(function (x) {
       return (
@@ -130,10 +130,6 @@ function amokCheck() {
     var ids = us.map(function (u) {
       return u.id;
     });
-    if (opts.length === 1) {
-      amokGo(ids, opts[0]);
-      return;
-    }
     us.forEach(function (u) {
       u.amok = false;
     });

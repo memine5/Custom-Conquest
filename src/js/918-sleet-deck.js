@@ -436,15 +436,14 @@ function slHuntRun() {
         by[u.at][u.owner] = 1;
       }
     });
+    /* a real guardian appears on each Hunted space and is part of that space's battle in the Combat phase (arena, round menu) */
     Object.keys(by).forEach(function (sp) {
       sp = +sp;
       Object.keys(by[sp]).forEach(function (ow) {
         ow = +ow;
-        var src = { id: -1, def: "guardian", owner: 9, at: sp, hp: 1, left: 0 };
-        log("🐺 A dungeon guardian hunts " + F[ow].name + "’s units at " + cells[sp].name + ".");
-        rndDice().forEach(function (faces) {
-          attackSpace(src, sp, faces, 1, "Guardian hunts at " + cells[sp].name, ow);
-        });
+        var dc = rndDice();
+        G.units.push({ id: G.nid++, def: "guardian", owner: 9, at: sp, hp: dc.length, left: 0, dice: dc, full: dc.slice(), moved: true, hunt: G.turn });
+        log("🐺 A dungeon guardian hunts " + F[ow].name + "’s units at " + cells[sp].name + ". They fight in the Combat phase.");
       });
     });
   });
@@ -457,6 +456,11 @@ function slHuntRun() {
   nextPhase = function () {
     var r = n0.apply(this, arguments);
     try {
+      /* hunting guardians leave when the Combat phase is over */
+      if (G && PH[G.ph] !== "Combat" && PH[G.ph] !== "Move" && G.units.some(function (u) { return u.hunt; }))
+        G.units = G.units.filter(function (u) {
+          return !u.hunt;
+        });
       if (G && PH[G.ph] === "Move") slHuntRun();
     } catch (e) {}
     return r;
@@ -818,13 +822,15 @@ FX["sleet-shatter"] = function (k, p) {
       all[w2] = 1;
     });
   });
+  var on0 = G.oa ? G.oa.n : 0;
   Object.keys(all).forEach(function (c) {
     c = +c;
     if (cells[c].dungeon) return;
     slFoeOwners(k, c).forEach(function (o) {
-      spHit(k, c, o, 2);
+      spHit(k, c, o, 2, "sl-shatter");
     });
   });
+  spMerge(on0, "Shatter");
   return "";
 };
 FXSPEC["sleet-shatter"] = ["sl_brk"];
@@ -867,13 +873,14 @@ FX["sleet-spreading-madness"] = function (k, p) {
   var n = +p.sl_bat;
   if (!battleAt(n)) return "Pick the space of one of your battles.";
   slFoeOwners(k, n).forEach(function (o) {
-    spHit(k, n, o, 2);
+    spHit(k, n, o, 2, "sl-madness");
   });
   return "";
 };
 FXSPEC["sleet-spreading-madness"] = ["sl_bat"];
 FX["nature-strangling-vines"] = function (k) {
-  var any = 0;
+  var any = 0,
+    on0 = G.oa ? G.oa.n : 0;
   cells.forEach(function (c, n) {
     if (c.dungeon || !ownC(c, k)) return;
     var fo = slFoeOwners(k, n);
@@ -881,9 +888,10 @@ FX["nature-strangling-vines"] = function (k) {
     any = 1;
     if (G.cfxNext && G.cfxNext.at && G.cfxNext.at.indexOf(n) < 0) G.cfxNext.at.push(n);
     fo.forEach(function (o) {
-      spHit(k, n, o, 1);
+      spHit(k, n, o, 1, "na-vines");
     });
   });
+  spMerge(on0, "Strangling Vines");
   if (!any) log(F[k].name + "’s vines find no enemy units in their spaces.");
   return "";
 };

@@ -18,8 +18,22 @@ var CHANGELOG = [
     title: "Everything since the last merge",
     areas: [
       [
+        "battle",
+        [
+          "When you pick a target, all hits from that stack go to it until it is dead; you only pick again after it dies.",
+        ],
+      ],
+      [
         "fixes",
-        ["Card libraries start fresh from the built-in cards, so every card says Recruit as its phase and can be played."],
+        [
+          "Card libraries start fresh from the built-in cards, so every card says Recruit as its phase and can be played.",
+          "Run Amok waits for you to pick the space, and never enters a dungeon.",
+          "The battle arena stays open between target picks, and both players get the round menu after a round that needed a pick.",
+          "Hunted: a real guardian joins the group's space and fights it in the Combat phase, with the arena.",
+          "Spark cards show their own name (Fireball, Firestorm, Blaze of Glory and so on) and play as one animation.",
+          "Firestorm and Wall of Fire hit only the units that moved, not the ones already there.",
+          "Card and map animations play on the map, and the action cam shows them too.",
+        ],
       ],
     ],
   },

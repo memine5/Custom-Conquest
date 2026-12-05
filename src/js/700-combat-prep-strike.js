@@ -44,6 +44,33 @@ function roundAuto(b) {
     b.anim = { n: b.anim.n, h: all.slice(0, 60), r: [], g: gg.slice(0, 80), nf: 0, st: acc.slice(-24) };
   }
 }
+/* opens the round menu (Retreat / Reinforce / Fight on) once per finished round; true when it is now waiting for a player */
+function rwOffer(b) {
+  if (b.done || xDone(b) || b.rs || b.rwAt === b.round) return false;
+  b.rwAt = b.round;
+  var nd = rwNeed(b);
+  if (!nd.length) return false;
+  G.rwin = {
+    at: b.at,
+    need: nd,
+    ok: {},
+    t: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    rd: b.round,
+  };
+  b.log.push(
+    "Round " +
+      b.round +
+      " is over. " +
+      nd
+        .map(function (o) {
+          return F[o].name;
+        })
+        .join(" and ") +
+      (nd.length > 1 ? " choose" : " chooses") +
+      " whether to retreat or fight on.",
+  );
+  return true;
+}
 function strikeRun() {
   if (!G || G.cs !== "strike" || PH[G.ph] !== "Combat") return;
   var guard = 0;
@@ -70,33 +97,11 @@ function strikeRun() {
     })[0];
     if (!b) break;
     if (b.pk) break;
+    /* a round that a hit pick just finished: both sides get the round menu before the next round starts */
+    if (b.round > 0 && rwOffer(b)) break;
     roundAuto(b);
     if (b.pk) break;
-    if (!b.done && !xDone(b)) {
-      var nd = rwNeed(b);
-      if (nd.length) {
-        G.rwin = {
-          at: b.at,
-          need: nd,
-          ok: {},
-          t: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-          rd: b.round,
-        };
-        b.log.push(
-          "Round " +
-            b.round +
-            " is over. " +
-            nd
-              .map(function (o) {
-                return F[o].name;
-              })
-              .join(" and ") +
-            (nd.length > 1 ? " choose" : " chooses") +
-            " whether to retreat or fight on.",
-        );
-        break;
-      }
-    }
+    if (rwOffer(b)) break;
   }
   try {
     render();
