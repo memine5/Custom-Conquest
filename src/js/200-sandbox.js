@@ -473,7 +473,7 @@ function fixChaos() {
 var HOWTO = [
   [
     "The goal",
-    "<p>Two to eight kingdoms fight over a shared map. You win by meeting one of the <b>win conditions</b> chosen in the lobby. The default is <b>Capital capture</b>: hold every capital on the map at once. Other options are <b>Domination</b> (hold a set share of all land), <b>King of the hill</b> (hold the flag space for a set number of turns in total) and <b>Turn limit</b> (whoever holds the most spaces when the last turn ends).</p>",
+    "<p>Two to eight kingdoms fight over a shared map. You win by meeting one of the <b>win conditions</b> chosen in the lobby. The default is <b>Capital capture</b>: hold every capital on the map at once. Other options are <b>Domination</b> (hold a set share of all land), <b>King of the hill</b> (hold the flag space for a set number of turns in total) and <b>Turn limit</b> (whoever holds the most land spaces when the last turn ends).</p>",
   ],
   [
     "Starting a game",
@@ -569,7 +569,7 @@ var GTERMS = [
   ["Starting treasury", "The gold and artifacts every kingdom starts with, set in the lobby."],
   ["Target priority", "The rule that hits must go to the lowest-level enemies first. Some keywords bend it."],
   ["Treasure", "Treasure cards give lasting bonuses while held. You can hold one copy of each Treasure card that gives something to all units of one type. Sell one for 5g (1g with No deck) at any time."],
-  ["Turn limit", "Win condition: whoever holds the most spaces when the last turn ends wins."],
+  ["Turn limit", "Win condition: whoever holds the most land spaces when the last turn ends wins."],
 ];
 var CODEXSUB = "how";
 function codexDraw(B) {

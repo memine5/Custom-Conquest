@@ -1,10 +1,14 @@
-/* ===== Conquer button: spread the selected units over every neutral land space they can reach ===== */
-/* a neutral space: land, nobody owns it, no units in it, no dungeon */
-function cqNeutral(n) {
+/* ===== Conquer button: spread the selected units over every neutral space (sea only for ships and Flying units) they can reach ===== */
+/* a neutral space: nobody owns it, no units in it, no dungeon; land, or sea for a ship or a Flying unit u */
+function cqNeutral(n, u) {
   var c = cells[n];
+  if (c && c.sea && u) {
+    var m = {};
+    m[u.id] = true;
+    if (!(isSeaU(u) || kw(u, "flying")) || seaNoStop(m, n, u.owner)) return false;
+  } else if (c && c.sea) return false;
   return (
     !!c &&
-    !c.sea &&
     !c.dungeon &&
     !c.owner &&
     !G.units.some(function (u) {
@@ -26,7 +30,7 @@ function conquerPlan(units, seat) {
     if (!r) return;
     Object.keys(r.dist).forEach(function (k) {
       var n = +k;
-      if (r.dist[n] > 0 && n !== u.at && cqNeutral(n)) {
+      if (r.dist[n] > 0 && n !== u.at && cqNeutral(n, u)) {
         tg[n] = Math.min(tg[n] === undefined ? 99 : tg[n], r.dist[n]);
         options[u.id]++;
       }

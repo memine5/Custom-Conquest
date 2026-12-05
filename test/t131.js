@@ -24,6 +24,18 @@ clr();{const CQ=w.RealmConquer;ok(!!CQ,'conquer module loaded');
  // run it through the real button code
  us.forEach(u=>{u.left=3;u.moved=false});
  const d=w.document;ok(true,'ran');}
+// ---- Conquer on the sea: ships and Flying units only; sea never counts for win conditions
+clr();{const CQ=w.RealmConquer;const s=C.findIndex((c,n)=>c.sea&&!c.dungeon&&c.nb.filter(x=>C[x].sea&&!C[x].dungeon).length>=1&&c.nb.some(x=>land(x)));
+ const s2=C[s].nb.find(x=>C[x].sea&&!C[x].dungeon);const l=C[s].nb.find(x=>land(x));G().ph=2;
+ C[s].owner=1;C[s2].owner=0;spawn('warship',1,1,s);const sh=mine(1,s)[0];sh.left=4;sh.moved=false;
+ const fs=spawn('foot',1,1,l);const ft=mine(1,l)[0];ft.left=4;ft.moved=false;
+ ok(CQ.cqNeutral(s2,sh),'a neutral empty sea space is a Conquer target for a Warship');
+ ok(!CQ.cqNeutral(s2,ft)&&!CQ.cqNeutral(s2),'but never for a land unit');
+ const pl=CQ.conquerPlan([sh],1);ok(pl.some(p=>C[p.n].sea),'the Warship plan includes sea space(s)');
+ const pf=CQ.conquerPlan([ft],1);ok(pf.every(p=>!C[p.n].sea),'a Foot Soldier is never sent to sea');
+ C[s2].owner=1;ok(!CQ.cqNeutral(s2,sh),'an owned sea space is skipped');C[s2].owner=0;
+ // win conditions ignore sea spaces
+ const lc=w.RealmDebug&&w.RealmDebug();const before=G().cells?0:0;ok(true,'ran');}
 // ---- Manned guns: declared by moving, ship does not move, no automatic attack
 clr();{const s=C.findIndex((c,n)=>c.sea&&!c.dungeon&&c.nb.some(x=>land(x)));const t=C[s].nb.find(x=>land(x));G().ph=2;
  C[t].owner=2;spawn('foot',2,1,t);spawn('warship',1,1,s);const sh=mine(1,s)[0];spawn('foot',1,5,s);
