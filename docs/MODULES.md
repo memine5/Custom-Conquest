@@ -121,5 +121,5 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `929-fx-kit.js` | 1044 | Effect kit: one map effect per Spark / Sleet / Smoke card, and the smoke fill animation | drawTrapIcons |
 | `930-deck-menu.js` | 148 | Lobby: the Event deck of a seat is picked from its own menu (looks like the Codex Decks tab, click one to select it) | lobbyTiles, buildLobbyDom, renderLobby |
 | `931-colour-menu.js` | 163 | Lobby: the colour of a seat is picked from its own menu; each colour shows its capital castle, town and space decorations | buildLobbyDom, renderLobby |
-| `932-phase-fix.js` | 46 | Saved card libraries from before the phase rename: those cards still carry the old phase name and never match a phase | loadLib, importGame, guestMsg |
+| `932-phase-fix.js` | 30 | One-time fix: a saved card library from before the phase rename still has cards with the old phase name (they never match a phase) | loadLib |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

@@ -19,7 +19,7 @@ var CHANGELOG = [
     areas: [
       [
         "fixes",
-        ["Cards that still said Reinforce as their phase (older saved card libraries, loaded game files and the host's library online) now say Recruit and can be played."],
+        ["Cards that still said Reinforce as their phase (older saved card libraries) are changed to Recruit once and can be played and can be played."],
       ],
     ],
   },
