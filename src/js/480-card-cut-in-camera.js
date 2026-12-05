@@ -9,7 +9,7 @@ var CUTIN = 0,
     "undead-mounting-dread": 3600,
     "fate-reroll": 3000,
     "momentum-change-of-plans": 3200,
-    "nature-tsunami": 3600,
+    "sleet-tsunami": 3600,
     "nature-verdant-growth": 3600,
     "blood-blood-gate": 3800,
     "greed-shared-wealth": 3600,
@@ -445,8 +445,8 @@ function cxAmb() {
         var k = det.dataset.dk;
         if (!k || k === "none") return;
         if (k === "chaos")
-          k = ["blood", "greed", "nature", "momentum", "fate", "undead", "stars", "stone", "forge", "illusion"][
-            Math.floor(Math.random() * 10)
+          k = ["blood", "greed", "nature", "momentum", "fate", "undead", "stars", "stone", "forge", "illusion", "spark", "sleet"][
+            Math.floor(Math.random() * 12)
           ];
         var W = det.clientWidth,
           H = vb - vt,
@@ -498,7 +498,7 @@ function cxAmb() {
             ],
             { duration: T, easing: "ease-in", fill: "both" },
           );
-        } else if (k === "forge") {
+        } else if (k === "forge" || k === "spark") {
           e.className = "cxa cxspk";
           e.style.left = x + "px";
           e.style.top = vb - 6 + "px";

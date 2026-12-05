@@ -694,7 +694,7 @@ function natureSpecial(fx) {
     }
     domCardsToHand(me, cid === "nature-forage" ? 2 : 1, csSeat() === fx.k, "#27ae60", fsp);
   }
-  if (cid === "nature-gift-of-the-deep")
+  if (cid === "sleet-abyssal-aid")
     (fx.at || []).forEach(function (n) {
       if (!cells[n] || fogged(n)) return;
       riseShip(L, cells[n].p[0], cells[n].p[1], 0);
@@ -702,7 +702,7 @@ function natureSpecial(fx) {
         riseAt(n, fx.k, "warship");
       }, 30);
     });
-  if (cid === "nature-tsunami")
+  if (cid === "sleet-tsunami")
     (fx.x || []).slice(0, 10).forEach(function (pr, i) {
       var a = cells[pr[0]],
         b = cells[pr[1]];

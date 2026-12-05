@@ -1689,9 +1689,7 @@ function cityTick() {
   });
 }
 function cityFogHid(n) {
-  if (!fogOn()) return false;
-  var FR = (G.fog && G.fog.rev && G.fog.rev[acting]) || {};
-  return !FR[n];
+  return fogged(n);
 }
 var CITYVX = null,
   CITYVXK = "";

@@ -1,4 +1,4 @@
-// Treasure: No deck sells for 1g, one copy of each multi-unit card, Ward of Clouds ignores first hits per space.
+// Treasure: No deck discards for no gold, one copy of each multi-unit card, Ward of Clouds ignores first hits per space.
 const {JSDOM}=require('jsdom');
 let h=require('./lib').html(process.argv[2]);
 const w=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true}).window;let fails=0;
@@ -14,7 +14,7 @@ G().sandbox=false;
 // sell price
 T().hand[1]=[{k:'inc5'}];const g0=G().gold[1];
 const r=D().perform({a:'tsell',i:0});
-ok(r===''&&G().gold[1]===g0+1,'No deck sells a Treasure for 1g ('+(G().gold[1]-g0)+')');
+ok(r===''&&G().gold[1]===g0,'No deck: discarding a Treasure gives no gold ('+(G().gold[1]-g0)+')');
 D().perform({a:'deck',deck:bd.id});
 T().hand[1]=[{k:'inc5'}];const g1=G().gold[1];D().perform({a:'tsell',i:0});
 ok(G().gold[1]===g1+5,'other decks still sell for 5g');

@@ -804,7 +804,9 @@ function runAnims() {
     }
   }
   drawTokens();
-  if (A.ooc && !arOn) insetOpen(b.at, A);
+  if (A.ooc && !arOn) {
+    if (!A.nocam) insetOpen(b.at, A);
+  }
   else if (!arOn) camBattle(b.at);
   try {
     ilStartPop(b.at);
@@ -1358,7 +1360,7 @@ function watchBattles() {
     var addo = false;
     oa.ev.forEach(function (e) {
       if (e.n <= OASEEN) return;
-      AQ.push({ at: e.at, anim: { ooc: 1, lab: e.lab, h: e.h, r: e.r, g: e.g, n: e.n, ss: e.ss, sf: e.sf, dl: e.dl } });
+      AQ.push({ at: e.at, anim: { ooc: 1, lab: e.lab, h: e.h, r: e.r, g: e.g, n: e.n, ss: e.ss, sf: e.sf, dl: e.dl, nocam: e.nocam } });
       if (e.g && e.g.length && !reduceMo()) {
         GHOST[e.at] = (GHOST[e.at] || []).concat(
           e.g.map(function (g) {
@@ -1560,12 +1562,13 @@ function drawTokens() {
     if (u.dead || (!u.ghost && hidU(u))) return;
     if (!u.ghost && cargoBoxed(u)) return;
     if (!u.ghost && rtHeld(u)) return;
-    var a = (by[u.at] = by[u.at] || {}),
-      k = u.owner + "|" + u.def,
+    var bz = !u.ghost && u.bog === G.turn ? 1 : 0,
+      a = (by[u.at] = by[u.at] || {}),
+      k = u.owner + "|" + u.def + (bz ? "|bz" : ""),
       e = a[k];
     if (!e) {
       var d = def(u.def);
-      e = a[k] = { o: u.owner, d: u.def, ic: icon(u), el: !!(d && d.elite), lv: lvlOf(u), n: 0, sl: 0, hd: 0 };
+      e = a[k] = { o: u.owner, d: u.def, ic: icon(u), el: !!(d && d.elite), lv: lvlOf(u), n: 0, sl: 0, hd: 0, bz: bz };
     }
     e.n++;
     if (!u.ghost && autoHid(u)) e.hd++;
@@ -1673,6 +1676,7 @@ function drawTokens() {
         tokG,
       );
       if (blay(at) || BX[at] || pkShow(+at)) gi.classList.add("btok");
+      if (e.bz) gi.classList.add("bztok");
       if (e.hd && e.hd >= e.n) gi.classList.add("hidtok");
       if (RSEL) {
         var rids = rfGroupIds(+at, e.o, e.d);
@@ -1737,7 +1741,9 @@ function drawTokens() {
       gi.addEventListener("click", function (ev) {
         ev.stopPropagation();
         TOKMOD = { shift: ev.shiftKey, right: false };
+        TOKBZ = e.bz ? 1 : 2;
         tokClick(+at, e.o, e.d);
+        TOKBZ = 0;
         TOKMOD = null;
       });
       /* right click on a unit stack picks units instead of opening the browser menu */
@@ -1745,7 +1751,9 @@ function drawTokens() {
         ev.preventDefault();
         ev.stopPropagation();
         TOKMOD = { shift: ev.shiftKey, right: true };
+        TOKBZ = e.bz ? 1 : 2;
         tokClick(+at, e.o, e.d);
+        TOKBZ = 0;
         TOKMOD = null;
       });
       el(
@@ -1938,7 +1946,7 @@ function strandFix() {
   G.units.forEach(function (u) {
     if (u.dead || u.on || u.owner === 9 || u.dice) return;
     var c = cells[u.at];
-    if (!c || !c.sea || kw(u, "flying") || isSeaU(u)) return;
+    if (!c || !c.sea || kw(u, "flying") || isSeaU(u) || walkSea(u.at, u.owner)) return;
     var t = G.units.filter(function (x) {
       return !x.dead && x !== u && x.owner === u.owner && x.at === u.at && capOf(def(x.def)) > 0 && freeCap(x) > 0;
     })[0];
@@ -2032,10 +2040,11 @@ function startBattles() {
   });
   G.units
     .filter(function (w) {
-      return w.moved && !w.dead && mannedOK(w);
+      return mgOn(w);
     })
     .forEach(function (w) {
-      cells[w.at].nb.forEach(function (n) {
+      /* only the land space the ship declared (module 928) */
+      [w.mg.at].forEach(function (n) {
         var c = cells[n];
         if (c.sea || c.dungeon) return;
         if (
@@ -2136,7 +2145,7 @@ function rollSet(b, us) {
       u.dice.forEach(function (f) {
         var r = rw(u, f),
           v = r + (kw(u, "training") ? 1 : 0);
-        out.push({ u: u, r: r, v: v, hit: v >= RULES.hit, o: u.owner });
+        out.push({ u: u, r: r, v: v, hit: v >= RULES.hit, o: u.owner, fc: f });
       });
       return;
     }
@@ -2174,7 +2183,7 @@ function rollSet(b, us) {
         r = rw(u, faces);
         v = r + bb;
       }
-      out.push({ u: u, r: r, v: v, hit: v >= RULES.hit, o: u.owner, rwf: wr ? 1 : 0 });
+      out.push({ u: u, r: r, v: v, hit: v >= RULES.hit, o: u.owner, rwf: wr ? 1 : 0, fc: faces });
     }
     for (i = 0; i < n; i++) push(f);
     if (kw(u, "grit")) {
@@ -3095,7 +3104,7 @@ function reinfOptions(b, o) {
         put(u, { u: u, assist: true });
         return;
       }
-      if (mannedOK(u) && !cells[b.at].sea) {
+      if (mgOn(u) && u.mg.at === b.at && !cells[b.at].sea) {
         put(u, { u: u, remote: true });
         return;
       }

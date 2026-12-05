@@ -4,6 +4,17 @@ function dcSnap(card) {
     if (!card || !card.getBoundingClientRect) return null;
     var r = card.getBoundingClientRect();
     if (!r.width) return null;
+    /* resting position: a hovered or playable card sits a few pixels up, a disabled one does not */
+    var lift = 0;
+    try {
+      var tr0 = card.style.transition,
+        tf0 = card.style.transform;
+      card.style.transition = "none";
+      card.style.transform = "none";
+      lift = r.top - card.getBoundingClientRect().top;
+      card.style.transform = tf0;
+      card.style.transition = tr0;
+    } catch (x) {}
     var dk = card.classList.contains("tre") ? "treasure" : card.dataset.deck || "";
     var c = card.cloneNode(true);
     c.classList.remove("polcard", "hdragable", "cpsel", "cslive", "playing", "hsrc", "hdrag");
@@ -16,6 +27,7 @@ function dcSnap(card) {
     return {
       c: c,
       r: r,
+      lift: lift,
       dk: dk,
       idx: H ? Array.prototype.indexOf.call(H.children, card) : -1,
       hh: H ? H.offsetHeight : 0,
@@ -33,7 +45,8 @@ function dcPlay(sn) {
     L = document.createElement("div");
   L.className = "dfx";
   L.style.left = R0.left + "px";
-  L.style.top = R0.top + "px";
+  var NEWDK = sn.dk === "spark" || sn.dk === "smoke" || sn.dk === "sleet";
+  L.style.top = R0.top - (NEWDK ? sn.lift || 0 : 0) + "px";
   L.style.width = W + "px";
   L.style.height = H + "px";
   root.appendChild(L);
@@ -48,6 +61,9 @@ function dcPlay(sn) {
   L.appendChild(c);
   var dk = sn.dk,
     T = 1400;
+  /* the Spark, Smoke and Sleet discards start from the card's resting spot and lift it like a hovered card, so a disabled card lines up with the rest */
+  if (NEWDK)
+    L.animate([{ transform: "translateY(" + (sn.lift || 0) + "px)" }, { transform: "translateY(-4px)" }], { duration: 140, easing: "ease-out", fill: "both" });
   function A(e, kf, o) {
     o.fill = "both";
     return e.animate(kf, o);
@@ -740,6 +756,12 @@ function dcPlay(sn) {
     T = forgeDisc(c, L, W, H, A, E);
   } else if (dk === "illusion") {
     T = illusionDisc(c, L, W, H, A, E);
+  } else if (dk === "spark") {
+    T = sparkDisc(c, L, W, H, A, E);
+  } else if (dk === "smoke") {
+    T = smokeDisc(c, L, W, H, A, E);
+  } else if (dk === "sleet") {
+    T = sleetDisc(c, L, W, H, A, E);
   } else {
     T = 500;
     A(
@@ -1071,7 +1093,7 @@ function watchTraps() {
           : "A bush rustles, and an Event card bursts out into your hand.",
     };
   });
-  PREVS["nature-gift-of-the-deep"] = {
+  PREVS["sleet-abyssal-aid"] = {
     cells: { A: B },
     cap: "A",
     toks: {},
@@ -1097,7 +1119,7 @@ function watchTraps() {
     },
     cap2: "A warship rises from the waves.",
   };
-  PREVS["nature-tsunami"] = {
+  PREVS["sleet-tsunami"] = {
     cells: { A: B, C: R },
     cap: "A",
     toks: { C: [["👹", ""]] },

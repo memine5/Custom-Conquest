@@ -1532,7 +1532,7 @@ function logViewer() {
   return NET.role === "guest" ? NET.seat : acting;
 }
 function secretCard(cid) {
-  return !!(cid && ((TRAPT[cid] && TRAPT[cid].hid) || cid === "momentum-bullet-time"));
+  return !!(cid && ((TRAPT[cid] && TRAPT[cid].hid) || cid === "momentum-bullet-time" || cid === "smoke-jumpscare"));
 }
 function select(n) {
   if (Date.now() - NOCLICK < 400) return;
@@ -1680,8 +1680,8 @@ function render() {
         c.inc,
     );
   });
-  var FO = fogOn(),
-    FR = FO ? (G.fog && G.fog.rev && G.fog.rev[acting]) || {} : null;
+  var FO = fogOn() || smkAny(),
+    FR = FO ? fogRevealMap() : null;
   cells.forEach(function (c, n) {
     var fg = FO && !FR[n],
       f0 = c.g.firstChild,
@@ -2384,17 +2384,17 @@ function reachCore(idm) {
     if (c !== from) {
       if (trenchStop(c, acting)) continue;
       if (!cb && (fly ? enemyFlyAt(c, 1) : enemyAt(c, 1))) continue;
-      if (!fly && !seaN && cells[c].sea && !(rb && c !== from)) continue;
+      if (!fly && !seaN && cells[c].sea && !(rb && c !== from) && !walkSea(c, acting)) continue;
     }
     sMvNb(c, acting).forEach(function (w) {
-      var nd = d + 1 + (gasAt(w, acting) ? 1 : 0),
+      var nd = d + 1 + (gasAt(w, acting) ? 1 : 0) + blzCost(c, w),
         worm = cells[c].nb.indexOf(w) < 0; /* a wormhole link: preferred over normal movement when it is as short */
       if (dist[w] !== undefined && (dist[w] < nd || (dist[w] === nd && !worm))) return;
       if (rb && !seaN && !fly && c !== from && cells[c].sea && cells[w].sea) return;
       if (!fly) {
         if (seaN > 0) {
           if (!cells[w].sea) return;
-        } else if (cells[w].sea && !boardable(w, sl.length) && !(rb && !cells[c].sea)) return;
+        } else if (cells[w].sea && !boardable(w, sl.length) && !(rb && !cells[c].sea) && !walkSea(w, acting)) return;
       }
       dist[w] = nd;
       par[w] = c;
@@ -2404,7 +2404,7 @@ function reachCore(idm) {
     !aboard &&
     !seaN &&
     sl.every(function (u) {
-      return (u.def === "wizard" && tHas(acting, "wiztp")) || blinkOn(acting);
+      return (u.def === "wizard" && tHas(acting, "wiztp")) || blinkOn(acting) || !!u.stp;
     })
   ) {
     dist = {};
@@ -2424,7 +2424,7 @@ function reachCore(idm) {
     Object.keys(bd2).forEach(function (z) {
       z = +z;
       if (z === from) return;
-      if (cells[z].sea && !boardable(z, sl.length)) return;
+      if (cells[z].sea && !boardable(z, sl.length) && !walkSea(z, acting)) return;
       dist[z] = bd2[z];
       par[z] = from;
     });
@@ -2499,7 +2499,7 @@ function routeViaTry(idm, seat, via, n) {
       if (c === from) return false;
       if (trenchStop(c, seat)) return true;
       if (!cb && (fly ? enemyFlyAt(c, 1) : enemyAt(c, 1))) return true;
-      return !fly && !seaN && cells[c].sea && !(rb && c !== from);
+      return !fly && !seaN && cells[c].sea && !(rb && c !== from) && !walkSea(c, seat);
     };
     var wps = [];
     via.forEach(function (c) {
@@ -2541,7 +2541,7 @@ function routeViaTry(idm, seat, via, n) {
       cur = tgt;
     }
     var cost = 0;
-    for (var j = 1; j < route.length; j++) cost += 1 + (gasAt(route[j], seat) ? 1 : 0);
+    for (var j = 1; j < route.length; j++) cost += 1 + (gasAt(route[j], seat) ? 1 : 0) + blzCost(route[j - 1], route[j]);
     if (cost > mv || route.length > 40) return null;
     return { mid: route.slice(1, -1), cost: cost };
   } finally {
@@ -2785,7 +2785,7 @@ function doMove(idm, n, seat, via) {
     return !u.dead;
   });
   /* boarding: the seats of all your ships in that space add up; units that don't fit stay where they were */
-  var boarders = cells[n].sea
+  var boarders = cells[n].sea && !walkSea(n, seat)
     ? sl.filter(function (u) {
         return !u.on && !isSeaU(u) && !kw(u, "flying");
       })
@@ -2807,7 +2807,10 @@ function doMove(idm, n, seat, via) {
       return u.def === "wizard";
     }) &&
       !!tHas(seat, "wiztp")) ||
-      blinkOn(seat));
+      blinkOn(seat) ||
+      sl.every(function (u) {
+        return !!u.stp;
+      }));
   G.mvseq = (G.mvseq || 0) + 1;
   var route = [from].concat(path.slice().reverse()).concat([n]),
     mvr = { s: G.mvseq, r: tpm ? [from, n] : route, tp: tpm ? 1 : 0 };
@@ -3207,8 +3210,9 @@ function conquest() {
       }
     } else if (c.own2 && k.length === 1 && ownC(c, k[0]) && allied(c.owner, c.own2)) {
     } else if (c.sea) {
-      var no = k.length === 1 ? k[0] : 0;
-      if (c.owner !== no || c.own2) {
+      /* a sea space stays captured: it only changes hands when exactly one kingdom has ships in it */
+      var no = k.length === 1 ? k[0] : c.owner;
+      if (k.length === 1 && (c.owner !== no || c.own2)) {
         c.owner = no;
         c.own2 = 0;
         c.shp = null;
@@ -4079,7 +4083,17 @@ function _renderUnits() {
       });
       render();
     });
+    tb.classList.add("ubrow");
     tb.appendChild(sa);
+    if (mv) {
+      var cq = mk("button", "Conquer");
+      cq.type = "button";
+      cq.title = "Spread the selected units out to fill every neutral space they can reach";
+      cq.addEventListener("click", function () {
+        conquerMove();
+      });
+      tb.appendChild(cq);
+    }
     tb.appendChild(hf);
     tb.appendChild(cl);
     L.appendChild(tb);
@@ -4315,6 +4329,11 @@ function stackCount(len, md, cur) {
   if (md.shift && cur === n) return 0;
   return n;
 }
+/* the Wizard that is blazing (Blaze of Glory) is its own stack on the map: a click on either stack picks only that stack's units */
+var TOKBZ = 0;
+function bzOk(u) {
+  return !TOKBZ || (TOKBZ === 1) === (u.bog === G.turn);
+}
 function tokClick(at, o, did) {
   if (!G || Date.now() - NOCLICK < 400) return;
   if (RTSEL) {
@@ -4328,11 +4347,11 @@ function tokClick(at, o, did) {
     sel = at;
     upOpen = true;
     var us = G.units.filter(function (u) {
-      return u.at === at && u.owner === acting && u.def === did && u.left > 0 && !u.dead && !u.on && !planLocked(u);
+      return u.at === at && u.owner === acting && u.def === did && u.left > 0 && !u.dead && !u.on && !planLocked(u) && bzOk(u);
     });
     if (!us.length)
       us = G.units.filter(function (u) {
-        return u.at === at && u.owner === acting && u.def === did && u.left > 0 && !u.dead;
+        return u.at === at && u.owner === acting && u.def === did && u.left > 0 && !u.dead && bzOk(u);
       });
     var md = TOKMOD || {};
     TOKMOD = null;

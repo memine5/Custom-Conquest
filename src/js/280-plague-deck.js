@@ -307,7 +307,7 @@ function doPlayFx(k, i, p, src) {
     }
   } catch (e) {}
   var fxx = null;
-  if (id === "nature-tsunami") {
+  if (id === "sleet-tsunami") {
     try {
       fxx = [];
       cells.forEach(function (c, sn) {
@@ -665,6 +665,37 @@ function renderFx0() {
     il_u: "Your unit",
     il_eu: "Enemy unit",
     il_grp: "Your group (space)",
+    sp_own: "Allied space",
+    sl_sea: "Sea space to freeze",
+    sl_w1: "First space",
+    sl_w2: "Second space (next to the first)",
+    sl_dom: "Space at the centre of the dome",
+    sl_snare: "Move units that step on it to",
+    sl_ice: "Sea space for the trap",
+    sl_reg: "Region (pick a space in it)",
+    sl_brk: "Space with your wall or dome",
+    sl_bat: "Battle space",
+    sl_ctl: "Space you control",
+    sl_frz: "Frozen sea space",
+    sl_fgz: "Enemy group",
+    sl_trawl: "Copy of",
+    sm_adj: "Space to cover",
+    sm_own: "Smoke space",
+    sm_dst: "Leap to",
+    sm_ag: "Allied group",
+    sm_rg: "Region you control (pick a space in it)",
+    sm_twin: "Copy of",
+    sp_foe: "Space next to your units",
+    sp_ign: "Ignited space",
+    sp_any: "Space",
+    sp_reg: "Region (pick a space in it)",
+    sp_w1: "First space",
+    sp_w2: "Second space",
+    sp_wz: "Wizard (space)",
+    sp_bat: "Battle space",
+    sp_t2: "Place the second trap on",
+    sp_rb1: "First allied space",
+    sp_rb2: "Second allied space",
     il_bg: "Group to banish",
     il_to: "Becomes",
     il_eg: "Enemy group",
@@ -1265,8 +1296,9 @@ function renderTreasure() {
       : "In the Draw phase you draw a Treasure from the shared deck instead of an Event card once your Event hand is full (no draw while your Treasure hand is full).") +
     " Hold up to " +
     tmax(k) +
-    ". Sell any card for " +
-    (T.br[k] === G.turn ? "10g (Treasure Broker)" : sellPay(k) + "g") +
+    (sellPay(k)
+      ? ". Sell any card for " + (T.br[k] === G.turn ? "10g (Treasure Broker)" : sellPay(k) + "g")
+      : ". Discard any card for no gold") +
     "; it goes straight back into the deck. " +
     T.pile.length +
     " cards in the deck.";
@@ -1278,7 +1310,7 @@ function renderTreasure() {
     r.appendChild(mk("div", tText(e)));
     var row = mk("div", null, "row");
     row.style.marginTop = "6px";
-    var sb = mk("button", "Sell for " + sellPay(k) + "g");
+    var sb = mk("button", sellPay(k) ? "Sell for " + sellPay(k) + "g" : "Discard");
     sb.type = "button";
     sb.addEventListener("click", function () {
       var er = perform({ a: "tsell", i: i });
@@ -1707,7 +1739,7 @@ function renderHandBar() {
       tName(e),
       "Treasure · passive",
       tText(e),
-      "Sell " + pay + "g",
+      pay ? "Sell " + pay + "g" : "Discard",
       function () {
         var er = dcUse(trr.parentNode, function () {
           return perform({ a: "tsell", i: i });

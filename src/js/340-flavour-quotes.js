@@ -33,9 +33,9 @@ var FLAV = {
   "nature-scavenge": "The forest floor is littered with useful sharp things.",
   "nature-forage": "Berries, roots, and a snare someone forgot to collect.",
   "nature-summon-storm": "The sky answers those who know its name.",
-  "nature-gift-of-the-deep": "The tide brings what the tide decides.",
+  "sleet-abyssal-aid": "The tide brings what the tide decides.",
   "nature-root-bridge": "Ask the old trees nicely, and they'll lend you a hand across.",
-  "nature-tsunami": "The sea is patient. Then it isn't.",
+  "sleet-tsunami": "The sea is patient. Then it isn't.",
   "nature-sinkhole": "The ground here is hungry.",
   "nature-brambles": "Every thorn has an opinion about trespassers.",
   "nature-ambush": "The bushes have eyes, and spears.",
@@ -238,6 +238,11 @@ function mapFx(fx) {
       poolFx(g, x, y, fx, anim);
       return;
     }
+    if (fx.cid === "nature-hunted" || fx.cid === "nature-strangling-vines") {
+      natureNewBurst(g, x, y, anim, fx.cid);
+      return;
+    }
+    if (fxCardBurst(g, x, y, anim, fx.cid, fx, si)) return;
     if (dk === "blood") {
       for (var i = 0; i < 12; i++) {
         var a = rnd(0, 6.28),
@@ -265,6 +270,12 @@ function mapFx(fx) {
       forgeMapBurst(g, x, y, anim);
     } else if (dk === "illusion") {
       illusionMapBurst(g, x, y, anim);
+    } else if (dk === "spark") {
+      sparkMapBurst(g, x, y, anim);
+    } else if (dk === "smoke") {
+      smokeMapBurst(g, x, y, anim);
+    } else if (dk === "sleet") {
+      sleetMapBurst(g, x, y, anim);
     } else if (dk === "greed") {
       for (var i = 0; i < 12; i++) {
         var a = rnd(-2.6, -0.5),
