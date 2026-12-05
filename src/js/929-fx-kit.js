@@ -102,7 +102,11 @@ function fxMega(g, x, y, anim, dl) {
   var dim = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#000", opacity: 0 });
   anim(dim, [{ opacity: 0 }, { opacity: 0.82, offset: 400 / DD }, { opacity: 0.82, offset: (DD - 800) / DD }, { opacity: 0 }], { duration: DD, delay: dl });
   fxStar(g, x, y, anim, dl, STILL);
-  var T0 = dl + STILL;
+  /* the blast parts are made only when the blast starts: a delayed animation would show its first frame (ring, debris) over the star */
+  var Tret = dl + STILL;
+  setTimeout(function () {
+  if (g.isConnected === false) return;
+  var T0 = 0;
   fxFlash(g, x, y, 420, anim, T0, "#ffffff", 700);
   var cr = mfx(g, "circle", { cx: x, cy: y + 4, r: 40, fill: "#1a0f08", opacity: 0 });
   anim(cr, [{ opacity: 0 }, { opacity: 0.85, offset: 0.1 }, { opacity: 0.85, offset: 0.85 }, { opacity: 0 }], { duration: CLOUD, delay: T0 + 100 });
@@ -137,7 +141,8 @@ function fxMega(g, x, y, anim, dl) {
     sh.push({ transform: "none" });
     svg.animate(sh, { duration: 900, delay: T0, easing: "linear" });
   }
-  return T0 + CLOUD + 200;
+  }, Tret);
+  return Tret + CLOUD + 200;
 }
 /* the card is played: the Wizard ignites (red flash, flames, heat ring); the explosion comes at the start of Combat */
 function fxIgnite(g, x, y, anim, dl) {

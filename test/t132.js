@@ -15,7 +15,13 @@ for(const d in ids)for(const i of ids[d]){const id=d+'-'+i;ok(!!F.FXKIT[id],id+'
  try{F.fxCardBurst(g,60,60,(e,kf,o)=>{k++;e.animate&&e.animate(kf,o)},id,{at:[0,1],cid:id},0);F.fxCardBurst(g,90,60,(e,kf,o)=>{k++},id,{at:[0,1],cid:id},1)}catch(e){err=e.message}
  ok(!err&&g.childNodes.length>1&&k>=3,id+' draws '+g.childNodes.length+' elements, '+k+' animations'+(err?' '+err:''))}
 // Blaze of Glory is far bigger than a Fireball
-const a=w.document.createElementNS(NS,'g'),b=w.document.createElementNS(NS,'g');F.fxMega(a,0,0,()=>{},0);F.fxBlast(b,0,0,1.5,()=>{},0);
+const a=w.document.createElementNS(NS,'g'),b=w.document.createElementNS(NS,'g');
+w.document.body.appendChild(a);F.fxMega(a,0,0,()=>{},0);
+const early=a.childNodes.length,earlyTags=[...a.childNodes].map(n=>n.tagName).join();
+ok(early<=6&&!/BOOM/.test(a.textContent)&&!a.querySelector('text'),'during the build-up only the dim and the star exist (no ring, no debris): '+early+' parts');
+ok([...a.querySelectorAll('rect')].length===1,'no debris boxes during the build-up');
+await new Promise(r=>setTimeout(r,2150));
+F.fxBlast(b,0,0,1.5,()=>{},0);
 ok(a.childNodes.length>b.childNodes.length*2,'Blaze of Glory has over twice the parts of a Fireball ('+a.childNodes.length+' vs '+b.childNodes.length+')');
 ok(!!a.querySelector('text')&&/BOOM/.test(a.textContent),'Blaze of Glory shows BOOM');
 // smoke fill: clip path bound to the cell shape
@@ -37,7 +43,7 @@ ok(c1>c0,'a newly covered space queues one fill ('+c0+'->'+c1+')');ok(c2===c1,'r
 // Request AC: ignition at play, star then BOOM at the blast, hits delayed, trail
 {const ig=w.document.createElementNS(NS,'g');F.FXKIT['spark-blaze-of-glory'](ig,10,10,()=>{},{at:[0]},0);
 ok(ig.childNodes.length>5&&!/BOOM/.test(ig.textContent),'playing Blaze of Glory only ignites the Wizard (no explosion)');
-const mg=w.document.createElementNS(NS,'g');F.fxMega(mg,0,0,()=>{},0);
+const mg=w.document.createElementNS(NS,'g');w.document.body.appendChild(mg);F.fxMega(mg,0,0,()=>{},0);await new Promise(r=>setTimeout(r,2150));
 ok(!!mg.querySelector('polygon')&&/BOOM/.test(mg.textContent),'the explosion starts with a star and ends with BOOM');
 const dr=mg.querySelector('rect');ok(dr&&+dr.getAttribute('width')>10000,'the dim covers the whole map');
 const lay=w.document.createElementNS(NS,'g');w.document.body.appendChild(lay);
