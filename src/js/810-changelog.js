@@ -16,7 +16,7 @@ var CHANGELOG = [
     v: 5,
     cur: true,
     title: "Everything since the last merge",
-    areas: [],
+    areas: [["map", ["The browser-tab icon shows the level 1 Momentum castle filling the whole icon."]]],
   },
   {
     v: 4,
