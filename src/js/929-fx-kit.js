@@ -193,6 +193,16 @@ function fxRunes(g, x, y, r, anim, dl, col) {
       t = mfx(g, "text", { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r + 3, "text-anchor": "middle", style: "font:800 9px system-ui;fill:" + (col || "#8ff0d0") + ";filter:drop-shadow(0 0 3px " + (col || "#8ff0d0") + ")", opacity: 0 }, FXRUNES.charAt((i * 3 + Math.floor(rnd(0, 6))) % FXRUNES.length));
     anim(t, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1.2)", offset: 0.3 }, { opacity: 1, transform: "scale(1)", offset: 0.75 }, { opacity: 0, transform: "scale(1.3)" }], { duration: 1800, delay: (dl || 0) + i * 70, easing: "ease-out" });
   }
+  /* the runes keep swapping places like Fate's numbers, then stop on one each */
+  var rt = ring.parentNode ? Array.prototype.slice.call(g.querySelectorAll("text")).slice(-n) : [];
+  var rv = setInterval(function () {
+    rt.forEach(function (t) {
+      if (t.isConnected) t.textContent = sleetRuneChar();
+    });
+  }, 70);
+  setTimeout(function () {
+    clearInterval(rv);
+  }, (dl || 0) + 1500);
   var c = mfx(g, "circle", { cx: x, cy: y, r: r - 4, fill: "none", stroke: col || "#8ff0d0", "stroke-width": 1.2, "stroke-dasharray": "3 4", opacity: 0 });
   anim(c, [{ opacity: 0, transform: "rotate(0) scale(.6)" }, { opacity: 0.9, transform: "rotate(90deg) scale(1)", offset: 0.3 }, { opacity: 0, transform: "rotate(220deg) scale(1.1)" }], { duration: 1800, delay: dl || 0 });
 }

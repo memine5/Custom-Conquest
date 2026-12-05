@@ -12,12 +12,12 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 220 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 263 | Movement glide | glideFor |
-| `150-battle-camera.js` | 4202 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 4208 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 438 | Win conditions |  |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
 | `190-starting-army.js` | 224 | Starting army |  |
-| `200-sandbox.js` | 3874 | Testing sandbox | render |
+| `200-sandbox.js` | 3878 | Testing sandbox | render |
 | `210-treasure-deck.js` | 544 | Treasure deck |  |
 | `220-blood-deck.js` | 455 | Blood deck effects |  |
 | `230-greed-deck.js` | 614 | Greed deck effects |  |
@@ -46,14 +46,14 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `470-hover-effects.js` | 211 | hover: show temporary effects on units and kingdoms |  |
 | `480-card-cut-in-camera.js` | 1199 | card "cut-in" camera: split-screen close-ups of the affected spaces | pfxTop, polLayer |
 | `490-discard-anims.js` | 1418 | discard animations (per deck) | renderHandBar |
-| `500-draw-anims.js` | 952 | Per-deck draw animations |  |
+| `500-draw-anims.js` | 953 | Per-deck draw animations |  |
 | `510-stars-deck.js` | 3232 | Stars deck (celestial magic: utility and ranged attacks) | loadLib, fxOpts2, doPlayFx, doPlay, hmax, counterNeeded, doCounter, adj, shownTo, kw, TRAPT_NAME, trapIcon |
 | `520-stone-deck.js` | 2864 | Stone deck (construction, defences and stone) | loadLib, revertTransforms, maxHp, secretCard, annCard, kw, reachCore, doMove, doPlayFx, fxOpts2, render |
 | `530-blood-pentagrams.js` | 141 | Blood pentagrams: a blood-red summoning circle with a pentagram is drawn under every Blood effect (map + codex previews) | mapFx |
 | `540-forge-deck.js` | 2134 | Forge deck (smithing, equipment, treasure and dungeons) | loadLib, purge, drawFor, nextPhase, maxHp, kw, mvOf, cardMod, incomeBase, isUK, fxOpts, doPlayFx, fxOpts2, hidU, renderFx |
 | `550-illusion-deck.js` | 3646 | Illusion deck (stage magic: phantoms, disguises and mind games) | loadLib, secretCard, annCard, isUK, dealHit0, dealHit, fightRound0, fightRound, applyHits, sacUnits, kw, mvOf, rollSet, revertTransforms, foSweep, def, drawTokens, perform, snapshot, doBuy, fxOpts2, specOf, fxOpts, doPlayFx, applyIntent0, render, showDeckCards, renderLobby, showScreen |
-| `560-map-art.js` | 526 | map art: terrain detail, coast rings, waves, paper texture, compass, frame | renderLobby, render |
-| `570-capital-art-v2.js` | 3107 | capital city art v2 (shared with the evolution preview page) | drawTokens, render, commit |
+| `560-map-art.js` | 532 | map art: terrain detail, coast rings, waves, paper texture, compass, frame | renderLobby, render |
+| `570-capital-art-v2.js` | 3173 | capital city art v2 (shared with the evolution preview page) | drawTokens, render, commit |
 | `580-pings.js` | 105 | pings: double-click the map to drop a marker everyone sees |  |
 | `590-hand-bar-lock.js` | 206 | hand bar: lock to the tallest card in your deck | renderHandBar, drawCardAnim, hbSmooth |
 | `600-dungeon-cooldown.js` | 109 | dungeon cooldown + guardian counts | snapshot, render |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 396 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 429 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 204 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -93,16 +93,16 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `899-archmage.js` | 226 | The Archmage: Attune (a school chosen in each Income phase, lasting until the next Income phase) | applyIntent, dealHit, kw, incomeBase, drawPhase, pickBar, mvOf |
 | `900-anim-reliability.js` | 89 | Animation reliability: forget old animation memory on a new game / join, never stay "busy" forever | newGame, importMap, commit, render, runAnims |
 | `901-hidden-popup.js` | 32 | Hidden-reason popup: a short text popup (like the artifact one) when a secret reason stops something |  |
-| `902-damage-inset.js` | 94 | Damage inset: damage outside combat (cards, Storm surge, traps) plays in a small cut-out camera in the top right corner, with a title and a line about what happened. The main camera stays where it is. It sits over the map, not the side tab. | viewBox4 |
+| `902-damage-inset.js` | 107 | Damage inset: damage outside combat (cards, Storm surge, traps) plays in a small cut-out camera in the top right corner, with a title and a line about what happened. The main camera stays where it is. It sits over the map, not the side tab. | viewBox4 |
 | `903-lockin-concede-spectate.js` | 416 | Auto lock-in, conceding, and spectators | humanSeats, fogged, applyIntent, nextPhase, snapshot, broadcast, netMapAll, perform, guestMsg, render |
 | `904-card-space-pick.js` | 209 | Picking spaces for cards: map picks for groups, banner, dim/pulse, reasons, confirm popup at the space | fxWhyNot, renderFx |
-| `905-battle-arena.js` | 1174 | Battle arena: battles play in a themed box in the middle of the screen instead of zooming the map | showRolls, bash, hitOnly, bashFlushAll, clearRolls, rndBar, blay, rtStart, rfStart, camBattle, rtPop, castleCapAnim, dfxShow, animForget, rwUI, pfxTop, polLayer, drawTokens, pkBar, render, watchBattles |
+| `905-battle-arena.js` | 1175 | Battle arena: battles play in a themed box in the middle of the screen instead of zooming the map | showRolls, bash, hitOnly, bashFlushAll, clearRolls, rndBar, blay, rtStart, rfStart, camBattle, rtPop, castleCapAnim, dfxShow, animForget, rwUI, pfxTop, polLayer, drawTokens, pkBar, render, watchBattles |
 | `906-card-popup.js` | 169 | Card choices as a popup next to the space: the unit / option rows of a card move out of the bottom box into a small popup at the space they belong to. Unit cards: click a space with an eligible unit first, then pick from that space's list. Cards without a space (a player, a number) keep the small bottom box. Phones get a bottom sheet. | renderFx |
 | `907-bottom-bars.js` | 14 | Bottom bar: the battle summary slides up from the top edge of the hand, over the map. It is an overlay, so the map never changes size. |  |
 | `908-ward-clouds.js` | 24 | Ward of Clouds (Treasure): in a space with your Storm Elementals, your units ignore the first hit of the turn, plus one more for each extra Storm Elemental. Counted per space and owner, reset every turn. | dealHit |
 | `909-misdirect-tag.js` | 30 | Misdirection: the misdirected enemy group is tagged in the arena so everyone can see who is affected | arTok |
 | `910-pile-view.js` | 76 | Hand bar tabs: Hand / Discard / Deck. The piles are shown in alphabetical order, so the deck order is never leaked | renderHandBar |
-| `913-bash-fx.js` | 359 | Bash animations: every unit type has its own attack in the battle arena |  |
+| `913-bash-fx.js` | 388 | Bash animations: every unit type has its own attack in the battle arena |  |
 | `914-spark-deck.js` | 739 | Spark deck (fire, embers and ash: ignited spaces, fire walls, explosions) | loadLib, conquest, stormSurge, startBattles, kw, fxOpts2, fxWhyNot, drawTrapIcons |
 | `915-deck-order.js` | 40 | Deck order in the deck lists: Stone, Smoke, Spark, Sleet, Nature sit side by side | loadLib |
 | `916-root-bridge.js` | 258 | Walkable sea (Root Bridge now, Frozen Sea later) | fxOpts2, fxWhyNot, calcReach, doMove, strandFix, drawTrapIcons |
@@ -110,7 +110,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `918-sleet-deck.js` | 1022 | Sleet deck (ice, drowned cities and things beneath the waves) | loadLib, doMove, applyHits, nextPhase, fxOpts2, fxWhyNot, drawTrapIcons, render |
 | `919-smoke-deck.js` | 836 | Smoke deck (smoke, shadows and blades from the dark) | loadLib, commit, fogged, hidU, snapshot, kw, rollSet, doMove, fxOpts2, fxWhyNot, startBattles, drawTrapIcons |
 | `920-smoke-anims.js` | 89 | Smoke animations: "Shade and form" (draw) and "Shredded by wind" (discard) |  |
-| `921-sleet-anims.js` | 79 | Sleet animations: "Rising from the deep" (draw) and "Shatter" (discard) |  |
+| `921-sleet-anims.js` | 114 | Sleet animations: "Rising from the deep" (draw) and "Shatter" (discard) |  |
 | `922-smoke-card-fx.js` | 357 | Smoke card effects: map burst when a Smoke card is played + Codex preview clips for every Smoke card |  |
 | `923-spark-previews.js` | 320 | Spark Codex previews: an animated clip for every Spark card (the map burst already lives in 917) |  |
 | `924-sleet-card-fx.js` | 306 | Sleet card effects: map burst when a Sleet card is played + Codex preview clips for the Sleet cards without one |  |
@@ -118,6 +118,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `926-cam-popup.js` | 57 | Action cam: effects play inside the cam, and card popups wait until the cam has gone | pfxTop, polLayer, showCardPop, insetOpen, insetClose |
 | `927-conquer-move.js` | 103 | Conquer button: spread the selected units over every neutral land space they can reach |  |
 | `928-manned-guns.js` | 117 | Manned guns: a ship with 5+ Foot Soldiers aboard declares a land attack by moving onto the enemy land space. The ship stays at sea; the move only declares the fight (u.mg | reachCore, doMove, drawTrapIcons |
-| `929-fx-kit.js` | 876 | Effect kit: one map effect per Spark / Sleet / Smoke card, and the smoke fill animation | drawTrapIcons |
+| `929-fx-kit.js` | 886 | Effect kit: one map effect per Spark / Sleet / Smoke card, and the smoke fill animation | drawTrapIcons |
 | `930-deck-menu.js` | 148 | Lobby: the Event deck of a seat is picked from its own menu (looks like the Codex Decks tab, click one to select it) | lobbyTiles, buildLobbyDom, renderLobby |
+| `931-colour-menu.js` | 163 | Lobby: the colour of a seat is picked from its own menu; each colour shows its capital castle, town and space decorations | buildLobbyDom, renderLobby |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

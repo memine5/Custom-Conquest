@@ -10,6 +10,9 @@ var CITYTH = {
   star: { w: "#cfc8ec", wd: "#7d76a8", sh: "dome", x: "star", hs: "observ", sail: "#e9e2ff" },
   rock: { w: "#a39d93", wd: "#625d55", sh: "flat", x: "rocks", hs: "block", sail: "#c9c2b4" },
   forge: { w: "#625a53", wd: "#2f2925", sh: "flat", x: "smoke", win: "#ffa13a", hs: "workshop", sail: "#4a4440" },
+  ember: { w: "#4a3d36", wd: "#1c1612", sh: "spike", win: "#ff7a1a", x: "embers", hs: "crooked", sail: "#3a2a24" },
+  frost: { w: "#cfe8f0", wd: "#6a98ac", sh: "spike", win: "#8ff0d0", x: "ice", hs: "obelisk", sail: "#d6f2ff" },
+  haze: { w: "#463d5e", wd: "#201a30", sh: "dome", win: "#ffd27a", x: "lantern", hs: "gothic", sail: "#9c8cc8" },
   mist: { w: "#54476a", wd: "#2a2236", sh: "crooked", x: "mist", win: "#dccdff", hs: "tent", sail: "#bfb0e6" },
 };
 var CITYSTAGE = [
@@ -253,6 +256,26 @@ function cityCastle(mk, g, o) {
       "#7a6cff",
       0.6,
     );
+  }
+  if (T.x === "embers") {
+    [-1, 1].forEach(function (sd) {
+      var fx = x + sd * (W / 2 + 3);
+      P("M" + f(fx) + " " + f(b) + "v-2", "none", "#1c1612", 0.9);
+      P("M" + f(fx) + " " + f(b - 2) + "q-1.5 -2.6 0 -5q1.5 2.4 0 5z", "#ff8a2a", "#a8330a", 0.25).setAttribute("class", "citysmoke");
+    });
+  }
+  if (T.x === "ice") {
+    [-1, 1].forEach(function (sd) {
+      var fx = x + sd * (W / 2 + 2.4);
+      P("M" + f(fx - 1.2) + " " + f(b + 0.5) + "l1.2 -5.4l1.2 5.4z", "#dff6ff", "#5a8aa0", 0.25);
+      P("M" + f(fx + sd * 2.4) + " " + f(b + 0.5) + "l.8 -3.2l.8 3.2z", "#bfe6f0", "#5a8aa0", 0.2);
+    });
+    P("M" + f(x - W / 2 - 5) + " " + f(b + 0.5) + "q-2 -3 0 -6q2 -2 0 -4", "none", "#1d5a4a", 0.9);
+  }
+  if (T.x === "lantern") {
+    P("M" + f(x + W / 2 + 2) + " " + f(b + 0.5) + "v-6.4h-2.2", "none", "#2a2040", 0.6);
+    P("M" + f(x + W / 2 - 0.6) + " " + f(b - 5.6) + "h1.8v2.2h-1.8z", "#ffd27a", "#8a6a22", 0.25);
+    P("M" + f(x - W / 2 - 8) + " " + f(b - 1) + "q4 -2.4 8 0t8 0", "none", "rgba(190,170,240,.5)", 1.1).setAttribute("class", "citymist");
   }
   if (T.x === "rocks") {
     P("M" + f(x - W / 2 - 4) + " " + f(b + 1) + "a2.4 1.8 0 0 1 4.8 0Z", "#8a857c", "#4a463f", 0.3);
@@ -1090,8 +1113,14 @@ function cityExtra(mk, g, hx, hy, s, o, r) {
               ? "#b48cc8"
               : o.th === "forge"
                 ? "#4a4a40"
-                : "#3f6f36";
-  if (o.th === "dead") {
+                : o.th === "ember"
+                  ? "#2a2420"
+                  : o.th === "frost"
+                    ? "#9fd8ee"
+                    : o.th === "haze"
+                      ? "#4a3f66"
+                      : "#3f6f36";
+  if (o.th === "dead" || o.th === "ember") {
     P(
       "M" +
         f(hx) +
@@ -1119,6 +1148,8 @@ function cityExtra(mk, g, hx, hy, s, o, r) {
       tc,
       0.7,
     );
+    if (o.th === "ember")
+      P("M" + f(hx) + " " + f(hy - 4.4 * s) + "q" + f(-1.3 * s) + " " + f(-2.4 * s) + " 0 " + f(-4.2 * s) + "q" + f(1.3 * s) + " " + f(2 * s) + " 0 " + f(4.2 * s) + "z", "#ff8a2a", "#a8330a", 0.2);
     return;
   }
   P("M" + f(hx) + " " + f(hy) + "v" + f(-1.6 * s), "none", "#4a3018", 0.6);
@@ -1909,13 +1940,13 @@ function maPts(c, ty, s, r) {
           ? 14
           : ty === "forge"
             ? 14
-            : ty === "fate" || ty === "mist"
-              ? 12
+            : ty === "fate" || ty === "mist" || ty === "haze" || ty === "frost"
+              ? 11
               : ty === "blood" || ty === "gold" || ty === "star" || ty === "rock"
                 ? 11
                 : ty === "wind"
                   ? 10.5
-                  : ty === "dead"
+                  : ty === "dead" || ty === "ember"
                     ? 8.6
                     : ty === "thorn"
                       ? 7.4
@@ -1951,6 +1982,41 @@ function maPts(c, ty, s, r) {
 function maGlyph(D, ty, x, y, s, r) {
   function f(v) {
     return v.toFixed(1);
+  }
+  /* Spark: burnt trees with small flames. Sleet: tentacles and ice blocks carved with a rune. Smoke: eyes in the haze and lanterns */
+  if (ty === "ember") {
+    if (r() < 0.3) {
+      D.dk += "M" + f(x - 3 * s) + " " + f(y + 0.6 * s) + "a" + f(3 * s) + " " + f(1.3 * s) + " 0 1 1 " + f(6 * s) + " 0z";
+      D.ex += "M" + f(x) + " " + f(y) + "q" + f(-2.4 * s) + " " + f(-3 * s) + " 0 " + f(-6.4 * s) + "q" + f(2.4 * s) + " " + f(3.2 * s) + " 0 " + f(6.4 * s) + "z";
+      return;
+    }
+    var th = (4.8 + r() * 2.4) * s;
+    D.tk += "M" + f(x) + " " + f(y) + "v" + f(-th) + "M" + f(x) + " " + f(y - th * 0.55) + "l" + f(-1.8 * s) + " " + f(-1.6 * s) + "M" + f(x) + " " + f(y - th * 0.75) + "l" + f(1.6 * s) + " " + f(-1.4 * s);
+    if (r() < 0.45) D.ex += "M" + f(x + 1.6 * s) + " " + f(y - th * 0.75 - 1.4 * s) + "q" + f(-1 * s) + " " + f(-2 * s) + " 0 " + f(-3.2 * s) + "q" + f(1 * s) + " " + f(1.6 * s) + " 0 " + f(3.2 * s) + "z";
+    return;
+  }
+  if (ty === "frost") {
+    if (r() < 0.5) {
+      var tl = (6 + r() * 3) * s,
+        sg = r() < 0.5 ? 1 : -1;
+      D.tk += "M" + f(x) + " " + f(y) + "q" + f(3.2 * s * sg) + " " + f(-tl * 0.35) + " " + f(1 * s * sg) + " " + f(-tl * 0.65) + "q" + f(-2 * s * sg) + " " + f(-tl * 0.25) + " " + f(1.6 * s * sg) + " " + f(-tl * 0.35);
+      return;
+    }
+    var bw = 3 * s;
+    D.ex += "M" + f(x - bw) + " " + f(y) + "v" + f(-bw * 1.5) + "l" + f(bw * 0.5) + " " + f(-bw * 0.6) + "h" + f(bw * 1.5) + "l" + f(bw * 0.5) + " " + f(bw * 0.6) + "v" + f(bw * 1.5) + "z";
+    D.st += "M" + f(x - 0.9 * s) + " " + f(y - 3.8 * s) + "l" + f(0.9 * s) + " " + f(1.3 * s) + "l" + f(0.9 * s) + " " + f(-1.3 * s) + "M" + f(x) + " " + f(y - 2.5 * s) + "v" + f(2 * s);
+    return;
+  }
+  if (ty === "haze") {
+    D.fl += "M" + f(x - 5.5 * s) + " " + f(y) + "a" + f(5.5 * s) + " " + f(2.4 * s) + " 0 1 0 " + f(11 * s) + " 0a" + f(5.5 * s) + " " + f(2.4 * s) + " 0 1 0 " + f(-11 * s) + " 0z";
+    if (r() < 0.55) {
+      D.ex += "M" + f(x - 3.2 * s) + " " + f(y - 0.6 * s) + "a" + f(1.4 * s) + " " + f(0.8 * s) + " 0 1 0 " + f(2.8 * s) + " 0a" + f(1.4 * s) + " " + f(0.8 * s) + " 0 1 0 " + f(-2.8 * s) + " 0zM" + f(x + 0.4 * s) + " " + f(y - 0.6 * s) + "a" + f(1.4 * s) + " " + f(0.8 * s) + " 0 1 0 " + f(2.8 * s) + " 0a" + f(1.4 * s) + " " + f(0.8 * s) + " 0 1 0 " + f(-2.8 * s) + " 0z";
+      D.dk += "M" + f(x - 2.1 * s) + " " + f(y - 0.6 * s) + "a" + f(0.35 * s) + " " + f(0.7 * s) + " 0 1 0 " + f(0.7 * s) + " 0zM" + f(x + 1.5 * s) + " " + f(y - 0.6 * s) + "a" + f(0.35 * s) + " " + f(0.7 * s) + " 0 1 0 " + f(0.7 * s) + " 0z";
+    } else {
+      D.tk += "M" + f(x) + " " + f(y + 1 * s) + "v" + f(-6.5 * s) + "h" + f(2.4 * s);
+      D.ex += "M" + f(x + 0.8 * s) + " " + f(y - 5.6 * s) + "h" + f(3 * s) + "v" + f(2.6 * s) + "h" + f(-3 * s) + "z";
+    }
+    return;
   }
   if (ty === "dead") {
     var q0 = r();

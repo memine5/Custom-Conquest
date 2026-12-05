@@ -32,7 +32,7 @@ function unitBadges(u, v) {
   }
   if (u.exp) b.push({ c: "temp", t: "Temporary" });
   if (d.elite) b.push({ c: "elite", t: "Elite" });
-  if (u.stuck === G.turn) b.push({ c: "stuck", t: "Can’t move this turn" });
+  if (u.stuck === G.turn) b.push({ c: "stuck", t: "Frozen: can’t move this turn" });
   return b;
 }
 /* the small icon in front of each kind of badge (hover tips, summaries) */
@@ -44,7 +44,7 @@ var BADGEIC = {
   boat: "\u26f5",
   temp: "\u23f3",
   elite: "\u2605",
-  stuck: "\ud83c\udf3f",
+  stuck: "\ud83e\uddca",
 };
 function badgeLabel(bd) {
   return (bd.s ? bd.s + " " : "") + bd.t;

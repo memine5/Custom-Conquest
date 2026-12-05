@@ -166,7 +166,7 @@ function sleetMapBurst(g, x, y, anim) {
       t.animate([{ transform: "translate(0,0)" }, { transform: "translate(0,0)" }], { duration: 1 });
       return 3400;
     },
-    cap2: "A stare turns a group to ice. It cannot move for the rest of the turn.",
+    cap2: "A stare turns a group to ice. It is Frozen.",
   });
   pv("whispering-blizzard", {
     cells: ALL,

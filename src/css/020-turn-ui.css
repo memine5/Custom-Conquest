@@ -349,12 +349,20 @@ body.spec #endvotebtn{display:none!important}
 .ubrow button{padding-left:4px;padding-right:4px;white-space:nowrap;font-size:.86em}
 
 /* lobby deck menu: the seat card shows the chosen deck; clicking opens a list like the Codex Decks tab */
-.lp .dkbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:3px 8px;font-size:1rem;text-align:left;justify-content:flex-start}
-.lp .dkbtn .cpsw{flex:none}.lp .dkbtn span:not(.cpsw):not(.dkar){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lp .dkbtn .dkar{margin-left:auto;color:var(--muted)}
+.lp .dkbtn,.lp .clbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:3px 8px;font-size:1rem;text-align:left;justify-content:flex-start}
+.lp .dkbtn .cpsw,.lp .clbtn .cpsw{flex:none}.lp .dkbtn span:not(.cpsw):not(.dkar),.lp .clbtn span:not(.cpsw):not(.dkar){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp .dkbtn .dkar,.lp .clbtn .dkar{margin-left:auto;color:var(--muted)}
 .dkv .dkpm{max-width:760px}.dkv .dkpl{display:flex;flex-direction:column;gap:6px}
 .dkv .dkpo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%;text-align:left;justify-content:flex-start;padding:8px 10px;background:#120e07;border:1px solid var(--line);border-left-width:5px;cursor:pointer}
 .dkv .dkpo:hover{background:#1d1609}.dkv .dkpo.on{background:#241b09;outline:1px solid var(--gold)}
 .dkv .dkpo .cxtag{flex:1 0 100%;margin:0;font-size:.85rem;color:var(--muted);text-align:left}
 .dkv .dkpo .dkpck{margin-left:auto;color:var(--gold);font-size:.85rem}
-.lp .dkbtn .cpsw{width:12px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.5)}
+.lp .dkbtn .cpsw,.lp .clbtn .cpsw{width:12px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.5)}
+/* colour menu (lobby) */
+.dkv .clpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.dkv .clpo{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px;background:#120e07;border:2px solid var(--line);cursor:pointer;text-align:left}
+.dkv .clpo:hover:not(:disabled){background:#1d1609}.dkv .clpo.on{background:#241b09;outline:2px solid var(--gold)}
+.dkv .clpo:disabled{opacity:.45;cursor:not-allowed}
+.dkv .clpo .clpv{width:100%;height:auto;display:block;border-radius:6px}
+.dkv .clpo .cxrole{font-size:.8rem;color:var(--muted);min-height:1em}
+.lp .clbtn{margin-top:2px}

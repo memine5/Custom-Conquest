@@ -32,7 +32,7 @@ BC.spark = [
     "Firestorm",
     "Pick a region next to your spaces. All units in it, yours included, take a 1d6 attack when moving within it.",
   ],
-  [2, "Recruit", "Ember Trap", "Place a hidden Trap card. When triggered, enemies stop moving and the space ignites."],
+  [2, "Recruit", "Ember Trap", "Place a hidden Trap card. When triggered, the enemy units are Frozen and the space ignites."],
   [1, "Draw", "Rising Heat", "Storm surge range is 1 space longer this turn."],
   [1, "Income", "Kindle", "Gain 1g for each ignited space (max 10g) and draw 2 Event cards."],
   [

@@ -36,13 +36,14 @@ function arMapPt(at) {
 /* the groups in the battle space (what a player can see), with the health a round starts with */
 function arGroups(at, RT, A) {
   var by = {},
-    mk2 = function (o, d, u) {
-      var k = o + "|" + d,
+    mk2 = function (o, d, u, gid) {
+      /* every dungeon guardian is its own group in the arena (the map keeps one stack) */
+      var k = o + "|" + d + (d === "guardian" && gid ? "#" + gid : ""),
         e = by[k];
       if (!e) {
         var df = def(d),
           uu = u || { owner: o, def: d };
-        e = by[k] = { k: k, o: o, d: d, ic: icon(uu), el: !!(df && df.elite), lv: lvlOf(uu), n: 0, h: 0, m: 0, c: 0, pm: 0 };
+        e = by[k] = { k: k, o: o, d: d, uid: d === "guardian" ? gid : 0, ic: icon(uu), el: !!(df && df.elite), lv: lvlOf(uu), n: 0, h: 0, m: 0, c: 0, pm: 0 };
       }
       return e;
     };
@@ -61,7 +62,7 @@ function arGroups(at, RT, A) {
     /* a castle that changes hands at the end of this battle is still its old owner's until the capture plays */
     var uo = u;
     if (pcap && isCastle(u) && u.owner === pcap.n && pcap.o !== undefined) uo = Object.assign({}, u, { owner: pcap.o });
-    var e = mk2(uo.owner, uo.def, uo),
+    var e = mk2(uo.owner, uo.def, uo, u.id),
       d0 = def(u.def),
       pm1 = u.dice ? (u.full || u.dice).length : maxHp(u);
     e.n++;
@@ -81,7 +82,7 @@ function arGroups(at, RT, A) {
   var gh = (GHOST[at] || []).concat(RT !== null && RT !== undefined ? GHOST[RT] || [] : []);
   gh.forEach(function (g) {
     if (g.o !== acting && G.hideUnits) return;
-    var e = mk2(g.o, g.d, null),
+    var e = mk2(g.o, g.d, null, g.u),
       d = def(g.d);
     e.n++;
     if (g.d === "guardian") e.dd = true;
@@ -96,7 +97,7 @@ function arGroups(at, RT, A) {
     hs = hs.concat(s.h || []);
   });
   hs.forEach(function (h) {
-    var e = by[h.to + "|" + h.td];
+    var e = by[h.to + "|" + h.td + (h.tu ? "#" + h.tu : "")];
     if (e) e.h = Math.min(e.m, e.h + (h.a || 1));
   });
   return Object.keys(by).map(function (k) {
@@ -557,12 +558,12 @@ function arHit(h, sp) {
   var ak = h.ao + "|" + h.ad;
   if (!ARN) return;
   sp = sp || 1;
-  var T = ARN.tok[h.to + "|" + h.td];
+  var T = ARN.tok[h.to + "|" + h.td + (h.tu ? "#" + h.tu : "")] || ARN.tok[h.to + "|" + h.td];
   if (!T) {
     if (!h.ic && !h.ph) arOut(ak);
     return 0;
   }
-  var Atk = h.ic || h.ph ? null : ARN.tok[h.ao + "|" + h.ad] || arVisitor(h.ao, h.ad);
+  var Atk = h.ic || h.ph ? null : ARN.tok[h.ao + "|" + h.ad + (h.au ? "#" + h.au : "")] || ARN.tok[h.ao + "|" + h.ad] || arVisitor(h.ao, h.ad);
   if (h.ic) arFloat(T.x, T.y - 34, h.ic, "arboom", sp);
   /* each unit type has its own attack animation (913-bash-fx.js); it moves the attacker and lands the hit after its lead time */
   var BF = Atk && Atk !== T && !h.ic && !h.ph && !reduceMo() && typeof bfxPlay === "function" ? bfxPlay(h, Atk, T, sp) : null;
@@ -945,7 +946,7 @@ function arPickMark() {
       if (ctl(pb.pk.o))
         g.onclick = function (ev) {
           ev.stopPropagation();
-          perform({ a: "hitpick", as: pb.pk.o, at: pb.at, o: e.o, d: e.d });
+          perform({ a: "hitpick", as: pb.pk.o, at: pb.at, o: e.o, d: e.d, u: e.uid || undefined });
         };
     } else if (e.o !== pb.pk.o) g.classList.add("arpkno");
   });

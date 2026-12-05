@@ -20,6 +20,7 @@ var CHANGELOG = [
       [
         "cards",
         [
+          "Frozen is the new word for a unit that cannot move this turn: Brambles, Ember Trap, Iceberg and Frozen Gaze Freeze units, shown with an ice cube and listed in the Glossary.",
           "New Sleet card Deep Ones Landing (Move): spawn a Foot Soldier on every land space next to a sea space you control, enemy spaces included. It replaces one copy of Abyssal Aid.",
           "Shadow Walk: your units gain Flying while inside your smoke this turn.",
           "Wildfire ignites for 2 turns, Napalm and Fireball for 1 turn.",
@@ -36,6 +37,10 @@ var CHANGELOG = [
       [
         "map",
         [
+          "Spark, Sleet and Smoke now have their own look: space decorations, castles and the town around the capital (burnt trees and flames; tentacles and rune-carved ice blocks; eyes in the haze and lanterns).",
+          "The lobby deck menu lists Stone, Sleet, Smoke, Spark, then Nature next to each other.",
+          "Kingdom colour is picked from a menu in the lobby; each colour shows its capital castle, town and space decorations.",
+          "Sleet runes swap places like Fate's numbers: in the Sleet draw and discard text and in the rune rings of the Sleet map effects.",
           "The browser-tab icon shows the level 1 Momentum castle filling the whole icon.",
           "Ignite flames are drawn behind the units.",
           "A space whose smoke enemies can see through shows a dashed ring and an eye under the units, to you and your allies.",
@@ -94,6 +99,9 @@ var CHANGELOG = [
       [
         "battle",
         [
+          "Dungeon guardians attack like the unit that matches their highest die in the battle arena (d6 Fighter, d8 Siege Engine, d10 Monster, d12 Storm Elemental, d20 Dragon) and each guardian is its own group there, so hits and targets are per guardian.",
+          "Foot Soldiers attack in waves in the arena: the stack splits into 1 group per 5 soldiers that landed a hit (up to 10), each steps up to the middle and strikes 0.3 s after the last, with a sword or an arrow at random, and the damage lands once on the last wave.",
+          "The action cam stays up for at least 4 seconds.",
           "Every unit has its own attack in the arena: fire, boulders, arrows, bolts, claws, bites and slams.",
           "Elite attacks hit harder visually, with a flash, shockwaves, flying debris and a shake.",
           "Attacks play one at a time, each waiting for the one before to finish. Ranged attacks land when the effect arrives.",

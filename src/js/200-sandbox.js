@@ -518,6 +518,10 @@ var HOWTO = [
 ];
 var GTERMS = [
   [
+    "Frozen",
+    "A status that stops a unit from moving this turn. Brambles, Ember Trap, Iceberg and Frozen Gaze Freeze units. It ends when the turn ends.",
+  ],
+  [
     "Alliance",
     "An agreement between two kingdoms. Allies pass through and share each other’s spaces and fight battles together. Offering one costs 10g, refunded if it is declined or withdrawn.",
   ],
@@ -1657,7 +1661,7 @@ function applyIntent0(from, it) {
       var bp = bAt(+it.at);
       if (!bp || bp.done || !bp.pk) return "There\u2019s no hit waiting for a target.";
       if (k !== bp.pk.o) return "It\u2019s " + F[bp.pk.o].name + "\u2019s hit to place.";
-      return pickHit(bp, +it.o, String(it.d));
+      return pickHit(bp, +it.o, String(it.d), it.u === undefined ? undefined : +it.u);
     }
     case "retreat": {
       var b2 = bAt(+it.at);
@@ -3719,7 +3723,7 @@ var BDEFS = [
         2,
         "Recruit",
         "Brambles",
-        "Place a hidden trap that stops enemy units from moving for the rest of the turn when triggered",
+        "Place a hidden Trap card. When triggered, the enemy units are Frozen.",
       ],
       [
         2,

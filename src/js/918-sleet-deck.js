@@ -34,7 +34,7 @@ BC.sleet = [
     "Tentacle Snare",
     "Place a hidden Trap card and pick an adjacent space. When triggered, units that step on the space are moved to the picked space this turn.",
   ],
-  [1, "Move", "Frozen Gaze", "Pick an enemy group. It cannot move this turn."],
+  [1, "Move", "Frozen Gaze", "Pick an enemy group. It is Frozen."],
   [1, "Move", "Whispering Blizzard", "Pick a region. Entering or leaving it costs 1 extra move this turn."],
   [
     1,
@@ -46,7 +46,7 @@ BC.sleet = [
     2,
     "Recruit",
     "Iceberg",
-    "Place a hidden Trap card on a sea space. When triggered, enemy ships there cannot move this turn.",
+    "Place a hidden Trap card on a sea space. When triggered, enemy ships there are Frozen.",
   ],
   [
     1,

@@ -1203,7 +1203,7 @@ function watchTraps() {
       pvThorns(g, PV_C.B[0], PV_C.B[1] + 4);
       return 3000;
     },
-    cap2: "When an enemy steps here, thorns burst up and tangle them.",
+    cap2: "When an enemy steps here, thorns burst up and the units are Frozen.",
   };
   PREVS["nature-ambush"] = {
     cells: { A: B, B: B, C: R },

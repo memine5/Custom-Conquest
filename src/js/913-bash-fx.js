@@ -14,7 +14,7 @@ var bfx = (function () {
     TS = 0.7,
     FN = {},
     HIT = {},
-    MELEE = { foot: 1, fighter: 1, monster: 1, gladiator: 1, general: 1, abomination: 1 },
+    MELEE = { fighter: 1, monster: 1, gladiator: 1, general: 1, abomination: 1 },
     SCH = { nec: 0, div: 1, evo: 2, abj: 3, enc: 4 };
   function cl(x) {
     return x < 0 ? 0 : x > 1 ? 1 : x;
@@ -81,8 +81,24 @@ function eliteFx(c,t,u,n){var e=ELITE[u.n];if(!e)return;var col=e.col;if(!col){c
  if(u.n=='citadel'&&d>0&&d<1){c.globalAlpha=(1-d)*.75;c.fillStyle='#bdb7a6';for(var k=0;k<5;k++){c.beginPath();c.ellipse(TX-40+k*20,Y+14-d*30,14+d*10,10+d*10,0,0,6.283);c.fill()}c.globalAlpha=1;for(var k=0;k<7;k++){var yy=Y+16-Math.sin(Math.min(1,d/.65)*Math.PI)*(30+rnd(k)*34);rock(c,TX-60+k*18,yy,4+rnd(k)*5,d*7)}}
 }
 
-reg('foot',1.0,function(c,t){
- for(var i=0;i<3;i++){var o=i*.12,d=lunge(t,.7+o,1.2+o,70);icon(c,'🗡️',AX-18+i*18,Y-14+i*14,26,d,0,false);if(t>1.0+o&&t<1.4+o)spark(c,t,1.0+o,TX-28,Y-14+i*14,4)}});
+/* Foot Soldiers: the stack splits into waves (1 group per 5 soldiers that landed a hit, up to 10); each wave steps up to just
+   in front of the middle line and strikes 0.3 s after the one before, at random with the sword or with an arrow */
+function footGroups(a){return Math.max(1,Math.min(10,Math.ceil((a||1)/5)))}
+reg('foot',1.05,function(c,t,g){
+ g=Math.max(1,Math.round(g)||1);var MID=150;
+ for(var i=0;i<g;i++){
+  var s0=.7+.3*i,y=g>1?Y-36+72*i/(g-1):Y,arr=rnd(i*7+g)<.5,
+   step=ez(seg(t,s0-.4,s0)),x=AX+14+(MID-AX-14)*step,imp=s0+.35;
+  if(t<s0-.4)continue;
+  var off=0;if(!arr){var u=seg(t,s0,s0+.7);off=Math.sin(Math.min(1,u*1.4)*Math.PI)*(TX-34-MID)*(u<.72?1:0)}
+  var fade=t>imp+.5?1-seg(t,imp+.5,imp+.9):1;if(fade<=0)continue;
+  c.globalAlpha=fade;c.font='17px serif';c.textAlign='center';
+  for(var k=0;k<3;k++)c.fillText('\ud83d\udde1\ufe0f',x+off-6+k*6,y-6+k*6);
+  c.globalAlpha=1;
+  if(arr){var ua=seg(t,s0,imp);if(ua>0&&ua<1){var q=arcPos(ua,x+8,y,TX-26,Y+(y-Y)*.3,26);arrow(c,q[0],q[1],-.25+ua*.5)}
+   if(t>=imp&&t<imp+.7)arrow(c,TX-26+(i%2)*4,Y+(y-Y)*.3,.3)}
+  else slash(c,t,imp-.05,TX-26,Y+(y-Y)*.3,'#fff',.9,40,.3);
+  spark(c,t,imp,TX-26,Y+(y-Y)*.3,4)}});
 reg('fighter',1.05,function(c,t){
  icon(c,'🐴',AX,Y,44,lunge(t,.7,1.3,80),0,false);slash(c,t,1.0,TX-6,Y-4,'#fff',.9,70,.4);spark(c,t,1.05,TX-6,Y,6)});
 reg('wizard',1.25,function(c,t){
@@ -181,6 +197,17 @@ reg('fort',1.2,function(c,t){
   if(t>1.15+o&&t<2.3){arrow(c,TX-4+(i%3)*4,Y-18+i*6,.3+i*.1)}}
  spark(c,t,1.2,TX,Y,8,'#fff')});
 
+  /* a dungeon guardian attacks like the unit that matches its highest die (animation only; its token stays the guardian) */
+  var GKIND = { 6: "fighter", 8: "siege", 10: "monster", 12: "storm", 20: "dragon" };
+  function guardKind(uid) {
+    var u = null;
+    if (uid && typeof G !== "undefined" && G)
+      u = G.units.filter(function (x) {
+        return x.id === uid;
+      })[0];
+    var dc = (u && (u.full || u.dice)) || [6];
+    return GKIND[Math.max.apply(null, dc)] || "fighter";
+  }
   function animOf(id) {
     for (var n = 0; n < 4 && id; n++) {
       if (FN[id]) return id;
@@ -282,10 +309,12 @@ reg('fort',1.2,function(c,t){
     } catch (e) {}
   }
   function play(h, Atk, T, sp) {
-    var id = animOf(h.ad);
+    var id = h.ad === "guardian" ? guardKind(h.au) : animOf(h.ad);
     if (!id || !ARN) return null;
     sp = sp || 1;
-    var lead = Math.max(60, ((HIT[id] - PT0) * TS * 1000) / sp),
+    var fg = id === "foot" ? footGroups(h.a) : 0,
+      hitT = HIT[id] + (fg ? 0.3 * (fg - 1) : 0),
+      lead = Math.max(60, ((hitT - PT0) * TS * 1000) / sp),
       elite = !!ELITE[id];
     if (Atk.g && Atk.g.animate) {
       try {
@@ -312,12 +341,12 @@ reg('fort',1.2,function(c,t){
     }, lead);
     var Q = canvasOf();
     if (Q) {
-      var sch = 0;
+      var sch = fg;
       if (id === "archmage" && typeof archmages === "function") {
         var am = archmages(h.ao)[0];
         sch = am && SCH[am.el] !== undefined ? SCH[am.el] : 0;
       }
-      Q.q.push({ id: id, t0: performance.now(), sp: sp, end: HIT[id] + 1.25, sch: sch, m: matrix({ x: Atk.x, y: Atk.y }, { x: T.x, y: T.y }) });
+      Q.q.push({ id: id, t0: performance.now(), sp: sp, end: hitT + 1.25, sch: sch, m: matrix({ x: Atk.x, y: Atk.y }, { x: T.x, y: T.y }) });
       if (!Q.run) {
         Q.run = true;
         requestAnimationFrame(function () {
@@ -332,7 +361,7 @@ reg('fort',1.2,function(c,t){
     var out = [];
     (hs || []).forEach(function (h) {
       var m = out[out.length - 1];
-      if (m && !m.pk && !h.pk && !m.ic && !h.ic && !m.ph && !h.ph && m.ao === h.ao && m.ad === h.ad && m.to === h.to && m.td === h.td && m.fa === h.fa) {
+      if (m && !m.pk && !h.pk && !m.ic && !h.ic && !m.ph && !h.ph && m.ao === h.ao && m.ad === h.ad && m.to === h.to && m.td === h.td && m.fa === h.fa && m.au === h.au && m.tu === h.tu) {
         m.a = (m.a || 1) + (h.a || 1);
         if (h.k) {
           m.kn = (m.kn || (m.k ? 1 : 0)) + 1;
@@ -348,7 +377,7 @@ reg('fort',1.2,function(c,t){
     });
     return out;
   }
-  return { play: play, merge: merge, animOf: animOf };
+  return { play: play, merge: merge, animOf: animOf, groups: footGroups, guardKind: guardKind };
 })();
 function bfxPlay(h, Atk, T, sp) {
   return bfx.play(h, Atk, T, sp);
