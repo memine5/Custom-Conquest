@@ -366,7 +366,7 @@ function spBlaze() {
       /* the star plays first: the damage and deaths are shown with the BOOM */
       if (G.oa && G.oa.ev)
         G.oa.ev.forEach(function (ev) {
-          if (ev.n > on0 && ev.dl === undefined) ev.dl = 1300;
+          if (ev.n > on0 && ev.dl === undefined) ev.dl = 2300;
         });
     });
 }

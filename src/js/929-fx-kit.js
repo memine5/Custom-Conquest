@@ -67,27 +67,39 @@ function fxStar(g, x, y, anim, dl, dur) {
       r = i % 2 ? 7 : 19;
     pts.push((x + Math.cos(a) * r).toFixed(1) + "," + (y + Math.sin(a) * r).toFixed(1));
   }
-  [["#ff5a1a", 1.7, 0.5], ["#ffb02e", 1.25, 0.8], ["#fff3b0", 0.8, 1]].forEach(function (q, i) {
-    var st = mfx(g, "polygon", { points: pts.join(" "), fill: q[0], opacity: 0 });
-    anim(st, [{ opacity: 0, transform: "scale(.2) rotate(0)" }, { opacity: q[2], transform: "scale(" + q[1] * 0.7 + ") rotate(40deg)", offset: 0.25 }, { opacity: q[2], transform: "scale(" + q[1] * 0.85 + ") rotate(80deg)", offset: 0.6 }, { opacity: q[2], transform: "scale(" + q[1] + ") rotate(120deg)" }], { duration: dur, delay: dl, easing: "ease-in-out" });
+  /* the whole star vibrates harder and harder */
+  var vg = mfx(g, "g", {}),
+    jit = [];
+  for (var j = 0; j < 40; j++) {
+    var amp = 0.4 + (j / 39) * 3.2;
+    jit.push({ transform: "translate(" + rnd(-amp, amp).toFixed(2) + "px," + rnd(-amp, amp).toFixed(2) + "px)" });
+  }
+  anim(vg, jit, { duration: dur, delay: dl, easing: "linear" });
+  anim(vg, [{ opacity: 1 }, { opacity: 0 }], { duration: 150, delay: dl + dur, easing: "linear" });
+  /* glow and colour: orange at first, white-hot at the end */
+  [["#ff5a1a", "#ffd27a", "#ffffff", 1.7, 0.55], ["#ffb02e", "#fff3b0", "#ffffff", 1.25, 0.85], ["#fff3b0", "#ffffff", "#ffffff", 0.8, 1]].forEach(function (q) {
+    var st = mfx(vg, "polygon", { points: pts.join(" "), fill: q[0], opacity: 0 });
+    anim(st, [{ opacity: 0, transform: "scale(.2) rotate(0)", fill: q[0] }, { opacity: q[4], transform: "scale(" + q[3] * 0.6 + ") rotate(60deg)", fill: q[0], offset: 0.12 }, { opacity: q[4], transform: "scale(" + q[3] * 0.8 + ") rotate(180deg)", fill: q[1], offset: 0.55 }, { opacity: 1, transform: "scale(" + q[3] * 1.05 + ") rotate(300deg)", fill: q[2] }], { duration: dur, delay: dl, easing: "ease-in" });
   });
-  var gl = mfx(g, "circle", { cx: x, cy: y, r: 24, fill: "#ff8a2a", opacity: 0 });
-  anim(gl, [{ opacity: 0.2, transform: "scale(.6)" }, { opacity: 0.7, transform: "scale(1.5)", offset: 0.5 }, { opacity: 0.3, transform: "scale(1.2)", offset: 0.75 }, { opacity: 0.9, transform: "scale(2.2)" }], { duration: dur, delay: dl, easing: "ease-in-out" });
+  var gl = mfx(vg, "circle", { cx: x, cy: y, r: 24, fill: "#ff8a2a", opacity: 0 });
+  anim(gl, [{ opacity: 0.2, transform: "scale(.6)", fill: "#ff5a1a" }, { opacity: 0.5, transform: "scale(1.2)", fill: "#ff9a2a", offset: 0.4 }, { opacity: 0.8, transform: "scale(2)", fill: "#ffe8b0", offset: 0.8 }, { opacity: 1, transform: "scale(3.4)", fill: "#ffffff" }], { duration: dur, delay: dl, easing: "ease-in" });
 }
 /* the Wizard is about to blow: the screen dims, the Wizard becomes a swelling star in a moment of stillness, then BOOM */
 function fxMega(g, x, y, anim, dl) {
   dl = dl || 0;
   var svg = document.getElementById("map"),
-    STILL = 1000;
+    STILL = 2000,
+    CLOUD = 3600,
+    DD = STILL + CLOUD + 200;
   var dim = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#000", opacity: 0 });
-  anim(dim, [{ opacity: 0 }, { opacity: 0.82, offset: 0.2 }, { opacity: 0.82, offset: 0.62 }, { opacity: 0 }], { duration: STILL + 2400, delay: dl });
+  anim(dim, [{ opacity: 0 }, { opacity: 0.82, offset: 400 / DD }, { opacity: 0.82, offset: (DD - 800) / DD }, { opacity: 0 }], { duration: DD, delay: dl });
   fxStar(g, x, y, anim, dl, STILL);
   var T0 = dl + STILL;
   fxFlash(g, x, y, 420, anim, T0, "#ffffff", 700);
   var cr = mfx(g, "circle", { cx: x, cy: y + 4, r: 40, fill: "#1a0f08", opacity: 0 });
-  anim(cr, [{ opacity: 0 }, { opacity: 0.85, offset: 0.1 }, { opacity: 0.85, offset: 0.7 }, { opacity: 0 }], { duration: 2400, delay: T0 + 100 });
+  anim(cr, [{ opacity: 0 }, { opacity: 0.85, offset: 0.1 }, { opacity: 0.85, offset: 0.85 }, { opacity: 0 }], { duration: CLOUD, delay: T0 + 100 });
   var cg = mfx(g, "circle", { cx: x, cy: y + 4, r: 34, fill: "none", stroke: "#ff5a1a", "stroke-width": 4, opacity: 0 });
-  anim(cg, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0.2, offset: 0.5 }, { opacity: 0.9, offset: 0.7 }, { opacity: 0 }], { duration: 2400, delay: T0 + 100 });
+  anim(cg, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0.2, offset: 0.35 }, { opacity: 0.9, offset: 0.5 }, { opacity: 0.4, offset: 0.8 }, { opacity: 0 }], { duration: CLOUD, delay: T0 + 100 });
   [["#4a0e04", 150], ["#a8230a", 120], ["#e2571f", 96], ["#ffb02e", 66], ["#fff3b0", 36]].forEach(function (q, i) {
     var e = mfx(g, "circle", { cx: x, cy: y, r: q[1], fill: q[0], opacity: 0 });
     anim(e, [{ opacity: 0, transform: "scale(.05)" }, { opacity: 1, transform: "scale(.7)", offset: 0.25 }, { opacity: 0.95, transform: "scale(1)", offset: 0.5 }, { opacity: 0, transform: "scale(1.25)" }], { duration: 1500 + i * 110, delay: T0 + i * 50, easing: "ease-out" });
@@ -95,10 +107,10 @@ function fxMega(g, x, y, anim, dl) {
   for (var r = 0; r < 4; r++) fxRing(g, x, y, 12, 190 + r * 40, anim, T0 + r * 170, r % 2 ? "#ffe08a" : "#ffffff", 7 - r, 1200);
   var pil = mfx(g, "rect", { x: x - 12, y: y - 150, width: 24, height: 150, rx: 10, fill: "#ff8a2a", opacity: 0 });
   pil.style.transformOrigin = "50% 100%";
-  anim(pil, [{ opacity: 0, transform: "scaleY(.05)" }, { opacity: 0.95, transform: "scaleY(1)", offset: 0.3 }, { opacity: 0.9, transform: "scaleY(1.05) scaleX(.7)", offset: 0.65 }, { opacity: 0, transform: "scaleY(1) scaleX(.4)" }], { duration: 1700, delay: T0 + 120, easing: "ease-out" });
+  anim(pil, [{ opacity: 0, transform: "scaleY(.05)" }, { opacity: 0.95, transform: "scaleY(1)", offset: 0.12 }, { opacity: 0.85, transform: "scaleY(1.05) scaleX(.8)", offset: 0.45 }, { opacity: 0.6, transform: "scaleY(1.1) scaleX(.6)", offset: 0.8 }, { opacity: 0, transform: "scaleY(1.1) scaleX(.4)" }], { duration: CLOUD, delay: T0 + 120, easing: "ease-out" });
   [[0, -150, 50], [-34, -128, 36], [34, -128, 36], [-20, -176, 34], [22, -176, 34]].forEach(function (q, i) {
     var cap = mfx(g, "circle", { cx: x + q[0], cy: y + q[1], r: q[2], fill: pk(["#e2571f", "#5a2a14", "#ffb02e", "#3a1a0e"]), opacity: 0 });
-    anim(cap, [{ opacity: 0, transform: "translate(0," + (150 + q[1] * -0.3).toFixed(0) + "px) scale(.2)" }, { opacity: 0.95, transform: "translate(0,0) scale(1)", offset: 0.5 }, { opacity: 0, transform: "translate(0,-26px) scale(1.5)" }], { duration: 2000, delay: T0 + 250 + i * 60, easing: "ease-out" });
+    anim(cap, [{ opacity: 0, transform: "translate(0," + (150 + q[1] * -0.3).toFixed(0) + "px) scale(.2)" }, { opacity: 0.95, transform: "translate(0,0) scale(1)", offset: 0.18 }, { opacity: 0.9, transform: "translate(" + (i % 2 ? 6 : -6) + "px,-14px) scale(1.2)", offset: 0.55 }, { opacity: 0.75, transform: "translate(" + (i % 2 ? 10 : -10) + "px,-26px) scale(1.45)", offset: 0.8 }, { opacity: 0, transform: "translate(" + (i % 2 ? 12 : -12) + "px,-34px) scale(1.6)" }], { duration: CLOUD - 200, delay: T0 + 250 + i * 60, easing: "ease-out" });
   });
   fxSparks(g, x, y, 46, anim, T0, 190, ["#ffffff", "#fff3b0", "#ffb02e", "#ff7a1a"]);
   for (var d = 0; d < 14; d++) {
@@ -117,7 +129,7 @@ function fxMega(g, x, y, anim, dl) {
     sh.push({ transform: "none" });
     svg.animate(sh, { duration: 900, delay: T0, easing: "linear" });
   }
-  return T0 + 2400;
+  return T0 + CLOUD + 200;
 }
 /* the card is played: the Wizard ignites (red flash, flames, heat ring); the explosion comes at the start of Combat */
 function fxIgnite(g, x, y, anim, dl) {
@@ -709,7 +721,7 @@ function bzPlay(n) {
   } catch (e) {}
   setTimeout(function () {
     g.remove();
-  }, 6500);
+  }, 8500);
   fxMega(g, cells[n].p[0], cells[n].p[1], function (e, kf, o) {
     o.fill = "both";
     if (e.animate) e.animate(kf, o);
@@ -814,7 +826,7 @@ function bzTrail(a, b) {
             o.fill = "both";
             if (e.animate) e.animate(kf, o);
           }, 1900);
-          return Math.max(T || 0, 5600);
+          return Math.max(T || 0, 7900);
         }
       } catch (e) {}
       return T;
