@@ -17,7 +17,32 @@ var CHANGELOG = [
     cur: true,
     title: "Everything since the last merge",
     areas: [
-      ["map", ["The browser-tab icon shows the level 1 Momentum castle filling the whole icon."]],
+      [
+        "cards",
+        [
+          "New Sleet card Deep Ones Landing (Move): spawn a Foot Soldier on every land space next to a sea space you control, enemy spaces included. It replaces one copy of Abyssal Aid.",
+          "Shadow Walk: your units gain Flying while inside your smoke this turn.",
+          "Wildfire ignites for 2 turns, Napalm and Fireball for 1 turn.",
+          "Kindle pays at most 10g. Scorched Earth pays you at most 10g in total and takes at most 10g from each player.",
+        ],
+      ],
+      [
+        "rules",
+        [
+          "Land units can no longer stop on a sea space where they would drown before they can move again: not on the last turn of a bridge or frozen sea (they can still cross it), and not with Flying that only lasts this turn. Flying from a Treasure card still lets them stop.",
+          "Selling a Flying Treasure card is allowed but warns you first: land units on sea spaces will drown.",
+        ],
+      ],
+      [
+        "map",
+        [
+          "The browser-tab icon shows the level 1 Momentum castle filling the whole icon.",
+          "Ignite flames are drawn behind the units.",
+          "A space whose smoke enemies can see through shows a dashed ring and an eye under the units, to you and your allies.",
+          "Lobby: each kingdom shows its Event deck on one button that opens a deck menu like the Codex Decks tab, and the seat cards are slightly bigger and easier to read.",
+          "Vote to end game sits next to Concede, and the Hand, Discard and Deck tabs are slightly bigger.",
+        ],
+      ],
       [
         "fixes",
         [

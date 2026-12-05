@@ -222,7 +222,7 @@ b.gterm{font:inherit!important;font-weight:700!important;text-decoration:underli
 #dmgcam .dcd{padding:5px 10px;color:#cdbb8c;font-size:.8rem;line-height:1.3}
 
 #autolockbtn{margin-left:6px}#autolockbtn.on{border-color:#ffd877;color:#ffd877}
-#concedebtn{margin-top:8px}
+#cvrow{display:flex;gap:6px;margin-top:8px}#cvrow[hidden]{display:none}#cvrow button{margin:0;flex:1 1 0;min-width:0;padding:5px 6px;font-size:11px;line-height:1.25}#concedebtn{margin-top:0}
 #specbadge{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:90;padding:4px 14px;background:#150f05;border:1px solid #b9a9ff;border-radius:999px;color:#d9ccff;font-size:.85rem}
 body.spec #nextph,body.spec #planvis,body.spec #buybox,body.spec #concedebtn{display:none!important}
 
@@ -304,26 +304,26 @@ body.inarena #rndbar{display:none!important}
 .hcard.pilec{opacity:.9}
 /* each player's card popup has its own place across the map, left to right in seat order */
 #cpop[data-slot]{left:clamp(calc(var(--mapl,0px) + 8px),calc(var(--mapl,0px) + (var(--sidel,100vw) - var(--mapl,0px)) * var(--cps,.5) - var(--cpw) / 2),calc(var(--sidel,100vw) - var(--cpw) - 8px))!important;clip-path:none}
-#endvotebtn{margin:8px 0 0 6px}#endvotebtn.on{border-color:#ffd877;color:#ffd877}
+#endvotebtn{margin:0}#endvotebtn.on{border-color:#ffd877;color:#ffd877}
 body.spec #endvotebtn{display:none!important}
 /* lobby: eight seat cards fit on a desktop screen without scrolling (4 across, 2 rows, tighter cards) */
 @media(min-width:1100px){
 .lp{width:min(1840px,calc(100vw - 32px))}
 .lp .seats{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .lp .lcol{flex:0 0 260px}
-.lp .sc{padding:7px 9px;gap:4px}
-.lp .sc .who{font-size:.9rem}
-.lp .sc label{font-size:.74rem;gap:1px}
-.lp .sc input[type=text],.lp .sc select{min-height:28px;padding:3px 8px;font-size:.9rem}
-.lp .sc .hint2{font-size:.74rem}
-.lp .swr{gap:4px;grid-template-columns:repeat(auto-fill,17px)}
-.lp .swr button{min-height:17px;width:17px;height:17px}
+.lp .sc{padding:9px 11px;gap:5px}
+.lp .sc .who{font-size:1.02rem}
+.lp .sc label{font-size:.82rem;gap:2px}
+.lp .sc input[type=text],.lp .sc select{min-height:32px;padding:3px 8px;font-size:1rem}
+.lp .sc .hint2{font-size:.82rem}
+.lp .swr{gap:5px;grid-template-columns:repeat(auto-fill,20px)}
+.lp .swr button{min-height:20px;width:20px;height:20px}
 .lp .sc .dktiles{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:3px;margin:0}
 .lp .sc .dkt{padding:3px 4px 3px 8px}
 .lp .sc .dkt b{font-size:.72rem}
 .lp .sc .dkt small{display:none}
-.lp .ddesc{font-size:.74rem;line-height:1.25;min-height:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.lp .vbtn,.lp .rdy{min-height:26px;padding:2px 8px;font-size:.82rem}
+.lp .ddesc{font-size:.82rem;line-height:1.3;min-height:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lp .vbtn,.lp .rdy{min-height:30px;padding:3px 10px;font-size:.9rem}
 .lp .sc input[type=checkbox]{width:16px!important;height:16px!important}
 }
 /* Spark flame marks and fire walls on the map */
@@ -339,11 +339,22 @@ body.spec #endvotebtn{display:none!important}
 @keyframes smkpuff{0%{transform:translate(0,4px) scale(.4);opacity:0}25%{opacity:.7}100%{transform:translate(6px,-28px) scale(1.7);opacity:0}}
 @media (prefers-reduced-motion:reduce){.smk-pf{animation:none;opacity:.25}}
 /* hand tabs: tiny, in the top right corner of the hand bar, out of the card flow */
-.pvtabs{position:absolute;top:3px;right:10px;display:flex;align-items:flex-start;gap:2px;margin:0;z-index:3}
-.pvtab{font-size:9px;line-height:1.1;padding:1px 5px;min-height:0!important;height:auto!important;border-radius:6px;opacity:.75;gap:0;display:block}
+.pvtabs{position:absolute;top:2px;right:10px;display:flex;align-items:flex-start;gap:2px;margin:0;z-index:3}
+.pvtab{font-size:12px;line-height:1.2;padding:2px 8px;min-height:0!important;height:auto!important;border-radius:7px;opacity:.75;gap:0;display:block}
 .pvtab.on{opacity:1;border-color:#ffd877;color:#ffd877}
 .bztok{filter:drop-shadow(0 0 6px #ff3a10) brightness(1.3) sepia(.5) saturate(3);animation:bzglow .6s ease-in-out infinite alternate,bzshake .09s linear infinite}
 @keyframes bzglow{from{filter:drop-shadow(0 0 3px #ff2a10) brightness(1.1) sepia(.5) saturate(3)}to{filter:drop-shadow(0 0 10px #ff3a10) drop-shadow(0 0 4px #ffb02e) brightness(1.6) sepia(.6) saturate(4)}}
 @keyframes bzshake{0%{translate:0 0}25%{translate:1.4px -1px}50%{translate:-1.2px 1.2px}75%{translate:-1px -1.4px}100%{translate:0 0}}
 @media (prefers-reduced-motion:reduce){.bztok{animation:none}}
 .ubrow button{padding-left:4px;padding-right:4px;white-space:nowrap;font-size:.86em}
+
+/* lobby deck menu: the seat card shows the chosen deck; clicking opens a list like the Codex Decks tab */
+.lp .dkbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:3px 8px;font-size:1rem;text-align:left;justify-content:flex-start}
+.lp .dkbtn .cpsw{flex:none}.lp .dkbtn span:not(.cpsw):not(.dkar){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp .dkbtn .dkar{margin-left:auto;color:var(--muted)}
+.dkv .dkpm{max-width:760px}.dkv .dkpl{display:flex;flex-direction:column;gap:6px}
+.dkv .dkpo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%;text-align:left;justify-content:flex-start;padding:8px 10px;background:#120e07;border:1px solid var(--line);border-left-width:5px;cursor:pointer}
+.dkv .dkpo:hover{background:#1d1609}.dkv .dkpo.on{background:#241b09;outline:1px solid var(--gold)}
+.dkv .dkpo .cxtag{flex:1 0 100%;margin:0;font-size:.85rem;color:var(--muted);text-align:left}
+.dkv .dkpo .dkpck{margin-left:auto;color:var(--gold);font-size:.85rem}
+.lp .dkbtn .cpsw{width:12px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.5)}

@@ -401,6 +401,13 @@ var FXKIT = {
     fxRunes(g, x, y, 26, an, 100);
     fxTentacle(g, x + 24, y + 6, -0.6, 30, an, 600);
   },
+  "sleet-deep-ones-landing": function (g, x, y, an, fx, si) {
+    fxRunes(g, x, y, 24, an, si * 40);
+    fxWater(g, x, y + 8, 30, an, 150, "#8fd8e8");
+    fxTentacle(g, x - 18, y + 12, -0.9, 26, an, 300);
+    var t = mfx(g, "text", { x: x, y: y + 4, "text-anchor": "middle", style: "font-size:13px" }, "🗡️");
+    anim_(an, t, [{ opacity: 0, transform: "translateY(14px) scale(.4)" }, { opacity: 1, transform: "translateY(0) scale(1)", offset: 0.6 }, { opacity: 0.9, transform: "translateY(0) scale(1)" }], 1500, 500);
+  },
   "sleet-rime-of-r-lyeh": function (g, x, y, an) {
     fxRunes(g, x, y, 28, an, 0);
     fxFrost(g, x, y, 30, an, 300);

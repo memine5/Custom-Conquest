@@ -269,6 +269,22 @@ function sleetMapBurst(g, x, y, anim) {
     },
     cap2: "You draw a card and haul in a free copy of Rime of R'lyeh, Ice Wall or Snowglobe.",
   });
+  pv("deep-ones-landing", {
+    cells: LSL,
+    cap: "A",
+    toks: {},
+    run: function (S) {
+      var g = pvG(S);
+      tentacle(g, Bc[0] - 12, Bc[1] + 20, 200, 0);
+      tentacle(g, Bc[0] + 12, Bc[1] + 20, 350, 1);
+      [A, C].forEach(function (p, i) {
+        var t = tk(S, [p[0], p[1] - 2], "🗡️", "1×", B);
+        t.animate([{ opacity: 0, transform: "translateY(18px) scale(.4)" }, { opacity: 1, transform: "none" }], { duration: 700, delay: 900 + i * 300, fill: "both" });
+      });
+      return 3400;
+    },
+    cap2: "Foot Soldiers climb out of the surf onto every shore next to your sea.",
+  });
   pv("spreading-madness", {
     cells: TWO,
     cap: "A",

@@ -1312,7 +1312,11 @@ function renderTreasure() {
     row.style.marginTop = "6px";
     var sb = mk("button", sellPay(k) ? "Sell for " + sellPay(k) + "g" : "Discard");
     sb.type = "button";
+    var fw = flyWarn(k, e);
+    if (fw) sb.title = fw;
+    else if (e.k === "fly") sb.title = "Selling this card removes Flying. Units without Flying on sea spaces will drown.";
     sb.addEventListener("click", function () {
+      if (flyWarn(k, e) && !window.confirm(flyWarn(k, e) + " Sell it anyway?")) return;
       var er = perform({ a: "tsell", i: i });
       if (er) {
         bmsg = er;
@@ -1741,6 +1745,7 @@ function renderHandBar() {
       tText(e),
       pay ? "Sell " + pay + "g" : "Discard",
       function () {
+        if (flyWarn(k, e) && !window.confirm(flyWarn(k, e) + " Sell it anyway?")) return;
         var er = dcUse(trr.parentNode, function () {
           return perform({ a: "tsell", i: i });
         });

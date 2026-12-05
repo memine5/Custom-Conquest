@@ -17,15 +17,15 @@ BDECKS.push([
 BC.spark = [
   [2, "Move", "Ignite", "Ignite an allied space for 3 turns."],
   [2, "Move", "Hurl Torch", "Ignite a space next to one of your units for 3 turns."],
-  [1, "Move", "Wildfire", "Pick an ignited space. All adjacent land spaces become ignited for 3 turns."],
-  [1, "Income", "Scorched Earth", "Pick a region next to your spaces. Enemy units that move through a space in it pay you 1g."],
+  [1, "Move", "Wildfire", "Pick an ignited space. All adjacent land spaces become ignited for 2 turns."],
+  [1, "Income", "Scorched Earth", "Pick a region next to your spaces. Enemy units that move through a space in it pay you 1g, up to 10g in total and 10g from each player."],
   [
     1,
     "Move",
     "Wall of Fire",
     "Pick a space next to an allied space, and a second space within two spaces of it. Create a wall of fire between them. Units that enter either space take a 1d10 attack.",
   ],
-  [2, "Any", "Fireball", "Ignite a space and deal 1 hit to it and to each adjacent space."],
+  [2, "Any", "Fireball", "Ignite a space for 1 turn and deal 1 hit to it and to each adjacent space."],
   [
     1,
     "Conquest",
@@ -34,7 +34,7 @@ BC.spark = [
   ],
   [2, "Recruit", "Ember Trap", "Place a hidden Trap card. When triggered, enemies stop moving and the space ignites."],
   [1, "Draw", "Rising Heat", "Storm surge range is 1 space longer this turn."],
-  [1, "Income", "Kindle", "Gain 1g for each ignited space and draw 2 Event cards."],
+  [1, "Income", "Kindle", "Gain 1g for each ignited space (max 10g) and draw 2 Event cards."],
   [
     2,
     "Move",
@@ -54,7 +54,7 @@ BC.spark = [
     "Backflash",
     "Deal 1 hit to each enemy space adjacent to an ignited space (once for each ignited space next to it).",
   ],
-  [1, "Combat", "Napalm", "Ignite the space of one of your battles. Deal 2 hits to its enemy units."],
+  [1, "Combat", "Napalm", "Ignite the space of one of your battles for 1 turn. Deal 2 hits to its enemy units."],
 ];
 /* add Spark to the built-in library without rebuilding it (the wording pass of earlier decks stays applied) */
 (function () {
@@ -274,8 +274,11 @@ function spStep(n, mo, sl, from) {
   });
   (f.scorch || []).forEach(function (s) {
     if (G.turn > s.u || spRegionOf(n) !== s.r || !foe(s.o, mo) || mo === 9) return;
-    var pay = Math.min(1, G.gold[mo] || 0);
-    if (!pay) return;
+    s.pd = s.pd || {};
+    var pay = Math.min(1, G.gold[mo] || 0, 10 - (s.g || 0), 10 - (s.pd[mo] || 0));
+    if (pay <= 0) return;
+    s.g = (s.g || 0) + pay;
+    s.pd[mo] = (s.pd[mo] || 0) + pay;
     G.gold[mo] -= pay;
     G.gold[s.o] += pay;
     log(F[mo].name + " pays " + F[s.o].name + " 1g to cross scorched earth at " + cells[n].name + ".");
@@ -540,7 +543,7 @@ FX["spark-wildfire"] = function (k, p) {
   var n = +p.sp_ign;
   if (!spIgnAt(n).length) return "Pick an ignited space.";
   cells[n].nb.forEach(function (w) {
-    if (spLand(w)) spIgnite(w, k, 3);
+    if (spLand(w)) spIgnite(w, k, 2);
   });
   return "";
 };
@@ -552,7 +555,7 @@ FX["spark-scorched-earth"] = function (k, p) {
   f.scorch = (f.scorch || []).filter(function (s) {
     return G.turn <= s.u;
   });
-  f.scorch.push({ r: r, o: k, u: G.turn + 1 });
+  f.scorch.push({ r: r, o: k, u: G.turn + 1, g: 0, pd: {} });
   log(F[k].name + " scorches the earth in the " + spRegName(r) + ": enemy units moving through pay 1g.");
   return "";
 };
@@ -580,7 +583,7 @@ FXSPEC["spark-wall-of-fire"] = ["sp_w1", "sp_w2"];
 FX["spark-fireball"] = function (k, p) {
   var n = +p.sp_any;
   if (!spLand(n)) return "Pick a land space.";
-  spIgnite(n, k, 3);
+  spIgnite(n, k, 1);
   [n].concat(cells[n].nb).forEach(function (c) {
     if (cells[c].dungeon) return;
     spFoeOwners(k, c).forEach(function (o) {
@@ -628,7 +631,7 @@ FX["spark-rising-heat"] = function (k) {
 };
 FXSPEC["spark-rising-heat"] = [];
 FX["spark-kindle"] = function (k) {
-  var n = spIgnAll().length;
+  var n = Math.min(10, spIgnAll().length);
   G.gold[k] += n;
   var d = drawNoLimit(k, 2);
   log(F[k].name + " gains " + n + "g from the fires and draws " + d + (d === 1 ? " Event card." : " Event cards."));
@@ -677,7 +680,7 @@ FXSPEC["spark-backflash"] = [];
 FX["spark-napalm"] = function (k, p) {
   var n = +p.sp_bat;
   if (!battleAt(n) || !spLand(n)) return "Pick the space of one of your battles.";
-  spIgnite(n, k, 3);
+  spIgnite(n, k, 1);
   spFoeOwners(k, n).forEach(function (o) {
     spHit(k, n, o, 2);
   });
@@ -698,6 +701,7 @@ FXSPEC["spark-napalm"] = ["sp_bat"];
           ig = spIgnAt(n)[0],
           g = el("g", { class: "spark-ign" }, tokG),
           left = ig ? ig.u - G.turn + 1 : 1;
+        tokG.insertBefore(g, tokG.firstChild); /* drawn under the units */
         sparkMark(g, c.p[0], c.p[1]);
         var tt = el("title", {}, g);
         tt.textContent = "Ignited (" + left + (left === 1 ? " turn" : " turns") + " left): enemy units that start the Conquest phase here are attacked.";

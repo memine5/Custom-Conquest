@@ -13,7 +13,8 @@ BDECKS.push([
   SLTC,
 ]);
 BC.sleet = [
-  [2, "Recruit", "Abyssal Aid", "Gain a free Warship."],
+  [1, "Recruit", "Abyssal Aid", "Gain a free Warship."],
+  [1, "Move", "Deep Ones Landing", "Spawn a Foot Soldier on every land space next to a sea space you control."],
   [
     2,
     "Move",
@@ -142,6 +143,7 @@ BC.sleet = [
 })();
 Object.assign(FLAV, {
   "sleet-abyssal-aid": "Something below answers the call.",
+  "sleet-deep-ones-landing": "They climb out of the surf as if they had always lived on land.",
   "sleet-rime-of-r-lyeh": "The water hardened. Under it, something turned over.",
   "sleet-ice-wall": "Cold as a drowned bell.",
   "sleet-tsunami": "The sea is patient. Then it isn't.",
@@ -624,6 +626,24 @@ FX["sleet-abyssal-aid"] = function (k, p) {
   return "";
 };
 FXSPEC["sleet-abyssal-aid"] = ["sat"];
+/* Deep Ones Landing: a Foot Soldier comes ashore on every land space next to a sea space you control, enemy-held ones included */
+FX["sleet-deep-ones-landing"] = function (k) {
+  var spots = [];
+  cells.forEach(function (c, n) {
+    if (c.sea || c.dungeon) return;
+    if (c.nb.some(function (w) { return slOwnSea(k, w); })) spots.push(n);
+  });
+  if (!spots.length) return "You control no sea space with land next to it.";
+  spots.forEach(function (n) {
+    var u = addUnit("foot", k, n);
+    u.moved = true;
+    u.left = 0;
+  });
+  if (G.cfxNext) G.cfxNext.at = spots.slice();
+  log(F[k].name + "’s Deep Ones land: a Foot Soldier comes ashore at " + spots.map(function (n) { return cells[n].name; }).join(", ") + ".");
+  return "";
+};
+FXSPEC["sleet-deep-ones-landing"] = [];
 FX["sleet-rime-of-r-lyeh"] = function (k, p) {
   var n = +p.sl_sea;
   if (!cells[n] || !cells[n].sea || cells[n].dungeon) return "Pick a sea space.";

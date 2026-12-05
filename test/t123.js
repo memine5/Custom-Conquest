@@ -15,7 +15,7 @@ const rc=(ids,seat)=>w.RealmSim().computeReach(ids,seat||1);
 const idsOf=us=>{const m={};us.forEach(u=>m[u.id]=true);return m};
 // ---- deck data
 const cards=SP.LIB.cards;const sl=cards.filter(c=>c.deck==='sleet');
-ok(sl.length===14,'14 unique Sleet cards ('+sl.length+')');ok(sl.reduce((a,c)=>a+(c.amount||1),0)===20,'20 Sleet cards in all');
+ok(sl.length===15,'15 unique Sleet cards ('+sl.length+')');ok(sl.reduce((a,c)=>a+(c.amount||1),0)===20,'20 Sleet cards in all');
 const nat=cards.filter(c=>c.deck==='nature');ok(nat.reduce((a,c)=>a+(c.amount||1),0)===20,'Nature still has 20 cards ('+nat.reduce((a,c)=>a+(c.amount||1),0)+')');
 ok(!nat.some(c=>/gift-of-the-deep|tsunami/.test(c.id))&&nat.some(c=>c.id==='nature-hunted'&&c.amount===2)&&nat.some(c=>c.id==='nature-strangling-vines'),'Nature swap: Hunted x2 and Strangling Vines in, Gift of the Deep and Tsunami out');
 ok(sl.every(c=>SP.FX[c.id])&&SP.FX['nature-hunted']&&SP.FX['nature-strangling-vines'],'every Sleet card has an effect');

@@ -7,7 +7,7 @@ const errs=[];w.addEventListener('error',e=>errs.push(e.message));
 w.document.getElementById('m-sand').click();const F=w.RealmFx;
 let n=0;w.Element.prototype.animate=function(){n++;return {cancel(){},finished:Promise.resolve()}};
 const ids={spark:['ignite','hurl-torch','wildfire','scorched-earth','wall-of-fire','fireball','firestorm','ember-trap','rising-heat','kindle','blaze-of-glory','volcanic-fumes','smouldering-ruins','backflash','napalm'],
-sleet:['abyssal-aid','rime-of-r-lyeh','ice-wall','tsunami','tentacle-snare','frozen-gaze','whispering-blizzard','snowglobe','iceberg','shatter','defrost','gift-of-the-deep','trawl','spreading-madness'],
+sleet:['abyssal-aid','deep-ones-landing','rime-of-r-lyeh','ice-wall','tsunami','tentacle-snare','frozen-gaze','whispering-blizzard','snowglobe','iceberg','shatter','defrost','gift-of-the-deep','trawl','spreading-madness'],
 smoke:['shroud-of-night','shadow-walk','night-wind','vanish','backstab','choking-smoke','shadow-step','smoke-bomb','watching-eyes','jumpscare','assassinate','smoke-trail','creeping-shadow','cloak-of-shadows','shadow-leap','thieves-cut','twin-shadows']};
 const NS='http://www.w3.org/2000/svg';
 for(const d in ids)for(const i of ids[d]){const id=d+'-'+i;ok(!!F.FXKIT[id],id+' has its own map effect');
