@@ -510,7 +510,9 @@ function slHuntRun() {
     }
     if (kind === "sl_reg") {
       regs.forEach(function (rg, r) {
-        if (rg.cells.length) o.push([rg.cells[0], spRegName(r)]);
+        rg.cells.forEach(function (n) {
+          o.push([n, spRegName(r)]);
+        });
       });
       return true;
     }

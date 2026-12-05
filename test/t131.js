@@ -8,6 +8,8 @@ w.document.getElementById('m-sand').click();const D=w.RealmDebug(),C=D.cells,P=D
 const spawn=(d,o,n,at)=>P({a:'sbspawn',def:d,o,n,at,as:o});
 const mine=(o,at)=>G().units.filter(u=>!u.dead&&u.owner===o&&u.at===at&&u.def!=='castle');
 const idsOf=us=>{const m={};us.forEach(u=>m[u.id]=true);return m};
+const give=(id,k)=>P({a:'sbcard',id,as:k||1}),hi=(id,k)=>G().cards.hand[k||1].lastIndexOf(id);
+const play=(id,p,k)=>{k=k||1;give(id,k);return P({a:'playfx',i:hi(id,k),p:p||{},as:k})};
 const clr=()=>{const g=G();g.units=g.units.filter(u=>u.def==='castle'||u.owner===9);g.battles=[];g.traps=[]};
 const land=n=>!C[n].sea&&!C[n].dungeon;
 // ---- Conquer: one unit per neutral space, nearest first, extras stay
@@ -35,6 +37,14 @@ clr();{const s=C.findIndex((c,n)=>c.sea&&!c.dungeon&&c.nb.some(x=>land(x)));cons
  sh.moved=true;G().battles=[];w.RealmSmoke.startBattles();ok(!G().battles.some(b=>b.at===t),'a ship that did not declare starts no land battle, even after moving');
  P({a:'move',ids:idsOf([sh]),to:t,atk:0,as:1});G().battles=[];w.RealmSmoke.startBattles();
  const bt=G().battles.find(b=>b.at===t);ok(!!bt&&bt.remote&&bt.remote[sh.id]!==undefined,'a declared ship fires on the land battle');}
+// ---- region picks offer every space of a region
+{clr();const regs=w.RealmDebug().regs;const r=C.find((c,n)=>land(n)&&c.reg>=0&&regs[c.reg].cells.length>2).reg;const cs=regs[r].cells;
+ C.forEach((c,n)=>{if(cs.includes(n)&&land(n))c.owner=1});
+ const opts=(kind,id)=>w.RealmSpark.pickOptions(1,kind,id,{}).map(x=>x[0]);
+ ok(cs.every(n=>opts('sl_reg','sleet-whispering-blizzard').includes(n)),'Whispering Blizzard: every space of the region can be picked');
+ ok(cs.every(n=>opts('sp_reg','spark-firestorm').includes(n)),'Firestorm: every space of a region next to you can be picked');
+ const mine=cs.every(n=>!land(n)||C[n].owner===1);ok(!mine||cs.every(n=>opts('sm_rg','smoke-shroud-of-night').includes(n)),'Shroud of Night: every space of a region you control can be picked');
+ G().ph=2;const e=play('sleet-whispering-blizzard',{sl_reg:cs[cs.length-1]},1);ok(e==='','the last space of a region picks the whole region '+e);}
 ok(errs.length===0,'no errors '+errs.join('|'));
 // ---- No deck pays nothing
 // ---- cam: effects go to the cam layer while it is open

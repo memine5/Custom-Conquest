@@ -99,6 +99,7 @@ var CHANGELOG = [
           "The action cam now shows card and map effects playing inside it, and a card popup that would sit under the cam waits until the cam has gone, then plays.",
           "A new Conquer button in the unit popup (between Select all and 50%) spreads the selected units out to fill every neutral space they can reach.",
           "Manned guns attacks on land are declared by moving the ship onto the enemy land space: the ship stays at sea, shows a red crosshair and a line to its target, and moving it onto the space again cancels the attack.",
+          "Region cards (Scorched Earth, Firestorm, Whispering Blizzard, Shroud of Night) let you pick any space in the region, not just one.",
           "Choking Smoke now gives enemy units in any of your smoke -1 to attack rolls, except d6 rolls.",
           "The Spark, Smoke and Sleet discard animations start from the card's resting spot and lift it like a hovered card, so they line up.",
           "The Hand, Discard and Deck tabs are much smaller and sit in the top right corner of the hand window without moving your cards.",

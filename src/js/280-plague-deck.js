@@ -683,7 +683,7 @@ function renderFx0() {
     sm_own: "Smoke space",
     sm_dst: "Leap to",
     sm_ag: "Allied group",
-    sm_rg: "Region you control",
+    sm_rg: "Region you control (pick a space in it)",
     sm_twin: "Copy of",
     sp_foe: "Space next to your units",
     sp_ign: "Ignited space",

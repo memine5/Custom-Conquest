@@ -476,7 +476,10 @@ function smRegionMine(k, r) {
     }
     if (kind === "sm_rg") {
       regs.forEach(function (rg, r) {
-        if (smRegionMine(k, r)) o.push([rg.cells[0], spRegName(r)]);
+        if (smRegionMine(k, r))
+          rg.cells.forEach(function (n) {
+            o.push([n, spRegName(r)]);
+          });
       });
       return true;
     }

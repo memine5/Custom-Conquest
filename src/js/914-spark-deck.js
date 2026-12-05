@@ -406,7 +406,10 @@ function spBlaze() {
     }
     if (kind === "sp_reg") {
       regs.forEach(function (rg, r) {
-        if (rg.cells.length && spNearMine(k, r)) o.push([rg.cells[0], spRegName(r)]);
+        if (rg.cells.length && spNearMine(k, r))
+          rg.cells.forEach(function (n) {
+            o.push([n, spRegName(r)]);
+          });
       });
       return true;
     }
@@ -688,6 +691,9 @@ window.RealmSpark = {
     return LIB;
   },
   FX: FX,
+  pickOptions: function (k, kind, id, P) {
+    return fxOptsBase(k, kind, id, P);
+  },
   spIgnite: spIgnite,
   spIgnAll: spIgnAll,
   spTickAt: spTickAt,
