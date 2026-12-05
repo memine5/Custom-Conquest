@@ -46,6 +46,6 @@ const G=D.G,wz=G.units.find(u=>u.def==='wizard')||null;
 const sp=w.RealmSpark;
 if(sp&&sp.spBlaze){const u=G.units.find(x=>!x.dead);u.bog=G.turn;const on=G.oa?G.oa.n:0;sp.spBlaze();
  ok(G.fx.bzq&&G.fx.bzq.length>=1,'the blast is queued for every player to see');
- ok(!G.oa||G.oa.ev.filter(e=>e.n>on).every(e=>e.dl===2300),'hit playback waits 2.3 s for the star')}}
+ ok(!G.oa||G.oa.ev.filter(e=>e.n>on).every(e=>e.dl===2300),'hit playback waits 2.3 s for the star');ok(!G.oa||G.oa.ev.filter(e=>e.n>on).every(e=>e.nocam===1),'the Blaze hits do not open the action cam')}}
 ok(errs.length===0,'no page errors '+errs.join('|'));
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

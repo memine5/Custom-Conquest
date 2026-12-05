@@ -804,7 +804,9 @@ function runAnims() {
     }
   }
   drawTokens();
-  if (A.ooc && !arOn) insetOpen(b.at, A);
+  if (A.ooc && !arOn) {
+    if (!A.nocam) insetOpen(b.at, A);
+  }
   else if (!arOn) camBattle(b.at);
   try {
     ilStartPop(b.at);
@@ -1358,7 +1360,7 @@ function watchBattles() {
     var addo = false;
     oa.ev.forEach(function (e) {
       if (e.n <= OASEEN) return;
-      AQ.push({ at: e.at, anim: { ooc: 1, lab: e.lab, h: e.h, r: e.r, g: e.g, n: e.n, ss: e.ss, sf: e.sf, dl: e.dl } });
+      AQ.push({ at: e.at, anim: { ooc: 1, lab: e.lab, h: e.h, r: e.r, g: e.g, n: e.n, ss: e.ss, sf: e.sf, dl: e.dl, nocam: e.nocam } });
       if (e.g && e.g.length && !reduceMo()) {
         GHOST[e.at] = (GHOST[e.at] || []).concat(
           e.g.map(function (g) {
