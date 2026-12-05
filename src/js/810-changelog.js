@@ -16,7 +16,12 @@ var CHANGELOG = [
     v: 6,
     cur: true,
     title: "Everything since the last merge",
-    areas: [],
+    areas: [
+      [
+        "fixes",
+        ["Cards that still said Reinforce as their phase (older saved card libraries) now say Recruit and can be played."],
+      ],
+    ],
   },
   {
     v: 5,
