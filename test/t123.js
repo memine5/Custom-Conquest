@@ -15,11 +15,11 @@ const rc=(ids,seat)=>w.RealmSim().computeReach(ids,seat||1);
 const idsOf=us=>{const m={};us.forEach(u=>m[u.id]=true);return m};
 // ---- deck data
 const cards=SP.LIB.cards;const sl=cards.filter(c=>c.deck==='sleet');
-ok(sl.length===14,'14 unique Sleet cards ('+sl.length+')');ok(sl.reduce((a,c)=>a+(c.amount||1),0)===20,'20 Sleet cards in all');
+ok(sl.length===15,'15 unique Sleet cards ('+sl.length+')');ok(sl.reduce((a,c)=>a+(c.amount||1),0)===20,'20 Sleet cards in all');
 const nat=cards.filter(c=>c.deck==='nature');ok(nat.reduce((a,c)=>a+(c.amount||1),0)===20,'Nature still has 20 cards ('+nat.reduce((a,c)=>a+(c.amount||1),0)+')');
 ok(!nat.some(c=>/gift-of-the-deep|tsunami/.test(c.id))&&nat.some(c=>c.id==='nature-hunted'&&c.amount===2)&&nat.some(c=>c.id==='nature-strangling-vines'),'Nature swap: Hunted x2 and Strangling Vines in, Gift of the Deep and Tsunami out');
 ok(sl.every(c=>SP.FX[c.id])&&SP.FX['nature-hunted']&&SP.FX['nature-strangling-vines'],'every Sleet card has an effect');
-{const ids=SP.LIB.decks.map(d=>d.id);const i=ids.indexOf('stone');ok(ids.slice(i,i+5).join()==='stone,smoke,spark,sleet,nature','deck order: stone,smoke,spark,sleet,nature: '+ids.join());}
+{const ids=SP.LIB.decks.map(d=>d.id);const i=ids.indexOf('stone');ok(ids.slice(i,i+5).join()==='stone,sleet,smoke,spark,nature','deck order: stone,sleet,smoke,spark,nature: '+ids.join());}
 // land pairs
 const adjLand=(f)=>{for(let a=0;a<C.length;a++){if(!land(a)||!empty(a))continue;for(const b of C[a].nb){if(land(b)&&empty(b)&&(!f||f(a,b)))return[a,b]}}return null};
 // ---- Rime of R'lyeh: a frozen sea space everyone can walk on, melts and drowns

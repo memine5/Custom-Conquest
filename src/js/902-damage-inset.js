@@ -35,7 +35,7 @@ function insetSync() {
   });
 }
 function insetOpen(at, A) {
-  insetClose();
+  insetClose(true);
   var box = camBoxAt(at);
   if (!box || !document.getElementById("map")) return;
   var w = document.createElement("div");
@@ -56,11 +56,24 @@ function insetOpen(at, A) {
   fxl.setAttribute("id", "camfx");
   fxl.setAttribute("pointer-events", "none");
   sv.appendChild(fxl);
-  INSET = { el: w, sv: sv, vb: box, fxl: fxl, tm: setInterval(insetSync, 120) };
+  INSET = { el: w, sv: sv, vb: box, fxl: fxl, t0: Date.now(), tm: setInterval(insetSync, 120) };
   insetSync();
 }
-function insetClose() {
+var CAMMIN = 4000;
+function insetClose(now) {
   if (!INSET) return;
+  /* the cam stays up for at least 4 s after it opened */
+  var left = CAMMIN - (Date.now() - (INSET.t0 || 0));
+  if (now !== true && left > 50 && !reduceMo()) {
+    if (!INSET.ct) {
+      var me = INSET;
+      me.ct = setTimeout(function () {
+        if (INSET === me) insetClose(true);
+      }, left);
+    }
+    return;
+  }
+  if (INSET.ct) clearTimeout(INSET.ct);
   clearInterval(INSET.tm);
   var e = INSET.el;
   INSET = null;

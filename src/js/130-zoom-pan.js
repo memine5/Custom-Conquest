@@ -102,7 +102,7 @@ function tokDown(ev, at, o, d) {
   if (!G || !moveOn() || o !== acting || (ev.button !== undefined && ev.button > 2) || ev.button === 1 || (fxSt && fxSt.pick))
     return;
   var here = G.units.filter(function (u) {
-      return u.at === at && u.owner === o && u.def === d && !u.dead && u.left > 0;
+      return u.at === at && u.owner === o && u.def === d && !u.dead && u.left > 0 && bzOk(u);
     }),
     us = here.filter(function (u) {
       return !u.on;

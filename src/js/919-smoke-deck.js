@@ -16,7 +16,7 @@ BDECKS.push([
 ]);
 BC.smoke = [
   [1, "Recruit", "Shroud of Night", "Pick a region you control. Cover it in smoke."],
-  [1, "Move", "Shadow Walk", "Your units in your smoke gain Flying this turn."],
+  [1, "Move", "Shadow Walk", "Your units gain Flying while inside your smoke this turn."],
   [1, "Move", "Night Wind", "Your units with Flying get +1 move this turn."],
   [1, "Move", "Vanish", "Pick an allied group. It is hidden this turn."],
   [
@@ -522,7 +522,7 @@ FX["smoke-shadow-walk"] = function (k) {
   var f = ensureFx();
   f.swk = f.swk || seatArr(0);
   f.swk[k] = G.turn;
-  log("🌫️ " + F[k].name + "’s units in their smoke gain Flying this turn.");
+  log("🌫️ " + F[k].name + "’s units gain Flying while inside their smoke this turn.");
   return "";
 };
 FXSPEC["smoke-shadow-walk"] = [];
@@ -798,6 +798,23 @@ FXSPEC["smoke-twin-shadows"] = ["sm_twin"];
             ry = ((+n * 15731 + pi * 7727) % 1000) / 1000,
             pf = el("circle", { cx: c.p[0] + (rx - 0.5) * 44, cy: c.p[1] + 8 + (ry - 0.5) * 24, r: 5 + ((pi * 37) % 5), fill: pi % 2 ? "#3c3150" : SMKC, class: "smk-pf" }, g);
           pf.style.animationDelay = -pi * 0.65 + "s";
+        }
+        /* an enemy can see into this space right now: the smoke owner and allies get a marker under the units */
+        if (!hid && (acting === e.o || allied(e.o, acting))) {
+          var seenBy = Object.keys(e.rv || {}).some(function (q) {
+            return +q !== e.o && !allied(e.o, +q) && G.turn <= e.rv[q] + 1;
+          });
+          if (seenBy) {
+            var sg = el("g", { class: "smoke-seen", "pointer-events": "none" }, tokG);
+            tokG.insertBefore(sg, tokG.firstChild);
+            if (d) el("path", { d: d, fill: "none", stroke: "#e8f4ff", "stroke-width": 4, "stroke-dasharray": "3 6", opacity: 0.8, "stroke-linecap": "round" }, sg);
+            else el("circle", { cx: c.p[0], cy: c.p[1], r: 34, fill: "none", stroke: "#e8f4ff", "stroke-width": 4, "stroke-dasharray": "3 6", opacity: 0.8 }, sg);
+            var eg = el("g", { transform: "translate(" + c.p[0] + " " + (c.p[1] - 22) + ")" }, sg);
+            el("path", { d: "M-11 0Q0 -9 11 0Q0 9 -11 0Z", fill: "#fff", stroke: F[e.o].c, "stroke-width": 2 }, eg);
+            el("circle", { r: 3.6, fill: "#2b2438" }, eg);
+            var st = el("title", {}, sg);
+            st.textContent = "Seen through the smoke: an enemy can see into this space.";
+          }
         }
         var tt = el("title", {}, g);
         tt.textContent = hid

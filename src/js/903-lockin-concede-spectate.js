@@ -137,7 +137,7 @@ function endVoteCheck() {
       .sort(function (a, b) {
         return b.n - a.n || b.g - a.g;
       });
-  winEnd(sc[0].k, "most spaces when everyone agreed to end the game (" + sc[0].n + " spaces, " + sc[0].g + "g).", "vote");
+  winEnd(sc[0].k, "most land spaces when everyone agreed to end the game (" + sc[0].n + " spaces, " + sc[0].g + "g).", "vote");
 }
 function doEndVote(k, on) {
   if (!multi()) return "Voting is for online games.";
@@ -335,7 +335,14 @@ function lockUI() {
     b.classList.toggle("on", st);
   }
   var cc = document.getElementById("concedebtn"),
-    box = document.getElementById("kbox");
+    kbox = document.getElementById("kbox"),
+    box = document.getElementById("cvrow");
+  /* Concede and Vote to end game sit side by side in one row */
+  if (!box && kbox) {
+    box = document.createElement("div");
+    box.id = "cvrow";
+    kbox.appendChild(box);
+  }
   if (!cc && box) {
     cc = document.createElement("button");
     cc.id = "concedebtn";
@@ -375,9 +382,10 @@ function lockUI() {
     ev.hidden = !(G && multi() && !NET.spec && !isOff(me) && !(G.win && G.win.over));
     ev.textContent = (mine ? "🗳️ Taking back vote" : "🗳️ Vote to end game") + " (" + yes + "/" + vs.length + ")";
     ev.title =
-      "End the game now when every player still playing agrees. The kingdom with the most spaces (then gold) wins. Click again to take your vote back.";
+      "End the game now when every player still playing agrees. The kingdom with the most land spaces (then gold) wins. Click again to take your vote back.";
     ev.classList.toggle("on", mine);
   }
+  if (box) box.hidden = !!(cc && ev && cc.hidden && ev.hidden);
 }
 (function () {
   var r0 = render;

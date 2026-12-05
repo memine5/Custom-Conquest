@@ -27,7 +27,7 @@ function unitFxList(u, noBadges) {
   if (u.rb === T) A("🌉", "Root Bridge", "May cross one sea space this turn");
   if (u.ssT === T) A("🌀", "Whirlpool", "Storm surge this turn");
   if (u.def === "storm" && u.exp === T) A("⚡", "Summon Storm", "Disappears at the end of the turn");
-  if (u.stuck === T) A("🌿", "Brambles", "Can’t move for the rest of the turn");
+  if (u.stuck === T) A("🧊", "Frozen", "Can’t move this turn");
   if (u.brb === T) A("🤝", "Bribed", "Can’t rejoin the battle this turn");
   if (u.rv) {
     var rd = u.rv.t - T;

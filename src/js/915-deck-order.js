@@ -1,7 +1,7 @@
 /* ===== Deck order in the deck lists: Stone, Smoke, Spark, Sleet, Nature sit side by side =====
    Everything that lists decks (lobby tiles, deck picker, Codex, Chaos) reads LIB.decks, so sorting it is enough.
    Decks that are not named here keep their order, and the block sits where Stone was. Chaos and No deck stay last. */
-var DECKORDER = ["stone", "smoke", "spark", "sleet", "nature"];
+var DECKORDER = ["stone", "sleet", "smoke", "spark", "nature"];
 function sortDeckList(L) {
   if (!L || !L.decks) return;
   var ds = L.decks,

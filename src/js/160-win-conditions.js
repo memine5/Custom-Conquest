@@ -31,7 +31,7 @@ var WSET = [
   {
     k: "w_turn",
     t: "Turn limit",
-    d: "When this turn ends, the player with the most spaces wins. Gold breaks ties.",
+    d: "When this turn ends, the player with the most land spaces wins. Gold breaks ties.",
     def: false,
     n: "w_turn_n",
     nl: "turns",
@@ -283,7 +283,7 @@ function winCheck(stage) {
       .sort(function (a, b) {
         return b.n - a.n || b.g - a.g;
       });
-    winEnd(sc[0].k, "most spaces after turn " + m.turn + " (" + sc[0].n + " spaces, " + sc[0].g + "g).", "turn");
+    winEnd(sc[0].k, "most land spaces after turn " + m.turn + " (" + sc[0].n + " spaces, " + sc[0].g + "g).", "turn");
   }
 }
 function syncOnlineTab() {

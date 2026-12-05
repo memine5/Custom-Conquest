@@ -4330,9 +4330,10 @@ function stackCount(len, md, cur) {
   return n;
 }
 /* the Wizard that is blazing (Blaze of Glory) is its own stack on the map: a click on either stack picks only that stack's units */
-var TOKBZ = 0;
+var TOKBZ = 0,
+  TOKHD = 0;
 function bzOk(u) {
-  return !TOKBZ || (TOKBZ === 1) === (u.bog === G.turn);
+  return (!TOKBZ || (TOKBZ === 1) === (u.bog === G.turn)) && (!TOKHD || (TOKHD === 1) === !!autoHid(u));
 }
 function tokClick(at, o, did) {
   if (!G || Date.now() - NOCLICK < 400) return;

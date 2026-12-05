@@ -84,6 +84,66 @@ FX["nature-root-bridge"] = function (k, p) {
 };
 FXSPEC["nature-root-bridge"] = ["sp_rb1", "sp_rb2"];
 
+
+/* ===== No stopping where a land unit would drown before it can move again =====
+   A bridge or frozen sea on its last turn can still be crossed but not stopped on. Units whose Flying only comes from
+   a this-turn effect cannot stop on open sea either (a ship that carries them or a bridge that stays open is fine).
+   Flying from the unit's own keywords, a Treasure card or an item is permanent and still lets a unit stop. */
+function permFly(u) {
+  if (hasKw(def(u.def), "flying") || u.gk === "flying" || tGrant(u, "flying")) return true;
+  if (u.fkw && u.fkw.indexOf("flying") >= 0) return true;
+  return u.def === "archmage" && u.el === "enc";
+}
+function tempFlyOnly(u) {
+  return !permFly(u) && !!kw(u, "flying");
+}
+/* the reason the selected units may not stop on n ("" = they may) */
+function seaNoStop(idm, n, seat) {
+  var c = cells[n];
+  if (!c || !c.sea || !G) return "";
+  var sl = G.units.filter(function (u) {
+    return idm[u.id] && u.owner === seat && !u.dead && !(u.on && idm[u.on]);
+  });
+  if (!sl.length || sl.some(isSeaU)) return "";
+  var last = wsEntries().some(function (e) {
+      return e.cells.indexOf(n) >= 0 && G.turn >= e.u && (e.kind !== "root" || e.o === seat);
+    }),
+    open = wsEntries().some(function (e) {
+      return e.cells.indexOf(n) >= 0 && G.turn < e.u && (e.kind !== "root" || e.o === seat);
+    });
+  var bad = sl.filter(function (u) {
+    if (permFly(u) || u.bog === G.turn) return false;
+    if (last && !open) return true;
+    return !open && tempFlyOnly(u) && seatsAt(n, seat) <= 0;
+  });
+  if (!bad.length) return "";
+  return last && !open
+    ? "That bridge or frozen sea ends this turn: units can cross it but not stop on it."
+    : "Units whose Flying ends this turn cannot stop on the sea.";
+}
+(function () {
+  var cr = calcReach;
+  calcReach = function () {
+    cr.apply(this, arguments);
+    try {
+      if (!reach || !moveOn()) return;
+      Object.keys(reach).forEach(function (k) {
+        if (seaNoStop(moveSel, +k, acting)) delete reach[k];
+      });
+    } catch (e) {}
+  };
+  var dm = doMove;
+  doMove = function (idm, n, seat) {
+    try {
+      if (moveOn()) {
+        var m = seaNoStop(idm, n, seat);
+        if (m) return m;
+      }
+    } catch (e) {}
+    return dm.apply(this, arguments);
+  };
+})();
+
 /* the turn a bridge ends there is a warning; the turn after, land units still on it drown (unless a ship is there) */
 (function () {
   var s0 = strandFix;
@@ -190,6 +250,8 @@ window.RealmBridge = {
   walkSea: walkSea,
   rbChain: rbChain,
   entries: wsEntries,
+  seaNoStop: seaNoStop,
+  tempFlyOnly: tempFlyOnly,
   strandFix: function () {
     return strandFix();
   },

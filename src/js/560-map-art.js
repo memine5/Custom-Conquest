@@ -295,6 +295,9 @@ var MAHSIG = "",
     stone: "rock",
     forge: "forge",
     illusion: "mist",
+    spark: "ember",
+    sleet: "frost",
+    smoke: "haze",
   },
   MAEX = {
     volc: "#ff7a2a",
@@ -305,6 +308,9 @@ var MAHSIG = "",
     forge: "#ff8a2a",
     mist: "#ece4ff",
     fate: "#f7f7f7",
+    ember: "#ff8a2a",
+    frost: "#dff6ff",
+    haze: "#ffd88a",
   };
 function maKDeck(k) {
   try {
@@ -465,7 +471,7 @@ function maFill(c, n, g, sp, pts) {
       {
         d: D.tk,
         fill: "none",
-        stroke: ty === "thorn" ? maMix(fc, 0.32) : "#2b2118",
+        stroke: ty === "thorn" ? maMix(fc, 0.32) : ty === "frost" ? "#1d5a4a" : ty === "haze" ? "#2a2040" : ty === "ember" ? "#17110d" : "#2b2118",
         "stroke-width": ty === "thorn" ? 0.8 : 1.25,
         "stroke-linecap": "round",
         "stroke-linejoin": "round",

@@ -124,7 +124,7 @@
       label(g, A[0], 24, "+1g", "#f1c40f", 1100);
       return 3400;
     },
-    cap2: "Enemies that move through the scorched region pay you 1g.",
+    cap2: "Enemies that move through the scorched region pay you 1g (max 10g in total and from each player).",
   });
   pv("wall-of-fire", {
     cells: TWO,
@@ -249,7 +249,7 @@
       label(g, Bc[0], 20, "+1g per ignited space", "#f1c40f", 900);
       return 3400;
     },
-    cap2: "Every ignited space pays you 1g, and you draw 2 Event cards.",
+    cap2: "Every ignited space pays you 1g (max 10g), and you draw 2 Event cards.",
   });
   pv("blaze-of-glory", {
     cells: TWO,
@@ -269,7 +269,7 @@
       hit(g, [C[0] - 14, C[1] + 4], 1900);
       return 3600;
     },
-    cap2: "A Wizard flies in blazing, then explodes when combat starts and deals 5 hits to its space and each space next to it.",
+    cap2: "A Wizard flies in blazing, then explodes when combat starts and deals 5 hits to its space and 2 to each space next to it.",
   });
   pv("smouldering-ruins", {
     cells: CAP,

@@ -835,6 +835,7 @@ function drawCardAnim(d, dk, dl, el2, first) {
       smokeDrawFx(L, W, H, dur);
     } else if (dk === "sleet") {
       sleetDrawFx(L, W, H, dur);
+      if (!reduceMo()) sleetRuneText(d, dur * 0.8, dur * 0.65, true);
     } else if (dk === "greed") {
       var CS = Math.min(W, H) * 0.48,
         coin = dfxEl(

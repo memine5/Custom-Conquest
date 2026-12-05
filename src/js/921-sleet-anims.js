@@ -1,5 +1,46 @@
 /* ===== Sleet animations: "Rising from the deep" (draw) and "Shatter" (discard) ===== */
 /* draw: bubbles through dark green water, the card floats up frozen in a block of ice, and the ice melts in drips once it has fully risen */
+/* Sleet's counterpart to Fate's swapping numbers: glyphs flick between runes every 70 ms, then settle on the real text */
+var SLRUNES = "\u16a0\u16a2\u16a6\u16a8\u16b1\u16b2\u16b7\u16b9\u16ba\u16be\u16c1\u16c3\u16c7\u16c8\u16c9\u16ca\u16cf\u16d2\u16d6\u16d7\u16da\u16dc\u16de\u16df";
+function sleetRuneChar() {
+  return SLRUNES.charAt(Math.floor(Math.random() * SLRUNES.length));
+}
+/* every letter of the card's text becomes a rune; the runes settle back left to right so the text is real again after `settle` ms.
+   Returns the number of text nodes it is swapping. */
+function sleetRuneText(el, ms, settle, still) {
+  var tn = [];
+  (function walk(n) {
+    if (n.nodeType === 3) {
+      if (n.nodeValue.trim()) {
+        var f = still
+          ? n.nodeValue.replace(/\S/g, function () {
+              return sleetRuneChar();
+            })
+          : null;
+        tn.push({ n: n, o: n.nodeValue, f: f });
+      }
+    } else Array.prototype.forEach.call(n.childNodes, walk);
+  })(el);
+  if (!tn.length) return 0;
+  var t0 = Date.now(),
+    iv = setInterval(function () {
+      var p = (Date.now() - t0) / (settle || ms);
+      tn.forEach(function (x) {
+        if (!x.n.isConnected) return;
+        var len = x.o.length;
+        x.n.nodeValue = x.o.replace(/\S/g, function (ch, i) {
+          return i / len < p - 0.02 ? ch : x.f ? x.f.charAt(i) : sleetRuneChar();
+        });
+      });
+      if (Date.now() - t0 >= ms) {
+        clearInterval(iv);
+        tn.forEach(function (x) {
+          x.n.nodeValue = x.o;
+        });
+      }
+    }, 70);
+  return tn.length;
+}
 var SLEETFRZ = "saturate(.3) brightness(1.3) hue-rotate(150deg)";
 var SLEETKF = [
   { opacity: 0, transform: "translateY(60px)", filter: SLEETFRZ },
@@ -47,6 +88,7 @@ function sleetDrawFx(L, W, H, dur) {
 function sleetDisc(c, L, W, H, A, E) {
   var T = 1600,
     hold = 500;
+  if (!reduceMo()) sleetRuneText(c, hold, hold * 5);
   A(
     c,
     [

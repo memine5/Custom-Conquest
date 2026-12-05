@@ -13,8 +13,55 @@ var CLAREAS = {
 };
 var CHANGELOG = [
   {
-    v: 4,
+    v: 5,
     cur: true,
+    title: "Everything since the last merge",
+    areas: [
+      [
+        "cards",
+        [
+          "Frozen is the new word for a unit that cannot move this turn: Brambles, Ember Trap, Iceberg and Frozen Gaze Freeze units, shown with an ice cube and listed in the Glossary.",
+          "New Sleet card Deep Ones Landing (Move): spawn a Foot Soldier on every land space next to a sea space you control, enemy spaces included. It replaces one copy of Abyssal Aid.",
+          "Shadow Walk: your units gain Flying while inside your smoke this turn.",
+          "Wildfire ignites for 2 turns, Napalm and Fireball for 1 turn.",
+          "Kindle pays at most 10g. Scorched Earth pays you at most 10g in total and takes at most 10g from each player.",
+        ],
+      ],
+      [
+        "rules",
+        [
+          "Land units can no longer stop on a sea space where they would drown before they can move again: not on the last turn of a bridge or frozen sea (they can still cross it), and not with Flying that only lasts this turn. Flying from a Treasure card still lets them stop.",
+          "Selling a Flying Treasure card is allowed but warns you first: land units on sea spaces will drown.",
+        ],
+      ],
+      [
+        "map",
+        [
+          "Spark, Sleet and Smoke now have their own look: space decorations, castles and the town around the capital (burnt trees and flames; tentacles and frozen lakes; eyes in the haze and lanterns).",
+          "The lobby deck menu lists Stone, Sleet, Smoke, Spark, then Nature next to each other.",
+          "Kingdom colour is picked from a menu in the lobby; each colour shows its capital castle, town and space decorations.",
+          "Sleet runes swap places like Fate's numbers in the Sleet discard text and the rune rings of the Sleet map effects; in the Sleet draw the runes stay still and then turn into the real words.",
+          "The browser-tab icon shows the level 1 Momentum castle filling the whole icon.",
+          "Ignite flames are drawn behind the units.",
+          "A space whose smoke enemies can see through shows a dashed ring and an eye under the units, to you and your allies.",
+          "Lobby: each kingdom shows its Event deck on one button that opens a deck menu like the Codex Decks tab, and the seat cards are slightly bigger and easier to read.",
+          "Vote to end game sits next to Concede, and the Hand, Discard and Deck tabs are slightly bigger.",
+        ],
+      ],
+      [
+        "fixes",
+        [
+          "Blaze of Glory's explosion and the smoke filling a space now play for guests in online games too.",
+          "In the arena, a castle that is about to be captured shows as its old owner's until the capture plays, and the units fly onto the castle instead of upwards.",
+          "A ship using Manned guns appears in the arena as itself; its crew does not count as being in the battle.",
+          "In the Strike, hits that could land on more than one target (Wizards and other Arcane sight units) now wait for the player to pick, instead of being placed automatically.",
+        ],
+      ],
+    ],
+  },
+  {
+    v: 4,
+    cur: false,
     title: "Everything since the last merge",
     areas: [
       [
@@ -42,7 +89,7 @@ var CHANGELOG = [
           "Spectators: join by choice or when the lobby is full; they see the whole map but no hands or hidden things.",
           "An Auto lock-in button next to the lock-in button locks you in at the start of every phase.",
           "Auto lock-in sits under the lock-in button, smaller.",
-          "A Vote to end game button next to Concede: when every player still playing agrees, the game ends and the kingdom with the most spaces (then gold) wins.",
+          "A Vote to end game button next to Concede: when every player still playing agrees, the game ends and the kingdom with the most land spaces (then gold) wins.",
           "Each player\u2019s card popup has its own place across the map, left to right in seat order.",
           "When someone buys an elite, everyone sees a popup.",
           "The Players card can be collapsed.",
@@ -52,6 +99,9 @@ var CHANGELOG = [
       [
         "battle",
         [
+          "Dungeon guardians attack like the unit that matches their highest die in the battle arena (d6 Fighter, d8 Siege Engine, d10 Monster, d12 Storm Elemental, d20 Dragon) and each guardian is its own group there, so hits and targets are per guardian.",
+          "Foot Soldiers attack in waves in the arena: the stack splits into 1 group per 5 soldiers that landed a hit (up to 10), each steps up to the middle and strikes 0.3 s after the last, with a sword or an arrow at random, and the damage lands once on the last wave.",
+          "The action cam stays up for at least 4 seconds.",
           "Every unit has its own attack in the arena: fire, boulders, arrows, bolts, claws, bites and slams.",
           "Elite attacks hit harder visually, with a flash, shockwaves, flying debris and a shake.",
           "Attacks play one at a time, each waiting for the one before to finish. Ranged attacks land when the effect arrives.",
@@ -92,14 +142,18 @@ var CHANGELOG = [
           "Every Spark card has its own fire effect on the map, from a torch flame to fireballs, a wall of flame and lava cracks. Playing Blaze of Glory ignites the Wizard.",
           "Hunted and Strangling Vines have animated previews in the Codex and their own map effects (a target and a lunging guardian, vines snapping up).",
           "Hurl Torch can ignite any land space next to your units. Wall of Fire's first space must be next to an allied space.",
-          "Blaze of Glory's Wizard shows as its own stack on the map, glowing red hot, shaking and trailing flames like a missile when it moves. At the start of the Combat phase it deals 5 hits to its space and to each adjacent space, split between all units there, allied units included. The screen dims, the Wizard becomes a star that vibrates and glows from orange to white-hot for 2 seconds, then it explodes: a ridiculous blast of flash, fireball, shockwaves, debris, shaking map and BOOM, with a mushroom cloud that lingers for about 3 seconds and the hits landing at the blast without opening the action cam. It is still only 5 hits.",
+          "Blaze of Glory's Wizard shows as its own stack on the map, glowing red hot, shaking and trailing flames like a missile when it moves. At the start of the Combat phase it deals 5 hits to its space and 2 hits to each adjacent space, split between all units there, allied units included. The screen dims, the Wizard becomes a star that vibrates and glows from orange to white-hot for 2 seconds, then it explodes: a ridiculous blast of flash, fireball, shockwaves, debris, shaking map and BOOM, with a mushroom cloud that lingers for about 3 seconds and the hits landing at the blast without opening the action cam. It is still only 5 hits.",
           "Ignited spaces show their flickering flames in the middle of the space.",
           "Sea spaces stay captured when your ships leave them. Only an enemy ship that is alone in the sea space takes it.",
           "Smoke on a space is removed for good when an enemy captures it. Assassinate is now a Move card: units that declare a battle while hidden hit for 2 HP and have Arcane sight in the first combat round. Vanish hides an allied group, and Shroud of Night covers a region you control.",
           "Trawl can also make a free copy of Snowglobe.",
           "The action cam now shows card and map effects playing inside it, and a card popup that would sit under the cam waits until the cam has gone, then plays.",
-          "A new Conquer button in the unit popup (between Select all and 50%) spreads the selected units out to fill every neutral space they can reach.",
+          "Hidden units show as their own token for each unit type on the map, and clicking it picks only those units.",
+          "A new Conquer button in the unit popup (between Select all and 50%) keeps one unit on its space and sends the others to fill every neutral space they can reach, nearest first so the spread grows outward; extra units join the outermost spaces. Warships and Flying units also fill neutral sea spaces.",
           "Manned guns attacks on land are declared by moving the ship onto the enemy land space: the ship stays at sea, shows a red crosshair and a line to its target, and moving it onto the space again cancels the attack.",
+          "Firestorm puts one small flame, placed at random, on each land space of its region and Scorched Earth puts one burnt ruin, placed at random, on each land space of it; both stay on the map while the effect lasts.",
+          "Fireball is launched from your capital and flies to the target space before it explodes.",
+          "Every teleport (Shadow Step, Shadow Leap, Blink, Waystone) plays an animation: a swirl of light where the units vanish and a burst where they appear.",
           "Region cards (Scorched Earth, Firestorm, Whispering Blizzard, Shroud of Night) let you pick any space in the region, not just one.",
           "Choking Smoke now gives enemy units in any of your smoke -1 to attack rolls, except d6 rolls.",
           "The Spark, Smoke and Sleet discard animations start from the card's resting spot and lift it like a hovered card, so they line up.",
@@ -351,6 +405,7 @@ function changelogDraw(B) {
       sm.appendChild(mk("b", "Version " + ver.v));
       sm.appendChild(mk("span", " — " + ver.title + (ver.cur ? " (in progress)" : ""), "clt"));
       det.appendChild(sm);
+      if (!ver.areas.length) det.appendChild(mk("p", "No changes yet.", "hint"));
       ver.areas.forEach(function (a) {
         det.appendChild(mk("h4", CLAREAS[a[0]] || a[0]));
         var ul = document.createElement("ul");

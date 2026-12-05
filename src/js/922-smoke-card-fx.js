@@ -117,7 +117,7 @@ function smokeMapBurst(g, x, y, anim) {
       slide(S.tok.A[0], [A[0], A[1] + 4], [C[0] - 36, C[1] + 4], 1400, 500);
       return 3000;
     },
-    cap2: "Units moving through your smoke fly over the ground.",
+    cap2: "Your units gain Flying while inside your smoke.",
   });
   pv("night-wind", {
     cells: ALL,

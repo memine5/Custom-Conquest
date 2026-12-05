@@ -18,7 +18,7 @@ const hid=(n,s)=>SM.smkHidFor(n,s,G().fx,G().turn);
 const cards=SP.LIB.cards;const sm=cards.filter(c=>c.deck==='smoke');
 ok(sm.length===17,'17 unique Smoke cards ('+sm.length+')');ok(sm.reduce((a,c)=>a+(c.amount||1),0)===20,'20 Smoke cards in all');
 ok(sm.every(c=>SM.FX[c.id]),'every Smoke card has an effect');
-{const ids=SP.LIB.decks.map(d=>d.id);const i=ids.indexOf('stone');ok(ids.slice(i,i+5).join()==='stone,smoke,spark,sleet,nature','deck order '+ids.join());}
+{const ids=SP.LIB.decks.map(d=>d.id);const i=ids.indexOf('stone');ok(ids.slice(i,i+5).join()==='stone,sleet,smoke,spark,nature','deck order '+ids.join());}
 // pick a land space with no units and a neighbour that is land
 const free=n=>land(n)&&!G().units.some(u=>u.at===n);
 const quiet=n=>free(n)&&!C[n].cap&&C[n].nb.every(x=>!G().units.some(u=>u.at===x&&u.def!=='castle'||u.at===x&&u.owner!==9));

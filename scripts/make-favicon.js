@@ -16,7 +16,7 @@ const holder = mk('svg', { xmlns: NS }, null); holder.appendChild(g);
 const probe = new JSDOM('<body></body>').window.document;
 let inner = g.outerHTML;
 const bb = process.argv[3] ? process.argv[3].split(',').map(Number) : [-40, -60, 80, 80];
-const svg = `<svg xmlns='${NS}' viewBox='${bb.join(' ')}'><rect x='${bb[0]}' y='${bb[1]}' width='${bb[2]}' height='${bb[3]}' rx='14' fill='#1a1408'/>${inner}</svg>`;
+const svg = `<svg xmlns='${NS}' viewBox='${bb.join(' ')}'><rect x='${bb[0]}' y='${bb[1]}' width='${bb[2]}' height='${bb[3]}' rx='${(bb[2]*0.22).toFixed(1)}' fill='#1a1408'/>${inner}</svg>`;
 fs.writeFileSync(process.env.FAV_OUT || '/tmp/claude-0/fav/fav.svg', svg);
 console.log(svg.length, JSON.stringify(info));
 if (process.env.WRITE) {

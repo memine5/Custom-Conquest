@@ -269,22 +269,23 @@ function sellPay(k) {
   if (T.br && T.br[k] === G.turn) return 10;
   return 5;
 }
+/* how many of k's land units would drown if this Treasure card (Flying for every X) were sold */
+function flyLoss(k, e) {
+  if (!e || e.k !== "fly" || !G) return 0;
+  return G.units.filter(function (u) {
+    return !u.dead && u.owner === k && u.def === e.x && !u.on && cells[u.at].sea && !isSeaU(u) && !hasKw(def(u.def), "flying") && u.gk !== "flying" && !(u.fkw && u.fkw.indexOf("flying") >= 0) && !walkSea(u.at, k);
+  }).length;
+}
+function flyWarn(k, e) {
+  var n = flyLoss(k, e),
+    d = e && def(e.x);
+  return n ? "Selling this card removes Flying. " + n + " of your " + (d ? d.name : "unit") + (n === 1 ? "" : "s") + " on sea spaces will drown." : "";
+}
 function doTSell(k, i) {
   if (!trOn()) return "Cards are turned off for this game.";
   var T = ensureTr(),
     e = T.hand[k][i];
   if (!e) return "You don’t hold that Treasure.";
-  if (
-    e.k === "fly" &&
-    G.units.some(function (u) {
-      return !u.dead && u.owner === k && u.def === e.x && !u.on && cells[u.at].sea;
-    })
-  ) {
-    var dn = def(e.x);
-    return (
-      "Some of your " + (dn ? dn.name : "units") + "s are flying over the sea. Land them before selling this card."
-    );
-  }
   var pay = sellPay(k);
   if (T.br[k] === G.turn) T.br[k] = 0;
   T.hand[k].splice(i, 1);
@@ -297,6 +298,7 @@ function doTSell(k, i) {
       : F[k].name + " discards " + tName(e) + " for no gold. It is shuffled back into the Treasure deck.",
   );
   tSync();
+  if (e.k === "fly") strandFix(); /* units that only flew over the sea drown now */
   return "";
 }
 function doPeek(k, n) {

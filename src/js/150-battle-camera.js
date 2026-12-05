@@ -1364,7 +1364,7 @@ function watchBattles() {
       if (e.g && e.g.length && !reduceMo()) {
         GHOST[e.at] = (GHOST[e.at] || []).concat(
           e.g.map(function (g) {
-            return { o: g.o, d: g.d };
+            return { o: g.o, d: g.d, u: g.u };
           }),
         );
         addo = true;
@@ -1394,7 +1394,7 @@ function watchBattles() {
     if (b.anim.g && b.anim.g.length && !reduceMo()) {
       GHOST[b.at] = (GHOST[b.at] || []).concat(
         b.anim.g.map(function (g) {
-          return { o: g.o, d: g.d, h: g.h || 0 };
+          return { o: g.o, d: g.d, u: g.u, h: g.h || 0 };
         }),
       );
       add = true;
@@ -1564,11 +1564,12 @@ function drawTokens() {
     if (!u.ghost && rtHeld(u)) return;
     var bz = !u.ghost && u.bog === G.turn ? 1 : 0,
       a = (by[u.at] = by[u.at] || {}),
-      k = u.owner + "|" + u.def + (bz ? "|bz" : ""),
+      hz = !u.ghost && autoHid(u) ? 1 : 0,
+      k = u.owner + "|" + u.def + (bz ? "|bz" : "") + (hz ? "|hd" : ""),
       e = a[k];
     if (!e) {
       var d = def(u.def);
-      e = a[k] = { o: u.owner, d: u.def, ic: icon(u), el: !!(d && d.elite), lv: lvlOf(u), n: 0, sl: 0, hd: 0, bz: bz };
+      e = a[k] = { o: u.owner, d: u.def, ic: icon(u), el: !!(d && d.elite), lv: lvlOf(u), n: 0, sl: 0, hd: 0, bz: bz, hz: hz };
     }
     e.n++;
     if (!u.ghost && autoHid(u)) e.hd++;
@@ -1735,15 +1736,21 @@ function drawTokens() {
         gi.style.pointerEvents = "auto";
         gi.style.cursor = "grab";
         gi.addEventListener("pointerdown", function (ev) {
+          TOKBZ = e.bz ? 1 : 2;
+          TOKHD = e.hz ? 1 : 2;
           tokDown(ev, +at, e.o, e.d);
+          TOKBZ = 0;
+          TOKHD = 0;
         });
       }
       gi.addEventListener("click", function (ev) {
         ev.stopPropagation();
         TOKMOD = { shift: ev.shiftKey, right: false };
         TOKBZ = e.bz ? 1 : 2;
+        TOKHD = e.hz ? 1 : 2;
         tokClick(+at, e.o, e.d);
         TOKBZ = 0;
+        TOKHD = 0;
         TOKMOD = null;
       });
       /* right click on a unit stack picks units instead of opening the browser menu */
@@ -1752,8 +1759,10 @@ function drawTokens() {
         ev.stopPropagation();
         TOKMOD = { shift: ev.shiftKey, right: true };
         TOKBZ = e.bz ? 1 : 2;
+        TOKHD = e.hz ? 1 : 2;
         tokClick(+at, e.o, e.d);
         TOKBZ = 0;
+        TOKHD = 0;
         TOKMOD = null;
       });
       el(
@@ -2228,7 +2237,7 @@ function assistRolls(b) {
 function okT(b, src, only, l1, v) {
   var en = inB(b).filter(function (u) {
     return (
-      foe(u.owner, src.owner) &&
+      (foe(u.owner, src.owner) || src.all) &&
       u.hp > 0 &&
       !u.dead &&
       (!only || u.owner === only) &&
@@ -2283,6 +2292,9 @@ function dealHit(x, t, res, amt) {
   var hr = null;
   if (CTX && CTX.hx && x && x.u && CTX.hx.length < 40) {
     hr = { ao: x.u.owner, ad: x.u.def, to: t.owner, td: t.def, a: t.dice ? 1 : amt };
+    /* guardians are told apart by unit, so the arena can show each one on its own */
+    if (x.u.def === "guardian") hr.au = x.u.id;
+    if (t.def === "guardian") hr.tu = t.id;
     CTX.hx.push(hr);
   }
   var wasO = t.owner,
@@ -2536,7 +2548,7 @@ function bSeg(b, fn) {
       var u = G.units.filter(function (x) {
           return x.id === p.id;
         })[0],
-        g = { o: p.o, d: p.d };
+        g = { o: p.o, d: p.d, u: p.id };
       if (u && !u.dead && !u.cd && u.owner === p.o && u.at !== b.at)
         g.h = u.dice ? u.dice.length : Math.max(0, u.hp || 0);
       return g;
@@ -2805,7 +2817,7 @@ function roundGo(b) {
     CTX = oc;
   }
 }
-function pickHit(b, o, d) {
+function pickHit(b, o, d, pu) {
   var S = b.rs,
     Q = S && S.q;
   if (!Q || !b.pk) return "There\u2019s no hit waiting for a target.";
@@ -2821,7 +2833,10 @@ function pickHit(b, o, d) {
       if (a.dice && c.dice) return Math.min.apply(null, a.dice) - Math.min.apply(null, c.dice);
       return a.hp - c.hp;
     });
-    Q.pick = ok[0].id;
+    var want = ok.filter(function (u) {
+      return u.id === pu;
+    })[0];
+    Q.pick = (want || ok[0]).id;
   } finally {
     CTX = oc;
   }

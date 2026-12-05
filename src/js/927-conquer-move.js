@@ -1,10 +1,14 @@
-/* ===== Conquer button: spread the selected units over every neutral land space they can reach ===== */
-/* a neutral space: land, nobody owns it, no units in it, no dungeon */
-function cqNeutral(n) {
+/* ===== Conquer button: spread the selected units over every neutral space (sea only for ships and Flying units) they can reach ===== */
+/* a neutral space: nobody owns it, no units in it, no dungeon; land, or sea for a ship or a Flying unit u */
+function cqNeutral(n, u) {
   var c = cells[n];
+  if (c && c.sea && u) {
+    var m = {};
+    m[u.id] = true;
+    if (!(isSeaU(u) || kw(u, "flying")) || seaNoStop(m, n, u.owner)) return false;
+  } else if (c && c.sea) return false;
   return (
     !!c &&
-    !c.sea &&
     !c.dungeon &&
     !c.owner &&
     !G.units.some(function (u) {
@@ -12,12 +16,15 @@ function cqNeutral(n) {
     })
   );
 }
-/* plan: [{n: space, ids: {unit id: true}}] one unit per neutral space, nearest spaces first */
+/* plan: [{n: space, ids: {unit id: true}}]. One unit stays on each space that has two or more selected units; the others fill
+   the neutral spaces nearest first (spreading outward), and any left over join the outermost spaces, so more units end up at the edge. */
 function conquerPlan(units, seat) {
   var reach = {},
     options = {},
-    tg = {};
+    tg = {},
+    at = {};
   units.forEach(function (u) {
+    at[u.at] = (at[u.at] || 0) + 1;
     var m = {};
     m[u.id] = true;
     var r = computeReach(m, seat);
@@ -26,11 +33,29 @@ function conquerPlan(units, seat) {
     if (!r) return;
     Object.keys(r.dist).forEach(function (k) {
       var n = +k;
-      if (r.dist[n] > 0 && n !== u.at && cqNeutral(n)) {
+      if (r.dist[n] > 0 && n !== u.at && cqNeutral(n, u)) {
         tg[n] = Math.min(tg[n] === undefined ? 99 : tg[n], r.dist[n]);
         options[u.id]++;
       }
     });
+  });
+  var can = function (u, n) {
+    var r = reach[u.id];
+    return !!r && r.dist[n] > 0 && n !== u.at && cqNeutral(n, u);
+  };
+  /* one unit per origin space stays: the one with the fewest places to go */
+  var stay = {},
+    free = units.slice();
+  Object.keys(at).forEach(function (o) {
+    if (at[o] < 2) return;
+    var best = null;
+    units.forEach(function (u) {
+      if (u.at === +o && (!best || options[u.id] < options[best.id])) best = u;
+    });
+    if (best) stay[best.id] = true;
+  });
+  free = free.filter(function (u) {
+    return !stay[u.id];
   });
   var order = Object.keys(tg)
       .map(Number)
@@ -38,23 +63,37 @@ function conquerPlan(units, seat) {
         return tg[a] - tg[b] || a - b;
       }),
     used = {},
-    plan = [];
+    to = {};
+  function give(n, u) {
+    used[u.id] = true;
+    (to[n] = to[n] || {})[u.id] = true;
+  }
+  /* round 1: a unit for every space, nearest first so the spread grows outward without gaps (the unit with the fewest choices first) */
   order.forEach(function (n) {
-    /* the free unit that can reach it with the fewest other choices, then the shortest way */
     var best = null;
-    units.forEach(function (u) {
-      if (used[u.id]) return;
-      var r = reach[u.id];
-      if (!r || !(r.dist[n] > 0)) return;
-      if (!best || options[u.id] < options[best.id] || (options[u.id] === options[best.id] && r.dist[n] < reach[best.id].dist[n])) best = u;
+    free.forEach(function (u) {
+      if (used[u.id] || !can(u, n)) return;
+      if (!best || options[u.id] < options[best.id]) best = u;
     });
-    if (!best) return;
-    used[best.id] = true;
-    var ids = {};
-    ids[best.id] = true;
-    plan.push({ n: n, ids: ids });
+    if (best) give(n, best);
   });
-  return plan;
+  /* round 2: the rest go to the outermost spaces (farthest first), one more each time round */
+  var left = free.filter(function (u) {
+    return !used[u.id];
+  });
+  left.forEach(function (u) {
+    var cand = order.filter(function (n) {
+      return can(u, n);
+    });
+    if (!cand.length) return;
+    cand.sort(function (a, b) {
+      return Object.keys(to[a] || {}).length - Object.keys(to[b] || {}).length || tg[b] - tg[a] || a - b;
+    });
+    give(cand[0], u);
+  });
+  return Object.keys(to).map(function (n) {
+    return { n: +n, ids: to[n] };
+  });
 }
 function conquerMove() {
   if (!G || !moveOn()) return;
@@ -93,7 +132,7 @@ function conquerMove() {
       });
     }
   });
-  /* the units that were not needed stay selected where they are */
+  /* the units that stayed behind stay selected where they are */
   Object.keys(left).forEach(function (k) {
     moveSel[k] = true;
   });

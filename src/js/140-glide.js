@@ -104,6 +104,11 @@ function startGlides() {
       part: !!(rk && (rk.n < tot || Object.keys(rk.src).length > 1)),
     });
     glideFx(u, m, dur);
+    if (m.tp && m.r && m.r.length > 1) {
+      try {
+        fxTeleport(m.r[0], m.r[m.r.length - 1], u.owner);
+      } catch (e) {}
+    }
   });
   MVSEEN = top;
 }
