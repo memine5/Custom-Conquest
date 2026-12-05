@@ -2038,10 +2038,11 @@ function startBattles() {
   });
   G.units
     .filter(function (w) {
-      return w.moved && !w.dead && mannedOK(w);
+      return mgOn(w);
     })
     .forEach(function (w) {
-      cells[w.at].nb.forEach(function (n) {
+      /* only the land space the ship declared (module 928) */
+      [w.mg.at].forEach(function (n) {
         var c = cells[n];
         if (c.sea || c.dungeon) return;
         if (
@@ -3101,7 +3102,7 @@ function reinfOptions(b, o) {
         put(u, { u: u, assist: true });
         return;
       }
-      if (mannedOK(u) && !cells[b.at].sea) {
+      if (mgOn(u) && u.mg.at === b.at && !cells[b.at].sea) {
         put(u, { u: u, remote: true });
         return;
       }

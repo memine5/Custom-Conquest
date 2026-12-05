@@ -258,12 +258,16 @@ function tDraw(k) {
   return 1;
 }
 
-/* what a Treasure card sells for: 5g (1g with No deck); 10g once with Treasure Broker */
+/* what a Treasure card sells for: 5g; 10g once with Treasure Broker. With No deck a Treasure card is only discarded (0g) */
+function noDeckSeat(k) {
+  var d = deckById(ensureCards().deck[k]);
+  return !!d && d.kind === "none";
+}
 function sellPay(k) {
-  var T = ensureTr(),
-    d = deckById(ensureCards().deck[k]);
+  var T = ensureTr();
+  if (noDeckSeat(k)) return 0;
   if (T.br && T.br[k] === G.turn) return 10;
-  return d && d.kind === "none" ? 1 : 5;
+  return 5;
 }
 function doTSell(k, i) {
   if (!trOn()) return "Cards are turned off for this game.";
@@ -287,7 +291,11 @@ function doTSell(k, i) {
   G.gold[k] += pay;
   T.pile.push(e);
   shuffleArr(T.pile);
-  log(F[k].name + " sells " + tName(e) + " for " + pay + "g. It is shuffled back into the Treasure deck.");
+  log(
+    pay
+      ? F[k].name + " sells " + tName(e) + " for " + pay + "g. It is shuffled back into the Treasure deck."
+      : F[k].name + " discards " + tName(e) + " for no gold. It is shuffled back into the Treasure deck.",
+  );
   tSync();
   return "";
 }

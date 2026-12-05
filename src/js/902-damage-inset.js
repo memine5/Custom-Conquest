@@ -22,13 +22,16 @@ function insetSync() {
   var map = document.getElementById("map");
   if (!map) return;
   var sv = INSET.sv;
-  while (sv.firstChild) sv.removeChild(sv.firstChild);
+  /* only the mirrored copies are replaced: the cam's own effect layer (INSET.fxl) keeps playing its animations */
+  Array.prototype.slice.call(sv.children).forEach(function (n) {
+    if (n !== INSET.fxl) sv.removeChild(n);
+  });
   Array.prototype.forEach.call(map.children, function (c, i) {
     if (c.tagName === "defs") return;
     if (!c.id) c.id = "dmap" + i;
     var u = document.createElementNS(NS, "use");
     u.setAttribute("href", "#" + c.id);
-    sv.appendChild(u);
+    sv.insertBefore(u, INSET.fxl || null);
   });
 }
 function insetOpen(at, A) {
@@ -47,7 +50,13 @@ function insetOpen(at, A) {
   w.appendChild(sv);
   w.appendChild(mk("div", insetText(A), "dcd"));
   (document.querySelector(".mapwrap") || document.body).appendChild(w);
-  INSET = { el: w, sv: sv, vb: box, tm: setInterval(insetSync, 120) };
+  /* card and map effects play in this layer while the cam is open, so the cam shows them fully (the mirrored copies
+     cannot carry script animations) */
+  var fxl = document.createElementNS(NS, "g");
+  fxl.setAttribute("id", "camfx");
+  fxl.setAttribute("pointer-events", "none");
+  sv.appendChild(fxl);
+  INSET = { el: w, sv: sv, vb: box, fxl: fxl, tm: setInterval(insetSync, 120) };
   insetSync();
 }
 function insetClose() {

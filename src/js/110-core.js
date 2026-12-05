@@ -4083,7 +4083,17 @@ function _renderUnits() {
       });
       render();
     });
+    tb.classList.add("ubrow");
     tb.appendChild(sa);
+    if (mv) {
+      var cq = mk("button", "Conquer");
+      cq.type = "button";
+      cq.title = "Spread the selected units out to fill every neutral space they can reach";
+      cq.addEventListener("click", function () {
+        conquerMove();
+      });
+      tb.appendChild(cq);
+    }
     tb.appendChild(hf);
     tb.appendChild(cl);
     L.appendChild(tb);

@@ -1296,8 +1296,9 @@ function renderTreasure() {
       : "In the Draw phase you draw a Treasure from the shared deck instead of an Event card once your Event hand is full (no draw while your Treasure hand is full).") +
     " Hold up to " +
     tmax(k) +
-    ". Sell any card for " +
-    (T.br[k] === G.turn ? "10g (Treasure Broker)" : sellPay(k) + "g") +
+    (sellPay(k)
+      ? ". Sell any card for " + (T.br[k] === G.turn ? "10g (Treasure Broker)" : sellPay(k) + "g")
+      : ". Discard any card for no gold") +
     "; it goes straight back into the deck. " +
     T.pile.length +
     " cards in the deck.";
@@ -1309,7 +1310,7 @@ function renderTreasure() {
     r.appendChild(mk("div", tText(e)));
     var row = mk("div", null, "row");
     row.style.marginTop = "6px";
-    var sb = mk("button", "Sell for " + sellPay(k) + "g");
+    var sb = mk("button", sellPay(k) ? "Sell for " + sellPay(k) + "g" : "Discard");
     sb.type = "button";
     sb.addEventListener("click", function () {
       var er = perform({ a: "tsell", i: i });
@@ -1738,7 +1739,7 @@ function renderHandBar() {
       tName(e),
       "Treasure · passive",
       tText(e),
-      "Sell " + pay + "g",
+      pay ? "Sell " + pay + "g" : "Discard",
       function () {
         var er = dcUse(trr.parentNode, function () {
           return perform({ a: "tsell", i: i });

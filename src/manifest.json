@@ -127,6 +127,9 @@
    "js/923-spark-previews.js",
    "js/924-sleet-card-fx.js",
    "js/925-nature-previews.js",
+   "js/926-cam-popup.js",
+   "js/927-conquer-move.js",
+   "js/928-manned-guns.js",
    "js/999-boot.js"
   ]
  },
