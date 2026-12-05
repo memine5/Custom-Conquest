@@ -60,14 +60,29 @@ function fxBlast(g, x, y, sc, anim, dl) {
   }
 }
 /* Blaze of Glory: deliberately over the top (the damage is only 5 hits) */
+function fxStar(g, x, y, anim, dl, dur) {
+  var pts = [];
+  for (var i = 0; i < 16; i++) {
+    var a = (i / 16) * 6.2832 - 1.5708,
+      r = i % 2 ? 7 : 19;
+    pts.push((x + Math.cos(a) * r).toFixed(1) + "," + (y + Math.sin(a) * r).toFixed(1));
+  }
+  [["#ff5a1a", 1.7, 0.5], ["#ffb02e", 1.25, 0.8], ["#fff3b0", 0.8, 1]].forEach(function (q, i) {
+    var st = mfx(g, "polygon", { points: pts.join(" "), fill: q[0], opacity: 0 });
+    anim(st, [{ opacity: 0, transform: "scale(.2) rotate(0)" }, { opacity: q[2], transform: "scale(" + q[1] * 0.7 + ") rotate(40deg)", offset: 0.25 }, { opacity: q[2], transform: "scale(" + q[1] * 0.85 + ") rotate(80deg)", offset: 0.6 }, { opacity: q[2], transform: "scale(" + q[1] + ") rotate(120deg)" }], { duration: dur, delay: dl, easing: "ease-in-out" });
+  });
+  var gl = mfx(g, "circle", { cx: x, cy: y, r: 24, fill: "#ff8a2a", opacity: 0 });
+  anim(gl, [{ opacity: 0.2, transform: "scale(.6)" }, { opacity: 0.7, transform: "scale(1.5)", offset: 0.5 }, { opacity: 0.3, transform: "scale(1.2)", offset: 0.75 }, { opacity: 0.9, transform: "scale(2.2)" }], { duration: dur, delay: dl, easing: "ease-in-out" });
+}
+/* the Wizard is about to blow: the screen dims, the Wizard becomes a swelling star in a moment of stillness, then BOOM */
 function fxMega(g, x, y, anim, dl) {
   dl = dl || 0;
-  var svg = document.getElementById("map");
-  var dim = mfx(g, "circle", { cx: x, cy: y, r: 600, fill: "#000", opacity: 0 });
-  anim(dim, [{ opacity: 0 }, { opacity: 0.5, offset: 0.12 }, { opacity: 0.5, offset: 0.55 }, { opacity: 0 }], { duration: 2600, delay: dl });
-  var wiz = mfx(g, "circle", { cx: x, cy: y, r: 16, fill: "#ffd27a", opacity: 0 });
-  anim(wiz, [{ opacity: 0, transform: "scale(.5)" }, { opacity: 0.9, transform: "scale(1.2)", offset: 0.5 }, { opacity: 1, transform: "scale(.6)" }], { duration: 450, delay: dl, easing: "ease-in" });
-  var T0 = dl + 450;
+  var svg = document.getElementById("map"),
+    STILL = 1000;
+  var dim = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#000", opacity: 0 });
+  anim(dim, [{ opacity: 0 }, { opacity: 0.82, offset: 0.2 }, { opacity: 0.82, offset: 0.62 }, { opacity: 0 }], { duration: STILL + 2400, delay: dl });
+  fxStar(g, x, y, anim, dl, STILL);
+  var T0 = dl + STILL;
   fxFlash(g, x, y, 420, anim, T0, "#ffffff", 700);
   var cr = mfx(g, "circle", { cx: x, cy: y + 4, r: 40, fill: "#1a0f08", opacity: 0 });
   anim(cr, [{ opacity: 0 }, { opacity: 0.85, offset: 0.1 }, { opacity: 0.85, offset: 0.7 }, { opacity: 0 }], { duration: 2400, delay: T0 + 100 });
@@ -103,6 +118,15 @@ function fxMega(g, x, y, anim, dl) {
     svg.animate(sh, { duration: 900, delay: T0, easing: "linear" });
   }
   return T0 + 2400;
+}
+/* the card is played: the Wizard ignites (red flash, flames, heat ring); the explosion comes at the start of Combat */
+function fxIgnite(g, x, y, anim, dl) {
+  dl = dl || 0;
+  fxFlash(g, x, y, 30, anim, dl, "#ff5a1a", 600);
+  fxRing(g, x, y, 8, 52, anim, dl, "#ff3a10", 4, 1000);
+  fxFlames(g, x, y, 6, 1.3, anim, dl + 100, 12, 1500);
+  fxSparks(g, x, y, 18, anim, dl + 100, 44);
+  fxEmbers(g, x, y, 12, anim, dl + 300, 14, 50);
 }
 function fxLava(g, x, y, anim, dl, r) {
   r = r || 24;
@@ -314,9 +338,8 @@ var FXKIT = {
     fxFlames(g, x, y, 3, 0.9, an, 0, 10, 1400);
     fxCoins(g, x, y - 4, 3, an, 300);
   },
-  "spark-blaze-of-glory": function (g, x, y, an, fx, si) {
-    if (si === 0) fxMega(g, x, y, an, 0);
-    else fxBlast(g, x, y, 1.3, an, 500);
+  "spark-blaze-of-glory": function (g, x, y, an) {
+    fxIgnite(g, x, y, an, 0);
   },
   "spark-volcanic-fumes": function (g, x, y, an) {
     fxFlash(g, x, y, 16, an, 0, "#f3e38a", 350);
@@ -671,6 +694,105 @@ function fxSmokeFill(n, src, dur) {
     d0.apply(this, arguments);
   };
 })();
+/* ---- Blaze of Glory: explosion queue, flame trail and flame marks, all derived from game state so every player sees them ---- */
+var bzSeen = -1,
+  bzPos = {},
+  bzSeenG = null;
+function bzPlay(n) {
+  if (reduceMo() || !cells[n] || fogged(n)) return;
+  var L = polLayer();
+  if (!L) return;
+  var g = mfx(L, "g", { "pointer-events": "none" });
+  try {
+    var T = pfxTop();
+    if (T && g.parentNode !== T) T.appendChild(g);
+  } catch (e) {}
+  setTimeout(function () {
+    g.remove();
+  }, 6500);
+  fxMega(g, cells[n].p[0], cells[n].p[1], function (e, kf, o) {
+    o.fill = "both";
+    if (e.animate) e.animate(kf, o);
+  }, 0);
+}
+function bzTrail(a, b) {
+  if (reduceMo() || !cells[a] || !cells[b] || (fogged(a) && fogged(b))) return;
+  var L = polLayer();
+  if (!L) return;
+  var g = mfx(L, "g", { "pointer-events": "none" });
+  try {
+    var T = pfxTop();
+    if (T && g.parentNode !== T) T.appendChild(g);
+  } catch (e) {}
+  setTimeout(function () {
+    g.remove();
+  }, 2600);
+  var an = function (e, kf, o) {
+    o.fill = "both";
+    if (e.animate) e.animate(kf, o);
+  };
+  var x1 = cells[a].p[0],
+    y1 = cells[a].p[1],
+    x2 = cells[b].p[0],
+    y2 = cells[b].p[1];
+  fxFlameLine(g, x1, y1, x2, y2, an, 0);
+  for (var i = 0; i < 6; i++) {
+    var t = (i + 0.5) / 6;
+    fxWisps(g, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, 1, an, i * 90, 5, 26, ["#4a443e", "#6a645c", "#ff7a1a"]);
+  }
+  fxSparks(g, x2, y2, 10, an, 300, 26);
+}
+(function () {
+  var d0 = drawTrapIcons;
+  drawTrapIcons = function () {
+    try {
+      if (G !== bzSeenG) {
+        bzSeenG = G;
+        bzSeen = -1;
+        bzPos = {};
+      }
+      var q = G && G.fx && G.fx.bzq;
+      if (q && q.length) {
+        var first = bzSeen < 0;
+        q.forEach(function (e) {
+          if (e.id > bzSeen) {
+            if (!first) bzPlay(e.at);
+            bzSeen = Math.max(bzSeen, e.id);
+          }
+        });
+      } else if (bzSeen < 0) bzSeen = 0;
+      var now = {};
+      (G ? G.units : []).forEach(function (u) {
+        if (u.dead || u.bog !== G.turn) return;
+        now[u.id] = u.at;
+        if (bzPos[u.id] !== undefined && bzPos[u.id] !== u.at) bzTrail(bzPos[u.id], u.at);
+      });
+      bzPos = now;
+    } catch (e) {}
+    d0.apply(this, arguments);
+    try {
+      if (!tokG || !G) return;
+      var done = {};
+      G.units.forEach(function (u) {
+        if (u.dead || u.bog !== G.turn || done[u.at] || !cells[u.at] || fogged(u.at)) return;
+        done[u.at] = 1;
+        var c = cells[u.at],
+          g = el("g", { class: "bz-mark", "pointer-events": "none" }, tokG);
+        if (reduceMo()) return;
+        var o = spFlameSvg(g, c.p[0] - 6, c.p[1] + 4, 0.9);
+        o.style.animationDelay = "-.2s";
+        o.nextSibling.style.animationDelay = "-.2s";
+        var o2 = spFlameSvg(g, c.p[0] + 7, c.p[1] + 6, 0.75);
+        o2.style.animationDelay = "-.4s";
+        o2.nextSibling.style.animationDelay = "-.4s";
+        for (var i = 0; i < 4; i++) {
+          var e = el("circle", { cx: c.p[0] + (i - 1.5) * 6, cy: c.p[1] - 4, r: 1.6, fill: "#ffb02e", class: "sp-em" }, g);
+          e.style.animationDelay = i * 0.5 + "s";
+        }
+      });
+    } catch (e) {}
+  };
+})();
 /* Codex previews play the same effect on top of their picture, on the middle space */
 (function () {
   if (typeof PREVS === "undefined") return;
@@ -687,10 +809,16 @@ function fxSmokeFill(n, src, dur) {
           o.fill = "both";
           if (e.animate) e.animate(kf, o);
         }, { at: [], cid: id }, 0);
-        if (id === "spark-blaze-of-glory") return Math.max(T || 0, 3200);
+        if (id === "spark-blaze-of-glory") {
+          fxMega(g, PV_C.B[0], PV_C.B[1], function (e, kf, o) {
+            o.fill = "both";
+            if (e.animate) e.animate(kf, o);
+          }, 1900);
+          return Math.max(T || 0, 5600);
+        }
       } catch (e) {}
       return T;
     };
   });
 })();
-window.RealmFx = { FXKIT: FXKIT, fxCardBurst: fxCardBurst, fxMega: fxMega, fxBlast: fxBlast, fxSmokeFill: fxSmokeFill, drawTrapIcons: function () { return drawTrapIcons.apply(this, arguments); } };
+window.RealmFx = { bzPlay: bzPlay, bzTrail: bzTrail, FXKIT: FXKIT, fxCardBurst: fxCardBurst, fxMega: fxMega, fxBlast: fxBlast, fxSmokeFill: fxSmokeFill, drawTrapIcons: function () { return drawTrapIcons.apply(this, arguments); } };

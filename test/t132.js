@@ -34,5 +34,18 @@ const sp=D.cells.findIndex((c,i)=>i!==cl&&c&&c.g&&c.g.firstChild);
 let o=0;for(;o<4;o++){D.G.fx.smoke={};F.drawTrapIcons();D.G.fx.smoke[sp]={o,ow:o,rv:-9};const q=layer.querySelectorAll('clipPath').length;F.drawTrapIcons();if(layer.querySelectorAll('clipPath').length>q){console.log('owner',o);break}if(o<3)w.eval('0')}
 const c1=layer.querySelectorAll('clipPath').length;console.log('c',c0,c1);F.drawTrapIcons();const c2=layer.querySelectorAll('clipPath').length;
 ok(c1>c0,'a newly covered space queues one fill ('+c0+'->'+c1+')');ok(c2===c1,'re-render does not replay it');
+// Request AC: ignition at play, star then BOOM at the blast, hits delayed, trail
+{const ig=w.document.createElementNS(NS,'g');F.FXKIT['spark-blaze-of-glory'](ig,10,10,()=>{},{at:[0]},0);
+ok(ig.childNodes.length>5&&!/BOOM/.test(ig.textContent),'playing Blaze of Glory only ignites the Wizard (no explosion)');
+const mg=w.document.createElementNS(NS,'g');F.fxMega(mg,0,0,()=>{},0);
+ok(!!mg.querySelector('polygon')&&/BOOM/.test(mg.textContent),'the explosion starts with a star and ends with BOOM');
+const dr=mg.querySelector('rect');ok(dr&&+dr.getAttribute('width')>10000,'the dim covers the whole map');
+const lay=w.document.createElementNS(NS,'g');w.document.body.appendChild(lay);
+let T=0;try{F.bzTrail(0,1);T=1}catch(e){errs.push('trail '+e.message)}ok(T===1,'a flame trail between two spaces draws');
+const G=D.G,wz=G.units.find(u=>u.def==='wizard')||null;
+const sp=w.RealmSpark;
+if(sp&&sp.spBlaze){const u=G.units.find(x=>!x.dead);u.bog=G.turn;const on=G.oa?G.oa.n:0;sp.spBlaze();
+ ok(G.fx.bzq&&G.fx.bzq.length>=1,'the blast is queued for every player to see');
+ ok(!G.oa||G.oa.ev.filter(e=>e.n>on).every(e=>e.dl===1300),'hit playback waits 1.3 s for the star')}}
 ok(errs.length===0,'no page errors '+errs.join('|'));
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

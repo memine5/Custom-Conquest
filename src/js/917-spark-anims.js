@@ -85,15 +85,22 @@ function sparkDrawFx(L, W, H, dur) {
   spFlameDom(L, cx - W * 0.23, yb, W * 0.33, 850 * k, 1200 * k);
   spFlameDom(L, cx + W * 0.23, yb, W * 0.36, 950 * k, 1200 * k);
   spEmbersDom(L, cx, cy + H * 0.24, 10, 900 * k, W * 0.25, H * 0.37);
+  /* the gold outline rides the card (same lift and size as SPARKKF) so it always hugs it, and lands with it */
   var ring = dfxEl(
     L,
     "dspk",
-    "left:0;top:0;width:" + W + "px;height:" + H + "px;border-radius:9px;box-sizing:border-box;border:2px solid #ffd27a;box-shadow:0 0 14px 4px #ff8a2a,inset 0 0 12px 2px #ffb02e;z-index:9",
+    "left:-1px;top:-1px;width:" + (W + 2) + "px;height:" + (H + 2) + "px;border-radius:2px;box-sizing:border-box;border:2px solid #ffd27a;box-shadow:0 0 14px 4px #ff8a2a,inset 0 0 12px 2px #ffb02e;z-index:9;transform-origin:50% 50%",
   );
-  ring.animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], {
-    duration: dur,
-    fill: "both",
-  });
+  ring.animate(
+    [
+      { opacity: 0, transform: "translateY(30%) scale(.7)" },
+      { opacity: 0, transform: "translateY(30%) scale(.7)", offset: 0.62 },
+      { opacity: 1, transform: "translateY(8%) scale(.93)", offset: 0.86 },
+      { opacity: 1, transform: "none", offset: 1 },
+    ],
+    { duration: dur, easing: "ease-out", fill: "both" },
+  );
+  ring.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: dur, fill: "forwards" });
 }
 var SPARKKF = [
   { opacity: 0, transform: "translateY(30%) scale(.7)" },

@@ -352,13 +352,22 @@ function spBlaze() {
     })
     .forEach(function (u) {
       var n = u.at,
-        k = u.owner;
+        k = u.owner,
+        on0 = G.oa ? G.oa.n : 0;
       log("💥 " + F[k].name + "’s Wizard explodes at " + cells[n].name + "!");
       u.dead = true;
       purge();
+      G.fx = G.fx || {};
+      G.fx.bzq = (G.fx.bzq || []).slice(-5);
+      G.fx.bzq.push({ id: G.nid++, at: n });
       spFoeOwners(k, n).forEach(function (o) {
         spHit(k, n, o, 5);
       });
+      /* the star plays first: the damage and deaths are shown with the BOOM */
+      if (G.oa && G.oa.ev)
+        G.oa.ev.forEach(function (ev) {
+          if (ev.n > on0 && ev.dl === undefined) ev.dl = 1300;
+        });
     });
 }
 (function () {
