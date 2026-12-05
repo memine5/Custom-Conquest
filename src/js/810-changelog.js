@@ -151,7 +151,7 @@ var CHANGELOG = [
           "Hidden units show as their own token for each unit type on the map, and clicking it picks only those units.",
           "A new Conquer button in the unit popup (between Select all and 50%) keeps one unit on its space and sends the others to fill every neutral space they can reach, nearest first so the spread grows outward; extra units join the outermost spaces. Warships and Flying units also fill neutral sea spaces.",
           "Manned guns attacks on land are declared by moving the ship onto the enemy land space: the ship stays at sea, shows a red crosshair and a line to its target, and moving it onto the space again cancels the attack.",
-          "Firestorm puts small flames on every land space of its region and Scorched Earth puts burnt buildings across it; both stay on the map while the effect lasts.",
+          "Firestorm puts one small flame, placed at random, on each land space of its region and Scorched Earth puts one burnt ruin, placed at random, on each land space of it; both stay on the map while the effect lasts.",
           "Fireball is launched from your capital and flies to the target space before it explodes.",
           "Every teleport (Shadow Step, Shadow Leap, Blink, Waystone) plays an animation: a swirl of light where the units vanish and a burst where they appear.",
           "Region cards (Scorched Earth, Firestorm, Whispering Blizzard, Shroud of Night) let you pick any space in the region, not just one.",

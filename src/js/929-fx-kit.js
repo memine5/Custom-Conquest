@@ -322,21 +322,31 @@ function fxRegLand(n) {
     return cells[q] && !cells[q].sea && !cells[q].dungeon;
   });
 }
-/* a small burnt house; mk(tag, attrs, parent) draws it (el for lasting marks, mfx inside a play effect) */
+/* a small burnt ruin: broken walls with a doorway, a charred beam and rubble; mk(tag, attrs, parent) draws it (el for lasting marks, mfx inside a play effect) */
 function fxBurntShape(mk, g, x, y, s) {
   var h = mk("g", { transform: "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") scale(" + s + ")" }, g);
-  mk("path", { d: "M-6 0V-8H6V0Z", fill: "#3a2e28", stroke: "#1c1612", "stroke-width": 0.8 }, h);
-  mk("path", { d: "M-8 -8L-1.5 -15L1.5 -11.5L5 -14.5L8 -8Z", fill: "#2a211c", stroke: "#1c1612", "stroke-width": 0.8 }, h);
-  mk("rect", { x: 1, y: -6, width: 2.6, height: 2.6, fill: "#ff7a1a" }, h);
-  mk("path", { d: "M-3.5 -15q-2.5 -4 1 -7", fill: "none", stroke: "#8a847c", "stroke-width": 1.2, "stroke-linecap": "round", opacity: 0.7 }, h);
+  mk("ellipse", { cx: 0, cy: 1, rx: 11, ry: 2.6, fill: "#1c1612", opacity: 0.55 }, h);
+  mk("path", { d: "M-8 0V-9L-6 -11.5L-4 -8L-2 -12.5L0 -7V0Z", fill: "#4a4038", stroke: "#1c1612", "stroke-width": 0.8 }, h);
+  mk("path", { d: "M3 0V-6L5 -9L8 -5V0Z", fill: "#3e342e", stroke: "#1c1612", "stroke-width": 0.8 }, h);
+  mk("rect", { x: 0.4, y: -3, width: 2.2, height: 3, fill: "#ff7a1a", opacity: 0.8 }, h);
+  mk("path", { d: "M-7 -10L4 -2.5", fill: "none", stroke: "#1c1612", "stroke-width": 1.7, "stroke-linecap": "round" }, h);
+  mk("path", { d: "M-10.5 1L-9 -1.5L-6.5 0.6ZM5 1.2L6.8 -0.8L9.5 1.2ZM-3 1.6L-1.4 0L0.6 1.6Z", fill: "#5a5048", stroke: "#1c1612", "stroke-width": 0.5 }, h);
+  mk("path", { d: "M-1.5 -13q-2.5 -4 1 -7", fill: "none", stroke: "#8a847c", "stroke-width": 1.2, "stroke-linecap": "round", opacity: 0.7 }, h);
   return h;
 }
 function fxMk(tag, attrs, parent) {
   return mfx(parent, tag, attrs);
 }
-function fxHouseAt(n, i) {
-  var o = ((n * 37 + i * 11) % 9) - 4;
-  return i ? [14 + o * 0.3, -3] : [-15 + o * 0.3, -6];
+/* one ruin per space at a random (but fixed for that space) spot inside it, away from the middle where the units stand */
+function fxHouseAt(n) {
+  var h = Math.sin(n * 12.9898 + 78.233) * 43758.5453,
+    h2 = Math.sin(n * 39.346 + 11.135) * 24634.6345,
+    a = (h - Math.floor(h)) * 6.2832,
+    f = h2 - Math.floor(h2),
+    c = cells[n],
+    rad = Math.min(30, Math.max(14, Math.sqrt((c && c.area) || 1200) * 0.45)),
+    d = rad * (0.4 + 0.5 * f);
+  return [Math.cos(a) * d, Math.sin(a) * d * 0.8];
 }
 /* every teleporting group: a swirl of light where the units vanish, a streak across, a burst where they appear */
 function fxTeleport(a, b, o) {
@@ -413,8 +423,8 @@ var FXKIT = {
       fxRegLand(rn).forEach(function (q, i) {
         if (fogged(q)) return;
         var cp = cells[q].p,
-          h = fxBurntShape(fxMk, g, cp[0] + fxHouseAt(q, 0)[0], cp[1] + fxHouseAt(q, 0)[1], 1);
-        h.style.transformOrigin = cp[0] + fxHouseAt(q, 0)[0] + "px " + (cp[1] + fxHouseAt(q, 0)[1]) + "px";
+          h = fxBurntShape(fxMk, g, cp[0] + fxHouseAt(q)[0], cp[1] + fxHouseAt(q)[1], 1);
+        h.style.transformOrigin = cp[0] + fxHouseAt(q)[0] + "px " + (cp[1] + fxHouseAt(q)[1]) + "px";
         an(h, [{ opacity: 0, transform: h.getAttribute("transform") + " translate(0,6px) scale(.2)" }, { opacity: 1, transform: h.getAttribute("transform"), offset: 0.4 }, { opacity: 1, transform: h.getAttribute("transform") }], { duration: 3000, delay: 150 + i * 90, easing: "ease-out" });
         fxEmbers(g, cp[0], cp[1], 5, an, 250 + i * 90, 14, 28);
       });
@@ -1010,9 +1020,10 @@ window.RealmFx = { swapG: function (g) { G = g; }, bzPlay: bzPlay, bzTrail: bzTr
         (regs[e.r] ? regs[e.r].cells : []).forEach(function (n) {
           var c = cells[n];
           if (!c || c.sea || c.dungeon || fogged(n)) return;
-          var g = el("g", { class: "sp-fstorm", transform: "translate(" + c.p[0] + " " + c.p[1] + ") scale(.6) translate(" + -c.p[0] + " " + -c.p[1] + ")" }, tokG);
+          var g = el("g", { class: "sp-fstorm" }, tokG),
+            o = fxHouseAt(n + 500);
           tokG.insertBefore(g, tokG.firstChild);
-          sparkMark(g, c.p[0], c.p[1] - 4);
+          spFlameSvg(g, c.p[0] + o[0], c.p[1] + o[1] + 6, 0.85); /* one small flame at a random spot, so it does not look ignited */
           el("title", {}, g).textContent = "Firestorm (" + F[e.o].name + "): units moving within it take an attack.";
         });
       });
@@ -1023,10 +1034,8 @@ window.RealmFx = { swapG: function (g) { G = g; }, bzPlay: bzPlay, bzTrail: bzTr
           if (!c || c.sea || c.dungeon || fogged(n)) return;
           var g = el("g", { class: "sp-scorch" }, tokG);
           tokG.insertBefore(g, tokG.firstChild);
-          [0, 1].forEach(function (i) {
-            var o = fxHouseAt(n, i);
-            fxBurntShape(el, g, c.p[0] + o[0], c.p[1] + o[1], 0.9);
-          });
+          var o = fxHouseAt(n);
+          fxBurntShape(el, g, c.p[0] + o[0], c.p[1] + o[1], 1);
           el("title", {}, g).textContent = "Scorched earth (" + F[e.o].name + "): enemy units moving through pay 1g.";
         });
       });

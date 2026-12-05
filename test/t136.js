@@ -12,12 +12,12 @@ const reg=C.findIndex(c=>!c.sea&&!c.dungeon&&F.fxRegLand(C.indexOf(c)).length>=3
 const run=(id,at,si,k)=>{const g=w.document.createElementNS(NS,'g');w.document.body.appendChild(g);let a=0;F.fxCardBurst(g,60,60,(e,kf,o)=>{a++},id,{at:[at],cid:id,k:k||1},si||0);return {g,a}};
 const fs=run('spark-firestorm',reg);const fs0=(()=>{const g=w.document.createElementNS(NS,'g');return g})();
 ok(fs.g.childNodes.length>rl.length*3,'Firestorm draws flames on every land space of the region ('+fs.g.childNodes.length+' elements for '+rl.length+' spaces)');
-const se=run('spark-scorched-earth',reg);ok(se.g.querySelectorAll('rect').length>=rl.length,'Scorched Earth draws a burnt house on every land space ('+se.g.querySelectorAll('rect').length+' windows)');
+const se=run('spark-scorched-earth',reg);ok(se.g.querySelectorAll('rect').length>=rl.length,'Scorched Earth draws a burnt ruin on every land space ('+se.g.querySelectorAll('rect').length+' windows)');
 // lasting marks
 const g=G();g.fx=g.fx||{};g.fx.fstorm=[{r:C[reg].reg,o:1,u:g.turn}];g.fx.scorch=[];F.drawTrapIcons();
 const mk1=w.document.querySelectorAll('.sp-fstorm').length;ok(mk1>=1,'Firestorm marks stay on the map while active ('+mk1+')');
 g.fx.fstorm=[{r:C[reg].reg,o:1,u:g.turn-1}];w.document.querySelectorAll('.sp-fstorm,.sp-scorch').forEach(e=>e.remove());F.drawTrapIcons();ok(w.document.querySelectorAll('.sp-fstorm').length===0,'Firestorm marks are gone when it has ended');
-w.document.querySelectorAll('.sp-fstorm,.sp-scorch').forEach(e=>e.remove());g.fx.fstorm=[];g.fx.scorch=[{r:C[reg].reg,o:1,u:g.turn,g:0,pd:{}}];F.drawTrapIcons();ok(w.document.querySelectorAll('.sp-scorch').length>=1,'Scorched Earth burnt houses stay while active');
+w.document.querySelectorAll('.sp-fstorm,.sp-scorch').forEach(e=>e.remove());g.fx.fstorm=[];g.fx.scorch=[{r:C[reg].reg,o:1,u:g.turn,g:0,pd:{}}];F.drawTrapIcons();ok(w.document.querySelectorAll('.sp-scorch').length>=1,'Scorched Earth burnt ruins stay while active');
 w.document.querySelectorAll('.sp-fstorm,.sp-scorch').forEach(e=>e.remove());g.fx.scorch=[];F.drawTrapIcons();ok(w.document.querySelectorAll('.sp-scorch').length===0,'and are gone afterwards');
 // fireball starts at the capital
 const cap=g.units.find(u=>u.def==='castle'&&u.owner===1).at;const target=C.findIndex((c,i)=>!c.sea&&i!==cap);
