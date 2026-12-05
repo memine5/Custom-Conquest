@@ -24,7 +24,10 @@ function roundAuto(b) {
     gg = [],
     first = null;
   while (!xDone(b) && (b.round === r0 || b.rs) && n++ < 40) {
-    fightRound(b, true);
+    /* a hit that a player gets to place (Arcane sight, several eligible targets) waits for their pick instead of being auto-placed */
+    if (b.pk) break;
+    fightRound(b, !!b.rs && !b.pk ? true : false);
+    if (b.pk) break;
     if (b.anim) {
       if (first === null) first = b.anim.n;
       (b.anim.st || []).forEach(function (x) {
@@ -66,7 +69,9 @@ function strikeRun() {
       return !xDone(x) || x.rs;
     })[0];
     if (!b) break;
+    if (b.pk) break;
     roundAuto(b);
+    if (b.pk) break;
     if (!b.done && !xDone(b)) {
       var nd = rwNeed(b);
       if (nd.length) {

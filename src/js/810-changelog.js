@@ -24,6 +24,7 @@ var CHANGELOG = [
           "Blaze of Glory's explosion and the smoke filling a space now play for guests in online games too.",
           "In the arena, a castle that is about to be captured shows as its old owner's until the capture plays, and the units fly onto the castle instead of upwards.",
           "A ship using Manned guns appears in the arena as itself; its crew does not count as being in the battle.",
+          "In the Strike, hits that could land on more than one target (Wizards and other Arcane sight units) now wait for the player to pick, instead of being placed automatically.",
         ],
       ],
     ],

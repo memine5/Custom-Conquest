@@ -38,5 +38,15 @@ ok(smk()>c0,'a guest sees a newly covered space fill with smoke');
  ok(gr.some(e=>e.o===1&&e.d==='warship'),'the firing ship shows as a group in the arena');
  ok(!gr.some(e=>e.o===1&&e.d==='foot'),'its crew does not show as being in the battle');
  ok(gr.some(e=>e.o===2&&e.d==='foot'),'the defenders still show');}
+// ---- Strike: a hit that several targets could take waits for the player's pick (Wizards have Arcane sight)
+{const spawn=(d,o,n,at)=>P({a:'sbspawn',def:d,o,n,at,as:o});const land=q=>!C[q].sea&&!C[q].dungeon;
+ const g0=G();g0.units=g0.units.filter(u=>u.def==='castle'||u.owner===9);g0.battles=[];
+ const t=C.findIndex((c,q)=>land(q)&&!c.cap);C[t].owner=2;spawn('foot',2,3,t);spawn('fighter',2,2,t);spawn('wizard',1,12,t);
+ G().units.filter(u=>u.owner===1&&u.at===t).forEach(u=>{u.moved=true});w.RealmSmoke.startBattles();
+ G().ph=3;G().cs='strike';G().sbph=true;spawn('foot',2,1,t);
+ const bb=G().battles.find(x=>x.at===t);
+ ok(!!bb&&!!bb.pk&&bb.pk.opts.length>1,'in the Strike a Wizard\'s hit waits for the player to pick a target');
+ let guard=0;while(bb.pk&&guard++<30){const o=bb.pk.opts[0];P({a:'hitpick',as:bb.pk.o,at:t,o:o.o,d:o.d})}
+ ok(!bb.pk&&bb.round>=1,'after the picks the Strike carries on ('+bb.round+' rounds)');}
 ok(errs.length===0,'no page errors '+errs.join('|'));
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();
