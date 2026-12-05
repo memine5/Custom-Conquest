@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 439 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 444 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 204 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -121,5 +121,5 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `929-fx-kit.js` | 1044 | Effect kit: one map effect per Spark / Sleet / Smoke card, and the smoke fill animation | drawTrapIcons |
 | `930-deck-menu.js` | 148 | Lobby: the Event deck of a seat is picked from its own menu (looks like the Codex Decks tab, click one to select it) | lobbyTiles, buildLobbyDom, renderLobby |
 | `931-colour-menu.js` | 163 | Lobby: the colour of a seat is picked from its own menu; each colour shows its capital castle, town and space decorations | buildLobbyDom, renderLobby |
-| `932-phase-fix.js` | 26 | Saved card libraries written before the Reinforce phase was renamed: those cards still say Reinforce and never match a phase | loadLib |
+| `932-phase-fix.js` | 46 | Saved card libraries from before the phase rename: those cards still carry the old phase name and never match a phase | loadLib, importGame, guestMsg |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

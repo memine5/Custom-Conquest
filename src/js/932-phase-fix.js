@@ -18,8 +18,28 @@ function phaseFixLib(lib) {
     } catch (e) {}
   };
 })();
+/* the other ways a library comes in: a game file with its library inside, and the host's library sent to an online guest */
+(function () {
+  var ig = importGame;
+  importGame = function () {
+    var r = ig.apply(this, arguments);
+    try {
+      if (phaseFixLib(LIB)) saveLib();
+    } catch (e) {}
+    return r;
+  };
+  var gm = guestMsg;
+  guestMsg = function (m) {
+    if (m && m.lib && m.lib.cards) phaseFixLib(m.lib);
+    return gm.apply(this, arguments);
+  };
+})();
+phaseFixLib(BUILTIN_LIB);
 window.RealmPhaseFix = {
   fix: phaseFixLib,
+  importGame: function (d) {
+    return importGame(d);
+  },
   load: function () {
     return loadLib();
   },
