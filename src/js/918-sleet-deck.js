@@ -60,7 +60,7 @@ BC.sleet = [
     "Defrost",
     "Turn a frozen sea space back into a sea space after 1 turn. Land units still on it drown.",
   ],
-  [1, "Income", "Gift of the Deep", "Gain 1g for each sea space you control."],
+  [1, "Income", "Gift of the Deep", "Gain 1g for each sea space you control (max 10g)."],
   [
     2,
     "Draw",
@@ -850,8 +850,9 @@ FX["sleet-gift-of-the-deep"] = function (k) {
   cells.forEach(function (c, i) {
     if (slOwnSea(k, i)) n++;
   });
-  G.gold[k] += n;
-  log(F[k].name + " gains " + n + "g from " + n + " sea space" + (n === 1 ? "" : "s") + ".");
+  var gain = Math.min(n, 10);
+  G.gold[k] += gain;
+  log(F[k].name + " gains " + gain + "g from " + n + " sea space" + (n === 1 ? "" : "s") + (n > 10 ? " (max 10g)" : "") + ".");
   return "";
 };
 FXSPEC["sleet-gift-of-the-deep"] = [];

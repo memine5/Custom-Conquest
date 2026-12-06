@@ -312,6 +312,9 @@ function elev0(x, y) {
   var l = GEO.lake,
     dl = Math.hypot(x - l[0], y - l[1]) / l[2];
   if (dl < 1) e -= 0.6 * (1 - dl);
+  /* the continent map always has open sea along its edge, so every kingdom can reach the coast and use ships */
+  var de = Math.min(x, W - x, y, H - y);
+  if (de < 75) e -= 3.2 * (1 - de / 75);
   return e;
 }
 function shade(h, f) {
@@ -3137,7 +3140,7 @@ function dungeons(only) {
   });
 }
 function dungeonText(n) {
-  var held = G && G.dcap && G.dcap[n] ? " Held by " + F[G.dcap[n]].name + " (+1g per guardian each turn)." : "";
+  var held = G && G.dcap && G.dcap[n] ? " Marked by " + F[G.dcap[n]].name + " (+1g per guardian each turn)." : "";
   return held + dungeonText0(n);
 }
 function dungeonText0(n) {

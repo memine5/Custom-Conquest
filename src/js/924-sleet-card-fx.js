@@ -251,7 +251,7 @@ function sleetMapBurst(g, x, y, anim) {
       label(g, Bc[0], 22, "+1g per sea space", "#f1c40f", 600);
       return 3400;
     },
-    cap2: "The deep gives up its treasure: 1g for every sea space you control.",
+    cap2: "The deep gives up its treasure: 1g for every sea space you control, up to 10g.",
   });
   pv("trawl", {
     cells: ALL,

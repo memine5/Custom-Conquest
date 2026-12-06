@@ -1,0 +1,54 @@
+// Request AV: Dungeon Deed mark rules, continent maps always have sea along the edge, Gift of the Deep cap.
+const {JSDOM}=require('jsdom');
+let h=require('./lib').html(process.argv[2]);
+let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function game(size){
+  const w=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true}).window;await sleep(200);
+  const d=w.document;
+  if(size){const s=d.getElementById('l-msize');if(s){s.value=size;s.dispatchEvent(new w.Event('change'))}}
+  d.getElementById('m-sand').click();return w;
+}
+(async()=>{try{
+// ---- continent edge is always sea (several maps, all sizes)
+for(const z of ['s','m','l','m','m']){
+  const w=await game(z);const C=w.RealmDebug().cells;
+  const xs=C.map(c=>c.p[0]),ys=C.map(c=>c.p[1]);const ex=Math.max(...xs)*1.03,ey=Math.max(...ys)*1.03;
+  const edge=C.filter(c=>Math.min(c.p[0],ex-c.p[0],c.p[1],ey-c.p[1])<0.07*ex);
+  ok(edge.length>10&&edge.every(c=>c.sea),'size '+z+': all '+edge.length+' edge spaces are sea ('+edge.filter(c=>!c.sea).length+' land)');
+  ok(C.some(c=>!c.sea&&c.cap),'size '+z+': capitals still on land');
+}
+// ---- Dungeon Deed text, mark, fail to beat (game screen, not sandbox)
+{const w=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true}).window;await sleep(200);
+ w.Element.prototype.animate=function(){return {cancel(){},finish(){},onfinish:null,finished:Promise.resolve()}};
+ const D=w.RealmDebug(),C=D.cells,G=()=>w.RealmDebug().G;D.api.showScreen('game');
+ const src=w.document.documentElement.outerHTML;
+ ok(/When you beat a dungeon, mark it\. Gain 1g of income for each guardian inside marked dungeons\. The mark is lost when another player beats the marked dungeon or you fail to beat it\./.test(src),'Deed text');
+ const dn=C.findIndex(c=>c.dungeon);
+ const mk=(owner)=>{const g=G();g.dcap={};g.dcap[dn]=owner;g.units=g.units.filter(u=>u.at!==dn||u.owner===9);
+  const f={id:g.nid++,def:'foot',owner:1,at:dn,hp:1};g.units.push(f);return f};
+ const gd=()=>G().units.filter(u=>u.at===dn&&u.owner===9&&!u.dead);
+ ok(gd().length>0,'dungeon has guardians');
+ // owner 1 marked it, fights, dies, guardians survive -> mark lost
+ let f=mk(1);f.dead=true;
+ w.RealmDeed.settle({at:dn,att:{1:1},round:1,log:[],done:false,sides:[1,9],all:[1,9],remote:{},assist:{}});
+ ok(!G().dcap[dn],'owner fails to beat the dungeon: the mark is lost');
+ // owner 2 marked it, player 1 fails: mark stays
+ f=mk(2);f.dead=true;
+ w.RealmDeed.settle({at:dn,att:{1:1},round:1,log:[],done:false,sides:[1,9],all:[1,9],remote:{},assist:{}});
+ ok(G().dcap[dn]===2,'another player failing leaves the mark alone');
+}
+// ---- Gift of the Deep is capped at 10g
+{const w=await game('m');const D=w.RealmDebug(),C=D.cells,P=D.perform,G=()=>w.RealmDebug().G;
+ const give=(id,k)=>P({a:'sbcard',id,as:k||1}),hi=(id,k)=>G().cards.hand[k||1].lastIndexOf(id);
+ const play=(id,p,k)=>{k=k||1;give(id,k);return P({a:'playfx',i:hi(id,k),p:p||{},as:k})};
+ const seas=C.map((c,n)=>n).filter(n=>C[n].sea);
+ const g=G();g.units=g.units.filter(u=>u.def==='castle'||u.owner===9);
+ seas.slice(0,14).forEach(n=>P({a:'sbspawn',def:'warship',o:1,n:1,at:n,as:1}));
+ const e=play('sleet-gift-of-the-deep',{},1);
+ const txt=JSON.stringify(G().log||[])+w.document.body.textContent;
+ ok(e===''&&/gains 10g from 1\d sea spaces \(max 10g\)/.test(txt),'14 sea spaces pay only 10g');
+ ok(/"Gift of the Deep", "Gain 1g for each sea space you control \(max 10g\)\./.test(h),'card row text says max 10g');
+}
+}catch(e){fails++;console.log('ERR',e.stack)}
+console.log(fails?'FAILS '+fails:'ALL OK');process.exit(fails?1:0)})();

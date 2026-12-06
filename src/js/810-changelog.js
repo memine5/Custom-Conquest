@@ -26,6 +26,19 @@ var CHANGELOG = [
         ],
       ],
       [
+        "cards",
+        [
+          "Dungeon Deed: when you beat a dungeon, mark it, and gain 1g of income for each guardian inside your marked dungeons. The mark is lost when another player beats the dungeon or you fail to beat it.",
+          "Gift of the Deep pays at most 10g.",
+        ],
+      ],
+      [
+        "map",
+        [
+          "Continent maps always have sea spaces along the whole edge of the map, so every kingdom can reach the coast and use ships.",
+        ],
+      ],
+      [
         "fixes",
         [
           "Card libraries start fresh from the built-in cards, so every card says Recruit as its phase and can be played.",

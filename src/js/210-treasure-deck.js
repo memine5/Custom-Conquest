@@ -27,7 +27,7 @@ var TDEF = [
   { k: "unlim", n: "Open Barracks", t: "No buy limit on any of your castles." },
   { k: "castle2", n: "Second Keep", t: "You can buy 1 more castle." },
   { k: "peek", n: "Delver’s Map", t: "You can peek at 1 dungeon per turn." },
-  { k: "dcap", n: "Dungeon Deed", t: "You can capture dungeons, which gives +1g per turn for each guardian inside." },
+  { k: "dcap", n: "Dungeon Deed", t: "When you beat a dungeon, mark it. Gain 1g of income for each guardian inside marked dungeons. The mark is lost when another player beats the marked dungeon or you fail to beat it." },
   { k: "regp", n: "Trade Charter", t: "Each region bonus you hold is 1g higher." },
   { k: "nearreg", n: "Surveyor’s Writ", t: "You still get a region bonus if you are missing 1 space." },
   { k: "hand", n: "Scribe’s Satchel", t: "You can hold 1 more Event card." },

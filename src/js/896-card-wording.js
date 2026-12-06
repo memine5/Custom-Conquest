@@ -174,7 +174,11 @@ var CARDWORDS = {
   "sleet-iceberg": ["Place a hidden Trap card on a sea space. When triggered, enemy ships there are Frozen.", "Place a hidden Trap card on a sea space. When triggered, enemy ships there are Frozen.", "Place a hidden Trap card on a sea space. When triggered, enemy ships there are Frozen."],
   "sleet-shatter": ["Remove one of your ice walls or ice domes. Deal 2 hits to each enemy group in it and in each adjacent space.", "Remove one of your ice walls or ice domes. Deal 2 hits to each enemy group in it and in each adjacent space.", "Remove one of your ice walls or ice domes. Deal 2 hits to each enemy group in it and in each adjacent space."],
   "sleet-defrost": ["Turn a frozen sea space back into a sea space after 1 turn. Land units still on it drown.", "Turn a frozen sea space back into a sea space after 1 turn. Land units still on it drown.", "Turn a frozen sea space back into a sea space after 1 turn. Land units still on it drown."],
-  "sleet-gift-of-the-deep": ["Gain 1g for each sea space you control.", "Gain 1g for each sea space you control.", "Gain 1g for each sea space you control."],
+  "sleet-gift-of-the-deep": [
+    "Gain 1g for each sea space you control (max 10g).",
+    "Gain 1g for each sea space you control (max 10g).",
+    "Gain 1g for each sea space you control (max 10g).",
+  ],
   "sleet-trawl": ["Draw 1 Event card. Create a free copy of Rime of R'lyeh, Ice Wall or Snowglobe in your hand.", "Draw 1 Event card. Create a free copy of Rime of R'lyeh, Ice Wall or Snowglobe in your hand.", "Draw 1 Event card. Create a free copy of Rime of R'lyeh, Ice Wall or Snowglobe in your hand."],
   "sleet-spreading-madness": ["Deal 2 hits to the enemy units in one of your battles.", "Deal 2 hits to the enemy units in one of your battles.", "Deal 2 hits to the enemy units in one of your battles."],
   "nature-hunted": ["Place a hidden Trap card. When triggered, that group is Hunted. At the start of the next Move phase a dungeon guardian attacks it. If the Hunted units split up, a guardian attacks each space they are in.", "Place a hidden Trap card. When triggered, that group is Hunted. At the start of the next Move phase a dungeon guardian attacks it. If the Hunted units split up, a guardian attacks each space they are in.", "Place a hidden Trap card. When triggered, that group is Hunted. At the start of the next Move phase a dungeon guardian attacks it. If the Hunted units split up, a guardian attacks each space they are in."],
