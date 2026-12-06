@@ -10,6 +10,8 @@ function sleetMapBurst(g, x, y, anim) {
     if (T && g.parentNode !== T) T.appendChild(g);
   } catch (e) {}
   var fr = mfx(g, "circle", { cx: x, cy: y, r: 12, fill: "rgba(200,240,250,.25)", stroke: SLTI2, "stroke-width": 2, opacity: 0 });
+  fr.style.transformBox = "fill-box";
+  fr.style.transformOrigin = "50% 50%";
   anim(fr, [{ opacity: 0.9, transform: "scale(.3)" }, { opacity: 0.7, transform: "scale(1.8)", offset: 0.5 }, { opacity: 0, transform: "scale(2.4)" }], { duration: 1400, easing: "ease-out" });
   for (var i = 0; i < 8; i++) {
     var a = rnd(0, 6.2832),
@@ -115,7 +117,7 @@ function sleetMapBurst(g, x, y, anim) {
       shards(g, [x, 60], 1850, 6);
       return 3400;
     },
-    cap2: "An ice wall with 10 HP blocks the way, and enemies must smash it to pass.",
+    cap2: "An ice wall with 10 HP runs along the border, and enemies must smash it to cross.",
   });
   pv("tentacle-snare", {
     cells: { A: B, B: SEA, C: R },
@@ -147,7 +149,7 @@ function sleetMapBurst(g, x, y, anim) {
       label(g, Bc[0] + 10, 26, "Stuck", SLTI2, 1500);
       return 3400;
     },
-    cap2: "An iceberg rises under enemy ships and holds them in place.",
+    cap2: "An iceberg rises under enemy units and freezes them in place.",
   });
   pv("frozen-gaze", {
     cells: TWO,
@@ -251,7 +253,7 @@ function sleetMapBurst(g, x, y, anim) {
       label(g, Bc[0], 22, "+1g per sea space", "#f1c40f", 600);
       return 3400;
     },
-    cap2: "The deep gives up its treasure: 1g for every sea space you control.",
+    cap2: "The deep gives up its treasure: 1g for every sea space you control, up to 10g.",
   });
   pv("trawl", {
     cells: ALL,

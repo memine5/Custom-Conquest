@@ -1,20 +1,22 @@
-/* ===== Conquer button: spread the selected units over every neutral space (sea only for ships and Flying units) they can reach ===== */
-/* a neutral space: nobody owns it, no units in it, no dungeon; land, or sea for a ship or a Flying unit u */
+/* ===== Conquer button: spread the selected units over every unowned or empty enemy space (sea only for ships and Flying units) they can reach ===== */
+/* a space a unit u can be sent to: no units in it, no dungeon, nobody's or an enemy's space (not yours or an ally's), and the same kind
+   of space the unit stands in (land for a unit on land, sea for one at sea: a ship, or a Flying unit over the sea) */
 function cqNeutral(n, u) {
   var c = cells[n];
-  if (c && c.sea && u) {
-    var m = {};
-    m[u.id] = true;
-    if (!(isSeaU(u) || kw(u, "flying")) || seaNoStop(m, n, u.owner)) return false;
-  } else if (c && c.sea) return false;
-  return (
-    !!c &&
-    !c.dungeon &&
-    !c.owner &&
-    !G.units.some(function (u) {
-      return u.at === n && !u.dead && !u.cd;
-    })
-  );
+  if (!c || c.dungeon) return false;
+  if (u) {
+    if (!!c.sea !== !!(cells[u.at] && cells[u.at].sea)) return false;
+    if (c.sea) {
+      var m = {};
+      m[u.id] = true;
+      if (!(isSeaU(u) || kw(u, "flying")) || seaNoStop(m, n, u.owner)) return false;
+    }
+    if (c.owner && !foe(u.owner, c.owner)) return false;
+    if (c.own2 && !foe(u.owner, c.own2)) return false;
+  } else if (c.sea || c.owner) return false;
+  return !G.units.some(function (x) {
+    return x.at === n && !x.dead && !x.cd;
+  });
 }
 /* plan: [{n: space, ids: {unit id: true}}]. One unit stays on each space that has two or more selected units; the others fill
    the neutral spaces nearest first (spreading outward), and any left over join the outermost spaces, so more units end up at the edge. */
@@ -110,7 +112,7 @@ function conquerMove() {
   }
   var plan = conquerPlan(units, acting);
   if (!plan.length) {
-    bmsg = "No neutral space is in reach of the selected units.";
+    bmsg = "No unowned or empty enemy space is in reach of the selected units.";
     render();
     return;
   }

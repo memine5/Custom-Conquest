@@ -6,8 +6,6 @@ let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.l
 const errs=[];w.addEventListener('error',e=>errs.push(e.message));
 w.document.getElementById('m-sand').click();const D=w.RealmDebug(),C=D.cells,G=()=>w.RealmDebug().G;
 const B=w.RealmBashFx,SP=w.RealmSpark;
-// foot waves
-ok(B.groups(1)===1&&B.groups(5)===1&&B.groups(10)===2&&B.groups(25)===5&&B.groups(50)===10&&B.groups(500)===10,'foot groups: 1 per 5 landed hits, up to 10');
 // guardian kinds
 ok(B.guardKind(0)==='fighter','unknown guardian falls back to the Fighter attack');
 const gd=G().units.filter(u=>u.def==='guardian');

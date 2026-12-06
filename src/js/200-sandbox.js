@@ -473,7 +473,7 @@ function fixChaos() {
 var HOWTO = [
   [
     "The goal",
-    "<p>Two to eight kingdoms fight over a shared map. You win by meeting one of the <b>win conditions</b> chosen in the lobby. The default is <b>Capital capture</b>: hold every capital on the map at once. Other options are <b>Domination</b> (hold a set share of all land), <b>King of the hill</b> (hold the flag space for a set number of turns in total) and <b>Turn limit</b> (whoever holds the most land spaces when the last turn ends).</p>",
+    "<p>Two to eight kingdoms fight over a shared map. You win by meeting one of the <b>win conditions</b> chosen in the lobby. The default is <b>Capital capture</b>: hold every capital on the map at once. Other options are <b>Domination</b> (hold a set share of all land), <b>King of the hill</b> (hold the flag space for a set number of turns in total) and <b>Turn limit</b> (whoever has the most points when the last turn ends: a land space is worth 1 point and a sea space 0.25).</p>",
   ],
   [
     "Starting a game",
@@ -489,7 +489,7 @@ var HOWTO = [
   ],
   [
     "Combat",
-    "<p>Battles are fought in combat rounds. Each combat round has two steps:</p><ol><li><b>First strike</b>: units with First strike roll and deal their hits first.</li><li><b>Main attack</b>: every other unit rolls.</li></ol><p>Each unit rolls its dice. Every die showing <b>6 or more</b> is a hit. Hits must go to the <b>lowest-level</b> enemy units first (target priority). When a hit could land on more than one kind of unit, the attacking player clicks which one it hits. Between combat rounds you can <b>retreat</b> to a safe neighbouring space or <b>call in reinforcements</b> from nearby. A battle ends when only one side is left. <b>Auto-resolve</b> plays out every remaining battle for you.</p>",
+    "<p>Battles are fought in combat rounds. Each combat round has two steps:</p><ol><li><b>First strike</b>: units with First strike roll and deal their hits first.</li><li><b>Main attack</b>: every other unit rolls.</li></ol><p>Each unit rolls its dice. Every die showing <b>6 or more</b> is a hit. Hits must go to the <b>lowest-level</b> enemy units first (target priority). When a hit could land on more than one kind of unit, the attacking player clicks which one it hits. Between combat rounds every player can <b>fight on</b>, <b>retreat</b> to a safe neighbouring space or <b>call in reinforcements</b> from nearby; a button that cannot be used is greyed out. Retreating does not use up moves, but units with a base move of 0 cannot retreat. A battle ends when only one side is left. <b>Auto-resolve</b> plays out every remaining battle for you.</p>",
   ],
   [
     "Units",
@@ -569,7 +569,7 @@ var GTERMS = [
   ["Starting treasury", "The gold and artifacts every kingdom starts with, set in the lobby."],
   ["Target priority", "The rule that hits must go to the lowest-level enemies first. Some keywords bend it."],
   ["Treasure", "Treasure cards give lasting bonuses while held. You can hold one copy of each Treasure card that gives something to all units of one type. Sell one for 5g (1g with No deck) at any time."],
-  ["Turn limit", "Win condition: whoever holds the most land spaces when the last turn ends wins."],
+  ["Turn limit", "Win condition: whoever has the most points when the last turn ends wins. A land space is worth 1 point and a sea space 0.25."],
 ];
 var CODEXSUB = "how";
 function codexDraw(B) {
@@ -3146,7 +3146,7 @@ function rebuildPal() {
 function loadLib() {
   var d = null;
   try {
-    d = JSON.parse(localStorage.getItem("realm-cards2"));
+    d = JSON.parse(localStorage.getItem("realm-cards3"));
   } catch (e) {}
   if (d && d.cleared) LIB = { decks: [], cards: [], cleared: true };
   else if (d && Array.isArray(d.cards) && d.cards.length && Array.isArray(d.decks)) LIB = d;
@@ -3329,7 +3329,7 @@ function loadLib() {
 function saveLib() {
   if (NET.role === "guest") return;
   try {
-    localStorage.setItem("realm-cards2", JSON.stringify(LIB));
+    localStorage.setItem("realm-cards3", JSON.stringify(LIB));
   } catch (e) {}
 }
 function libChanged() {

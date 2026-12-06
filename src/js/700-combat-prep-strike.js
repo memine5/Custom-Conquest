@@ -14,7 +14,7 @@ function rwChoice(b, o) {
 function rwNeed(b) {
   if (b.done || xDone(b) || b.rs) return [];
   return b.sides.filter(function (o) {
-    return rwSeat(o) && rwChoice(b, o);
+    return rwSeat(o);
   });
 }
 function roundAuto(b) {
@@ -44,6 +44,33 @@ function roundAuto(b) {
     b.anim = { n: b.anim.n, h: all.slice(0, 60), r: [], g: gg.slice(0, 80), nf: 0, st: acc.slice(-24) };
   }
 }
+/* opens the round menu (Retreat / Reinforce / Fight on) once per finished round; true when it is now waiting for a player */
+function rwOffer(b) {
+  if (b.done || xDone(b) || b.rs || b.rwAt === b.round) return false;
+  b.rwAt = b.round;
+  var nd = rwNeed(b);
+  if (!nd.length) return false;
+  G.rwin = {
+    at: b.at,
+    need: nd,
+    ok: {},
+    t: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    rd: b.round,
+  };
+  b.log.push(
+    "Round " +
+      b.round +
+      " is over. " +
+      nd
+        .map(function (o) {
+          return F[o].name;
+        })
+        .join(" and ") +
+      (nd.length > 1 ? " choose" : " chooses") +
+      " whether to retreat or fight on.",
+  );
+  return true;
+}
 function strikeRun() {
   if (!G || G.cs !== "strike" || PH[G.ph] !== "Combat") return;
   var guard = 0;
@@ -59,7 +86,7 @@ function strikeRun() {
         !bw.done &&
         !xDone(bw) &&
         (G.rwin.need || []).some(function (o) {
-          return !G.rwin.ok[o] && rwChoice(bw, o);
+          return !G.rwin.ok[o];
         })
       )
         break;
@@ -70,33 +97,11 @@ function strikeRun() {
     })[0];
     if (!b) break;
     if (b.pk) break;
+    /* a round that a hit pick just finished: both sides get the round menu before the next round starts */
+    if (b.round > 0 && rwOffer(b)) break;
     roundAuto(b);
     if (b.pk) break;
-    if (!b.done && !xDone(b)) {
-      var nd = rwNeed(b);
-      if (nd.length) {
-        G.rwin = {
-          at: b.at,
-          need: nd,
-          ok: {},
-          t: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-          rd: b.round,
-        };
-        b.log.push(
-          "Round " +
-            b.round +
-            " is over. " +
-            nd
-              .map(function (o) {
-                return F[o].name;
-              })
-              .join(" and ") +
-            (nd.length > 1 ? " choose" : " chooses") +
-            " whether to retreat or fight on.",
-        );
-        break;
-      }
-    }
+    if (rwOffer(b)) break;
   }
   try {
     render();
@@ -159,24 +164,35 @@ function rwBtn(txt, cls, fn) {
   return b;
 }
 /* Retreat… and Reinforce buttons for one side of a battle */
+/* why a side cannot retreat or reinforce right now (shown on the greyed-out button) */
+function rtWhy(b, o, withRetreat) {
+  if (!withRetreat) return "You can retreat after the first combat round.";
+  if (!movers(b, o).length) return "None of your units here can retreat: they have a base move of 0.";
+  return "There is no safe space next to the battle to retreat to.";
+}
 function rwSideBtns(row, b, o, withRetreat) {
-  if (withRetreat && retreatOptions(b, o).length)
-    row.appendChild(
-      rwBtn("🏳️ Retreat…", "", function () {
-        RWOPEN = null;
-        try {
-          camBattle(b.at);
-        } catch (e) {}
-        rtStart(b, o);
-      }),
-    );
-  if (Object.keys(reinfOptions(b, o)).length)
-    row.appendChild(
-      rwBtn("➕ Reinforce", "", function () {
-        RWOPEN = null;
-        rfStart(b, o);
-      }),
-    );
+  var rt = withRetreat && retreatOptions(b, o).length > 0,
+    rb = rwBtn("🏳️ Retreat…", "", function () {
+      RWOPEN = null;
+      try {
+        camBattle(b.at);
+      } catch (e) {}
+      rtStart(b, o);
+    });
+  if (!rt) {
+    rb.disabled = true;
+    rb.title = rtWhy(b, o, withRetreat);
+  } else rb.title = "Retreating does not use up moves.";
+  row.appendChild(rb);
+  var rf = rwBtn("➕ Reinforce", "", function () {
+    RWOPEN = null;
+    rfStart(b, o);
+  });
+  if (!Object.keys(reinfOptions(b, o)).length) {
+    rf.disabled = true;
+    rf.title = "No units are close enough to join this battle.";
+  }
+  row.appendChild(rf);
 }
 function rwUI() {
   var bar = document.getElementById("rwbar");
@@ -230,7 +246,7 @@ function rwUI() {
       "|" +
       mine
         .map(function (o) {
-          return Object.keys(reinfOptions(b, o)).length;
+          return Object.keys(reinfOptions(b, o)).length + "/" + retreatOptions(b, o).length;
         })
         .join(",");
   if (bar.dataset.sig === sig && !bar.hidden) return;

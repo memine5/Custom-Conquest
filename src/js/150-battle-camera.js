@@ -273,6 +273,7 @@ function bash(at, hit, sp) {
 /* out-of-combat hits (event cards etc.): no lunge, no attacker token, no camera - the target just takes the damage */
 function hitOnly(at, hit, sp) {
   sp = sp || 1;
+  if (hit && hit.sp !== undefined && cells[hit.sp]) at = hit.sp;
   var tg = tokAt(at, hit.to, hit.td),
     tx,
     ty;
@@ -1362,11 +1363,10 @@ function watchBattles() {
       if (e.n <= OASEEN) return;
       AQ.push({ at: e.at, anim: { ooc: 1, lab: e.lab, h: e.h, r: e.r, g: e.g, n: e.n, ss: e.ss, sf: e.sf, dl: e.dl, nocam: e.nocam } });
       if (e.g && e.g.length && !reduceMo()) {
-        GHOST[e.at] = (GHOST[e.at] || []).concat(
-          e.g.map(function (g) {
-            return { o: g.o, d: g.d, u: g.u };
-          }),
-        );
+        e.g.forEach(function (g) {
+          var gs = g.sp !== undefined ? g.sp : e.at;
+          GHOST[gs] = (GHOST[gs] || []).concat([{ o: g.o, d: g.d, u: g.u }]);
+        });
         addo = true;
       }
     });
@@ -2238,6 +2238,7 @@ function okT(b, src, only, l1, v) {
   var en = inB(b).filter(function (u) {
     return (
       (foe(u.owner, src.owner) || src.all) &&
+      (!src.ids || src.ids.indexOf(u.id) >= 0) &&
       u.hp > 0 &&
       !u.dead &&
       (!only || u.owner === only) &&
@@ -2697,7 +2698,9 @@ function qRun(b) {
       Q.n = null;
       continue;
     }
-    var t = null;
+    var t = null,
+      akey = x.u.owner + "|" + x.u.def;
+    Q.lock = Q.lock || {};
     if (Q.pick !== null) {
       var pid = Q.pick;
       Q.pick = null;
@@ -2706,6 +2709,17 @@ function qRun(b) {
         G.units.filter(function (u) {
           return u.id === pid && !u.dead && u.hp > 0;
         })[0] || null;
+      /* one pick covers every hit of this stack: they all go to the chosen target until it is dead */
+      if (t) Q.lock[akey] = t.id;
+    } else if (Q.lock[akey] !== undefined) {
+      var lid = Q.lock[akey],
+        lt = G.units.filter(function (u) {
+          return u.id === lid && !u.dead && u.hp > 0;
+        })[0];
+      if (lt && okT(b, x.u, Q.only, false, x.v).indexOf(lt) >= 0) {
+        t = lt;
+        Q.pk1 = true;
+      } else delete Q.lock[akey];
     }
     if (!t) {
       var ok = okT(b, x.u, Q.only, false, x.v);
@@ -2854,7 +2868,7 @@ function runAmok() {
       sea = isSeaU(u);
     var opts = cells[u.at].nb.filter(function (w) {
       var z = cells[w];
-      if (z.dungeon && (!kw(u, "hero") || dClosed(w))) return false;
+      if (z.dungeon) return false;
       if (!fly && sea !== z.sea) return false;
       return G.units.some(function (x) {
         return x.at === w && foe(x.owner, u.owner) && !x.dead;

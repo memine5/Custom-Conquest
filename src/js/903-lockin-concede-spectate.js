@@ -128,16 +128,14 @@ function endVoteCheck() {
       .map(function (k) {
         return {
           k: k,
-          n: cells.filter(function (c) {
-            return ownC(c, k) && !c.sea;
-          }).length,
+          n: spaceScore(k),
           g: G.gold[k],
         };
       })
       .sort(function (a, b) {
         return b.n - a.n || b.g - a.g;
       });
-  winEnd(sc[0].k, "most land spaces when everyone agreed to end the game (" + sc[0].n + " spaces, " + sc[0].g + "g).", "vote");
+  winEnd(sc[0].k, "most points when everyone agreed to end the game (" + pts(sc[0].n) + " points, " + sc[0].g + "g).", "vote");
 }
 function doEndVote(k, on) {
   if (!multi()) return "Voting is for online games.";
@@ -382,7 +380,7 @@ function lockUI() {
     ev.hidden = !(G && multi() && !NET.spec && !isOff(me) && !(G.win && G.win.over));
     ev.textContent = (mine ? "🗳️ Taking back vote" : "🗳️ Vote to end game") + " (" + yes + "/" + vs.length + ")";
     ev.title =
-      "End the game now when every player still playing agrees. The kingdom with the most land spaces (then gold) wins. Click again to take your vote back.";
+      "End the game now when every player still playing agrees. The kingdom with the most points (land 1, sea 0.25 each; then gold) wins. Click again to take your vote back.";
     ev.classList.toggle("on", mine);
   }
   if (box) box.hidden = !!(cc && ev && cc.hidden && ev.hidden);

@@ -238,10 +238,10 @@ function polWin(w, why) {
                 ? r.s.dom + "/" + r.s.domT + " (" + Math.floor((r.s.dom * 100) / Math.max(1, r.s.domT)) + "%)"
                 : q === "koth"
                   ? r.s.koth + "/" + rk.m.koth
-                  : r.s.sp + " \u00b7 " + r.s.gold + "g",
+                  : pts(r.s.sp) + " \u00b7 " + r.s.gold + "g",
           );
         });
-      else cells2.push(String(r.s.sp), r.s.gold + "g");
+      else cells2.push(pts(r.s.sp), r.s.gold + "g");
       cells2.forEach(function (t, i) {
         var td = document.createElement("td");
         td.textContent = t;

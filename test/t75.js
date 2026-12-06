@@ -7,8 +7,8 @@ function load(store){return new JSDOM(html,{runScripts:'dangerously',url:'http:/
 const cases=[
  ['clean browser',{}],
  ['stale saved game (units from an older version)',{'realm-map20':JSON.stringify({s:1234,o:[],g:{units:[{id:1,def:'nope',owner:1,at:99999}],turn:2,ph:2}})}],
- ['unreadable card library',{'realm-cards2':'{"decks":5,"cards":"x"}'}],
- ['garbage saved data',{'realm-map20':'not json{','realm-cards2':'}{','realm-modes':'[[['}],
+ ['unreadable card library',{'realm-cards3':'{"decks":5,"cards":"x"}'}],
+ ['garbage saved data',{'realm-map20':'not json{','realm-cards3':'}{','realm-modes':'[[['}],
 ];
 let pending=cases.length;
 for(const [name,store] of cases){

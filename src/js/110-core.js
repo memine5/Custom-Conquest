@@ -312,6 +312,9 @@ function elev0(x, y) {
   var l = GEO.lake,
     dl = Math.hypot(x - l[0], y - l[1]) / l[2];
   if (dl < 1) e -= 0.6 * (1 - dl);
+  /* the continent map always has open sea along its edge, so every kingdom can reach the coast and use ships */
+  var de = Math.min(x, W - x, y, H - y);
+  if (de < 75) e -= 3.2 * (1 - de / 75);
   return e;
 }
 function shade(h, f) {
@@ -1661,6 +1664,8 @@ function render() {
     var o = c.owner;
     c.border.setAttribute("stroke", o ? F[o].c : c.sea ? "rgba(6,26,36,.38)" : c.dungeon ? "#3a2210" : "#1a120a");
     c.border.setAttribute("stroke-width", o ? OWNW : c.dungeon ? 8 : c.sea ? 1.6 : 4.5);
+    /* a captured sea space has a see-through outline */
+    c.border.setAttribute("stroke-opacity", o && c.sea ? 0.4 : 1);
     /* captured spaces: a bright thin line just inside the thick edge makes them stand out */
     try {
       ownRing(c, o);
@@ -1694,6 +1699,7 @@ function render() {
     }
     if (fg) {
       c.border.setAttribute("stroke", c.sea ? "#2c3b4a" : "#2a2a2e");
+      c.border.setAttribute("stroke-opacity", 1);
       c.border.setAttribute("stroke-width", 5);
       c.border.style.filter = "";
       if (c.ring) c.ring.style.display = "none";
@@ -3137,7 +3143,7 @@ function dungeons(only) {
   });
 }
 function dungeonText(n) {
-  var held = G && G.dcap && G.dcap[n] ? " Held by " + F[G.dcap[n]].name + " (+1g per guardian each turn)." : "";
+  var held = G && G.dcap && G.dcap[n] ? " Marked by " + F[G.dcap[n]].name + " (+1g per guardian each turn)." : "";
   return held + dungeonText0(n);
 }
 function dungeonText0(n) {
@@ -4085,18 +4091,23 @@ function _renderUnits() {
     });
     tb.classList.add("ubrow");
     tb.appendChild(sa);
+    var cq = null;
     if (mv) {
-      var cq = mk("button", "Conquer");
+      cq = mk("button", "Conquer");
       cq.type = "button";
-      cq.title = "Spread the selected units out to fill every neutral space they can reach";
+      cq.title = "Spread the selected units out to fill every neutral or empty enemy space they can reach";
+      cq.className = "cqbar";
       cq.addEventListener("click", function () {
         conquerMove();
       });
-      tb.appendChild(cq);
     }
     tb.appendChild(hf);
     tb.appendChild(cl);
     L.appendChild(tb);
+    if (cq) {
+      cq.style.marginBottom = "6px";
+      L.appendChild(cq);
+    }
     var brw = mk("div", null, "batchrow");
     brw.appendChild(mk("span", "+ and \u2212 change by", "hint2"));
     brw.appendChild(batchCtl());

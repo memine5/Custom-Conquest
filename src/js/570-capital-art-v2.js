@@ -1648,7 +1648,7 @@ var MACITYG = null,
 function cityScore(k) {
   var sp = 0;
   cells.forEach(function (c) {
-    if (c.owner === k && !c.sea) sp++;
+    if (c.owner === k && !c.dungeon) sp += c.sea ? 0.25 : 1;
   });
   var inc = 0;
   try {

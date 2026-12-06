@@ -31,7 +31,7 @@ var WSET = [
   {
     k: "w_turn",
     t: "Turn limit",
-    d: "When this turn ends, the player with the most land spaces wins. Gold breaks ties.",
+    d: "When this turn ends, the player with the most points wins. A land space is worth 1 point and a sea space 0.25. Gold breaks ties.",
     def: false,
     n: "w_turn_n",
     nl: "turns",
@@ -206,6 +206,18 @@ function landCount(k) {
   });
   return { t: t, o: o };
 }
+/* points for the spaces a kingdom holds: a land space is worth 1, a sea space 0.25 (dungeons are worth nothing) */
+function spaceScore(k) {
+  var t = 0;
+  cells.forEach(function (c) {
+    if (c.dungeon || !ownC(c, k)) return;
+    t += c.sea ? 0.25 : 1;
+  });
+  return t;
+}
+function pts(n) {
+  return String(Math.round(n * 100) / 100);
+}
 function winEnd(w, why, kind) {
   G.win.over = { w: w, why: why, kind: kind || "" };
   log("★ Game over: " + (w ? F[w].name + " wins — " : "") + why);
@@ -274,16 +286,14 @@ function winCheck(stage) {
       .map(function (k) {
         return {
           k: k,
-          n: cells.filter(function (c) {
-            return ownC(c, k) && !c.sea;
-          }).length,
+          n: spaceScore(k),
           g: G.gold[k],
         };
       })
       .sort(function (a, b) {
         return b.n - a.n || b.g - a.g;
       });
-    winEnd(sc[0].k, "most land spaces after turn " + m.turn + " (" + sc[0].n + " spaces, " + sc[0].g + "g).", "turn");
+    winEnd(sc[0].k, "most points after turn " + m.turn + " (" + pts(sc[0].n) + " points, " + sc[0].g + "g).", "turn");
   }
 }
 function syncOnlineTab() {
@@ -386,9 +396,7 @@ function winRank() {
       dom: ld.o,
       domT: ld.t,
       koth: (W && W.hold && W.hold.t && W.hold.t[k]) || 0,
-      sp: cells.filter(function (c) {
-        return ownC(c, k) && !c.sea;
-      }).length,
+      sp: spaceScore(k),
       gold: G.gold[k],
     };
   });

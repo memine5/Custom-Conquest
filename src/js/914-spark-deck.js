@@ -142,13 +142,55 @@ function spFoeOwners(k, n) {
   });
   return Object.keys(c).map(Number);
 }
-function spHit(k, n, o, amt) {
-  if (amt > 0) trapHit({ o: k, t: "ember" }, n, o, amt);
+function spHit(k, n, o, amt, card, ids) {
+  if (amt > 0) trapHit({ o: k, t: card || "sp-fire" }, n, o, amt, 0, false, ids);
+}
+/* every Spark damage card shows under its own name and icon, not as an Ember Trap */
+(function () {
+  var NM = { "sp-fire": "Fire", "sp-fireball": "Fireball", "sp-firestorm": "Firestorm", "sp-wall": "Wall of Fire", "sp-blaze": "Blaze of Glory", "sp-backflash": "Backflash", "sp-napalm": "Napalm", "sl-shatter": "Shatter", "sl-madness": "Spreading Madness", "na-vines": "Strangling Vines" },
+    IC = { "sp-fire": "🔥", "sp-fireball": "☄️", "sp-firestorm": "🔥", "sp-wall": "🔥", "sp-blaze": "💥", "sp-backflash": "🔥", "sp-napalm": "🔥", "sl-shatter": "🧊", "sl-madness": "👁️", "na-vines": "🌿" },
+    tn = TRAPT_NAME,
+    ti = trapIcon;
+  TRAPT_NAME = function (t) {
+    return NM[t] || tn(t);
+  };
+  trapIcon = function (t) {
+    return IC[t] || ti(t);
+  };
+})();
+/* one card, one animation: the hit events a card made after on0 are joined into a single event that lands every hit on its own space */
+function spMerge(on0, lab) {
+  var oa = G.oa;
+  if (!oa || !oa.ev) return;
+  var ev = oa.ev.filter(function (e) {
+    return e.n > on0;
+  });
+  if (ev.length < 2) return;
+  var m = { n: ev[ev.length - 1].n, at: ev[0].at, lab: lab, h: [], r: [], g: [] },
+    sp = {};
+  ev.forEach(function (e) {
+    sp[e.at] = 1;
+    (e.h || []).forEach(function (h) {
+      h.sp = e.at;
+      m.h.push(h);
+    });
+    (e.g || []).forEach(function (g) {
+      g.sp = e.at;
+      m.g.push(g);
+    });
+  });
+  if (Object.keys(sp).length > 1) m.nocam = 1;
+  oa.ev = oa.ev.filter(function (e) {
+    return e.n <= on0;
+  });
+  m.h = m.h.slice(0, 40);
+  m.g = m.g.slice(0, 60);
+  oa.ev.push(m);
 }
 /* roll one attack die per unit: like unit attacks, a d6 hits on a 6; a d10 hits on a 6 or more */
 /* a blast that hits every unit in the space, the caster's own and allied ones too */
 function spHitAll(k, n, o, amt) {
-  if (amt > 0) trapHit({ o: k, t: "ember" }, n, o, amt, 0, true);
+  if (amt > 0) trapHit({ o: k, t: "sp-blaze" }, n, o, amt, 0, true);
 }
 function spDice(count, sides) {
   var h = 0;
@@ -261,20 +303,28 @@ function spFoeNow(o, n, seen) {
 })();
 
 /* ---------- movement hooks: fire walls, Scorched earth, Firestorm, Rising heat ---------- */
+/* the units that just moved (and are still there): only they are attacked by walls and storms */
+function spMoved(sl, n, mo) {
+  return (sl || []).filter(function (u) {
+    return u && !u.dead && u.at === n && u.owner === mo;
+  });
+}
 function spStep(n, mo, sl, from) {
   var f = G.fx;
   if (!f) return;
   (f.wall || []).forEach(function (w) {
     if (G.turn > w.u || (w.a !== n && w.b !== n) || !foe(w.o, mo) || mo === 9) return;
-    var h = spDice(spUnitsAt(n, mo), 10);
-    log("🔥 The wall of fire at " + cells[n].name + " attacks " + F[mo].name + "’s units: " + h + (h === 1 ? " hit." : " hits."));
-    spHit(w.o, n, mo, h);
+    var mu = spMoved(sl, n, mo),
+      h = spDice(mu.length, 10);
+    log("🔥 The wall of fire at " + cells[n].name + " attacks " + F[mo].name + "’s units that moved in: " + h + (h === 1 ? " hit." : " hits."));
+    spHit(w.o, n, mo, h, "sp-wall", mu.map(function (u) { return u.id; }));
   });
   (f.fstorm || []).forEach(function (s) {
     if (G.turn > s.u || spRegionOf(n) !== s.r || from === undefined || spRegionOf(from) !== s.r) return;
-    var h = spDice(spUnitsAt(n, mo), 6);
-    log("🔥 The firestorm attacks " + F[mo].name + "’s units at " + cells[n].name + ": " + h + (h === 1 ? " hit." : " hits."));
-    spHit(s.o, n, mo, h);
+    var mu = spMoved(sl, n, mo),
+      h = spDice(mu.length, 6);
+    log("🔥 The firestorm attacks " + F[mo].name + "’s units that moved to " + cells[n].name + ": " + h + (h === 1 ? " hit." : " hits."));
+    spHit(s.o, n, mo, h, "sp-firestorm", mu.map(function (u) { return u.id; }));
   });
   (f.scorch || []).forEach(function (s) {
     if (G.turn > s.u || spRegionOf(n) !== s.r || !foe(s.o, mo) || mo === 9) return;
@@ -389,6 +439,7 @@ function spBlaze() {
           spHitAll(k, sp, +o, by[o]);
         });
       });
+      spMerge(on0, "Blaze of Glory");
       log("💥 The blast reaches " + hitSp + (hitSp === 1 ? " group." : " groups."));
       /* the star plays first: the damage and deaths are shown with the BOOM */
       if (G.oa && G.oa.ev)
@@ -588,12 +639,14 @@ FX["spark-fireball"] = function (k, p) {
   var n = +p.sp_any;
   if (!spLand(n)) return "Pick a land space.";
   spIgnite(n, k, 1);
+  var on0 = G.oa ? G.oa.n : 0;
   [n].concat(cells[n].nb).forEach(function (c) {
     if (cells[c].dungeon) return;
     spFoeOwners(k, c).forEach(function (o) {
-      spHit(k, c, o, 1);
+      spHit(k, c, o, 1, "sp-fireball");
     });
   });
+  spMerge(on0, "Fireball");
   return "";
 };
 FXSPEC["spark-fireball"] = ["sp_any"];
@@ -665,7 +718,8 @@ FX["spark-smouldering-ruins"] = function (k) {
 };
 FXSPEC["spark-smouldering-ruins"] = [];
 FX["spark-backflash"] = function (k) {
-  var any = 0;
+  var any = 0,
+    on0 = G.oa ? G.oa.n : 0;
   cells.forEach(function (c, n) {
     if (c.dungeon) return;
     var cnt = c.nb.filter(function (w) {
@@ -674,9 +728,10 @@ FX["spark-backflash"] = function (k) {
     if (!cnt) return;
     spFoeOwners(k, n).forEach(function (o) {
       any = 1;
-      spHit(k, n, o, cnt);
+      spHit(k, n, o, cnt, "sp-backflash");
     });
   });
+  spMerge(on0, "Backflash");
   if (!any) log(F[k].name + "’s Backflash finds no enemy units next to a fire.");
   return "";
 };
@@ -686,7 +741,7 @@ FX["spark-napalm"] = function (k, p) {
   if (!battleAt(n) || !spLand(n)) return "Pick the space of one of your battles.";
   spIgnite(n, k, 1);
   spFoeOwners(k, n).forEach(function (o) {
-    spHit(k, n, o, 2);
+    spHit(k, n, o, 2, "sp-napalm");
   });
   return "";
 };
