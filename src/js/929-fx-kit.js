@@ -243,9 +243,11 @@ function fxFrost(g, x, y, r, anim, dl) {
   for (var i = 0; i < 9; i++) {
     var a = (i / 9) * 6.2832 + rnd(-0.2, 0.2),
       d = r * rnd(0.2, 1),
-      c = mfx(g, "path", { d: "M0 -9 L3.4 0 L0 9 L-3.4 0 Z", fill: "rgba(200,240,255,.75)", stroke: "#ffffff", "stroke-width": 0.8, opacity: 0, transform: "translate(" + (x + Math.cos(a) * d).toFixed(1) + " " + (y + Math.sin(a) * d).toFixed(1) + ") rotate(" + ((a * 57.3 + 90) | 0) + ")" });
+      /* the group holds the position and angle; the crystal inside grows from its foot */
+      grp = mfx(g, "g", { transform: "translate(" + (x + Math.cos(a) * d).toFixed(1) + " " + (y + Math.sin(a) * d).toFixed(1) + ") rotate(" + ((a * 57.3 + 90) | 0) + ")" }),
+      c = mfx(grp, "path", { d: "M0 -9 L3.4 0 L0 9 L-3.4 0 Z", fill: "rgba(200,240,255,.75)", stroke: "#ffffff", "stroke-width": 0.8, opacity: 0 });
     c.style.transformOrigin = "50% 100%";
-    anim(c, [{ opacity: 0, scale: "0.1" }, { opacity: 1, scale: "1.1", offset: 0.4 }, { opacity: 0.95, scale: "1", offset: 0.8 }, { opacity: 0, scale: "1" }], { duration: 2000, delay: (dl || 0) + i * 80, easing: "ease-out" });
+    anim(c, [{ opacity: 0, transform: "scale(.1)" }, { opacity: 1, transform: "scale(1.1)", offset: 0.4 }, { opacity: 0.95, transform: "scale(1)", offset: 0.8 }, { opacity: 0, transform: "scale(1)" }], { duration: 2000, delay: (dl || 0) + i * 80, easing: "ease-out" });
   }
   var fz = mfx(g, "circle", { cx: x, cy: y, r: r, fill: "rgba(190,235,250,.3)", stroke: "#d8f6ff", "stroke-width": 2, opacity: 0 });
   anim(fz, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 0.9, transform: "scale(1)", offset: 0.4 }, { opacity: 0.7, offset: 0.8 }, { opacity: 0 }], { duration: 2000, delay: dl || 0, easing: "ease-out" });

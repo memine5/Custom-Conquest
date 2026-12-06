@@ -16,7 +16,12 @@ var CHANGELOG = [
     v: 7,
     cur: true,
     title: "Everything since the last merge",
-    areas: [],
+    areas: [
+      [
+        "fixes",
+        ["Ice crystals of the Sleet frost effects grow where they stand instead of flying out from the top-left corner of the map."],
+      ],
+    ],
   },
   {
     v: 6,
