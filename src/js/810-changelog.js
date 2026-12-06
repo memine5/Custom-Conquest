@@ -30,12 +30,22 @@ var CHANGELOG = [
         [
           "Dungeon Deed: when you beat a dungeon, mark it, and gain 1g of income for each guardian inside your marked dungeons. The mark is lost when another player beats the dungeon or you fail to beat it.",
           "Gift of the Deep pays at most 10g.",
+          "Iceberg freezes every enemy unit that enters its sea space, not only ships.",
+          "Ice Wall: pick an enemy or unowned space next to an allied space. One ice wall with 10 HP runs along its borders with your allied spaces, and enemy units without Flying must destroy it to cross those borders in either direction.",
+        ],
+      ],
+      [
+        "rules",
+        [
+          "Sea spaces you hold count 0.25 points each (a land space is 1) for the Turn limit winner, Vote to end, final standings and catch-up. Domination still counts land only.",
+          "The Conquer button only sends units to the same kind of space they stand in (land to land, sea to sea) and also fills empty enemy spaces. It is now a thin bar under the Select all / 50% / Clear row.",
         ],
       ],
       [
         "map",
         [
           "Continent maps always have sea spaces along the whole edge of the map, so every kingdom can reach the coast and use ships.",
+          "A captured sea space has a see-through outline.",
         ],
       ],
       [
@@ -140,7 +150,6 @@ var CHANGELOG = [
         "battle",
         [
           "Dungeon guardians attack like the unit that matches their highest die in the battle arena (d6 Fighter, d8 Siege Engine, d10 Monster, d12 Storm Elemental, d20 Dragon) and each guardian is its own group there, so hits and targets are per guardian.",
-          "Foot Soldiers attack in waves in the arena: the stack splits into 1 group per 5 soldiers that landed a hit (up to 10), each steps up to the middle and strikes 0.3 s after the last, with a sword or an arrow at random, and the damage lands once on the last wave.",
           "The action cam stays up for at least 4 seconds.",
           "Every unit has its own attack in the arena: fire, boulders, arrows, bolts, claws, bites and slams.",
           "Elite attacks hit harder visually, with a flash, shockwaves, flying debris and a shake.",

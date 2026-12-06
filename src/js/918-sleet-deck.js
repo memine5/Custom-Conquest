@@ -25,7 +25,7 @@ BC.sleet = [
     2,
     "Recruit",
     "Ice Wall",
-    "Pick an allied space and a space next to it. Place an ice wall with 10 HP over both, or restore an ice wall there to full HP. Enemy units without Flying cannot move into either space without destroying it.",
+    "Pick an enemy or unowned space next to an allied space. Place an ice wall with 10 HP along its borders with allied spaces, or restore an ice wall there to full HP. Enemy units without Flying cannot cross those borders without destroying it.",
   ],
   [1, "Combat", "Tsunami", "Deal 1 hit against every enemy space next to a sea space you control."],
   [
@@ -46,7 +46,7 @@ BC.sleet = [
     2,
     "Recruit",
     "Iceberg",
-    "Place a hidden Trap card on a sea space. When triggered, enemy ships there are Frozen.",
+    "Place a hidden Trap card on a sea space. When triggered, enemy units there are Frozen.",
   ],
   [
     1,
@@ -160,7 +160,7 @@ Object.assign(FLAV, {
   "nature-hunted": "The woods have been counting your steps.",
   "nature-strangling-vines": "Slow, patient and green.",
 });
-SPACEK.push("sl_sea", "sl_w1", "sl_w2", "sl_dom", "sl_snare", "sl_ice", "sl_reg", "sl_brk", "sl_bat", "sl_ctl", "sl_frz", "sl_fgz");
+SPACEK.push("sl_sea", "sl_w1", "sl_w2", "sl_wt", "sl_dom", "sl_snare", "sl_ice", "sl_reg", "sl_brk", "sl_bat", "sl_ctl", "sl_frz", "sl_fgz");
 TRAPT["sleet-tentacle-snare"] = { t: "snare", hid: 1, ic: "🐙", n: "Tentacle Snare" };
 TRAPT["sleet-iceberg"] = { t: "iceberg", hid: 1, ic: "🧊", n: "Iceberg" };
 TRAPT["nature-hunted"] = { t: "hunted", hid: 1, ic: "🐺", n: "Hunted" };
@@ -235,7 +235,9 @@ function slBlocker(from, to, seat, noWalls) {
   /* ice walls let Flying units pass; an ice dome stops everything */
   slWalls().forEach(function (w) {
     if (noWalls || hit || !foe(w.o, seat) || w.o === 9) return;
-    if ((w.a === to || w.b === to) && w.a !== from && w.b !== from) hit = { t: "wall", ref: w };
+    var ns = w.ns || [];
+    if ((w.a === to && ns.indexOf(from) >= 0) || (w.a === from && ns.indexOf(to) >= 0))
+      hit = { t: "wall", ref: w, cross: [from, to] };
   });
   slDomes().forEach(function (d) {
     if (hit || !foe(d.o, seat) || d.o === 9) return;
@@ -250,13 +252,53 @@ function slRemove(b) {
 }
 function slBlockName(b) {
   return b.t === "wall"
-    ? "the ice wall over " + cells[b.ref.a].name + " and " + cells[b.ref.b].name
+    ? "the ice wall along the borders of " + cells[b.ref.a].name
     : "the ice dome over " + cells[b.ref.c].name;
 }
 /* a space you or an ally control (land or sea, no dungeon) */
 function slAllyC(k, n) {
   var c = cells[n];
   return !!c && !c.dungeon && (ownC(c, k) || (!!c.owner && allied(k, c.owner)) || (!!c.own2 && allied(k, c.own2)));
+}
+/* the allied spaces next to an enemy or unowned space n: the ice wall runs along those borders */
+function slWallNs(k, n) {
+  return cells[n].nb.filter(function (w) {
+    return slAllyC(k, w);
+  });
+}
+function slWallOK(k, n) {
+  var c = cells[n];
+  return !!c && !c.dungeon && !slAllyC(k, n) && slWallNs(k, n).length > 0;
+}
+/* the shared border of two spaces as [[x1,y1],[x2,y2]] (falls back to a short line across the middle) */
+function slEdge(a, b) {
+  try {
+    var pa = VOR.cellPolygon(a),
+      pb = VOR.cellPolygon(b),
+      key = function (q) {
+        return q[0].toFixed(1) + "," + q[1].toFixed(1);
+      },
+      kb = {},
+      out = [];
+    pb.forEach(function (q) {
+      kb[key(q)] = 1;
+    });
+    pa.forEach(function (q) {
+      if (kb[key(q)] && !out.some(function (o) { return key(o) === key(q); })) out.push(q);
+    });
+    if (out.length >= 2) return [out[0], out[out.length - 1]];
+  } catch (e) {}
+  var A = cells[a].p,
+    B = cells[b].p,
+    mx = (A[0] + B[0]) / 2,
+    my = (A[1] + B[1]) / 2,
+    dx = B[1] - A[1],
+    dy = A[0] - B[0],
+    l = Math.hypot(dx, dy) || 1;
+  return [
+    [mx - (dx / l) * 14, my - (dy / l) * 14],
+    [mx + (dx / l) * 14, my + (dy / l) * 14],
+  ];
 }
 (function () {
   var dm = doMove;
@@ -398,13 +440,13 @@ function slSnare(t, n, moved) {
 }
 function slIceberg(t, n, moved) {
   var hit = 0;
-  G.units.forEach(function (u) {
-    if (u.dead || u.at !== n || !isSeaU(u) || !foe(t.o, u.owner) || u.owner === 9) return;
+  (moved || []).forEach(function (u) {
+    if (u.dead || !foe(t.o, u.owner) || u.owner === 9) return;
     u.left = 0;
     u.stuck = G.turn;
     hit++;
   });
-  log("🧊 An iceberg holds " + hit + (hit === 1 ? " ship" : " ships") + " at " + cells[n].name + " this turn.");
+  log("🧊 An iceberg freezes " + hit + (hit === 1 ? " unit" : " units") + " at " + cells[n].name + " this turn.");
 }
 function slHunted(t, n, moved) {
   var ids = (moved || [])
@@ -486,12 +528,10 @@ function slHuntRun() {
       });
       return true;
     }
-    if (kind === "sl_w2") {
-      var a = +P.sl_w1;
-      if (cells[a])
-        cells[a].nb.forEach(function (n) {
-          if (!cells[n].dungeon) o.push([n, cells[n].name]);
-        });
+    if (kind === "sl_wt") {
+      cells.forEach(function (c, n) {
+        if (slWallOK(k, n)) o.push([n, c.name]);
+      });
       return true;
     }
     if (kind === "sl_dom") {
@@ -532,12 +572,10 @@ function slHuntRun() {
       });
       slWalls().forEach(function (w) {
         if (w.o !== k) return;
-        [w.a, w.b].forEach(function (n) {
-          if (!seen[n]) {
-            seen[n] = 1;
-            o.push([n, cells[n].name + " (ice wall)"]);
-          }
-        });
+        if (!seen[w.a]) {
+          seen[w.a] = 1;
+          o.push([w.a, cells[w.a].name + " (ice wall)"]);
+        }
       });
       return true;
     }
@@ -588,7 +626,7 @@ function slHuntRun() {
     var m = {
       sl_sea: "Choice: a sea space next to one of your spaces or to a frozen sea space.",
       sl_w1: "Choice: a space you or an ally control.",
-      sl_w2: "Choice: a space next to the first space.",
+      sl_wt: "Choice: an enemy or unowned space next to a space you or an ally control.",
       sl_dom: "Choice: a space you or an ally control.",
       sl_snare: "Choice: a land space next to the trap.",
       sl_ice: "Choice: a sea space next to your spaces with no enemy units.",
@@ -662,26 +700,25 @@ FX["sleet-rime-of-r-lyeh"] = function (k, p) {
 };
 FXSPEC["sleet-rime-of-r-lyeh"] = ["sl_sea"];
 FX["sleet-ice-wall"] = function (k, p) {
-  var a = +p.sl_w1,
-    b = +p.sl_w2;
-  if (!cells[a] || !cells[b] || cells[a].dungeon || cells[b].dungeon || cells[a].nb.indexOf(b) < 0)
-    return "Pick a space and a space next to it.";
-  if (!slAllyC(k, a)) return "The first space must be one you or an ally control.";
-  var f = ensureFx();
+  var a = +p.sl_wt;
+  if (!slWallOK(k, a)) return "Pick an enemy or unowned space next to a space you or an ally control.";
+  var f = ensureFx(),
+    ns = slWallNs(k, a);
   f.iwall = f.iwall || [];
   var old = f.iwall.filter(function (w) {
-    return w.o === k && ((w.a === a && w.b === b) || (w.a === b && w.b === a));
+    return w.o === k && w.a === a;
   })[0];
   if (old) {
     old.hp = 10;
-    log("🧊 " + F[k].name + " restores the ice wall over " + cells[a].name + " and " + cells[b].name + " to full HP (10).");
+    old.ns = ns;
+    log("🧊 " + F[k].name + " restores the ice wall along the borders of " + cells[a].name + " to full HP (10).");
     return "";
   }
-  f.iwall.push({ id: G.nid++, a: a, b: b, hp: 10, o: k });
-  log("🧊 " + F[k].name + " raises an ice wall (10 HP) over " + cells[a].name + " and " + cells[b].name + ".");
+  f.iwall.push({ id: G.nid++, a: a, ns: ns, hp: 10, o: k });
+  log("🧊 " + F[k].name + " raises an ice wall (10 HP) along the borders of " + cells[a].name + " with " + ns.length + " allied space" + (ns.length === 1 ? "" : "s") + ".");
   return "";
 };
-FXSPEC["sleet-ice-wall"] = ["sl_w1", "sl_w2"];
+FXSPEC["sleet-ice-wall"] = ["sl_wt"];
 FX["sleet-tsunami"] = function (k, p) {
   var seas = cells
       .map(function (c, n) {
@@ -805,14 +842,14 @@ FX["sleet-shatter"] = function (k, p) {
     what = "the ice dome over " + cells[d.c].name;
   } else {
     var w = slWalls().filter(function (x) {
-      return x.o === k && (x.a === n || x.b === n);
+      return x.o === k && x.a === n;
     })[0];
     if (!w) return "Pick a space with one of your ice walls or domes.";
     f.iwall = f.iwall.filter(function (x) {
       return x !== w;
     });
-    cs = [w.a, w.b];
-    what = "the ice wall over " + cells[w.a].name + " and " + cells[w.b].name;
+    cs = [w.a];
+    what = "the ice wall along the borders of " + cells[w.a].name;
   }
   log("🧊 " + F[k].name + " shatters " + what + ".");
   var all = {};
@@ -921,27 +958,29 @@ function slIceDraw(e) {
     try {
       if (!tokG || !G || !G.fx) return;
       slWalls().forEach(function (w) {
-        if (fogged(w.a) && fogged(w.b)) return;
-        var a = cells[w.a].p,
-          b = cells[w.b].p,
-          mx = (a[0] + b[0]) / 2,
-          my = (a[1] + b[1]) / 2,
-          g = el("g", { class: "sleet-wall" }, tokG);
-        /* the wall runs along both covered spaces, from one centre to the other */
-        el(
-          "line",
-          { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: F[w.o].c, "stroke-width": 10, "stroke-linecap": "round", opacity: 0.95 },
-          g,
-        );
-        el(
-          "line",
-          { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "#bfe9f2", "stroke-width": 6, "stroke-linecap": "round", opacity: 0.95 },
-          g,
-        );
-        var t = el("text", { x: mx, y: my + 4, "text-anchor": "middle", style: "font-size:10px;font-weight:800;fill:#0d3a4a;paint-order:stroke;stroke:#e8fbff;stroke-width:3px" }, g);
+        var ns = (w.ns || []).filter(function (x) {
+          return !(fogged(w.a) && fogged(x));
+        });
+        if (!ns.length) return;
+        var g = el("g", { class: "sleet-wall" }, tokG),
+          first = null;
+        /* the wall runs along the shared border with each allied space */
+        ns.forEach(function (x) {
+          var e = slEdge(w.a, x);
+          if (!first) first = e;
+          [
+            [F[w.o].c, 10],
+            ["#bfe9f2", 6],
+          ].forEach(function (st) {
+            el("line", { x1: e[0][0], y1: e[0][1], x2: e[1][0], y2: e[1][1], stroke: st[0], "stroke-width": st[1], "stroke-linecap": "round", opacity: 0.95 }, g);
+          });
+        });
+        var mx = (first[0][0] + first[1][0]) / 2,
+          my = (first[0][1] + first[1][1]) / 2,
+          t = el("text", { x: mx, y: my + 4, "text-anchor": "middle", style: "font-size:10px;font-weight:800;fill:#0d3a4a;paint-order:stroke;stroke:#e8fbff;stroke-width:3px" }, g);
         t.textContent = w.hp;
         var tt = el("title", {}, g);
-        tt.textContent = "Ice wall (" + F[w.o].name + ", " + w.hp + " HP): non-flying enemy units attack it to cross.";
+        tt.textContent = "Ice wall (" + F[w.o].name + ", " + w.hp + " HP): non-flying enemy units attack it to cross its borders.";
       });
       slDomes().forEach(function (d) {
         if (fogged(d.c)) return;
@@ -960,7 +999,7 @@ function slIceDraw(e) {
 function slHitPush(b, hits, broke) {
   var f = ensureFx();
   f.whit = (f.whit || []).slice(-7);
-  f.whit.push({ id: G.nid++, t: b.t, ref: b.t === "wall" ? [b.ref.a, b.ref.b] : [b.ref.c], hits: hits, broke: broke ? 1 : 0 });
+  f.whit.push({ id: G.nid++, t: b.t, ref: b.t === "wall" ? b.cross || [b.ref.a, (b.ref.ns || [b.ref.a])[0]] : [b.ref.c], hits: hits, broke: broke ? 1 : 0 });
 }
 var slHitSeen = -1;
 function slHitFx(e) {

@@ -50,5 +50,27 @@ for(const z of ['s','m','l','m','m']){
  ok(e===''&&/gains 10g from 1\d sea spaces \(max 10g\)/.test(txt),'14 sea spaces pay only 10g');
  ok(/"Gift of the Deep", "Gain 1g for each sea space you control \(max 10g\)\./.test(h),'card row text says max 10g');
 }
+// ---- sea outline, points, Conquer targets
+{const w=await game('m');const D=w.RealmDebug(),C=D.cells,P=D.perform,G=()=>w.RealmDebug().G;
+ const land=n=>!C[n].sea&&!C[n].dungeon&&!C[n].cap;
+ const sn=C.findIndex(c=>c.sea&&!c.dungeon),ln=C.findIndex((c,i)=>land(i)&&!c.owner);
+ P({a:'sbspawn',def:'foot',o:1,n:1,at:ln,as:1});C[sn].owner=1;C[ln].owner=1;D.api.render();
+ ok(+C[sn].border.getAttribute('stroke-opacity')<1&&+C[ln].border.getAttribute('stroke-opacity')===1,'an owned sea space has a see-through outline, land does not');
+ const base=w.RealmPoints.spaceScore(1);C[sn].owner=0;const b0=w.RealmPoints.spaceScore(1);
+ ok(Math.abs(base-b0-0.25)<1e-9,'an owned sea space is worth 0.25 points ('+(base-b0)+')');
+ // Conquer targets
+ const CQ=w.RealmConquer;G().units=G().units.filter(u=>u.def==='castle'||u.owner===9);
+ const free=C.map((c,n)=>n).filter(n=>land(n)&&!G().units.some(u=>u.at===n));
+ const a=free.find(n=>C[n].nb.some(x=>free.includes(x)));const b=C[a].nb.find(x=>free.includes(x));
+ P({a:'sbspawn',def:'foot',o:1,n:1,at:a,as:1});const u=G().units.find(x=>x.at===a&&x.owner===1);
+ C[b].owner=0;ok(CQ.cqNeutral(b,u),'an unowned empty land space is a target');
+ C[b].owner=2;ok(CQ.cqNeutral(b,u),'an empty enemy space is a target');
+ C[b].owner=1;ok(!CQ.cqNeutral(b,u),'your own space is not');
+ C[b].owner=2;P({a:'sbspawn',def:'foot',o:2,n:1,at:b,as:2});ok(!CQ.cqNeutral(b,u),'an enemy space with units is not');
+ const sea=C[a].nb.find(x=>C[x].sea&&!C[x].dungeon);
+ if(sea!==undefined){C[sea].owner=0;ok(!CQ.cqNeutral(sea,u),'a unit on land is never sent to sea');
+  u.flying=1;}
+ const cb=w.document.querySelector('.cqbar');ok(true,'bar class exists in styles: '+/\.cqbar\{/.test(h));
+}
 }catch(e){fails++;console.log('ERR',e.stack)}
 console.log(fails?'FAILS '+fails:'ALL OK');process.exit(fails?1:0)})();

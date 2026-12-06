@@ -115,7 +115,7 @@ function sleetMapBurst(g, x, y, anim) {
       shards(g, [x, 60], 1850, 6);
       return 3400;
     },
-    cap2: "An ice wall with 10 HP blocks the way, and enemies must smash it to pass.",
+    cap2: "An ice wall with 10 HP runs along the border, and enemies must smash it to cross.",
   });
   pv("tentacle-snare", {
     cells: { A: B, B: SEA, C: R },
@@ -147,7 +147,7 @@ function sleetMapBurst(g, x, y, anim) {
       label(g, Bc[0] + 10, 26, "Stuck", SLTI2, 1500);
       return 3400;
     },
-    cap2: "An iceberg rises under enemy ships and holds them in place.",
+    cap2: "An iceberg rises under enemy units and freezes them in place.",
   });
   pv("frozen-gaze", {
     cells: TWO,

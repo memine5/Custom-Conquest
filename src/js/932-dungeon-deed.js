@@ -26,3 +26,4 @@ window.RealmDeed = {
     return settle(b);
   },
 };
+window.RealmPoints = { spaceScore: spaceScore };

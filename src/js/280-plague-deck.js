@@ -669,6 +669,7 @@ function renderFx0() {
     sl_sea: "Sea space to freeze",
     sl_w1: "First space",
     sl_w2: "Second space (next to the first)",
+    sl_wt: "Enemy or unowned space to wall off",
     sl_dom: "Space at the centre of the dome",
     sl_snare: "Move units that step on it to",
     sl_ice: "Sea space for the trap",
