@@ -346,7 +346,7 @@ body.spec #endvotebtn{display:none!important}
 @keyframes bzglow{from{filter:drop-shadow(0 0 3px #ff2a10) brightness(1.1) sepia(.5) saturate(3)}to{filter:drop-shadow(0 0 10px #ff3a10) drop-shadow(0 0 4px #ffb02e) brightness(1.6) sepia(.6) saturate(4)}}
 @keyframes bzshake{0%{translate:0 0}25%{translate:1.4px -1px}50%{translate:-1.2px 1.2px}75%{translate:-1px -1.4px}100%{translate:0 0}}
 @media (prefers-reduced-motion:reduce){.bztok{animation:none}}
-.ubrow button{padding-left:4px;padding-right:4px;white-space:nowrap;font-size:.86em}
+.ubrow button{padding-left:4px;padding-right:4px;white-space:nowrap;font-size:.86em;min-height:33px;padding-top:4px;padding-bottom:4px}
 
 /* lobby deck menu: the seat card shows the chosen deck; clicking opens a list like the Codex Decks tab */
 .lp .dkbtn,.lp .clbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:3px 8px;font-size:1rem;text-align:left;justify-content:flex-start}
@@ -369,4 +369,4 @@ body.spec #endvotebtn{display:none!important}
 
 #rwbar button:disabled{opacity:.4;cursor:not-allowed}
 /* Conquer: a thin full-width bar under the Select all / 50% / Clear row */
-.cqbar{display:block;width:100%;height:11px;min-height:0;padding:0;line-height:10px;font-size:8px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:4px;box-sizing:border-box}
+.cqbar{display:block;width:100%;height:22px;min-height:0;padding:0;line-height:20px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:4px;box-sizing:border-box}
