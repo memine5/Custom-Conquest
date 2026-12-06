@@ -374,3 +374,8 @@ body.spec #endvotebtn{display:none!important}
 @keyframes slsnow{0%{transform:translate(0,0);opacity:0}15%{opacity:.95}50%{transform:translate(5px,20px)}100%{transform:translate(-3px,42px);opacity:0}}
 .sl-snow{animation:slsnow 3s linear infinite}
 @media (prefers-reduced-motion:reduce){.sl-snow{animation:none;opacity:.6}}
+.cqrow{display:flex;gap:6px;margin-bottom:6px}
+.cqrow .cqbar{flex:1 1 0;width:auto}
+.cqbar.on{background:#1b7a45;border-color:#3ddc78;color:#fff}
+.spreadrow{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.spreadrow .hint2{flex:1}

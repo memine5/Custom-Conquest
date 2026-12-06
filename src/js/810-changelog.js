@@ -39,6 +39,7 @@ var CHANGELOG = [
       [
         "rules",
         [
+          "A Spread bar next to Conquer: click it, pick any spaces the selected units can reach, press Go, and the units are dealt out evenly between them, each unit type split on its own.",
           "Sea spaces you hold count 0.25 points each (a land space is 1) for the Turn limit winner, Vote to end, final standings and catch-up. Domination still counts land only.",
           "The Conquer button only sends units to the same kind of space they stand in (land to land, sea to sea) and also fills empty enemy spaces. It is now a thin bar under the Select all / 50% / Clear row.",
         ],
