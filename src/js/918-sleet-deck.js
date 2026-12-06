@@ -270,24 +270,43 @@ function slWallOK(k, n) {
   var c = cells[n];
   return !!c && !c.dungeon && !slAllyC(k, n) && slWallNs(k, n).length > 0;
 }
-/* the shared border of two spaces as [[x1,y1],[x2,y2]] (falls back to a short line across the middle) */
+/* the shared border of two spaces as a list of segments [[x1,y1],[x2,y2]]: a space is made of one or more Voronoi sites,
+   so the segments come from the spaces' own outlines (falls back to a short line across the middle) */
+function slSegs(n) {
+  var out = {};
+  String(cells[n].d || "")
+    .split("M")
+    .forEach(function (part) {
+      var pts = part
+        .replace("Z", "")
+        .split("L")
+        .map(function (t) {
+          return t
+            .trim()
+            .split(" ")
+            .map(Number);
+        })
+        .filter(function (q) {
+          return q.length === 2 && !isNaN(q[0]) && !isNaN(q[1]);
+        });
+      for (var i = 0; i < pts.length; i++) {
+        var A = pts[i],
+          B = pts[(i + 1) % pts.length],
+          ka = A[0].toFixed(1) + "," + A[1].toFixed(1),
+          kb = B[0].toFixed(1) + "," + B[1].toFixed(1);
+        out[ka < kb ? ka + "|" + kb : kb + "|" + ka] = [A, B];
+      }
+    });
+  return out;
+}
 function slEdge(a, b) {
-  try {
-    var pa = VOR.cellPolygon(a),
-      pb = VOR.cellPolygon(b),
-      key = function (q) {
-        return q[0].toFixed(1) + "," + q[1].toFixed(1);
-      },
-      kb = {},
-      out = [];
-    pb.forEach(function (q) {
-      kb[key(q)] = 1;
-    });
-    pa.forEach(function (q) {
-      if (kb[key(q)] && !out.some(function (o) { return key(o) === key(q); })) out.push(q);
-    });
-    if (out.length >= 2) return [out[0], out[out.length - 1]];
-  } catch (e) {}
+  var sa = slSegs(a),
+    sb = slSegs(b),
+    out = [];
+  Object.keys(sa).forEach(function (k) {
+    if (sb[k]) out.push(sa[k]);
+  });
+  if (out.length) return out;
   var A = cells[a].p,
     B = cells[b].p,
     mx = (A[0] + B[0]) / 2,
@@ -296,8 +315,10 @@ function slEdge(a, b) {
     dy = A[0] - B[0],
     l = Math.hypot(dx, dy) || 1;
   return [
-    [mx - (dx / l) * 14, my - (dy / l) * 14],
-    [mx + (dx / l) * 14, my + (dy / l) * 14],
+    [
+      [mx - (dx / l) * 14, my - (dy / l) * 14],
+      [mx + (dx / l) * 14, my + (dy / l) * 14],
+    ],
   ];
 }
 (function () {
@@ -967,12 +988,17 @@ function slIceDraw(e) {
         /* the wall runs along the shared border with each allied space */
         ns.forEach(function (x) {
           var e = slEdge(w.a, x);
-          if (!first) first = e;
+          if (!first) first = e[Math.floor(e.length / 2)];
           [
             [F[w.o].c, 10],
             ["#bfe9f2", 6],
           ].forEach(function (st) {
-            el("line", { x1: e[0][0], y1: e[0][1], x2: e[1][0], y2: e[1][1], stroke: st[0], "stroke-width": st[1], "stroke-linecap": "round", opacity: 0.95 }, g);
+            var dd = e
+              .map(function (sg) {
+                return "M" + sg[0][0].toFixed(1) + " " + sg[0][1].toFixed(1) + "L" + sg[1][0].toFixed(1) + " " + sg[1][1].toFixed(1);
+              })
+              .join("");
+            el("path", { d: dd, fill: "none", stroke: st[0], "stroke-width": st[1], "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.95 }, g);
           });
         });
         var mx = (first[0][0] + first[1][0]) / 2,
@@ -1065,6 +1091,7 @@ function slHitFx(e) {
 window.RealmSleet = {
   FX: FX,
   slBlocker: slBlocker,
+  slEdge: slEdge,
   slHitFx: slHitFx,
   slHitPush: slHitPush,
   slHuntRun: slHuntRun,

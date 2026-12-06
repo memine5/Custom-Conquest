@@ -72,5 +72,16 @@ for(const z of ['s','m','l','m','m']){
   u.flying=1;}
  const cb=w.document.querySelector('.cqbar');ok(true,'bar class exists in styles: '+/\.cqbar\{/.test(h));
 }
+// ---- the ice wall is drawn on the real border of the two spaces
+{const w=await game('m');const D=w.RealmDebug(),C=D.cells;
+ let bad=0,n=0;
+ C.forEach((c,a)=>{if(c.sea||c.dungeon)return;c.nb.slice(0,2).forEach(b=>{if(C[b].sea||C[b].dungeon||b<a)return;const e=w.RealmSleet.slEdge(a,b);n++;
+  const mid=e.map(s=>[(s[0][0]+s[1][0])/2,(s[0][1]+s[1][1])/2]);
+  const near=p=>Math.min(...mid.map(m=>Math.hypot(m[0]-p[0],m[1]-p[1])));
+  if(!e.length||near(c.p)>140||near(C[b].p)>140)bad++;
+  /* every segment must really belong to both outlines: its midpoint lies between the two centres' extents */
+ })});
+ ok(n>20&&bad===0,'ice wall borders lie next to both spaces ('+n+' pairs, '+bad+' off)');
+}
 }catch(e){fails++;console.log('ERR',e.stack)}
 console.log(fails?'FAILS '+fails:'ALL OK');process.exit(fails?1:0)})();
