@@ -197,6 +197,7 @@ function seaNoStop(idm, n, seat) {
   };
 })();
 
+var rbSeen = {};
 /* the bridge on the map: planks between the land spaces, a red ring on the last turn */
 (function () {
   var d0 = drawTrapIcons;
@@ -217,31 +218,64 @@ function seaNoStop(idm, n, seat) {
         if (!vis) return;
         var last = e.u === G.turn,
           left = e.u - G.turn + 1;
+        var key = e.a + "-" + e.b + "-" + e.u,
+          grow = !rbSeen[key] && !reduceMo();
+        rbSeen[key] = 1;
+        var tip =
+          "Root bridge (" + F[e.o].name + "): " + left + (left === 1 ? " turn" : " turns") + " left" +
+          (last ? ". It ends this turn: land units still on it will drown." : ".");
+        /* like the Codex preview: five wavy roots side by side with small leaves along them */
         for (var i = 0; i + 1 < path.length; i++) {
           var p = cells[path[i]].p,
             q = cells[path[i + 1]].p,
-            ln = el(
-              "line",
-              {
-                x1: p[0], y1: p[1], x2: q[0], y2: q[1],
-                stroke: last ? "#d94b3a" : "#8b5e34",
-                "stroke-width": 7,
-                "stroke-linecap": "round",
-                "stroke-dasharray": "9 3",
-                opacity: 0.92,
-              },
-              tokG,
-            );
-          var tt = el("title", {}, ln);
-          tt.textContent =
-            "Root bridge (" + F[e.o].name + "): " + left + (left === 1 ? " turn" : " turns") + " left" +
-            (last ? ". It ends this turn: land units still on it will drown." : ".");
+            dx = q[0] - p[0],
+            dy = q[1] - p[1],
+            ln = Math.sqrt(dx * dx + dy * dy) || 1,
+            nx = -dy / ln,
+            ny = dx / ln,
+            g = el("g", { class: "rb-roots" }, tokG);
+          for (var j = 0; j < 5; j++) {
+            var off = (j - 2) * 3,
+              wob = ((((e.a * 31 + e.b * 17 + i * 13 + j * 7) % 9) - 4) / 2) + 4,
+              mx = (p[0] + q[0]) / 2 + nx * (off + wob),
+              my = (p[1] + q[1]) / 2 + ny * (off + wob),
+              rt = el(
+                "path",
+                {
+                  d: "M" + (p[0] + nx * off).toFixed(1) + " " + (p[1] + ny * off).toFixed(1) + " Q" + mx.toFixed(1) + " " + my.toFixed(1) + " " + (q[0] + nx * off).toFixed(1) + " " + (q[1] + ny * off).toFixed(1),
+                  fill: "none",
+                  stroke: last ? (j % 2 ? "#7a2a22" : "#a8392d") : j % 2 ? "#6e4b2a" : "#8b5e34",
+                  "stroke-width": j % 3 ? 3 : 4,
+                  "stroke-linecap": "round",
+                },
+                g,
+              );
+            if (grow && rt.animate && rt.getTotalLength) {
+              var L = rt.getTotalLength();
+              rt.setAttribute("stroke-dasharray", L);
+              rt.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 700, delay: j * 60, easing: "ease-out", fill: "backwards" });
+            }
+          }
+          for (var k = 0; k < 5; k++) {
+            var t = (k + 1) / 6,
+              lf = el(
+                "ellipse",
+                {
+                  cx: (p[0] + dx * t + nx * (k % 2 ? -6 : 6)).toFixed(1),
+                  cy: (p[1] + dy * t + ny * (k % 2 ? -6 : 6)).toFixed(1),
+                  rx: 3.5,
+                  ry: 1.8,
+                  transform: "rotate(" + ((Math.atan2(dy, dx) * 180) / Math.PI).toFixed(0) + " " + (p[0] + dx * t).toFixed(1) + " " + (p[1] + dy * t).toFixed(1) + ")",
+                  fill: last ? "#e08a2c" : "#2ecc71",
+                },
+                g,
+              );
+            if (grow && lf.animate) lf.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 300 + k * 90, fill: "backwards" });
+          }
+          if (last) g.setAttribute("style", "filter:drop-shadow(0 0 3px #d94b3a)");
+          var tt = el("title", {}, g);
+          tt.textContent = tip;
         }
-        e.cells.forEach(function (n) {
-          var c = cells[n],
-            t = el("text", { x: c.p[0], y: c.p[1] + 5, "text-anchor": "middle", style: "font-size:15px" }, tokG);
-          t.textContent = last ? "⚠️" : "🌉";
-        });
       });
     } catch (x) {}
   };

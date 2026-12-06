@@ -1088,6 +1088,32 @@ function slHitFx(e) {
     return r;
   };
 })();
+/* Whispering Blizzard: snow keeps falling over every space of the region while it lasts */
+(function () {
+  var d0 = drawTrapIcons;
+  drawTrapIcons = function () {
+    d0.apply(this, arguments);
+    try {
+      if (!tokG || !G || !G.fx || !G.fx.blz) return;
+      G.fx.blz.forEach(function (x) {
+        if (G.turn > x.u || !regs[x.r]) return;
+        regs[x.r].cells.forEach(function (n) {
+          var c = cells[n];
+          if (!c || fogged(n)) return;
+          var g = el("g", { class: "sl-snowg", "pointer-events": "none" }, tokG);
+          for (var i = 0; i < 9; i++) {
+            var rx = ((n * 7919 + i * 104729) % 1000) / 1000,
+              ry = ((n * 15731 + i * 7727) % 1000) / 1000,
+              f = el("circle", { cx: c.p[0] + (rx - 0.5) * 60, cy: c.p[1] - 18 + ry * 14, r: 1.6 + (i % 3) * 0.5, fill: "#fff", class: "sl-snow" }, g);
+            f.style.animationDelay = -((i * 0.47 + rx) % 3) + "s";
+          }
+          var tt = el("title", {}, g);
+          tt.textContent = "Whispering Blizzard: entering or leaving this region costs 1 extra move.";
+        });
+      });
+    } catch (e) {}
+  };
+})();
 window.RealmSleet = {
   FX: FX,
   slBlocker: slBlocker,

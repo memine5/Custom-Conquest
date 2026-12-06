@@ -349,6 +349,20 @@ function smkDist(from) {
     });
   return d;
 }
+/* Backstab: would a move from `from` into `n` come from behind an enemy group there (between it and its capital)? */
+function smkBsHit(from, n, seat) {
+  var foes = G.units.filter(function (u) {
+    return u.at === n && !u.dead && !u.cd && u.owner !== 9 && foe(seat, u.owner);
+  });
+  if (!foes.length) return false;
+  var ow = foes[0].owner,
+    cp = cells.findIndex(function (c) {
+      return c.cap === ow;
+    });
+  if (cp < 0) return false;
+  var dc = smkDist([cp]);
+  return dc[from] < dc[n];
+}
 (function () {
   var dm = doMove;
   doMove = function (idm, n, seat, via) {
@@ -377,19 +391,7 @@ function smkDist(from) {
         }
         var f = G.fx;
         if (f.bs && f.bs[seat]) {
-          var foes = G.units.filter(function (u) {
-            return u.at === n && !u.dead && !u.cd && u.owner !== 9 && foe(seat, u.owner);
-          });
-          if (foes.length) {
-            var ow = foes[0].owner,
-              cp = cells.findIndex(function (c) {
-                return c.cap === ow;
-              });
-            if (cp >= 0) {
-              var dc = smkDist([cp]);
-              if (dc[from] < dc[n]) pend = true;
-            }
-          }
+          if (smkBsHit(from, n, seat)) pend = true;
         }
       }
     } catch (e) {}
@@ -834,3 +836,30 @@ window.RealmSmoke = {
     return startBattles.apply(this, arguments);
   },
 };
+
+/* Backstab still waiting: mark the reachable spaces where the selected units would trigger it */
+(function () {
+  var d0 = drawTrapIcons;
+  drawTrapIcons = function () {
+    d0.apply(this, arguments);
+    try {
+      if (!tokG || !G || !G.fx || !G.fx.bs || !G.fx.bs[acting] || !reach) return;
+      var sl = G.units.filter(function (u) {
+        return moveSel[u.id] && u.owner === acting && !u.dead;
+      });
+      if (!sl.length) return;
+      var from = sl[0].at;
+      Object.keys(reach).forEach(function (z) {
+        z = +z;
+        if (z === from || !cells[z] || !smkBsHit(from, z, acting)) return;
+        var g = el("g", { class: "bs-mark" }, tokG);
+        el("path", { d: cells[z].d, fill: "rgba(255,90,40,.14)", stroke: "#ff5a28", "stroke-width": 4, "stroke-dasharray": "8 5", "pointer-events": "none" }, g);
+        var t = el("text", { x: cells[z].p[0], y: cells[z].p[1] - 18, "text-anchor": "middle", "font-size": 16, "pointer-events": "none" }, g);
+        t.textContent = "🗡️";
+        var tt = el("title", {}, g);
+        tt.textContent = "Backstab: your attackers gain Rampage.";
+      });
+    } catch (e) {}
+  };
+})();
+window.RealmBackstab = { hit: smkBsHit };

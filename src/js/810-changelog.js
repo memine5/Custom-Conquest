@@ -28,6 +28,8 @@ var CHANGELOG = [
       [
         "cards",
         [
+          "While Backstab is waiting, the spaces your selected units can reach where it would trigger are outlined in orange with a dagger.",
+          "Whispering Blizzard shows snow falling over every space of its region while it lasts.",
           "Dungeon Deed: when you beat a dungeon, mark it, and gain 1g of income for each guardian inside your marked dungeons. The mark is lost when another player beats the dungeon or you fail to beat it.",
           "Gift of the Deep pays at most 10g.",
           "Iceberg freezes every enemy unit that enters its sea space, not only ships.",
@@ -37,6 +39,7 @@ var CHANGELOG = [
       [
         "rules",
         [
+          "A Spread bar next to Conquer: click it, pick any spaces the selected units can reach, press Go, and the units are dealt out evenly between them, each unit type split on its own.",
           "Sea spaces you hold count 0.25 points each (a land space is 1) for the Turn limit winner, Vote to end, final standings and catch-up. Domination still counts land only.",
           "The Conquer button only sends units to the same kind of space they stand in (land to land, sea to sea) and also fills empty enemy spaces. It is now a thin bar under the Select all / 50% / Clear row.",
         ],
@@ -44,6 +47,7 @@ var CHANGELOG = [
       [
         "map",
         [
+          "A root bridge is drawn like its Codex preview: five wavy roots with leaves that grow across the water when played.",
           "Continent maps always have sea spaces along the whole edge of the map, so every kingdom can reach the coast and use ships.",
           "A captured sea space has a see-through outline.",
         ],

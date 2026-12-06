@@ -4105,8 +4105,34 @@ function _renderUnits() {
     tb.appendChild(cl);
     L.appendChild(tb);
     if (cq) {
-      cq.style.marginBottom = "6px";
-      L.appendChild(cq);
+      var cqr = mk("div", null, "cqrow"),
+        spb = mk("button", "Spread");
+      spb.type = "button";
+      spb.className = "cqbar" + (SPREADON ? " on" : "");
+      spb.title = "Pick spaces the selected units can reach and spread them evenly between them";
+      spb.addEventListener("click", function () {
+        spreadToggle();
+      });
+      cqr.appendChild(cq);
+      cqr.appendChild(spb);
+      L.appendChild(cqr);
+      if (SPREADON) {
+        var spr = mk("div", null, "spreadrow");
+        spr.appendChild(mk("span", spreadLine(), "hint2"));
+        var sgo = mk("button", "Go"),
+          scn = mk("button", "Cancel");
+        sgo.type = scn.type = "button";
+        sgo.addEventListener("click", function () {
+          spreadMove();
+        });
+        scn.addEventListener("click", function () {
+          spreadOff();
+          render();
+        });
+        spr.appendChild(sgo);
+        spr.appendChild(scn);
+        L.appendChild(spr);
+      }
     }
     var brw = mk("div", null, "batchrow");
     brw.appendChild(mk("span", "+ and \u2212 change by", "hint2"));
