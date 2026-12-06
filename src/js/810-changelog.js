@@ -51,6 +51,7 @@ var CHANGELOG = [
       [
         "fixes",
         [
+          "The ice wall hit flash and Sleet card flash now appear on the right space, and the castle pulses in place when captured in the arena.",
           "Card libraries start fresh from the built-in cards, so every card says Recruit as its phase and can be played.",
           "Run Amok waits for you to pick the space, and never enters a dungeon.",
           "The battle arena stays open between target picks, and both players get the round menu after a round that needed a pick.",

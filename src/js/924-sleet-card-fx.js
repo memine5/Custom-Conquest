@@ -10,6 +10,8 @@ function sleetMapBurst(g, x, y, anim) {
     if (T && g.parentNode !== T) T.appendChild(g);
   } catch (e) {}
   var fr = mfx(g, "circle", { cx: x, cy: y, r: 12, fill: "rgba(200,240,250,.25)", stroke: SLTI2, "stroke-width": 2, opacity: 0 });
+  fr.style.transformBox = "fill-box";
+  fr.style.transformOrigin = "50% 50%";
   anim(fr, [{ opacity: 0.9, transform: "scale(.3)" }, { opacity: 0.7, transform: "scale(1.8)", offset: 0.5 }, { opacity: 0, transform: "scale(2.4)" }], { duration: 1400, easing: "ease-out" });
   for (var i = 0; i < 8; i++) {
     var a = rnd(0, 6.2832),

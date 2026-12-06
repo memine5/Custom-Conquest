@@ -870,6 +870,9 @@ function arCastle(at, A, cb) {
     if (ARN !== R) return;
     ring.setAttribute("stroke", nc);
     ring.setAttribute("fill", nc);
+    /* pulse around the castle's own centre, not the arena's top-left corner */
+    cg.style.transformBox = "fill-box";
+    cg.style.transformOrigin = "50% 50%";
     arAnim(cg, [{ transform: "scale(1)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], { duration: 600 });
     var fl = arEl("g", {}, R.fx);
     arEl("line", { x1: cx + 30, y1: cy - 30, x2: cx + 30, y2: cy - 90, stroke: "#d9c8a0", "stroke-width": 3 }, fl);

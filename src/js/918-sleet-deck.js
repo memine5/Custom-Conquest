@@ -1025,6 +1025,8 @@ function slHitFx(e) {
     if (el1.animate) el1.animate(kf, o);
   }
   var fl = e.t === "wall" ? mfx(g, "circle", { cx: x, cy: y, r: 16, fill: "#ffffff", opacity: 0 }) : mfx(g, "circle", { cx: x, cy: y, r: 28, fill: "#ffffff", opacity: 0 });
+  fl.style.transformBox = "fill-box";
+  fl.style.transformOrigin = "50% 50%";
   an(fl, [{ opacity: 0.85, transform: "scale(.5)" }, { opacity: 0, transform: "scale(1.4)" }], { duration: 500, easing: "ease-out" });
   var n = e.broke ? 16 : 8;
   for (var i = 0; i < n; i++) {
