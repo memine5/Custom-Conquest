@@ -91,7 +91,7 @@ clr();{const n=nb[0];C[n].owner=1;P({a:'sbspawn',def:'foot',o:1,n:1,at:n,as:1});
  const bt=w2.document.querySelectorAll('#l-seats .sc .dkbtn');ok(bt.length===8,'every seat card has a deck button ('+bt.length+')');
  ok(w2.document.querySelectorAll('#l-seats .dktiles').length===0,'the always-open deck tiles are gone');
  bt[0].click();const menu=w2.document.getElementById('dkpick');ok(menu&&!menu.hidden&&menu.querySelectorAll('.dkpo').length>=10,'clicking opens the deck menu');
- const opt=[...menu.querySelectorAll('.dkpo')].find(b=>/Seep/.test(b.textContent));opt.click();await new Promise(r=>setTimeout(r,100));
- ok(menu.hidden&&/Seep/.test(bt[0].textContent),'picking a deck closes the menu and shows it on the seat card ('+bt[0].textContent+')');
+ const opt=[...menu.querySelectorAll('.dkpo')].find(b=>/Salt/.test(b.textContent));opt.click();await new Promise(r=>setTimeout(r,100));
+ ok(menu.hidden&&/Salt/.test(bt[0].textContent),'picking a deck closes the menu and shows it on the seat card ('+bt[0].textContent+')');
  w2.close();}
 ok(errs.length===0,'no errors '+errs.join('|'));console.log('fails',fails);process.exit(fails?1:0)})();
