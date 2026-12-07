@@ -8,8 +8,8 @@
 var SLTC = "#5fb3b3";
 BDECKS.push([
   "sleet",
-  "Sleet",
-  "Ice, drowned cities and the deep: freeze the sea, wall the land in ice and drag the careless under.",
+  "Seep",
+  "Seeping sea, drowned cities and the deep: freeze the water, wall the land in ice and drag the careless under.",
   SLTC,
 ]);
 BC.sleet = [

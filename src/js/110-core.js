@@ -314,7 +314,8 @@ function elev0(x, y) {
   if (dl < 1) e -= 0.6 * (1 - dl);
   /* the continent map always has open sea along its edge, so every kingdom can reach the coast and use ships */
   var de = Math.min(x, W - x, y, H - y);
-  if (de < 75) e -= 3.2 * (1 - de / 75);
+  if (de < 72) e -= 6;
+  else if (de < 95) e -= 6 * (1 - (de - 72) / 23);
   return e;
 }
 function shade(h, f) {
