@@ -11,7 +11,7 @@ BC.stone = [
     1,
     "Any",
     "Master Builder",
-    "Lasting. In your Recruit phase you can pay 10g to build a Fortification, a Wall, a Shield or a Causeway. Building on a construction of yours restores it.",
+    "Lasting. In your Recruit phase you can pay 10g to build a Fortification, a Wall, a Shield or a Pontoon. Building on a construction of yours restores it.",
   ],
   [
     2,
@@ -159,7 +159,7 @@ function stCas(k) {
     return !u.dead && !u.cd && u.owner === k && isCastle(u);
   });
 }
-/* the spaces of your constructions besides Fortifications: a Wall's space, a Shield's centre, a Causeway */
+/* the spaces of your constructions besides Fortifications: a Wall's space, a Shield's centre, a Pontoon */
 function stBuilt(k) {
   var o = [],
     f = G && G.fx;
@@ -2667,7 +2667,7 @@ function stoneMapBurst(g, x, y, anim) {
       sbPontoon(g, (Bc[0] + C[0]) / 2, (Bc[1] + C[1]) / 2 + 40, 4900);
       return 7200;
     },
-    cap2: "A Master Builder raises a Fortification, a Wall, a Shield and a Causeway for 10g each.",
+    cap2: "A Master Builder raises a Fortification, a Wall, a Shield and a Pontoon for 10g each.",
   };
   PREVS["stone-demolish"] = {
     cells: ALL,

@@ -1,10 +1,10 @@
-/* ===== Master Builder: the Build bar in the Recruit phase (Fortification, Wall, Shield, Causeway) ===== */
+/* ===== Master Builder: the Build bar in the Recruit phase (Fortification, Wall, Shield, Pontoon) ===== */
 var BLD = { t: null };
 var BLDT = {
   fort: { n: "Fortification", i: "🏰", kind: "st_own", cid: "stone-build-fort" },
   wall: { n: "Wall", i: "🧱", kind: "sl_wt", cid: "stone-build-wall", fx: "sleet-ice-wall" },
   dome: { n: "Shield", i: "🛡️", kind: "sl_dom", cid: "stone-build-shield", fx: "sleet-snowglobe" },
-  cause: { n: "Causeway", i: "🌉", kind: "sl_sea", cid: "stone-build-pontoon", fx: "sleet-rime-of-r-lyeh" },
+  cause: { n: "Pontoon", i: "🌉", kind: "sl_sea", cid: "stone-build-pontoon", fx: "sleet-rime-of-r-lyeh" },
 };
 var BLDHELP = {
   fort: "A Fortification on a land space you control.",
@@ -184,7 +184,7 @@ function bldTipDef(t, cost) {
     d.hp = 15;
     d.kw.push({ n: "Shield", d: BLDHELP.dome + " It absorbs all non-combat hits from enemies, such as Storm surge and card effects, and does not block movement." });
   } else {
-    d.kw.push({ n: "Causeway", d: BLDHELP.cause + " It lasts 5 turns. Land units still on it when it ends drown." });
+    d.kw.push({ n: "Pontoon", d: BLDHELP.cause + " It lasts 5 turns. Land units still on it when it ends drown." });
   }
   return d;
 }

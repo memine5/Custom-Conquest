@@ -702,7 +702,7 @@ FX["sleet-rime-of-r-lyeh"] = function (k, p) {
     return G.turn <= e.u;
   });
   f.wsea.push({ cells: [n], o: k, u: G.turn + 4, kind: "ice", a: n, b: n });
-  log("❄️ " + F[k].name + " builds a Causeway over " + cells[n].name + " for 5 turns. Land units can cross it; those still on it when it ends will drown.");
+  log("❄️ " + F[k].name + " builds a Pontoon over " + cells[n].name + " for 5 turns. Land units can cross it; those still on it when it ends will drown.");
   return "";
 };
 FXSPEC["sleet-rime-of-r-lyeh"] = ["sl_sea"];
@@ -956,14 +956,14 @@ function slIceDraw(e) {
     if (fogged(n)) return;
     var c = cells[n],
       g = el("g", { class: "sleet-ice" }, tokG);
-    sbCauseway(g, n, false, last);
+    sbPontoonDraw(g, n, false, last);
     if (last) {
       var t = el("text", { x: c.p[0], y: c.p[1] + 5, "text-anchor": "middle", style: "font-size:16px" }, g);
       t.textContent = "⚠️";
     }
     var tt = el("title", {}, g);
     tt.textContent =
-      "Causeway (" + F[e.o].name + "): " + left + (left === 1 ? " turn" : " turns") + " left" +
+      "Pontoon (" + F[e.o].name + "): " + left + (left === 1 ? " turn" : " turns") + " left" +
       (last ? ". It ends after this turn: land units still on it will drown." : ".");
   });
 }
