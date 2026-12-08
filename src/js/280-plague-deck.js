@@ -680,6 +680,8 @@ function renderFx0() {
     sl_frz: "Frozen sea space",
     sl_fgz: "Enemy group",
     sl_trawl: "Draw",
+    sl_sgs: "Sea space you control",
+    sl_mon: "Empty land space for the trap",
     sm_adj: "Space to cover",
     sm_own: "Smoke space",
     sm_dst: "Leap to",

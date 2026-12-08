@@ -19,7 +19,7 @@ var CHANGELOG = [
     areas: [
       [
         "cards",
-        ["The Sleet deck is now called Salt.", "A sea space that nobody owns (or you or an ally own) and that touches your or an ally's land counts as an allied space for Shield, Wall and Wall of Fire."],
+        ["The Sleet deck is now called Salt.", "New Salt cards: Siren Song (an enemy group uses all its moves to get to a sea space you control), Delirium (an enemy group is neutral for 2 turns), Drowned Dominion (capture every empty sea space next to your allied land) and Sea Monster, a hidden trap that makes a Monster leap out of the sea and attack. Spreading Madness now lowers the dice of enemy units in one of your battles by one tier.", "A sea space that nobody owns (or you or an ally own) and that touches your or an ally's land counts as an allied space for Shield, Wall and Wall of Fire."],
       ],
       [
         "map",

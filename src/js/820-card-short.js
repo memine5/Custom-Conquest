@@ -5,6 +5,11 @@
 var CARDSHORT = {
   "nature-root-bridge": "Link 2 allied land spaces across 1 or 2 sea spaces for 3 turns. Units on it drown when it ends.",
   "sleet-tentacle-snare": "Place a hidden Trap and pick an adjacent space. Units that step on the trap are moved to it.",
+  "sleet-spreading-madness": "Pick one of your battles. Its enemy units roll one die tier lower for the rest of the battle (min d6).",
+  "sleet-siren-song": "Pick an enemy group and a sea space you control. The group uses all its moves to get there.",
+  "sleet-delirium": "Pick an enemy group. It is neutral for 2 turns. It cannot move and anyone can attack it.",
+  "sleet-drowned-dominion": "Capture empty sea next to your allied land spaces.",
+  "sleet-sea-monster": "Hidden Trap on a land space next to your sea. When triggered, a Monster leaps out and attacks.",
   "sleet-iceberg": "Place a hidden Trap on a sea space. When triggered, enemy units there are Frozen.",
   "nature-hunted": "Place a hidden Trap. The group that triggers it is Hunted: a dungeon guardian attacks it next Move phase.",
   "spark-wall-of-fire": "A wall of fire joins a space next to yours and one nearby. Units entering either take a 1d10 attack.",

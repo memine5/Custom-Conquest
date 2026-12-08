@@ -16,7 +16,7 @@ const rc=(ids,seat)=>w.RealmSim().computeReach(ids,seat||1);
 const idsOf=us=>{const m={};us.forEach(u=>m[u.id]=true);return m};
 // ---- deck data
 const cards=SP.LIB.cards;const sl=cards.filter(c=>c.deck==='sleet');
-ok(SP.LIB.decks.find(d=>d.id==='sleet').name==='Salt','the Sleet deck is called Salt');ok(sl.length===10,'10 unique Sleet cards ('+sl.length+')');ok(sl.reduce((a,c)=>a+(c.amount||1),0)===20,'20 Sleet cards in all');
+ok(SP.LIB.decks.find(d=>d.id==='sleet').name==='Salt','the Sleet deck is called Salt');ok(sl.length===14,'14 unique Sleet cards ('+sl.length+')');ok(sl.reduce((a,c)=>a+(c.amount||1),0)===20,'20 Sleet cards in all');
 const nat=cards.filter(c=>c.deck==='nature');ok(nat.reduce((a,c)=>a+(c.amount||1),0)===20,'Nature still has 20 cards ('+nat.reduce((a,c)=>a+(c.amount||1),0)+')');
 ok(!nat.some(c=>/gift-of-the-deep|tsunami/.test(c.id))&&nat.some(c=>c.id==='nature-hunted'&&c.amount===2)&&nat.some(c=>c.id==='nature-strangling-vines'),'Nature swap: Hunted x2 and Strangling Vines in, Gift of the Deep and Tsunami out');
 ok(sl.every(c=>SP.FX[c.id])&&SP.FX['nature-hunted']&&SP.FX['nature-strangling-vines'],'every Sleet card has an effect');
@@ -91,7 +91,7 @@ clr();{const pr=adjLand();if(pr){const [a,b]=pr;G().ph=2;C[a].owner=1;C[b].owner
 // ---- Gift of the Deep, Trawl, Madness, Vines, Tsunami
 clr();{const seas=C.map((c,n)=>n).filter(n=>C[n].sea);const mineSeas=seas.slice(0,3);mineSeas.forEach(n=>{spawn('warship',1,1,n)});const e=play('sleet-gift-of-the-deep',{},1);ok(e===''&&/gains [3-9]\d*g from [3-9]\d* sea spaces/.test(JSON.stringify(G().log||[])+w.document.body.textContent),'Gift of the Deep pays 1g for each sea space');}
 clr();{const C0=G().cards;C0.pile[1]=['greed-interest','momentum-sprint','fate-reroll'];const n0=C0.hand[1].length;const e=play('sleet-trawl',{sl_trawl:'ev'},1);ok(e==='','Trawl played '+e);ok(G().cards.hand[1].length>=n0+1,'Trawl draws Event cards');}
-clr();{const a=C.findIndex((c,n)=>land(n)&&empty(n)&&!C[n].cap);C[a].owner=1;spawn('foot',1,1,a);spawn('foot',2,1,a);G().battles=[{at:a,att:{},round:0,log:[],remote:{},assist:{},sides:[1,2]}];const e=play('sleet-spreading-madness',{sl_bat:a},1);ok(e===''&&mine(2,a).length===0,'Spreading Madness hits the enemy in the battle '+e);}
+clr();{const a=C.findIndex((c,n)=>land(n)&&empty(n)&&!C[n].cap);C[a].owner=1;spawn('foot',1,1,a);spawn('foot',2,1,a);G().battles=[{at:a,att:{},round:0,log:[],remote:{},assist:{},sides:[1,2]}];const e=play('sleet-spreading-madness',{sl_bat:a},1);ok(e===''&&G().battles[0].mad&&G().battles[0].mad[1],'Spreading Madness marks the battle '+e);}
 clr();{const ls=C.map((c,n)=>n).filter(n=>land(n)&&empty(n)&&!C[n].cap);const a=ls[0],a2=ls[1],a3=ls[2];spawn('foot',1,1,a);spawn('foot',2,1,a);spawn('foot',2,1,a2);spawn('foot',2,1,a3);C[a].owner=1;C[a2].owner=1;C[a3].owner=2;const e=play('nature-strangling-vines',{},1);ok(e===''&&mine(2,a).length===0&&mine(2,a2).length===0&&mine(2,a3).length===1&&mine(1,a).length===1,'Strangling Vines: 1 hit to the enemy units in every space you control, none elsewhere '+e);}
 // ---- Hunted: the guardian arrives at the next Move phase
 clr();{const pr=adjLand();if(pr){const [a,b]=pr;G().ph=2;C[a].owner=1;const e=play('nature-hunted',{tat:a},1);ok(e==='','Hunted placed '+e);const from=C[a].nb.find(n=>land(n)&&n!==a&&empty(n));

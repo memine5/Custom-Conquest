@@ -2152,6 +2152,7 @@ function rollSet(b, us) {
   us.forEach(function (u) {
     if (u.dice) {
       u.dice.forEach(function (f) {
+        f = madTier(b, u, f);
         var r = rw(u, f),
           v = r + (kw(u, "training") ? 1 : 0);
         out.push({ u: u, r: r, v: v, hit: v >= RULES.hit, o: u.owner, fc: f });
@@ -2170,6 +2171,7 @@ function rollSet(b, us) {
       n = 1;
       f = 8;
     }
+    f = madTier(b, u, f);
     if (kw(u, "rampage") && b.att[u.owner] && b.round === 0) n++;
     if (kw(u, "stampede") && b.round === 0) n += 2;
     if (pen[u.owner] === undefined) pen[u.owner] = maelPen(b, u.owner) ? 1 : 0;

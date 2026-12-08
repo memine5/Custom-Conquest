@@ -302,7 +302,7 @@ function sleetMapBurst(g, x, y, anim) {
       hit(g, [C[0] + 12, C[1] + 6], 1600);
       return 3400;
     },
-    cap2: "Madness seeps up from the deep and hits the enemies in your battle twice.",
+    cap2: "Madness seeps up from the deep and the enemies in your battle roll one die tier lower.",
   });
 })();
 window.RealmSleetFx2 = { sleetMapBurst: sleetMapBurst, PREVS: PREVS, pvTok: pvTok };
