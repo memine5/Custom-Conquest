@@ -956,14 +956,9 @@ function slIceDraw(e) {
     if (fogged(n)) return;
     var c = cells[n],
       g = el("g", { class: "sleet-ice" }, tokG);
-    [-12, 0, 12].forEach(function (dx) {
-      el("rect", { x: c.p[0] + dx - 2, y: c.p[1] + 2, width: 4, height: 13, rx: 1, fill: "#7a5a34", stroke: "#2a1c0e", "stroke-width": 0.5 }, g);
-    });
-    [-10, 10].forEach(function (dx, i) {
-      el("rect", { x: c.p[0] + dx - 11, y: c.p[1] - 5, width: 22, height: 7, rx: 1, fill: last ? "#c46a55" : i ? "#8d8577" : "#9c9384", stroke: last ? "#d94b3a" : "#4a4338", "stroke-width": last ? 1.6 : 0.8 }, g);
-    });
+    sbCauseway(g, n, false, last);
     if (last) {
-      var t = el("text", { x: c.p[0], y: c.p[1] - 10, "text-anchor": "middle", style: "font-size:14px" }, g);
+      var t = el("text", { x: c.p[0], y: c.p[1] + 5, "text-anchor": "middle", style: "font-size:16px" }, g);
       t.textContent = "⚠️";
     }
     var tt = el("title", {}, g);

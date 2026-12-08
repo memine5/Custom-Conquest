@@ -24,7 +24,7 @@ var CHANGELOG = [
       [
         "map",
         [
-          "Stone builds have their own look: Fortifications are stacked blocks, Walls are laid stone by stone along the border, a Shield is a stone-plated dome with a crest (cracks as it loses HP), and a Causeway is stone slabs on timber piles. Master Builder and Demolish have new map effects and Codex previews to match.",
+          "Stone builds have their own look: Fortifications are stacked blocks, Walls are laid stone by stone along the border, a Shield is a stone-plated dome with a crest (cracks as it loses HP), and a Causeway is a stone floor filling the whole sea space with timber posts round its edge, seen from above. Master Builder and Demolish have new map effects and Codex previews to match.",
         ],
       ],
       [

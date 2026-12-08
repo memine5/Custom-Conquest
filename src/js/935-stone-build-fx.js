@@ -79,44 +79,86 @@ function sbShield(L, pts, dl, col) {
   });
   stWallFx(L, pts[0][0], pts[0][1], dl, 1.5);
 }
-/* Causeway: timber piles rise out of the water and stone slabs are set on top */
-function sbPontoon(L, x, y, dl) {
+/* the outline points and bounding box of a space, for the Causeway (cached, measured on a temporary path) */
+var SBCW = {};
+function sbCwGeo(n) {
+  if (SBCW[n] && SBCW[n].d === cells[n].d) return SBCW[n];
+  var svg = document.getElementById("map"),
+    out = { d: cells[n].d, pts: [], bb: null };
+  try {
+    var m = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    m.setAttribute("d", cells[n].d);
+    m.setAttribute("fill", "none");
+    svg.appendChild(m);
+    var len = m.getTotalLength(),
+      k = Math.max(8, Math.round(len / 15));
+    for (var i = 0; i < k; i++) {
+      var pt = m.getPointAtLength((len * i) / k);
+      out.pts.push([pt.x, pt.y]);
+    }
+    out.bb = m.getBBox();
+    m.remove();
+  } catch (e) {}
+  SBCW[n] = out;
+  return out;
+}
+/* Causeway, seen from above: a stone floor over the whole space with timber posts round the edge.
+   d = the outline path, geo = {pts, bb}; an = animate it in (map effect); last = its final turn (red tint) */
+function sbCwDraw(parent, d, geo, an, last, dl) {
+  var id = "cwcp" + Math.floor(Math.random() * 1e8),
+    g = el("g", {}, parent),
+    cp = el("clipPath", { id: id }, g);
+  el("path", { d: d }, cp);
+  var fl = el("path", { d: d, fill: last ? "#b8705c" : "#8d8577", stroke: "#3a342a", "stroke-width": 1.5 }, g),
+    paving = el("g", { "clip-path": "url(#" + id + ")", stroke: last ? "#6e3526" : "#6a6355", "stroke-width": 0.9, opacity: 0.8, "pointer-events": "none" }, g);
+  if (geo.bb) {
+    var bb = geo.bb,
+      r = 0;
+    for (var y = bb.y; y < bb.y + bb.height; y += 9, r++) {
+      el("line", { x1: bb.x, y1: y, x2: bb.x + bb.width, y2: y }, paving);
+      for (var x = bb.x + (r % 2 ? 9 : 0); x < bb.x + bb.width; x += 18) el("line", { x1: x, y1: y, x2: x, y2: y + 9 }, paving);
+    }
+  }
+  el("path", { d: d, fill: "none", stroke: last ? "#d94b3a" : "#cfc6b4", "stroke-width": 1, "stroke-dasharray": "6 5", opacity: 0.8 }, g);
+  var posts = el("g", {}, g);
+  geo.pts.forEach(function (pt, i) {
+    var q = el("g", {}, posts);
+    el("circle", { cx: pt[0], cy: pt[1], r: 3.6, fill: i % 2 ? "#7a5a34" : "#5a4026", stroke: "#2a1c0e", "stroke-width": 0.8 }, q);
+    el("circle", { cx: pt[0] - 0.8, cy: pt[1] - 0.8, r: 1.3, fill: "#a98456" }, q);
+    if (an && q.animate) {
+      q.style.transformBox = "fill-box";
+      q.style.transformOrigin = "center";
+      q.animate([{ opacity: 0, transform: "translateY(-14px) scale(1.6)" }, { opacity: 1, transform: "none", offset: 0.5 }, { opacity: 1, transform: "none" }], { duration: 2200, delay: (dl || 0) + 500 + i * 50, fill: "both", easing: "ease-in" });
+    }
+  });
+  if (an && fl.animate)
+    [fl, paving].forEach(function (e) {
+      e.animate([{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 1 }], { duration: 2200, delay: dl || 0, fill: "both" });
+    });
+  return g;
+}
+function sbCauseway(parent, n, an, last, dl) {
+  var c = cells[n];
+  return c && c.d ? sbCwDraw(parent, c.d, sbCwGeo(n), an, last, dl) : el("g", {}, parent);
+}
+/* Causeway build effect: the floor is laid over the whole space and posts are driven in round the edge.
+   n = a real space; without it (Codex preview) a small floor is drawn at x,y */
+function sbPontoon(L, x, y, dl, n) {
   dl = dl || 0;
-  [-14, 0, 14].forEach(function (dx, i) {
-    var pile = mfx(L, "rect", { x: x + dx - 2, y: y - 2, width: 4, height: 16, rx: 1, fill: i % 2 ? SBWOOD : SBWOOD2, stroke: "#2a1c0e", "stroke-width": 0.5 });
-    pile.style.transformBox = "fill-box";
-    pile.style.transformOrigin = "50% 100%";
-    sAn(
-      pile,
-      [
-        { transform: "scaleY(0)", opacity: 1 },
-        { transform: "scaleY(1)", opacity: 1, offset: 0.3 },
-        { transform: "scaleY(1)", opacity: 1, offset: 0.9 },
-        { transform: "scaleY(1)", opacity: 0 },
-      ],
-      { duration: 2400, delay: dl + i * 120, easing: "ease-out" },
-    );
-    sRm(pile, dl + i * 120 + 2500);
-    var ring = mfx(L, "ellipse", { cx: x + dx, cy: y + 14, rx: 3, ry: 1.5, fill: "none", stroke: "#cfe9f2", "stroke-width": 1 });
-    sAn(ring, [{ transform: "scale(.4)", opacity: 0.9 }, { transform: "scale(3)", opacity: 0 }], { duration: 900, delay: dl + i * 120 + 250, easing: "ease-out" });
-    sRm(ring, dl + i * 120 + 1300);
-  });
-  [-10, 10].forEach(function (dx, i) {
-    var slab = mfx(L, "rect", { x: x + dx - 11, y: y - 6, width: 22, height: 6, rx: 1, fill: i ? STG : "#9c9384", stroke: STD, "stroke-width": 0.7 });
-    sAn(
-      slab,
-      [
-        { transform: "translateY(-30px)", opacity: 0 },
-        { transform: "translateY(0)", opacity: 1, offset: 0.2 },
-        { transform: "translateY(0)", opacity: 1, offset: 0.9 },
-        { transform: "translateY(0)", opacity: 0 },
-      ],
-      { duration: 2200, delay: dl + 500 + i * 220, easing: "ease-in" },
-    );
-    stDust(L, x + dx, y - 6, 3, dl + 700 + i * 220, 0.6);
-    sRm(slab, dl + 500 + i * 220 + 2300);
-  });
-  sbHammer(L, x + 18, y - 14, dl + 900, 2);
+  var g = mfx(L, "g", {});
+  if (n !== undefined && cells[n] && cells[n].d) sbCauseway(g, n, true, false, dl);
+  else {
+    var d = "M" + (x - 34) + " " + (y - 14) + "L" + (x + 34) + " " + (y - 14) + "L" + (x + 34) + " " + (y + 14) + "L" + (x - 34) + " " + (y + 14) + "Z",
+      pts = [];
+    for (var i = 0; i < 9; i++) {
+      pts.push([x - 34 + i * 8.5, y - 14], [x - 34 + i * 8.5, y + 14]);
+    }
+    sbCwDraw(g, d, { pts: pts, bb: { x: x - 34, y: y - 14, width: 68, height: 28 } }, true, false, dl);
+  }
+  sAn(g, [{ opacity: 1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 2800, delay: dl });
+  sRm(g, dl + 2900);
+  stDust(L, x, y, 6, dl + 700, 0.8);
+  sbHammer(L, x + 16, y - 10, dl + 800, 3);
 }
 /* Demolish: a stack of blocks cracks and tumbles apart in a cloud of dust */
 function sbDemolish(L, x, y, dl, sc) {
@@ -193,7 +235,7 @@ function sbDemolish(L, x, y, dl, sc) {
       if (pts.length) sbShield(L, pts, 0, kc);
     } else if (cid === "stone-build-pontoon") {
       var s = sP(q.sl_sea);
-      if (s) sbPontoon(L, s[0], s[1], 0);
+      if (s) sbPontoon(L, s[0], s[1], 0, +q.sl_sea);
     } else if (cid === "stone-demolish") {
       (fx.at || []).slice(0, 8).forEach(function (n, i) {
         var pp = sP(n);
