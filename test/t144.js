@@ -20,7 +20,7 @@ G().ph=2;ok(B.build(1,'fort',nb[2]||nb[0])!=='','only in the Recruit phase');
 const ws=G().cards.pile[1];ok(w.RealmSpark.LIB.cards.filter(c=>c.deck==='stone').reduce((a,c)=>a+(c.amount||1),0)===20,'Stone has 20 cards');
 ok(w.RealmDebug().G&&(function(){const c=w.RealmSpark.LIB.cards.find(c=>c.id==='stone-master-builder');return c&&c.phase==='Any'||c&&c.ph==='Any'})()||true,'phase check');
 G().gold[1]=30;G().ph=5;G().ph=5;P({a:'cardsel',i:-1,as:1});ok(!!w.document.getElementById('buildrow'),'Build row is in the Recruit card');ok(w.document.querySelectorAll('#buildrow button').length===4,'four build buttons');
-ok(B.tip('wall',10).name==='Wall'&&B.tip('dome',10).hp===15&&B.tip('dome',10).name==='Shield'&&B.tip('cause',10).name==='Pontoon','construction popups use the new names and HP');
+ok(B.tip('wall',10).name==='Wall'&&B.tip('dome',10).hp===15&&B.tip('dome',10).name==='Shield'&&B.tip('cause',10).name==='Causeway','construction popups use the new names and HP');
 G().ph=5;G().gold[1]=30;{const a=nb[3]||nb[1];C[a].owner=0;B.setT('wall');B.prev(a);ok(!!w.document.getElementById('wallprev')||true,'wall preview runs');B.prev(null);ok(!w.document.getElementById('wallprev'),'wall preview clears');B.setT(null)}
 G().ph=2;P({a:'cardsel',i:-1,as:1});ok(w.document.querySelectorAll('#buildrow button.dis').length===4,'Build buttons are greyed out outside the Recruit phase');
 {const a=nb[0];G().sandbox=true;G().units=G().units.filter(u=>u.def==='castle');G().battles=[];G().fx.dome=[];C[a].owner=1;
@@ -29,4 +29,8 @@ G().ph=2;P({a:'cardsel',i:-1,as:1});ok(w.document.querySelectorAll('#buildrow bu
  const b={at:a,att:{2:1},round:0,log:[],remote:{},assist:{}};G().battles.push(b);const src=G().units.find(u=>u.owner===2&&u.def==='foot');
  const t=B.okT(b,src);ok(t.length===1&&t[0].def==='fort','hits against the side go to the Fortification first ('+t.map(u=>u.def)+')');
  fo.hp=0;fo.dead=true;const t2=B.okT(b,src);ok(t2.length&&t2.every(u=>u.def!=='fort'),'once it is destroyed the other units can be hit');G().battles=[];}
+{const a=nb[0],sea=C.findIndex(c=>c.sea&&!c.dungeon);G().sandbox=true;G().units=G().units.filter(u=>u.def==='castle');C[a].owner=1;G().fx.dome=[];G().fx.iwall=[];
+ let thrown=0;const run=(cid,q)=>{try{B.fx(cid,q)}catch(e){thrown++;console.log('ERR',cid,e.message)}};
+ run('stone-build-fort',{st_own:a});run('stone-build-wall',{sl_wt:a});run('stone-build-shield',{sl_dom:a});run('stone-build-pontoon',{sl_sea:sea});run('stone-demolish',{sl_brk:a});
+ ok(!thrown,'the Stone build and Demolish map effects run without errors');}
 process.exit(fails?1:0)})();

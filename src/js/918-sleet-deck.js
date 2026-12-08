@@ -702,7 +702,7 @@ FX["sleet-rime-of-r-lyeh"] = function (k, p) {
     return G.turn <= e.u;
   });
   f.wsea.push({ cells: [n], o: k, u: G.turn + 4, kind: "ice", a: n, b: n });
-  log("❄️ " + F[k].name + " builds a Pontoon over " + cells[n].name + " for 5 turns. Land units can cross it; those still on it when it ends will drown.");
+  log("❄️ " + F[k].name + " builds a Causeway over " + cells[n].name + " for 5 turns. Land units can cross it; those still on it when it ends will drown.");
   return "";
 };
 FXSPEC["sleet-rime-of-r-lyeh"] = ["sl_sea"];
@@ -956,13 +956,20 @@ function slIceDraw(e) {
     if (fogged(n)) return;
     var c = cells[n],
       g = el("g", { class: "sleet-ice" }, tokG);
-    el("circle", { cx: c.p[0], cy: c.p[1], r: 26, fill: last ? "#d94b3a" : "#bfe9f2", opacity: 0.45, stroke: "#e8fbff", "stroke-width": 2 }, g);
-    var t = el("text", { x: c.p[0], y: c.p[1] + 6, "text-anchor": "middle", style: "font-size:17px" }, g);
-    t.textContent = last ? "⚠️" : "❄️";
+    [-12, 0, 12].forEach(function (dx) {
+      el("rect", { x: c.p[0] + dx - 2, y: c.p[1] + 2, width: 4, height: 13, rx: 1, fill: "#7a5a34", stroke: "#2a1c0e", "stroke-width": 0.5 }, g);
+    });
+    [-10, 10].forEach(function (dx, i) {
+      el("rect", { x: c.p[0] + dx - 11, y: c.p[1] - 5, width: 22, height: 7, rx: 1, fill: last ? "#c46a55" : i ? "#8d8577" : "#9c9384", stroke: last ? "#d94b3a" : "#4a4338", "stroke-width": last ? 1.6 : 0.8 }, g);
+    });
+    if (last) {
+      var t = el("text", { x: c.p[0], y: c.p[1] - 10, "text-anchor": "middle", style: "font-size:14px" }, g);
+      t.textContent = "⚠️";
+    }
     var tt = el("title", {}, g);
     tt.textContent =
-      "Pontoon (" + F[e.o].name + "): " + left + (left === 1 ? " turn" : " turns") + " left" +
-      (last ? ". It melts after this turn: land units still on it will drown." : ".");
+      "Causeway (" + F[e.o].name + "): " + left + (left === 1 ? " turn" : " turns") + " left" +
+      (last ? ". It ends after this turn: land units still on it will drown." : ".");
   });
 }
 (function () {
@@ -983,21 +990,22 @@ function slIceDraw(e) {
           var e = slEdge(w.a, x);
           if (!first) first = e[Math.floor(e.length / 2)];
           [
-            [F[w.o].c, 10],
-            ["#bfe9f2", 6],
+            [F[w.o].c, 11],
+            ["#8d8577", 7],
+            ["#cfc6b4", 3, "7 3"],
           ].forEach(function (st) {
             var dd = e
               .map(function (sg) {
                 return "M" + sg[0][0].toFixed(1) + " " + sg[0][1].toFixed(1) + "L" + sg[1][0].toFixed(1) + " " + sg[1][1].toFixed(1);
               })
               .join("");
-            el("path", { d: dd, fill: "none", stroke: st[0], "stroke-width": st[1], "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.95 }, g);
+            el("path", { d: dd, fill: "none", stroke: st[0], "stroke-width": st[1], "stroke-linecap": st[2] ? "butt" : "round", "stroke-linejoin": "round", "stroke-dasharray": st[2] || "", opacity: 0.95 }, g);
           });
         });
         var mx = (first[0][0] + first[1][0]) / 2,
           my = (first[0][1] + first[1][1]) / 2,
-          t = el("text", { x: mx, y: my + 4, "text-anchor": "middle", style: "font-size:10px;font-weight:800;fill:#0d3a4a;paint-order:stroke;stroke:#e8fbff;stroke-width:3px" }, g);
-        t.textContent = w.hp;
+          t = el("text", { x: mx, y: my + 4, "text-anchor": "middle", style: "font-size:10px;font-weight:800;fill:#2a2216;paint-order:stroke;stroke:#e8dfc8;stroke-width:3px" }, g);
+        t.textContent = "🧱 " + w.hp;
         var tt = el("title", {}, g);
         tt.textContent = "Wall (" + F[w.o].name + ", " + w.hp + " HP): non-flying enemy units attack it to cross its borders.";
       });
@@ -1007,10 +1015,13 @@ function slIceDraw(e) {
           g = el("g", { class: "sleet-dome" }, tokG);
         d.cells.forEach(function (n) {
           if (fogged(n) || !cells[n].d) return;
-          el("path", { d: cells[n].d, fill: "#bfe9f2", opacity: 0.32, stroke: F[d.o].c, "stroke-width": 3, "stroke-linejoin": "round", "pointer-events": "none" }, g);
+          el("path", { d: cells[n].d, fill: "#8d8577", opacity: 0.3, stroke: F[d.o].c, "stroke-width": 3, "stroke-linejoin": "round", "pointer-events": "none" }, g);
+          el("path", { d: stShieldP(cells[n].p[0], cells[n].p[1] + 14, 1.1), fill: n === d.c ? "#9c9384" : "none", stroke: "#4a4338", "stroke-width": 1.2, opacity: n === d.c ? 0.85 : 0.35, "pointer-events": "none" }, g);
         });
-        var t = el("text", { x: c[0], y: c[1] - 30, "text-anchor": "middle", style: "font-size:11px;font-weight:800;fill:#0d3a4a;paint-order:stroke;stroke:#e8fbff;stroke-width:3px" }, g);
+        var t = el("text", { x: c[0], y: c[1] - 30, "text-anchor": "middle", style: "font-size:11px;font-weight:800;fill:#2a2216;paint-order:stroke;stroke:#e8dfc8;stroke-width:3px" }, g);
         t.textContent = "🛡️ " + d.hp;
+        if (d.hp <= 7)
+          el("path", { d: "M" + (c[0] - 6) + " " + (c[1] + 6) + "l5 -6 l-3 -5 l6 -6", fill: "none", stroke: "#2a2216", "stroke-width": 1.4, "pointer-events": "none" }, g);
         var tt = el("title", {}, g);
         tt.textContent = "Shield (" + F[d.o].name + ", " + d.hp + " HP): it absorbs damaging card effects in its space and the spaces next to it.";
       });

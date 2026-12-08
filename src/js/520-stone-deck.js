@@ -11,7 +11,7 @@ BC.stone = [
     1,
     "Any",
     "Master Builder",
-    "Lasting. In your Recruit phase you can pay 10g to build a Fortification, a Wall, a Shield or a Pontoon. Building on a construction of yours restores it.",
+    "Lasting. In your Recruit phase you can pay 10g to build a Fortification, a Wall, a Shield or a Causeway. Building on a construction of yours restores it.",
   ],
   [
     2,
@@ -159,7 +159,7 @@ function stCas(k) {
     return !u.dead && !u.cd && u.owner === k && isCastle(u);
   });
 }
-/* the spaces of your constructions besides Fortifications: a Wall's space, a Shield's centre, a Pontoon */
+/* the spaces of your constructions besides Fortifications: a Wall's space, a Shield's centre, a Causeway */
 function stBuilt(k) {
   var o = [],
     f = G && G.fx;
@@ -2658,13 +2658,27 @@ function stoneMapBurst(g, x, y, anim) {
     cap: "A",
     toks: {},
     run: function (S) {
-      var g = pvG(S);
-      magicCircle(g, Bc[0], Bc[1] + 12, 15, 0, 2200, STONEC, 1);
-      stBlocks(g, Bc[0], Bc[1] + 12, 150, 1.2, B);
-      pop(tk(S, [Bc[0], Bc[1] + 8], "🧱", "", B, 1), 1500);
-      return 3000;
+      var g = pvG(S),
+        mx = (A[0] + Bc[0]) / 2,
+        my = (A[1] + Bc[1]) / 2;
+      sbFort(g, Bc[0], Bc[1] + 12, 100, 1.2, B);
+      sbWallLine(g, [mx - 6, my - 14], [mx + 6, my + 22], 1700, B);
+      sbShield(g, [[C[0], C[1] + 6]], 3300, B);
+      sbPontoon(g, (Bc[0] + C[0]) / 2, (Bc[1] + C[1]) / 2 + 40, 4900);
+      return 7200;
     },
-    cap2: "A Master Builder raises constructions for 10g each.",
+    cap2: "A Master Builder raises a Fortification, a Wall, a Shield and a Causeway for 10g each.",
+  };
+  PREVS["stone-demolish"] = {
+    cells: ALL,
+    cap: "A",
+    toks: {},
+    run: function (S) {
+      var g = pvG(S);
+      sbDemolish(g, Bc[0], Bc[1] + 14, 300, 1.3);
+      return 2800;
+    },
+    cap2: "One of your Walls or Shields crumbles and hits the enemy groups around it.",
   };
   PREVS["stone-stone-roads"] = {
     cells: { A: B, B: "#2a5a7a", C: B },
