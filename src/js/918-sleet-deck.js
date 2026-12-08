@@ -958,7 +958,7 @@ function slIceDraw(e) {
       g = el("g", { class: "sleet-ice" }, tokG);
     sbPontoonDraw(g, n, false, last);
     if (last) {
-      var t = el("text", { x: c.p[0], y: c.p[1] + 5, "text-anchor": "middle", style: "font-size:16px" }, g);
+      var t = el("text", { x: c.p[0], y: c.p[1] - 14, "text-anchor": "middle", style: "font-size:15px" }, g);
       t.textContent = "⚠️";
     }
     var tt = el("title", {}, g);

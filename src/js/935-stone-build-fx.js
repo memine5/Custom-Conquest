@@ -79,87 +79,69 @@ function sbShield(L, pts, dl, col) {
   });
   stWallFx(L, pts[0][0], pts[0][1], dl, 1.5);
 }
-/* the outline points and bounding box of a space, for the Pontoon (cached, measured on a temporary path) */
-var SBCW = {};
-function sbCwGeo(n) {
-  if (SBCW[n] && SBCW[n].d === cells[n].d) return SBCW[n];
-  var svg = document.getElementById("map"),
-    out = { d: cells[n].d, pts: [], bb: null };
-  try {
-    var m = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    m.setAttribute("d", cells[n].d);
-    m.setAttribute("fill", "none");
-    svg.appendChild(m);
-    var len = m.getTotalLength(),
-      k = Math.max(8, Math.round(len / 15));
-    for (var i = 0; i < k; i++) {
-      var pt = m.getPointAtLength((len * i) / k);
-      out.pts.push([pt.x, pt.y]);
-    }
-    out.bb = m.getBBox();
-    m.remove();
-  } catch (e) {}
-  SBCW[n] = out;
-  return out;
-}
-/* Pontoon, seen from above: a plank deck over the whole space, floats along its edge.
-   d = the outline path, geo = {pts, bb}; an = animate it in (map effect); last = its final turn (red tint) */
-function sbCwDraw(parent, d, geo, an, last, dl) {
-  var id = "cwcp" + Math.floor(Math.random() * 1e8),
-    g = el("g", {}, parent),
-    cp = el("clipPath", { id: id }, g);
-  el("path", { d: d }, cp);
-  var fl = el("path", { d: d, fill: last ? "#a85c48" : "#9a7a4a", stroke: "#3a2a14", "stroke-width": 1.5 }, g),
-    planks = el("g", { "clip-path": "url(#" + id + ")", "pointer-events": "none" }, g);
-  if (geo.bb) {
-    var bb = geo.bb,
-      r = 0;
-    for (var x = bb.x; x < bb.x + bb.width; x += 7, r++) {
-      el("rect", { x: x, y: bb.y, width: 6.2, height: bb.height, fill: r % 2 ? (last ? "#b86a54" : "#b0905c") : last ? "#9a4f3c" : "#8c6c3e", opacity: 0.9 }, planks);
-      for (var y = bb.y + (r % 3) * 9; y < bb.y + bb.height; y += 27) el("line", { x1: x, y1: y, x2: x + 6.2, y2: y, stroke: "#4a3418", "stroke-width": 0.8 }, planks);
-    }
-  }
-  el("path", { d: d, fill: "none", stroke: last ? "#d94b3a" : "#e8d6a8", "stroke-width": 1, "stroke-dasharray": "5 4", opacity: 0.8 }, g);
-  var fl2 = el("g", {}, g);
-  geo.pts.forEach(function (pt, i) {
-    var q = el("g", {}, fl2);
-    el("ellipse", { cx: pt[0], cy: pt[1] + 1.5, rx: 6, ry: 3, fill: "none", stroke: "#cfe9f2", "stroke-width": 0.8, opacity: 0.8 }, q);
-    el("ellipse", { cx: pt[0], cy: pt[1], rx: 4.6, ry: 3, fill: i % 2 ? "#d8c9a6" : "#c4b48e", stroke: "#3a2a14", "stroke-width": 0.9 }, q);
-    el("line", { x1: pt[0] - 3, y1: pt[1], x2: pt[0] + 3, y2: pt[1], stroke: "#6a5836", "stroke-width": 0.8 }, q);
-    if (an && q.animate) {
-      q.style.transformBox = "fill-box";
-      q.style.transformOrigin = "center";
-      q.animate([{ opacity: 0, transform: "translateY(10px) scale(.4)" }, { opacity: 1, transform: "none", offset: 0.5 }, { opacity: 1, transform: "none" }], { duration: 2200, delay: (dl || 0) + 500 + i * 50, fill: "both", easing: "ease-out" });
-    }
+/* a pontoon seen from above: a small plank deck with floats at its corners (an icon) */
+function sbPontoonIcon(g, x, y, last, an, dl) {
+  var q = el("g", {}, g),
+    plank = last ? "#a85c48" : "#9a7a4a";
+  [[-12, -8], [12, -8], [-12, 8], [12, 8]].forEach(function (o) {
+    el("ellipse", { cx: x + o[0], cy: y + o[1], rx: 5.5, ry: 3.4, fill: "#d8c9a6", stroke: "#3a2a14", "stroke-width": 0.9 }, q);
+    el("ellipse", { cx: x + o[0], cy: y + o[1] + 1.6, rx: 7.5, ry: 3.6, fill: "none", stroke: "#cfe9f2", "stroke-width": 0.8, opacity: 0.8 }, q);
   });
-  if (an && fl.animate)
-    [fl, planks].forEach(function (e) {
-      e.animate([{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 1 }], { duration: 2200, delay: dl || 0, fill: "both" });
-    });
+  el("rect", { x: x - 15, y: y - 9, width: 30, height: 18, rx: 1.5, fill: plank, stroke: "#3a2a14", "stroke-width": 1.2 }, q);
+  for (var i = 1; i < 5; i++) el("line", { x1: x - 15 + i * 6, y1: y - 9, x2: x - 15 + i * 6, y2: y + 9, stroke: "#4a3418", "stroke-width": 0.9 }, q);
+  if (last) el("rect", { x: x - 15, y: y - 9, width: 30, height: 18, rx: 1.5, fill: "none", stroke: "#d94b3a", "stroke-width": 1.6 }, q);
+  if (an && q.animate) {
+    q.style.transformBox = "fill-box";
+    q.style.transformOrigin = "center";
+    q.animate([{ opacity: 0, transform: "translateY(10px) scale(.4)" }, { opacity: 1, transform: "none", offset: 0.5 }, { opacity: 1, transform: "none" }], { duration: 2000, delay: dl || 0, fill: "both", easing: "ease-out" });
+  }
+  return q;
+}
+/* a plank bridge strip from a to b */
+function sbBridge(g, a, b, last, an, dl) {
+  var d = "M" + a[0].toFixed(1) + " " + a[1].toFixed(1) + "L" + b[0].toFixed(1) + " " + b[1].toFixed(1),
+    q = el("g", { "pointer-events": "none" }, g);
+  el("path", { d: d, fill: "none", stroke: "#3a2a14", "stroke-width": 10, "stroke-linecap": "butt" }, q);
+  el("path", { d: d, fill: "none", stroke: last ? "#a85c48" : "#9a7a4a", "stroke-width": 7.5, "stroke-linecap": "butt" }, q);
+  el("path", { d: d, fill: "none", stroke: "#4a3418", "stroke-width": 7.5, "stroke-dasharray": "0.9 4.6", "stroke-linecap": "butt" }, q);
+  if (an && q.animate) q.animate([{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 1 }], { duration: 1800, delay: (dl || 0) + 500, fill: "both" });
+  return q;
+}
+/* is this sea space part of an active Pontoon */
+function sbIsPontoon(n) {
+  return wsEntries().some(function (e) {
+    return e.kind === "ice" && G.turn <= e.u && e.cells.indexOf(n) >= 0;
+  });
+}
+/* a Pontoon in the middle of its space, with bridges to the land spaces and the Pontoons next to it */
+function sbPontoonDraw(parent, n, an, last, dl) {
+  var c = cells[n],
+    g = el("g", {}, parent);
+  if (!c) return g;
+  var p = c.p;
+  c.nb.forEach(function (w) {
+    var cw = cells[w];
+    if (!cw || cw.dungeon || fogged(w)) return;
+    if (!cw.sea) sbBridge(g, p, [p[0] + (cw.p[0] - p[0]) * 0.55, p[1] + (cw.p[1] - p[1]) * 0.55], last, an, dl);
+    else if (sbIsPontoon(w)) sbBridge(g, p, [(p[0] + cw.p[0]) / 2, (p[1] + cw.p[1]) / 2], last, an, dl);
+  });
+  sbPontoonIcon(g, p[0], p[1], last, an, dl);
   return g;
 }
-function sbPontoonDraw(parent, n, an, last, dl) {
-  var c = cells[n];
-  return c && c.d ? sbCwDraw(parent, c.d, sbCwGeo(n), an, last, dl) : el("g", {}, parent);
-}
-/* Pontoon build effect: the deck is laid over the whole space and floats bob up round the edge.
-   n = a real space; without it (Codex preview) a small floor is drawn at x,y */
+/* Pontoon build effect: the pontoon floats up and the bridges are laid; without a real space (Codex preview) a small one is drawn at x,y */
 function sbPontoon(L, x, y, dl, n) {
   dl = dl || 0;
   var g = mfx(L, "g", {});
-  if (n !== undefined && cells[n] && cells[n].d) sbPontoonDraw(g, n, true, false, dl);
+  if (n !== undefined && cells[n]) sbPontoonDraw(g, n, true, false, dl);
   else {
-    var d = "M" + (x - 34) + " " + (y - 14) + "L" + (x + 34) + " " + (y - 14) + "L" + (x + 34) + " " + (y + 14) + "L" + (x - 34) + " " + (y + 14) + "Z",
-      pts = [];
-    for (var i = 0; i < 9; i++) {
-      pts.push([x - 34 + i * 8.5, y - 14], [x - 34 + i * 8.5, y + 14]);
-    }
-    sbCwDraw(g, d, { pts: pts, bb: { x: x - 34, y: y - 14, width: 68, height: 28 } }, true, false, dl);
+    sbBridge(g, [x - 46, y], [x, y], false, true, dl);
+    sbBridge(g, [x, y], [x + 46, y], false, true, dl);
+    sbPontoonIcon(g, x, y, false, true, dl);
   }
   sAn(g, [{ opacity: 1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 2800, delay: dl });
   sRm(g, dl + 2900);
   stDust(L, x, y, 6, dl + 700, 0.8);
-  sbHammer(L, x + 16, y - 10, dl + 800, 3);
+  sbHammer(L, x + 18, y - 12, dl + 800, 3);
 }
 /* Demolish: a stack of blocks cracks and tumbles apart in a cloud of dust */
 function sbDemolish(L, x, y, dl, sc) {

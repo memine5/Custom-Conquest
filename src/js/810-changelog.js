@@ -24,7 +24,7 @@ var CHANGELOG = [
       [
         "map",
         [
-          "Stone builds have their own look: Fortifications are stacked blocks, Walls are laid stone by stone along the border, a Shield is a stone-plated dome with a crest (cracks as it loses HP), and a Pontoon is a plank deck filling the whole sea space with floats along its edge, seen from above. Master Builder and Demolish have new map effects and Codex previews to match.",
+          "Stone builds have their own look: Fortifications are stacked blocks, Walls are laid stone by stone along the border, a Shield is a stone-plated dome with a crest (cracks as it loses HP), and a Pontoon is a small plank deck on floats in the middle of its sea space, with plank bridges to the land spaces and Pontoons next to it. Master Builder and Demolish have new map effects and Codex previews to match.",
         ],
       ],
       [
