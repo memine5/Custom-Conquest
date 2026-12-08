@@ -369,7 +369,11 @@
       "1d20",
       0,
       0,
-      [["Fortress", "Gives all allied units in the same space the First strike keyword and +1 to their attack roll."], "D3"],
+      [
+        ["Fortress", "Gives all allied units in the same space the First strike keyword and +1 to their attack roll."],
+        ["Absorb", "While it stands, all hits against allied units in the same space in a battle go to it first."],
+        "D5",
+      ],
     ],
   ];
   function seed() {

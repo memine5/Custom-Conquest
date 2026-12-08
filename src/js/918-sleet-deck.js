@@ -368,6 +368,32 @@ function slBreak(dm, self, idm, n, seat, sl, from, steps, hitAt, bl) {
   return e1 ? "" : "";
 }
 
+/* ---------- the Shield absorbs every non-combat hit from enemies and neutrals in the spaces it covers ---------- */
+(function () {
+  var dh = dealHit0;
+  dealHit0 = function (x, t, res, amt) {
+    try {
+      if (G && G.fx && t && !t.dice && CTX && (G.battles || []).indexOf(CTX) < 0 && slDomes().length) {
+        var so = x && x.u ? x.u.owner : x ? x.o : 0,
+          d = slDomes().filter(function (z) {
+            return z.hp > 0 && z.cells.indexOf(t.at) >= 0 && (foe(z.o, so) || so === 9);
+          })[0];
+        if (d && so !== undefined) {
+          d.hp -= 1;
+          log("🛡️ The Shield absorbs a hit at " + cells[t.at].name + ".");
+          if (d.hp <= 0) {
+            G.fx.dome = G.fx.dome.filter(function (z) {
+              return z !== d;
+            });
+            log("🛡️ The Shield over " + cells[d.c].name + " is destroyed.");
+          }
+          return 0;
+        }
+      }
+    } catch (e) {}
+    return dh.apply(this, arguments);
+  };
+})();
 /* ---------- dome absorbs damaging card effects (not battles) ---------- */
 (function () {
   var ah = applyHits;
@@ -382,20 +408,20 @@ function slBreak(dm, self, idm, n, seat, sl, from, steps, hitAt, bl) {
         domes.forEach(function (d) {
           rolls.forEach(function (x) {
             var so = x.u ? x.u.owner : x.o;
-            if (!x.hit || d.hp <= 0 || !foe(d.o, so) || so === 9) return;
+            if (!x.hit || d.hp <= 0 || !(foe(d.o, so) || so === 9)) return;
             x.hit = false;
             d.hp -= 1;
             absorbed++;
           });
         });
         if (absorbed) {
-          log("🧊 The Shield absorbs " + absorbed + (absorbed === 1 ? " hit" : " hits") + " at " + cells[b.at].name + ".");
+          log("🛡️ The Shield absorbs " + absorbed + (absorbed === 1 ? " hit" : " hits") + " at " + cells[b.at].name + ".");
           domes.forEach(function (d) {
             if (d.hp <= 0) {
               G.fx.dome = G.fx.dome.filter(function (x) {
                 return x !== d;
               });
-              log("🧊 The Shield over " + cells[d.c].name + " is destroyed.");
+              log("🛡️ The Shield over " + cells[d.c].name + " is destroyed.");
             }
           });
         }
@@ -799,7 +825,7 @@ FX["sleet-snowglobe"] = function (k, p) {
   })[0];
   if (old) {
     old.hp = 15;
-    log("🧊 " + F[k].name + " restores the Shield over " + cells[n].name + " to full HP (15).");
+    log("🛡️ " + F[k].name + " restores the Shield over " + cells[n].name + " to full HP (15).");
     return "";
   }
   f.dome.push({
@@ -813,7 +839,7 @@ FX["sleet-snowglobe"] = function (k, p) {
     hp: 15,
     o: k,
   });
-  log("🧊 " + F[k].name + " raises a Shield (15 HP) over " + cells[n].name + " and the spaces next to it.");
+  log("🛡️ " + F[k].name + " raises a Shield (15 HP) over " + cells[n].name + " and the spaces next to it.");
   return "";
 };
 FXSPEC["sleet-snowglobe"] = ["sl_dom"];
@@ -984,7 +1010,7 @@ function slIceDraw(e) {
           el("path", { d: cells[n].d, fill: "#bfe9f2", opacity: 0.32, stroke: F[d.o].c, "stroke-width": 3, "stroke-linejoin": "round", "pointer-events": "none" }, g);
         });
         var t = el("text", { x: c[0], y: c[1] - 30, "text-anchor": "middle", style: "font-size:11px;font-weight:800;fill:#0d3a4a;paint-order:stroke;stroke:#e8fbff;stroke-width:3px" }, g);
-        t.textContent = "🧊 " + d.hp;
+        t.textContent = "🛡️ " + d.hp;
         var tt = el("title", {}, g);
         tt.textContent = "Shield (" + F[d.o].name + ", " + d.hp + " HP): it absorbs damaging card effects in its space and the spaces next to it.";
       });

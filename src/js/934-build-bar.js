@@ -3,7 +3,7 @@ var BLD = { t: null };
 var BLDT = {
   fort: { n: "Fortification", i: "🏰", kind: "st_own", cid: "stone-master-builder" },
   wall: { n: "Wall", i: "🧱", kind: "sl_wt", cid: "sleet-ice-wall", fx: "sleet-ice-wall" },
-  dome: { n: "Shield", i: "🔮", kind: "sl_dom", cid: "sleet-snowglobe", fx: "sleet-snowglobe" },
+  dome: { n: "Shield", i: "🛡️", kind: "sl_dom", cid: "sleet-snowglobe", fx: "sleet-snowglobe" },
   cause: { n: "Pontoon", i: "🌉", kind: "sl_sea", cid: "sleet-rime-of-r-lyeh", fx: "sleet-rime-of-r-lyeh" },
 };
 var BLDHELP = {
@@ -175,13 +175,14 @@ function bldTipDef(t, cost) {
   if (t === "fort") {
     var fd = def("fort");
     d.hp = fd ? fd.hp : "–";
-    d.kw.push({ n: "Fortification", d: "Units there get the Fortification’s HP to soak up hits. Building on it restores it." });
+    d.kw.push({ n: "Fortress", d: "Gives all allied units in the same space First strike and +1 to their attack roll." });
+    d.kw.push({ n: "Absorb", d: "While it stands, all hits against allied units in the same space in a battle go to it first. Building on it restores it." });
   } else if (t === "wall") {
     d.hp = 10;
     d.kw.push({ n: "Wall", d: BLDHELP.wall + " Enemy units without Flying must destroy it to cross its borders." });
   } else if (t === "dome") {
     d.hp = 15;
-    d.kw.push({ n: "Shield", d: BLDHELP.dome + " It absorbs damaging card effects and does not block movement." });
+    d.kw.push({ n: "Shield", d: BLDHELP.dome + " It absorbs all non-combat hits from enemies, such as Storm surge and card effects, and does not block movement." });
   } else {
     d.kw.push({ n: "Pontoon", d: BLDHELP.cause + " It lasts 5 turns. Land units still on it when it ends drown." });
   }
@@ -224,8 +225,10 @@ SEALIDS.lasting.push("stone-master-builder");
   renderBuy = function () {
     var r = rb.apply(this, arguments);
     try {
-      var old = document.getElementById("buildrow");
+      var old = document.getElementById("buildrow"),
+        olt = document.getElementById("buildrow-t");
       if (old) old.remove();
+      if (olt) olt.remove();
       var k = acting,
         buy = document.getElementById("buy");
       if (!G || !buy || G.ph === 0) return r;
@@ -253,7 +256,10 @@ SEALIDS.lasting.push("stone-master-builder");
         tipOn(b, bldTipDef(t, cost));
         row.appendChild(b);
       });
-      buy.parentNode.insertBefore(row, buy.nextSibling);
+      var ttl = mk("div", "🧱 Build", "buildhd");
+      ttl.id = "buildrow-t";
+      buy.parentNode.insertBefore(ttl, buy.nextSibling);
+      ttl.parentNode.insertBefore(row, ttl.nextSibling);
       if (BLD.t) {
         var hd = mk("p", "Click a glowing space to build a " + BLDT[BLD.t].n + (cost ? " for " + cost + "g" : " for free") + ". Esc cancels.", "hint");
         hd.id = "buildrow-h";
@@ -283,6 +289,9 @@ window.RealmBuild = {
     return { t: BLD.t };
   },
   pick: bldPick,
+  okT: function (b, src) {
+    return okT(b, src);
+  },
   tip: bldTipDef,
   prev: bldWallPrev,
   setT: function (t) {

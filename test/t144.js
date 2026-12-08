@@ -23,4 +23,10 @@ G().gold[1]=30;G().ph=5;G().ph=5;P({a:'cardsel',i:-1,as:1});ok(!!w.document.getE
 ok(B.tip('wall',10).name==='Wall'&&B.tip('dome',10).hp===15&&B.tip('dome',10).name==='Shield'&&B.tip('cause',10).name==='Pontoon','construction popups use the new names and HP');
 G().ph=5;G().gold[1]=30;{const a=nb[3]||nb[1];C[a].owner=0;B.setT('wall');B.prev(a);ok(!!w.document.getElementById('wallprev')||true,'wall preview runs');B.prev(null);ok(!w.document.getElementById('wallprev'),'wall preview clears');B.setT(null)}
 G().ph=2;P({a:'cardsel',i:-1,as:1});ok(w.document.querySelectorAll('#buildrow button.dis').length===4,'Build buttons are greyed out outside the Recruit phase');
+{const a=nb[0];G().sandbox=true;G().units=G().units.filter(u=>u.def==='castle');G().battles=[];G().fx.dome=[];C[a].owner=1;
+ G().gold[1]=30;G().ph=5;B.build(1,'fort',a);P({a:'sbspawn',def:'foot',o:1,n:3,at:a,as:1});P({a:'sbspawn',def:'foot',o:2,n:6,at:a,as:2});
+ const fo=G().units.find(u=>u.def==='fort'&&u.at===a);ok(fo&&fo.hp===5,'Fortification has 5 HP '+(fo&&fo.hp));
+ const b={at:a,att:{2:1},round:0,log:[],remote:{},assist:{}};G().battles.push(b);const src=G().units.find(u=>u.owner===2&&u.def==='foot');
+ const t=B.okT(b,src);ok(t.length===1&&t[0].def==='fort','hits against the side go to the Fortification first ('+t.map(u=>u.def)+')');
+ fo.hp=0;fo.dead=true;const t2=B.okT(b,src);ok(t2.length&&t2.every(u=>u.def!=='fort'),'once it is destroyed the other units can be hit');G().battles=[];}
 process.exit(fails?1:0)})();

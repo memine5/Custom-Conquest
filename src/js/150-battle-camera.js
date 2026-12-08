@@ -2249,6 +2249,17 @@ function okT(b, src, only, l1, v) {
       !(v !== undefined && (kw(u, "grit") || foPlate(u) || wardedSpace(u)) && v < 7)
     );
   });
+  /* Absorb: in a real battle, hits against a side's units in this space go to its Fortification first */
+  if (en.length && (G.battles || []).indexOf(b) >= 0) {
+    var ab = {};
+    en.forEach(function (u) {
+      if (u.def === "fort" && kw(u, "absorb")) ab[u.owner] = 1;
+    });
+    if (Object.keys(ab).length)
+      en = en.filter(function (u) {
+        return !ab[u.owner] || (u.def === "fort" && kw(u, "absorb"));
+      });
+  }
   if (!en.length) return [];
   var mn = Math.min.apply(
       null,
