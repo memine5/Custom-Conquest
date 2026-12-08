@@ -102,7 +102,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `908-ward-clouds.js` | 24 | Ward of Clouds (Treasure): in a space with your Storm Elementals, your units ignore the first hit of the turn, plus one more for each extra Storm Elemental. Counted per space and owner, reset every turn. | dealHit |
 | `909-misdirect-tag.js` | 30 | Misdirection: the misdirected enemy group is tagged in the arena so everyone can see who is affected | arTok |
 | `910-pile-view.js` | 76 | Hand bar tabs: Hand / Discard / Deck. The piles are shown in alphabetical order, so the deck order is never leaked | renderHandBar |
-| `913-bash-fx.js` | 370 | Bash animations: every unit type has its own attack in the battle arena |  |
+| `913-bash-fx.js` | 371 | Bash animations: every unit type has its own attack in the battle arena |  |
 | `914-spark-deck.js` | 809 | Spark deck (fire, embers and ash: ignited spaces, fire walls, explosions) | loadLib, TRAPT_NAME, trapIcon, conquest, stormSurge, startBattles, kw, fxOpts2, fxWhyNot, drawTrapIcons |
 | `915-deck-order.js` | 40 | Deck order in the deck lists: Stone, Smoke, Spark, Sleet, Nature sit side by side | loadLib |
 | `916-root-bridge.js` | 292 | Walkable sea (Root Bridge now, Frozen Sea later) | fxOpts2, fxWhyNot, calcReach, doMove, strandFix, drawTrapIcons |
@@ -126,5 +126,6 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `934-build-bar.js` | 298 | Master Builder: the Build bar in the Recruit phase (Fortification, Wall, Shield, Pontoon) | applyIntent, phaseIdle, select, render, renderBuy |
 | `935-stone-build-fx.js` | 229 | Stone build effects: Fortification, Wall, Shield, Pontoon and Demolish (map effects; the drawing helpers are shared with the Codex previews) | stoneSpecial |
 | `936-salt-cards.js` | 428 | Salt deck, new cards: Siren Song, Delirium, Drowned Dominion, Sea Monster (+ the Spreading Madness dice tier) | commit, fxOpts2, fxWhyNot, drawTrapIcons |
-| `937-abyssal-ascension.js` | 574 | Salt: Abyssal Ascension (a Priest that grows with its Worshippers, sea crossing, keyword picks) | drawPhase, nextPhase, phaseIdle, applyIntent, kw, reachCore, routeViaTry, walkSea, seaNoStop, wardedSpace, dealHit, startBattles, commit, rollSet, reinfOptions, pickBar, unitFxList |
+| `937-abyssal-ascension.js` | 569 | Salt: Abyssal Ascension (a Priest that grows with its Worshippers, sea crossing, keyword picks) | drawPhase, nextPhase, phaseIdle, applyIntent, kw, reachCore, routeViaTry, walkSea, seaNoStop, wardedSpace, dealHit, startBattles, commit, rollSet, reinfOptions, pickBar, unitFxList |
+| `938-salt-fx.js` | 225 | Salt effects: bigger map effects for the six new cards, Priest evolution effects and the Faceless One's eye | drawTrapIcons |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

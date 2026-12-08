@@ -59,6 +59,8 @@ function ascEvolve(u) {
         if (u.akw.indexOf(x) < 0) u.akw.push(x);
       });
     });
+  var f = G.fx;
+  f.evq = (f.evq || []).concat([{ id: G.nid++, at: u.at, s: { abherald: 1, abvessel: 2, abmanif: 3, faceless: 4 }[nd] || 1 }]).slice(-6);
   log("🐙 " + F[u.owner].name + "’s Priest becomes " + def(nd).name + " (" + u.wor + " Worshippers).");
 }
 function ascTick(k) {
@@ -507,13 +509,6 @@ var ASCMIN = { t: -1, open: false };
   };
 })();
 /* ---------- map effect and Codex preview ---------- */
-FXKIT["sleet-abyssal-ascension"] = function (g, x, y, an) {
-  fxRunes(g, x, y, 34, an, 0, "#8ff0d0");
-  fxWater(g, x, y, 30, an, 150, "#8fd8e8");
-  [0, 1, 2].forEach(function (i) {
-    fxTentacle(g, x + (i - 1) * 12, y + 12, -1.2 + (i - 1) * 0.3, 24, an, 250 + i * 120, "#2a6a52");
-  });
-};
 (function () {
   var R = PV_RED,
     B = PV_BLUE,
