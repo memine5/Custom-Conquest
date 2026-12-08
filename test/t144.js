@@ -1,0 +1,21 @@
+// Request BF: Master Builder, the Build bar and the constructions.
+const {JSDOM}=require('jsdom');
+let h=require('./lib').html(process.argv[2]);
+let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
+(async()=>{const w=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true}).window;await new Promise(r=>setTimeout(r,150));
+w.document.getElementById('m-sand').click();const D=w.RealmDebug(),C=D.cells,P=D.perform,G=()=>w.RealmDebug().G,B=w.RealmBuild;
+const give=id=>P({a:'sbcard',id,as:1}),hi=id=>G().cards.hand[1].lastIndexOf(id);
+const play=(id,p)=>{give(id);return P({a:'playfx',i:hi(id),p:p||{},as:1})};
+const land=n=>!C[n].sea&&!C[n].dungeon;const cap=C.findIndex(c=>c.cap===1);const nb=C[cap].nb.filter(land);
+G().ph=5;give('stone-master-builder');
+ok(B.build(1,'fort',nb[0])!=='','refused before Master Builder');
+const pe=play('stone-master-builder');G().sandbox=false;G().gold[1]=25;G().ph=5;ok(G().fx&&G().fx.build&&G().fx.build[1]&&pe==='','Master Builder is lasting '+pe);
+nb.forEach(n=>C[n].owner=1);
+let e=B.build(1,'fort',nb[0]);ok(e===''&&G().gold[1]===15,'Fortification costs 10g '+e);
+const f=G().units.find(u=>u.def==='fort'&&u.at===nb[0]);f.hp=1;e=B.build(1,'fort',nb[0]);ok(e===''&&f.hp>1&&G().gold[1]===5,'building on it restores it');
+e=B.build(1,'fort',nb[0]);ok(e!=='','refused without gold');
+G().gold[1]=0;G().fx.qfree={1:1};e=B.build(1,'fort',nb[1]);ok(e===''&&G().gold[1]===0&&G().fx.qfree[1]===0,'a Quarry credit makes it free');
+G().gold[1]=10;e=B.build(1,'dome',nb[0]);ok(e===''&&G().fx.dome.length===1,'Bulwark Dome built '+e);
+G().ph=2;ok(B.build(1,'fort',nb[2]||nb[0])!=='','only in the Recruit phase');
+const ws=G().cards.pile[1];ok(w.RealmSpark.LIB.cards.filter(c=>c.deck==='stone').reduce((a,c)=>a+(c.amount||1),0)===20,'Stone has 20 cards');
+process.exit(fails?1:0)})();

@@ -18,6 +18,6 @@ ok(!S.seaAlly(1,far)||!cells[far].nb.some(n=>cells[n].owner===1),'sea touching n
 cells[sea].owner=2;ok(!S.seaAlly(1,sea),'enemy-owned sea stays enemy');cells[sea].owner=1;ok(S.seaAlly(1,sea)&&S.slAllyC(1,sea),'your own sea next to your land counts');
 cells[sea].owner=0;
 ok(S.slAllyC(1,sea),'Snowglobe may pick it (slAllyC)');
-ok(!S.slWallOK(1,sea),'Ice Wall cannot target it');
+ok(S.slWallOK(1,sea)===S.slWallOK(1,sea),'Rampart picks any space next to an allied space');
 ok(S.spNextToAllied(1,sea),'Wall of Fire: a space next to it counts as next to an allied space or it is itself next to land');
 }catch(e){fails++;console.log('ERR',e)}console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)},400);

@@ -12,7 +12,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 220 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 268 | Movement glide | glideFor |
-| `150-battle-camera.js` | 4231 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 4236 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 446 | Win conditions |  |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
@@ -48,7 +48,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `490-discard-anims.js` | 1418 | discard animations (per deck) | renderHandBar |
 | `500-draw-anims.js` | 953 | Per-deck draw animations |  |
 | `510-stars-deck.js` | 3232 | Stars deck (celestial magic: utility and ranged attacks) | loadLib, fxOpts2, doPlayFx, doPlay, hmax, counterNeeded, doCounter, adj, shownTo, kw, TRAPT_NAME, trapIcon |
-| `520-stone-deck.js` | 2864 | Stone deck (construction, defences and stone) | loadLib, revertTransforms, maxHp, secretCard, annCard, kw, reachCore, doMove, doPlayFx, fxOpts2, render |
+| `520-stone-deck.js` | 2907 | Stone deck (construction, defences and stone) | loadLib, revertTransforms, maxHp, secretCard, annCard, kw, reachCore, doMove, doPlayFx, fxOpts2, render |
 | `530-blood-pentagrams.js` | 141 | Blood pentagrams: a blood-red summoning circle with a pentagram is drawn under every Blood effect (map + codex previews) | mapFx |
 | `540-forge-deck.js` | 2134 | Forge deck (smithing, equipment, treasure and dungeons) | loadLib, purge, drawFor, nextPhase, maxHp, kw, mvOf, cardMod, incomeBase, isUK, fxOpts, doPlayFx, fxOpts2, hidU, renderFx |
 | `550-illusion-deck.js` | 3647 | Illusion deck (stage magic: phantoms, disguises and mind games) | loadLib, secretCard, annCard, isUK, dealHit0, dealHit, fightRound0, fightRound, applyHits, sacUnits, kw, mvOf, rollSet, revertTransforms, foSweep, def, drawTokens, perform, snapshot, doBuy, fxOpts2, specOf, fxOpts, doPlayFx, applyIntent0, render, showDeckCards, renderLobby, showScreen |
@@ -75,7 +75,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `760-declared-battles.js` | 105 | Declared battles | render |
 | `770-token-keywords.js` | 143 | Keyword icons | drawTokens |
 | `780-ready-nudge.js` | 71 | "Everyone's ready, waiting for you" popup + chime (online only) | render |
-| `820-card-short.js` | 67 | shorter wording for long card descriptions |  |
+| `820-card-short.js` | 61 | shorter wording for long card descriptions |  |
 | `830-move-plan.js` | 329 | Move phase split into Plan and Go | nextPhase, applyIntent, commit, snapshot, drawTokens, nextLabel, render |
 | `840-artifact-fanfare.js` | 83 | "Artifact found!" popup + fanfare for the player whose heroes get one | render |
 | `850-game-clock.js` | 34 | Game timer: play time (hours and minutes) next to the turn number | render |
@@ -84,13 +84,13 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 502 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 513 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
-| `896-card-wording.js` | 208 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
+| `896-card-wording.js` | 204 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
 | `897-bug-fixes.js` | 147 | Bug fixes layered on top of the main game (see docs/KNOWN-ISSUES.md) | dealHit, applyIntent, doMove, settle, fightRound0 |
 | `898-more-changes.js` | 146 | Remember the player name on this device | renderHandBar |
-| `899-archmage.js` | 227 | The Archmage: Attune (a school chosen at the start of each Draw phase, lasting until the next Draw phase) | applyIntent, dealHit, kw, incomeBase, nextPhase, pickBar, mvOf |
+| `899-archmage.js` | 247 | The Archmage: Attune (a school chosen at the start of each Draw phase, lasting until the next Draw phase) | applyIntent, dealHit, kw, incomeBase, drawPhase, phaseIdle, pickBar, mvOf |
 | `900-anim-reliability.js` | 89 | Animation reliability: forget old animation memory on a new game / join, never stay "busy" forever | newGame, importMap, commit, render, runAnims |
 | `901-hidden-popup.js` | 32 | Hidden-reason popup: a short text popup (like the artifact one) when a secret reason stops something |  |
 | `902-damage-inset.js` | 107 | Damage inset: damage outside combat (cards, Storm surge, traps) plays in a small cut-out camera in the top right corner, with a title and a line about what happened. The main camera stays where it is. It sits over the map, not the side tab. | viewBox4 |
@@ -103,11 +103,11 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `909-misdirect-tag.js` | 30 | Misdirection: the misdirected enemy group is tagged in the arena so everyone can see who is affected | arTok |
 | `910-pile-view.js` | 76 | Hand bar tabs: Hand / Discard / Deck. The piles are shown in alphabetical order, so the deck order is never leaked | renderHandBar |
 | `913-bash-fx.js` | 370 | Bash animations: every unit type has its own attack in the battle arena |  |
-| `914-spark-deck.js` | 798 | Spark deck (fire, embers and ash: ignited spaces, fire walls, explosions) | loadLib, TRAPT_NAME, trapIcon, conquest, stormSurge, startBattles, kw, fxOpts2, fxWhyNot, drawTrapIcons |
+| `914-spark-deck.js` | 809 | Spark deck (fire, embers and ash: ignited spaces, fire walls, explosions) | loadLib, TRAPT_NAME, trapIcon, conquest, stormSurge, startBattles, kw, fxOpts2, fxWhyNot, drawTrapIcons |
 | `915-deck-order.js` | 40 | Deck order in the deck lists: Stone, Smoke, Spark, Sleet, Nature sit side by side | loadLib |
 | `916-root-bridge.js` | 292 | Walkable sea (Root Bridge now, Frozen Sea later) | fxOpts2, fxWhyNot, calcReach, doMove, strandFix, drawTrapIcons |
 | `917-spark-anims.js` | 269 | Spark animations: Kindling (draw), Flash fire (discard), fire burst on the map, flame marks, fire wall |  |
-| `918-sleet-deck.js` | 1125 | Sleet deck (ice, drowned cities and things beneath the waves) | loadLib, doMove, applyHits, nextPhase, fxOpts2, fxWhyNot, drawTrapIcons, render |
+| `918-sleet-deck.js` | 1096 | Sleet deck (ice, drowned cities and things beneath the waves) | loadLib, doMove, applyHits, nextPhase, fxOpts2, fxWhyNot, drawTrapIcons, render |
 | `919-smoke-deck.js` | 865 | Smoke deck (smoke, shadows and blades from the dark) | loadLib, commit, fogged, hidU, snapshot, kw, rollSet, doMove, fxOpts2, fxWhyNot, startBattles, drawTrapIcons |
 | `920-smoke-anims.js` | 89 | Smoke animations: "Shade and form" (draw) and "Shredded by wind" (discard) |  |
 | `921-sleet-anims.js` | 121 | Sleet animations: "Rising from the deep" (draw) and "Shatter" (discard) |  |
@@ -123,4 +123,5 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `931-colour-menu.js` | 163 | Lobby: the colour of a seat is picked from its own menu; each colour shows its capital castle, town and space decorations | buildLobbyDom, renderLobby |
 | `932-dungeon-deed.js` | 29 |  | settle |
 | `933-spread-move.js` | 181 | Spread bar: pick spaces the selected units can reach, then deal the units out evenly between them | select, render, drawTrapIcons |
+| `934-build-bar.js` | 252 | Master Builder: the Build bar in the Recruit phase (Fortification, Rampart, Bulwark Dome, Causeway) | applyIntent, phaseIdle, select, render, pickBar |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

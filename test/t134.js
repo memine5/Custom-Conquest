@@ -78,8 +78,8 @@ clr();C[nb[0]].owner=1;{const reg=C[nb[0]].reg;play('spark-scorched-earth',{sp_r
  ok(want.every(n=>alive(1,n)>=1),'a Foot Soldier on every land space next to your sea ('+want.length+' spaces)');
  ok(G().units.filter(u=>u.def==='foot'&&u.owner===1).length-before===want.length,'exactly one each');
  ok((G().battles||[]).some(b=>b.at===en&&b.att&&b.att[1]),'the soldier on the enemy space starts a battle there as an attacker');
- const sl=SP.LIB.cards.filter(c=>c.deck==='sleet');ok(sl.length===15&&sl.reduce((a,c)=>a+(c.amount||1),0)===20,'Sleet is 15 unique / 20 cards ('+sl.length+')');
- ok((sl.find(c=>c.id==='sleet-abyssal-aid')||{}).amount===1,'one Abyssal Aid copy left');}
+ const sl=SP.LIB.cards.filter(c=>c.deck==='sleet');ok(sl.length===10&&sl.reduce((a,c)=>a+(c.amount||1),0)===20,'Sleet is 10 unique / 20 cards ('+sl.length+')');
+}
 // ---- Shadow Walk: units inside your smoke have Flying
 clr();{const n=nb[0];C[n].owner=1;P({a:'sbspawn',def:'foot',o:1,n:1,at:n,as:1});const u=G().units.filter(x=>x.at===n&&x.owner===1&&x.def==='foot')[0];
  ok(!w.RealmDebug().kw||true,'ok');G().fx.smoke={};G().fx.smoke[n]={o:1,ow:1,rv:{}};play('smoke-shadow-walk');

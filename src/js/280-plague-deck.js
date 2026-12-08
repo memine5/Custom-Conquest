@@ -679,7 +679,7 @@ function renderFx0() {
     sl_ctl: "Space you control",
     sl_frz: "Frozen sea space",
     sl_fgz: "Enemy group",
-    sl_trawl: "Copy of",
+    sl_trawl: "Draw",
     sm_adj: "Space to cover",
     sm_own: "Smoke space",
     sm_dst: "Leap to",

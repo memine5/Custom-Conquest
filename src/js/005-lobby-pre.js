@@ -168,7 +168,7 @@
       [
         "Flying",
         ["Capsize", "Deals 2 damage to transporters."],
-        ["Storm surge", "Roll an attack when enemy units enter an adjacent space of the same type (sea or land) as the space it is on."],
+        ["Storm surge", "Roll a d8 attack when enemy units enter an adjacent space of the same type (sea or land) as the space it is on."],
       ],
     ],
     [
@@ -433,7 +433,7 @@
     ["Capsize", "Each successful attack deals 2 damage to units with the Transportation keyword."],
     [
       "Storm surge",
-      "When enemy units enter an adjacent space of the same type the elemental is currently in, make an attack against that space (only when enemies move into range)",
+      "When enemy units enter an adjacent space of the same type the elemental is currently in, roll a d8 attack against that space (only when enemies move into range)",
     ],
     [
       "Draconic breath",

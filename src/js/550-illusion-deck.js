@@ -3528,7 +3528,7 @@ var NEWTXT = {
     "When another player plays a card: cancel it and gain a copy that doesn’t count toward your hand size. Their card returns to their hand and can’t be played again until next turn",
   ],
   "stars-celestial-alignment": ["Permanently increase your event hand size by 1. This card is destroyed when used"],
-  "stone-raise-fortifications": ["Pay 10g: place a Fortification on any friendly space"],
+  "stone-master-builder": ["Lasting. You can build constructions for 10g each in your Recruit phase"],
   "stone-stone-roads": [
     "Connect each castle and Fortification to your capital with roads. Your units moving along them get +1 move. Roads stay for the rest of the game, and over sea spaces they are bridges that every unit can cross",
   ],

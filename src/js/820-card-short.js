@@ -4,12 +4,8 @@
    has been edited (or imported), that text is shown as written. */
 var CARDSHORT = {
   "nature-root-bridge": "Link 2 allied land spaces across 1 or 2 sea spaces for 3 turns. Units on it drown when it ends.",
-  "sleet-rime-of-r-lyeh": "Freeze a sea space next to yours or to ice for 5 turns. Land units cross it, then drown if it melts.",
-  "sleet-ice-wall": "Ice wall (10 HP) along an enemy space's allied borders. Enemies without Flying must smash it to cross.",
   "sleet-tentacle-snare": "Place a hidden Trap and pick an adjacent space. Units that step on the trap are moved to it.",
-  "sleet-snowglobe": "An ice dome (15 HP) covers an allied space, or is restored: it stops all enemies and absorbs card damage.",
   "sleet-iceberg": "Place a hidden Trap on a sea space. When triggered, enemy units there are Frozen.",
-  "sleet-shatter": "Remove one of your ice walls or domes. Deal 2 hits to each enemy group in it and next to it.",
   "nature-hunted": "Place a hidden Trap. The group that triggers it is Hunted: a dungeon guardian attacks it next Move phase.",
   "spark-wall-of-fire": "A wall of fire joins a space next to yours and one nearby. Units entering either take a 1d10 attack.",
   "spark-blaze-of-glory": "A Wizard gets +1 move and Flying, then explodes at Combat start: 5 hits here, 2 to each adjacent space.",
@@ -24,8 +20,7 @@ var CARDSHORT = {
   "illusion-sleight-of-hand": "Your next 5 bought units are hidden, each with an illusory copy in its place.",
   "blood-transmutation":
     "Sacrifice Foot Soldiers. Create any units there with a total cost equal to the number sacrificed.",
-  "stone-stone-roads":
-    "Build roads from every castle and Fortification to your capital: +1 move for you, sea bridges for all.",
+  "stone-stone-roads": "Link one castle or construction to your capital by road: +1 move for you, sea bridges for all.",
   "greed-bribe": "Pay enemy units’ cost. They leave their battles for adjacent spaces and can’t rejoin this turn.",
   "forge-tempering":
     "Discard 1 Treasure card that grants a keyword or move. One group’s eligible units keep it for good.",
@@ -38,7 +33,7 @@ var CARDSHORT = {
   "forge-masterwork-plate": "Equip a unit. Its max HP becomes 5 and enemy rolls below 7 miss it. If it dies, the card is discarded.",
   "illusion-mind-reader": "Secretly pick 1 to 6; another player guesses. If right, you both gain that much. If not, you gain double.",
   "stars-counterspell": "Cancel another player’s Event card and gain a copy. They get theirs back but can’t replay it this turn.",
-  "stone-trench-line": "Enemies must stop when they enter your castle or Fortification spaces, or those next to them, this turn.",
+  "stone-trench-line": "Enemies must stop when they enter your castle or construction spaces, or those next to them, this turn.",
   "illusion-encore": "Replay your last played Event card with new targets. In your hand it becomes a copy of it.",
   "blood-blood-gate": "Sacrifice 1 Foot Soldier. Teleport a group to a friendly space not next to enemies. It loses its move.",
   "illusion-glamor": "Your next 5 bought units can wear another unit’s disguise. Only you see the real unit.",
@@ -50,8 +45,7 @@ var CARDSHORT = {
   "stone-garrison": "Your Fortifications gain Place pieces this turn, so you can place new units on them.",
   "stars-starlance": "Pick a space with your Wizards and a neighbouring enemy space. Each Wizard attacks it.",
   "forge-champion-s-crown": "Equip a unit. It becomes a Hero and you gain +2g income while it lives.",
-  "stone-watchtowers":
-    "Reveal hidden enemy units and destroy enemy Traps within 2 spaces of your castles and Fortifications.",
+  "stone-watchtowers": "Reveal hidden enemy units and destroy enemy Traps within 2 spaces of your castles and constructions.",
 };
 /* the short text for a card, but only while the text shown is still the unedited built-in wording */
 function cardBlurb(id, text) {

@@ -2166,6 +2166,11 @@ function rollSet(b, us) {
       i;
     if (u.el === "evo" && u.def === "archmage") n = 4;
     if (u.el === "enc" && u.def === "archmage" && b.ss) n = 1;
+    else if (b.ss) {
+      /* every Storm surge rolls one d8 per surging unit, unless a card says otherwise */
+      n = 1;
+      f = 8;
+    }
     if (kw(u, "rampage") && b.att[u.owner] && b.round === 0) n++;
     if (kw(u, "stampede") && b.round === 0) n += 2;
     if (pen[u.owner] === undefined) pen[u.owner] = maelPen(b, u.owner) ? 1 : 0;

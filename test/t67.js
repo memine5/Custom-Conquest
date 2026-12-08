@@ -12,7 +12,7 @@ const clr=()=>{const g=G();g.units=g.units.filter(u=>u.def==='castle');g.battles
 ok(w.RealmDebug().G&&true,'loaded');
 // raise fortifications
 nb.forEach(n=>C[n].owner=1);clr();
-let e=play('stone-raise-fortifications',{st_own:nb[0]});ok(e===''&&cnt(1,nb[0],'fort')===1,'fortification raised '+e);
+let e=play('stone-master-builder',{});ok(e===''&&G().fx.build[1],'master builder played '+e);const ph0=G().ph;G().ph=5;e=w.RealmBuild.build(1,'fort',nb[0]);ok(e===''&&cnt(1,nb[0],'fort')===1,'fortification built '+e);G().ph=ph0;
 // toll gates
 e=play('stone-toll-gates',{});ok(e==='','toll gates '+e);ok(/collects \d+g at their Toll Gates/.test(w.document.getElementById('log').textContent),'tolls logged');
 // reinforced walls
@@ -52,9 +52,9 @@ P({a:'sbspawn',def:'fighter',o:2,n:1,at:two,as:2});
 {const near=n=>n===cap||C[cap].nb.includes(n);const two2=C[two].nb;let tgt=-1;C.forEach((c,n)=>{if(tgt>=0||!land(n)||near(n)||n===two||two2.includes(n))return;const mids=c.nb.filter(m=>two2.includes(m));if(mids.length&&mids.every(m=>near(m)))tgt=n});
 if(tgt>=0){const ids={};G().units.filter(u=>u.owner===2&&u.def==='fighter').forEach(u=>{ids[u.id]=true;u.left=2});const e1=P({a:'move',ids,to:tgt,as:2});ok(e1!=='','enemy cannot pass through the trench zone: '+e1)}else console.log('   (no suitable trench test path)')}
 // quarry
-clr();G().cards.hand[1]=[];G().cards.pile[1]=['stone-raise-fortifications','greed-interest','momentum-sprint'];e=play('stone-quarry',{});ok(e===''&&G().cards.hand[1].includes('stone-raise-fortifications')&&G().cards.hand[1].length===2,'quarry draws '+JSON.stringify(G().cards.hand[1]));
+clr();G().cards.hand[1]=[];G().cards.pile[1]=['greed-interest','momentum-sprint'];e=play('stone-quarry',{});ok(e===''&&G().cards.hand[1].length===1&&G().fx.qfree[1]===1,'quarry draws one card and gives a free build '+JSON.stringify(G().cards.hand[1]));
 // stone roads
-clr();P({a:'sbround',as:1});const fz=C.findIndex((c,n)=>land(n)&&n!==cap&&!C[cap].nb.includes(n)&&c.nb.some(m=>C[cap].nb.includes(m)&&land(m)));C[fz].owner=1;play('stone-raise-fortifications',{st_own:fz});
+clr();P({a:'sbround',as:1});const fz=C.findIndex((c,n)=>land(n)&&n!==cap&&!C[cap].nb.includes(n)&&c.nb.some(m=>C[cap].nb.includes(m)&&land(m)));C[fz].owner=1;G().ph=5;w.RealmBuild.build(1,'fort',fz);G().ph=ph0;
 e=play('stone-stone-roads',{});ok(e===''&&(G().fx.roads[1]||[]).length>=2,'roads built '+e);ok(!G().cards.disc[1].includes('stone-stone-roads'),'roads card destroyed');
 {P({a:'sbspawn',def:'foot',o:1,n:1,at:fz,as:1});const u=G().units.find(u=>u.def==='foot'&&u.owner===1&&u.at===fz);u.left=1;const ids={};ids[u.id]=true;const em=P({a:'move',ids,to:cap,as:1});ok(em==='','road gives +1 move (2 spaces with 1 move): '+em)}
 // unyielding vs bribe

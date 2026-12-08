@@ -8,22 +8,28 @@ BDECKS.push([
 ]);
 BC.stone = [
   [
-    3,
+    1,
     "Recruit",
-    "Raise Fortifications",
-    "Pay 10g: place a Fortification on a land space you control that doesn’t already have one",
+    "Master Builder",
+    "Lasting. In your Recruit phase you can pay 10g to build a Fortification, a Rampart, a Bulwark Dome or a Causeway. Building on a construction of yours restores it.",
+  ],
+  [
+    2,
+    "Combat",
+    "Demolish",
+    "Remove one of your Ramparts or Bulwark Domes. Deal 2 hits to each enemy group in its space and in each adjacent space.",
   ],
   [
     1,
     "Move",
     "Stone Roads",
-    "Build roads linking each of your castles and Fortifications to your capital. Your units moving along a road get +1 move. Roads stay for the rest of the game, and over sea spaces they are bridges that every unit can cross",
+    "Pick one of your castles or constructions. Build a road linking it to your capital. Your units moving along a road get +1 move. Roads last for the rest of the game, and over sea spaces they are bridges that every unit can cross.",
   ],
   [
     1,
     "Draw",
     "Trench Line",
-    "Until the end of the turn, enemy units must stop as soon as they enter one of your castle or Fortification spaces or a space next to one",
+    "Until the end of the turn, enemy units must stop as soon as they enter one of your castle or construction spaces or a space next to one",
   ],
   [
     1,
@@ -35,14 +41,19 @@ BC.stone = [
     1,
     "Conquest",
     "Annexation",
-    "Take control of every empty land space next to your castles and Fortifications (capitals can’t be taken)",
+    "Take control of every empty land space next to your castles and constructions (capitals can’t be taken).",
   ],
-  [1, "Combat", "Reinforced Walls", "Your castles and Fortifications gain +2 hp until the end of the round"],
+  [
+    1,
+    "Combat",
+    "Reinforced Walls",
+    "Your castles, Fortifications, Ramparts and Bulwark Domes get +2 HP this turn.",
+  ],
   [
     1,
     "Any",
     "Muster",
-    "Pick one of your castles or Fortifications: your units on the spaces next to it all move into it",
+    "Pick one of your castles or constructions. Your units on the spaces next to it all move into it.",
   ],
   [
     1,
@@ -60,18 +71,18 @@ BC.stone = [
     1,
     "Any",
     "Watchtowers",
-    "Reveal all enemy hidden units and destroy all enemy traps within 2 spaces of your castles and Fortifications. Also reveals dungeon guardians in range",
+    "Reveal all enemy hidden units and destroy all enemy Traps within 2 spaces of your castles and constructions. Also reveals dungeon guardians in range.",
   ],
-  [2, "Income", "Toll Gates", "Gain 2g for each castle and Fortification you own"],
+  [2, "Income", "Toll Gates", "Gain 2g for each castle and construction you have (max 10g)."],
   [1, "Any", "Boiling Oil", "Enemy siege engines lose all their keywords until the end of the turn"],
   [
     1,
     "Combat",
     "High Ground",
-    "Until the end of the turn, your units on or next to your castles and Fortifications gain Arcane sight",
+    "Your units on or next to your castles and constructions gain Arcane sight this turn.",
   ],
-  [2, "Draw", "Quarry", "Draw 1 card, then draw a Raise Fortifications from your deck"],
-  [1, "Draw", "Razorwire", "Your castles and Fortifications gain Storm surge until the end of the round"],
+  [2, "Draw", "Quarry", "Draw 1 Event card. Your next construction is free."],
+  [1, "Draw", "Razorwire", "Your castles and Fortifications gain Storm surge this turn."],
   [1, "Move", "Entrench", "Pick one of your groups: it gains Fortress until it next moves"],
 ];
 BUILTIN_LIB = builtinLib();
@@ -112,7 +123,8 @@ BUILTIN_LIB = builtinLib();
   };
 })();
 Object.assign(FLAV, {
-  "stone-raise-fortifications": "Ten gold, two days, and a wall that will outlive us all.",
+  "stone-master-builder": "Ten gold, two days, and a wall that will outlive us all.",
+  "stone-demolish": "What we raised, we can bring down.",
   "stone-stone-roads": "All roads lead home.",
   "stone-trench-line": "Dig deep. Let them come to us.",
   "stone-garrison": "Every wall a barracks, every barracks a wall.",
@@ -129,7 +141,7 @@ Object.assign(FLAV, {
   "stone-razorwire": "Step carefully. Then step back.",
   "stone-entrench": "They’ll need more than a battering ram for this.",
 });
-SPACEK.push("st_own", "st_cas", "st_grp");
+SPACEK.push("st_own", "st_cas", "st_grp", "st_con");
 function stF() {
   return ensureFx();
 }
@@ -147,10 +159,30 @@ function stCas(k) {
     return !u.dead && !u.cd && u.owner === k && isCastle(u);
   });
 }
+/* the spaces of your constructions besides Fortifications: a Rampart's space, a Bulwark Dome's centre, a Causeway */
+function stBuilt(k) {
+  var o = [],
+    f = G && G.fx;
+  if (!f) return o;
+  (f.iwall || []).forEach(function (w) {
+    if (w.o === k) o.push(w.a);
+  });
+  (f.dome || []).forEach(function (d) {
+    if (d.o === k) o.push(d.c);
+  });
+  (f.wsea || []).forEach(function (e) {
+    if (e.kind === "ice" && e.o === k && G.turn <= e.u) o.push(e.cells[0]);
+  });
+  return o;
+}
+/* the spaces of your castles and constructions */
 function stCasCells(k) {
   var o = [];
   stCas(k).forEach(function (u) {
     if (o.indexOf(u.at) < 0) o.push(u.at);
+  });
+  stBuilt(k).forEach(function (n) {
+    if (o.indexOf(n) < 0) o.push(n);
   });
   return o;
 }
@@ -175,6 +207,12 @@ function stTempHp(u, n) {
         if (u.xb && u.xbT !== G.turn) {
           u.hp = Math.max(1, u.hp - u.xb);
           u.xb = 0;
+        }
+      });
+      ((G.fx && G.fx.iwall) || []).concat((G.fx && G.fx.dome) || []).forEach(function (e) {
+        if (e.tb && e.tbT !== G.turn) {
+          e.hp = Math.max(1, e.hp - e.tb);
+          e.tb = 0;
         }
       });
     } catch (e) {}
@@ -473,6 +511,13 @@ function stNegCheck(k, id, p) {
       });
       return true;
     }
+    if (kind === "st_con") {
+      var hc = homeIdx(k);
+      stCasCells(k).forEach(function (n) {
+        if (n !== hc) o.push([n, cells[n].name]);
+      });
+      return true;
+    }
     if (kind === "st_grp") {
       cells.forEach(function (c, n) {
         var g = G.units.filter(function (u) {
@@ -487,30 +532,27 @@ function stNegCheck(k, id, p) {
 })();
 
 /* --- card effects --- */
-FX["stone-raise-fortifications"] = function (k, p) {
-  var n = +p.st_own,
-    c = cells[n];
-  if (!c || !ownC(c, k) || c.sea || c.dungeon) return "Pick a land space you control.";
-  if (
-    G.units.some(function (u) {
-      return u.at === n && !u.dead && u.def === "fort";
-    })
-  )
-    return "There are already Fortifications there.";
-  if (!G.sandbox && G.gold[k] < 10) return "You need 10g.";
-  if (!G.sandbox) G.gold[k] -= 10;
-  addUnit("fort", k, n);
-  log(F[k].name + " pays 10g and raises Fortifications at " + c.name + ".");
+FX["stone-master-builder"] = function (k, p) {
+  var f = ensureFx();
+  f.build = f.build || {};
+  if (f.build[k]) return "You can already build constructions.";
+  f.build[k] = 1;
+  log(F[k].name + " becomes a Master Builder: constructions can be built for 10g in the Recruit phase.");
   return "";
 };
-FXSPEC["stone-raise-fortifications"] = ["st_own"];
+FXSPEC["stone-master-builder"] = [];
+FX["stone-demolish"] = function (k, p) {
+  return FX["sleet-shatter"](k, p);
+};
+FXSPEC["stone-demolish"] = ["sl_brk"];
 FX["stone-stone-roads"] = function (k, p) {
   var cap = homeIdx(k);
   if (cap < 0) return "You have no capital to build roads to.";
-  var src = stCasCells(k).filter(function (n) {
-    return n !== cap;
-  });
-  if (!src.length) return "You have no castles or Fortifications to connect.";
+  var pn = +p.st_con,
+    src = stCasCells(k).filter(function (n) {
+      return n === pn && n !== cap;
+    });
+  if (!src.length) return "Pick one of your castles or constructions.";
   var par = {},
     q = [cap];
   par[cap] = -1;
@@ -562,9 +604,9 @@ FX["stone-stone-roads"] = function (k, p) {
   );
   return "";
 };
-FXSPEC["stone-stone-roads"] = [];
+FXSPEC["stone-stone-roads"] = ["st_con"];
 FX["stone-trench-line"] = function (k, p) {
-  if (!stCas(k).length) return "You have no castles or Fortifications.";
+  if (!stCas(k).length) return "You have no castles or constructions.";
   stSet("trench", k);
   log(F[k].name + " digs a Trench Line: enemies must stop next to their castles and Fortifications this turn.");
   return "";
@@ -606,7 +648,7 @@ FX["stone-annexation"] = function (k, p) {
       got.push(w);
     });
   });
-  if (!got.length) return "There are no empty spaces next to your castles or Fortifications to take.";
+  if (!got.length) return "There are no empty spaces next to your castles or constructions to take.";
   got.forEach(function (w) {
     give(w, k);
   });
@@ -616,10 +658,19 @@ FX["stone-annexation"] = function (k, p) {
 };
 FXSPEC["stone-annexation"] = [];
 FX["stone-reinforced-walls"] = function (k, p) {
-  var cs = stCas(k);
-  if (!cs.length) return "You have no castles or Fortifications.";
+  var cs = stCas(k),
+    f = ensureFx(),
+    bl = (f.iwall || []).concat(f.dome || []).filter(function (e) {
+      return e.o === k;
+    });
+  if (!cs.length && !bl.length) return "You have no castles or constructions.";
   cs.forEach(function (u) {
     stTempHp(u, 2);
+  });
+  bl.forEach(function (e) {
+    e.hp += 2;
+    e.tb = (e.tbT === G.turn ? e.tb || 0 : 0) + 2;
+    e.tbT = G.turn;
   });
   stSet("walls", k);
   sX("stone-reinforced-walls", { at: stCasCells(k).slice(0, 12) });
@@ -636,7 +687,7 @@ FX["stone-reinforced-walls"] = function (k, p) {
 FXSPEC["stone-reinforced-walls"] = [];
 FX["stone-muster"] = function (k, p) {
   var n = +p.st_cas;
-  if (stCasCells(k).indexOf(n) < 0) return "Pick one of your castles or Fortifications.";
+  if (stCasCells(k).indexOf(n) < 0) return "Pick one of your castles or constructions.";
   var moved = 0,
     src = [];
   cells[n].nb.forEach(function (w) {
@@ -697,7 +748,7 @@ FX["stone-dig-in"] = function (k, p) {
 FXSPEC["stone-dig-in"] = [];
 FX["stone-watchtowers"] = function (k, p) {
   var cs = stCasCells(k);
-  if (!cs.length) return "You have no castles or Fortifications.";
+  if (!cs.length) return "You have no castles or constructions.";
   var area = {};
   cs.forEach(function (c) {
     area[c] = 1;
@@ -741,11 +792,12 @@ FX["stone-watchtowers"] = function (k, p) {
 };
 FXSPEC["stone-watchtowers"] = [];
 FX["stone-toll-gates"] = function (k, p) {
-  var n = stCas(k).length;
-  if (!n) return "You have no castles or Fortifications.";
-  G.gold[k] += 2 * n;
+  var n = stCas(k).length + stBuilt(k).length;
+  if (!n) return "You have no castles or constructions.";
+  var g = Math.min(10, 2 * n);
+  G.gold[k] += g;
   sX("stone-toll-gates", { at: stCasCells(k).slice(0, 8), n: n });
-  log(F[k].name + " collects " + 2 * n + "g at their Toll Gates.");
+  log(F[k].name + " collects " + g + "g at their Toll Gates.");
   return "";
 };
 FXSPEC["stone-toll-gates"] = [];
@@ -761,7 +813,7 @@ FX["stone-boiling-oil"] = function (k, p) {
 };
 FXSPEC["stone-boiling-oil"] = [];
 FX["stone-high-ground"] = function (k, p) {
-  if (!stCas(k).length) return "You have no castles or Fortifications.";
+  if (!stCas(k).length) return "You have no castles or constructions.";
   stSet("hg", k);
   sX("stone-high-ground", { at: stCasCells(k).slice(0, 10) });
   log(
@@ -773,31 +825,22 @@ FX["stone-high-ground"] = function (k, p) {
 FXSPEC["stone-high-ground"] = [];
 FX["stone-quarry"] = function (k, p) {
   var C = ensureCards(),
-    a = 0,
-    b = 0;
+    a = 0;
   var hi = C.hand[k].indexOf("stone-quarry");
   if (hi >= 0) {
     C.hand[k].splice(hi, 1);
     a = drawFor(k, 1);
-    b = drawPred(k, function (c) {
-      return c.id === "stone-raise-fortifications";
-    });
     C.hand[k].splice(Math.min(hi, C.hand[k].length), 0, "stone-quarry");
   }
-  log(
-    F[k].name +
-      " works the Quarry: " +
-      (a + b) +
-      " card" +
-      (a + b === 1 ? "" : "s") +
-      (b ? " including Raise Fortifications" : "") +
-      ".",
-  );
+  var f = ensureFx();
+  f.qfree = f.qfree || {};
+  f.qfree[k] = (f.qfree[k] || 0) + 1;
+  log(F[k].name + " works the Quarry: " + (a ? "1 card drawn, " : "") + "their next construction is free.");
   return "";
 };
 FXSPEC["stone-quarry"] = [];
 FX["stone-razorwire"] = function (k, p) {
-  if (!stCas(k).length) return "You have no castles or Fortifications.";
+  if (!stCas(k).length) return "You have no castles or constructions.";
   stSet("razor", k);
   log(F[k].name + " strings Razorwire: their castles and Fortifications gain Storm surge this turn.");
   return "";
@@ -1706,8 +1749,8 @@ function stoneSpecial(fx) {
       if (p) fn(p, i, n);
     });
   }
-  if (cid === "stone-raise-fortifications") {
-    var p = sP(q.st_own);
+  if (cid === "stone-master-builder") {
+    var p = sP(q.st_own !== undefined ? q.st_own : homeIdx(fx.k));
     if (p) {
       magicCircle(L, p[0], p[1] + 4, 15, 0, 2200, STONEC, 1);
       stBlocks(L, p[0], p[1] + 4, 150, 1.2, kc);
@@ -2610,7 +2653,7 @@ function stoneMapBurst(g, x, y, anim) {
   function cas(S, p, col) {
     return tk(S, [p[0], p[1] + 8], "🏰", "", col || B);
   }
-  PREVS["stone-raise-fortifications"] = {
+  PREVS["stone-master-builder"] = {
     cells: ALL,
     cap: "A",
     toks: {},
@@ -2621,7 +2664,7 @@ function stoneMapBurst(g, x, y, anim) {
       pop(tk(S, [Bc[0], Bc[1] + 8], "🧱", "", B, 1), 1500);
       return 3000;
     },
-    cap2: "Stone blocks stack up into new Fortifications.",
+    cap2: "A Master Builder raises constructions for 10g each.",
   };
   PREVS["stone-stone-roads"] = {
     cells: { A: B, B: "#2a5a7a", C: B },
@@ -2832,7 +2875,7 @@ function stoneMapBurst(g, x, y, anim) {
       }, 1200);
       return 3000;
     },
-    cap2: "A pickaxe cracks the rock, and two Event cards come out: one of them Raise Fortifications.",
+    cap2: "A pickaxe cracks the rock, and an Event card comes out. Your next construction is free.",
   };
   PREVS["stone-razorwire"] = {
     cells: { A: B, B: B, C: R },
