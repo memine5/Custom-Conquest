@@ -31,8 +31,6 @@ var CHANGELOG = [
         ],
       ],
       [
-      ],
-      [
         "fixes",
         ["Ice crystals of the Salt frost effects grow where they stand instead of flying out from the top-left corner of the map.", "The Archmage's school picker now shows up: the Draw phase is no longer skipped while an Archmage has no school, the old school ends there, and Divination draws its extra card when chosen."],
       ],
