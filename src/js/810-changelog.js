@@ -19,7 +19,7 @@ var CHANGELOG = [
     areas: [
       [
         "cards",
-        ["The Sleet deck is now called Salt."],
+        ["The Sleet deck is now called Salt.", "A sea space that nobody owns (or you or an ally own) and that touches your or an ally's land counts as an allied space for Snowglobe, Ice Wall and Wall of Fire."],
       ],
       [
         "fixes",

@@ -258,7 +258,7 @@ function slBlockName(b) {
 /* a space you or an ally control (land or sea, no dungeon) */
 function slAllyC(k, n) {
   var c = cells[n];
-  return !!c && !c.dungeon && (ownC(c, k) || (!!c.owner && allied(k, c.owner)) || (!!c.own2 && allied(k, c.own2)));
+  return !!c && !c.dungeon && (ownC(c, k) || (!!c.owner && allied(k, c.owner)) || (!!c.own2 && allied(k, c.own2)) || seaAlly(k, n));
 }
 /* the allied spaces next to an enemy or unowned space n: the ice wall runs along those borders */
 function slWallNs(k, n) {
@@ -1122,4 +1122,8 @@ window.RealmSleet = {
   slHitPush: slHitPush,
   slHuntRun: slHuntRun,
   blzCost: blzCost,
+  slAllyC: slAllyC,
+  slWallOK: slWallOK,
+  seaAlly: seaAlly,
+  spNextToAllied: spNextToAllied,
 };

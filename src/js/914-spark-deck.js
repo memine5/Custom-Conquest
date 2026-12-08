@@ -212,10 +212,21 @@ function spRegName(r) {
   var cs = spRegCells(r);
   return "Region of " + (cs.length ? cells[cs[0]].name : "?");
 }
+/* a sea space nobody owns (or you or an ally own) that touches your or an ally's land counts as allied for card picks */
+function seaAlly(k, n) {
+  var c = cells[n];
+  if (!c || !c.sea || c.dungeon) return false;
+  if (c.owner && !ownC(c, k) && !allied(k, c.owner)) return false;
+  return c.nb.some(function (w) {
+    var d = cells[w],
+      ow = d.owner;
+    return !d.sea && !d.dungeon && ow && (ow === k || ownC(d, k) || allied(k, ow));
+  });
+}
 function spNextToAllied(k, n) {
   return cells[n].nb.some(function (w) {
     var ow = cells[w].owner;
-    return ow && (ow === k || allied(k, ow));
+    return (ow && (ow === k || allied(k, ow))) || seaAlly(k, w);
   });
 }
 function spNearMine(k, r) {
