@@ -228,34 +228,45 @@ SEALIDS.lasting.push("stone-master-builder");
       if (old) old.remove();
       var k = acting,
         buy = document.getElementById("buy");
-      if (!G || !buy || !bldOn(k)) return r;
-      var cost = bldCost(k),
-        row = mk("div", null, "pick"),
-        hd = mk("div", null, "hint");
+      if (!G || !buy || G.ph === 0) return r;
+      var has = !!(G.fx && G.fx.build && G.fx.build[k]),
+        rec = PH[G.ph] === "Recruit",
+        cost = bldCost(k),
+        row = mk("div", null, "pick");
       row.id = "buildrow";
-      hd.textContent = BLD.t
-        ? "Click a glowing space to build a " + BLDT[BLD.t].n + (cost ? " for " + cost + "g" : " for free") + ". Esc cancels."
-        : "Build for " + (cost ? cost + "g" : "free") + ". Building on one of yours restores it.";
-      row.appendChild(mk("b", "🧱 Build"));
-      row.appendChild(hd);
-      var bs = mk("div", null, "buildbtns");
       BLDKEYS.forEach(function (t) {
         var T = BLDT[t],
-          b = mk("button", T.i + " " + T.n + " · " + (cost ? cost + "g" : "free"));
+          b = mk("button", T.i + " " + T.n + " · " + (cost ? cost + "g" : "free")),
+          why = !has ? "Play Master Builder to build." : !rec ? "You can build only in the Recruit phase." : G.gold[k] < cost ? F[k].name + " can’t afford a " + T.n + "." : "";
         b.type = "button";
-        b.className = BLD.t === t ? "on" : "";
-        b.disabled = G.gold[k] < cost;
-        b.title = b.disabled ? "You need " + cost + "g." : BLDHELP[t];
+        b.setAttribute("aria-disabled", String(!!why));
+        b.className = why ? "dis" : BLD.t === t ? "on" : "";
         b.addEventListener("click", function () {
+          hideTip();
+          if (why) {
+            bmsg = why;
+            render();
+            return;
+          }
           bldPick(t);
         });
         tipOn(b, bldTipDef(t, cost));
-        bs.appendChild(b);
+        row.appendChild(b);
       });
-      row.appendChild(bs);
       buy.parentNode.insertBefore(row, buy.nextSibling);
+      if (BLD.t) {
+        var hd = mk("p", "Click a glowing space to build a " + BLDT[BLD.t].n + (cost ? " for " + cost + "g" : " for free") + ". Esc cancels.", "hint");
+        hd.id = "buildrow-h";
+        row.parentNode.insertBefore(hd, row.nextSibling);
+      }
     } catch (e) {}
     return r;
+  };
+  var r1 = render;
+  render = function () {
+    var h = document.getElementById("buildrow-h");
+    if (h) h.remove();
+    return r1.apply(this, arguments);
   };
 })();
 /* Demolish plays Shatter's map effect */

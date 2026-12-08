@@ -379,7 +379,8 @@ body.spec #endvotebtn{display:none!important}
 .cqbar.on{background:#1b7a45;border-color:#3ddc78;color:#fff}
 .spreadrow{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .spreadrow .hint2{flex:1}
-#buildrow{margin-top:8px;display:flex;flex-direction:column;gap:4px}
-#buildrow .buildbtns{display:flex;flex-wrap:wrap;gap:6px}
-#buildrow .buildbtns button{flex:1 1 45%;padding:6px 8px}
-#buildrow .buildbtns button.on{outline:2px solid #f5d77a}
+#buildrow{margin-top:8px}
+#buildrow button{border-color:color-mix(in srgb,var(--me) 50%,#2a2216);background:linear-gradient(90deg,color-mix(in srgb,var(--me) 26%,#17130b),color-mix(in srgb,var(--me) 8%,#100d07));box-shadow:inset 3px 0 0 var(--me)}
+#buildrow button:not(.dis):hover{border-color:var(--me);box-shadow:inset 3px 0 0 var(--me),0 0 14px color-mix(in srgb,var(--me) 30%,transparent)}
+#buildrow button.on{outline:2px solid #f5d77a}
+#buildrow button.dis{border-color:color-mix(in srgb,var(--me) 22%,#2a2216);background:color-mix(in srgb,var(--me) 7%,#0f0c07);box-shadow:inset 3px 0 0 color-mix(in srgb,var(--me) 35%,#2a2216)}
