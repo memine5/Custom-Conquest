@@ -956,6 +956,7 @@ function slIceDraw(e) {
     if (fogged(n)) return;
     var c = cells[n],
       g = el("g", { class: "sleet-ice" }, tokG);
+    tokG.insertBefore(g, tokG.firstChild); /* drawn under the units */
     sbPontoonDraw(g, n, false, last);
     if (last) {
       var t = el("text", { x: c.p[0], y: c.p[1] - 14, "text-anchor": "middle", style: "font-size:15px" }, g);
@@ -980,12 +981,13 @@ function slIceDraw(e) {
         if (!ns.length) return;
         var g = el("g", { class: "sleet-wall" }, tokG),
           first = null;
+        tokG.insertBefore(g, tokG.firstChild); /* drawn under the units */
         /* the wall runs along the shared border with each allied space */
         ns.forEach(function (x) {
           var e = slEdge(w.a, x);
           if (!first) first = e[Math.floor(e.length / 2)];
           [
-            [F[w.o].c, 12],
+            [F[w.o].c, 11],
             ["#8d8577", 7],
             ["#cfc6b4", 3, "7 3"],
           ].forEach(function (st) {
@@ -1008,10 +1010,10 @@ function slIceDraw(e) {
         if (fogged(d.c)) return;
         var c = cells[d.c].p,
           g = el("g", { class: "sleet-dome" }, tokG);
+        tokG.insertBefore(g, tokG.firstChild); /* drawn under the units */
         d.cells.forEach(function (n) {
           if (fogged(n) || !cells[n].d) return;
-          el("path", { d: cells[n].d, fill: "#8d8577", "fill-opacity": 0.3, stroke: "none", "pointer-events": "none" }, g);
-          el("path", { d: cells[n].d, fill: "none", stroke: F[d.o].c, "stroke-width": 4.5, "stroke-opacity": 0.95, "stroke-linejoin": "round", "pointer-events": "none" }, g);
+          el("path", { d: cells[n].d, fill: "#8d8577", opacity: 0.3, stroke: F[d.o].c, "stroke-width": 3, "stroke-linejoin": "round", "pointer-events": "none" }, g);
           el("path", { d: stShieldP(cells[n].p[0], cells[n].p[1] + 14, 1.1), fill: n === d.c ? "#9c9384" : "none", stroke: "#4a4338", "stroke-width": 1.2, opacity: n === d.c ? 0.85 : 0.35, "pointer-events": "none" }, g);
         });
         var t = el("text", { x: c[0], y: c[1] - 30, "text-anchor": "middle", style: "font-size:11px;font-weight:800;fill:#2a2216;paint-order:stroke;stroke:#e8dfc8;stroke-width:3px" }, g);

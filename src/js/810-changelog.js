@@ -24,7 +24,7 @@ var CHANGELOG = [
       [
         "map",
         [
-          "Walls and Shields are outlined in their owner's colour. Stone Roads are stone pontoon bridges: a grey stone slab with joints and an outline in the owner's colour, on stone floats where the road crosses sea. They are laid from the capital outward as before.",
+          "Walls, Shields, Pontoons and Stone Roads are drawn behind the units. Stone Roads are stone pontoon bridges: a grey stone slab with joints and an outline in the owner's colour, on stone floats where the road crosses sea. They are laid from the capital outward as before.",
           "Stone builds have their own look: Fortifications are stacked blocks, Walls are laid stone by stone along the border, a Shield is a stone-plated dome with a crest (cracks as it loses HP), and a Pontoon is a small plank deck on floats in the middle of its sea space, with plank bridges to the land spaces and Pontoons next to it. Master Builder and Demolish have new map effects and Codex previews to match.",
         ],
       ],

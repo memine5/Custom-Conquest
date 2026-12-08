@@ -1122,7 +1122,7 @@ function stRoadLine(g, lists, col) {
 function roadLayer() {
   var g = document.getElementById("roadlayer");
   if (g && g.isConnected) return g;
-  var ref = document.getElementById("pfx") || (typeof tokG !== "undefined" && tokG);
+  var ref = (typeof tokG !== "undefined" && tokG) || document.getElementById("pfx"); /* under the units */
   if (!ref || !ref.parentNode) return null;
   g = el("g", { id: "roadlayer", "pointer-events": "none" });
   ref.parentNode.insertBefore(g, ref);
