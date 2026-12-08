@@ -1016,18 +1016,19 @@ function stDeckD(pts, sea) {
   }
   return out.join(" ");
 }
-/* all the roads of one kingdom as ONE shape per layer (deck, white edge, black road, kingdom streak). Every road is a
-   piece of the same path, so where roads meet there is no doubled-up overlap. chains = [{ pts, sea }]. Returns the paths. */
+/* all the roads of one kingdom as ONE shape per layer: a stone pontoon bridge (stone floats under the sea stretches, an
+   owner-colour outline, a grey stone slab with joints). Every road is a piece of the same path, so where roads meet there
+   is no doubled-up overlap. chains = [{ pts, sea }]. Returns the paths. */
 function stRoadPts(g, chains, col) {
   var out = [],
-    P = function (d, c, w, dash) {
+    P = function (d, c, w, dash, cap) {
       if (!d) return null;
       var e = mfx(g, "path", {
         d: d,
         fill: "none",
         stroke: c,
         "stroke-width": w,
-        "stroke-linecap": "round",
+        "stroke-linecap": cap || "round",
         "stroke-linejoin": "round",
       });
       if (dash) e.setAttribute("stroke-dasharray", dash);
@@ -1049,12 +1050,13 @@ function stRoadPts(g, chains, col) {
       })
       .join(" ");
   if (deck.replace(/\s/g, "")) {
-    P(deck, "#4a3320", 11);
-    P(deck, "#a97c4a", 9, "1.8 1.8");
+    P(deck, "#3f3b33", 13.4, "4.4 4.2", "butt");
+    P(deck, "#8d8577", 12, "4.4 4.2", "butt");
   }
-  P(road, "#ffffff", 6);
-  P(road, "#101010", 4.4);
-  P(road, col || "#ffd877", 1.8);
+  P(road, col || "#ffd877", 10);
+  P(road, "#8d8577", 7);
+  P(road, "#6f685a", 7, "0.7 3.3", "butt");
+  P(road, "#cfc6b4", 1.6, "3 2.6", "butt");
   return out;
 }
 /* chains of road edges: each chain runs between junctions / ends, as a list of space ids */
