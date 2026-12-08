@@ -193,6 +193,7 @@ reg('fort',1.2,function(c,t){
     return GKIND[Math.max.apply(null, dc)] || "fighter";
   }
   function animOf(id) {
+    if (/^(abpriest|abherald|abvessel|abmanif|faceless)$/.test(id)) id = "wizard";
     for (var n = 0; n < 4 && id; n++) {
       if (FN[id]) return id;
       var d = typeof def === "function" ? def(id) : null;

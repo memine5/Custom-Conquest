@@ -75,7 +75,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `760-declared-battles.js` | 105 | Declared battles | render |
 | `770-token-keywords.js` | 143 | Keyword icons | drawTokens |
 | `780-ready-nudge.js` | 71 | "Everyone's ready, waiting for you" popup + chime (online only) | render |
-| `820-card-short.js` | 66 | shorter wording for long card descriptions |  |
+| `820-card-short.js` | 67 | shorter wording for long card descriptions |  |
 | `830-move-plan.js` | 329 | Move phase split into Plan and Go | nextPhase, applyIntent, commit, snapshot, drawTokens, nextLabel, render |
 | `840-artifact-fanfare.js` | 83 | "Artifact found!" popup + fanfare for the player whose heroes get one | render |
 | `850-game-clock.js` | 34 | Game timer: play time (hours and minutes) next to the turn number | render |
@@ -86,7 +86,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
 | `810-changelog.js` | 518 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
-| `896-card-wording.js` | 208 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
+| `896-card-wording.js` | 209 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
 | `897-bug-fixes.js` | 147 | Bug fixes layered on top of the main game (see docs/KNOWN-ISSUES.md) | dealHit, applyIntent, doMove, settle, fightRound0 |
 | `898-more-changes.js` | 146 | Remember the player name on this device | renderHandBar |
@@ -107,7 +107,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `915-deck-order.js` | 40 | Deck order in the deck lists: Stone, Smoke, Spark, Sleet, Nature sit side by side | loadLib |
 | `916-root-bridge.js` | 292 | Walkable sea (Root Bridge now, Frozen Sea later) | fxOpts2, fxWhyNot, calcReach, doMove, strandFix, drawTrapIcons |
 | `917-spark-anims.js` | 269 | Spark animations: Kindling (draw), Flash fire (discard), fire burst on the map, flame marks, fire wall |  |
-| `918-sleet-deck.js` | 1145 | Sleet deck (ice, drowned cities and things beneath the waves) | loadLib, doMove, dealHit0, applyHits, nextPhase, fxOpts2, fxWhyNot, drawTrapIcons, render |
+| `918-sleet-deck.js` | 1147 | Sleet deck (ice, drowned cities and things beneath the waves) | loadLib, doMove, dealHit0, applyHits, nextPhase, fxOpts2, fxWhyNot, drawTrapIcons, render |
 | `919-smoke-deck.js` | 865 | Smoke deck (smoke, shadows and blades from the dark) | loadLib, commit, fogged, hidU, snapshot, kw, rollSet, doMove, fxOpts2, fxWhyNot, startBattles, drawTrapIcons |
 | `920-smoke-anims.js` | 89 | Smoke animations: "Shade and form" (draw) and "Shredded by wind" (discard) |  |
 | `921-sleet-anims.js` | 121 | Sleet animations: "Rising from the deep" (draw) and "Shatter" (discard) |  |
@@ -126,4 +126,5 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `934-build-bar.js` | 298 | Master Builder: the Build bar in the Recruit phase (Fortification, Wall, Shield, Pontoon) | applyIntent, phaseIdle, select, render, renderBuy |
 | `935-stone-build-fx.js` | 229 | Stone build effects: Fortification, Wall, Shield, Pontoon and Demolish (map effects; the drawing helpers are shared with the Codex previews) | stoneSpecial |
 | `936-salt-cards.js` | 428 | Salt deck, new cards: Siren Song, Delirium, Drowned Dominion, Sea Monster (+ the Spreading Madness dice tier) | commit, fxOpts2, fxWhyNot, drawTrapIcons |
+| `937-abyssal-ascension.js` | 574 | Salt: Abyssal Ascension (a Priest that grows with its Worshippers, sea crossing, keyword picks) | drawPhase, nextPhase, phaseIdle, applyIntent, kw, reachCore, routeViaTry, walkSea, seaNoStop, wardedSpace, dealHit, startBattles, commit, rollSet, reinfOptions, pickBar, unitFxList |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

@@ -9,6 +9,7 @@ var CARDSHORT = {
   "sleet-siren-song": "Pick an enemy group and a sea space you control. The group uses all its moves to get there.",
   "sleet-delirium": "Pick an enemy group. It is neutral for 2 turns. It cannot move and anyone can attack it.",
   "sleet-drowned-dominion": "Capture empty sea next to your allied land spaces.",
+  "sleet-abyssal-ascension": "Lasting. Cross sea spaces. Each Draw phase your Abyssal Priest grows.",
   "sleet-sea-monster": "Hidden Trap on a land space next to your sea. When triggered, a Monster leaps out and attacks.",
   "sleet-iceberg": "Place a hidden Trap on a sea space. When triggered, enemy units there are Frozen.",
   "nature-hunted": "Place a hidden Trap. The group that triggers it is Hunted: a dungeon guardian attacks it next Move phase.",

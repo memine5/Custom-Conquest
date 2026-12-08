@@ -1955,7 +1955,7 @@ function strandFix() {
   G.units.forEach(function (u) {
     if (u.dead || u.on || u.owner === 9 || u.dice) return;
     var c = cells[u.at];
-    if (!c || !c.sea || kw(u, "flying") || isSeaU(u) || walkSea(u.at, u.owner)) return;
+    if (!c || !c.sea || kw(u, "flying") || kw(u, "amphibious") || isSeaU(u) || walkSea(u.at, u.owner)) return;
     var t = G.units.filter(function (x) {
       return !x.dead && x !== u && x.owner === u.owner && x.at === u.at && capOf(def(x.def)) > 0 && freeCap(x) > 0;
     })[0];

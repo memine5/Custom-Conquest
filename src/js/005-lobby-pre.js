@@ -20,6 +20,11 @@
       hydra: "🐍",
       citadel: "🏯",
       fort: "🧱",
+      abpriest: "🐙",
+      abherald: "🦑",
+      abvessel: "🌊",
+      abmanif: "⛧",
+      faceless: "👁",
     },
     PICKS = [
       "🗡️",
@@ -361,6 +366,61 @@
       ],
     ],
     [
+      "abpriest",
+      "Abyssal Priest",
+      "Worshipper cult",
+      2,
+      0,
+      "1d6",
+      2,
+      0,
+      [["Amphibious", "Can move and stop on both land and sea spaces."]],
+    ],
+    [
+      "abherald",
+      "Abyssal Herald",
+      "Worshipper cult",
+      2,
+      0,
+      "2d8",
+      2,
+      0,
+      ["D2",,["Amphibious", "Can move and stop on both land and sea spaces."]],
+    ],
+    [
+      "abvessel",
+      "Abyssal Vessel",
+      "Worshipper cult",
+      2,
+      0,
+      "3d10",
+      2,
+      0,
+      ["D3",,["Amphibious", "Can move and stop on both land and sea spaces."]],
+    ],
+    [
+      "abmanif",
+      "Incomplete Manifestation",
+      "Worshipper cult",
+      2,
+      0,
+      "4d12",
+      2,
+      0,
+      ["D4",,["Amphibious", "Can move and stop on both land and sea spaces."]],
+    ],
+    [
+      "faceless",
+      "The Faceless One",
+      "Elite horror",
+      3,
+      0,
+      "5d20",
+      2,
+      1,
+      ["D5",,["Amphibious", "Can move and stop on both land and sea spaces."],["Corrupting Madness", "When this unit destroys a unit, that unit permanently joins you, also during combat."]],
+    ],
+    [
       "fort",
       "Fortifications",
       "Castle",
@@ -451,6 +511,11 @@
       "The Gladiator",
       "Disables all enemy keywords (except Sure footed, Hero, Durable, Transportation, Flying, Capturable, Place pieces, Seaborne and elite keywords)",
     ],
+    ["Amphibious", "Can move and stop on both land and sea spaces."],
+    ["Corrupting Madness", "When this unit destroys a unit, that unit permanently joins you, also during combat."],
+    ["Shape shift", "Can only be hit on 7+. It can look like any other land unit to other players until it deals or takes damage or starts a battle."],
+    ["Horrifying", "Enemy units in its battles get -1 to attack rolls (d6 rolls excepted) and cannot be reinforced."],
+    ["Forbidden knowledge", "When a battle with this unit begins, each enemy unit has a 20% chance to become neutral until the battle ends."],
     ["Tactics (General)", "Gives all allies in the same space +1 to their attack."],
     ["The General", "All allies in the same space have Alert and can reinforce battles from 4 spaces away."],
     ["Eldritch Blast (Archmage)", "Rolls damage in the first strike phase and ignores target priority."],
@@ -538,7 +603,7 @@
     try {
       var d = JSON.parse(localStorage.getItem(KEY));
       if (Array.isArray(d) && d.length)
-        return d.map(clean).map(function (u) {
+        return d.map(clean).concat(seed().filter(function (n) { return /^(abpriest|abherald|abvessel|abmanif|faceless)$/.test(n.id) && !d.some(function (x) { return x.id === n.id; }); })).map(function (u) {
           if (!u.icon && IC[u.id]) u.icon = IC[u.id];
           if (!u.base && BASE[u.id]) u.base = BASE[u.id];
           u.kw.forEach(function (k) {

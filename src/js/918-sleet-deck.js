@@ -32,11 +32,12 @@ BC.sleet = [
   ],
   [1, "Income", "Gift of the Deep", "Gain 1g for each sea space you control (max 10g)."],
   [2, "Draw", "Trawl", "Draw 2 Event cards or 1 Treasure card."],
-  [3, "Combat", "Spreading Madness", "Pick one of your battles. Enemy units in it roll one die tier lower for the rest of the battle (d10 becomes d8, minimum d6)."],
+  [2, "Combat", "Spreading Madness", "Pick one of your battles. Enemy units in it roll one die tier lower for the rest of the battle (d10 becomes d8, minimum d6)."],
   [1, "Move", "Siren Song", "Pick an enemy group and a sea space you control. The group uses all its moves to get to that space."],
   [1, "Move", "Delirium", "Pick an enemy group. It becomes neutral for 2 turns. It cannot move and anyone can attack it."],
   [1, "Conquest", "Drowned Dominion", "Capture every empty sea space next to your allied land spaces."],
   [2, "Recruit", "Sea Monster", "Place a hidden Trap card on an empty land space next to a sea space you control. When triggered, a Monster leaps from the sea and attacks the group that triggered it."],
+  [1, "Any", "Abyssal Ascension", "Lasting. Your units can move across sea spaces but cannot stop on them. At the start of each Draw phase, summon an Abyssal Priest at your capital, or add a Worshipper to it if it is there. Playing it summons a Priest with 1 Worshipper. You can have one Priest."],
 ];
 /* add Sleet to the built-in library without rebuilding it (the wording pass of earlier decks stays applied) */
 (function () {
@@ -129,6 +130,7 @@ Object.assign(FLAV, {
   "sleet-siren-song": "You will follow it. You always do.",
   "sleet-delirium": "Nobody gave the order. Nobody remembers who did.",
   "sleet-drowned-dominion": "Every shore is a doorway.",
+  "sleet-abyssal-ascension": "One more voice in the chorus, and the sea answers.",
   "sleet-sea-monster": "The waves were not the only thing rising.",
   "nature-hunted": "The woods have been counting your steps.",
   "nature-strangling-vines": "Slow, patient and green.",

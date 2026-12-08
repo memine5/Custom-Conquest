@@ -15,7 +15,7 @@ const mine=(o,at)=>G().units.filter(u=>!u.dead&&u.owner===o&&u.at===at&&u.def!==
 
 const sl=w.RealmSpark.LIB.cards.filter(c=>c.deck==='sleet');
 const ids=['sleet-siren-song','sleet-delirium','sleet-drowned-dominion','sleet-sea-monster'];
-ok(ids.every(i=>sl.some(c=>c.id===i))&&sl.find(c=>c.id==='sleet-sea-monster').amount===2&&sl.find(c=>c.id==='sleet-spreading-madness').amount===3,'new Salt cards in the deck, Sea Monster x2, Spreading Madness x3');
+ok(ids.every(i=>sl.some(c=>c.id===i))&&sl.find(c=>c.id==='sleet-sea-monster').amount===2&&sl.find(c=>c.id==='sleet-spreading-madness').amount===2,'new Salt cards in the deck, Sea Monster x2, Spreading Madness x2');
 ok(sl.reduce((a,c)=>a+(c.amount||1),0)===20,'Salt has 20 cards');
 // ---- dice tiers
 {const b={mad:{1:1}};const e={owner:2},f={owner:1};

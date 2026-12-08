@@ -2794,7 +2794,7 @@ function doMove(idm, n, seat, via) {
   /* boarding: the seats of all your ships in that space add up; units that don't fit stay where they were */
   var boarders = cells[n].sea && !walkSea(n, seat)
     ? sl.filter(function (u) {
-        return !u.on && !isSeaU(u) && !kw(u, "flying");
+        return !u.on && !isSeaU(u) && !kw(u, "flying") && !kw(u, "amphibious");
       })
     : [];
   if (boarders.length) {
