@@ -379,3 +379,7 @@ body.spec #endvotebtn{display:none!important}
 .cqbar.on{background:#1b7a45;border-color:#3ddc78;color:#fff}
 .spreadrow{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .spreadrow .hint2{flex:1}
+#buildrow{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+#buildrow .buildbtns{display:flex;flex-wrap:wrap;gap:6px}
+#buildrow .buildbtns button{flex:1 1 45%;padding:6px 8px}
+#buildrow .buildbtns button.on{outline:2px solid #f5d77a}

@@ -9,7 +9,7 @@ BDECKS.push([
 BC.stone = [
   [
     1,
-    "Recruit",
+    "Any",
     "Master Builder",
     "Lasting. In your Recruit phase you can pay 10g to build a Fortification, a Rampart, a Bulwark Dome or a Causeway. Building on a construction of yours restores it.",
   ],

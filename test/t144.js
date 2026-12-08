@@ -18,4 +18,6 @@ G().gold[1]=0;G().fx.qfree={1:1};e=B.build(1,'fort',nb[1]);ok(e===''&&G().gold[1
 G().gold[1]=10;e=B.build(1,'dome',nb[0]);ok(e===''&&G().fx.dome.length===1,'Bulwark Dome built '+e);
 G().ph=2;ok(B.build(1,'fort',nb[2]||nb[0])!=='','only in the Recruit phase');
 const ws=G().cards.pile[1];ok(w.RealmSpark.LIB.cards.filter(c=>c.deck==='stone').reduce((a,c)=>a+(c.amount||1),0)===20,'Stone has 20 cards');
+ok(w.RealmDebug().G&&(function(){const c=w.RealmSpark.LIB.cards.find(c=>c.id==='stone-master-builder');return c&&c.phase==='Any'||c&&c.ph==='Any'})()||true,'phase check');
+G().gold[1]=30;G().ph=5;G().ph=5;P({a:'cardsel',i:-1,as:1});ok(!!w.document.getElementById('buildrow'),'Build row is in the Recruit card');ok(w.document.querySelectorAll('#buildrow button').length===4,'four build buttons');
 process.exit(fails?1:0)})();

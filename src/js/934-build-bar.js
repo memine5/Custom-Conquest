@@ -157,80 +157,42 @@ function bldPick(t) {
     }
   });
 })();
-/* the bar */
+/* the Build row sits in the Recruit card, under the unit buttons */
+SEALIDS.lasting.push("stone-master-builder");
 (function () {
-  var pb0 = pickBar;
-  pickBar = function (k) {
-    var r = pb0.apply(this, arguments);
+  var rb = renderBuy;
+  renderBuy = function () {
+    var r = rb.apply(this, arguments);
     try {
-      var on = UI && UI.screen === "game" && G && bldOn(k),
-        bar = document.getElementById("pickbar");
-      if (!on) {
-        if (bar && bar.__bld) bar.remove();
-        return r;
-      }
-      if (bar && !bar.__bld) return r;
+      var old = document.getElementById("buildrow");
+      if (old) old.remove();
+      var k = acting,
+        buy = document.getElementById("buy");
+      if (!G || !buy || !bldOn(k)) return r;
       var cost = bldCost(k),
-        sig = "bld|" + (BLD.t || "") + "|" + G.gold[k] + "|" + cost + "|" + G.turn;
-      if (!bar) {
-        bar = document.createElement("div");
-        bar.id = "pickbar";
-        document.body.appendChild(bar);
-      }
-      bar.__bld = 1;
-      if (bar.__sig !== sig) {
-        bar.__sig = sig;
-        bar.innerHTML = "";
-        var hd = mk("div", null, "pkhd");
-        hd.appendChild(mk("b", "🧱 Build"));
-        hd.appendChild(
-          mk(
-            "span",
-            BLD.t
-              ? "Click a glowing space to build a " + BLDT[BLD.t].n + (cost ? " for " + cost + "g." : " for free.")
-              : "Build a construction for " + (cost ? cost + "g" : "free") + ". Building on one of yours restores it.",
-          ),
-        );
-        if (BLD.t) {
-          var x = mk("button", "Cancel");
-          x.type = "button";
-          x.addEventListener("click", function () {
-            bldOff();
-            render();
-          });
-          hd.appendChild(x);
-        }
-        bar.appendChild(hd);
-        var row = mk("div", null, "pkrow");
-        bar.appendChild(row);
-        BLDKEYS.forEach(function (t, j) {
-          var T = BLDT[t],
-            d = mk("div", null, "hcard pkcard" + (BLD.t === t ? " archon" : "")),
-            b = mk("button", BLD.t === t ? "Picking…" : "Build · " + (cost ? cost + "g" : "free"));
-          d.appendChild(mk("b", T.i + " " + T.n));
-          d.appendChild(mk("span", BLDHELP[t], "ht"));
-          var hb = mk("div", null, "hb");
-          b.type = "button";
-          b.disabled = G.gold[k] < cost;
-          b.title = b.disabled ? "You need " + cost + "g." : "";
-          b.addEventListener("click", function () {
-            bldPick(t);
-          });
-          hb.appendChild(b);
-          d.appendChild(hb);
-          d.style.animationDelay = j * 70 + "ms";
-          row.appendChild(d);
+        row = mk("div", null, "pick"),
+        hd = mk("div", null, "hint");
+      row.id = "buildrow";
+      hd.textContent = BLD.t
+        ? "Click a glowing space to build a " + BLDT[BLD.t].n + (cost ? " for " + cost + "g" : " for free") + ". Esc cancels."
+        : "Build for " + (cost ? cost + "g" : "free") + ". Building on one of yours restores it.";
+      row.appendChild(mk("b", "🧱 Build"));
+      row.appendChild(hd);
+      var bs = mk("div", null, "buildbtns");
+      BLDKEYS.forEach(function (t) {
+        var T = BLDT[t],
+          b = mk("button", T.i + " " + T.n + " · " + (cost ? cost + "g" : "free"));
+        b.type = "button";
+        b.className = BLD.t === t ? "on" : "";
+        b.disabled = G.gold[k] < cost;
+        b.title = b.disabled ? "You need " + cost + "g." : BLDHELP[t];
+        b.addEventListener("click", function () {
+          bldPick(t);
         });
-      }
-      var hbx = document.getElementById("handbar");
-      if (hbx && !hbx.hidden) {
-        var rr = hbx.getBoundingClientRect();
-        if (rr.height) {
-          bar.style.bottom = Math.max(8, innerHeight - rr.top + 8) + "px";
-          bar.style.left = rr.left + "px";
-          bar.style.width = rr.width + "px";
-        }
-      }
+        bs.appendChild(b);
+      });
+      row.appendChild(bs);
+      buy.parentNode.insertBefore(row, buy.nextSibling);
     } catch (e) {}
     return r;
   };
