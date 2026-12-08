@@ -2165,8 +2165,7 @@ function rollSet(b, us) {
       f = m ? +m[2] : 6,
       i;
     if (u.el === "evo" && u.def === "archmage") n = 4;
-    if (u.el === "enc" && u.def === "archmage" && b.ss) n = 1;
-    else if (b.ss) {
+    if (b.ss) {
       /* every Storm surge rolls one d8 per surging unit, unless a card says otherwise */
       n = 1;
       f = 8;

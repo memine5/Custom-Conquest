@@ -58,7 +58,7 @@ G().ph=1;ok(A().doSchool(1,ar.id,'nec')===''&&ar.el==='nec','Necromancy picked i
  ok(ar.el&&bar&&bar.classList.contains('archmini')&&/change/.test(bar.textContent),'it shrinks to a chip after you choose ('+(bar&&bar.textContent)+')');
  bar.querySelector('button').click();bar=d.getElementById('pickbar');
  ok(bar&&!bar.classList.contains('archmini'),'clicking the chip opens it again');}
-// Enchantment: +1 move, Flying, Storm surge with 1d20
+// Enchantment: +1 move, Flying, Storm surge with 1d8
 {const D2=()=>w.RealmDebug().api;ar.el='abj';const m0=I().TDEF?0:0;
  const mv0=M().mvOf(ar);A().doSchool(1,ar.id,'enc');
  ok(M().mvOf(ar)===mv0+1&&mv0===2,'Enchantment gives +1 move ('+mv0+' -> '+M().mvOf(ar)+')');

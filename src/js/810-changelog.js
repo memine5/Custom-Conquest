@@ -26,7 +26,7 @@ var CHANGELOG = [
         [
           "Constructions moved to Stone: the new Master Builder card lets you build a Fortification, a Rampart (wall along the borders of an enemy or unowned space next to an allied space), a Bulwark Dome (covers an allied space and its neighbours, absorbs damaging effects, does not block movement) or a Causeway (walkable sea) for 10g each in your Recruit phase, from a new Build bar. Building on one of yours restores it.",
           "Demolish (Stone) removes one of your Ramparts or Bulwark Domes and hits enemy groups around it. Quarry draws an Event card and makes your next construction free. Toll Gates, Razor Wire, Stone Roads, High Ground, Reinforced Walls, Annexation, Muster and Watchtowers count every construction. Stone Roads links one picked castle or construction.",
-          "Every Storm surge now rolls a d8 per unit, except the Archmage Enchantment (d20).",
+          "Every Storm surge now rolls a d8 per unit, the Archmage Enchantment included.",
           "Salt lost its construction cards (Rime of R'lyeh, Ice Wall, Snowglobe, Shatter, Defrost); Trawl now draws 2 Event cards or 1 Treasure card.",
         ],
       ],
