@@ -249,7 +249,7 @@
         ["Eldritch Blast", "Rolls damage in the first strike phase and ignores target priority."],
         [
           "Attune",
-          "Choose a school in each Income phase. It lasts until your next Income phase: 💀 Necromancy, 🔮 Divination, ⚡ Evocation, 🛡️ Abjuration or 🌀 Enchantment.",
+          "Choose a school at the start of each Draw phase. It lasts until your next Draw phase: 💀 Necromancy, 🔮 Divination, ⚡ Evocation, 🛡️ Abjuration or 🌀 Enchantment.",
         ],
       ],
     ],
@@ -450,7 +450,7 @@
     ["Tactics (General)", "Gives all allies in the same space +1 to their attack."],
     ["The General", "All allies in the same space have Alert and can reinforce battles from 4 spaces away."],
     ["Eldritch Blast (Archmage)", "Rolls damage in the first strike phase and ignores target priority."],
-    ["Attune (Archmage)", "Choose a school in each Income phase. It lasts until your next Income phase."],
+    ["Attune (Archmage)", "Choose a school at the start of each Draw phase. It lasts until your next Draw phase."],
     ["🌀 Enchantment", "The Archmage gets +1 move, Flying and Storm surge (1d20)."],
     ["💀 Necromancy", "When a unit other than a Foot Soldier dies in the same space as the Archmage, a Foot Soldier of yours appears there."],
     ["🔮 Divination", "Gain +5g income and draw 1 extra Event card each Draw phase."],

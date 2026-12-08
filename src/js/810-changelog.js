@@ -23,7 +23,7 @@ var CHANGELOG = [
       ],
       [
         "fixes",
-        ["Ice crystals of the Salt frost effects grow where they stand instead of flying out from the top-left corner of the map."],
+        ["Ice crystals of the Salt frost effects grow where they stand instead of flying out from the top-left corner of the map.", "The Archmage's school picker now shows up: the Draw phase is no longer skipped while an Archmage has no school, the old school ends there, and Divination draws its extra card when chosen."],
       ],
     ],
   },
@@ -327,7 +327,7 @@ var CHANGELOG = [
         "cards",
         [
           "Cards that roll dice show the roll on their card popup, like the combat rolls.",
-          "The Archmage replaces the Lich: pick one of five schools (including Enchantment) in each Income phase.",
+          "The Archmage replaces the Lich: pick one of five schools (including Enchantment) at the start of each Draw phase; it lasts until the next Draw phase.",
           "Hand cards that give gold show their current worth; cards you can’t play turn grey and sink down.",
           "Trade Embargo is a Draw phase card.",
           "Preemptive strike and Flanking maneuvers work like Onslaught: pick a group, any phase, lasting the turn.",
