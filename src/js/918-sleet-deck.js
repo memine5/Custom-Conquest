@@ -1,8 +1,8 @@
 /* ===== Sleet deck (ice, drowned cities and things beneath the waves) =====
    State (all in G.fx so it travels with saves and snapshots):
      G.fx.wsea  frozen sea entries (kind "ice", shared with the Root Bridge in 916): walkable by everyone
-     G.fx.iwall [{id,a,ns,hp,o}]     Rampart (built from Stone's Build bar) along the borders of a space
-     G.fx.dome  [{id,c,cells,hp,o}] Bulwark Dome over a space and its neighbours (absorbs damaging effects, never blocks movement)
+     G.fx.iwall [{id,a,ns,hp,o}]     Wall (built from Stone's Build bar) along the borders of a space
+     G.fx.dome  [{id,c,cells,hp,o}] Shield over a space and its neighbours (absorbs damaging effects, never blocks movement)
      G.fx.blz   [{r,o,u}]           Whispering Blizzard: entering or leaving region r costs 1 extra move through turn u
      G.fx.hunt  [{ids,o,t,done}]    Hunted groups (Nature): a dungeon guardian attacks them at the next Move phase */
 var SLTC = "#5fb3b3";
@@ -197,7 +197,7 @@ function blzCost(c, w) {
 /* the wall or dome that blocks a step from -> to for this seat, or null */
 function slBlocker(from, to, seat, noWalls) {
   var hit = null;
-  /* Ramparts let Flying units pass; a Bulwark Dome never blocks movement */
+  /* Walls let Flying units pass; a Shield never blocks movement */
   slWalls().forEach(function (w) {
     if (noWalls || hit || !foe(w.o, seat) || w.o === 9) return;
     var ns = w.ns || [];
@@ -213,8 +213,8 @@ function slRemove(b) {
 }
 function slBlockName(b) {
   return b.t === "wall"
-    ? "the Rampart along the borders of " + cells[b.ref.a].name
-    : "the Bulwark Dome over " + cells[b.ref.c].name;
+    ? "the Wall along the borders of " + cells[b.ref.a].name
+    : "the Shield over " + cells[b.ref.c].name;
 }
 /* a space you or an ally control (land or sea, no dungeon) */
 function slAllyC(k, n) {
@@ -389,13 +389,13 @@ function slBreak(dm, self, idm, n, seat, sl, from, steps, hitAt, bl) {
           });
         });
         if (absorbed) {
-          log("🧊 The Bulwark Dome absorbs " + absorbed + (absorbed === 1 ? " hit" : " hits") + " at " + cells[b.at].name + ".");
+          log("🧊 The Shield absorbs " + absorbed + (absorbed === 1 ? " hit" : " hits") + " at " + cells[b.at].name + ".");
           domes.forEach(function (d) {
             if (d.hp <= 0) {
               G.fx.dome = G.fx.dome.filter(function (x) {
                 return x !== d;
               });
-              log("🧊 The Bulwark Dome over " + cells[d.c].name + " is destroyed.");
+              log("🧊 The Shield over " + cells[d.c].name + " is destroyed.");
             }
           });
         }
@@ -549,14 +549,14 @@ function slHuntRun() {
       slDomes().forEach(function (d) {
         if (d.o === k && !seen[d.c]) {
           seen[d.c] = 1;
-          o.push([d.c, cells[d.c].name + " (Bulwark Dome)"]);
+          o.push([d.c, cells[d.c].name + " (Shield)"]);
         }
       });
       slWalls().forEach(function (w) {
         if (w.o !== k) return;
         if (!seen[w.a]) {
           seen[w.a] = 1;
-          o.push([w.a, cells[w.a].name + " (Rampart)"]);
+          o.push([w.a, cells[w.a].name + " (Wall)"]);
         }
       });
       return true;
@@ -612,7 +612,7 @@ function slHuntRun() {
       sl_snare: "Choice: a land space next to the trap.",
       sl_ice: "Choice: a sea space next to your spaces with no enemy units.",
       sl_reg: "Choice: a region.",
-      sl_brk: "Choice: a space with one of your Ramparts or Bulwark Domes.",
+      sl_brk: "Choice: a space with one of your Walls or Shields.",
       sl_bat: "Choice: the space of one of your battles.",
       sl_ctl: "Choice: a space you control.",
       sl_frz: "Choice: a frozen sea space.",
@@ -676,7 +676,7 @@ FX["sleet-rime-of-r-lyeh"] = function (k, p) {
     return G.turn <= e.u;
   });
   f.wsea.push({ cells: [n], o: k, u: G.turn + 4, kind: "ice", a: n, b: n });
-  log("❄️ " + F[k].name + " builds a Causeway over " + cells[n].name + " for 5 turns. Land units can cross it; those still on it when it ends will drown.");
+  log("❄️ " + F[k].name + " builds a Pontoon over " + cells[n].name + " for 5 turns. Land units can cross it; those still on it when it ends will drown.");
   return "";
 };
 FXSPEC["sleet-rime-of-r-lyeh"] = ["sl_sea"];
@@ -692,11 +692,11 @@ FX["sleet-ice-wall"] = function (k, p) {
   if (old) {
     old.hp = 10;
     old.ns = ns;
-    log("🧊 " + F[k].name + " restores the Rampart along the borders of " + cells[a].name + " to full HP (10).");
+    log("🧊 " + F[k].name + " restores the Wall along the borders of " + cells[a].name + " to full HP (10).");
     return "";
   }
   f.iwall.push({ id: G.nid++, a: a, ns: ns, hp: 10, o: k });
-  log("🧊 " + F[k].name + " raises a Rampart (10 HP) along the borders of " + cells[a].name + " with " + ns.length + " allied space" + (ns.length === 1 ? "" : "s") + ".");
+  log("🧊 " + F[k].name + " raises a Wall (10 HP) along the borders of " + cells[a].name + " with " + ns.length + " allied space" + (ns.length === 1 ? "" : "s") + ".");
   return "";
 };
 FXSPEC["sleet-ice-wall"] = ["sl_wt"];
@@ -799,7 +799,7 @@ FX["sleet-snowglobe"] = function (k, p) {
   })[0];
   if (old) {
     old.hp = 15;
-    log("🧊 " + F[k].name + " restores the Bulwark Dome over " + cells[n].name + " to full HP (15).");
+    log("🧊 " + F[k].name + " restores the Shield over " + cells[n].name + " to full HP (15).");
     return "";
   }
   f.dome.push({
@@ -813,7 +813,7 @@ FX["sleet-snowglobe"] = function (k, p) {
     hp: 15,
     o: k,
   });
-  log("🧊 " + F[k].name + " raises a Bulwark Dome (15 HP) over " + cells[n].name + " and the spaces next to it.");
+  log("🧊 " + F[k].name + " raises a Shield (15 HP) over " + cells[n].name + " and the spaces next to it.");
   return "";
 };
 FXSPEC["sleet-snowglobe"] = ["sl_dom"];
@@ -830,17 +830,17 @@ FX["sleet-shatter"] = function (k, p) {
       return x !== d;
     });
     cs = d.cells.slice();
-    what = "the Bulwark Dome over " + cells[d.c].name;
+    what = "the Shield over " + cells[d.c].name;
   } else {
     var w = slWalls().filter(function (x) {
       return x.o === k && x.a === n;
     })[0];
-    if (!w) return "Pick a space with one of your Ramparts or Bulwark Domes.";
+    if (!w) return "Pick a space with one of your Walls or Shields.";
     f.iwall = f.iwall.filter(function (x) {
       return x !== w;
     });
     cs = [w.a];
-    what = "the Rampart along the borders of " + cells[w.a].name;
+    what = "the Wall along the borders of " + cells[w.a].name;
   }
   log("🧊 " + F[k].name + " shatters " + what + ".");
   var all = {};
@@ -935,7 +935,7 @@ function slIceDraw(e) {
     t.textContent = last ? "⚠️" : "❄️";
     var tt = el("title", {}, g);
     tt.textContent =
-      "Causeway (" + F[e.o].name + "): " + left + (left === 1 ? " turn" : " turns") + " left" +
+      "Pontoon (" + F[e.o].name + "): " + left + (left === 1 ? " turn" : " turns") + " left" +
       (last ? ". It melts after this turn: land units still on it will drown." : ".");
   });
 }
@@ -973,17 +973,20 @@ function slIceDraw(e) {
           t = el("text", { x: mx, y: my + 4, "text-anchor": "middle", style: "font-size:10px;font-weight:800;fill:#0d3a4a;paint-order:stroke;stroke:#e8fbff;stroke-width:3px" }, g);
         t.textContent = w.hp;
         var tt = el("title", {}, g);
-        tt.textContent = "Rampart (" + F[w.o].name + ", " + w.hp + " HP): non-flying enemy units attack it to cross its borders.";
+        tt.textContent = "Wall (" + F[w.o].name + ", " + w.hp + " HP): non-flying enemy units attack it to cross its borders.";
       });
       slDomes().forEach(function (d) {
         if (fogged(d.c)) return;
         var c = cells[d.c].p,
           g = el("g", { class: "sleet-dome" }, tokG);
-        el("circle", { cx: c[0], cy: c[1], r: 26, fill: "#bfe9f2", opacity: 0.45, stroke: F[d.o].c, "stroke-width": 3.5 }, g);
+        d.cells.forEach(function (n) {
+          if (fogged(n) || !cells[n].d) return;
+          el("path", { d: cells[n].d, fill: "#bfe9f2", opacity: 0.32, stroke: F[d.o].c, "stroke-width": 3, "stroke-linejoin": "round", "pointer-events": "none" }, g);
+        });
         var t = el("text", { x: c[0], y: c[1] - 30, "text-anchor": "middle", style: "font-size:11px;font-weight:800;fill:#0d3a4a;paint-order:stroke;stroke:#e8fbff;stroke-width:3px" }, g);
         t.textContent = "🧊 " + d.hp;
         var tt = el("title", {}, g);
-        tt.textContent = "Bulwark Dome (" + F[d.o].name + ", " + d.hp + " HP): it absorbs damaging card effects in its space and the spaces next to it.";
+        tt.textContent = "Shield (" + F[d.o].name + ", " + d.hp + " HP): it absorbs damaging card effects in its space and the spaces next to it.";
       });
     } catch (x) {}
   };

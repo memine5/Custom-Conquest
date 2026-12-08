@@ -11,13 +11,13 @@ BC.stone = [
     1,
     "Any",
     "Master Builder",
-    "Lasting. In your Recruit phase you can pay 10g to build a Fortification, a Rampart, a Bulwark Dome or a Causeway. Building on a construction of yours restores it.",
+    "Lasting. In your Recruit phase you can pay 10g to build a Fortification, a Wall, a Shield or a Pontoon. Building on a construction of yours restores it.",
   ],
   [
     2,
     "Combat",
     "Demolish",
-    "Remove one of your Ramparts or Bulwark Domes. Deal 2 hits to each enemy group in its space and in each adjacent space.",
+    "Remove one of your Walls or Shields. Deal 2 hits to each enemy group in its space and in each adjacent space.",
   ],
   [
     1,
@@ -47,7 +47,7 @@ BC.stone = [
     1,
     "Combat",
     "Reinforced Walls",
-    "Your castles, Fortifications, Ramparts and Bulwark Domes get +2 HP this turn.",
+    "Your castles, Fortifications, Walls and Shields get +2 HP this turn.",
   ],
   [
     1,
@@ -159,7 +159,7 @@ function stCas(k) {
     return !u.dead && !u.cd && u.owner === k && isCastle(u);
   });
 }
-/* the spaces of your constructions besides Fortifications: a Rampart's space, a Bulwark Dome's centre, a Causeway */
+/* the spaces of your constructions besides Fortifications: a Wall's space, a Shield's centre, a Pontoon */
 function stBuilt(k) {
   var o = [],
     f = G && G.fx;

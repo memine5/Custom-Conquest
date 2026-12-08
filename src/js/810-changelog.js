@@ -19,13 +19,13 @@ var CHANGELOG = [
     areas: [
       [
         "cards",
-        ["The Sleet deck is now called Salt.", "A sea space that nobody owns (or you or an ally own) and that touches your or an ally's land counts as an allied space for Bulwark Dome, Rampart and Wall of Fire."],
+        ["The Sleet deck is now called Salt.", "A sea space that nobody owns (or you or an ally own) and that touches your or an ally's land counts as an allied space for Shield, Wall and Wall of Fire."],
       ],
       [
         "rules",
         [
-          "Constructions moved to Stone: the new Master Builder card lets you build a Fortification, a Rampart (wall along the borders of an enemy or unowned space next to an allied space), a Bulwark Dome (covers an allied space and its neighbours, absorbs damaging effects, does not block movement) or a Causeway (walkable sea) for 10g each in your Recruit phase, from a Build row in the Recruit card. Master Builder can be played in any phase and is Lasting. Building on one of yours restores it.",
-          "Demolish (Stone) removes one of your Ramparts or Bulwark Domes and hits enemy groups around it. Quarry draws an Event card and makes your next construction free. Toll Gates, Razor Wire, Stone Roads, High Ground, Reinforced Walls, Annexation, Muster and Watchtowers count every construction. Stone Roads links one picked castle or construction.",
+          "Constructions moved to Stone: the new Master Builder card lets you build a Fortification, a Wall (along the borders of an enemy or unowned space next to an allied space; hover a space while picking to see where it would run), a Shield (covers an allied space and its neighbours, drawn over all of them, absorbs damaging effects, does not block movement) or a Pontoon (walkable sea) for 10g each in your Recruit phase, from a Build row in the Recruit card (hover a button for its stats). Master Builder can be played in any phase and is Lasting. Building on one of yours restores it.",
+          "Demolish (Stone) removes one of your Walls or Shields and hits enemy groups around it. Quarry draws an Event card and makes your next construction free. Toll Gates, Razor Wire, Stone Roads, High Ground, Reinforced Walls, Annexation, Muster and Watchtowers count every construction. Stone Roads links one picked castle or construction.",
           "Every Storm surge now rolls a d8 per unit, the Archmage Enchantment included.",
           "Salt lost its construction cards (Rime of R'lyeh, Ice Wall, Snowglobe, Shatter, Defrost); Trawl now draws 2 Event cards or 1 Treasure card.",
         ],

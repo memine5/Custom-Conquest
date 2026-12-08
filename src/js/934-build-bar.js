@@ -1,10 +1,10 @@
-/* ===== Master Builder: the Build bar in the Recruit phase (Fortification, Rampart, Bulwark Dome, Causeway) ===== */
+/* ===== Master Builder: the Build bar in the Recruit phase (Fortification, Wall, Shield, Pontoon) ===== */
 var BLD = { t: null };
 var BLDT = {
   fort: { n: "Fortification", i: "🏰", kind: "st_own", cid: "stone-master-builder" },
-  wall: { n: "Rampart", i: "🧱", kind: "sl_wt", cid: "sleet-ice-wall", fx: "sleet-ice-wall" },
-  dome: { n: "Bulwark Dome", i: "🔮", kind: "sl_dom", cid: "sleet-snowglobe", fx: "sleet-snowglobe" },
-  cause: { n: "Causeway", i: "🌉", kind: "sl_sea", cid: "sleet-rime-of-r-lyeh", fx: "sleet-rime-of-r-lyeh" },
+  wall: { n: "Wall", i: "🧱", kind: "sl_wt", cid: "sleet-ice-wall", fx: "sleet-ice-wall" },
+  dome: { n: "Shield", i: "🔮", kind: "sl_dom", cid: "sleet-snowglobe", fx: "sleet-snowglobe" },
+  cause: { n: "Pontoon", i: "🌉", kind: "sl_sea", cid: "sleet-rime-of-r-lyeh", fx: "sleet-rime-of-r-lyeh" },
 };
 var BLDHELP = {
   fort: "A Fortification on a land space you control.",
@@ -141,6 +141,7 @@ function bldPick(t) {
     if (BLD.t && !(G && bldOn(acting))) bldOff();
     var r = r0.apply(this, arguments);
     try {
+      if (BLD.t === "wall") bldHoverInit();
       if (BLD.t && !fxSt)
         fxHl(
           bldOpts(acting, BLD.t).map(function (x) {
@@ -157,6 +158,65 @@ function bldPick(t) {
     }
   });
 })();
+/* the hover popup of a construction looks like a unit popup */
+function bldTipDef(t, cost) {
+  var T = BLDT[t],
+    d = {
+      icon: T.i,
+      name: T.n,
+      role: "Construction",
+      lvl: "–",
+      hp: "–",
+      cost: cost ? cost + "g" : "free",
+      move: "–",
+      dmg: "–",
+      kw: [],
+    };
+  if (t === "fort") {
+    var fd = def("fort");
+    d.hp = fd ? fd.hp : "–";
+    d.kw.push({ n: "Fortification", d: "Units there get the Fortification’s HP to soak up hits. Building on it restores it." });
+  } else if (t === "wall") {
+    d.hp = 10;
+    d.kw.push({ n: "Wall", d: BLDHELP.wall + " Enemy units without Flying must destroy it to cross its borders." });
+  } else if (t === "dome") {
+    d.hp = 15;
+    d.kw.push({ n: "Shield", d: BLDHELP.dome + " It absorbs damaging card effects and does not block movement." });
+  } else {
+    d.kw.push({ n: "Pontoon", d: BLDHELP.cause + " It lasts 5 turns. Land units still on it when it ends drown." });
+  }
+  return d;
+}
+/* hovering a space while picking a Wall shows the border lines it would run along */
+function bldWallPrev(n) {
+  var old = document.getElementById("wallprev");
+  if (old) old.remove();
+  if (n === null || BLD.t !== "wall" || !tokG || !G) return;
+  var ns = slWallNs(acting, n);
+  if (!ns.length) return;
+  var g = el("g", { id: "wallprev", "pointer-events": "none" }, tokG);
+  ns.forEach(function (x) {
+    var dd = slEdge(n, x)
+      .map(function (sg) {
+        return "M" + sg[0][0].toFixed(1) + " " + sg[0][1].toFixed(1) + "L" + sg[1][0].toFixed(1) + " " + sg[1][1].toFixed(1);
+      })
+      .join("");
+    el("path", { d: dd, fill: "none", stroke: F[acting].c, "stroke-width": 10, "stroke-linecap": "round", opacity: 0.55 }, g);
+    el("path", { d: dd, fill: "none", stroke: "#bfe9f2", "stroke-width": 6, "stroke-linecap": "round", opacity: 0.85, "stroke-dasharray": "2 7" }, g);
+  });
+}
+function bldHoverInit() {
+  cells.forEach(function (c, n) {
+    if (!c.g || c.g.__bw) return;
+    c.g.__bw = 1;
+    c.g.addEventListener("mouseenter", function () {
+      if (BLD.t === "wall" && c.g.classList.contains("fxok")) bldWallPrev(n);
+    });
+    c.g.addEventListener("mouseleave", function () {
+      bldWallPrev(null);
+    });
+  });
+}
 /* the Build row sits in the Recruit card, under the unit buttons */
 SEALIDS.lasting.push("stone-master-builder");
 (function () {
@@ -189,6 +249,7 @@ SEALIDS.lasting.push("stone-master-builder");
         b.addEventListener("click", function () {
           bldPick(t);
         });
+        tipOn(b, bldTipDef(t, cost));
         bs.appendChild(b);
       });
       row.appendChild(bs);
@@ -211,4 +272,9 @@ window.RealmBuild = {
     return { t: BLD.t };
   },
   pick: bldPick,
+  tip: bldTipDef,
+  prev: bldWallPrev,
+  setT: function (t) {
+    BLD.t = t;
+  },
 };

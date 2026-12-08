@@ -123,5 +123,5 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `931-colour-menu.js` | 163 | Lobby: the colour of a seat is picked from its own menu; each colour shows its capital castle, town and space decorations | buildLobbyDom, renderLobby |
 | `932-dungeon-deed.js` | 29 |  | settle |
 | `933-spread-move.js` | 181 | Spread bar: pick spaces the selected units can reach, then deal the units out evenly between them | select, render, drawTrapIcons |
-| `934-build-bar.js` | 252 | Master Builder: the Build bar in the Recruit phase (Fortification, Rampart, Bulwark Dome, Causeway) | applyIntent, phaseIdle, select, render, pickBar |
+| `934-build-bar.js` | 252 | Master Builder: the Build bar in the Recruit phase (Fortification, Wall, Shield, Pontoon) | applyIntent, phaseIdle, select, render, pickBar |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |
