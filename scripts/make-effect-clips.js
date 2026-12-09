@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'..');
 const src=f=>fs.readFileSync(path.join(root,'src/js',f),'utf8');
 const h=require(path.join(root,'test/lib')).html();
 const w=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true,virtualConsole:new (require('jsdom').VirtualConsole)()}).window;
-const DONE=['spark'];
+const DONE=['spark','sleet'];
 setTimeout(()=>{
  const L=w.RealmSpark.LIB,P=w.RealmSparkPolish;
  const kit=src('929-fx-kit.js'),k0=kit.indexOf('var FXRUNES'),k1=kit.indexOf('function fxCardBurst');
@@ -13,13 +13,15 @@ setTimeout(()=>{
  const mods=['944-spark-polish.js'].map(src).join('\n').replace(/window\.RealmSparkPolish[^\n]*/,'');
  const fnSrc=(file,name)=>{const s=src(file),i=s.indexOf('function '+name+'(');const j=s.indexOf('\n}\n',i);return s.slice(i,j+3)};
  const fns=['spFlameSvg','sparkMark','sparkWallLine'].map(n=>fnSrc('917-spark-anims.js',n)).join('\n')+'\n'+fnSrc('929-fx-kit.js','bzTrail');
- const css020=fs.readFileSync(path.join(root,'src/css/020-turn-ui.css'),'utf8').split('\n').filter(l=>/sp-fl|sp-em|spflick|spember|bztok|bzshake|bzglow|prefers-reduced-motion:reduce\)\{\.sp-fl|\.bztok\{animation:none/.test(l)).join('\n');
- const snd=['945-sound-kit.js','946-spark-sound.js'].map(src).join('\n').replace(/^window\.RealmSound.*$/m,'');
- const code=snd+'\n'+kit.slice(k0,k1)+'\n'+tier.slice(t0,t1)+'\n'+mods+'\n'+fns;
- const cards=L.cards.filter(c=>DONE.includes(c.deck)).map(c=>({id:c.id,deck:c.deck,name:c.name,phase:c.phase,text:c.text,plays:P.plays(c.id),
+ const css020=fs.readFileSync(path.join(root,'src/css/020-turn-ui.css'),'utf8').split('\n').filter(l=>/sp-fl|sp-em|sl-eye|sl-tip|sleye|sltip|spflick|spember|bztok|bzshake|bzglow|prefers-reduced-motion:reduce\)\{\.sp-fl|\.bztok\{animation:none/.test(l)).join('\n');
+ const snd=['945-sound-kit.js','946-spark-sound.js','948-salt-sound.js'].map(src).join('\n').replace(/^window\.RealmSound.*$/m,'');
+ const salt=src('938-salt-fx.js'),sa=salt.slice(0,salt.indexOf('/* ---------- the evolution queue')),theme=src('939-salt-theme.js').replace(/^window\.RealmSaltTheme.*$/m,''),pol=src('947-salt-polish.js').replace(/^window\.RealmSaltPolish.*$/m,'');
+ const runes=src('921-sleet-anims.js').split('\n').slice(3,7).join('\n');
+ const code=snd+'\n'+runes+'\n'+kit.slice(k0,k1)+'\n'+tier.slice(t0,t1)+'\n'+mods+'\n'+sa+'\n'+theme+'\n'+pol+'\n'+fns;
+ const cards=L.cards.filter(c=>DONE.includes(c.deck)).map(c=>({id:c.id,deck:c.deck,name:c.name,phase:c.phase,text:c.text,plays:c.id==='sleet-abyssal-ascension'?[3]:P.plays(c.id),
    note:{1:'',2:'',3:''}}));
  const decks=L.decks.filter(d=>DONE.includes(d.id)).map(d=>({id:d.id,name:d.name}));
- const NOTES={'spark-ember-trap':'when the trap is triggered','spark-volcanic-fumes':'when the trap is triggered','spark-blaze-of-glory':'when played; the explosion comes at the start of Combat'};
+ const NOTES={'sleet-tentacle-snare':'when the trap is triggered','sleet-iceberg':'when the trap is triggered','sleet-sea-monster':'when the trap is triggered','spark-ember-trap':'when the trap is triggered','spark-volcanic-fumes':'when the trap is triggered','spark-blaze-of-glory':'when played; the explosion comes at the start of Combat'};
  cards.forEach(c=>{c.cond=NOTES[c.id]||''});
  let t=fs.readFileSync(path.join(__dirname,'effect-clips.tpl.html'),'utf8');
  t=t.replace('/*CARDS*/[]',()=>JSON.stringify(cards).replace(/</g,'\\u003c')).replace('/*DECKS*/[]',()=>JSON.stringify(decks)).replace('/*CSS*/',()=>css020).replace('/*CODE*/',()=>code.replace(/<\/script>/g,'<\\/script>'));

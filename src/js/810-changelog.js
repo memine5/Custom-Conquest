@@ -24,6 +24,7 @@ var CHANGELOG = [
       [
         "map",
         [
+          "Salt card effects are redrawn at the size each card plays: Small is quick, Medium adds ripples and a ring of eyes, Big adds a dark stain, drifting motes and a lasting ring of eyes (Tsunami, Deep Ones Landing, Drowned Dominion and Whispering Tide grow with the number of spaces).",
           "Wildfire, Volcanic Fumes and cards that affect a whole region (counted by its land spaces) reach Medium at 3 spaces and Big at 5; Spark card effects are redrawn at the size each card plays (Small, Medium or Big): flames, embers and sparks, with heat shimmer, ash and scorch left behind by the big ones.",
           "Card effects come in three sizes (Small, Medium, Big), set per card. The size is for when the effect happens: traps only show a small mark when placed and play their effect when triggered, Lasting cards are Big when played, Assassinate and Backstab are Small when cast and Medium when they strike, Encore! plays the copied card's effect, and Shooting Star, Meteor Shower, Sacrificial Pact, Transmutation and cards that hit several spaces grow with the roll, the number sacrificed or the number of spaces. Big effects shake the map only when they deal damage.",
           "The phase banner shows the step (Plan, Go, Strike) as a big gold chip and the phase bar keeps a small step tag. Popups fade in, buttons react to hover and press, and new units pop onto the map.",

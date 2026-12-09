@@ -32,7 +32,7 @@ function mfx(L,tag,attrs,txt){var e=el(tag,attrs,L);if(txt)e.textContent=txt;if(
 var DFX={fate:{c:["#fff","#0ff","#f0c"]},spark:{c:["#ff7a1a","#ffb02e","#fff3b0"]}};
 var smkFillId=0;
 function cardById(id){for(var i=0;i<CARDS.length;i++)if(CARDS[i].id===id)return {id:id,deck:CARDS[i].deck,text:CARDS[i].text};return null}
-var SEALIDS={lasting:[]};
+var SEALIDS={lasting:[]};var W=220,H=170;
 /*CODE*/
 var SNDVIEW="mine",HEAR=null;
 function fxShake(){}
@@ -56,12 +56,32 @@ var FULL={
  "spark-smouldering-ruins":{dur:4200,note:"Then the captured spaces smoulder for 2 turns.",run:function(S){S.at(1200,function(){mark(S,[0].concat(nbCells(S.t)))})}},
  "spark-backflash":{dur:3400,note:"One hit lands on each enemy space next to an ignited space.",run:function(S){}},
  "spark-napalm":{dur:4600,note:"Then the space burns for 1 turn.",run:function(S){S.at(2000,function(){mark(S,[0])})}},
+
+ "sleet-abyssal-aid":{dur:3200,note:"A Warship rises from the deep.",run:function(S){}},
+ "sleet-deep-ones-landing":{dur:3400,note:"A Foot Soldier stands on every shore.",run:function(S){S.at(1500,function(){tok(S,[0].concat(nbCells(S.t)),"🗡","#2a6a52")})}},
+ "sleet-tsunami":{dur:3600,note:"Each enemy space next to your sea takes 1 hit.",run:function(S){}},
+ "sleet-tentacle-snare":{dur:3200,note:"The units are dragged to the picked space.",run:function(S){S.at(1400,function(){tok(S,[1],"⇄","#7a3a3a")})}},
+ "sleet-frozen-gaze":{dur:3400,note:"The group is Frozen this turn.",run:function(S){S.at(1800,function(){tok(S,[0],"🧊","#2a5a82")})}},
+ "sleet-whispering-blizzard":{dur:5200,note:"Then drifting motes, eyes and tentacle tips stay across the region while it lasts.",run:function(S){S.at(2200,function(){[0,1,2,3,4].forEach(function(q){tideMark(S,cells[q].p[0],cells[q].p[1])})})}},
+ "sleet-iceberg":{dur:3600,note:"The units are Frozen where they stand.",run:function(S){S.at(1800,function(){tok(S,[0],"🧊","#2a5a82")})}},
+ "sleet-gift-of-the-deep":{dur:3200,note:"Gold comes up from the sea.",run:function(S){}},
+ "sleet-trawl":{dur:3400,note:"A card is added to your hand.",run:function(S){}},
+ "sleet-spreading-madness":{dur:3600,note:"Enemy units roll one die tier lower for the rest of the battle.",run:function(S){}},
+ "sleet-siren-song":{dur:3800,note:"The group is pulled towards the sea space and uses all its moves.",run:function(S){S.at(2200,function(){tok(S,[0],"→","#2a6a52")})}},
+ "sleet-delirium":{dur:5200,note:"Then the group is neutral and shimmering grey for 2 turns.",run:function(S){S.at(2200,function(){delirMark(S,[0].concat(nbCells(S.t)))})}},
+ "sleet-drowned-dominion":{dur:4200,note:"Then every captured sea space glows in your colour.",run:function(S){S.at(1800,function(){glowMark(S,[0].concat(nbCells(S.t)))})}},
+ "sleet-sea-monster":{dur:4000,note:"The Monster stays as a normal unit and fights the group.",run:function(S){S.at(2000,function(){tok(S,[0],"M","#5a2a6a")})}},
+ "sleet-abyssal-ascension":{dur:3600,note:"A Herald with 1 Worshipper stands at your capital. The next clips show it growing.",run:function(S){S.at(1800,function(){tok(S,[0],"🐙","#2a6a52")})}},
  "spark-blaze-of-glory":{dur:12200,note:"The Wizard stays red hot and trailing flames until Combat starts: a 2-second star build-up, then the BOOM, mushroom cloud and map shake. 5 hits to its space, 2 to each space next to it.",run:function(S){
    var w=el("g",{class:"bztok"},S.m);el("circle",{cx:cells[0].p[0],cy:cells[0].p[1],r:9,fill:"#7a1c08",stroke:"#ff5a1a","stroke-width":2},w);el("text",{x:cells[0].p[0],y:cells[0].p[1]+4,"text-anchor":"middle","font-size":11,fill:"#fff"},w).textContent="W";
    var fl=el("g",{},S.m);sparkMark(fl,cells[0].p[0],cells[0].p[1]-6);
    S.at(5200,function(){w.remove();fl.remove();var g2=el("g",{},S.m);fxMega(g2,cells[0].p[0],cells[0].p[1],S.an,0)});
  }}
 };
+function tok(S,idx,txt,col){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);el("circle",{cx:cells[q].p[0],cy:cells[q].p[1]+8,r:8,fill:col,stroke:"#e6fff8","stroke-width":1.4},g);el("text",{x:cells[q].p[0],y:cells[q].p[1]+12,"text-anchor":"middle","font-size":10,fill:"#fff"},g).textContent=txt})}
+function tideMark(S,x,y){var g=el("g",{},S.m);el("ellipse",{cx:x,cy:y+6,rx:20,ry:11,fill:"#06231c",opacity:.35},g);[[-9,-2],[8,4],[-2,10]].forEach(function(o,i){var e=el("circle",{cx:x+o[0],cy:y+o[1],r:1.3,fill:"#8ff0d0",opacity:.8},g);S.an(e,[{opacity:.2},{opacity:.9},{opacity:.2}],{duration:2400+i*500,iterations:Infinity})});var t=el("text",{x:x,y:y+2,"text-anchor":"middle","font-size":8,class:"sl-eye"},g);t.textContent="👁"}
+function delirMark(S,idx){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);var e=el("circle",{cx:cells[q].p[0],cy:cells[q].p[1]+4,r:12,fill:"rgba(160,170,170,.25)",stroke:"#9aa6a6","stroke-width":1.5,"stroke-dasharray":"4 3"},g);S.an(e,[{opacity:.4},{opacity:1},{opacity:.4}],{duration:1400,iterations:Infinity})})}
+function glowMark(S,idx){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);el("ellipse",{cx:cells[q].p[0],cy:cells[q].p[1]+4,rx:20,ry:11,fill:"rgba(255,210,122,.18)",stroke:"#ffd27a","stroke-width":2,opacity:.85},g)})}
 function mark(S,idx){idx.forEach(function(q){if(cells[q]){var g=el("g",{},S.m);sparkMark(g,cells[q].p[0],cells[q].p[1])}})}
 function cellSilence(cell){}
 function play(cell){
@@ -75,13 +95,13 @@ function play(cell){
   var fx={at:[0,1,2],cid:c.id,k:1};
   FXT={t:t};
   try{
-    if(c.id==="spark-blaze-of-glory")fxIgnite(g,x,y,an,0);else{FXKIT[c.id](g,x,y,an,fx,0);fxTierExtras(g,x,y,an,t,c.id,fx,0)}
-    var f=FULL[c.id];if(f)f.run(S);
+    if(cell._stage===4)fxAwaken(g,an);else if(cell._stage)fxAscStage(g,x,y,cell._stage,an);else if(c.id==="spark-blaze-of-glory")fxIgnite(g,x,y,an,0);else{FXKIT[c.id](g,x,y,an,fx,0);fxTierExtras(g,x,y,an,t,c.id,fx,0)}
+    var f=cell._stage?null:FULL[c.id];if(f)f.run(S);
   }catch(e){console.log(c.id,e)}
   FXT=null;
-  var dur=(FULL[c.id]||{dur:4000}).dur;
+  var dur=cell._stage?(cell._stage===4?5400:3400):(FULL[c.id]||{dur:4000}).dur;
   if(HEAR===cell&&SNDST.on){
-    sndCardPlay(c.id,t,{n:[2,6,12][t-1],who:SNDVIEW});
+    sndCardPlay(cell._stage?c.id+'#'+cell._stage:c.id,t,{n:[2,6,12][t-1],who:SNDVIEW});
     if(c.id==='spark-blaze-of-glory'&&SNDVIEW!=='far')cell._tm.push(setTimeout(function(){sndCardPlay('spark-blaze-of-glory#boom',t,{who:SNDVIEW})},5200));
   }
   cell._tm.push(setTimeout(function(){play(cell)},dur+1200));
@@ -95,7 +115,7 @@ function build(deck){
     c.plays.forEach(function(t){
       var cell=document.createElement("div");cell.className="cell";
       cell.innerHTML="<b></b><div class='stage'><svg viewBox='0 0 220 170'></svg><button>Replay</button><button class='lis'>Listen</button></div>";
-      cell.querySelector("b").innerHTML=TN[t]+(c.plays.length>1?" <i>"+(/wildfire|fumes|scorched|firestorm/.test(c.id)?["1-2 spaces","3-4 spaces","5+ spaces"][t-1]:/fireball|backflash|smouldering/.test(c.id)?["1-4 spaces","5-9 spaces","10+ spaces"][t-1]:"")+"</i>":"");
+      cell.querySelector("b").innerHTML=TN[t]+(c.plays.length>1?" <i>"+(/wildfire|fumes|scorched|firestorm|whispering/.test(c.id)?["1-2 spaces","3-4 spaces","5+ spaces"][t-1]:/fireball|backflash|smouldering|tsunami|deep-ones|drowned/.test(c.id)?["1-4 spaces","5-9 spaces","10+ spaces"][t-1]:"")+"</i>":"");
       var st=cell.querySelector("svg");cell._svg=st;if(c.id==="spark-blaze-of-glory"){st.setAttribute("viewBox","-130 -90 480 350");cell.style.maxWidth="560px";cell.style.flexBasis="460px"}cell._card=c;cell._t=t;
       cell.querySelector("button").onclick=function(){play(cell)};
       cell.querySelector(".lis").onclick=function(){setSound(true);if(HEAR){HEAR.classList.remove('hear');cellSilence(HEAR)}HEAR=cell;cell.classList.add('hear');play(cell)};
@@ -103,6 +123,12 @@ function build(deck){
       var nt=document.createElement('small');nt.textContent=(FULL[c.id]||{}).note||'';cell.appendChild(nt);
       play(cell);
     });
+    if(c.id==='sleet-abyssal-ascension'){[[2,2,'Evolves into the Abyssal Vessel'],[3,3,'Evolves into the Incomplete Manifestation'],[4,3,'The Faceless One awakens (every player sees it, even through fog)']].forEach(function(a){
+      var cell=document.createElement('div');cell.className='cell';cell.innerHTML="<b></b><div class='stage'><svg viewBox='0 0 220 170'></svg><button>Replay</button><button class='lis'>Listen</button></div>";
+      cell.querySelector('b').innerHTML=TN[a[1]]+" <i>"+a[2]+"</i>";cell._svg=cell.querySelector('svg');cell._card=c;cell._t=a[1];cell._stage=a[0];
+      cell.querySelector('button').onclick=function(){play(cell)};
+      cell.querySelector('.lis').onclick=function(){setSound(true);if(HEAR){HEAR.classList.remove('hear');cellSilence(HEAR)}HEAR=cell;cell.classList.add('hear');play(cell)};
+      d.querySelector('.row').appendChild(cell);play(cell)});}
     L.appendChild(d);
   });
 }
