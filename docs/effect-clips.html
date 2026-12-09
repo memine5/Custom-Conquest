@@ -747,14 +747,22 @@ function sndSz(t, a, b, c) {
       }
     };
   });
-  /* the Faceless One awakens (the picture: the eye snaps open at about 0.35 s, "THE FACELESS ONE HAS AWOKEN" pops with it,
-     the eye closes at about 4 s): a low drone, a hard crack on the open, a drowned roar, haunting whispers, a slow close */
+  /* the Faceless One awakens (the picture: 1 s of dark with eldritch whispers, the eye snaps open at about 1.35 s, "THE FACELESS ONE HAS AWOKEN"
+     pops with it, the eye closes at about 5 s): a low drone, a hard crack on the open, a drowned roar, haunting whispers, a slow close */
   R["sleet-abyssal-ascension#4"] = {
     one: function (t, n, B) {
-      var X = B + 330;
+      var X = B + 1330;
       sndPlay("drone", B, function () {
-        sndTone({ at: B, dur: 4600, type: "sine", f0: 36, f1: 30, gain: 0.45, atk: 0.3, wet: 0.4 });
-        sndTone({ at: B, dur: 4600, type: "sine", f0: 72, f1: 60, gain: 0.18, atk: 0.3, wet: 0.4 });
+        sndTone({ at: B, dur: 5600, type: "sine", f0: 36, f1: 30, gain: 0.45, atk: 0.3, wet: 0.4 });
+        sndTone({ at: B, dur: 5600, type: "sine", f0: 72, f1: 60, gain: 0.18, atk: 0.3, wet: 0.4 });
+      });
+      /* before the eye opens: eldritch whispers creep in from nothing, with a rising shimmer and a low uneasy swell */
+      sndPlay("prewhisper", B + 80, function () {
+        [[1800, 900, 0], [2800, 1400, 180], [1300, 650, 360], [3400, 1700, 520], [2300, 1100, 700]].forEach(function (w) {
+          sndNoise({ at: B + 80 + w[2], dur: 1150, type: "bandpass", f0: w[0], f1: w[1], q: 8, gain: 0.07 + w[2] / 9000, atk: 0.6, wet: 0.75 });
+        });
+        sndTone({ at: B + 100, dur: 1200, type: "sine", f0: 300, f1: 620, gain: 0.05, atk: 0.9, wet: 0.85 });
+        sndTone({ at: B + 300, dur: 1000, type: "sine", f0: 233, f1: 466, gain: 0.05, atk: 0.8, wet: 0.85 });
       });
       /* the open: crack, thump and a flash of high shimmer */
       sndPlay("boom", X, function () {
@@ -786,9 +794,9 @@ function sndSz(t, a, b, c) {
         sndTone({ at: X + 500, dur: 2900, type: "sine", f0: 415, f1: 247, gain: 0.06, atk: 0.8, wet: 0.85 });
       });
       /* the eye closes: a slow downward sigh and one last soft thump */
-      sndPlay("close", B + 3800, function () {
-        sndNoise({ at: B + 3800, dur: 900, type: "lowpass", f0: 900, f1: 80, q: 1, gain: 0.16, atk: 0.05, wet: 0.5 });
-        sndBoom({ at: B + 4000, dur: 600, f0: 60, f1: 24, gain: 0.3, wet: 0.5 });
+      sndPlay("close", B + 4800, function () {
+        sndNoise({ at: B + 4800, dur: 900, type: "lowpass", f0: 900, f1: 80, q: 1, gain: 0.16, atk: 0.05, wet: 0.5 });
+        sndBoom({ at: B + 5000, dur: 600, f0: 60, f1: 24, gain: 0.3, wet: 0.5 });
       });
     }
   };
@@ -1947,9 +1955,10 @@ function fxAwaken(g, an) {
     cy = (vb ? vb.y : 0) + h / 2,
     rx = w * 0.56,
     ry = h * 0.44,
-    DD = 4800;
+    AW = 1000,
+    DD = 5800;
   var dim = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#020807", opacity: 0 });
-  an(dim, [{ opacity: 0 }, { opacity: 0.9, offset: 0.06 }, { opacity: 0.9, offset: 0.84 }, { opacity: 0 }], { duration: DD });
+  an(dim, [{ opacity: 0 }, { opacity: 0.9, offset: 0.05 }, { opacity: 0.9, offset: 0.868 }, { opacity: 0 }], { duration: DD });
   var eye = mfx(g, "g", { opacity: 0 });
   eye.style.transformBox = "fill-box";
   eye.style.transformOrigin = "50% 50%";
@@ -1995,11 +2004,11 @@ function fxAwaken(g, an) {
       { opacity: 1, transform: "scaleY(1)", offset: 0.905, easing: "ease-in" },
       { opacity: 1, transform: "scaleY(.02)", offset: 1 },
     ],
-    { duration: 4420, delay: 0 },
+    { duration: 4420, delay: AW },
   );
-  fxFlash(g, cx, cy, Math.max(w, h) * 0.5, an, 350, "#e6fff8", 650);
+  fxFlash(g, cx, cy, Math.max(w, h) * 0.5, an, AW + 350, "#e6fff8", 650);
   var t = mfx(g, "text", { x: cx, y: cy + w * 0.014, "text-anchor": "middle", style: "font:900 " + Math.round(w * 0.042).toFixed(0) + "px system-ui,sans-serif;letter-spacing:" + (w * 0.002).toFixed(1) + "px;fill:#e6fff8;stroke:#04241a;stroke-width:" + (w * 0.006).toFixed(1) + "px;paint-order:stroke;filter:drop-shadow(0 0 22px #2fbf8f)", opacity: 0 }, "THE FACELESS ONE HAS AWOKEN");
-  an(t, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.08)", offset: 0.12 }, { opacity: 1, transform: "scale(1)", offset: 0.8 }, { opacity: 0, transform: "scale(1.04)" }], { duration: 3000, delay: 350, easing: "ease-out" });
+  an(t, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.08)", offset: 0.12 }, { opacity: 1, transform: "scale(1)", offset: 0.8 }, { opacity: 0, transform: "scale(1.04)" }], { duration: 3000, delay: AW + 350, easing: "ease-out" });
   t.style.transformBox = "fill-box";
   t.style.transformOrigin = "50% 50%";
   return DD;
@@ -2341,7 +2350,7 @@ function play(cell){
     var f=cell._stage?null:FULL[c.id];if(f)f.run(S);
   }catch(e){console.log(c.id,e)}
   FXT=null;
-  var dur=cell._stage?(cell._stage===4?5400:3400):(FULL[c.id]||{dur:4000}).dur;
+  var dur=cell._stage?(cell._stage===4?6600:3400):(FULL[c.id]||{dur:4000}).dur;
   if(HEAR===cell&&SNDST.on){
     sndCardPlay(cell._stage?c.id+'#'+cell._stage:c.id,t,{n:[2,6,12][t-1],who:SNDVIEW});
     if(c.id==='spark-blaze-of-glory'&&SNDVIEW!=='far')cell._tm.push(setTimeout(function(){sndCardPlay('spark-blaze-of-glory#boom',t,{who:SNDVIEW})},5200));

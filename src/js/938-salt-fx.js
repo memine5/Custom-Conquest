@@ -115,9 +115,10 @@ function fxAwaken(g, an) {
     cy = (vb ? vb.y : 0) + h / 2,
     rx = w * 0.56,
     ry = h * 0.44,
-    DD = 4800;
+    AW = 1000,
+    DD = 5800;
   var dim = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#020807", opacity: 0 });
-  an(dim, [{ opacity: 0 }, { opacity: 0.9, offset: 0.06 }, { opacity: 0.9, offset: 0.84 }, { opacity: 0 }], { duration: DD });
+  an(dim, [{ opacity: 0 }, { opacity: 0.9, offset: 0.05 }, { opacity: 0.9, offset: 0.868 }, { opacity: 0 }], { duration: DD });
   var eye = mfx(g, "g", { opacity: 0 });
   eye.style.transformBox = "fill-box";
   eye.style.transformOrigin = "50% 50%";
@@ -163,11 +164,11 @@ function fxAwaken(g, an) {
       { opacity: 1, transform: "scaleY(1)", offset: 0.905, easing: "ease-in" },
       { opacity: 1, transform: "scaleY(.02)", offset: 1 },
     ],
-    { duration: 4420, delay: 0 },
+    { duration: 4420, delay: AW },
   );
-  fxFlash(g, cx, cy, Math.max(w, h) * 0.5, an, 350, "#e6fff8", 650);
+  fxFlash(g, cx, cy, Math.max(w, h) * 0.5, an, AW + 350, "#e6fff8", 650);
   var t = mfx(g, "text", { x: cx, y: cy + w * 0.014, "text-anchor": "middle", style: "font:900 " + Math.round(w * 0.042).toFixed(0) + "px system-ui,sans-serif;letter-spacing:" + (w * 0.002).toFixed(1) + "px;fill:#e6fff8;stroke:#04241a;stroke-width:" + (w * 0.006).toFixed(1) + "px;paint-order:stroke;filter:drop-shadow(0 0 22px #2fbf8f)", opacity: 0 }, "THE FACELESS ONE HAS AWOKEN");
-  an(t, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.08)", offset: 0.12 }, { opacity: 1, transform: "scale(1)", offset: 0.8 }, { opacity: 0, transform: "scale(1.04)" }], { duration: 3000, delay: 350, easing: "ease-out" });
+  an(t, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.08)", offset: 0.12 }, { opacity: 1, transform: "scale(1)", offset: 0.8 }, { opacity: 0, transform: "scale(1.04)" }], { duration: 3000, delay: AW + 350, easing: "ease-out" });
   t.style.transformBox = "fill-box";
   t.style.transformOrigin = "50% 50%";
   return DD;
@@ -188,7 +189,7 @@ function sfxPlay(e) {
   } catch (er) {}
   setTimeout(function () {
     g.remove();
-  }, 6000);
+  }, 7500);
   if (big) fxAwaken(g, sfxAn);
   else fxAscStage(g, cells[e.at].p[0], cells[e.at].p[1], e.s, sfxAn);
 }
