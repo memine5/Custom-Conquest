@@ -208,6 +208,9 @@ function fxRunes(g, x, y, r, anim, dl, col) {
 }
 function fxEye(g, x, y, sc, anim, dl, col) {
   var eg = mfx(g, "g", { opacity: 0 });
+  /* open and close in place: without this the squash runs towards the top-left of the map and the eye looks like it falls */
+  eg.style.transformBox = "fill-box";
+  eg.style.transformOrigin = "50% 50%";
   mfx(eg, "path", { d: "M" + (x - 18 * sc) + " " + y + "Q" + x + " " + (y - 15 * sc) + " " + (x + 18 * sc) + " " + y + "Q" + x + " " + (y + 15 * sc) + " " + (x - 18 * sc) + " " + y + "Z", fill: "#0a1612", stroke: col || "#8ff0d0", "stroke-width": 1.6 });
   mfx(eg, "ellipse", { cx: x, cy: y, rx: 8 * sc, ry: 8 * sc, fill: col || "#8ff0d0" });
   var pu = mfx(eg, "ellipse", { cx: x, cy: y, rx: 1.8 * sc, ry: 7 * sc, fill: "#05100c" });
