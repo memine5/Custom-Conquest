@@ -323,6 +323,11 @@ function gameSounds(){
   ME.forEach(function(e){var c=document.createElement("div");c.className="cell";c.innerHTML="<b></b><div class='stage' style='height:auto;padding:10px'><button class='lis'>Listen</button></div>";c.querySelector("b").textContent=e[0];
    c.querySelector("button").onclick=function(){if(!SNDST.on)setSound(true);SNDST.voice={};SNDMV[e[1]].apply(null,e.slice(2))};d3.querySelector(".row").appendChild(c)});
   L.appendChild(d3);
+  var UE=[["A button click","click"],["A popup, the Codex or the Menu list opens","open"],["It closes","close"],["A tab changes","tab"],["A player joins the lobby","join"],["A player leaves the lobby","leave"],["A refused action","error"],["A card asks you to pick a space","pick"]];
+  var d4=document.createElement("div");d4.className="card";d4.innerHTML="<h2>Menus and UI</h2><div class='ph'>Quiet sounds for buttons, popups, tabs, the lobby and refusals</div><p>Press Listen to hear each one.</p><div class='row'></div>";
+  UE.forEach(function(e){var c=document.createElement("div");c.className="cell";c.innerHTML="<b></b><div class='stage' style='height:auto;padding:10px'><button class='lis'>Listen</button></div>";c.querySelector("b").textContent=e[0];
+   c.querySelector("button").onclick=function(){if(!SNDST.on)setSound(true);SNDST.voice={};SNDUIM[e[1]]()};d4.querySelector(".row").appendChild(c)});
+  L.appendChild(d4);
 }
 var RCTIMER=null;
 function recruitTab(){

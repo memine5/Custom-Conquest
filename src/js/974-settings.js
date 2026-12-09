@@ -9,6 +9,7 @@ var SNDKINDS = [
   ["turn", "Turn, phase and gold sounds"],
   ["battle", "Battle and dice sounds"],
   ["move", "Move and unit sounds"],
+  ["ui", "Menu and interface sounds"],
 ];
 var SETST = { on: true, vol: 0.6, kinds: {}, gest: false, deckAt: -9999 };
 (function () {

@@ -137,6 +137,8 @@
     "js/979-recruit-fx.js",
     "js/980-move-sound.js",
     "js/981-move-hooks.js",
+    "js/982-ui-sound.js",
+    "js/983-ui-hooks.js",
    "js/999-boot.js"
   ]
  },

@@ -422,3 +422,17 @@ body.spec #endvotebtn{display:none!important}
 .setrow{display:flex;align-items:center;gap:8px;font-size:.95rem;color:var(--text)}
 .setrow input[type=range]{flex:1;min-width:120px}
 .setrow input[type=checkbox]{width:18px;height:18px}
+
+/* request CF: small interface motion (menus, popups, tabs, buttons, lobby, refused actions) */
+@media (prefers-reduced-motion:no-preference){
+  button:not(:disabled):active{transform:scale(.97)}
+  .ov:not([hidden]){animation:ovIn .18s ease-out}
+  @keyframes ovIn{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+  #menulist:not([hidden]){animation:uiIn .14s ease-out}
+  .pvtab,.hptabs button[role=tab]{transition:box-shadow .18s,background-color .18s,color .18s}
+  .pvtab.on,.hptabs button[aria-selected=true]{box-shadow:inset 0 -2px 0 #f3d27a}
+  .uipulse{animation:uiPulse .7s ease-out}
+  @keyframes uiPulse{0%{box-shadow:0 0 0 0 rgba(243,210,122,.7)}100%{box-shadow:0 0 0 14px rgba(243,210,122,0)}}
+  .uierr{animation:uiErr .5s ease-out}
+  @keyframes uiErr{0%,60%{box-shadow:0 0 0 2px rgba(220,70,60,.9);filter:brightness(1.1)}100%{box-shadow:none}}
+}

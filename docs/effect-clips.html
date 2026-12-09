@@ -3245,6 +3245,65 @@ function rcSound(def) {
 }
 if (window.RealmSound) window.RealmSound.mv = mvSound;
 
+/* ===== Menus and UI sounds (request CF): recipes only, the hooks are in 983 =====
+   SNDUIM[key]() plays one quiet sound through the kit (one voice per kind, nothing lingers).
+   click (a button), open / close (a popup, the Codex, Settings, the Menu list), tab, join / leave (lobby seats), error (a refused action), pick (a card asks for a space). */
+var SNDUIM = {
+  click: function () {
+    sndPlay("uim-click", 0, function () {
+      sndNoise({ at: 0, dur: 28, type: "bandpass", f0: 3200, f1: 2200, q: 1.2, gain: 0.025, atk: 0.002 });
+      sndTone({ at: 0, dur: 30, type: "sine", f0: 1250, f1: 1100, gain: 0.018, atk: 0.002 });
+    });
+  },
+  open: function () {
+    sndPlay("uim-open", 0, function () {
+      sndNoise({ at: 0, dur: 170, type: "bandpass", f0: 500, f1: 1700, q: 0.9, gain: 0.03, atk: 0.04 });
+      sndTone({ at: 20, dur: 120, type: "sine", f0: 440, f1: 660, gain: 0.02, atk: 0.02 });
+    });
+  },
+  close: function () {
+    sndPlay("uim-close", 0, function () {
+      sndNoise({ at: 0, dur: 140, type: "bandpass", f0: 1500, f1: 450, q: 0.9, gain: 0.026, atk: 0.02 });
+      sndTone({ at: 0, dur: 100, type: "sine", f0: 600, f1: 400, gain: 0.016, atk: 0.01 });
+    });
+  },
+  tab: function () {
+    sndPlay("uim-tab", 0, function () {
+      sndTone({ at: 0, dur: 36, type: "sine", f0: 1500, f1: 1450, gain: 0.03, atk: 0.002 });
+    });
+  },
+  join: function () {
+    sndPlay("uim-join", 0, function () {
+      sndNoise({ at: 0, dur: 40, type: "lowpass", f0: 900, f1: 400, q: 0.7, gain: 0.04, atk: 0.003 });
+      sndTone({ at: 0, dur: 90, type: "triangle", f0: 330, f1: 330, gain: 0.04, atk: 0.005 });
+      sndTone({ at: 90, dur: 160, type: "triangle", f0: 495, f1: 495, gain: 0.04, atk: 0.005, wet: 0.12 });
+    });
+  },
+  leave: function () {
+    sndPlay("uim-leave", 0, function () {
+      sndTone({ at: 0, dur: 90, type: "triangle", f0: 495, f1: 495, gain: 0.035, atk: 0.005 });
+      sndTone({ at: 90, dur: 170, type: "triangle", f0: 330, f1: 300, gain: 0.035, atk: 0.005 });
+      sndNoise({ at: 160, dur: 50, type: "lowpass", f0: 600, f1: 250, q: 0.7, gain: 0.03, atk: 0.003 });
+    });
+  },
+  error: function () {
+    sndPlay("uim-err", 0, function () {
+      sndTone({ at: 0, dur: 150, type: "sawtooth", f0: 150, f1: 105, gain: 0.04, atk: 0.005, grit: 0 });
+      sndNoise({ at: 0, dur: 100, type: "lowpass", f0: 500, f1: 220, q: 0.7, gain: 0.02, atk: 0.005 });
+    });
+  },
+  pick: function () {
+    sndPlay("uim-pick", 0, function () {
+      sndTone({ at: 0, dur: 100, type: "sine", f0: 700, f1: 1000, gain: 0.035, atk: 0.01 });
+      sndTone({ at: 0, dur: 70, type: "sine", f0: 1400, f1: 2000, gain: 0.012, atk: 0.01 });
+    });
+  },
+};
+function uiMSound(key) {
+  if (SNDUIM[key]) SNDUIM[key]();
+}
+if (window.RealmSound) window.RealmSound.uim = uiMSound;
+
 /* ===== Recruit animations (request CE): every unit type has its own picture when it is bought =====
    RCP[defId](g, x, y, col, A) draws about 1 to 1.4 s of SVG around the space centre, in the buyer's colour (A = anim helper with fill "both").
    Elites add a gold ring and a short flash. doBuy (110) pushes {id, at, def, o} on G.fx.rcq; the render wrapper below plays each entry once
@@ -16178,6 +16237,11 @@ function gameSounds(){
   ME.forEach(function(e){var c=document.createElement("div");c.className="cell";c.innerHTML="<b></b><div class='stage' style='height:auto;padding:10px'><button class='lis'>Listen</button></div>";c.querySelector("b").textContent=e[0];
    c.querySelector("button").onclick=function(){if(!SNDST.on)setSound(true);SNDST.voice={};SNDMV[e[1]].apply(null,e.slice(2))};d3.querySelector(".row").appendChild(c)});
   L.appendChild(d3);
+  var UE=[["A button click","click"],["A popup, the Codex or the Menu list opens","open"],["It closes","close"],["A tab changes","tab"],["A player joins the lobby","join"],["A player leaves the lobby","leave"],["A refused action","error"],["A card asks you to pick a space","pick"]];
+  var d4=document.createElement("div");d4.className="card";d4.innerHTML="<h2>Menus and UI</h2><div class='ph'>Quiet sounds for buttons, popups, tabs, the lobby and refusals</div><p>Press Listen to hear each one.</p><div class='row'></div>";
+  UE.forEach(function(e){var c=document.createElement("div");c.className="cell";c.innerHTML="<b></b><div class='stage' style='height:auto;padding:10px'><button class='lis'>Listen</button></div>";c.querySelector("b").textContent=e[0];
+   c.querySelector("button").onclick=function(){if(!SNDST.on)setSound(true);SNDST.voice={};SNDUIM[e[1]]()};d4.querySelector(".row").appendChild(c)});
+  L.appendChild(d4);
 }
 var RCTIMER=null;
 function recruitTab(){
