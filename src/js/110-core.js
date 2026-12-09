@@ -3525,6 +3525,11 @@ function doBuy(id, k, z) {
   usePrice(d, k);
   var u = addUnit(id, k, z);
   u.bt = G.turn;
+  if (!r.amb) {
+    /* the recruit animation and sound play once per entry (979) */
+    G.fx = G.fx || {};
+    G.fx.rcq = (G.fx.rcq || []).concat([{ id: G.nid++, at: z, def: id, o: k }]).slice(-8);
+  }
   if (r.amb) {
     u.hid = true;
     u.hidx = 1;

@@ -8,6 +8,7 @@ var SNDKINDS = [
   ["chime", "Chimes and fanfares (ready, artifact found, chat)"],
   ["turn", "Turn, phase and gold sounds"],
   ["battle", "Battle and dice sounds"],
+  ["move", "Move and unit sounds"],
 ];
 var SETST = { on: true, vol: 0.6, kinds: {}, gest: false, deckAt: -9999 };
 (function () {

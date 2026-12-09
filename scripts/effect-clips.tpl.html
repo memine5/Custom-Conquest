@@ -317,8 +317,29 @@ function gameSounds(){
   BE.forEach(function(e){var c=document.createElement("div");c.className="cell";c.innerHTML="<b></b><div class='stage' style='height:auto;padding:10px'><button class='lis'>Listen</button></div>";c.querySelector("b").textContent=e[0];
    c.querySelector("button").onclick=function(){if(!SNDST.on)setSound(true);SNDST.voice={};SNDBT[e[1]].apply(null,e.slice(2))};d2.querySelector(".row").appendChild(c)});
   L.appendChild(d2);
+  var ME=[["Recruit: blade","recruit","blade",false],["Recruit: magic","recruit","magic",false],["Recruit: siege and walls","recruit","siege",false],["Recruit: beast","recruit","beast",false],["Recruit: Dragon","recruit","dragon",false],["Recruit: storm","recruit","storm",false],["Recruit: ship","recruit","ship",false],["Recruit: Airship","recruit","air",true],["Recruit: an elite (Gladiator)","recruit","blade",true],
+   ["Moving on foot","glide","foot"],["Moving on horseback","glide","horse"],["A ship sails","glide","ship"],["Flying units move","glide","fly"],["Teleport","teleport"],["Boarding or leaving a ship","board"],["A move is refused","bad"],["Selecting a stack","select"],["Dropping units on a space","drop",false],["Dropping units to attack","drop",true],["A space changes owner","flag"]];
+  var d3=document.createElement("div");d3.className="card";d3.innerHTML="<h2>Moves and units</h2><div class='ph'>Sounds for moving and recruiting</div><p>The recruit sounds go with the pictures on the Recruit tab. Press Listen to hear each one.</p><div class='row'></div>";
+  ME.forEach(function(e){var c=document.createElement("div");c.className="cell";c.innerHTML="<b></b><div class='stage' style='height:auto;padding:10px'><button class='lis'>Listen</button></div>";c.querySelector("b").textContent=e[0];
+   c.querySelector("button").onclick=function(){if(!SNDST.on)setSound(true);SNDST.voice={};SNDMV[e[1]].apply(null,e.slice(2))};d3.querySelector(".row").appendChild(c)});
+  L.appendChild(d3);
+}
+var RCTIMER=null;
+function recruitTab(){
+  var L=document.getElementById("list");L.innerHTML="";clearInterval(RCTIMER);
+  var d=document.createElement("div");d.className="card";d.innerHTML="<h2>Recruit animations</h2><div class='ph'>When a unit is bought, on the map at its space</div><p>Each unit type has its own picture. Elites add a gold ring. Press Listen to hear the recruit sound with it.</p><div class='row'></div>";
+  var ids=Object.keys(RCP),cells=[];
+  ids.forEach(function(id){var c=document.createElement("div");c.className="cell";c.innerHTML="<b></b><div class='stage'><svg viewBox='50 40 120 100'></svg><button>Replay</button><button class='lis'>Listen</button></div>";
+   c.querySelector("b").textContent=id.replace(/^ab/,"ab-")+(RCELITE[id]?" (elite)":"");var st=c.querySelector("svg");
+   var run=function(snd){st.innerHTML="";CURL=el("g",{},st);rcPlay(id,1,110,100);if(snd&&SNDST.on)SNDMV.recruit(sndFamily(id),!!RCELITE[id])};
+   c._run=run;c.querySelector("button").onclick=function(){run(false)};
+   c.querySelector(".lis").onclick=function(){setSound(true);SNDST.voice={};run(true)};
+   d.querySelector(".row").appendChild(c);cells.push(c);run(false)});
+  RCTIMER=setInterval(function(){cells.forEach(function(c){c._run(false)})},3400);
+  L.appendChild(d);
 }
 var T=document.getElementById("tabs");
-DECKS.forEach(function(d,i){var b=document.createElement("button");b.textContent=d.name;b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";build(d.id)};T.appendChild(b);if(!i)b.click()});
-(function(){var b=document.createElement("button");b.textContent="Game sounds";b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";gameSounds()};T.appendChild(b)})();
+DECKS.forEach(function(d,i){var b=document.createElement("button");b.textContent=d.name;b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";clearInterval(RCTIMER);build(d.id)};T.appendChild(b);if(!i)b.click()});
+(function(){var b=document.createElement("button");b.textContent="Game sounds";b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";clearInterval(RCTIMER);gameSounds()};T.appendChild(b)})();
+(function(){var b=document.createElement("button");b.textContent="Recruit";b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";recruitTab()};T.appendChild(b)})();
 </script></body></html>
