@@ -13,6 +13,17 @@ main{padding:12px 16px 40px;max-width:1100px;margin:auto}
 .cell b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}.cell b i{font-style:normal;color:var(--mut);text-transform:none;letter-spacing:0}
 .stage{position:relative;background:radial-gradient(#2b2418,#120e08);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .stage svg{display:block;width:100%;height:auto}.stage button{position:absolute;right:6px;bottom:6px;font-size:11px;background:#0008;color:#fff;border:1px solid #fff4;border-radius:6px;padding:2px 8px;cursor:pointer}
+.sp-fl{transform-box:fill-box;transform-origin:50% 100%;animation:spflick .55s ease-in-out infinite}
+.sp-fl2{animation-duration:.43s}
+@keyframes spflick{0%,100%{transform:scale(1,1)}30%{transform:scale(.9,1.18) skewX(6deg)}60%{transform:scale(1.05,.92) skewX(-6deg)}85%{transform:scale(.92,1.1) skewX(3deg)}}
+.sp-em{animation:spember 2.1s ease-out infinite}
+@keyframes spember{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-22px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sp-fl,.sp-em{animation:none}.sp-em{display:none}}
+.bztok{filter:drop-shadow(0 0 6px #ff3a10) brightness(1.3) sepia(.5) saturate(3);animation:bzglow .6s ease-in-out infinite alternate,bzshake .09s linear infinite}
+@keyframes bzglow{from{filter:drop-shadow(0 0 3px #ff2a10) brightness(1.1) sepia(.5) saturate(3)}to{filter:drop-shadow(0 0 10px #ff3a10) drop-shadow(0 0 4px #ffb02e) brightness(1.6) sepia(.6) saturate(4)}}
+@keyframes bzshake{0%{translate:0 0}25%{translate:1.4px -1px}50%{translate:-1.2px 1.2px}75%{translate:-1px -1.4px}100%{translate:0 0}}
+@media (prefers-reduced-motion:reduce){.bztok{animation:none}}
+.cell small{display:block;margin-top:4px;color:var(--mut);font-size:12px}
 </style></head><body>
 <header><h1>Card Effect Clips</h1><p class="sub">Each card loops its real map effect at the size(s) it can play. Pictures are drawn by the game's own effect code.</p><div class="tabs" id="tabs"></div></header>
 <main id="list"></main>
@@ -1055,18 +1066,126 @@ function fxPlays(cid) {
 }
 
 
+function spFlameSvg(g, x, y, s) {
+  /* the flicker animation owns `transform` on the flame paths, so the position lives on a wrapping group */
+  var h = el("g", { transform: "translate(" + x + " " + y + ") scale(" + s + ")" }, g);
+  var o = el("path", { d: "M0 -14C7 -6 9 0 5 6C3 9.5 -3 9.5 -5 6C-9 0 -7 -6 0 -14Z", fill: "#f0701c" }, h);
+  var i = el("path", { d: "M0 -8C4 -3 5 1 2.5 4.5C1 6.5 -1 6.5 -2.5 4.5C-5 1 -4 -3 0 -8Z", fill: "#ffd27a" }, h);
+  o.setAttribute("class", "sp-fl");
+  i.setAttribute("class", "sp-fl sp-fl2");
+  return o;
+}
+
+function sparkMark(g, cx, cy) {
+  if (reduceMo()) {
+    spFlameSvg(g, cx, cy + 6, 1.2);
+    return;
+  }
+  [[-0.9, 0, 0.9, "0s"], [-9, 3, 0.7, "-.2s"], [9, 3, 0.75, "-.35s"]].forEach(function (f, i) {
+    var o = spFlameSvg(g, cx + (i ? f[0] : 0), cy + 6 + (i ? f[1] : 0), f[2] * (i ? 1 : 1.35));
+    o.style.animationDelay = f[3];
+    o.nextSibling.style.animationDelay = f[3];
+  });
+  for (var i = 0; i < 3; i++) {
+    var e = el("circle", { cx: cx + (i - 1) * 6, cy: cy - 2, r: 1.5, fill: "#ffb02e", class: "sp-em" }, g);
+    e.style.animationDelay = i * 0.7 + "s";
+  }
+}
+
+function sparkWallLine(g, a, b) {
+  var dx = b.p[0] - a.p[0],
+    dy = b.p[1] - a.p[1],
+    len = Math.hypot(dx, dy),
+    n = Math.max(3, Math.round(len / 16));
+  el("line", { x1: a.p[0], y1: a.p[1], x2: b.p[0], y2: b.p[1], stroke: "#ff8a2a", "stroke-width": 5, "stroke-linecap": "round", opacity: 0.5 }, g);
+  for (var i = 0; i < n; i++) {
+    var t = (i + 0.5) / n,
+      o = spFlameSvg(g, a.p[0] + dx * t, b.p[1] - dy * (1 - t) + 6, 0.8 + (i % 2) * 0.25);
+    if (!reduceMo()) {
+      o.style.animationDelay = -(i * 0.13) + "s";
+      o.nextSibling.style.animationDelay = -(i * 0.13) + "s";
+    }
+  }
+  if (!reduceMo())
+    for (var j = 0; j < 4; j++) {
+      var tt = (j + 0.5) / 4,
+        e = el("circle", { cx: a.p[0] + dx * tt, cy: a.p[1] + dy * tt, r: 1.4, fill: "#ffb02e", class: "sp-em" }, g);
+      e.style.animationDelay = j * 0.5 + "s";
+    }
+}
+
+function bzTrail(a, b) {
+  if (reduceMo() || !cells[a] || !cells[b] || (fogged(a) && fogged(b))) return;
+  var L = polLayer();
+  if (!L) return;
+  var g = mfx(L, "g", { "pointer-events": "none" });
+  try {
+    var T = pfxTop();
+    if (T && g.parentNode !== T) T.appendChild(g);
+  } catch (e) {}
+  setTimeout(function () {
+    g.remove();
+  }, 2600);
+  var an = function (e, kf, o) {
+    o.fill = "both";
+    if (e.animate) e.animate(kf, o);
+  };
+  var x1 = cells[a].p[0],
+    y1 = cells[a].p[1],
+    x2 = cells[b].p[0],
+    y2 = cells[b].p[1];
+  fxFlameLine(g, x1, y1, x2, y2, an, 0);
+  for (var i = 0; i < 6; i++) {
+    var t = (i + 0.5) / 6;
+    fxWisps(g, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, 1, an, i * 90, 5, 26, ["#4a443e", "#6a645c", "#ff7a1a"]);
+  }
+  fxSparks(g, x2, y2, 10, an, 300, 26);
+}
+
 function fxShake(){}
 fxOther=function(){return cells[1].p};fxCapital=function(){return -1};fxNearUnit=function(x,y){return [x-70,y-10]};fxHouseAt=function(n){return [0,0]};
 fxRegLand=function(){return [0,1,2,3,4]};
 var TN={1:"Small",2:"Medium",3:"Big"};
+/* the whole effect: the picture when it happens, then whatever stays behind on the map. at(ms, fn) runs fn at that time. */
+function nbCells(t){return [[1],[1,2,3],[1,2,3,4]][t-1]}
+var FULL={
+ "spark-ignite":{dur:3600,note:"Then the space burns for 3 turns.",run:function(S){S.at(900,function(){mark(S,[0])})}},
+ "spark-hurl-torch":{dur:3600,note:"Then the space burns for 3 turns.",run:function(S){S.at(1300,function(){mark(S,[0])})}},
+ "spark-wildfire":{dur:4000,note:"Then every space it reached burns for 3 turns.",run:function(S){S.at(1000,function(){mark(S,[0].concat(nbCells(S.t)))})}},
+ "spark-scorched-earth":{dur:5200,note:"Then burnt ruins stay across the region this turn.",run:function(S){S.at(2600,function(){[0,1,2,3,4].forEach(function(q){fxBurntShape(function(tag,a,p){return el(tag,a,p)},S.m,cells[q].p[0]+8,cells[q].p[1]+4,1)})})}},
+ "spark-wall-of-fire":{dur:4200,note:"Then the wall of fire burns between the two spaces and hurts units that enter.",run:function(S){S.at(1100,function(){sparkWallLine(S.m,cells[0],cells[1])})}},
+ "spark-fireball":{dur:4200,note:"Then the hit space burns for 1 turn.",run:function(S){S.at(1700,function(){mark(S,[0])})}},
+ "spark-firestorm":{dur:4400,note:"Then small flames stay on every space of the region this turn.",run:function(S){S.at(1700,function(){[0,1,2,3,4].forEach(function(q){var h=el("g",{},S.m);spFlameSvg(h,cells[q].p[0],cells[q].p[1]+6,.7)})})}},
+ "spark-ember-trap":{dur:3800,note:"Then the units are stopped and the space burns for 3 turns.",run:function(S){S.at(700,function(){mark(S,[0])})}},
+ "spark-rising-heat":{dur:3200,note:"Storm surge reaches 1 space further this turn.",run:function(S){}},
+ "spark-kindle":{dur:3200,note:"Gold and 2 Event cards come to you.",run:function(S){}},
+ "spark-volcanic-fumes":{dur:3800,note:"Then the space burns and takes its ignite damage at once.",run:function(S){S.at(900,function(){mark(S,[0])})}},
+ "spark-smouldering-ruins":{dur:4200,note:"Then the captured spaces smoulder for 2 turns.",run:function(S){S.at(1200,function(){mark(S,[0].concat(nbCells(S.t)))})}},
+ "spark-backflash":{dur:3400,note:"One hit lands on each enemy space next to an ignited space.",run:function(S){}},
+ "spark-napalm":{dur:4600,note:"Then the space burns for 1 turn.",run:function(S){S.at(2000,function(){mark(S,[0])})}},
+ "spark-blaze-of-glory":{dur:12200,note:"The Wizard stays red hot and trailing flames until Combat starts: a 2-second star build-up, then the BOOM, mushroom cloud and map shake. 5 hits to its space, 2 to each space next to it.",run:function(S){
+   var w=el("g",{class:"bztok"},S.m);el("circle",{cx:cells[0].p[0],cy:cells[0].p[1],r:9,fill:"#7a1c08",stroke:"#ff5a1a","stroke-width":2},w);el("text",{x:cells[0].p[0],y:cells[0].p[1]+4,"text-anchor":"middle","font-size":11,fill:"#fff"},w).textContent="W";
+   var fl=el("g",{},S.m);sparkMark(fl,cells[0].p[0],cells[0].p[1]-6);
+   S.at(5200,function(){w.remove();fl.remove();var g2=el("g",{},S.m);fxMega(g2,cells[0].p[0],cells[0].p[1],S.an,0)});
+ }}
+};
+function mark(S,idx){idx.forEach(function(q){if(cells[q]){var g=el("g",{},S.m);sparkMark(g,cells[q].p[0],cells[q].p[1])}})}
 function play(cell){
-  var svg=cell._svg,g=cell._g;if(g)g.remove();g=el("g",{},svg);cell._g=g;
-  var c=cell._card,t=cell._t,x=110,y=85,n=0;
-  var an=function(e,kf,o){o.fill="both";o.delay=(o.delay||0)+(cell._dl||0);if(e.animate)e.animate(kf,o)};
-  FXT={t:t};cells[0].p=[x,y];
+  (cell._tm||[]).forEach(clearTimeout);cell._tm=[];
+  var svg=cell._svg;while(svg.firstChild)svg.removeChild(svg.firstChild);
+  var c=cell._card,t=cell._t,x=110,y=85,m=el("g",{},svg),g=el("g",{},svg);
+  cells[0].p=[x,y];
+  var an=function(e,kf,o){o.fill="both";o.delay=(o.delay||0);if(e.animate)e.animate(kf,o)};
+  var S={m:m,t:t,an:an,at:function(ms,fn){cell._tm.push(setTimeout(fn,ms))}};
   var fx={at:[0,1,2],cid:c.id,k:1};
-  try{FXKIT[c.id](g,x,y,an,fx,0);fxTierExtras(g,x,y,an,t,c.id,fx,0)}catch(e){console.log(c.id,e)}
+  FXT={t:t};
+  try{
+    if(c.id==="spark-blaze-of-glory")fxIgnite(g,x,y,an,0);else{FXKIT[c.id](g,x,y,an,fx,0);fxTierExtras(g,x,y,an,t,c.id,fx,0)}
+    var f=FULL[c.id];if(f)f.run(S);
+  }catch(e){console.log(c.id,e)}
   FXT=null;
+  var dur=(FULL[c.id]||{dur:4000}).dur;
+  cell._tm.push(setTimeout(function(){play(cell)},dur+1200));
 }
 function build(deck){
   var L=document.getElementById("list");L.innerHTML="";
@@ -1078,10 +1197,11 @@ function build(deck){
       var cell=document.createElement("div");cell.className="cell";
       cell.innerHTML="<b></b><div class='stage'><svg viewBox='0 0 220 170'></svg><button>Replay</button></div>";
       cell.querySelector("b").innerHTML=TN[t]+(c.plays.length>1?" <i>"+(["1-4 spaces","5-9 spaces","10+ spaces"][t-1]&&/wildfire|scorched|firestorm|fireball|backflash|smouldering|fumes/.test(c.id)?["1-4 spaces","5-9 spaces","10+ spaces"][t-1]:"")+"</i>":"");
-      var st=cell.querySelector("svg");cell._svg=st;cell._card=c;cell._t=t;
+      var st=cell.querySelector("svg");cell._svg=st;if(c.id==="spark-blaze-of-glory"){st.setAttribute("viewBox","-130 -90 480 350");cell.style.maxWidth="560px";cell.style.flexBasis="460px"}cell._card=c;cell._t=t;
       cell.querySelector("button").onclick=function(){play(cell)};
       d.querySelector(".row").appendChild(cell);
-      play(cell);setInterval(function(){play(cell)},5200);
+      var nt=document.createElement('small');nt.textContent=(FULL[c.id]||{}).note||'';cell.appendChild(nt);
+      play(cell);
     });
     L.appendChild(d);
   });
