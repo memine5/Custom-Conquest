@@ -289,6 +289,7 @@ function ascUnmask(u) {
         t.on = 0;
         delete t.dlr;
         delete t.hid;
+        t.cvt = 1;
         saSides();
         log("🐙 " + F[x.u.owner].name + "’s Faceless One corrupts " + F[was].name + "’s " + (d ? d.name : "unit") + ": it joins them.");
       }

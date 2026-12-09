@@ -395,3 +395,5 @@ body.spec #endvotebtn{display:none!important}
 .upb.up-pos{background:#15321c;border-color:#2e8a48;color:#b0ffc4}
 .upb .stic{position:relative;display:inline-block}
 .upb .stn{position:absolute;top:-7px;right:-7px;min-width:11px;height:11px;line-height:11px;font-size:8px;font-weight:700;text-align:center;border-radius:6px;background:#000;color:#fff;border:1px solid currentColor}
+.urow .strow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:3px}
+.strow .stlab{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:#9a8c6a}

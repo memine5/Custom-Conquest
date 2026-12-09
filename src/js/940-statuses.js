@@ -1,4 +1,5 @@
 /* ===== statuses: negative and positive keywords derived from the flags units already carry ===== */
+var statusRow;
 var STATUS = {
   Frozen: { ic: "🧊", kind: "neg", t: "Can’t move." },
   Slowed: { ic: "🐌", kind: "neg", t: "−1 move." },
@@ -11,6 +12,17 @@ var STATUS = {
   Jinxed: { ic: "\ud83c\udfb2", kind: "neg", t: "Dice land on the lowest face, or hits must be rerolled." },
   Frail: { ic: "\ud83e\uddb4", kind: "neg", t: "Max HP is 1." },
   Hunted: { ic: "\ud83d\udc3a", kind: "neg", t: "A dungeon guardian attacks it at the next Move phase." },
+  Terrified: { ic: "\ud83d\ude28", kind: "neg", t: "Can\u2019t move towards the casting player\u2019s units." },
+  Converted: { ic: "\u26e7", kind: "neg", t: "Fights for the Faceless One\u2019s owner." },
+  Nimble: { ic: "\ud83c\udfc3", kind: "pos", t: "+1 move." },
+  Warded: { ic: "\ud83d\udd30", kind: "pos", t: "Absorbs the first hits." },
+  Hardened: { ic: "\u2764\ufe0f", kind: "pos", t: "+HP." },
+  Hidden: { ic: "\ud83e\udee5", kind: "pos", t: "Not visible to other players." },
+  "Granted: Flying": { ic: "\ud83e\udebd", kind: "pos", t: "Has Flying." },
+  "Granted: Arcane sight": { ic: "\ud83d\udc41\ufe0f", kind: "pos", t: "Has Arcane sight." },
+  "Granted: First strike": { ic: "\u26a1", kind: "pos", t: "Has First strike." },
+  "Granted: Run amok": { ic: "\ud83d\udca2", kind: "pos", t: "Has Run amok." },
+  "Granted: Storm surge": { ic: "\ud83c\udf2a\ufe0f", kind: "pos", t: "Has Storm surge." },
   Tough: { ic: "\ud83d\udee1\ufe0f", kind: "pos", t: "Can only be hit on 7+." },
   Emboldened: { ic: "\u2694\ufe0f", kind: "pos", t: "+1 to attack rolls." },
   Favoured: { ic: "\ud83c\udf40", kind: "pos", t: "Rerolls missed attacks, or dice land on the highest face." },
@@ -40,6 +52,29 @@ function statusInfo(u) {
   if (u.brb === T) A("Bribed", 1);
   if (u.dlr) A("Delirious", Math.max(1, (u.dlr.until || T) - T + 1));
   if (u.stn === T) A("Stunned", 1);
+  if (u.cvt) A("Converted", 0);
+  if (u.wch && u.wch.t === T) A("Terrified", 1);
+  function tryA(f) {
+    try {
+      f();
+    } catch (e) {}
+  }
+  if (u.def !== "castle" && !u.dice && u.owner !== 9) {
+    var d = def(u.def);
+    tryA(function () {
+      if (d && d.move > 0 && (mvOf(u) > d.move || sprintOn(u.owner))) A("Nimble", 1);
+    });
+    if (u.tb > 0 || (u.xb && u.xbT === T)) A("Hardened", 0);
+    tryA(function () {
+      if (wardLeft(u) > 0 || wardedSpace(u)) A("Warded", 1);
+    });
+    if (u.owner === acting && u.hid) A("Hidden", 0);
+  }
+  if (u.preT === T) A("Granted: First strike", 1);
+  if (u.flkT === T) A("Granted: Arcane sight", 1);
+  if (u.amokT === T) A("Granted: Run amok", 1);
+  if (u.ssT === T) A("Granted: Storm surge", 1);
+  if (u.bog === T || u.ifly === T) A("Granted: Flying", 1);
   if (u.tod) A("Frail", 0);
   if (u.mias) A("Blinded", 0);
   if (u.rw) A(u.rw === "max" ? "Favoured" : "Jinxed", 0);
@@ -108,9 +143,23 @@ function supNum(n) {
     return o;
   };
   /* the remaining turns sit on the icon's top corner; no number = no set end */
-  var e0 = badgeEls;
-  badgeEls = function (u, v) {
-    var bs = unitBadges(u, v);
+  /* the Status section: negative then positive chips, after a label, in their own row */
+  statusRow = function (u, v) {
+    var bs = unitBadges(u, v).filter(function (bd) {
+      return bd.c === "neg" || bd.c === "pos";
+    });
+    if (!bs.length) return null;
+    bs.sort(function (a, b) {
+      return (a.c === "neg" ? 0 : 1) - (b.c === "neg" ? 0 : 1);
+    });
+    var row = mk("div", null, "strow");
+    row.appendChild(mk("span", "Status", "stlab"));
+    badgeChips(bs).forEach(function (c) {
+      row.appendChild(c);
+    });
+    return row;
+  };
+  function badgeChips(bs) {
     return bs.map(function (bd) {
       var e = mk("span", null, "upb up-" + bd.c);
       e.title = bd.tip || bd.t;
@@ -122,6 +171,14 @@ function supNum(n) {
       } else e.textContent = badgeLabel(bd);
       return e;
     });
+  }
+  /* the plain badge list leaves statuses out; they have their own row */
+  badgeEls = function (u, v) {
+    return badgeChips(
+      unitBadges(u, v).filter(function (bd) {
+        return bd.c !== "neg" && bd.c !== "pos";
+      }),
+    );
   };
 })();
 (function () {
@@ -139,4 +196,40 @@ function supNum(n) {
     return u.stn !== G.turn && c0.apply(this, arguments);
   };
 })();
-window.RealmStatus = { canStep: function (u) { return canStep(u); }, statusInfo: statusInfo, badgeEls: function (u, v) { return badgeEls(u, v); }, unitStatuses: unitStatuses, hasStatus: hasStatus, STATUS: STATUS };
+/* Stunned units also cannot attack, retreat or be reinforced into a battle */
+(function () {
+  function stn(u) {
+    return u.stn === G.turn;
+  }
+  var m0 = movers;
+  movers = function (b, o) {
+    return m0.apply(this, arguments).filter(function (u) {
+      return !stn(u);
+    });
+  };
+  var r0 = rollSet;
+  rollSet = function (b, us) {
+    var rest = (us || []).filter(function (u) {
+      return !stn(u);
+    });
+    return r0.call(this, b, rest);
+  };
+  var ro = reinfOptions;
+  reinfOptions = function () {
+    var mark = [];
+    G.units.forEach(function (u) {
+      if (stn(u) && u.brb !== G.turn) {
+        mark.push(u);
+        u.brb = G.turn;
+      }
+    });
+    try {
+      return ro.apply(this, arguments);
+    } finally {
+      mark.forEach(function (u) {
+        delete u.brb;
+      });
+    }
+  };
+})();
+window.RealmStatus = { statusRow: function (u, v) { return statusRow(u, v); }, canStep: function (u) { return canStep(u); }, statusInfo: statusInfo, badgeEls: function (u, v) { return badgeEls(u, v); }, unitStatuses: unitStatuses, hasStatus: hasStatus, STATUS: STATUS };

@@ -4210,6 +4210,10 @@ function _renderUnits() {
       tipOn(t, d);
     }
     row.appendChild(t);
+    if (!u.dice && typeof statusRow === "function") {
+      var sr = statusRow(u, acting);
+      if (sr) t.appendChild(sr);
+    }
     if (mvb.length) {
       var st = mk("span", null, "stk"),
         dec = mk("button", "\u2212"),
