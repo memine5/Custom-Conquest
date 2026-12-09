@@ -75,32 +75,32 @@ function sleetDrawFx(L, W, H, dur) {
     );
   }
 }
-/* discard: the card dims, one tentacle curls up, wraps it and drags it down with a ripple and bubbles */
+/* discard: the card dims, one tentacle curls up and grips it, then the tentacle and the card go down together */
 function sleetDisc(c, L, W, H, A, E) {
   var T = 1700,
-    hold = 600;
+    hold = 600,
+    fall = (H * 1.2).toFixed(0);
   if (!reduceMo()) sleetRuneText(c, hold, hold * 5);
+  /* card and tentacle share the same fall (offsets, distance and easing), so the tentacle really pulls it down */
   A(
     c,
     [
       { filter: "none", opacity: 1, transform: "none" },
-      { filter: SLEETFRZ, opacity: 1, transform: "none", offset: 0.35 },
-      { filter: SLEETFRZ, opacity: 0, transform: "translateY(" + (H * 0.5).toFixed(0) + "px) scale(.7)" },
+      { filter: SLEETFRZ, opacity: 1, transform: "none", offset: 0.35, easing: "ease-in" },
+      { filter: SLEETFRZ, opacity: 0, transform: "translateY(" + fall + "px)" },
     ],
-    { duration: T - 200, easing: "ease-in" },
+    { duration: T },
   );
-  var len = H * 0.95,
-    t = E("dslt", "left:" + (W / 2 - 6).toFixed(0) + "px;top:" + (H - len + 10).toFixed(0) + "px;width:12px;height:" + len.toFixed(0) + "px;border-radius:12px;background:linear-gradient(90deg,#1d4a40,#2f7a62 55%,#1d4a40);box-shadow:0 0 6px rgba(143,240,208,.5);transform-origin:50% 100%;z-index:12;opacity:0");
+  var len = H * 1.3,
+    t = E("dslt", "left:" + (W / 2 - 6).toFixed(0) + "px;top:" + (H * 0.04).toFixed(0) + "px;width:12px;height:" + len.toFixed(0) + "px;border-radius:12px;background:linear-gradient(90deg,#1d4a40,#2f7a62 55%,#1d4a40);box-shadow:0 0 6px rgba(143,240,208,.5);transform-origin:50% 0;z-index:12;opacity:0");
   A(
     t,
     [
-      { opacity: 0, transform: "translateY(" + len.toFixed(0) + "px) rotate(-12deg)" },
-      { opacity: 1, transform: "translateY(0) rotate(-12deg)", offset: 0.3 },
-      { opacity: 1, transform: "translateY(0) rotate(10deg)", offset: 0.5 },
-      { opacity: 0.9, transform: "translateY(" + (H * 0.6).toFixed(0) + "px) rotate(10deg)", offset: 0.85 },
-      { opacity: 0, transform: "translateY(" + H + "px)" },
+      { opacity: 0, transform: "translateY(" + (H * 1.4).toFixed(0) + "px) rotate(-14deg)" },
+      { opacity: 1, transform: "translateY(0) rotate(0deg)", offset: 0.35, easing: "ease-in" },
+      { opacity: 0, transform: "translateY(" + fall + "px)" },
     ],
-    { duration: T, delay: hold * 0.3, easing: "ease-in-out" },
+    { duration: T, easing: "ease-out" },
   );
   var rp = E("dslt", "left:" + (W / 2 - 30).toFixed(0) + "px;top:" + (H - 14) + "px;width:60px;height:16px;border-radius:50%;border:2px solid rgba(143,240,208,.8);box-sizing:border-box;z-index:12;opacity:0");
   A(rp, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 0.9, transform: "scale(1)", offset: 0.4 }, { opacity: 0, transform: "scale(2)" }], { duration: 900, delay: hold + 500, easing: "ease-out" });
