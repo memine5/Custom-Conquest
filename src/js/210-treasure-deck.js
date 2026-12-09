@@ -24,7 +24,7 @@ var TDEF = [
   { k: "ssh", n: "Ward of Clouds", t: "In a space with your Storm Elementals, your units ignore the first hit in combat, plus one more for each extra Storm Elemental." },
   { k: "dcrit", n: "Dragonfang", t: "Dragons deal 2 hits on a roll of 12+." },
   { k: "noflyd", n: "Grounded Wyrm", t: "Dragons lose Flying but get +2 HP." },
-  { k: "unlim", n: "Open Barracks", t: "No buy limit on any of your castles." },
+  { k: "unlim", n: "Open Barracks", t: "Your castles can buy twice as many units: 10 instead of 5." },
   { k: "castle2", n: "Second Keep", t: "You can buy 1 more castle." },
   { k: "peek", n: "Delver’s Map", t: "You can peek at 1 dungeon per turn." },
   { k: "dcap", n: "Dungeon Deed", t: "When you beat a dungeon, mark it. Gain 1g of income for each guardian inside marked dungeons. The mark is lost when another player beats the marked dungeon or you fail to beat it." },

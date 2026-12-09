@@ -1,4 +1,4 @@
-/* ===== Salt effects: bigger map effects for the six new cards, Priest evolution effects and the Faceless One's eye ===== */
+/* ===== Salt effects: bigger map effects for the six new cards, Herald evolution effects and the Faceless One's eye ===== */
 function sfxAn(e, kf, o) {
   o = o || {};
   o.fill = "both";
@@ -86,7 +86,7 @@ FXKIT["sleet-abyssal-ascension"] = function (g, x, y, an) {
   fxFlash(g, x, y - 20, 36, an, 1000, "#e6fff8", 700);
   fxEye(g, x, y - 34, 1.1, an, 700, "#8ff0d0");
 };
-/* ---------- the Priest evolves: stage 1 Herald, 2 Vessel, 3 Incomplete Manifestation ---------- */
+/* ---------- the Herald evolves: stage 2 Vessel, 3 Incomplete Manifestation, 4 The Faceless One ---------- */
 var SFXNAME = { 1: "Abyssal Herald", 2: "Abyssal Vessel", 3: "Incomplete Manifestation" };
 function fxAscStage(g, x, y, stage, an) {
   var big = stage;
@@ -159,11 +159,23 @@ function fxAwaken(g, an) {
   pu.style.transformBox = "fill-box";
   pu.style.transformOrigin = "50% 50%";
   an(pu, [{ transform: "scaleX(1)" }, { transform: "scaleX(2.4)", offset: 0.25 }, { transform: "scaleX(.8)", offset: 0.6 }, { transform: "scaleX(1.5)" }], { duration: 3000, delay: 700, easing: "ease-in-out" });
-  an(eye, [{ opacity: 0, transform: "scaleY(.02)" }, { opacity: 1, transform: "scaleY(1.14)", offset: 0.6 }, { opacity: 1, transform: "scaleY(1)" }], { duration: 260, delay: 350, easing: "cubic-bezier(.2,1.6,.4,1)" });
-  an(eye, [{ opacity: 1, transform: "scaleY(1)" }, { opacity: 1, transform: "scaleY(.02)" }], { duration: 420, delay: 4000, easing: "ease-in" });
-  fxFlash(g, cx, cy, Math.max(w, h) * 0.5, an, 560, "#e6fff8", 650);
+  /* one animation: shut until 350 ms, then it snaps open with an overshoot, holds, and closes at 4 s (two animations on the same
+     transform made the later one show its first frame early, so the eye started open) */
+  an(
+    eye,
+    [
+      { opacity: 0, transform: "scaleY(.02)", offset: 0 },
+      { opacity: 0, transform: "scaleY(.02)", offset: 0.0792, easing: "cubic-bezier(.2,1.6,.4,1)" },
+      { opacity: 1, transform: "scaleY(1.14)", offset: 0.1146 },
+      { opacity: 1, transform: "scaleY(1)", offset: 0.138 },
+      { opacity: 1, transform: "scaleY(1)", offset: 0.905, easing: "ease-in" },
+      { opacity: 1, transform: "scaleY(.02)", offset: 1 },
+    ],
+    { duration: 4420, delay: 0 },
+  );
+  fxFlash(g, cx, cy, Math.max(w, h) * 0.5, an, 350, "#e6fff8", 650);
   var t = mfx(g, "text", { x: cx, y: cy + w * 0.014, "text-anchor": "middle", style: "font:900 " + Math.round(w * 0.042).toFixed(0) + "px system-ui,sans-serif;letter-spacing:" + (w * 0.002).toFixed(1) + "px;fill:#e6fff8;stroke:#04241a;stroke-width:" + (w * 0.006).toFixed(1) + "px;paint-order:stroke;filter:drop-shadow(0 0 22px #2fbf8f)", opacity: 0 }, "THE FACELESS ONE HAS AWOKEN");
-  an(t, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.08)", offset: 0.12 }, { opacity: 1, transform: "scale(1)", offset: 0.8 }, { opacity: 0, transform: "scale(1.04)" }], { duration: 3000, delay: 1000, easing: "ease-out" });
+  an(t, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.08)", offset: 0.12 }, { opacity: 1, transform: "scale(1)", offset: 0.8 }, { opacity: 0, transform: "scale(1.04)" }], { duration: 3000, delay: 350, easing: "ease-out" });
   t.style.transformBox = "fill-box";
   t.style.transformOrigin = "50% 50%";
   var svg = document.getElementById("map");

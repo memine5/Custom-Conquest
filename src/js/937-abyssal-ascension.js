@@ -1,18 +1,18 @@
-/* ===== Salt: Abyssal Ascension (a Priest that grows with its Worshippers, sea crossing, keyword picks) ===== */
+/* ===== Salt: Abyssal Ascension (a Herald that grows with its Worshippers, sea crossing, keyword picks) ===== */
+var ASCMAX = 15;
 var ASCF = [
-  [20, "faceless"],
-  [15, "abmanif"],
-  [10, "abvessel"],
-  [5, "abherald"],
-  [0, "abpriest"],
+  [15, "faceless"],
+  [10, "abmanif"],
+  [5, "abvessel"],
+  [0, "abherald"],
 ];
-var ASCI = { abpriest: 1, abherald: 1, abvessel: 1, abmanif: 1, faceless: 1 };
+var ASCI = { abherald: 1, abvessel: 1, abmanif: 1, faceless: 1 };
 var ASCL = [
   ["training", "first strike", "arcane sight"],
   ["powerful attack", "rampage", "storm surge"],
   ["shape shift", "horrifying", "forbidden knowledge"],
 ];
-var ASCN = { 5: 0, 10: 1, 15: 2 };
+var ASCN = { 5: 1, 10: 2 };
 function ascName(x) {
   return x.charAt(0).toUpperCase() + x.slice(1);
 }
@@ -26,6 +26,22 @@ function ascUnits(k) {
       })
     : [];
 }
+/* the unit popup lists the keywords picked so far, like any other unit */
+function ascTipDef(u, d) {
+  if (!u || !ASCI[u.def] || !u.akw || !u.akw.length) return d;
+  var kws = window.RealmKW ? window.RealmKW() : [],
+    o = {};
+  for (var q in d) o[q] = d[q];
+  o.kw = (d.kw || []).concat(
+    u.akw.map(function (x) {
+      var t = kws.filter(function (z) {
+        return z[0].toLowerCase() === x;
+      })[0];
+      return { n: ascName(x), d: t ? t[1] : "" };
+    }),
+  );
+  return o;
+}
 function ascCapital(k) {
   var u = G.units.filter(function (x) {
     return x.def === "castle" && x.owner === k && !x.dead && !x.cd;
@@ -34,26 +50,28 @@ function ascCapital(k) {
 }
 function ascForm(w) {
   for (var i = 0; i < ASCF.length; i++) if (w >= ASCF[i][0]) return ASCF[i][1];
-  return "abpriest";
+  return "abherald";
 }
 function ascSpawn(k) {
   var at = ascCapital(k);
   if (at < 0 || ascUnits(k).length) return null;
-  var u = addUnit("abpriest", k, at);
+  var u = addUnit("abherald", k, at);
   u.wor = 1;
   u.akw = [];
-  u.apend = [];
+  u.apend = [0];
   return u;
 }
 /* the unit changes form when its Worshippers reach a milestone: HP is healed to the new maximum */
 function ascEvolve(u) {
   var nd = ascForm(u.wor);
   if (nd === u.def) return;
+  var od = def(u.def).name;
   u.def = nd;
   u.hp = def(nd).hp;
   var li = ASCN[u.wor];
   if (li !== undefined) u.apend.push(li);
-  if (u.wor >= 20)
+  if (u.wor >= ASCMAX) u.apend = [];
+  if (u.wor >= ASCMAX)
     [0, 1].forEach(function (i) {
       ASCL[i].forEach(function (x) {
         if (u.akw.indexOf(x) < 0) u.akw.push(x);
@@ -61,19 +79,19 @@ function ascEvolve(u) {
     });
   var f = G.fx;
   f.evq = (f.evq || []).concat([{ id: G.nid++, at: u.at, s: { abherald: 1, abvessel: 2, abmanif: 3, faceless: 4 }[nd] || 1 }]).slice(-6);
-  log("🐙 " + F[u.owner].name + "’s Priest becomes " + def(nd).name + " (" + u.wor + " Worshippers).");
+  log("🐙 " + F[u.owner].name + "’s " + od + " becomes " + def(nd).name + " (" + u.wor + " Worshippers).");
 }
 function ascTick(k) {
   if (!ascHas(k)) return;
   var u = ascUnits(k)[0];
   if (!u) {
     u = ascSpawn(k);
-    if (u) log("🐙 " + F[k].name + " summons an Abyssal Priest at " + cells[u.at].name + ".");
+    if (u) log("🐙 " + F[k].name + " summons an Abyssal Herald at " + cells[u.at].name + ".");
     return;
   }
-  if (u.at === ascCapital(k) && u.wor < 20) {
+  if (u.at === ascCapital(k) && u.wor < ASCMAX) {
     u.wor++;
-    log("🐙 " + F[k].name + "’s Priest gains a Worshipper (" + u.wor + ").");
+    log("🐙 " + F[k].name + "’s " + def(u.def).name + " gains a Worshipper (" + u.wor + ").");
     ascEvolve(u);
   }
 }
@@ -83,7 +101,6 @@ function ascPending(k) {
   });
 }
 function doAscPick(k, uid, x) {
-  if (PH[G.ph] !== "Draw") return "Choose a keyword in the Draw phase.";
   var u = ascPending(k).filter(function (y) {
     return y.id === uid;
   })[0];
@@ -111,11 +128,11 @@ FX["sleet-abyssal-ascension"] = function (k) {
   var f = G.fx;
   f.asc = f.asc || {};
   if (f.asc[k]) return "You already have Abyssal Ascension.";
-  if (ascCapital(k) < 0) return "You need a capital to summon a Priest.";
+  if (ascCapital(k) < 0) return "You need a capital to summon a Herald.";
   f.asc[k] = 1;
   var u = ascUnits(k)[0] || ascSpawn(k);
   if (G.cfxNext && u) G.cfxNext.at = [u.at];
-  log("🐙 " + F[k].name + " plays Abyssal Ascension: a Priest rises with 1 Worshipper.");
+  log("🐙 " + F[k].name + " plays Abyssal Ascension: a Herald rises with 1 Worshipper.");
   return "";
 };
 FXSPEC["sleet-abyssal-ascension"] = [];
@@ -136,8 +153,7 @@ SEALIDS.lasting.push("sleet-abyssal-ascension");
   var np = nextPhase;
   nextPhase = function () {
     try {
-      if (G && PH[G.ph] === "Draw")
-        for (var k = 1; k <= MAXP; k++) ascAuto(k);
+      if (G) for (var k = 1; k <= MAXP; k++) ascAuto(k);
     } catch (e) {}
     return np.apply(this, arguments);
   };
@@ -396,7 +412,7 @@ var ASCMIN = { t: -1, open: false };
     try {
       var on = UI && UI.screen === "game" && G,
         bar = document.getElementById("pickbar"),
-        mode = !on ? "" : PH[G.ph] === "Draw" ? "kw" : PH[G.ph] === "Conquest" ? "dsg" : "",
+        mode = !on ? "" : ascPending(k).length ? "kw" : PH[G.ph] === "Conquest" ? "dsg" : "",
         us = mode === "kw" ? ascPending(k) : mode === "dsg" ? ascUnits(k).filter(function (u) { return kw(u, "shape shift"); }) : [];
       if (!us.length) {
         if (bar && bar.__asc) bar.remove();
@@ -493,6 +509,43 @@ var ASCMIN = { t: -1, open: false };
     return r;
   };
 })();
+/* the Worshipper count sits above the token of each form (not on The Faceless One) */
+(function () {
+  var dk = drawTokenKw;
+  drawTokenKw = function () {
+    var r = dk.apply(this, arguments);
+    try {
+      if (!tokG || !G) return r;
+      var gs = tokG.querySelectorAll("g[data-tok]");
+      for (var i = 0; i < gs.length; i++) {
+        var g = gs[i],
+          p = g.getAttribute("data-tok").split("|");
+        if (!ASCI[p[2]] || p[2] === "faceless") continue;
+        var us = G.units.filter(function (u) {
+          return u.at === +p[0] && u.owner === +p[1] && u.def === p[2] && !u.dead && !u.cd && !hidU(u);
+        });
+        if (!us.length || !us[0].wor) continue;
+        var ci = g.querySelector("circle"),
+          rr = ci ? +ci.getAttribute("r") || 9.5 : 9.5,
+          x = +g.getAttribute("data-x"),
+          y = +g.getAttribute("data-y"),
+          t = el(
+            "text",
+            {
+              class: "wor-badge",
+              x: x,
+              y: y - rr - 2.5,
+              "text-anchor": "middle",
+              style: "font-size:8px;font-weight:700;fill:#baffd8;pointer-events:none;paint-order:stroke;stroke:#06241a;stroke-width:2px",
+            },
+            g,
+          );
+        t.textContent = us[0].wor;
+      }
+    } catch (e) {}
+    return r;
+  };
+})();
 /* the hover list shows the Worshippers and the picked keywords */
 (function () {
   var uf = unitFxList;
@@ -503,7 +556,7 @@ var ASCMIN = { t: -1, open: false };
         o.push([
           "🐙",
           "Worshippers",
-          u.wor + "/20" + (u.wor < 20 ? ", next form at " + (u.wor < 5 ? 5 : u.wor < 10 ? 10 : u.wor < 15 ? 15 : 20) : "") + (u.akw && u.akw.length ? ". Keywords: " + u.akw.map(ascName).join(", ") : ""),
+          u.wor + "/" + ASCMAX + (u.wor < ASCMAX ? ", next form at " + (u.wor < 5 ? 5 : u.wor < 10 ? 10 : 15) : "") + (u.akw && u.akw.length ? ". Keywords: " + u.akw.map(ascName).join(", ") : ""),
         ]);
       }
     } catch (e) {}
@@ -534,7 +587,7 @@ var ASCMIN = { t: -1, open: false };
       tx(g, Bc[0], Bc[1] - 16, 18, "⛧", 1800);
       return 3400;
     },
-    cap2: "Your units can cross the sea, and your Priest gains a Worshipper each Draw phase and grows into a horror.",
+    cap2: "Your units can cross the sea, and your Herald gains a Worshipper each Draw phase and grows into a horror.",
   };
 })();
 window.RealmAsc = {
@@ -547,6 +600,7 @@ window.RealmAsc = {
   ascAuto: ascAuto,
   doAscDisguise: doAscDisguise,
   ascSpawn: ascSpawn,
+  ascTipDef: ascTipDef,
   dealHit: function () {
     return dealHit.apply(this, arguments);
   },

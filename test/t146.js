@@ -13,36 +13,34 @@ const sl=w.RealmSpark.LIB.cards.filter(c=>c.deck==='sleet');
 ok(sl.find(c=>c.id==='sleet-abyssal-ascension')&&sl.find(c=>c.id==='sleet-abyssal-ascension').amount===1&&sl.find(c=>c.id==='sleet-spreading-madness').amount===2,'Abyssal Ascension x1, Spreading Madness x2');
 ok(sl.reduce((a,c)=>a+(c.amount||1),0)===20,'Salt has 20 cards');
 const R=w.RealmRoster();
-const ids=['abpriest','abherald','abvessel','abmanif','faceless'];
-ok(ids.every(i=>R.some(r=>r.id===i)),'five roster entries');
+const ids=['abherald','abvessel','abmanif','faceless'];
+ok(ids.every(i=>R.some(r=>r.id===i))&&!R.some(r=>r.id==='abpriest'),'four roster entries, no Priest');
 ok(R.find(r=>r.id==='faceless').elite&&!R.find(r=>r.id==='abmanif').elite,'only the Faceless One is elite');
-ok(['1d6','2d8','3d10','4d12','5d20'].every((d,i)=>R.find(r=>r.id===ids[i]).dmg===d)&&[1,2,3,4,5].every((hp,i)=>R.find(r=>r.id===ids[i]).hp===hp),'dice and HP');
-ok(R.find(r=>r.id==='abmanif').icon==='⛧'&&R.find(r=>r.id==='faceless').icon==='👁','icons swapped');
+ok(['2d8','3d10','4d12','5d20'].every((d,i)=>R.find(r=>r.id===ids[i]).dmg===d)&&[2,3,4,5].every((hp,i)=>R.find(r=>r.id===ids[i]).hp===hp),'dice and HP');
+ok(R.find(r=>r.id==='abmanif').icon==='🦠'&&R.find(r=>r.id==='abherald').icon==='🐙'&&R.find(r=>r.id==='abvessel').icon==='🦑','icons');
 // play
 const g=G();g.sandbox=true;g.units=g.units.filter(u=>u.def==='castle'||u.owner===9);g.battles=[];g.fx=g.fx||{};g.ph=2;
 let e=S().FX['sleet-abyssal-ascension'](1,{});ok(e==='','card plays '+e);
-let pr=A.ascUnits(1);ok(pr.length===1&&pr[0].def==='abpriest'&&pr[0].wor===1&&pr[0].at===cap(1),'Priest with 1 Worshipper at the capital');
+let pr=A.ascUnits(1);ok(pr.length===1&&pr[0].def==='abherald'&&pr[0].wor===1&&pr[0].at===cap(1)&&pr[0].apend.length===1&&pr[0].apend[0]===0,'Herald with 1 Worshipper at the capital and a list 1 pick waiting');
 ok(S().FX['sleet-abyssal-ascension'](1,{})!=='','cannot play twice');
 // ticks and evolution
 const u=pr[0];
-for(let i=0;i<4;i++)A.ascTick(1);
-ok(u.wor===5&&u.def==='abherald'&&u.hp===2&&u.apend.length===1&&u.apend[0]===0,'Herald at 5 and a list 1 pick waits');
-u.at=C.findIndex((c,n)=>land(n)&&n!==cap(1));A.ascTick(1);ok(u.wor===5,'no Worshipper away from the capital');u.at=cap(1);
-G().ph=S().PH.indexOf('Move');ok(A.doAscPick(1,u.id,'training')!=='','pick only in Draw');
+G().ph=S().PH.indexOf('Move');ok(A.doAscPick(1,u.id,'rampage')!=='','wrong list refused');
+ok(A.doAscPick(1,u.id,'first strike')==='','the first pick works in any phase');ok(A.kw(u,'first strike')&&!A.kw(u,'training'),'picked keyword works');
 G().ph=S().PH.indexOf('Draw');
-ok(A.doAscPick(1,u.id,'rampage')!=='','wrong list refused');
-ok(A.doAscPick(1,u.id,'first strike')==='','pick accepted');ok(A.kw(u,'first strike')&&!A.kw(u,'training'),'picked keyword works');
-for(let i=0;i<5;i++)A.ascTick(1);
-ok(u.def==='abvessel'&&u.hp===3&&u.apend[0]===1,'Vessel at 10');
+for(let i=0;i<3;i++)A.ascTick(1);ok(u.wor===4&&u.def==='abherald','still a Herald at 4');
+A.ascTick(1);
+ok(u.wor===5&&u.def==='abvessel'&&u.hp===3&&u.apend.length===1&&u.apend[0]===1,'Vessel at 5 and a list 2 pick waits');
+u.at=C.findIndex((c,n)=>land(n)&&n!==cap(1));A.ascTick(1);ok(u.wor===5,'no Worshipper away from the capital');u.at=cap(1);
 A.ascAuto(1);ok(u.apend.length===0&&u.akw.indexOf('powerful attack')>=0&&A.kw(u,'first strike'),'auto pick takes the first and the old keyword stays');
-for(let i=0;i<5;i++)A.ascTick(1);ok(u.def==='abmanif'&&u.hp===4&&u.apend[0]===2,'Manifestation at 15');
+for(let i=0;i<5;i++)A.ascTick(1);ok(u.def==='abmanif'&&u.hp===4&&u.apend[0]===2,'Manifestation at 10');
 A.doAscPick(1,u.id,'shape shift');
 for(let i=0;i<5;i++)A.ascTick(1);
-ok(u.def==='faceless'&&u.hp===5&&u.wor===20,'Faceless One at 20');
+ok(u.def==='faceless'&&u.hp===5&&u.wor===15,'Faceless One at 15');
 ['training','first strike','arcane sight','powerful attack','rampage','storm surge','shape shift'].forEach(k=>ok(A.kw(u,k),'Faceless has '+k));ok(A.kw(u,'corrupting madness')&&!A.kw(u,'horrifying'),'Corrupting Madness, not the unpicked list 3 keywords');
-A.ascTick(1);ok(u.wor===20,'capped at 20');
+A.ascTick(1);ok(u.wor===15,'capped at 15');
 // death resets
-u.dead=true;A.ascTick(1);const n2=A.ascUnits(1)[0];ok(n2&&n2!==u&&n2.wor===1&&n2.def==='abpriest','a new Priest starts again from 1');
+u.dead=true;A.ascTick(1);const n2=A.ascUnits(1)[0];ok(n2&&n2!==u&&n2.wor===1&&n2.def==='abherald','a new Herald starts again from 1');
 // shape shift 7+
 ok(A.wardedSpace(u)===false||true,'ward helper callable');u.dead=false;ok(A.wardedSpace(u),'Shape shift = hit only on 7+');
 // disguise
@@ -65,7 +63,7 @@ A.dealHit({u:u,o:1},spawn('foot',2,1,u.at)||G().units[G().units.length-1],{kill:
 // Amphibious: reaches and stops on sea without the buff
 {const g2=G();g2.fx.asc={};g2.units=g2.units.filter(x=>x.def==='castle'||x.owner===9);
  const L=C.findIndex((c,n)=>land(n)&&C[n].nb.some(x=>C[x].sea&&!C[x].dungeon)&&!C[n].cap);const sea=C[L].nb.find(x=>C[x].sea&&!C[x].dungeon);
- const pz=spawn('abpriest',1,1,L)||g2.units[g2.units.length-1];pz.left=2;g2.ph=S().PH.indexOf('Move');
+ const pz=spawn('abherald',1,1,L)||g2.units[g2.units.length-1];pz.left=2;g2.ph=S().PH.indexOf('Move');
  const rr=S().computeReach({[pz.id]:true},1);ok(rr&&rr.dist[sea]>0,'Amphibious reaches sea');ok(A.seaNoStop({[pz.id]:true},sea,1)==='','and may stop on it');
  const ff=spawn('foot',1,1,L)||g2.units[g2.units.length-1];ff.left=2;const r3=S().computeReach({[ff.id]:true},1);ok(!r3||!(r3.dist[sea]>0),'a Foot Soldier without the buff cannot');
  // Horrifying and Forbidden knowledge in a battle

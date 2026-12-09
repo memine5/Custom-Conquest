@@ -15,7 +15,7 @@ const X=cells.findIndex((c,i)=>c.owner===1&&!c.sea&&!c.dungeon&&i!==cap&&!G().un
 const Y=cells[X].nb.find(n=>!cells[n].sea&&!cells[n].dungeon&&!G().units.some(u=>u.at===n));
 const en=[add('fighter',Y,2),add('fighter',Y,2)];en.forEach(u=>{u.left=3});
 
-play('scavenge',{},1);G().cards.th[1]=['undead-rot'];
+play('scavenge',{},1);G().cards.th=G().cards.th||[];G().cards.th[1]=['undead-rot'];
 e=play('x',{tat:X},5,'th',0);ok(e===''&&G().traps[0].t==='rot'&&G().traps[0].hid,'miasma hidden trap '+e);
 ok(!(D().snapshot(2).G.traps||[]).length,'hidden from enemy');
 G().ph=2;en.forEach(u=>u.left=3);const idm={};en.forEach(u=>idm[u.id]=true);

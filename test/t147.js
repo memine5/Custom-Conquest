@@ -26,10 +26,10 @@ for(const s of [1,2,3]){const g=w.document.createElementNS(NS,'g');w.document.bo
 const g=D().G;g.sandbox=true;g.units=g.units.filter(u=>u.def==='castle'||u.owner===9);g.fx=g.fx||{};g.ph=2;
 S().FX['sleet-abyssal-ascension'](1,{});
 const u=A.ascUnits(1)[0];
-for(let i=0;i<4;i++)A.ascTick(1);ok(g.fx.evq&&g.fx.evq.length===1&&g.fx.evq[0].s===1,'Herald queues stage 1');
-for(let i=0;i<5;i++)A.ascTick(1);for(let i=0;i<5;i++)A.ascTick(1);
-ok(g.fx.evq.map(e=>e.s).join()==='1,2,3','Vessel and Manifestation queue stages 2 and 3');
-for(let i=0;i<5;i++)A.ascTick(1);ok(g.fx.evq.map(e=>e.s).join()==='1,2,3,4','the Faceless One queues stage 4');
+for(let i=0;i<4;i++)A.ascTick(1);ok(g.fx.evq&&g.fx.evq.length===1&&g.fx.evq[0].s===2,'Vessel queues stage 2');
+for(let i=0;i<5;i++)A.ascTick(1);
+ok(g.fx.evq.map(e=>e.s).join()==='2,3','Manifestation queues stage 3');
+for(let i=0;i<5;i++)A.ascTick(1);ok(g.fx.evq.map(e=>e.s).join()==='2,3,4','the Faceless One queues stage 4');
 // hook: first look plays nothing, a new entry plays once
 const ev=g.fx.evq;g.fx.evq=[];F.drawTrapIcons();F.drawTrapIcons();
 const n0=n;g.fx.evq=[{id:9990,at:u.at,s:1}];F.drawTrapIcons();const n1=n;F.drawTrapIcons();

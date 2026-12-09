@@ -2270,8 +2270,10 @@ function okT(b, src, only, l1, v) {
       }),
     ),
     mx = kw(src, "eldritch blast") ? 99 : mn + (karc(src, b) ? 1 : 0),
+    cap = !l1 && kw(src, "capsize"),
     ok = en.filter(function (u) {
-      return lvlB(u, b) <= mx;
+      /* Capsize can always target Transporters, whatever their level */
+      return lvlB(u, b) <= mx || (cap && !u.dice && kw(u, "transportation"));
     });
   if (l1) {
     ok = ok.filter(function (u) {
@@ -2283,6 +2285,13 @@ function okT(b, src, only, l1, v) {
 function pick1(b, src, only, l1, v) {
   var ok = okT(b, src, only, l1, v);
   if (!ok || !ok.length) return null;
+  /* Capsize goes for a Transporter first when nobody picks */
+  if (!l1 && kw(src, "capsize")) {
+    var trn = ok.filter(function (u) {
+      return !u.dice && kw(u, "transportation");
+    });
+    if (trn.length) return trn[Math.floor(Math.random() * trn.length)];
+  }
   /* Arcane sight can hit the lowest level or one above it: when nobody picks (auto-resolve, cards), any eligible unit can be hit */
   if (!l1 && karc(src, b) && ok.length > 1 && !ok[0].dice) return ok[Math.floor(Math.random() * ok.length)];
   ok.sort(function (a, c) {
@@ -2398,7 +2407,7 @@ function applyHits(b, rolls, only) {
       var t = pick1(b, x.u, only, false, x.v);
       if (!t) return;
       if (x.v < RULES.hit + 1 && b.evade && b.evade[t.owner]) continue;
-      dealHit(x, t, res, Math.max(base, kw(x.u, "capsize") && kw(t, "transportation") ? 2 : 1));
+      dealHit(x, t, res, base);
       if (kw(x.u, "draconic breath") && !t.dice && lvlB(t, b) === 1) {
         var t2 = pick1(b, x.u, only, true, x.v);
         if (t2 && t2 !== t) dealHit(x, t2, res, 1);
@@ -2759,7 +2768,7 @@ function qRun(b) {
       res = Q.res,
       only = Q.only;
     var nh0 = CTX && CTX.hx ? CTX.hx.length : 0;
-    dealHit(x, t, res, Math.max(base, kw(x.u, "capsize") && kw(t, "transportation") ? 2 : 1));
+    dealHit(x, t, res, base);
     /* a hit whose target a player chose is marked, so the arena never merges it with the automatic ones */
     if (Q.pk1 && CTX && CTX.hx && CTX.hx.length > nh0) CTX.hx[nh0].pk = 1;
     Q.pk1 = false;

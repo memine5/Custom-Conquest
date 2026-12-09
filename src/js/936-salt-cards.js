@@ -91,10 +91,16 @@ FX["sleet-siren-song"] = function (k, p) {
 };
 FXSPEC["sleet-siren-song"] = ["sl_fgz", "sl_sgs"];
 /* ---------- Delirium ---------- */
+function slCastleAt(n) {
+  return G.units.some(function (u) {
+    return u.at === n && !u.dead && !u.cd && isCastle(u);
+  });
+}
 FX["sleet-delirium"] = function (k, p) {
-  var n = +p.sl_fgz,
+  var n = +p.sl_dlr,
     grp = saGroup(k, n);
   if (!grp.length) return "Pick a space with enemy units.";
+  if (slCastleAt(n)) return "Delirium cannot target a space with a castle.";
   grp.forEach(function (u) {
     setSt(u, "Delirious", G.turn + 1, { o: u.owner });
     u.owner = 9;
@@ -107,7 +113,7 @@ FX["sleet-delirium"] = function (k, p) {
   log("🌀 " + F[k].name + "’s Delirium makes the enemy group at " + cells[n].name + " neutral for 2 turns.");
   return "";
 };
-FXSPEC["sleet-delirium"] = ["sl_fgz"];
+FXSPEC["sleet-delirium"] = ["sl_dlr"];
 function saSides() {
   (G.battles || []).forEach(function (b) {
     if (!b.done)

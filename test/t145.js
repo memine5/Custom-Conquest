@@ -23,7 +23,7 @@ ok(sl.reduce((a,c)=>a+(c.amount||1),0)===20,'Salt has 20 cards');
  ok(SA.madTier(b,f,10)===10&&SA.madTier({},e,10)===10,'the caster is not affected and no mark means no change');}
 // ---- Delirium
 clr();{const a=C.findIndex((c,n)=>land(n)&&empty(n)&&!C[n].cap);spawn('foot',2,2,a);PHN=2;
- const e=play('sleet-delirium',{sl_fgz:a},1);ok(e==='','Delirium played '+e);
+ const e=play('sleet-delirium',{sl_dlr:a},1);ok(e==='','Delirium played '+e);
  const us=G().units.filter(u=>u.at===a&&!u.dead&&u.st&&u.st.Delirious);ok(us.length===2&&us.every(u=>u.owner===9&&u.st.Delirious.o===2),'the group is neutral and remembers its owner');
  G().turn+=1;SA.saDelirTick();ok(us.every(u=>u.owner===9),'still neutral on the next turn');
  G().turn+=1;SA.saDelirTick();ok(us.every(u=>u.owner===2&&!(u.st&&u.st.Delirious)),'back with its owner after 2 turns');}

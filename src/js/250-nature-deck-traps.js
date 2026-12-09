@@ -474,16 +474,6 @@ function randTrap() {
   });
   return ids.length ? ids[Math.floor(Math.random() * ids.length)] : null;
 }
-FX["nature-scavenge"] = function (k, p) {
-  var t = randTrap();
-  if (!t) return "No Trap cards exist in the library.";
-  var C = ensureCards();
-  C.th = C.th || seatArr(newList);
-  C.th[k].push(t);
-  log(F[k].name + " scavenges a Trap card.");
-  return "";
-};
-FXSPEC["nature-scavenge"] = [];
 function drawPred(k, pred) {
   var C = ensureCards();
   if (C.hand[k].length >= hmax(k)) return 0;

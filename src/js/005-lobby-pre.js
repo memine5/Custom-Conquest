@@ -20,10 +20,9 @@
       hydra: "🐍",
       citadel: "🏯",
       fort: "🧱",
-      abpriest: "🐙",
-      abherald: "🦑",
-      abvessel: "🌊",
-      abmanif: "⛧",
+      abherald: "🐙",
+      abvessel: "🦑",
+      abmanif: "🦠",
       faceless: "👁",
     },
     PICKS = [
@@ -172,7 +171,7 @@
       0,
       [
         "Flying",
-        ["Capsize", "Deals 2 damage to transporters."],
+        ["Capsize", "Can target Transporters regardless of target priority."],
         ["Storm surge", "Roll a d8 attack when enemy units enter an adjacent space of the same type (sea or land) as the space it is on."],
       ],
     ],
@@ -366,17 +365,6 @@
       ],
     ],
     [
-      "abpriest",
-      "Abyssal Priest",
-      "Worshipper cult",
-      2,
-      0,
-      "1d6",
-      2,
-      0,
-      [["Amphibious", "Can move and stop on both land and sea spaces."]],
-    ],
-    [
       "abherald",
       "Abyssal Herald",
       "Worshipper cult",
@@ -494,7 +482,7 @@
     ["Powerful attack", "Each successful attack counts as 2 hits."],
     ["Siege warfare", "When attacking a castle nullify the Fortress keyword and gain the Arcane sight keyword."],
     ["Battlement", "When defending a castle gain the Arcane sight keyword and become a level 3 target."],
-    ["Capsize", "Each successful attack deals 2 damage to units with the Transportation keyword."],
+    ["Capsize", "Can target Transporters regardless of target priority."],
     [
       "Storm surge",
       "When enemy units enter an adjacent space of the same type the elemental is currently in, roll a d8 attack against that space (only when enemies move into range)",
@@ -603,7 +591,7 @@
     try {
       var d = JSON.parse(localStorage.getItem(KEY));
       if (Array.isArray(d) && d.length)
-        return d.map(clean).concat(seed().filter(function (n) { return /^(abpriest|abherald|abvessel|abmanif|faceless)$/.test(n.id) && !d.some(function (x) { return x.id === n.id; }); })).map(function (u) {
+        return d.map(clean).concat(seed().filter(function (n) { return /^(abherald|abvessel|abmanif|faceless)$/.test(n.id) && !d.some(function (x) { return x.id === n.id; }); })).map(function (u) {
           if (!u.icon && IC[u.id]) u.icon = IC[u.id];
           if (!u.base && BASE[u.id]) u.base = BASE[u.id];
           u.kw.forEach(function (k) {

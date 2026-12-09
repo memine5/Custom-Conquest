@@ -3373,10 +3373,9 @@ function castlesOf(k) {
   });
 }
 function room(k, src, cs) {
-  if (tHas(k, "unlim")) return true;
   if (G.fx && G.fx.rd && G.fx.rd[k] === G.turn) return true;
   if (isCastle(src) && (cs.length === 1 || cells[src.at].cap === k)) return true;
-  return (G.placed[src.id] || 0) < 5;
+  return (G.placed[src.id] || 0) < (tHas(k, "unlim") ? 10 : 5);
 }
 function placeCheck(d, k, z) {
   var zc = cells[z],
@@ -4207,7 +4206,7 @@ function _renderUnits() {
       });
     if (d && !u.dice) {
       t.tabIndex = 0;
-      tipOn(t, d);
+      tipOn(t, typeof ascTipDef === "function" ? ascTipDef(u, d) : d);
     }
     row.appendChild(t);
     if (!u.dice && typeof statusRow === "function") {

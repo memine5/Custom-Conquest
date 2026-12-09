@@ -3701,7 +3701,7 @@ var BDEFS = [
         2,
         "Draw",
         "Scavenge",
-        "Create 1 random Trap card to your hand that doesn't count for hand size but is destroyed after use (can be from other decks)",
+        "Look at 3 random Trap cards from any deck. Add 1 of them to your hand.",
       ],
       [2, "Draw", "Forage", "Draw 1 Trap card and 1 random card"],
       [1, "Move", "Summon Storm", "Place a free storm elemental on any space that lasts one turn"],
