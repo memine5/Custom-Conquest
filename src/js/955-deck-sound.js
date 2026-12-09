@@ -115,20 +115,28 @@ var SNDDECK = {};
   /* Illusion: a wand taps the hat twice and the card springs out at 45 % of the draw; the discard drops a cloth over the card (it is gone at 28 %) and the cloth pops away at 60 % */
   R.illusion = {
     draw: function (B, D) {
-      [0.22, 0.34].forEach(function (f) {
+      /* the hat pops up (0-10 %), the wand taps its rim at 20 % and 34 %, the card springs out at 45 % with confetti, the hat poofs away at 52-60 % */
+      sndNoise({ at: B, dur: D * 0.1, type: "bandpass", f0: 600, f1: 2200, q: 1, gain: 0.05, atk: 0.05, wet: 0.15 });
+      sndTone({ at: B + D * 0.04, dur: 200, type: "sine", f0: 300, f1: 620, gain: 0.04, atk: 0.004, wet: 0.2 });
+      [0.2, 0.34].forEach(function (f) {
         sndTone({ at: B + D * f, dur: 90, type: "triangle", f0: 1500, f1: 1200, gain: 0.07, atk: 0.001 });
       });
-      sndNoise({ at: B + D * 0.43, dur: 360, type: "bandpass", f0: 600, f1: 2800, q: 1, gain: 0.07, atk: 0.1, wet: 0.15 });
-      sndTone({ at: B + D * 0.45, dur: 160, type: "sine", f0: 220, f1: 90, gain: 0.11, atk: 0.003 });
+      sndNoise({ at: B + D * 0.43, dur: 300, type: "bandpass", f0: 600, f1: 2800, q: 1, gain: 0.07, atk: 0.1, wet: 0.15 });
+      sndTone({ at: B + D * 0.45, dur: 170, type: "sine", f0: 220, f1: 90, gain: 0.11, atk: 0.003 });
       [1319, 1760, 2349].forEach(function (f, i) {
         sndTone({ at: B + D * 0.47 + i * 80, dur: 420, type: "sine", f0: f, f1: f * 0.99, gain: 0.05, atk: 0.003, wet: 0.3 });
       });
+      sndNoise({ at: B + D * 0.54, dur: 340, type: "lowpass", f0: 3000, f1: 400, q: 0.7, gain: 0.08, atk: 0.01, wet: 0.2 });
+      sndTone({ at: B + D * 0.54, dur: 170, type: "sine", f0: 190, f1: 55, gain: 0.08, atk: 0.004 });
     },
     disc: function (B, D) {
-      sndNoise({ at: B, dur: 500, type: "bandpass", f0: 2600, f1: 700, q: 1, gain: 0.08, atk: 0.1, wet: 0.15 });
-      sndTone({ at: B + 520, dur: 140, type: "sine", f0: 160, f1: 70, gain: 0.07, atk: 0.003 });
-      sndTone({ at: B + 1140, dur: 160, type: "sine", f0: 220, f1: 90, gain: 0.11, atk: 0.003 });
-      sndNoise({ at: B + 1140, dur: 300, type: "lowpass", f0: 2200, f1: 500, q: 0.8, gain: 0.07, atk: 0.003, wet: 0.15 });
+      /* the cloth drops over the card (0-28 %), settles at 32 %, shrinks 50-60 % and poofs away at 60 % */
+      sndNoise({ at: B, dur: D * 0.28, type: "bandpass", f0: 2600, f1: 700, q: 1, gain: 0.08, atk: 0.1, wet: 0.15 });
+      sndTone({ at: B + D * 0.28, dur: 140, type: "sine", f0: 160, f1: 70, gain: 0.07, atk: 0.003 });
+      sndNoise({ at: B + D * 0.5, dur: D * 0.1, type: "bandpass", f0: 800, f1: 2400, q: 1, gain: 0.05, atk: 0.04, wet: 0.15 });
+      sndNoise({ at: B + D * 0.6, dur: 520, type: "lowpass", f0: 2400, f1: 400, q: 0.7, gain: 0.09, atk: 0.01, wet: 0.2 });
+      sndNoise({ at: B + D * 0.6, dur: 300, type: "bandpass", f0: 1400, f1: 700, q: 0.9, gain: 0.04, atk: 0.004 });
+      sndTone({ at: B + D * 0.6, dur: 240, type: "sine", f0: 150, f1: 55, gain: 0.1, atk: 0.004 });
     },
   };
   /* Fate: glitch stutters as the card flickers in (slices at 10, 26 and 52 %), a tick as it settles; the discard scrambles its digits for about 0.9 s, then the text fades */
@@ -140,9 +148,17 @@ var SNDDECK = {};
       sndTone({ at: B + D * 0.62, dur: 90, type: "square", f0: 1100, f1: 1000, gain: 0.04, atk: 0.001 });
     },
     disc: function (B, D) {
-      for (var i = 0; i < 8; i++) sndTone({ at: B + i * 120, dur: 70, type: "square", f0: i % 2 ? 700 : 1100, f1: 900, gain: 0.035, atk: 0.001 });
+      /* each text line scrambles its digits for 800 ms (lines start 200 ms apart, about 4 of them), then fades over 400 ms from 380 ms in */
+      for (var l = 0; l < 4; l++) {
+        var t0 = l * 200;
+        for (var i = 0; i < 7; i++) sndTone({ at: B + t0 + i * 120, dur: 40, type: "square", f0: (i + l) % 2 ? 700 : 1100, f1: 900, gain: 0.02, atk: 0.001 });
+        sndNoise({ at: B + t0 + 380, dur: 420, type: "highpass", f0: 5000, f1: 2500, q: 0.7, gain: 0.03, atk: 0.1, wet: 0.1 });
+      }
+      /* static under the scramble */
+      sndNoise({ at: B, dur: 1400, type: "highpass", f0: 6000, f1: 3500, q: 0.5, gain: 0.03, atk: 0.05 });
+      for (var c = 0; c < 6; c++) sndNoise({ at: B + 80 + c * 200, dur: 25, type: "bandpass", f0: 3000 + (c % 4) * 1200, f1: 5000, q: 3, gain: 0.04, atk: 0.001 });
       sndTone({ at: B + 700, dur: 1300, type: "sine", f0: 196, f1: 120, gain: 0.07, atk: 0.1, wet: 0.5 });
-      sndTone({ at: B + 1000, dur: 160, type: "triangle", f0: 2600, f1: 1800, gain: 0.05, atk: 0.001, wet: 0.2 });
+      sndTone({ at: B + 1400, dur: 160, type: "triangle", f0: 2600, f1: 1800, gain: 0.05, atk: 0.001, wet: 0.2 });
     },
   };
 })();

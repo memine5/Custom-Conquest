@@ -1713,27 +1713,51 @@ function sndSz(t, a, b, c) {
       sndNoise({ at: B + at, dur: dur, type: "bandpass", f0: 1800, f1: 1100, q: 2.5, gain: g, atk: dur / 1000 / 3, wet: 0.25 });
     });
   }
+  /* a small tap: the wand on the hat rim */
+  function tap(B, at) {
+    sndPlay("tap", B + at, function () {
+      sndTone({ at: B + at, dur: 90, type: "triangle", f0: 1500, f1: 1200, gain: 0.06, atk: 0.001 });
+    });
+  }
+  /* poof: the soft puff of smoke that ilPuff draws (a muffled noise breath plus a low thump); k keeps two close poofs from cutting each other off */
+  function poof(B, at, g, k, big) {
+    sndPlay("poof" + (k || 0), B + at, function () {
+      sndNoise({ at: B + at, dur: big ? 520 : 340, type: "lowpass", f0: big ? 2400 : 3000, f1: 400, q: 0.7, gain: g, atk: 0.01, wet: 0.2 });
+      sndNoise({ at: B + at, dur: big ? 300 : 200, type: "bandpass", f0: 1400, f1: 700, q: 0.9, gain: g * 0.5, atk: 0.004 });
+      sndTone({ at: B + at, dur: big ? 240 : 170, type: "sine", f0: big ? 150 : 190, f1: 55, gain: g * 0.9, atk: 0.004 });
+    });
+  }
   function def(id, fn) {
     R[id] = { one: fn };
   }
+  /* timings follow the pictures in illusionSpecial (550): the hat's wand taps at 20 % and 34 % of its length, a puff starts at its delay */
   def("illusion-stunt-double", function (t, n, B) {
-    pop(B, 0, 0.12);
-    sparkle(B, 150, 3, 0.06);
+    poof(B, 0, 0.12);
+    sparkle(B, 200, 3, 0.06);
   });
   def("illusion-doppelgangers", function (t, n, B) {
-    pop(B, 0, 0.1);
-    pop(B, 300, 0.1);
-    sparkle(B, 100, 3, 0.05);
-    flick(B, 500, 0.05);
+    /* hat 2400 ms: appears 0-240, taps at 480 and 816, the two ghosts poof in at 916 and 1066 */
+    swish(B, 0, 240, 0.05, true);
+    boing(B, 40, 0.04);
+    tap(B, 480);
+    tap(B, 816);
+    poof(B, 916, 0.1, 0);
+    poof(B, 1066, 0.1, 1);
+    sparkle(B, 960, 3, 0.05);
+    flick(B, 1500, 0.04);
   });
   def("illusion-glamor", function (t, n, B) {
     swish(B, 0, 500, 0.07, true);
-    sparkle(B, 250, 5, 0.06);
+    sparkle(B, 400, 5, 0.06);
   });
   def("illusion-parlour-game", function (t, n, B) {
-    shuffle(B, 0, 8, 0.05);
-    flick(B, 600, 0.07);
-    sparkle(B, 700, 2, 0.05);
+    /* three rounds of hands at 0, 450 and 900 ms, the lightning bolt at 1400 */
+    for (var i = 0; i < 3; i++) {
+      flick(B, i * 450, 0.05);
+      flick(B, i * 450 + 60, 0.04);
+    }
+    flick(B, 1400, 0.08);
+    sparkle(B, 1420, 3, 0.05);
   });
   def("illusion-pick-a-card", function (t, n, B) {
     shuffle(B, 0, 6, 0.05);
@@ -1742,49 +1766,64 @@ function sndSz(t, a, b, c) {
     sparkle(B, 800, 3, 0.05);
   });
   def("illusion-mind-reader", function (t, n, B) {
+    /* crystal ball at 0, five question marks at 300 + 180 * i */
     whisper(B, 0, 700, 0.05);
-    sparkle(B, 500, 3, 0.05);
-    flick(B, 1000, 0.06);
+    for (var i = 0; i < 5; i++) tap(B, 300 + i * 180);
+    sparkle(B, 1250, 3, 0.05);
   });
   def("illusion-sleight-of-hand", function (t, n, B) {
     flick(B, 0, 0.06);
-    pop(B, 250, 0.1);
+    poof(B, 250, 0.1);
     sparkle(B, 300, 3, 0.05);
     flick(B, 700, 0.05);
   });
   def("illusion-levitation", function (t, n, B) {
-    swish(B, 0, 700, 0.07, true);
-    sparkle(B, 300, 5, 0.05);
+    /* hat 2000 ms: taps at 400 and 680, the ghost rises from 300, twinkles from 400 */
+    tap(B, 400);
+    tap(B, 680);
+    swish(B, 300, 700, 0.07, true);
+    sparkle(B, 400, 5, 0.05);
   });
   def("illusion-banish", function (t, n, B) {
-    swish(B, 0, sndSz(t, 500, 700, 900), 0.09, false);
-    pop(B, 650, 0.14);
-    sparkle(B, 700, 2, 0.04);
+    /* hat 2400 ms: taps at 480 and 816, the group is gone in a poof at 896 */
+    tap(B, 480);
+    tap(B, 816);
+    swish(B, 600, sndSz(t, 300, 400, 500), 0.08, false);
+    poof(B, 896, 0.14, 0, t > 1);
+    sparkle(B, 940, 2, 0.04);
   });
   def("illusion-misdirection", function (t, n, B) {
     shuffle(B, 0, 6, 0.05);
-    for (var i = 0; i < 3; i++) boing(B, 300 + i * 250, 0.04);
+    for (var i = 0; i < 4; i++) boing(B, 200 + i * 200, 0.04);
   });
   def("illusion-masquerade", function (t, n, B) {
-    sparkle(B, 0, 4, 0.06);
-    pop(B, 420, 0.12);
-    flick(B, 500, 0.05);
+    /* wand swings (rotates at 480 ms), puff at 420, mask appears 250 ms later */
+    swish(B, 150, 300, 0.04, true);
+    poof(B, 420, 0.12);
+    sparkle(B, 450, 4, 0.06);
+    flick(B, 670, 0.05);
   });
   def("illusion-polymorph", function (t, n, B) {
-    sparkle(B, 0, 4, 0.06);
-    pop(B, 420, 0.13);
-    boing(B, 480, 0.08);
+    swish(B, 150, 300, 0.04, true);
+    poof(B, 420, 0.13);
+    boing(B, 670, 0.08);
+    sparkle(B, 450, 4, 0.06);
   });
   def("illusion-smoke-and-mirrors", function (t, n, B) {
+    /* a puff on up to eight spaces every 150 ms with a mirror 200 ms behind it */
     swish(B, 0, 1600, 0.1, false);
-    for (var i = 0; i < 4; i++) pop(B, 200 + i * 300, 0.1);
+    for (var i = 0; i < 6; i++) {
+      poof(B, i * 150, 0.1, i % 2, true);
+      flick(B, i * 150 + 200, 0.04);
+    }
     sparkle(B, 400, 6, 0.06);
     sting(B, 1500, 0.1, 900);
   });
   def("illusion-hall-of-mirrors", function (t, n, B) {
+    /* a mirror every 200 ms, a puff 600 ms in on each */
     sparkle(B, 0, 6, 0.06);
-    pop(B, 600, 0.11);
     swish(B, 300, 800, 0.06, true);
+    for (var i = 0; i < 3; i++) poof(B, 600 + i * 200, 0.1, i % 2);
   });
 })();
 
@@ -1825,16 +1864,36 @@ function sndSz(t, a, b, c) {
       sndNoise({ at: B + at, dur: dur, type: "bandpass", f0: 300, f1: 3200, q: 1.1, gain: g, atk: dur / 1000 / 1.5, wet: 0.2 });
     });
   }
+  /* static: a hiss of white noise with a few crackle pops on top, under the glitchy recipes */
+  function stat(B, at, dur, g) {
+    sndPlay("static", B + at, function () {
+      sndNoise({ at: B + at, dur: dur, type: "highpass", f0: 5500, f1: 3500, q: 0.5, gain: g, atk: 0.03 });
+      for (var i = 0; i < Math.min(14, Math.floor(dur / 90)); i++) sndNoise({ at: B + at + 20 + i * 90 + (i % 3) * 17, dur: 22, type: "bandpass", f0: 2500 + (i % 5) * 1100, f1: 5000, q: 3, gain: g * 1.3, atk: 0.001 });
+    });
+  }
   function def(id, fn) {
-    R[id] = { one: fn };
+    R[id] = { one: function (t, n, B) {
+      fn(t, n, B);
+      if (id !== "fate-reroll" && id !== "fate-rewind") stat(B, 0, 500 + t * 150, 0.02);
+    } };
   }
   def("fate-omen", function (t, n, B) {
     hum(B, 0, 1500, 0.08);
     bell(B, 1300, 880, 0.07, 1100);
   });
   def("fate-reroll", function (t, n, B) {
-    glitch(B, 0, 5, 0.05);
-    for (var i = 0; i < 4; i++) tick(B, 100 + i * 120, 0.04);
+    /* rerollFx: the dice cards fan out for 1090 ms (70 ms apart), hold stepped to 1350, rewind to the capital to 2130, glitch flicker every 90 ms from 1350, digits flip at 1400 + 120 * k */
+    back(B, 0, 1090, 0.04);
+    for (var i = 0; i < 5; i++) tick(B, 100 + i * 70, 0.03);
+    for (var j = 0; j < 4; j++) tick(B, 1100 + j * 65, 0.04, j % 2);
+    sndPlay("rewind", B + 1350, function () {
+      sndNoise({ at: B + 1350, dur: 780, type: "bandpass", f0: 3200, f1: 300, q: 1.1, gain: 0.08, atk: 0.05, wet: 0.2 });
+      sndTone({ at: B + 1350, dur: 780, type: "sawtooth", f0: 900, f1: 120, gain: 0.03, atk: 0.04, grit: 1.4 });
+    });
+    for (var f = 0; f < 6; f++) glitch(B, 1350 + f * 160, 2, 0.045);
+    for (var k = 0; k < 4; k++) tick(B, 1400 + k * 120, 0.05, k % 2);
+    stat(B, 1350, 800, 0.025);
+    snap(B, 2150, 0.05);
   });
   def("fate-scry", function (t, n, B) {
     hum(B, 0, 900, 0.06);
@@ -9352,20 +9411,28 @@ var SNDDECK = {};
   /* Illusion: a wand taps the hat twice and the card springs out at 45 % of the draw; the discard drops a cloth over the card (it is gone at 28 %) and the cloth pops away at 60 % */
   R.illusion = {
     draw: function (B, D) {
-      [0.22, 0.34].forEach(function (f) {
+      /* the hat pops up (0-10 %), the wand taps its rim at 20 % and 34 %, the card springs out at 45 % with confetti, the hat poofs away at 52-60 % */
+      sndNoise({ at: B, dur: D * 0.1, type: "bandpass", f0: 600, f1: 2200, q: 1, gain: 0.05, atk: 0.05, wet: 0.15 });
+      sndTone({ at: B + D * 0.04, dur: 200, type: "sine", f0: 300, f1: 620, gain: 0.04, atk: 0.004, wet: 0.2 });
+      [0.2, 0.34].forEach(function (f) {
         sndTone({ at: B + D * f, dur: 90, type: "triangle", f0: 1500, f1: 1200, gain: 0.07, atk: 0.001 });
       });
-      sndNoise({ at: B + D * 0.43, dur: 360, type: "bandpass", f0: 600, f1: 2800, q: 1, gain: 0.07, atk: 0.1, wet: 0.15 });
-      sndTone({ at: B + D * 0.45, dur: 160, type: "sine", f0: 220, f1: 90, gain: 0.11, atk: 0.003 });
+      sndNoise({ at: B + D * 0.43, dur: 300, type: "bandpass", f0: 600, f1: 2800, q: 1, gain: 0.07, atk: 0.1, wet: 0.15 });
+      sndTone({ at: B + D * 0.45, dur: 170, type: "sine", f0: 220, f1: 90, gain: 0.11, atk: 0.003 });
       [1319, 1760, 2349].forEach(function (f, i) {
         sndTone({ at: B + D * 0.47 + i * 80, dur: 420, type: "sine", f0: f, f1: f * 0.99, gain: 0.05, atk: 0.003, wet: 0.3 });
       });
+      sndNoise({ at: B + D * 0.54, dur: 340, type: "lowpass", f0: 3000, f1: 400, q: 0.7, gain: 0.08, atk: 0.01, wet: 0.2 });
+      sndTone({ at: B + D * 0.54, dur: 170, type: "sine", f0: 190, f1: 55, gain: 0.08, atk: 0.004 });
     },
     disc: function (B, D) {
-      sndNoise({ at: B, dur: 500, type: "bandpass", f0: 2600, f1: 700, q: 1, gain: 0.08, atk: 0.1, wet: 0.15 });
-      sndTone({ at: B + 520, dur: 140, type: "sine", f0: 160, f1: 70, gain: 0.07, atk: 0.003 });
-      sndTone({ at: B + 1140, dur: 160, type: "sine", f0: 220, f1: 90, gain: 0.11, atk: 0.003 });
-      sndNoise({ at: B + 1140, dur: 300, type: "lowpass", f0: 2200, f1: 500, q: 0.8, gain: 0.07, atk: 0.003, wet: 0.15 });
+      /* the cloth drops over the card (0-28 %), settles at 32 %, shrinks 50-60 % and poofs away at 60 % */
+      sndNoise({ at: B, dur: D * 0.28, type: "bandpass", f0: 2600, f1: 700, q: 1, gain: 0.08, atk: 0.1, wet: 0.15 });
+      sndTone({ at: B + D * 0.28, dur: 140, type: "sine", f0: 160, f1: 70, gain: 0.07, atk: 0.003 });
+      sndNoise({ at: B + D * 0.5, dur: D * 0.1, type: "bandpass", f0: 800, f1: 2400, q: 1, gain: 0.05, atk: 0.04, wet: 0.15 });
+      sndNoise({ at: B + D * 0.6, dur: 520, type: "lowpass", f0: 2400, f1: 400, q: 0.7, gain: 0.09, atk: 0.01, wet: 0.2 });
+      sndNoise({ at: B + D * 0.6, dur: 300, type: "bandpass", f0: 1400, f1: 700, q: 0.9, gain: 0.04, atk: 0.004 });
+      sndTone({ at: B + D * 0.6, dur: 240, type: "sine", f0: 150, f1: 55, gain: 0.1, atk: 0.004 });
     },
   };
   /* Fate: glitch stutters as the card flickers in (slices at 10, 26 and 52 %), a tick as it settles; the discard scrambles its digits for about 0.9 s, then the text fades */
@@ -9377,9 +9444,17 @@ var SNDDECK = {};
       sndTone({ at: B + D * 0.62, dur: 90, type: "square", f0: 1100, f1: 1000, gain: 0.04, atk: 0.001 });
     },
     disc: function (B, D) {
-      for (var i = 0; i < 8; i++) sndTone({ at: B + i * 120, dur: 70, type: "square", f0: i % 2 ? 700 : 1100, f1: 900, gain: 0.035, atk: 0.001 });
+      /* each text line scrambles its digits for 800 ms (lines start 200 ms apart, about 4 of them), then fades over 400 ms from 380 ms in */
+      for (var l = 0; l < 4; l++) {
+        var t0 = l * 200;
+        for (var i = 0; i < 7; i++) sndTone({ at: B + t0 + i * 120, dur: 40, type: "square", f0: (i + l) % 2 ? 700 : 1100, f1: 900, gain: 0.02, atk: 0.001 });
+        sndNoise({ at: B + t0 + 380, dur: 420, type: "highpass", f0: 5000, f1: 2500, q: 0.7, gain: 0.03, atk: 0.1, wet: 0.1 });
+      }
+      /* static under the scramble */
+      sndNoise({ at: B, dur: 1400, type: "highpass", f0: 6000, f1: 3500, q: 0.5, gain: 0.03, atk: 0.05 });
+      for (var c = 0; c < 6; c++) sndNoise({ at: B + 80 + c * 200, dur: 25, type: "bandpass", f0: 3000 + (c % 4) * 1200, f1: 5000, q: 3, gain: 0.04, atk: 0.001 });
       sndTone({ at: B + 700, dur: 1300, type: "sine", f0: 196, f1: 120, gain: 0.07, atk: 0.1, wet: 0.5 });
-      sndTone({ at: B + 1000, dur: 160, type: "triangle", f0: 2600, f1: 1800, gain: 0.05, atk: 0.001, wet: 0.2 });
+      sndTone({ at: B + 1400, dur: 160, type: "triangle", f0: 2600, f1: 1800, gain: 0.05, atk: 0.001, wet: 0.2 });
     },
   };
 })();

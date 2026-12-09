@@ -35,16 +35,36 @@
       sndNoise({ at: B + at, dur: dur, type: "bandpass", f0: 300, f1: 3200, q: 1.1, gain: g, atk: dur / 1000 / 1.5, wet: 0.2 });
     });
   }
+  /* static: a hiss of white noise with a few crackle pops on top, under the glitchy recipes */
+  function stat(B, at, dur, g) {
+    sndPlay("static", B + at, function () {
+      sndNoise({ at: B + at, dur: dur, type: "highpass", f0: 5500, f1: 3500, q: 0.5, gain: g, atk: 0.03 });
+      for (var i = 0; i < Math.min(14, Math.floor(dur / 90)); i++) sndNoise({ at: B + at + 20 + i * 90 + (i % 3) * 17, dur: 22, type: "bandpass", f0: 2500 + (i % 5) * 1100, f1: 5000, q: 3, gain: g * 1.3, atk: 0.001 });
+    });
+  }
   function def(id, fn) {
-    R[id] = { one: fn };
+    R[id] = { one: function (t, n, B) {
+      fn(t, n, B);
+      if (id !== "fate-reroll" && id !== "fate-rewind") stat(B, 0, 500 + t * 150, 0.02);
+    } };
   }
   def("fate-omen", function (t, n, B) {
     hum(B, 0, 1500, 0.08);
     bell(B, 1300, 880, 0.07, 1100);
   });
   def("fate-reroll", function (t, n, B) {
-    glitch(B, 0, 5, 0.05);
-    for (var i = 0; i < 4; i++) tick(B, 100 + i * 120, 0.04);
+    /* rerollFx: the dice cards fan out for 1090 ms (70 ms apart), hold stepped to 1350, rewind to the capital to 2130, glitch flicker every 90 ms from 1350, digits flip at 1400 + 120 * k */
+    back(B, 0, 1090, 0.04);
+    for (var i = 0; i < 5; i++) tick(B, 100 + i * 70, 0.03);
+    for (var j = 0; j < 4; j++) tick(B, 1100 + j * 65, 0.04, j % 2);
+    sndPlay("rewind", B + 1350, function () {
+      sndNoise({ at: B + 1350, dur: 780, type: "bandpass", f0: 3200, f1: 300, q: 1.1, gain: 0.08, atk: 0.05, wet: 0.2 });
+      sndTone({ at: B + 1350, dur: 780, type: "sawtooth", f0: 900, f1: 120, gain: 0.03, atk: 0.04, grit: 1.4 });
+    });
+    for (var f = 0; f < 6; f++) glitch(B, 1350 + f * 160, 2, 0.045);
+    for (var k = 0; k < 4; k++) tick(B, 1400 + k * 120, 0.05, k % 2);
+    stat(B, 1350, 800, 0.025);
+    snap(B, 2150, 0.05);
   });
   def("fate-scry", function (t, n, B) {
     hum(B, 0, 900, 0.06);
