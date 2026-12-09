@@ -42,11 +42,31 @@
       for (var i = 0; i < Math.min(14, Math.floor(dur / 90)); i++) sndNoise({ at: B + at + 20 + i * 90 + (i % 3) * 17, dur: 22, type: "bandpass", f0: 2500 + (i % 5) * 1100, f1: 5000, q: 3, gain: g * 1.3, atk: 0.001 });
     });
   }
+  /* static plays only while a glitch picture is on screen (windows [start, length] in ms, from the pictures: glitchMap 750, glitchBurst 900, token/cell glitch 1700) */
+  var STW = {
+    "fate-favoured": [[0, 1700]],
+    "fate-unlucky": [[0, 1700]],
+    "fate-dimension-hop": [[0, 1700]],
+    "fate-future-sight": [[0, 1600]],
+    "fate-fated-ground": [[0, 900]],
+    "fate-counterspell": [[150, 700]],
+    "fate-recall": [[0, 750]],
+    "fate-unravel": [[0, 750]],
+    "fate-rewrite": [[0, 750]],
+    "fate-reversal-of-fortune": [[400, 750]],
+    "fate-rewind": [[0, 750], [1050, 220], [1500, 220], [1950, 220], [2400, 220], [2850, 220], [3300, 220]],
+    "fate-reroll": [[1350, 800]],
+  };
   function def(id, fn) {
-    R[id] = { one: function (t, n, B) {
-      fn(t, n, B);
-      if (id !== "fate-reroll" && id !== "fate-rewind") stat(B, 0, 500 + t * 150, 0.02);
-    } };
+    R[id] = {
+      one: function (t, n, B) {
+        fn(t, n, B);
+        (STW[id] || []).forEach(function (w, i) {
+          stat(B, w[0], w[1], 0.025);
+        });
+        if (t >= 2 && id !== "fate-rewind" && id !== "fate-reroll") stat(B, 200, 900, 0.02);
+      },
+    };
   }
   def("fate-omen", function (t, n, B) {
     hum(B, 0, 1500, 0.08);
@@ -63,7 +83,6 @@
     });
     for (var f = 0; f < 6; f++) glitch(B, 1350 + f * 160, 2, 0.045);
     for (var k = 0; k < 4; k++) tick(B, 1400 + k * 120, 0.05, k % 2);
-    stat(B, 1350, 800, 0.025);
     snap(B, 2150, 0.05);
   });
   def("fate-scry", function (t, n, B) {
