@@ -22,7 +22,7 @@
   }
   function clank(B, at, g, f) {
     sndPlay("clank", B + at, function () {
-      sndTone({ at: B + at, dur: 360, type: "triangle", f0: f || 1100, f1: (f || 1100) * 0.97, gain: g, atk: 0.002, wet: 0.25 });
+      sndTone({ at: B + at, dur: 360, type: "triangle", f0: f || 1100, f1: (f || 1100) * 0.97, gain: g, atk: 0.002 });
       sndNoise({ at: B + at, dur: 60, type: "highpass", f0: 2500, f1: 1500, q: 0.7, gain: g * 0.6, atk: 0.002 });
     });
   }
