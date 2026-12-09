@@ -55,11 +55,19 @@ var SNDDECK = {};
       sndNoise({ at: B + D * 0.78, dur: 200, type: "lowpass", f0: 900, f1: 140, q: 0.7, gain: 0.08, atk: 0.004 });
       sndNoise({ at: B + D * 0.82, dur: 520, type: "highpass", f0: 4000, f1: 5500, q: 0.5, gain: 0.03, atk: 0.1 });
     },
+    /* a hammer taps the nail twice (the picture's taps land at 0.35 s and 0.66 s, no reverb), the second tap splits the card with a thunk */
     disc: function (B, D) {
-      sndNoise({ at: B, dur: 140, type: "bandpass", f0: 4200, f1: 800, q: 1.2, gain: 0.12, atk: 0.002 });
-      sndTone({ at: B, dur: 300, type: "sine", f0: 120, f1: 40, gain: 0.14, atk: 0.005 });
-      sndCrackle({ at: B + 160, dur: 800, n: 12, gain: 0.08 });
-      sndNoise({ at: B + 300, dur: 600, type: "highpass", f0: 4000, f1: 5500, q: 0.5, gain: 0.03, atk: 0.08 });
+      function tap(at, g) {
+        sndTone({ at: B + at, dur: 90, type: "triangle", f0: 1250, f1: 800, gain: g, atk: 0.002 });
+        sndNoise({ at: B + at, dur: 45, type: "bandpass", f0: 3200, f1: 1800, q: 2, gain: g * 0.7, atk: 0.001 });
+      }
+      tap(350, 0.07);
+      tap(655, 0.1);
+      sndNoise({ at: B + 665, dur: 170, type: "bandpass", f0: 4200, f1: 700, q: 1.1, gain: 0.12, atk: 0.002 });
+      sndTone({ at: B + 665, dur: 380, type: "sine", f0: 105, f1: 36, gain: 0.18, atk: 0.005 });
+      sndNoise({ at: B + 665, dur: 240, type: "lowpass", f0: 900, f1: 130, q: 0.7, gain: 0.08, atk: 0.004 });
+      sndCrackle({ at: B + 760, dur: 700, n: 9, gain: 0.07 });
+      sndNoise({ at: B + 900, dur: 600, type: "highpass", f0: 4000, f1: 5500, q: 0.5, gain: 0.03, atk: 0.08 });
     },
   };
   R.nature = {
