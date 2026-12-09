@@ -43,6 +43,12 @@ var CHANGELOG = [
         ],
       ],
       [
+        "misc",
+        [
+          "The Codex How to play tab is rewritten as cards (a five-step first game, the six phases, moving with Conquer and Spread, combat, cards, allies, Settings), and every Event deck now has a Simple, Moderate or Complex tag in the Decks tab, the lobby deck menu and a Decks to start with card.",
+        ],
+      ],
+      [
         "rules",
         [
           "Constructions moved to Stone: the new Master Builder card lets you build a Fortification, a Wall (along the borders of an enemy or unowned space next to an allied space; hover a space while picking to see where it would run), a Shield (🛡️ covers an allied space and its neighbours, absorbs every non-combat hit from enemies such as Storm surge and card effects, does not block movement) or a Pontoon (walkable sea) for 10g each in your Recruit phase, from a Build row in the Recruit card that is always shown, greyed out like the unit buttons until it can be used (hover a button for its stats). Master Builder can be played in any phase and is Lasting. Building on one of yours restores it.",

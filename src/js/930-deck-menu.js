@@ -77,6 +77,8 @@
       rl.className = "cxrole";
       rl.textContent = d.kind === "chaos" ? "one of every card" : d.kind === "none" ? "no Event cards" : n + " cards";
       b.appendChild(rl);
+      var cpx = deckCplxChip(d);
+      if (cpx) b.appendChild(cpx);
       if (d.id === cur) {
         var ck = document.createElement("span");
         ck.className = "dkpck";
