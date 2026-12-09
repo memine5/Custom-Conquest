@@ -131,7 +131,7 @@
    "js/927-conquer-move.js",
    "js/928-manned-guns.js",
    "js/929-fx-kit.js",
-   "js/930-deck-menu.js", "js/931-colour-menu.js", "js/932-dungeon-deed.js", "js/933-spread-move.js", "js/934-build-bar.js", "js/935-stone-build-fx.js", "js/936-salt-cards.js", "js/937-abyssal-ascension.js", "js/938-salt-fx.js", "js/939-salt-theme.js",
+   "js/930-deck-menu.js", "js/931-colour-menu.js", "js/932-dungeon-deed.js", "js/933-spread-move.js", "js/934-build-bar.js", "js/935-stone-build-fx.js", "js/936-salt-cards.js", "js/937-abyssal-ascension.js", "js/938-salt-fx.js", "js/939-salt-theme.js", "js/940-statuses.js",
    "js/999-boot.js"
   ]
  },

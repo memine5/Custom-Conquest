@@ -391,3 +391,5 @@ body.spec #endvotebtn{display:none!important}
 .buildhd{margin:12px 0 0;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--me) 35%,#2a2216);font:700 12px Cinzel,Georgia,serif;letter-spacing:.06em;text-transform:uppercase;color:#cfc3a3}
 #buildrow{margin-top:6px}
 #buildrow button.dis{opacity:.5;filter:grayscale(.6);cursor:not-allowed}
+.upb.up-neg{background:#3a1616;border-color:#8a2e2e;color:#ffb0b0}
+.upb.up-pos{background:#15321c;border-color:#2e8a48;color:#b0ffc4}
