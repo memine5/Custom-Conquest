@@ -373,7 +373,11 @@ body.spec #endvotebtn{display:none!important}
 
 @keyframes slsnow{0%{transform:translate(0,0);opacity:0}15%{opacity:.95}50%{transform:translate(5px,20px)}100%{transform:translate(-3px,42px);opacity:0}}
 .sl-snow{animation:slsnow 3s linear infinite}
-@media (prefers-reduced-motion:reduce){.sl-snow{animation:none;opacity:.6}}
+@keyframes sleye{0%,86%,100%{transform:scaleY(1)}92%{transform:scaleY(.08)}}
+@keyframes sltip{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+.sl-eye{transform-box:fill-box;transform-origin:50% 50%;animation:sleye 3.4s ease-in-out infinite}
+.sl-tip{transform-box:fill-box;transform-origin:50% 100%;animation:sltip 2.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.sl-snow{animation:none;opacity:.6}.sl-eye,.sl-tip{animation:none}}
 .cqrow{display:flex;gap:6px;margin-bottom:6px}
 .cqrow .cqbar{flex:1 1 0;width:auto}
 .cqbar.on{background:#1b7a45;border-color:#3ddc78;color:#fff}

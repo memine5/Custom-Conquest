@@ -22,12 +22,12 @@ BC.sleet = [
     "Tentacle Snare",
     "Place a hidden Trap card and pick an adjacent space. When triggered, units that step on the space are moved to the picked space this turn.",
   ],
-  [1, "Move", "Frozen Gaze", "Pick an enemy group. It is Frozen."],
-  [1, "Move", "Whispering Blizzard", "Pick a region. Entering or leaving it costs 1 extra move this turn."],
+  [1, "Move", "Gaze of the Deep", "Pick an enemy group. It is Frozen."],
+  [1, "Move", "Whispering Tide", "Pick a region. Entering or leaving it costs 1 extra move this turn."],
   [
     2,
     "Recruit",
-    "Iceberg",
+    "Sunken Spire",
     "Place a hidden Trap card on a sea space. When triggered, enemy units there are Frozen.",
   ],
   [1, "Income", "Gift of the Deep", "Gain 1g for each sea space you control (max 10g)."],
@@ -118,10 +118,10 @@ Object.assign(FLAV, {
   "sleet-ice-wall": "Cold as a drowned bell.",
   "sleet-tsunami": "The sea is patient. Then it isn't.",
   "sleet-tentacle-snare": "The ground gripped back.",
-  "sleet-frozen-gaze": "Look away. You already didn't.",
-  "sleet-whispering-blizzard": "The wind knows your name.",
+  "sleet-frozen-gaze": "A thousand eyes. You were counted by every one.",
+  "sleet-whispering-blizzard": "The tide knows your name, and says it slowly.",
   "sleet-snowglobe": "A whole world, shaken and sealed.",
-  "sleet-iceberg": "Nine tenths of it is the problem.",
+  "sleet-iceberg": "It was never a rock. It was looking up at you.",
   "sleet-shatter": "Everything cold breaks the same way.",
   "sleet-defrost": "Mind the thaw.",
   "sleet-gift-of-the-deep": "The tide brings what the tide decides.",
@@ -138,7 +138,7 @@ Object.assign(FLAV, {
 SPACEK.push("sl_sgs", "sl_mon", "sl_sea", "sl_w1", "sl_w2", "sl_wt", "sl_dom", "sl_snare", "sl_ice", "sl_reg", "sl_brk", "sl_bat", "sl_ctl", "sl_frz", "sl_fgz");
 TRAPT["sleet-tentacle-snare"] = { t: "snare", hid: 1, ic: "🐙", n: "Tentacle Snare" };
 TRAPT["sleet-sea-monster"] = { t: "seamon", hid: 1, ic: "🦑", n: "Sea Monster" };
-TRAPT["sleet-iceberg"] = { t: "iceberg", hid: 1, ic: "🧊", n: "Iceberg" };
+TRAPT["sleet-iceberg"] = { t: "iceberg", hid: 1, ic: "👁️", n: "Sunken Spire" };
 TRAPT["nature-hunted"] = { t: "hunted", hid: 1, ic: "🐺", n: "Hunted" };
 
 /* ---------- helpers ---------- */
@@ -465,7 +465,7 @@ function slIceberg(t, n, moved) {
     u.stuck = G.turn;
     hit++;
   });
-  log("🧊 An iceberg freezes " + hit + (hit === 1 ? " unit" : " units") + " at " + cells[n].name + " this turn.");
+  log("👁️ A sunken spire rises and holds " + hit + (hit === 1 ? " unit" : " units") + " at " + cells[n].name + " in place this turn. They are Frozen.");
 }
 function slHunted(t, n, moved) {
   var ids = (moved || [])
@@ -809,7 +809,7 @@ FX["sleet-frozen-gaze"] = function (k, p) {
     u.stuck = G.turn;
   });
   if (G.cfxNext) G.cfxNext.at = [n];
-  log("🧊 " + F[k].name + " freezes the enemy group at " + cells[n].name + " in place this turn.");
+  log("👁️ " + F[k].name + " holds the enemy group at " + cells[n].name + " in place this turn. It is Frozen.");
   return "";
 };
 FXSPEC["sleet-frozen-gaze"] = ["sl_fgz"];
@@ -821,7 +821,7 @@ FX["sleet-whispering-blizzard"] = function (k, p) {
     return G.turn <= x.u;
   });
   f.blz.push({ r: r, o: k, u: G.turn });
-  log("❄️ " + F[k].name + " whips up a blizzard over the " + spRegName(r) + ": entering or leaving it costs 1 extra move this turn.");
+  log("🌊 " + F[k].name + " sends a whispering tide over the " + spRegName(r) + ": entering or leaving it costs 1 extra move this turn.");
   return "";
 };
 FXSPEC["sleet-whispering-blizzard"] = ["sl_reg"];
@@ -1106,7 +1106,7 @@ function slHitFx(e) {
     return r;
   };
 })();
-/* Whispering Blizzard: snow keeps falling over every space of the region while it lasts */
+/* Whispering Tide: dark motes drift over every space of the region, with blinking eyes and swaying tentacle tips, while it lasts */
 (function () {
   var d0 = drawTrapIcons;
   drawTrapIcons = function () {
@@ -1122,11 +1122,26 @@ function slHitFx(e) {
           for (var i = 0; i < 9; i++) {
             var rx = ((n * 7919 + i * 104729) % 1000) / 1000,
               ry = ((n * 15731 + i * 7727) % 1000) / 1000,
-              f = el("circle", { cx: c.p[0] + (rx - 0.5) * 60, cy: c.p[1] - 18 + ry * 14, r: 1.6 + (i % 3) * 0.5, fill: "#fff", class: "sl-snow" }, g);
+              f = el("circle", { cx: c.p[0] + (rx - 0.5) * 60, cy: c.p[1] - 18 + ry * 14, r: 1.6 + (i % 3) * 0.5, fill: i % 2 ? "#8ff0d0" : "#1d4a40", class: "sl-snow" }, g);
             f.style.animationDelay = -((i * 0.47 + rx) % 3) + "s";
           }
+          /* two eyes that blink and two tentacle tips that sway, at fixed spots per space */
+          /* the outer group holds the position (a transform attribute), the inner one is what animates */
+          for (var q = 0; q < 2; q++) {
+            var ex = c.p[0] + (((n * 6151 + q * 4099) % 1000) / 1000 - 0.5) * 50,
+              ey = c.p[1] + (((n * 3571 + q * 2749) % 1000) / 1000 - 0.5) * 24,
+              eo = el("g", { transform: "translate(" + ex.toFixed(1) + " " + ey.toFixed(1) + ")" }, g),
+              eg = el("g", { class: "sl-eye" }, eo);
+            el("path", { d: "M-5 0 Q0 -4 5 0 Q0 4 -5 0 Z", fill: "#0a1612", stroke: "#8ff0d0", "stroke-width": 0.8 }, eg);
+            el("ellipse", { cx: 0, cy: 0, rx: 0.8, ry: 2.4, fill: "#8ff0d0" }, eg);
+            eg.style.animationDelay = -(q * 1.7 + ((n * 9173) % 1000) / 500) + "s";
+            var to = el("g", { transform: "translate(" + (c.p[0] + (((n * 2713 + q * 5227) % 1000) / 1000 - 0.5) * 56).toFixed(1) + " " + (c.p[1] + 14).toFixed(1) + ")" }, g),
+              tg = el("g", { class: "sl-tip" }, to);
+            el("path", { d: "M0 0 q3 -6 0 -11 q-3 -5 1 -9", fill: "none", stroke: "#2a6a52", "stroke-width": 2.6, "stroke-linecap": "round" }, tg);
+            tg.style.animationDelay = -(q * 1.3 + ((n * 5449) % 1000) / 500) + "s";
+          }
           var tt = el("title", {}, g);
-          tt.textContent = "Whispering Blizzard: entering or leaving this region costs 1 extra move.";
+          tt.textContent = "Whispering Tide: entering or leaving this region costs 1 extra move.";
         });
       });
     } catch (e) {}

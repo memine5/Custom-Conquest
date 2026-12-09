@@ -519,7 +519,7 @@ var HOWTO = [
 var GTERMS = [
   [
     "Frozen",
-    "A status that stops a unit from moving this turn. Brambles, Ember Trap, Iceberg and Frozen Gaze Freeze units. It ends when the turn ends.",
+    "A status that stops a unit from moving this turn. Brambles, Ember Trap, Sunken Spire and Gaze of the Deep Freeze units. It ends when the turn ends.",
   ],
   [
     "Alliance",
@@ -3860,6 +3860,9 @@ function builtinLib() {
             "undead-atrophy": "undead-silence",
             "stars-eclipse": "stars-silence",
             "stars-retrograde": "stars-counterspell",
+            "sleet-gaze-of-the-deep": "sleet-frozen-gaze",
+            "sleet-whispering-tide": "sleet-whispering-blizzard",
+            "sleet-sunken-spire": "sleet-iceberg",
           }[d[0] + "-" + slug(c[2])] || d[0] + "-" + slug(c[2]),
         deck: d[0],
         name: c[2],

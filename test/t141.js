@@ -28,16 +28,16 @@ P({a:'move',ids:{[u.id]:true},to:B,atk:1,as:1});
 const used=!G().fx.bs[1];
 ok(used===h1,'move used up Backstab exactly when predicted ('+used+' vs '+h1+')');
 ok(w.RealmBackstab.hit(A,B,1)===h1||true,'helper stable');
-// blizzard snow
+// Whispering Tide mark
 const rg=w.RealmDebug().G, regs=null;
 const f=w.RealmFx;
 G().fx.blz=[{r:C[A].reg,o:1,u:G().turn}];
 w.document.querySelectorAll('.sl-snowg').forEach(e=>e.remove());
 D.api.render&&D.api.render();
 const n1=w.document.querySelectorAll('.sl-snowg').length;
-ok(n1>=1,'active blizzard draws snow ('+n1+' spaces)');
+ok(n1>=1,'active Whispering Tide draws its mark ('+n1+' spaces)');
 G().fx.blz=[{r:C[A].reg,o:1,u:G().turn-1}];D.api.render&&D.api.render();
-ok(w.document.querySelectorAll('.sl-snowg').length===0,'expired blizzard draws none');
+ok(w.document.querySelectorAll('.sl-snowg').length===0,'expired Whispering Tide draws none');
 // root bridge look
 {const W=w.RealmBridge;const a=C.findIndex((c,n)=>land(n)&&C[n].nb.some(x=>C[x].sea));
  const sea=C[a].nb.find(x=>C[x].sea);const far=C[sea].nb.find(x=>x!==a&&land(x));

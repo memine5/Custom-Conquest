@@ -3,25 +3,30 @@ var SLTC2 = "#5fb3b3",
   SLTI2 = "#eaf8ff",
   SLTD2 = "#7ac0d2";
 DFX.sleet = { c: [SLTC2, SLTI2, SLTD2] };
-/* map: a frost ring spreads, ice shards fly out and tiny snowflakes drift down */
+/* map: a dark ink ring spreads, small eyes blink open and tentacle tips curl up */
 function sleetMapBurst(g, x, y, anim) {
   try {
     var T = pfxTop();
     if (T && g.parentNode !== T) T.appendChild(g);
   } catch (e) {}
-  var fr = mfx(g, "circle", { cx: x, cy: y, r: 12, fill: "rgba(200,240,250,.25)", stroke: SLTI2, "stroke-width": 2, opacity: 0 });
+  var fr = mfx(g, "circle", { cx: x, cy: y, r: 12, fill: "rgba(10,40,34,.35)", stroke: SLTC2, "stroke-width": 2, opacity: 0 });
   fr.style.transformBox = "fill-box";
   fr.style.transformOrigin = "50% 50%";
   anim(fr, [{ opacity: 0.9, transform: "scale(.3)" }, { opacity: 0.7, transform: "scale(1.8)", offset: 0.5 }, { opacity: 0, transform: "scale(2.4)" }], { duration: 1400, easing: "ease-out" });
-  for (var i = 0; i < 8; i++) {
+  for (var i = 0; i < 6; i++) {
     var a = rnd(0, 6.2832),
-      d = rnd(16, 36),
-      s = mfx(g, "path", { d: "M0 -6 L3 0 L0 6 L-3 0 Z", fill: pk([SLTI2, SLTD2, "#bfe6f0"]), transform: "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")" });
-    anim(s, [{ transform: "translate(" + x + "px," + y + "px) scale(.3)", opacity: 1 }, { transform: "translate(" + (x + Math.cos(a) * d).toFixed(1) + "px," + (y + Math.sin(a) * d).toFixed(1) + "px) rotate(" + rnd(-120, 120).toFixed(0) + "deg) scale(1)", opacity: 0 }], { duration: rnd(900, 1400), delay: 60 + i * 40, easing: "ease-out" });
+      d = rnd(14, 32),
+      ex = x + Math.cos(a) * d,
+      ey = y + Math.sin(a) * d * 0.7,
+      e = mfx(g, "g", { opacity: 0 });
+    mfx(e, "path", { d: "M" + (ex - 5) + " " + ey + "Q" + ex + " " + (ey - 4) + " " + (ex + 5) + " " + ey + "Q" + ex + " " + (ey + 4) + " " + (ex - 5) + " " + ey + "Z", fill: "#0a1612", stroke: SLTC2, "stroke-width": 0.9 });
+    mfx(e, "ellipse", { cx: ex, cy: ey, rx: 0.9, ry: 2.5, fill: "#8ff0d0" });
+    anim(e, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0.1, offset: 0.34 }, { opacity: 1, offset: 0.46 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 1500, delay: 60 + i * 70 });
   }
-  for (var j = 0; j < 8; j++) {
-    var f = mfx(g, "text", { x: x + rnd(-18, 18), y: y - 20, "text-anchor": "middle", style: "font-size:7px;fill:#fff" }, "❄");
-    anim(f, [{ transform: "translateY(0)", opacity: 0 }, { opacity: 0.9, offset: 0.2 }, { transform: "translateY(" + rnd(26, 44).toFixed(0) + "px)", opacity: 0 }], { duration: rnd(1200, 1900), delay: 150 + j * 110 });
+  for (var j = 0; j < 3; j++) {
+    var tx = x + (j - 1) * 14,
+      t = mfx(g, "path", { d: "M" + tx + " " + (y + 12) + " q4 -8 0 -14 q-4 -6 1 -12", fill: "none", stroke: "#2a6a52", "stroke-width": 3, "stroke-linecap": "round", opacity: 0 });
+    anim(t, [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "translateY(0)", offset: 0.4 }, { opacity: 0, transform: "translateY(6px)" }], { duration: 1500, delay: 150 + j * 120, easing: "ease-out" });
   }
 }
 /* Codex previews */
@@ -89,6 +94,14 @@ function sleetMapBurst(g, x, y, anim) {
     t.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none", offset: 0.4 }, { opacity: 1, transform: "none" }], { duration: 1400, delay: dl, fill: "both" });
     return t;
   }
+  /* a slit eye that blinks open at a point */
+  function eye(g, x, y, sc, dl) {
+    var e = el("g", { opacity: 0 }, g);
+    el("path", { d: "M" + (x - 6 * sc) + " " + y + "Q" + x + " " + (y - 5 * sc) + " " + (x + 6 * sc) + " " + y + "Q" + x + " " + (y + 5 * sc) + " " + (x - 6 * sc) + " " + y + "Z", fill: "#0a1612", stroke: "#8ff0d0", "stroke-width": 1 }, e);
+    el("ellipse", { cx: x, cy: y, rx: 1 * sc, ry: 3.2 * sc, fill: "#8ff0d0" }, e);
+    e.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0.1, offset: 0.34 }, { opacity: 1, offset: 0.46 }, { opacity: 1 }], { duration: 1400, delay: dl, fill: "both" });
+    return e;
+  }
   function pv(id, o) {
     PREVS["sleet-" + id] = o;
   }
@@ -141,15 +154,19 @@ function sleetMapBurst(g, x, y, anim) {
     run: function (S) {
       var g = pvG(S);
       pvMove(S, S.tok.C[0], [C[0], C[1] + 4], [Bc[0] + 18, Bc[1] + 4], 800, 400);
-      var ib = el("text", { x: Bc[0], y: Bc[1] + 10, "text-anchor": "middle", style: "font-size:20px" }, g);
-      ib.textContent = "🧊";
-      ib.style.transformBox = "fill-box";
-      ib.style.transformOrigin = "center";
-      ib.animate([{ opacity: 0, transform: "translateY(14px) scale(.3)" }, { opacity: 0, transform: "translateY(14px) scale(.3)", offset: 0.4 }, { opacity: 1, transform: "none" }], { duration: 1800, fill: "both" });
-      label(g, Bc[0] + 10, 26, "Stuck", SLTI2, 1500);
+      var sp = el("path", { d: "M" + (Bc[0] - 9) + " " + (Bc[1] + 14) + "L" + (Bc[0] - 5) + " " + (Bc[1] - 2) + "L" + (Bc[0] - 1) + " " + (Bc[1] - 10) + "L" + (Bc[0] + 3) + " " + (Bc[1] - 20) + "L" + (Bc[0] + 7) + " " + (Bc[1] - 8) + "L" + (Bc[0] + 11) + " " + (Bc[1] + 14) + "Z", fill: "#0f1f1b", stroke: "#8ff0d0", "stroke-width": 1.2, opacity: 0 }, g);
+      sp.style.transformBox = "fill-box";
+      sp.style.transformOrigin = "50% 100%";
+      sp.animate([{ opacity: 0, transform: "translateY(14px) scaleY(.2)" }, { opacity: 0, transform: "translateY(14px) scaleY(.2)", offset: 0.4 }, { opacity: 1, transform: "none" }], { duration: 1800, fill: "both" });
+      eye(g, Bc[0] + 2, Bc[1] - 4, 1, 1500);
+      eye(g, Bc[0] - 16, Bc[1] + 4, 0.8, 1700);
+      eye(g, Bc[0] + 20, Bc[1] - 8, 0.8, 1800);
+      tentacle(g, Bc[0] - 18, Bc[1] + 12, 1500, 0);
+      tentacle(g, Bc[0] + 22, Bc[1] + 12, 1650, 1);
+      label(g, Bc[0] + 10, 26, "Frozen", "#8ff0d0", 1500);
       return 3400;
     },
-    cap2: "An iceberg rises under enemy units and freezes them in place.",
+    cap2: "A sunken spire rises under enemy units, and eyes and tentacles hold them in place. They are Frozen.",
   });
   pv("frozen-gaze", {
     cells: TWO,
@@ -158,17 +175,20 @@ function sleetMapBurst(g, x, y, anim) {
     run: function (S) {
       var g = pvG(S),
         t = S.tok.B[0],
-        ov = el("circle", { cx: Bc[0] - 9, cy: Bc[1] + 6, r: 12, fill: "#cdeffa", "fill-opacity": 0.6, stroke: SLTI2, "stroke-width": 2, opacity: 0 }, g);
-      ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 800, fill: "both" });
-      var e = el("text", { x: Bc[0] - 9, y: Bc[1] - 14, "text-anchor": "middle", style: "font-size:12px" }, g);
-      e.textContent = "👁️";
-      e.animate([{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 1 }], { duration: 1200, delay: 200, fill: "both" });
-      shards(g, [Bc[0] - 9, Bc[1] + 6], 900, 6);
+        ov = el("circle", { cx: Bc[0] - 9, cy: Bc[1] + 6, r: 18, fill: "rgba(4,22,18,.55)", stroke: "#8ff0d0", "stroke-width": 1.4, opacity: 0 }, g);
+      ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 600, fill: "both" });
+      eye(g, Bc[0] - 9, Bc[1] - 16, 2, 200);
+      for (var i = 0; i < 6; i++) {
+        var a = (i / 6) * 6.2832;
+        eye(g, Bc[0] - 9 + Math.cos(a) * 24, Bc[1] + 6 + Math.sin(a) * 17, 0.7, 700 + i * 110);
+      }
+      tentacle(g, Bc[0] - 20, Bc[1] + 16, 1100, 0);
+      tentacle(g, Bc[0] + 2, Bc[1] + 16, 1250, 1);
       pvMove(S, t, [Bc[0], Bc[1] + 4], [C[0] - 20, C[1] + 4], 800, 1900);
       t.animate([{ transform: "translate(0,0)" }, { transform: "translate(0,0)" }], { duration: 1 });
       return 3400;
     },
-    cap2: "A stare turns a group to ice. It is Frozen.",
+    cap2: "A thousand eyes open over a group and tentacles hold it still. It is Frozen.",
   });
   pv("whispering-blizzard", {
     cells: ALL,
@@ -176,16 +196,19 @@ function sleetMapBurst(g, x, y, anim) {
     toks: { A: [["⚔️", "2×"]] },
     run: function (S) {
       var g = pvG(S);
-      for (var i = 0; i < 14; i++) {
-        var f = el("text", { x: Bc[0] + rnd(-34, 34), y: 24, "text-anchor": "middle", style: "font-size:8px;fill:#fff" }, g);
-        f.textContent = "❄";
+      for (var i = 0; i < 12; i++) {
+        var f = el("circle", { cx: Bc[0] + rnd(-34, 34), cy: 24, r: rnd(1.4, 2.4), fill: i % 2 ? "#8ff0d0" : "#1d4a40", opacity: 0 }, g);
         f.animate([{ transform: "translate(0,0)", opacity: 0 }, { opacity: 0.9, offset: 0.2 }, { transform: "translate(" + rnd(-12, 12).toFixed(0) + "px," + rnd(60, 80).toFixed(0) + "px)", opacity: 0 }], { duration: rnd(1200, 1800), delay: i * 130, fill: "both" });
       }
+      eye(g, Bc[0] - 16, 46, 1, 500);
+      eye(g, Bc[0] + 14, 66, 1, 900);
+      tentacle(g, Bc[0] - 26, 92, 700, 0);
+      tentacle(g, Bc[0] + 26, 92, 900, 1);
       pvMove(S, S.tok.A[0], [A[0], A[1] + 4], [Bc[0] - 6, Bc[1] + 4], 1900, 400);
-      label(g, Bc[0], 98, "+1 move to enter", SLTI2, 900);
+      label(g, Bc[0], 98, "+1 move to enter", "#8ff0d0", 900);
       return 3400;
     },
-    cap2: "A whispering blizzard slows everyone: entering or leaving the region costs 1 extra move.",
+    cap2: "A whispering tide slows everyone: entering or leaving the region costs 1 extra move.",
   });
   pv("snowglobe", {
     cells: ALL,
@@ -264,12 +287,12 @@ function sleetMapBurst(g, x, y, anim) {
         net = el("path", { d: "M" + (A[0] - 14) + " 34 q" + 14 + " 40 28 0 M" + (A[0] - 10) + " 40 l20 0 M" + (A[0] - 7) + " 48 l14 0", fill: "none", stroke: "#cfe", "stroke-width": 1.6, opacity: 0 }, g);
       net.animate([{ opacity: 0, transform: "translateY(-20px)" }, { opacity: 1, transform: "none", offset: 0.4 }, { opacity: 0.4, transform: "translateY(-6px)" }], { duration: 1500, fill: "both" });
       var a = tk(S, [A[0] + 4, A[1] - 2], "🃏", "", B),
-        b = tk(S, [A[0] + 4, A[1] - 2], "🧊", "", SLTC2);
+        b = tk(S, [A[0] + 4, A[1] - 2], "🐙", "", SLTC2);
       a.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 700, delay: 900, fill: "both" });
       b.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 0, transform: "translateY(16px)", offset: 0.4 }, { opacity: 1, transform: "translateX(24px)" }], { duration: 1700, delay: 1000, fill: "both" });
       return 3400;
     },
-    cap2: "You draw a card and haul in a free copy of Rime of R'lyeh, Ice Wall or Snowglobe.",
+    cap2: "A net of tentacles hauls up your draw: 2 Event cards or 1 Treasure card.",
   });
   pv("deep-ones-landing", {
     cells: LSL,
