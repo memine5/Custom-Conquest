@@ -112,12 +112,45 @@ var SNDDECK = {};
       sndTone({ at: B + 950, dur: 260, type: "sine", f0: 85, f1: 38, gain: 0.13, atk: 0.004, grit: 1.4 });
     },
   };
+  /* Illusion: a wand taps the hat twice and the card springs out at 45 % of the draw; the discard drops a cloth over the card (it is gone at 28 %) and the cloth pops away at 60 % */
+  R.illusion = {
+    draw: function (B, D) {
+      [0.22, 0.34].forEach(function (f) {
+        sndTone({ at: B + D * f, dur: 90, type: "triangle", f0: 1500, f1: 1200, gain: 0.07, atk: 0.001 });
+      });
+      sndNoise({ at: B + D * 0.43, dur: 360, type: "bandpass", f0: 600, f1: 2800, q: 1, gain: 0.07, atk: 0.1, wet: 0.15 });
+      sndTone({ at: B + D * 0.45, dur: 160, type: "sine", f0: 220, f1: 90, gain: 0.11, atk: 0.003 });
+      [1319, 1760, 2349].forEach(function (f, i) {
+        sndTone({ at: B + D * 0.47 + i * 80, dur: 420, type: "sine", f0: f, f1: f * 0.99, gain: 0.05, atk: 0.003, wet: 0.3 });
+      });
+    },
+    disc: function (B, D) {
+      sndNoise({ at: B, dur: 500, type: "bandpass", f0: 2600, f1: 700, q: 1, gain: 0.08, atk: 0.1, wet: 0.15 });
+      sndTone({ at: B + 520, dur: 140, type: "sine", f0: 160, f1: 70, gain: 0.07, atk: 0.003 });
+      sndTone({ at: B + 1140, dur: 160, type: "sine", f0: 220, f1: 90, gain: 0.11, atk: 0.003 });
+      sndNoise({ at: B + 1140, dur: 300, type: "lowpass", f0: 2200, f1: 500, q: 0.8, gain: 0.07, atk: 0.003, wet: 0.15 });
+    },
+  };
+  /* Fate: glitch stutters as the card flickers in (slices at 10, 26 and 52 %), a tick as it settles; the discard scrambles its digits for about 0.9 s, then the text fades */
+  R.fate = {
+    draw: function (B, D) {
+      [0.1, 0.26, 0.52].forEach(function (f) {
+        for (var i = 0; i < 3; i++) sndNoise({ at: B + D * f + i * 45, dur: 40, type: "bandpass", f0: 700 + Math.random() * 4000, f1: 1500, q: 4, gain: 0.05, atk: 0.001 });
+      });
+      sndTone({ at: B + D * 0.62, dur: 90, type: "square", f0: 1100, f1: 1000, gain: 0.04, atk: 0.001 });
+    },
+    disc: function (B, D) {
+      for (var i = 0; i < 8; i++) sndTone({ at: B + i * 120, dur: 70, type: "square", f0: i % 2 ? 700 : 1100, f1: 900, gain: 0.035, atk: 0.001 });
+      sndTone({ at: B + 700, dur: 1300, type: "sine", f0: 196, f1: 120, gain: 0.07, atk: 0.1, wet: 0.5 });
+      sndTone({ at: B + 1000, dur: 160, type: "triangle", f0: 2600, f1: 1800, gain: 0.05, atk: 0.001, wet: 0.2 });
+    },
+  };
 })();
 /* plays a deck's draw or discard sound (kind "draw" or "disc"); durations match the pictures (DRAWDUR, about 1.4 s for discards) */
 function sndDeckPlay(dk, kind, at) {
   var r = SNDDECK[dk];
   if (!r || !r[kind]) return;
-  var D = kind === "draw" ? (typeof DRAWDUR !== "undefined" && DRAWDUR[dk]) || 1800 : 1400;
+  var D = kind === "draw" ? (typeof DRAWDUR !== "undefined" && DRAWDUR[dk]) || 1800 : dk === "illusion" ? 1900 : dk === "fate" ? 2200 : 1400;
   sndPlay("deck-" + kind, at || 0, function () {
     r[kind](at || 0, D);
   });

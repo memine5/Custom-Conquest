@@ -116,6 +116,11 @@ main{padding:12px 16px 40px;max-width:1100px;margin:auto}
 .dstone{border-radius:9px;background:linear-gradient(160deg,#a39a8a,#7d7568 55%,#5e574c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12),inset 0 -6px 14px rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.5)}
 .dham{line-height:1;transform-origin:20% 80%}
 .dspk{width:4px;height:4px;border-radius:50%;background:#ffd27a;box-shadow:0 0 6px #ffb347}
+.dwand{z-index:10;transform-origin:100% 50%;border-radius:3px;background:linear-gradient(90deg,#fff 0 18%,#111 18%)}
+.dsprk{z-index:11;font-size:12px;line-height:1;text-shadow:0 0 6px currentColor}
+.dcloth{z-index:8;border-radius:10px 10px 6px 6px;transform-origin:50% 100%;background:linear-gradient(90deg,#4a0f1a,#7a1a2c 30%,#5a1220 50%,#7a1a2c 70%,#4a0f1a);box-shadow:inset 0 -10px 18px rgba(0,0,0,.45),0 8px 18px rgba(0,0,0,.5);border-bottom:4px solid #d4ac0d}
+.dpuff{z-index:10;width:30px;height:24px;border-radius:50%;background:radial-gradient(circle,rgba(242,239,247,.95),rgba(220,214,230,.6) 50%,rgba(220,214,230,0) 72%)}
+.ddove{z-index:11;line-height:1}
 .dspk2{width:6px;height:6px;border-radius:50%;background:#fffbe8;box-shadow:0 0 4px 2px #ffb347,0 0 10px #ff6a00}
 .dsheen2{border-radius:9px;background:linear-gradient(110deg,transparent 30%,rgba(235,240,248,.7) 50%,transparent 70%);background-size:250% 100%}
 .drustsp{border-radius:9px;background:radial-gradient(circle at 20% 30%,rgba(110,55,15,.8) 0 12%,transparent 13%),radial-gradient(circle at 70% 60%,rgba(140,70,20,.8) 0 15%,transparent 16%),radial-gradient(circle at 40% 80%,rgba(100,50,15,.8) 0 10%,transparent 11%),radial-gradient(circle at 80% 20%,rgba(120,60,18,.7) 0 9%,transparent 10%)}
@@ -157,7 +162,7 @@ main{padding:12px 16px 40px;max-width:1100px;margin:auto}
 <header><h1>Card Effect Clips</h1><p class="sub">Each card loops its real map effect at the size(s) it can play. Pictures are drawn by the game's own effect code.</p><div class="tabs" id="tabs"></div><div class="ctl"><button id="sndb">Sound: off</button><label>Volume <input id="vol" type="range" min="0" max="100" value="60"></label><span style="color:var(--mut)">Press Listen on a clip to hear it with its picture each loop. Sounds never stack and every player hears every effect. Nothing lingers. Secret cards and hidden trap placements are only heard by their owner.</span></div></header>
 <main id="list"></main>
 <script>
-var CARDS=[{"id":"nature-scavenge","deck":"nature","name":"Scavenge","phase":"Draw","text":"Look at 3 random Trap cards from any deck. Add 1 of them to your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-forage","deck":"nature","name":"Forage","phase":"Draw","text":"Draw 1 Trap card. Draw 1 random Event card.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-summon-storm","deck":"nature","name":"Summon Storm","phase":"Move","text":"Place a free Storm Elemental on any space. It lasts 1 turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-root-bridge","deck":"nature","name":"Root Bridge","phase":"Move","text":"Pick two allied land spaces separated by sea. Link them with a root bridge that lasts 3 turns. Land units still on it when it ends drown.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-strangling-vines","deck":"nature","name":"Strangling Vines","phase":"Combat","text":"Deal 1 hit to the enemy units in each space you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-hunted","deck":"nature","name":"Hunted","phase":"Recruit","text":"Place a hidden Trap card. When triggered, that group is Hunted. At the start of the next Move phase a dungeon guardian attacks it. If the Hunted units split up, a guardian attacks each space they are in.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"nature-sinkhole","deck":"nature","name":"Sinkhole","phase":"Recruit","text":"Place a Trap that deals 2 hits when triggered.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"nature-brambles","deck":"nature","name":"Brambles","phase":"Recruit","text":"Place a hidden Trap card. When triggered, the enemy units are Frozen.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"nature-ambush","deck":"nature","name":"Ambush","phase":"Recruit","text":"Place a Trap where you can buy up to 5 units a turn. Units bought there stay hidden. When it’s triggered, all units in that space are revealed.","plays":[2],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"nature-bountiful-harvest","deck":"nature","name":"Bountiful harvest","phase":"Income","text":"Gain 2g for each region you control.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-locust-swarm","deck":"nature","name":"Locust swarm","phase":"Any","text":"Pick a player. Their region bonuses don’t count this turn.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-whirlpool","deck":"nature","name":"Whirlpool","phase":"Any","text":"Give all Warships Storm surge this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-verdant-growth","deck":"nature","name":"Verdant growth","phase":"Any","text":"The next Trap card you play is copied onto every space you control in the region it’s placed on.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-shooting-star","deck":"stars","name":"Shooting Star","phase":"Any","text":"Pick a space with enemy units. Deal 1d4 hits of 2 damage each to it.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-meteor-shower","deck":"stars","name":"Meteor Shower","phase":"Any","text":"Pick a space with enemy units. Deal 1d4 hits to it and half that many (rounded down) to each adjacent space with enemy units.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-moonlit-path","deck":"stars","name":"Moonlit Path","phase":"Any","text":"Teleport one of your groups to a space up to 2 away with no enemies on it. If it was in a battle, it leaves the battle.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-silence","deck":"stars","name":"Eclipse","phase":"Draw","text":"Pick a player. They can’t play Event cards this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-aurora-veil","deck":"stars","name":"Aurora Veil","phase":"Draw","text":"Other players’ Event cards can’t target your units or the spaces you control this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-supernova","deck":"stars","name":"Supernova","phase":"Combat","text":"Your Wizards in battles gain Powerful attack (each hit counts twice) for 1 combat round.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-stargazing","deck":"stars","name":"Stargazing","phase":"Draw","text":"Look at 3 random Event cards from any deck. Pick 1 and gain a bonus copy, destroyed when played.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-constellation","deck":"stars","name":"Constellation","phase":"Move","text":"Pick 2 or 3 land spaces you control. They count as adjacent to each other this turn (but not for movement).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-starlight","deck":"stars","name":"Starlight","phase":"Move","text":"Reveal every hidden enemy unit and hidden Trap within 2 spaces of your units (only you can see them). Also reveal dungeon guardians in range.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-wishing-star","deck":"stars","name":"Wishing Star","phase":"Draw","text":"Look at up to 3 random Event cards from your discard pile. Put 1 of them into your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-black-hole","deck":"stars","name":"Black Hole","phase":"Any","text":"Pick a space. Every unit on the spaces next to it is pulled into it. This can start battles.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-wormhole","deck":"stars","name":"Wormhole","phase":"Move","text":"Pick 2 land spaces you control. For 3 turns, your units can move between them as if they were adjacent.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-starfall","deck":"stars","name":"Starfall","phase":"Recruit","text":"Pick a space. Gain a free Wizard on each space next to it that you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-starlance","deck":"stars","name":"Starlance","phase":"Any","text":"Pick a space with your Wizards and an enemy space next to it. Each of those Wizards rolls an attack against it.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-counterspell","deck":"stars","name":"Retrograde","phase":"Any","text":"Play when another player plays an Event card. Cancel it and gain a copy. Their Event card goes back to their hand and can’t be played again this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-stardust","deck":"stars","name":"Stardust","phase":"Income","text":"Gain 2g for each other Event card in your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-celestial-alignment","deck":"stars","name":"Celestial Alignment","phase":"Any","text":"Draw 1 Event card. Increase your Event hand size by 1 for the rest of the game.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-master-builder","deck":"stone","name":"Master Builder","phase":"Any","text":"Lasting. In your Recruit phase you can pay 10g to build a Fortification, a Wall, a Shield or a Pontoon. Building on a construction of yours restores it.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-demolish","deck":"stone","name":"Demolish","phase":"Combat","text":"Remove one of your Walls or Shields. Deal 2 hits to each enemy group in its space and in each adjacent space.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-stone-roads","deck":"stone","name":"Stone Roads","phase":"Move","text":"Pick one of your castles or constructions. Build a road linking it to your capital. Your units moving along a road get +1 move. Roads last for the rest of the game, and over sea spaces they are bridges that every unit can cross.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-trench-line","deck":"stone","name":"Trench Line","phase":"Draw","text":"Enemy units must stop as soon as they enter a castle or construction space of yours, or a space next to one, this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-garrison","deck":"stone","name":"Garrison","phase":"Recruit","text":"Your Fortifications gain Place pieces this turn. You can place newly bought units on them.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-annexation","deck":"stone","name":"Annexation","phase":"Conquest","text":"Take control of every empty land space next to your castles and constructions (capitals can’t be taken).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-reinforced-walls","deck":"stone","name":"Reinforced Walls","phase":"Combat","text":"Your castles, Fortifications, Walls and Shields get +2 HP this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-muster","deck":"stone","name":"Muster","phase":"Any","text":"Pick one of your castles or constructions. Your units on the spaces next to it all move into it.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-unyielding","deck":"stone","name":"Unyielding","phase":"Draw","text":"Other players’ Event cards can’t move or take control of your units this turn (such as Bribe, Hostile Takeover, Unravel or Black Hole).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-dig-in","deck":"stone","name":"Dig In","phase":"Move","text":"All your units get +1 HP this turn but can’t move into enemy spaces to start battles.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-watchtowers","deck":"stone","name":"Watchtowers","phase":"Any","text":"Reveal all hidden enemy units and destroy all enemy Traps within 2 spaces of your castles and constructions. Also reveals dungeon guardians in range.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-toll-gates","deck":"stone","name":"Toll Gates","phase":"Income","text":"Gain 2g for each castle and construction you have (max 10g).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-boiling-oil","deck":"stone","name":"Boiling Oil","phase":"Any","text":"Enemy Siege Engines lose all their keywords this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-high-ground","deck":"stone","name":"High Ground","phase":"Combat","text":"Your units on or next to your castles and constructions gain Arcane sight this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-quarry","deck":"stone","name":"Quarry","phase":"Draw","text":"Draw 1 Event card. Your next construction is free.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-razorwire","deck":"stone","name":"Razorwire","phase":"Draw","text":"Your castles and Fortifications gain Storm surge this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-entrench","deck":"stone","name":"Entrench","phase":"Move","text":"Pick one of your groups. It gains Fortress until it next moves.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-masterwork-plate","deck":"forge","name":"Masterwork Plate","phase":"Recruit","text":"Equip one of your units. Its max HP becomes 5 and enemy rolls below 7 can’t hit it. If the unit dies, this Event card goes to your discard pile.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-tempering","deck":"forge","name":"Tempering","phase":"Draw","text":"Discard 1 of your Treasure cards that grants a keyword or extra move. The eligible units in one of your groups keep that effect for the rest of the game.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-salvage","deck":"forge","name":"Salvage","phase":"Draw","text":"Draw 1 Treasure card.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-berserker-greaves","deck":"forge","name":"Berserker Greaves","phase":"Recruit","text":"Equip one of your units (not a castle or Fortification). It gets +2 move and Run amok.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-war-standard","deck":"forge","name":"War Standard","phase":"Recruit","text":"Equip one of your units. You and your allies get +1 to attack rolls in battles in its space.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-champion-s-crown","deck":"forge","name":"Champion’s Crown","phase":"Recruit","text":"Equip one of your units. It becomes a Hero (it can enter dungeons) and you gain +2g income while it lives.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-commission","deck":"forge","name":"Commission","phase":"Any","text":"Take an Equip card from your deck (or discard pile).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-refit","deck":"forge","name":"Refit","phase":"Recruit","text":"Move equipment from one of your units to another of your units in the same or an adjacent space.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-master-s-order","deck":"forge","name":"Master’s Order","phase":"Draw","text":"Pay 10g. Look at the top 5 Treasure cards and take 1. The rest stay in order.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-replica","deck":"forge","name":"Replica","phase":"Recruit","text":"Copy equipment from one of your units onto another of your units in the same space. The copy is lost if its unit dies.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-blunted-blades","deck":"forge","name":"Blunted Blades","phase":"Any","text":"Every dungeon is revealed to you. Then pick 1. All of its guardians’ dice become d6.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-corrode","deck":"forge","name":"Corrode","phase":"Any","text":"Every dungeon is revealed to you. Then pick 1. Its guardians lose their keywords.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-delver-s-anvil","deck":"forge","name":"Delver’s Anvil","phase":"Any","text":"Each dungeon you clear also gives you a random Equip card, for the rest of the game.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-reclaim","deck":"forge","name":"Reclaim","phase":"Recruit","text":"Take equipment off one of your units and return it to your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-prospector-s-claim","deck":"forge","name":"Prospector’s Claim","phase":"Any","text":"Every dungeon is revealed to you. The next dungeon you clear gives double gold.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-ignite","deck":"spark","name":"Ignite","phase":"Move","text":"Ignite an allied space for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-hurl-torch","deck":"spark","name":"Hurl Torch","phase":"Move","text":"Ignite a space next to one of your units for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wildfire","deck":"spark","name":"Wildfire","phase":"Move","text":"Pick an ignited space. All adjacent land spaces become ignited for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-scorched-earth","deck":"spark","name":"Scorched Earth","phase":"Income","text":"Pick a region next to your spaces. Enemy units that move through a space in it pay you 1g, up to 10g in total and 10g from each player.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wall-of-fire","deck":"spark","name":"Wall of Fire","phase":"Move","text":"Pick a space next to an allied space, and a second space within two spaces of it. Create a wall of fire between them. Units that enter either space take a 1d10 attack.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-fireball","deck":"spark","name":"Fireball","phase":"Any","text":"Ignite a space for 1 turn and deal 1 hit to it and to each adjacent space.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-firestorm","deck":"spark","name":"Firestorm","phase":"Conquest","text":"Pick a region next to your spaces. All units in it, yours included, take a 1d6 attack when moving within it.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-ember-trap","deck":"spark","name":"Ember Trap","phase":"Recruit","text":"Place a hidden Trap card. When triggered, the enemy units are Frozen and the space ignites.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-rising-heat","deck":"spark","name":"Rising Heat","phase":"Draw","text":"Storm surge range is 1 space longer this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-kindle","deck":"spark","name":"Kindle","phase":"Income","text":"Gain 1g for each ignited space (max 10g) and draw 2 Event cards.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-blaze-of-glory","deck":"spark","name":"Blaze of Glory","phase":"Move","text":"Pick a Wizard. It gets +1 move and Flying, then explodes at the start of the Combat phase. It dies and deals 5 hits to its space and 2 hits to each adjacent space, split between all units there, allied units included.","plays":[3],"note":{"1":"","2":"","3":""},"cond":"when played; the explosion comes at the start of Combat"},{"id":"spark-volcanic-fumes","deck":"spark","name":"Volcanic Fumes","phase":"Recruit","text":"Place 2 hidden Trap cards. Each triggers when an adjacent space ignites. Its own space then ignites and deals its ignite damage at once.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-smouldering-ruins","deck":"spark","name":"Smouldering Ruins","phase":"Conquest","text":"Spaces you capture this turn ignite for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-backflash","deck":"spark","name":"Backflash","phase":"Conquest","text":"Deal 1 hit to each enemy space adjacent to an ignited space (once for each ignited space next to it).","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-napalm","deck":"spark","name":"Napalm","phase":"Combat","text":"Ignite the space of one of your battles for 1 turn. Deal 2 hits to its enemy units.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-abyssal-aid","deck":"sleet","name":"Abyssal Aid","phase":"Recruit","text":"Gain a free Warship.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-deep-ones-landing","deck":"sleet","name":"Deep Ones Landing","phase":"Move","text":"Spawn a Foot Soldier on every land space next to a sea space you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-tsunami","deck":"sleet","name":"Tsunami","phase":"Combat","text":"Deal 1 hit against every enemy space next to a sea space you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-tentacle-snare","deck":"sleet","name":"Tentacle Snare","phase":"Recruit","text":"Place a hidden Trap card and pick an adjacent space. When triggered, units that step on the space are moved to the picked space this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-frozen-gaze","deck":"sleet","name":"Gaze of the Deep","phase":"Move","text":"Pick an enemy group. It is Frozen.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-whispering-blizzard","deck":"sleet","name":"Whispering Tide","phase":"Move","text":"Pick a region. Entering or leaving it costs 1 extra move this turn.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-iceberg","deck":"sleet","name":"Sunken Spire","phase":"Recruit","text":"Place a hidden Trap card on a sea space. When triggered, enemy units there are Frozen.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-gift-of-the-deep","deck":"sleet","name":"Gift of the Deep","phase":"Income","text":"Gain 1g for each sea space you control (max 10g).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-trawl","deck":"sleet","name":"Trawl","phase":"Draw","text":"Draw 2 Event cards or 1 Treasure card.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-spreading-madness","deck":"sleet","name":"Spreading Madness","phase":"Combat","text":"Pick one of your battles. Enemy units in it roll one die tier lower for the rest of the battle (d10 becomes d8, minimum d6).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-siren-song","deck":"sleet","name":"Siren Song","phase":"Move","text":"Pick an enemy group and a sea space you control. The group uses all its moves to get to that space.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-delirium","deck":"sleet","name":"Delirium","phase":"Move","text":"Pick an enemy group in a space without a castle. It becomes neutral for 2 turns. It cannot move and anyone can attack it.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-drowned-dominion","deck":"sleet","name":"Drowned Dominion","phase":"Conquest","text":"Capture every empty sea space next to your allied land spaces.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-sea-monster","deck":"sleet","name":"Sea Monster","phase":"Recruit","text":"Place a hidden Trap card on an empty land space next to a sea space you control. When triggered, a Monster leaps from the sea and attacks the group that triggered it.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-abyssal-ascension","deck":"sleet","name":"Abyssal Ascension","phase":"Any","text":"Lasting. Your units can move across sea spaces but cannot stop on them. At the start of each Draw phase, summon an Abyssal Herald at your capital, or add a Worshipper to it if it is there. Playing it summons an Abyssal Herald with 1 Worshipper and you pick its first keyword. It grows with its Worshippers, up to 15. You can have one.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shroud-of-night","deck":"smoke","name":"Shroud of Night","phase":"Recruit","text":"Pick a region you control. Cover it in smoke.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-walk","deck":"smoke","name":"Shadow Walk","phase":"Move","text":"Your units gain Flying while inside your smoke this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-night-wind","deck":"smoke","name":"Night Wind","phase":"Move","text":"Your units with Flying get +1 move this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-vanish","deck":"smoke","name":"Vanish","phase":"Move","text":"Pick an allied group. It is hidden this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-backstab","deck":"smoke","name":"Backstab","phase":"Any","text":"Your next attack from behind an enemy group, between it and its capital, gives your attacking units Rampage.","plays":[1,2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-choking-smoke","deck":"smoke","name":"Choking Smoke","phase":"Draw","text":"Cover your capital in smoke. Enemy units in any of your smoke get -1 to attack rolls. This does not affect d6 rolls.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-step","deck":"smoke","name":"Shadow Step","phase":"Any","text":"Pick up to 5 units in a space. Their next move teleports and they are hidden until they move.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-smoke-bomb","deck":"smoke","name":"Smoke Bomb","phase":"Recruit","text":"Cover 1 space in smoke. It spreads to adjacent spaces after 1 turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-watching-eyes","deck":"smoke","name":"Watching Eyes","phase":"Recruit","text":"Place a hidden Trap card. When triggered, those enemy units cannot move towards your units this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"smoke-jumpscare","deck":"smoke","name":"Jumpscare","phase":"Any","text":"Pick one of your smoke spaces. 5 random illusions appear there.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-assassinate","deck":"smoke","name":"Assassinate","phase":"Move","text":"Your units that declare a battle while hidden deal 2 HP of damage with each hit and gain Arcane sight in the first combat round.","plays":[1,2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-smoke-trail","deck":"smoke","name":"Smoke Trail","phase":"Conquest","text":"Cover each space you captured this turn in smoke.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-creeping-shadow","deck":"smoke","name":"Creeping Shadow","phase":"Recruit","text":"Cover a space next to your smoke in smoke.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-cloak-of-shadows","deck":"smoke","name":"Cloak of Shadows","phase":"Combat","text":"Your units in your smoke gain Training this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-leap","deck":"smoke","name":"Shadow Leap","phase":"Move","text":"Pick up to 5 units in your smoke. They teleport to another of your smoke spaces.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-thieves-cut","deck":"smoke","name":"Thieves' Cut","phase":"Income","text":"Gain 1g for each of your smoke spaces, up to 10g.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-twin-shadows","deck":"smoke","name":"Twin Shadows","phase":"Draw","text":"Draw 1 Event card. Create a free copy of Smoke Bomb or Shadow Step in your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-build-fort","deck":"stone","name":"Build: Fortification","phase":"Recruit","text":"A Fortification stands on an allied space. Costs 10g with Master Builder.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-build-wall","deck":"stone","name":"Build: Rampart","phase":"Recruit","text":"A wall runs along the borders of the picked space. Costs 10g with Master Builder.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-build-shield","deck":"stone","name":"Build: Bulwark Dome","phase":"Recruit","text":"A dome covers the picked space. Costs 10g with Master Builder.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-build-pontoon","deck":"stone","name":"Build: Causeway","phase":"Recruit","text":"A Causeway links the shores. Costs 10g with Master Builder.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""}],DECKS=[{"id":"stone","name":"Stone"},{"id":"sleet","name":"Salt"},{"id":"smoke","name":"Smoke"},{"id":"spark","name":"Spark"},{"id":"nature","name":"Nature"},{"id":"stars","name":"Stars"},{"id":"forge","name":"Forge"}];
+var CARDS=[{"id":"nature-scavenge","deck":"nature","name":"Scavenge","phase":"Draw","text":"Look at 3 random Trap cards from any deck. Add 1 of them to your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-forage","deck":"nature","name":"Forage","phase":"Draw","text":"Draw 1 Trap card. Draw 1 random Event card.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-summon-storm","deck":"nature","name":"Summon Storm","phase":"Move","text":"Place a free Storm Elemental on any space. It lasts 1 turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-root-bridge","deck":"nature","name":"Root Bridge","phase":"Move","text":"Pick two allied land spaces separated by sea. Link them with a root bridge that lasts 3 turns. Land units still on it when it ends drown.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-strangling-vines","deck":"nature","name":"Strangling Vines","phase":"Combat","text":"Deal 1 hit to the enemy units in each space you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-hunted","deck":"nature","name":"Hunted","phase":"Recruit","text":"Place a hidden Trap card. When triggered, that group is Hunted. At the start of the next Move phase a dungeon guardian attacks it. If the Hunted units split up, a guardian attacks each space they are in.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"nature-sinkhole","deck":"nature","name":"Sinkhole","phase":"Recruit","text":"Place a Trap that deals 2 hits when triggered.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"nature-brambles","deck":"nature","name":"Brambles","phase":"Recruit","text":"Place a hidden Trap card. When triggered, the enemy units are Frozen.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"nature-ambush","deck":"nature","name":"Ambush","phase":"Recruit","text":"Place a Trap where you can buy up to 5 units a turn. Units bought there stay hidden. When it’s triggered, all units in that space are revealed.","plays":[2],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"nature-bountiful-harvest","deck":"nature","name":"Bountiful harvest","phase":"Income","text":"Gain 2g for each region you control.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-locust-swarm","deck":"nature","name":"Locust swarm","phase":"Any","text":"Pick a player. Their region bonuses don’t count this turn.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-whirlpool","deck":"nature","name":"Whirlpool","phase":"Any","text":"Give all Warships Storm surge this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-verdant-growth","deck":"nature","name":"Verdant growth","phase":"Any","text":"The next Trap card you play is copied onto every space you control in the region it’s placed on.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-reroll","deck":"fate","name":"Reroll","phase":"Any","text":"Discard your hand. Draw that many Event cards.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-favoured","deck":"fate","name":"Favoured","phase":"Combat","text":"Reroll any missed attacks for 1 combat round.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-unlucky","deck":"fate","name":"Unlucky","phase":"Combat","text":"Pick an enemy group. It rerolls any hits.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-scry","deck":"fate","name":"Scry","phase":"Draw","text":"Pick a player. They reveal their Event cards to you.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-counterspell","deck":"fate","name":"Premonition","phase":"Any","text":"Play when another player plays an Event card. Cancel its effect and discard it.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-omen","deck":"fate","name":"Omen","phase":"Draw","text":"Look at the top 5 Fate cards. Pick 1 to draw and put the rest back in order.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-unravel","deck":"fate","name":"Unravel","phase":"Move","text":"Pick an enemy group that moved this turn. It returns to where it started and can’t move again this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-rewrite","deck":"fate","name":"Rewrite","phase":"Any","text":"Pick a unit. Every die of its next roll lands on its highest or lowest value.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-fated-ground","deck":"fate","name":"Fated Ground","phase":"Draw","text":"Pick an allied space. It can’t be captured until the end of next turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-reversal-of-fortune","deck":"fate","name":"Reversal of fortune","phase":"Any","text":"All hidden units, including dungeon guardians, are revealed to you this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-future-sight","deck":"fate","name":"Dowsing","phase":"Any","text":"Whenever you draw an Event card, look at the top 3 Event cards of your deck and pick 1 to draw. Shuffle the others back. For the rest of the game.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-rewind","deck":"fate","name":"Future sight","phase":"Move","text":"Undo your moves this Move phase. Your units return to where they started it and can move again.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-expedite-profit","deck":"fate","name":"Expedite Profit","phase":"Any","text":"Gain half of your income now. Your next income is reduced by the same amount.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-dimension-hop","deck":"fate","name":"Dimension hop","phase":"Combat","text":"Both sides reroll 1 combat round.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-recall","deck":"fate","name":"Recall","phase":"Any","text":"Move an allied group back to your capital.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-shooting-star","deck":"stars","name":"Shooting Star","phase":"Any","text":"Pick a space with enemy units. Deal 1d4 hits of 2 damage each to it.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-meteor-shower","deck":"stars","name":"Meteor Shower","phase":"Any","text":"Pick a space with enemy units. Deal 1d4 hits to it and half that many (rounded down) to each adjacent space with enemy units.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-moonlit-path","deck":"stars","name":"Moonlit Path","phase":"Any","text":"Teleport one of your groups to a space up to 2 away with no enemies on it. If it was in a battle, it leaves the battle.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-silence","deck":"stars","name":"Eclipse","phase":"Draw","text":"Pick a player. They can’t play Event cards this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-aurora-veil","deck":"stars","name":"Aurora Veil","phase":"Draw","text":"Other players’ Event cards can’t target your units or the spaces you control this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-supernova","deck":"stars","name":"Supernova","phase":"Combat","text":"Your Wizards in battles gain Powerful attack (each hit counts twice) for 1 combat round.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-stargazing","deck":"stars","name":"Stargazing","phase":"Draw","text":"Look at 3 random Event cards from any deck. Pick 1 and gain a bonus copy, destroyed when played.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-constellation","deck":"stars","name":"Constellation","phase":"Move","text":"Pick 2 or 3 land spaces you control. They count as adjacent to each other this turn (but not for movement).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-starlight","deck":"stars","name":"Starlight","phase":"Move","text":"Reveal every hidden enemy unit and hidden Trap within 2 spaces of your units (only you can see them). Also reveal dungeon guardians in range.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-wishing-star","deck":"stars","name":"Wishing Star","phase":"Draw","text":"Look at up to 3 random Event cards from your discard pile. Put 1 of them into your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-black-hole","deck":"stars","name":"Black Hole","phase":"Any","text":"Pick a space. Every unit on the spaces next to it is pulled into it. This can start battles.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-wormhole","deck":"stars","name":"Wormhole","phase":"Move","text":"Pick 2 land spaces you control. For 3 turns, your units can move between them as if they were adjacent.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-starfall","deck":"stars","name":"Starfall","phase":"Recruit","text":"Pick a space. Gain a free Wizard on each space next to it that you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-starlance","deck":"stars","name":"Starlance","phase":"Any","text":"Pick a space with your Wizards and an enemy space next to it. Each of those Wizards rolls an attack against it.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-counterspell","deck":"stars","name":"Retrograde","phase":"Any","text":"Play when another player plays an Event card. Cancel it and gain a copy. Their Event card goes back to their hand and can’t be played again this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-stardust","deck":"stars","name":"Stardust","phase":"Income","text":"Gain 2g for each other Event card in your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-celestial-alignment","deck":"stars","name":"Celestial Alignment","phase":"Any","text":"Draw 1 Event card. Increase your Event hand size by 1 for the rest of the game.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-master-builder","deck":"stone","name":"Master Builder","phase":"Any","text":"Lasting. In your Recruit phase you can pay 10g to build a Fortification, a Wall, a Shield or a Pontoon. Building on a construction of yours restores it.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-demolish","deck":"stone","name":"Demolish","phase":"Combat","text":"Remove one of your Walls or Shields. Deal 2 hits to each enemy group in its space and in each adjacent space.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-stone-roads","deck":"stone","name":"Stone Roads","phase":"Move","text":"Pick one of your castles or constructions. Build a road linking it to your capital. Your units moving along a road get +1 move. Roads last for the rest of the game, and over sea spaces they are bridges that every unit can cross.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-trench-line","deck":"stone","name":"Trench Line","phase":"Draw","text":"Enemy units must stop as soon as they enter a castle or construction space of yours, or a space next to one, this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-garrison","deck":"stone","name":"Garrison","phase":"Recruit","text":"Your Fortifications gain Place pieces this turn. You can place newly bought units on them.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-annexation","deck":"stone","name":"Annexation","phase":"Conquest","text":"Take control of every empty land space next to your castles and constructions (capitals can’t be taken).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-reinforced-walls","deck":"stone","name":"Reinforced Walls","phase":"Combat","text":"Your castles, Fortifications, Walls and Shields get +2 HP this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-muster","deck":"stone","name":"Muster","phase":"Any","text":"Pick one of your castles or constructions. Your units on the spaces next to it all move into it.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-unyielding","deck":"stone","name":"Unyielding","phase":"Draw","text":"Other players’ Event cards can’t move or take control of your units this turn (such as Bribe, Hostile Takeover, Unravel or Black Hole).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-dig-in","deck":"stone","name":"Dig In","phase":"Move","text":"All your units get +1 HP this turn but can’t move into enemy spaces to start battles.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-watchtowers","deck":"stone","name":"Watchtowers","phase":"Any","text":"Reveal all hidden enemy units and destroy all enemy Traps within 2 spaces of your castles and constructions. Also reveals dungeon guardians in range.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-toll-gates","deck":"stone","name":"Toll Gates","phase":"Income","text":"Gain 2g for each castle and construction you have (max 10g).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-boiling-oil","deck":"stone","name":"Boiling Oil","phase":"Any","text":"Enemy Siege Engines lose all their keywords this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-high-ground","deck":"stone","name":"High Ground","phase":"Combat","text":"Your units on or next to your castles and constructions gain Arcane sight this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-quarry","deck":"stone","name":"Quarry","phase":"Draw","text":"Draw 1 Event card. Your next construction is free.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-razorwire","deck":"stone","name":"Razorwire","phase":"Draw","text":"Your castles and Fortifications gain Storm surge this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-entrench","deck":"stone","name":"Entrench","phase":"Move","text":"Pick one of your groups. It gains Fortress until it next moves.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-masterwork-plate","deck":"forge","name":"Masterwork Plate","phase":"Recruit","text":"Equip one of your units. Its max HP becomes 5 and enemy rolls below 7 can’t hit it. If the unit dies, this Event card goes to your discard pile.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-tempering","deck":"forge","name":"Tempering","phase":"Draw","text":"Discard 1 of your Treasure cards that grants a keyword or extra move. The eligible units in one of your groups keep that effect for the rest of the game.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-salvage","deck":"forge","name":"Salvage","phase":"Draw","text":"Draw 1 Treasure card.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-berserker-greaves","deck":"forge","name":"Berserker Greaves","phase":"Recruit","text":"Equip one of your units (not a castle or Fortification). It gets +2 move and Run amok.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-war-standard","deck":"forge","name":"War Standard","phase":"Recruit","text":"Equip one of your units. You and your allies get +1 to attack rolls in battles in its space.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-champion-s-crown","deck":"forge","name":"Champion’s Crown","phase":"Recruit","text":"Equip one of your units. It becomes a Hero (it can enter dungeons) and you gain +2g income while it lives.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-commission","deck":"forge","name":"Commission","phase":"Any","text":"Take an Equip card from your deck (or discard pile).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-refit","deck":"forge","name":"Refit","phase":"Recruit","text":"Move equipment from one of your units to another of your units in the same or an adjacent space.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-master-s-order","deck":"forge","name":"Master’s Order","phase":"Draw","text":"Pay 10g. Look at the top 5 Treasure cards and take 1. The rest stay in order.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-replica","deck":"forge","name":"Replica","phase":"Recruit","text":"Copy equipment from one of your units onto another of your units in the same space. The copy is lost if its unit dies.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-blunted-blades","deck":"forge","name":"Blunted Blades","phase":"Any","text":"Every dungeon is revealed to you. Then pick 1. All of its guardians’ dice become d6.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-corrode","deck":"forge","name":"Corrode","phase":"Any","text":"Every dungeon is revealed to you. Then pick 1. Its guardians lose their keywords.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-delver-s-anvil","deck":"forge","name":"Delver’s Anvil","phase":"Any","text":"Each dungeon you clear also gives you a random Equip card, for the rest of the game.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-reclaim","deck":"forge","name":"Reclaim","phase":"Recruit","text":"Take equipment off one of your units and return it to your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-prospector-s-claim","deck":"forge","name":"Prospector’s Claim","phase":"Any","text":"Every dungeon is revealed to you. The next dungeon you clear gives double gold.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-stunt-double","deck":"illusion","name":"Stunt Double","phase":"Move","text":"One of your units becomes hidden and an illusory copy of it takes its place. Illusory copies look real to other players, deal no damage, and vanish when hit or when a battle starts. When the copy vanishes, your unit is revealed in a puff of smoke.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-doppelgangers","deck":"illusion","name":"Doppelgangers","phase":"Any","text":"Create 2 illusory copies of one of your units in its space. Only you can tell them apart. They deal no damage and vanish when hit or when a battle starts.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-glamor","deck":"illusion","name":"Glamor","phase":"Any","text":"Each of the next 5 units you buy can be disguised as a different unit type. Other players see the disguise, you see the real unit.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-parlour-game","deck":"illusion","name":"Parlour Game","phase":"Income","text":"Challenge another player to rock, paper, scissors. If you win, gain 10g. If they win, you both gain 5g. Draws are replayed.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-sleight-of-hand","deck":"illusion","name":"Sleight of Hand","phase":"Recruit","text":"Each of the next 5 units you buy is hidden, and an illusory copy of it appears in its place. Each hidden unit is revealed in a puff of smoke when its copy vanishes.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-levitation","deck":"illusion","name":"Levitation","phase":"Move","text":"One of your groups gains Flying this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-banish","deck":"illusion","name":"Banish","phase":"Move","text":"One group of any kingdom (yours or an enemy’s) vanishes until the start of next turn, then reappears in the same space. It can’t be attacked or targeted while it’s gone.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-misdirection","deck":"illusion","name":"Misdirection","phase":"Combat","text":"Pick an enemy group in a battle. Only half of its units (rounded up) roll this combat round.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-masquerade","deck":"illusion","name":"Masquerade","phase":"Any","text":"One of your units turns into a different unit type that costs the same or less this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-polymorph","deck":"illusion","name":"Polymorph","phase":"Any","text":"Turn an enemy unit on land into a Foot Soldier this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-smoke-and-mirrors","deck":"illusion","name":"Smoke and Mirrors","phase":"Draw","text":"Every unit on the map looks like a random unit type to everyone but you this turn.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-pick-a-card","deck":"illusion","name":"Pick a Card","phase":"Income","text":"Pick a player. Their hand is revealed to you and you pick 1 of their Event cards. They then pick 1 of their own Event cards. If they picked a different Event card, you steal yours (it is destroyed when you use it, and they keep a copy in their discard pile). If it’s the same Event card, you both gain 5g.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-mind-reader","deck":"illusion","name":"Mind Reader","phase":"Income","text":"Secretly pick a number from 1 to 6 and have another player guess it. If they guess right, you both gain that much gold. If not, you gain double.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-hall-of-mirrors","deck":"illusion","name":"Hall of Mirrors","phase":"Any","text":"Pick one of your groups. Illusory copies of it appear on up to 2 free adjacent spaces, and the real group is secretly shuffled into one of the spaces. The group can’t move this turn and the copies vanish at the end of the turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-ignite","deck":"spark","name":"Ignite","phase":"Move","text":"Ignite an allied space for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-hurl-torch","deck":"spark","name":"Hurl Torch","phase":"Move","text":"Ignite a space next to one of your units for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wildfire","deck":"spark","name":"Wildfire","phase":"Move","text":"Pick an ignited space. All adjacent land spaces become ignited for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-scorched-earth","deck":"spark","name":"Scorched Earth","phase":"Income","text":"Pick a region next to your spaces. Enemy units that move through a space in it pay you 1g, up to 10g in total and 10g from each player.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wall-of-fire","deck":"spark","name":"Wall of Fire","phase":"Move","text":"Pick a space next to an allied space, and a second space within two spaces of it. Create a wall of fire between them. Units that enter either space take a 1d10 attack.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-fireball","deck":"spark","name":"Fireball","phase":"Any","text":"Ignite a space for 1 turn and deal 1 hit to it and to each adjacent space.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-firestorm","deck":"spark","name":"Firestorm","phase":"Conquest","text":"Pick a region next to your spaces. All units in it, yours included, take a 1d6 attack when moving within it.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-ember-trap","deck":"spark","name":"Ember Trap","phase":"Recruit","text":"Place a hidden Trap card. When triggered, the enemy units are Frozen and the space ignites.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-rising-heat","deck":"spark","name":"Rising Heat","phase":"Draw","text":"Storm surge range is 1 space longer this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-kindle","deck":"spark","name":"Kindle","phase":"Income","text":"Gain 1g for each ignited space (max 10g) and draw 2 Event cards.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-blaze-of-glory","deck":"spark","name":"Blaze of Glory","phase":"Move","text":"Pick a Wizard. It gets +1 move and Flying, then explodes at the start of the Combat phase. It dies and deals 5 hits to its space and 2 hits to each adjacent space, split between all units there, allied units included.","plays":[3],"note":{"1":"","2":"","3":""},"cond":"when played; the explosion comes at the start of Combat"},{"id":"spark-volcanic-fumes","deck":"spark","name":"Volcanic Fumes","phase":"Recruit","text":"Place 2 hidden Trap cards. Each triggers when an adjacent space ignites. Its own space then ignites and deals its ignite damage at once.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-smouldering-ruins","deck":"spark","name":"Smouldering Ruins","phase":"Conquest","text":"Spaces you capture this turn ignite for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-backflash","deck":"spark","name":"Backflash","phase":"Conquest","text":"Deal 1 hit to each enemy space adjacent to an ignited space (once for each ignited space next to it).","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-napalm","deck":"spark","name":"Napalm","phase":"Combat","text":"Ignite the space of one of your battles for 1 turn. Deal 2 hits to its enemy units.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-abyssal-aid","deck":"sleet","name":"Abyssal Aid","phase":"Recruit","text":"Gain a free Warship.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-deep-ones-landing","deck":"sleet","name":"Deep Ones Landing","phase":"Move","text":"Spawn a Foot Soldier on every land space next to a sea space you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-tsunami","deck":"sleet","name":"Tsunami","phase":"Combat","text":"Deal 1 hit against every enemy space next to a sea space you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-tentacle-snare","deck":"sleet","name":"Tentacle Snare","phase":"Recruit","text":"Place a hidden Trap card and pick an adjacent space. When triggered, units that step on the space are moved to the picked space this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-frozen-gaze","deck":"sleet","name":"Gaze of the Deep","phase":"Move","text":"Pick an enemy group. It is Frozen.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-whispering-blizzard","deck":"sleet","name":"Whispering Tide","phase":"Move","text":"Pick a region. Entering or leaving it costs 1 extra move this turn.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-iceberg","deck":"sleet","name":"Sunken Spire","phase":"Recruit","text":"Place a hidden Trap card on a sea space. When triggered, enemy units there are Frozen.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-gift-of-the-deep","deck":"sleet","name":"Gift of the Deep","phase":"Income","text":"Gain 1g for each sea space you control (max 10g).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-trawl","deck":"sleet","name":"Trawl","phase":"Draw","text":"Draw 2 Event cards or 1 Treasure card.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-spreading-madness","deck":"sleet","name":"Spreading Madness","phase":"Combat","text":"Pick one of your battles. Enemy units in it roll one die tier lower for the rest of the battle (d10 becomes d8, minimum d6).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-siren-song","deck":"sleet","name":"Siren Song","phase":"Move","text":"Pick an enemy group and a sea space you control. The group uses all its moves to get to that space.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-delirium","deck":"sleet","name":"Delirium","phase":"Move","text":"Pick an enemy group in a space without a castle. It becomes neutral for 2 turns. It cannot move and anyone can attack it.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-drowned-dominion","deck":"sleet","name":"Drowned Dominion","phase":"Conquest","text":"Capture every empty sea space next to your allied land spaces.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-sea-monster","deck":"sleet","name":"Sea Monster","phase":"Recruit","text":"Place a hidden Trap card on an empty land space next to a sea space you control. When triggered, a Monster leaps from the sea and attacks the group that triggered it.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-abyssal-ascension","deck":"sleet","name":"Abyssal Ascension","phase":"Any","text":"Lasting. Your units can move across sea spaces but cannot stop on them. At the start of each Draw phase, summon an Abyssal Herald at your capital, or add a Worshipper to it if it is there. Playing it summons an Abyssal Herald with 1 Worshipper and you pick its first keyword. It grows with its Worshippers, up to 15. You can have one.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shroud-of-night","deck":"smoke","name":"Shroud of Night","phase":"Recruit","text":"Pick a region you control. Cover it in smoke.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-walk","deck":"smoke","name":"Shadow Walk","phase":"Move","text":"Your units gain Flying while inside your smoke this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-night-wind","deck":"smoke","name":"Night Wind","phase":"Move","text":"Your units with Flying get +1 move this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-vanish","deck":"smoke","name":"Vanish","phase":"Move","text":"Pick an allied group. It is hidden this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-backstab","deck":"smoke","name":"Backstab","phase":"Any","text":"Your next attack from behind an enemy group, between it and its capital, gives your attacking units Rampage.","plays":[1,2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-choking-smoke","deck":"smoke","name":"Choking Smoke","phase":"Draw","text":"Cover your capital in smoke. Enemy units in any of your smoke get -1 to attack rolls. This does not affect d6 rolls.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-step","deck":"smoke","name":"Shadow Step","phase":"Any","text":"Pick up to 5 units in a space. Their next move teleports and they are hidden until they move.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-smoke-bomb","deck":"smoke","name":"Smoke Bomb","phase":"Recruit","text":"Cover 1 space in smoke. It spreads to adjacent spaces after 1 turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-watching-eyes","deck":"smoke","name":"Watching Eyes","phase":"Recruit","text":"Place a hidden Trap card. When triggered, those enemy units cannot move towards your units this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"smoke-jumpscare","deck":"smoke","name":"Jumpscare","phase":"Any","text":"Pick one of your smoke spaces. 5 random illusions appear there.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-assassinate","deck":"smoke","name":"Assassinate","phase":"Move","text":"Your units that declare a battle while hidden deal 2 HP of damage with each hit and gain Arcane sight in the first combat round.","plays":[1,2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-smoke-trail","deck":"smoke","name":"Smoke Trail","phase":"Conquest","text":"Cover each space you captured this turn in smoke.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-creeping-shadow","deck":"smoke","name":"Creeping Shadow","phase":"Recruit","text":"Cover a space next to your smoke in smoke.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-cloak-of-shadows","deck":"smoke","name":"Cloak of Shadows","phase":"Combat","text":"Your units in your smoke gain Training this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-leap","deck":"smoke","name":"Shadow Leap","phase":"Move","text":"Pick up to 5 units in your smoke. They teleport to another of your smoke spaces.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-thieves-cut","deck":"smoke","name":"Thieves' Cut","phase":"Income","text":"Gain 1g for each of your smoke spaces, up to 10g.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-twin-shadows","deck":"smoke","name":"Twin Shadows","phase":"Draw","text":"Draw 1 Event card. Create a free copy of Smoke Bomb or Shadow Step in your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-build-fort","deck":"stone","name":"Build: Fortification","phase":"Recruit","text":"A Fortification stands on an allied space. Costs 10g with Master Builder.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-build-wall","deck":"stone","name":"Build: Rampart","phase":"Recruit","text":"A wall runs along the borders of the picked space. Costs 10g with Master Builder.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-build-shield","deck":"stone","name":"Build: Bulwark Dome","phase":"Recruit","text":"A dome covers the picked space. Costs 10g with Master Builder.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-build-pontoon","deck":"stone","name":"Build: Causeway","phase":"Recruit","text":"A Causeway links the shores. Costs 10g with Master Builder.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""}],DECKS=[{"id":"stone","name":"Stone"},{"id":"sleet","name":"Salt"},{"id":"smoke","name":"Smoke"},{"id":"spark","name":"Spark"},{"id":"nature","name":"Nature"},{"id":"fate","name":"Fate"},{"id":"stars","name":"Stars"},{"id":"forge","name":"Forge"},{"id":"illusion","name":"Illusion"}];
 var NS="http://www.w3.org/2000/svg";
 var G={units:[],fogOn:false},cells=[],regs=[],FXT=null;
 for(var i=0;i<5;i++)cells.push({p:[110+(i-2)*34,85+(i%2?20:-18)],reg:0,sea:false,dungeon:false});
@@ -1657,6 +1662,247 @@ function sndSz(t, a, b, c) {
   def("forge-prospector-s-claim", function (t, n, B) {
     for (var i = 0; i < 3; i++) clang(B, 300 + i * 360, 0.1, 700 + i * 40, 260);
     chain(B, 1200, 4, 0.04);
+  });
+})();
+
+/* ===== Illusion sounds (request BX): playful and theatrical. Magic-trick sparkles, card flicks and shuffles, a curtain swish,
+   small puff-of-smoke pops, a muted fanfare sting for the big ones. one(t, n, B): t = size (1 Small, 2 Medium, 3 Big), n = spaces,
+   B = ms offset. Sizes change length and fullness, not loudness. Everyone hears every effect. Nothing lingers. */
+(function () {
+  var R = SNDREG,
+    SC = [1047, 1319, 1568, 1976, 2349];
+  function flick(B, at, g) {
+    sndPlay("flick", B + at, function () {
+      sndNoise({ at: B + at, dur: 70, type: "bandpass", f0: 3500, f1: 6000, q: 1.5, gain: g, atk: 0.002 });
+    });
+  }
+  function shuffle(B, at, n, g) {
+    sndPlay("shuffle", B + at, function () {
+      for (var i = 0; i < Math.min(n, 12); i++) sndNoise({ at: B + at + i * 45, dur: 40, type: "bandpass", f0: 2800 + (i % 3) * 700, f1: 4200, q: 1.4, gain: g, atk: 0.002 });
+    });
+  }
+  function sparkle(B, at, n, g) {
+    sndPlay("sparkle", B + at, function () {
+      for (var i = 0; i < Math.min(n, 8); i++) sndTone({ at: B + at + i * 90, dur: 420, type: "sine", f0: SC[i % SC.length], f1: SC[i % SC.length] * 0.99, gain: g, atk: 0.003, wet: 0.3 });
+    });
+  }
+  function pop(B, at, g) {
+    sndPlay("pop", B + at, function () {
+      sndTone({ at: B + at, dur: 160, type: "sine", f0: 220, f1: 90, gain: g, atk: 0.003 });
+      sndNoise({ at: B + at, dur: 140, type: "lowpass", f0: 2200, f1: 500, q: 0.8, gain: g * 0.6, atk: 0.003, wet: 0.15 });
+    });
+  }
+  function swish(B, at, dur, g, up) {
+    sndPlay("swish", B + at, function () {
+      sndNoise({ at: B + at, dur: dur, type: "bandpass", f0: up ? 700 : 2600, f1: up ? 2600 : 600, q: 1, gain: g, atk: dur / 1000 / 3, wet: 0.15 });
+    });
+  }
+  function boing(B, at, g) {
+    sndPlay("boing", B + at, function () {
+      sndTone({ at: B + at, dur: 380, type: "sine", f0: 300, f1: 700, gain: g, atk: 0.004, wet: 0.2 });
+    });
+  }
+  function sting(B, at, g, dur) {
+    sndPlay("sting", B + at, function () {
+      sndTone({ at: B + at, dur: dur || 600, type: "sawtooth", f0: 392, f1: 392, gain: g * 0.5, atk: 0.03, wet: 0.35, grit: 1.2 });
+      sndTone({ at: B + at + 120, dur: (dur || 600) * 0.9, type: "sawtooth", f0: 523, f1: 523, gain: g * 0.5, atk: 0.03, wet: 0.35, grit: 1.2 });
+    });
+  }
+  function whisper(B, at, dur, g) {
+    sndPlay("whisper", B + at, function () {
+      sndNoise({ at: B + at, dur: dur, type: "bandpass", f0: 1800, f1: 1100, q: 2.5, gain: g, atk: dur / 1000 / 3, wet: 0.25 });
+    });
+  }
+  function def(id, fn) {
+    R[id] = { one: fn };
+  }
+  def("illusion-stunt-double", function (t, n, B) {
+    pop(B, 0, 0.12);
+    sparkle(B, 150, 3, 0.06);
+  });
+  def("illusion-doppelgangers", function (t, n, B) {
+    pop(B, 0, 0.1);
+    pop(B, 300, 0.1);
+    sparkle(B, 100, 3, 0.05);
+    flick(B, 500, 0.05);
+  });
+  def("illusion-glamor", function (t, n, B) {
+    swish(B, 0, 500, 0.07, true);
+    sparkle(B, 250, 5, 0.06);
+  });
+  def("illusion-parlour-game", function (t, n, B) {
+    shuffle(B, 0, 8, 0.05);
+    flick(B, 600, 0.07);
+    sparkle(B, 700, 2, 0.05);
+  });
+  def("illusion-pick-a-card", function (t, n, B) {
+    shuffle(B, 0, 6, 0.05);
+    flick(B, 500, 0.07);
+    flick(B, 650, 0.07);
+    sparkle(B, 800, 3, 0.05);
+  });
+  def("illusion-mind-reader", function (t, n, B) {
+    whisper(B, 0, 700, 0.05);
+    sparkle(B, 500, 3, 0.05);
+    flick(B, 1000, 0.06);
+  });
+  def("illusion-sleight-of-hand", function (t, n, B) {
+    flick(B, 0, 0.06);
+    pop(B, 250, 0.1);
+    sparkle(B, 300, 3, 0.05);
+    flick(B, 700, 0.05);
+  });
+  def("illusion-levitation", function (t, n, B) {
+    swish(B, 0, 700, 0.07, true);
+    sparkle(B, 300, 5, 0.05);
+  });
+  def("illusion-banish", function (t, n, B) {
+    swish(B, 0, sndSz(t, 500, 700, 900), 0.09, false);
+    pop(B, 650, 0.14);
+    sparkle(B, 700, 2, 0.04);
+  });
+  def("illusion-misdirection", function (t, n, B) {
+    shuffle(B, 0, 6, 0.05);
+    for (var i = 0; i < 3; i++) boing(B, 300 + i * 250, 0.04);
+  });
+  def("illusion-masquerade", function (t, n, B) {
+    sparkle(B, 0, 4, 0.06);
+    pop(B, 420, 0.12);
+    flick(B, 500, 0.05);
+  });
+  def("illusion-polymorph", function (t, n, B) {
+    sparkle(B, 0, 4, 0.06);
+    pop(B, 420, 0.13);
+    boing(B, 480, 0.08);
+  });
+  def("illusion-smoke-and-mirrors", function (t, n, B) {
+    swish(B, 0, 1600, 0.1, false);
+    for (var i = 0; i < 4; i++) pop(B, 200 + i * 300, 0.1);
+    sparkle(B, 400, 6, 0.06);
+    sting(B, 1500, 0.1, 900);
+  });
+  def("illusion-hall-of-mirrors", function (t, n, B) {
+    sparkle(B, 0, 6, 0.06);
+    pop(B, 600, 0.11);
+    swish(B, 300, 800, 0.06, true);
+  });
+})();
+
+/* ===== Fate sounds (request BX): mystic and glitchy. Soft threads snapping and a clock tick, digital glitch stutters,
+   low bell tolls for Rewind, a rising hum for Omen. one(t, n, B): t = size (1 Small, 2 Medium, 3 Big), B = ms offset.
+   Sizes change length and fullness, not loudness. Everyone hears every effect. Nothing lingers. */
+(function () {
+  var R = SNDREG;
+  function snap(B, at, g) {
+    sndPlay("snap", B + at, function () {
+      sndTone({ at: B + at, dur: 160, type: "triangle", f0: 2600, f1: 1800, gain: g, atk: 0.001, wet: 0.2 });
+    });
+  }
+  function tick(B, at, g, low) {
+    sndPlay("tick", B + at, function () {
+      sndTone({ at: B + at, dur: 90, type: "square", f0: low ? 700 : 1100, f1: low ? 600 : 1000, gain: g, atk: 0.001 });
+    });
+  }
+  function glitch(B, at, n, g) {
+    sndPlay("glitch", B + at, function () {
+      for (var i = 0; i < Math.min(n, 6); i++) sndNoise({ at: B + at + i * 55, dur: 45, type: "bandpass", f0: 600 + Math.random() * 4500, f1: 1500, q: 4, gain: g, atk: 0.001 });
+    });
+  }
+  function bell(B, at, f, g, dur) {
+    sndPlay("bell", B + at, function () {
+      sndTone({ at: B + at, dur: dur || 1500, type: "sine", f0: f, f1: f * 0.998, gain: g, atk: 0.004, wet: 0.55 });
+      sndTone({ at: B + at, dur: (dur || 1500) * 0.5, type: "sine", f0: f * 2.4, f1: f * 2.4, gain: g * 0.3, atk: 0.003, wet: 0.55 });
+    });
+  }
+  function hum(B, at, dur, g) {
+    sndPlay("hum", B + at, function () {
+      sndTone({ at: B + at, dur: dur, type: "sine", f0: 110, f1: 220, gain: g, atk: dur / 1000 / 2, wet: 0.4 });
+      sndTone({ at: B + at, dur: dur, type: "sine", f0: 165, f1: 330, gain: g * 0.6, atk: dur / 1000 / 2, wet: 0.4 });
+    });
+  }
+  function back(B, at, dur, g) {
+    sndPlay("back", B + at, function () {
+      sndNoise({ at: B + at, dur: dur, type: "bandpass", f0: 300, f1: 3200, q: 1.1, gain: g, atk: dur / 1000 / 1.5, wet: 0.2 });
+    });
+  }
+  function def(id, fn) {
+    R[id] = { one: fn };
+  }
+  def("fate-omen", function (t, n, B) {
+    hum(B, 0, 1500, 0.08);
+    bell(B, 1300, 880, 0.07, 1100);
+  });
+  def("fate-reroll", function (t, n, B) {
+    glitch(B, 0, 5, 0.05);
+    for (var i = 0; i < 4; i++) tick(B, 100 + i * 120, 0.04);
+  });
+  def("fate-scry", function (t, n, B) {
+    hum(B, 0, 900, 0.06);
+    bell(B, 800, 1175, 0.06, 900);
+  });
+  def("fate-favoured", function (t, n, B) {
+    snap(B, 0, 0.05);
+    glitch(B, 100, 3, 0.04);
+    bell(B, 300, 1319, 0.05, 700);
+  });
+  def("fate-unlucky", function (t, n, B) {
+    snap(B, 0, 0.07);
+    glitch(B, 100, 4, 0.05);
+    bell(B, 300, 440, 0.06, 700);
+  });
+  def("fate-dimension-hop", function (t, n, B) {
+    glitch(B, 0, 5, 0.06);
+    back(B, 100, 500, 0.05);
+    tick(B, 600, 0.05);
+  });
+  def("fate-reversal-of-fortune", function (t, n, B) {
+    back(B, 0, 700, 0.07);
+    glitch(B, 500, 4, 0.05);
+    bell(B, 800, 784, 0.06, 900);
+  });
+  def("fate-future-sight", function (t, n, B) {
+    hum(B, 0, 1000, 0.06);
+    glitch(B, 700, 4, 0.05);
+    tick(B, 1200, 0.04);
+  });
+  def("fate-fated-ground", function (t, n, B) {
+    glitch(B, 0, 4, 0.05);
+    for (var i = 0; i < 5; i++) tick(B, 150 + i * 90, 0.035, i % 2);
+    bell(B, 700, 523, 0.07, 1000);
+  });
+  def("fate-recall", function (t, n, B) {
+    back(B, 0, 800, 0.07);
+    snap(B, 700, 0.05);
+  });
+  def("fate-rewind", function (t, n, B) {
+    back(B, 0, 1400, 0.1);
+    for (var i = 0; i < 6; i++) tick(B, 200 + i * 200, 0.04, i % 2);
+    bell(B, 1500, 196, 0.12, 2200);
+    bell(B, 1900, 147, 0.1, 2400);
+    glitch(B, 700, 6, 0.06);
+  });
+  def("fate-expedite-profit", function (t, n, B) {
+    for (var i = 0; i < 5; i++) tick(B, i * 100, 0.045);
+    sndPlay("coin", B + 600, function () {
+      sndTone({ at: B + 600, dur: 300, type: "triangle", f0: 1568, f1: 2093, gain: 0.07, atk: 0.003, wet: 0.2 });
+    });
+  });
+  def("fate-rewrite", function (t, n, B) {
+    snap(B, 0, 0.05);
+    glitch(B, 80, 4, 0.05);
+    tick(B, 400, 0.04);
+  });
+  def("fate-unravel", function (t, n, B) {
+    snap(B, 0, 0.06);
+    snap(B, 180, 0.05);
+    snap(B, 340, 0.05);
+    glitch(B, 400, 5, 0.06);
+    back(B, 500, 600, 0.05);
+  });
+  def("fate-counterspell", function (t, n, B) {
+    glitch(B, 0, 4, 0.06);
+    bell(B, 350, 698, 0.08, 500);
+    snap(B, 500, 0.05);
   });
 })();
 
@@ -7476,6 +7722,1160 @@ function forgeSpecial(fx) {
   }
 }
 
+var ILLC = "#2b2433";
+var ILV = "#c9b3ff",
+  ILR = "#b0213a";
+
+DFX.illusion = { c: [ILLC, ILV, "#ffffff"] };
+function ilPuff(L, x, y, dl, s) {
+  s = s || 1;
+  dl = dl || 0;
+  for (var i = 0; i < 9; i++) {
+    var a = (i / 9) * 6.283 + rnd(-0.3, 0.3),
+      d = rnd(6, 13) * s,
+      c = mfx(L, "circle", {
+        cx: x,
+        cy: y,
+        r: rnd(4, 7) * s,
+        fill: pk(["#f2eff7", "#dcd6e6", "#c7c0d4"]),
+        "fill-opacity": 0.9,
+      });
+    sAn(
+      c,
+      [
+        { transform: "translate(0,0) scale(.2)", opacity: 0 },
+        {
+          transform:
+            "translate(" +
+            (Math.cos(a) * d * 0.6).toFixed(1) +
+            "px," +
+            (Math.sin(a) * d * 0.5).toFixed(1) +
+            "px) scale(1)",
+          opacity: 0.95,
+          offset: 0.25,
+        },
+        {
+          transform:
+            "translate(" +
+            (Math.cos(a) * d).toFixed(1) +
+            "px," +
+            (Math.sin(a) * d * 0.7 - 6 * s).toFixed(1) +
+            "px) scale(1.6)",
+          opacity: 0,
+        },
+      ],
+      { duration: 1100, delay: dl + rnd(0, 80), easing: "ease-out" },
+    );
+    sRm(c, dl + 1300);
+  }
+  for (var j = 0; j < 5; j++)
+    sTwinkle(L, x + rnd(-14, 14) * s, y + rnd(-12, 8) * s, 2.2 * s, dl + 150 + j * 90, pk(["#fff", ILV, "#ffe9a8"]));
+}
+function ilHatP(L, x, y, s) {
+  var G0 = mfx(L, "g", {}),
+    g = mfx(G0, "g", { transform: "translate(0 " + (2 * (y - 5.5 * s)).toFixed(2) + ") scale(1 -1)" });
+  mfx(g, "ellipse", { cx: x, cy: y, rx: 9 * s, ry: 2.4 * s, fill: "#141018", stroke: "#000", "stroke-width": 0.4 * s });
+  mfx(g, "rect", {
+    x: x - 5.5 * s,
+    y: y - 11 * s,
+    width: 11 * s,
+    height: 11 * s,
+    rx: 1 * s,
+    fill: "#1c1722",
+    stroke: "#000",
+    "stroke-width": 0.4 * s,
+  });
+  mfx(g, "rect", { x: x - 5.5 * s, y: y - 3.6 * s, width: 11 * s, height: 2.2 * s, fill: ILR });
+  mfx(g, "ellipse", { cx: x, cy: y - 11 * s, rx: 5.5 * s, ry: 1.3 * s, fill: "#2a2331" });
+  mfx(g, "ellipse", { cx: x, cy: y, rx: 5.8 * s, ry: 1.6 * s, fill: "#050307" });
+  return G0;
+}
+function ilWand(L, x, y, s) {
+  var g = mfx(L, "g", {});
+  mfx(g, "line", {
+    x1: x,
+    y1: y,
+    x2: x + 14 * s,
+    y2: y - 10 * s,
+    stroke: "#111",
+    "stroke-width": 1.8 * s,
+    "stroke-linecap": "round",
+  });
+  mfx(g, "line", {
+    x1: x,
+    y1: y,
+    x2: x + 2.6 * s,
+    y2: y - 1.9 * s,
+    stroke: "#fff",
+    "stroke-width": 1.9 * s,
+    "stroke-linecap": "round",
+  });
+  g.style.transformBox = "view-box";
+  g.style.transformOrigin = (x + 14 * s).toFixed(1) + "px " + (y - 10 * s).toFixed(1) + "px";
+  return g;
+}
+/* a top hat appears and a wand taps it twice; returns the time of the last tap */
+function ilHat(L, x, y, dl, s, dur) {
+  s = s || 1;
+  dl = dl || 0;
+  dur = dur || 2400;
+  var h = ilHatP(L, x, y, s);
+  h.style.transformBox = "fill-box";
+  h.style.transformOrigin = "50% 100%";
+  sAn(
+    h,
+    [
+      { transform: "scaleY(0)", opacity: 0 },
+      { transform: "scaleY(1.1)", opacity: 1, offset: 0.1 },
+      { transform: "scaleY(1)", opacity: 1, offset: 0.16 },
+      { transform: "scaleY(1)", opacity: 1, offset: 0.85 },
+      { transform: "scaleY(0)", opacity: 0 },
+    ],
+    { duration: dur, delay: dl, easing: "ease-out" },
+  );
+  sRm(h, dl + dur + 50);
+  var w = ilWand(L, x + 3 * s, y - 13 * s, s);
+  sAn(
+    w,
+    [
+      { transform: "rotate(-30deg)", opacity: 0 },
+      { transform: "rotate(-30deg)", opacity: 1, offset: 0.12 },
+      { transform: "rotate(8deg)", offset: 0.2 },
+      { transform: "rotate(-20deg)", offset: 0.27 },
+      { transform: "rotate(8deg)", offset: 0.34 },
+      { transform: "rotate(-24deg)", opacity: 1, offset: 0.45 },
+      { transform: "rotate(-24deg)", opacity: 0, offset: 0.55 },
+      { opacity: 0 },
+    ],
+    { duration: dur, delay: dl, easing: "ease-in-out" },
+  );
+  sRm(w, dl + dur + 50);
+  [0.2, 0.34].forEach(function (t) {
+    for (var i = 0; i < 4; i++)
+      sTwinkle(
+        L,
+        x + 3 * s + rnd(-6, 6) * s,
+        y - 13 * s + rnd(-6, 4) * s,
+        2 * s,
+        dl + t * dur + i * 40,
+        pk(["#fff", ILV, "#ffe9a8"]),
+      );
+  });
+  return dl + 0.34 * dur;
+}
+function ilGhost(L, x, y, ic, dl, s, dx, dy) {
+  s = s || 1;
+  var g = mfx(L, "g", {});
+  mfx(g, "circle", {
+    cx: x,
+    cy: y,
+    r: 7 * s,
+    fill: "#17130b",
+    stroke: ILV,
+    "stroke-width": 1.2 * s,
+    "stroke-dasharray": "2 1.2",
+  });
+  mfx(
+    g,
+    "text",
+    { x: x, y: y + 2.8 * s, "text-anchor": "middle", style: "font-size:" + (8 * s).toFixed(1) + "px" },
+    ic || "👻",
+  );
+  g.style.transformBox = "fill-box";
+  g.style.transformOrigin = "center";
+  sAn(
+    g,
+    [
+      { transform: "translate(0,0) scale(.2)", opacity: 0 },
+      {
+        transform:
+          "translate(" + ((dx || 0) * 0.6).toFixed(1) + "px," + ((dy || 0) * 0.6).toFixed(1) + "px) scale(1.1)",
+        opacity: 0.85,
+        offset: 0.3,
+      },
+      { transform: "translate(" + (dx || 0) + "px," + (dy || 0) + "px) scale(1)", opacity: 0.75, offset: 0.8 },
+      { transform: "translate(" + (dx || 0) + "px," + (dy || 0) + "px) scale(1)", opacity: 0 },
+    ],
+    { duration: 2000, delay: dl || 0, easing: "ease-out" },
+  );
+  sRm(g, (dl || 0) + 2100);
+  return g;
+}
+function ilCardP(L, x, y, s, suit) {
+  var g = mfx(L, "g", {});
+  mfx(g, "rect", {
+    x: x - 3.6 * s,
+    y: y - 5 * s,
+    width: 7.2 * s,
+    height: 10 * s,
+    rx: 1 * s,
+    fill: "#faf7f0",
+    stroke: "#2a2a30",
+    "stroke-width": 0.4 * s,
+  });
+  mfx(
+    g,
+    "text",
+    {
+      x: x,
+      y: y + 2.2 * s,
+      "text-anchor": "middle",
+      style: "font-size:" + (6 * s).toFixed(1) + "px;fill:" + (suit === "♥" || suit === "♦" ? ILR : "#111"),
+    },
+    suit,
+  );
+  return g;
+}
+function ilFan(L, x, y, dl, s) {
+  s = s || 1;
+  dl = dl || 0;
+  ["♠", "♥", "♣", "♦", "♥"].forEach(function (su, i) {
+    var c = ilCardP(L, x, y, s, su),
+      a = (i - 2) * 22;
+    c.style.transformBox = "view-box";
+    c.style.transformOrigin = x + "px " + (y + 8 * s) + "px";
+    sAn(
+      c,
+      [
+        { transform: "rotate(0) scale(.3)", opacity: 0 },
+        { transform: "rotate(" + a + "deg) scale(1)", opacity: 1, offset: 0.25, easing: "ease-out" },
+        { transform: "rotate(" + a + "deg) scale(1)", opacity: 1, offset: 0.7 },
+        { transform: "rotate(" + (a + 180) + "deg) scale(.4)", opacity: 0 },
+      ],
+      { duration: 2200, delay: dl + i * 60, easing: "ease-in-out" },
+    );
+    sRm(c, dl + 2400);
+  });
+}
+function ilMirrorP(L, x, y, dl, s) {
+  s = s || 1;
+  dl = dl || 0;
+  var g = mfx(L, "g", {});
+  mfx(g, "ellipse", {
+    cx: x,
+    cy: y - 10 * s,
+    rx: 7 * s,
+    ry: 10 * s,
+    fill: "#cfd6e4",
+    stroke: "#b8952a",
+    "stroke-width": 1.6 * s,
+  });
+  mfx(g, "ellipse", { cx: x, cy: y - 10 * s, rx: 5.4 * s, ry: 8.4 * s, fill: "#8d9bb5" });
+  var sh = mfx(g, "line", {
+    x1: x - 4 * s,
+    y1: y - 14 * s,
+    x2: x + 1 * s,
+    y2: y - 19 * s,
+    stroke: "#fff",
+    "stroke-width": 1.2 * s,
+    "stroke-linecap": "round",
+    "stroke-opacity": 0.9,
+  });
+  g.style.transformBox = "fill-box";
+  g.style.transformOrigin = "50% 100%";
+  sAn(
+    g,
+    [
+      { transform: "scaleY(0)", opacity: 0 },
+      { transform: "scaleY(1)", opacity: 1, offset: 0.15 },
+      { transform: "scaleY(1)", opacity: 1, offset: 0.85 },
+      { opacity: 0 },
+    ],
+    { duration: 2600, delay: dl, easing: "ease-out" },
+  );
+  sAn(
+    sh,
+    [
+      { transform: "translateX(-3px)", opacity: 0 },
+      { transform: "translateX(-3px)", opacity: 0, offset: 0.3 },
+      { transform: "translateX(6px)", opacity: 1, offset: 0.5 },
+      { transform: "translateX(10px)", opacity: 0, offset: 0.7 },
+      { opacity: 0 },
+    ],
+    { duration: 2600, delay: dl },
+  );
+  sRm(g, dl + 2700);
+  return g;
+}
+function ilEmo(L, x, y, e, dl, s, dur) {
+  var t = mfx(
+    L,
+    "text",
+    { x: x, y: y, "text-anchor": "middle", style: "font-size:" + (12 * (s || 1)).toFixed(1) + "px" },
+    e,
+  );
+  sAn(
+    t,
+    [
+      { transform: "scale(.2)", opacity: 0 },
+      { transform: "scale(1.25)", opacity: 1, offset: 0.25 },
+      { transform: "scale(1)", opacity: 1, offset: 0.75 },
+      { transform: "scale(1) translateY(-6px)", opacity: 0 },
+    ],
+    { duration: dur || 1800, delay: dl || 0, easing: "ease-out" },
+  );
+  sRm(t, (dl || 0) + (dur || 1800) + 60);
+  return t;
+}
+function ilIconAt(n, k) {
+  var u = G.units.filter(function (x) {
+    return x.at === n && x.owner === k && !x.dead;
+  })[0];
+  return u ? icon(u) : "⚔️";
+}
+function ilSmokeScreen() {
+  try {
+    /* the smoke covers the map area only, not the whole window */
+    var mw = document.querySelector(".mapwrap"),
+      sv = document.getElementById("map"),
+      mr = mw && mw.getBoundingClientRect(),
+      sr = sv && sv.getBoundingClientRect(),
+      W = sr ? Math.round(sr.width) : 0,
+      H = sr ? Math.round(sr.height) : 0;
+    if (!W || !H) return;
+    var old = document.getElementById("ilsm");
+    if (old) old.remove();
+    var ov = document.createElement("div");
+    ov.id = "ilsm";
+    /* exactly over the map picture: the hand tab underneath stays clear */
+    ov.style.cssText =
+      "position:absolute;z-index:60;pointer-events:none;overflow:hidden;left:" +
+      Math.round(sr.left - mr.left) +
+      "px;top:" +
+      Math.round(sr.top - mr.top) +
+      "px;width:" +
+      W +
+      "px;height:" +
+      H +
+      "px";
+    mw.appendChild(ov);
+    var dpr = 0.5,
+      cv = document.createElement("canvas");
+    cv.width = W * dpr;
+    cv.height = H * dpr;
+    cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
+    ov.appendChild(cv);
+    var cx = cv.getContext && cv.getContext("2d");
+    if (!cx) {
+      ov.remove();
+      return;
+    }
+    cx.scale(dpr, dpr);
+    var ox = W / 2,
+      oy = H * 0.55,
+      D = Math.hypot(W, H),
+      P = [],
+      cols = [
+        [214, 206, 228],
+        [168, 152, 196],
+        [120, 104, 150],
+        [236, 232, 244],
+        [92, 78, 118],
+      ];
+    for (var i = 0; i < 110; i++) {
+      var a = Math.random() * Math.PI * 2,
+        sp = (0.25 + Math.random() * 0.9) * D * 0.0009,
+        c = cols[i % cols.length];
+      P.push({
+        x: ox + (Math.random() - 0.5) * 40,
+        y: oy + (Math.random() - 0.5) * 40,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 0.03,
+        r: 14 + Math.random() * 30,
+        g: (0.12 + Math.random() * 0.2) * D * 0.0006,
+        c: c,
+        a: 0.28 + Math.random() * 0.3,
+        d: Math.random() * 260,
+        s: Math.random() * 6,
+      });
+    }
+    var t0 = performance.now(),
+      T_SH = 1650,
+      done = false;
+    function draw(now) {
+      if (done || !ov.isConnected) return;
+      var t = now - t0;
+      cx.clearRect(0, 0, W, H);
+      var base = Math.min(1, Math.max(0, (t - 250) / 700));
+      if (base > 0) {
+        var bg = cx.createRadialGradient(ox, oy, 0, ox, oy, D * 0.75);
+        bg.addColorStop(0, "rgba(150,136,178," + 0.92 * base + ")");
+        bg.addColorStop(1, "rgba(52,42,70," + 0.95 * base + ")");
+        cx.fillStyle = bg;
+        cx.fillRect(0, 0, W, H);
+      }
+      P.forEach(function (p) {
+        var lt = t - p.d;
+        if (lt < 0) return;
+        var e = Math.min(lt, 1300),
+          k = 1 - Math.exp(-e / 420);
+        var x = p.x + p.vx * 420 * k * (1 + e / 900) + Math.sin((t + p.s * 300) / 500) * 6,
+          y = p.y + p.vy * 420 * k * (1 + e / 900),
+          r = p.r + p.g * e * 1.6,
+          al = p.a * Math.min(1, lt / 120);
+        var g = cx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, "rgba(" + p.c + "," + al + ")");
+        g.addColorStop(0.55, "rgba(" + p.c + "," + al * 0.55 + ")");
+        g.addColorStop(1, "rgba(" + p.c + ",0)");
+        cx.fillStyle = g;
+        cx.beginPath();
+        cx.arc(x, y, r, 0, 7);
+        cx.fill();
+      });
+      if (t < 180) {
+        cx.fillStyle = "rgba(255,250,255," + 0.5 * (1 - t / 180) + ")";
+        cx.fillRect(0, 0, W, H);
+      }
+      if (t < T_SH) requestAnimationFrame(draw);
+      else {
+        done = true;
+        shatter();
+      }
+    }
+    requestAnimationFrame(draw);
+    /* cracks just before the shatter */
+    var ix = W * (0.42 + Math.random() * 0.16),
+      iy = H * (0.4 + Math.random() * 0.2),
+      NS = "http://www.w3.org/2000/svg";
+    setTimeout(function () {
+      if (!ov.isConnected) return;
+      var sv = document.createElementNS(NS, "svg");
+      sv.setAttribute("width", W);
+      sv.setAttribute("height", H);
+      sv.style.cssText = "position:absolute;inset:0;z-index:2";
+      ov.appendChild(sv);
+      ov._cr = sv;
+      for (var j = 0; j < 16; j++) {
+        var a = (j / 16) * Math.PI * 2 + (Math.random() - 0.5) * 0.3,
+          x = ix,
+          y = iy,
+          d = "M" + x + " " + y,
+          L = D * (0.25 + Math.random() * 0.5),
+          st = 6 + Math.floor(Math.random() * 4);
+        for (var q = 0; q < st; q++) {
+          a += (Math.random() - 0.5) * 0.5;
+          x += (Math.cos(a) * L) / st;
+          y += (Math.sin(a) * L) / st;
+          d += " L" + x.toFixed(1) + " " + y.toFixed(1);
+        }
+        var pa = document.createElementNS(NS, "path");
+        pa.setAttribute("d", d);
+        pa.setAttribute("fill", "none");
+        pa.setAttribute("stroke", "rgba(255,255,255,.95)");
+        pa.setAttribute("stroke-width", j % 3 ? 1.2 : 2.2);
+        pa.setAttribute("stroke-linecap", "round");
+        pa.style.filter = "drop-shadow(0 0 3px rgba(220,210,255,.9))";
+        sv.appendChild(pa);
+        var ln = pa.getTotalLength ? pa.getTotalLength() : 800;
+        pa.style.strokeDasharray = ln;
+        pa.style.strokeDashoffset = ln;
+        pa.animate([{ strokeDashoffset: ln }, { strokeDashoffset: 0 }], {
+          duration: 260 + Math.random() * 120,
+          delay: j * 8,
+          easing: "cubic-bezier(.2,.8,.3,1)",
+          fill: "forwards",
+        });
+      }
+      for (var m = 1; m <= 2; m++) {
+        var c = document.createElementNS(NS, "circle");
+        c.setAttribute("cx", ix);
+        c.setAttribute("cy", iy);
+        c.setAttribute("r", m * D * 0.07);
+        c.setAttribute("fill", "none");
+        c.setAttribute("stroke", "rgba(255,255,255,.7)");
+        c.setAttribute("stroke-width", 1);
+        c.setAttribute("stroke-dasharray", "14 9 4 12");
+        c.style.opacity = 0;
+        c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: 120 + m * 60, fill: "forwards" });
+        sv.appendChild(c);
+      }
+      var fl = document.createElement("div");
+      fl.style.cssText =
+        "position:absolute;inset:0;z-index:3;background:radial-gradient(circle at " +
+        ix +
+        "px " +
+        iy +
+        "px,rgba(255,255,255,.9),rgba(255,255,255,0) 40%)";
+      ov.appendChild(fl);
+      fl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" });
+    }, T_SH - 420);
+    function shatter() {
+      if (!ov.isConnected) return;
+      var A = 11 + Math.floor(Math.random() * 3),
+        angs = [],
+        rings = [0, D * 0.08, D * 0.22, D * 0.42, D * 1.1];
+      for (var i = 0; i < A; i++) angs.push(((i + (Math.random() - 0.5) * 0.6) / A) * Math.PI * 2);
+      var R = angs.map(function () {
+        return rings.map(function (r, ri) {
+          return ri && ri < rings.length - 1 ? r * (0.75 + Math.random() * 0.5) : r;
+        });
+      });
+      function pt(ai, ri) {
+        var a = angs[ai % A],
+          r = R[ai % A][ri];
+        return [ix + Math.cos(a) * r, iy + Math.sin(a) * r];
+      }
+      for (var ai = 0; ai < A; ai++)
+        for (var ri = 0; ri < rings.length - 1; ri++) {
+          var ps =
+            ri === 0
+              ? [pt(ai, 0), pt(ai, 1), pt(ai + 1, 1)]
+              : [pt(ai, ri), pt(ai, ri + 1), pt(ai + 1, ri + 1), pt(ai + 1, ri)];
+          var mx = 0,
+            my = 0;
+          ps.forEach(function (p) {
+            mx += p[0];
+            my += p[1];
+          });
+          mx /= ps.length;
+          my /= ps.length;
+          var bx0 = Math.max(
+              0,
+              Math.floor(
+                Math.min.apply(
+                  0,
+                  ps.map(function (p) {
+                    return p[0];
+                  }),
+                ),
+              ),
+            ),
+            by0 = Math.max(
+              0,
+              Math.floor(
+                Math.min.apply(
+                  0,
+                  ps.map(function (p) {
+                    return p[1];
+                  }),
+                ),
+              ),
+            ),
+            bx1 = Math.min(
+              W,
+              Math.ceil(
+                Math.max.apply(
+                  0,
+                  ps.map(function (p) {
+                    return p[0];
+                  }),
+                ),
+              ),
+            ),
+            by1 = Math.min(
+              H,
+              Math.ceil(
+                Math.max.apply(
+                  0,
+                  ps.map(function (p) {
+                    return p[1];
+                  }),
+                ),
+              ),
+            );
+          var bw = bx1 - bx0,
+            bh = by1 - by0;
+          if (bw < 2 || bh < 2) continue;
+          var wr = document.createElement("div");
+          wr.style.cssText =
+            "position:absolute;left:" +
+            bx0 +
+            "px;top:" +
+            by0 +
+            "px;width:" +
+            bw +
+            "px;height:" +
+            bh +
+            "px;z-index:1;will-change:transform,opacity";
+          var sh = document.createElement("div");
+          sh.style.cssText =
+            "position:absolute;inset:0;clip-path:polygon(" +
+            ps
+              .map(function (p) {
+                return (p[0] - bx0).toFixed(1) + "px " + (p[1] - by0).toFixed(1) + "px";
+              })
+              .join(",") +
+            ")";
+          var c2 = document.createElement("canvas");
+          c2.width = Math.round(bw * dpr);
+          c2.height = Math.round(bh * dpr);
+          c2.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
+          var x2 = c2.getContext("2d");
+          if (x2) {
+            x2.drawImage(cv, bx0 * dpr, by0 * dpr, c2.width, c2.height, 0, 0, c2.width, c2.height);
+            x2.beginPath();
+            ps.forEach(function (q, qi) {
+              x2[qi ? "lineTo" : "moveTo"]((q[0] - bx0) * dpr, (q[1] - by0) * dpr);
+            });
+            x2.closePath();
+            x2.strokeStyle = "rgba(255,255,255,.95)";
+            x2.lineWidth = 1.6;
+            x2.stroke();
+          }
+          sh.appendChild(c2);
+          var gl = document.createElement("i");
+          var ga = Math.floor(Math.random() * 360);
+          gl.style.cssText =
+            "position:absolute;inset:0;background:linear-gradient(" +
+            ga +
+            "deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.35) 48%,rgba(255,255,255,0) 60%)";
+          sh.appendChild(gl);
+          wr.appendChild(sh);
+          ov.appendChild(wr);
+          var dx = mx - ix,
+            dy = my - iy,
+            dd = Math.hypot(dx, dy) || 1,
+            push = (60 + Math.random() * 120) * (ri === 0 ? 1.6 : 1),
+            rot = (Math.random() - 0.5) * (ri === 0 ? 120 : 70),
+            fall = H * (0.5 + Math.random() * 0.6),
+            dl = ri * 45 + Math.random() * 60,
+            du = 900 + Math.random() * 500;
+          wr.style.transformOrigin = mx - bx0 + "px " + (my - by0) + "px";
+          wr.animate(
+            [
+              { transform: "none", opacity: 1 },
+              {
+                transform:
+                  "translate(" +
+                  (dx / dd) * push * 0.35 +
+                  "px," +
+                  (dy / dd) * push * 0.35 +
+                  "px) rotate(" +
+                  rot * 0.15 +
+                  "deg)",
+                opacity: 1,
+                offset: 0.12,
+              },
+              {
+                transform:
+                  "translate(" +
+                  (dx / dd) * push +
+                  "px," +
+                  ((dy / dd) * push + fall) +
+                  "px) rotate(" +
+                  rot +
+                  "deg) scale(.85)",
+                opacity: 0,
+              },
+            ],
+            { duration: du, delay: dl, easing: "cubic-bezier(.35,0,.8,.6)", fill: "forwards" },
+          );
+        }
+      cv.remove();
+      if (ov._cr) ov._cr.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" });
+      setTimeout(function () {
+        ov.remove();
+      }, 1800);
+    }
+    setTimeout(function () {
+      if (ov.isConnected) ov.remove();
+    }, 6000);
+  } catch (e) {
+    var o = document.getElementById("ilsm");
+    if (o) o.remove();
+  }
+}
+function illusionSpecial(fx) {
+  var cid = fx && fx.cid;
+  if (!cid || cid.indexOf("illusion-") !== 0 || !G) return;
+  var L = pfxTop() || polLayer();
+  if (!L) return;
+  var q = fx.q || {},
+    x = fx.x || {},
+    me = sHome(fx.k);
+  function each(list, fn) {
+    (list || []).forEach(function (n, i) {
+      var p = sP(n);
+      if (p) fn(p, i, n);
+    });
+  }
+  if (cid === "illusion-encore") {
+    var c0 = (fx.at || [])[0],
+      p0 = sP(c0) || me;
+    if (p0) {
+      var sp = mfx(L, "path", {
+        d:
+          "M" +
+          (p0[0] - 6) +
+          " " +
+          (p0[1] - 60) +
+          " L" +
+          (p0[0] + 6) +
+          " " +
+          (p0[1] - 60) +
+          " L" +
+          (p0[0] + 22) +
+          " " +
+          (p0[1] + 8) +
+          " L" +
+          (p0[0] - 22) +
+          " " +
+          (p0[1] + 8) +
+          " Z",
+        fill: "#fff6c8",
+        "fill-opacity": 0.22,
+      });
+      sAn(sp, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], {
+        duration: 2600,
+      });
+      sRm(sp, 2700);
+      var t = mfx(
+        L,
+        "text",
+        {
+          x: p0[0],
+          y: p0[1] - 26,
+          "text-anchor": "middle",
+          style: "font:italic 800 11px Georgia,serif;fill:#ffe9a8;stroke:#1a1205;stroke-width:2.5px;paint-order:stroke",
+        },
+        "Encore!",
+      );
+      sAn(
+        t,
+        [
+          { transform: "scale(.3)", opacity: 0 },
+          { transform: "scale(1.2)", opacity: 1, offset: 0.25 },
+          { transform: "scale(1)", opacity: 1, offset: 0.8 },
+          { opacity: 0 },
+        ],
+        { duration: 1800 },
+      );
+      sRm(t, 1900);
+    }
+    if (x.as && x.as !== "illusion-stunt-double" && x.as !== "illusion-sleight-of-hand") {
+      var f2 = Object.assign({}, fx, { cid: x.as });
+      setTimeout(function () {
+        try {
+          illusionSpecial(f2);
+        } catch (e) {}
+      }, 500);
+    }
+    return;
+  }
+  if (cid === "illusion-stunt-double")
+    each(fx.at, function (p) {
+      ilPuff(L, p[0], p[1], 0, 1.2);
+      ilEmo(L, p[0], p[1] - 18, "🎭", 200, 1.2);
+    });
+  if (cid === "illusion-doppelgangers")
+    each(fx.at, function (p, i, n) {
+      var ic = ilIconAt(n, fx.k),
+        tt = ilHat(L, p[0], p[1] + 10, 0, 1.1);
+      [-1, 1].forEach(function (sd, j) {
+        setTimeout(
+          function () {
+            ilPuff(L, p[0] + sd * 16, p[1], 0, 0.8);
+            ilGhost(L, p[0], p[1], ic, 0, 1.2, sd * 16, -2);
+          },
+          tt + 100 + j * 150,
+        );
+      });
+    });
+  if (cid === "illusion-glamor" && me) {
+    ilMirrorP(L, me[0] - 10, me[1] + 4, 0, 1.2);
+    ilEmo(L, me[0] + 10, me[1] - 14, "🎭", 400, 1.2, 2200);
+    for (var i = 0; i < 6; i++)
+      sTwinkle(L, me[0] + rnd(-18, 18), me[1] + rnd(-24, 4), 2.2, 300 + i * 150, pk(["#fff", ILV, "#ffe9a8"]));
+  }
+  if ((cid === "illusion-parlour-game" || cid === "illusion-pick-a-card" || cid === "illusion-mind-reader") && me) {
+    ctrFx(
+      me[0],
+      me[1] - 10,
+      function (L2) {
+        if (cid === "illusion-pick-a-card") ilFan(L2, me[0], me[1] - 10, 0, 2.2);
+        else if (cid === "illusion-mind-reader") {
+          ilEmo(L2, me[0], me[1] - 4, "🔮", 0, 2.6, 2600);
+          for (var j = 0; j < 5; j++)
+            ilEmo(
+              L2,
+              me[0] + Math.cos(j * 1.256) * 22,
+              me[1] - 12 + Math.sin(j * 1.256) * 14,
+              "❓",
+              300 + j * 180,
+              1,
+              1400,
+            );
+        } else {
+          var hs = ["✊", "✋", "✌️"];
+          hs.forEach(function (h, j) {
+            [0, 1].forEach(function (r) {
+              ilEmo(L2, me[0] + (r ? 18 : -18), me[1] - 6, h, j * 450 + r * 60, 2, 500);
+            });
+          });
+          ilEmo(L2, me[0], me[1] - 6, "⚡", 1400, 1.6, 900);
+        }
+      },
+      2800,
+      60,
+    );
+  }
+  if (cid === "illusion-levitation")
+    each(fx.at, function (p, i, n) {
+      var ic = ilIconAt(n, fx.k);
+      ilHat(L, p[0] + 14, p[1] + 10, 0, 0.8, 2000);
+      ilGhost(L, p[0], p[1] + 4, ic, 300, 1.1, 0, -16);
+      for (var j = 0; j < 6; j++) sTwinkle(L, p[0] + rnd(-12, 12), p[1] + rnd(0, 10), 2, 400 + j * 120, ILV);
+    });
+  if (cid === "illusion-banish")
+    each(fx.at, function (p, i, n) {
+      var tt = ilHat(L, p[0], p[1] + 10, 0, 1.3, 2400);
+      ilGhost(L, p[0], p[1] - 12, ilIconAt(n, (fx.x && fx.x.q) || fx.k) === "⚔️" ? "🎩" : ilIconAt(n, (fx.x && fx.x.q) || fx.k), 0, 1, 0, 18);
+      setTimeout(function () {
+        ilPuff(L, p[0], p[1] + 2, 0, 1.4);
+      }, tt + 80);
+    });
+  if (cid === "illusion-misdirection")
+    each(fx.at, function (p) {
+      ilFan(L, p[0], p[1] - 6, 0, 1.3);
+      for (var j = 0; j < 4; j++) ilEmo(L, p[0] + rnd(-18, 18), p[1] + rnd(-20, 6), "❓", 200 + j * 200, 1, 1400);
+    });
+  if (cid === "illusion-masquerade" || cid === "illusion-polymorph")
+    each(fx.at, function (p) {
+      var w = ilWand(L, p[0] + 8, p[1] - 14, 1.2);
+      sAn(
+        w,
+        [
+          { transform: "rotate(-30deg)", opacity: 0 },
+          { transform: "rotate(-30deg)", opacity: 1, offset: 0.2 },
+          { transform: "rotate(10deg)", opacity: 1, offset: 0.4 },
+          { opacity: 0 },
+        ],
+        { duration: 1200 },
+      );
+      sRm(w, 1300);
+      setTimeout(function () {
+        ilPuff(L, p[0], p[1], 0, 1.3);
+        ilEmo(L, p[0], p[1] - 16, cid === "illusion-polymorph" ? "🐑" : "🎭", 250, 1.3);
+      }, 420);
+    });
+  if (cid === "illusion-smoke-and-mirrors") ilSmokeScreen();
+  if (cid === "illusion-smoke-and-mirrors")
+    each(fx.at, function (p, i) {
+      if (i < 8) {
+        ilPuff(L, p[0], p[1], i * 150, 1.1);
+        ilMirrorP(L, p[0] + 12, p[1] + 6, i * 150 + 200, 0.7);
+      }
+    });
+  if (cid === "illusion-hall-of-mirrors")
+    each(x.sp || fx.at, function (p, i) {
+      ilMirrorP(L, p[0], p[1] + 8, i * 200, 1.3);
+      ilPuff(L, p[0], p[1], 600 + i * 200, 1);
+    });
+}
+
+function glitchBurst(L, x, y, dl) {
+  var g = mfx(L, "g", {});
+  var cols = ["rgba(255,0,200,.9)", "rgba(0,255,255,.9)", "rgba(255,255,255,.9)"];
+  for (var i = 0; i < 14; i++) {
+    var w = rnd(24, 60),
+      h = rnd(3, 8),
+      r = mfx(g, "rect", { x: x - w / 2 + rnd(-16, 16), y: y + rnd(-22, 16), width: w, height: h, fill: cols[i % 3] });
+    if (r.animate)
+      r.animate(
+        stepK([
+          { opacity: 0, transform: "translateX(0)" },
+          { opacity: 1, transform: "translateX(" + rnd(-8, 8) + "px)", offset: 0.2 },
+          { opacity: 0, offset: 0.35 },
+          { opacity: 1, transform: "translateX(" + rnd(-10, 10) + "px)", offset: 0.55 },
+          { opacity: 0.2, offset: 0.75 },
+          { opacity: 0, transform: "translateX(0)" },
+        ]),
+        { duration: 900, delay: (dl || 0) + i * 25, easing: "linear", fill: "both" },
+      );
+  }
+  setTimeout(
+    function () {
+      g.remove();
+    },
+    1300 + (dl || 0),
+  );
+}
+
+function eyeFx(L, x, y, dl, col) {
+  var g = mfx(L, "g", {}),
+    c = col || "#f5d77a";
+  var lidT = mfx(g, "path", {
+      d: "M" + (x - 14) + " " + y + " Q" + x + " " + (y - 12) + " " + (x + 14) + " " + y,
+      fill: "none",
+      stroke: c,
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+    }),
+    lidB = mfx(g, "path", {
+      d: "M" + (x - 14) + " " + y + " Q" + x + " " + (y + 12) + " " + (x + 14) + " " + y,
+      fill: "none",
+      stroke: c,
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+    });
+  var white = mfx(g, "ellipse", { cx: x, cy: y, rx: 13, ry: 7, fill: "#fff8e6" }),
+    iris = mfx(g, "circle", { cx: x, cy: y, r: 5, fill: c }),
+    pup = mfx(g, "circle", { cx: x, cy: y, r: 2.4, fill: "#120c05" });
+  g.insertBefore(white, lidT);
+  g.insertBefore(iris, lidT);
+  g.insertBefore(pup, lidT);
+  var lashes = [];
+  for (var i = -2; i <= 2; i++) {
+    lashes.push(
+      mfx(g, "path", {
+        d: "M" + (x + i * 5) + " " + (y - (i === 0 ? 7 : 6)) + " l" + i * 1.5 + " -5",
+        stroke: c,
+        "stroke-width": 1.4,
+        "stroke-linecap": "round",
+      }),
+    );
+  }
+  [white, iris, pup].forEach(function (e) {
+    e.style.transformBox = "fill-box";
+    e.style.transformOrigin = "center";
+    e.animate &&
+      e.animate(
+        [
+          { transform: "scaleY(.05)" },
+          { transform: "scaleY(.05)", offset: 0.28 },
+          { transform: "scaleY(1.25)", offset: 0.33 },
+          { transform: "scaleY(1)", offset: 0.38 },
+          { transform: "scaleY(1)", offset: 0.86 },
+          { transform: "scaleY(.05)", offset: 0.92 },
+          { transform: "scaleY(.05)" },
+        ],
+        { duration: 2600, delay: dl, fill: "both" },
+      );
+  });
+  lidT.animate &&
+    lidT.animate(
+      [
+        { d: 'path("M' + (x - 14) + " " + y + " Q" + x + " " + y + " " + (x + 14) + " " + y + '")' },
+        { d: 'path("M' + (x - 14) + " " + y + " Q" + x + " " + y + " " + (x + 14) + " " + y + '")', offset: 0.28 },
+        {
+          d: 'path("M' + (x - 14) + " " + y + " Q" + x + " " + (y - 16) + " " + (x + 14) + " " + y + '")',
+          offset: 0.33,
+        },
+        {
+          d: 'path("M' + (x - 14) + " " + y + " Q" + x + " " + (y - 12) + " " + (x + 14) + " " + y + '")',
+          offset: 0.38,
+        },
+        {
+          d: 'path("M' + (x - 14) + " " + y + " Q" + x + " " + (y - 12) + " " + (x + 14) + " " + y + '")',
+          offset: 0.86,
+        },
+        { d: 'path("M' + (x - 14) + " " + y + " Q" + x + " " + y + " " + (x + 14) + " " + y + '")', offset: 0.92 },
+        { d: 'path("M' + (x - 14) + " " + y + " Q" + x + " " + y + " " + (x + 14) + " " + y + '")' },
+      ],
+      { duration: 2600, delay: dl, fill: "both" },
+    );
+  lashes.forEach(function (e) {
+    e.animate &&
+      e.animate(
+        [
+          { opacity: 0 },
+          { opacity: 0, offset: 0.3 },
+          { opacity: 1, offset: 0.34 },
+          { opacity: 1, offset: 0.86 },
+          { opacity: 0, offset: 0.9 },
+          { opacity: 0 },
+        ],
+        { duration: 2600, delay: dl, fill: "both" },
+      );
+  });
+  iris.animate &&
+    setTimeout(function () {
+      try {
+        iris.animate(
+          [
+            { transform: "translateX(0)" },
+            { transform: "translateX(-3px)", offset: 0.3 },
+            { transform: "translateX(3px)", offset: 0.7 },
+            { transform: "translateX(0)" },
+          ],
+          { duration: 900, composite: "add" },
+        );
+        pup.animate(
+          [
+            { transform: "translateX(0)" },
+            { transform: "translateX(-3px)", offset: 0.3 },
+            { transform: "translateX(3px)", offset: 0.7 },
+            { transform: "translateX(0)" },
+          ],
+          { duration: 900, composite: "add" },
+        );
+      } catch (e) {}
+    }, dl + 1100);
+  var gl = mfx(g, "ellipse", {
+    cx: x,
+    cy: y,
+    rx: 22,
+    ry: 13,
+    fill: "none",
+    stroke: c,
+    "stroke-width": 1,
+    "stroke-opacity": 0.6,
+  });
+  gl.animate &&
+    gl.animate(
+      [
+        { opacity: 0, transform: "scale(.6)" },
+        { opacity: 0, transform: "scale(.6)", offset: 0.3 },
+        { opacity: 1, transform: "scale(1)", offset: 0.36 },
+        { opacity: 0, transform: "scale(1.6)", offset: 0.55 },
+        { opacity: 0 },
+      ],
+      { duration: 2600, delay: dl, fill: "both" },
+    );
+  g.animate &&
+    g.animate(
+      [
+        { transform: "translateY(6px)", opacity: 0 },
+        { transform: "translateY(0)", opacity: 1, offset: 0.12 },
+        { opacity: 1, offset: 0.9 },
+        { opacity: 0 },
+      ],
+      { duration: 2600, delay: dl, fill: "both" },
+    );
+  setTimeout(function () {
+    g.remove();
+  }, dl + 2700);
+}
+
+function flipNum(L, x, y, dl) {
+  var t = mfx(
+    L,
+    "text",
+    {
+      x: x,
+      y: y,
+      "text-anchor": "middle",
+      style:
+        "font:800 " +
+        rnd(8, 12).toFixed(0) +
+        "px Cinzel,Georgia,serif;fill:#fff;paint-order:stroke;stroke:#141820;stroke-width:2px;filter:drop-shadow(1px 0 0 rgba(255,0,200,.9)) drop-shadow(-1px 0 0 rgba(0,255,255,.9))",
+    },
+    String(1 + Math.floor(Math.random() * 20)),
+  );
+  t.animate &&
+    t.animate(
+      [
+        { transform: "translateY(4px)", opacity: 0 },
+        { transform: "translateY(-4px)", opacity: 1, offset: 0.25 },
+        { transform: "translateY(-22px)", opacity: 0 },
+      ],
+      { duration: 1800, delay: dl || 0, easing: "ease-out", fill: "both" },
+    );
+  var iv = setInterval(function () {
+    t.textContent = String(1 + Math.floor(Math.random() * 20));
+  }, 70);
+  setTimeout(
+    function () {
+      clearInterval(iv);
+      t.remove();
+    },
+    (dl || 0) + 1900,
+  );
+}
+
+function rerollFx(L, me, far, col) {
+  var s = far || 1,
+    c = col || "#f2f2f2",
+    gs = [];
+  for (var i = 0; i < 4; i++) {
+    (function (i) {
+      var a = -Math.PI / 2 + (i - 1.5) * 0.75,
+        to = [me[0] + Math.cos(a) * 56 * s, me[1] + Math.sin(a) * 40 * s - 6],
+        g = mfx(L, "g", {}),
+        cd = cardG(g, me[0], me[1], c);
+      try {
+        cd.firstChild.setAttribute("fill", "#161a22");
+      } catch (e) {}
+      g.style.transformBox = "fill-box";
+      g.style.transformOrigin = "center";
+      gs.push(g);
+      var dx = to[0] - me[0],
+        dy = to[1] - me[1],
+        rot = (i - 1.5) * 40;
+      g.animate &&
+        g.animate(
+          [
+            { transform: "translate(0,0) rotate(0) scale(.4)", opacity: 0 },
+            {
+              transform:
+                "translate(" +
+                (dx * 0.6).toFixed(1) +
+                "px," +
+                (dy * 0.6).toFixed(1) +
+                "px) rotate(" +
+                rot * 0.7 +
+                "deg) scale(1.1)",
+              opacity: 1,
+              offset: 0.12,
+            },
+            {
+              transform:
+                "translate(" +
+                (dx * 0.9).toFixed(1) +
+                "px," +
+                (dy * 0.9).toFixed(1) +
+                "px) rotate(" +
+                rot * 0.95 +
+                "deg) scale(1.15)",
+              opacity: 1,
+              offset: 0.25,
+            },
+            {
+              transform:
+                "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) rotate(" + rot + "deg) scale(1.15)",
+              opacity: 1,
+              offset: 0.42,
+            },
+            {
+              transform:
+                "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) rotate(" + rot + "deg) scale(1.15)",
+              opacity: 1,
+              offset: 0.52,
+              easing: "steps(6,jump-none)",
+            },
+            { transform: "translate(0,0) rotate(0) scale(.5)", opacity: 1, offset: 0.82 },
+            { transform: "translate(0,0) scale(.3)", opacity: 0 },
+          ],
+          { duration: 2600, delay: i * 70, fill: "both" },
+        );
+      setTimeout(
+        function () {
+          if (!g.isConnected) return;
+          g.style.filter = "drop-shadow(2px 0 0 rgba(255,0,200,.9)) drop-shadow(-2px 0 0 rgba(0,255,255,.9))";
+          var n = 0,
+            iv = setInterval(function () {
+              if (++n > 8 || !g.isConnected) {
+                clearInterval(iv);
+                g.style.filter = "";
+                return;
+              }
+              g.style.filter =
+                n % 2
+                  ? "drop-shadow(-3px 0 0 rgba(255,0,200,.9)) drop-shadow(3px 0 0 rgba(0,255,255,.9))"
+                  : "drop-shadow(2px 0 0 rgba(255,0,200,.9)) drop-shadow(-2px 0 0 rgba(0,255,255,.9))";
+            }, 90);
+        },
+        1350 + i * 70,
+      );
+    })(i);
+  }
+  for (var k = 0; k < 4; k++)
+    (function (k) {
+      setTimeout(
+        function () {
+          if (L.isConnected) flipNum(L, me[0] + rnd(-14, 14), me[1] - 10, 0);
+        },
+        1400 + k * 120,
+      );
+    })(k);
+  setTimeout(function () {
+    gs.forEach(function (g) {
+      g.remove();
+    });
+  }, 2900);
+}
+
+function mfsSpecial(fx){if(typeof fatePic==="function")fatePic(fx)}
 /* ===== Stars effects, reworked per size (request BW) =====
    Stars draws its map effects in starSpecial (510) with the deck's own helpers. This wrapper reads the size (1 Small, 2 Medium, 3 Big),
    draws the card's own picture inside a group scaled around the card's focus space (single-space cards) and adds the size's layers:
@@ -7675,7 +9075,166 @@ function fgT(cid, fx) {
 })();
 
 
-var SAMPLE={"spark":{"name":"Ignite","phase":"Move","text":"Ignite an allied space for 3 turns.","deck":"Spark","color":"#e2571f"},"sleet":{"name":"Abyssal Aid","phase":"Recruit","text":"Gain a free Warship.","deck":"Salt","color":"#5fb3b3"},"smoke":{"name":"Shroud of Night","phase":"Recruit","text":"Pick a region you control. Cover it in smoke.","deck":"Smoke","color":"#7b6a9c"},"stone":{"name":"Master Builder","phase":"Any","text":"Lasting. In your Recruit phase you can pay 10g to build a Fortification, a Wall, a Shield or a Pontoon. Building on a construction of yours restores it.","deck":"Stone","color":"#e67e22"},"nature":{"name":"Scavenge","phase":"Draw","text":"Look at 3 random Trap cards from any deck. Add 1 of them to your hand.","deck":"Nature","color":"#1e8449"},"stars":{"name":"Shooting Star","phase":"Any","text":"Pick a space with enemy units. Deal 1d4 hits of 2 damage each to it.","deck":"Stars","color":"#ec5fa6"},"forge":{"name":"Masterwork Plate","phase":"Recruit","text":"Equip one of your units. Its max HP becomes 5 and enemy rolls below 7 can’t hit it. If the unit dies, this Event card goes to your discard pile.","deck":"Forge","color":"#7f8c8d"}};var DCUR=null,DCK=null,POL={el:{}},D0=null;function fxRoot(){return DCUR.fxr}function lpos(){return null}function dfxFind(){return null}
+/* ===== Illusion effects, reworked per size (request BX) =====
+   Illusion draws its map effects in illusionSpecial (550). This wrapper reads the size (1 Small, 2 Medium, 3 Big), draws the card's own
+   picture inside a group scaled around the card's focus space (single-spot cards) and adds the size's layers:
+   Small = the picture alone, Medium = + a violet ring, sparkles and a puff pop, Big = + a dim, a second ring and a curtain of puffs.
+   Encore! plays the copied card's own picture, so it is passed through. No Illusion card deals damage, so nothing shakes. */
+var ILS = [0.85, 1.1, 1.45];
+function ilpFocus(cid, fx) {
+  var pts = [],
+    me = sHome(fx.k),
+    one = true;
+  if (cid === "illusion-glamor" || cid === "illusion-parlour-game" || cid === "illusion-pick-a-card" || cid === "illusion-mind-reader") {
+    if (me) pts.push(me);
+  } else if (cid === "illusion-smoke-and-mirrors") {
+    (fx.at || []).slice(0, 8).forEach(function (n) {
+      var p = sP(n);
+      if (p) pts.push(p);
+    });
+    one = false;
+  } else {
+    var list = cid === "illusion-hall-of-mirrors" && fx.x && fx.x.sp ? fx.x.sp : fx.at;
+    (list || []).slice(0, 8).forEach(function (n) {
+      var p = sP(n);
+      if (p) pts.push(p);
+    });
+  }
+  return { pts: pts, one: one && pts.length === 1 };
+}
+function ilpRing(L, p, r, dl, col) {
+  var e = mfx(L, "circle", { cx: p[0], cy: p[1], r: 6, fill: "none", stroke: col || ILV, "stroke-width": 2, opacity: 0 });
+  sAn(e, [{ opacity: 0, transform: "scale(.4)" }, { opacity: 0.9, offset: 0.2 }, { opacity: 0, transform: "scale(" + (r / 6).toFixed(1) + ")" }], { duration: 1300, delay: dl || 0, easing: "ease-out" });
+  e.style.transformBox = "fill-box";
+  e.style.transformOrigin = "center";
+  sRm(e, (dl || 0) + 1400);
+}
+function ilpDim(L, ms) {
+  var d = mfx(L, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#120c1e", opacity: 0 });
+  sAn(d, [{ opacity: 0 }, { opacity: 0.32, offset: 0.2 }, { opacity: 0.32, offset: 0.6 }, { opacity: 0 }], { duration: ms || 2200 });
+  sRm(d, (ms || 2200) + 100);
+}
+function ilpExtras(L, p, i, t) {
+  if (t < 2) return;
+  var dl = i * 120,
+    n = t === 3 ? 9 : 5,
+    k;
+  ilpRing(L, p, t === 3 ? 60 : 42, dl + 150);
+  for (k = 0; k < n; k++) sTwinkle(L, p[0] + rnd(-30, 30), p[1] + rnd(-28, 16), rnd(1.6, 2.8), dl + rnd(100, 1000), pk(["#fff", ILV, "#ffe9a8"]));
+  ilPuff(L, p[0] + 14, p[1] - 4, dl + 500, t === 3 ? 1.2 : 0.8);
+  if (t === 3) {
+    ilpRing(L, p, 92, dl + 380, "#ffe9a8");
+    ilPuff(L, p[0] - 16, p[1] + 2, dl + 650, 1.1);
+  }
+}
+function ilpT(cid, fx) {
+  return FXT ? FXT.t : fxTier(cid, fx || {}, "play");
+}
+(function () {
+  var s0 = illusionSpecial,
+    pf0 = pfxTop;
+  illusionSpecial = function (fx) {
+    var cid = fx && fx.cid;
+    if (!cid || cid.indexOf("illusion-") !== 0 || cid === "illusion-encore" || !G) return s0.apply(this, arguments);
+    var L = pf0() || polLayer();
+    if (!L) return;
+    var t = ilpT(cid, fx),
+      fo = ilpFocus(cid, fx),
+      sw = false;
+    if (fo.one) {
+      var g = stpG(L, fo.pts[0], ILS[t - 1]);
+      pfxTop = function () {
+        return g;
+      };
+      sw = true;
+    }
+    try {
+      s0.apply(this, arguments);
+    } finally {
+      if (sw) pfxTop = pf0;
+    }
+    try {
+      fo.pts.slice(0, 8).forEach(function (p, i) {
+        ilpExtras(L, p, i, t);
+      });
+      if (t === 3 && fo.pts.length) ilpDim(L, 2400);
+    } catch (e) {}
+  };
+})();
+
+
+/* ===== Fate effects, reworked per size (request BX) =====
+   Fate's pictures are spread over mfsSpecial (440), the 350 card effects and the generic glitch burst, mostly token and cell glitches
+   that follow the game state. So the size is added as a layer on top of the card's own picture (wrapper on mfsSpecial):
+   Small = the picture alone, Medium = + a pink/cyan glitch ring, glitch slices and clock ticks, Big (Rewind) = + a dim,
+   a clock face whose hand sweeps backwards and more glitch slices. Nothing shakes (no Fate card deals damage). */
+function ftFocus(cid, fx) {
+  var q = fx.q || {},
+    n = q.bbat !== undefined ? q.bbat : q.dun !== undefined ? q.dun : q.own !== undefined ? q.own : (fx.at || [])[0],
+    p = cells[+n] && !fogged(+n) ? sP(+n) : null;
+  return p || sHome(fx.k) || null;
+}
+function ftRing(L, p, r, dl) {
+  [["#ff00c8", -3], ["#00ffff", 3]].forEach(function (c, i) {
+    var e = mfx(L, "circle", { cx: p[0] + c[1], cy: p[1], r: 6, fill: "none", stroke: c[0], "stroke-width": 2, opacity: 0 });
+    sAn(e, [{ opacity: 0, transform: "scale(.4)" }, { opacity: 0.8, offset: 0.2 }, { opacity: 0, transform: "scale(" + (r / 6).toFixed(1) + ")" }], { duration: 1200, delay: (dl || 0) + i * 60, easing: "steps(8,end)" });
+    e.style.transformBox = "fill-box";
+    e.style.transformOrigin = "center";
+    sRm(e, (dl || 0) + 1400);
+  });
+}
+/* a clock face whose hand sweeps backwards */
+function ftClock(L, p, sc, dl) {
+  var g = mfx(L, "g", { opacity: 0 });
+  mfx(g, "circle", { cx: p[0], cy: p[1], r: 22 * sc, fill: "rgba(10,10,30,.55)", stroke: "#f2f2f2", "stroke-width": 1.6 });
+  for (var i = 0; i < 12; i++) {
+    var a = (i * Math.PI) / 6;
+    mfx(g, "line", { x1: p[0] + Math.sin(a) * 18 * sc, y1: p[1] - Math.cos(a) * 18 * sc, x2: p[0] + Math.sin(a) * 21 * sc, y2: p[1] - Math.cos(a) * 21 * sc, stroke: "#f2f2f2", "stroke-width": 1.2 });
+  }
+  var hand = mfx(g, "line", { x1: p[0], y1: p[1], x2: p[0], y2: p[1] - 16 * sc, stroke: "#ff00c8", "stroke-width": 2, "stroke-linecap": "round" });
+  hand.style.transformBox = "view-box";
+  hand.style.transformOrigin = p[0] + "px " + p[1] + "px";
+  sAn(g, [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 2200, delay: dl || 0 });
+  sAn(hand, [{ transform: "rotate(0deg)" }, { transform: "rotate(-720deg)" }], { duration: 2000, delay: (dl || 0) + 100, easing: "ease-in-out" });
+  sRm(g, (dl || 0) + 2400);
+}
+function ftDim(L, ms) {
+  var d = mfx(L, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#0a0a1e", opacity: 0 });
+  sAn(d, [{ opacity: 0 }, { opacity: 0.34, offset: 0.2 }, { opacity: 0.34, offset: 0.65 }, { opacity: 0 }], { duration: ms || 2400 });
+  sRm(d, (ms || 2400) + 100);
+}
+function ftExtras(L, p, t) {
+  if (t < 2) return;
+  ftRing(L, p, t === 3 ? 66 : 46, 150);
+  glitchBurst(L, p[0], p[1], 200);
+  if (t === 3) {
+    ftRing(L, p, 100, 450);
+    glitchBurst(L, p[0], p[1], 650);
+    glitchBurst(L, p[0] + 14, p[1] - 10, 900);
+    ftDim(L, 2400);
+    ftClock(L, p, 1.3, 200);
+  }
+}
+function ftT(cid, fx) {
+  return FXT ? FXT.t : fxTier(cid, fx || {}, "play");
+}
+(function () {
+  var m0 = mfsSpecial;
+  mfsSpecial = function (fx) {
+    m0.apply(this, arguments);
+    var cid = fx && fx.cid;
+    if (!cid || cid.indexOf("fate-") !== 0 || !G || reduceMo()) return;
+    try {
+      var L = pfxTop() || polLayer(),
+        p = ftFocus(cid, fx),
+        t = ftT(cid, fx);
+      if (L && p) ftExtras(L, p, t);
+    } catch (e) {}
+  };
+})();
+
+
+var SAMPLE={"spark":{"name":"Ignite","phase":"Move","text":"Ignite an allied space for 3 turns.","deck":"Spark","color":"#e2571f"},"sleet":{"name":"Abyssal Aid","phase":"Recruit","text":"Gain a free Warship.","deck":"Salt","color":"#5fb3b3"},"smoke":{"name":"Shroud of Night","phase":"Recruit","text":"Pick a region you control. Cover it in smoke.","deck":"Smoke","color":"#7b6a9c"},"stone":{"name":"Master Builder","phase":"Any","text":"Lasting. In your Recruit phase you can pay 10g to build a Fortification, a Wall, a Shield or a Pontoon. Building on a construction of yours restores it.","deck":"Stone","color":"#e67e22"},"nature":{"name":"Scavenge","phase":"Draw","text":"Look at 3 random Trap cards from any deck. Add 1 of them to your hand.","deck":"Nature","color":"#1e8449"},"stars":{"name":"Shooting Star","phase":"Any","text":"Pick a space with enemy units. Deal 1d4 hits of 2 damage each to it.","deck":"Stars","color":"#ec5fa6"},"forge":{"name":"Masterwork Plate","phase":"Recruit","text":"Equip one of your units. Its max HP becomes 5 and enemy rolls below 7 can’t hit it. If the unit dies, this Event card goes to your discard pile.","deck":"Forge","color":"#7f8c8d"},"illusion":{"name":"Stunt Double","phase":"Move","text":"One of your units becomes hidden and an illusory copy of it takes its place. Illusory copies look real to other players, deal no damage, and vanish when hit or when a battle starts. When the copy vanishes, your unit is revealed in a puff of smoke.","deck":"Illusion","color":"#2b2433"},"fate":{"name":"Reroll","phase":"Any","text":"Discard your hand. Draw that many Event cards.","deck":"Fate","color":"#f2f2f2"}};var DCUR=null,DCK=null,POL={el:{}},D0=null;function fxRoot(){return DCUR.fxr}function lpos(){return null}function dfxFind(){return null}
 /* ===== Draw and discard sounds per deck (request BV) =====
    Draw = a short rising sound as the card arrives, discard = a short falling sound as it leaves, in each deck's sound style.
    SNDDECK[deck] = { draw(B, dur), disc(B, dur) }: B = ms offset, dur = length of the picture. Nothing lingers, one voice per kind. */
@@ -7790,12 +9349,45 @@ var SNDDECK = {};
       sndTone({ at: B + 950, dur: 260, type: "sine", f0: 85, f1: 38, gain: 0.13, atk: 0.004, grit: 1.4 });
     },
   };
+  /* Illusion: a wand taps the hat twice and the card springs out at 45 % of the draw; the discard drops a cloth over the card (it is gone at 28 %) and the cloth pops away at 60 % */
+  R.illusion = {
+    draw: function (B, D) {
+      [0.22, 0.34].forEach(function (f) {
+        sndTone({ at: B + D * f, dur: 90, type: "triangle", f0: 1500, f1: 1200, gain: 0.07, atk: 0.001 });
+      });
+      sndNoise({ at: B + D * 0.43, dur: 360, type: "bandpass", f0: 600, f1: 2800, q: 1, gain: 0.07, atk: 0.1, wet: 0.15 });
+      sndTone({ at: B + D * 0.45, dur: 160, type: "sine", f0: 220, f1: 90, gain: 0.11, atk: 0.003 });
+      [1319, 1760, 2349].forEach(function (f, i) {
+        sndTone({ at: B + D * 0.47 + i * 80, dur: 420, type: "sine", f0: f, f1: f * 0.99, gain: 0.05, atk: 0.003, wet: 0.3 });
+      });
+    },
+    disc: function (B, D) {
+      sndNoise({ at: B, dur: 500, type: "bandpass", f0: 2600, f1: 700, q: 1, gain: 0.08, atk: 0.1, wet: 0.15 });
+      sndTone({ at: B + 520, dur: 140, type: "sine", f0: 160, f1: 70, gain: 0.07, atk: 0.003 });
+      sndTone({ at: B + 1140, dur: 160, type: "sine", f0: 220, f1: 90, gain: 0.11, atk: 0.003 });
+      sndNoise({ at: B + 1140, dur: 300, type: "lowpass", f0: 2200, f1: 500, q: 0.8, gain: 0.07, atk: 0.003, wet: 0.15 });
+    },
+  };
+  /* Fate: glitch stutters as the card flickers in (slices at 10, 26 and 52 %), a tick as it settles; the discard scrambles its digits for about 0.9 s, then the text fades */
+  R.fate = {
+    draw: function (B, D) {
+      [0.1, 0.26, 0.52].forEach(function (f) {
+        for (var i = 0; i < 3; i++) sndNoise({ at: B + D * f + i * 45, dur: 40, type: "bandpass", f0: 700 + Math.random() * 4000, f1: 1500, q: 4, gain: 0.05, atk: 0.001 });
+      });
+      sndTone({ at: B + D * 0.62, dur: 90, type: "square", f0: 1100, f1: 1000, gain: 0.04, atk: 0.001 });
+    },
+    disc: function (B, D) {
+      for (var i = 0; i < 8; i++) sndTone({ at: B + i * 120, dur: 70, type: "square", f0: i % 2 ? 700 : 1100, f1: 900, gain: 0.035, atk: 0.001 });
+      sndTone({ at: B + 700, dur: 1300, type: "sine", f0: 196, f1: 120, gain: 0.07, atk: 0.1, wet: 0.5 });
+      sndTone({ at: B + 1000, dur: 160, type: "triangle", f0: 2600, f1: 1800, gain: 0.05, atk: 0.001, wet: 0.2 });
+    },
+  };
 })();
 /* plays a deck's draw or discard sound (kind "draw" or "disc"); durations match the pictures (DRAWDUR, about 1.4 s for discards) */
 function sndDeckPlay(dk, kind, at) {
   var r = SNDDECK[dk];
   if (!r || !r[kind]) return;
-  var D = kind === "draw" ? (typeof DRAWDUR !== "undefined" && DRAWDUR[dk]) || 1800 : 1400;
+  var D = kind === "draw" ? (typeof DRAWDUR !== "undefined" && DRAWDUR[dk]) || 1800 : dk === "illusion" ? 1900 : dk === "fate" ? 2200 : 1400;
   sndPlay("deck-" + kind, at || 0, function () {
     r[kind](at || 0, D);
   });
@@ -10972,7 +12564,308 @@ function forgeDisc(c, L, W, H, A, E) {
   return T + 300;
 }
 
-var DRAWDUR={nature:2000,spark:2300,smoke:1900,sleet:2300,stone:1800,stars:1500,forge:1900};
+var ILLKF = [
+  { opacity: 0 },
+  { opacity: 0, offset: 0.44 },
+  { opacity: 1, transform: "translateY(52%) scale(.22)", offset: 0.45, easing: "cubic-bezier(.2,.8,.3,1.15)" },
+  { opacity: 1, transform: "translateY(-5%) scale(1.04)", offset: 0.68 },
+  { opacity: 1, transform: "none" },
+];
+/* draw ("From the hat"): an upturned top hat appears, a wand taps its rim twice, and the card springs up out of it */
+function illusionDrawFx(L, W, H, dur) {
+  var hw = W * 0.92,
+    hy = H * 0.62,
+    hat = dfxEl(
+      L,
+      "dhat",
+      "left:" +
+        (W / 2 - hw / 2).toFixed(0) +
+        "px;top:" +
+        hy.toFixed(0) +
+        "px;width:" +
+        hw.toFixed(0) +
+        "px;height:" +
+        (H * 0.5).toFixed(0) +
+        "px",
+    );
+  hat.innerHTML = "<i></i><u></u><b></b>";
+  hat.animate(
+    [
+      { opacity: 0, transform: "translateY(14px) scaleY(.2)" },
+      { opacity: 1, transform: "none", offset: 0.1 },
+      { opacity: 1, transform: "none", offset: 0.44 },
+      { transform: "scaleY(.9) scaleX(1.06)", offset: 0.47 },
+      { opacity: 1, transform: "none", offset: 0.52 },
+      { opacity: 0, transform: "translateY(24px) scaleY(.5)", offset: 0.6 },
+      { opacity: 0 },
+    ],
+    { duration: dur, easing: "linear", fill: "both" },
+  );
+  var wd = dfxEl(
+    L,
+    "dwand",
+    "left:" +
+      (W * 0.62).toFixed(0) +
+      "px;top:" +
+      (hy - H * 0.22).toFixed(0) +
+      "px;width:" +
+      (W * 0.55).toFixed(0) +
+      "px;height:6px",
+  );
+  wd.animate(
+    [
+      { opacity: 0, transform: "rotate(-50deg)" },
+      { opacity: 1, transform: "rotate(-50deg)", offset: 0.1 },
+      { transform: "rotate(-15deg)", offset: 0.2 },
+      { transform: "rotate(-45deg)", offset: 0.27 },
+      { transform: "rotate(-15deg)", offset: 0.34 },
+      { transform: "rotate(-50deg)", opacity: 1, offset: 0.44 },
+      { opacity: 0, offset: 0.52 },
+      { opacity: 0 },
+    ],
+    { duration: dur, easing: "ease-in-out", fill: "both" },
+  );
+  [0.2, 0.34, 0.46].forEach(function (t, j) {
+    for (var k = 0; k < (j === 2 ? 16 : 6); k++) {
+      var a = j === 2 ? rnd(3.4, 6) : rnd(0, 6.283),
+        r = (j === 2 ? rnd(30, 75) : rnd(8, 22)) * (W / 120),
+        cx = j === 2 ? W / 2 : W * 0.64,
+        cy = j === 2 ? hy : hy + H * 0.02,
+        sp = dfxEl(L, "dsprk", "left:" + cx.toFixed(0) + "px;top:" + cy.toFixed(0) + "px", pk(["✦", "✧", "★"]));
+      sp.style.color = pk(["#fff", "#c9b3ff", "#ffe9a8", "#ff9ad1"]);
+      sp.animate(
+        [
+          { opacity: 0, transform: "translate(-50%,-50%) scale(.3)" },
+          { opacity: 0, offset: t },
+          { opacity: 1, transform: "translate(-50%,-50%) scale(1.2)", offset: t + 0.02 },
+          {
+            opacity: 0,
+            transform:
+              "translate(calc(-50% + " +
+              (Math.cos(a) * r).toFixed(0) +
+              "px),calc(-50% + " +
+              (Math.sin(a) * r).toFixed(0) +
+              "px)) scale(.5) rotate(180deg)",
+            offset: Math.min(0.99, t + 0.2),
+          },
+          { opacity: 0 },
+        ],
+        { duration: dur, easing: "linear", fill: "both" },
+      );
+    }
+  });
+  for (var c = 0; c < 10; c++) {
+    var cf = dfxEl(
+        L,
+        "dconf",
+        "left:" +
+          (W / 2).toFixed(0) +
+          "px;top:" +
+          hy.toFixed(0) +
+          "px;background:" +
+          pk(["#ff5a8a", "#ffd84a", "#7fd8ff", "#9be37a", "#c9b3ff"]),
+      ),
+      a2 = rnd(3.6, 5.8),
+      r2 = rnd(40, 90) * (W / 120);
+    cf.animate(
+      [
+        { opacity: 0, transform: "translate(-50%,-50%) rotate(0)" },
+        { opacity: 0, offset: 0.46 },
+        { opacity: 1, transform: "translate(-50%,-50%) rotate(0)", offset: 0.47 },
+        {
+          opacity: 1,
+          transform:
+            "translate(calc(-50% + " +
+            (Math.cos(a2) * r2).toFixed(0) +
+            "px),calc(-50% + " +
+            (Math.sin(a2) * r2).toFixed(0) +
+            "px)) rotate(" +
+            rnd(-400, 400).toFixed(0) +
+            "deg)",
+          offset: 0.66,
+        },
+        {
+          opacity: 0,
+          transform:
+            "translate(calc(-50% + " +
+            (Math.cos(a2) * r2 * 1.1).toFixed(0) +
+            "px),calc(-50% + " +
+            (Math.sin(a2) * r2 + 40).toFixed(0) +
+            "px)) rotate(" +
+            rnd(-600, 600).toFixed(0) +
+            "deg)",
+          offset: 0.9,
+        },
+        { opacity: 0 },
+      ],
+      { duration: dur, easing: "ease-out", fill: "both" },
+    );
+  }
+}
+function illusionDisc(c, L, W, H, A, E) {
+  var T = 1900,
+    CV = 0.28,
+    PF = 0.6;
+  A(
+    c,
+    [{ opacity: 1, transform: "none" }, { opacity: 1, offset: CV - 0.01 }, { opacity: 0, offset: CV }, { opacity: 0 }],
+    { duration: T, easing: "linear" },
+  );
+  var cl = E(
+    "dcloth",
+    "left:" +
+      (-W * 0.08).toFixed(0) +
+      "px;top:" +
+      (-H * 0.06).toFixed(0) +
+      "px;width:" +
+      (W * 1.16).toFixed(0) +
+      "px;height:" +
+      (H * 1.12).toFixed(0) +
+      "px",
+  );
+  A(
+    cl,
+    [
+      { opacity: 0, transform: "translateY(" + (-H * 1.3).toFixed(0) + "px) scaleY(.6)" },
+      { opacity: 1, transform: "translateY(" + (-H * 0.9).toFixed(0) + "px) scaleY(.7)", offset: 0.06 },
+      { opacity: 1, transform: "none", offset: CV, easing: "ease-out" },
+      { opacity: 1, transform: "scale(1.02,.98)", offset: CV + 0.04 },
+      { opacity: 1, transform: "none", offset: 0.5 },
+      { opacity: 1, transform: "scaleY(.12)", offset: PF, easing: "ease-in" },
+      { opacity: 0, transform: "scaleY(.05)", offset: PF + 0.03 },
+      { opacity: 0 },
+    ],
+    { duration: T, easing: "ease-in" },
+  );
+  var wd = E(
+    "dwand",
+    "left:" +
+      (W * 0.6).toFixed(0) +
+      "px;top:" +
+      (H * 0.18).toFixed(0) +
+      "px;width:" +
+      (W * 0.55).toFixed(0) +
+      "px;height:6px",
+  );
+  A(
+    wd,
+    [
+      { opacity: 0, transform: "rotate(-50deg)" },
+      { opacity: 0, offset: CV },
+      { opacity: 1, transform: "rotate(-50deg)", offset: CV + 0.04 },
+      { transform: "rotate(-15deg)", offset: 0.4 },
+      { transform: "rotate(-45deg)", offset: 0.46 },
+      { transform: "rotate(-15deg)", offset: 0.52 },
+      { opacity: 1, transform: "rotate(-40deg)", offset: 0.58 },
+      { opacity: 0, offset: 0.64 },
+      { opacity: 0 },
+    ],
+    { duration: T, easing: "ease-in-out" },
+  );
+  for (var k = 0; k < 14; k++) {
+    var a = rnd(0, 6.283),
+      r = rnd(15, 50) * (W / 120),
+      pf = E(
+        "dpuff",
+        "left:" + (W / 2 + rnd(-W * 0.3, W * 0.3)).toFixed(0) + "px;top:" + (H * rnd(0.6, 0.95)).toFixed(0) + "px",
+      );
+    A(
+      pf,
+      [
+        { opacity: 0, transform: "translate(-50%,-50%) scale(.3)" },
+        { opacity: 0, offset: PF },
+        {
+          opacity: 0.95,
+          transform:
+            "translate(calc(-50% + " +
+            (Math.cos(a) * r * 0.5).toFixed(0) +
+            "px),calc(-50% + " +
+            (Math.sin(a) * r * 0.4).toFixed(0) +
+            "px)) scale(1)",
+          offset: PF + 0.08,
+        },
+        {
+          opacity: 0,
+          transform:
+            "translate(calc(-50% + " +
+            (Math.cos(a) * r).toFixed(0) +
+            "px),calc(-50% + " +
+            (Math.sin(a) * r * 0.6 - 20).toFixed(0) +
+            "px)) scale(1.7)",
+          offset: Math.min(1, PF + 0.34),
+        },
+        { opacity: 0 },
+      ],
+      { duration: T, easing: "ease-out" },
+    );
+  }
+  var dv = E(
+    "ddove",
+    "left:" +
+      (W / 2).toFixed(0) +
+      "px;top:" +
+      (H * 0.8).toFixed(0) +
+      "px;font-size:" +
+      Math.max(20, W * 0.24).toFixed(0) +
+      "px",
+    "🕊️",
+  );
+  A(
+    dv,
+    [
+      { opacity: 0, transform: "translate(-50%,-50%) scale(.3)" },
+      { opacity: 0, offset: PF + 0.02 },
+      { opacity: 1, transform: "translate(-50%,-50%) scale(1)", offset: PF + 0.08 },
+      {
+        opacity: 1,
+        transform:
+          "translate(calc(-50% + " +
+          (W * 0.7).toFixed(0) +
+          "px),calc(-50% - " +
+          (H * 0.9).toFixed(0) +
+          "px)) scale(.8)",
+        offset: 0.95,
+      },
+      {
+        opacity: 0,
+        transform:
+          "translate(calc(-50% + " + (W * 0.8).toFixed(0) + "px),calc(-50% - " + H.toFixed(0) + "px)) scale(.7)",
+      },
+    ],
+    { duration: T, easing: "ease-in" },
+  );
+  [0.4, 0.52].forEach(function (t) {
+    for (var j = 0; j < 5; j++) {
+      var s2 = E("dsprk", "left:" + (W * 0.62).toFixed(0) + "px;top:" + (H * 0.2).toFixed(0) + "px", pk(["✦", "✧"]));
+      s2.style.color = pk(["#fff", "#c9b3ff", "#ffe9a8"]);
+      var a3 = rnd(0, 6.283),
+        r3 = rnd(8, 22) * (W / 120);
+      A(
+        s2,
+        [
+          { opacity: 0, transform: "translate(-50%,-50%)" },
+          { opacity: 0, offset: t },
+          { opacity: 1, transform: "translate(-50%,-50%) scale(1.1)", offset: t + 0.02 },
+          {
+            opacity: 0,
+            transform:
+              "translate(calc(-50% + " +
+              (Math.cos(a3) * r3).toFixed(0) +
+              "px),calc(-50% + " +
+              (Math.sin(a3) * r3).toFixed(0) +
+              "px)) scale(.4)",
+            offset: t + 0.14,
+          },
+          { opacity: 0 },
+        ],
+        { duration: T, easing: "linear" },
+      );
+    }
+  });
+  return T + 300;
+}
+
+var DRAWDUR={nature:2000,spark:2300,smoke:1900,sleet:2300,stone:1800,stars:1500,forge:1900,illusion:1800,fate:1100};
 var HEAR=null;
 function fxShake(){}
 var CURL=null;function pfxTop(){return CURL}function polLayer(){return CURL}var G={units:[],traps:[],battles:[]},F=[{},{c:'#4fa3ff',name:'You'}],LIB={decks:[]};function grpCenter(n){return cells[+n]?cells[+n].p:null}function csSeat(){return 1}function autoHid(){return false}function shownTo(){return true}function unitById(){return null}function shuffleArr(a){return a}function def(){return null}function ensureFx(){return {}}function seatKs(){return [1]}function ownC(){return true}var render=function(){};function sP(n){n=+n;return cells[n]?cells[n].p:(isNaN(n)?cells[1].p:null)}function sHome(){return cells[0].p}function homeIdx(){return 0}function stCasCells(){return [0,1,2]}function ctrFx(cx,cy,fn){fn(CURL)}function counterFx(){}function deckById(){return null}function slWallNs(){return [1]}function slEdge(a,b){return [[cells[a].p,cells[b].p]]}function slDomes(){return []}
@@ -11113,6 +13006,15 @@ function foMark(S,idx,e){emo(S,idx,e,16,-14)}
  F2("forge-reclaim",3000,"The equipment returns to you.");
  F2("forge-prospector-s-claim",3600,"The claim stays at your capital.",function(S){S.at(2200,function(){emo(S,[0],"⛏️",16,-14)})});
 })();
+function fatePic(fx){var c=fx.cid,p=cells[1].p,L=pfxTop();if(c==="fate-omen"||c==="fate-scry")eyeFx(L,p[0],p[1]-26,0,"#f2f2f2");else if(c==="fate-reroll")rerollFx(L,[p[0],p[1]],.5);else{glitchBurst(L,p[0],p[1],0);if(c==="fate-fated-ground")for(var i=0;i<6;i++)flipNum(L,p[0]+rnd(-18,18),p[1]+rnd(-10,10),i*90)}}
+function ilIconAt(){return "⚔️"}
+(function(){
+ function F2(id,dur,note,fn){FULL[id]={dur:dur,note:note,run:fn||function(S){}}}
+ var IL=[["stunt-double","One unit is hidden and a copy takes its place."],["doppelgangers","The copies stay as look-alikes only you can tell."],["glamor","Your next 5 units can be disguised."],["parlour-game","Rock, paper, scissors decides the gold."],["sleight-of-hand","Your next 5 units are hidden behind copies."],["pick-a-card","Their hand is revealed and you pick a card."],["mind-reader","A secret number is guessed."],["levitation","The group flies this turn."],["banish","The group vanishes until next turn."],["misdirection","Half the group's units roll this round."],["masquerade","The unit turns into another type this turn."],["polymorph","The enemy unit becomes a Foot Soldier."],["smoke-and-mirrors","Every unit looks like a random type this turn."],["hall-of-mirrors","Copies appear on the adjacent spaces."]];
+ IL.forEach(function(a){F2("illusion-"+a[0],a[0]==="smoke-and-mirrors"?4600:3600,a[1])});
+ var FT=[["omen","You pick a card from the top 5."],["reroll","Your hand is discarded and redrawn."],["scry","They reveal their Event cards."],["favoured","Missed attacks are rerolled."],["unlucky","The enemy group rerolls its hits."],["dimension-hop","Both sides reroll a round."],["reversal-of-fortune","Hidden units are revealed to you."],["future-sight","You choose from the top 3 each draw."],["fated-ground","The space cannot be captured."],["recall","The group goes back to your capital."],["rewind","Your moves are undone."],["expedite-profit","Gold arrives early."],["rewrite","The next roll lands high or low."],["unravel","The group returns to where it started."],["counterspell","The Event card is cancelled."]];
+ FT.forEach(function(a){F2("fate-"+a[0],a[0]==="rewind"?4400:3400,a[1]+" (token glitches on the map are only seen in the game.)")});
+})();
 function cellSilence(cell){}
 function play(cell){
   (cell._tm||[]).forEach(clearTimeout);cell._tm=[];
@@ -11125,7 +13027,7 @@ function play(cell){
   var fx={at:[0,1,2],cid:c.id,k:1};
   FXT={t:t};
   try{
-    if(cell._stage===4)fxAwaken(g,an);else if(cell._stage)fxAscStage(g,x,y,cell._stage,an);else if(c.id==="spark-blaze-of-glory")fxIgnite(g,x,y,an,0);else if(/^(stars|forge)-/.test(c.id)){CURL=g;var spf=c.id.indexOf('stars-')===0?starSpecial:forgeSpecial;spf({cid:c.id,k:1,at:[1,2],q:{s_hit:1,s_grp:1,s_to:2,s_bh:1,s_wz:0,s_lt:2,s_w1:1,s_w2:2,s_c1:0,s_c2:1,s_c3:2,pl:1,fo_grp:1,fo_dun:1,vic:null},x:{h:t===3?4:t===2?2:1,spl:[2],fr:1,to:2,kw:'flying',n:3,ic:'⚒️'}})}else if(typeof STP!=='undefined'&&STP[c.id]){CURL=g;STP[c.id](g,{cid:c.id,k:1,at:[0,1,2],q:{st_own:0,st_cas:0,st_grp:0,sl_wt:0,sl_dom:0,sl_sea:'x',vic:null},x:{at:[0,1,2],src:[1,2],paths:[[0,1,2]]}},t,'#e67e22')}else{FXKIT[c.id](g,x,y,an,fx,0);fxTierExtras(g,x,y,an,t,c.id,fx,0)}
+    if(cell._stage===4)fxAwaken(g,an);else if(cell._stage)fxAscStage(g,x,y,cell._stage,an);else if(c.id==="spark-blaze-of-glory")fxIgnite(g,x,y,an,0);else if(/^fate-/.test(c.id)){CURL=g;mfsSpecial({cid:c.id,k:1,at:[1],q:{bbat:1},x:{}})}else if(/^illusion-/.test(c.id)){CURL=g;illusionSpecial({cid:c.id,k:1,at:[1,2],q:{},x:{sp:[1,2],q:1}})}else if(/^(stars|forge)-/.test(c.id)){CURL=g;var spf=c.id.indexOf('stars-')===0?starSpecial:forgeSpecial;spf({cid:c.id,k:1,at:[1,2],q:{s_hit:1,s_grp:1,s_to:2,s_bh:1,s_wz:0,s_lt:2,s_w1:1,s_w2:2,s_c1:0,s_c2:1,s_c3:2,pl:1,fo_grp:1,fo_dun:1,vic:null},x:{h:t===3?4:t===2?2:1,spl:[2],fr:1,to:2,kw:'flying',n:3,ic:'⚒️'}})}else if(typeof STP!=='undefined'&&STP[c.id]){CURL=g;STP[c.id](g,{cid:c.id,k:1,at:[0,1,2],q:{st_own:0,st_cas:0,st_grp:0,sl_wt:0,sl_dom:0,sl_sea:'x',vic:null},x:{at:[0,1,2],src:[1,2],paths:[[0,1,2]]}},t,'#e67e22')}else{FXKIT[c.id](g,x,y,an,fx,0);fxTierExtras(g,x,y,an,t,c.id,fx,0)}
     var f=cell._stage?null:FULL[c.id];if(f)f.run(S);
   }catch(e){console.log(c.id,e)}
   FXT=null;
