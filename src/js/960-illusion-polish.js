@@ -53,6 +53,30 @@ function ilpExtras(L, p, i, t) {
 function ilpT(cid, fx) {
   return FXT ? FXT.t : fxTier(cid, fx || {}, "play");
 }
+/* Sleight of Hand is played in secret, so it had no picture of its own: a wand flick and five phantom copies popping up beside the new units */
+function ilpPic(L, p, cid) {
+  if (cid !== "illusion-sleight-of-hand" || !p) return;
+  var g = mfx(L, "g", { "pointer-events": "none" }),
+    an = function (e, kf, o) {
+      o.fill = "both";
+      o.delay = o.delay || 0;
+      if (e.animate) e.animate(kf, o);
+    },
+    x = p[0],
+    y = p[1];
+  setTimeout(function () {
+    g.remove();
+  }, 3800);
+  var w = mfx(g, "text", { x: x - 14, y: y - 8, "text-anchor": "middle", style: "font-size:15px" }, "🪄");
+  w.style.transformBox = "fill-box";
+  w.style.transformOrigin = "20% 90%";
+  an(w, [{ opacity: 0, transform: "rotate(-40deg)" }, { opacity: 1, transform: "rotate(10deg)", offset: 0.25 }, { opacity: 1, transform: "rotate(-10deg)", offset: 0.5 }, { opacity: 0, transform: "rotate(20deg)" }], { duration: 1400, easing: "ease-in-out" });
+  fxRing(g, x, y, 6, 34, an, 400, "#d9b3ff", 2, 900);
+  for (var i = 0; i < 5; i++) {
+    var gh = mfx(g, "text", { x: x - 28 + i * 14, y: y + 4, "text-anchor": "middle", style: "font-size:10px" }, "👻");
+    an(gh, [{ opacity: 0, transform: "translateY(6px) scale(.3)" }, { opacity: 0.65, transform: "translateY(-6px) scale(1)", offset: 0.35 }, { opacity: 0.65, transform: "translateY(-8px) scale(1)", offset: 0.75 }, { opacity: 0, transform: "translateY(-18px) scale(1.1)" }], { duration: 2000, delay: 500 + i * 160, easing: "ease-out" });
+  }
+}
 (function () {
   var s0 = illusionSpecial,
     pf0 = pfxTop;
@@ -77,6 +101,7 @@ function ilpT(cid, fx) {
       if (sw) pfxTop = pf0;
     }
     try {
+      ilpPic(L, fo.pts[0] || sHome(fx.k), cid);
       fo.pts.slice(0, 8).forEach(function (p, i) {
         ilpExtras(L, p, i, t);
       });

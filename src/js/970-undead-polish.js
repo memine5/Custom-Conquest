@@ -52,6 +52,46 @@ function fxuExtras(L, p, t) {
     an(sk, [{ opacity: 0, transform: "translateY(6px) scale(.5)" }, { opacity: 0.9, transform: "translateY(-10px) scale(1)", offset: 0.35 }, { opacity: 0, transform: "translateY(-32px) scale(1.3)" }], { duration: 2000, delay: 500, easing: "ease-out" });
   }
 }
+/* pictures for the two Plague cards that had only the size layers: Rot (a sickly stain spreads with mould spots and bubbles) and Mounting Dread
+   (a tolling bell with dark rings and rising skulls); drawn at every size, a little larger for Medium and Big */
+function fxuPic(L, p, cid, t) {
+  if (cid !== "undead-rot" && cid !== "undead-mounting-dread") return;
+  var g = mfx(L, "g", { "pointer-events": "none" }),
+    an = function (e, kf, o) {
+      o.fill = "both";
+      o.delay = o.delay || 0;
+      if (e.animate) e.animate(kf, o);
+    },
+    sc = [0.85, 1.1, 1.4][(t || 2) - 1],
+    x = p[0],
+    y = p[1];
+  setTimeout(function () {
+    g.remove();
+  }, 4200);
+  if (cid === "undead-rot") {
+    var st = mfx(g, "ellipse", { cx: x, cy: y + 8, rx: 4, ry: 2, fill: "#3d5a24", "fill-opacity": 0.85, stroke: "#5b8a3a", "stroke-width": 1 });
+    an(st, [{ rx: 4, ry: 2, opacity: 0 }, { rx: 30 * sc, ry: 11 * sc, opacity: 0.9, offset: 0.35 }, { rx: 34 * sc, ry: 12 * sc, opacity: 0.85, offset: 0.75 }, { rx: 36 * sc, ry: 13 * sc, opacity: 0 }], { duration: 3000, easing: "ease-out" });
+    for (var i = 0; i < 7; i++) {
+      var m = mfx(g, "circle", { cx: x + rnd(-24, 24) * sc, cy: y + 8 + rnd(-7, 7) * sc, r: rnd(1.6, 3.4), fill: pk(["#7dcea0", "#8e44ad", "#a9cf54"]) });
+      an(m, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 1, transform: "scale(1)", offset: 0.3 }, { opacity: 0.8, offset: 0.8 }, { opacity: 0 }], { duration: 2400, delay: 500 + i * 160, easing: "ease-out" });
+    }
+    fxuBubbles(g, x, y + 4, 6, an, 700);
+    var vi = mfx(g, "text", { x: x, y: y - 2, "text-anchor": "middle", style: "font-size:" + Math.round(14 * sc) + "px" }, "🦠");
+    an(vi, [{ opacity: 0, transform: "translateY(6px) scale(.5)" }, { opacity: 1, transform: "translateY(-4px) scale(1)", offset: 0.3 }, { opacity: 1, offset: 0.7 }, { opacity: 0, transform: "translateY(-16px)" }], { duration: 2600, delay: 200, easing: "ease-out" });
+    return;
+  }
+  var bl = mfx(g, "text", { x: x, y: y - 4, "text-anchor": "middle", style: "font-size:" + Math.round(18 * sc) + "px" }, "🔔");
+  bl.style.transformBox = "fill-box";
+  bl.style.transformOrigin = "50% 5%";
+  an(bl, [{ opacity: 0, transform: "rotate(0)" }, { opacity: 1, transform: "rotate(-24deg)", offset: 0.12 }, { opacity: 1, transform: "rotate(24deg)", offset: 0.3 }, { opacity: 1, transform: "rotate(-20deg)", offset: 0.5 }, { opacity: 1, transform: "rotate(16deg)", offset: 0.7 }, { opacity: 0, transform: "rotate(0)" }], { duration: 3000, delay: 100, easing: "ease-in-out" });
+  [250, 1000, 1750].forEach(function (d, k) {
+    fxRing(g, x, y, 6, (34 + k * 6) * sc, an, d, "#8e44ad", 2.2, 1100);
+  });
+  [-18, 0, 18].forEach(function (dx, k) {
+    var sk = mfx(g, "text", { x: x + dx, y: y + 10, "text-anchor": "middle", style: "font-size:" + Math.round(9 * sc) + "px" }, "💀");
+    an(sk, [{ opacity: 0, transform: "translateY(4px)" }, { opacity: 0.9, transform: "translateY(-6px)", offset: 0.4 }, { opacity: 0, transform: "translateY(-24px)" }], { duration: 1800, delay: 600 + k * 500, easing: "ease-out" });
+  });
+}
 (function () {
   var m0 = mapFx;
   mapFx = function (fx) {
@@ -61,8 +101,13 @@ function fxuExtras(L, p, t) {
     try {
       var L = polLayer(),
         p = fxuFocus(fx);
-      if (L && p) fxuExtras(L, p, fxuT(cid, fx));
+      if (L && p) {
+        var tt = fxuT(cid, fx);
+        fxuExtras(L, p, tt);
+        fxuPic(L, p, cid, tt);
+      }
     } catch (e) {}
   };
 })();
-window.RealmUndeadPolish = { T: fxuT, focus: fxuFocus, extras: fxuExtras };
+window.RealmUndeadPolish = {
+  pic: fxuPic, T: fxuT, focus: fxuFocus, extras: fxuExtras };

@@ -181,6 +181,7 @@ var DFX={fate:{c:["#fff","#0ff","#f0c"]},spark:{c:["#ff7a1a","#ffb02e","#fff3b0"
 var smkFillId=0;
 function cardById(id){for(var i=0;i<CARDS.length;i++)if(CARDS[i].id===id)return {id:id,deck:CARDS[i].deck,text:CARDS[i].text};return null}
 var SEALIDS={lasting:[]};var W=220,H=170;
+var MEAS={"blood-offering|1|0":3793,"blood-blood-gate|2|0":5882,"blood-sacrificial-pact|2|0":4484,"blood-boiling-blood|2|0":4484,"blood-blinding-blood|2|0":4483,"blood-dissolve|2|0":4381,"blood-transmutation|2|0":4381,"blood-blood-money|1|0":3781,"blood-fresh-meat|1|0":4381,"blood-fresh-meat|3|0":4381,"blood-arcane-awakening|1|0":4383,"blood-martial-training|1|0":4382,"blood-monstrous-transmutation|2|0":4382,"blood-vaporous-transmutation|2|0":4381,"blood-draconic-transmutation|3|0":4381,"greed-truce|3|0":2896,"greed-bribe|2|0":2582,"greed-tribute|1|0":1951,"greed-plunder|2|0":2241,"greed-inflation|2|0":3402,"greed-mercenary|1|0":2581,"greed-bulk-order|1|0":4201,"greed-shared-wealth|1|0":3051,"greed-treasure-broker|2|0":3421,"greed-black-market|2|0":2802,"greed-trade-embargo|1|0":1951,"greed-land-swap|1|0":2731,"greed-hostile-takeover|2|0":2582,"greed-embezzlement|1|0":1951,"greed-interest|1|0":3401,"greed-market-crash|2|0":3404,"stone-master-builder|1|0":3402,"stone-master-builder|3|0":3401,"stone-demolish|2|0":2025,"stone-stone-roads|3|0":2609,"stone-trench-line|1|0":2701,"stone-garrison|1|0":2701,"stone-annexation|2|0":2643,"stone-reinforced-walls|1|0":2482,"stone-muster|1|0":2200,"stone-unyielding|2|0":2905,"stone-unyielding|2|0|o":66,"stone-dig-in|1|0":2642,"stone-watchtowers|2|0":3202,"stone-toll-gates|1|0":2441,"stone-boiling-oil|1|0":3102,"stone-high-ground|1|0":3402,"stone-quarry|1|0":2603,"stone-razorwire|1|0":2603,"stone-entrench|1|0":2701,"stone-build-fort|2|0":3250,"stone-build-wall|2|0":2482,"stone-build-shield|2|0":2201,"stone-build-pontoon|2|0":2801,"sleet-abyssal-aid|1|0":2875,"sleet-deep-ones-landing|1|0":2611,"sleet-deep-ones-landing|2|0":2611,"sleet-deep-ones-landing|3|0":4048,"sleet-tsunami|1|0":2849,"sleet-tsunami|2|0":3056,"sleet-tsunami|3|0":4127,"sleet-tentacle-snare|1|0":2571,"sleet-frozen-gaze|1|0":3002,"sleet-whispering-blizzard|1|0":2792,"sleet-whispering-blizzard|2|0":2791,"sleet-whispering-blizzard|3|0":3813,"sleet-whispering-blizzard|3|0|o":15,"sleet-iceberg|1|0":2951,"sleet-gift-of-the-deep|1|0":2384,"sleet-trawl|1|0":2762,"sleet-spreading-madness|2|0":2841,"sleet-spreading-madness|2|0|o":47,"sleet-siren-song|1|0":2794,"sleet-delirium|2|0":2681,"sleet-delirium|2|0|o":190,"sleet-drowned-dominion|1|0":2321,"sleet-drowned-dominion|2|0":3040,"sleet-drowned-dominion|3|0":4080,"sleet-sea-monster|1|0":2482,"sleet-abyssal-ascension|3|0":3980,"sleet-abyssal-ascension|3|0|o":59,"sleet-abyssal-ascension|2|2":2903,"sleet-abyssal-ascension|3|3":3143,"sleet-abyssal-ascension|3|4":8001,"sleet-abyssal-ascension|3|4|o":103,"nature-scavenge|1|0":2021,"nature-forage|1|0":2328,"nature-summon-storm|1|0":2554,"nature-root-bridge|1|0":2481,"nature-strangling-vines|1|0":2401,"nature-strangling-vines|2|0":2759,"nature-strangling-vines|3|0":2943,"nature-hunted|1|0":2733,"nature-sinkhole|1|0":2277,"nature-brambles|1|0":2521,"nature-ambush|2|0":2745,"nature-bountiful-harvest|1|0":2254,"nature-locust-swarm|1|0":1835,"nature-locust-swarm|2|0":2790,"nature-locust-swarm|3|0":2980,"nature-whirlpool|1|0":2560,"nature-verdant-growth|3|0":3887,"nature-verdant-growth|3|0|o":35,"momentum-sprint|2|0":1663,"momentum-blink|2|0":1499,"momentum-bullet-time|3|0":2401,"momentum-clean-break|1|0":1341,"momentum-rapid-retreat|1|0":1637,"momentum-strafe|1|0":1707,"momentum-preemptive-strike|1|0":991,"momentum-flanking-maneuvers|1|0":1121,"momentum-rapid-deployment|2|0":1961,"momentum-taxes|1|0":1680,"momentum-momentum|1|0":1277,"momentum-forced-march|1|0":1734,"momentum-evasive-maneuvers|1|0":1201,"momentum-change-of-plans|1|0":1320,"momentum-change-of-plans|1|0|o":122,"smoke-shroud-of-night|1|0":2509,"smoke-shroud-of-night|2|0":2462,"smoke-shroud-of-night|3|0":3502,"smoke-shadow-walk|1|0":2255,"smoke-night-wind|1|0":2026,"smoke-vanish|1|0":2350,"smoke-backstab|1|0":2032,"smoke-backstab|2|0":2252,"smoke-choking-smoke|1|0":2401,"smoke-choking-smoke|3|0":3502,"smoke-shadow-step|1|0":2123,"smoke-smoke-bomb|1|0":3071,"smoke-watching-eyes|2|0":2517,"smoke-jumpscare|1|0":2246,"smoke-assassinate|1|0":1901,"smoke-assassinate|2|0":2502,"smoke-smoke-trail|1|0":2478,"smoke-smoke-trail|2|0":2663,"smoke-smoke-trail|3|0":3501,"smoke-creeping-shadow|1|0":2522,"smoke-cloak-of-shadows|1|0":2087,"smoke-shadow-leap|1|0":2333,"smoke-thieves-cut|1|0":2011,"smoke-twin-shadows|1|0":2301,"spark-ignite|1|0":2173,"spark-hurl-torch|1|0":2421,"spark-wildfire|1|0":2214,"spark-wildfire|2|0":2350,"spark-wildfire|3|0":3375,"spark-wildfire|3|0|o":35,"spark-scorched-earth|1|0":3638,"spark-scorched-earth|2|0":3637,"spark-scorched-earth|3|0":3739,"spark-wall-of-fire|2|0":2213,"spark-fireball|1|0":2887,"spark-fireball|2|0":2922,"spark-fireball|3|0":3807,"spark-firestorm|1|0":2707,"spark-firestorm|2|0":3004,"spark-firestorm|3|0":3747,"spark-ember-trap|1|0":1937,"spark-rising-heat|1|0":1941,"spark-kindle|1|0":1891,"spark-blaze-of-glory|3|0":11126,"spark-blaze-of-glory|3|0|o":545,"spark-volcanic-fumes|1|0":2150,"spark-volcanic-fumes|2|0":2239,"spark-volcanic-fumes|3|0":2632,"spark-smouldering-ruins|1|0":2909,"spark-smouldering-ruins|2|0":3195,"spark-smouldering-ruins|3|0":3202,"spark-backflash|1|0":1771,"spark-backflash|2|0":1911,"spark-backflash|3|0":2051,"spark-backflash|3|0|o":15,"spark-napalm|1|0":3400,"fate-reroll|1|0":3561,"fate-favoured|1|0":1700,"fate-unlucky|1|0":1700,"fate-scry|1|0":2602,"fate-counterspell|2|0":1427,"fate-omen|1|0":2601,"fate-unravel|2|0":1430,"fate-rewrite|1|0":1226,"fate-fated-ground|2|0":2252,"fate-reversal-of-fortune|2|0":1700,"fate-future-sight|1|0":1600,"fate-future-sight|3|0":2404,"fate-future-sight|3|0|o":35,"fate-rewind|3|0":4300,"fate-rewind|3|0|o":35,"fate-expedite-profit|1|0":1226,"fate-dimension-hop|1|0":1700,"fate-recall|1|0":1226,"undead-wither|3|0":3423,"undead-enfeeble|1|0":2441,"undead-silence|2|0":2992,"undead-blight|1|0":2992,"undead-noxious-gas|2|0":2381,"undead-rot|2|0":3862,"undead-zombie-horde|1|0":2282,"undead-reanimate|1|0":2447,"undead-poisoned-wells|1|0":3053,"undead-famine|3|0":4012,"undead-cannibalise|1|0":3441,"undead-restoring-decay|1|0":3512,"undead-mounting-dread|1|0":3401,"undead-decay|2|0":3513,"undead-touch-of-death|1|0":1959,"undead-pandemic|1|0":3122,"forge-masterwork-plate|2|0":3378,"forge-tempering|1|0":3381,"forge-tempering|3|0":3381,"forge-tempering|3|0|o":22,"forge-salvage|1|0":2600,"forge-berserker-greaves|2|0":3378,"forge-war-standard|2|0":3386,"forge-champion-s-crown|2|0":3342,"forge-commission|1|0":2600,"forge-refit|1|0":2145,"forge-master-s-order|1|0":2800,"forge-replica|1|0":3642,"forge-blunted-blades|1|0":2400,"forge-corrode|1|0":2645,"forge-delver-s-anvil|1|0":2600,"forge-delver-s-anvil|3|0":2731,"forge-reclaim|1|0":1587,"forge-prospector-s-claim|1|0":2501,"stars-shooting-star|1|0":1790,"stars-shooting-star|1|0|o":34,"stars-shooting-star|2|0":1824,"stars-shooting-star|2|0|o":75,"stars-shooting-star|3|0":2465,"stars-shooting-star|3|0|o":238,"stars-meteor-shower|1|0":1916,"stars-meteor-shower|2|0":1955,"stars-meteor-shower|2|0|o":27,"stars-meteor-shower|3|0":3385,"stars-meteor-shower|3|0|o":221,"stars-moonlit-path|1|0":2755,"stars-silence|2|0":3001,"stars-aurora-veil|2|0":3101,"stars-supernova|1|0":2100,"stars-stargazing|1|0":2701,"stars-stargazing|3|0":2701,"stars-constellation|2|0":3762,"stars-starlight|2|0":2401,"stars-wishing-star|1|0":2601,"stars-black-hole|2|0":3001,"stars-wormhole|2|0":3051,"stars-starfall|1|0":2052,"stars-starfall|2|0":2103,"stars-starfall|3|0":2204,"stars-starfall|3|0|o":31,"stars-starlance|1|0":1710,"stars-counterspell|2|0":2201,"stars-stardust|1|0":2801,"stars-celestial-alignment|3|0":3201,"illusion-stunt-double|1|0":2003,"illusion-doppelgangers|1|0":3070,"illusion-glamor|1|0":2600,"illusion-parlour-game|2|0":2301,"illusion-sleight-of-hand|1|0":900,"illusion-levitation|1|0":2301,"illusion-banish|2|0":2402,"illusion-misdirection|2|0":2441,"illusion-masquerade|1|0":2472,"illusion-polymorph|2|0":2472,"illusion-smoke-and-mirrors|3|0":2953,"illusion-smoke-and-mirrors|3|0|o":25,"illusion-pick-a-card|2|0":2441,"illusion-mind-reader|2|0":2600,"illusion-hall-of-mirrors|2|0":2801};
 /* ===== Sound kit (request BQ): effect sounds made in code with WebAudio, no files =====
    Nothing here plays during a normal game yet: the clips page uses it to review the sounds deck by deck.
    Rules: sounds follow the pictures (Small short and quiet, Medium fuller, Big long and deep), sounds never stack
@@ -2643,6 +2644,230 @@ function sndSz(t, a, b, c) {
     base(t, B, 500);
   });
 })();
+
+/* ===== Sound cues (request CA): every card sound is re-timed to its picture =====
+   The clips page is measured by scripts/clip-audit.js (when the picture starts, when its busiest moment is, when it ends, and the
+   same for the recipe's voices). scripts/make-sound-cues.js turns that into SNDCUE["card id|size"] = [[recipe ms, picture ms], ...]:
+   anchors that map the recipe's own timeline onto the picture's. The recipes themselves stay as they are (voices, sizes, de-stacking);
+   this wrapper only moves their start offsets and lengths while the recipe runs, between the anchors (outside them it keeps the speed 1). */
+var SNDCUE = {};
+function sndWarp(an, t) {
+  if (!an || !an.length) return t;
+  var p0 = [0, 0],
+    i = 0;
+  for (; i < an.length; i++) {
+    if (t <= an[i][0]) {
+      var a = an[i - 1] || p0,
+        b = an[i];
+      return b[0] === a[0] ? b[1] : a[1] + ((t - a[0]) * (b[1] - a[1])) / (b[0] - a[0]);
+    }
+  }
+  var l = an[an.length - 1];
+  return l[1] + (t - l[0]);
+}
+(function () {
+  var c0 = sndCardPlay;
+  sndCardPlay = function (cid, t, o) {
+    var an = SNDCUE[cid + "|" + (t || 2)];
+    if (!an || (typeof window !== "undefined" && window.__NOCUE)) return c0.apply(this, arguments);
+    var B = (o && o.at) || 0,
+      tone0 = sndTone,
+      noise0 = sndNoise,
+      wrap = function (fn) {
+        return function (q) {
+          var a = (q.at || 0) - B,
+            s = sndWarp(an, a),
+            e = sndWarp(an, a + (q.dur || 0)),
+            r = {};
+          for (var k in q) r[k] = q[k];
+          r.at = B + s;
+          if (q.dur) r.dur = Math.max(20, e - s);
+          return fn.call(this, r);
+        };
+      };
+    sndTone = wrap(tone0);
+    sndNoise = wrap(noise0);
+    try {
+      return c0.apply(this, arguments);
+    } finally {
+      sndTone = tone0;
+      sndNoise = noise0;
+    }
+  };
+})();
+if (window.RealmSound) window.RealmSound.play = sndCardPlay;
+window.RealmSoundCues = { cue: SNDCUE, warp: sndWarp };
+
+/* generated by scripts/make-sound-cues.js from docs/clip-audit.json (request CA); do not edit by hand */
+SNDCUE["blood-arcane-awakening|1"] = [[2280,3783]];
+SNDCUE["blood-blinding-blood|2"] = [[2210,3883]];
+SNDCUE["blood-blood-gate|2"] = [[2680,4824]];
+SNDCUE["blood-blood-money|1"] = [[2060,3181]];
+SNDCUE["blood-boiling-blood|2"] = [[2210,3884]];
+SNDCUE["blood-dissolve|2"] = [[2310,3781]];
+SNDCUE["blood-draconic-transmutation|3"] = [[1680,1281]];
+SNDCUE["blood-fresh-meat|1"] = [[2210,3781]];
+SNDCUE["blood-martial-training|1"] = [[2010,3618]];
+SNDCUE["blood-monstrous-transmutation|2"] = [[2310,3782]];
+SNDCUE["blood-offering|1"] = [[1910,3193]];
+SNDCUE["blood-sacrificial-pact|2"] = [[2480,3884]];
+SNDCUE["blood-transmutation|2"] = [[2310,3781]];
+SNDCUE["blood-vaporous-transmutation|2"] = [[2310,3781]];
+SNDCUE["fate-dimension-hop|1"] = [[1700,1326]];
+SNDCUE["fate-fated-ground|2"] = [[700,272]];
+SNDCUE["fate-favoured|1"] = [[1700,1326]];
+SNDCUE["fate-reroll|1"] = [[2310,2961]];
+SNDCUE["fate-rewind|3"] = [[4300,2580]];
+SNDCUE["fate-scry|1"] = [[1700,2002]];
+SNDCUE["fate-unlucky|1"] = [[1700,1326]];
+SNDCUE["forge-berserker-greaves|2"] = [[530,0],[1890,2448]];
+SNDCUE["forge-blunted-blades|1"] = [[300,1],[900,1081]];
+SNDCUE["forge-champion-s-crown|2"] = [[530,0],[1890,2448]];
+SNDCUE["forge-commission|1"] = [[450,0]];
+SNDCUE["forge-corrode|1"] = [[1100,1980]];
+SNDCUE["forge-delver-s-anvil|1"] = [[780,0],[1680,1620]];
+SNDCUE["forge-delver-s-anvil|3"] = [[780,0],[1680,1620]];
+SNDCUE["forge-master-s-order|1"] = [[1700,2200]];
+SNDCUE["forge-masterwork-plate|2"] = [[530,0],[1890,2448]];
+SNDCUE["forge-prospector-s-claim|1"] = [[300,0],[1405,1901]];
+SNDCUE["forge-replica|1"] = [[830,0],[2150,2376]];
+SNDCUE["forge-salvage|1"] = [[470,0],[1400,1674]];
+SNDCUE["forge-war-standard|2"] = [[530,0],[1890,2448]];
+SNDCUE["greed-black-market|2"] = [[1550,2202]];
+SNDCUE["greed-bribe|2"] = [[1550,1982]];
+SNDCUE["greed-bulk-order|1"] = [[760,1368]];
+SNDCUE["greed-embezzlement|1"] = [[680,1224]];
+SNDCUE["greed-hostile-takeover|2"] = [[1550,1982]];
+SNDCUE["greed-inflation|2"] = [[1790,2802]];
+SNDCUE["greed-interest|1"] = [[1000,1800]];
+SNDCUE["greed-land-swap|1"] = [[350,61],[760,799]];
+SNDCUE["greed-market-crash|2"] = [[1650,2804]];
+SNDCUE["greed-mercenary|1"] = [[800,1440]];
+SNDCUE["greed-shared-wealth|1"] = [[1590,2451]];
+SNDCUE["greed-trade-embargo|1"] = [[400,720]];
+SNDCUE["greed-treasure-broker|2"] = [[1550,2790]];
+SNDCUE["greed-truce|3"] = [[700,317],[1919,2296]];
+SNDCUE["illusion-banish|2"] = [[480,0],[1450,1746]];
+SNDCUE["illusion-doppelgangers|1"] = [[1570,2470]];
+SNDCUE["illusion-glamor|1"] = [[1180,2000]];
+SNDCUE["illusion-hall-of-mirrors|2"] = [[1340,2201]];
+SNDCUE["illusion-levitation|1"] = [[300,0],[1180,1584]];
+SNDCUE["illusion-masquerade|1"] = [[150,0],[1140,1782]];
+SNDCUE["illusion-misdirection|2"] = [[1180,1841]];
+SNDCUE["illusion-pick-a-card|2"] = [[1400,1841]];
+SNDCUE["illusion-polymorph|2"] = [[150,0],[1140,1782]];
+SNDCUE["illusion-stunt-double|1"] = [[800,1403]];
+SNDCUE["momentum-blink|2"] = [[40,354]];
+SNDCUE["momentum-bullet-time|3"] = [[500,200]];
+SNDCUE["momentum-forced-march|1"] = [[600,1080]];
+SNDCUE["momentum-rapid-deployment|2"] = [[900,1361]];
+SNDCUE["momentum-rapid-retreat|1"] = [[650,1037]];
+SNDCUE["momentum-strafe|1"] = [[350,630]];
+SNDCUE["momentum-taxes|1"] = [[620,1080]];
+SNDCUE["nature-ambush|2"] = [[750,1350]];
+SNDCUE["nature-bountiful-harvest|1"] = [[550,990]];
+SNDCUE["nature-brambles|1"] = [[920,1656]];
+SNDCUE["nature-forage|1"] = [[510,918]];
+SNDCUE["nature-hunted|1"] = [[1300,2133]];
+SNDCUE["nature-locust-swarm|2"] = [[1640,2190]];
+SNDCUE["nature-root-bridge|1"] = [[1060,1881]];
+SNDCUE["nature-scavenge|1"] = [[910,1421]];
+SNDCUE["nature-sinkhole|1"] = [[100,0],[805,1269]];
+SNDCUE["nature-strangling-vines|1"] = [[760,1368]];
+SNDCUE["nature-strangling-vines|2"] = [[1180,2124]];
+SNDCUE["nature-strangling-vines|3"] = [[1760,2343]];
+SNDCUE["nature-verdant-growth|3"] = [[1000,654],[1970,2400]];
+SNDCUE["nature-whirlpool|1"] = [[1000,1800]];
+SNDCUE["sleet-abyssal-aid|1"] = [[100,454],[1400,2275]];
+SNDCUE["sleet-abyssal-ascension|3"] = [[2200,3380]];
+SNDCUE["sleet-deep-ones-landing|1"] = [[650,351],[1200,1341]];
+SNDCUE["sleet-deep-ones-landing|2"] = [[650,351]];
+SNDCUE["sleet-deep-ones-landing|3"] = [[650,351],[2480,3448]];
+SNDCUE["sleet-drowned-dominion|2"] = [[3040,2391]];
+SNDCUE["sleet-frozen-gaze|1"] = [[1820,2402]];
+SNDCUE["sleet-sea-monster|1"] = [[50,313]];
+SNDCUE["sleet-spreading-madness|2"] = [[100,633],[1920,2241]];
+SNDCUE["sleet-tentacle-snare|1"] = [[1400,1971]];
+SNDCUE["sleet-tsunami|1"] = [[450,794],[1500,2249]];
+SNDCUE["sleet-tsunami|3"] = [[3200,3527]];
+SNDCUE["smoke-assassinate|1"] = [[1000,1301]];
+SNDCUE["smoke-assassinate|2"] = [[1010,1818]];
+SNDCUE["smoke-backstab|1"] = [[700,1260]];
+SNDCUE["smoke-backstab|2"] = [[700,1260]];
+SNDCUE["smoke-choking-smoke|1"] = [[900,1620]];
+SNDCUE["smoke-choking-smoke|3"] = [[1800,2902]];
+SNDCUE["smoke-creeping-shadow|1"] = [[1200,1922]];
+SNDCUE["smoke-shadow-leap|1"] = [[1100,1733]];
+SNDCUE["smoke-shadow-step|1"] = [[900,1523]];
+SNDCUE["smoke-shadow-walk|1"] = [[1000,1655]];
+SNDCUE["smoke-shroud-of-night|1"] = [[980,1764]];
+SNDCUE["smoke-shroud-of-night|2"] = [[500,160]];
+SNDCUE["smoke-shroud-of-night|3"] = [[500,51],[2280,2902]];
+SNDCUE["smoke-smoke-bomb|1"] = [[1220,2196]];
+SNDCUE["smoke-smoke-trail|1"] = [[1300,1878]];
+SNDCUE["smoke-smoke-trail|2"] = [[1300,2063]];
+SNDCUE["smoke-smoke-trail|3"] = [[1860,2901]];
+SNDCUE["smoke-thieves-cut|1"] = [[730,1314]];
+SNDCUE["smoke-twin-shadows|1"] = [[1400,1701]];
+SNDCUE["smoke-vanish|1"] = [[1000,1750]];
+SNDCUE["smoke-watching-eyes|2"] = [[1250,1917]];
+SNDCUE["spark-fireball|1"] = [[1100,830]];
+SNDCUE["spark-fireball|2"] = [[1100,789]];
+SNDCUE["spark-fireball|3"] = [[1100,797]];
+SNDCUE["spark-firestorm|1"] = [[0,164]];
+SNDCUE["spark-firestorm|2"] = [[0,156],[3004,2673]];
+SNDCUE["spark-firestorm|3"] = [[3747,2728]];
+SNDCUE["spark-ignite|1"] = [[1020,1573]];
+SNDCUE["spark-scorched-earth|1"] = [[1959,3038]];
+SNDCUE["spark-scorched-earth|2"] = [[2489,3037]];
+SNDCUE["spark-smouldering-ruins|1"] = [[1900,2309]];
+SNDCUE["spark-volcanic-fumes|2"] = [[900,519]];
+SNDCUE["spark-volcanic-fumes|3"] = [[900,471]];
+SNDCUE["stars-aurora-veil|2"] = [[1800,2501]];
+SNDCUE["stars-black-hole|2"] = [[2000,2401]];
+SNDCUE["stars-celestial-alignment|3"] = [[1800,2601]];
+SNDCUE["stars-constellation|2"] = [[1500,2700]];
+SNDCUE["stars-counterspell|2"] = [[1100,1601]];
+SNDCUE["stars-meteor-shower|3"] = [[1740,2785]];
+SNDCUE["stars-moonlit-path|1"] = [[1200,2155]];
+SNDCUE["stars-silence|2"] = [[2000,2401]];
+SNDCUE["stars-stardust|1"] = [[1400,2201]];
+SNDCUE["stars-starfall|1"] = [[1010,1452]];
+SNDCUE["stars-starfall|3"] = [[400,982]];
+SNDCUE["stars-stargazing|1"] = [[1100,1980]];
+SNDCUE["stars-stargazing|3"] = [[1100,1980]];
+SNDCUE["stars-starlight|2"] = [[1100,1801]];
+SNDCUE["stars-wormhole|2"] = [[700,320],[1900,2451]];
+SNDCUE["stone-annexation|2"] = [[1600,2043]];
+SNDCUE["stone-boiling-oil|1"] = [[900,1620]];
+SNDCUE["stone-build-fort|2"] = [[1460,2628]];
+SNDCUE["stone-build-pontoon|2"] = [[1120,2016]];
+SNDCUE["stone-build-wall|2"] = [[1200,1882]];
+SNDCUE["stone-dig-in|1"] = [[800,1440]];
+SNDCUE["stone-entrench|1"] = [[800,1440]];
+SNDCUE["stone-garrison|1"] = [[1000,1800]];
+SNDCUE["stone-high-ground|1"] = [[1500,2700]];
+SNDCUE["stone-master-builder|1"] = [[1260,2268]];
+SNDCUE["stone-master-builder|3"] = [[500,151],[1400,1771]];
+SNDCUE["stone-muster|1"] = [[850,1530]];
+SNDCUE["stone-quarry|1"] = [[950,1710]];
+SNDCUE["stone-razorwire|1"] = [[660,1188]];
+SNDCUE["stone-reinforced-walls|1"] = [[800,1440]];
+SNDCUE["stone-toll-gates|1"] = [[970,1746]];
+SNDCUE["stone-trench-line|1"] = [[900,1620]];
+SNDCUE["stone-unyielding|2"] = [[1300,2305]];
+SNDCUE["stone-watchtowers|2"] = [[600,272],[1300,1532]];
+SNDCUE["undead-blight|1"] = [[600,1080]];
+SNDCUE["undead-cannibalise|1"] = [[780,1404]];
+SNDCUE["undead-decay|2"] = [[2000,2913]];
+SNDCUE["undead-enfeeble|1"] = [[900,1620]];
+SNDCUE["undead-mounting-dread|1"] = [[2500,2801]];
+SNDCUE["undead-pandemic|1"] = [[1200,2160]];
+SNDCUE["undead-poisoned-wells|1"] = [[34,0],[920,1595]];
+SNDCUE["undead-restoring-decay|1"] = [[7,0],[1100,1967]];
+SNDCUE["undead-rot|2"] = [[2000,3262]];
+SNDCUE["undead-silence|2"] = [[2000,2392]];
+SNDCUE["undead-zombie-horde|1"] = [[1200,1682]];
 
 var SLRUNES = "\u16a0\u16a2\u16a6\u16a8\u16b1\u16b2\u16b7\u16b9\u16ba\u16be\u16c1\u16c3\u16c7\u16c8\u16c9\u16ca\u16cf\u16d2\u16d6\u16d7\u16da\u16dc\u16de\u16df";
 function sleetRuneChar() {
@@ -6730,6 +6955,51 @@ function fxgExtras(L, p, t) {
     fxgRain(g, x, y, 16, 46, an, 400);
   }
 }
+/* pictures for the two Greed cards that had only the size layers: Truce (a white flag over a ring of coins, a dove) and Black Market (a shadowy stall
+   where a card and a coin swap places); drawn at every size, a little larger for Medium and Big */
+function fxgPic(L, p, cid, t) {
+  if (cid !== "greed-truce" && cid !== "greed-black-market") return;
+  var g = mfx(L, "g", { "pointer-events": "none" }),
+    an = function (e, kf, o) {
+      o.fill = "both";
+      o.delay = o.delay || 0;
+      if (e.animate) e.animate(kf, o);
+    },
+    sc = [0.85, 1.1, 1.4][(t || 2) - 1],
+    x = p[0],
+    y = p[1],
+    fl;
+  setTimeout(function () {
+    g.remove();
+  }, 4200);
+  if (cid === "greed-truce") {
+    fxRing(g, x, y, 8, 44 * sc, an, 100, "#ffffff", 2.4, 1300);
+    for (var i = 0; i < 8; i++) {
+      var a = (i / 8) * 6.2832,
+        c = mfx(g, "circle", { cx: x + Math.cos(a) * 26 * sc, cy: y + Math.sin(a) * 14 * sc, r: 2.6, fill: "#f1c40f", stroke: "#9c7420", "stroke-width": 0.8 });
+      an(c, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 1, transform: "scale(1)", offset: 0.3 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: 2200, delay: 200 + i * 70, easing: "ease-out" });
+    }
+    fl = mfx(g, "text", { x: x, y: y - 6, "text-anchor": "middle", style: "font-size:" + Math.round(18 * sc) + "px" }, "🏳️");
+    fl.style.transformBox = "fill-box";
+    fl.style.transformOrigin = "20% 90%";
+    an(fl, [{ opacity: 0, transform: "scale(.3) rotate(0)" }, { opacity: 1, transform: "scale(1) rotate(-8deg)", offset: 0.2 }, { opacity: 1, transform: "scale(1) rotate(8deg)", offset: 0.4 }, { opacity: 1, transform: "scale(1) rotate(-8deg)", offset: 0.6 }, { opacity: 1, transform: "scale(1) rotate(8deg)", offset: 0.8 }, { opacity: 0, transform: "scale(1) rotate(0)" }], { duration: 2400, delay: 200, easing: "ease-in-out" });
+    var dv = mfx(g, "text", { x: x - 40, y: y - 18, "text-anchor": "middle", style: "font-size:" + Math.round(12 * sc) + "px" }, "🕊️");
+    an(dv, [{ opacity: 0, transform: "translate(0,6px)" }, { opacity: 1, transform: "translate(26px,-4px)", offset: 0.3 }, { opacity: 1, transform: "translate(60px,-12px)", offset: 0.7 }, { opacity: 0, transform: "translate(84px,-22px)" }], { duration: 2000, delay: 700, easing: "ease-in-out" });
+    return;
+  }
+  /* black market */
+  var st = mfx(g, "g", { opacity: 0 });
+  mfx(st, "rect", { x: x - 24 * sc, y: y - 6, width: 48 * sc, height: 18, rx: 2, fill: "#1a1208", stroke: "#9c7420", "stroke-width": 1.2 });
+  mfx(st, "path", { d: "M" + (x - 28 * sc) + " " + (y - 6) + " L" + (x - 20 * sc) + " " + (y - 16) + " L" + (x + 20 * sc) + " " + (y - 16) + " L" + (x + 28 * sc) + " " + (y - 6) + " Z", fill: "#3a2a12", stroke: "#9c7420", "stroke-width": 1 });
+  an(st, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "translateY(0)", offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: 2800, easing: "ease-out" });
+  var eyes = mfx(g, "text", { x: x, y: y + 6, "text-anchor": "middle", style: "font-size:8px" }, "👀");
+  an(eyes, [{ opacity: 0 }, { opacity: 0, offset: 0.25 }, { opacity: 1, offset: 0.35 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: 2800 });
+  var cd = mfx(g, "text", { x: x - 14 * sc, y: y + 2, "text-anchor": "middle", style: "font-size:" + Math.round(12 * sc) + "px" }, "🃏"),
+    cn = mfx(g, "text", { x: x + 14 * sc, y: y - 24, "text-anchor": "middle", style: "font-size:" + Math.round(12 * sc) + "px" }, "💰");
+  an(cd, [{ opacity: 0, transform: "translate(0,0)" }, { opacity: 1, transform: "translate(0,-6px)", offset: 0.3 }, { opacity: 1, transform: "translate(" + 28 * sc + "px,-26px)", offset: 0.65 }, { opacity: 0, transform: "translate(" + 34 * sc + "px,-36px)" }], { duration: 2400, delay: 400, easing: "ease-in-out" });
+  an(cn, [{ opacity: 0, transform: "translate(0,0)" }, { opacity: 1, transform: "translate(0,6px)", offset: 0.3 }, { opacity: 1, transform: "translate(" + -28 * sc + "px,26px)", offset: 0.65 }, { opacity: 0, transform: "translate(" + -34 * sc + "px,34px)" }], { duration: 2400, delay: 400, easing: "ease-in-out" });
+  fxRing(g, x, y, 6, 36 * sc, an, 1000, "#f1c40f", 2, 900);
+}
 
 /* ===== Plague / Undead effects, reworked per size (request BZ) =====
    Undead draws its map effects in mapFx (340: green-purple mist and a skull), the 350/430/440 pieces and the plague helpers.
@@ -6784,6 +7054,46 @@ function fxuExtras(L, p, t) {
     var sk = mfx(g, "text", { x: x, y: y, "text-anchor": "middle", style: "font-size:18px", opacity: 0 }, "💀");
     an(sk, [{ opacity: 0, transform: "translateY(6px) scale(.5)" }, { opacity: 0.9, transform: "translateY(-10px) scale(1)", offset: 0.35 }, { opacity: 0, transform: "translateY(-32px) scale(1.3)" }], { duration: 2000, delay: 500, easing: "ease-out" });
   }
+}
+/* pictures for the two Plague cards that had only the size layers: Rot (a sickly stain spreads with mould spots and bubbles) and Mounting Dread
+   (a tolling bell with dark rings and rising skulls); drawn at every size, a little larger for Medium and Big */
+function fxuPic(L, p, cid, t) {
+  if (cid !== "undead-rot" && cid !== "undead-mounting-dread") return;
+  var g = mfx(L, "g", { "pointer-events": "none" }),
+    an = function (e, kf, o) {
+      o.fill = "both";
+      o.delay = o.delay || 0;
+      if (e.animate) e.animate(kf, o);
+    },
+    sc = [0.85, 1.1, 1.4][(t || 2) - 1],
+    x = p[0],
+    y = p[1];
+  setTimeout(function () {
+    g.remove();
+  }, 4200);
+  if (cid === "undead-rot") {
+    var st = mfx(g, "ellipse", { cx: x, cy: y + 8, rx: 4, ry: 2, fill: "#3d5a24", "fill-opacity": 0.85, stroke: "#5b8a3a", "stroke-width": 1 });
+    an(st, [{ rx: 4, ry: 2, opacity: 0 }, { rx: 30 * sc, ry: 11 * sc, opacity: 0.9, offset: 0.35 }, { rx: 34 * sc, ry: 12 * sc, opacity: 0.85, offset: 0.75 }, { rx: 36 * sc, ry: 13 * sc, opacity: 0 }], { duration: 3000, easing: "ease-out" });
+    for (var i = 0; i < 7; i++) {
+      var m = mfx(g, "circle", { cx: x + rnd(-24, 24) * sc, cy: y + 8 + rnd(-7, 7) * sc, r: rnd(1.6, 3.4), fill: pk(["#7dcea0", "#8e44ad", "#a9cf54"]) });
+      an(m, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 1, transform: "scale(1)", offset: 0.3 }, { opacity: 0.8, offset: 0.8 }, { opacity: 0 }], { duration: 2400, delay: 500 + i * 160, easing: "ease-out" });
+    }
+    fxuBubbles(g, x, y + 4, 6, an, 700);
+    var vi = mfx(g, "text", { x: x, y: y - 2, "text-anchor": "middle", style: "font-size:" + Math.round(14 * sc) + "px" }, "🦠");
+    an(vi, [{ opacity: 0, transform: "translateY(6px) scale(.5)" }, { opacity: 1, transform: "translateY(-4px) scale(1)", offset: 0.3 }, { opacity: 1, offset: 0.7 }, { opacity: 0, transform: "translateY(-16px)" }], { duration: 2600, delay: 200, easing: "ease-out" });
+    return;
+  }
+  var bl = mfx(g, "text", { x: x, y: y - 4, "text-anchor": "middle", style: "font-size:" + Math.round(18 * sc) + "px" }, "🔔");
+  bl.style.transformBox = "fill-box";
+  bl.style.transformOrigin = "50% 5%";
+  an(bl, [{ opacity: 0, transform: "rotate(0)" }, { opacity: 1, transform: "rotate(-24deg)", offset: 0.12 }, { opacity: 1, transform: "rotate(24deg)", offset: 0.3 }, { opacity: 1, transform: "rotate(-20deg)", offset: 0.5 }, { opacity: 1, transform: "rotate(16deg)", offset: 0.7 }, { opacity: 0, transform: "rotate(0)" }], { duration: 3000, delay: 100, easing: "ease-in-out" });
+  [250, 1000, 1750].forEach(function (d, k) {
+    fxRing(g, x, y, 6, (34 + k * 6) * sc, an, d, "#8e44ad", 2.2, 1100);
+  });
+  [-18, 0, 18].forEach(function (dx, k) {
+    var sk = mfx(g, "text", { x: x + dx, y: y + 10, "text-anchor": "middle", style: "font-size:" + Math.round(9 * sc) + "px" }, "💀");
+    an(sk, [{ opacity: 0, transform: "translateY(4px)" }, { opacity: 0.9, transform: "translateY(-6px)", offset: 0.4 }, { opacity: 0, transform: "translateY(-24px)" }], { duration: 1800, delay: 600 + k * 500, easing: "ease-out" });
+  });
 }
 
 var BPDL=780;
@@ -7447,6 +7757,100 @@ function gasCloud(L, x, y, big) {
     b.style.animationDuration = rnd(5, 8).toFixed(2) + "s";
   }
   return g;
+}
+
+function explodeFx(x, y, ic, dl) {
+  var L = pfxTop();
+  if (!L) return;
+  var g = mfx(L, "g", {});
+  setTimeout(function () {
+    g.remove();
+  }, 3200 + dl);
+  function A(e, kf, o) {
+    o.fill = "both";
+    o.delay = (o.delay || 0) + dl;
+    if (e.animate) e.animate(kf, o);
+  }
+  var t = mfx(g, "text", { x: x, y: y + 4, "text-anchor": "middle", style: "font-size:13px" }, ic);
+  A(
+    t,
+    [
+      { transform: "scale(1) rotate(0)", opacity: 1 },
+      { transform: "scale(1.25) rotate(-8deg)", opacity: 1, offset: 0.35 },
+      { transform: "scale(1.15) rotate(8deg)", opacity: 1, offset: 0.55 },
+      { transform: "scale(1.9)", opacity: 0 },
+    ],
+    { duration: 420, easing: "ease-in" },
+  );
+  var fl = mfx(g, "circle", { cx: x, cy: y, r: 4, fill: "#ff4d4d" });
+  A(
+    fl,
+    [
+      { transform: "scale(.4)", opacity: 0 },
+      { transform: "scale(.4)", opacity: 0, offset: 0.5 },
+      { transform: "scale(4)", opacity: 0.8, offset: 0.65 },
+      { transform: "scale(6)", opacity: 0 },
+    ],
+    { duration: 650 },
+  );
+  var st = mfx(g, "path", { d: blobPath(x, y + 6, 15), fill: "#6e0b10" });
+  A(
+    st,
+    [
+      { transform: "scale(.2)", opacity: 0 },
+      { transform: "scale(.2)", opacity: 0, offset: 0.15 },
+      { transform: "scale(1)", opacity: 0.8, offset: 0.25 },
+      { transform: "scale(1)", opacity: 0.75, offset: 0.8 },
+      { opacity: 0 },
+    ],
+    { duration: 3000 },
+  );
+  for (var i = 0; i < 22; i++) {
+    var a = Math.random() * 6.283,
+      d = rnd(16, 46),
+      r = rnd(1.4, 3.6),
+      c = mfx(g, "circle", { cx: x, cy: y, r: r, fill: pk(["#8b0000", "#b0141c", "#c0392b", "#6e0b10"]) });
+    A(
+      c,
+      [
+        { transform: "translate(0,0)", opacity: 0 },
+        { transform: "translate(0,0)", opacity: 1, offset: 0.12 },
+        {
+          transform:
+            "translate(" + (Math.cos(a) * d).toFixed(1) + "px," + (Math.sin(a) * d * 0.7 - 8).toFixed(1) + "px)",
+          opacity: 1,
+          offset: 0.45,
+        },
+        {
+          transform:
+            "translate(" + (Math.cos(a) * d * 1.1).toFixed(1) + "px," + (Math.sin(a) * d * 0.7 + 4).toFixed(1) + "px)",
+          opacity: 0.85,
+          offset: 0.6,
+        },
+        { opacity: 0 },
+      ],
+      { duration: 1900, delay: rnd(0, 60), easing: "cubic-bezier(.2,.7,.4,1)" },
+    );
+  }
+  for (var j = 0; j < 6; j++) {
+    var a2 = Math.random() * 6.283,
+      d2 = rnd(14, 34),
+      sp = mfx(g, "path", {
+        d: blobPath(x + Math.cos(a2) * d2, y + Math.sin(a2) * d2 * 0.7, rnd(3, 6)),
+        fill: "#7a0a10",
+      });
+    A(
+      sp,
+      [
+        { opacity: 0 },
+        { opacity: 0, offset: 0.25 },
+        { opacity: 0.85, offset: 0.3 },
+        { opacity: 0.8, offset: 0.8 },
+        { opacity: 0 },
+      ],
+      { duration: 2800 },
+    );
+  }
 }
 
 var FXMOMPG=1;
@@ -11001,6 +11405,30 @@ function ilpExtras(L, p, i, t) {
 function ilpT(cid, fx) {
   return FXT ? FXT.t : fxTier(cid, fx || {}, "play");
 }
+/* Sleight of Hand is played in secret, so it had no picture of its own: a wand flick and five phantom copies popping up beside the new units */
+function ilpPic(L, p, cid) {
+  if (cid !== "illusion-sleight-of-hand" || !p) return;
+  var g = mfx(L, "g", { "pointer-events": "none" }),
+    an = function (e, kf, o) {
+      o.fill = "both";
+      o.delay = o.delay || 0;
+      if (e.animate) e.animate(kf, o);
+    },
+    x = p[0],
+    y = p[1];
+  setTimeout(function () {
+    g.remove();
+  }, 3800);
+  var w = mfx(g, "text", { x: x - 14, y: y - 8, "text-anchor": "middle", style: "font-size:15px" }, "🪄");
+  w.style.transformBox = "fill-box";
+  w.style.transformOrigin = "20% 90%";
+  an(w, [{ opacity: 0, transform: "rotate(-40deg)" }, { opacity: 1, transform: "rotate(10deg)", offset: 0.25 }, { opacity: 1, transform: "rotate(-10deg)", offset: 0.5 }, { opacity: 0, transform: "rotate(20deg)" }], { duration: 1400, easing: "ease-in-out" });
+  fxRing(g, x, y, 6, 34, an, 400, "#d9b3ff", 2, 900);
+  for (var i = 0; i < 5; i++) {
+    var gh = mfx(g, "text", { x: x - 28 + i * 14, y: y + 4, "text-anchor": "middle", style: "font-size:10px" }, "👻");
+    an(gh, [{ opacity: 0, transform: "translateY(6px) scale(.3)" }, { opacity: 0.65, transform: "translateY(-6px) scale(1)", offset: 0.35 }, { opacity: 0.65, transform: "translateY(-8px) scale(1)", offset: 0.75 }, { opacity: 0, transform: "translateY(-18px) scale(1.1)" }], { duration: 2000, delay: 500 + i * 160, easing: "ease-out" });
+  }
+}
 (function () {
   var s0 = illusionSpecial,
     pf0 = pfxTop;
@@ -11025,6 +11453,7 @@ function ilpT(cid, fx) {
       if (sw) pfxTop = pf0;
     }
     try {
+      ilpPic(L, fo.pts[0] || sHome(fx.k), cid);
       fo.pts.slice(0, 8).forEach(function (p, i) {
         ilpExtras(L, p, i, t);
       });
@@ -14960,6 +15389,11 @@ function foMark(S,idx,e){emo(S,idx,e,16,-14)}
  F2("forge-reclaim",3000,"The equipment returns to you.");
  F2("forge-prospector-s-claim",3600,"The claim stays at your capital.",function(S){S.at(2200,function(){emo(S,[0],"⛏️",16,-14)})});
 })();
+function bloodPic(g,x,y,cid,an){var bx=/^blood-(offering|blood-money)$/.test(cid),bc=/^blood-(boiling-blood|blinding-blood|sacrificial-pact)$/.test(cid);
+if(bx||bc||cid==="blood-blood-gate")explodeFx(x,y,"\uD83D\uDDE1\uFE0F",0);
+if(bc)[cells[1].p,cells[2].p].forEach(function(q,k){for(var i=0;i<5;i++){var c=mfx(g,"circle",{cx:x,cy:y,r:rnd(1.6,2.6),fill:"#b0141c"});c.animate&&c.animate([{transform:"translate(0,0)",opacity:1},{transform:"translate("+((q[0]-x)/2).toFixed(1)+"px,"+((q[1]-y)/2-18).toFixed(1)+"px)",opacity:1,offset:.5},{transform:"translate("+(q[0]-x).toFixed(1)+"px,"+(q[1]-y).toFixed(1)+"px)",opacity:1,offset:.95},{opacity:0}],{duration:520,delay:380+i*40,easing:"ease-in",fill:"both"})}var sp=mfx(g,"path",{d:blobPath(q[0],q[1],9),fill:"#8b0000","fill-opacity":.75});sp.animate&&sp.animate([{transform:"scale(.2)",opacity:0},{transform:"scale(.2)",opacity:0,offset:.18},{transform:"scale(1.15)",opacity:1,offset:.24},{transform:"scale(1)",opacity:.8,offset:.8},{opacity:0}],{duration:2800,delay:900,fill:"both"})});
+else if(cid==="blood-blood-gate"){var dl=function(e,kf,o){o.delay=(o.delay||0)+1500;an(e,kf,o)};poolFx(g,x,y,{cid:"x",at:[],sac:[],k:1},an,true);poolFx(g,cells[1].p[0],cells[1].p[1],{cid:"x",at:[],sac:[],k:1},dl,true)}
+else if(!bx)poolFx(g,x,y,{cid:cid,at:[],sac:[],k:1},an,true)}
 function greedPic(fx){var c=fx.cid,L=pfxTop(),me=cells[0].p,o=cells[1].p,o2=cells[2].p;function big(p,sc){var g=el("g",{transform:"translate("+p[0]+" "+p[1]+") scale("+sc+") translate("+-p[0]+" "+-p[1]+")"},L);return g}
 if(c==="greed-inflation"||c==="greed-market-crash")graphFx(big(me,1.6),me[0],me[1],0,c==="greed-inflation");else if(c==="greed-interest")graphFx(big(me,1.6),me[0],me[1],0,true,"#2ecc71");else if(c==="greed-bulk-order")crateFx(L,me[0],me[1],0);else if(c==="greed-shared-wealth"){coinFlight(L,me,o,3,0);coinFlight(L,o,me,6,1500)}else if(c==="greed-hostile-takeover"||c==="greed-mercenary"||c==="greed-bribe")shakeAbove(L,o[0],o[1],0);else if(c==="greed-plunder"||c==="greed-trade-embargo"||c==="greed-tribute"||c==="greed-embezzlement")coinFlight(L,o,me,6,0);else if(c==="greed-treasure-broker"){coinFlight(L,me,o,10,0);chestFlight(L,o,me,1200)}else if(c==="greed-land-swap"){shakeAbove(L,o[0],o[1],0);shakeAbove(L,o2[0],o2[1],150)}}
 function plaguePic(fx){var c=fx.cid,L=pfxTop(),me=cells[0].p,o=cells[1].p,o2=cells[2].p;
@@ -14991,7 +15425,7 @@ function play(cell){
   var fx={at:[0,1,2],cid:c.id,k:1};
   FXT={t:t};
   try{
-    if(cell._stage===4)fxAwaken(g,an);else if(cell._stage)fxAscStage(g,x,y,cell._stage,an);else if(c.id==="spark-blaze-of-glory")fxIgnite(g,x,y,an,0);else if(/^blood-/.test(c.id)){bloodPenta(g,x,y+14,38,0,3400,1);cell._tm.push(setTimeout(function(){CURL=g;fxRing(g,x,y,6,46,an,0,"#9b111e",3,900);poolFx(g,x,y,{cid:c.id,at:[],sac:[],k:1},an,true);fxbExtras(g,[x,y],t)},BPDL))}else if(/^greed-/.test(c.id)){CURL=g;fxRing(g,x,y,6,46,an,0,"#f1c40f",3,900);fxCoins(g,x,y,6,an,0);fxgExtras(g,[x,y],t);greedPic(fx)}else if(/^undead-/.test(c.id)){CURL=g;fxRing(g,x,y,6,46,an,0,"#7dcea0",3,900);fxWisps(g,x,y,5,an,0,14,26,["#7dcea0","#8e44ad","#5b8a3a"]);fxuExtras(g,[x,y],t);plaguePic(fx)}else if(/^fate-/.test(c.id)){CURL=g;mfsSpecial({cid:c.id,k:1,at:[1],q:{bbat:1},x:{}})}else if(/^illusion-/.test(c.id)){CURL=g;illusionSpecial({cid:c.id,k:1,at:[1,2],q:{},x:{sp:[1,2],q:1}})}else if(/^(stars|forge)-/.test(c.id)){CURL=g;var spf=c.id.indexOf('stars-')===0?starSpecial:forgeSpecial;spf({cid:c.id,k:1,at:[1,2],q:{s_hit:1,s_grp:1,s_to:2,s_bh:1,s_wz:0,s_lt:2,s_w1:1,s_w2:2,s_c1:0,s_c2:1,s_c3:2,pl:1,fo_grp:1,fo_dun:1,vic:null},x:{h:t===3?4:t===2?2:1,spl:[2],fr:1,to:2,kw:'flying',n:3,ic:'⚒️'}})}else if(typeof STP!=='undefined'&&STP[c.id]){CURL=g;STP[c.id](g,{cid:c.id,k:1,at:[0,1,2],q:{st_own:0,st_cas:0,st_grp:0,sl_wt:0,sl_dom:0,sl_sea:'x',vic:null},x:{at:[0,1,2],src:[1,2],paths:[[0,1,2]]}},t,'#e67e22')}else{FXKIT[c.id](g,x,y,an,fx,0);fxTierExtras(g,x,y,an,t,c.id,fx,0)}
+    if(cell._stage===4)fxAwaken(g,an);else if(cell._stage)fxAscStage(g,x,y,cell._stage,an);else if(c.id==="spark-blaze-of-glory")fxIgnite(g,x,y,an,0);else if(/^blood-/.test(c.id)){bloodPenta(g,x,y+14,38,0,3400,1);cell._tm.push(setTimeout(function(){CURL=g;fxRing(g,x,y,6,46,an,0,"#9b111e",3,900);bloodPic(g,x,y,c.id,an);fxbExtras(g,[x,y],t)},BPDL))}else if(/^greed-/.test(c.id)){CURL=g;fxRing(g,x,y,6,46,an,0,"#f1c40f",3,900);fxCoins(g,x,y,6,an,0);fxgExtras(g,[x,y],t);fxgPic(g,[x,y],c.id,t);greedPic(fx)}else if(/^undead-/.test(c.id)){CURL=g;fxRing(g,x,y,6,46,an,0,"#7dcea0",3,900);fxWisps(g,x,y,5,an,0,14,26,["#7dcea0","#8e44ad","#5b8a3a"]);fxuExtras(g,[x,y],t);fxuPic(g,[x,y],c.id,t);plaguePic(fx)}else if(/^fate-/.test(c.id)){CURL=g;mfsSpecial({cid:c.id,k:1,at:[1],q:{bbat:1},x:{}})}else if(/^illusion-/.test(c.id)){CURL=g;illusionSpecial({cid:c.id,k:1,at:[1,2],q:{},x:{sp:[1,2],q:1}})}else if(/^(stars|forge)-/.test(c.id)){CURL=g;var spf=c.id.indexOf('stars-')===0?starSpecial:forgeSpecial;spf({cid:c.id,k:1,at:[1,2],q:{s_hit:1,s_grp:1,s_to:2,s_bh:1,s_wz:0,s_lt:2,s_w1:1,s_w2:2,s_c1:0,s_c2:1,s_c3:2,pl:1,fo_grp:1,fo_dun:1,vic:null},x:{h:t===3?4:t===2?2:1,spl:[2],fr:1,to:2,kw:'flying',n:3,ic:'⚒️'}})}else if(typeof STP!=='undefined'&&STP[c.id]){CURL=g;STP[c.id](g,{cid:c.id,k:1,at:[0,1,2],q:{st_own:0,st_cas:0,st_grp:0,sl_wt:0,sl_dom:0,sl_sea:'x',vic:null},x:{at:[0,1,2],src:[1,2],paths:[[0,1,2]]}},t,'#e67e22')}else{CURL=svg;FXKIT[c.id](g,x,y,an,fx,0);fxTierExtras(g,x,y,an,t,c.id,fx,0)}
     var f=cell._stage?null:FULL[c.id];if(/^blood-/.test(c.id)){var at0=S.at;S.at=function(ms,fn){at0(ms+BPDL,fn)}}if(f)f.run(S);
   }catch(e){console.log(c.id,e)}
   FXT=null;
@@ -15000,7 +15434,8 @@ function play(cell){
     sndCardPlay(cell._stage?c.id+'#'+cell._stage:c.id,t,{n:[2,6,12][t-1]});
     if(c.id==='spark-blaze-of-glory')cell._tm.push(setTimeout(function(){sndCardPlay('spark-blaze-of-glory#boom',t,{})},5200));
   }
-  cell._tm.push(setTimeout(function(){play(cell)},dur+1200));
+  var mm=(typeof MEAS!=='undefined')&&MEAS[c.id+'|'+cell._t+'|'+(cell._stage||0)];if(mm&&mm>dur)dur=mm;
+  if(!window.__NOLOOP)cell._tm.push(setTimeout(function(){play(cell)},dur+1200));
 }
 
 function sampleCard(dk,st){
@@ -15049,6 +15484,7 @@ function build(deck){
       cell.innerHTML="<b></b><div class='stage'><svg viewBox='0 0 220 170'></svg><button>Replay</button><button class='lis'>Listen</button></div>";
       cell.querySelector("b").innerHTML=TN[t]+(c.plays.length>1?" <i>"+(/wildfire|fumes|scorched|firestorm|whispering|shroud/.test(c.id)?["1-2 spaces","3-4 spaces","5+ spaces"][t-1]:/fireball|backflash|smouldering|tsunami|deep-ones|drowned|smoke-trail|locust|vines/.test(c.id)?["1-4 spaces","5-9 spaces","10+ spaces"][t-1]:/backstab|assassinate/.test(c.id)?["when cast","when it strikes"][t-1]:"")+"</i>":"");
       var st=cell.querySelector("svg");cell._svg=st;if(c.id==="spark-blaze-of-glory"){st.setAttribute("viewBox","-130 -90 480 350");cell.style.maxWidth="560px";cell.style.flexBasis="460px"}cell._card=c;cell._t=t;
+      var ovr=MEAS[c.id+'|'+t+'|0|o'];if(ovr&&c.id!=="spark-blaze-of-glory"){var pd=Math.min(Math.round(ovr)+10,300);st.setAttribute("viewBox",(-pd)+" "+(-pd)+" "+(220+2*pd)+" "+(170+2*pd))}
       cell.querySelector("button").onclick=function(){play(cell)};
       cell.querySelector(".lis").onclick=function(){setSound(true);if(HEAR){HEAR.classList.remove('hear');cellSilence(HEAR)}HEAR=cell;cell.classList.add('hear');play(cell)};
       d.querySelector(".row").appendChild(cell);
@@ -15057,7 +15493,7 @@ function build(deck){
     });
     if(c.id==='sleet-abyssal-ascension'){[[2,2,'Evolves into the Abyssal Vessel'],[3,3,'Evolves into the Incomplete Manifestation'],[4,3,'The Faceless One awakens (every player sees it, even through fog)']].forEach(function(a){
       var cell=document.createElement('div');cell.className='cell';cell.innerHTML="<b></b><div class='stage'><svg viewBox='0 0 220 170'></svg><button>Replay</button><button class='lis'>Listen</button></div>";
-      cell.querySelector('b').innerHTML=TN[a[1]]+" <i>"+a[2]+"</i>";cell._svg=cell.querySelector('svg');cell._card=c;cell._t=a[1];cell._stage=a[0];
+      cell.querySelector('b').innerHTML=TN[a[1]]+" <i>"+a[2]+"</i>";cell._svg=cell.querySelector('svg');cell._card=c;cell._t=a[1];cell._stage=a[0];var ov2=MEAS[c.id+'|'+a[1]+'|'+a[0]+'|o'];if(ov2){var pd2=Math.min(Math.round(ov2)+10,300);cell._svg.setAttribute('viewBox',(-pd2)+' '+(-pd2)+' '+(220+2*pd2)+' '+(170+2*pd2))}
       cell.querySelector('button').onclick=function(){play(cell)};
       cell.querySelector('.lis').onclick=function(){setSound(true);if(HEAR){HEAR.classList.remove('hear');cellSilence(HEAR)}HEAR=cell;cell.classList.add('hear');play(cell)};
       d.querySelector('.row').appendChild(cell);play(cell)});}

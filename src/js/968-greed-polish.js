@@ -53,6 +53,51 @@ function fxgExtras(L, p, t) {
     fxgRain(g, x, y, 16, 46, an, 400);
   }
 }
+/* pictures for the two Greed cards that had only the size layers: Truce (a white flag over a ring of coins, a dove) and Black Market (a shadowy stall
+   where a card and a coin swap places); drawn at every size, a little larger for Medium and Big */
+function fxgPic(L, p, cid, t) {
+  if (cid !== "greed-truce" && cid !== "greed-black-market") return;
+  var g = mfx(L, "g", { "pointer-events": "none" }),
+    an = function (e, kf, o) {
+      o.fill = "both";
+      o.delay = o.delay || 0;
+      if (e.animate) e.animate(kf, o);
+    },
+    sc = [0.85, 1.1, 1.4][(t || 2) - 1],
+    x = p[0],
+    y = p[1],
+    fl;
+  setTimeout(function () {
+    g.remove();
+  }, 4200);
+  if (cid === "greed-truce") {
+    fxRing(g, x, y, 8, 44 * sc, an, 100, "#ffffff", 2.4, 1300);
+    for (var i = 0; i < 8; i++) {
+      var a = (i / 8) * 6.2832,
+        c = mfx(g, "circle", { cx: x + Math.cos(a) * 26 * sc, cy: y + Math.sin(a) * 14 * sc, r: 2.6, fill: "#f1c40f", stroke: "#9c7420", "stroke-width": 0.8 });
+      an(c, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 1, transform: "scale(1)", offset: 0.3 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: 2200, delay: 200 + i * 70, easing: "ease-out" });
+    }
+    fl = mfx(g, "text", { x: x, y: y - 6, "text-anchor": "middle", style: "font-size:" + Math.round(18 * sc) + "px" }, "🏳️");
+    fl.style.transformBox = "fill-box";
+    fl.style.transformOrigin = "20% 90%";
+    an(fl, [{ opacity: 0, transform: "scale(.3) rotate(0)" }, { opacity: 1, transform: "scale(1) rotate(-8deg)", offset: 0.2 }, { opacity: 1, transform: "scale(1) rotate(8deg)", offset: 0.4 }, { opacity: 1, transform: "scale(1) rotate(-8deg)", offset: 0.6 }, { opacity: 1, transform: "scale(1) rotate(8deg)", offset: 0.8 }, { opacity: 0, transform: "scale(1) rotate(0)" }], { duration: 2400, delay: 200, easing: "ease-in-out" });
+    var dv = mfx(g, "text", { x: x - 40, y: y - 18, "text-anchor": "middle", style: "font-size:" + Math.round(12 * sc) + "px" }, "🕊️");
+    an(dv, [{ opacity: 0, transform: "translate(0,6px)" }, { opacity: 1, transform: "translate(26px,-4px)", offset: 0.3 }, { opacity: 1, transform: "translate(60px,-12px)", offset: 0.7 }, { opacity: 0, transform: "translate(84px,-22px)" }], { duration: 2000, delay: 700, easing: "ease-in-out" });
+    return;
+  }
+  /* black market */
+  var st = mfx(g, "g", { opacity: 0 });
+  mfx(st, "rect", { x: x - 24 * sc, y: y - 6, width: 48 * sc, height: 18, rx: 2, fill: "#1a1208", stroke: "#9c7420", "stroke-width": 1.2 });
+  mfx(st, "path", { d: "M" + (x - 28 * sc) + " " + (y - 6) + " L" + (x - 20 * sc) + " " + (y - 16) + " L" + (x + 20 * sc) + " " + (y - 16) + " L" + (x + 28 * sc) + " " + (y - 6) + " Z", fill: "#3a2a12", stroke: "#9c7420", "stroke-width": 1 });
+  an(st, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "translateY(0)", offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: 2800, easing: "ease-out" });
+  var eyes = mfx(g, "text", { x: x, y: y + 6, "text-anchor": "middle", style: "font-size:8px" }, "👀");
+  an(eyes, [{ opacity: 0 }, { opacity: 0, offset: 0.25 }, { opacity: 1, offset: 0.35 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: 2800 });
+  var cd = mfx(g, "text", { x: x - 14 * sc, y: y + 2, "text-anchor": "middle", style: "font-size:" + Math.round(12 * sc) + "px" }, "🃏"),
+    cn = mfx(g, "text", { x: x + 14 * sc, y: y - 24, "text-anchor": "middle", style: "font-size:" + Math.round(12 * sc) + "px" }, "💰");
+  an(cd, [{ opacity: 0, transform: "translate(0,0)" }, { opacity: 1, transform: "translate(0,-6px)", offset: 0.3 }, { opacity: 1, transform: "translate(" + 28 * sc + "px,-26px)", offset: 0.65 }, { opacity: 0, transform: "translate(" + 34 * sc + "px,-36px)" }], { duration: 2400, delay: 400, easing: "ease-in-out" });
+  an(cn, [{ opacity: 0, transform: "translate(0,0)" }, { opacity: 1, transform: "translate(0,6px)", offset: 0.3 }, { opacity: 1, transform: "translate(" + -28 * sc + "px,26px)", offset: 0.65 }, { opacity: 0, transform: "translate(" + -34 * sc + "px,34px)" }], { duration: 2400, delay: 400, easing: "ease-in-out" });
+  fxRing(g, x, y, 6, 36 * sc, an, 1000, "#f1c40f", 2, 900);
+}
 (function () {
   var m0 = mapFx;
   mapFx = function (fx) {
@@ -62,8 +107,13 @@ function fxgExtras(L, p, t) {
     try {
       var L = polLayer(),
         p = fxgFocus(fx);
-      if (L && p) fxgExtras(L, p, fxgT(cid, fx));
+      if (L && p) {
+        var tt = fxgT(cid, fx);
+        fxgExtras(L, p, tt);
+        fxgPic(L, p, cid, tt);
+      }
     } catch (e) {}
   };
 })();
-window.RealmGreedPolish = { T: fxgT, focus: fxgFocus, extras: fxgExtras };
+window.RealmGreedPolish = {
+  pic: fxgPic, T: fxgT, focus: fxgFocus, extras: fxgExtras };
