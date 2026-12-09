@@ -254,7 +254,7 @@
       }
     };
   });
-  /* the Faceless One awakens (the picture: 3 s of whispers while the screen fades to black over 2 s and tentacles wiggle in, the eye snaps open at about
+  /* the Faceless One awakens (the picture: 3 s of whispers while the screen fades to black over 2 s, the eye snaps open at about
      3.35 s, "THE FACELESS ONE HAS AWOKEN" pops with it; nothing sounds when the eye closes): a low drone, a hard crack on the open, a drowned roar, haunting whispers */
   R["sleet-abyssal-ascension#4"] = {
     one: function (t, n, B) {
@@ -263,7 +263,7 @@
         sndTone({ at: B, dur: 8000, type: "sine", f0: 34, f1: 30, gain: 0.45, atk: 2, wet: 0.4 });
         sndTone({ at: B, dur: 8000, type: "sine", f0: 68, f1: 60, gain: 0.18, atk: 2, wet: 0.4 });
       });
-      /* the 3 s before the eye opens: eldritch whispers creep in and thicken while the screen goes black, with tentacles slithering in */
+      /* the 3 s before the eye opens: eldritch whispers creep in and thicken while the screen goes black */
       sndPlay("prewhisper", B + 80, function () {
         [[1800, 900, 0], [2800, 1400, 350], [1300, 650, 700], [3400, 1700, 1050], [2300, 1100, 1400], [1600, 800, 1750], [3000, 1500, 2100]].forEach(function (w) {
           sndNoise({ at: B + 80 + w[2], dur: 1500, type: "bandpass", f0: w[0], f1: w[1], q: 8, gain: 0.05 + w[2] / 20000, atk: 0.7, wet: 0.75 });
@@ -272,7 +272,6 @@
         sndTone({ at: B + 600, dur: 2600, type: "sine", f0: 233, f1: 466, gain: 0.05, atk: 1.4, wet: 0.85 });
         sndNoise({ at: B + 400, dur: 2700, type: "lowpass", f0: 200, f1: 90, q: 1, gain: 0.08, atk: 1.3, wet: 0.3 });
       });
-      for (var si = 0; si < 5; si++) squelch(B, 800 + si * 450, 0.09);
       /* the open: crack, thump and a flash of high shimmer */
       sndPlay("boom", X, function () {
         sndTone({ at: X, dur: 2600, type: "sine", f0: 85, f1: 26, gain: 0.95, atk: 0.006, grit: 2.5, wet: 0.5 });
