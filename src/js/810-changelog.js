@@ -51,6 +51,7 @@ var CHANGELOG = [
       [
         "rules",
         [
+          "A new button in the Plan step, Run my plans when Go starts, sends your planned moves out by themselves when Go starts. Plans advance together one space at a time, and a group that meets enemy units stops there for a battle.",
           "Constructions moved to Stone: the new Master Builder card lets you build a Fortification, a Wall (along the borders of an enemy or unowned space next to an allied space; hover a space while picking to see where it would run), a Shield (🛡️ covers an allied space and its neighbours, absorbs every non-combat hit from enemies such as Storm surge and card effects, does not block movement) or a Pontoon (walkable sea) for 10g each in your Recruit phase, from a Build row in the Recruit card that is always shown, greyed out like the unit buttons until it can be used (hover a button for its stats). Master Builder can be played in any phase and is Lasting. Building on one of yours restores it.",
           "Fortifications now have 5 HP and Absorb: while one stands, all hits against allied units in its space in a battle go to it first. Demolish (Stone) removes one of your Walls or Shields and hits enemy groups around it. Quarry draws an Event card and makes your next construction free. Toll Gates, Razor Wire, Stone Roads, High Ground, Reinforced Walls, Annexation, Muster and Watchtowers count every construction. Stone Roads links one picked castle or construction.",
           "Every Storm surge now rolls a d8 per unit, the Archmage Enchantment included.",
