@@ -155,8 +155,8 @@ var SNDDECK = {};
         sndNoise({ at: B + t0 + 380, dur: 420, type: "highpass", f0: 5000, f1: 2500, q: 0.7, gain: 0.03, atk: 0.1, wet: 0.1 });
       }
       /* static under the scramble */
-      sndNoise({ at: B, dur: 1400, type: "highpass", f0: 6000, f1: 3500, q: 0.5, gain: 0.03, cut: 1 });
-      for (var c = 0; c < 6; c++) sndNoise({ at: B + 80 + c * 200, dur: 25, type: "bandpass", f0: 3000 + (c % 4) * 1200, f1: 5000, q: 3, gain: 0.04, atk: 0.001 });
+      sndNoise({ at: B, dur: 1400, type: "highpass", f0: 6000, f1: 3500, q: 0.5, gain: 0.015, cut: 1 });
+      for (var c = 0; c < 6; c++) sndNoise({ at: B + 80 + c * 200, dur: 25, type: "bandpass", f0: 3000 + (c % 4) * 1200, f1: 5000, q: 3, gain: 0.02, atk: 0.001 });
       sndTone({ at: B + 700, dur: 1300, type: "sine", f0: 196, f1: 120, gain: 0.07, atk: 0.1, wet: 0.5 });
       sndTone({ at: B + 1400, dur: 160, type: "triangle", f0: 2600, f1: 1800, gain: 0.05, atk: 0.001, wet: 0.2 });
     },

@@ -39,7 +39,7 @@
   function stat(B, at, dur, g) {
     sndPlay("static", B + at, function () {
       sndNoise({ at: B + at, dur: dur, type: "highpass", f0: 5500, f1: 3500, q: 0.5, gain: g, cut: 1 });
-      for (var i = 0; i < Math.min(14, Math.floor(dur / 90)); i++) sndNoise({ at: B + at + 20 + i * 90 + (i % 3) * 17, dur: 22, type: "bandpass", f0: 2500 + (i % 5) * 1100, f1: 5000, q: 3, gain: g * 1.3, atk: 0.001 });
+      for (var i = 0; i < Math.min(14, Math.floor(dur / 90)); i++) sndNoise({ at: B + at + 20 + i * 90 + (i % 3) * 17, dur: 22, type: "bandpass", f0: 2500 + (i % 5) * 1100, f1: 5000, q: 3, gain: g * 1.1, atk: 0.001 });
     });
   }
   /* static plays only while a glitch picture is on screen (windows [start, length] in ms, from the pictures: glitchMap 750, glitchBurst 900, token/cell glitch 1700) */
@@ -62,9 +62,9 @@
       one: function (t, n, B) {
         fn(t, n, B);
         (STW[id] || []).forEach(function (w, i) {
-          stat(B, w[0], w[1], 0.025);
+          stat(B, w[0], w[1], 0.012);
         });
-        if (t >= 2 && id !== "fate-rewind" && id !== "fate-reroll") stat(B, 200, 900, 0.02);
+        if (t >= 2 && id !== "fate-rewind" && id !== "fate-reroll") stat(B, 200, 900, 0.01);
       },
     };
   }
