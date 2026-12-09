@@ -1203,6 +1203,13 @@ function sndSz(t, a, b, c) {
       sndNoise({ at: B + at, dur: dur, type: "lowpass", f0: 380, f1: 90, q: 0.7, gain: g, atk: 0.05, wet: 0.2 });
     });
   }
+  /* the sharp crack of a lightning strike: a bright noise burst with a short low boom under it */
+  function crack(B, at, g) {
+    sndPlay("crack", B + at, function () {
+      sndNoise({ at: B + at, dur: 140, type: "bandpass", f0: 5000, f1: 900, q: 0.9, gain: g, atk: 0.001, wet: 0.15 });
+      sndTone({ at: B + at, dur: 260, type: "sine", f0: 140, f1: 45, gain: g * 0.8, atk: 0.003 });
+    });
+  }
   function chime(B, at, n, g) {
     sndPlay("chime", B + at, function () {
       for (var i = 0; i < Math.min(n, 6); i++) sndTone({ at: B + at + i * 90, dur: 220, type: "sine", f0: 1800 + i * 160, f1: 1750 + i * 160, gain: g, atk: 0.003, wet: 0.2 });
@@ -1226,7 +1233,8 @@ function sndSz(t, a, b, c) {
   def("nature-summon-storm", function (t, n, B) {
     breeze(B, 0, 900, 0.1);
     rain(B, 250, sndSz(t, 1100, 1500, 2000), 0.05);
-    thunder(B, 800, sndSz(t, 900, 1300, 1800), 0.16);
+    crack(B, 800, 0.2);
+    thunder(B, 900, sndSz(t, 900, 1300, 1800), 0.16);
   });
   def("nature-root-bridge", function (t, n, B) {
     creak(B, 0, sndSz(t, 900, 1200, 1600), 0.1);
