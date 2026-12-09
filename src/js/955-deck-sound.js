@@ -143,6 +143,42 @@ var SNDDECK = {};
       sndTone({ at: B + 500, dur: 900, type: "sine", f0: 98, f1: 90, gain: 0.05, atk: 0.2, wet: 0.5 });
     },
   };
+  /* Greed: the draw tosses a coin that spins up and lands at 64-66 % of 1700 ms, then the card flips in (66-86 %) with glints; the discard raises a gavel (0-220 ms), strikes at 22 % of 1800 ms with a SOLD stamp, then the card dims away (30-80 %) */
+  R.greed = {
+    draw: function (B, D) {
+      sndNoise({ at: B, dur: D * 0.64, type: "bandpass", f0: 500, f1: 3200, q: 1, gain: 0.05, atk: D / 2500, wet: 0.1 });
+      for (var i = 0; i < 9; i++) sndTone({ at: B + D * 0.12 + i * D * 0.055, dur: 80, type: "sine", f0: 2200 + i * 120, f1: 2100, gain: 0.025, atk: 0.002 });
+      sndTone({ at: B + D * 0.65, dur: 300, type: "sine", f0: 2400, f1: 2380, gain: 0.07, atk: 0.002, wet: 0.2 });
+      sndNoise({ at: B + D * 0.66, dur: 260, type: "bandpass", f0: 800, f1: 2800, q: 1, gain: 0.05, atk: 0.04 });
+      [1568, 2093, 2637].forEach(function (f, j) {
+        sndTone({ at: B + D * 0.7 + j * 90, dur: 380, type: "sine", f0: f, f1: f * 0.99, gain: 0.04, atk: 0.003, wet: 0.3 });
+      });
+    },
+    disc: function (B, D) {
+      sndNoise({ at: B, dur: 200, type: "bandpass", f0: 600, f1: 1400, q: 1.5, gain: 0.04, atk: 0.08 });
+      sndTone({ at: B + D * 0.22, dur: 200, type: "triangle", f0: 220, f1: 90, gain: 0.12, atk: 0.003 });
+      sndNoise({ at: B + D * 0.22, dur: 90, type: "lowpass", f0: 2200, f1: 500, q: 0.8, gain: 0.07, atk: 0.002 });
+      sndTone({ at: B + D * 0.26, dur: 700, type: "sine", f0: 2093, f1: 2090, gain: 0.05, atk: 0.002, wet: 0.3 });
+      sndTone({ at: B + D * 0.3, dur: 800, type: "sine", f0: 2637, f1: 2630, gain: 0.04, atk: 0.002, wet: 0.3 });
+      sndTone({ at: B + D * 0.4, dur: 700, type: "triangle", f0: 1200, f1: 300, gain: 0.03, atk: 0.1, wet: 0.2 });
+    },
+  };
+  /* Undead: a swarm of flies buzzes round for 1.5 s while the card rots into view (42-72 % of 2000 ms); the discard rots away (20-55 % of 2300 ms) and fades out */
+  R.undead = {
+    draw: function (B, D) {
+      sndTone({ at: B, dur: D * 0.75, type: "sawtooth", f0: 150, f1: 200, gain: 0.03, atk: D / 1000 / 3, grit: 1.4 });
+      sndNoise({ at: B, dur: D * 0.75, type: "bandpass", f0: 2200, f1: 1600, q: 3, gain: 0.03, atk: D / 1000 / 3 });
+      sndTone({ at: B + D * 0.42, dur: 700, type: "sawtooth", f0: 110, f1: 70, gain: 0.05, atk: 0.2, grit: 1.5, wet: 0.2 });
+      for (var i = 0; i < 5; i++) sndTone({ at: B + D * 0.45 + i * 90, dur: 120, type: "sine", f0: 220 + i * 40, f1: 480 + i * 40, gain: 0.035, atk: 0.004, wet: 0.2 });
+      sndNoise({ at: B + D * 0.72, dur: 300, type: "bandpass", f0: 800, f1: 220, q: 4, gain: 0.05, atk: 0.01 });
+    },
+    disc: function (B, D) {
+      sndNoise({ at: B, dur: 240, type: "bandpass", f0: 700, f1: 300, q: 1.5, gain: 0.05, atk: 0.01 });
+      sndTone({ at: B + D * 0.2, dur: D * 0.35, type: "sawtooth", f0: 120, f1: 55, gain: 0.06, atk: 0.2, grit: 1.5, wet: 0.2 });
+      for (var i = 0; i < 4; i++) sndNoise({ at: B + D * 0.25 + i * 190, dur: 260, type: "bandpass", f0: 800, f1: 220, q: 4, gain: 0.04, atk: 0.01 });
+      sndTone({ at: B + D * 0.55, dur: 1500, type: "sine", f0: 82, f1: 81, gain: 0.08, atk: 0.004, wet: 0.5 });
+    },
+  };
   /* Illusion: a wand taps the hat twice and the card springs out at 45 % of the draw; the discard drops a cloth over the card (it is gone at 28 %) and the cloth pops away at 60 % */
   R.illusion = {
     draw: function (B, D) {
@@ -197,7 +233,7 @@ var SNDDECK = {};
 function sndDeckPlay(dk, kind, at) {
   var r = SNDDECK[dk];
   if (!r || !r[kind]) return;
-  var D = kind === "draw" ? (typeof DRAWDUR !== "undefined" && DRAWDUR[dk]) || 1800 : dk === "illusion" ? 1900 : dk === "fate" ? 2200 : dk === "momentum" ? 390 : dk === "blood" ? 1500 : 1400;
+  var D = kind === "draw" ? (typeof DRAWDUR !== "undefined" && DRAWDUR[dk]) || 1800 : dk === "illusion" ? 1900 : dk === "fate" ? 2200 : dk === "momentum" ? 390 : dk === "blood" ? 1500 : dk === "greed" ? 1800 : dk === "undead" ? 2300 : 1400;
   sndPlay("deck-" + kind, at || 0, function () {
     r[kind](at || 0, D);
   });

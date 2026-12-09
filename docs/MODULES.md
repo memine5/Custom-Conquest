@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 529 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 531 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 209 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -144,7 +144,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `952-stone-sound.js` | 187 | Stone sounds (request BT): heavy and gritty. Deep thuds, grinding blocks, chips of stone, dust hiss, hammer clanks. one(t, n, B): t |  |
 | `953-nature-polish.js` | 214 | Nature effects, reworked per size (request BU): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
 | `954-nature-sound.js` | 148 | Nature sounds (request BU): soft and leafy. Rustling leaves, creaking vines, soft earthy thumps, gentle wind and water, and short subtle creature noises (a quick buzz, a low growl, a twig snap) that are never louder than the other sounds. one(t, n, B): t |  |
-| `955-deck-sound.js` | 205 | Draw and discard sounds per deck (request BV) |  |
+| `955-deck-sound.js` | 241 | Draw and discard sounds per deck (request BV) |  |
 | `956-stars-polish.js` | 111 | Stars effects, reworked per size (request BW) | starSpecial, pfxTop, fxPlays |
 | `957-stars-sound.js` | 132 | Stars sounds (request BW): bright and glassy. Twinkling chimes, airy shimmer, soft whooshes for shooting stars, a deep pulse for Black Hole and Supernova. one(t, n, B): t |  |
 | `958-forge-polish.js` | 86 | Forge effects, reworked per size (request BW) | forgeSpecial, pfxTop |
@@ -155,6 +155,10 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `963-fate-sound.js` | 156 | Fate sounds (request BX): mystic and glitchy. Soft threads snapping and a clock tick, digital glitch stutters, low bell tolls for Rewind, a rising hum for Omen. one(t, n, B): t |  |
 | `964-momentum-polish.js` | 205 | Momentum effects, reworked per size (request BY): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
 | `965-momentum-sound.js` | 149 | Momentum sounds (request BY): fast and whooshy. Quick air whooshes, boot scuffs, speed-line zips, sharp ticks and a snappy flash ping. one(t, n, B): t |  |
-| `966-blood-polish.js` | 76 | Blood effects, reworked per size (request BY) | mapFx |
-| `967-blood-sound.js` | 162 | Blood sounds (request BY): a mix of wet and visceral (squelches, dripping, a slow heartbeat), dark ritual (low drones, a tolling bell, knife scrapes) and brutal and heavy (heavy slams, gritty growls, a rising war cry). one(t, n, B): t |  |
+| `966-blood-polish.js` | 83 | Blood effects, reworked per size (request BY) | mapFx |
+| `967-blood-sound.js` | 177 | Blood sounds (request BY): a mix of wet and visceral (squelches, dripping, a slow heartbeat), dark ritual (low drones, a tolling bell, knife scrapes) and brutal and heavy (heavy slams, gritty growls, a rising war cry). one(t, n, B): t |  |
+| `968-greed-polish.js` | 69 | Greed effects, reworked per size (request BZ) | mapFx |
+| `969-greed-sound.js` | 164 | Greed sounds (request BZ): coins and cash. Coin clinks and cascades, a cash register ding, paper rustle, bag thuds and a smug little jingle for the big deals. one(t, n, B): t |  |
+| `970-undead-polish.js` | 68 | Plague / Undead effects, reworked per size (request BZ) | mapFx |
+| `971-undead-sound.js` | 155 | Plague / Undead sounds (request BZ): wet and rotting. Bubbling sludge, buzzing flies, wet coughs, slow decay squelches and a low death-bell toll. one(t, n, B): t |  |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

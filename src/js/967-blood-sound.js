@@ -159,4 +159,19 @@
     slam(B, 1200, 0.09);
     base(t, B, 400);
   });
+  /* the pentagram is traced first (530: the effect starts BPDL later), so every Blood recipe starts after it; a low hum and a knife scrape follow the tracing */
+  Object.keys(R).forEach(function (id) {
+    if (id.indexOf("blood-") !== 0 || !R[id].one) return;
+    var one0 = R[id].one;
+    R[id] = {
+      one: function (t, n, B) {
+        B = B || 0;
+        sndPlay("trace", B, function () {
+          sndTone({ at: B, dur: 780, type: "sine", f0: 70, f1: 96, gain: 0.05, atk: 0.3, wet: 0.3 });
+          sndNoise({ at: B + 40, dur: 600, type: "bandpass", f0: 2600, f1: 4200, q: 3, gain: 0.02, atk: 0.05 });
+        });
+        one0(t, n, B + 780);
+      },
+    };
+  });
 })();

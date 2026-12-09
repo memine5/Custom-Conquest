@@ -69,7 +69,14 @@ function fxbExtras(L, p, t) {
     try {
       var L = polLayer(),
         p = fxbFocus(fx);
-      if (L && p) fxbExtras(L, p, fxbT(cid, fx));
+      /* the ritual circle (530) is traced first and the effect starts BPDL later, so the size layers wait for it too */
+      var t = fxbT(cid, fx);
+      if (L && p)
+        setTimeout(function () {
+          try {
+            fxbExtras(L, p, t);
+          } catch (e) {}
+        }, typeof BPDL === "number" ? BPDL : 0);
     } catch (e) {}
   };
 })();
