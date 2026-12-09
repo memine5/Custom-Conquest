@@ -163,5 +163,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `971-undead-sound.js` | 155 | Plague / Undead sounds (request BZ): wet and rotting. Bubbling sludge, buzzing flies, wet coughs, slow decay squelches and a low death-bell toll. one(t, n, B): t |  |
 | `972-sound-cues.js` | 52 | Sound cues (request CA): every card sound is re-timed to its picture | sndCardPlay |
 | `973-sound-cue-table.js` | 170 |  |  |
-| `974-settings.js` | 222 | Settings (request CB): Sound on/off, volume and kinds, and the sounds that now play in the game | dcPlay, bzPlay, sfxPlay |
+| `974-settings.js` | 223 | Settings (request CB): Sound on/off, volume and kinds, and the sounds that now play in the game | dcPlay, bzPlay, sfxPlay |
+| `975-turn-sound.js` | 98 | Turn flow and gold sounds (request CC): recipes only, the hooks are in 976 |  |
+| `976-turn-hooks.js` | 76 | Turn flow and gold sounds (request CC): the hook | render |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

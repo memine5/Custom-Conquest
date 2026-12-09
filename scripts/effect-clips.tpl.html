@@ -298,6 +298,17 @@ function build(deck){
 function setSound(b){sndSetOn(b);document.getElementById('sndb').textContent='Sound: '+(b?'on':'off');document.getElementById('sndb').className=b?'on':''}
 document.getElementById('sndb').onclick=function(){setSound(!SNDST.on);if(!SNDST.on&&HEAR){HEAR.classList.remove('hear');cellSilence(HEAR);HEAR=null}};
 document.getElementById('vol').oninput=function(){sndSetVol(this.value/100)};
+function gameSounds(){
+  var L=document.getElementById("list");L.innerHTML="";
+  var EV=[["Phase: Draw","phase","Draw"],["Phase: Move","phase","Move"],["Phase: Combat","phase","Combat"],["Phase: Conquest","phase","Conquest"],["Phase: Recruit","phase","Recruit"],["Phase: Income","phase","Income"],["New turn","turn"],
+   ["Gold +1","goldUp",1],["Gold +5","goldUp",5],["Gold +12","goldUp",12],["Gold +30","goldUp",30],["Gold +80","goldUp",80],["Gold spent","goldDown"],
+   ["You lock in","lock"],["You unlock","unlock"],["Another player locks in","otherLock"],["Alliance offer for you","ally"],["Vote to end","vote"],["Game won (the winner)","win"],["Game lost (everyone else, concede, eliminated)","lose"]];
+  var d=document.createElement("div");d.className="card";d.innerHTML="<h2>Turn flow and gold</h2><div class='ph'>Sounds for the rhythm of the game</div><p>You only hear coins for your own gold. The phase tones rise through the turn (Draw lowest, Income highest). Press Listen to hear each one.</p><div class='row'></div>";
+  EV.forEach(function(e){var c=document.createElement("div");c.className="cell";c.innerHTML="<b></b><div class='stage' style='height:auto;padding:10px'><button class='lis'>Listen</button></div>";c.querySelector("b").textContent=e[0];
+   c.querySelector("button").onclick=function(){if(!SNDST.on)setSound(true);SNDST.voice={};SNDUI[e[1]](e[2])};d.querySelector(".row").appendChild(c)});
+  L.appendChild(d);
+}
 var T=document.getElementById("tabs");
 DECKS.forEach(function(d,i){var b=document.createElement("button");b.textContent=d.name;b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";build(d.id)};T.appendChild(b);if(!i)b.click()});
+(function(){var b=document.createElement("button");b.textContent="Game sounds";b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";gameSounds()};T.appendChild(b)})();
 </script></body></html>
