@@ -67,11 +67,12 @@ function tokenKwIcons(us) {
     });
     unitFxList(u, true).forEach(function (x) {
       add("e:" + x[1], x[0], x[1], u.id);
+      if (x[3]) by["e:" + x[1]].left = x[3];
     });
   });
   return ord.map(function (e) {
     var n = Object.keys(e.ids).length;
-    return { ic: e.ic, t: e.t, n: n, all: n >= us.length };
+    return { ic: e.ic, t: e.t, n: n, all: n >= us.length, left: e.left || 0 };
   });
 }
 function drawTokenKw() {
@@ -111,6 +112,20 @@ function drawTokenKw() {
         g,
       );
       t.textContent = e.ic;
+      if (e.left) {
+        var nm = el(
+          "text",
+          {
+            class: "tokkw",
+            x: x0 + j * step + 3.5,
+            y: y + r + 3,
+            "text-anchor": "middle",
+            style: "font:700 5px system-ui,sans-serif;fill:#fff;pointer-events:none;paint-order:stroke;stroke:#000;stroke-width:1.2px" + (e.all ? "" : ";opacity:.7"),
+          },
+          g,
+        );
+        nm.textContent = String(e.left);
+      }
       var tt = document.createElementNS("http://www.w3.org/2000/svg", "title");
       tt.textContent = e.t + (e.all ? "" : " (" + e.n + " of " + us.length + ")");
       t.appendChild(tt);

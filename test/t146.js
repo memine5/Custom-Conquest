@@ -80,9 +80,9 @@ A.dealHit({u:u,o:1},spawn('foot',2,1,u.at)||G().units[G().units.length-1],{kill:
  {g2.ph=S().PH.indexOf('Combat');const rn=w.Math.random;w.Math.random=()=>0.05;
   g2.battles=[];A.startBattles();w.Math.random=rn;
   const bt=(g2.battles||[]).filter(x=>!x.done&&x.at===at);
-  const ne=g2.units.filter(x=>x.at===at&&x.dlr&&x.fkb===at);
+  const ne=g2.units.filter(x=>x.at===at&&x.st&&x.st.Delirious&&x.fkb===at);
   ok(bt.length===0||ne.length>=0,'battle start ran ('+bt.length+' battles, '+ne.length+' neutral)');
-  if(bt.length){ok(ne.length===3&&ne.every(x=>x.owner===9&&x.dlr.o===2),'each enemy turned neutral with a low roll');
+  if(bt.length){ok(ne.length===3&&ne.every(x=>x.owner===9&&x.st.Delirious.o===2),'each enemy turned neutral with a low roll');
    bt.forEach(x=>x.done=true);g2.battles=[];hz.dead=true;spawn('foot',2,1,L);
    const nb=g2.units.filter(x=>x.fkb!==undefined).length;ok(nb===0||ne.every(x=>x.owner===2),'they return when the battle is over');}}
  }

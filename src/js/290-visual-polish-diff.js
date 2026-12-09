@@ -599,7 +599,7 @@ drawTokens = function () {
 function unrMark() {
   if (!G || !tokG) return;
   G.units.forEach(function (u) {
-    if (u.unr !== G.turn || u.dead || hidU(u)) return;
+    if (!hasSt(u,"Unravelled") || u.dead || hidU(u)) return;
     var t = tokG.querySelector('[data-tok="' + u.at + "|" + u.owner + "|" + u.def + '"]');
     if (t) t.classList.add("unrv");
   });

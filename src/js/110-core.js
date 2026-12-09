@@ -2328,8 +2328,8 @@ function canStep(u) {
   return (
     u.left > 0 &&
     !u.dead &&
-    u.stuck !== G.turn &&
-    !(!sbFree() && (inFight(u) || betrayLock(u)) && u.cb !== G.turn) &&
+    !hasSt(u,"Frozen") &&
+    !(!sbFree() && (inFight(u) || betrayLock(u)) && !hasSt(u,"Slippery")) &&
     !(u.bt === G.turn - 1 && wellsAt(u.owner)) &&
     (PH[G.ph] === "Move" || (u.fl === G.turn && (u.flp === undefined || u.flp === G.ph) && !inFight(u)))
   );
@@ -2343,10 +2343,10 @@ function reachCore(idm) {
   });
   if (!sl.length) return null;
   var cb = sl.every(function (u) {
-      return u.cb === G.turn;
+      return hasSt(u,"Slippery");
     }),
     rb = sl.every(function (u) {
-      return u.rb === G.turn;
+      return hasSt(u,"Bridging");
     });
   var from = sl[0].at;
   if (
@@ -2483,14 +2483,14 @@ function routeViaTry(idm, seat, via, n) {
       }),
       from = sl[0].at,
       cb = sl.every(function (u) {
-        return u.cb === G.turn;
+        return hasSt(u,"Slippery");
       }),
       fly = sl.every(function (u) {
         return kw(u, "flying");
       }),
       seaN = sl.filter(isSeaU).length,
       rb = sl.every(function (u) {
-        return u.rb === G.turn;
+        return hasSt(u,"Bridging");
       }),
       mv = Math.min.apply(
         null,
@@ -2642,7 +2642,7 @@ function stormSurge(n, mo, moved, from) {
       e.owner !== 9 &&
       !allied(e.owner, mo) &&
       !e.dead &&
-      (kw(e, "storm surge") || e.ssT === G.turn) &&
+      (kw(e, "storm surge") || hasSt(e,"Granted: Storm surge")) &&
       cells[e.at].nb.indexOf(n) >= 0 &&
       cells[e.at].sea === cells[n].sea &&
       !(was(e) && cells[from].sea === cells[e.at].sea)
@@ -2709,7 +2709,7 @@ function hiddenReason(idm, seat) {
   if (
     us.some(function (u) {
       return (
-        u.cb !== G.turn &&
+        !hasSt(u,"Slippery") &&
         G.units.some(function (x) {
           return (
             x.at === u.at && !x.dead && !x.cd && foe(x.owner, u.owner) && autoHid(x) && !shownTo(x, seat)
@@ -2740,7 +2740,7 @@ function doMove(idm, n, seat, via) {
     if (
       !sbFree() &&
       G.units.some(function (u) {
-        return idm[u.id] && u.owner === seat && !u.dead && u.left > 0 && inFight(u) && u.cb !== G.turn;
+        return idm[u.id] && u.owner === seat && !u.dead && u.left > 0 && inFight(u) && !hasSt(u,"Slippery");
       })
     )
       return "Units in a battle can\u2019t move away. They can retreat after a combat round.";
@@ -2857,7 +2857,7 @@ function doMove(idm, n, seat, via) {
     })
   )
     sl.forEach(function (u) {
-      u.mias = 1;
+      setSt(u, "Blinded", 0);
     });
   log(F[seat].name + " moves " + sl.length + (sl.length === 1 ? " unit" : " units") + " to " + cells[n].name + ".");
   sl.forEach(function (u) {
@@ -3243,8 +3243,8 @@ function conquest() {
       return;
     }
     var d = def(u.def);
-    if (d && u.blt !== G.turn)
-      u.hp = u.tod
+    if (d && !hasSt(u,"Blighted"))
+      u.hp = hasSt(u,"Frail")
         ? 1
         : (u.fhp ? foBaseHp(u) : Math.min(d.hp, u.mhp || d.hp)) + (u.tb || 0) + (u.xb && u.xbT === G.turn ? u.xb : 0);
   });
@@ -3296,7 +3296,7 @@ function nextPhase() {
             0,
             mvOf(u) +
               (u.def === "siege" && tHas(u.owner, "sgmv") && cells[u.at].owner === u.owner ? 1 : 0) -
-              (u.enf === G.turn ? 1 : 0) -
+              (hasSt(u,"Slowed") ? 1 : 0) -
               stormPen(u),
           )
         : 0;
@@ -3304,7 +3304,7 @@ function nextPhase() {
     });
     G.mvsnap = { t: G.turn, u: {} };
     G.units.forEach(function (u) {
-      if (!u.dead) G.mvsnap.u[u.id] = [u.at, u.left, u.on || 0, u.mias || 0];
+      if (!u.dead) G.mvsnap.u[u.id] = [u.at, u.left, u.on || 0, hasSt(u, "Blinded") ? 1 : 0];
     });
     MVRECQ = 1;
   }
@@ -3913,7 +3913,7 @@ function aoeSrc() {
     if (u.dead || u.cd || u.owner === 9 || hidU(u) || fogged(u.at) || !cells[u.at]) return;
     var d = def(u.def),
       nm = d ? d.name : u.def;
-    if (kw(u, "storm surge") || u.ssT === G.turn)
+    if (kw(u, "storm surge") || hasSt(u,"Granted: Storm surge"))
       out.push({
         o: u.owner,
         src: u,
@@ -4350,7 +4350,7 @@ function renderBuy() {
     });
 }
 function maxHp(u) {
-  if (u.tod) return 1;
+  if (hasSt(u,"Frail")) return 1;
   var d = def(u.def);
   return (u.mhp || (d ? d.hp : 1)) + (u.tb || 0);
 }
@@ -4375,7 +4375,7 @@ function stackCount(len, md, cur) {
 var TOKBZ = 0,
   TOKHD = 0;
 function bzOk(u) {
-  return (!TOKBZ || (TOKBZ === 1) === (u.bog === G.turn)) && (!TOKHD || (TOKHD === 1) === !!autoHid(u));
+  return (!TOKBZ || (TOKBZ === 1) === (hasSt(u,"Primed"))) && (!TOKHD || (TOKHD === 1) === !!autoHid(u));
 }
 function tokClick(at, o, did) {
   if (!G || Date.now() - NOCLICK < 400) return;

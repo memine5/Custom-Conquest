@@ -246,7 +246,7 @@ function trigTraps(n, seat, moved) {
       (moved || []).forEach(function (u) {
         if (!u.dead) {
           u.left = 0;
-          u.stuck = G.turn;
+          setSt(u, "Frozen", G.turn);
         }
       });
       spIgnite(n, t.o, 3);
@@ -263,7 +263,7 @@ function trigTraps(n, seat, moved) {
       (moved || []).forEach(function (u) {
         if (!u.dead) {
           u.left = 0;
-          u.stuck = G.turn;
+          setSt(u, "Frozen", G.turn);
         }
       });
     else if (t.t === "snare") slSnare(t, n, moved);
@@ -283,7 +283,7 @@ function trigTraps(n, seat, moved) {
       f.rot = f.rot || [];
       f.rot.push({ at: n, o: t.o, t: G.turn });
       (moved || []).forEach(function (u) {
-        if (!u.dead) u.mias = 1;
+        if (!u.dead) setSt(u, "Blinded", 0);
       });
       log(
         "🦠 " +
@@ -548,7 +548,7 @@ FX["nature-root-bridge"] = function (k, p) {
   });
   if (!g.length) return "That group has no land units.";
   g.forEach(function (u) {
-    u.rb = G.turn;
+    setSt(u, "Bridging", G.turn);
   });
   log(F[k].name + "’s land group at " + cells[+p.gat].name + " may cross one sea space this turn.");
   return "";
@@ -617,7 +617,7 @@ FX["nature-whirlpool"] = function (k, p) {
   var n = 0;
   G.units.forEach(function (u) {
     if (!u.dead && u.owner === k && hasKw(def(u.def), "seaborne")) {
-      u.ssT = G.turn;
+      setSt(u, "Granted: Storm surge", G.turn);
       n++;
     }
   });

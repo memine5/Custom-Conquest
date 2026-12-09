@@ -11,24 +11,9 @@ function unitFxList(u, noBadges) {
     )
       o.push([ic, n, t]);
   }
-  if (u.cb === T) A("💨", "Clean break", "Can move through enemy-held spaces this turn");
-  if (u.amokT === T) A("💢", "Momentum", "Run amok this turn");
   if (u.el && u.def === "archmage" && SCHOOLS[u.el]) A(SCHOOLS[u.el].i, SCHOOLS[u.el].n, SCHOOLS[u.el].t);
-  if (u.preT === T) A("⚡", "Preemptive strike", "First strike this turn");
-  if (u.flkT === T) A("👁️", "Flanking maneuvers", "Arcane sight this turn");
-  if (u.fm === T) A("💨", "Forced march", "Can move again this turn");
-  else if (u.fl === T && u.bt === T) A("💨", "Fresh legs", "Can move 1 space this phase");
-  if (u.unr === T) A("⏪", "Unravelled", "Can’t move again this turn");
-  if (u.enf === T) A("🖐️", "Enfeebled", "−1 move this turn");
-  if (u.blt === T) A("🪰", "Blighted", "Durable units don’t heal this turn");
-  if (u.mias) A("🦠", "Miasma", "−1 to its next attack roll");
-  if (u.rw)
-    A("🎲", "Rewrite", "Every die of its next roll lands on its " + (u.rw === "max" ? "highest" : "lowest") + " value");
-  if (u.rb === T) A("🌉", "Root Bridge", "May cross one sea space this turn");
-  if (u.ssT === T) A("🌀", "Whirlpool", "Storm surge this turn");
+  if (u.fl === T && u.bt === T) A("💨", "Fresh legs", "Can move 1 space this phase");
   if (u.def === "storm" && u.exp === T) A("⚡", "Summon Storm", "Disappears at the end of the turn");
-  if (u.stuck === T) A("🧊", "Frozen", "Can’t move this turn");
-  if (u.brb === T) A("🤝", "Bribed", "Can’t rejoin the battle this turn");
   if (u.rv) {
     var rd = u.rv.t - T;
     A("🩸", "Transmuted", "Turns back " + (rd <= 1 ? "at the end of this turn" : "in " + rd + " rounds"));

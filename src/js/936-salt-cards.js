@@ -96,7 +96,7 @@ FX["sleet-delirium"] = function (k, p) {
     grp = saGroup(k, n);
   if (!grp.length) return "Pick a space with enemy units.";
   grp.forEach(function (u) {
-    u.dlr = { o: u.owner, until: G.turn + 1 };
+    setSt(u, "Delirious", G.turn + 1, { o: u.owner });
     u.owner = 9;
     u.hid = false;
     u.left = 0;
@@ -121,12 +121,13 @@ function saDelirTick() {
   if (!G || !G.units) return;
   var back = 0;
   G.units.forEach(function (u) {
-    if (!u.dlr || G.turn <= u.dlr.until) return;
+    var dl = getSt(u, "Delirious", true);
+    if (!dl || G.turn <= dl.u) return;
     if (!u.dead && u.owner === 9) {
-      u.owner = u.dlr.o;
+      u.owner = dl.o;
       back++;
     }
-    delete u.dlr;
+    clrSt(u, "Delirious");
   });
   if (back) {
     saSides();

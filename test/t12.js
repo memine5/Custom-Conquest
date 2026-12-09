@@ -35,11 +35,11 @@ if(rv1>=0){const rv2=cells[rv1].nb.find(w=>cells[w].owner>1&&!cells[w].cap&&!cel
 // recall
 const gr=add('foot',mine,1);e=play('recall',{gat:mine},2);ok(e===''&&gr.at===cap,'recall to capital '+e);
 // rewrite
-const f=add('fighter',cap,1);e=play('rewrite',{auid:f.id,hl:'max'},3);ok(e==='','rewrite '+e);ok(f.rw==='max','rw flag');
+const f=add('fighter',cap,1);e=play('rewrite',{auid:f.id,hl:'max'},3);ok(e==='','rewrite '+e);ok(f.st.Favoured&&f.st.Favoured.rw==='max','rw flag');
 const bt={at:cap,att:{1:1},round:0,log:[],done:false,sides:[1,2]};G().battles=[bt];
 const en=add('foot',cap,2);
-let rolls=api.rollSet(bt,[f]);ok(rolls[0].r===10,'rewrite max rolls 10 on d10: '+rolls[0].r);ok(!f.rw,'consumed');
-f.rw='min';rolls=api.rollSet(bt,[f]);ok(rolls[0].r===1,'rewrite min -> 1');
+let rolls=api.rollSet(bt,[f]);ok(rolls[0].r===10,'rewrite max rolls 10 on d10: '+rolls[0].r);ok(!(f.st&&(f.st.Favoured||f.st.Jinxed)),'consumed');
+f.st={Jinxed:{u:0,rw:'min'}};rolls=api.rollSet(bt,[f]);ok(rolls[0].r===1,'rewrite min -> 1');
 // favoured: lots of foot, misses rerolled -> expected hits higher
 const many=[];for(let i=0;i<300;i++)many.push(add('foot',cap,1));
 let base=0,fav=0;for(let t=0;t<20;t++){base+=api.rollSet(bt,many).filter(r=>r.hit).length}

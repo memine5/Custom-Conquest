@@ -254,7 +254,7 @@ FX["greed-bribe"] = function (k, p) {
       dest = bribeDest(u, b),
       o = u.owner,
       c = def(u.def).cost;
-    u.brb = G.turn;
+    setSt(u, "Bribed", G.turn);
     G.mvseq = (G.mvseq || 0) + 1;
     var mv = { s: G.mvseq, r: [b.at, dest], tp: 0 };
     u.mv = mv;

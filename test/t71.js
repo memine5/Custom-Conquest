@@ -29,7 +29,7 @@ ok(e!==''&&a.at===Y,'attacker cannot move on once the battle is declared');
 // a unit that is not in a battle still moves freely
 clear();const c=add('fighter',X,1);e=A(1,{a:'move',ids:{[c.id]:true},to:Y});ok(e===''&&c.at===Y,'unit with no enemy in its space moves normally '+e);
 // Clean break lets a group disengage
-clear();const d=add('fighter',X,1),f=add('fighter',X,2);d.cb=G().turn;e=A(1,{a:'move',ids:{[d.id]:true},to:Y});ok(e===''&&d.at===Y,'Clean break unit can leave a shared space '+e);
+clear();const d=add('fighter',X,1),f=add('fighter',X,2);d.st={Slippery:{u:G().turn}};e=A(1,{a:'move',ids:{[d.id]:true},to:Y});ok(e===''&&d.at===Y,'Clean break unit can leave a shared space '+e);
 // sandbox free-play keeps full freedom for testing
 clear();G().sandbox=true;G().sbph=0;const g=add('fighter',X,1),i=add('fighter',X,2);e=A(1,{a:'move',ids:{[g.id]:true},to:Y});ok(e===''&&g.at===Y,'sandbox free mode can still move out '+e);
 }catch(e){fails++;console.log('ERR',e.stack)}

@@ -42,15 +42,15 @@ G().gold[1]=0;e=play('restoring-decay',{},6);ok(e===''&&G().gold[1]===9,'restori
 e=play('famine',{},5);ok(e===''&&inc(1)===0,'famine zero income');
 G().fx.famine=0;
 // enfeeble
-const X=cells.findIndex((c,i)=>!c.sea&&!c.dungeon&&i!==cap);const en=add('fighter',X,2);e=play('enfeeble',{eat2:X},1);ok(e===''&&en.enf===G().turn,'enfeeble');
+const X=cells.findIndex((c,i)=>!c.sea&&!c.dungeon&&i!==cap);const en=add('fighter',X,2);e=play('enfeeble',{eat2:X},1);ok(e===''&&(en.st&&en.st["Slowed"]&&en.st["Slowed"].u===G().turn),'enfeeble');
 G().ph=1;w.document.getElementById('nextph').click();ok(G().ph===2&&en.left===2,'enfeebled move 3->2: '+en.left);
 // silence & touch of death
-const sf=add('fighter',X,2);e=play('silence',{auid:sf.id},2);ok(e===''&&sf.sil,'silence');
+const sf=add('fighter',X,2);e=play('silence',{auid:sf.id},2);ok(e===''&&sf.st&&sf.st.Silenced,'silence');
 const bt={at:X,att:{1:1},round:0,log:[],done:false,sides:[1,2]};const a1=add('fighter',X,1);G().battles=[bt];
 G().ph=3;const hero=api.inB(bt).filter(u=>u.id===sf.id);ok(w.eval?true:true,'');
 const td=add('monster',X,2);td.hp=3;e=play('touch-of-death',{xuid:td.id},3);ok(e===''&&td.mhp===1&&td.hp===1,'touch of death');
 // blight
-e=play('blight',{eat2:X},3);ok(e===''&&td.blt===G().turn,'blight flag');
+e=play('blight',{eat2:X},3);ok(e===''&&(td.st&&td.st["Blighted"]&&td.st["Blighted"].u===G().turn),'blight flag');
 td.hp=1;
 // dead tracking + zombie horde + reanimate + cannibalise
 G().units=G().units.filter(u=>u.def==='castle'||u.owner===9);

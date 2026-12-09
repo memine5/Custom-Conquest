@@ -1,7 +1,41 @@
 /* ===== statuses: negative and positive keywords derived from the flags units already carry ===== */
 var statusRow;
+/* the popup over the Status row: every status the unit has and what it does (same box as the keyword tips) */
+function statusTip(names, anchor) {
+  var t = document.getElementById("utip");
+  if (!t) return;
+  t.innerHTML = "";
+  t.appendChild(mk("h3", "Status"));
+  names.forEach(function (n) {
+    var s = STATUS[n];
+    if (!s) return;
+    var p = mk("p", null, "kwl"),
+      kb = mk("b", s.ic + " " + n);
+    kb.className = "gterm";
+    kb.dataset.term = n;
+    p.appendChild(kb);
+    p.appendChild(mk("span", ": " + s.t));
+    t.appendChild(p);
+  });
+  t.hidden = false;
+  var r = anchor.getBoundingClientRect(),
+    w = t.offsetWidth,
+    hh = t.offsetHeight,
+    x = r.left - w - 8,
+    y = r.top + r.height / 2 - hh / 2;
+  if (x < 8) {
+    x = Math.min(r.left, innerWidth - w - 8);
+    y = r.bottom + 8;
+  }
+  if (y + hh > innerHeight - 8) y = innerHeight - hh - 8;
+  if (y < 8) y = 8;
+  t.style.left = Math.max(8, x) + "px";
+  t.style.top = y + "px";
+}
 var STATUS = {
   Frozen: { ic: "🧊", kind: "neg", t: "Can’t move." },
+  Unravelled: { ic: "\u23ea", kind: "neg", t: "Can\u2019t move again." },
+  Primed: { ic: "\ud83d\udca5", kind: "neg", t: "Explodes at the start of the Combat phase." },
   Slowed: { ic: "🐌", kind: "neg", t: "−1 move." },
   Blighted: { ic: "🥀", kind: "neg", t: "Durable units don’t heal." },
   Silenced: { ic: "🔇", kind: "neg", t: "Its keywords are disabled." },
@@ -31,6 +65,28 @@ var STATUS = {
   Bridging: { ic: "\ud83c\udf09", kind: "pos", t: "Can cross one sea space." },
   Delirious: { ic: "🌀", kind: "neg", t: "Neutral: can’t move and anyone can attack it." },
 };
+/* The status store: u.st[name] = {u: last turn it is active (0 = while in effect), ...data}. */
+function setSt(u, n, until, data) {
+  var e = { u: until || 0 };
+  if (data) for (var k in data) e[k] = data[k];
+  (u.st = u.st || {})[n] = e;
+}
+function getSt(u, n, any) {
+  var e = u && u.st && u.st[n];
+  if (!e) return null;
+  return any || e.u === 0 || e.u >= G.turn ? e : null;
+}
+function hasSt(u, n) {
+  return !!getSt(u, n);
+}
+function clrSt(u, n) {
+  if (u && u.st) delete u.st[n];
+}
+/* Rewrite's pick: "max", "min" or null */
+function rwGet(u) {
+  var e = getSt(u, "Favoured") || getSt(u, "Jinxed");
+  return (e && e.rw) || null;
+}
 /* [{n: name, left: turns remaining or 0 while it lasts without a set end}] */
 function statusInfo(u) {
   var o = [],
@@ -40,20 +96,16 @@ function statusInfo(u) {
     for (var i = 0; i < o.length; i++) if (o[i].n === n) return void (left > o[i].left && (o[i].left = left));
     o.push({ n: n, left: left || 0 });
   }
-  if (u.stuck === T || u.unr === T) A("Frozen", 1);
+  Object.keys(u.st || {}).forEach(function (n) {
+    var e = getSt(u, n);
+    if (e && STATUS[n]) A(n, e.u && e.u < 1e8 ? e.u - T + 1 : 0);
+  });
   try {
     ((G.fx && G.fx.wells) || []).forEach(function (w) {
       if (w.q === u.owner && u.bt === w.t && u.def !== "castle" && (T === w.t || T === w.t + 1)) A("Frozen", w.t + 2 - T);
     });
   } catch (e) {}
-  if (u.enf === T) A("Slowed", 1);
-  if (u.blt === T) A("Blighted", 1);
-  if (u.sil) A("Silenced", 0);
-  if (u.brb === T) A("Bribed", 1);
-  if (u.dlr) A("Delirious", Math.max(1, (u.dlr.until || T) - T + 1));
-  if (u.stn === T) A("Stunned", 1);
-  if (u.cvt) A("Converted", 0);
-  if (u.wch && u.wch.t === T) A("Terrified", 1);
+  if (hasSt(u, "Primed") || u.ifly === T) A("Granted: Flying", 1);
   function tryA(f) {
     try {
       f();
@@ -70,17 +122,6 @@ function statusInfo(u) {
     });
     if (u.owner === acting && u.hid) A("Hidden", 0);
   }
-  if (u.preT === T) A("Granted: First strike", 1);
-  if (u.flkT === T) A("Granted: Arcane sight", 1);
-  if (u.amokT === T) A("Granted: Run amok", 1);
-  if (u.ssT === T) A("Granted: Storm surge", 1);
-  if (u.bog === T || u.ifly === T) A("Granted: Flying", 1);
-  if (u.tod) A("Frail", 0);
-  if (u.mias) A("Blinded", 0);
-  if (u.rw) A(u.rw === "max" ? "Favoured" : "Jinxed", 0);
-  if (u.cb === T) A("Slippery", 1);
-  if (u.fm === T) A("Driven", 1);
-  if (u.rb === T) A("Bridging", 1);
   try {
     (G.battles || []).forEach(function (b) {
       if (b.done || b.at !== u.at) return;
@@ -90,9 +131,12 @@ function statusInfo(u) {
       (b.mods || []).forEach(function (m) {
         if (m.o === u.owner) A(m.v > 0 ? "Emboldened" : "Blinded", 1);
       });
-      if (b.mad && Object.keys(b.mad).some(function (k) {
-        return +k !== u.owner && !allied(+k, u.owner);
-      }))
+      if (
+        b.mad &&
+        Object.keys(b.mad).some(function (k) {
+          return +k !== u.owner && !allied(+k, u.owner);
+        })
+      )
         A("Dazed", 0);
     });
     var sm = typeof smkAll === "function" ? smkAll()[u.at] : null;
@@ -110,15 +154,6 @@ function unitStatuses(u) {
 }
 function hasStatus(u, n) {
   return unitStatuses(u).indexOf(n) >= 0;
-}
-var SUPN = "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079";
-function supNum(n) {
-  return String(n)
-    .split("")
-    .map(function (d) {
-      return SUPN.charAt(+d);
-    })
-    .join("");
 }
 /* chips in every unit list, after the other badges; the old Frozen badge is replaced */
 (function () {
@@ -138,7 +173,7 @@ function supNum(n) {
       return !STATUS[x[1]];
     });
     statusInfo(u).forEach(function (x) {
-      o.push([STATUS[x.n].ic + (x.left ? supNum(x.left) : ""), x.n, STATUS[x.n].t]);
+      o.push([STATUS[x.n].ic, x.n, STATUS[x.n].t, x.left]);
     });
     return o;
   };
@@ -152,7 +187,19 @@ function supNum(n) {
     bs.sort(function (a, b) {
       return (a.c === "neg" ? 0 : 1) - (b.c === "neg" ? 0 : 1);
     });
-    var row = mk("div", null, "strow");
+    var row = mk("div", null, "strow"),
+      names = bs.map(function (bd) {
+        return bd.t;
+      });
+    row.tabIndex = 0;
+    row.addEventListener("mouseenter", function () {
+      statusTip(names, row);
+    });
+    row.addEventListener("focus", function () {
+      statusTip(names, row);
+    });
+    row.addEventListener("mouseleave", hideTip);
+    row.addEventListener("blur", hideTip);
     row.appendChild(mk("span", "Status", "stlab"));
     badgeChips(bs).forEach(function (c) {
       row.appendChild(c);
@@ -164,9 +211,8 @@ function supNum(n) {
       var e = mk("span", null, "upb up-" + bd.c);
       e.title = bd.tip || bd.t;
       if (STATUS[bd.t] && bd.s) {
-        var ic = mk("span", bd.s, "stic");
-        if (bd.n) ic.appendChild(mk("span", String(bd.n), "stn"));
-        e.appendChild(ic);
+        e.appendChild(mk("span", bd.s, "stic"));
+        if (bd.n) e.appendChild(mk("span", String(bd.n), "stn"));
         e.appendChild(document.createTextNode(" " + bd.t));
       } else e.textContent = badgeLabel(bd);
       return e;
@@ -193,13 +239,13 @@ function supNum(n) {
 (function () {
   var c0 = canStep;
   canStep = function (u) {
-    return u.stn !== G.turn && c0.apply(this, arguments);
+    return !hasSt(u, "Stunned") && c0.apply(this, arguments);
   };
 })();
 /* Stunned units also cannot attack, retreat or be reinforced into a battle */
 (function () {
   function stn(u) {
-    return u.stn === G.turn;
+    return hasSt(u, "Stunned");
   }
   var m0 = movers;
   movers = function (b, o) {
@@ -218,18 +264,18 @@ function supNum(n) {
   reinfOptions = function () {
     var mark = [];
     G.units.forEach(function (u) {
-      if (stn(u) && u.brb !== G.turn) {
+      if (stn(u) && !hasSt(u, "Bribed")) {
         mark.push(u);
-        u.brb = G.turn;
+        setSt(u, "Bribed", G.turn);
       }
     });
     try {
       return ro.apply(this, arguments);
     } finally {
       mark.forEach(function (u) {
-        delete u.brb;
+        clrSt(u, "Bribed");
       });
     }
   };
 })();
-window.RealmStatus = { statusRow: function (u, v) { return statusRow(u, v); }, canStep: function (u) { return canStep(u); }, statusInfo: statusInfo, badgeEls: function (u, v) { return badgeEls(u, v); }, unitStatuses: unitStatuses, hasStatus: hasStatus, STATUS: STATUS };
+window.RealmStatus = { setSt: setSt, getSt: getSt, clrSt: clrSt, statusRow: function (u, v) { return statusRow(u, v); }, canStep: function (u) { return canStep(u); }, statusInfo: statusInfo, badgeEls: function (u, v) { return badgeEls(u, v); }, unitStatuses: unitStatuses, hasStatus: hasStatus, STATUS: STATUS };

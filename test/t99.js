@@ -34,7 +34,7 @@ ok(G().units.some(u=>u.at===dn&&u.owner===9&&!u.dead),'the dungeon refilled with
  ok(dr3.hp===1&&I().maxHp(dr3)===1,'Touch of Death sets max HP to exactly 1 even with a Treasure HP bonus: '+dr3.hp+'/'+I().maxHp(dr3));
  const dr2=mk('dragon',land[2],2,{hp:3});dr2.hp=1;
  const e2=FX['undead-blight'](1,{eat2:land[2]});
- ok(e2===''&&dr2.blt===G().turn,'Blight marks the Dragon: '+e2+' blt '+dr2.blt);
+ ok(e2===''&&(dr2.st&&dr2.st["Blighted"]&&dr2.st["Blighted"].u===G().turn),'Blight marks the Dragon: '+e2+' blt '+dr2.blt);
  I().conquest();
  ok(dr2.hp===1,'a blighted Durable Dragon does not heal this turn: hp '+dr2.hp);
  G().turn++;I().conquest();

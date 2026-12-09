@@ -1,14 +1,7 @@
 /* ===== Fate deck effects ===== */
 function rw(u, f) {
-  if (u.rwt !== undefined) {
-    u.rwn = 1;
-    delete u.rwt;
-  }
-  if (u.rw) {
-    var q = u.rw === "max" ? f : 1;
-    if (!u.rwn) u.rw = null;
-    return q;
-  }
+  var m = rwGet(u);
+  if (m) return m === "max" ? f : 1;
   return 1 + Math.floor(Math.random() * f);
 }
 function fatedAt(n) {
@@ -161,13 +154,13 @@ FX["fate-unravel"] = function (k, p) {
     u.mv = segs[o];
     u.at = o;
     u.left = 0;
-    u.unr = G.turn;
+    setSt(u, "Unravelled", G.turn);
     n++;
     carriedBy(u.id).forEach(function (c) {
       c.mv = segs[o];
       c.at = o;
       c.left = 0;
-      c.unr = G.turn;
+      setSt(c, "Unravelled", G.turn);
     });
   });
   var dests = Object.keys(segs).map(function (o) {
@@ -195,8 +188,7 @@ FX["fate-rewrite"] = function (k, p) {
     m = String(p.hl);
   if (!u || u.dead || u.dice || hidU(u) || u.owner === 9) return "Pick a unit.";
   if (m !== "max" && m !== "min") return "Pick highest or lowest.";
-  u.rw = m;
-  u.rwn = 1;
+  setSt(u, m === "max" ? "Favoured" : "Jinxed", 0, { rw: m });
   log(
     F[k].name +
       " rewrites fate: every die of " +
@@ -358,7 +350,8 @@ FX["fate-rewind"] = function (k, p) {
     }
     u.left = o[1];
     u.on = o[2];
-    u.mias = o[3];
+    if (o[3]) setSt(u, "Blinded", 0);
+    else clrSt(u, "Blinded");
     u.moved = false;
     n++;
   });

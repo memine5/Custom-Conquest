@@ -167,7 +167,7 @@ SEALIDS.lasting.push("sleet-abyssal-ascension");
   var k0 = kw;
   kw = function (u, k) {
     var r = k0.apply(this, arguments);
-    if (r || !u || !ASCI[u.def] || !u.akw || u.akw.indexOf(k) < 0 || u.sil) return r;
+    if (r || !u || !ASCI[u.def] || !u.akw || u.akw.indexOf(k) < 0 || hasSt(u,"Silenced")) return r;
     return true;
   };
 })();
@@ -287,9 +287,9 @@ function ascUnmask(u) {
         t.hp = d ? d.hp : 1;
         t.left = 0;
         t.on = 0;
-        delete t.dlr;
+        clrSt(t, "Delirious");
         delete t.hid;
-        t.cvt = 1;
+        setSt(t, "Converted", 0);
         saSides();
         log("🐙 " + F[x.u.owner].name + "’s Faceless One corrupts " + F[was].name + "’s " + (d ? d.name : "unit") + ": it joins them.");
       }
@@ -322,7 +322,7 @@ function ascUnmask(u) {
           )
             return;
           if (Math.random() < 0.2) {
-            e.dlr = { o: e.owner, until: 1e9 };
+            setSt(e, "Delirious", 1e9, { o: e.owner });
             e.fkb = b.at;
             e.owner = 9;
             n++;
@@ -348,8 +348,9 @@ function ascUnmask(u) {
             return !b.done && b.at === u.fkb && (b.sides || []).length > 1;
           });
           if (live) return;
-          if (!u.dead && u.owner === 9 && u.dlr) u.owner = u.dlr.o;
-          delete u.dlr;
+          var dl2 = getSt(u, "Delirious", true);
+          if (!u.dead && u.owner === 9 && dl2) u.owner = dl2.o;
+          clrSt(u, "Delirious");
           delete u.fkb;
           back++;
         });

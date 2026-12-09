@@ -322,7 +322,7 @@ function stRoadNb(c, k) {
           return kw(u, "flying");
         }),
         cb = sl.every(function (u) {
-          return u.cb === G.turn;
+          return hasSt(u,"Slippery");
         }),
         mv = Math.min.apply(
           null,
@@ -444,7 +444,7 @@ function stNegCheck(k, id, p) {
     var a2 = +p.uat,
       o2 = null;
     G.units.forEach(function (x) {
-      if (x.at === a2 && !x.dead && x.unr !== G.turn && stImm(x.owner, k) && x.mv) o2 = x.owner;
+      if (x.at === a2 && !x.dead && !hasSt(x,"Unravelled") && stImm(x.owner, k) && x.mv) o2 = x.owner;
     });
     if (o2) return { q: o2, at: [a2] };
   }

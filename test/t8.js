@@ -13,8 +13,8 @@ const cap=G().units.find(u=>u.def==='castle'&&u.owner===1).at;
 const f=add('fighter',cap);f.left=dmove('fighter');G().ph=2;
 let e=play('sprint',{},2);ok(e===''&&f.left===dmove('fighter')+1,'sprint '+e);
 e=play('blink',{},2);ok(e===''&&G().fx.bk[1]===G().turn,'blink flag '+e);G().fx.bk[1]=0;
-e=play('clean-break',{gat:cap},2);ok(e===''&&f.cb===G().turn,'clean break flag');
-e=play('momentum',{gat:cap},2);ok(e===''&&f.amokT===G().turn,'momentum run amok flag');
+e=play('clean-break',{gat:cap},2);ok(e===''&&(f.st&&f.st["Slippery"]&&f.st["Slippery"].u===G().turn),'clean break flag');
+e=play('momentum',{gat:cap},2);ok(e===''&&(f.st&&f.st["Granted: Run amok"]&&f.st["Granted: Run amok"].u===G().turn),'momentum run amok flag');
 f.left=0;e=play('forced-march',{muid:f.id},2);ok(e===''&&f.left===dmove('fighter'),'forced march '+e);
 f.left=0;e=play('forced-march',{muid:f.id},1);ok(e===''&&f.left===dmove('fighter'),'forced march works in any phase (Draw) '+e);
 // clean break movement
@@ -34,8 +34,8 @@ e=play('strafe',{gat:C,smix:{foot:1},sto:-5},3);ok(e!=='','strafe needs an adjac
 const at=cap;G().units=G().units.filter(u=>u.at!==at||u.def==='castle'&&u.owner===1);
 const a1=add('foot',at,1),e1=add('foot',at,2);
 const bt={at,att:{1:1},round:0,log:[],done:false,sides:[1,2]};G().battles=[bt];
-e=play('preemptive-strike',{gat:at},3);ok(e===''&&a1.preT===G().turn,'preemptive '+e);
-e=play('flanking-maneuvers',{gat:at},3);ok(e===''&&a1.flkT===G().turn,'flanking '+e);
+e=play('preemptive-strike',{gat:at},3);ok(e===''&&(a1.st&&a1.st["Granted: First strike"]&&a1.st["Granted: First strike"].u===G().turn),'preemptive '+e);
+e=play('flanking-maneuvers',{gat:at},3);ok(e===''&&(a1.st&&a1.st["Granted: Arcane sight"]&&a1.st["Granted: Arcane sight"].u===G().turn),'flanking '+e);
 e=play('evasive-maneuvers',{bbat:at},3);ok(e===''&&bt.evade[1],'evasive flag '+e);
 const api=D().api;
 const r6=api.applyHits(bt,[{u:e1,r:6,v:6,hit:true,o:2}]);ok(!a1.dead,'6 does not hit with evasive');

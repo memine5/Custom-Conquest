@@ -267,9 +267,9 @@ function foThReal(k, id) {
   var k0 = kw;
   kw = function (u, k) {
     if (u && G && !u.dice) {
-      if (u.fkw && u.fkw.indexOf(k) >= 0 && !(u.sil && !SILKEEP[k])) return true;
+      if (u.fkw && u.fkw.indexOf(k) >= 0 && !(hasSt(u,"Silenced") && !SILKEEP[k])) return true;
       if (G.foA && G.foA.length) {
-        if (k === "run amok" && !u.sil && foHas(u, FO_GREAVES)) return true;
+        if (k === "run amok" && !hasSt(u,"Silenced") && foHas(u, FO_GREAVES)) return true;
         if (k === "hero" && foHas(u, FO_CROWN)) return true;
       }
     }

@@ -43,7 +43,7 @@ clr();{const pr=adjLand();ok(!!pr,'found two adjacent land spaces');if(pr){const
  spawn('foot',2,2,b);const us=mine(2,b);us.forEach(u=>{u.left=3;u.moved=false});const r0=w.Math.random;w.Math.random=()=>0.99;
  e=P({a:'move',ids:idsOf(us),to:a,atk:0,as:2});w.Math.random=r0;
  ok(us.every(u=>u.at===b)&&G().fx.iwall.length===1&&G().fx.iwall[0].hp===8,'a 2-unit group crossing the border hits the wall (10 -> 8 HP) and stays: at '+us.map(u=>u.at)+' hp '+(G().fx.iwall[0]&&G().fx.iwall[0].hp)+' '+e);
- ok(us.every(u=>u.stuck===G().turn),'the group cannot move on after attacking the wall');
+ ok(us.every(u=>(u.st&&u.st["Frozen"]&&u.st["Frozen"].u===G().turn)),'the group cannot move on after attacking the wall');
  // the other way too: from the allied space into the walled one
  clr();C[a].owner=1;C[b].owner=0;bld('wall',b);spawn('foot',2,2,a);const rv=mine(2,a);rv.forEach(u=>{u.left=3;u.moved=false});w.Math.random=()=>0.99;
  e=P({a:'move',ids:idsOf(rv),to:b,atk:0,as:2});w.Math.random=r0;
@@ -71,14 +71,14 @@ clr();{const pr=adjLand();if(pr){const [a,b]=pr;G().ph=2;{C[b].owner=0;C[a].owne
 clr();{const pr=adjLand();if(pr){const [a,b]=pr;G().ph=2;C[a].owner=1;const dst=C[a].nb.find(n=>land(n)&&n!==b&&empty(n));
  const e=play('sleet-tentacle-snare',{tat:a,sl_snare:dst===undefined?b:dst},1);ok(e==='','Tentacle Snare placed '+e);const to=dst===undefined?b:dst;
  const from=C[a].nb.find(n=>land(n)&&n!==to&&empty(n));
- if(from!==undefined){spawn('foot',2,2,from);const us=mine(2,from);us.forEach(u=>{u.left=3;u.moved=false});P({a:'move',ids:idsOf(us),to:a,atk:0,as:2});ok(us.every(u=>u.at===to),'units that step on the snare are moved to the picked space: at '+us.map(u=>u.at)+' want '+to);ok(us.every(u=>u.stuck===G().turn),'and cannot move again this turn');}}}
+ if(from!==undefined){spawn('foot',2,2,from);const us=mine(2,from);us.forEach(u=>{u.left=3;u.moved=false});P({a:'move',ids:idsOf(us),to:a,atk:0,as:2});ok(us.every(u=>u.at===to),'units that step on the snare are moved to the picked space: at '+us.map(u=>u.at)+' want '+to);ok(us.every(u=>(u.st&&u.st["Frozen"]&&u.st["Frozen"].u===G().turn)),'and cannot move again this turn');}}}
 // ---- Iceberg on a sea space
 clr();{let s=-1;for(let n=0;n<C.length&&s<0;n++){if(C[n].sea&&!C[n].dungeon&&C[n].nb.some(x=>land(x)&&empty(x)&&C[x].nb.includes(n)))s=n}
  if(s>=0){const sh=C[s].nb.find(x=>land(x));C[sh].owner=1;G().ph=2;const e=play('sleet-iceberg',{sl_ice:s},1);ok(e===''&&G().traps.some(t=>t.t==='iceberg'&&t.at===s),'Iceberg placed on a sea space '+e);
-  const ev=C[s].nb.find(x=>C[x].sea&&!C[x].dungeon);if(ev!==undefined){spawn('warship',2,1,ev);const sp=mine(2,ev);sp.forEach(u=>{u.left=4;u.moved=false});P({a:'move',ids:idsOf(sp),to:s,atk:0,as:2});ok(sp.every(u=>u.at===s&&u.stuck===G().turn),'an enemy ship entering it is stopped for the turn');
-  G().units=G().units.filter(u=>u.def!=='warship');play('sleet-iceberg',{sl_ice:s},1);spawn('airship',2,1,ev);const ap=mine(2,ev).filter(u=>u.def==='airship');ap.forEach(u=>{u.left=4;u.moved=false});if(ap.length){P({a:'move',ids:idsOf(ap),to:s,atk:0,as:2});ok(ap.every(u=>u.at===s&&u.stuck===G().turn),'the iceberg freezes any enemy unit entering it, not only ships');}}}}
+  const ev=C[s].nb.find(x=>C[x].sea&&!C[x].dungeon);if(ev!==undefined){spawn('warship',2,1,ev);const sp=mine(2,ev);sp.forEach(u=>{u.left=4;u.moved=false});P({a:'move',ids:idsOf(sp),to:s,atk:0,as:2});ok(sp.every(u=>u.at===s&&(u.st&&u.st["Frozen"]&&u.st["Frozen"].u===G().turn)),'an enemy ship entering it is stopped for the turn');
+  G().units=G().units.filter(u=>u.def!=='warship');play('sleet-iceberg',{sl_ice:s},1);spawn('airship',2,1,ev);const ap=mine(2,ev).filter(u=>u.def==='airship');ap.forEach(u=>{u.left=4;u.moved=false});if(ap.length){P({a:'move',ids:idsOf(ap),to:s,atk:0,as:2});ok(ap.every(u=>u.at===s&&(u.st&&u.st["Frozen"]&&u.st["Frozen"].u===G().turn)),'the iceberg freezes any enemy unit entering it, not only ships');}}}}
 // ---- Frozen Gaze
-clr();{const a=C.findIndex((c,n)=>land(n)&&empty(n));G().ph=2;spawn('foot',2,2,a);mine(2,a).forEach(u=>u.left=3);const e=play('sleet-frozen-gaze',{sl_fgz:a},1);ok(e===''&&mine(2,a).every(u=>u.stuck===G().turn),'Frozen Gaze: the enemy group cannot move '+e);}
+clr();{const a=C.findIndex((c,n)=>land(n)&&empty(n));G().ph=2;spawn('foot',2,2,a);mine(2,a).forEach(u=>u.left=3);const e=play('sleet-frozen-gaze',{sl_fgz:a},1);ok(e===''&&mine(2,a).every(u=>(u.st&&u.st["Frozen"]&&u.st["Frozen"].u===G().turn)),'Frozen Gaze: the enemy group cannot move '+e);}
 // ---- Whispering Blizzard: entering or leaving costs 1 more
 clr();{let pr=null;for(let a=0;a<C.length&&!pr;a++){if(!land(a)||!empty(a)||C[a].reg<0)continue;for(const b of C[a].nb){if(land(b)&&empty(b)&&C[b].reg!==C[a].reg&&C[b].reg>=0){pr={a,b};break}}}
  if(pr){G().ph=2;spawn('foot',1,1,pr.a);const us=mine(1,pr.a);us.forEach(u=>{u.left=5;u.moved=false});const d0=rc(idsOf(us)).dist[pr.b];

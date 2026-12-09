@@ -52,7 +52,7 @@ FX["undead-enfeeble"] = function (k, p) {
     n = 0;
   G.units.forEach(function (u) {
     if (!u.dead && u.at === at && u.owner !== k && u.owner !== 9 && !hidU(u)) {
-      u.enf = G.turn;
+      setSt(u, "Slowed", G.turn);
       n++;
     }
   });
@@ -75,7 +75,7 @@ FX["undead-silence"] = function (k, p) {
   if (!u || u.dead || u.dice || hidU(u)) return "Pick a unit.";
   var d = def(u.def);
   if (!d || d.elite || u.def === "castle" || u.def === "fort") return "Pick a non-elite unit.";
-  u.sil = true;
+  setSt(u, "Silenced", 0);
   log(F[k].name + " inflicts Atrophy on " + F[u.owner].name + "’s " + d.name + ": its keywords wither away for good.");
   return "";
 };
@@ -85,7 +85,7 @@ FX["undead-blight"] = function (k, p) {
     n = 0;
   G.units.forEach(function (u) {
     if (!u.dead && u.at === at && u.owner !== k && u.owner !== 9 && !hidU(u)) {
-      u.blt = G.turn;
+      setSt(u, "Blighted", G.turn);
       n++;
     }
   });
@@ -213,7 +213,7 @@ FX["undead-touch-of-death"] = function (k, p) {
   var d = def(u.def);
   if (!d || d.elite || u.def === "castle" || u.def === "fort") return "Pick a non-elite enemy unit.";
   u.mhp = 1;
-  u.tod = 1;
+  setSt(u, "Frail", 0);
   u.hp = Math.min(u.hp, 1);
   log(F[k].name + " touches " + F[u.owner].name + "’s " + d.name + ": its max HP is now 1.");
   return "";

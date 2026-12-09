@@ -375,19 +375,19 @@ function smkBsHit(from, n, seat) {
       if (sl.length && cells[n]) {
         var from = sl[0].at,
           w = sl.filter(function (u) {
-            return u.wch && u.wch.t === G.turn;
+            return hasSt(u, "Terrified");
           })[0];
         if (w) {
           var wu = G.units
               .filter(function (u) {
-                return !u.dead && u.owner === w.wch.o;
+                return !u.dead && u.owner === getSt(w, "Terrified").o;
               })
               .map(function (u) {
                 return u.at;
               }),
             dd = smkDist(wu);
           if (wu.length && dd[n] < dd[from])
-            return "Watching Eyes: those units cannot move towards " + F[w.wch.o].name + "’s units this turn.";
+            return "Watching Eyes: those units cannot move towards " + F[getSt(w, "Terrified").o].name + "’s units this turn.";
         }
         var f = G.fx;
         if (f.bs && f.bs[seat]) {
@@ -419,7 +419,7 @@ function smkBsHit(from, n, seat) {
 })();
 function smEyes(t, n, moved) {
   (moved || []).forEach(function (u) {
-    if (!u.dead) u.wch = { o: t.o, t: G.turn };
+    if (!u.dead) setSt(u, "Terrified", G.turn, { o: t.o });
   });
   log("👁️ Watching eyes: the enemy units that entered " + cells[n].name + " cannot move towards " + F[t.o].name + "’s units this turn.");
 }

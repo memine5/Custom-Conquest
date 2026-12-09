@@ -24,9 +24,9 @@ ok(sl.reduce((a,c)=>a+(c.amount||1),0)===20,'Salt has 20 cards');
 // ---- Delirium
 clr();{const a=C.findIndex((c,n)=>land(n)&&empty(n)&&!C[n].cap);spawn('foot',2,2,a);PHN=2;
  const e=play('sleet-delirium',{sl_fgz:a},1);ok(e==='','Delirium played '+e);
- const us=G().units.filter(u=>u.at===a&&!u.dead&&u.dlr);ok(us.length===2&&us.every(u=>u.owner===9&&u.dlr.o===2),'the group is neutral and remembers its owner');
+ const us=G().units.filter(u=>u.at===a&&!u.dead&&u.st&&u.st.Delirious);ok(us.length===2&&us.every(u=>u.owner===9&&u.st.Delirious.o===2),'the group is neutral and remembers its owner');
  G().turn+=1;SA.saDelirTick();ok(us.every(u=>u.owner===9),'still neutral on the next turn');
- G().turn+=1;SA.saDelirTick();ok(us.every(u=>u.owner===2&&!u.dlr),'back with its owner after 2 turns');}
+ G().turn+=1;SA.saDelirTick();ok(us.every(u=>u.owner===2&&!(u.st&&u.st.Delirious)),'back with its owner after 2 turns');}
 // ---- Drowned Dominion
 clr();{const seas=C.map((c,n)=>n).filter(n=>C[n].sea&&!C[n].dungeon);
  const s=seas.find(n=>C[n].nb.some(w=>land(w)&&!C[w].cap));ok(s!==undefined,'found a sea space next to land');

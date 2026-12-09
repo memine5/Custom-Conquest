@@ -363,7 +363,7 @@ function slBreak(dm, self, idm, n, seat, sl, from, steps, hitAt, bl) {
   if (bl.ref.hp > 0) {
     cur.forEach(function (u) {
       u.left = 0;
-      u.stuck = G.turn;
+      setSt(u, "Frozen", G.turn);
     });
     return "";
   }
@@ -450,7 +450,7 @@ function slSnare(t, n, moved) {
     if (u.dead) return;
     u.at = dst;
     u.left = 0;
-    u.stuck = G.turn;
+    setSt(u, "Frozen", G.turn);
     carriedBy(u.id).forEach(function (c) {
       c.at = dst;
     });
@@ -462,7 +462,7 @@ function slIceberg(t, n, moved) {
   (moved || []).forEach(function (u) {
     if (u.dead || !foe(t.o, u.owner) || u.owner === 9) return;
     u.left = 0;
-    u.stuck = G.turn;
+    setSt(u, "Frozen", G.turn);
     hit++;
   });
   log("👁️ A sunken spire rises and holds " + hit + (hit === 1 ? " unit" : " units") + " at " + cells[n].name + " in place this turn. They are Frozen.");
@@ -806,7 +806,7 @@ FX["sleet-frozen-gaze"] = function (k, p) {
   if (!g.length) return "Pick a space with enemy units.";
   g.forEach(function (u) {
     u.left = 0;
-    u.stuck = G.turn;
+    setSt(u, "Frozen", G.turn);
   });
   if (G.cfxNext) G.cfxNext.at = [n];
   log("👁️ " + F[k].name + " holds the enemy group at " + cells[n].name + " in place this turn. It is Frozen.");

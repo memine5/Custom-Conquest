@@ -442,7 +442,7 @@ FX["momentum-clean-break"] = function (k, p) {
   var g = needGrp(k, p.gat);
   if (!g) return "Pick a space with your units.";
   g.forEach(function (u) {
-    u.cb = G.turn;
+    setSt(u, "Slippery", G.turn);
   });
   log(F[k].name + "’s group at " + cells[+p.gat].name + " can move through enemy-held spaces this turn.");
   return "";
@@ -476,17 +476,17 @@ function groupFlag(k, p, key, txt) {
   var g = needGrp(k, p.gat);
   if (!g) return "Pick a space with your units.";
   g.forEach(function (u) {
-    u[key] = G.turn;
+    setSt(u, key, G.turn);
   });
   log(F[k].name + "’s group at " + cells[+p.gat].name + " " + txt);
   return "";
 }
 FX["momentum-preemptive-strike"] = function (k, p) {
-  return groupFlag(k, p, "preT", "gains First strike this turn.");
+  return groupFlag(k, p, "Granted: First strike", "gains First strike this turn.");
 };
 FXSPEC["momentum-preemptive-strike"] = ["gat"];
 FX["momentum-flanking-maneuvers"] = function (k, p) {
-  return groupFlag(k, p, "flkT", "gains Arcane sight this turn.");
+  return groupFlag(k, p, "Granted: Arcane sight", "gains Arcane sight this turn.");
 };
 FXSPEC["momentum-flanking-maneuvers"] = ["gat"];
 FX["momentum-rapid-deployment"] = function (k, p) {
@@ -511,7 +511,7 @@ FX["momentum-momentum"] = function (k, p) {
   var g = needGrp(k, p.gat);
   if (!g) return "Pick a space with your units.";
   g.forEach(function (u) {
-    u.amokT = G.turn;
+    setSt(u, "Granted: Run amok", G.turn);
   });
   log(F[k].name + "’s group at " + cells[+p.gat].name + " gains Run amok this turn.");
   return "";
@@ -526,7 +526,7 @@ FX["momentum-forced-march"] = function (k, p) {
     return "Pick one of your units.";
   if (ph !== "Move" && inFight(u)) return "That unit is in a battle.";
   u.left = def(u.def).move;
-  u.fm = G.turn;
+  setSt(u, "Driven", G.turn);
   if (ph !== "Move") {
     u.fl = G.turn;
     u.flp = G.ph;

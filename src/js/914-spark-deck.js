@@ -365,7 +365,7 @@ function spStorm2(n, mo, from) {
   if (!f || !f.rheat) return;
   var es = G.units.filter(function (e) {
     if (e.owner === mo || e.owner === 9 || allied(e.owner, mo) || e.dead || f.rheat[e.owner] !== G.turn) return false;
-    if (!(kw(e, "storm surge") || e.ssT === G.turn)) return false;
+    if (!(kw(e, "storm surge") || hasSt(e,"Granted: Storm surge"))) return false;
     var ec = cells[e.at];
     if (ec.sea !== cells[n].sea || ec.nb.indexOf(n) >= 0 || e.at === n) return false;
     var d2 = ec.nb.some(function (w) {
@@ -429,7 +429,7 @@ function spBlastSplit(n, hits) {
 function spBlaze() {
   G.units
     .filter(function (u) {
-      return !u.dead && u.bog === G.turn;
+      return !u.dead && hasSt(u,"Primed");
     })
     .forEach(function (u) {
       var n = u.at,
@@ -465,7 +465,7 @@ function spBlaze() {
 (function () {
   var kw1 = kw;
   kw = function (u, k) {
-    if (u && G && k === "flying" && u.bog === G.turn && !u.dead) return true;
+    if (u && G && k === "flying" && hasSt(u,"Primed") && !u.dead) return true;
     return kw1(u, k);
   };
 })();
@@ -709,10 +709,10 @@ FXSPEC["spark-kindle"] = [];
 FX["spark-blaze-of-glory"] = function (k, p) {
   var n = +p.sp_wz,
     w = G.units.filter(function (u) {
-      return u.at === n && u.owner === k && u.def === "wizard" && !u.dead && !u.cd && u.bog !== G.turn;
+      return u.at === n && u.owner === k && u.def === "wizard" && !u.dead && !u.cd && !hasSt(u,"Primed");
     })[0];
   if (!w) return "Pick a space with one of your Wizards.";
-  w.bog = G.turn;
+  setSt(w, "Primed", G.turn);
   w.left += 1;
   log("💥 " + F[k].name + "’s Wizard at " + cells[n].name + " blazes: +1 move and Flying, then it explodes at the start of the Combat phase.");
   return "";

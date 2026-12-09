@@ -1424,7 +1424,7 @@ function hpNow(at) {
     e.c = (e.c || 0) + 1;
     e.pm = Math.max(e.pm || 0, pm1);
     /* Touch of Death: max HP cut to 1; the label shows current / normal HP with a broken heart */
-    if (u.tod && !u.dice && d0) {
+    if (hasSt(u,"Frail") && !u.dice && d0) {
       e.tod = true;
       e.nm = Math.max(e.nm || 0, d0.hp);
     }
@@ -1562,7 +1562,7 @@ function drawTokens() {
     if (u.dead || (!u.ghost && hidU(u))) return;
     if (!u.ghost && cargoBoxed(u)) return;
     if (!u.ghost && rtHeld(u)) return;
-    var bz = !u.ghost && u.bog === G.turn ? 1 : 0,
+    var bz = !u.ghost && hasSt(u,"Primed") ? 1 : 0,
       a = (by[u.at] = by[u.at] || {}),
       hz = !u.ghost && autoHid(u) ? 1 : 0,
       k = u.owner + "|" + u.def + (bz ? "|bz" : "") + (hz ? "|hd" : ""),
@@ -1872,7 +1872,7 @@ var CTX = null,
 });
 var SILKEEP = { flying: 1, seaborne: 1, transportation: 1 };
 function kw(u, k) {
-  var h = (hasKw(def(u.def), k) || u.gk === k || tGrant(u, k)) && !(u.sil && !SILKEEP[k]);
+  var h = (hasKw(def(u.def), k) || u.gk === k || tGrant(u, k)) && !(hasSt(u,"Silenced") && !SILKEEP[k]);
   if (h && k === "rampage" && u.def === "monster" && tHas(u.owner, "norampage")) h = false;
   if (h && k === "flying" && u.def === "dragon" && tHas(u.owner, "noflyd")) h = false;
   if (!h || !CTX || EXEMPT[k]) return h;
@@ -1928,7 +1928,7 @@ function pres(b) {
     if (u.dead || u.cd) return false;
     if (b.remote && b.remote[u.id] !== undefined) return true;
     if (u.at !== b.at) return false;
-    if (u.brb === G.turn) return false;
+    if (hasSt(u,"Bribed")) return false;
     if (u.on && !kw(u, "sure footed")) return false;
     return true;
   });
@@ -2019,7 +2019,7 @@ function nullAtk(u, b) {
 }
 function karc(u, b) {
   if (footNeg(u, b)) return false;
-  return !!(b.flk && b.flk[u.id]) || u.flkT === G.turn || kw(u, "arcane sight") || nullAtk(u, b) || (kw(u, "battlement") && defCastle(u, b));
+  return !!(b.flk && b.flk[u.id]) || hasSt(u,"Granted: Arcane sight") || kw(u, "arcane sight") || nullAtk(u, b) || (kw(u, "battlement") && defCastle(u, b));
 }
 function lvlB(u, b) {
   return (kw(u, "battlement") && defCastle(u, b)) || (kw(u, "immovable object") && !b.att[u.owner]) ? 3 : lvlOf(u);
@@ -2139,7 +2139,7 @@ function fstrike(u, b) {
     (kw(u, "stampede") && b.round === 0) ||
     fortress(b, u.owner) ||
     bastion(b, u.owner) ||
-    u.preT === G.turn ||
+    hasSt(u,"Granted: First strike") ||
     !!(b.pre && b.pre[u.id])
   );
 }
@@ -2180,14 +2180,14 @@ function rollSet(b, us) {
         (tactics(b, u) ? 1 : 0) -
         pen[u.owner] +
         cardMod(b, u.owner),
-      mi = u.mias ? 1 : 0;
+      mi = hasSt(u, "Blinded") ? 1 : 0;
     function push(faces) {
       var bb = bn - mi;
       if (mi) {
         mi = 0;
-        u.mias = 0;
+        clrSt(u, "Blinded");
       }
-      var wr = !!u.rw,
+      var wr = !!rwGet(u),
         r = rw(u, faces),
         v = r + bb;
       if (b.fav && b.fav[u.owner] && v < RULES.hit) {
@@ -2217,9 +2217,9 @@ function rollSet(b, us) {
     }
   });
   us.forEach(function (u) {
-    if (u.rwn) {
-      u.rw = null;
-      delete u.rwn;
+    if (rwGet(u)) {
+      clrSt(u, "Favoured");
+      clrSt(u, "Jinxed");
     }
   });
   CTX = oc;
@@ -2507,7 +2507,7 @@ function settle(b) {
       }
       if (u.at === b.at) delete u.wait;
       if (u.summoned && u.at === b.at) u.dead = true;
-      if (win && b.att[win] && u.owner === win && u.at === b.at && !u.dead && (kw(u, "run amok") || u.amokT === G.turn))
+      if (win && b.att[win] && u.owner === win && u.at === b.at && !u.dead && (kw(u, "run amok") || hasSt(u,"Granted: Run amok")))
         u.amok = true;
     });
     purge();
@@ -3136,7 +3136,7 @@ function reinfOptions(b, o) {
     (out[u.at] = out[u.at] || []).push(e);
   }
   G.units.forEach(function (u) {
-    if (u.owner !== o || u.at === b.at || u.on || u.dead || u.cd || busy[u.at] || u.brb === G.turn) return;
+    if (u.owner !== o || u.at === b.at || u.on || u.dead || u.cd || busy[u.at] || hasSt(u,"Bribed")) return;
     if (b.pend && b.pend[u.id]) return;
     if ((b.remote && b.remote[u.id] !== undefined) || (b.assist && b.assist[u.id] !== undefined)) return;
     var d = def(u.def);

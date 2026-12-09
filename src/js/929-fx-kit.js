@@ -950,7 +950,7 @@ function bzTrail(a, b) {
       } else if (bzSeen < 0) bzSeen = 0;
       var now = {};
       (G ? G.units : []).forEach(function (u) {
-        if (u.dead || u.bog !== G.turn) return;
+        if (u.dead || !hasSt(u,"Primed")) return;
         now[u.id] = u.at;
         if (bzPos[u.id] !== undefined && bzPos[u.id] !== u.at) bzTrail(bzPos[u.id], u.at);
       });
@@ -961,7 +961,7 @@ function bzTrail(a, b) {
       if (!tokG || !G) return;
       var done = {};
       G.units.forEach(function (u) {
-        if (u.dead || u.bog !== G.turn || done[u.at] || !cells[u.at] || fogged(u.at)) return;
+        if (u.dead || !hasSt(u,"Primed") || done[u.at] || !cells[u.at] || fogged(u.at)) return;
         done[u.at] = 1;
         var c = cells[u.at],
           g = el("g", { class: "bz-mark", "pointer-events": "none" }, tokG);

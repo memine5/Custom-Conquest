@@ -23,8 +23,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `230-greed-deck.js` | 614 | Greed deck effects |  |
 | `240-momentum-deck.js` | 558 | Momentum deck effects |  |
 | `250-nature-deck-traps.js` | 637 | Nature deck effects and trap system |  |
-| `260-fate-deck.js` | 488 | Fate deck effects | applyIntent |
-| `270-premonition.js` | 306 | Premonition window |  |
+| `260-fate-deck.js` | 481 | Fate deck effects | applyIntent |
+| `270-premonition.js` | 292 | Premonition window |  |
 | `280-plague-deck.js` | 2504 | Plague deck effects |  |
 | `290-visual-polish-diff.js` | 655 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
@@ -43,7 +43,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `440-lasting-effects.js` | 998 | lasting effects: visuals persist until the effect ends |  |
 | `450-previews-mfp.js` | 675 | previews: momentum / fate / plague |  |
 | `460-map-anims-draw-style.js` | 503 | card-draw style map animations: change of plans, reroll, mounting dread |  |
-| `470-hover-effects.js` | 211 | hover: show temporary effects on units and kingdoms |  |
+| `470-hover-effects.js` | 196 | hover: show temporary effects on units and kingdoms |  |
 | `480-card-cut-in-camera.js` | 1199 | card "cut-in" camera: split-screen close-ups of the affected spaces | pfxTop, polLayer |
 | `490-discard-anims.js` | 1418 | discard animations (per deck) | renderHandBar |
 | `500-draw-anims.js` | 953 | Per-deck draw animations |  |
@@ -70,10 +70,10 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `710-path-preview.js` | 242 | movement path preview while dragging, and a fading trail for every move | dragMove, dragEnd, startGlides |
 | `720-masters-order.js` | 121 | Master's Order: pick 1 of the top 5 Treasures | applyIntent, snapshot, pickBar |
 | `730-online-popups.js` | 130 | online popups: "choose your kingdom" for players joining a running game, and the "a player lost connection, waiting for them" notice |  |
-| `740-unit-pick.js` | 277 | unit pick list for the card box: rows with icon, HP and badges (copies, attachments, disguises...), grouped by space, and picking a unit by clicking it on the map | tokClick, drawTokens |
+| `740-unit-pick.js` | 276 | unit pick list for the card box: rows with icon, HP and badges (copies, attachments, disguises...), grouped by space, and picking a unit by clicking it on the map | tokClick, drawTokens |
 | `750-card-seals.js` | 164 | card seals: small stamps on cards that work differently from normal. The seals come from the game's own rules (the lists below and where the card sits), never from reading the card text, so editing a card's text can't change them. | renderHandBar, loadLib, doPlayFx |
 | `760-declared-battles.js` | 105 | Declared battles | render |
-| `770-token-keywords.js` | 143 | Keyword icons | drawTokens |
+| `770-token-keywords.js` | 158 | Keyword icons | drawTokens |
 | `780-ready-nudge.js` | 71 | "Everyone's ready, waiting for you" popup + chime (online only) | render |
 | `820-card-short.js` | 67 | shorter wording for long card descriptions |  |
 | `830-move-plan.js` | 329 | Move phase split into Plan and Go | nextPhase, applyIntent, commit, snapshot, drawTokens, nextLabel, render |
@@ -125,9 +125,9 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `933-spread-move.js` | 181 | Spread bar: pick spaces the selected units can reach, then deal the units out evenly between them | select, render, drawTrapIcons |
 | `934-build-bar.js` | 298 | Master Builder: the Build bar in the Recruit phase (Fortification, Wall, Shield, Pontoon) | applyIntent, phaseIdle, select, render, renderBuy |
 | `935-stone-build-fx.js` | 229 | Stone build effects: Fortification, Wall, Shield, Pontoon and Demolish (map effects; the drawing helpers are shared with the Codex previews) | stoneSpecial |
-| `936-salt-cards.js` | 428 | Salt deck, new cards: Siren Song, Delirium, Drowned Dominion, Sea Monster (+ the Spreading Madness dice tier) | commit, fxOpts2, fxWhyNot, drawTrapIcons |
-| `937-abyssal-ascension.js` | 570 | Salt: Abyssal Ascension (a Priest that grows with its Worshippers, sea crossing, keyword picks) | drawPhase, nextPhase, phaseIdle, applyIntent, kw, reachCore, routeViaTry, walkSea, seaNoStop, wardedSpace, dealHit, startBattles, commit, rollSet, reinfOptions, pickBar, unitFxList |
+| `936-salt-cards.js` | 429 | Salt deck, new cards: Siren Song, Delirium, Drowned Dominion, Sea Monster (+ the Spreading Madness dice tier) | commit, fxOpts2, fxWhyNot, drawTrapIcons |
+| `937-abyssal-ascension.js` | 571 | Salt: Abyssal Ascension (a Priest that grows with its Worshippers, sea crossing, keyword picks) | drawPhase, nextPhase, phaseIdle, applyIntent, kw, reachCore, routeViaTry, walkSea, seaNoStop, wardedSpace, dealHit, startBattles, commit, rollSet, reinfOptions, pickBar, unitFxList |
 | `938-salt-fx.js` | 225 | Salt effects: bigger map effects for the six new cards, Priest evolution effects and the Faceless One's eye | drawTrapIcons |
 | `939-salt-theme.js` | 104 | Salt theme pass: the older Salt cards get the eyes-and-tentacles look (later FXKIT entries replace the 929 ones) |  |
-| `940-statuses.js` | 235 | statuses: negative and positive keywords derived from the flags units already carry | unitBadges, unitFxList, statusRow, badgeEls, canStep, movers, rollSet, reinfOptions |
+| `940-statuses.js` | 281 | statuses: negative and positive keywords derived from the flags units already carry | unitBadges, unitFxList, statusRow, badgeEls, canStep, movers, rollSet, reinfOptions |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |
