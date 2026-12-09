@@ -110,7 +110,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `918-sleet-deck.js` | 1162 | Sleet deck (ice, drowned cities and things beneath the waves) | loadLib, doMove, dealHit0, applyHits, nextPhase, fxOpts2, fxWhyNot, drawTrapIcons, render |
 | `919-smoke-deck.js` | 865 | Smoke deck (smoke, shadows and blades from the dark) | loadLib, commit, fogged, hidU, snapshot, kw, rollSet, doMove, fxOpts2, fxWhyNot, startBattles, drawTrapIcons |
 | `920-smoke-anims.js` | 89 | Smoke animations: "Shade and form" (draw) and "Shredded by wind" (discard) |  |
-| `921-sleet-anims.js` | 142 | Salt animations: "Eyes in the deep" (draw) and "Dragged under" (discard) |  |
+| `921-sleet-anims.js` | 114 | Salt animations: "Rising from the deep" (draw) and "Dragged under" (discard) |  |
 | `922-smoke-card-fx.js` | 357 | Smoke card effects: map burst when a Smoke card is played + Codex preview clips for every Smoke card |  |
 | `923-spark-previews.js` | 320 | Spark Codex previews: an animated clip for every Spark card (the map burst already lives in 917) |  |
 | `924-sleet-card-fx.js` | 331 | Sleet card effects: map burst when a Sleet card is played + Codex preview clips for the Sleet cards without one |  |
@@ -129,4 +129,5 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `937-abyssal-ascension.js` | 569 | Salt: Abyssal Ascension (a Priest that grows with its Worshippers, sea crossing, keyword picks) | drawPhase, nextPhase, phaseIdle, applyIntent, kw, reachCore, routeViaTry, walkSea, seaNoStop, wardedSpace, dealHit, startBattles, commit, rollSet, reinfOptions, pickBar, unitFxList |
 | `938-salt-fx.js` | 225 | Salt effects: bigger map effects for the six new cards, Priest evolution effects and the Faceless One's eye | drawTrapIcons |
 | `939-salt-theme.js` | 104 | Salt theme pass: the older Salt cards get the eyes-and-tentacles look (later FXKIT entries replace the 929 ones) |  |
+| `940-statuses.js` | 142 | statuses: negative and positive keywords derived from the flags units already carry | unitBadges, unitFxList, badgeEls, canStep |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

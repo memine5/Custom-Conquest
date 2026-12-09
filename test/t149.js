@@ -17,4 +17,15 @@ ok(chip&&chip.querySelector('.stn')&&chip.querySelector('.stn').textContent==='1
 ok(!/this turn|turn/i.test(Object.values(S.STATUS).map(x=>x.t).join(' ')),'no duration in the effect text');
 u.stuck=G().turn-1;
 ok(!S.hasStatus(u,'Frozen'),'Frozen ends with the turn');
+const T=G().turn;
+u.stn=T;ok(S.hasStatus(u,'Stunned')&&!S.canStep(u),'Stunned blocks stepping');u.stn=0;
+u.tod=1;u.rw='min';u.cb=T;u.fm=T;u.rb=T;u.mias=1;
+const a=S.unitStatuses(u);
+ok(['Frail','Jinxed','Slippery','Driven','Bridging','Blinded'].every(n=>a.indexOf(n)>=0),'flag statuses: '+a);
+u.rw='max';ok(S.hasStatus(u,'Favoured')&&!S.hasStatus(u,'Jinxed'),'Rewrite max = Favoured');
+u.tod=0;u.rw=null;u.cb=u.fm=u.rb=0;u.mias=0;u.sil=0;
+G().battles=[{at:u.at,done:0,evade:{[u.owner]:1},mods:[{o:u.owner,v:1}],mad:{[u.owner%8+1]:1}}];
+const b=S.unitStatuses(u);
+ok(b.indexOf('Tough')>=0&&b.indexOf('Emboldened')>=0&&b.indexOf('Dazed')>=0,'battle statuses: '+b);
+G().battles=[];
 if(fails){console.log(fails+' failed');process.exit(1)}console.log('t149 pass');})();
