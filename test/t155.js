@@ -20,7 +20,7 @@ ok(P.plays('smoke-watching-eyes').join()==='2','Watching Eyes plays Medium');
 ok(P.plays('smoke-choking-smoke').join()==='1,3','Choking Smoke = Small tick + Big on play');
 ok(w.RealmSmokePolish&&Object.keys(w.RealmSmokePolish.wrapped).length===17,'17 Smoke pictures reworked');
 // sounds
-let nodes=0;const par=()=>({value:0,setValueAtTime(){},exponentialRampToValueAtTime(){},cancelScheduledValues(){}});
+let nodes=0;const par=()=>({value:0,setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){},cancelScheduledValues(){}});
 const node=()=>({connect(){},start(){nodes++},stop(){},frequency:par(),gain:par(),Q:par(),threshold:par(),knee:par(),ratio:par(),attack:par(),release:par()});
 w.AudioContext=function(){this.currentTime=0;this.sampleRate=8000;this.state='running';this.destination={};this.createGain=node;this.createOscillator=node;this.createBufferSource=node;this.createBiquadFilter=node;this.createDynamicsCompressor=node;this.createConvolver=node;this.createDelay=node;this.createWaveShaper=node;this.createBuffer=(c,n)=>({getChannelData:()=>new Float32Array(n)})};
 S.setOn(true);

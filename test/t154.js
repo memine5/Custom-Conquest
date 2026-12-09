@@ -18,7 +18,7 @@ ok(P.plays('sleet-tsunami').join()==='1,2,3','Tsunami scales with the spaces');
 ok(P.plays('sleet-siren-song').join()==='1','Siren Song plays only Small');
 ok(w.RealmSaltPolish&&Object.keys(w.RealmSaltPolish.wrapped).length===15,'15 Salt pictures reworked');
 // sounds
-let nodes=0;const par=()=>({value:0,setValueAtTime(){},exponentialRampToValueAtTime(){},cancelScheduledValues(){}});
+let nodes=0;const par=()=>({value:0,setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){},cancelScheduledValues(){}});
 const node=()=>({connect(){},start(){nodes++},stop(){},frequency:par(),gain:par(),Q:par(),threshold:par(),knee:par(),ratio:par(),attack:par(),release:par()});
 w.AudioContext=function(){this.currentTime=0;this.sampleRate=8000;this.state='running';this.destination={};this.createGain=node;this.createOscillator=node;this.createBufferSource=node;this.createBiquadFilter=node;this.createDynamicsCompressor=node;this.createConvolver=node;this.createDelay=node;this.createWaveShaper=node;this.createBuffer=(c,n)=>({getChannelData:()=>new Float32Array(n)})};
 S.setOn(true);

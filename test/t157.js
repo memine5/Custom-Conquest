@@ -21,7 +21,7 @@ ok(P.plays('nature-verdant-growth').join()==='3','Verdant Growth plays Big');
 ok(w.RealmNaturePolish&&Object.keys(w.RealmNaturePolish.picts).length===13,'13 Nature pictures reworked');
 ok(!F.FXKIT||true,'kit');
 // sounds
-let nodes=0;const par=()=>({value:0,setValueAtTime(){},exponentialRampToValueAtTime(){},cancelScheduledValues(){}});
+let nodes=0;const par=()=>({value:0,setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){},cancelScheduledValues(){}});
 const node=()=>({connect(){},start(){nodes++},stop(){},frequency:par(),gain:par(),Q:par(),threshold:par(),knee:par(),ratio:par(),attack:par(),release:par()});
 w.AudioContext=function(){this.currentTime=0;this.sampleRate=8000;this.state='running';this.destination={};this.createGain=node;this.createOscillator=node;this.createBufferSource=node;this.createBiquadFilter=node;this.createDynamicsCompressor=node;this.createConvolver=node;this.createDelay=node;this.createWaveShaper=node;this.createBuffer=(c,n)=>({getChannelData:()=>new Float32Array(n)})};
 S.setOn(true);

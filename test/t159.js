@@ -23,7 +23,7 @@ ok(P.plays('stars-starfall').join()==='1,2,3','Starfall scales by spaces');
 ok(P.plays('forge-masterwork-plate').join()==='2','attachments are Medium');
 ok(T.tier('stars-shooting-star',{x:{h:2}},'play')===2&&T.tier('stars-meteor-shower',{x:{h:4}},'play')===3,'hit count sets the size');
 // sounds
-let nodes=0;const par=()=>({value:0,setValueAtTime(){},exponentialRampToValueAtTime(){},cancelScheduledValues(){}});
+let nodes=0;const par=()=>({value:0,setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){},cancelScheduledValues(){}});
 const node=()=>({connect(){},start(){nodes++},stop(){},frequency:par(),gain:par(),Q:par(),threshold:par(),knee:par(),ratio:par(),attack:par(),release:par()});
 w.AudioContext=function(){this.currentTime=0;this.sampleRate=8000;this.state='running';this.destination={};this.createGain=node;this.createOscillator=node;this.createBufferSource=node;this.createBiquadFilter=node;this.createDynamicsCompressor=node;this.createWaveShaper=node;this.createConvolver=node;this.createDelay=node;this.createBuffer=(c,n)=>({getChannelData:()=>new Float32Array(n)});this.resume=()=>{}};
 S.setOn(true);
