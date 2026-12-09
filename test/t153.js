@@ -10,7 +10,7 @@ w.AudioContext=function(){this.currentTime=0;this.sampleRate=8000;this.state='ru
 const S=w.RealmSound;const ids=Object.keys(S.reg);
 ok(ids.length>=15,'a recipe for every Spark card (+ Blaze boom): '+ids.length);
 const run=(id,t,n,who)=>{nodes=0;S.st.voice={};S.play(id,t,{n,who});return nodes};
-ok(run('spark-ignite',1,1)===0,'nothing is scheduled while sound is off');
+S.setOn(false);ok(run('spark-ignite',1,1)===0,'nothing is scheduled while sound is off');
 S.setOn(true);
 for(const id of ids){const m=run(id,2,3,'mine');ok(m>0&&m<60,id+' makes sound ('+m+' voices)')}
 const sm=run('spark-fireball',1,1),bg=run('spark-fireball',3,12);ok(bg>sm||bg===sm,'Big is not quieter in layers than Small');
