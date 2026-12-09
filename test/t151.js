@@ -16,6 +16,7 @@ const at=n=>({at:new Array(n).fill(0).map((_,i)=>i)});
 ok([1,4,5,9,10].map(n=>t('spark-fireball',at(n))).join()==='1,1,2,2,3','space cards 1 / 5 / 10');
 ok([1,2,3,4,5].map(n=>t('spark-volcanic-fumes',at(n))).join()==='1,1,2,2,3','Volcanic Fumes halved');
 ok([1,2,3,4,5].map(n=>t('spark-wildfire',at(n))).join()==='1,1,2,2,3','Wildfire halved');
+ok([1,2,3,4,5].map(n=>T.scale('smoke-shroud-of-night',n)).join()==='1,1,2,2,3'&&T.scale('spark-fireball',4)===1,'region cards halved too');
 ok(t('stone-master-builder',{},'play')===3&&t('stone-master-builder',{},'tick')===(T.tiers['stone-master-builder']||2),'Lasting card: Big on play, sheet tier when it goes off');
 ok(t('blood-fresh-meat',{},'play')===3,'Fresh Meat is Lasting');
 ok(t('smoke-backstab',{},'play')===1&&t('smoke-assassinate',{},'play')===1,'Backstab and Assassinate are small when cast');

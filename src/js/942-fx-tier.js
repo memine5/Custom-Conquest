@@ -14,10 +14,13 @@ var FXSPACES = {
   "sleet-drowned-dominion": 1, "sleet-deep-ones-landing": 1, "smoke-shroud-of-night": 1, "smoke-smoke-trail": 1,
   "nature-strangling-vines": 1, "nature-locust-swarm": 1, "stars-starfall": 1
 };
+/* halved steps (3 and 5 spaces): the gas trap, Wildfire and every card that picks a whole region (counted by the region's land spaces) */
+var FXHALF = { "spark-volcanic-fumes": 1, "spark-wildfire": 1, "spark-scorched-earth": 1, "spark-firestorm": 1, "sleet-whispering-blizzard": 1, "smoke-shroud-of-night": 1 };
+var FXREGION = { "spark-scorched-earth": 1, "spark-firestorm": 1, "sleet-whispering-blizzard": 1, "smoke-shroud-of-night": 1 };
 var FXCAST = { "smoke-backstab": 1, "smoke-assassinate": 1 };
-/* cards that hit several spaces: 1-4 spaces small, 5-9 medium, 10+ big (Volcanic Fumes, the gas trap, and Wildfire are halved) */
+/* cards that hit several spaces: 1-4 spaces small, 5-9 medium, 10+ big (Volcanic Fumes, the gas trap, , Wildfire and region cards are halved) */
 function fxScale(cid, n) {
-  var half = cid === "spark-volcanic-fumes" || cid === "spark-wildfire",
+  var half = !!FXHALF[cid],
     m = half ? 3 : 5,
     b = half ? 5 : 10;
   return n >= b ? 3 : n >= m ? 2 : 1;
@@ -48,7 +51,11 @@ function fxTier(cid, fx, mode) {
     var n2 = fx.sac.length;
     return n2 >= 40 ? 3 : n2 >= 20 ? 2 : 1;
   }
-  if (FXSPACES[cid] && fx.at && fx.at.length) return fxScale(cid, fx.at.length);
+  if (FXSPACES[cid] && fx.at && fx.at.length) {
+    var ns = fx.at.length;
+    if (FXREGION[cid] && cells[fx.at[0]]) ns = Math.max(ns, fxRegLand(fx.at[0]).length);
+    return fxScale(cid, ns);
+  }
   if (mode === "cast" || (mode === "play" && FXCAST[cid])) return 1;
   if (mode === "play" && fxIsLasting(cid)) return 3;
   return base;
