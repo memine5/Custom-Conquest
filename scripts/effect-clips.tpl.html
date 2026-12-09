@@ -11,8 +11,14 @@ main{padding:12px 16px 40px;max-width:1100px;margin:auto}
 .card h2{margin:0;font:700 17px Georgia,serif}.card .ph{color:var(--mut);font-size:12px}.card p{margin:4px 0 10px;color:var(--mut);font-size:13px}
 .row{display:flex;gap:12px;flex-wrap:wrap}.cell{flex:1 1 220px;max-width:340px}
 .cell b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}.cell b i{font-style:normal;color:var(--mut);text-transform:none;letter-spacing:0}
-.stage{position:relative;background:radial-gradient(#2b2418,#120e08);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stage{position:relative;isolation:isolate;background:radial-gradient(#2b2418,#120e08);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px}.ctl button,.ctl select{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:4px 12px;font:inherit;cursor:pointer}.ctl button.on{border-color:var(--gold);color:var(--gold)}.ctl input{width:110px}.stage button.lis{right:auto;left:6px}.cell.hear .stage{outline:2px solid var(--gold)}.lg{color:var(--gold)}
+@keyframes mapGlitch{0%{transform:none;filter:none}10%{transform:translate(-6px,2px) skewX(3deg);filter:saturate(1.5) contrast(1.15) drop-shadow(4px 0 0 rgba(255,0,200,.6)) drop-shadow(-4px 0 0 rgba(0,255,255,.6))}22%{transform:translate(5px,-3px);filter:invert(.15) drop-shadow(-5px 0 0 rgba(255,0,200,.6)) drop-shadow(5px 0 0 rgba(0,255,255,.6))}34%{transform:translate(-3px,0) skewX(-4deg);filter:hue-rotate(-60deg) contrast(1.6)}46%{transform:translate(8px,1px);filter:drop-shadow(6px 0 0 rgba(255,0,200,.7))}58%{transform:none;filter:none}70%{transform:translate(-4px,-2px) skewX(2deg);filter:hue-rotate(180deg) saturate(3)}84%{transform:translate(2px,1px);filter:contrast(1.4)}100%{transform:none;filter:none}}
+.glitchov{position:absolute;inset:0;z-index:13;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,170,60,.08) 0 2px,transparent 2px 5px);mix-blend-mode:screen;animation:glitchSl .7s steps(6,end) forwards}
+.glitchov::before,.glitchov::after{content:"";position:absolute;left:0;right:0;height:14%;background:rgba(255,0,200,.18);animation:glitchBar .7s steps(5,end) forwards}.glitchov::after{background:rgba(0,255,255,.18);animation-delay:.12s}
+@keyframes glitchSl{0%{opacity:1;background-position:0 0}100%{opacity:0;background-position:0 40px}}
+@keyframes glitchBar{0%{top:10%}20%{top:62%}40%{top:30%}60%{top:80%}80%{top:45%}100%{top:5%;opacity:0}}
+.stage svg.glitch{animation:mapGlitch .7s steps(1,end)}
 .stage svg{display:block;width:100%;height:auto}.stage button{position:absolute;right:6px;bottom:6px;font-size:11px;background:#0008;color:#fff;border:1px solid #fff4;border-radius:6px;padding:2px 8px;cursor:pointer}
 /*CSS*/
 /*DDCSS*/
@@ -178,8 +184,12 @@ function foMark(S,idx,e){emo(S,idx,e,16,-14)}
  F2("forge-reclaim",3000,"The equipment returns to you.");
  F2("forge-prospector-s-claim",3600,"The claim stays at your capital.",function(S){S.at(2200,function(){emo(S,[0],"⛏️",16,-14)})});
 })();
-function fatePic(fx){var c=fx.cid,p=cells[1].p,L=pfxTop();if(c==="fate-omen"||c==="fate-scry")eyeFx(L,p[0],p[1]-26,0,"#f2f2f2");else if(c==="fate-reroll")rerollFx(L,[p[0],p[1]],.5);else{glitchBurst(L,p[0],p[1],0);if(c==="fate-fated-ground")for(var i=0;i<6;i++)flipNum(L,p[0]+rnd(-18,18),p[1]+rnd(-10,10),i*90)}}
+function fatePic(fx){var c=fx.cid,p=cells[1].p,L=pfxTop();if(c==="fate-omen"||c==="fate-scry")eyeFx(L,p[0],p[1]-26,0,"#f2f2f2");else if(c==="fate-reroll")rerollFx(L,[p[0],p[1]],.5);else{if(c==="fate-rewind"||c==="fate-recall"||c==="fate-unravel")glitchMap();glitchBurst(L,p[0],p[1],0);if(c==="fate-fated-ground")for(var i=0;i<6;i++)flipNum(L,p[0]+rnd(-18,18),p[1]+rnd(-10,10),i*90)}}
 function ilIconAt(){return "⚔️"}
+var CURSTAGE=null;
+/* the full-map pieces of the game need a map: the stage stands in for it (class mapwrap, its svg gets the id map for the moment) */
+(function(){var o=ilSmokeScreen;ilSmokeScreen=function(){var st=CURSTAGE;if(!st)return;var sv=st.querySelector("svg");st.classList.add("mapwrap");sv.id="map";try{o()}finally{sv.removeAttribute("id");st.classList.remove("mapwrap")}}})();
+function glitchMap(){var st=CURSTAGE;if(!st)return;var sv=st.querySelector("svg");sv.classList.remove("glitch");void sv.getBoundingClientRect();sv.classList.add("glitch");var ov=document.createElement("div");ov.className="glitchov";st.appendChild(ov);setTimeout(function(){sv.classList.remove("glitch");ov.remove()},750)}
 (function(){
  function F2(id,dur,note,fn){FULL[id]={dur:dur,note:note,run:fn||function(S){}}}
  var IL=[["stunt-double","One unit is hidden and a copy takes its place."],["doppelgangers","The copies stay as look-alikes only you can tell."],["glamor","Your next 5 units can be disguised."],["parlour-game","Rock, paper, scissors decides the gold."],["sleight-of-hand","Your next 5 units are hidden behind copies."],["pick-a-card","Their hand is revealed and you pick a card."],["mind-reader","A secret number is guessed."],["levitation","The group flies this turn."],["banish","The group vanishes until next turn."],["misdirection","Half the group's units roll this round."],["masquerade","The unit turns into another type this turn."],["polymorph","The enemy unit becomes a Foot Soldier."],["smoke-and-mirrors","Every unit looks like a random type this turn."],["hall-of-mirrors","Copies appear on the adjacent spaces."]];
@@ -190,7 +200,7 @@ function ilIconAt(){return "⚔️"}
 function cellSilence(cell){}
 function play(cell){
   (cell._tm||[]).forEach(clearTimeout);cell._tm=[];
-  var svg=cell._svg;while(svg.firstChild)svg.removeChild(svg.firstChild);
+  var svg=cell._svg;CURSTAGE=svg.parentNode;while(svg.firstChild)svg.removeChild(svg.firstChild);
   var c=cell._card,t=cell._t,x=110,y=85,m=el("g",{},svg),g=el("g",{},svg);
   cells[0].p=[x,y];
   var an=function(e,kf,o){o.fill="both";o.delay=(o.delay||0);if(e.animate)e.animate(kf,o)};
