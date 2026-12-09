@@ -115,10 +115,10 @@ function fxAwaken(g, an) {
     cy = (vb ? vb.y : 0) + h / 2,
     rx = w * 0.56,
     ry = h * 0.44,
-    AW = 1000,
-    DD = 5800;
+    AW = 3000,
+    DD = 8000;
   var dim = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#020807", opacity: 0 });
-  an(dim, [{ opacity: 0 }, { opacity: 0.9, offset: 0.05 }, { opacity: 0.9, offset: 0.868 }, { opacity: 0 }], { duration: DD });
+  an(dim, [{ opacity: 0 }, { opacity: 0.95, offset: 0.25 }, { opacity: 0.95, offset: 0.875 }, { opacity: 0 }], { duration: DD });
   var eye = mfx(g, "g", { opacity: 0 });
   eye.style.transformBox = "fill-box";
   eye.style.transformOrigin = "50% 50%";
@@ -152,6 +152,53 @@ function fxAwaken(g, an) {
   pu.style.transformBox = "fill-box";
   pu.style.transformOrigin = "50% 50%";
   an(pu, [{ transform: "scaleX(1)" }, { transform: "scaleX(2.4)", offset: 0.25 }, { transform: "scaleX(.8)", offset: 0.6 }, { transform: "scaleX(1.5)" }], { duration: 3000, delay: 700, easing: "ease-in-out" });
+  /* a ring of runes in the eye that keeps flipping from one rune to another and turns slowly */
+  var rr = mfx(eye, "g", {}),
+    rn = 22,
+    rrad = ry * 0.6,
+    rts = [];
+  rr.style.transformBox = "fill-box";
+  rr.style.transformOrigin = "50% 50%";
+  an(rr, [{ transform: "rotate(0)" }, { transform: "rotate(360deg)" }], { duration: 9000, iterations: Infinity, easing: "linear" });
+  mfx(rr, "circle", { cx: cx, cy: cy, r: rrad - ry * 0.09, fill: "none", stroke: "#d8f5e8", "stroke-width": ry * 0.012, "stroke-dasharray": ry * 0.04 + " " + ry * 0.06, opacity: 0.8 });
+  mfx(rr, "circle", { cx: cx, cy: cy, r: rrad + ry * 0.09, fill: "none", stroke: "#d8f5e8", "stroke-width": ry * 0.012, opacity: 0.6 });
+  for (var ri = 0; ri < rn; ri++) {
+    var ra = (ri / rn) * 6.2832;
+    rts.push(mfx(rr, "text", { x: cx + Math.cos(ra) * rrad, y: cy + Math.sin(ra) * rrad + ry * 0.04, "text-anchor": "middle", style: "font:800 " + (ry * 0.13).toFixed(1) + "px system-ui;fill:#e6fff8;filter:drop-shadow(0 0 " + (ry * 0.05).toFixed(1) + "px #2fbf8f)" }, sleetRuneChar()));
+  }
+  var rflip = setInterval(function () {
+    rts.forEach(function (t) {
+      if (t.isConnected) t.textContent = sleetRuneChar();
+    });
+  }, 120);
+  setTimeout(function () {
+    clearInterval(rflip);
+  }, AW + 4600);
+  /* wiggling tentacles reach in from every edge of the map while the screen goes black and stay until the eye is gone */
+  var tl = mfx(g, "g", {});
+  [
+    [0, -1, 9],
+    [0, 1, 9],
+    [-1, 0, 6],
+    [1, 0, 6],
+  ].forEach(function (E) {
+    for (var ti = 0; ti < E[2]; ti++) {
+      var f = (ti + 0.5 + rnd(-0.25, 0.25)) / E[2],
+        px = E[0] === 0 ? cx - w / 2 + f * w : cx + (E[0] * w) / 2,
+        py = E[1] === 0 ? cy - h / 2 + f * h : cy + (E[1] * h) / 2,
+        ang = E[1] === -1 ? 180 : E[1] === 1 ? 0 : E[0] === -1 ? 90 : -90,
+        tlen = Math.min(w, h) * rnd(0.16, 0.3),
+        wg = mfx(tl, "g", { transform: "translate(" + px.toFixed(1) + " " + py.toFixed(1) + ") rotate(" + ang + ")", opacity: 0 }),
+        wi = mfx(wg, "g", {}),
+        d = "M0 0 q" + (tlen * 0.18).toFixed(1) + " " + (-tlen * 0.3).toFixed(1) + " 0 " + (-tlen * 0.5).toFixed(1) + " t0 " + (-tlen * 0.5).toFixed(1);
+      mfx(wi, "path", { d: d, fill: "none", stroke: "#0d3a2c", "stroke-width": tlen * 0.1, "stroke-linecap": "round" });
+      mfx(wi, "path", { d: d, fill: "none", stroke: "#2fbf8f", "stroke-width": tlen * 0.025, "stroke-linecap": "round", opacity: 0.8 });
+      wi.style.transformBox = "fill-box";
+      wi.style.transformOrigin = "50% 100%";
+      an(wi, [{ transform: "rotate(-11deg)" }, { transform: "rotate(11deg)" }], { duration: rnd(1300, 2400), delay: -rnd(0, 2000), iterations: Infinity, direction: "alternate", easing: "ease-in-out" });
+      an(wg, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: 0.06 + ti * 0.004 }, { opacity: 1, offset: 0.25 }, { opacity: 1, offset: 0.875 }, { opacity: 0, offset: 1 }], { duration: DD });
+    }
+  });
   /* one animation: shut until 350 ms, then it snaps open with an overshoot, holds, and closes at 4 s (two animations on the same
      transform made the later one show its first frame early, so the eye started open) */
   an(

@@ -99,7 +99,7 @@ function play(cell){
     var f=cell._stage?null:FULL[c.id];if(f)f.run(S);
   }catch(e){console.log(c.id,e)}
   FXT=null;
-  var dur=cell._stage?(cell._stage===4?6600:3400):(FULL[c.id]||{dur:4000}).dur;
+  var dur=cell._stage?(cell._stage===4?8600:3400):(FULL[c.id]||{dur:4000}).dur;
   if(HEAR===cell&&SNDST.on){
     sndCardPlay(cell._stage?c.id+'#'+cell._stage:c.id,t,{n:[2,6,12][t-1],who:SNDVIEW});
     if(c.id==='spark-blaze-of-glory'&&SNDVIEW!=='far')cell._tm.push(setTimeout(function(){sndCardPlay('spark-blaze-of-glory#boom',t,{who:SNDVIEW})},5200));
