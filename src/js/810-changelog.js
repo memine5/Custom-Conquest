@@ -24,6 +24,7 @@ var CHANGELOG = [
       [
         "map",
         [
+          "Spark card effects are redrawn at the size each card plays (Small, Medium or Big): flames, embers and sparks, with heat shimmer, ash and scorch left behind by the big ones.",
           "Card effects come in three sizes (Small, Medium, Big), set per card. The size is for when the effect happens: traps only show a small mark when placed and play their effect when triggered, Lasting cards are Big when played, Assassinate and Backstab are Small when cast and Medium when they strike, Encore! plays the copied card's effect, and Shooting Star, Meteor Shower, Sacrificial Pact, Transmutation and cards that hit several spaces grow with the roll, the number sacrificed or the number of spaces. Big effects shake the map only when they deal damage.",
           "The phase banner shows the step (Plan, Go, Strike) as a big gold chip and the phase bar keeps a small step tag. Popups fade in, buttons react to hover and press, and new units pop onto the map.",
           "Walls, Shields, Pontoons and Stone Roads are drawn behind the units. Stone Roads are stone pontoon bridges: a grey stone slab with joints and an outline in the owner's colour, on stone floats where the road crosses sea. They are laid from the capital outward as before.",

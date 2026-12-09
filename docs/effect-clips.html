@@ -1,0 +1,1091 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Card Effect Clips</title>
+<style>
+:root{--bg:#14110c;--panel:#1d1810;--line:#3a3022;--gold:#e8c06a;--txt:#f1e6c8;--mut:#a89c7e}
+@media (prefers-color-scheme:light){:root{--bg:#f4efe2;--panel:#fffaf0;--line:#d8cdb2;--gold:#8a6410;--txt:#2a2112;--mut:#6f6448}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,sans-serif}
+header{padding:16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+h1{margin:0 0 4px;font:700 20px Georgia,serif;color:var(--gold)}p.sub{margin:0;color:var(--mut);font-size:13px}
+.tabs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.tabs button{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:5px 14px;cursor:pointer;font:inherit}.tabs button.on{border-color:var(--gold);color:var(--gold)}
+main{padding:12px 16px 40px;max-width:1100px;margin:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.card h2{margin:0;font:700 17px Georgia,serif}.card .ph{color:var(--mut);font-size:12px}.card p{margin:4px 0 10px;color:var(--mut);font-size:13px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.cell{flex:1 1 220px;max-width:340px}
+.cell b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}.cell b i{font-style:normal;color:var(--mut);text-transform:none;letter-spacing:0}
+.stage{position:relative;background:radial-gradient(#2b2418,#120e08);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stage svg{display:block;width:100%;height:auto}.stage button{position:absolute;right:6px;bottom:6px;font-size:11px;background:#0008;color:#fff;border:1px solid #fff4;border-radius:6px;padding:2px 8px;cursor:pointer}
+</style></head><body>
+<header><h1>Card Effect Clips</h1><p class="sub">Each card loops its real map effect at the size(s) it can play. Pictures are drawn by the game's own effect code.</p><div class="tabs" id="tabs"></div></header>
+<main id="list"></main>
+<script>
+var CARDS=[{"id":"spark-ignite","deck":"spark","name":"Ignite","phase":"Move","text":"Ignite an allied space for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-hurl-torch","deck":"spark","name":"Hurl Torch","phase":"Move","text":"Ignite a space next to one of your units for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wildfire","deck":"spark","name":"Wildfire","phase":"Move","text":"Pick an ignited space. All adjacent land spaces become ignited for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-scorched-earth","deck":"spark","name":"Scorched Earth","phase":"Income","text":"Pick a region next to your spaces. Enemy units that move through a space in it pay you 1g, up to 10g in total and 10g from each player.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wall-of-fire","deck":"spark","name":"Wall of Fire","phase":"Move","text":"Pick a space next to an allied space, and a second space within two spaces of it. Create a wall of fire between them. Units that enter either space take a 1d10 attack.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-fireball","deck":"spark","name":"Fireball","phase":"Any","text":"Ignite a space for 1 turn and deal 1 hit to it and to each adjacent space.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-firestorm","deck":"spark","name":"Firestorm","phase":"Conquest","text":"Pick a region next to your spaces. All units in it, yours included, take a 1d6 attack when moving within it.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-ember-trap","deck":"spark","name":"Ember Trap","phase":"Recruit","text":"Place a hidden Trap card. When triggered, the enemy units are Frozen and the space ignites.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-rising-heat","deck":"spark","name":"Rising Heat","phase":"Draw","text":"Storm surge range is 1 space longer this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-kindle","deck":"spark","name":"Kindle","phase":"Income","text":"Gain 1g for each ignited space (max 10g) and draw 2 Event cards.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-blaze-of-glory","deck":"spark","name":"Blaze of Glory","phase":"Move","text":"Pick a Wizard. It gets +1 move and Flying, then explodes at the start of the Combat phase. It dies and deals 5 hits to its space and 2 hits to each adjacent space, split between all units there, allied units included.","plays":[3],"note":{"1":"","2":"","3":""},"cond":"when played; the explosion comes at the start of Combat"},{"id":"spark-volcanic-fumes","deck":"spark","name":"Volcanic Fumes","phase":"Recruit","text":"Place 2 hidden Trap cards. Each triggers when an adjacent space ignites. Its own space then ignites and deals its ignite damage at once.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-smouldering-ruins","deck":"spark","name":"Smouldering Ruins","phase":"Conquest","text":"Spaces you capture this turn ignite for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-backflash","deck":"spark","name":"Backflash","phase":"Conquest","text":"Deal 1 hit to each enemy space adjacent to an ignited space (once for each ignited space next to it).","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-napalm","deck":"spark","name":"Napalm","phase":"Combat","text":"Ignite the space of one of your battles for 1 turn. Deal 2 hits to its enemy units.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""}],DECKS=[{"id":"spark","name":"Spark"}];
+var NS="http://www.w3.org/2000/svg";
+var G={units:[],fogOn:false},cells=[],regs=[],FXT=null;
+for(var i=0;i<5;i++)cells.push({p:[110+(i-2)*34,85+(i%2?20:-18)],reg:0,sea:false,dungeon:false});
+regs=[{cells:[0,1,2,3,4]}];
+function rnd(a,b){return a+Math.random()*(b-a)}function pk(a){return a[Math.floor(Math.random()*a.length)]}
+function reduceMo(){return false}function fogged(){return false}
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function mfx(L,tag,attrs,txt){var e=el(tag,attrs,L);if(txt)e.textContent=txt;if(tag!=="g"){e.style.transformBox="fill-box";e.style.transformOrigin="center"}return e}
+var DFX={fate:{c:["#fff","#0ff","#f0c"]},spark:{c:["#ff7a1a","#ffb02e","#fff3b0"]}};
+var smkFillId=0;
+function cardById(id){for(var i=0;i<CARDS.length;i++)if(CARDS[i].id===id)return {id:id,deck:CARDS[i].deck,text:CARDS[i].text};return null}
+var SEALIDS={lasting:[]};
+var FXRUNES = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᛁᛃᛇᛉᛋᛏᛒᛖᛗᛚᛜᛞᛟ";
+function fxTf(e, x, y) {
+  e.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")");
+  return e;
+}
+function fxFlash(g, x, y, r, anim, dl, col, dur) {
+  var e = mfx(g, "circle", { cx: x, cy: y, r: r, fill: col || "#ffffff", opacity: 0 });
+  anim(e, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 0.95, transform: "scale(.8)", offset: 0.25 }, { opacity: 0, transform: "scale(1.5)" }], { duration: dur || 600, delay: dl || 0, easing: "ease-out" });
+  return e;
+}
+function fxRing(g, x, y, r0, r1, anim, dl, col, w, dur) {
+  var e = mfx(g, "circle", { cx: x, cy: y, r: r0, fill: "none", stroke: col || "#ffd27a", "stroke-width": w || 3, opacity: 0 });
+  anim(e, [{ opacity: 0.95, transform: "scale(1)" }, { opacity: 0, transform: "scale(" + (r1 / r0).toFixed(2) + ")" }], { duration: dur || 900, delay: dl || 0, easing: "ease-out" });
+  return e;
+}
+function fxSparks(g, x, y, n, anim, dl, dist, cols) {
+  for (var i = 0; i < n; i++) {
+    var a = rnd(0, 6.2832),
+      d = dist * rnd(0.5, 1.1),
+      e = mfx(g, "circle", { cx: x, cy: y, r: rnd(1, 2.6), fill: pk(cols || ["#fff3b0", "#ffb02e", "#ff7a1a"]) });
+    anim(e, [{ transform: "translate(0,0)", opacity: 1 }, { transform: "translate(" + (Math.cos(a) * d).toFixed(0) + "px," + (Math.sin(a) * d + 8).toFixed(0) + "px) scale(.3)", opacity: 0 }], { duration: rnd(600, 1200), delay: (dl || 0) + rnd(0, 120), easing: "ease-out" });
+  }
+}
+function fxEmbers(g, x, y, n, anim, dl, spread, rise) {
+  for (var i = 0; i < n; i++) {
+    var e = mfx(g, "circle", { cx: x + rnd(-spread, spread), cy: y, r: rnd(1, 2.4), fill: pk(["#ffe08a", "#ffb02e", "#ff7a1a"]) });
+    anim(e, [{ transform: "translate(0,0)", opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: "translate(" + rnd(-14, 14).toFixed(0) + "px," + -(rise * rnd(0.6, 1.2)).toFixed(0) + "px) scale(.3)", opacity: 0 }], { duration: rnd(900, 1600), delay: (dl || 0) + rnd(0, 500), easing: "ease-out" });
+  }
+}
+function fxFlames(g, x, y, n, sc, anim, dl, spread, dur) {
+  for (var i = 0; i < n; i++) {
+    var fx = x + (n > 1 ? rnd(-spread, spread) : 0),
+      fy = y + 10 + rnd(-4, 4),
+      h = mfx(g, "g", {}),
+      s = sc * rnd(0.8, 1.4);
+    fxTf(h, fx, fy);
+    var o = mfx(h, "path", { d: "M0 -14C7 -6 9 0 5 6C3 9.5 -3 9.5 -5 6C-9 0 -7 -6 0 -14Z", fill: pk(["#f0701c", "#ffb02e", "#e2571f"]) }),
+      c = mfx(h, "path", { d: "M0 -8C4 -3 5 1 2.5 4.5C1 6.5 -1 6.5 -2.5 4.5C-5 1 -4 -3 0 -8Z", fill: "#fff0a8" });
+    [o, c].forEach(function (e) {
+      e.style.transformOrigin = "50% 100%";
+      anim(e, [{ transform: "scale(.1)", opacity: 0 }, { transform: "scale(" + s + ")", opacity: 1, offset: 0.25 }, { transform: "scale(" + s * 0.85 + "," + s * 1.25 + ")", opacity: 1, offset: 0.55 }, { transform: "scale(" + s * 0.3 + "," + s * 0.5 + ")", opacity: 0 }], { duration: dur || 1400, delay: (dl || 0) + i * 70, easing: "ease-out" });
+    });
+  }
+}
+function fxBlast(g, x, y, sc, anim, dl) {
+  dl = dl || 0;
+  fxFlash(g, x, y, 34 * sc, anim, dl, "#ffffff", 450);
+  [["#7a1c08", 30], ["#e2571f", 24], ["#ffb02e", 17], ["#fff3b0", 9]].forEach(function (q, i) {
+    var e = mfx(g, "circle", { cx: x, cy: y, r: q[1] * sc, fill: q[0], opacity: 0 });
+    anim(e, [{ opacity: 0, transform: "scale(.1)" }, { opacity: 1, transform: "scale(1)", offset: 0.3 }, { opacity: 0.9, transform: "scale(1.15)", offset: 0.55 }, { opacity: 0, transform: "scale(1.4)" }], { duration: 1000 + i * 80, delay: dl + i * 40, easing: "ease-out" });
+  });
+  fxRing(g, x, y, 10 * sc, 56 * sc, anim, dl + 60, "#ffe08a", 4, 800);
+  fxSparks(g, x, y, Math.round(14 * sc), anim, dl + 60, 46 * sc);
+  for (var i = 0; i < 4; i++) {
+    var p = mfx(g, "circle", { cx: x + rnd(-10, 10) * sc, cy: y - 8, r: rnd(6, 10) * sc, fill: "#5a5048", opacity: 0 });
+    anim(p, [{ opacity: 0, transform: "translate(0,0) scale(.3)" }, { opacity: 0.6, offset: 0.3 }, { opacity: 0, transform: "translate(" + rnd(-12, 12).toFixed(0) + "px," + -rnd(26, 50).toFixed(0) + "px) scale(1.7)" }], { duration: 1600, delay: dl + 300 + i * 90 });
+  }
+}
+/* Blaze of Glory: deliberately over the top (the damage is only 5 hits) */
+function fxStar(g, x, y, anim, dl, dur) {
+  var pts = [];
+  for (var i = 0; i < 16; i++) {
+    var a = (i / 16) * 6.2832 - 1.5708,
+      r = i % 2 ? 7 : 19;
+    pts.push((x + Math.cos(a) * r).toFixed(1) + "," + (y + Math.sin(a) * r).toFixed(1));
+  }
+  /* the whole star vibrates harder and harder */
+  var vg = mfx(g, "g", {}),
+    jit = [];
+  for (var j = 0; j < 40; j++) {
+    var amp = 0.4 + (j / 39) * 3.2;
+    jit.push({ transform: "translate(" + rnd(-amp, amp).toFixed(2) + "px," + rnd(-amp, amp).toFixed(2) + "px)" });
+  }
+  anim(vg, jit, { duration: dur, delay: dl, easing: "linear" });
+  anim(vg, [{ opacity: 1 }, { opacity: 0 }], { duration: 150, delay: dl + dur, easing: "linear" });
+  /* glow and colour: orange at first, white-hot at the end */
+  [["#ff5a1a", "#ffd27a", "#ffffff", 1.7, 0.55], ["#ffb02e", "#fff3b0", "#ffffff", 1.25, 0.85], ["#fff3b0", "#ffffff", "#ffffff", 0.8, 1]].forEach(function (q) {
+    var st = mfx(vg, "polygon", { points: pts.join(" "), fill: q[0], opacity: 0 });
+    anim(st, [{ opacity: 0, transform: "scale(.2) rotate(0)", fill: q[0] }, { opacity: q[4], transform: "scale(" + q[3] * 0.6 + ") rotate(60deg)", fill: q[0], offset: 0.12 }, { opacity: q[4], transform: "scale(" + q[3] * 0.8 + ") rotate(180deg)", fill: q[1], offset: 0.55 }, { opacity: 1, transform: "scale(" + q[3] * 1.05 + ") rotate(300deg)", fill: q[2] }], { duration: dur, delay: dl, easing: "ease-in" });
+  });
+  /* soft glow with no edge: an orange one that fades as a white one swells */
+  ["#ff7a1a", "#ffffff"].forEach(function (col, gi) {
+    var gid = "bzg" + gi + "-" + ++smkFillId,
+      rg = el("radialGradient", { id: gid }, vg);
+    el("stop", { offset: "0", "stop-color": col, "stop-opacity": "0.9" }, rg);
+    el("stop", { offset: "0.55", "stop-color": col, "stop-opacity": "0.35" }, rg);
+    el("stop", { offset: "1", "stop-color": col, "stop-opacity": "0" }, rg);
+    var gl = mfx(vg, "circle", { cx: x, cy: y, r: 40, fill: "url(#" + gid + ")", opacity: 0 });
+    anim(gl, gi ? [{ opacity: 0, transform: "scale(.5)" }, { opacity: 0, transform: "scale(.8)", offset: 0.4 }, { opacity: 0.9, transform: "scale(1.8)", offset: 0.85 }, { opacity: 1, transform: "scale(3.2)" }] : [{ opacity: 0.4, transform: "scale(.6)" }, { opacity: 0.8, transform: "scale(1.3)", offset: 0.5 }, { opacity: 0.2, transform: "scale(2)" }], { duration: dur, delay: dl, easing: "ease-in" });
+  });
+}
+/* the Wizard is about to blow: the screen dims, the Wizard becomes a swelling star in a moment of stillness, then BOOM */
+function fxMega(g, x, y, anim, dl) {
+  dl = dl || 0;
+  var svg = document.getElementById("map"),
+    STILL = 2000,
+    CLOUD = 3600,
+    DD = STILL + CLOUD + 200;
+  var dim = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#000", opacity: 0 });
+  anim(dim, [{ opacity: 0 }, { opacity: 0.82, offset: 400 / DD }, { opacity: 0.82, offset: (DD - 800) / DD }, { opacity: 0 }], { duration: DD, delay: dl });
+  fxStar(g, x, y, anim, dl, STILL);
+  /* the blast parts are made only when the blast starts: a delayed animation would show its first frame (ring, debris) over the star */
+  var Tret = dl + STILL;
+  setTimeout(function () {
+  if (g.isConnected === false) return;
+  var T0 = 0;
+  fxFlash(g, x, y, 420, anim, T0, "#ffffff", 700);
+  var cr = mfx(g, "circle", { cx: x, cy: y + 4, r: 40, fill: "#1a0f08", opacity: 0 });
+  anim(cr, [{ opacity: 0 }, { opacity: 0.85, offset: 0.1 }, { opacity: 0.85, offset: 0.85 }, { opacity: 0 }], { duration: CLOUD, delay: T0 + 100 });
+  var cg = mfx(g, "circle", { cx: x, cy: y + 4, r: 34, fill: "none", stroke: "#ff5a1a", "stroke-width": 4, opacity: 0 });
+  anim(cg, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0.2, offset: 0.35 }, { opacity: 0.9, offset: 0.5 }, { opacity: 0.4, offset: 0.8 }, { opacity: 0 }], { duration: CLOUD, delay: T0 + 100 });
+  [["#4a0e04", 150], ["#a8230a", 120], ["#e2571f", 96], ["#ffb02e", 66], ["#fff3b0", 36]].forEach(function (q, i) {
+    var e = mfx(g, "circle", { cx: x, cy: y, r: q[1], fill: q[0], opacity: 0 });
+    anim(e, [{ opacity: 0, transform: "scale(.05)" }, { opacity: 1, transform: "scale(.7)", offset: 0.25 }, { opacity: 0.95, transform: "scale(1)", offset: 0.5 }, { opacity: 0, transform: "scale(1.25)" }], { duration: 1500 + i * 110, delay: T0 + i * 50, easing: "ease-out" });
+  });
+  for (var r = 0; r < 4; r++) fxRing(g, x, y, 12, 190 + r * 40, anim, T0 + r * 170, r % 2 ? "#ffe08a" : "#ffffff", 7 - r, 1200);
+  var pil = mfx(g, "rect", { x: x - 12, y: y - 150, width: 24, height: 150, rx: 10, fill: "#ff8a2a", opacity: 0 });
+  pil.style.transformOrigin = "50% 100%";
+  anim(pil, [{ opacity: 0, transform: "scaleY(.05)" }, { opacity: 0.95, transform: "scaleY(1)", offset: 0.12 }, { opacity: 0.85, transform: "scaleY(1.05) scaleX(.8)", offset: 0.45 }, { opacity: 0.6, transform: "scaleY(1.1) scaleX(.6)", offset: 0.8 }, { opacity: 0, transform: "scaleY(1.1) scaleX(.4)" }], { duration: CLOUD, delay: T0 + 120, easing: "ease-out" });
+  [[0, -150, 50], [-34, -128, 36], [34, -128, 36], [-20, -176, 34], [22, -176, 34]].forEach(function (q, i) {
+    var cap = mfx(g, "circle", { cx: x + q[0], cy: y + q[1], r: q[2], fill: pk(["#e2571f", "#5a2a14", "#ffb02e", "#3a1a0e"]), opacity: 0 });
+    anim(cap, [{ opacity: 0, transform: "translate(0," + (150 + q[1] * -0.3).toFixed(0) + "px) scale(.2)" }, { opacity: 0.95, transform: "translate(0,0) scale(1)", offset: 0.18 }, { opacity: 0.9, transform: "translate(" + (i % 2 ? 6 : -6) + "px,-14px) scale(1.2)", offset: 0.55 }, { opacity: 0.75, transform: "translate(" + (i % 2 ? 10 : -10) + "px,-26px) scale(1.45)", offset: 0.8 }, { opacity: 0, transform: "translate(" + (i % 2 ? 12 : -12) + "px,-34px) scale(1.6)" }], { duration: CLOUD - 200, delay: T0 + 250 + i * 60, easing: "ease-out" });
+  });
+  fxSparks(g, x, y, 46, anim, T0, 190, ["#ffffff", "#fff3b0", "#ffb02e", "#ff7a1a"]);
+  for (var d = 0; d < 14; d++) {
+    var a = rnd(0, 6.28),
+      dist = rnd(80, 190),
+      db = mfx(g, "rect", { x: x - 3, y: y - 3, width: rnd(4, 9), height: rnd(3, 6), fill: pk(["#3a2a1a", "#6a5a48", "#2a2018"]), opacity: 0 });
+    anim(db, [{ opacity: 1, transform: "translate(0,0) rotate(0)" }, { opacity: 1, transform: "translate(" + (Math.cos(a) * dist).toFixed(0) + "px," + (Math.sin(a) * dist - 50).toFixed(0) + "px) rotate(" + rnd(-540, 540).toFixed(0) + "deg)", offset: 0.55 }, { opacity: 0, transform: "translate(" + (Math.cos(a) * dist * 1.2).toFixed(0) + "px," + (Math.sin(a) * dist + 60).toFixed(0) + "px) rotate(" + rnd(-720, 720).toFixed(0) + "deg)" }], { duration: 1700, delay: T0 + 30, easing: "ease-out" });
+  }
+  var bm = mfx(g, "text", { x: x, y: y - 8, "text-anchor": "middle", style: "font:900 40px system-ui;fill:#fff3b0;stroke:#c42a08;stroke-width:5px;paint-order:stroke;letter-spacing:2px", opacity: 0 }, "BOOM!");
+  anim(bm, [{ opacity: 0, transform: "scale(.2) rotate(-12deg)" }, { opacity: 1, transform: "scale(1.5) rotate(-6deg)", offset: 0.25 }, { opacity: 1, transform: "scale(1.2) rotate(-6deg)", offset: 0.7 }, { opacity: 0, transform: "scale(1.5) rotate(-6deg)" }], { duration: 1500, delay: T0 + 150, easing: "ease-out" });
+  fxEmbers(g, x, y, 30, anim, T0 + 300, 70, 140);
+  fxFlames(g, x, y, 8, 1.8, anim, T0 + 500, 50, 1600);
+  if (svg && svg.animate && !reduceMo()) {
+    var sh = [];
+    for (var s = 0; s < 14; s++) sh.push({ transform: "translate(" + rnd(-7, 7).toFixed(1) + "px," + rnd(-7, 7).toFixed(1) + "px)" });
+    sh.push({ transform: "none" });
+    svg.animate(sh, { duration: 900, delay: T0, easing: "linear" });
+  }
+  }, Tret);
+  return Tret + CLOUD + 200;
+}
+/* the card is played: the Wizard ignites (red flash, flames, heat ring); the explosion comes at the start of Combat */
+function fxIgnite(g, x, y, anim, dl) {
+  dl = dl || 0;
+  fxFlash(g, x, y, 30, anim, dl, "#ff5a1a", 600);
+  fxRing(g, x, y, 8, 52, anim, dl, "#ff3a10", 4, 1000);
+  fxFlames(g, x, y, 6, 1.3, anim, dl + 100, 12, 1500);
+  fxSparks(g, x, y, 18, anim, dl + 100, 44);
+  fxEmbers(g, x, y, 12, anim, dl + 300, 14, 50);
+}
+function fxLava(g, x, y, anim, dl, r) {
+  r = r || 24;
+  for (var i = 0; i < 6; i++) {
+    var a = i * 1.05 + rnd(-0.3, 0.3),
+      d = r * rnd(0.7, 1.1),
+      mx = x + Math.cos(a) * d * 0.5 + rnd(-4, 4),
+      my = y + Math.sin(a) * d * 0.5 + rnd(-4, 4),
+      p = mfx(g, "path", { d: "M" + x + " " + y + "L" + mx.toFixed(1) + " " + my.toFixed(1) + "L" + (x + Math.cos(a) * d).toFixed(1) + " " + (y + Math.sin(a) * d).toFixed(1), fill: "none", stroke: "#ff7a1a", "stroke-width": 2.4, "stroke-linecap": "round", opacity: 0, pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1 });
+    anim(p, [{ opacity: 1, strokeDashoffset: 1 }, { opacity: 1, strokeDashoffset: 0, offset: 0.4 }, { opacity: 0.9, strokeDashoffset: 0, offset: 0.75 }, { opacity: 0, strokeDashoffset: 0 }], { duration: 2200, delay: (dl || 0) + i * 60, easing: "ease-out" });
+  }
+  var gl = mfx(g, "circle", { cx: x, cy: y, r: r, fill: "#ff5a1a", opacity: 0 });
+  anim(gl, [{ opacity: 0 }, { opacity: 0.3, offset: 0.3 }, { opacity: 0 }], { duration: 2200, delay: dl || 0 });
+}
+function fxFlameLine(g, x1, y1, x2, y2, anim, dl) {
+  var n = Math.max(3, Math.round(Math.hypot(x2 - x1, y2 - y1) / 14));
+  for (var i = 0; i < n; i++) {
+    var t = (i + 0.5) / n;
+    fxFlames(g, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t - 6, 1, 0.9 + (i % 2) * 0.3, anim, (dl || 0) + i * 70, 0, 1500);
+  }
+  var l = mfx(g, "line", { x1: x1, y1: y1, x2: x2, y2: y2, stroke: "#ff8a2a", "stroke-width": 5, "stroke-linecap": "round", opacity: 0 });
+  anim(l, [{ opacity: 0 }, { opacity: 0.6, offset: 0.3 }, { opacity: 0 }], { duration: 1500, delay: dl || 0 });
+}
+function fxTorch(g, x1, y1, x2, y2, anim, dl) {
+  var t = mfx(g, "g", {}),
+    f = mfx(t, "path", { d: "M0 -12C5 -5 7 0 4 4C2 7 -2 7 -4 4C-7 0 -5 -5 0 -12Z", fill: "#ff7a1a" });
+  mfx(t, "rect", { x: -1.6, y: 3, width: 3.2, height: 12, rx: 1, fill: "#6a4a2a" });
+  fxTf(t, 0, 0);
+  anim(t, [{ transform: "translate(" + x1 + "px," + y1 + "px) rotate(0)", opacity: 1 }, { transform: "translate(" + ((x1 + x2) / 2).toFixed(0) + "px," + (Math.min(y1, y2) - 40).toFixed(0) + "px) rotate(360deg)", opacity: 1, offset: 0.5 }, { transform: "translate(" + x2 + "px," + y2 + "px) rotate(720deg)", opacity: 1, offset: 0.9 }, { transform: "translate(" + x2 + "px," + y2 + "px) rotate(720deg)", opacity: 0 }], { duration: 900, delay: dl || 0, easing: "ease-in-out" });
+  return f;
+}
+/* ---- Sleet ---- */
+function fxRunes(g, x, y, r, anim, dl, col) {
+  var ring = mfx(g, "g", {}),
+    n = 8;
+  ring.style.transformOrigin = x + "px " + y + "px";
+  for (var i = 0; i < n; i++) {
+    var a = (i / n) * 6.2832,
+      t = mfx(g, "text", { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r + 3, "text-anchor": "middle", style: "font:800 9px system-ui;fill:" + (col || "#8ff0d0") + ";filter:drop-shadow(0 0 3px " + (col || "#8ff0d0") + ")", opacity: 0 }, FXRUNES.charAt((i * 3 + Math.floor(rnd(0, 6))) % FXRUNES.length));
+    anim(t, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1.2)", offset: 0.3 }, { opacity: 1, transform: "scale(1)", offset: 0.75 }, { opacity: 0, transform: "scale(1.3)" }], { duration: 1800, delay: (dl || 0) + i * 70, easing: "ease-out" });
+  }
+  /* the runes keep swapping places like Fate's numbers, then stop on one each */
+  var rt = ring.parentNode ? Array.prototype.slice.call(g.querySelectorAll("text")).slice(-n) : [];
+  var rv = setInterval(function () {
+    rt.forEach(function (t) {
+      if (t.isConnected) t.textContent = sleetRuneChar();
+    });
+  }, 70);
+  setTimeout(function () {
+    clearInterval(rv);
+  }, (dl || 0) + 1500);
+  var c = mfx(g, "circle", { cx: x, cy: y, r: r - 4, fill: "none", stroke: col || "#8ff0d0", "stroke-width": 1.2, "stroke-dasharray": "3 4", opacity: 0 });
+  anim(c, [{ opacity: 0, transform: "rotate(0) scale(.6)" }, { opacity: 0.9, transform: "rotate(90deg) scale(1)", offset: 0.3 }, { opacity: 0, transform: "rotate(220deg) scale(1.1)" }], { duration: 1800, delay: dl || 0 });
+}
+function fxEye(g, x, y, sc, anim, dl, col) {
+  var eg = mfx(g, "g", { opacity: 0 });
+  mfx(eg, "path", { d: "M" + (x - 18 * sc) + " " + y + "Q" + x + " " + (y - 15 * sc) + " " + (x + 18 * sc) + " " + y + "Q" + x + " " + (y + 15 * sc) + " " + (x - 18 * sc) + " " + y + "Z", fill: "#0a1612", stroke: col || "#8ff0d0", "stroke-width": 1.6 });
+  mfx(eg, "ellipse", { cx: x, cy: y, rx: 8 * sc, ry: 8 * sc, fill: col || "#8ff0d0" });
+  var pu = mfx(eg, "ellipse", { cx: x, cy: y, rx: 1.8 * sc, ry: 7 * sc, fill: "#05100c" });
+  anim(pu, [{ transform: "scaleX(1)" }, { transform: "scaleX(2.6)", offset: 0.5 }, { transform: "scaleX(1)" }], { duration: 1200, delay: (dl || 0) + 300, easing: "ease-in-out" });
+  anim(eg, [{ opacity: 0, transform: "scaleY(.05)" }, { opacity: 1, transform: "scaleY(1)", offset: 0.25 }, { opacity: 1, transform: "scaleY(1)", offset: 0.75 }, { opacity: 0, transform: "scaleY(.05)" }], { duration: 1800, delay: dl || 0, easing: "ease-out" });
+}
+function fxTentacle(g, x, y, ang, len, anim, dl, col) {
+  var cx = Math.cos(ang),
+    cy = Math.sin(ang),
+    nx = -cy,
+    ny = cx,
+    ex = x + cx * len,
+    ey = y + cy * len,
+    d = "M" + x.toFixed(1) + " " + y.toFixed(1) + "C" + (x + cx * len * 0.3 + nx * len * 0.45).toFixed(1) + " " + (y + cy * len * 0.3 + ny * len * 0.45).toFixed(1) + " " + (x + cx * len * 0.65 - nx * len * 0.45).toFixed(1) + " " + (y + cy * len * 0.65 - ny * len * 0.45).toFixed(1) + " " + ex.toFixed(1) + " " + ey.toFixed(1),
+    p = mfx(g, "path", { d: d, fill: "none", stroke: col || "#2a6a52", "stroke-width": 5, "stroke-linecap": "round", pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1, opacity: 0 }),
+    hi = mfx(g, "path", { d: d, fill: "none", stroke: "#8ff0d0", "stroke-width": 1.4, "stroke-linecap": "round", pathLength: 1, "stroke-dasharray": "0.03 0.07", opacity: 0 });
+  anim(p, [{ opacity: 1, strokeDashoffset: 1 }, { opacity: 1, strokeDashoffset: 0, offset: 0.4 }, { opacity: 1, strokeDashoffset: 0, offset: 0.75 }, { opacity: 0, strokeDashoffset: -1 }], { duration: 1900, delay: dl || 0, easing: "ease-in-out" });
+  anim(hi, [{ opacity: 0 }, { opacity: 0.9, offset: 0.4 }, { opacity: 0, offset: 0.9 }], { duration: 1900, delay: dl || 0 });
+  anim(p, [{ transform: "rotate(-3deg)" }, { transform: "rotate(3deg)" }, { transform: "rotate(-3deg)" }], { duration: 900, delay: dl || 0, iterations: 2, easing: "ease-in-out" });
+}
+function fxTentacles(g, x, y, n, len, anim, dl, col) {
+  for (var i = 0; i < n; i++) fxTentacle(g, x + rnd(-8, 8), y + 12, -1.57 + (i - (n - 1) / 2) * 0.7, len * rnd(0.8, 1.1), anim, (dl || 0) + i * 110, col);
+}
+function fxShards(g, x, y, n, anim, dl, dist) {
+  for (var i = 0; i < n; i++) {
+    var a = rnd(0, 6.2832),
+      d = dist * rnd(0.5, 1.1),
+      s = mfx(g, "path", { d: "M0 -6 L3 0 L0 6 L-3 0 Z", fill: pk(["#e8fbff", "#9fd8ee", "#bfe6f0"]), opacity: 0, transform: "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")" });
+    anim(s, [{ transform: "translate(" + x + "px," + y + "px) scale(.3)", opacity: 1 }, { transform: "translate(" + (x + Math.cos(a) * d).toFixed(1) + "px," + (y + Math.sin(a) * d).toFixed(1) + "px) rotate(" + rnd(-200, 200).toFixed(0) + "deg) scale(1)", opacity: 0 }], { duration: rnd(800, 1300), delay: (dl || 0) + rnd(0, 150), easing: "ease-out" });
+  }
+}
+function fxFrost(g, x, y, r, anim, dl) {
+  for (var i = 0; i < 9; i++) {
+    var a = (i / 9) * 6.2832 + rnd(-0.2, 0.2),
+      d = r * rnd(0.2, 1),
+      /* the group holds the position and angle; the crystal inside grows from its foot */
+      grp = mfx(g, "g", { transform: "translate(" + (x + Math.cos(a) * d).toFixed(1) + " " + (y + Math.sin(a) * d).toFixed(1) + ") rotate(" + ((a * 57.3 + 90) | 0) + ")" }),
+      c = mfx(grp, "path", { d: "M0 -9 L3.4 0 L0 9 L-3.4 0 Z", fill: "rgba(200,240,255,.75)", stroke: "#ffffff", "stroke-width": 0.8, opacity: 0 });
+    c.style.transformOrigin = "50% 100%";
+    anim(c, [{ opacity: 0, transform: "scale(.1)" }, { opacity: 1, transform: "scale(1.1)", offset: 0.4 }, { opacity: 0.95, transform: "scale(1)", offset: 0.8 }, { opacity: 0, transform: "scale(1)" }], { duration: 2000, delay: (dl || 0) + i * 80, easing: "ease-out" });
+  }
+  var fz = mfx(g, "circle", { cx: x, cy: y, r: r, fill: "rgba(190,235,250,.3)", stroke: "#d8f6ff", "stroke-width": 2, opacity: 0 });
+  anim(fz, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 0.9, transform: "scale(1)", offset: 0.4 }, { opacity: 0.7, offset: 0.8 }, { opacity: 0 }], { duration: 2000, delay: dl || 0, easing: "ease-out" });
+}
+function fxSnow(g, x, y, r, n, anim, dl) {
+  for (var j = 0; j < n; j++) {
+    var f = mfx(g, "text", { x: x + rnd(-r, r), y: y - r * 0.8, "text-anchor": "middle", style: "font-size:8px;fill:#fff", opacity: 0 }, "❄");
+    anim(f, [{ transform: "translate(0,0) rotate(0)", opacity: 0 }, { opacity: 0.95, offset: 0.2 }, { transform: "translate(" + rnd(-20, 20).toFixed(0) + "px," + (r * 1.6).toFixed(0) + "px) rotate(" + rnd(-180, 180).toFixed(0) + "deg)", opacity: 0 }], { duration: rnd(1300, 2000), delay: (dl || 0) + rnd(0, 700) });
+  }
+}
+function fxWater(g, x, y, r, anim, dl, col) {
+  for (var i = 0; i < 3; i++) fxRing(g, x, y + 6, 8, r, anim, (dl || 0) + i * 260, col || "#8fd8e8", 2, 1200);
+  for (var j = 0; j < 7; j++) {
+    var b = mfx(g, "circle", { cx: x + rnd(-r * 0.6, r * 0.6), cy: y + 8, r: rnd(1.2, 3), fill: "none", stroke: "#cfeef6", "stroke-width": 0.9, opacity: 0 });
+    anim(b, [{ opacity: 0, transform: "translateY(0)" }, { opacity: 0.9, offset: 0.2 }, { opacity: 0, transform: "translateY(-30px)" }], { duration: rnd(1000, 1700), delay: (dl || 0) + rnd(0, 700) });
+  }
+}
+/* ---- Smoke ---- */
+function fxWisps(g, x, y, n, anim, dl, spread, rise, cols) {
+  for (var i = 0; i < n; i++) {
+    var p = mfx(g, "circle", { cx: x + rnd(-spread, spread), cy: y + rnd(-4, 8), r: rnd(6, 12), fill: pk(cols || ["#2b2438", "#3c3150", "#6a5a8a"]), opacity: 0 });
+    anim(p, [{ transform: "translate(0,0) scale(.3)", opacity: 0 }, { transform: "translate(" + rnd(-6, 6).toFixed(0) + "px," + -rnd(4, 10).toFixed(0) + "px) scale(1)", opacity: 0.8, offset: 0.35 }, { transform: "translate(" + rnd(-18, 18).toFixed(0) + "px," + -rnd(rise * 0.6, rise).toFixed(0) + "px) scale(1.8)", opacity: 0 }], { duration: rnd(1300, 1900), delay: (dl || 0) + i * 80, easing: "ease-out" });
+  }
+}
+function fxStreaks(g, x, y, n, anim, dl, len, col) {
+  for (var i = 0; i < n; i++) {
+    var yy = y + rnd(-16, 16),
+      l = mfx(g, "line", { x1: x - len / 2, y1: yy, x2: x + len / 2, y2: yy, stroke: col || "#cfc6e8", "stroke-width": rnd(1, 2), "stroke-linecap": "round", opacity: 0 });
+    anim(l, [{ opacity: 0, transform: "translateX(-26px)" }, { opacity: 0.85, offset: 0.3 }, { opacity: 0, transform: "translateX(34px)" }], { duration: rnd(700, 1100), delay: (dl || 0) + i * 90, easing: "ease-out" });
+  }
+}
+function fxBlade(g, x, y, ang, anim, dl, col) {
+  var l = mfx(g, "line", { x1: x - Math.cos(ang) * 22, y1: y - Math.sin(ang) * 22, x2: x + Math.cos(ang) * 22, y2: y + Math.sin(ang) * 22, stroke: col || "#ffffff", "stroke-width": 3, "stroke-linecap": "round", opacity: 0 });
+  anim(l, [{ opacity: 0, transform: "scaleX(.1)" }, { opacity: 1, transform: "scaleX(1)", offset: 0.25 }, { opacity: 0, transform: "scaleX(1.1)" }], { duration: 420, delay: dl || 0, easing: "ease-out" });
+  var s = mfx(g, "line", { x1: x - Math.cos(ang) * 16, y1: y - Math.sin(ang) * 16 + 4, x2: x + Math.cos(ang) * 16, y2: y + Math.sin(ang) * 16 + 4, stroke: "#c4283a", "stroke-width": 2, "stroke-linecap": "round", opacity: 0 });
+  anim(s, [{ opacity: 0 }, { opacity: 0.9, offset: 0.4 }, { opacity: 0 }], { duration: 900, delay: (dl || 0) + 120 });
+}
+function fxEyes(g, x, y, n, anim, dl, col) {
+  for (var i = 0; i < n; i++) {
+    var ex = x + rnd(-22, 22),
+      ey = y + rnd(-14, 12),
+      e = mfx(g, "g", { opacity: 0 });
+    mfx(e, "ellipse", { cx: ex - 4, cy: ey, rx: 3, ry: 1.8, fill: col || "#ffe08a" });
+    mfx(e, "ellipse", { cx: ex + 4, cy: ey, rx: 3, ry: 1.8, fill: col || "#ffe08a" });
+    anim(e, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0.1, offset: 0.32 }, { opacity: 1, offset: 0.45 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 1700, delay: (dl || 0) + i * 160 });
+  }
+}
+function fxCoins(g, x, y, n, anim, dl) {
+  for (var i = 0; i < n; i++) {
+    var a = rnd(-2.6, -0.5),
+      v = rnd(20, 44),
+      cg = mfx(g, "g", {});
+    mfx(cg, "circle", { cx: x, cy: y, r: 4.2, fill: "#f1c40f", stroke: "#9a7d0a", "stroke-width": 1.2 });
+    mfx(cg, "text", { x: x, y: y + 2.6, "text-anchor": "middle", style: "font-size:6px;font-weight:800;fill:#7d6608" }, "$");
+    anim(cg, [{ transform: "translate(0,0)", opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: "translate(" + (Math.cos(a) * v).toFixed(0) + "px," + (Math.sin(a) * v).toFixed(0) + "px)", opacity: 0 }], { duration: 1500, delay: (dl || 0) + i * 90, easing: "ease-out" });
+  }
+}
+function fxGhost(g, x, y, anim, dl, col) {
+  var h = mfx(g, "path", { d: "M-8 8 L-8 -2 Q-8 -12 0 -12 Q8 -12 8 -2 L8 8 L4 5 L0 8 L-4 5 Z", fill: col || "rgba(220,210,245,.8)", opacity: 0, transform: "translate(" + x + " " + y + ")" });
+  anim(h, [{ opacity: 0, transform: "translate(" + x + "px," + (y + 10) + "px) scale(.4)" }, { opacity: 0.9, transform: "translate(" + x + "px," + (y - 4) + "px) scale(1.3)", offset: 0.4 }, { opacity: 0, transform: "translate(" + x + "px," + (y - 22) + "px) scale(1.6)" }], { duration: 1500, delay: dl || 0, easing: "ease-out" });
+}
+function fxSmokeCard(g, x, y, anim, dl) {
+  fxWisps(g, x, y, 9, anim, dl, 14, 44);
+}
+/* ---- per-card dispatch ---- */
+function fxOther(fx, si) {
+  var n = fx && fx.at && fx.at[si === 0 ? 1 : 0];
+  return cells[n] ? cells[n].p : null;
+}
+/* ---- region helpers, burnt houses, teleport, fireball launch ---- */
+function fxRegLand(n) {
+  var r = cells[n] ? cells[n].reg : -1;
+  return (regs[r] ? regs[r].cells : [n]).filter(function (q) {
+    return cells[q] && !cells[q].sea && !cells[q].dungeon;
+  });
+}
+/* a small burnt ruin: broken walls with a doorway, a charred beam and rubble; mk(tag, attrs, parent) draws it (el for lasting marks, mfx inside a play effect) */
+function fxBurntShape(mk, g, x, y, s) {
+  var h = mk("g", { transform: "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") scale(" + s + ")" }, g);
+  mk("ellipse", { cx: 0, cy: 1, rx: 11, ry: 2.6, fill: "#1c1612", opacity: 0.55 }, h);
+  mk("path", { d: "M-8 0V-9L-6 -11.5L-4 -8L-2 -12.5L0 -7V0Z", fill: "#4a4038", stroke: "#1c1612", "stroke-width": 0.8 }, h);
+  mk("path", { d: "M3 0V-6L5 -9L8 -5V0Z", fill: "#3e342e", stroke: "#1c1612", "stroke-width": 0.8 }, h);
+  mk("rect", { x: 0.4, y: -3, width: 2.2, height: 3, fill: "#ff7a1a", opacity: 0.8 }, h);
+  mk("path", { d: "M-7 -10L4 -2.5", fill: "none", stroke: "#1c1612", "stroke-width": 1.7, "stroke-linecap": "round" }, h);
+  mk("path", { d: "M-10.5 1L-9 -1.5L-6.5 0.6ZM5 1.2L6.8 -0.8L9.5 1.2ZM-3 1.6L-1.4 0L0.6 1.6Z", fill: "#5a5048", stroke: "#1c1612", "stroke-width": 0.5 }, h);
+  mk("path", { d: "M-1.5 -13q-2.5 -4 1 -7", fill: "none", stroke: "#8a847c", "stroke-width": 1.2, "stroke-linecap": "round", opacity: 0.7 }, h);
+  return h;
+}
+function fxMk(tag, attrs, parent) {
+  return mfx(parent, tag, attrs);
+}
+/* one ruin per space at a random (but fixed for that space) spot inside it, away from the middle where the units stand */
+function fxHouseAt(n) {
+  var h = Math.sin(n * 12.9898 + 78.233) * 43758.5453,
+    h2 = Math.sin(n * 39.346 + 11.135) * 24634.6345,
+    a = (h - Math.floor(h)) * 6.2832,
+    f = h2 - Math.floor(h2),
+    c = cells[n],
+    rad = Math.min(30, Math.max(14, Math.sqrt((c && c.area) || 1200) * 0.45)),
+    d = rad * (0.4 + 0.5 * f);
+  return [Math.cos(a) * d, Math.sin(a) * d * 0.8];
+}
+/* every teleporting group: a swirl of light where the units vanish, a streak across, a burst where they appear */
+function fxTeleport(a, b, o) {
+  if (reduceMo() || !cells[a] || !cells[b] || fogged(a) || fogged(b)) return;
+  var L = polLayer();
+  if (!L) return;
+  var g = mfx(L, "g", { "pointer-events": "none" }),
+    col = (F[o] && F[o].c) || "#cfc6e8",
+    an = function (e, kf, op) {
+      op.fill = "both";
+      if (e.animate) e.animate(kf, op);
+    };
+  try {
+    var T = pfxTop();
+    if (T && g.parentNode !== T) T.appendChild(g);
+  } catch (e) {}
+  setTimeout(function () {
+    g.remove();
+  }, 2600);
+  var A = cells[a].p,
+    B = cells[b].p;
+  [0, 1, 2].forEach(function (i) {
+    var r = mfx(g, "circle", { cx: A[0], cy: A[1], r: 30 - i * 7, fill: "none", stroke: i % 2 ? "#ffffff" : col, "stroke-width": 2.2, "stroke-dasharray": "6 7", opacity: 0 });
+    r.style.transformOrigin = A[0] + "px " + A[1] + "px";
+    an(r, [{ opacity: 0.9, transform: "scale(1.25) rotate(0deg)" }, { opacity: 0, transform: "scale(.1) rotate(" + (200 + i * 80) + "deg)" }], { duration: 650, delay: i * 70, easing: "ease-in" });
+  });
+  fxFlash(g, A[0], A[1], 22, an, 450, "#ffffff", 300);
+  for (var i = 0; i < 10; i++) {
+    var ang = rnd(0, 6.283),
+      d = rnd(24, 40),
+      sp = mfx(g, "circle", { cx: A[0] + Math.cos(ang) * d, cy: A[1] + Math.sin(ang) * d, r: rnd(1.2, 2.4), fill: pk(["#ffffff", col]), opacity: 0 });
+    an(sp, [{ opacity: 0, transform: "translate(0,0)" }, { opacity: 1, offset: 0.3 }, { opacity: 0, transform: "translate(" + (-Math.cos(ang) * d).toFixed(0) + "px," + (-Math.sin(ang) * d).toFixed(0) + "px)" }], { duration: 600, delay: rnd(0, 150) });
+  }
+  var ln = mfx(g, "line", { x1: A[0], y1: A[1], x2: B[0], y2: B[1], stroke: col, "stroke-width": 3, "stroke-linecap": "round", "stroke-dasharray": "5 9", opacity: 0 });
+  an(ln, [{ opacity: 0 }, { opacity: 0.8, offset: 0.4 }, { opacity: 0 }], { duration: 520, delay: 380 });
+  fxRing(g, B[0], B[1], 8, 50, an, 560, col, 3, 800);
+  fxRing(g, B[0], B[1], 5, 34, an, 640, "#ffffff", 2, 700);
+  fxFlash(g, B[0], B[1], 24, an, 560, "#ffffff", 520);
+  for (var j = 0; j < 12; j++) {
+    var sx = B[0] + rnd(-16, 16),
+      st = mfx(g, "circle", { cx: sx, cy: B[1] + 8, r: rnd(1.2, 2.6), fill: pk(["#ffffff", col]), opacity: 0 });
+    an(st, [{ opacity: 0, transform: "translate(0,0)" }, { opacity: 1, offset: 0.2 }, { opacity: 0, transform: "translate(" + rnd(-8, 8).toFixed(0) + "px," + -rnd(24, 46).toFixed(0) + "px)" }], { duration: 1000, delay: 600 + rnd(0, 200) });
+  }
+}
+/* the casting player's capital space (where a fireball is launched from) */
+function fxCapital(k) {
+  var u = G && G.units.filter(function (x) {
+    return x.def === "castle" && x.owner === k && !x.dead;
+  })[0];
+  return u && cells[u.at] ? u.at : -1;
+}
+var FXKIT = {
+  "spark-ignite": function (g, x, y, an) {
+    fxFlash(g, x, y, 20, an, 0, "#fff3b0", 400);
+    fxFlames(g, x, y, 5, 1.2, an, 100, 14, 1600);
+    fxEmbers(g, x, y, 12, an, 300, 14, 50);
+  },
+  "spark-hurl-torch": function (g, x, y, an) {
+    var q = fxNearUnit(x, y);
+    fxTorch(g, q[0], q[1], x, y, an, 0);
+    fxFlames(g, x, y, 6, 1.1, an, 850, 14, 1500);
+    fxSparks(g, x, y, 10, an, 850, 30);
+  },
+  "spark-wildfire": function (g, x, y, an) {
+    fxFlash(g, x, y, 24, an, 0, "#ffe08a", 450);
+    fxFlames(g, x, y, 4, 1.2, an, 100, 12, 1500);
+    fxRing(g, x, y, 10, 56, an, 100, "#ff8a2a", 3, 1000);
+    fxSparks(g, x, y, 16, an, 150, 54);
+    fxEmbers(g, x, y, 10, an, 300, 16, 40);
+  },
+  "spark-scorched-earth": function (g, x, y, an, fx) {
+    var rn = fx && fx.at && fx.at[0];
+    if (cells[rn])
+      fxRegLand(rn).forEach(function (q, i) {
+        if (fogged(q)) return;
+        var cp = cells[q].p,
+          h = fxBurntShape(fxMk, g, cp[0] + fxHouseAt(q)[0], cp[1] + fxHouseAt(q)[1], 1);
+        h.style.transformOrigin = cp[0] + fxHouseAt(q)[0] + "px " + (cp[1] + fxHouseAt(q)[1]) + "px";
+        an(h, [{ opacity: 0, transform: h.getAttribute("transform") + " translate(0,6px) scale(.2)" }, { opacity: 1, transform: h.getAttribute("transform"), offset: 0.4 }, { opacity: 1, transform: h.getAttribute("transform") }], { duration: 3000, delay: 150 + i * 90, easing: "ease-out" });
+        fxEmbers(g, cp[0], cp[1], 5, an, 250 + i * 90, 14, 28);
+      });
+    fxLava(g, x, y, an, 0, 26);
+    fxEmbers(g, x, y, 9, an, 200, 18, 36);
+    fxWisps(g, x, y, 3, an, 300, 10, 24, ["#4a443e", "#6a645c"]);
+  },
+  "spark-wall-of-fire": function (g, x, y, an, fx, si) {
+    var o = fxOther(fx, si);
+    if (o && si === 0) fxFlameLine(g, x, y, o[0], o[1], an, 0);
+    fxFlames(g, x, y, 4, 1.4, an, 150, 12, 1600);
+    fxEmbers(g, x, y, 8, an, 300, 14, 50);
+  },
+  "spark-fireball": function (g, x, y, an, fx, si) {
+    var cap = fxCapital(fx && fx.k),
+      from = cap >= 0 && cells[cap].p[0] !== x ? cells[cap].p : fxNearUnit(x, y),
+      T = Math.min(1100, 500 + Math.hypot(x - from[0], y - from[1]) * 2.2);
+    if (si !== 0) {
+      fxBlast(g, x, y, 0.8, an, T + 250);
+      return;
+    }
+    fxFlash(g, from[0], from[1], 18, an, 0, "#ffb02e", 350);
+    var ball = mfx(g, "g", {});
+    mfx(ball, "circle", { cx: 0, cy: 0, r: 9, fill: "#e2571f" });
+    mfx(ball, "circle", { cx: 0, cy: 0, r: 5.5, fill: "#ffb02e" });
+    mfx(ball, "circle", { cx: 0, cy: 0, r: 2.8, fill: "#fff3b0" });
+    var mx = (from[0] + x) / 2,
+      my = Math.min(from[1], y) - 40;
+    an(ball, [{ opacity: 1, transform: "translate(" + from[0] + "px," + from[1] + "px) scale(.7)" }, { opacity: 1, transform: "translate(" + mx.toFixed(0) + "px," + my.toFixed(0) + "px) scale(1)", offset: 0.5 }, { opacity: 1, transform: "translate(" + x + "px," + y + "px) scale(1.15)", offset: 0.97 }, { opacity: 0, transform: "translate(" + x + "px," + y + "px) scale(1.2)" }], { duration: T, delay: 60, easing: "ease-in" });
+    for (var i = 1; i <= 9; i++) {
+      var t = i / 10,
+        px = (1 - t) * (1 - t) * from[0] + 2 * (1 - t) * t * mx + t * t * x,
+        py = (1 - t) * (1 - t) * from[1] + 2 * (1 - t) * t * my + t * t * y,
+        tr = mfx(g, "circle", { cx: px, cy: py, r: rnd(3, 5), fill: pk(["#ff7a1a", "#ffb02e", "#5a5048"]), opacity: 0 });
+      an(tr, [{ opacity: 0.9, transform: "scale(1)" }, { opacity: 0, transform: "scale(.2)" }], { duration: 500, delay: 60 + T * t * 0.9 });
+    }
+    fxBlast(g, x, y, 1.5, an, T + 60);
+  },
+  "spark-firestorm": function (g, x, y, an, fx) {
+    for (var i = 0; i < 9; i++) {
+      var fx0 = x + rnd(-24, 24),
+        r = mfx(g, "path", { d: "M0 -6C3 -2 4 1 2 3.5C1 5 -1 5 -2 3.5C-4 1 -3 -2 0 -6Z", fill: "#ff7a1a", opacity: 0 });
+      anim_(an, r, [{ opacity: 1, transform: "translate(" + fx0 + "px," + (y - 50) + "px)" }, { opacity: 1, transform: "translate(" + (fx0 + 8) + "px," + (y + 8) + "px)", offset: 0.8 }, { opacity: 0, transform: "translate(" + (fx0 + 8) + "px," + (y + 8) + "px) scale(2)" }], 1000, i * 110);
+    }
+    var rn2 = fx && fx.at && fx.at[0];
+    if (cells[rn2])
+      fxRegLand(rn2).forEach(function (q, i) {
+        if (fogged(q)) return;
+        var cp = cells[q].p;
+        fxFlames(g, cp[0], cp[1], 3, 0.8, an, 250 + i * 90, 12, 1700);
+        fxEmbers(g, cp[0], cp[1], 4, an, 350 + i * 90, 12, 26);
+      });
+    fxFlames(g, x, y, 5, 1.1, an, 300, 18, 1600);
+    fxSparks(g, x, y, 14, an, 500, 36);
+    fxWisps(g, x, y, 3, an, 500, 14, 36, ["#4a443e", "#6a645c"]);
+  },
+  "spark-ember-trap": function (g, x, y, an) {
+    fxFlash(g, x, y, 14, an, 0, "#ffe08a", 350);
+    fxEmbers(g, x, y, 10, an, 100, 8, 30);
+  },
+  "spark-rising-heat": function (g, x, y, an) {
+    for (var i = 0; i < 4; i++) {
+      var w = mfx(g, "path", { d: "M" + (x - 16 + i * 10) + " " + (y + 10) + "q4 -8 0 -16 q-4 -8 0 -16", fill: "none", stroke: "#ffb02e", "stroke-width": 2, "stroke-linecap": "round", opacity: 0 });
+      anim_(an, w, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 0.8, offset: 0.3 }, { opacity: 0, transform: "translateY(-14px)" }], 1500, i * 150);
+    }
+    fxFlames(g, x, y + 4, 3, 0.7, an, 200, 16, 1400);
+  },
+  "spark-kindle": function (g, x, y, an) {
+    fxFlames(g, x, y, 3, 0.9, an, 0, 10, 1400);
+    fxCoins(g, x, y - 4, 3, an, 300);
+  },
+  "spark-blaze-of-glory": function (g, x, y, an) {
+    fxIgnite(g, x, y, an, 0);
+  },
+  "spark-volcanic-fumes": function (g, x, y, an) {
+    fxFlash(g, x, y, 16, an, 0, "#f3e38a", 350);
+    fxWisps(g, x, y, 7, an, 100, 12, 40, ["#8a8a3a", "#a9a040", "#5a5a30"]);
+    fxEmbers(g, x, y, 6, an, 200, 10, 30);
+  },
+  "spark-smouldering-ruins": function (g, x, y, an) {
+    fxWisps(g, x, y - 10, 6, an, 0, 14, 30, ["#5a554f", "#7a746c", "#3a3632"]);
+    fxEmbers(g, x, y, 12, an, 100, 16, 40);
+    fxFlames(g, x, y, 2, 0.7, an, 900, 8, 1200);
+  },
+  "spark-backflash": function (g, x, y, an) {
+    fxRing(g, x, y, 8, 50, an, 0, "#ff8a2a", 4, 900);
+    fxFlash(g, x, y, 22, an, 250, "#ffe08a", 450);
+    fxFlames(g, x, y, 4, 1.2, an, 300, 12, 1400);
+    fxSparks(g, x, y, 14, an, 300, 44);
+  },
+  "spark-napalm": function (g, x, y, an) {
+    for (var i = 0; i < 8; i++) {
+      var a = rnd(0, 6.28),
+        d = rnd(10, 30),
+        b = mfx(g, "circle", { cx: x, cy: y - 20, r: rnd(2.5, 4.5), fill: "#ff7a1a", opacity: 0 });
+      anim_(an, b, [{ opacity: 1, transform: "translate(0,0)" }, { opacity: 1, transform: "translate(" + (Math.cos(a) * d).toFixed(0) + "px," + (Math.sin(a) * d * 0.5 + 24).toFixed(0) + "px)", offset: 0.5 }, { opacity: 0.3, transform: "translate(" + (Math.cos(a) * d).toFixed(0) + "px," + (Math.sin(a) * d * 0.5 + 24).toFixed(0) + "px) scale(2)" }], 1200, i * 50);
+    }
+    var pool = mfx(g, "ellipse", { cx: x, cy: y + 6, rx: 28, ry: 14, fill: "#c83a08", opacity: 0 });
+    anim_(an, pool, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 0.8, transform: "scale(1)", offset: 0.4 }, { opacity: 0 }], 2200, 500);
+    fxFlames(g, x, y, 6, 1.2, an, 600, 20, 1600);
+    fxBlast(g, x - 12, y, 0.8, an, 900);
+    fxBlast(g, x + 12, y, 0.8, an, 1150);
+  },
+  /* Sleet */
+  "sleet-abyssal-aid": function (g, x, y, an) {
+    fxWater(g, x, y, 40, an, 0, "#8fd8e8");
+    fxRunes(g, x, y, 26, an, 100);
+    fxTentacle(g, x + 24, y + 6, -0.6, 30, an, 600);
+  },
+  "sleet-deep-ones-landing": function (g, x, y, an, fx, si) {
+    fxRunes(g, x, y, 24, an, si * 40);
+    fxWater(g, x, y + 8, 30, an, 150, "#8fd8e8");
+    fxTentacle(g, x - 18, y + 12, -0.9, 26, an, 300);
+    var t = mfx(g, "text", { x: x, y: y + 4, "text-anchor": "middle", style: "font-size:13px" }, "🗡️");
+    anim_(an, t, [{ opacity: 0, transform: "translateY(14px) scale(.4)" }, { opacity: 1, transform: "translateY(0) scale(1)", offset: 0.6 }, { opacity: 0.9, transform: "translateY(0) scale(1)" }], 1500, 500);
+  },
+  "sleet-rime-of-r-lyeh": function (g, x, y, an) {
+    fxRunes(g, x, y, 28, an, 0);
+    fxFrost(g, x, y, 30, an, 300);
+    fxSnow(g, x, y, 24, 6, an, 400);
+  },
+  "sleet-ice-wall": function (g, x, y, an, fx, si) {
+    var o = fxOther(fx, si);
+    fxRunes(g, x, y, 22, an, 0);
+    if (o && si === 0) {
+      for (var i = 0; i < 6; i++) {
+        var t = (i + 0.5) / 6;
+        fxFrost(g, x + (o[0] - x) * t, y + (o[1] - y) * t, 9, an, 250 + i * 90);
+      }
+    }
+    fxShards(g, x, y, 8, an, 400, 26);
+  },
+  "sleet-tsunami": function (g, x, y, an) {
+    var w = mfx(g, "path", { d: "M" + (x - 34) + " " + (y + 14) + "Q" + (x - 16) + " " + (y - 24) + " " + x + " " + (y - 6) + "Q" + (x + 16) + " " + (y - 30) + " " + (x + 34) + " " + (y + 14) + "Z", fill: "#1f5a52", stroke: "#8ff0d0", "stroke-width": 2, opacity: 0 });
+    anim_(an, w, [{ opacity: 0, transform: "translateY(30px) scale(.5)" }, { opacity: 0.95, transform: "translateY(0) scale(1.1)", offset: 0.5 }, { opacity: 0, transform: "translateY(-8px) scale(1.4)" }], 1700, 0);
+    fxTentacles(g, x, y, 3, 34, an, 400, "#2a6a52");
+    fxWater(g, x, y, 46, an, 700);
+  },
+  "sleet-tentacle-snare": function (g, x, y, an) {
+    fxTentacles(g, x, y, 4, 30, an, 0, "#2a6a52");
+    fxRunes(g, x, y, 22, an, 200);
+    fxWater(g, x, y, 30, an, 400);
+  },
+  "sleet-frozen-gaze": function (g, x, y, an) {
+    fxEye(g, x, y - 20, 1.5, an, 0);
+    fxFrost(g, x, y + 4, 24, an, 600);
+    fxShards(g, x, y + 10, 8, an, 900, 24);
+  },
+  "sleet-whispering-blizzard": function (g, x, y, an) {
+    fxSnow(g, x, y, 34, 16, an, 0);
+    fxStreaks(g, x, y, 6, an, 100, 50, "#e8fbff");
+    fxRunes(g, x, y, 24, an, 500, "#bfe6f0");
+  },
+  "sleet-snowglobe": function (g, x, y, an) {
+    fxRunes(g, x, y, 28, an, 0);
+    var d = mfx(g, "circle", { cx: x, cy: y, r: 32, fill: "rgba(200,240,255,.28)", stroke: "#e8fbff", "stroke-width": 3, opacity: 0 });
+    anim_(an, d, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 1, transform: "scale(1.1)", offset: 0.4 }, { opacity: 0.9, transform: "scale(1)", offset: 0.75 }, { opacity: 0 }], 2000, 400);
+    fxSnow(g, x, y, 22, 8, an, 800);
+    fxRing(g, x, y, 12, 60, an, 400, "#e8fbff", 3, 900);
+  },
+  "sleet-iceberg": function (g, x, y, an) {
+    var b = mfx(g, "path", { d: "M" + (x - 18) + " " + (y + 12) + "L" + (x - 8) + " " + (y - 16) + "L" + (x + 2) + " " + (y - 4) + "L" + (x + 10) + " " + (y - 22) + "L" + (x + 20) + " " + (y + 12) + "Z", fill: "#cfeef8", stroke: "#ffffff", "stroke-width": 1.4, opacity: 0 });
+    b.style.transformOrigin = "50% 100%";
+    anim_(an, b, [{ opacity: 0, transform: "translateY(24px) scaleY(.2)" }, { opacity: 1, transform: "translateY(0) scaleY(1)", offset: 0.4 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], 2000, 100);
+    fxWater(g, x, y, 34, an, 0);
+    fxRunes(g, x, y, 24, an, 300);
+    fxEye(g, x + 2, y - 4, 0.6, an, 800);
+  },
+  "sleet-shatter": function (g, x, y, an) {
+    fxFlash(g, x, y, 28, an, 0, "#e8fbff", 450);
+    fxShards(g, x, y, 22, an, 50, 54);
+    fxRunes(g, x, y, 22, an, 0);
+    fxRing(g, x, y, 10, 52, an, 100, "#bfe6f0", 3, 900);
+  },
+  "sleet-defrost": function (g, x, y, an) {
+    fxFrost(g, x, y, 24, an, 0);
+    fxWater(g, x, y, 34, an, 500, "#8fd8e8");
+    for (var i = 0; i < 6; i++) {
+      var d = mfx(g, "circle", { cx: x + rnd(-18, 18), cy: y - 6, r: 1.8, fill: "#9fe0f2", opacity: 0 });
+      anim_(an, d, [{ opacity: 0.9, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(22px)" }], 1000, 300 + i * 120);
+    }
+  },
+  "sleet-gift-of-the-deep": function (g, x, y, an) {
+    fxRunes(g, x, y, 22, an, 0);
+    fxWater(g, x, y, 30, an, 100);
+    fxCoins(g, x, y + 6, 4, an, 400);
+  },
+  "sleet-trawl": function (g, x, y, an) {
+    fxRunes(g, x, y, 26, an, 0, "#8ff0d0");
+    fxTentacle(g, x, y + 14, -1.57, 34, an, 300);
+    var c = mfx(g, "rect", { x: x - 6, y: y - 24, width: 12, height: 17, rx: 2, fill: "#d8f6ff", stroke: "#2a6a82", "stroke-width": 1.2, opacity: 0 });
+    anim_(an, c, [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "translateY(0)", offset: 0.5 }, { opacity: 0, transform: "translateY(-14px)" }], 1800, 600);
+  },
+  "sleet-spreading-madness": function (g, x, y, an) {
+    fxEyes(g, x, y, 5, an, 0, "#c88cff");
+    fxRunes(g, x, y, 26, an, 150, "#c88cff");
+    fxFlash(g, x, y, 30, an, 600, "#8a5ab0", 700);
+    fxTentacle(g, x - 14, y + 12, -2.2, 24, an, 400, "#4a2a6a");
+    fxTentacle(g, x + 14, y + 12, -0.9, 24, an, 520, "#4a2a6a");
+  },
+  /* Smoke */
+  "smoke-shroud-of-night": function (g, x, y, an) {
+    fxWisps(g, x, y, 10, an, 0, 22, 30);
+    fxStreaks(g, x, y, 4, an, 50, 50, "#6a5a8a");
+  },
+  "smoke-smoke-bomb": function (g, x, y, an) {
+    var c = mfx(g, "rect", { x: x - 4, y: y - 8, width: 8, height: 12, rx: 2, fill: "#444", opacity: 0 });
+    anim_(an, c, [{ opacity: 1, transform: "translateY(-40px)" }, { opacity: 1, transform: "translateY(0)", offset: 0.6 }, { opacity: 0 }], 700, 0);
+    fxFlash(g, x, y, 24, an, 600, "#ffffff", 400);
+    fxRing(g, x, y, 8, 44, an, 600, "#9a8ac0", 3, 900);
+    fxWisps(g, x, y, 10, an, 650, 16, 36);
+  },
+  "smoke-creeping-shadow": function (g, x, y, an) {
+    for (var i = 0; i < 5; i++) {
+      var a = rnd(0, 6.28),
+        t = mfx(g, "path", { d: "M" + x + " " + y + "q" + (Math.cos(a) * 14) + " " + (Math.sin(a) * 14) + " " + (Math.cos(a + 0.8) * 30) + " " + (Math.sin(a + 0.8) * 30), fill: "none", stroke: "#2b2438", "stroke-width": 4, "stroke-linecap": "round", pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1, opacity: 0 });
+      anim_(an, t, [{ opacity: 1, strokeDashoffset: 1 }, { opacity: 1, strokeDashoffset: 0, offset: 0.5 }, { opacity: 0, strokeDashoffset: 0 }], 1600, i * 100);
+    }
+    fxWisps(g, x, y, 6, an, 300, 12, 26);
+  },
+  "smoke-smoke-trail": function (g, x, y, an) {
+    for (var i = 0; i < 6; i++) fxWisps(g, x - 30 + i * 10, y + 6 - Math.sin(i) * 8, 1, an, i * 90, 4, 20);
+    fxWisps(g, x, y, 5, an, 500, 14, 30);
+  },
+  "smoke-choking-smoke": function (g, x, y, an) {
+    fxWisps(g, x, y, 10, an, 0, 18, 34, ["#4a5a3a", "#6a7a4a", "#2b2438"]);
+    for (var i = 0; i < 3; i++) {
+      var t = mfx(g, "text", { x: x + rnd(-14, 14), y: y - 10, "text-anchor": "middle", style: "font:700 9px system-ui;fill:#cfe0a8", opacity: 0 }, "*cough*");
+      anim_(an, t, [{ opacity: 0, transform: "translateY(0)" }, { opacity: 1, offset: 0.3 }, { opacity: 0, transform: "translateY(-18px)" }], 1400, 500 + i * 250);
+    }
+  },
+  "smoke-shadow-walk": function (g, x, y, an) {
+    fxStreaks(g, x, y, 5, an, 0, 56);
+    for (var i = 0; i < 3; i++) {
+      var f = mfx(g, "ellipse", { cx: x - 20 + i * 20, cy: y + 12, rx: 3, ry: 5, fill: "#6a5a8a", opacity: 0 });
+      anim_(an, f, [{ opacity: 0 }, { opacity: 0.8, offset: 0.3 }, { opacity: 0 }], 1400, 150 + i * 280);
+    }
+    fxWisps(g, x, y, 4, an, 200, 16, 22);
+  },
+  "smoke-night-wind": function (g, x, y, an) {
+    fxStreaks(g, x, y, 9, an, 0, 64, "#e8e0ff");
+    fxEmbers(g, x, y, 8, an, 100, 22, 30);
+  },
+  "smoke-vanish": function (g, x, y, an) {
+    fxWisps(g, x, y, 9, an, 0, 14, 40);
+    var o = mfx(g, "ellipse", { cx: x, cy: y, rx: 12, ry: 15, fill: "none", stroke: "#cfc6e8", "stroke-width": 1.5, "stroke-dasharray": "3 3", opacity: 0 });
+    anim_(an, o, [{ opacity: 0.9 }, { opacity: 0.5, offset: 0.5 }, { opacity: 0 }], 1800, 100);
+  },
+  "smoke-shadow-step": function (g, x, y, an) {
+    fxWisps(g, x, y, 6, an, 0, 12, 30);
+    fxFlash(g, x, y, 20, an, 100, "#9a8ac0", 400);
+    fxRing(g, x, y, 6, 36, an, 150, "#cfc6e8", 2, 800);
+  },
+  "smoke-shadow-leap": function (g, x, y, an) {
+    fxWisps(g, x, y, 8, an, 0, 14, 36);
+    fxStreaks(g, x, y, 5, an, 100, 54, "#cfc6e8");
+    fxGhost(g, x, y, an, 700);
+  },
+  "smoke-backstab": function (g, x, y, an) {
+    fxWisps(g, x, y, 5, an, 0, 12, 26);
+    fxBlade(g, x, y, -0.6, an, 350);
+    fxFlash(g, x, y, 14, an, 380, "#ffffff", 300);
+  },
+  "smoke-assassinate": function (g, x, y, an) {
+    for (var i = 0; i < 4; i++) fxBlade(g, x + rnd(-8, 8), y + rnd(-6, 6), -1 + i * 0.7, an, 100 + i * 190);
+    fxEye(g, x, y - 22, 0.9, an, 0, "#ff5a6a");
+    fxWisps(g, x, y, 4, an, 0, 14, 24);
+  },
+  "smoke-cloak-of-shadows": function (g, x, y, an) {
+    var h = mfx(g, "path", { d: "M-10 14 Q-12 -4 0 -14 Q12 -4 10 14 Z", fill: "#2b2438", stroke: "#9a5ac8", "stroke-width": 1.6, opacity: 0, transform: "translate(" + x + " " + y + ")" });
+    anim_(an, h, [{ opacity: 0, transform: "translate(" + x + "px," + (y + 8) + "px) scale(.4)" }, { opacity: 1, transform: "translate(" + x + "px," + y + "px) scale(1.3)", offset: 0.4 }, { opacity: 0 }], 1800, 0);
+    fxRing(g, x, y, 8, 34, an, 200, "#9a5ac8", 3, 900);
+    fxWisps(g, x, y, 5, an, 100, 12, 22);
+  },
+  "smoke-watching-eyes": function (g, x, y, an) {
+    fxWisps(g, x, y, 4, an, 0, 14, 20);
+    fxEyes(g, x, y, 3, an, 150);
+  },
+  "smoke-jumpscare": function (g, x, y, an) {
+    fxEyes(g, x, y, 4, an, 0, "#ff5a6a");
+    fxFlash(g, x, y, 24, an, 450, "#ffffff", 300);
+    fxGhost(g, x - 10, y, an, 500);
+    fxGhost(g, x + 10, y + 4, an, 650);
+    fxWisps(g, x, y, 5, an, 400, 14, 28);
+  },
+  "smoke-thieves-cut": function (g, x, y, an) {
+    fxWisps(g, x, y, 4, an, 0, 12, 20);
+    fxCoins(g, x, y, 5, an, 150);
+  },
+  "smoke-twin-shadows": function (g, x, y, an) {
+    fxWisps(g, x, y, 5, an, 0, 12, 24);
+    var c = mfx(g, "rect", { x: x - 6, y: y - 20, width: 12, height: 17, rx: 2, fill: "#d8d0f0", stroke: "#4a3a6a", "stroke-width": 1.2, opacity: 0 }),
+      s = mfx(g, "rect", { x: x - 6, y: y - 20, width: 12, height: 17, rx: 2, fill: "#2b2438", opacity: 0 });
+    anim_(an, c, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, offset: 0.3 }, { opacity: 0, transform: "translateY(-12px)" }], 1700, 150);
+    anim_(an, s, [{ opacity: 0, transform: "translate(0,0)" }, { opacity: 0.8, transform: "translate(10px,-2px)", offset: 0.55 }, { opacity: 0, transform: "translate(16px,-10px)" }], 1700, 600);
+  },
+};
+function anim_(an, e, kf, dur, dl) {
+  an(e, kf, { duration: dur, delay: dl || 0, easing: "ease-out" });
+}
+/* the player's own unit nearest to a space (where a thrown torch starts); falls back to the space itself, offset */
+function fxNearUnit(x, y) {
+  var best = null,
+    bd = 1e9;
+  try {
+    cells.forEach(function (c) {
+      var k = acting;
+      if (c && c.units && c.units.length && c.units.some && c.units.some(function (u) { return u.o === k; })) {
+        var d = Math.hypot(c.p[0] - x, c.p[1] - y);
+        if (d > 1 && d < bd) {
+          bd = d;
+          best = c.p;
+        }
+      }
+    });
+  } catch (e) {}
+  return best || [x - 50, y - 36];
+}
+/* called by mapFx for every picked space; true = this card has its own effect */
+
+var FXTIERS = {"blood-arcane-awakening":1,"blood-blinding-blood":2,"blood-blood-gate":2,"blood-blood-money":1,"blood-boiling-blood":2,"blood-dissolve":2,"blood-draconic-transmutation":2,"blood-fresh-meat":1,"blood-martial-training":1,"blood-monstrous-transmutation":2,"blood-offering":1,"blood-vaporous-transmutation":2,"fate-counterspell":2,"fate-dimension-hop":1,"fate-expedite-profit":1,"fate-fated-ground":2,"fate-favoured":1,"fate-future-sight":1,"fate-omen":1,"fate-recall":1,"fate-reroll":1,"fate-reversal-of-fortune":2,"fate-rewind":3,"fate-rewrite":1,"fate-scry":1,"fate-unlucky":1,"fate-unravel":2,"forge-berserker-greaves":2,"forge-blunted-blades":1,"forge-champion-s-crown":2,"forge-commission":1,"forge-corrode":1,"forge-delver-s-anvil":1,"forge-master-s-order":1,"forge-masterwork-plate":2,"forge-prospector-s-claim":1,"forge-reclaim":1,"forge-refit":1,"forge-replica":1,"forge-salvage":1,"forge-tempering":1,"forge-war-standard":2,"greed-black-market":2,"greed-bribe":2,"greed-bulk-order":1,"greed-embezzlement":1,"greed-hostile-takeover":2,"greed-inflation":2,"greed-interest":1,"greed-land-swap":1,"greed-market-crash":2,"greed-mercenary":1,"greed-plunder":2,"greed-shared-wealth":1,"greed-trade-embargo":1,"greed-treasure-broker":2,"greed-tribute":1,"greed-truce":3,"illusion-banish":2,"illusion-doppelgangers":1,"illusion-glamor":1,"illusion-hall-of-mirrors":2,"illusion-levitation":1,"illusion-masquerade":1,"illusion-mind-reader":2,"illusion-misdirection":2,"illusion-parlour-game":2,"illusion-pick-a-card":2,"illusion-polymorph":2,"illusion-sleight-of-hand":1,"illusion-smoke-and-mirrors":3,"illusion-stunt-double":1,"momentum-blink":2,"momentum-bullet-time":3,"momentum-change-of-plans":1,"momentum-clean-break":1,"momentum-evasive-maneuvers":1,"momentum-flanking-maneuvers":1,"momentum-forced-march":1,"momentum-momentum":1,"momentum-preemptive-strike":1,"momentum-rapid-deployment":2,"momentum-rapid-retreat":1,"momentum-sprint":2,"momentum-strafe":1,"momentum-taxes":1,"nature-ambush":2,"nature-bountiful-harvest":1,"nature-brambles":1,"nature-forage":1,"nature-hunted":1,"nature-locust-swarm":2,"nature-root-bridge":1,"nature-scavenge":1,"nature-sinkhole":1,"nature-strangling-vines":2,"nature-summon-storm":1,"nature-verdant-growth":3,"nature-whirlpool":1,"sleet-abyssal-aid":1,"sleet-deep-ones-landing":2,"sleet-delirium":2,"sleet-drowned-dominion":2,"sleet-frozen-gaze":1,"sleet-gift-of-the-deep":1,"sleet-iceberg":1,"sleet-sea-monster":1,"sleet-siren-song":1,"sleet-spreading-madness":2,"sleet-tentacle-snare":1,"sleet-trawl":1,"sleet-tsunami":2,"sleet-whispering-blizzard":2,"smoke-choking-smoke":1,"smoke-cloak-of-shadows":1,"smoke-creeping-shadow":1,"smoke-jumpscare":1,"smoke-night-wind":1,"smoke-shadow-leap":1,"smoke-shadow-step":1,"smoke-shadow-walk":1,"smoke-shroud-of-night":2,"smoke-smoke-bomb":1,"smoke-thieves-cut":1,"smoke-twin-shadows":1,"smoke-vanish":1,"smoke-watching-eyes":2,"spark-backflash":1,"spark-blaze-of-glory":3,"spark-ember-trap":1,"spark-fireball":2,"spark-firestorm":2,"spark-hurl-torch":1,"spark-ignite":1,"spark-kindle":1,"spark-napalm":1,"spark-rising-heat":1,"spark-scorched-earth":2,"spark-wall-of-fire":2,"spark-wildfire":2,"stars-aurora-veil":2,"stars-black-hole":2,"stars-celestial-alignment":3,"stars-constellation":2,"stars-counterspell":2,"stars-moonlit-path":1,"stars-silence":2,"stars-stardust":1,"stars-starfall":2,"stars-stargazing":1,"stars-starlance":1,"stars-starlight":2,"stars-supernova":1,"stars-wishing-star":1,"stars-wormhole":2,"stone-annexation":2,"stone-boiling-oil":1,"stone-demolish":2,"stone-dig-in":1,"stone-entrench":1,"stone-garrison":1,"stone-high-ground":1,"stone-master-builder":1,"stone-muster":1,"stone-quarry":1,"stone-razorwire":1,"stone-reinforced-walls":1,"stone-stone-roads":3,"stone-toll-gates":1,"stone-trench-line":1,"stone-unyielding":2,"stone-watchtowers":2,"undead-blight":1,"undead-cannibalise":1,"undead-decay":2,"undead-enfeeble":1,"undead-famine":3,"undead-mounting-dread":1,"undead-noxious-gas":2,"undead-pandemic":1,"undead-poisoned-wells":1,"undead-reanimate":1,"undead-restoring-decay":1,"undead-rot":2,"undead-silence":2,"undead-touch-of-death":1,"undead-wither":2,"undead-zombie-horde":1};
+var FXT = null;
+var FXNOSC = { "spark-blaze-of-glory": 1 };
+var FXSPACES = {
+  "spark-wildfire": 1, "spark-scorched-earth": 1, "spark-firestorm": 1, "spark-fireball": 1, "spark-backflash": 1,
+  "spark-smouldering-ruins": 1, "spark-volcanic-fumes": 1, "sleet-tsunami": 1, "sleet-whispering-blizzard": 1,
+  "sleet-drowned-dominion": 1, "sleet-deep-ones-landing": 1, "smoke-shroud-of-night": 1, "smoke-smoke-trail": 1,
+  "nature-strangling-vines": 1, "nature-locust-swarm": 1, "stars-starfall": 1
+};
+var FXCAST = { "smoke-backstab": 1, "smoke-assassinate": 1 };
+/* cards that hit several spaces: 1-4 spaces small, 5-9 medium, 10+ big (Volcanic Fumes, the gas trap, is halved) */
+function fxScale(cid, n) {
+  var half = cid === "spark-volcanic-fumes",
+    m = half ? 3 : 5,
+    b = half ? 5 : 10;
+  return n >= b ? 3 : n >= m ? 2 : 1;
+}
+function fxIsLasting(cid) {
+  var c = cardById(cid);
+  return SEALIDS.lasting.indexOf(cid) >= 0 || !!(c && /^Lasting\./.test(c.text || ""));
+}
+function fxDeals(cid) {
+  var c = cardById(cid);
+  return !!(c && /\bhits?\b|damage|attack|explod/i.test(c.text || ""));
+}
+/* mode: "play" (the card is played), "tick" (a lasting effect goes off), "trig" (a trap or delayed effect happens), "cast" */
+function fxTier(cid, fx, mode) {
+  fx = fx || {};
+  var x = fx.x || {},
+    base = FXTIERS[cid] || 2;
+  if (fx.tier) return fx.tier;
+  if (cid === "stars-shooting-star" || cid === "stars-meteor-shower") {
+    var h = +x.h || 0;
+    if (h) return h >= 4 ? 3 : h >= 2 ? 2 : 1;
+  }
+  if (cid === "blood-sacrificial-pact" && (fx.sac || []).length) {
+    var n = fx.sac.length;
+    return n >= 7 ? 3 : n >= 4 ? 2 : 1;
+  }
+  if (/^blood-.*transmutation$/.test(cid) && (fx.sac || []).length) {
+    var n2 = fx.sac.length;
+    return n2 >= 40 ? 3 : n2 >= 20 ? 2 : 1;
+  }
+  if (FXSPACES[cid] && fx.at && fx.at.length) return fxScale(cid, fx.at.length);
+  if (mode === "cast" || (mode === "play" && FXCAST[cid])) return 1;
+  if (mode === "play" && fxIsLasting(cid)) return 3;
+  return base;
+}
+/* the extras every tier adds on top of the card's own picture */
+function fxTierExtras(g, x, y, anim, t, cid, fx, si) {
+  if (t < 2 || reduceMo() || cid === "spark-blaze-of-glory") return;
+  var dk = (cardById(cid) || {}).deck,
+    cols = (DFX[dk] || DFX.fate).c;
+  /* hand-made pictures bring their own rings and sparks; the rest get the generic extras */
+  var own = FXNOSC[cid];
+  if (!own) fxRing(g, x, y, 10, t === 3 ? 74 : 52, anim, 120, cols[0], t === 3 ? 4 : 3, 900);
+  if (t === 2 && !own) fxSparks(g, x, y, 6, anim, 160, 40, cols);
+  if (t === 3) {
+    if (!own) {
+      fxRing(g, x, y, 10, 104, anim, 320, cols[cols.length - 1], 2, 1200);
+      fxSparks(g, x, y, 16, anim, 200, 70, cols);
+      fxEmbers(g, x, y, 10, anim, 700, 40, 60);
+    }
+    if (si === 0) {
+      var dim = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#000", opacity: 0 });
+      anim(dim, [{ opacity: 0 }, { opacity: 0.3, offset: 0.2 }, { opacity: 0.3, offset: 0.6 }, { opacity: 0 }], { duration: 1800, delay: 0 });
+      if (fxDeals(cid)) fxShake(5, 600, 200);
+    }
+  }
+}
+
+/* ===== Spark effects, reworked per size (request BP): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) =====
+   Small is quick and simple, Medium adds a second layer, Big adds a lingering aftermath (scorch, heat shimmer, ash). */
+function fxpT() {
+  return FXT ? FXT.t : 2;
+}
+/* a scorch mark left on the ground */
+function fxpScorch(g, x, y, r, an, dl) {
+  var e = mfx(g, "ellipse", { cx: x, cy: y + 6, rx: r, ry: r * 0.5, fill: "#1a0f08", opacity: 0 });
+  an(e, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 0.7, transform: "scale(1)", offset: 0.15 }, { opacity: 0.6, offset: 0.7 }, { opacity: 0 }], { duration: 3000, delay: dl || 0, easing: "ease-out" });
+}
+/* wavy heat lines rising off the ground */
+function fxpHeat(g, x, y, n, w, an, dl) {
+  for (var i = 0; i < n; i++) {
+    var px = x - w / 2 + (n > 1 ? (w * i) / (n - 1) : 0),
+      p = mfx(g, "path", { d: "M" + px.toFixed(1) + " " + (y + 8) + "q5 -9 0 -18 q-5 -9 0 -18", fill: "none", stroke: "#ffcf7a", "stroke-width": 2, "stroke-linecap": "round", opacity: 0 });
+    an(p, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 0.7, offset: 0.3 }, { opacity: 0, transform: "translateY(-18px)" }], { duration: 1700, delay: (dl || 0) + i * 120, easing: "ease-out" });
+  }
+}
+/* ash drifting down */
+function fxpAsh(g, x, y, n, spread, an, dl) {
+  for (var i = 0; i < n; i++) {
+    var a = mfx(g, "circle", { cx: x + rnd(-spread, spread), cy: y - rnd(10, 30), r: rnd(0.9, 1.8), fill: pk(["#8a8278", "#5a544c", "#b8b0a2"]), opacity: 0 });
+    an(a, [{ opacity: 0, transform: "translate(0,0)" }, { opacity: 0.85, offset: 0.2 }, { opacity: 0, transform: "translate(" + rnd(-10, 10).toFixed(0) + "px," + rnd(24, 44).toFixed(0) + "px)" }], { duration: rnd(1600, 2600), delay: (dl || 0) + rnd(0, 700), easing: "ease-in" });
+  }
+}
+var FXPSP = {
+  "spark-ignite": function (g, x, y, an) {
+    var t = fxpT();
+    fxFlash(g, x, y, 14 + t * 6, an, 0, "#fff3b0", 400);
+    fxFlames(g, x, y, [2, 4, 6][t - 1], [1.1, 1.2, 1.5][t - 1], an, 100, [6, 12, 18][t - 1], [1300, 1600, 2000][t - 1]);
+    fxEmbers(g, x, y, [8, 12, 20][t - 1], an, 300, 14, [36, 50, 70][t - 1]);
+    if (t >= 2) fxRing(g, x, y, 8, 40, an, 150, "#ff8a2a", 3, 800);
+    if (t === 3) {
+      fxpHeat(g, x, y, 4, 36, an, 500);
+      fxpScorch(g, x, y, 24, an, 200);
+    }
+  },
+  "spark-hurl-torch": function (g, x, y, an) {
+    var t = fxpT(),
+      q = fxNearUnit(x, y);
+    fxTorch(g, q[0], q[1], x, y, an, 0);
+    fxFlash(g, x, y, 12 + t * 4, an, 820, "#ffe08a", 350);
+    fxFlames(g, x, y, [2, 5, 7][t - 1], [0.9, 1.1, 1.4][t - 1], an, 850, [8, 14, 20][t - 1], 1500);
+    fxSparks(g, x, y, [6, 12, 20][t - 1], an, 850, [20, 32, 46][t - 1]);
+    if (t >= 2) fxRing(g, x, y, 8, 38, an, 880, "#ff8a2a", 3, 800);
+    if (t === 3) fxpScorch(g, x, y, 22, an, 900);
+  },
+  "spark-wildfire": function (g, x, y, an, fx) {
+    var t = fxpT();
+    fxFlash(g, x, y, 24, an, 0, "#ffe08a", 450);
+    fxFlames(g, x, y, [3, 5, 7][t - 1], [1, 1.2, 1.5][t - 1], an, 100, 12, 1500);
+    fxRing(g, x, y, 10, [44, 62, 84][t - 1], an, 100, "#ff8a2a", 3, 1000);
+    if (t >= 2) fxRing(g, x, y, 10, [0, 80, 120][t - 1], an, 350, "#ffd27a", 2, 1100);
+    fxSparks(g, x, y, [8, 16, 26][t - 1], an, 150, [40, 54, 76][t - 1]);
+    fxEmbers(g, x, y, [6, 12, 18][t - 1], an, 300, 16, 40);
+    if (t === 3) fxpAsh(g, x, y, 10, 40, an, 500);
+  },
+  "spark-scorched-earth": function (g, x, y, an, fx) {
+    var t = fxpT(),
+      rn = fx && fx.at && fx.at[0];
+    if (cells[rn])
+      fxRegLand(rn).forEach(function (q, i) {
+        if (fogged(q)) return;
+        var cp = cells[q].p,
+          hp = fxHouseAt(q),
+          h = fxBurntShape(fxMk, g, cp[0] + hp[0], cp[1] + hp[1], 1);
+        h.style.transformOrigin = cp[0] + hp[0] + "px " + (cp[1] + hp[1]) + "px";
+        an(h, [{ opacity: 0, transform: h.getAttribute("transform") + " translate(0,6px) scale(.2)" }, { opacity: 1, transform: h.getAttribute("transform"), offset: 0.4 }, { opacity: 1, transform: h.getAttribute("transform") }], { duration: 3000, delay: 150 + i * 120, easing: "ease-out" });
+        fxEmbers(g, cp[0], cp[1], 3 + t * 2, an, 250 + i * 90, 14, 28);
+        if (t >= 2) fxLava(g, cp[0], cp[1], an, 200 + i * 90, 18);
+        if (t === 3) fxpAsh(g, cp[0], cp[1], 6, 24, an, 400 + i * 90);
+      });
+    fxLava(g, x, y, an, 0, [18, 26, 34][t - 1]);
+    fxEmbers(g, x, y, [5, 9, 14][t - 1], an, 200, 18, 36);
+    fxWisps(g, x, y, [2, 3, 5][t - 1], an, 300, 10, 28, ["#4a443e", "#6a645c"]);
+    if (t === 3) fxpScorch(g, x, y, 30, an, 100);
+  },
+  "spark-wall-of-fire": function (g, x, y, an, fx, si) {
+    var t = fxpT(),
+      o = fxOther(fx, si);
+    if (o && si === 0) fxFlameLine(g, x, y, o[0], o[1], an, 0);
+    fxFlames(g, x, y, [2, 4, 6][t - 1], [1, 1.4, 1.8][t - 1], an, 150, 12, 1600);
+    fxEmbers(g, x, y, [4, 8, 14][t - 1], an, 300, 14, [30, 50, 70][t - 1]);
+    if (t >= 2) fxSparks(g, x, y, 10, an, 400, 40);
+    if (t === 3) fxpHeat(g, x, y, 5, 44, an, 500);
+  },
+  "spark-firestorm": function (g, x, y, an, fx) {
+    var t = fxpT();
+    for (var i = 0; i < [5, 9, 15][t - 1]; i++) {
+      var fx0 = x + rnd(-28, 28),
+        r = mfx(g, "path", { d: "M0 -6C3 -2 4 1 2 3.5C1 5 -1 5 -2 3.5C-4 1 -3 -2 0 -6Z", fill: "#ff7a1a", opacity: 0 });
+      anim_(an, r, [{ opacity: 1, transform: "translate(" + fx0 + "px," + (y - 56) + "px)" }, { opacity: 1, transform: "translate(" + (fx0 + 8) + "px," + (y + 8) + "px)", offset: 0.8 }, { opacity: 0, transform: "translate(" + (fx0 + 8) + "px," + (y + 8) + "px)" }], 1100, rnd(0, 900));
+    }
+    var rn2 = fx && fx.at && fx.at[0];
+    if (cells[rn2])
+      fxRegLand(rn2).forEach(function (q, j) {
+        if (fogged(q)) return;
+        var cp = cells[q].p;
+        fxFlames(g, cp[0], cp[1], [2, 3, 4][t - 1], [0.7, 0.85, 1][t - 1], an, 250 + j * 90, 12, 1700);
+        fxEmbers(g, cp[0], cp[1], 4, an, 350 + j * 90, 12, 26);
+        if (t === 3) fxWisps(g, cp[0], cp[1], 2, an, 500 + j * 90, 10, 34, ["#4a443e", "#6a645c"]);
+      });
+    fxFlames(g, x, y, [3, 5, 7][t - 1], [0.9, 1.1, 1.4][t - 1], an, 300, 18, 1600);
+    fxSparks(g, x, y, [8, 14, 24][t - 1], an, 500, [26, 36, 56][t - 1]);
+    fxWisps(g, x, y, [2, 3, 5][t - 1], an, 500, 14, 36, ["#4a443e", "#6a645c"]);
+  },
+  "spark-ember-trap": function (g, x, y, an) {
+    var t = fxpT();
+    fxFlash(g, x, y, 12 + t * 5, an, 0, "#ffe08a", 350);
+    fxEmbers(g, x, y, [6, 10, 18][t - 1], an, 100, 8, [24, 34, 52][t - 1]);
+    if (t >= 2) {
+      fxFlames(g, x, y, [0, 3, 5][t - 1], 1, an, 150, 10, 1300);
+      fxRing(g, x, y, 8, 40, an, 100, "#ff8a2a", 3, 800);
+    }
+    if (t === 3) fxpScorch(g, x, y, 20, an, 200);
+  },
+  "spark-rising-heat": function (g, x, y, an) {
+    var t = fxpT();
+    fxpHeat(g, x, y, [3, 5, 7][t - 1], [30, 44, 60][t - 1], an, 0);
+    fxFlames(g, x, y + 4, [2, 3, 5][t - 1], [0.6, 0.7, 0.9][t - 1], an, 200, 16, 1400);
+    if (t >= 2) fxEmbers(g, x, y, 10, an, 300, 18, 40);
+    if (t === 3) fxRing(g, x, y, 10, 70, an, 200, "#ffcf7a", 2, 1400);
+  },
+  "spark-kindle": function (g, x, y, an) {
+    var t = fxpT();
+    fxFlames(g, x, y, [2, 3, 5][t - 1], [0.8, 0.9, 1.1][t - 1], an, 0, 10, 1400);
+    fxCoins(g, x, y - 4, [2, 3, 6][t - 1], an, 300);
+    if (t >= 2) fxEmbers(g, x, y, 8, an, 200, 12, 44);
+    if (t === 3) fxRing(g, x, y, 8, 50, an, 250, "#ffe08a", 3, 900);
+  },
+  "spark-volcanic-fumes": function (g, x, y, an) {
+    var t = fxpT();
+    fxFlash(g, x, y, 12 + t * 4, an, 0, "#f3e38a", 350);
+    fxWisps(g, x, y, [4, 7, 11][t - 1], an, 100, 12, [30, 40, 56][t - 1], ["#8a8a3a", "#a9a040", "#5a5a30"]);
+    fxEmbers(g, x, y, [4, 6, 12][t - 1], an, 200, 10, 30);
+    if (t >= 2) fxFlames(g, x, y, t === 2 ? 2 : 4, 1, an, 400, 10, 1300);
+    if (t === 3) fxRing(g, x, y, 8, 54, an, 150, "#ff8a2a", 3, 900);
+  },
+  "spark-smouldering-ruins": function (g, x, y, an) {
+    var t = fxpT();
+    fxWisps(g, x, y - 10, [3, 6, 9][t - 1], an, 0, 14, [24, 30, 44][t - 1], ["#5a554f", "#7a746c", "#3a3632"]);
+    fxEmbers(g, x, y, [6, 12, 20][t - 1], an, 100, 16, 40);
+    fxFlames(g, x, y, [1, 2, 4][t - 1], 0.7, an, 900, 8, 1200);
+    fxpAsh(g, x, y, [4, 8, 14][t - 1], 22, an, 100);
+    if (t === 3) fxpScorch(g, x, y, 26, an, 200);
+  },
+  "spark-backflash": function (g, x, y, an) {
+    var t = fxpT();
+    fxRing(g, x, y, 8, [36, 50, 70][t - 1], an, 0, "#ff8a2a", 4, 900);
+    if (t >= 2) fxRing(g, x, y, 8, [0, 70, 100][t - 1], an, 150, "#ffe08a", 3, 1000);
+    fxFlash(g, x, y, 14 + t * 4, an, 250, "#ffe08a", 450);
+    fxFlames(g, x, y, [2, 4, 6][t - 1], [1, 1.2, 1.5][t - 1], an, 300, 12, 1400);
+    fxSparks(g, x, y, [8, 14, 24][t - 1], an, 300, [30, 44, 64][t - 1]);
+  },
+  "spark-napalm": function (g, x, y, an) {
+    var t = fxpT();
+    for (var i = 0; i < [5, 8, 13][t - 1]; i++) {
+      var a = rnd(0, 6.28),
+        d = rnd(10, 30),
+        b = mfx(g, "circle", { cx: x, cy: y - 20, r: rnd(2.5, 4.5), fill: "#ff7a1a", opacity: 0 });
+      anim_(an, b, [{ opacity: 1, transform: "translate(0,0)" }, { opacity: 1, transform: "translate(" + (Math.cos(a) * d).toFixed(0) + "px," + (Math.sin(a) * d * 0.5 + 24).toFixed(0) + "px)", offset: 0.5 }, { opacity: 0.3, transform: "translate(" + (Math.cos(a) * d).toFixed(0) + "px," + (Math.sin(a) * d * 0.5 + 28).toFixed(0) + "px)" }], 1000, i * 40);
+    }
+    var pool = mfx(g, "ellipse", { cx: x, cy: y + 6, rx: [20, 28, 38][t - 1], ry: [10, 14, 19][t - 1], fill: "#c83a08", opacity: 0 });
+    anim_(an, pool, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 0.8, transform: "scale(1)", offset: 0.4 }, { opacity: 0 }], 2200, 500);
+    fxFlames(g, x, y, [3, 6, 9][t - 1], [1, 1.2, 1.5][t - 1], an, 600, 20, 1600);
+    fxBlast(g, x - 12, y, [0.5, 0.8, 1][t - 1], an, 900);
+    if (t >= 2) fxBlast(g, x + 12, y, [0.5, 0.8, 1][t - 1], an, 1150);
+    if (t === 3) fxpScorch(g, x, y, 34, an, 1000);
+  },
+};
+/* Fireball keeps its flight from the capital; its size and aftermath follow the tier */
+(function () {
+  var fb = FXKIT["spark-fireball"];
+  FXPSP["spark-fireball"] = function (g, x, y, an, fx, si) {
+    var t = fxpT();
+    fb(g, x, y, an, fx, si);
+    var cap = fxCapital(fx && fx.k),
+      from = cap >= 0 && cells[cap].p[0] !== x ? cells[cap].p : fxNearUnit(x, y),
+      T = Math.min(1100, 500 + Math.hypot(x - from[0], y - from[1]) * 2.2);
+    if (t === 1 && si === 0) fxFlash(g, x, y, 10, an, T + 60, "#ffb02e", 300);
+    if (t >= 2 && si === 0) fxRing(g, x, y, 10, 70, an, T + 80, "#ffe08a", 3, 900);
+    if (t === 3) {
+      fxpScorch(g, x, y, si === 0 ? 30 : 20, an, T + 150);
+      if (si === 0) fxpHeat(g, x, y, 5, 44, an, T + 600);
+    }
+  };
+})();
+Object.keys(FXPSP).forEach(function (id) {
+  FXKIT[id] = FXPSP[id];
+  FXNOSC[id] = 1;
+});
+/* the sizes a card can play: its sheet size, plus the others its rules can produce */
+function fxPlays(cid) {
+  var b = FXTIERS[cid] || 2,
+    s = {};
+  s[b] = 1;
+  if (FXSPACES[cid]) s[1] = s[2] = s[3] = 1;
+  if (FXCAST[cid]) {
+    s[1] = 1;
+    s[2] = 1;
+  }
+  if (fxIsLasting(cid)) s[3] = 1;
+  return Object.keys(s)
+    .map(Number)
+    .sort();
+}
+
+
+function fxShake(){}
+fxOther=function(){return cells[1].p};fxCapital=function(){return -1};fxNearUnit=function(x,y){return [x-70,y-10]};fxHouseAt=function(n){return [0,0]};
+fxRegLand=function(){return [0,1,2,3,4]};
+var TN={1:"Small",2:"Medium",3:"Big"};
+function play(cell){
+  var svg=cell._svg,g=cell._g;if(g)g.remove();g=el("g",{},svg);cell._g=g;
+  var c=cell._card,t=cell._t,x=110,y=85,n=0;
+  var an=function(e,kf,o){o.fill="both";o.delay=(o.delay||0)+(cell._dl||0);if(e.animate)e.animate(kf,o)};
+  FXT={t:t};cells[0].p=[x,y];
+  var fx={at:[0,1,2],cid:c.id,k:1};
+  try{FXKIT[c.id](g,x,y,an,fx,0);fxTierExtras(g,x,y,an,t,c.id,fx,0)}catch(e){console.log(c.id,e)}
+  FXT=null;
+}
+function build(deck){
+  var L=document.getElementById("list");L.innerHTML="";
+  CARDS.filter(function(c){return c.deck===deck}).forEach(function(c){
+    var d=document.createElement("div");d.className="card";
+    d.innerHTML="<h2></h2><div class='ph'></div><p></p><div class='row'></div>";
+    d.querySelector("h2").textContent=c.name;d.querySelector(".ph").textContent=c.phase+" phase"+(c.cond?" · plays "+c.cond:"");d.querySelector("p").textContent=c.text;
+    c.plays.forEach(function(t){
+      var cell=document.createElement("div");cell.className="cell";
+      cell.innerHTML="<b></b><div class='stage'><svg viewBox='0 0 220 170'></svg><button>Replay</button></div>";
+      cell.querySelector("b").innerHTML=TN[t]+(c.plays.length>1?" <i>"+(["1-4 spaces","5-9 spaces","10+ spaces"][t-1]&&/wildfire|scorched|firestorm|fireball|backflash|smouldering|fumes/.test(c.id)?["1-4 spaces","5-9 spaces","10+ spaces"][t-1]:"")+"</i>":"");
+      var st=cell.querySelector("svg");cell._svg=st;cell._card=c;cell._t=t;
+      cell.querySelector("button").onclick=function(){play(cell)};
+      d.querySelector(".row").appendChild(cell);
+      play(cell);setInterval(function(){play(cell)},5200);
+    });
+    L.appendChild(d);
+  });
+}
+var T=document.getElementById("tabs");
+DECKS.forEach(function(d,i){var b=document.createElement("button");b.textContent=d.name;b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";build(d.id)};T.appendChild(b);if(!i)b.click()});
+</script></body></html>

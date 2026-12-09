@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Card Effect Clips</title>
+<style>
+:root{--bg:#14110c;--panel:#1d1810;--line:#3a3022;--gold:#e8c06a;--txt:#f1e6c8;--mut:#a89c7e}
+@media (prefers-color-scheme:light){:root{--bg:#f4efe2;--panel:#fffaf0;--line:#d8cdb2;--gold:#8a6410;--txt:#2a2112;--mut:#6f6448}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,sans-serif}
+header{padding:16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+h1{margin:0 0 4px;font:700 20px Georgia,serif;color:var(--gold)}p.sub{margin:0;color:var(--mut);font-size:13px}
+.tabs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.tabs button{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:5px 14px;cursor:pointer;font:inherit}.tabs button.on{border-color:var(--gold);color:var(--gold)}
+main{padding:12px 16px 40px;max-width:1100px;margin:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.card h2{margin:0;font:700 17px Georgia,serif}.card .ph{color:var(--mut);font-size:12px}.card p{margin:4px 0 10px;color:var(--mut);font-size:13px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.cell{flex:1 1 220px;max-width:340px}
+.cell b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}.cell b i{font-style:normal;color:var(--mut);text-transform:none;letter-spacing:0}
+.stage{position:relative;background:radial-gradient(#2b2418,#120e08);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stage svg{display:block;width:100%;height:auto}.stage button{position:absolute;right:6px;bottom:6px;font-size:11px;background:#0008;color:#fff;border:1px solid #fff4;border-radius:6px;padding:2px 8px;cursor:pointer}
+</style></head><body>
+<header><h1>Card Effect Clips</h1><p class="sub">Each card loops its real map effect at the size(s) it can play. Pictures are drawn by the game's own effect code.</p><div class="tabs" id="tabs"></div></header>
+<main id="list"></main>
+<script>
+var CARDS=/*CARDS*/[],DECKS=/*DECKS*/[];
+var NS="http://www.w3.org/2000/svg";
+var G={units:[],fogOn:false},cells=[],regs=[],FXT=null;
+for(var i=0;i<5;i++)cells.push({p:[110+(i-2)*34,85+(i%2?20:-18)],reg:0,sea:false,dungeon:false});
+regs=[{cells:[0,1,2,3,4]}];
+function rnd(a,b){return a+Math.random()*(b-a)}function pk(a){return a[Math.floor(Math.random()*a.length)]}
+function reduceMo(){return false}function fogged(){return false}
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function mfx(L,tag,attrs,txt){var e=el(tag,attrs,L);if(txt)e.textContent=txt;if(tag!=="g"){e.style.transformBox="fill-box";e.style.transformOrigin="center"}return e}
+var DFX={fate:{c:["#fff","#0ff","#f0c"]},spark:{c:["#ff7a1a","#ffb02e","#fff3b0"]}};
+var smkFillId=0;
+function cardById(id){for(var i=0;i<CARDS.length;i++)if(CARDS[i].id===id)return {id:id,deck:CARDS[i].deck,text:CARDS[i].text};return null}
+var SEALIDS={lasting:[]};
+/*CODE*/
+function fxShake(){}
+fxOther=function(){return cells[1].p};fxCapital=function(){return -1};fxNearUnit=function(x,y){return [x-70,y-10]};fxHouseAt=function(n){return [0,0]};
+fxRegLand=function(){return [0,1,2,3,4]};
+var TN={1:"Small",2:"Medium",3:"Big"};
+function play(cell){
+  var svg=cell._svg,g=cell._g;if(g)g.remove();g=el("g",{},svg);cell._g=g;
+  var c=cell._card,t=cell._t,x=110,y=85,n=0;
+  var an=function(e,kf,o){o.fill="both";o.delay=(o.delay||0)+(cell._dl||0);if(e.animate)e.animate(kf,o)};
+  FXT={t:t};cells[0].p=[x,y];
+  var fx={at:[0,1,2],cid:c.id,k:1};
+  try{FXKIT[c.id](g,x,y,an,fx,0);fxTierExtras(g,x,y,an,t,c.id,fx,0)}catch(e){console.log(c.id,e)}
+  FXT=null;
+}
+function build(deck){
+  var L=document.getElementById("list");L.innerHTML="";
+  CARDS.filter(function(c){return c.deck===deck}).forEach(function(c){
+    var d=document.createElement("div");d.className="card";
+    d.innerHTML="<h2></h2><div class='ph'></div><p></p><div class='row'></div>";
+    d.querySelector("h2").textContent=c.name;d.querySelector(".ph").textContent=c.phase+" phase"+(c.cond?" · plays "+c.cond:"");d.querySelector("p").textContent=c.text;
+    c.plays.forEach(function(t){
+      var cell=document.createElement("div");cell.className="cell";
+      cell.innerHTML="<b></b><div class='stage'><svg viewBox='0 0 220 170'></svg><button>Replay</button></div>";
+      cell.querySelector("b").innerHTML=TN[t]+(c.plays.length>1?" <i>"+(["1-4 spaces","5-9 spaces","10+ spaces"][t-1]&&/wildfire|scorched|firestorm|fireball|backflash|smouldering|fumes/.test(c.id)?["1-4 spaces","5-9 spaces","10+ spaces"][t-1]:"")+"</i>":"");
+      var st=cell.querySelector("svg");cell._svg=st;cell._card=c;cell._t=t;
+      cell.querySelector("button").onclick=function(){play(cell)};
+      d.querySelector(".row").appendChild(cell);
+      play(cell);setInterval(function(){play(cell)},5200);
+    });
+    L.appendChild(d);
+  });
+}
+var T=document.getElementById("tabs");
+DECKS.forEach(function(d,i){var b=document.createElement("button");b.textContent=d.name;b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";build(d.id)};T.appendChild(b);if(!i)b.click()});
+</script></body></html>

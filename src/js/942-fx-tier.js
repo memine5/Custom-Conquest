@@ -55,15 +55,19 @@ function fxTier(cid, fx, mode) {
 }
 /* the extras every tier adds on top of the card's own picture */
 function fxTierExtras(g, x, y, anim, t, cid, fx, si) {
-  if (t < 2 || reduceMo()) return;
+  if (t < 2 || reduceMo() || cid === "spark-blaze-of-glory") return;
   var dk = (cardById(cid) || {}).deck,
     cols = (DFX[dk] || DFX.fate).c;
-  fxRing(g, x, y, 10, t === 3 ? 74 : 52, anim, 120, cols[0], t === 3 ? 4 : 3, 900);
-  if (t === 2) fxSparks(g, x, y, 6, anim, 160, 40, cols);
+  /* hand-made pictures bring their own rings and sparks; the rest get the generic extras */
+  var own = FXNOSC[cid];
+  if (!own) fxRing(g, x, y, 10, t === 3 ? 74 : 52, anim, 120, cols[0], t === 3 ? 4 : 3, 900);
+  if (t === 2 && !own) fxSparks(g, x, y, 6, anim, 160, 40, cols);
   if (t === 3) {
-    fxRing(g, x, y, 10, 104, anim, 320, cols[cols.length - 1], 2, 1200);
-    fxSparks(g, x, y, 16, anim, 200, 70, cols);
-    fxEmbers(g, x, y, 10, anim, 700, 40, 60);
+    if (!own) {
+      fxRing(g, x, y, 10, 104, anim, 320, cols[cols.length - 1], 2, 1200);
+      fxSparks(g, x, y, 16, anim, 200, 70, cols);
+      fxEmbers(g, x, y, 10, anim, 700, 40, 60);
+    }
     if (si === 0) {
       var dim = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#000", opacity: 0 });
       anim(dim, [{ opacity: 0 }, { opacity: 0.3, offset: 0.2 }, { opacity: 0.3, offset: 0.6 }, { opacity: 0 }], { duration: 1800, delay: 0 });
