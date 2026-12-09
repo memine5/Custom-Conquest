@@ -26,7 +26,7 @@ main{padding:12px 16px 40px;max-width:1100px;margin:auto}
 @media (prefers-reduced-motion:reduce){.bztok{animation:none}}
 .cell small{display:block;margin-top:4px;color:var(--mut);font-size:12px}
 </style></head><body>
-<header><h1>Card Effect Clips</h1><p class="sub">Each card loops its real map effect at the size(s) it can play. Pictures are drawn by the game's own effect code.</p><div class="tabs" id="tabs"></div><div class="ctl"><button id="sndb">Sound: off</button><label>Volume <input id="vol" type="range" min="0" max="100" value="60"></label><label>Heard as <select id="who"><option value="mine">you or an ally made it</option><option value="near">an enemy made it, on or next to your units</option><option value="far">an enemy made it, far from you</option></select></label><span style="color:var(--mut)">Press Listen on a clip to hear it with its picture each loop. Sounds never stack and enemy sounds only play when you are on or next to them.</span></div></header>
+<header><h1>Card Effect Clips</h1><p class="sub">Each card loops its real map effect at the size(s) it can play. Pictures are drawn by the game's own effect code.</p><div class="tabs" id="tabs"></div><div class="ctl"><button id="sndb">Sound: off</button><label>Volume <input id="vol" type="range" min="0" max="100" value="60"></label><label>Heard as <select id="who"><option value="mine">you or an ally made it</option><option value="near">an enemy made it, on or next to your units</option><option value="far">an enemy made it, far from you</option></select></label><span style="color:var(--mut)">Press Listen on a clip to hear it with its picture each loop. Sounds never stack and enemy sounds only play when you are on or next to them. Nothing lingers: each effect makes its one sound.</span></div></header>
 <main id="list"></main>
 <script>
 var CARDS=[{"id":"spark-ignite","deck":"spark","name":"Ignite","phase":"Move","text":"Ignite an allied space for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-hurl-torch","deck":"spark","name":"Hurl Torch","phase":"Move","text":"Ignite a space next to one of your units for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wildfire","deck":"spark","name":"Wildfire","phase":"Move","text":"Pick an ignited space. All adjacent land spaces become ignited for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-scorched-earth","deck":"spark","name":"Scorched Earth","phase":"Income","text":"Pick a region next to your spaces. Enemy units that move through a space in it pay you 1g, up to 10g in total and 10g from each player.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wall-of-fire","deck":"spark","name":"Wall of Fire","phase":"Move","text":"Pick a space next to an allied space, and a second space within two spaces of it. Create a wall of fire between them. Units that enter either space take a 1d10 attack.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-fireball","deck":"spark","name":"Fireball","phase":"Any","text":"Ignite a space for 1 turn and deal 1 hit to it and to each adjacent space.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-firestorm","deck":"spark","name":"Firestorm","phase":"Conquest","text":"Pick a region next to your spaces. All units in it, yours included, take a 1d6 attack when moving within it.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-ember-trap","deck":"spark","name":"Ember Trap","phase":"Recruit","text":"Place a hidden Trap card. When triggered, the enemy units are Frozen and the space ignites.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-rising-heat","deck":"spark","name":"Rising Heat","phase":"Draw","text":"Storm surge range is 1 space longer this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-kindle","deck":"spark","name":"Kindle","phase":"Income","text":"Gain 1g for each ignited space (max 10g) and draw 2 Event cards.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-blaze-of-glory","deck":"spark","name":"Blaze of Glory","phase":"Move","text":"Pick a Wizard. It gets +1 move and Flying, then explodes at the start of the Combat phase. It dies and deals 5 hits to its space and 2 hits to each adjacent space, split between all units there, allied units included.","plays":[3],"note":{"1":"","2":"","3":""},"cond":"when played; the explosion comes at the start of Combat"},{"id":"spark-volcanic-fumes","deck":"spark","name":"Volcanic Fumes","phase":"Recruit","text":"Place 2 hidden Trap cards. Each triggers when an adjacent space ignites. Its own space then ignites and deals its ignite damage at once.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-smouldering-ruins","deck":"spark","name":"Smouldering Ruins","phase":"Conquest","text":"Spaces you capture this turn ignite for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-backflash","deck":"spark","name":"Backflash","phase":"Conquest","text":"Deal 1 hit to each enemy space adjacent to an ignited space (once for each ignited space next to it).","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-napalm","deck":"spark","name":"Napalm","phase":"Combat","text":"Ignite the space of one of your battles for 1 turn. Deal 2 hits to its enemy units.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""}],DECKS=[{"id":"spark","name":"Spark"}];
@@ -45,8 +45,8 @@ var SEALIDS={lasting:[]};
 /* ===== Sound kit (request BQ): effect sounds made in code with WebAudio, no files =====
    Nothing here plays during a normal game yet: the clips page uses it to review the sounds deck by deck.
    Rules: sounds follow the pictures (Small short and quiet, Medium fuller, Big long and deep), sounds never stack
-   (one voice per kind at a time, one shared lingering bed per kind) and everything goes through one master gain and a soft limiter. */
-var SNDST = { ctx: null, master: null, on: false, vol: 0.6, buses: {}, voice: {}, beds: {}, cur: null, made: 0, buf: null };
+   (one voice per kind at a time) and everything goes through one master gain and a soft limiter. */
+var SNDST = { ctx: null, master: null, on: false, vol: 0.6, buses: {}, voice: {}, cur: null, made: 0, buf: null };
 var SNDREG = {};
 function sndCtx() {
   if (SNDST.ctx) return SNDST.ctx;
@@ -79,7 +79,6 @@ function sndAudio() {
 function sndSetOn(b) {
   SNDST.on = !!b;
   if (b) sndCtx();
-  else Object.keys(SNDST.beds).forEach(function (k) { sndBedStop(k, true); });
 }
 function sndSetVol(v) {
   SNDST.vol = Math.max(0, Math.min(1, v));
@@ -252,114 +251,17 @@ function sndCrackle(o) {
     sndNoise({ at: at, dur: 25 + Math.random() * 35, type: "bandpass", f0: 1800 + Math.random() * 3000, f1: 900 + Math.random() * 800, q: 2, gain: (o.gain || 0.1) * (0.5 + Math.random() * 0.8), atk: 0.002 });
   }
 }
-/* a lingering bed (fire crackle, wall roar...): one shared loop per kind, counted so two marks never make two beds */
-var SNDBED = {
-  crackle: { type: "bandpass", f: 2400, q: 0.8, gain: 0.05, base: 0.004, pop: 1 },
-  roar: { type: "lowpass", f: 420, q: 0.7, gain: 0.07 },
-  torch: { type: "bandpass", f: 2700, q: 2.2, gain: 0.06, lfo: [9, 450], low: 0.05 },
-  embers: { type: "bandpass", f: 3200, q: 1.2, gain: 0.03, base: 0.002, pop: 1 },
-  redhot: { type: "lowpass", f: 300, q: 1.5, gain: 0.06, hum: 82 }
-};
-function sndBedOn(kind) {
-  var b = SNDST.beds[kind];
-  if (b) {
-    b.n++;
-    return;
-  }
-  var c = sndAudio(),
-    d = SNDBED[kind];
-  if (!c || !d) return;
-  var s = c.createBufferSource(),
-    f = c.createBiquadFilter(),
-    g = c.createGain(),
-    t = c.currentTime;
-  s.buffer = sndNoiseBuf(c);
-  s.loop = true;
-  f.type = d.type;
-  f.frequency.value = d.f;
-  f.Q.value = d.q;
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(d.base || d.gain, t + 0.5);
-  s.connect(f);
-  f.connect(g);
-  g.connect(sndBus("bed-" + kind));
-  s.start(t);
-  var rec = { n: 1, s: s, g: g, o: null, ti: null };
-  if (d.lfo) {
-    var l = c.createOscillator(),
-      lg = c.createGain();
-    l.frequency.value = d.lfo[0];
-    lg.gain.value = d.lfo[1];
-    l.connect(lg);
-    lg.connect(f.frequency);
-    l.start(t);
-    rec.l = l;
-  }
-  if (d.low) {
-    var s2 = c.createBufferSource(),
-      f2 = c.createBiquadFilter(),
-      g2 = c.createGain();
-    s2.buffer = sndNoiseBuf(c);
-    s2.loop = true;
-    f2.type = "lowpass";
-    f2.frequency.value = 260;
-    g2.gain.value = d.low;
-    s2.connect(f2);
-    f2.connect(g2);
-    g2.connect(sndBus("bed-" + kind));
-    s2.start(t, 0.7);
-    rec.s2 = s2;
-  }
-  if (d.hum) {
-    var o = c.createOscillator(),
-      og = c.createGain();
-    o.frequency.value = d.hum;
-    og.gain.value = d.gain * 0.6;
-    o.connect(og);
-    og.connect(sndBus("bed-" + kind));
-    o.start(t);
-    rec.o = o;
-  }
-  if (d.pop)
-    rec.ti = setInterval(function () {
-      if (SNDST.on) sndNoise({ at: 0, dur: 30, type: "bandpass", f0: 2000 + Math.random() * 3000, f1: 1200, q: 2, gain: d.gain * 1.6, atk: 0.002 });
-    }, 260 + Math.random() * 200);
-  SNDST.beds[kind] = rec;
-  SNDST.made++;
-}
-function sndBedStop(kind, now) {
-  var b = SNDST.beds[kind],
-    c = SNDST.ctx;
-  if (!b) return;
-  delete SNDST.beds[kind];
-  if (b.ti) clearInterval(b.ti);
-  try {
-    var t = c.currentTime + (now ? 0.02 : 0.8);
-    b.g.gain.cancelScheduledValues(c.currentTime);
-    b.g.gain.setValueAtTime(Math.max(0.0001, b.g.gain.value), c.currentTime);
-    b.g.gain.exponentialRampToValueAtTime(0.0001, t);
-    b.s.stop(t + 0.05);
-    if (b.o) b.o.stop(t + 0.05);
-    if (b.l) b.l.stop(t + 0.05);
-    if (b.s2) b.s2.stop(t + 0.05);
-  } catch (e) {}
-}
-function sndBedOff(kind) {
-  var b = SNDST.beds[kind];
-  if (!b) return;
-  if (--b.n <= 0) sndBedStop(kind, false);
-}
 /* who hears an effect: "mine" (you or an ally made it), "near" (an enemy effect on or next to your units or spaces) or "far" (an enemy effect elsewhere: silent, one-off and lingering alike) */
 function sndHears(who) {
   return who === "mine" || who === "near";
 }
-/* plays a card's sound. o = {n: spaces, at: ms offset, who}. returns the lingering bed to start ({at, kind}) or null. */
+/* plays a card's sound. o = {n: spaces, at: ms offset, who}. returns nothing: effects make their one-off sound only, nothing lingers. */
 function sndCardPlay(cid, t, o) {
   o = o || {};
   var r = SNDREG[cid];
   if (!r || !sndHears(o.who || "mine")) return null;
   r.one(t || 2, o.n || 1, o.at || 0);
-  return r.lin ? { at: (o.at || 0) + r.lin.at, kind: r.lin.kind } : null;
+  return null;
 }
 function sndSz(t, a, b, c) {
   return [a, b, c][(t || 2) - 1];
@@ -367,7 +269,7 @@ function sndSz(t, a, b, c) {
 
 
 /* ===== Spark sounds (request BQ): one recipe per card, read the size t (1 Small, 2 Medium, 3 Big) and n (spaces) =====
-   one(t, n, B): B = ms offset of the effect. lin = the lingering bed that stays while the marks stay on the map. */
+   one(t, n, B): B = ms offset of the effect. */
 (function () {
   var R = SNDREG;
   function flame(B, at, dur, g) {
@@ -402,8 +304,7 @@ function sndSz(t, a, b, c) {
       boom(B, 60, sndSz(t, 260, 380, 520), sndSz(t, 0.22, 0.3, 0.4), 95);
       flame(B, 120, sndSz(t, 900, 1300, 1800), sndSz(t, 0.1, 0.13, 0.17));
       crack(B, 300, sndSz(t, 700, 1000, 1500), sndSz(t, 5, 9, 16), 0.12);
-    },
-    lin: { at: 900, kind: "crackle" }
+    }
   };
   R["spark-hurl-torch"] = {
     one: function (t, n, B) {
@@ -411,8 +312,7 @@ function sndSz(t, a, b, c) {
       boom(B, 850, sndSz(t, 240, 360, 500), sndSz(t, 0.22, 0.3, 0.4), 105);
       flame(B, 880, sndSz(t, 900, 1300, 1700), sndSz(t, 0.1, 0.13, 0.16));
       crack(B, 1000, 1200, sndSz(t, 5, 9, 14), 0.12);
-    },
-    lin: { at: 1300, kind: "crackle" }
+    }
   };
   R["spark-wildfire"] = {
     one: function (t, n, B) {
@@ -420,8 +320,7 @@ function sndSz(t, a, b, c) {
       whoosh(B, 50, sndSz(t, 1500, 1900, 2400), 400, 1800, 0.13);
       flame(B, 150, sndSz(t, 1500, 2000, 2600), 0.14);
       crack(B, 300, sndSz(t, 1200, 1600, 2200), sndSz(t, 8, 14, 22), 0.12);
-    },
-    lin: { at: 1000, kind: "crackle" }
+    }
   };
   R["spark-scorched-earth"] = {
     one: function (t, n, B) {
@@ -437,8 +336,7 @@ function sndSz(t, a, b, c) {
           });
         })(300 + i * (d / 9));
       crack(B, 800, d - 600, sndSz(t, 6, 10, 16), 0.1);
-    },
-    lin: { at: 2600, kind: "embers" }
+    }
   };
   R["spark-wall-of-fire"] = {
     one: function (t, n, B) {
@@ -446,8 +344,7 @@ function sndSz(t, a, b, c) {
       whoosh(B, 0, sndSz(t, 1200, 1600, 2200), 300, 2000, 0.15);
       flame(B, 200, sndSz(t, 1200, 1800, 2400), 0.15);
       crack(B, 500, 1200, sndSz(t, 6, 10, 14), 0.1);
-    },
-    lin: { at: 1100, kind: "torch" }
+    }
   };
   R["spark-fireball"] = {
     one: function (t, n, B) {
@@ -461,8 +358,7 @@ function sndSz(t, a, b, c) {
         sndNoise({ at: B + 1150, dur: d, type: "lowpass", f0: 3000, f1: 300, q: 0.7, gain: 0.2, atk: 0.01 });
       });
       crack(B, 1400, 1500, sndSz(t, 6, 12, 20), 0.12);
-    },
-    lin: { at: 1700, kind: "crackle" }
+    }
   };
   R["spark-firestorm"] = {
     one: function (t, n, B) {
@@ -470,8 +366,7 @@ function sndSz(t, a, b, c) {
       whoosh(B, 0, d, 300, 1500, 0.15);
       flame(B, 100, d, 0.12);
       crack(B, 200, d, sndSz(t, 14, 20, 24), 0.12);
-    },
-    lin: { at: 1700, kind: "crackle" }
+    }
   };
   R["spark-ember-trap"] = {
     one: function (t, n, B) {
@@ -481,8 +376,7 @@ function sndSz(t, a, b, c) {
       boom(B, 40, sndSz(t, 260, 360, 480), sndSz(t, 0.22, 0.3, 0.4), 100);
       flame(B, 100, sndSz(t, 900, 1300, 1700), 0.11);
       crack(B, 250, 900, sndSz(t, 5, 8, 12), 0.12);
-    },
-    lin: { at: 700, kind: "crackle" }
+    }
   };
   R["spark-rising-heat"] = {
     one: function (t, n, B) {
@@ -516,8 +410,7 @@ function sndSz(t, a, b, c) {
       });
       boom(B, 900, sndSz(t, 260, 360, 480), sndSz(t, 0.22, 0.3, 0.4), 100);
       flame(B, 950, 1200, 0.1);
-    },
-    lin: { at: 900, kind: "crackle" }
+    }
   };
   R["spark-smouldering-ruins"] = {
     one: function (t, n, B) {
@@ -529,8 +422,7 @@ function sndSz(t, a, b, c) {
         sndNoise({ at: B + 100, dur: d, type: "bandpass", f0: 1800, f1: 1100, q: 0.8, gain: 0.05, atk: 0.4 });
       });
       crack(B, 600, d - 500, sndSz(t, 5, 8, 12), 0.09);
-    },
-    lin: { at: 1200, kind: "embers" }
+    }
   };
   R["spark-backflash"] = {
     one: function (t, n, B) {
@@ -552,8 +444,7 @@ function sndSz(t, a, b, c) {
       boom(B, 1500, 400, 0.33, 120);
       flame(B, 1000, 2400, 0.13);
       crack(B, 1400, 1800, 14, 0.12);
-    },
-    lin: { at: 2000, kind: "crackle" }
+    }
   };
   /* Blaze of Glory: ignition when played, red-hot hum while it waits, then (at Combat start) the star build-up and the BOOM */
   R["spark-blaze-of-glory"] = {
@@ -565,8 +456,7 @@ function sndSz(t, a, b, c) {
       whoosh(B, 80, 900, 400, 1800, 0.12);
       flame(B, 200, 1500, 0.12);
       crack(B, 400, 1500, 10, 0.12);
-    },
-    lin: { at: 600, kind: "redhot" }
+    }
   };
   R["spark-blaze-of-glory#boom"] = {
     one: function (t, n, B) {
@@ -1733,7 +1623,7 @@ var FULL={
  }}
 };
 function mark(S,idx){idx.forEach(function(q){if(cells[q]){var g=el("g",{},S.m);sparkMark(g,cells[q].p[0],cells[q].p[1])}})}
-function cellSilence(cell){(cell._beds||[]).forEach(sndBedOff);cell._beds=[]}
+function cellSilence(cell){}
 function play(cell){
   (cell._tm||[]).forEach(clearTimeout);cell._tm=[];
   var svg=cell._svg;while(svg.firstChild)svg.removeChild(svg.firstChild);
@@ -1751,8 +1641,7 @@ function play(cell){
   FXT=null;
   var dur=(FULL[c.id]||{dur:4000}).dur;
   if(HEAR===cell&&SNDST.on){
-    var L=sndCardPlay(c.id,t,{n:[2,6,12][t-1],who:SNDVIEW});
-    if(L){cell._tm.push(setTimeout(function(){sndBedOn(L.kind);cell._beds.push(L.kind)},L.at));cell._tm.push(setTimeout(function(){cellSilence(cell)},dur))}
+    sndCardPlay(c.id,t,{n:[2,6,12][t-1],who:SNDVIEW});
     if(c.id==='spark-blaze-of-glory'&&SNDVIEW!=='far')cell._tm.push(setTimeout(function(){sndCardPlay('spark-blaze-of-glory#boom',t,{who:SNDVIEW})},5200));
   }
   cell._tm.push(setTimeout(function(){play(cell)},dur+1200));
@@ -1771,13 +1660,12 @@ function build(deck){
       cell.querySelector("button").onclick=function(){play(cell)};
       cell.querySelector(".lis").onclick=function(){setSound(true);if(HEAR){HEAR.classList.remove('hear');cellSilence(HEAR)}HEAR=cell;cell.classList.add('hear');play(cell)};
       d.querySelector(".row").appendChild(cell);
-      var nt=document.createElement('small');nt.textContent=(FULL[c.id]||{}).note||'';cell.appendChild(nt);var lg=SNDREG[c.id]&&SNDREG[c.id].lin;if(lg){var ls=document.createElement('small');ls.className='lg';ls.textContent='Sound that lingers: '+LNAME[lg.kind]+' (starts about '+(lg.at/1000).toFixed(1)+' s in, only for you, allies, and enemies on or next to it).';cell.appendChild(ls)}
+      var nt=document.createElement('small');nt.textContent=(FULL[c.id]||{}).note||'';cell.appendChild(nt);
       play(cell);
     });
     L.appendChild(d);
   });
 }
-var LNAME={crackle:'a quiet fire crackle while it burns',torch:'a steady blowtorch flame hiss while the wall burns',embers:'faint ember pops while it smoulders',redhot:'a red-hot hum and crackle until Combat starts'};
 function setSound(b){sndSetOn(b);document.getElementById('sndb').textContent='Sound: '+(b?'on':'off');document.getElementById('sndb').className=b?'on':''}
 document.getElementById('sndb').onclick=function(){setSound(!SNDST.on);if(!SNDST.on&&HEAR){HEAR.classList.remove('hear');cellSilence(HEAR);HEAR=null}};
 document.getElementById('vol').oninput=function(){sndSetVol(this.value/100)};

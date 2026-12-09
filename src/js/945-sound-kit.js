@@ -1,8 +1,8 @@
 /* ===== Sound kit (request BQ): effect sounds made in code with WebAudio, no files =====
    Nothing here plays during a normal game yet: the clips page uses it to review the sounds deck by deck.
    Rules: sounds follow the pictures (Small short and quiet, Medium fuller, Big long and deep), sounds never stack
-   (one voice per kind at a time, one shared lingering bed per kind) and everything goes through one master gain and a soft limiter. */
-var SNDST = { ctx: null, master: null, on: false, vol: 0.6, buses: {}, voice: {}, beds: {}, cur: null, made: 0, buf: null };
+   (one voice per kind at a time) and everything goes through one master gain and a soft limiter. */
+var SNDST = { ctx: null, master: null, on: false, vol: 0.6, buses: {}, voice: {}, cur: null, made: 0, buf: null };
 var SNDREG = {};
 function sndCtx() {
   if (SNDST.ctx) return SNDST.ctx;
@@ -35,7 +35,6 @@ function sndAudio() {
 function sndSetOn(b) {
   SNDST.on = !!b;
   if (b) sndCtx();
-  else Object.keys(SNDST.beds).forEach(function (k) { sndBedStop(k, true); });
 }
 function sndSetVol(v) {
   SNDST.vol = Math.max(0, Math.min(1, v));
@@ -208,116 +207,19 @@ function sndCrackle(o) {
     sndNoise({ at: at, dur: 25 + Math.random() * 35, type: "bandpass", f0: 1800 + Math.random() * 3000, f1: 900 + Math.random() * 800, q: 2, gain: (o.gain || 0.1) * (0.5 + Math.random() * 0.8), atk: 0.002 });
   }
 }
-/* a lingering bed (fire crackle, wall roar...): one shared loop per kind, counted so two marks never make two beds */
-var SNDBED = {
-  crackle: { type: "bandpass", f: 2400, q: 0.8, gain: 0.05, base: 0.004, pop: 1 },
-  roar: { type: "lowpass", f: 420, q: 0.7, gain: 0.07 },
-  torch: { type: "bandpass", f: 2700, q: 2.2, gain: 0.06, lfo: [9, 450], low: 0.05 },
-  embers: { type: "bandpass", f: 3200, q: 1.2, gain: 0.03, base: 0.002, pop: 1 },
-  redhot: { type: "lowpass", f: 300, q: 1.5, gain: 0.06, hum: 82 }
-};
-function sndBedOn(kind) {
-  var b = SNDST.beds[kind];
-  if (b) {
-    b.n++;
-    return;
-  }
-  var c = sndAudio(),
-    d = SNDBED[kind];
-  if (!c || !d) return;
-  var s = c.createBufferSource(),
-    f = c.createBiquadFilter(),
-    g = c.createGain(),
-    t = c.currentTime;
-  s.buffer = sndNoiseBuf(c);
-  s.loop = true;
-  f.type = d.type;
-  f.frequency.value = d.f;
-  f.Q.value = d.q;
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(d.base || d.gain, t + 0.5);
-  s.connect(f);
-  f.connect(g);
-  g.connect(sndBus("bed-" + kind));
-  s.start(t);
-  var rec = { n: 1, s: s, g: g, o: null, ti: null };
-  if (d.lfo) {
-    var l = c.createOscillator(),
-      lg = c.createGain();
-    l.frequency.value = d.lfo[0];
-    lg.gain.value = d.lfo[1];
-    l.connect(lg);
-    lg.connect(f.frequency);
-    l.start(t);
-    rec.l = l;
-  }
-  if (d.low) {
-    var s2 = c.createBufferSource(),
-      f2 = c.createBiquadFilter(),
-      g2 = c.createGain();
-    s2.buffer = sndNoiseBuf(c);
-    s2.loop = true;
-    f2.type = "lowpass";
-    f2.frequency.value = 260;
-    g2.gain.value = d.low;
-    s2.connect(f2);
-    f2.connect(g2);
-    g2.connect(sndBus("bed-" + kind));
-    s2.start(t, 0.7);
-    rec.s2 = s2;
-  }
-  if (d.hum) {
-    var o = c.createOscillator(),
-      og = c.createGain();
-    o.frequency.value = d.hum;
-    og.gain.value = d.gain * 0.6;
-    o.connect(og);
-    og.connect(sndBus("bed-" + kind));
-    o.start(t);
-    rec.o = o;
-  }
-  if (d.pop)
-    rec.ti = setInterval(function () {
-      if (SNDST.on) sndNoise({ at: 0, dur: 30, type: "bandpass", f0: 2000 + Math.random() * 3000, f1: 1200, q: 2, gain: d.gain * 1.6, atk: 0.002 });
-    }, 260 + Math.random() * 200);
-  SNDST.beds[kind] = rec;
-  SNDST.made++;
-}
-function sndBedStop(kind, now) {
-  var b = SNDST.beds[kind],
-    c = SNDST.ctx;
-  if (!b) return;
-  delete SNDST.beds[kind];
-  if (b.ti) clearInterval(b.ti);
-  try {
-    var t = c.currentTime + (now ? 0.02 : 0.8);
-    b.g.gain.cancelScheduledValues(c.currentTime);
-    b.g.gain.setValueAtTime(Math.max(0.0001, b.g.gain.value), c.currentTime);
-    b.g.gain.exponentialRampToValueAtTime(0.0001, t);
-    b.s.stop(t + 0.05);
-    if (b.o) b.o.stop(t + 0.05);
-    if (b.l) b.l.stop(t + 0.05);
-    if (b.s2) b.s2.stop(t + 0.05);
-  } catch (e) {}
-}
-function sndBedOff(kind) {
-  var b = SNDST.beds[kind];
-  if (!b) return;
-  if (--b.n <= 0) sndBedStop(kind, false);
-}
 /* who hears an effect: "mine" (you or an ally made it), "near" (an enemy effect on or next to your units or spaces) or "far" (an enemy effect elsewhere: silent, one-off and lingering alike) */
 function sndHears(who) {
   return who === "mine" || who === "near";
 }
-/* plays a card's sound. o = {n: spaces, at: ms offset, who}. returns the lingering bed to start ({at, kind}) or null. */
+/* plays a card's sound. o = {n: spaces, at: ms offset, who}. returns nothing: effects make their one-off sound only, nothing lingers. */
 function sndCardPlay(cid, t, o) {
   o = o || {};
   var r = SNDREG[cid];
   if (!r || !sndHears(o.who || "mine")) return null;
   r.one(t || 2, o.n || 1, o.at || 0);
-  return r.lin ? { at: (o.at || 0) + r.lin.at, kind: r.lin.kind } : null;
+  return null;
 }
 function sndSz(t, a, b, c) {
   return [a, b, c][(t || 2) - 1];
 }
-window.RealmSound = { st: SNDST, reg: SNDREG, play: sndCardPlay, ctx: sndCtx, setOn: sndSetOn, setVol: sndSetVol, bedOn: sndBedOn, bedOff: sndBedOff, hears: sndHears, voice: sndPlay };
+window.RealmSound = { st: SNDST, reg: SNDREG, play: sndCardPlay, ctx: sndCtx, setOn: sndSetOn, setVol: sndSetVol, hears: sndHears, voice: sndPlay };

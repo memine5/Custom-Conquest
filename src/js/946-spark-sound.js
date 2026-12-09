@@ -1,5 +1,5 @@
 /* ===== Spark sounds (request BQ): one recipe per card, read the size t (1 Small, 2 Medium, 3 Big) and n (spaces) =====
-   one(t, n, B): B = ms offset of the effect. lin = the lingering bed that stays while the marks stay on the map. */
+   one(t, n, B): B = ms offset of the effect. */
 (function () {
   var R = SNDREG;
   function flame(B, at, dur, g) {
@@ -34,8 +34,7 @@
       boom(B, 60, sndSz(t, 260, 380, 520), sndSz(t, 0.22, 0.3, 0.4), 95);
       flame(B, 120, sndSz(t, 900, 1300, 1800), sndSz(t, 0.1, 0.13, 0.17));
       crack(B, 300, sndSz(t, 700, 1000, 1500), sndSz(t, 5, 9, 16), 0.12);
-    },
-    lin: { at: 900, kind: "crackle" }
+    }
   };
   R["spark-hurl-torch"] = {
     one: function (t, n, B) {
@@ -43,8 +42,7 @@
       boom(B, 850, sndSz(t, 240, 360, 500), sndSz(t, 0.22, 0.3, 0.4), 105);
       flame(B, 880, sndSz(t, 900, 1300, 1700), sndSz(t, 0.1, 0.13, 0.16));
       crack(B, 1000, 1200, sndSz(t, 5, 9, 14), 0.12);
-    },
-    lin: { at: 1300, kind: "crackle" }
+    }
   };
   R["spark-wildfire"] = {
     one: function (t, n, B) {
@@ -52,8 +50,7 @@
       whoosh(B, 50, sndSz(t, 1500, 1900, 2400), 400, 1800, 0.13);
       flame(B, 150, sndSz(t, 1500, 2000, 2600), 0.14);
       crack(B, 300, sndSz(t, 1200, 1600, 2200), sndSz(t, 8, 14, 22), 0.12);
-    },
-    lin: { at: 1000, kind: "crackle" }
+    }
   };
   R["spark-scorched-earth"] = {
     one: function (t, n, B) {
@@ -69,8 +66,7 @@
           });
         })(300 + i * (d / 9));
       crack(B, 800, d - 600, sndSz(t, 6, 10, 16), 0.1);
-    },
-    lin: { at: 2600, kind: "embers" }
+    }
   };
   R["spark-wall-of-fire"] = {
     one: function (t, n, B) {
@@ -78,8 +74,7 @@
       whoosh(B, 0, sndSz(t, 1200, 1600, 2200), 300, 2000, 0.15);
       flame(B, 200, sndSz(t, 1200, 1800, 2400), 0.15);
       crack(B, 500, 1200, sndSz(t, 6, 10, 14), 0.1);
-    },
-    lin: { at: 1100, kind: "torch" }
+    }
   };
   R["spark-fireball"] = {
     one: function (t, n, B) {
@@ -93,8 +88,7 @@
         sndNoise({ at: B + 1150, dur: d, type: "lowpass", f0: 3000, f1: 300, q: 0.7, gain: 0.2, atk: 0.01 });
       });
       crack(B, 1400, 1500, sndSz(t, 6, 12, 20), 0.12);
-    },
-    lin: { at: 1700, kind: "crackle" }
+    }
   };
   R["spark-firestorm"] = {
     one: function (t, n, B) {
@@ -102,8 +96,7 @@
       whoosh(B, 0, d, 300, 1500, 0.15);
       flame(B, 100, d, 0.12);
       crack(B, 200, d, sndSz(t, 14, 20, 24), 0.12);
-    },
-    lin: { at: 1700, kind: "crackle" }
+    }
   };
   R["spark-ember-trap"] = {
     one: function (t, n, B) {
@@ -113,8 +106,7 @@
       boom(B, 40, sndSz(t, 260, 360, 480), sndSz(t, 0.22, 0.3, 0.4), 100);
       flame(B, 100, sndSz(t, 900, 1300, 1700), 0.11);
       crack(B, 250, 900, sndSz(t, 5, 8, 12), 0.12);
-    },
-    lin: { at: 700, kind: "crackle" }
+    }
   };
   R["spark-rising-heat"] = {
     one: function (t, n, B) {
@@ -148,8 +140,7 @@
       });
       boom(B, 900, sndSz(t, 260, 360, 480), sndSz(t, 0.22, 0.3, 0.4), 100);
       flame(B, 950, 1200, 0.1);
-    },
-    lin: { at: 900, kind: "crackle" }
+    }
   };
   R["spark-smouldering-ruins"] = {
     one: function (t, n, B) {
@@ -161,8 +152,7 @@
         sndNoise({ at: B + 100, dur: d, type: "bandpass", f0: 1800, f1: 1100, q: 0.8, gain: 0.05, atk: 0.4 });
       });
       crack(B, 600, d - 500, sndSz(t, 5, 8, 12), 0.09);
-    },
-    lin: { at: 1200, kind: "embers" }
+    }
   };
   R["spark-backflash"] = {
     one: function (t, n, B) {
@@ -184,8 +174,7 @@
       boom(B, 1500, 400, 0.33, 120);
       flame(B, 1000, 2400, 0.13);
       crack(B, 1400, 1800, 14, 0.12);
-    },
-    lin: { at: 2000, kind: "crackle" }
+    }
   };
   /* Blaze of Glory: ignition when played, red-hot hum while it waits, then (at Combat start) the star build-up and the BOOM */
   R["spark-blaze-of-glory"] = {
@@ -197,8 +186,7 @@
       whoosh(B, 80, 900, 400, 1800, 0.12);
       flame(B, 200, 1500, 0.12);
       crack(B, 400, 1500, 10, 0.12);
-    },
-    lin: { at: 600, kind: "redhot" }
+    }
   };
   R["spark-blaze-of-glory#boom"] = {
     one: function (t, n, B) {
