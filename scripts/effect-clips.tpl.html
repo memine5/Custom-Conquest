@@ -15,6 +15,8 @@ main{padding:12px 16px 40px;max-width:1100px;margin:auto}
 .ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px}.ctl button,.ctl select{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:4px 12px;font:inherit;cursor:pointer}.ctl button.on{border-color:var(--gold);color:var(--gold)}.ctl input{width:110px}.stage button.lis{right:auto;left:6px}.cell.hear .stage{outline:2px solid var(--gold)}.lg{color:var(--gold)}
 .stage svg{display:block;width:100%;height:auto}.stage button{position:absolute;right:6px;bottom:6px;font-size:11px;background:#0008;color:#fff;border:1px solid #fff4;border-radius:6px;padding:2px 8px;cursor:pointer}
 /*CSS*/
+/*DDCSS*/
+.dstage{position:relative;width:300px;height:250px;max-width:100%;background:radial-gradient(#2b2418,#120e08);border:1px solid var(--line);border-radius:10px;overflow:hidden}.dstage .dfxroot{position:absolute;inset:0;pointer-events:none}.dstage .hcard{position:absolute;left:75px;top:38px;width:150px;margin:0;font-size:11px;--me:#c9a24a}.dbtns{display:flex;gap:8px;margin-top:6px}.dbtns button{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:3px 12px;font:inherit;font-size:12px;cursor:pointer}.cell.hear .dbtns .lis{border-color:var(--gold);color:var(--gold)}
 .cell small{display:block;margin-top:4px;color:var(--mut);font-size:12px}
 </style></head><body>
 <header><h1>Card Effect Clips</h1><p class="sub">Each card loops its real map effect at the size(s) it can play. Pictures are drawn by the game's own effect code.</p><div class="tabs" id="tabs"></div><div class="ctl"><button id="sndb">Sound: off</button><label>Volume <input id="vol" type="range" min="0" max="100" value="60"></label><span style="color:var(--mut)">Press Listen on a clip to hear it with its picture each loop. Sounds never stack and every player hears every effect. Nothing lingers. Secret cards and hidden trap placements are only heard by their owner.</span></div></header>
@@ -34,6 +36,8 @@ var smkFillId=0;
 function cardById(id){for(var i=0;i<CARDS.length;i++)if(CARDS[i].id===id)return {id:id,deck:CARDS[i].deck,text:CARDS[i].text};return null}
 var SEALIDS={lasting:[]};var W=220,H=170;
 /*CODE*/
+var SAMPLE=/*SAMPLE*/{};var DCUR=null,DCK=null,POL={el:{}},D0=null;function fxRoot(){return DCUR.fxr}function lpos(){return null}function dfxFind(){return null}
+/*DDCODE*/
 var HEAR=null;
 function fxShake(){}
 var CURL=null;var render=function(){};function sP(n){n=+n;return cells[n]?cells[n].p:(isNaN(n)?cells[1].p:null)}function sHome(){return cells[0].p}function homeIdx(){return 0}function stCasCells(){return [0,1,2]}function ctrFx(cx,cy,fn){fn(CURL)}function counterFx(){}function deckById(){return null}function slWallNs(){return [1]}function slEdge(a,b){return [[cells[a].p,cells[b].p]]}function slDomes(){return []}
@@ -162,8 +166,44 @@ function play(cell){
   }
   cell._tm.push(setTimeout(function(){play(cell)},dur+1200));
 }
+
+function sampleCard(dk,st){
+  var S=SAMPLE[dk],c=document.createElement('div');c.className='hcard';c.dataset.deck=dk;c.style.setProperty('--dc',S.color);
+  var b=document.createElement('b');b.textContent=S.name;c.appendChild(b);
+  var h=document.createElement('span');h.className='hph';h.textContent=S.phase+' phase · '+S.deck;c.appendChild(h);
+  var t=document.createElement('span');t.className='ht';t.textContent=S.text.length>105?S.text.slice(0,102)+'...':S.text;c.appendChild(t);
+  var r=document.createElement('div');r.className='hb';['Play','Discard'].forEach(function(x){var q=document.createElement('button');q.textContent=x;r.appendChild(q)});c.appendChild(r);
+  st.appendChild(c);
+  var proto=Object.getPrototypeOf(c).getBoundingClientRect;
+  c.getBoundingClientRect=function(){var a=proto.call(c),o=st.getBoundingClientRect();return {left:a.left-o.left,top:a.top-o.top,width:a.width,height:a.height,right:a.right-o.left,bottom:a.bottom-o.top,x:a.left-o.left,y:a.top-o.top}};
+  return c;
+}
+function dclip(box){
+  if(!box.isConnected)return;
+  (box._tm||[]).forEach(clearTimeout);box._tm=[];
+  var st=box.querySelector('.dstage');st.innerHTML='';var fxr=document.createElement('div');fxr.className='dfxroot';st.appendChild(fxr);
+  var dk=box._dk,kind=box._kind,card=sampleCard(dk,st),dur;DCUR={fxr:fxr};
+  var snd=function(){if(HEAR===box&&SNDST.on)sndDeckPlay(dk,kind)};
+  try{
+    if(kind==='draw'){drawCardAnim(card,dk,0,0,true);snd();dur=DRAWDUR[dk]+900}
+    else{box._tm.push(setTimeout(function(){try{DCUR={fxr:fxr};var sn=dcSnap(card);card.style.visibility='hidden';dcPlay(sn);snd()}catch(e){console.log('discard',dk,e)}},600));dur=2800}
+  }catch(e){console.log(kind,dk,e)}
+  box._tm.push(setTimeout(function(){dclip(box)},dur+1200));
+}
+function deckClips(deck,L){
+  var d=document.createElement('div');d.className='card';d.innerHTML="<h2>Draw and discard</h2><div class='ph'>When a card of this deck arrives in the hand and when it is discarded</div><p>The game's own animation code, run on a sample card.</p><div class='row'></div>";
+  [['draw','Draw','A short rising sound as the card arrives.'],['disc','Discard','A short falling sound as the card leaves.']].forEach(function(a){
+    var cell=document.createElement('div');cell.className='cell';cell.style.maxWidth='320px';
+    cell.innerHTML="<b></b><div class='dstage'></div><div class='dbtns'><button class='rep'>Replay</button><button class='lis'>Listen</button></div><small></small>";
+    cell.querySelector('b').textContent=a[1];cell.querySelector('small').textContent=a[2];cell._dk=deck;cell._kind=a[0];
+    cell.querySelector('.rep').onclick=function(){dclip(cell)};
+    cell.querySelector('.lis').onclick=function(){setSound(true);if(HEAR){HEAR.classList.remove('hear')}HEAR=cell;cell.classList.add('hear');dclip(cell)};
+    d.querySelector('.row').appendChild(cell);
+  });
+  L.appendChild(d);[].forEach.call(d.querySelectorAll('.cell'),dclip);
+}
 function build(deck){
-  var L=document.getElementById("list");L.innerHTML="";
+  var L=document.getElementById("list");L.innerHTML="";if(SAMPLE[deck])deckClips(deck,L);
   CARDS.filter(function(c){return c.deck===deck}).forEach(function(c){
     var d=document.createElement("div");d.className="card";
     d.innerHTML="<h2></h2><div class='ph'></div><p></p><div class='row'></div>";

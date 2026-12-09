@@ -143,5 +143,6 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `951-stone-polish.js` | 273 | Stone effects, reworked per size (request BT) | stoneSpecial |
 | `952-stone-sound.js` | 187 | Stone sounds (request BT): heavy and gritty. Deep thuds, grinding blocks, chips of stone, dust hiss, hammer clanks. one(t, n, B): t |  |
 | `953-nature-polish.js` | 214 | Nature effects, reworked per size (request BU): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
-| `954-nature-sound.js` | 140 | Nature sounds (request BU): soft and leafy. Rustling leaves, creaking vines, soft earthy thumps, gentle wind and water, and short subtle creature noises (a quick buzz, a low growl, a twig snap) that are never louder than the other sounds. one(t, n, B): t |  |
+| `954-nature-sound.js` | 148 | Nature sounds (request BU): soft and leafy. Rustling leaves, creaking vines, soft earthy thumps, gentle wind and water, and short subtle creature noises (a quick buzz, a low growl, a twig snap) that are never louder than the other sounds. one(t, n, B): t |  |
+| `955-deck-sound.js` | 86 | Draw and discard sounds per deck (request BV) |  |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

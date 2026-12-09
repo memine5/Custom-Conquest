@@ -29,6 +29,118 @@ main{padding:12px 16px 40px;max-width:1100px;margin:auto}
 .sl-eye{transform-box:fill-box;transform-origin:50% 50%;animation:sleye 3.4s ease-in-out infinite}
 .sl-tip{transform-box:fill-box;transform-origin:50% 100%;animation:sltip 2.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.sl-snow{animation:none;opacity:.6}.sl-eye,.sl-tip{animation:none}}
+.hcard.playing{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.hcard{flex:none;width:190px;border:1px solid var(--line);background:#120f08;padding:6px 8px;display:flex;flex-direction:column;gap:3px;font-size:.82rem}
+.hcard b{color:var(--gold);font-weight:600;line-height:1.15}
+.hcard .hph{font-size:.7rem;color:var(--muted)}
+.hcard .ht{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:#cfc3a3;font-size:.76rem;line-height:1.25;flex:1}
+.hcard .hb{display:flex;gap:4px;margin-top:2px}
+.hcard .hb button{flex:1;min-height:28px;padding:2px 6px;font-size:.78rem}
+.hcard button:disabled{opacity:.35;cursor:not-allowed}
+.hcard.tre{border-color:#6b5a2a;background:#17120a}
+.hcard.trp{border-style:dashed}
+.hcard{transition:transform .16s ease,box-shadow .16s ease,border-color .16s}
+.hcard:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(0,0,0,.45);border-color:var(--gold-dim)}
+.hcard.hdragable{cursor:grab}
+.hcard.hdragable button{cursor:pointer}
+.hcard.hsrc{opacity:.3;transform:none!important}
+.hcard{border-color:color-mix(in srgb,var(--me) 55%,#2a2216);background:linear-gradient(180deg,color-mix(in srgb,var(--me) 24%,#120f08) 0%,color-mix(in srgb,var(--me) 7%,#0d0a05) 100%);box-shadow:inset 0 3px 0 var(--me)}
+.hcard b{color:color-mix(in srgb,var(--me) 40%,#ffe6a8)}
+.hcard .hph{color:color-mix(in srgb,var(--me) 30%,#a89c80)}
+.hcard:hover{border-color:var(--me);box-shadow:inset 0 3px 0 var(--me),0 8px 18px rgba(0,0,0,.45),0 0 14px color-mix(in srgb,var(--me) 30%,transparent)}
+.hcard button{border-color:color-mix(in srgb,var(--me) 40%,#3a2f1c);background:color-mix(in srgb,var(--me) 12%,#120f08)}
+.hcard button:not(:disabled):hover{border-color:var(--me)}
+.hcard.tre{border-color:color-mix(in srgb,var(--me) 35%,#6b5a2a);background:linear-gradient(180deg,color-mix(in srgb,var(--me) 14%,#17120a),#120e07);box-shadow:inset 0 3px 0 color-mix(in srgb,var(--me) 60%,#c9a24a)}
+.hcard.trp{border-style:dashed}
+/* card outlines: deck colour for events, gold for treasure */
+.hcard{border:2px solid var(--dc,color-mix(in srgb,var(--me) 55%,#2a2216))}
+.hcard.trp{border-style:dashed}
+.hcard:hover{border-color:var(--dc,var(--me));box-shadow:inset 0 3px 0 var(--me),0 8px 18px rgba(0,0,0,.45),0 0 14px color-mix(in srgb,var(--dc,var(--me)) 45%,transparent)}
+.hcard.tre{--dc:#f0c040;border-color:#f0c040;box-shadow:inset 0 3px 0 var(--me),inset 0 0 0 1px rgba(255,236,170,.35),0 0 10px rgba(240,192,64,.22)}
+.hcard.tre:hover{border-color:#ffd35a;box-shadow:inset 0 3px 0 var(--me),inset 0 0 0 1px rgba(255,236,170,.5),0 8px 18px rgba(0,0,0,.45),0 0 16px rgba(240,192,64,.45)}
+/* top bar follows the card outline; shiny treasure */
+.hcard{position:relative;box-shadow:inset 0 4px 0 var(--dc,var(--me))}
+.hcard:hover{box-shadow:inset 0 4px 0 var(--dc,var(--me)),0 8px 18px rgba(0,0,0,.45),0 0 14px color-mix(in srgb,var(--dc,var(--me)) 45%,transparent)}
+.hcard.tre{overflow:hidden;background:linear-gradient(135deg,#4a3610 0%,#21180a 38%,#3b2b0d 62%,#1a1308 100%);box-shadow:inset 0 4px 0 #ffd35a,inset 0 0 0 1px rgba(255,236,170,.45),inset 0 0 18px rgba(255,200,80,.18),0 0 12px rgba(240,192,64,.35)}
+.hcard.tre b{padding-right:16px;color:#ffe08a;text-shadow:0 0 8px rgba(255,210,100,.55)}
+.hcard.tre .hph{color:#d9b85e}
+.hcard.tre:hover{box-shadow:inset 0 4px 0 #ffe27a,inset 0 0 0 1px rgba(255,236,170,.6),inset 0 0 22px rgba(255,200,80,.26),0 8px 18px rgba(0,0,0,.45),0 0 20px rgba(240,192,64,.55)}
+.hcard.tre::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 32%,rgba(255,236,170,.22) 44%,rgba(255,255,245,.5) 50%,rgba(255,236,170,.22) 56%,transparent 68%);background-size:300% 100%;background-position:120% 0}
+.hcard.tre::before{content:"\2726";position:absolute;top:5px;right:7px;color:#fff3c4;font-size:.8rem;text-shadow:0 0 6px #ffd35a,0 0 12px #f0c040;pointer-events:none}
+/* swap: card fill = deck colour, outline/top bar = kingdom colour */
+.hcard{border:2px solid var(--me);background:linear-gradient(180deg,color-mix(in srgb,var(--dc,var(--me)) 34%,#120f08) 0%,color-mix(in srgb,var(--dc,var(--me)) 12%,#0d0a05) 100%);box-shadow:inset 0 4px 0 var(--me)}
+.hcard.trp{border-style:dashed}
+.hcard:hover{border-color:var(--me);box-shadow:inset 0 4px 0 var(--me),0 8px 18px rgba(0,0,0,.45),0 0 14px color-mix(in srgb,var(--me) 45%,transparent)}
+.hcard b{color:color-mix(in srgb,var(--dc,var(--me)) 35%,#ffe6a8)}
+.hcard .hph{color:color-mix(in srgb,var(--dc,var(--me)) 30%,#b0a488)}
+.hcard button{border-color:color-mix(in srgb,var(--dc,var(--me)) 45%,#3a2f1c);background:color-mix(in srgb,var(--dc,var(--me)) 14%,#120f08)}
+.hcard.tre{border-color:var(--me);background:linear-gradient(135deg,#4a3610 0%,#21180a 38%,#3b2b0d 62%,#1a1308 100%);box-shadow:inset 0 4px 0 var(--me),inset 0 0 0 1px rgba(255,236,170,.4),inset 0 0 18px rgba(255,200,80,.2),0 0 12px rgba(240,192,64,.3)}
+.hcard.tre:hover{border-color:var(--me);box-shadow:inset 0 4px 0 var(--me),inset 0 0 0 1px rgba(255,236,170,.55),inset 0 0 22px rgba(255,200,80,.28),0 8px 18px rgba(0,0,0,.45),0 0 18px rgba(240,192,64,.5)}
+.hcard.cslive{animation:csGlow .8s ease-in-out infinite alternate!important;border-color:#ffd84a!important;transform:translateY(-6px)}
+.hcard.cslive .hb button:first-child{background:linear-gradient(90deg,#ffffff,#7ff)!important;color:#1a1205!important;border-color:#ffd84a!important;font-weight:800}
+.dfx{position:absolute;z-index:96;pointer-events:none;overflow:visible}
+.dfx>*{position:absolute;display:block;font-style:normal;pointer-events:none}
+.dpool{width:180px;height:26px;border-radius:50%;background:radial-gradient(ellipse at 50% 45%,#9b111e,#5e0910 60%,rgba(60,5,8,.6) 80%,transparent 100%);box-shadow:0 0 12px rgba(155,17,30,.6)}
+.ddrop{width:6px;height:10px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:#8b0000;transform-origin:50% 0}
+.dchest{width:64px;height:40px;background:linear-gradient(#8b5e34,#5e3d1e);border:2px solid #3d2410;border-radius:4px;perspective:200px;box-shadow:0 6px 14px rgba(0,0,0,.6),inset 0 0 0 3px #d4ac0d}
+.dchest .dlid{position:absolute;left:-2px;right:-2px;top:-14px;height:14px;background:linear-gradient(#a0703f,#7a4f26);border:2px solid #3d2410;border-radius:10px 10px 2px 2px;transform-origin:50% 100%;box-shadow:inset 0 0 0 2px #d4ac0d}
+.drays{width:120px;height:140px;background:conic-gradient(from 160deg at 50% 100%,transparent 0deg,rgba(255,230,140,.55) 10deg,transparent 20deg,rgba(255,230,140,.45) 30deg,transparent 40deg);transform-origin:50% 100%;filter:blur(1px)}
+.dspark{color:#fff3c4;font-size:14px;text-shadow:0 0 8px #ffd35a}
+.dleaf{font-size:16px}
+.ddirt{width:4px;height:4px;border-radius:1px;background:#6e4b2a}
+.dline{height:2px;left:0;background:linear-gradient(90deg,transparent,#85c1e9,#fff)}
+.dscan{inset:0;background:repeating-linear-gradient(0deg,rgba(255,170,60,.18) 0 2px,transparent 2px 6px);mix-blend-mode:screen}
+.dfly{width:4px;height:4px;border-radius:50%;background:#1a1a1a;box-shadow:0 0 0 1px rgba(125,206,160,.35)}
+/* hand cards: portrait cards matching the deck-draw previews (deck-coloured fill and top bar, kingdom outline) */
+.hcard .hq{display:none}
+.ddrop2{position:absolute;width:6px;height:6px;border-radius:50%;background:#c0392b}
+.dchb{position:absolute;border-radius:4px;background:linear-gradient(#7a4a1d,#4a2a0e);border:3px solid #d4ac0d;box-sizing:border-box;box-shadow:0 6px 12px rgba(0,0,0,.5)}
+.dfly2{position:absolute;width:5px;height:5px;border-radius:50%;background:#0c0c08}
+.dfly3{position:absolute;font-size:14px;line-height:1;font-style:normal}
+.drain{position:absolute;width:2px;height:16px;background:linear-gradient(transparent,#9fd3ff)}
+.dsln{position:absolute;height:2px;border-radius:1px}
+.dschev{position:absolute;font-weight:900;font-family:system-ui,sans-serif;font-style:normal;color:#85c1e9;text-shadow:0 0 12px #2e86c1;line-height:1}
+.dcard{z-index:2}
+.dknife{position:absolute;line-height:1;font-style:normal;z-index:4;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+.dpud{position:absolute;border-radius:50%;background:radial-gradient(#9e1a10,#5a0905 70%,rgba(90,9,5,0) 72%);z-index:1}
+.dpetal{position:absolute;border-radius:80% 0 80% 0;z-index:4;pointer-events:none}
+.dleaf2{position:absolute;line-height:1;font-style:normal;z-index:4}
+.dmia{position:absolute;border-radius:50%;pointer-events:none;z-index:5}
+.dbl{position:absolute;background:radial-gradient(circle at 35% 35%,#d4372a,#8e1208 70%);z-index:3}
+.dsold{position:absolute;z-index:5;font:700 1rem Cinzel,Georgia,serif;font-style:normal;color:#ff5a4a;letter-spacing:.08em;text-shadow:0 2px 0 #4a0f0f,0 0 10px rgba(0,0,0,.7);white-space:nowrap}
+.dstone{border-radius:9px;background:linear-gradient(160deg,#a39a8a,#7d7568 55%,#5e574c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12),inset 0 -6px 14px rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.5)}
+.dham{line-height:1;transform-origin:20% 80%}
+.dspk{width:4px;height:4px;border-radius:50%;background:#ffd27a;box-shadow:0 0 6px #ffb347}
+.hcard.nop{filter:saturate(.45) brightness(.86)}
+.hcard.nop:hover,.hcard.nop.cslive,.hcard.nop:focus-within{filter:saturate(1) brightness(1)}
+.hcard.nop.hdraw{filter:saturate(1) brightness(1)}
+.hcard .seals{gap:3px;margin:2px 0}
+.hcard .seal{font-size:9px;padding:2px 5px 2px 3px;gap:2px}
+.hcard .seal i{font-size:10px}
+.dspark{transform-box:fill-box;transform-origin:50% 50%;opacity:0;animation:dspark 1.2s ease-out both}
+/* card text is never cut off (long descriptions are reworded shorter in CARDSHORT instead) */
+.hcard .ht{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+/* Encore: copy of the last played card, mirror sheen and smoke */
+.hcard.encmorph{position:relative;overflow:hidden}
+.hcard .enctag{position:absolute;top:4px;right:6px;font-size:.6rem;letter-spacing:.04em;color:#e9defc;background:rgba(80,60,120,.6);border-radius:8px;padding:0 6px}
+.hcard .encmirror{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,.08) 55%,rgba(255,255,255,0) 80%)}
+.hcard .encsheen{position:absolute;top:-20%;bottom:-20%;left:0;width:45%;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-130%) skewX(-12deg);animation:encSheen .95s ease-out .15s both}
+.hcard .encpuff{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(226,214,240,.95),rgba(150,130,180,.55) 55%,transparent 72%);opacity:0;animation:encPuff 1s ease-out both}
+.hcard .hval{display:inline-block;margin:4px 0 0;padding:1px 7px;border-radius:9px;background:rgba(201,162,39,.18);border:1px solid rgba(201,162,39,.55);color:var(--gold);font-size:.72rem;font-weight:700}
+.hcard .hbonus{display:block;margin:4px 0 0;font-size:.7rem;font-style:italic;color:var(--gold)}
+.hcard.hsil{filter:grayscale(1) brightness(.72);transform:translateY(10px);opacity:.75}
+.hcard.hsil button{pointer-events:none}
+.hcard.hsildrop{animation:hsildrop .9s ease-in-out}
+.hcard.archon{outline:2px solid var(--gold)}
+.hcard.pilec{opacity:.9}
+@keyframes cpsel{0%,100%{outline-color:rgba(255,90,74,.45)}50%{outline-color:rgba(255,90,74,1)}}
+@keyframes cpsel{0%,100%{outline-color:rgba(255,90,74,.45)}50%{outline-color:rgba(255,90,74,1)}}
+@keyframes csGlow{from{box-shadow:inset 0 4px 0 var(--me),0 0 10px rgba(255,216,74,.45),0 0 0 2px rgba(255,216,74,.5)}to{box-shadow:inset 0 4px 0 var(--me),0 0 26px rgba(255,216,74,.9),0 0 0 3px #ffd84a}}
+@keyframes dspark{0%,54%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.5)}85%,100%{opacity:0;transform:scale(1.9)}}
+@keyframes encSheen{to{transform:translateX(330%) skewX(-12deg)}}
+@keyframes encPuff{0%{opacity:0;transform:scale(.3)}25%{opacity:.95}100%{opacity:0;transform:scale(2.2) translateY(-14px)}}
+@keyframes hsildrop{0%{filter:none;transform:none;opacity:1}35%{filter:grayscale(.6) brightness(.85);transform:translateY(2px)}100%{filter:grayscale(1) brightness(.72);transform:translateY(10px);opacity:.75}}
+.dstage{position:relative;width:300px;height:250px;max-width:100%;background:radial-gradient(#2b2418,#120e08);border:1px solid var(--line);border-radius:10px;overflow:hidden}.dstage .dfxroot{position:absolute;inset:0;pointer-events:none}.dstage .hcard{position:absolute;left:75px;top:38px;width:150px;margin:0;font-size:11px;--me:#c9a24a}.dbtns{display:flex;gap:8px;margin-top:6px}.dbtns button{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:3px 12px;font:inherit;font-size:12px;cursor:pointer}.cell.hear .dbtns .lis{border-color:var(--gold);color:var(--gold)}
 .cell small{display:block;margin-top:4px;color:var(--mut);font-size:12px}
 </style></head><body>
 <header><h1>Card Effect Clips</h1><p class="sub">Each card loops its real map effect at the size(s) it can play. Pictures are drawn by the game's own effect code.</p><div class="tabs" id="tabs"></div><div class="ctl"><button id="sndb">Sound: off</button><label>Volume <input id="vol" type="range" min="0" max="100" value="60"></label><span style="color:var(--mut)">Press Listen on a clip to hear it with its picture each loop. Sounds never stack and every player hears every effect. Nothing lingers. Secret cards and hidden trap placements are only heard by their owner.</span></div></header>
@@ -1206,8 +1318,8 @@ function sndSz(t, a, b, c) {
   /* the sharp crack of a lightning strike: a bright noise burst with a short low boom under it */
   function crack(B, at, g) {
     sndPlay("crack", B + at, function () {
-      sndNoise({ at: B + at, dur: 140, type: "bandpass", f0: 5000, f1: 900, q: 0.9, gain: g, atk: 0.001, wet: 0.15 });
-      sndTone({ at: B + at, dur: 260, type: "sine", f0: 140, f1: 45, gain: g * 0.8, atk: 0.003 });
+      sndNoise({ at: B + at, dur: 140, type: "bandpass", f0: 5000, f1: 900, q: 0.9, gain: g, atk: 0.001, wet: 0.6 });
+      sndTone({ at: B + at, dur: 260, type: "sine", f0: 140, f1: 45, gain: g * 0.8, atk: 0.003, wet: 0.5 });
     });
   }
   function chime(B, at, n, g) {
@@ -4965,6 +5077,2782 @@ var STP = {
   }
 };
 
+var SAMPLE={"spark":{"name":"Ignite","phase":"Move","text":"Ignite an allied space for 3 turns.","deck":"Spark","color":"#e2571f"},"sleet":{"name":"Abyssal Aid","phase":"Recruit","text":"Gain a free Warship.","deck":"Salt","color":"#5fb3b3"},"smoke":{"name":"Shroud of Night","phase":"Recruit","text":"Pick a region you control. Cover it in smoke.","deck":"Smoke","color":"#7b6a9c"},"stone":{"name":"Master Builder","phase":"Any","text":"Lasting. In your Recruit phase you can pay 10g to build a Fortification, a Wall, a Shield or a Pontoon. Building on a construction of yours restores it.","deck":"Stone","color":"#e67e22"},"nature":{"name":"Scavenge","phase":"Draw","text":"Look at 3 random Trap cards from any deck. Add 1 of them to your hand.","deck":"Nature","color":"#1e8449"}};var DCUR=null,DCK=null,POL={el:{}},D0=null;function fxRoot(){return DCUR.fxr}function lpos(){return null}function dfxFind(){return null}
+/* ===== Draw and discard sounds per deck (request BV) =====
+   Draw = a short rising sound as the card arrives, discard = a short falling sound as it leaves, in each deck's sound style.
+   SNDDECK[deck] = { draw(B, dur), disc(B, dur) }: B = ms offset, dur = length of the picture. Nothing lingers, one voice per kind. */
+var SNDDECK = {};
+(function () {
+  var R = SNDDECK;
+  function bub(B, n, dur, up, g) {
+    for (var i = 0; i < n; i++) {
+      var f = 300 + Math.random() * 300 + (up ? i * 70 : (n - i) * 70);
+      sndTone({ at: B + (dur * i) / n, dur: 110, type: "sine", f0: f, f1: f * (up ? 1.5 : 0.6), gain: g, atk: 0.004, wet: 0.2 });
+    }
+  }
+  R.spark = {
+    draw: function (B, D) {
+      sndNoise({ at: B, dur: D * 0.55, type: "bandpass", f0: 1500, f1: 5200, q: 0.8, gain: 0.06, atk: D / 2500 });
+      sndCrackle({ at: B + D * 0.1, dur: D * 0.7, n: 14, gain: 0.08 });
+      sndNoise({ at: B + D * 0.45, dur: 520, type: "bandpass", f0: 300, f1: 1500, q: 0.7, gain: 0.09, atk: 0.12, wet: 0.15 });
+      sndTone({ at: B + D * 0.85, dur: 220, type: "sine", f0: 130, f1: 55, gain: 0.1, atk: 0.01 });
+    },
+    disc: function (B, D) {
+      sndCrackle({ at: B, dur: 1100, n: 18, gain: 0.09 });
+      sndNoise({ at: B, dur: 1200, type: "lowpass", f0: 1400, f1: 180, q: 0.8, gain: 0.08, atk: 0.06, wet: 0.15 });
+      sndTone({ at: B + 100, dur: 900, type: "sine", f0: 210, f1: 60, gain: 0.07, atk: 0.05 });
+    },
+  };
+  R.sleet = {
+    draw: function (B, D) {
+      sndTone({ at: B, dur: D * 0.85, type: "sine", f0: 55, f1: 100, gain: 0.12, atk: D / 2200, wet: 0.35 });
+      bub(B + D * 0.1, 8, D * 0.6, true, 0.05);
+      sndNoise({ at: B + D * 0.55, dur: 500, type: "lowpass", f0: 400, f1: 1400, q: 0.8, gain: 0.05, atk: 0.2, wet: 0.3 });
+      sndTone({ at: B + D * 0.9, dur: 160, type: "sine", f0: 950, f1: 420, gain: 0.07, atk: 0.003, wet: 0.3 });
+    },
+    disc: function (B, D) {
+      sndNoise({ at: B + 80, dur: 320, type: "bandpass", f0: 1300, f1: 260, q: 3, gain: 0.1, atk: 0.02, wet: 0.2 });
+      sndTone({ at: B + 150, dur: 1300, type: "sine", f0: 140, f1: 42, gain: 0.12, atk: 0.1, wet: 0.35 });
+      bub(B + 500, 7, 800, false, 0.05);
+    },
+  };
+  R.smoke = {
+    draw: function (B, D) {
+      sndNoise({ at: B + D * 0.1, dur: 600, type: "bandpass", f0: 400, f1: 1500, q: 0.7, gain: 0.06, atk: 0.25, wet: 0.2 });
+      sndNoise({ at: B + D * 0.5, dur: 420, type: "bandpass", f0: 2200, f1: 900, q: 0.8, gain: 0.05, atk: 0.05 });
+      sndTone({ at: B + D * 0.8, dur: 240, type: "sine", f0: 100, f1: 55, gain: 0.07, atk: 0.01 });
+    },
+    disc: function (B, D) {
+      for (var i = 0; i < 7; i++) sndNoise({ at: B + i * 70, dur: 150, type: "bandpass", f0: 2500 + i * 200, f1: 4200, q: 1.4, gain: 0.05, atk: 0.01 });
+      sndNoise({ at: B, dur: 1200, type: "lowpass", f0: 1800, f1: 350, q: 0.7, gain: 0.07, atk: 0.1, wet: 0.2 });
+    },
+  };
+  R.stone = {
+    draw: function (B, D) {
+      sndNoise({ at: B, dur: D * 0.7, type: "bandpass", f0: 220, f1: 460, q: 2, gain: 0.1, atk: D / 2500 });
+      sndCrackle({ at: B + D * 0.3, dur: D * 0.4, n: 8, gain: 0.06 });
+      sndTone({ at: B + D * 0.78, dur: 320, type: "sine", f0: 95, f1: 38, gain: 0.17, atk: 0.006 });
+      sndNoise({ at: B + D * 0.78, dur: 200, type: "lowpass", f0: 900, f1: 140, q: 0.7, gain: 0.08, atk: 0.004 });
+      sndNoise({ at: B + D * 0.82, dur: 520, type: "highpass", f0: 4000, f1: 5500, q: 0.5, gain: 0.03, atk: 0.1 });
+    },
+    disc: function (B, D) {
+      sndNoise({ at: B, dur: 140, type: "bandpass", f0: 4200, f1: 800, q: 1.2, gain: 0.12, atk: 0.002 });
+      sndTone({ at: B, dur: 300, type: "sine", f0: 120, f1: 40, gain: 0.14, atk: 0.005 });
+      sndCrackle({ at: B + 160, dur: 800, n: 12, gain: 0.08 });
+      sndNoise({ at: B + 300, dur: 600, type: "highpass", f0: 4000, f1: 5500, q: 0.5, gain: 0.03, atk: 0.08 });
+    },
+  };
+  R.nature = {
+    draw: function (B, D) {
+      for (var i = 0; i < 7; i++) sndNoise({ at: B + i * (D * 0.09), dur: 110, type: "bandpass", f0: 1800 + i * 200, f1: 3200, q: 1.1, gain: 0.04 + i * 0.004, atk: 0.012 });
+      sndTone({ at: B + D * 0.4, dur: 500, type: "sawtooth", f0: 120, f1: 190, gain: 0.04, atk: 0.15, grit: 1, wet: 0.15 });
+      sndTone({ at: B + D * 0.85, dur: 240, type: "sine", f0: 110, f1: 50, gain: 0.09, atk: 0.01 });
+    },
+    disc: function (B, D) {
+      sndNoise({ at: B, dur: 1100, type: "bandpass", f0: 2500, f1: 700, q: 0.8, gain: 0.07, atk: 0.12, wet: 0.2 });
+      for (var i = 0; i < 8; i++) sndNoise({ at: B + i * 90, dur: 100, type: "bandpass", f0: 3200 - i * 220, f1: 1800, q: 1.1, gain: 0.04, atk: 0.01 });
+    },
+  };
+})();
+/* plays a deck's draw or discard sound (kind "draw" or "disc"); durations match the pictures (DRAWDUR, about 1.4 s for discards) */
+function sndDeckPlay(dk, kind, at) {
+  var r = SNDDECK[dk];
+  if (!r || !r[kind]) return;
+  var D = kind === "draw" ? (typeof DRAWDUR !== "undefined" && DRAWDUR[dk]) || 1800 : 1400;
+  sndPlay("deck-" + kind, at || 0, function () {
+    r[kind](at || 0, D);
+  });
+}
+
+
+function dfxLayer(r) {
+  var c = document.createElement("div");
+  c.className = "dfx";
+  c.style.left = r.left + "px";
+  c.style.top = r.top + "px";
+  c.style.width = r.width + "px";
+  c.style.height = r.height + "px";
+  fxRoot().appendChild(c);
+  return c;
+}
+
+function dfxEl(c, cls, css, txt) {
+  var e = document.createElement("i");
+  e.className = cls;
+  if (css) e.style.cssText = css;
+  if (txt) e.textContent = txt;
+  c.appendChild(e);
+  return e;
+}
+
+function drawFx3(dk, L, W, H, dur) {
+  var cx = W / 2,
+    cy = H / 2;
+  function A(e, kf, o) {
+    o.fill = "both";
+    return e.animate(kf, o);
+  }
+  if (dk === "blood") {
+    var S = Math.max(W, H) * 1.15,
+      sv = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    sv.setAttribute("viewBox", "0 0 260 260");
+    sv.style.cssText =
+      "position:absolute;left:" +
+      (cx - S / 2) +
+      "px;top:" +
+      (cy - S / 2) +
+      "px;width:" +
+      S +
+      "px;height:" +
+      S +
+      "px;overflow:visible";
+    sv.innerHTML =
+      '<circle cx="130" cy="130" r="112" fill="none" stroke="#c0392b" stroke-width="3"/><circle cx="130" cy="130" r="94" fill="none" stroke="#c0392b" stroke-width="1.5"/><path d="M130 40 L183 202 L44 102 L216 102 L77 202 Z" fill="none" stroke="#e74c3c" stroke-width="2.6"/>';
+    L.appendChild(sv);
+    Array.prototype.forEach.call(sv.children, function (p, i) {
+      var len = p.getTotalLength ? p.getTotalLength() : 700;
+      p.style.strokeDasharray = len;
+      A(p, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], {
+        duration: 650,
+        delay: i * 180,
+        easing: "ease-in-out",
+      });
+    });
+    A(
+      sv,
+      [
+        { filter: "none", opacity: 1 },
+        { filter: "none", opacity: 1, offset: 0.38 },
+        { filter: "drop-shadow(0 0 10px #ff2a1a)", opacity: 1, offset: 0.46 },
+        { filter: "drop-shadow(0 0 6px #ff2a1a)", opacity: 0.25, offset: 0.56 },
+        { opacity: 0, offset: 0.7 },
+        { opacity: 0 },
+      ],
+      { duration: dur + 500 },
+    );
+    var t0 = dur * 0.5;
+    for (var i = 0; i < 11; i++) {
+      var a = rnd(0, 6.28),
+        d = rnd(W * 0.55, W * 0.85),
+        r = rnd(7, 20),
+        b = dfxEl(
+          L,
+          "dblob",
+          "left:" +
+            (cx + Math.cos(a) * d - r) +
+            "px;top:" +
+            (cy + Math.sin(a) * d * 1.15 - r) +
+            "px;width:" +
+            2 * r +
+            "px;height:" +
+            2 * r +
+            "px",
+        );
+      A(
+        b,
+        [
+          { transform: "scale(0)", opacity: 1 },
+          { transform: "scale(1.2)", opacity: 1, offset: 0.12 },
+          { transform: "scale(1)", opacity: 1, offset: 0.25 },
+          { transform: "scale(1)", opacity: 1, offset: 0.7 },
+          { transform: "scale(1)", opacity: 0 },
+        ],
+        { duration: dur * 0.5 + 700, delay: t0 + i * 15, easing: "cubic-bezier(.2,.9,.3,1.3)" },
+      );
+    }
+    for (var k = 0; k < 14; k++) {
+      var a2 = rnd(0, 6.28),
+        d2 = rnd(W * 0.5, W * 1.1),
+        q = dfxEl(L, "ddrop2", "left:" + cx + "px;top:" + cy + "px");
+      A(
+        q,
+        [
+          { transform: "translate(-50%,-50%) scale(.4)", opacity: 1 },
+          {
+            transform:
+              "translate(calc(-50% + " +
+              (Math.cos(a2) * d2).toFixed(0) +
+              "px),calc(-50% + " +
+              (Math.sin(a2) * d2).toFixed(0) +
+              "px)) scale(1)",
+            opacity: 0,
+          },
+        ],
+        { duration: 600, delay: t0 + rnd(0, 80), easing: "cubic-bezier(.2,.7,.4,1)" },
+      );
+    }
+  } else if (dk === "treasure") {
+    var bw = W * 0.95,
+      bh = H * 0.27,
+      by = H - bh * 0.6,
+      base = dfxEl(L, "dchb", "left:" + (cx - bw / 2) + "px;top:" + by + "px;width:" + bw + "px;height:" + bh + "px"),
+      lh = H * 0.17,
+      lid = dfxEl(
+        L,
+        "dchl",
+        "left:" + (cx - bw / 2) + "px;top:" + (by - lh + 2) + "px;width:" + bw + "px;height:" + lh + "px",
+      ),
+      rays = dfxEl(
+        L,
+        "dchr",
+        "left:" +
+          (cx - W * 0.85) +
+          "px;top:" +
+          (by - H * 1.05) +
+          "px;width:" +
+          W * 1.7 +
+          "px;height:" +
+          H * 1.05 +
+          "px",
+      );
+    A(
+      base,
+      [
+        { opacity: 0, transform: "translateY(10px)" },
+        { opacity: 1, transform: "none", offset: 0.1 },
+        { opacity: 1, offset: 0.72 },
+        { opacity: 0 },
+      ],
+      { duration: dur + 200 },
+    );
+    A(
+      lid,
+      [
+        { opacity: 0, transform: "perspective(300px) rotateX(0)" },
+        { opacity: 1, transform: "perspective(300px) rotateX(0)", offset: 0.12 },
+        { opacity: 1, transform: "perspective(300px) rotateX(0)", offset: 0.18 },
+        { opacity: 1, transform: "perspective(300px) rotateX(112deg)", offset: 0.32 },
+        { opacity: 1, transform: "perspective(300px) rotateX(104deg)", offset: 0.72 },
+        { opacity: 0, transform: "perspective(300px) rotateX(104deg)" },
+      ],
+      { duration: dur + 200, easing: "linear" },
+    );
+    A(
+      rays,
+      [
+        { opacity: 0 },
+        { opacity: 0, offset: 0.25 },
+        { opacity: 1, offset: 0.4 },
+        { opacity: 0.8, offset: 0.7 },
+        { opacity: 0 },
+      ],
+      { duration: dur + 300 },
+    );
+    for (var sp = 0; sp < 8; sp++) {
+      var e = dfxEl(L, "dspark", "left:" + (cx + rnd(-W * 0.5, W * 0.5)) + "px;top:" + (by - rnd(0, H * 0.6)) + "px");
+      A(
+        e,
+        [
+          { opacity: 0, transform: "scale(.3)" },
+          { opacity: 0, offset: 0.35 },
+          { opacity: 1, transform: "scale(1.3)", offset: 0.55 },
+          { opacity: 0, transform: "scale(.3)" },
+        ],
+        { duration: dur + 300, delay: rnd(0, 250) },
+      );
+    }
+  } else if (dk === "momentum") {
+    var cols = ["#2e86c1", "#85c1e9", "#d6eaf8"];
+    for (var li = 0; li < 9; li++) {
+      var lw = rnd(W * 0.5, W * 1.2),
+        ln = dfxEl(
+          L,
+          "dsln",
+          "left:" +
+            -W * 0.6 +
+            "px;top:" +
+            rnd(H * 0.05, H * 0.95) +
+            "px;width:" +
+            lw +
+            "px;background:linear-gradient(90deg,transparent," +
+            cols[li % 3] +
+            ")",
+        );
+      ln.animate(
+        [
+          { transform: "translateX(" + (-W * 0.6).toFixed(0) + "px)", opacity: 1 },
+          { transform: "translateX(" + (W * 1.1).toFixed(0) + "px)", opacity: 0 },
+        ],
+        { duration: 500, delay: rnd(0, 250), easing: "ease-out", fill: "both" },
+      );
+    }
+    for (var cj = 0; cj < 2; cj++) {
+      var ch = dfxEl(
+        L,
+        "dschev",
+        "left:" +
+          (W * rnd(0.3, 0.7)).toFixed(0) +
+          "px;top:" +
+          (H * rnd(0.15, 0.85)).toFixed(0) +
+          "px;font-size:" +
+          (Math.max(18, W * 0.2) * rnd(0.75, 1.15)).toFixed(0) +
+          "px",
+        "\u276f\u276f",
+      );
+      ch.animate(
+        [
+          { transform: "translate(-50%,-50%) translateX(" + (-W * 1.1).toFixed(0) + "px)", opacity: 0 },
+          { opacity: 0.85, offset: 0.3 },
+          { transform: "translate(-50%,-50%) translateX(" + (W * 1.2).toFixed(0) + "px)", opacity: 0 },
+        ],
+        { duration: 520, delay: cj * 170, easing: "ease-in", fill: "both" },
+      );
+    }
+    var T6 = dur * 0.6,
+      cs = Math.max(18, W * 0.2);
+    for (var tk = 0; tk < 16; tk++) {
+      var px = -340 + tk * (340 / 16),
+        u = 1 - Math.cbrt(Math.max(0, -px / 340)),
+        at = u * T6,
+        lw2 = rnd(W * 0.25, W * 0.55),
+        t2 = dfxEl(
+          L,
+          "dsln",
+          "left:" +
+            (px - lw2 * 0.3) +
+            "px;top:" +
+            rnd(H * 0.06, H * 0.94) +
+            "px;width:" +
+            lw2 +
+            "px;background:linear-gradient(90deg,transparent," +
+            cols[tk % 3] +
+            ")",
+        );
+      t2.animate(
+        [
+          { opacity: 0, transform: "scaleX(.3)" },
+          { opacity: 0.95, transform: "scaleX(1)", offset: 0.12 },
+          { opacity: 0, transform: "scaleX(.6) translateX(-12px)" },
+        ],
+        { duration: 520, delay: at, easing: "ease-out", fill: "both" },
+      );
+    }
+    for (var tc = 0; tc < 4; tc++) {
+      var cx2 = Math.max(-330, Math.min(-20, -300 + tc * 80 + rnd(-30, 30))),
+        u2 = 1 - Math.cbrt(Math.max(0, -cx2 / 340)),
+        cv = dfxEl(
+          L,
+          "dschev",
+          "left:" +
+            cx2 +
+            "px;top:" +
+            rnd(H * 0.15, H * 0.85).toFixed(0) +
+            "px;font-size:" +
+            (cs * rnd(0.75, 1.15)).toFixed(0) +
+            "px",
+          "\u276f\u276f",
+        );
+      cv.animate(
+        [
+          { transform: "translateY(-50%) scale(.6)", opacity: 0 },
+          { transform: "translateY(-50%) scale(1)", opacity: 0.9, offset: 0.15 },
+          { transform: "translateY(-50%) scale(1)", opacity: 0 },
+        ],
+        { duration: 600, delay: u2 * T6, easing: "ease-out", fill: "both" },
+      );
+    }
+  } else if (dk === "nature") {
+    var MW = dfxEl(
+      L,
+      "dmw",
+      "left:" +
+        -W +
+        "px;top:" +
+        -H +
+        "px;width:" +
+        3 * W +
+        "px;height:" +
+        3 * H +
+        "px;--cw:" +
+        W +
+        "px;--ch:" +
+        H +
+        "px",
+    );
+    setTimeout(function () {
+      MW.classList.add("dmwon");
+    }, dur * 0.66);
+    for (var rn = 0; rn < 26; rn++) {
+      var dr = dfxEl(MW, "drain", "left:" + (W + rnd(-W * 0.4, W * 1.4)) + "px;top:" + (H - H * 0.6) + "px");
+      dr.animate(
+        [
+          { transform: "translateY(0)", opacity: 0 },
+          { opacity: 1, offset: 0.1 },
+          { transform: "translateY(" + (H * 1.45).toFixed(0) + "px)", opacity: 1, offset: 0.95 },
+          { opacity: 0 },
+        ],
+        { duration: rnd(450, 700), delay: rnd(0, dur * 0.62), easing: "linear", fill: "both" },
+      );
+    }
+    var M = 9,
+      ry = H * 0.93;
+    for (var mi = 0; mi < M; mi++) {
+      var fr,
+        a5 = (mi / M) * 6.283,
+        mx = W / 2 + Math.cos(a5) * W * 0.62,
+        my = ry + Math.sin(a5) * H * 0.1,
+        fr = Math.sin(a5) > 0,
+        mu = dfxEl(
+          fr ? L : MW,
+          "dmush",
+          "left:" +
+            (fr ? mx : W + mx) +
+            "px;top:" +
+            (fr ? my : H + my) +
+            "px;font-size:" +
+            Math.max(14, W * 0.16) +
+            "px;z-index:" +
+            (Math.sin(a5) > 0 ? 3 : 1),
+          "🍄",
+        );
+      mu.animate(
+        [
+          { transform: "translate(-50%,-30%) scale(0)", opacity: 1, filter: "none" },
+          { transform: "translate(-50%,-30%) scale(0)", opacity: 1, offset: 0.2 + mi * 0.035 },
+          { transform: "translate(-50%,-50%) scale(1.2)", opacity: 1, offset: 0.27 + mi * 0.035 },
+          { transform: "translate(-50%,-50%) scale(1)", opacity: 1, filter: "none", offset: 0.58 },
+          {
+            transform: "translate(-50%,-50%) scale(1)",
+            opacity: 1,
+            filter: "drop-shadow(0 0 8px #b6ff8a)",
+            offset: 0.66,
+          },
+          { transform: "translate(-50%,-50%) scale(1)", opacity: 1, filter: "none", offset: 0.8 },
+          { transform: "translate(-50%,-50%) scale(.9)", opacity: 0 },
+        ],
+        { duration: dur + 500, easing: "ease-out", fill: "both" },
+      );
+    }
+  } else if (dk === "undead") {
+    for (var f = 0; f < 26; f++) {
+      var a3 = rnd(0, 6.28),
+        d3 = rnd(W * 0.9, W * 1.4),
+        fe =
+          f % 4
+            ? dfxEl(L, "dfly2", "left:" + cx + "px;top:" + cy + "px")
+            : dfxEl(L, "dfly3", "left:" + cx + "px;top:" + cy + "px", "🪰"),
+        ox = rnd(-W * 0.35, W * 0.35),
+        oy = rnd(-H * 0.4, H * 0.4),
+        a4 = rnd(0, 6.28);
+      A(
+        fe,
+        [
+          {
+            transform:
+              "translate(calc(-50% + " +
+              (Math.cos(a3) * d3).toFixed(0) +
+              "px),calc(-50% + " +
+              (Math.sin(a3) * d3).toFixed(0) +
+              "px))",
+            opacity: 0,
+          },
+          { opacity: 1, offset: 0.15 },
+          {
+            transform: "translate(calc(-50% + " + ox.toFixed(0) + "px),calc(-50% + " + oy.toFixed(0) + "px))",
+            opacity: 1,
+            offset: 0.5,
+          },
+          {
+            transform:
+              "translate(calc(-50% + " + (ox * 0.6).toFixed(0) + "px),calc(-50% + " + (oy * 0.6).toFixed(0) + "px))",
+            opacity: 1,
+            offset: 0.72,
+          },
+          {
+            transform:
+              "translate(calc(-50% + " +
+              (Math.cos(a4) * W * 1.3).toFixed(0) +
+              "px),calc(-50% + " +
+              (Math.sin(a4) * W * 1.3).toFixed(0) +
+              "px))",
+            opacity: 0,
+          },
+        ],
+        { duration: dur + 500, delay: rnd(0, 200), easing: "ease-in-out" },
+      );
+    }
+    for (var bl = 0; bl < 6; bl++) {
+      var rr = W * 0.55,
+        blb = dfxEl(
+          L,
+          "drot",
+          "left:" +
+            (cx + rnd(-W * 0.4, W * 0.4) - rr) +
+            "px;top:" +
+            (cy + rnd(-H * 0.4, H * 0.4) - rr) +
+            "px;width:" +
+            2 * rr +
+            "px;height:" +
+            2 * rr +
+            "px",
+        );
+      A(
+        blb,
+        [
+          { transform: "scale(0)", opacity: 1 },
+          { transform: "scale(0)", opacity: 1, offset: 0.12 },
+          { transform: "scale(1.4)", opacity: 1, offset: 0.6 },
+          { transform: "scale(1.6)", opacity: 0 },
+        ],
+        { duration: dur + 200, delay: bl * 100 },
+      );
+    }
+  }
+}
+
+function dfxFollow(L, fk, d0, base, ms) {
+  if (!fk || !base) return;
+  var t0 = performance.now();
+  (function step() {
+    if (!L.isConnected || performance.now() - t0 > ms) return;
+    var e = (POL.el && POL.el[fk]) || d0;
+    if (!e || !e.isConnected) {
+      e = dfxFind(fk);
+      if (e && POL.el) POL.el[fk] = e;
+    }
+    if (e && e.isConnected) {
+      var p = lpos(e);
+      if (p)
+        L.style.transform = "translate(" + (p[0] - base[0]).toFixed(1) + "px," + (p[1] - base[1]).toFixed(1) + "px)";
+    }
+    requestAnimationFrame(step);
+  })();
+}
+
+function drawCardAnim(d, dk, dl, el2, first) {
+  var dur = DRAWDUR[dk] || 900,
+    r = d.getBoundingClientRect(),
+    kf,
+    ease = "ease-out",
+    fk = DCK,
+    lp0 = lpos(d);
+  if (dk === "blood") {
+    kf = [
+      { transform: "scale(.1) rotate(-12deg)", opacity: 0 },
+      { transform: "scale(.1) rotate(-12deg)", opacity: 0, offset: 0.5 },
+      { transform: "scale(1.08) rotate(3deg)", opacity: 1, offset: 0.68 },
+      { transform: "none", opacity: 1 },
+    ];
+    ease = "linear";
+  } else if (dk === "treasure") {
+    kf = [
+      { transform: "translateY(42%) scale(.3)", opacity: 0 },
+      { transform: "translateY(42%) scale(.3)", opacity: 0, offset: 0.28 },
+      { transform: "translateY(-8%) scale(1.05)", opacity: 1, offset: 0.7 },
+      { transform: "none", opacity: 1 },
+    ];
+    ease = "linear";
+  } else if (dk === "nature") {
+    kf = [
+      { transform: "translateY(25%) scale(.4)", opacity: 0 },
+      { transform: "translateY(25%) scale(.4)", opacity: 0, offset: 0.6 },
+      { transform: "translateY(-3%) scale(1.02)", opacity: 1, offset: 0.85 },
+      { transform: "none", opacity: 1 },
+    ];
+    ease = "linear";
+  } else if (dk === "momentum") {
+    kf = [
+      { transform: "translateX(-340px) skewX(-25deg)", opacity: 1 },
+      { transform: "translateX(14px) skewX(8deg)", offset: 0.6 },
+      { transform: "none" },
+    ];
+    ease = "cubic-bezier(.1,.85,.2,1)";
+  } else if (dk === "fate") {
+    ease = "steps(1,end)";
+    kf = [
+      { opacity: 0, transform: "translate(0,0)", filter: "none" },
+      {
+        opacity: 1,
+        transform: "translate(-6px,1px) skewX(8deg)",
+        filter: "drop-shadow(4px 0 0 rgba(255,0,200,.8)) drop-shadow(-4px 0 0 rgba(0,255,255,.8))",
+        offset: 0.1,
+      },
+      { opacity: 0.2, offset: 0.18 },
+      { opacity: 1, transform: "translate(5px,-2px)", clipPath: "inset(20% 0 40% 0)", offset: 0.26 },
+      {
+        opacity: 1,
+        transform: "translate(-3px,0) skewX(-6deg)",
+        clipPath: "inset(0 0 0 0)",
+        filter: "saturate(1.5) contrast(1.15) drop-shadow(-3px 0 0 rgba(255,0,200,.8))",
+        offset: 0.36,
+      },
+      { opacity: 0, offset: 0.44 },
+      { opacity: 1, transform: "translate(2px,1px)", clipPath: "inset(55% 0 10% 0)", offset: 0.52 },
+      {
+        opacity: 1,
+        transform: "none",
+        clipPath: "inset(0 0 0 0)",
+        filter: "drop-shadow(2px 0 0 rgba(0,255,255,.7))",
+        offset: 0.62,
+      },
+      { opacity: 1, transform: "translate(-1px,0)", offset: 0.75 },
+      { opacity: 1, transform: "none", filter: "none", offset: 0.85 },
+      { opacity: 1, transform: "none", filter: "none" },
+    ];
+  } else if (dk === "undead") {
+    kf = [
+      { opacity: 0, filter: "blur(8px) sepia(1) hue-rotate(220deg) brightness(.5)" },
+      { opacity: 0, filter: "blur(8px) sepia(1) hue-rotate(220deg) brightness(.5)", offset: 0.42 },
+      { opacity: 1, filter: "blur(2px) sepia(.6) hue-rotate(200deg) brightness(.8)", offset: 0.72 },
+      { opacity: 1, filter: "none" },
+    ];
+    ease = "linear";
+  } else if (dk === "greed") {
+    kf = [
+      { transform: "perspective(600px) rotateY(90deg) scale(.5)", filter: "brightness(2.2)", opacity: 0 },
+      { transform: "perspective(600px) rotateY(90deg) scale(.5)", filter: "brightness(2.2)", opacity: 0, offset: 0.66 },
+      {
+        transform: "perspective(600px) rotateY(-12deg) scale(1.04)",
+        filter: "brightness(1.3)",
+        opacity: 1,
+        offset: 0.86,
+      },
+      { transform: "none", filter: "none", opacity: 1 },
+    ];
+    ease = "linear";
+  } else if (dk === "stars") {
+    kf = STARKF;
+    ease = "linear";
+  } else if (dk === "stone") {
+    kf = STONEKF;
+    ease = "linear";
+  } else if (dk === "forge") {
+    kf = FORGEKF;
+    ease = "linear";
+  } else if (dk === "illusion") {
+    kf = ILLKF;
+    ease = "linear";
+  } else if (dk === "spark") {
+    kf = SPARKKF;
+    ease = "ease-out";
+  } else if (dk === "smoke") {
+    kf = SMOKEKF;
+    ease = "ease-out";
+  } else if (dk === "sleet") {
+    kf = SLEETKF;
+    ease = "ease-out";
+  } else {
+    var dist = Math.max(200, r.right + 60);
+    kf = [
+      { transform: "translateX(" + -dist + "px) rotate(-14deg)", opacity: 1 },
+      { transform: "translateX(14px) rotate(3deg)", opacity: 1, offset: 0.78 },
+      { transform: "translateX(-4px) rotate(-1deg)", offset: 0.9 },
+      { transform: "none", opacity: 1 },
+    ];
+    dur = 700;
+  }
+  var a = d.animate(ease === "steps(1,end)" ? stepK(kf) : kf, {
+    duration: dur,
+    delay: dl,
+    easing: ease === "steps(1,end)" ? "linear" : ease,
+    fill: "backwards",
+  });
+  try {
+    a.currentTime = el2;
+  } catch (e) {}
+  if (!first) return;
+  setTimeout(function () {
+    var rr =
+      dk === "illusion" ||
+      dk === "spark" ||
+      dk === "smoke" ||
+      dk === "sleet" ||
+      dk === "forge" ||
+      dk === "stone" ||
+      dk === "stars" ||
+      dk === "greed" ||
+      dk === "blood" ||
+      dk === "treasure" ||
+      dk === "undead" ||
+      dk === "nature" ||
+      dk === "momentum" ||
+      !d.isConnected
+        ? r
+        : d.getBoundingClientRect();
+    var L = dfxLayer(rr),
+      W = rr.width,
+      H = rr.height;
+    setTimeout(function () {
+      L.remove();
+    }, dur + 900);
+    try {
+      dfxFollow(L, fk, d, rr === r ? lp0 : lpos(d), dur + 900);
+    } catch (e) {}
+    if (dk === "blood" || dk === "treasure" || dk === "undead" || dk === "nature" || dk === "momentum") {
+      D0 = d;
+      try {
+        drawFx3(dk, L, W, H, dur);
+      } catch (e) {}
+      return;
+    }
+    if (dk === "blood") {
+      var pool = dfxEl(L, "dpool", "left:50%;top:" + (H - 6) + "px");
+      pool.animate(
+        [
+          { transform: "translate(-50%,-50%) scale(0,0)", opacity: 0 },
+          { transform: "translate(-50%,-50%) scale(1,1)", opacity: 1, offset: 0.25 },
+          { transform: "translate(-50%,-50%) scale(1.05,1)", opacity: 1, offset: 0.8 },
+          { transform: "translate(-50%,-50%) scale(.9,.8)", opacity: 0 },
+        ],
+        { duration: dur + 500, fill: "both" },
+      );
+      for (var i = 0; i < 6; i++) {
+        var dr = dfxEl(L, "ddrop", "left:" + rnd(10, W - 10) + "px;top:" + (H * 0.2 + rnd(0, H * 0.5)) + "px");
+        dr.animate(
+          [
+            { transform: "translateY(0) scaleY(.3)", opacity: 0 },
+            { transform: "translateY(0) scaleY(.3)", opacity: 0, offset: 0.55 },
+            { transform: "translateY(0) scaleY(1)", opacity: 1, offset: 0.7 },
+            { transform: "translateY(" + H * 0.6 + "px) scaleY(1.4)", opacity: 0 },
+          ],
+          { duration: dur + 400, delay: i * 60, fill: "both" },
+        );
+      }
+    } else if (dk === "treasure") {
+      var ch = dfxEl(L, "dchest", "left:50%;top:" + (H - 30) + "px"),
+        lid = document.createElement("b");
+      lid.className = "dlid";
+      ch.appendChild(lid);
+      ch.animate(
+        [
+          { transform: "translateX(-50%) scale(0)", opacity: 0 },
+          { transform: "translateX(-50%) scale(1.1)", opacity: 1, offset: 0.15 },
+          { transform: "translateX(-50%) scale(1)", opacity: 1, offset: 0.25 },
+          { transform: "translateX(-50%) scale(1)", opacity: 1, offset: 0.8 },
+          { transform: "translateX(-50%) scale(.8)", opacity: 0 },
+        ],
+        { duration: dur + 400, fill: "both" },
+      );
+      lid.animate(
+        [
+          { transform: "rotateX(0)" },
+          { transform: "rotateX(0)", offset: 0.25 },
+          { transform: "rotateX(-115deg)", offset: 0.4 },
+          { transform: "rotateX(-115deg)" },
+        ],
+        { duration: dur + 400, fill: "both" },
+      );
+      var ray = dfxEl(L, "drays", "left:50%;top:" + (H - 30) + "px");
+      ray.animate(
+        [
+          { opacity: 0, transform: "translate(-50%,-100%) scaleY(0)" },
+          { opacity: 0, offset: 0.3 },
+          { opacity: 1, transform: "translate(-50%,-100%) scaleY(1)", offset: 0.5 },
+          { opacity: 0, transform: "translate(-50%,-100%) scaleY(1.2)" },
+        ],
+        { duration: dur + 400, fill: "both" },
+      );
+      for (var k = 0; k < 8; k++) {
+        var sp = dfxEl(L, "dspark", "left:" + (W / 2 + rnd(-30, 30)) + "px;top:" + (H - 40) + "px", "✦");
+        sp.animate(
+          [
+            { opacity: 0, transform: "translate(0,0)" },
+            { opacity: 0, offset: 0.35 },
+            { opacity: 1, transform: "translate(" + rnd(-40, 40) + "px," + -rnd(30, 90) + "px)", offset: 0.6 },
+            { opacity: 0, transform: "translate(" + rnd(-50, 50) + "px," + -rnd(60, 120) + "px)" },
+          ],
+          { duration: dur + 300, fill: "both" },
+        );
+      }
+    } else if (dk === "nature") {
+      for (var n = 0; n < 8; n++) {
+        var lf = dfxEl(L, "dleaf", "left:" + rnd(0, W) + "px;top:" + (H - 6) + "px", pk(["🌱", "🌿", "🍃"]));
+        lf.animate(
+          [
+            { transform: "translate(-50%,0) scale(0)", opacity: 0 },
+            { transform: "translate(-50%,-6px) scale(1.2)", opacity: 1, offset: 0.4 },
+            { transform: "translate(-50%,-10px) scale(1)", opacity: 1, offset: 0.8 },
+            { opacity: 0 },
+          ],
+          { duration: dur + 500, delay: n * 60, fill: "both" },
+        );
+      }
+      for (var q = 0; q < 10; q++) {
+        var dt = dfxEl(L, "ddirt", "left:" + rnd(0, W) + "px;top:" + (H - 2) + "px");
+        dt.animate(
+          [
+            { transform: "translate(0,0)", opacity: 1 },
+            { transform: "translate(" + rnd(-20, 20) + "px," + -rnd(10, 30) + "px)", opacity: 1, offset: 0.5 },
+            { transform: "translate(" + rnd(-30, 30) + "px,6px)", opacity: 0 },
+          ],
+          { duration: 800, delay: rnd(0, 300), fill: "both" },
+        );
+      }
+    } else if (dk === "momentum") {
+      for (var s2 = 0; s2 < 12; s2++) {
+        var ln = dfxEl(L, "dline", "top:" + rnd(0, H) + "px;width:" + rnd(60, 200) + "px");
+        ln.animate(
+          [
+            { transform: "translateX(-100vw)", opacity: 0 },
+            { opacity: 0.9, offset: 0.3 },
+            { transform: "translateX(" + (W - 40) + "px)", opacity: 0 },
+          ],
+          { duration: dur * 0.8, delay: s2 * 30, easing: "cubic-bezier(.2,.8,.4,1)", fill: "both" },
+        );
+      }
+    } else if (dk === "fate") {
+      var sc = dfxEl(L, "dscan");
+      sc.animate(
+        [
+          { opacity: 1, backgroundPosition: "0 0" },
+          { opacity: 0, backgroundPosition: "0 30px" },
+        ],
+        { duration: dur * 0.7, easing: "steps(6,end)", fill: "both" },
+      );
+      for (var f2 = 0; f2 < 7; f2++) {
+        var nm = dfxEl(
+          L,
+          "dnum",
+          "left:" + rnd(-10, W + 10) + "px;top:" + rnd(0, H) + "px;font-size:" + rnd(14, 24).toFixed(0) + "px",
+          String(1 + Math.floor(Math.random() * 20)),
+        );
+        nm.animate(
+          [
+            { transform: "translate(-50%,0) scale(.5)", opacity: 0 },
+            { transform: "translate(-50%,-10px) scale(1)", opacity: 1, offset: 0.2 },
+            { transform: "translate(-50%,-28px) scale(1)", opacity: 0.9, offset: 0.75 },
+            { transform: "translate(-50%,-40px) scale(.8)", opacity: 0 },
+          ],
+          { duration: dur + 500, delay: f2 * 90, easing: "ease-out", fill: "both" },
+        );
+        (function (e) {
+          var iv = setInterval(function () {
+            e.textContent = String(1 + Math.floor(Math.random() * 20));
+          }, 70);
+          setTimeout(function () {
+            clearInterval(iv);
+          }, dur + 1300);
+        })(nm);
+      }
+    } else if (dk === "undead") {
+      for (var fl = 0; fl < 26; fl++) {
+        var a2 = rnd(0, 6.28),
+          R = rnd(90, 180),
+          tx = rnd(8, W - 8),
+          ty = rnd(8, H - 8),
+          f3 = dfxEl(L, "dfly", "left:" + tx + "px;top:" + ty + "px");
+        var kf2 = [
+          {
+            transform: "translate(" + (Math.cos(a2) * R).toFixed(0) + "px," + (Math.sin(a2) * R).toFixed(0) + "px)",
+            opacity: 0,
+          },
+        ];
+        for (var z = 1; z < 4; z++) {
+          var t3 = z / 4;
+          kf2.push({
+            transform:
+              "translate(" +
+              (Math.cos(a2) * R * (1 - t3) + rnd(-20, 20)).toFixed(0) +
+              "px," +
+              (Math.sin(a2) * R * (1 - t3) + rnd(-20, 20)).toFixed(0) +
+              "px)",
+            opacity: 1,
+          });
+        }
+        kf2.push({ transform: "translate(0,0)", opacity: 1, offset: 0.8 });
+        kf2.push({ transform: "translate(0,0) scale(.3)", opacity: 0 });
+        f3.animate(kf2, { duration: dur, delay: rnd(0, 150), easing: "ease-in-out", fill: "both" });
+      }
+    } else if (dk === "stars") {
+      starDrawFx(L, W, H, dur);
+    } else if (dk === "stone") {
+      stoneDrawFx(L, W, H, dur);
+    } else if (dk === "forge") {
+      forgeDrawFx(L, W, H, dur);
+    } else if (dk === "illusion") {
+      illusionDrawFx(L, W, H, dur);
+    } else if (dk === "spark") {
+      sparkDrawFx(L, W, H, dur);
+    } else if (dk === "smoke") {
+      smokeDrawFx(L, W, H, dur);
+    } else if (dk === "sleet") {
+      sleetDrawFx(L, W, H, dur);
+      if (!reduceMo()) sleetRuneText(d, dur * 0.65, dur * 0.6, true);
+    } else if (dk === "greed") {
+      var CS = Math.min(W, H) * 0.48,
+        coin = dfxEl(
+          L,
+          "dtoss",
+          "left:" +
+            (W / 2 - CS / 2) +
+            "px;top:" +
+            (H / 2 - CS / 2) +
+            "px;width:" +
+            CS +
+            "px;height:" +
+            CS +
+            "px;font-size:" +
+            CS * 0.45 +
+            "px",
+          "g",
+        ),
+        shd = dfxEl(
+          L,
+          "dtshd",
+          "left:" +
+            (W / 2 - CS * 0.6) +
+            "px;top:" +
+            (H * 0.5 + CS * 0.55) +
+            "px;width:" +
+            CS * 1.2 +
+            "px;height:" +
+            CS * 0.22 +
+            "px",
+        );
+      var T = dur,
+        N = 32,
+        kf2 = [],
+        sk = [];
+      for (var q = 0; q <= N; q++) {
+        var t = q / N,
+          h = -H * 0.75 * 4 * t * (1 - t),
+          ang = t * Math.PI * 12,
+          sy = Math.abs(Math.cos(ang));
+        kf2.push({
+          transform:
+            "translateY(" +
+            h.toFixed(1) +
+            "px) scaleY(" +
+            Math.max(0.08, sy).toFixed(2) +
+            ") scale(" +
+            (1 + -h / (H * 2)).toFixed(2) +
+            ")",
+          filter: Math.cos(ang) >= 0 ? "brightness(1)" : "brightness(.75)",
+          offset: t * 0.64,
+        });
+        sk.push({
+          transform: "scale(" + (1 - -h / (H * 1.2)).toFixed(2) + ")",
+          opacity: Math.max(0.15, 1 - -h / (H * 1.1)).toFixed(2),
+          offset: t * 0.64,
+        });
+      }
+      kf2.push({ transform: "translateY(0) scale(1)", filter: "brightness(1.8)", offset: 0.66 });
+      kf2.push({
+        transform: "translateY(-4%) scale(1.4) rotateY(90deg)",
+        filter: "brightness(2.4)",
+        opacity: 0,
+        offset: 0.72,
+      });
+      kf2.push({ opacity: 0 });
+      kf2[0].opacity = 0;
+      kf2[1].opacity = 1;
+      sk.push({ opacity: 0, offset: 0.7 });
+      sk.push({ opacity: 0 });
+      coin.animate(kf2, { duration: T, easing: "linear", fill: "both" });
+      shd.animate(sk, { duration: T, easing: "linear", fill: "both" });
+      for (var sp = 0; sp < 10; sp++) {
+        var e = dfxEl(
+          L,
+          "dspark",
+          "left:" + (W / 2 + rnd(-W * 0.45, W * 0.45)) + "px;top:" + (H / 2 + rnd(-H * 0.4, H * 0.4)) + "px",
+        );
+        e.animate(
+          [
+            { opacity: 0, transform: "scale(.3)" },
+            { opacity: 0, offset: 0.66 },
+            { opacity: 1, transform: "scale(1.4)", offset: 0.8 },
+            { opacity: 0, transform: "scale(.3)" },
+          ],
+          { duration: T + 300, delay: rnd(0, 200), fill: "both" },
+        );
+      }
+    }
+  }, dl);
+}
+
+function dcSnap(card) {
+  try {
+    if (!card || !card.getBoundingClientRect) return null;
+    var r = card.getBoundingClientRect();
+    if (!r.width) return null;
+    /* resting position: a hovered or playable card sits a few pixels up, a disabled one does not */
+    var lift = 0;
+    try {
+      var tr0 = card.style.transition,
+        tf0 = card.style.transform;
+      card.style.transition = "none";
+      card.style.transform = "none";
+      lift = r.top - card.getBoundingClientRect().top;
+      card.style.transform = tf0;
+      card.style.transition = tr0;
+    } catch (x) {}
+    var dk = card.classList.contains("tre") ? "treasure" : card.dataset.deck || "";
+    var c = card.cloneNode(true);
+    c.classList.remove("polcard", "hdragable", "cpsel", "cslive", "playing", "hsrc", "hdrag");
+    c.removeAttribute("data-key");
+    c.removeAttribute("data-card");
+    c.removeAttribute("title");
+    var dc = getComputedStyle(card).getPropertyValue("--dc");
+    if (dc) c.style.setProperty("--dc", dc);
+    var H = card.parentNode;
+    return {
+      c: c,
+      r: r,
+      lift: lift,
+      dk: dk,
+      idx: H ? Array.prototype.indexOf.call(H.children, card) : -1,
+      hh: H ? H.offsetHeight : 0,
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
+function dcPlay(sn) {
+  if (!sn || reduceMo()) return;
+  var R0 = sn.r,
+    W = R0.width,
+    H = R0.height,
+    root = fxRoot(),
+    L = document.createElement("div");
+  L.className = "dfx";
+  L.style.left = R0.left + "px";
+  var NEWDK = sn.dk === "spark" || sn.dk === "smoke" || sn.dk === "sleet";
+  L.style.top = R0.top - (NEWDK ? sn.lift || 0 : 0) + "px";
+  L.style.width = W + "px";
+  L.style.height = H + "px";
+  root.appendChild(L);
+  var c = sn.c;
+  c.style.cssText +=
+    ";position:absolute;left:0;top:0;margin:0;width:" +
+    W +
+    "px;height:" +
+    H +
+    "px;box-sizing:border-box;pointer-events:none;animation:none;transition:none;display:flex;flex-direction:column;gap:5px";
+  c.classList.add("dcard");
+  L.appendChild(c);
+  var dk = sn.dk,
+    T = 1400;
+  /* the Spark, Smoke and Sleet discards start from the card's resting spot and lift it like a hovered card, so a disabled card lines up with the rest */
+  if (NEWDK)
+    L.animate([{ transform: "translateY(" + (sn.lift || 0) + "px)" }, { transform: "translateY(-4px)" }], { duration: 140, easing: "ease-out", fill: "both" });
+  function A(e, kf, o) {
+    o.fill = "both";
+    return e.animate(kf, o);
+  }
+  function E(cls, css, txt) {
+    return dfxEl(L, cls, css, txt);
+  }
+  if (dk === "fate") {
+    T = 2200;
+    var kids = [].slice.call(c.children),
+      stg = Math.min(200, 900 / Math.max(1, kids.length));
+    kids.forEach(function (ch, i) {
+      var t0 = i * stg,
+        tn = [];
+      (function walk(n) {
+        if (n.nodeType === 3) {
+          if (n.nodeValue.trim()) tn.push(n);
+        } else Array.prototype.forEach.call(n.childNodes, walk);
+      })(ch);
+      setTimeout(function () {
+        ch.style.color = "#ffffff";
+        ch.style.textShadow = "1.5px 0 0 rgba(255,0,200,.9),-1.5px 0 0 rgba(0,255,255,.9)";
+        Array.prototype.forEach.call(ch.querySelectorAll("*"), function (x) {
+          x.style.color = "#ffffff";
+        });
+        var iv = setInterval(function () {
+          tn.forEach(function (n) {
+            n.nodeValue = n.nodeValue.replace(/\S/g, function () {
+              return String(Math.floor(Math.random() * 10));
+            });
+          });
+        }, 60);
+        setTimeout(function () {
+          clearInterval(iv);
+        }, 800);
+      }, t0);
+      A(
+        ch,
+        [
+          { opacity: 1, filter: "none" },
+          { opacity: 0, filter: "blur(3px)" },
+        ],
+        { duration: 400, delay: t0 + 380, easing: "ease-in" },
+      );
+    });
+    var fd = kids.length * stg + 500;
+    T = fd + 1100;
+    var gk = [
+        { transform: "none", opacity: 1, filter: "none", clipPath: "inset(0 0 0 0)", offset: 0 },
+        { transform: "none", opacity: 1, filter: "none", clipPath: "inset(0 0 0 0)", offset: fd / T },
+      ],
+      gn = 12;
+    for (var gi = 1; gi <= gn; gi++) {
+      var o = (fd + gi * 55) / T,
+        a = rnd(8, 70),
+        b = Math.min(98, a + rnd(6, 30));
+      gk.push({
+        transform:
+          "translate(" +
+          rnd(-9, 9).toFixed(0) +
+          "px," +
+          rnd(-2, 2).toFixed(0) +
+          "px) skewX(" +
+          rnd(-14, 14).toFixed(0) +
+          "deg)",
+        opacity: 1,
+        filter:
+          "hue-rotate(" +
+          rnd(-180, 180).toFixed(0) +
+          "deg) saturate(2.5) drop-shadow(3px 0 0 rgba(255,0,200,.85)) drop-shadow(-3px 0 0 rgba(0,255,255,.85))",
+        clipPath: gi % 3 ? "inset(0 0 0 0)" : "inset(" + a.toFixed(0) + "% 0 " + (100 - b).toFixed(0) + "% 0)",
+        offset: o,
+      });
+    }
+    var e1 = (fd + gn * 55 + 60) / T;
+    gk.push({
+      transform: "scale(1.08,.03)",
+      opacity: 1,
+      filter: "brightness(3)",
+      clipPath: "inset(0 0 0 0)",
+      offset: Math.min(0.97, e1),
+    });
+    gk.push({
+      transform: "scale(0,.02)",
+      opacity: 0,
+      filter: "brightness(4)",
+      clipPath: "inset(0 0 0 0)",
+      offset: Math.min(0.99, e1 + 0.06),
+    });
+    gk.push({ transform: "scale(0,.02)", opacity: 0, filter: "none", clipPath: "inset(0 0 0 0)", offset: 1 });
+    A(c, gk, { duration: T, easing: "linear" });
+    for (var gb = 0; gb < 14; gb++) {
+      var gy = rnd(0, H - 6),
+        gh = rnd(2, 9),
+        bar = E(
+          "dleaf2",
+          "left:" +
+            rnd(-W * 0.1, W * 0.3).toFixed(0) +
+            "px;top:" +
+            gy.toFixed(0) +
+            "px;width:" +
+            rnd(W * 0.4, W * 1.1).toFixed(0) +
+            "px;height:" +
+            gh.toFixed(0) +
+            "px;background:" +
+            (gb % 3 === 0 ? "rgba(255,255,255,.85)" : gb % 2 ? "rgba(0,255,255,.75)" : "rgba(255,0,200,.75)") +
+            ";mix-blend-mode:screen",
+        );
+      var bt = fd + rnd(0, gn * 55);
+      A(
+        bar,
+        [
+          { opacity: 0, transform: "translateX(0)" },
+          { opacity: 1, transform: "translateX(" + rnd(-20, 20).toFixed(0) + "px)", offset: 0.1 },
+          { opacity: 1, transform: "translateX(" + rnd(-30, 30).toFixed(0) + "px)", offset: 0.5 },
+          { opacity: 0, transform: "translateX(" + rnd(-40, 40).toFixed(0) + "px)" },
+        ],
+        { duration: rnd(90, 200), delay: bt, easing: "steps(3)" },
+      );
+    }
+    var ln = E(
+      "dleaf2",
+      "left:" +
+        (-W * 0.05).toFixed(0) +
+        "px;top:" +
+        (H / 2 - 1).toFixed(0) +
+        "px;width:" +
+        (W * 1.1).toFixed(0) +
+        "px;height:2px;background:#fff;box-shadow:0 0 8px #7ff,0 0 14px #ff5ad9",
+    );
+    A(
+      ln,
+      [
+        { opacity: 0, transform: "scaleX(1)" },
+        { opacity: 1, transform: "scaleX(1)", offset: 0.25 },
+        { opacity: 0, transform: "scaleX(0)" },
+      ],
+      { duration: 420, delay: fd + gn * 55 + 40, easing: "ease-in" },
+    );
+    T += 300;
+  } else if (dk === "blood") {
+    T = 1500;
+    var kn = E(
+        "dknife",
+        "left:" + W * 0.95 + "px;top:" + -H * 0.35 + "px;font-size:" + Math.max(26, W * 0.32) + "px",
+        "🗡️",
+      ),
+      stb = "translate(" + -W * 0.42 + "px," + H * 0.62 + "px) rotate(-20deg)";
+    A(
+      kn,
+      [
+        { transform: "translate(0,0) rotate(-20deg)", opacity: 0 },
+        { transform: "translate(0,0) rotate(-20deg)", opacity: 1, offset: 0.04, easing: "cubic-bezier(.6,0,.9,.5)" },
+        { transform: stb, opacity: 1, offset: 0.13 },
+        { transform: stb, opacity: 1, offset: 0.24 },
+        { transform: stb, opacity: 0, offset: 0.32 },
+        { opacity: 0 },
+      ],
+      { duration: T, easing: "linear" },
+    );
+    c.style.transformOrigin = "50% 60%";
+    A(
+      c,
+      [
+        { transform: "none", filter: "none", opacity: 1 },
+        { transform: "none", filter: "none", opacity: 1, offset: 0.13 },
+        { transform: "translateX(-4px) rotate(-1.5deg)", filter: "none", opacity: 1, offset: 0.16 },
+        { transform: "translateX(3px)", filter: "brightness(1.1)", opacity: 1, offset: 0.19 },
+        {
+          transform: "scale(1.02)",
+          filter: "sepia(1) saturate(5) hue-rotate(-35deg) brightness(.75)",
+          opacity: 1,
+          offset: 0.29,
+        },
+        {
+          transform: "scale(1.05)",
+          filter: "sepia(1) saturate(6) hue-rotate(-40deg) brightness(.6) blur(1.5px)",
+          opacity: 0,
+          offset: 0.38,
+        },
+        { transform: "scale(1.05)", opacity: 0 },
+      ],
+      { duration: T, easing: "linear" },
+    );
+    for (var bb = 0; bb < 40; bb++) {
+      var bx = rnd(W * 0.02, W * 0.98),
+        by = rnd(H * 0.03, H * 0.95),
+        bs = rnd(Math.max(10, W * 0.1), Math.max(18, W * 0.24)),
+        fe = rnd(0.6, 0.8),
+        fy = (H - by + rnd(-5, 1)).toFixed(0),
+        bl = E(
+          "dbl",
+          "left:" +
+            bx.toFixed(0) +
+            "px;top:" +
+            by.toFixed(0) +
+            "px;width:" +
+            bs.toFixed(0) +
+            "px;height:" +
+            (bs * rnd(0.8, 1.15)).toFixed(0) +
+            "px;border-radius:" +
+            ["50%", "48% 52% 45% 55%", "55% 45% 50% 50%"][bb % 3],
+        ),
+        ap = rnd(0.22, 0.28);
+      A(
+        bl,
+        [
+          { transform: "translate(-50%,-50%) scale(0)", opacity: 0 },
+          { transform: "translate(-50%,-50%) scale(0)", opacity: 0, offset: ap },
+          { transform: "translate(-50%,-50%) scale(1.15)", opacity: 1, offset: ap + 0.06 },
+          { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.4, easing: "cubic-bezier(.55,0,1,.8)" },
+          { transform: "translate(-50%,calc(-50% + " + fy + "px)) scale(.55,1.7)", opacity: 1, offset: fe },
+          {
+            transform: "translate(-50%,calc(-50% + " + fy + "px)) scale(1.3,.3)",
+            opacity: 0,
+            offset: Math.min(0.97, fe + 0.07),
+          },
+          { transform: "translate(-50%,calc(-50% + " + fy + "px)) scale(1.3,.3)", opacity: 0 },
+        ],
+        { duration: T, easing: "linear" },
+      );
+    }
+    for (var sp2 = 0; sp2 < 12; sp2++) {
+      var sa = rnd(0, 6.283),
+        sdd = rnd(W * 0.35, W * 0.75),
+        sx = W / 2 + rnd(-W * 0.2, W * 0.2),
+        sy = H * rnd(0.3, 0.6),
+        spl = E(
+          "dbl",
+          "left:" +
+            sx.toFixed(0) +
+            "px;top:" +
+            sy.toFixed(0) +
+            "px;width:" +
+            rnd(4, 8).toFixed(0) +
+            "px;height:" +
+            rnd(4, 8).toFixed(0) +
+            "px",
+        );
+      A(
+        spl,
+        [
+          { transform: "translate(-50%,-50%)", opacity: 0 },
+          { transform: "translate(-50%,-50%)", opacity: 0, offset: 0.27 },
+          { transform: "translate(-50%,-50%)", opacity: 1, offset: 0.29 },
+          {
+            transform:
+              "translate(calc(-50% + " +
+              (Math.cos(sa) * sdd).toFixed(0) +
+              "px),calc(-50% + " +
+              (Math.sin(sa) * sdd * 0.7).toFixed(0) +
+              "px))",
+            opacity: 1,
+            offset: 0.42,
+            easing: "ease-in",
+          },
+          {
+            transform:
+              "translate(calc(-50% + " +
+              (Math.cos(sa) * sdd * 1.1).toFixed(0) +
+              "px),calc(-50% + " +
+              (Math.sin(sa) * sdd * 0.7 + 40).toFixed(0) +
+              "px))",
+            opacity: 0,
+            offset: 0.62,
+          },
+          { opacity: 0 },
+        ],
+        { duration: T, easing: "linear" },
+      );
+    }
+    var pd = E("dpud", "left:" + W / 2 + "px;top:" + (H - 4) + "px;width:" + W * 1.3 + "px;height:" + H * 0.16 + "px");
+    A(
+      pd,
+      [
+        { transform: "translate(-50%,-50%) scale(0,.2)", opacity: 0 },
+        { transform: "translate(-50%,-50%) scale(0,.2)", opacity: 0, offset: 0.4 },
+        { transform: "translate(-50%,-50%) scale(.5,.6)", opacity: 1, offset: 0.55 },
+        { transform: "translate(-50%,-50%) scale(1,1)", opacity: 1, offset: 0.72 },
+        { transform: "translate(-50%,-50%) scale(1.08,1)", opacity: 1, offset: 0.85 },
+        { transform: "translate(-50%,-50%) scale(1.1,1)", opacity: 0 },
+      ],
+      { duration: T + 400, easing: "linear" },
+    );
+    T += 400;
+  } else if (dk === "nature") {
+    /* petal fall: the card blushes pink and comes apart into petals that sway down to the ground */
+    T = 2500;
+    A(
+      c,
+      [
+        { opacity: 1, filter: "none" },
+        { opacity: 1, filter: "brightness(1.3) saturate(1.3) hue-rotate(-40deg)", offset: 0.35 },
+        { opacity: 0, filter: "brightness(1.6) blur(2px) hue-rotate(-60deg)" },
+      ],
+      { duration: 900, easing: "ease-in" },
+    );
+    var psc = W / 122,
+      pcol = ["#f8bbd0", "#f48fb1", "#fce4ec", "#f06292"];
+    for (var pi2 = 0; pi2 < 36; pi2++) {
+      var px0 = rnd(0, W),
+        py0 = rnd(0, H),
+        sw = rnd(15, 35) * psc,
+        fall = H * 1.35 - py0,
+        pe = E(
+          "dpetal",
+          "left:" +
+            px0.toFixed(0) +
+            "px;top:" +
+            py0.toFixed(0) +
+            "px;width:" +
+            (rnd(7, 12) * psc).toFixed(1) +
+            "px;height:" +
+            (rnd(5, 8) * psc).toFixed(1) +
+            "px;background:" +
+            pcol[pi2 % 4],
+        );
+      A(
+        pe,
+        [
+          { transform: "translate(0,0) rotate(0)", opacity: 0 },
+          { transform: "translate(0,0) rotate(0)", opacity: 0, offset: 0.15 },
+          { transform: "translate(0,0) rotate(20deg)", opacity: 1, offset: 0.25 },
+          { transform: "translate(" + sw.toFixed(0) + "px," + (fall * 0.4).toFixed(0) + "px) rotate(160deg)", opacity: 1, offset: 0.5 },
+          { transform: "translate(" + (-sw).toFixed(0) + "px," + (fall * 0.75).toFixed(0) + "px) rotate(300deg)", opacity: 1, offset: 0.75 },
+          { transform: "translate(" + (sw * 0.5).toFixed(0) + "px," + fall.toFixed(0) + "px) rotate(420deg)", opacity: 0 },
+        ],
+        { duration: 2200, delay: rnd(0, 250), easing: "linear" },
+      );
+    }
+  } else if (dk === "momentum") {
+    var MD = 390,
+      dl2 = 340;
+    T = MD;
+    var cols = ["#2e86c1", "#85c1e9", "#d6eaf8"];
+    A(
+      c,
+      [
+        { transform: "none", opacity: 1 },
+        { transform: "translateX(" + dl2 * 0.85 + "px) skewX(21deg)", opacity: 1, offset: 0.85 },
+        { transform: "translateX(" + dl2 + "px) skewX(25deg)", opacity: 0 },
+      ],
+      { duration: MD, easing: "cubic-bezier(.8,0,.9,.15)" },
+    );
+    for (var tk = 0; tk < 16; tk++) {
+      var u = tk / 16,
+        px = u * dl2,
+        at = Math.pow(u, 1 / 4) * MD,
+        lw2 = rnd(W * 0.25, W * 0.55),
+        t2 = E(
+          "dsln",
+          "left:" +
+            (px - lw2 * 0.3) +
+            "px;top:" +
+            rnd(H * 0.06, H * 0.94) +
+            "px;width:" +
+            lw2 +
+            "px;background:linear-gradient(90deg," +
+            cols[tk % 3] +
+            ",transparent)",
+        );
+      A(
+        t2,
+        [
+          { opacity: 0, transform: "scaleX(.3)" },
+          { opacity: 0.95, transform: "scaleX(1)", offset: 0.12 },
+          { opacity: 0, transform: "scaleX(.6) translateX(12px)" },
+        ],
+        { duration: 520, delay: at, easing: "ease-out" },
+      );
+    }
+    for (var tc = 0; tc < 4; tc++) {
+      var cx2 = (dl2 * (tc + 0.5)) / 4 + rnd(-25, 25),
+        cv = E(
+          "dschev",
+          "left:" +
+            cx2 +
+            "px;top:" +
+            rnd(H * 0.15, H * 0.85).toFixed(0) +
+            "px;font-size:" +
+            (Math.max(18, W * 0.2) * rnd(0.75, 1.15)).toFixed(0) +
+            "px",
+          "❯❯",
+        );
+      A(
+        cv,
+        [
+          { transform: "translateY(-50%) scale(.6)", opacity: 0 },
+          { transform: "translateY(-50%) scale(1)", opacity: 0.9, offset: 0.15 },
+          { transform: "translateY(-50%) scale(1)", opacity: 0 },
+        ],
+        { duration: 600, delay: Math.pow(Math.max(0, cx2) / dl2, 1 / 4) * MD, easing: "ease-out" },
+      );
+    }
+    T += 600;
+  } else if (dk === "treasure") {
+    T = 2050;
+    A(
+      c,
+      [
+        { transform: "none", filter: "none", opacity: 1, easing: "ease-in" },
+        {
+          transform: "perspective(600px) rotateY(90deg)",
+          filter: "sepia(1) saturate(4) brightness(1.3)",
+          opacity: 1,
+          offset: 0.23,
+        },
+        { transform: "perspective(600px) rotateY(90deg)", opacity: 0, offset: 0.24 },
+        { transform: "perspective(600px) rotateY(90deg)", opacity: 0 },
+      ],
+      { duration: T, easing: "linear" },
+    );
+    for (var ci = 0; ci < 18; ci++) {
+      var cx3 = W / 2 + rnd(-W * 0.33, W * 0.33),
+        cy3 = H / 2 + rnd(-H * 0.36, H * 0.36),
+        cdur = rnd(800, 1100),
+        coin = E(
+          "dleaf2",
+          "left:" +
+            cx3.toFixed(0) +
+            "px;top:" +
+            cy3.toFixed(0) +
+            "px;font-size:" +
+            rnd(W * 0.16, W * 0.26).toFixed(0) +
+            "px;z-index:5",
+          "🪙",
+        );
+      A(
+        coin,
+        [
+          { transform: "translate(-50%,-50%) scale(0)", opacity: 0 },
+          { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.15 },
+          {
+            transform:
+              "translate(calc(-50% + " +
+              rnd(-W * 0.7, W * 0.7).toFixed(0) +
+              "px),calc(-50% - " +
+              (R0.top + cy3 + rnd(40, 140)).toFixed(0) +
+              "px)) rotate(" +
+              rnd(-360, 360).toFixed(0) +
+              "deg)",
+            opacity: 1,
+          },
+        ],
+        { duration: cdur, delay: 330 + ci * 35, easing: "cubic-bezier(.4,0,.8,.6)" },
+      );
+    }
+  } else if (dk === "undead") {
+    T = 2300;
+    var k2 = W / 122;
+    A(
+      c,
+      [
+        { transform: "scale(1)", opacity: 1, filter: "none" },
+        { transform: "scale(1.25)", opacity: 0, filter: "sepia(.8) hue-rotate(230deg) brightness(1.6) blur(3px)" },
+      ],
+      { duration: 240, easing: "ease-out" },
+    );
+    var fl2 = E(
+      "dmia",
+      "left:" +
+        W / 2 +
+        "px;top:" +
+        H / 2 +
+        "px;width:" +
+        100 * k2 +
+        "px;height:" +
+        100 * k2 +
+        "px;background:radial-gradient(rgba(110,70,130,.8),rgba(20,14,24,.6) 50%,transparent 70%)",
+    );
+    A(
+      fl2,
+      [
+        { transform: "translate(-50%,-50%) scale(.3)", opacity: 1 },
+        { transform: "translate(-50%,-50%) scale(2.6)", opacity: 0 },
+      ],
+      { duration: 550, easing: "ease-out" },
+    );
+    for (var mi = 0; mi < 14; mi++) {
+      var ma = rnd(0, 6.283),
+        md = rnd(10, 60) * k2,
+        mr = rnd(70, 120) * k2,
+        mc = E(
+          "dmia",
+          "left:" +
+            (W / 2 + Math.cos(ma) * md * 0.6).toFixed(0) +
+            "px;top:" +
+            (H / 2 + Math.sin(ma) * md).toFixed(0) +
+            "px;width:" +
+            mr.toFixed(0) +
+            "px;height:" +
+            mr.toFixed(0) +
+            "px;background:" +
+            (mi % 2
+              ? "radial-gradient(circle,rgba(74,31,94,.92),rgba(74,31,94,.55) 40%,rgba(59,31,74,0) 72%)"
+              : "radial-gradient(circle,rgba(14,10,16,.92),rgba(18,12,22,.7) 42%,rgba(12,10,14,0) 70%)"),
+        );
+      A(
+        mc,
+        [
+          { transform: "translate(-50%,-50%) scale(.1)", opacity: 0 },
+          {
+            transform:
+              "translate(calc(-50% + " +
+              (Math.cos(ma) * md * 0.5).toFixed(0) +
+              "px),calc(-50% + " +
+              (Math.sin(ma) * md * 0.5).toFixed(0) +
+              "px)) scale(1)",
+            opacity: 0.85,
+            offset: 0.2,
+          },
+          {
+            transform:
+              "translate(calc(-50% + " +
+              (Math.cos(ma) * md * 0.7).toFixed(0) +
+              "px),calc(-50% + " +
+              (Math.sin(ma) * md * 0.7 - 10 * k2).toFixed(0) +
+              "px)) scale(1.15)",
+            opacity: 0.85,
+            offset: 0.55,
+          },
+          {
+            transform:
+              "translate(calc(-50% + " +
+              (Math.cos(ma) * md + rnd(-30, 30) * k2).toFixed(0) +
+              "px),calc(-50% + " +
+              (Math.sin(ma) * md - rnd(40, 70) * k2).toFixed(0) +
+              "px)) scale(1.6)",
+            opacity: 0,
+          },
+        ],
+        { duration: 2400, delay: mi * 30, easing: "ease-out" },
+      );
+    }
+    for (var fi = 0; fi < 30; fi++) {
+      var fa = rnd(0, 6.283),
+        fd2 = rnd(45, 100) * k2,
+        fx = Math.cos(fa) * fd2,
+        fy = Math.sin(fa) * fd2,
+        ff = E(
+          "dleaf2",
+          "left:" +
+            W / 2 +
+            "px;top:" +
+            H / 2 +
+            "px;font-size:" +
+            (rnd(11, 17) * Math.max(0.8, k2)).toFixed(0) +
+            "px;z-index:6",
+          "\ud83e\udeb0",
+        ),
+        fk = [
+          { transform: "translate(-50%,-50%) scale(.3)", opacity: 0 },
+          {
+            transform: "translate(calc(-50% + " + fx.toFixed(0) + "px),calc(-50% + " + fy.toFixed(0) + "px)) scale(1)",
+            opacity: 1,
+            offset: 0.18,
+          },
+        ];
+      for (var fq = 0; fq < 3; fq++) {
+        fx += rnd(-30, 30) * k2;
+        fy += rnd(-30, 20) * k2;
+        fk.push({
+          transform: "translate(calc(-50% + " + fx.toFixed(0) + "px),calc(-50% + " + fy.toFixed(0) + "px)) scale(1)",
+          opacity: 1,
+          offset: 0.35 + fq * 0.17,
+        });
+      }
+      fk.push({
+        transform:
+          "translate(calc(-50% + " +
+          (fx + Math.cos(fa) * 200 * k2).toFixed(0) +
+          "px),calc(-50% + " +
+          (fy + Math.sin(fa) * 200 * k2 - 80 * k2).toFixed(0) +
+          "px)) scale(.8)",
+        opacity: 0,
+      });
+      A(ff, fk, { duration: rnd(1800, 2300), delay: rnd(0, 80), easing: "ease-out" });
+    }
+    for (var bi = 0; bi < 40; bi++) {
+      var ba = rnd(0, 6.283),
+        bd = rnd(40, 105) * k2,
+        bx = Math.cos(ba) * bd,
+        by = Math.sin(ba) * bd,
+        bf = dfxEl(
+          L,
+          "dfly2",
+          "left:" +
+            W / 2 +
+            "px;top:" +
+            H / 2 +
+            "px;z-index:6;width:" +
+            rnd(3, 6).toFixed(1) +
+            "px;height:" +
+            rnd(3, 6).toFixed(1) +
+            "px",
+        ),
+        bk = [
+          { transform: "translate(-50%,-50%) scale(.3)", opacity: 0 },
+          {
+            transform: "translate(calc(-50% + " + bx.toFixed(0) + "px),calc(-50% + " + by.toFixed(0) + "px))",
+            opacity: 1,
+            offset: 0.18,
+          },
+        ];
+      for (var bq = 0; bq < 3; bq++) {
+        bx += rnd(-28, 28) * k2;
+        by += rnd(-28, 20) * k2;
+        bk.push({
+          transform: "translate(calc(-50% + " + bx.toFixed(0) + "px),calc(-50% + " + by.toFixed(0) + "px))",
+          opacity: 1,
+          offset: 0.35 + bq * 0.17,
+        });
+      }
+      bk.push({
+        transform:
+          "translate(calc(-50% + " +
+          (bx + Math.cos(ba) * 200 * k2).toFixed(0) +
+          "px),calc(-50% + " +
+          (by + Math.sin(ba) * 200 * k2 - 80 * k2).toFixed(0) +
+          "px)) scale(.6)",
+        opacity: 0,
+      });
+      A(bf, bk, { duration: rnd(1700, 2300), delay: rnd(0, 80), easing: "ease-out" });
+    }
+  } else if (dk === "greed") {
+    T = 1800;
+    var GW = Math.max(70, W * 0.85),
+      sv = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    sv.setAttribute("viewBox", "0 0 130 60");
+    sv.setAttribute("class", "dgavel");
+    sv.style.cssText =
+      "position:absolute;left:" +
+      (W * 0.5 - GW * 0.15) +
+      "px;top:" +
+      H * 0.2 +
+      "px;width:" +
+      GW +
+      "px;height:" +
+      (GW * 60) / 130 +
+      "px;overflow:visible;transform-origin:98% 50%";
+    sv.innerHTML =
+      '<rect x="40" y="26" width="88" height="8" rx="4" fill="#8b5a2b"/><rect x="40" y="27" width="88" height="3" rx="1.5" fill="#b07a42"/><rect x="18" y="6" width="30" height="48" rx="6" fill="#6b3f1a"/><rect x="18" y="6" width="30" height="10" rx="4" fill="#c9a227"/><rect x="18" y="44" width="30" height="10" rx="4" fill="#c9a227"/>';
+    L.appendChild(sv);
+    A(
+      sv,
+      [
+        { transform: "rotate(55deg)", opacity: 0 },
+        { transform: "rotate(55deg)", opacity: 1, offset: 0.1 },
+        { transform: "rotate(-5deg)", opacity: 1, offset: 0.22, easing: "cubic-bezier(.6,0,.9,.5)" },
+        { transform: "rotate(18deg)", opacity: 1, offset: 0.32 },
+        { transform: "rotate(18deg)", opacity: 1, offset: 0.6 },
+        { transform: "rotate(40deg)", opacity: 0 },
+      ],
+      { duration: T, easing: "linear" },
+    );
+    A(
+      c,
+      [
+        { transform: "none", opacity: 1, filter: "none" },
+        { transform: "none", opacity: 1, offset: 0.2 },
+        { transform: "scale(.96,.9) translateY(4px)", filter: "brightness(1.2)", offset: 0.23 },
+        { transform: "none", opacity: 1, offset: 0.3 },
+        { transform: "none", opacity: 1, filter: "grayscale(.6) brightness(.7)", offset: 0.55 },
+        { transform: "scale(.85) translateY(10px)", opacity: 0, filter: "grayscale(1) brightness(.5)", offset: 0.8 },
+        { opacity: 0 },
+      ],
+      { duration: T, easing: "ease-in" },
+    );
+    var sd = E(
+      "dsold",
+      "left:" + W / 2 + "px;top:" + H * 0.38 + "px;font-size:" + Math.max(20, W * 0.22) + "px",
+      "SOLD!",
+    );
+    A(
+      sd,
+      [
+        { opacity: 0, transform: "translate(-50%,-50%) scale(2) rotate(-12deg)" },
+        { opacity: 0, offset: 0.21 },
+        { opacity: 1, transform: "translate(-50%,-50%) scale(1) rotate(-12deg)", offset: 0.3 },
+        { opacity: 1, offset: 0.75 },
+        { opacity: 0, transform: "translate(-50%,-70%) scale(1) rotate(-12deg)" },
+      ],
+      { duration: T, easing: "ease-out" },
+    );
+  } else if (dk === "stars") {
+    T = starDisc(c, L, W, H, A, E);
+  } else if (dk === "stone") {
+    T = stoneSplitDisc(c, L, W, H, A, E);
+  } else if (dk === "forge") {
+    T = forgeDisc(c, L, W, H, A, E);
+  } else if (dk === "illusion") {
+    T = illusionDisc(c, L, W, H, A, E);
+  } else if (dk === "spark") {
+    T = sparkDisc(c, L, W, H, A, E);
+  } else if (dk === "smoke") {
+    T = smokeDisc(c, L, W, H, A, E);
+  } else if (dk === "sleet") {
+    T = sleetDisc(c, L, W, H, A, E);
+  } else {
+    T = 500;
+    A(
+      c,
+      [
+        { transform: "none", opacity: 1 },
+        { transform: "translateY(30px) scale(.85)", opacity: 0 },
+      ],
+      { duration: T, easing: "ease-in" },
+    );
+  }
+  setTimeout(function () {
+    L.remove();
+  }, T + 300);
+  return T + 300;
+}
+
+function stepK(a) {
+  return a.map(function (k) {
+    var o = { easing: "steps(1,end)" };
+    for (var x in k) o[x] = k[x];
+    return o;
+  });
+}
+
+var SPKFL = "radial-gradient(ellipse at 50% 85%,#fff6c4 0,#ffc23a 32%,#f0701c 62%,rgba(226,87,31,0) 74%)";
+function spFlameDom(L, x, yb, w, dl, dur, z) {
+  var e = dfxEl(
+    L,
+    "dspk",
+    "left:" + (x - w / 2).toFixed(0) + "px;top:" + (yb - w * 1.5).toFixed(0) + "px;width:" + w.toFixed(0) + "px;height:" +
+      (w * 1.5).toFixed(0) + "px;border-radius:50% 50% 46% 46%/70% 70% 30% 30%;background:" + SPKFL +
+      ";transform-origin:50% 100%;z-index:" + (z || 8),
+  );
+  e.animate(
+    [
+      { transform: "scale(.15,.1)", opacity: 0 },
+      { transform: "scale(1,1)", opacity: 1, offset: 0.25 },
+      { transform: "scale(.85,1.15) skewX(5deg)", opacity: 1, offset: 0.5 },
+      { transform: "scale(1,.95) skewX(-5deg)", opacity: 0.9, offset: 0.75 },
+      { transform: "scale(.4,.6)", opacity: 0 },
+    ],
+    { duration: dur, delay: dl, easing: "ease-out", fill: "both" },
+  );
+  return e;
+}
+function spGlowDom(L, x, y, r, dl, dur) {
+  var g = dfxEl(
+    L,
+    "dspk",
+    "left:" + (x - r).toFixed(0) + "px;top:" + (y - r).toFixed(0) + "px;width:" + (2 * r).toFixed(0) + "px;height:" +
+      (2 * r).toFixed(0) + "px;border-radius:50%;background:radial-gradient(circle,rgba(255,190,80,.85),rgba(240,100,30,.45) 45%,rgba(240,100,30,0) 72%);z-index:3",
+  );
+  g.animate(
+    [
+      { transform: "scale(.3)", opacity: 0 },
+      { transform: "scale(1)", opacity: 1, offset: 0.35 },
+      { transform: "scale(1.4)", opacity: 0 },
+    ],
+    { duration: dur, delay: dl, easing: "ease-out", fill: "both" },
+  );
+}
+function spEmbersDom(L, x, y, n, dl, spread, rise) {
+  for (var i = 0; i < n; i++) {
+    var e = dfxEl(
+        L,
+        "dspk",
+        "left:" + (x + rnd(-spread, spread)).toFixed(0) + "px;top:" + y.toFixed(0) + "px;width:" + rnd(3, 6).toFixed(1) +
+          "px;height:" + rnd(3, 6).toFixed(1) + "px;border-radius:50%;box-shadow:0 0 6px 1px rgba(255,150,40,.8);background:" +
+          pk(["#ffe08a", "#ffb02e", "#ff7a1a"]) + ";z-index:11",
+      ),
+      up = rise * rnd(0.6, 1.2);
+    e.animate(
+      [
+        { transform: "translate(0,0) scale(1)", opacity: 0 },
+        { opacity: 1, offset: 0.12 },
+        { transform: "translate(" + rnd(-22, 22).toFixed(0) + "px," + -up.toFixed(0) + "px) scale(.3)", opacity: 0 },
+      ],
+      { duration: rnd(900, 1500), delay: dl + rnd(0, 500), easing: "ease-out", fill: "both" },
+    );
+  }
+}
+/* draw ("Kindling"): sparks strike, a flame catches and roars up, the card steps out of the fire as it dies down */
+function sparkDrawFx(L, W, H, dur) {
+  var k = dur / 2300,
+    cx = W / 2,
+    cy = H / 2;
+  for (var i = 0; i < 4; i++) {
+    var s = dfxEl(
+      L,
+      "dspk",
+      "left:" + (cx + rnd(-W * 0.11, W * 0.11)).toFixed(0) + "px;top:" + (cy + H * 0.36).toFixed(0) +
+        "px;font-size:" + rnd(12, 18).toFixed(0) + "px;color:#ffd27a;text-shadow:0 0 8px #ff7a1a;line-height:1;z-index:9",
+      "✦",
+    );
+    s.animate(
+      [
+        { transform: "translate(-50%,-50%) scale(0)", opacity: 0 },
+        { transform: "translate(-50%,-50%) scale(1.2)", opacity: 1, offset: 0.4 },
+        { transform: "translate(-50%,-50%) scale(.2)", opacity: 0 },
+      ],
+      { duration: 360 * k, delay: i * 160 * k, fill: "both" },
+    );
+  }
+  var yb = cy + H * 0.42;
+  spGlowDom(L, cx, cy + H * 0.24, W * 0.75, 700 * k, 1400 * k);
+  spFlameDom(L, cx, yb, W * 0.5, 700 * k, 1400 * k);
+  spFlameDom(L, cx - W * 0.23, yb, W * 0.33, 850 * k, 1200 * k);
+  spFlameDom(L, cx + W * 0.23, yb, W * 0.36, 950 * k, 1200 * k);
+  spEmbersDom(L, cx, cy + H * 0.24, 10, 900 * k, W * 0.25, H * 0.37);
+  /* the gold outline rides the card (same lift and size as SPARKKF) so it always hugs it, and lands with it */
+  var ring = dfxEl(
+    L,
+    "dspk",
+    "left:-1px;top:-1px;width:" + (W + 2) + "px;height:" + (H + 2) + "px;border-radius:2px;box-sizing:border-box;border:2px solid #ffd27a;box-shadow:0 0 14px 4px #ff8a2a,inset 0 0 12px 2px #ffb02e;z-index:9;transform-origin:50% 50%",
+  );
+  ring.animate(
+    [
+      { opacity: 0, transform: "translateY(30%) scale(.7)" },
+      { opacity: 0, transform: "translateY(30%) scale(.7)", offset: 0.62 },
+      { opacity: 1, transform: "translateY(8%) scale(.93)", offset: 0.86 },
+      { opacity: 1, transform: "none", offset: 1 },
+    ],
+    { duration: dur, easing: "ease-out", fill: "both" },
+  );
+  ring.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: dur, fill: "forwards" });
+}
+var SPARKKF = [
+  { opacity: 0, transform: "translateY(30%) scale(.7)" },
+  { opacity: 0, transform: "translateY(30%) scale(.7)", offset: 0.62 },
+  { opacity: 1, transform: "none" },
+];
+/* discard ("Burn to ash"): a row of flames rides a burn front up the card, blackening it behind them, then the card crumbles into drifting ash */
+function sparkDisc(c, L, W, H, A, E) {
+  var T = 2100,
+    BT = 1500,
+    f = BT / T;
+  A(c, [{ opacity: 1 }, { opacity: 1, offset: f }, { opacity: 0, offset: f + 0.02 }, { opacity: 0 }], { duration: T, easing: "linear" });
+  var ch = E(
+    "dspk",
+    "left:0;top:0;width:" + W + "px;height:" + H + "px;border-radius:9px;background:linear-gradient(0deg,#120d07,#241a10 70%,#2e2218);transform-origin:50% 100%;z-index:7",
+  );
+  A(
+    ch,
+    [
+      { transform: "scaleY(0)", opacity: 1 },
+      { transform: "scaleY(1)", opacity: 1, offset: f },
+      { transform: "scaleY(1)", opacity: 0.9, offset: f + 0.02 },
+      { transform: "scaleY(1)", opacity: 0 },
+    ],
+    { duration: T, easing: "linear" },
+  );
+  var fr = E("dspk", "left:0;top:" + H + "px;width:" + W + "px;height:0;z-index:11");
+  for (var i = 0; i < 7; i++) {
+    var fw = rnd(W * 0.2, W * 0.28),
+      fe = dfxEl(
+        fr,
+        "dspk",
+        "position:absolute;display:block;left:" + (i * (W - fw)) / 6 + "px;top:" + (-fw * 1.5 + 8) + "px;width:" + fw + "px;height:" + fw * 1.5 +
+          "px;border-radius:50% 50% 46% 46%/70% 70% 30% 30%;background:" + SPKFL + ";transform-origin:50% 100%",
+      );
+    fe.animate(
+      [
+        { transform: "scale(1,1)" },
+        { transform: "scale(.85,1.2) skewX(6deg)" },
+        { transform: "scale(1.05,.9) skewX(-6deg)" },
+        { transform: "scale(.9,1.15) skewX(3deg)" },
+        { transform: "scale(1,1)" },
+      ],
+      { duration: rnd(300, 420), delay: -rnd(0, 300), iterations: Infinity },
+    );
+  }
+  A(
+    fr,
+    [
+      { transform: "translateY(0)", opacity: 1 },
+      { transform: "translateY(" + -(H + 6) + "px)", opacity: 1, offset: f * 0.95 },
+      { transform: "translateY(" + -(H + 6) + "px)", opacity: 0, offset: f },
+      { transform: "translateY(" + -(H + 6) + "px)", opacity: 0 },
+    ],
+    { duration: T, easing: "linear" },
+  );
+  spGlowDom(L, W / 2, H / 2, W * 1.1, 0, BT);
+  for (var k = 0; k < 5; k++) spEmbersDom(L, W / 2, H * (1 - (k + 0.5) / 5), 3, (BT * (k + 0.5)) / 5, W * 0.4, H * 0.3);
+  for (var j = 0; j < 28; j++) {
+    var x = rnd(0, W),
+      y = rnd(0, H),
+      e = dfxEl(
+        L,
+        "dspk",
+        "left:" + x.toFixed(0) + "px;top:" + y.toFixed(0) + "px;width:" + rnd(4, 8).toFixed(1) + "px;height:" + rnd(3, 5).toFixed(1) +
+          "px;border-radius:40%;background:" + pk(["#5a554f", "#7a746c", "#3a3632", "#9a948a"]) + ";z-index:10",
+      );
+    A(
+      e,
+      [
+        { transform: "translate(0,0) rotate(0)", opacity: 0 },
+        { transform: "translate(0,0) rotate(0)", opacity: 0, offset: f },
+        { opacity: 1, offset: f + 0.04 },
+        { transform: "translate(" + rnd(-40, 40).toFixed(0) + "px," + rnd(40, 110).toFixed(0) + "px) rotate(" + rnd(-260, 260).toFixed(0) + "deg)", opacity: 0 },
+      ],
+      { duration: T, easing: "ease-in-out", delay: 0 },
+    );
+  }
+  return T;
+}
+/* map: flame shape in SVG (outer orange, inner yellow) */
+
+var SMOKEKF = [
+  { opacity: 0 },
+  { opacity: 0, offset: 0.62 },
+  { opacity: 1 },
+];
+function smokeDrawFx(L, W, H, dur) {
+  var sh = dfxEl(
+    L,
+    "dsmo",
+    "left:" + (W * 0.28).toFixed(0) + "px;top:0;width:" + W + "px;height:" + H + "px;border-radius:9px;background:#0f0a16;box-shadow:0 0 14px 3px rgba(123,106,156,.7);z-index:9",
+  );
+  sh.animate(
+    [
+      { opacity: 0, transform: "none" },
+      { opacity: 0.85, transform: "none", offset: 0.3 },
+      { opacity: 0.85, transform: "translateX(" + (-W * 0.28).toFixed(0) + "px)", offset: 0.75 },
+      { opacity: 0, transform: "translateX(" + (-W * 0.28).toFixed(0) + "px)" },
+    ],
+    { duration: dur, easing: "ease-in-out", fill: "both" },
+  );
+  /* smoke particles swirling inside the shade, trailing behind it as it slides */
+  for (var j = 0; j < 22; j++) {
+    var sz = rnd(4, 11),
+      sx = W * 0.28 + rnd(W * 0.05, W * 0.95),
+      sy = rnd(H * 0.05, H * 0.95),
+      q = dfxEl(
+        L,
+        "dsmo",
+        "left:" + sx.toFixed(0) + "px;top:" + sy.toFixed(0) + "px;width:" + sz.toFixed(0) + "px;height:" + sz.toFixed(0) +
+          "px;border-radius:50%;background:radial-gradient(circle,rgba(176,154,214,.85),rgba(90,70,130,.45) 55%,rgba(40,30,60,0) 75%);z-index:11",
+      );
+    q.animate(
+      [
+        { transform: "translate(0,0) scale(.4)", opacity: 0 },
+        { transform: "translate(" + rnd(-6, 6).toFixed(0) + "px," + rnd(-12, 0).toFixed(0) + "px) scale(1)", opacity: 0.9, offset: 0.3 },
+        { transform: "translate(" + (-W * 0.28 + rnd(-14, 6)).toFixed(0) + "px," + rnd(-26, -4).toFixed(0) + "px) scale(1.8)", opacity: 0.6, offset: 0.75 },
+        { transform: "translate(" + (-W * 0.28 + rnd(-24, 8)).toFixed(0) + "px," + rnd(-48, -14).toFixed(0) + "px) scale(2.4)", opacity: 0 },
+      ],
+      { duration: dur * 0.8, delay: rnd(0, dur * 0.18), easing: "ease-in-out", fill: "both" },
+    );
+  }
+  for (var i = 0; i < 8; i++) {
+    var p = dfxEl(
+      L,
+      "dsmo",
+      "left:" + (W / 2 + rnd(-W * 0.3, W * 0.3)).toFixed(0) + "px;top:" + (H / 2 + rnd(-H * 0.3, H * 0.3)).toFixed(0) +
+        "px;width:" + rnd(W * 0.22, W * 0.4).toFixed(0) + "px;height:" + rnd(W * 0.22, W * 0.4).toFixed(0) +
+        "px;margin:-" + (W * 0.15).toFixed(0) + "px 0 0 -" + (W * 0.15).toFixed(0) +
+        "px;border-radius:50%;background:radial-gradient(circle,rgba(160,138,200,.8),rgba(96,76,138,.5) 45%,rgba(60,45,90,0) 72%);z-index:10",
+    );
+    p.animate(
+      [
+        { transform: "scale(.3)", opacity: 0 },
+        { transform: "scale(1)", opacity: 0.9, offset: 0.4 },
+        { transform: "translate(" + rnd(-20, 20).toFixed(0) + "px," + rnd(-30, -8).toFixed(0) + "px) scale(1.7)", opacity: 0 },
+      ],
+      { duration: dur * 0.45, delay: dur * 0.5 + i * 40, easing: "ease-out", fill: "both" },
+    );
+  }
+}
+/* discard: the card tears into 7 strips that stream off to the right, tumbling and fading */
+function smokeDisc(c, L, W, H, A, E) {
+  var T = 1500,
+    n = 7;
+  A(c, [{ opacity: 1 }, { opacity: 1, offset: 0.001 }, { opacity: 0 }], { duration: 40, easing: "linear" });
+  for (var i = 0; i < n; i++) {
+    var s = c.cloneNode(true);
+    s.classList.add("dsmo");
+    s.style.clipPath = "inset(" + ((i * 100) / n).toFixed(1) + "% 0 " + (100 - ((i + 1) * 100) / n).toFixed(1) + "% 0)";
+    s.style.zIndex = 8;
+    L.appendChild(s);
+    A(
+      s,
+      [
+        { transform: "none", opacity: 1, filter: "none" },
+        {
+          transform: "translate(" + (W * 1.3 + rnd(0, W * 0.4)).toFixed(0) + "px," + rnd(-H * 0.12, H * 0.12).toFixed(0) + "px) rotate(" + rnd(-30, 30).toFixed(0) + "deg)",
+          opacity: 0,
+          filter: "brightness(.4)",
+        },
+      ],
+      { duration: rnd(800, 1200), delay: i * 70, easing: "ease-in" },
+    );
+  }
+  return T;
+}
+
+var SLRUNES = "\u16a0\u16a2\u16a6\u16a8\u16b1\u16b2\u16b7\u16b9\u16ba\u16be\u16c1\u16c3\u16c7\u16c8\u16c9\u16ca\u16cf\u16d2\u16d6\u16d7\u16da\u16dc\u16de\u16df";
+function sleetRuneChar() {
+  return SLRUNES.charAt(Math.floor(Math.random() * SLRUNES.length));
+}
+/* every letter of the card's text becomes a rune; the runes settle back left to right so the text is real again after `settle` ms.
+   Returns the number of text nodes it is swapping. */
+function sleetRuneText(el, ms, settle, still) {
+  var tn = [];
+  (function walk(n) {
+    if (n.nodeType === 3) {
+      if (n.nodeValue.trim()) {
+        var f = still
+          ? n.nodeValue.replace(/\S/g, function () {
+              return sleetRuneChar();
+            })
+          : null;
+        tn.push({ n: n, o: n.nodeValue, f: f });
+      }
+    } else Array.prototype.forEach.call(n.childNodes, walk);
+  })(el);
+  if (!tn.length) return 0;
+  var t0 = Date.now(),
+    iv = setInterval(function () {
+      var p = (Date.now() - t0) / (settle || ms);
+      tn.forEach(function (x) {
+        if (!x.n.isConnected) return;
+        var len = x.o.length;
+        x.n.nodeValue = x.o.replace(/\S/g, function (ch, i) {
+          return i / len < p - 0.02 ? ch : x.f ? x.f.charAt(i) : sleetRuneChar();
+        });
+      });
+      if (Date.now() - t0 >= ms) {
+        clearInterval(iv);
+        tn.forEach(function (x) {
+          x.n.nodeValue = x.o;
+        });
+      }
+    }, 70);
+  return tn.length;
+}
+var SLEETFRZ = "brightness(.55) saturate(1.5) hue-rotate(110deg)";
+var SLEETKF = [
+  { opacity: 0, transform: "translateY(60px)", filter: SLEETFRZ },
+  { opacity: 1, transform: "none", filter: SLEETFRZ, offset: 0.6 },
+  { opacity: 1, transform: "none", filter: "none" },
+];
+function sleetDrawFx(L, W, H, dur) {
+  var water = dfxEl(L, "dslt", "left:-10px;top:-10px;width:" + (W + 20) + "px;height:" + (H + 20) + "px;background:linear-gradient(180deg,rgba(11,30,34,0),rgba(11,30,34,.85));z-index:7");
+  water.animate([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: dur, fill: "both" });
+  for (var i = 0; i < 16; i++) {
+    var r = rnd(2, 6),
+      b = dfxEl(L, "dslt", "left:" + rnd(W * 0.05, W * 0.95).toFixed(0) + "px;top:" + (H + 10) + "px;width:" + (2 * r).toFixed(0) + "px;height:" + (2 * r).toFixed(0) + "px;border-radius:50%;background:rgba(190,255,240,.55);z-index:9");
+    b.animate(
+      [
+        { transform: "translateY(0)", opacity: 0 },
+        { opacity: 0.9, offset: 0.2 },
+        { transform: "translateY(" + -rnd(H * 0.5, H * 1.1).toFixed(0) + "px)", opacity: 0 },
+      ],
+      { duration: rnd(dur * 0.5, dur * 0.8), delay: i * (dur / 30), fill: "both" },
+    );
+  }
+  /* once the card has risen, water drips off it */
+  for (var j = 0; j < 8; j++) {
+    var d = dfxEl(L, "dslt", "left:" + rnd(W * 0.1, W * 0.9).toFixed(0) + "px;top:" + rnd(H * 0.5, H * 0.9).toFixed(0) + "px;width:5px;height:8px;border-radius:50%;background:rgba(143,230,208,.8);z-index:13");
+    d.animate(
+      [
+        { transform: "translateY(0)", opacity: 0 },
+        { opacity: 0.9, offset: 0.3 },
+        { transform: "translateY(" + (H * 0.4).toFixed(0) + "px)", opacity: 0 },
+      ],
+      { duration: rnd(dur * 0.22, dur * 0.35), delay: dur * 0.6 + j * 80, fill: "both" },
+    );
+  }
+}
+/* discard: the card dims, one tentacle curls up and grips it, then the tentacle and the card go down together */
+function sleetDisc(c, L, W, H, A, E) {
+  var T = 1700,
+    hold = 600,
+    fall = (H * 1.2).toFixed(0);
+  if (!reduceMo()) sleetRuneText(c, hold, hold * 5);
+  /* card and tentacle share the same fall (offsets, distance and easing), so the tentacle really pulls it down */
+  A(
+    c,
+    [
+      { filter: "none", opacity: 1, transform: "none" },
+      { filter: SLEETFRZ, opacity: 1, transform: "none", offset: 0.35, easing: "ease-in" },
+      { filter: SLEETFRZ, opacity: 0, transform: "translateY(" + fall + "px)" },
+    ],
+    { duration: T },
+  );
+  var len = H * 1.3,
+    t = E("dslt", "left:" + (W / 2 - 6).toFixed(0) + "px;top:" + (H * 0.04).toFixed(0) + "px;width:12px;height:" + len.toFixed(0) + "px;border-radius:12px;background:linear-gradient(90deg,#1d4a40,#2f7a62 55%,#1d4a40);box-shadow:0 0 6px rgba(143,240,208,.5);transform-origin:50% 0;z-index:12;opacity:0");
+  A(
+    t,
+    [
+      { opacity: 0, transform: "translateY(" + (H * 1.4).toFixed(0) + "px) rotate(-14deg)" },
+      { opacity: 1, transform: "translateY(0) rotate(0deg)", offset: 0.35, easing: "ease-in" },
+      { opacity: 0, transform: "translateY(" + fall + "px)" },
+    ],
+    { duration: T, easing: "ease-out" },
+  );
+  var rp = E("dslt", "left:" + (W / 2 - 30).toFixed(0) + "px;top:" + (H - 14) + "px;width:60px;height:16px;border-radius:50%;border:2px solid rgba(143,240,208,.8);box-sizing:border-box;z-index:12;opacity:0");
+  A(rp, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 0.9, transform: "scale(1)", offset: 0.4 }, { opacity: 0, transform: "scale(2)" }], { duration: 900, delay: hold + 500, easing: "ease-out" });
+  for (var i = 0; i < 14; i++) {
+    var r = rnd(2, 6),
+      b = E("dslt", "left:" + rnd(W * 0.15, W * 0.85).toFixed(0) + "px;top:" + rnd(H * 0.5, H * 0.95).toFixed(0) + "px;width:" + (2 * r).toFixed(0) + "px;height:" + (2 * r).toFixed(0) + "px;border-radius:50%;background:rgba(190,255,240,.55);z-index:13;opacity:0");
+    A(b, [{ transform: "translateY(0)", opacity: 0 }, { opacity: 0.9, offset: 0.2 }, { transform: "translateY(" + -rnd(H * 0.3, H * 0.8).toFixed(0) + "px)", opacity: 0 }], { duration: rnd(700, 1100), delay: hold + i * 45, easing: "ease-out" });
+  }
+  return T;
+}
+
+var STONEKF = [
+  { opacity: 0 },
+  { opacity: 0, offset: 0.7 },
+  { opacity: 1, transform: "scale(1.04)", filter: "grayscale(.8) brightness(1.3)", offset: 0.76, easing: "ease-out" },
+  { opacity: 1, transform: "none", filter: "none" },
+];
+var SPARKKF = [
+  { opacity: 0, transform: "translateY(30%) scale(.7)" },
+  { opacity: 0, transform: "translateY(30%) scale(.7)", offset: 0.62 },
+  { opacity: 1, transform: "none" },
+];
+var SMOKEKF = [
+  { opacity: 0 },
+  { opacity: 0, offset: 0.62 },
+  { opacity: 1 },
+];
+var SLEETKF = [
+  { opacity: 0, transform: "translateY(60px)", filter: SLEETFRZ },
+  { opacity: 1, transform: "none", filter: SLEETFRZ, offset: 0.6 },
+  { opacity: 1, transform: "none", filter: "none" },
+];
+var STG = "#8d8577",
+  STD = "#4a443b",
+  STL = "#c9bfae",
+  DUST = "#b8a98f";
+var STONEKF = [
+  { opacity: 0 },
+  { opacity: 0, offset: 0.7 },
+  { opacity: 1, transform: "scale(1.04)", filter: "grayscale(.8) brightness(1.3)", offset: 0.76, easing: "ease-out" },
+  { opacity: 1, transform: "none", filter: "none" },
+];
+/* the crack pattern: crack lines and the pieces they cut the card into (fractions of width/height) */
+var STCR = [
+  [
+    [0.5, 0],
+    [0.42, 0.3],
+    [0.58, 0.55],
+    [0.515, 0.775],
+    [0.45, 1],
+  ],
+  [
+    [0.42, 0.3],
+    [0, 0.38],
+  ],
+  [
+    [0.58, 0.55],
+    [1, 0.48],
+  ],
+  [
+    [0.515, 0.775],
+    [0, 0.8],
+  ],
+];
+var STPC = [
+  [
+    [0, 0],
+    [0.5, 0],
+    [0.42, 0.3],
+    [0, 0.38],
+  ],
+  [
+    [0.5, 0],
+    [1, 0],
+    [1, 0.48],
+    [0.58, 0.55],
+    [0.42, 0.3],
+  ],
+  [
+    [0, 0.38],
+    [0.42, 0.3],
+    [0.58, 0.55],
+    [0.515, 0.775],
+    [0, 0.8],
+  ],
+  [
+    [0, 0.8],
+    [0.515, 0.775],
+    [0.45, 1],
+    [0, 1],
+  ],
+  [
+    [0.58, 0.55],
+    [1, 0.48],
+    [1, 1],
+    [0.45, 1],
+    [0.515, 0.775],
+  ],
+];
+function stCrackSvg(L, W, H, t0, t1, dur, lit) {
+  var ns = "http://www.w3.org/2000/svg",
+    sv = document.createElementNS(ns, "svg");
+  sv.setAttribute("width", W);
+  sv.setAttribute("height", H);
+  sv.style.cssText = "position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:6";
+  L.appendChild(sv);
+  STCR.forEach(function (c, i) {
+    var d = c
+      .map(function (p, k) {
+        return (k ? "L" : "M") + (p[0] * W).toFixed(1) + " " + (p[1] * H).toFixed(1);
+      })
+      .join(" ");
+    (lit
+      ? [
+          ["#0d0b08", 3.2],
+          ["rgba(255,240,215,.75)", 1.1],
+        ]
+      : [
+          ["#1f1b15", 2.6],
+          ["rgba(255,236,200,.25)", 0.8],
+        ]
+    ).forEach(function (q) {
+      var pa = document.createElementNS(ns, "path");
+      pa.setAttribute("d", d);
+      pa.setAttribute("fill", "none");
+      pa.setAttribute("stroke", q[0]);
+      pa.setAttribute("stroke-width", q[1]);
+      pa.setAttribute("stroke-linejoin", "round");
+      sv.appendChild(pa);
+      var Ln = 0;
+      for (var k = 1; k < c.length; k++) Ln += Math.hypot((c[k][0] - c[k - 1][0]) * W, (c[k][1] - c[k - 1][1]) * H);
+      pa.style.strokeDasharray = Ln;
+      var st = t0 + (((t1 - t0) * i) / STCR.length) * 0.6;
+      pa.animate(
+        [
+          { strokeDashoffset: Ln, opacity: 1 },
+          { strokeDashoffset: Ln, opacity: 1, offset: st },
+          { strokeDashoffset: 0, opacity: 1, offset: Math.min(t1 - 0.01, st + (t1 - t0) * 0.45) },
+          { strokeDashoffset: 0, opacity: 1, offset: t1 - 0.005 },
+          { strokeDashoffset: 0, opacity: 0, offset: t1 },
+          { opacity: 0 },
+        ],
+        { duration: dur, easing: "linear", fill: "both" },
+      );
+    });
+  });
+  return sv;
+}
+function stPieceAnim(e, pc, W, H, at, dur, up) {
+  var cx = 0,
+    cy = 0;
+  pc.forEach(function (p) {
+    cx += p[0];
+    cy += p[1];
+  });
+  cx /= pc.length;
+  cy /= pc.length;
+  var dx = (cx - 0.5) * W * rnd(0.7, 1.2),
+    dy = up ? -(1 - cy) * H * 0.4 - rnd(10, 30) : 0,
+    rot = (cx < 0.5 ? -1 : 1) * rnd(20, 70),
+    fall = H * 0.9 + rnd(0, 40);
+  e.style.clipPath =
+    "polygon(" +
+    pc
+      .map(function (p) {
+        return (p[0] * 100).toFixed(1) + "% " + (p[1] * 100).toFixed(1) + "%";
+      })
+      .join(",") +
+    ")";
+  e.style.transformOrigin = (cx * 100).toFixed(0) + "% " + (cy * 100).toFixed(0) + "%";
+  e.animate(
+    [
+      { opacity: 0, transform: "none" },
+      { opacity: 0, transform: "none", offset: at - 0.002 },
+      { opacity: 1, transform: "none", offset: at, easing: "cubic-bezier(.2,.6,.4,1)" },
+      {
+        opacity: 1,
+        transform:
+          "translate(" +
+          (dx * 0.6).toFixed(0) +
+          "px," +
+          dy.toFixed(0) +
+          "px) rotate(" +
+          (rot * 0.5).toFixed(0) +
+          "deg)",
+        offset: Math.min(0.97, at + 0.12),
+        easing: "cubic-bezier(.5,0,.9,.6)",
+      },
+      {
+        opacity: 0,
+        transform: "translate(" + dx.toFixed(0) + "px," + fall.toFixed(0) + "px) rotate(" + rot.toFixed(0) + "deg)",
+      },
+    ],
+    { duration: dur, easing: "linear", fill: "both" },
+  );
+}
+function stDustAt(L, W, H, at, dur, n, yy) {
+  for (var k = 0; k < n; k++) {
+    var d = dfxEl(
+      L,
+      "ddust2",
+      "left:" + rnd(0, W).toFixed(0) + "px;top:" + (yy !== undefined ? yy : rnd(0.2, 0.9) * H).toFixed(0) + "px",
+    );
+    d.animate(
+      [
+        { opacity: 0, transform: "translate(-50%,-50%) scale(.3)" },
+        { opacity: 0, offset: at },
+        {
+          opacity: 0.85,
+          transform: "translate(-50%,-50%) scale(1)",
+          offset: Math.min(0.98, at + 0.06),
+          easing: "ease-out",
+        },
+        {
+          opacity: 0,
+          transform:
+            "translate(calc(-50% + " +
+            rnd(-30, 30).toFixed(0) +
+            "px),calc(-50% - " +
+            rnd(6, 26).toFixed(0) +
+            "px)) scale(2.2)",
+          offset: Math.min(1, at + 0.4),
+        },
+        { opacity: 0 },
+      ],
+      { duration: dur, easing: "linear", fill: "both" },
+    );
+  }
+}
+/* draw ("Chiselled"): a hammer and chisel tap their way round the card's outline in a stone slab, sparks fly, then the slab falls away */
+function stoneDrawFx(L, W, H, dur) {
+  var A0 = 0.08,
+    A1 = 0.66,
+    BR = 0.7,
+    m = Math.max(6, W * 0.07),
+    sl = dfxEl(
+      L,
+      "dstone",
+      "left:" + -m + "px;top:" + -m + "px;width:" + (W + 2 * m) + "px;height:" + (H + 2 * m) + "px",
+    );
+  sl.animate(
+    [
+      { opacity: 0, transform: "scale(.9)" },
+      { opacity: 1, transform: "none", offset: A0 },
+      { opacity: 1, offset: BR - 0.003 },
+      { opacity: 0, offset: BR },
+      { opacity: 0 },
+    ],
+    { duration: dur, easing: "linear", fill: "both" },
+  );
+  var ns = "http://www.w3.org/2000/svg",
+    sv = document.createElementNS(ns, "svg");
+  sv.setAttribute("width", W);
+  sv.setAttribute("height", H);
+  sv.style.cssText = "position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:6";
+  L.appendChild(sv);
+  var rx = Math.min(9, W * 0.07),
+    per = 2 * (W + H);
+  [
+    ["#221d16", 3.2],
+    ["rgba(255,236,200,.35)", 1],
+  ].forEach(function (q) {
+    var r = document.createElementNS(ns, "rect");
+    r.setAttribute("x", 1);
+    r.setAttribute("y", 1);
+    r.setAttribute("width", W - 2);
+    r.setAttribute("height", H - 2);
+    r.setAttribute("rx", rx);
+    r.setAttribute("fill", "none");
+    r.setAttribute("stroke", q[0]);
+    r.setAttribute("stroke-width", q[1]);
+    r.style.strokeDasharray = per;
+    sv.appendChild(r);
+    r.animate(
+      [
+        { strokeDashoffset: per, opacity: 1 },
+        { strokeDashoffset: per, opacity: 1, offset: A0 },
+        { strokeDashoffset: 0, opacity: 1, offset: A1 },
+        { strokeDashoffset: 0, opacity: 1, offset: BR - 0.003 },
+        { opacity: 0, offset: BR },
+        { opacity: 0 },
+      ],
+      { duration: dur, easing: "linear", fill: "both" },
+    );
+  });
+  var N = 16,
+    pts = [];
+  for (var i = 0; i <= N; i++) {
+    var d = (per * i) / N,
+      x,
+      y;
+    if (d <= W) {
+      x = d;
+      y = 0;
+    } else if (d <= W + H) {
+      x = W;
+      y = d - W;
+    } else if (d <= 2 * W + H) {
+      x = W - (d - W - H);
+      y = H;
+    } else {
+      x = 0;
+      y = H - (d - 2 * W - H);
+    }
+    pts.push([x, y]);
+  }
+  var hs = Math.max(18, W * 0.2),
+    hm = dfxEl(L, "dham", "left:0;top:0;font-size:" + hs.toFixed(0) + "px", "🔨"),
+    kf = [
+      {
+        opacity: 0,
+        transform:
+          "translate(" +
+          (pts[0][0] + hs * 0.2).toFixed(0) +
+          "px," +
+          (pts[0][1] - hs * 0.9).toFixed(0) +
+          "px) rotate(-30deg)",
+        offset: 0,
+      },
+    ];
+  pts.forEach(function (p, i) {
+    var t = A0 + ((A1 - A0) * i) / N;
+    kf.push({
+      opacity: 1,
+      transform:
+        "translate(" +
+        (p[0] + hs * 0.2).toFixed(0) +
+        "px," +
+        (p[1] - hs * 0.9).toFixed(0) +
+        "px) rotate(" +
+        (i % 2 ? 20 : -35) +
+        "deg)",
+      offset: t,
+    });
+  });
+  kf.push({
+    opacity: 0,
+    transform:
+      "translate(" +
+      (pts[N][0] + hs * 0.2).toFixed(0) +
+      "px," +
+      (pts[N][1] - hs * 1.6).toFixed(0) +
+      "px) rotate(-30deg)",
+    offset: Math.min(0.95, A1 + 0.06),
+  });
+  kf.push({ opacity: 0, transform: "translate(0,0)" });
+  hm.animate(kf, { duration: dur, easing: "linear", fill: "both" });
+  pts.forEach(function (p, i) {
+    var t = A0 + ((A1 - A0) * i) / N;
+    for (var k = 0; k < 3; k++) {
+      var a = rnd(0, 6.283),
+        r = rnd(6, 16),
+        sp = dfxEl(L, "dspk", "left:" + p[0].toFixed(0) + "px;top:" + p[1].toFixed(0) + "px");
+      sp.animate(
+        [
+          { opacity: 0, transform: "translate(-50%,-50%) scale(.3)" },
+          { opacity: 0, offset: t },
+          { opacity: 1, transform: "translate(-50%,-50%) scale(1.2)", offset: Math.min(0.98, t + 0.01) },
+          {
+            opacity: 0,
+            transform:
+              "translate(calc(-50% + " +
+              (Math.cos(a) * r).toFixed(0) +
+              "px),calc(-50% + " +
+              (Math.sin(a) * r).toFixed(0) +
+              "px)) scale(.4)",
+            offset: Math.min(0.99, t + 0.07),
+          },
+          { opacity: 0 },
+        ],
+        { duration: dur, easing: "linear", fill: "both" },
+      );
+    }
+  });
+  var rim = [
+    [
+      [0, 0],
+      [1, 0],
+      [1, 0.12],
+      [0, 0.12],
+    ],
+    [
+      [0, 0.88],
+      [1, 0.88],
+      [1, 1],
+      [0, 1],
+    ],
+    [
+      [0, 0.12],
+      [0.12, 0.12],
+      [0.12, 0.88],
+      [0, 0.88],
+    ],
+    [
+      [0.88, 0.12],
+      [1, 0.12],
+      [1, 0.88],
+      [0.88, 0.88],
+    ],
+  ];
+  rim.forEach(function (pc) {
+    var e = dfxEl(
+      L,
+      "dstone",
+      "left:" + -m + "px;top:" + -m + "px;width:" + (W + 2 * m) + "px;height:" + (H + 2 * m) + "px",
+    );
+    stPieceAnim(e, pc, W + 2 * m, H + 2 * m, BR, dur, true);
+  });
+  STPC.forEach(function (pc) {
+    var e = dfxEl(L, "dstone", "left:0;top:0;width:" + W + "px;height:" + H + "px;border-radius:" + rx + "px");
+    stPieceAnim(e, pc, W, H, BR, dur, true);
+  });
+  stDustAt(L, W, H, BR, dur, 10);
+}
+/* discard: the card turns to stone, cracks, and its own pieces fall apart along the cracks */
+function stoneDisc(c, L, W, H, A, E) {
+  var T = 1700,
+    BR = 0.45;
+  A(
+    c,
+    [
+      { filter: "none", opacity: 1, transform: "none" },
+      { filter: "grayscale(1) brightness(.85) contrast(1.1)", opacity: 1, offset: 0.25 },
+      { filter: "grayscale(1) brightness(.8)", opacity: 1, transform: "translateX(-2px)", offset: BR - 0.04 },
+      { transform: "translateX(2px)", opacity: 1, offset: BR - 0.02 },
+      { opacity: 1, offset: BR - 0.003 },
+      { opacity: 0, offset: BR },
+      { opacity: 0 },
+    ],
+    { duration: T, easing: "linear" },
+  );
+  stCrackSvg(L, W, H, 0.15, BR, T, 1);
+  STPC.forEach(function (pc) {
+    var k = c.cloneNode(true);
+    k.removeAttribute("id");
+    k.style.filter = "grayscale(1) brightness(.8)";
+    k.style.zIndex = 7;
+    L.appendChild(k);
+    stPieceAnim(k, pc, W, H, BR, T, false);
+  });
+  stDustAt(L, W, H, 0.72, T, 12, H + rnd(10, 30));
+  return T + 300;
+}
+/* discard ("Feather and wedge"): a hammer lightly taps a nail into the top of the card; on the second tap it splits down the middle and turns to stone */
+var STHAM =
+  '<svg viewBox="0 0 48 24" width="100%" height="100%" style="display:block;overflow:visible"><defs><linearGradient id="sthg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d5d9de"/><stop offset=".55" stop-color="#8a8f96"/><stop offset="1" stop-color="#5a5f66"/></linearGradient></defs><rect x="12" y="8.5" width="35" height="5.5" rx="2.7" fill="#8b5a2b" stroke="#4a2d14" stroke-width=".8"/><rect x="2" y="2" width="12" height="20" rx="1.6" fill="url(#sthg)" stroke="#3a3d42" stroke-width=".9"/><rect x="2" y="19" width="12" height="3" rx="1" fill="#4a4e55"/></svg>';
+var STSPL = [
+  [0.5, 0],
+  [0.475, 0.16],
+  [0.53, 0.33],
+  [0.47, 0.5],
+  [0.525, 0.67],
+  [0.48, 0.84],
+  [0.51, 1],
+];
+function stoneSplitDisc(c, L, W, H, A, E) {
+  var T = 1600,
+    SP = 0.42,
+    nh = Math.max(20, H * 0.16),
+    nx = W * 0.5,
+    ny = -nh * 0.7,
+    taps = [0.22, SP - 0.01],
+    HX = 0.3,
+    HY = 0.62;
+  var nl = dfxEl(
+    L,
+    "dnail",
+    "left:" + (nx - 2) + "px;top:" + ny.toFixed(0) + "px;width:4px;height:" + nh.toFixed(0) + "px;z-index:9",
+  );
+  var nk = [
+    { opacity: 0, transform: "translateY(-10px)" },
+    { opacity: 1, transform: "none", offset: 0.1 },
+  ];
+  taps.forEach(function (t, i) {
+    nk.push({ opacity: 1, transform: "translateY(" + (i * 1.5).toFixed(1) + "px)", offset: t - 0.001 });
+    nk.push({ opacity: 1, transform: "translateY(" + ((i + 1) * 1.5).toFixed(1) + "px)", offset: t });
+  });
+  nk.push({ opacity: 1, transform: "translateY(6px) rotate(0)", offset: SP + 0.04 });
+  nk.push({ opacity: 0, transform: "translate(6px," + (H * 0.9).toFixed(0) + "px) rotate(160deg)" });
+  A(nl, nk, { duration: T, easing: "linear" });
+  var hw = Math.max(34, W * 0.36),
+    hm = dfxEl(
+      L,
+      "dhm2",
+      "left:" +
+        (nx - (hw * 8) / 48).toFixed(1) +
+        "px;top:" +
+        (ny - 2 - (hw * 0.5 * 22) / 24).toFixed(1) +
+        "px;width:" +
+        hw.toFixed(0) +
+        "px;height:" +
+        (hw / 2).toFixed(0) +
+        "px;z-index:10;transform-origin:96% 46%",
+    );
+  hm.innerHTML = STHAM;
+  var hk = [
+    { opacity: 0, transform: "rotate(40deg)" },
+    { opacity: 1, transform: "rotate(40deg)", offset: 0.12 },
+  ];
+  taps.forEach(function (t, i) {
+    hk.push({ opacity: 1, transform: "rotate(32deg)", offset: t - 0.07 });
+    hk.push({ opacity: 1, transform: "rotate(0deg)", offset: t, easing: "ease-in" });
+  });
+  hk.push({ opacity: 1, transform: "rotate(25deg)", offset: SP + 0.06 });
+  hk.push({ opacity: 0, transform: "rotate(30deg) translateY(-12px)", offset: SP + 0.16 });
+  hk.push({ opacity: 0 });
+  A(hm, hk, { duration: T, easing: "linear" });
+  taps.forEach(function (t, i) {
+    for (var k = 0; k < (i === taps.length - 1 ? 6 : 2); k++) {
+      var a = rnd(3.4, 6),
+        r = rnd(6, 13),
+        sp = dfxEl(L, "dspk", "left:" + nx + "px;top:" + ny.toFixed(0) + "px;z-index:10");
+      A(
+        sp,
+        [
+          { opacity: 0, transform: "translate(-50%,-50%) scale(.3)" },
+          { opacity: 0, offset: t },
+          { opacity: 1, transform: "translate(-50%,-50%) scale(1)", offset: Math.min(0.98, t + 0.01) },
+          {
+            opacity: 0,
+            transform:
+              "translate(calc(-50% + " +
+              (Math.cos(a) * r).toFixed(0) +
+              "px),calc(-50% + " +
+              (Math.sin(a) * r).toFixed(0) +
+              "px)) scale(.4)",
+            offset: Math.min(0.99, t + 0.06),
+          },
+          { opacity: 0 },
+        ],
+        { duration: T, easing: "linear" },
+      );
+    }
+  });
+  A(
+    c,
+    [
+      { filter: "none", opacity: 1, transform: "none" },
+      { filter: "none", opacity: 1, transform: "none", offset: taps[0] },
+      { transform: "translateY(1px)", offset: taps[0] + 0.01 },
+      { transform: "none", offset: taps[0] + 0.04 },
+      { filter: "none", opacity: 1, transform: "none", offset: SP - 0.003 },
+      { opacity: 0, offset: SP },
+      { opacity: 0 },
+    ],
+    { duration: T, easing: "linear" },
+  );
+  var ns = "http://www.w3.org/2000/svg",
+    sv = document.createElementNS(ns, "svg");
+  sv.setAttribute("width", W);
+  sv.setAttribute("height", H);
+  sv.style.cssText = "position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:8";
+  L.appendChild(sv);
+  var d = STSPL.map(function (p, k) {
+    return (k ? "L" : "M") + (p[0] * W).toFixed(1) + " " + (p[1] * H).toFixed(1);
+  }).join(" ");
+  [
+    ["#0d0b08", 3],
+    ["rgba(255,240,215,.8)", 1.1],
+  ].forEach(function (q) {
+    var pa = document.createElementNS(ns, "path");
+    pa.setAttribute("d", d);
+    pa.setAttribute("fill", "none");
+    pa.setAttribute("stroke", q[0]);
+    pa.setAttribute("stroke-width", q[1]);
+    pa.setAttribute("stroke-linejoin", "round");
+    sv.appendChild(pa);
+    var Lp = H * 1.08;
+    pa.style.strokeDasharray = Lp;
+    A(
+      pa,
+      [
+        { strokeDashoffset: Lp, opacity: 1 },
+        { strokeDashoffset: Lp, opacity: 1, offset: SP - 0.01 },
+        { strokeDashoffset: 0, opacity: 1, offset: SP + 0.01 },
+        { strokeDashoffset: 0, opacity: 1, offset: SP + 0.03 },
+        { strokeDashoffset: 0, opacity: 0, offset: SP + 0.05 },
+        { opacity: 0 },
+      ],
+      { duration: T, easing: "linear" },
+    );
+  });
+  [
+    [[0, 0]].concat(STSPL, [[0, 1]]),
+    STSPL.concat([
+      [1, 1],
+      [1, 0],
+    ]),
+  ].forEach(function (pc, side) {
+    var k = c.cloneNode(true);
+    k.removeAttribute("id");
+    k.style.zIndex = 7;
+    k.style.clipPath =
+      "polygon(" +
+      pc
+        .map(function (p) {
+          return (p[0] * 100).toFixed(1) + "% " + (p[1] * 100).toFixed(1) + "%";
+        })
+        .join(",") +
+      ")";
+    k.style.transformOrigin = (side ? "100%" : "0%") + " 100%";
+    L.appendChild(k);
+    var sg = side ? 1 : -1,
+      stf = "grayscale(1) sepia(.15) brightness(.82) contrast(1.15)";
+    A(
+      k,
+      [
+        { opacity: 0, filter: stf, transform: "none" },
+        { opacity: 0, filter: stf, transform: "none", offset: SP - 0.002 },
+        { opacity: 1, filter: stf + " brightness(1.5)", transform: "none", offset: SP },
+        { opacity: 1, filter: stf, transform: "translateX(" + sg * 3 + "px)", offset: SP + 0.08 },
+        {
+          opacity: 1,
+          filter: stf,
+          transform: "translateX(" + sg * 5 + "px) rotate(" + sg * 6 + "deg)",
+          offset: SP + 0.2,
+          easing: "cubic-bezier(.5,0,.9,.6)",
+        },
+        {
+          opacity: 0,
+          filter: stf,
+          transform:
+            "translate(" + (sg * W * 0.3).toFixed(0) + "px," + (H * 0.5).toFixed(0) + "px) rotate(" + sg * 38 + "deg)",
+        },
+      ],
+      { duration: T, easing: "linear" },
+    );
+  });
+  stDustAt(L, W, H, SP, T, 6, rnd(0.05, 0.2) * H);
+  stDustAt(L, W, H, 0.8, T, 10, H + rnd(10, 30));
+  return T + 300;
+}
+
+var DRAWDUR={nature:2000,spark:2300,smoke:1900,sleet:2300,stone:1800};
 var HEAR=null;
 function fxShake(){}
 var CURL=null;var render=function(){};function sP(n){n=+n;return cells[n]?cells[n].p:(isNaN(n)?cells[1].p:null)}function sHome(){return cells[0].p}function homeIdx(){return 0}function stCasCells(){return [0,1,2]}function ctrFx(cx,cy,fn){fn(CURL)}function counterFx(){}function deckById(){return null}function slWallNs(){return [1]}function slEdge(a,b){return [[cells[a].p,cells[b].p]]}function slDomes(){return []}
@@ -5093,8 +7981,44 @@ function play(cell){
   }
   cell._tm.push(setTimeout(function(){play(cell)},dur+1200));
 }
+
+function sampleCard(dk,st){
+  var S=SAMPLE[dk],c=document.createElement('div');c.className='hcard';c.dataset.deck=dk;c.style.setProperty('--dc',S.color);
+  var b=document.createElement('b');b.textContent=S.name;c.appendChild(b);
+  var h=document.createElement('span');h.className='hph';h.textContent=S.phase+' phase · '+S.deck;c.appendChild(h);
+  var t=document.createElement('span');t.className='ht';t.textContent=S.text.length>105?S.text.slice(0,102)+'...':S.text;c.appendChild(t);
+  var r=document.createElement('div');r.className='hb';['Play','Discard'].forEach(function(x){var q=document.createElement('button');q.textContent=x;r.appendChild(q)});c.appendChild(r);
+  st.appendChild(c);
+  var proto=Object.getPrototypeOf(c).getBoundingClientRect;
+  c.getBoundingClientRect=function(){var a=proto.call(c),o=st.getBoundingClientRect();return {left:a.left-o.left,top:a.top-o.top,width:a.width,height:a.height,right:a.right-o.left,bottom:a.bottom-o.top,x:a.left-o.left,y:a.top-o.top}};
+  return c;
+}
+function dclip(box){
+  if(!box.isConnected)return;
+  (box._tm||[]).forEach(clearTimeout);box._tm=[];
+  var st=box.querySelector('.dstage');st.innerHTML='';var fxr=document.createElement('div');fxr.className='dfxroot';st.appendChild(fxr);
+  var dk=box._dk,kind=box._kind,card=sampleCard(dk,st),dur;DCUR={fxr:fxr};
+  var snd=function(){if(HEAR===box&&SNDST.on)sndDeckPlay(dk,kind)};
+  try{
+    if(kind==='draw'){drawCardAnim(card,dk,0,0,true);snd();dur=DRAWDUR[dk]+900}
+    else{box._tm.push(setTimeout(function(){try{DCUR={fxr:fxr};var sn=dcSnap(card);card.style.visibility='hidden';dcPlay(sn);snd()}catch(e){console.log('discard',dk,e)}},600));dur=2800}
+  }catch(e){console.log(kind,dk,e)}
+  box._tm.push(setTimeout(function(){dclip(box)},dur+1200));
+}
+function deckClips(deck,L){
+  var d=document.createElement('div');d.className='card';d.innerHTML="<h2>Draw and discard</h2><div class='ph'>When a card of this deck arrives in the hand and when it is discarded</div><p>The game's own animation code, run on a sample card.</p><div class='row'></div>";
+  [['draw','Draw','A short rising sound as the card arrives.'],['disc','Discard','A short falling sound as the card leaves.']].forEach(function(a){
+    var cell=document.createElement('div');cell.className='cell';cell.style.maxWidth='320px';
+    cell.innerHTML="<b></b><div class='dstage'></div><div class='dbtns'><button class='rep'>Replay</button><button class='lis'>Listen</button></div><small></small>";
+    cell.querySelector('b').textContent=a[1];cell.querySelector('small').textContent=a[2];cell._dk=deck;cell._kind=a[0];
+    cell.querySelector('.rep').onclick=function(){dclip(cell)};
+    cell.querySelector('.lis').onclick=function(){setSound(true);if(HEAR){HEAR.classList.remove('hear')}HEAR=cell;cell.classList.add('hear');dclip(cell)};
+    d.querySelector('.row').appendChild(cell);
+  });
+  L.appendChild(d);[].forEach.call(d.querySelectorAll('.cell'),dclip);
+}
 function build(deck){
-  var L=document.getElementById("list");L.innerHTML="";
+  var L=document.getElementById("list");L.innerHTML="";if(SAMPLE[deck])deckClips(deck,L);
   CARDS.filter(function(c){return c.deck===deck}).forEach(function(c){
     var d=document.createElement("div");d.className="card";
     d.innerHTML="<h2></h2><div class='ph'></div><p></p><div class='row'></div>";

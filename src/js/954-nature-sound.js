@@ -62,8 +62,8 @@
   /* the sharp crack of a lightning strike: a bright noise burst with a short low boom under it */
   function crack(B, at, g) {
     sndPlay("crack", B + at, function () {
-      sndNoise({ at: B + at, dur: 140, type: "bandpass", f0: 5000, f1: 900, q: 0.9, gain: g, atk: 0.001, wet: 0.15 });
-      sndTone({ at: B + at, dur: 260, type: "sine", f0: 140, f1: 45, gain: g * 0.8, atk: 0.003 });
+      sndNoise({ at: B + at, dur: 140, type: "bandpass", f0: 5000, f1: 900, q: 0.9, gain: g, atk: 0.001, wet: 0.6 });
+      sndTone({ at: B + at, dur: 260, type: "sine", f0: 140, f1: 45, gain: g * 0.8, atk: 0.003, wet: 0.5 });
     });
   }
   function chime(B, at, n, g) {

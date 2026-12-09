@@ -1,0 +1,86 @@
+/* ===== Draw and discard sounds per deck (request BV) =====
+   Draw = a short rising sound as the card arrives, discard = a short falling sound as it leaves, in each deck's sound style.
+   SNDDECK[deck] = { draw(B, dur), disc(B, dur) }: B = ms offset, dur = length of the picture. Nothing lingers, one voice per kind. */
+var SNDDECK = {};
+(function () {
+  var R = SNDDECK;
+  function bub(B, n, dur, up, g) {
+    for (var i = 0; i < n; i++) {
+      var f = 300 + Math.random() * 300 + (up ? i * 70 : (n - i) * 70);
+      sndTone({ at: B + (dur * i) / n, dur: 110, type: "sine", f0: f, f1: f * (up ? 1.5 : 0.6), gain: g, atk: 0.004, wet: 0.2 });
+    }
+  }
+  R.spark = {
+    draw: function (B, D) {
+      sndNoise({ at: B, dur: D * 0.55, type: "bandpass", f0: 1500, f1: 5200, q: 0.8, gain: 0.06, atk: D / 2500 });
+      sndCrackle({ at: B + D * 0.1, dur: D * 0.7, n: 14, gain: 0.08 });
+      sndNoise({ at: B + D * 0.45, dur: 520, type: "bandpass", f0: 300, f1: 1500, q: 0.7, gain: 0.09, atk: 0.12, wet: 0.15 });
+      sndTone({ at: B + D * 0.85, dur: 220, type: "sine", f0: 130, f1: 55, gain: 0.1, atk: 0.01 });
+    },
+    disc: function (B, D) {
+      sndCrackle({ at: B, dur: 1100, n: 18, gain: 0.09 });
+      sndNoise({ at: B, dur: 1200, type: "lowpass", f0: 1400, f1: 180, q: 0.8, gain: 0.08, atk: 0.06, wet: 0.15 });
+      sndTone({ at: B + 100, dur: 900, type: "sine", f0: 210, f1: 60, gain: 0.07, atk: 0.05 });
+    },
+  };
+  R.sleet = {
+    draw: function (B, D) {
+      sndTone({ at: B, dur: D * 0.85, type: "sine", f0: 55, f1: 100, gain: 0.12, atk: D / 2200, wet: 0.35 });
+      bub(B + D * 0.1, 8, D * 0.6, true, 0.05);
+      sndNoise({ at: B + D * 0.55, dur: 500, type: "lowpass", f0: 400, f1: 1400, q: 0.8, gain: 0.05, atk: 0.2, wet: 0.3 });
+      sndTone({ at: B + D * 0.9, dur: 160, type: "sine", f0: 950, f1: 420, gain: 0.07, atk: 0.003, wet: 0.3 });
+    },
+    disc: function (B, D) {
+      sndNoise({ at: B + 80, dur: 320, type: "bandpass", f0: 1300, f1: 260, q: 3, gain: 0.1, atk: 0.02, wet: 0.2 });
+      sndTone({ at: B + 150, dur: 1300, type: "sine", f0: 140, f1: 42, gain: 0.12, atk: 0.1, wet: 0.35 });
+      bub(B + 500, 7, 800, false, 0.05);
+    },
+  };
+  R.smoke = {
+    draw: function (B, D) {
+      sndNoise({ at: B + D * 0.1, dur: 600, type: "bandpass", f0: 400, f1: 1500, q: 0.7, gain: 0.06, atk: 0.25, wet: 0.2 });
+      sndNoise({ at: B + D * 0.5, dur: 420, type: "bandpass", f0: 2200, f1: 900, q: 0.8, gain: 0.05, atk: 0.05 });
+      sndTone({ at: B + D * 0.8, dur: 240, type: "sine", f0: 100, f1: 55, gain: 0.07, atk: 0.01 });
+    },
+    disc: function (B, D) {
+      for (var i = 0; i < 7; i++) sndNoise({ at: B + i * 70, dur: 150, type: "bandpass", f0: 2500 + i * 200, f1: 4200, q: 1.4, gain: 0.05, atk: 0.01 });
+      sndNoise({ at: B, dur: 1200, type: "lowpass", f0: 1800, f1: 350, q: 0.7, gain: 0.07, atk: 0.1, wet: 0.2 });
+    },
+  };
+  R.stone = {
+    draw: function (B, D) {
+      sndNoise({ at: B, dur: D * 0.7, type: "bandpass", f0: 220, f1: 460, q: 2, gain: 0.1, atk: D / 2500 });
+      sndCrackle({ at: B + D * 0.3, dur: D * 0.4, n: 8, gain: 0.06 });
+      sndTone({ at: B + D * 0.78, dur: 320, type: "sine", f0: 95, f1: 38, gain: 0.17, atk: 0.006 });
+      sndNoise({ at: B + D * 0.78, dur: 200, type: "lowpass", f0: 900, f1: 140, q: 0.7, gain: 0.08, atk: 0.004 });
+      sndNoise({ at: B + D * 0.82, dur: 520, type: "highpass", f0: 4000, f1: 5500, q: 0.5, gain: 0.03, atk: 0.1 });
+    },
+    disc: function (B, D) {
+      sndNoise({ at: B, dur: 140, type: "bandpass", f0: 4200, f1: 800, q: 1.2, gain: 0.12, atk: 0.002 });
+      sndTone({ at: B, dur: 300, type: "sine", f0: 120, f1: 40, gain: 0.14, atk: 0.005 });
+      sndCrackle({ at: B + 160, dur: 800, n: 12, gain: 0.08 });
+      sndNoise({ at: B + 300, dur: 600, type: "highpass", f0: 4000, f1: 5500, q: 0.5, gain: 0.03, atk: 0.08 });
+    },
+  };
+  R.nature = {
+    draw: function (B, D) {
+      for (var i = 0; i < 7; i++) sndNoise({ at: B + i * (D * 0.09), dur: 110, type: "bandpass", f0: 1800 + i * 200, f1: 3200, q: 1.1, gain: 0.04 + i * 0.004, atk: 0.012 });
+      sndTone({ at: B + D * 0.4, dur: 500, type: "sawtooth", f0: 120, f1: 190, gain: 0.04, atk: 0.15, grit: 1, wet: 0.15 });
+      sndTone({ at: B + D * 0.85, dur: 240, type: "sine", f0: 110, f1: 50, gain: 0.09, atk: 0.01 });
+    },
+    disc: function (B, D) {
+      sndNoise({ at: B, dur: 1100, type: "bandpass", f0: 2500, f1: 700, q: 0.8, gain: 0.07, atk: 0.12, wet: 0.2 });
+      for (var i = 0; i < 8; i++) sndNoise({ at: B + i * 90, dur: 100, type: "bandpass", f0: 3200 - i * 220, f1: 1800, q: 1.1, gain: 0.04, atk: 0.01 });
+    },
+  };
+})();
+/* plays a deck's draw or discard sound (kind "draw" or "disc"); durations match the pictures (DRAWDUR, about 1.4 s for discards) */
+function sndDeckPlay(dk, kind, at) {
+  var r = SNDDECK[dk];
+  if (!r || !r[kind]) return;
+  var D = kind === "draw" ? (typeof DRAWDUR !== "undefined" && DRAWDUR[dk]) || 1800 : 1400;
+  sndPlay("deck-" + kind, at || 0, function () {
+    r[kind](at || 0, D);
+  });
+}
+window.RealmSound.deck = sndDeckPlay;

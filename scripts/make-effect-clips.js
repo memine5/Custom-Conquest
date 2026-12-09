@@ -22,6 +22,21 @@ setTimeout(()=>{
  const sext=[['510-stars-deck.js','sAn'],['510-stars-deck.js','sStarP'],['510-stars-deck.js','sStar'],['510-stars-deck.js','sTwinkle'],['510-stars-deck.js','sPulse'],['380-greed-deck-r2.js','gCoin'],['510-stars-deck.js','sRm'],['510-stars-deck.js','sLine'],['510-stars-deck.js','magicCircle'],['440-lasting-effects.js','bannerG'],['440-lasting-effects.js','emojiBadge'],['420-nature-misc-r3.js','cardG'],['420-nature-misc-r3.js','flyArc'],['380-greed-deck-r2.js','coinFlight'],['430-momentum-fate-plague-fx.js','eyeFx']].map(a=>sfn(a[0],a[1])).join('\n');
  const stone='var STONEC="#e67e22";\n'+sext+'\n'+sh+'\n'+sbh+'\n'+sph;
  const code=snd+'\n'+runes+'\n'+kit.slice(k0,k1)+'\n'+tier.slice(t0,t1)+'\n'+mods+'\n'+sa+'\n'+theme+'\n'+pol+'\n'+fns+'\n'+stone;
+
+ /* draw and discard clips: the game's own DOM animation code */
+ const varSrc=(file,name)=>{const s=src(file),i=s.indexOf('var '+name+' =');const j=s.indexOf('\n];',i);return s.slice(i,j+3)};
+ const dd=[['500-draw-anims.js','dfxLayer'],['500-draw-anims.js','dfxEl'],['500-draw-anims.js','drawFx3'],['500-draw-anims.js','dfxFollow'],['500-draw-anims.js','drawCardAnim'],['490-discard-anims.js','dcSnap'],['490-discard-anims.js','dcPlay'],['350-card-effects-r2.js','stepK']].map(a=>fnSrc(a[0],a[1])).join('\n')+'\n'+[['917-spark-anims.js','var SPKFL','function spFlameSvg('],['920-smoke-anims.js','var SMOKEKF','window.RealmSmokeFx'],['921-sleet-anims.js','var SLRUNES','window.RealmSleetFx']].map(a=>{const t=src(a[0]);return t.slice(t.indexOf(a[1]),t.indexOf(a[2]))}).join('\n')+'\n'+[['520-stone-deck.js','STONEKF'],['917-spark-anims.js','SPARKKF'],['920-smoke-anims.js','SMOKEKF'],['921-sleet-anims.js','SLEETKF']].map(a=>varSrc(a[0],a[1])).join('\n')+'\n'+(()=>{const t=src('520-stone-deck.js'),a=t.indexOf('var STG ='),b=t.indexOf('DRAWDUR.stone');const c=t.indexOf('var STONEKF ='),d=t.indexOf('function stoneMapBurst(');return t.slice(a,b)+t.slice(c,d)})()+'\nvar DRAWDUR={nature:2000,spark:2300,smoke:1900,sleet:2300,stone:1800};';
+ const sndDeck=src('955-deck-sound.js').replace(/^window\.RealmSound.*$/m,'');
+ const cls=new Set(['dfx','dcard','hcard','hph','ht','hb','hq']);
+ (dd.match(/(?:dfxEl\([A-Za-z0-9_]+,\s*|\bE\(\s*)"([a-zA-Z0-9_ -]+)"/g)||[]).forEach(m=>m.match(/"([^"]+)"/)[1].split(' ').forEach(x=>cls.add(x)));
+ (dd.match(/className\s*=\s*"([^"]+)"/g)||[]).forEach(m=>m.match(/"([^"]+)"/)[1].split(' ').forEach(x=>cls.add(x)));
+ const cssAll=['010-base.css','020-turn-ui.css'].map(f=>fs.readFileSync(path.join(root,'src/css',f),'utf8')).join('\n');
+ const rules=[];{let d=0,st=0;for(let i=0;i<cssAll.length;i++){const ch=cssAll[i];if(ch==='{')d++;else if(ch==='}'){d--;if(d===0){rules.push(cssAll.slice(st,i+1).trim());st=i+1}}}}
+ const keep=rules.filter(r=>{if(r.startsWith('@'))return false;const sel=r.slice(0,r.indexOf('{'));if(/\.stage|\.handbar|\.side|\.mapwrap|body|html|\.cell|\.card\b|#/.test(sel))return false;return [...cls].some(c=>new RegExp('\\.'+c+'(?![a-zA-Z0-9_-])').test(sel))});
+ const kfUsed=new Set();keep.forEach(r=>{(r.match(/animation(?:-name)?:\s*([a-zA-Z0-9_-]+)/g)||[]).forEach(m=>kfUsed.add(m.split(/:\s*/)[1]))});
+ const kfRules=rules.filter(r=>/^@keyframes/.test(r)&&(()=>{const n=r.match(/^@keyframes\s+([A-Za-z0-9_-]+)/)[1];return kfUsed.has(n)||new RegExp('\\b'+n+'\\b').test(dd)})());
+ const ddCss=keep.concat(kfRules).join('\n').replace(/position:fixed/g,'position:absolute');
+ const sample={};['spark','sleet','smoke','stone','nature'].forEach(k=>{const c=L.cards.find(x=>x.deck===k);const d=L.decks.find(x=>x.id===k);sample[k]={name:c.name,phase:c.phase,text:c.text,deck:d.name,color:d.color||d.c||d.col||'#c9a24a'}});
  const cards=L.cards.filter(c=>DONE.includes(c.deck)).map(c=>({id:c.id,deck:c.deck,name:c.name,phase:c.phase,text:c.text,plays:c.id==='sleet-abyssal-ascension'?[3]:P.plays(c.id),
    note:{1:'',2:'',3:''}}));
  if(DONE.includes('stone'))[['fort','Build: Fortification','A Fortification stands on an allied space.'],['wall','Build: Rampart','A wall runs along the borders of the picked space.'],['shield','Build: Bulwark Dome','A dome covers the picked space.'],['pontoon','Build: Causeway','A Causeway links the shores.']].forEach(a=>cards.push({id:'stone-build-'+a[0],deck:'stone',name:a[1],phase:'Recruit',text:a[2]+' Costs 10g with Master Builder.',plays:[2],note:{1:'',2:'',3:''}}));
@@ -29,7 +44,7 @@ setTimeout(()=>{
  const NOTES={'sleet-tentacle-snare':'when the trap is triggered','sleet-iceberg':'when the trap is triggered','sleet-sea-monster':'when the trap is triggered','spark-ember-trap':'when the trap is triggered','spark-volcanic-fumes':'when the trap is triggered','smoke-watching-eyes':'when the trap is triggered','nature-sinkhole':'when the trap is triggered','nature-brambles':'when the trap is triggered','nature-ambush':'when the trap is triggered','nature-hunted':'when the trap is triggered','spark-blaze-of-glory':'when played; the explosion comes at the start of Combat'};
  cards.forEach(c=>{c.cond=NOTES[c.id]||''});
  let t=fs.readFileSync(path.join(__dirname,'effect-clips.tpl.html'),'utf8');
- t=t.replace('/*CARDS*/[]',()=>JSON.stringify(cards).replace(/</g,'\\u003c')).replace('/*DECKS*/[]',()=>JSON.stringify(decks)).replace('/*CSS*/',()=>css020).replace('/*CODE*/',()=>code.replace(/<\/script>/g,'<\\/script>'));
+ t=t.replace('/*CARDS*/[]',()=>JSON.stringify(cards).replace(/</g,'\\u003c')).replace('/*DECKS*/[]',()=>JSON.stringify(decks)).replace('/*CSS*/',()=>css020).replace('/*DDCSS*/',()=>ddCss).replace('/*SAMPLE*/{}',()=>JSON.stringify(sample)).replace('/*DDCODE*/',()=>(sndDeck+'\n'+dd).replace(/<\/script>/g,'<\\/script>')).replace('/*CODE*/',()=>code.replace(/<\/script>/g,'<\\/script>'));
  fs.writeFileSync(path.join(root,'docs/effect-clips.html'),t);
  console.log('docs/effect-clips.html',cards.length,'cards');process.exit(0);
 },400);
