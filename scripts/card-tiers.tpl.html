@@ -1,0 +1,89 @@
+<title>Card Animation Tiers</title>
+<meta name="claude:search" content="A sheet listing every Custom Conquest card by deck. Pick a Small, Medium or Big animation tier for each card from a dropdown, set a whole deck at once, filter and search. Choices are saved so the game's card and map effects can scale with them.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: sticky toolbar over a legend/compare strip, then one section per deck, newest decks first; one row per card with a tier select */
+:root{--bg:#f4f1f6;--panel:#fff;--fg:#1d1a26;--mut:#6b6679;--line:#ddd7e6;--acc:#6a3fd0;--s:#4a9a6a;--m:#d09a2a;--b:#d0452f;--chip:#ece7f5;--font:"Inter",system-ui,sans-serif;--disp:"Cinzel","Georgia",serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15121c;--panel:#1e1a29;--fg:#ece8f4;--mut:#9a93ad;--line:#322c42;--acc:#a98aff;--s:#62c488;--m:#e5b44a;--b:#ff7a60;--chip:#2a2438;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15121c;--panel:#1e1a29;--fg:#ece8f4;--mut:#9a93ad;--line:#322c42;--acc:#a98aff;--s:#62c488;--m:#e5b44a;--b:#ff7a60;--chip:#2a2438;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--font);padding-block:16px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font:600 1.6rem var(--disp);letter-spacing:.04em;margin:0;text-wrap:balance}
+p{margin:0;color:var(--mut)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}
+.top input,.top select,.row select,.dh select{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0}
+.top input{flex:1 1 180px}
+.prog{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mut)}
+.prog b{color:var(--fg)}
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.tier{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tier h3{margin:0;font-size:.95rem;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.stage{height:96px;position:relative;overflow:hidden;border-radius:6px;background:radial-gradient(circle at 50% 60%,#2a2238,#120f19)}
+.stage::after{content:"";position:absolute;left:50%;top:60%;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--c);opacity:.5}
+.stage i{position:absolute;left:50%;top:60%;width:20px;height:20px;margin:-10px;border-radius:50%;border:2px solid var(--c);opacity:0}
+.stage u{position:absolute;left:50%;top:60%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--c);opacity:0}
+.stage.go i{animation:ring var(--d) cubic-bezier(.2,.7,.3,1) var(--dl) both}
+.stage.go u{animation:spk var(--d) ease-out var(--dl) both}
+@keyframes ring{0%{transform:scale(.3);opacity:.95}100%{transform:scale(var(--r));opacity:0}}
+@keyframes spk{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--x),var(--y));opacity:0}}
+.stage.shake{animation:shk .5s .25s}
+@keyframes shk{0%,100%{transform:none}25%{transform:translate(3px,-2px)}50%{transform:translate(-3px,2px)}75%{transform:translate(2px,2px)}}
+.deck{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.dh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--chip)}
+.dh h2{margin:0;font:600 1.05rem var(--disp);letter-spacing:.04em;flex:1 1 auto}
+.dh small{color:var(--mut);font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) 120px;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.nm{font-weight:600;min-width:0}
+.ph{display:inline-block;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;background:var(--chip);color:var(--mut);border-radius:4px;padding:1px 6px;margin-left:6px;font-weight:500}
+.tx{color:var(--mut);font-size:.85rem;min-width:0}
+.row select{width:100%;border-left-width:4px}
+.row[data-t="s"] select{border-left-color:var(--s)}.row[data-t="m"] select{border-left-color:var(--m)}.row[data-t="b"] select{border-left-color:var(--b)}
+.row[data-t=""] select{border-left-color:var(--line)}
+.note{font-size:.8rem;color:var(--mut)}
+@media (max-width:640px){.row{grid-template-columns:1fr}.prog{margin-left:0;width:100%}}
+@media (prefers-reduced-motion:reduce){.stage.go i,.stage.go u,.stage.shake{animation:none}.stage i{opacity:.6}}
+</style>
+<div class="wrap">
+<div><h1>Card Animation Tiers</h1><p>Pick how big each card's map and card effect should look: Small, Medium or Big. Your picks save on this page and I read them when I polish the effects.</p></div>
+<div class="leg" id="leg"></div>
+<div class="top"><input id="q" type="search" placeholder="Search cards" aria-label="Search cards"><select id="fd" aria-label="Show deck"></select><select id="ft" aria-label="Show tier"><option value="">All tiers</option><option value="-">Not set yet</option><option value="s">Small</option><option value="m">Medium</option><option value="b">Big</option></select><span class="prog" id="prog"></span></div>
+<div class="note" id="st">Loading saved picks…</div>
+<div id="decks" style="display:flex;flex-direction:column;gap:14px"></div>
+</div>
+<script>
+var CARDS=/*CARDS*/[];
+var DECKS=/*DECKS*/[];
+var TN={s:"Small",m:"Medium",b:"Big"},TC={s:"var(--s)",m:"var(--m)",b:"var(--b)"};
+var TIERS={s:{h:"Small",t:"One quick burst, no aftermath. Utility cards, single hits and small gains.",n:1,r:3,k:5,d:"0.7s"},m:{h:"Medium",t:"A bigger burst with a second ring, sparks and a short lingering mark.",n:2,r:5,k:10,d:"1.1s"},b:{h:"Big",t:"Several layers, wide spread, lingering aftermath and a brief map shake. Reserved for the strongest cards.",n:3,r:8,k:18,d:"1.6s"}};
+var pick={},db=null,DB_OK=false;
+function $(i){return document.getElementById(i)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function buildLegend(){var L=$("leg");["s","m","b"].forEach(function(k){var T=TIERS[k],c=el("div","tier"),h=el("h3");var d=el("span","dot");d.style.background=TC[k];h.appendChild(d);h.appendChild(document.createTextNode(T.h));c.appendChild(h);var st=el("div","stage");st.id="stg"+k;st.style.setProperty("--c",TC[k]);for(var i=0;i<T.n;i++){var r=el("i");r.style.setProperty("--r",T.r*(1+i*.45));r.style.setProperty("--d",T.d);r.style.setProperty("--dl",(i*.18)+"s");st.appendChild(r)}for(i=0;i<T.k;i++){var s=el("u"),a=i/T.k*6.283+i,m=T.r*13*(.6+(i%3)*.25);s.style.setProperty("--x",Math.cos(a)*m+"px");s.style.setProperty("--y",Math.sin(a)*m*.7+"px");s.style.setProperty("--d",T.d);s.style.setProperty("--dl","0s");st.appendChild(s)}c.appendChild(st);c.appendChild(el("p",null,T.t));L.appendChild(c)});var b=el("button",null,"Replay");b.style.cssText="grid-column:1/-1;justify-self:start;font:inherit;padding:5px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);cursor:pointer";b.onclick=replay;L.appendChild(b);replay()}
+function replay(){["s","m","b"].forEach(function(k){var s=$("stg"+k);s.classList.remove("go","shake");void s.offsetWidth;s.classList.add("go");if(k==="b")s.classList.add("shake")})}
+function sel(v,withBlank,label){var s=el("select");if(withBlank){var o=el("option",null,label||"Not set");o.value="";s.appendChild(o)}["s","m","b"].forEach(function(k){var o=el("option",null,TN[k]);o.value=k;s.appendChild(o)});s.value=v||"";return s}
+function save(id,v){pick[id]=v;try{localStorage.setItem("cc-tiers",JSON.stringify(pick))}catch(e){}if(db){db.doc("tiers/"+id).set({id:id,tier:v||""}).then(function(){DB_OK=true;$("st").textContent="Saved."}).catch(function(){$("st").textContent="Could not save to the shared store; kept in this browser only."})}}
+function render(){
+ var q=$("q").value.toLowerCase(),fd=$("fd").value,ft=$("ft").value,root=$("decks");root.innerHTML="";var set=0;
+ DECKS.forEach(function(d){var cs=CARDS.filter(function(c){return c.deck===d.id});cs.forEach(function(c){if(pick[c.id])set++});
+  if(fd&&fd!==d.id)return;
+  var vis=cs.filter(function(c){var t=pick[c.id]||"";return (!q||(c.name+" "+c.text).toLowerCase().indexOf(q)>=0)&&(!ft||(ft==="-"?!t:t===ft))});
+  if(!vis.length)return;
+  var D=el("section","deck"),h=el("div","dh");h.appendChild(el("h2",null,d.name));var n=cs.filter(function(c){return pick[c.id]}).length;h.appendChild(el("small",null,n+" of "+cs.length+" set"));
+  var all=sel("",true,"Set all…");all.setAttribute("aria-label","Set every "+d.name+" card");all.onchange=function(){if(!all.value)return;var v=all.value;cs.forEach(function(c){save(c.id,v)});render()};h.appendChild(all);D.appendChild(h);
+  vis.forEach(function(c){var r=el("div","row");r.dataset.t=pick[c.id]||"";var a=el("div","nm",c.name);a.appendChild(el("span","ph",c.phase));r.appendChild(a);r.appendChild(el("div","tx",c.text));var s=sel(pick[c.id],true);s.id="t-"+c.id;s.setAttribute("aria-label","Animation tier for "+c.name);s.onchange=function(){save(c.id,s.value);r.dataset.t=s.value;upd()};r.appendChild(s);D.appendChild(r)});
+  root.appendChild(D)});
+ upd()}
+function upd(){var n=0;CARDS.forEach(function(c){if(pick[c.id])n++});$("prog").innerHTML="<b>"+n+"</b> of "+CARDS.length+" cards set"}
+(function init(){
+ var fd=$("fd"),o=el("option",null,"All decks");o.value="";fd.appendChild(o);DECKS.forEach(function(d){var p=el("option",null,d.name);p.value=d.id;fd.appendChild(p)});
+ try{pick=JSON.parse(localStorage.getItem("cc-tiers")||"{}")||{}}catch(e){pick={}}
+ buildLegend();render();["q","fd","ft"].forEach(function(i){$(i).addEventListener("input",render)});
+ var done=false,tm=setTimeout(function(){if(!done)$("st").textContent="Shared store not available; picks are kept in this browser only."},10000);
+ if(window.claude&&claude.use)claude.use("db").then(function(d){done=true;clearTimeout(tm);if(!d){$("st").textContent="Shared store not available; picks are kept in this browser only.";return}db=d;
+  d.collection("tiers").onSnapshot(function(s){if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;var changed=false;s.docs.forEach(function(x){var v=x.data();if(v&&(pick[v.id]||"")!==(v.tier||"")&&!document.activeElement.matches("select")){pick[v.id]=v.tier||"";changed=true}});$("st").textContent="Saved picks load automatically and are shared with Claude.";if(changed)render()},function(){$("st").textContent="Could not read the shared store; picks are kept in this browser only."})
+ }).catch(function(){$("st").textContent="Shared store not available; picks are kept in this browser only."});else $("st").textContent="Shared store not available; picks are kept in this browser only."
+})();
+</script>
