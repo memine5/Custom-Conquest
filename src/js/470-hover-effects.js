@@ -71,7 +71,7 @@ function kingFxList(k) {
     A(
       "🩸",
       "Fresh Meat",
-      "Free foot soldier at each castle for the next " + f.fresh[k] + " Draw phase" + (f.fresh[k] === 1 ? "" : "s"),
+      "Free Foot Soldier at each castle you own at the start of every Draw phase",
     );
   if (f.decay && f.decay[k]) A("🪰", "Decay", "Your next Wither plays twice");
   (f.truce || []).forEach(function (t) {

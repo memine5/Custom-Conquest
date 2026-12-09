@@ -404,6 +404,7 @@ function smkBsHit(from, n, seat) {
             if (!u.dead && u.at === n) u.bsT = G.turn;
           });
           log("🗡️ " + F[seat].name + " strikes from behind: the attacking units gain Rampage.");
+          if (typeof fxQueue === "function") fxQueue("smoke-backstab", [n], 2);
         }
         sl.forEach(function (u) {
           if (u.stp) {
@@ -667,6 +668,15 @@ FX["smoke-assassinate"] = function (k) {
           b.flk[u.id] = 1;
         });
       });
+      if (typeof fxQueue === "function") {
+        var sp = {};
+        hs.forEach(function (u) {
+          if (u.asn1 === G.turn && !sp[u.at]) {
+            sp[u.at] = 1;
+            fxQueue("smoke-assassinate", [u.at], 2);
+          }
+        });
+      }
       if (hs.some(function (u) { return u.asn1 === G.turn; })) log("🗡️ Hidden units strike from the dark: 2 HP per hit in the first combat round.");
     } catch (e) {}
     return r;

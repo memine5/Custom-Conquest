@@ -398,3 +398,20 @@ body.spec #endvotebtn{display:none!important}
 .urow .strow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:3px}
 .strow .stlab{flex-basis:100%;font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:#9a8c6a}
 .strow .upb{margin-left:0;padding:1px 5px}
+
+/* request BO: phase step chip in the banner, step tag in the phase bar, small interface motion */
+#phban .phchip{margin-top:4px;padding:3px 22px;border-radius:999px;background:linear-gradient(#f3d27a,#c99a2e);color:#2a1d05;font:800 1.15rem Cinzel,Georgia,serif;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 0 18px rgba(232,192,106,.55)}
+#phases .ph .phsub{display:block;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#f3d27a;line-height:1}
+@media (prefers-reduced-motion:no-preference){
+  #phban .phchip{animation:phChip .6s cubic-bezier(.2,1.4,.4,1) .15s both}
+  @keyframes phChip{0%{opacity:0;transform:scale(.5)}100%{opacity:1;transform:none}}
+  #upop,#utip{animation:uiIn .16s ease-out}
+  @keyframes uiIn{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+  button:not(:disabled){transition:filter .12s,box-shadow .12s}
+  button:not(:disabled):hover{filter:brightness(1.12)}
+  button:not(:disabled):active{filter:brightness(.92)}
+  .tokpop{animation:tokPop .5s cubic-bezier(.2,1.4,.4,1);transform-box:fill-box;transform-origin:50% 50%}
+  @keyframes tokPop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}
+  #phases .ph .phsub{animation:uiIn .25s ease-out}
+}
+@media (prefers-reduced-motion:reduce){#phases .ph .phsub{animation:none}}

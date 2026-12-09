@@ -176,18 +176,13 @@ function freshMeat() {
         if (fmat.indexOf(u.at) < 0) fmat.push(u.at);
       }
     });
-    f.fresh[k]--;
     log(
       F[k].name +
         " gains " +
         n +
         " free foot soldier" +
         (n === 1 ? "" : "s") +
-        " from Fresh Meat (" +
-        f.fresh[k] +
-        " draw phase" +
-        (f.fresh[k] === 1 ? "" : "s") +
-        " left).",
+        " from Fresh Meat.",
     );
   });
   if (fmat.length)
@@ -396,8 +391,8 @@ var FX = {
     return "";
   },
   "blood-fresh-meat": function (k, p) {
-    ensureFx().fresh[k] += 3;
-    log(F[k].name + " plays Fresh Meat: a free foot soldier at each castle for the next 3 draw phases.");
+    ensureFx().fresh[k] = 1;
+    log(F[k].name + " plays Fresh Meat: a free Foot Soldier at each castle at the start of every Draw phase.");
     return "";
   },
   "blood-arcane-awakening": function (k, p) {

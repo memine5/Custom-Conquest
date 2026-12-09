@@ -57,7 +57,7 @@ BC.stone = [
   ],
   [
     1,
-    "Any",
+    "Draw",
     "Unyielding",
     "Played in secret: until the end of the turn, other players’ cards can’t move or take control of your units (such as Bribe, Hostile Takeover, Unravel or Black Hole). It’s only revealed when it stops a card",
   ],

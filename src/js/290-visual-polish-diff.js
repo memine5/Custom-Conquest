@@ -84,9 +84,17 @@ function polBanner(title, sub) {
   t.textContent = title;
   b.appendChild(t);
   if (sub) {
-    var s = document.createElement("small");
-    s.textContent = sub;
+    /* "Turn 3 · Plan": the turn stays small, the step becomes a big gold chip */
+    var pr = String(sub).split(" \u00b7 "),
+      s = document.createElement("small");
+    s.textContent = pr[0];
     b.appendChild(s);
+    if (pr[1]) {
+      var ch = document.createElement("span");
+      ch.className = "phchip";
+      ch.textContent = pr[1];
+      b.appendChild(ch);
+    }
   }
   w.appendChild(b);
   polKill(b, 1900);

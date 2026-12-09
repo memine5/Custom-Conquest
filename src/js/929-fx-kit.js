@@ -753,7 +753,13 @@ function fxCardBurst(g, x, y, anim, cid, fx, si) {
     var T = pfxTop();
     if (T && g.parentNode !== T) T.appendChild(g);
   } catch (e) {}
-  f(g, x, y, anim, fx, si);
+  /* the tier scales the whole picture around the space and adds its own extras (942) */
+  var t = FXT ? FXT.t : 2,
+    S = FXNOSC[cid] ? 1 : [0.72, 1, 1.4][t - 1] || 1,
+    h = g;
+  if (S !== 1) h = mfx(g, "g", { transform: "translate(" + x + " " + y + ") scale(" + S + ") translate(" + -x + " " + -y + ")" });
+  f(h, x, y, anim, fx, si);
+  if (FXT) fxTierExtras(g, x, y, anim, t, cid, fx, si);
   return true;
 }
 /* ---- smoke fill: created smoke grows from the centre, spread smoke from the edge facing the closest older smoke ---- */

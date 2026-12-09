@@ -98,15 +98,6 @@ function fxAscStage(g, x, y, stage, an) {
   fxSparks(g, x, y, 10 + big * 6, an, 600, 34 + big * 10, ["#e6fff8", "#8ff0d0", "#bff5e6"]);
   var b = mfx(g, "text", { x: x, y: y - 30 - big * 4, "text-anchor": "middle", style: "font:800 11px system-ui;fill:#e6fff8;stroke:#0a3a2a;stroke-width:3px;paint-order:stroke;letter-spacing:.5px", opacity: 0 }, SFXNAME[stage] || "");
   an(b, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "translateY(0)", offset: 0.2 }, { opacity: 1, transform: "translateY(-4px)", offset: 0.8 }, { opacity: 0, transform: "translateY(-12px)" }], { duration: 2200, delay: 700, easing: "ease-out" });
-  if (big >= 3) {
-    var svg = document.getElementById("map");
-    if (svg && svg.animate && !reduceMo()) {
-      var sh = [];
-      for (var s = 0; s < 8; s++) sh.push({ transform: "translate(" + rnd(-4, 4).toFixed(1) + "px," + rnd(-4, 4).toFixed(1) + "px)" });
-      sh.push({ transform: "none" });
-      svg.animate(sh, { duration: 500, delay: 600, easing: "linear" });
-    }
-  }
   return 3000;
 }
 /* ---------- the Faceless One awakes: a giant eye snaps open over the whole map ---------- */
@@ -178,13 +169,6 @@ function fxAwaken(g, an) {
   an(t, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.08)", offset: 0.12 }, { opacity: 1, transform: "scale(1)", offset: 0.8 }, { opacity: 0, transform: "scale(1.04)" }], { duration: 3000, delay: 350, easing: "ease-out" });
   t.style.transformBox = "fill-box";
   t.style.transformOrigin = "50% 50%";
-  var svg = document.getElementById("map");
-  if (svg && svg.animate && !reduceMo()) {
-    var sh = [];
-    for (var s = 0; s < 18; s++) sh.push({ transform: "translate(" + rnd(-9, 9).toFixed(1) + "px," + rnd(-9, 9).toFixed(1) + "px)" });
-    sh.push({ transform: "none" });
-    svg.animate(sh, { duration: 1100, delay: 560, easing: "linear" });
-  }
   return DD;
 }
 /* ---------- the evolution queue: every player sees it, derived from game state ---------- */

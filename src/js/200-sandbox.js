@@ -3651,7 +3651,7 @@ var BDEFS = [
         "Sacrifice any number of foot soldiers on a space to create any mix of units on that space whose total combined cost equals the number of foot soldiers sacrificed",
       ],
       [1, "Income", "Blood Money", "Sacrifice a unit to gain 2x its cost in gold"],
-      [2, "Any", "Fresh Meat", "Gain a free foot soldier at each castle at the start of the next 3 draw phases"],
+      [2, "Any", "Fresh Meat", "Lasting. At the start of each Draw phase, gain a free Foot Soldier at each castle you own"],
       [1, "Any", "Arcane Awakening", "Transform a foot soldier into a Wizard"],
       [1, "Any", "Martial Training", "Transform a foot soldier into a Fighter"],
       [1, "Any", "Monstrous Transmutation", "Transform a foot soldier into a Monster for two rounds"],
@@ -3683,7 +3683,7 @@ var BDEFS = [
       [1, "Recruit", "Bulk Order", "The next 5 units you buy this round are 1g off"],
       [2, "Income", "Shared wealth", "Every other player gains 2g. You gain 10g"],
       [1, "Income", "Treasure Broker", "Pay 10g to another player: steal one of their Treasure cards"],
-      [2, "Any", "Black Market", "Look at the top three cards of another players deck, draw 1 and shuffle the rest"],
+      [2, "Any", "Black Market", "Look at the top three cards of another players deck and gain a bonus copy of 1. Their deck stays as it is"],
       [2, "Draw", "Trade Embargo", "Each player must pay you 1g for each space they own adjacent to yours"],
       [1, "Any", "Land Swap", "Trade two empty land spaces with a willing player (not capitals, castles or dungeons)"],
       [
