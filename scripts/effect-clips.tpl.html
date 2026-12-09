@@ -40,7 +40,7 @@ var SAMPLE=/*SAMPLE*/{};var DCUR=null,DCK=null,POL={el:{}},D0=null;function fxRo
 /*DDCODE*/
 var HEAR=null;
 function fxShake(){}
-var CURL=null;var render=function(){};function sP(n){n=+n;return cells[n]?cells[n].p:(isNaN(n)?cells[1].p:null)}function sHome(){return cells[0].p}function homeIdx(){return 0}function stCasCells(){return [0,1,2]}function ctrFx(cx,cy,fn){fn(CURL)}function counterFx(){}function deckById(){return null}function slWallNs(){return [1]}function slEdge(a,b){return [[cells[a].p,cells[b].p]]}function slDomes(){return []}
+var CURL=null;function pfxTop(){return CURL}function polLayer(){return CURL}var G={units:[],traps:[],battles:[]},F=[{},{c:'#4fa3ff',name:'You'}],LIB={decks:[]};function grpCenter(n){return cells[+n]?cells[+n].p:null}function csSeat(){return 1}function autoHid(){return false}function shownTo(){return true}function unitById(){return null}function shuffleArr(a){return a}function def(){return null}function ensureFx(){return {}}function seatKs(){return [1]}function ownC(){return true}var render=function(){};function sP(n){n=+n;return cells[n]?cells[n].p:(isNaN(n)?cells[1].p:null)}function sHome(){return cells[0].p}function homeIdx(){return 0}function stCasCells(){return [0,1,2]}function ctrFx(cx,cy,fn){fn(CURL)}function counterFx(){}function deckById(){return null}function slWallNs(){return [1]}function slEdge(a,b){return [[cells[a].p,cells[b].p]]}function slDomes(){return []}
 fxOther=function(){return cells[1].p};fxCapital=function(){return -1};fxNearUnit=function(x,y){return [x-70,y-10]};fxHouseAt=function(n){return [0,0]};
 fxRegLand=function(){return [0,1,2,3,4]};
 var TN={1:"Small",2:"Medium",3:"Big"};
@@ -143,6 +143,41 @@ function hideMark(S,idx){idx.forEach(function(q){if(!cells[q])return;var g=el("g
 function natMark(S,idx,kind){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m),px=cells[q].p[0],py=cells[q].p[1];if(kind==="trap"){el("circle",{cx:px,cy:py+6,r:8,fill:"#1e3a24",stroke:"#6fcf7a","stroke-width":1.2,opacity:.9},g);var t=el("text",{x:px,y:py+10,"text-anchor":"middle","font-size":10},g);t.textContent="🌿"}else if(kind==="hole"){el("ellipse",{cx:px,cy:py+6,rx:14,ry:7,fill:"#1a0f06",stroke:"#6a4a24","stroke-width":1.5},g)}else if(kind==="roots"){[-4,0,4].forEach(function(o,i){el("path",{d:"M"+(px-22)+" "+(py+6+o)+" q11 -6 22 0 t22 0",fill:"none",stroke:i%2?"#6a4a24":"#8a6a3a","stroke-width":2.2,"stroke-linecap":"round"},g)})}else{var e=el("ellipse",{cx:px,cy:py+4,rx:20,ry:11,fill:"rgba(79,192,108,.2)",stroke:"#4fc06c","stroke-width":1.5},g);[[-8,0],[8,4],[0,-6]].forEach(function(o,i){var l=el("ellipse",{cx:px+o[0],cy:py+o[1],rx:3.2,ry:1.6,fill:"#6fcf7a",opacity:.8},g);S.an(l,[{transform:"translate(0,0)",opacity:.4},{transform:"translate(2px,-5px)",opacity:.9},{transform:"translate(0,0)",opacity:.4}],{duration:2400+i*500,iterations:Infinity})})}})}
 function emo(S,idx,e,dx,dy){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);var tx=el("text",{x:cells[q].p[0]+(dx||0),y:cells[q].p[1]+(dy||10),"text-anchor":"middle","font-size":13},g);tx.textContent=e})}
 function mark(S,idx){idx.forEach(function(q){if(cells[q]){var g=el("g",{},S.m);sparkMark(g,cells[q].p[0],cells[q].p[1])}})}
+function lineMark(S,idx){var g=el("g",{},S.m);for(var i=0;i<idx.length;i++)for(var j=i+1;j<idx.length;j++)el("line",{x1:cells[idx[i]].p[0],y1:cells[idx[i]].p[1]-6,x2:cells[idx[j]].p[0],y2:cells[idx[j]].p[1]-6,stroke:"#ffd6ec","stroke-width":1.1,"stroke-dasharray":"1.5 3.5","stroke-linecap":"round","stroke-opacity":.8},g);idx.forEach(function(q){var e=el("circle",{cx:cells[q].p[0],cy:cells[q].p[1]-6,r:2.6,fill:"#fff"},g);S.an(e,[{opacity:.4},{opacity:1},{opacity:.4}],{duration:1800,iterations:Infinity})})}
+function portalMark(S,idx){idx.forEach(function(q){var p=cells[q].p,g=el("g",{},S.m);el("ellipse",{cx:p[0],cy:p[1]+10,rx:8.5,ry:3.2,fill:"#1a0a2a","fill-opacity":.85,stroke:"#b48cff","stroke-width":1.2},g);var r=el("ellipse",{cx:p[0],cy:p[1]+10,rx:6,ry:2.2,fill:"none",stroke:"#ff8fd0","stroke-width":.9,"stroke-dasharray":"2 1.5"},g);S.an(r,[{opacity:.4},{opacity:1},{opacity:.4}],{duration:1500,iterations:Infinity})})}
+function foMark(S,idx,e){emo(S,idx,e,16,-14)}
+(function(){
+ function F2(id,dur,note,fn){FULL[id]={dur:dur,note:note,run:fn||function(S){}}}
+ F2("stars-shooting-star",3600,"Hits land on the picked group.");
+ F2("stars-meteor-shower",4200,"Hits land on the picked space and the spaces it splits to.");
+ F2("stars-moonlit-path",4200,"The group arrives at the far space.",function(S){S.at(2400,function(){portalMark(S,[1,2])})});
+ F2("stars-silence",4600,"Then the eclipse badge stays at your capital this turn.",function(S){S.at(2600,function(){emo(S,[0],"🌑",-16,-14)})});
+ F2("stars-aurora-veil",4600,"Then the veil badge stays at your capital this turn.",function(S){S.at(2600,function(){emo(S,[0],"🌌",16,-14)})});
+ F2("stars-supernova",4000,"Then the star badge stays on the battle.",function(S){S.at(2200,function(){emo(S,[1],"🌟",16,-14)})});
+ F2("stars-stargazing",4200,"Three Event cards fall to your hand.");
+ F2("stars-constellation",4400,"The constellation stays on the map.",function(S){S.at(1800,function(){lineMark(S,[0,1,2])})});
+ F2("stars-starlight",4000,"Hidden units and traps glint for you.");
+ F2("stars-wishing-star",4200,"A card is made for your hand.");
+ F2("stars-black-hole",4600,"Then the space is empty of the sucked-in units.");
+ F2("stars-wormhole",4600,"The two portals stay on the map.",function(S){S.at(2600,function(){portalMark(S,[1,2])})});
+ F2("stars-starfall",4000,"Stars fall on each space.");
+ F2("stars-starlance",3400,"The lance strikes the target space.");
+ F2("stars-counterspell",4000,"The enemy card is cancelled.");
+ F2("stars-stardust",4400,"Gold arrives at your capital.");
+ F2("stars-celestial-alignment",4600,"Then your Event hand is one card larger for good.");
+ [["forge-masterwork-plate","🛡️"],["forge-berserker-greaves","👢"],["forge-war-standard","🚩"],["forge-champion-s-crown","👑"]].forEach(function(a){F2(a[0],3600,"The equipment stays on the group.",function(S){S.at(1800,function(){foMark(S,[1],a[1])})})});
+ F2("forge-tempering",4000,"The keyword icon stays on the group.");
+ F2("forge-salvage",3400,"A card is made for your hand.");
+ F2("forge-commission",3500,"A new Treasure card is made.");
+ F2("forge-refit",3200,"The equipment moves to the other group.");
+ F2("forge-master-s-order",3800,"You take a Treasure card.");
+ F2("forge-replica",3400,"A copy of the equipment forms.");
+ F2("forge-blunted-blades",3200,"The guardians' dice drop.");
+ F2("forge-corrode",3000,"Rust spreads over the guardians.");
+ F2("forge-delver-s-anvil",3400,"The anvil stays at your capital.",function(S){S.at(2000,function(){emo(S,[0],"⚒️",-16,-14)})});
+ F2("forge-reclaim",3000,"The equipment returns to you.");
+ F2("forge-prospector-s-claim",3600,"The claim stays at your capital.",function(S){S.at(2200,function(){emo(S,[0],"⛏️",16,-14)})});
+})();
 function cellSilence(cell){}
 function play(cell){
   (cell._tm||[]).forEach(clearTimeout);cell._tm=[];
@@ -155,7 +190,7 @@ function play(cell){
   var fx={at:[0,1,2],cid:c.id,k:1};
   FXT={t:t};
   try{
-    if(cell._stage===4)fxAwaken(g,an);else if(cell._stage)fxAscStage(g,x,y,cell._stage,an);else if(c.id==="spark-blaze-of-glory")fxIgnite(g,x,y,an,0);else if(typeof STP!=='undefined'&&STP[c.id]){CURL=g;STP[c.id](g,{cid:c.id,k:1,at:[0,1,2],q:{st_own:0,st_cas:0,st_grp:0,sl_wt:0,sl_dom:0,sl_sea:'x',vic:null},x:{at:[0,1,2],src:[1,2],paths:[[0,1,2]]}},t,'#e67e22')}else{FXKIT[c.id](g,x,y,an,fx,0);fxTierExtras(g,x,y,an,t,c.id,fx,0)}
+    if(cell._stage===4)fxAwaken(g,an);else if(cell._stage)fxAscStage(g,x,y,cell._stage,an);else if(c.id==="spark-blaze-of-glory")fxIgnite(g,x,y,an,0);else if(/^(stars|forge)-/.test(c.id)){CURL=g;var spf=c.id.indexOf('stars-')===0?starSpecial:forgeSpecial;spf({cid:c.id,k:1,at:[1,2],q:{s_hit:1,s_grp:1,s_to:2,s_bh:1,s_wz:0,s_lt:2,s_w1:1,s_w2:2,s_c1:0,s_c2:1,s_c3:2,pl:1,fo_grp:1,fo_dun:1,vic:null},x:{h:t===3?4:t===2?2:1,spl:[2],fr:1,to:2,kw:'flying',n:3,ic:'⚒️'}})}else if(typeof STP!=='undefined'&&STP[c.id]){CURL=g;STP[c.id](g,{cid:c.id,k:1,at:[0,1,2],q:{st_own:0,st_cas:0,st_grp:0,sl_wt:0,sl_dom:0,sl_sea:'x',vic:null},x:{at:[0,1,2],src:[1,2],paths:[[0,1,2]]}},t,'#e67e22')}else{FXKIT[c.id](g,x,y,an,fx,0);fxTierExtras(g,x,y,an,t,c.id,fx,0)}
     var f=cell._stage?null:FULL[c.id];if(f)f.run(S);
   }catch(e){console.log(c.id,e)}
   FXT=null;

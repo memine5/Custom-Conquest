@@ -81,6 +81,37 @@ var SNDDECK = {};
       for (var i = 0; i < 8; i++) sndNoise({ at: B + i * 90, dur: 100, type: "bandpass", f0: 3200 - i * 220, f1: 1800, q: 1.1, gain: 0.04, atk: 0.01 });
     },
   };
+  /* Stars: a star falls and lands at 45 % of the draw, the card bursts out of it; the discard is stardust drifting off */
+  R.stars = {
+    draw: function (B, D) {
+      sndNoise({ at: B, dur: D * 0.45, type: "bandpass", f0: 3200, f1: 900, q: 1.2, gain: 0.07, atk: D / 2000, wet: 0.2 });
+      [1319, 1568, 2093].forEach(function (f, i) {
+        sndTone({ at: B + D * 0.45 + i * 70, dur: 800, type: "sine", f0: f, f1: f * 0.995, gain: 0.07, atk: 0.004, wet: 0.5 });
+      });
+      sndNoise({ at: B + D * 0.45, dur: 700, type: "highpass", f0: 5200, f1: 7600, q: 0.7, gain: 0.04, atk: 0.1, wet: 0.4 });
+    },
+    disc: function (B, D) {
+      [2093, 1760, 1397, 1175, 988].forEach(function (f, i) {
+        sndTone({ at: B + i * 160, dur: 700, type: "sine", f0: f, f1: f * 0.99, gain: 0.05, atk: 0.004, wet: 0.5 });
+      });
+      sndNoise({ at: B, dur: 1300, type: "highpass", f0: 7600, f1: 4200, q: 0.7, gain: 0.04, atk: 0.1, wet: 0.4 });
+    },
+  };
+  /* Forge: the press slams down at 42 % (heavy clang, no reverb) and steam hisses; the discard is a grind and a dull thud */
+  R.forge = {
+    draw: function (B, D) {
+      sndNoise({ at: B, dur: D * 0.4, type: "bandpass", f0: 300, f1: 600, q: 3, gain: 0.06, atk: D / 2500 });
+      sndTone({ at: B + D * 0.42, dur: 560, type: "triangle", f0: 480, f1: 470, gain: 0.15, atk: 0.002 });
+      sndTone({ at: B + D * 0.42, dur: 350, type: "square", f0: 1320, f1: 1290, gain: 0.04, atk: 0.001 });
+      sndTone({ at: B + D * 0.42, dur: 240, type: "sine", f0: 90, f1: 40, gain: 0.14, atk: 0.004 });
+      sndNoise({ at: B + D * 0.5, dur: 700, type: "highpass", f0: 3500, f1: 2200, q: 0.7, gain: 0.05, atk: 0.03 });
+    },
+    disc: function (B, D) {
+      sndNoise({ at: B, dur: 900, type: "bandpass", f0: 320, f1: 640, q: 3, gain: 0.07, atk: 0.2 });
+      sndTone({ at: B, dur: 900, type: "sawtooth", f0: 80, f1: 50, gain: 0.04, atk: 0.2, grit: 1.4 });
+      sndTone({ at: B + 950, dur: 260, type: "sine", f0: 85, f1: 38, gain: 0.13, atk: 0.004, grit: 1.4 });
+    },
+  };
 })();
 /* plays a deck's draw or discard sound (kind "draw" or "disc"); durations match the pictures (DRAWDUR, about 1.4 s for discards) */
 function sndDeckPlay(dk, kind, at) {
