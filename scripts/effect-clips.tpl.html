@@ -87,7 +87,7 @@ function build(deck){
     c.plays.forEach(function(t){
       var cell=document.createElement("div");cell.className="cell";
       cell.innerHTML="<b></b><div class='stage'><svg viewBox='0 0 220 170'></svg><button>Replay</button></div>";
-      cell.querySelector("b").innerHTML=TN[t]+(c.plays.length>1?" <i>"+(["1-4 spaces","5-9 spaces","10+ spaces"][t-1]&&/wildfire|scorched|firestorm|fireball|backflash|smouldering|fumes/.test(c.id)?["1-4 spaces","5-9 spaces","10+ spaces"][t-1]:"")+"</i>":"");
+      cell.querySelector("b").innerHTML=TN[t]+(c.plays.length>1?" <i>"+(/wildfire|fumes/.test(c.id)?["1-2 spaces","3-4 spaces","5+ spaces"][t-1]:/scorched|firestorm|fireball|backflash|smouldering/.test(c.id)?["1-4 spaces","5-9 spaces","10+ spaces"][t-1]:"")+"</i>":"");
       var st=cell.querySelector("svg");cell._svg=st;if(c.id==="spark-blaze-of-glory"){st.setAttribute("viewBox","-130 -90 480 350");cell.style.maxWidth="560px";cell.style.flexBasis="460px"}cell._card=c;cell._t=t;
       cell.querySelector("button").onclick=function(){play(cell)};
       d.querySelector(".row").appendChild(cell);

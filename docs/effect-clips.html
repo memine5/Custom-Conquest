@@ -797,9 +797,9 @@ var FXSPACES = {
   "nature-strangling-vines": 1, "nature-locust-swarm": 1, "stars-starfall": 1
 };
 var FXCAST = { "smoke-backstab": 1, "smoke-assassinate": 1 };
-/* cards that hit several spaces: 1-4 spaces small, 5-9 medium, 10+ big (Volcanic Fumes, the gas trap, is halved) */
+/* cards that hit several spaces: 1-4 spaces small, 5-9 medium, 10+ big (Volcanic Fumes, the gas trap, and Wildfire are halved) */
 function fxScale(cid, n) {
-  var half = cid === "spark-volcanic-fumes",
+  var half = cid === "spark-volcanic-fumes" || cid === "spark-wildfire",
     m = half ? 3 : 5,
     b = half ? 5 : 10;
   return n >= b ? 3 : n >= m ? 2 : 1;
@@ -1196,7 +1196,7 @@ function build(deck){
     c.plays.forEach(function(t){
       var cell=document.createElement("div");cell.className="cell";
       cell.innerHTML="<b></b><div class='stage'><svg viewBox='0 0 220 170'></svg><button>Replay</button></div>";
-      cell.querySelector("b").innerHTML=TN[t]+(c.plays.length>1?" <i>"+(["1-4 spaces","5-9 spaces","10+ spaces"][t-1]&&/wildfire|scorched|firestorm|fireball|backflash|smouldering|fumes/.test(c.id)?["1-4 spaces","5-9 spaces","10+ spaces"][t-1]:"")+"</i>":"");
+      cell.querySelector("b").innerHTML=TN[t]+(c.plays.length>1?" <i>"+(/wildfire|fumes/.test(c.id)?["1-2 spaces","3-4 spaces","5+ spaces"][t-1]:/scorched|firestorm|fireball|backflash|smouldering/.test(c.id)?["1-4 spaces","5-9 spaces","10+ spaces"][t-1]:"")+"</i>":"");
       var st=cell.querySelector("svg");cell._svg=st;if(c.id==="spark-blaze-of-glory"){st.setAttribute("viewBox","-130 -90 480 350");cell.style.maxWidth="560px";cell.style.flexBasis="460px"}cell._card=c;cell._t=t;
       cell.querySelector("button").onclick=function(){play(cell)};
       d.querySelector(".row").appendChild(cell);

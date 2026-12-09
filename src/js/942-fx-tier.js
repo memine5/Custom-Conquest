@@ -15,9 +15,9 @@ var FXSPACES = {
   "nature-strangling-vines": 1, "nature-locust-swarm": 1, "stars-starfall": 1
 };
 var FXCAST = { "smoke-backstab": 1, "smoke-assassinate": 1 };
-/* cards that hit several spaces: 1-4 spaces small, 5-9 medium, 10+ big (Volcanic Fumes, the gas trap, is halved) */
+/* cards that hit several spaces: 1-4 spaces small, 5-9 medium, 10+ big (Volcanic Fumes, the gas trap, and Wildfire are halved) */
 function fxScale(cid, n) {
-  var half = cid === "spark-volcanic-fumes",
+  var half = cid === "spark-volcanic-fumes" || cid === "spark-wildfire",
     m = half ? 3 : 5,
     b = half ? 5 : 10;
   return n >= b ? 3 : n >= m ? 2 : 1;
