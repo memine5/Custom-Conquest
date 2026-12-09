@@ -12,11 +12,12 @@ main{padding:12px 16px 40px;max-width:1100px;margin:auto}
 .row{display:flex;gap:12px;flex-wrap:wrap}.cell{flex:1 1 220px;max-width:340px}
 .cell b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}.cell b i{font-style:normal;color:var(--mut);text-transform:none;letter-spacing:0}
 .stage{position:relative;background:radial-gradient(#2b2418,#120e08);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px}.ctl button,.ctl select{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:4px 12px;font:inherit;cursor:pointer}.ctl button.on{border-color:var(--gold);color:var(--gold)}.ctl input{width:110px}.stage button.lis{right:auto;left:6px}.cell.hear .stage{outline:2px solid var(--gold)}.lg{color:var(--gold)}
 .stage svg{display:block;width:100%;height:auto}.stage button{position:absolute;right:6px;bottom:6px;font-size:11px;background:#0008;color:#fff;border:1px solid #fff4;border-radius:6px;padding:2px 8px;cursor:pointer}
 /*CSS*/
 .cell small{display:block;margin-top:4px;color:var(--mut);font-size:12px}
 </style></head><body>
-<header><h1>Card Effect Clips</h1><p class="sub">Each card loops its real map effect at the size(s) it can play. Pictures are drawn by the game's own effect code.</p><div class="tabs" id="tabs"></div></header>
+<header><h1>Card Effect Clips</h1><p class="sub">Each card loops its real map effect at the size(s) it can play. Pictures are drawn by the game's own effect code.</p><div class="tabs" id="tabs"></div><div class="ctl"><button id="sndb">Sound: off</button><label>Volume <input id="vol" type="range" min="0" max="100" value="60"></label><label>Heard as <select id="who"><option value="mine">you or an ally made it</option><option value="near">an enemy made it, on or next to your units</option><option value="far">an enemy made it, far from you</option></select></label><span style="color:var(--mut)">Press Listen on a clip to hear it with its picture each loop. Sounds never stack and enemy sounds only play when you are on or next to them.</span></div></header>
 <main id="list"></main>
 <script>
 var CARDS=/*CARDS*/[],DECKS=/*DECKS*/[];
@@ -33,6 +34,7 @@ var smkFillId=0;
 function cardById(id){for(var i=0;i<CARDS.length;i++)if(CARDS[i].id===id)return {id:id,deck:CARDS[i].deck,text:CARDS[i].text};return null}
 var SEALIDS={lasting:[]};
 /*CODE*/
+var SNDVIEW="mine",HEAR=null;
 function fxShake(){}
 fxOther=function(){return cells[1].p};fxCapital=function(){return -1};fxNearUnit=function(x,y){return [x-70,y-10]};fxHouseAt=function(n){return [0,0]};
 fxRegLand=function(){return [0,1,2,3,4]};
@@ -61,6 +63,7 @@ var FULL={
  }}
 };
 function mark(S,idx){idx.forEach(function(q){if(cells[q]){var g=el("g",{},S.m);sparkMark(g,cells[q].p[0],cells[q].p[1])}})}
+function cellSilence(cell){(cell._beds||[]).forEach(sndBedOff);cell._beds=[]}
 function play(cell){
   (cell._tm||[]).forEach(clearTimeout);cell._tm=[];
   var svg=cell._svg;while(svg.firstChild)svg.removeChild(svg.firstChild);
@@ -68,6 +71,7 @@ function play(cell){
   cells[0].p=[x,y];
   var an=function(e,kf,o){o.fill="both";o.delay=(o.delay||0);if(e.animate)e.animate(kf,o)};
   var S={m:m,t:t,an:an,at:function(ms,fn){cell._tm.push(setTimeout(fn,ms))}};
+  cellSilence(cell);
   var fx={at:[0,1,2],cid:c.id,k:1};
   FXT={t:t};
   try{
@@ -76,6 +80,11 @@ function play(cell){
   }catch(e){console.log(c.id,e)}
   FXT=null;
   var dur=(FULL[c.id]||{dur:4000}).dur;
+  if(HEAR===cell&&SNDST.on){
+    var L=sndCardPlay(c.id,t,{n:[2,6,12][t-1],who:SNDVIEW});
+    if(L){cell._tm.push(setTimeout(function(){sndBedOn(L.kind);cell._beds.push(L.kind)},L.at));cell._tm.push(setTimeout(function(){cellSilence(cell)},dur))}
+    if(c.id==='spark-blaze-of-glory'&&SNDVIEW!=='far')cell._tm.push(setTimeout(function(){sndCardPlay('spark-blaze-of-glory#boom',t,{who:SNDVIEW})},5200));
+  }
   cell._tm.push(setTimeout(function(){play(cell)},dur+1200));
 }
 function build(deck){
@@ -86,17 +95,23 @@ function build(deck){
     d.querySelector("h2").textContent=c.name;d.querySelector(".ph").textContent=c.phase+" phase"+(c.cond?" · plays "+c.cond:"");d.querySelector("p").textContent=c.text;
     c.plays.forEach(function(t){
       var cell=document.createElement("div");cell.className="cell";
-      cell.innerHTML="<b></b><div class='stage'><svg viewBox='0 0 220 170'></svg><button>Replay</button></div>";
+      cell.innerHTML="<b></b><div class='stage'><svg viewBox='0 0 220 170'></svg><button>Replay</button><button class='lis'>Listen</button></div>";
       cell.querySelector("b").innerHTML=TN[t]+(c.plays.length>1?" <i>"+(/wildfire|fumes|scorched|firestorm/.test(c.id)?["1-2 spaces","3-4 spaces","5+ spaces"][t-1]:/fireball|backflash|smouldering/.test(c.id)?["1-4 spaces","5-9 spaces","10+ spaces"][t-1]:"")+"</i>":"");
       var st=cell.querySelector("svg");cell._svg=st;if(c.id==="spark-blaze-of-glory"){st.setAttribute("viewBox","-130 -90 480 350");cell.style.maxWidth="560px";cell.style.flexBasis="460px"}cell._card=c;cell._t=t;
       cell.querySelector("button").onclick=function(){play(cell)};
+      cell.querySelector(".lis").onclick=function(){setSound(true);if(HEAR){HEAR.classList.remove('hear');cellSilence(HEAR)}HEAR=cell;cell.classList.add('hear');play(cell)};
       d.querySelector(".row").appendChild(cell);
-      var nt=document.createElement('small');nt.textContent=(FULL[c.id]||{}).note||'';cell.appendChild(nt);
+      var nt=document.createElement('small');nt.textContent=(FULL[c.id]||{}).note||'';cell.appendChild(nt);var lg=SNDREG[c.id]&&SNDREG[c.id].lin;if(lg){var ls=document.createElement('small');ls.className='lg';ls.textContent='Sound that lingers: '+LNAME[lg.kind]+' (starts about '+(lg.at/1000).toFixed(1)+' s in, only for you, allies, and enemies on or next to it).';cell.appendChild(ls)}
       play(cell);
     });
     L.appendChild(d);
   });
 }
+var LNAME={crackle:'a quiet fire crackle while it burns',roar:'a low fire roar while the wall burns',embers:'faint ember pops while it smoulders',redhot:'a red-hot hum and crackle until Combat starts'};
+function setSound(b){sndSetOn(b);document.getElementById('sndb').textContent='Sound: '+(b?'on':'off');document.getElementById('sndb').className=b?'on':''}
+document.getElementById('sndb').onclick=function(){setSound(!SNDST.on);if(!SNDST.on&&HEAR){HEAR.classList.remove('hear');cellSilence(HEAR);HEAR=null}};
+document.getElementById('vol').oninput=function(){sndSetVol(this.value/100)};
+document.getElementById('who').onchange=function(){SNDVIEW=this.value;if(HEAR)play(HEAR)};
 var T=document.getElementById("tabs");
 DECKS.forEach(function(d,i){var b=document.createElement("button");b.textContent=d.name;b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";build(d.id)};T.appendChild(b);if(!i)b.click()});
 </script></body></html>

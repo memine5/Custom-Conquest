@@ -131,7 +131,9 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `939-salt-theme.js` | 104 | Salt theme pass: the older Salt cards get the eyes-and-tentacles look (later FXKIT entries replace the 929 ones) |  |
 | `940-statuses.js` | 281 | statuses: negative and positive keywords derived from the flags units already carry | unitBadges, unitFxList, statusRow, badgeEls, canStep, movers, rollSet, reinfOptions |
 | `941-choice-bar.js` | 149 | Choice bar: a played card can ask its player to pick one of a few tiles (Trawl, Scavenge) | applyIntent, snapshot, pickBar |
-| `942-fx-tier.js` | 193 | Effect tiers: how big a card's map effect is (Small / Medium / Big) | mapFx, mfsTrap, drawTrapIcons |
+| `942-fx-tier.js` | 200 | Effect tiers: how big a card's map effect is (Small / Medium / Big) | mapFx, mfsTrap, drawTrapIcons |
 | `943-ui-motion.js` | 46 | Small interface motion: the step tag in the phase bar, popping new tokens (request BO) | render |
 | `944-spark-polish.js` | 207 | Spark effects, reworked per size (request BP): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
+| `945-sound-kit.js` | 230 | Sound kit (request BQ): effect sounds made in code with WebAudio, no files |  |
+| `946-spark-sound.js` | 226 | Spark sounds (request BQ): one recipe per card, read the size t (1 Small, 2 Medium, 3 Big) and n (spaces) |  |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

@@ -12,6 +12,7 @@ main{padding:12px 16px 40px;max-width:1100px;margin:auto}
 .row{display:flex;gap:12px;flex-wrap:wrap}.cell{flex:1 1 220px;max-width:340px}
 .cell b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}.cell b i{font-style:normal;color:var(--mut);text-transform:none;letter-spacing:0}
 .stage{position:relative;background:radial-gradient(#2b2418,#120e08);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px}.ctl button,.ctl select{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:4px 12px;font:inherit;cursor:pointer}.ctl button.on{border-color:var(--gold);color:var(--gold)}.ctl input{width:110px}.stage button.lis{right:auto;left:6px}.cell.hear .stage{outline:2px solid var(--gold)}.lg{color:var(--gold)}
 .stage svg{display:block;width:100%;height:auto}.stage button{position:absolute;right:6px;bottom:6px;font-size:11px;background:#0008;color:#fff;border:1px solid #fff4;border-radius:6px;padding:2px 8px;cursor:pointer}
 .sp-fl{transform-box:fill-box;transform-origin:50% 100%;animation:spflick .55s ease-in-out infinite}
 .sp-fl2{animation-duration:.43s}
@@ -25,7 +26,7 @@ main{padding:12px 16px 40px;max-width:1100px;margin:auto}
 @media (prefers-reduced-motion:reduce){.bztok{animation:none}}
 .cell small{display:block;margin-top:4px;color:var(--mut);font-size:12px}
 </style></head><body>
-<header><h1>Card Effect Clips</h1><p class="sub">Each card loops its real map effect at the size(s) it can play. Pictures are drawn by the game's own effect code.</p><div class="tabs" id="tabs"></div></header>
+<header><h1>Card Effect Clips</h1><p class="sub">Each card loops its real map effect at the size(s) it can play. Pictures are drawn by the game's own effect code.</p><div class="tabs" id="tabs"></div><div class="ctl"><button id="sndb">Sound: off</button><label>Volume <input id="vol" type="range" min="0" max="100" value="60"></label><label>Heard as <select id="who"><option value="mine">you or an ally made it</option><option value="near">an enemy made it, on or next to your units</option><option value="far">an enemy made it, far from you</option></select></label><span style="color:var(--mut)">Press Listen on a clip to hear it with its picture each loop. Sounds never stack and enemy sounds only play when you are on or next to them.</span></div></header>
 <main id="list"></main>
 <script>
 var CARDS=[{"id":"spark-ignite","deck":"spark","name":"Ignite","phase":"Move","text":"Ignite an allied space for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-hurl-torch","deck":"spark","name":"Hurl Torch","phase":"Move","text":"Ignite a space next to one of your units for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wildfire","deck":"spark","name":"Wildfire","phase":"Move","text":"Pick an ignited space. All adjacent land spaces become ignited for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-scorched-earth","deck":"spark","name":"Scorched Earth","phase":"Income","text":"Pick a region next to your spaces. Enemy units that move through a space in it pay you 1g, up to 10g in total and 10g from each player.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wall-of-fire","deck":"spark","name":"Wall of Fire","phase":"Move","text":"Pick a space next to an allied space, and a second space within two spaces of it. Create a wall of fire between them. Units that enter either space take a 1d10 attack.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-fireball","deck":"spark","name":"Fireball","phase":"Any","text":"Ignite a space for 1 turn and deal 1 hit to it and to each adjacent space.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-firestorm","deck":"spark","name":"Firestorm","phase":"Conquest","text":"Pick a region next to your spaces. All units in it, yours included, take a 1d6 attack when moving within it.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-ember-trap","deck":"spark","name":"Ember Trap","phase":"Recruit","text":"Place a hidden Trap card. When triggered, the enemy units are Frozen and the space ignites.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-rising-heat","deck":"spark","name":"Rising Heat","phase":"Draw","text":"Storm surge range is 1 space longer this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-kindle","deck":"spark","name":"Kindle","phase":"Income","text":"Gain 1g for each ignited space (max 10g) and draw 2 Event cards.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-blaze-of-glory","deck":"spark","name":"Blaze of Glory","phase":"Move","text":"Pick a Wizard. It gets +1 move and Flying, then explodes at the start of the Combat phase. It dies and deals 5 hits to its space and 2 hits to each adjacent space, split between all units there, allied units included.","plays":[3],"note":{"1":"","2":"","3":""},"cond":"when played; the explosion comes at the start of Combat"},{"id":"spark-volcanic-fumes","deck":"spark","name":"Volcanic Fumes","phase":"Recruit","text":"Place 2 hidden Trap cards. Each triggers when an adjacent space ignites. Its own space then ignites and deals its ignite damage at once.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-smouldering-ruins","deck":"spark","name":"Smouldering Ruins","phase":"Conquest","text":"Spaces you capture this turn ignite for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-backflash","deck":"spark","name":"Backflash","phase":"Conquest","text":"Deal 1 hit to each enemy space adjacent to an ignited space (once for each ignited space next to it).","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-napalm","deck":"spark","name":"Napalm","phase":"Combat","text":"Ignite the space of one of your battles for 1 turn. Deal 2 hits to its enemy units.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""}],DECKS=[{"id":"spark","name":"Spark"}];
@@ -41,6 +42,464 @@ var DFX={fate:{c:["#fff","#0ff","#f0c"]},spark:{c:["#ff7a1a","#ffb02e","#fff3b0"
 var smkFillId=0;
 function cardById(id){for(var i=0;i<CARDS.length;i++)if(CARDS[i].id===id)return {id:id,deck:CARDS[i].deck,text:CARDS[i].text};return null}
 var SEALIDS={lasting:[]};
+/* ===== Sound kit (request BQ): effect sounds made in code with WebAudio, no files =====
+   Nothing here plays during a normal game yet: the clips page uses it to review the sounds deck by deck.
+   Rules: sounds follow the pictures (Small short and quiet, Medium fuller, Big long and deep), sounds never stack
+   (one voice per kind at a time, one shared lingering bed per kind) and everything goes through one master gain and a soft limiter. */
+var SNDST = { ctx: null, master: null, on: false, vol: 0.6, buses: {}, voice: {}, beds: {}, cur: null, made: 0, buf: null };
+var SNDREG = {};
+function sndCtx() {
+  if (SNDST.ctx) return SNDST.ctx;
+  var AC = typeof window !== "undefined" && (window.AudioContext || window.webkitAudioContext);
+  if (!AC) return null;
+  try {
+    var c = new AC(),
+      m = c.createGain(),
+      k = c.createDynamicsCompressor();
+    m.gain.value = SNDST.vol;
+    k.threshold.value = -18;
+    k.knee.value = 12;
+    k.ratio.value = 6;
+    k.attack.value = 0.004;
+    k.release.value = 0.25;
+    m.connect(k);
+    k.connect(c.destination);
+    SNDST.ctx = c;
+    SNDST.master = m;
+  } catch (e) {
+    return null;
+  }
+  if (SNDST.ctx.state === "suspended" && SNDST.ctx.resume) SNDST.ctx.resume();
+  return SNDST.ctx;
+}
+/* the context, but only while sound is switched on (so nothing is scheduled when it is off) */
+function sndAudio() {
+  return SNDST.on ? sndCtx() : null;
+}
+function sndSetOn(b) {
+  SNDST.on = !!b;
+  if (b) sndCtx();
+  else Object.keys(SNDST.beds).forEach(function (k) { sndBedStop(k, true); });
+}
+function sndSetVol(v) {
+  SNDST.vol = Math.max(0, Math.min(1, v));
+  if (SNDST.master) SNDST.master.gain.value = SNDST.vol;
+}
+function sndBus(key) {
+  var c = SNDST.ctx;
+  if (!SNDST.buses[key]) {
+    var b = c.createGain();
+    b.gain.value = 1;
+    b.connect(SNDST.master);
+    SNDST.buses[key] = b;
+  }
+  return SNDST.buses[key];
+}
+function sndNoiseBuf(c) {
+  if (SNDST.buf) return SNDST.buf;
+  var n = c.sampleRate * 2,
+    b = c.createBuffer(1, n, c.sampleRate),
+    d = b.getChannelData(0);
+  for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  SNDST.buf = b;
+  return b;
+}
+function sndEnv(p, t, d, g, atk) {
+  p.setValueAtTime(0.0001, t);
+  p.exponentialRampToValueAtTime(Math.max(0.0002, g), t + Math.min(atk || 0.01, d * 0.5));
+  p.exponentialRampToValueAtTime(0.0001, t + d);
+}
+/* one voice of the same kind at a time: a second one starting within 160 ms is not made, it only lifts the first a little (at most about 1.5 dB) */
+function sndPlay(key, at, fn) {
+  var c = sndAudio();
+  if (!c) return false;
+  var now = c.currentTime * 1000 + (at || 0),
+    v = SNDST.voice[key],
+    b = sndBus(key);
+  if (v !== undefined && Math.abs(v - now) < 160) {
+    b.gain.value = Math.min(1.19, b.gain.value * 1.06);
+    return false;
+  }
+  SNDST.voice[key] = now;
+  b.gain.value = 1;
+  SNDST.cur = key;
+  try {
+    fn();
+  } finally {
+    SNDST.cur = null;
+  }
+  return true;
+}
+function sndOut(c) {
+  return sndBus(SNDST.cur || "misc");
+}
+/* filtered noise: o = {at, dur (ms), type, f0, f1, q, gain, atk} */
+function sndNoise(o) {
+  var c = sndAudio();
+  if (!c) return;
+  var t = c.currentTime + (o.at || 0) / 1000,
+    d = o.dur / 1000,
+    s = c.createBufferSource(),
+    f = c.createBiquadFilter(),
+    g = c.createGain();
+  s.buffer = sndNoiseBuf(c);
+  s.loop = true;
+  f.type = o.type || "lowpass";
+  f.Q.value = o.q || 1;
+  f.frequency.setValueAtTime(o.f0, t);
+  f.frequency.exponentialRampToValueAtTime(Math.max(30, o.f1 || o.f0), t + d);
+  sndEnv(g.gain, t, d, o.gain || 0.2, o.atk);
+  s.connect(f);
+  f.connect(g);
+  g.connect(sndOut(c));
+  s.start(t, Math.random() * 1.5);
+  s.stop(t + d + 0.05);
+  SNDST.made++;
+}
+/* a pitched tone that slides: o = {at, dur, type, f0, f1, gain, atk} */
+function sndTone(o) {
+  var c = sndAudio();
+  if (!c) return;
+  var t = c.currentTime + (o.at || 0) / 1000,
+    d = o.dur / 1000,
+    s = c.createOscillator(),
+    g = c.createGain();
+  s.type = o.type || "sine";
+  s.frequency.setValueAtTime(o.f0, t);
+  s.frequency.exponentialRampToValueAtTime(Math.max(20, o.f1 || o.f0), t + d);
+  sndEnv(g.gain, t, d, o.gain || 0.2, o.atk);
+  s.connect(g);
+  g.connect(sndOut(c));
+  s.start(t);
+  s.stop(t + d + 0.05);
+  SNDST.made++;
+}
+/* a low thump that falls in pitch with a noise crack on top: o = {at, dur, f0, f1, gain} */
+function sndBoom(o) {
+  sndTone({ at: o.at, dur: o.dur, type: "sine", f0: o.f0 || 110, f1: o.f1 || 32, gain: o.gain || 0.5, atk: 0.006 });
+  sndNoise({ at: o.at, dur: o.dur * 0.7, type: "lowpass", f0: 2600, f1: 160, q: 0.7, gain: (o.gain || 0.5) * 0.7, atk: 0.004 });
+}
+/* n short pops spread over dur: fire crackle */
+function sndCrackle(o) {
+  var n = o.n || 6;
+  for (var i = 0; i < n; i++) {
+    var at = (o.at || 0) + (o.dur * (i + Math.random() * 0.8)) / n;
+    sndNoise({ at: at, dur: 25 + Math.random() * 35, type: "bandpass", f0: 1800 + Math.random() * 3000, f1: 900 + Math.random() * 800, q: 2, gain: (o.gain || 0.1) * (0.5 + Math.random() * 0.8), atk: 0.002 });
+  }
+}
+/* a lingering bed (fire crackle, wall roar...): one shared loop per kind, counted so two marks never make two beds */
+var SNDBED = {
+  crackle: { type: "bandpass", f: 2400, q: 0.8, gain: 0.05, pop: 1 },
+  roar: { type: "lowpass", f: 420, q: 0.7, gain: 0.07 },
+  embers: { type: "bandpass", f: 3200, q: 1.2, gain: 0.03, pop: 1 },
+  redhot: { type: "lowpass", f: 300, q: 1.5, gain: 0.06, hum: 82 }
+};
+function sndBedOn(kind) {
+  var b = SNDST.beds[kind];
+  if (b) {
+    b.n++;
+    return;
+  }
+  var c = sndAudio(),
+    d = SNDBED[kind];
+  if (!c || !d) return;
+  var s = c.createBufferSource(),
+    f = c.createBiquadFilter(),
+    g = c.createGain(),
+    t = c.currentTime;
+  s.buffer = sndNoiseBuf(c);
+  s.loop = true;
+  f.type = d.type;
+  f.frequency.value = d.f;
+  f.Q.value = d.q;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(d.gain, t + 0.5);
+  s.connect(f);
+  f.connect(g);
+  g.connect(sndBus("bed-" + kind));
+  s.start(t);
+  var rec = { n: 1, s: s, g: g, o: null, ti: null };
+  if (d.hum) {
+    var o = c.createOscillator(),
+      og = c.createGain();
+    o.frequency.value = d.hum;
+    og.gain.value = d.gain * 0.6;
+    o.connect(og);
+    og.connect(sndBus("bed-" + kind));
+    o.start(t);
+    rec.o = o;
+  }
+  if (d.pop)
+    rec.ti = setInterval(function () {
+      if (SNDST.on) sndNoise({ at: 0, dur: 30, type: "bandpass", f0: 2000 + Math.random() * 3000, f1: 1200, q: 2, gain: d.gain * 1.6, atk: 0.002 });
+    }, 160);
+  SNDST.beds[kind] = rec;
+  SNDST.made++;
+}
+function sndBedStop(kind, now) {
+  var b = SNDST.beds[kind],
+    c = SNDST.ctx;
+  if (!b) return;
+  delete SNDST.beds[kind];
+  if (b.ti) clearInterval(b.ti);
+  try {
+    var t = c.currentTime + (now ? 0.02 : 0.8);
+    b.g.gain.cancelScheduledValues(c.currentTime);
+    b.g.gain.setValueAtTime(Math.max(0.0001, b.g.gain.value), c.currentTime);
+    b.g.gain.exponentialRampToValueAtTime(0.0001, t);
+    b.s.stop(t + 0.05);
+    if (b.o) b.o.stop(t + 0.05);
+  } catch (e) {}
+}
+function sndBedOff(kind) {
+  var b = SNDST.beds[kind];
+  if (!b) return;
+  if (--b.n <= 0) sndBedStop(kind, false);
+}
+/* who hears an effect: "mine" (you or an ally made it), "near" (an enemy effect on or next to your units or spaces) or "far" (an enemy effect elsewhere: silent, one-off and lingering alike) */
+function sndHears(who) {
+  return who === "mine" || who === "near";
+}
+/* plays a card's sound. o = {n: spaces, at: ms offset, who}. returns the lingering bed to start ({at, kind}) or null. */
+function sndCardPlay(cid, t, o) {
+  o = o || {};
+  var r = SNDREG[cid];
+  if (!r || !sndHears(o.who || "mine")) return null;
+  r.one(t || 2, o.n || 1, o.at || 0);
+  return r.lin ? { at: (o.at || 0) + r.lin.at, kind: r.lin.kind } : null;
+}
+function sndSz(t, a, b, c) {
+  return [a, b, c][(t || 2) - 1];
+}
+
+
+/* ===== Spark sounds (request BQ): one recipe per card, read the size t (1 Small, 2 Medium, 3 Big) and n (spaces) =====
+   one(t, n, B): B = ms offset of the effect. lin = the lingering bed that stays while the marks stay on the map. */
+(function () {
+  var R = SNDREG;
+  function flame(B, at, dur, g) {
+    sndPlay("flame", B + at, function () {
+      sndNoise({ at: B + at, dur: dur, type: "lowpass", f0: 700, f1: 1100, q: 0.8, gain: g, atk: 0.12 });
+      sndNoise({ at: B + at, dur: dur * 0.8, type: "bandpass", f0: 1500, f1: 700, q: 0.6, gain: g * 0.5, atk: 0.1 });
+    });
+  }
+  function crack(B, at, dur, n, g) {
+    sndPlay("crackle", B + at, function () {
+      sndCrackle({ at: B + at, dur: dur, n: Math.min(n, 22), gain: g });
+    });
+  }
+  function boom(B, at, dur, g, f0) {
+    sndPlay("boom", B + at, function () {
+      sndBoom({ at: B + at, dur: dur, f0: f0 || 120, f1: 30, gain: g });
+    });
+  }
+  function whoosh(B, at, dur, f0, f1, g) {
+    sndPlay("whoosh", B + at, function () {
+      sndNoise({ at: B + at, dur: dur, type: "bandpass", f0: f0, f1: f1, q: 0.9, gain: g, atk: dur / 1000 / 3 });
+    });
+  }
+  function scale(n) {
+    return Math.min(1.3, 0.9 + n * 0.03);
+  }
+  R["spark-ignite"] = {
+    one: function (t, n, B) {
+      sndPlay("hiss", B, function () {
+        sndNoise({ at: B, dur: 140, type: "highpass", f0: 3500, f1: 7000, q: 0.5, gain: 0.1, atk: 0.004 });
+      });
+      boom(B, 60, sndSz(t, 260, 380, 520), sndSz(t, 0.22, 0.3, 0.4), 95);
+      flame(B, 120, sndSz(t, 900, 1300, 1800), sndSz(t, 0.1, 0.13, 0.17));
+      crack(B, 300, sndSz(t, 700, 1000, 1500), sndSz(t, 5, 9, 16), 0.12);
+    },
+    lin: { at: 900, kind: "crackle" }
+  };
+  R["spark-hurl-torch"] = {
+    one: function (t, n, B) {
+      whoosh(B, 0, 820, 350, 1500, 0.12);
+      boom(B, 850, sndSz(t, 240, 360, 500), sndSz(t, 0.22, 0.3, 0.4), 105);
+      flame(B, 880, sndSz(t, 900, 1300, 1700), sndSz(t, 0.1, 0.13, 0.16));
+      crack(B, 1000, 1200, sndSz(t, 5, 9, 14), 0.12);
+    },
+    lin: { at: 1300, kind: "crackle" }
+  };
+  R["spark-wildfire"] = {
+    one: function (t, n, B) {
+      boom(B, 0, 400, 0.3 * scale(n), 90);
+      whoosh(B, 50, sndSz(t, 1500, 1900, 2400), 400, 1800, 0.13);
+      flame(B, 150, sndSz(t, 1500, 2000, 2600), 0.14);
+      crack(B, 300, sndSz(t, 1200, 1600, 2200), sndSz(t, 8, 14, 22), 0.12);
+    },
+    lin: { at: 1000, kind: "crackle" }
+  };
+  R["spark-scorched-earth"] = {
+    one: function (t, n, B) {
+      var d = sndSz(t, 1800, 2400, 3200);
+      sndPlay("rumble", B, function () {
+        sndTone({ at: B, dur: d, type: "sine", f0: 58, f1: 36, gain: 0.3, atk: 0.3 });
+        sndNoise({ at: B, dur: d, type: "lowpass", f0: 260, f1: 110, q: 1, gain: 0.16, atk: 0.4 });
+      });
+      for (var i = 0; i < sndSz(t, 3, 5, 8); i++)
+        (function (at) {
+          sndPlay("snap" + (i % 2), B + at, function () {
+            sndNoise({ at: B + at, dur: 70, type: "highpass", f0: 1800, f1: 900, q: 0.7, gain: 0.16, atk: 0.003 });
+          });
+        })(300 + i * (d / 9));
+      crack(B, 800, d - 600, sndSz(t, 6, 10, 16), 0.1);
+    },
+    lin: { at: 2600, kind: "embers" }
+  };
+  R["spark-wall-of-fire"] = {
+    one: function (t, n, B) {
+      boom(B, 0, 300, 0.22, 90);
+      whoosh(B, 0, sndSz(t, 1200, 1600, 2200), 300, 2000, 0.15);
+      flame(B, 200, sndSz(t, 1200, 1800, 2400), 0.15);
+      crack(B, 500, 1200, sndSz(t, 6, 10, 14), 0.1);
+    },
+    lin: { at: 1100, kind: "roar" }
+  };
+  R["spark-fireball"] = {
+    one: function (t, n, B) {
+      sndPlay("whistle", B, function () {
+        sndTone({ at: B, dur: 1000, type: "triangle", f0: 280, f1: 1300, gain: 0.07, atk: 0.2 });
+      });
+      whoosh(B, 0, 1050, 500, 2200, 0.13);
+      var d = sndSz(t, 700, 1100, 1700) + Math.min(n, 12) * 25;
+      boom(B, 1100, d, sndSz(t, 0.4, 0.55, 0.7), 140);
+      sndPlay("debris", B + 1150, function () {
+        sndNoise({ at: B + 1150, dur: d, type: "lowpass", f0: 3000, f1: 300, q: 0.7, gain: 0.2, atk: 0.01 });
+      });
+      crack(B, 1400, 1500, sndSz(t, 6, 12, 20), 0.12);
+    },
+    lin: { at: 1700, kind: "crackle" }
+  };
+  R["spark-firestorm"] = {
+    one: function (t, n, B) {
+      var d = sndSz(t, 2200, 2800, 3600);
+      whoosh(B, 0, d, 300, 1500, 0.15);
+      flame(B, 100, d, 0.12);
+      crack(B, 200, d, sndSz(t, 14, 20, 24), 0.12);
+    },
+    lin: { at: 1700, kind: "crackle" }
+  };
+  R["spark-ember-trap"] = {
+    one: function (t, n, B) {
+      sndPlay("snap", B, function () {
+        sndNoise({ at: B, dur: 60, type: "highpass", f0: 2500, f1: 1200, q: 0.7, gain: 0.25, atk: 0.002 });
+      });
+      boom(B, 40, sndSz(t, 260, 360, 480), sndSz(t, 0.22, 0.3, 0.4), 100);
+      flame(B, 100, sndSz(t, 900, 1300, 1700), 0.11);
+      crack(B, 250, 900, sndSz(t, 5, 8, 12), 0.12);
+    },
+    lin: { at: 700, kind: "crackle" }
+  };
+  R["spark-rising-heat"] = {
+    one: function (t, n, B) {
+      var d = sndSz(t, 1500, 2000, 2600);
+      sndPlay("shimmer", B, function () {
+        sndTone({ at: B, dur: d, type: "sine", f0: 380, f1: 520, gain: 0.05, atk: 0.5 });
+        sndTone({ at: B, dur: d, type: "sine", f0: 384, f1: 526, gain: 0.05, atk: 0.5 });
+        sndNoise({ at: B, dur: d, type: "bandpass", f0: 2200, f1: 3600, q: 3, gain: 0.04, atk: 0.5 });
+      });
+      flame(B, 200, d - 300, 0.06);
+    }
+  };
+  R["spark-kindle"] = {
+    one: function (t, n, B) {
+      flame(B, 0, 900, 0.07);
+      sndPlay("chime", B + 300, function () {
+        [880, 1175, 1568, 1760].forEach(function (f, i) {
+          sndTone({ at: B + 300 + i * 120, dur: 500, type: "triangle", f0: f, f1: f * 0.99, gain: 0.07, atk: 0.005 });
+        });
+      });
+      sndPlay("flick", B + 800, function () {
+        sndNoise({ at: B + 800, dur: 120, type: "bandpass", f0: 3000, f1: 1500, q: 1.5, gain: 0.08, atk: 0.004 });
+      });
+    }
+  };
+  R["spark-volcanic-fumes"] = {
+    one: function (t, n, B) {
+      sndPlay("vent", B, function () {
+        sndNoise({ at: B, dur: sndSz(t, 700, 900, 1100), type: "bandpass", f0: 2400, f1: 1500, q: 1.2, gain: 0.15, atk: 0.05 });
+        sndTone({ at: B, dur: 700, type: "sine", f0: 70, f1: 55, gain: 0.2, atk: 0.1 });
+      });
+      boom(B, 900, sndSz(t, 260, 360, 480), sndSz(t, 0.22, 0.3, 0.4), 100);
+      flame(B, 950, 1200, 0.1);
+    },
+    lin: { at: 900, kind: "crackle" }
+  };
+  R["spark-smouldering-ruins"] = {
+    one: function (t, n, B) {
+      var d = sndSz(t, 1800, 2300, 2900);
+      sndPlay("rumble", B, function () {
+        sndTone({ at: B, dur: d, type: "sine", f0: 52, f1: 40, gain: 0.16, atk: 0.4 });
+      });
+      sndPlay("hiss", B + 100, function () {
+        sndNoise({ at: B + 100, dur: d, type: "bandpass", f0: 1800, f1: 1100, q: 0.8, gain: 0.05, atk: 0.4 });
+      });
+      crack(B, 600, d - 500, sndSz(t, 5, 8, 12), 0.09);
+    },
+    lin: { at: 1200, kind: "embers" }
+  };
+  R["spark-backflash"] = {
+    one: function (t, n, B) {
+      sndPlay("zap", B, function () {
+        sndTone({ at: B, dur: 450, type: "sawtooth", f0: 180, f1: 700, gain: 0.07, atk: 0.02 });
+        sndTone({ at: B + 250, dur: 450, type: "sawtooth", f0: 200, f1: 800, gain: 0.07, atk: 0.02 });
+      });
+      boom(B, 600, sndSz(t, 300, 420, 560), sndSz(t, 0.25, 0.33, 0.42), 120);
+      crack(B, 700, 900, sndSz(t, 5, 9, 14), 0.1);
+    }
+  };
+  R["spark-napalm"] = {
+    one: function (t, n, B) {
+      sndPlay("splash", B, function () {
+        sndNoise({ at: B, dur: 500, type: "bandpass", f0: 900, f1: 500, q: 0.7, gain: 0.16, atk: 0.02 });
+      });
+      whoosh(B, 700, 900, 300, 1600, 0.14);
+      boom(B, 800, 450, 0.4, 100);
+      boom(B, 1500, 400, 0.33, 120);
+      flame(B, 1000, 2400, 0.13);
+      crack(B, 1400, 1800, 14, 0.12);
+    },
+    lin: { at: 2000, kind: "crackle" }
+  };
+  /* Blaze of Glory: ignition when played, red-hot hum while it waits, then (at Combat start) the star build-up and the BOOM */
+  R["spark-blaze-of-glory"] = {
+    one: function (t, n, B) {
+      sndPlay("hiss", B, function () {
+        sndNoise({ at: B, dur: 160, type: "highpass", f0: 3000, f1: 7000, q: 0.5, gain: 0.12, atk: 0.004 });
+      });
+      boom(B, 60, 450, 0.36, 100);
+      whoosh(B, 80, 900, 400, 1800, 0.12);
+      flame(B, 200, 1500, 0.12);
+      crack(B, 400, 1500, 10, 0.12);
+    },
+    lin: { at: 600, kind: "redhot" }
+  };
+  R["spark-blaze-of-glory#boom"] = {
+    one: function (t, n, B) {
+      sndPlay("buildup", B, function () {
+        sndTone({ at: B, dur: 2000, type: "sine", f0: 110, f1: 1100, gain: 0.16, atk: 1.2 });
+        sndTone({ at: B, dur: 2000, type: "sawtooth", f0: 55, f1: 550, gain: 0.05, atk: 1.2 });
+        sndNoise({ at: B, dur: 2000, type: "highpass", f0: 400, f1: 6000, q: 0.6, gain: 0.1, atk: 1.4 });
+      });
+      var X = B + 2100;
+      sndPlay("boom", X, function () {
+        sndTone({ at: X, dur: 3400, type: "sine", f0: 75, f1: 24, gain: 0.9, atk: 0.01 });
+        sndNoise({ at: X, dur: 120, type: "highpass", f0: 800, f1: 400, q: 0.5, gain: 0.7, atk: 0.002 });
+        sndNoise({ at: X, dur: 4200, type: "lowpass", f0: 4000, f1: 180, q: 0.7, gain: 0.5, atk: 0.01 });
+      });
+      sndPlay("thunder", X + 300, function () {
+        sndNoise({ at: X + 300, dur: 4600, type: "lowpass", f0: 320, f1: 90, q: 1, gain: 0.35, atk: 0.4 });
+        sndTone({ at: X + 200, dur: 4400, type: "sine", f0: 48, f1: 30, gain: 0.35, atk: 0.3 });
+      });
+      sndPlay("debris", X + 400, function () {
+        sndNoise({ at: X + 400, dur: 2400, type: "bandpass", f0: 1600, f1: 600, q: 0.6, gain: 0.14, atk: 0.05 });
+      });
+      crack(B, 2800, 2600, 20, 0.12);
+    }
+  };
+})();
+
 var FXRUNES = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᛁᛃᛇᛉᛋᛏᛒᛖᛗᛚᛜᛞᛟ";
 function fxTf(e, x, y) {
   e.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")");
@@ -1149,6 +1608,7 @@ function bzTrail(a, b) {
   fxSparks(g, x2, y2, 10, an, 300, 26);
 }
 
+var SNDVIEW="mine",HEAR=null;
 function fxShake(){}
 fxOther=function(){return cells[1].p};fxCapital=function(){return -1};fxNearUnit=function(x,y){return [x-70,y-10]};fxHouseAt=function(n){return [0,0]};
 fxRegLand=function(){return [0,1,2,3,4]};
@@ -1177,6 +1637,7 @@ var FULL={
  }}
 };
 function mark(S,idx){idx.forEach(function(q){if(cells[q]){var g=el("g",{},S.m);sparkMark(g,cells[q].p[0],cells[q].p[1])}})}
+function cellSilence(cell){(cell._beds||[]).forEach(sndBedOff);cell._beds=[]}
 function play(cell){
   (cell._tm||[]).forEach(clearTimeout);cell._tm=[];
   var svg=cell._svg;while(svg.firstChild)svg.removeChild(svg.firstChild);
@@ -1184,6 +1645,7 @@ function play(cell){
   cells[0].p=[x,y];
   var an=function(e,kf,o){o.fill="both";o.delay=(o.delay||0);if(e.animate)e.animate(kf,o)};
   var S={m:m,t:t,an:an,at:function(ms,fn){cell._tm.push(setTimeout(fn,ms))}};
+  cellSilence(cell);
   var fx={at:[0,1,2],cid:c.id,k:1};
   FXT={t:t};
   try{
@@ -1192,6 +1654,11 @@ function play(cell){
   }catch(e){console.log(c.id,e)}
   FXT=null;
   var dur=(FULL[c.id]||{dur:4000}).dur;
+  if(HEAR===cell&&SNDST.on){
+    var L=sndCardPlay(c.id,t,{n:[2,6,12][t-1],who:SNDVIEW});
+    if(L){cell._tm.push(setTimeout(function(){sndBedOn(L.kind);cell._beds.push(L.kind)},L.at));cell._tm.push(setTimeout(function(){cellSilence(cell)},dur))}
+    if(c.id==='spark-blaze-of-glory'&&SNDVIEW!=='far')cell._tm.push(setTimeout(function(){sndCardPlay('spark-blaze-of-glory#boom',t,{who:SNDVIEW})},5200));
+  }
   cell._tm.push(setTimeout(function(){play(cell)},dur+1200));
 }
 function build(deck){
@@ -1202,17 +1669,23 @@ function build(deck){
     d.querySelector("h2").textContent=c.name;d.querySelector(".ph").textContent=c.phase+" phase"+(c.cond?" · plays "+c.cond:"");d.querySelector("p").textContent=c.text;
     c.plays.forEach(function(t){
       var cell=document.createElement("div");cell.className="cell";
-      cell.innerHTML="<b></b><div class='stage'><svg viewBox='0 0 220 170'></svg><button>Replay</button></div>";
+      cell.innerHTML="<b></b><div class='stage'><svg viewBox='0 0 220 170'></svg><button>Replay</button><button class='lis'>Listen</button></div>";
       cell.querySelector("b").innerHTML=TN[t]+(c.plays.length>1?" <i>"+(/wildfire|fumes|scorched|firestorm/.test(c.id)?["1-2 spaces","3-4 spaces","5+ spaces"][t-1]:/fireball|backflash|smouldering/.test(c.id)?["1-4 spaces","5-9 spaces","10+ spaces"][t-1]:"")+"</i>":"");
       var st=cell.querySelector("svg");cell._svg=st;if(c.id==="spark-blaze-of-glory"){st.setAttribute("viewBox","-130 -90 480 350");cell.style.maxWidth="560px";cell.style.flexBasis="460px"}cell._card=c;cell._t=t;
       cell.querySelector("button").onclick=function(){play(cell)};
+      cell.querySelector(".lis").onclick=function(){setSound(true);if(HEAR){HEAR.classList.remove('hear');cellSilence(HEAR)}HEAR=cell;cell.classList.add('hear');play(cell)};
       d.querySelector(".row").appendChild(cell);
-      var nt=document.createElement('small');nt.textContent=(FULL[c.id]||{}).note||'';cell.appendChild(nt);
+      var nt=document.createElement('small');nt.textContent=(FULL[c.id]||{}).note||'';cell.appendChild(nt);var lg=SNDREG[c.id]&&SNDREG[c.id].lin;if(lg){var ls=document.createElement('small');ls.className='lg';ls.textContent='Sound that lingers: '+LNAME[lg.kind]+' (starts about '+(lg.at/1000).toFixed(1)+' s in, only for you, allies, and enemies on or next to it).';cell.appendChild(ls)}
       play(cell);
     });
     L.appendChild(d);
   });
 }
+var LNAME={crackle:'a quiet fire crackle while it burns',roar:'a low fire roar while the wall burns',embers:'faint ember pops while it smoulders',redhot:'a red-hot hum and crackle until Combat starts'};
+function setSound(b){sndSetOn(b);document.getElementById('sndb').textContent='Sound: '+(b?'on':'off');document.getElementById('sndb').className=b?'on':''}
+document.getElementById('sndb').onclick=function(){setSound(!SNDST.on);if(!SNDST.on&&HEAR){HEAR.classList.remove('hear');cellSilence(HEAR);HEAR=null}};
+document.getElementById('vol').oninput=function(){sndSetVol(this.value/100)};
+document.getElementById('who').onchange=function(){SNDVIEW=this.value;if(HEAR)play(HEAR)};
 var T=document.getElementById("tabs");
 DECKS.forEach(function(d,i){var b=document.createElement("button");b.textContent=d.name;b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";build(d.id)};T.appendChild(b);if(!i)b.click()});
 </script></body></html>

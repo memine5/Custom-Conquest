@@ -14,7 +14,8 @@ setTimeout(()=>{
  const fnSrc=(file,name)=>{const s=src(file),i=s.indexOf('function '+name+'(');const j=s.indexOf('\n}\n',i);return s.slice(i,j+3)};
  const fns=['spFlameSvg','sparkMark','sparkWallLine'].map(n=>fnSrc('917-spark-anims.js',n)).join('\n')+'\n'+fnSrc('929-fx-kit.js','bzTrail');
  const css020=fs.readFileSync(path.join(root,'src/css/020-turn-ui.css'),'utf8').split('\n').filter(l=>/sp-fl|sp-em|spflick|spember|bztok|bzshake|bzglow|prefers-reduced-motion:reduce\)\{\.sp-fl|\.bztok\{animation:none/.test(l)).join('\n');
- const code=kit.slice(k0,k1)+'\n'+tier.slice(t0,t1)+'\n'+mods+'\n'+fns;
+ const snd=['945-sound-kit.js','946-spark-sound.js'].map(src).join('\n').replace(/^window\.RealmSound.*$/m,'');
+ const code=snd+'\n'+kit.slice(k0,k1)+'\n'+tier.slice(t0,t1)+'\n'+mods+'\n'+fns;
  const cards=L.cards.filter(c=>DONE.includes(c.deck)).map(c=>({id:c.id,deck:c.deck,name:c.name,phase:c.phase,text:c.text,plays:P.plays(c.id),
    note:{1:'',2:'',3:''}}));
  const decks=L.decks.filter(d=>DONE.includes(d.id)).map(d=>({id:d.id,name:d.name}));
