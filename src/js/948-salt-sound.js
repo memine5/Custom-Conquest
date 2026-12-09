@@ -254,25 +254,49 @@
       }
     };
   });
-  /* the Faceless One awakens: a long sub drone, the eye snaps open with a crack, whispers, a held breath, then a rumble */
+  /* the Faceless One awakens (the picture: the eye snaps open at about 0.35 s, "THE FACELESS ONE HAS AWOKEN" pops with it,
+     the eye closes at about 4 s): a low drone, a hard crack on the open, a drowned roar, haunting whispers, a slow close */
   R["sleet-abyssal-ascension#4"] = {
     one: function (t, n, B) {
+      var X = B + 330;
       sndPlay("drone", B, function () {
-        sndTone({ at: B, dur: 4600, type: "sine", f0: 38, f1: 30, gain: 0.5, atk: 1.2, wet: 0.4 });
-        sndTone({ at: B, dur: 4600, type: "sine", f0: 76, f1: 62, gain: 0.2, atk: 1.2, wet: 0.4 });
+        sndTone({ at: B, dur: 4600, type: "sine", f0: 36, f1: 30, gain: 0.45, atk: 0.3, wet: 0.4 });
+        sndTone({ at: B, dur: 4600, type: "sine", f0: 72, f1: 60, gain: 0.18, atk: 0.3, wet: 0.4 });
       });
-      whisper(B, 0, 1900, 0.1);
-      sndPlay("buildup", B + 100, function () {
-        sndNoise({ at: B + 100, dur: 1700, type: "highpass", f0: 300, f1: 5000, q: 0.6, gain: 0.1, atk: 1.2, wet: 0.3 });
-      });
-      var X = B + 1800;
+      /* the open: crack, thump and a flash of high shimmer */
       sndPlay("boom", X, function () {
-        sndTone({ at: X, dur: 3200, type: "sine", f0: 70, f1: 26, gain: 0.9, atk: 0.008, grit: 2.5, wet: 0.5 });
-        sndNoise({ at: X, dur: 140, type: "highpass", f0: 900, f1: 400, q: 0.5, gain: 0.7, atk: 0.002, wet: 0.7 });
-        sndNoise({ at: X, dur: 3600, type: "lowpass", f0: 2600, f1: 160, q: 0.7, gain: 0.4, atk: 0.01, wet: 0.6 });
+        sndTone({ at: X, dur: 2600, type: "sine", f0: 85, f1: 26, gain: 0.95, atk: 0.006, grit: 2.5, wet: 0.5 });
+        sndNoise({ at: X, dur: 130, type: "highpass", f0: 900, f1: 400, q: 0.5, gain: 0.8, atk: 0.002, wet: 0.7 });
+        sndNoise({ at: X, dur: 2400, type: "lowpass", f0: 2800, f1: 170, q: 0.7, gain: 0.4, atk: 0.01, wet: 0.6 });
       });
-      whale(B, X - B + 200, 2400, 150, 70, 0.14);
-      whisper(B, X - B + 300, 1800, 0.1);
+      /* the drowned roar: a gurgling growl under water, with bubbles bursting through it */
+      sndPlay("roar", X + 40, function () {
+        sndTone({ at: X + 40, dur: 2700, type: "sawtooth", f0: 96, f1: 46, gain: 0.3, atk: 0.12, grit: 3, wet: 0.55 });
+        sndTone({ at: X + 40, dur: 2700, type: "sawtooth", f0: 102, f1: 50, gain: 0.22, atk: 0.12, grit: 3, wet: 0.55 });
+        sndNoise({ at: X + 40, dur: 2700, type: "lowpass", f0: 520, f1: 140, q: 1.4, gain: 0.3, atk: 0.15, wet: 0.4 });
+      });
+      sndPlay("gurgle", X + 100, function () {
+        for (var i = 0; i < 14; i++) {
+          var a = X + 100 + i * (120 + Math.random() * 90),
+            f = 110 + Math.random() * 170;
+          sndTone({ at: a, dur: 110 + Math.random() * 80, type: "sine", f0: f, f1: f * 2.4, gain: 0.12, atk: 0.006, wet: 0.3 });
+        }
+      });
+      /* haunting whispers: several voices of breathy, drifting noise and a wavering ghost tone, rising out of the roar */
+      sndPlay("whisper", X + 150, function () {
+        [[2100, 1000, 0], [3000, 1500, 260], [1500, 700, 520], [2600, 1200, 800]].forEach(function (w) {
+          sndNoise({ at: X + 150 + w[2], dur: 2600, type: "bandpass", f0: w[0], f1: w[1], q: 7, gain: 0.11, atk: 0.5, wet: 0.7 });
+        });
+      });
+      sndPlay("ghost", X + 200, function () {
+        sndTone({ at: X + 200, dur: 3200, type: "sine", f0: 560, f1: 330, gain: 0.07, atk: 0.8, wet: 0.85 });
+        sndTone({ at: X + 500, dur: 2900, type: "sine", f0: 415, f1: 247, gain: 0.06, atk: 0.8, wet: 0.85 });
+      });
+      /* the eye closes: a slow downward sigh and one last soft thump */
+      sndPlay("close", B + 3800, function () {
+        sndNoise({ at: B + 3800, dur: 900, type: "lowpass", f0: 900, f1: 80, q: 1, gain: 0.16, atk: 0.05, wet: 0.5 });
+        sndBoom({ at: B + 4000, dur: 600, f0: 60, f1: 24, gain: 0.3, wet: 0.5 });
+      });
     }
   };
 })();
