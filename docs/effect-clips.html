@@ -1418,7 +1418,7 @@ var FXKIT = {
     anim_(an, c, [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "translateY(0)", offset: 0.5 }, { opacity: 0, transform: "translateY(-14px)" }], 1800, 600);
   },
   "sleet-spreading-madness": function (g, x, y, an) {
-    fxEyes(g, x, y, 5, an, 0, "#c88cff");
+    sthEyes(g, x, y, 5, an, 0, "#c88cff");
     fxRunes(g, x, y, 26, an, 150, "#c88cff");
     fxFlash(g, x, y, 30, an, 600, "#8a5ab0", 700);
     fxTentacle(g, x - 14, y + 12, -2.2, 24, an, 400, "#4a2a6a");
@@ -1839,7 +1839,8 @@ function sfxAn(e, kf, o) {
 /* a pillar of sea-green light */
 function sfxPillar(g, x, y, an, dl, h) {
   var p = mfx(g, "rect", { x: x - 10, y: y - h, width: 20, height: h, rx: 8, fill: "#8ff0d0", opacity: 0 });
-  p.style.transformOrigin = x + "px " + y + "px";
+  p.style.transformBox = "fill-box";
+  p.style.transformOrigin = "50% 100%";
   an(p, [{ opacity: 0, transform: "scaleY(.05)" }, { opacity: 0.75, transform: "scaleY(1)", offset: 0.25 }, { opacity: 0.5, transform: "scaleY(1) scaleX(.6)", offset: 0.7 }, { opacity: 0, transform: "scaleY(1.1) scaleX(.2)" }], { duration: 1600, delay: dl || 0, easing: "ease-out" });
 }
 function sfxNotes(g, x, y, n, an, dl) {
@@ -1866,7 +1867,7 @@ FXKIT["sleet-delirium"] = function (g, x, y, an) {
     an(r, [{ opacity: 0, transform: "rotate(0) scale(.4)" }, { opacity: 0.95, transform: "rotate(" + (k % 2 ? -200 : 200) + "deg) scale(1)", offset: 0.35 }, { opacity: 0, transform: "rotate(" + (k % 2 ? -480 : 480) + "deg) scale(1.3)" }], { duration: 2200, delay: k * 120, easing: "ease-in-out" });
     r.style.transformOrigin = x + "px " + y + "px";
   }
-  fxEyes(g, x, y, 7, an, 100, "#c88cff");
+  sthEyes(g, x, y, 7, an, 100, "#c88cff");
   fxRunes(g, x, y, 26, an, 150, "#c88cff");
   fxRing(g, x, y, 10, 64, an, 700, "#c88cff", 3, 1300);
   fxRing(g, x, y, 10, 84, an, 1000, "#8ff0d0", 2, 1300);
@@ -1899,8 +1900,8 @@ FXKIT["sleet-sea-monster"] = function (g, x, y, an) {
 };
 /* ---------- Spreading Madness: eyes open all around the battle, a violet ripple spreads ---------- */
 FXKIT["sleet-spreading-madness"] = function (g, x, y, an) {
-  fxEyes(g, x, y, 9, an, 0, "#c88cff");
-  fxEyes(g, x + 8, y - 6, 6, an, 300, "#8ff0d0");
+  sthEyes(g, x, y, 9, an, 0, "#c88cff");
+  sthEyes(g, x + 8, y - 6, 6, an, 300, "#8ff0d0");
   for (var i = 0; i < 3; i++) fxRing(g, x, y, 10, 70 + i * 24, an, 250 + i * 240, "#c88cff", 3 - i * 0.6, 1400);
   fxRunes(g, x, y, 30, an, 100, "#c88cff");
   var v = mfx(g, "circle", { cx: x, cy: y, r: 46, fill: "rgba(160,90,220,.28)", opacity: 0 });
@@ -1925,7 +1926,7 @@ function fxAscStage(g, x, y, stage, an) {
   fxRunes(g, x, y, 24 + big * 5, an, 0, "#8ff0d0");
   fxTentacles(g, x, y, 2 + big * 2, 26 + big * 6, an, 150, "#2a6a52");
   for (var i = 0; i < big; i++) fxRing(g, x, y, 10, 44 + i * 22, an, 500 + i * 220, i % 2 ? "#bfe6f0" : "#8ff0d0", 3, 1200);
-  if (big >= 2) fxEyes(g, x, y, 3 + big * 2, an, 300, "#8ff0d0");
+  if (big >= 2) sthEyes(g, x, y, 3 + big * 2, an, 300, "#8ff0d0");
   fxFlash(g, x, y, 30 + big * 8, an, 600, "#e6fff8", 700);
   fxSparks(g, x, y, 10 + big * 6, an, 600, 34 + big * 10, ["#e6fff8", "#8ff0d0", "#bff5e6"]);
   var b = mfx(g, "text", { x: x, y: y - 30 - big * 4, "text-anchor": "middle", style: "font:800 11px system-ui;fill:#e6fff8;stroke:#0a3a2a;stroke-width:3px;paint-order:stroke;letter-spacing:.5px", opacity: 0 }, SFXNAME[stage] || "");
@@ -2012,6 +2013,10 @@ function sthEyeRing(g, x, y, n, r, an, dl, col) {
     fxEye(g, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.7, rnd(0.34, 0.5), an, (dl || 0) + i * 90, col);
   }
 }
+/* n small almond eyes (the ones in Gaze of the Deep) opening one after another at random spots round a point */
+function sthEyes(g, x, y, n, an, dl, col) {
+  for (var i = 0; i < n; i++) fxEye(g, x + rnd(-24, 24), y + rnd(-14, 14), rnd(0.34, 0.5), an, (dl || 0) + i * 130, col);
+}
 /* tentacles curling in from a ring round a point towards it (holding / dragging) */
 function sthGrip(g, x, y, n, r, an, dl, col) {
   for (var i = 0; i < n; i++) {
@@ -2035,7 +2040,7 @@ FXKIT["sleet-frozen-gaze"] = function (g, x, y, an) {
 FXKIT["sleet-whispering-blizzard"] = function (g, x, y, an) {
   var t = mfx(g, "path", { d: "M" + (x - 46) + " " + (y + 10) + "Q" + (x - 24) + " " + (y - 14) + " " + x + " " + (y + 6) + "T" + (x + 46) + " " + (y + 4) + "L" + (x + 46) + " " + (y + 30) + "L" + (x - 46) + " " + (y + 30) + "Z", fill: "rgba(20,70,62,.6)", stroke: "#8ff0d0", "stroke-width": 1.4, opacity: 0 });
   an(t, [{ opacity: 0, transform: "translateX(-60px)" }, { opacity: 0.95, transform: "translateX(0)", offset: 0.4 }, { opacity: 0.8, transform: "translateX(10px)", offset: 0.75 }, { opacity: 0, transform: "translateX(40px)" }], { duration: 2200, easing: "ease-out" });
-  fxEyes(g, x, y - 6, 6, an, 200, "#8ff0d0");
+  sthEyes(g, x, y - 6, 6, an, 200, "#8ff0d0");
   fxStreaks(g, x, y, 5, an, 100, 54, "#8fd8e8");
   fxRunes(g, x, y, 26, an, 500, "#8ff0d0");
   fxTentacle(g, x - 24, y + 20, -1.4, 22, an, 600, "#2a6a52");
@@ -2057,7 +2062,7 @@ FXKIT["sleet-iceberg"] = function (g, x, y, an) {
 FXKIT["sleet-tsunami"] = function (g, x, y, an) {
   var w = mfx(g, "path", { d: "M" + (x - 36) + " " + (y + 14) + "Q" + (x - 16) + " " + (y - 26) + " " + x + " " + (y - 6) + "Q" + (x + 16) + " " + (y - 32) + " " + (x + 36) + " " + (y + 14) + "Z", fill: "#14403a", stroke: "#8ff0d0", "stroke-width": 2, opacity: 0 });
   an(w, [{ opacity: 0, transform: "translateY(30px) scale(.5)" }, { opacity: 0.95, transform: "translateY(0) scale(1.1)", offset: 0.5 }, { opacity: 0, transform: "translateY(-8px) scale(1.4)" }], { duration: 1700, delay: 0 });
-  fxEyes(g, x, y - 12, 4, an, 450, "#8ff0d0");
+  sthEyes(g, x, y - 12, 4, an, 450, "#8ff0d0");
   fxTentacles(g, x, y, 5, 36, an, 400, "#2a6a52");
   fxWater(g, x, y, 46, an, 700);
 };
@@ -2085,7 +2090,7 @@ FXKIT["sleet-deep-ones-landing"] = function (g, x, y, an, fx, si) {
   fxWater(g, x, y + 8, 30, an, 150, "#8fd8e8");
   fxTentacle(g, x - 20, y + 14, -0.9, 28, an, 300);
   fxTentacle(g, x + 20, y + 14, -2.2, 28, an, 380);
-  fxEyes(g, x, y + 10, 3, an, 550, "#8ff0d0");
+  sthEyes(g, x, y + 10, 3, an, 550, "#8ff0d0");
   var t = mfx(g, "text", { x: x, y: y + 4, "text-anchor": "middle", style: "font-size:13px" }, "🗡️");
   an(t, [{ opacity: 0, transform: "translateY(14px) scale(.4)" }, { opacity: 1, transform: "translateY(0) scale(1)", offset: 0.6 }, { opacity: 0.9, transform: "translateY(0) scale(1)" }], { duration: 1500, delay: 500 });
 };
@@ -2093,7 +2098,7 @@ FXKIT["sleet-deep-ones-landing"] = function (g, x, y, an, fx, si) {
 FXKIT["sleet-gift-of-the-deep"] = function (g, x, y, an) {
   fxRunes(g, x, y, 22, an, 0);
   fxWater(g, x, y, 30, an, 100);
-  fxEyes(g, x, y + 6, 4, an, 150, "#ffd27a");
+  sthEyes(g, x, y + 6, 4, an, 150, "#ffd27a");
   fxTentacle(g, x - 14, y + 16, -1.3, 24, an, 250);
   fxTentacle(g, x + 14, y + 16, -1.8, 24, an, 330);
   fxCoins(g, x, y + 6, 5, an, 450);
@@ -2103,7 +2108,7 @@ FXKIT["sleet-trawl"] = function (g, x, y, an) {
   fxRunes(g, x, y, 26, an, 0, "#8ff0d0");
   sthGrip(g, x, y + 4, 5, 28, an, 150);
   fxTentacle(g, x, y + 14, -1.57, 36, an, 450);
-  fxEyes(g, x, y, 3, an, 700, "#8ff0d0");
+  sthEyes(g, x, y, 3, an, 700, "#8ff0d0");
   var c = mfx(g, "rect", { x: x - 6, y: y - 24, width: 12, height: 17, rx: 2, fill: "#d8f6ff", stroke: "#2a6a82", "stroke-width": 1.2, opacity: 0 });
   an(c, [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "translateY(0)", offset: 0.5 }, { opacity: 0, transform: "translateY(-14px)" }], { duration: 1800, delay: 600 });
 };

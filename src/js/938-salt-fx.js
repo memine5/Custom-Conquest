@@ -7,7 +7,8 @@ function sfxAn(e, kf, o) {
 /* a pillar of sea-green light */
 function sfxPillar(g, x, y, an, dl, h) {
   var p = mfx(g, "rect", { x: x - 10, y: y - h, width: 20, height: h, rx: 8, fill: "#8ff0d0", opacity: 0 });
-  p.style.transformOrigin = x + "px " + y + "px";
+  p.style.transformBox = "fill-box";
+  p.style.transformOrigin = "50% 100%";
   an(p, [{ opacity: 0, transform: "scaleY(.05)" }, { opacity: 0.75, transform: "scaleY(1)", offset: 0.25 }, { opacity: 0.5, transform: "scaleY(1) scaleX(.6)", offset: 0.7 }, { opacity: 0, transform: "scaleY(1.1) scaleX(.2)" }], { duration: 1600, delay: dl || 0, easing: "ease-out" });
 }
 function sfxNotes(g, x, y, n, an, dl) {
@@ -34,7 +35,7 @@ FXKIT["sleet-delirium"] = function (g, x, y, an) {
     an(r, [{ opacity: 0, transform: "rotate(0) scale(.4)" }, { opacity: 0.95, transform: "rotate(" + (k % 2 ? -200 : 200) + "deg) scale(1)", offset: 0.35 }, { opacity: 0, transform: "rotate(" + (k % 2 ? -480 : 480) + "deg) scale(1.3)" }], { duration: 2200, delay: k * 120, easing: "ease-in-out" });
     r.style.transformOrigin = x + "px " + y + "px";
   }
-  fxEyes(g, x, y, 7, an, 100, "#c88cff");
+  sthEyes(g, x, y, 7, an, 100, "#c88cff");
   fxRunes(g, x, y, 26, an, 150, "#c88cff");
   fxRing(g, x, y, 10, 64, an, 700, "#c88cff", 3, 1300);
   fxRing(g, x, y, 10, 84, an, 1000, "#8ff0d0", 2, 1300);
@@ -67,8 +68,8 @@ FXKIT["sleet-sea-monster"] = function (g, x, y, an) {
 };
 /* ---------- Spreading Madness: eyes open all around the battle, a violet ripple spreads ---------- */
 FXKIT["sleet-spreading-madness"] = function (g, x, y, an) {
-  fxEyes(g, x, y, 9, an, 0, "#c88cff");
-  fxEyes(g, x + 8, y - 6, 6, an, 300, "#8ff0d0");
+  sthEyes(g, x, y, 9, an, 0, "#c88cff");
+  sthEyes(g, x + 8, y - 6, 6, an, 300, "#8ff0d0");
   for (var i = 0; i < 3; i++) fxRing(g, x, y, 10, 70 + i * 24, an, 250 + i * 240, "#c88cff", 3 - i * 0.6, 1400);
   fxRunes(g, x, y, 30, an, 100, "#c88cff");
   var v = mfx(g, "circle", { cx: x, cy: y, r: 46, fill: "rgba(160,90,220,.28)", opacity: 0 });
@@ -93,7 +94,7 @@ function fxAscStage(g, x, y, stage, an) {
   fxRunes(g, x, y, 24 + big * 5, an, 0, "#8ff0d0");
   fxTentacles(g, x, y, 2 + big * 2, 26 + big * 6, an, 150, "#2a6a52");
   for (var i = 0; i < big; i++) fxRing(g, x, y, 10, 44 + i * 22, an, 500 + i * 220, i % 2 ? "#bfe6f0" : "#8ff0d0", 3, 1200);
-  if (big >= 2) fxEyes(g, x, y, 3 + big * 2, an, 300, "#8ff0d0");
+  if (big >= 2) sthEyes(g, x, y, 3 + big * 2, an, 300, "#8ff0d0");
   fxFlash(g, x, y, 30 + big * 8, an, 600, "#e6fff8", 700);
   fxSparks(g, x, y, 10 + big * 6, an, 600, 34 + big * 10, ["#e6fff8", "#8ff0d0", "#bff5e6"]);
   var b = mfx(g, "text", { x: x, y: y - 30 - big * 4, "text-anchor": "middle", style: "font:800 11px system-ui;fill:#e6fff8;stroke:#0a3a2a;stroke-width:3px;paint-order:stroke;letter-spacing:.5px", opacity: 0 }, SFXNAME[stage] || "");

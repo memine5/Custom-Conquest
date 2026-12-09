@@ -6,6 +6,10 @@ function sthEyeRing(g, x, y, n, r, an, dl, col) {
     fxEye(g, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.7, rnd(0.34, 0.5), an, (dl || 0) + i * 90, col);
   }
 }
+/* n small almond eyes (the ones in Gaze of the Deep) opening one after another at random spots round a point */
+function sthEyes(g, x, y, n, an, dl, col) {
+  for (var i = 0; i < n; i++) fxEye(g, x + rnd(-24, 24), y + rnd(-14, 14), rnd(0.34, 0.5), an, (dl || 0) + i * 130, col);
+}
 /* tentacles curling in from a ring round a point towards it (holding / dragging) */
 function sthGrip(g, x, y, n, r, an, dl, col) {
   for (var i = 0; i < n; i++) {
@@ -29,7 +33,7 @@ FXKIT["sleet-frozen-gaze"] = function (g, x, y, an) {
 FXKIT["sleet-whispering-blizzard"] = function (g, x, y, an) {
   var t = mfx(g, "path", { d: "M" + (x - 46) + " " + (y + 10) + "Q" + (x - 24) + " " + (y - 14) + " " + x + " " + (y + 6) + "T" + (x + 46) + " " + (y + 4) + "L" + (x + 46) + " " + (y + 30) + "L" + (x - 46) + " " + (y + 30) + "Z", fill: "rgba(20,70,62,.6)", stroke: "#8ff0d0", "stroke-width": 1.4, opacity: 0 });
   an(t, [{ opacity: 0, transform: "translateX(-60px)" }, { opacity: 0.95, transform: "translateX(0)", offset: 0.4 }, { opacity: 0.8, transform: "translateX(10px)", offset: 0.75 }, { opacity: 0, transform: "translateX(40px)" }], { duration: 2200, easing: "ease-out" });
-  fxEyes(g, x, y - 6, 6, an, 200, "#8ff0d0");
+  sthEyes(g, x, y - 6, 6, an, 200, "#8ff0d0");
   fxStreaks(g, x, y, 5, an, 100, 54, "#8fd8e8");
   fxRunes(g, x, y, 26, an, 500, "#8ff0d0");
   fxTentacle(g, x - 24, y + 20, -1.4, 22, an, 600, "#2a6a52");
@@ -51,7 +55,7 @@ FXKIT["sleet-iceberg"] = function (g, x, y, an) {
 FXKIT["sleet-tsunami"] = function (g, x, y, an) {
   var w = mfx(g, "path", { d: "M" + (x - 36) + " " + (y + 14) + "Q" + (x - 16) + " " + (y - 26) + " " + x + " " + (y - 6) + "Q" + (x + 16) + " " + (y - 32) + " " + (x + 36) + " " + (y + 14) + "Z", fill: "#14403a", stroke: "#8ff0d0", "stroke-width": 2, opacity: 0 });
   an(w, [{ opacity: 0, transform: "translateY(30px) scale(.5)" }, { opacity: 0.95, transform: "translateY(0) scale(1.1)", offset: 0.5 }, { opacity: 0, transform: "translateY(-8px) scale(1.4)" }], { duration: 1700, delay: 0 });
-  fxEyes(g, x, y - 12, 4, an, 450, "#8ff0d0");
+  sthEyes(g, x, y - 12, 4, an, 450, "#8ff0d0");
   fxTentacles(g, x, y, 5, 36, an, 400, "#2a6a52");
   fxWater(g, x, y, 46, an, 700);
 };
@@ -79,7 +83,7 @@ FXKIT["sleet-deep-ones-landing"] = function (g, x, y, an, fx, si) {
   fxWater(g, x, y + 8, 30, an, 150, "#8fd8e8");
   fxTentacle(g, x - 20, y + 14, -0.9, 28, an, 300);
   fxTentacle(g, x + 20, y + 14, -2.2, 28, an, 380);
-  fxEyes(g, x, y + 10, 3, an, 550, "#8ff0d0");
+  sthEyes(g, x, y + 10, 3, an, 550, "#8ff0d0");
   var t = mfx(g, "text", { x: x, y: y + 4, "text-anchor": "middle", style: "font-size:13px" }, "🗡️");
   an(t, [{ opacity: 0, transform: "translateY(14px) scale(.4)" }, { opacity: 1, transform: "translateY(0) scale(1)", offset: 0.6 }, { opacity: 0.9, transform: "translateY(0) scale(1)" }], { duration: 1500, delay: 500 });
 };
@@ -87,7 +91,7 @@ FXKIT["sleet-deep-ones-landing"] = function (g, x, y, an, fx, si) {
 FXKIT["sleet-gift-of-the-deep"] = function (g, x, y, an) {
   fxRunes(g, x, y, 22, an, 0);
   fxWater(g, x, y, 30, an, 100);
-  fxEyes(g, x, y + 6, 4, an, 150, "#ffd27a");
+  sthEyes(g, x, y + 6, 4, an, 150, "#ffd27a");
   fxTentacle(g, x - 14, y + 16, -1.3, 24, an, 250);
   fxTentacle(g, x + 14, y + 16, -1.8, 24, an, 330);
   fxCoins(g, x, y + 6, 5, an, 450);
@@ -97,8 +101,8 @@ FXKIT["sleet-trawl"] = function (g, x, y, an) {
   fxRunes(g, x, y, 26, an, 0, "#8ff0d0");
   sthGrip(g, x, y + 4, 5, 28, an, 150);
   fxTentacle(g, x, y + 14, -1.57, 36, an, 450);
-  fxEyes(g, x, y, 3, an, 700, "#8ff0d0");
+  sthEyes(g, x, y, 3, an, 700, "#8ff0d0");
   var c = mfx(g, "rect", { x: x - 6, y: y - 24, width: 12, height: 17, rx: 2, fill: "#d8f6ff", stroke: "#2a6a82", "stroke-width": 1.2, opacity: 0 });
   an(c, [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "translateY(0)", offset: 0.5 }, { opacity: 0, transform: "translateY(-14px)" }], { duration: 1800, delay: 600 });
 };
-window.RealmSaltTheme = { sthEyeRing: sthEyeRing, sthGrip: sthGrip };
+window.RealmSaltTheme = { sthEyes: sthEyes, sthEyeRing: sthEyeRing, sthGrip: sthGrip };

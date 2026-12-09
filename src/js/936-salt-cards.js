@@ -320,7 +320,7 @@ FXKIT["sleet-siren-song"] = function (g, x, y, an, fx, si) {
   anim_(an, t, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "translateY(-4px)", offset: 0.4 }, { opacity: 0, transform: "translateY(-18px)" }], 1800, 200);
 };
 FXKIT["sleet-delirium"] = function (g, x, y, an) {
-  fxEyes(g, x, y, 5, an, 0, "#c88cff");
+  sthEyes(g, x, y, 5, an, 0, "#c88cff");
   fxRunes(g, x, y, 24, an, 150, "#c88cff");
   var sw = mfx(g, "text", { x: x, y: y + 6, "text-anchor": "middle", style: "font-size:20px", opacity: 0 }, "🌀");
   anim_(an, sw, [{ opacity: 0, transform: "rotate(0) scale(.3)" }, { opacity: 1, transform: "rotate(240deg) scale(1.1)", offset: 0.5 }, { opacity: 0, transform: "rotate(480deg) scale(1.3)" }], 2000, 300);
@@ -335,7 +335,7 @@ FXKIT["sleet-sea-monster"] = function (g, x, y, an) {
   fxWater(g, x, y, 24, an, 150);
 };
 FXKIT["sleet-spreading-madness"] = function (g, x, y, an) {
-  fxEyes(g, x, y, 5, an, 0, "#c88cff");
+  sthEyes(g, x, y, 5, an, 0, "#c88cff");
   fxRunes(g, x, y, 26, an, 150, "#c88cff");
   fxFlash(g, x, y, 30, an, 600, "#8a5ab0", 700);
   var t = mfx(g, "text", { x: x, y: y - 22, "text-anchor": "middle", style: "font:800 10px system-ui;fill:#e6d0ff;stroke:#2a1640;stroke-width:2px;paint-order:stroke", opacity: 0 }, "d10 → d8");

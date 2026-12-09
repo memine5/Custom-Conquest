@@ -621,7 +621,7 @@ var FXKIT = {
     anim_(an, c, [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "translateY(0)", offset: 0.5 }, { opacity: 0, transform: "translateY(-14px)" }], 1800, 600);
   },
   "sleet-spreading-madness": function (g, x, y, an) {
-    fxEyes(g, x, y, 5, an, 0, "#c88cff");
+    sthEyes(g, x, y, 5, an, 0, "#c88cff");
     fxRunes(g, x, y, 26, an, 150, "#c88cff");
     fxFlash(g, x, y, 30, an, 600, "#8a5ab0", 700);
     fxTentacle(g, x - 14, y + 12, -2.2, 24, an, 400, "#4a2a6a");
