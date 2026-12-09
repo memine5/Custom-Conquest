@@ -1879,7 +1879,7 @@ function sndSz(t, a, b, c) {
   function stat(B, at, dur, g) {
     sndPlay("static", B + at, function () {
       sndNoise({ at: B + at, dur: dur, type: "highpass", f0: 5500, f1: 3500, q: 0.5, gain: g, cut: 1 });
-      for (var i = 0; i < Math.min(14, Math.floor(dur / 90)); i++) sndNoise({ at: B + at + 20 + i * 90 + (i % 3) * 17, dur: 22, type: "bandpass", f0: 2500 + (i % 5) * 1100, f1: 5000, q: 3, gain: g * 1.1, atk: 0.001 });
+      for (var i = 0; i < Math.min(40, Math.floor(dur / 90)); i++) sndNoise({ at: B + at + 20 + i * 90 + (i % 3) * 17, dur: 22, type: "bandpass", f0: 2500 + (i % 5) * 1100, f1: 5000, q: 3, gain: g * 1.1, atk: 0.001 });
     });
   }
   /* static plays only while a glitch picture is on screen (windows [start, length] in ms, from the pictures: glitchMap 750, glitchBurst 900, token/cell glitch 1700) */
@@ -1894,7 +1894,7 @@ function sndSz(t, a, b, c) {
     "fate-unravel": [[0, 750]],
     "fate-rewrite": [[0, 750]],
     "fate-reversal-of-fortune": [[400, 750]],
-    "fate-rewind": [[0, 700], [1050, 420], [1500, 420], [1950, 300], [2400, 300], [2850, 300], [3300, 300]],
+    "fate-rewind": [[0, 3600]],
     "fate-reroll": [[1350, 800]],
   };
   function def(id, fn) {
