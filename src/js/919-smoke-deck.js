@@ -375,19 +375,19 @@ function smkBsHit(from, n, seat) {
       if (sl.length && cells[n]) {
         var from = sl[0].at,
           w = sl.filter(function (u) {
-            return u.wch && u.wch.t === G.turn;
+            return hasSt(u, "Terrified");
           })[0];
         if (w) {
           var wu = G.units
               .filter(function (u) {
-                return !u.dead && u.owner === w.wch.o;
+                return !u.dead && u.owner === getSt(w, "Terrified").o;
               })
               .map(function (u) {
                 return u.at;
               }),
             dd = smkDist(wu);
           if (wu.length && dd[n] < dd[from])
-            return "Watching Eyes: those units cannot move towards " + F[w.wch.o].name + "’s units this turn.";
+            return "Watching Eyes: those units cannot move towards " + F[getSt(w, "Terrified").o].name + "’s units this turn.";
         }
         var f = G.fx;
         if (f.bs && f.bs[seat]) {
@@ -404,6 +404,7 @@ function smkBsHit(from, n, seat) {
             if (!u.dead && u.at === n) u.bsT = G.turn;
           });
           log("🗡️ " + F[seat].name + " strikes from behind: the attacking units gain Rampage.");
+          if (typeof fxQueue === "function") fxQueue("smoke-backstab", [n], 2);
         }
         sl.forEach(function (u) {
           if (u.stp) {
@@ -419,7 +420,7 @@ function smkBsHit(from, n, seat) {
 })();
 function smEyes(t, n, moved) {
   (moved || []).forEach(function (u) {
-    if (!u.dead) u.wch = { o: t.o, t: G.turn };
+    if (!u.dead) setSt(u, "Terrified", G.turn, { o: t.o });
   });
   log("👁️ Watching eyes: the enemy units that entered " + cells[n].name + " cannot move towards " + F[t.o].name + "’s units this turn.");
 }
@@ -667,6 +668,15 @@ FX["smoke-assassinate"] = function (k) {
           b.flk[u.id] = 1;
         });
       });
+      if (typeof fxQueue === "function") {
+        var sp = {};
+        hs.forEach(function (u) {
+          if (u.asn1 === G.turn && !sp[u.at]) {
+            sp[u.at] = 1;
+            fxQueue("smoke-assassinate", [u.at], 2);
+          }
+        });
+      }
       if (hs.some(function (u) { return u.asn1 === G.turn; })) log("🗡️ Hidden units strike from the dark: 2 HP per hit in the first combat round.");
     } catch (e) {}
     return r;

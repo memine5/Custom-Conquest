@@ -52,7 +52,7 @@ FX["undead-enfeeble"] = function (k, p) {
     n = 0;
   G.units.forEach(function (u) {
     if (!u.dead && u.at === at && u.owner !== k && u.owner !== 9 && !hidU(u)) {
-      u.enf = G.turn;
+      setSt(u, "Slowed", G.turn);
       n++;
     }
   });
@@ -75,7 +75,7 @@ FX["undead-silence"] = function (k, p) {
   if (!u || u.dead || u.dice || hidU(u)) return "Pick a unit.";
   var d = def(u.def);
   if (!d || d.elite || u.def === "castle" || u.def === "fort") return "Pick a non-elite unit.";
-  u.sil = true;
+  setSt(u, "Silenced", 0);
   log(F[k].name + " inflicts Atrophy on " + F[u.owner].name + "’s " + d.name + ": its keywords wither away for good.");
   return "";
 };
@@ -85,7 +85,7 @@ FX["undead-blight"] = function (k, p) {
     n = 0;
   G.units.forEach(function (u) {
     if (!u.dead && u.at === at && u.owner !== k && u.owner !== 9 && !hidU(u)) {
-      u.blt = G.turn;
+      setSt(u, "Blighted", G.turn);
       n++;
     }
   });
@@ -213,7 +213,7 @@ FX["undead-touch-of-death"] = function (k, p) {
   var d = def(u.def);
   if (!d || d.elite || u.def === "castle" || u.def === "fort") return "Pick a non-elite enemy unit.";
   u.mhp = 1;
-  u.tod = 1;
+  setSt(u, "Frail", 0);
   u.hp = Math.min(u.hp, 1);
   log(F[k].name + " touches " + F[u.owner].name + "’s " + d.name + ": its max HP is now 1.");
   return "";
@@ -679,7 +679,9 @@ function renderFx0() {
     sl_ctl: "Space you control",
     sl_frz: "Frozen sea space",
     sl_fgz: "Enemy group",
-    sl_trawl: "Copy of",
+    sl_dlr: "Enemy group (no castle)",
+    sl_sgs: "Sea space you control",
+    sl_mon: "Empty land space for the trap",
     sm_adj: "Space to cover",
     sm_own: "Smoke space",
     sm_dst: "Leap to",
@@ -2052,23 +2054,7 @@ function notifyToast(seat, title, text, onClick) {
         if (t.parentNode) t.parentNode.removeChild(t);
       }, 400);
     }, 6000);
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) {
-      CHAT.ac = CHAT.ac || new AC();
-      var a = CHAT.ac,
-        o = a.createOscillator(),
-        g = a.createGain();
-      o.type = "sine";
-      o.frequency.setValueAtTime(880, a.currentTime);
-      o.frequency.setValueAtTime(1320, a.currentTime + 0.09);
-      g.gain.setValueAtTime(0.0001, a.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.08, a.currentTime + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.28);
-      o.connect(g);
-      g.connect(a.destination);
-      o.start();
-      o.stop(a.currentTime + 0.3);
-    }
+    uiChime("chat");
   } catch (e) {}
 }
 function renderChat() {

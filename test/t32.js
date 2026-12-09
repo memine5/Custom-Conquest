@@ -29,7 +29,7 @@ const lost=hp0-G().units.filter(u=>u.owner===2&&u.def==='fighter'&&!u.dead).leng
 ok(G().traps.length===0,'trap consumed');console.log('sinkhole killed fighters (hp3? 2 hits)',lost, G().units.filter(u=>u.owner===2).map(u=>u.hp));
 // brambles
 G().units=G().units.filter(u=>u.def==='castle'||u.owner===9);G().traps=[];
-const e2=add('fighter',Y,2);e2.left=3;G().cards.th[1]=['nature-brambles'];play('x',{tat:X},5,'th',0);G().ph=2;e2.left=3;A(2,{a:'move',ids:{[e2.id]:true},to:X});ok(e2.left===0&&e2.stuck===G().turn,'brambles stop mover');
+const e2=add('fighter',Y,2);e2.left=3;G().cards.th[1]=['nature-brambles'];play('x',{tat:X},5,'th',0);G().ph=2;e2.left=3;A(2,{a:'move',ids:{[e2.id]:true},to:X});ok(e2.left===0&&(e2.st&&e2.st["Frozen"]&&e2.st["Frozen"].u===G().turn),'brambles stop mover');
 // ambush
 G().units=G().units.filter(u=>u.def==='castle'||u.owner===9);G().traps=[];G().gold[1]=50;
 G().cards.th[1]=['nature-ambush'];e=play('x',{tat:X},5,'th',0);ok(e==='','ambush placed');
@@ -47,7 +47,7 @@ G().traps=[];G().cards.th[1]=['undead-rot'];e=play('x',{tat:X},5,'th',0);ok(e===
 G().cards.pile[1]=['nature-sinkhole','x','y'].concat([]);G().cards.hand[1]=[];e=play('forage',{},1);ok(e===''&&G().cards.hand[1].includes('nature-sinkhole'),'forage draws trap + random '+G().cards.hand[1]);
 G().gold[1]=0;const biomes=D().regs.filter((g,r)=>g.cells.length&&D().regs.indexOf(g)>=0).length;e=play('bountiful-harvest',{},6);ok(e===''&&G().gold[1]>=2&&G().gold[1]%2===0,'harvest gold '+G().gold[1]);
 e=play('locust-swarm',{pl:2},1);ok(e===''&&G().fx.locust.q===2,'locust');
-const ws=add('warship',cells.findIndex(c=>c.sea),1);e=play('whirlpool',{},1);ok(e===''&&ws.ssT===G().turn,'whirlpool');
+const ws=add('warship',cells.findIndex(c=>c.sea),1);e=play('whirlpool',{},1);ok(e===''&&(ws.st&&ws.st["Granted: Storm surge"]&&ws.st["Granted: Storm surge"].u===G().turn),'whirlpool');
 const sat=cells.findIndex((c,i)=>c.sea&&cells[cap].nb.includes(i));e=play('summon-storm',{anyat:sat},2);ok(e===''&&G().units.some(u=>u.def==='storm'&&u.exp),'summon storm');
 G().turn++;D().api&&0;
 e=play('gift-of-the-deep',{sat:sat},2);ok(e===''&&G().units.some(u=>u.def==='warship'&&u.at===sat&&u.owner===1),'gift of the deep '+e);

@@ -254,7 +254,7 @@ FX["greed-bribe"] = function (k, p) {
       dest = bribeDest(u, b),
       o = u.owner,
       c = def(u.def).cost;
-    u.brb = G.turn;
+    setSt(u, "Bribed", G.turn);
     G.mvseq = (G.mvseq || 0) + 1;
     var mv = { s: G.mvseq, r: [b.at, dest], tp: 0 };
     u.mv = mv;
@@ -396,10 +396,8 @@ function doBmPick(k, j) {
     log(F[k].name + "’s Black Market pick is gone.");
     return "";
   }
-  C.pile[q].splice(ix, 1);
-  C.pile[q] = shuffleArr(C.pile[q]);
   C.hand[k].push(id);
-  log(F[k].name + " takes a card from " + F[q].name + "’s deck; the rest is shuffled.");
+  log(F[k].name + " copies a card from " + F[q].name + "’s deck; their deck stays as it is.");
   return "";
 }
 FX["greed-trade-embargo"] = function (k, p) {

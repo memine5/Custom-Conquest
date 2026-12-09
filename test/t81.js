@@ -31,7 +31,7 @@ ok(T('stone-unyielding').startsWith('Other players’ Event cards can’t move o
 ok(T('illusion-stunt-double').startsWith('One of your units becomes hidden'),'Stunt Double starts with a capital');
 ok(!/destroyed/i.test(T('stone-stone-roads'))&&T('stone-stone-roads').endsWith('every unit can cross.'),'Stone Roads text no longer says destroyed');
 ok(T('forge-delver-s-anvil')==='Each dungeon you clear also gives you a random Equip card, for the rest of the game.','Delver\'s Anvil text: '+T('forge-delver-s-anvil'));
-ok(T('nature-scavenge')==='Add 1 random Trap card from any deck to your hand.','Scavenge text: '+T('nature-scavenge'));
+ok(T('nature-scavenge')==='Look at 3 random Trap cards from any deck. Add 1 of them to your hand.','Scavenge text: '+T('nature-scavenge'));
 ok(T('forge-commission')==='Take an Equip card from your deck (or discard pile).','Commission text: '+T('forge-commission'));
 ok(!/hand size/i.test(T('stars-counterspell'))&&/gain a copy/.test(T('stars-counterspell')),'Retrograde (Counterspell) no longer explains the free slot: '+T('stars-counterspell').slice(0,90));
 ok(/bonus copy/.test(T('stars-stargazing'))&&/Place a Trap that deals 2 hits/.test(T('nature-sinkhole')),'what a card DOES stays in its text (lasting wording, "Place a trap that deals 2 hits")');

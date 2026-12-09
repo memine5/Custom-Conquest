@@ -32,7 +32,6 @@ function unitBadges(u, v) {
   }
   if (u.exp) b.push({ c: "temp", t: "Temporary" });
   if (d.elite) b.push({ c: "elite", t: "Elite" });
-  if (u.stuck === G.turn) b.push({ c: "stuck", t: "Frozen: can’t move this turn" });
   return b;
 }
 /* the small icon in front of each kind of badge (hover tips, summaries) */

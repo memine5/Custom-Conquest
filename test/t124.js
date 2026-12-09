@@ -72,7 +72,7 @@ clr();{G().ph=2;spawn('foot',1,2,A);let us=mine(1,A);let e=play('smoke-vanish',{
  clr();cov(A);cov(B);spawn('foot',1,3,A);const lp=mine(1,A);lp.forEach(u=>{u.left=3});e=play('smoke-shadow-leap',{gat:A,sm_dst:B},1);ok(e===''&&lp.every(u=>u.at===B&&u.left===2),'Shadow Leap teleports the group and costs a move '+e);
  e=play('smoke-shadow-leap',{gat:B,sm_dst:B},1);ok(e!=='','Leap needs another smoke space');
  // Watching Eyes: cannot move towards
- clr();spawn('foot',1,1,B);spawn('foot',2,1,A);const en=mine(2,A);en.forEach(u=>{u.left=3;u.moved=false;u.wch={o:1,t:G().turn}});G().ph=2;
+ clr();spawn('foot',1,1,B);spawn('foot',2,1,A);const en=mine(2,A);en.forEach(u=>{u.left=3;u.moved=false;u.st={Terrified:{u:G().turn,o:1}}});G().ph=2;
  e=P({a:'move',ids:idsOf(en),to:B,atk:0,as:2});ok(/Watching Eyes/.test(e||'')&&en.every(u=>u.at===A),'watched units cannot move towards the watcher: '+e);
  // Assassinate (Move card): hidden units that declare a battle hit for 2 HP and have Arcane sight in round 1
  clr();spawn('foot',1,2,B);spawn('foot',2,4,A);C[A].owner=2;C[B].owner=1;const hs=mine(1,B);hs.forEach(u=>{u.hid=true;u.hidx=1;u.moved=true;u.at=A});G().ph=2;

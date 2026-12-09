@@ -14,7 +14,7 @@ const add=(def,at,o,ex)=>{const u=Object.assign({id:G().nid++,def,owner:o,at,hp:
 const give=(k,id)=>{C().hand[k]=[id]};
 const play=(k,p)=>D().perform({a:'playfx',i:0,p:p||{}, as:k});
 // ---- 9. hp
-const R=w.RealmRoster();ok(R.find(x=>x.id==='castle').hp===3&&R.find(x=>x.id==='fort').hp===3,'castles and Fortifications have 3 hp');
+const R=w.RealmRoster();ok(R.find(x=>x.id==='castle').hp===3&&R.find(x=>x.id==='fort').hp===5,'castles have 3 hp, Fortifications 5');
 // ---- 3. shooting star
 D().perform({a:'deck',deck:deck('stars').id});
 const X=cells.map((c,i)=>i).filter(free)[0];

@@ -7,7 +7,7 @@ function surgeNear(spaces, seat) {
       e.owner !== seat &&
       e.owner !== 9 &&
       !allied(e.owner, seat) &&
-      (kw(e, "storm surge") || e.ssT === G.turn) &&
+      (kw(e, "storm surge") || hasSt(e,"Granted: Storm surge")) &&
       spaces.some(function (c) {
         return cells[e.at].nb.indexOf(c) >= 0 && cells[e.at].sea === cells[c].sea;
       })
@@ -110,10 +110,10 @@ var STEPMS = 370; /* one space of a move on screen: glide plus a short stop */
       if (i < steps.length - 1) {
         if (
           cur.some(function (u) {
-            return u.stuck === G.turn;
+            return hasSt(u,"Frozen");
           }) ||
           (!cur.every(function (u) {
-            return u.cb === G.turn;
+            return hasSt(u,"Slippery");
           }) &&
             (function () {
               var sv = acting,

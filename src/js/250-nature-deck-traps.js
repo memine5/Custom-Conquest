@@ -246,7 +246,7 @@ function trigTraps(n, seat, moved) {
       (moved || []).forEach(function (u) {
         if (!u.dead) {
           u.left = 0;
-          u.stuck = G.turn;
+          setSt(u, "Frozen", G.turn);
         }
       });
       spIgnite(n, t.o, 3);
@@ -263,11 +263,12 @@ function trigTraps(n, seat, moved) {
       (moved || []).forEach(function (u) {
         if (!u.dead) {
           u.left = 0;
-          u.stuck = G.turn;
+          setSt(u, "Frozen", G.turn);
         }
       });
     else if (t.t === "snare") slSnare(t, n, moved);
     else if (t.t === "iceberg") slIceberg(t, n, moved);
+    else if (t.t === "seamon") slSeaMon(t, n, moved);
     else if (t.t === "hunted") slHunted(t, n, moved);
     else if (t.t === "eyes") smEyes(t, n, moved);
     else if (t.t === "ambush")
@@ -282,7 +283,7 @@ function trigTraps(n, seat, moved) {
       f.rot = f.rot || [];
       f.rot.push({ at: n, o: t.o, t: G.turn });
       (moved || []).forEach(function (u) {
-        if (!u.dead) u.mias = 1;
+        if (!u.dead) setSt(u, "Blinded", 0);
       });
       log(
         "🦠 " +
@@ -473,16 +474,6 @@ function randTrap() {
   });
   return ids.length ? ids[Math.floor(Math.random() * ids.length)] : null;
 }
-FX["nature-scavenge"] = function (k, p) {
-  var t = randTrap();
-  if (!t) return "No Trap cards exist in the library.";
-  var C = ensureCards();
-  C.th = C.th || seatArr(newList);
-  C.th[k].push(t);
-  log(F[k].name + " scavenges a Trap card.");
-  return "";
-};
-FXSPEC["nature-scavenge"] = [];
 function drawPred(k, pred) {
   var C = ensureCards();
   if (C.hand[k].length >= hmax(k)) return 0;
@@ -547,7 +538,7 @@ FX["nature-root-bridge"] = function (k, p) {
   });
   if (!g.length) return "That group has no land units.";
   g.forEach(function (u) {
-    u.rb = G.turn;
+    setSt(u, "Bridging", G.turn);
   });
   log(F[k].name + "’s land group at " + cells[+p.gat].name + " may cross one sea space this turn.");
   return "";
@@ -616,7 +607,7 @@ FX["nature-whirlpool"] = function (k, p) {
   var n = 0;
   G.units.forEach(function (u) {
     if (!u.dead && u.owner === k && hasKw(def(u.def), "seaborne")) {
-      u.ssT = G.turn;
+      setSt(u, "Granted: Storm surge", G.turn);
       n++;
     }
   });

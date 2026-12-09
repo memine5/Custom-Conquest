@@ -1,13 +1,13 @@
-/* ===== The Archmage: Attune (a school chosen in each Income phase, lasting until the next Income phase) ===== */
+/* ===== The Archmage: Attune (a school chosen at the start of each Draw phase, lasting until the next Draw phase) ===== */
 var SCHOOLS = {
   nec: {
     i: "💀",
     n: "Necromancy",
     t: "When a unit other than a Foot Soldier dies in its space, a Foot Soldier of yours appears there.",
   },
-  div: { i: "🔮", n: "Divination", t: "Gain +5g income and draw 1 extra Event card each Draw phase." },
+  div: { i: "🔮", n: "Divination", t: "Gain +5g income and draw 1 extra Event card when you choose it." },
   evo: { i: "⚡", n: "Evocation", t: "It rolls 4d20 and has Powerful attack." },
-  enc: { i: "🌀", n: "Enchantment", t: "It gets +1 move, Flying and Storm surge (1d20)." },
+  enc: { i: "🌀", n: "Enchantment", t: "It gets +1 move, Flying and Storm surge (1d8)." },
   abj: {
     i: "🛡️",
     n: "Abjuration",
@@ -39,7 +39,7 @@ function wardedSpace(u) {
   }));
 }
 function doSchool(k, uid, s) {
-  if (PH[G.ph] !== "Income") return "Choose a school in the Income phase.";
+  if (PH[G.ph] !== "Draw") return "Choose a school in the Draw phase.";
   var u = archmages(k).filter(function (x) {
     return x.id === uid;
   })[0];
@@ -47,6 +47,14 @@ function doSchool(k, uid, s) {
   if (!SCHOOLS[s]) return "Pick a school.";
   u.el = s;
   log(F[k].name + "’s Archmage attunes to " + SCHOOLS[s].n + ".");
+  /* Divination draws its extra Event card when chosen, once per Archmage each turn */
+  if (s === "div" && u.divT !== G.turn) {
+    u.divT = G.turn;
+    try {
+      var d = G.noCards || isOff(k) ? null : deckById(ensureCards().deck[k]);
+      if (d && d.kind !== "none" && drawFor(k, 1)) log(F[k].name + "’s Divination draws an extra Event card.");
+    } catch (e) {}
+  }
   return "";
 }
 (function () {
@@ -103,35 +111,48 @@ function doSchool(k, uid, s) {
     return v;
   };
 })();
+/* every Archmage loses its school when the Draw phase starts; the new one is chosen then */
 (function () {
   var dp = drawPhase;
   drawPhase = function () {
-    var r = dp.apply(this, arguments);
     try {
-      if (!G.noCards)
-        seatKs().forEach(function (k) {
-          if (
-            !isOff(k) &&
-            archmages(k).some(function (a) {
-              return a.el === "div";
-            })
-          ) {
-            var d = deckById(ensureCards().deck[k]);
-            if (d && d.kind !== "none" && drawFor(k, 1)) log(F[k].name + "’s Divination draws an extra Event card.");
-          }
+      if (G)
+        G.units.forEach(function (u) {
+          if (u.def === "archmage") delete u.el;
         });
+    } catch (e) {}
+    return dp.apply(this, arguments);
+  };
+})();
+/* the Draw phase is not skipped while an Archmage still needs a school */
+(function () {
+  var pi = phaseIdle;
+  phaseIdle = function () {
+    var r = pi.apply(this, arguments);
+    try {
+      if (
+        r &&
+        G &&
+        PH[G.ph] === "Draw" &&
+        actSeats().some(function (k) {
+          return archmages(k).some(function (a) {
+            return !a.el;
+          });
+        })
+      )
+        return false;
     } catch (e) {}
     return r;
   };
 })();
-/* the school picker: a bar in the Income phase */
+/* the school picker: a bar in the Draw phase */
 var ARCHMIN = { t: -1, open: false };
 (function () {
   var pb0 = pickBar;
   pickBar = function (k) {
     var r = pb0.apply(this, arguments);
     try {
-      var on = UI && UI.screen === "game" && G && PH[G.ph] === "Income",
+      var on = UI && UI.screen === "game" && G && PH[G.ph] === "Draw",
         am = on ? archmages(k) : [],
         bar = document.getElementById("pickbar");
       if (!am.length) {
@@ -166,7 +187,7 @@ var ARCHMIN = { t: -1, open: false };
         }
         var hd = mk("div", null, "pkhd");
         hd.appendChild(mk("b", "🧙 Attune the Archmage"));
-        hd.appendChild(mk("span", "Choose a school. It lasts until your next Income phase."));
+        hd.appendChild(mk("span", "Choose a school. It lasts until your next Draw phase."));
         var x = mk("button", "✕");
         x.type = "button";
         x.setAttribute("aria-label", "Hide");

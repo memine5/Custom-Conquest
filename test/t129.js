@@ -14,6 +14,6 @@ const S={svg,fx,toks,tok:{},tmp:[]};const C={A:[42,60],B:[110,60],C:[178,60]};
 Object.keys(P.toks||{}).forEach(k=>{S.tok[k]=P.toks[k].map((t,j)=>F.pvTok(S,C[k][0]+(j?16:0),C[k][1]+4,t[0],t[1],'#4a7dff'))});
 const before=n;let T=0,err=null;try{T=P.run(S)}catch(e){err=e.message}
 ok(!err&&T>=2000&&n>before,'sleet-'+i+' runs, animates and returns '+T+(err?' '+err:''))}
-const gg=w.document.createElementNS(NS,'g');w.document.body.appendChild(gg);let k=0;F.sleetMapBurst(gg,50,50,()=>{k++});ok(k>=17,'map burst animates ring, shards and snowflakes ('+k+')');
+const gg=w.document.createElementNS(NS,'g');w.document.body.appendChild(gg);let k=0;F.sleetMapBurst(gg,50,50,()=>{k++});ok(k>=10&&gg.querySelectorAll('ellipse').length>=6,'map burst animates ring, eyes and tentacles ('+k+')');
 ok(errs.length===0,'no page errors '+errs.join('|'));
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

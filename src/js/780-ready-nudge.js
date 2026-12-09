@@ -3,26 +3,7 @@
    phase and you haven't. Once more after 30 s if you still haven't. */
 var RNUDGE = { sig: "", at: 0, again: 0 };
 function readyChime() {
-  try {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    CHAT.ac = CHAT.ac || new AC();
-    var a = CHAT.ac,
-      t0 = a.currentTime;
-    [660, 880].forEach(function (f, i) {
-      var o = a.createOscillator(),
-        g = a.createGain();
-      o.type = "triangle";
-      o.frequency.setValueAtTime(f, t0 + i * 0.14);
-      g.gain.setValueAtTime(0.0001, t0 + i * 0.14);
-      g.gain.exponentialRampToValueAtTime(0.09, t0 + i * 0.14 + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.14 + 0.3);
-      o.connect(g);
-      g.connect(a.destination);
-      o.start(t0 + i * 0.14);
-      o.stop(t0 + i * 0.14 + 0.32);
-    });
-  } catch (e) {}
+  uiChime("ready");
 }
 /* true when everyone else is locked in and you are not */
 function waitingForMe() {

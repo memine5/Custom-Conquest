@@ -84,9 +84,17 @@ function polBanner(title, sub) {
   t.textContent = title;
   b.appendChild(t);
   if (sub) {
-    var s = document.createElement("small");
-    s.textContent = sub;
+    /* "Turn 3 · Plan": the turn stays small, the step becomes a big gold chip */
+    var pr = String(sub).split(" \u00b7 "),
+      s = document.createElement("small");
+    s.textContent = pr[0];
     b.appendChild(s);
+    if (pr[1]) {
+      var ch = document.createElement("span");
+      ch.className = "phchip";
+      ch.textContent = pr[1];
+      b.appendChild(ch);
+    }
   }
   w.appendChild(b);
   polKill(b, 1900);
@@ -527,6 +535,11 @@ function polRender() {
       DCK = k;
       drawCardAnim(d, dk, fl.dl, el2, first);
       DCK = null;
+      if (first && typeof sndDraw === "function") {
+        try {
+          sndDraw(dk, Math.max(0, fl.dl - el2));
+        } catch (e) {}
+      }
     }
   });
   POL.cards[acting] = now;
@@ -599,7 +612,7 @@ drawTokens = function () {
 function unrMark() {
   if (!G || !tokG) return;
   G.units.forEach(function (u) {
-    if (u.unr !== G.turn || u.dead || hidU(u)) return;
+    if (!hasSt(u,"Unravelled") || u.dead || hidU(u)) return;
     var t = tokG.querySelector('[data-tok="' + u.at + "|" + u.owner + "|" + u.def + '"]');
     if (t) t.classList.add("unrv");
   });

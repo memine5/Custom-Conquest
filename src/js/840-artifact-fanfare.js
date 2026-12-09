@@ -2,27 +2,7 @@
    Watches the dungeon reward log (G.dfx); only entries for this viewer's kingdom that mention an artifact count. */
 var ARTSEEN = null;
 function artFanfare() {
-  try {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    CHAT.ac = CHAT.ac || new AC();
-    var a = CHAT.ac,
-      t0 = a.currentTime;
-    [523, 659, 784, 1047].forEach(function (f, i) {
-      var o = a.createOscillator(),
-        g = a.createGain(),
-        st = t0 + i * 0.13;
-      o.type = i === 3 ? "triangle" : "square";
-      o.frequency.setValueAtTime(f, st);
-      g.gain.setValueAtTime(0.0001, st);
-      g.gain.exponentialRampToValueAtTime(0.07, st + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, st + (i === 3 ? 0.7 : 0.22));
-      o.connect(g);
-      g.connect(a.destination);
-      o.start(st);
-      o.stop(st + (i === 3 ? 0.75 : 0.25));
-    });
-  } catch (e) {}
+  uiChime("fanfare");
 }
 function artPopup() {
   var w = document.querySelector(".mapwrap");

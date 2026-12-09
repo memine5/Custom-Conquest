@@ -13,8 +13,61 @@ var CLAREAS = {
 };
 var CHANGELOG = [
   {
-    v: 6,
+    v: 7,
     cur: true,
+    title: "Everything since the last merge",
+    areas: [
+      [
+        "cards",
+        ["Fresh Meat is now a Lasting card: at the start of every Draw phase you gain a free Foot Soldier at each castle you own.", "Black Market now gives you a bonus copy of the card you pick from the top 3 of another player's deck, and their deck stays as it is.", "Unyielding is now played in the Draw phase.", "The Sleet deck is now called Salt.", "New Salt cards: Siren Song (an enemy group uses all its moves to get to a sea space you control), Delirium (an enemy group is neutral for 2 turns), Drowned Dominion (capture every empty sea space next to your allied land) and Sea Monster, a hidden trap that makes a Monster leap out of the sea and attack. Spreading Madness now lowers the dice of enemy units in one of your battles by one tier.", "New Salt card Abyssal Ascension (Lasting): your units can cross sea spaces but not stop on them, and an Abyssal Herald joins you at your capital with 1 Worshipper and a first keyword you choose. Each Draw phase it gains a Worshipper while it is at the capital (up to 15) and grows at 5, 10 and 15 Worshippers into the Abyssal Vessel, Incomplete Manifestation and The Faceless One (elite), picking a keyword from a list at each of the first three steps. The Worshipper count shows above its token, and the picked keywords show in its unit popup. All of them are Amphibious (move and stop on land and sea). Spreading Madness now has 2 copies.", "Bigger effects for Salt's new cards (Siren Song, Delirium, Drowned Dominion, Sea Monster, Spreading Madness and Abyssal Ascension). Every evolution plays an effect on the map that grows with each form, and each form has its own attack animation, and when The Faceless One awakens the screen fades to black over 2 seconds with whispers, then after 3 seconds a giant eye with a flipping rune circle behind its pupil snaps open for every player with THE FACELESS ONE HAS AWOKEN in the centre.", "A sea space that nobody owns (or you or an ally own) and that touches your or an ally's land counts as an allied space for Shield, Wall and Wall of Fire.", "Statuses are negative (red) and positive (green) keywords: Frozen, Stunned (can't move, attack, retreat or reinforce), Slowed, Blinded, Silenced, Dazed, Jinxed, Blighted, Frail, Terrified, Delirious, Hunted, Bribed, Converted, Tough, Warded, Hardened, Emboldened, Favoured, Nimble, Slippery, Driven, Hidden and Bridging, plus Granted: Flying, Arcane sight, First strike, Run amok and Storm surge for temporary keywords. They show as small side-by-side icons in a Status row under each unit in the unit list, plus the hover tips and the Glossary. A number shows the turns left (beside the icon in the Status row, on its top corner on the map); no number means it lasts while in effect. Hovering the Status row lists every status the unit has and what it does.", "Trawl and Scavenge now ask with a card choice bar: Trawl offers 2 Event cards or 1 Treasure card, Scavenge shows 3 random Trap cards and you keep 1.", "Delirium cannot target a space with a castle.", "Capsize now lets a unit target Transporters regardless of target priority.", "Open Barracks lets your castles buy twice as many units: 10 instead of 5."],
+      ],
+      [
+        "map",
+        ["Every unit type now has its own recruit animation on the map when you buy it (soldiers march in, wizards appear in a rune circle, ships rise from the water, dragons swoop down, and so on); elites add a gold ring.", 
+          "Sound: every card effect, drawing and discarding a card, each phase, a new turn, your own gold going up or down, locking in, alliance offers, votes and the end of the game now have a sound, fighting (the war drum, rattling dice, a sound for each kind of attack, deaths, retreats, the round menu, captured castles, dungeon rewards and the battle summary), moving units, recruiting, teleporting, boarding ships, refused moves and spaces changing owner, buttons, popups, tabs, the lobby, refused actions and card pick prompts (with small press, open and flash animations), and the ready chime, artifact fanfare and chat ping use the same sound system. A new Settings button on the main menu (and the in-game Menu) turns sound on or off, sets the volume and lets you switch each kind off.",
+          "Salt effects use the small almond eyes from Gaze of the Deep everywhere, and they open and close in place, and the pillar of light from Abyssal Ascension stays over its space.",
+          "Salt card effects are redrawn at the size each card plays: Small is quick, Medium adds ripples and a ring of eyes, Big adds a dark stain, drifting motes and a lasting ring of eyes (Tsunami, Deep Ones Landing, Drowned Dominion and Whispering Tide grow with the number of spaces).",
+          "Smoke card effects are redrawn at the size each card plays: Small is quick, Medium adds a second layer of puffs and a dark ring, Big adds a dark wave, a dim and lingering haze. Backstab and Assassinate show a small glint when cast and the blades when they strike.",
+          "Stone card effects are redrawn at the size each card plays: Small is the card's own picture, Medium adds a dust ring and flying chips, Big adds a dim, a ground-crack ring and more dust. Builds and Demolish are Medium.",
+          "Nature card effects are redrawn at the size each card plays: leaves, vines, thorns, roots, petals and rain; Small is the picture alone, Medium adds more leaves and a ring of petals, Big adds a dim and a wide green wave. Locust Swarm and Strangling Vines grow with the number of spaces.",
+          "Stars and Forge card effects are redrawn at the size each card plays: Small is the card's own picture, Medium adds a ring and sparkles (twinkles for Stars, sparks and heat for Forge), Big adds a dim and a wide glow. Shooting Star and Meteor Shower grow with the hits rolled, Starfall with the number of spaces.",
+          "Illusion and Fate card effects are drawn at the size each card plays: Small is the card's own picture, Medium adds a ring and sparkles (Illusion) or a glitch ring and clock ticks (Fate), Big adds a dim and a wide glow; Rewind shows a clock running backwards.",
+          "Momentum and Blood card effects are drawn at the size each card plays: Small is the card's own picture, Medium adds a chevron burst (Momentum) or a blood ring, drops and a heartbeat pulse (Blood), Big adds a dim and shock rings or a turning sigil and red mist. Every Blood effect starts with its ritual pentagram being traced.",
+          "Greed and Plague card effects are drawn at the size each card plays: Small is the card's own picture, Medium adds a ring with coins and sparks (Greed) or a ring with bubbles and flies (Plague), Big adds a dim, a wide glow or green mist and rays or a rising skull.",
+          "Truce, Black Market, Miasma, Mounting Dread and Sleight of Hand have a picture of their own: a white flag and dove, a shadowy stall where a card and a coin swap, a spreading sickly stain, a tolling bell, and a wand flick with phantom copies.",
+          "Wildfire, Volcanic Fumes and cards that affect a whole region (counted by its land spaces) reach Medium at 3 spaces and Big at 5; Spark card effects are redrawn at the size each card plays (Small, Medium or Big): flames, embers and sparks, with heat shimmer, ash and scorch left behind by the big ones.",
+          "Card effects come in three sizes (Small, Medium, Big), set per card. The size is for when the effect happens: traps only show a small mark when placed and play their effect when triggered, Lasting cards are Big when played, Assassinate and Backstab are Small when cast and Medium when they strike, Encore! plays the copied card's effect, and Shooting Star, Meteor Shower, Sacrificial Pact, Transmutation and cards that hit several spaces grow with the roll, the number sacrificed or the number of spaces. Big effects shake the map only when they deal damage.",
+          "The phase banner shows the step (Plan, Go, Strike) as a big gold chip and the phase bar keeps a small step tag. Popups fade in, buttons react to hover and press, and new units pop onto the map.",
+          "Walls, Shields, Pontoons and Stone Roads are drawn behind the units. Stone Roads are stone pontoon bridges: a grey stone slab with joints and an outline in the owner's colour, on stone floats where the road crosses sea. They are laid from the capital outward as before.",
+          "Stone builds have their own look: Fortifications are stacked blocks, Walls are laid stone by stone along the border, a Shield is a stone-plated dome with a crest (cracks as it loses HP), and a Pontoon is a small plank deck on floats in the middle of its sea space, with plank bridges to the land spaces and Pontoons next to it. Master Builder and Demolish have new map effects and Codex previews to match.",
+        ],
+      ],
+      [
+        "misc",
+        [
+          "The Codex How to play tab is rewritten as cards (a five-step first game, the six phases, moving with Conquer and Spread, combat, cards, allies, Settings), and every Event deck now has a Simple, Moderate or Complex tag in the Decks tab, the lobby deck menu and a Decks to start with card.",
+        ],
+      ],
+      [
+        "rules",
+        [
+          "A new button in the Plan step, Run my plans when Go starts, sends your planned moves out by themselves when Go starts. Plans advance together one space at a time, and a group that meets enemy units stops there for a battle.",
+          "Constructions moved to Stone: the new Master Builder card lets you build a Fortification, a Wall (along the borders of an enemy or unowned space next to an allied space; hover a space while picking to see where it would run), a Shield (🛡️ covers an allied space and its neighbours, absorbs every non-combat hit from enemies such as Storm surge and card effects, does not block movement) or a Pontoon (walkable sea) for 10g each in your Recruit phase, from a Build row in the Recruit card that is always shown, greyed out like the unit buttons until it can be used (hover a button for its stats). Master Builder can be played in any phase and is Lasting. Building on one of yours restores it.",
+          "Fortifications now have 5 HP and Absorb: while one stands, all hits against allied units in its space in a battle go to it first. Demolish (Stone) removes one of your Walls or Shields and hits enemy groups around it. Quarry draws an Event card and makes your next construction free. Toll Gates, Razor Wire, Stone Roads, High Ground, Reinforced Walls, Annexation, Muster and Watchtowers count every construction. Stone Roads links one picked castle or construction.",
+          "Every Storm surge now rolls a d8 per unit, the Archmage Enchantment included.",
+          "Salt lost its construction cards (Rime of R'lyeh, Ice Wall, Snowglobe, Shatter, Defrost); Trawl now draws 2 Event cards or 1 Treasure card.",
+          "The older Salt cards have the deck's eyes-and-tentacles look: Frozen Gaze is now Gaze of the Deep, Whispering Blizzard is Whispering Tide and Iceberg is Sunken Spire (same rules), and the effects of every older Salt card show eyes and tentacles instead of ice and snow.",
+        ],
+      ],
+      [
+        "fixes",
+        ["Ice crystals of the Salt frost effects grow where they stand instead of flying out from the top-left corner of the map.", "The Archmage's school picker now shows up: the Draw phase is no longer skipped while an Archmage has no school, the old school ends there, and Divination draws its extra card when chosen."],
+      ],
+    ],
+  },
+  {
+    v: 6,
+    cur: false,
     title: "Everything since the last merge",
     areas: [
       [
@@ -29,10 +82,10 @@ var CHANGELOG = [
         "cards",
         [
           "While Backstab is waiting, the spaces your selected units can reach where it would trigger are outlined in orange with a dagger.",
-          "Whispering Blizzard shows snow falling over every space of its region while it lasts.",
+          "Whispering Tide shows dark motes, blinking eyes and swaying tentacle tips over every space of its region while it lasts.",
           "Dungeon Deed: when you beat a dungeon, mark it, and gain 1g of income for each guardian inside your marked dungeons. The mark is lost when another player beats the dungeon or you fail to beat it.",
           "Gift of the Deep pays at most 10g.",
-          "Iceberg freezes every enemy unit that enters its sea space, not only ships.",
+          "Sunken Spire freezes every enemy unit that enters its sea space, not only ships.",
           "Ice Wall: pick an enemy or unowned space next to an allied space. One ice wall with 10 HP runs along its borders with your allied spaces, and enemy units without Flying must destroy it to cross those borders in either direction.",
         ],
       ],
@@ -55,7 +108,7 @@ var CHANGELOG = [
       [
         "fixes",
         [
-          "The ice wall is drawn on the real borders it covers, its hit flash and the Sleet card flash appear on the right space, and the castle pulses in place when captured in the arena.",
+          "The ice wall is drawn on the real borders it covers, its hit flash and the Salt card flash appear on the right space, and the castle pulses in place when captured in the arena.",
           "Card libraries start fresh from the built-in cards, so every card says Recruit as its phase and can be played.",
           "Run Amok waits for you to pick the space, and never enters a dungeon.",
           "The battle arena stays open between target picks, and both players get the round menu after a round that needed a pick.",
@@ -75,8 +128,8 @@ var CHANGELOG = [
       [
         "cards",
         [
-          "Frozen is the new word for a unit that cannot move this turn: Brambles, Ember Trap, Iceberg and Frozen Gaze Freeze units, shown with an ice cube and listed in the Glossary.",
-          "New Sleet card Deep Ones Landing (Move): spawn a Foot Soldier on every land space next to a sea space you control, enemy spaces included. It replaces one copy of Abyssal Aid.",
+          "Frozen is the new word for a unit that cannot move this turn: Brambles, Ember Trap, Sunken Spire and Gaze of the Deep Freeze units, shown with an ice cube and listed in the Glossary.",
+          "New Salt card Deep Ones Landing (Move): spawn a Foot Soldier on every land space next to a sea space you control, enemy spaces included. It replaces one copy of Abyssal Aid.",
           "Shadow Walk: your units gain Flying while inside your smoke this turn.",
           "Wildfire ignites for 2 turns, Napalm and Fireball for 1 turn.",
           "Kindle pays at most 10g. Scorched Earth pays you at most 10g in total and takes at most 10g from each player.",
@@ -92,10 +145,10 @@ var CHANGELOG = [
       [
         "map",
         [
-          "Spark, Sleet and Smoke now have their own look: space decorations, castles and the town around the capital (burnt trees and flames; tentacles and frozen lakes; eyes in the haze and lanterns).",
-          "The lobby deck menu lists Stone, Sleet, Smoke, Spark, then Nature next to each other.",
+          "Spark, Salt and Smoke now have their own look: space decorations, castles and the town around the capital (burnt trees and flames; tentacles and frozen lakes; eyes in the haze and lanterns).",
+          "The lobby deck menu lists Stone, Salt, Smoke, Spark, then Nature next to each other.",
           "Kingdom colour is picked from a menu in the lobby; each colour shows its capital castle, town and space decorations.",
-          "Sleet runes swap places like Fate's numbers in the Sleet discard text and the rune rings of the Sleet map effects; in the Sleet draw the runes stay still and then turn into the real words.",
+          "Salt runes swap places like Fate's numbers in the Salt discard text and the rune rings of the Salt map effects; in the Salt draw the runes stay still and then turn into the real words.",
           "The browser-tab icon shows the level 1 Momentum castle filling the whole icon.",
           "Ignite flames are drawn behind the units.",
           "A space whose smoke enemies can see through shows a dashed ring and an eye under the units, to you and your allies.",
@@ -185,14 +238,14 @@ var CHANGELOG = [
           "A new Spark deck of fire cards: ignite spaces, wall off the map with flame, burn the enemy in the fire and blow up a Wizard. Ignited spaces attack enemy units that start the Conquest phase in them, and Spark attacks hit on a 6 like unit attacks.",
           "Root Bridge now links two allied land spaces across 1 or 2 sea spaces for 3 turns. Your land units can walk and stop on the bridge, and units still on it when it ends drown (a warning shows on its last turn).",
           "Spark cards have fire animations: Kindling when drawn, Burn to ash when discarded or played, a fire burst on the map, and flickering flames on ignited spaces and fire walls.",
-          "A new Sleet deck of ice and drowned-city cards: freeze the sea so land units can cross it, block the land with ice walls (10 HP, placed like a Wall of Fire over an allied space and a space next to it) and a Snowglobe dome (15 HP, one allied space, stops Flying units too), and snare ships and units with hidden traps. Casting an ice wall or Snowglobe again restores it to full HP, Rime of R'lyeh can also spread next to any frozen sea, and Frozen Gaze freezes an enemy group. Enemies stop beside a wall or dome, hit it with a burst of ice shards, and carry on only if it breaks. Walls and domes are outlined in their owner's colour, and the Snowglobe looks like frozen sea without the snowflake.",
-          "Gift of the Deep and Tsunami moved from Nature to Sleet. Nature gains Hunted (a guardian chases the trapped group) and Strangling Vines, which hits the enemy units in every space you control.",
+          "A new Salt deck of ice and drowned-city cards: freeze the sea so land units can cross it, block the land with ice walls (10 HP, placed like a Wall of Fire over an allied space and a space next to it) and a Snowglobe dome (15 HP, one allied space, stops Flying units too), and snare ships and units with hidden traps. Casting an ice wall or Snowglobe again restores it to full HP, Rime of R'lyeh can also spread next to any frozen sea, and Gaze of the Deep freezes an enemy group. Enemies stop beside a wall or dome, hit it with a burst of ice shards, and carry on only if it breaks. Walls and domes are outlined in their owner's colour, and the Snowglobe looks like frozen sea without the snowflake.",
+          "Gift of the Deep and Tsunami moved from Nature to Salt. Nature gains Hunted (a guardian chases the trapped group) and Strangling Vines, which hits the enemy units in every space you control.",
           "A new Smoke deck of shadow cards: cover spaces in smoke that hides the space and its units from other players, vanish, teleport and strike from the dark. Units in or next to enemy smoke reveal it for a turn (2 spaces with Arcane sight). Smoke spaces show just the cloud, with drifting smoke puffs and a border in the owner's kingdom colour.",
           "Smoke cards have animations: Shade and form when drawn (a dark shade full of drifting smoke slides into the card) and Shredded by wind when discarded or played (the card tears into strips that blow away).",
-          "Sleet cards have animations: Rising from the deep when drawn (the card floats up frozen, then the ice melts) and Shatter when discarded or played (the card breaks into ice shards).",
+          "Salt cards have animations: Rising from the deep when drawn (bubbles stream up through dark green water, the card's text starts as runes that are translated as it floats up, and the water drips off it) and Dragged under when discarded or played (a tentacle grips the card and pulls it down with it).",
           "Every Smoke card has its own effect on the map and an animated preview in the Codex: wisps, wind streaks, blade flashes, watching eyes, coins and ghosts. Smoke grows from the middle of a space to fill it, and spreading smoke grows in from the edge facing the closest smoke.",
           "Every Spark card has an animated preview in the Codex: flames, fireballs, a wall of fire, a Wizard that explodes and more.",
-          "Every Sleet card has its own effect on the map and in its Codex preview: glowing runes, a slit eye opening, tentacles, creeping frost, ice shards and snow.",
+          "Every Salt card has its own effect on the map and in its Codex preview: glowing runes, a slit eye opening, tentacles, creeping frost, ice shards and snow.",
           "Every Spark card has its own fire effect on the map, from a torch flame to fireballs, a wall of flame and lava cracks. Playing Blaze of Glory ignites the Wizard.",
           "Hunted and Strangling Vines have animated previews in the Codex and their own map effects (a target and a lunging guardian, vines snapping up).",
           "Hurl Torch can ignite any land space next to your units. Wall of Fire's first space must be next to an allied space.",
@@ -208,11 +261,11 @@ var CHANGELOG = [
           "Firestorm puts one small flame, placed at random, on each land space of its region and Scorched Earth puts one burnt ruin, placed at random, on each land space of it; both stay on the map while the effect lasts.",
           "Fireball is launched from your capital and flies to the target space before it explodes.",
           "Every teleport (Shadow Step, Shadow Leap, Blink, Waystone) plays an animation: a swirl of light where the units vanish and a burst where they appear.",
-          "Region cards (Scorched Earth, Firestorm, Whispering Blizzard, Shroud of Night) let you pick any space in the region, not just one.",
+          "Region cards (Scorched Earth, Firestorm, Whispering Tide, Shroud of Night) let you pick any space in the region, not just one.",
           "Choking Smoke now gives enemy units in any of your smoke -1 to attack rolls, except d6 rolls.",
-          "The Spark, Smoke and Sleet discard animations start from the card's resting spot and lift it like a hovered card, so they line up.",
+          "The Spark, Smoke and Salt discard animations start from the card's resting spot and lift it like a hovered card, so they line up.",
           "The Hand, Discard and Deck tabs are much smaller and sit in the top right corner of the hand window without moving your cards.",
-          "Stone, Smoke, Spark, Sleet and Nature now sit side by side in the deck lists.",
+          "Stone, Smoke, Spark, Salt and Nature now sit side by side in the deck lists.",
           "The card box covers your hand instead of sitting under it, and card, battle, unit and space popups are smaller so the screen stays clearer.",
           "Card choices (unit lists, types, amounts) open in a popup next to the space instead of the bottom box; on phones it is a bottom sheet.",
           "Picking a space for a card: valid spaces pulse and the rest dim, a banner shows the step with Cancel, and Esc cancels.",
@@ -312,7 +365,7 @@ var CHANGELOG = [
         "cards",
         [
           "Cards that roll dice show the roll on their card popup, like the combat rolls.",
-          "The Archmage replaces the Lich: pick one of five schools (including Enchantment) in each Income phase.",
+          "The Archmage replaces the Lich: pick one of five schools (including Enchantment) at the start of each Draw phase; it lasts until the next Draw phase.",
           "Hand cards that give gold show their current worth; cards you can’t play turn grey and sink down.",
           "Trade Embargo is a Draw phase card.",
           "Preemptive strike and Flanking maneuvers work like Onslaught: pick a group, any phase, lasting the turn.",

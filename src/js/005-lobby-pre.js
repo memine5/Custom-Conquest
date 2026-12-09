@@ -20,6 +20,10 @@
       hydra: "🐍",
       citadel: "🏯",
       fort: "🧱",
+      abherald: "🐙",
+      abvessel: "🦑",
+      abmanif: "🦠",
+      faceless: "👁",
     },
     PICKS = [
       "🗡️",
@@ -167,8 +171,8 @@
       0,
       [
         "Flying",
-        ["Capsize", "Deals 2 damage to transporters."],
-        ["Storm surge", "Roll an attack when enemy units enter an adjacent space of the same type (sea or land) as the space it is on."],
+        ["Capsize", "Can target Transporters regardless of target priority."],
+        ["Storm surge", "Roll a d8 attack when enemy units enter an adjacent space of the same type (sea or land) as the space it is on."],
       ],
     ],
     [
@@ -249,7 +253,7 @@
         ["Eldritch Blast", "Rolls damage in the first strike phase and ignores target priority."],
         [
           "Attune",
-          "Choose a school in each Income phase. It lasts until your next Income phase: 💀 Necromancy, 🔮 Divination, ⚡ Evocation, 🛡️ Abjuration or 🌀 Enchantment.",
+          "Choose a school at the start of each Draw phase. It lasts until your next Draw phase: 💀 Necromancy, 🔮 Divination, ⚡ Evocation, 🛡️ Abjuration or 🌀 Enchantment.",
         ],
       ],
     ],
@@ -361,6 +365,50 @@
       ],
     ],
     [
+      "abherald",
+      "Abyssal Herald",
+      "Worshipper cult",
+      2,
+      0,
+      "2d8",
+      2,
+      0,
+      ["D2",,["Amphibious", "Can move and stop on both land and sea spaces."]],
+    ],
+    [
+      "abvessel",
+      "Abyssal Vessel",
+      "Worshipper cult",
+      2,
+      0,
+      "3d10",
+      2,
+      0,
+      ["D3",,["Amphibious", "Can move and stop on both land and sea spaces."]],
+    ],
+    [
+      "abmanif",
+      "Incomplete Manifestation",
+      "Worshipper cult",
+      2,
+      0,
+      "4d12",
+      2,
+      0,
+      ["D4",,["Amphibious", "Can move and stop on both land and sea spaces."]],
+    ],
+    [
+      "faceless",
+      "The Faceless One",
+      "Elite horror",
+      3,
+      0,
+      "5d20",
+      2,
+      1,
+      ["D5",,["Amphibious", "Can move and stop on both land and sea spaces."],["Corrupting Madness", "When this unit destroys a unit, that unit permanently joins you, also during combat."]],
+    ],
+    [
       "fort",
       "Fortifications",
       "Castle",
@@ -369,7 +417,11 @@
       "1d20",
       0,
       0,
-      [["Fortress", "Gives all allied units in the same space the First strike keyword and +1 to their attack roll."], "D3"],
+      [
+        ["Fortress", "Gives all allied units in the same space the First strike keyword and +1 to their attack roll."],
+        ["Absorb", "While it stands, all hits against allied units in the same space in a battle go to it first."],
+        "D5",
+      ],
     ],
   ];
   function seed() {
@@ -430,10 +482,10 @@
     ["Powerful attack", "Each successful attack counts as 2 hits."],
     ["Siege warfare", "When attacking a castle nullify the Fortress keyword and gain the Arcane sight keyword."],
     ["Battlement", "When defending a castle gain the Arcane sight keyword and become a level 3 target."],
-    ["Capsize", "Each successful attack deals 2 damage to units with the Transportation keyword."],
+    ["Capsize", "Can target Transporters regardless of target priority."],
     [
       "Storm surge",
-      "When enemy units enter an adjacent space of the same type the elemental is currently in, make an attack against that space (only when enemies move into range)",
+      "When enemy units enter an adjacent space of the same type the elemental is currently in, roll a d8 attack against that space (only when enemies move into range)",
     ],
     [
       "Draconic breath",
@@ -447,10 +499,15 @@
       "The Gladiator",
       "Disables all enemy keywords (except Sure footed, Hero, Durable, Transportation, Flying, Capturable, Place pieces, Seaborne and elite keywords)",
     ],
+    ["Amphibious", "Can move and stop on both land and sea spaces."],
+    ["Corrupting Madness", "When this unit destroys a unit, that unit permanently joins you, also during combat."],
+    ["Shape shift", "Can only be hit on 7+. It can look like any other land unit to other players until it deals or takes damage or starts a battle."],
+    ["Horrifying", "Enemy units in its battles get -1 to attack rolls (d6 rolls excepted) and cannot be reinforced."],
+    ["Forbidden knowledge", "When a battle with this unit begins, each enemy unit has a 20% chance to become neutral until the battle ends."],
     ["Tactics (General)", "Gives all allies in the same space +1 to their attack."],
     ["The General", "All allies in the same space have Alert and can reinforce battles from 4 spaces away."],
     ["Eldritch Blast (Archmage)", "Rolls damage in the first strike phase and ignores target priority."],
-    ["Attune (Archmage)", "Choose a school in each Income phase. It lasts until your next Income phase."],
+    ["Attune (Archmage)", "Choose a school at the start of each Draw phase. It lasts until your next Draw phase."],
     ["🌀 Enchantment", "The Archmage gets +1 move, Flying and Storm surge (1d20)."],
     ["💀 Necromancy", "When a unit other than a Foot Soldier dies in the same space as the Archmage, a Foot Soldier of yours appears there."],
     ["🔮 Divination", "Gain +5g income and draw 1 extra Event card each Draw phase."],
@@ -534,7 +591,7 @@
     try {
       var d = JSON.parse(localStorage.getItem(KEY));
       if (Array.isArray(d) && d.length)
-        return d.map(clean).map(function (u) {
+        return d.map(clean).concat(seed().filter(function (n) { return /^(abherald|abvessel|abmanif|faceless)$/.test(n.id) && !d.some(function (x) { return x.id === n.id; }); })).map(function (u) {
           if (!u.icon && IC[u.id]) u.icon = IC[u.id];
           if (!u.base && BASE[u.id]) u.base = BASE[u.id];
           u.kw.forEach(function (k) {

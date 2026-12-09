@@ -1,32 +1,20 @@
 /* ===== Sleet deck (ice, drowned cities and things beneath the waves) =====
    State (all in G.fx so it travels with saves and snapshots):
      G.fx.wsea  frozen sea entries (kind "ice", shared with the Root Bridge in 916): walkable by everyone
-     G.fx.iwall [{id,a,b,hp,o}]     ice wall over two adjacent spaces
-     G.fx.dome  [{id,c,cells,hp,o}] ice dome over a space and its neighbours
+     G.fx.iwall [{id,a,ns,hp,o}]     Wall (built from Stone's Build bar) along the borders of a space
+     G.fx.dome  [{id,c,cells,hp,o}] Shield over a space and its neighbours (absorbs damaging effects, never blocks movement)
      G.fx.blz   [{r,o,u}]           Whispering Blizzard: entering or leaving region r costs 1 extra move through turn u
      G.fx.hunt  [{ids,o,t,done}]    Hunted groups (Nature): a dungeon guardian attacks them at the next Move phase */
 var SLTC = "#5fb3b3";
 BDECKS.push([
   "sleet",
-  "Sleet",
-  "Ice, drowned cities and the deep: freeze the sea, wall the land in ice and drag the careless under.",
+  "Salt",
+  "Salt water, drowned cities and the deep: drag the careless under.",
   SLTC,
 ]);
 BC.sleet = [
   [1, "Recruit", "Abyssal Aid", "Gain a free Warship."],
   [1, "Move", "Deep Ones Landing", "Spawn a Foot Soldier on every land space next to a sea space you control."],
-  [
-    2,
-    "Move",
-    "Rime of R'lyeh",
-    "Freeze a sea space next to one of your spaces or to a frozen sea space for 5 turns. Land units can cross and stop on it. Land units still on it when it melts drown.",
-  ],
-  [
-    2,
-    "Recruit",
-    "Ice Wall",
-    "Pick an enemy or unowned space next to an allied space. Place an ice wall with 10 HP along its borders with allied spaces, or restore an ice wall there to full HP. Enemy units without Flying cannot cross those borders without destroying it.",
-  ],
   [1, "Combat", "Tsunami", "Deal 1 hit against every enemy space next to a sea space you control."],
   [
     2,
@@ -34,40 +22,22 @@ BC.sleet = [
     "Tentacle Snare",
     "Place a hidden Trap card and pick an adjacent space. When triggered, units that step on the space are moved to the picked space this turn.",
   ],
-  [1, "Move", "Frozen Gaze", "Pick an enemy group. It is Frozen."],
-  [1, "Move", "Whispering Blizzard", "Pick a region. Entering or leaving it costs 1 extra move this turn."],
-  [
-    1,
-    "Recruit",
-    "Snowglobe",
-    "Pick an allied space. It gets an ice dome with 15 HP, or an ice dome there is restored to full HP. Enemy units, Flying ones too, cannot move into it without destroying it, and it absorbs damaging effects.",
-  ],
+  [1, "Move", "Gaze of the Deep", "Pick an enemy group. It is Frozen."],
+  [1, "Move", "Whispering Tide", "Pick a region. Entering or leaving it costs 1 extra move this turn."],
   [
     2,
     "Recruit",
-    "Iceberg",
+    "Sunken Spire",
     "Place a hidden Trap card on a sea space. When triggered, enemy units there are Frozen.",
   ],
-  [
-    1,
-    "Combat",
-    "Shatter",
-    "Remove one of your ice walls or ice domes. Deal 2 hits to each enemy group in it and in each adjacent space.",
-  ],
-  [
-    1,
-    "Recruit",
-    "Defrost",
-    "Turn a frozen sea space back into a sea space after 1 turn. Land units still on it drown.",
-  ],
   [1, "Income", "Gift of the Deep", "Gain 1g for each sea space you control (max 10g)."],
-  [
-    2,
-    "Draw",
-    "Trawl",
-    "Draw 1 Event card. Create a free copy of Rime of R'lyeh, Ice Wall or Snowglobe in your hand.",
-  ],
-  [1, "Combat", "Spreading Madness", "Deal 2 hits to the enemy units in one of your battles."],
+  [2, "Draw", "Trawl", "Draw 2 Event cards or 1 Treasure card."],
+  [2, "Combat", "Spreading Madness", "Pick one of your battles. Enemy units in it roll one die tier lower for the rest of the battle (d10 becomes d8, minimum d6)."],
+  [1, "Move", "Siren Song", "Pick an enemy group and a sea space you control. The group uses all its moves to get to that space."],
+  [1, "Move", "Delirium", "Pick an enemy group in a space without a castle. It becomes neutral for 2 turns. It cannot move and anyone can attack it."],
+  [1, "Conquest", "Drowned Dominion", "Capture every empty sea space next to your allied land spaces."],
+  [2, "Recruit", "Sea Monster", "Place a hidden Trap card on an empty land space next to a sea space you control. When triggered, a Monster leaps from the sea and attacks the group that triggered it."],
+  [1, "Any", "Abyssal Ascension", "Lasting. Your units can move across sea spaces but cannot stop on them. At the start of each Draw phase, summon an Abyssal Herald at your capital, or add a Worshipper to it if it is there. Playing it summons an Abyssal Herald with 1 Worshipper and you pick its first keyword. It grows with its Worshippers, up to 15. You can have one."],
 ];
 /* add Sleet to the built-in library without rebuilding it (the wording pass of earlier decks stays applied) */
 (function () {
@@ -148,21 +118,27 @@ Object.assign(FLAV, {
   "sleet-ice-wall": "Cold as a drowned bell.",
   "sleet-tsunami": "The sea is patient. Then it isn't.",
   "sleet-tentacle-snare": "The ground gripped back.",
-  "sleet-frozen-gaze": "Look away. You already didn't.",
-  "sleet-whispering-blizzard": "The wind knows your name.",
+  "sleet-frozen-gaze": "A thousand eyes. You were counted by every one.",
+  "sleet-whispering-blizzard": "The tide knows your name, and says it slowly.",
   "sleet-snowglobe": "A whole world, shaken and sealed.",
-  "sleet-iceberg": "Nine tenths of it is the problem.",
+  "sleet-iceberg": "It was never a rock. It was looking up at you.",
   "sleet-shatter": "Everything cold breaks the same way.",
   "sleet-defrost": "Mind the thaw.",
   "sleet-gift-of-the-deep": "The tide brings what the tide decides.",
   "sleet-trawl": "Haul the net. Do not look at what it holds.",
   "sleet-spreading-madness": "It crept from helm to helm.",
+  "sleet-siren-song": "You will follow it. You always do.",
+  "sleet-delirium": "Nobody gave the order. Nobody remembers who did.",
+  "sleet-drowned-dominion": "Every shore is a doorway.",
+  "sleet-abyssal-ascension": "One more voice in the chorus, and the sea answers.",
+  "sleet-sea-monster": "The waves were not the only thing rising.",
   "nature-hunted": "The woods have been counting your steps.",
   "nature-strangling-vines": "Slow, patient and green.",
 });
-SPACEK.push("sl_sea", "sl_w1", "sl_w2", "sl_wt", "sl_dom", "sl_snare", "sl_ice", "sl_reg", "sl_brk", "sl_bat", "sl_ctl", "sl_frz", "sl_fgz");
+SPACEK.push("sl_sgs", "sl_mon", "sl_sea", "sl_w1", "sl_w2", "sl_wt", "sl_dom", "sl_snare", "sl_ice", "sl_reg", "sl_brk", "sl_bat", "sl_ctl", "sl_frz", "sl_fgz", "sl_dlr");
 TRAPT["sleet-tentacle-snare"] = { t: "snare", hid: 1, ic: "🐙", n: "Tentacle Snare" };
-TRAPT["sleet-iceberg"] = { t: "iceberg", hid: 1, ic: "🧊", n: "Iceberg" };
+TRAPT["sleet-sea-monster"] = { t: "seamon", hid: 1, ic: "🦑", n: "Sea Monster" };
+TRAPT["sleet-iceberg"] = { t: "iceberg", hid: 1, ic: "👁️", n: "Sunken Spire" };
 TRAPT["nature-hunted"] = { t: "hunted", hid: 1, ic: "🐺", n: "Hunted" };
 
 /* ---------- helpers ---------- */
@@ -232,16 +208,12 @@ function blzCost(c, w) {
 /* the wall or dome that blocks a step from -> to for this seat, or null */
 function slBlocker(from, to, seat, noWalls) {
   var hit = null;
-  /* ice walls let Flying units pass; an ice dome stops everything */
+  /* Walls let Flying units pass; a Shield never blocks movement */
   slWalls().forEach(function (w) {
     if (noWalls || hit || !foe(w.o, seat) || w.o === 9) return;
     var ns = w.ns || [];
     if ((w.a === to && ns.indexOf(from) >= 0) || (w.a === from && ns.indexOf(to) >= 0))
       hit = { t: "wall", ref: w, cross: [from, to] };
-  });
-  slDomes().forEach(function (d) {
-    if (hit || !foe(d.o, seat) || d.o === 9) return;
-    if (d.cells.indexOf(to) >= 0 && d.cells.indexOf(from) < 0) hit = { t: "dome", ref: d };
   });
   return hit;
 }
@@ -252,13 +224,13 @@ function slRemove(b) {
 }
 function slBlockName(b) {
   return b.t === "wall"
-    ? "the ice wall along the borders of " + cells[b.ref.a].name
-    : "the ice dome over " + cells[b.ref.c].name;
+    ? "the Wall along the borders of " + cells[b.ref.a].name
+    : "the Shield over " + cells[b.ref.c].name;
 }
 /* a space you or an ally control (land or sea, no dungeon) */
 function slAllyC(k, n) {
   var c = cells[n];
-  return !!c && !c.dungeon && (ownC(c, k) || (!!c.owner && allied(k, c.owner)) || (!!c.own2 && allied(k, c.own2)));
+  return !!c && !c.dungeon && (ownC(c, k) || (!!c.owner && allied(k, c.owner)) || (!!c.own2 && allied(k, c.own2)) || seaAlly(k, n));
 }
 /* the allied spaces next to an enemy or unowned space n: the ice wall runs along those borders */
 function slWallNs(k, n) {
@@ -268,7 +240,7 @@ function slWallNs(k, n) {
 }
 function slWallOK(k, n) {
   var c = cells[n];
-  return !!c && !c.dungeon && !slAllyC(k, n) && slWallNs(k, n).length > 0;
+  return !!c && !c.dungeon && slWallNs(k, n).length > 0;
 }
 /* the shared border of two spaces as a list of segments [[x1,y1],[x2,y2]]: a space is made of one or more Voronoi sites,
    so the segments come from the spaces' own outlines (falls back to a short line across the middle) */
@@ -391,7 +363,7 @@ function slBreak(dm, self, idm, n, seat, sl, from, steps, hitAt, bl) {
   if (bl.ref.hp > 0) {
     cur.forEach(function (u) {
       u.left = 0;
-      u.stuck = G.turn;
+      setSt(u, "Frozen", G.turn);
     });
     return "";
   }
@@ -407,6 +379,32 @@ function slBreak(dm, self, idm, n, seat, sl, from, steps, hitAt, bl) {
   return e1 ? "" : "";
 }
 
+/* ---------- the Shield absorbs every non-combat hit from enemies and neutrals in the spaces it covers ---------- */
+(function () {
+  var dh = dealHit0;
+  dealHit0 = function (x, t, res, amt) {
+    try {
+      if (G && G.fx && t && !t.dice && CTX && (G.battles || []).indexOf(CTX) < 0 && slDomes().length) {
+        var so = x && x.u ? x.u.owner : x ? x.o : 0,
+          d = slDomes().filter(function (z) {
+            return z.hp > 0 && z.cells.indexOf(t.at) >= 0 && (foe(z.o, so) || so === 9);
+          })[0];
+        if (d && so !== undefined) {
+          d.hp -= 1;
+          log("🛡️ The Shield absorbs a hit at " + cells[t.at].name + ".");
+          if (d.hp <= 0) {
+            G.fx.dome = G.fx.dome.filter(function (z) {
+              return z !== d;
+            });
+            log("🛡️ The Shield over " + cells[d.c].name + " is destroyed.");
+          }
+          return 0;
+        }
+      }
+    } catch (e) {}
+    return dh.apply(this, arguments);
+  };
+})();
 /* ---------- dome absorbs damaging card effects (not battles) ---------- */
 (function () {
   var ah = applyHits;
@@ -421,20 +419,20 @@ function slBreak(dm, self, idm, n, seat, sl, from, steps, hitAt, bl) {
         domes.forEach(function (d) {
           rolls.forEach(function (x) {
             var so = x.u ? x.u.owner : x.o;
-            if (!x.hit || d.hp <= 0 || !foe(d.o, so) || so === 9) return;
+            if (!x.hit || d.hp <= 0 || !(foe(d.o, so) || so === 9)) return;
             x.hit = false;
             d.hp -= 1;
             absorbed++;
           });
         });
         if (absorbed) {
-          log("🧊 The ice dome absorbs " + absorbed + (absorbed === 1 ? " hit" : " hits") + " at " + cells[b.at].name + ".");
+          log("🛡️ The Shield absorbs " + absorbed + (absorbed === 1 ? " hit" : " hits") + " at " + cells[b.at].name + ".");
           domes.forEach(function (d) {
             if (d.hp <= 0) {
               G.fx.dome = G.fx.dome.filter(function (x) {
                 return x !== d;
               });
-              log("🧊 The ice dome over " + cells[d.c].name + " shatters.");
+              log("🛡️ The Shield over " + cells[d.c].name + " is destroyed.");
             }
           });
         }
@@ -452,7 +450,7 @@ function slSnare(t, n, moved) {
     if (u.dead) return;
     u.at = dst;
     u.left = 0;
-    u.stuck = G.turn;
+    setSt(u, "Frozen", G.turn);
     carriedBy(u.id).forEach(function (c) {
       c.at = dst;
     });
@@ -464,10 +462,10 @@ function slIceberg(t, n, moved) {
   (moved || []).forEach(function (u) {
     if (u.dead || !foe(t.o, u.owner) || u.owner === 9) return;
     u.left = 0;
-    u.stuck = G.turn;
+    setSt(u, "Frozen", G.turn);
     hit++;
   });
-  log("🧊 An iceberg freezes " + hit + (hit === 1 ? " unit" : " units") + " at " + cells[n].name + " this turn.");
+  log("👁️ A sunken spire rises and holds " + hit + (hit === 1 ? " unit" : " units") + " at " + cells[n].name + " in place this turn. They are Frozen.");
 }
 function slHunted(t, n, moved) {
   var ids = (moved || [])
@@ -588,14 +586,14 @@ function slHuntRun() {
       slDomes().forEach(function (d) {
         if (d.o === k && !seen[d.c]) {
           seen[d.c] = 1;
-          o.push([d.c, cells[d.c].name + " (ice dome)"]);
+          o.push([d.c, cells[d.c].name + " (Shield)"]);
         }
       });
       slWalls().forEach(function (w) {
         if (w.o !== k) return;
         if (!seen[w.a]) {
           seen[w.a] = 1;
-          o.push([w.a, cells[w.a].name + " (ice wall)"]);
+          o.push([w.a, cells[w.a].name + " (Wall)"]);
         }
       });
       return true;
@@ -621,6 +619,13 @@ function slHuntRun() {
       });
       return true;
     }
+    if (kind === "sl_dlr") {
+      /* Delirium: an enemy group, not in a space with a castle */
+      cells.forEach(function (c, n) {
+        if (!c.dungeon && slFoeOwners(k, n).length && !slCastleAt(n)) o.push([n, c.name]);
+      });
+      return true;
+    }
     if (kind === "sl_frz") {
       var s3 = {};
       wsEntries().forEach(function (e) {
@@ -634,12 +639,6 @@ function slHuntRun() {
       });
       return true;
     }
-    if (kind === "sl_trawl") {
-      o.push(["rime", "Rime of R'lyeh"]);
-      o.push(["wall", "Ice Wall"]);
-      o.push(["globe", "Snowglobe"]);
-      return true;
-    }
     return o2(k, kind, id, P, o);
   };
   var w0 = fxWhyNot;
@@ -647,16 +646,17 @@ function slHuntRun() {
     var m = {
       sl_sea: "Choice: a sea space next to one of your spaces or to a frozen sea space.",
       sl_w1: "Choice: a space you or an ally control.",
-      sl_wt: "Choice: an enemy or unowned space next to a space you or an ally control.",
+      sl_wt: "Choice: a space next to a space you or an ally control.",
       sl_dom: "Choice: a space you or an ally control.",
       sl_snare: "Choice: a land space next to the trap.",
       sl_ice: "Choice: a sea space next to your spaces with no enemy units.",
       sl_reg: "Choice: a region.",
-      sl_brk: "Choice: a space with one of your ice walls or domes.",
+      sl_brk: "Choice: a space with one of your Walls or Shields.",
       sl_bat: "Choice: the space of one of your battles.",
       sl_ctl: "Choice: a space you control.",
       sl_frz: "Choice: a frozen sea space.",
       sl_fgz: "Choice: a space with enemy units.",
+      sl_dlr: "Choice: a space with enemy units and no castle.",
     };
     return m[kind] || w0(kind, id, n);
   };
@@ -716,13 +716,13 @@ FX["sleet-rime-of-r-lyeh"] = function (k, p) {
     return G.turn <= e.u;
   });
   f.wsea.push({ cells: [n], o: k, u: G.turn + 4, kind: "ice", a: n, b: n });
-  log("❄️ " + F[k].name + " freezes " + cells[n].name + " for 5 turns. Land units can cross it; those still on it when it melts will drown.");
+  log("❄️ " + F[k].name + " builds a Pontoon over " + cells[n].name + " for 5 turns. Land units can cross it; those still on it when it ends will drown.");
   return "";
 };
 FXSPEC["sleet-rime-of-r-lyeh"] = ["sl_sea"];
 FX["sleet-ice-wall"] = function (k, p) {
   var a = +p.sl_wt;
-  if (!slWallOK(k, a)) return "Pick an enemy or unowned space next to a space you or an ally control.";
+  if (!slWallOK(k, a)) return "Pick a space next to a space you or an ally control.";
   var f = ensureFx(),
     ns = slWallNs(k, a);
   f.iwall = f.iwall || [];
@@ -732,11 +732,11 @@ FX["sleet-ice-wall"] = function (k, p) {
   if (old) {
     old.hp = 10;
     old.ns = ns;
-    log("🧊 " + F[k].name + " restores the ice wall along the borders of " + cells[a].name + " to full HP (10).");
+    log("🧊 " + F[k].name + " restores the Wall along the borders of " + cells[a].name + " to full HP (10).");
     return "";
   }
   f.iwall.push({ id: G.nid++, a: a, ns: ns, hp: 10, o: k });
-  log("🧊 " + F[k].name + " raises an ice wall (10 HP) along the borders of " + cells[a].name + " with " + ns.length + " allied space" + (ns.length === 1 ? "" : "s") + ".");
+  log("🧊 " + F[k].name + " raises a Wall (10 HP) along the borders of " + cells[a].name + " with " + ns.length + " allied space" + (ns.length === 1 ? "" : "s") + ".");
   return "";
 };
 FXSPEC["sleet-ice-wall"] = ["sl_wt"];
@@ -809,10 +809,10 @@ FX["sleet-frozen-gaze"] = function (k, p) {
   if (!g.length) return "Pick a space with enemy units.";
   g.forEach(function (u) {
     u.left = 0;
-    u.stuck = G.turn;
+    setSt(u, "Frozen", G.turn);
   });
   if (G.cfxNext) G.cfxNext.at = [n];
-  log("🧊 " + F[k].name + " freezes the enemy group at " + cells[n].name + " in place this turn.");
+  log("👁️ " + F[k].name + " holds the enemy group at " + cells[n].name + " in place this turn. It is Frozen.");
   return "";
 };
 FXSPEC["sleet-frozen-gaze"] = ["sl_fgz"];
@@ -824,7 +824,7 @@ FX["sleet-whispering-blizzard"] = function (k, p) {
     return G.turn <= x.u;
   });
   f.blz.push({ r: r, o: k, u: G.turn });
-  log("❄️ " + F[k].name + " whips up a blizzard over the " + spRegName(r) + ": entering or leaving it costs 1 extra move this turn.");
+  log("🌊 " + F[k].name + " sends a whispering tide over the " + spRegName(r) + ": entering or leaving it costs 1 extra move this turn.");
   return "";
 };
 FXSPEC["sleet-whispering-blizzard"] = ["sl_reg"];
@@ -839,11 +839,21 @@ FX["sleet-snowglobe"] = function (k, p) {
   })[0];
   if (old) {
     old.hp = 15;
-    log("🧊 " + F[k].name + " restores the ice dome over " + cells[n].name + " to full HP (15).");
+    log("🛡️ " + F[k].name + " restores the Shield over " + cells[n].name + " to full HP (15).");
     return "";
   }
-  f.dome.push({ id: G.nid++, c: n, cells: [n], hp: 15, o: k });
-  log("🧊 " + F[k].name + " closes an ice dome (15 HP) over " + cells[n].name + ".");
+  f.dome.push({
+    id: G.nid++,
+    c: n,
+    cells: [n].concat(
+      cells[n].nb.filter(function (w) {
+        return !cells[w].dungeon;
+      }),
+    ),
+    hp: 15,
+    o: k,
+  });
+  log("🛡️ " + F[k].name + " raises a Shield (15 HP) over " + cells[n].name + " and the spaces next to it.");
   return "";
 };
 FXSPEC["sleet-snowglobe"] = ["sl_dom"];
@@ -860,17 +870,17 @@ FX["sleet-shatter"] = function (k, p) {
       return x !== d;
     });
     cs = d.cells.slice();
-    what = "the ice dome over " + cells[d.c].name;
+    what = "the Shield over " + cells[d.c].name;
   } else {
     var w = slWalls().filter(function (x) {
       return x.o === k && x.a === n;
     })[0];
-    if (!w) return "Pick a space with one of your ice walls or domes.";
+    if (!w) return "Pick a space with one of your Walls or Shields.";
     f.iwall = f.iwall.filter(function (x) {
       return x !== w;
     });
     cs = [w.a];
-    what = "the ice wall along the borders of " + cells[w.a].name;
+    what = "the Wall along the borders of " + cells[w.a].name;
   }
   log("🧊 " + F[k].name + " shatters " + what + ".");
   var all = {};
@@ -914,26 +924,14 @@ FX["sleet-gift-of-the-deep"] = function (k) {
   return "";
 };
 FXSPEC["sleet-gift-of-the-deep"] = [];
-FX["sleet-trawl"] = function (k, p) {
-  var id = p.sl_trawl === "wall" ? "sleet-ice-wall" : p.sl_trawl === "globe" ? "sleet-snowglobe" : p.sl_trawl === "rime" ? "sleet-rime-of-r-lyeh" : "";
-  if (!id) return "Pick which card to copy.";
-  var d = drawNoLimit(k, 1),
-    C = G.cards;
-  C.bz = C.bz || [{}, {}, {}, {}, {}];
-  C.bz[k] = C.bz[k] || {};
-  C.bz[k][id] = (C.bz[k][id] || 0) + 1;
-  C.hand[k].push(id);
-  var c = cardById(id);
-  log(F[k].name + " trawls up " + (d ? "a card" : "nothing new") + " and a free copy of " + (c ? c.name : "a card") + ". It is destroyed when played.");
-  return "";
-};
-FXSPEC["sleet-trawl"] = ["sl_trawl"];
 FX["sleet-spreading-madness"] = function (k, p) {
   var n = +p.sl_bat;
   if (!battleAt(n)) return "Pick the space of one of your battles.";
-  slFoeOwners(k, n).forEach(function (o) {
-    spHit(k, n, o, 2, "sl-madness");
-  });
+  var b = battleAt(n);
+  b.mad = b.mad || {};
+  b.mad[k] = 1;
+  if (G.cfxNext) G.cfxNext.at = [n];
+  log("🌀 " + F[k].name + "’s Spreading Madness spreads through the battle at " + cells[n].name + ": enemy units roll one die tier lower.");
   return "";
 };
 FXSPEC["sleet-spreading-madness"] = ["sl_bat"];
@@ -963,13 +961,16 @@ function slIceDraw(e) {
     if (fogged(n)) return;
     var c = cells[n],
       g = el("g", { class: "sleet-ice" }, tokG);
-    el("circle", { cx: c.p[0], cy: c.p[1], r: 26, fill: last ? "#d94b3a" : "#bfe9f2", opacity: 0.45, stroke: "#e8fbff", "stroke-width": 2 }, g);
-    var t = el("text", { x: c.p[0], y: c.p[1] + 6, "text-anchor": "middle", style: "font-size:17px" }, g);
-    t.textContent = last ? "⚠️" : "❄️";
+    tokG.insertBefore(g, tokG.firstChild); /* drawn under the units */
+    sbPontoonDraw(g, n, false, last);
+    if (last) {
+      var t = el("text", { x: c.p[0], y: c.p[1] - 14, "text-anchor": "middle", style: "font-size:15px" }, g);
+      t.textContent = "⚠️";
+    }
     var tt = el("title", {}, g);
     tt.textContent =
-      "Frozen sea (" + F[e.o].name + "): " + left + (left === 1 ? " turn" : " turns") + " left" +
-      (last ? ". It melts after this turn: land units still on it will drown." : ".");
+      "Pontoon (" + F[e.o].name + "): " + left + (left === 1 ? " turn" : " turns") + " left" +
+      (last ? ". It ends after this turn: land units still on it will drown." : ".");
   });
 }
 (function () {
@@ -985,38 +986,47 @@ function slIceDraw(e) {
         if (!ns.length) return;
         var g = el("g", { class: "sleet-wall" }, tokG),
           first = null;
+        tokG.insertBefore(g, tokG.firstChild); /* drawn under the units */
         /* the wall runs along the shared border with each allied space */
         ns.forEach(function (x) {
           var e = slEdge(w.a, x);
           if (!first) first = e[Math.floor(e.length / 2)];
           [
-            [F[w.o].c, 10],
-            ["#bfe9f2", 6],
+            [F[w.o].c, 11],
+            ["#8d8577", 7],
+            ["#cfc6b4", 3, "7 3"],
           ].forEach(function (st) {
             var dd = e
               .map(function (sg) {
                 return "M" + sg[0][0].toFixed(1) + " " + sg[0][1].toFixed(1) + "L" + sg[1][0].toFixed(1) + " " + sg[1][1].toFixed(1);
               })
               .join("");
-            el("path", { d: dd, fill: "none", stroke: st[0], "stroke-width": st[1], "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.95 }, g);
+            el("path", { d: dd, fill: "none", stroke: st[0], "stroke-width": st[1], "stroke-linecap": st[2] ? "butt" : "round", "stroke-linejoin": "round", "stroke-dasharray": st[2] || "", opacity: 0.95 }, g);
           });
         });
         var mx = (first[0][0] + first[1][0]) / 2,
           my = (first[0][1] + first[1][1]) / 2,
-          t = el("text", { x: mx, y: my + 4, "text-anchor": "middle", style: "font-size:10px;font-weight:800;fill:#0d3a4a;paint-order:stroke;stroke:#e8fbff;stroke-width:3px" }, g);
-        t.textContent = w.hp;
+          t = el("text", { x: mx, y: my + 4, "text-anchor": "middle", style: "font-size:10px;font-weight:800;fill:#2a2216;paint-order:stroke;stroke:#e8dfc8;stroke-width:3px" }, g);
+        t.textContent = "🧱 " + w.hp;
         var tt = el("title", {}, g);
-        tt.textContent = "Ice wall (" + F[w.o].name + ", " + w.hp + " HP): non-flying enemy units attack it to cross its borders.";
+        tt.textContent = "Wall (" + F[w.o].name + ", " + w.hp + " HP): non-flying enemy units attack it to cross its borders.";
       });
       slDomes().forEach(function (d) {
         if (fogged(d.c)) return;
         var c = cells[d.c].p,
           g = el("g", { class: "sleet-dome" }, tokG);
-        el("circle", { cx: c[0], cy: c[1], r: 26, fill: "#bfe9f2", opacity: 0.45, stroke: F[d.o].c, "stroke-width": 3.5 }, g);
-        var t = el("text", { x: c[0], y: c[1] - 30, "text-anchor": "middle", style: "font-size:11px;font-weight:800;fill:#0d3a4a;paint-order:stroke;stroke:#e8fbff;stroke-width:3px" }, g);
-        t.textContent = "🧊 " + d.hp;
+        tokG.insertBefore(g, tokG.firstChild); /* drawn under the units */
+        d.cells.forEach(function (n) {
+          if (fogged(n) || !cells[n].d) return;
+          el("path", { d: cells[n].d, fill: "#8d8577", opacity: 0.3, stroke: F[d.o].c, "stroke-width": 3, "stroke-linejoin": "round", "pointer-events": "none" }, g);
+          el("path", { d: stShieldP(cells[n].p[0], cells[n].p[1] + 14, 1.1), fill: n === d.c ? "#9c9384" : "none", stroke: "#4a4338", "stroke-width": 1.2, opacity: n === d.c ? 0.85 : 0.35, "pointer-events": "none" }, g);
+        });
+        var t = el("text", { x: c[0], y: c[1] - 30, "text-anchor": "middle", style: "font-size:11px;font-weight:800;fill:#2a2216;paint-order:stroke;stroke:#e8dfc8;stroke-width:3px" }, g);
+        t.textContent = "🛡️ " + d.hp;
+        if (d.hp <= 7)
+          el("path", { d: "M" + (c[0] - 6) + " " + (c[1] + 6) + "l5 -6 l-3 -5 l6 -6", fill: "none", stroke: "#2a2216", "stroke-width": 1.4, "pointer-events": "none" }, g);
         var tt = el("title", {}, g);
-        tt.textContent = "Ice dome (" + F[d.o].name + ", " + d.hp + " HP): enemy units, Flying ones too, attack it to enter, and it absorbs damaging card effects.";
+        tt.textContent = "Shield (" + F[d.o].name + ", " + d.hp + " HP): it absorbs damaging card effects in its space and the spaces next to it.";
       });
     } catch (x) {}
   };
@@ -1088,7 +1098,7 @@ function slHitFx(e) {
     return r;
   };
 })();
-/* Whispering Blizzard: snow keeps falling over every space of the region while it lasts */
+/* Whispering Tide: dark motes drift over every space of the region, with blinking eyes and swaying tentacle tips, while it lasts */
 (function () {
   var d0 = drawTrapIcons;
   drawTrapIcons = function () {
@@ -1104,11 +1114,26 @@ function slHitFx(e) {
           for (var i = 0; i < 9; i++) {
             var rx = ((n * 7919 + i * 104729) % 1000) / 1000,
               ry = ((n * 15731 + i * 7727) % 1000) / 1000,
-              f = el("circle", { cx: c.p[0] + (rx - 0.5) * 60, cy: c.p[1] - 18 + ry * 14, r: 1.6 + (i % 3) * 0.5, fill: "#fff", class: "sl-snow" }, g);
+              f = el("circle", { cx: c.p[0] + (rx - 0.5) * 60, cy: c.p[1] - 18 + ry * 14, r: 1.6 + (i % 3) * 0.5, fill: i % 2 ? "#8ff0d0" : "#1d4a40", class: "sl-snow" }, g);
             f.style.animationDelay = -((i * 0.47 + rx) % 3) + "s";
           }
+          /* two eyes that blink and two tentacle tips that sway, at fixed spots per space */
+          /* the outer group holds the position (a transform attribute), the inner one is what animates */
+          for (var q = 0; q < 2; q++) {
+            var ex = c.p[0] + (((n * 6151 + q * 4099) % 1000) / 1000 - 0.5) * 50,
+              ey = c.p[1] + (((n * 3571 + q * 2749) % 1000) / 1000 - 0.5) * 24,
+              eo = el("g", { transform: "translate(" + ex.toFixed(1) + " " + ey.toFixed(1) + ")" }, g),
+              eg = el("g", { class: "sl-eye" }, eo);
+            el("path", { d: "M-5 0 Q0 -4 5 0 Q0 4 -5 0 Z", fill: "#0a1612", stroke: "#8ff0d0", "stroke-width": 0.8 }, eg);
+            el("ellipse", { cx: 0, cy: 0, rx: 0.8, ry: 2.4, fill: "#8ff0d0" }, eg);
+            eg.style.animationDelay = -(q * 1.7 + ((n * 9173) % 1000) / 500) + "s";
+            var to = el("g", { transform: "translate(" + (c.p[0] + (((n * 2713 + q * 5227) % 1000) / 1000 - 0.5) * 56).toFixed(1) + " " + (c.p[1] + 14).toFixed(1) + ")" }, g),
+              tg = el("g", { class: "sl-tip" }, to);
+            el("path", { d: "M0 0 q3 -6 0 -11 q-3 -5 1 -9", fill: "none", stroke: "#2a6a52", "stroke-width": 2.6, "stroke-linecap": "round" }, tg);
+            tg.style.animationDelay = -(q * 1.3 + ((n * 5449) % 1000) / 500) + "s";
+          }
           var tt = el("title", {}, g);
-          tt.textContent = "Whispering Blizzard: entering or leaving this region costs 1 extra move.";
+          tt.textContent = "Whispering Tide: entering or leaving this region costs 1 extra move.";
         });
       });
     } catch (e) {}
@@ -1122,4 +1147,8 @@ window.RealmSleet = {
   slHitPush: slHitPush,
   slHuntRun: slHuntRun,
   blzCost: blzCost,
+  slAllyC: slAllyC,
+  slWallOK: slWallOK,
+  seaAlly: seaAlly,
+  spNextToAllied: spNextToAllied,
 };

@@ -18,7 +18,7 @@ ok(/10g/.test(lib('greed-treasure-broker').text)&&/Draw 1 Event card/.test(lib('
 {const at=cells.findIndex(c=>!c.sea&&!c.dungeon);mk('fighter',at,1,{});
  const e=FX['momentum-preemptive-strike'](1,{gat:at});const e2=FX['momentum-flanking-maneuvers'](1,{gat:at});
  const us=G().units.filter(u=>u.at===at&&u.owner===1);
- ok(!e&&!e2&&us.every(u=>u.preT===G().turn&&u.flkT===G().turn),'both cards flag the whole group for the turn');
+ ok(!e&&!e2&&us.every(u=>(u.st&&u.st["Granted: First strike"]&&u.st["Granted: First strike"].u===G().turn)&&(u.st&&u.st["Granted: Arcane sight"]&&u.st["Granted: Arcane sight"].u===G().turn)),'both cards flag the whole group for the turn');
  const b={at,sides:[1,2],att:{1:1},round:1,done:false,retreating:0,reinf:0,log:[],remote:{},assist:{}};
  ok(I().rollSet&&true,'battle helpers there');}
 // Treasure Broker: pay the other player 10g, take a card

@@ -1,0 +1,350 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Card Effect Clips</title>
+<style>
+:root{--bg:#14110c;--panel:#1d1810;--line:#3a3022;--gold:#e8c06a;--txt:#f1e6c8;--mut:#a89c7e}
+@media (prefers-color-scheme:light){:root{--bg:#f4efe2;--panel:#fffaf0;--line:#d8cdb2;--gold:#8a6410;--txt:#2a2112;--mut:#6f6448}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,sans-serif}
+header{padding:16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+h1{margin:0 0 4px;font:700 20px Georgia,serif;color:var(--gold)}p.sub{margin:0;color:var(--mut);font-size:13px}
+.tabs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.tabs button{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:5px 14px;cursor:pointer;font:inherit}.tabs button.on{border-color:var(--gold);color:var(--gold)}
+main{padding:12px 16px 40px;max-width:1100px;margin:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.card h2{margin:0;font:700 17px Georgia,serif}.card .ph{color:var(--mut);font-size:12px}.card p{margin:4px 0 10px;color:var(--mut);font-size:13px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.cell{flex:1 1 220px;max-width:340px}
+.cell b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}.cell b i{font-style:normal;color:var(--mut);text-transform:none;letter-spacing:0}
+.stage{position:relative;isolation:isolate;background:radial-gradient(#2b2418,#120e08);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px}.ctl button,.ctl select{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:4px 12px;font:inherit;cursor:pointer}.ctl button.on{border-color:var(--gold);color:var(--gold)}.ctl input{width:110px}.stage button.lis{right:auto;left:6px}.cell.hear .stage{outline:2px solid var(--gold)}.lg{color:var(--gold)}
+@keyframes mapGlitch{0%{transform:none;filter:none}10%{transform:translate(-6px,2px) skewX(3deg);filter:saturate(1.5) contrast(1.15) drop-shadow(4px 0 0 rgba(255,0,200,.6)) drop-shadow(-4px 0 0 rgba(0,255,255,.6))}22%{transform:translate(5px,-3px);filter:invert(.15) drop-shadow(-5px 0 0 rgba(255,0,200,.6)) drop-shadow(5px 0 0 rgba(0,255,255,.6))}34%{transform:translate(-3px,0) skewX(-4deg);filter:hue-rotate(-60deg) contrast(1.6)}46%{transform:translate(8px,1px);filter:drop-shadow(6px 0 0 rgba(255,0,200,.7))}58%{transform:none;filter:none}70%{transform:translate(-4px,-2px) skewX(2deg);filter:hue-rotate(180deg) saturate(3)}84%{transform:translate(2px,1px);filter:contrast(1.4)}100%{transform:none;filter:none}}
+.glitchov{position:absolute;inset:0;z-index:13;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,170,60,.08) 0 2px,transparent 2px 5px);mix-blend-mode:screen;animation:glitchSl .7s steps(6,end) forwards}
+.glitchov::before,.glitchov::after{content:"";position:absolute;left:0;right:0;height:14%;background:rgba(255,0,200,.18);animation:glitchBar .7s steps(5,end) forwards}.glitchov::after{background:rgba(0,255,255,.18);animation-delay:.12s}
+@keyframes glitchSl{0%{opacity:1;background-position:0 0}100%{opacity:0;background-position:0 40px}}
+@keyframes glitchBar{0%{top:10%}20%{top:62%}40%{top:30%}60%{top:80%}80%{top:45%}100%{top:5%;opacity:0}}
+.stage svg.glitch{animation:mapGlitch .7s steps(1,end)}
+.stage svg{display:block;width:100%;height:auto}.stage button{position:absolute;right:6px;bottom:6px;font-size:11px;background:#0008;color:#fff;border:1px solid #fff4;border-radius:6px;padding:2px 8px;cursor:pointer}
+/*CSS*/
+/*DDCSS*/
+.dstage{position:relative;width:300px;height:250px;max-width:100%;background:radial-gradient(#2b2418,#120e08);border:1px solid var(--line);border-radius:10px;overflow:hidden}.dstage .dfxroot{position:absolute;inset:0;pointer-events:none}.dstage .hcard{position:absolute;left:75px;top:38px;width:150px;margin:0;font-size:11px;--me:#c9a24a}.dbtns{display:flex;gap:8px;margin-top:6px}.dbtns button{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:3px 12px;font:inherit;font-size:12px;cursor:pointer}.cell.hear .dbtns .lis{border-color:var(--gold);color:var(--gold)}
+.cell small{display:block;margin-top:4px;color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1>Card Effect Clips</h1><p class="sub">Each card loops its real map effect at the size(s) it can play. Pictures are drawn by the game's own effect code.</p><div class="tabs" id="tabs"></div><div class="ctl"><button id="sndb">Sound: off</button><label>Volume <input id="vol" type="range" min="0" max="100" value="60"></label><span style="color:var(--mut)">Press Listen on a clip to hear it with its picture each loop. Sounds never stack and every player hears every effect. Nothing lingers. Secret cards and hidden trap placements are only heard by their owner.</span></div></header>
+<main id="list"></main>
+<script>
+var CARDS=/*CARDS*/[],DECKS=/*DECKS*/[];
+var NS="http://www.w3.org/2000/svg";
+var G={units:[],fogOn:false},cells=[],regs=[],FXT=null;
+for(var i=0;i<5;i++)cells.push({p:[110+(i-2)*34,85+(i%2?20:-18)],reg:0,sea:false,dungeon:false});
+regs=[{cells:[0,1,2,3,4]}];
+function rnd(a,b){return a+Math.random()*(b-a)}function pk(a){return a[Math.floor(Math.random()*a.length)]}
+function reduceMo(){return false}function fogged(){return false}
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function mfx(L,tag,attrs,txt){var e=el(tag,attrs,L);if(txt)e.textContent=txt;if(tag!=="g"){e.style.transformBox="fill-box";e.style.transformOrigin="center"}return e}
+var DFX={fate:{c:["#fff","#0ff","#f0c"]},spark:{c:["#ff7a1a","#ffb02e","#fff3b0"]}};
+var smkFillId=0;
+function cardById(id){for(var i=0;i<CARDS.length;i++)if(CARDS[i].id===id)return {id:id,deck:CARDS[i].deck,text:CARDS[i].text};return null}
+var SEALIDS={lasting:[]};var W=220,H=170;
+/*CODE*/
+var SAMPLE=/*SAMPLE*/{};var DCUR=null,DCK=null,POL={el:{}},D0=null;function fxRoot(){return DCUR.fxr}function lpos(){return null}function dfxFind(){return null}
+/*DDCODE*/
+var HEAR=null;
+function fxShake(){}
+var CURL=null;function pfxTop(){return CURL}function polLayer(){return CURL}var G={units:[],traps:[],battles:[]},F=[{},{c:'#4fa3ff',name:'You'}],LIB={decks:[]};function grpCenter(n){return cells[+n]?cells[+n].p:null}function csSeat(){return 1}function autoHid(){return false}function shownTo(){return true}function unitById(){return null}function shuffleArr(a){return a}function def(){return null}function ensureFx(){return {}}function seatKs(){return [1]}function ownC(){return true}var render=function(){};function sP(n){n=+n;return cells[n]?cells[n].p:(isNaN(n)?cells[1].p:null)}function sHome(){return cells[0].p}function homeIdx(){return 0}function stCasCells(){return [0,1,2]}function ctrFx(cx,cy,fn){fn(CURL)}function counterFx(){}function deckById(){return null}function slWallNs(){return [1]}function slEdge(a,b){return [[cells[a].p,cells[b].p]]}function slDomes(){return []}
+fxOther=function(){return cells[1].p};fxCapital=function(){return -1};fxNearUnit=function(x,y){return [x-70,y-10]};fxHouseAt=function(n){return [0,0]};
+fxRegLand=function(){return [0,1,2,3,4]};
+var TN={1:"Small",2:"Medium",3:"Big"};
+/* the whole effect: the picture when it happens, then whatever stays behind on the map. at(ms, fn) runs fn at that time. */
+function nbCells(t){return [[1],[1,2,3],[1,2,3,4]][t-1]}
+var FULL={
+ "stone-master-builder":{dur:4200,note:"Lasting: you can build for 10g in the Recruit phase.",run:function(S){S.at(2000,function(){emo(S,[0],"🧱",16)})}},
+ "stone-stone-roads":{dur:5200,note:"The road stays between the linked spaces.",run:function(S){}},
+ "stone-trench-line":{dur:4200,note:"Then your castles stay ringed by a trench this turn.",run:function(S){S.at(1500,function(){[0,1,2].forEach(function(q){var g=el("g",{},S.m);el("ellipse",{cx:cells[q].p[0],cy:cells[q].p[1]+6,rx:20,ry:9,fill:"none",stroke:"#3a2a18","stroke-width":2.4,"stroke-dasharray":"5 2"},g)})})}},
+ "stone-garrison":{dur:4000,note:"Then every fortification keeps its banner this turn.",run:function(S){}},
+ "stone-annexation":{dur:4000,note:"Then the spaces are yours.",run:function(S){}},
+ "stone-reinforced-walls":{dur:4200,note:"Then your castles keep a brick badge this turn.",run:function(S){S.at(1800,function(){emo(S,[0,1,2],"🧱",-16)})}},
+ "stone-muster":{dur:4000,note:"The units arrive at the castle.",run:function(S){}},
+ "stone-unyielding":{dur:4400,note:"Then the group cannot be pushed back this turn.",run:function(S){}},
+ "stone-dig-in":{dur:4200,note:"Then the groups keep a shovel badge this turn.",run:function(S){S.at(1800,function(){emo(S,[0,1,2],"🪏",-16,-4)})}},
+ "stone-watchtowers":{dur:4200,note:"Then your castles see further this turn.",run:function(S){}},
+ "stone-toll-gates":{dur:4000,note:"Coins fly to your capital.",run:function(S){}},
+ "stone-boiling-oil":{dur:4200,note:"Then enemy Siege Engines keep a flame badge this turn.",run:function(S){S.at(1800,function(){emo(S,[0,1,2],"🔥",16,-4)})}},
+ "stone-high-ground":{dur:4200,note:"Then your castles keep an arrow badge this turn.",run:function(S){S.at(2000,function(){emo(S,[0,1,2],"🏹",16)})}},
+ "stone-quarry":{dur:4200,note:"You draw 1 Event card; your next build is free.",run:function(S){}},
+ "stone-razorwire":{dur:4000,note:"Then wire rings your castles this turn.",run:function(S){}},
+ "stone-entrench":{dur:4000,note:"Then the group is dug in.",run:function(S){}},
+ "stone-build-fort":{dur:4400,note:"The Fortification stands on the space.",run:function(S){S.at(2000,function(){emo(S,[0],"🏰",0,6)})}},
+ "stone-build-wall":{dur:4400,note:"The Rampart stands along the border.",run:function(S){}},
+ "stone-build-shield":{dur:4400,note:"The Bulwark Dome covers the space.",run:function(S){}},
+ "stone-build-pontoon":{dur:4400,note:"The Causeway links the shores.",run:function(S){}},
+ "stone-demolish":{dur:4200,note:"The construction is gone.",run:function(S){}},
+ "nature-forage":{dur:3600,note:"You draw 1 Trap card and 1 random Event card (the cards flying to your hand come from the card flight in the game).",run:function(S){}},
+ "nature-scavenge":{dur:3600,note:"You pick 1 of 3 Trap cards; the cards fly to your hand.",run:function(S){}},
+ "nature-summon-storm":{dur:4000,note:"Then a free Storm Elemental stands on the space for 1 turn.",run:function(S){}},
+ "nature-root-bridge":{dur:5000,note:"Then the roots stay across the water as a bridge for 3 turns (red on the last turn).",run:function(S){S.at(2000,function(){natMark(S,[0],"roots")})}},
+ "nature-sinkhole":{dur:4400,note:"The units take 2 hits and the hole stays open on the space.",run:function(S){S.at(1800,function(){natMark(S,[0],"hole")})}},
+ "nature-brambles":{dur:4200,note:"The units are Frozen: they cannot move this turn.",run:function(S){}},
+ "nature-ambush":{dur:4000,note:"Then every unit on the space is revealed.",run:function(S){}},
+ "nature-bountiful-harvest":{dur:3800,note:"You gain 2g for each region you control (the coin flight in the game comes from the card flight).",run:function(S){}},
+ "nature-locust-swarm":{dur:4200,note:"Then the picked player's region bonuses do not count this turn (the swarm flight in the game comes from the card flight).",run:function(S){}},
+ "nature-whirlpool":{dur:4200,note:"Your Warships have Storm surge this turn (the swirl in the game also plays on the sea space).",run:function(S){}},
+ "nature-verdant-growth":{dur:5600,note:"Lasting: your next trap is copied onto every space you control in the region.",run:function(S){S.at(2400,function(){natMark(S,[0],"glow")})}},
+ "nature-hunted":{dur:4200,note:"Then the group is marked and a dungeon guardian hunts it down next Move phase.",run:function(S){S.at(1800,function(){natMark(S,[0],"trap")})}},
+ "nature-strangling-vines":{dur:4000,note:"Each hit space takes 1 hit.",run:function(S){}},
+ "smoke-shroud-of-night":{dur:5200,note:"Then the whole region stays covered in smoke until an enemy gets close.",run:function(S){S.at(2000,function(){smokeMark(S,[0].concat(nbCells(S.t)))})}},
+ "smoke-smoke-bomb":{dur:4600,note:"Then the space is covered in smoke; it spreads to the next spaces after a turn.",run:function(S){S.at(1500,function(){smokeMark(S,[0])});S.at(3100,function(){smokeMark(S,[1,2])})}},
+ "smoke-creeping-shadow":{dur:4000,note:"Then the space is covered in smoke.",run:function(S){S.at(1500,function(){smokeMark(S,[0])})}},
+ "smoke-smoke-trail":{dur:4600,note:"Then every space you captured is covered in smoke.",run:function(S){S.at(1800,function(){smokeMark(S,[0].concat(nbCells(S.t)))})}},
+ "smoke-choking-smoke":{dur:4600,note:"Then your capital stays covered and enemies in your smoke get -1 to attack rolls.",run:function(S){S.at(1800,function(){smokeMark(S,[0])})}},
+ "smoke-shadow-walk":{dur:3600,note:"Your units in your smoke have Flying this turn.",run:function(S){}},
+ "smoke-night-wind":{dur:3600,note:"Your Flying units have +1 move this turn.",run:function(S){}},
+ "smoke-vanish":{dur:4200,note:"The group stays hidden for 1 turn.",run:function(S){S.at(1500,function(){hideMark(S,[0])})}},
+ "smoke-shadow-step":{dur:4200,note:"The units stay hidden until they move; their next move teleports.",run:function(S){S.at(1200,function(){hideMark(S,[0])})}},
+ "smoke-shadow-leap":{dur:4200,note:"The units re-form in the other smoke space.",run:function(S){S.at(1800,function(){tok(S,[1],"S","#3c3150")})}},
+ "smoke-backstab":{dur:3600,note:"Small = when cast: your next attack from behind an enemy group gains Rampage. Medium = when it strikes.",run:function(S){}},
+ "smoke-assassinate":{dur:4000,note:"Small = when cast. Medium = when your hidden units strike: 2 HP per hit and Arcane sight in round 1.",run:function(S){}},
+ "smoke-cloak-of-shadows":{dur:4000,note:"Your units in your smoke have Training this turn.",run:function(S){}},
+ "smoke-watching-eyes":{dur:4400,note:"The enemy units cannot move towards yours this turn.",run:function(S){S.at(2000,function(){tok(S,[0],"🚫","#4a2a6a")})}},
+ "smoke-jumpscare":{dur:4400,note:"Then five illusions stand in your smoke.",run:function(S){S.at(2000,function(){tok(S,[0,1,2],"?","#4a3a6a")})}},
+ "smoke-thieves-cut":{dur:3600,note:"Gain 1g for each smoke space.",run:function(S){}},
+ "smoke-twin-shadows":{dur:3800,note:"The bonus copy goes to your hand.",run:function(S){}},
+ "spark-ignite":{dur:3600,note:"Then the space burns for 3 turns.",run:function(S){S.at(900,function(){mark(S,[0])})}},
+ "spark-hurl-torch":{dur:3600,note:"Then the space burns for 3 turns.",run:function(S){S.at(1300,function(){mark(S,[0])})}},
+ "spark-wildfire":{dur:4000,note:"Then every space it reached burns for 3 turns.",run:function(S){S.at(1000,function(){mark(S,[0].concat(nbCells(S.t)))})}},
+ "spark-scorched-earth":{dur:5200,note:"Then burnt ruins stay across the region this turn.",run:function(S){S.at(2600,function(){[0,1,2,3,4].forEach(function(q){fxBurntShape(function(tag,a,p){return el(tag,a,p)},S.m,cells[q].p[0]+8,cells[q].p[1]+4,1)})})}},
+ "spark-wall-of-fire":{dur:4200,note:"Then the wall of fire burns between the two spaces and hurts units that enter.",run:function(S){S.at(1100,function(){sparkWallLine(S.m,cells[0],cells[1])})}},
+ "spark-fireball":{dur:4200,note:"Then the hit space burns for 1 turn.",run:function(S){S.at(1700,function(){mark(S,[0])})}},
+ "spark-firestorm":{dur:4400,note:"Then small flames stay on every space of the region this turn.",run:function(S){S.at(1700,function(){[0,1,2,3,4].forEach(function(q){var h=el("g",{},S.m);spFlameSvg(h,cells[q].p[0],cells[q].p[1]+6,.7)})})}},
+ "spark-ember-trap":{dur:3800,note:"Then the units are stopped and the space burns for 3 turns.",run:function(S){S.at(700,function(){mark(S,[0])})}},
+ "spark-rising-heat":{dur:3200,note:"Storm surge reaches 1 space further this turn.",run:function(S){}},
+ "spark-kindle":{dur:3200,note:"Gold and 2 Event cards come to you.",run:function(S){}},
+ "spark-volcanic-fumes":{dur:3800,note:"Then the space burns and takes its ignite damage at once.",run:function(S){S.at(900,function(){mark(S,[0])})}},
+ "spark-smouldering-ruins":{dur:4200,note:"Then the captured spaces smoulder for 2 turns.",run:function(S){S.at(1200,function(){mark(S,[0].concat(nbCells(S.t)))})}},
+ "spark-backflash":{dur:3400,note:"One hit lands on each enemy space next to an ignited space.",run:function(S){}},
+ "spark-napalm":{dur:4600,note:"Then the space burns for 1 turn.",run:function(S){S.at(2000,function(){mark(S,[0])})}},
+
+ "sleet-abyssal-aid":{dur:3200,note:"A Warship rises from the deep.",run:function(S){}},
+ "sleet-deep-ones-landing":{dur:3400,note:"A Foot Soldier stands on every shore.",run:function(S){S.at(1500,function(){tok(S,[0].concat(nbCells(S.t)),"🗡","#2a6a52")})}},
+ "sleet-tsunami":{dur:3600,note:"Each enemy space next to your sea takes 1 hit.",run:function(S){}},
+ "sleet-tentacle-snare":{dur:3200,note:"The units are dragged to the picked space.",run:function(S){S.at(1400,function(){tok(S,[1],"⇄","#7a3a3a")})}},
+ "sleet-frozen-gaze":{dur:3400,note:"The group is Frozen this turn.",run:function(S){S.at(1800,function(){tok(S,[0],"🧊","#2a5a82")})}},
+ "sleet-whispering-blizzard":{dur:5200,note:"Then drifting motes, eyes and tentacle tips stay across the region while it lasts.",run:function(S){S.at(2200,function(){[0,1,2,3,4].forEach(function(q){tideMark(S,cells[q].p[0],cells[q].p[1])})})}},
+ "sleet-iceberg":{dur:3600,note:"The units are Frozen where they stand.",run:function(S){S.at(1800,function(){tok(S,[0],"🧊","#2a5a82")})}},
+ "sleet-gift-of-the-deep":{dur:3200,note:"Gold comes up from the sea.",run:function(S){}},
+ "sleet-trawl":{dur:3400,note:"A card is added to your hand.",run:function(S){}},
+ "sleet-spreading-madness":{dur:3600,note:"Enemy units roll one die tier lower for the rest of the battle.",run:function(S){}},
+ "sleet-siren-song":{dur:3800,note:"The group is pulled towards the sea space and uses all its moves.",run:function(S){S.at(2200,function(){tok(S,[0],"→","#2a6a52")})}},
+ "sleet-delirium":{dur:5200,note:"Then the group is neutral and shimmering grey for 2 turns.",run:function(S){S.at(2200,function(){delirMark(S,[0].concat(nbCells(S.t)))})}},
+ "sleet-drowned-dominion":{dur:4200,note:"Then every captured sea space glows in your colour.",run:function(S){S.at(1800,function(){glowMark(S,[0].concat(nbCells(S.t)))})}},
+ "sleet-sea-monster":{dur:4000,note:"The Monster stays as a normal unit and fights the group.",run:function(S){S.at(2000,function(){tok(S,[0],"M","#5a2a6a")})}},
+ "sleet-abyssal-ascension":{dur:3600,note:"A Herald with 1 Worshipper stands at your capital. The next clips show it growing.",run:function(S){S.at(1800,function(){tok(S,[0],"🐙","#2a6a52")})}},
+ "spark-blaze-of-glory":{dur:12200,note:"The Wizard stays red hot and trailing flames until Combat starts: a 2-second star build-up, then the BOOM, mushroom cloud and map shake. 5 hits to its space, 2 to each space next to it.",run:function(S){
+   var w=el("g",{class:"bztok"},S.m);el("circle",{cx:cells[0].p[0],cy:cells[0].p[1],r:9,fill:"#7a1c08",stroke:"#ff5a1a","stroke-width":2},w);el("text",{x:cells[0].p[0],y:cells[0].p[1]+4,"text-anchor":"middle","font-size":11,fill:"#fff"},w).textContent="W";
+   var fl=el("g",{},S.m);sparkMark(fl,cells[0].p[0],cells[0].p[1]-6);
+   S.at(5200,function(){w.remove();fl.remove();var g2=el("g",{},S.m);fxMega(g2,cells[0].p[0],cells[0].p[1],S.an,0)});
+ }}
+};
+function tok(S,idx,txt,col){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);el("circle",{cx:cells[q].p[0],cy:cells[q].p[1]+8,r:8,fill:col,stroke:"#e6fff8","stroke-width":1.4},g);el("text",{x:cells[q].p[0],y:cells[q].p[1]+12,"text-anchor":"middle","font-size":10,fill:"#fff"},g).textContent=txt})}
+function tideMark(S,x,y){var g=el("g",{},S.m);el("ellipse",{cx:x,cy:y+6,rx:20,ry:11,fill:"#06231c",opacity:.35},g);[[-9,-2],[8,4],[-2,10]].forEach(function(o,i){var e=el("circle",{cx:x+o[0],cy:y+o[1],r:1.3,fill:"#8ff0d0",opacity:.8},g);S.an(e,[{opacity:.2},{opacity:.9},{opacity:.2}],{duration:2400+i*500,iterations:Infinity})});var t=el("text",{x:x,y:y+2,"text-anchor":"middle","font-size":8,class:"sl-eye"},g);t.textContent="👁"}
+function delirMark(S,idx){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);var e=el("circle",{cx:cells[q].p[0],cy:cells[q].p[1]+4,r:12,fill:"rgba(160,170,170,.25)",stroke:"#9aa6a6","stroke-width":1.5,"stroke-dasharray":"4 3"},g);S.an(e,[{opacity:.4},{opacity:1},{opacity:.4}],{duration:1400,iterations:Infinity})})}
+function glowMark(S,idx){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);el("ellipse",{cx:cells[q].p[0],cy:cells[q].p[1]+4,rx:20,ry:11,fill:"rgba(255,210,122,.18)",stroke:"#ffd27a","stroke-width":2,opacity:.85},g)})}
+function smokeMark(S,idx){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);el("ellipse",{cx:cells[q].p[0],cy:cells[q].p[1]+4,rx:22,ry:12,fill:"#2b2438",opacity:.55,stroke:"#9a8ac0","stroke-width":1.2},g);[[-9,-1],[8,3],[-1,-6]].forEach(function(o,i){var e=el("circle",{cx:cells[q].p[0]+o[0],cy:cells[q].p[1]+o[1],r:7,fill:"#3c3150",opacity:.7},g);S.an(e,[{transform:"translate(0,0)",opacity:.4},{transform:"translate(3px,-4px)",opacity:.8},{transform:"translate(0,0)",opacity:.4}],{duration:2600+i*600,iterations:Infinity})})})}
+function hideMark(S,idx){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);var e=el("ellipse",{cx:cells[q].p[0],cy:cells[q].p[1]+6,rx:10,ry:13,fill:"none",stroke:"#cfc6e8","stroke-width":1.4,"stroke-dasharray":"3 3"},g);S.an(e,[{opacity:.35},{opacity:.9},{opacity:.35}],{duration:1600,iterations:Infinity})})}
+function natMark(S,idx,kind){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m),px=cells[q].p[0],py=cells[q].p[1];if(kind==="trap"){el("circle",{cx:px,cy:py+6,r:8,fill:"#1e3a24",stroke:"#6fcf7a","stroke-width":1.2,opacity:.9},g);var t=el("text",{x:px,y:py+10,"text-anchor":"middle","font-size":10},g);t.textContent="🌿"}else if(kind==="hole"){el("ellipse",{cx:px,cy:py+6,rx:14,ry:7,fill:"#1a0f06",stroke:"#6a4a24","stroke-width":1.5},g)}else if(kind==="roots"){[-4,0,4].forEach(function(o,i){el("path",{d:"M"+(px-22)+" "+(py+6+o)+" q11 -6 22 0 t22 0",fill:"none",stroke:i%2?"#6a4a24":"#8a6a3a","stroke-width":2.2,"stroke-linecap":"round"},g)})}else{var e=el("ellipse",{cx:px,cy:py+4,rx:20,ry:11,fill:"rgba(79,192,108,.2)",stroke:"#4fc06c","stroke-width":1.5},g);[[-8,0],[8,4],[0,-6]].forEach(function(o,i){var l=el("ellipse",{cx:px+o[0],cy:py+o[1],rx:3.2,ry:1.6,fill:"#6fcf7a",opacity:.8},g);S.an(l,[{transform:"translate(0,0)",opacity:.4},{transform:"translate(2px,-5px)",opacity:.9},{transform:"translate(0,0)",opacity:.4}],{duration:2400+i*500,iterations:Infinity})})}})}
+function emo(S,idx,e,dx,dy){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);var tx=el("text",{x:cells[q].p[0]+(dx||0),y:cells[q].p[1]+(dy||10),"text-anchor":"middle","font-size":13},g);tx.textContent=e})}
+function mark(S,idx){idx.forEach(function(q){if(cells[q]){var g=el("g",{},S.m);sparkMark(g,cells[q].p[0],cells[q].p[1])}})}
+function lineMark(S,idx){var g=el("g",{},S.m);for(var i=0;i<idx.length;i++)for(var j=i+1;j<idx.length;j++)el("line",{x1:cells[idx[i]].p[0],y1:cells[idx[i]].p[1]-6,x2:cells[idx[j]].p[0],y2:cells[idx[j]].p[1]-6,stroke:"#ffd6ec","stroke-width":1.1,"stroke-dasharray":"1.5 3.5","stroke-linecap":"round","stroke-opacity":.8},g);idx.forEach(function(q){var e=el("circle",{cx:cells[q].p[0],cy:cells[q].p[1]-6,r:2.6,fill:"#fff"},g);S.an(e,[{opacity:.4},{opacity:1},{opacity:.4}],{duration:1800,iterations:Infinity})})}
+function portalMark(S,idx){idx.forEach(function(q){var p=cells[q].p,g=el("g",{},S.m);el("ellipse",{cx:p[0],cy:p[1]+10,rx:8.5,ry:3.2,fill:"#1a0a2a","fill-opacity":.85,stroke:"#b48cff","stroke-width":1.2},g);var r=el("ellipse",{cx:p[0],cy:p[1]+10,rx:6,ry:2.2,fill:"none",stroke:"#ff8fd0","stroke-width":.9,"stroke-dasharray":"2 1.5"},g);S.an(r,[{opacity:.4},{opacity:1},{opacity:.4}],{duration:1500,iterations:Infinity})})}
+function foMark(S,idx,e){emo(S,idx,e,16,-14)}
+(function(){
+ function F2(id,dur,note,fn){FULL[id]={dur:dur,note:note,run:fn||function(S){}}}
+ F2("stars-shooting-star",3600,"Hits land on the picked group.");
+ F2("stars-meteor-shower",4200,"Hits land on the picked space and the spaces it splits to.");
+ F2("stars-moonlit-path",4200,"The group arrives at the far space.",function(S){S.at(2400,function(){portalMark(S,[1,2])})});
+ F2("stars-silence",4600,"Then the eclipse badge stays at your capital this turn.",function(S){S.at(2600,function(){emo(S,[0],"🌑",-16,-14)})});
+ F2("stars-aurora-veil",4600,"Then the veil badge stays at your capital this turn.",function(S){S.at(2600,function(){emo(S,[0],"🌌",16,-14)})});
+ F2("stars-supernova",4000,"Then the star badge stays on the battle.",function(S){S.at(2200,function(){emo(S,[1],"🌟",16,-14)})});
+ F2("stars-stargazing",4200,"Three Event cards fall to your hand.");
+ F2("stars-constellation",4400,"The constellation stays on the map.",function(S){S.at(1800,function(){lineMark(S,[0,1,2])})});
+ F2("stars-starlight",4000,"Hidden units and traps glint for you.");
+ F2("stars-wishing-star",4200,"A card is made for your hand.");
+ F2("stars-black-hole",4600,"Then the space is empty of the sucked-in units.");
+ F2("stars-wormhole",4600,"The two portals stay on the map.",function(S){S.at(2600,function(){portalMark(S,[1,2])})});
+ F2("stars-starfall",4000,"Stars fall on each space.");
+ F2("stars-starlance",3400,"The lance strikes the target space.");
+ F2("stars-counterspell",4000,"The enemy card is cancelled.");
+ F2("stars-stardust",4400,"Gold arrives at your capital.");
+ F2("stars-celestial-alignment",4600,"Then your Event hand is one card larger for good.");
+ [["forge-masterwork-plate","🛡️"],["forge-berserker-greaves","👢"],["forge-war-standard","🚩"],["forge-champion-s-crown","👑"]].forEach(function(a){F2(a[0],3600,"The equipment stays on the group.",function(S){S.at(1800,function(){foMark(S,[1],a[1])})})});
+ F2("forge-tempering",4000,"The keyword icon stays on the group.");
+ F2("forge-salvage",3400,"A card is made for your hand.");
+ F2("forge-commission",3500,"A new Treasure card is made.");
+ F2("forge-refit",3200,"The equipment moves to the other group.");
+ F2("forge-master-s-order",3800,"You take a Treasure card.");
+ F2("forge-replica",3400,"A copy of the equipment forms.");
+ F2("forge-blunted-blades",3200,"The guardians' dice drop.");
+ F2("forge-corrode",3000,"Rust spreads over the guardians.");
+ F2("forge-delver-s-anvil",3400,"The anvil stays at your capital.",function(S){S.at(2000,function(){emo(S,[0],"⚒️",-16,-14)})});
+ F2("forge-reclaim",3000,"The equipment returns to you.");
+ F2("forge-prospector-s-claim",3600,"The claim stays at your capital.",function(S){S.at(2200,function(){emo(S,[0],"⛏️",16,-14)})});
+})();
+function bloodPic(g,x,y,cid,an){var bx=/^blood-(offering|blood-money)$/.test(cid),bc=/^blood-(boiling-blood|blinding-blood|sacrificial-pact)$/.test(cid);
+if(bx||bc||cid==="blood-blood-gate")explodeFx(x,y,"\uD83D\uDDE1\uFE0F",0);
+if(bc)[cells[1].p,cells[2].p].forEach(function(q,k){for(var i=0;i<5;i++){var c=mfx(g,"circle",{cx:x,cy:y,r:rnd(1.6,2.6),fill:"#b0141c"});c.animate&&c.animate([{transform:"translate(0,0)",opacity:1},{transform:"translate("+((q[0]-x)/2).toFixed(1)+"px,"+((q[1]-y)/2-18).toFixed(1)+"px)",opacity:1,offset:.5},{transform:"translate("+(q[0]-x).toFixed(1)+"px,"+(q[1]-y).toFixed(1)+"px)",opacity:1,offset:.95},{opacity:0}],{duration:520,delay:380+i*40,easing:"ease-in",fill:"both"})}var sp=mfx(g,"path",{d:blobPath(q[0],q[1],9),fill:"#8b0000","fill-opacity":.75});sp.animate&&sp.animate([{transform:"scale(.2)",opacity:0},{transform:"scale(.2)",opacity:0,offset:.18},{transform:"scale(1.15)",opacity:1,offset:.24},{transform:"scale(1)",opacity:.8,offset:.8},{opacity:0}],{duration:2800,delay:900,fill:"both"})});
+else if(cid==="blood-blood-gate"){var dl=function(e,kf,o){o.delay=(o.delay||0)+1500;an(e,kf,o)};poolFx(g,x,y,{cid:"x",at:[],sac:[],k:1},an,true);poolFx(g,cells[1].p[0],cells[1].p[1],{cid:"x",at:[],sac:[],k:1},dl,true)}
+else if(!bx)poolFx(g,x,y,{cid:cid,at:[],sac:[],k:1},an,true)}
+function greedPic(fx){var c=fx.cid,L=pfxTop(),me=cells[0].p,o=cells[1].p,o2=cells[2].p;function big(p,sc){var g=el("g",{transform:"translate("+p[0]+" "+p[1]+") scale("+sc+") translate("+-p[0]+" "+-p[1]+")"},L);return g}
+if(c==="greed-inflation"||c==="greed-market-crash")graphFx(big(me,1.6),me[0],me[1],0,c==="greed-inflation");else if(c==="greed-interest")graphFx(big(me,1.6),me[0],me[1],0,true,"#2ecc71");else if(c==="greed-bulk-order")crateFx(L,me[0],me[1],0);else if(c==="greed-shared-wealth"){coinFlight(L,me,o,3,0);coinFlight(L,o,me,6,1500)}else if(c==="greed-hostile-takeover"||c==="greed-mercenary"||c==="greed-bribe")shakeAbove(L,o[0],o[1],0);else if(c==="greed-plunder"||c==="greed-trade-embargo"||c==="greed-tribute"||c==="greed-embezzlement")coinFlight(L,o,me,6,0);else if(c==="greed-treasure-broker"){coinFlight(L,me,o,10,0);chestFlight(L,o,me,1200)}else if(c==="greed-land-swap"){shakeAbove(L,o[0],o[1],0);shakeAbove(L,o2[0],o2[1],150)}}
+function plaguePic(fx){var c=fx.cid,L=pfxTop(),me=cells[0].p,o=cells[1].p,o2=cells[2].p;
+if(c==="undead-enfeeble"||c==="undead-reanimate")[o,o2].forEach(function(p,i){setTimeout(function(){zombieHands(L,p[0],p[1]+4)},i*160)});else if(c==="undead-zombie-horde")[me,o,o2].forEach(function(p){zombieHands(L,p[0],p[1])});else if(c==="undead-wither"){coinDust(L,o[0],o[1]-6,0);coinDust(L,o2[0],o2[1]-6,180)}else if(c==="undead-silence"||c==="undead-blight")fliesFx(L,o[0],o[1],2600,0,14,16);else if(c==="undead-poisoned-wells"){fliesFx(L,o[0],o[1],2600,0,12,15);fliesFx(L,o2[0],o2[1],2600,120,12,15)}else if(c==="undead-pandemic")[me,o,o2].forEach(function(p,i){fliesFx(L,p[0],p[1],2600,i*110,11,15)});else if(c==="undead-decay"||c==="undead-restoring-decay")fliesFx(L,me[0],me[1],3000,0,18,22);else if(c==="undead-touch-of-death")skullBite(L,o[0],o[1],0,1);else if(c==="undead-famine")cropsWither(L,me[0],me[1]-4,0,1.5,1.1);else if(c==="undead-noxious-gas")gasCloud(L,o[0],o[1],1);else if(c==="undead-cannibalise")[0,1,2,3,4].forEach(function(j){skullBite(L,me[0]+(j-2)*15,me[1]-24,j*360+300,.6)})}
+function fatePic(fx){var c=fx.cid,p=cells[1].p,L=pfxTop();if(c==="fate-omen"||c==="fate-scry")eyeFx(L,p[0],p[1]-26,0,"#f2f2f2");else if(c==="fate-reroll")rerollFx(L,[p[0],p[1]],.5);else{if(c==="fate-rewind"||c==="fate-recall"||c==="fate-unravel")glitchMap();glitchBurst(L,p[0],p[1],0);if(c==="fate-fated-ground")for(var i=0;i<6;i++)flipNum(L,p[0]+rnd(-18,18),p[1]+rnd(-10,10),i*90)}}
+function ilIconAt(){return "⚔️"}
+var CURSTAGE=null;
+/* the full-map pieces of the game need a map: the stage stands in for it (class mapwrap, its svg gets the id map for the moment) */
+(function(){var o=ilSmokeScreen;ilSmokeScreen=function(){var st=CURSTAGE;if(!st)return;var sv=st.querySelector("svg");st.classList.add("mapwrap");sv.id="map";try{o()}finally{sv.removeAttribute("id");st.classList.remove("mapwrap")}}})();
+function glitchMap(){var st=CURSTAGE;if(!st)return;var sv=st.querySelector("svg");sv.classList.remove("glitch");void sv.getBoundingClientRect();sv.classList.add("glitch");var ov=document.createElement("div");ov.className="glitchov";st.appendChild(ov);setTimeout(function(){sv.classList.remove("glitch");ov.remove()},750)}
+(function(){
+ function F2(id,dur,note,fn){FULL[id]={dur:dur,note:note,run:fn||function(S){}}}
+ var IL=[["stunt-double","One unit is hidden and a copy takes its place."],["doppelgangers","The copies stay as look-alikes only you can tell."],["glamor","Your next 5 units can be disguised."],["parlour-game","Rock, paper, scissors decides the gold."],["sleight-of-hand","Your next 5 units are hidden behind copies."],["pick-a-card","Their hand is revealed and you pick a card."],["mind-reader","A secret number is guessed."],["levitation","The group flies this turn."],["banish","The group vanishes until next turn."],["misdirection","Half the group's units roll this round."],["masquerade","The unit turns into another type this turn."],["polymorph","The enemy unit becomes a Foot Soldier."],["smoke-and-mirrors","Every unit looks like a random type this turn."],["hall-of-mirrors","Copies appear on the adjacent spaces."]];
+ F2("blood-fresh-meat",4400,"Lasting: a free Foot Soldier appears at each of your castles at the start of every Draw phase.");
+ F2("momentum-bullet-time",4000,"The trap stays hidden until it triggers.");
+ IL.forEach(function(a){F2("illusion-"+a[0],a[0]==="smoke-and-mirrors"?4600:3600,a[1])});
+ var FT=[["omen","You pick a card from the top 5."],["reroll","Your hand is discarded and redrawn."],["scry","They reveal their Event cards."],["favoured","Missed attacks are rerolled."],["unlucky","The enemy group rerolls its hits."],["dimension-hop","Both sides reroll a round."],["reversal-of-fortune","Hidden units are revealed to you."],["future-sight","You choose from the top 3 each draw."],["fated-ground","The space cannot be captured."],["recall","The group goes back to your capital."],["rewind","Your moves are undone."],["expedite-profit","Gold arrives early."],["rewrite","The next roll lands high or low."],["unravel","The group returns to where it started."],["counterspell","The Event card is cancelled."]];
+ FT.forEach(function(a){F2("fate-"+a[0],a[0]==="rewind"?4400:3400,a[1]+" (token glitches on the map are only seen in the game.)")});
+})();
+function cellSilence(cell){}
+function play(cell){
+  (cell._tm||[]).forEach(clearTimeout);cell._tm=[];
+  var svg=cell._svg;CURSTAGE=svg.parentNode;while(svg.firstChild)svg.removeChild(svg.firstChild);
+  var c=cell._card,t=cell._t,x=110,y=85,m=el("g",{},svg),g=el("g",{},svg);
+  cells[0].p=[x,y];
+  var an=function(e,kf,o){o.fill="both";o.delay=(o.delay||0);if(e.animate)e.animate(kf,o)};
+  var S={m:m,t:t,an:an,at:function(ms,fn){cell._tm.push(setTimeout(fn,ms))}};
+  cellSilence(cell);
+  var fx={at:[0,1,2],cid:c.id,k:1};
+  FXT={t:t};
+  try{
+    if(cell._stage===4)fxAwaken(g,an);else if(cell._stage)fxAscStage(g,x,y,cell._stage,an);else if(c.id==="spark-blaze-of-glory")fxIgnite(g,x,y,an,0);else if(/^blood-/.test(c.id)){bloodPenta(g,x,y+14,38,0,3400,1);cell._tm.push(setTimeout(function(){CURL=g;fxRing(g,x,y,6,46,an,0,"#9b111e",3,900);bloodPic(g,x,y,c.id,an);fxbExtras(g,[x,y],t)},BPDL))}else if(/^greed-/.test(c.id)){CURL=g;fxRing(g,x,y,6,46,an,0,"#f1c40f",3,900);fxCoins(g,x,y,6,an,0);fxgExtras(g,[x,y],t);fxgPic(g,[x,y],c.id,t);greedPic(fx)}else if(/^undead-/.test(c.id)){CURL=g;fxRing(g,x,y,6,46,an,0,"#7dcea0",3,900);fxWisps(g,x,y,5,an,0,14,26,["#7dcea0","#8e44ad","#5b8a3a"]);fxuExtras(g,[x,y],t);fxuPic(g,[x,y],c.id,t);plaguePic(fx)}else if(/^fate-/.test(c.id)){CURL=g;mfsSpecial({cid:c.id,k:1,at:[1],q:{bbat:1},x:{}})}else if(/^illusion-/.test(c.id)){CURL=g;illusionSpecial({cid:c.id,k:1,at:[1,2],q:{},x:{sp:[1,2],q:1}})}else if(/^(stars|forge)-/.test(c.id)){CURL=g;var spf=c.id.indexOf('stars-')===0?starSpecial:forgeSpecial;spf({cid:c.id,k:1,at:[1,2],q:{s_hit:1,s_grp:1,s_to:2,s_bh:1,s_wz:0,s_lt:2,s_w1:1,s_w2:2,s_c1:0,s_c2:1,s_c3:2,pl:1,fo_grp:1,fo_dun:1,vic:null},x:{h:t===3?4:t===2?2:1,spl:[2],fr:1,to:2,kw:'flying',n:3,ic:'⚒️'}})}else if(typeof STP!=='undefined'&&STP[c.id]){CURL=g;STP[c.id](g,{cid:c.id,k:1,at:[0,1,2],q:{st_own:0,st_cas:0,st_grp:0,sl_wt:0,sl_dom:0,sl_sea:'x',vic:null},x:{at:[0,1,2],src:[1,2],paths:[[0,1,2]]}},t,'#e67e22')}else{CURL=svg;FXKIT[c.id](g,x,y,an,fx,0);fxTierExtras(g,x,y,an,t,c.id,fx,0)}
+    var f=cell._stage?null:FULL[c.id];if(/^blood-/.test(c.id)){var at0=S.at;S.at=function(ms,fn){at0(ms+BPDL,fn)}}if(f)f.run(S);
+  }catch(e){console.log(c.id,e)}
+  FXT=null;
+  var dur=cell._stage?(cell._stage===4?8600:3400):(FULL[c.id]||{dur:4000}).dur;if(/^blood-/.test(c.id))dur+=BPDL;
+  if(HEAR===cell&&SNDST.on){
+    sndCardPlay(cell._stage?c.id+'#'+cell._stage:c.id,t,{n:[2,6,12][t-1]});
+    if(c.id==='spark-blaze-of-glory')cell._tm.push(setTimeout(function(){sndCardPlay('spark-blaze-of-glory#boom',t,{})},5200));
+  }
+  var mm=(typeof MEAS!=='undefined')&&MEAS[c.id+'|'+cell._t+'|'+(cell._stage||0)];if(mm&&mm>dur)dur=mm;
+  if(!window.__NOLOOP)cell._tm.push(setTimeout(function(){play(cell)},dur+1200));
+}
+
+function sampleCard(dk,st){
+  var S=SAMPLE[dk],c=document.createElement('div');c.className='hcard';c.dataset.deck=dk;c.style.setProperty('--dc',S.color);
+  var b=document.createElement('b');b.textContent=S.name;c.appendChild(b);
+  var h=document.createElement('span');h.className='hph';h.textContent=S.phase+' phase · '+S.deck;c.appendChild(h);
+  var t=document.createElement('span');t.className='ht';t.textContent=S.text.length>105?S.text.slice(0,102)+'...':S.text;c.appendChild(t);
+  var r=document.createElement('div');r.className='hb';['Play','Discard'].forEach(function(x){var q=document.createElement('button');q.textContent=x;r.appendChild(q)});c.appendChild(r);
+  st.appendChild(c);
+  var proto=Object.getPrototypeOf(c).getBoundingClientRect;
+  c.getBoundingClientRect=function(){var a=proto.call(c),o=st.getBoundingClientRect();return {left:a.left-o.left,top:a.top-o.top,width:a.width,height:a.height,right:a.right-o.left,bottom:a.bottom-o.top,x:a.left-o.left,y:a.top-o.top}};
+  return c;
+}
+function dclip(box){
+  if(!box.isConnected)return;
+  (box._tm||[]).forEach(clearTimeout);box._tm=[];
+  var st=box.querySelector('.dstage');st.innerHTML='';var fxr=document.createElement('div');fxr.className='dfxroot';st.appendChild(fxr);
+  var dk=box._dk,kind=box._kind,card=sampleCard(dk,st),dur;DCUR={fxr:fxr};
+  var snd=function(){if(HEAR===box&&SNDST.on)sndDeckPlay(dk,kind)};
+  try{
+    if(kind==='draw'){drawCardAnim(card,dk,0,0,true);snd();dur=DRAWDUR[dk]+900}
+    else{box._tm.push(setTimeout(function(){try{DCUR={fxr:fxr};var sn=dcSnap(card);card.style.visibility='hidden';dcPlay(sn);snd()}catch(e){console.log('discard',dk,e)}},600));dur=2800}
+  }catch(e){console.log(kind,dk,e)}
+  box._tm.push(setTimeout(function(){dclip(box)},dur+1200));
+}
+function deckClips(deck,L){
+  var d=document.createElement('div');d.className='card';d.innerHTML="<h2>Draw and discard</h2><div class='ph'>When a card of this deck arrives in the hand and when it is discarded</div><p>The game's own animation code, run on a sample card.</p><div class='row'></div>";
+  [['draw','Draw','A short rising sound as the card arrives.'],['disc','Discard','A short falling sound as the card leaves.']].forEach(function(a){
+    var cell=document.createElement('div');cell.className='cell';cell.style.maxWidth='320px';
+    cell.innerHTML="<b></b><div class='dstage'></div><div class='dbtns'><button class='rep'>Replay</button><button class='lis'>Listen</button></div><small></small>";
+    cell.querySelector('b').textContent=a[1];cell.querySelector('small').textContent=a[2];cell._dk=deck;cell._kind=a[0];
+    cell.querySelector('.rep').onclick=function(){dclip(cell)};
+    cell.querySelector('.lis').onclick=function(){setSound(true);if(HEAR){HEAR.classList.remove('hear')}HEAR=cell;cell.classList.add('hear');dclip(cell)};
+    d.querySelector('.row').appendChild(cell);
+  });
+  L.appendChild(d);[].forEach.call(d.querySelectorAll('.cell'),dclip);
+}
+function build(deck){
+  var L=document.getElementById("list");L.innerHTML="";if(SAMPLE[deck])deckClips(deck,L);
+  CARDS.filter(function(c){return c.deck===deck}).forEach(function(c){
+    var d=document.createElement("div");d.className="card";
+    d.innerHTML="<h2></h2><div class='ph'></div><p></p><div class='row'></div>";
+    d.querySelector("h2").textContent=c.name;d.querySelector(".ph").textContent=c.phase+" phase"+(c.cond?" · plays "+c.cond:"");d.querySelector("p").textContent=c.text;
+    c.plays.forEach(function(t){
+      var cell=document.createElement("div");cell.className="cell";
+      cell.innerHTML="<b></b><div class='stage'><svg viewBox='0 0 220 170'></svg><button>Replay</button><button class='lis'>Listen</button></div>";
+      cell.querySelector("b").innerHTML=TN[t]+(c.plays.length>1?" <i>"+(/wildfire|fumes|scorched|firestorm|whispering|shroud/.test(c.id)?["1-2 spaces","3-4 spaces","5+ spaces"][t-1]:/fireball|backflash|smouldering|tsunami|deep-ones|drowned|smoke-trail|locust|vines/.test(c.id)?["1-4 spaces","5-9 spaces","10+ spaces"][t-1]:/backstab|assassinate/.test(c.id)?["when cast","when it strikes"][t-1]:"")+"</i>":"");
+      var st=cell.querySelector("svg");cell._svg=st;if(c.id==="spark-blaze-of-glory"){st.setAttribute("viewBox","-130 -90 480 350");cell.style.maxWidth="560px";cell.style.flexBasis="460px"}cell._card=c;cell._t=t;
+      var ovr=MEAS[c.id+'|'+t+'|0|o'];if(ovr&&c.id!=="spark-blaze-of-glory"){var pd=Math.min(Math.round(ovr)+10,300);st.setAttribute("viewBox",(-pd)+" "+(-pd)+" "+(220+2*pd)+" "+(170+2*pd))}
+      cell.querySelector("button").onclick=function(){play(cell)};
+      cell.querySelector(".lis").onclick=function(){setSound(true);if(HEAR){HEAR.classList.remove('hear');cellSilence(HEAR)}HEAR=cell;cell.classList.add('hear');play(cell)};
+      d.querySelector(".row").appendChild(cell);
+      var nt=document.createElement('small');nt.textContent=(FULL[c.id]||{}).note||'';cell.appendChild(nt);
+      play(cell);
+    });
+    if(c.id==='sleet-abyssal-ascension'){[[2,2,'Evolves into the Abyssal Vessel'],[3,3,'Evolves into the Incomplete Manifestation'],[4,3,'The Faceless One awakens (every player sees it, even through fog)']].forEach(function(a){
+      var cell=document.createElement('div');cell.className='cell';cell.innerHTML="<b></b><div class='stage'><svg viewBox='0 0 220 170'></svg><button>Replay</button><button class='lis'>Listen</button></div>";
+      cell.querySelector('b').innerHTML=TN[a[1]]+" <i>"+a[2]+"</i>";cell._svg=cell.querySelector('svg');cell._card=c;cell._t=a[1];cell._stage=a[0];var ov2=MEAS[c.id+'|'+a[1]+'|'+a[0]+'|o'];if(ov2){var pd2=Math.min(Math.round(ov2)+10,300);cell._svg.setAttribute('viewBox',(-pd2)+' '+(-pd2)+' '+(220+2*pd2)+' '+(170+2*pd2))}
+      cell.querySelector('button').onclick=function(){play(cell)};
+      cell.querySelector('.lis').onclick=function(){setSound(true);if(HEAR){HEAR.classList.remove('hear');cellSilence(HEAR)}HEAR=cell;cell.classList.add('hear');play(cell)};
+      d.querySelector('.row').appendChild(cell);play(cell)});}
+    L.appendChild(d);
+  });
+}
+function setSound(b){sndSetOn(b);document.getElementById('sndb').textContent='Sound: '+(b?'on':'off');document.getElementById('sndb').className=b?'on':''}
+document.getElementById('sndb').onclick=function(){setSound(!SNDST.on);if(!SNDST.on&&HEAR){HEAR.classList.remove('hear');cellSilence(HEAR);HEAR=null}};
+document.getElementById('vol').oninput=function(){sndSetVol(this.value/100)};
+function gameSounds(){
+  var L=document.getElementById("list");L.innerHTML="";
+  var EV=[["Phase: Draw","phase","Draw"],["Phase: Move","phase","Move"],["Phase: Combat","phase","Combat"],["Phase: Conquest","phase","Conquest"],["Phase: Recruit","phase","Recruit"],["Phase: Income","phase","Income"],["New turn","turn"],
+   ["Gold +1","goldUp",1],["Gold +5","goldUp",5],["Gold +12","goldUp",12],["Gold +30","goldUp",30],["Gold +80","goldUp",80],["Gold spent","goldDown"],
+   ["You lock in","lock"],["You unlock","unlock"],["Another player locks in","otherLock"],["Alliance offer for you","ally"],["Vote to end","vote"],["Game won (the winner)","win"],["Game lost (everyone else, concede, eliminated)","lose"]];
+  var d=document.createElement("div");d.className="card";d.innerHTML="<h2>Turn flow and gold</h2><div class='ph'>Sounds for the rhythm of the game</div><p>You only hear coins for your own gold. The phase tones rise through the turn (Draw lowest, Income highest). Press Listen to hear each one.</p><div class='row'></div>";
+  EV.forEach(function(e){var c=document.createElement("div");c.className="cell";c.innerHTML="<b></b><div class='stage' style='height:auto;padding:10px'><button class='lis'>Listen</button></div>";c.querySelector("b").textContent=e[0];
+   c.querySelector("button").onclick=function(){if(!SNDST.on)setSound(true);SNDST.voice={};SNDUI[e[1]](e[2])};d.querySelector(".row").appendChild(c)});
+  L.appendChild(d);
+  var BE=[["Arena opens (war drum)","open"],["Dice: 2 dice","dice",2,20,750,1],["Dice: 6 dice","dice",6,8,750,3],["Dice: 12 dice","dice",12,6,750,5],
+   ["Blade (Foot Soldier, Fighter)","attack","blade",1,400,false],["Blade, heavy hit","attack","blade",2,400,false],["Magic (Wizard)","attack","magic",1,450,false],["Siege and walls","attack","siege",1,500,false],
+   ["Beast (Monster, Warwolf)","attack","beast",1,400,false],["Dragon","attack","dragon",1,700,false],["Storm Elemental","attack","storm",1,500,false],["Ship (Warship)","attack","ship",1,500,false],["Airship","attack","air",1,600,false],
+   ["Elite blade (Gladiator)","attack","blade",2,400,true],["Plain hit (no animation)","attack","plain",1,200,false],["Unit dies","die",false],["Castle or big unit dies","die",true],
+   ["Retreat roll, you escape","retreatRoll",800],["You escape: footsteps and horn","retreatWin"],["You are caught","retreatFail"],["Round menu (horn call)","menu"],
+   ["Castle captured: new owner","castle","new",1400],["Castle captured: old owner","castle","old",1400],["Castle captured: bystander","castle","other",1400],["Dungeon cleared","dungeon"],["Summary: you won","summary",true],["Summary: you lost","summary",false]];
+  var d2=document.createElement("div");d2.className="card";d2.innerHTML="<h2>Battles and dice</h2><div class='ph'>Sounds for fighting</div><p>Gritty medieval: leather, steel and wooden thuds. Attacks come in about 8 families; elites add a heavier thud. Press Listen to hear each one.</p><div class='row'></div>";
+  BE.forEach(function(e){var c=document.createElement("div");c.className="cell";c.innerHTML="<b></b><div class='stage' style='height:auto;padding:10px'><button class='lis'>Listen</button></div>";c.querySelector("b").textContent=e[0];
+   c.querySelector("button").onclick=function(){if(!SNDST.on)setSound(true);SNDST.voice={};SNDBT[e[1]].apply(null,e.slice(2))};d2.querySelector(".row").appendChild(c)});
+  L.appendChild(d2);
+  var ME=[["Recruit: blade","recruit","blade",false],["Recruit: magic","recruit","magic",false],["Recruit: siege and walls","recruit","siege",false],["Recruit: beast","recruit","beast",false],["Recruit: Dragon","recruit","dragon",false],["Recruit: storm","recruit","storm",false],["Recruit: ship","recruit","ship",false],["Recruit: Airship","recruit","air",true],["Recruit: an elite (Gladiator)","recruit","blade",true],
+   ["Moving on foot","glide","foot"],["Moving on horseback","glide","horse"],["A ship sails","glide","ship"],["Flying units move","glide","fly"],["Teleport","teleport"],["Boarding or leaving a ship","board"],["A move is refused","bad"],["Selecting a stack","select"],["Dropping units on a space","drop",false],["Dropping units to attack","drop",true],["A space changes owner","flag"]];
+  var d3=document.createElement("div");d3.className="card";d3.innerHTML="<h2>Moves and units</h2><div class='ph'>Sounds for moving and recruiting</div><p>The recruit sounds go with the pictures on the Recruit tab. Press Listen to hear each one.</p><div class='row'></div>";
+  ME.forEach(function(e){var c=document.createElement("div");c.className="cell";c.innerHTML="<b></b><div class='stage' style='height:auto;padding:10px'><button class='lis'>Listen</button></div>";c.querySelector("b").textContent=e[0];
+   c.querySelector("button").onclick=function(){if(!SNDST.on)setSound(true);SNDST.voice={};SNDMV[e[1]].apply(null,e.slice(2))};d3.querySelector(".row").appendChild(c)});
+  L.appendChild(d3);
+  var UE=[["A button click","click"],["A popup, the Codex or the Menu list opens","open"],["It closes","close"],["A tab changes","tab"],["A player joins the lobby","join"],["A player leaves the lobby","leave"],["A refused action","error"],["A card asks you to pick a space","pick"]];
+  var d4=document.createElement("div");d4.className="card";d4.innerHTML="<h2>Menus and UI</h2><div class='ph'>Quiet sounds for buttons, popups, tabs, the lobby and refusals</div><p>Press Listen to hear each one.</p><div class='row'></div>";
+  UE.forEach(function(e){var c=document.createElement("div");c.className="cell";c.innerHTML="<b></b><div class='stage' style='height:auto;padding:10px'><button class='lis'>Listen</button></div>";c.querySelector("b").textContent=e[0];
+   c.querySelector("button").onclick=function(){if(!SNDST.on)setSound(true);SNDST.voice={};SNDUIM[e[1]]()};d4.querySelector(".row").appendChild(c)});
+  L.appendChild(d4);
+}
+var RCTIMER=null;
+function recruitTab(){
+  var L=document.getElementById("list");L.innerHTML="";clearInterval(RCTIMER);
+  var d=document.createElement("div");d.className="card";d.innerHTML="<h2>Recruit animations</h2><div class='ph'>When a unit is bought, on the map at its space</div><p>Each unit type has its own picture. Elites add a gold ring. Press Listen to hear the recruit sound with it.</p><div class='row'></div>";
+  var ids=Object.keys(RCP),cells=[];
+  ids.forEach(function(id){var c=document.createElement("div");c.className="cell";c.innerHTML="<b></b><div class='stage'><svg viewBox='50 40 120 100'></svg><button>Replay</button><button class='lis'>Listen</button></div>";
+   c.querySelector("b").textContent=id.replace(/^ab/,"ab-")+(RCELITE[id]?" (elite)":"");var st=c.querySelector("svg");
+   var run=function(snd){st.innerHTML="";CURL=el("g",{},st);rcPlay(id,1,110,100);if(snd&&SNDST.on)SNDMV.recruit(sndFamily(id),!!RCELITE[id])};
+   c._run=run;c.querySelector("button").onclick=function(){run(false)};
+   c.querySelector(".lis").onclick=function(){setSound(true);SNDST.voice={};run(true)};
+   d.querySelector(".row").appendChild(c);cells.push(c);run(false)});
+  RCTIMER=setInterval(function(){cells.forEach(function(c){c._run(false)})},3400);
+  L.appendChild(d);
+}
+var T=document.getElementById("tabs");
+DECKS.forEach(function(d,i){var b=document.createElement("button");b.textContent=d.name;b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";clearInterval(RCTIMER);build(d.id)};T.appendChild(b);if(!i)b.click()});
+(function(){var b=document.createElement("button");b.textContent="Game sounds";b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";clearInterval(RCTIMER);gameSounds()};T.appendChild(b)})();
+(function(){var b=document.createElement("button");b.textContent="Recruit";b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";recruitTab()};T.appendChild(b)})();
+</script></body></html>

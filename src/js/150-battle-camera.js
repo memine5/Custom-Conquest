@@ -1424,7 +1424,7 @@ function hpNow(at) {
     e.c = (e.c || 0) + 1;
     e.pm = Math.max(e.pm || 0, pm1);
     /* Touch of Death: max HP cut to 1; the label shows current / normal HP with a broken heart */
-    if (u.tod && !u.dice && d0) {
+    if (hasSt(u,"Frail") && !u.dice && d0) {
       e.tod = true;
       e.nm = Math.max(e.nm || 0, d0.hp);
     }
@@ -1562,7 +1562,7 @@ function drawTokens() {
     if (u.dead || (!u.ghost && hidU(u))) return;
     if (!u.ghost && cargoBoxed(u)) return;
     if (!u.ghost && rtHeld(u)) return;
-    var bz = !u.ghost && u.bog === G.turn ? 1 : 0,
+    var bz = !u.ghost && hasSt(u,"Primed") ? 1 : 0,
       a = (by[u.at] = by[u.at] || {}),
       hz = !u.ghost && autoHid(u) ? 1 : 0,
       k = u.owner + "|" + u.def + (bz ? "|bz" : "") + (hz ? "|hd" : ""),
@@ -1872,7 +1872,7 @@ var CTX = null,
 });
 var SILKEEP = { flying: 1, seaborne: 1, transportation: 1 };
 function kw(u, k) {
-  var h = (hasKw(def(u.def), k) || u.gk === k || tGrant(u, k)) && !(u.sil && !SILKEEP[k]);
+  var h = (hasKw(def(u.def), k) || u.gk === k || tGrant(u, k)) && !(hasSt(u,"Silenced") && !SILKEEP[k]);
   if (h && k === "rampage" && u.def === "monster" && tHas(u.owner, "norampage")) h = false;
   if (h && k === "flying" && u.def === "dragon" && tHas(u.owner, "noflyd")) h = false;
   if (!h || !CTX || EXEMPT[k]) return h;
@@ -1928,7 +1928,7 @@ function pres(b) {
     if (u.dead || u.cd) return false;
     if (b.remote && b.remote[u.id] !== undefined) return true;
     if (u.at !== b.at) return false;
-    if (u.brb === G.turn) return false;
+    if (hasSt(u,"Bribed")) return false;
     if (u.on && !kw(u, "sure footed")) return false;
     return true;
   });
@@ -1955,7 +1955,7 @@ function strandFix() {
   G.units.forEach(function (u) {
     if (u.dead || u.on || u.owner === 9 || u.dice) return;
     var c = cells[u.at];
-    if (!c || !c.sea || kw(u, "flying") || isSeaU(u) || walkSea(u.at, u.owner)) return;
+    if (!c || !c.sea || kw(u, "flying") || kw(u, "amphibious") || isSeaU(u) || walkSea(u.at, u.owner)) return;
     var t = G.units.filter(function (x) {
       return !x.dead && x !== u && x.owner === u.owner && x.at === u.at && capOf(def(x.def)) > 0 && freeCap(x) > 0;
     })[0];
@@ -2019,7 +2019,7 @@ function nullAtk(u, b) {
 }
 function karc(u, b) {
   if (footNeg(u, b)) return false;
-  return !!(b.flk && b.flk[u.id]) || u.flkT === G.turn || kw(u, "arcane sight") || nullAtk(u, b) || (kw(u, "battlement") && defCastle(u, b));
+  return !!(b.flk && b.flk[u.id]) || hasSt(u,"Granted: Arcane sight") || kw(u, "arcane sight") || nullAtk(u, b) || (kw(u, "battlement") && defCastle(u, b));
 }
 function lvlB(u, b) {
   return (kw(u, "battlement") && defCastle(u, b)) || (kw(u, "immovable object") && !b.att[u.owner]) ? 3 : lvlOf(u);
@@ -2139,7 +2139,7 @@ function fstrike(u, b) {
     (kw(u, "stampede") && b.round === 0) ||
     fortress(b, u.owner) ||
     bastion(b, u.owner) ||
-    u.preT === G.turn ||
+    hasSt(u,"Granted: First strike") ||
     !!(b.pre && b.pre[u.id])
   );
 }
@@ -2152,6 +2152,7 @@ function rollSet(b, us) {
   us.forEach(function (u) {
     if (u.dice) {
       u.dice.forEach(function (f) {
+        f = madTier(b, u, f);
         var r = rw(u, f),
           v = r + (kw(u, "training") ? 1 : 0);
         out.push({ u: u, r: r, v: v, hit: v >= RULES.hit, o: u.owner, fc: f });
@@ -2165,7 +2166,12 @@ function rollSet(b, us) {
       f = m ? +m[2] : 6,
       i;
     if (u.el === "evo" && u.def === "archmage") n = 4;
-    if (u.el === "enc" && u.def === "archmage" && b.ss) n = 1;
+    if (b.ss) {
+      /* every Storm surge rolls one d8 per surging unit, unless a card says otherwise */
+      n = 1;
+      f = 8;
+    }
+    f = madTier(b, u, f);
     if (kw(u, "rampage") && b.att[u.owner] && b.round === 0) n++;
     if (kw(u, "stampede") && b.round === 0) n += 2;
     if (pen[u.owner] === undefined) pen[u.owner] = maelPen(b, u.owner) ? 1 : 0;
@@ -2174,14 +2180,14 @@ function rollSet(b, us) {
         (tactics(b, u) ? 1 : 0) -
         pen[u.owner] +
         cardMod(b, u.owner),
-      mi = u.mias ? 1 : 0;
+      mi = hasSt(u, "Blinded") ? 1 : 0;
     function push(faces) {
       var bb = bn - mi;
       if (mi) {
         mi = 0;
-        u.mias = 0;
+        clrSt(u, "Blinded");
       }
-      var wr = !!u.rw,
+      var wr = !!rwGet(u),
         r = rw(u, faces),
         v = r + bb;
       if (b.fav && b.fav[u.owner] && v < RULES.hit) {
@@ -2211,9 +2217,9 @@ function rollSet(b, us) {
     }
   });
   us.forEach(function (u) {
-    if (u.rwn) {
-      u.rw = null;
-      delete u.rwn;
+    if (rwGet(u)) {
+      clrSt(u, "Favoured");
+      clrSt(u, "Jinxed");
     }
   });
   CTX = oc;
@@ -2245,6 +2251,17 @@ function okT(b, src, only, l1, v) {
       !(v !== undefined && (kw(u, "grit") || foPlate(u) || wardedSpace(u)) && v < 7)
     );
   });
+  /* Absorb: in a real battle, hits against a side's units in this space go to its Fortification first */
+  if (en.length && (G.battles || []).indexOf(b) >= 0) {
+    var ab = {};
+    en.forEach(function (u) {
+      if (u.def === "fort" && kw(u, "absorb")) ab[u.owner] = 1;
+    });
+    if (Object.keys(ab).length)
+      en = en.filter(function (u) {
+        return !ab[u.owner] || (u.def === "fort" && kw(u, "absorb"));
+      });
+  }
   if (!en.length) return [];
   var mn = Math.min.apply(
       null,
@@ -2253,8 +2270,10 @@ function okT(b, src, only, l1, v) {
       }),
     ),
     mx = kw(src, "eldritch blast") ? 99 : mn + (karc(src, b) ? 1 : 0),
+    cap = !l1 && kw(src, "capsize"),
     ok = en.filter(function (u) {
-      return lvlB(u, b) <= mx;
+      /* Capsize can always target Transporters, whatever their level */
+      return lvlB(u, b) <= mx || (cap && !u.dice && kw(u, "transportation"));
     });
   if (l1) {
     ok = ok.filter(function (u) {
@@ -2266,6 +2285,13 @@ function okT(b, src, only, l1, v) {
 function pick1(b, src, only, l1, v) {
   var ok = okT(b, src, only, l1, v);
   if (!ok || !ok.length) return null;
+  /* Capsize goes for a Transporter first when nobody picks */
+  if (!l1 && kw(src, "capsize")) {
+    var trn = ok.filter(function (u) {
+      return !u.dice && kw(u, "transportation");
+    });
+    if (trn.length) return trn[Math.floor(Math.random() * trn.length)];
+  }
   /* Arcane sight can hit the lowest level or one above it: when nobody picks (auto-resolve, cards), any eligible unit can be hit */
   if (!l1 && karc(src, b) && ok.length > 1 && !ok[0].dice) return ok[Math.floor(Math.random() * ok.length)];
   ok.sort(function (a, c) {
@@ -2381,7 +2407,7 @@ function applyHits(b, rolls, only) {
       var t = pick1(b, x.u, only, false, x.v);
       if (!t) return;
       if (x.v < RULES.hit + 1 && b.evade && b.evade[t.owner]) continue;
-      dealHit(x, t, res, Math.max(base, kw(x.u, "capsize") && kw(t, "transportation") ? 2 : 1));
+      dealHit(x, t, res, base);
       if (kw(x.u, "draconic breath") && !t.dice && lvlB(t, b) === 1) {
         var t2 = pick1(b, x.u, only, true, x.v);
         if (t2 && t2 !== t) dealHit(x, t2, res, 1);
@@ -2490,7 +2516,7 @@ function settle(b) {
       }
       if (u.at === b.at) delete u.wait;
       if (u.summoned && u.at === b.at) u.dead = true;
-      if (win && b.att[win] && u.owner === win && u.at === b.at && !u.dead && (kw(u, "run amok") || u.amokT === G.turn))
+      if (win && b.att[win] && u.owner === win && u.at === b.at && !u.dead && (kw(u, "run amok") || hasSt(u,"Granted: Run amok")))
         u.amok = true;
     });
     purge();
@@ -2742,7 +2768,7 @@ function qRun(b) {
       res = Q.res,
       only = Q.only;
     var nh0 = CTX && CTX.hx ? CTX.hx.length : 0;
-    dealHit(x, t, res, Math.max(base, kw(x.u, "capsize") && kw(t, "transportation") ? 2 : 1));
+    dealHit(x, t, res, base);
     /* a hit whose target a player chose is marked, so the arena never merges it with the automatic ones */
     if (Q.pk1 && CTX && CTX.hx && CTX.hx.length > nh0) CTX.hx[nh0].pk = 1;
     Q.pk1 = false;
@@ -3119,7 +3145,7 @@ function reinfOptions(b, o) {
     (out[u.at] = out[u.at] || []).push(e);
   }
   G.units.forEach(function (u) {
-    if (u.owner !== o || u.at === b.at || u.on || u.dead || u.cd || busy[u.at] || u.brb === G.turn) return;
+    if (u.owner !== o || u.at === b.at || u.on || u.dead || u.cd || busy[u.at] || hasSt(u,"Bribed")) return;
     if (b.pend && b.pend[u.id]) return;
     if ((b.remote && b.remote[u.id] !== undefined) || (b.assist && b.assist[u.id] !== undefined)) return;
     var d = def(u.def);

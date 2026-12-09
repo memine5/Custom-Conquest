@@ -79,7 +79,7 @@ clr();C[nb[0]].owner=1;{const reg=C[nb[0]].reg;play('spark-scorched-earth',{sp_r
  ok(G().units.filter(u=>u.def==='foot'&&u.owner===1).length-before===want.length,'exactly one each');
  ok((G().battles||[]).some(b=>b.at===en&&b.att&&b.att[1]),'the soldier on the enemy space starts a battle there as an attacker');
  const sl=SP.LIB.cards.filter(c=>c.deck==='sleet');ok(sl.length===15&&sl.reduce((a,c)=>a+(c.amount||1),0)===20,'Sleet is 15 unique / 20 cards ('+sl.length+')');
- ok((sl.find(c=>c.id==='sleet-abyssal-aid')||{}).amount===1,'one Abyssal Aid copy left');}
+}
 // ---- Shadow Walk: units inside your smoke have Flying
 clr();{const n=nb[0];C[n].owner=1;P({a:'sbspawn',def:'foot',o:1,n:1,at:n,as:1});const u=G().units.filter(x=>x.at===n&&x.owner===1&&x.def==='foot')[0];
  ok(!w.RealmDebug().kw||true,'ok');G().fx.smoke={};G().fx.smoke[n]={o:1,ow:1,rv:{}};play('smoke-shadow-walk');
@@ -91,7 +91,7 @@ clr();{const n=nb[0];C[n].owner=1;P({a:'sbspawn',def:'foot',o:1,n:1,at:n,as:1});
  const bt=w2.document.querySelectorAll('#l-seats .sc .dkbtn');ok(bt.length===8,'every seat card has a deck button ('+bt.length+')');
  ok(w2.document.querySelectorAll('#l-seats .dktiles').length===0,'the always-open deck tiles are gone');
  bt[0].click();const menu=w2.document.getElementById('dkpick');ok(menu&&!menu.hidden&&menu.querySelectorAll('.dkpo').length>=10,'clicking opens the deck menu');
- const opt=[...menu.querySelectorAll('.dkpo')].find(b=>/Sleet/.test(b.textContent));opt.click();await new Promise(r=>setTimeout(r,100));
- ok(menu.hidden&&/Sleet/.test(bt[0].textContent),'picking a deck closes the menu and shows it on the seat card ('+bt[0].textContent+')');
+ const opt=[...menu.querySelectorAll('.dkpo')].find(b=>/Salt/.test(b.textContent));opt.click();await new Promise(r=>setTimeout(r,100));
+ ok(menu.hidden&&/Salt/.test(bt[0].textContent),'picking a deck closes the menu and shows it on the seat card ('+bt[0].textContent+')');
  w2.close();}
 ok(errs.length===0,'no errors '+errs.join('|'));console.log('fails',fails);process.exit(fails?1:0)})();

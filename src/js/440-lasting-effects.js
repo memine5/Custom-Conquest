@@ -196,7 +196,7 @@ function persTick(L, L0) {
     });
   });
   groupsWhere(function (u) {
-    return u.amokT === G.turn;
+    return hasSt(u,"Granted: Run amok");
   }).forEach(function (g) {
     W("amok|" + g[0] + "|" + g[1], function () {
       var c = grpCenter(g[0], g[1]);
@@ -227,7 +227,7 @@ function persTick(L, L0) {
     });
   });
   groupsWhere(function (u) {
-    return u.preT === G.turn;
+    return hasSt(u,"Granted: First strike");
   }).forEach(function (g) {
     W("pret|" + g[0] + "|" + g[1], function () {
       var c = grpCenter(g[0], g[1]);
@@ -235,7 +235,7 @@ function persTick(L, L0) {
     });
   });
   groupsWhere(function (u) {
-    return u.flkT === G.turn;
+    return hasSt(u,"Granted: Arcane sight");
   }).forEach(function (g) {
     W("flkt|" + g[0] + "|" + g[1], function () {
       var c = grpCenter(g[0], g[1]);
@@ -300,7 +300,7 @@ function persTick(L, L0) {
   /* plague */
   if (T % 4 === 0)
     groupsWhere(function (u) {
-      return u.enf === G.turn;
+      return hasSt(u,"Slowed");
     }).forEach(function (g) {
       grpToks(g[0], g[1])
         .slice(0, 3)
@@ -312,7 +312,7 @@ function persTick(L, L0) {
   if (T % 4 === 2)
     groupsWhere(function (u) {
       return (
-        u.blt === G.turn ||
+        hasSt(u,"Blighted") ||
         (u.def !== "castle" &&
           (f.wells || []).some(function (w) {
             return w.q === u.owner && u.bt === w.t && G.turn <= w.t + 1;
@@ -393,7 +393,7 @@ function persTick(L, L0) {
   if (T % 4 === 0) {
     var sw = {};
     G.units.forEach(function (u) {
-      if (!u.dead && u.ssT === G.turn && cells[u.at] && !fogged(u.at) && !sw[u.at + "|" + u.owner]) {
+      if (!u.dead && hasSt(u,"Granted: Storm surge") && cells[u.at] && !fogged(u.at) && !sw[u.at + "|" + u.owner]) {
         sw[u.at + "|" + u.owner] = 1;
         var t = tokG && tokG.querySelector('[data-tok="' + u.at + "|" + u.owner + "|" + u.def + '"]');
         var p = t ? tokXY(t) : cells[u.at].p;

@@ -208,6 +208,9 @@ function fxRunes(g, x, y, r, anim, dl, col) {
 }
 function fxEye(g, x, y, sc, anim, dl, col) {
   var eg = mfx(g, "g", { opacity: 0 });
+  /* open and close in place: without this the squash runs towards the top-left of the map and the eye looks like it falls */
+  eg.style.transformBox = "fill-box";
+  eg.style.transformOrigin = "50% 50%";
   mfx(eg, "path", { d: "M" + (x - 18 * sc) + " " + y + "Q" + x + " " + (y - 15 * sc) + " " + (x + 18 * sc) + " " + y + "Q" + x + " " + (y + 15 * sc) + " " + (x - 18 * sc) + " " + y + "Z", fill: "#0a1612", stroke: col || "#8ff0d0", "stroke-width": 1.6 });
   mfx(eg, "ellipse", { cx: x, cy: y, rx: 8 * sc, ry: 8 * sc, fill: col || "#8ff0d0" });
   var pu = mfx(eg, "ellipse", { cx: x, cy: y, rx: 1.8 * sc, ry: 7 * sc, fill: "#05100c" });
@@ -243,9 +246,11 @@ function fxFrost(g, x, y, r, anim, dl) {
   for (var i = 0; i < 9; i++) {
     var a = (i / 9) * 6.2832 + rnd(-0.2, 0.2),
       d = r * rnd(0.2, 1),
-      c = mfx(g, "path", { d: "M0 -9 L3.4 0 L0 9 L-3.4 0 Z", fill: "rgba(200,240,255,.75)", stroke: "#ffffff", "stroke-width": 0.8, opacity: 0, transform: "translate(" + (x + Math.cos(a) * d).toFixed(1) + " " + (y + Math.sin(a) * d).toFixed(1) + ") rotate(" + ((a * 57.3 + 90) | 0) + ")" });
+      /* the group holds the position and angle; the crystal inside grows from its foot */
+      grp = mfx(g, "g", { transform: "translate(" + (x + Math.cos(a) * d).toFixed(1) + " " + (y + Math.sin(a) * d).toFixed(1) + ") rotate(" + ((a * 57.3 + 90) | 0) + ")" }),
+      c = mfx(grp, "path", { d: "M0 -9 L3.4 0 L0 9 L-3.4 0 Z", fill: "rgba(200,240,255,.75)", stroke: "#ffffff", "stroke-width": 0.8, opacity: 0 });
     c.style.transformOrigin = "50% 100%";
-    anim(c, [{ opacity: 0, scale: "0.1" }, { opacity: 1, scale: "1.1", offset: 0.4 }, { opacity: 0.95, scale: "1", offset: 0.8 }, { opacity: 0, scale: "1" }], { duration: 2000, delay: (dl || 0) + i * 80, easing: "ease-out" });
+    anim(c, [{ opacity: 0, transform: "scale(.1)" }, { opacity: 1, transform: "scale(1.1)", offset: 0.4 }, { opacity: 0.95, transform: "scale(1)", offset: 0.8 }, { opacity: 0, transform: "scale(1)" }], { duration: 2000, delay: (dl || 0) + i * 80, easing: "ease-out" });
   }
   var fz = mfx(g, "circle", { cx: x, cy: y, r: r, fill: "rgba(190,235,250,.3)", stroke: "#d8f6ff", "stroke-width": 2, opacity: 0 });
   anim(fz, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 0.9, transform: "scale(1)", offset: 0.4 }, { opacity: 0.7, offset: 0.8 }, { opacity: 0 }], { duration: 2000, delay: dl || 0, easing: "ease-out" });
@@ -619,7 +624,7 @@ var FXKIT = {
     anim_(an, c, [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "translateY(0)", offset: 0.5 }, { opacity: 0, transform: "translateY(-14px)" }], 1800, 600);
   },
   "sleet-spreading-madness": function (g, x, y, an) {
-    fxEyes(g, x, y, 5, an, 0, "#c88cff");
+    sthEyes(g, x, y, 5, an, 0, "#c88cff");
     fxRunes(g, x, y, 26, an, 150, "#c88cff");
     fxFlash(g, x, y, 30, an, 600, "#8a5ab0", 700);
     fxTentacle(g, x - 14, y + 12, -2.2, 24, an, 400, "#4a2a6a");
@@ -751,7 +756,13 @@ function fxCardBurst(g, x, y, anim, cid, fx, si) {
     var T = pfxTop();
     if (T && g.parentNode !== T) T.appendChild(g);
   } catch (e) {}
-  f(g, x, y, anim, fx, si);
+  /* the tier scales the whole picture around the space and adds its own extras (942) */
+  var t = FXT ? FXT.t : 2,
+    S = FXNOSC[cid] ? 1 : [0.72, 1, 1.4][t - 1] || 1,
+    h = g;
+  if (S !== 1) h = mfx(g, "g", { transform: "translate(" + x + " " + y + ") scale(" + S + ") translate(" + -x + " " + -y + ")" });
+  f(h, x, y, anim, fx, si);
+  if (FXT) fxTierExtras(g, x, y, anim, t, cid, fx, si);
   return true;
 }
 /* ---- smoke fill: created smoke grows from the centre, spread smoke from the edge facing the closest older smoke ---- */
@@ -948,7 +959,7 @@ function bzTrail(a, b) {
       } else if (bzSeen < 0) bzSeen = 0;
       var now = {};
       (G ? G.units : []).forEach(function (u) {
-        if (u.dead || u.bog !== G.turn) return;
+        if (u.dead || !hasSt(u,"Primed")) return;
         now[u.id] = u.at;
         if (bzPos[u.id] !== undefined && bzPos[u.id] !== u.at) bzTrail(bzPos[u.id], u.at);
       });
@@ -959,7 +970,7 @@ function bzTrail(a, b) {
       if (!tokG || !G) return;
       var done = {};
       G.units.forEach(function (u) {
-        if (u.dead || u.bog !== G.turn || done[u.at] || !cells[u.at] || fogged(u.at)) return;
+        if (u.dead || !hasSt(u,"Primed") || done[u.at] || !cells[u.at] || fogged(u.at)) return;
         done[u.at] = 1;
         var c = cells[u.at],
           g = el("g", { class: "bz-mark", "pointer-events": "none" }, tokG);

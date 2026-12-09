@@ -724,7 +724,7 @@ function natureSpecial(fx) {
     });
   if (cid === "nature-whirlpool")
     G.units.forEach(function (u) {
-      if (!u.dead && u.owner === fx.k && u.ssT === G.turn && !fogged(u.at)) {
+      if (!u.dead && u.owner === fx.k && hasSt(u,"Granted: Storm surge") && !fogged(u.at)) {
         var t = tokG && tokG.querySelector('[data-tok="' + u.at + "|" + u.owner + "|" + u.def + '"]'),
           x = t ? +t.getAttribute("data-x") : cells[u.at].p[0],
           y = t ? +t.getAttribute("data-y") : cells[u.at].p[1];

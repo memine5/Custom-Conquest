@@ -74,7 +74,7 @@ function arGroups(at, RT, A) {
     }
     e.c++;
     e.pm = Math.max(e.pm, pm1);
-    if (u.tod && !u.dice && d0) {
+    if (hasSt(u,"Frail") && !u.dice && d0) {
       e.tod = true;
       e.nm = Math.max(e.nm || 0, d0.hp);
     }

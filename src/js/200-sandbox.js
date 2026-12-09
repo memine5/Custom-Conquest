@@ -473,53 +473,59 @@ function fixChaos() {
 var HOWTO = [
   [
     "The goal",
-    "<p>Two to eight kingdoms fight over a shared map. You win by meeting one of the <b>win conditions</b> chosen in the lobby. The default is <b>Capital capture</b>: hold every capital on the map at once. Other options are <b>Domination</b> (hold a set share of all land), <b>King of the hill</b> (hold the flag space for a set number of turns in total) and <b>Turn limit</b> (whoever has the most points when the last turn ends: a land space is worth 1 point and a sea space 0.25).</p>",
-  ],
-  [
-    "Starting a game",
-    "<ul><li><b>Play on this screen</b>: everyone shares one device and takes turns. Switch kingdoms with the selector at the top right.</li><li><b>Host a game</b>: opens an online room. Share the room code or invite link, and friends join from their own devices.</li><li><b>Testing sandbox</b>: a small practice island with unlimited gold and every card, with no turns.</li></ul><p>In the <b>lobby</b>, each player names their kingdom and picks a colour and an Event deck (or No deck, the default, to hold up to 8 Treasure instead). The host picks the map type and size, and can change the rules under <b>Game mode → Rules &amp; setup</b>: modifiers, win conditions, starting army and starting treasury.</p>",
-  ],
-  [
-    "Your kingdom",
-    "<p>Each kingdom starts with a <b>capital</b> (♛) and a ring of <b>heartland</b> spaces around it, plus a castle and a starting army. In <b>Setup</b>, spend your starting gold on more units. Buying happens at your castles: select a castle space, then click a unit to buy it. If you have only one castle, bought units go there automatically.</p>",
+    "<p class='hwlead'>Rule a kingdom and win the map before your rivals do.</p><ul><li>Two to eight kingdoms share one map.</li><li>You win by meeting a <b>win condition</b> chosen in the lobby. The default is <b>Capital capture</b>: hold every capital on the map at once.</li><li><b>Domination</b>: hold a set share of all land.</li><li><b>King of the hill</b>: hold the flag space (⚑) for a set number of turns in total.</li><li><b>Turn limit</b>: whoever has the most points when the last turn ends. A land space is worth 1 point and a sea space 0.25.</li></ul>",
+    "🏆",
   ],
   [
     "A turn",
-    "<p>Every turn runs through the same phases, shown along the top bar. Press <b>Next</b> to move on. Online, every player presses Ready. Phases where nobody can do anything are skipped automatically.</p><ol><li><b>Draw</b>: everyone draws an Event card (and Treasure). Play any Draw-phase cards. At any time, you may also discard Event cards from your hand.</li><li><b>Move</b>: drag a unit token onto a highlighted space. To move only some units, click their space and pick who goes first. Drag land units onto your own ship to board it. Moving into an enemy space stops your units there and starts a battle.</li><li><b>Combat</b>: every space holding enemies becomes a battle (see below).</li><li><b>Conquest</b>: any space holding only your units becomes yours. Heroes inside cleared dungeons collect their reward.</li><li><b>Recruit</b>: buy new units at your castles, and promote a unit to an elite if you can.</li><li><b>Income</b>: collect gold. Everyone gets 15g, plus the bonus for each whole region they hold.</li></ol>",
+    "<p class='hwlead'>All players take their turn at the same time. Every turn runs through six phases.</p><div class='hwphases'><span><b>1</b>Draw</span><span><b>2</b>Move</span><span><b>3</b>Combat</span><span><b>4</b>Conquest</span><span><b>5</b>Recruit</span><span><b>6</b>Income</span></div><ul><li><b>Draw</b>: everyone draws an Event card (and Treasure). Play any Draw cards. You can discard Event cards at any time.</li><li><b>Move</b>: drag a unit token onto a highlighted space. Moving into an enemy space starts a battle there. If a player holds a Move card, a <b>Plan</b> step comes first so cards can be played before anything moves, then <b>Go</b>.</li><li><b>Combat</b>: every space holding enemies becomes a battle (see Combat). Like Move, a <b>Plan</b> step comes first when someone holds a Combat card, then <b>Strike</b>.</li><li><b>Conquest</b>: any space holding only your units becomes yours. Heroes in cleared dungeons collect their reward.</li><li><b>Recruit</b>: buy new units at your castles, and promote a unit to an elite if you can.</li><li><b>Income</b>: collect gold (see Regions and income).</li></ul><p class='hwtip'>Press <b>Next</b> (online: <b>Ready</b>) when you are done with a phase. The phase ends when every player has pressed it. <b>Auto lock-in</b> presses it for you at the start of every phase. Phases where nobody can act are skipped. Setup comes before turn 1: spend your starting gold on units.</p>",
+    "🔁",
+  ],
+  [
+    "Moving",
+    "<p class='hwlead'>Select a stack, then drag it to a highlighted space.</p><ul><li>Click a space, then pick how many units go: all, half, or a stack of one type.</li><li><b>Conquer</b>: sends the selected units to every neutral or empty enemy space they can reach, nearest first.</li><li><b>Spread</b>: pick several reachable spaces, then press Go to deal the units out evenly between them.</li><li>Drag land units onto your own <b>Warship</b> to board it. Units with <b>Flying</b> pass over enemies.</li><li>Moving into an enemy space stops your units there and starts a battle. Moving into an allied space is free.</li><li>In the Plan step, switch on <b>Run my plans when Go starts</b> to send your planned moves out by themselves. All plans advance one space at a time, and a group that meets enemy units stops there for a battle.</li></ul>",
+    "🧭",
   ],
   [
     "Combat",
-    "<p>Battles are fought in combat rounds. Each combat round has two steps:</p><ol><li><b>First strike</b>: units with First strike roll and deal their hits first.</li><li><b>Main attack</b>: every other unit rolls.</li></ol><p>Each unit rolls its dice. Every die showing <b>6 or more</b> is a hit. Hits must go to the <b>lowest-level</b> enemy units first (target priority). When a hit could land on more than one kind of unit, the attacking player clicks which one it hits. Between combat rounds every player can <b>fight on</b>, <b>retreat</b> to a safe neighbouring space or <b>call in reinforcements</b> from nearby; a button that cannot be used is greyed out. Retreating does not use up moves, but units with a base move of 0 cannot retreat. A battle ends when only one side is left. <b>Auto-resolve</b> plays out every remaining battle for you.</p>",
+    "<p class='hwlead'>Battles are fought in combat rounds until only one side is left.</p><ol><li><b>First strike</b>: units with First strike roll and deal their hits first.</li><li><b>Main attack</b>: every other unit rolls.</li></ol><ul><li>Every die showing <b>6 or more</b> is a hit. A hit removes one HP.</li><li>Hits go to the <b>lowest-level</b> enemy units first (target priority). If a hit could land on more than one kind of unit, the attacking player picks which one.</li><li>Between combat rounds, each player can <b>fight on</b>, <b>retreat</b> to a safe neighbouring space or <b>reinforce</b> from nearby. A button that cannot be used is greyed out and says why.</li><li>Retreating does not use up moves, but units with a base move of 0 cannot retreat.</li><li><b>Auto-resolve</b> plays out every remaining battle for you.</li></ul>",
+    "⚔️",
   ],
   [
     "Units",
-    "<p>Every unit has a <b>cost</b>, <b>HP</b>, <b>move</b>, <b>damage dice</b> and a <b>level</b> (its place in target priority), plus keywords that give it special rules. Open <b>Recruit → View units</b> during a game to see them all, and check the Glossary for what each keyword does.</p><ul><li><b>Heroes</b> (fighters and wizards) are the only units that can enter dungeons.</li><li><b>Warships</b> carry units across the sea. Units with <b>Flying</b> can pass over enemies.</li><li><b>Elites</b>: with the Elites modifier on, spend an <b>artifact</b> plus 50g in the Recruit phase to promote a unit to its powerful elite version. You can have one elite on the board at a time.</li></ul>",
+    "<p class='hwlead'>Every unit has a cost, HP, move, damage dice, a level and keywords that give it special rules.</p><ul><li>Open <b>Recruit → View units</b> in a game, or the Units tab here, to see them all. The Glossary explains each keyword.</li><li><b>Heroes</b> (fighters and wizards) are the only units that can enter dungeons.</li><li><b>Warships</b> carry units across the sea.</li><li><b>Elites</b>: with the Elites modifier on, spend an <b>artifact</b> and 50g in the Recruit phase to promote a unit. You can have one elite on the board at a time.</li><li>Buy units at your <b>castles</b>: select a castle space, then click a unit. With one castle, bought units go there automatically.</li></ul>",
+    "🛡️",
   ],
   [
     "Regions and income",
-    "<p>The map is split into <b>regions</b>. The number on a region (like <b>+5</b>) is the bonus gold you earn each Income phase while you hold <b>every space</b> in it. Your heartland is worth +5. Capturing whole regions is the main way to grow your income.</p>",
+    "<p class='hwlead'>Holding whole regions is the main way to grow.</p><ul><li>The map is split into <b>regions</b>. The number on a region (like <b>+5</b>) is the gold you earn each Income phase while you hold <b>every space</b> in it. Your heartland is worth +5.</li><li>Everyone gets 15g each Income phase, plus the bonus for each whole region they hold and any Treasure bonuses.</li><li><b>Sea spaces</b> you hold give no region bonus. They count 0.25 points for the Turn limit.</li></ul>",
+    "💰",
   ],
   [
     "Dungeons",
-    "<p>Dungeons (❓) hold <b>guardians</b>. Only heroes can enter. Beat every guardian and the dungeon is cleared at Conquest: your heroes collect gold (or a Treasure card, with the Dungeon treasure modifier), sometimes an artifact, and are pushed back out. The dungeon then refills with more guardians.</p>",
+    "<p class='hwlead'>Dungeons (❓) hold guardians. Only heroes can enter.</p><ul><li>Beat every guardian and the dungeon is cleared at Conquest. Your heroes collect gold (or a Treasure card, with the Dungeon treasure modifier), sometimes an artifact, and are pushed back out.</li><li>The dungeon then refills with more guardians.</li></ul>",
+    "❓",
   ],
   [
     "Cards",
-    "<ul><li><b>Event cards</b> come from the deck you picked. Each is played in a particular phase (or any phase). Some ask you to pick targets on the map; the card shows where your hand bar sits until you confirm. Everyone sees a popup of the card you play.</li><li><b>Traps</b> are hidden cards placed on spaces next to your own. They go off when an enemy moves in.</li><li><b>Capitals grow</b> as your kingdom prospers: the more spaces, income and gold you have, the bigger your capital gets, at most one step per turn. It goes from a castle to a town, which spreads one space per turn across your whole homeland (it can't grow further until the homeland is covered) and gains a palisade, then a greater castle, a city, stone walls and finally a grand citadel. This is just for show and has no effect on play.</li><li><b>Hidden units</b> stay hidden, even while they move, until they are in or next to a space with enemy units, unless a card says otherwise.</li><li><b>Treasure</b> cards give lasting bonuses while you hold them. Sell one for 5g at any time.</li><li><b>Premonition</b>: after another player plays an Event card, a short window lets anyone holding Premonition cancel it.</li></ul>",
+    "<p class='hwlead'>Cards bend the rules. You hold Event cards from your deck and Treasure cards you find or buy.</p><ul><li><b>Event cards</b> are played in the phase printed on them (or any phase). Some ask you to pick a space or group on the map: click a glowing space, then confirm. Everyone sees the card you play.</li><li>The <b>Hand</b>, <b>Discard</b> and <b>Deck</b> tabs above your cards show your piles.</li><li><b>Treasure cards</b> give lasting bonuses while you hold them. Sell one for 5g at any time (1g with No deck on).</li><li><b>Traps</b> are hidden cards placed on spaces next to your own. They go off when an enemy moves in.</li><li><b>Hidden units</b> stay hidden until they are in or next to a space with enemy units, unless a card says otherwise.</li><li><b>Statuses</b> such as <b>Frozen</b> (cannot move this turn) show as small chips on a unit. Hover one for details.</li><li><b>Premonition</b>: after another player plays an Event card, anyone holding Premonition has a short window to cancel it.</li></ul>",
+    "🃏",
   ],
   [
     "Playing with others",
-    "<ul><li><b>Messages</b>: in online games, the Players tab lets you privately message any kingdom. (The Players tab only appears in online games.)</li><li><b>Alliances</b>: offer one from <b>Other players</b> in the Game tab for 10g (refunded if declined), and both sides must agree. Allies can pass through and share each other’s spaces, fight battles together, and show each other hidden units and traps. Shared spaces count as owned by both, and become unclaimed if the alliance breaks. You can break an alliance at any time, or betray your ally by attacking their space; the attack is only revealed when combat starts.</li></ul>",
+    "<p class='hwlead'>Play on one screen, host a room, or join a friend's.</p><ul><li><b>Play on this screen</b>: everyone shares one device. Switch kingdoms with the selector at the top right.</li><li><b>Host a game</b>: opens an online room. Share the code or invite link.</li><li><b>Testing sandbox</b>: a practice island with unlimited gold and every card.</li><li>In the lobby, each player names a kingdom and picks a colour and an Event deck. The host picks the map and can change the rules under <b>Game mode → Rules &amp; setup</b>.</li><li><b>Alliances</b>: offer one from <b>Other players</b> in the Game tab for 10g (refunded if declined). Both sides must agree. Allies pass through and share spaces, fight together and see each other's hidden units. You can break an alliance at any time, or betray an ally by attacking their space.</li><li><b>Messages</b>: online, the Players tab lets you message any kingdom privately.</li><li><b>Concede</b> leaves the game. <b>Vote to end</b> asks everyone to end the game early. Whoever has the most points wins.</li></ul>",
+    "🤝",
   ],
   [
-    "Tips",
-    "<ul><li>Click any space to see who owns it, its units, and any traps you know about.</li><li>Hover a unit, keyword or card name for details.</li><li>Use the Testing sandbox to try out units and cards before a real game.</li></ul>",
+    "Settings and tips",
+    "<ul><li>The <b>Settings</b> button on the main menu turns sound on or off, sets the volume and lets you switch each kind of sound off.</li><li>Click any space to see who owns it, its units and any traps you know about.</li><li>Hover a unit, keyword or card name for details.</li><li>Use the Testing sandbox to try units and cards before a real game.</li></ul>",
+    "💡",
   ],
 ];
 var GTERMS = [
   [
     "Frozen",
-    "A status that stops a unit from moving this turn. Brambles, Ember Trap, Iceberg and Frozen Gaze Freeze units. It ends when the turn ends.",
+    "A status that stops a unit from moving this turn. Brambles, Ember Trap, Sunken Spire and Gaze of the Deep Freeze units. It ends when the turn ends.",
   ],
   [
     "Alliance",
@@ -709,6 +715,8 @@ function codexDraw(B) {
           "cxrole",
         ),
       );
+      var cpx = deckCplxChip(d);
+      if (cpx) sm.appendChild(cpx);
       if (d.tagline && d.kind !== "chaos" && d.kind !== "none") {
         var tg = mk("span", d.tagline.split(":")[0], "cxsub"); /* just the first part, e.g. "Strike first, strike fast" */
         tg.title = d.tagline;
@@ -830,9 +838,9 @@ function helpShow(which) {
     return;
   }
   if (which === "how") {
-    var nav = mk("div", null, "hpnav");
+    var nav = mk("div", null, "hpnav hwnav");
     HOWTO.forEach(function (s, i) {
-      var a = mk("button", s[0]);
+      var a = mk("button", (s[2] ? s[2] + " " : "") + s[0]);
       a.type = "button";
       a.addEventListener("click", function () {
         var t = document.getElementById("hp-s" + i);
@@ -841,11 +849,32 @@ function helpShow(which) {
       nav.appendChild(a);
     });
     B.appendChild(nav);
+    var st = mk("section", null, "hwcard hwstart");
+    st.appendChild(mk("h3", "🚀 Your first game in 5 steps"));
+    var ol = document.createElement("ol");
+    [
+      "Pick <b>Play on this screen</b> or the <b>Testing sandbox</b> on the main menu to learn the controls with no one waiting for you.",
+      "Pick a kingdom, a colour and an <b>Event deck</b>. New players should start with a deck tagged <b>Simple</b> (below).",
+      "In <b>Setup</b>, spend your starting gold on units at your castle, then press Next.",
+      "Each turn: Draw, Move, Combat, Conquest, Recruit, Income. Drag units to highlighted spaces and capture whole regions to earn more gold.",
+      "Win by meeting the win condition chosen in the lobby. The default is holding every capital.",
+    ].forEach(function (t) {
+      var li = document.createElement("li");
+      li.innerHTML = t;
+      ol.appendChild(li);
+    });
+    st.appendChild(ol);
+    B.appendChild(st);
+    try {
+      B.appendChild(deckStartCard());
+    } catch (e) {}
     HOWTO.forEach(function (s, i) {
-      var sec = mk("section", null, "hpsec");
+      var sec = mk("section", null, "hpsec hwcard");
       sec.id = "hp-s" + i;
-      sec.appendChild(mk("h3", s[0]));
+      var h3 = mk("h3", (s[2] ? s[2] + " " : "") + s[0]);
+      sec.appendChild(h3);
       var d = document.createElement("div");
+      d.className = "hwbody";
       d.innerHTML = s[1];
       sec.appendChild(d);
       B.appendChild(sec);
@@ -3651,7 +3680,7 @@ var BDEFS = [
         "Sacrifice any number of foot soldiers on a space to create any mix of units on that space whose total combined cost equals the number of foot soldiers sacrificed",
       ],
       [1, "Income", "Blood Money", "Sacrifice a unit to gain 2x its cost in gold"],
-      [2, "Any", "Fresh Meat", "Gain a free foot soldier at each castle at the start of the next 3 draw phases"],
+      [2, "Any", "Fresh Meat", "Lasting. At the start of each Draw phase, gain a free Foot Soldier at each castle you own"],
       [1, "Any", "Arcane Awakening", "Transform a foot soldier into a Wizard"],
       [1, "Any", "Martial Training", "Transform a foot soldier into a Fighter"],
       [1, "Any", "Monstrous Transmutation", "Transform a foot soldier into a Monster for two rounds"],
@@ -3683,7 +3712,7 @@ var BDEFS = [
       [1, "Recruit", "Bulk Order", "The next 5 units you buy this round are 1g off"],
       [2, "Income", "Shared wealth", "Every other player gains 2g. You gain 10g"],
       [1, "Income", "Treasure Broker", "Pay 10g to another player: steal one of their Treasure cards"],
-      [2, "Any", "Black Market", "Look at the top three cards of another players deck, draw 1 and shuffle the rest"],
+      [2, "Any", "Black Market", "Look at the top three cards of another players deck and gain a bonus copy of 1. Their deck stays as it is"],
       [2, "Draw", "Trade Embargo", "Each player must pay you 1g for each space they own adjacent to yours"],
       [1, "Any", "Land Swap", "Trade two empty land spaces with a willing player (not capitals, castles or dungeons)"],
       [
@@ -3701,7 +3730,7 @@ var BDEFS = [
         2,
         "Draw",
         "Scavenge",
-        "Create 1 random Trap card to your hand that doesn't count for hand size but is destroyed after use (can be from other decks)",
+        "Look at 3 random Trap cards from any deck. Add 1 of them to your hand.",
       ],
       [2, "Draw", "Forage", "Draw 1 Trap card and 1 random card"],
       [1, "Move", "Summon Storm", "Place a free storm elemental on any space that lasts one turn"],
@@ -3860,6 +3889,9 @@ function builtinLib() {
             "undead-atrophy": "undead-silence",
             "stars-eclipse": "stars-silence",
             "stars-retrograde": "stars-counterspell",
+            "sleet-gaze-of-the-deep": "sleet-frozen-gaze",
+            "sleet-whispering-tide": "sleet-whispering-blizzard",
+            "sleet-sunken-spire": "sleet-iceberg",
           }[d[0] + "-" + slug(c[2])] || d[0] + "-" + slug(c[2]),
         deck: d[0],
         name: c[2],

@@ -112,7 +112,7 @@ function seaNoStop(idm, n, seat) {
       return e.cells.indexOf(n) >= 0 && G.turn < e.u && (e.kind !== "root" || e.o === seat);
     });
   var bad = sl.filter(function (u) {
-    if (permFly(u) || u.bog === G.turn) return false;
+    if (permFly(u) || hasSt(u,"Primed")) return false;
     if (last && !open) return true;
     return !open && tempFlyOnly(u) && seatsAt(n, seat) <= 0;
   });

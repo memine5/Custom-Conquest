@@ -293,7 +293,7 @@ function cardSpecial(fx) {
       ds = {};
     if (src >= 0 && cells[src])
       G.units.forEach(function (u) {
-        if (u.unr === G.turn && !u.dead && u.mv && u.mv.ug && u.mv.r[0] === src) ds[u.at + "|" + u.owner] = 1;
+        if (hasSt(u,"Unravelled") && !u.dead && u.mv && u.mv.ug && u.mv.r[0] === src) ds[u.at + "|" + u.owner] = 1;
       });
     setTimeout(function () {
       Object.keys(ds).forEach(function (d) {
@@ -484,7 +484,7 @@ function glideFx(u, m, dur) {
   try {
     if (m.tp || m.rf || m.rt || m.ug) return;
     var key = u.at + "|" + u.owner + "|" + u.def;
-    if (sprintOn(u.owner) || m.spd || u.fl === G.turn || u.fm === G.turn || u.cb === G.turn)
+    if (sprintOn(u.owner) || m.spd || u.fl === G.turn || hasSt(u,"Driven") || hasSt(u,"Slippery"))
       setTimeout(function () {
         sprintTrail(key, u.owner, dur);
       }, 20);
@@ -493,7 +493,7 @@ function glideFx(u, m, dur) {
         btTrail(key, dur);
       }, 20);
     if (
-      u.rb === G.turn &&
+      hasSt(u,"Bridging") &&
       m.r.some(function (n) {
         return cells[n] && cells[n].sea;
       })
