@@ -112,6 +112,37 @@ var SNDDECK = {};
       sndTone({ at: B + 950, dur: 260, type: "sine", f0: 85, f1: 38, gain: 0.13, atk: 0.004, grit: 1.4 });
     },
   };
+  /* Momentum: the draw is speed lines and chevrons for 500 ms while the card slides in and settles at 60 % of 650 ms; the discard slashes the card away in 390 ms with line trails */
+  R.momentum = {
+    draw: function (B, D) {
+      sndNoise({ at: B, dur: D * 0.65, type: "bandpass", f0: 600, f1: 3400, q: 0.9, gain: 0.08, atk: D / 2500, wet: 0.1 });
+      for (var i = 0; i < 4; i++) sndNoise({ at: B + i * 70, dur: 80, type: "bandpass", f0: 2600 + i * 500, f1: 5200, q: 2, gain: 0.035, atk: 0.004 });
+      sndTone({ at: B + D * 0.6, dur: 140, type: "sine", f0: 130, f1: 60, gain: 0.08, atk: 0.004 });
+      sndNoise({ at: B + D * 0.6, dur: 100, type: "lowpass", f0: 2000, f1: 400, q: 0.7, gain: 0.05, atk: 0.004 });
+    },
+    disc: function (B, D) {
+      sndNoise({ at: B, dur: 380, type: "bandpass", f0: 3400, f1: 700, q: 1, gain: 0.09, atk: 0.1 });
+      for (var i = 0; i < 4; i++) sndNoise({ at: B + i * 90, dur: 70, type: "bandpass", f0: 5200 - i * 500, f1: 3000, q: 2, gain: 0.035, atk: 0.004 });
+    },
+  };
+  /* Blood: the draw traces a pentagram for 1000 ms, then the card pops in at 50-68 % of 2000 ms; the discard drops a knife (60-195 ms), stabs the card at 195 ms and splashes blood */
+  R.blood = {
+    draw: function (B, D) {
+      sndTone({ at: B, dur: 1100, type: "sine", f0: 98, f1: 104, gain: 0.05, atk: 0.4, wet: 0.4 });
+      sndNoise({ at: B, dur: 1000, type: "bandpass", f0: 2400, f1: 4800, q: 3, gain: 0.025, atk: 0.1 });
+      sndTone({ at: B + D * 0.5, dur: 160, type: "sine", f0: 85, f1: 45, gain: 0.1, atk: 0.006 });
+      sndTone({ at: B + D * 0.5 + 200, dur: 130, type: "sine", f0: 75, f1: 40, gain: 0.08, atk: 0.006 });
+      sndNoise({ at: B + D * 0.6, dur: 260, type: "bandpass", f0: 900, f1: 260, q: 4, gain: 0.05, atk: 0.01, wet: 0.1 });
+      sndTone({ at: B + D * 0.68, dur: 1200, type: "sine", f0: 98, f1: 97, gain: 0.06, atk: 0.004, wet: 0.5 });
+    },
+    disc: function (B, D) {
+      sndNoise({ at: B + 60, dur: 140, type: "bandpass", f0: 5000, f1: 2400, q: 2, gain: 0.05, atk: 0.01 });
+      sndTone({ at: B + 195, dur: 220, type: "sine", f0: 120, f1: 45, gain: 0.12, atk: 0.004 });
+      sndNoise({ at: B + 195, dur: 380, type: "bandpass", f0: 900, f1: 260, q: 4, gain: 0.08, atk: 0.01, wet: 0.1 });
+      for (var i = 0; i < 6; i++) sndTone({ at: B + 400 + i * 110, dur: 110, type: "sine", f0: 620 - i * 50, f1: 300, gain: 0.04, atk: 0.003, wet: 0.25 });
+      sndTone({ at: B + 500, dur: 900, type: "sine", f0: 98, f1: 90, gain: 0.05, atk: 0.2, wet: 0.5 });
+    },
+  };
   /* Illusion: a wand taps the hat twice and the card springs out at 45 % of the draw; the discard drops a cloth over the card (it is gone at 28 %) and the cloth pops away at 60 % */
   R.illusion = {
     draw: function (B, D) {
@@ -166,7 +197,7 @@ var SNDDECK = {};
 function sndDeckPlay(dk, kind, at) {
   var r = SNDDECK[dk];
   if (!r || !r[kind]) return;
-  var D = kind === "draw" ? (typeof DRAWDUR !== "undefined" && DRAWDUR[dk]) || 1800 : dk === "illusion" ? 1900 : dk === "fate" ? 2200 : 1400;
+  var D = kind === "draw" ? (typeof DRAWDUR !== "undefined" && DRAWDUR[dk]) || 1800 : dk === "illusion" ? 1900 : dk === "fate" ? 2200 : dk === "momentum" ? 390 : dk === "blood" ? 1500 : 1400;
   sndPlay("deck-" + kind, at || 0, function () {
     r[kind](at || 0, D);
   });

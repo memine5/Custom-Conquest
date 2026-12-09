@@ -134,7 +134,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `942-fx-tier.js` | 200 | Effect tiers: how big a card's map effect is (Small / Medium / Big) | mapFx, mfsTrap, drawTrapIcons |
 | `943-ui-motion.js` | 46 | Small interface motion: the step tag in the phase bar, popping new tokens (request BO) | render |
 | `944-spark-polish.js` | 207 | Spark effects, reworked per size (request BP): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
-| `945-sound-kit.js` | 232 | Sound kit (request BQ): effect sounds made in code with WebAudio, no files |  |
+| `945-sound-kit.js` | 237 | Sound kit (request BQ): effect sounds made in code with WebAudio, no files |  |
 | `946-spark-sound.js` | 217 | Spark sounds (request BQ): one recipe per card, read the size t (1 Small, 2 Medium, 3 Big) and n (spaces) |  |
 | `947-salt-polish.js` | 85 | Salt effects, reworked per size (request BR): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
 | `948-salt-sound.js` | 306 | Salt sounds (request BR): deep and wet. Sub-bass swells, bubbling, sloshing water, distant whale drones, tentacle squelches and whispers. one(t, n, B): t |  |
@@ -144,13 +144,17 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `952-stone-sound.js` | 187 | Stone sounds (request BT): heavy and gritty. Deep thuds, grinding blocks, chips of stone, dust hiss, hammer clanks. one(t, n, B): t |  |
 | `953-nature-polish.js` | 214 | Nature effects, reworked per size (request BU): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
 | `954-nature-sound.js` | 148 | Nature sounds (request BU): soft and leafy. Rustling leaves, creaking vines, soft earthy thumps, gentle wind and water, and short subtle creature noises (a quick buzz, a low growl, a twig snap) that are never louder than the other sounds. one(t, n, B): t |  |
-| `955-deck-sound.js` | 158 | Draw and discard sounds per deck (request BV) |  |
+| `955-deck-sound.js` | 205 | Draw and discard sounds per deck (request BV) |  |
 | `956-stars-polish.js` | 111 | Stars effects, reworked per size (request BW) | starSpecial, pfxTop, fxPlays |
 | `957-stars-sound.js` | 132 | Stars sounds (request BW): bright and glassy. Twinkling chimes, airy shimmer, soft whooshes for shooting stars, a deep pulse for Black Hole and Supernova. one(t, n, B): t |  |
 | `958-forge-polish.js` | 86 | Forge effects, reworked per size (request BW) | forgeSpecial, pfxTop |
 | `959-forge-sound.js` | 112 | Forge sounds (request BW): heavy and industrial. Deep clangs, grinding gears, chain rattle, furnace roar. one(t, n, B): t |  |
 | `960-illusion-polish.js` | 87 | Illusion effects, reworked per size (request BX) | illusionSpecial, pfxTop |
-| `961-illusion-sound.js` | 122 | Illusion sounds (request BX): playful and theatrical. Magic-trick sparkles, card flicks and shuffles, a curtain swish, small puff-of-smoke pops, a muted fanfare sting for the big ones. one(t, n, B): t |  |
+| `961-illusion-sound.js` | 161 | Illusion sounds (request BX): playful and theatrical. Magic-trick sparkles, card flicks and shuffles, a curtain swish, small puff-of-smoke pops, a muted fanfare sting for the big ones. one(t, n, B): t |  |
 | `962-fate-polish.js` | 70 | Fate effects, reworked per size (request BX) | mfsSpecial |
-| `963-fate-sound.js` | 117 | Fate sounds (request BX): mystic and glitchy. Soft threads snapping and a clock tick, digital glitch stutters, low bell tolls for Rewind, a rising hum for Omen. one(t, n, B): t |  |
+| `963-fate-sound.js` | 156 | Fate sounds (request BX): mystic and glitchy. Soft threads snapping and a clock tick, digital glitch stutters, low bell tolls for Rewind, a rising hum for Omen. one(t, n, B): t |  |
+| `964-momentum-polish.js` | 205 | Momentum effects, reworked per size (request BY): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
+| `965-momentum-sound.js` | 149 | Momentum sounds (request BY): fast and whooshy. Quick air whooshes, boot scuffs, speed-line zips, sharp ticks and a snappy flash ping. one(t, n, B): t |  |
+| `966-blood-polish.js` | 76 | Blood effects, reworked per size (request BY) | mapFx |
+| `967-blood-sound.js` | 162 | Blood sounds (request BY): a mix of wet and visceral (squelches, dripping, a slow heartbeat), dark ritual (low drones, a tolling bell, knife scrapes) and brutal and heavy (heavy slams, gritty growls, a rising war cry). one(t, n, B): t |  |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |
