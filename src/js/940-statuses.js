@@ -201,19 +201,19 @@ function hasStatus(u, n) {
     row.addEventListener("mouseleave", hideTip);
     row.addEventListener("blur", hideTip);
     row.appendChild(mk("span", "Status", "stlab"));
-    badgeChips(bs).forEach(function (c) {
+    badgeChips(bs, true).forEach(function (c) {
       row.appendChild(c);
     });
     return row;
   };
-  function badgeChips(bs) {
+  function badgeChips(bs, compact) {
     return bs.map(function (bd) {
       var e = mk("span", null, "upb up-" + bd.c);
       e.title = bd.tip || bd.t;
       if (STATUS[bd.t] && bd.s) {
         e.appendChild(mk("span", bd.s, "stic"));
         if (bd.n) e.appendChild(mk("span", String(bd.n), "stn"));
-        e.appendChild(document.createTextNode(" " + bd.t));
+        if (!compact) e.appendChild(document.createTextNode(" " + bd.t));
       } else e.textContent = badgeLabel(bd);
       return e;
     });

@@ -12,7 +12,7 @@ ok(s.indexOf('Frozen')>=0&&s.indexOf('Slowed')>=0&&s.indexOf('Silenced')>=0,'fla
 ok(S.hasStatus(u,'Frozen'),'hasStatus');
 const inf=S.statusInfo(u);
 ok(inf.find(x=>x.n==='Frozen').left===1&&inf.find(x=>x.n==='Silenced').left===0,'turns left: 1 for this turn, 0 (no number) while in effect');
-const chip=[...S.statusRow(u,u.owner).querySelectorAll('.upb')].find(e=>/Frozen/.test(e.textContent));
+const chip=[...S.statusRow(u,u.owner).querySelectorAll('.upb')].find(e=>/Frozen/.test(e.title));
 ok(chip&&chip.querySelector('.stn')&&chip.querySelector('.stn').textContent==='1','number badge on the icon');
 ok(!/this turn|turn/i.test(Object.values(S.STATUS).map(x=>x.t).join(' ')),'no duration in the effect text');
 u.st.Frozen.u=-5;
