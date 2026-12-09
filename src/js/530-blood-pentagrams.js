@@ -100,7 +100,7 @@ try {
             })
               .slice(0, 6)
               .forEach(function (n, si) {
-                bloodPenta(L, cells[n].p[0], cells[n].p[1] + 6, 38, si * 150, 3400, 1);
+                bloodPenta(L, cells[n].p[0], cells[n].p[1] + 14, 38, si * 150, 3400, 1);
               });
           var self = this,
             args = arguments;
