@@ -36,12 +36,34 @@ var SEALIDS={lasting:[]};var W=220,H=170;
 /*CODE*/
 var HEAR=null;
 function fxShake(){}
+var CURL=null;var render=function(){};function sP(n){n=+n;return cells[n]?cells[n].p:(isNaN(n)?cells[1].p:null)}function sHome(){return cells[0].p}function homeIdx(){return 0}function stCasCells(){return [0,1,2]}function ctrFx(cx,cy,fn){fn(CURL)}function counterFx(){}function deckById(){return null}function slWallNs(){return [1]}function slEdge(a,b){return [[cells[a].p,cells[b].p]]}function slDomes(){return []}
 fxOther=function(){return cells[1].p};fxCapital=function(){return -1};fxNearUnit=function(x,y){return [x-70,y-10]};fxHouseAt=function(n){return [0,0]};
 fxRegLand=function(){return [0,1,2,3,4]};
 var TN={1:"Small",2:"Medium",3:"Big"};
 /* the whole effect: the picture when it happens, then whatever stays behind on the map. at(ms, fn) runs fn at that time. */
 function nbCells(t){return [[1],[1,2,3],[1,2,3,4]][t-1]}
 var FULL={
+ "stone-master-builder":{dur:4200,note:"Lasting: you can build for 10g in the Recruit phase.",run:function(S){S.at(2000,function(){emo(S,[0],"🧱",16)})}},
+ "stone-stone-roads":{dur:5200,note:"The road stays between the linked spaces.",run:function(S){}},
+ "stone-trench-line":{dur:4200,note:"Then your castles stay ringed by a trench this turn.",run:function(S){S.at(1500,function(){[0,1,2].forEach(function(q){var g=el("g",{},S.m);el("ellipse",{cx:cells[q].p[0],cy:cells[q].p[1]+6,rx:20,ry:9,fill:"none",stroke:"#3a2a18","stroke-width":2.4,"stroke-dasharray":"5 2"},g)})})}},
+ "stone-garrison":{dur:4000,note:"Then every fortification keeps its banner this turn.",run:function(S){}},
+ "stone-annexation":{dur:4000,note:"Then the spaces are yours.",run:function(S){}},
+ "stone-reinforced-walls":{dur:4200,note:"Then your castles keep a brick badge this turn.",run:function(S){S.at(1800,function(){emo(S,[0,1,2],"🧱",-16)})}},
+ "stone-muster":{dur:4000,note:"The units arrive at the castle.",run:function(S){}},
+ "stone-unyielding":{dur:4400,note:"Then the group cannot be pushed back this turn.",run:function(S){}},
+ "stone-dig-in":{dur:4200,note:"Then the groups keep a shovel badge this turn.",run:function(S){S.at(1800,function(){emo(S,[0,1,2],"🪏",-16,-4)})}},
+ "stone-watchtowers":{dur:4200,note:"Then your castles see further this turn.",run:function(S){}},
+ "stone-toll-gates":{dur:4000,note:"Coins fly to your capital.",run:function(S){}},
+ "stone-boiling-oil":{dur:4200,note:"Then enemy Siege Engines keep a flame badge this turn.",run:function(S){S.at(1800,function(){emo(S,[0,1,2],"🔥",16,-4)})}},
+ "stone-high-ground":{dur:4200,note:"Then your castles keep an arrow badge this turn.",run:function(S){S.at(2000,function(){emo(S,[0,1,2],"🏹",16)})}},
+ "stone-quarry":{dur:4200,note:"You draw 1 Event card; your next build is free.",run:function(S){}},
+ "stone-razorwire":{dur:4000,note:"Then wire rings your castles this turn.",run:function(S){}},
+ "stone-entrench":{dur:4000,note:"Then the group is dug in.",run:function(S){}},
+ "stone-build-fort":{dur:4400,note:"The Fortification stands on the space.",run:function(S){S.at(2000,function(){emo(S,[0],"🏰",0,6)})}},
+ "stone-build-wall":{dur:4400,note:"The Rampart stands along the border.",run:function(S){}},
+ "stone-build-shield":{dur:4400,note:"The Bulwark Dome covers the space.",run:function(S){}},
+ "stone-build-pontoon":{dur:4400,note:"The Causeway links the shores.",run:function(S){}},
+ "stone-demolish":{dur:4200,note:"The construction is gone.",run:function(S){}},
  "smoke-shroud-of-night":{dur:5200,note:"Then the whole region stays covered in smoke until an enemy gets close.",run:function(S){S.at(2000,function(){smokeMark(S,[0].concat(nbCells(S.t)))})}},
  "smoke-smoke-bomb":{dur:4600,note:"Then the space is covered in smoke; it spreads to the next spaces after a turn.",run:function(S){S.at(1500,function(){smokeMark(S,[0])});S.at(3100,function(){smokeMark(S,[1,2])})}},
  "smoke-creeping-shadow":{dur:4000,note:"Then the space is covered in smoke.",run:function(S){S.at(1500,function(){smokeMark(S,[0])})}},
@@ -101,6 +123,7 @@ function delirMark(S,idx){idx.forEach(function(q){if(!cells[q])return;var g=el("
 function glowMark(S,idx){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);el("ellipse",{cx:cells[q].p[0],cy:cells[q].p[1]+4,rx:20,ry:11,fill:"rgba(255,210,122,.18)",stroke:"#ffd27a","stroke-width":2,opacity:.85},g)})}
 function smokeMark(S,idx){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);el("ellipse",{cx:cells[q].p[0],cy:cells[q].p[1]+4,rx:22,ry:12,fill:"#2b2438",opacity:.55,stroke:"#9a8ac0","stroke-width":1.2},g);[[-9,-1],[8,3],[-1,-6]].forEach(function(o,i){var e=el("circle",{cx:cells[q].p[0]+o[0],cy:cells[q].p[1]+o[1],r:7,fill:"#3c3150",opacity:.7},g);S.an(e,[{transform:"translate(0,0)",opacity:.4},{transform:"translate(3px,-4px)",opacity:.8},{transform:"translate(0,0)",opacity:.4}],{duration:2600+i*600,iterations:Infinity})})})}
 function hideMark(S,idx){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);var e=el("ellipse",{cx:cells[q].p[0],cy:cells[q].p[1]+6,rx:10,ry:13,fill:"none",stroke:"#cfc6e8","stroke-width":1.4,"stroke-dasharray":"3 3"},g);S.an(e,[{opacity:.35},{opacity:.9},{opacity:.35}],{duration:1600,iterations:Infinity})})}
+function emo(S,idx,e,dx,dy){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);var tx=el("text",{x:cells[q].p[0]+(dx||0),y:cells[q].p[1]+(dy||10),"text-anchor":"middle","font-size":13},g);tx.textContent=e})}
 function mark(S,idx){idx.forEach(function(q){if(cells[q]){var g=el("g",{},S.m);sparkMark(g,cells[q].p[0],cells[q].p[1])}})}
 function cellSilence(cell){}
 function play(cell){
@@ -114,7 +137,7 @@ function play(cell){
   var fx={at:[0,1,2],cid:c.id,k:1};
   FXT={t:t};
   try{
-    if(cell._stage===4)fxAwaken(g,an);else if(cell._stage)fxAscStage(g,x,y,cell._stage,an);else if(c.id==="spark-blaze-of-glory")fxIgnite(g,x,y,an,0);else{FXKIT[c.id](g,x,y,an,fx,0);fxTierExtras(g,x,y,an,t,c.id,fx,0)}
+    if(cell._stage===4)fxAwaken(g,an);else if(cell._stage)fxAscStage(g,x,y,cell._stage,an);else if(c.id==="spark-blaze-of-glory")fxIgnite(g,x,y,an,0);else if(typeof STP!=='undefined'&&STP[c.id]){CURL=g;STP[c.id](g,{cid:c.id,k:1,at:[0,1,2],q:{st_own:0,st_cas:0,st_grp:0,sl_wt:0,sl_dom:0,sl_sea:'x',vic:null},x:{at:[0,1,2],src:[1,2],paths:[[0,1,2]]}},t,'#e67e22')}else{FXKIT[c.id](g,x,y,an,fx,0);fxTierExtras(g,x,y,an,t,c.id,fx,0)}
     var f=cell._stage?null:FULL[c.id];if(f)f.run(S);
   }catch(e){console.log(c.id,e)}
   FXT=null;

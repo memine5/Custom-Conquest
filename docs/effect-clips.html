@@ -34,7 +34,7 @@ main{padding:12px 16px 40px;max-width:1100px;margin:auto}
 <header><h1>Card Effect Clips</h1><p class="sub">Each card loops its real map effect at the size(s) it can play. Pictures are drawn by the game's own effect code.</p><div class="tabs" id="tabs"></div><div class="ctl"><button id="sndb">Sound: off</button><label>Volume <input id="vol" type="range" min="0" max="100" value="60"></label><span style="color:var(--mut)">Press Listen on a clip to hear it with its picture each loop. Sounds never stack and every player hears every effect. Nothing lingers. Secret cards and hidden trap placements are only heard by their owner.</span></div></header>
 <main id="list"></main>
 <script>
-var CARDS=[{"id":"spark-ignite","deck":"spark","name":"Ignite","phase":"Move","text":"Ignite an allied space for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-hurl-torch","deck":"spark","name":"Hurl Torch","phase":"Move","text":"Ignite a space next to one of your units for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wildfire","deck":"spark","name":"Wildfire","phase":"Move","text":"Pick an ignited space. All adjacent land spaces become ignited for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-scorched-earth","deck":"spark","name":"Scorched Earth","phase":"Income","text":"Pick a region next to your spaces. Enemy units that move through a space in it pay you 1g, up to 10g in total and 10g from each player.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wall-of-fire","deck":"spark","name":"Wall of Fire","phase":"Move","text":"Pick a space next to an allied space, and a second space within two spaces of it. Create a wall of fire between them. Units that enter either space take a 1d10 attack.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-fireball","deck":"spark","name":"Fireball","phase":"Any","text":"Ignite a space for 1 turn and deal 1 hit to it and to each adjacent space.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-firestorm","deck":"spark","name":"Firestorm","phase":"Conquest","text":"Pick a region next to your spaces. All units in it, yours included, take a 1d6 attack when moving within it.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-ember-trap","deck":"spark","name":"Ember Trap","phase":"Recruit","text":"Place a hidden Trap card. When triggered, the enemy units are Frozen and the space ignites.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-rising-heat","deck":"spark","name":"Rising Heat","phase":"Draw","text":"Storm surge range is 1 space longer this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-kindle","deck":"spark","name":"Kindle","phase":"Income","text":"Gain 1g for each ignited space (max 10g) and draw 2 Event cards.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-blaze-of-glory","deck":"spark","name":"Blaze of Glory","phase":"Move","text":"Pick a Wizard. It gets +1 move and Flying, then explodes at the start of the Combat phase. It dies and deals 5 hits to its space and 2 hits to each adjacent space, split between all units there, allied units included.","plays":[3],"note":{"1":"","2":"","3":""},"cond":"when played; the explosion comes at the start of Combat"},{"id":"spark-volcanic-fumes","deck":"spark","name":"Volcanic Fumes","phase":"Recruit","text":"Place 2 hidden Trap cards. Each triggers when an adjacent space ignites. Its own space then ignites and deals its ignite damage at once.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-smouldering-ruins","deck":"spark","name":"Smouldering Ruins","phase":"Conquest","text":"Spaces you capture this turn ignite for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-backflash","deck":"spark","name":"Backflash","phase":"Conquest","text":"Deal 1 hit to each enemy space adjacent to an ignited space (once for each ignited space next to it).","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-napalm","deck":"spark","name":"Napalm","phase":"Combat","text":"Ignite the space of one of your battles for 1 turn. Deal 2 hits to its enemy units.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-abyssal-aid","deck":"sleet","name":"Abyssal Aid","phase":"Recruit","text":"Gain a free Warship.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-deep-ones-landing","deck":"sleet","name":"Deep Ones Landing","phase":"Move","text":"Spawn a Foot Soldier on every land space next to a sea space you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-tsunami","deck":"sleet","name":"Tsunami","phase":"Combat","text":"Deal 1 hit against every enemy space next to a sea space you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-tentacle-snare","deck":"sleet","name":"Tentacle Snare","phase":"Recruit","text":"Place a hidden Trap card and pick an adjacent space. When triggered, units that step on the space are moved to the picked space this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-frozen-gaze","deck":"sleet","name":"Gaze of the Deep","phase":"Move","text":"Pick an enemy group. It is Frozen.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-whispering-blizzard","deck":"sleet","name":"Whispering Tide","phase":"Move","text":"Pick a region. Entering or leaving it costs 1 extra move this turn.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-iceberg","deck":"sleet","name":"Sunken Spire","phase":"Recruit","text":"Place a hidden Trap card on a sea space. When triggered, enemy units there are Frozen.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-gift-of-the-deep","deck":"sleet","name":"Gift of the Deep","phase":"Income","text":"Gain 1g for each sea space you control (max 10g).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-trawl","deck":"sleet","name":"Trawl","phase":"Draw","text":"Draw 2 Event cards or 1 Treasure card.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-spreading-madness","deck":"sleet","name":"Spreading Madness","phase":"Combat","text":"Pick one of your battles. Enemy units in it roll one die tier lower for the rest of the battle (d10 becomes d8, minimum d6).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-siren-song","deck":"sleet","name":"Siren Song","phase":"Move","text":"Pick an enemy group and a sea space you control. The group uses all its moves to get to that space.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-delirium","deck":"sleet","name":"Delirium","phase":"Move","text":"Pick an enemy group in a space without a castle. It becomes neutral for 2 turns. It cannot move and anyone can attack it.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-drowned-dominion","deck":"sleet","name":"Drowned Dominion","phase":"Conquest","text":"Capture every empty sea space next to your allied land spaces.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-sea-monster","deck":"sleet","name":"Sea Monster","phase":"Recruit","text":"Place a hidden Trap card on an empty land space next to a sea space you control. When triggered, a Monster leaps from the sea and attacks the group that triggered it.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-abyssal-ascension","deck":"sleet","name":"Abyssal Ascension","phase":"Any","text":"Lasting. Your units can move across sea spaces but cannot stop on them. At the start of each Draw phase, summon an Abyssal Herald at your capital, or add a Worshipper to it if it is there. Playing it summons an Abyssal Herald with 1 Worshipper and you pick its first keyword. It grows with its Worshippers, up to 15. You can have one.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shroud-of-night","deck":"smoke","name":"Shroud of Night","phase":"Recruit","text":"Pick a region you control. Cover it in smoke.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-walk","deck":"smoke","name":"Shadow Walk","phase":"Move","text":"Your units gain Flying while inside your smoke this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-night-wind","deck":"smoke","name":"Night Wind","phase":"Move","text":"Your units with Flying get +1 move this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-vanish","deck":"smoke","name":"Vanish","phase":"Move","text":"Pick an allied group. It is hidden this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-backstab","deck":"smoke","name":"Backstab","phase":"Any","text":"Your next attack from behind an enemy group, between it and its capital, gives your attacking units Rampage.","plays":[1,2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-choking-smoke","deck":"smoke","name":"Choking Smoke","phase":"Draw","text":"Cover your capital in smoke. Enemy units in any of your smoke get -1 to attack rolls. This does not affect d6 rolls.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-step","deck":"smoke","name":"Shadow Step","phase":"Any","text":"Pick up to 5 units in a space. Their next move teleports and they are hidden until they move.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-smoke-bomb","deck":"smoke","name":"Smoke Bomb","phase":"Recruit","text":"Cover 1 space in smoke. It spreads to adjacent spaces after 1 turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-watching-eyes","deck":"smoke","name":"Watching Eyes","phase":"Recruit","text":"Place a hidden Trap card. When triggered, those enemy units cannot move towards your units this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"smoke-jumpscare","deck":"smoke","name":"Jumpscare","phase":"Any","text":"Pick one of your smoke spaces. 5 random illusions appear there.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-assassinate","deck":"smoke","name":"Assassinate","phase":"Move","text":"Your units that declare a battle while hidden deal 2 HP of damage with each hit and gain Arcane sight in the first combat round.","plays":[1,2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-smoke-trail","deck":"smoke","name":"Smoke Trail","phase":"Conquest","text":"Cover each space you captured this turn in smoke.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-creeping-shadow","deck":"smoke","name":"Creeping Shadow","phase":"Recruit","text":"Cover a space next to your smoke in smoke.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-cloak-of-shadows","deck":"smoke","name":"Cloak of Shadows","phase":"Combat","text":"Your units in your smoke gain Training this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-leap","deck":"smoke","name":"Shadow Leap","phase":"Move","text":"Pick up to 5 units in your smoke. They teleport to another of your smoke spaces.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-thieves-cut","deck":"smoke","name":"Thieves' Cut","phase":"Income","text":"Gain 1g for each of your smoke spaces, up to 10g.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-twin-shadows","deck":"smoke","name":"Twin Shadows","phase":"Draw","text":"Draw 1 Event card. Create a free copy of Smoke Bomb or Shadow Step in your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""}],DECKS=[{"id":"sleet","name":"Salt"},{"id":"smoke","name":"Smoke"},{"id":"spark","name":"Spark"}];
+var CARDS=[{"id":"stone-master-builder","deck":"stone","name":"Master Builder","phase":"Any","text":"Lasting. In your Recruit phase you can pay 10g to build a Fortification, a Wall, a Shield or a Pontoon. Building on a construction of yours restores it.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-demolish","deck":"stone","name":"Demolish","phase":"Combat","text":"Remove one of your Walls or Shields. Deal 2 hits to each enemy group in its space and in each adjacent space.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-stone-roads","deck":"stone","name":"Stone Roads","phase":"Move","text":"Pick one of your castles or constructions. Build a road linking it to your capital. Your units moving along a road get +1 move. Roads last for the rest of the game, and over sea spaces they are bridges that every unit can cross.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-trench-line","deck":"stone","name":"Trench Line","phase":"Draw","text":"Enemy units must stop as soon as they enter a castle or construction space of yours, or a space next to one, this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-garrison","deck":"stone","name":"Garrison","phase":"Recruit","text":"Your Fortifications gain Place pieces this turn. You can place newly bought units on them.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-annexation","deck":"stone","name":"Annexation","phase":"Conquest","text":"Take control of every empty land space next to your castles and constructions (capitals can’t be taken).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-reinforced-walls","deck":"stone","name":"Reinforced Walls","phase":"Combat","text":"Your castles, Fortifications, Walls and Shields get +2 HP this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-muster","deck":"stone","name":"Muster","phase":"Any","text":"Pick one of your castles or constructions. Your units on the spaces next to it all move into it.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-unyielding","deck":"stone","name":"Unyielding","phase":"Draw","text":"Other players’ Event cards can’t move or take control of your units this turn (such as Bribe, Hostile Takeover, Unravel or Black Hole).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-dig-in","deck":"stone","name":"Dig In","phase":"Move","text":"All your units get +1 HP this turn but can’t move into enemy spaces to start battles.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-watchtowers","deck":"stone","name":"Watchtowers","phase":"Any","text":"Reveal all hidden enemy units and destroy all enemy Traps within 2 spaces of your castles and constructions. Also reveals dungeon guardians in range.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-toll-gates","deck":"stone","name":"Toll Gates","phase":"Income","text":"Gain 2g for each castle and construction you have (max 10g).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-boiling-oil","deck":"stone","name":"Boiling Oil","phase":"Any","text":"Enemy Siege Engines lose all their keywords this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-high-ground","deck":"stone","name":"High Ground","phase":"Combat","text":"Your units on or next to your castles and constructions gain Arcane sight this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-quarry","deck":"stone","name":"Quarry","phase":"Draw","text":"Draw 1 Event card. Your next construction is free.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-razorwire","deck":"stone","name":"Razorwire","phase":"Draw","text":"Your castles and Fortifications gain Storm surge this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-entrench","deck":"stone","name":"Entrench","phase":"Move","text":"Pick one of your groups. It gains Fortress until it next moves.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-ignite","deck":"spark","name":"Ignite","phase":"Move","text":"Ignite an allied space for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-hurl-torch","deck":"spark","name":"Hurl Torch","phase":"Move","text":"Ignite a space next to one of your units for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wildfire","deck":"spark","name":"Wildfire","phase":"Move","text":"Pick an ignited space. All adjacent land spaces become ignited for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-scorched-earth","deck":"spark","name":"Scorched Earth","phase":"Income","text":"Pick a region next to your spaces. Enemy units that move through a space in it pay you 1g, up to 10g in total and 10g from each player.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wall-of-fire","deck":"spark","name":"Wall of Fire","phase":"Move","text":"Pick a space next to an allied space, and a second space within two spaces of it. Create a wall of fire between them. Units that enter either space take a 1d10 attack.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-fireball","deck":"spark","name":"Fireball","phase":"Any","text":"Ignite a space for 1 turn and deal 1 hit to it and to each adjacent space.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-firestorm","deck":"spark","name":"Firestorm","phase":"Conquest","text":"Pick a region next to your spaces. All units in it, yours included, take a 1d6 attack when moving within it.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-ember-trap","deck":"spark","name":"Ember Trap","phase":"Recruit","text":"Place a hidden Trap card. When triggered, the enemy units are Frozen and the space ignites.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-rising-heat","deck":"spark","name":"Rising Heat","phase":"Draw","text":"Storm surge range is 1 space longer this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-kindle","deck":"spark","name":"Kindle","phase":"Income","text":"Gain 1g for each ignited space (max 10g) and draw 2 Event cards.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-blaze-of-glory","deck":"spark","name":"Blaze of Glory","phase":"Move","text":"Pick a Wizard. It gets +1 move and Flying, then explodes at the start of the Combat phase. It dies and deals 5 hits to its space and 2 hits to each adjacent space, split between all units there, allied units included.","plays":[3],"note":{"1":"","2":"","3":""},"cond":"when played; the explosion comes at the start of Combat"},{"id":"spark-volcanic-fumes","deck":"spark","name":"Volcanic Fumes","phase":"Recruit","text":"Place 2 hidden Trap cards. Each triggers when an adjacent space ignites. Its own space then ignites and deals its ignite damage at once.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-smouldering-ruins","deck":"spark","name":"Smouldering Ruins","phase":"Conquest","text":"Spaces you capture this turn ignite for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-backflash","deck":"spark","name":"Backflash","phase":"Conquest","text":"Deal 1 hit to each enemy space adjacent to an ignited space (once for each ignited space next to it).","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-napalm","deck":"spark","name":"Napalm","phase":"Combat","text":"Ignite the space of one of your battles for 1 turn. Deal 2 hits to its enemy units.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-abyssal-aid","deck":"sleet","name":"Abyssal Aid","phase":"Recruit","text":"Gain a free Warship.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-deep-ones-landing","deck":"sleet","name":"Deep Ones Landing","phase":"Move","text":"Spawn a Foot Soldier on every land space next to a sea space you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-tsunami","deck":"sleet","name":"Tsunami","phase":"Combat","text":"Deal 1 hit against every enemy space next to a sea space you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-tentacle-snare","deck":"sleet","name":"Tentacle Snare","phase":"Recruit","text":"Place a hidden Trap card and pick an adjacent space. When triggered, units that step on the space are moved to the picked space this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-frozen-gaze","deck":"sleet","name":"Gaze of the Deep","phase":"Move","text":"Pick an enemy group. It is Frozen.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-whispering-blizzard","deck":"sleet","name":"Whispering Tide","phase":"Move","text":"Pick a region. Entering or leaving it costs 1 extra move this turn.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-iceberg","deck":"sleet","name":"Sunken Spire","phase":"Recruit","text":"Place a hidden Trap card on a sea space. When triggered, enemy units there are Frozen.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-gift-of-the-deep","deck":"sleet","name":"Gift of the Deep","phase":"Income","text":"Gain 1g for each sea space you control (max 10g).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-trawl","deck":"sleet","name":"Trawl","phase":"Draw","text":"Draw 2 Event cards or 1 Treasure card.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-spreading-madness","deck":"sleet","name":"Spreading Madness","phase":"Combat","text":"Pick one of your battles. Enemy units in it roll one die tier lower for the rest of the battle (d10 becomes d8, minimum d6).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-siren-song","deck":"sleet","name":"Siren Song","phase":"Move","text":"Pick an enemy group and a sea space you control. The group uses all its moves to get to that space.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-delirium","deck":"sleet","name":"Delirium","phase":"Move","text":"Pick an enemy group in a space without a castle. It becomes neutral for 2 turns. It cannot move and anyone can attack it.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-drowned-dominion","deck":"sleet","name":"Drowned Dominion","phase":"Conquest","text":"Capture every empty sea space next to your allied land spaces.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-sea-monster","deck":"sleet","name":"Sea Monster","phase":"Recruit","text":"Place a hidden Trap card on an empty land space next to a sea space you control. When triggered, a Monster leaps from the sea and attacks the group that triggered it.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-abyssal-ascension","deck":"sleet","name":"Abyssal Ascension","phase":"Any","text":"Lasting. Your units can move across sea spaces but cannot stop on them. At the start of each Draw phase, summon an Abyssal Herald at your capital, or add a Worshipper to it if it is there. Playing it summons an Abyssal Herald with 1 Worshipper and you pick its first keyword. It grows with its Worshippers, up to 15. You can have one.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shroud-of-night","deck":"smoke","name":"Shroud of Night","phase":"Recruit","text":"Pick a region you control. Cover it in smoke.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-walk","deck":"smoke","name":"Shadow Walk","phase":"Move","text":"Your units gain Flying while inside your smoke this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-night-wind","deck":"smoke","name":"Night Wind","phase":"Move","text":"Your units with Flying get +1 move this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-vanish","deck":"smoke","name":"Vanish","phase":"Move","text":"Pick an allied group. It is hidden this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-backstab","deck":"smoke","name":"Backstab","phase":"Any","text":"Your next attack from behind an enemy group, between it and its capital, gives your attacking units Rampage.","plays":[1,2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-choking-smoke","deck":"smoke","name":"Choking Smoke","phase":"Draw","text":"Cover your capital in smoke. Enemy units in any of your smoke get -1 to attack rolls. This does not affect d6 rolls.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-step","deck":"smoke","name":"Shadow Step","phase":"Any","text":"Pick up to 5 units in a space. Their next move teleports and they are hidden until they move.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-smoke-bomb","deck":"smoke","name":"Smoke Bomb","phase":"Recruit","text":"Cover 1 space in smoke. It spreads to adjacent spaces after 1 turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-watching-eyes","deck":"smoke","name":"Watching Eyes","phase":"Recruit","text":"Place a hidden Trap card. When triggered, those enemy units cannot move towards your units this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"smoke-jumpscare","deck":"smoke","name":"Jumpscare","phase":"Any","text":"Pick one of your smoke spaces. 5 random illusions appear there.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-assassinate","deck":"smoke","name":"Assassinate","phase":"Move","text":"Your units that declare a battle while hidden deal 2 HP of damage with each hit and gain Arcane sight in the first combat round.","plays":[1,2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-smoke-trail","deck":"smoke","name":"Smoke Trail","phase":"Conquest","text":"Cover each space you captured this turn in smoke.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-creeping-shadow","deck":"smoke","name":"Creeping Shadow","phase":"Recruit","text":"Cover a space next to your smoke in smoke.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-cloak-of-shadows","deck":"smoke","name":"Cloak of Shadows","phase":"Combat","text":"Your units in your smoke gain Training this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-leap","deck":"smoke","name":"Shadow Leap","phase":"Move","text":"Pick up to 5 units in your smoke. They teleport to another of your smoke spaces.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-thieves-cut","deck":"smoke","name":"Thieves' Cut","phase":"Income","text":"Gain 1g for each of your smoke spaces, up to 10g.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-twin-shadows","deck":"smoke","name":"Twin Shadows","phase":"Draw","text":"Draw 1 Event card. Create a free copy of Smoke Bomb or Shadow Step in your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-build-fort","deck":"stone","name":"Build: Fortification","phase":"Recruit","text":"A Fortification stands on an allied space. Costs 10g with Master Builder.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-build-wall","deck":"stone","name":"Build: Rampart","phase":"Recruit","text":"A wall runs along the borders of the picked space. Costs 10g with Master Builder.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-build-shield","deck":"stone","name":"Build: Bulwark Dome","phase":"Recruit","text":"A dome covers the picked space. Costs 10g with Master Builder.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-build-pontoon","deck":"stone","name":"Build: Causeway","phase":"Recruit","text":"A Causeway links the shores. Costs 10g with Master Builder.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""}],DECKS=[{"id":"stone","name":"Stone"},{"id":"sleet","name":"Salt"},{"id":"smoke","name":"Smoke"},{"id":"spark","name":"Spark"}];
 var NS="http://www.w3.org/2000/svg";
 var G={units:[],fogOn:false},cells=[],regs=[],FXT=null;
 for(var i=0;i<5;i++)cells.push({p:[110+(i-2)*34,85+(i%2?20:-18)],reg:0,sea:false,dungeon:false});
@@ -951,6 +951,194 @@ function sndSz(t, a, b, c) {
     puff(B, 0, 700, 0.09);
     rustle(B, 150, 3, 0.05);
     ghost(B, 500, 900, 0.04);
+  });
+})();
+
+/* ===== Stone sounds (request BT): heavy and gritty. Deep thuds, grinding blocks, chips of stone, dust hiss, hammer clanks.
+   one(t, n, B): t = size (1 Small, 2 Medium, 3 Big), n = spaces, B = ms offset. Sizes change length and weight, not loudness.
+   Everyone hears every effect. Nothing lingers. */
+(function () {
+  var R = SNDREG;
+  function thud(B, at, dur, g, f0) {
+    sndPlay("thud", B + at, function () {
+      sndTone({ at: B + at, dur: dur, type: "sine", f0: f0 || 95, f1: 38, gain: g, atk: 0.006, wet: 0.2, grit: 1.6 });
+      sndNoise({ at: B + at, dur: dur * 0.5, type: "lowpass", f0: 900, f1: 120, q: 0.8, gain: g * 0.6, atk: 0.004 });
+    });
+  }
+  function grind(B, at, dur, g) {
+    sndPlay("grind", B + at, function () {
+      sndNoise({ at: B + at, dur: dur, type: "bandpass", f0: 260, f1: 520, q: 2.5, gain: g, atk: dur / 1000 / 4, wet: 0.15 });
+      sndNoise({ at: B + at + 30, dur: dur * 0.9, type: "bandpass", f0: 700, f1: 380, q: 3, gain: g * 0.6, atk: dur / 1000 / 4 });
+    });
+  }
+  function chips(B, at, n, g) {
+    sndPlay("chips", B + at, function () {
+      for (var i = 0; i < Math.min(n, 10); i++) sndNoise({ at: B + at + i * (35 + Math.random() * 45), dur: 30, type: "bandpass", f0: 2200 + Math.random() * 2500, f1: 1200, q: 3, gain: g * (0.5 + Math.random() * 0.7), atk: 0.002 });
+    });
+  }
+  function clank(B, at, g, f) {
+    sndPlay("clank", B + at, function () {
+      sndTone({ at: B + at, dur: 360, type: "triangle", f0: f || 1100, f1: (f || 1100) * 0.97, gain: g, atk: 0.002, wet: 0.25 });
+      sndNoise({ at: B + at, dur: 60, type: "highpass", f0: 2500, f1: 1500, q: 0.7, gain: g * 0.6, atk: 0.002 });
+    });
+  }
+  function dust(B, at, dur, g) {
+    sndPlay("dust", B + at, function () {
+      sndNoise({ at: B + at, dur: dur, type: "bandpass", f0: 1300, f1: 500, q: 0.7, gain: g, atk: 0.03 });
+    });
+  }
+  function rumble(B, at, dur, g) {
+    sndPlay("rumble", B + at, function () {
+      sndTone({ at: B + at, dur: dur, type: "sine", f0: 52, f1: 70, gain: g, atk: dur / 1000 / 2.5, wet: 0.3 });
+      sndNoise({ at: B + at, dur: dur, type: "lowpass", f0: 200, f1: 110, q: 1, gain: g * 0.5, atk: dur / 1000 / 2.5 });
+    });
+  }
+  function horn(B, at, dur, g) {
+    sndPlay("horn", B + at, function () {
+      sndTone({ at: B + at, dur: dur, type: "sawtooth", f0: 110, f1: 123, gain: g * 0.5, atk: dur / 1000 / 3, wet: 0.5, grit: 1.4 });
+      sndTone({ at: B + at, dur: dur, type: "sine", f0: 220, f1: 246, gain: g * 0.5, atk: dur / 1000 / 3, wet: 0.5 });
+    });
+  }
+  function cap(n) {
+    return Math.min(n, 10);
+  }
+  function def(id, fn) {
+    R[id] = { one: fn };
+  }
+  def("stone-master-builder", function (t, n, B) {
+    grind(B, 0, sndSz(t, 700, 1000, 1400), 0.14);
+    thud(B, 500, sndSz(t, 240, 340, 480), 0.26);
+    clank(B, 900, 0.1);
+    if (t >= 2) chips(B, 600, 6, 0.08);
+  });
+  def("stone-stone-roads", function (t, n, B) {
+    horn(B, 0, sndSz(t, 1200, 1600, 2200), 0.12);
+    for (var i = 0; i < 4; i++) clank(B, 150 + i * 230, 0.08, 900 + i * 90);
+    grind(B, 300, sndSz(t, 900, 1300, 1900), 0.12);
+    thud(B, 1100, sndSz(t, 260, 380, 520), 0.26);
+    if (t >= 2) rumble(B, 0, 1500, 0.2);
+    dust(B, 600, 900, 0.07);
+  });
+  def("stone-trench-line", function (t, n, B) {
+    thud(B, 0, 220, 0.2, 80);
+    grind(B, 100, 800, 0.1);
+    chips(B, 200, 5, 0.07);
+    dust(B, 300, 600, 0.06);
+  });
+  def("stone-garrison", function (t, n, B) {
+    thud(B, 0, 260, 0.22);
+    clank(B, 350, 0.08, 800);
+    horn(B, 100, 900, 0.07);
+    dust(B, 200, 600, 0.05);
+  });
+  def("stone-annexation", function (t, n, B) {
+    rumble(B, 0, sndSz(t, 900, 1300, 1800) + cap(n) * 40, 0.2);
+    thud(B, 400, sndSz(t, 260, 360, 500), 0.26);
+    horn(B, 300, sndSz(t, 900, 1300, 1800), 0.1);
+    dust(B, 500, 800, 0.06);
+  });
+  def("stone-reinforced-walls", function (t, n, B) {
+    thud(B, 0, 240, 0.22);
+    grind(B, 100, 700, 0.1);
+    clank(B, 400, 0.09, 1000);
+    chips(B, 450, 4, 0.06);
+  });
+  def("stone-muster", function (t, n, B) {
+    horn(B, 0, 800, 0.1);
+    thud(B, 300, 240, 0.22);
+    clank(B, 450, 0.08, 1200);
+    dust(B, 350, 500, 0.05);
+  });
+  def("stone-unyielding", function (t, n, B) {
+    thud(B, 0, sndSz(t, 300, 420, 600), 0.3, 70);
+    clank(B, 40, 0.14, 700);
+    rumble(B, 200, 1100, 0.14);
+    chips(B, 100, 6, 0.07);
+  });
+  def("stone-dig-in", function (t, n, B) {
+    thud(B, 0, 180, 0.18, 85);
+    grind(B, 80, 500, 0.1);
+    chips(B, 250, 4, 0.06);
+    dust(B, 300, 500, 0.05);
+  });
+  def("stone-watchtowers", function (t, n, B) {
+    grind(B, 0, 800, 0.12);
+    thud(B, 600, sndSz(t, 240, 340, 460), 0.24);
+    clank(B, 850, 0.08, 1300);
+    dust(B, 700, 600, 0.05);
+  });
+  def("stone-toll-gates", function (t, n, B) {
+    thud(B, 0, 220, 0.2);
+    clank(B, 300, 0.08, 1500);
+    sndPlay("coinz", B + 500, function () {
+      for (var i = 0; i < 4; i++) sndTone({ at: B + 500 + i * 90, dur: 200, type: "sine", f0: 2300 + i * 140, f1: 2200 + i * 140, gain: 0.05, atk: 0.003, wet: 0.2 });
+    });
+  });
+  def("stone-boiling-oil", function (t, n, B) {
+    sndPlay("oil", B, function () {
+      sndNoise({ at: B, dur: sndSz(t, 900, 1200, 1700), type: "highpass", f0: 1800, f1: 3500, q: 0.8, gain: 0.1, atk: 0.1 });
+      sndNoise({ at: B + 100, dur: sndSz(t, 800, 1100, 1600), type: "lowpass", f0: 700, f1: 300, q: 1, gain: 0.13, atk: 0.2 });
+    });
+    thud(B, 200, 200, 0.16, 120);
+  });
+  def("stone-high-ground", function (t, n, B) {
+    grind(B, 0, 700, 0.11);
+    thud(B, 550, 280, 0.22);
+    horn(B, 600, 900, 0.07);
+  });
+  def("stone-quarry", function (t, n, B) {
+    clank(B, 0, 0.12, 900);
+    clank(B, 220, 0.11, 850);
+    chips(B, 100, 6, 0.08);
+    thud(B, 400, 200, 0.16);
+    dust(B, 450, 500, 0.05);
+  });
+  def("stone-razorwire", function (t, n, B) {
+    sndPlay("wire", B, function () {
+      sndNoise({ at: B, dur: 260, type: "bandpass", f0: 3000, f1: 6500, q: 4, gain: 0.08, atk: 0.003 });
+      sndNoise({ at: B + 160, dur: 240, type: "bandpass", f0: 3500, f1: 5500, q: 4, gain: 0.07, atk: 0.003 });
+    });
+    clank(B, 300, 0.07, 1800);
+  });
+  def("stone-entrench", function (t, n, B) {
+    thud(B, 0, 220, 0.22, 80);
+    grind(B, 100, 700, 0.1);
+    chips(B, 300, 4, 0.06);
+  });
+  def("stone-build-fort", function (t, n, B) {
+    grind(B, 0, 700, 0.12);
+    thud(B, 500, 280, 0.24);
+    clank(B, 900, 0.1, 1000);
+    clank(B, 1100, 0.09, 1000);
+    chips(B, 950, 5, 0.06);
+  });
+  def("stone-build-wall", function (t, n, B) {
+    for (var i = 0; i < 5; i++) thud(B, i * 220, 160, 0.16, 90);
+    grind(B, 0, 1200, 0.1);
+    dust(B, 400, 800, 0.06);
+  });
+  def("stone-build-shield", function (t, n, B) {
+    grind(B, 0, 900, 0.12);
+    thud(B, 700, 320, 0.26);
+    sndPlay("dome", B + 800, function () {
+      sndTone({ at: B + 800, dur: 1200, type: "sine", f0: 160, f1: 130, gain: 0.1, atk: 0.2, wet: 0.5 });
+    });
+    dust(B, 800, 700, 0.06);
+  });
+  def("stone-build-pontoon", function (t, n, B) {
+    sndPlay("splash", B, function () {
+      sndNoise({ at: B, dur: 500, type: "lowpass", f0: 1800, f1: 300, q: 0.8, gain: 0.14, atk: 0.01, wet: 0.2 });
+    });
+    clank(B, 500, 0.1, 700);
+    clank(B, 700, 0.09, 700);
+    thud(B, 900, 220, 0.18);
+  });
+  def("stone-demolish", function (t, n, B) {
+    thud(B, 0, sndSz(t, 320, 440, 600), 0.3, 100);
+    chips(B, 120, 10, 0.1);
+    grind(B, 150, 700, 0.1);
+    dust(B, 300, 1000, 0.09);
+    rumble(B, 100, 900, 0.14);
   });
 })();
 
@@ -2568,14 +2756,1858 @@ function bzTrail(a, b) {
   fxSparks(g, x2, y2, 10, an, 300, 26);
 }
 
+var STONEC="#e67e22";
+function sAn(e, kf, o) {
+  if (e && e.animate) {
+    var a = Object.assign({ fill: "both" }, o);
+    return e.animate(kf, a);
+  }
+}
+
+function sStarP(x, y, r) {
+  var q = r * 0.28;
+  return (
+    "M" +
+    x +
+    " " +
+    (y - r) +
+    " Q" +
+    (x + q) +
+    " " +
+    (y - q) +
+    " " +
+    (x + r) +
+    " " +
+    y +
+    " Q" +
+    (x + q) +
+    " " +
+    (y + q) +
+    " " +
+    x +
+    " " +
+    (y + r) +
+    " Q" +
+    (x - q) +
+    " " +
+    (y + q) +
+    " " +
+    (x - r) +
+    " " +
+    y +
+    " Q" +
+    (x - q) +
+    " " +
+    (y - q) +
+    " " +
+    x +
+    " " +
+    (y - r) +
+    " Z"
+  );
+}
+
+function sStar(L, x, y, r, col) {
+  return mfx(L, "path", { d: sStarP(x, y, r), fill: col || "#fff" });
+}
+
+function sTwinkle(L, x, y, r, dl, col) {
+  var s = sStar(L, x, y, r, col || "#fff");
+  sAn(
+    s,
+    [
+      { transform: "scale(0) rotate(0)", opacity: 0 },
+      { transform: "scale(1.3) rotate(45deg)", opacity: 1, offset: 0.35 },
+      { transform: "scale(.2) rotate(90deg)", opacity: 0 },
+    ],
+    { duration: 900, delay: dl || 0, easing: "ease-out" },
+  );
+  sRm(s, (dl || 0) + 1000);
+  return s;
+}
+
+function sPulse(L, x, y, R, dl, col, dur, w) {
+  var rg = mfx(L, "circle", { cx: x, cy: y, r: R, fill: "none", stroke: col || "#fff4c2", "stroke-width": w || 2 });
+  sAn(
+    rg,
+    [
+      { transform: "scale(.08)", opacity: 0.95 },
+      { transform: "scale(1)", opacity: 0 },
+    ],
+    { duration: dur || 1500, delay: dl || 0, easing: "ease-out" },
+  );
+  sRm(rg, (dl || 0) + (dur || 1500) + 100);
+  return rg;
+}
+
+function gCoin(L, x, y) {
+  var g = el("g", {}, L);
+  el("circle", { cx: x, cy: y, r: 4, fill: "#f1c40f", stroke: "#9a7d0a", "stroke-width": 1.1 }, g);
+  var t = el(
+    "text",
+    { x: x, y: y + 2.4, "text-anchor": "middle", style: "font:900 5.5px system-ui,sans-serif;fill:#7d6608" },
+    g,
+  );
+  t.textContent = "$";
+  return g;
+}
+
+function sRm(e, ms) {
+  setTimeout(function () {
+    try {
+      e.remove();
+    } catch (x) {}
+  }, ms);
+}
+
+function sLine(L, a, b, col, w, op) {
+  return mfx(L, "line", {
+    x1: a[0],
+    y1: a[1],
+    x2: b[0],
+    y2: b[1],
+    stroke: col,
+    "stroke-width": w,
+    "stroke-linecap": "round",
+    "stroke-opacity": op === undefined ? 1 : op,
+  });
+}
+
+function magicCircle(L, x, y, R, dl, dur, col, flat) {
+  dl = dl || 0;
+  dur = dur || 2000;
+  col = col || SPK;
+  var g = mfx(L, "g", {}),
+    gg = mfx(g, "g", {});
+  gg.setAttribute("transform", "translate(" + x + " " + y + ") scale(1 " + (flat ? 0.42 : 1) + ")");
+  var r1 = mfx(gg, "g", {}),
+    r2 = mfx(gg, "g", {});
+  [r1, r2, g].forEach(function (e) {
+    e.style.transformBox = "fill-box";
+    e.style.transformOrigin = "center";
+  });
+  mfx(r1, "circle", { cx: 0, cy: 0, r: R, fill: "none", stroke: col, "stroke-width": Math.max(0.8, R * 0.07) });
+  mfx(r1, "circle", {
+    cx: 0,
+    cy: 0,
+    r: R * 0.86,
+    fill: "none",
+    stroke: "#fff",
+    "stroke-width": Math.max(0.5, R * 0.03),
+    "stroke-dasharray": (R * 0.1).toFixed(2) + " " + (R * 0.07).toFixed(2),
+  });
+  for (var i = 0; i < 12; i++) {
+    var a = (i / 12) * 6.283;
+    mfx(r1, "circle", {
+      cx: Math.cos(a) * R * 0.93,
+      cy: Math.sin(a) * R * 0.93,
+      r: Math.max(0.5, R * 0.045),
+      fill: i % 3 ? "#fff" : col,
+    });
+  }
+  var d = "";
+  for (var k = 0; k < 16; k++) {
+    var a2 = (k / 16) * 6.283,
+      rr = k % 2 ? R * 0.42 : R * 0.78;
+    d += (k ? "L" : "M") + (Math.cos(a2) * rr).toFixed(2) + " " + (Math.sin(a2) * rr).toFixed(2);
+  }
+  mfx(r2, "path", {
+    d: d + "Z",
+    fill: "none",
+    stroke: col,
+    "stroke-width": Math.max(0.6, R * 0.04),
+    "stroke-linejoin": "round",
+  });
+  mfx(r2, "circle", {
+    cx: 0,
+    cy: 0,
+    r: R * 0.4,
+    fill: "none",
+    stroke: "#fff",
+    "stroke-width": Math.max(0.5, R * 0.03),
+  });
+  mfx(r2, "path", { d: sStarP(0, 0, R * 0.26), fill: col, "fill-opacity": 0.85 });
+  var gl = mfx(gg, "circle", { cx: 0, cy: 0, r: R * 1.05, fill: col, "fill-opacity": 0.12 });
+  sAn(
+    g,
+    [
+      { transform: "scale(.15)", opacity: 0 },
+      { transform: "scale(1.06)", opacity: 1, offset: 0.18 },
+      { transform: "scale(1)", opacity: 1, offset: 0.75 },
+      { transform: "scale(1.12)", opacity: 0 },
+    ],
+    { duration: dur, delay: dl, easing: "ease-out" },
+  );
+  sAn(r1, [{ transform: "rotate(0)" }, { transform: "rotate(150deg)" }], {
+    duration: dur,
+    delay: dl,
+    easing: "linear",
+  });
+  sAn(r2, [{ transform: "rotate(0)" }, { transform: "rotate(-220deg)" }], {
+    duration: dur,
+    delay: dl,
+    easing: "linear",
+  });
+  sRm(g, dl + dur + 100);
+  return g;
+}
+
+function bannerG(L, x, y, col) {
+  var g = mfx(L, "g", { class: "pban" });
+  mfx(g, "line", {
+    x1: x,
+    y1: y,
+    x2: x,
+    y2: y - 24,
+    stroke: "#d9c58a",
+    "stroke-width": 1.6,
+    "stroke-linecap": "round",
+  });
+  mfx(g, "circle", { cx: x, cy: y - 25, r: 1.6, fill: "#f5d77a" });
+  var f = mfx(g, "path", {
+    d:
+      "M" +
+      x +
+      " " +
+      (y - 23) +
+      " L" +
+      (x + 15) +
+      " " +
+      (y - 20) +
+      " L" +
+      (x + 11) +
+      " " +
+      (y - 15.5) +
+      " L" +
+      (x + 15) +
+      " " +
+      (y - 11) +
+      " L" +
+      x +
+      " " +
+      (y - 13) +
+      " Z",
+    fill: col,
+    stroke: "#1b1206",
+    "stroke-width": 0.8,
+  });
+  f.setAttribute("class", "pflag");
+  f.style.transformOrigin = "0% 50%";
+  return g;
+}
+
+function emojiBadge(L, x, y, e) {
+  var g = mfx(L, "g", { class: "pbadge" });
+  mfx(g, "circle", { cx: x, cy: y, r: 7.5, fill: "rgba(20,15,8,.85)", stroke: "#d4ac0d", "stroke-width": 1 });
+  mfx(g, "text", { x: x, y: y + 3.4, "text-anchor": "middle", style: "font-size:9px" }, e);
+  return g;
+}
+
+function cardG(L, x, y, col) {
+  var g = el("g", {}, L);
+  el(
+    "rect",
+    {
+      x: x - 5,
+      y: y - 7,
+      width: 10,
+      height: 14,
+      rx: 1.5,
+      fill: "#2a1f10",
+      stroke: col || "#e8c06a",
+      "stroke-width": 1.2,
+    },
+    g,
+  );
+  el(
+    "rect",
+    {
+      x: x - 3,
+      y: y - 5,
+      width: 6,
+      height: 10,
+      rx: 1,
+      fill: "none",
+      stroke: col || "#e8c06a",
+      "stroke-width": 0.6,
+      "stroke-opacity": 0.6,
+    },
+    g,
+  );
+  var t = el(
+    "text",
+    { x: x, y: y + 2.2, "text-anchor": "middle", style: "font-size:5px;fill:" + (col || "#e8c06a") },
+    g,
+  );
+  t.textContent = "✦";
+  return g;
+}
+
+function flyArc(e, a, b, dur, dl, lift, spin) {
+  var dx = b[0] - a[0],
+    dy = b[1] - a[1],
+    h = lift !== undefined ? lift : Math.min(70, Math.hypot(dx, dy) * 0.4) + 10;
+  e.style.transformBox = "fill-box";
+  e.style.transformOrigin = "center";
+  if (e.animate)
+    e.animate(
+      [
+        { transform: "translate(0,0) rotate(0) scale(.4)", opacity: 0 },
+        { transform: "translate(0,0) rotate(0) scale(1.1)", opacity: 1, offset: 0.1 },
+        {
+          transform:
+            "translate(" +
+            (dx * 0.5).toFixed(1) +
+            "px," +
+            (dy * 0.5 - h).toFixed(1) +
+            "px) rotate(" +
+            (spin || 0) / 2 +
+            "deg) scale(1.3)",
+          opacity: 1,
+          offset: 0.5,
+        },
+        {
+          transform:
+            "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) rotate(" + (spin || 0) + "deg) scale(1)",
+          opacity: 1,
+          offset: 0.9,
+        },
+        { transform: "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) scale(.8)", opacity: 0 },
+      ],
+      { duration: dur, delay: dl, easing: "ease-in-out", fill: "both" },
+    );
+}
+
+function coinFlight(L, a, b, n, dl) {
+  for (var i = 0; i < n; i++) {
+    (function (i) {
+      var c = gCoin(L, a[0], a[1]),
+        dx = b[0] - a[0],
+        dy = b[1] - a[1],
+        h = Math.min(60, Math.hypot(dx, dy) * 0.35) + 10,
+        jx = rnd(-4, 4),
+        jy = rnd(-4, 4);
+      if (c.animate)
+        c.animate(
+          [
+            { transform: "translate(0,0)", opacity: 0 },
+            { transform: "translate(0,0)", opacity: 1, offset: 0.08 },
+            {
+              transform: "translate(" + (dx * 0.5 + jx).toFixed(1) + "px," + (dy * 0.5 - h + jy).toFixed(1) + "px)",
+              opacity: 1,
+              offset: 0.5,
+            },
+            {
+              transform: "translate(" + (dx + jx).toFixed(1) + "px," + (dy + jy).toFixed(1) + "px)",
+              opacity: 1,
+              offset: 0.92,
+            },
+            { transform: "translate(" + (dx + jx).toFixed(1) + "px," + (dy + jy).toFixed(1) + "px)", opacity: 0 },
+          ],
+          { duration: 1100, delay: dl + i * 90, easing: "ease-in-out", fill: "both" },
+        );
+      setTimeout(
+        function () {
+          c.remove();
+        },
+        dl + i * 90 + 1300,
+      );
+    })(i);
+  }
+}
+
+function eyeFx(L, x, y, dl, col) {
+  var g = mfx(L, "g", {}),
+    c = col || "#f5d77a";
+  var lidT = mfx(g, "path", {
+      d: "M" + (x - 14) + " " + y + " Q" + x + " " + (y - 12) + " " + (x + 14) + " " + y,
+      fill: "none",
+      stroke: c,
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+    }),
+    lidB = mfx(g, "path", {
+      d: "M" + (x - 14) + " " + y + " Q" + x + " " + (y + 12) + " " + (x + 14) + " " + y,
+      fill: "none",
+      stroke: c,
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+    });
+  var white = mfx(g, "ellipse", { cx: x, cy: y, rx: 13, ry: 7, fill: "#fff8e6" }),
+    iris = mfx(g, "circle", { cx: x, cy: y, r: 5, fill: c }),
+    pup = mfx(g, "circle", { cx: x, cy: y, r: 2.4, fill: "#120c05" });
+  g.insertBefore(white, lidT);
+  g.insertBefore(iris, lidT);
+  g.insertBefore(pup, lidT);
+  var lashes = [];
+  for (var i = -2; i <= 2; i++) {
+    lashes.push(
+      mfx(g, "path", {
+        d: "M" + (x + i * 5) + " " + (y - (i === 0 ? 7 : 6)) + " l" + i * 1.5 + " -5",
+        stroke: c,
+        "stroke-width": 1.4,
+        "stroke-linecap": "round",
+      }),
+    );
+  }
+  [white, iris, pup].forEach(function (e) {
+    e.style.transformBox = "fill-box";
+    e.style.transformOrigin = "center";
+    e.animate &&
+      e.animate(
+        [
+          { transform: "scaleY(.05)" },
+          { transform: "scaleY(.05)", offset: 0.28 },
+          { transform: "scaleY(1.25)", offset: 0.33 },
+          { transform: "scaleY(1)", offset: 0.38 },
+          { transform: "scaleY(1)", offset: 0.86 },
+          { transform: "scaleY(.05)", offset: 0.92 },
+          { transform: "scaleY(.05)" },
+        ],
+        { duration: 2600, delay: dl, fill: "both" },
+      );
+  });
+  lidT.animate &&
+    lidT.animate(
+      [
+        { d: 'path("M' + (x - 14) + " " + y + " Q" + x + " " + y + " " + (x + 14) + " " + y + '")' },
+        { d: 'path("M' + (x - 14) + " " + y + " Q" + x + " " + y + " " + (x + 14) + " " + y + '")', offset: 0.28 },
+        {
+          d: 'path("M' + (x - 14) + " " + y + " Q" + x + " " + (y - 16) + " " + (x + 14) + " " + y + '")',
+          offset: 0.33,
+        },
+        {
+          d: 'path("M' + (x - 14) + " " + y + " Q" + x + " " + (y - 12) + " " + (x + 14) + " " + y + '")',
+          offset: 0.38,
+        },
+        {
+          d: 'path("M' + (x - 14) + " " + y + " Q" + x + " " + (y - 12) + " " + (x + 14) + " " + y + '")',
+          offset: 0.86,
+        },
+        { d: 'path("M' + (x - 14) + " " + y + " Q" + x + " " + y + " " + (x + 14) + " " + y + '")', offset: 0.92 },
+        { d: 'path("M' + (x - 14) + " " + y + " Q" + x + " " + y + " " + (x + 14) + " " + y + '")' },
+      ],
+      { duration: 2600, delay: dl, fill: "both" },
+    );
+  lashes.forEach(function (e) {
+    e.animate &&
+      e.animate(
+        [
+          { opacity: 0 },
+          { opacity: 0, offset: 0.3 },
+          { opacity: 1, offset: 0.34 },
+          { opacity: 1, offset: 0.86 },
+          { opacity: 0, offset: 0.9 },
+          { opacity: 0 },
+        ],
+        { duration: 2600, delay: dl, fill: "both" },
+      );
+  });
+  iris.animate &&
+    setTimeout(function () {
+      try {
+        iris.animate(
+          [
+            { transform: "translateX(0)" },
+            { transform: "translateX(-3px)", offset: 0.3 },
+            { transform: "translateX(3px)", offset: 0.7 },
+            { transform: "translateX(0)" },
+          ],
+          { duration: 900, composite: "add" },
+        );
+        pup.animate(
+          [
+            { transform: "translateX(0)" },
+            { transform: "translateX(-3px)", offset: 0.3 },
+            { transform: "translateX(3px)", offset: 0.7 },
+            { transform: "translateX(0)" },
+          ],
+          { duration: 900, composite: "add" },
+        );
+      } catch (e) {}
+    }, dl + 1100);
+  var gl = mfx(g, "ellipse", {
+    cx: x,
+    cy: y,
+    rx: 22,
+    ry: 13,
+    fill: "none",
+    stroke: c,
+    "stroke-width": 1,
+    "stroke-opacity": 0.6,
+  });
+  gl.animate &&
+    gl.animate(
+      [
+        { opacity: 0, transform: "scale(.6)" },
+        { opacity: 0, transform: "scale(.6)", offset: 0.3 },
+        { opacity: 1, transform: "scale(1)", offset: 0.36 },
+        { opacity: 0, transform: "scale(1.6)", offset: 0.55 },
+        { opacity: 0 },
+      ],
+      { duration: 2600, delay: dl, fill: "both" },
+    );
+  g.animate &&
+    g.animate(
+      [
+        { transform: "translateY(6px)", opacity: 0 },
+        { transform: "translateY(0)", opacity: 1, offset: 0.12 },
+        { opacity: 1, offset: 0.9 },
+        { opacity: 0 },
+      ],
+      { duration: 2600, delay: dl, fill: "both" },
+    );
+  setTimeout(function () {
+    g.remove();
+  }, dl + 2700);
+}
+
+/* --- Stone visuals --- */
+var STG = "#8d8577",
+  STD = "#4a443b",
+  STL = "#c9bfae",
+  DUST = "#b8a98f";
+
+
+function stDust(L, x, y, n, dl, sc) {
+  sc = sc || 1;
+  dl = dl || 0;
+  for (var i = 0; i < n; i++) {
+    var a = rnd(-3.0, -0.1),
+      d = rnd(8, 22) * sc,
+      p = mfx(L, "circle", { cx: x + rnd(-6, 6) * sc, cy: y, r: rnd(3, 6) * sc, fill: DUST, "fill-opacity": 0.55 });
+    sAn(
+      p,
+      [
+        { transform: "translate(0,0) scale(.3)", opacity: 0 },
+        {
+          transform:
+            "translate(" +
+            (Math.cos(a) * d * 0.5).toFixed(1) +
+            "px," +
+            (Math.sin(a) * d * 0.3).toFixed(1) +
+            "px) scale(1)",
+          opacity: 0.9,
+          offset: 0.25,
+        },
+        {
+          transform:
+            "translate(" +
+            (Math.cos(a) * d).toFixed(1) +
+            "px," +
+            (Math.sin(a) * d * 0.5 - 4).toFixed(1) +
+            "px) scale(1.8)",
+          opacity: 0,
+        },
+      ],
+      { duration: 900, delay: dl + rnd(0, 120), easing: "ease-out" },
+    );
+    sRm(p, dl + 1100);
+  }
+}
+function stChips(L, x, y, n, dl, sc) {
+  sc = sc || 1;
+  dl = dl || 0;
+  for (var i = 0; i < n; i++) {
+    var a = rnd(-3.0, -0.15),
+      d = rnd(12, 30) * sc,
+      s = rnd(1.4, 2.8) * sc,
+      c = mfx(L, "rect", {
+        x: x - s / 2,
+        y: y - s / 2,
+        width: s,
+        height: s,
+        fill: i % 2 ? STG : STL,
+        stroke: STD,
+        "stroke-width": 0.3,
+      });
+    sAn(
+      c,
+      [
+        { transform: "translate(0,0) rotate(0)", opacity: 1 },
+        {
+          transform:
+            "translate(" + (Math.cos(a) * d).toFixed(1) + "px," + (Math.sin(a) * d).toFixed(1) + "px) rotate(200deg)",
+          opacity: 1,
+          offset: 0.45,
+        },
+        {
+          transform:
+            "translate(" +
+            (Math.cos(a) * d * 1.3).toFixed(1) +
+            "px," +
+            (Math.sin(a) * d * 0.5 + 12 * sc).toFixed(1) +
+            "px) rotate(400deg)",
+          opacity: 0,
+        },
+      ],
+      { duration: 900, delay: dl, easing: "cubic-bezier(.2,.7,.4,1)" },
+    );
+    sRm(c, dl + 1000);
+  }
+}
+function stBlocks(L, x, y, dl, sc, col) {
+  sc = sc || 1;
+  dl = dl || 0;
+  var g = mfx(L, "g", {}),
+    bw = 7 * sc,
+    bh = 4.2 * sc,
+    rows = [[-1.5, -0.5, 0.5], [-1, 0], [-0.5]],
+    k = 0;
+  rows.forEach(function (r, ri) {
+    r.forEach(function (cx) {
+      var bx = x + cx * bw - bw / 2 + bw / 2,
+        by = y - ri * bh - bh,
+        b = mfx(g, "rect", {
+          x: bx - bw / 2,
+          y: by,
+          width: bw - 0.6,
+          height: bh - 0.5,
+          rx: 0.6,
+          fill: ri === 2 && col ? col : k % 2 ? STG : "#9c9384",
+          stroke: STD,
+          "stroke-width": 0.5,
+        });
+      sAn(
+        b,
+        [
+          { transform: "translateY(" + -34 * sc + "px)", opacity: 0 },
+          { transform: "translateY(" + -30 * sc + "px)", opacity: 1, offset: 0.2 },
+          { transform: "translateY(0)", opacity: 1, offset: 0.5 },
+          { transform: "translateY(0)", opacity: 1, offset: 0.9 },
+          { transform: "translateY(0)", opacity: 0 },
+        ],
+        { duration: 2600, delay: dl + k * 130, easing: "ease-in" },
+      );
+      k++;
+    });
+  });
+  stDust(L, x, y + 1, 7, dl + 500, sc);
+  stDust(L, x, y + 1, 5, dl + k * 130 + 300, sc * 0.8);
+  sRm(g, dl + k * 130 + 2700);
+  return g;
+}
+/* a straight-edged line through points */
+function stLineD(pts) {
+  return pts
+    .map(function (q, i) {
+      return (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1);
+    })
+    .join(" ");
+}
+/* the sea stretches of one road, as straight pieces that reach the shore (half way to the land space either side) */
+function stDeckD(pts, sea) {
+  var out = [],
+    n = pts.length,
+    i = 0,
+    mid = function (a, b) {
+      return [(pts[a][0] + pts[b][0]) / 2, (pts[a][1] + pts[b][1]) / 2];
+    };
+  while (i < n) {
+    if (!sea[i]) {
+      i++;
+      continue;
+    }
+    var a = i;
+    while (i < n && sea[i]) i++;
+    var run = [];
+    run.push(a > 0 ? mid(a - 1, a) : pts[a]);
+    for (var q = a; q < i; q++) run.push(pts[q]);
+    run.push(i < n ? mid(i - 1, i) : pts[i - 1]);
+    out.push(stLineD(run));
+  }
+  return out.join(" ");
+}
+/* all the roads of one kingdom as ONE shape per layer: a stone pontoon bridge (stone floats under the sea stretches, an
+   owner-colour outline, a grey stone slab with joints). Every road is a piece of the same path, so where roads meet there
+   is no doubled-up overlap. chains = [{ pts, sea }]. Returns the paths. */
+function stRoadPts(g, chains, col) {
+  var out = [],
+    P = function (d, c, w, dash, cap) {
+      if (!d) return null;
+      var e = mfx(g, "path", {
+        d: d,
+        fill: "none",
+        stroke: c,
+        "stroke-width": w,
+        "stroke-linecap": cap || "round",
+        "stroke-linejoin": "round",
+      });
+      if (dash) e.setAttribute("stroke-dasharray", dash);
+      out.push(e);
+      return e;
+    };
+  chains = chains.filter(function (c) {
+    return c.pts.length > 1;
+  });
+  if (!chains.length) return out;
+  var deck = chains
+      .map(function (c) {
+        return stDeckD(c.pts, c.sea);
+      })
+      .join(" "),
+    road = chains
+      .map(function (c) {
+        return stLineD(c.pts);
+      })
+      .join(" ");
+  if (deck.replace(/\s/g, "")) {
+    P(deck, "#3f3b33", 13.4, "4.4 4.2", "butt");
+    P(deck, "#8d8577", 12, "4.4 4.2", "butt");
+  }
+  P(road, col || "#ffd877", 10);
+  P(road, "#8d8577", 7);
+  P(road, "#6f685a", 7, "0.7 3.3", "butt");
+  P(road, "#cfc6b4", 1.6, "3 2.6", "butt");
+  return out;
+}
+/* chains of road edges: each chain runs between junctions / ends, as a list of space ids */
+function stRoadChains(E) {
+  var adj = {},
+    used = {},
+    chains = [];
+  E.forEach(function (e) {
+    (adj[e[0]] = adj[e[0]] || []).push(e[1]);
+    (adj[e[1]] = adj[e[1]] || []).push(e[0]);
+  });
+  var key = function (a, b) {
+    return a < b ? a + "-" + b : b + "-" + a;
+  };
+  function walk(a, b) {
+    var ch = [a, b];
+    used[key(a, b)] = 1;
+    var prev = a,
+      cur = b;
+    while (adj[cur].length === 2) {
+      var nx = adj[cur][0] === prev ? adj[cur][1] : adj[cur][0];
+      if (used[key(cur, nx)]) break;
+      used[key(cur, nx)] = 1;
+      ch.push(nx);
+      prev = cur;
+      cur = nx;
+    }
+    return ch;
+  }
+  Object.keys(adj).forEach(function (n) {
+    n = +n;
+    if (adj[n].length === 2) return;
+    adj[n].forEach(function (m) {
+      if (!used[key(n, m)]) chains.push(walk(n, m));
+    });
+  });
+  /* anything left over is a loop: draw it once */
+  E.forEach(function (e) {
+    if (!used[key(e[0], e[1])]) chains.push(walk(e[0], e[1]));
+  });
+  return chains;
+}
+/* roads (a list of space-id chains) as one see-through shape */
+function stRoadLine(g, lists, col) {
+  if (lists.length && typeof lists[0] === "number") lists = [lists];
+  var chains = lists.map(function (list) {
+      var cs = list.filter(function (n) {
+        return !!cells[n];
+      });
+      return {
+        pts: cs.map(function (n) {
+          return cells[n].p;
+        }),
+        sea: cs.map(function (n) {
+          return !!cells[n].sea;
+        }),
+      };
+    }),
+    inner = mfx(g, "g", { opacity: 0.65 });
+  return { g: inner, paths: stRoadPts(inner, chains, col) };
+}
+/* roads live on their own layer under the tokens and the effects */
+function roadLayer() {
+  var g = document.getElementById("roadlayer");
+  if (g && g.isConnected) return g;
+  var ref = (typeof tokG !== "undefined" && tokG) || document.getElementById("pfx"); /* under the units */
+  if (!ref || !ref.parentNode) return null;
+  g = el("g", { id: "roadlayer", "pointer-events": "none" });
+  ref.parentNode.insertBefore(g, ref);
+  return g;
+}
+var ROADSIG = "";
+function drawRoads() {
+  var g = roadLayer();
+  if (!g || !G) return;
+  var f = G.fx,
+    parts = [],
+    work = [];
+  if (f && f.roads)
+    seatKs().forEach(function (k) {
+      var vis = stRoadChains(f.roads[k] || []).filter(function (ch) {
+        return !ch.every(function (n) {
+          return fogged(n);
+        });
+      });
+      if (!vis.length) return;
+      parts.push(
+        k +
+          ":" +
+          vis
+            .map(function (c) {
+              return c.join(",");
+            })
+            .join(";"),
+      );
+      work.push([k, vis]);
+    });
+  var sig = parts.join("|");
+  if (sig === ROADSIG && (sig ? g.childNodes.length : true)) return;
+  ROADSIG = sig;
+  g.innerHTML = "";
+  work.forEach(function (w) {
+    var wg = el("g", { class: "proad" }, g);
+    stRoadLine(wg, w[1], (PAL[FC[w[0]]] || PAL[0]).c);
+  });
+}
+(function () {
+  var r0 = render;
+  render = function () {
+    var r = r0.apply(this, arguments);
+    try {
+      drawRoads();
+    } catch (e) {}
+    return r;
+  };
+})();
+function stRoadDur(len) {
+  return Math.max(900, Math.min(3200, len * 11));
+}
+/* hammers pound the road into place, working outward from the capital to the end of the road */
+function stHammers(g, p0, len, dl, dur) {
+  var N = Math.max(6, Math.round(dur / 120));
+  [-1, 1].forEach(function (side, hi) {
+    var h = mfx(g, "g", { opacity: 0 }),
+      t = el("text", { x: 0, y: 4, "text-anchor": "middle", style: "font-size:14px" }, h);
+    t.textContent = "\ud83d\udd28";
+    var kf = [];
+    for (var i = 0; i <= N; i++) {
+      var f = i / N,
+        pt;
+      try {
+        pt = p0.getPointAtLength(len * Math.min(1, f + (hi ? 0.04 : 0)));
+      } catch (e) {
+        return;
+      }
+      kf.push({
+        transform:
+          "translate(" +
+          (pt.x + side * 5).toFixed(1) +
+          "px," +
+          (pt.y - 9).toFixed(1) +
+          "px) rotate(" +
+          ((i + hi) % 2 ? 20 : -55) +
+          "deg)",
+        opacity: 1,
+        offset: f,
+      });
+      if (i % 3 === hi) stDust(g, pt.x, pt.y, 1, dl + f * dur, 0.35);
+    }
+    kf[kf.length - 1].opacity = 0;
+    sAn(h, kf, { duration: dur + 150, delay: dl, easing: "linear" });
+    sRm(h, dl + dur + 400);
+  });
+}
+function stRoad(L, path, dl, perm, col) {
+  /* build outward from the capital */
+  var last = cells[path[path.length - 1]];
+  if (last && last.cap && !(cells[path[0]] && cells[path[0]].cap)) path = path.slice().reverse();
+  var g = mfx(L, "g", {}),
+    r = stRoadLine(g, path, col),
+    total = 0;
+  if (!perm) {
+    var big = null,
+      bigLen = 0;
+    r.paths.forEach(function (e) {
+      var len = 0;
+      try {
+        len = e.getTotalLength();
+      } catch (x) {}
+      if (len > bigLen) {
+        bigLen = len;
+        big = e;
+      }
+      total = Math.max(total, len);
+      var da = e.getAttribute("stroke-dasharray"),
+        dur = stRoadDur(len);
+      e.setAttribute("stroke-dasharray", len + " " + len);
+      sAn(e, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], {
+        duration: dur,
+        delay: dl || 0,
+        easing: "linear",
+        fill: "backwards",
+      });
+      setTimeout(
+        function () {
+          if (da) e.setAttribute("stroke-dasharray", da);
+          else e.removeAttribute("stroke-dasharray");
+        },
+        (dl || 0) + dur + 20,
+      );
+    });
+    if (big && !reduceMo()) stHammers(g, big, bigLen, dl || 0, stRoadDur(bigLen));
+    var end = cells[path[path.length - 1]];
+    if (end) stDust(L, end.p[0], end.p[1], 3, (dl || 0) + stRoadDur(total), 0.6);
+    var span = (dl || 0) + stRoadDur(total);
+    sAn(g, [{ opacity: 1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: span + 1600 });
+    sRm(g, span + 1700);
+  }
+  return g;
+}
+function stRing(L, x, y, R, col, w, dash, cls) {
+  var e = mfx(L, "ellipse", {
+    cx: x,
+    cy: y,
+    rx: R,
+    ry: R * 0.5,
+    fill: "none",
+    stroke: col,
+    "stroke-width": w,
+    "stroke-dasharray": dash || "",
+  });
+  if (cls) e.setAttribute("class", cls);
+  return e;
+}
+function stWireP(x, y, R) {
+  var d = "";
+  for (var i = 0; i <= 28; i++) {
+    var a = (i / 28) * 6.283,
+      r = R + (i % 2 ? 2.2 : -1.2);
+    d += (i ? "L" : "M") + (x + Math.cos(a) * r).toFixed(1) + " " + (y + Math.sin(a) * r * 0.5).toFixed(1);
+  }
+  return d;
+}
+function stTrenchFx(L, x, y, dl, sc) {
+  sc = sc || 1;
+  var r = stRing(L, x, y + 4 * sc, 20 * sc, "#3a2a18", 3.2 * sc, "5 2");
+  r.setAttribute("stroke-dasharray", (140 * sc).toFixed(0));
+  sAn(
+    r,
+    [
+      { strokeDashoffset: 140 * sc, opacity: 1 },
+      { strokeDashoffset: 0, opacity: 1, offset: 0.45 },
+      { strokeDashoffset: 0, opacity: 1, offset: 0.85 },
+      { opacity: 0 },
+    ],
+    { duration: 2400, delay: dl || 0 },
+  );
+  sRm(r, (dl || 0) + 2500);
+  for (var i = 0; i < 6; i++) {
+    var a = (i / 6) * 6.283;
+    stDust(L, x + Math.cos(a) * 20 * sc, y + 4 * sc + Math.sin(a) * 10 * sc, 2, (dl || 0) + i * 150, 0.6 * sc);
+  }
+}
+function stWireFx(L, x, y, dl, sc) {
+  sc = sc || 1;
+  var p = mfx(L, "path", {
+    d: stWireP(x, y + 3 * sc, 18 * sc),
+    fill: "none",
+    stroke: "#c9ccd2",
+    "stroke-width": 1.1 * sc,
+  });
+  var Ln = 200;
+  try {
+    Ln = p.getTotalLength();
+  } catch (e) {}
+  p.setAttribute("stroke-dasharray", Ln);
+  sAn(
+    p,
+    [
+      { strokeDashoffset: Ln, opacity: 1 },
+      { strokeDashoffset: 0, opacity: 1, offset: 0.5 },
+      { strokeDashoffset: 0, opacity: 1, offset: 0.85 },
+      { opacity: 0 },
+    ],
+    { duration: 2300, delay: dl || 0 },
+  );
+  sRm(p, (dl || 0) + 2400);
+  for (var i = 0; i < 5; i++)
+    sTwinkle(L, x + rnd(-18, 18) * sc, y + rnd(-6, 10) * sc, 2.4 * sc, (dl || 0) + 600 + i * 120, "#e8ecf2");
+}
+function stShieldP(x, y, s) {
+  return (
+    "M" +
+    x +
+    " " +
+    (y - 11 * s) +
+    " L" +
+    (x + 9 * s) +
+    " " +
+    (y - 7 * s) +
+    " L" +
+    (x + 8 * s) +
+    " " +
+    (y + 3 * s) +
+    " Q" +
+    x +
+    " " +
+    (y + 12 * s) +
+    " " +
+    (x - 8 * s) +
+    " " +
+    (y + 3 * s) +
+    " L" +
+    (x - 9 * s) +
+    " " +
+    (y - 7 * s) +
+    " Z"
+  );
+}
+function stWallFx(L, x, y, dl, sc, txt) {
+  sc = sc || 1;
+  dl = dl || 0;
+  var g = mfx(L, "g", {}),
+    sh = mfx(g, "path", { d: stShieldP(x, y - 6 * sc, sc), fill: "#9c9384", stroke: STD, "stroke-width": 1.2 * sc });
+  mfx(g, "path", {
+    d:
+      "M" +
+      (x - 6 * sc) +
+      " " +
+      (y - 10 * sc) +
+      " L" +
+      (x + 6 * sc) +
+      " " +
+      (y - 10 * sc) +
+      " M" +
+      (x - 7 * sc) +
+      " " +
+      (y - 5 * sc) +
+      " L" +
+      (x + 7 * sc) +
+      " " +
+      (y - 5 * sc) +
+      " M" +
+      x +
+      " " +
+      (y - 15 * sc) +
+      " L" +
+      x +
+      " " +
+      (y - 10 * sc) +
+      " M" +
+      (x - 3 * sc) +
+      " " +
+      (y - 10 * sc) +
+      " L" +
+      (x - 3 * sc) +
+      " " +
+      (y - 5 * sc) +
+      " M" +
+      (x + 3 * sc) +
+      " " +
+      (y - 10 * sc) +
+      " L" +
+      (x + 3 * sc) +
+      " " +
+      (y - 5 * sc),
+    stroke: STD,
+    "stroke-width": 0.6 * sc,
+    fill: "none",
+  });
+  g.style.transformBox = "fill-box";
+  g.style.transformOrigin = "center";
+  sAn(
+    g,
+    [
+      { transform: "translateY(-20px) scale(1.6)", opacity: 0 },
+      { transform: "translateY(0) scale(1)", opacity: 1, offset: 0.18, easing: "ease-out" },
+      { transform: "scale(1)", opacity: 1, offset: 0.8 },
+      { transform: "scale(1)", opacity: 0 },
+    ],
+    { duration: 2200, delay: dl, easing: "ease-in" },
+  );
+  stDust(L, x, y + 4 * sc, 6, dl + 380, sc);
+  if (txt) {
+    var t = mfx(
+      L,
+      "text",
+      {
+        x: x + 12 * sc,
+        y: y - 14 * sc,
+        "text-anchor": "middle",
+        style:
+          "font:900 " +
+          (9 * sc).toFixed(1) +
+          "px Cinzel,Georgia,serif;fill:#fff;paint-order:stroke;stroke:" +
+          STONEC +
+          ";stroke-width:" +
+          (2 * sc).toFixed(1) +
+          "px",
+      },
+      txt,
+    );
+    sAn(
+      t,
+      [
+        { transform: "translateY(4px)", opacity: 0 },
+        { transform: "translateY(4px)", opacity: 0, offset: 0.2 },
+        { transform: "translateY(0)", opacity: 1, offset: 0.35 },
+        { opacity: 1, offset: 0.8 },
+        { transform: "translateY(-6px)", opacity: 0 },
+      ],
+      { duration: 2200, delay: dl },
+    );
+    sRm(t, dl + 2300);
+  }
+  sRm(g, dl + 2300);
+  return g;
+}
+function stTowerFx(L, x, y, dl, sc) {
+  sc = sc || 1;
+  dl = dl || 0;
+  var g = mfx(L, "g", {}),
+    tw = mfx(g, "rect", {
+      x: x - 3 * sc,
+      y: y - 20 * sc,
+      width: 6 * sc,
+      height: 20 * sc,
+      fill: "#9c9384",
+      stroke: STD,
+      "stroke-width": 0.7,
+    }),
+    top = mfx(g, "rect", {
+      x: x - 4.5 * sc,
+      y: y - 23 * sc,
+      width: 9 * sc,
+      height: 4 * sc,
+      fill: STG,
+      stroke: STD,
+      "stroke-width": 0.7,
+    });
+  tw.style.transformOrigin = "50% 100%";
+  top.style.transformOrigin = "50% 100%";
+  [tw, top].forEach(function (e, i) {
+    sAn(
+      e,
+      [
+        { transform: "scaleY(0)" + (i ? " translateY(20px)" : ""), opacity: 1 },
+        { transform: "scaleY(1)", opacity: 1, offset: 0.2 },
+        { transform: "scaleY(1)", opacity: 1, offset: 0.85 },
+        { opacity: 0 },
+      ],
+      { duration: 2800, delay: dl, easing: "ease-out" },
+    );
+  });
+  var lt = mfx(g, "circle", { cx: x, cy: y - 21 * sc, r: 2 * sc, fill: "#fff6c8" });
+  sAn(
+    lt,
+    [
+      { opacity: 0 },
+      { opacity: 0, offset: 0.2 },
+      { opacity: 1, offset: 0.3 },
+      { opacity: 1, offset: 0.85 },
+      { opacity: 0 },
+    ],
+    { duration: 2800, delay: dl },
+  );
+  for (var i = 0; i < 3; i++) sPulse(L, x, y, 40 * sc, dl + 600 + i * 380, "#fff4c2", 1400, 1.4 * sc);
+  stDust(L, x, y, 5, dl + 100, sc);
+  sRm(g, dl + 2900);
+}
+function stOilFx(L, x, y, dl, sc) {
+  sc = sc || 1;
+  dl = dl || 0;
+  var c = mfx(
+    L,
+    "text",
+    { x: x + 6 * sc, y: y - 20 * sc, "text-anchor": "middle", style: "font-size:" + (13 * sc).toFixed(0) + "px" },
+    "🪣",
+  );
+  sAn(
+    c,
+    [
+      { transform: "translateY(-8px) rotate(0)", opacity: 0 },
+      { transform: "rotate(0)", opacity: 1, offset: 0.15 },
+      { transform: "rotate(-70deg)", opacity: 1, offset: 0.35 },
+      { transform: "rotate(-70deg)", opacity: 1, offset: 0.8 },
+      { opacity: 0 },
+    ],
+    { duration: 2200, delay: dl },
+  );
+  sRm(c, dl + 2300);
+  for (var i = 0; i < 12; i++) {
+    var dx = rnd(-6, 6) * sc,
+      d = mfx(L, "ellipse", {
+        cx: x + dx,
+        cy: y - 16 * sc,
+        rx: 1.4 * sc,
+        ry: 2.4 * sc,
+        fill: i % 3 ? "#e67e22" : "#5a2a08",
+      });
+    sAn(
+      d,
+      [
+        { transform: "translateY(0)", opacity: 0 },
+        { transform: "translateY(0)", opacity: 1, offset: 0.1 },
+        { transform: "translateY(" + (20 * sc).toFixed(1) + "px)", opacity: 1, offset: 0.85 },
+        { transform: "translateY(" + (22 * sc).toFixed(1) + "px) scale(2,.4)", opacity: 0 },
+      ],
+      { duration: 700, delay: dl + 600 + i * 70, easing: "ease-in" },
+    );
+    sRm(d, dl + 1500 + i * 70);
+  }
+  for (var k = 0; k < 5; k++) {
+    var st = mfx(L, "circle", { cx: x + rnd(-8, 8) * sc, cy: y, r: 3 * sc, fill: "#e8e2d6", "fill-opacity": 0.5 });
+    sAn(
+      st,
+      [
+        { transform: "translateY(0) scale(.4)", opacity: 0 },
+        { transform: "translateY(-6px) scale(1)", opacity: 0.8, offset: 0.4 },
+        { transform: "translateY(-18px) scale(1.8)", opacity: 0 },
+      ],
+      { duration: 1200, delay: dl + 1000 + k * 150 },
+    );
+    sRm(st, dl + 2400 + k * 150);
+  }
+}
+function stPickFx(L, x, y, dl, sc) {
+  sc = sc || 1;
+  dl = dl || 0;
+  var r = mfx(L, "path", {
+    d:
+      "M" +
+      (x - 12 * sc) +
+      " " +
+      (y + 4 * sc) +
+      " L" +
+      (x - 8 * sc) +
+      " " +
+      (y - 6 * sc) +
+      " L" +
+      (x + 2 * sc) +
+      " " +
+      (y - 10 * sc) +
+      " L" +
+      (x + 11 * sc) +
+      " " +
+      (y - 3 * sc) +
+      " L" +
+      (x + 12 * sc) +
+      " " +
+      (y + 4 * sc) +
+      " Z",
+    fill: "#7d7568",
+    stroke: STD,
+    "stroke-width": 0.8,
+  });
+  sAn(r, [{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], {
+    duration: 2600,
+    delay: dl,
+  });
+  sRm(r, dl + 2700);
+  var p = mfx(
+    L,
+    "text",
+    { x: x + 14 * sc, y: y - 14 * sc, "text-anchor": "middle", style: "font-size:" + (14 * sc).toFixed(0) + "px" },
+    "⛏️",
+  );
+  for (var i = 0; i < 3; i++) {
+    sAn(
+      p,
+      [
+        { transform: "rotate(40deg)", opacity: 1 },
+        { transform: "rotate(-35deg)", opacity: 1, offset: 0.6 },
+        { transform: "rotate(40deg)", opacity: 1 },
+      ],
+      { duration: 330, delay: dl + i * 360, fill: "none" },
+    );
+    stChips(L, x + 4 * sc, y - 6 * sc, 6, dl + i * 360 + 200, sc);
+  }
+  sAn(
+    p,
+    [
+      { opacity: 0 },
+      { opacity: 1, offset: 0.08 },
+      { opacity: 1, offset: 0.5 },
+      { opacity: 0, offset: 0.6 },
+      { opacity: 0 },
+    ],
+    { duration: 2600, delay: dl },
+  );
+  sRm(p, dl + 2700);
+  stDust(L, x, y + 4 * sc, 6, dl + 1100, sc);
+}
+function stMoundFx(L, x, y, dl, sc, ic) {
+  sc = sc || 1;
+  dl = dl || 0;
+  var m = mfx(L, "path", {
+    d:
+      "M" +
+      (x - 16 * sc) +
+      " " +
+      (y + 8 * sc) +
+      " Q" +
+      x +
+      " " +
+      (y - 2 * sc) +
+      " " +
+      (x + 16 * sc) +
+      " " +
+      (y + 8 * sc) +
+      " Z",
+    fill: "#6b4a24",
+    stroke: "#3a2a18",
+    "stroke-width": 0.8,
+  });
+  m.style.transformOrigin = "50% 100%";
+  sAn(
+    m,
+    [
+      { transform: "scaleY(0)", opacity: 1 },
+      { transform: "scaleY(1)", opacity: 1, offset: 0.25 },
+      { transform: "scaleY(1)", opacity: 1, offset: 0.8 },
+      { opacity: 0 },
+    ],
+    { duration: 2400, delay: dl },
+  );
+  sRm(m, dl + 2500);
+  if (ic) {
+    var t = mfx(
+      L,
+      "text",
+      { x: x + 12 * sc, y: y - 6 * sc, "text-anchor": "middle", style: "font-size:" + (11 * sc).toFixed(0) + "px" },
+      ic,
+    );
+    sAn(
+      t,
+      [
+        { transform: "rotate(-30deg)", opacity: 0 },
+        { transform: "rotate(25deg)", opacity: 1, offset: 0.2 },
+        { transform: "rotate(-20deg)", opacity: 1, offset: 0.4 },
+        { transform: "rotate(20deg)", opacity: 1, offset: 0.6 },
+        { opacity: 0 },
+      ],
+      { duration: 1800, delay: dl },
+    );
+    sRm(t, dl + 1900);
+  }
+  stDust(L, x, y + 6 * sc, 6, dl + 200, sc);
+}
+function stPillar(L, x, y, dl, col) {
+  var g = mfx(L, "g", {});
+  mfx(g, "rect", {
+    x: x - 2.2,
+    y: y - 9,
+    width: 4.4,
+    height: 9,
+    rx: 0.8,
+    fill: "#9c9384",
+    stroke: STD,
+    "stroke-width": 0.6,
+  });
+  mfx(g, "path", {
+    d: "M" + (x + 2.2) + " " + (y - 9) + " L" + (x + 9) + " " + (y - 7) + " L" + (x + 2.2) + " " + (y - 5) + " Z",
+    fill: col || STONEC,
+    stroke: "#1b1206",
+    "stroke-width": 0.5,
+  });
+  g.style.transformBox = "fill-box";
+  g.style.transformOrigin = "50% 100%";
+  sAn(
+    g,
+    [
+      { transform: "scaleY(0)", opacity: 1 },
+      { transform: "scaleY(1.15)", opacity: 1, offset: 0.15 },
+      { transform: "scaleY(1)", opacity: 1, offset: 0.25 },
+      { transform: "scaleY(1)", opacity: 1, offset: 0.85 },
+      { opacity: 0 },
+    ],
+    { duration: 2400, delay: dl || 0, easing: "ease-out" },
+  );
+  stDust(L, x, y, 4, (dl || 0) + 150, 0.7);
+  sRm(g, (dl || 0) + 2500);
+}
+function stArrow(L, a, b, dl, col) {
+  var ln = sLine(L, a, b, col || "#e8d9b8", 2, 0.9),
+    d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  ln.setAttribute("stroke-dasharray", d);
+  sAn(
+    ln,
+    [
+      { strokeDashoffset: d, opacity: 1 },
+      { strokeDashoffset: 0, opacity: 1, offset: 0.5 },
+      { strokeDashoffset: -d, opacity: 0 },
+    ],
+    { duration: 900, delay: dl || 0, easing: "ease-in-out" },
+  );
+  sRm(ln, (dl || 0) + 1000);
+}
+
+
+/* ===== Stone build effects: Fortification, Wall, Shield, Pontoon and Demolish (map effects; the drawing helpers are shared with the Codex previews) ===== */
+var SBWOOD = "#7a5a34",
+  SBWOOD2 = "#5a4026";
+/* a hammer that swings a few times */
+function sbHammer(L, x, y, dl, n) {
+  var h = mfx(L, "text", { x: x, y: y, "text-anchor": "middle", style: "font-size:15px" }, "🔨");
+  h.style.transformBox = "fill-box";
+  h.style.transformOrigin = "80% 90%";
+  var kf = [{ opacity: 0, transform: "rotate(-60deg)" }];
+  for (var i = 0; i < (n || 3); i++) kf.push({ opacity: 1, transform: i % 2 ? "rotate(-60deg)" : "rotate(25deg)" });
+  kf.push({ opacity: 0, transform: "rotate(25deg)" });
+  sAn(h, kf, { duration: 1400, delay: dl || 0, easing: "ease-in-out" });
+  sRm(h, (dl || 0) + 1500);
+}
+/* Fortification: blocks drop into a stack, a hammer taps them in place */
+function sbFort(L, x, y, dl, sc, col) {
+  sc = sc || 1.2;
+  stBlocks(L, x, y + 6, dl || 0, sc, col);
+  sbHammer(L, x + 12 * sc, y - 12 * sc, (dl || 0) + 900, 3);
+  stChips(L, x, y - 4, 6, (dl || 0) + 1000, sc);
+}
+/* Wall: stone blocks are laid one by one along a border line */
+function sbWallLine(L, a, b, dl, col) {
+  dl = dl || 0;
+  var len = Math.hypot(b[0] - a[0], b[1] - a[1]),
+    n = Math.max(2, Math.round(len / 8)),
+    ang = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
+  for (var i = 0; i < n; i++) {
+    var t = (i + 0.5) / n,
+      x = a[0] + (b[0] - a[0]) * t,
+      y = a[1] + (b[1] - a[1]) * t,
+      r = mfx(L, "rect", {
+        x: x - 4.5,
+        y: y - 3,
+        width: 9,
+        height: 6,
+        rx: 0.8,
+        fill: i % 2 ? STG : "#9c9384",
+        stroke: STD,
+        "stroke-width": 0.6,
+      });
+    r.style.transformBox = "fill-box";
+    r.style.transformOrigin = "center";
+    sAn(
+      r,
+      [
+        { transform: "rotate(" + ang + "deg) translateY(-22px) scale(1.3)", opacity: 0 },
+        { transform: "rotate(" + ang + "deg) translateY(0) scale(1)", opacity: 1, offset: 0.3 },
+        { transform: "rotate(" + ang + "deg) translateY(0) scale(1)", opacity: 1, offset: 0.9 },
+        { transform: "rotate(" + ang + "deg) translateY(0) scale(1)", opacity: 0 },
+      ],
+      { duration: 2200, delay: dl + i * 70, easing: "ease-in" },
+    );
+    if (i % 3 === 0) stDust(L, x, y + 2, 2, dl + i * 70 + 260, 0.5);
+    sRm(r, dl + i * 70 + 2300);
+  }
+  sbHammer(L, a[0], a[1] - 8, dl + 200, 3);
+}
+/* Shield: a stone-plated dome closes over the covered spaces, with a shield crest */
+function sbShield(L, pts, dl, col) {
+  dl = dl || 0;
+  pts.forEach(function (p, i) {
+    var d = dl + i * 90,
+      ring = stRing(L, p[0], p[1] + 4, 26, col || STONEC, 2.4, "5 4");
+    ring.style.transformBox = "fill-box";
+    ring.style.transformOrigin = "center";
+    sAn(
+      ring,
+      [
+        { transform: "scale(.3)", opacity: 0 },
+        { transform: "scale(1.05)", opacity: 1, offset: 0.35 },
+        { transform: "scale(1)", opacity: 1, offset: 0.8 },
+        { transform: "scale(1)", opacity: 0 },
+      ],
+      { duration: 2200, delay: d, easing: "ease-out" },
+    );
+    sRm(ring, d + 2300);
+    stChips(L, p[0], p[1], 4, d + 300, 0.8);
+  });
+  stWallFx(L, pts[0][0], pts[0][1], dl, 1.5);
+}
+/* a pontoon seen from above: a small plank deck with floats at its corners (an icon) */
+function sbPontoonIcon(g, x, y, last, an, dl) {
+  var q = el("g", {}, g),
+    plank = last ? "#a85c48" : "#9a7a4a";
+  [[-12, -8], [12, -8], [-12, 8], [12, 8]].forEach(function (o) {
+    el("ellipse", { cx: x + o[0], cy: y + o[1], rx: 5.5, ry: 3.4, fill: "#d8c9a6", stroke: "#3a2a14", "stroke-width": 0.9 }, q);
+    el("ellipse", { cx: x + o[0], cy: y + o[1] + 1.6, rx: 7.5, ry: 3.6, fill: "none", stroke: "#cfe9f2", "stroke-width": 0.8, opacity: 0.8 }, q);
+  });
+  el("rect", { x: x - 15, y: y - 9, width: 30, height: 18, rx: 1.5, fill: plank, stroke: "#3a2a14", "stroke-width": 1.2 }, q);
+  for (var i = 1; i < 5; i++) el("line", { x1: x - 15 + i * 6, y1: y - 9, x2: x - 15 + i * 6, y2: y + 9, stroke: "#4a3418", "stroke-width": 0.9 }, q);
+  if (last) el("rect", { x: x - 15, y: y - 9, width: 30, height: 18, rx: 1.5, fill: "none", stroke: "#d94b3a", "stroke-width": 1.6 }, q);
+  if (an && q.animate) {
+    q.style.transformBox = "fill-box";
+    q.style.transformOrigin = "center";
+    q.animate([{ opacity: 0, transform: "translateY(10px) scale(.4)" }, { opacity: 1, transform: "none", offset: 0.5 }, { opacity: 1, transform: "none" }], { duration: 2000, delay: dl || 0, fill: "both", easing: "ease-out" });
+  }
+  return q;
+}
+/* a plank bridge strip from a to b */
+function sbBridge(g, a, b, last, an, dl) {
+  var d = "M" + a[0].toFixed(1) + " " + a[1].toFixed(1) + "L" + b[0].toFixed(1) + " " + b[1].toFixed(1),
+    q = el("g", { "pointer-events": "none" }, g);
+  el("path", { d: d, fill: "none", stroke: "#3a2a14", "stroke-width": 10, "stroke-linecap": "butt" }, q);
+  el("path", { d: d, fill: "none", stroke: last ? "#a85c48" : "#9a7a4a", "stroke-width": 7.5, "stroke-linecap": "butt" }, q);
+  el("path", { d: d, fill: "none", stroke: "#4a3418", "stroke-width": 7.5, "stroke-dasharray": "0.9 4.6", "stroke-linecap": "butt" }, q);
+  if (an && q.animate) q.animate([{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 1 }], { duration: 1800, delay: (dl || 0) + 500, fill: "both" });
+  return q;
+}
+/* is this sea space part of an active Pontoon */
+function sbIsPontoon(n) {
+  return wsEntries().some(function (e) {
+    return e.kind === "ice" && G.turn <= e.u && e.cells.indexOf(n) >= 0;
+  });
+}
+/* a Pontoon in the middle of its space, with bridges to the land spaces and the Pontoons next to it */
+function sbPontoonDraw(parent, n, an, last, dl) {
+  var c = cells[n],
+    g = el("g", {}, parent);
+  if (!c) return g;
+  var p = c.p;
+  c.nb.forEach(function (w) {
+    var cw = cells[w];
+    if (!cw || cw.dungeon || fogged(w)) return;
+    if (!cw.sea) sbBridge(g, p, [p[0] + (cw.p[0] - p[0]) * 0.55, p[1] + (cw.p[1] - p[1]) * 0.55], last, an, dl);
+    else if (sbIsPontoon(w)) sbBridge(g, p, [(p[0] + cw.p[0]) / 2, (p[1] + cw.p[1]) / 2], last, an, dl);
+  });
+  sbPontoonIcon(g, p[0], p[1], last, an, dl);
+  return g;
+}
+/* Pontoon build effect: the pontoon floats up and the bridges are laid; without a real space (Codex preview) a small one is drawn at x,y */
+function sbPontoon(L, x, y, dl, n) {
+  dl = dl || 0;
+  var g = mfx(L, "g", {});
+  if (n !== undefined && cells[n]) sbPontoonDraw(g, n, true, false, dl);
+  else {
+    sbBridge(g, [x - 46, y], [x, y], false, true, dl);
+    sbBridge(g, [x, y], [x + 46, y], false, true, dl);
+    sbPontoonIcon(g, x, y, false, true, dl);
+  }
+  sAn(g, [{ opacity: 1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 2800, delay: dl });
+  sRm(g, dl + 2900);
+  stDust(L, x, y, 6, dl + 700, 0.8);
+  sbHammer(L, x + 18, y - 12, dl + 800, 3);
+}
+/* Demolish: a stack of blocks cracks and tumbles apart in a cloud of dust */
+function sbDemolish(L, x, y, dl, sc) {
+  sc = sc || 1.2;
+  dl = dl || 0;
+  var bw = 7 * sc,
+    bh = 4.2 * sc,
+    k = 0;
+  [[-1.5, -0.5, 0.5], [-1, 0], [-0.5]].forEach(function (r, ri) {
+    r.forEach(function (cx) {
+      var bx = x + cx * bw,
+        by = y - ri * bh - bh,
+        a = (k % 2 ? 1 : -1) * rnd(0.4, 1.4),
+        b = mfx(L, "rect", { x: bx - bw / 2, y: by, width: bw - 0.6, height: bh - 0.5, rx: 0.6, fill: k % 2 ? STG : "#9c9384", stroke: STD, "stroke-width": 0.5 });
+      sAn(
+        b,
+        [
+          { transform: "translate(0,0) rotate(0)", opacity: 1 },
+          { transform: "translate(0,0) rotate(0)", opacity: 1, offset: 0.3 },
+          { transform: "translate(" + (a * 22).toFixed(1) + "px," + (14 + ri * 4) + "px) rotate(" + (a * 160).toFixed(0) + "deg)", opacity: 0 },
+        ],
+        { duration: 1600, delay: dl + ri * 90, easing: "ease-in" },
+      );
+      sRm(b, dl + ri * 90 + 1700);
+      k++;
+    });
+  });
+  stDust(L, x, y + 2, 10, dl + 450, sc * 1.2);
+  stChips(L, x, y - 4, 12, dl + 450, sc * 1.2);
+  var bm = mfx(L, "text", { x: x, y: y - 14 * sc, "text-anchor": "middle", style: "font-size:18px" }, "💥");
+  bm.style.transformBox = "fill-box";
+  bm.style.transformOrigin = "center";
+  sAn(bm, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 1, transform: "scale(1.2)", offset: 0.3 }, { opacity: 0, transform: "scale(1.6)" }], { duration: 900, delay: dl + 400 });
+  sRm(bm, dl + 1400);
+}
+
+/* ===== Stone effects, reworked per size (request BT) =====
+   Stone's map effects are drawn by stoneSpecial (520, 935) with the Stone helpers, not by FXKIT. This module replaces each card's branch:
+   it reads the size (1 Small, 2 Medium, 3 Big), draws the card's own picture at a scale for that size (every space gets its own scaled group)
+   and adds the size's layers: Small = the picture alone, Medium = + a dust ring and flying chips, Big = + a dim, a ground-crack ring and more dust.
+   The four builds and Demolish are Medium (they are not on the sheet). Nothing here shakes the map except Boiling Oil at Big. */
+var STPS = [0.8, 1.1, 1.5];
+function stpT(cid, fx) {
+  return FXT ? FXT.t : fxTier(cid, fx || {}, "play");
+}
+/* a group that scales around one point, so every helper can be drawn at the size without a scale argument */
+function stpG(L, p, sc) {
+  var h = mfx(L, "g", { transform: "translate(" + p[0] + " " + p[1] + ") scale(" + sc + ") translate(" + -p[0] + " " + -p[1] + ")" });
+  setTimeout(function () {
+    try {
+      h.remove();
+    } catch (e) {}
+  }, 6500);
+  return h;
+}
+/* a ring of cracked ground spreading out */
+function stpRing(L, p, r, dl) {
+  var e = mfx(L, "ellipse", { cx: p[0], cy: p[1] + 6, rx: 8, ry: 4, fill: "none", stroke: "#8a7a5a", "stroke-width": 3, opacity: 0 });
+  sAn(e, [{ opacity: 0, transform: "scale(.4)" }, { opacity: 0.85, offset: 0.2 }, { opacity: 0, transform: "scale(" + (r / 8).toFixed(1) + ")" }], { duration: 1300, delay: dl || 0, easing: "ease-out" });
+  sRm(e, (dl || 0) + 1500);
+}
+function stpDim(L, ms) {
+  var d = mfx(L, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#120e08", opacity: 0 });
+  sAn(d, [{ opacity: 0 }, { opacity: 0.3, offset: 0.2 }, { opacity: 0.3, offset: 0.6 }, { opacity: 0 }], { duration: ms || 2000 });
+  sRm(d, (ms || 2000) + 100);
+}
+/* the size's own layers on one space */
+function stpExtras(L, p, i, t, sc) {
+  if (t < 2) return;
+  var dl = i * 120;
+  stDust(L, p[0], p[1] + 6, t === 3 ? 8 : 5, dl + 100, sc * 0.9);
+  stpRing(L, p, t === 3 ? 70 : 50, dl + 150);
+  if (t === 3) stChips(L, p[0], p[1], 12, dl + 200, sc);
+}
+/* one scaled group per space */
+function stpEach(L, list, t, fn) {
+  var sc = STPS[t - 1];
+  (list || []).forEach(function (n, i) {
+    var p = sP(n);
+    if (!p || i >= 10) return;
+    fn(stpG(L, p, sc), p, i, sc);
+    stpExtras(L, p, i, t, sc);
+  });
+  if (t === 3 && (list || []).length) stpDim(L, 2200);
+}
+var STP = {
+  "stone-master-builder": function (L, fx, t, kc) {
+    var q = fx.q || {},
+      p = sP(q.st_own !== undefined ? q.st_own : homeIdx(fx.k));
+    if (!p) return;
+    var h = stpG(L, p, STPS[t - 1]);
+    magicCircle(h, p[0], p[1] + 4, 15, 0, 2200, STONEC, 1);
+    stBlocks(h, p[0], p[1] + 4, 150, 1.2, kc);
+    stpExtras(L, p, 0, t, STPS[t - 1]);
+    if (t === 3) stpDim(L, 2200);
+  },
+  "stone-stone-roads": function (L, fx, t, kc) {
+    ((fx.x || {}).paths || []).forEach(function (pt, i) {
+      if (
+        pt.every(function (n) {
+          return !fogged(n);
+        })
+      )
+        stRoad(roadLayer() || L, pt, i * 200, false, kc);
+    });
+    var first = ((fx.x || {}).paths || [])[0],
+      p = first && sP(first[0]);
+    if (p && t >= 2) stpExtras(L, p, 0, t, STPS[t - 1]);
+    if (t === 3) stpDim(L, 2600);
+  },
+  "stone-trench-line": function (L, fx, t) {
+    stpEach(L, stCasCells(fx.k).slice(0, 8), t, function (h, p, i) {
+      stTrenchFx(h, p[0], p[1], i * 150, 1);
+    });
+  },
+  "stone-garrison": function (L, fx, t, kc) {
+    stpEach(L, (fx.x || {}).at || fx.at, t, function (h, p, i) {
+      var b = bannerG(h, p[0] + 9, p[1] + 2, kc);
+      b.style.transformBox = "fill-box";
+      b.style.transformOrigin = "50% 100%";
+      sAn(b, [{ transform: "scaleY(0)", opacity: 0 }, { transform: "scaleY(1.1)", opacity: 1, offset: 0.2 }, { transform: "scaleY(1)", opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: 2400, delay: i * 150 });
+      sRm(b, i * 150 + 2500);
+      stWallFx(h, p[0], p[1], i * 150, 0.8);
+    });
+  },
+  "stone-annexation": function (L, fx, t, kc) {
+    stpEach(L, fx.at, t, function (h, p, i) {
+      stPillar(h, p[0], p[1] + 4, i * 120, kc);
+    });
+  },
+  "stone-reinforced-walls": function (L, fx, t) {
+    stpEach(L, fx.at, t, function (h, p, i) {
+      stWallFx(h, p[0], p[1], i * 140, 1.1, "+2");
+    });
+  },
+  "stone-muster": function (L, fx, t, kc) {
+    var q = fx.q || {},
+      c = sP(q.st_cas);
+    if (!c) return;
+    var sc = STPS[t - 1];
+    stWallFx(stpG(L, c, sc), c[0], c[1], 0, 1);
+    ((fx.x || {}).src || []).forEach(function (n, i) {
+      var s = sP(n);
+      if (s) stArrow(L, s, c, 200 + i * 120, kc);
+    });
+    stpExtras(L, c, 0, t, sc);
+    if (t === 3) stpDim(L, 2200);
+  },
+  "stone-unyielding": function (L, fx, t) {
+    var sc = STPS[t - 1];
+    (fx.at || []).forEach(function (n) {
+      var s = sP(n);
+      if (s) {
+        var h = stpG(L, s, sc);
+        stWallFx(h, s[0], s[1], 0, 1.4);
+        stChips(h, s[0], s[1] - 8, 12, 250, 1.2);
+        stpExtras(L, s, 0, t, sc);
+      }
+    });
+    var q = fx.q || {},
+      vc = q.vic && cardById(q.vic),
+      vd = vc && deckById(vc.deck);
+    ctrFx(
+      0,
+      0,
+      function (L2) {
+        counterFx(L2, 0, 0, 0, 1.3, vd && vd.color);
+        stWallFx(L2, 0, 4, 700, 2.2);
+      },
+      2600,
+      60,
+    );
+  },
+  "stone-dig-in": function (L, fx, t) {
+    stpEach(L, fx.at, t, function (h, p, i) {
+      stMoundFx(h, p[0], p[1] + 6, i * 120, 1, "🪏");
+    });
+  },
+  "stone-watchtowers": function (L, fx, t) {
+    stpEach(L, fx.at, t, function (h, p, i) {
+      stTowerFx(h, p[0], p[1] + 4, i * 200, 1);
+    });
+  },
+  "stone-toll-gates": function (L, fx, t) {
+    var me = sHome(fx.k);
+    stpEach(L, fx.at, t, function (h, p, i) {
+      stWallFx(h, p[0], p[1], i * 120, 0.8);
+      if (me) coinFlight(L, p, me, 2, 300 + i * 150);
+    });
+  },
+  "stone-boiling-oil": function (L, fx, t) {
+    stpEach(L, fx.at, t, function (h, p, i) {
+      stOilFx(h, p[0], p[1], i * 150, 1);
+    });
+    if (t === 3 && fxDeals("stone-boiling-oil")) fxShake(4, 500, 250);
+  },
+  "stone-high-ground": function (L, fx, t) {
+    stpEach(L, fx.at, t, function (h, p, i) {
+      stTowerFx(h, p[0], p[1] + 4, i * 150, 0.8);
+      eyeFx(h, p[0], p[1] - 32, i * 150 + 500, "#f5d77a");
+    });
+  },
+  "stone-quarry": function (L, fx, t) {
+    var me = sHome(fx.k);
+    if (!me) return;
+    var sc = STPS[t - 1];
+    ctrFx(
+      me[0],
+      me[1] - 18,
+      function (L2) {
+        stPickFx(L2, me[0], me[1] - 14, 0, 1.6);
+        setTimeout(function () {
+          var c1 = cardG(L2, me[0], me[1] - 20, STONEC);
+          flyArc(c1, [me[0], me[1] - 20], [me[0] - 16, me[1] + 30], 900, 0, 24, -200);
+          var c2 = cardG(L2, me[0], me[1] - 20, STONEC);
+          flyArc(c2, [me[0], me[1] - 20], [me[0] + 16, me[1] + 30], 900, 150, 24, 200);
+        }, 1200);
+      },
+      3000,
+      60,
+    );
+    stpExtras(L, me, 0, t, sc);
+  },
+  "stone-razorwire": function (L, fx, t) {
+    stpEach(L, stCasCells(fx.k).slice(0, 8), t, function (h, p, i) {
+      stWireFx(h, p[0], p[1], i * 150, 1);
+    });
+  },
+  "stone-entrench": function (L, fx, t) {
+    var e = sP((fx.q || {}).st_grp);
+    if (!e) return;
+    var h = stpG(L, e, STPS[t - 1]);
+    stMoundFx(h, e[0], e[1] + 6, 0, 1.2, "🪨");
+    stWallFx(h, e[0], e[1] - 4, 500, 0.9);
+    stpExtras(L, e, 0, t, STPS[t - 1]);
+  },
+  "stone-build-fort": function (L, fx, t, kc) {
+    var p = sP((fx.q || {}).st_own);
+    if (!p) return;
+    sbFort(stpG(L, p, STPS[t - 1]), p[0], p[1], 0, 1.2, kc);
+    stpExtras(L, p, 0, t, STPS[t - 1]);
+    if (t === 3) stpDim(L, 2200);
+  },
+  "stone-build-wall": function (L, fx, t, kc) {
+    var q = fx.q || {},
+      n = +q.sl_wt,
+      d = 0;
+    if (!cells[n]) return;
+    slWallNs(fx.k, n).forEach(function (x) {
+      slEdge(n, x)
+        .slice(0, 6)
+        .forEach(function (sg) {
+          if (fogged(n) && fogged(x)) return;
+          sbWallLine(L, sg[0], sg[1], d, kc);
+          if (t >= 2) stDust(L, (sg[0][0] + sg[1][0]) / 2, (sg[0][1] + sg[1][1]) / 2, 4, d + 150, 0.9);
+          d += 140;
+        });
+    });
+    var p = sP(n);
+    if (p) stpExtras(L, p, 0, t, STPS[t - 1]);
+    if (t === 3) stpDim(L, 2400);
+  },
+  "stone-build-shield": function (L, fx, t, kc) {
+    var q = fx.q || {},
+      c = +q.sl_dom,
+      dm = slDomes().filter(function (z) {
+        return z.c === c;
+      })[0],
+      pts = ((dm && dm.cells) || [c])
+        .map(sP)
+        .filter(function (x) {
+          return x;
+        });
+    if (!pts.length) return;
+    sbShield(L, pts, 0, kc);
+    pts.forEach(function (p, i) {
+      stpExtras(L, p, i, t, STPS[t - 1]);
+    });
+    if (t === 3) stpDim(L, 2400);
+  },
+  "stone-build-pontoon": function (L, fx, t) {
+    var q = fx.q || {},
+      s = sP(q.sl_sea);
+    if (!s) return;
+    sbPontoon(L, s[0], s[1], 0, +q.sl_sea);
+    stpExtras(L, s, 0, t, STPS[t - 1]);
+    if (t === 3) stpDim(L, 2400);
+  },
+  "stone-demolish": function (L, fx, t) {
+    stpEach(L, (fx.at || []).slice(0, 8), t, function (h, p, i) {
+      sbDemolish(h, p[0], p[1], i * 120, 1.2);
+    });
+  }
+};
+
 var HEAR=null;
 function fxShake(){}
+var CURL=null;var render=function(){};function sP(n){n=+n;return cells[n]?cells[n].p:(isNaN(n)?cells[1].p:null)}function sHome(){return cells[0].p}function homeIdx(){return 0}function stCasCells(){return [0,1,2]}function ctrFx(cx,cy,fn){fn(CURL)}function counterFx(){}function deckById(){return null}function slWallNs(){return [1]}function slEdge(a,b){return [[cells[a].p,cells[b].p]]}function slDomes(){return []}
 fxOther=function(){return cells[1].p};fxCapital=function(){return -1};fxNearUnit=function(x,y){return [x-70,y-10]};fxHouseAt=function(n){return [0,0]};
 fxRegLand=function(){return [0,1,2,3,4]};
 var TN={1:"Small",2:"Medium",3:"Big"};
 /* the whole effect: the picture when it happens, then whatever stays behind on the map. at(ms, fn) runs fn at that time. */
 function nbCells(t){return [[1],[1,2,3],[1,2,3,4]][t-1]}
 var FULL={
+ "stone-master-builder":{dur:4200,note:"Lasting: you can build for 10g in the Recruit phase.",run:function(S){S.at(2000,function(){emo(S,[0],"🧱",16)})}},
+ "stone-stone-roads":{dur:5200,note:"The road stays between the linked spaces.",run:function(S){}},
+ "stone-trench-line":{dur:4200,note:"Then your castles stay ringed by a trench this turn.",run:function(S){S.at(1500,function(){[0,1,2].forEach(function(q){var g=el("g",{},S.m);el("ellipse",{cx:cells[q].p[0],cy:cells[q].p[1]+6,rx:20,ry:9,fill:"none",stroke:"#3a2a18","stroke-width":2.4,"stroke-dasharray":"5 2"},g)})})}},
+ "stone-garrison":{dur:4000,note:"Then every fortification keeps its banner this turn.",run:function(S){}},
+ "stone-annexation":{dur:4000,note:"Then the spaces are yours.",run:function(S){}},
+ "stone-reinforced-walls":{dur:4200,note:"Then your castles keep a brick badge this turn.",run:function(S){S.at(1800,function(){emo(S,[0,1,2],"🧱",-16)})}},
+ "stone-muster":{dur:4000,note:"The units arrive at the castle.",run:function(S){}},
+ "stone-unyielding":{dur:4400,note:"Then the group cannot be pushed back this turn.",run:function(S){}},
+ "stone-dig-in":{dur:4200,note:"Then the groups keep a shovel badge this turn.",run:function(S){S.at(1800,function(){emo(S,[0,1,2],"🪏",-16,-4)})}},
+ "stone-watchtowers":{dur:4200,note:"Then your castles see further this turn.",run:function(S){}},
+ "stone-toll-gates":{dur:4000,note:"Coins fly to your capital.",run:function(S){}},
+ "stone-boiling-oil":{dur:4200,note:"Then enemy Siege Engines keep a flame badge this turn.",run:function(S){S.at(1800,function(){emo(S,[0,1,2],"🔥",16,-4)})}},
+ "stone-high-ground":{dur:4200,note:"Then your castles keep an arrow badge this turn.",run:function(S){S.at(2000,function(){emo(S,[0,1,2],"🏹",16)})}},
+ "stone-quarry":{dur:4200,note:"You draw 1 Event card; your next build is free.",run:function(S){}},
+ "stone-razorwire":{dur:4000,note:"Then wire rings your castles this turn.",run:function(S){}},
+ "stone-entrench":{dur:4000,note:"Then the group is dug in.",run:function(S){}},
+ "stone-build-fort":{dur:4400,note:"The Fortification stands on the space.",run:function(S){S.at(2000,function(){emo(S,[0],"🏰",0,6)})}},
+ "stone-build-wall":{dur:4400,note:"The Rampart stands along the border.",run:function(S){}},
+ "stone-build-shield":{dur:4400,note:"The Bulwark Dome covers the space.",run:function(S){}},
+ "stone-build-pontoon":{dur:4400,note:"The Causeway links the shores.",run:function(S){}},
+ "stone-demolish":{dur:4200,note:"The construction is gone.",run:function(S){}},
  "smoke-shroud-of-night":{dur:5200,note:"Then the whole region stays covered in smoke until an enemy gets close.",run:function(S){S.at(2000,function(){smokeMark(S,[0].concat(nbCells(S.t)))})}},
  "smoke-smoke-bomb":{dur:4600,note:"Then the space is covered in smoke; it spreads to the next spaces after a turn.",run:function(S){S.at(1500,function(){smokeMark(S,[0])});S.at(3100,function(){smokeMark(S,[1,2])})}},
  "smoke-creeping-shadow":{dur:4000,note:"Then the space is covered in smoke.",run:function(S){S.at(1500,function(){smokeMark(S,[0])})}},
@@ -2635,6 +4667,7 @@ function delirMark(S,idx){idx.forEach(function(q){if(!cells[q])return;var g=el("
 function glowMark(S,idx){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);el("ellipse",{cx:cells[q].p[0],cy:cells[q].p[1]+4,rx:20,ry:11,fill:"rgba(255,210,122,.18)",stroke:"#ffd27a","stroke-width":2,opacity:.85},g)})}
 function smokeMark(S,idx){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);el("ellipse",{cx:cells[q].p[0],cy:cells[q].p[1]+4,rx:22,ry:12,fill:"#2b2438",opacity:.55,stroke:"#9a8ac0","stroke-width":1.2},g);[[-9,-1],[8,3],[-1,-6]].forEach(function(o,i){var e=el("circle",{cx:cells[q].p[0]+o[0],cy:cells[q].p[1]+o[1],r:7,fill:"#3c3150",opacity:.7},g);S.an(e,[{transform:"translate(0,0)",opacity:.4},{transform:"translate(3px,-4px)",opacity:.8},{transform:"translate(0,0)",opacity:.4}],{duration:2600+i*600,iterations:Infinity})})})}
 function hideMark(S,idx){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);var e=el("ellipse",{cx:cells[q].p[0],cy:cells[q].p[1]+6,rx:10,ry:13,fill:"none",stroke:"#cfc6e8","stroke-width":1.4,"stroke-dasharray":"3 3"},g);S.an(e,[{opacity:.35},{opacity:.9},{opacity:.35}],{duration:1600,iterations:Infinity})})}
+function emo(S,idx,e,dx,dy){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);var tx=el("text",{x:cells[q].p[0]+(dx||0),y:cells[q].p[1]+(dy||10),"text-anchor":"middle","font-size":13},g);tx.textContent=e})}
 function mark(S,idx){idx.forEach(function(q){if(cells[q]){var g=el("g",{},S.m);sparkMark(g,cells[q].p[0],cells[q].p[1])}})}
 function cellSilence(cell){}
 function play(cell){
@@ -2648,7 +4681,7 @@ function play(cell){
   var fx={at:[0,1,2],cid:c.id,k:1};
   FXT={t:t};
   try{
-    if(cell._stage===4)fxAwaken(g,an);else if(cell._stage)fxAscStage(g,x,y,cell._stage,an);else if(c.id==="spark-blaze-of-glory")fxIgnite(g,x,y,an,0);else{FXKIT[c.id](g,x,y,an,fx,0);fxTierExtras(g,x,y,an,t,c.id,fx,0)}
+    if(cell._stage===4)fxAwaken(g,an);else if(cell._stage)fxAscStage(g,x,y,cell._stage,an);else if(c.id==="spark-blaze-of-glory")fxIgnite(g,x,y,an,0);else if(typeof STP!=='undefined'&&STP[c.id]){CURL=g;STP[c.id](g,{cid:c.id,k:1,at:[0,1,2],q:{st_own:0,st_cas:0,st_grp:0,sl_wt:0,sl_dom:0,sl_sea:'x',vic:null},x:{at:[0,1,2],src:[1,2],paths:[[0,1,2]]}},t,'#e67e22')}else{FXKIT[c.id](g,x,y,an,fx,0);fxTierExtras(g,x,y,an,t,c.id,fx,0)}
     var f=cell._stage?null:FULL[c.id];if(f)f.run(S);
   }catch(e){console.log(c.id,e)}
   FXT=null;
