@@ -104,6 +104,65 @@ function sndNoiseBuf(c) {
   SNDST.buf = b;
   return b;
 }
+/* echo + room tail: a few fading repeats and a long reverb, fed by voices that ask for o.wet (0-1) */
+function sndSend(c) {
+  if (SNDST.send) return SNDST.send;
+  var inp = c.createGain();
+  try {
+    var n = c.sampleRate * 3,
+      ir = c.createBuffer(1, n, c.sampleRate),
+      d = ir.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+    var cv = c.createConvolver(),
+      wg = c.createGain();
+    cv.buffer = ir;
+    wg.gain.value = 0.5;
+    inp.connect(cv);
+    cv.connect(wg);
+    wg.connect(SNDST.master);
+  } catch (e) {}
+  try {
+    var dl = c.createDelay(2),
+      fb = c.createGain(),
+      lp = c.createBiquadFilter(),
+      eg = c.createGain();
+    dl.delayTime.value = 0.4;
+    fb.gain.value = 0.45;
+    lp.type = "lowpass";
+    lp.frequency.value = 1300;
+    eg.gain.value = 0.55;
+    inp.connect(dl);
+    dl.connect(lp);
+    lp.connect(fb);
+    fb.connect(dl);
+    lp.connect(eg);
+    eg.connect(SNDST.master);
+  } catch (e) {}
+  SNDST.send = inp;
+  return inp;
+}
+function sndWet(c, g, w) {
+  if (!w) return;
+  var x = c.createGain();
+  x.gain.value = w;
+  g.connect(x);
+  x.connect(sndSend(c));
+}
+/* soft clipping: makes a boom thicker */
+function sndGrit(c, amt) {
+  try {
+    var ws = c.createWaveShaper(),
+      k = new Float32Array(256);
+    for (var i = 0; i < 256; i++) {
+      var x = (i / 128) - 1;
+      k[i] = Math.tanh(x * amt);
+    }
+    ws.curve = k;
+    return ws;
+  } catch (e) {
+    return null;
+  }
+}
 function sndEnv(p, t, d, g, atk) {
   p.setValueAtTime(0.0001, t);
   p.exponentialRampToValueAtTime(Math.max(0.0002, g), t + Math.min(atk || 0.01, d * 0.5));
@@ -152,6 +211,7 @@ function sndNoise(o) {
   s.connect(f);
   f.connect(g);
   g.connect(sndOut(c));
+  sndWet(c, g, o.wet);
   s.start(t, Math.random() * 1.5);
   s.stop(t + d + 0.05);
   SNDST.made++;
@@ -168,16 +228,21 @@ function sndTone(o) {
   s.frequency.setValueAtTime(o.f0, t);
   s.frequency.exponentialRampToValueAtTime(Math.max(20, o.f1 || o.f0), t + d);
   sndEnv(g.gain, t, d, o.gain || 0.2, o.atk);
-  s.connect(g);
+  var gr = o.grit ? sndGrit(c, o.grit) : null;
+  if (gr) {
+    s.connect(gr);
+    gr.connect(g);
+  } else s.connect(g);
   g.connect(sndOut(c));
+  sndWet(c, g, o.wet);
   s.start(t);
   s.stop(t + d + 0.05);
   SNDST.made++;
 }
 /* a low thump that falls in pitch with a noise crack on top: o = {at, dur, f0, f1, gain} */
 function sndBoom(o) {
-  sndTone({ at: o.at, dur: o.dur, type: "sine", f0: o.f0 || 110, f1: o.f1 || 32, gain: o.gain || 0.5, atk: 0.006 });
-  sndNoise({ at: o.at, dur: o.dur * 0.7, type: "lowpass", f0: 2600, f1: 160, q: 0.7, gain: (o.gain || 0.5) * 0.7, atk: 0.004 });
+  sndTone({ at: o.at, dur: o.dur, type: "sine", f0: o.f0 || 110, f1: o.f1 || 32, gain: o.gain || 0.5, atk: 0.006, wet: o.wet, grit: o.grit });
+  sndNoise({ at: o.at, dur: o.dur * 0.7, type: "lowpass", f0: 2600, f1: 160, q: 0.7, gain: (o.gain || 0.5) * 0.7, atk: 0.004, wet: o.wet });
 }
 /* n short pops spread over dur: fire crackle */
 function sndCrackle(o) {
@@ -484,12 +549,15 @@ function sndSz(t, a, b, c) {
       });
       var X = B + 2100;
       sndPlay("boom", X, function () {
-        sndTone({ at: X, dur: 3400, type: "sine", f0: 75, f1: 24, gain: 0.9, atk: 0.01 });
-        sndNoise({ at: X, dur: 120, type: "highpass", f0: 800, f1: 400, q: 0.5, gain: 0.7, atk: 0.002 });
-        sndNoise({ at: X, dur: 4200, type: "lowpass", f0: 4000, f1: 180, q: 0.7, gain: 0.5, atk: 0.01 });
+        /* body: a gritty sub thump, a mid punch and a hard crack, all feeding the echo */
+        sndTone({ at: X, dur: 3400, type: "sine", f0: 80, f1: 24, gain: 1, atk: 0.008, grit: 2.5, wet: 0.5 });
+        sndTone({ at: X, dur: 900, type: "triangle", f0: 190, f1: 45, gain: 0.8, atk: 0.005, grit: 4, wet: 0.4 });
+        sndNoise({ at: X, dur: 700, type: "lowpass", f0: 1100, f1: 110, q: 0.8, gain: 0.9, atk: 0.004, wet: 0.5 });
+        sndNoise({ at: X, dur: 140, type: "highpass", f0: 900, f1: 400, q: 0.5, gain: 0.8, atk: 0.002, wet: 0.7 });
+        sndNoise({ at: X, dur: 4200, type: "lowpass", f0: 4000, f1: 180, q: 0.7, gain: 0.5, atk: 0.01, wet: 0.6 });
       });
       sndPlay("thunder", X + 300, function () {
-        sndNoise({ at: X + 300, dur: 4600, type: "lowpass", f0: 320, f1: 90, q: 1, gain: 0.35, atk: 0.4 });
+        sndNoise({ at: X + 300, dur: 4600, type: "lowpass", f0: 320, f1: 90, q: 1, gain: 0.35, atk: 0.4, wet: 0.5 });
         sndTone({ at: X + 200, dur: 4400, type: "sine", f0: 48, f1: 30, gain: 0.35, atk: 0.3 });
       });
       sndPlay("debris", X + 400, function () {

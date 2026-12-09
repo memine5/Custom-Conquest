@@ -209,12 +209,15 @@
       });
       var X = B + 2100;
       sndPlay("boom", X, function () {
-        sndTone({ at: X, dur: 3400, type: "sine", f0: 75, f1: 24, gain: 0.9, atk: 0.01 });
-        sndNoise({ at: X, dur: 120, type: "highpass", f0: 800, f1: 400, q: 0.5, gain: 0.7, atk: 0.002 });
-        sndNoise({ at: X, dur: 4200, type: "lowpass", f0: 4000, f1: 180, q: 0.7, gain: 0.5, atk: 0.01 });
+        /* body: a gritty sub thump, a mid punch and a hard crack, all feeding the echo */
+        sndTone({ at: X, dur: 3400, type: "sine", f0: 80, f1: 24, gain: 1, atk: 0.008, grit: 2.5, wet: 0.5 });
+        sndTone({ at: X, dur: 900, type: "triangle", f0: 190, f1: 45, gain: 0.8, atk: 0.005, grit: 4, wet: 0.4 });
+        sndNoise({ at: X, dur: 700, type: "lowpass", f0: 1100, f1: 110, q: 0.8, gain: 0.9, atk: 0.004, wet: 0.5 });
+        sndNoise({ at: X, dur: 140, type: "highpass", f0: 900, f1: 400, q: 0.5, gain: 0.8, atk: 0.002, wet: 0.7 });
+        sndNoise({ at: X, dur: 4200, type: "lowpass", f0: 4000, f1: 180, q: 0.7, gain: 0.5, atk: 0.01, wet: 0.6 });
       });
       sndPlay("thunder", X + 300, function () {
-        sndNoise({ at: X + 300, dur: 4600, type: "lowpass", f0: 320, f1: 90, q: 1, gain: 0.35, atk: 0.4 });
+        sndNoise({ at: X + 300, dur: 4600, type: "lowpass", f0: 320, f1: 90, q: 1, gain: 0.35, atk: 0.4, wet: 0.5 });
         sndTone({ at: X + 200, dur: 4400, type: "sine", f0: 48, f1: 30, gain: 0.35, atk: 0.3 });
       });
       sndPlay("debris", X + 400, function () {
