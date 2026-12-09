@@ -31,10 +31,10 @@ main{padding:12px 16px 40px;max-width:1100px;margin:auto}
 @media (prefers-reduced-motion:reduce){.sl-snow{animation:none;opacity:.6}.sl-eye,.sl-tip{animation:none}}
 .cell small{display:block;margin-top:4px;color:var(--mut);font-size:12px}
 </style></head><body>
-<header><h1>Card Effect Clips</h1><p class="sub">Each card loops its real map effect at the size(s) it can play. Pictures are drawn by the game's own effect code.</p><div class="tabs" id="tabs"></div><div class="ctl"><button id="sndb">Sound: off</button><label>Volume <input id="vol" type="range" min="0" max="100" value="60"></label><label>Heard as <select id="who"><option value="mine">you or an ally made it</option><option value="near">an enemy made it, on or next to your units</option><option value="far">an enemy made it, far from you</option></select></label><span style="color:var(--mut)">Press Listen on a clip to hear it with its picture each loop. Sounds never stack and enemy sounds only play when you are on or next to them. Nothing lingers: each effect makes its one sound.</span></div></header>
+<header><h1>Card Effect Clips</h1><p class="sub">Each card loops its real map effect at the size(s) it can play. Pictures are drawn by the game's own effect code.</p><div class="tabs" id="tabs"></div><div class="ctl"><button id="sndb">Sound: off</button><label>Volume <input id="vol" type="range" min="0" max="100" value="60"></label><span style="color:var(--mut)">Press Listen on a clip to hear it with its picture each loop. Sounds never stack and every player hears every effect. Nothing lingers. Secret cards and hidden trap placements are only heard by their owner.</span></div></header>
 <main id="list"></main>
 <script>
-var CARDS=[{"id":"spark-ignite","deck":"spark","name":"Ignite","phase":"Move","text":"Ignite an allied space for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-hurl-torch","deck":"spark","name":"Hurl Torch","phase":"Move","text":"Ignite a space next to one of your units for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wildfire","deck":"spark","name":"Wildfire","phase":"Move","text":"Pick an ignited space. All adjacent land spaces become ignited for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-scorched-earth","deck":"spark","name":"Scorched Earth","phase":"Income","text":"Pick a region next to your spaces. Enemy units that move through a space in it pay you 1g, up to 10g in total and 10g from each player.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wall-of-fire","deck":"spark","name":"Wall of Fire","phase":"Move","text":"Pick a space next to an allied space, and a second space within two spaces of it. Create a wall of fire between them. Units that enter either space take a 1d10 attack.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-fireball","deck":"spark","name":"Fireball","phase":"Any","text":"Ignite a space for 1 turn and deal 1 hit to it and to each adjacent space.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-firestorm","deck":"spark","name":"Firestorm","phase":"Conquest","text":"Pick a region next to your spaces. All units in it, yours included, take a 1d6 attack when moving within it.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-ember-trap","deck":"spark","name":"Ember Trap","phase":"Recruit","text":"Place a hidden Trap card. When triggered, the enemy units are Frozen and the space ignites.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-rising-heat","deck":"spark","name":"Rising Heat","phase":"Draw","text":"Storm surge range is 1 space longer this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-kindle","deck":"spark","name":"Kindle","phase":"Income","text":"Gain 1g for each ignited space (max 10g) and draw 2 Event cards.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-blaze-of-glory","deck":"spark","name":"Blaze of Glory","phase":"Move","text":"Pick a Wizard. It gets +1 move and Flying, then explodes at the start of the Combat phase. It dies and deals 5 hits to its space and 2 hits to each adjacent space, split between all units there, allied units included.","plays":[3],"note":{"1":"","2":"","3":""},"cond":"when played; the explosion comes at the start of Combat"},{"id":"spark-volcanic-fumes","deck":"spark","name":"Volcanic Fumes","phase":"Recruit","text":"Place 2 hidden Trap cards. Each triggers when an adjacent space ignites. Its own space then ignites and deals its ignite damage at once.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-smouldering-ruins","deck":"spark","name":"Smouldering Ruins","phase":"Conquest","text":"Spaces you capture this turn ignite for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-backflash","deck":"spark","name":"Backflash","phase":"Conquest","text":"Deal 1 hit to each enemy space adjacent to an ignited space (once for each ignited space next to it).","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-napalm","deck":"spark","name":"Napalm","phase":"Combat","text":"Ignite the space of one of your battles for 1 turn. Deal 2 hits to its enemy units.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-abyssal-aid","deck":"sleet","name":"Abyssal Aid","phase":"Recruit","text":"Gain a free Warship.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-deep-ones-landing","deck":"sleet","name":"Deep Ones Landing","phase":"Move","text":"Spawn a Foot Soldier on every land space next to a sea space you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-tsunami","deck":"sleet","name":"Tsunami","phase":"Combat","text":"Deal 1 hit against every enemy space next to a sea space you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-tentacle-snare","deck":"sleet","name":"Tentacle Snare","phase":"Recruit","text":"Place a hidden Trap card and pick an adjacent space. When triggered, units that step on the space are moved to the picked space this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-frozen-gaze","deck":"sleet","name":"Gaze of the Deep","phase":"Move","text":"Pick an enemy group. It is Frozen.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-whispering-blizzard","deck":"sleet","name":"Whispering Tide","phase":"Move","text":"Pick a region. Entering or leaving it costs 1 extra move this turn.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-iceberg","deck":"sleet","name":"Sunken Spire","phase":"Recruit","text":"Place a hidden Trap card on a sea space. When triggered, enemy units there are Frozen.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-gift-of-the-deep","deck":"sleet","name":"Gift of the Deep","phase":"Income","text":"Gain 1g for each sea space you control (max 10g).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-trawl","deck":"sleet","name":"Trawl","phase":"Draw","text":"Draw 2 Event cards or 1 Treasure card.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-spreading-madness","deck":"sleet","name":"Spreading Madness","phase":"Combat","text":"Pick one of your battles. Enemy units in it roll one die tier lower for the rest of the battle (d10 becomes d8, minimum d6).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-siren-song","deck":"sleet","name":"Siren Song","phase":"Move","text":"Pick an enemy group and a sea space you control. The group uses all its moves to get to that space.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-delirium","deck":"sleet","name":"Delirium","phase":"Move","text":"Pick an enemy group in a space without a castle. It becomes neutral for 2 turns. It cannot move and anyone can attack it.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-drowned-dominion","deck":"sleet","name":"Drowned Dominion","phase":"Conquest","text":"Capture every empty sea space next to your allied land spaces.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-sea-monster","deck":"sleet","name":"Sea Monster","phase":"Recruit","text":"Place a hidden Trap card on an empty land space next to a sea space you control. When triggered, a Monster leaps from the sea and attacks the group that triggered it.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-abyssal-ascension","deck":"sleet","name":"Abyssal Ascension","phase":"Any","text":"Lasting. Your units can move across sea spaces but cannot stop on them. At the start of each Draw phase, summon an Abyssal Herald at your capital, or add a Worshipper to it if it is there. Playing it summons an Abyssal Herald with 1 Worshipper and you pick its first keyword. It grows with its Worshippers, up to 15. You can have one.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""}],DECKS=[{"id":"sleet","name":"Salt"},{"id":"spark","name":"Spark"}];
+var CARDS=[{"id":"spark-ignite","deck":"spark","name":"Ignite","phase":"Move","text":"Ignite an allied space for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-hurl-torch","deck":"spark","name":"Hurl Torch","phase":"Move","text":"Ignite a space next to one of your units for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wildfire","deck":"spark","name":"Wildfire","phase":"Move","text":"Pick an ignited space. All adjacent land spaces become ignited for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-scorched-earth","deck":"spark","name":"Scorched Earth","phase":"Income","text":"Pick a region next to your spaces. Enemy units that move through a space in it pay you 1g, up to 10g in total and 10g from each player.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wall-of-fire","deck":"spark","name":"Wall of Fire","phase":"Move","text":"Pick a space next to an allied space, and a second space within two spaces of it. Create a wall of fire between them. Units that enter either space take a 1d10 attack.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-fireball","deck":"spark","name":"Fireball","phase":"Any","text":"Ignite a space for 1 turn and deal 1 hit to it and to each adjacent space.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-firestorm","deck":"spark","name":"Firestorm","phase":"Conquest","text":"Pick a region next to your spaces. All units in it, yours included, take a 1d6 attack when moving within it.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-ember-trap","deck":"spark","name":"Ember Trap","phase":"Recruit","text":"Place a hidden Trap card. When triggered, the enemy units are Frozen and the space ignites.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-rising-heat","deck":"spark","name":"Rising Heat","phase":"Draw","text":"Storm surge range is 1 space longer this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-kindle","deck":"spark","name":"Kindle","phase":"Income","text":"Gain 1g for each ignited space (max 10g) and draw 2 Event cards.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-blaze-of-glory","deck":"spark","name":"Blaze of Glory","phase":"Move","text":"Pick a Wizard. It gets +1 move and Flying, then explodes at the start of the Combat phase. It dies and deals 5 hits to its space and 2 hits to each adjacent space, split between all units there, allied units included.","plays":[3],"note":{"1":"","2":"","3":""},"cond":"when played; the explosion comes at the start of Combat"},{"id":"spark-volcanic-fumes","deck":"spark","name":"Volcanic Fumes","phase":"Recruit","text":"Place 2 hidden Trap cards. Each triggers when an adjacent space ignites. Its own space then ignites and deals its ignite damage at once.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-smouldering-ruins","deck":"spark","name":"Smouldering Ruins","phase":"Conquest","text":"Spaces you capture this turn ignite for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-backflash","deck":"spark","name":"Backflash","phase":"Conquest","text":"Deal 1 hit to each enemy space adjacent to an ignited space (once for each ignited space next to it).","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-napalm","deck":"spark","name":"Napalm","phase":"Combat","text":"Ignite the space of one of your battles for 1 turn. Deal 2 hits to its enemy units.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-abyssal-aid","deck":"sleet","name":"Abyssal Aid","phase":"Recruit","text":"Gain a free Warship.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-deep-ones-landing","deck":"sleet","name":"Deep Ones Landing","phase":"Move","text":"Spawn a Foot Soldier on every land space next to a sea space you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-tsunami","deck":"sleet","name":"Tsunami","phase":"Combat","text":"Deal 1 hit against every enemy space next to a sea space you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-tentacle-snare","deck":"sleet","name":"Tentacle Snare","phase":"Recruit","text":"Place a hidden Trap card and pick an adjacent space. When triggered, units that step on the space are moved to the picked space this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-frozen-gaze","deck":"sleet","name":"Gaze of the Deep","phase":"Move","text":"Pick an enemy group. It is Frozen.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-whispering-blizzard","deck":"sleet","name":"Whispering Tide","phase":"Move","text":"Pick a region. Entering or leaving it costs 1 extra move this turn.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-iceberg","deck":"sleet","name":"Sunken Spire","phase":"Recruit","text":"Place a hidden Trap card on a sea space. When triggered, enemy units there are Frozen.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-gift-of-the-deep","deck":"sleet","name":"Gift of the Deep","phase":"Income","text":"Gain 1g for each sea space you control (max 10g).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-trawl","deck":"sleet","name":"Trawl","phase":"Draw","text":"Draw 2 Event cards or 1 Treasure card.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-spreading-madness","deck":"sleet","name":"Spreading Madness","phase":"Combat","text":"Pick one of your battles. Enemy units in it roll one die tier lower for the rest of the battle (d10 becomes d8, minimum d6).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-siren-song","deck":"sleet","name":"Siren Song","phase":"Move","text":"Pick an enemy group and a sea space you control. The group uses all its moves to get to that space.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-delirium","deck":"sleet","name":"Delirium","phase":"Move","text":"Pick an enemy group in a space without a castle. It becomes neutral for 2 turns. It cannot move and anyone can attack it.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-drowned-dominion","deck":"sleet","name":"Drowned Dominion","phase":"Conquest","text":"Capture every empty sea space next to your allied land spaces.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-sea-monster","deck":"sleet","name":"Sea Monster","phase":"Recruit","text":"Place a hidden Trap card on an empty land space next to a sea space you control. When triggered, a Monster leaps from the sea and attacks the group that triggered it.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-abyssal-ascension","deck":"sleet","name":"Abyssal Ascension","phase":"Any","text":"Lasting. Your units can move across sea spaces but cannot stop on them. At the start of each Draw phase, summon an Abyssal Herald at your capital, or add a Worshipper to it if it is there. Playing it summons an Abyssal Herald with 1 Worshipper and you pick its first keyword. It grows with its Worshippers, up to 15. You can have one.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shroud-of-night","deck":"smoke","name":"Shroud of Night","phase":"Recruit","text":"Pick a region you control. Cover it in smoke.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-walk","deck":"smoke","name":"Shadow Walk","phase":"Move","text":"Your units gain Flying while inside your smoke this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-night-wind","deck":"smoke","name":"Night Wind","phase":"Move","text":"Your units with Flying get +1 move this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-vanish","deck":"smoke","name":"Vanish","phase":"Move","text":"Pick an allied group. It is hidden this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-backstab","deck":"smoke","name":"Backstab","phase":"Any","text":"Your next attack from behind an enemy group, between it and its capital, gives your attacking units Rampage.","plays":[1,2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-choking-smoke","deck":"smoke","name":"Choking Smoke","phase":"Draw","text":"Cover your capital in smoke. Enemy units in any of your smoke get -1 to attack rolls. This does not affect d6 rolls.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-step","deck":"smoke","name":"Shadow Step","phase":"Any","text":"Pick up to 5 units in a space. Their next move teleports and they are hidden until they move.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-smoke-bomb","deck":"smoke","name":"Smoke Bomb","phase":"Recruit","text":"Cover 1 space in smoke. It spreads to adjacent spaces after 1 turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-watching-eyes","deck":"smoke","name":"Watching Eyes","phase":"Recruit","text":"Place a hidden Trap card. When triggered, those enemy units cannot move towards your units this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"smoke-jumpscare","deck":"smoke","name":"Jumpscare","phase":"Any","text":"Pick one of your smoke spaces. 5 random illusions appear there.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-assassinate","deck":"smoke","name":"Assassinate","phase":"Move","text":"Your units that declare a battle while hidden deal 2 HP of damage with each hit and gain Arcane sight in the first combat round.","plays":[1,2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-smoke-trail","deck":"smoke","name":"Smoke Trail","phase":"Conquest","text":"Cover each space you captured this turn in smoke.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-creeping-shadow","deck":"smoke","name":"Creeping Shadow","phase":"Recruit","text":"Cover a space next to your smoke in smoke.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-cloak-of-shadows","deck":"smoke","name":"Cloak of Shadows","phase":"Combat","text":"Your units in your smoke gain Training this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-leap","deck":"smoke","name":"Shadow Leap","phase":"Move","text":"Pick up to 5 units in your smoke. They teleport to another of your smoke spaces.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-thieves-cut","deck":"smoke","name":"Thieves' Cut","phase":"Income","text":"Gain 1g for each of your smoke spaces, up to 10g.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-twin-shadows","deck":"smoke","name":"Twin Shadows","phase":"Draw","text":"Draw 1 Event card. Create a free copy of Smoke Bomb or Shadow Step in your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""}],DECKS=[{"id":"sleet","name":"Salt"},{"id":"smoke","name":"Smoke"},{"id":"spark","name":"Spark"}];
 var NS="http://www.w3.org/2000/svg";
 var G={units:[],fogOn:false},cells=[],regs=[],FXT=null;
 for(var i=0;i<5;i++)cells.push({p:[110+(i-2)*34,85+(i%2?20:-18)],reg:0,sea:false,dungeon:false});
@@ -256,15 +256,22 @@ function sndCrackle(o) {
     sndNoise({ at: at, dur: 25 + Math.random() * 35, type: "bandpass", f0: 1800 + Math.random() * 3000, f1: 900 + Math.random() * 800, q: 2, gain: (o.gain || 0.1) * (0.5 + Math.random() * 0.8), atk: 0.002 });
   }
 }
-/* who hears an effect: "mine" (you or an ally made it), "near" (an enemy effect on or next to your units or spaces) or "far" (an enemy effect elsewhere: silent, one-off and lingering alike) */
-function sndHears(who) {
-  return who === "mine" || who === "near";
+/* everyone hears every effect sound, wherever their units are (the old near/far rule was for lingering sounds, which no longer exist) */
+function sndHears() {
+  return true;
 }
-/* plays a card's sound. o = {n: spaces, at: ms offset, who}. returns nothing: effects make their one-off sound only, nothing lingers. */
+/* a card played in secret, or a hidden trap being placed: only its owner hears it */
+function sndPrivate(cid, o) {
+  if (o && o.place) return true;
+  var c = typeof cardById === "function" ? cardById(cid) : null;
+  return (typeof SEALIDS !== "undefined" && SEALIDS.secret.indexOf(cid) >= 0) || !!(c && /^Secret\./.test(c.text || ""));
+}
+/* plays a card's sound. o = {n: spaces, at: ms offset, mine: false when another player made it (default true), place: a hidden trap is being placed}.
+   Secret cards and hidden trap placements are silent for everyone but their owner. returns nothing: effects make their one-off sound only, nothing lingers. */
 function sndCardPlay(cid, t, o) {
   o = o || {};
   var r = SNDREG[cid];
-  if (!r || !sndHears(o.who || "mine")) return null;
+  if (!r || (o.mine === false && sndPrivate(cid, o))) return null;
   r.one(t || 2, o.n || 1, o.at || 0);
   return null;
 }
@@ -796,6 +803,155 @@ function sndSz(t, a, b, c) {
       });
     }
   };
+})();
+
+/* ===== Smoke sounds (request BS): soft and sneaky. Airy hisses and puffs, muffled thumps, cloth rustles and a soft blade shing.
+   one(t, n, B): t = size (1 Small, 2 Medium, 3 Big), n = spaces, B = ms offset. Sizes change length and fullness, not loudness.
+   Everyone hears every effect. Nothing lingers. */
+(function () {
+  var R = SNDREG;
+  function puff(B, at, dur, g) {
+    sndPlay("puff", B + at, function () {
+      sndNoise({ at: B + at, dur: dur, type: "bandpass", f0: 1500, f1: 600, q: 0.8, gain: g, atk: dur / 1000 / 3, wet: 0.2 });
+      sndNoise({ at: B + at + 40, dur: dur * 0.8, type: "lowpass", f0: 500, f1: 200, q: 0.7, gain: g * 0.6, atk: dur / 1000 / 3 });
+    });
+  }
+  function thump(B, at, dur, g) {
+    sndPlay("thump", B + at, function () {
+      sndTone({ at: B + at, dur: dur, type: "sine", f0: 120, f1: 45, gain: g, atk: 0.008, wet: 0.15 });
+      sndNoise({ at: B + at, dur: dur * 0.5, type: "lowpass", f0: 700, f1: 150, q: 0.7, gain: g * 0.5, atk: 0.004 });
+    });
+  }
+  function rustle(B, at, n, g) {
+    sndPlay("rustle", B + at, function () {
+      for (var i = 0; i < Math.min(n, 6); i++) sndNoise({ at: B + at + i * 70, dur: 90, type: "bandpass", f0: 2400 + i * 200, f1: 1400, q: 1.2, gain: g * (0.6 + Math.random() * 0.5), atk: 0.01 });
+    });
+  }
+  function shing(B, at, g) {
+    sndPlay("shing", B + at, function () {
+      sndNoise({ at: B + at, dur: 260, type: "bandpass", f0: 2500, f1: 7500, q: 5, gain: g, atk: 0.004, wet: 0.2 });
+      sndTone({ at: B + at, dur: 300, type: "sine", f0: 3200, f1: 5200, gain: g * 0.25, atk: 0.004 });
+    });
+  }
+  function whoosh(B, at, dur, g) {
+    sndPlay("whoosh", B + at, function () {
+      sndNoise({ at: B + at, dur: dur, type: "bandpass", f0: 400, f1: 2200, q: 0.9, gain: g, atk: dur / 1000 / 2, wet: 0.2 });
+    });
+  }
+  function ghost(B, at, dur, g) {
+    sndPlay("ghost", B + at, function () {
+      sndTone({ at: B + at, dur: dur, type: "sine", f0: 520, f1: 780, gain: g, atk: dur / 1000 / 3, wet: 0.6 });
+      sndTone({ at: B + at, dur: dur, type: "sine", f0: 525, f1: 790, gain: g * 0.7, atk: dur / 1000 / 3, wet: 0.6 });
+    });
+  }
+  function sting(B, at, g) {
+    sndPlay("sting", B + at, function () {
+      sndTone({ at: B + at, dur: 380, type: "sawtooth", f0: 500, f1: 1700, gain: g, atk: 0.01, wet: 0.3, grit: 2 });
+      sndNoise({ at: B + at + 340, dur: 220, type: "lowpass", f0: 2200, f1: 200, q: 0.7, gain: g * 0.9, atk: 0.003 });
+    });
+  }
+  function whisper(B, at, dur, g) {
+    sndPlay("whisper", B + at, function () {
+      sndNoise({ at: B + at, dur: dur, type: "bandpass", f0: 2200, f1: 1100, q: 6, gain: g, atk: dur / 1000 / 3, wet: 0.4 });
+    });
+  }
+  function coins(B, at, n) {
+    sndPlay("coins", B + at, function () {
+      for (var i = 0; i < Math.min(n, 6); i++) sndTone({ at: B + at + i * 90, dur: 220, type: "sine", f0: 2400 + i * 150, f1: 2300 + i * 150, gain: 0.05, atk: 0.003, wet: 0.2 });
+    });
+  }
+  function cap(n) {
+    return Math.min(n, 12);
+  }
+  function def(id, fn) {
+    R[id] = { one: fn };
+  }
+  def("smoke-shroud-of-night", function (t, n, B) {
+    whoosh(B, 0, sndSz(t, 900, 1300, 1800) + cap(n) * 40, 0.14);
+    puff(B, 200, sndSz(t, 700, 1000, 1500), 0.12);
+    thump(B, 500, sndSz(t, 200, 300, 450), 0.18);
+    if (t >= 2) puff(B, 800, 900, 0.1);
+  });
+  def("smoke-smoke-bomb", function (t, n, B) {
+    thump(B, 500, 220, 0.2);
+    puff(B, 520, sndSz(t, 700, 900, 1200), 0.16);
+    rustle(B, 0, 2, 0.05);
+  });
+  def("smoke-creeping-shadow", function (t, n, B) {
+    puff(B, 0, 1200, 0.1);
+    rustle(B, 200, 4, 0.05);
+  });
+  def("smoke-smoke-trail", function (t, n, B) {
+    whoosh(B, 0, sndSz(t, 800, 1100, 1500) + cap(n) * 30, 0.1);
+    puff(B, 400, 900, 0.1);
+  });
+  def("smoke-choking-smoke", function (t, n, B) {
+    puff(B, 0, sndSz(t, 900, 1200, 1800), 0.14);
+    sndPlay("cough", B + 500, function () {
+      sndNoise({ at: B + 500, dur: 120, type: "bandpass", f0: 900, f1: 500, q: 2, gain: 0.1, atk: 0.005 });
+      sndNoise({ at: B + 700, dur: 120, type: "bandpass", f0: 800, f1: 450, q: 2, gain: 0.09, atk: 0.005 });
+    });
+  });
+  def("smoke-shadow-walk", function (t, n, B) {
+    whoosh(B, 0, 1000, 0.1);
+    rustle(B, 150, 5, 0.06);
+  });
+  def("smoke-night-wind", function (t, n, B) {
+    whoosh(B, 0, 1300, 0.16);
+    whoosh(B, 300, 900, 0.1);
+  });
+  def("smoke-vanish", function (t, n, B) {
+    puff(B, 0, 900, 0.14);
+    ghost(B, 100, 900, 0.05);
+  });
+  def("smoke-shadow-step", function (t, n, B) {
+    puff(B, 0, 600, 0.12);
+    thump(B, 150, 160, 0.14);
+    ghost(B, 200, 700, 0.04);
+  });
+  def("smoke-shadow-leap", function (t, n, B) {
+    puff(B, 0, 500, 0.12);
+    whoosh(B, 200, 800, 0.14);
+    thump(B, 900, 200, 0.16);
+  });
+  /* Backstab / Assassinate: cast = a soft glint, strike = the blade (own keys for the strike) */
+  def("smoke-backstab", function (t, n, B) {
+    puff(B, 0, 700, 0.08);
+    if (t === 1) shing(B, 300, 0.05);
+    else {
+      shing(B, 250, 0.14);
+      thump(B, 400, 160, 0.14);
+    }
+  });
+  def("smoke-assassinate", function (t, n, B) {
+    puff(B, 0, 700, 0.08);
+    ghost(B, 100, 900, 0.04);
+    if (t >= 2) for (var i = 0; i < 4; i++) shing(B, 200 + i * 170, 0.1);
+  });
+  def("smoke-cloak-of-shadows", function (t, n, B) {
+    rustle(B, 0, 4, 0.07);
+    puff(B, 100, 900, 0.1);
+    ghost(B, 300, 900, 0.04);
+  });
+  def("smoke-watching-eyes", function (t, n, B) {
+    puff(B, 0, 800, 0.08);
+    whisper(B, 150, sndSz(t, 800, 1100, 1500), 0.05);
+    sting(B, 650, 0.09);
+  });
+  def("smoke-jumpscare", function (t, n, B) {
+    puff(B, 0, 500, 0.08);
+    sting(B, 420, 0.12);
+    ghost(B, 600, 900, 0.05);
+  });
+  def("smoke-thieves-cut", function (t, n, B) {
+    puff(B, 0, 700, 0.08);
+    coins(B, 150, 5);
+  });
+  def("smoke-twin-shadows", function (t, n, B) {
+    puff(B, 0, 700, 0.09);
+    rustle(B, 150, 3, 0.05);
+    ghost(B, 500, 900, 0.04);
+  });
 })();
 
 var SLRUNES = "\u16a0\u16a2\u16a6\u16a8\u16b1\u16b2\u16b7\u16b9\u16ba\u16be\u16c1\u16c3\u16c7\u16c8\u16c9\u16ca\u16cf\u16d2\u16d6\u16d7\u16da\u16dc\u16de\u16df";
@@ -1837,6 +1993,111 @@ function fxPlays(cid) {
 }
 
 
+/* ===== Smoke effects, reworked per size (request BS): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) =====
+   The pictures of 929 stay as the base; each size scales them and adds its own smoke layers:
+   Small = the base with a few extra puffs, Medium = a second layer of puffs and a dark ring, Big = widest, with a dim,
+   a dark wave and lingering haze. Smoke cards are hand-made, so the generic scale and extras (942) skip them.
+   Backstab and Assassinate are drawn per size by hand (Small = cast, Medium = the strike). No Smoke card shakes the map. */
+var FXSMOKE = {};
+function fxsmT() {
+  return FXT ? FXT.t : 2;
+}
+/* layered violet-black puffs rising */
+function fxsmPuffs(g, x, y, n, spread, rise, an, dl) {
+  fxWisps(g, x, y, n, an, dl || 0, spread, rise, ["#2b2438", "#3c3150", "#6a5a8a", "#1c1726"]);
+}
+/* a dark ring of smoke that spreads over the ground */
+function fxsmRing(g, x, y, r, an, dl) {
+  var e = mfx(g, "ellipse", { cx: x, cy: y + 6, rx: 8, ry: 4, fill: "none", stroke: "#6a5a8a", "stroke-width": 3, opacity: 0 });
+  an(e, [{ opacity: 0, transform: "scale(.4)" }, { opacity: 0.85, offset: 0.2 }, { opacity: 0, transform: "scale(" + (r / 8).toFixed(1) + ")" }], { duration: 1500, delay: dl || 0, easing: "ease-out" });
+}
+/* a flat dark wave that rolls out and thins */
+function fxsmWave(g, x, y, r, an, dl) {
+  var e = mfx(g, "ellipse", { cx: x, cy: y + 4, rx: 10, ry: 6, fill: "#1c1726", opacity: 0 });
+  an(e, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 0.6, offset: 0.25 }, { opacity: 0, transform: "scale(" + (r / 10).toFixed(1) + ")" }], { duration: 2000, delay: dl || 0, easing: "ease-out" });
+}
+/* pale haze left hanging, fading out */
+function fxsmHaze(g, x, y, r, an, dl) {
+  var e = mfx(g, "ellipse", { cx: x, cy: y + 2, rx: r, ry: r * 0.6, fill: "#6a5a8a", opacity: 0 });
+  an(e, [{ opacity: 0, transform: "scale(.5)" }, { opacity: 0.35, transform: "scale(1)", offset: 0.25 }, { opacity: 0.25, offset: 0.7 }, { opacity: 0 }], { duration: 3000, delay: dl || 0, easing: "ease-out" });
+}
+function fxsmDim(g, an, dur) {
+  var dim = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#0a0713", opacity: 0 });
+  an(dim, [{ opacity: 0 }, { opacity: 0.3, offset: 0.2 }, { opacity: 0.3, offset: 0.6 }, { opacity: 0 }], { duration: dur || 2000, delay: 0 });
+}
+/* wrap a base picture: scale it by size and add the size's layers; opt.extra(g,x,y,an,t) adds the card's own parts */
+function fxsmWrap(cid, opt) {
+  opt = opt || {};
+  var base = FXKIT[cid];
+  FXSMOKE[cid] = base;
+  FXNOSC[cid] = 1;
+  FXKIT[cid] = function (g, x, y, an, fx, si) {
+    var t = fxsmT(),
+      S = [0.9, 1.15, 1.45][t - 1],
+      h = mfx(g, "g", { transform: "translate(" + x + " " + y + ") scale(" + S + ") translate(" + -x + " " + -y + ")" });
+    base(h, x, y, an, fx, si);
+    if (opt.extra) opt.extra(g, x, y, an, t, si);
+    fxsmPuffs(g, x, y, [3, 7, 12][t - 1], [14, 22, 34][t - 1], [22, 32, 46][t - 1], an, 120);
+    if (t >= 2) {
+      fxsmRing(g, x, y, [0, 40, 56][t - 1], an, 200);
+      fxsmPuffs(g, x, y, 6, 26, 40, an, 500);
+    }
+    if (t === 3) {
+      fxsmWave(g, x, y, 90, an, 100);
+      fxsmHaze(g, x, y, 42, an, 500);
+      if (si === 0) fxsmDim(g, an, 2000);
+    }
+  };
+}
+/* Backstab: cast = a glint in the dark; the strike = the blade slash from behind */
+FXSMOKE["smoke-backstab"] = FXKIT["smoke-backstab"];
+FXNOSC["smoke-backstab"] = 1;
+FXKIT["smoke-backstab"] = function (g, x, y, an) {
+  var t = fxsmT();
+  fxsmPuffs(g, x, y, t === 1 ? 4 : 8, t === 1 ? 14 : 24, 28, an, 0);
+  if (t === 1) {
+    fxFlash(g, x, y, 10, an, 250, "#cfc6e8", 500);
+    fxBlade(g, x, y - 4, -0.6, an, 300, "#cfc6e8");
+    return;
+  }
+  fxBlade(g, x, y, -0.6, an, 250);
+  fxBlade(g, x + 4, y + 2, 0.5, an, 420);
+  fxFlash(g, x, y, 22, an, 300, "#ffffff", 350);
+  fxsmRing(g, x, y, 44, an, 300);
+};
+/* Assassinate: cast = a red eye opens in the haze; the strike = quick blade flashes over the hidden units */
+FXSMOKE["smoke-assassinate"] = FXKIT["smoke-assassinate"];
+FXNOSC["smoke-assassinate"] = 1;
+FXKIT["smoke-assassinate"] = function (g, x, y, an) {
+  var t = fxsmT();
+  fxsmPuffs(g, x, y, t === 1 ? 4 : 8, t === 1 ? 14 : 24, 28, an, 0);
+  fxEye(g, x, y - 20, t === 1 ? 0.7 : 0.95, an, 100, "#ff5a6a");
+  if (t === 1) return;
+  for (var i = 0; i < 5; i++) fxBlade(g, x + rnd(-10, 10), y + rnd(-6, 6), -1.1 + i * 0.6, an, 200 + i * 170);
+  fxFlash(g, x, y, 20, an, 1000, "#ffffff", 300);
+  fxsmRing(g, x, y, 46, an, 1000);
+};
+[
+  ["smoke-shroud-of-night", { extra: function (g, x, y, an, t) { fxsmWave(g, x, y, [60, 80, 100][t - 1], an, 0); } }],
+  ["smoke-smoke-bomb", {}],
+  ["smoke-creeping-shadow", {}],
+  ["smoke-smoke-trail", { extra: function (g, x, y, an, t) { for (var i = 0; i < t + 2; i++) fxsmPuffs(g, x - 36 + i * 14, y + 6 - Math.sin(i) * 8, 1, 4, 20, an, i * 90); } }],
+  ["smoke-choking-smoke", { extra: function (g, x, y, an, t) { fxsmRing(g, x, y, 46, an, 100); fxFlash(g, x, y, 14, an, 100, "#6a7a4a", 700); } }],
+  ["smoke-shadow-walk", {}],
+  ["smoke-night-wind", {}],
+  ["smoke-vanish", {}],
+  ["smoke-shadow-step", {}],
+  ["smoke-shadow-leap", {}],
+  ["smoke-cloak-of-shadows", {}],
+  ["smoke-watching-eyes", { extra: function (g, x, y, an, t) { sthEyes(g, x, y, [3, 5, 8][t - 1], an, 150, "#c88cff"); } }],
+  ["smoke-jumpscare", { extra: function (g, x, y, an, t) { fxFlash(g, x, y, 18, an, 420, "#ffffff", 250); } }],
+  ["smoke-thieves-cut", {}],
+  ["smoke-twin-shadows", {}]
+].forEach(function (a) {
+  fxsmWrap(a[0], a[1]);
+});
+
+
 /* ===== Salt effects: bigger map effects for the six new cards, Herald evolution effects and the Faceless One's eye ===== */
 function sfxAn(e, kf, o) {
   o = o || {};
@@ -2307,7 +2568,7 @@ function bzTrail(a, b) {
   fxSparks(g, x2, y2, 10, an, 300, 26);
 }
 
-var SNDVIEW="mine",HEAR=null;
+var HEAR=null;
 function fxShake(){}
 fxOther=function(){return cells[1].p};fxCapital=function(){return -1};fxNearUnit=function(x,y){return [x-70,y-10]};fxHouseAt=function(n){return [0,0]};
 fxRegLand=function(){return [0,1,2,3,4]};
@@ -2315,6 +2576,23 @@ var TN={1:"Small",2:"Medium",3:"Big"};
 /* the whole effect: the picture when it happens, then whatever stays behind on the map. at(ms, fn) runs fn at that time. */
 function nbCells(t){return [[1],[1,2,3],[1,2,3,4]][t-1]}
 var FULL={
+ "smoke-shroud-of-night":{dur:5200,note:"Then the whole region stays covered in smoke until an enemy gets close.",run:function(S){S.at(2000,function(){smokeMark(S,[0].concat(nbCells(S.t)))})}},
+ "smoke-smoke-bomb":{dur:4600,note:"Then the space is covered in smoke; it spreads to the next spaces after a turn.",run:function(S){S.at(1500,function(){smokeMark(S,[0])});S.at(3100,function(){smokeMark(S,[1,2])})}},
+ "smoke-creeping-shadow":{dur:4000,note:"Then the space is covered in smoke.",run:function(S){S.at(1500,function(){smokeMark(S,[0])})}},
+ "smoke-smoke-trail":{dur:4600,note:"Then every space you captured is covered in smoke.",run:function(S){S.at(1800,function(){smokeMark(S,[0].concat(nbCells(S.t)))})}},
+ "smoke-choking-smoke":{dur:4600,note:"Then your capital stays covered and enemies in your smoke get -1 to attack rolls.",run:function(S){S.at(1800,function(){smokeMark(S,[0])})}},
+ "smoke-shadow-walk":{dur:3600,note:"Your units in your smoke have Flying this turn.",run:function(S){}},
+ "smoke-night-wind":{dur:3600,note:"Your Flying units have +1 move this turn.",run:function(S){}},
+ "smoke-vanish":{dur:4200,note:"The group stays hidden for 1 turn.",run:function(S){S.at(1500,function(){hideMark(S,[0])})}},
+ "smoke-shadow-step":{dur:4200,note:"The units stay hidden until they move; their next move teleports.",run:function(S){S.at(1200,function(){hideMark(S,[0])})}},
+ "smoke-shadow-leap":{dur:4200,note:"The units re-form in the other smoke space.",run:function(S){S.at(1800,function(){tok(S,[1],"S","#3c3150")})}},
+ "smoke-backstab":{dur:3600,note:"Small = when cast: your next attack from behind an enemy group gains Rampage. Medium = when it strikes.",run:function(S){}},
+ "smoke-assassinate":{dur:4000,note:"Small = when cast. Medium = when your hidden units strike: 2 HP per hit and Arcane sight in round 1.",run:function(S){}},
+ "smoke-cloak-of-shadows":{dur:4000,note:"Your units in your smoke have Training this turn.",run:function(S){}},
+ "smoke-watching-eyes":{dur:4400,note:"The enemy units cannot move towards yours this turn.",run:function(S){S.at(2000,function(){tok(S,[0],"🚫","#4a2a6a")})}},
+ "smoke-jumpscare":{dur:4400,note:"Then five illusions stand in your smoke.",run:function(S){S.at(2000,function(){tok(S,[0,1,2],"?","#4a3a6a")})}},
+ "smoke-thieves-cut":{dur:3600,note:"Gain 1g for each smoke space.",run:function(S){}},
+ "smoke-twin-shadows":{dur:3800,note:"The bonus copy goes to your hand.",run:function(S){}},
  "spark-ignite":{dur:3600,note:"Then the space burns for 3 turns.",run:function(S){S.at(900,function(){mark(S,[0])})}},
  "spark-hurl-torch":{dur:3600,note:"Then the space burns for 3 turns.",run:function(S){S.at(1300,function(){mark(S,[0])})}},
  "spark-wildfire":{dur:4000,note:"Then every space it reached burns for 3 turns.",run:function(S){S.at(1000,function(){mark(S,[0].concat(nbCells(S.t)))})}},
@@ -2355,6 +2633,8 @@ function tok(S,idx,txt,col){idx.forEach(function(q){if(!cells[q])return;var g=el
 function tideMark(S,x,y){var g=el("g",{},S.m);el("ellipse",{cx:x,cy:y+6,rx:20,ry:11,fill:"#06231c",opacity:.35},g);[[-9,-2],[8,4],[-2,10]].forEach(function(o,i){var e=el("circle",{cx:x+o[0],cy:y+o[1],r:1.3,fill:"#8ff0d0",opacity:.8},g);S.an(e,[{opacity:.2},{opacity:.9},{opacity:.2}],{duration:2400+i*500,iterations:Infinity})});var t=el("text",{x:x,y:y+2,"text-anchor":"middle","font-size":8,class:"sl-eye"},g);t.textContent="👁"}
 function delirMark(S,idx){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);var e=el("circle",{cx:cells[q].p[0],cy:cells[q].p[1]+4,r:12,fill:"rgba(160,170,170,.25)",stroke:"#9aa6a6","stroke-width":1.5,"stroke-dasharray":"4 3"},g);S.an(e,[{opacity:.4},{opacity:1},{opacity:.4}],{duration:1400,iterations:Infinity})})}
 function glowMark(S,idx){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);el("ellipse",{cx:cells[q].p[0],cy:cells[q].p[1]+4,rx:20,ry:11,fill:"rgba(255,210,122,.18)",stroke:"#ffd27a","stroke-width":2,opacity:.85},g)})}
+function smokeMark(S,idx){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);el("ellipse",{cx:cells[q].p[0],cy:cells[q].p[1]+4,rx:22,ry:12,fill:"#2b2438",opacity:.55,stroke:"#9a8ac0","stroke-width":1.2},g);[[-9,-1],[8,3],[-1,-6]].forEach(function(o,i){var e=el("circle",{cx:cells[q].p[0]+o[0],cy:cells[q].p[1]+o[1],r:7,fill:"#3c3150",opacity:.7},g);S.an(e,[{transform:"translate(0,0)",opacity:.4},{transform:"translate(3px,-4px)",opacity:.8},{transform:"translate(0,0)",opacity:.4}],{duration:2600+i*600,iterations:Infinity})})})}
+function hideMark(S,idx){idx.forEach(function(q){if(!cells[q])return;var g=el("g",{},S.m);var e=el("ellipse",{cx:cells[q].p[0],cy:cells[q].p[1]+6,rx:10,ry:13,fill:"none",stroke:"#cfc6e8","stroke-width":1.4,"stroke-dasharray":"3 3"},g);S.an(e,[{opacity:.35},{opacity:.9},{opacity:.35}],{duration:1600,iterations:Infinity})})}
 function mark(S,idx){idx.forEach(function(q){if(cells[q]){var g=el("g",{},S.m);sparkMark(g,cells[q].p[0],cells[q].p[1])}})}
 function cellSilence(cell){}
 function play(cell){
@@ -2374,8 +2654,8 @@ function play(cell){
   FXT=null;
   var dur=cell._stage?(cell._stage===4?8600:3400):(FULL[c.id]||{dur:4000}).dur;
   if(HEAR===cell&&SNDST.on){
-    sndCardPlay(cell._stage?c.id+'#'+cell._stage:c.id,t,{n:[2,6,12][t-1],who:SNDVIEW});
-    if(c.id==='spark-blaze-of-glory'&&SNDVIEW!=='far')cell._tm.push(setTimeout(function(){sndCardPlay('spark-blaze-of-glory#boom',t,{who:SNDVIEW})},5200));
+    sndCardPlay(cell._stage?c.id+'#'+cell._stage:c.id,t,{n:[2,6,12][t-1]});
+    if(c.id==='spark-blaze-of-glory')cell._tm.push(setTimeout(function(){sndCardPlay('spark-blaze-of-glory#boom',t,{})},5200));
   }
   cell._tm.push(setTimeout(function(){play(cell)},dur+1200));
 }
@@ -2388,7 +2668,7 @@ function build(deck){
     c.plays.forEach(function(t){
       var cell=document.createElement("div");cell.className="cell";
       cell.innerHTML="<b></b><div class='stage'><svg viewBox='0 0 220 170'></svg><button>Replay</button><button class='lis'>Listen</button></div>";
-      cell.querySelector("b").innerHTML=TN[t]+(c.plays.length>1?" <i>"+(/wildfire|fumes|scorched|firestorm|whispering/.test(c.id)?["1-2 spaces","3-4 spaces","5+ spaces"][t-1]:/fireball|backflash|smouldering|tsunami|deep-ones|drowned/.test(c.id)?["1-4 spaces","5-9 spaces","10+ spaces"][t-1]:"")+"</i>":"");
+      cell.querySelector("b").innerHTML=TN[t]+(c.plays.length>1?" <i>"+(/wildfire|fumes|scorched|firestorm|whispering|shroud/.test(c.id)?["1-2 spaces","3-4 spaces","5+ spaces"][t-1]:/fireball|backflash|smouldering|tsunami|deep-ones|drowned|smoke-trail/.test(c.id)?["1-4 spaces","5-9 spaces","10+ spaces"][t-1]:/backstab|assassinate/.test(c.id)?["when cast","when it strikes"][t-1]:"")+"</i>":"");
       var st=cell.querySelector("svg");cell._svg=st;if(c.id==="spark-blaze-of-glory"){st.setAttribute("viewBox","-130 -90 480 350");cell.style.maxWidth="560px";cell.style.flexBasis="460px"}cell._card=c;cell._t=t;
       cell.querySelector("button").onclick=function(){play(cell)};
       cell.querySelector(".lis").onclick=function(){setSound(true);if(HEAR){HEAR.classList.remove('hear');cellSilence(HEAR)}HEAR=cell;cell.classList.add('hear');play(cell)};
@@ -2408,7 +2688,6 @@ function build(deck){
 function setSound(b){sndSetOn(b);document.getElementById('sndb').textContent='Sound: '+(b?'on':'off');document.getElementById('sndb').className=b?'on':''}
 document.getElementById('sndb').onclick=function(){setSound(!SNDST.on);if(!SNDST.on&&HEAR){HEAR.classList.remove('hear');cellSilence(HEAR);HEAR=null}};
 document.getElementById('vol').oninput=function(){sndSetVol(this.value/100)};
-document.getElementById('who').onchange=function(){SNDVIEW=this.value;if(HEAR)play(HEAR)};
 var T=document.getElementById("tabs");
 DECKS.forEach(function(d,i){var b=document.createElement("button");b.textContent=d.name;b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";build(d.id)};T.appendChild(b);if(!i)b.click()});
 </script></body></html>

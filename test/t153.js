@@ -14,7 +14,7 @@ ok(run('spark-ignite',1,1)===0,'nothing is scheduled while sound is off');
 S.setOn(true);
 for(const id of ids){const m=run(id,2,3,'mine');ok(m>0&&m<60,id+' makes sound ('+m+' voices)')}
 const sm=run('spark-fireball',1,1),bg=run('spark-fireball',3,12);ok(bg>sm||bg===sm,'Big is not quieter in layers than Small');
-ok(run('spark-ignite',2,1,'far')===0,'an enemy effect far from you is silent');
+ok(run('spark-ignite',2,1,'far')>0,'an enemy effect far from you still plays (everyone hears every sound)');
 ok(run('spark-ignite',2,1,'near')>0,'an enemy effect on or next to you is heard');
 // no stacking: the same kind of sound twice at once is made once
 nodes=0;S.st.voice={};S.play('spark-fireball',2,{n:2});const one=nodes;S.play('spark-fireball',2,{n:20});ok(nodes===one,'two fireballs at once do not add voices ('+one+' then '+nodes+')');

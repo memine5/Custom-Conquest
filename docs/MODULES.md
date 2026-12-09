@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 523 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 525 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 209 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -118,7 +118,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `926-cam-popup.js` | 94 | Action cam: effects play on the map, and the cam gets its own copy; card popups wait until the cam has gone | pfxTop, polLayer, bzPlay, showCardPop, insetOpen, insetClose |
 | `927-conquer-move.js` | 144 | Conquer button: spread the selected units over every unowned or empty enemy space (sea only for ships and Flying units) they can reach |  |
 | `928-manned-guns.js` | 117 | Manned guns: a ship with 5+ Foot Soldiers aboard declares a land attack by moving onto the enemy land space. The ship stays at sea; the move only declares the fight (u.mg | reachCore, doMove, drawTrapIcons |
-| `929-fx-kit.js` | 1052 | Effect kit: one map effect per Spark / Sleet / Smoke card, and the smoke fill animation | drawTrapIcons |
+| `929-fx-kit.js` | 1055 | Effect kit: one map effect per Spark / Sleet / Smoke card, and the smoke fill animation | drawTrapIcons |
 | `930-deck-menu.js` | 148 | Lobby: the Event deck of a seat is picked from its own menu (looks like the Codex Decks tab, click one to select it) | lobbyTiles, buildLobbyDom, renderLobby |
 | `931-colour-menu.js` | 163 | Lobby: the colour of a seat is picked from its own menu; each colour shows its capital castle, town and space decorations | buildLobbyDom, renderLobby |
 | `932-dungeon-deed.js` | 29 |  | settle |
@@ -127,15 +127,17 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `935-stone-build-fx.js` | 229 | Stone build effects: Fortification, Wall, Shield, Pontoon and Demolish (map effects; the drawing helpers are shared with the Codex previews) | stoneSpecial |
 | `936-salt-cards.js` | 435 | Salt deck, new cards: Siren Song, Delirium, Drowned Dominion, Sea Monster (+ the Spreading Madness dice tier) | commit, fxOpts2, fxWhyNot, drawTrapIcons |
 | `937-abyssal-ascension.js` | 625 | Salt: Abyssal Ascension (a Herald that grows with its Worshippers, sea crossing, keyword picks) | drawPhase, nextPhase, phaseIdle, applyIntent, kw, reachCore, routeViaTry, walkSea, seaNoStop, wardedSpace, dealHit, startBattles, commit, rollSet, reinfOptions, pickBar, drawTokenKw, unitFxList |
-| `938-salt-fx.js` | 221 | Salt effects: bigger map effects for the six new cards, Herald evolution effects and the Faceless One's eye | drawTrapIcons |
-| `939-salt-theme.js` | 104 | Salt theme pass: the older Salt cards get the eyes-and-tentacles look (later FXKIT entries replace the 929 ones) |  |
+| `938-salt-fx.js` | 246 | Salt effects: bigger map effects for the six new cards, Herald evolution effects and the Faceless One's eye | drawTrapIcons |
+| `939-salt-theme.js` | 108 | Salt theme pass: the older Salt cards get the eyes-and-tentacles look (later FXKIT entries replace the 929 ones) |  |
 | `940-statuses.js` | 281 | statuses: negative and positive keywords derived from the flags units already carry | unitBadges, unitFxList, statusRow, badgeEls, canStep, movers, rollSet, reinfOptions |
 | `941-choice-bar.js` | 149 | Choice bar: a played card can ask its player to pick one of a few tiles (Trawl, Scavenge) | applyIntent, snapshot, pickBar |
 | `942-fx-tier.js` | 200 | Effect tiers: how big a card's map effect is (Small / Medium / Big) | mapFx, mfsTrap, drawTrapIcons |
 | `943-ui-motion.js` | 46 | Small interface motion: the step tag in the phase bar, popping new tokens (request BO) | render |
 | `944-spark-polish.js` | 207 | Spark effects, reworked per size (request BP): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
-| `945-sound-kit.js` | 225 | Sound kit (request BQ): effect sounds made in code with WebAudio, no files |  |
+| `945-sound-kit.js` | 232 | Sound kit (request BQ): effect sounds made in code with WebAudio, no files |  |
 | `946-spark-sound.js` | 217 | Spark sounds (request BQ): one recipe per card, read the size t (1 Small, 2 Medium, 3 Big) and n (spaces) |  |
 | `947-salt-polish.js` | 85 | Salt effects, reworked per size (request BR): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
-| `948-salt-sound.js` | 278 | Salt sounds (request BR): deep and wet. Sub-bass swells, bubbling, sloshing water, distant whale drones, tentacle squelches and whispers. one(t, n, B): t |  |
+| `948-salt-sound.js` | 306 | Salt sounds (request BR): deep and wet. Sub-bass swells, bubbling, sloshing water, distant whale drones, tentacle squelches and whispers. one(t, n, B): t |  |
+| `949-smoke-polish.js` | 104 | Smoke effects, reworked per size (request BS): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
+| `950-smoke-sound.js` | 148 | Smoke sounds (request BS): soft and sneaky. Airy hisses and puffs, muffled thumps, cloth rustles and a soft blade shing. one(t, n, B): t |  |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

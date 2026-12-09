@@ -24,7 +24,8 @@ ok(t('smoke-backstab',{tier:2},'trig')===2,'and medium when they strike');
 ok(T.deals('spark-fireball')&&!T.deals('stone-master-builder'),'damage detection');
 // scale: a Big effect has more parts than a Small one
 const NS='http://www.w3.org/2000/svg';
-const run=tier=>{T.setT(tier);const g=w.document.createElementNS(NS,'g');w.document.body.appendChild(g);let k=0;F.fxCardBurst(g,60,60,()=>{k++},'smoke-thieves-cut',{at:[0],cid:'smoke-thieves-cut'},0);T.setT(0);return {n:g.querySelectorAll('*').length,tf:g.firstChild&&g.firstChild.getAttribute&&g.firstChild.getAttribute('transform')||''}};
+F.FXKIT['test-card']=function(g,x,y,an){for(let i=0;i<3;i++)w.document.createElementNS(NS,'circle'),g.appendChild(w.document.createElementNS(NS,'circle'))};
+const run=tier=>{T.setT(tier);const g=w.document.createElementNS(NS,'g');w.document.body.appendChild(g);let k=0;F.fxCardBurst(g,60,60,()=>{k++},'test-card',{at:[0],cid:'test-card'},0);T.setT(0);return {n:g.querySelectorAll('*').length,tf:g.firstChild&&g.firstChild.getAttribute&&g.firstChild.getAttribute('transform')||''}};
 const a=run(1),b=run(2),c=run(3);
 ok(a.n<b.n&&b.n<c.n,'parts grow with tier: '+a.n+' < '+b.n+' < '+c.n);
 ok(/scale\(0\.72\)/.test(a.tf)&&/scale\(1\.4\)/.test(c.tf),'small is drawn smaller, big larger');

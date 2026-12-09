@@ -25,6 +25,6 @@ S.setOn(true);
 const run=(id,t,n,who)=>{nodes=0;S.st.voice={};S.play(id,t,{n,who});return nodes};
 for(const id of ids.concat(['sleet-abyssal-ascension#2','sleet-abyssal-ascension#3','sleet-abyssal-ascension#4'])){const m=run(id,2,3,'mine');ok(m>0&&m<80,id+' makes sound ('+m+' voices)')}
 ok(run('sleet-tsunami',3,12)>=run('sleet-tsunami',1,1),'Big Tsunami has at least the layers of Small');
-ok(run('sleet-tsunami',2,3,'far')===0,'an enemy Salt effect far from you is silent');
+ok(run('sleet-tsunami',2,3,'far')>0,'an enemy Salt effect far from you still plays (everyone hears every sound)');
 ok(errs.length===0,'no errors '+errs.slice(0,2));
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

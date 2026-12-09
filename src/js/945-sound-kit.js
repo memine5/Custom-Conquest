@@ -207,19 +207,26 @@ function sndCrackle(o) {
     sndNoise({ at: at, dur: 25 + Math.random() * 35, type: "bandpass", f0: 1800 + Math.random() * 3000, f1: 900 + Math.random() * 800, q: 2, gain: (o.gain || 0.1) * (0.5 + Math.random() * 0.8), atk: 0.002 });
   }
 }
-/* who hears an effect: "mine" (you or an ally made it), "near" (an enemy effect on or next to your units or spaces) or "far" (an enemy effect elsewhere: silent, one-off and lingering alike) */
-function sndHears(who) {
-  return who === "mine" || who === "near";
+/* everyone hears every effect sound, wherever their units are (the old near/far rule was for lingering sounds, which no longer exist) */
+function sndHears() {
+  return true;
 }
-/* plays a card's sound. o = {n: spaces, at: ms offset, who}. returns nothing: effects make their one-off sound only, nothing lingers. */
+/* a card played in secret, or a hidden trap being placed: only its owner hears it */
+function sndPrivate(cid, o) {
+  if (o && o.place) return true;
+  var c = typeof cardById === "function" ? cardById(cid) : null;
+  return (typeof SEALIDS !== "undefined" && SEALIDS.secret.indexOf(cid) >= 0) || !!(c && /^Secret\./.test(c.text || ""));
+}
+/* plays a card's sound. o = {n: spaces, at: ms offset, mine: false when another player made it (default true), place: a hidden trap is being placed}.
+   Secret cards and hidden trap placements are silent for everyone but their owner. returns nothing: effects make their one-off sound only, nothing lingers. */
 function sndCardPlay(cid, t, o) {
   o = o || {};
   var r = SNDREG[cid];
-  if (!r || !sndHears(o.who || "mine")) return null;
+  if (!r || (o.mine === false && sndPrivate(cid, o))) return null;
   r.one(t || 2, o.n || 1, o.at || 0);
   return null;
 }
 function sndSz(t, a, b, c) {
   return [a, b, c][(t || 2) - 1];
 }
-window.RealmSound = { st: SNDST, reg: SNDREG, play: sndCardPlay, ctx: sndCtx, setOn: sndSetOn, setVol: sndSetVol, hears: sndHears, voice: sndPlay };
+window.RealmSound = { st: SNDST, reg: SNDREG, play: sndCardPlay, ctx: sndCtx, setOn: sndSetOn, setVol: sndSetVol, hears: sndHears, priv: sndPrivate, voice: sndPlay };
