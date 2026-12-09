@@ -38,7 +38,7 @@
   /* static: a hiss of white noise with a few crackle pops on top, under the glitchy recipes */
   function stat(B, at, dur, g) {
     sndPlay("static", B + at, function () {
-      sndNoise({ at: B + at, dur: dur, type: "highpass", f0: 5500, f1: 3500, q: 0.5, gain: g, atk: 0.03 });
+      sndNoise({ at: B + at, dur: dur, type: "highpass", f0: 5500, f1: 3500, q: 0.5, gain: g, cut: 1 });
       for (var i = 0; i < Math.min(14, Math.floor(dur / 90)); i++) sndNoise({ at: B + at + 20 + i * 90 + (i % 3) * 17, dur: 22, type: "bandpass", f0: 2500 + (i % 5) * 1100, f1: 5000, q: 3, gain: g * 1.3, atk: 0.001 });
     });
   }

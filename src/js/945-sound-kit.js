@@ -162,7 +162,12 @@ function sndNoise(o) {
   f.Q.value = o.q || 1;
   f.frequency.setValueAtTime(o.f0, t);
   f.frequency.exponentialRampToValueAtTime(Math.max(30, o.f1 || o.f0), t + d);
-  sndEnv(g.gain, t, d, o.gain || 0.2, o.atk);
+  if (o.cut) {
+    /* hold the level and stop dead, like a TV switching off (no fade) */
+    g.gain.setValueAtTime(o.gain || 0.2, t);
+    g.gain.setValueAtTime(o.gain || 0.2, t + d - 0.002);
+    g.gain.linearRampToValueAtTime(0, t + d);
+  } else sndEnv(g.gain, t, d, o.gain || 0.2, o.atk);
   s.connect(f);
   f.connect(g);
   g.connect(sndOut(c));
