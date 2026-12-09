@@ -2054,23 +2054,7 @@ function notifyToast(seat, title, text, onClick) {
         if (t.parentNode) t.parentNode.removeChild(t);
       }, 400);
     }, 6000);
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) {
-      CHAT.ac = CHAT.ac || new AC();
-      var a = CHAT.ac,
-        o = a.createOscillator(),
-        g = a.createGain();
-      o.type = "sine";
-      o.frequency.setValueAtTime(880, a.currentTime);
-      o.frequency.setValueAtTime(1320, a.currentTime + 0.09);
-      g.gain.setValueAtTime(0.0001, a.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.08, a.currentTime + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.28);
-      o.connect(g);
-      g.connect(a.destination);
-      o.start();
-      o.stop(a.currentTime + 0.3);
-    }
+    uiChime("chat");
   } catch (e) {}
 }
 function renderChat() {

@@ -25,8 +25,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `250-nature-deck-traps.js` | 627 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 481 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 292 | Premonition window |  |
-| `280-plague-deck.js` | 2504 | Plague deck effects |  |
-| `290-visual-polish-diff.js` | 663 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
+| `280-plague-deck.js` | 2488 | Plague deck effects |  |
+| `290-visual-polish-diff.js` | 668 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
 | `320-opening-overview.js` | 206 | Opening overview: kingdoms, decks and rules |  |
@@ -74,17 +74,17 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `750-card-seals.js` | 164 | card seals: small stamps on cards that work differently from normal. The seals come from the game's own rules (the lists below and where the card sits), never from reading the card text, so editing a card's text can't change them. | renderHandBar, loadLib, doPlayFx |
 | `760-declared-battles.js` | 105 | Declared battles | render |
 | `770-token-keywords.js` | 158 | Keyword icons | drawTokens |
-| `780-ready-nudge.js` | 71 | "Everyone's ready, waiting for you" popup + chime (online only) | render |
+| `780-ready-nudge.js` | 52 | "Everyone's ready, waiting for you" popup + chime (online only) | render |
 | `820-card-short.js` | 67 | shorter wording for long card descriptions |  |
 | `830-move-plan.js` | 329 | Move phase split into Plan and Go | nextPhase, applyIntent, commit, snapshot, drawTokens, nextLabel, render |
-| `840-artifact-fanfare.js` | 83 | "Artifact found!" popup + fanfare for the player whose heroes get one | render |
+| `840-artifact-fanfare.js` | 63 | "Artifact found!" popup + fanfare for the player whose heroes get one | render |
 | `850-game-clock.js` | 34 | Game timer: play time (hours and minutes) next to the turn number | render |
 | `860-dowsing.js` | 102 | Dowsing: a permanent buff for event card draws | drawFor, applyIntent, snapshot |
 | `870-encore-morph.js` | 66 | Encore in your hand turns into a copy of the last card you played | render |
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 532 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 533 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 209 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -131,7 +131,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `939-salt-theme.js` | 108 | Salt theme pass: the older Salt cards get the eyes-and-tentacles look (later FXKIT entries replace the 929 ones) |  |
 | `940-statuses.js` | 281 | statuses: negative and positive keywords derived from the flags units already carry | unitBadges, unitFxList, statusRow, badgeEls, canStep, movers, rollSet, reinfOptions |
 | `941-choice-bar.js` | 149 | Choice bar: a played card can ask its player to pick one of a few tiles (Trawl, Scavenge) | applyIntent, snapshot, pickBar |
-| `942-fx-tier.js` | 200 | Effect tiers: how big a card's map effect is (Small / Medium / Big) | mapFx, mfsTrap, drawTrapIcons |
+| `942-fx-tier.js` | 206 | Effect tiers: how big a card's map effect is (Small / Medium / Big) | mapFx, mfsTrap, drawTrapIcons |
 | `943-ui-motion.js` | 46 | Small interface motion: the step tag in the phase bar, popping new tokens (request BO) | render |
 | `944-spark-polish.js` | 207 | Spark effects, reworked per size (request BP): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
 | `945-sound-kit.js` | 237 | Sound kit (request BQ): effect sounds made in code with WebAudio, no files |  |
@@ -163,4 +163,5 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `971-undead-sound.js` | 155 | Plague / Undead sounds (request BZ): wet and rotting. Bubbling sludge, buzzing flies, wet coughs, slow decay squelches and a low death-bell toll. one(t, n, B): t |  |
 | `972-sound-cues.js` | 52 | Sound cues (request CA): every card sound is re-timed to its picture | sndCardPlay |
 | `973-sound-cue-table.js` | 170 |  |  |
+| `974-settings.js` | 222 | Settings (request CB): Sound on/off, volume and kinds, and the sounds that now play in the game | dcPlay, bzPlay, sfxPlay |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

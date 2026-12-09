@@ -112,6 +112,12 @@ function fxTrapMark(fx) {
 (function () {
   var m0 = mapFx;
   mapFx = function (fx) {
+    /* the card's sound (974): same card, size and mode as the picture, also with reduced motion */
+    if (fx && G && typeof fxSound === "function") {
+      try {
+        fxSound(fx);
+      } catch (e) {}
+    }
     if (!fx || !G || reduceMo()) return m0.apply(this, arguments);
     var f2 = fx;
     /* Encore! plays the picture of the card it copied */

@@ -535,6 +535,11 @@ function polRender() {
       DCK = k;
       drawCardAnim(d, dk, fl.dl, el2, first);
       DCK = null;
+      if (first && typeof sndDraw === "function") {
+        try {
+          sndDraw(dk, Math.max(0, fl.dl - el2));
+        } catch (e) {}
+      }
     }
   });
   POL.cards[acting] = now;

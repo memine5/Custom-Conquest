@@ -415,3 +415,10 @@ body.spec #endvotebtn{display:none!important}
   #phases .ph .phsub{animation:uiIn .25s ease-out}
 }
 @media (prefers-reduced-motion:reduce){#phases .ph .phsub{animation:none}}
+
+/* Settings overlay (request CB) */
+#set-body{display:flex;flex-direction:column;gap:10px;padding:12px 16px 18px}
+#set-body h3{margin:0;color:var(--gold)}
+.setrow{display:flex;align-items:center;gap:8px;font-size:.95rem;color:var(--text)}
+.setrow input[type=range]{flex:1;min-width:120px}
+.setrow input[type=checkbox]{width:18px;height:18px}

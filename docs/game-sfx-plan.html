@@ -1,0 +1,147 @@
+<title>Game Sound Plan</title>
+<meta name="claude:search" content="A planning sheet for Custom Conquest: every game event outside the cards (battles and dice, moves and units, turn flow and gold, menus and UI) with a proposed sound and animation. For each one you pick Keep, Change or Skip and can leave a note. Also called the sound and animation wishlist.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: a sticky filter bar over four area sections; each event is a row with a three-way choice */
+:root{--bg:#f6f1e6;--panel:#fffaf0;--fg:#2a2118;--muted:#6f6454;--line:#d9ccb2;--gold:#9a6b14;--keep:#2f7d4f;--chg:#b36a00;--skip:#a23b3b;--chip:#ece2cc;--font:Inter,system-ui,sans-serif;--head:"Cinzel",Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14100a;--panel:#1d1710;--fg:#efe6d2;--muted:#a79a82;--line:#3a2f1e;--gold:#e0b25a;--keep:#6bcf93;--chg:#f0b04a;--skip:#ec7b7b;--chip:#2a2112;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14100a;--panel:#1d1710;--fg:#efe6d2;--muted:#a79a82;--line:#3a2f1e;--gold:#e0b25a;--keep:#6bcf93;--chg:#f0b04a;--skip:#ec7b7b;--chip:#2a2112;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--font);padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:980px;margin:0 auto}
+h1{font:600 1.7rem var(--head);margin:0 0 4px;color:var(--gold);text-wrap:balance}
+.lead{color:var(--muted);margin:0 0 14px;max-width:70ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar button,.bar input{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);padding:6px 10px;border-radius:6px;min-height:36px}
+.bar button[aria-pressed=true]{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.count{margin-left:auto;color:var(--muted);font-size:.85rem}
+h2{font:600 1.15rem var(--head);margin:26px 0 4px;color:var(--gold)}
+.area p{margin:0 0 8px;color:var(--muted);font-size:.9rem}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;background:var(--panel);border:1px solid var(--line);padding:10px 12px;margin:6px 0;border-radius:6px}
+.row.keep{border-left:4px solid var(--keep)}.row.change{border-left:4px solid var(--chg)}.row.skip{border-left:4px solid var(--skip)}
+.row b{display:block}
+.row .d{color:var(--muted);font-size:.88rem;min-width:0}
+.row .d i{font-style:normal;color:var(--fg)}
+.hook{font:12px ui-monospace,Menlo,monospace;color:var(--muted)}
+.ch{display:flex;gap:4px;align-items:flex-start}
+.ch button{font:inherit;font-size:.85rem;color:var(--fg);background:var(--chip);border:1px solid var(--line);padding:5px 9px;border-radius:5px;min-height:34px}
+.ch button[aria-pressed=true].k{background:var(--keep);color:#fff;border-color:var(--keep)}
+.ch button[aria-pressed=true].c{background:var(--chg);color:#fff;border-color:var(--chg)}
+.ch button[aria-pressed=true].s{background:var(--skip);color:#fff;border-color:var(--skip)}
+.row textarea{grid-column:1/-1;font:inherit;font-size:.88rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);padding:6px 8px;border-radius:5px;min-height:34px;resize:vertical;width:100%;box-sizing:border-box}
+.note{color:var(--muted);font-size:.8rem;margin-top:14px}
+@media (max-width:560px){.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+<h1>Game Sound Plan</h1>
+<p class="lead">Everything in the game that is not a card, with the sound and animation I would add. Mark each one Keep, Change or Skip; add a note where you want something different. Nothing is built until you have decided. Sounds are made in code like the card sounds and can be switched off in Settings.</p>
+<div class="bar" role="toolbar" aria-label="Filter"><button data-f="all" aria-pressed="true">All</button><button data-f="battle" aria-pressed="false">Battles</button><button data-f="moves" aria-pressed="false">Moves</button><button data-f="turn" aria-pressed="false">Turn and gold</button><button data-f="ui" aria-pressed="false">Menus</button><button data-f="open" aria-pressed="false">Not decided</button><input id="q" type="search" placeholder="Search" aria-label="Search events"><span class="count" id="cnt"></span></div>
+<div id="list"></div>
+<p class="note" id="stat">Your choices are saved with this page.</p>
+</div>
+<script>
+var AREAS=[
+["battle","Battles and dice","The fights: dice, hits, deaths, the arena and the round menu."],
+["moves","Moves and units","Units moving, boarding, appearing and being picked."],
+["turn","Turn flow and gold","The rhythm of the game: phases, turns, gold and the end."],
+["ui","Menus and UI","Buttons, popups, the lobby, chat and refused actions."]];
+var EV=[
+["battle","b-open","Battle arena opens","A low war drum hit and a rising string swell as the arena slides in.","Arena frame drops in with a short dust ring (already slides in)","startBattles / arenaOpen (905)"],
+["battle","b-roll","Dice roll","Dice rattle in a cup, then clicks as each die lands; heavier rattle for d20.","Dice tumble before they settle","rollSet (150), dice face-off (905)"],
+["battle","b-hit","A hit lands","A short thud with a metal clink for armour; pitch by unit size.","Brief white flash on the unit (exists), small spark","arHit (905), dealHit (150)"],
+["battle","b-miss","A miss","A light whoosh.","Weapon swish (exists)","arHit (905)"],
+["battle","b-die","A unit dies","A low pop and falling tone; castles crumble with a rumble.","Unit fades with a dust puff (exists)","dealHit (150)"],
+["battle","b-atk","Attack animation per unit type","One signature sound per unit: sword swish, bow twang, spell zap, siege thump, dragon roar.","Already drawn per unit in 913; sound follows its impact moment","913-bash-fx.js"],
+["battle","b-pick","Pick a target (hit pick)","A soft tick when the picker opens, a click when you choose.","Targets pulse (exists)","pickBar, hitpick"],
+["battle","b-round","Round menu opens (Fight on, Retreat, Reinforce)","A small horn call.","Menu slides over the arena title (exists)","rwUI (700)"],
+["battle","b-retreat","Retreat","Hurried footsteps and a fading horn.","Units run off the arena side (exists)","doRetreat (150), 905"],
+["battle","b-cap","Castle captured","Heavy gate crash, a rising fanfare for the winner, a sour note for the loser.","Capture animation with flag (exists)","pcap (905)"],
+["battle","b-dung","Dungeon reward","Treasure chest creak and a coin shower.","Reward popup (exists)","dungeon reward (110)"],
+["battle","b-sum","Battle summary bar","A soft paper rustle and a short tick.","Summary rises from the bottom (exists)","907-bottom-bars.js"],
+["battle","b-card","Treasure and trap cards inside a fight","Reuse the card sound for the card.","Already played in the arena","pfxTop redirect (905)"],
+["moves","m-glide","Units move","Soft footsteps; hooves for fast units; a sail creak for ships.","Dust puff at the start space","startGlides (140)"],
+["moves","m-board","Boarding or leaving a ship","A wooden thunk and water slosh.","Small splash ring","doMove boarding (110)"],
+["moves","m-tp","Teleport","A shimmering up-sweep and a pop.","Swirl and burst (exists)","fxTeleport (929)"],
+["moves","m-spawn","A unit is bought, promoted or spawned","A bright pop with a coin clink for purchases.","Token pops in with a ring (new, small)","perform buy/promote"],
+["moves","m-sel","Selecting a stack","A very quiet tick.","Gentle pulse on the stack (new)","select (110)"],
+["moves","m-drop","Dropping units on a target","A soft thud; a lower thud for an attack move.","Target space flashes once","moveTo / doMove"],
+["moves","m-bad","A move is refused","A short low buzz.","Space shakes slightly (new)","message / fxWhyNot"],
+["moves","m-conq","Conquer or Spread moves","A run of quick footsteps, one per group.","Staggered dust puffs","conquerMove / spreadMove (927, 933)"],
+["moves","m-capt","Space changes owner","A short flag flap.","Colour sweep across the space","conquest (110)"],
+["turn","t-phase","Phase banner","A soft gong, a different tone per phase.","Banner sweep (exists)","polBanner (290)"],
+["turn","t-turn","New turn","A rising two-note call with the turn number.","Turn counter pop (exists)","nextPhase wrapper"],
+["turn","t-ready","Lock in / Ready","A click and a soft confirm chord; the waiting nudge stays as it is.","Check pop (exists)","ready intent, 780"],
+["turn","t-gold","Gold gained or spent","Coin clinks (more coins for bigger amounts); a dull drop when you spend.","Number tick and +N float (exists)","943-ui-motion.js"],
+["turn","t-inc","Income phase","A short coin cascade.","Coin glint on the income popup (exists)","income"],
+["turn","t-win","Victory","A full fanfare.","Confetti burst (new)","win screen"],
+["turn","t-lose","Defeat or concede","A low falling horn.","Screen dims (new)","concede / eliminated"],
+["turn","t-vote","Vote to end","A soft chime per vote.","None","903"],
+["turn","t-alert","Alliance offer or message for you","A two-note ping.","Popup slides in (exists)","alliance offers, chat"],
+["ui","u-btn","Buttons","A quiet click; hover is silent.","Hover lift and press squash (exists)","document click, 020"],
+["ui","u-pop","Popups and the Codex open or close","A soft whoosh.","Fade and slide (exists)","helpOpen, #upop"],
+["ui","u-tab","Hand, Discard and Deck tabs; Codex tabs","A tiny tick.","Underline slide (exists)","910-pile-view.js"],
+["ui","u-lob","Lobby: join, leave, Ready","A door click for join, a soft close for leave.","Seat card pulse","lobby (903)"],
+["ui","u-chat","Chat message","The ping that exists today (now on the sound system).","Unread dot (exists)","280 chat"],
+["ui","u-err","Errors and refused actions","A short low buzz, never loud.","Red flash on the control","netMsg, messages"],
+["ui","u-pick","Card pick prompts open","A soft rising tick.","Pulse and dim (exists)","904-card-space-pick.js"],
+["ui","u-hand","Cards sorting or fanning in the hand","Quiet card slides.","Existing hand motion","pileUI"]];
+var STATE={},FILTER="all",Q="",db=null;
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function save(id){
+  try{localStorage.setItem("gsp:"+id,JSON.stringify(STATE[id]))}catch(e){}
+  if(db){try{db.doc("choices/"+id).set(STATE[id]).catch(function(){})}catch(e){}}
+}
+function loadLocal(){EV.forEach(function(e){try{var v=localStorage.getItem("gsp:"+e[1]);if(v&&!STATE[e[1]])STATE[e[1]]=JSON.parse(v)}catch(x){}})}
+function visible(e){
+  var s=STATE[e[1]]||{};
+  if(FILTER==="open"){if(s.c)return false}
+  else if(FILTER!=="all"&&e[0]!==FILTER)return false;
+  if(Q&&(e[2]+" "+e[3]+" "+e[4]).toLowerCase().indexOf(Q)<0)return false;
+  return true;
+}
+function render(){
+  var out="",shown=0,done=0;
+  AREAS.forEach(function(a){
+    var rows=EV.filter(function(e){return e[0]===a[0]&&visible(e)});
+    if(!rows.length)return;
+    out+='<section class="area"><h2>'+esc(a[1])+'</h2><p>'+esc(a[2])+'</p>';
+    rows.forEach(function(e){
+      var s=STATE[e[1]]||{},c=s.c||"";shown++;
+      out+='<div class="row '+(c==="keep"?"keep":c==="change"?"change":c==="skip"?"skip":"")+'" data-id="'+e[1]+'"><div><b>'+esc(e[2])+'</b><div class="d"><i>Sound:</i> '+esc(e[3])+'<br><i>Animation:</i> '+esc(e[4])+'<br><span class="hook">'+esc(e[5])+'</span></div></div><div class="ch" role="group" aria-label="Decision for '+esc(e[2])+'">'
+        +'<button class="k" data-c="keep" aria-pressed="'+(c==="keep")+'">Keep</button><button class="c" data-c="change" aria-pressed="'+(c==="change")+'">Change</button><button class="s" data-c="skip" aria-pressed="'+(c==="skip")+'">Skip</button></div>'
+        +'<textarea id="n-'+e[1]+'" placeholder="Note (optional)" aria-label="Note for '+esc(e[2])+'">'+esc(s.n||"")+'</textarea></div>';
+    });
+    out+='</section>';
+  });
+  EV.forEach(function(e){if((STATE[e[1]]||{}).c)done++});
+  document.getElementById("list").innerHTML=out||'<p class="lead">Nothing matches.</p>';
+  document.getElementById("cnt").textContent=done+" of "+EV.length+" decided";
+}
+document.getElementById("list").addEventListener("click",function(ev){
+  var b=ev.target.closest("button[data-c]");if(!b)return;
+  var id=b.closest(".row").getAttribute("data-id"),s=STATE[id]||{};
+  s=Object.assign({},s,{c:s.c===b.getAttribute("data-c")?"":b.getAttribute("data-c")});STATE[id]=s;save(id);render();
+});
+document.getElementById("list").addEventListener("change",function(ev){
+  var t=ev.target;if(t.tagName!=="TEXTAREA")return;
+  var id=t.closest(".row").getAttribute("data-id");STATE[id]=Object.assign({},STATE[id]||{},{n:t.value});save(id);
+});
+document.querySelector(".bar").addEventListener("click",function(ev){
+  var b=ev.target.closest("button[data-f]");if(!b)return;
+  FILTER=b.getAttribute("data-f");
+  Array.prototype.forEach.call(document.querySelectorAll(".bar button"),function(x){x.setAttribute("aria-pressed",String(x===b))});render();
+});
+document.getElementById("q").addEventListener("input",function(){Q=this.value.toLowerCase();render()});
+loadLocal();render();
+(async function(){
+  try{
+    var c=window.claude&&window.claude.use?await window.claude.use("db"):null;
+    if(!c)return;db=c;
+    c.collection("choices").onSnapshot(function(snap){
+      if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
+      var a=document.activeElement;if(a&&a.tagName==="TEXTAREA")return;
+      snap.docs.forEach(function(d){STATE[d.id]=d.data()});render();
+    },function(){});
+    document.getElementById("stat").textContent="Your choices are saved with this page and Claude can read them.";
+  }catch(e){}
+})();
+</script>
