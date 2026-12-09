@@ -107,7 +107,7 @@ function build(deck){
     L.appendChild(d);
   });
 }
-var LNAME={crackle:'a quiet fire crackle while it burns',roar:'a low fire roar while the wall burns',embers:'faint ember pops while it smoulders',redhot:'a red-hot hum and crackle until Combat starts'};
+var LNAME={crackle:'a quiet fire crackle while it burns',torch:'a steady blowtorch flame hiss while the wall burns',embers:'faint ember pops while it smoulders',redhot:'a red-hot hum and crackle until Combat starts'};
 function setSound(b){sndSetOn(b);document.getElementById('sndb').textContent='Sound: '+(b?'on':'off');document.getElementById('sndb').className=b?'on':''}
 document.getElementById('sndb').onclick=function(){setSound(!SNDST.on);if(!SNDST.on&&HEAR){HEAR.classList.remove('hear');cellSilence(HEAR);HEAR=null}};
 document.getElementById('vol').oninput=function(){sndSetVol(this.value/100)};

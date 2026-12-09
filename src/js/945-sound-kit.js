@@ -212,6 +212,7 @@ function sndCrackle(o) {
 var SNDBED = {
   crackle: { type: "bandpass", f: 2400, q: 0.8, gain: 0.05, base: 0.004, pop: 1 },
   roar: { type: "lowpass", f: 420, q: 0.7, gain: 0.07 },
+  torch: { type: "bandpass", f: 2700, q: 2.2, gain: 0.06, lfo: [9, 450], low: 0.05 },
   embers: { type: "bandpass", f: 3200, q: 1.2, gain: 0.03, base: 0.002, pop: 1 },
   redhot: { type: "lowpass", f: 300, q: 1.5, gain: 0.06, hum: 82 }
 };
@@ -240,6 +241,31 @@ function sndBedOn(kind) {
   g.connect(sndBus("bed-" + kind));
   s.start(t);
   var rec = { n: 1, s: s, g: g, o: null, ti: null };
+  if (d.lfo) {
+    var l = c.createOscillator(),
+      lg = c.createGain();
+    l.frequency.value = d.lfo[0];
+    lg.gain.value = d.lfo[1];
+    l.connect(lg);
+    lg.connect(f.frequency);
+    l.start(t);
+    rec.l = l;
+  }
+  if (d.low) {
+    var s2 = c.createBufferSource(),
+      f2 = c.createBiquadFilter(),
+      g2 = c.createGain();
+    s2.buffer = sndNoiseBuf(c);
+    s2.loop = true;
+    f2.type = "lowpass";
+    f2.frequency.value = 260;
+    g2.gain.value = d.low;
+    s2.connect(f2);
+    f2.connect(g2);
+    g2.connect(sndBus("bed-" + kind));
+    s2.start(t, 0.7);
+    rec.s2 = s2;
+  }
   if (d.hum) {
     var o = c.createOscillator(),
       og = c.createGain();
@@ -270,6 +296,8 @@ function sndBedStop(kind, now) {
     b.g.gain.exponentialRampToValueAtTime(0.0001, t);
     b.s.stop(t + 0.05);
     if (b.o) b.o.stop(t + 0.05);
+    if (b.l) b.l.stop(t + 0.05);
+    if (b.s2) b.s2.stop(t + 0.05);
   } catch (e) {}
 }
 function sndBedOff(kind) {

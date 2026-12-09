@@ -79,7 +79,7 @@
       flame(B, 200, sndSz(t, 1200, 1800, 2400), 0.15);
       crack(B, 500, 1200, sndSz(t, 6, 10, 14), 0.1);
     },
-    lin: { at: 1100, kind: "roar" }
+    lin: { at: 1100, kind: "torch" }
   };
   R["spark-fireball"] = {
     one: function (t, n, B) {

@@ -17,7 +17,7 @@ const sm=run('spark-fireball',1,1),bg=run('spark-fireball',3,12);ok(bg>sm||bg===
 ok(run('spark-ignite',2,1,'far')===0,'an enemy effect far from you is silent');
 ok(run('spark-ignite',2,1,'near')>0,'an enemy effect on or next to you is heard');
 ok(S.play('spark-wall-of-fire',2,{who:'far'})===null,'no lingering bed for a far enemy effect');
-ok(S.play('spark-wall-of-fire',2,{who:'near'}).kind==='roar'&&S.play('spark-wall-of-fire',2,{who:'mine'}).kind==='roar','lingering roar for yours and nearby enemy walls');
+ok(S.play('spark-wall-of-fire',2,{who:'near'}).kind==='torch'&&S.play('spark-wall-of-fire',2,{who:'mine'}).kind==='torch','lingering blowtorch for yours and nearby enemy walls');
 // no stacking: the same kind of sound twice at once is made once
 nodes=0;S.st.voice={};S.play('spark-fireball',2,{n:2});const one=nodes;S.play('spark-fireball',2,{n:20});ok(nodes===one,'two fireballs at once do not add voices ('+one+' then '+nodes+')');
 // beds are shared and counted
