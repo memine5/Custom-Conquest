@@ -189,9 +189,9 @@ function sndCrackle(o) {
 }
 /* a lingering bed (fire crackle, wall roar...): one shared loop per kind, counted so two marks never make two beds */
 var SNDBED = {
-  crackle: { type: "bandpass", f: 2400, q: 0.8, gain: 0.05, pop: 1 },
+  crackle: { type: "bandpass", f: 2400, q: 0.8, gain: 0.05, base: 0.004, pop: 1 },
   roar: { type: "lowpass", f: 420, q: 0.7, gain: 0.07 },
-  embers: { type: "bandpass", f: 3200, q: 1.2, gain: 0.03, pop: 1 },
+  embers: { type: "bandpass", f: 3200, q: 1.2, gain: 0.03, base: 0.002, pop: 1 },
   redhot: { type: "lowpass", f: 300, q: 1.5, gain: 0.06, hum: 82 }
 };
 function sndBedOn(kind) {
@@ -213,7 +213,7 @@ function sndBedOn(kind) {
   f.frequency.value = d.f;
   f.Q.value = d.q;
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(d.gain, t + 0.5);
+  g.gain.exponentialRampToValueAtTime(d.base || d.gain, t + 0.5);
   s.connect(f);
   f.connect(g);
   g.connect(sndBus("bed-" + kind));
@@ -232,7 +232,7 @@ function sndBedOn(kind) {
   if (d.pop)
     rec.ti = setInterval(function () {
       if (SNDST.on) sndNoise({ at: 0, dur: 30, type: "bandpass", f0: 2000 + Math.random() * 3000, f1: 1200, q: 2, gain: d.gain * 1.6, atk: 0.002 });
-    }, 160);
+    }, 260 + Math.random() * 200);
   SNDST.beds[kind] = rec;
   SNDST.made++;
 }
