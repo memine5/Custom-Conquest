@@ -41,10 +41,12 @@
   }
   function att(f) {
     return function (t, n, B) {
-      clang(B, 0, 0.16, f, sndSz(t, 500, 700, 900));
-      hiss(B, 150, 500, 0.05);
-      clang(B, 380, 0.12, f * 1.2, 500);
-      if (t >= 2) chain(B, 700, 5, 0.04);
+      /* foForge: three hammer strikes at 530, 860 and 1190 ms (foSwing starts 200 ms in, 330 ms apart), the last with the biggest spark shower */
+      clang(B, 530, 0.13, f, 420);
+      clang(B, 860, 0.13, f * 1.05, 420);
+      clang(B, 1190, 0.17, f * 1.1, sndSz(t, 500, 700, 900));
+      hiss(B, 1250, 600, 0.05);
+      if (t >= 2) chain(B, 1450, 5, 0.04);
     };
   }
   def("forge-masterwork-plate", att(480));
@@ -58,17 +60,15 @@
     clang(B, 1800, 0.1, 700, 700);
   });
   def("forge-salvage", function (t, n, B) {
-    clang(B, 150, 0.15, 460);
-    clang(B, 500, 0.13, 460);
-    grind(B, 800, 600, 0.08);
-    thud(B, 1100, 0.12);
+    clang(B, 470, 0.15, 460);
+    clang(B, 790, 0.15, 460);
+    grind(B, 900, 500, 0.07);
   });
   def("forge-commission", function (t, n, B) {
-    grind(B, 0, 700, 0.1);
-    clang(B, 150, 0.15, 480);
-    clang(B, 450, 0.15, 480);
-    clang(B, 750, 0.15, 520);
-    hiss(B, 1100, 600, 0.05);
+    clang(B, 450, 0.14, 480);
+    clang(B, 750, 0.14, 480);
+    clang(B, 1050, 0.17, 520);
+    hiss(B, 1250, 600, 0.05);
   });
   def("forge-refit", function (t, n, B) {
     grind(B, 0, 700, 0.1);
@@ -82,22 +82,23 @@
     hiss(B, 1200, 500, 0.04);
   });
   def("forge-replica", function (t, n, B) {
-    clang(B, 0, 0.13, 500);
-    clang(B, 300, 0.1, 620);
-    hiss(B, 400, 600, 0.05);
+    clang(B, 830, 0.12, 500);
+    clang(B, 1160, 0.12, 520);
+    clang(B, 1490, 0.15, 540);
+    hiss(B, 1550, 600, 0.05);
   });
   def("forge-blunted-blades", function (t, n, B) {
-    clang(B, 0, 0.12, 780, 300);
-    clang(B, 220, 0.12, 700, 300);
-    thud(B, 400, 0.1);
+    clang(B, 300, 0.12, 780, 300);
+    clang(B, 600, 0.12, 700, 300);
+    thud(B, 620, 0.1);
   });
   def("forge-corrode", function (t, n, B) {
     hiss(B, 0, 1100, 0.07);
     grind(B, 200, 900, 0.07);
   });
   def("forge-delver-s-anvil", function (t, n, B) {
-    thud(B, 750, 0.22);
-    clang(B, 760, 0.2, 380, 900);
+    thud(B, 780, 0.22);
+    clang(B, 780, 0.2, 380, 900);
     chain(B, 900, 6, 0.04);
   });
   def("forge-reclaim", function (t, n, B) {
