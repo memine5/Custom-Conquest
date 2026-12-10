@@ -1,5 +1,5 @@
 /* ===== Elite stage 3 (Request DA): the Juggernaut and the Citadel. =====
-   Juggernaut: u.jm = 'ram' (default) | 'art'. Switch once per turn in the Plan step of the Move phase (intent `jmode`).
+   Juggernaut: u.jm = 'ram' (default) | 'art'. Switch once per turn in the Draw phase (intent `jmode`).
      Ram: enemy Walls, Shields, Fortifications and castles in the space it attacks are destroyed at the start of combat; can only be hit on 7+.
      Artillery: move 0; joins battles up to 2 spaces away (the remote join in 150) and cannot be hit while it is away.
    Citadel: bought on a castle space it replaces that castle. When bought it raises Walls (10 HP) in a ring around the spaces next to it (sea too) and a
@@ -22,7 +22,7 @@ function citadels(k) {
     : [];
 }
 function jugCanSwitch() {
-  return msOn() || (sbFree() && PH[G.ph] === "Move");
+  return PH[G.ph] === "Draw";
 }
 function jugKey() {
   return G.turn + ":" + G.ph + ":" + (G.ms || "");
@@ -33,7 +33,7 @@ function doJMode(k, it) {
     return x.id === +it.uid;
   })[0];
   if (!u) return "You have no Juggernaut.";
-  if (!jugCanSwitch()) return "Switch the Juggernaut’s mode in the Plan step of the Move phase.";
+  if (!jugCanSwitch()) return "Switch the Juggernaut’s mode in the Draw phase.";
   if (u.jsw === G.turn) return "The Juggernaut already switched mode this turn.";
   u.jm = jugMode(u) === "ram" ? "art" : "ram";
   u.jsw = G.turn;
@@ -253,7 +253,7 @@ var JSEL = 0,
   render = function () {
     var r = r0.apply(this, arguments);
     try {
-      if (!JSEL && G && UI && UI.screen === "game" && JAUTO !== G.turn && msOn()) {
+      if (!JSEL && G && UI && UI.screen === "game" && JAUTO !== G.turn && PH[G.ph] === "Draw") {
         var au = juggernauts().filter(function (x) {
           return ctl(x.owner) && x.owner === acting && x.jsw !== G.turn;
         })[0];
@@ -276,7 +276,7 @@ var JSEL = 0,
         document.body.appendChild(bar);
       }
       var m = jugMode(u),
-        why = !jugCanSwitch() ? "Switch the Juggernaut’s mode in the Plan step of the Move phase." : u.jsw === G.turn ? "The Juggernaut already switched mode this turn." : "",
+        why = !jugCanSwitch() ? "Switch the Juggernaut’s mode in the Draw phase." : u.jsw === G.turn ? "The Juggernaut already switched mode this turn." : "",
         sig = [u.id, m, why, u.ag && u.ag.turn === G.turn ? 1 : 0, G.cs, jugKey()].join("|");
       if (bar.__sig !== sig) {
         bar.__sig = sig;
@@ -291,7 +291,7 @@ var JSEL = 0,
                 ? u.ag && u.ag.turn === G.turn
                   ? "It struck " + cells[u.ag.at].name + " this turn."
                   : "Drag from its token to a space up to 2 away to strike it."
-                : "Pick a mode. You can switch once per turn, in the Plan step of the Move phase."),
+                : "Pick a mode. You can switch once per turn, in the Draw phase."),
           ),
         );
         var x = mk("button", "✕");
@@ -454,7 +454,7 @@ function jdUp(ev) {
     render();
   }
 }
-/* the Move phase is not skipped while a Juggernaut can still switch mode */
+/* the Draw phase is not skipped while a Juggernaut can still switch mode */
 (function () {
   var pi = phaseIdle;
   phaseIdle = function () {
@@ -463,7 +463,7 @@ function jdUp(ev) {
       if (
         r &&
         G &&
-        PH[G.ph] === "Move" &&
+        PH[G.ph] === "Draw" &&
         actSeats().some(function (k) {
           return juggernauts(k).some(function (u) {
             return u.jsw !== G.turn;

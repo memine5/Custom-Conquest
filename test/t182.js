@@ -34,13 +34,13 @@ const Bn=C[A].nb.filter(n=>!C[n].sea)[0];
 G().sandbox=true;D.perform({a:'sbspawn',def:'juggernaut',o:1,n:1,at:A,as:1});
 const jg=G().units.find(u=>u.def==='juggernaut');
 ok(J.mode(jg)==='ram'&&S().kw(jg,'grit')===true,'Ram mode by default, can only be hit on 7+');
-G().ph=3;e=D.applyIntent(1,{a:'jmode',uid:jg.id});ok(/Plan step/.test(e),'switch only in the Plan step of the Move phase: '+e);
-G().ph=2;G().ms='prep';jg.left=1;e=D.applyIntent(1,{a:'jmode',uid:jg.id});ok(e===''&&J.mode(jg)==='art'&&jg.left===0,'switch to Artillery: move 0 ('+e+')');
+G().ph=3;e=D.applyIntent(1,{a:'jmode',uid:jg.id});ok(/Draw phase/.test(e),'switch only in the Draw phase: '+e);
+G().ph=1;jg.left=1;e=D.applyIntent(1,{a:'jmode',uid:jg.id});ok(e===''&&J.mode(jg)==='art'&&jg.left===0,'switch to Artillery: move 0 ('+e+')');
 ok(S().kw(jg,'grit')===false,'Artillery is not Tough');
 e=D.applyIntent(1,{a:'jmode',uid:jg.id});ok(/already switched/.test(e),'one switch per turn: '+e);
 jg.jsw=0;e=D.applyIntent(1,{a:'jmode',uid:jg.id});ok(e===''&&J.mode(jg)==='ram'&&jg.left===1,'back to Ram with its move');
-// the mode popup opens by itself in the Plan step
-{const sb1=G().sandbox;jg.jsw=0;G().ph=2;G().ms='prep';G().sandbox=false;D.perform({a:'cardsel',i:-1,as:1});ok(!!w.document.getElementById('jbar'),'the mode popup opens by itself in the Plan step of the Move phase');G().ms='move';D.perform({a:'cardsel',i:-1,as:1});ok(!w.document.getElementById('jbar'),'and closes when the Plan step ends');G().ms='prep';G().sandbox=sb1;}
+// the mode popup opens by itself in the Draw phase
+{const sb1=G().sandbox;jg.jsw=0;G().ph=1;G().sandbox=false;D.perform({a:'cardsel',i:-1,as:1});ok(!!w.document.getElementById('jbar'),'the mode popup opens by itself in the Draw phase');G().ph=2;D.perform({a:'cardsel',i:-1,as:1});ok(!w.document.getElementById('jbar'),'and closes when the Draw phase ends');G().sandbox=sb1;}
 // Artillery strike from range
 {const jt=jg;jt.jm='art';jt.ag=null;
 const two=C[jt.at].nb.map(n=>C[n].nb).flat().find(n=>n!==jt.at&&!C[n].sea&&!C[n].dungeon&&!C[jt.at].nb.includes(n));
