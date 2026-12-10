@@ -39,6 +39,16 @@ G().ph=1;jg.left=1;e=D.applyIntent(1,{a:'jmode',uid:jg.id});ok(e===''&&J.mode(jg
 ok(S().kw(jg,'grit')===false,'Artillery is not Tough');
 e=D.applyIntent(1,{a:'jmode',uid:jg.id});ok(/already switched/.test(e),'one switch per turn: '+e);
 jg.jsw=0;e=D.applyIntent(1,{a:'jmode',uid:jg.id});ok(e===''&&J.mode(jg)==='ram'&&jg.left===1,'back to Ram with its move');
+// Artillery strike from range
+{const jt=jg;jt.jm='art';jt.ag=null;
+const two=C[jt.at].nb.map(n=>C[n].nb).flat().find(n=>n!==jt.at&&!C[n].sea&&!C[n].dungeon&&!C[jt.at].nb.includes(n));
+const sb0=G().sandbox;G().sandbox=true;D.perform({a:'sbspawn',def:'foot',o:2,n:1,at:two,as:2});G().sandbox=sb0;
+G().ph=3;G().cs='prep';
+ok(J.targets(jt).includes(two),'a space 2 away with enemies is a target');
+e=D.applyIntent(1,{a:'jstrike',uid:jt.id,at:two});ok(e===''&&G().battles.some(b=>b.at===two&&b.remote[jt.id]===0&&b.att[1]),'the strike opens a battle with the Juggernaut as a remote attacker ('+e+')');
+e=D.applyIntent(1,{a:'jstrike',uid:jt.id,at:two});ok(/already struck/.test(e),'one strike per turn');
+jt.jm='ram';jt.ag=null;e=D.applyIntent(1,{a:'jstrike',uid:jt.id,at:two});ok(/Artillery mode/.test(e),'only in Artillery mode');
+jt.jm='ram';G().battles=[];G().units=G().units.filter(u=>u.owner!==2||u.def==='castle');}
 // Ram destroys constructions and castles
 D.perform({a:'sbspawn',def:'castle',o:2,n:1,at:A,as:2});D.perform({a:'sbspawn',def:'foot',o:2,n:1,at:A,as:2});
 const ec=G().units.find(u=>u.def==='castle'&&u.owner===2&&u.at===A);

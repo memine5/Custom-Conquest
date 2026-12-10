@@ -3967,7 +3967,7 @@ function aoeSrc() {
             F[u.owner].name +
             "’s " +
             nm +
-            (a !== u.at ? ". The range lingers here for the rest of this turn." : "."),
+            (a !== u.at ? ". The range lingers here for the rest of this turn and all of next turn." : "."),
         });
       });
   });

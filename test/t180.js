@@ -50,8 +50,8 @@ ok(!E.silenced(G().units.find(u=>u.def==='maelstrom')),'the Maelstrom itself is 
 // its range lingers for the turn after it moves
 {const mm=G().units.find(u=>u.def==='maelstrom');const far2=C.findIndex((c,i)=>!c.sea&&!C[o].nb.includes(i)&&i!==o&&!C[o].nb.some(x=>C[x].nb.includes(i)));
 w.RealmDebug().applyIntent(0,{a:'noop'});mm.lg=[{at:o,t:G().turn}];mm.at=far2;
-ok(E.silenced(en)===true,'the range stays where the Maelstrom was for the rest of the turn');
-G().turn++;ok(E.silenced(en)===false,'and is gone the next turn');}
+ok(E.silenced(en)===true,'the range stays where the Maelstrom was for this turn');
+G().turn++;ok(E.silenced(en)===true,'and through the next turn');G().turn++;ok(E.silenced(en)===false,'then it is gone');}
 // Airship: passengers drop into an adjacent space without using their move
 G().units=G().units.filter(u=>u.def==='castle'||u.owner===9);G().sandbox=true;G().ph=2;
 spawn('airship',1,1,o);spawn('fighter',1,1,o);

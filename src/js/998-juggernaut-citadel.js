@@ -175,20 +175,98 @@ function jugRam(b) {
     return r;
   };
 })();
-/* the mode switch for the Juggernaut */
+/* Artillery strike: in the Combat plan step the Artillery Juggernaut can strike a space up to 2 spaces away (u.ag = {at, turn}) */
+function jugRange(u) {
+  var out = {},
+    c = cells[u.at];
+  if (!c) return [];
+  c.nb.forEach(function (n) {
+    out[n] = 1;
+    cells[n].nb.forEach(function (m) {
+      if (m !== u.at) out[m] = out[m] || 1;
+    });
+  });
+  return Object.keys(out).map(Number);
+}
+function jugTargets(u, vis) {
+  if (!u || u.dead || u.cd || jugMode(u) !== "art") return [];
+  return jugRange(u).filter(function (n) {
+    var c = cells[n];
+    if (!c || c.dungeon || (vis && fogged(n))) return false;
+    return G.units.some(function (x) {
+      return x.at === n && foe(x.owner, u.owner) && !x.dead && !x.cd && !truced(u.owner, x.owner) && !(vis && hidU(x));
+    });
+  });
+}
+function jugCanStrike(u) {
+  return !!u && jugMode(u) === "art" && !(u.ag && u.ag.turn === G.turn) && PH[G.ph] === "Combat" && G.cs === "prep" && !u.dead && !u.cd;
+}
+function doJStrike(k, it) {
+  var u = juggernauts(k).filter(function (x) {
+    return x.id === +it.uid;
+  })[0];
+  if (!u) return "You have no Juggernaut.";
+  if (jugMode(u) !== "art") return "Only the Juggernaut in Artillery mode can strike from range.";
+  if (PH[G.ph] !== "Combat" || G.cs !== "prep") return "Artillery strikes are declared in the Combat phase, before the fighting starts.";
+  if (u.ag && u.ag.turn === G.turn) return "The Juggernaut already struck this turn.";
+  var n = +it.at;
+  if (jugTargets(u).indexOf(n) < 0) return "Pick a space up to 2 spaces away that holds enemy units.";
+  var b = (G.battles || []).filter(function (x) {
+    return x.at === n && !x.done;
+  })[0];
+  if (b && b.round) return "That battle has already started.";
+  if (!b) {
+    b = { at: n, sides: [], att: {}, round: 0, done: false, retreating: 0, reinf: 0, log: [], remote: {}, assist: {} };
+    G.battles = G.battles || [];
+    G.battles.push(b);
+  }
+  b.att[k] = 1;
+  b.remote[u.id] = 0;
+  b.sides = sidesOf(b);
+  u.ag = { at: n, turn: G.turn };
+  log(F[k].name + "’s Juggernaut shells " + cells[n].name + " from range.");
+  return "";
+}
+var JSEL = 0,
+  JSELK = "";
+/* the mode switch: a small popup that opens when you click the Juggernaut's map token */
 (function () {
+  var a0 = applyIntent;
+  applyIntent = function (from, it) {
+    if (G && it && it.a === "jstrike") return doJStrike(from || +it.as || acting, it);
+    return a0.apply(this, arguments);
+  };
+  var tc0 = tokClick;
+  tokClick = function (at, o, did) {
+    var r = tc0.apply(this, arguments);
+    try {
+      if (did === "juggernaut" && G && ctl(o) && Date.now() - NOCLICK >= 400) {
+        var u = juggernauts(o).filter(function (x) {
+          return x.at === at;
+        })[0];
+        if (u) {
+          JSEL = JSEL === u.id ? 0 : u.id;
+          JSELK = G.turn + ":" + G.ph;
+          render();
+        }
+      }
+    } catch (e) {}
+    return r;
+  };
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && JSEL) {
+      JSEL = 0;
+      render();
+    }
+  });
   var r0 = render;
   render = function () {
     var r = r0.apply(this, arguments);
     try {
       var bar = document.getElementById("jbar"),
-        js =
-          UI && UI.screen === "game" && G && PH[G.ph] === "Draw"
-            ? juggernauts().filter(function (x) {
-                return ctl(x.owner);
-              })
-            : [];
-      if (!js.length) {
+        u = JSEL && UI && UI.screen === "game" && G && G.turn + ":" + G.ph === JSELK ? juggernauts().filter(function (x) { return x.id === JSEL && ctl(x.owner); })[0] : null;
+      if (!u) {
+        JSEL = 0;
         if (bar) bar.remove();
         return r;
       }
@@ -197,36 +275,145 @@ function jugRam(b) {
         bar.id = "jbar";
         document.body.appendChild(bar);
       }
-      var sig = js
-        .map(function (u) {
-          return u.id + jugMode(u) + (u.jsw === G.turn ? 1 : 0) + PH[G.ph] + u.left;
-        })
-        .join("|");
+      var m = jugMode(u),
+        why = PH[G.ph] !== "Draw" ? "Switch the Juggernaut’s mode in the Draw phase." : u.jsw === G.turn ? "The Juggernaut already switched mode this turn." : "",
+        sig = [u.id, m, why, u.ag && u.ag.turn === G.turn ? 1 : 0, G.cs].join("|");
       if (bar.__sig === sig) return r;
       bar.__sig = sig;
       bar.innerHTML = "";
-      js.forEach(function (u) {
-        var m = jugMode(u),
-          b = mk("button", "💣 Juggernaut: " + (m === "art" ? "Artillery" : "Ram") + " · switch");
-        b.type = "button";
-        b.title =
-          m === "art"
-            ? "Artillery: move 0. It joins battles up to 2 spaces away and cannot be hit while away. Switch to Ram in the Draw phase."
-            : "Ram: destroys enemy Walls, Shields, Fortifications and castles in the space it attacks, and can only be hit on 7+. Switch to Artillery in the Draw phase.";
-        b.addEventListener("click", function () {
-          var er = perform({ a: "jmode", as: u.owner, uid: u.id });
-          if (er) {
-            bmsg = er;
-            logs.unshift("⚠ " + er);
-          }
+      var b = mk("button", "💣 Juggernaut: " + (m === "art" ? "Artillery" : "Ram") + " · switch to " + (m === "art" ? "Ram" : "Artillery"));
+      b.type = "button";
+      b.setAttribute("aria-disabled", String(!!why));
+      if (why) b.className = "dis";
+      b.title =
+        why ||
+        (m === "art"
+          ? "Artillery: move 0. It joins battles up to 2 spaces away and cannot be hit while away. In the Combat phase, drag from its token to a space up to 2 away to strike it."
+          : "Ram: destroys enemy Walls, Shields, Fortifications and castles in the space it attacks, and can only be hit on 7+.");
+      b.addEventListener("click", function () {
+        if (why) {
+          bmsg = why;
           render();
-        });
-        bar.appendChild(b);
+          return;
+        }
+        var er = perform({ a: "jmode", as: u.owner, uid: u.id });
+        if (er) {
+          bmsg = er;
+          logs.unshift("⚠ " + er);
+        }
+        render();
       });
+      bar.appendChild(b);
+      var x = mk("button", "✕");
+      x.type = "button";
+      x.title = "Close";
+      x.addEventListener("click", function () {
+        JSEL = 0;
+        render();
+      });
+      bar.appendChild(x);
+      if (m === "art")
+        bar.appendChild(
+          mk("span", u.ag && u.ag.turn === G.turn ? "Struck " + cells[u.ag.at].name + " this turn." : "Combat phase: drag from the token to a space up to 2 away to strike it.", "jhint"),
+        );
     } catch (e) {}
     return r;
   };
+  /* drag from the Artillery token in the Combat plan step: a targeting line follows the pointer */
+  var td0 = tokDown;
+  tokDown = function (ev, at, o, d) {
+    try {
+      if (d === "juggernaut" && G && ctl(o) && o === acting && (ev.button === undefined || ev.button === 0)) {
+        var u = juggernauts(o).filter(function (x) {
+          return x.at === at;
+        })[0];
+        if (u && jugCanStrike(u) && jugTargets(u, true).length) {
+          JDRAG = { u: u, sx: ev.clientX, sy: ev.clientY, on: false, g: null, ts: jugTargets(u, true) };
+          window.addEventListener("pointermove", jdMove);
+          window.addEventListener("pointerup", jdUp);
+          window.addEventListener("pointercancel", jdEnd);
+          return;
+        }
+      }
+    } catch (e) {}
+    return td0.apply(this, arguments);
+  };
+  /* the mark of a declared strike: a red dashed line to the target and a crosshair */
+  var d0 = drawTrapIcons;
+  drawTrapIcons = function () {
+    d0.apply(this, arguments);
+    try {
+      if (!tokG || !G) return;
+      juggernauts().forEach(function (u) {
+        if (!u.ag || u.ag.turn !== G.turn || jugMode(u) !== "art" || hidU(u) || fogged(u.at) || !cells[u.ag.at]) return;
+        var a = cells[u.at].p,
+          b = cells[u.ag.at].p,
+          g = el("g", { class: "mg-ind" }, tokG);
+        el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "#e23a2e", "stroke-width": 2.5, "stroke-dasharray": "6 5", opacity: 0.9, "stroke-linecap": "round" }, g);
+        el("circle", { cx: b[0], cy: b[1], r: 13, fill: "none", stroke: "#e23a2e", "stroke-width": 2.5, opacity: 0.9 }, g);
+        var t = el("text", { x: a[0] + 16, y: a[1] - 12, "text-anchor": "middle", style: "font-size:15px;paint-order:stroke;stroke:#000;stroke-width:3px" }, g);
+        t.textContent = "🎯";
+        el("title", {}, g).textContent = F[u.owner].name + "’s Juggernaut shells " + cells[u.ag.at].name + " from range.";
+      });
+    } catch (e) {}
+  };
 })();
+var JDRAG = null;
+function jdMove(ev) {
+  var D = JDRAG;
+  if (!D) return;
+  var dx = ev.clientX - D.sx,
+    dy = ev.clientY - D.sy;
+  if (!D.on) {
+    if (dx * dx + dy * dy < 64) return;
+    D.on = true;
+    var mp = document.getElementById("map");
+    D.g = el("g", { id: "jdrag", "pointer-events": "none" }, mp);
+    D.ts.forEach(function (n) {
+      el("circle", { cx: cells[n].p[0], cy: cells[n].p[1], r: 15, fill: "#e23a2e", "fill-opacity": 0.18, stroke: "#e23a2e", "stroke-width": 2, "stroke-dasharray": "4 3" }, D.g);
+    });
+    D.ln = el("line", { x1: 0, y1: 0, x2: 0, y2: 0, stroke: "#e23a2e", "stroke-width": 2.5, "stroke-dasharray": "6 5", "stroke-linecap": "round", opacity: 0.95 }, D.g);
+    D.cr = el("circle", { cx: 0, cy: 0, r: 13, fill: "none", stroke: "#e23a2e", "stroke-width": 2.5 }, D.g);
+    document.body.classList.add("dragging");
+  }
+  var a = cells[D.u.at].p,
+    p = svgPt(ev),
+    n = cellUnder(ev),
+    hit = n >= 0 && D.ts.indexOf(n) >= 0,
+    e = hit ? cells[n].p : [p.x, p.y];
+  D.ln.setAttribute("x1", a[0]);
+  D.ln.setAttribute("y1", a[1]);
+  D.ln.setAttribute("x2", e[0]);
+  D.ln.setAttribute("y2", e[1]);
+  D.cr.setAttribute("cx", e[0]);
+  D.cr.setAttribute("cy", e[1]);
+  D.cr.setAttribute("opacity", hit ? 1 : 0.35);
+  ev.preventDefault();
+}
+function jdEnd() {
+  window.removeEventListener("pointermove", jdMove);
+  window.removeEventListener("pointerup", jdUp);
+  window.removeEventListener("pointercancel", jdEnd);
+  var D = JDRAG;
+  JDRAG = null;
+  if (D && D.g && D.g.parentNode) D.g.parentNode.removeChild(D.g);
+  document.body.classList.remove("dragging");
+  return D;
+}
+function jdUp(ev) {
+  var D = jdEnd();
+  if (!D || !D.on) return;
+  NOCLICK = Date.now();
+  var n = cellUnder(ev);
+  if (n >= 0 && D.ts.indexOf(n) >= 0) {
+    var er = perform({ a: "jstrike", as: D.u.owner, uid: D.u.id, at: n });
+    if (er) {
+      bmsg = er;
+      logs.unshift("⚠ " + er);
+    }
+    render();
+  }
+}
 /* the Draw phase is not skipped while a Juggernaut can still switch mode */
 (function () {
   var pi = phaseIdle;
@@ -248,4 +435,4 @@ function jugRam(b) {
     return r;
   };
 })();
-window.RealmJug = { mode: jugMode, doJMode: doJMode, ram: jugRam };
+window.RealmJug = { targets: jugTargets, strike: doJStrike, mode: jugMode, doJMode: doJMode, ram: jugRam };

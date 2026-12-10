@@ -1766,7 +1766,7 @@ function drawTokens() {
       })();
       applyGlide(gi, +at, e.o, e.d, x, y);
       lineGlide(gi, at, e, x, y);
-      if (e.o === acting && moveOn()) {
+      if (e.o === acting && (moveOn() || (e.d === "juggernaut" && PH[G.ph] === "Combat"))) {
         gi.style.touchAction = "none";
         gi.style.pointerEvents = "auto";
         gi.style.cursor = "grab";

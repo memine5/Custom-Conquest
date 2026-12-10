@@ -65,11 +65,11 @@ function raiderSees(s, at) {
   };
 })();
 /* The Maelstrom: every enemy unit in range of its Storm surge is Silenced */
-/* the spaces a Maelstrom's range is centred on: where it stands and where it stood earlier this turn (m.lg, stamped in commit) */
+/* the spaces a Maelstrom's range is centred on: where it stands and where it stood this turn or last turn (m.lg, stamped in commit) */
 function maelAnch(m) {
   var out = [m.at];
   (m.lg || []).forEach(function (x) {
-    if (x.t >= G.turn && out.indexOf(x.at) < 0 && cells[x.at]) out.push(x.at);
+    if (x.t >= G.turn - 1 && out.indexOf(x.at) < 0 && cells[x.at]) out.push(x.at);
   });
   return out;
 }
@@ -233,9 +233,13 @@ window.RealmElite = {
         ttl = mk("div", "★ Elites", "buildhd");
       row.id = "eliterow";
       ttl.id = "eliterow-t";
+      var ELORD = ["general", "raider", "chimera", "juggernaut", "archmage", "airship", "maelstrom", "hydra", "citadel"];
       roster()
         .filter(function (d) {
           return d.elite && ELBUY[d.id];
+        })
+        .sort(function (a, b) {
+          return ELORD.indexOf(a.id) - ELORD.indexOf(b.id);
         })
         .forEach(function (d) {
           var b = mk(
