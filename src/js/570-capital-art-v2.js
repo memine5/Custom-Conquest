@@ -2011,24 +2011,35 @@ function maGlyph(D, ty, x, y, s, r) {
     return;
   }
   if (ty === "haze") {
-    /* Smoke: a low drifting haze, a curling column of smoke puffs rising out of it and watching eyes in the smoke */
-    D.fl += "M" + f(x - 5.5 * s) + " " + f(y) + "a" + f(5.5 * s) + " " + f(2.4 * s) + " 0 1 0 " + f(11 * s) + " 0a" + f(5.5 * s) + " " + f(2.4 * s) + " 0 1 0 " + f(-11 * s) + " 0z";
-    var wx = x,
-      wd = 1;
-    for (var pi = 0; pi < 4; pi++) {
-      var pw = (3.6 - pi * 0.55) * s,
-        py = y - 1.4 * s - pi * 2.6 * s;
-      wx += wd * 0.9 * s;
-      wd = -wd;
-      D.fl += "M" + f(wx - pw) + " " + f(py) + "a" + f(pw) + " " + f(pw * 0.78) + " 0 1 0 " + f(2 * pw) + " 0a" + f(pw) + " " + f(pw * 0.78) + " 0 1 0 " + f(-2 * pw) + " 0z";
-      if (pi === 2 && r() < 0.8) {
-        /* two watching eyes with slit pupils in the middle puff */
-        D.ex += "M" + f(wx - 2.1 * s) + " " + f(py) + "a" + f(1 * s) + " " + f(0.6 * s) + " 0 1 0 " + f(2 * s) + " 0a" + f(1 * s) + " " + f(0.6 * s) + " 0 1 0 " + f(-2 * s) + " 0zM" + f(wx + 0.1 * s) + " " + f(py) + "a" + f(1 * s) + " " + f(0.6 * s) + " 0 1 0 " + f(2 * s) + " 0a" + f(1 * s) + " " + f(0.6 * s) + " 0 1 0 " + f(-2 * s) + " 0z";
-        D.dk += "M" + f(wx - 1.2 * s) + " " + f(py - 0.55 * s) + "h" + f(0.35 * s) + "v" + f(1.1 * s) + "h" + f(-0.35 * s) + "zM" + f(wx + 1 * s) + " " + f(py - 0.55 * s) + "h" + f(0.35 * s) + "v" + f(1.1 * s) + "h" + f(-0.35 * s) + "z";
+    /* Smoke: shadowy footprints of someone unseen, or a brazier burning violet smoke */
+    var oval = function (cx, cy, rx, ry) {
+      return "M" + f(cx - rx) + " " + f(cy) + "a" + f(rx) + " " + f(ry) + " 0 1 0 " + f(2 * rx) + " 0a" + f(rx) + " " + f(ry) + " 0 1 0 " + f(-2 * rx) + " 0z";
+    };
+    /* low haze patch under either picture */
+    D.fl += oval(x, y, 5.5 * s, 2.2 * s);
+    if (r() < 0.5) {
+      var fx = x - 5.4 * s,
+        fy = y + 0.8 * s,
+        sc = 1;
+      for (var fi = 0; fi < 5; fi++) {
+        var side = fi % 2 ? 1 : -1;
+        D.dk += oval(fx, fy + side * 1.5 * s, 1.5 * s * sc, 0.85 * s * sc) + oval(fx - 2 * s * sc, fy + side * 1.5 * s, 0.6 * s * sc, 0.6 * s * sc);
+        fx += 2.6 * s;
+        fy -= 0.3 * s;
+        sc *= 0.92;
       }
+      /* a pale wisp rising off the last print */
+      D.tk += "M" + f(fx - 1.3 * s) + " " + f(fy) + "q" + f(1.8 * s) + " " + f(-2.4 * s) + " 0 " + f(-4.6 * s) + "q" + f(-1.6 * s) + " " + f(-2 * s) + " " + f(0.8 * s) + " " + f(-3.6 * s);
+      return;
     }
-    /* the curl of smoke winding up through the puffs */
-    D.tk += "M" + f(x) + " " + f(y) + "q" + f(2.2 * s) + " " + f(-3 * s) + " 0 " + f(-5.5 * s) + "q" + f(-2.2 * s) + " " + f(-2.6 * s) + " " + f(1 * s) + " " + f(-5 * s);
+    /* brazier: a bowl on three legs, violet embers, a curl of smoke */
+    var bx = x,
+      by = y - 0.4 * s;
+    D.dk += "M" + f(bx - 3 * s) + " " + f(by - 3.4 * s) + "h" + f(6 * s) + "q" + f(-0.4 * s) + " " + f(2.6 * s) + " " + f(-3 * s) + " " + f(2.8 * s) + "q" + f(-2.6 * s) + " " + f(-0.2 * s) + " " + f(-3 * s) + " " + f(-2.8 * s) + "z";
+    D.bn += "M" + f(bx - 1.8 * s) + " " + f(by - 0.8 * s) + "l" + f(-1.2 * s) + " " + f(2.6 * s) + "h" + f(1 * s) + "zM" + f(bx + 1.8 * s) + " " + f(by - 0.8 * s) + "l" + f(1.2 * s) + " " + f(2.6 * s) + "h" + f(-1 * s) + "zM" + f(bx - 0.5 * s) + " " + f(by + 0.6 * s) + "h" + f(1 * s) + "v" + f(1.6 * s) + "h" + f(-1 * s) + "z";
+    D.ex += oval(bx - 1.2 * s, by - 3.6 * s, 0.9 * s, 0.6 * s) + oval(bx + 1 * s, by - 3.7 * s, 0.8 * s, 0.55 * s);
+    D.fl += oval(bx + 0.8 * s, by - 7.2 * s, 2.2 * s, 1.7 * s) + oval(bx - 0.4 * s, by - 10 * s, 1.7 * s, 1.3 * s);
+    D.tk += "M" + f(bx) + " " + f(by - 4.2 * s) + "q" + f(2 * s) + " " + f(-2.4 * s) + " 0 " + f(-4.6 * s) + "q" + f(-2 * s) + " " + f(-2 * s) + " " + f(0.8 * s) + " " + f(-3.8 * s);
     return;
   }
   if (ty === "dead") {
