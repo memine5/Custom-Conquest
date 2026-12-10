@@ -455,7 +455,7 @@ function maFill(c, n, g, sp, pts) {
   var dk = maMix(fc, 0.58),
     dk2 = maMix(fc, 0.4),
     lt = maMix(fc, 1.28),
-    D = { dk: "", lt: "", st: "", sl: "", ex: "", fl: "", tk: "", bn: "" };
+    D = { dk: "", lt: "", st: "", sl: "", ex: "", fl: "", tk: "", bn: "", x: [] };
   var ty = maTy(c),
     s = maS(sp);
   g.setAttribute("data-ty", ty);
@@ -495,6 +495,7 @@ function maFill(c, n, g, sp, pts) {
       },
       g,
     );
+  maDrawX(el, g, D);
   if (D.sl)
     el(
       "path",

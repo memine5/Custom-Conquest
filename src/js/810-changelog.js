@@ -22,7 +22,7 @@ var CHANGELOG = [
         ["Card popups now share one row at the top middle of the map: a new card joins and the older ones slide aside, up to four at once. Draw and discard pictures follow a card that slides."],
       ],
       ["rules", ["If every kingdom in the game is allied with every other kingdom, the game ends at once in a mutual victory."]],
-      ["map", ["Salt's space decorations are now tentacles and watching eyes, and Smoke's are shadowy footprints and violet braziers."]],
+      ["map", ["Space decorations: Salt has watching eyes and tentacles like the ones in its card effects, Smoke has smoking incense and daggers stuck in the ground, and Fate has small static glitches instead of rune stones."]],
       ["fixes", ["The map no longer flashes behind the main menu when the site first opens."]],
       [
         "misc",

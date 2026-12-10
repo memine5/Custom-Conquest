@@ -72,17 +72,21 @@ ok(G.win.over&&G.win.over.kind==='ally'&&!G.win.over.w,'the game ends with no si
 G.win.over=null;G.off[3]=true;G.ally=[[1,2]];ok(CL.allAllied()===true,'a seat that left does not count');
 G.off[3]=false;G.ally=[[1,2],[2,3],[1,3]];
 // ---- 4. decorations
-const mkD=()=>({dk:'',lt:'',st:'',sl:'',ex:'',fl:'',tk:'',bn:''});
+const mkD=()=>({dk:'',lt:'',st:'',sl:'',ex:'',fl:'',tk:'',bn:'',x:[]});
 let seed=1;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
-const salt=mkD(),smk=mkD();
-for(let i=0;i<40;i++){CL.glyph(salt,'frost',50,50,1,rnd);CL.glyph(smk,'haze',50,50,1,rnd)}
-ok(salt.tk&&salt.bn&&salt.dk,'Salt draws tentacles (tk) and eyes (bn + pupil)');
-ok(!/a[0-9. ]+ [0-9. ]+ 0 1 0 [0-9. -]+ 0a/.test(salt.st),'Salt has no lake outline any more');
-ok(smk.fl&&smk.tk&&smk.ex&&smk.dk,'Smoke draws haze, a wisp or curl, brazier embers and dark prints');
-{const one=(n)=>{const o={fl:'',dk:'',lt:'',tk:'',ex:'',bn:'',st:'',sl:''};let i=0;const q=()=>[0.1,0.9][(i++)%2]*0+n;CL.glyph(o,'haze',50,50,1,()=>n);return o};
-const feet=one(0.1),pot=one(0.9);
-ok(feet.dk&&!feet.ex&&feet.tk,'footprints: dark prints and a wisp, no embers');
-ok(pot.ex&&pot.fl&&pot.bn&&pot.dk&&!pot.tk,'brazier: bowl, legs, embers and puffs, no squiggly line');}
+const all=(ty,n)=>{const o=mkD();for(let i=0;i<n;i++)CL.glyph(o,ty,50,50,1,rnd);return o};
+const cols=(o)=>new Set(o.x.map(q=>q.fill||q.stroke));
+const bad=(o)=>o.x.some(q=>/NaN/.test(q.d))||/NaN/.test(o.dk+o.fl+o.st+o.ex);
+const salt=all('frost',40),smk=all('haze',60),fate=all('fate',40);
+ok(cols(salt).has('#0a1612')&&cols(salt).has('#8ff0d0')&&cols(salt).has('#05100c'),'Salt eyes use the card-effect colours');
+ok(salt.x.some(q=>q.stroke==='#2a6a52')&&salt.x.some(q=>q.da),'Salt tentacles: dark-green body with a dashed pale highlight');
+ok(!salt.bn&&!salt.tk,'Salt no longer uses the cream eye or the thin tentacle line');
+ok(cols(smk).has('#c9d3e0')&&cols(smk).has('#d9b66a'),'Smoke draws daggers (blade + pommel)');
+ok(smk.ex&&smk.fl&&smk.dk&&/#5a4630/.test([...cols(smk)].join()),'Smoke draws incense (burner, sticks, embers, puffs)');
+ok(!smk.tk&&!smk.bn,'Smoke has no wisp line or eyes any more');
+ok(cols(fate).has('rgba(255,0,200,.85)')&&cols(fate).has('rgba(0,255,255,.85)')&&cols(fate).has('rgba(255,255,255,.92)'),'Fate draws magenta, cyan and white glitch bars');
+ok(!fate.lt&&!fate.bn,'Fate has no rune stones any more');
+ok(!bad(salt)&&!bad(smk)&&!bad(fate),'no NaN in any decoration path');
 // ---- 5. lock-in sounds per deck
 d.dispatchEvent(new w.Event('pointerdown'));w.document.dispatchEvent(new w.Event('pointerdown'));
 const S=w.RealmSound;const run=(dk)=>{nodes=0;S.st.voice={};S.ui('lock',dk);return nodes};
