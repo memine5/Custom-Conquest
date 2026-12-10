@@ -278,44 +278,84 @@ var JSEL = 0,
       var m = jugMode(u),
         why = PH[G.ph] !== "Draw" ? "Switch the Juggernaut’s mode in the Draw phase." : u.jsw === G.turn ? "The Juggernaut already switched mode this turn." : "",
         sig = [u.id, m, why, u.ag && u.ag.turn === G.turn ? 1 : 0, G.cs].join("|");
-      if (bar.__sig === sig) return r;
-      bar.__sig = sig;
-      bar.innerHTML = "";
-      var b = mk("button", "💣 Juggernaut: " + (m === "art" ? "Artillery" : "Ram") + " · switch to " + (m === "art" ? "Ram" : "Artillery"));
-      b.type = "button";
-      b.setAttribute("aria-disabled", String(!!why));
-      if (why) b.className = "dis";
-      b.title =
-        why ||
-        (m === "art"
-          ? "Artillery: move 0. It joins battles up to 2 spaces away and cannot be hit while away. In the Combat phase, drag from its token to a space up to 2 away to strike it."
-          : "Ram: destroys enemy Walls, Shields, Fortifications and castles in the space it attacks, and can only be hit on 7+.");
-      b.addEventListener("click", function () {
-        if (why) {
-          bmsg = why;
-          render();
-          return;
-        }
-        var er = perform({ a: "jmode", as: u.owner, uid: u.id });
-        if (er) {
-          bmsg = er;
-          logs.unshift("⚠ " + er);
-        }
-        render();
-      });
-      bar.appendChild(b);
-      var x = mk("button", "✕");
-      x.type = "button";
-      x.title = "Close";
-      x.addEventListener("click", function () {
-        JSEL = 0;
-        render();
-      });
-      bar.appendChild(x);
-      if (m === "art")
-        bar.appendChild(
-          mk("span", u.ag && u.ag.turn === G.turn ? "Struck " + cells[u.ag.at].name + " this turn." : "Combat phase: drag from the token to a space up to 2 away to strike it.", "jhint"),
+      if (bar.__sig !== sig) {
+        bar.__sig = sig;
+        bar.innerHTML = "";
+        var hd = mk("div", null, "pkhd");
+        hd.appendChild(mk("b", "💣 The Juggernaut"));
+        hd.appendChild(
+          mk(
+            "span",
+            why ||
+              (m === "art" && PH[G.ph] === "Combat"
+                ? u.ag && u.ag.turn === G.turn
+                  ? "It struck " + cells[u.ag.at].name + " this turn."
+                  : "Drag from its token to a space up to 2 away to strike it."
+                : "Pick a mode. You can switch once per turn, in the Draw phase."),
+          ),
         );
+        var x = mk("button", "✕");
+        x.type = "button";
+        x.setAttribute("aria-label", "Close");
+        x.addEventListener("click", function () {
+          JSEL = 0;
+          render();
+        });
+        hd.appendChild(x);
+        bar.appendChild(hd);
+        var row = mk("div", null, "pkrow");
+        bar.appendChild(row);
+        [
+          ["ram", "🔨 Ram", "Destroys enemy Walls, Shields, Fortifications and castles in the space it attacks, and can only be hit on 7+."],
+          ["art", "💣 Artillery", "Move 0. Joins battles up to 2 spaces away and cannot be hit while away. In the Combat phase, drag from its token onto an enemy space up to 2 away to strike it."],
+        ].forEach(function (c, n) {
+          var cur = m === c[0],
+            d = mk("div", null, "hcard pkcard" + (cur ? " archon" : ""));
+          d.appendChild(mk("b", c[1]));
+          d.appendChild(mk("span", cur ? "Current mode" : "Mode", "hph"));
+          d.appendChild(mk("span", c[2], "ht"));
+          var hb = mk("div", null, "hb"),
+            b = mk("button", cur ? "Keep" : "Switch");
+          b.type = "button";
+          if (!cur && why) {
+            b.setAttribute("aria-disabled", "true");
+            b.className = "dis";
+            b.title = why;
+          }
+          b.addEventListener("click", function () {
+            if (cur) {
+              JSEL = 0;
+              render();
+              return;
+            }
+            if (why) {
+              bmsg = why;
+              render();
+              return;
+            }
+            var er = perform({ a: "jmode", as: u.owner, uid: u.id });
+            if (er) {
+              bmsg = er;
+              logs.unshift("⚠ " + er);
+            }
+            JSEL = 0;
+            render();
+          });
+          hb.appendChild(b);
+          d.appendChild(hb);
+          d.style.animationDelay = n * 70 + "ms";
+          row.appendChild(d);
+        });
+      }
+      var hbx = document.getElementById("handbar");
+      if (hbx && !hbx.hidden) {
+        var rr = hbx.getBoundingClientRect();
+        if (rr.height) {
+          bar.style.bottom = Math.max(8, innerHeight - rr.top + 8) + "px";
+          bar.style.left = rr.left + "px";
+          bar.style.width = rr.width + "px";
+        }
+      }
     } catch (e) {}
     return r;
   };
