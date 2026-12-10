@@ -52,7 +52,7 @@ const on=w.document.getElementById('set-on'),vol=w.document.getElementById('set-
 on.checked=false;on.dispatchEvent(new w.Event('change'));ok(R.st.on===false&&S.st.on===false,'Sound on/off tick works');
 vol.value=30;vol.dispatchEvent(new w.Event('input'));ok(Math.abs(R.st.vol-0.3)<1e-9,'Volume slider works');
 const saved=JSON.parse(w.localStorage.getItem('realm-settings'));ok(saved&&saved.on===false&&saved.vol===0.3,'settings are saved');
-ok(!!w.document.getElementById('m-settings'),'main menu has a Settings button');
+ok(!w.document.getElementById('m-settings'),'main menu has no separate Settings button');
 R.close();ok(ov.hidden,'Codex closes');
 ok(errs.length===0,'no errors '+errs.slice(0,2));
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

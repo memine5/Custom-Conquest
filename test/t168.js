@@ -30,8 +30,8 @@ p();await sleep(80);p();b.click();await sleep(30);ok(seen.includes('uim-click'),
 const tb=d.createElement('button');tb.setAttribute('role','tab');d.body.appendChild(tb);
 await sleep(80);p();tb.click();await sleep(30);ok(seen.includes('uim-tab')&&!seen.includes('uim-click'),'a tab plays the tick, not the click');
 // popup opens / closes
-const sb=d.getElementById('m-settings');await sleep(80);p();sb.click();await sleep(30);
-ok(seen.includes('uim-open')&&!seen.includes('uim-click'),'opening Settings plays the open whoosh');
+const sb=d.getElementById('m-codex');await sleep(80);p();sb.click();await sleep(30);
+ok(seen.includes('uim-open')&&!seen.includes('uim-click'),'opening the Codex plays the open whoosh');
 await sleep(80);p();d.getElementById('hp-x').click();await sleep(30);ok(seen.includes('uim-close'),'closing it plays the close whoosh');
 // refused action (not a move/buy)
 await sleep(80);p();const bad=D.perform({a:'school',u:999999,s:'x'});await sleep(20);

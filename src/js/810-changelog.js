@@ -25,7 +25,7 @@ var CHANGELOG = [
         ],
       ],
       ["map", ["Walls run along the outer borders of a space, not the borders between your own spaces, and walls that touch are drawn as one long wall."]],
-      ["misc", ["Settings (sound) is now a tab of the Codex; the main menu and in-game Menu buttons open it there."]],
+      ["misc", ["Settings (sound) is now a tab of the Codex; the in-game Menu button opens it there."]],
       ["rules", ["Elites have their own Elites section in the Recruit card, below Build, shown only while you hold an artifact. Build (with the Castle button) and Elites also show in the Setup phase. Wall, Shield and Pontoon only show for Stone players."]],
       ["rules", ["Two more elites: the Juggernaut (switch in the Draw phase between Ram, which destroys enemy Walls, Shields, Fortifications and castles in the space it attacks and can only be hit on 7+, and Artillery, which has move 0 and joins battles up to 2 spaces away without being hit) and the Citadel (replaces the castle you buy it on, raises Walls in a ring around the spaces next to it (sea spaces too) and a Shield over its own space that do not regenerate, extends its Fortress to adjacent spaces, and gives +10g income)."]],
       ["rules", ["New elite, the Chimera: recruit it for 50g and 1 artifact, then build it with 20 points (+1 HP costs 1, +1 die 3, +1 move 2, a keyword 2 or 3), up to 10 HP, 5 dice and 4 move. After it wins a battle you can move up to 5 points to other stats."]],
