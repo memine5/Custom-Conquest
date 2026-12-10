@@ -17,6 +17,7 @@ var CHANGELOG = [
     cur: true,
     title: "Everything since the last merge",
     areas: [
+      ["misc", ["The Leave and Start game buttons in the lobby are now in the top right corner. The status message sits under the title."]],
       [
         "map",
         [

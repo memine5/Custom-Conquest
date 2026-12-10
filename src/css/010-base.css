@@ -190,8 +190,6 @@ html,body{background:#000}
 .lp .swr button:disabled{opacity:1;cursor:not-allowed;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35);background-image:linear-gradient(135deg,transparent 43%,rgba(10,8,4,.85) 43% 57%,transparent 57%)}#buy button.dis{opacity:.45;cursor:help}
 .lp .rdy{justify-content:center}
 .lp .rdy[aria-pressed=true]{background:#1d3a1d;border-color:#4e9d55}
-.lp .lf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.lp .lf button{justify-content:center}
 .lp .go{border-color:var(--gold);font-family:Cinzel,serif;min-width:200px}
 .lp .go:disabled{opacity:.45;cursor:not-allowed}
 .hint2{color:var(--muted);font-size:.9rem}
