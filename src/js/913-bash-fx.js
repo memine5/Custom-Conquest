@@ -56,7 +56,7 @@ function icon(){}
 function lunge(t,a,b,dist){var u=seg(t,a,b);return Math.sin(u*Math.PI)*dist*(u<.5?1:1)}
 
 /* elite power layer: bigger flash, shockwaves, debris, afterglow, stronger shake, extra per-unit flourishes */
-var ELITE={'chimera':{col:'#c9a24a',ty:0},'raider':{col:'#ffd25a',ty:0},'general':{col:'#ff5a4a',ty:0},'archmage':{col:null,ty:0},'airship':{col:'#ff8a1e',ty:6},'maelstrom':{col:'#6ac0ff',ty:6},'hydra':{col:'#7aff4a',ty:4},'citadel':{col:'#ffe27a',ty:12},'faceless':{col:'#37e08a',ty:0}};
+var ELITE={'juggernaut':{col:'#cfc8b4',ty:8},'chimera':{col:'#c9a24a',ty:0},'raider':{col:'#ffd25a',ty:0},'general':{col:'#ff5a4a',ty:0},'archmage':{col:null,ty:0},'airship':{col:'#ff8a1e',ty:6},'maelstrom':{col:'#6ac0ff',ty:6},'hydra':{col:'#7aff4a',ty:4},'citadel':{col:'#ffe27a',ty:12},'faceless':{col:'#37e08a',ty:0}};
 function eliteFx(c,t,u,n){var e=ELITE[u.n];if(!e)return;var col=e.col;if(!col){col=['#5ae04a','#b07aff','#ff7a2a','#4aa8ff','#2ad8c8'][Math.floor(n)%5]}
  var h=u.hit+(u.n=='hydra'?0:0),x=TX,y=Y+e.ty,d=t-h;
  /* charge-up glow on the attacker */
@@ -131,6 +131,9 @@ reg('castle',1.4,function(c,t){
  icon(c,'🏰',AX,Y-6,60,0,0,false);var u=seg(t,.8,1.4);
  if(u>0&&u<1){var p=arcPos(u,AX+10,Y-34,TX,Y+4,80);rock(c,p[0],p[1],9,u*7)}
  if(t>1.4){var s=shake(t,1.4,0);burst(c,t,1.4,TX,Y+14,['#9a9486','#6a6558','#bdb7a6'],18,50,.6,5);ring(c,t,1.4,TX,Y+20,50,'#cfc8b4',.55,4)}});
+reg('juggernaut',1.3,function(c,t){
+ icon(c,'🚜',AX,Y,54,lunge(t,.7,1.3,90),0,false);
+ if(t>1.3){burst(c,t,1.3,TX,Y+14,['#9a9486','#6a6558','#bdb7a6'],18,50,.6,5);ring(c,t,1.3,TX,Y+20,54,'#cfc8b4',.55,4)}});
 reg('chimera',1.0,function(c,t){
  var sp=seg(t,.6,1.0);icon(c,'👹',AX,Y,48,lunge(t,.6,1.3,80),0,false);
  slash(c,t,1.0,TX-6,Y-8,'#ffd25a',-.7,80,.4);slash(c,t,1.1,TX-2,Y+4,'#fff',.6,80,.4);burst(c,t,1.05,TX,Y,['#c9a24a','#fff3b0'],12,36,.5,3)});

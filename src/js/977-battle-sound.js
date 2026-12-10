@@ -5,14 +5,14 @@
 var SNDBTFAM = {
   foot: "blade", fighter: "blade", raider: "blade", general: "blade",
   wizard: "magic", archmage: "magic", abherald: "magic", abvessel: "magic", abmanif: "magic", faceless: "magic",
-  siege: "siege", castle: "siege", fort: "siege", citadel: "siege",
+  siege: "siege", juggernaut: "siege", castle: "siege", fort: "siege", citadel: "siege",
   monster: "beast", chimera: "beast", hydra: "beast",
   dragon: "dragon",
   storm: "storm", maelstrom: "storm",
   warship: "ship",
   airship: "air",
 };
-var SNDBTELITE = { chimera: 1, raider: 1, general: 1, archmage: 1, airship: 1, maelstrom: 1, hydra: 1, citadel: 1, faceless: 1 };
+var SNDBTELITE = { juggernaut: 1, chimera: 1, raider: 1, general: 1, archmage: 1, airship: 1, maelstrom: 1, hydra: 1, citadel: 1, faceless: 1 };
 /* the family of a unit id; anything else is a plain thud */
 function sndFamily(id) {
   return SNDBTFAM[id] || "plain";

@@ -3,7 +3,7 @@
    Elites add a gold ring and a short flash. doBuy (110) pushes {id, at, def, o} on G.fx.rcq; the render wrapper below plays each entry once
    (silent on the first look at a game and for a new game object, skipped under reduced motion and for fogged spaces). The sound for the
    same moment is played from here too (rcSound in 980). The unit's own token keeps its small pop-in; the picture plays around it. */
-var RCELITE = { chimera: 1, raider: 1, general: 1, archmage: 1, faceless: 1, citadel: 1, airship: 1, hydra: 1, maelstrom: 1 };
+var RCELITE = { juggernaut: 1, chimera: 1, raider: 1, general: 1, archmage: 1, faceless: 1, citadel: 1, airship: 1, hydra: 1, maelstrom: 1 };
 function rcA(e, kf, o) {
   o.fill = "both";
   if (e.animate)
@@ -60,6 +60,12 @@ var RCP = {
     rcA(h, [{ opacity: 0, transform: "translate(-70px,0)" }, { opacity: 1, transform: "translate(-30px,-3px)", offset: 0.3 }, { transform: "translate(0,0) rotate(0deg)", offset: 0.6 }, { transform: "translate(0,-6px) rotate(-18deg)", offset: 0.8 }, { transform: "translate(0,0) rotate(0deg)" }], { duration: 1100, easing: "ease-out" });
     rcDust(g, x - 18, y, 6, 250, "#c9b48a");
     rcRing(g, x, y, 28, 650, col);
+  },
+  juggernaut: function (g, x, y, col) {
+    rcRing(g, x, y + 4, 34, 0, "#9a9486", 5);
+    var s = rcT(g, x, y + 6, "🚜", 22);
+    rcA(s, [{ opacity: 0, transform: "translate(-60px,0)" }, { opacity: 1, transform: "translate(0,0)", offset: 0.6 }, { transform: "translate(0,0)" }], { duration: 700, delay: 100, easing: "ease-out", fill: "both" });
+    rcDust(g, x, y, 8, 250, "#9a9486");
   },
   chimera: function (g, x, y, col) {
     rcRing(g, x, y + 4, 32, 0, "#c9a24a", 4);

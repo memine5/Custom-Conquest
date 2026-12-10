@@ -2284,6 +2284,7 @@ function okT(b, src, only, l1, v) {
       u.hp > 0 &&
       !u.dead &&
       (!only || u.owner === only) &&
+      !(jugMode(u) === "art" && u.at !== b.at) &&
       !(v !== undefined && (kw(u, "grit") || foPlate(u) || wardedSpace(u)) && v < 7)
     );
   });
@@ -3202,6 +3203,10 @@ function reinfOptions(b, o) {
         put(u, { u: u, remote: true });
         return;
       }
+    }
+    if (kw(u, "the juggernaut") && jugMode(u) === "art" && (adj(u.at, b.at) || cells[u.at].nb.some(function (n) { return adj(n, b.at); }))) {
+      put(u, { u: u, remote: true });
+      return;
     }
     if (d.move < 1 || isCastle(u)) return;
     if (!isSeaU(u) && !cells[b.at].sea && conLinked(u.at, b.at, o)) {

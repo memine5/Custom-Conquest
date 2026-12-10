@@ -25,7 +25,6 @@ ok(G().units.filter(u=>u.def==='raider'&&u.owner===1).length===1,'one Raider on 
 G().art[1]=1;e=D.applyIntent(1,{a:'buy',def:'general',at:cap(1)});ok(/one elite/.test(e),'only one elite at a time: '+e);
 e=D.applyIntent(1,{a:'promote',uid:1});ok(/recruited/.test(e),'promotion is gone: '+e);
 G().elites=false;G().units=G().units.filter(u=>u.def!=='raider');e=D.applyIntent(1,{a:'buy',def:'hydra',at:cap(1)});ok(/switched off/.test(e),'Elites modifier off: '+e);G().elites=true;
-e=D.applyIntent(1,{a:'buy',def:'citadel',at:cap(1)});ok(/not available/.test(e),'Citadel is not buyable yet: '+e);
 // General: summons 5 Foot Soldiers each turn
 G().units=G().units.filter(u=>u.def==='castle'||u.owner===9);G().sandbox=true;
 spawn('general',1,1,cap(1));
