@@ -2050,13 +2050,15 @@ function maGlyph(D, ty, x, y, s, r) {
       var P = function (h, w) {
         return f(dx + sa * h * s + ca * w * s) + " " + f(y - ca * h * s + sa * w * s);
       };
-      xp("M" + P(0, 0) + "L" + P(5.4, -0.95) + "L" + P(5.4, 0.95) + "Z", "#c9d3e0", "#3a3f4d", 0.3 * s, 1);
-      xp("M" + P(0.6, 0) + "L" + P(5.2, 0), null, "#7d8696", 0.3 * s, 1);
-      xp("M" + P(5.6, -1.8) + "L" + P(5.6, 1.8), null, "#6b5a3c", 0.8 * s, 1);
-      xp("M" + P(5.9, 0) + "L" + P(8.3, 0), null, "#3a2a22", 0.9 * s, 1);
-      xp(oval(dx + sa * 8.9 * s, y - ca * 8.9 * s, 0.75 * s, 0.75 * s), "#d9b66a", "#3a2a22", 0.25 * s, 1);
-      xp(oval(dx + sa * 8.9 * s, y - ca * 8.9 * s, 0.3 * s, 0.3 * s), "#c9a4ff", null, 0, 0.9);
-      D.st += "M" + f(dx - 1.8 * s) + " " + f(y + 0.3 * s) + "l" + f(1.7 * s) + " " + f(-0.3 * s) + "M" + f(dx + 1.9 * s) + " " + f(y + 0.5 * s) + "l" + f(-1.6 * s) + " " + f(-0.4 * s) + "M" + f(dx + 0.4 * s) + " " + f(y + 1.6 * s) + "l" + f(-0.3 * s) + " " + f(-1.4 * s);
+      /* half buried: only the upper half of the blade shows, cut off flat at the ground */
+      xp("M" + P(0, -0.53) + "L" + P(2.4, -0.95) + "L" + P(2.4, 0.95) + "L" + P(0, 0.53) + "Z", "#c9d3e0", "#3a3f4d", 0.3 * s, 1);
+      xp("M" + P(0.2, 0) + "L" + P(2.2, 0), null, "#7d8696", 0.3 * s, 1);
+      xp("M" + P(2.6, -1.8) + "L" + P(2.6, 1.8), null, "#6b5a3c", 0.8 * s, 1);
+      xp("M" + P(2.9, 0) + "L" + P(5.3, 0), null, "#3a2a22", 0.9 * s, 1);
+      xp(oval(dx + sa * 5.9 * s, y - ca * 5.9 * s, 0.75 * s, 0.75 * s), "#d9b66a", "#3a2a22", 0.25 * s, 1);
+      xp(oval(dx + sa * 5.9 * s, y - ca * 5.9 * s, 0.3 * s, 0.3 * s), "#c9a4ff", null, 0, 0.9);
+      xp(oval(dx, y + 0.2 * s, 1.5 * s, 0.55 * s), "#2b2420", null, 0, 0.9);
+      D.st += "M" + f(dx - 2.1 * s) + " " + f(y + 0.5 * s) + "l" + f(1.4 * s) + " " + f(-0.2 * s) + "M" + f(dx + 2.2 * s) + " " + f(y + 0.6 * s) + "l" + f(-1.3 * s) + " " + f(-0.3 * s) + "M" + f(dx + 0.4 * s) + " " + f(y + 1.8 * s) + "l" + f(-0.3 * s) + " " + f(-1.0 * s);
     };
     if (r() < 0.3) {
       dagger(x - 1 * s, -0.4);
@@ -2480,6 +2482,15 @@ function maGlyph(D, ty, x, y, s, r) {
         gc += rc(bx + d1, bw);
         gw += rc(bx + bw * 0.2, bw * 0.6);
       };
+    if (r() < 0.5) {
+      /* a die, slightly tilted, with a pip and small motion dashes */
+      var dsz = 2.2 * s,
+        dl = (r() - 0.5) * 1.2 * s;
+      xp("M" + f(x - dsz + dl) + " " + f(y - dsz) + "h" + f(2 * dsz) + "v" + f(2 * dsz) + "h" + f(-2 * dsz) + "Z", "#f7f7f7", "rgba(255,0,200,.85)", 0.35 * s, 1);
+      xp("M" + f(x - 0.5 * s + dl) + " " + f(y - 0.5 * s) + "h" + f(s) + "v" + f(s) + "h" + f(-s) + "z", "#1a1a24", null, 0, 1);
+      xp("M" + f(x - dsz - 1.4 * s + dl) + " " + f(y - dsz * 0.5) + "h" + f(0.9 * s) + "M" + f(x + dsz + 0.5 * s + dl) + " " + f(y + dsz * 0.4) + "h" + f(0.9 * s), null, "rgba(0,255,255,.85)", 0.4 * s, 1);
+      return;
+    }
     var gn = 3 + Math.floor(r() * 3);
     for (var gi = 0; gi < gn; gi++) bar(x - (2 + r() * 3) * s + (r() - 0.5) * 3 * s, y - 3.4 * s + gi * 1.5 * s, (3 + r() * 6) * s, (0.5 + r() * 0.4) * s, (0.7 + r() * 0.6) * s);
     if (r() < 0.5) {

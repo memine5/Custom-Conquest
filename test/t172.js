@@ -86,6 +86,8 @@ ok(smk.ex&&smk.fl&&smk.dk&&/#5a4630/.test([...cols(smk)].join()),'Smoke draws in
 ok(!smk.tk&&!smk.bn,'Smoke has no wisp line or eyes any more');
 ok(cols(fate).has('rgba(255,0,200,.85)')&&cols(fate).has('rgba(0,255,255,.85)')&&cols(fate).has('rgba(255,255,255,.92)'),'Fate draws magenta, cyan and white glitch bars');
 ok(!fate.lt&&!fate.bn,'Fate has no rune stones any more');
+ok(cols(fate).has('#f7f7f7')&&cols(fate).has('#1a1a24'),'Fate draws dice (pale square + pip) as well as glitches');
+ok(smk.x.filter(q=>q.fill==='#c9d3e0').every(q=>(q.d.match(/L/g)||[]).length===3),'Smoke dagger blade is cut off flat at the ground (half buried, no point)');
 ok(!bad(salt)&&!bad(smk)&&!bad(fate),'no NaN in any decoration path');
 // ---- 5. lock-in sounds per deck
 d.dispatchEvent(new w.Event('pointerdown'));w.document.dispatchEvent(new w.Event('pointerdown'));
