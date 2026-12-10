@@ -21,6 +21,7 @@ var CHANGELOG = [
         "misc",
         ["Lighter background work: the game no longer runs its idle checks in the main menu or in a hidden browser tab."],
       ],
+      ["fixes", ["The map no longer flashes behind the main menu when the site first opens."]],
     ],
   },
   {

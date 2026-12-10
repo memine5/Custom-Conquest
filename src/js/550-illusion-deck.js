@@ -3620,7 +3620,8 @@ var MENUBOOT = true;
     }
     var r = ss.apply(this, arguments);
     if (n === "menu") MENUBOOT = false;
-    document.body.classList.add("booted");
+    /* the game area stays hidden behind the menu and lobby (their fade-in would show the map through it) */
+    if (n === "game") document.body.classList.add("booted");
     return r;
   };
 })();
