@@ -18,6 +18,11 @@ ok(!G().units.some(u=>u.def==='castle'&&u.owner===1&&u.at===A),'it replaced the 
 const fx=G().fx||{};
 const adjLand=C[ci.at].nb.filter(n=>!C[n].sea&&!C[n].dungeon);
 ok((fx.iwall||[]).filter(x=>x.o===1&&x.cit===ci.id).length>=1,'Walls raised on buying around the adjacent land spaces ('+((fx.iwall||[]).length)+')');
+const seaN=C[ci.at].nb.filter(n=>C[n].sea&&!C[n].dungeon);
+if(seaN.length)ok((fx.iwall||[]).some(x=>x.cit===ci.id&&seaN.indexOf(x.a)>=0),'Walls also on sea spaces next to it');
+G().sandbox=true;D.perform({a:'sbspawn',def:'foot',o:2,n:1,at:A+0,as:2});G().sandbox=false;
+const wallPaths=[...w.document.querySelectorAll('.sleet-wall path[stroke-width="11"]')].length;
+ok(wallPaths>=1,'Walls are drawn as joined chains ('+wallPaths+')');
 const dm=(fx.dome||[]).find(x=>x.o===1&&x.c===ci.at);ok(dm&&dm.hp===15,'Shield over its own space');
 dm.hp=2;(fx.iwall||[]).forEach(x=>x.hp=1);E.turnStart();
 ok(G().fx.dome.find(x=>x.c===ci.at).hp===2&&G().fx.iwall.filter(x=>x.cit===ci.id).every(x=>x.hp===1),'Shield and Walls do not regenerate');

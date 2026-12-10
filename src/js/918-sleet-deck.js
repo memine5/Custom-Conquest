@@ -975,37 +975,88 @@ function slIceDraw(e) {
     d0.apply(this, arguments);
     try {
       if (!tokG || !G || !G.fx) return;
+      /* walls of one kingdom that touch are drawn as one long wall: the border segments are joined into chains */
+      var byO = {};
       slWalls().forEach(function (w) {
         var ns = (w.ns || []).filter(function (x) {
           return !(fogged(w.a) && fogged(x));
         });
         if (!ns.length) return;
-        var g = el("g", { class: "sleet-wall" }, tokG),
+        var o = (byO[w.o] = byO[w.o] || { segs: {}, labels: [] }),
           first = null;
-        tokG.insertBefore(g, tokG.firstChild); /* drawn under the units */
-        /* the wall runs along the shared border with each allied space */
         ns.forEach(function (x) {
           var e = slEdge(w.a, x);
           if (!first) first = e[Math.floor(e.length / 2)];
+          e.forEach(function (sg) {
+            var ka = sg[0][0].toFixed(1) + "," + sg[0][1].toFixed(1),
+              kb = sg[1][0].toFixed(1) + "," + sg[1][1].toFixed(1);
+            o.segs[ka < kb ? ka + "|" + kb : kb + "|" + ka] = sg;
+          });
+        });
+        o.labels.push({ w: w, first: first });
+      });
+      Object.keys(byO).forEach(function (ok) {
+        var o = byO[ok],
+          g = el("g", { class: "sleet-wall" }, tokG),
+          ends = {},
+          used = {},
+          keys = Object.keys(o.segs);
+        tokG.insertBefore(g, tokG.firstChild); /* drawn under the units */
+        function pk2(q) {
+          return q[0].toFixed(1) + "," + q[1].toFixed(1);
+        }
+        keys.forEach(function (k) {
+          o.segs[k].forEach(function (q) {
+            (ends[pk2(q)] = ends[pk2(q)] || []).push(k);
+          });
+        });
+        function walk(pt, chain, front) {
+          for (;;) {
+            var nx = (ends[pk2(pt)] || []).filter(function (k) {
+              return !used[k];
+            })[0];
+            if (!nx) return;
+            used[nx] = 1;
+            var sg = o.segs[nx],
+              far = pk2(sg[0]) === pk2(pt) ? sg[1] : sg[0];
+            if (front) chain.push(far);
+            else chain.unshift(far);
+            pt = far;
+          }
+        }
+        var chains = [];
+        keys.forEach(function (k) {
+          if (used[k]) return;
+          used[k] = 1;
+          var sg = o.segs[k],
+            chain = [sg[0], sg[1]];
+          walk(sg[1], chain, true);
+          walk(sg[0], chain, false);
+          chains.push(chain);
+        });
+        var tt0 = "Wall (" + F[+ok].name + "): non-flying enemy units attack it to cross its borders.";
+        chains.forEach(function (ch) {
+          var dd = ch
+            .map(function (q, i) {
+              return (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1);
+            })
+            .join("");
           [
-            [F[w.o].c, 11],
+            [F[+ok].c, 11],
             ["#8d8577", 7],
             ["#cfc6b4", 3, "7 3"],
           ].forEach(function (st) {
-            var dd = e
-              .map(function (sg) {
-                return "M" + sg[0][0].toFixed(1) + " " + sg[0][1].toFixed(1) + "L" + sg[1][0].toFixed(1) + " " + sg[1][1].toFixed(1);
-              })
-              .join("");
-            el("path", { d: dd, fill: "none", stroke: st[0], "stroke-width": st[1], "stroke-linecap": st[2] ? "butt" : "round", "stroke-linejoin": "round", "stroke-dasharray": st[2] || "", opacity: 0.95 }, g);
+            var pe = el("path", { d: dd, fill: "none", stroke: st[0], "stroke-width": st[1], "stroke-linecap": st[2] ? "butt" : "round", "stroke-linejoin": "round", "stroke-dasharray": st[2] || "", opacity: 0.95 }, g);
+            if (st[1] === 11) el("title", {}, pe).textContent = tt0;
           });
         });
-        var mx = (first[0][0] + first[1][0]) / 2,
-          my = (first[0][1] + first[1][1]) / 2,
-          t = el("text", { x: mx, y: my + 4, "text-anchor": "middle", style: "font-size:10px;font-weight:800;fill:#2a2216;paint-order:stroke;stroke:#e8dfc8;stroke-width:3px" }, g);
-        t.textContent = "🧱 " + w.hp;
-        var tt = el("title", {}, g);
-        tt.textContent = "Wall (" + F[w.o].name + ", " + w.hp + " HP): non-flying enemy units attack it to cross its borders.";
+        o.labels.forEach(function (lb) {
+          var mx = (lb.first[0][0] + lb.first[1][0]) / 2,
+            my = (lb.first[0][1] + lb.first[1][1]) / 2,
+            t = el("text", { x: mx, y: my + 4, "text-anchor": "middle", style: "font-size:10px;font-weight:800;fill:#2a2216;paint-order:stroke;stroke:#e8dfc8;stroke-width:3px" }, g);
+          t.textContent = "🧱 " + lb.w.hp;
+          el("title", {}, t).textContent = "Wall (" + F[lb.w.o].name + ", " + lb.w.hp + " HP): non-flying enemy units attack it to cross its borders.";
+        });
       });
       slDomes().forEach(function (d) {
         if (fogged(d.c)) return;

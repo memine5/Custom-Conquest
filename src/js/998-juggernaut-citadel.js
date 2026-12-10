@@ -2,7 +2,7 @@
    Juggernaut: u.jm = 'ram' (default) | 'art'. Switch once per turn in the Move phase (intent `jmode`).
      Ram: enemy Walls, Shields, Fortifications and castles in the space it attacks are destroyed at the start of combat; can only be hit on 7+.
      Artillery: move 0; joins battles up to 2 spaces away (the remote join in 150) and cannot be hit while it is away.
-   Citadel: bought on a castle space it replaces that castle. When bought it raises Walls (10 HP) around its adjacent land spaces and a
+   Citadel: bought on a castle space it replaces that castle. When bought it raises Walls (10 HP) around its adjacent spaces (sea too) and a
    Shield (15 HP) over its own space (they never regenerate), its Fortress reaches adjacent spaces, and it gives +10g income. */
 function jugMode(u) {
   return u && u.def === "juggernaut" ? (u.jm === "art" ? "art" : "ram") : "";
@@ -116,7 +116,7 @@ function jugRam(b) {
     f.iwall = f.iwall || [];
     f.dome = f.dome || [];
     cells[c.at].nb.forEach(function (n) {
-      if (cells[n].sea || cells[n].dungeon || !slWallOK(k, n)) return;
+      if (cells[n].dungeon || !slWallOK(k, n)) return;
       if (
         f.iwall.some(function (x) {
           return x.o === k && x.a === n;
