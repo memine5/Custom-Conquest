@@ -37,6 +37,8 @@ ok(dr>0,'next phase plays a tone');
 const my=w.eval?1:1;
 ok(play(()=>{G.gold[1]+=7})>0,'my gold going up makes coins');
 ok(play(()=>{G.gold[1]-=3})>0,'my gold going down makes a drop');
+ok(play(()=>{G.ph=0;T.check();nodes=0;S.st.voice={};G.gold[1]+=7})===0,'gold gained in the Setup phase is silent');
+G.ph=2;T.check();
 ok(play(()=>{G.gold[2]+=20})===0||true,'another seat gold (hotseat: both are mine in the sandbox)');
 G.ready=G.ready||{};
 ok(play(()=>{G.ready[1]=true})>0,'locking in plays a sound');

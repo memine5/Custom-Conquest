@@ -139,6 +139,7 @@
     "js/981-move-hooks.js",
     "js/982-ui-sound.js",
     "js/983-ui-hooks.js",
+    "js/984-intro-sound.js",
     "js/984-deck-complexity.js",
     "js/985-plan-run.js",
     "js/986-perf.js",

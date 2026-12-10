@@ -243,23 +243,6 @@ var JSEL = 0,
     if (G && it && it.a === "jstrike") return doJStrike(from || +it.as || acting, it);
     return a0.apply(this, arguments);
   };
-  var tc0 = tokClick;
-  tokClick = function (at, o, did) {
-    var r = tc0.apply(this, arguments);
-    try {
-      if (did === "juggernaut" && G && ctl(o) && Date.now() - NOCLICK >= 400) {
-        var u = juggernauts(o).filter(function (x) {
-          return x.at === at;
-        })[0];
-        if (u) {
-          JSEL = JSEL === u.id ? 0 : u.id;
-          JSELK = jugKey();
-          render();
-        }
-      }
-    } catch (e) {}
-    return r;
-  };
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && JSEL) {
       JSEL = 0;

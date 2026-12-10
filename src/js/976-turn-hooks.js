@@ -41,7 +41,9 @@ function t976Check() {
           var a = o.gold[k],
             b = s.gold[k];
           if (!ctl(k) || a === undefined || b === undefined || a === b) return;
-          if (b > a) uiSound("goldUp", b - a);
+          if (b > a) {
+            if (PH[G.ph] !== "Setup" && o.ph !== "Setup") uiSound("goldUp", b - a);
+          }
           else uiSound("goldDown");
         });
       actSeats().forEach(function (k) {
