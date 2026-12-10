@@ -475,7 +475,7 @@
     ["⚡ Evocation", "The Archmage rolls 4d20 and has Powerful attack."],
     ["🛡️ Abjuration", "Units in the Archmage’s space can only be hit on 7+, and the first 5 hits against that space each turn are negated."],
     ["The Airship", "Units on board can be dropped into any adjacent space without using their move, which can start battles. It can move again in the Conquest phase, but only to spaces with no enemy units in or next to them."],
-    ["The Maelstrom", "Storm surge also triggers when enemy units move within its adjacent spaces, not only into them. All enemy units in those spaces are Silenced."],
+    ["The Maelstrom", "Its Storm surge is a d10 and also triggers when enemy units move within its adjacent spaces, not only into them. All enemy units in those spaces are Silenced."],
     ["Draconic wrath (Hydra)", "Every other combat round each successful attack counts as 2 hits."],
     ["The Hydra", "When flying over spaces with enemy units it makes a 5d12 attack against that space."],
     [
