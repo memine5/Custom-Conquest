@@ -17,6 +17,12 @@ var CHANGELOG = [
     cur: true,
     title: "Everything since the last merge",
     areas: [
+      [
+        "map",
+        [
+          "Five new map types in the lobby: Twin continents (two big lands joined by a narrow land bridge), Spine (one long winding strip), Ring of isles (every kingdom on its own island around a big centre island that holds every dungeon), Fjords (land cut by deep sea inlets) and Mirror (the same land for every kingdom). Random can pick them too, and a short note under the menu describes the chosen type.",
+        ],
+      ],
       ["rules", ["Bots: the host can set any open seat to a Bot (Easy, Normal or Hard) in the lobby. Bots get a random deck, recruit, move and fight on their own, play a short list of simple Event cards, see only what their kingdom sees, turn down alliance offers, and Normal and Hard bots retreat from a battle they are clearly losing."]],
       [
         "cards",

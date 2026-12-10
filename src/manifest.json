@@ -150,6 +150,7 @@
     "js/992-bot-lobby.js",
     "js/993-bot-cards.js",
     "js/994-bot-retreat.js",
+    "js/995-map-styles.js",
    "js/999-boot.js"
   ]
  },

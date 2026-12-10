@@ -51,7 +51,7 @@ function showIntro(again) {
   introEmbers(ov);
   var P = mk("div", null, "ip");
   ov.appendChild(P);
-  var MT = { random: "Random", continent: "Continent", ring: "Inland sea", arch: "Archipelago", isle: "Island" },
+  var MT = { random: "Random", continent: "Continent", ring: "Inland sea", arch: "Archipelago", isle: "Island", twin: "Twin continents", spine: "Spine", cring: "Ring of isles", fjord: "Fjords", mirror: "Mirror" },
     MS = { s: "Small", m: "Medium", l: "Large" };
   var h = mk("h1", again ? "The Shattered Realm" : "The Conquest begins");
   h.id = "in-title";

@@ -4193,7 +4193,18 @@ function loadMap(code) {
   if (zm) raw = raw.slice(0, -2);
   var c = raw.replace(/[^a-z0-9]/g, "");
   if (c.length < 2) return "Paste a map code first.";
-  var t = c[0] === "r" ? "ring" : c[0] === "a" ? "arch" : c[0] === "i" ? "isle" : c[0] === "c" ? "continent" : null,
+  var t =
+      c[0] === "r"
+        ? "ring"
+        : c[0] === "a"
+          ? "arch"
+          : c[0] === "i"
+            ? "isle"
+            : c[0] === "c"
+              ? "continent"
+              : Object.keys(MSTYLES).filter(function (k) {
+                  return MSTYLES[k].c === c[0];
+                })[0] || null,
     body = t ? c.slice(1) : c;
   if (!t) t = "continent";
   var sd = parseInt(body, 36);

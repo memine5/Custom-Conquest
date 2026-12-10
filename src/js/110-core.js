@@ -201,7 +201,7 @@ function fbm(x, y, s) {
 var MT = "continent";
 function mapCode() {
   return (
-    (MT === "ring" ? "r" : MT === "arch" ? "a" : MT === "isle" ? "i" : "c") +
+    (MSTYLES[MT] ? MSTYLES[MT].c : MT === "ring" ? "r" : MT === "arch" ? "a" : MT === "isle" ? "i" : "c") +
     S.toString(36) +
     (MSZ !== "m" ? "-" + MSZ : "")
   );
@@ -210,6 +210,7 @@ function genGeo() {
   return baseWH(genGeo0);
 }
 function genGeo0() {
+  if (MSTYLES[MT]) return msGeo();
   if (MT === "isle")
     return {
       type: "isle",
@@ -282,6 +283,7 @@ function elev(x, y) {
   });
 }
 function elev0(x, y) {
+  if (GEO.mst) return msElev(x, y);
   var n = 0.5 * fbm(x, y, 190);
   if (GEO.type === "isle") {
     var ix = (x - GEO.m[0]) / GEO.rx,
@@ -394,7 +396,7 @@ function parea(p) {
   return Math.abs(a) / 2;
 }
 function build(seed, owners, type, size) {
-  MT = type === "ring" || type === "arch" || type === "isle" ? type : "continent";
+  MT = type === "ring" || type === "arch" || type === "isle" || MSTYLES[type] ? type : "continent";
   setSize(MT === "isle" ? "m" : size);
   if (timer) {
     clearInterval(timer);
@@ -447,14 +449,14 @@ function build(seed, owners, type, size) {
     }
     return o;
   });
-  if (GEO.type === "arch")
+  if (GEO.type === "arch" || GEO.type === "cring")
     for (var at = 0; at < 80; at++) {
       var t0 = pts.map(function (p) {
           return elev(p[0], p[1]) < 0.47;
         }),
         sn = {},
         nc2 = 0,
-        ok2 = GEO.isl.length === 10;
+        ok2 = GEO.type === "cring" || GEO.isl.length === 10;
       t0.forEach(function (v, n) {
         if (v || sn[n]) return;
         var cq = [n],
@@ -466,12 +468,18 @@ function build(seed, owners, type, size) {
               sn[w] = 1;
               cq.push(w);
             }
+        if (GEO.type === "cring") {
+          /* little specks do not count; every real island must be big enough for a homeland */
+          if (cq.length < 4) return;
+          if (cq.length < Math.max(4, homeN() - 2)) ok2 = false;
+        } else if (cq.length < (MSZ === "s" ? 2 : 4)) ok2 = false;
         nc2++;
-        if (cq.length < (MSZ === "s" ? 2 : 4)) ok2 = false;
       });
-      if (ok2 && nc2 === 10) break;
+      if (ok2 && nc2 === (GEO.type === "cring" ? GEO.isl.length + 1 : 10)) break;
+      MSTRY = at + 1;
       GEO = genGeo();
     }
+  MSTRY = 0;
   var isSea = pts.map(function (p) {
       return elev(p[0], p[1]) < 0.47;
     }),
@@ -483,7 +491,7 @@ function build(seed, owners, type, size) {
     dq = [],
     oq = [],
     qi;
-  if (GEO.type === "arch") {
+  if (GEO.type === "arch" || GEO.type === "cring") {
     var ps = {};
     pts.forEach(function (p, n) {
       if (isSea[n] || ps[n]) return;
@@ -594,8 +602,9 @@ function build(seed, owners, type, size) {
   pts.forEach(function (p, n) {
     if (isSea[n]) return;
     var e = elev(p[0], p[1]),
-      m = fbm(p[0] + 700, p[1] + 700, 150),
-      rg = fbm(p[0] + 300, p[1] + 90, 110),
+      fp = msFold(p),
+      m = fbm(fp[0] + 700, fp[1] + 700, 150),
+      rg = fbm(fp[0] + 300, fp[1] + 90, 110),
       t;
     if (rg > 0.6 && e > 0.5) t = "mountain";
     else if (m < 0.4) t = "desert";
@@ -856,7 +865,7 @@ function addDungeons() {
     caps = [];
   cells.forEach(function (c, n) {
     if (c.cap) caps.push(n);
-    if (c.sea || c.cap || c.owner || c.reg < 0 || regs[c.reg].home || regs[c.reg].cells.length < MINR) return;
+    if (c.sea || c.cap || c.owner || c.reg < 0 || (GEO.type === "cring" && !c.ctr) || regs[c.reg].home || regs[c.reg].cells.length < MINR) return;
     elig.push(n);
   });
   function dist(a, b) {
@@ -998,7 +1007,7 @@ function makeRegions() {
       });
       g.cells = [];
     } else {
-      for (var tr = 0; g.cells.length < 3 && tr < 6; tr++) {
+      for (var tr = 0; g.cells.length < 3 && tr < 6 && GEO.type !== "cring"; tr++) {
         var sc = [];
         g.cells.forEach(function (q) {
           cells[q].nb.forEach(function (w) {
@@ -1204,6 +1213,8 @@ function homeN() {
 }
 function seedStart() {
   if (GEO.type === "arch") return seedArch();
+  if (GEO.type === "cring") return msSeedIsles();
+  if (GEO.type === "mirror") return msSeedMirror();
   var land = [],
     seen = {};
   cells.forEach(function (c, n) {
