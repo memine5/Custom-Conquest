@@ -17,7 +17,7 @@ var CHANGELOG = [
     cur: true,
     title: "Everything since the last merge",
     areas: [
-      ["rules", ["Bots: the host can set any open seat to a Bot (Easy, Normal or Hard) in the lobby. Bots get a random deck, recruit, move and fight on their own, play a short list of simple Event cards, see only what their kingdom sees, and turn down alliance offers."]],
+      ["rules", ["Bots: the host can set any open seat to a Bot (Easy, Normal or Hard) in the lobby. Bots get a random deck, recruit, move and fight on their own, play a short list of simple Event cards, see only what their kingdom sees, turn down alliance offers, and Normal and Hard bots retreat from a battle they are clearly losing."]],
       [
         "cards",
         ["Card popups now share one row at the top middle of the map: a new card joins and the older ones slide aside, up to four at once. Draw and discard pictures follow a card that slides."],

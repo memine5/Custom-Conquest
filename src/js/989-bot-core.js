@@ -71,6 +71,7 @@ function botBusy() {
   if (!G || !botSeats().length) return false;
   var key = botKey();
   if (
+    botOwesRound() ||
     (G.amokQ || []).some(function (q) {
       return isBot(q.o);
     })
@@ -154,6 +155,7 @@ function botAnswers() {
       if (!e) did = true;
     }
   });
+  if (botRound()) did = true;
   (G.amokQ || []).slice().forEach(function (q) {
     if (!isBot(q.o) || !q.opts || !q.opts.length) return;
     var e = applyIntent(q.o, { a: "amok", at: q.at, to: q.opts[Math.floor(botRand() * q.opts.length)] });

@@ -526,7 +526,7 @@ var HOWTO = [
 var GTERMS = [
   [
     "Bot",
-    "A kingdom played by the computer. The host adds one to an open seat in the lobby and picks Easy, Normal or Hard. A bot gets a random deck, recruits, moves and fights, plays a short list of simple Event cards, uses only what its kingdom can see and turns down alliance offers.",
+    "A kingdom played by the computer. The host adds one to an open seat in the lobby and picks Easy, Normal or Hard. A bot gets a random deck, recruits, moves and fights, plays a short list of simple Event cards, uses only what its kingdom can see and turns down alliance offers. Normal and Hard bots retreat from a battle they are clearly losing (Hard never from a castle space).",
   ],
   [
     "Milestone effects",
