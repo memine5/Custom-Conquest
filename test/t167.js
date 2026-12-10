@@ -28,7 +28,7 @@ for(const id of ids){const L=d.createElementNS('http://www.w3.org/2000/svg','g')
 ok(ids.every(i=>counts[i]>5),'every picture adds elements ('+ids.map(i=>i+':'+counts[i]).join(' ')+')');
 ok(new Set(ids.map(i=>sigs[i])).size>=ids.length-4,'the pictures differ ('+new Set(ids.map(i=>sigs[i])).size+' different of '+ids.length+')');
 ok(counts.faceless>counts.abherald,'bigger Abyssal forms draw more');
-ok(counts.gladiator>8,'elites add a gold ring');
+ok(counts.raider>8,'elites add a gold ring');
 // buying queues one entry
 G.sandbox=true;
 const k=1;const castle=G.units.find(u=>u.def==='castle'&&u.owner===k);

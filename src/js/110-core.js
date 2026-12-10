@@ -2657,7 +2657,7 @@ function stormSurge(n, mo, moved, from) {
       (kw(e, "storm surge") || hasSt(e,"Granted: Storm surge")) &&
       cells[e.at].nb.indexOf(n) >= 0 &&
       cells[e.at].sea === cells[n].sea &&
-      !(was(e) && cells[from].sea === cells[e.at].sea)
+      !(was(e) && cells[from].sea === cells[e.at].sea && !hasKw(def(e.def), "the maelstrom"))
     );
   });
   if (!es.length) return;
@@ -3957,13 +3957,15 @@ function aoeSrc() {
         src: u,
         ic: "🌀",
         n: "Maelstrom range",
-        cells: cells[u.at].nb.slice(),
+        cells: cells[u.at].nb.filter(function (w) {
+          return cells[w] && !!cells[w].sea === !!cells[u.at].sea && !cells[w].dungeon;
+        }),
         tx:
-          "Enemy units here get -1 to their rolls, and each enemy unit that moves into this space faces a d6 roll from " +
+          "Enemy units here are Silenced, and each enemy unit that moves within or into this range is attacked by " +
           F[u.owner].name +
           "’s " +
           nm +
-          " (a 6 deals 2 damage).",
+          ".",
       });
   });
   return out;
@@ -4295,18 +4297,6 @@ function _renderUnits() {
       st.appendChild(inc);
       row.appendChild(st);
     }
-    if (PH[G.ph] === "Recruit" && u.owner === acting && eliteFor(u)) {
-      var el = eliteFor(u),
-        err = promoteCheck(u, acting),
-        pb = mk("button", "\u2605 " + el.name + " \u00b7 \u2764" + el.hp);
-      pb.type = "button";
-      pb.disabled = !!err;
-      pb.title = err || "Promote for " + RULES.promoGold + " gold and 1 artifact";
-      pb.addEventListener("click", function () {
-        promote(u.id);
-      });
-      row.appendChild(pb);
-    }
     L.appendChild(row);
   });
   trapRows(L);
@@ -4339,7 +4329,7 @@ function renderBuy() {
       (window.matchMedia && window.matchMedia("(hover:hover)").matches ? " Hover a unit to see what it does." : "");
   roster()
     .filter(function (d) {
-      return !d.elite && d.cost > 0;
+      return d.cost > 0 && (!d.elite || (G.elites && ELBUY[d.id]));
     })
     .forEach(function (d) {
       var b = document.createElement("button");
@@ -4354,14 +4344,17 @@ function renderBuy() {
         d.hp +
         " \u00b7 " +
         (bq && bq.n > 0 ? bq.gold : priceFor(d, acting)) +
-        "g";
-      var off = !can || G.gold[acting] < priceFor(d, acting);
+        "g" +
+        (d.elite ? " + \u2728" : "");
+      if (d.elite) b.textContent = "\u2605 " + b.textContent;
+      var eerr = d.elite && can ? eliteBuyErr(d, acting) : "";
+      var off = !can || G.gold[acting] < priceFor(d, acting) || !!eerr;
       b.setAttribute("aria-disabled", String(off));
       if (off) b.className = "dis";
       b.addEventListener("click", function () {
         hideTip();
         if (off) {
-          bmsg = can ? F[acting].name + " can\u2019t afford a " + d.name + "." : "";
+          bmsg = can ? eerr || F[acting].name + " can\u2019t afford a " + d.name + "." : "";
           render();
           return;
         }

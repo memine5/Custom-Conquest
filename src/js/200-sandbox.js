@@ -494,7 +494,7 @@ var HOWTO = [
   ],
   [
     "Units",
-    "<p class='hwlead'>Every unit has a cost, HP, move, damage dice, a level and keywords that give it special rules.</p><ul><li>Open <b>Recruit → View units</b> in a game, or the Units tab here, to see them all. The Glossary explains each keyword.</li><li><b>Heroes</b> (fighters and wizards) are the only units that can enter dungeons.</li><li><b>Warships</b> carry units across the sea.</li><li><b>Elites</b>: with the Elites modifier on, spend an <b>artifact</b> and 50g in the Recruit phase to promote a unit. You can have one elite on the board at a time.</li><li>Buy units at your <b>castles</b>: select a castle space, then click a unit. With one castle, bought units go there automatically.</li></ul>",
+    "<p class='hwlead'>Every unit has a cost, HP, move, damage dice, a level and keywords that give it special rules.</p><ul><li>Open <b>Recruit → View units</b> in a game, or the Units tab here, to see them all. The Glossary explains each keyword.</li><li><b>Heroes</b> (fighters and wizards) are the only units that can enter dungeons.</li><li><b>Warships</b> carry units across the sea.</li><li><b>Elites</b>: with the Elites modifier on, spend an <b>artifact</b> and 50g in the Recruit phase to recruit an elite. You can have one elite on the board at a time.</li><li>Buy units at your <b>castles</b>: select a castle space, then click a unit. With one castle, bought units go there automatically.</li></ul>",
     "🛡️",
   ],
   [
@@ -550,7 +550,7 @@ var GTERMS = [
   ],
   [
     "Artifact",
-    "Needed, along with 50g, to promote a unit to an elite. Sometimes found in dungeons (you can hold only one, and none drop while you have an elite), or given as starting treasury.",
+    "Needed, along with 50g, to recruit an elite unit. Sometimes found in dungeons (you can hold only one, and none drop while you have an elite), or given as starting treasury.",
   ],
   ["Auto-resolve", "Fights out every remaining battle automatically. Hit targets are chosen for you."],
   ["Battle", "A fight in a space holding enemy units. Fought in rounds until only one side is left."],
@@ -568,7 +568,7 @@ var GTERMS = [
   ],
   [
     "Elite",
-    "A powerful upgraded version of a unit. Promote one with an artifact and 50g. Only one elite per kingdom at a time.",
+    "A powerful unit with its own rules. Recruit one for 50g and 1 artifact. Only one elite per kingdom at a time.",
   ],
   ["Event card", "A card from your chosen deck, played in the phase printed on it."],
   ["Card", "Either an Event card or a Treasure card. The word is used when it could be either."],
@@ -611,7 +611,7 @@ function codexDraw(B) {
     body.appendChild(
       mk(
         "p",
-        "Every unit in the game. Elites (shown with their base unit) need the Elites modifier and are promoted with an artifact and 50g.",
+        "Every unit in the game. Elites (shown with their base unit) need the Elites modifier and are recruited for 50g and 1 artifact.",
         "hint",
       ),
     );
@@ -1729,7 +1729,7 @@ function applyIntent0(from, it) {
     case "buy":
       return doBuy(String(it.def), k, +it.at);
     case "promote":
-      return doPromote(+it.uid, k);
+      return "Elites are recruited from the unit list now.";
     case "fight": {
       var b = bAt(+it.at);
       if (!b) return "There is no such battle.";

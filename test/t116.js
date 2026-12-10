@@ -55,7 +55,7 @@ ok(e===''&&G().gold[1]===20,'Taxes pay at most 20g ('+G().gold[1]+')');
 G().units.push({id:G().nid++,def:'fighter',owner:1,at:cap,hp:3,left:0});
 G().art=G().art||[0,0,0,0,0];G().art[1]=1;G().gold[1]=50;G().ph=5;
 const fu=G().units[G().units.length-1];
-e=D().perform({a:'promote',uid:fu.id});
+e=D().perform({a:'buy',def:'raider',at:cap});
 ok(e===''&&G().annc&&G().annc.kind==='elite'&&G().annc.a===1,'buying an elite posts a popup for everyone '+e);
 // ---- vote to end ----
 const NET=D().NET;NET.role='host';NET.conns=[null,{open:true}];NET.seats=[null,{n:'A'},{n:'B'},null,null];

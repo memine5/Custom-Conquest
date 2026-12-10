@@ -42,7 +42,7 @@ function canBuyAny() {
       }),
     );
     if (G.gold[k] >= lo) return true;
-    return G.elites && G.art[k] > 0 && G.gold[k] >= RULES.promoGold;
+    return G.elites && G.art[k] > 0 && G.gold[k] >= RULES.promoGold && !hasElite(k);
   });
 }
 function phaseIdle() {

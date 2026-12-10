@@ -1260,7 +1260,7 @@ function showCardPop() {
       ep.appendChild(mk("span", ed.icon || "\u2605", "allyx"));
       ec.appendChild(ep);
       ec.appendChild(
-        mk("p", F[an.a].name + " promotes a unit to " + (ed.name || "an elite") + " (\u2764" + (ed.hp || "?") + ")" + (cells[an.at] ? " at " + cells[an.at].name : "") + "."),
+        mk("p", F[an.a].name + " recruits " + (ed.name || "an elite") + " (\u2764" + (ed.hp || "?") + ")" + (cells[an.at] ? " at " + cells[an.at].name : "") + "."),
       );
       ov.appendChild(ec);
       var me3 = { el: ov };
@@ -2155,14 +2155,14 @@ function bastion(b, o) {
 }
 function tactics(b, u) {
   return pres(b).some(function (x) {
-    return x.owner === u.owner && x !== u && kw(x, "tactics");
+    return x.owner === u.owner && x !== u && (kw(x, "tactics") || kw(x, "the general"));
   });
 }
 
 function maelPen(b, o) {
   return G.units.some(function (m) {
     return (
-      foe(m.owner, o) && !m.dead && !m.cd && hasKw(def(m.def), "the maelstrom") && (m.at === b.at || adj(m.at, b.at))
+      false && foe(m.owner, o) && !m.dead && !m.cd && hasKw(def(m.def), "the maelstrom") && (m.at === b.at || adj(m.at, b.at))
     );
   });
 }
@@ -2204,7 +2204,7 @@ function rollSet(b, us) {
     if (b.ss) {
       /* every Storm surge rolls one d8 per surging unit, unless a card says otherwise */
       n = 1;
-      f = 8;
+      f = u.def === "archmage" && u.el === "enc" ? 10 : 8;
     }
     f = madTier(b, u, f);
     if (kw(u, "rampage") && b.att[u.owner] && b.round === 0) n++;
@@ -2434,7 +2434,7 @@ function applyHits(b, rolls, only) {
     if (kw(x.u, "powerful attack")) n *= 2;
     if (kw(x.u, "blind rage") && x.v >= 15) n *= 2;
     if (kw(x.u, "immovable object") && !b.att[x.u.owner]) n *= 2;
-    if (kw(x.u, "draconic wrath") && b.round % 2 === 1) n *= 3;
+    if (kw(x.u, "draconic wrath") && b.round % 2 === 1) n *= 2;
     if (x.u.def === "fighter" && x.v >= 10 && tHas(x.u.owner, "fcrit")) n *= 2;
     if (x.u.def === "dragon" && x.v >= 12 && tHas(x.u.owner, "dcrit")) n *= 2;
     var base = x.dm || (kw(x.u, "slashing winds") ? 2 : 1);
@@ -2724,7 +2724,7 @@ function hitMult(b, x) {
   if (kw(x.u, "powerful attack")) n *= 2;
   if (kw(x.u, "blind rage") && x.v >= 15) n *= 2;
   if (kw(x.u, "immovable object") && !b.att[x.u.owner]) n *= 2;
-  if (kw(x.u, "draconic wrath") && b.round % 2 === 1) n *= 3;
+  if (kw(x.u, "draconic wrath") && b.round % 2 === 1) n *= 2;
   if (x.u.def === "fighter" && x.v >= 10 && tHas(x.u.owner, "fcrit")) n *= 2;
   if (x.u.def === "dragon" && x.v >= 12 && tHas(x.u.owner, "dcrit")) n *= 2;
   return n;
@@ -3013,6 +3013,14 @@ function doRetreat(b, o, dest) {
       );
     b.log.push("Guardians add their lowest die (" + f2 + ") to the retreat roll.");
   }
+  if (
+    mv.some(function (u) {
+      return kw(u, "the raider");
+    })
+  ) {
+    f1 += 5;
+    b.log.push("The Raider adds +5 to the retreat roll.");
+  }
   var r1 = 1 + Math.floor(Math.random() * 20),
     r2 = 1 + Math.floor(Math.random() * 20);
   b.log.push(F[o].name + " tries to retreat: d20 " + r1 + "+" + f1 + " against " + r2 + "+" + f2 + ".");
@@ -3166,9 +3174,8 @@ function legalDist(u, target, maxd) {
   return dist[target] === undefined ? null : dist[target];
 }
 function genAt(u) {
-  return G.units.some(function (x) {
-    return x.owner === u.owner && x.at === u.at && !x.dead && !x.cd && hasKw(def(x.def), "the general");
-  });
+  /* the old General (Alert and reinforcing from 4 spaces) no longer exists; kept so older callers still work */
+  return false;
 }
 function reinfOptions(b, o) {
   var out = {},
@@ -3188,10 +3195,6 @@ function reinfOptions(b, o) {
     if (adj(u.at, b.at)) {
       if (kw(u, "bastion")) {
         put(u, { u: u, remote: true });
-        return;
-      }
-      if (kw(u, "the airship") && carriedBy(u.id).length) {
-        put(u, { u: u, assist: true });
         return;
       }
       if (mgOn(u) && u.mg.at === b.at && !cells[b.at].sea) {
@@ -4219,7 +4222,7 @@ function loadMap(code) {
   return "";
 }
 var LSET = [
-  { k: "elites", t: "Elites", d: "Units can be promoted to elite versions. Turn off to play without them.", def: true },
+  { k: "elites", t: "Elites", d: "Adds elite units that cost 50g and 1 artifact each. Turn off to play without them.", def: true },
   {
     k: "fog",
     t: "Fog of war",

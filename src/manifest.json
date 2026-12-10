@@ -152,6 +152,7 @@
     "js/994-bot-retreat.js",
     "js/995-map-styles.js",
     "js/996-lobby-lockin.js",
+    "js/997-elite-rework.js",
    "js/999-boot.js"
   ]
  },

@@ -3,7 +3,7 @@
    Elites add a gold ring and a short flash. doBuy (110) pushes {id, at, def, o} on G.fx.rcq; the render wrapper below plays each entry once
    (silent on the first look at a game and for a new game object, skipped under reduced motion and for fogged spaces). The sound for the
    same moment is played from here too (rcSound in 980). The unit's own token keeps its small pop-in; the picture plays around it. */
-var RCELITE = { gladiator: 1, general: 1, archmage: 1, faceless: 1, citadel: 1, airship: 1, hydra: 1, abomination: 1, warwolf: 1, maelstrom: 1 };
+var RCELITE = { raider: 1, general: 1, archmage: 1, faceless: 1, citadel: 1, airship: 1, hydra: 1, maelstrom: 1 };
 function rcA(e, kf, o) {
   o.fill = "both";
   if (e.animate)
@@ -61,7 +61,7 @@ var RCP = {
     rcDust(g, x - 18, y, 6, 250, "#c9b48a");
     rcRing(g, x, y, 28, 650, col);
   },
-  gladiator: function (g, x, y, col) {
+  raider: function (g, x, y, col) {
     rcRing(g, x, y + 4, 34, 0, "#d9bd78", 5);
     var s = rcT(g, x, y + 6, "⚔️", 20);
     rcA(s, [{ opacity: 0, transform: "scale(.2) rotate(-90deg)" }, { opacity: 1, transform: "scale(1.2) rotate(0deg)", offset: 0.6 }, { transform: "scale(1)" }], { duration: 700, delay: 150, easing: "ease-out" });
@@ -142,30 +142,12 @@ var RCP = {
     rcA(c, [{ opacity: 0, transform: "translateY(18px) scale(.5)" }, { opacity: 1, transform: "translateY(-6px) scale(1.15)", offset: 0.7 }, { transform: "translateY(0) scale(1)" }], { duration: 800, delay: 250, easing: "ease-out" });
     rcDust(g, x, y, 7, 300, "#8a7a5a");
   },
-  warwolf: function (g, x, y, col) {
-    rcCrack(g, x, y);
-    var m = mfx(g, "circle", { cx: x, cy: y - 18, r: 9, fill: "#f4efd0", opacity: 0 });
-    rcA(m, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 0.95, transform: "scale(1)", offset: 0.4 }, { opacity: 0, transform: "scale(1.2)" }], { duration: 1000, easing: "ease-out" });
-    var c = rcT(g, x, y + 4, "🐺", 20);
-    rcA(c, [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "translateY(-5px) rotate(-8deg)", offset: 0.6 }, { transform: "translateY(0) rotate(0deg)" }], { duration: 800, delay: 300, easing: "ease-out" });
-    rcDust(g, x, y, 6, 300, "#8a7a5a");
-  },
   hydra: function (g, x, y, col) {
     rcWaterish(g, x, y);
     [-12, 0, 12].forEach(function (a, i) {
       rcHead(g, x + a * 0.8, y, "#4a9a3a", 200 + i * 200, a * 0.5);
     });
     fxSparks(g, x, y, 6, rcA2, 900, 22, ["#7aff4a", "#b6ff9a"]);
-  },
-  abomination: function (g, x, y, col) {
-    rcCrack(g, x, y);
-    for (var i = 0; i < 6; i++) {
-      var b = mfx(g, "circle", { cx: x + rnd(-14, 14), cy: y + rnd(-2, 10), r: rnd(3, 7), fill: pk(["#5a6a2a", "#7a8a3a", "#c8b890"]), opacity: 0 });
-      rcA(b, [{ opacity: 0, transform: "translateY(12px) scale(.3)" }, { opacity: 0.95, transform: "translateY(-4px) scale(1)", offset: 0.6 }, { opacity: 0.8, transform: "translateY(0) scale(1)" }], { duration: 900, delay: 150 + i * 90, easing: "ease-out" });
-    }
-    var c = rcT(g, x, y + 4, "🧟", 20);
-    rcA(c, [{ opacity: 0, transform: "translateY(16px) scale(.6)" }, { opacity: 1, transform: "translateY(0) scale(1)" }], { duration: 800, delay: 400, easing: "ease-out" });
-    fxWisps(g, x, y, 5, rcA2, 500, 14, 22, ["#8a9a4a", "#c8b890"]);
   },
   dragon: function (g, x, y, col) {
     var sh = mfx(g, "ellipse", { cx: x, cy: y + 10, rx: 20, ry: 6, fill: "#000", opacity: 0 });

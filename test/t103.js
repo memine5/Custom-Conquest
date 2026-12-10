@@ -16,15 +16,8 @@ ok(/Choose a school at the start of each Draw phase/.test(h),'Attune text');
 G().units=G().units.filter(u=>u.at!==X);
 const ar=mk('archmage',X,1,{hp:5,mhp:5,left:1});
 // school only in the Income phase
-G().ph=2;ok(A().doSchool(1,ar.id,'nec')==='Choose a school in the Draw phase.','no school outside the Draw phase');
-G().ph=1;ok(A().doSchool(1,ar.id,'nec')===''&&ar.el==='nec','Necromancy picked in the Draw phase');
-// necromancy: a unit dying in its space raises a Foot Soldier (not for Foot Soldiers)
-{const v=mk('fighter',X,2,{hp:1});const n0=G().units.filter(u=>u.def==='foot'&&u.owner===1&&!u.dead).length;
- const res={kill:[],cap:[]};I().dealHit({u:ar,o:1},v,res,5);
- ok(v.dead&&G().units.filter(u=>u.def==='foot'&&u.owner===1&&!u.dead).length===n0+1,'Necromancy raises a Foot Soldier when a unit dies in its space');
- const f=mk('foot',X,2,{hp:1});const n1=G().units.filter(u=>u.def==='foot'&&u.owner===1&&!u.dead).length;
- I().dealHit({u:ar,o:1},f,{kill:[],cap:[]},5);
- ok(f.dead&&G().units.filter(u=>u.def==='foot'&&u.owner===1&&!u.dead).length===n1,'a dying Foot Soldier does not raise another');}
+G().ph=2;ok(A().doSchool(1,ar.id,'evo')==='Choose a school in the Draw phase.','no school outside the Draw phase');
+G().ph=1;ok(A().doSchool(1,ar.id,'evo')===''&&ar.el==='evo','a school is picked in the Draw phase');delete ar.el;
 // evocation: Powerful attack and 4 dice
 {A().doSchool(1,ar.id,'evo');ok(I().rollSet,'');
  const e=mk('foot',X,2,{hp:9});const b={at:X,sides:[1,2],att:{1:1},round:1,done:false,retreating:0,reinf:0,log:[],remote:{},assist:{}};
@@ -47,7 +40,7 @@ G().ph=1;ok(A().doSchool(1,ar.id,'nec')===''&&ar.el==='nec','Necromancy picked i
 // the school ends when the next Draw phase starts
 {G().ph=6;G().turn=G().turn||1;ar.el='abj';D().perform({a:'next'});
  ok(G().ph===1&&!ar.el,'the school is cleared when the Draw phase starts ('+ar.el+')');
- ok(A().doSchool(1,ar.id,'nec')===''&&ar.el==='nec','a new school is chosen then');}
+ ok(A().doSchool(1,ar.id,'evo')===''&&ar.el==='evo','a new school is chosen then');}
 // the picker minimises after a choice and opens again from the chip
 {G().ph=1;G().turn++;G().units.filter(u=>u.def==='archmage').forEach(u=>{if(u.id!==ar.id)u.dead=true});delete ar.el;
  try{D().perform({a:'cardsel',i:-1})}catch(e){}

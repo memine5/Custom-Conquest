@@ -1,13 +1,8 @@
 /* ===== The Archmage: Attune (a school chosen at the start of each Draw phase, lasting until the next Draw phase) ===== */
 var SCHOOLS = {
-  nec: {
-    i: "💀",
-    n: "Necromancy",
-    t: "When a unit other than a Foot Soldier dies in its space, a Foot Soldier of yours appears there.",
-  },
   div: { i: "🔮", n: "Divination", t: "Gain +5g income and draw 1 extra Event card when you choose it." },
   evo: { i: "⚡", n: "Evocation", t: "It rolls 4d20 and has Powerful attack." },
-  enc: { i: "🌀", n: "Enchantment", t: "It gets +1 move, Flying and Storm surge (1d8)." },
+  enc: { i: "🌀", n: "Enchantment", t: "It gets +1 move, Flying and Storm surge (1d10)." },
   abj: {
     i: "🛡️",
     n: "Abjuration",
@@ -64,7 +59,7 @@ function doSchool(k, uid, s) {
     return a0.apply(this, arguments);
   };
 })();
-/* the school effects that react to damage: Abjuration absorbs hits, Necromancy raises a Foot Soldier */
+/* the school effect that reacts to damage: Abjuration absorbs hits */
 (function () {
   var dh = dealHit;
   dealHit = function (x, t, res, amt) {
@@ -74,18 +69,7 @@ function doSchool(k, uid, s) {
       if (CTX && CTX.log) CTX.log.push("Abjuration negates a hit on " + F[t.owner].name + "’s " + def(t.def).name + ".");
       return;
     }
-    var wasD = !!(t && (t.dead || t.cd)),
-      r = dh.apply(this, arguments);
-    try {
-      if (t && !wasD && t.dead && t.def !== "foot")
-        archmages().forEach(function (a) {
-          if (a.el === "nec" && a.at === t.at && a.id !== t.id) {
-            addUnit("foot", a.owner, a.at);
-            log(F[a.owner].name + "’s Archmage raises a Foot Soldier at " + cells[a.at].name + ".");
-          }
-        });
-    } catch (e) {}
-    return r;
+    return dh.apply(this, arguments);
   };
 })();
 (function () {

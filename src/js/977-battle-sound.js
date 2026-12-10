@@ -3,16 +3,16 @@
    SNDBT[key](...) plays one sound through the kit (one voice per kind, quiet band, nothing lingers).
    Units fall into about 8 families (sndFamily): blade, magic, siege, beast, dragon, storm, ship, air; elites add a heavier thud. */
 var SNDBTFAM = {
-  foot: "blade", fighter: "blade", gladiator: "blade", general: "blade",
+  foot: "blade", fighter: "blade", raider: "blade", general: "blade",
   wizard: "magic", archmage: "magic", abherald: "magic", abvessel: "magic", abmanif: "magic", faceless: "magic",
   siege: "siege", castle: "siege", fort: "siege", citadel: "siege",
-  monster: "beast", warwolf: "beast", hydra: "beast", abomination: "beast",
+  monster: "beast", hydra: "beast",
   dragon: "dragon",
   storm: "storm", maelstrom: "storm",
   warship: "ship",
   airship: "air",
 };
-var SNDBTELITE = { gladiator: 1, general: 1, archmage: 1, airship: 1, abomination: 1, warwolf: 1, maelstrom: 1, hydra: 1, citadel: 1, faceless: 1 };
+var SNDBTELITE = { raider: 1, general: 1, archmage: 1, airship: 1, maelstrom: 1, hydra: 1, citadel: 1, faceless: 1 };
 /* the family of a unit id; anything else is a plain thud */
 function sndFamily(id) {
   return SNDBTFAM[id] || "plain";
