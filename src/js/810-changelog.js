@@ -17,7 +17,7 @@ var CHANGELOG = [
     cur: true,
     title: "Everything since the last merge",
     areas: [
-      ["misc", ["The Leave and Start game buttons in the lobby are now in the top right corner. The status message sits under the title."]],
+      ["misc", ["The Leave button and one Lock in button are in the top right corner of the lobby. Each player presses Lock in, colour swatches show who is locked in, and when everyone is locked the game starts after a 5 second countdown. Pressing the button again unlocks and stops the countdown."]],
       [
         "map",
         [

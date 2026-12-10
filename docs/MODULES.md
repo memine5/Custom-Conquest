@@ -17,7 +17,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
 | `190-starting-army.js` | 224 | Starting army |  |
-| `200-sandbox.js` | 3962 | Testing sandbox | render |
+| `200-sandbox.js` | 3964 | Testing sandbox | render |
 | `210-treasure-deck.js` | 544 | Treasure deck |  |
 | `220-blood-deck.js` | 450 | Blood deck effects |  |
 | `230-greed-deck.js` | 612 | Greed deck effects |  |
@@ -185,4 +185,5 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `993-bot-cards.js` | 77 | Bots play Event cards (Request CV) |  |
 | `994-bot-retreat.js` | 84 | Bots retreat from lost battles (Request CW) | rwNeed |
 | `995-map-styles.js` | 564 |  | renderLobby |
+| `996-lobby-lockin.js` | 99 | One Lock in button in the lobby (Request CZ): replaces Start game; all locked | renderLobby |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

@@ -474,3 +474,9 @@ body.spec #endvotebtn{display:none!important}
 .lp .lhr{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:flex-end;margin-left:auto}
 .lp .lhr button{justify-content:center}
 .lp .lhr .go{min-width:150px}
+.lp .sc .rdy{display:none}
+.lsw{display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap;max-width:190px}
+.lsw i{width:18px;height:18px;border-radius:50%;box-sizing:border-box;border:2px solid var(--sc);background:transparent;display:inline-block;font:700 11px/14px system-ui;color:#120f08;text-align:center;font-style:normal;transition:background .2s,transform .2s}
+.lsw i.on{background:var(--sc);transform:scale(1.12)}
+#l-start.cd{animation:uiPulse 1s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#l-start.cd{animation:none}.lsw i{transition:none}}

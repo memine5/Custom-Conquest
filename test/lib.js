@@ -6,7 +6,7 @@ exports.root = root;
 exports.html = function (file) {
   let h = fs.readFileSync(file || path.join(root, 'build/realm-map.html'), 'utf8');
   const d3 = fs.readFileSync(path.join(root, 'node_modules/d3/dist/d3.min.js'), 'utf8');
-  return h.replace(/<script src="https:\/\/cdnjs[^>]*><\/script>/, () => '<script>' + d3 + '</script>');
+  return h.replace(/<script src="https:\/\/cdnjs[^>]*><\/script>/, () => '<script>window.__LOBFAST=true;' + d3 + '</script>');
 };
 // Output dir for files tests write (screenshots/svg dumps); gitignored.
 exports.out = function (name) {

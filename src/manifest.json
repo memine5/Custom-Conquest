@@ -151,6 +151,7 @@
     "js/993-bot-cards.js",
     "js/994-bot-retreat.js",
     "js/995-map-styles.js",
+    "js/996-lobby-lockin.js",
    "js/999-boot.js"
   ]
  },

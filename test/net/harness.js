@@ -1,6 +1,7 @@
 const {chromium}=require('playwright');
 const SCR=require('path').resolve(__dirname,'../..')+'/';
 async function setup(opts){opts=opts||{};const b=await chromium.launch(process.env.PW_CHROMIUM?{executablePath:process.env.PW_CHROMIUM}:{});const ctx=await b.newContext(Object.assign({viewport:{width:1400,height:900}},opts.ctx||{}));
+ await ctx.addInitScript(()=>{window.__LOBFAST=true});
  await ctx.route('**/fonts.googleapis.com/**',r=>r.abort());
  await ctx.route('**/unpkg.com/**',r=>r.fulfill({path:SCR+'test/net/fakepeer.js',contentType:'text/javascript'}));
  await ctx.route('**/*cdnjs*/**',r=>r.fulfill({path:SCR+'node_modules/d3/dist/d3.min.js',contentType:'text/javascript'}));
@@ -11,6 +12,7 @@ async function setup(opts){opts=opts||{};const b=await chromium.launch(process.e
  const code=await H.evaluate(()=>window.RealmDebug().NET.code);
  await Gp.fill('#m-code',code);await Gp.click('#m-join');await Gp.waitForTimeout(1200);
  if(opts.lobby)await opts.lobby(H,Gp);
+ if(opts.nostart)return {b,ctx,H,Gp,errs,code};
  // start: host readies everyone
  await H.evaluate(()=>{document.querySelectorAll('#lobby .rdy').forEach(b=>b.click())});await Gp.evaluate(()=>{document.querySelectorAll('#lobby .rdy').forEach(b=>{if(!b.disabled)b.click()})});await H.waitForTimeout(400);
  await H.evaluate(()=>{const s=document.getElementById('l-start');s&&s.click()});await H.waitForTimeout(1500);

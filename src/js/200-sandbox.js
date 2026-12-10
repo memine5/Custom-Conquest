@@ -1421,7 +1421,9 @@ function initMenu() {
   }
   $g("m-hostgame").addEventListener("click", hostSaved);
   $g("l-leave").addEventListener("click", leaveToMenu);
-  $g("l-start").addEventListener("click", startLobby);
+  $g("l-start").addEventListener("click", function () {
+    lobLockClick();
+  });
   $g("l-pv").addEventListener("change", function (e) {
     UI.pv = +e.target.value;
     renderLobby();
