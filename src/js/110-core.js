@@ -2655,8 +2655,9 @@ function stormSurge(n, mo, moved, from) {
       !allied(e.owner, mo) &&
       !e.dead &&
       (kw(e, "storm surge") || hasSt(e,"Granted: Storm surge")) &&
-      cells[e.at].nb.indexOf(n) >= 0 &&
-      cells[e.at].sea === cells[n].sea &&
+      (e.def === "maelstrom" && typeof maelAnch === "function" ? maelAnch(e) : [e.at]).some(function (a) {
+        return cells[a].nb.indexOf(n) >= 0 && cells[a].sea === cells[n].sea;
+      }) &&
       !(was(e) && cells[from].sea === cells[e.at].sea && !hasKw(def(e.def), "the maelstrom"))
     );
   });
@@ -3952,20 +3953,22 @@ function aoeSrc() {
           ".",
       });
     if (hasKw(d, "the maelstrom"))
-      out.push({
-        o: u.owner,
-        src: u,
-        ic: "🌀",
-        n: "Maelstrom range",
-        cells: cells[u.at].nb.filter(function (w) {
-          return cells[w] && !!cells[w].sea === !!cells[u.at].sea && !cells[w].dungeon;
-        }),
-        tx:
-          "Enemy units here are Silenced, and each enemy unit that moves within or into this range is attacked by " +
-          F[u.owner].name +
-          "’s " +
-          nm +
-          ".",
+      (typeof maelAnch === "function" ? maelAnch(u) : [u.at]).forEach(function (a) {
+        out.push({
+          o: u.owner,
+          src: u,
+          ic: "🌀",
+          n: "Maelstrom range",
+          cells: cells[a].nb.filter(function (w) {
+            return cells[w] && !!cells[w].sea === !!cells[a].sea && !cells[w].dungeon;
+          }),
+          tx:
+            "Enemy units here are Silenced, and each enemy unit that moves within or into this range is attacked by " +
+            F[u.owner].name +
+            "’s " +
+            nm +
+            (a !== u.at ? ". The range lingers here for the rest of this turn." : "."),
+        });
       });
   });
   return out;

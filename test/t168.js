@@ -32,7 +32,7 @@ await sleep(80);p();tb.click();await sleep(30);ok(seen.includes('uim-tab')&&!see
 // popup opens / closes
 const sb=d.getElementById('m-settings');await sleep(80);p();sb.click();await sleep(30);
 ok(seen.includes('uim-open')&&!seen.includes('uim-click'),'opening Settings plays the open whoosh');
-await sleep(80);p();d.getElementById('set-x').click();await sleep(30);ok(seen.includes('uim-close'),'closing it plays the close whoosh');
+await sleep(80);p();d.getElementById('hp-x').click();await sleep(30);ok(seen.includes('uim-close'),'closing it plays the close whoosh');
 // refused action (not a move/buy)
 await sleep(80);p();const bad=D.perform({a:'school',u:999999,s:'x'});await sleep(20);
 ok(typeof bad==='string'?seen.includes('uim-err'):true,'a refused action plays the buzz ('+bad+')');

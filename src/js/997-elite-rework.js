@@ -65,11 +65,27 @@ function raiderSees(s, at) {
   };
 })();
 /* The Maelstrom: every enemy unit in range of its Storm surge is Silenced */
+/* the spaces a Maelstrom's range is centred on: where it stands and where it stood earlier this turn (m.lg, stamped in commit) */
+function maelAnch(m) {
+  var out = [m.at];
+  (m.lg || []).forEach(function (x) {
+    if (x.t >= G.turn && out.indexOf(x.at) < 0 && cells[x.at]) out.push(x.at);
+  });
+  return out;
+}
 function maelSilenced(u) {
   return G.units.some(function (m) {
     return (
-      !m.dead && !m.cd && m.def === "maelstrom" && m.owner !== u.owner && !allied(m.owner, u.owner) && cells[m.at] && cells[u.at] &&
-      (m.at === u.at || (cells[m.at].nb.indexOf(u.at) >= 0 && !!cells[m.at].sea === !!cells[u.at].sea))
+      !m.dead &&
+      !m.cd &&
+      m.def === "maelstrom" &&
+      m.owner !== u.owner &&
+      !allied(m.owner, u.owner) &&
+      cells[m.at] &&
+      cells[u.at] &&
+      maelAnch(m).some(function (a) {
+        return a === u.at || (cells[a].nb.indexOf(u.at) >= 0 && !!cells[a].sea === !!cells[u.at].sea);
+      })
     );
   });
 }
@@ -90,6 +106,20 @@ function maelSilenced(u) {
   var cm0 = commit;
   commit = function () {
     upd();
+    try {
+      if (MAELON)
+        G.units.forEach(function (m) {
+          if (m.def !== "maelstrom" || m.dead) return;
+          var lg = (m.lg = (m.lg || []).filter(function (x) {
+              return x.t >= G.turn - 1;
+            })),
+            e = lg.filter(function (x) {
+              return x.at === m.at;
+            })[0];
+          if (e) e.t = G.turn;
+          else lg.push({ at: m.at, t: G.turn });
+        });
+    } catch (e) {}
     return cm0.apply(this, arguments);
   };
   var r0 = render;

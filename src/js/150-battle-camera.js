@@ -2208,7 +2208,7 @@ function rollSet(b, us) {
     if (b.ss) {
       /* every Storm surge rolls one d8 per surging unit, unless a card says otherwise */
       n = 1;
-      f = (u.def === "archmage" && u.el === "enc") || u.def === "maelstrom" ? 10 : 8;
+      f = u.def === "archmage" && u.el === "enc" ? 10 : 8;
     }
     f = madTier(b, u, f);
     if (kw(u, "rampage") && b.att[u.owner] && b.round === 0) n++;
