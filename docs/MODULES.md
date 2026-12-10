@@ -119,7 +119,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `927-conquer-move.js` | 144 | Conquer button: spread the selected units over every unowned or empty enemy space (sea only for ships and Flying units) they can reach |  |
 | `928-manned-guns.js` | 117 | Manned guns: a ship with 5+ Foot Soldiers aboard declares a land attack by moving onto the enemy land space. The ship stays at sea; the move only declares the fight (u.mg | reachCore, doMove, drawTrapIcons |
 | `929-fx-kit.js` | 1052 | Effect kit: one map effect per Spark / Sleet / Smoke card, and the smoke fill animation | drawTrapIcons |
-| `930-deck-menu.js` | 150 | Lobby: the Event deck of a seat is picked from its own menu (looks like the Codex Decks tab, click one to select it) | lobbyTiles, buildLobbyDom, renderLobby |
+| `930-deck-menu.js` | 154 | Lobby: the Event deck of a seat is picked from its own menu (looks like the Codex Decks tab, click one to select it) | lobbyTiles, buildLobbyDom, renderLobby |
 | `931-colour-menu.js` | 163 | Lobby: the colour of a seat is picked from its own menu; each colour shows its capital castle, town and space decorations | buildLobbyDom, renderLobby |
 | `932-dungeon-deed.js` | 29 |  | settle |
 | `933-spread-move.js` | 181 | Spread bar: pick spaces the selected units can reach, then deal the units out evenly between them | select, render, drawTrapIcons |
@@ -165,7 +165,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `973-sound-cue-table.js` | 170 |  |  |
 | `974-settings.js` | 226 | Settings (request CB): Sound on/off, volume and kinds, and the sounds that now play in the game | dcPlay, bzPlay, sfxPlay |
 | `975-turn-sound.js` | 98 | Turn flow and gold sounds (request CC): recipes only, the hooks are in 976 |  |
-| `976-turn-hooks.js` | 79 | Turn flow and gold sounds (request CC): the hook | render |
+| `976-turn-hooks.js` | 76 | Turn flow and gold sounds (request CC): the hook | render |
 | `977-battle-sound.js` | 172 | Battle and dice sounds (request CD): recipes only, the hooks are in 978 |  |
 | `978-battle-hooks.js` | 180 | Battle and dice sounds (request CD): the hooks | arShell, arRolls, bfxPlay, arHit, arDie, arenaRetreat, arCastle, arDungeon, showSum, rwUI |
 | `979-recruit-fx.js` | 315 | Recruit animations (request CE): every unit type has its own picture when it is bought | render |

@@ -28,7 +28,7 @@ var CHANGELOG = [
         "misc",
         [
           "The Glossary is split into categories (Game terms, Card badges, Card terms, Unit keywords) with a chip row to show one at a time.",
-          "Each deck has its own lock-in sound.",
+          "Each deck has its own sound, played when you choose it in the lobby.",
           "Lighter background work: the game no longer runs its idle checks in the main menu or in a hidden browser tab.",
         ],
       ],

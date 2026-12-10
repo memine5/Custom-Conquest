@@ -46,10 +46,7 @@ function t976Check() {
         });
       actSeats().forEach(function (k) {
         if (o.ready[k] === undefined || o.ready[k] === s.ready[k]) return;
-        if (ctl(k)) {
-          if (s.ready[k]) uiSound("lock", sndLockDeck(k));
-          else uiSound("unlock");
-        }
+        if (ctl(k)) uiSound(s.ready[k] ? "lock" : "unlock");
         else if (s.ready[k]) uiSound("otherLock");
       });
       if (s.alli > o.alli) uiSound("ally");

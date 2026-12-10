@@ -94,6 +94,10 @@
       b.addEventListener("click", function () {
         v.hidden = true;
         lobbyEdit(k, { dk: d.id });
+        /* the deck's own sound, when a different deck is chosen */
+        try {
+          if (d.id !== cur && sndOk("turn")) uiSound("lock", d.id);
+        } catch (e) {}
       });
       list.appendChild(b);
     });

@@ -89,5 +89,12 @@ ok(Object.keys(CL.SNDLOCK).length===decks.length&&decks.every(k=>CL.SNDLOCK[k]),
 ok(new Set(sizes).size>=5,'the recipes differ ('+new Set(sizes).size+' different voice counts)');
 ok(run('none')>0&&run(undefined)>0,'no deck falls back to the plain chord');
 ok(run('chaos')>0,'Chaos plays one of the others');
+// lock-in itself plays the plain chord for everyone; the lobby deck pick plays the deck recipe once
+{const plain=run('none');ok(plain>0,'plain chord plays');
+ok(run(undefined)===plain,'locking in (no deck) plays the plain chord');
+const src=require('fs').readFileSync(require('path').join(__dirname,'../src/js/976-turn-hooks.js'),'utf8');
+ok(/uiSound\(s\.ready\[k\] \? "lock" : "unlock"\)/.test(src),'lock-in hook passes no deck');
+const m=require('fs').readFileSync(require('path').join(__dirname,'../src/js/930-deck-menu.js'),'utf8');
+ok(/d\.id !== cur && sndOk\("turn"\)\) uiSound\("lock", d\.id\)/.test(m),'lobby deck pick plays the deck sound only for a different deck');}
 ok(errs.length===0,'no page errors '+errs.slice(0,2));
 console.log(fails?'FAILED':'PASS');process.exit(fails?1:0)})();
