@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 574 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 576 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 209 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -107,7 +107,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `915-deck-order.js` | 40 | Deck order in the deck lists: Stone, Smoke, Spark, Sleet, Nature sit side by side | loadLib |
 | `916-root-bridge.js` | 292 | Walkable sea (Root Bridge now, Frozen Sea later) | fxOpts2, fxWhyNot, calcReach, doMove, strandFix, drawTrapIcons |
 | `917-spark-anims.js` | 269 | Spark animations: Kindling (draw), Flash fire (discard), fire burst on the map, flame marks, fire wall |  |
-| `918-sleet-deck.js` | 1150 | Sleet deck (ice, drowned cities and things beneath the waves) | loadLib, doMove, dealHit0, applyHits, nextPhase, fxOpts2, fxWhyNot, drawTrapIcons, render |
+| `918-sleet-deck.js` | 1201 | Sleet deck (ice, drowned cities and things beneath the waves) | loadLib, doMove, dealHit0, applyHits, nextPhase, fxOpts2, fxWhyNot, drawTrapIcons, render |
 | `919-smoke-deck.js` | 875 | Smoke deck (smoke, shadows and blades from the dark) | loadLib, commit, fogged, hidU, snapshot, kw, rollSet, doMove, fxOpts2, fxWhyNot, startBattles, drawTrapIcons |
 | `920-smoke-anims.js` | 89 | Smoke animations: "Shade and form" (draw) and "Shredded by wind" (discard) |  |
 | `921-sleet-anims.js` | 114 | Salt animations: "Rising from the deep" (draw) and "Dragged under" (discard) |  |
@@ -186,7 +186,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `994-bot-retreat.js` | 84 | Bots retreat from lost battles (Request CW) | rwNeed |
 | `995-map-styles.js` | 564 |  | renderLobby |
 | `996-lobby-lockin.js` | 152 | One Lock in button in the lobby (Request CZ): replaces Start game; all locked | renderLobby |
-| `997-elite-rework.js` | 186 | Elite rework, stage 1 (Request DA): elites are bought for 50g + 1 artifact (one on the board per player). General, Raider, Archmage, Airship, Maelstrom and Hydra are available; all nine elites are available. | doBuy, expireSummons, shownTo, kw, commit, render, computeReach, doMove, nextPhase |
+| `997-elite-rework.js` | 238 | Elite rework, stage 1 (Request DA): elites are bought for 50g + 1 artifact (one on the board per player). General, Raider, Archmage, Airship, Maelstrom and Hydra are available; all nine elites are available. | doBuy, expireSummons, shownTo, kw, commit, render, computeReach, doMove, nextPhase, renderBuy |
 | `998-chimera.js` | 254 | The Chimera (Request DA stage 2): an elite built with points. | applyIntent, doBuy, mvOf, kw, settle, render |
-| `998-juggernaut-citadel.js` | 221 | Elite stage 3 (Request DA): the Juggernaut and the Citadel. | applyIntent, mvOf, kw, startBattles, expireSummons, income, doBuy, render |
+| `998-juggernaut-citadel.js` | 220 | Elite stage 3 (Request DA): the Juggernaut and the Citadel. | applyIntent, mvOf, kw, startBattles, expireSummons, income, doBuy, render |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

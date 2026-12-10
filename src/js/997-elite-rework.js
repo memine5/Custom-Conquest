@@ -184,3 +184,55 @@ window.RealmElite = {
   turnStart: function () {
     return expireSummons();
   }, buyErr: eliteBuyErr, raiderSees: raiderSees, silenced: maelSilenced, airPass: airPass, buy: ELBUY };
+
+/* the Elites section of the Recruit card: under the Build row, only while you hold an artifact */
+(function () {
+  var rb = renderBuy;
+  renderBuy = function () {
+    var r = rb.apply(this, arguments);
+    try {
+      var o1 = document.getElementById("eliterow"),
+        o2 = document.getElementById("eliterow-t");
+      if (o1) o1.remove();
+      if (o2) o2.remove();
+      var k = acting,
+        bx = document.getElementById("buy");
+      if (!G || !bx || G.ph === 0 || !G.elites || !(G.art && G.art[k] > 0)) return r;
+      var can = PH[G.ph] === "Recruit" || PH[G.ph] === "Setup",
+        row = mk("div", null, "pick"),
+        ttl = mk("div", "★ Elites", "buildhd");
+      row.id = "eliterow";
+      ttl.id = "eliterow-t";
+      roster()
+        .filter(function (d) {
+          return d.elite && ELBUY[d.id];
+        })
+        .forEach(function (d) {
+          var b = mk(
+              "button",
+              (d.icon || "\u2694\ufe0f") + " " + d.name + " \u00b7 \u2764" + d.hp + " \u00b7 " + priceFor(d, k) + "g + \u2728",
+            ),
+            err = can ? eliteBuyErr(d, k) : "",
+            off = !can || G.gold[k] < priceFor(d, k) || !!err;
+          b.type = "button";
+          b.setAttribute("aria-disabled", String(off));
+          if (off) b.className = "dis";
+          b.addEventListener("click", function () {
+            hideTip();
+            if (off) {
+              bmsg = can ? err || F[k].name + " can\u2019t afford " + d.name + "." : "Buy elites in the Setup or Recruit phase.";
+              render();
+              return;
+            }
+            buy(d.id);
+          });
+          tipOn(b, d);
+          row.appendChild(b);
+        });
+      var anchor = document.getElementById("buildrow") || bx;
+      anchor.parentNode.insertBefore(ttl, anchor.nextSibling);
+      ttl.parentNode.insertBefore(row, ttl.nextSibling);
+    } catch (e) {}
+    return r;
+  };
+})();

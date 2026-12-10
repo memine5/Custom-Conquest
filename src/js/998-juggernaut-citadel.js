@@ -1,5 +1,5 @@
 /* ===== Elite stage 3 (Request DA): the Juggernaut and the Citadel. =====
-   Juggernaut: u.jm = 'ram' (default) | 'art'. Switch once per turn in the Move phase (intent `jmode`).
+   Juggernaut: u.jm = 'ram' (default) | 'art'. Switch once per turn in the Draw phase (intent `jmode`).
      Ram: enemy Walls, Shields, Fortifications and castles in the space it attacks are destroyed at the start of combat; can only be hit on 7+.
      Artillery: move 0; joins battles up to 2 spaces away (the remote join in 150) and cannot be hit while it is away.
    Citadel: bought on a castle space it replaces that castle. When bought it raises Walls (10 HP) around its adjacent spaces (sea too) and a
@@ -26,9 +26,8 @@ function doJMode(k, it) {
     return x.id === +it.uid;
   })[0];
   if (!u) return "You have no Juggernaut.";
-  if (PH[G.ph] !== "Move") return "Switch the Juggernaut’s mode in the Move phase.";
+  if (PH[G.ph] !== "Draw") return "Switch the Juggernaut’s mode in the Draw phase.";
   if (u.jsw === G.turn) return "The Juggernaut already switched mode this turn.";
-  if (jugMode(u) === "ram" && u.left !== mvOf(u)) return "The Juggernaut has already moved this turn.";
   u.jm = jugMode(u) === "ram" ? "art" : "ram";
   u.jsw = G.turn;
   u.left = mvOf(u);
@@ -198,12 +197,12 @@ function jugRam(b) {
       bar.innerHTML = "";
       js.forEach(function (u) {
         var m = jugMode(u),
-          b = mk("button", "🚜 Juggernaut: " + (m === "art" ? "Artillery" : "Ram") + " · switch");
+          b = mk("button", "💣 Juggernaut: " + (m === "art" ? "Artillery" : "Ram") + " · switch");
         b.type = "button";
         b.title =
           m === "art"
-            ? "Artillery: move 0. It joins battles up to 2 spaces away and cannot be hit while away. Switch to Ram in the Move phase."
-            : "Ram: destroys enemy Walls, Shields, Fortifications and castles in the space it attacks, and can only be hit on 7+. Switch to Artillery in the Move phase.";
+            ? "Artillery: move 0. It joins battles up to 2 spaces away and cannot be hit while away. Switch to Ram in the Draw phase."
+            : "Ram: destroys enemy Walls, Shields, Fortifications and castles in the space it attacks, and can only be hit on 7+. Switch to Artillery in the Draw phase.";
         b.addEventListener("click", function () {
           var er = perform({ a: "jmode", as: u.owner, uid: u.id });
           if (er) {

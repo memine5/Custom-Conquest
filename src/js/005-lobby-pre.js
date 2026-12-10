@@ -13,7 +13,7 @@
       general: "🎖️",
       raider: "🏴‍☠️",
       chimera: "👹",
-      juggernaut: "🚜",
+      juggernaut: "💣",
       archmage: "🧙",
       airship: "🎈",
       maelstrom: "🌀",
@@ -235,7 +235,6 @@
         "Sure footed",
         ["Training", "+1 to attack roll."],
         ["The Raider", "Reveals all hidden units and traps within 2 spaces and gets +5 to its retreat rolls."],
-    ["The Chimera", "Built with 20 points when recruited: +1 HP costs 1, +1 die costs 3, +1 move costs 2 and each keyword costs 2 (3 for Flying, First strike or Powerful attack). Most it can have: 10 HP, 5 dice and 4 move. After it wins a battle, move up to 5 points to other stats."],
       ],
     ],
     [
@@ -343,7 +342,7 @@
         ["Place pieces", "Can place bought units on the space the citadel is currently in."],
         ["Capturable", "Can be captured by enemies after battles (turns into a base castle)."],
         ["Fortress", "Gives all allied units in the same space the First strike keyword and +1 to their attack roll. The Citadel also covers allied units in adjacent spaces."],
-        ["The Citadel", "Buying it on a castle replaces that castle. When bought it raises Walls (10 HP) around the spaces next to it (sea spaces too) and a Shield (15 HP) over its own space, which do not regenerate. Its Fortress also covers allied units in adjacent spaces, and it gives +10g income."],
+        ["The Citadel", "Buying it on a castle replaces that castle. When bought it raises Walls (10 HP) along the outer borders of the spaces next to it (sea spaces too) and a Shield (15 HP) over its own space, which do not regenerate. Its Fortress also covers allied units in adjacent spaces, and it gives +10g income."],
       ],
     ],
     [
@@ -360,7 +359,7 @@
         "Powerful attack",
         "Siege warfare",
         "Battlement",
-        ["The Juggernaut", "Switch between Ram and Artillery mode once each turn in the Move phase. Ram: enemy Walls, Shields, Fortifications and castles in the space it attacks are destroyed at the start of combat, and it can only be hit on 7+. Artillery: move 0, and it joins battles up to 2 spaces away without being hit while it is away."],
+        ["The Juggernaut", "Switch between Ram and Artillery mode once each turn in the Draw phase. Ram: enemy Walls, Shields, Fortifications and castles in the space it attacks are destroyed at the start of combat, and it can only be hit on 7+. Artillery: move 0, and it joins battles up to 2 spaces away without being hit while it is away."],
       ],
     ],
     [
@@ -509,8 +508,8 @@
     ["The Maelstrom", "Its Storm surge is a d10 and also triggers when enemy units move within its adjacent spaces, not only into them. All enemy units in those spaces are Silenced."],
     ["Draconic wrath (Hydra)", "Every other combat round each successful attack counts as 2 hits."],
     ["The Hydra", "When flying over spaces with enemy units it makes a 5d12 attack against that space."],
-    ["The Juggernaut", "Switch between Ram and Artillery mode once each turn in the Move phase. Ram: enemy Walls, Shields, Fortifications and castles in the space it attacks are destroyed at the start of combat, and it can only be hit on 7+. Artillery: move 0, and it joins battles up to 2 spaces away without being hit while it is away."],
-    ["The Citadel", "Buying it on a castle replaces that castle. When bought it raises Walls (10 HP) around the spaces next to it (sea spaces too) and a Shield (15 HP) over its own space, which do not regenerate. Its Fortress also covers allied units in adjacent spaces, and it gives +10g income."],
+    ["The Juggernaut", "Switch between Ram and Artillery mode once each turn in the Draw phase. Ram: enemy Walls, Shields, Fortifications and castles in the space it attacks are destroyed at the start of combat, and it can only be hit on 7+. Artillery: move 0, and it joins battles up to 2 spaces away without being hit while it is away."],
+    ["The Citadel", "Buying it on a castle replaces that castle. When bought it raises Walls (10 HP) along the outer borders of the spaces next to it (sea spaces too) and a Shield (15 HP) over its own space, which do not regenerate. Its Fortress also covers allied units in adjacent spaces, and it gives +10g income."],
   ];
   var units,
     editing = null,

@@ -1,7 +1,7 @@
 /* ===== Sleet deck (ice, drowned cities and things beneath the waves) =====
    State (all in G.fx so it travels with saves and snapshots):
      G.fx.wsea  frozen sea entries (kind "ice", shared with the Root Bridge in 916): walkable by everyone
-     G.fx.iwall [{id,a,ns,hp,o}]     Wall (built from Stone's Build bar) along the borders of a space
+     G.fx.iwall [{id,a,ns,hp,o}]     Wall (built from Stone's Build bar) along the outer borders of a space
      G.fx.dome  [{id,c,cells,hp,o}] Shield over a space and its neighbours (absorbs damaging effects, never blocks movement)
      G.fx.blz   [{r,o,u}]           Whispering Blizzard: entering or leaving region r costs 1 extra move through turn u
      G.fx.hunt  [{ids,o,t,done}]    Hunted groups (Nature): a dungeon guardian attacks them at the next Move phase */
@@ -228,10 +228,10 @@ function slAllyC(k, n) {
   var c = cells[n];
   return !!c && !c.dungeon && (ownC(c, k) || (!!c.owner && allied(k, c.owner)) || (!!c.own2 && allied(k, c.own2)) || seaAlly(k, n));
 }
-/* the allied spaces next to an enemy or unowned space n: the ice wall runs along those borders */
+/* the spaces next to space n that you and your allies do not control: the wall runs along those outer borders */
 function slWallNs(k, n) {
   return cells[n].nb.filter(function (w) {
-    return slAllyC(k, w);
+    return !cells[w].dungeon && !slAllyC(k, w);
   });
 }
 function slWallOK(k, n) {
@@ -718,7 +718,7 @@ FX["sleet-rime-of-r-lyeh"] = function (k, p) {
 FXSPEC["sleet-rime-of-r-lyeh"] = ["sl_sea"];
 FX["sleet-ice-wall"] = function (k, p) {
   var a = +p.sl_wt;
-  if (!slWallOK(k, a)) return "Pick a space next to a space you or an ally control.";
+  if (!slWallOK(k, a)) return "Pick a space next to a space that you and your allies do not control.";
   var f = ensureFx(),
     ns = slWallNs(k, a);
   f.iwall = f.iwall || [];

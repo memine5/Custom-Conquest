@@ -34,8 +34,8 @@ const Bn=C[A].nb.filter(n=>!C[n].sea)[0];
 G().sandbox=true;D.perform({a:'sbspawn',def:'juggernaut',o:1,n:1,at:A,as:1});
 const jg=G().units.find(u=>u.def==='juggernaut');
 ok(J.mode(jg)==='ram'&&S().kw(jg,'grit')===true,'Ram mode by default, can only be hit on 7+');
-G().ph=3;e=D.applyIntent(1,{a:'jmode',uid:jg.id});ok(/Move phase/.test(e),'switch only in the Move phase: '+e);
-G().ph=2;jg.left=1;e=D.applyIntent(1,{a:'jmode',uid:jg.id});ok(e===''&&J.mode(jg)==='art'&&jg.left===0,'switch to Artillery: move 0 ('+e+')');
+G().ph=2;e=D.applyIntent(1,{a:'jmode',uid:jg.id});ok(/Draw phase/.test(e),'switch only in the Draw phase: '+e);
+G().ph=1;jg.left=1;e=D.applyIntent(1,{a:'jmode',uid:jg.id});ok(e===''&&J.mode(jg)==='art'&&jg.left===0,'switch to Artillery: move 0 ('+e+')');
 ok(S().kw(jg,'grit')===false,'Artillery is not Tough');
 e=D.applyIntent(1,{a:'jmode',uid:jg.id});ok(/already switched/.test(e),'one switch per turn: '+e);
 jg.jsw=0;e=D.applyIntent(1,{a:'jmode',uid:jg.id});ok(e===''&&J.mode(jg)==='ram'&&jg.left===1,'back to Ram with its move');
@@ -46,5 +46,10 @@ G().fx=G().fx||{};G().fx.iwall=[{id:9001,a:A,ns:[Bn],hp:10,o:2}];G().fx.dome=[{i
 J.ram({at:A,att:{1:1}});
 ok(!G().units.some(u=>u.id===ec.id&&!u.dead),'enemy castle destroyed');
 ok(G().fx.iwall.length===0&&G().fx.dome.length===0,'enemy Wall and Shield destroyed');
+G().elites=true;G().art[1]=1;G().gold[1]=200;G().ph=5;
+D.perform({a:"sbspawn",def:"foot",o:2,n:1,at:A,as:2});
+{const rt=w.document.getElementById('eliterow');ok(rt&&rt.querySelectorAll('button').length>=8,'Elites section lists the elites when you hold an artifact');
+const mb=[...w.document.querySelectorAll('#buy button')].map(b=>b.textContent).join('|');ok(!/Juggernaut|Raider/.test(mb),'elites are not in the main unit list');
+G().art[1]=0;D.perform({a:"sbspawn",def:"foot",o:2,n:1,at:A,as:2});ok(!w.document.getElementById('eliterow'),'no Elites section without an artifact');}
 ok(!errs.length,'no page errors '+errs.slice(0,2).join(';'));
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

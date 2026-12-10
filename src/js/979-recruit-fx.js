@@ -63,7 +63,7 @@ var RCP = {
   },
   juggernaut: function (g, x, y, col) {
     rcRing(g, x, y + 4, 34, 0, "#9a9486", 5);
-    var s = rcT(g, x, y + 6, "🚜", 22);
+    var s = rcT(g, x, y + 6, "💣", 22);
     rcA(s, [{ opacity: 0, transform: "translate(-60px,0)" }, { opacity: 1, transform: "translate(0,0)", offset: 0.6 }, { transform: "translate(0,0)" }], { duration: 700, delay: 100, easing: "ease-out", fill: "both" });
     rcDust(g, x, y, 8, 250, "#9a9486");
   },

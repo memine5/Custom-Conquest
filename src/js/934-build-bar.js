@@ -8,7 +8,7 @@ var BLDT = {
 };
 var BLDHELP = {
   fort: "A Fortification on a land space you control.",
-  wall: "A wall along the borders of an enemy or unowned space next to an allied space.",
+  wall: "A wall along the outer borders of a space: its borders with spaces that you and your allies do not control.",
   dome: "A dome over an allied space and the spaces next to it.",
   cause: "A walkable sea space next to one of your spaces.",
 };
