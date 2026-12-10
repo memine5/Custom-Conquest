@@ -87,6 +87,8 @@ ok(!smk.tk&&!smk.bn,'Smoke has no wisp line or eyes any more');
 ok(cols(fate).has('rgba(255,0,200,.85)')&&cols(fate).has('rgba(0,255,255,.85)')&&cols(fate).has('rgba(255,255,255,.92)'),'Fate draws magenta, cyan and white glitch bars');
 ok(!fate.lt&&!fate.bn,'Fate has no rune stones any more');
 ok(cols(fate).has('#f7f7f7')&&cols(fate).has('#1a1a24'),'Fate draws dice (pale square + pip) as well as glitches');
+const pips=new Set(fate.x.filter(q=>q.fill==='#1a1a24').map(q=>(q.d.match(/M/g)||[]).length));
+ok([1,2,3,4,5,6].every(v=>pips.has(v))&&[...pips].every(v=>v>=1&&v<=6),'Fate dice show random faces: 1 to 6 pips all occur');
 ok(smk.x.filter(q=>q.fill==='#c9d3e0').every(q=>(q.d.match(/L/g)||[]).length===3),'Smoke dagger blade is cut off flat at the ground (half buried, no point)');
 ok(!bad(salt)&&!bad(smk)&&!bad(fate),'no NaN in any decoration path');
 // ---- 5. lock-in sounds per deck

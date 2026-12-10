@@ -2487,7 +2487,21 @@ function maGlyph(D, ty, x, y, s, r) {
       var dsz = 2.2 * s,
         dl = (r() - 0.5) * 1.2 * s;
       xp("M" + f(x - dsz + dl) + " " + f(y - dsz) + "h" + f(2 * dsz) + "v" + f(2 * dsz) + "h" + f(-2 * dsz) + "Z", "#f7f7f7", "rgba(255,0,200,.85)", 0.35 * s, 1);
-      xp("M" + f(x - 0.5 * s + dl) + " " + f(y - 0.5 * s) + "h" + f(s) + "v" + f(s) + "h" + f(-s) + "z", "#1a1a24", null, 0, 1);
+      var dv = 1 + Math.floor(r() * 6),
+        dg = 1.2 * s,
+        dps = 0.8 * s,
+        dpp = {
+          1: [[0, 0]],
+          2: [[-1, -1], [1, 1]],
+          3: [[-1, -1], [0, 0], [1, 1]],
+          4: [[-1, -1], [1, -1], [-1, 1], [1, 1]],
+          5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
+          6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]]
+        }[dv],
+        dpd = "";
+      for (var dpi = 0; dpi < dpp.length; dpi++)
+        dpd += "M" + f(x + dpp[dpi][0] * dg - dps / 2 + dl) + " " + f(y + dpp[dpi][1] * dg - dps / 2) + "h" + f(dps) + "v" + f(dps) + "h" + f(-dps) + "z";
+      xp(dpd, "#1a1a24", null, 0, 1);
       xp("M" + f(x - dsz - 1.4 * s + dl) + " " + f(y - dsz * 0.5) + "h" + f(0.9 * s) + "M" + f(x + dsz + 0.5 * s + dl) + " " + f(y + dsz * 0.4) + "h" + f(0.9 * s), null, "rgba(0,255,255,.85)", 0.4 * s, 1);
       return;
     }
