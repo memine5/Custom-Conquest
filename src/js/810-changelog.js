@@ -17,7 +17,7 @@ var CHANGELOG = [
     cur: true,
     title: "Everything since the last merge",
     areas: [
-      ["misc", ["The Leave button and one Lock in button are in the top right corner of the lobby. Each player presses Lock in, colour swatches show who is locked in, and when everyone is locked the game starts after a 5 second countdown. Pressing the button again unlocks and stops the countdown."]],
+      ["misc", ["The Leave button and one Lock in button are in the top right corner of the lobby. Each player presses Lock in, colour swatches show who is locked in, and when everyone is locked the game starts after a 5 second countdown. Pressing the button again unlocks and stops the countdown. The countdown ticks once a second, higher each time, with a chime when the game starts and a short falling blip if it is cancelled."]],
       [
         "map",
         [

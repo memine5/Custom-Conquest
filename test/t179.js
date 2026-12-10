@@ -16,13 +16,14 @@ st.click();await sleep(30);
 ok(on.every(k=>L().cfg[k].rd),'one press locks every kingdom I control (solo)');
 ok(sw.querySelectorAll('i.on').length===on.length,'every swatch filled');
 ok(L().cdl===5&&/Starting in 5/.test(st.textContent),'countdown starts at 5: '+st.textContent);
+const lg=()=>w.RealmLockin.log.join(',');ok(lg()==='tick5','first tick sounds at 5: '+lg());
 await sleep(1300);ok(L().cdl<=4&&L().cdl>=3,'countdown ticks: '+L().cdl);
 st.click();await sleep(30);
-ok(!L().cd&&!L().cdl&&on.every(k=>!L().cfg[k].rd),'clicking during the countdown unlocks and cancels it');
+ok(/stop$/.test(lg()),'cancel blip: '+lg());ok(!L().cd&&!L().cdl&&on.every(k=>!L().cfg[k].rd),'clicking during the countdown unlocks and cancels it');
 ok($('lobby').hidden===false,'still in the lobby');
 st.click();await sleep(30);
 ok(L().cdl===5,'locked again, countdown restarts');
 await sleep(5600);
-ok(D().G&&D().G.turn>=0&&$('lobby').hidden,'game started after the countdown');
+ok(D().G&&D().G.turn>=0&&$('lobby').hidden,'game started after the countdown');ok(/tick5,tick4,tick3,tick2,tick1,go$/.test(lg()),'ticks 5 to 1 then the go chime: '+lg());
 }catch(e){fails++;console.log('ERR',e.stack)}
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)},400);

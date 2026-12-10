@@ -185,5 +185,5 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `993-bot-cards.js` | 77 | Bots play Event cards (Request CV) |  |
 | `994-bot-retreat.js` | 84 | Bots retreat from lost battles (Request CW) | rwNeed |
 | `995-map-styles.js` | 564 |  | renderLobby |
-| `996-lobby-lockin.js` | 99 | One Lock in button in the lobby (Request CZ): replaces Start game; all locked | renderLobby |
+| `996-lobby-lockin.js` | 152 | One Lock in button in the lobby (Request CZ): replaces Start game; all locked | renderLobby |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |
