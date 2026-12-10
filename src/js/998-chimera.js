@@ -4,7 +4,7 @@
    u.cb = { hp, dice, mv, kws[] } (lowercase keyword names), u.cbn = 'new' | 'respec' while a build is waiting. */
 var CHPOOL = 20,
   CHRES = 5,
-  CHMAX = { hp: 12, dice: 5, mv: 5 },
+  CHMAX = { hp: 10, dice: 5, mv: 4 },
   CHBAD = { durable: 1, transportation: 1, seaborne: 1, "manned guns": 1, capturable: 1, "place pieces": 1, "siege warfare": 1 };
 function chKws() {
   var seen = {},

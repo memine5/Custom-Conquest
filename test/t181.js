@@ -14,6 +14,8 @@ const u=G().units.find(x=>x.def==='chimera'&&x.owner===1);
 ok(u&&u.cbn==='new'&&G().gold[1]===150&&G().art[1]===0,'waiting for a build, 50g + artifact paid');
 const R=w.RealmChimera;
 e=D.applyIntent(1,{a:'chimera',uid:u.id,hp:8,dice:4,mv:3,kws:['flying']});ok(/20 points/.test(e),'over budget refused: '+e);
+e=D.applyIntent(1,{a:'chimera',uid:u.id,hp:11,dice:1,mv:1,kws:[]});ok(/out of range/.test(e),'HP over 10 refused: '+e);
+e=D.applyIntent(1,{a:'chimera',uid:u.id,hp:1,dice:1,mv:5,kws:[]});ok(/out of range/.test(e),'move over 4 refused: '+e);
 e=D.applyIntent(1,{a:'chimera',uid:u.id,hp:4,dice:2,mv:2,kws:['flying']});ok(e==='','valid build (3+3+2+3=11): '+e);
 const v=G().units.find(x=>x.id===u.id);
 ok(v.hp===4&&v.mhp===4&&!v.cbn&&v.cb.dice===2,'stats applied');
