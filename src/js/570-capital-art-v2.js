@@ -2032,14 +2032,13 @@ function maGlyph(D, ty, x, y, s, r) {
       D.tk += "M" + f(fx - 1.3 * s) + " " + f(fy) + "q" + f(1.8 * s) + " " + f(-2.4 * s) + " 0 " + f(-4.6 * s) + "q" + f(-1.6 * s) + " " + f(-2 * s) + " " + f(0.8 * s) + " " + f(-3.6 * s);
       return;
     }
-    /* brazier: a bowl on three legs, violet embers, a curl of smoke */
+    /* brazier: a bowl on three legs, violet embers, rising puffs of smoke */
     var bx = x,
       by = y - 0.4 * s;
     D.dk += "M" + f(bx - 3 * s) + " " + f(by - 3.4 * s) + "h" + f(6 * s) + "q" + f(-0.4 * s) + " " + f(2.6 * s) + " " + f(-3 * s) + " " + f(2.8 * s) + "q" + f(-2.6 * s) + " " + f(-0.2 * s) + " " + f(-3 * s) + " " + f(-2.8 * s) + "z";
     D.bn += "M" + f(bx - 1.8 * s) + " " + f(by - 0.8 * s) + "l" + f(-1.2 * s) + " " + f(2.6 * s) + "h" + f(1 * s) + "zM" + f(bx + 1.8 * s) + " " + f(by - 0.8 * s) + "l" + f(1.2 * s) + " " + f(2.6 * s) + "h" + f(-1 * s) + "zM" + f(bx - 0.5 * s) + " " + f(by + 0.6 * s) + "h" + f(1 * s) + "v" + f(1.6 * s) + "h" + f(-1 * s) + "z";
     D.ex += oval(bx - 1.2 * s, by - 3.6 * s, 0.9 * s, 0.6 * s) + oval(bx + 1 * s, by - 3.7 * s, 0.8 * s, 0.55 * s);
-    D.fl += oval(bx + 0.8 * s, by - 7.2 * s, 2.2 * s, 1.7 * s) + oval(bx - 0.4 * s, by - 10 * s, 1.7 * s, 1.3 * s);
-    D.tk += "M" + f(bx) + " " + f(by - 4.2 * s) + "q" + f(2 * s) + " " + f(-2.4 * s) + " 0 " + f(-4.6 * s) + "q" + f(-2 * s) + " " + f(-2 * s) + " " + f(0.8 * s) + " " + f(-3.8 * s);
+    D.fl += oval(bx + 0.5 * s, by - 6 * s, 2.4 * s, 1.9 * s) + oval(bx - 0.6 * s, by - 9.4 * s, 1.9 * s, 1.5 * s) + oval(bx + 0.5 * s, by - 12.4 * s, 1.4 * s, 1.1 * s);
     return;
   }
   if (ty === "dead") {

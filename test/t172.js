@@ -82,7 +82,7 @@ ok(smk.fl&&smk.tk&&smk.ex&&smk.dk,'Smoke draws haze, a wisp or curl, brazier emb
 {const one=(n)=>{const o={fl:'',dk:'',lt:'',tk:'',ex:'',bn:'',st:'',sl:''};let i=0;const q=()=>[0.1,0.9][(i++)%2]*0+n;CL.glyph(o,'haze',50,50,1,()=>n);return o};
 const feet=one(0.1),pot=one(0.9);
 ok(feet.dk&&!feet.ex&&feet.tk,'footprints: dark prints and a wisp, no embers');
-ok(pot.ex&&pot.tk&&pot.bn&&pot.dk,'brazier: bowl, legs, embers and a smoke curl');}
+ok(pot.ex&&pot.fl&&pot.bn&&pot.dk&&!pot.tk,'brazier: bowl, legs, embers and puffs, no squiggly line');}
 // ---- 5. lock-in sounds per deck
 d.dispatchEvent(new w.Event('pointerdown'));w.document.dispatchEvent(new w.Event('pointerdown'));
 const S=w.RealmSound;const run=(dk)=>{nodes=0;S.st.voice={};S.ui('lock',dk);return nodes};
