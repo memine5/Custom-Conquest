@@ -63,7 +63,7 @@ var RCP = {
   },
   chimera: function (g, x, y, col) {
     rcRing(g, x, y + 4, 32, 0, "#c9a24a", 4);
-    var s = rcT(g, x, y + 6, "🦁", 22);
+    var s = rcT(g, x, y + 6, "👹", 22);
     rcA(s, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1.25)", offset: 0.55 }, { transform: "scale(1)" }], { duration: 700, delay: 100, easing: "ease-out", fill: "both" });
     rcDust(g, x, y, 7, 100, "#c9a24a");
   },

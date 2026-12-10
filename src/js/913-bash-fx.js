@@ -132,7 +132,7 @@ reg('castle',1.4,function(c,t){
  if(u>0&&u<1){var p=arcPos(u,AX+10,Y-34,TX,Y+4,80);rock(c,p[0],p[1],9,u*7)}
  if(t>1.4){var s=shake(t,1.4,0);burst(c,t,1.4,TX,Y+14,['#9a9486','#6a6558','#bdb7a6'],18,50,.6,5);ring(c,t,1.4,TX,Y+20,50,'#cfc8b4',.55,4)}});
 reg('chimera',1.0,function(c,t){
- var sp=seg(t,.6,1.0);icon(c,'🦁',AX,Y,48,lunge(t,.6,1.3,80),0,false);
+ var sp=seg(t,.6,1.0);icon(c,'👹',AX,Y,48,lunge(t,.6,1.3,80),0,false);
  slash(c,t,1.0,TX-6,Y-8,'#ffd25a',-.7,80,.4);slash(c,t,1.1,TX-2,Y+4,'#fff',.6,80,.4);burst(c,t,1.05,TX,Y,['#c9a24a','#fff3b0'],12,36,.5,3)});
 reg('raider',.9,function(c,t){
  var sp=seg(t,.7,1.1);icon(c,'🗡️',AX,Y,44,lunge(t,.7,1.35,80),0,false);

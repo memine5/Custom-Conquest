@@ -1,11 +1,11 @@
 /* ===== The Chimera (Request DA stage 2): an elite built with points. =====
-   Starts as 1d20 / 1 move / 1 HP. When recruited the owner spends 12 points (+1 HP = 1, +1 die = 3, +1 move = 2, a keyword = 2,
+   Starts as 1d20 / 1 move / 1 HP. When recruited the owner spends 20 points (+1 HP = 1, +1 die = 3, +1 move = 2, a keyword = 2,
    3 for Flying / First strike / Powerful attack). After it wins a battle up to 5 points can be moved to other stats.
    u.cb = { hp, dice, mv, kws[] } (lowercase keyword names), u.cbn = 'new' | 'respec' while a build is waiting. */
-var CHPOOL = 12,
+var CHPOOL = 20,
   CHRES = 5,
   CHMAX = { hp: 12, dice: 5, mv: 5 },
-  CHBAD = { transportation: 1, seaborne: 1, "manned guns": 1, capturable: 1, "place pieces": 1, "siege warfare": 1 };
+  CHBAD = { durable: 1, transportation: 1, seaborne: 1, "manned guns": 1, capturable: 1, "place pieces": 1, "siege warfare": 1 };
 function chKws() {
   var seen = {},
     out = [];
@@ -15,7 +15,7 @@ function chKws() {
       var n = x.n.toLowerCase();
       if (seen[n] || /^d\d+$/.test(n) || /^the /.test(n) || CHBAD[n]) return;
       seen[n] = 1;
-      out.push({ n: n, t: x.n, c: n === "flying" || n === "first strike" || n === "powerful attack" ? 3 : 2 });
+      out.push({ n: n, t: x.n, d: x.d || "", c: n === "flying" || n === "first strike" || n === "powerful attack" ? 3 : 2 });
     });
   });
   return out;
@@ -144,7 +144,7 @@ function chDraw(bar, u, k) {
     left = CHPOOL - cost;
   bar.innerHTML = "";
   var hd = mk("div", null, "pkhd");
-  hd.appendChild(mk("b", "🦁 " + (u.cbn === "new" ? "Build the Chimera" : "Rebuild the Chimera")));
+  hd.appendChild(mk("b", "👹 " + (u.cbn === "new" ? "Build the Chimera" : "Rebuild the Chimera")));
   hd.appendChild(
     mk(
       "span",
@@ -185,6 +185,7 @@ function chDraw(bar, u, k) {
     var on = d.kws.indexOf(x.n) >= 0,
       b = mk("button", x.t + " · " + x.c, on ? "chon" : "");
     b.type = "button";
+    b.title = x.d || x.t;
     b.disabled = !on && left < x.c;
     b.addEventListener("click", function () {
       if (on) d.kws.splice(d.kws.indexOf(x.n), 1);

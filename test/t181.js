@@ -13,7 +13,7 @@ let e=D.applyIntent(1,{a:'buy',def:'chimera',at:cap(1)});ok(e==='','bought: '+e)
 const u=G().units.find(x=>x.def==='chimera'&&x.owner===1);
 ok(u&&u.cbn==='new'&&G().gold[1]===150&&G().art[1]===0,'waiting for a build, 50g + artifact paid');
 const R=w.RealmChimera;
-e=D.applyIntent(1,{a:'chimera',uid:u.id,hp:5,dice:3,mv:3,kws:['flying']});ok(/12 points/.test(e),'over budget refused: '+e);
+e=D.applyIntent(1,{a:'chimera',uid:u.id,hp:8,dice:4,mv:3,kws:['flying']});ok(/20 points/.test(e),'over budget refused: '+e);
 e=D.applyIntent(1,{a:'chimera',uid:u.id,hp:4,dice:2,mv:2,kws:['flying']});ok(e==='','valid build (3+3+2+3=11): '+e);
 const v=G().units.find(x=>x.id===u.id);
 ok(v.hp===4&&v.mhp===4&&!v.cbn&&v.cb.dice===2,'stats applied');
