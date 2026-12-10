@@ -12,7 +12,7 @@ const g=G();g.sandbox=false;g.units=g.units.filter(u=>u.def==='castle'||u.owner=
 let e=D.applyIntent(1,{a:'buy',def:'chimera',at:cap(1)});ok(e==='','bought: '+e);
 const u=G().units.find(x=>x.def==='chimera'&&x.owner===1);
 ok(u&&u.cbn==='new'&&G().gold[1]===150&&G().art[1]===0,'waiting for a build, 50g + artifact paid');
-const R=w.RealmChimera;
+const R=w.RealmChimera;ok(!R.kws().some(k=>k.n==='one per game'||k.n==='durable'),'One per game and Durable are not in the keyword list');
 e=D.applyIntent(1,{a:'chimera',uid:u.id,hp:8,dice:4,mv:3,kws:['flying']});ok(/20 points/.test(e),'over budget refused: '+e);
 e=D.applyIntent(1,{a:'chimera',uid:u.id,hp:11,dice:1,mv:1,kws:[]});ok(/out of range/.test(e),'HP over 10 refused: '+e);
 e=D.applyIntent(1,{a:'chimera',uid:u.id,hp:1,dice:1,mv:5,kws:[]});ok(/out of range/.test(e),'move over 4 refused: '+e);

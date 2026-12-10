@@ -5,7 +5,7 @@
 var CHPOOL = 20,
   CHRES = 5,
   CHMAX = { hp: 10, dice: 5, mv: 4 },
-  CHBAD = { durable: 1, transportation: 1, seaborne: 1, "manned guns": 1, capturable: 1, "place pieces": 1, "siege warfare": 1 };
+  CHBAD = { "one per game": 1, durable: 1, transportation: 1, seaborne: 1, "manned guns": 1, capturable: 1, "place pieces": 1, "siege warfare": 1 };
 function chKws() {
   var seen = {},
     out = [];
