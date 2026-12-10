@@ -480,3 +480,14 @@ body.spec #endvotebtn{display:none!important}
 .lsw i.on{background:var(--sc);transform:scale(1.12)}
 #l-start.cd{animation:uiPulse 1s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){#l-start.cd{animation:none}.lsw i{transition:none}}
+
+#chbar{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:60;width:min(560px,94vw);background:#1b1610;border:1px solid #c9a24a;border-radius:10px;padding:10px 12px;color:#f3e9d0;box-shadow:0 6px 24px #000a}
+#chbar .pkhd{display:flex;gap:10px;align-items:baseline;margin-bottom:8px}
+#chbar .chrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#chbar .chst{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#chbar .chst span{width:100%;font-size:12px;opacity:.8}
+#chbar .chst b{min-width:1.5em;text-align:center}
+#chbar .chkw{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+#chbar .chkw .chon{background:#c9a24a;color:#1b1610}
+#chbar .chft{display:flex;gap:8px;align-items:center}
+#chbar button:disabled{opacity:.4}

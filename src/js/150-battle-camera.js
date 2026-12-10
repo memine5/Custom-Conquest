@@ -2201,6 +2201,7 @@ function rollSet(b, us) {
       f = m ? +m[2] : 6,
       i;
     if (u.el === "evo" && u.def === "archmage") n = 4;
+    if (u.def === "chimera" && u.cb) n = u.cb.dice;
     if (b.ss) {
       /* every Storm surge rolls one d8 per surging unit, unless a card says otherwise */
       n = 1;
