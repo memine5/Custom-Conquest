@@ -15,13 +15,12 @@ let e=D.applyIntent(1,{a:'buy',def:'citadel',at:A});ok(e==='','Citadel bought on
 const ci=G().units.find(u=>u.def==='citadel'&&u.owner===1);
 ok(ci&&ci.hp===7&&ci.at===A,'Citadel stands on the capital with 7 HP');
 ok(!G().units.some(u=>u.def==='castle'&&u.owner===1&&u.at===A),'it replaced the castle');
-E.turnStart();
 const fx=G().fx||{};
 const adjLand=C[ci.at].nb.filter(n=>!C[n].sea&&!C[n].dungeon);
-ok((fx.iwall||[]).filter(x=>x.o===1&&x.cit===ci.id).length>=1,'Walls around the adjacent land spaces ('+((fx.iwall||[]).length)+')');
+ok((fx.iwall||[]).filter(x=>x.o===1&&x.cit===ci.id).length>=1,'Walls raised on buying around the adjacent land spaces ('+((fx.iwall||[]).length)+')');
 const dm=(fx.dome||[]).find(x=>x.o===1&&x.c===ci.at);ok(dm&&dm.hp===15,'Shield over its own space');
 dm.hp=2;(fx.iwall||[]).forEach(x=>x.hp=1);E.turnStart();
-ok(G().fx.dome.find(x=>x.c===ci.at).hp===15&&G().fx.iwall.filter(x=>x.cit===ci.id).every(x=>x.hp===10),'Shield and Walls restored each turn');
+ok(G().fx.dome.find(x=>x.c===ci.at).hp===2&&G().fx.iwall.filter(x=>x.cit===ci.id).every(x=>x.hp===1),'Shield and Walls do not regenerate');
 // income
 const i1=w.RealmDebug().G&&null;
 // Juggernaut

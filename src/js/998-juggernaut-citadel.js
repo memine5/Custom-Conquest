@@ -2,8 +2,8 @@
    Juggernaut: u.jm = 'ram' (default) | 'art'. Switch once per turn in the Move phase (intent `jmode`).
      Ram: enemy Walls, Shields, Fortifications and castles in the space it attacks are destroyed at the start of combat; can only be hit on 7+.
      Artillery: move 0; joins battles up to 2 spaces away (the remote join in 150) and cannot be hit while it is away.
-   Citadel: bought on a castle space it replaces that castle. At the start of every turn it restores Walls (10 HP) around its
-   adjacent land spaces and a Shield (15 HP) over its own space, and it gives +10g income. */
+   Citadel: bought on a castle space it replaces that castle. When bought it raises Walls (10 HP) around its adjacent land spaces and a
+   Shield (15 HP) over its own space (they never regenerate), its Fortress reaches adjacent spaces, and it gives +10g income. */
 function jugMode(u) {
   return u && u.def === "juggernaut" ? (u.jm === "art" ? "art" : "ram") : "";
 }
@@ -91,60 +91,58 @@ function jugRam(b) {
     } catch (e) {}
     return r;
   };
-  /* the Citadel: Walls, Shield and income */
+  /* the Citadel: Walls and Shield are raised once when it is bought and never regenerate; they go when it is gone */
   var es0 = expireSummons;
   expireSummons = function () {
     var r = es0.apply(this, arguments);
     try {
       var f = ensureFx(),
         ids = {};
-      f.iwall = f.iwall || [];
-      f.dome = f.dome || [];
       citadels().forEach(function (c) {
         ids[c.id] = 1;
-        var k = c.owner;
-        cells[c.at].nb.forEach(function (n) {
-          if (cells[n].sea || cells[n].dungeon || !slWallOK(k, n)) return;
-          var ns = slWallNs(k, n),
-            w = f.iwall.filter(function (x) {
-              return x.o === k && x.a === n;
-            })[0];
-          if (w) {
-            w.hp = Math.max(w.hp, 10);
-            w.ns = ns;
-            w.cit = w.cit || c.id;
-          } else f.iwall.push({ id: G.nid++, a: n, ns: ns, hp: 10, o: k, cit: c.id });
-        });
-        var d = f.dome.filter(function (x) {
-          return x.o === k && x.c === c.at;
-        })[0];
-        if (d) {
-          d.hp = Math.max(d.hp, 15);
-          d.cit = d.cit || c.id;
-        } else
-          f.dome.push({
-            id: G.nid++,
-            c: c.at,
-            cells: [c.at].concat(
-              cells[c.at].nb.filter(function (w) {
-                return !cells[w].dungeon;
-              }),
-            ),
-            hp: 15,
-            o: k,
-            cit: c.id,
-          });
       });
-      /* Walls and Shields of a Citadel that is gone */
-      f.iwall = f.iwall.filter(function (w) {
+      f.iwall = (f.iwall || []).filter(function (w) {
         return !w.cit || ids[w.cit];
       });
-      f.dome = f.dome.filter(function (d) {
+      f.dome = (f.dome || []).filter(function (d) {
         return !d.cit || ids[d.cit];
       });
     } catch (e) {}
     return r;
   };
+  function citBuild(c) {
+    var f = ensureFx(),
+      k = c.owner;
+    f.iwall = f.iwall || [];
+    f.dome = f.dome || [];
+    cells[c.at].nb.forEach(function (n) {
+      if (cells[n].sea || cells[n].dungeon || !slWallOK(k, n)) return;
+      if (
+        f.iwall.some(function (x) {
+          return x.o === k && x.a === n;
+        })
+      )
+        return;
+      f.iwall.push({ id: G.nid++, a: n, ns: slWallNs(k, n), hp: 10, o: k, cit: c.id });
+    });
+    if (
+      !f.dome.some(function (x) {
+        return x.o === k && x.c === c.at;
+      })
+    )
+      f.dome.push({
+        id: G.nid++,
+        c: c.at,
+        cells: [c.at].concat(
+          cells[c.at].nb.filter(function (w) {
+            return !cells[w].dungeon;
+          }),
+        ),
+        hp: 15,
+        o: k,
+        cit: c.id,
+      });
+  }
   var inc0 = income;
   income = function (k) {
     var v = inc0.apply(this, arguments);
@@ -160,6 +158,7 @@ function jugRam(b) {
           return x.at === z;
         })
         .pop();
+      if (nu) citBuild(nu);
       G.units = G.units.filter(function (x) {
         return !(x !== nu && x.def === "castle" && x.owner === k && x.at === z);
       });

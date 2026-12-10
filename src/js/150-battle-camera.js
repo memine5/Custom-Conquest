@@ -2140,9 +2140,12 @@ function startBattles() {
 }
 function fortress(b, o) {
   return (
-    pres(b).some(function (u) {
+    (pres(b).some(function (u) {
       return u.owner === o && kw(u, "fortress");
-    }) &&
+    }) ||
+      citadels(o).some(function (c) {
+        return kw(c, "fortress") && adj(c.at, b.at);
+      })) &&
     !pres(b).some(function (u) {
       return foe(u.owner, o) && nullAtk(u, b);
     })
