@@ -30,6 +30,7 @@ ok([1,2,3,4].every(k=>Number.isFinite(G().gold[k])&&G().gold[k]>=0),'gold sane '
 const own=k=>cells.filter(c=>c.owner===k).length,uc=k=>G().units.filter(u=>u.owner===k&&!u.dead).length;
 console.log('INFO lands',[1,2,3,4].map(own),'units',[1,2,3,4].map(uc));
 ok(cells.filter(c=>c.owner>=1&&c.owner<=4).length>16,'kingdoms hold land');
+ok([1,2,3,4].reduce((a,k)=>a+((G().cards.disc[k]||[]).length),0)>0,'bots played or discarded cards ('+[1,2,3,4].map(k=>(G().cards.disc[k]||[]).length)+')');
 const mem=B.mem();ok(Object.keys(mem).every(k=>mem[k].fail<=6),'no bot kept failing');
 }catch(e){fails++;console.log('ERR',e.stack)}
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)},300);

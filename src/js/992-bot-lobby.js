@@ -91,6 +91,8 @@
         w.dk.disabled = true;
         w.dk.value = "none";
         w.rd.disabled = true;
+        w.vb.disabled = true;
+        w.dd.textContent = "Bots get a random deck when the game starts.";
         w.rd.textContent = "\u{1F916} Bot · " + BOTLV[c.bot];
         var t = w.who.lastChild;
         if (t) t.textContent = "Bot (" + BOTLV[c.bot] + ")";

@@ -514,7 +514,7 @@ var HOWTO = [
   ],
   [
     "Playing with others",
-    "<p class='hwlead'>Play on one screen, host a room, or join a friend's.</p><ul><li><b>Play on this screen</b>: everyone shares one device. Switch kingdoms with the selector at the top right.</li><li><b>Host a game</b>: opens an online room. Share the code or invite link.</li><li><b>Testing sandbox</b>: a practice island with unlimited gold and every card.</li><li><b>Bots</b>: the host can set any open seat to a Bot (Easy, Normal or Hard) in the lobby. Bots play by themselves with No deck.</li><li>In the lobby, each player names a kingdom and picks a colour and an Event deck. The host picks the map and can change the rules under <b>Game mode → Rules &amp; setup</b>.</li><li><b>Alliances</b>: offer one from <b>Other players</b> in the Game tab for 10g (refunded if declined). Both sides must agree. Allies pass through and share spaces, fight together and see each other's hidden units. You can break an alliance at any time, or betray an ally by attacking their space. If every kingdom in the game is allied with every other kingdom, the game ends in a mutual victory.</li><li><b>Messages</b>: online, the Players tab lets you message any kingdom privately.</li><li><b>Concede</b> leaves the game. <b>Vote to end</b> asks everyone to end the game early. Whoever has the most points wins.</li></ul>",
+    "<p class='hwlead'>Play on one screen, host a room, or join a friend's.</p><ul><li><b>Play on this screen</b>: everyone shares one device. Switch kingdoms with the selector at the top right.</li><li><b>Host a game</b>: opens an online room. Share the code or invite link.</li><li><b>Testing sandbox</b>: a practice island with unlimited gold and every card.</li><li><b>Bots</b>: the host can set any open seat to a Bot (Easy, Normal or Hard) in the lobby. Bots play by themselves with a random deck and a short list of simple Event cards.</li><li>In the lobby, each player names a kingdom and picks a colour and an Event deck. The host picks the map and can change the rules under <b>Game mode → Rules &amp; setup</b>.</li><li><b>Alliances</b>: offer one from <b>Other players</b> in the Game tab for 10g (refunded if declined). Both sides must agree. Allies pass through and share spaces, fight together and see each other's hidden units. You can break an alliance at any time, or betray an ally by attacking their space. If every kingdom in the game is allied with every other kingdom, the game ends in a mutual victory.</li><li><b>Messages</b>: online, the Players tab lets you message any kingdom privately.</li><li><b>Concede</b> leaves the game. <b>Vote to end</b> asks everyone to end the game early. Whoever has the most points wins.</li></ul>",
     "🤝",
   ],
   [
@@ -526,7 +526,7 @@ var HOWTO = [
 var GTERMS = [
   [
     "Bot",
-    "A kingdom played by the computer. The host adds one to an open seat in the lobby and picks Easy, Normal or Hard. A bot recruits, moves and fights with No deck, uses only what its kingdom can see and turns down alliance offers.",
+    "A kingdom played by the computer. The host adds one to an open seat in the lobby and picks Easy, Normal or Hard. A bot gets a random deck, recruits, moves and fights, plays a short list of simple Event cards, uses only what its kingdom can see and turns down alliance offers.",
   ],
   [
     "Milestone effects",

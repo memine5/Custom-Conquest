@@ -148,6 +148,7 @@
     "js/990-bot-eval.js",
     "js/991-bot-brain.js",
     "js/992-bot-lobby.js",
+    "js/993-bot-cards.js",
    "js/999-boot.js"
   ]
  },

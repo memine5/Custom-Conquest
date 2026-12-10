@@ -59,6 +59,7 @@ function botBad(it) {
 /* does this bot have anything to do right now? (the gate below keeps a phase open while it does) */
 function botCanAct(k) {
   var ph = PH[G.ph];
+  if (botCard(k, BOTMEM[k] && BOTMEM[k].key === botKey() ? BOTMEM[k] : null)) return true;
   if (ph === "Setup" || ph === "Recruit") return botBuyOK(k);
   if (ph === "Move" && G.ms !== "prep")
     return G.units.some(function (u) {
@@ -122,8 +123,11 @@ function botTick() {
       return;
     }
     if (err) {
-      m.fail++;
-      m.bad[botBad(it)] = 1;
+      if (it.a === "playfx" || it.a === "discard") m.bad[botCardBad(k, it)] = 1;
+      else {
+        m.fail++;
+        m.bad[botBad(it)] = 1;
+      }
     } else {
       m.n++;
       did = true;
@@ -204,6 +208,9 @@ function botAdvance() {
   startLobby = function () {
     var L = NET.lobby,
       cfg = L && L.cfg;
+    if (cfg && NET.role !== "guest")
+      for (var q = 1; q <= MAXP; q++)
+        if (cfg[q] && cfg[q].bot && !cfg[q].off) cfg[q].dk = BOTDECKS[Math.floor(botRand() * BOTDECKS.length)];
     sl0.apply(this, arguments);
     if (cfg && !NET.lobby && G) {
       var b = {};
@@ -239,6 +246,12 @@ window.RealmBot = {
     BOTDBG = !!v;
   },
   busy: botBusy,
+  get cards() {
+    return BOTCARDS;
+  },
+  get decks() {
+    return BOTDECKS;
+  },
   brain: function (k) {
     var m = BOTMEM[k] || (BOTMEM[k] = botFresh(k, botKey())),
       me = acting;

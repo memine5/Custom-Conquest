@@ -178,8 +178,9 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `986-perf.js` | 5 |  |  |
 | `987-lock-sounds.js` | 163 | A lock-in sound for every deck (request CL) |  |
 | `988-milestones.js` | 139 |  | room, render, nextPhase |
-| `989-bot-core.js` | 259 | Bots (Request CU): computer-controlled kingdoms, run by the host | localOK, nextPhase, startLobby, seatOpenFor |
+| `989-bot-core.js` | 272 | Bots (Request CU): computer-controlled kingdoms, run by the host | localOK, nextPhase, startLobby, seatOpenFor |
 | `990-bot-eval.js` | 121 | Bots: strength and value maths (Request CU) |  |
-| `991-bot-brain.js` | 160 | Bots: what each level does in each phase (Request CU) |  |
-| `992-bot-lobby.js` | 92 | Bots in the lobby (Request CU): each seat the host controls can be a person or a bot | setCfg, offSeat, buildLobbyDom, renderLobby |
+| `991-bot-brain.js` | 162 | Bots: what each level does in each phase (Request CU) |  |
+| `992-bot-lobby.js` | 102 | Bots in the lobby (Request CU): each seat the host controls can be a person or a bot | setCfg, offSeat, buildLobbyDom, renderLobby |
+| `993-bot-cards.js` | 77 | Bots play Event cards (Request CV) |  |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

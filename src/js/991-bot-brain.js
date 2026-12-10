@@ -2,7 +2,9 @@
    Version 1: units only (recruit, move, fight). Combat rounds run on their own; hit picks are made automatically. */
 var BOTATK = { easy: 2, normal: 1.3, hard: 1.15 };
 function botBrain(k, m) {
-  var ph = PH[G.ph];
+  var ph = PH[G.ph],
+    cd = botCard(k, m);
+  if (cd) return cd;
   if (ph === "Setup" || ph === "Recruit") return botBuy(k, m);
   if (ph === "Move" && G.ms !== "prep") return botMove(k, m);
   return null;
