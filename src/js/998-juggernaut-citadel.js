@@ -2,7 +2,7 @@
    Juggernaut: u.jm = 'ram' (default) | 'art'. Switch once per turn in the Draw phase (intent `jmode`).
      Ram: enemy Walls, Shields, Fortifications and castles in the space it attacks are destroyed at the start of combat; can only be hit on 7+.
      Artillery: move 0; joins battles up to 2 spaces away (the remote join in 150) and cannot be hit while it is away.
-   Citadel: bought on a castle space it replaces that castle. When bought it raises Walls (10 HP) around its adjacent spaces (sea too) and a
+   Citadel: bought on a castle space it replaces that castle. When bought it raises Walls (10 HP) in a ring around the spaces next to it (sea too) and a
    Shield (15 HP) over its own space (they never regenerate), its Fortress reaches adjacent spaces, and it gives +10g income. */
 function jugMode(u) {
   return u && u.def === "juggernaut" ? (u.jm === "art" ? "art" : "ram") : "";
@@ -114,15 +114,25 @@ function jugRam(b) {
       k = c.owner;
     f.iwall = f.iwall || [];
     f.dome = f.dome || [];
-    cells[c.at].nb.forEach(function (n) {
-      if (cells[n].dungeon || !slWallOK(k, n)) return;
+    /* the ring: the Citadel's space and the spaces next to it (land and sea); each ring space gets a Wall along its borders with the outside */
+    var ring = [c.at].concat(
+      cells[c.at].nb.filter(function (n) {
+        return !cells[n].dungeon;
+      }),
+    );
+    ring.forEach(function (n) {
+      if (n === c.at) return;
+      var ns = cells[n].nb.filter(function (w) {
+        return !cells[w].dungeon && ring.indexOf(w) < 0;
+      });
+      if (!ns.length) return;
       if (
         f.iwall.some(function (x) {
           return x.o === k && x.a === n;
         })
       )
         return;
-      f.iwall.push({ id: G.nid++, a: n, ns: slWallNs(k, n), hp: 10, o: k, cit: c.id });
+      f.iwall.push({ id: G.nid++, a: n, ns: ns, hp: 10, o: k, cit: c.id });
     });
     if (
       !f.dome.some(function (x) {
@@ -173,7 +183,7 @@ function jugRam(b) {
     try {
       var bar = document.getElementById("jbar"),
         js =
-          UI && UI.screen === "game" && G
+          UI && UI.screen === "game" && G && PH[G.ph] === "Draw"
             ? juggernauts().filter(function (x) {
                 return ctl(x.owner);
               })
@@ -213,6 +223,27 @@ function jugRam(b) {
         });
         bar.appendChild(b);
       });
+    } catch (e) {}
+    return r;
+  };
+})();
+/* the Draw phase is not skipped while a Juggernaut can still switch mode */
+(function () {
+  var pi = phaseIdle;
+  phaseIdle = function () {
+    var r = pi.apply(this, arguments);
+    try {
+      if (
+        r &&
+        G &&
+        PH[G.ph] === "Draw" &&
+        actSeats().some(function (k) {
+          return juggernauts(k).some(function (u) {
+            return u.jsw !== G.turn;
+          });
+        })
+      )
+        return false;
     } catch (e) {}
     return r;
   };

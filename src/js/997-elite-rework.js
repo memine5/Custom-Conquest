@@ -197,7 +197,7 @@ window.RealmElite = {
       if (o2) o2.remove();
       var k = acting,
         bx = document.getElementById("buy");
-      if (!G || !bx || G.ph === 0 || !G.elites || !(G.art && G.art[k] > 0)) return r;
+      if (!G || !bx || !G.elites || !(G.art && G.art[k] > 0)) return r;
       var can = PH[G.ph] === "Recruit" || PH[G.ph] === "Setup",
         row = mk("div", null, "pick"),
         ttl = mk("div", "★ Elites", "buildhd");

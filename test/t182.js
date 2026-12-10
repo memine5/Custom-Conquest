@@ -17,7 +17,7 @@ ok(ci&&ci.hp===7&&ci.at===A,'Citadel stands on the capital with 7 HP');
 ok(!G().units.some(u=>u.def==='castle'&&u.owner===1&&u.at===A),'it replaced the castle');
 const fx=G().fx||{};
 const adjLand=C[ci.at].nb.filter(n=>!C[n].sea&&!C[n].dungeon);
-ok((fx.iwall||[]).filter(x=>x.o===1&&x.cit===ci.id).length>=1,'Walls raised on buying around the adjacent land spaces ('+((fx.iwall||[]).length)+')');
+ok((fx.iwall||[]).filter(x=>x.o===1&&x.cit===ci.id&&!C[x.a].sea).length>=1,'Walls on land spaces of the ring; '+'Walls raised on buying around the adjacent land spaces ('+((fx.iwall||[]).length)+')');
 const seaN=C[ci.at].nb.filter(n=>C[n].sea&&!C[n].dungeon);
 if(seaN.length)ok((fx.iwall||[]).some(x=>x.cit===ci.id&&seaN.indexOf(x.a)>=0),'Walls also on sea spaces next to it');
 G().sandbox=true;D.perform({a:'sbspawn',def:'foot',o:2,n:1,at:A+0,as:2});G().sandbox=false;

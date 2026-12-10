@@ -496,3 +496,6 @@ body.spec #endvotebtn{display:none!important}
 #eliterow button{border-color:color-mix(in srgb,var(--me) 50%,#2a2216);background:linear-gradient(90deg,color-mix(in srgb,var(--me) 26%,#17130b),color-mix(in srgb,var(--me) 8%,#100d07));box-shadow:inset 3px 0 0 var(--me)}
 #eliterow button:not(.dis):hover{border-color:var(--me);box-shadow:inset 3px 0 0 var(--me),0 0 14px color-mix(in srgb,var(--me) 30%,transparent)}
 #eliterow button.dis{opacity:.5;filter:grayscale(.6);cursor:not-allowed}
+#jbar{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:60;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:#1b1610;border:1px solid #c9a24a;border-radius:10px;padding:8px 10px;box-shadow:0 6px 24px #000a}
+#jbar button{background:#2a2217;color:#f3e9d0;border:1px solid #c9a24a;border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit}
+#jbar button:hover{background:#3a2f1e}

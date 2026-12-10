@@ -4329,7 +4329,7 @@ function renderBuy() {
       (window.matchMedia && window.matchMedia("(hover:hover)").matches ? " Hover a unit to see what it does." : "");
   roster()
     .filter(function (d) {
-      return d.cost > 0 && !d.elite;
+      return d.cost > 0 && !d.elite && d.id !== "castle";
     })
     .forEach(function (d) {
       var b = document.createElement("button");

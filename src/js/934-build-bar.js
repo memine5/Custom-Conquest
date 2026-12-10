@@ -16,6 +16,10 @@ var BLDKEYS = ["fort", "wall", "dome", "cause"];
 function bldOn(k) {
   return !!(G && G.fx && G.fx.build && G.fx.build[k] && PH[G.ph] === "Recruit");
 }
+/* walls, shields and pontoons are only shown to a Stone player (or in the sandbox) */
+function bldStone(k) {
+  return !!(G.sandbox || (G.intro && G.intro.dk && G.intro.dk[k] === "stone") || (G.fx && G.fx.build && G.fx.build[k]));
+}
 function bldCost(k) {
   if (G.sandbox) return 0;
   var q = G.fx && G.fx.qfree && G.fx.qfree[k];
@@ -231,13 +235,37 @@ SEALIDS.lasting.push("stone-master-builder");
       if (olt) olt.remove();
       var k = acting,
         buy = document.getElementById("buy");
-      if (!G || !buy || G.ph === 0) return r;
+      if (!G || !buy) return r;
       var has = !!(G.fx && G.fx.build && G.fx.build[k]),
         rec = PH[G.ph] === "Recruit",
         cost = bldCost(k),
         row = mk("div", null, "pick");
       row.id = "buildrow";
+      var cd = roster().filter(function (d) {
+        return d.id === "castle";
+      })[0];
+      if (cd) {
+        var can = rec || PH[G.ph] === "Setup",
+          cp = priceFor(cd, k),
+          cb = mk("button", (cd.icon || "🏰") + " " + cd.name + " · ❤" + cd.hp + " · " + cp + "g"),
+          coff = !can || G.gold[k] < cp;
+        cb.type = "button";
+        cb.setAttribute("aria-disabled", String(coff));
+        if (coff) cb.className = "dis";
+        cb.addEventListener("click", function () {
+          hideTip();
+          if (coff) {
+            bmsg = can ? F[k].name + " can’t afford a " + cd.name + "." : "";
+            render();
+            return;
+          }
+          buy(cd.id);
+        });
+        tipOn(cb, cd);
+        row.appendChild(cb);
+      }
       BLDKEYS.forEach(function (t) {
+        if (t !== "fort" && !bldStone(k)) return;
         var T = BLDT[t],
           b = mk("button", T.i + " " + T.n + " · " + (cost ? cost + "g" : "free")),
           why = !has ? "Play Master Builder to build." : !rec ? "You can build only in the Recruit phase." : G.gold[k] < cost ? F[k].name + " can’t afford a " + T.n + "." : "";
