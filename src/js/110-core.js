@@ -3097,6 +3097,10 @@ function dungeons(only) {
         } else tcard = "empty";
       }
     }
+    var msc = "";
+    try {
+      msc = mlDungeonCard(k);
+    } catch (e) {}
     if (tHas(k, "dcap")) {
       (G.dcap = G.dcap || {})[n] = k;
     } else if (G.dcap) delete G.dcap[n];
@@ -3114,7 +3118,7 @@ function dungeons(only) {
             ? tcard && tcard !== "full" && tcard !== "empty"
               ? "\ud83c\udccf " + tcard
               : "No Treasure"
-            : "+" + gold + "g") + (art ? "  \u2728+" + art + " artifact" + (art === 1 ? "" : "s") : ""),
+            : "+" + gold + "g") + (msc ? "  \ud83c\udccf +card" : "") + (art ? "  \u2728+" + art + " artifact" + (art === 1 ? "" : "s") : ""),
       });
     } catch (e) {}
     exitHeroes();
@@ -3137,6 +3141,7 @@ function dungeons(only) {
               : "gains the Treasure " + tcard
           : "+" + gold + " gold") +
         (art ? ", +" + art + (art === 1 ? " artifact" : " artifacts") : "") +
+        (msc ? ", and draws " + msc : "") +
         (trapped
           ? ". Its heroes have nowhere to go, so its " + (tok + 2) + " guardians return once they leave."
           : ". It now holds " + (tok + 2) + " guardians."),
@@ -3157,6 +3162,7 @@ function dungeonText0(n) {
   return (
     " Only heroes can enter, and a dungeon can\u2019t be captured." +
     (G && G.dtreas ? " Clearing it gives a Treasure card." : "") +
+    (G && G.milestone && G.turn <= 10 ? " Clearing it also draws a card." : "") +
     " Cleared " +
     tok +
     (tok === 1 ? " time" : " times") +

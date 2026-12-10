@@ -21,6 +21,7 @@ var CHANGELOG = [
         "cards",
         ["Card popups now share one row at the top middle of the map: a new card joins and the older ones slide aside, up to four at once. Draw and discard pictures follow a card that slides."],
       ],
+      ["rules", ["New lobby modifier, Milestone effects: on turns 1-10 clearing a dungeon also draws an Event card (a Treasure card if the Event hand is full), and from turn 15 wind tunnels link all capitals and give +1 move along them, and the buy limit per castle is removed."]],
       ["rules", ["If every kingdom in the game is allied with every other kingdom, the game ends at once in a mutual victory."]],
       ["map", ["Space decorations: Salt has watching eyes and tentacles like the ones in its card effects, Smoke has smoking incense and daggers half buried in the ground, and Fate has small static glitches and dice showing a random number."]],
       ["fixes", ["The map no longer flashes behind the main menu when the site first opens."]],

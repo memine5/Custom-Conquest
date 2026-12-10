@@ -275,7 +275,9 @@ function trenchStop(c, seat) {
 }
 function stRoadEdges(k) {
   var f = G && G.fx;
-  return (f && f.roads && f.roads[k]) || [];
+  var own = (f && f.roads && f.roads[k]) || [],
+    wt = typeof mlTunnelEdges === "function" ? mlTunnelEdges() : [];
+  return wt.length ? own.concat(wt) : own;
 }
 /* sea spaces that some kingdom's road runs over (bridges) */
 function stBridgeCells() {

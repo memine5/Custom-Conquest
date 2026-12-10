@@ -415,6 +415,7 @@ function startLobby() {
   for (var k3 = 1; k3 <= MAXP; k3++) if (!(L.set && L.set.nocards) && !G.off[k3]) doDeck(k3, L.cfg[k3].dk || "none");
   G.elites = !L.set || L.set.elites !== false;
   G.dtreas = !!(L.set && L.set.dtreas);
+  G.milestone = !!(L.set && L.set.milestone);
   G.xcombat = !!(L.set && L.set.xcombat);
   if (G.elites && L.set && L.set.art > 0) {
     G.art = G.art || seatArr(0);
@@ -523,6 +524,14 @@ var HOWTO = [
   ],
 ];
 var GTERMS = [
+  [
+    "Milestone effects",
+    "A lobby modifier. Turns 1-10: clearing a dungeon also draws an Event card, or a Treasure card if the Event hand is full. From turn 15: Wind tunnels open and the buy limit per castle is removed.",
+  ],
+  [
+    "Wind tunnels",
+    "Paths that link all capitals once Milestone effects reach turn 15. Every kingdom's units get +1 move while moving along them. They are not sea bridges, so units still can\u2019t stop on sea spaces.",
+  ],
   [
     "Frozen",
     "A status that stops a unit from moving this turn. Brambles, Ember Trap, Sunken Spire and Gaze of the Deep Freeze units. It ends when the turn ends.",

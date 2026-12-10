@@ -4240,6 +4240,12 @@ var LSET = [
     def: false,
   },
   {
+    k: "milestone",
+    t: "Milestone effects",
+    d: "Special rules at set turns. Turns 1-10: clearing a dungeon also draws the kingdom an Event card, or a Treasure card if its Event hand is full. From turn 15: wind tunnels link all capitals and give +1 move along them, and the buy limit per castle is removed.",
+    def: false,
+  },
+  {
     k: "autoskip",
     t: "Skip idle phases",
     d: "A phase ends by itself when no kingdom has anything to do in it: no Event cards for that phase, no battles, no units that can move, or no gold to spend.",
