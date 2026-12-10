@@ -186,10 +186,6 @@ function slWalls() {
 function slDomes() {
   return (G && G.fx && G.fx.dome) || [];
 }
-function slRegionName(n) {
-  return spRegName(spRegionOf(n));
-}
-
 /* ---------- Whispering Blizzard: extra move cost when entering or leaving the region ---------- */
 function blzCost(c, w) {
   var b = G && G.fx && G.fx.blz;

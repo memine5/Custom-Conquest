@@ -2956,27 +2956,6 @@ function ilResFx() {
   };
 })();
 /* stylised event deck picker in the lobby */
-function dkLight(h) {
-  if (!/^#[0-9a-f]{6}$/i.test(h)) return h;
-  var n = parseInt(h.slice(1), 16),
-    r = n >> 16,
-    g = (n >> 8) & 255,
-    b = n & 255,
-    l = (0.3 * r + 0.59 * g + 0.11 * b) / 255;
-  if (l >= 0.2) return h;
-  var a = 0.5;
-  return (
-    "#" +
-    (
-      (1 << 24) |
-      (Math.round(r + (255 - r) * a) << 16) |
-      (Math.round(g + (255 - g) * a) << 8) |
-      Math.round(b + (255 - b) * a)
-    )
-      .toString(16)
-      .slice(1)
-  );
-}
 function dkText(h) {
   if (!/^#[0-9a-f]{6}$/i.test(h)) return h;
   var n = parseInt(h.slice(1), 16),

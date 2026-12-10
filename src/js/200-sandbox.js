@@ -3907,4 +3907,3 @@ function builtinLib() {
   return L;
 }
 BUILTIN_LIB = builtinLib();
-var HANDMAX = 4;

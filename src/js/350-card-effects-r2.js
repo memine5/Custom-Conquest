@@ -92,33 +92,6 @@ var CFGLK = [
   { transform: "translate(-4px,-2px) skewX(2deg)", filter: "drop-shadow(-4px 0 0 rgba(0,255,255,.75))", offset: 0.8 },
   { transform: "none", filter: "none" },
 ];
-var CFEDGE = [
-  { boxShadow: "0 12px 40px rgba(0,0,0,.65)", borderColor: "#ffffff" },
-  {
-    boxShadow: "6px 0 0 rgba(255,0,200,.85),-6px 0 0 rgba(0,255,255,.85),0 12px 40px rgba(0,0,0,.65)",
-    borderColor: "#ff7a1a",
-    offset: 0.12,
-  },
-  {
-    boxShadow: "-7px 2px 0 rgba(255,0,200,.85),7px -2px 0 rgba(0,255,255,.85),0 12px 40px rgba(0,0,0,.65)",
-    borderColor: "#00ffff",
-    offset: 0.26,
-  },
-  { boxShadow: "0 0 18px rgba(0,255,255,.75),0 12px 40px rgba(0,0,0,.65)", borderColor: "#ffffff", offset: 0.4 },
-  {
-    boxShadow: "9px 0 0 rgba(255,0,200,.85),-3px 0 0 rgba(0,255,255,.85),0 12px 40px rgba(0,0,0,.65)",
-    borderColor: "#ff7a1a",
-    offset: 0.54,
-  },
-  { boxShadow: "0 12px 40px rgba(0,0,0,.65)", offset: 0.66 },
-  {
-    boxShadow: "-5px 0 0 rgba(0,255,255,.85),5px 0 0 rgba(255,0,200,.85),0 12px 40px rgba(0,0,0,.65)",
-    borderColor: "#00ffff",
-    offset: 0.8,
-  },
-  { boxShadow: "0 12px 40px rgba(0,0,0,.65)" },
-];
-
 function stepK(a) {
   return a.map(function (k) {
     var o = { easing: "steps(1,end)" };
@@ -151,37 +124,6 @@ function glitchMap() {
     m.classList.remove("glitch");
     ov.remove();
   }, 750);
-}
-function rewGlitch(at, k) {
-  if (CUTIN || !tokG) return;
-  [1050, 1500, 1950, 2400, 2850, 3300].forEach(function (t, j) {
-    setTimeout(function () {
-      if (!tokG) return;
-      Array.prototype.forEach.call(tokG.querySelectorAll('[data-tok^="' + at + "|" + k + '|"]'), function (e) {
-        e.animate(
-          stepK([
-            { transform: "translate(0,0)", opacity: 1, filter: "none" },
-            {
-              transform: "translate(-2px,1px)",
-              opacity: 0.35,
-              filter: "drop-shadow(2px 0 0 rgba(255,0,200,.9)) drop-shadow(-2px 0 0 rgba(0,255,255,.9))",
-              offset: 0.2,
-            },
-            { transform: "translate(3px,-1px)", opacity: 1, offset: 0.4 },
-            { transform: "translate(0,0)", opacity: 0.15, offset: 0.55 },
-            {
-              transform: "translate(-1px,0)",
-              opacity: 1,
-              filter: "drop-shadow(-2px 0 0 rgba(255,0,200,.9))",
-              offset: 0.7,
-            },
-            { transform: "translate(0,0)", opacity: 1, filter: "none" },
-          ]),
-          { duration: j < 2 ? 420 : 300, easing: "linear" },
-        );
-      });
-    }, t);
-  });
 }
 function flickerTokens(at, k) {
   if (CUTIN) return;

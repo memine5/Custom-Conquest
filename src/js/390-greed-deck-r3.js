@@ -74,66 +74,6 @@ function chestFlight(L, a, b, dl) {
     c.remove();
   }, dl + 1600);
 }
-function deedFx(L, a, b, ka, kb, dl) {
-  var mx = (a[0] + b[0]) / 2,
-    my = (a[1] + b[1]) / 2 - 26,
-    g = el("g", {}, L);
-  el(
-    "rect",
-    { x: mx - 22, y: my - 16, width: 44, height: 32, rx: 1.5, fill: "#efdcae", stroke: "#a88b55", "stroke-width": 0.8 },
-    g,
-  );
-  var t = el(
-    "text",
-    { x: mx, y: my - 9, "text-anchor": "middle", style: "font:700 5px Georgia,serif;fill:#5b3a12" },
-    g,
-  );
-  t.textContent = "Deed of Exchange";
-  el("line", { x1: mx - 18, y1: my - 4, x2: mx + 18, y2: my - 4, stroke: "rgba(90,60,20,.3)", "stroke-width": 0.6 }, g);
-  [
-    [ka, my + 3, 300],
-    [kb, my + 10, 1000],
-  ].forEach(function (q) {
-    if (!F[q[0]]) return;
-    var d = "M" + (mx - 16) + " " + q[1] + " ";
-    for (var j = 0; j < 5; j++) d += "q 2 " + (j % 2 ? -4 : 3.5) + " 4 " + (j % 2 ? -0.6 : 0.6) + " ";
-    var p = el("path", { d: d, fill: "none", stroke: F[q[0]].c, "stroke-width": 1, "stroke-linecap": "round" }, g),
-      Lg = p.getTotalLength ? p.getTotalLength() : 40;
-    p.setAttribute("stroke-dasharray", Lg);
-    p.animate &&
-      p.animate([{ strokeDashoffset: Lg }, { strokeDashoffset: 0 }], { duration: 600, delay: dl + q[2], fill: "both" });
-  });
-  var sl = el("circle", { cx: mx + 15, cy: my + 9, r: 4, fill: "#c0392b", stroke: "#7b241c", "stroke-width": 0.7 }, g);
-  sl.style.transformBox = "fill-box";
-  sl.style.transformOrigin = "center";
-  sl.animate &&
-    sl.animate(
-      [
-        { transform: "scale(2.2)", opacity: 0 },
-        { transform: "scale(2.2)", opacity: 0, offset: 0.6 },
-        { transform: "scale(1)", opacity: 1, offset: 0.7 },
-        { transform: "scale(1)", opacity: 1 },
-      ],
-      { duration: 2600, delay: dl, fill: "both" },
-    );
-  g.style.transformBox = "fill-box";
-  g.style.transformOrigin = "center";
-  g.animate &&
-    g.animate(
-      [
-        { transform: "translateY(10px) rotate(6deg) scale(.4)", opacity: 0 },
-        { transform: "rotate(-2deg) scale(1)", opacity: 1, offset: 0.1 },
-        { transform: "rotate(-2deg)", opacity: 1, offset: 0.85 },
-        { transform: "rotate(-2deg)", opacity: 0 },
-      ],
-      { duration: 3600, delay: dl, fill: "both" },
-    );
-  setTimeout(function () {
-    g.remove();
-  }, dl + 3700);
-  shakeAbove(L, a[0], a[1], dl + 1700);
-  shakeAbove(L, b[0], b[1], dl + 1850);
-}
 var GSTEAL = { "greed-plunder": 1, "greed-trade-embargo": 1, "greed-tribute": 1, "greed-embezzlement": 1 };
 function greedSpecial2(fx) {
   var L = pfxTop();

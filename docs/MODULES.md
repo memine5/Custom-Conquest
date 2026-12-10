@@ -17,11 +17,11 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
 | `190-starting-army.js` | 224 | Starting army |  |
-| `200-sandbox.js` | 3910 | Testing sandbox | render |
+| `200-sandbox.js` | 3909 | Testing sandbox | render |
 | `210-treasure-deck.js` | 544 | Treasure deck |  |
 | `220-blood-deck.js` | 450 | Blood deck effects |  |
 | `230-greed-deck.js` | 612 | Greed deck effects |  |
-| `240-momentum-deck.js` | 558 | Momentum deck effects |  |
+| `240-momentum-deck.js` | 543 | Momentum deck effects |  |
 | `250-nature-deck-traps.js` | 627 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 481 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 292 | Premonition window |  |
@@ -32,11 +32,11 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `320-opening-overview.js` | 206 | Opening overview: kingdoms, decks and rules |  |
 | `330-battle-summary-retreat.js` | 196 | Battle summary card and retreat popup |  |
 | `340-flavour-quotes.js` | 641 | Flavour: card quotes, wording fixes, deck effects |  |
-| `350-card-effects-r2.js` | 503 | Card-specific effects (round 2) |  |
+| `350-card-effects-r2.js` | 445 | Card-specific effects (round 2) |  |
 | `360-codex-previews.js` | 617 | Codex: animated previews of cards with unique animations |  |
 | `370-blood-deck-r3.js` | 681 | Blood deck effects (round 3) |  |
 | `380-greed-deck-r2.js` | 467 | Greed deck effects (round 2) |  |
-| `390-greed-deck-r3.js` | 228 | Greed deck effects (round 3) |  |
+| `390-greed-deck-r3.js` | 168 | Greed deck effects (round 3) |  |
 | `410-castle-capture-b.js` | 189 | Castle capture animation |  |
 | `420-nature-misc-r3.js` | 737 | Nature & misc effects (round 3) |  |
 | `430-momentum-fate-plague-fx.js` | 569 | momentum / fate / plague card effects |  |
@@ -44,16 +44,16 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `450-previews-mfp.js` | 675 | previews: momentum / fate / plague |  |
 | `460-map-anims-draw-style.js` | 503 | card-draw style map animations: change of plans, reroll, mounting dread |  |
 | `470-hover-effects.js` | 196 | hover: show temporary effects on units and kingdoms |  |
-| `480-card-cut-in-camera.js` | 1199 | card "cut-in" camera: split-screen close-ups of the affected spaces | pfxTop, polLayer |
+| `480-card-cut-in-camera.js` | 1201 | card "cut-in" camera: split-screen close-ups of the affected spaces | pfxTop, polLayer |
 | `490-discard-anims.js` | 1418 | discard animations (per deck) | renderHandBar |
 | `500-draw-anims.js` | 953 | Per-deck draw animations |  |
 | `510-stars-deck.js` | 3232 | Stars deck (celestial magic: utility and ranged attacks) | loadLib, fxOpts2, doPlayFx, doPlay, hmax, counterNeeded, doCounter, adj, shownTo, kw, TRAPT_NAME, trapIcon |
-| `520-stone-deck.js` | 2923 | Stone deck (construction, defences and stone) | loadLib, revertTransforms, maxHp, secretCard, annCard, kw, reachCore, doMove, doPlayFx, fxOpts2, render |
+| `520-stone-deck.js` | 2892 | Stone deck (construction, defences and stone) | loadLib, revertTransforms, maxHp, secretCard, annCard, kw, reachCore, doMove, doPlayFx, fxOpts2, render |
 | `530-blood-pentagrams.js` | 141 | Blood pentagrams: a blood-red summoning circle with a pentagram is drawn under every Blood effect (map + codex previews) | mapFx |
 | `540-forge-deck.js` | 2134 | Forge deck (smithing, equipment, treasure and dungeons) | loadLib, purge, drawFor, nextPhase, maxHp, kw, mvOf, cardMod, incomeBase, isUK, fxOpts, doPlayFx, fxOpts2, hidU, renderFx |
-| `550-illusion-deck.js` | 3647 | Illusion deck (stage magic: phantoms, disguises and mind games) | loadLib, secretCard, annCard, isUK, dealHit0, dealHit, fightRound0, fightRound, applyHits, sacUnits, kw, mvOf, rollSet, revertTransforms, foSweep, def, drawTokens, perform, snapshot, doBuy, fxOpts2, specOf, fxOpts, doPlayFx, applyIntent0, render, showDeckCards, renderLobby, showScreen |
+| `550-illusion-deck.js` | 3626 | Illusion deck (stage magic: phantoms, disguises and mind games) | loadLib, secretCard, annCard, isUK, dealHit0, dealHit, fightRound0, fightRound, applyHits, sacUnits, kw, mvOf, rollSet, revertTransforms, foSweep, def, drawTokens, perform, snapshot, doBuy, fxOpts2, specOf, fxOpts, doPlayFx, applyIntent0, render, showDeckCards, renderLobby, showScreen |
 | `560-map-art.js` | 532 | map art: terrain detail, coast rings, waves, paper texture, compass, frame | renderLobby, render |
-| `570-capital-art-v2.js` | 3177 | capital city art v2 (shared with the evolution preview page) | drawTokens, render, commit |
+| `570-capital-art-v2.js` | 3104 | capital city art v2 (shared with the evolution preview page) | drawTokens, render, commit |
 | `580-pings.js` | 105 | pings: double-click the map to drop a marker everyone sees |  |
 | `590-hand-bar-lock.js` | 206 | hand bar: lock to the tallest card in your deck | renderHandBar, drawCardAnim, hbSmooth |
 | `600-dungeon-cooldown.js` | 109 | dungeon cooldown + guardian counts | snapshot, render |
@@ -66,7 +66,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `670-run-amok.js` | 278 | Run amok: chosen destination, battle starts at once | commit, applyIntent, select, tokClick, render |
 | `680-step-moves-traps.js` | 186 | moves step through every space: traps, storm surge and stops on the route trigger in order | doMove |
 | `690-trap-wait-tokens.js` | 44 | trap effects wait for moving tokens to arrive | watchBattles |
-| `700-combat-prep-strike.js` | 478 | Combat split into Plan and Strike (internally G.cs | applyIntent, render, nextPhase, commit, phaseIdle, nextLabel |
+| `700-combat-prep-strike.js` | 475 | Combat split into Plan and Strike (internally G.cs | applyIntent, render, nextPhase, commit, phaseIdle, nextLabel |
 | `710-path-preview.js` | 242 | movement path preview while dragging, and a fading trail for every move | dragMove, dragEnd, startGlides |
 | `720-masters-order.js` | 121 | Master's Order: pick 1 of the top 5 Treasures | applyIntent, snapshot, pickBar |
 | `730-online-popups.js` | 130 | online popups: "choose your kingdom" for players joining a running game, and the "a player lost connection, waiting for them" notice |  |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 540 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 546 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 209 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -107,7 +107,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `915-deck-order.js` | 40 | Deck order in the deck lists: Stone, Smoke, Spark, Sleet, Nature sit side by side | loadLib |
 | `916-root-bridge.js` | 292 | Walkable sea (Root Bridge now, Frozen Sea later) | fxOpts2, fxWhyNot, calcReach, doMove, strandFix, drawTrapIcons |
 | `917-spark-anims.js` | 269 | Spark animations: Kindling (draw), Flash fire (discard), fire burst on the map, flame marks, fire wall |  |
-| `918-sleet-deck.js` | 1154 | Sleet deck (ice, drowned cities and things beneath the waves) | loadLib, doMove, dealHit0, applyHits, nextPhase, fxOpts2, fxWhyNot, drawTrapIcons, render |
+| `918-sleet-deck.js` | 1150 | Sleet deck (ice, drowned cities and things beneath the waves) | loadLib, doMove, dealHit0, applyHits, nextPhase, fxOpts2, fxWhyNot, drawTrapIcons, render |
 | `919-smoke-deck.js` | 875 | Smoke deck (smoke, shadows and blades from the dark) | loadLib, commit, fogged, hidU, snapshot, kw, rollSet, doMove, fxOpts2, fxWhyNot, startBattles, drawTrapIcons |
 | `920-smoke-anims.js` | 89 | Smoke animations: "Shade and form" (draw) and "Shredded by wind" (discard) |  |
 | `921-sleet-anims.js` | 114 | Salt animations: "Rising from the deep" (draw) and "Dragged under" (discard) |  |
@@ -118,13 +118,13 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `926-cam-popup.js` | 94 | Action cam: effects play on the map, and the cam gets its own copy; card popups wait until the cam has gone | pfxTop, polLayer, bzPlay, showCardPop, insetOpen, insetClose |
 | `927-conquer-move.js` | 144 | Conquer button: spread the selected units over every unowned or empty enemy space (sea only for ships and Flying units) they can reach |  |
 | `928-manned-guns.js` | 117 | Manned guns: a ship with 5+ Foot Soldiers aboard declares a land attack by moving onto the enemy land space. The ship stays at sea; the move only declares the fight (u.mg | reachCore, doMove, drawTrapIcons |
-| `929-fx-kit.js` | 1055 | Effect kit: one map effect per Spark / Sleet / Smoke card, and the smoke fill animation | drawTrapIcons |
+| `929-fx-kit.js` | 1052 | Effect kit: one map effect per Spark / Sleet / Smoke card, and the smoke fill animation | drawTrapIcons |
 | `930-deck-menu.js` | 150 | Lobby: the Event deck of a seat is picked from its own menu (looks like the Codex Decks tab, click one to select it) | lobbyTiles, buildLobbyDom, renderLobby |
 | `931-colour-menu.js` | 163 | Lobby: the colour of a seat is picked from its own menu; each colour shows its capital castle, town and space decorations | buildLobbyDom, renderLobby |
 | `932-dungeon-deed.js` | 29 |  | settle |
 | `933-spread-move.js` | 181 | Spread bar: pick spaces the selected units can reach, then deal the units out evenly between them | select, render, drawTrapIcons |
 | `934-build-bar.js` | 298 | Master Builder: the Build bar in the Recruit phase (Fortification, Wall, Shield, Pontoon) | applyIntent, phaseIdle, select, render, renderBuy |
-| `935-stone-build-fx.js` | 229 | Stone build effects: Fortification, Wall, Shield, Pontoon and Demolish (map effects; the drawing helpers are shared with the Codex previews) | stoneSpecial |
+| `935-stone-build-fx.js` | 228 | Stone build effects: Fortification, Wall, Shield, Pontoon and Demolish (map effects; the drawing helpers are shared with the Codex previews) | stoneSpecial |
 | `936-salt-cards.js` | 435 | Salt deck, new cards: Siren Song, Delirium, Drowned Dominion, Sea Monster (+ the Spreading Madness dice tier) | commit, fxOpts2, fxWhyNot, drawTrapIcons |
 | `937-abyssal-ascension.js` | 625 | Salt: Abyssal Ascension (a Herald that grows with its Worshippers, sea crossing, keyword picks) | drawPhase, nextPhase, phaseIdle, applyIntent, kw, reachCore, routeViaTry, walkSea, seaNoStop, wardedSpace, dealHit, startBattles, commit, rollSet, reinfOptions, pickBar, drawTokenKw, unitFxList |
 | `938-salt-fx.js` | 246 | Salt effects: bigger map effects for the six new cards, Herald evolution effects and the Faceless One's eye | drawTrapIcons |
@@ -145,7 +145,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `953-nature-polish.js` | 214 | Nature effects, reworked per size (request BU): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
 | `954-nature-sound.js` | 148 | Nature sounds (request BU): soft and leafy. Rustling leaves, creaking vines, soft earthy thumps, gentle wind and water, and short subtle creature noises (a quick buzz, a low growl, a twig snap) that are never louder than the other sounds. one(t, n, B): t |  |
 | `955-deck-sound.js` | 241 | Draw and discard sounds per deck (request BV) |  |
-| `956-stars-polish.js` | 111 | Stars effects, reworked per size (request BW) | starSpecial, pfxTop, fxPlays |
+| `956-stars-polish.js` | 110 | Stars effects, reworked per size (request BW) | starSpecial, pfxTop, fxPlays |
 | `957-stars-sound.js` | 132 | Stars sounds (request BW): bright and glassy. Twinkling chimes, airy shimmer, soft whooshes for shooting stars, a deep pulse for Black Hole and Supernova. one(t, n, B): t |  |
 | `958-forge-polish.js` | 86 | Forge effects, reworked per size (request BW) | forgeSpecial, pfxTop |
 | `959-forge-sound.js` | 112 | Forge sounds (request BW): heavy and industrial. Deep clangs, grinding gears, chain rattle, furnace roar. one(t, n, B): t |  |
@@ -173,6 +173,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `981-move-hooks.js` | 105 | Moves and units sounds (request CE): the hooks | render, perform, select |
 | `982-ui-sound.js` | 58 | Menus and UI sounds (request CF): recipes only, the hooks are in 983 |  |
 | `983-ui-hooks.js` | 81 | Menus and UI sounds (request CF): the hooks | render, renderLobby, perform |
-| `984-deck-complexity.js` | 71 | Deck complexity (request CG): every Event deck is tagged Simple, Moderate or Complex |  |
+| `984-deck-complexity.js` | 70 | Deck complexity (request CG): every Event deck is tagged Simple, Moderate or Complex |  |
 | `985-plan-run.js` | 145 | Run move plans when Go starts (request CH) | applyIntent, nextPhase, render |
+| `986-perf.js` | 5 |  |  |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

@@ -425,7 +425,9 @@ function updSideVar() {
   } catch (e) {}
 }
 addEventListener("resize", updSideVar);
-setInterval(updSideVar, 400);
+setInterval(function () {
+  if (!document.hidden) updSideVar();
+}, 400);
 
 function cxAmb() {
   var ds = document.querySelectorAll(".cxdeck");
@@ -644,14 +646,14 @@ function cxAmb() {
 }
 setInterval(function () {
   try {
-    cxAmb();
+    if (perfGame()) cxAmb();
   } catch (e) {}
 }, 900);
 
 var BTSEEN = null;
 setInterval(function () {
   try {
-    if (!G || !UI || UI.screen !== "game") return;
+    if (!perfGame()) return;
     var b = btCur(),
       key = b ? b.k + "|" + b.t : "";
     if (BTSEEN === null) {

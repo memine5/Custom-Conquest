@@ -312,9 +312,6 @@ function fxGhost(g, x, y, anim, dl, col) {
   var h = mfx(g, "path", { d: "M-8 8 L-8 -2 Q-8 -12 0 -12 Q8 -12 8 -2 L8 8 L4 5 L0 8 L-4 5 Z", fill: col || "rgba(220,210,245,.8)", opacity: 0, transform: "translate(" + x + " " + y + ")" });
   anim(h, [{ opacity: 0, transform: "translate(" + x + "px," + (y + 10) + "px) scale(.4)" }, { opacity: 0.9, transform: "translate(" + x + "px," + (y - 4) + "px) scale(1.3)", offset: 0.4 }, { opacity: 0, transform: "translate(" + x + "px," + (y - 22) + "px) scale(1.6)" }], { duration: 1500, delay: dl || 0, easing: "ease-out" });
 }
-function fxSmokeCard(g, x, y, anim, dl) {
-  fxWisps(g, x, y, 9, anim, dl, 14, 44);
-}
 /* ---- per-card dispatch ---- */
 function fxOther(fx, si) {
   var n = fx && fx.at && fx.at[si === 0 ? 1 : 0];

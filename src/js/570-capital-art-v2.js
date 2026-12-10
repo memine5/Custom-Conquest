@@ -15,16 +15,6 @@ var CITYTH = {
   haze: { w: "#463d5e", wd: "#201a30", sh: "dome", win: "#ffd27a", x: "lantern", hs: "gothic", sail: "#9c8cc8" },
   mist: { w: "#54476a", wd: "#2a2236", sh: "crooked", x: "mist", win: "#dccdff", hs: "tent", sail: "#bfb0e6" },
 };
-var CITYSTAGE = [
-  "Castle",
-  "Town",
-  "Spreading town",
-  "Palisade",
-  "Greater castle",
-  "City",
-  "Stone walls",
-  "Grand citadel",
-];
 function cityHex(c) {
   if (!c) return [128, 128, 128];
   var m = /rgb\((\d+),\s*(\d+),\s*(\d+)\)/.exec(c);
@@ -3111,67 +3101,4 @@ function maGlyph(D, ty, x, y, s, r) {
       " 0";
     return;
   }
-}
-function maCompass(L, x, y, R) {
-  var g = el("g", { "pointer-events": "none", class: "macomp", opacity: 0.85 }, L);
-  el("circle", { cx: x, cy: y, r: R * 0.78, fill: "none", stroke: "#e9d9a8", "stroke-width": 1.1, opacity: 0.7 }, g);
-  el(
-    "circle",
-    {
-      cx: x,
-      cy: y,
-      r: R * 0.68,
-      fill: "none",
-      stroke: "#e9d9a8",
-      "stroke-width": 0.5,
-      "stroke-dasharray": "1.5 2.5",
-      opacity: 0.7,
-    },
-    g,
-  );
-  for (var i = 0; i < 8; i++) {
-    var a = (i * Math.PI) / 4 - Math.PI / 2,
-      l = i % 2 ? R * 0.5 : R,
-      w = i % 2 ? R * 0.08 : R * 0.13,
-      ca = Math.cos(a),
-      sa = Math.sin(a),
-      px = -sa,
-      py = ca,
-      tip = [x + ca * l, y + sa * l];
-    el(
-      "path",
-      {
-        d: "M" + x + " " + y + "L" + (x + px * w) + " " + (y + py * w) + "L" + tip[0] + " " + tip[1] + "Z",
-        fill: i % 2 ? "#b89a5c" : "#f1e4bd",
-        stroke: "#2a1d0e",
-        "stroke-width": 0.6,
-      },
-      g,
-    );
-    el(
-      "path",
-      {
-        d: "M" + x + " " + y + "L" + (x - px * w) + " " + (y - py * w) + "L" + tip[0] + " " + tip[1] + "Z",
-        fill: i % 2 ? "#6e5730" : "#7a5f30",
-        stroke: "#2a1d0e",
-        "stroke-width": 0.6,
-      },
-      g,
-    );
-  }
-  el("circle", { cx: x, cy: y, r: R * 0.07, fill: "#2a1d0e" }, g);
-  var t = el(
-    "text",
-    {
-      x: x,
-      y: y - R - 4,
-      "text-anchor": "middle",
-      style:
-        "font:700 " +
-        (R * 0.32).toFixed(1) +
-        "px Cinzel,Georgia,serif;fill:#f1e4bd;paint-order:stroke;stroke:#1b130a;stroke-width:2px",
-    },
-    g,
-  );
-  t.textContent = "N";
 }

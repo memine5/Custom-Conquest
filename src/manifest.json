@@ -141,6 +141,7 @@
     "js/983-ui-hooks.js",
     "js/984-deck-complexity.js",
     "js/985-plan-run.js",
+    "js/986-perf.js",
    "js/999-boot.js"
   ]
  },

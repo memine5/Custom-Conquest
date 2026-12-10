@@ -1,6 +1,5 @@
 /* ===== Stone build effects: Fortification, Wall, Shield, Pontoon and Demolish (map effects; the drawing helpers are shared with the Codex previews) ===== */
-var SBWOOD = "#7a5a34",
-  SBWOOD2 = "#5a4026";
+var SBWOOD2 = "#5a4026";
 /* a hammer that swings a few times */
 function sbHammer(L, x, y, dl, n) {
   var h = mfx(L, "text", { x: x, y: y, "text-anchor": "middle", style: "font-size:15px" }, "🔨");

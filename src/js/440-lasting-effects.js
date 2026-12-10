@@ -466,7 +466,7 @@ function persTick(L, L0) {
 
 setInterval(function () {
   try {
-    ambTick();
+    if (perfGame()) ambTick();
   } catch (e) {}
 }, 700);
 function mfsTrap(e) {

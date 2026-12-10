@@ -16,7 +16,12 @@ var CHANGELOG = [
     v: 8,
     cur: true,
     title: "Everything since the last merge",
-    areas: [],
+    areas: [
+      [
+        "misc",
+        ["Lighter background work: the game no longer runs its idle checks in the main menu or in a hidden browser tab."],
+      ],
+    ],
   },
   {
     v: 7,

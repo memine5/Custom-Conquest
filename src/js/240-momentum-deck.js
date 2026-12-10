@@ -457,21 +457,6 @@ FX["momentum-rapid-retreat"] = function (k, p) {
   return "";
 };
 FXSPEC["momentum-rapid-retreat"] = [];
-function battleGroup(k, at, key, txt) {
-  var b = battleAt(+at);
-  if (!b || b.sides.indexOf(k) < 0) return "Pick a battle you are in.";
-  b[key] = b[key] || {};
-  pres(b)
-    .filter(function (u) {
-      return u.owner === k;
-    })
-    .forEach(function (u) {
-      b[key][u.id] = 1;
-    });
-  b.log.push(F[k].name + " " + txt);
-  log(F[k].name + " " + txt);
-  return "";
-}
 function groupFlag(k, p, key, txt) {
   var g = needGrp(k, p.gat);
   if (!g) return "Pick a space with your units.";
