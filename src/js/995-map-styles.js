@@ -179,6 +179,134 @@ function msLandComps() {
   });
   return comps;
 }
+/* Ring of isles: every home island is exactly one homeland big; spaces an island would have over go to the centre island */
+function msFixIsles(pts, isSea) {
+  var HN = homeN(),
+    seen = {},
+    comps = [];
+  pts.forEach(function (p, n) {
+    if (isSea[n] || seen[n]) return;
+    var cq = [n],
+      i = 0;
+    seen[n] = 1;
+    while (i < cq.length)
+      for (var w of SNB[cq[i++]])
+        if (!isSea[w] && !seen[w]) {
+          seen[w] = 1;
+          cq.push(w);
+        }
+    comps.push(cq);
+  });
+  var ci = -1,
+    bd = 1e9;
+  comps.forEach(function (cq, k) {
+    cq.forEach(function (q) {
+      var d = Math.hypot(pts[q][0] - W / 2, pts[q][1] - H / 2);
+      if (d < bd) {
+        bd = d;
+        ci = k;
+      }
+    });
+  });
+  var owner = {};
+  comps.forEach(function (cq, k) {
+    cq.forEach(function (q) {
+      owner[q] = k;
+    });
+  });
+  function cen(cq) {
+    var x = 0,
+      y = 0;
+    cq.forEach(function (q) {
+      x += pts[q][0];
+      y += pts[q][1];
+    });
+    return [x / cq.length, y / cq.length];
+  }
+  function grow(k, cnt) {
+    /* turn up to cnt sea points that only touch comp k into land, nearest to its middle first */
+    var cq = comps[k],
+      c = cen(cq),
+      added = 0;
+    while (added < cnt) {
+      var best = -1,
+        bs = 1e9;
+      cq.forEach(function (q) {
+        for (var w of SNB[q]) {
+          if (!isSea[w] || pts[w][0] < 40 || pts[w][0] > W - 40 || pts[w][1] < 40 || pts[w][1] > H - 40) continue;
+          if (
+            SNB[w].some(function (x) {
+              return !isSea[x] && owner[x] !== k;
+            })
+          )
+            continue;
+          var d = Math.hypot(pts[w][0] - c[0], pts[w][1] - c[1]);
+          if (d < bs) {
+            bs = d;
+            best = w;
+          }
+        }
+      });
+      if (best < 0) break;
+      isSea[best] = false;
+      owner[best] = k;
+      cq.push(best);
+      added++;
+    }
+    return added;
+  }
+  var extras = 0;
+  comps.forEach(function (cq, k) {
+    if (k === ci) return;
+    if (cq.length < 4) {
+      cq.forEach(function (q) {
+        isSea[q] = true;
+        delete owner[q];
+      });
+      cq.length = 0;
+      return;
+    }
+    if (cq.length > HN) {
+      /* keep the H points nearest the middle by walking out from it, so the island stays in one piece */
+      var c = cen(cq),
+        st = cq[0],
+        sd = 1e9;
+      cq.forEach(function (q) {
+        var d = Math.hypot(pts[q][0] - c[0], pts[q][1] - c[1]);
+        if (d < sd) {
+          sd = d;
+          st = q;
+        }
+      });
+      var keep = {},
+        order = [st];
+      keep[st] = 1;
+      for (var i = 0; i < order.length && order.length < HN; i++) {
+        var nx = SNB[order[i]]
+          .filter(function (w) {
+            return !isSea[w] && owner[w] === k && !keep[w];
+          })
+          .sort(function (a, b) {
+            return (
+              Math.hypot(pts[a][0] - c[0], pts[a][1] - c[1]) - Math.hypot(pts[b][0] - c[0], pts[b][1] - c[1])
+            );
+          });
+        for (var j = 0; j < nx.length && order.length < HN; j++) {
+          keep[nx[j]] = 1;
+          order.push(nx[j]);
+        }
+      }
+      cq.slice().forEach(function (q) {
+        if (keep[q]) return;
+        isSea[q] = true;
+        delete owner[q];
+        extras++;
+      });
+      comps[k] = order;
+    } else if (cq.length < HN) grow(k, HN - cq.length);
+  });
+  if (ci >= 0 && extras) grow(ci, extras);
+}
 function msSeedIsles() {
   /* every island but the centre one is a possible homeland; the centre island holds all the dungeons */
   var comps = msLandComps(),
@@ -379,6 +507,7 @@ window.RealmMapStyles = {
       regSz: regSz.join(' '),
       dungeons: dg.length,
       dungeonsCentre: dgCtr,
+      isles: msIsleInfo(),
       type: GEO.type,
       W: W,
       H: H,
@@ -408,3 +537,28 @@ window.RealmMapStyles = {
     return cells;
   },
 };
+
+function msIsleInfo() {
+  /* for every capital: how many land spaces its island has and how many of them belong to the kingdom */
+  var seen = {},
+    out = [];
+  cells.forEach(function (c, n) {
+    if (!c.cap || seen[n]) return;
+    var cq = [n],
+      i = 0,
+      own = 0;
+    seen[n] = 1;
+    while (i < cq.length) {
+      var q = cq[i++];
+      if (cells[q].owner === c.cap) own++;
+      cells[q].nb.forEach(function (w) {
+        if (!cells[w].sea && !seen[w]) {
+          seen[w] = 1;
+          cq.push(w);
+        }
+      });
+    }
+    out.push({ size: cq.length, owned: own });
+  });
+  return out;
+}

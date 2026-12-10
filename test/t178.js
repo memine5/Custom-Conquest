@@ -22,6 +22,11 @@ ok(!conn.length,'one big land (at least 80%) for twin, spine, fjords and mirror'
 // ring of isles: a big centre plus one island per kingdom
 const isl=[];for(const [z,np] of [['m',4],['l',4],['l',8]])for(const sd of [5,77,901]){const r=MS.build('cring',z,np,sd);if(r.comps.length<np+1)isl.push(z+np+sd+' '+r.comps.join(','))}
 ok(!isl.length,'ring of isles has a centre island and an island for every kingdom'+(isl.length?' :: '+isl.join(' | '):''));
+// ring of isles: every home island is exactly one homeland big (no space left over, none missing)
+const hs=[];for(const [z,np] of [['s',2],['s',4],['m',2],['m',4],['m',6],['l',4],['l',8]])for(const sd of [5,77,901,4242]){const r=MS.build('cring',z,np,sd);const hn=Math.max(5,Math.round((z==='s'?6:z==='l'?12:10)*Math.min(1,4/np)));
+  r.isles.forEach(i=>{if(i.size!==hn||i.owned!==hn)hs.push(z+np+'/'+sd+' size '+i.size+' owned '+i.owned+' want '+hn)});
+  if(r.dungeons&&r.dungeonsCentre!==r.dungeons)hs.push('dungeon off the centre '+z+np+sd)}
+ok(!hs.length,'ring of isles: every home island is exactly homeland-sized'+(hs.length?' :: '+hs.slice(0,6).join(' | '):''));
 // mirror: capitals sit at mirrored places
 const mr=[];for(const [z,np] of [['m',2],['m',4],['l',4]])for(const sd of [5,77,901]){const r=MS.build('mirror',z,np,sd);const cp=r.capPos;const cell=r.W/17;
   const m1=cp.every(p=>cp.some(q=>Math.hypot(q[0]-(r.W-p[0]),q[1]-p[1])<cell*1.6));

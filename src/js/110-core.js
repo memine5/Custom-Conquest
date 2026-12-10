@@ -510,6 +510,7 @@ function build(seed, owners, type, size) {
         });
     });
   }
+  if (GEO.type === "cring") msFixIsles(pts, isSea);
   pts.forEach(function (p, n) {
     if (!isSea[n]) return;
     for (var w of SNB[n])
