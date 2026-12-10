@@ -206,7 +206,8 @@ function polWin(w, why) {
   cr.textContent = "👑";
   box.appendChild(cr);
   var h = document.createElement("h2");
-  h.textContent = w && F[w] ? F[w].name + " wins!" : "The war is over";
+  var mut = G && G.win && G.win.over && G.win.over.kind === "ally";
+  h.textContent = mut ? "Mutual victory!" : w && F[w] ? F[w].name + " wins!" : "The war is over";
   h.style.color = col;
   box.appendChild(h);
   var p = document.createElement("p");

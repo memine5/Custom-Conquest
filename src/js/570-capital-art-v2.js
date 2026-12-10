@@ -1986,30 +1986,49 @@ function maGlyph(D, ty, x, y, s, r) {
     return;
   }
   if (ty === "frost") {
-    if (r() < 0.5) {
-      var tl = (6 + r() * 3) * s,
-        sg = r() < 0.5 ? 1 : -1;
-      D.tk += "M" + f(x) + " " + f(y) + "q" + f(3.2 * s * sg) + " " + f(-tl * 0.35) + " " + f(1 * s * sg) + " " + f(-tl * 0.65) + "q" + f(-2 * s * sg) + " " + f(-tl * 0.25) + " " + f(1.6 * s * sg) + " " + f(-tl * 0.35);
+    /* Salt: curling tentacles rising from the ground, or a watching eye half-sunk in the ground with a tentacle beside it */
+    var tent = function (tx, ty0, len, sg, curl) {
+      D.tk +=
+        "M" + f(tx) + " " + f(ty0) +
+        "q" + f(3.4 * s * sg) + " " + f(-len * 0.3) + " " + f(1.2 * s * sg) + " " + f(-len * 0.6) +
+        "q" + f(-2.2 * s * sg * curl) + " " + f(-len * 0.25) + " " + f(1.8 * s * sg * curl) + " " + f(-len * 0.4);
+      /* a pale sucker dot near the tip */
+      D.ex += "M" + f(tx + 2 * s * sg - 0.55 * s) + " " + f(ty0 - len * 0.78) + "a" + f(0.55 * s) + " " + f(0.55 * s) + " 0 1 0 " + f(1.1 * s) + " 0a" + f(0.55 * s) + " " + f(0.55 * s) + " 0 1 0 " + f(-1.1 * s) + " 0z";
+    };
+    if (r() < 0.55) {
+      var tn = 2 + (r() < 0.5 ? 1 : 0);
+      for (var ti = 0; ti < tn; ti++) tent(x + (ti - (tn - 1) / 2) * 3.2 * s, y, (6 + r() * 4) * s, ti % 2 ? -1 : 1, 0.7 + r() * 0.8);
       return;
     }
-    /* a frozen lake: a pale oval pond with a darker shore line, a few ice cracks and a glint */
-    var lw = (5 + r() * 1.4) * s,
-      lh = (2.1 + r() * 0.5) * s,
-      ell = "M" + f(x - lw) + " " + f(y) + "a" + f(lw) + " " + f(lh) + " 0 1 0 " + f(2 * lw) + " 0a" + f(lw) + " " + f(lh) + " 0 1 0 " + f(-2 * lw) + " 0z";
-    D.ex += ell;
-    D.st += ell + "M" + f(x - lw * 0.95) + " " + f(y + lh * 0.1) + "l" + f(lw * 0.6) + " " + f(lh * 0.35) + "l" + f(lw * 0.25) + " " + f(-lh * 0.2) + "M" + f(x + lw * 0.9) + " " + f(y - lh * 0.15) + "l" + f(-lw * 0.5) + " " + f(lh * 0.3) + "l" + f(-lw * 0.1) + " " + f(lh * 0.35) + "";
-    D.lt += "M" + f(x - lw * 0.35) + " " + f(y - lh * 0.7) + "h" + f(lw * 0.3) + "v" + f(0.6 * s) + "h" + f(-lw * 0.3) + "z";
+    var ew = (3.4 + r() * 0.8) * s,
+      eh = (1.7 + r() * 0.3) * s,
+      ey = y - 1.2 * s;
+    /* the eyeball (almond), a glowing iris and a slit pupil */
+    D.bn += "M" + f(x - ew) + " " + f(ey) + "q" + f(ew) + " " + f(-eh * 1.7) + " " + f(2 * ew) + " 0q" + f(-ew) + " " + f(eh * 1.7) + " " + f(-2 * ew) + " 0z";
+    D.ex += "M" + f(x - 1.25 * s) + " " + f(ey) + "a" + f(1.25 * s) + " " + f(1.25 * s) + " 0 1 0 " + f(2.5 * s) + " 0a" + f(1.25 * s) + " " + f(1.25 * s) + " 0 1 0 " + f(-2.5 * s) + " 0z";
+    D.dk += "M" + f(x - 0.3 * s) + " " + f(ey - 1.1 * s) + "q" + f(0.55 * s) + " " + f(1.1 * s) + " 0 " + f(2.2 * s) + "q" + f(-0.55 * s) + " " + f(-1.1 * s) + " 0 " + f(-2.2 * s) + "z";
+    tent(x + (r() < 0.5 ? -1 : 1) * (ew + 1.6 * s), y + 0.6 * s, (5 + r() * 2.5) * s, r() < 0.5 ? 1 : -1, 1);
     return;
   }
   if (ty === "haze") {
+    /* Smoke: a low drifting haze, a curling column of smoke puffs rising out of it and watching eyes in the smoke */
     D.fl += "M" + f(x - 5.5 * s) + " " + f(y) + "a" + f(5.5 * s) + " " + f(2.4 * s) + " 0 1 0 " + f(11 * s) + " 0a" + f(5.5 * s) + " " + f(2.4 * s) + " 0 1 0 " + f(-11 * s) + " 0z";
-    if (r() < 0.55) {
-      D.ex += "M" + f(x - 3.2 * s) + " " + f(y - 0.6 * s) + "a" + f(1.4 * s) + " " + f(0.8 * s) + " 0 1 0 " + f(2.8 * s) + " 0a" + f(1.4 * s) + " " + f(0.8 * s) + " 0 1 0 " + f(-2.8 * s) + " 0zM" + f(x + 0.4 * s) + " " + f(y - 0.6 * s) + "a" + f(1.4 * s) + " " + f(0.8 * s) + " 0 1 0 " + f(2.8 * s) + " 0a" + f(1.4 * s) + " " + f(0.8 * s) + " 0 1 0 " + f(-2.8 * s) + " 0z";
-      D.dk += "M" + f(x - 2.1 * s) + " " + f(y - 0.6 * s) + "a" + f(0.35 * s) + " " + f(0.7 * s) + " 0 1 0 " + f(0.7 * s) + " 0zM" + f(x + 1.5 * s) + " " + f(y - 0.6 * s) + "a" + f(0.35 * s) + " " + f(0.7 * s) + " 0 1 0 " + f(0.7 * s) + " 0z";
-    } else {
-      D.tk += "M" + f(x) + " " + f(y + 1 * s) + "v" + f(-6.5 * s) + "h" + f(2.4 * s);
-      D.ex += "M" + f(x + 0.8 * s) + " " + f(y - 5.6 * s) + "h" + f(3 * s) + "v" + f(2.6 * s) + "h" + f(-3 * s) + "z";
+    var wx = x,
+      wd = 1;
+    for (var pi = 0; pi < 4; pi++) {
+      var pw = (3.6 - pi * 0.55) * s,
+        py = y - 1.4 * s - pi * 2.6 * s;
+      wx += wd * 0.9 * s;
+      wd = -wd;
+      D.fl += "M" + f(wx - pw) + " " + f(py) + "a" + f(pw) + " " + f(pw * 0.78) + " 0 1 0 " + f(2 * pw) + " 0a" + f(pw) + " " + f(pw * 0.78) + " 0 1 0 " + f(-2 * pw) + " 0z";
+      if (pi === 2 && r() < 0.8) {
+        /* two watching eyes with slit pupils in the middle puff */
+        D.ex += "M" + f(wx - 2.1 * s) + " " + f(py) + "a" + f(1 * s) + " " + f(0.6 * s) + " 0 1 0 " + f(2 * s) + " 0a" + f(1 * s) + " " + f(0.6 * s) + " 0 1 0 " + f(-2 * s) + " 0zM" + f(wx + 0.1 * s) + " " + f(py) + "a" + f(1 * s) + " " + f(0.6 * s) + " 0 1 0 " + f(2 * s) + " 0a" + f(1 * s) + " " + f(0.6 * s) + " 0 1 0 " + f(-2 * s) + " 0z";
+        D.dk += "M" + f(wx - 1.2 * s) + " " + f(py - 0.55 * s) + "h" + f(0.35 * s) + "v" + f(1.1 * s) + "h" + f(-0.35 * s) + "zM" + f(wx + 1 * s) + " " + f(py - 0.55 * s) + "h" + f(0.35 * s) + "v" + f(1.1 * s) + "h" + f(-0.35 * s) + "z";
+      }
     }
+    /* the curl of smoke winding up through the puffs */
+    D.tk += "M" + f(x) + " " + f(y) + "q" + f(2.2 * s) + " " + f(-3 * s) + " 0 " + f(-5.5 * s) + "q" + f(-2.2 * s) + " " + f(-2.6 * s) + " " + f(1 * s) + " " + f(-5 * s);
     return;
   }
   if (ty === "dead") {

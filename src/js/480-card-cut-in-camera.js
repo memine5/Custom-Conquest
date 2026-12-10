@@ -319,7 +319,7 @@ function cutIn(fx) {
   w.appendChild(row);
   wrapEl.appendChild(w);
   CUTCUR = w;
-  var cpe = document.getElementById("cpop"),
+  var cpe = document.getElementById("cpstack"),
     pr = cpe && !cpe.hidden ? cpe.getBoundingClientRect() : null;
   w.style.bottom = (pr && pr.height > 40 ? Math.max(innerHeight - pr.top + 34, 140) : 320) + "px";
   var PW = foc.length === 1 ? 320 : foc.length === 2 ? 230 : 180,

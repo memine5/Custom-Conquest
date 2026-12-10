@@ -30,7 +30,7 @@ function t976Check() {
     if (s.over && !o.over) {
       var w = G.win.over.w;
       setTimeout(function () {
-        if (sndOk("turn")) uiSound(w && ctl(w) ? "win" : "lose");
+        if (sndOk("turn")) uiSound(G.win.over.kind === "ally" || (w && ctl(w)) ? "win" : "lose");
       }, 600);
     } else if (s.off && !o.off && !s.over) uiSound("lose");
     else if (!s.over) {
@@ -46,7 +46,10 @@ function t976Check() {
         });
       actSeats().forEach(function (k) {
         if (o.ready[k] === undefined || o.ready[k] === s.ready[k]) return;
-        if (ctl(k)) uiSound(s.ready[k] ? "lock" : "unlock");
+        if (ctl(k)) {
+          if (s.ready[k]) uiSound("lock", sndLockDeck(k));
+          else uiSound("unlock");
+        }
         else if (s.ready[k]) uiSound("otherLock");
       });
       if (s.alli > o.alli) uiSound("ally");

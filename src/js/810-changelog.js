@@ -18,10 +18,20 @@ var CHANGELOG = [
     title: "Everything since the last merge",
     areas: [
       [
-        "misc",
-        ["Lighter background work: the game no longer runs its idle checks in the main menu or in a hidden browser tab."],
+        "cards",
+        ["Card popups now share one row at the top middle of the map: a new card joins and the older ones slide aside, up to four at once. Draw and discard pictures follow a card that slides."],
       ],
+      ["rules", ["If every kingdom in the game is allied with every other kingdom, the game ends at once in a mutual victory."]],
+      ["map", ["Salt's space decorations are now tentacles and watching eyes, and Smoke's are curling smoke columns with eyes in them."]],
       ["fixes", ["The map no longer flashes behind the main menu when the site first opens."]],
+      [
+        "misc",
+        [
+          "The Glossary is split into categories (Game terms, Card badges, Card terms, Unit keywords) with a chip row to show one at a time.",
+          "Each deck has its own lock-in sound.",
+          "Lighter background work: the game no longer runs its idle checks in the main menu or in a hidden browser tab.",
+        ],
+      ],
     ],
   },
   {

@@ -50,6 +50,19 @@ function dcPlay(sn) {
   L.style.width = W + "px";
   L.style.height = H + "px";
   root.appendChild(L);
+  /* a discard that starts on a card popup follows the popup when it slides along the popup row */
+  if (sn.fol && sn.fol.isConnected) {
+    var fb = sn.fol.getBoundingClientRect(),
+      fl0 = R0.left,
+      ft0 = R0.top - (NEWDK ? sn.lift || 0 : 0);
+    (function dstep() {
+      if (!L.isConnected || !sn.fol.isConnected) return;
+      var q = sn.fol.getBoundingClientRect();
+      L.style.left = (fl0 + q.left - fb.left).toFixed(1) + "px";
+      L.style.top = (ft0 + q.top - fb.top).toFixed(1) + "px";
+      requestAnimationFrame(dstep);
+    })();
+  }
   var c = sn.c;
   c.style.cssText +=
     ";position:absolute;left:0;top:0;margin:0;width:" +

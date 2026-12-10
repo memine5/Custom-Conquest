@@ -513,7 +513,7 @@ var HOWTO = [
   ],
   [
     "Playing with others",
-    "<p class='hwlead'>Play on one screen, host a room, or join a friend's.</p><ul><li><b>Play on this screen</b>: everyone shares one device. Switch kingdoms with the selector at the top right.</li><li><b>Host a game</b>: opens an online room. Share the code or invite link.</li><li><b>Testing sandbox</b>: a practice island with unlimited gold and every card.</li><li>In the lobby, each player names a kingdom and picks a colour and an Event deck. The host picks the map and can change the rules under <b>Game mode → Rules &amp; setup</b>.</li><li><b>Alliances</b>: offer one from <b>Other players</b> in the Game tab for 10g (refunded if declined). Both sides must agree. Allies pass through and share spaces, fight together and see each other's hidden units. You can break an alliance at any time, or betray an ally by attacking their space.</li><li><b>Messages</b>: online, the Players tab lets you message any kingdom privately.</li><li><b>Concede</b> leaves the game. <b>Vote to end</b> asks everyone to end the game early. Whoever has the most points wins.</li></ul>",
+    "<p class='hwlead'>Play on one screen, host a room, or join a friend's.</p><ul><li><b>Play on this screen</b>: everyone shares one device. Switch kingdoms with the selector at the top right.</li><li><b>Host a game</b>: opens an online room. Share the code or invite link.</li><li><b>Testing sandbox</b>: a practice island with unlimited gold and every card.</li><li>In the lobby, each player names a kingdom and picks a colour and an Event deck. The host picks the map and can change the rules under <b>Game mode → Rules &amp; setup</b>.</li><li><b>Alliances</b>: offer one from <b>Other players</b> in the Game tab for 10g (refunded if declined). Both sides must agree. Allies pass through and share spaces, fight together and see each other's hidden units. You can break an alliance at any time, or betray an ally by attacking their space. If every kingdom in the game is allied with every other kingdom, the game ends in a mutual victory.</li><li><b>Messages</b>: online, the Players tab lets you message any kingdom privately.</li><li><b>Concede</b> leaves the game. <b>Vote to end</b> asks everyone to end the game early. Whoever has the most points wins.</li></ul>",
     "🤝",
   ],
   [
@@ -530,6 +530,10 @@ var GTERMS = [
   [
     "Alliance",
     "An agreement between two kingdoms. Allies pass through and share each other’s spaces and fight battles together. Offering one costs 10g, refunded if it is declined or withdrawn.",
+  ],
+  [
+    "Mutual victory",
+    "The game ends with no single winner when every kingdom still in it is allied with every other kingdom. Everyone shares first place.",
   ],
   [
     "Artifact",
@@ -929,35 +933,71 @@ function helpShow(which) {
     dsn[key] = 1;
     return true;
   });
+  var GLCATS = [
+    ["Game term", "Game terms"],
+    ["Card badge", "Card badges"],
+    ["Card term", "Card terms"],
+    ["Unit keyword", "Unit keywords"],
+  ];
+  var glKey = function (t) {
+    return t.n.replace(/^[^A-Za-z0-9]+/, "");
+  };
   all.sort(function (a, b) {
-    return a.n.localeCompare(b.n);
+    return glKey(a).localeCompare(glKey(b));
   });
+  var cat = "";
+  var chips = mk("div", null, "hpchips");
+  chips.setAttribute("role", "group");
+  chips.setAttribute("aria-label", "Show one category");
+  B.insertBefore(chips, list);
+  function drawChips() {
+    chips.innerHTML = "";
+    [["", "All"]].concat(GLCATS.map(function (c) { return [c[0], c[1]]; })).forEach(function (c) {
+      var b = mk("button", c[1], "hpchip" + (cat === c[0] ? " on" : ""));
+      b.type = "button";
+      b.setAttribute("aria-pressed", cat === c[0] ? "true" : "false");
+      b.addEventListener("click", function () {
+        cat = c[0];
+        drawChips();
+        draw();
+      });
+      chips.appendChild(b);
+    });
+  }
   function draw() {
     var q = inp.value.trim().toLowerCase();
     list.innerHTML = "";
     var shown = all.filter(function (t) {
-      return !q || t.n.toLowerCase().indexOf(q) >= 0 || t.d.toLowerCase().indexOf(q) >= 0;
+      return (!cat || t.k === cat) && (!q || t.n.toLowerCase().indexOf(q) >= 0 || t.d.toLowerCase().indexOf(q) >= 0);
     });
     if (!shown.length) {
       list.appendChild(mk("p", "Nothing matches “" + inp.value + "”.", "hint"));
       return;
     }
-    var last = "";
-    shown.forEach(function (t) {
-      var L = t.n.charAt(0).toUpperCase();
-      if (L !== last && !q) {
-        last = L;
-        list.appendChild(mk("div", L, "hpletter"));
-      }
-      var r = mk("div", null, "hpterm");
-      var h = mk("div", null, "hpth");
-      h.appendChild(mk("b", t.n));
-      h.appendChild(mk("span", t.k, "hpkind"));
-      r.appendChild(h);
-      r.appendChild(mk("p", t.d));
-      list.appendChild(r);
+    GLCATS.forEach(function (c) {
+      var rows = shown.filter(function (t) {
+        return t.k === c[0];
+      });
+      if (!rows.length) return;
+      list.appendChild(mk("h3", c[1] + " (" + rows.length + ")", "hpcat"));
+      var last = "";
+      rows.forEach(function (t) {
+        var L = t.n.replace(/^[^A-Za-z0-9]+/, "").charAt(0).toUpperCase() || t.n.charAt(0);
+        if (L !== last && !q) {
+          last = L;
+          list.appendChild(mk("div", L, "hpletter"));
+        }
+        var r = mk("div", null, "hpterm");
+        var h = mk("div", null, "hpth");
+        h.appendChild(mk("b", t.n));
+        h.appendChild(mk("span", t.k, "hpkind"));
+        r.appendChild(h);
+        r.appendChild(mk("p", t.d));
+        list.appendChild(r);
+      });
     });
   }
+  drawChips();
   inp.addEventListener("input", draw);
   draw();
 }

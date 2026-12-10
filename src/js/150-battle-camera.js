@@ -626,7 +626,11 @@ var ROLLLAYER = null;
 /* a card pop-up that is open shows the same dice as the map: a live, enlarged copy of the roll layer */
 function attachPopRolls() {
   try {
-    var pop = document.getElementById("cpop"),
+    var pop = Array.prototype.filter
+        .call(document.querySelectorAll(".cpopc"), function (x) {
+          return x.querySelector(".cphc");
+        })
+        .pop(),
       layer = ROLLLAYER;
     if (!pop || !layer || !layer.parentNode || !pop.querySelector(".cphc")) return;
     layer.id = "rollslive";
@@ -648,7 +652,7 @@ function attachPopRolls() {
   } catch (e) {}
 }
 function clearRolls() {
-  Array.prototype.forEach.call(document.querySelectorAll("#cpop .cprolls"), function (o) {
+  Array.prototype.forEach.call(document.querySelectorAll(".cpopc .cprolls"), function (o) {
     o.remove();
   });
   var L = ROLLLAYER;
@@ -1034,6 +1038,8 @@ var ALLYOPEN = {},
   CPQ = [],
   CPBUSY = false,
   CPCUR = null,
+  CPSHOW = [],
+  CPMAX = 4,
   ANSEEN = null,
   ARSEEN = null;
 function allyWatch() {
@@ -1093,31 +1099,33 @@ function watchCards() {
   if (cp && cp.t !== CPSEEN) {
     CPSEEN = cp.t;
     var m =
-      CPCUR && CPCUR.t === cp.t
-        ? CPCUR
-        : CPQ.filter(function (q) {
-            return q.t === cp.t;
-          })[0];
+      CPSHOW.filter(function (q) {
+        return q.t === cp.t;
+      })[0] ||
+      CPQ.filter(function (q) {
+        return q.t === cp.t;
+      })[0];
     if (m) {
       m.hold = 0;
       m.done = 1;
       m.cid = cp.cid;
-      if (m === CPCUR) cpRelease();
+      if (CPSHOW.indexOf(m) >= 0) cpRelease(m);
     } else if (!(cpOnline() && !G.sandbox && cp.k === cpMySeat())) CPQ.push({ k: cp.k, cid: cp.cid, t: cp.t });
   }
   var live = cs ? cs.t : null;
   CPQ = CPQ.filter(function (q) {
     return !(q.hold && q.t !== live);
   });
-  if (CPCUR && CPCUR.hold && CPCUR.t !== live) {
-    CPCUR.hold = 0;
-    CPCUR.cancel = 1;
-    cpRelease();
-  }
+  CPSHOW.slice().forEach(function (q) {
+    if (q.hold && q.t !== live) {
+      q.hold = 0;
+      q.cancel = 1;
+      cpRelease(q);
+    }
+  });
   showCardPop();
 }
-function cpRelease() {
-  var c = CPCUR;
+function cpRelease(c) {
   if (!c) return;
   if (c.sub) {
     if (c.cancel) {
@@ -1135,8 +1143,57 @@ function cpRelease() {
       cpDismiss(c);
     }, 600);
 }
+/* the card popups share one row at the top middle of the map (#cpstack): a new popup joins the row and the older
+   ones slide aside; each leaves on its own and the others slide back together */
+function cpStackEl() {
+  var st = document.getElementById("cpstack");
+  if (!st) {
+    st = document.createElement("div");
+    st.id = "cpstack";
+    document.body.appendChild(st);
+  }
+  return st;
+}
+function cpFlip(change) {
+  var st = cpStackEl(),
+    els = Array.prototype.slice.call(st.children),
+    old = els.map(function (e) {
+      return e.getBoundingClientRect().left;
+    });
+  change(st);
+  st.style.setProperty("--cpn", Math.max(1, CPSHOW.length));
+  CPCUR = CPSHOW.length ? CPSHOW[CPSHOW.length - 1] : null;
+  CPBUSY = CPSHOW.length >= CPMAX;
+  if (reduceMo()) return;
+  els.forEach(function (e, i) {
+    if (!e.isConnected || e.classList.contains("out") || !e.animate) return;
+    var dx = old[i] - e.getBoundingClientRect().left;
+    if (Math.abs(dx) > 1)
+      e.animate([{ transform: "translateX(" + dx.toFixed(1) + "px)" }, { transform: "none" }], {
+        duration: 320,
+        easing: "cubic-bezier(.2,.8,.3,1)",
+      });
+  });
+}
+function cpAdd(ov, c) {
+  ov.classList.add("cpopc");
+  c.el = ov;
+  cpFlip(function (st) {
+    CPSHOW.push(c);
+    st.appendChild(ov);
+  });
+}
+function cpGone(c) {
+  var i = CPSHOW.indexOf(c);
+  if (i < 0) return;
+  cpFlip(function () {
+    CPSHOW.splice(i, 1);
+    if (c.el && c.el.parentNode) c.el.parentNode.removeChild(c.el);
+  });
+  showCardPop();
+}
 function cpDismiss(c) {
-  if (CPCUR !== c) return;
+  if (CPSHOW.indexOf(c) < 0) return;
   var ov = c.el;
   if (c.cdel && c.cdel.isConnected && !reduceMo() && !c.cancel) {
     var cd = c.cdel;
@@ -1150,7 +1207,9 @@ function cpDismiss(c) {
       });
     var t = 0;
     try {
-      t = dcPlay(dcSnap(cd)) || 0;
+      var sn = dcSnap(cd);
+      if (sn) sn.fol = ov;
+      t = dcPlay(sn) || 0;
     } catch (e) {}
     cd.style.visibility = "hidden";
     Array.prototype.forEach.call(ov.querySelectorAll(".cpfx"), function (e) {
@@ -1159,12 +1218,7 @@ function cpDismiss(c) {
     ov.classList.add("out");
     setTimeout(
       function () {
-        if (ov.parentNode) ov.parentNode.removeChild(ov);
-        if (CPCUR === c) {
-          CPCUR = null;
-          CPBUSY = false;
-          showCardPop();
-        }
+        cpGone(c);
       },
       Math.max(450, Math.min(t, 1600)),
     );
@@ -1172,26 +1226,17 @@ function cpDismiss(c) {
   }
   ov.classList.add("out");
   setTimeout(function () {
-    if (ov.parentNode) ov.parentNode.removeChild(ov);
-    if (CPCUR === c) {
-      CPCUR = null;
-      CPBUSY = false;
-      showCardPop();
-    }
+    cpGone(c);
   }, 400);
 }
 function showCardPop() {
-  if (CPBUSY || !CPQ.length) return;
+  if (CPSHOW.length >= CPMAX || !CPQ.length) return;
   var cp = CPQ[0];
   if (cp.ann) {
     CPQ.shift();
-    CPBUSY = true;
-    var ov0 = document.getElementById("cpop");
-    if (ov0) ov0.parentNode.removeChild(ov0);
     var an = cp.ann,
       fm = an.kind === "form",
       ov = document.createElement("div");
-    ov.id = "cpop";
     ov.setAttribute("role", "status");
     ov.setAttribute("aria-live", "polite");
     var tl = mk("div", null, "cpt");
@@ -1218,12 +1263,12 @@ function showCardPop() {
         mk("p", F[an.a].name + " promotes a unit to " + (ed.name || "an elite") + " (\u2764" + (ed.hp || "?") + ")" + (cells[an.at] ? " at " + cells[an.at].name : "") + "."),
       );
       ov.appendChild(ec);
-      document.body.appendChild(ov);
       var me3 = { el: ov };
-      CPCUR = me3;
+      cpAdd(ov, me3);
       setTimeout(function () {
         cpDismiss(me3);
       }, 4000);
+      showCardPop();
       return;
     }
     ov.appendChild(tl);
@@ -1250,12 +1295,12 @@ function showCardPop() {
       ),
     );
     ov.appendChild(cd);
-    document.body.appendChild(ov);
     var me2 = { el: ov };
-    CPCUR = me2;
+    cpAdd(ov, me2);
     setTimeout(function () {
       cpDismiss(me2);
     }, 4000);
+    showCardPop();
     return;
   }
   cp = CPQ.shift();
@@ -1264,21 +1309,9 @@ function showCardPop() {
     showCardPop();
     return;
   }
-  CPBUSY = true;
-  var ov = document.getElementById("cpop");
-  if (ov) ov.parentNode.removeChild(ov);
-  ov = document.createElement("div");
-  ov.id = "cpop";
+  var ov = document.createElement("div");
   ov.setAttribute("role", "status");
   ov.setAttribute("aria-live", "polite");
-  try {
-    var ss = actSeats(),
-      si = ss.indexOf(cp.k);
-    if (si >= 0 && ss.length > 1) {
-      ov.setAttribute("data-slot", si);
-      ov.style.setProperty("--cps", ((si + 0.5) / ss.length).toFixed(3));
-    }
-  } catch (er) {}
   var col = (PAL[FC[cp.k]] || PAL[0]).c,
     dd = deckById(c.deck),
     ttl = mk("div", null, "cpt");
@@ -1303,10 +1336,9 @@ function showCardPop() {
     cp.sub = mk("div", F[cp.k].name + " is choosing targets…", "cpsub");
     ov.appendChild(cp.sub);
   }
-  document.body.appendChild(ov);
+  cpAdd(ov, cp);
   attachPopRolls();
   ov.style.animation = "none";
-  CPCUR = cp;
   cp.cdel = cd;
   try {
     var pbx = mk("div", null, "cpfx front");
@@ -1315,8 +1347,10 @@ function showCardPop() {
   } catch (e) {}
   var pdur = DRAWDUR[pdk] || 900;
   try {
+    DFXTGT = ov;
     if (!reduceMo()) drawCardAnim(cd, pdk, 0, 0, true);
   } catch (e) {}
+  DFXTGT = null;
   ttl.animate &&
     ttl.animate(
       [
@@ -1330,11 +1364,12 @@ function showCardPop() {
     if (!cp.hold && !cp.cancel) cpDismiss(cp);
   }, pdur + 5000);
   setTimeout(function () {
-    if (CPCUR === cp && cp.hold) {
+    if (CPSHOW.indexOf(cp) >= 0 && cp.hold) {
       cp.hold = 0;
       cpDismiss(cp);
     }
   }, 90000);
+  showCardPop();
 }
 function afterAnims(at) {
   if (!G) return;

@@ -142,6 +142,7 @@
     "js/984-deck-complexity.js",
     "js/985-plan-run.js",
     "js/986-perf.js",
+    "js/987-lock-sounds.js",
    "js/999-boot.js"
   ]
  },

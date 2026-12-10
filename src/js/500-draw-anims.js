@@ -469,7 +469,20 @@ function dfxFind(fk) {
   });
   return hit;
 }
-function dfxFollow(L, fk, d0, base, ms) {
+/* a card popup that slides along the popup row: the effect layer moves with the popup (tgt) */
+var DFXTGT = null;
+function dfxFollow(L, fk, d0, base, ms, tgt) {
+  if (tgt && tgt.isConnected) {
+    var tb = tgt.getBoundingClientRect(),
+      tt = performance.now();
+    (function tstep() {
+      if (!L.isConnected || !tgt.isConnected || performance.now() - tt > ms) return;
+      var q = tgt.getBoundingClientRect();
+      L.style.transform = "translate(" + (q.left - tb.left).toFixed(1) + "px," + (q.top - tb.top).toFixed(1) + "px)";
+      requestAnimationFrame(tstep);
+    })();
+    return;
+  }
   if (!fk || !base) return;
   var t0 = performance.now();
   (function step() {
@@ -488,6 +501,8 @@ function dfxFollow(L, fk, d0, base, ms) {
   })();
 }
 function drawCardAnim(d, dk, dl, el2, first) {
+  var tgt = DFXTGT;
+  DFXTGT = null;
   var dur = DRAWDUR[dk] || 900,
     r = d.getBoundingClientRect(),
     kf,
@@ -644,7 +659,7 @@ function drawCardAnim(d, dk, dl, el2, first) {
       L.remove();
     }, dur + 900);
     try {
-      dfxFollow(L, fk, d, rr === r ? lp0 : lpos(d), dur + 900);
+      dfxFollow(L, fk, d, rr === r ? lp0 : lpos(d), dur + 900, tgt);
     } catch (e) {}
     if (dk === "blood" || dk === "treasure" || dk === "undead" || dk === "nature" || dk === "momentum") {
       D0 = d;

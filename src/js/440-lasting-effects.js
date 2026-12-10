@@ -724,15 +724,17 @@ function mfsSpecial(fx) {
   if (
     cid === "fate-counterspell" &&
     q.vic &&
-    typeof CPCUR !== "undefined" &&
-    CPCUR &&
-    CPCUR.cid === q.vic &&
-    CPCUR.el
+    CPSHOW.some(function (x) {
+      return x.cid === q.vic && x.el;
+    })
   ) {
-    var ccd = CPCUR.el.querySelector(".cphc") || CPCUR.el.querySelector(".cpc");
+    var vcur = CPSHOW.filter(function (x) {
+      return x.cid === q.vic && x.el;
+    })[0];
+    var ccd = vcur.el.querySelector(".cphc") || vcur.el.querySelector(".cpc");
     if (ccd) {
       CSD = fx.t;
-      var cur = CPCUR;
+      var cur = vcur;
       var cw = document.createElement("div");
       cw.className = "cftc";
       cw.style.cssText =

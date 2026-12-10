@@ -328,6 +328,10 @@ function gameSounds(){
   UE.forEach(function(e){var c=document.createElement("div");c.className="cell";c.innerHTML="<b></b><div class='stage' style='height:auto;padding:10px'><button class='lis'>Listen</button></div>";c.querySelector("b").textContent=e[0];
    c.querySelector("button").onclick=function(){if(!SNDST.on)setSound(true);SNDST.voice={};SNDUIM[e[1]]()};d4.querySelector(".row").appendChild(c)});
   L.appendChild(d4);
+  var d5=document.createElement("div");d5.className="card";d5.innerHTML="<h2>Lock in, one for each deck</h2><div class='ph'>What you hear when you lock in, by the deck you play</div><p>Each deck has its own lock-in sound in its own style. No deck uses the plain chord, and Chaos plays a random one. Press Listen to hear each one.</p><div class='row'></div>";
+  [["No deck (plain chord)",""]].concat(Object.keys(SNDLOCK).map(function(k){return [k,k]})).forEach(function(e){var c=document.createElement("div");c.className="cell";c.innerHTML="<b></b><div class='stage' style='height:auto;padding:10px'><button class='lis'>Listen</button></div>";c.querySelector("b").textContent=e[0];
+   c.querySelector("button").onclick=function(){if(!SNDST.on)setSound(true);SNDST.voice={};SNDUI.lock(e[1]||undefined)};d5.querySelector(".row").appendChild(c)});
+  L.appendChild(d5);
 }
 var RCTIMER=null;
 function recruitTab(){

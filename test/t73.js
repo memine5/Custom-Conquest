@@ -9,7 +9,7 @@ const mk=(sel)=>{const e=d.createElement(sel[0]==='.'?'div':'div');if(sel[0]==='
 const anim=['#fxroot','.dfx','.btov','#cutin','.flycard','.btripple'].map(mk);
 const maxAnim=Math.max(...anim.map(z));
 ok(maxAnim>=81&&maxAnim<=96,'animation layers found, highest z-index '+maxAnim);
-for(const s of ['#bsum','#rtpop','#rndbar','#rtbar','#rfbar','#rwbar','#amokbar','#pkbar','#pickbar','#cpop','#cpprompt','#achoice','#ilp','.ilres','#polwin','#awaypop','#seatpick']){
+for(const s of ['#bsum','#rtpop','#rndbar','#rtbar','#rfbar','#rwbar','#amokbar','#pkbar','#pickbar','#cpstack','#cpprompt','#achoice','#ilp','.ilres','#polwin','#awaypop','#seatpick']){
   const e=mk(s);ok(z(e)>maxAnim,s+' (z '+z(e)+') is above animations ('+maxAnim+')');
 }
 ok(z(mk('.hdrag'))>z(mk('#bsum')),'a dragged hand card stays above popups');

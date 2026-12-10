@@ -309,7 +309,7 @@ var MAHSIG = "",
     mist: "#ece4ff",
     fate: "#f7f7f7",
     ember: "#ff8a2a",
-    frost: "#dff6ff",
+    frost: "#8ff0c8",
     haze: "#ffd88a",
   };
 function maKDeck(k) {

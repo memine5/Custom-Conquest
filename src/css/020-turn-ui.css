@@ -76,7 +76,7 @@
 #phases .ph.csprep{box-shadow:inset 0 -2px 0 #ffd877}#phases .ph.csstrike{box-shadow:inset 0 -2px 0 #ff6a3a}
 #rwbar{position:fixed;left:50%;top:98px;transform:translateX(-50%);z-index:62;background:#160f06;color:#f3e6c0;border:2px solid #ffd84a;border-radius:10px;padding:9px 14px;font:500 14px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.55);max-width:calc(100vw - 32px);text-align:center}#rwbar[hidden]{display:none}#rwbar>b{display:block;font-family:Cinzel,Georgia,serif;color:#ffd877;margin-bottom:6px}#rwbar .rwr{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:4px}#rwbar .rww{color:#cbb88f;font-size:13px}
 /* popups and pick bars always sit above every animation layer (animations are at most 96); only a card being dragged (100) is higher */
-#bsum,#rtpop,#rndbar,#rtbar,#rfbar,#rwbar,#amokbar,#pkbar,#pickbar,#cpop,#cpprompt,#achoice,#ilp,.ilres,#polwin{z-index:98}
+#bsum,#rtpop,#rndbar,#rtbar,#rfbar,#rwbar,#amokbar,#pkbar,#pickbar,#cpstack,#cpprompt,#achoice,#ilp,.ilres,#polwin{z-index:98}
 
 /* online popups: lost-connection notice (top-middle, click-through) and the "choose your kingdom" window */
 #awaypop{position:fixed;left:50%;top:98px;transform:translateX(-50%);z-index:98;pointer-events:none;display:flex;flex-direction:column;gap:6px;align-items:center;max-width:calc(100vw - 32px)}#awaypop[hidden]{display:none}
@@ -203,7 +203,7 @@ b.gterm{font:inherit!important;font-weight:700!important;text-decoration:underli
 .hcard.hsildrop{animation:hsildrop .9s ease-in-out}
 @keyframes hsildrop{0%{filter:none;transform:none;opacity:1}35%{filter:grayscale(.6) brightness(.85);transform:translateY(2px)}100%{filter:grayscale(1) brightness(.72);transform:translateY(10px);opacity:.75}}
 @media (prefers-reduced-motion:reduce){.hcard.hsildrop{animation:none}}
-#cpop .cprolls{display:block;margin:6px auto 0;height:auto;max-width:100%}
+.cpopc .cprolls{display:block;margin:6px auto 0;height:auto;max-width:100%}
 .hcard.archon{outline:2px solid var(--gold)}
 #pickbar.archmini{width:auto!important;left:auto!important;right:12px;padding:4px}
 #pickbar.archmini button{padding:6px 12px;border-radius:14px;cursor:pointer}
@@ -303,7 +303,6 @@ body.inarena #rndbar{display:none!important}
 #nxcol #autolockbtn{margin:0;font-size:11px;padding:2px 8px;line-height:1.3}
 .hcard.pilec{opacity:.9}
 /* each player's card popup has its own place across the map, left to right in seat order */
-#cpop[data-slot]{left:clamp(calc(var(--mapl,0px) + 8px),calc(var(--mapl,0px) + (var(--sidel,100vw) - var(--mapl,0px)) * var(--cps,.5) - var(--cpw) / 2),calc(var(--sidel,100vw) - var(--cpw) - 8px))!important;clip-path:none}
 #endvotebtn{margin:0}#endvotebtn.on{border-color:#ffd877;color:#ffd877}
 body.spec #endvotebtn{display:none!important}
 /* lobby: eight seat cards fit on a desktop screen without scrolling (4 across, 2 rows, tighter cards) */
@@ -454,3 +453,13 @@ body.spec #endvotebtn{display:none!important}
 .cplx{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#14100a;margin-left:6px}
 .cplx-simple{background:#4fa36a}.cplx-moderate{background:#d4a52a}.cplx-complex{background:#c0583e;color:#fff}
 @media (max-width:600px){#hp-body .hwcard{padding:10px 12px 12px;margin:10px 0}#hp-body .hwnav{position:static;margin:0 0 6px}}
+/* request CL: glossary categories */
+.hpchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.hpchip{font:inherit;font-size:13px;padding:5px 12px;min-height:32px;border-radius:999px;border:1px solid var(--line);background:#120e07;color:var(--text);cursor:pointer}
+.hpchip.on{background:#3a2c12;border-color:#e8b84a;color:#ffe9a0}
+.hpcat{margin:16px 0 4px;font-size:15px;color:#ffe9a0;border-bottom:1px solid var(--line);padding-bottom:4px}
+/* request CL: the card popups share one row at the top middle of the map */
+#cpstack{position:fixed;z-index:98;top:calc(var(--mapt,0px) + 12px);left:var(--mapl,0px);width:calc(var(--sidel,100vw) - var(--mapl,0px));display:flex;justify-content:center;align-items:flex-start;gap:10px;pointer-events:none;--cpn:1;--cpw:min(270px,calc((var(--sidel,100vw) - var(--mapl,0px) - 24px - 10px * (var(--cpn) - 1)) / var(--cpn)))}
+#cpstack .cpopc{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:var(--cpw)!important;flex:none;clip-path:none!important;animation-name:cpin3;animation-duration:.3s}
+#cpstack .cpopc.out{opacity:0;transform:translateY(-24px)}
+@keyframes cpin3{0%{opacity:0;transform:translateY(-24px)}100%{opacity:1;transform:none}}

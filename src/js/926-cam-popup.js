@@ -72,7 +72,7 @@ function camPopWait() {
   insetOpen = function () {
     var r = io0.apply(this, arguments);
     try {
-      var p = document.getElementById("cpop");
+      var p = document.getElementById("cpstack");
       if (p && INSET) {
         p.style.visibility = "hidden";
         INSET.hidPop = p;
