@@ -17,7 +17,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
 | `190-starting-army.js` | 224 | Starting army |  |
-| `200-sandbox.js` | 3958 | Testing sandbox | render |
+| `200-sandbox.js` | 3962 | Testing sandbox | render |
 | `210-treasure-deck.js` | 544 | Treasure deck |  |
 | `220-blood-deck.js` | 450 | Blood deck effects |  |
 | `230-greed-deck.js` | 612 | Greed deck effects |  |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 563 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 564 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 209 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -178,4 +178,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `986-perf.js` | 5 |  |  |
 | `987-lock-sounds.js` | 163 | A lock-in sound for every deck (request CL) |  |
 | `988-milestones.js` | 139 |  | room, render, nextPhase |
+| `989-bot-core.js` | 259 | Bots (Request CU): computer-controlled kingdoms, run by the host | localOK, nextPhase, startLobby, seatOpenFor |
+| `990-bot-eval.js` | 121 | Bots: strength and value maths (Request CU) |  |
+| `991-bot-brain.js` | 160 | Bots: what each level does in each phase (Request CU) |  |
+| `992-bot-lobby.js` | 92 | Bots in the lobby (Request CU): each seat the host controls can be a person or a bot | setCfg, offSeat, buildLobbyDom, renderLobby |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

@@ -2791,7 +2791,7 @@ function qRun(b) {
         continue;
       }
       var gr = okGroups(ok);
-      if (!S.auto && x.u.owner !== 9 && gr.length > 1 && !isOff(x.u.owner)) {
+      if (!S.auto && x.u.owner !== 9 && gr.length > 1 && !isOff(x.u.owner) && !isBot(x.u.owner)) {
         b.pk = { o: x.u.owner, ad: x.u.def, opts: gr };
         return false;
       }

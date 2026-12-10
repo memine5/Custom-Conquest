@@ -463,3 +463,9 @@ body.spec #endvotebtn{display:none!important}
 #cpstack .cpopc{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:var(--cpw)!important;flex:none;clip-path:none!important;animation-name:cpin3;animation-duration:.3s}
 #cpstack .cpopc.out{opacity:0;transform:translateY(-24px)}
 @keyframes cpin3{0%{opacity:0;transform:translateY(-24px)}100%{opacity:1;transform:none}}
+
+/* bots in the lobby (Request CU) */
+.botrow { margin: 6px 0 2px; }
+.botbtns { display: flex; flex-wrap: wrap; gap: 4px; }
+.botbtns button { flex: 1 1 0; min-width: 0; min-height: 30px; padding: 2px 8px; font-size: 12px; border-radius: 8px; }
+.botbtns button[aria-pressed="true"] { background: var(--sc, #888); color: #fff; font-weight: 700; }
