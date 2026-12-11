@@ -2963,7 +2963,7 @@ function runAmok() {
 }
 function movers(b, o) {
   return inB(b).filter(function (u) {
-    return u.owner === o && def(u.def).move > 0;
+    return u.owner === o && chMove(u) > 0;
   });
 }
 function retreatOptions(b, o) {
@@ -2980,7 +2980,7 @@ function retreatOptions(b, o) {
       return false;
     if (!(ownC(c, o) || c.owner === 0 || allied(c.owner, o))) return false;
     return mv.every(function (u) {
-      return hasKw(def(u.def), "flying") || isSeaU(u) === c.sea;
+      return kw(u, "flying") || isSeaU(u) === c.sea;
     });
   });
 }
@@ -2992,13 +2992,13 @@ function doRetreat(b, o, dest) {
   var f1 = Math.max.apply(
       null,
       mv.map(function (u) {
-        return def(u.def).move;
+        return chMove(u);
       }),
     ),
     f2 = Math.max.apply(
       null,
       en.map(function (u) {
-        return def(u.def).move;
+        return chMove(u);
       }),
     );
   var gu = en.filter(function (u) {

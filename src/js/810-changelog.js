@@ -16,7 +16,16 @@ var CHANGELOG = [
     v: 9,
     cur: true,
     title: "Everything since the last merge",
-    areas: [["misc", ["In the Codex Units tab every elite is shown right after its base unit, including the Chimera (Monster) and the Juggernaut (Siege engine)."]]],
+    areas: [
+      ["misc", ["In the Codex Units tab every elite is shown right after its base unit, including the Chimera (Monster) and the Juggernaut (Siege engine)."]],
+      [
+        "fixes",
+        [
+          "A dungeon reward now shows up when its reward text plays after the fight: your gold and artifact numbers go up and the Artifact found popup appears then, not when the battle starts.",
+          "A built Chimera keeps its HP after Conquest instead of dropping back to 1 HP, and its built move and Flying are used when it retreats.",
+        ],
+      ],
+    ],
   },
   {
     v: 8,

@@ -8,7 +8,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 
 | Module | Lines | What it is | Wraps |
 |---|---|---|---|
-| `110-core.js` | 4447 | Core: map generation, units, combat, phases, networking, render, menus |  |
+| `110-core.js` | 4449 | Core: map generation, units, combat, phases, networking, render, menus |  |
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 220 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 268 | Movement glide | glideFor |
@@ -77,14 +77,14 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `780-ready-nudge.js` | 52 | "Everyone's ready, waiting for you" popup + chime (online only) | render |
 | `820-card-short.js` | 67 | shorter wording for long card descriptions |  |
 | `830-move-plan.js` | 329 | Move phase split into Plan and Go | nextPhase, applyIntent, commit, snapshot, drawTokens, nextLabel, render |
-| `840-artifact-fanfare.js` | 63 | "Artifact found!" popup + fanfare for the player whose heroes get one | render |
+| `840-artifact-fanfare.js` | 39 | "Artifact found!" popup + fanfare for the player whose heroes get one |  |
 | `850-game-clock.js` | 34 | Game timer: play time (hours and minutes) next to the turn number | render |
 | `860-dowsing.js` | 102 | Dowsing: a permanent buff for event card draws | drawFor, applyIntent, snapshot |
 | `870-encore-morph.js` | 66 | Encore in your hand turns into a copy of the last card you played | render |
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 588 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 597 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 209 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -188,6 +188,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `995-map-styles.js` | 564 |  | renderLobby |
 | `996-lobby-lockin.js` | 152 | One Lock in button in the lobby (Request CZ): replaces Start game; all locked | renderLobby |
 | `997-elite-rework.js` | 272 | Elite rework, stage 1 (Request DA): elites are bought for 50g + 1 artifact (one on the board per player). General, Raider, Archmage, Airship, Maelstrom and Hydra are available; all nine elites are available. | doBuy, expireSummons, shownTo, kw, commit, render, computeReach, doMove, nextPhase, renderBuy |
-| `998-chimera.js` | 270 | The Chimera (Request DA stage 2): an elite built with points. | applyIntent, doBuy, mvOf, kw, settle, drawPhase, render |
+| `998-chimera.js` | 281 | The Chimera (Request DA stage 2): an elite built with points. | applyIntent, doBuy, mvOf, kw, settle, drawPhase, render |
 | `998-juggernaut-citadel.js` | 478 | Elite stage 3 (Request DA): the Juggernaut and the Citadel. | applyIntent, mvOf, kw, startBattles, expireSummons, income, doBuy, render, tokDown, drawTrapIcons, phaseIdle |
+| `998-reward-hold.js` | 78 | Dungeon rewards show up with their popup (Request DO) | render, dfxShow |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

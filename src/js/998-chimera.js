@@ -40,6 +40,17 @@ function chMoved(o, b) {
   });
   return c;
 }
+/* the HP a unit heals back to at the end of Conquest: a built Chimera has its own, everyone else the roster HP (or less) */
+function chBaseHp(u, d) {
+  if (u && u.def === "chimera" && u.cb) return u.cb.hp;
+  return Math.min(d ? d.hp : 1, u.mhp || (d ? d.hp : 1));
+}
+/* the move a unit has before cards and statuses: a built Chimera has its own, everyone else the roster move */
+function chMove(u) {
+  if (u && u.def === "chimera" && u.cb) return u.cb.mv;
+  var d = u && def(u.def);
+  return d ? d.move : 0;
+}
 function chimeras(k) {
   return G
     ? G.units.filter(function (u) {

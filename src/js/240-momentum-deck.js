@@ -510,7 +510,7 @@ FX["momentum-forced-march"] = function (k, p) {
   if (!u || u.dead || u.owner !== k || !def(u.def) || !(def(u.def).move > 0) || u.def === "castle" || u.def === "fort")
     return "Pick one of your units.";
   if (ph !== "Move" && inFight(u)) return "That unit is in a battle.";
-  u.left = def(u.def).move;
+  u.left = chMove(u);
   setSt(u, "Driven", G.turn);
   if (ph !== "Move") {
     u.fl = G.turn;

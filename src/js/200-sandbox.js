@@ -144,7 +144,7 @@ function doSandbox(k, it) {
         return;
       }
       var d = def(u.def);
-      if (d) u.hp = (u.fhp ? foBaseHp(u) : Math.min(d.hp, u.mhp || d.hp)) + (u.tb || 0);
+      if (d) u.hp = (u.fhp ? foBaseHp(u) : chBaseHp(u, d)) + (u.tb || 0);
     });
     log("Every unit is healed (sandbox).");
     return "";

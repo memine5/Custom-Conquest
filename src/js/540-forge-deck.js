@@ -180,7 +180,7 @@ function foBaseHp(u) {
   var d = def(u.def),
     b = d ? d.hp : 1;
   if (u.fhp) return u.mhp ? Math.min(u.mhp, u.fhp) : u.fhp;
-  return Math.min(b, u.mhp || b);
+  return chBaseHp(u, d);
 }
 function foApply(u, id, on) {
   if (id !== FO_PLATE) return;
