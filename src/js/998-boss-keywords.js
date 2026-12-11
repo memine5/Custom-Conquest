@@ -12,7 +12,7 @@ var BOSSKW = {
   "maddening melody": "Enemy units entering its lair have a 20% chance to become allied for the turn.",
   bulwark: "This unit is surrounded by a shield that also blocks movement and follows the unit as it moves.",
   overgrowth: "Plants a hidden Sinkhole, Brambles or Ambush trap on a free lair space each turn. An Ambush summons dungeon guardians that scale with strength.",
-  reflect: "Creates an illusory copy of itself each turn. The boss has a 25% chance to join a battle where a copy stood.",
+  reflect: "Creates three illusory copies of itself each turn. The boss has a 50% chance to join a battle where a copy stood.",
 };
 /* deck -> [normal keywords, unique keyword] */
 var BOSSKWS = {
@@ -388,12 +388,13 @@ function bossLiving(k) {
       });
       bossLiving("reflect").forEach(function (e) {
         var L = e[0],
-          u = e[1],
-          n = L.cells[Math.floor(Math.random() * L.cells.length)],
-          c = ilPhantom(u, n);
-        c.mhp = u.mhp;
-        c.bd = { n: u.bd.n, d: u.bd.d };
-        c.lair = u.lair;
+          u = e[1];
+        for (var ci = 0; ci < 3; ci++) {
+          var c = ilPhantom(u, L.cells[Math.floor(Math.random() * L.cells.length)]);
+          c.mhp = u.mhp;
+          c.bd = { n: u.bd.n, d: u.bd.d };
+          c.lair = u.lair;
+        }
       });
       bossCleanUp();
     } catch (e) {}
@@ -438,7 +439,7 @@ function bossLiving(k) {
     var en = G.units.filter(function (u) {
       return u.at === b.at && !u.dead && !u.cd && u.owner !== 9;
     });
-    if (!en.length || bossPow(bu) < 1.15 * botPow(en) || Math.random() >= 0.25) return;
+    if (!en.length || bossPow(bu) < 1.15 * botPow(en) || Math.random() >= 0.5) return;
     bu.at = b.at;
     bu.moved = true;
     log(L.nm + " steps out of the illusion to fight at " + cells[b.at].name + ".");
