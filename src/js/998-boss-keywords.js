@@ -11,8 +11,8 @@ var BOSSKW = {
   starfall: "Casts Meteor shower on two random spaces in its lair at the start of the combat phase.",
   "maddening melody": "Enemy units entering its lair have a 20% chance to become allied for the turn.",
   bulwark: "This unit is surrounded by a shield that also blocks movement and follows the unit as it moves.",
-  overgrowth: "Fills its lair with traps over time.",
-  reflect: "Creates an illusory copy of itself every round.",
+  overgrowth: "Plants a hidden Sinkhole, Brambles or Ambush trap on a free lair space each turn.",
+  reflect: "Creates an illusory copy of itself each turn. The boss can join a battle where a copy stood.",
 };
 /* deck -> [normal keywords, unique keyword] */
 var BOSSKWS = {
@@ -75,6 +75,7 @@ function bossTipDef(u, d) {
   if (!isBoss(u) || !d) return d;
   var o = {};
   for (var q in d) o[q] = d[q];
+  if (!u.bd) return d;
   o.hp = u.mhp;
   o.dmg = u.bd.n + "d" + u.bd.d;
   var pw = BOSSPW[BOSSPOOL[d.bi].dk],
@@ -82,6 +83,8 @@ function bossTipDef(u, d) {
   o.kw = (d.kw || []).concat([
     { n: "Boss power: " + pw[0], d: pw[1] + " Held by: " + (G.bs && G.bs.pw[BOSSPOOL[d.bi].name] ? F[G.bs.pw[BOSSPOOL[d.bi].name]].name : "nobody") + "." },
   ]);
+  if (u.shm)
+    o.kw = o.kw.concat([{ n: "Shield", d: u.sh + "/" + u.shm + " HP. Hits go to the shield first. While it stands, enemy units can\u2019t leave this space." }]);
   return o;
 }
 function bossLairText(n) {
@@ -293,4 +296,196 @@ function bossStarfall() {
     return r;
   };
   window.RealmBossKw = { kw: BOSSKW, kws: BOSSKWS, pw: BOSSPW, tip: bossTipDef, lairText: bossLairText, starfall: bossStarfall, bkw: bkw, hit: dealHit, madTier: madTier, okT: okT, rollSet: rollSet, kwOf: kw, commit: function () { commit(); }, moveOne: function (L) { bossMoveOne(L); }, rewards: bossRewards, defOf: def };
+})();
+
+/* ===== Request DT: Bulwark, Overgrowth, Reflect ===== */
+/* Bulwark: a shield of 10 HP x strength that takes hits first and stops enemy units leaving the boss's space */
+function bossShield(t) {
+  return Math.max(1, Math.round(10 * bossStr(t)));
+}
+var BOSSTRAPS = ["sinkhole", "brambles", "ambush"];
+function bossLiving(k) {
+  var out = [];
+  if (G && G.bs)
+    G.bs.lairs.forEach(function (L) {
+      var u = bossUnit(L);
+      if (u && bkw(u, k)) out.push([L, u]);
+    });
+  return out;
+}
+(function () {
+  var sp = bossSpawn;
+  bossSpawn = function (L) {
+    var u = sp.apply(this, arguments);
+    if (bkw(u, "bulwark")) {
+      u.shm = bossShield(G.turn);
+      u.sh = u.shm;
+    }
+    return u;
+  };
+  var d0 = dealHit0;
+  dealHit0 = function (x, t, res, amt) {
+    if (t && t.sh > 0 && !t.dice) {
+      var ab = Math.min(t.sh, amt);
+      t.sh -= ab;
+      amt -= ab;
+      if (res && res.shield !== undefined) res.shield += ab;
+      if (amt <= 0) return;
+    }
+    return d0.call(this, x, t, res, amt);
+  };
+  /* the shield stops enemy units leaving the boss's space */
+  var dm = doMove;
+  doMove = function (idm, n, seat) {
+    try {
+      var hold = null;
+      G.units.forEach(function (u) {
+        if (!idm[u.id] || u.dead || hold || n === u.at) return;
+        var b = G.units.filter(function (x) {
+          return x.at === u.at && !x.dead && !x.cd && x.sh > 0 && bkw(x, "bulwark") && foe(x.owner, u.owner);
+        })[0];
+        if (b) hold = b;
+      });
+      if (hold) return "The shield of " + def(hold.def).name + " holds this space: units can\u2019t leave it until the shield is broken.";
+    } catch (e) {}
+    return dm.apply(this, arguments);
+  };
+  /* turn start: shield grows with the curve (no healing), Overgrowth plants a trap, Reflect makes a copy */
+  var nt = bossNewTurn;
+  bossNewTurn = function () {
+    nt.apply(this, arguments);
+    try {
+      var T = G.turn;
+      bossLiving("bulwark").forEach(function (e) {
+        var u = e[1],
+          nm = bossShield(T);
+        if (u.shm !== undefined && nm !== u.shm) {
+          u.sh += nm - u.shm;
+          u.shm = nm;
+        }
+      });
+      bossLiving("overgrowth").forEach(function (e) {
+        var L = e[0],
+          free = L.cells.filter(function (n) {
+            return (
+              !(G.traps || []).some(function (t) {
+                return t.at === n && t.o === 9;
+              }) &&
+              !G.units.some(function (u) {
+                return u.at === n && !u.dead && !u.cd && u.owner !== 9;
+              })
+            );
+          });
+        if (!free.length) return;
+        G.traps = G.traps || [];
+        G.traps.push({
+          id: G.nid++,
+          t: BOSSTRAPS[Math.floor(Math.random() * BOSSTRAPS.length)],
+          o: 9,
+          at: free[Math.floor(Math.random() * free.length)],
+          hid: true,
+        });
+      });
+      bossLiving("reflect").forEach(function (e) {
+        var L = e[0],
+          u = e[1],
+          n = L.cells[Math.floor(Math.random() * L.cells.length)],
+          c = ilPhantom(u, n);
+        c.mhp = u.mhp;
+        c.bd = { n: u.bd.n, d: u.bd.d };
+        c.lair = u.lair;
+      });
+      bossCleanUp();
+    } catch (e) {}
+  };
+  /* Ambush traps of a lair hit the unit that walks in for 1 */
+  var tt = trigTraps;
+  trigTraps = function (n, seat) {
+    try {
+      (G.traps || [])
+        .filter(function (t) {
+          return t.at === n && t.o === 9 && t.t === "ambush" && foe(9, seat);
+        })
+        .forEach(function (t) {
+          G.traps = G.traps.filter(function (x) {
+            return x !== t;
+          });
+          log("\u26a0 " + F[seat].name + " walks into an ambush at " + cells[n].name + "!");
+          trapHit(t, n, seat, 1);
+        });
+    } catch (e) {}
+    return tt.apply(this, arguments);
+  };
+  /* Reflect: before the first attack of a battle where a copy stands, the real boss may reinforce it */
+  function reinforce(b) {
+    if (!G || !G.bs || !b || b.done) return;
+    var cp = G.units.filter(function (u) {
+      return u.ph && isBoss(u) && u.at === b.at && !u.dead && u.lair !== undefined;
+    })[0];
+    if (!cp) return;
+    var L = G.bs.lairs[cp.lair],
+      bu = L && bossUnit(L);
+    if (!bu || bu.at === b.at || bu.ph) return;
+    var en = G.units.filter(function (u) {
+      return u.at === b.at && !u.dead && !u.cd && u.owner !== 9;
+    });
+    if (!en.length || bossPow(bu) < 1.15 * botPow(en)) return;
+    bu.at = b.at;
+    bu.moved = true;
+    log(L.nm + " steps out of the illusion to fight at " + cells[b.at].name + ".");
+    try {
+      saSides();
+    } catch (e) {}
+  }
+  var f0 = fightRound0;
+  fightRound0 = function (b) {
+    try {
+      reinforce(b);
+    } catch (e) {}
+    return f0.apply(this, arguments);
+  };
+  var f1 = fightRound;
+  fightRound = function (b) {
+    try {
+      reinforce(b);
+    } catch (e) {}
+    return f1.apply(this, arguments);
+  };
+})();
+/* traps and copies of a lair whose boss is gone disappear */
+function bossCleanUp() {
+  G.bs.lairs.forEach(function (L, i) {
+    if (bossUnit(L)) return;
+    G.traps = (G.traps || []).filter(function (t) {
+      return !(t.o === 9 && cells[t.at] && cells[t.at].lair === i + 1);
+    });
+    G.units.forEach(function (u) {
+      if (u.ph && isBoss(u) && u.lair === i && !u.dead) u.dead = true;
+    });
+  });
+}
+(function () {
+  var rw = bossRewards;
+  bossRewards = function () {
+    rw.apply(this, arguments);
+    try {
+      bossCleanUp();
+    } catch (e) {}
+  };
+  if (window.RealmBossKw) {
+    window.RealmBossKw.shield = bossShield;
+    window.RealmBossKw.newTurn = function () {
+      bossNewTurn();
+    };
+    window.RealmBossKw.move = function (i, n, seat) {
+      var idm = {};
+      G.units.forEach(function (u) {
+        if (u.at === i && u.owner === seat && !u.dead) idm[u.id] = 1;
+      });
+      return doMove(idm, n, seat);
+    };
+    window.RealmBossKw.hit0 = dealHit0;
+    window.RealmBossKw.fight = fightRound0;
+    window.RealmBossKw.trig = trigTraps;
+  }
 })();
