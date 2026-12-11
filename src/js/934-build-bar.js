@@ -127,7 +127,26 @@ function bldPick(t) {
   render();
 }
 /* the Castle button without a chosen space: click a space to place it */
-var CASPK = false;
+var CASPK = false,
+  CAMSG = "",
+  CATM = 0;
+/* why the Castle button cannot be used now ("" = it can); shown right under the Build row */
+function caWhy(k, cd, can, cp) {
+  var lim = 1 + (tHas(k, "castle2") ? 1 : 0);
+  if (!can) return "Castles can be bought only in the Setup or Recruit phase.";
+  if (G.gold[k] < cp) return F[k].name + " can\u2019t afford a Castle (" + cp + "g).";
+  if (G.castleBought[k] >= lim) return "Only " + lim + " castle" + (lim > 1 ? "s" : "") + " can be bought per game.";
+  return "";
+}
+function caSay(t) {
+  CAMSG = t;
+  clearTimeout(CATM);
+  if (t)
+    CATM = setTimeout(function () {
+      CAMSG = "";
+      render();
+    }, 6000);
+}
 function caspkOk() {
   return !!(G && CASPK && (PH[G.ph] === "Recruit" || PH[G.ph] === "Setup"));
 }
@@ -141,7 +160,7 @@ function caspkOk() {
         var cd = def("castle"),
           ce = placeCheck(cd, acting, n).err;
         if (ce) {
-          bmsg = ce;
+          caSay(ce);
           render();
           return;
         }
@@ -288,16 +307,20 @@ SEALIDS.lasting.push("stone-master-builder");
         cb.type = "button";
         cb.setAttribute("aria-disabled", String(coff));
         if (coff) cb.className = "dis";
+        var cwhy = caWhy(k, cd, can, cp);
+        if (cwhy) cb.title = cwhy;
         cb.addEventListener("click", function () {
           hideTip();
-          if (coff) {
-            bmsg = can ? F[k].name + " can’t afford a " + cd.name + "." : "";
+          var why = caWhy(k, cd, can, cp);
+          if (why) {
+            CASPK = false;
+            caSay(why);
             render();
             return;
           }
+          caSay("");
           if (sel >= 0 && !placeCheck(cd, k, sel).err) return buy(cd.id);
           CASPK = !CASPK;
-          bmsg = "";
           render();
         });
         tipOn(cb, cd);
@@ -327,8 +350,8 @@ SEALIDS.lasting.push("stone-master-builder");
       ttl.id = "buildrow-t";
       buy.parentNode.insertBefore(ttl, buy.nextSibling);
       ttl.parentNode.insertBefore(row, ttl.nextSibling);
-      if (CASPK) {
-        var ch = mk("p", "Click a land space you own to place the Castle. Esc cancels.", "hint");
+      if (CASPK || CAMSG) {
+        var ch = mk("p", CAMSG || "Click a land space you own to place the Castle. Esc cancels.", "hint");
         ch.id = "buildrow-h";
         row.parentNode.insertBefore(ch, row.nextSibling);
       }

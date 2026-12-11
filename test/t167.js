@@ -62,6 +62,10 @@ d.getElementById('pfxt')&&(d.getElementById('pfxt').innerHTML='');
 G.fx.rcq.push({id:G.nid++,at,def:'dragon',o:k});S.st.voice=new Proxy({},{set(t,kk,v){seen.push(kk);t[kk]=v;return true}});seen.length=0;
 RC.check();await sleep(300);ok(pt()===0,'reduced motion draws no picture');ok(seen.includes('mv-recruit'),'but the recruit sound still plays');
 w.matchMedia=()=>({matches:false,addListener(){},removeListener(){},addEventListener(){}});
+// the very first purchase of a game (no G.fx yet) is not swallowed as the first look
+{d.getElementById('pfxt')&&(d.getElementById('pfxt').innerHTML='');const fx0=G.fx;G.fx=undefined;RC.st.last=-1;RC.check();
+G.fx={rcq:[{id:G.nid++,at,def:'dragon',o:k}]};RC.check();await sleep(300);ok(pt()>=2,'the first purchase of a game still plays its entrance');G.fx=fx0;}
+
 // sounds
 const run=(key,...a)=>{nodes=0;S.st.voice={};S.mv(key,...a);return nodes};
 for(const key of ['teleport','board','bad','select','flag'])ok(run(key)>0&&run(key)<40,key+' makes sound ('+run(key)+')');

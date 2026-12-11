@@ -277,7 +277,7 @@ var RCT = {
   wizard: [[{ opacity: 0, transform: "scale(.2) rotate(-200deg)", filter: "brightness(3)" }, { opacity: 1, transform: "scale(1.15) rotate(10deg)", filter: "brightness(1.8)", offset: 0.6 }, { transform: "scale(1) rotate(0deg)", filter: "brightness(1)" }], 900, "ease-out", 0],
   warship: [[{ opacity: 1, clipPath: "inset(100% 0 0 0)", transform: "translateY(14px)" }, { clipPath: "inset(0 0 0 0)", transform: "translateY(-4px) rotate(-5deg)", offset: 0.65 }, { transform: "translateY(1px) rotate(3deg)", offset: 0.82 }, { clipPath: "inset(0 0 0 0)", transform: "translateY(0) rotate(0deg)" }], 1100, "ease-out", 0],
   monster: [[{ opacity: 0, transform: "scale(.2,.05)" }, { opacity: 1, transform: "scale(.9,1.35)", offset: 0.45 }, { transform: "scale(1.15,.9)", offset: 0.65 }, { transform: "scale(1,1)" }], 800, "ease-out", 8],
-  siege: [[{ opacity: 0, transform: "translate(-44px,0)" }, { opacity: 1, transform: "translate(-30px,0) rotate(-3deg)", offset: 0.15 }, { transform: "translate(-14px,0) rotate(3deg)", offset: 0.4 }, { transform: "translate(0,0) rotate(-2deg)", offset: 0.7 }, { transform: "translate(0,0) rotate(0deg)" }], 1000, "ease-out", 8],
+  siege: [[{ opacity: 1, clipPath: "inset(100% 0 0 0)", transform: "translateY(6px)" }, { clipPath: "inset(0 0 0 0)", transform: "translateY(0)", offset: 0.7 }, { transform: "translateY(-3px)", offset: 0.84 }, { clipPath: "inset(0 0 0 0)", transform: "translateY(0)" }], 700, "ease-out", 8],
   storm: [[{ opacity: 0, transform: "rotate(540deg) scale(.1)" }, { opacity: 1, transform: "rotate(180deg) scale(1.2)", offset: 0.6 }, { transform: "rotate(0deg) scale(1)" }], 900, "ease-out", 0],
   dragon: [[{ opacity: 0, transform: "translate(0,-70px) scale(1.7)" }, { opacity: 1, transform: "translate(0,-40px) scale(1.5)", offset: 0.15 }, { transform: "translate(0,0) scale(1,1)", offset: 0.55, easing: "ease-in" }, { transform: "scale(1.25,.75)", offset: 0.62 }, { transform: "translate(0,-6px) scale(.95,1.08)", offset: 0.78 }, { transform: "translate(0,0) scale(1,1)" }], 1000, "ease-out", 10],
   castle: [[{ opacity: 1, clipPath: "inset(100% 0 0 0)", transform: "translateY(16px)" }, { clipPath: "inset(0 0 0 0)", transform: "translateY(-2px)", offset: 0.7 }, { transform: "translateY(1px)", offset: 0.85 }, { clipPath: "inset(0 0 0 0)", transform: "translateY(0)" }], 1100, "ease-out", 0],
@@ -292,7 +292,7 @@ function rcRecipe(id) {
 /* ---- Request DL: card-style entrances. Intensity follows the unit's BASE cost (roster cost, never the discounted price) and each unit
    only gets the layers its own theme needs: tier 0 = up to 3g, tier 1 = 4 to 19g, tier 2 = 20 to 49g, tier 3 = elites (50g). ---- */
 var RCDM = [0.75, 0.9, 1.05, 1.3],
-  RCTD = { wizard: 0.35, storm: 0.3 };
+  RCTD = { wizard: 0.35, storm: 0.3, siege: 0.9 };
 function rcTier(id) {
   if (RCELITE[id]) return 3;
   var d = def(id) || {},
@@ -408,15 +408,49 @@ var RCSC = {
     }
   },
   siege: function (g, x, y, col, T, D) {
-    [0.1, 0.3, 0.5].forEach(function (f, i) {
-      rcDust(g, x - 30 + i * 14, y, 3, f * D);
+    /* a workshop: wheels and timbers drop in, hammers tap sparks and sawdust, then the scaffold fades as the finished engine rises */
+    var tb = D * 0.9,
+      sc = mfx(g, "g", {}),
+      wood = "#9a7440",
+      dark = "#6e5028";
+    rcA(sc, [{ opacity: 1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: tb * 1.5 });
+    function drop(e, dl, from) {
+      rcA(e, [{ opacity: 0, transform: "translateY(-" + from + "px)" }, { opacity: 1, offset: 0.25 }, { opacity: 1, transform: "translateY(0)", offset: 0.7 }, { transform: "translateY(-2px)", offset: 0.85 }, { transform: "translateY(0)" }], { duration: tb * 0.3, delay: dl, easing: "ease-in" });
+    }
+    function plank(px, py, w, h, dl, c) {
+      var r = mfx(sc, "rect", { x: px, y: py, width: w, height: h, fill: c || wood, stroke: "#2a2318", "stroke-width": 0.8, opacity: 0 });
+      drop(r, dl, 26);
+      return r;
+    }
+    [-12, 12].forEach(function (dx, i) {
+      var wh = mfx(sc, "g", { opacity: 0 });
+      mfx(wh, "circle", { cx: x + dx, cy: y + 8, r: 5.5, fill: "#3a2c1a", stroke: dark, "stroke-width": 1.6 });
+      mfx(wh, "circle", { cx: x + dx, cy: y + 8, r: 1.6, fill: "#cdbf9a" });
+      drop(wh, i * tb * 0.1, 22);
     });
-    fxShards(g, x, y + 6, 5 + T * 3, rcA, D * 0.65, 22);
-    rcCrack(g, x, y);
-    rcRing(g, x, y + 6, 30, D * 0.65, col);
+    plank(x - 15, y + 2, 30, 3.5, tb * 0.18);
+    plank(x - 11, y - 9, 3.5, 11, tb * 0.3, dark);
+    plank(x + 8, y - 9, 3.5, 11, tb * 0.36, dark);
+    var arm = mfx(sc, "rect", { x: x - 12, y: y - 12, width: 26, height: 3.5, fill: wood, stroke: "#2a2318", "stroke-width": 0.8, opacity: 0 });
+    arm.style.transformOrigin = "0% 50%";
+    rcA(arm, [{ opacity: 0, transform: "rotate(-70deg)" }, { opacity: 1, offset: 0.15 }, { opacity: 1, transform: "rotate(0deg)", offset: 0.7 }, { transform: "rotate(-6deg)", offset: 0.85 }, { transform: "rotate(0deg)" }], { duration: tb * 0.35, delay: tb * 0.45, easing: "ease-in" });
     if (T >= 3) {
-      rcFlash(g, x, y, 26, D * 0.65, "#fff3b0");
-      rcDim(g, D * 1.2, 0.35);
+      plank(x - 15, y - 2, 30, 3, tb * 0.5, dark);
+      [-6, 6].forEach(function (dx, i) {
+        var b = mfx(sc, "rect", { x: x + dx - 1, y: y - 10, width: 2, height: 13, fill: "#cfd6e0", opacity: 0 });
+        rcA(b, [{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 0.2 }], { duration: tb * 0.3, delay: tb * 0.55 + i * 40 });
+      });
+    }
+    [0.35, 0.55, 0.75].forEach(function (f, i) {
+      var hx = x - 8 + i * 8;
+      fxSparks(g, hx, y - 4, 4 + T * 2, rcA, tb * f, 14, ["#fff3b0", "#ffb02e"]);
+      rcDust(g, hx, y - 2, 2, tb * f, "#d9c08a");
+    });
+    rcDust(g, x, y, 5, tb);
+    rcRing(g, x, y + 6, 32, tb, col);
+    if (T >= 3) {
+      rcFlash(g, x, y, 24, tb, "#fff3b0");
+      rcDim(g, D * 1.6, 0.3);
     }
   },
   storm: function (g, x, y, col, T, D) {
@@ -562,12 +596,12 @@ function rcEnter(id, o, at, dl) {
 /* one render wrapper with its own memory: plays each new entry of G.fx.rcq once */
 var RC979 = { g: null, last: -1 };
 function rcCheck() {
-  if (!G || !G.fx) return;
+  if (!G) return;
   if (G !== RC979.g) {
     RC979.g = G;
     if (fxNewGame()) RC979.last = -1;
   }
-  var q = G.fx.rcq || [],
+  var q = (G.fx && G.fx.rcq) || [],
     top = q.reduce(function (m, e) {
       return Math.max(m, e.id);
     }, 0);

@@ -21,4 +21,8 @@ ok(!!w.document.getElementById('buildrow-h'),'hint shown under the row');
 B.select(own);
 const n=w.RealmDebug().G.units.filter(u=>u.def==='castle'&&u.owner===1).length;
 ok(!B.caspk()&&n===2,'clicking an owned space places the Castle ('+n+')');
+// a refused Castle click says why right under the Build row
+{const g2=w.RealmDebug().G;g2.gold[1]=0;B.pick('fort');B.pick('fort');
+const cb2=[...w.document.querySelectorAll('#buildrow button')].find(b=>/Castle/.test(b.textContent));cb2.click();
+const hn=w.document.getElementById('buildrow-h');ok(hn&&/afford/.test(hn.textContent),'a refused Castle click explains why under the row: '+(hn&&hn.textContent));}
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();
