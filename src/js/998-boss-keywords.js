@@ -11,8 +11,8 @@ var BOSSKW = {
   starfall: "Casts Meteor shower on two random spaces in its lair at the start of the combat phase.",
   "maddening melody": "Enemy units entering its lair have a 20% chance to become allied for the turn.",
   bulwark: "This unit is surrounded by a shield that also blocks movement and follows the unit as it moves.",
-  overgrowth: "Plants a hidden Sinkhole, Brambles or Ambush trap on a free lair space each turn.",
-  reflect: "Creates an illusory copy of itself each turn. The boss can join a battle where a copy stood.",
+  overgrowth: "Plants a hidden Sinkhole, Brambles or Ambush trap on a free lair space each turn. An Ambush summons dungeon guardians that scale with strength.",
+  reflect: "Creates an illusory copy of itself each turn. The boss has a 25% chance to join a battle where a copy stood.",
 };
 /* deck -> [normal keywords, unique keyword] */
 var BOSSKWS = {
@@ -410,8 +410,17 @@ function bossLiving(k) {
           G.traps = G.traps.filter(function (x) {
             return x !== t;
           });
-          log("\u26a0 " + F[seat].name + " walks into an ambush at " + cells[n].name + "!");
-          trapHit(t, n, seat, 1);
+          var gn = Math.max(1, Math.round(bossStr(G.turn)));
+          for (var gi = 0; gi < gn; gi++) {
+            var dc = rndDice(),
+              g = { id: G.nid++, def: "guardian", owner: 9, at: n, hp: dc.length, left: 0, dice: dc, full: dc.slice(), moved: true };
+            if (Math.random() < 0.25) g.gk = GKW[Math.floor(Math.random() * GKW.length)];
+            G.units.push(g);
+          }
+          log("\u26a0 " + F[seat].name + " walks into an ambush at " + cells[n].name + ": " + gn + " dungeon guardian" + (gn === 1 ? "" : "s") + " attack" + (gn === 1 ? "s" : "") + ".");
+          try {
+            saSides();
+          } catch (e) {}
         });
     } catch (e) {}
     return tt.apply(this, arguments);
@@ -429,7 +438,7 @@ function bossLiving(k) {
     var en = G.units.filter(function (u) {
       return u.at === b.at && !u.dead && !u.cd && u.owner !== 9;
     });
-    if (!en.length || bossPow(bu) < 1.15 * botPow(en)) return;
+    if (!en.length || bossPow(bu) < 1.15 * botPow(en) || Math.random() >= 0.25) return;
     bu.at = b.at;
     bu.moved = true;
     log(L.nm + " steps out of the illusion to fight at " + cells[b.at].name + ".");

@@ -29,8 +29,13 @@ const og=as(1,'nature');G().traps=[];const nT=()=>G().traps.filter(t=>t.o===9&&L
 G().turn++;K.newTurn();ok(nT()===1,'a trap is planted '+nT());
 ok(G().traps.every(t=>['sinkhole','brambles','ambush'].includes(t.t)),'Nature trap in the lair');
 for(let i=0;i<40;i++){G().turn++;K.newTurn()}ok(nT()<=L[1].cells.length,'at most one per space '+nT());
-const tp=G().traps.find(t=>t.o===9&&L[1].cells.includes(t.at));const v=mk(3,tp.at);tp.t='sinkhole';const hv=v.hp;
+const tp=G().traps.find(t=>t.o===9&&L[1].cells.includes(t.at));const v=mk(3,tp.at);tp.t='sinkhole';
 K.trig(tp.at,3,[v]);ok(v.dead||G().traps.every(x=>x!==tp),'trap fires and is used up');
+// Ambush summons guardians scaling with strength
+const gcount=at=>G().units.filter(u=>u.def==='guardian'&&u.at===at&&!u.dead).length;
+const am=G().traps.find(t=>t.o===9&&L[1].cells.includes(t.at))||(G().traps.push({id:G().nid++,t:'ambush',o:9,at:L[1].cells[0],hid:true}),G().traps[G().traps.length-1]);am.t='ambush';
+G().turn=1;K.trig(am.at,3,[]);ok(gcount(am.at)===1,'Ambush summons 1 guardian early '+gcount(am.at));
+G().traps.push({id:G().nid++,t:'ambush',o:9,at:L[1].cells[0],hid:true});const before=gcount(L[1].cells[0]);G().turn=30;K.trig(L[1].cells[0],3,[]);ok(gcount(L[1].cells[0])-before===3,'Ambush summons 3 guardians at turn 30');
 // Reflect
 const rf=as(2,'illusion');const cp0=()=>G().units.filter(u=>u.ph&&u.lair===rf.lair&&!u.dead).length;
 G().turn++;K.newTurn();G().turn++;K.newTurn();G().turn++;K.newTurn();ok(cp0()===3,'a copy per turn, no cap '+cp0());
@@ -38,8 +43,10 @@ const cpy=G().units.find(u=>u.ph&&u.lair===rf.lair&&!u.dead);ok(!!cpy&&K.tip(cpy
 // reinforce: copy at a different space, strong boss
 rf.at=L[2].mid;const far=L[2].cells.find(n=>n!==rf.at);cpy.at=far;G().units.filter(u=>u!==cpy&&u.ph&&u.lair===rf.lair).forEach(u=>u.dead=true);
 const en=mk(1,far);en.hp=1;const bat={at:far,sides:[1,9],att:{1:1},round:0,log:[],done:false};
-try{K.fight(bat)}catch(e){}
-ok(rf.at===far,'the boss steps in to the battle');
+w.Math.random=()=>0.9;try{K.fight(bat)}catch(e){}
+ok(rf.at!==far,'the boss usually stays out (75%)');
+rf.at=L[2].mid;if(!G().units.includes(cpy))G().units.push(cpy);cpy.dead=false;cpy.at=far;en.dead=false;if(!G().units.includes(en))G().units.push(en);bat.done=false;w.Math.random=()=>0;try{K.fight(bat)}catch(e){}
+ok(rf.at===far,'the boss steps in to the battle (25%)');
 // copies and traps vanish when the boss is beaten
 rf.dead=true;G().bs.lk[rf.id]=1;K.rewards();ok(cp0()===0,'copies vanish with the boss');
 console.log(fails?'fails '+fails:'fails 0');process.exit(fails?1:0)}catch(e){console.log('ERR',e.stack);process.exit(1)}})()
