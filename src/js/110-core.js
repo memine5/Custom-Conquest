@@ -201,7 +201,7 @@ function fbm(x, y, s) {
 var MT = "continent";
 function mapCode() {
   return (
-    (MT === "ring" ? "r" : MT === "arch" ? "a" : MT === "isle" ? "i" : "c") +
+    (MSTYLES[MT] ? MSTYLES[MT].c : MT === "ring" ? "r" : MT === "arch" ? "a" : MT === "isle" ? "i" : "c") +
     S.toString(36) +
     (MSZ !== "m" ? "-" + MSZ : "")
   );
@@ -210,6 +210,7 @@ function genGeo() {
   return baseWH(genGeo0);
 }
 function genGeo0() {
+  if (MSTYLES[MT]) return msGeo();
   if (MT === "isle")
     return {
       type: "isle",
@@ -282,6 +283,7 @@ function elev(x, y) {
   });
 }
 function elev0(x, y) {
+  if (GEO.mst) return msElev(x, y);
   var n = 0.5 * fbm(x, y, 190);
   if (GEO.type === "isle") {
     var ix = (x - GEO.m[0]) / GEO.rx,
@@ -394,7 +396,7 @@ function parea(p) {
   return Math.abs(a) / 2;
 }
 function build(seed, owners, type, size) {
-  MT = type === "ring" || type === "arch" || type === "isle" ? type : "continent";
+  MT = type === "ring" || type === "arch" || type === "isle" || MSTYLES[type] ? type : "continent";
   setSize(MT === "isle" ? "m" : size);
   if (timer) {
     clearInterval(timer);
@@ -447,14 +449,14 @@ function build(seed, owners, type, size) {
     }
     return o;
   });
-  if (GEO.type === "arch")
+  if (GEO.type === "arch" || GEO.type === "cring")
     for (var at = 0; at < 80; at++) {
       var t0 = pts.map(function (p) {
           return elev(p[0], p[1]) < 0.47;
         }),
         sn = {},
         nc2 = 0,
-        ok2 = GEO.isl.length === 10;
+        ok2 = GEO.type === "cring" || GEO.isl.length === 10;
       t0.forEach(function (v, n) {
         if (v || sn[n]) return;
         var cq = [n],
@@ -466,12 +468,18 @@ function build(seed, owners, type, size) {
               sn[w] = 1;
               cq.push(w);
             }
+        if (GEO.type === "cring") {
+          /* little specks do not count; every real island must be big enough for a homeland */
+          if (cq.length < 4) return;
+          if (cq.length < Math.max(4, homeN() - 2)) ok2 = false;
+        } else if (cq.length < (MSZ === "s" ? 2 : 4)) ok2 = false;
         nc2++;
-        if (cq.length < (MSZ === "s" ? 2 : 4)) ok2 = false;
       });
-      if (ok2 && nc2 === 10) break;
+      if (ok2 && nc2 === (GEO.type === "cring" ? GEO.isl.length + 1 : 10)) break;
+      MSTRY = at + 1;
       GEO = genGeo();
     }
+  MSTRY = 0;
   var isSea = pts.map(function (p) {
       return elev(p[0], p[1]) < 0.47;
     }),
@@ -483,7 +491,7 @@ function build(seed, owners, type, size) {
     dq = [],
     oq = [],
     qi;
-  if (GEO.type === "arch") {
+  if (GEO.type === "arch" || GEO.type === "cring") {
     var ps = {};
     pts.forEach(function (p, n) {
       if (isSea[n] || ps[n]) return;
@@ -502,6 +510,7 @@ function build(seed, owners, type, size) {
         });
     });
   }
+  if (GEO.type === "cring") msFixIsles(pts, isSea);
   pts.forEach(function (p, n) {
     if (!isSea[n]) return;
     for (var w of SNB[n])
@@ -594,8 +603,9 @@ function build(seed, owners, type, size) {
   pts.forEach(function (p, n) {
     if (isSea[n]) return;
     var e = elev(p[0], p[1]),
-      m = fbm(p[0] + 700, p[1] + 700, 150),
-      rg = fbm(p[0] + 300, p[1] + 90, 110),
+      fp = msFold(p),
+      m = fbm(fp[0] + 700, fp[1] + 700, 150),
+      rg = fbm(fp[0] + 300, fp[1] + 90, 110),
       t;
     if (rg > 0.6 && e > 0.5) t = "mountain";
     else if (m < 0.4) t = "desert";
@@ -856,7 +866,7 @@ function addDungeons() {
     caps = [];
   cells.forEach(function (c, n) {
     if (c.cap) caps.push(n);
-    if (c.sea || c.cap || c.owner || c.reg < 0 || regs[c.reg].home || regs[c.reg].cells.length < MINR) return;
+    if (c.sea || c.cap || c.owner || c.reg < 0 || (GEO.type === "cring" && !c.ctr) || regs[c.reg].home || regs[c.reg].cells.length < MINR) return;
     elig.push(n);
   });
   function dist(a, b) {
@@ -998,7 +1008,7 @@ function makeRegions() {
       });
       g.cells = [];
     } else {
-      for (var tr = 0; g.cells.length < 3 && tr < 6; tr++) {
+      for (var tr = 0; g.cells.length < 3 && tr < 6 && GEO.type !== "cring"; tr++) {
         var sc = [];
         g.cells.forEach(function (q) {
           cells[q].nb.forEach(function (w) {
@@ -1204,6 +1214,8 @@ function homeN() {
 }
 function seedStart() {
   if (GEO.type === "arch") return seedArch();
+  if (GEO.type === "cring") return msSeedIsles();
+  if (GEO.type === "mirror") return msSeedMirror();
   var land = [],
     seen = {};
   cells.forEach(function (c, n) {
@@ -2643,9 +2655,10 @@ function stormSurge(n, mo, moved, from) {
       !allied(e.owner, mo) &&
       !e.dead &&
       (kw(e, "storm surge") || hasSt(e,"Granted: Storm surge")) &&
-      cells[e.at].nb.indexOf(n) >= 0 &&
-      cells[e.at].sea === cells[n].sea &&
-      !(was(e) && cells[from].sea === cells[e.at].sea)
+      (e.def === "maelstrom" && typeof maelAnch === "function" ? maelAnch(e) : [e.at]).some(function (a) {
+        return cells[a].nb.indexOf(n) >= 0 && cells[a].sea === cells[n].sea;
+      }) &&
+      !(was(e) && cells[from].sea === cells[e.at].sea && !hasKw(def(e.def), "the maelstrom"))
     );
   });
   if (!es.length) return;
@@ -3097,6 +3110,10 @@ function dungeons(only) {
         } else tcard = "empty";
       }
     }
+    var msc = "";
+    try {
+      msc = mlDungeonCard(k);
+    } catch (e) {}
     if (tHas(k, "dcap")) {
       (G.dcap = G.dcap || {})[n] = k;
     } else if (G.dcap) delete G.dcap[n];
@@ -3114,7 +3131,7 @@ function dungeons(only) {
             ? tcard && tcard !== "full" && tcard !== "empty"
               ? "\ud83c\udccf " + tcard
               : "No Treasure"
-            : "+" + gold + "g") + (art ? "  \u2728+" + art + " artifact" + (art === 1 ? "" : "s") : ""),
+            : "+" + gold + "g") + (msc ? "  \ud83c\udccf +card" : "") + (art ? "  \u2728+" + art + " artifact" + (art === 1 ? "" : "s") : ""),
       });
     } catch (e) {}
     exitHeroes();
@@ -3137,6 +3154,7 @@ function dungeons(only) {
               : "gains the Treasure " + tcard
           : "+" + gold + " gold") +
         (art ? ", +" + art + (art === 1 ? " artifact" : " artifacts") : "") +
+        (msc ? ", and draws " + msc : "") +
         (trapped
           ? ". Its heroes have nowhere to go, so its " + (tok + 2) + " guardians return once they leave."
           : ". It now holds " + (tok + 2) + " guardians."),
@@ -3157,6 +3175,7 @@ function dungeonText0(n) {
   return (
     " Only heroes can enter, and a dungeon can\u2019t be captured." +
     (G && G.dtreas ? " Clearing it gives a Treasure card." : "") +
+    (G && G.milestone && G.turn <= 10 ? " Clearing it also draws a card." : "") +
     " Cleared " +
     tok +
     (tok === 1 ? " time" : " times") +
@@ -3934,18 +3953,22 @@ function aoeSrc() {
           ".",
       });
     if (hasKw(d, "the maelstrom"))
-      out.push({
-        o: u.owner,
-        src: u,
-        ic: "🌀",
-        n: "Maelstrom range",
-        cells: cells[u.at].nb.slice(),
-        tx:
-          "Enemy units here get -1 to their rolls, and each enemy unit that moves into this space faces a d6 roll from " +
-          F[u.owner].name +
-          "’s " +
-          nm +
-          " (a 6 deals 2 damage).",
+      (typeof maelAnch === "function" ? maelAnch(u) : [u.at]).forEach(function (a) {
+        out.push({
+          o: u.owner,
+          src: u,
+          ic: "🌀",
+          n: "Maelstrom range",
+          cells: cells[a].nb.filter(function (w) {
+            return cells[w] && !!cells[w].sea === !!cells[a].sea && !cells[w].dungeon;
+          }),
+          tx:
+            "Enemy units here are Silenced, and each enemy unit that moves within or into this range is attacked by " +
+            F[u.owner].name +
+            "’s " +
+            nm +
+            (a !== u.at ? ". The range lingers here for the rest of this turn and all of next turn." : "."),
+        });
       });
   });
   return out;
@@ -4277,18 +4300,6 @@ function _renderUnits() {
       st.appendChild(inc);
       row.appendChild(st);
     }
-    if (PH[G.ph] === "Recruit" && u.owner === acting && eliteFor(u)) {
-      var el = eliteFor(u),
-        err = promoteCheck(u, acting),
-        pb = mk("button", "\u2605 " + el.name + " \u00b7 \u2764" + el.hp);
-      pb.type = "button";
-      pb.disabled = !!err;
-      pb.title = err || "Promote for " + RULES.promoGold + " gold and 1 artifact";
-      pb.addEventListener("click", function () {
-        promote(u.id);
-      });
-      row.appendChild(pb);
-    }
     L.appendChild(row);
   });
   trapRows(L);
@@ -4321,7 +4332,7 @@ function renderBuy() {
       (window.matchMedia && window.matchMedia("(hover:hover)").matches ? " Hover a unit to see what it does." : "");
   roster()
     .filter(function (d) {
-      return !d.elite && d.cost > 0;
+      return d.cost > 0 && !d.elite && d.id !== "castle";
     })
     .forEach(function (d) {
       var b = document.createElement("button");
@@ -4336,14 +4347,17 @@ function renderBuy() {
         d.hp +
         " \u00b7 " +
         (bq && bq.n > 0 ? bq.gold : priceFor(d, acting)) +
-        "g";
-      var off = !can || G.gold[acting] < priceFor(d, acting);
+        "g" +
+        (d.elite ? " + \u2728" : "");
+      if (d.elite) b.textContent = "\u2605 " + b.textContent;
+      var eerr = d.elite && can ? eliteBuyErr(d, acting) : "";
+      var off = !can || G.gold[acting] < priceFor(d, acting) || !!eerr;
       b.setAttribute("aria-disabled", String(off));
       if (off) b.className = "dis";
       b.addEventListener("click", function () {
         hideTip();
         if (off) {
-          bmsg = can ? F[acting].name + " can\u2019t afford a " + d.name + "." : "";
+          bmsg = can ? eerr || F[acting].name + " can\u2019t afford a " + d.name + "." : "";
           render();
           return;
         }

@@ -626,7 +626,11 @@ var ROLLLAYER = null;
 /* a card pop-up that is open shows the same dice as the map: a live, enlarged copy of the roll layer */
 function attachPopRolls() {
   try {
-    var pop = document.getElementById("cpop"),
+    var pop = Array.prototype.filter
+        .call(document.querySelectorAll(".cpopc"), function (x) {
+          return x.querySelector(".cphc");
+        })
+        .pop(),
       layer = ROLLLAYER;
     if (!pop || !layer || !layer.parentNode || !pop.querySelector(".cphc")) return;
     layer.id = "rollslive";
@@ -648,7 +652,7 @@ function attachPopRolls() {
   } catch (e) {}
 }
 function clearRolls() {
-  Array.prototype.forEach.call(document.querySelectorAll("#cpop .cprolls"), function (o) {
+  Array.prototype.forEach.call(document.querySelectorAll(".cpopc .cprolls"), function (o) {
     o.remove();
   });
   var L = ROLLLAYER;
@@ -1034,6 +1038,8 @@ var ALLYOPEN = {},
   CPQ = [],
   CPBUSY = false,
   CPCUR = null,
+  CPSHOW = [],
+  CPMAX = 4,
   ANSEEN = null,
   ARSEEN = null;
 function allyWatch() {
@@ -1093,31 +1099,33 @@ function watchCards() {
   if (cp && cp.t !== CPSEEN) {
     CPSEEN = cp.t;
     var m =
-      CPCUR && CPCUR.t === cp.t
-        ? CPCUR
-        : CPQ.filter(function (q) {
-            return q.t === cp.t;
-          })[0];
+      CPSHOW.filter(function (q) {
+        return q.t === cp.t;
+      })[0] ||
+      CPQ.filter(function (q) {
+        return q.t === cp.t;
+      })[0];
     if (m) {
       m.hold = 0;
       m.done = 1;
       m.cid = cp.cid;
-      if (m === CPCUR) cpRelease();
+      if (CPSHOW.indexOf(m) >= 0) cpRelease(m);
     } else if (!(cpOnline() && !G.sandbox && cp.k === cpMySeat())) CPQ.push({ k: cp.k, cid: cp.cid, t: cp.t });
   }
   var live = cs ? cs.t : null;
   CPQ = CPQ.filter(function (q) {
     return !(q.hold && q.t !== live);
   });
-  if (CPCUR && CPCUR.hold && CPCUR.t !== live) {
-    CPCUR.hold = 0;
-    CPCUR.cancel = 1;
-    cpRelease();
-  }
+  CPSHOW.slice().forEach(function (q) {
+    if (q.hold && q.t !== live) {
+      q.hold = 0;
+      q.cancel = 1;
+      cpRelease(q);
+    }
+  });
   showCardPop();
 }
-function cpRelease() {
-  var c = CPCUR;
+function cpRelease(c) {
   if (!c) return;
   if (c.sub) {
     if (c.cancel) {
@@ -1135,8 +1143,57 @@ function cpRelease() {
       cpDismiss(c);
     }, 600);
 }
+/* the card popups share one row at the top middle of the map (#cpstack): a new popup joins the row and the older
+   ones slide aside; each leaves on its own and the others slide back together */
+function cpStackEl() {
+  var st = document.getElementById("cpstack");
+  if (!st) {
+    st = document.createElement("div");
+    st.id = "cpstack";
+    document.body.appendChild(st);
+  }
+  return st;
+}
+function cpFlip(change) {
+  var st = cpStackEl(),
+    els = Array.prototype.slice.call(st.children),
+    old = els.map(function (e) {
+      return e.getBoundingClientRect().left;
+    });
+  change(st);
+  st.style.setProperty("--cpn", Math.max(1, CPSHOW.length));
+  CPCUR = CPSHOW.length ? CPSHOW[CPSHOW.length - 1] : null;
+  CPBUSY = CPSHOW.length >= CPMAX;
+  if (reduceMo()) return;
+  els.forEach(function (e, i) {
+    if (!e.isConnected || e.classList.contains("out") || !e.animate) return;
+    var dx = old[i] - e.getBoundingClientRect().left;
+    if (Math.abs(dx) > 1)
+      e.animate([{ transform: "translateX(" + dx.toFixed(1) + "px)" }, { transform: "none" }], {
+        duration: 320,
+        easing: "cubic-bezier(.2,.8,.3,1)",
+      });
+  });
+}
+function cpAdd(ov, c) {
+  ov.classList.add("cpopc");
+  c.el = ov;
+  cpFlip(function (st) {
+    CPSHOW.push(c);
+    st.appendChild(ov);
+  });
+}
+function cpGone(c) {
+  var i = CPSHOW.indexOf(c);
+  if (i < 0) return;
+  cpFlip(function () {
+    CPSHOW.splice(i, 1);
+    if (c.el && c.el.parentNode) c.el.parentNode.removeChild(c.el);
+  });
+  showCardPop();
+}
 function cpDismiss(c) {
-  if (CPCUR !== c) return;
+  if (CPSHOW.indexOf(c) < 0) return;
   var ov = c.el;
   if (c.cdel && c.cdel.isConnected && !reduceMo() && !c.cancel) {
     var cd = c.cdel;
@@ -1150,7 +1207,9 @@ function cpDismiss(c) {
       });
     var t = 0;
     try {
-      t = dcPlay(dcSnap(cd)) || 0;
+      var sn = dcSnap(cd);
+      if (sn) sn.fol = ov;
+      t = dcPlay(sn) || 0;
     } catch (e) {}
     cd.style.visibility = "hidden";
     Array.prototype.forEach.call(ov.querySelectorAll(".cpfx"), function (e) {
@@ -1159,12 +1218,7 @@ function cpDismiss(c) {
     ov.classList.add("out");
     setTimeout(
       function () {
-        if (ov.parentNode) ov.parentNode.removeChild(ov);
-        if (CPCUR === c) {
-          CPCUR = null;
-          CPBUSY = false;
-          showCardPop();
-        }
+        cpGone(c);
       },
       Math.max(450, Math.min(t, 1600)),
     );
@@ -1172,26 +1226,17 @@ function cpDismiss(c) {
   }
   ov.classList.add("out");
   setTimeout(function () {
-    if (ov.parentNode) ov.parentNode.removeChild(ov);
-    if (CPCUR === c) {
-      CPCUR = null;
-      CPBUSY = false;
-      showCardPop();
-    }
+    cpGone(c);
   }, 400);
 }
 function showCardPop() {
-  if (CPBUSY || !CPQ.length) return;
+  if (CPSHOW.length >= CPMAX || !CPQ.length) return;
   var cp = CPQ[0];
   if (cp.ann) {
     CPQ.shift();
-    CPBUSY = true;
-    var ov0 = document.getElementById("cpop");
-    if (ov0) ov0.parentNode.removeChild(ov0);
     var an = cp.ann,
       fm = an.kind === "form",
       ov = document.createElement("div");
-    ov.id = "cpop";
     ov.setAttribute("role", "status");
     ov.setAttribute("aria-live", "polite");
     var tl = mk("div", null, "cpt");
@@ -1215,15 +1260,15 @@ function showCardPop() {
       ep.appendChild(mk("span", ed.icon || "\u2605", "allyx"));
       ec.appendChild(ep);
       ec.appendChild(
-        mk("p", F[an.a].name + " promotes a unit to " + (ed.name || "an elite") + " (\u2764" + (ed.hp || "?") + ")" + (cells[an.at] ? " at " + cells[an.at].name : "") + "."),
+        mk("p", F[an.a].name + " recruits " + (ed.name || "an elite") + " (\u2764" + (ed.hp || "?") + ")" + (cells[an.at] ? " at " + cells[an.at].name : "") + "."),
       );
       ov.appendChild(ec);
-      document.body.appendChild(ov);
       var me3 = { el: ov };
-      CPCUR = me3;
+      cpAdd(ov, me3);
       setTimeout(function () {
         cpDismiss(me3);
       }, 4000);
+      showCardPop();
       return;
     }
     ov.appendChild(tl);
@@ -1250,12 +1295,12 @@ function showCardPop() {
       ),
     );
     ov.appendChild(cd);
-    document.body.appendChild(ov);
     var me2 = { el: ov };
-    CPCUR = me2;
+    cpAdd(ov, me2);
     setTimeout(function () {
       cpDismiss(me2);
     }, 4000);
+    showCardPop();
     return;
   }
   cp = CPQ.shift();
@@ -1264,21 +1309,9 @@ function showCardPop() {
     showCardPop();
     return;
   }
-  CPBUSY = true;
-  var ov = document.getElementById("cpop");
-  if (ov) ov.parentNode.removeChild(ov);
-  ov = document.createElement("div");
-  ov.id = "cpop";
+  var ov = document.createElement("div");
   ov.setAttribute("role", "status");
   ov.setAttribute("aria-live", "polite");
-  try {
-    var ss = actSeats(),
-      si = ss.indexOf(cp.k);
-    if (si >= 0 && ss.length > 1) {
-      ov.setAttribute("data-slot", si);
-      ov.style.setProperty("--cps", ((si + 0.5) / ss.length).toFixed(3));
-    }
-  } catch (er) {}
   var col = (PAL[FC[cp.k]] || PAL[0]).c,
     dd = deckById(c.deck),
     ttl = mk("div", null, "cpt");
@@ -1303,10 +1336,9 @@ function showCardPop() {
     cp.sub = mk("div", F[cp.k].name + " is choosing targets…", "cpsub");
     ov.appendChild(cp.sub);
   }
-  document.body.appendChild(ov);
+  cpAdd(ov, cp);
   attachPopRolls();
   ov.style.animation = "none";
-  CPCUR = cp;
   cp.cdel = cd;
   try {
     var pbx = mk("div", null, "cpfx front");
@@ -1315,8 +1347,10 @@ function showCardPop() {
   } catch (e) {}
   var pdur = DRAWDUR[pdk] || 900;
   try {
+    DFXTGT = ov;
     if (!reduceMo()) drawCardAnim(cd, pdk, 0, 0, true);
   } catch (e) {}
+  DFXTGT = null;
   ttl.animate &&
     ttl.animate(
       [
@@ -1330,11 +1364,12 @@ function showCardPop() {
     if (!cp.hold && !cp.cancel) cpDismiss(cp);
   }, pdur + 5000);
   setTimeout(function () {
-    if (CPCUR === cp && cp.hold) {
+    if (CPSHOW.indexOf(cp) >= 0 && cp.hold) {
       cp.hold = 0;
       cpDismiss(cp);
     }
   }, 90000);
+  showCardPop();
 }
 function afterAnims(at) {
   if (!G) return;
@@ -1731,7 +1766,7 @@ function drawTokens() {
       })();
       applyGlide(gi, +at, e.o, e.d, x, y);
       lineGlide(gi, at, e, x, y);
-      if (e.o === acting && moveOn()) {
+      if (e.o === acting && (moveOn() || (e.d === "juggernaut" && PH[G.ph] === "Combat"))) {
         gi.style.touchAction = "none";
         gi.style.pointerEvents = "auto";
         gi.style.cursor = "grab";
@@ -2105,9 +2140,12 @@ function startBattles() {
 }
 function fortress(b, o) {
   return (
-    pres(b).some(function (u) {
+    (pres(b).some(function (u) {
       return u.owner === o && kw(u, "fortress");
-    }) &&
+    }) ||
+      citadels(o).some(function (c) {
+        return kw(c, "fortress") && adj(c.at, b.at);
+      })) &&
     !pres(b).some(function (u) {
       return foe(u.owner, o) && nullAtk(u, b);
     })
@@ -2120,14 +2158,14 @@ function bastion(b, o) {
 }
 function tactics(b, u) {
   return pres(b).some(function (x) {
-    return x.owner === u.owner && x !== u && kw(x, "tactics");
+    return x.owner === u.owner && x !== u && (kw(x, "tactics") || kw(x, "the general"));
   });
 }
 
 function maelPen(b, o) {
   return G.units.some(function (m) {
     return (
-      foe(m.owner, o) && !m.dead && !m.cd && hasKw(def(m.def), "the maelstrom") && (m.at === b.at || adj(m.at, b.at))
+      false && foe(m.owner, o) && !m.dead && !m.cd && hasKw(def(m.def), "the maelstrom") && (m.at === b.at || adj(m.at, b.at))
     );
   });
 }
@@ -2166,10 +2204,11 @@ function rollSet(b, us) {
       f = m ? +m[2] : 6,
       i;
     if (u.el === "evo" && u.def === "archmage") n = 4;
+    if (u.def === "chimera" && u.cb) n = u.cb.dice;
     if (b.ss) {
       /* every Storm surge rolls one d8 per surging unit, unless a card says otherwise */
       n = 1;
-      f = 8;
+      f = u.def === "archmage" && u.el === "enc" ? 10 : 8;
     }
     f = madTier(b, u, f);
     if (kw(u, "rampage") && b.att[u.owner] && b.round === 0) n++;
@@ -2248,6 +2287,7 @@ function okT(b, src, only, l1, v) {
       u.hp > 0 &&
       !u.dead &&
       (!only || u.owner === only) &&
+      !(jugMode(u) === "art" && u.at !== b.at) &&
       !(v !== undefined && (kw(u, "grit") || foPlate(u) || wardedSpace(u)) && v < 7)
     );
   });
@@ -2399,7 +2439,7 @@ function applyHits(b, rolls, only) {
     if (kw(x.u, "powerful attack")) n *= 2;
     if (kw(x.u, "blind rage") && x.v >= 15) n *= 2;
     if (kw(x.u, "immovable object") && !b.att[x.u.owner]) n *= 2;
-    if (kw(x.u, "draconic wrath") && b.round % 2 === 1) n *= 3;
+    if (kw(x.u, "draconic wrath") && b.round % 2 === 1) n *= 2;
     if (x.u.def === "fighter" && x.v >= 10 && tHas(x.u.owner, "fcrit")) n *= 2;
     if (x.u.def === "dragon" && x.v >= 12 && tHas(x.u.owner, "dcrit")) n *= 2;
     var base = x.dm || (kw(x.u, "slashing winds") ? 2 : 1);
@@ -2689,7 +2729,7 @@ function hitMult(b, x) {
   if (kw(x.u, "powerful attack")) n *= 2;
   if (kw(x.u, "blind rage") && x.v >= 15) n *= 2;
   if (kw(x.u, "immovable object") && !b.att[x.u.owner]) n *= 2;
-  if (kw(x.u, "draconic wrath") && b.round % 2 === 1) n *= 3;
+  if (kw(x.u, "draconic wrath") && b.round % 2 === 1) n *= 2;
   if (x.u.def === "fighter" && x.v >= 10 && tHas(x.u.owner, "fcrit")) n *= 2;
   if (x.u.def === "dragon" && x.v >= 12 && tHas(x.u.owner, "dcrit")) n *= 2;
   return n;
@@ -2756,7 +2796,7 @@ function qRun(b) {
         continue;
       }
       var gr = okGroups(ok);
-      if (!S.auto && x.u.owner !== 9 && gr.length > 1 && !isOff(x.u.owner)) {
+      if (!S.auto && x.u.owner !== 9 && gr.length > 1 && !isOff(x.u.owner) && !isBot(x.u.owner)) {
         b.pk = { o: x.u.owner, ad: x.u.def, opts: gr };
         return false;
       }
@@ -2978,6 +3018,14 @@ function doRetreat(b, o, dest) {
       );
     b.log.push("Guardians add their lowest die (" + f2 + ") to the retreat roll.");
   }
+  if (
+    mv.some(function (u) {
+      return kw(u, "the raider");
+    })
+  ) {
+    f1 += 5;
+    b.log.push("The Raider adds +5 to the retreat roll.");
+  }
   var r1 = 1 + Math.floor(Math.random() * 20),
     r2 = 1 + Math.floor(Math.random() * 20);
   b.log.push(F[o].name + " tries to retreat: d20 " + r1 + "+" + f1 + " against " + r2 + "+" + f2 + ".");
@@ -3131,9 +3179,8 @@ function legalDist(u, target, maxd) {
   return dist[target] === undefined ? null : dist[target];
 }
 function genAt(u) {
-  return G.units.some(function (x) {
-    return x.owner === u.owner && x.at === u.at && !x.dead && !x.cd && hasKw(def(x.def), "the general");
-  });
+  /* the old General (Alert and reinforcing from 4 spaces) no longer exists; kept so older callers still work */
+  return false;
 }
 function reinfOptions(b, o) {
   var out = {},
@@ -3155,14 +3202,14 @@ function reinfOptions(b, o) {
         put(u, { u: u, remote: true });
         return;
       }
-      if (kw(u, "the airship") && carriedBy(u.id).length) {
-        put(u, { u: u, assist: true });
-        return;
-      }
       if (mgOn(u) && u.mg.at === b.at && !cells[b.at].sea) {
         put(u, { u: u, remote: true });
         return;
       }
+    }
+    if (kw(u, "the juggernaut") && jugMode(u) === "art" && (adj(u.at, b.at) || cells[u.at].nb.some(function (n) { return adj(n, b.at); }))) {
+      put(u, { u: u, remote: true });
+      return;
     }
     if (d.move < 1 || isCastle(u)) return;
     if (!isSeaU(u) && !cells[b.at].sea && conLinked(u.at, b.at, o)) {
@@ -4158,7 +4205,18 @@ function loadMap(code) {
   if (zm) raw = raw.slice(0, -2);
   var c = raw.replace(/[^a-z0-9]/g, "");
   if (c.length < 2) return "Paste a map code first.";
-  var t = c[0] === "r" ? "ring" : c[0] === "a" ? "arch" : c[0] === "i" ? "isle" : c[0] === "c" ? "continent" : null,
+  var t =
+      c[0] === "r"
+        ? "ring"
+        : c[0] === "a"
+          ? "arch"
+          : c[0] === "i"
+            ? "isle"
+            : c[0] === "c"
+              ? "continent"
+              : Object.keys(MSTYLES).filter(function (k) {
+                  return MSTYLES[k].c === c[0];
+                })[0] || null,
     body = t ? c.slice(1) : c;
   if (!t) t = "continent";
   var sd = parseInt(body, 36);
@@ -4173,7 +4231,7 @@ function loadMap(code) {
   return "";
 }
 var LSET = [
-  { k: "elites", t: "Elites", d: "Units can be promoted to elite versions. Turn off to play without them.", def: true },
+  { k: "elites", t: "Elites", d: "Adds elite units that cost 50g and 1 artifact each. Turn off to play without them.", def: true },
   {
     k: "fog",
     t: "Fog of war",
@@ -4202,6 +4260,12 @@ var LSET = [
     k: "dtreas",
     t: "Dungeon treasure",
     d: "Treasure cards are no longer drawn each turn. Instead, a kingdom gains one Treasure card each time its heroes clear a whole dungeon, and clearing a dungeon no longer gives gold (artifacts still drop as normal). Works even when Event cards are disabled.",
+    def: false,
+  },
+  {
+    k: "milestone",
+    t: "Milestone effects",
+    d: "Special rules at set turns. Turns 1-10: clearing a dungeon also draws the kingdom an Event card, or a Treasure card if its Event hand is full. From turn 15: wind tunnels link all capitals and give +1 move along them, and the buy limit per castle is removed.",
     def: false,
   },
   {

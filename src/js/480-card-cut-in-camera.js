@@ -319,7 +319,7 @@ function cutIn(fx) {
   w.appendChild(row);
   wrapEl.appendChild(w);
   CUTCUR = w;
-  var cpe = document.getElementById("cpop"),
+  var cpe = document.getElementById("cpstack"),
     pr = cpe && !cpe.hidden ? cpe.getBoundingClientRect() : null;
   w.style.bottom = (pr && pr.height > 40 ? Math.max(innerHeight - pr.top + 34, 140) : 320) + "px";
   var PW = foc.length === 1 ? 320 : foc.length === 2 ? 230 : 180,
@@ -425,7 +425,9 @@ function updSideVar() {
   } catch (e) {}
 }
 addEventListener("resize", updSideVar);
-setInterval(updSideVar, 400);
+setInterval(function () {
+  if (!document.hidden) updSideVar();
+}, 400);
 
 function cxAmb() {
   var ds = document.querySelectorAll(".cxdeck");
@@ -644,14 +646,14 @@ function cxAmb() {
 }
 setInterval(function () {
   try {
-    cxAmb();
+    if (perfGame()) cxAmb();
   } catch (e) {}
 }, 900);
 
 var BTSEEN = null;
 setInterval(function () {
   try {
-    if (!G || !UI || UI.screen !== "game") return;
+    if (!perfGame()) return;
     var b = btCur(),
       key = b ? b.k + "|" + b.t : "";
     if (BTSEEN === null) {

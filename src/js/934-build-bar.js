@@ -8,13 +8,17 @@ var BLDT = {
 };
 var BLDHELP = {
   fort: "A Fortification on a land space you control.",
-  wall: "A wall along the borders of an enemy or unowned space next to an allied space.",
+  wall: "A wall along the outer borders of a space: its borders with spaces that you and your allies do not control.",
   dome: "A dome over an allied space and the spaces next to it.",
   cause: "A walkable sea space next to one of your spaces.",
 };
 var BLDKEYS = ["fort", "wall", "dome", "cause"];
 function bldOn(k) {
   return !!(G && G.fx && G.fx.build && G.fx.build[k] && PH[G.ph] === "Recruit");
+}
+/* walls, shields and pontoons are only shown to a Stone player (or in the sandbox) */
+function bldStone(k) {
+  return !!(G.sandbox || (G.intro && G.intro.dk && G.intro.dk[k] === "stone") || (G.fx && G.fx.build && G.fx.build[k]));
 }
 function bldCost(k) {
   if (G.sandbox) return 0;
@@ -122,10 +126,50 @@ function bldPick(t) {
   }
   render();
 }
+/* the Castle button without a chosen space: click a space to place it */
+var CASPK = false,
+  CAMSG = "",
+  CATM = 0;
+/* why the Castle button cannot be used now ("" = it can); shown right under the Build row */
+function caWhy(k, cd, can, cp) {
+  var lim = 1 + (tHas(k, "castle2") ? 1 : 0);
+  if (!can) return "Castles can be bought only in the Setup or Recruit phase.";
+  if (G.gold[k] < cp) return F[k].name + " can\u2019t afford a Castle (" + cp + "g).";
+  if (G.castleBought[k] >= lim) return "Only " + lim + " castle" + (lim > 1 ? "s" : "") + " can be bought per game.";
+  return "";
+}
+function caSay(t) {
+  CAMSG = t;
+  clearTimeout(CATM);
+  if (t)
+    CATM = setTimeout(function () {
+      CAMSG = "";
+      render();
+    }, 6000);
+}
+function caspkOk() {
+  return !!(G && CASPK && (PH[G.ph] === "Recruit" || PH[G.ph] === "Setup"));
+}
 /* clicking a glowing space builds there */
 (function () {
   var s0 = select;
   select = function (n) {
+    if (CASPK) {
+      if (!caspkOk()) CASPK = false;
+      else {
+        var cd = def("castle"),
+          ce = placeCheck(cd, acting, n).err;
+        if (ce) {
+          caSay(ce);
+          render();
+          return;
+        }
+        CASPK = false;
+        sel = n;
+        buy("castle");
+        return;
+      }
+    }
     if (!BLD.t || !G || !bldOn(acting)) return s0.apply(this, arguments);
     if (Date.now() - NOCLICK < 400) return;
     var t = BLD.t,
@@ -139,8 +183,19 @@ function bldPick(t) {
   var r0 = render;
   render = function () {
     if (BLD.t && !(G && bldOn(acting))) bldOff();
+    if (CASPK && !caspkOk()) CASPK = false;
     var r = r0.apply(this, arguments);
     try {
+      if (CASPK && !fxSt)
+        fxHl(
+          cells
+            .map(function (c, n) {
+              return n;
+            })
+            .filter(function (n) {
+              return !placeCheck(def("castle"), acting, n).err;
+            }),
+        );
       if (BLD.t === "wall") bldHoverInit();
       if (BLD.t && !fxSt)
         fxHl(
@@ -152,6 +207,10 @@ function bldPick(t) {
     return r;
   };
   document.addEventListener("keydown", function (e) {
+    if (CASPK && e.key === "Escape") {
+      CASPK = false;
+      render();
+    }
     if (BLD.t && e.key === "Escape") {
       bldOff();
       render();
@@ -231,13 +290,44 @@ SEALIDS.lasting.push("stone-master-builder");
       if (olt) olt.remove();
       var k = acting,
         buy = document.getElementById("buy");
-      if (!G || !buy || G.ph === 0) return r;
+      if (!G || !buy) return r;
       var has = !!(G.fx && G.fx.build && G.fx.build[k]),
         rec = PH[G.ph] === "Recruit",
         cost = bldCost(k),
         row = mk("div", null, "pick");
       row.id = "buildrow";
+      var cd = roster().filter(function (d) {
+        return d.id === "castle";
+      })[0];
+      if (cd) {
+        var can = rec || PH[G.ph] === "Setup",
+          cp = priceFor(cd, k),
+          cb = mk("button", (cd.icon || "🏰") + " " + cd.name + " · ❤" + cd.hp + " · " + cp + "g"),
+          coff = !can || G.gold[k] < cp;
+        cb.type = "button";
+        cb.setAttribute("aria-disabled", String(coff));
+        if (coff) cb.className = "dis";
+        var cwhy = caWhy(k, cd, can, cp);
+        if (cwhy) cb.title = cwhy;
+        cb.addEventListener("click", function () {
+          hideTip();
+          var why = caWhy(k, cd, can, cp);
+          if (why) {
+            CASPK = false;
+            caSay(why);
+            render();
+            return;
+          }
+          caSay("");
+          if (sel >= 0 && !placeCheck(cd, k, sel).err) return buy(cd.id);
+          CASPK = !CASPK;
+          render();
+        });
+        tipOn(cb, cd);
+        row.appendChild(cb);
+      }
       BLDKEYS.forEach(function (t) {
+        if (!bldStone(k)) return;
         var T = BLDT[t],
           b = mk("button", T.i + " " + T.n + " · " + (cost ? cost + "g" : "free")),
           why = !has ? "Play Master Builder to build." : !rec ? "You can build only in the Recruit phase." : G.gold[k] < cost ? F[k].name + " can’t afford a " + T.n + "." : "";
@@ -260,6 +350,11 @@ SEALIDS.lasting.push("stone-master-builder");
       ttl.id = "buildrow-t";
       buy.parentNode.insertBefore(ttl, buy.nextSibling);
       ttl.parentNode.insertBefore(row, ttl.nextSibling);
+      if (CASPK || CAMSG) {
+        var ch = mk("p", CAMSG || "Click a land space you own to place the Castle. Esc cancels.", "hint");
+        ch.id = "buildrow-h";
+        row.parentNode.insertBefore(ch, row.nextSibling);
+      }
       if (BLD.t) {
         var hd = mk("p", "Click a glowing space to build a " + BLDT[BLD.t].n + (cost ? " for " + cost + "g" : " for free") + ". Esc cancels.", "hint");
         hd.id = "buildrow-h";
@@ -276,6 +371,12 @@ SEALIDS.lasting.push("stone-master-builder");
   };
 })();
 window.RealmBuild = {
+  caspk: function () {
+    return CASPK;
+  },
+  select: function (n) {
+    select(n);
+  },
   opts: bldOpts,
   build: doBuild,
   cost: bldCost,

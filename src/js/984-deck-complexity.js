@@ -19,7 +19,6 @@ var DECKCPLX = {
   smoke: { l: "Complex", w: "Hidden spaces and units: you must track what each side can see." },
   chaos: { l: "Complex", w: "One of every card from every deck. Experienced players only." },
 };
-var CPLXCOL = { Simple: "#4fa36a", Moderate: "#d4a52a", Complex: "#c0583e" };
 function deckCplx(d) {
   return (d && DECKCPLX[d.kind === "chaos" ? "chaos" : d.kind === "none" ? "none" : d.id]) || null;
 }

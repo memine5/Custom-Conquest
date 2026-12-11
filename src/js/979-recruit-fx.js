@@ -3,7 +3,7 @@
    Elites add a gold ring and a short flash. doBuy (110) pushes {id, at, def, o} on G.fx.rcq; the render wrapper below plays each entry once
    (silent on the first look at a game and for a new game object, skipped under reduced motion and for fogged spaces). The sound for the
    same moment is played from here too (rcSound in 980). The unit's own token keeps its small pop-in; the picture plays around it. */
-var RCELITE = { gladiator: 1, general: 1, archmage: 1, faceless: 1, citadel: 1, airship: 1, hydra: 1, abomination: 1, warwolf: 1, maelstrom: 1 };
+var RCELITE = { juggernaut: 1, chimera: 1, raider: 1, general: 1, archmage: 1, faceless: 1, citadel: 1, airship: 1, hydra: 1, maelstrom: 1 };
 function rcA(e, kf, o) {
   o.fill = "both";
   if (e.animate)
@@ -61,7 +61,19 @@ var RCP = {
     rcDust(g, x - 18, y, 6, 250, "#c9b48a");
     rcRing(g, x, y, 28, 650, col);
   },
-  gladiator: function (g, x, y, col) {
+  juggernaut: function (g, x, y, col) {
+    rcRing(g, x, y + 4, 34, 0, "#9a9486", 5);
+    var s = rcT(g, x, y + 6, "💣", 22);
+    rcA(s, [{ opacity: 0, transform: "translate(-60px,0)" }, { opacity: 1, transform: "translate(0,0)", offset: 0.6 }, { transform: "translate(0,0)" }], { duration: 700, delay: 100, easing: "ease-out", fill: "both" });
+    rcDust(g, x, y, 8, 250, "#9a9486");
+  },
+  chimera: function (g, x, y, col) {
+    rcRing(g, x, y + 4, 32, 0, "#c9a24a", 4);
+    var s = rcT(g, x, y + 6, "👹", 22);
+    rcA(s, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1.25)", offset: 0.55 }, { transform: "scale(1)" }], { duration: 700, delay: 100, easing: "ease-out", fill: "both" });
+    rcDust(g, x, y, 7, 100, "#c9a24a");
+  },
+  raider: function (g, x, y, col) {
     rcRing(g, x, y + 4, 34, 0, "#d9bd78", 5);
     var s = rcT(g, x, y + 6, "⚔️", 20);
     rcA(s, [{ opacity: 0, transform: "scale(.2) rotate(-90deg)" }, { opacity: 1, transform: "scale(1.2) rotate(0deg)", offset: 0.6 }, { transform: "scale(1)" }], { duration: 700, delay: 150, easing: "ease-out" });
@@ -142,30 +154,12 @@ var RCP = {
     rcA(c, [{ opacity: 0, transform: "translateY(18px) scale(.5)" }, { opacity: 1, transform: "translateY(-6px) scale(1.15)", offset: 0.7 }, { transform: "translateY(0) scale(1)" }], { duration: 800, delay: 250, easing: "ease-out" });
     rcDust(g, x, y, 7, 300, "#8a7a5a");
   },
-  warwolf: function (g, x, y, col) {
-    rcCrack(g, x, y);
-    var m = mfx(g, "circle", { cx: x, cy: y - 18, r: 9, fill: "#f4efd0", opacity: 0 });
-    rcA(m, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 0.95, transform: "scale(1)", offset: 0.4 }, { opacity: 0, transform: "scale(1.2)" }], { duration: 1000, easing: "ease-out" });
-    var c = rcT(g, x, y + 4, "🐺", 20);
-    rcA(c, [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "translateY(-5px) rotate(-8deg)", offset: 0.6 }, { transform: "translateY(0) rotate(0deg)" }], { duration: 800, delay: 300, easing: "ease-out" });
-    rcDust(g, x, y, 6, 300, "#8a7a5a");
-  },
   hydra: function (g, x, y, col) {
     rcWaterish(g, x, y);
     [-12, 0, 12].forEach(function (a, i) {
       rcHead(g, x + a * 0.8, y, "#4a9a3a", 200 + i * 200, a * 0.5);
     });
     fxSparks(g, x, y, 6, rcA2, 900, 22, ["#7aff4a", "#b6ff9a"]);
-  },
-  abomination: function (g, x, y, col) {
-    rcCrack(g, x, y);
-    for (var i = 0; i < 6; i++) {
-      var b = mfx(g, "circle", { cx: x + rnd(-14, 14), cy: y + rnd(-2, 10), r: rnd(3, 7), fill: pk(["#5a6a2a", "#7a8a3a", "#c8b890"]), opacity: 0 });
-      rcA(b, [{ opacity: 0, transform: "translateY(12px) scale(.3)" }, { opacity: 0.95, transform: "translateY(-4px) scale(1)", offset: 0.6 }, { opacity: 0.8, transform: "translateY(0) scale(1)" }], { duration: 900, delay: 150 + i * 90, easing: "ease-out" });
-    }
-    var c = rcT(g, x, y + 4, "🧟", 20);
-    rcA(c, [{ opacity: 0, transform: "translateY(16px) scale(.6)" }, { opacity: 1, transform: "translateY(0) scale(1)" }], { duration: 800, delay: 400, easing: "ease-out" });
-    fxWisps(g, x, y, 5, rcA2, 500, 14, 22, ["#8a9a4a", "#c8b890"]);
   },
   dragon: function (g, x, y, col) {
     var sh = mfx(g, "ellipse", { cx: x, cy: y + 10, rx: 20, ry: 6, fill: "#000", opacity: 0 });
@@ -271,15 +265,343 @@ function rcPlay(def, o, x, y) {
   }
   return true;
 }
+/* ---- Request DK: a bought unit's real map token does the entrance (RCT recipes); only a small ground effect is drawn.
+   The big RCP drawings above are only used by the clips page (docs/effect-clips.html). ---- */
+function rcOrg(x, y) {
+  return x + "px " + y + "px";
+}
+/* [keyframes, duration ms, easing, origin y offset] per unit type; the offset moves the pivot to the token's feet */
+var RCT = {
+  foot: [[{ opacity: 0, transform: "translate(-34px,0)" }, { opacity: 1, transform: "translate(-26px,-5px)", offset: 0.12 }, { transform: "translate(-17px,0)", offset: 0.3 }, { transform: "translate(-9px,-5px)", offset: 0.5 }, { transform: "translate(0,0)", offset: 0.7 }, { transform: "translate(0,-4px)", offset: 0.82 }, { transform: "translate(0,0)" }], 1000, "linear", 0],
+  fighter: [[{ opacity: 0, transform: "translate(46px,0)" }, { opacity: 1, transform: "translate(34px,-5px)", offset: 0.1 }, { transform: "translate(20px,0)", offset: 0.25 }, { transform: "translate(8px,-5px)", offset: 0.4 }, { transform: "translate(0,0)", offset: 0.55 }, { transform: "rotate(-16deg)", offset: 0.72 }, { transform: "rotate(0deg)" }], 900, "ease-out", 8],
+  wizard: [[{ opacity: 0, transform: "scale(.2) rotate(-200deg)", filter: "brightness(3)" }, { opacity: 1, transform: "scale(1.15) rotate(10deg)", filter: "brightness(1.8)", offset: 0.6 }, { transform: "scale(1) rotate(0deg)", filter: "brightness(1)" }], 900, "ease-out", 0],
+  warship: [[{ opacity: 1, clipPath: "inset(100% 0 0 0)", transform: "translateY(14px)" }, { clipPath: "inset(0 0 0 0)", transform: "translateY(-4px) rotate(-5deg)", offset: 0.65 }, { transform: "translateY(1px) rotate(3deg)", offset: 0.82 }, { clipPath: "inset(0 0 0 0)", transform: "translateY(0) rotate(0deg)" }], 1100, "ease-out", 0],
+  monster: [[{ opacity: 0, transform: "scale(.2,.05)" }, { opacity: 1, transform: "scale(.9,1.35)", offset: 0.45 }, { transform: "scale(1.15,.9)", offset: 0.65 }, { transform: "scale(1,1)" }], 800, "ease-out", 8],
+  siege: [[{ opacity: 1, clipPath: "inset(100% 0 0 0)", transform: "translateY(6px)" }, { clipPath: "inset(0 0 0 0)", transform: "translateY(0)", offset: 0.7 }, { transform: "translateY(-3px)", offset: 0.84 }, { clipPath: "inset(0 0 0 0)", transform: "translateY(0)" }], 700, "ease-out", 8],
+  storm: [[{ opacity: 0, transform: "rotate(540deg) scale(.1)" }, { opacity: 1, transform: "rotate(180deg) scale(1.2)", offset: 0.6 }, { transform: "rotate(0deg) scale(1)" }], 900, "ease-out", 0],
+  dragon: [[{ opacity: 0, transform: "translate(0,-70px) scale(1.7)" }, { opacity: 1, transform: "translate(0,-40px) scale(1.5)", offset: 0.15 }, { transform: "translate(0,0) scale(1,1)", offset: 0.55, easing: "ease-in" }, { transform: "scale(1.25,.75)", offset: 0.62 }, { transform: "translate(0,-6px) scale(.95,1.08)", offset: 0.78 }, { transform: "translate(0,0) scale(1,1)" }], 1000, "ease-out", 10],
+  castle: [[{ opacity: 1, clipPath: "inset(100% 0 0 0)", transform: "translateY(16px)" }, { clipPath: "inset(0 0 0 0)", transform: "translateY(-2px)", offset: 0.7 }, { transform: "translateY(1px)", offset: 0.85 }, { clipPath: "inset(0 0 0 0)", transform: "translateY(0)" }], 1100, "ease-out", 0],
+  airship: [[{ opacity: 0, transform: "translateY(-44px) rotate(-6deg)" }, { opacity: 1, transform: "translateY(-24px) rotate(5deg)", offset: 0.3 }, { transform: "translateY(-8px) rotate(-3deg)", offset: 0.65 }, { transform: "translateY(0) rotate(0deg)" }], 1100, "ease-out", 0],
+  rise: [[{ opacity: 0, transform: "translateY(12px) scale(.6)", filter: "brightness(.3)" }, { opacity: 1, transform: "translateY(-3px) scale(1.05)", filter: "brightness(1.4)", offset: 0.7 }, { transform: "translateY(0) scale(1)", filter: "brightness(1)" }], 1000, "ease-out", 8],
+};
+var RCTMAP = { fort: "castle", citadel: "castle", general: "foot", raider: "fighter", archmage: "wizard", maelstrom: "storm", hydra: "dragon", chimera: "monster", juggernaut: "siege", abherald: "rise", abvessel: "rise", abmanif: "rise", faceless: "rise" };
+function rcRecipe(id) {
+  var d = def(id);
+  return RCT[RCTMAP[id] || id] || RCT[RCTMAP[d && d.base]] || RCT[d && d.base] || RCT.rise;
+}
+/* ---- Request DL: card-style entrances. Intensity follows the unit's BASE cost (roster cost, never the discounted price) and each unit
+   only gets the layers its own theme needs: tier 0 = up to 3g, tier 1 = 4 to 19g, tier 2 = 20 to 49g, tier 3 = elites (50g). ---- */
+var RCDM = [0.75, 0.9, 1.05, 1.3],
+  RCTD = { wizard: 0.35, storm: 0.3, siege: 0.9 };
+function rcTier(id) {
+  if (RCELITE[id]) return 3;
+  var d = def(id) || {},
+    c = d.cost;
+  if (!c) {
+    var m = def(RCTMAP[id] || d.base);
+    c = (m && m.cost) || 0;
+  }
+  return c >= 50 ? 3 : c >= 20 ? 2 : c >= 4 ? 1 : 0;
+}
+function rcType(id) {
+  var d = def(id) || {};
+  return RCTMAP[id] ? RCTMAP[id] : RCT[id] ? id : RCT[RCTMAP[d.base]] ? RCTMAP[d.base] : RCT[d.base] ? d.base : "rise";
+}
+function rcLater(g, ms, fn) {
+  setTimeout(function () {
+    try {
+      if (g.isConnected !== false) fn();
+    } catch (e) {}
+  }, ms);
+}
+function rcDim(g, D, a) {
+  var r = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#000", opacity: 0 });
+  rcA(r, [{ opacity: 0 }, { opacity: a, offset: 0.2 }, { opacity: a, offset: 0.7 }, { opacity: 0 }], { duration: D });
+}
+/* a bat-like wing that flaps while it comes down; side -1 = left, +1 = right */
+function rcWing(g, x, y, side, D, col) {
+  var w = mfx(g, "path", {
+    d: "M" + x + " " + (y - 4) + " Q" + (x + side * 19) + " " + (y - 26) + " " + (x + side * 32) + " " + (y - 8) + " Q" + (x + side * 28) + " " + (y - 12) + " " + (x + side * 25) + " " + (y - 2) + " Q" + (x + side * 18) + " " + (y - 8) + " " + (x + side * 13) + " " + (y + 4) + " Q" + (x + side * 7) + " " + (y - 2) + " " + x + " " + (y + 2) + " Z",
+    fill: "#2b2438",
+    stroke: col,
+    "stroke-width": 1.4,
+    opacity: 0,
+  });
+  w.style.transformBox = "fill-box";
+  w.style.transformOrigin = (side > 0 ? "0%" : "100%") + " 85%";
+  var up = "rotate(" + -side * 32 + "deg)",
+    dn = "rotate(" + side * 26 + "deg)";
+  rcA(
+    w,
+    [
+      { opacity: 0, transform: "translateY(-70px) " + up },
+      { opacity: 1, transform: "translateY(-54px) " + dn, offset: 0.12 },
+      { transform: "translateY(-40px) " + up, offset: 0.3 },
+      { transform: "translateY(-22px) " + dn, offset: 0.5 },
+      { transform: "translateY(-6px) " + up, offset: 0.7 },
+      { opacity: 1, transform: "translateY(0) " + dn, offset: 0.88 },
+      { opacity: 0, transform: "translateY(0) rotate(0deg)" },
+    ],
+    { duration: D * 0.7 },
+  );
+}
+function rcGold(id, g, x, y) {
+  if (!RCELITE[id]) return;
+  rcRing(g, x, y + 2, 40, 100, "#ffd25a", 4);
+  rcFlash(g, x, y, 22, 250, "#ffe9a0");
+}
+/* the scene around the token for each unit type; D = token duration, T = tier. Only layers that fit the unit are drawn. */
+var RCSC = {
+  foot: function (g, x, y, col, T, D) {
+    [0.15, 0.35, 0.6].forEach(function (f, i) {
+      rcDust(g, x - 26 + i * 13, y, 2, f * D);
+    });
+    rcRing(g, x, y + 6, 22, D * 0.6, col);
+    if (T >= 3) {
+      var fl = rcT(g, x, y - 8, "🚩", 16);
+      rcA(fl, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "translateY(-14px)", offset: 0.6 }, { opacity: 0, transform: "translateY(-22px)" }], { duration: 1200, delay: D * 0.7 });
+      fxSparks(g, x, y, 8, rcA, D * 0.7, 30, ["#fff3b0", "#ffd25a"]);
+    }
+  },
+  fighter: function (g, x, y, col, T, D) {
+    [0.1, 0.25, 0.4, 0.55].forEach(function (f, i) {
+      rcDust(g, x + 38 - i * 12, y, 2, f * D);
+    });
+    rcDust(g, x - 4, y, 4, D * 0.6);
+    rcRing(g, x, y + 6, 26, D * 0.6, col);
+    if (T >= 3) {
+      fxStreaks(g, x, y, 5, rcA, 0, 60, col);
+      fxSparks(g, x, y, 8, rcA, D * 0.6, 30, ["#fff3b0", "#ffd25a"]);
+    }
+  },
+  wizard: function (g, x, y, col, T, D) {
+    var n = T >= 1 ? 3 : 2;
+    for (var i = 0; i < n; i++) {
+      var r = mfx(g, "circle", { cx: x, cy: y, r: 30 - i * 7, fill: "none", stroke: i % 2 ? "#ffffff" : col, "stroke-width": 2.2, "stroke-dasharray": "6 7", opacity: 0 });
+      rcA(r, [{ opacity: 0.9, transform: "scale(1.3) rotate(0deg)" }, { opacity: 0, transform: "scale(.1) rotate(" + (200 + i * 80) + "deg)" }], { duration: D * 0.4, delay: i * 70, easing: "ease-in" });
+    }
+    rcFlash(g, x, y, 22, D * 0.33, "#ffffff");
+    rcRing(g, x, y, 34, D * 0.35, col);
+    if (T >= 1) fxSparks(g, x, y, 10, rcA, D * 0.35, 30, ["#ffffff", col]);
+    if (T >= 3) {
+      fxRunes(g, x, y, 30, rcA, 0, col);
+      rcDim(g, D * 1.3, 0.35);
+    }
+  },
+  warship: function (g, x, y, col, T, D) {
+    fxWater(g, x, y, 28 + T * 6, rcA, 0, "#8fd1ff");
+    rcLater(g, D * 0.5, function () {
+      fxSparks(g, x, y, 8 + T * 3, rcA, 0, 28, ["#ffffff", "#bfeaff", "#8fd1ff"]);
+      rcRing(g, x, y + 6, 40, 0, "#ffffff", 2);
+    });
+    rcBubbles(g, x, y, 8, 0, "#bfeaff");
+  },
+  monster: function (g, x, y, col, T, D) {
+    rcCrack(g, x, y);
+    rcDust(g, x, y, 5, D * 0.25, "#7a6a5a");
+    fxWisps(g, x, y + 4, 3 + T * 2, rcA, D * 0.3, 14, 12, ["#2b2438", "#3c3150"]);
+    rcRing(g, x, y + 6, 32, D * 0.4, col);
+    if (T >= 3) {
+      rcFlash(g, x, y, 26, D * 0.4, "#ffffff");
+      fxSparks(g, x, y, 12, rcA, D * 0.4, 34, [col, "#ffffff"]);
+      rcDim(g, D * 1.2, 0.35);
+    }
+  },
+  siege: function (g, x, y, col, T, D) {
+    /* a workshop: wheels and timbers drop in, hammers tap sparks and sawdust, then the scaffold fades as the finished engine rises */
+    var tb = D * 0.9,
+      sc = mfx(g, "g", {}),
+      wood = "#9a7440",
+      dark = "#6e5028";
+    rcA(sc, [{ opacity: 1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: tb * 1.5 });
+    function drop(e, dl, from) {
+      rcA(e, [{ opacity: 0, transform: "translateY(-" + from + "px)" }, { opacity: 1, offset: 0.25 }, { opacity: 1, transform: "translateY(0)", offset: 0.7 }, { transform: "translateY(-2px)", offset: 0.85 }, { transform: "translateY(0)" }], { duration: tb * 0.3, delay: dl, easing: "ease-in" });
+    }
+    function plank(px, py, w, h, dl, c) {
+      var r = mfx(sc, "rect", { x: px, y: py, width: w, height: h, fill: c || wood, stroke: "#2a2318", "stroke-width": 0.8, opacity: 0 });
+      drop(r, dl, 26);
+      return r;
+    }
+    [-12, 12].forEach(function (dx, i) {
+      var wh = mfx(sc, "g", { opacity: 0 });
+      mfx(wh, "circle", { cx: x + dx, cy: y + 8, r: 5.5, fill: "#3a2c1a", stroke: dark, "stroke-width": 1.6 });
+      mfx(wh, "circle", { cx: x + dx, cy: y + 8, r: 1.6, fill: "#cdbf9a" });
+      drop(wh, i * tb * 0.1, 22);
+    });
+    plank(x - 15, y + 2, 30, 3.5, tb * 0.18);
+    plank(x - 11, y - 9, 3.5, 11, tb * 0.3, dark);
+    plank(x + 8, y - 9, 3.5, 11, tb * 0.36, dark);
+    var arm = mfx(sc, "rect", { x: x - 12, y: y - 12, width: 26, height: 3.5, fill: wood, stroke: "#2a2318", "stroke-width": 0.8, opacity: 0 });
+    arm.style.transformOrigin = "0% 50%";
+    rcA(arm, [{ opacity: 0, transform: "rotate(-70deg)" }, { opacity: 1, offset: 0.15 }, { opacity: 1, transform: "rotate(0deg)", offset: 0.7 }, { transform: "rotate(-6deg)", offset: 0.85 }, { transform: "rotate(0deg)" }], { duration: tb * 0.35, delay: tb * 0.45, easing: "ease-in" });
+    if (T >= 3) {
+      plank(x - 15, y - 2, 30, 3, tb * 0.5, dark);
+      [-6, 6].forEach(function (dx, i) {
+        var b = mfx(sc, "rect", { x: x + dx - 1, y: y - 10, width: 2, height: 13, fill: "#cfd6e0", opacity: 0 });
+        rcA(b, [{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 0.2 }], { duration: tb * 0.3, delay: tb * 0.55 + i * 40 });
+      });
+    }
+    [0.35, 0.55, 0.75].forEach(function (f, i) {
+      var hx = x - 8 + i * 8;
+      fxSparks(g, hx, y - 4, 4 + T * 2, rcA, tb * f, 14, ["#fff3b0", "#ffb02e"]);
+      rcDust(g, hx, y - 2, 2, tb * f, "#d9c08a");
+    });
+    rcDust(g, x, y, 5, tb);
+    rcRing(g, x, y + 6, 32, tb, col);
+    if (T >= 3) {
+      rcFlash(g, x, y, 24, tb, "#fff3b0");
+      rcDim(g, D * 1.6, 0.3);
+    }
+  },
+  storm: function (g, x, y, col, T, D) {
+    rcCloud(g, x, y - 30);
+    var hits = T >= 3 ? [0, 120, 260] : [0],
+      td = D * 0.3;
+    hits.forEach(function (h, i) {
+      rcLater(g, td - 100 + h, function () {
+        lightning(g, x + (i ? (i % 2 ? 14 : -14) : 0), y);
+      });
+    });
+    rcFlash(g, x, y, 24, td, "#ffffff");
+    rcRing(g, x, y, 34, td, col);
+    if (T >= 1) fxSparks(g, x, y, 10, rcA, td, 30, ["#ffffff", "#aee3ff", col]);
+    if (T >= 3) {
+      rcRing(g, x, y, 48, td + 120, "#aee3ff", 2);
+      rcDim(g, D * 1.3, 0.4);
+    }
+  },
+  dragon: function (g, x, y, col, T, D) {
+    rcWing(g, x, y, -1, D, col);
+    rcWing(g, x, y, 1, D, col);
+    var land = D * 0.55;
+    rcRing(g, x, y + 6, 36, land, col);
+    rcDust(g, x, y, 6, land);
+    if (T >= 2) {
+      fxStreaks(g, x, y - 20, 5, rcA, 0, 50, "#cfc6e8");
+      fxSparks(g, x, y + 6, 8, rcA, land, 30, ["#cdbf9a", "#ffffff"]);
+    }
+    if (T >= 3) {
+      rcDim(g, D * 1.2, 0.35);
+      rcFlash(g, x, y, 26, land, "#ffffff");
+      fxEmbers(g, x, y + 6, 8, rcA, land, 16, 28);
+    }
+  },
+  castle: function (g, x, y, col, T, D) {
+    rcBlocks(g, x, y, T >= 3 ? 9 : 6, col);
+    rcDust(g, x, y, 5, D * 0.55);
+    rcRing(g, x, y + 6, 34, D * 0.6, col);
+    if (T >= 3) {
+      fxShards(g, x, y + 6, 8, rcA, D * 0.6, 26);
+      rcFlash(g, x, y, 26, D * 0.6, "#ffffff");
+      rcDim(g, D * 1.2, 0.3);
+    }
+  },
+  airship: function (g, x, y, col, T, D) {
+    fxWisps(g, x, y - 10, 8, rcA, 0, 24, 14, ["#e8eef8", "#c8d4e8", "#a8b8d0"]);
+    rcRing(g, x, y, 30, D * 0.6, col);
+    rcRing(g, x, y, 44, D * 0.7, col, 2);
+    rcDim(g, D * 1.2, 0.25);
+  },
+  rise: function (g, x, y, col, T, D) {
+    rcRing(g, x, y + 6, 28, 0, "#6a5a8a");
+    fxWisps(g, x, y + 4, 3 + T * 2, rcA, 0, 14, 12, ["#2b2438", "#3c3150"]);
+    fxEyes(g, x, y - 4, 2 + T * 2, rcA, D * 0.3, "#ffe08a");
+    if (T >= 3) rcDim(g, D * 1.2, 0.4);
+  },
+};
+function rcScene(id, g, x, y, col, D) {
+  var T = rcTier(id),
+    f = RCSC[rcType(id)] || RCSC.rise;
+  f(g, x, y, col, T, D);
+  rcGold(id, g, x, y);
+}
+/* entrances still running, so a re-render that replaces the token can carry on with the rest of the entrance */
+var RCACT = [];
+function rcResume() {
+  var now = Date.now();
+  RCACT = RCACT.filter(function (e) {
+    return !e.done;
+  });
+  RCACT.forEach(function (e) {
+    if (e.el && !e.el.isConnected) e.play(e.t0 - now);
+  });
+}
+/* play one entrance on the real token (a ghost copy when the unit joins a stack that is already on the map) */
+function rcEnter(id, o, at, dl) {
+  if (!G || !tokG || !cells[at] || reduceMo()) return false;
+  var key = at + "|" + o + "|" + id,
+    col = (F[o] && F[o].c) || "#cfc6e8",
+    T = rcTier(id),
+    r = rcRecipe(id),
+    D = r[1] * RCDM[T],
+    td = (RCTD[rcType(id)] || 0) * D,
+    x = cells[at].p[0],
+    y = cells[at].p[1],
+    ent = { el: null, ghost: null, done: false, t0: Date.now() + dl + td };
+  ent.play = function (delay) {
+    var tk = tokG.querySelector('[data-tok^="' + key + '"]');
+    if (!tk) return;
+    x = +tk.getAttribute("data-x") || x;
+    y = +tk.getAttribute("data-y") || y;
+    var n = G.units.filter(function (u) {
+        return !u.dead && u.at === at && u.owner === o && u.def === id;
+      }).length,
+      el = tk;
+    if (n > 1 && tk.parentNode) {
+      var gh = tk.cloneNode(true);
+      gh.removeAttribute("data-tok");
+      gh.style.pointerEvents = "none";
+      Array.prototype.forEach.call(gh.querySelectorAll("text.lbl"), function (t) {
+        t.remove();
+      });
+      tk.parentNode.appendChild(gh);
+      ent.ghost = gh;
+      el = gh;
+    }
+    var kf = r[0].map(function (f) {
+      var o2 = { transformBox: "fill-box", transformOrigin: "50% calc(50% + " + r[3] + "px)" };
+      for (var k in f) o2[k] = f[k];
+      return o2;
+    });
+    el.style.transformBox = "fill-box";
+    try {
+      el.animate(kf, { duration: D, delay: delay, easing: r[2], fill: "backwards" });
+    } catch (er) {}
+    ent.el = el;
+  };
+  ent.play(dl + td);
+  RCACT.push(ent);
+  setTimeout(function () {
+    ent.done = true;
+    if (ent.ghost) ent.ghost.remove();
+    else if (ent.el) ent.el.style.transformBox = "";
+  }, dl + td + D + 120);
+  setTimeout(function () {
+    try {
+      var L = polLayer();
+      if (!L || !G) return;
+      var g = mfx(L, "g", { "pointer-events": "none" });
+      try {
+        var Tp = pfxTop();
+        if (Tp && g.parentNode !== Tp) Tp.appendChild(g);
+      } catch (e) {}
+      setTimeout(function () {
+        g.remove();
+      }, 3200);
+      rcScene(id, g, x, y, col, D);
+    } catch (e) {}
+  }, dl);
+  return true;
+}
 /* one render wrapper with its own memory: plays each new entry of G.fx.rcq once */
 var RC979 = { g: null, last: -1 };
 function rcCheck() {
-  if (!G || !G.fx) return;
+  if (!G) return;
   if (G !== RC979.g) {
     RC979.g = G;
     if (fxNewGame()) RC979.last = -1;
   }
-  var q = G.fx.rcq || [],
+  var q = (G.fx && G.fx.rcq) || [],
     top = q.reduce(function (m, e) {
       return Math.max(m, e.id);
     }, 0);
@@ -292,10 +614,11 @@ function rcCheck() {
     if (e.id <= RC979.last || !cells[e.at]) return;
     if (!ctl(e.o) && fogged(e.at)) return;
     var d = 120 * n++;
+    try {
+      rcEnter(e.def, e.o, e.at, d);
+    } catch (er) {}
     setTimeout(function () {
       try {
-        if (!G || !cells[e.at]) return;
-        rcPlay(e.def, e.o, cells[e.at].p[0], cells[e.at].p[1]);
         if (typeof rcSound === "function") rcSound(e.def);
       } catch (er) {}
     }, d);
@@ -308,8 +631,9 @@ function rcCheck() {
     var r = r0.apply(this, arguments);
     try {
       rcCheck();
+      rcResume();
     } catch (e) {}
     return r;
   };
 })();
-window.RealmRecruit = { play: rcPlay, check: rcCheck, st: RC979, RCP: RCP, elite: RCELITE };
+window.RealmRecruit = { tier: rcTier, type: rcType, scene: rcScene, SC: RCSC, enter: rcEnter, RCT: RCT, recipe: rcRecipe, play: rcPlay, check: rcCheck, st: RC979, RCP: RCP, elite: RCELITE };

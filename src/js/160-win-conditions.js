@@ -222,9 +222,36 @@ function winEnd(w, why, kind) {
   G.win.over = { w: w, why: why, kind: kind || "" };
   log("★ Game over: " + (w ? F[w].name + " wins — " : "") + why);
 }
+/* every active kingdom is allied with every other one: the game ends in a shared victory */
+function allAllied() {
+  var ks = actSeats();
+  if (!G || ks.length < 2) return false;
+  return ks.every(function (a) {
+    return ks.every(function (b) {
+      return a === b || allied(a, b);
+    });
+  });
+}
+function allyWinCheck() {
+  var W = G && G.win;
+  if (!W || W.over || (G.sandbox && sbFree()) || !allAllied()) return;
+  winEnd(0, "Every remaining kingdom is allied with every other one. Mutual victory!", "ally");
+}
+(function () {
+  var ai0 = allyIntent;
+  allyIntent = function () {
+    var r = ai0.apply(this, arguments);
+    try {
+      allyWinCheck();
+    } catch (e) {}
+    return r;
+  };
+})();
 function winCheck(stage) {
   var W = G && G.win;
   if (!W || W.over) return;
+  allyWinCheck();
+  if (W.over) return;
   var m = W.m,
     ks = actSeats();
   if (stage === "conquest") {
@@ -440,7 +467,7 @@ function winRank() {
     caps: caps.length,
     m: m,
     rows: rows.map(function (k, i) {
-      return { k: k, rank: i + 1, s: st[k] };
+      return { k: k, rank: over.kind === "ally" ? 1 : i + 1, s: st[k] };
     }),
   };
 }

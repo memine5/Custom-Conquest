@@ -287,6 +287,6 @@ function renderPend() {
 }
 setInterval(function () {
   try {
-    renderPend();
+    if (perfGame()) renderPend();
   } catch (e) {}
 }, 250);

@@ -138,72 +138,56 @@ function sndDraw(dk, at) {
     return s0.apply(this, arguments);
   };
 })();
-/* ---------- the Settings overlay ---------- */
-function setOpen() {
-  var ov = document.getElementById("setov");
-  if (!ov) {
-    ov = document.createElement("div");
-    ov.id = "setov";
-    ov.className = "ov";
-    ov.setAttribute("role", "dialog");
-    ov.setAttribute("aria-modal", "true");
-    ov.setAttribute("aria-labelledby", "set-h");
-    var kinds = SNDKINDS.map(function (k) {
-      return '<label class="setrow"><input type="checkbox" data-sk="' + k[0] + '"> ' + k[1] + "</label>";
-    }).join("");
-    ov.innerHTML =
-      '<div class="hpnl"><div class="hphd"><h2 id="set-h" class="cxtitle">⚙ Settings</h2><button type="button" id="set-x" aria-label="Close">✕</button></div>' +
-      '<div id="set-body"><h3>🔊 Sound</h3>' +
-      '<label class="setrow"><input type="checkbox" id="set-on"> Sound on</label>' +
-      '<label class="setrow">Volume <input type="range" id="set-vol" min="0" max="100" step="1" aria-label="Volume"> <span id="set-volv"></span></label>' +
-      '<p class="hint2">Play these sounds:</p>' +
-      kinds +
-      '<div><button type="button" id="set-test">▶ Test sound</button></div>' +
-      '<p class="hint2">Your browser only starts sound after your first click. Sound settings are saved on this device only.</p></div></div>';
-    document.body.appendChild(ov);
-    document.getElementById("set-x").addEventListener("click", setClose);
-    ov.addEventListener("click", function (e) {
-      if (e.target === ov) setClose();
+/* ---------- Settings: a tab of the Codex ---------- */
+function setDraw(B) {
+  var kinds = SNDKINDS.map(function (k) {
+    return '<label class="setrow"><input type="checkbox" data-sk="' + k[0] + '"> ' + k[1] + "</label>";
+  }).join("");
+  var ov = document.createElement("div");
+  ov.id = "set-body";
+  ov.innerHTML =
+    '<h3>🔊 Sound</h3><label class="setrow"><input type="checkbox" id="set-on"> Sound on</label>' +
+    '<label class="setrow">Volume <input type="range" id="set-vol" min="0" max="100" step="1" aria-label="Volume"> <span id="set-volv"></span></label>' +
+    '<p class="hint2">Play these sounds:</p>' +
+    kinds +
+    '<div><button type="button" id="set-test">▶ Test sound</button></div>' +
+    '<p class="hint2">Your browser only starts sound after your first click. Sound settings are saved on this device only.</p>';
+  B.appendChild(ov);
+  document.getElementById("set-on").addEventListener("change", function () {
+    setApplyOn(this.checked);
+  });
+  var v = document.getElementById("set-vol");
+  v.addEventListener("input", function () {
+    setApplyVol(v.value / 100);
+    document.getElementById("set-volv").textContent = Math.round(v.value) + "%";
+  });
+  Array.prototype.forEach.call(ov.querySelectorAll("[data-sk]"), function (b) {
+    b.addEventListener("change", function () {
+      setKind(b.getAttribute("data-sk"), b.checked);
     });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !ov.hidden) setClose();
-    });
-    document.getElementById("set-on").addEventListener("change", function () {
-      setApplyOn(this.checked);
-    });
-    var v = document.getElementById("set-vol");
-    v.addEventListener("input", function () {
-      setApplyVol(v.value / 100);
-      document.getElementById("set-volv").textContent = Math.round(v.value) + "%";
-    });
-    Array.prototype.forEach.call(ov.querySelectorAll("[data-sk]"), function (b) {
-      b.addEventListener("change", function () {
-        setKind(b.getAttribute("data-sk"), b.checked);
+  });
+  document.getElementById("set-test").addEventListener("click", function () {
+    setGesture();
+    if (!SNDST.on) setApplyOn(true);
+    document.getElementById("set-on").checked = true;
+    sndPlay("settest", 0, function () {
+      [523, 659, 784].forEach(function (f, i) {
+        sndTone({ at: i * 120, dur: 320, type: "triangle", f0: f, f1: f, gain: 0.1, atk: 0.02, wet: 0.2 });
       });
     });
-    document.getElementById("set-test").addEventListener("click", function () {
-      setGesture();
-      if (!SNDST.on) setApplyOn(true);
-      document.getElementById("set-on").checked = true;
-      sndPlay("settest", 0, function () {
-        [523, 659, 784].forEach(function (f, i) {
-          sndTone({ at: i * 120, dur: 320, type: "triangle", f0: f, f1: f, gain: 0.1, atk: 0.02, wet: 0.2 });
-        });
-      });
-    });
-  }
+  });
   document.getElementById("set-on").checked = SETST.on;
   document.getElementById("set-vol").value = Math.round(SETST.vol * 100);
   document.getElementById("set-volv").textContent = Math.round(SETST.vol * 100) + "%";
   Array.prototype.forEach.call(ov.querySelectorAll("[data-sk]"), function (b) {
     b.checked = SETST.kinds[b.getAttribute("data-sk")] !== false;
   });
-  ov.hidden = false;
-  document.getElementById("set-x").focus();
+}
+function setOpen() {
+  helpOpen("settings");
 }
 function setClose() {
-  var ov = document.getElementById("setov");
-  if (ov) ov.hidden = true;
+  helpClose();
 }
 (function () {
   function wire() {

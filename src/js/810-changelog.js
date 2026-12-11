@@ -13,8 +13,50 @@ var CLAREAS = {
 };
 var CHANGELOG = [
   {
-    v: 7,
+    v: 8,
     cur: true,
+    title: "Everything since the last merge",
+    areas: [
+      ["misc", ["The Leave button and one Lock in button are in the top right corner of the lobby. Each player presses Lock in, colour swatches show who is locked in, and when everyone is locked the game starts after a 5 second countdown. Pressing the button again unlocks and stops the countdown. The countdown ticks once a second, higher each time, with a chime when the game starts and a short falling blip if it is cancelled."]],
+      [
+        "map",
+        [
+          "Five new map types in the lobby: Twin continents (two big lands joined by a narrow land bridge), Spine (one long winding strip), Ring of isles (every kingdom on its own island, exactly the size of its homeland, around a big centre island that holds every dungeon), Fjords (land cut by deep sea inlets) and Mirror (the same land for every kingdom). Random can pick them too, and a short note under the menu describes the chosen type.",
+        ],
+      ],
+      ["map", ["Walls run along the outer borders of a space, not the borders between your own spaces, and walls that touch are drawn as one long wall."]],
+      ["cards", ["Recruit animations are scenes like card effects built around the unit's own map token: the Dragon swoops in on flapping wings, the Storm Elemental is struck down by lightning, Wizards teleport in through a portal, the Warship bursts out of the sea, Castles are built from falling stones, Siege engines are hammered together in a workshop. Bigger base cost means a bigger scene (elites the biggest, with a gold ring), whatever you paid."]],
+      ["cards", ["The Castle button in the Build row lets you click the space to place it on, and says why right under the row when it cannot be bought. The Fortification button only shows for Stone."]],
+      ["fixes", ["The first unit you buy in a game now plays its recruit animation too."]],
+      ["fixes", ["Tokens no longer bounce when units move or arrive; only a recruit plays its entrance."]],
+      ["misc", ["The opening overview screen has sounds: a drum and rising chord when it opens and a chime for each kingdom card. The gold gained sound no longer plays in the Setup phase."]],
+      ["misc", ["Settings (sound) is now a tab of the Codex; the in-game Menu button opens it there."]],
+      ["rules", ["Elites have their own Elites section in the Recruit card, below Build, shown only while you hold an artifact. Build (with the Castle button) and Elites also show in the Setup phase. Wall, Shield and Pontoon only show for Stone players."]],
+      ["rules", ["Two more elites: the Juggernaut (a card popup like the Archmage’s opens by itself in the Draw phase to switch it between Ram, which destroys enemy Walls, Shields, Fortifications and castles in the space it attacks and can only be hit on 7+, and Artillery, which has move 0, joins battles up to 2 spaces away without being hit, and can be dragged from its token in the Combat phase onto an enemy space up to 2 away to strike it) and the Citadel (replaces the castle you buy it on, raises Walls in a ring around the spaces next to it (sea spaces too) and a Shield over its own space that do not regenerate, extends its Fortress to adjacent spaces, and gives +10g income)."]],
+      ["rules", ["New elite, the Chimera: recruit it for 50g and 1 artifact, then build it with 20 points (+1 HP costs 1, +1 die 3, +1 move 2, a keyword 2 or 3), up to 10 HP, 5 dice and 4 move. After it wins a battle you can move up to 5 points to other stats in the next Draw phase."]],
+      ["rules", ["Elite rework: elites are no longer promoted. Recruit one for 50g and 1 artifact, one at a time per kingdom. New: the General (summons 5 Foot Soldiers each turn, +1 to allied rolls in its space), the Raider (reveals hidden units and traps within 2 spaces, +5 to retreat rolls), the Airship (drops carried units next to it and moves again after combat, away from the enemy), the Maelstrom (silences nearby enemies and surges on moves in range; its range stays where it was for the rest of this turn and all of next turn when it moves) and the Hydra (every other combat round each hit counts double). The Archmage loses Necromancy and its Enchantment storm surge is a d10. Gladiator, Abomination and Warwolf are gone; each elite has a new attack animation and sound."]],
+      ["rules", ["Bots: the host can set any open seat to a Bot (Easy, Normal or Hard) in the lobby. Bots get a random deck, recruit, move and fight on their own, play a short list of simple Event cards, see only what their kingdom sees, turn down alliance offers, and Normal and Hard bots retreat from a battle they are clearly losing."]],
+      [
+        "cards",
+        ["Card popups now share one row at the top middle of the map: a new card joins and the older ones slide aside, up to four at once. Draw and discard pictures follow a card that slides."],
+      ],
+      ["rules", ["New lobby modifier, Milestone effects: on turns 1-10 clearing a dungeon also draws an Event card (a Treasure card if the Event hand is full), and from turn 15 wind tunnels link all capitals and give +1 move along them, and the buy limit per castle is removed."]],
+      ["rules", ["If every kingdom in the game is allied with every other kingdom, the game ends at once in a mutual victory."]],
+      ["map", ["Space decorations: Salt has watching eyes and tentacles like the ones in its card effects, Smoke has smoking incense and daggers half buried in the ground, and Fate has small static glitches and dice showing a random number."]],
+      ["fixes", ["The map no longer flashes behind the main menu when the site first opens."]],
+      [
+        "misc",
+        [
+          "The Glossary is split into categories (Game terms, Card badges, Card terms, Unit keywords) with a chip row to show one at a time.",
+          "Each deck has its own sound, played when you choose it in the lobby.",
+          "Lighter background work: the game no longer runs its idle checks in the main menu or in a hidden browser tab.",
+        ],
+      ],
+    ],
+  },
+  {
+    v: 7,
+    cur: false,
     title: "Everything since the last merge",
     areas: [
       [
@@ -52,7 +94,7 @@ var CHANGELOG = [
         "rules",
         [
           "A new button in the Plan step, Run my plans when Go starts, sends your planned moves out by themselves when Go starts. Plans advance together one space at a time, and a group that meets enemy units stops there for a battle.",
-          "Constructions moved to Stone: the new Master Builder card lets you build a Fortification, a Wall (along the borders of an enemy or unowned space next to an allied space; hover a space while picking to see where it would run), a Shield (🛡️ covers an allied space and its neighbours, absorbs every non-combat hit from enemies such as Storm surge and card effects, does not block movement) or a Pontoon (walkable sea) for 10g each in your Recruit phase, from a Build row in the Recruit card that is always shown, greyed out like the unit buttons until it can be used (hover a button for its stats). Master Builder can be played in any phase and is Lasting. Building on one of yours restores it.",
+          "Constructions moved to Stone: the new Master Builder card lets you build a Fortification, a Wall (along the outer borders of a space, next to spaces you and your allies do not control; hover a space while picking to see where it would run), a Shield (🛡️ covers an allied space and its neighbours, absorbs every non-combat hit from enemies such as Storm surge and card effects, does not block movement) or a Pontoon (walkable sea) for 10g each in your Recruit phase, from a Build row in the Recruit card that is always shown, greyed out like the unit buttons until it can be used (hover a button for its stats). Master Builder can be played in any phase and is Lasting. Building on one of yours restores it.",
           "Fortifications now have 5 HP and Absorb: while one stands, all hits against allied units in its space in a battle go to it first. Demolish (Stone) removes one of your Walls or Shields and hits enemy groups around it. Quarry draws an Event card and makes your next construction free. Toll Gates, Razor Wire, Stone Roads, High Ground, Reinforced Walls, Annexation, Muster and Watchtowers count every construction. Stone Roads links one picked castle or construction.",
           "Every Storm surge now rolls a d8 per unit, the Archmage Enchantment included.",
           "Salt lost its construction cards (Rime of R'lyeh, Ice Wall, Snowglobe, Shatter, Defrost); Trawl now draws 2 Event cards or 1 Treasure card.",
@@ -86,7 +128,7 @@ var CHANGELOG = [
           "Dungeon Deed: when you beat a dungeon, mark it, and gain 1g of income for each guardian inside your marked dungeons. The mark is lost when another player beats the dungeon or you fail to beat it.",
           "Gift of the Deep pays at most 10g.",
           "Sunken Spire freezes every enemy unit that enters its sea space, not only ships.",
-          "Ice Wall: pick an enemy or unowned space next to an allied space. One ice wall with 10 HP runs along its borders with your allied spaces, and enemy units without Flying must destroy it to cross those borders in either direction.",
+          "Ice Wall: pick a space next to a space that you and your allies do not control. One ice wall with 10 HP runs along those outer borders, and enemy units without Flying must destroy it to cross those borders in either direction.",
         ],
       ],
       [

@@ -66,7 +66,6 @@ function strExtras(L, p, i, t) {
 function strT(cid, fx) {
   return FXT ? FXT.t : fxTier(cid, fx || {}, "play");
 }
-var STRP = {};
 (function () {
   var s0 = starSpecial,
     pf0 = pfxTop;

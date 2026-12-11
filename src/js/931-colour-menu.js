@@ -33,7 +33,7 @@
       r = mb(i * 11 + 5);
     mkEl("rect", { x: -46, y: -32, width: 92, height: 46, rx: 6, fill: fc }, svg);
     mkEl("rect", { x: -46, y: -32, width: 92, height: 46, rx: 6, fill: "rgba(0,0,0,.18)" }, svg);
-    var D = { dk: "", lt: "", st: "", sl: "", ex: "", fl: "", tk: "", bn: "" };
+    var D = { dk: "", lt: "", st: "", sl: "", ex: "", fl: "", tk: "", bn: "", x: [] };
     [[-38, -4], [-31, 6], [-22, -16], [-40, -20], [38, -2], [31, 8], [24, -18], [41, -22], [-12, 9], [14, 10]].forEach(function (q) {
       maGlyph(D, ty, q[0], q[1], 1.15, r);
     });
@@ -46,6 +46,7 @@
     if (D.ex) mkEl("path", { d: D.ex, fill: MAEX[ty] || "#f4f1ea", opacity: 0.95 }, g);
     if (D.bn) mkEl("path", { d: D.bn, fill: "#e9e2cf", stroke: "#3a2f22", "stroke-width": 0.4 }, g);
     if (D.st) mkEl("path", { d: D.st, fill: "none", stroke: maMix(fc, 0.4), "stroke-width": 0.8, "stroke-linecap": "round" }, g);
+    maDrawX(mkEl, g, D);
     var o = { th: ty, col: fc, lv: 4 };
     try {
       cityHouse(mkEl, g, -19, 9, 1, o, r);

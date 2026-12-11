@@ -142,9 +142,6 @@ Object.assign(FLAV, {
   "stone-entrench": "They’ll need more than a battering ram for this.",
 });
 SPACEK.push("st_own", "st_cas", "st_grp", "st_con");
-function stF() {
-  return ensureFx();
-}
 function stOn(key, k) {
   var f = G && G.fx;
   return !!(f && f[key] && f[key][k] === G.turn);
@@ -278,7 +275,9 @@ function trenchStop(c, seat) {
 }
 function stRoadEdges(k) {
   var f = G && G.fx;
-  return (f && f.roads && f.roads[k]) || [];
+  var own = (f && f.roads && f.roads[k]) || [],
+    wt = typeof mlTunnelEdges === "function" ? mlTunnelEdges() : [];
+  return wt.length ? own.concat(wt) : own;
 }
 /* sea spaces that some kingdom's road runs over (bridges) */
 function stBridgeCells() {
@@ -2355,34 +2354,6 @@ function stoneDrawFx(L, W, H, dur) {
   stDustAt(L, W, H, BR, dur, 10);
 }
 /* discard: the card turns to stone, cracks, and its own pieces fall apart along the cracks */
-function stoneDisc(c, L, W, H, A, E) {
-  var T = 1700,
-    BR = 0.45;
-  A(
-    c,
-    [
-      { filter: "none", opacity: 1, transform: "none" },
-      { filter: "grayscale(1) brightness(.85) contrast(1.1)", opacity: 1, offset: 0.25 },
-      { filter: "grayscale(1) brightness(.8)", opacity: 1, transform: "translateX(-2px)", offset: BR - 0.04 },
-      { transform: "translateX(2px)", opacity: 1, offset: BR - 0.02 },
-      { opacity: 1, offset: BR - 0.003 },
-      { opacity: 0, offset: BR },
-      { opacity: 0 },
-    ],
-    { duration: T, easing: "linear" },
-  );
-  stCrackSvg(L, W, H, 0.15, BR, T, 1);
-  STPC.forEach(function (pc) {
-    var k = c.cloneNode(true);
-    k.removeAttribute("id");
-    k.style.filter = "grayscale(1) brightness(.8)";
-    k.style.zIndex = 7;
-    L.appendChild(k);
-    stPieceAnim(k, pc, W, H, BR, T, false);
-  });
-  stDustAt(L, W, H, 0.72, T, 12, H + rnd(10, 30));
-  return T + 300;
-}
 /* discard ("Feather and wedge"): a hammer lightly taps a nail into the top of the card; on the second tap it splits down the middle and turns to stone */
 var STHAM =
   '<svg viewBox="0 0 48 24" width="100%" height="100%" style="display:block;overflow:visible"><defs><linearGradient id="sthg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d5d9de"/><stop offset=".55" stop-color="#8a8f96"/><stop offset="1" stop-color="#5a5f66"/></linearGradient></defs><rect x="12" y="8.5" width="35" height="5.5" rx="2.7" fill="#8b5a2b" stroke="#4a2d14" stroke-width=".8"/><rect x="2" y="2" width="12" height="20" rx="1.6" fill="url(#sthg)" stroke="#3a3d42" stroke-width=".9"/><rect x="2" y="19" width="12" height="3" rx="1" fill="#4a4e55"/></svg>';

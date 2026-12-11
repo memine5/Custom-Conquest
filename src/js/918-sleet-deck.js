@@ -1,7 +1,7 @@
 /* ===== Sleet deck (ice, drowned cities and things beneath the waves) =====
    State (all in G.fx so it travels with saves and snapshots):
      G.fx.wsea  frozen sea entries (kind "ice", shared with the Root Bridge in 916): walkable by everyone
-     G.fx.iwall [{id,a,ns,hp,o}]     Wall (built from Stone's Build bar) along the borders of a space
+     G.fx.iwall [{id,a,ns,hp,o}]     Wall (built from Stone's Build bar) along the outer borders of a space
      G.fx.dome  [{id,c,cells,hp,o}] Shield over a space and its neighbours (absorbs damaging effects, never blocks movement)
      G.fx.blz   [{r,o,u}]           Whispering Blizzard: entering or leaving region r costs 1 extra move through turn u
      G.fx.hunt  [{ids,o,t,done}]    Hunted groups (Nature): a dungeon guardian attacks them at the next Move phase */
@@ -186,10 +186,6 @@ function slWalls() {
 function slDomes() {
   return (G && G.fx && G.fx.dome) || [];
 }
-function slRegionName(n) {
-  return spRegName(spRegionOf(n));
-}
-
 /* ---------- Whispering Blizzard: extra move cost when entering or leaving the region ---------- */
 function blzCost(c, w) {
   var b = G && G.fx && G.fx.blz;
@@ -232,10 +228,10 @@ function slAllyC(k, n) {
   var c = cells[n];
   return !!c && !c.dungeon && (ownC(c, k) || (!!c.owner && allied(k, c.owner)) || (!!c.own2 && allied(k, c.own2)) || seaAlly(k, n));
 }
-/* the allied spaces next to an enemy or unowned space n: the ice wall runs along those borders */
+/* the spaces next to space n that you and your allies do not control: the wall runs along those outer borders */
 function slWallNs(k, n) {
   return cells[n].nb.filter(function (w) {
-    return slAllyC(k, w);
+    return !cells[w].dungeon && !slAllyC(k, w);
   });
 }
 function slWallOK(k, n) {
@@ -722,7 +718,7 @@ FX["sleet-rime-of-r-lyeh"] = function (k, p) {
 FXSPEC["sleet-rime-of-r-lyeh"] = ["sl_sea"];
 FX["sleet-ice-wall"] = function (k, p) {
   var a = +p.sl_wt;
-  if (!slWallOK(k, a)) return "Pick a space next to a space you or an ally control.";
+  if (!slWallOK(k, a)) return "Pick a space next to a space that you and your allies do not control.";
   var f = ensureFx(),
     ns = slWallNs(k, a);
   f.iwall = f.iwall || [];
@@ -979,37 +975,88 @@ function slIceDraw(e) {
     d0.apply(this, arguments);
     try {
       if (!tokG || !G || !G.fx) return;
+      /* walls of one kingdom that touch are drawn as one long wall: the border segments are joined into chains */
+      var byO = {};
       slWalls().forEach(function (w) {
         var ns = (w.ns || []).filter(function (x) {
           return !(fogged(w.a) && fogged(x));
         });
         if (!ns.length) return;
-        var g = el("g", { class: "sleet-wall" }, tokG),
+        var o = (byO[w.o] = byO[w.o] || { segs: {}, labels: [] }),
           first = null;
-        tokG.insertBefore(g, tokG.firstChild); /* drawn under the units */
-        /* the wall runs along the shared border with each allied space */
         ns.forEach(function (x) {
           var e = slEdge(w.a, x);
           if (!first) first = e[Math.floor(e.length / 2)];
+          e.forEach(function (sg) {
+            var ka = sg[0][0].toFixed(1) + "," + sg[0][1].toFixed(1),
+              kb = sg[1][0].toFixed(1) + "," + sg[1][1].toFixed(1);
+            o.segs[ka < kb ? ka + "|" + kb : kb + "|" + ka] = sg;
+          });
+        });
+        o.labels.push({ w: w, first: first });
+      });
+      Object.keys(byO).forEach(function (ok) {
+        var o = byO[ok],
+          g = el("g", { class: "sleet-wall" }, tokG),
+          ends = {},
+          used = {},
+          keys = Object.keys(o.segs);
+        tokG.insertBefore(g, tokG.firstChild); /* drawn under the units */
+        function pk2(q) {
+          return q[0].toFixed(1) + "," + q[1].toFixed(1);
+        }
+        keys.forEach(function (k) {
+          o.segs[k].forEach(function (q) {
+            (ends[pk2(q)] = ends[pk2(q)] || []).push(k);
+          });
+        });
+        function walk(pt, chain, front) {
+          for (;;) {
+            var nx = (ends[pk2(pt)] || []).filter(function (k) {
+              return !used[k];
+            })[0];
+            if (!nx) return;
+            used[nx] = 1;
+            var sg = o.segs[nx],
+              far = pk2(sg[0]) === pk2(pt) ? sg[1] : sg[0];
+            if (front) chain.push(far);
+            else chain.unshift(far);
+            pt = far;
+          }
+        }
+        var chains = [];
+        keys.forEach(function (k) {
+          if (used[k]) return;
+          used[k] = 1;
+          var sg = o.segs[k],
+            chain = [sg[0], sg[1]];
+          walk(sg[1], chain, true);
+          walk(sg[0], chain, false);
+          chains.push(chain);
+        });
+        var tt0 = "Wall (" + F[+ok].name + "): non-flying enemy units attack it to cross its borders.";
+        chains.forEach(function (ch) {
+          var dd = ch
+            .map(function (q, i) {
+              return (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1);
+            })
+            .join("");
           [
-            [F[w.o].c, 11],
+            [F[+ok].c, 11],
             ["#8d8577", 7],
             ["#cfc6b4", 3, "7 3"],
           ].forEach(function (st) {
-            var dd = e
-              .map(function (sg) {
-                return "M" + sg[0][0].toFixed(1) + " " + sg[0][1].toFixed(1) + "L" + sg[1][0].toFixed(1) + " " + sg[1][1].toFixed(1);
-              })
-              .join("");
-            el("path", { d: dd, fill: "none", stroke: st[0], "stroke-width": st[1], "stroke-linecap": st[2] ? "butt" : "round", "stroke-linejoin": "round", "stroke-dasharray": st[2] || "", opacity: 0.95 }, g);
+            var pe = el("path", { d: dd, fill: "none", stroke: st[0], "stroke-width": st[1], "stroke-linecap": st[2] ? "butt" : "round", "stroke-linejoin": "round", "stroke-dasharray": st[2] || "", opacity: 0.95 }, g);
+            if (st[1] === 11) el("title", {}, pe).textContent = tt0;
           });
         });
-        var mx = (first[0][0] + first[1][0]) / 2,
-          my = (first[0][1] + first[1][1]) / 2,
-          t = el("text", { x: mx, y: my + 4, "text-anchor": "middle", style: "font-size:10px;font-weight:800;fill:#2a2216;paint-order:stroke;stroke:#e8dfc8;stroke-width:3px" }, g);
-        t.textContent = "🧱 " + w.hp;
-        var tt = el("title", {}, g);
-        tt.textContent = "Wall (" + F[w.o].name + ", " + w.hp + " HP): non-flying enemy units attack it to cross its borders.";
+        o.labels.forEach(function (lb) {
+          var mx = (lb.first[0][0] + lb.first[1][0]) / 2,
+            my = (lb.first[0][1] + lb.first[1][1]) / 2,
+            t = el("text", { x: mx, y: my + 4, "text-anchor": "middle", style: "font-size:10px;font-weight:800;fill:#2a2216;paint-order:stroke;stroke:#e8dfc8;stroke-width:3px" }, g);
+          t.textContent = "🧱 " + lb.w.hp;
+          el("title", {}, t).textContent = "Wall (" + F[lb.w.o].name + ", " + lb.w.hp + " HP): non-flying enemy units attack it to cross its borders.";
+        });
       });
       slDomes().forEach(function (d) {
         if (fogged(d.c)) return;

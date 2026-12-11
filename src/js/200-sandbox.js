@@ -415,6 +415,7 @@ function startLobby() {
   for (var k3 = 1; k3 <= MAXP; k3++) if (!(L.set && L.set.nocards) && !G.off[k3]) doDeck(k3, L.cfg[k3].dk || "none");
   G.elites = !L.set || L.set.elites !== false;
   G.dtreas = !!(L.set && L.set.dtreas);
+  G.milestone = !!(L.set && L.set.milestone);
   G.xcombat = !!(L.set && L.set.xcombat);
   if (G.elites && L.set && L.set.art > 0) {
     G.art = G.art || seatArr(0);
@@ -493,7 +494,7 @@ var HOWTO = [
   ],
   [
     "Units",
-    "<p class='hwlead'>Every unit has a cost, HP, move, damage dice, a level and keywords that give it special rules.</p><ul><li>Open <b>Recruit → View units</b> in a game, or the Units tab here, to see them all. The Glossary explains each keyword.</li><li><b>Heroes</b> (fighters and wizards) are the only units that can enter dungeons.</li><li><b>Warships</b> carry units across the sea.</li><li><b>Elites</b>: with the Elites modifier on, spend an <b>artifact</b> and 50g in the Recruit phase to promote a unit. You can have one elite on the board at a time.</li><li>Buy units at your <b>castles</b>: select a castle space, then click a unit. With one castle, bought units go there automatically.</li></ul>",
+    "<p class='hwlead'>Every unit has a cost, HP, move, damage dice, a level and keywords that give it special rules.</p><ul><li>Open <b>Recruit → View units</b> in a game, or the Units tab here, to see them all. The Glossary explains each keyword.</li><li><b>Heroes</b> (fighters and wizards) are the only units that can enter dungeons.</li><li><b>Warships</b> carry units across the sea.</li><li><b>Elites</b>: with the Elites modifier on, spend an <b>artifact</b> and 50g in the Recruit phase to recruit an elite. You can have one elite on the board at a time.</li><li>Buy units at your <b>castles</b>: select a castle space, then click a unit. With one castle, bought units go there automatically.</li></ul>",
     "🛡️",
   ],
   [
@@ -513,7 +514,7 @@ var HOWTO = [
   ],
   [
     "Playing with others",
-    "<p class='hwlead'>Play on one screen, host a room, or join a friend's.</p><ul><li><b>Play on this screen</b>: everyone shares one device. Switch kingdoms with the selector at the top right.</li><li><b>Host a game</b>: opens an online room. Share the code or invite link.</li><li><b>Testing sandbox</b>: a practice island with unlimited gold and every card.</li><li>In the lobby, each player names a kingdom and picks a colour and an Event deck. The host picks the map and can change the rules under <b>Game mode → Rules &amp; setup</b>.</li><li><b>Alliances</b>: offer one from <b>Other players</b> in the Game tab for 10g (refunded if declined). Both sides must agree. Allies pass through and share spaces, fight together and see each other's hidden units. You can break an alliance at any time, or betray an ally by attacking their space.</li><li><b>Messages</b>: online, the Players tab lets you message any kingdom privately.</li><li><b>Concede</b> leaves the game. <b>Vote to end</b> asks everyone to end the game early. Whoever has the most points wins.</li></ul>",
+    "<p class='hwlead'>Play on one screen, host a room, or join a friend's.</p><ul><li><b>Play on this screen</b>: everyone shares one device. Switch kingdoms with the selector at the top right.</li><li><b>Host a game</b>: opens an online room. Share the code or invite link.</li><li><b>Testing sandbox</b>: a practice island with unlimited gold and every card.</li><li><b>Bots</b>: the host can set any open seat to a Bot (Easy, Normal or Hard) in the lobby. Bots play by themselves with a random deck and a short list of simple Event cards.</li><li>In the lobby, each player names a kingdom and picks a colour and an Event deck. The host picks the map and can change the rules under <b>Game mode → Rules &amp; setup</b>.</li><li><b>Alliances</b>: offer one from <b>Other players</b> in the Game tab for 10g (refunded if declined). Both sides must agree. Allies pass through and share spaces, fight together and see each other's hidden units. You can break an alliance at any time, or betray an ally by attacking their space. If every kingdom in the game is allied with every other kingdom, the game ends in a mutual victory.</li><li><b>Messages</b>: online, the Players tab lets you message any kingdom privately.</li><li><b>Concede</b> leaves the game. <b>Vote to end</b> asks everyone to end the game early. Whoever has the most points wins.</li></ul>",
     "🤝",
   ],
   [
@@ -524,6 +525,18 @@ var HOWTO = [
 ];
 var GTERMS = [
   [
+    "Bot",
+    "A kingdom played by the computer. The host adds one to an open seat in the lobby and picks Easy, Normal or Hard. A bot gets a random deck, recruits, moves and fights, plays a short list of simple Event cards, uses only what its kingdom can see and turns down alliance offers. Normal and Hard bots retreat from a battle they are clearly losing (Hard never from a castle space).",
+  ],
+  [
+    "Milestone effects",
+    "A lobby modifier. Turns 1-10: clearing a dungeon also draws an Event card, or a Treasure card if the Event hand is full. From turn 15: Wind tunnels open and the buy limit per castle is removed.",
+  ],
+  [
+    "Wind tunnels",
+    "Paths that link all capitals once Milestone effects reach turn 15. Every kingdom's units get +1 move while moving along them. They are not sea bridges, so units still can\u2019t stop on sea spaces.",
+  ],
+  [
     "Frozen",
     "A status that stops a unit from moving this turn. Brambles, Ember Trap, Sunken Spire and Gaze of the Deep Freeze units. It ends when the turn ends.",
   ],
@@ -532,8 +545,12 @@ var GTERMS = [
     "An agreement between two kingdoms. Allies pass through and share each other’s spaces and fight battles together. Offering one costs 10g, refunded if it is declined or withdrawn.",
   ],
   [
+    "Mutual victory",
+    "The game ends with no single winner when every kingdom still in it is allied with every other kingdom. Everyone shares first place.",
+  ],
+  [
     "Artifact",
-    "Needed, along with 50g, to promote a unit to an elite. Sometimes found in dungeons (you can hold only one, and none drop while you have an elite), or given as starting treasury.",
+    "Needed, along with 50g, to recruit an elite unit. Sometimes found in dungeons (you can hold only one, and none drop while you have an elite), or given as starting treasury.",
   ],
   ["Auto-resolve", "Fights out every remaining battle automatically. Hit targets are chosen for you."],
   ["Battle", "A fight in a space holding enemy units. Fought in rounds until only one side is left."],
@@ -551,7 +568,7 @@ var GTERMS = [
   ],
   [
     "Elite",
-    "A powerful upgraded version of a unit. Promote one with an artifact and 50g. Only one elite per kingdom at a time.",
+    "A powerful unit with its own rules. Recruit one for 50g and 1 artifact. Only one elite per kingdom at a time.",
   ],
   ["Event card", "A card from your chosen deck, played in the phase printed on it."],
   ["Card", "Either an Event card or a Treasure card. The word is used when it could be either."],
@@ -594,7 +611,7 @@ function codexDraw(B) {
     body.appendChild(
       mk(
         "p",
-        "Every unit in the game. Elites (shown with their base unit) need the Elites modifier and are promoted with an artifact and 50g.",
+        "Every unit in the game. Elites (shown with their base unit) need the Elites modifier and are recruited for 50g and 1 artifact.",
         "hint",
       ),
     );
@@ -799,7 +816,7 @@ function helpOpen(which) {
     ov.setAttribute("aria-modal", "true");
     ov.setAttribute("aria-labelledby", "help-h");
     ov.innerHTML =
-      '<div class="hpnl"><div class="hphd"><h2 id="help-h" class="cxtitle">📜 Codex</h2><button type="button" id="hp-x" aria-label="Close">✕</button></div><div class="hptabs" role="tablist" aria-label="Codex sections"><button type="button" role="tab" data-cx="how">📖 How to play</button><button type="button" role="tab" data-cx="gl">📚 Glossary</button><button type="button" role="tab" data-cx="units">⚔️ Units</button><button type="button" role="tab" data-cx="decks">🃏 Decks</button><button type="button" role="tab" data-cx="treasure">💰 Treasure</button><button type="button" role="tab" data-cx="log">🆕 Changelog</button></div><div id="hp-body"></div></div>';
+      '<div class="hpnl"><div class="hphd"><h2 id="help-h" class="cxtitle">📜 Codex</h2><button type="button" id="hp-x" aria-label="Close">✕</button></div><div class="hptabs" role="tablist" aria-label="Codex sections"><button type="button" role="tab" data-cx="how">📖 How to play</button><button type="button" role="tab" data-cx="gl">📚 Glossary</button><button type="button" role="tab" data-cx="units">⚔️ Units</button><button type="button" role="tab" data-cx="decks">🃏 Decks</button><button type="button" role="tab" data-cx="treasure">💰 Treasure</button><button type="button" role="tab" data-cx="log">🆕 Changelog</button><button type="button" role="tab" data-cx="settings">⚙ Settings</button></div><div id="hp-body"></div></div>';
     document.body.appendChild(ov);
     document.getElementById("hp-x").addEventListener("click", helpClose);
     Array.prototype.forEach.call(ov.querySelectorAll("[data-cx]"), function (b) {
@@ -835,6 +852,10 @@ function helpShow(which) {
   B.scrollTop = 0;
   if (which === "units" || which === "decks" || which === "treasure") {
     codexDraw(B);
+    return;
+  }
+  if (which === "settings") {
+    setDraw(B);
     return;
   }
   if (which === "how") {
@@ -929,35 +950,71 @@ function helpShow(which) {
     dsn[key] = 1;
     return true;
   });
+  var GLCATS = [
+    ["Game term", "Game terms"],
+    ["Card badge", "Card badges"],
+    ["Card term", "Card terms"],
+    ["Unit keyword", "Unit keywords"],
+  ];
+  var glKey = function (t) {
+    return t.n.replace(/^[^A-Za-z0-9]+/, "");
+  };
   all.sort(function (a, b) {
-    return a.n.localeCompare(b.n);
+    return glKey(a).localeCompare(glKey(b));
   });
+  var cat = "";
+  var chips = mk("div", null, "hpchips");
+  chips.setAttribute("role", "group");
+  chips.setAttribute("aria-label", "Show one category");
+  B.insertBefore(chips, list);
+  function drawChips() {
+    chips.innerHTML = "";
+    [["", "All"]].concat(GLCATS.map(function (c) { return [c[0], c[1]]; })).forEach(function (c) {
+      var b = mk("button", c[1], "hpchip" + (cat === c[0] ? " on" : ""));
+      b.type = "button";
+      b.setAttribute("aria-pressed", cat === c[0] ? "true" : "false");
+      b.addEventListener("click", function () {
+        cat = c[0];
+        drawChips();
+        draw();
+      });
+      chips.appendChild(b);
+    });
+  }
   function draw() {
     var q = inp.value.trim().toLowerCase();
     list.innerHTML = "";
     var shown = all.filter(function (t) {
-      return !q || t.n.toLowerCase().indexOf(q) >= 0 || t.d.toLowerCase().indexOf(q) >= 0;
+      return (!cat || t.k === cat) && (!q || t.n.toLowerCase().indexOf(q) >= 0 || t.d.toLowerCase().indexOf(q) >= 0);
     });
     if (!shown.length) {
       list.appendChild(mk("p", "Nothing matches “" + inp.value + "”.", "hint"));
       return;
     }
-    var last = "";
-    shown.forEach(function (t) {
-      var L = t.n.charAt(0).toUpperCase();
-      if (L !== last && !q) {
-        last = L;
-        list.appendChild(mk("div", L, "hpletter"));
-      }
-      var r = mk("div", null, "hpterm");
-      var h = mk("div", null, "hpth");
-      h.appendChild(mk("b", t.n));
-      h.appendChild(mk("span", t.k, "hpkind"));
-      r.appendChild(h);
-      r.appendChild(mk("p", t.d));
-      list.appendChild(r);
+    GLCATS.forEach(function (c) {
+      var rows = shown.filter(function (t) {
+        return t.k === c[0];
+      });
+      if (!rows.length) return;
+      list.appendChild(mk("h3", c[1] + " (" + rows.length + ")", "hpcat"));
+      var last = "";
+      rows.forEach(function (t) {
+        var L = t.n.replace(/^[^A-Za-z0-9]+/, "").charAt(0).toUpperCase() || t.n.charAt(0);
+        if (L !== last && !q) {
+          last = L;
+          list.appendChild(mk("div", L, "hpletter"));
+        }
+        var r = mk("div", null, "hpterm");
+        var h = mk("div", null, "hpth");
+        h.appendChild(mk("b", t.n));
+        h.appendChild(mk("span", t.k, "hpkind"));
+        r.appendChild(h);
+        r.appendChild(mk("p", t.d));
+        list.appendChild(r);
+      });
     });
   }
+  drawChips();
   inp.addEventListener("input", draw);
   draw();
 }
@@ -1368,7 +1425,9 @@ function initMenu() {
   }
   $g("m-hostgame").addEventListener("click", hostSaved);
   $g("l-leave").addEventListener("click", leaveToMenu);
-  $g("l-start").addEventListener("click", startLobby);
+  $g("l-start").addEventListener("click", function () {
+    lobLockClick();
+  });
   $g("l-pv").addEventListener("change", function (e) {
     UI.pv = +e.target.value;
     renderLobby();
@@ -1674,7 +1733,7 @@ function applyIntent0(from, it) {
     case "buy":
       return doBuy(String(it.def), k, +it.at);
     case "promote":
-      return doPromote(+it.uid, k);
+      return "Elites are recruited from the unit list now.";
     case "fight": {
       var b = bAt(+it.at);
       if (!b) return "There is no such battle.";
@@ -3907,4 +3966,3 @@ function builtinLib() {
   return L;
 }
 BUILTIN_LIB = builtinLib();
-var HANDMAX = 4;

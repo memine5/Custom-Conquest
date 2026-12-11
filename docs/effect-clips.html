@@ -3304,6 +3304,136 @@ function uiMSound(key) {
 }
 if (window.RealmSound) window.RealmSound.uim = uiMSound;
 
+/* ===== A lock-in sound for every deck (request CL) =====
+   SNDLOCK[deckId]() plays the lock-in sound of that deck (about half a second, one voice under the key "ui-lock", quiet band,
+   built from the kit). A player without a deck (or an unknown deck) gets the plain three-note chord from 975; Chaos plays one of the others at random.
+   uiSound("lock", deckId) picks the recipe; unlock and the other-player tick stay the same for every deck. */
+function sndLk(fn) {
+  sndPlay("ui-lock", 0, fn);
+}
+var SNDLOCK = {
+  stone: function () {
+    sndLk(function () {
+      sndTone({ at: 0, dur: 170, type: "sine", f0: 120, f1: 58, gain: 0.13, atk: 0.002 });
+      sndNoise({ at: 0, dur: 110, type: "lowpass", f0: 1100, f1: 300, q: 0.8, gain: 0.08, atk: 0.002 });
+      sndNoise({ at: 150, dur: 260, type: "bandpass", f0: 900, f1: 500, q: 1.4, gain: 0.04, atk: 0.02 });
+      for (var i = 0; i < 3; i++) sndNoise({ at: 200 + i * 60, dur: 20, type: "bandpass", f0: 3200 + i * 500, f1: 2500, q: 3, gain: 0.025, atk: 0.001 });
+    });
+  },
+  spark: function () {
+    sndLk(function () {
+      sndNoise({ at: 0, dur: 90, type: "highpass", f0: 5000, f1: 3000, q: 0.7, gain: 0.05, atk: 0.001 });
+      sndNoise({ at: 70, dur: 330, type: "bandpass", f0: 500, f1: 1500, q: 0.9, gain: 0.07, atk: 0.04 });
+      sndTone({ at: 80, dur: 260, type: "sine", f0: 90, f1: 60, gain: 0.08, atk: 0.02 });
+      for (var i = 0; i < 4; i++) sndNoise({ at: 200 + i * 55, dur: 18, type: "bandpass", f0: 3500 + (i % 2) * 1500, f1: 4500, q: 3, gain: 0.02, atk: 0.001 });
+    });
+  },
+  forge: function () {
+    sndLk(function () {
+      sndTone({ at: 0, dur: 360, type: "triangle", f0: 640, f1: 620, gain: 0.07, atk: 0.001 });
+      sndTone({ at: 0, dur: 300, type: "sine", f0: 1710, f1: 1700, gain: 0.035, atk: 0.001 });
+      sndTone({ at: 0, dur: 120, type: "sine", f0: 110, f1: 70, gain: 0.09, atk: 0.001 });
+      for (var i = 0; i < 4; i++) sndNoise({ at: 120 + i * 45, dur: 16, type: "bandpass", f0: 4500, f1: 3000, q: 3, gain: 0.02, atk: 0.001 });
+    });
+  },
+  nature: function () {
+    sndLk(function () {
+      sndNoise({ at: 0, dur: 240, type: "bandpass", f0: 2200, f1: 3600, q: 0.9, gain: 0.05, atk: 0.05 });
+      sndTone({ at: 120, dur: 90, type: "sine", f0: 210, f1: 150, gain: 0.1, atk: 0.002 });
+      sndTone({ at: 240, dur: 110, type: "sine", f0: 260, f1: 190, gain: 0.08, atk: 0.002 });
+      sndNoise({ at: 250, dur: 50, type: "bandpass", f0: 1600, f1: 900, q: 2, gain: 0.03, atk: 0.002 });
+    });
+  },
+  stars: function () {
+    sndLk(function () {
+      [784, 988, 1319, 1760].forEach(function (f, i) {
+        sndTone({ at: i * 70, dur: 420, type: "sine", f0: f, f1: f, gain: 0.045, atk: 0.005, wet: 0.45 });
+      });
+      sndNoise({ at: 0, dur: 300, type: "highpass", f0: 7000, f1: 5000, q: 0.5, gain: 0.012, atk: 0.05 });
+    });
+  },
+  momentum: function () {
+    sndLk(function () {
+      sndNoise({ at: 0, dur: 190, type: "bandpass", f0: 800, f1: 4200, q: 1.2, gain: 0.07, atk: 0.01 });
+      sndTone({ at: 150, dur: 60, type: "triangle", f0: 1400, f1: 1000, gain: 0.06, atk: 0.001 });
+      sndTone({ at: 215, dur: 60, type: "triangle", f0: 1800, f1: 1300, gain: 0.05, atk: 0.001 });
+    });
+  },
+  blood: function () {
+    sndLk(function () {
+      sndTone({ at: 0, dur: 130, type: "sine", f0: 90, f1: 48, gain: 0.14, atk: 0.004 });
+      sndTone({ at: 190, dur: 160, type: "sine", f0: 80, f1: 42, gain: 0.12, atk: 0.004 });
+      sndNoise({ at: 0, dur: 120, type: "lowpass", f0: 700, f1: 200, q: 0.7, gain: 0.05, atk: 0.003 });
+      sndTone({ at: 100, dur: 420, type: "sawtooth", f0: 62, f1: 48, gain: 0.025, atk: 0.12, wet: 0.35 });
+    });
+  },
+  greed: function () {
+    sndLk(function () {
+      sndTone({ at: 0, dur: 300, type: "sine", f0: 2400, f1: 2380, gain: 0.05, atk: 0.001, wet: 0.2 });
+      sndTone({ at: 0, dur: 220, type: "sine", f0: 3600, f1: 3580, gain: 0.03, atk: 0.001 });
+      sndTone({ at: 110, dur: 380, type: "sine", f0: 3100, f1: 3080, gain: 0.05, atk: 0.001, wet: 0.2 });
+      sndNoise({ at: 0, dur: 25, type: "highpass", f0: 5000, f1: 4000, q: 0.6, gain: 0.04, atk: 0.001 });
+    });
+  },
+  fate: function () {
+    sndLk(function () {
+      sndTone({ at: 0, dur: 40, type: "square", f0: 1800, f1: 1500, gain: 0.04, atk: 0.001 });
+      sndTone({ at: 130, dur: 50, type: "square", f0: 1200, f1: 1000, gain: 0.04, atk: 0.001 });
+      for (var i = 0; i < 4; i++) sndNoise({ at: 250 + i * 30, dur: 22, type: i % 2 ? "highpass" : "bandpass", f0: 1500 + i * 1700, f1: 3000, q: 2.5, gain: 0.035, atk: 0.001 });
+      sndTone({ at: 360, dur: 250, type: "sine", f0: 330, f1: 330, gain: 0.04, atk: 0.01, wet: 0.5 });
+    });
+  },
+  illusion: function () {
+    sndLk(function () {
+      sndNoise({ at: 0, dur: 45, type: "highpass", f0: 4000, f1: 6000, q: 0.6, gain: 0.05, atk: 0.001 });
+      sndNoise({ at: 40, dur: 40, type: "bandpass", f0: 2600, f1: 1800, q: 2, gain: 0.04, atk: 0.001 });
+      [1568, 1976, 2349].forEach(function (f, i) {
+        sndTone({ at: 140 + i * 55, dur: 260, type: "sine", f0: f, f1: f, gain: 0.035, atk: 0.003, wet: 0.35 });
+      });
+      sndTone({ at: 330, dur: 90, type: "sine", f0: 300, f1: 140, gain: 0.07, atk: 0.002 });
+    });
+  },
+  sleet: function () {
+    sndLk(function () {
+      sndTone({ at: 0, dur: 200, type: "sine", f0: 150, f1: 420, gain: 0.07, atk: 0.01, wet: 0.35 });
+      sndTone({ at: 120, dur: 160, type: "sine", f0: 190, f1: 520, gain: 0.05, atk: 0.01, wet: 0.35 });
+      sndNoise({ at: 200, dur: 200, type: "bandpass", f0: 1400, f1: 300, q: 4, gain: 0.06, atk: 0.004 });
+      sndTone({ at: 100, dur: 480, type: "triangle", f0: 70, f1: 58, gain: 0.04, atk: 0.1, wet: 0.5 });
+    });
+  },
+  smoke: function () {
+    sndLk(function () {
+      sndNoise({ at: 0, dur: 260, type: "bandpass", f0: 1800, f1: 700, q: 0.7, gain: 0.05, atk: 0.06 });
+      sndTone({ at: 40, dur: 140, type: "sine", f0: 130, f1: 90, gain: 0.06, atk: 0.03 });
+      sndNoise({ at: 230, dur: 140, type: "bandpass", f0: 5200, f1: 7800, q: 6, gain: 0.04, atk: 0.002 });
+    });
+  },
+  undead: function () {
+    sndLk(function () {
+      sndNoise({ at: 0, dur: 160, type: "bandpass", f0: 900, f1: 220, q: 3, gain: 0.07, atk: 0.004 });
+      for (var i = 0; i < 4; i++) sndNoise({ at: 140 + i * 50, dur: 14, type: "bandpass", f0: 2600 + (i % 2) * 900, f1: 2000, q: 4, gain: 0.04, atk: 0.001 });
+      sndTone({ at: 100, dur: 480, type: "sawtooth", f0: 118, f1: 82, gain: 0.03, atk: 0.14, wet: 0.45 });
+    });
+  },
+};
+var SNDLOCKIDS = Object.keys(SNDLOCK);
+/* the deck of a seat in this game ("none" when it has none) */
+function sndLockDeck(k) {
+  try {
+    return (G && G.intro && G.intro.dk && G.intro.dk[k]) || "none";
+  } catch (e) {
+    return "none";
+  }
+}
+(function () {
+  var l0 = SNDUI.lock;
+  SNDUI.lock = function (dk) {
+    if (dk === "chaos") dk = SNDLOCKIDS[Math.floor(Math.random() * SNDLOCKIDS.length)];
+    if (dk && SNDLOCK[dk]) return SNDLOCK[dk]();
+    return l0();
+  };
+})();
+
 /* ===== Recruit animations (request CE): every unit type has its own picture when it is bought =====
    RCP[defId](g, x, y, col, A) draws about 1 to 1.4 s of SVG around the space centre, in the buyer's colour (A = anim helper with fill "both").
    Elites add a gold ring and a short flash. doBuy (110) pushes {id, at, def, o} on G.fx.rcq; the render wrapper below plays each entry once
@@ -3892,9 +4022,6 @@ function fxCoins(g, x, y, n, anim, dl) {
 function fxGhost(g, x, y, anim, dl, col) {
   var h = mfx(g, "path", { d: "M-8 8 L-8 -2 Q-8 -12 0 -12 Q8 -12 8 -2 L8 8 L4 5 L0 8 L-4 5 Z", fill: col || "rgba(220,210,245,.8)", opacity: 0, transform: "translate(" + x + " " + y + ")" });
   anim(h, [{ opacity: 0, transform: "translate(" + x + "px," + (y + 10) + "px) scale(.4)" }, { opacity: 0.9, transform: "translate(" + x + "px," + (y - 4) + "px) scale(1.3)", offset: 0.4 }, { opacity: 0, transform: "translate(" + x + "px," + (y - 22) + "px) scale(1.6)" }], { duration: 1500, delay: dl || 0, easing: "ease-out" });
-}
-function fxSmokeCard(g, x, y, anim, dl) {
-  fxWisps(g, x, y, 9, anim, dl, 14, 44);
 }
 /* ---- per-card dispatch ---- */
 function fxOther(fx, si) {
@@ -6814,8 +6941,7 @@ function stArrow(L, a, b, dl, col) {
 
 
 /* ===== Stone build effects: Fortification, Wall, Shield, Pontoon and Demolish (map effects; the drawing helpers are shared with the Codex previews) ===== */
-var SBWOOD = "#7a5a34",
-  SBWOOD2 = "#5a4026";
+var SBWOOD2 = "#5a4026";
 /* a hammer that swings a few times */
 function sbHammer(L, x, y, dl, n) {
   var h = mfx(L, "text", { x: x, y: y, "text-anchor": "middle", style: "font-size:15px" }, "🔨");
@@ -11928,7 +12054,6 @@ function strExtras(L, p, i, t) {
 function strT(cid, fx) {
   return FXT ? FXT.t : fxTier(cid, fx || {}, "play");
 }
-var STRP = {};
 (function () {
   var s0 = starSpecial,
     pf0 = pfxTop;
@@ -12921,7 +13046,18 @@ function drawFx3(dk, L, W, H, dur) {
   }
 }
 
-function dfxFollow(L, fk, d0, base, ms) {
+function dfxFollow(L, fk, d0, base, ms, tgt) {
+  if (tgt && tgt.isConnected) {
+    var tb = tgt.getBoundingClientRect(),
+      tt = performance.now();
+    (function tstep() {
+      if (!L.isConnected || !tgt.isConnected || performance.now() - tt > ms) return;
+      var q = tgt.getBoundingClientRect();
+      L.style.transform = "translate(" + (q.left - tb.left).toFixed(1) + "px," + (q.top - tb.top).toFixed(1) + "px)";
+      requestAnimationFrame(tstep);
+    })();
+    return;
+  }
   if (!fk || !base) return;
   var t0 = performance.now();
   (function step() {
@@ -12941,6 +13077,8 @@ function dfxFollow(L, fk, d0, base, ms) {
 }
 
 function drawCardAnim(d, dk, dl, el2, first) {
+  var tgt = DFXTGT;
+  DFXTGT = null;
   var dur = DRAWDUR[dk] || 900,
     r = d.getBoundingClientRect(),
     kf,
@@ -13097,7 +13235,7 @@ function drawCardAnim(d, dk, dl, el2, first) {
       L.remove();
     }, dur + 900);
     try {
-      dfxFollow(L, fk, d, rr === r ? lp0 : lpos(d), dur + 900);
+      dfxFollow(L, fk, d, rr === r ? lp0 : lpos(d), dur + 900, tgt);
     } catch (e) {}
     if (dk === "blood" || dk === "treasure" || dk === "undead" || dk === "nature" || dk === "momentum") {
       D0 = d;
@@ -13433,6 +13571,19 @@ function dcPlay(sn) {
   L.style.width = W + "px";
   L.style.height = H + "px";
   root.appendChild(L);
+  /* a discard that starts on a card popup follows the popup when it slides along the popup row */
+  if (sn.fol && sn.fol.isConnected) {
+    var fb = sn.fol.getBoundingClientRect(),
+      fl0 = R0.left,
+      ft0 = R0.top - (NEWDK ? sn.lift || 0 : 0);
+    (function dstep() {
+      if (!L.isConnected || !sn.fol.isConnected) return;
+      var q = sn.fol.getBoundingClientRect();
+      L.style.left = (fl0 + q.left - fb.left).toFixed(1) + "px";
+      L.style.top = (ft0 + q.top - fb.top).toFixed(1) + "px";
+      requestAnimationFrame(dstep);
+    })();
+  }
   var c = sn.c;
   c.style.cssText +=
     ";position:absolute;left:0;top:0;margin:0;width:" +
@@ -14955,34 +15106,6 @@ function stoneDrawFx(L, W, H, dur) {
   stDustAt(L, W, H, BR, dur, 10);
 }
 /* discard: the card turns to stone, cracks, and its own pieces fall apart along the cracks */
-function stoneDisc(c, L, W, H, A, E) {
-  var T = 1700,
-    BR = 0.45;
-  A(
-    c,
-    [
-      { filter: "none", opacity: 1, transform: "none" },
-      { filter: "grayscale(1) brightness(.85) contrast(1.1)", opacity: 1, offset: 0.25 },
-      { filter: "grayscale(1) brightness(.8)", opacity: 1, transform: "translateX(-2px)", offset: BR - 0.04 },
-      { transform: "translateX(2px)", opacity: 1, offset: BR - 0.02 },
-      { opacity: 1, offset: BR - 0.003 },
-      { opacity: 0, offset: BR },
-      { opacity: 0 },
-    ],
-    { duration: T, easing: "linear" },
-  );
-  stCrackSvg(L, W, H, 0.15, BR, T, 1);
-  STPC.forEach(function (pc) {
-    var k = c.cloneNode(true);
-    k.removeAttribute("id");
-    k.style.filter = "grayscale(1) brightness(.8)";
-    k.style.zIndex = 7;
-    L.appendChild(k);
-    stPieceAnim(k, pc, W, H, BR, T, false);
-  });
-  stDustAt(L, W, H, 0.72, T, 12, H + rnd(10, 30));
-  return T + 300;
-}
 /* discard ("Feather and wedge"): a hammer lightly taps a nail into the top of the card; on the second tap it splits down the middle and turns to stone */
 var STHAM =
   '<svg viewBox="0 0 48 24" width="100%" height="100%" style="display:block;overflow:visible"><defs><linearGradient id="sthg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d5d9de"/><stop offset=".55" stop-color="#8a8f96"/><stop offset="1" stop-color="#5a5f66"/></linearGradient></defs><rect x="12" y="8.5" width="35" height="5.5" rx="2.7" fill="#8b5a2b" stroke="#4a2d14" stroke-width=".8"/><rect x="2" y="2" width="12" height="20" rx="1.6" fill="url(#sthg)" stroke="#3a3d42" stroke-width=".9"/><rect x="2" y="19" width="12" height="3" rx="1" fill="#4a4e55"/></svg>';
@@ -16242,6 +16365,10 @@ function gameSounds(){
   UE.forEach(function(e){var c=document.createElement("div");c.className="cell";c.innerHTML="<b></b><div class='stage' style='height:auto;padding:10px'><button class='lis'>Listen</button></div>";c.querySelector("b").textContent=e[0];
    c.querySelector("button").onclick=function(){if(!SNDST.on)setSound(true);SNDST.voice={};SNDUIM[e[1]]()};d4.querySelector(".row").appendChild(c)});
   L.appendChild(d4);
+  var d5=document.createElement("div");d5.className="card";d5.innerHTML="<h2>Deck sound, one for each deck</h2><div class='ph'>What you hear when you choose the deck in the lobby</div><p>Each deck has its own sound in its own style. Chaos plays a random one. The plain chord is what you hear when you lock in your turn. Press Listen to hear each one.</p><div class='row'></div>";
+  [["No deck (plain chord)",""]].concat(Object.keys(SNDLOCK).map(function(k){return [k,k]})).forEach(function(e){var c=document.createElement("div");c.className="cell";c.innerHTML="<b></b><div class='stage' style='height:auto;padding:10px'><button class='lis'>Listen</button></div>";c.querySelector("b").textContent=e[0];
+   c.querySelector("button").onclick=function(){if(!SNDST.on)setSound(true);SNDST.voice={};SNDUI.lock(e[1]||undefined)};d5.querySelector(".row").appendChild(c)});
+  L.appendChild(d5);
 }
 var RCTIMER=null;
 function recruitTab(){

@@ -15,16 +15,6 @@ var CITYTH = {
   haze: { w: "#463d5e", wd: "#201a30", sh: "dome", win: "#ffd27a", x: "lantern", hs: "gothic", sail: "#9c8cc8" },
   mist: { w: "#54476a", wd: "#2a2236", sh: "crooked", x: "mist", win: "#dccdff", hs: "tent", sail: "#bfb0e6" },
 };
-var CITYSTAGE = [
-  "Castle",
-  "Town",
-  "Spreading town",
-  "Palisade",
-  "Greater castle",
-  "City",
-  "Stone walls",
-  "Grand citadel",
-];
 function cityHex(c) {
   if (!c) return [128, 128, 128];
   var m = /rgb\((\d+),\s*(\d+),\s*(\d+)\)/.exec(c);
@@ -1979,9 +1969,29 @@ function maPts(c, ty, s, r) {
   });
   return out;
 }
+/* paints the glyph paths that carry their own colours (D.x), after the fixed channels */
+function maDrawX(mk, g, D) {
+  (D.x || []).forEach(function (q) {
+    var a = { d: q.d, fill: q.fill || "none", opacity: q.op == null ? 1 : q.op };
+    if (q.stroke) {
+      a.stroke = q.stroke;
+      a["stroke-width"] = q.sw || 1;
+      a["stroke-linecap"] = "round";
+      a["stroke-linejoin"] = "round";
+    }
+    if (q.da) a["stroke-dasharray"] = q.da;
+    mk("path", a, g);
+  });
+}
 function maGlyph(D, ty, x, y, s, r) {
   function f(v) {
     return v.toFixed(1);
+  }
+  function xp(d, fill, stroke, sw, op, da) {
+    (D.x = D.x || []).push({ d: d, fill: fill, stroke: stroke, sw: sw, op: op, da: da });
+  }
+  function oval(cx, cy, rx, ry) {
+    return "M" + f(cx - rx) + " " + f(cy) + "a" + f(rx) + " " + f(ry) + " 0 1 0 " + f(2 * rx) + " 0a" + f(rx) + " " + f(ry) + " 0 1 0 " + f(-2 * rx) + " 0z";
   }
   /* Spark: burnt trees with small flames. Sleet: tentacles and ice blocks carved with a rune. Smoke: eyes in the haze and lanterns */
   if (ty === "ember") {
@@ -1996,30 +2006,64 @@ function maGlyph(D, ty, x, y, s, r) {
     return;
   }
   if (ty === "frost") {
-    if (r() < 0.5) {
-      var tl = (6 + r() * 3) * s,
-        sg = r() < 0.5 ? 1 : -1;
-      D.tk += "M" + f(x) + " " + f(y) + "q" + f(3.2 * s * sg) + " " + f(-tl * 0.35) + " " + f(1 * s * sg) + " " + f(-tl * 0.65) + "q" + f(-2 * s * sg) + " " + f(-tl * 0.25) + " " + f(1.6 * s * sg) + " " + f(-tl * 0.35);
+    /* Salt: the card-effect look: curling dark-green tentacles with a pale highlight, or a watching almond eye half-sunk in the ground with a tentacle beside it */
+    var tent = function (tx, ty0, len, sg, curl) {
+      var d = "M" + f(tx) + " " + f(ty0) + "C" + f(tx + 1.9 * s * sg) + " " + f(ty0 - len * 0.3) + " " + f(tx - 1.9 * s * sg * curl) + " " + f(ty0 - len * 0.65) + " " + f(tx + 1.6 * s * sg) + " " + f(ty0 - len);
+      xp(d, null, "#2a6a52", 1.9 * s, 1);
+      xp(d, null, "#8ff0d0", 0.5 * s, 0.9, f(0.7 * s) + " " + f(1.3 * s));
+    };
+    if (r() < 0.55) {
+      var tn = 2 + (r() < 0.5 ? 1 : 0);
+      for (var ti = 0; ti < tn; ti++) tent(x + (ti - (tn - 1) / 2) * 3.4 * s, y, (6 + r() * 4) * s, ti % 2 ? -1 : 1, 0.7 + r() * 0.8);
       return;
     }
-    /* a frozen lake: a pale oval pond with a darker shore line, a few ice cracks and a glint */
-    var lw = (5 + r() * 1.4) * s,
-      lh = (2.1 + r() * 0.5) * s,
-      ell = "M" + f(x - lw) + " " + f(y) + "a" + f(lw) + " " + f(lh) + " 0 1 0 " + f(2 * lw) + " 0a" + f(lw) + " " + f(lh) + " 0 1 0 " + f(-2 * lw) + " 0z";
-    D.ex += ell;
-    D.st += ell + "M" + f(x - lw * 0.95) + " " + f(y + lh * 0.1) + "l" + f(lw * 0.6) + " " + f(lh * 0.35) + "l" + f(lw * 0.25) + " " + f(-lh * 0.2) + "M" + f(x + lw * 0.9) + " " + f(y - lh * 0.15) + "l" + f(-lw * 0.5) + " " + f(lh * 0.3) + "l" + f(-lw * 0.1) + " " + f(lh * 0.35) + "";
-    D.lt += "M" + f(x - lw * 0.35) + " " + f(y - lh * 0.7) + "h" + f(lw * 0.3) + "v" + f(0.6 * s) + "h" + f(-lw * 0.3) + "z";
+    var ew = (3.6 + r() * 0.8) * s,
+      ey = y - 1.2 * s;
+    /* the eye from Gaze of the Deep: dark almond with a pale-green outline, round green iris, tall slit pupil */
+    xp("M" + f(x - ew) + " " + f(ey) + "Q" + f(x) + " " + f(ey - 0.83 * ew) + " " + f(x + ew) + " " + f(ey) + "Q" + f(x) + " " + f(ey + 0.83 * ew) + " " + f(x - ew) + " " + f(ey) + "Z", "#0a1612", "#8ff0d0", 0.7 * s, 1);
+    xp(oval(x, ey, 0.44 * ew, 0.44 * ew), "#8ff0d0", null, 0, 1);
+    xp(oval(x, ey, 0.1 * ew, 0.39 * ew), "#05100c", null, 0, 1);
+    tent(x + (r() < 0.5 ? -1 : 1) * (ew + 1.8 * s), y + 0.6 * s, (5 + r() * 2.5) * s, r() < 0.5 ? 1 : -1, 1);
     return;
   }
   if (ty === "haze") {
-    D.fl += "M" + f(x - 5.5 * s) + " " + f(y) + "a" + f(5.5 * s) + " " + f(2.4 * s) + " 0 1 0 " + f(11 * s) + " 0a" + f(5.5 * s) + " " + f(2.4 * s) + " 0 1 0 " + f(-11 * s) + " 0z";
-    if (r() < 0.55) {
-      D.ex += "M" + f(x - 3.2 * s) + " " + f(y - 0.6 * s) + "a" + f(1.4 * s) + " " + f(0.8 * s) + " 0 1 0 " + f(2.8 * s) + " 0a" + f(1.4 * s) + " " + f(0.8 * s) + " 0 1 0 " + f(-2.8 * s) + " 0zM" + f(x + 0.4 * s) + " " + f(y - 0.6 * s) + "a" + f(1.4 * s) + " " + f(0.8 * s) + " 0 1 0 " + f(2.8 * s) + " 0a" + f(1.4 * s) + " " + f(0.8 * s) + " 0 1 0 " + f(-2.8 * s) + " 0z";
-      D.dk += "M" + f(x - 2.1 * s) + " " + f(y - 0.6 * s) + "a" + f(0.35 * s) + " " + f(0.7 * s) + " 0 1 0 " + f(0.7 * s) + " 0zM" + f(x + 1.5 * s) + " " + f(y - 0.6 * s) + "a" + f(0.35 * s) + " " + f(0.7 * s) + " 0 1 0 " + f(0.7 * s) + " 0z";
-    } else {
-      D.tk += "M" + f(x) + " " + f(y + 1 * s) + "v" + f(-6.5 * s) + "h" + f(2.4 * s);
-      D.ex += "M" + f(x + 0.8 * s) + " " + f(y - 5.6 * s) + "h" + f(3 * s) + "v" + f(2.6 * s) + "h" + f(-3 * s) + "z";
+    /* Smoke: smoking incense, or a dagger stuck in the ground, over a low patch of haze */
+    D.fl += oval(x, y, 5.5 * s, 2.2 * s);
+    if (r() < 0.5) {
+      /* incense: a small burner with three sticks, a glowing tip on each and puffs of smoke above */
+      D.dk += "M" + f(x - 3 * s) + " " + f(y - 0.2 * s) + "h" + f(6 * s) + "q" + f(-0.5 * s) + " " + f(1.9 * s) + " " + f(-3 * s) + " " + f(1.9 * s) + "q" + f(-2.5 * s) + " 0 " + f(-3 * s) + " " + f(-1.9 * s) + "z";
+      var tips = [[-2.3, -6.4], [0.3, -7.6], [2.5, -6.1]];
+      tips.forEach(function (t, ti2) {
+        var tx = x + t[0] * s,
+          tyy = y + t[1] * s;
+        xp("M" + f(x + (ti2 - 1) * 0.5 * s) + " " + f(y) + "L" + f(tx) + " " + f(tyy), null, "#5a4630", 0.55 * s, 1);
+        D.ex += oval(tx, tyy, 0.5 * s, 0.5 * s);
+        D.fl += oval(tx + 0.4 * s, tyy - 2 * s, (1.1 - ti2 * 0.05) * s, 0.9 * s) + oval(tx - 0.3 * s, tyy - 3.9 * s, 0.9 * s, 0.75 * s);
+        if (ti2 === 1) D.fl += oval(tx + 0.5 * s, tyy - 5.5 * s, 0.7 * s, 0.6 * s);
+      });
+      return;
     }
+    /* dagger: blade down in the ground at a slight tilt, crossguard, wrapped grip, round pommel, cracks in the earth */
+    var dagger = function (dx, a) {
+      var sa = Math.sin(a),
+        ca = Math.cos(a);
+      var P = function (h, w) {
+        return f(dx + sa * h * s + ca * w * s) + " " + f(y - ca * h * s + sa * w * s);
+      };
+      /* half buried: only the upper half of the blade shows, cut off flat at the ground */
+      xp("M" + P(0, -0.53) + "L" + P(2.4, -0.95) + "L" + P(2.4, 0.95) + "L" + P(0, 0.53) + "Z", "#c9d3e0", "#3a3f4d", 0.3 * s, 1);
+      xp("M" + P(0.2, 0) + "L" + P(2.2, 0), null, "#7d8696", 0.3 * s, 1);
+      xp("M" + P(2.6, -1.8) + "L" + P(2.6, 1.8), null, "#6b5a3c", 0.8 * s, 1);
+      xp("M" + P(2.9, 0) + "L" + P(5.3, 0), null, "#3a2a22", 0.9 * s, 1);
+      xp(oval(dx + sa * 5.9 * s, y - ca * 5.9 * s, 0.75 * s, 0.75 * s), "#d9b66a", "#3a2a22", 0.25 * s, 1);
+      xp(oval(dx + sa * 5.9 * s, y - ca * 5.9 * s, 0.3 * s, 0.3 * s), "#c9a4ff", null, 0, 0.9);
+      xp(oval(dx, y + 0.2 * s, 1.5 * s, 0.55 * s), "#2b2420", null, 0, 0.9);
+      D.st += "M" + f(dx - 2.1 * s) + " " + f(y + 0.5 * s) + "l" + f(1.4 * s) + " " + f(-0.2 * s) + "M" + f(dx + 2.2 * s) + " " + f(y + 0.6 * s) + "l" + f(-1.3 * s) + " " + f(-0.3 * s) + "M" + f(dx + 0.4 * s) + " " + f(y + 1.8 * s) + "l" + f(-0.3 * s) + " " + f(-1.0 * s);
+    };
+    if (r() < 0.3) {
+      dagger(x - 1 * s, -0.4);
+      dagger(x + 1 * s, 0.4);
+    } else dagger(x, (r() - 0.5) * 0.5);
     return;
   }
   if (ty === "dead") {
@@ -2426,63 +2470,58 @@ function maGlyph(D, ty, x, y, s, r) {
     return;
   }
   if (ty === "fate") {
-    if (r() < 0.55) {
-      var sw = 1.8 * s,
-        sh = 5.6 * s;
-      D.lt +=
-        "M" +
-        f(x - sw) +
-        " " +
-        f(y) +
-        "L" +
-        f(x - sw * 0.8) +
-        " " +
-        f(y - sh) +
-        "Q" +
-        f(x) +
-        " " +
-        f(y - sh - 1.4 * s) +
-        " " +
-        f(x + sw * 0.8) +
-        " " +
-        f(y - sh) +
-        "L" +
-        f(x + sw) +
-        " " +
-        f(y) +
-        "Z";
-      D.st +=
-        "M" +
-        f(x - 0.6 * s) +
-        " " +
-        f(y - sh * 0.7) +
-        "l" +
-        f(1.2 * s) +
-        " " +
-        f(1 * s) +
-        "l" +
-        f(-1.2 * s) +
-        " " +
-        f(1 * s);
-    } else {
+    /* Fate: a small frozen glitch: thin horizontal bars shifted against each other in magenta, cyan and white, sometimes with a few loose pixels */
+    var gm = "",
+      gc = "",
+      gw = "",
+      bar = function (bx, by, bw, bh, d1) {
+        var rc = function (qx, qw) {
+          return "M" + f(qx) + " " + f(by) + "h" + f(qw) + "v" + f(bh) + "h" + f(-qw) + "z";
+        };
+        gm += rc(bx - d1, bw);
+        gc += rc(bx + d1, bw);
+        gw += rc(bx + bw * 0.2, bw * 0.6);
+      };
+    if (r() < 0.5) {
+      /* a die, slightly tilted, with a pip and small motion dashes */
       var dsz = 2.2 * s,
-        a2 = (r() - 0.5) * 0.6;
-      D.ex += "M" + f(x - dsz) + " " + f(y - dsz) + "h" + f(2 * dsz) + "v" + f(2 * dsz) + "h" + f(-2 * dsz) + "Z";
-      D.dk += "M" + f(x - 0.5 * s) + " " + f(y - 0.5 * s) + "h" + f(1 * s) + "v" + f(1 * s) + "h" + f(-1 * s) + "z";
-      D.st +=
-        "M" +
-        f(x - dsz - 1.2 * s) +
-        " " +
-        f(y - dsz) +
-        "h" +
-        f(0.8 * s) +
-        "M" +
-        f(x + dsz + 0.4 * s) +
-        " " +
-        f(y + dsz * 0.4) +
-        "h" +
-        f(0.8 * s);
+        dl = (r() - 0.5) * 1.2 * s;
+      xp("M" + f(x - dsz + dl) + " " + f(y - dsz) + "h" + f(2 * dsz) + "v" + f(2 * dsz) + "h" + f(-2 * dsz) + "Z", "#f7f7f7", "rgba(255,0,200,.85)", 0.35 * s, 1);
+      var dv = 1 + Math.floor(r() * 6),
+        dg = 1.2 * s,
+        dps = 0.8 * s,
+        dpp = {
+          1: [[0, 0]],
+          2: [[-1, -1], [1, 1]],
+          3: [[-1, -1], [0, 0], [1, 1]],
+          4: [[-1, -1], [1, -1], [-1, 1], [1, 1]],
+          5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
+          6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]]
+        }[dv],
+        dpd = "";
+      for (var dpi = 0; dpi < dpp.length; dpi++)
+        dpd += "M" + f(x + dpp[dpi][0] * dg - dps / 2 + dl) + " " + f(y + dpp[dpi][1] * dg - dps / 2) + "h" + f(dps) + "v" + f(dps) + "h" + f(-dps) + "z";
+      xp(dpd, "#1a1a24", null, 0, 1);
+      xp("M" + f(x - dsz - 1.4 * s + dl) + " " + f(y - dsz * 0.5) + "h" + f(0.9 * s) + "M" + f(x + dsz + 0.5 * s + dl) + " " + f(y + dsz * 0.4) + "h" + f(0.9 * s), null, "rgba(0,255,255,.85)", 0.4 * s, 1);
+      return;
     }
+    var gn = 3 + Math.floor(r() * 3);
+    for (var gi = 0; gi < gn; gi++) bar(x - (2 + r() * 3) * s + (r() - 0.5) * 3 * s, y - 3.4 * s + gi * 1.5 * s, (3 + r() * 6) * s, (0.5 + r() * 0.4) * s, (0.7 + r() * 0.6) * s);
+    if (r() < 0.5) {
+      var pn = 2 + Math.floor(r() * 3);
+      for (var pi2 = 0; pi2 < pn; pi2++) {
+        var qx = x + (r() - 0.5) * 11 * s,
+          qy = y + (r() - 0.5) * 7 * s,
+          qs = (0.55 + r() * 0.35) * s,
+          sq = "M" + f(qx) + " " + f(qy) + "h" + f(qs) + "v" + f(qs) + "h" + f(-qs) + "z";
+        if (pi2 % 3 === 0) gm += sq;
+        else if (pi2 % 3 === 1) gc += sq;
+        else gw += sq;
+      }
+    }
+    xp(gm, "rgba(255,0,200,.85)", null, 0, 1);
+    xp(gc, "rgba(0,255,255,.85)", null, 0, 1);
+    xp(gw, "rgba(255,255,255,.92)", null, 0, 1);
     return;
   }
   if (ty === "star") {
@@ -3111,67 +3150,4 @@ function maGlyph(D, ty, x, y, s, r) {
       " 0";
     return;
   }
-}
-function maCompass(L, x, y, R) {
-  var g = el("g", { "pointer-events": "none", class: "macomp", opacity: 0.85 }, L);
-  el("circle", { cx: x, cy: y, r: R * 0.78, fill: "none", stroke: "#e9d9a8", "stroke-width": 1.1, opacity: 0.7 }, g);
-  el(
-    "circle",
-    {
-      cx: x,
-      cy: y,
-      r: R * 0.68,
-      fill: "none",
-      stroke: "#e9d9a8",
-      "stroke-width": 0.5,
-      "stroke-dasharray": "1.5 2.5",
-      opacity: 0.7,
-    },
-    g,
-  );
-  for (var i = 0; i < 8; i++) {
-    var a = (i * Math.PI) / 4 - Math.PI / 2,
-      l = i % 2 ? R * 0.5 : R,
-      w = i % 2 ? R * 0.08 : R * 0.13,
-      ca = Math.cos(a),
-      sa = Math.sin(a),
-      px = -sa,
-      py = ca,
-      tip = [x + ca * l, y + sa * l];
-    el(
-      "path",
-      {
-        d: "M" + x + " " + y + "L" + (x + px * w) + " " + (y + py * w) + "L" + tip[0] + " " + tip[1] + "Z",
-        fill: i % 2 ? "#b89a5c" : "#f1e4bd",
-        stroke: "#2a1d0e",
-        "stroke-width": 0.6,
-      },
-      g,
-    );
-    el(
-      "path",
-      {
-        d: "M" + x + " " + y + "L" + (x - px * w) + " " + (y - py * w) + "L" + tip[0] + " " + tip[1] + "Z",
-        fill: i % 2 ? "#6e5730" : "#7a5f30",
-        stroke: "#2a1d0e",
-        "stroke-width": 0.6,
-      },
-      g,
-    );
-  }
-  el("circle", { cx: x, cy: y, r: R * 0.07, fill: "#2a1d0e" }, g);
-  var t = el(
-    "text",
-    {
-      x: x,
-      y: y - R - 4,
-      "text-anchor": "middle",
-      style:
-        "font:700 " +
-        (R * 0.32).toFixed(1) +
-        "px Cinzel,Georgia,serif;fill:#f1e4bd;paint-order:stroke;stroke:#1b130a;stroke-width:2px",
-    },
-    g,
-  );
-  t.textContent = "N";
 }

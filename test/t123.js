@@ -35,27 +35,27 @@ clr();{let pr=null;for(let a=0;a<C.length&&!pr;a++){if(!land(a)||!empty(a))conti
  G().turn=T+1;RB.strandFix();ok(us.every(u=>u.dead),'units still on the ice drown when it melts');
  // Defrost shortens it
 }}
-// ---- Ice Wall: along the borders of an enemy/unowned space, attacked when crossed
+// ---- Wall: along the outer borders of a space (its borders with spaces you and your allies do not control), attacked when crossed
 clr();{const pr=adjLand();ok(!!pr,'found two adjacent land spaces');if(pr){const [a,b]=pr;G().ph=2;
  C[a].owner=1;C[b].owner=0;
  let e;
- e=bld('wall',b);const wl=G().fx.iwall[0];ok(e===''&&G().fx.iwall.length===1&&wl.hp===10&&wl.a===b&&wl.ns.includes(a)&&wl.ns.every(x=>SL.slAllyC(1,x)),'Ice Wall placed with 10 HP along the borders with allied spaces '+e+' '+JSON.stringify(G().fx.iwall));
+ e=bld('wall',a);const wl=G().fx.iwall[0];ok(e===''&&G().fx.iwall.length===1&&wl.hp===10&&wl.a===a&&wl.ns.includes(b)&&wl.ns.every(x=>!SL.slAllyC(1,x)),'Wall placed with 10 HP along the outer borders (spaces that are not allied) '+e+' '+JSON.stringify(G().fx.iwall));
  spawn('foot',2,2,b);const us=mine(2,b);us.forEach(u=>{u.left=3;u.moved=false});const r0=w.Math.random;w.Math.random=()=>0.99;
  e=P({a:'move',ids:idsOf(us),to:a,atk:0,as:2});w.Math.random=r0;
  ok(us.every(u=>u.at===b)&&G().fx.iwall.length===1&&G().fx.iwall[0].hp===8,'a 2-unit group crossing the border hits the wall (10 -> 8 HP) and stays: at '+us.map(u=>u.at)+' hp '+(G().fx.iwall[0]&&G().fx.iwall[0].hp)+' '+e);
  ok(us.every(u=>(u.st&&u.st["Frozen"]&&u.st["Frozen"].u===G().turn)),'the group cannot move on after attacking the wall');
  // the other way too: from the allied space into the walled one
- clr();C[a].owner=1;C[b].owner=0;bld('wall',b);spawn('foot',2,2,a);const rv=mine(2,a);rv.forEach(u=>{u.left=3;u.moved=false});w.Math.random=()=>0.99;
+ clr();C[a].owner=1;C[b].owner=0;bld('wall',a);spawn('foot',2,2,a);const rv=mine(2,a);rv.forEach(u=>{u.left=3;u.moved=false});w.Math.random=()=>0.99;
  e=P({a:'move',ids:idsOf(rv),to:b,atk:0,as:2});w.Math.random=r0;
  ok(rv.every(u=>u.at===a)&&G().fx.iwall[0].hp===8,'crossing the border the other way also attacks the wall');
  // a strong group breaks through
- clr();C[a].owner=1;C[b].owner=0;bld('wall',b);spawn('foot',2,12,b);const big=mine(2,b);big.forEach(u=>{u.left=3;u.moved=false});w.Math.random=()=>0.99;
+ clr();C[a].owner=1;C[b].owner=0;bld('wall',a);spawn('foot',2,12,b);const big=mine(2,b);big.forEach(u=>{u.left=3;u.moved=false});w.Math.random=()=>0.99;
  e=P({a:'move',ids:idsOf(big),to:a,atk:0,as:2});w.Math.random=r0;
  ok(G().fx.iwall.length===0&&big.every(u=>u.at===a),'12 units destroy the wall and carry on: at '+big.map(u=>u.at)+' '+e);
  // casting the wall again restores it to full HP
- clr();C[a].owner=1;C[b].owner=0;bld('wall',b);G().fx.iwall[0].hp=2;bld('wall',b);ok(G().fx.iwall.length===1&&G().fx.iwall[0].hp===10,'recasting on the same space restores it');
+ clr();C[a].owner=1;C[b].owner=0;bld('wall',a);G().fx.iwall[0].hp=2;bld('wall',a);ok(G().fx.iwall.length===1&&G().fx.iwall[0].hp===10,'recasting on the same space restores it');
  // the owner passes
- clr();C[a].owner=1;C[b].owner=0;bld('wall',b);spawn('foot',1,1,b);const own=mine(1,b);own.forEach(u=>{u.left=3;u.moved=false});e=P({a:'move',ids:idsOf(own),to:a,atk:0,as:1});
+ clr();C[a].owner=1;C[b].owner=0;bld('wall',a);spawn('foot',1,1,b);const own=mine(1,b);own.forEach(u=>{u.left=3;u.moved=false});e=P({a:'move',ids:idsOf(own),to:a,atk:0,as:1});
  ok(own.every(u=>u.at===a)&&G().fx.iwall.length===1,'the owner walks through their own wall '+e);}}
 // ---- Snowglobe: blocks entry and absorbs card effects
 clr();{const pr=adjLand();if(pr){const [a,b]=pr;G().ph=2;{C[b].owner=0;C[a].owner=0;const e0=bld('dome',b);ok(e0!==''&&G().fx.dome.length===0,'Shield needs an allied space: '+e0)}C[b].owner=1;const e=bld('dome',b);ok(e===''&&G().fx.dome.length===1&&G().fx.dome[0].hp===15&&G().fx.dome[0].cells[0]===b&&G().fx.dome[0].cells.length>1,'Shield: 15 HP dome over the space and its neighbours '+e);
@@ -86,7 +86,7 @@ clr();{let pr=null;for(let a=0;a<C.length&&!pr;a++){if(!land(a)||!empty(a)||C[a]
   ok(e===''||e,'Blizzard played '+e);
   const r1=rc(idsOf(us)).dist[pr.b];ok(d0===1&&(r1===2||r1===1),'cost of crossing a region border with a blizzard: '+d0+' -> '+r1);}}
 // ---- Shatter
-clr();{const pr=adjLand();if(pr){const [a,b]=pr;G().ph=2;C[a].owner=1;C[b].owner=0;bld('wall',b);spawn('foot',2,1,a);spawn('foot',2,1,b);const e=play('stone-demolish',{sl_brk:b},1);
+clr();{const pr=adjLand();if(pr){const [a,b]=pr;G().ph=2;C[a].owner=1;C[b].owner=0;bld('wall',a);spawn('foot',2,1,a);spawn('foot',2,1,b);const e=play('stone-demolish',{sl_brk:a},1);
  ok(e===''&&G().fx.iwall.length===0&&mine(2,a).length===0&&mine(2,b).length===0,'Shatter removes the wall and deals 2 hits to both spaces '+e);}}
 // ---- Gift of the Deep, Trawl, Madness, Vines, Tsunami
 clr();{const seas=C.map((c,n)=>n).filter(n=>C[n].sea);const mineSeas=seas.slice(0,3);mineSeas.forEach(n=>{spawn('warship',1,1,n)});const e=play('sleet-gift-of-the-deep',{},1);ok(e===''&&/gains [3-9]\d*g from [3-9]\d* sea spaces/.test(JSON.stringify(G().log||[])+w.document.body.textContent),'Gift of the Deep pays 1g for each sea space');}
@@ -98,7 +98,7 @@ clr();{const pr=adjLand();if(pr){const [a,b]=pr;G().ph=2;C[a].owner=1;const e=pl
  if(from!==undefined){spawn('foot',2,3,from);const us=mine(2,from);us.forEach(u=>{u.left=3;u.moved=false});P({a:'move',ids:idsOf(us),to:a,atk:0,as:2});ok((G().fx.hunt||[]).length===1,'the group that stepped on it is Hunted');
   G().turn++;const r0=w.Math.random;w.Math.random=()=>0.99;SL.slHuntRun();w.Math.random=r0;ok(G().units.some(u=>u.hunt&&u.at===a&&u.def==='guardian'&&u.moved),'a dungeon guardian joins the Hunted group at the next Move phase and fights it in Combat');}}}
 ok(errs.length===0,'no errors '+errs.join('|'));// ---- hit animation queue for walls and domes
-{const pr=adjLand((a,b)=>C[a].nb.some(x=>x!==b&&land(x)&&empty(x)&&!C[b].nb.includes(x)));if(pr){const [a,b]=pr;const out=C[a].nb.find(x=>x!==b&&land(x)&&empty(x)&&!C[b].nb.includes(x));clr();G().ph=2;C[a].owner=1;C[b].owner=0;bld('wall',b);spawn('foot',2,2,b);const us=mine(2,b);us.forEach(u=>{u.left=3;u.moved=false});const r0=w.Math.random;w.Math.random=()=>0.99;P({a:'move',ids:idsOf(us),to:a,atk:0,as:2});w.Math.random=r0;const q=G().fx.whit||[];ok(q.length>=1&&q[q.length-1].t==='wall'&&q[q.length-1].hits>=1,'attacking a wall queues a hit animation for every player ('+q.length+')');let thrown=null;try{w.RealmSleet.slHitFx(q[q.length-1]||{t:'wall',ref:[a,b],hits:1})}catch(x){thrown=x.message}ok(!thrown,'the hit animation runs without errors '+(thrown||''));}}
+{const pr=adjLand((a,b)=>C[a].nb.some(x=>x!==b&&land(x)&&empty(x)&&!C[b].nb.includes(x)));if(pr){const [a,b]=pr;const out=C[a].nb.find(x=>x!==b&&land(x)&&empty(x)&&!C[b].nb.includes(x));clr();G().ph=2;C[a].owner=1;C[b].owner=0;bld('wall',a);spawn('foot',2,2,b);const us=mine(2,b);us.forEach(u=>{u.left=3;u.moved=false});const r0=w.Math.random;w.Math.random=()=>0.99;P({a:'move',ids:idsOf(us),to:a,atk:0,as:2});w.Math.random=r0;const q=G().fx.whit||[];ok(q.length>=1&&q[q.length-1].t==='wall'&&q[q.length-1].hits>=1,'attacking a wall queues a hit animation for every player ('+q.length+')');let thrown=null;try{w.RealmSleet.slHitFx(q[q.length-1]||{t:'wall',ref:[a,b],hits:1})}catch(x){thrown=x.message}ok(!thrown,'the hit animation runs without errors '+(thrown||''));}}
 // ---- sea spaces stay captured
 {const s=C.findIndex(c=>c.sea&&!c.dungeon&&c.nb.some(x=>C[x].sea&&!C[x].dungeon));if(s>=0){const s2=C[s].nb.find(x=>C[x].sea&&!C[x].dungeon);clr();[s,s2].forEach(n=>{C[n].owner=0;C[n].own2=0});
  spawn('warship',1,1,s);w.RealmLock().conquest();ok(C[s].owner===1,'a ship captures the sea space');

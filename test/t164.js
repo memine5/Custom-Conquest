@@ -46,13 +46,13 @@ const sn={dk:'spark',c:mk('spark'),r:{left:10,top:10,width:80,height:100},lift:0
 try{R.disc(sn)}catch(e){}
 ok(nodes>0,'discarding a card plays the deck discard sound');
 // the settings overlay
-R.open();const ov=w.document.getElementById('setov');
-ok(ov&&!ov.hidden,'Settings overlay opens');
+R.open();const ov=w.document.getElementById('helpov');
+ok(ov&&!ov.hidden,'Settings opens in the Codex');
 const on=w.document.getElementById('set-on'),vol=w.document.getElementById('set-vol');
 on.checked=false;on.dispatchEvent(new w.Event('change'));ok(R.st.on===false&&S.st.on===false,'Sound on/off tick works');
 vol.value=30;vol.dispatchEvent(new w.Event('input'));ok(Math.abs(R.st.vol-0.3)<1e-9,'Volume slider works');
 const saved=JSON.parse(w.localStorage.getItem('realm-settings'));ok(saved&&saved.on===false&&saved.vol===0.3,'settings are saved');
-ok(!!w.document.getElementById('m-settings'),'main menu has a Settings button');
-R.close();ok(ov.hidden,'Settings overlay closes');
+ok(!w.document.getElementById('m-settings'),'main menu has no separate Settings button');
+R.close();ok(ov.hidden,'Codex closes');
 ok(errs.length===0,'no errors '+errs.slice(0,2));
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

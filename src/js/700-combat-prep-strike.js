@@ -8,9 +8,6 @@ function rwSeat(o) {
   return localOK(o);
 }
 /* a side has a choice to make when it can retreat or call in reinforcements (otherwise it just fights on) */
-function rwChoice(b, o) {
-  return retreatOptions(b, o).length > 0 || Object.keys(reinfOptions(b, o)).length > 0;
-}
 function rwNeed(b) {
   if (b.done || xDone(b) || b.rs) return [];
   return b.sides.filter(function (o) {

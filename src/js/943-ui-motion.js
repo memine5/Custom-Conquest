@@ -1,6 +1,4 @@
-/* ===== Small interface motion: the step tag in the phase bar, popping new tokens (request BO) ===== */
-var uiMotionIds = null,
-  uiMotionG = null;
+/* ===== Small interface motion: the step tag in the phase bar, token entrances (request BO) ===== */
 (function () {
   var r0 = render;
   render = function () {
@@ -20,27 +18,6 @@ var uiMotionIds = null,
         t.textContent = step;
         on.appendChild(t);
       }
-      /* units that appeared since the last render pop in (not on the first render or a new game) */
-      var ids = {};
-      G.units.forEach(function (u) {
-        if (!u.dead) ids[u.id] = u.at;
-      });
-      if (uiMotionIds && uiMotionG === G && !reduceMo() && tokG) {
-        var fresh = {};
-        Object.keys(ids).forEach(function (id) {
-          if (uiMotionIds[id] === undefined) fresh[ids[id]] = 1;
-        });
-        Object.keys(fresh).forEach(function (at) {
-          Array.prototype.forEach.call(tokG.querySelectorAll('[data-tok^="' + at + '|"]'), function (e) {
-            e.classList.add("tokpop");
-            setTimeout(function () {
-              e.classList.remove("tokpop");
-            }, 600);
-          });
-        });
-      }
-      uiMotionIds = ids;
-      uiMotionG = G;
     } catch (e) {}
   };
 })();

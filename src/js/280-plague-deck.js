@@ -2480,7 +2480,8 @@ function pickType() {
   var m = (NET.lobby && NET.lobby.mt) || "random";
   if (m !== "random") return m;
   var q = Math.random();
-  return q < 0.3 ? "ring" : q < 0.6 ? "arch" : "continent";
+  var all = ["ring", "arch", "continent"].concat(Object.keys(MSTYLES));
+  return all[Math.floor(q * all.length)];
 }
 function pickSize() {
   var z = NET.lobby && NET.lobby.ms;

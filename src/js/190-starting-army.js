@@ -139,7 +139,7 @@ function renderTreasury() {
   $g("lt-hint").textContent = el
     ? "Every kingdom starts with this gold and these artifacts. Artifacts (with " +
       RULES.promoGold +
-      "g) promote a unit to its elite version."
+      "g) recruit an elite unit."
     : "Every kingdom starts with this gold. Artifacts need the Elites modifier.";
   var n = $g("lt-n");
   if (n) n.textContent = gv + "g" + (el && av ? " · " + av + " artifact" + (av === 1 ? "" : "s") : "");
