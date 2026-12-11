@@ -25,6 +25,7 @@ var CHANGELOG = [
         ],
       ],
       ["map", ["Walls run along the outer borders of a space, not the borders between your own spaces, and walls that touch are drawn as one long wall."]],
+      ["cards", ["Recruit animations use the unit's own map token: the Dragon lands in its spot, the Warship rises from the sea, Foot Soldiers march in, Castles rise from the ground, and so on, with a small ground effect in your colour."]],
       ["fixes", ["Buying a unit no longer makes every stack in that space pop in; only a brand new stack does."]],
       ["misc", ["The opening overview screen has sounds: a drum and rising chord when it opens and a chime for each kingdom card. The gold gained sound no longer plays in the Setup phase."]],
       ["misc", ["Settings (sound) is now a tab of the Codex; the in-game Menu button opens it there."]],

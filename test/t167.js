@@ -17,6 +17,8 @@ const D=w.RealmDebug(),G=D.G,cells=D.cells,api=D.api,d=w.document;
 // every roster unit has its own recruit picture
 const ids=w.RealmRoster().map(u=>u.id);
 ok(ids.every(i=>typeof RC.RCP[i]==='function'),'every roster unit has a recruit picture ('+ids.filter(i=>!RC.RCP[i])+' missing)');
+ok(ids.every(i=>Array.isArray(RC.recipe(i))&&RC.recipe(i)[0].length>=3),'every roster unit has a token entrance');
+ok(RC.recipe('hydra')===RC.RCT.dragon&&RC.recipe('raider')===RC.RCT.fighter&&RC.recipe('airship')===RC.RCT.airship,'elites reuse their base unit entrance (airship has its own)');
 const X=cells.findIndex(c=>!c.sea&&!c.dungeon);
 const sigs={};const counts={};
 for(const id of ids){const L=d.createElementNS('http://www.w3.org/2000/svg','g');d.getElementById('map').appendChild(L);
@@ -45,7 +47,7 @@ RC.st.last=-1;RC.check();ok(pt()===0,'the first look is silent');
 G.fx.rcq.push({id:G.nid++,at,def:'wizard',o:k});
 const seen=[];const sp=new Proxy({},{set(t,kk,v){seen.push(kk);t[kk]=v;return true}});S.st.voice=sp;
 RC.check();await sleep(300);
-ok(pt()>5,'a new entry draws its picture');
+ok(pt()>=2,'a new entry draws its ground effect');
 ok(seen.includes('mv-recruit'),'and plays the recruit sound');
 const c1=pt();RC.check();await sleep(200);ok(pt()===c1,'the same entry is not played twice');
 // reduced motion: no picture but sound

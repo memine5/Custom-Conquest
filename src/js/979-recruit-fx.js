@@ -265,6 +265,116 @@ function rcPlay(def, o, x, y) {
   }
   return true;
 }
+/* ---- Request DK: a bought unit's real map token does the entrance (RCT recipes); only a small ground effect is drawn.
+   The big RCP drawings above are only used by the clips page (docs/effect-clips.html). ---- */
+function rcOrg(x, y) {
+  return x + "px " + y + "px";
+}
+/* [keyframes, duration ms, easing, origin y offset] per unit type; the offset moves the pivot to the token's feet */
+var RCT = {
+  foot: [[{ opacity: 0, transform: "translate(-34px,0)" }, { opacity: 1, transform: "translate(-26px,-5px)", offset: 0.12 }, { transform: "translate(-17px,0)", offset: 0.3 }, { transform: "translate(-9px,-5px)", offset: 0.5 }, { transform: "translate(0,0)", offset: 0.7 }, { transform: "translate(0,-4px)", offset: 0.82 }, { transform: "translate(0,0)" }], 1000, "linear", 0],
+  fighter: [[{ opacity: 0, transform: "translate(46px,0)" }, { opacity: 1, transform: "translate(34px,-5px)", offset: 0.1 }, { transform: "translate(20px,0)", offset: 0.25 }, { transform: "translate(8px,-5px)", offset: 0.4 }, { transform: "translate(0,0)", offset: 0.55 }, { transform: "rotate(-16deg)", offset: 0.72 }, { transform: "rotate(0deg)" }], 900, "ease-out", 8],
+  wizard: [[{ opacity: 0, transform: "scale(.2) rotate(-200deg)", filter: "brightness(3)" }, { opacity: 1, transform: "scale(1.15) rotate(10deg)", filter: "brightness(1.8)", offset: 0.6 }, { transform: "scale(1) rotate(0deg)", filter: "brightness(1)" }], 900, "ease-out", 0],
+  warship: [[{ opacity: 1, clipPath: "inset(100% 0 0 0)", transform: "translateY(14px)" }, { clipPath: "inset(0 0 0 0)", transform: "translateY(-4px) rotate(-5deg)", offset: 0.65 }, { transform: "translateY(1px) rotate(3deg)", offset: 0.82 }, { clipPath: "inset(0 0 0 0)", transform: "translateY(0) rotate(0deg)" }], 1100, "ease-out", 0],
+  monster: [[{ opacity: 0, transform: "scale(.2,.05)" }, { opacity: 1, transform: "scale(.9,1.35)", offset: 0.45 }, { transform: "scale(1.15,.9)", offset: 0.65 }, { transform: "scale(1,1)" }], 800, "ease-out", 8],
+  siege: [[{ opacity: 0, transform: "translate(-44px,0)" }, { opacity: 1, transform: "translate(-30px,0) rotate(-3deg)", offset: 0.15 }, { transform: "translate(-14px,0) rotate(3deg)", offset: 0.4 }, { transform: "translate(0,0) rotate(-2deg)", offset: 0.7 }, { transform: "translate(0,0) rotate(0deg)" }], 1000, "ease-out", 8],
+  storm: [[{ opacity: 0, transform: "rotate(540deg) scale(.1)" }, { opacity: 1, transform: "rotate(180deg) scale(1.2)", offset: 0.6 }, { transform: "rotate(0deg) scale(1)" }], 900, "ease-out", 0],
+  dragon: [[{ opacity: 0, transform: "translate(0,-70px) scale(1.7)" }, { opacity: 1, transform: "translate(0,-40px) scale(1.5)", offset: 0.15 }, { transform: "translate(0,0) scale(1,1)", offset: 0.55, easing: "ease-in" }, { transform: "scale(1.25,.75)", offset: 0.62 }, { transform: "translate(0,-6px) scale(.95,1.08)", offset: 0.78 }, { transform: "translate(0,0) scale(1,1)" }], 1000, "ease-out", 10],
+  castle: [[{ opacity: 1, clipPath: "inset(100% 0 0 0)", transform: "translateY(16px)" }, { clipPath: "inset(0 0 0 0)", transform: "translateY(-2px)", offset: 0.7 }, { transform: "translateY(1px)", offset: 0.85 }, { clipPath: "inset(0 0 0 0)", transform: "translateY(0)" }], 1100, "ease-out", 0],
+  airship: [[{ opacity: 0, transform: "translateY(-44px) rotate(-6deg)" }, { opacity: 1, transform: "translateY(-24px) rotate(5deg)", offset: 0.3 }, { transform: "translateY(-8px) rotate(-3deg)", offset: 0.65 }, { transform: "translateY(0) rotate(0deg)" }], 1100, "ease-out", 0],
+  rise: [[{ opacity: 0, transform: "translateY(12px) scale(.6)", filter: "brightness(.3)" }, { opacity: 1, transform: "translateY(-3px) scale(1.05)", filter: "brightness(1.4)", offset: 0.7 }, { transform: "translateY(0) scale(1)", filter: "brightness(1)" }], 1000, "ease-out", 8],
+};
+var RCTMAP = { fort: "castle", citadel: "castle", general: "foot", raider: "fighter", archmage: "wizard", maelstrom: "storm", hydra: "dragon", chimera: "monster", juggernaut: "siege", abherald: "rise", abvessel: "rise", abmanif: "rise", faceless: "rise" };
+function rcRecipe(id) {
+  var d = def(id);
+  return RCT[RCTMAP[id] || id] || RCT[RCTMAP[d && d.base]] || RCT[d && d.base] || RCT.rise;
+}
+/* the small ground effect that stays under the token: dust, water rings, a flash or wind rings in the buyer's colour */
+function rcGround(id, g, x, y, col) {
+  var f = RCTMAP[id] || id,
+    base = (def(id) || {}).base;
+  if (f === "warship" || base === "warship") {
+    rcRing(g, x, y + 6, 30, 0, "#8fd1ff");
+    rcRing(g, x, y + 6, 40, 250, "#8fd1ff", 2);
+    rcBubbles(g, x, y, 6, 100, "#bfeaff");
+  } else if (f === "dragon") {
+    rcRing(g, x, y + 6, 34, 520, col);
+    rcDust(g, x, y, 7, 520);
+  } else if (f === "castle") {
+    rcRing(g, x, y + 6, 32, 600, col);
+    rcDust(g, x, y, 7, 600);
+  } else if (f === "wizard") {
+    rcFlash(g, x, y, 18, 0, col);
+    rcRing(g, x, y, 28, 300, col);
+  } else if (f === "storm" || f === "airship") {
+    rcRing(g, x, y, 30, 0, col);
+    rcRing(g, x, y, 42, 220, col, 2);
+  } else {
+    rcRing(g, x, y + 6, 26, 380, col);
+    rcDust(g, x, y, 4, 380);
+  }
+  if (RCELITE[id]) {
+    rcRing(g, x, y + 2, 40, 100, "#ffd25a", 4);
+    rcFlash(g, x, y, 22, 250, "#ffe9a0");
+  }
+}
+/* play one entrance on the real token (a ghost copy when the unit joins a stack that is already on the map) */
+function rcEnter(id, o, at, dl) {
+  if (!G || !tokG || !cells[at] || reduceMo()) return false;
+  var key = at + "|" + o + "|" + id,
+    tk = tokG.querySelector('[data-tok^="' + key + '"]'),
+    col = (F[o] && F[o].c) || "#cfc6e8",
+    x = cells[at].p[0],
+    y = cells[at].p[1],
+    r = rcRecipe(id),
+    n = G.units.filter(function (u) {
+      return !u.dead && u.at === at && u.owner === o && u.def === id;
+    }).length;
+  if (tk) {
+    x = +tk.getAttribute("data-x") || x;
+    y = +tk.getAttribute("data-y") || y;
+    var el = tk,
+      ghost = null;
+    if (n > 1 && tk.parentNode) {
+      ghost = tk.cloneNode(true);
+      ghost.removeAttribute("data-tok");
+      ghost.style.pointerEvents = "none";
+      Array.prototype.forEach.call(ghost.querySelectorAll("text.lbl"), function (t) {
+        t.remove();
+      });
+      tk.parentNode.appendChild(ghost);
+      el = ghost;
+    } else tk.classList.remove("tokpop");
+    var kf = r[0].map(function (f) {
+      var o2 = { transformOrigin: rcOrg(x, y + r[3]) };
+      for (var k in f) o2[k] = f[k];
+      return o2;
+    });
+    try {
+      el.animate(kf, { duration: r[1], delay: dl, easing: r[2], fill: "backwards" });
+    } catch (er) {}
+    if (ghost)
+      setTimeout(function () {
+        ghost.remove();
+      }, r[1] + dl + 100);
+  }
+  setTimeout(function () {
+    try {
+      var L = polLayer();
+      if (!L || !G) return;
+      var g = mfx(L, "g", { "pointer-events": "none" });
+      try {
+        var T = pfxTop();
+        if (T && g.parentNode !== T) T.appendChild(g);
+      } catch (e) {}
+      setTimeout(function () {
+        g.remove();
+      }, 2600);
+      rcGround(id, g, x, y, col);
+    } catch (e) {}
+  }, dl);
+  return true;
+}
 /* one render wrapper with its own memory: plays each new entry of G.fx.rcq once */
 var RC979 = { g: null, last: -1 };
 function rcCheck() {
@@ -286,10 +396,11 @@ function rcCheck() {
     if (e.id <= RC979.last || !cells[e.at]) return;
     if (!ctl(e.o) && fogged(e.at)) return;
     var d = 120 * n++;
+    try {
+      rcEnter(e.def, e.o, e.at, d);
+    } catch (er) {}
     setTimeout(function () {
       try {
-        if (!G || !cells[e.at]) return;
-        rcPlay(e.def, e.o, cells[e.at].p[0], cells[e.at].p[1]);
         if (typeof rcSound === "function") rcSound(e.def);
       } catch (er) {}
     }, d);
@@ -306,4 +417,4 @@ function rcCheck() {
     return r;
   };
 })();
-window.RealmRecruit = { play: rcPlay, check: rcCheck, st: RC979, RCP: RCP, elite: RCELITE };
+window.RealmRecruit = { enter: rcEnter, RCT: RCT, recipe: rcRecipe, play: rcPlay, check: rcCheck, st: RC979, RCP: RCP, elite: RCELITE };
