@@ -4236,7 +4236,7 @@ function _renderUnits() {
       });
     if (d && !u.dice) {
       t.tabIndex = 0;
-      tipOn(t, typeof ascTipDef === "function" ? ascTipDef(u, d) : d);
+      tipOn(t, typeof chTipDef === "function" ? chTipDef(u, typeof ascTipDef === "function" ? ascTipDef(u, d) : d) : d);
     }
     row.appendChild(t);
     if (!u.dice && typeof statusRow === "function") {
@@ -4406,7 +4406,7 @@ function tokClick(at, o, did) {
   }
   if (fxSt && fxPickCell(at)) return;
   if (moveOn() && o === acting) {
-    if (sel !== at) moveSel = {};
+    if (sel !== at && !(TOKMOD && TOKMOD.ctrl)) moveSel = {};
     sel = at;
     upOpen = true;
     var us = G.units.filter(function (u) {

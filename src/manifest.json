@@ -156,6 +156,7 @@
     "js/997-elite-rework.js",
     "js/998-chimera.js",
     "js/998-juggernaut-citadel.js",
+    "js/998-multi-select.js",
     "js/998-reward-hold.js",
    "js/999-boot.js"
   ]

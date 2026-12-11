@@ -51,6 +51,25 @@ function chMove(u) {
   var d = u && def(u.def);
   return d ? d.move : 0;
 }
+/* the unit popup shows what the Chimera was built with: its HP, dice and move, and the keywords it picked */
+function chTipDef(u, d) {
+  if (!u || u.def !== "chimera" || !u.cb) return d;
+  var kws = window.RealmKW ? window.RealmKW() : [],
+    o = {};
+  for (var q in d) o[q] = d[q];
+  o.hp = u.cb.hp;
+  o.move = u.cb.mv;
+  o.dmg = u.cb.dice + "d20";
+  o.kw = (d.kw || []).concat(
+    u.cb.kws.map(function (x) {
+      var t = kws.filter(function (z) {
+        return z[0].toLowerCase() === x;
+      })[0];
+      return { n: x.replace(/\b\w/g, function (c) { return c.toUpperCase(); }), d: t ? t[1] : "" };
+    }),
+  );
+  return o;
+}
 function chimeras(k) {
   return G
     ? G.units.filter(function (u) {
@@ -278,4 +297,4 @@ function chDraw(bar, u, k) {
     return r;
   };
 })();
-window.RealmChimera = { doChimera: doChimera, cost: chCost, kws: chKws, pool: CHPOOL, res: CHRES };
+window.RealmChimera = { tipDef: chTipDef, doChimera: doChimera, cost: chCost, kws: chKws, pool: CHPOOL, res: CHRES };

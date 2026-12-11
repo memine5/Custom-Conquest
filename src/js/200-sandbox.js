@@ -415,7 +415,7 @@ function startLobby() {
   for (var k3 = 1; k3 <= MAXP; k3++) if (!(L.set && L.set.nocards) && !G.off[k3]) doDeck(k3, L.cfg[k3].dk || "none");
   G.elites = !L.set || L.set.elites !== false;
   G.dtreas = !!(L.set && L.set.dtreas);
-  G.milestone = !!(L.set && L.set.milestone);
+  G.milestone = !(L.set && L.set.milestone === false);
   G.xcombat = !!(L.set && L.set.xcombat);
   if (G.elites && L.set && L.set.art > 0) {
     G.art = G.art || seatArr(0);
@@ -538,7 +538,7 @@ var GTERMS = [
   ],
   [
     "Frozen",
-    "A status that stops a unit from moving this turn. Brambles, Ember Trap, Sunken Spire and Gaze of the Deep Freeze units. It ends when the turn ends.",
+    "A status that stops a unit from moving, retreating or being reinforced into a battle. It can still fight. Brambles, Ember Trap, Sunken Spire and Gaze of the Deep Freeze units. It ends when the turn ends.",
   ],
   [
     "Alliance",

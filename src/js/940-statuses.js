@@ -33,7 +33,7 @@ function statusTip(names, anchor) {
   t.style.top = y + "px";
 }
 var STATUS = {
-  Frozen: { ic: "🧊", kind: "neg", t: "Can’t move." },
+  Frozen: { ic: "🧊", kind: "neg", t: "Can’t move, retreat or reinforce." },
   Unravelled: { ic: "\u23ea", kind: "neg", t: "Can\u2019t move again." },
   Primed: { ic: "\ud83d\udca5", kind: "neg", t: "Explodes at the start of the Combat phase." },
   Slowed: { ic: "🐌", kind: "neg", t: "−1 move." },
@@ -247,10 +247,14 @@ function hasStatus(u, n) {
   function stn(u) {
     return hasSt(u, "Stunned");
   }
+  /* Frozen units can still fight, but cannot retreat or be reinforced into a battle */
+  function stf(u) {
+    return stn(u) || hasSt(u, "Frozen");
+  }
   var m0 = movers;
   movers = function (b, o) {
     return m0.apply(this, arguments).filter(function (u) {
-      return !stn(u);
+      return !stf(u);
     });
   };
   var r0 = rollSet;
@@ -264,7 +268,7 @@ function hasStatus(u, n) {
   reinfOptions = function () {
     var mark = [];
     G.units.forEach(function (u) {
-      if (stn(u) && !hasSt(u, "Bribed")) {
+      if (stf(u) && !hasSt(u, "Bribed")) {
         mark.push(u);
         setSt(u, "Bribed", G.turn);
       }

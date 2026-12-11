@@ -56,7 +56,7 @@ function tName(e) {
   return c.x && e.x ? c.n + " (" + (def(e.x) ? def(e.x).name : e.x) + ")" : c.n;
 }
 function tEligible(c, d) {
-  if (d.elite || d.id === "fort" || d.id === "guardian") return false;
+  if (d.elite || d.id === "fort" || d.id === "guardian" || /^(abpriest|abherald|abvessel|abmanif|faceless)$/.test(d.id)) return false;
   var cas = d.lvl === 4;
   if (c.k === "mv" || c.k === "fly" || c.k === "amok") {
     if (cas || !(d.move > 0)) return false;

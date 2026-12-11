@@ -1780,7 +1780,7 @@ function drawTokens() {
       }
       gi.addEventListener("click", function (ev) {
         ev.stopPropagation();
-        TOKMOD = { shift: ev.shiftKey, right: false };
+        TOKMOD = { shift: ev.shiftKey, right: false, ctrl: ev.ctrlKey || ev.metaKey };
         TOKBZ = e.bz ? 1 : 2;
         TOKHD = e.hz ? 1 : 2;
         tokClick(+at, e.o, e.d);
@@ -3657,7 +3657,7 @@ function defaultLobby() {
     cfg: c,
     mt: "random",
     ms: "m",
-    set: { elites: true, cu1: true, cu4: true, fog: false, fogu: false, nocards: false, expand: false, w_cap: true, army: { fighter: 2 } },
+    set: { elites: true, milestone: true, cu1: true, cu4: true, fog: false, fogu: false, nocards: false, expand: false, w_cap: true, army: { fighter: 2 } },
   };
 }
 function myName() {
@@ -4266,7 +4266,7 @@ var LSET = [
     k: "milestone",
     t: "Milestone effects",
     d: "Special rules at set turns. Turns 1-10: clearing a dungeon also draws the kingdom an Event card, or a Treasure card if its Event hand is full. From turn 15: wind tunnels link all capitals and give +1 move along them, and the buy limit per castle is removed.",
-    def: false,
+    def: true,
   },
   {
     k: "autoskip",

@@ -502,3 +502,7 @@ body.spec #endvotebtn{display:none!important}
 #jbar .pkrow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px}
 #jbar .pkcard{animation:pkcard .35s cubic-bezier(.2,.9,.3,1.15) both}
 #jbar .pkrow{align-items:stretch}
+
+#ovcol{display:inline-flex;flex-direction:column;align-items:stretch;gap:3px}
+#ovcol .ovrow{display:flex;gap:8px}
+#ovcol #planrun{margin:0;font-size:11px;padding:2px 8px;line-height:1.3}
