@@ -533,6 +533,10 @@ var GTERMS = [
     "A lobby modifier. Turns 1-10: clearing a dungeon also draws an Event card, or a Treasure card if the Event hand is full. From turn 15: Wind tunnels open and the buy limit per castle is removed.",
   ],
   [
+    "World bosses",
+    "A lobby modifier that replaces dungeons. Each kingdom has a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. The kingdom that beats one gets 50g, 1 artifact and its boss power. It returns 5 turns later.",
+  ],
+  [
     "Wind tunnels",
     "Paths that link all capitals once Milestone effects reach turn 15. Every kingdom's units get +1 move while moving along them. They are not sea bridges, so units still can\u2019t stop on sea spaces.",
   ],

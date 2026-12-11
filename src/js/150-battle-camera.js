@@ -2205,6 +2205,10 @@ function rollSet(b, us) {
       i;
     if (u.el === "evo" && u.def === "archmage") n = 4;
     if (u.def === "chimera" && u.cb) n = u.cb.dice;
+    if (u.bd) {
+      n = u.bd.n;
+      f = u.bd.d;
+    }
     if (b.ss) {
       /* every Storm surge rolls one d8 per surging unit, unless a card says otherwise */
       n = 1;
@@ -4260,6 +4264,12 @@ var LSET = [
     k: "dtreas",
     t: "Dungeon treasure",
     d: "Treasure cards are no longer drawn each turn. Instead, a kingdom gains one Treasure card each time its heroes clear a whole dungeon, and clearing a dungeon no longer gives gold (artifacts still drop as normal). Works even when Event cards are disabled.",
+    def: false,
+  },
+  {
+    k: "bosses",
+    t: "World bosses",
+    d: "Dungeons are replaced. Each kingdom gets a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. Beating one pays 50g, 1 artifact and its boss power, and it returns 5 turns later.",
     def: false,
   },
   {

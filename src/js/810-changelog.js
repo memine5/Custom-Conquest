@@ -28,6 +28,7 @@ var CHANGELOG = [
       [
         "rules",
         [
+          "New lobby modifier, World bosses: dungeons are replaced by a lair for each kingdom (up to 10 spaces, fewer on small maps) with a boss that roams it and attacks units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. Beating one pays 50g, 1 artifact and its boss power, and it returns 5 turns later.",
           "New keyword Blink: the unit teleports to its move destination. The Blink card, the Waystone Treasure card and Shadow Step now give units Blink instead of teleporting them directly.",
           "Milestone effects is on by default in new lobbies.",
           "Frozen units can't move, retreat or be reinforced into a battle. They can still fight.",
