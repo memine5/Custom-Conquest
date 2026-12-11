@@ -67,7 +67,7 @@ function cargoIcon(parent, at, o, d, x, y, n, sel) {
   }
   g.addEventListener("click", function (ev) {
     ev.stopPropagation();
-    TOKMOD = { shift: ev.shiftKey, right: false };
+    TOKMOD = { shift: ev.shiftKey, right: false, ctrl: ev.ctrlKey || ev.metaKey };
     tokClick(at, o, d);
     TOKMOD = null;
   });

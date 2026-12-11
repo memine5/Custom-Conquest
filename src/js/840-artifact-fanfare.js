@@ -1,6 +1,5 @@
 /* ===== "Artifact found!" popup + fanfare for the player whose heroes get one =====
-   Watches the dungeon reward log (G.dfx); only entries for this viewer's kingdom that mention an artifact count. */
-var ARTSEEN = null;
+   Shown by module 998-reward-hold.js when the dungeon reward text plays (only for this viewer's kingdom). */
 function artFanfare() {
   uiChime("fanfare");
 }
@@ -38,26 +37,3 @@ function artPopup() {
   }, 4200);
   artFanfare();
 }
-function artCheck() {
-  if (!G || !UI || UI.screen !== "game" || G.sandbox) return;
-  var me = logViewer(),
-    top = 0,
-    hit = false;
-  (G.dfx || []).forEach(function (e) {
-    if (e.s > top) top = e.s;
-    if (ARTSEEN !== null && e.s > ARTSEEN && e.k === me && /artifact/.test(e.tx || "")) hit = true;
-  });
-  if (ARTSEEN === null || top < ARTSEEN) ARTSEEN = top;
-  else ARTSEEN = Math.max(ARTSEEN, top);
-  if (hit) artPopup();
-}
-(function () {
-  var r0 = render;
-  render = function () {
-    var r = r0.apply(this, arguments);
-    try {
-      artCheck();
-    } catch (e) {}
-    return r;
-  };
-})();

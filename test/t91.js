@@ -18,13 +18,19 @@ typeIt('7');ok(api.moveSelIds().length===7,'typing 7 selects 7 of 10: '+api.move
 typeIt('99');ok(api.moveSelIds().length===10,'typing 99 clamps to the 10 there are');
 typeIt('0');ok(api.moveSelIds().length===0,'typing 0 selects none');
 ok(/\/10/.test(inp.parentNode.textContent),'the total stays shown as /10');
-// ---- 2. artifact popup (only the finder)
-G().dfx=[{at:X,k:2,t:G().turn,s:900,tx:'+4g  ✨+1 artifact'}];api.render();
-G().dfx.push({at:X,k:2,t:G().turn,s:901,tx:'x ✨+1 artifact'});api.render();
+// ---- 2. artifact popup (only the finder, and only once the reward text plays after the fight)
+G().units.push({id:G().nid++,def:'foot',owner:1,at:X,hp:3,left:3});G().gold[1]=10;
+G().dfx=[{at:X,k:2,t:G().turn,s:900,g:4,a:1,tx:'+4g  ✨+1 artifact'}];G().dfxn=900;api.render();
+await new Promise(r=>setTimeout(r,800));
+G().gold[1]=14;G().dfx.push({at:X,k:1,t:G().turn,s:901,g:4,a:1,tx:'+4g  ✨+1 artifact'});G().dfxn=901;api.render();
+ok(/\b10g/.test(d.body.textContent)&&!/\b14g/.test(d.body.textContent.slice(0,4000)),'my gold on screen waits for the reward text (shows 10g, the game has 14)');
+ok(!d.getElementById('artpop'),'no popup yet');
+await new Promise(r=>setTimeout(r,3500));
 ok(!d.getElementById('artpop'),'an artifact found by someone else gives no popup');
-G().dfx.push({at:X,k:1,t:G().turn,s:902,tx:'+4g  ✨+1 artifact'});api.render();
-ok(!!d.getElementById('artpop')&&/Artifact found/.test(d.getElementById('artpop').textContent),'my artifact shows the popup');
+await new Promise(r=>setTimeout(r,4500));
+ok(!!d.getElementById('artpop')&&/Artifact found/.test(d.getElementById('artpop').textContent),'my artifact shows the popup when its reward text plays');
 ok(d.getElementById('artpop').parentNode.classList.contains('mapwrap'),'it sits over the map');
+ok(/\b14g/.test(d.body.textContent),'and the gold number goes up with it (14g)');
 // ---- 3. win screen
 G().win={m:{cap:1,dom:60,turn:10},hill:-1,hold:{t:[0,0,0,0,0]},over:{w:2,why:'holds every capital.',kind:'cap'}};
 api.polWin(2,'holds every capital.');

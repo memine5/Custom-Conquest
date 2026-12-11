@@ -3126,6 +3126,8 @@ function dungeons(only) {
         k: k,
         t: G.turn,
         s: (G.dfxn = (G.dfxn || 0) + 1),
+        g: gold,
+        a: art,
         tx:
           (dtr
             ? tcard && tcard !== "full" && tcard !== "empty"
@@ -3265,7 +3267,7 @@ function conquest() {
     if (d && !hasSt(u,"Blighted"))
       u.hp = hasSt(u,"Frail")
         ? 1
-        : (u.fhp ? foBaseHp(u) : Math.min(d.hp, u.mhp || d.hp)) + (u.tb || 0) + (u.xb && u.xbT === G.turn ? u.xb : 0);
+        : (u.fhp ? foBaseHp(u) : chBaseHp(u, d)) + (u.tb || 0) + (u.xb && u.xbT === G.turn ? u.xb : 0);
   });
   if (!cap) log("No land spaces changed hands.");
 }
@@ -4234,7 +4236,7 @@ function _renderUnits() {
       });
     if (d && !u.dice) {
       t.tabIndex = 0;
-      tipOn(t, typeof ascTipDef === "function" ? ascTipDef(u, d) : d);
+      tipOn(t, typeof chTipDef === "function" ? chTipDef(u, typeof ascTipDef === "function" ? ascTipDef(u, d) : d) : d);
     }
     row.appendChild(t);
     if (!u.dice && typeof statusRow === "function") {
@@ -4404,7 +4406,7 @@ function tokClick(at, o, did) {
   }
   if (fxSt && fxPickCell(at)) return;
   if (moveOn() && o === acting) {
-    if (sel !== at) moveSel = {};
+    if (sel !== at && !(TOKMOD && TOKMOD.ctrl)) moveSel = {};
     sel = at;
     upOpen = true;
     var us = G.units.filter(function (u) {

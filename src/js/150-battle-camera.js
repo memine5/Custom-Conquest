@@ -1780,7 +1780,7 @@ function drawTokens() {
       }
       gi.addEventListener("click", function (ev) {
         ev.stopPropagation();
-        TOKMOD = { shift: ev.shiftKey, right: false };
+        TOKMOD = { shift: ev.shiftKey, right: false, ctrl: ev.ctrlKey || ev.metaKey };
         TOKBZ = e.bz ? 1 : 2;
         TOKHD = e.hz ? 1 : 2;
         tokClick(+at, e.o, e.d);
@@ -2963,7 +2963,7 @@ function runAmok() {
 }
 function movers(b, o) {
   return inB(b).filter(function (u) {
-    return u.owner === o && def(u.def).move > 0;
+    return u.owner === o && chMove(u) > 0;
   });
 }
 function retreatOptions(b, o) {
@@ -2980,7 +2980,7 @@ function retreatOptions(b, o) {
       return false;
     if (!(ownC(c, o) || c.owner === 0 || allied(c.owner, o))) return false;
     return mv.every(function (u) {
-      return hasKw(def(u.def), "flying") || isSeaU(u) === c.sea;
+      return kw(u, "flying") || isSeaU(u) === c.sea;
     });
   });
 }
@@ -2992,13 +2992,13 @@ function doRetreat(b, o, dest) {
   var f1 = Math.max.apply(
       null,
       mv.map(function (u) {
-        return def(u.def).move;
+        return chMove(u);
       }),
     ),
     f2 = Math.max.apply(
       null,
       en.map(function (u) {
-        return def(u.def).move;
+        return chMove(u);
       }),
     );
   var gu = en.filter(function (u) {
@@ -3657,7 +3657,7 @@ function defaultLobby() {
     cfg: c,
     mt: "random",
     ms: "m",
-    set: { elites: true, cu1: true, cu4: true, fog: false, fogu: false, nocards: false, expand: false, w_cap: true, army: { fighter: 2 } },
+    set: { elites: true, milestone: true, cu1: true, cu4: true, fog: false, fogu: false, nocards: false, expand: false, w_cap: true, army: { fighter: 2 } },
   };
 }
 function myName() {
@@ -4266,7 +4266,7 @@ var LSET = [
     k: "milestone",
     t: "Milestone effects",
     d: "Special rules at set turns. Turns 1-10: clearing a dungeon also draws the kingdom an Event card, or a Treasure card if its Event hand is full. From turn 15: wind tunnels link all capitals and give +1 move along them, and the buy limit per castle is removed.",
-    def: false,
+    def: true,
   },
   {
     k: "autoskip",

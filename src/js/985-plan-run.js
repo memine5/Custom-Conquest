@@ -132,8 +132,21 @@ function planRunToggle() {
     b.addEventListener("click", function () {
       perform({ a: "planrun", on: !(G.planRun || {})[planSeat()] });
     });
-    var nx = document.getElementById("nextph");
-    if (nx && nx.parentNode) nx.parentNode.insertBefore(b, nx);
+    /* under the Overview and Codex buttons: they go in a row inside one column, the toggle below the row */
+    var ov = document.getElementById("ovbtn"),
+      cx = document.getElementById("cxbtn"),
+      col = document.getElementById("ovcol");
+    if (!col && cx && cx.parentNode) {
+      col = document.createElement("div");
+      col.id = "ovcol";
+      var row = document.createElement("div");
+      row.className = "ovrow";
+      cx.parentNode.insertBefore(col, ov || cx);
+      col.appendChild(row);
+      if (ov) row.appendChild(ov);
+      row.appendChild(cx);
+    }
+    if (col) col.appendChild(b);
     else document.body.appendChild(b);
   }
   var on = !!(G.planRun || {})[v];

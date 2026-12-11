@@ -144,7 +144,7 @@ function doSandbox(k, it) {
         return;
       }
       var d = def(u.def);
-      if (d) u.hp = (u.fhp ? foBaseHp(u) : Math.min(d.hp, u.mhp || d.hp)) + (u.tb || 0);
+      if (d) u.hp = (u.fhp ? foBaseHp(u) : chBaseHp(u, d)) + (u.tb || 0);
     });
     log("Every unit is healed (sandbox).");
     return "";
@@ -415,7 +415,7 @@ function startLobby() {
   for (var k3 = 1; k3 <= MAXP; k3++) if (!(L.set && L.set.nocards) && !G.off[k3]) doDeck(k3, L.cfg[k3].dk || "none");
   G.elites = !L.set || L.set.elites !== false;
   G.dtreas = !!(L.set && L.set.dtreas);
-  G.milestone = !!(L.set && L.set.milestone);
+  G.milestone = !(L.set && L.set.milestone === false);
   G.xcombat = !!(L.set && L.set.xcombat);
   if (G.elites && L.set && L.set.art > 0) {
     G.art = G.art || seatArr(0);
@@ -538,7 +538,7 @@ var GTERMS = [
   ],
   [
     "Frozen",
-    "A status that stops a unit from moving this turn. Brambles, Ember Trap, Sunken Spire and Gaze of the Deep Freeze units. It ends when the turn ends.",
+    "A status that stops a unit from moving, retreating or being reinforced into a battle. It can still fight. Brambles, Ember Trap, Sunken Spire and Gaze of the Deep Freeze units. It ends when the turn ends.",
   ],
   [
     "Alliance",
@@ -649,18 +649,22 @@ function codexDraw(B) {
       if (kl.children.length) c.appendChild(kl);
       return c;
     };
-    var grid = mk("div", null, "cxgrid");
+    var grid = mk("div", null, "cxgrid"),
+      cxBase = { chimera: "monster", juggernaut: "siege" },
+      baseOf = function (e) {
+        return e.base || cxBase[e.id] || "";
+      };
     base.forEach(function (d) {
       grid.appendChild(card(d, false));
       el.filter(function (e) {
-        return e.base === d.id;
+        return baseOf(e) === d.id;
       }).forEach(function (e) {
         grid.appendChild(card(e, true));
       });
     });
     el.filter(function (e) {
       return !base.some(function (d) {
-        return d.id === e.base;
+        return d.id === baseOf(e);
       });
     }).forEach(function (e) {
       grid.appendChild(card(e, true));

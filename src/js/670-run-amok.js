@@ -162,6 +162,20 @@ function amokMine() {
         return x.o === k && x.at === +it.at;
       })[0];
       if (!q) return "Nothing of yours is running amok.";
+      if (it.skip) {
+        /* the player chooses to stay put: nobody runs amok this time */
+        G.amokQ = G.amokQ.filter(function (x) {
+          return x !== q;
+        });
+        G.units.forEach(function (u) {
+          if (q.ids.indexOf(u.id) >= 0) {
+            u.amok = false;
+            u.amkd = G.turn;
+          }
+        });
+        log(F[k].name + "\u2019s " + (def(q.d) ? def(q.d).name : "unit") + (q.ids.length > 1 ? "s hold" : " holds") + " back instead of running amok.");
+        return "";
+      }
       if (q.opts.indexOf(+it.to) < 0) return "Pick one of the glowing spaces next to " + cells[q.at].name + ".";
       G.amokQ = G.amokQ.filter(function (x) {
         return x !== q;
@@ -246,6 +260,17 @@ function amokUI() {
       });
       row.appendChild(bt);
     });
+    var st = mk("button", "Stay put");
+    st.type = "button";
+    st.title = "Don't run amok: the " + nm + " stay where they are.";
+    st.addEventListener("click", function () {
+      var e = perform({ a: "amok", as: q.o, at: q.at, skip: 1 });
+      if (e) {
+        bmsg = e;
+        render();
+      }
+    });
+    row.appendChild(st);
     bar.appendChild(row);
     q.opts.forEach(function (w) {
       var c = cells[w];

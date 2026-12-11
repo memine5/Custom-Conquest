@@ -45,7 +45,7 @@ BC.stone = [
   ],
   [
     1,
-    "Combat",
+    "Draw",
     "Reinforced Walls",
     "Your castles, Fortifications, Walls and Shields get +2 HP this turn.",
   ],
