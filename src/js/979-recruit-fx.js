@@ -327,7 +327,8 @@ function rcWing(g, x, y, side, D, col) {
     "stroke-width": 1.4,
     opacity: 0,
   });
-  w.style.transformOrigin = x + "px " + y + "px";
+  w.style.transformBox = "fill-box";
+  w.style.transformOrigin = (side > 0 ? "0%" : "100%") + " 85%";
   var up = "rotate(" + -side * 32 + "deg)",
     dn = "rotate(" + side * 26 + "deg)";
   rcA(
@@ -377,7 +378,6 @@ var RCSC = {
     var n = T >= 1 ? 3 : 2;
     for (var i = 0; i < n; i++) {
       var r = mfx(g, "circle", { cx: x, cy: y, r: 30 - i * 7, fill: "none", stroke: i % 2 ? "#ffffff" : col, "stroke-width": 2.2, "stroke-dasharray": "6 7", opacity: 0 });
-      r.style.transformOrigin = x + "px " + y + "px";
       rcA(r, [{ opacity: 0.9, transform: "scale(1.3) rotate(0deg)" }, { opacity: 0, transform: "scale(.1) rotate(" + (200 + i * 80) + "deg)" }], { duration: D * 0.4, delay: i * 70, easing: "ease-in" });
     }
     rcFlash(g, x, y, 22, D * 0.33, "#ffffff");
@@ -529,6 +529,7 @@ function rcEnter(id, o, at, dl) {
       for (var k in f) o2[k] = f[k];
       return o2;
     });
+    el.style.transformBox = "fill-box";
     try {
       el.animate(kf, { duration: D, delay: delay, easing: r[2], fill: "backwards" });
     } catch (er) {}
@@ -539,6 +540,7 @@ function rcEnter(id, o, at, dl) {
   setTimeout(function () {
     ent.done = true;
     if (ent.ghost) ent.ghost.remove();
+    else if (ent.el) ent.el.style.transformBox = "";
   }, dl + td + D + 120);
   setTimeout(function () {
     try {
