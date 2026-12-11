@@ -18,6 +18,12 @@ const D=w.RealmDebug(),G=D.G,cells=D.cells,api=D.api,d=w.document;
 const ids=w.RealmRoster().map(u=>u.id);
 ok(ids.every(i=>typeof RC.RCP[i]==='function'),'every roster unit has a recruit picture ('+ids.filter(i=>!RC.RCP[i])+' missing)');
 ok(ids.every(i=>Array.isArray(RC.recipe(i))&&RC.recipe(i)[0].length>=3),'every roster unit has a token entrance');
+const tr=Object.fromEntries(['foot','fighter','wizard','warship','monster','siege','storm','dragon','castle','fort','hydra','maelstrom','faceless'].map(i=>[i,RC.tier(i)]));
+ok(tr.foot===0&&tr.fighter===0&&tr.wizard===0&&tr.warship===0&&tr.monster===1&&tr.siege===1&&tr.storm===1&&tr.dragon===2&&tr.castle===2&&tr.fort===2&&tr.hydra===3&&tr.maelstrom===3&&tr.faceless===3,'entrance tier follows the base cost: '+JSON.stringify(tr));
+ok(RC.type('hydra')==='dragon'&&RC.type('maelstrom')==='storm'&&RC.type('archmage')==='wizard'&&RC.type('citadel')==='castle','elites use their base unit scene');
+{const L=w.document.getElementById('pfxt')||w.document.querySelector('svg');const cnt={};ids.forEach(i=>{const g=w.document.createElementNS('http://www.w3.org/2000/svg','g');L.appendChild(g);let bad='';try{RC.scene(i,g,100,100,'#c33',1000)}catch(e){bad=e.message}cnt[i]=g.querySelectorAll('*').length;ok(!bad,'scene for '+i+' draws without errors '+bad);g.remove()});
+ok(cnt.dragon>cnt.foot&&cnt.hydra>cnt.dragon&&cnt.maelstrom>cnt.storm&&cnt.citadel>cnt.fort,'higher tiers draw more layers: '+JSON.stringify(cnt));}
+ok(!w.document.querySelector('.tokpop'),'no token pop class is used any more');
 ok(RC.recipe('hydra')===RC.RCT.dragon&&RC.recipe('raider')===RC.RCT.fighter&&RC.recipe('airship')===RC.RCT.airship,'elites reuse their base unit entrance (airship has its own)');
 const X=cells.findIndex(c=>!c.sea&&!c.dungeon);
 const sigs={};const counts={};

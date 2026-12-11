@@ -289,88 +289,270 @@ function rcRecipe(id) {
   var d = def(id);
   return RCT[RCTMAP[id] || id] || RCT[RCTMAP[d && d.base]] || RCT[d && d.base] || RCT.rise;
 }
-/* the small ground effect that stays under the token: dust, water rings, a flash or wind rings in the buyer's colour */
-function rcGround(id, g, x, y, col) {
-  var f = RCTMAP[id] || id,
-    base = (def(id) || {}).base;
-  if (f === "warship" || base === "warship") {
-    rcRing(g, x, y + 6, 30, 0, "#8fd1ff");
-    rcRing(g, x, y + 6, 40, 250, "#8fd1ff", 2);
-    rcBubbles(g, x, y, 6, 100, "#bfeaff");
-  } else if (f === "dragon") {
-    rcRing(g, x, y + 6, 34, 520, col);
-    rcDust(g, x, y, 7, 520);
-  } else if (f === "castle") {
-    rcRing(g, x, y + 6, 32, 600, col);
-    rcDust(g, x, y, 7, 600);
-  } else if (f === "wizard") {
-    rcFlash(g, x, y, 18, 0, col);
-    rcRing(g, x, y, 28, 300, col);
-  } else if (f === "storm" || f === "airship") {
-    rcRing(g, x, y, 30, 0, col);
-    rcRing(g, x, y, 42, 220, col, 2);
-  } else {
-    rcRing(g, x, y + 6, 26, 380, col);
-    rcDust(g, x, y, 4, 380);
+/* ---- Request DL: card-style entrances. Intensity follows the unit's BASE cost (roster cost, never the discounted price) and each unit
+   only gets the layers its own theme needs: tier 0 = up to 3g, tier 1 = 4 to 19g, tier 2 = 20 to 49g, tier 3 = elites (50g). ---- */
+var RCDM = [0.75, 0.9, 1.05, 1.3],
+  RCTD = { wizard: 0.35, storm: 0.3 };
+function rcTier(id) {
+  if (RCELITE[id]) return 3;
+  var d = def(id) || {},
+    c = d.cost;
+  if (!c) {
+    var m = def(RCTMAP[id] || d.base);
+    c = (m && m.cost) || 0;
   }
-  if (RCELITE[id]) {
-    rcRing(g, x, y + 2, 40, 100, "#ffd25a", 4);
-    rcFlash(g, x, y, 22, 250, "#ffe9a0");
-  }
+  return c >= 50 ? 3 : c >= 20 ? 2 : c >= 4 ? 1 : 0;
+}
+function rcType(id) {
+  var d = def(id) || {};
+  return RCTMAP[id] ? RCTMAP[id] : RCT[id] ? id : RCT[RCTMAP[d.base]] ? RCTMAP[d.base] : RCT[d.base] ? d.base : "rise";
+}
+function rcLater(g, ms, fn) {
+  setTimeout(function () {
+    try {
+      if (g.isConnected !== false) fn();
+    } catch (e) {}
+  }, ms);
+}
+function rcDim(g, D, a) {
+  var r = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#000", opacity: 0 });
+  rcA(r, [{ opacity: 0 }, { opacity: a, offset: 0.2 }, { opacity: a, offset: 0.7 }, { opacity: 0 }], { duration: D });
+}
+/* a bat-like wing that flaps while it comes down; side -1 = left, +1 = right */
+function rcWing(g, x, y, side, D, col) {
+  var w = mfx(g, "path", {
+    d: "M" + x + " " + (y - 4) + " Q" + (x + side * 19) + " " + (y - 26) + " " + (x + side * 32) + " " + (y - 8) + " Q" + (x + side * 28) + " " + (y - 12) + " " + (x + side * 25) + " " + (y - 2) + " Q" + (x + side * 18) + " " + (y - 8) + " " + (x + side * 13) + " " + (y + 4) + " Q" + (x + side * 7) + " " + (y - 2) + " " + x + " " + (y + 2) + " Z",
+    fill: "#2b2438",
+    stroke: col,
+    "stroke-width": 1.4,
+    opacity: 0,
+  });
+  w.style.transformOrigin = x + "px " + y + "px";
+  var up = "rotate(" + -side * 32 + "deg)",
+    dn = "rotate(" + side * 26 + "deg)";
+  rcA(
+    w,
+    [
+      { opacity: 0, transform: "translateY(-70px) " + up },
+      { opacity: 1, transform: "translateY(-54px) " + dn, offset: 0.12 },
+      { transform: "translateY(-40px) " + up, offset: 0.3 },
+      { transform: "translateY(-22px) " + dn, offset: 0.5 },
+      { transform: "translateY(-6px) " + up, offset: 0.7 },
+      { opacity: 1, transform: "translateY(0) " + dn, offset: 0.88 },
+      { opacity: 0, transform: "translateY(0) rotate(0deg)" },
+    ],
+    { duration: D * 0.7 },
+  );
+}
+function rcGold(id, g, x, y) {
+  if (!RCELITE[id]) return;
+  rcRing(g, x, y + 2, 40, 100, "#ffd25a", 4);
+  rcFlash(g, x, y, 22, 250, "#ffe9a0");
+}
+/* the scene around the token for each unit type; D = token duration, T = tier. Only layers that fit the unit are drawn. */
+var RCSC = {
+  foot: function (g, x, y, col, T, D) {
+    [0.15, 0.35, 0.6].forEach(function (f, i) {
+      rcDust(g, x - 26 + i * 13, y, 2, f * D);
+    });
+    rcRing(g, x, y + 6, 22, D * 0.6, col);
+    if (T >= 3) {
+      var fl = rcT(g, x, y - 8, "🚩", 16);
+      rcA(fl, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "translateY(-14px)", offset: 0.6 }, { opacity: 0, transform: "translateY(-22px)" }], { duration: 1200, delay: D * 0.7 });
+      fxSparks(g, x, y, 8, rcA, D * 0.7, 30, ["#fff3b0", "#ffd25a"]);
+    }
+  },
+  fighter: function (g, x, y, col, T, D) {
+    [0.1, 0.25, 0.4, 0.55].forEach(function (f, i) {
+      rcDust(g, x + 38 - i * 12, y, 2, f * D);
+    });
+    rcDust(g, x - 4, y, 4, D * 0.6);
+    rcRing(g, x, y + 6, 26, D * 0.6, col);
+    if (T >= 3) {
+      fxStreaks(g, x, y, 5, rcA, 0, 60, col);
+      fxSparks(g, x, y, 8, rcA, D * 0.6, 30, ["#fff3b0", "#ffd25a"]);
+    }
+  },
+  wizard: function (g, x, y, col, T, D) {
+    var n = T >= 1 ? 3 : 2;
+    for (var i = 0; i < n; i++) {
+      var r = mfx(g, "circle", { cx: x, cy: y, r: 30 - i * 7, fill: "none", stroke: i % 2 ? "#ffffff" : col, "stroke-width": 2.2, "stroke-dasharray": "6 7", opacity: 0 });
+      r.style.transformOrigin = x + "px " + y + "px";
+      rcA(r, [{ opacity: 0.9, transform: "scale(1.3) rotate(0deg)" }, { opacity: 0, transform: "scale(.1) rotate(" + (200 + i * 80) + "deg)" }], { duration: D * 0.4, delay: i * 70, easing: "ease-in" });
+    }
+    rcFlash(g, x, y, 22, D * 0.33, "#ffffff");
+    rcRing(g, x, y, 34, D * 0.35, col);
+    if (T >= 1) fxSparks(g, x, y, 10, rcA, D * 0.35, 30, ["#ffffff", col]);
+    if (T >= 3) {
+      fxRunes(g, x, y, 30, rcA, 0, col);
+      rcDim(g, D * 1.3, 0.35);
+    }
+  },
+  warship: function (g, x, y, col, T, D) {
+    fxWater(g, x, y, 28 + T * 6, rcA, 0, "#8fd1ff");
+    rcLater(g, D * 0.5, function () {
+      fxSparks(g, x, y, 8 + T * 3, rcA, 0, 28, ["#ffffff", "#bfeaff", "#8fd1ff"]);
+      rcRing(g, x, y + 6, 40, 0, "#ffffff", 2);
+    });
+    rcBubbles(g, x, y, 8, 0, "#bfeaff");
+  },
+  monster: function (g, x, y, col, T, D) {
+    rcCrack(g, x, y);
+    rcDust(g, x, y, 5, D * 0.25, "#7a6a5a");
+    fxWisps(g, x, y + 4, 3 + T * 2, rcA, D * 0.3, 14, 12, ["#2b2438", "#3c3150"]);
+    rcRing(g, x, y + 6, 32, D * 0.4, col);
+    if (T >= 3) {
+      rcFlash(g, x, y, 26, D * 0.4, "#ffffff");
+      fxSparks(g, x, y, 12, rcA, D * 0.4, 34, [col, "#ffffff"]);
+      rcDim(g, D * 1.2, 0.35);
+    }
+  },
+  siege: function (g, x, y, col, T, D) {
+    [0.1, 0.3, 0.5].forEach(function (f, i) {
+      rcDust(g, x - 30 + i * 14, y, 3, f * D);
+    });
+    fxShards(g, x, y + 6, 5 + T * 3, rcA, D * 0.65, 22);
+    rcCrack(g, x, y);
+    rcRing(g, x, y + 6, 30, D * 0.65, col);
+    if (T >= 3) {
+      rcFlash(g, x, y, 26, D * 0.65, "#fff3b0");
+      rcDim(g, D * 1.2, 0.35);
+    }
+  },
+  storm: function (g, x, y, col, T, D) {
+    rcCloud(g, x, y - 30);
+    var hits = T >= 3 ? [0, 120, 260] : [0],
+      td = D * 0.3;
+    hits.forEach(function (h, i) {
+      rcLater(g, td - 100 + h, function () {
+        lightning(g, x + (i ? (i % 2 ? 14 : -14) : 0), y);
+      });
+    });
+    rcFlash(g, x, y, 24, td, "#ffffff");
+    rcRing(g, x, y, 34, td, col);
+    if (T >= 1) fxSparks(g, x, y, 10, rcA, td, 30, ["#ffffff", "#aee3ff", col]);
+    if (T >= 3) {
+      rcRing(g, x, y, 48, td + 120, "#aee3ff", 2);
+      rcDim(g, D * 1.3, 0.4);
+    }
+  },
+  dragon: function (g, x, y, col, T, D) {
+    rcWing(g, x, y, -1, D, col);
+    rcWing(g, x, y, 1, D, col);
+    var land = D * 0.55;
+    rcRing(g, x, y + 6, 36, land, col);
+    rcDust(g, x, y, 6, land);
+    if (T >= 2) {
+      fxStreaks(g, x, y - 20, 5, rcA, 0, 50, "#cfc6e8");
+      fxSparks(g, x, y + 6, 8, rcA, land, 30, ["#cdbf9a", "#ffffff"]);
+    }
+    if (T >= 3) {
+      rcDim(g, D * 1.2, 0.35);
+      rcFlash(g, x, y, 26, land, "#ffffff");
+      fxEmbers(g, x, y + 6, 8, rcA, land, 16, 28);
+    }
+  },
+  castle: function (g, x, y, col, T, D) {
+    rcBlocks(g, x, y, T >= 3 ? 9 : 6, col);
+    rcDust(g, x, y, 5, D * 0.55);
+    rcRing(g, x, y + 6, 34, D * 0.6, col);
+    if (T >= 3) {
+      fxShards(g, x, y + 6, 8, rcA, D * 0.6, 26);
+      rcFlash(g, x, y, 26, D * 0.6, "#ffffff");
+      rcDim(g, D * 1.2, 0.3);
+    }
+  },
+  airship: function (g, x, y, col, T, D) {
+    fxWisps(g, x, y - 10, 8, rcA, 0, 24, 14, ["#e8eef8", "#c8d4e8", "#a8b8d0"]);
+    rcRing(g, x, y, 30, D * 0.6, col);
+    rcRing(g, x, y, 44, D * 0.7, col, 2);
+    rcDim(g, D * 1.2, 0.25);
+  },
+  rise: function (g, x, y, col, T, D) {
+    rcRing(g, x, y + 6, 28, 0, "#6a5a8a");
+    fxWisps(g, x, y + 4, 3 + T * 2, rcA, 0, 14, 12, ["#2b2438", "#3c3150"]);
+    fxEyes(g, x, y - 4, 2 + T * 2, rcA, D * 0.3, "#ffe08a");
+    if (T >= 3) rcDim(g, D * 1.2, 0.4);
+  },
+};
+function rcScene(id, g, x, y, col, D) {
+  var T = rcTier(id),
+    f = RCSC[rcType(id)] || RCSC.rise;
+  f(g, x, y, col, T, D);
+  rcGold(id, g, x, y);
+}
+/* entrances still running, so a re-render that replaces the token can carry on with the rest of the entrance */
+var RCACT = [];
+function rcResume() {
+  var now = Date.now();
+  RCACT = RCACT.filter(function (e) {
+    return !e.done;
+  });
+  RCACT.forEach(function (e) {
+    if (e.el && !e.el.isConnected) e.play(e.t0 - now);
+  });
 }
 /* play one entrance on the real token (a ghost copy when the unit joins a stack that is already on the map) */
 function rcEnter(id, o, at, dl) {
   if (!G || !tokG || !cells[at] || reduceMo()) return false;
   var key = at + "|" + o + "|" + id,
-    tk = tokG.querySelector('[data-tok^="' + key + '"]'),
     col = (F[o] && F[o].c) || "#cfc6e8",
+    T = rcTier(id),
+    r = rcRecipe(id),
+    D = r[1] * RCDM[T],
+    td = (RCTD[rcType(id)] || 0) * D,
     x = cells[at].p[0],
     y = cells[at].p[1],
-    r = rcRecipe(id),
-    n = G.units.filter(function (u) {
-      return !u.dead && u.at === at && u.owner === o && u.def === id;
-    }).length;
-  if (tk) {
+    ent = { el: null, ghost: null, done: false, t0: Date.now() + dl + td };
+  ent.play = function (delay) {
+    var tk = tokG.querySelector('[data-tok^="' + key + '"]');
+    if (!tk) return;
     x = +tk.getAttribute("data-x") || x;
     y = +tk.getAttribute("data-y") || y;
-    var el = tk,
-      ghost = null;
+    var n = G.units.filter(function (u) {
+        return !u.dead && u.at === at && u.owner === o && u.def === id;
+      }).length,
+      el = tk;
     if (n > 1 && tk.parentNode) {
-      ghost = tk.cloneNode(true);
-      ghost.removeAttribute("data-tok");
-      ghost.style.pointerEvents = "none";
-      Array.prototype.forEach.call(ghost.querySelectorAll("text.lbl"), function (t) {
+      var gh = tk.cloneNode(true);
+      gh.removeAttribute("data-tok");
+      gh.style.pointerEvents = "none";
+      Array.prototype.forEach.call(gh.querySelectorAll("text.lbl"), function (t) {
         t.remove();
       });
-      tk.parentNode.appendChild(ghost);
-      el = ghost;
-    } else tk.classList.remove("tokpop");
+      tk.parentNode.appendChild(gh);
+      ent.ghost = gh;
+      el = gh;
+    }
     var kf = r[0].map(function (f) {
-      var o2 = { transformOrigin: rcOrg(x, y + r[3]) };
+      var o2 = { transformBox: "fill-box", transformOrigin: "50% calc(50% + " + r[3] + "px)" };
       for (var k in f) o2[k] = f[k];
       return o2;
     });
     try {
-      el.animate(kf, { duration: r[1], delay: dl, easing: r[2], fill: "backwards" });
+      el.animate(kf, { duration: D, delay: delay, easing: r[2], fill: "backwards" });
     } catch (er) {}
-    if (ghost)
-      setTimeout(function () {
-        ghost.remove();
-      }, r[1] + dl + 100);
-  }
+    ent.el = el;
+  };
+  ent.play(dl + td);
+  RCACT.push(ent);
+  setTimeout(function () {
+    ent.done = true;
+    if (ent.ghost) ent.ghost.remove();
+  }, dl + td + D + 120);
   setTimeout(function () {
     try {
       var L = polLayer();
       if (!L || !G) return;
       var g = mfx(L, "g", { "pointer-events": "none" });
       try {
-        var T = pfxTop();
-        if (T && g.parentNode !== T) T.appendChild(g);
+        var Tp = pfxTop();
+        if (Tp && g.parentNode !== Tp) Tp.appendChild(g);
       } catch (e) {}
       setTimeout(function () {
         g.remove();
-      }, 2600);
-      rcGround(id, g, x, y, col);
+      }, 3200);
+      rcScene(id, g, x, y, col, D);
     } catch (e) {}
   }, dl);
   return true;
@@ -413,8 +595,9 @@ function rcCheck() {
     var r = r0.apply(this, arguments);
     try {
       rcCheck();
+      rcResume();
     } catch (e) {}
     return r;
   };
 })();
-window.RealmRecruit = { enter: rcEnter, RCT: RCT, recipe: rcRecipe, play: rcPlay, check: rcCheck, st: RC979, RCP: RCP, elite: RCELITE };
+window.RealmRecruit = { tier: rcTier, type: rcType, scene: rcScene, SC: RCSC, enter: rcEnter, RCT: RCT, recipe: rcRecipe, play: rcPlay, check: rcCheck, st: RC979, RCP: RCP, elite: RCELITE };

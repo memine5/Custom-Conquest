@@ -409,8 +409,6 @@ body.spec #endvotebtn{display:none!important}
   button:not(:disabled){transition:filter .12s,box-shadow .12s}
   button:not(:disabled):hover{filter:brightness(1.12)}
   button:not(:disabled):active{filter:brightness(.92)}
-  .tokpop{animation:tokPop .5s cubic-bezier(.2,1.4,.4,1);transform-box:fill-box;transform-origin:50% 50%}
-  @keyframes tokPop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}
   #phases .ph .phsub{animation:uiIn .25s ease-out}
 }
 @media (prefers-reduced-motion:reduce){#phases .ph .phsub{animation:none}}

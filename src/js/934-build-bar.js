@@ -126,10 +126,31 @@ function bldPick(t) {
   }
   render();
 }
+/* the Castle button without a chosen space: click a space to place it */
+var CASPK = false;
+function caspkOk() {
+  return !!(G && CASPK && (PH[G.ph] === "Recruit" || PH[G.ph] === "Setup"));
+}
 /* clicking a glowing space builds there */
 (function () {
   var s0 = select;
   select = function (n) {
+    if (CASPK) {
+      if (!caspkOk()) CASPK = false;
+      else {
+        var cd = def("castle"),
+          ce = placeCheck(cd, acting, n).err;
+        if (ce) {
+          bmsg = ce;
+          render();
+          return;
+        }
+        CASPK = false;
+        sel = n;
+        buy("castle");
+        return;
+      }
+    }
     if (!BLD.t || !G || !bldOn(acting)) return s0.apply(this, arguments);
     if (Date.now() - NOCLICK < 400) return;
     var t = BLD.t,
@@ -143,8 +164,19 @@ function bldPick(t) {
   var r0 = render;
   render = function () {
     if (BLD.t && !(G && bldOn(acting))) bldOff();
+    if (CASPK && !caspkOk()) CASPK = false;
     var r = r0.apply(this, arguments);
     try {
+      if (CASPK && !fxSt)
+        fxHl(
+          cells
+            .map(function (c, n) {
+              return n;
+            })
+            .filter(function (n) {
+              return !placeCheck(def("castle"), acting, n).err;
+            }),
+        );
       if (BLD.t === "wall") bldHoverInit();
       if (BLD.t && !fxSt)
         fxHl(
@@ -156,6 +188,10 @@ function bldPick(t) {
     return r;
   };
   document.addEventListener("keydown", function (e) {
+    if (CASPK && e.key === "Escape") {
+      CASPK = false;
+      render();
+    }
     if (BLD.t && e.key === "Escape") {
       bldOff();
       render();
@@ -259,13 +295,16 @@ SEALIDS.lasting.push("stone-master-builder");
             render();
             return;
           }
-          buy(cd.id);
+          if (sel >= 0 && !placeCheck(cd, k, sel).err) return buy(cd.id);
+          CASPK = !CASPK;
+          bmsg = "";
+          render();
         });
         tipOn(cb, cd);
         row.appendChild(cb);
       }
       BLDKEYS.forEach(function (t) {
-        if (t !== "fort" && !bldStone(k)) return;
+        if (!bldStone(k)) return;
         var T = BLDT[t],
           b = mk("button", T.i + " " + T.n + " · " + (cost ? cost + "g" : "free")),
           why = !has ? "Play Master Builder to build." : !rec ? "You can build only in the Recruit phase." : G.gold[k] < cost ? F[k].name + " can’t afford a " + T.n + "." : "";
@@ -288,6 +327,11 @@ SEALIDS.lasting.push("stone-master-builder");
       ttl.id = "buildrow-t";
       buy.parentNode.insertBefore(ttl, buy.nextSibling);
       ttl.parentNode.insertBefore(row, ttl.nextSibling);
+      if (CASPK) {
+        var ch = mk("p", "Click a land space you own to place the Castle. Esc cancels.", "hint");
+        ch.id = "buildrow-h";
+        row.parentNode.insertBefore(ch, row.nextSibling);
+      }
       if (BLD.t) {
         var hd = mk("p", "Click a glowing space to build a " + BLDT[BLD.t].n + (cost ? " for " + cost + "g" : " for free") + ". Esc cancels.", "hint");
         hd.id = "buildrow-h";
@@ -304,6 +348,12 @@ SEALIDS.lasting.push("stone-master-builder");
   };
 })();
 window.RealmBuild = {
+  caspk: function () {
+    return CASPK;
+  },
+  select: function (n) {
+    select(n);
+  },
   opts: bldOpts,
   build: doBuild,
   cost: bldCost,
