@@ -2423,7 +2423,7 @@ function reachCore(idm) {
     !aboard &&
     !seaN &&
     sl.every(function (u) {
-      return (u.def === "wizard" && tHas(acting, "wiztp")) || blinkOn(acting) || !!u.stp;
+      return kw(u, "blink");
     })
   ) {
     dist = {};
@@ -2734,9 +2734,6 @@ function hiddenReason(idm, seat) {
     return "watched";
   return "";
 }
-function blinkOn(k) {
-  return !!(G && G.fx && G.fx.bk && G.fx.bk[k] === G.turn);
-}
 function doMove(idm, n, seat, via) {
   HIDPOP = "";
   if (!moveOn()) return "Units move during the Move phase.";
@@ -2823,14 +2820,9 @@ function doMove(idm, n, seat, via) {
   }
   var tpm =
     sl.length &&
-    ((sl.every(function (u) {
-      return u.def === "wizard";
-    }) &&
-      !!tHas(seat, "wiztp")) ||
-      blinkOn(seat) ||
-      sl.every(function (u) {
-        return !!u.stp;
-      }));
+    sl.every(function (u) {
+      return kw(u, "blink");
+    });
   G.mvseq = (G.mvseq || 0) + 1;
   var route = [from].concat(path.slice().reverse()).concat([n]),
     mvr = { s: G.mvseq, r: tpm ? [from, n] : route, tp: tpm ? 1 : 0 };

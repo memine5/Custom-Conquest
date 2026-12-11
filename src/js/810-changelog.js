@@ -28,6 +28,7 @@ var CHANGELOG = [
       [
         "rules",
         [
+          "New keyword Blink: the unit teleports to its move destination. The Blink card, the Waystone Treasure card and Shadow Step now give units Blink instead of teleporting them directly.",
           "Milestone effects is on by default in new lobbies.",
           "Frozen units can't move, retreat or be reinforced into a battle. They can still fight.",
         ],

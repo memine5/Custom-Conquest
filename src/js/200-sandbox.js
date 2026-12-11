@@ -3835,7 +3835,7 @@ var BDEFS = [
     ],
     momentum: [
       [2, "Move", "Sprint", "All allied units gain +1 to their move score"],
-      [1, "Move", "Blink", "All your units teleport to their move destination this turn"],
+      [1, "Move", "Blink", "All your units gain Blink this turn"],
       [
         1,
         "Any",

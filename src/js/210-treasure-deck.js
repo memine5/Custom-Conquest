@@ -13,7 +13,7 @@ var TDEF = [
   { k: "fcrit", n: "Duelist’s Crest", t: "Fighters deal 2 hits on a roll of 10+." },
   { k: "fhide", n: "Shadowmantle", t: "Fighters are hidden while not next to enemy units." },
   { k: "wizadj", n: "Deathcurse Staff", t: "When a Wizard dies in battle, it rolls one last attack." },
-  { k: "wiztp", n: "Waystone", t: "Wizards teleport to their move destination." },
+  { k: "wiztp", n: "Waystone", t: "Wizards have Blink." },
   { k: "wcap", n: "Deep Hold", t: "Warships can hold 10 units." },
   { k: "whp", n: "Ironclad Plating", t: "Warships get +1 HP." },
   { k: "msteal", n: "Plunderer’s Brand", t: "Monsters steal 1g from the space’s owner when they run amok." },

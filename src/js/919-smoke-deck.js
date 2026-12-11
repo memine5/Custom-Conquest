@@ -31,7 +31,7 @@ BC.smoke = [
     "Choking Smoke",
     "Cover your capital in smoke. Enemy units in any of your smoke get -1 to attack rolls. This does not affect d6 rolls.",
   ],
-  [1, "Any", "Shadow Step", "Pick up to 5 units in a space. Their next move teleports and they are hidden until they move."],
+  [1, "Any", "Shadow Step", "Pick up to 5 units in a space. Their next move gains Blink and they are hidden until they move."],
   [1, "Recruit", "Smoke Bomb", "Cover 1 space in smoke. It spreads to adjacent spaces after 1 turn."],
   [
     1,
@@ -149,7 +149,7 @@ BC.smoke.forEach(function (r) {
 Object.assign(CARDSHORT, {
   "smoke-backstab": "Your next attack from behind an enemy group (between it and its capital) gives your attackers Rampage.",
   "smoke-choking-smoke": "Cover your capital in smoke. Enemies in any of your smoke get -1 to attack rolls, but not d6 rolls.",
-  "smoke-shadow-step": "Up to 5 units in a space: their next move teleports and they stay hidden until they move.",
+  "smoke-shadow-step": "Up to 5 units in a space: their next move gains Blink and they stay hidden until they move.",
   "smoke-watching-eyes": "Place a hidden Trap. When triggered, those enemy units cannot move towards your units this turn.",
   "smoke-assassinate": "Your units that declare a battle while hidden hit for 2 HP and have Arcane sight in round 1.",
   "smoke-shadow-leap": "Up to 5 units in your smoke teleport to another of your smoke spaces.",
@@ -409,6 +409,7 @@ function smkBsHit(from, n, seat) {
         sl.forEach(function (u) {
           if (u.stp) {
             delete u.stp;
+            clrSt(u, "Granted: Blink");
             u.hid = false;
             delete u.hidx;
           }
@@ -587,10 +588,11 @@ FX["smoke-shadow-step"] = function (k, p) {
   if (!g.length) return "Choose at least one unit.";
   g.forEach(function (u) {
     u.stp = 1;
+    setSt(u, "Granted: Blink", 0);
     u.hid = true;
     u.hidx = 1;
   });
-  log(F[k].name + "’s " + g.length + " unit" + (g.length === 1 ? "" : "s") + " at " + cells[at].name + " slip into shadow: their next move teleports.");
+  log(F[k].name + "’s " + g.length + " unit" + (g.length === 1 ? "" : "s") + " at " + cells[at].name + " slip into shadow: their next move gains Blink.");
   return "";
 };
 FXSPEC["smoke-shadow-step"] = ["gat", "smix"];

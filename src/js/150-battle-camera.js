@@ -1907,7 +1907,7 @@ var CTX = null,
 });
 var SILKEEP = { flying: 1, seaborne: 1, transportation: 1 };
 function kw(u, k) {
-  var h = (hasKw(def(u.def), k) || u.gk === k || tGrant(u, k)) && !(hasSt(u,"Silenced") && !SILKEEP[k]);
+  var h = (hasKw(def(u.def), k) || u.gk === k || tGrant(u, k) || (k === "blink" && (hasSt(u, "Granted: Blink") || (u.def === "wizard" && tHas(u.owner, "wiztp"))))) && !(hasSt(u,"Silenced") && !SILKEEP[k]);
   if (h && k === "rampage" && u.def === "monster" && tHas(u.owner, "norampage")) h = false;
   if (h && k === "flying" && u.def === "dragon" && tHas(u.owner, "noflyd")) h = false;
   if (!h || !CTX || EXEMPT[k]) return h;
