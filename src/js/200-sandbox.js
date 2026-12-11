@@ -649,18 +649,22 @@ function codexDraw(B) {
       if (kl.children.length) c.appendChild(kl);
       return c;
     };
-    var grid = mk("div", null, "cxgrid");
+    var grid = mk("div", null, "cxgrid"),
+      cxBase = { chimera: "monster", juggernaut: "siege" },
+      baseOf = function (e) {
+        return e.base || cxBase[e.id] || "";
+      };
     base.forEach(function (d) {
       grid.appendChild(card(d, false));
       el.filter(function (e) {
-        return e.base === d.id;
+        return baseOf(e) === d.id;
       }).forEach(function (e) {
         grid.appendChild(card(e, true));
       });
     });
     el.filter(function (e) {
       return !base.some(function (d) {
-        return d.id === e.base;
+        return d.id === baseOf(e);
       });
     }).forEach(function (e) {
       grid.appendChild(card(e, true));

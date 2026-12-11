@@ -16,7 +16,7 @@ var CHANGELOG = [
     v: 9,
     cur: true,
     title: "Everything since the last merge",
-    areas: [],
+    areas: [["misc", ["In the Codex Units tab every elite is shown right after its base unit, including the Chimera (Monster) and the Juggernaut (Siege engine)."]]],
   },
   {
     v: 8,
