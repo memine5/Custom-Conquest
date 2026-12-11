@@ -537,6 +537,10 @@ var GTERMS = [
     "A lobby modifier that replaces dungeons. Each kingdom has a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. The kingdom that beats one gets 50g, 1 artifact and its boss power. It returns 5 turns later.",
   ],
   [
+    "Boss keywords",
+    "World bosses. Each boss has normal keywords and one unique keyword, listed in its hover text. Trample: moves every phase. Siphon: heals 1 HP for each hit it deals. Tribute: takes 1g from the owner of any unit that dies in its lair. Salvage: +1 die for each unit it destroys, up to 3. Scorch: ignites adjacent spaces and ones it moves through for 3 turns. Rot: enemy dice are one tier lower in its lair. Vanishing: its lair is covered in smoke and it attacks in reverse target priority. Unwritten fate: once per combat round one enemy stack rerolls its hits. Starfall: casts Meteor shower on two random lair spaces at the start of Combat. Maddening Melody: enemy units entering its lair have a 20% chance to become neutral for the turn.",
+  ],
+  [
     "Wind tunnels",
     "Paths that link all capitals once Milestone effects reach turn 15. Every kingdom's units get +1 move while moving along them. They are not sea bridges, so units still can\u2019t stop on sea spaces.",
   ],

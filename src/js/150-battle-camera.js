@@ -2206,7 +2206,8 @@ function rollSet(b, us) {
     if (u.el === "evo" && u.def === "archmage") n = 4;
     if (u.def === "chimera" && u.cb) n = u.cb.dice;
     if (u.bd) {
-      n = u.bd.n;
+      n = u.bd.n + (u.sv || 0);
+      u.sv = 0;
       f = u.bd.d;
     }
     if (b.ss) {
@@ -2313,7 +2314,7 @@ function okT(b, src, only, l1, v) {
         return lvlB(u, b);
       }),
     ),
-    mx = kw(src, "eldritch blast") ? 99 : mn + (karc(src, b) ? 1 : 0),
+    mx = kw(src, "eldritch blast") || (typeof bkw === "function" && bkw(src, "vanishing")) ? 99 : mn + (karc(src, b) ? 1 : 0),
     cap = !l1 && kw(src, "capsize"),
     ok = en.filter(function (u) {
       /* Capsize can always target Transporters, whatever their level */

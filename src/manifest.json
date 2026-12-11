@@ -158,6 +158,7 @@
     "js/998-juggernaut-citadel.js",
     "js/998-multi-select.js",
     "js/998-world-bosses.js",
+    "js/998-boss-keywords.js",
     "js/998-reward-hold.js",
    "js/999-boot.js"
   ]

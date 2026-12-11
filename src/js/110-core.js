@@ -1834,7 +1834,7 @@ function render() {
           .join(", ") +
         (cn[0] ? (cn[1] + cn[2] + cn[3] + cn[4] ? ", " : "") + "unclaimed " + cn[0] : "") +
         ".";
-    } else rt = s.dungeon ? " " + dungeonText(sel) : "";
+    } else rt = s.dungeon ? " " + dungeonText(sel) : typeof bossLairText === "function" ? bossLairText(sel) : "";
     document.getElementById("zinfo").textContent =
       "Owner: " +
       F[s.owner].name +
@@ -4228,7 +4228,7 @@ function _renderUnits() {
       });
     if (d && !u.dice) {
       t.tabIndex = 0;
-      tipOn(t, typeof chTipDef === "function" ? chTipDef(u, typeof ascTipDef === "function" ? ascTipDef(u, d) : d) : d);
+      tipOn(t, typeof bossTipDef === "function" ? bossTipDef(u, typeof chTipDef === "function" ? chTipDef(u, typeof ascTipDef === "function" ? ascTipDef(u, d) : d) : d) : d);
     }
     row.appendChild(t);
     if (!u.dice && typeof statusRow === "function") {
