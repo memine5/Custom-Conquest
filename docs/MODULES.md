@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 578 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 579 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 209 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -132,7 +132,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `940-statuses.js` | 281 | statuses: negative and positive keywords derived from the flags units already carry | unitBadges, unitFxList, statusRow, badgeEls, canStep, movers, rollSet, reinfOptions |
 | `941-choice-bar.js` | 149 | Choice bar: a played card can ask its player to pick one of a few tiles (Trawl, Scavenge) | applyIntent, snapshot, pickBar |
 | `942-fx-tier.js` | 206 | Effect tiers: how big a card's map effect is (Small / Medium / Big) | mapFx, mfsTrap, drawTrapIcons |
-| `943-ui-motion.js` | 46 | Small interface motion: the step tag in the phase bar, popping new tokens (request BO) | render |
+| `943-ui-motion.js` | 43 | Small interface motion: the step tag in the phase bar, popping new tokens (request BO) | render |
 | `944-spark-polish.js` | 207 | Spark effects, reworked per size (request BP): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
 | `945-sound-kit.js` | 237 | Sound kit (request BQ): effect sounds made in code with WebAudio, no files |  |
 | `946-spark-sound.js` | 217 | Spark sounds (request BQ): one recipe per card, read the size t (1 Small, 2 Medium, 3 Big) and n (spaces) |  |
@@ -188,6 +188,6 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `995-map-styles.js` | 564 |  | renderLobby |
 | `996-lobby-lockin.js` | 152 | One Lock in button in the lobby (Request CZ): replaces Start game; all locked | renderLobby |
 | `997-elite-rework.js` | 272 | Elite rework, stage 1 (Request DA): elites are bought for 50g + 1 artifact (one on the board per player). General, Raider, Archmage, Airship, Maelstrom and Hydra are available; all nine elites are available. | doBuy, expireSummons, shownTo, kw, commit, render, computeReach, doMove, nextPhase, renderBuy |
-| `998-chimera.js` | 254 | The Chimera (Request DA stage 2): an elite built with points. | applyIntent, doBuy, mvOf, kw, settle, render |
+| `998-chimera.js` | 270 | The Chimera (Request DA stage 2): an elite built with points. | applyIntent, doBuy, mvOf, kw, settle, drawPhase, render |
 | `998-juggernaut-citadel.js` | 478 | Elite stage 3 (Request DA): the Juggernaut and the Citadel. | applyIntent, mvOf, kw, startBattles, expireSummons, income, doBuy, render, tokDown, drawTrapIcons, phaseIdle |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

@@ -23,7 +23,8 @@ ok(S().kw(v,'flying')===true&&S().kw(v,'first strike')===false,'kw: granted keyw
 ok(w.RealmDebug().G.units.find(x=>x.id===u.id).cb.mv===2,'move stored');
 // dice in a fight
 // rebuild after a win
-v.cbn='respec';
+delete v.cbn;v.cbw=1;G().sandbox=false;G().ph=6;D.perform({a:'next'});
+ok(v.cbn==='respec'&&!v.cbw,'after a win the rebuild opens in the next Draw phase (ph '+G().ph+')');
 e=D.applyIntent(1,{a:'chimera',uid:u.id,hp:1,dice:1,mv:1,kws:[]});ok(/up to 5/.test(e),'moving more than 5 points refused: '+e);
 e=D.applyIntent(1,{a:'chimera',uid:u.id,hp:3,dice:2,mv:3,kws:['first strike']});ok(e==='','rebuild moves 4 points: '+e);
 ok(v.cb.mv===3&&S().kw(v,'flying')===false&&S().kw(v,'first strike')===true,'rebuilt');

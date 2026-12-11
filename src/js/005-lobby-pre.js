@@ -248,7 +248,7 @@
       1,
       [
         "D1",
-        ["The Chimera", "Starts as 1d20, 1 move and 1 HP. When recruited, build it with 20 points: +1 HP costs 1, +1 die costs 3, +1 move costs 2 and each keyword costs 2 (3 for Flying, First strike or Powerful attack). Most it can have: 10 HP, 5 dice and 4 move. After it wins a battle, move up to 5 points to other stats."],
+        ["The Chimera", "Starts as 1d20, 1 move and 1 HP. When recruited, build it with 20 points: +1 HP costs 1, +1 die costs 3, +1 move costs 2 and each keyword costs 2 (3 for Flying, First strike or Powerful attack). Most it can have: 10 HP, 5 dice and 4 move. After it wins a battle, move up to 5 points to other stats in the next Draw phase."],
       ],
     ],
     [

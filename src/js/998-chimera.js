@@ -126,12 +126,28 @@ function doChimera(k, it) {
       if (win)
         chimeras(win).forEach(function (u) {
           if (u.at === b.at && u.cb && !u.cbn) {
-            u.cbn = "respec";
-            log(F[win].name + "’s Chimera can move up to " + CHRES + " points.");
+            u.cbw = 1;
+            log(F[win].name + "’s Chimera can move up to " + CHRES + " points in the next Draw phase.");
           }
         });
     }
     return r;
+  };
+})();
+/* the rebuild after a win opens when the next Draw phase starts */
+(function () {
+  var dp = drawPhase;
+  drawPhase = function () {
+    try {
+      if (G)
+        chimeras().forEach(function (u) {
+          if (u.cbw && u.cb && !u.cbn) {
+            u.cbn = "respec";
+            delete u.cbw;
+          }
+        });
+    } catch (e) {}
+    return dp.apply(this, arguments);
   };
 })();
 /* the build panel */
