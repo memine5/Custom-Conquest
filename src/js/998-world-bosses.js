@@ -28,7 +28,7 @@ BOSSPOOL.forEach(function (b, i) {
     cost: 0,
     move: b.mv,
     dmg: b.n + "d" + b.d,
-    elite: false,
+    elite: true,
     icon: b.icon,
     kw: [],
     bi: i,
@@ -79,7 +79,12 @@ function bossHops(from, ok, sea) {
     });
   return dist;
 }
-function bossLairsAt(ks, SZ) {
+function bossSeaOf(b) {
+  return (BOSSKWS[b.dk] ? BOSSKWS[b.dk][0] : []).some(function (x) {
+    return /^(amphibious|flying)$/i.test(x);
+  });
+}
+function bossLairsAt(ks, SZ, seaK) {
   var taken = {},
     out = [];
   ks.forEach(function (k) {
@@ -109,33 +114,56 @@ function bossLairsAt(ks, SZ) {
         return Math.abs(dist[a] - tgt) - Math.abs(dist[b] - tgt) || a - b;
       }),
       best = null;
+    var ns = seaK && seaK[k] ? Math.floor(SZ / 4) : 0,
+      LT = SZ - 2 * ns;
     for (var si = 0; si < seeds.length; si++) {
       var blob = [seeds[si]],
         seen = {};
       seen[seeds[si]] = 1;
-      for (var bi = 0; bi < blob.length && blob.length < SZ; bi++)
+      for (var bi = 0; bi < blob.length && blob.length < LT; bi++)
         cells[blob[bi]].nb.forEach(function (w) {
-          if (blob.length >= SZ || seen[w] || !free(w)) return;
+          if (blob.length >= LT || seen[w] || !free(w)) return;
           seen[w] = 1;
           blob.push(w);
         });
-      if (blob.length === SZ) {
+      if (blob.length === LT) {
         best = blob;
         break;
       }
       if (!best || blob.length > best.length) best = blob;
     }
     if (!best) return;
+    var nland = best.length,
+      seaC = [];
+    if (ns) {
+      /* sea spaces touching the lair count as two spaces each; too few free sea spaces means more land */
+      for (var qi = 0; qi < best.length + seaC.length && seaC.length < ns; qi++) {
+        var qn = qi < best.length ? best[qi] : seaC[qi - best.length];
+        cells[qn].nb.forEach(function (w) {
+          if (seaC.length >= ns || !cells[w].sea || cells[w].owner || taken[w] || best.indexOf(w) >= 0 || seaC.indexOf(w) >= 0) return;
+          seaC.push(w);
+        });
+      }
+      var more = SZ - nland - 2 * seaC.length;
+      for (var bj = 0; bj < best.length && more > 0; bj++)
+        cells[best[bj]].nb.forEach(function (w) {
+          if (more <= 0 || best.indexOf(w) >= 0 || !free(w)) return;
+          best.push(w);
+          more--;
+        });
+    }
+    var landN = best.slice();
+    best = best.concat(seaC);
     best.forEach(function (n) {
       taken[n] = 1;
     });
     var inb = function (w) {
         return best.indexOf(w) >= 0;
       },
-      mid = best[0],
+      mid = landN[0],
       mr = 1e9;
-    best.forEach(function (n) {
-      var d = bossHops(n, inb),
+    landN.forEach(function (n) {
+      var d = bossHops(n, inb, seaC.length > 0),
         m = 0;
       best.forEach(function (x) {
         m = Math.max(m, d[x] === undefined ? 99 : d[x]);
@@ -145,21 +173,21 @@ function bossLairsAt(ks, SZ) {
         mid = n;
       }
     });
-    out.push({ k: k, cells: best.slice(), mid: mid, bi: -1, boss: 0, resp: 0 });
+    out.push({ k: k, cells: best.slice(), mid: mid, bi: -1, boss: 0, resp: 0, wt: landN.length + 2 * seaC.length, sea: seaC.length > 0 });
   });
   return out;
 }
-function bossLairs(ks) {
+function bossLairs(ks, seaK) {
   var nn = cells.filter(function (c) {
       return !c.sea && !c.cap && !c.owner;
     }).length,
     out = [];
   for (var sz = Math.max(4, Math.min(10, Math.floor((0.75 * nn) / Math.max(1, ks.length)))); sz >= 3; sz--) {
-    out = bossLairsAt(ks, sz);
+    out = bossLairsAt(ks, sz, seaK);
     if (
       out.length === ks.length &&
       out.every(function (L) {
-        return L.cells.length === sz;
+        return L.wt === sz;
       })
     )
       return out;
@@ -188,38 +216,64 @@ function bossSetup() {
   var ks = seatKs().filter(function (k) {
     return !isOff(k);
   });
-  /* dungeons become plain land and their guardians leave */
-  cells.forEach(function (c) {
-    if (c.dungeon) {
-      c.dungeon = false;
-      c.t = "barren";
-    }
+  /* dungeons become normal land (they join the neighbouring region) and their guardians leave */
+  cells.forEach(function (c, n) {
+    if (!c.dungeon) return;
+    c.dungeon = false;
+    var cn = {};
+    c.nb.forEach(function (w) {
+      var z = cells[w];
+      if (z && !z.sea && !z.dungeon && z.reg >= 0 && regs[z.reg]) cn[z.reg] = (cn[z.reg] || 0) + 1;
+    });
+    var r = Object.keys(cn).sort(function (x, y) {
+      return cn[y] - cn[x] || x - y;
+    })[0];
+    if (r !== undefined) {
+      c.reg = +r;
+      c.t = regs[r].biome || cells[regs[r].cells[0]].t;
+      regs[r].cells.push(n);
+    } else c.t = "barren";
+    try {
+      if (CEL[n] && CEL[n].dg) {
+        if (CEL[n].dg.parentNode) CEL[n].dg.parentNode.removeChild(CEL[n].dg);
+        delete CEL[n].dg;
+      }
+    } catch (e) {}
   });
   G.units = G.units.filter(function (u) {
     return u.def !== "guardian";
   });
-  G.bs = { lairs: bossLairs(ks), lk: {}, pw: {}, lt: G.turn };
+  /* each kingdom's boss first (its own deck's boss, else a random one), then the lairs */
   var used = {},
-    C = ensureCards();
-  G.bs.lairs.forEach(function (L) {
-    var dk = C && C.deck ? C.deck[L.k] : "",
+    C = ensureCards(),
+    bik = {};
+  ks.forEach(function (k) {
+    var dk = C && C.deck ? C.deck[k] : "",
       i = BOSSPOOL.findIndex(function (b) {
         return b.dk === dk;
       });
     if (i >= 0 && !used[i]) {
-      L.bi = i;
+      bik[k] = i;
       used[i] = 1;
     }
   });
-  G.bs.lairs.forEach(function (L) {
-    if (L.bi >= 0) return;
+  ks.forEach(function (k) {
+    if (bik[k] !== undefined) return;
     var free = BOSSPOOL.map(function (b, i) {
       return i;
     }).filter(function (i) {
       return !used[i];
     });
-    L.bi = free[Math.floor(Math.random() * free.length)];
-    used[L.bi] = 1;
+    bik[k] = free[Math.floor(Math.random() * free.length)];
+    used[bik[k]] = 1;
+  });
+  var seaK = {};
+  ks.forEach(function (k) {
+    seaK[k] = bossSeaOf(BOSSPOOL[bik[k]]);
+  });
+  G.bs = { lairs: bossLairs(ks, seaK), lk: {}, pw: {}, lt: G.turn };
+  G.bs.lairs.forEach(function (L) {
+    L.bi = bik[L.k];
   });
   G.bs.lairs.forEach(function (L, li) {
     L.cells.forEach(function (n) {
@@ -230,7 +284,7 @@ function bossSetup() {
   });
   log(
     "World bosses: every kingdom has a lair of " +
-      (G.bs.lairs[0] ? G.bs.lairs[0].cells.length : 10) +
+      (G.bs.lairs[0] ? G.bs.lairs[0].wt || G.bs.lairs[0].cells.length : 10) +
       " spaces with a boss in it: " +
       G.bs.lairs
         .map(function (L) {
@@ -279,7 +333,7 @@ function bossMoveOne(L) {
   var inb = function (w) {
       return L.cells.indexOf(w) >= 0;
     },
-    dist = bossHops(u.at, inb),
+    dist = bossHops(u.at, inb, !!L.sea),
     mv = BOSSPOOL[L.bi].mv,
     mine = bossPow(u),
     best = null;
@@ -298,7 +352,7 @@ function bossMoveOne(L) {
   });
   var goal = best ? best.at : L.mid;
   if (goal === u.at) return;
-  var dg = bossHops(goal, inb),
+  var dg = bossHops(goal, inb, !!L.sea),
     steps = 0;
   while (steps < mv && u.at !== goal) {
     var nx = cells[u.at].nb

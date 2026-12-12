@@ -368,6 +368,7 @@ function bossLiving(k) {
         var L = e[0],
           free = L.cells.filter(function (n) {
             return (
+              !cells[n].sea &&
               !(G.traps || []).some(function (t) {
                 return t.at === n && t.o === 9;
               }) &&
@@ -503,4 +504,26 @@ function bossCleanUp() {
     window.RealmBossKw.fight = fightRound0;
     window.RealmBossKw.trig = trigTraps;
   }
+})();
+/* Bulwark: while its shield stands, a stone-grey dome ring is drawn around the boss token, with the shield HP */
+(function () {
+  var dt = drawTokens;
+  drawTokens = function () {
+    var r = dt.apply(this, arguments);
+    try {
+      if (!G || !G.bs || !tokG) return r;
+      G.units.forEach(function (u) {
+        if (!isBoss(u) || u.dead || !(u.sh > 0) || hidU(u)) return;
+        var g = tokG.querySelector('[data-tok="' + u.at + "|9|" + u.def + '"]');
+        if (!g) return;
+        var x = +g.getAttribute("data-x"),
+          y = +g.getAttribute("data-y");
+        if (isNaN(x) || isNaN(y)) return;
+        el("circle", { cx: x, cy: y, r: 22, class: "bwdome", "pointer-events": "none" }, tokG);
+        var t = el("text", { x: x, y: y - 24, class: "bwnum", "text-anchor": "middle", "pointer-events": "none" }, tokG);
+        t.textContent = "🛡 " + u.sh;
+      });
+    } catch (e) {}
+    return r;
+  };
 })();

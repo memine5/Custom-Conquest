@@ -4272,13 +4272,13 @@ var LSET = [
   {
     k: "bosses",
     t: "World bosses",
-    d: "Dungeons are replaced. Each kingdom gets a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. Beating one pays 50g (scaled by the boss\u2019s strength), 1 artifact and its Trophy card, and it returns 5 turns later.",
+    d: "Dungeons become normal land. Each kingdom gets a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. Beating one pays 50g (scaled by the boss\u2019s strength), 1 artifact and its Trophy card, and it returns 5 turns later.",
     def: false,
   },
   {
     k: "bigboss",
     t: "Big Boss",
-    d: "Needs World bosses. One extra boss sits in the middle of the map with double HP and 50% more dice. Beating it pays 100g (scaled by its strength), 1 artifact and its Trophy card, and the winner chooses a player: the Big Boss then marches on that player\u2019s closest unit until someone beats it or it destroys that player\u2019s capital, then walks back to the middle.",
+    d: "One extra boss sits in the middle of the map with double HP and 50% more dice. Beating it pays 100g (scaled by its strength), 1 artifact and its Trophy card, and the winner chooses a player: the Big Boss then marches on that player\u2019s closest unit until someone beats it or it destroys that player\u2019s capital, then walks back to the middle.",
     def: false,
   },
   {

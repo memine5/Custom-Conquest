@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 626 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 631 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 209 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -103,7 +103,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `909-misdirect-tag.js` | 30 | Misdirection: the misdirected enemy group is tagged in the arena so everyone can see who is affected | arTok |
 | `910-pile-view.js` | 76 | Hand bar tabs: Hand / Discard / Deck. The piles are shown in alphabetical order, so the deck order is never leaked | renderHandBar |
 | `913-bash-fx.js` | 384 | Bash animations: every unit type has its own attack in the battle arena |  |
-| `914-spark-deck.js` | 809 | Spark deck (fire, embers and ash: ignited spaces, fire walls, explosions) | loadLib, TRAPT_NAME, trapIcon, conquest, stormSurge, startBattles, kw, fxOpts2, fxWhyNot, drawTrapIcons |
+| `914-spark-deck.js` | 817 | Spark deck (fire, embers and ash: ignited spaces, fire walls, explosions) | loadLib, TRAPT_NAME, trapIcon, conquest, stormSurge, startBattles, kw, fxOpts2, fxWhyNot, drawTrapIcons |
 | `915-deck-order.js` | 40 | Deck order in the deck lists: Stone, Smoke, Spark, Sleet, Nature sit side by side | loadLib |
 | `916-root-bridge.js` | 292 | Walkable sea (Root Bridge now, Frozen Sea later) | fxOpts2, fxWhyNot, calcReach, doMove, strandFix, drawTrapIcons |
 | `917-spark-anims.js` | 269 | Spark animations: Kindling (draw), Flash fire (discard), fire burst on the map, flame marks, fire wall |  |
@@ -191,10 +191,10 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-chimera.js` | 300 | The Chimera (Request DA stage 2): an elite built with points. | applyIntent, doBuy, mvOf, kw, settle, drawPhase, render |
 | `998-juggernaut-citadel.js` | 478 | Elite stage 3 (Request DA): the Juggernaut and the Citadel. | applyIntent, mvOf, kw, startBattles, expireSummons, income, doBuy, render, tokDown, drawTrapIcons, phaseIdle |
 | `998-multi-select.js` | 113 | Ctrl-click selects units on several spaces (Request DP) | reachCore, moveTo, render |
-| `998-world-bosses.js` | 489 | World bosses (lobby modifier, Request DR) | def, nextPhase, dungeons, dealHit, startBattles, startLobby, render |
-| `998-boss-keywords.js` | 506 | World bosses part 2 (Request DS): boss keywords, boss powers text and hover text | dealHit, bossRewards, madTier, rollSet, commit, nextPhase, bossMoveOne, bossSetup, bossSpawn, dealHit0, doMove, bossNewTurn, trigTraps, fightRound0, fightRound |
+| `998-world-bosses.js` | 543 | World bosses (lobby modifier, Request DR) | def, nextPhase, dungeons, dealHit, startBattles, startLobby, render |
+| `998-boss-keywords.js` | 529 | World bosses part 2 (Request DS): boss keywords, boss powers text and hover text | dealHit, bossRewards, madTier, rollSet, commit, nextPhase, bossMoveOne, bossSetup, bossSpawn, dealHit0, doMove, bossNewTurn, trigTraps, fightRound0, fightRound, drawTokens |
 | `998-trophy-cards.js` | 529 | Trophy cards (Request DW): the boss powers as cards | applyIntent, dealHit, income, drawPhase, holder, smRegionMine, rw, madTier, tbOf, kw, autoHid, commit, nextPhase, runAmok, ilBattlePoof, phaseIdle, renderHandBar, render |
-| `998-big-boss.js` | 306 | Big Boss (Request DY) | kw, bossMoveOne, bossNewTurn, commit, applyIntent, startLobby, fogged, hidU, bossLairText |
-| `998-worldbound.js` | 558 | Worldbound keywords (Request DZ): the Big Boss gains one on top of its unique keyword | rw, dealHit, income, hasSt, bossNewTurn, bossSpawn, bossStarfall, bossMoveOne, bossTipDef, kw, rollSet, fightRound0, bossRewards, bossUnit, bbMove, nextPhase, settle, snapshot |
+| `998-big-boss.js` | 321 | Big Boss (Request DY) | kw, bossMoveOne, bossNewTurn, commit, applyIntent, startLobby, fogged, hidU, bossLairText |
+| `998-worldbound.js` | 557 | Worldbound keywords (Request DZ): the Big Boss gains one on top of its unique keyword | rw, dealHit, income, hasSt, bossNewTurn, bossSpawn, bossStarfall, bossMoveOne, bossTipDef, kw, rollSet, fightRound0, bossRewards, bossUnit, bbMove, nextPhase, settle, snapshot |
 | `998-reward-hold.js` | 78 | Dungeon rewards show up with their popup (Request DO) | render, dfxShow |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

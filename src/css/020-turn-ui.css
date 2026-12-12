@@ -516,3 +516,5 @@ body.spec #endvotebtn{display:none!important}
 @media(prefers-reduced-motion:reduce){.trophypop{animation:none}}
 
 .trophylist .bossrow{display:flex;flex-wrap:wrap;gap:10px;flex:1 0 100%;align-items:stretch}.trophylist .hcard.bosscx{width:300px;min-height:120px}.bosscx .bosskw{margin:4px 0 0;padding-left:16px;font-size:.85em;text-align:left}.bosscx .bosskw li{margin:2px 0}@media(max-width:640px){.trophylist .bossrow{flex-direction:column}.trophylist .hcard.bosscx,.trophylist .hcard.trocx{width:100%}}
+.bwdome{fill:rgba(150,150,140,.22);stroke:#b9b3a3;stroke-width:3;stroke-dasharray:5 3}
+.bwnum{font:700 11px system-ui,sans-serif;fill:#e8e2d0;stroke:#000;stroke-width:2.4px;paint-order:stroke}

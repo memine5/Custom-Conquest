@@ -33,7 +33,6 @@ function wbInferno(L) {
   var f = ensureFx();
   f.ign = f.ign || [];
   L.cells.forEach(function (n) {
-    if (cells[n].sea) return;
     var ex = f.ign.filter(function (x) {
       return x.at === n && x.o === 9 && G.turn <= x.u;
     })[0];

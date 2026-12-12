@@ -223,7 +223,7 @@ function smkTick() {
       if (!cells[+n]) delete s[n];
       else if (e.ow !== (cells[+n].owner || 0)) {
         /* an enemy capturing the space removes its smoke for good; allies and the owner changing hands leave it */
-        if (cells[+n].owner && cells[+n].owner !== 9 && foe(e.o, cells[+n].owner)) delete s[n];
+        if (e.o !== 9 && cells[+n].owner && cells[+n].owner !== 9 && foe(e.o, cells[+n].owner)) delete s[n];
         else e.ow = cells[+n].owner || 0;
       }
     }

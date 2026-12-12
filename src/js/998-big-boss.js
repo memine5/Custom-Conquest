@@ -1,5 +1,5 @@
 /* ===== Big Boss (Request DY) =====
-   Lobby modifier "Big Boss" (needs World bosses). One extra lair of up to 7 spaces in the middle of the map, with a random boss no kingdom
+   Lobby modifier "Big Boss" (works with or without World bosses). One extra lair of up to 7 spaces in the middle of the map, with a random boss no kingdom
    lair uses (+100% HP, +50% dice, see bossBig in 998-world-bosses.js). Whoever beats it picks a player (choice bar kind "bbtarget"); the boss
    comes back at once at the centre and chases the closest unit of that kingdom (u.ch = seat) at half its move, never healing. When it destroys
    the target's capital castle, or the target is out, it walks back to the centre (u.home). G.bs.bigbi = pool index, G.bs.bt[k] = pending pick. */
@@ -12,7 +12,7 @@ function bbLair() {
 }
 function bbSetup() {
   var free = function (n) {
-      return !cells[n].sea && !cells[n].lair && !cells[n].cap && !cells[n].owner;
+      return !cells[n].sea && !cells[n].dungeon && !cells[n].lair && !cells[n].cap && !cells[n].owner;
     },
     land = cells
       .map(function (c, n) {
@@ -46,8 +46,21 @@ function bbSetup() {
   });
   if (!fr.length) return null;
   var bi = fr[Math.floor(Math.random() * fr.length)],
-    cs = [mid].concat(cells[mid].nb.filter(free)),
-    L = { k: 0, cells: cs, mid: mid, bi: bi, boss: 0, resp: 0, big: 1, nm: BOSSPOOL[bi].name };
+    sea = true /* the Big Boss is always Amphibious */,
+    nb = cells[mid].nb.filter(free),
+    cs = [mid].concat(sea ? nb.slice(0, 4) : nb),
+    sc = [];
+  if (sea) {
+    /* a sea space counts as two of the lair's 7 spaces: 5 land + 1 sea (more land if no free sea touches it) */
+    for (var qi = 0; qi < cs.length && !sc.length; qi++)
+      cells[cs[qi]].nb.forEach(function (w) {
+        if (!sc.length && cells[w].sea && !cells[w].owner && !cells[w].lair) sc.push(w);
+      });
+    if (!sc.length) cs = [mid].concat(nb);
+    else cs = [mid].concat(nb.slice(0, 4));
+  }
+  var L = { k: 0, cells: cs.concat(sc), mid: mid, bi: bi, boss: 0, resp: 0, big: 1, nm: BOSSPOOL[bi].name, wt: cs.length + 2 * sc.length, sea: sc.length > 0 };
+  cs = L.cells;
   G.bs.bigbi = bi;
   G.bs.bt = {};
   G.bs.lairs.push(L);
@@ -266,15 +279,17 @@ function bbMove(L, u) {
   var sl = startLobby;
   startLobby = function () {
     var L = NET.lobby,
-      on = !!(L && L.set && L.set.bosses && L.set.bigboss);
+      on = !!(L && L.set && L.set.bigboss);
     sl.apply(this, arguments);
-    if (on && !NET.lobby && G && G.bs && NET.role !== "guest" && !bbLair()) {
+    if (on && !NET.lobby && G && NET.role !== "guest" && (!G.bs || !bbLair())) {
+      var fresh = !G.bs;
+      if (fresh) G.bs = { lairs: [], lk: {}, pw: {}, lt: G.turn };
       if (bbSetup()) {
         try {
           netMapAll();
         } catch (e) {}
         commit();
-      }
+      } else if (fresh) delete G.bs;
     }
   };
   /* the Big Boss is never hidden by fog */

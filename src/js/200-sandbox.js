@@ -538,7 +538,7 @@ var GTERMS = [
   ],
   [
     "Big Boss",
-    "A lobby modifier that needs World bosses. One extra boss waits in the middle of the map with double HP and 50% more dice. Beating it gives 100g (scaled by its strength), 1 artifact and its Trophy card, and the winner chooses a player. The Big Boss then marches on that player\u2019s closest unit at half its move and never heals. It stops chasing when someone beats it (the winner gets only 100g (scaled by its strength) and 1 artifact and chooses the next player) or when it destroys that player\u2019s capital, then walks back to the middle.",
+    "A lobby modifier that works with or without World bosses. One extra boss waits in the middle of the map with double HP and 50% more dice. Beating it gives 100g (scaled by its strength), 1 artifact and its Trophy card, and the winner chooses a player. The Big Boss then marches on that player\u2019s closest unit at half its move and never heals. It stops chasing when someone beats it (the winner gets only 100g (scaled by its strength) and 1 artifact and chooses the next player) or when it destroys that player\u2019s capital, then walks back to the middle.",
   ],
   [
     "Worldbound keywords",
