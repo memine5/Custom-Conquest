@@ -350,7 +350,17 @@ function bossMoveOne(L) {
     var sc = ep - 0.05 * dist[n];
     if (!best || sc > best.sc) best = { sc: sc, at: n };
   });
-  var goal = best ? best.at : L.mid;
+  var goal = best ? best.at : null;
+  if (goal === null) {
+    /* no enemy to attack: roam to a random space of the lair, keeping the destination until it is reached */
+    if (!(u.rg !== undefined && u.rg !== u.at && dist[u.rg] !== undefined && inb(u.rg))) {
+      var rs = L.cells.filter(function (n) {
+        return n !== u.at && dist[n] !== undefined;
+      });
+      u.rg = rs.length ? rs[Math.floor(Math.random() * rs.length)] : L.mid;
+    }
+    goal = u.rg;
+  }
   if (goal === u.at) return;
   var dg = bossHops(goal, inb, !!L.sea),
     steps = 0;
@@ -498,7 +508,7 @@ var BSSIG = "";
       }
       var sig = G.bs.lairs
         .map(function (L) {
-          return L.cells.join(",");
+          return L.bi + ":" + L.cells.join(",");
         })
         .join("|");
       if (old && old.isConnected && sig === BSSIG) return;
@@ -509,19 +519,55 @@ var BSSIG = "";
       var g = el("g", { id: "lairlayer", "pointer-events": "none" });
       ref.parentNode.insertBefore(g, ref);
       G.bs.lairs.forEach(function (L) {
+        var b = BOSSPOOL[L.bi],
+          dk = typeof deckById === "function" ? deckById(b.dk) : null,
+          col = (dk && dk.color) || "#a63fd0";
         L.cells.forEach(function (n) {
           el(
             "path",
             {
               d: cells[n].d,
-              fill: "rgba(160,60,200,.12)",
-              stroke: "#a63fd0",
-              "stroke-width": 1.6,
+              fill: col,
+              "fill-opacity": 0.24,
+              stroke: col,
+              "stroke-opacity": 0.55,
+              "stroke-width": 1.2,
               "stroke-dasharray": "5 4",
             },
             g,
           );
         });
+        /* bold outline round the whole lair: the edges that touch a space outside it */
+        var edges = [];
+        L.cells.forEach(function (n) {
+          cells[n].nb.forEach(function (w) {
+            if (L.cells.indexOf(w) >= 0) return;
+            try {
+              edges = edges.concat(slEdge(n, w));
+            } catch (e) {}
+          });
+        });
+        ["#120a04", col].forEach(function (c, i) {
+          edges.forEach(function (sg) {
+            el(
+              "path",
+              {
+                d: "M" + sg[0][0] + " " + sg[0][1] + "L" + sg[1][0] + " " + sg[1][1],
+                stroke: c,
+                "stroke-width": i ? 3.2 : 6,
+                "stroke-linecap": "round",
+                fill: "none",
+              },
+              g,
+            );
+          });
+        });
+        /* name tag over the topmost space of the lair */
+        var top = L.cells.slice().sort(function (x, y) {
+          return cells[x].p[1] - cells[y].p[1];
+        })[0];
+        var tg = el("text", { class: "lairtag", x: cells[top].p[0], y: Math.max(12, cells[top].p[1] - 20), fill: col, "text-anchor": "middle" }, g);
+        tg.textContent = b.icon + " " + b.name;
       });
     } catch (e) {}
   };

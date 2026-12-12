@@ -20,7 +20,7 @@ ok(L.length===4,'one lair per kingdom '+L.length);
 ok(L.every(l=>l.cells.length>=2&&l.cells.length<=10),'lairs have 2 to 10 spaces (map size decides) '+L.map(l=>l.cells.length));
 const conn=l=>{const s=new Set([l.cells[0]]),q=[l.cells[0]];while(q.length){const c=q.pop();C[c].nb.forEach(n=>{if(l.cells.includes(n)&&!s.has(n)){s.add(n);q.push(n)}})}return s.size===l.cells.length};
 ok(L.every(conn),'lairs are connected');
-ok(L.every(l=>l.cells.every(n=>!C[n].sea&&!C[n].cap&&!C[n].owner)),'lair spaces are neutral land');
+ok(L.every(l=>l.cells.every(n=>(!C[n].sea||l.sea)&&!C[n].cap&&!C[n].owner)),'lair spaces are neutral land');
 ok(new Set(L.flatMap(l=>l.cells)).size===L.reduce((a,l)=>a+l.cells.length,0),'lairs do not overlap');
 const bu=l=>B.unit(l);
 ok(L.every(l=>bu(l)&&bu(l).at===l.mid),'each boss starts in the middle of its lair');
@@ -37,7 +37,7 @@ b0.hp=b0.mhp;B.moveAll();
 ok(b0.at===far||C[b0.at].nb.includes(far),'boss heads for the unit');
 ok(l0.cells.includes(b0.at),'boss stays in its lair');
 for(let i=0;i<4;i++)B.moveAll();ok(b0.at===far,'boss reaches the unit');
-G().units=G().units.filter(u=>u!==foot);B.moveAll();B.moveAll();B.moveAll();B.moveAll();ok(b0.at===l0.mid,'boss returns to the middle');
+G().units=G().units.filter(u=>u!==foot);B.moveAll();B.moveAll();B.moveAll();B.moveAll();ok(l0.cells.includes(b0.at),'with nobody left the boss roams its lair');
 // healing: only after a turn without combat, 10% of max HP rounded up (growth aside)
 G().turn=2;b0.hp=b0.mhp-10;b0.fT=2;G().turn=3;B.newTurn();ok(b0.hp===b0.mhp-10,'no heal after a turn with combat');
 b0.fT=0;G().turn=4;const m1=b0.mhp;B.newTurn();ok(b0.hp===m1-10+Math.ceil(m1*0.1),'heals 10% rounded up after a quiet turn '+b0.hp);

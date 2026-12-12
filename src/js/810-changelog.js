@@ -28,6 +28,8 @@ var CHANGELOG = [
       [
         "rules",
         [
+          "Boss lairs are easier to see: each lair is tinted in its boss\u2019s deck colour, has a bold outline around the whole lair and a name tag with the boss\u2019s icon and name.",
+          "A boss with no enemy units in its lair roams around it, walking to a random space of the lair each turn, and still goes for any enemies it can beat.",
           "World bosses count as elites: they are drawn big with a gold outline and cards that skip elites skip them too. With World bosses on, the dungeon spaces become normal land of the neighbouring region and no dungeon arches are drawn.",
           "A boss that is Amphibious or Flying (the Drowned Choir and the Big Boss) has sea spaces in its lair. A sea space counts as two spaces of the lair, so about half the lair size is sea, and the boss can move and stop on them.",
           "The Veiled Stalker\u2019s smoke is not removed when a space is captured. The Mountain Warden\u2019s shield is drawn as a stone ring around it while it stands.",

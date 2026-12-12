@@ -435,10 +435,10 @@ function wbReveal(i, at) {
       var i = G.bs.lairs.indexOf(L);
       if (wbMim(i)) return;
       var u = bossUnit(L);
-      if (u && L.big && bwk(u, "perfect reflection") && !u.ch && !u.home && !u.wr && (u.mc || 0) <= G.turn && u.at === L.mid) {
+      if (u && L.big && bwk(u, "perfect reflection") && !u.ch && !u.home && !u.wr && (u.mc || 0) <= G.turn && L.cells.indexOf(u.at) >= 0) {
         var spots = [];
         L.cells.forEach(function (n) {
-          if (n === L.mid) return;
+          if (n === u.at) return;
           var os = [];
           G.units.forEach(function (x) {
             if (x.at === n && !x.dead && !x.cd && isSeat(x.owner) && !isCastle(x) && os.indexOf(x.owner) < 0) os.push(x.owner);
