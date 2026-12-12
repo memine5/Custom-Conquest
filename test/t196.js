@@ -45,11 +45,6 @@ for(const t of ['sinkhole','brambles','ambush','gas','rot','ember','snare','iceb
 u=mkBoss('forge');for(let i=0;i<3;i++){const e=mk(1,L.mid);e.hp=1;W.hit({u:u,o:9},e,{kill:[],cap:[],dice:[]},1)}
 ok(u.rf&&u.rf.length===3&&new Set(u.rf).size===3,'Reforge: a keyword per kill ('+(u.rf||[]).join(',')+')');ok(W.kw(u,u.rf[0]),'the keyword is active');
 const tp=W.tip(u,K.defOf(u.def));ok(tp.kw.some(k=>/^Reforged/.test(k.n)),'hover lists it');
-// Perfect reflection
-u=mkBoss('illusion');G().units.forEach(x=>{if(x.owner!==9&&x.at===L.mid)x.dead=true});const a1=mk(1,L.mid,'foot'),a2=mk(2,L.mid,'knight'),a3=mk(1,L.mid,'foot');
-try{W.fight0({at:L.mid,att:{},round:0,log:[],remote:{},assist:{}})}catch(e){}
-const cp=G().units.filter(x=>x.pr&&!x.dead);ok(cp.length===2&&cp.every(x=>x.owner===9),'Perfect reflection: two copies ('+cp.length+')');
-W.newTurn();ok(G().units.filter(x=>x.pr&&!x.dead).length===0,'copies are gone');
 // other lairs and chimera list
 const lo=G().bs.lairs.find(x=>!x.big),lu=G().units.find(x=>x.id===lo.boss);ok(lu&&!['immovable','phantom','reforge'].some(k=>W.bwk(lu,k)),'a lair boss gets no Worldbound keyword');
 ok(w.RealmChimera.kws().some(x=>x.n==='siege warfare'),'Siege warfare is on the Chimera list');

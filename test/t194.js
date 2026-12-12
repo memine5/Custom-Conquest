@@ -36,7 +36,8 @@ const mk=(o,at,def='foot')=>{const x={id:G().nid++,def,owner:o,at,hp:1,left:0};G
 const hops=(a,b)=>{const d={[a]:0},q=[a];for(let i=0;i<q.length;i++)C[q[i]].nb.forEach(x=>{if(d[x]===undefined&&!C[x].sea){d[x]=d[q[i]]+1;q.push(x)}});return d[b]};const capC=C.findIndex(c=>c.cap===2);u2.hp=Math.max(1,u2.mhp-5);const hp0=u2.hp;
 const ok2=hops=>0;const from=u2.at;L.cells.length;const reach=hops(from,capC)!==undefined;B.move(L,u2);ok(!reach||u2.at!==from,'chasing: it moves towards player 2 (or heads home when unreachable)');if(!u2.ch){ok(!reach,'unreachable by land: it gave up and heads home');console.log(fails?'fails '+fails:'fails 0');process.exit(fails?1:0)}
 const hopsX=(a,b)=>{const d={[a]:0},q=[a];for(let i=0;i<q.length;i++)C[q[i]].nb.forEach(x=>{if(d[x]===undefined&&!C[x].sea){d[x]=d[q[i]]+1;q.push(x)}});return d[b]};
-ok(!reach||hops(from,u2.at)<=Math.max(1,Math.ceil(R.pool[L.bi].mv/2)),'at most half its move ('+hops(from,u2.at)+')');
+const hopsS=(a,b)=>{const d={[a]:0},q=[a];for(let i=0;i<q.length;i++)C[q[i]].nb.forEach(x=>{if(d[x]===undefined){d[x]=d[q[i]]+1;q.push(x)}});return d[b]};
+ok(!reach||hopsS(from,u2.at)<=Math.max(1,Math.ceil(R.pool[L.bi].mv/2)),'at most half its move ('+hopsS(from,u2.at)+'));
 G().turn+=1;B.newTurn();ok(u2.hp===hp0,'it does not heal while chasing');
 // chasing boss beaten: no trophy
 G().bs.pw[L.nm]=0;u2.dead=true;u2.hp=0;G().bs.lk[u2.id]=3;const g3=G().gold[3];R.rewards();

@@ -12,7 +12,7 @@ var BOSSWB = {
   smoke: ["Phantom", "phantom", "Rolls double dice on the first round of combat, and its hits deal 2 damage."],
   nature: ["Wild growth", "wild growth", "Hides 2 traps from any deck in its lair every turn. Its Ambush traps release 3 dungeon guardians."],
   forge: ["Reforge", "reforge", "Gains one random Chimera keyword for each unit it destroys."],
-  illusion: ["Perfect reflection", "perfect reflection", "Copies the two strongest enemy units in a battle in its space, and the copies fight with their dice."],
+  illusion: ["Perfect reflection", "perfect reflection", "Hides as a unit in a group, leaves two copies of itself behind, and reveals itself in a full combat with First strike in the first round. Then it teleports back to its lair."],
   momentum: ["Stampede", "stampede", "Gains +1 die for each space it moved before attacking. The extra dice are lost after it attacks."],
 };
 function wbBig(u) {
@@ -222,10 +222,6 @@ function wbBoss(b) {
           G.traps.push(t);
         }
       }
-      /* leftover copies of Perfect reflection */
-      G.units.forEach(function (x) {
-        if (x.pr && !x.dead) x.dead = true;
-      });
     } catch (e) {}
     return r;
   };
@@ -248,7 +244,7 @@ function wbBoss(b) {
             log("\u2699 Reforge: " + BOSSPOOL[BOSSDEFS[a.def].bi].name + " gains " + k.t + ".");
           }
         }
-        if (bwk(a, "corrupting madness") && isSeat(t.owner) && !t.ph && !t.pr && !isBoss(t) && !isCastle(t) && def(t.def) && def(t.def).role !== "castle") {
+        if (bwk(a, "corrupting madness") && isSeat(t.owner) && !t.ph && !t.stow && !isBoss(t) && !isCastle(t) && def(t.def) && def(t.def).role !== "castle") {
           t.dead = false;
           t.hp = Math.max(1, t.mhp || def(t.def).hp);
           t.cmo = t.owner;
@@ -281,7 +277,7 @@ function wbBoss(b) {
     } catch (e) {}
     return out;
   };
-  /* Phantom dice and Perfect reflection copies: at the start of a battle */
+  /* Phantom dice: at the start of a battle */
   var f0 = fightRound0;
   fightRound0 = function (b) {
     try {
@@ -289,45 +285,10 @@ function wbBoss(b) {
         b.wbd = 1;
         wbBoss(b).forEach(function (u) {
           if (bwk(u, "phantom")) u.sv = (u.sv || 0) + u.bd.n;
-          if (bwk(u, "perfect reflection")) {
-            var en = G.units
-              .filter(function (x) {
-                return x.at === b.at && !x.dead && !x.cd && isSeat(x.owner) && !x.dice && !x.ph && !isCastle(x) && def(x.def);
-              })
-              .sort(function (p, q) {
-                return botPow([q]) - botPow([p]);
-              })
-              .slice(0, 2);
-            en.forEach(function (src) {
-              var c = addUnit(src.def, 9, b.at);
-              c.hp = src.hp;
-              c.pr = 1;
-              c.left = 0;
-              c.moved = true;
-            });
-            if (en.length) {
-              log("\ud83e\ude9e Perfect reflection: " + BOSSPOOL[BOSSDEFS[u.def].bi].name + " copies " + en.length + " enemy unit" + (en.length === 1 ? "" : "s") + ".");
-              try {
-                saSides();
-              } catch (e) {}
-            }
-          }
         });
       }
     } catch (e) {}
     return f0.apply(this, arguments);
-  };
-  var st0 = settle;
-  settle = function (b) {
-    var was = b.done,
-      r = st0.apply(this, arguments);
-    try {
-      if (!was && b.done)
-        G.units.forEach(function (u) {
-          if (u.pr && u.at === b.at && !u.dead) u.dead = true;
-        });
-    } catch (e) {}
-    return r;
   };
   /* when the Big Boss falls: converted units go home, its walls fall */
   var br = bossRewards;
@@ -365,4 +326,233 @@ function wbBoss(b) {
     return o;
   };
 })();
-window.RealmWorldbound = { wb: BOSSWB, bwk: bwk, rw: function (u, f) { return rw(u, f); }, hit: function (x, t, r, a) { return dealHit(x, t, r, a); }, income: function (k) { return income(k); }, hasSt: function (u, n) { return hasSt(u, n); }, newTurn: function () { return bossNewTurn(); }, starfall: function () { return bossStarfall(); }, moveOne: function (L) { return bossMoveOne(L); }, tip: function (u, d) { return bossTipDef(u, d); }, spawn: function (L) { return bossSpawn(L); }, fight0: function (b) { return fightRound0(b); }, rollSet: function (b, u) { return rollSet(b, u); }, rewards: function () { return bossRewards(); }, settle: function (b) { return settle(b); }, kw: function (u, k) { return kw(u, k); }, block: function (a, b, s) { return slBlocker(a, b, s); } };
+
+/* ===== Request EB: Perfect reflection = the stowaway mimic ===== */
+function wbMim(i) {
+  return (G && G.bs && G.bs.mim && G.bs.mim[i]) || null;
+}
+function wbCopies(i) {
+  var L = G.bs.lairs[i],
+    m = wbMim(i),
+    u = m ? m.u : bossUnit(L);
+  G.units.forEach(function (x) {
+    if (x.pc === i && !x.dead) x.dead = true;
+  });
+  if (!u || !bwk(u, "perfect reflection")) return;
+  var spots = [];
+  if (m) spots = L.cells.filter(function (n) { return !cells[n].sea; });
+  else if (u.ch) spots = cells[u.at].nb.filter(function (n) { return !cells[n].sea && !cells[n].dungeon; });
+  for (var ci = 0; ci < 2 && spots.length; ci++) {
+    var c = ilPhantom(u, spots[Math.floor(Math.random() * spots.length)]);
+    c.mhp = u.mhp;
+    c.bd = { n: u.bd.n, d: u.bd.d };
+    c.lair = u.lair;
+    c.pc = i;
+  }
+}
+/* the boss sends the stowaway home: back to the middle of its lair, chase over */
+function wbHome(u) {
+  var L = G.bs.lairs[u.lair];
+  u.at = L.mid;
+  u.wr = 0;
+  u.ch = 0;
+  u.home = 0;
+  L.chs = 0;
+  u.mc = G.turn + 3;
+  try {
+    clrSt(u, "Granted: First strike");
+  } catch (e) {}
+  G.units.forEach(function (x) {
+    if (x.pc === u.lair && !x.dead) x.dead = true;
+  });
+}
+function wbHide(L, u, cell, owner) {
+  var grp = G.units.filter(function (x) {
+    return x.at === cell && x.owner === owner && !x.dead && !x.cd && !x.dice && !x.ph && !x.stow && !isCastle(x) && def(x.def) && def(x.def).role !== "castle";
+  });
+  if (!grp.length) return false;
+  var src = grp[Math.floor(Math.random() * grp.length)],
+    i = G.bs.lairs.indexOf(L),
+    dec = addUnit(src.def, owner, cell);
+  dec.hp = src.hp;
+  dec.left = src.left || 0;
+  dec.stow = i;
+  G.units = G.units.filter(function (x) {
+    return x !== u;
+  });
+  u.at = L.mid;
+  u.ch = 0;
+  u.home = 0;
+  u.moved = false;
+  L.chs = 0;
+  G.bs.mim = G.bs.mim || {};
+  G.bs.mim[i] = { u: u, dec: dec.id, t: G.turn + 1 + Math.floor(Math.random() * 3), w: owner };
+  wbCopies(i);
+  return true;
+}
+function wbReveal(i, at) {
+  var m = wbMim(i);
+  if (!m) return;
+  var L = G.bs.lairs[i],
+    u = m.u,
+    dec = G.units.filter(function (x) {
+      return x.id === m.dec && !x.dead;
+    })[0];
+  if (at === undefined) at = dec ? dec.at : L.mid;
+  if (dec) dec.dead = true;
+  delete G.bs.mim[i];
+  G.units.push(u);
+  u.owner = 9;
+  u.left = 0;
+  if (!dec && at === L.mid) {
+    u.at = L.mid;
+    u.mc = G.turn + 3;
+    G.units.forEach(function (x) {
+      if (x.pc === i && !x.dead) x.dead = true;
+    });
+    return;
+  }
+  u.at = at;
+  u.moved = true;
+  u.wr = 1;
+  setSt(u, "Granted: First strike", G.turn);
+  log("🪞 Perfect reflection: one of " + F[m.w].name + "’s units at " + cells[at].name + " was the " + BOSSPOOL[L.bi].name + " all along!");
+  try {
+    saSides();
+  } catch (e) {}
+}
+(function () {
+  var bu0 = bossUnit;
+  bossUnit = function (L) {
+    var r = bu0.apply(this, arguments);
+    if (r || !L || !G || !G.bs || !G.bs.mim) return r;
+    var m = G.bs.mim[G.bs.lairs.indexOf(L)];
+    return m && m.u && L.boss === m.u.id && !m.u.dead ? m.u : null;
+  };
+  /* hiding: from the lair at the start of Move, from a chase in bbMove */
+  var mo = bossMoveOne;
+  bossMoveOne = function (L) {
+    try {
+      var i = G.bs.lairs.indexOf(L);
+      if (wbMim(i)) return;
+      var u = bossUnit(L);
+      if (u && L.big && bwk(u, "perfect reflection") && !u.ch && !u.home && !u.wr && (u.mc || 0) <= G.turn && u.at === L.mid) {
+        var spots = [];
+        L.cells.forEach(function (n) {
+          if (n === L.mid) return;
+          var os = [];
+          G.units.forEach(function (x) {
+            if (x.at === n && !x.dead && !x.cd && isSeat(x.owner) && !isCastle(x) && os.indexOf(x.owner) < 0) os.push(x.owner);
+          });
+          os.forEach(function (o) {
+            spots.push([n, o]);
+          });
+        });
+        if (spots.length) {
+          var pk = spots[Math.floor(Math.random() * spots.length)];
+          if (wbHide(L, u, pk[0], pk[1])) return;
+        }
+      }
+    } catch (e) {}
+    return mo.apply(this, arguments);
+  };
+  var bm = bbMove;
+  bbMove = function (L, u) {
+    try {
+      if (u && u.ch && bwk(u, "perfect reflection") && (u.mc || 0) <= G.turn && Math.random() < 0.3) {
+        var spots = [];
+        cells[u.at].nb.forEach(function (n) {
+          G.units.forEach(function (x) {
+            if (x.at === n && !x.dead && !x.cd && isSeat(x.owner) && !isCastle(x) && !spots.some(function (z) { return z[0] === n && z[1] === x.owner; })) spots.push([n, x.owner]);
+          });
+        });
+        var pref = spots.filter(function (z) {
+          return z[1] === u.ch;
+        });
+        if (pref.length) spots = pref;
+        if (spots.length) {
+          var pk = spots[Math.floor(Math.random() * spots.length)];
+          if (wbHide(L, u, pk[0], pk[1])) return true;
+        }
+      }
+    } catch (e) {}
+    return bm.apply(this, arguments);
+  };
+  /* copies each turn; a stowaway that has left the map for good goes home */
+  var nt = bossNewTurn;
+  bossNewTurn = function () {
+    var r = nt.apply(this, arguments);
+    try {
+      G.bs.lairs.forEach(function (L, i) {
+        var u = bossUnit(L);
+        if (u && u.wr && !wbMim(i)) wbHome(u);
+        if (u && L.big) wbCopies(i);
+      });
+    } catch (e) {}
+    return r;
+  };
+  /* the reveal: at the start of Combat */
+  var np = nextPhase;
+  nextPhase = function () {
+    var t0 = G && G.turn,
+      p0 = G && G.ph;
+    var r = np.apply(this, arguments);
+    try {
+      if (G && G.bs && G.bs.mim && (G.ph !== p0 || G.turn !== t0) && PH[G.ph] === "Combat")
+        Object.keys(G.bs.mim).forEach(function (i) {
+          var m = G.bs.mim[i];
+          if (m && G.turn >= m.t) wbReveal(+i);
+        });
+    } catch (e) {}
+    return r;
+  };
+  /* the extra unit dies: the boss steps out at once */
+  var dh2 = dealHit;
+  dealHit = function (x, t, res, amt) {
+    var wasD = !!(t && (t.dead || t.cd)),
+      r = dh2.apply(this, arguments);
+    try {
+      if (G && G.bs && t && t.stow !== undefined && !wasD && (t.dead || t.cd) && wbMim(t.stow)) {
+        t.dead = true;
+        wbReveal(t.stow, t.at);
+      }
+    } catch (e) {}
+    return r;
+  };
+  /* after its combat the boss teleports back to its lair */
+  var st2 = settle;
+  settle = function (b) {
+    var was = b.done,
+      r = st2.apply(this, arguments);
+    try {
+      if (!was && b.done)
+        G.units.forEach(function (u) {
+          if (u.wr && !u.dead && isBoss(u) && u.at === b.at) {
+            wbHome(u);
+            log("🪞 " + BOSSPOOL[BOSSDEFS[u.def].bi].name + " slips back to its lair.");
+          }
+        });
+    } catch (e) {}
+    return r;
+  };
+  /* guests see a boss that never left, and no stowaway marks */
+  var sn = snapshot;
+  snapshot = function (k) {
+    var o = sn.apply(this, arguments);
+    try {
+      var g = o && o.G;
+      if (g && g !== G && g.bs && g.bs.mim) {
+        Object.keys(g.bs.mim).forEach(function (i) {
+          var m = g.bs.mim[i],
+            L = g.bs.lairs[i];
+          g.bs.mim[i] = { u: Object.assign({}, m.u, { at: L.mid, ch: 0, wr: 0 }) };
+        });
+        g.units.forEach(function (x) {
+          delete x.stow;
+        });
+      }
+    } catch (e) {}
+    return o;
+  };
+})();
+window.RealmWorldbound = { wb: BOSSWB, bwk: bwk, rw: function (u, f) { return rw(u, f); }, hit: function (x, t, r, a) { return dealHit(x, t, r, a); }, income: function (k) { return income(k); }, hasSt: function (u, n) { return hasSt(u, n); }, newTurn: function () { return bossNewTurn(); }, starfall: function () { return bossStarfall(); }, moveOne: function (L) { return bossMoveOne(L); }, tip: function (u, d) { return bossTipDef(u, d); }, np: function () { return nextPhase(); }, home: wbHome, bbMove: function (L, u) { return bbMove(L, u); }, hide: wbHide, reveal: wbReveal, mim: wbMim, copies: wbCopies, snap: function (k) { return snapshot(k); }, bossUnit: function (L) { return bossUnit(L); }, spawn: function (L) { return bossSpawn(L); }, fight0: function (b) { return fightRound0(b); }, rollSet: function (b, u) { return rollSet(b, u); }, rewards: function () { return bossRewards(); }, settle: function (b) { return settle(b); }, kw: function (u, k) { return kw(u, k); }, block: function (a, b, s) { return slBlocker(a, b, s); } };
