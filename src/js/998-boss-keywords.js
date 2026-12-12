@@ -106,7 +106,7 @@ function bossLairText(n) {
         u.bd.d +
         "."
       : "beaten, it returns on turn " + L.resp + ".") +
-    " Beating it gives 50g, 1 artifact and its Trophy card."
+    " Beating it now gives " + Math.round(50 * bossStr(G.turn)) + "g, 1 artifact and its Trophy card."
   );
 }
 /* ---- keyword effects ---- */

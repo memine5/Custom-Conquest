@@ -23,7 +23,7 @@ ok(u.at===L.mid&&C[L.mid].lair===G().bs.lairs.indexOf(L)+1,'it sits in the centr
 // beaten in the centre: gold, artifact, trophy, target choice
 const g0=G().gold[1];u.dead=true;u.hp=0;G().bs.lk[u.id]=1;
 G().bs.pw[L.nm]=0;R.rewards();
-ok(G().gold[1]===g0+100,'beating it pays 100g');
+ok(G().gold[1]===g0+Math.round(100*R.str(G().turn)),'beating it pays 100g scaled');
 ok(G().bs.pw[L.nm]===1,'and gives its Trophy card');
 const ch=G().cards.chc&&G().cards.chc[1];ok(ch&&ch.kind==='bbtarget'&&ch.opts.length===3,'the winner is offered the other 3 players');
 ok(/Choose who the Big Boss/.test(D().applyIntent(1,{a:'ready',as:1})||''),'cannot lock in before choosing');
@@ -40,7 +40,7 @@ ok(!reach||hops(from,u2.at)<=Math.max(1,Math.ceil(R.pool[L.bi].mv/2)),'at most h
 G().turn+=1;B.newTurn();ok(u2.hp===hp0,'it does not heal while chasing');
 // chasing boss beaten: no trophy
 G().bs.pw[L.nm]=0;u2.dead=true;u2.hp=0;G().bs.lk[u2.id]=3;const g3=G().gold[3];R.rewards();
-ok(G().gold[3]===g3+100&&G().bs.pw[L.nm]===0,'beaten while chasing: gold only, no Trophy card');
+ok(G().gold[3]===g3+Math.round(100*R.str(G().turn))&&G().bs.pw[L.nm]===0,'beaten while chasing: gold only, no Trophy card');
 const ch3=G().cards.chc&&G().cards.chc[3];ok(ch3&&ch3.kind==='bbtarget','the winner picks the next target');
 D().applyIntent(3,{a:'chcpick',as:3,j:0});
 // capital destroyed: walks home

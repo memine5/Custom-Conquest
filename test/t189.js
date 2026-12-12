@@ -51,10 +51,10 @@ ok((G().battles||[]).some(b=>b.at===b1.at),'a battle starts on the boss space');
 const gold2=G().gold[2];
 D().perform({a:'auto',as:2});D().perform({a:'auto',as:1});
 ok(b1.dead||b1.hp<b1.mhp,'the boss takes hits '+b1.hp+'/'+b1.mhp+(b1.dead?' dead':''));
-if(b1.dead){ok(G().bs.lk[b1.id]===2,'kill credit goes to the killer');B.rewards();ok(G().gold[2]===gold2+50,'killer gets 50g');ok(G().bs.pw[l1.nm]===2,'killer holds the boss power')}
+if(b1.dead){ok(G().bs.lk[b1.id]===2,'kill credit goes to the killer');B.rewards();ok(G().gold[2]===gold2+Math.round(50*B.str(G().turn)),'killer gets 50g');ok(G().bs.pw[l1.nm]===2,'killer holds the boss power')}
 // reward + respawn
 const g0=G().gold[1];b0.dead=true;G().bs.lk[b0.id]=1;B.rewards();
-ok(G().gold[1]===g0+50,'50g reward');ok(G().bs.pw[l0.nm]===1,'boss power held by the beater');
+ok(G().gold[1]===g0+Math.round(50*B.str(G().turn)),'scaled gold reward');ok(G().bs.pw[l0.nm]===1,'boss power held by the beater');
 ok(!bu(l0)&&l0.resp===G().turn+5,'respawn in 5 turns');
 G().turn=l0.resp;B.newTurn();ok(bu(l0)&&bu(l0).hp===bu(l0).mhp,'boss returns at full HP');
 console.log(fails?'fails '+fails:'fails 0');process.exit(fails?1:0)}catch(e){console.log('ERR',e.stack);process.exit(1)}})()

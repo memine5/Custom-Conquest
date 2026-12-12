@@ -155,7 +155,7 @@ function bbMove(L, u) {
   }
   var goal;
   if (q) {
-    var d0 = bossHops(u.at),
+    var d0 = bossHops(u.at, null, true),
       best = null,
       capq = cells.findIndex(function (c) {
         return c.cap === q;
@@ -184,7 +184,7 @@ function bbMove(L, u) {
     if (u.home) u.home = 0;
     return true;
   }
-  var dg = bossHops(goal),
+  var dg = bossHops(goal, null, true),
     steps = 0,
     mv = Math.max(1, Math.ceil(BOSSPOOL[L.bi].mv / 2));
   while (steps < mv && u.at !== goal) {
@@ -210,6 +210,13 @@ function bbMove(L, u) {
   return true;
 }
 (function () {
+  /* the Big Boss is Amphibious */
+  var kw0 = kw;
+  kw = function (u, k) {
+    var h = kw0.apply(this, arguments);
+    if (!h && k === "amphibious" && u && !u.dead && u.owner === 9 && u.lair !== undefined && G && G.bs && G.bs.lairs[u.lair] && G.bs.lairs[u.lair].big) return true;
+    return h;
+  };
   var mo = bossMoveOne;
   bossMoveOne = function (L) {
     if (L && L.big) {
@@ -291,9 +298,9 @@ function bbMove(L, u) {
       L = bossLairOf(n);
     if (r && L && L.big)
       r =
-        r.replace(" Beating it gives 50g, 1 artifact and its Trophy card.", "") +
-        " This is the Big Boss: beating it gives 100g and 1 artifact (and its Trophy card, unless it was chasing), and the winner sends it after another player.";
+        r.replace(/ Beating it now gives [^.]*\./, "") +
+        " This is the Big Boss: beating it now gives " + Math.round(100 * bossStr(G.turn)) + "g and 1 artifact (and its Trophy card, unless it was chasing), and the winner sends it after another player.";
     return r;
   };
 })();
-window.RealmBigBoss = { newTurn: function () { return bossNewTurn(); }, lair: bbLair, setup: bbSetup, offer: bbOffer, send: bbSend, move: bbMove };
+window.RealmBigBoss = { kw: function (u, k) { return kw(u, k); }, newTurn: function () { return bossNewTurn(); }, lair: bbLair, setup: bbSetup, offer: bbOffer, send: bbSend, move: bbMove };

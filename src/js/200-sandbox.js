@@ -534,11 +534,15 @@ var GTERMS = [
   ],
   [
     "World bosses",
-    "A lobby modifier that replaces dungeons. Each kingdom has a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. The kingdom that beats one gets 50g, 1 artifact and its Trophy card. It returns 5 turns later.",
+    "A lobby modifier that replaces dungeons. Each kingdom has a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. The kingdom that beats one gets 50g (scaled by the boss\u2019s strength), 1 artifact and its Trophy card. It returns 5 turns later.",
   ],
   [
     "Big Boss",
-    "A lobby modifier that needs World bosses. One extra boss waits in the middle of the map with double HP and 50% more dice. Beating it gives 100g, 1 artifact and its Trophy card, and the winner chooses a player. The Big Boss then marches on that player\u2019s closest unit at half its move and never heals. It stops chasing when someone beats it (the winner gets only 100g and 1 artifact and chooses the next player) or when it destroys that player\u2019s capital, then walks back to the middle.",
+    "A lobby modifier that needs World bosses. One extra boss waits in the middle of the map with double HP and 50% more dice. Beating it gives 100g (scaled by its strength), 1 artifact and its Trophy card, and the winner chooses a player. The Big Boss then marches on that player\u2019s closest unit at half its move and never heals. It stops chasing when someone beats it (the winner gets only 100g (scaled by its strength) and 1 artifact and chooses the next player) or when it destroys that player\u2019s capital, then walks back to the middle.",
+  ],
+  [
+    "Worldbound keywords",
+    "Part of the Big Boss. The Big Boss keeps its unique keyword and gains a Worldbound keyword. Preordained: its dice always roll their highest face. Bloodfeast: gains 2 max HP for each unit it destroys, up to 25% over its max HP. Tithe: each enemy kingdom loses 1g income for every unit it has in its lair, up to 10g each. Withering: all enemy units in its lair are Silenced. Inferno: its whole lair stays ignited. Falling sky: casts Shooting Star on three random spaces in its lair at the start of the Combat phase. Stampede: gains +1 die for each space it moved before attacking, and loses them after it attacks.",
   ],
   [
     "Trophy cards",

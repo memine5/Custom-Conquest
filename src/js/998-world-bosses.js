@@ -67,13 +67,13 @@ function bossLand(n) {
   return !cells[n].sea;
 }
 /* ---- setup: lairs and first bosses ---- */
-function bossHops(from, ok) {
+function bossHops(from, ok, sea) {
   var dist = {},
     q = [from];
   dist[from] = 0;
   for (var i = 0; i < q.length; i++)
     cells[q[i]].nb.forEach(function (w) {
-      if (dist[w] !== undefined || !bossLand(w) || (ok && !ok(w))) return;
+      if (dist[w] !== undefined || (!sea && !bossLand(w)) || (ok && !ok(w))) return;
       dist[w] = dist[q[i]] + 1;
       q.push(w);
     });
@@ -257,7 +257,7 @@ function bossNewTurn() {
     if (u) {
       /* healing: 10% of max HP, rounded up, after a turn without combat */
       if (u.fT !== T - 1 && u.hp < u.mhp) u.hp = Math.min(u.mhp, u.hp + Math.ceil(u.mhp * 0.1));
-      var nm = bossMhp(b, T);
+      var nm = bossMhp(b, T) + (u.bfx || 0);
       if (nm !== u.mhp) {
         u.hp += nm - u.mhp;
         u.mhp = nm;
@@ -329,7 +329,7 @@ function bossRewards() {
     L.chs = 0;
     delete G.bs.lk[uid];
     if (!k) return;
-    var gold = L.big ? 100 : 50,
+    var gold = Math.round((L.big ? 100 : 50) * bossStr((G.bs.kt && G.bs.kt[uid]) || G.turn)),
       art = G.elites && !G.art[k] && !hasElite(k) ? 1 : 0;
     G.gold[k] += gold;
     G.art[k] += art;
@@ -395,7 +395,10 @@ function bossRewards() {
     var wasD = !!(t && (t.dead || t.cd)),
       r = dh.apply(this, arguments);
     try {
-      if (G && G.bs && isBoss(t) && !wasD && t.dead && x && isSeat(x.o)) G.bs.lk[t.id] = x.o;
+      if (G && G.bs && isBoss(t) && !wasD && t.dead && x && isSeat(x.o)) {
+        G.bs.lk[t.id] = x.o;
+        (G.bs.kt = G.bs.kt || {})[t.id] = G.turn;
+      }
     } catch (e) {}
     return r;
   };

@@ -33,7 +33,7 @@ ok(r1===n0+3&&!sv.sv,'extra dice are rolled once and spent '+r1);
 // Tribute
 const tb=as(0,'greed'),vic=mk(2,tb.at);G().gold[2]=10;K.hit({u:tb,o:9},vic,res(),1);
 ok(G().gold[2]===9&&L[0].tr===1,'Tribute takes 1g');
-tb.dead=true;G().bs.lk[tb.id]=1;const g1=G().gold[1];K.rewards();ok(G().gold[1]===g1+51,'tribute is paid with the reward');G().turn=L[0].resp;B.newTurn();ok(!!B.unit(L[0]),'boss returned');
+tb.dead=true;G().bs.lk[tb.id]=1;const g1=G().gold[1];K.rewards();ok(G().gold[1]===g1+Math.round(50*w.RealmBosses.str(G().turn))+1,'tribute is paid with the reward');G().turn=L[0].resp;B.newTurn();ok(!!B.unit(L[0]),'boss returned');
 // Rot
 as(0,'undead');const u2=mk(2,L[0].mid);ok(K.madTier({at:L[0].mid},u2,10)===8,'Rot lowers an enemy die tier in the lair');
 ok(K.madTier({at:L[0].mid},u2,6)===6,'never below d6');
