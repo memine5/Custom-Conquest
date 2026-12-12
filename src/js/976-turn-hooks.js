@@ -62,7 +62,8 @@ function t976Check() {
   T976.ready = s.ready;
   T976.alli = s.alli;
   T976.vote = s.vote;
-  T976.over = s.over;
+  /* the win / lose sound waits until the last fight has been played */
+  T976.over = s.over && !o.over && arBusy() ? o.over : s.over;
   T976.off = s.off;
 }
 (function () {

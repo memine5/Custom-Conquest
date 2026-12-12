@@ -163,6 +163,7 @@
     "js/998-big-boss.js",
     "js/998-worldbound.js",
     "js/998-reward-hold.js",
+    "js/998-calm-render.js",
    "js/999-boot.js"
   ]
  },

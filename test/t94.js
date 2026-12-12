@@ -13,7 +13,7 @@ G().cardset={eh:7,th:2,ed:1,td:1,so:2,bf:true};ok(I.hmax(1)===7&&I.tmax(1)===2,'
 // opening hand with the Stars deck (Celestial Alignment is a permanent buff)
 function fresh(cs){G().cardset=cs;D().perform({a:'deck',deck:deck('stars').id});C().started=false;C().opened=false;C().hand[1]=[];C().disc[1]=[]}
 fresh({eh:5,th:3,ed:0,td:0,so:2,bf:true});
-const buffs=['stars-stargazing','stars-celestial-alignment'].filter(id=>C().pile[1].includes(id));
+const buffs=['stars-celestial-alignment'].filter(id=>C().pile[1].includes(id));
 G().ph=0;I.drawPhase();
 const hand=C().hand[1];
 ok(buffs.every(b=>hand.includes(b)),'permanent buff cards are in the opening hand: '+hand.join(','));

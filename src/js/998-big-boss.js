@@ -240,9 +240,22 @@ function bbMove(L, u) {
     if (L && L.big) {
       var u = bossUnit(L);
       if (u && (u.ch || u.home)) {
+        var at0 = u.at;
         try {
-          if (bbMove(L, u)) return;
-        } catch (e) {}
+          if (bbMove(L, u)) {
+            if (u.at === at0 && u.ch && u.stallT !== G.turn) {
+              u.stallT = G.turn;
+              log("💀 The Worldbound boss holds its position at " + cells[u.at].name + " this turn while chasing " + F[u.ch].name + ".");
+            }
+            return;
+          }
+        } catch (e) {
+          /* never hide a failure: say so in the log and the console, then carry on with the lair walk */
+          log("💀 The Worldbound boss could not follow its chase this turn (" + (e && e.message) + "). It walks around its lair instead.");
+          try {
+            console.error("Worldbound boss chase failed", e);
+          } catch (e2) {}
+        }
       }
     }
     return mo.apply(this, arguments);

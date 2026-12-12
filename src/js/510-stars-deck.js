@@ -847,11 +847,9 @@ function doStarPick(k, j) {
     return "";
   }
   C.sp[k] = null;
-  C.bz = C.bz || [{}, {}, {}, {}, {}];
-  C.bz[k] = C.bz[k] || {};
-  C.bz[k][id] = (C.bz[k][id] || 0) + 1;
-  C.hand[k].push(id);
-  log(F[k].name + " reads " + (c ? c.name : "a card") + " in the stars and gains a bonus copy. It is destroyed when played.");
+  C.th = C.th || seatArr(newList);
+  C.th[k].push(id);
+  log(F[k].name + " reads " + (c ? c.name : "a card") + " in the stars and gains it as a bonus card.");
   return "";
 }
 FX["stars-constellation"] = function (k, p) {

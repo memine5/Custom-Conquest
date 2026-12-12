@@ -16,7 +16,24 @@ var CHANGELOG = [
     v: 10,
     cur: true,
     title: "Everything since the last merge",
-    areas: [],
+    areas: [
+      [
+        "cards",
+        [
+          "Stargazing is a normal card: it is not Lasting and is not destroyed when played, and it goes to your discard pile.",
+          "The Event card you pick with Stargazing is a Bonus card: it does not count towards your hand size and is destroyed after use.",
+        ],
+      ],
+      [
+        "fixes",
+        [
+          "The hand no longer flashes when a bot buys or moves: Treasure cards keep their shine instead of restarting it, and the Plan, Go and Strike tag in the phase bar only fades in when the step starts.",
+          "A card, Trophy card or choice bar that a dungeon or boss reward gives now appears when the reward text plays, not before the fight is over. This includes the card from Milestone effects.",
+          "The flag sound for a captured space and the win or lose sound wait until the arena has closed.",
+          "If the Worldbound boss stays in place while chasing, the log now says so, and an error in its chase is written to the log.",
+        ],
+      ],
+    ],
   },
   {
     v: 9,

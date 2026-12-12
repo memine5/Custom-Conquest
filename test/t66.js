@@ -37,7 +37,7 @@ e=play('stars-supernova',{});ok(e==='','supernova plays '+e);const bt2=(G().batt
 // 7 stargazing
 clr();const h0=G().cards.hand[1].length;
 e=play('stars-stargazing',{});ok(e==='','stargazing plays '+e);const sp=G().cards.sp&&G().cards.sp[1];ok(sp&&sp.ids.length===3,'three cards offered');const pickId=sp.ids[0];
-e=P({a:'spick',j:0,as:1});ok(e===''&&G().cards.hand[1].includes(pickId),'picked card added');
+e=P({a:'spick',j:0,as:1});ok(e===''&&(G().cards.th[1]||[]).includes(pickId)&&G().cards.hand[1].length===h0-1,'picked card goes to the bonus slot, not the hand');
 // 8 constellation
 const own=[];C.forEach((c,n)=>{if(land(n)&&own.length<3&&n!==cap)own.push(n)});own.forEach(n=>P({a:'sbown',zone:n,owner:1,at:n,o:1,as:1}));
 own.forEach(n=>{C[n].owner=1});

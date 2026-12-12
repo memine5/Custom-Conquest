@@ -28,7 +28,8 @@ function mv981Check() {
     if (fxNewGame()) MV981.ok = false;
   }
   var s = mv981Snap(),
-    o = MV981;
+    o = MV981,
+    held = false;
   if (o.ok && mvOk()) {
     if (s.seq > o.seq) {
       var kind = "",
@@ -54,13 +55,15 @@ function mv981Check() {
       Object.keys(s.own).forEach(function (n) {
         if (o.own[n] !== undefined && o.own[n] !== s.own[n] && !fogged(+n)) flip = true;
       });
-      if (flip) mvSound("flag");
+      /* a space that changed hands in a fight plays its flag sound after the arena has closed */
+      if (flip && arBusy()) held = true;
+      else if (flip) mvSound("flag");
     }
   }
   MV981.ok = true;
   MV981.seq = s.seq;
   MV981.on = s.on;
-  MV981.own = s.own;
+  if (!held) MV981.own = s.own;
 }
 (function () {
   var r0 = render;
