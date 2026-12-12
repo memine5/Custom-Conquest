@@ -21,7 +21,7 @@ for(const dk in nk){const u=as(0,dk);ok(nk[dk].every(k=>K.kwOf(u,k)),dk+' boss h
 // hover text
 const bu=as(0,'blood'),d=K.defOf(bu.def),t=K.tip(bu,d);
 ok(t.hp===bu.mhp&&t.dmg===bu.bd.n+'d'+bu.bd.d,'hover shows this turn’s HP and dice');
-ok(t.kw.some(x=>x.n==='Siphon'&&/Heals 1 HP/.test(x.d))&&t.kw.some(x=>/Boss power: Crimson Dagger/.test(x.n)),'hover lists the unique keyword and the boss power');
+ok(t.kw.some(x=>x.n==='Siphon'&&/Heals 1 HP/.test(x.d))&&t.kw.some(x=>/Trophy card: Crimson Dagger/.test(x.n)),'hover lists the unique keyword and the Trophy card');
 ok(/Lair of/.test(K.lairText(L[0].mid)),'lair space text');
 // Siphon
 bu.hp=bu.mhp-5;const f1=mk(2,bu.at);K.hit({u:bu,o:9},f1,res(),1);ok(bu.hp===bu.mhp-4,'Siphon heals 1 HP per hit');

@@ -43,7 +43,7 @@ var BOSSPW = {
   momentum: ["Gale force wings", "Your units can move in any phase (they keep their movement cap)."],
   blood: ["Crimson Dagger", "Gain 1g whenever an allied Foot Soldier dies."],
   greed: ["Hoarder’s Ledger", "Steal 10% of the other players’ income, adding the stolen income to yours."],
-  undead: ["Crypt", "Your units reduce enemy dice tiers by 1."],
+  undead: ["Crypt Hex", "Your units reduce enemy dice tiers by 1."],
 };
 function bossCap(s) {
   return s.charAt(0).toUpperCase() + s.slice(1);
@@ -81,7 +81,7 @@ function bossTipDef(u, d) {
   var pw = BOSSPW[BOSSPOOL[d.bi].dk],
     L = u.lair !== undefined && G.bs ? G.bs.lairs[u.lair] : null;
   o.kw = (d.kw || []).concat([
-    { n: "Boss power: " + pw[0], d: pw[1] + " Held by: " + (G.bs && G.bs.pw[BOSSPOOL[d.bi].name] ? F[G.bs.pw[BOSSPOOL[d.bi].name]].name : "nobody") + "." },
+    { n: "Trophy card: " + pw[0], d: pw[1] + " Held by: " + (G.bs && G.bs.pw[BOSSPOOL[d.bi].name] ? F[G.bs.pw[BOSSPOOL[d.bi].name]].name : "nobody") + "." },
   ]);
   if (u.shm)
     o.kw = o.kw.concat([{ n: "Shield", d: u.sh + "/" + u.shm + " HP. Hits go to the shield first. While it stands, enemy units can\u2019t leave this space." }]);
@@ -106,7 +106,7 @@ function bossLairText(n) {
         u.bd.d +
         "."
       : "beaten, it returns on turn " + L.resp + ".") +
-    " Beating it gives 50g, 1 artifact and its boss power."
+    " Beating it gives 50g, 1 artifact and its Trophy card."
   );
 }
 /* ---- keyword effects ---- */

@@ -35,7 +35,7 @@ K.trig(tp.at,3,[v]);ok(v.dead||G().traps.every(x=>x!==tp),'trap fires and is use
 const gcount=at=>G().units.filter(u=>u.def==='guardian'&&u.at===at&&!u.dead).length;
 const am=G().traps.find(t=>t.o===9&&L[1].cells.includes(t.at))||(G().traps.push({id:G().nid++,t:'ambush',o:9,at:L[1].cells[0],hid:true}),G().traps[G().traps.length-1]);am.t='ambush';
 G().turn=1;K.trig(am.at,3,[]);ok(gcount(am.at)===1,'Ambush summons 1 guardian early '+gcount(am.at));
-G().traps.push({id:G().nid++,t:'ambush',o:9,at:L[1].cells[0],hid:true});const before=gcount(L[1].cells[0]);G().turn=30;K.trig(L[1].cells[0],3,[]);ok(gcount(L[1].cells[0])-before===3,'Ambush summons 3 guardians at turn 30');
+G().traps=G().traps.filter(t=>t.at!==L[1].cells[0]);G().traps.push({id:G().nid++,t:'ambush',o:9,at:L[1].cells[0],hid:true});const before=gcount(L[1].cells[0]);G().turn=30;K.trig(L[1].cells[0],3,[]);ok(gcount(L[1].cells[0])-before===3,'Ambush summons 3 guardians at turn 30');
 // Reflect
 const rf=as(2,'illusion');const cp0=()=>G().units.filter(u=>u.ph&&u.lair===rf.lair&&!u.dead).length;
 const c00=cp0();G().turn++;K.newTurn();ok(cp0()-c00===3,'three copies per turn '+(cp0()-c00));G().turn++;K.newTurn();ok(cp0()-c00===6,'no cap');

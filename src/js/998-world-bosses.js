@@ -331,7 +331,8 @@ function bossRewards() {
     try {
       msc = mlDungeonCard(k);
     } catch (e) {}
-    G.bs.pw[L.nm] = k;
+    if (typeof trophyGive === "function") trophyGive(k, L.nm);
+    else G.bs.pw[L.nm] = k;
     try {
       G.dfx = (G.dfx || []).filter(function (x) {
         return x.t >= G.turn - 1;
@@ -355,7 +356,7 @@ function bossRewards() {
         "g" +
         (art ? ", +1 artifact" : "") +
         (msc ? ", and draws " + msc : "") +
-        ", and now holds its boss power. It returns in 5 turns.",
+        ". It returns in 5 turns.",
     );
   });
 }

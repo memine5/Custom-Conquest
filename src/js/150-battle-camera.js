@@ -4270,7 +4270,7 @@ var LSET = [
   {
     k: "bosses",
     t: "World bosses",
-    d: "Dungeons are replaced. Each kingdom gets a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. Beating one pays 50g, 1 artifact and its boss power, and it returns 5 turns later.",
+    d: "Dungeons are replaced. Each kingdom gets a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. Beating one pays 50g, 1 artifact and its Trophy card, and it returns 5 turns later.",
     def: false,
   },
   {

@@ -506,3 +506,11 @@ body.spec #endvotebtn{display:none!important}
 #ovcol{display:inline-flex;flex-direction:column;align-items:stretch;gap:3px}
 #ovcol .ovrow{display:flex;gap:8px}
 #ovcol #planrun{margin:0;font-size:11px;padding:2px 8px;line-height:1.3}
+/* Trophy cards (Request DW) */
+.hcard.tro{--dc:#c9a24a;border-color:var(--dc);background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 22%,#17120a),#120e07);box-shadow:inset 0 3px 0 var(--dc),0 0 10px color-mix(in srgb,var(--dc) 35%,transparent);cursor:default}
+.hcard.tro .hph{color:color-mix(in srgb,var(--dc) 70%,#fff)}
+.trophylist{display:flex;flex-wrap:wrap;gap:10px;padding:6px 2px}.trophylist .hint{flex:1 0 100%;margin:0 0 4px}.trophylist .hcard.trocx{width:210px;min-height:120px}
+.trophypop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9000;background:var(--panel,#1a1710);border:2px solid #c9a24a;border-radius:12px;padding:14px 18px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 14px 40px rgba(0,0,0,.6);animation:trpop .35s cubic-bezier(.2,.9,.3,1.2);cursor:pointer;max-width:min(360px,92vw)}
+.trophypop h3{margin:0}.trophypop .hcard{width:220px}.trophypop p{margin:0;text-align:center}
+@keyframes trpop{from{opacity:0;transform:translate(-50%,-46%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@media(prefers-reduced-motion:reduce){.trophypop{animation:none}}
