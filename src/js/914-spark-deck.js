@@ -278,7 +278,7 @@ function spFoeNow(o, n, seen) {
     var key = o + "|" + v;
     if (seen && seen[key]) return;
     if (seen) seen[key] = 1;
-    var h = spDice(spUnitsAt(n, v), 6);
+    var h = spDice(spUnitsAt(n, v), G.bs && typeof trophyHas === "function" && trophyHas(o, "spark") ? 8 : 6);
     log("🔥 The fire at " + cells[n].name + " attacks " + F[v].name + "’s units: " + h + (h === 1 ? " hit." : " hits."));
     spHit(o, n, v, h);
   });

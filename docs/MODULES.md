@@ -12,7 +12,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 220 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 268 | Movement glide | glideFor |
-| `150-battle-camera.js` | 4332 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 4334 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 473 | Win conditions | allyIntent |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
@@ -193,6 +193,6 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-multi-select.js` | 113 | Ctrl-click selects units on several spaces (Request DP) | reachCore, moveTo, render |
 | `998-world-bosses.js` | 477 | World bosses (lobby modifier, Request DR) | def, nextPhase, dungeons, dealHit, startBattles, startLobby, render |
 | `998-boss-keywords.js` | 501 | World bosses part 2 (Request DS): boss keywords, boss powers text and hover text | dealHit, bossRewards, madTier, rollSet, commit, nextPhase, bossMoveOne, bossSetup, bossSpawn, dealHit0, doMove, bossNewTurn, trigTraps, fightRound0, fightRound |
-| `998-trophy-cards.js` | 306 | Trophy cards (Request DW): the boss powers as cards | applyIntent, dealHit, income, drawPhase, holder, smRegionMine, rw, madTier, renderHandBar, render |
+| `998-trophy-cards.js` | 497 | Trophy cards (Request DW): the boss powers as cards | applyIntent, dealHit, income, drawPhase, holder, smRegionMine, rw, madTier, tbOf, kw, autoHid, commit, nextPhase, runAmok, ilBattlePoof, phaseIdle, renderHandBar, render |
 | `998-reward-hold.js` | 78 | Dungeon rewards show up with their popup (Request DO) | render, dfxShow |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

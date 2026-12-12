@@ -78,15 +78,34 @@ CHCRUN.trophy = function (k, o) {
     } catch (e) {}
     return a0.apply(this, arguments);
   };
-  /* Crimson Dagger: gain 1g whenever one of your Foot Soldiers dies */
+  /* Crimson Dagger: gain 1g whenever one of your Foot Soldiers dies. Stalker's Mark: your hits deal 2 HP in the first combat round.
+     Tyrant's Spark: a unit of yours that dies ignites its space for 1 turn */
   var dh = dealHit;
-  dealHit = function (x, t) {
-    var wasD = !!(t && (t.dead || t.cd)),
-      r = dh.apply(this, arguments);
+  dealHit = function (x, t, res, amt) {
+    var wasD = !!(t && (t.dead || t.cd));
+    try {
+      if (
+        G &&
+        G.bs &&
+        x &&
+        x.u &&
+        amt > 0 &&
+        CTX &&
+        CTX.round === 0 &&
+        (G.battles || []).indexOf(CTX) >= 0 &&
+        trophyHas(x.u.owner, "smoke")
+      )
+        amt = amt + 1;
+    } catch (e) {}
+    var r = dh.call(this, x, t, res, amt);
     try {
       if (G && G.bs && !wasD && t && t.dead && t.def === "foot" && trophyHas(t.owner, "blood")) {
         G.gold[t.owner] += 1;
         log("🏆 Crimson Dagger: " + F[t.owner].name + " gains 1g.");
+      }
+      if (G && G.bs && !wasD && t && t.dead && !t.dice && t.owner !== 9 && trophyHas(t.owner, "spark") && !cells[t.at].sea) {
+        log("🏆 Tyrant’s Spark: " + F[t.owner].name + "’s fallen unit sets its space alight.");
+        spIgnite(t.at, t.owner, 1);
       }
     } catch (e) {}
     return r;
@@ -177,6 +196,178 @@ CHCRUN.trophy = function (k, o) {
       }
     } catch (e) {}
     return f;
+  };
+})();
+/* ---- the other seven Trophy cards (Request DX) ---- */
+/* Heart of the Mountain: units +1 HP, constructions +5 HP (Wall, Shield, Fortification, Castle, Citadel) */
+function tpBuilt(u) {
+  return u.def === "fort" || isCastle(u);
+}
+function tpHeartSync() {
+  if (!G || !G.bs || !G.fx) return;
+  [G.fx.iwall, G.fx.dome].forEach(function (L) {
+    (L || []).forEach(function (x) {
+      var want = x.o && x.o !== 9 && trophyHas(x.o, "stone") ? 5 : 0,
+        have = x.hb || 0;
+      if (want !== have) {
+        x.hp = Math.max(1, x.hp + want - have);
+        x.hb = want;
+      }
+    });
+  });
+}
+/* Gale force wings: units of the holder can move outside the Move phase, with their normal movement budget */
+function tpWingsU(u) {
+  if (!G || !G.bs || !u || u.dead || u.wg !== G.turn || !(u.left > 0) || G.ph < 1 || !trophyHas(u.owner, "momentum")) return false;
+  var p = PH[G.ph];
+  if (p === "Move") return false;
+  if (p === "Combat" && (G.battles || []).some(function (b) { return !b.done; })) return false;
+  return true;
+}
+function tpWingsAny() {
+  return !!G && !!G.bs && G.units.some(function (u) { return tpWingsU(u); });
+}
+(function () {
+  var tb0 = tbOf;
+  tbOf = function (u) {
+    var v = tb0.apply(this, arguments);
+    try {
+      if (G && G.bs && !u.dice && u.owner !== 9 && trophyHas(u.owner, "stone")) v += tpBuilt(u) ? 5 : 1;
+    } catch (e) {}
+    return v;
+  };
+  /* Drowned Veil: Amphibious, and hidden on sea spaces */
+  var kw0 = kw;
+  kw = function (u, k) {
+    var h = kw0.apply(this, arguments);
+    if (!h && k === "amphibious" && G && G.bs && u && !u.dead && u.owner !== 9) {
+      try {
+        if (trophyHas(u.owner, "sleet") && !hasSt(u, "Silenced")) return true;
+      } catch (e) {}
+    }
+    return h;
+  };
+  var ah0 = autoHid;
+  autoHid = function (u) {
+    var h = ah0.apply(this, arguments);
+    if (h || !G || !G.bs || !u || u.dead || u.def === "guardian" || u.owner === 9) return h;
+    try {
+      if (
+        trophyHas(u.owner, "sleet") &&
+        cells[u.at].sea &&
+        !G.units.some(function (x) {
+          return !x.dead && x.owner !== u.owner && x.at === u.at;
+        })
+      )
+        return true;
+    } catch (e) {}
+    return h;
+  };
+  /* constructions follow whoever holds the card; Rusty Hammer, Gale force wings and the Combat check run on phase changes */
+  var cm0 = commit;
+  commit = function () {
+    try {
+      tpHeartSync();
+    } catch (e) {}
+    return cm0.apply(this, arguments);
+  };
+  var np0 = nextPhase;
+  nextPhase = function () {
+    var saved = null,
+      ph0 = G ? G.ph : 0,
+      t0 = G ? G.turn : 0;
+    try {
+      if (G && G.bs && PH[G.ph + 1] === "Move") {
+        saved = {};
+        G.units.forEach(function (u) {
+          if (u.wg === G.turn && !u.dead) saved[u.id] = u.left;
+        });
+      }
+    } catch (e) {}
+    var r = np0.apply(this, arguments);
+    try {
+      if (G && G.bs && (G.ph !== ph0 || G.turn !== t0)) {
+        var p = PH[G.ph];
+        if (p === "Move" && saved)
+          G.units.forEach(function (u) {
+            if (saved[u.id] !== undefined) {
+              u.left = Math.min(u.left, saved[u.id]);
+              if (G.mvsnap && G.mvsnap.u[u.id]) G.mvsnap.u[u.id][1] = u.left;
+            }
+          });
+      }
+    } catch (e) {}
+    return r;
+  };
+  /* Gale force wings: every Draw phase refills the holder's movement; Rusty Hammer: every Recruit phase brings an Equip card */
+  var dpw = drawPhase;
+  drawPhase = function () {
+    var r = dpw.apply(this, arguments);
+    try {
+      if (G && G.bs)
+        G.units.forEach(function (u) {
+          if (u.dead || u.owner === 9 || !trophyHas(u.owner, "momentum")) return;
+          u.left = Math.max(0, mvOf(u) - (hasSt(u, "Slowed") ? 1 : 0) - stormPen(u));
+          u.wg = G.turn;
+        });
+    } catch (e) {}
+    return r;
+  };
+  var ra0 = runAmok;
+  runAmok = function () {
+    try {
+      if (G && G.bs) {
+        G.bs.hm = G.bs.hm || {};
+        seatKs().forEach(function (k) {
+          if (isOff(k) || !trophyHas(k, "forge") || G.bs.hm[k] === G.turn) return;
+          var id = foRandAtt();
+          if (!id) return;
+          G.bs.hm[k] = G.turn;
+          var C = ensureCards(),
+            c = cardById(id);
+          C.th = C.th || seatArr(newList);
+          C.th[k].push(id);
+          plog(k, F[k].name + "’s Rusty Hammer forges " + (c ? c.name : "an Equip card") + " (it doesn’t count towards your hand size).");
+          log("🏆 Rusty Hammer: " + F[k].name + " gains an Equip card.");
+        });
+      }
+    } catch (e) {}
+    return ra0.apply(this, arguments);
+  };
+  /* Cracked Mirror: your illusory copies each deal 1 hit before they disappear */
+  var ib0 = ilBattlePoof;
+  ilBattlePoof = function (b) {
+    try {
+      if (G && G.bs && b)
+        G.units
+          .filter(function (u) {
+            return u.at === b.at && u.ph && !u.dead && trophyHas(u.owner, "illusion");
+          })
+          .forEach(function (u) {
+            var en = okT(b, { owner: u.owner }, 0, false);
+            if (!en.length) return;
+            var t = en[Math.floor(Math.random() * en.length)],
+              res = { kill: [], cap: [], dice: [] },
+              oc = CTX;
+            CTX = b;
+            try {
+              dealHit({ o: u.owner, u: u }, t, res, 1);
+            } finally {
+              CTX = oc;
+            }
+            log("🏆 Cracked Mirror: a copy of " + F[u.owner].name + " hits " + F[t.owner].name + "’s " + def(t.def).name + " before it vanishes.");
+          });
+    } catch (e) {}
+    return ib0.apply(this, arguments);
+  };
+  /* Gale force wings must keep the idle-phase skip from running past the holder's chance to move */
+  var pi0 = phaseIdle;
+  phaseIdle = function () {
+    var r = pi0.apply(this, arguments);
+    try {
+      if (r && tpWingsAny()) return false;
+    } catch (e) {}
+    return r;
   };
 })();
 /* ---- the Trophy cards in your hand, after the Treasure cards ---- */
@@ -277,7 +468,7 @@ function trophyPop(e) {
     if (typeof sndOk === "function" && sndOk("ui") && window.SNDUIM && SNDUIM.pick) SNDUIM.pick();
   } catch (x) {}
 }
-window.RealmTrophy = { list: TROPHY, of: trophyOf, has: trophyHas, give: trophyGive, holder: trophyHolder, card: trophyCardEl,
+window.RealmTrophy = { ctx: function (b) { CTX = b; }, tb: function (u) { return tbOf(u); }, kw: function (u, k) { return kw(u, k); }, hid: function (u) { return autoHid(u); }, sync: function () { tSync(); }, okT: function () { return okT.apply(this, arguments); }, np: function () { return nextPhase(); }, retreat: function (b, o, d) { return doRetreat(b, o, d); }, poof: function (b) { return ilBattlePoof(b); }, heartSync: tpHeartSync, wings: tpWingsU, list: TROPHY, of: trophyOf, has: trophyHas, give: trophyGive, holder: trophyHolder, card: trophyCardEl,
   pop: trophyPop,
   hit: function () {
     return dealHit.apply(this, arguments);

@@ -2314,7 +2314,7 @@ function okT(b, src, only, l1, v) {
         return lvlB(u, b);
       }),
     ),
-    mx = kw(src, "eldritch blast") || (typeof bkw === "function" && bkw(src, "vanishing")) ? 99 : mn + (karc(src, b) ? 1 : 0),
+    mx = kw(src, "eldritch blast") || (typeof bkw === "function" && bkw(src, "vanishing")) || (typeof trophyHas === "function" && G.bs && trophyHas(src.owner, "smoke")) ? 99 : mn + (karc(src, b) ? 1 : 0),
     cap = !l1 && kw(src, "capsize"),
     ok = en.filter(function (u) {
       /* Capsize can always target Transporters, whatever their level */
@@ -3034,15 +3034,17 @@ function doRetreat(b, o, dest) {
   var r1 = 1 + Math.floor(Math.random() * 20),
     r2 = 1 + Math.floor(Math.random() * 20);
   b.log.push(F[o].name + " tries to retreat: d20 " + r1 + "+" + f1 + " against " + r2 + "+" + f2 + ".");
-  var rrx = G.fx && G.fx.rr && G.fx.rr[o];
+  var rrx = (G.fx && G.fx.rr && G.fx.rr[o]) || (G.bs && typeof trophyHas === "function" && trophyHas(o, "illusion"));
   var rtDice = { r1: r1, f1: f1, r2: r2, f2: f2 },
     rtEn = [];
   en.forEach(function (u) {
     if (rtEn.indexOf(u.owner) < 0) rtEn.push(u.owner);
   });
   if (rrx) {
-    G.fx.rr[o] = false;
-    b.log.push(F[o].name + " uses Rapid Retreat: the retreat automatically succeeds.");
+    if (G.fx && G.fx.rr && G.fx.rr[o]) {
+      G.fx.rr[o] = false;
+      b.log.push(F[o].name + " uses Rapid Retreat: the retreat automatically succeeds.");
+    } else b.log.push(F[o].name + "’s Cracked Mirror: the retreat automatically succeeds.");
   }
   var CAUGHT = 0,
     go = function () {

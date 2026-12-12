@@ -2343,7 +2343,7 @@ function canStep(u) {
     !hasSt(u,"Frozen") &&
     !(!sbFree() && (inFight(u) || betrayLock(u)) && !hasSt(u,"Slippery")) &&
     !(u.bt === G.turn - 1 && wellsAt(u.owner)) &&
-    (PH[G.ph] === "Move" || (u.fl === G.turn && (u.flp === undefined || u.flp === G.ph) && !inFight(u)))
+    (PH[G.ph] === "Move" || tpWingsU(u) || (u.fl === G.turn && (u.flp === undefined || u.flp === G.ph) && !inFight(u)))
   );
 }
 function reachCore(idm) {
@@ -3709,12 +3709,12 @@ function moveOn() {
   return (
     PH[G.ph] === "Move" ||
     G.units.some(function (u) {
-      return u.fl === G.turn && (u.flp === undefined || u.flp === G.ph) && u.left > 0 && !u.dead;
+      return (u.fl === G.turn && (u.flp === undefined || u.flp === G.ph) && u.left > 0 && !u.dead) || tpWingsU(u);
     })
   );
 }
 function movable(u) {
-  return moveOn() && (PH[G.ph] === "Move" || u.fl === G.turn) && u.owner === acting && u.left > 0 && !u.dead;
+  return moveOn() && (PH[G.ph] === "Move" || u.fl === G.turn || tpWingsU(u)) && u.owner === acting && u.left > 0 && !u.dead;
 }
 var upOpen = false,
   upSel = -2,
