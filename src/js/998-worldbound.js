@@ -1,4 +1,4 @@
-/* ===== Worldbound keywords (Request DZ): the Big Boss gains one on top of its unique keyword =====
+/* ===== Worldbound keywords (Request DZ): the Worldbound boss gains one on top of its unique keyword =====
    BOSSWB[deck] = [name, key, rules text]. All thirteen. */
 var BOSSWB = {
   fate: ["Preordained", "preordained", "Its dice always roll their highest face."],
@@ -18,7 +18,7 @@ var BOSSWB = {
 function wbBig(u) {
   return !!u && !u.dead && isBoss(u) && u.lair !== undefined && !!G && !!G.bs && !!G.bs.lairs[u.lair] && !!G.bs.lairs[u.lair].big;
 }
-/* does this unit have the given Worldbound keyword (only the Big Boss can) */
+/* does this unit have the given Worldbound keyword (only the Worldbound boss can) */
 function bwk(u, k) {
   if (!wbBig(u)) return false;
   var w = BOSSWB[BOSSPOOL[BOSSDEFS[u.def].bi].dk];
@@ -151,7 +151,7 @@ function wbInferno(L) {
     } catch (e) {}
     return r;
   };
-  /* hover text of the Big Boss */
+  /* hover text of the Worldbound boss */
   var td = bossTipDef;
   bossTipDef = function (u, d) {
     var o = td.apply(this, arguments);
@@ -289,7 +289,7 @@ function wbBoss(b) {
     } catch (e) {}
     return f0.apply(this, arguments);
   };
-  /* when the Big Boss falls: converted units go home, its walls fall */
+  /* when the Worldbound boss falls: converted units go home, its walls fall */
   var br = bossRewards;
   bossRewards = function () {
     try {

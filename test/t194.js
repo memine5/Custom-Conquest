@@ -1,4 +1,4 @@
-// Request DY: the Big Boss
+// Request DY: the Worldbound boss
 const {JSDOM}=require('jsdom');
 let h=require('./lib').html(process.argv[2]);
 let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
@@ -12,11 +12,11 @@ w.document.getElementById("l-start").click();{const k=w.document.querySelector("
 return w}
 (async()=>{try{
 let w=await start(false);let D=()=>w.RealmDebug(),G=()=>D().G;
-ok(!w.RealmBigBoss.lair(),'toggle off: no Big Boss');
+ok(!w.RealmBigBoss.lair(),'toggle off: no Worldbound boss');
 w=await start(true);D=()=>w.RealmDebug();G=()=>D().G;const C=D().cells,B=w.RealmBigBoss,R=w.RealmBosses;
-const L=B.lair();ok(!!L&&L.big,'toggle on: a Big Boss lair exists');
+const L=B.lair();ok(!!L&&L.big,'toggle on: a Worldbound boss lair exists');
 const u=G().units.find(x=>x.id===L.boss);const pool=R.pool[L.bi];
-ok(u&&u.mhp===R.mhp(pool,G().turn)&&u.mhp>=Math.round(pool.hp*0.6*2),'Big Boss has double max HP ('+u.mhp+')');
+ok(u&&u.mhp===R.mhp(pool,G().turn)&&u.mhp>=Math.round(pool.hp*0.6*2),'Worldbound boss has double max HP ('+u.mhp+')');
 ok(u.bd.n===R.dice(pool,G().turn)&&u.bd.n>=Math.round(pool.n*0.8*1.5)-1,'and 50% more dice ('+u.bd.n+')');
 const others=G().bs.lairs.filter(x=>!x.big).map(x=>x.bi);ok(!others.includes(L.bi),'its boss is not used by any lair');
 ok(u.at===L.mid&&C[L.mid].lair===G().bs.lairs.indexOf(L)+1,'it sits in the centre lair');
@@ -26,11 +26,11 @@ G().bs.pw[L.nm]=0;R.rewards();
 ok(G().gold[1]===g0+Math.round(100*R.str(G().turn)),'beating it pays 100g scaled');
 ok(G().bs.pw[L.nm]===1,'and gives its Trophy card');
 const ch=G().cards.chc&&G().cards.chc[1];ok(ch&&ch.kind==='bbtarget'&&ch.opts.length===3,'the winner is offered the other 3 players');
-ok(/Choose who the Big Boss/.test(D().applyIntent(1,{a:'ready',as:1})||''),'cannot lock in before choosing');
+ok(/Choose who the Worldbound boss/.test(D().applyIntent(1,{a:'ready',as:1})||''),'cannot lock in before choosing');
 // ally pick breaks the alliance
 G().ally=[[1,2]];D().applyIntent(1,{a:'chcpick',as:1,j:ch.opts.findIndex(o=>o.v===2)});
 ok(!(G().ally||[]).some(p=>p[0]===1&&p[1]===2),'sending it after an ally breaks the alliance');
-const u2=G().units.find(x=>x.id===L.boss&&!x.dead);ok(u2&&u2.ch===2&&u2.at===L.mid,'the Big Boss is back at the centre and chasing player 2');
+const u2=G().units.find(x=>x.id===L.boss&&!x.dead);ok(u2&&u2.ch===2&&u2.at===L.mid,'the Worldbound boss is back at the centre and chasing player 2');
 // chase: half move, closest unit, no heal
 const mk=(o,at,def='foot')=>{const x={id:G().nid++,def,owner:o,at,hp:1,left:0};G().units.push(x);return x};
 const hops=(a,b)=>{const d={[a]:0},q=[a];for(let i=0;i<q.length;i++)C[q[i]].nb.forEach(x=>{if(d[x]===undefined&&!C[x].sea){d[x]=d[q[i]]+1;q.push(x)}});return d[b]};const capC=C.findIndex(c=>c.cap===2);u2.hp=Math.max(1,u2.mhp-5);const hp0=u2.hp;

@@ -1,5 +1,5 @@
-/* ===== Big Boss (Request DY) =====
-   Lobby modifier "Big Boss" (works with or without World bosses). One extra lair of up to 7 spaces in the middle of the map, with a random boss no kingdom
+/* ===== Worldbound boss (Request DY) =====
+   Lobby modifier "Worldbound boss" (works with or without World bosses). One extra lair of up to 7 spaces in the middle of the map, with a random boss no kingdom
    lair uses (+100% HP, +50% dice, see bossBig in 998-world-bosses.js). Whoever beats it picks a player (choice bar kind "bbtarget"); the boss
    comes back at once at the centre and chases the closest unit of that kingdom (u.ch = seat) at half its move, never healing. When it destroys
    the target's capital castle, or the target is out, it walks back to the centre (u.home). G.bs.bigbi = pool index, G.bs.bt[k] = pending pick. */
@@ -46,7 +46,7 @@ function bbSetup() {
   });
   if (!fr.length) return null;
   var bi = fr[Math.floor(Math.random() * fr.length)],
-    sea = true /* the Big Boss is always Amphibious */,
+    sea = true /* the Worldbound boss is always Amphibious */,
     nb = cells[mid].nb.filter(free),
     cs = [mid].concat(sea ? nb.slice(0, 4) : nb),
     sc = [];
@@ -68,10 +68,10 @@ function bbSetup() {
     cells[n].lair = G.bs.lairs.length;
   });
   bossSpawn(L);
-  log("The Big Boss, " + L.nm + ", waits in the middle of the map.");
+  log("The Worldbound boss, " + L.nm + ", waits in the middle of the map.");
   return L;
 }
-/* the player who beat the Big Boss picks who it marches on (bots send it at the strongest other kingdom) */
+/* the player who beat the Worldbound boss picks who it marches on (bots send it at the strongest other kingdom) */
 function bbOffer(k, L) {
   var qs = seatKs().filter(function (q) {
     return q !== k && !isOff(q);
@@ -110,15 +110,15 @@ function bbOpen(k) {
   chcOpen(
     k,
     "bbtarget",
-    "💀 The Big Boss",
-    "Choose a player. The Big Boss marches on their closest unit.",
+    "💀 The Worldbound boss",
+    "Choose a player. The Worldbound boss marches on their closest unit.",
     qs.map(function (q) {
       var al = allied(k, q);
       return {
         v: q,
         name: F[q].name,
         tag: al ? "Allied" : "Enemy",
-        text: al ? "This breaks your alliance." : "The Big Boss marches on this kingdom.",
+        text: al ? "This breaks your alliance." : "The Worldbound boss marches on this kingdom.",
       };
     }),
   );
@@ -131,7 +131,7 @@ function bbSend(k, q) {
   u.ch = q;
   u.home = 0;
   L.chs = q;
-  log("💀 " + F[k].name + " sends the Big Boss, " + L.nm + ", after " + F[q].name + ".");
+  log("💀 " + F[k].name + " sends the Worldbound boss, " + L.nm + ", after " + F[q].name + ".");
 }
 CHCRUN.bbtarget = function (k, o) {
   if (G.bs && G.bs.bt) delete G.bs.bt[k];
@@ -151,7 +151,7 @@ function bbCastle(q) {
     })
   );
 }
-/* one chase (or walk home) step for the Big Boss: half its move, rounded up, at least 1 */
+/* one chase (or walk home) step for the Worldbound boss: half its move, rounded up, at least 1 */
 function bbMove(L, u) {
   var q = u.ch;
   if (q) {
@@ -159,7 +159,7 @@ function bbMove(L, u) {
       return x.owner === q && !x.dead && !x.cd;
     });
     if (isOff(q) || !tg.length || !bbCastle(q)) {
-      log("💀 The Big Boss ends its chase and walks back to the middle of the map.");
+      log("💀 The Worldbound boss ends its chase and walks back to the middle of the map.");
       u.ch = 0;
       L.chs = 0;
       u.home = 1;
@@ -177,7 +177,7 @@ function bbMove(L, u) {
       return x.owner === q && !x.dead && !x.cd && d0[x.at] !== undefined;
     })) {
       /* nothing of theirs can be reached over land */
-      log("💀 The Big Boss cannot reach " + F[q].name + " over land and walks back to the middle of the map.");
+      log("💀 The Worldbound boss cannot reach " + F[q].name + " over land and walks back to the middle of the map.");
       u.ch = 0;
       L.chs = 0;
       u.home = 1;
@@ -228,7 +228,7 @@ function bbMove(L, u) {
   return true;
 }
 (function () {
-  /* the Big Boss is Amphibious */
+  /* the Worldbound boss is Amphibious */
   var kw0 = kw;
   kw = function (u, k) {
     var h = kw0.apply(this, arguments);
@@ -247,7 +247,7 @@ function bbMove(L, u) {
     }
     return mo.apply(this, arguments);
   };
-  /* a chasing or returning Big Boss never heals */
+  /* a chasing or returning Worldbound boss never heals */
   var nt = bossNewTurn;
   bossNewTurn = function () {
     try {
@@ -275,7 +275,7 @@ function bbMove(L, u) {
         var k = from || +it.as || acting,
           C = ensureCards();
         if (k && ((C.chc && C.chc[k] && C.chc[k].kind === "bbtarget") || (G.bs.bt && G.bs.bt[k])))
-          return "Choose who the Big Boss marches on first.";
+          return "Choose who the Worldbound boss marches on first.";
       }
     } catch (e) {}
     return a0.apply(this, arguments);
@@ -297,7 +297,7 @@ function bbMove(L, u) {
       } else if (fresh) delete G.bs;
     }
   };
-  /* the Big Boss is never hidden by fog */
+  /* the Worldbound boss is never hidden by fog */
   var fg = fogged;
   fogged = function (n) {
     try {
@@ -319,7 +319,7 @@ function bbMove(L, u) {
     if (r && L && L.big)
       r =
         r.replace(/ Beating it now gives [^.]*\./, "") +
-        " This is the Big Boss: beating it now gives " + Math.round(100 * bossStr(G.turn)) + "g and 1 artifact (and its Trophy card, unless it was chasing), and the winner sends it after another player.";
+        " This is the Worldbound boss: beating it now gives " + Math.round(100 * bossStr(G.turn)) + "g and 1 artifact (and the Trophy card of their own deck, unless it was chasing), and the winner sends it after another player.";
     return r;
   };
 })();

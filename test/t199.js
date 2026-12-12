@@ -1,4 +1,4 @@
-// Request EE: bosses count as elites, dungeons become land, sea lairs, Big Boss alone, boss smoke stays, ignite on sea
+// Request EE: bosses count as elites, dungeons become land, sea lairs, Worldbound boss alone, boss smoke stays, ignite on sea
 const {JSDOM}=require('jsdom');
 let h=require('./lib').html(process.argv[2]);
 let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
@@ -11,13 +11,13 @@ for(let i=0;i<4;i++)w.document.querySelectorAll('#lobby .rdy').forEach(b=>{if(!b
 w.document.getElementById("l-start").click();{const k=w.document.querySelector("#intro .iskip");if(k)k.click()}
 return w}
 (async()=>{try{
-// Big Boss alone: dungeons stay, only one lair
+// Worldbound boss alone: dungeons stay, only one lair
 let w=await start({bigboss:true});let D=()=>w.RealmDebug(),G=()=>D().G,C=D().cells;
-ok(!!G().bs&&G().bs.lairs.length===1&&G().bs.lairs[0].big,'Big Boss alone: one lair, the Big Boss');
-ok(C.some(c=>c.dungeon),'Big Boss alone: the dungeons stay');
-const BL=G().bs.lairs[0];ok(BL.wt===BL.cells.length+BL.cells.filter(n=>C[n].sea).length,'Big Boss lair weight counts each sea space twice');
-ok(BL.cells.filter(n=>!C[n].sea).every(n=>!C[n].dungeon),'Big Boss lair holds no dungeon');
-// bosses + Big Boss
+ok(!!G().bs&&G().bs.lairs.length===1&&G().bs.lairs[0].big,'Worldbound boss alone: one lair, the Worldbound boss');
+ok(C.some(c=>c.dungeon),'Worldbound boss alone: the dungeons stay');
+const BL=G().bs.lairs[0];ok(BL.wt===BL.cells.length+BL.cells.filter(n=>C[n].sea).length,'Worldbound boss lair weight counts each sea space twice');
+ok(BL.cells.filter(n=>!C[n].sea).every(n=>!C[n].dungeon),'Worldbound boss lair holds no dungeon');
+// bosses + Worldbound boss
 w=await start({bosses:true,bigboss:true});D=()=>w.RealmDebug();G=()=>D().G;C=D().cells;
 ok(!C.some(c=>c.dungeon),'bosses on: no dungeons left');
 ok(G().bs.lairs.filter(l=>!l.big).length===4,'one lair per player');

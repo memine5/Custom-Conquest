@@ -54,14 +54,45 @@ function trophyGive(k, nm) {
     { v: "swap", name: "Swap for " + n.n, tag: "Swap", text: n.t },
   ]);
 }
+/* the Worldbound boss gives the Trophy card of the winner's own deck (a random deck's when they have none). Only one player holds it:
+   a later winner takes it from the holder, who loses it, and gains their own deck's card. G.bs.bbt/bbd = holder and deck of that card. */
+function bbFinish(k, dk) {
+  var prev = G.bs.bbt || 0,
+    pd = G.bs.bbd || "";
+  if (prev && prev !== k && TROPHY[pd] && G.bs.pw[TROPHY[pd].boss] === prev) {
+    delete G.bs.pw[TROPHY[pd].boss];
+    G.bs.tfn = (G.bs.tfn || 0) + 1;
+    G.bs.tf = (G.bs.tf || []).concat([{ id: G.bs.tfn, nm: TROPHY[pd].boss, from: prev, to: k, t: G.turn, nw: TROPHY[dk].n }]).slice(-4);
+    log("🏆 " + F[k].name + " takes " + TROPHY[pd].n + " from " + F[prev].name + " and gains " + TROPHY[dk].n + " instead.");
+  }
+  G.bs.bbt = k;
+  G.bs.bbd = dk;
+}
+function bbTrophy(k) {
+  var C = ensureCards(),
+    dk = C && C.deck ? C.deck[k] : "";
+  if (!TROPHY[dk]) {
+    var ks = Object.keys(TROPHY);
+    dk = ks[Math.floor(Math.random() * ks.length)];
+  }
+  G.bs.bbp = { k: k, dk: dk };
+  trophyGive(k, TROPHY[dk].boss);
+  if (G.bs.pw[TROPHY[dk].boss] === k) {
+    delete G.bs.bbp;
+    bbFinish(k, dk);
+  }
+}
 CHCRUN.trophy = function (k, o) {
   var nm = G.bs && G.bs.tq && G.bs.tq[k];
   if (G.bs && G.bs.tq) delete G.bs.tq[k];
   if (!nm) return "";
-  var cur = trophyOf(k);
+  var cur = trophyOf(k),
+    bp = G.bs.bbp && G.bs.bbp.k === k && TROPHY[G.bs.bbp.dk].boss === nm ? G.bs.bbp : null;
+  if (bp) delete G.bs.bbp;
   if (o.v === "swap") {
     if (cur) delete G.bs.pw[TROPHY[cur].boss];
     trophyTake(k, nm);
+    if (bp) bbFinish(k, bp.dk);
   } else log("🏆 " + F[k].name + " keeps " + (cur ? TROPHY[cur].n : "their Trophy card") + ".");
   return "";
 };
@@ -424,7 +455,7 @@ function bossCardEl(b) {
     add(n, k ? k[1] : "");
   });
   add(bossCap(ks[1]), BOSSKW[ks[1]], "unique");
-  if (wb) add(wb[0], wb[2], "Big Boss only");
+  if (wb) add(wb[0], wb[2], "Worldbound boss only");
   el.appendChild(ul);
   return el;
 }
@@ -487,7 +518,7 @@ function trophyPop(e) {
   p.setAttribute("role", "dialog");
   p.appendChild(mk("h3", "🏆 Trophy card taken"));
   p.appendChild(trophyCardEl(dk));
-  p.appendChild(mk("p", F[e.to].name + " took " + TROPHY[dk].n + " from " + F[e.from].name + ".", "hint"));
+  p.appendChild(mk("p", F[e.to].name + " took " + TROPHY[dk].n + " from " + F[e.from].name + (e.nw ? " and gained " + e.nw + " instead" : "") + ".", "hint"));
   var close = function () {
     if (p.parentNode) p.remove();
     clearTimeout(TFTIMER);

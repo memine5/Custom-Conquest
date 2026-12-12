@@ -4277,8 +4277,8 @@ var LSET = [
   },
   {
     k: "bigboss",
-    t: "Big Boss",
-    d: "One extra boss sits in the middle of the map with double HP and 50% more dice. Beating it pays 100g (scaled by its strength), 1 artifact and its Trophy card, and the winner chooses a player: the Big Boss then marches on that player\u2019s closest unit until someone beats it or it destroys that player\u2019s capital, then walks back to the middle.",
+    t: "Worldbound boss",
+    d: "One extra boss sits in the middle of the map with double HP and 50% more dice. Beating it pays 100g (scaled by its strength), 1 artifact and the Trophy card of your own deck (taken from the player who held it), and the winner chooses a player: the Worldbound boss then marches on that player\u2019s closest unit until someone beats it or it destroys that player\u2019s capital, then walks back to the middle.",
     def: false,
   },
   {

@@ -50,7 +50,7 @@ function bossStr(t) {
 function bossDm(t) {
   return t < 5 ? 0.8 : 1 + 0.2 * Math.floor((t - 5) / 5);
 }
-/* the Big Boss (Request DY): +100% max HP and +50% dice */
+/* the Worldbound boss (Request DY): +100% max HP and +50% dice */
 function bossBig(b) {
   return !!(G && G.bs && G.bs.bigbi !== undefined && BOSSPOOL[G.bs.bigbi] === b);
 }
@@ -417,7 +417,8 @@ function bossRewards() {
     } catch (e) {}
     if (L.big && chs) {
       /* beaten while chasing: gold and artifact only */
-    } else if (typeof trophyGive === "function") trophyGive(k, L.nm);
+    } else if (L.big && typeof bbTrophy === "function") bbTrophy(k);
+    else if (typeof trophyGive === "function") trophyGive(k, L.nm);
     else G.bs.pw[L.nm] = k;
     try {
       G.dfx = (G.dfx || []).filter(function (x) {

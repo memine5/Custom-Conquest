@@ -12,14 +12,14 @@ w.document.getElementById("l-start").click();{const k=w.document.querySelector("
 const D=()=>w.RealmDebug(),G=()=>D().G,C=D().cells,B=w.RealmBigBoss,R=w.RealmBosses,W=w.RealmWorldbound,K=w.RealmBossKw;
 const L=B.lair();let u=G().units.find(x=>x.id===L.boss);
 const mk=(o,at,def='foot')=>{const x={id:G().nid++,def,owner:o,at,hp:5,left:0};G().units.push(x);return x};
-// keywords: force the Big Boss to each deck
+// keywords: force the Worldbound boss to each deck
 function asBoss(dk){const i=R.pool.findIndex(b=>b.dk===dk);L.bi=i;G().bs.bigbi=i;let x=G().units.find(y=>y.lair===G().bs.lairs.indexOf(L)&&!y.dead);if(!x){x=w.RealmBosses&&null}return i}
 function fresh(dk){const i=asBoss(dk);G().units=G().units.filter(y=>!(y.lair===G().bs.lairs.indexOf(L)));L.boss=0;const nu=w.RealmBosses.spawn?null:null;return i}
 // use bossSpawn through setup hook: spawn by rewards path is complex, so build the unit by hand
 function mkBoss(dk){const i=R.pool.findIndex(b=>b.dk===dk);L.bi=i;G().bs.bigbi=i;G().units=G().units.filter(y=>y.lair!==G().bs.lairs.indexOf(L));const idx=G().bs.lairs.indexOf(L);const b=R.pool[i];const x={id:G().nid++,def:b.id,owner:9,at:L.mid,hp:R.mhp(b,G().turn),mhp:R.mhp(b,G().turn),left:0,bd:{n:R.dice(b,G().turn),d:b.d},lair:idx};G().units.push(x);L.boss=x.id;return x}
 const fb=()=>({at:L.mid,att:{},round:0,log:[],remote:{},assist:{}});
 const rnd=w.Math;
-// the Big Boss as the Mirror Wraith
+// the Worldbound boss as the Mirror Wraith
 function mkB(){const i=R.pool.findIndex(b=>b.dk==='illusion');L.bi=i;G().bs.bigbi=i;G().units=G().units.filter(y=>y.lair!==G().bs.lairs.indexOf(L));const b=R.pool[i];const x={id:G().nid++,def:b.id,owner:9,at:L.mid,hp:R.mhp(b,G().turn),mhp:R.mhp(b,G().turn),left:0,bd:{n:R.dice(b,G().turn),d:b.d},lair:G().bs.lairs.indexOf(L)};G().units.push(x);L.boss=x.id;G().bs.mim={};return x}
 const li=G().bs.lairs.indexOf(L);
 // pad the lair to 5 land spaces
@@ -27,7 +27,7 @@ const li=G().bs.lairs.indexOf(L);
 const edge=L.cells.find(n=>n!==L.mid);
 if(!edge){console.log('no edge cell, skip');process.exit(0)}
 u=mkB();G().units.forEach(x=>{if(x.owner!==9)x.dead=true});
-ok(W.bwk(u,'perfect reflection'),'Big Boss has Perfect reflection');
+ok(W.bwk(u,'perfect reflection'),'Worldbound boss has Perfect reflection');
 const onMid=mk(3,L.mid);W.moveOne(L);ok(!W.mim(li),'groups on the middle space are fought, not joined');onMid.dead=true;
 const g1=mk(2,edge,'knight');g1.hp=3;const g2=mk(2,edge,'foot');
 rnd.random=()=>0.99;

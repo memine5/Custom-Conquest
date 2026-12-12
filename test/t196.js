@@ -12,7 +12,7 @@ w.document.getElementById("l-start").click();{const k=w.document.querySelector("
 const D=()=>w.RealmDebug(),G=()=>D().G,C=D().cells,B=w.RealmBigBoss,R=w.RealmBosses,W=w.RealmWorldbound,K=w.RealmBossKw;
 const L=B.lair();let u=G().units.find(x=>x.id===L.boss);
 const mk=(o,at,def='foot')=>{const x={id:G().nid++,def,owner:o,at,hp:5,left:0};G().units.push(x);return x};
-// keywords: force the Big Boss to each deck
+// keywords: force the Worldbound boss to each deck
 function asBoss(dk){const i=R.pool.findIndex(b=>b.dk===dk);L.bi=i;G().bs.bigbi=i;let x=G().units.find(y=>y.lair===G().bs.lairs.indexOf(L)&&!y.dead);if(!x){x=w.RealmBosses&&null}return i}
 function fresh(dk){const i=asBoss(dk);G().units=G().units.filter(y=>!(y.lair===G().bs.lairs.indexOf(L)));L.boss=0;const nu=w.RealmBosses.spawn?null:null;return i}
 // use bossSpawn through setup hook: spawn by rewards path is complex, so build the unit by hand
