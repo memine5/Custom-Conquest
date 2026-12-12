@@ -398,22 +398,54 @@ function trophyCardEl(dk) {
     return r;
   };
 })();
-/* ---- Codex tab ---- */
+/* ---- Codex tab: each boss card next to its Trophy card ---- */
+function bossCardEl(b) {
+  var d = deckById(b.dk),
+    kws = window.RealmKW ? window.RealmKW() : [],
+    wb = typeof BOSSWB !== "undefined" ? BOSSWB[b.dk] : null,
+    el = mk("div", null, "hcard bosscx");
+  if (d && d.color) el.style.setProperty("--dc", d.color);
+  el.appendChild(mk("b", b.icon + " " + b.name));
+  el.appendChild(mk("span", "World boss \u00b7 " + (d ? d.name : b.dk), "hph"));
+  el.appendChild(mk("span", "HP " + b.hp + " \u00b7 " + b.n + "d" + b.d + " \u00b7 Move " + b.mv + ". Grows with the turn.", "ht"));
+  var ks = BOSSKWS[b.dk],
+    ul = mk("ul", null, "bosskw");
+  function add(n, t, tag) {
+    var li = mk("li");
+    li.appendChild(mk("b", n));
+    if (tag) li.appendChild(mk("span", " (" + tag + ")", "hph"));
+    if (t) li.appendChild(mk("span", " " + t));
+    ul.appendChild(li);
+  }
+  ks[0].forEach(function (n) {
+    var k = kws.filter(function (z) {
+      return z[0].toLowerCase() === n.toLowerCase();
+    })[0];
+    add(n, k ? k[1] : "");
+  });
+  add(bossCap(ks[1]), BOSSKW[ks[1]], "unique");
+  if (wb) add(wb[0], wb[2], "Big Boss only");
+  el.appendChild(ul);
+  return el;
+}
 function trophyDraw(B) {
   var w = mk("div", null, "trophylist");
   w.appendChild(
     mk(
       "p",
-      "Trophy cards come from World bosses. Beat a boss to win its Trophy card; you hold one at a time, and another player who beats the same boss takes it from you.",
+      "World bosses live in lairs. Beat a boss to win its Trophy card; you hold one at a time, and another player who beats the same boss takes it from you.",
       "hint",
     ),
   );
   BOSSPOOL.forEach(function (b) {
     var h = trophyHolder(b.dk),
+      row = mk("div", null, "bossrow"),
       el = trophyCardEl(b.dk);
     el.classList.add("trocx");
     if (h) el.appendChild(mk("span", "Held by " + F[h].name, "hph"));
-    w.appendChild(el);
+    row.appendChild(bossCardEl(b));
+    row.appendChild(el);
+    w.appendChild(row);
   });
   B.appendChild(w);
 }
@@ -468,7 +500,7 @@ function trophyPop(e) {
     if (typeof sndOk === "function" && sndOk("ui") && window.SNDUIM && SNDUIM.pick) SNDUIM.pick();
   } catch (x) {}
 }
-window.RealmTrophy = { ctx: function (b) { CTX = b; }, tb: function (u) { return tbOf(u); }, kw: function (u, k) { return kw(u, k); }, hid: function (u) { return autoHid(u); }, sync: function () { tSync(); }, okT: function () { return okT.apply(this, arguments); }, np: function () { return nextPhase(); }, retreat: function (b, o, d) { return doRetreat(b, o, d); }, poof: function (b) { return ilBattlePoof(b); }, heartSync: tpHeartSync, wings: tpWingsU, list: TROPHY, of: trophyOf, has: trophyHas, give: trophyGive, holder: trophyHolder, card: trophyCardEl,
+window.RealmTrophy = { bossCard: bossCardEl, draw0: trophyDraw, ctx: function (b) { CTX = b; }, tb: function (u) { return tbOf(u); }, kw: function (u, k) { return kw(u, k); }, hid: function (u) { return autoHid(u); }, sync: function () { tSync(); }, okT: function () { return okT.apply(this, arguments); }, np: function () { return nextPhase(); }, retreat: function (b, o, d) { return doRetreat(b, o, d); }, poof: function (b) { return ilBattlePoof(b); }, heartSync: tpHeartSync, wings: tpWingsU, list: TROPHY, of: trophyOf, has: trophyHas, give: trophyGive, holder: trophyHolder, card: trophyCardEl,
   pop: trophyPop,
   hit: function () {
     return dealHit.apply(this, arguments);
