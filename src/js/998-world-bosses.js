@@ -409,6 +409,8 @@ function bossRewards() {
     if (!k) return;
     var gold = Math.round((L.big ? 100 : 50) * bossStr((G.bs.kt && G.bs.kt[uid]) || G.turn)),
       art = G.elites && !G.art[k] && !hasElite(k) ? 1 : 0;
+    var cm0 = dfxCardMark(k),
+      tp0 = dfxTrophyMark();
     G.gold[k] += gold;
     G.art[k] += art;
     var msc = "";
@@ -431,6 +433,9 @@ function bossRewards() {
         s: (G.dfxn = (G.dfxn || 0) + 1),
         g: gold,
         a: art,
+        c: dfxCardGet(cm0),
+        tp: dfxTrophyGet(tp0),
+        bb: L.big ? 1 : 0,
         tx: "+" + gold + "g" + (msc ? "  🃏 +card" : "") + (art ? "  ✨+1 artifact" : ""),
       });
     } catch (e) {}

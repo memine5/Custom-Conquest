@@ -520,3 +520,6 @@ body.spec #endvotebtn{display:none!important}
 .bwdome{fill:rgba(150,150,140,.22);stroke:#b9b3a3;stroke-width:3;stroke-dasharray:5 3}
 .bwnum{font:700 11px system-ui,sans-serif;fill:#e8e2d0;stroke:#000;stroke-width:2.4px;paint-order:stroke}
 .lairtag{font:700 11px Cinzel,Georgia,serif;stroke:#120a04;stroke-width:3px;paint-order:stroke;stroke-linejoin:round;letter-spacing:.3px}
+
+/* a rebuilt hand card keeps the shared rhythm of its shine, twinkle and glow (delays set by hcCalm in 998-calm-render.js), and a phase step tag shown again does not fade in again */
+@media (prefers-reduced-motion:no-preference){.hcard.tre::after{animation-delay:var(--d34,0s)}.hcard.tre::before{animation-delay:var(--d22,0s)}.hcard.tre{animation-delay:var(--d34,0s)}#phases .ph .phsub.phsubstill{animation:none}}

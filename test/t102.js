@@ -13,7 +13,7 @@ const lib=id=>M().LIB.cards.find(c=>c.id===id);
 // phases and text
 ok(lib('greed-trade-embargo').phase==='Draw','Trade Embargo is a Draw phase card');
 ok(lib('momentum-preemptive-strike').phase==='Any'&&lib('momentum-flanking-maneuvers').phase==='Any','Preemptive strike and Flanking maneuvers are Any phase');
-ok(/10g/.test(lib('greed-treasure-broker').text)&&/Draw 1 Event card/.test(lib('stars-celestial-alignment').text)&&/bonus copy/.test(lib('stars-stargazing').text),'new card text');
+ok(/10g/.test(lib('greed-treasure-broker').text)&&/Draw 1 Event card/.test(lib('stars-celestial-alignment').text)&&/bonus Event card/.test(lib('stars-stargazing').text),'new card text');
 // Preemptive / Flanking pick a group and last the turn
 {const at=cells.findIndex(c=>!c.sea&&!c.dungeon);mk('fighter',at,1,{});
  const e=FX['momentum-preemptive-strike'](1,{gat:at});const e2=FX['momentum-flanking-maneuvers'](1,{gat:at});
@@ -34,11 +34,9 @@ ok(/10g/.test(lib('greed-treasure-broker').text)&&/Draw 1 Event card/.test(lib('
 // Stargazing bonus copy
 {C.hand[1]=['stone-toll-gates'];C.sp=C.sp||[null,null,null,null,null];C.sp[1]={m:'gaze',ids:['undead-cannibalise','stone-toll-gates','momentum-taxes']};
  for(let i=0;i<8;i++)C.hand[1].push('stone-toll-gates');
+ C.th=C.th||[[],[],[],[],[]];C.th[1]=[];const hl=C.hand[1].length;
  const e=M().doStarPick(1,0);
- ok(!e&&C.hand[1].includes('undead-cannibalise')&&M().bonusCount(C,1,'undead-cannibalise')===1,'Stargazing puts a bonus copy in hand even when full');
- const i=C.hand[1].indexOf('undead-cannibalise');const disc0=C.disc[1].length;
- M().doDiscard(1,i);
- ok(C.disc[1].length===disc0&&M().bonusCount(C,1,'undead-cannibalise')===0,'a bonus copy is destroyed, not discarded');}
+ ok(!e&&(C.th[1]||[]).includes('undead-cannibalise')&&C.hand[1].length===hl&&hl===9,'Stargazing puts the picked card in the bonus slot, even with a full hand');}
 // card value
 {const f=I().FX;G().gold[1]=0;
  ok(M().cardWorth(1,'greed-shared-wealth')==='Worth 10g','Shared Wealth shows 10g');

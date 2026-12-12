@@ -31,7 +31,8 @@ G().turn=5;
  clear();
  ok(G().gold[1]>g0,'gold still paid: +'+(G().gold[1]-g0));
  ok(C().hand[1].length===hand0+1,'an Event card is drawn (hand '+hand0+' -> '+C().hand[1].length+')');
- ok(G().dfx.some(x=>/card/.test(x.tx)),'floating text mentions the card: '+JSON.stringify(G().dfx.map(x=>x.tx)));}
+ ok(G().dfx.some(x=>/card/.test(x.tx)),'floating text mentions the card: '+JSON.stringify(G().dfx.map(x=>x.tx)));
+ ok(G().dfx.some(x=>x.c&&x.c.e.length===1&&C().hand[1].includes(x.c.e[0])),'the reward entry records the drawn card so it can wait for the reward text: '+JSON.stringify(G().dfx.map(x=>x.c)));}
 // full Event hand gives a Treasure card
 {const T0=w.RealmDebug().G.tr||null;
  const dk=()=>C().hand[1];while(dk().length<S().G.cards.hmax||dk().length<30)dk().push('filler');

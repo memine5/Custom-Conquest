@@ -25,7 +25,7 @@ var SEALIDS = {
   ],
   reaction: ["fate-counterspell", "stars-counterspell"],
   burn: [],
-  lasting: ["blood-fresh-meat", "stars-stargazing", "stars-celestial-alignment", "forge-tempering", "forge-delver-s-anvil", "fate-future-sight"],
+  lasting: ["blood-fresh-meat", "stars-celestial-alignment", "forge-tempering", "forge-delver-s-anvil", "fate-future-sight"],
 };
 /* the seals for a card. where: "h" = in your hand, "th" = in your bonus slot, "lib" = just the card itself.
    A card sitting in the bonus slot gets Bonus + Destroyed even if it is normally an ordinary card. */

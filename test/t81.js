@@ -16,7 +16,7 @@ ok(S('momentum-bullet-time')==='secret','Bullet Time: Secret');
 ok(S('fate-counterspell')==='secret,reaction'&&S('stars-counterspell')==='secret,reaction','both Counterspells: Secret + Reaction');
 ok(S('nature-sinkhole')==='secret,trap','a trap: Secret + Trap ('+S('nature-sinkhole')+')');
 ok(S('forge-masterwork-plate')==='attach'&&S('forge-berserker-greaves')==='attach'&&S('forge-war-standard')==='attach'&&S('forge-champion-s-crown')==='attach','attach cards: Attach');
-ok(S('stars-stargazing')==='burn,lasting'&&S('forge-tempering')==='burn,lasting'&&S('fate-future-sight')==='burn,lasting','Stargazing, Tempering and Dowsing: Lasting + Destroyed');
+ok(S('stars-stargazing')===''&&S('forge-tempering')==='burn,lasting'&&S('fate-future-sight')==='burn,lasting','Tempering and Dowsing: Lasting + Destroyed; Stargazing has no stamps');
 ok(S('blood-offering')==='','an ordinary card has no seal');
 // created cards: the bonus slot adds Bonus + Destroyed to whatever sits there
 ok(S('nature-sinkhole','th')==='secret,trap,bonus,burn','a trap in the bonus slot also gets Bonus + Destroyed ('+S('nature-sinkhole','th')+')');
@@ -34,7 +34,7 @@ ok(T('forge-delver-s-anvil')==='Each dungeon you clear also gives you a random E
 ok(T('nature-scavenge')==='Look at 3 random Trap cards from any deck. Add 1 of them to your hand.','Scavenge text: '+T('nature-scavenge'));
 ok(T('forge-commission')==='Take an Equip card from your deck (or discard pile).','Commission text: '+T('forge-commission'));
 ok(!/hand size/i.test(T('stars-counterspell'))&&/gain a copy/.test(T('stars-counterspell')),'Retrograde (Counterspell) no longer explains the free slot: '+T('stars-counterspell').slice(0,90));
-ok(/bonus copy/.test(T('stars-stargazing'))&&/Place a Trap that deals 2 hits/.test(T('nature-sinkhole')),'what a card DOES stays in its text (lasting wording, "Place a trap that deals 2 hits")');
+ok(/bonus Event card/.test(T('stars-stargazing'))&&/Place a Trap that deals 2 hits/.test(T('nature-sinkhole')),'what a card DOES stays in its text (lasting wording, "Place a trap that deals 2 hits")');
 ok(lib.cards.every(c=>!/is destroyed (when played|after use)|doesn[’']t count towards your hand size/i.test(c.text)||c.id==='stars-celestial-alignment'),'no remaining "destroyed"/"hand size" seal wording anywhere');
 // ---------- old saved libraries
 // saved libraries: unedited old wording is upgraded, a text the player edited is kept

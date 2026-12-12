@@ -3084,6 +3084,7 @@ function dungeons(only) {
       tcard = null;
     /* you can hold one artifact at most, and none while one of your units is an elite */
     if (G.elites && !G.art[k] && !hasElite(k)) for (var i = 0; i < had && !art; i++) if (Math.random() * 6 >= 5) art++;
+    var cm0 = dfxCardMark(k);
     G.gold[k] += gold;
     G.art[k] += art;
     G.dTok[n] = tok + 1;
@@ -3120,6 +3121,7 @@ function dungeons(only) {
         s: (G.dfxn = (G.dfxn || 0) + 1),
         g: gold,
         a: art,
+        c: dfxCardGet(cm0),
         tx:
           (dtr
             ? tcard && tcard !== "full" && tcard !== "empty"
