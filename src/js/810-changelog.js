@@ -13,8 +13,14 @@ var CLAREAS = {
 };
 var CHANGELOG = [
   {
-    v: 9,
+    v: 10,
     cur: true,
+    title: "Everything since the last merge",
+    areas: [],
+  },
+  {
+    v: 9,
+    cur: false,
     title: "Everything since the last merge",
     areas: [
       [

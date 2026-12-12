@@ -61,6 +61,7 @@ jsdom tests load `build/realm-map.html` via `test/lib.js` (d3 inlined from `node
 - Respect `prefers-reduced-motion`; animations are skipped under it.
 
 ## Where we left off
+Version 9 was merged into main; version 10 is the in-progress changelog entry (empty so far).
 Request EI (version 9): the Big Boss is called the "Worldbound boss" in everything players read (code names unchanged); beating it (not chasing) calls `bbTrophy(k)` (998-trophy-cards.js) = the winner's own deck Trophy card (random deck if none), one holder at a time (`G.bs.bbt`/`bbd`): a later winner takes it from the holder (`bbFinish`, steal pop-up entry has `nw`), also after a Keep/Swap choice (`G.bs.bbp`); t203.
 Request EH (version 9): bosses write a move route like `doMove` does: `bossGlide(u, route)` (998-world-bosses.js; `u.mv = {s: ++G.mvseq, r, tp}`, Blink bosses get `tp:1` with a two-cell route) is called from `bossMoveOne` and `bbMove` (998-big-boss.js); `wbHome` writes a `tp` route to the lair middle; `startGlides` (140) then animates them; t202.
 Request EG (version 9): lairs are drawn per boss in its deck colour (`deckById(dk).color`) with a bold outer outline (`slEdge` segments of edges that touch non-lair spaces) and a `.lairtag` name tag (render wrapper at the end of 998-world-bosses.js); bosses roam: with no target `bossMoveOne` walks to `u.rg` (a random lair space kept until reached) instead of `L.mid`; Perfect reflection hides from any lair space (`u.at` in the lair); t201.
