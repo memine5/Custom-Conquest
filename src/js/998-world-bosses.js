@@ -326,6 +326,14 @@ function bossNewTurn() {
 function bossPow(u, hp) {
   return Math.sqrt(u.bd.n * botP(u.bd.d) * Math.max(0, hp == null ? u.hp : hp));
 }
+/* the move animation: a walk glides along its route, a Blink boss teleports (the same u.mv a normal move writes) */
+function bossGlide(u, route, from) {
+  try {
+    if (!G || route.length < 2) return;
+    var tp = kw(u, "blink") ? 1 : 0;
+    u.mv = { s: (G.mvseq = (G.mvseq || 0) + 1), r: tp ? [route[0], route[route.length - 1]] : route.slice(), tp: tp };
+  } catch (e) {}
+}
 /* Hard-bot style move: attack the best enemy stack it can beat at 1.15x, else go back to the middle of the lair */
 function bossMoveOne(L) {
   var u = bossUnit(L);
@@ -363,7 +371,9 @@ function bossMoveOne(L) {
   }
   if (goal === u.at) return;
   var dg = bossHops(goal, inb, !!L.sea),
-    steps = 0;
+    steps = 0,
+    from = u.at,
+    route = [u.at];
   while (steps < mv && u.at !== goal) {
     var nx = cells[u.at].nb
       .filter(function (w) {
@@ -374,9 +384,13 @@ function bossMoveOne(L) {
       })[0];
     if (nx === undefined || dg[nx] >= dg[u.at]) break;
     u.at = nx;
+    route.push(nx);
     steps++;
   }
-  if (steps) u.moved = true;
+  if (steps) {
+    u.moved = true;
+    bossGlide(u, route, from);
+  }
 }
 function bossMoveAll() {
   G.bs.lairs.forEach(bossMoveOne);

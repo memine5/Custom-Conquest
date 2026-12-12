@@ -352,6 +352,10 @@ function wbCopies(i) {
 /* the boss sends the stowaway home: back to the middle of its lair, chase over */
 function wbHome(u) {
   var L = G.bs.lairs[u.lair];
+  if (u.at !== L.mid) {
+    G.mvseq = (G.mvseq || 0) + 1;
+    u.mv = { s: G.mvseq, r: [u.at, L.mid], tp: 1 };
+  }
   u.at = L.mid;
   u.wr = 0;
   u.ch = 0;

@@ -199,6 +199,7 @@ function bbMove(L, u) {
   }
   var dg = bossHops(goal, null, true),
     steps = 0,
+    route = [u.at],
     mv = Math.max(1, Math.ceil(BOSSPOOL[L.bi].mv / 2));
   while (steps < mv && u.at !== goal) {
     var nx = cells[u.at].nb
@@ -210,6 +211,7 @@ function bbMove(L, u) {
       })[0];
     if (nx === undefined || dg[nx] >= dg[u.at]) break;
     u.at = nx;
+    route.push(nx);
     steps++;
     if (
       G.units.some(function (x) {
@@ -218,7 +220,10 @@ function bbMove(L, u) {
     )
       break;
   }
-  if (steps) u.moved = true;
+  if (steps) {
+    u.moved = true;
+    bossGlide(u, route);
+  }
   if (u.home && u.at === L.mid) u.home = 0;
   return true;
 }

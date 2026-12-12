@@ -28,6 +28,7 @@ var CHANGELOG = [
       [
         "rules",
         [
+          "Bosses use the normal move animations: they glide along their path, the Veiled Stalker (Blink) teleports, and the Mirror Wraith\u2019s Perfect reflection teleports back to its lair after a combat.",
           "Boss lairs are easier to see: each lair is tinted in its boss\u2019s deck colour, has a bold outline around the whole lair and a name tag with the boss\u2019s icon and name.",
           "A boss with no enemy units in its lair roams around it, walking to a random space of the lair each turn, and still goes for any enemies it can beat.",
           "World bosses count as elites: they are drawn big with a gold outline and cards that skip elites skip them too. With World bosses on, the dungeon spaces become normal land of the neighbouring region and no dungeon arches are drawn.",
