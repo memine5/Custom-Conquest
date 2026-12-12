@@ -440,6 +440,11 @@ function bossLiving(k) {
       return u.at === b.at && !u.dead && !u.cd && u.owner !== 9;
     });
     if (!en.length || bossPow(bu) < 1.15 * botPow(en) || Math.random() >= 0.5) return;
+    /* a boss hidden as a stowaway (Perfect reflection) reveals itself here */
+    if (typeof wbMim === "function" && wbMim(cp.lair)) {
+      wbReveal(cp.lair, b.at);
+      return;
+    }
     bu.at = b.at;
     bu.moved = true;
     log(L.nm + " steps out of the illusion to fight at " + cells[b.at].name + ".");

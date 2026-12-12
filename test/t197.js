@@ -60,6 +60,16 @@ if(G().ph<3){console.log('note: this map would not leave the Move phase in the h
 ok(!W.mim(li)&&G().units.includes(u),'Combat start reveals the boss (ph '+G().ph+')');
 // next turn start sends a leftover stowaway home
 W.newTurn();ok(u.at===L.mid&&!u.wr,'a boss left out in the open is sent home at the next turn start');
+// reinforcing a copy reveals the hidden boss
+{const K2=w.RealmBossKw;u=mkB();G().units.forEach(x=>{if(x.owner===2||x.ph)x.dead=true});mk(2,edge,'foot');W.hide(L,u,edge,2);
+const cs=C[L.mid].nb.find(n=>!C[n].sea&&!C[n].dungeon&&n!==edge);
+if(cs!==undefined){const cp=W.bossUnit(L)&&null;const c=w.RealmDebug().G.units.push({id:G().nid++,def:u.def,owner:9,at:cs,hp:5,left:0,ph:1,lair:li,mhp:u.mhp,bd:{n:u.bd.n,d:u.bd.d}});
+const e=mk(3,cs,'knight');e.hp=50;u.hp=u.mhp=500;
+rnd.random=()=>0.9;try{K2.fight({at:cs,att:{},round:0,log:[],remote:{},assist:{},sides:[],done:false})}catch(e2){}
+ok(!!W.mim(li),'a failed check keeps it hidden');
+G().units.push({id:G().nid++,def:u.def,owner:9,at:cs,hp:5,left:0,ph:1,lair:li,mhp:u.mhp,bd:{n:u.bd.n,d:u.bd.d}});rnd.random=()=>0;try{K2.fight({at:cs,att:{},round:0,log:[],remote:{},assist:{},sides:[],done:false})}catch(e2){}
+ok(!W.mim(li)&&G().units.includes(u)&&u.at===cs&&u.wr&&W.hasSt(u,'Granted: First strike'),'reinforcing a copy reveals it at that battle with First strike');
+ok(G().units.filter(x=>x.stow!==undefined&&!x.dead).length===0,'the extra unit is gone')}}
 // chasing hide
 u=mkB();u.ch=2;L.chs=2;u.mc=0;G().units.forEach(x=>{if(x.owner!==9)x.dead=true});
 const nb=C[u.at].nb.find(n=>!C[n].sea&&!C[n].dungeon&&L.cells.indexOf(n)<0)||C[u.at].nb.find(n=>!C[n].sea);
