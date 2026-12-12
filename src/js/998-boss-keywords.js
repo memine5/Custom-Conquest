@@ -411,7 +411,7 @@ function bossLiving(k) {
           G.traps = G.traps.filter(function (x) {
             return x !== t;
           });
-          var gn = Math.max(1, Math.round(bossStr(G.turn)));
+          var gn = t.gn || Math.max(1, Math.round(bossStr(G.turn)));
           for (var gi = 0; gi < gn; gi++) {
             var dc = rndDice(),
               g = { id: G.nid++, def: "guardian", owner: 9, at: n, hp: dc.length, left: 0, dice: dc, full: dc.slice(), moved: true };

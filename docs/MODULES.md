@@ -195,6 +195,6 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-boss-keywords.js` | 501 | World bosses part 2 (Request DS): boss keywords, boss powers text and hover text | dealHit, bossRewards, madTier, rollSet, commit, nextPhase, bossMoveOne, bossSetup, bossSpawn, dealHit0, doMove, bossNewTurn, trigTraps, fightRound0, fightRound |
 | `998-trophy-cards.js` | 497 | Trophy cards (Request DW): the boss powers as cards | applyIntent, dealHit, income, drawPhase, holder, smRegionMine, rw, madTier, tbOf, kw, autoHid, commit, nextPhase, runAmok, ilBattlePoof, phaseIdle, renderHandBar, render |
 | `998-big-boss.js` | 306 | Big Boss (Request DY) | kw, bossMoveOne, bossNewTurn, commit, applyIntent, startLobby, fogged, hidU, bossLairText |
-| `998-worldbound.js` | 162 | Worldbound keywords (Request DZ): the Big Boss gains one on top of its unique keyword | rw, dealHit, income, hasSt, bossNewTurn, bossSpawn, bossStarfall, bossMoveOne, bossTipDef |
+| `998-worldbound.js` | 368 | Worldbound keywords (Request DZ): the Big Boss gains one on top of its unique keyword | rw, dealHit, income, hasSt, bossNewTurn, bossSpawn, bossStarfall, bossMoveOne, bossTipDef, kw, rollSet, fightRound0, settle, bossRewards |
 | `998-reward-hold.js` | 78 | Dungeon rewards show up with their popup (Request DO) | render, dfxShow |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |
