@@ -468,6 +468,7 @@
     ["Alert", "Can reinforce declared battles immediately and from outside adjacent spaces."],
     ["First strike", "Rolls damage in the first strike phase, resolving damage before other units."],
     ["Arcane sight", "Can hit 1 level higher in the target priority."],
+    ["Blink", "Effect: This unit teleports to its move destination."],
     [
       "Manned guns",
       "Can start and join adjacent land space battles if transporting 5 Foot Soldiers (counts as being on the land space for damage/hit point purposes)",

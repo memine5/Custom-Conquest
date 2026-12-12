@@ -17,6 +17,7 @@ Every sentence ends with a full stop. No colons used as separators and no semico
 |---|---|---|
 | space | territory, tile, land space | `land space` only when sea spaces are excluded: "a land space" |
 | Event card = from an event deck; Treasure card; Trap card; card(s) = either kind (or when it could be either, e.g. a Draw phase draw that falls back to Treasure) | event card, treasure, trap | all capitalised |
+| Trophy card = the card won by beating a World boss; you hold one at a time | boss power, trophy (lower case) | Trophy card |
 | 5g | 5 gold | `g` stays attached to the number |
 | unit = one piece; **group** = all of a kingdom's units in a space (any types); **stack** = all of one unit type in a space (5x Dragons) | pieces | the built-in cards all act on groups |
 | turn = a full cycle (Draw to Income); combat round = one round of a battle | round (alone) | "until the end of the round" becomes "until the end of the turn" unless it means a combat round |

@@ -1,5 +1,5 @@
 /* ===== Spark deck (fire, embers and ash: ignited spaces, fire walls, explosions) =====
-   Ignited spaces hurt enemy units that start the Conquest phase in them. Only land spaces can ignite.
+   Ignited spaces hurt enemy units that start the Conquest phase in them. Land and sea spaces can ignite; Flying units are immune to the burn.
    State (all in G.fx so it travels with saves and snapshots):
      G.fx.ign   [{at,o,u}]   ignited space, owner o, active through turn u
      G.fx.wall  [{a,b,o,u}]  fire wall on two spaces (units entering either take an attack), active through u
@@ -17,7 +17,7 @@ BDECKS.push([
 BC.spark = [
   [2, "Move", "Ignite", "Ignite an allied space for 3 turns."],
   [2, "Move", "Hurl Torch", "Ignite a space next to one of your units for 3 turns."],
-  [1, "Move", "Wildfire", "Pick an ignited space. All adjacent land spaces become ignited for 2 turns."],
+  [1, "Move", "Wildfire", "Pick an ignited space. All adjacent spaces become ignited for 2 turns."],
   [1, "Income", "Scorched Earth", "Pick a region next to your spaces. Enemy units that move through a space in it pay you 1g, up to 10g in total and 10g from each player."],
   [
     1,
@@ -119,7 +119,7 @@ TRAPT["spark-volcanic-fumes"] = { t: "fumes", hid: 1, ic: "🌋", n: "Volcanic F
 /* ---------- state helpers ---------- */
 function spLand(n) {
   var c = cells[n];
-  return !!c && !c.sea && !c.dungeon;
+  return !!c && !c.dungeon;
 }
 function spIgnAt(n) {
   var f = G && G.fx;
@@ -278,9 +278,17 @@ function spFoeNow(o, n, seen) {
     var key = o + "|" + v;
     if (seen && seen[key]) return;
     if (seen) seen[key] = 1;
-    var h = spDice(spUnitsAt(n, v), 6);
+    var ids = G.units
+      .filter(function (u) {
+        return u.at === n && !u.dead && !u.cd && u.owner === v && !kw(u, "flying");
+      })
+      .map(function (u) {
+        return u.id;
+      });
+    if (!ids.length) return;
+    var h = spDice(ids.length, G.bs && typeof trophyHas === "function" && trophyHas(o, "spark") ? 8 : 6);
     log("🔥 The fire at " + cells[n].name + " attacks " + F[v].name + "’s units: " + h + (h === 1 ? " hit." : " hits."));
-    spHit(o, n, v, h);
+    spHit(o, n, v, h, 0, ids);
   });
 }
 (function () {
@@ -477,7 +485,7 @@ function spBlaze() {
     var seen = {};
     if (kind === "sp_own") {
       cells.forEach(function (c, n) {
-        if (spLand(n) && (ownC(c, k) || (c.owner && allied(c.owner, k)))) o.push([n, c.name]);
+        if (spLand(n) && (ownC(c, k) || (c.owner && allied(c.owner, k)) || (c.sea && seaAlly(k, n)))) o.push([n, c.name]);
       });
       return true;
     }
@@ -501,7 +509,7 @@ function spBlaze() {
     }
     if (kind === "sp_any") {
       cells.forEach(function (c, n) {
-        if (spLand(n)) o.push([n, c.name]);
+        if (spLand(n) && !c.sea) o.push([n, c.name]);
       });
       return true;
     }
@@ -565,8 +573,8 @@ function spBlaze() {
   var w0 = fxWhyNot;
   fxWhyNot = function (kind, id, n) {
     var m = {
-      sp_own: "Choice: a land space you or an ally control.",
-      sp_foe: "Choice: a land space next to one of your units.",
+      sp_own: "Choice: a space you or an ally control.",
+      sp_foe: "Choice: a space next to one of your units.",
       sp_ign: "Choice: an ignited space.",
       sp_any: "Choice: a land space.",
       sp_reg: "Choice: a region next to your spaces.",
@@ -588,7 +596,7 @@ function spSet(key, k) {
 }
 FX["spark-ignite"] = function (k, p) {
   var n = +p.sp_own;
-  if (!spLand(n) || !(ownC(cells[n], k) || allied(cells[n].owner, k))) return "Pick a land space you or an ally control.";
+  if (!spLand(n) || !(ownC(cells[n], k) || allied(cells[n].owner, k) || (cells[n].sea && seaAlly(k, n)))) return "Pick a space you or an ally control.";
   spIgnite(n, k, 3);
   return "";
 };
@@ -648,7 +656,7 @@ FX["spark-wall-of-fire"] = function (k, p) {
 FXSPEC["spark-wall-of-fire"] = ["sp_w1", "sp_w2"];
 FX["spark-fireball"] = function (k, p) {
   var n = +p.sp_any;
-  if (!spLand(n)) return "Pick a land space.";
+  if (!spLand(n) || cells[n].sea) return "Pick a land space.";
   spIgnite(n, k, 1);
   var on0 = G.oa ? G.oa.n : 0;
   [n].concat(cells[n].nb).forEach(function (c) {

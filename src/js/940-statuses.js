@@ -55,6 +55,7 @@ var STATUS = {
   "Granted: Flying": { ic: "\ud83e\udebd", kind: "pos", t: "Has Flying." },
   "Granted: Arcane sight": { ic: "\ud83d\udc41\ufe0f", kind: "pos", t: "Has Arcane sight." },
   "Granted: First strike": { ic: "\u26a1", kind: "pos", t: "Has First strike." },
+  "Granted: Blink": { ic: "\u2728", kind: "pos", t: "Has Blink." },
   "Granted: Run amok": { ic: "\ud83d\udca2", kind: "pos", t: "Has Run amok." },
   "Granted: Storm surge": { ic: "\ud83c\udf2a\ufe0f", kind: "pos", t: "Has Storm surge." },
   Tough: { ic: "\ud83d\udee1\ufe0f", kind: "pos", t: "Can only be hit on 7+." },

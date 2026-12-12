@@ -1834,7 +1834,7 @@ function render() {
           .join(", ") +
         (cn[0] ? (cn[1] + cn[2] + cn[3] + cn[4] ? ", " : "") + "unclaimed " + cn[0] : "") +
         ".";
-    } else rt = s.dungeon ? " " + dungeonText(sel) : "";
+    } else rt = s.dungeon ? " " + dungeonText(sel) : typeof bossLairText === "function" ? bossLairText(sel) : "";
     document.getElementById("zinfo").textContent =
       "Owner: " +
       F[s.owner].name +
@@ -2343,7 +2343,7 @@ function canStep(u) {
     !hasSt(u,"Frozen") &&
     !(!sbFree() && (inFight(u) || betrayLock(u)) && !hasSt(u,"Slippery")) &&
     !(u.bt === G.turn - 1 && wellsAt(u.owner)) &&
-    (PH[G.ph] === "Move" || (u.fl === G.turn && (u.flp === undefined || u.flp === G.ph) && !inFight(u)))
+    (PH[G.ph] === "Move" || tpWingsU(u) || (u.fl === G.turn && (u.flp === undefined || u.flp === G.ph) && !inFight(u)))
   );
 }
 function reachCore(idm) {
@@ -2423,7 +2423,7 @@ function reachCore(idm) {
     !aboard &&
     !seaN &&
     sl.every(function (u) {
-      return (u.def === "wizard" && tHas(acting, "wiztp")) || blinkOn(acting) || !!u.stp;
+      return kw(u, "blink");
     })
   ) {
     dist = {};
@@ -2734,9 +2734,6 @@ function hiddenReason(idm, seat) {
     return "watched";
   return "";
 }
-function blinkOn(k) {
-  return !!(G && G.fx && G.fx.bk && G.fx.bk[k] === G.turn);
-}
 function doMove(idm, n, seat, via) {
   HIDPOP = "";
   if (!moveOn()) return "Units move during the Move phase.";
@@ -2823,14 +2820,9 @@ function doMove(idm, n, seat, via) {
   }
   var tpm =
     sl.length &&
-    ((sl.every(function (u) {
-      return u.def === "wizard";
-    }) &&
-      !!tHas(seat, "wiztp")) ||
-      blinkOn(seat) ||
-      sl.every(function (u) {
-        return !!u.stp;
-      }));
+    sl.every(function (u) {
+      return kw(u, "blink");
+    });
   G.mvseq = (G.mvseq || 0) + 1;
   var route = [from].concat(path.slice().reverse()).concat([n]),
     mvr = { s: G.mvseq, r: tpm ? [from, n] : route, tp: tpm ? 1 : 0 };
@@ -3717,12 +3709,12 @@ function moveOn() {
   return (
     PH[G.ph] === "Move" ||
     G.units.some(function (u) {
-      return u.fl === G.turn && (u.flp === undefined || u.flp === G.ph) && u.left > 0 && !u.dead;
+      return (u.fl === G.turn && (u.flp === undefined || u.flp === G.ph) && u.left > 0 && !u.dead) || tpWingsU(u);
     })
   );
 }
 function movable(u) {
-  return moveOn() && (PH[G.ph] === "Move" || u.fl === G.turn) && u.owner === acting && u.left > 0 && !u.dead;
+  return moveOn() && (PH[G.ph] === "Move" || u.fl === G.turn || tpWingsU(u)) && u.owner === acting && u.left > 0 && !u.dead;
 }
 var upOpen = false,
   upSel = -2,
@@ -4236,7 +4228,7 @@ function _renderUnits() {
       });
     if (d && !u.dice) {
       t.tabIndex = 0;
-      tipOn(t, typeof chTipDef === "function" ? chTipDef(u, typeof ascTipDef === "function" ? ascTipDef(u, d) : d) : d);
+      tipOn(t, typeof bossTipDef === "function" ? bossTipDef(u, typeof chTipDef === "function" ? chTipDef(u, typeof ascTipDef === "function" ? ascTipDef(u, d) : d) : d) : d);
     }
     row.appendChild(t);
     if (!u.dice && typeof statusRow === "function") {

@@ -206,7 +206,7 @@ function slBlocker(from, to, seat, noWalls) {
   var hit = null;
   /* Walls let Flying units pass; a Shield never blocks movement */
   slWalls().forEach(function (w) {
-    if (noWalls || hit || !foe(w.o, seat) || w.o === 9) return;
+    if (noWalls || hit || !foe(w.o, seat) || (w.o === 9 && w.bw === undefined)) return;
     var ns = w.ns || [];
     if ((w.a === to && ns.indexOf(from) >= 0) || (w.a === from && ns.indexOf(to) >= 0))
       hit = { t: "wall", ref: w, cross: [from, to] };

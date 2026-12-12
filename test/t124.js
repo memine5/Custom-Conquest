@@ -58,7 +58,7 @@ clr();{G().ph=2;spawn('foot',1,2,A);let us=mine(1,A);let e=play('smoke-vanish',{
  G().turn+=1;SM.smkTick();ok(us.every(u=>!u.hid),'Vanish ends with the turn');G().turn-=1;
  clr();spawn('foot',2,2,A);G().ally=[[1,2]];const al=mine(2,A);e=play('smoke-vanish',{sm_ag:A},1);ok(e===''&&al.every(u=>u.hid),'Vanish hides an allied group '+e);G().ally=[];clr();spawn('foot',2,2,A);e=play('smoke-vanish',{sm_ag:A},1);ok(e!=='','Vanish cannot hide an enemy group');
  clr();spawn('foot',1,2,A);us=mine(1,A);
- e=play('smoke-shadow-step',{gat:A},1);ok(e===''&&us.every(u=>u.stp&&u.hid),'Shadow Step flags the units '+e);
+ e=play('smoke-shadow-step',{gat:A},1);ok(e===''&&us.every(u=>u.stp&&u.hid&&w.RealmDebug().api.kw(u,'blink')),'Shadow Step flags the units and gives Blink '+e);
  us.forEach(u=>{u.left=3;u.moved=false;u.hid=false});cov(A);
  e=play('smoke-shadow-walk',{},1);ok(e===''&&us.every(u=>w.RealmKW&&true),'Shadow Walk played '+e);
  e=play('smoke-cloak-of-shadows',{},1);ok(e==='','Cloak played '+e);

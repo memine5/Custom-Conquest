@@ -12,7 +12,7 @@ const dmove=d=>w.RealmRoster().find(x=>x.id===d).move;
 const cap=G().units.find(u=>u.def==='castle'&&u.owner===1).at;
 const f=add('fighter',cap);f.left=dmove('fighter');G().ph=2;
 let e=play('sprint',{},2);ok(e===''&&f.left===dmove('fighter')+1,'sprint '+e);
-e=play('blink',{},2);ok(e===''&&G().fx.bk[1]===G().turn,'blink flag '+e);G().fx.bk[1]=0;
+e=play('blink',{},2);ok(e===''&&f.st&&f.st['Granted: Blink']&&f.st['Granted: Blink'].u===G().turn,'blink status '+e);
 e=play('clean-break',{gat:cap},2);ok(e===''&&(f.st&&f.st["Slippery"]&&f.st["Slippery"].u===G().turn),'clean break flag');
 e=play('momentum',{gat:cap},2);ok(e===''&&(f.st&&f.st["Granted: Run amok"]&&f.st["Granted: Run amok"].u===G().turn),'momentum run amok flag');
 f.left=0;e=play('forced-march',{muid:f.id},2);ok(e===''&&f.left===dmove('fighter'),'forced march '+e);

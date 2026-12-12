@@ -1907,7 +1907,7 @@ var CTX = null,
 });
 var SILKEEP = { flying: 1, seaborne: 1, transportation: 1 };
 function kw(u, k) {
-  var h = (hasKw(def(u.def), k) || u.gk === k || tGrant(u, k)) && !(hasSt(u,"Silenced") && !SILKEEP[k]);
+  var h = (hasKw(def(u.def), k) || u.gk === k || tGrant(u, k) || (k === "blink" && (hasSt(u, "Granted: Blink") || (u.def === "wizard" && tHas(u.owner, "wiztp"))))) && !(hasSt(u,"Silenced") && !SILKEEP[k]);
   if (h && k === "rampage" && u.def === "monster" && tHas(u.owner, "norampage")) h = false;
   if (h && k === "flying" && u.def === "dragon" && tHas(u.owner, "noflyd")) h = false;
   if (!h || !CTX || EXEMPT[k]) return h;
@@ -2205,6 +2205,11 @@ function rollSet(b, us) {
       i;
     if (u.el === "evo" && u.def === "archmage") n = 4;
     if (u.def === "chimera" && u.cb) n = u.cb.dice;
+    if (u.bd) {
+      n = u.bd.n + (u.sv || 0);
+      u.sv = 0;
+      f = u.bd.d;
+    }
     if (b.ss) {
       /* every Storm surge rolls one d8 per surging unit, unless a card says otherwise */
       n = 1;
@@ -2309,7 +2314,7 @@ function okT(b, src, only, l1, v) {
         return lvlB(u, b);
       }),
     ),
-    mx = kw(src, "eldritch blast") ? 99 : mn + (karc(src, b) ? 1 : 0),
+    mx = kw(src, "eldritch blast") || (typeof bkw === "function" && bkw(src, "vanishing")) || (typeof trophyHas === "function" && G.bs && trophyHas(src.owner, "smoke")) ? 99 : mn + (karc(src, b) ? 1 : 0),
     cap = !l1 && kw(src, "capsize"),
     ok = en.filter(function (u) {
       /* Capsize can always target Transporters, whatever their level */
@@ -3029,15 +3034,17 @@ function doRetreat(b, o, dest) {
   var r1 = 1 + Math.floor(Math.random() * 20),
     r2 = 1 + Math.floor(Math.random() * 20);
   b.log.push(F[o].name + " tries to retreat: d20 " + r1 + "+" + f1 + " against " + r2 + "+" + f2 + ".");
-  var rrx = G.fx && G.fx.rr && G.fx.rr[o];
+  var rrx = (G.fx && G.fx.rr && G.fx.rr[o]) || (G.bs && typeof trophyHas === "function" && trophyHas(o, "illusion"));
   var rtDice = { r1: r1, f1: f1, r2: r2, f2: f2 },
     rtEn = [];
   en.forEach(function (u) {
     if (rtEn.indexOf(u.owner) < 0) rtEn.push(u.owner);
   });
   if (rrx) {
-    G.fx.rr[o] = false;
-    b.log.push(F[o].name + " uses Rapid Retreat: the retreat automatically succeeds.");
+    if (G.fx && G.fx.rr && G.fx.rr[o]) {
+      G.fx.rr[o] = false;
+      b.log.push(F[o].name + " uses Rapid Retreat: the retreat automatically succeeds.");
+    } else b.log.push(F[o].name + "’s Cracked Mirror: the retreat automatically succeeds.");
   }
   var CAUGHT = 0,
     go = function () {
@@ -4260,6 +4267,18 @@ var LSET = [
     k: "dtreas",
     t: "Dungeon treasure",
     d: "Treasure cards are no longer drawn each turn. Instead, a kingdom gains one Treasure card each time its heroes clear a whole dungeon, and clearing a dungeon no longer gives gold (artifacts still drop as normal). Works even when Event cards are disabled.",
+    def: false,
+  },
+  {
+    k: "bosses",
+    t: "World bosses",
+    d: "Dungeons become normal land. Each kingdom gets a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. Beating one pays 50g (scaled by the boss\u2019s strength), 1 artifact and its Trophy card, and it returns 5 turns later.",
+    def: false,
+  },
+  {
+    k: "bigboss",
+    t: "Worldbound boss",
+    d: "One extra boss sits in the middle of the map with double HP and 50% more dice. Beating it pays 100g (scaled by its strength), 1 artifact and the Trophy card of your own deck (taken from the player who held it), and the winner chooses a player: the Worldbound boss then marches on that player\u2019s closest unit until someone beats it or it destroys that player\u2019s capital, then walks back to the middle.",
     def: false,
   },
   {

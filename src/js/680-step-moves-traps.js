@@ -30,14 +30,9 @@ var STEPMS = 370; /* one space of a move on screen: glide plus a short stop */
     });
     if (!sl.length) return dm0.apply(this, arguments);
     if (
-      blinkOn(seat) ||
       sl.every(function (u) {
-        return !!u.stp;
-      }) ||
-      (sl.every(function (u) {
-        return u.def === "wizard";
-      }) &&
-        !!tHas(seat, "wiztp"))
+        return kw(u, "blink");
+      })
     )
       return dm0.apply(this, arguments);
     if (

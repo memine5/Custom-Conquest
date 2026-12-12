@@ -387,11 +387,15 @@ FX["momentum-bullet-time"] = function (k, p) {
 };
 FXSPEC["momentum-bullet-time"] = [];
 FX["momentum-blink"] = function (k, p) {
-  var f = ensureFx();
-  f.bk = f.bk || seatArr(0);
-  if (f.bk[k] === G.turn) return "Blink is already active this turn.";
-  f.bk[k] = G.turn;
-  log(F[k].name + "’s units teleport to their move destination this turn.");
+  var n = 0;
+  G.units.forEach(function (u) {
+    if (u.owner === k && !u.dead && u.def !== "castle" && !hasSt(u, "Granted: Blink")) {
+      setSt(u, "Granted: Blink", G.turn);
+      n++;
+    }
+  });
+  if (!n) return "Your units already have Blink this turn.";
+  log(F[k].name + "’s units gain Blink this turn.");
   return "";
 };
 FXSPEC["momentum-blink"] = [];

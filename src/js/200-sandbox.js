@@ -533,6 +533,26 @@ var GTERMS = [
     "A lobby modifier. Turns 1-10: clearing a dungeon also draws an Event card, or a Treasure card if the Event hand is full. From turn 15: Wind tunnels open and the buy limit per castle is removed.",
   ],
   [
+    "World bosses",
+    "A lobby modifier that replaces dungeons. Each kingdom has a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. The kingdom that beats one gets 50g (scaled by the boss\u2019s strength), 1 artifact and its Trophy card. It returns 5 turns later.",
+  ],
+  [
+    "Worldbound boss",
+    "A lobby modifier that works with or without World bosses. One extra boss waits in the middle of the map with double HP and 50% more dice. Beating it gives 100g (scaled by its strength), 1 artifact and the Trophy card of your own deck (a random deck\u2019s if you have none), and the winner chooses a player. Only one player holds that card: another player who beats the Worldbound boss takes it from you and gains the Trophy card of their own deck instead. The Worldbound boss then marches on that player\u2019s closest unit at half its move and never heals. It stops chasing when someone beats it (the winner gets only 100g (scaled by its strength) and 1 artifact and chooses the next player) or when it destroys that player\u2019s capital, then walks back to the middle.",
+  ],
+  [
+    "Worldbound keywords",
+    "Part of the Worldbound boss. The Worldbound boss keeps its unique keyword and gains a Worldbound keyword. Preordained: its dice always roll their highest face. Bloodfeast: gains 2 max HP for each unit it destroys, up to 25% over its max HP. Tithe: each enemy kingdom loses 1g income for every unit it has in its lair, up to 10g each. Withering: all enemy units in its lair are Silenced. Inferno: its whole lair stays ignited. Falling sky: casts Shooting Star on three random spaces in its lair at the start of the Combat phase. Stampede: gains +1 die for each space it moved before attacking, and loses them after it attacks. Immovable: its shield heals 5 HP every turn until destroyed, and 10 HP walls stand along the borders of its lair. Corrupting Madness: a unit it destroys joins it, also during combat, and goes back to its owner when the Worldbound boss is beaten. Phantom: rolls double dice on the first round of combat, and its hits deal 2 damage. Wild growth: hides 2 traps from any deck in its lair every turn, and its Ambush traps release 3 dungeon guardians. Reforge: gains one random Chimera keyword for each unit it destroys. Perfect reflection: hides as an extra unit in a group, leaves two copies of itself behind, and reveals itself in a full combat with First strike in the first round, also when it steps out to defend one of its copies. Then it teleports back to its lair.",
+  ],
+  [
+    "Trophy cards",
+    "Part of World bosses. Beating a lair boss wins its Trophy card, which stays in your hand after your Treasure cards. You hold one Trophy card at a time: if you beat a different boss you choose to keep yours or swap. Another player who beats the same boss takes the card from you.",
+  ],
+  [
+    "Boss keywords",
+    "World bosses. Each boss has normal keywords and one unique keyword, listed in its hover text. Trample: moves every phase. Siphon: heals 1 HP for each hit it deals. Tribute: takes 1g from the owner of any unit that dies in its lair. Salvage: +1 die for each unit it destroys, up to 3. Scorch: ignites adjacent spaces and ones it moves through for 3 turns. Rot: enemy dice are one tier lower in its lair. Vanishing: its lair is covered in smoke and it attacks in reverse target priority. Unwritten fate: once per combat round one enemy stack rerolls its hits. Starfall: casts Meteor shower on two random lair spaces at the start of Combat. Maddening Melody: enemy units entering its lair have a 20% chance to become neutral for the turn. Bulwark: a shield takes hits first, and enemy units can\u2019t leave its space until the shield is broken. Overgrowth: plants a hidden Sinkhole, Brambles or Ambush trap on a free lair space each turn, and an Ambush summons dungeon guardians. Reflect: makes three illusory copies of itself each turn, and the boss has a 50% chance to join a battle where a copy stood.",
+  ],
+  [
     "Wind tunnels",
     "Paths that link all capitals once Milestone effects reach turn 15. Every kingdom's units get +1 move while moving along them. They are not sea bridges, so units still can\u2019t stop on sea spaces.",
   ],
@@ -820,7 +840,7 @@ function helpOpen(which) {
     ov.setAttribute("aria-modal", "true");
     ov.setAttribute("aria-labelledby", "help-h");
     ov.innerHTML =
-      '<div class="hpnl"><div class="hphd"><h2 id="help-h" class="cxtitle">📜 Codex</h2><button type="button" id="hp-x" aria-label="Close">✕</button></div><div class="hptabs" role="tablist" aria-label="Codex sections"><button type="button" role="tab" data-cx="how">📖 How to play</button><button type="button" role="tab" data-cx="gl">📚 Glossary</button><button type="button" role="tab" data-cx="units">⚔️ Units</button><button type="button" role="tab" data-cx="decks">🃏 Decks</button><button type="button" role="tab" data-cx="treasure">💰 Treasure</button><button type="button" role="tab" data-cx="log">🆕 Changelog</button><button type="button" role="tab" data-cx="settings">⚙ Settings</button></div><div id="hp-body"></div></div>';
+      '<div class="hpnl"><div class="hphd"><h2 id="help-h" class="cxtitle">📜 Codex</h2><button type="button" id="hp-x" aria-label="Close">✕</button></div><div class="hptabs" role="tablist" aria-label="Codex sections"><button type="button" role="tab" data-cx="how">📖 How to play</button><button type="button" role="tab" data-cx="gl">📚 Glossary</button><button type="button" role="tab" data-cx="units">⚔️ Units</button><button type="button" role="tab" data-cx="decks">🃏 Decks</button><button type="button" role="tab" data-cx="treasure">💰 Treasure</button><button type="button" role="tab" data-cx="trophy">👑 Bosses</button><button type="button" role="tab" data-cx="log">🆕 Changelog</button><button type="button" role="tab" data-cx="settings">⚙ Settings</button></div><div id="hp-body"></div></div>';
     document.body.appendChild(ov);
     document.getElementById("hp-x").addEventListener("click", helpClose);
     Array.prototype.forEach.call(ov.querySelectorAll("[data-cx]"), function (b) {
@@ -856,6 +876,10 @@ function helpShow(which) {
   B.scrollTop = 0;
   if (which === "units" || which === "decks" || which === "treasure") {
     codexDraw(B);
+    return;
+  }
+  if (which === "trophy") {
+    trophyDraw(B);
     return;
   }
   if (which === "settings") {
@@ -3835,7 +3859,7 @@ var BDEFS = [
     ],
     momentum: [
       [2, "Move", "Sprint", "All allied units gain +1 to their move score"],
-      [1, "Move", "Blink", "All your units teleport to their move destination this turn"],
+      [1, "Move", "Blink", "All your units gain Blink this turn"],
       [
         1,
         "Any",
