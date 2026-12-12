@@ -44,7 +44,14 @@ function drawDeclared() {
       })
       .join(",");
   var old = document.getElementById("declbat");
-  if (old && sig === DECLSIG && old === svgE.lastChild) return;
+  if (old && sig === DECLSIG) {
+    /* same battles: keep the picture on top without replaying the clash and pulse */
+    if (old !== svgE.lastChild) {
+      old.setAttribute("class", "declstill");
+      svgE.appendChild(old);
+    }
+    return;
+  }
   DECLSIG = sig;
   if (old) old.remove();
   if (!list.length) return;

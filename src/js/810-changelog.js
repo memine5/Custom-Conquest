@@ -53,6 +53,7 @@ var CHANGELOG = [
       [
         "fixes",
         [
+          "The game no longer slows down when several battles are declared: a declared battle\u2019s outline pulses once when the swords clash, then stays steady.",
           "A dungeon reward now shows up when its reward text plays after the fight: your gold and artifact numbers go up and the Artifact found popup appears then, not when the battle starts.",
           "A built Chimera keeps its HP after Conquest instead of dropping back to 1 HP, and its built move and Flying are used when it retreats.",
           "Run Amok has a Stay put button, so you can refuse it.",

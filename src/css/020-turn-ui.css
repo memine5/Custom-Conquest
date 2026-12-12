@@ -113,8 +113,9 @@
 #spawnhelp{margin-top:8px;font-size:.9rem}
 .chip2 .art{font-size:.85rem;margin-left:-2px}
 /* declared battles: clashing swords above the space + soft pulse */
-.declpulse{fill:#ffd877;fill-opacity:.1;stroke:#ffd877;stroke-width:2.4;stroke-linejoin:round;animation:declPulse 2s ease-in-out infinite}
-@keyframes declPulse{0%,100%{fill-opacity:.05;stroke-opacity:.35}50%{fill-opacity:.2;stroke-opacity:.95}}
+.declpulse{fill:#ffd877;fill-opacity:.1;stroke:#ffd877;stroke-opacity:.6;stroke-width:2.4;stroke-linejoin:round;animation:declPulse 1.2s ease-out 1 both}
+@keyframes declPulse{0%{fill-opacity:.05;stroke-opacity:.35}58%{fill-opacity:.24;stroke-opacity:1}100%{fill-opacity:.1;stroke-opacity:.6}}
+#declbat.declstill .declpulse,#declbat.declstill .dswa,#declbat.declstill .dswb{animation:none}#declbat.declstill .dspark{display:none}
 .declic{filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
 .dsw{transform-box:fill-box;transform-origin:50% 50%}
 .dswa{transform:rotate(45deg);animation:dswA 1.2s cubic-bezier(.3,.7,.3,1) both}
@@ -123,7 +124,7 @@
 @keyframes dswB{0%{opacity:0;transform:translate(17px,-13px) rotate(-15deg)}35%{opacity:1}58%{opacity:1;transform:translate(-1.5px,0) rotate(-52deg)}70%{transform:translate(.5px,0) rotate(-41deg)}100%{opacity:1;transform:rotate(-45deg)}}
 .dspark{transform-box:fill-box;transform-origin:50% 50%;opacity:0;animation:dspark 1.2s ease-out both}
 @keyframes dspark{0%,54%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.5)}85%,100%{opacity:0;transform:scale(1.9)}}
-@media(prefers-reduced-motion:reduce){.declpulse{animation:none;fill-opacity:.12}.dswa,.dswb{animation:none}.dspark{display:none}}
+@media(prefers-reduced-motion:reduce){.declpulse{animation:none;fill-opacity:.12;stroke-opacity:.6}.dswa,.dswb{animation:none}.dspark{display:none}}
 /* card text is never cut off (long descriptions are reworded shorter in CARDSHORT instead) */
 .hcard .ht{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
 @media(max-width:820px){.hcard .ht{display:block!important;font-size:.7rem;line-height:1.2}}
