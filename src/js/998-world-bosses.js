@@ -50,11 +50,15 @@ function bossStr(t) {
 function bossDm(t) {
   return t < 5 ? 0.8 : 1 + 0.2 * Math.floor((t - 5) / 5);
 }
+/* the Big Boss (Request DY): +100% max HP and +50% dice */
+function bossBig(b) {
+  return !!(G && G.bs && G.bs.bigbi !== undefined && BOSSPOOL[G.bs.bigbi] === b);
+}
 function bossMhp(b, t) {
-  return Math.max(1, Math.round(b.hp * bossStr(t)));
+  return Math.max(1, Math.round(b.hp * bossStr(t) * (bossBig(b) ? 2 : 1)));
 }
 function bossDice(b, t) {
-  return Math.max(1, Math.round(b.n * bossDm(t)));
+  return Math.max(1, Math.round(b.n * bossDm(t) * (bossBig(b) ? 1.5 : 1)));
 }
 function bossOn() {
   return !!(G && G.bs);
@@ -320,10 +324,12 @@ function bossRewards() {
     var uid = L.boss,
       k = G.bs.lk[uid];
     L.boss = 0;
-    L.resp = G.turn + 5;
+    L.resp = G.turn + (L.big ? 10 : 5);
+    var chs = L.chs;
+    L.chs = 0;
     delete G.bs.lk[uid];
     if (!k) return;
-    var gold = 50,
+    var gold = L.big ? 100 : 50,
       art = G.elites && !G.art[k] && !hasElite(k) ? 1 : 0;
     G.gold[k] += gold;
     G.art[k] += art;
@@ -331,7 +337,9 @@ function bossRewards() {
     try {
       msc = mlDungeonCard(k);
     } catch (e) {}
-    if (typeof trophyGive === "function") trophyGive(k, L.nm);
+    if (L.big && chs) {
+      /* beaten while chasing: gold and artifact only */
+    } else if (typeof trophyGive === "function") trophyGive(k, L.nm);
     else G.bs.pw[L.nm] = k;
     try {
       G.dfx = (G.dfx || []).filter(function (x) {
@@ -356,8 +364,9 @@ function bossRewards() {
         "g" +
         (art ? ", +1 artifact" : "") +
         (msc ? ", and draws " + msc : "") +
-        ". It returns in 5 turns.",
+        (L.big ? "." : ". It returns in 5 turns."),
     );
+    if (L.big && typeof bbOffer === "function") bbOffer(k, L);
   });
 }
 /* ---- hooks ---- */

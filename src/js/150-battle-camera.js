@@ -4276,6 +4276,12 @@ var LSET = [
     def: false,
   },
   {
+    k: "bigboss",
+    t: "Big Boss",
+    d: "Needs World bosses. One extra boss sits in the middle of the map with double HP and 50% more dice. Beating it pays 100g, 1 artifact and its Trophy card, and the winner chooses a player: the Big Boss then marches on that player\u2019s closest unit until someone beats it or it destroys that player\u2019s capital, then walks back to the middle.",
+    def: false,
+  },
+  {
     k: "milestone",
     t: "Milestone effects",
     d: "Special rules at set turns. Turns 1-10: clearing a dungeon also draws the kingdom an Event card, or a Treasure card if its Event hand is full. From turn 15: wind tunnels link all capitals and give +1 move along them, and the buy limit per castle is removed.",

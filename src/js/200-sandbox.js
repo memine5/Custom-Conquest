@@ -537,6 +537,10 @@ var GTERMS = [
     "A lobby modifier that replaces dungeons. Each kingdom has a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. The kingdom that beats one gets 50g, 1 artifact and its Trophy card. It returns 5 turns later.",
   ],
   [
+    "Big Boss",
+    "A lobby modifier that needs World bosses. One extra boss waits in the middle of the map with double HP and 50% more dice. Beating it gives 100g, 1 artifact and its Trophy card, and the winner chooses a player. The Big Boss then marches on that player\u2019s closest unit at half its move and never heals. It stops chasing when someone beats it (the winner gets only 100g and 1 artifact and chooses the next player) or when it destroys that player\u2019s capital, then walks back to the middle.",
+  ],
+  [
     "Trophy cards",
     "Part of World bosses. Beating a lair boss wins its Trophy card, which stays in your hand after your Treasure cards. You hold one Trophy card at a time: if you beat a different boss you choose to keep yours or swap. Another player who beats the same boss takes the card from you.",
   ],
