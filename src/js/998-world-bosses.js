@@ -115,7 +115,7 @@ function bossLairsAt(ks, SZ, seaK) {
       }),
       best = null;
     var ns = seaK && seaK[k] ? Math.floor(SZ / 4) : 0,
-      LT = SZ - 2 * ns;
+      LT = SZ - ns;
     for (var si = 0; si < seeds.length; si++) {
       var blob = [seeds[si]],
         seen = {};
@@ -136,7 +136,7 @@ function bossLairsAt(ks, SZ, seaK) {
     var nland = best.length,
       seaC = [];
     if (ns) {
-      /* sea spaces touching the lair count as two spaces each; too few free sea spaces means more land */
+      /* sea spaces touching the lair count as one space each; too few free sea spaces means more land */
       for (var qi = 0; qi < best.length + seaC.length && seaC.length < ns; qi++) {
         var qn = qi < best.length ? best[qi] : seaC[qi - best.length];
         cells[qn].nb.forEach(function (w) {
@@ -144,7 +144,7 @@ function bossLairsAt(ks, SZ, seaK) {
           seaC.push(w);
         });
       }
-      var more = SZ - nland - 2 * seaC.length;
+      var more = SZ - nland - seaC.length;
       for (var bj = 0; bj < best.length && more > 0; bj++)
         cells[best[bj]].nb.forEach(function (w) {
           if (more <= 0 || best.indexOf(w) >= 0 || !free(w)) return;
@@ -173,7 +173,7 @@ function bossLairsAt(ks, SZ, seaK) {
         mid = n;
       }
     });
-    out.push({ k: k, cells: best.slice(), mid: mid, bi: -1, boss: 0, resp: 0, wt: landN.length + 2 * seaC.length, sea: seaC.length > 0 });
+    out.push({ k: k, cells: best.slice(), mid: mid, bi: -1, boss: 0, resp: 0, wt: landN.length + seaC.length, sea: seaC.length > 0 });
   });
   return out;
 }

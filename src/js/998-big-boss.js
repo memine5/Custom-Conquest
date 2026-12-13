@@ -48,18 +48,23 @@ function bbSetup() {
   var bi = fr[Math.floor(Math.random() * fr.length)],
     sea = true /* the Worldbound boss is always Amphibious */,
     nb = cells[mid].nb.filter(free),
-    cs = [mid].concat(sea ? nb.slice(0, 4) : nb),
+    cs = [mid].concat(sea ? nb.slice(0, 5) : nb),
     sc = [];
   if (sea) {
-    /* a sea space counts as two of the lair's 7 spaces: 5 land + 1 sea (more land if no free sea touches it) */
+    /* a sea space counts as one of the lair's 7 spaces: 6 land + 1 sea (more land if no free sea touches it) */
     for (var qi = 0; qi < cs.length && !sc.length; qi++)
       cells[cs[qi]].nb.forEach(function (w) {
         if (!sc.length && cells[w].sea && !cells[w].owner && !cells[w].lair) sc.push(w);
       });
     if (!sc.length) cs = [mid].concat(nb);
-    else cs = [mid].concat(nb.slice(0, 4));
+    else cs = [mid].concat(nb.slice(0, 5));
+    /* top the land up to 6 (or 7 without sea) from the next ring when the middle space has too few free neighbours */
+    for (var gi = 0; gi < cs.length && cs.length < (sc.length ? 6 : 7); gi++)
+      cells[cs[gi]].nb.forEach(function (w) {
+        if (cs.length < (sc.length ? 6 : 7) && cs.indexOf(w) < 0 && free(w)) cs.push(w);
+      });
   }
-  var L = { k: 0, cells: cs.concat(sc), mid: mid, bi: bi, boss: 0, resp: 0, big: 1, nm: BOSSPOOL[bi].name, wt: cs.length + 2 * sc.length, sea: sc.length > 0 };
+  var L = { k: 0, cells: cs.concat(sc), mid: mid, bi: bi, boss: 0, resp: 0, big: 1, nm: BOSSPOOL[bi].name, wt: cs.length + sc.length, sea: sc.length > 0 };
   cs = L.cells;
   G.bs.bigbi = bi;
   G.bs.bt = {};
@@ -131,6 +136,7 @@ function bbSend(k, q) {
   u.ch = q;
   u.home = 0;
   L.chs = q;
+  L.css = k;
   log("💀 " + F[k].name + " sends the Worldbound boss, " + L.nm + ", after " + F[q].name + ".");
 }
 CHCRUN.bbtarget = function (k, o) {
@@ -215,7 +221,7 @@ function bbMove(L, u) {
     steps++;
     if (
       G.units.some(function (x) {
-        return x.at === u.at && x.owner !== 9 && !x.dead && !x.cd;
+        return x.at === u.at && x.owner !== 9 && !allied(9, x.owner) && !x.dead && !x.cd;
       })
     )
       break;
@@ -336,4 +342,42 @@ function bbMove(L, u) {
     return r;
   };
 })();
-window.RealmBigBoss = { kw: function (u, k) { return kw(u, k); }, newTurn: function () { return bossNewTurn(); }, lair: bbLair, setup: bbSetup, offer: bbOffer, send: bbSend, move: bbMove };
+/* Request EK: while the Worldbound boss chases, it counts as allied to the kingdom that sent it (L.css): the two do not fight,
+   the sender sees its traps and illusions, and its token wears the sender's colour. Not controllable. */
+function bbSender() {
+  if (!G || !G.bs || !G.bs.lairs) return 0;
+  for (var i = 0; i < G.bs.lairs.length; i++) {
+    var L = G.bs.lairs[i];
+    if (L.big && L.chs && L.css) return L.css;
+  }
+  return 0;
+}
+(function () {
+  var al0 = allied;
+  allied = function (a, b) {
+    if ((a === 9 || b === 9) && a !== b) {
+      var s = bbSender();
+      if (s && (a === s || b === s)) return true;
+    }
+    return al0.apply(this, arguments);
+  };
+  var sh0 = shownTo;
+  shownTo = function (x, s) {
+    var o = x ? (x.owner !== undefined ? x.owner : x.o) : 0;
+    if (o === 9 && s && bbSender() === s) return true;
+    return sh0.apply(this, arguments);
+  };
+  var dt0 = drawTokens;
+  drawTokens = function () {
+    var r = dt0.apply(this, arguments),
+      s = bbSender();
+    if (s && F[s] && typeof tokG !== "undefined" && tokG)
+      tokG.querySelectorAll('[data-tok*="|9|boss-"]').forEach(function (g) {
+        g.querySelectorAll("[fill]").forEach(function (e) {
+          if (e.getAttribute("fill") === F[9].c) e.setAttribute("fill", F[s].c);
+        });
+      });
+    return r;
+  };
+})();
+window.RealmBigBoss = { kw: function (u, k) { return kw(u, k); }, newTurn: function () { return bossNewTurn(); }, lair: bbLair, setup: bbSetup, offer: bbOffer, send: bbSend, move: bbMove, allied: function (a, b) { return allied(a, b); }, foe: function (a, b) { return foe(a, b); }, shown: function (x, s) { return shownTo(x, s); }, sender: bbSender, tokens: function () { return drawTokens(); } };
