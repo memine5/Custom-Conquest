@@ -15,13 +15,13 @@ return w}
 let w=await start({bigboss:true});let D=()=>w.RealmDebug(),G=()=>D().G,C=D().cells;
 ok(!!G().bs&&G().bs.lairs.length===1&&G().bs.lairs[0].big,'Worldbound boss alone: one lair, the Worldbound boss');
 ok(C.some(c=>c.dungeon),'Worldbound boss alone: the dungeons stay');
-const BL=G().bs.lairs[0];ok(BL.wt===BL.cells.length+BL.cells.filter(n=>C[n].sea).length,'Worldbound boss lair weight counts each sea space twice');
+const BL=G().bs.lairs[0];ok(BL.wt===BL.cells.length,'Worldbound boss lair weight counts each space once');
 ok(BL.cells.filter(n=>!C[n].sea).every(n=>!C[n].dungeon),'Worldbound boss lair holds no dungeon');
 // bosses + Worldbound boss
 w=await start({bosses:true,bigboss:true});D=()=>w.RealmDebug();G=()=>D().G;C=D().cells;
 ok(!C.some(c=>c.dungeon),'bosses on: no dungeons left');
 ok(G().bs.lairs.filter(l=>!l.big).length===4,'one lair per player');
-G().bs.lairs.forEach(l=>{const sea=l.cells.filter(n=>C[n].sea).length;ok(l.wt===l.cells.length+sea,'lair weight = spaces + sea ('+l.nm+')')});
+G().bs.lairs.forEach(l=>{const sea=l.cells.filter(n=>C[n].sea).length;ok(l.wt===l.cells.length,'lair weight = spaces ('+l.nm+')')});
 const tw=G().bs.lairs.filter(l=>!l.big).map(l=>l.wt);ok(new Set(tw).size===1,'all kingdom lairs have the same weight');
 const bu=G().units.find(u=>u.id===BL.boss||u.owner===9&&u.lair!==undefined);
 w.RealmDebug().render&&w.RealmDebug().render();

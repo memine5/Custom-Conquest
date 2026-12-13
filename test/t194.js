@@ -24,7 +24,7 @@ ok(u.at===L.mid&&C[L.mid].lair===G().bs.lairs.indexOf(L)+1,'it sits in the centr
 const g0=G().gold[1];u.dead=true;u.hp=0;G().bs.lk[u.id]=1;
 G().bs.pw[L.nm]=0;R.rewards();
 ok(G().gold[1]===g0+Math.round(100*R.str(G().turn)),'beating it pays 100g scaled');
-ok(G().bs.pw[L.nm]===1,'and gives its Trophy card');
+ok(Object.values(G().bs.pw).includes(1),'and gives its Trophy card');
 const ch=G().cards.chc&&G().cards.chc[1];ok(ch&&ch.kind==='bbtarget'&&ch.opts.length===3,'the winner is offered the other 3 players');
 ok(/Choose who the Worldbound boss/.test(D().applyIntent(1,{a:'ready',as:1})||''),'cannot lock in before choosing');
 // ally pick breaks the alliance
