@@ -1986,7 +1986,8 @@ function rndDice() {
     return a - b;
   });
 }
-var GKW = ["first strike", "training", "arcane sight", "powerful attack"];
+var GKW = ["first strike", "training", "arcane sight", "powerful attack", "tough"],
+  GKCH = 0.3;
 function gname(k) {
   return k.charAt(0).toUpperCase() + k.slice(1);
 }
@@ -1994,7 +1995,7 @@ function spawnGuardians(n, count) {
   for (var i = 0; i < count; i++) {
     var dc = rndDice(),
       g = { id: G.nid++, def: "guardian", owner: 9, at: n, hp: dc.length, left: 0, dice: dc, full: dc.slice() };
-    if (Math.random() < 0.25) g.gk = GKW[Math.floor(Math.random() * GKW.length)];
+    if (Math.random() < GKCH) g.gk = GKW[Math.floor(Math.random() * GKW.length)];
     G.units.push(g);
   }
 }

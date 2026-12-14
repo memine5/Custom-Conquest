@@ -27,6 +27,7 @@ var CHANGELOG = [
       [
         "rules",
         [
+          "Dungeon guardians can now spawn with Tough (they can only be hit on 7+), and 30% of guardians get a keyword instead of 25%.",
           "While the Worldbound boss chases, it counts as allied to the player who sent it: they do not fight, that player sees its traps and copies, and its token wears that player\u2019s colour. You cannot control it.",
         ],
       ],

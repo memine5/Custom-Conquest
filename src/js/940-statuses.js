@@ -122,6 +122,7 @@ function statusInfo(u) {
       if (wardLeft(u) > 0 || wardedSpace(u)) A("Warded", 1);
     });
     if (u.owner === acting && u.hid) A("Hidden", 0);
+    if (u.gk === "tough") A("Tough", 0);
   }
   try {
     (G.battles || []).forEach(function (b) {
