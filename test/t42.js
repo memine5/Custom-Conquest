@@ -31,4 +31,5 @@ const b6={at:dn,att:{1:true},round:1,log:[],remote:{},assist:{}};
 A.applyHits(b6,[{u:hero,r:6,v:6,hit:true,o:1}],9);const t6=gT.hp;
 gT.hp=5;A.applyHits(b6,[{u:hero,r:8,v:8,hit:true,o:1}],9);const t8=gT.hp;
 ok(t6===5&&t8<5,'a Tough guardian ignores a 6 and is hit by a 7+ ('+t6+', '+t8+')');
+ok(w.RealmKW().some(k=>k[0]==='Tough'),'Tough is in the keyword list');
 console.log('fails',fails);process.exit(0)})()
