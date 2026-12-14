@@ -58,7 +58,7 @@ var STATUS = {
   "Granted: Blink": { ic: "\u2728", kind: "pos", t: "Has Blink." },
   "Granted: Run amok": { ic: "\ud83d\udca2", kind: "pos", t: "Has Run amok." },
   "Granted: Storm surge": { ic: "\ud83c\udf2a\ufe0f", kind: "pos", t: "Has Storm surge." },
-  Tough: { ic: "\ud83d\udee1\ufe0f", kind: "pos", t: "Can only be hit on 7+." },
+  Braced: { ic: "\ud83d\udee1\ufe0f", kind: "pos", t: "Can only be hit on 7+." },
   Emboldened: { ic: "\u2694\ufe0f", kind: "pos", t: "+1 to attack rolls." },
   Favoured: { ic: "\ud83c\udf40", kind: "pos", t: "Rerolls missed attacks, or dice land on the highest face." },
   Slippery: { ic: "\ud83d\udca8", kind: "pos", t: "Can move through enemy-held spaces." },
@@ -126,7 +126,7 @@ function statusInfo(u) {
   try {
     (G.battles || []).forEach(function (b) {
       if (b.done || b.at !== u.at) return;
-      if (b.evade && b.evade[u.owner]) A("Tough", 1);
+      if (b.evade && b.evade[u.owner]) A("Braced", 1);
       if (b.fav && b.fav[u.owner]) A("Favoured", 1);
       if (b.unl && b.unl[u.owner]) A("Jinxed", 1);
       (b.mods || []).forEach(function (m) {

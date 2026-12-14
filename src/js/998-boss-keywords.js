@@ -416,7 +416,7 @@ function bossLiving(k) {
           for (var gi = 0; gi < gn; gi++) {
             var dc = rndDice(),
               g = { id: G.nid++, def: "guardian", owner: 9, at: n, hp: dc.length, left: 0, dice: dc, full: dc.slice(), moved: true };
-            if (Math.random() < 0.25) g.gk = GKW[Math.floor(Math.random() * GKW.length)];
+            if (Math.random() < GKCH) g.gk = GKW[Math.floor(Math.random() * GKW.length)];
             G.units.push(g);
           }
           log("\u26a0 " + F[seat].name + " walks into an ambush at " + cells[n].name + ": " + gn + " dungeon guardian" + (gn === 1 ? "" : "s") + " attack" + (gn === 1 ? "s" : "") + ".");

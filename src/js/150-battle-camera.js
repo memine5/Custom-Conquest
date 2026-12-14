@@ -2451,7 +2451,7 @@ function applyHits(b, rolls, only) {
     for (var i = 0; i < n; i++) {
       var t = pick1(b, x.u, only, false, x.v);
       if (!t) return;
-      if (x.v < RULES.hit + 1 && b.evade && b.evade[t.owner]) continue;
+      if (x.v < RULES.hit + 1 && ((b.evade && b.evade[t.owner]) || kw(t, "tough"))) continue;
       dealHit(x, t, res, base);
       if (kw(x.u, "draconic breath") && !t.dice && lvlB(t, b) === 1) {
         var t2 = pick1(b, x.u, only, true, x.v);
@@ -2808,7 +2808,7 @@ function qRun(b) {
       t = pick1(b, x.u, Q.only, false, x.v);
     }
     Q.j++;
-    if (x.v < RULES.hit + 1 && b.evade && b.evade[t.owner]) continue;
+    if (x.v < RULES.hit + 1 && ((b.evade && b.evade[t.owner]) || kw(t, "tough"))) continue;
     var base = kw(x.u, "slashing winds") ? 2 : 1,
       res = Q.res,
       only = Q.only;

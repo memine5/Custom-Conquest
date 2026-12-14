@@ -26,7 +26,7 @@ u.st={Favoured:{u:0,rw:'max'}};ok(S.hasStatus(u,'Favoured')&&!S.hasStatus(u,'Jin
 u.st={};
 G().battles=[{at:u.at,done:0,evade:{[u.owner]:1},mods:[{o:u.owner,v:1}],mad:{[u.owner%8+1]:1}}];
 const b=S.unitStatuses(u);
-ok(b.indexOf('Tough')>=0&&b.indexOf('Emboldened')>=0&&b.indexOf('Dazed')>=0,'battle statuses: '+b);
+ok(b.indexOf('Braced')>=0&&b.indexOf('Emboldened')>=0&&b.indexOf('Dazed')>=0,'battle statuses: '+b);
 G().battles=[];
 S.setSt(u,'Stunned',T);
 ok(S.unitStatuses(u).indexOf('Stunned')>=0,'stunned shown');
