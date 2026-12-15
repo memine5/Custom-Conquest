@@ -49,10 +49,10 @@ ok(!e2&&u1.at===T&&G().plans.length===0,'in Go the unit really moves and its pla
 // leaving Move clears plans
 G().plans=[{id:100,o:1,ids:[u2.id],from:X,to:T,mid:[]}];D().perform({a:'next'});
 ok(w.RealmSim().PH[G().ph]!=='Move'&&G().plans.length===0&&!G().ms,'plans are cleared when the Move phase ends: '+w.RealmSim().PH[G().ph]+' '+G().plans.length+' '+G().ms);
-// no Move card -> no Plan step
+// no Move card -> the Plan step still comes first
 G().units=G().units.filter(u=>u.owner===9||u.def==='castle');add('fighter',X,1);
 G().ph=1;G().turn=6;G().ms=null;G().cards.hand[1]=[];D().perform({a:'next'});
-ok(w.RealmSim().PH[G().ph]==='Move'&&G().ms==='move','nobody holds a Move card -> no Plan step');
+ok(w.RealmSim().PH[G().ph]==='Move'&&G().ms==='prep','nobody holds a Move card -> the Plan step still comes first');
 // disclaimer on the load screens
 ok(/older version of the game/.test(d.body.textContent),'the save-loading screens carry the older-saves note');
 console.log('done');

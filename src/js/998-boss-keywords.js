@@ -10,7 +10,7 @@ var BOSSKW = {
   "unwritten fate": "Once per combat round, makes one enemy stack roll again and take the lower result.",
   starfall: "Casts Meteor shower on two random spaces in its lair at the start of the combat phase.",
   "maddening melody": "Enemy units entering its lair have a 20% chance to become allied for the turn.",
-  bulwark: "This unit is surrounded by a shield that also blocks movement and follows the unit as it moves.",
+  bulwark: "This unit is surrounded by a shield that covers its space and every space next to it. Enemy units can\u2019t enter or leave those spaces until the shield is broken. The shield follows the unit as it moves.",
   overgrowth: "Plants a hidden Sinkhole, Brambles or Ambush trap on a free lair space each turn. An Ambush summons dungeon guardians that scale with strength.",
   reflect: "Creates three illusory copies of itself each turn. The boss has a 50% chance to join a battle where a copy stood.",
 };
@@ -84,7 +84,7 @@ function bossTipDef(u, d) {
     { n: "Trophy card: " + pw[0], d: pw[1] + " Held by: " + (G.bs && G.bs.pw[BOSSPOOL[d.bi].name] ? F[G.bs.pw[BOSSPOOL[d.bi].name]].name : "nobody") + "." },
   ]);
   if (u.shm)
-    o.kw = o.kw.concat([{ n: "Shield", d: u.sh + "/" + u.shm + " HP. Hits go to the shield first. While it stands, enemy units can\u2019t leave this space." }]);
+    o.kw = o.kw.concat([{ n: "Shield", d: u.sh + "/" + u.shm + " HP. Hits go to the shield first. While it stands, enemy units can\u2019t enter or leave this space or the spaces next to it." }]);
   return o;
 }
 function bossLairText(n) {
@@ -271,6 +271,9 @@ function bossStarfall() {
       if (!os.length) return;
       var h = 1 + Math.floor(Math.random() * 4);
       log("☄️ " + L.nm + " calls a meteor down on " + cells[n].name + " for " + h + ".");
+      try {
+        fxQueue("stars-meteor-shower", [n], undefined, { q: { s_hit: n }, x: { h: h, hf: 0, spl: [] } });
+      } catch (e) {}
       os.forEach(function (o) {
         trapHit({ o: 9, t: "s-meteor" }, n, o, h);
       });
@@ -303,6 +306,19 @@ function bossStarfall() {
 function bossShield(t) {
   return Math.max(1, Math.round(10 * bossStr(t)));
 }
+/* spaces covered by a standing Bulwark shield that are closed to `seat`: { space: boss } */
+function bwCovered(seat) {
+  var out = {};
+  if (!G || !G.bs) return out;
+  G.units.forEach(function (x) {
+    if (!isBoss(x) || x.dead || x.cd || !(x.sh > 0) || !bkw(x, "bulwark") || !foe(x.owner, seat)) return;
+    out[x.at] = x;
+    (cells[x.at].nb || []).forEach(function (w) {
+      if (!out[w]) out[w] = x;
+    });
+  });
+  return out;
+}
 var BOSSTRAPS = ["sinkhole", "brambles", "ambush"];
 function bossLiving(k) {
   var out = [];
@@ -334,21 +350,40 @@ function bossLiving(k) {
     }
     return d0.call(this, x, t, res, amt);
   };
-  /* the shield stops enemy units leaving the boss's space */
+  /* the shield covers the boss's space and every space next to it: enemy units can't enter or leave those spaces */
   var dm = doMove;
   doMove = function (idm, n, seat) {
     try {
-      var hold = null;
+      var hold = null,
+        enter = null;
       G.units.forEach(function (u) {
-        if (!idm[u.id] || u.dead || hold || n === u.at) return;
-        var b = G.units.filter(function (x) {
-          return x.at === u.at && !x.dead && !x.cd && x.sh > 0 && bkw(x, "bulwark") && foe(x.owner, u.owner);
-        })[0];
-        if (b) hold = b;
+        if (!idm[u.id] || u.dead || hold || enter || n === u.at) return;
+        var cv = bwCovered(u.owner);
+        if (cv[u.at]) hold = cv[u.at];
+        else if (cv[n]) enter = cv[n];
       });
       if (hold) return "The shield of " + def(hold.def).name + " holds this space: units can\u2019t leave it until the shield is broken.";
+      if (enter) return "The shield of " + def(enter.def).name + " covers that space: units can\u2019t enter it until the shield is broken.";
     } catch (e) {}
     return dm.apply(this, arguments);
+  };
+  /* covered spaces are not offered as moves, and a group standing in one has nowhere to go */
+  var rc0 = reachCore;
+  reachCore = function (idm) {
+    var r = rc0.apply(this, arguments);
+    try {
+      if (!r || !G || !G.bs) return r;
+      var cv = bwCovered(acting),
+        fr = G.units.filter(function (u) {
+          return idm[u.id] && u.owner === acting && !u.dead;
+        })[0];
+      if (fr && cv[fr.at]) return null;
+      Object.keys(cv).forEach(function (z) {
+        delete r.dist[z];
+        if (r.par) delete r.par[z];
+      });
+    } catch (e) {}
+    return r;
   };
   /* turn start: shield grows with the curve (no healing), Overgrowth plants a trap, Reflect makes a copy */
   var nt = bossNewTurn;
@@ -390,12 +425,7 @@ function bossLiving(k) {
       bossLiving("reflect").forEach(function (e) {
         var L = e[0],
           u = e[1];
-        for (var ci = 0; ci < 3; ci++) {
-          var c = ilPhantom(u, L.cells[Math.floor(Math.random() * L.cells.length)]);
-          c.mhp = u.mhp;
-          c.bd = { n: u.bd.n, d: u.bd.d };
-          c.lair = u.lair;
-        }
+        reflectSpread(L, u);
       });
       bossCleanUp();
     } catch (e) {}
@@ -427,7 +457,48 @@ function bossLiving(k) {
     } catch (e) {}
     return tt.apply(this, arguments);
   };
-  /* Reflect: before the first attack of a battle where a copy stands, the real boss may reinforce it */
+  /* Reflect: the copies fill out the lair. Each turn the old copies that share a space shimmer to empty lair spaces and three new copies
+   step out of the boss into empty spaces; spaces are shared only when every lair space already holds one. */
+function reflectSpread(L, u) {
+  var copies = function () {
+      return G.units.filter(function (x) {
+        return x.ph && isBoss(x) && !x.dead && x.lair === u.lair;
+      });
+    },
+    held = {};
+  held[u.at] = 1;
+  var go = function (c, to) {
+    var from = c.at;
+    c.at = to;
+    if (from !== to) c.mv = { s: (G.mvseq = (G.mvseq || 0) + 1), r: [from, to], tp: 1 };
+  };
+  var empty = function () {
+    return L.cells.filter(function (n) {
+      return !held[n];
+    });
+  };
+  copies().forEach(function (c) {
+    if (!held[c.at]) held[c.at] = 1;
+    else {
+      var e = empty();
+      if (e.length) {
+        go(c, e[Math.floor(Math.random() * e.length)]);
+        held[c.at] = 1;
+      }
+    }
+  });
+  for (var ci = 0; ci < 3; ci++) {
+    var e = empty(),
+      to = e.length ? e[Math.floor(Math.random() * e.length)] : L.cells[Math.floor(Math.random() * L.cells.length)],
+      c = ilPhantom(u, u.at);
+    c.mhp = u.mhp;
+    c.bd = { n: u.bd.n, d: u.bd.d };
+    c.lair = u.lair;
+    go(c, to);
+    held[to] = 1;
+  }
+}
+/* Reflect: before the first attack of a battle where a copy stands, the real boss may reinforce it */
   function reinforce(b) {
     if (!G || !G.bs || !b || b.done) return;
     var cp = G.units.filter(function (u) {
@@ -520,6 +591,10 @@ function bossCleanUp() {
           y = +g.getAttribute("data-y");
         if (isNaN(x) || isNaN(y)) return;
         el("circle", { cx: x, cy: y, r: 22, class: "bwdome", "pointer-events": "none" }, tokG);
+        (cells[u.at].nb || []).forEach(function (w) {
+          if (!cells[w] || !cells[w].p || fogged(w)) return;
+          el("circle", { cx: cells[w].p[0], cy: cells[w].p[1], r: 22, class: "bwdome bwadj", "pointer-events": "none" }, tokG);
+        });
         var t = el("text", { x: x, y: y - 24, class: "bwnum", "text-anchor": "middle", "pointer-events": "none" }, tokG);
         t.textContent = "🛡 " + u.sh;
       });

@@ -15,7 +15,7 @@ const v=add('fighter',X,2),a=add('fighter',Y,1);
 G().ally=[[1,2]];G().ph=1;G().turn=4;G().ms=null;G().plans=[];G().betray=[];
 G().cards.hand[1]=[];G().cards.hand[2]=[];
 G().ph=1;D().perform({a:'next'});
-ok(w.RealmSim().PH[G().ph]==='Move','Move phase');
+ok(w.RealmSim().PH[G().ph]==='Move','Move phase');D().perform({a:'next'});
 // before the betrayal the ally can leave
 const before=api.calcReach?true:true;
 // the attack: move onto the ally

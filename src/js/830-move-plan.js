@@ -1,5 +1,5 @@
 /* ===== Move phase split into Plan and Go =====
-   G.ms = "prep" (shown as "Plan") or "move" (shown as "Go"). Plan only appears when a player holds a Move card.
+   G.ms = "prep" (shown as "Plan") or "move" (shown as "Go"). Plan always comes first (it is skipped only when the whole Move phase is).
    In Plan, moving a stack doesn't move it: it stores a PLAN (G.plans) that is drawn as a dashed path and a transparent
    copy on the landing space. Plans stay visible for the whole Move phase and are only a reminder (they never carry out).
    Only you (and allies, unless you hide them: G.planHide[seat]) see your plans. */
@@ -89,7 +89,7 @@ function planMove(idm, n, seat, via) {
         if (G.msT !== G.turn) {
           G.msT = G.turn;
           G.plans = [];
-          G.ms = cardsFor("Move") ? "prep" : "move";
+          G.ms = "prep";
           if (G.ms === "prep")
             log("Move plan: play cards and sketch your moves, then lock in to start moving.");
         }

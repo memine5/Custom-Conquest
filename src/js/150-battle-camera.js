@@ -948,12 +948,15 @@ function runAnims() {
       sm = A.ooc
         ? null
         : b.sum ||
-          (
-            (G.battles || [])
-              .filter(function (x) {
-                return x.at === b.at && x.done && x.sum;
-              })
-              .slice(-1)[0] || {}
+          (bAt(b.at) && !bAt(b.at).done
+            ? {}
+            : (
+                (G.battles || [])
+                  .filter(function (x) {
+                    return x.at === b.at && x.done && x.sum;
+                  })
+                  .slice(-1)[0] || {}
+              )
           ).sum;
     var after = function () {
       if (sm && !SUMSEEN[sm.t] && UI && UI.screen === "game") {
@@ -2033,31 +2036,15 @@ function purge() {
     log(lost + (lost === 1 ? " unit was" : " units were") + " lost at sea with their ship.");
   }
 }
-function atkCastle(u, b) {
-  return (
-    !!b.att[u.owner] &&
-    pres(b).some(function (x) {
-      return x.owner !== u.owner && castleLike(x, u);
-    })
-  );
-}
-function defCastle(u, b) {
-  return (
-    !b.att[u.owner] &&
-    pres(b).some(function (x) {
-      return x.owner === u.owner && castleLike(x, u);
-    })
-  );
-}
 function nullAtk(u, b) {
-  return (kw(u, "siege warfare") && atkCastle(u, b)) || (kw(u, "unstoppable force") && !!b.att[u.owner]);
+  return (kw(u, "siege warfare") && !!b.att[u.owner]) || (kw(u, "unstoppable force") && !!b.att[u.owner]);
 }
 function karc(u, b) {
   if (footNeg(u, b)) return false;
-  return !!(b.flk && b.flk[u.id]) || hasSt(u,"Granted: Arcane sight") || kw(u, "arcane sight") || nullAtk(u, b) || (kw(u, "battlement") && defCastle(u, b));
+  return !!(b.flk && b.flk[u.id]) || hasSt(u,"Granted: Arcane sight") || kw(u, "arcane sight") || nullAtk(u, b) || (kw(u, "battlement") && !b.att[u.owner]);
 }
 function lvlB(u, b) {
-  return (kw(u, "battlement") && defCastle(u, b)) || (kw(u, "immovable object") && !b.att[u.owner]) ? 3 : lvlOf(u);
+  return (kw(u, "battlement") && !b.att[u.owner]) || (kw(u, "immovable object") && !b.att[u.owner]) ? 3 : lvlOf(u);
 }
 function startBattles() {
   var bs = [];
