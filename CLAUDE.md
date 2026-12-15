@@ -61,6 +61,7 @@ jsdom tests load `build/realm-map.html` via `test/lib.js` (d3 inlined from `node
 - Respect `prefers-reduced-motion`; animations are skipped under it.
 
 ## Where we left off
+Request EN (version 10): `fxQueue(cid,at,tier,{q,x})` (942) carries `q`/`x` so boss Starfall (`stars-meteor-shower`) and Falling sky (`stars-shooting-star`) play the real card picture + sound; `reflectSpread` (998-boss-keywords.js) spreads Reflect copies over empty lair spaces (`mv` tp route); Bulwark = `bwCovered(seat)` (boss space + neighbours; `doMove` and `reachCore` wrappers refuse entering/leaving, extra `.bwadj` rings in `drawTokens`); the battle-end summary fallback in `fin` (150) is only used when no unfinished battle runs at that space (the early result sound could NOT be reproduced by ear); Move always starts with Plan (830); Siege warfare/Battlement apply on any attack/defence (`atkCastle`/`defCastle` removed); `mvtrail` skipped for owner 9 (710); t207.
 Version 9 was merged into main; version 10 is the in-progress changelog entry.
 Request EM (version 10): Tough is a real keyword (`KWDEF` in 005; the hit-ignore checks in 150 use `kw(t,"tough")`), the Evasive maneuvers status is now Braced (940).
 Request EL (version 10): guardian keywords: `GKW` has `tough` (hit-ignore check in 150 `applyHits`/`strikeRun` for `t.gk === "tough"`, chip in 940 `statusInfo`) and the chance is `GKCH = 0.3` (110, also used by the lair Ambush in 998-boss-keywords.js); t42.

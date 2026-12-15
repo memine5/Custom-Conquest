@@ -154,8 +154,8 @@
       0,
       [
         ["Powerful attack", "Deals 2 hits per attack."],
-        ["Siege warfare", "When attacking a castle nullify Fortress and gain Arcane sight."],
-        ["Battlement", "When defending a castle gain Arcane sight and become a level 3 target."],
+        ["Siege warfare", "When attacking nullify Fortress and gain Arcane sight."],
+        ["Battlement", "When defending gain Arcane sight and become a level 3 target."],
       ],
     ],
     [
@@ -480,8 +480,8 @@
     ],
     ["Powerful attack", "Each successful attack counts as 2 hits."],
     ["Tough", "Can only be hit on 7+."],
-    ["Siege warfare", "When attacking a castle nullify the Fortress keyword and gain the Arcane sight keyword."],
-    ["Battlement", "When defending a castle gain the Arcane sight keyword and become a level 3 target."],
+    ["Siege warfare", "When attacking nullify the Fortress keyword and gain the Arcane sight keyword."],
+    ["Battlement", "When defending gain the Arcane sight keyword and become a level 3 target."],
     ["Capsize", "Can target Transporters regardless of target priority."],
     [
       "Storm surge",

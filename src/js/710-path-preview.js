@@ -223,8 +223,9 @@ function mvPathShape(par, rt, col, live, p0) {
           })
         )
           return;
-        var o = +String(g.key).split("|")[1],
-          tg = el("g", { class: "mvtrail", "pointer-events": "none" });
+        var o = +String(g.key).split("|")[1];
+        if (o === 9) return;
+        var tg = el("g", { class: "mvtrail", "pointer-events": "none" });
         L.insertBefore(tg, tokG);
         mvPathShape(tg, g.r, (PAL[FC[o]] || PAL[0]).c, false);
         if (tg.animate)

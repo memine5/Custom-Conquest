@@ -131,6 +131,9 @@ function wbInferno(L) {
         if (!os.length) return;
         var h = 1 + Math.floor(Math.random() * 4);
         log("🌠 Falling sky: a star strikes " + cells[n].name + " with " + h + " hit" + (h === 1 ? "" : "s") + " of 2 damage.");
+        try {
+          fxQueue("stars-shooting-star", [n], undefined, { q: { s_hit: n }, x: { h: h } });
+        } catch (e) {}
         os.forEach(function (o) {
           trapHit({ o: 9, t: "s-star" }, n, o, h, 2);
         });

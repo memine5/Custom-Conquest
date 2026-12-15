@@ -173,10 +173,15 @@ function fxLegacyExtras(fx, t) {
   };
 })();
 /* delayed effects (a strike from the dark): queued in the state so every player sees them once */
-function fxQueue(cid, at, tier) {
+function fxQueue(cid, at, tier, ex) {
   if (!G || !G.fx) return;
   var q = (G.fx.tq = G.fx.tq || []);
-  q.push({ id: G.nid++, cid: cid, at: at, tier: tier });
+  var en = { id: G.nid++, cid: cid, at: at, tier: tier };
+  if (ex) {
+    if (ex.q) en.q = ex.q;
+    if (ex.x) en.x = ex.x;
+  }
+  q.push(en);
   if (q.length > 8) q.shift();
 }
 var fxTqSeen = -1,
@@ -194,7 +199,7 @@ var fxTqSeen = -1,
         var first = fxTqSeen < 0;
         q.forEach(function (e) {
           if (e.id > fxTqSeen) {
-            if (!first) mapFx({ cid: e.cid, at: e.at, k: 0, trig: 1, tier: e.tier });
+            if (!first) mapFx({ cid: e.cid, at: e.at, k: 0, trig: 1, tier: e.tier, q: e.q, x: e.x });
             fxTqSeen = Math.max(fxTqSeen, e.id);
           }
         });
