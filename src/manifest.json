@@ -111,7 +111,6 @@
    "js/905-battle-arena.js",
    "js/906-card-popup.js",
    "js/907-bottom-bars.js",
-   "js/908-ward-clouds.js",
    "js/909-misdirect-tag.js",
    "js/910-pile-view.js",
    "js/913-bash-fx.js",
@@ -164,6 +163,7 @@
     "js/998-worldbound.js",
     "js/998-reward-hold.js",
     "js/998-calm-render.js",
+    "js/998-treasure-rework.js",
    "js/999-boot.js"
   ]
  },

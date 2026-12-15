@@ -20,6 +20,9 @@ var CHANGELOG = [
       [
         "cards",
         [
+          "Treasure cards are reworked: there are 13 (Foot Soldiers, Fighters, Wizards, Warships, Monsters, Siege Engines, Storm Elementals, Dragons, Castles, Income, Regions, Cards, Dungeons) and every player has their own deck, so several players can hold the same card. When you gain one, you pick option A or B and the card becomes that option. Selling it (5g) shuffles it back into your own deck.",
+          "Master\u2019s Order looks at the top cards of your own Treasure deck, Treasure Broker lets you take another player\u2019s picked card, and Tempering works on options that give a keyword.",
+          "Storm Elementals with the Lightning rod option take the first hit on your units in each adjacent space every combat round, as damage at the end of the round.",
           "Smoke Bomb spreads one turn after it is played, when the same phase starts, not at the start of the next turn.",
           "Choking Smoke\u2019s capital smoke spreads to adjacent spaces once a turn, 2 times.",
           "Stargazing is a normal card: it is not Lasting and is not destroyed when played, and it goes to your discard pile.",

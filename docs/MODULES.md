@@ -8,24 +8,24 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 
 | Module | Lines | What it is | Wraps |
 |---|---|---|---|
-| `110-core.js` | 4444 | Core: map generation, units, combat, phases, networking, render, menus |  |
+| `110-core.js` | 4440 | Core: map generation, units, combat, phases, networking, render, menus |  |
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 220 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 268 | Movement glide | glideFor |
-| `150-battle-camera.js` | 4327 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 4323 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 473 | Win conditions | allyIntent |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
 | `190-starting-army.js` | 224 | Starting army |  |
-| `200-sandbox.js` | 3996 | Testing sandbox | render |
-| `210-treasure-deck.js` | 544 | Treasure deck |  |
+| `200-sandbox.js` | 3961 | Testing sandbox | render |
+| `210-treasure-deck.js` | 534 | Treasure deck |  |
 | `220-blood-deck.js` | 450 | Blood deck effects |  |
-| `230-greed-deck.js` | 612 | Greed deck effects |  |
+| `230-greed-deck.js` | 618 | Greed deck effects |  |
 | `240-momentum-deck.js` | 547 | Momentum deck effects |  |
 | `250-nature-deck-traps.js` | 627 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 481 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 292 | Premonition window |  |
-| `280-plague-deck.js` | 2489 | Plague deck effects |  |
+| `280-plague-deck.js` | 2473 | Plague deck effects |  |
 | `290-visual-polish-diff.js` | 669 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
@@ -50,7 +50,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `510-stars-deck.js` | 3230 | Stars deck (celestial magic: utility and ranged attacks) | loadLib, fxOpts2, doPlayFx, doPlay, hmax, counterNeeded, doCounter, adj, shownTo, kw, TRAPT_NAME, trapIcon |
 | `520-stone-deck.js` | 2894 | Stone deck (construction, defences and stone) | loadLib, revertTransforms, maxHp, secretCard, annCard, kw, reachCore, doMove, doPlayFx, fxOpts2, render |
 | `530-blood-pentagrams.js` | 141 | Blood pentagrams: a blood-red summoning circle with a pentagram is drawn under every Blood effect (map + codex previews) | mapFx |
-| `540-forge-deck.js` | 2134 | Forge deck (smithing, equipment, treasure and dungeons) | loadLib, purge, drawFor, nextPhase, maxHp, kw, mvOf, cardMod, incomeBase, isUK, fxOpts, doPlayFx, fxOpts2, hidU, renderFx |
+| `540-forge-deck.js` | 2118 | Forge deck (smithing, equipment, treasure and dungeons) | loadLib, purge, drawFor, nextPhase, maxHp, kw, mvOf, cardMod, incomeBase, isUK, fxOpts, doPlayFx, fxOpts2, hidU, renderFx |
 | `550-illusion-deck.js` | 3627 | Illusion deck (stage magic: phantoms, disguises and mind games) | loadLib, secretCard, annCard, isUK, dealHit0, dealHit, fightRound0, fightRound, applyHits, sacUnits, kw, mvOf, rollSet, revertTransforms, foSweep, def, drawTokens, perform, snapshot, doBuy, fxOpts2, specOf, fxOpts, doPlayFx, applyIntent0, render, showDeckCards, renderLobby, showScreen |
 | `560-map-art.js` | 533 | map art: terrain detail, coast rings, waves, paper texture, compass, frame | renderLobby, render |
 | `570-capital-art-v2.js` | 3153 | capital city art v2 (shared with the evolution preview page) | drawTokens, render, commit |
@@ -63,12 +63,12 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `640-battle-replay-key.js` | 35 | battle replay key: creation turn | startBattles, commit, render |
 | `650-no-target-cards.js` | 14 | cards with no valid targets can't be started |  |
 | `660-dungeon-reward-float.js` | 88 | dungeon reward float | render |
-| `670-run-amok.js` | 303 | Run amok: chosen destination, battle starts at once | commit, applyIntent, select, tokClick, render |
+| `670-run-amok.js` | 298 | Run amok: chosen destination, battle starts at once | commit, applyIntent, select, tokClick, render |
 | `680-step-moves-traps.js` | 181 | moves step through every space: traps, storm surge and stops on the route trigger in order | doMove |
 | `690-trap-wait-tokens.js` | 44 | trap effects wait for moving tokens to arrive | watchBattles |
 | `700-combat-prep-strike.js` | 475 | Combat split into Plan and Strike (internally G.cs | applyIntent, render, nextPhase, commit, phaseIdle, nextLabel |
 | `710-path-preview.js` | 243 | movement path preview while dragging, and a fading trail for every move | dragMove, dragEnd, startGlides |
-| `720-masters-order.js` | 121 | Master's Order: pick 1 of the top 5 Treasures | applyIntent, snapshot, pickBar |
+| `720-masters-order.js` | 110 | Master's Order: pick 1 of the top 5 Treasures | applyIntent, snapshot, pickBar |
 | `730-online-popups.js` | 130 | online popups: "choose your kingdom" for players joining a running game, and the "a player lost connection, waiting for them" notice |  |
 | `740-unit-pick.js` | 276 | unit pick list for the card box: rows with icon, HP and badges (copies, attachments, disguises...), grouped by space, and picking a unit by clicking it on the map | tokClick, drawTokens |
 | `750-card-seals.js` | 164 | card seals: small stamps on cards that work differently from normal. The seals come from the game's own rules (the lists below and where the card sits), never from reading the card text, so editing a card's text can't change them. | renderHandBar, loadLib, doPlayFx |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 676 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 679 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 209 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -99,7 +99,6 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `905-battle-arena.js` | 1183 | Battle arena: battles play in a themed box in the middle of the screen instead of zooming the map | showRolls, bash, hitOnly, bashFlushAll, clearRolls, rndBar, blay, rtStart, rfStart, camBattle, rtPop, castleCapAnim, dfxShow, animForget, rwUI, pfxTop, polLayer, drawTokens, pkBar, render, watchBattles |
 | `906-card-popup.js` | 169 | Card choices as a popup next to the space: the unit / option rows of a card move out of the bottom box into a small popup at the space they belong to. Unit cards: click a space with an eligible unit first, then pick from that space's list. Cards without a space (a player, a number) keep the small bottom box. Phones get a bottom sheet. | renderFx |
 | `907-bottom-bars.js` | 14 | Bottom bar: the battle summary slides up from the top edge of the hand, over the map. It is an overlay, so the map never changes size. |  |
-| `908-ward-clouds.js` | 24 | Ward of Clouds (Treasure): in a space with your Storm Elementals, your units ignore the first hit of the turn, plus one more for each extra Storm Elemental. Counted per space and owner, reset every turn. | dealHit |
 | `909-misdirect-tag.js` | 30 | Misdirection: the misdirected enemy group is tagged in the arena so everyone can see who is affected | arTok |
 | `910-pile-view.js` | 76 | Hand bar tabs: Hand / Discard / Deck. The piles are shown in alphabetical order, so the deck order is never leaked | renderHandBar |
 | `913-bash-fx.js` | 384 | Bash animations: every unit type has its own attack in the battle arena |  |
@@ -178,7 +177,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `985-plan-run.js` | 158 | Run move plans when Go starts (request CH) | applyIntent, nextPhase, render |
 | `986-perf.js` | 5 |  |  |
 | `987-lock-sounds.js` | 163 | A lock-in sound for every deck (request CL) |  |
-| `988-milestones.js` | 139 |  | room, render, nextPhase |
+| `988-milestones.js` | 136 |  | room, render, nextPhase |
 | `989-bot-core.js` | 274 | Bots (Request CU): computer-controlled kingdoms, run by the host | localOK, nextPhase, startLobby, seatOpenFor |
 | `990-bot-eval.js` | 121 | Bots: strength and value maths (Request CU) |  |
 | `991-bot-brain.js` | 162 | Bots: what each level does in each phase (Request CU) |  |
@@ -188,7 +187,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `995-map-styles.js` | 564 |  | renderLobby |
 | `996-lobby-lockin.js` | 152 | One Lock in button in the lobby (Request CZ): replaces Start game; all locked | renderLobby |
 | `997-elite-rework.js` | 272 | Elite rework, stage 1 (Request DA): elites are bought for 50g + 1 artifact (one on the board per player). General, Raider, Archmage, Airship, Maelstrom and Hydra are available; all nine elites are available. | doBuy, expireSummons, shownTo, kw, commit, render, computeReach, doMove, nextPhase, renderBuy |
-| `998-chimera.js` | 300 | The Chimera (Request DA stage 2): an elite built with points. | applyIntent, doBuy, mvOf, kw, settle, drawPhase, render |
+| `998-chimera.js` | 299 | The Chimera (Request DA stage 2): an elite built with points. | applyIntent, doBuy, mvOf, kw, settle, drawPhase, render |
 | `998-juggernaut-citadel.js` | 478 | Elite stage 3 (Request DA): the Juggernaut and the Citadel. | applyIntent, mvOf, kw, startBattles, expireSummons, income, doBuy, render, tokDown, drawTrapIcons, phaseIdle |
 | `998-multi-select.js` | 113 | Ctrl-click selects units on several spaces (Request DP) | reachCore, moveTo, render |
 | `998-world-bosses.js` | 609 | World bosses (lobby modifier, Request DR) | def, nextPhase, dungeons, dealHit, startBattles, startLobby, render |
@@ -198,4 +197,5 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-worldbound.js` | 564 | Worldbound keywords (Request DZ): the Worldbound boss gains one on top of its unique keyword | rw, dealHit, income, hasSt, bossNewTurn, bossSpawn, bossStarfall, bossMoveOne, bossTipDef, kw, rollSet, fightRound0, bossRewards, bossUnit, bbMove, nextPhase, settle, snapshot |
 | `998-reward-hold.js` | 208 | Dungeon and boss rewards show up with their popup (Requests DO, EJ) | render, dfxShow, snapshot |
 | `998-calm-render.js` | 25 | Calm re-renders (Request EJ): a rebuilt hand card must not restart its looping animations | renderHandBar |
+| `998-treasure-rework.js` | 164 | Treasure rework: 13 row cards per player; gaining one opens a pick of option A or B (choice bar kind "tpick"), and the card becomes that option. Also the Lightning rod option of Storm Elementals. | commit, applyIntent, dealHit, fightRound0, settle |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

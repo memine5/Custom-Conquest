@@ -38,11 +38,6 @@ function amokGo(ids, w) {
       c.moved = true;
     });
     u.on = 0;
-    if (u.def === "monster" && tHas(u.owner, "msteal") && so && so !== u.owner && G.gold[so] > 0) {
-      G.gold[so]--;
-      G.gold[u.owner]++;
-      log(F[u.owner].name + "’s Monster steals 1g from " + F[so].name + ".");
-    }
     u.at = w;
     u.moved = true;
     u.left = 0;

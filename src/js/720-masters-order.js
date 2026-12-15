@@ -7,19 +7,8 @@ function doMsoPick(k, j) {
   if (!e) return "Pick one of the Treasure cards.";
   var T = ensureTr();
   if (T.hand[k].length >= tmax(k)) return "Your Treasure hand is full. Sell one first.";
-  if (tDup(k, e)) return "You already hold that Treasure card.";
-  var js = JSON.stringify(e),
-    ix = -1;
-  for (var i = T.pile.length - 1; i >= Math.max(0, T.pile.length - 8); i--) {
-    if (JSON.stringify(T.pile[i]) === js) {
-      ix = i;
-      break;
-    }
-  }
   C.mso[k] = null;
-  if (ix < 0) return "That Treasure is no longer in the deck.";
-  T.pile.splice(ix, 1);
-  T.hand[k].push(T.pile.length >= 0 ? e : e);
+  if (!tGain(k, e.row)) return "That Treasure is no longer in the deck.";
   try {
     tSync();
   } catch (x) {}

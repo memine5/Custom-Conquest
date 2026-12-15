@@ -1910,9 +1910,8 @@ var CTX = null,
 });
 var SILKEEP = { flying: 1, seaborne: 1, transportation: 1 };
 function kw(u, k) {
-  var h = (hasKw(def(u.def), k) || u.gk === k || tGrant(u, k) || (k === "blink" && (hasSt(u, "Granted: Blink") || (u.def === "wizard" && tHas(u.owner, "wiztp"))))) && !(hasSt(u,"Silenced") && !SILKEEP[k]);
-  if (h && k === "rampage" && u.def === "monster" && tHas(u.owner, "norampage")) h = false;
-  if (h && k === "flying" && u.def === "dragon" && tHas(u.owner, "noflyd")) h = false;
+  var h = (hasKw(def(u.def), k) || u.gk === k || tGrant(u, k) || (k === "blink" && hasSt(u, "Granted: Blink"))) && !(hasSt(u,"Silenced") && !SILKEEP[k]);
+  if (h && tLose(u, k)) h = false;
   if (!h || !CTX || EXEMPT[k]) return h;
   return !G.units.some(function (x) {
     return x.owner !== u.owner && !x.dead && !x.cd && x.at === CTX.at && hasKw(def(x.def), "the gladiator");
@@ -2162,6 +2161,7 @@ function fstrike(u, b) {
     kw(u, "eldritch blast") ||
     (kw(u, "rampage") && b.att[u.owner] && b.round === 0) ||
     (kw(u, "stampede") && b.round === 0) ||
+    (u.def === "siege" && tHas(u.owner, "sgdef") && !b.att[u.owner]) ||
     fortress(b, u.owner) ||
     bastion(b, u.owner) ||
     hasSt(u,"Granted: First strike") ||
@@ -2200,7 +2200,7 @@ function rollSet(b, us) {
     if (b.ss) {
       /* every Storm surge rolls one d8 per surging unit, unless a card says otherwise */
       n = 1;
-      f = u.def === "archmage" && u.el === "enc" ? 10 : 8;
+      f = (u.def === "archmage" && u.el === "enc") || tHas(u.owner, "sn10") ? 10 : 8;
     }
     f = madTier(b, u, f);
     if (kw(u, "rampage") && b.att[u.owner] && b.round === 0) n++;
@@ -2246,6 +2246,7 @@ function rollSet(b, us) {
       /* capped at 10 extra dice per kingdom in one battle */
       for (i = 0; i < Math.min(10, Math.floor(c / 5)); i++) push(tHas(u.owner, "sn8") ? 8 : 6);
     }
+    if (u.def === "siege" && b.att[u.owner] && tHas(u.owner, "sgatk")) push(8);
   });
   us.forEach(function (u) {
     if (rwGet(u)) {
@@ -2433,7 +2434,7 @@ function applyHits(b, rolls, only) {
     if (kw(x.u, "immovable object") && !b.att[x.u.owner]) n *= 2;
     if (kw(x.u, "draconic wrath") && b.round % 2 === 1) n *= 2;
     if (x.u.def === "fighter" && x.v >= 10 && tHas(x.u.owner, "fcrit")) n *= 2;
-    if (x.u.def === "dragon" && x.v >= 12 && tHas(x.u.owner, "dcrit")) n *= 2;
+    if (x.u.def === "dragon" && x.v >= 11 && tHas(x.u.owner, "dcrit")) n *= 2;
     var base = x.dm || (kw(x.u, "slashing winds") ? 2 : 1);
     for (var i = 0; i < n; i++) {
       var t = pick1(b, x.u, only, false, x.v);
@@ -2723,7 +2724,7 @@ function hitMult(b, x) {
   if (kw(x.u, "immovable object") && !b.att[x.u.owner]) n *= 2;
   if (kw(x.u, "draconic wrath") && b.round % 2 === 1) n *= 2;
   if (x.u.def === "fighter" && x.v >= 10 && tHas(x.u.owner, "fcrit")) n *= 2;
-  if (x.u.def === "dragon" && x.v >= 12 && tHas(x.u.owner, "dcrit")) n *= 2;
+  if (x.u.def === "dragon" && x.v >= 11 && tHas(x.u.owner, "dcrit")) n *= 2;
   return n;
 }
 function okGroups(ok) {
@@ -2943,11 +2944,6 @@ function runAmok() {
       c.moved = true;
     });
     u.on = 0;
-    if (u.def === "monster" && tHas(u.owner, "msteal") && so && so !== u.owner && G.gold[so] > 0) {
-      G.gold[so]--;
-      G.gold[u.owner]++;
-      log(F[u.owner].name + "’s Monster steals 1g from " + F[so].name + ".");
-    }
     u.at = w;
     u.moved = true;
     log(F[u.owner].name + "\u2019s " + def(u.def).name + " runs amok into " + cells[w].name + ".");

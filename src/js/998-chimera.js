@@ -137,7 +137,6 @@ function doChimera(k, it) {
   mvOf = function (u) {
     if (u && u.def === "chimera" && u.cb) {
       var m = u.cb.mv;
-      if (m > 0 && tX(u.owner, "mv", u.def)) m++;
       return m;
     }
     return mv0.apply(this, arguments);
