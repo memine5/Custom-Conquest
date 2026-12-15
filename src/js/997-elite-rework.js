@@ -260,7 +260,7 @@ window.RealmElite = {
             }
             buy(d.id);
           });
-          tipOn(b, d);
+          tipOn(b, uTipBuy(d));
           row.appendChild(b);
         });
       var anchor = document.getElementById("buildrow") || bx;

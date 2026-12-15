@@ -164,6 +164,7 @@
     "js/998-reward-hold.js",
     "js/998-calm-render.js",
     "js/998-treasure-rework.js",
+    "js/998-unit-tips.js",
    "js/999-boot.js"
   ]
  },

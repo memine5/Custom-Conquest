@@ -3748,7 +3748,14 @@ function unitTip(d, anchor) {
     kb.className = "gterm";
     kb.dataset.term = k.n;
     p.appendChild(kb);
+    if (k.src) p.appendChild(mk("em", " (" + k.src + ")", "tsrc"));
     p.appendChild(mk("span", k.d ? ": " + k.d : ""));
+    t.appendChild(p);
+  });
+  (d.inf || []).forEach(function (x) {
+    var p = mk("p", null, "kwl");
+    p.appendChild(mk("b", x.ic + " " + x.n));
+    p.appendChild(mk("span", ": " + x.t));
     t.appendChild(p);
   });
   t.hidden = false;
@@ -4170,6 +4177,15 @@ function _renderUnits() {
         u.def,
         u.hp,
         u.on || 0,
+        (u.tmp || []).join("+"),
+        (u.fkw || []).join("+"),
+        typeof foOn === "function"
+          ? foOn(u)
+              .map(function (a) {
+                return a.c;
+              })
+              .join("+")
+          : "",
         mv ? u.left : 0,
         unitBadges(u, acting)
           .map(function (x) {
@@ -4227,7 +4243,7 @@ function _renderUnits() {
       });
     if (d && !u.dice) {
       t.tabIndex = 0;
-      tipOn(t, typeof bossTipDef === "function" ? bossTipDef(u, typeof chTipDef === "function" ? chTipDef(u, typeof ascTipDef === "function" ? ascTipDef(u, d) : d) : d) : d);
+      tipOn(t, uTipDef(u, typeof bossTipDef === "function" ? bossTipDef(u, typeof chTipDef === "function" ? chTipDef(u, typeof ascTipDef === "function" ? ascTipDef(u, d) : d) : d) : d));
     }
     row.appendChild(t);
     if (!u.dice && typeof statusRow === "function") {
@@ -4356,7 +4372,7 @@ function renderBuy() {
         }
         buy(d.id);
       });
-      tipOn(b, d);
+      tipOn(b, uTipBuy(d));
       B.appendChild(b);
     });
 }

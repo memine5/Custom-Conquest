@@ -524,3 +524,5 @@ body.spec #endvotebtn{display:none!important}
 
 /* a rebuilt hand card keeps the shared rhythm of its shine, twinkle and glow (delays set by hcCalm in 998-calm-render.js), and a phase step tag shown again does not fade in again */
 @media (prefers-reduced-motion:no-preference){.hcard.tre::after{animation-delay:var(--d34,0s)}.hcard.tre::before{animation-delay:var(--d22,0s)}.hcard.tre{animation-delay:var(--d34,0s)}#phases .ph .phsub.phsubstill{animation:none}}
+
+.kwl .tsrc{font-style:italic;font-size:.82rem;opacity:.75;margin-right:2px}
