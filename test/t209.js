@@ -54,7 +54,7 @@ const og=w.Math.random;w.Math.random=()=>0.999;G().ph=3;
 w.RealmSmoke.startBattles();const bt=(G().battles||[]).find(b=>b.at===land);
 ok(!!bt,'a battle starts at '+land);
 if(bt){const lg0=G().log?G().log.length:0;R.round(bt,true);for(let i=0;i<8&&!bt.done&&bt.round<1;i++){if(G().rwin)D().perform({a:'rwgo',at:G().rwin.at});R.round(bt,true)}
- ok(!!bt.lrk&&bt.lrk.s[land]===1,'rod: the first hit on the space was held back');
+ ok(!!G().lrk&&G().lrk.s[land]===1,'rod: the first hit on the space was held back');
  ok(st.hp<5,'rod: the Storm Elemental takes the stored hit at the end of the round (hp '+st.hp+')');}
 w.Math.random=og;
 console.log(fails?'fails '+fails:'fails 0');process.exit(fails?1:0)}catch(e){console.log('ERR',e.stack);process.exit(1)}})()

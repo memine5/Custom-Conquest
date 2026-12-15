@@ -1949,7 +1949,7 @@ function capOf(d) {
 }
 function freeCap(t) {
   var m = capOf(def(t.def));
-  if (m > 0 && t.def === "warship" && tHas(t.owner, "wcap")) m = 10;
+  if (m > 0 && t.def === "warship" && tU(t, "wcap")) m = 10;
   return m - carriedBy(t.id).length;
 }
 function mannedOK(w) {
@@ -2161,7 +2161,7 @@ function fstrike(u, b) {
     kw(u, "eldritch blast") ||
     (kw(u, "rampage") && b.att[u.owner] && b.round === 0) ||
     (kw(u, "stampede") && b.round === 0) ||
-    (u.def === "siege" && tHas(u.owner, "sgdef") && !b.att[u.owner]) ||
+    (u.def === "siege" && tU(u, "sgdef") && !b.att[u.owner]) ||
     fortress(b, u.owner) ||
     bastion(b, u.owner) ||
     hasSt(u,"Granted: First strike") ||
@@ -2200,7 +2200,7 @@ function rollSet(b, us) {
     if (b.ss) {
       /* every Storm surge rolls one d8 per surging unit, unless a card says otherwise */
       n = 1;
-      f = (u.def === "archmage" && u.el === "enc") || tHas(u.owner, "sn10") ? 10 : 8;
+      f = (u.def === "archmage" && u.el === "enc") || tU(u, "sn10") ? 10 : 8;
     }
     f = madTier(b, u, f);
     if (kw(u, "rampage") && b.att[u.owner] && b.round === 0) n++;
@@ -2244,9 +2244,12 @@ function rollSet(b, us) {
         return x.owner === u.owner && baseId(x) === "foot";
       }).length;
       /* capped at 10 extra dice per kingdom in one battle */
-      for (i = 0; i < Math.min(10, Math.floor(c / 5)); i++) push(tHas(u.owner, "sn8") ? 8 : 6);
+      var d8 = inB(b).some(function (x) {
+        return x.owner === u.owner && baseId(x) === "foot" && tU(x, "sn8");
+      });
+      for (i = 0; i < Math.min(10, Math.floor(c / 5)); i++) push(d8 ? 8 : 6);
     }
-    if (u.def === "siege" && b.att[u.owner] && tHas(u.owner, "sgatk")) push(8);
+    if (u.def === "siege" && b.att[u.owner] && tU(u, "sgatk")) push(8);
   });
   us.forEach(function (u) {
     if (rwGet(u)) {
@@ -2433,8 +2436,8 @@ function applyHits(b, rolls, only) {
     if (kw(x.u, "blind rage") && x.v >= 15) n *= 2;
     if (kw(x.u, "immovable object") && !b.att[x.u.owner]) n *= 2;
     if (kw(x.u, "draconic wrath") && b.round % 2 === 1) n *= 2;
-    if (x.u.def === "fighter" && x.v >= 10 && tHas(x.u.owner, "fcrit")) n *= 2;
-    if (x.u.def === "dragon" && x.v >= 11 && tHas(x.u.owner, "dcrit")) n *= 2;
+    if (x.u.def === "fighter" && x.v >= 10 && tU(x.u, "fcrit")) n *= 2;
+    if (x.u.def === "dragon" && x.v >= 11 && tU(x.u, "dcrit")) n *= 2;
     var base = x.dm || (kw(x.u, "slashing winds") ? 2 : 1);
     for (var i = 0; i < n; i++) {
       var t = pick1(b, x.u, only, false, x.v);
@@ -2723,8 +2726,8 @@ function hitMult(b, x) {
   if (kw(x.u, "blind rage") && x.v >= 15) n *= 2;
   if (kw(x.u, "immovable object") && !b.att[x.u.owner]) n *= 2;
   if (kw(x.u, "draconic wrath") && b.round % 2 === 1) n *= 2;
-  if (x.u.def === "fighter" && x.v >= 10 && tHas(x.u.owner, "fcrit")) n *= 2;
-  if (x.u.def === "dragon" && x.v >= 11 && tHas(x.u.owner, "dcrit")) n *= 2;
+  if (x.u.def === "fighter" && x.v >= 10 && tU(x.u, "fcrit")) n *= 2;
+  if (x.u.def === "dragon" && x.v >= 11 && tU(x.u, "dcrit")) n *= 2;
   return n;
 }
 function okGroups(ok) {
@@ -2839,7 +2842,7 @@ function roundGo(b) {
         rep(b, S.q.label, S.q.rolls.map(qX), S.q.res);
         var lw = G.units.filter(function (u) {
           return (
-            u.dead && !u.lsp && !u.ph && !u.dice && u.at === b.at && baseId(u) === "wizard" && tHas(u.owner, "wizadj")
+            u.dead && !u.lsp && !u.ph && !u.dice && u.at === b.at && baseId(u) === "wizard" && tU(u, "wizadj")
           );
         });
         lw.forEach(function (u) {

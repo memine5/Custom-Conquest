@@ -1,4 +1,4 @@
-/* ===== Master's Order: pick 1 of the top 5 Treasures ===== */
+/* ===== Master's Order: pick 1 of the top 3 Treasure cards ===== */
 function doMsoPick(k, j) {
   var C = ensureCards(),
     m = C.mso && C.mso[k];

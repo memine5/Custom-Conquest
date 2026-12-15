@@ -22,7 +22,7 @@ var TROWS = [
     b: { k: "sgatk", n: "Assault guns", t: "Siege Engines lose Battlement and roll +1d8 when attacking." } },
   { id: "storm", n: "Storm Elementals",
     a: { k: "sn10", n: "Mighty surge", t: "Storm surge rolls a d10." },
-    b: { k: "stlr", n: "Lightning rod", t: "Storm Elementals lose Storm surge. In each combat round, the first hit on your units next to a Storm Elemental hits it instead, at the end of the round." } },
+    b: { k: "stlr", n: "Lightning rod", t: "Storm Elementals lose Storm surge. The first hit each turn on your units in each space next to a Storm Elemental hits it instead, at the end of the combat round." } },
   { id: "dragon", n: "Dragons",
     a: { k: "noflyd", n: "Grounded wyrm", t: "Dragons lose Flying and get +2 HP." },
     b: { k: "dcrit", n: "Dragonfang", t: "Dragons deal 2 hits on a roll of 11+." } },
@@ -64,6 +64,8 @@ var TMOD = [
   ["stlr", "storm", ["storm surge"], []],
   ["noflyd", "dragon", ["flying"], []],
 ];
+/* the unit each unit-based row belongs to: Forge Tempering can make that option permanent for units of that type */
+var TUNIT = { foot: "foot", fighter: "fighter", wizard: "wizard", warship: "warship", monster: "monster", siege: "siege", storm: "storm", dragon: "dragon" };
 var TKW = { tough: 1, "powerful attack": 1 };
 function tdef(k) {
   return (
@@ -72,12 +74,12 @@ function tdef(k) {
     })[0] || null
   );
 }
+TDEF.forEach(function (c) {
+  if (TUNIT[c.row]) c.un = TUNIT[c.row];
+});
 TMOD.forEach(function (m) {
   var c = tdef(m[0]);
-  if (c && m[3].length) {
-    c.kw = m[3][0];
-    c.un = m[1];
-  }
+  if (c && m[3].length) c.kw = m[3][0];
 });
 function trow(id) {
   return (
@@ -121,16 +123,20 @@ function tHas(k, key) {
   return null;
 }
 /* does a picked option of this unit's owner give the unit a keyword / take it away */
+function tU(u, key) {
+  if (!u || u.owner === 9) return false;
+  return !!tHas(u.owner, key) || !!(u.tmp && u.tmp.indexOf(key) >= 0);
+}
 function tGrant(u, k) {
-  if (!TKW[k] || !G || !G.tr) return false;
+  if (!TKW[k] || !G) return false;
   return TMOD.some(function (m) {
-    return m[1] === u.def && m[3].indexOf(k) >= 0 && tHas(u.owner, m[0]);
+    return m[1] === u.def && m[3].indexOf(k) >= 0 && tU(u, m[0]);
   });
 }
 function tLose(u, k) {
-  if (!G || !G.tr || u.owner === 9) return false;
+  if (!G || u.owner === 9) return false;
   return TMOD.some(function (m) {
-    return m[1] === u.def && m[2].indexOf(k) >= 0 && tHas(u.owner, m[0]);
+    return m[1] === u.def && m[2].indexOf(k) >= 0 && tU(u, m[0]);
   });
 }
 function tmax(k) {
@@ -163,8 +169,8 @@ function holdsR(r, k) {
 function tbOf(u) {
   if (u.dice) return 0;
   var o = u.owner;
-  if (u.def === "monster" && tHas(o, "monhp")) return 1;
-  if (u.def === "dragon" && tHas(o, "noflyd")) return 2;
+  if (u.def === "monster" && tU(u, "monhp")) return 1;
+  if (u.def === "dragon" && tU(u, "noflyd")) return 2;
   return 0;
 }
 function tSync() {
@@ -182,7 +188,7 @@ function mvOf(u) {
   var d = def(u.def);
   if (!d) return 0;
   var m = d.move;
-  if (m > 0 && u.def === "warship" && tHas(u.owner, "shipmv")) m++;
+  if (m > 0 && u.def === "warship" && tU(u, "shipmv")) m++;
   return m;
 }
 function stormPen(u) {
@@ -195,7 +201,7 @@ function autoHid(u) {
     c = cells[u.at];
   if (
     u.def === "fighter" &&
-    tHas(o, "fhide") &&
+    tU(u, "fhide") &&
     !G.units.some(function (x) {
       return !x.dead && x.owner !== o && (x.at === u.at || c.nb.indexOf(x.at) >= 0);
     })

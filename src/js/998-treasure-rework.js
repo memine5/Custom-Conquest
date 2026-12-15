@@ -56,8 +56,8 @@ CHCRUN.tpick = function (k, o) {
     } catch (e) {}
     return a0.apply(this, arguments);
   };
-  /* Lightning rod: in each combat round, the first hit on your units next to your Storm Elemental hits it instead,
-     at the end of the round. One hit per space and round; the Storm Elemental takes it together. */
+  /* Lightning rod: the first hit each turn on your units next to your Storm Elemental hits it instead,
+     at the end of the round. One hit per space and turn; the Storm Elemental takes it together. */
   function rodOf(t) {
     if (!t || t.dice || t.dead || t.owner === 9 || !G.tr) return null;
     var best = null;
@@ -68,7 +68,7 @@ CHCRUN.tpick = function (k, o) {
         !e.cd &&
         e.at !== t.at &&
         (e.owner === t.owner || allied(e.owner, t.owner)) &&
-        tHas(e.owner, "stlr") &&
+        tU(e, "stlr") &&
         cells[e.at].nb.indexOf(t.at) >= 0 &&
         (!best || e.id < best.id)
       )
@@ -83,9 +83,9 @@ CHCRUN.tpick = function (k, o) {
       if (b && b.round !== undefined && !b.ss && t && amt > 0) {
         var rod = rodOf(t);
         if (rod) {
-          if (!b.lrk || b.lrk.r !== b.round) b.lrk = { r: b.round, s: {} };
-          if (!b.lrk.s[t.at]) {
-            b.lrk.s[t.at] = 1;
+          if (!G.lrk || G.lrk.t !== G.turn) G.lrk = { t: G.turn, s: {} };
+          if (!G.lrk.s[t.at]) {
+            G.lrk.s[t.at] = 1;
             (b.lrq = b.lrq || []).push({ e: rod.id, a: amt, o: x && x.o ? x.o : 0 });
             log(F[rod.owner].name + "’s Storm Elemental takes the first hit on " + cells[t.at].name + ".");
             return;
