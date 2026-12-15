@@ -2238,6 +2238,13 @@ function rollSet(b, us) {
       }).length;
       for (i = 0; i < ne; i++) push(6);
     }
+    if (u.bd && typeof isBoss === "function" && isBoss(u)) {
+      /* every boss rolls one extra d6 for each enemy unit in the fight (counted every combat round) */
+      var bne = inB(b).filter(function (x) {
+        return !x.dead && x.owner !== u.owner && foe(x.owner, u.owner) && !x.stow;
+      }).length;
+      for (i = 0; i < bne; i++) push(6);
+    }
     if (kw(u, "strength in numbers") && !sn[u.owner]) {
       sn[u.owner] = 1;
       var c = inB(b).filter(function (x) {
@@ -3946,7 +3953,7 @@ function fillDesc(el, id, off) {
   el.innerHTML = "";
   var d = deckById(id || "none");
   if (!d) {
-    el.textContent = "No deck: no Event cards. Your Event hand space becomes Treasure hand space, and you start with Treasure cards.";
+    el.textContent = "No deck: no Event cards. Half of your Treasure and Event hand space becomes Treasure hand space, and you start with Treasure cards.";
     return;
   }
   var t = document.createElement("div");

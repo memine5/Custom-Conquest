@@ -643,7 +643,7 @@ FX["smoke-jumpscare"] = function (k, p) {
   if (!smkMine(k, n)) return "Pick one of your smoke spaces.";
   var sea = !!cells[n].sea,
     L = roster().filter(function (d) {
-      return !d.elite && d.lvl !== 4 && d.id !== "fort" && d.id !== "guardian" && hasKw(d, "seaborne") === sea;
+      return !d.elite && !isAscForm(d) && d.lvl !== 4 && d.id !== "fort" && d.id !== "guardian" && hasKw(d, "seaborne") === sea;
     });
   if (!L.length) return "Nothing can appear there.";
   for (var i = 0; i < 5; i++) {

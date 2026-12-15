@@ -536,7 +536,7 @@ var GTERMS = [
   ],
   [
     "Wind tunnels",
-    "Paths that link all capitals once Milestone effects reach turn 15. Every kingdom's units get +1 move while moving along them. They are not sea bridges, so units still can\u2019t stop on sea spaces.",
+    "Paths that link all capitals once Milestone effects reach turn 15. Every kingdom's units get +1 move while moving along them. They only run over land spaces, never over sea.",
   ],
   [
     "Frozen",
@@ -748,7 +748,7 @@ function codexDraw(B) {
       det.appendChild(sm);
       if (d.tagline) det.appendChild(mk("p", d.tagline, "cxtag"));
       if (d.kind === "none")
-        det.appendChild(mk("p", "You have no Event cards. Your Event hand space becomes Treasure hand space, and you start with Treasure cards instead.", "hint"));
+        det.appendChild(mk("p", "You have no Event cards. Half of your Treasure and Event hand space becomes Treasure hand space, and you start with Treasure cards instead.", "hint"));
       else if (d.kind === "chaos")
         det.appendChild(mk("p", "A deck made of one copy of every Event card from every other deck.", "hint"));
       var ph = ["Draw", "Move", "Combat", "Conquest", "Recruit", "Income", "Any"];
@@ -779,7 +779,7 @@ function codexDraw(B) {
   body.appendChild(
     mk(
       "p",
-      "There are 13 Treasure cards, and every player has their own deck of them. During the Draw phase, if your Event card hand is already full you draw a Treasure card instead (or win them from dungeons with the Dungeon treasure modifier). When you gain one, you pick one of its two options and the card becomes that option. It works for as long as you hold it, and can be sold for 5g to go back into your deck. The host sets how many you can hold (3 by default, double with No deck).",
+      "There are 13 Treasure cards, and every player has their own deck of them. During the Draw phase, if your Event card hand is already full you draw a Treasure card instead (or win them from dungeons with the Dungeon treasure modifier). When you gain one, you pick one of its two options and the card becomes that option. It works for as long as you hold it, and can be sold for 5g to go back into your deck. The host sets how many you can hold (3 by default; with No deck, half of the Treasure and Event hand sizes added together).",
       "hint",
     ),
   );
@@ -3924,7 +3924,7 @@ function builtinLib() {
   L.decks.push({
     id: "none",
     name: "No deck",
-    tagline: "Forgo a deck: your Event hand space becomes Treasure hand space",
+    tagline: "Forgo a deck: half of your hand space becomes Treasure hand space",
     color: "#7f8c8d",
     kind: "none",
   });

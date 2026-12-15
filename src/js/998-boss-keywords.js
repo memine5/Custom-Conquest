@@ -81,6 +81,7 @@ function bossTipDef(u, d) {
   var pw = BOSSPW[BOSSPOOL[d.bi].dk],
     L = u.lair !== undefined && G.bs ? G.bs.lairs[u.lair] : null;
   o.kw = (d.kw || []).concat([
+    { n: "Outnumbered", d: "Effect: this boss rolls one extra d6 for every enemy unit in the fight, counted every combat round." },
     { n: "Trophy card: " + pw[0], d: pw[1] + " Held by: " + (G.bs && G.bs.pw[BOSSPOOL[d.bi].name] ? F[G.bs.pw[BOSSPOOL[d.bi].name]].name : "nobody") + "." },
   ]);
   if (u.shm)

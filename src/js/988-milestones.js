@@ -45,7 +45,7 @@ function mlTunnelEdges() {
     for (var x = 0; x < q.length; x++) {
       var c = q[x];
       cells[c].nb.forEach(function (w) {
-        if (par[w] !== undefined || cells[w].dungeon) return;
+        if (par[w] !== undefined || cells[w].dungeon || cells[w].sea) return;
         par[w] = c;
         q.push(w);
       });

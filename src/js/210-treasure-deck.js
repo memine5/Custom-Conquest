@@ -144,7 +144,9 @@ function tmax(k) {
   var C = ensureCards(),
     d = deckById(C.deck[k]);
   var th = G && G.cardset ? G.cardset.th : 3;
-  return d && d.kind === "none" ? th + (G && G.cardset ? G.cardset.eh : 5) + (tHas(k, "hand2") ? 2 : 0) : th;
+  return d && d.kind === "none"
+    ? Math.ceil((th + (G && G.cardset ? G.cardset.eh : 5)) / 2) + (tHas(k, "hand2") ? 2 : 0)
+    : th;
 }
 function hmax(k) {
   if (G && G.sandbox) return 99;

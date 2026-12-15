@@ -33,6 +33,10 @@ var CHANGELOG = [
       [
         "rules",
         [
+          "\u201cRun my plans when Go starts\u201d is on by default. You can switch it off in the Plan step for that turn.",
+          "Every boss rolls one extra d6 for each enemy unit in the fight, counted every combat round.",
+          "Wind tunnels only run over land spaces, never over sea.",
+          "No deck Treasure space is half of the Treasure and Event hand sizes added together (4 by default, still scaling with the Event hand size), plus 2 with Big satchel.",
           "Tough is a keyword (it can only be hit on 7+). Dungeon guardians can spawn with it, and 30% of guardians get a keyword instead of 25%.",
           "The status from Evasive maneuvers is now called Braced.",
           "Heart of the Mountain (the Stone boss Trophy card) gives all your units Tough and all your constructions +5 HP.",
@@ -46,6 +50,8 @@ var CHANGELOG = [
       [
         "fixes",
         [
+          "In the Plan step, right-click, Shift or Shift + right-click dragging takes units that have no plan yet, so one stack can be split into several plans.",
+          "The Salt forms (Abyssal Herald, Vessel, Manifestation, Faceless One) no longer appear in random unit picks such as Glamor and Smoke.",
           "Bosses keep their health between turns: it no longer resets at the end of Conquest, and when a boss\u2019s max HP grows its current HP grows by the same amount.",
           "Big satchel also adds 2 Treasure card spaces for players with No deck.",
           "A Castle is always bought one at a time, even with a Buy 10\u00d7 or 100\u00d7 setting, so Second keep no longer puts both castles on one space.",

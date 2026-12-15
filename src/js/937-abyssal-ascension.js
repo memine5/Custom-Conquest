@@ -7,6 +7,9 @@ var ASCF = [
   [0, "abherald"],
 ];
 var ASCI = { abherald: 1, abvessel: 1, abmanif: 1, faceless: 1 };
+function isAscForm(d) {
+  return !!d && !!ASCI[d.id];
+}
 var ASCL = [
   ["training", "first strike", "arcane sight"],
   ["powerful attack", "rampage", "storm surge"],

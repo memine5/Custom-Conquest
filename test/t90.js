@@ -42,7 +42,7 @@ D().perform({a:'planvis',hide:true});
 ok(sn(3).length===0&&sn(1).length===1,'hidden from allies: the ally gets none, you still do');
 D().NET.role='none';
 // lock in -> Go; plans stay; moving the unit drops its plan
-G().planHide={};D().perform({a:'next'});
+G().planHide={};D().perform({a:'planrun',on:false});D().perform({a:'next'});
 ok(G().ms==='move'&&G().plans.length===1,'the Go step starts and the plan stays visible');
 const e2=D().perform({a:'move',ids:{[u1.id]:true},to:T});
 ok(!e2&&u1.at===T&&G().plans.length===0,'in Go the unit really moves and its plan disappears: '+e2);

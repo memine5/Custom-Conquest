@@ -105,6 +105,11 @@ function tokDown(ev, at, o, d) {
       return u.at === at && u.owner === o && u.def === d && !u.dead && u.left > 0 && bzOk(u);
     }),
     us = here.filter(function (u) {
+      return !u.on && !planLocked(u);
+    });
+  /* in the Plan step units that already have a plan are skipped, so one stack can be split into several plans */
+  if (!us.length)
+    us = here.filter(function (u) {
       return !u.on;
     });
   /* a token made only of units aboard a transporter can be dragged too (that is how they disembark) */

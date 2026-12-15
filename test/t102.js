@@ -44,8 +44,8 @@ ok(/10g/.test(lib('greed-treasure-broker').text)&&/Draw 1 Event card/.test(lib('
  ok(M().cardWorth(1,'stone-quarry')==='','other cards show no value');}
 // No deck: hand space and opening Treasure
 {G().cardset={eh:5,th:3,ed:1,td:1,so:2,bf:true};const nd=M().LIB.decks.find(x=>x.kind==='none');C.deck[2]=nd.id;
- ok(M().tmax(2)===8,'No deck holds Event hand + Treasure hand = '+M().tmax(2));
- G().cardset.eh=4;ok(M().tmax(2)===7,'follows the Event hand size setting');G().cardset.eh=5;
+ ok(M().tmax(2)===4,'No deck holds half of Event hand + Treasure hand = '+M().tmax(2));
+ G().cardset.eh=4;ok(M().tmax(2)===4,'follows the Event hand size setting');G().cardset.eh=5;
  C.opened=false;C.started=true;T.hand[2]=[];T.pile=T.pile&&T.pile.length?T.pile:[{k:'peek'},{k:'peek'},{k:'peek'},{k:'peek'}];
  [1,3,4].forEach(k=>{C.deck[k]=C.deck[1]||'stone'});
  M().drawPhase();
