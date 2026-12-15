@@ -46,6 +46,13 @@ var CHANGELOG = [
       [
         "fixes",
         [
+          "Bosses keep their health between turns: it no longer resets at the end of Conquest, and when a boss\u2019s max HP grows its current HP grows by the same amount.",
+          "Big satchel also adds 2 Treasure card spaces for players with No deck.",
+          "A Castle is always bought one at a time, even with a Buy 10\u00d7 or 100\u00d7 setting, so Second keep no longer puts both castles on one space.",
+          "Manned guns work on a stack of ships: the ships holding 5 Foot Soldiers declare the attack and the others stay where they are.",
+          "Beating a chasing Worldbound boss gives the usual gold and artifact but no longer lets you send it after someone again.",
+          "A chasing Worldbound boss is no longer allied with dungeon guardians, so attacking a dungeon shows the right sides. It also counts as allied to its sender\u2019s allies, so their units can move away from it.",
+          "In a big battle one hit pick covers the whole enemy stack: every hit of the attacking stack goes to the stack you picked, one unit after another, until it is gone.",
           "The hand no longer flashes when a bot buys or moves: Treasure cards keep their shine instead of restarting it, and the Plan, Go and Strike tag in the phase bar only fades in when the step starts.",
           "A card, Trophy card or choice bar that a dungeon or boss reward gives now appears when the reward text plays, not before the fight is over. This includes the card from Milestone effects.",
           "The flag sound for a captured space and the win or lose sound wait until the arena has closed.",

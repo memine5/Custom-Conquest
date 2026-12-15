@@ -29,17 +29,21 @@ function mgOn(w) {
     mgTargets(w).indexOf(w.mg.at) >= 0
   );
 }
-/* the selected units are all manned ships of this seat */
+/* the manned ships of this seat among the selected units (a stack may hold unmanned ships; they are ignored) */
 function mgSel(idm, seat) {
   var sl = G.units.filter(function (u) {
     return idm[u.id] && !u.dead;
   });
   if (!sl.length) return null;
-  return sl.every(function (u) {
-    return u.owner === seat && !u.on && u.left > 0 && mannedOK(u);
-  })
-    ? sl
-    : null;
+  /* anything selected that is not a ship at sea of this seat means an ordinary move */
+  if (
+    sl.some(function (u) {
+      return u.owner !== seat || u.on || !(u.left > 0) || !kw(u, "transportation") || !cells[u.at] || !cells[u.at].sea;
+    })
+  )
+    return null;
+  var m = sl.filter(mannedOK);
+  return m.length ? m : null;
 }
 (function () {
   var rc = reachCore;

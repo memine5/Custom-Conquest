@@ -342,7 +342,7 @@ function bbMove(L, u) {
     return r;
   };
 })();
-/* Request EK: while the Worldbound boss chases, it counts as allied to the kingdom that sent it (L.css): the two do not fight,
+/* Request EK: while the Worldbound boss chases, it counts as allied to the kingdom that sent it (L.css) and to that kingdom's allies: the two do not fight,
    the sender sees its traps and illusions, and its token wears the sender's colour. Not controllable. */
 function bbSender() {
   if (!G || !G.bs || !G.bs.lairs) return 0;
@@ -352,12 +352,19 @@ function bbSender() {
   }
   return 0;
 }
+function bbInDungeon(o) {
+  return G.units.some(function (x) {
+    return x.owner === o && !x.dead && !x.cd && cells[x.at] && cells[x.at].dungeon;
+  });
+}
 (function () {
   var al0 = allied;
   allied = function (a, b) {
     if ((a === 9 || b === 9) && a !== b) {
-      var s = bbSender();
-      if (s && (a === s || b === s)) return true;
+      var s = bbSender(),
+        o = a === 9 ? b : a;
+      /* the sender and its allies; not a seat with units in a dungeon, where owner 9 means the guardians */
+      if (s && o && o !== 9 && (o === s || al0.call(this, o, s)) && !bbInDungeon(o)) return true;
     }
     return al0.apply(this, arguments);
   };

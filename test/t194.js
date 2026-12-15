@@ -42,8 +42,8 @@ G().turn+=1;B.newTurn();ok(u2.hp===hp0,'it does not heal while chasing');
 // chasing boss beaten: no trophy
 G().bs.pw[L.nm]=0;u2.dead=true;u2.hp=0;G().bs.lk[u2.id]=3;const g3=G().gold[3];R.rewards();
 ok(G().gold[3]===g3+Math.round(100*R.str(G().turn))&&G().bs.pw[L.nm]===0,'beaten while chasing: gold only, no Trophy card');
-const ch3=G().cards.chc&&G().cards.chc[3];ok(ch3&&ch3.kind==='bbtarget','the winner picks the next target');
-D().applyIntent(3,{a:'chcpick',as:3,j:0});
+const ch3=G().cards.chc&&G().cards.chc[3];ok(!(ch3&&ch3.kind==='bbtarget'),'beating a chasing boss gives no choice to send it again');
+G().bs.lairs.forEach(l=>{if(l.big){l.resp=0;}});B.offer(3,L);D().applyIntent(3,{a:'chcpick',as:3,j:0});
 // capital destroyed: walks home
 const u3=G().units.find(x=>x.id===L.boss&&!x.dead);ok(u3&&u3.ch>0,'chasing again');
 if(!u3.ch){console.log('ok (target unreachable by land, chase skipped)');process.exit(fails?1:0)}const tq=u3.ch;G().units.forEach(x=>{if(x.owner===tq&&x.def==='castle')x.dead=true});u3.at=C[L.mid].nb[0];B.move(L,u3);

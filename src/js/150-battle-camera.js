@@ -2771,8 +2771,27 @@ function qRun(b) {
         G.units.filter(function (u) {
           return u.id === pid && !u.dead && u.hp > 0;
         })[0] || null;
-      /* one pick covers every hit of this stack: they all go to the chosen target until it is dead */
-      if (t) Q.lock[akey] = t.id;
+      /* one pick covers every hit of this stack: they all go to the chosen enemy stack, one unit after another, until it is gone
+         (a single guardian is told apart by unit, so that lock stays on the unit) */
+      if (t) {
+        if (t.def === "guardian" || t.dice) Q.lock[akey] = t.id;
+        else {
+          Q.lockG = Q.lockG || {};
+          Q.lockG[akey] = { o: t.owner, d: t.def };
+        }
+      }
+    } else if (Q.lockG && Q.lockG[akey]) {
+      var lg = Q.lockG[akey],
+        cand = okT(b, x.u, Q.only, false, x.v).filter(function (u) {
+          return u.owner === lg.o && u.def === lg.d;
+        });
+      if (cand.length) {
+        cand.sort(function (a, c) {
+          return a.hp - c.hp;
+        });
+        t = cand[0];
+        Q.pk1 = true;
+      } else delete Q.lockG[akey];
     } else if (Q.lock[akey] !== undefined) {
       var lid = Q.lock[akey],
         lt = G.units.filter(function (u) {

@@ -450,7 +450,7 @@ function bossRewards() {
         (msc ? ", and draws " + msc : "") +
         (L.big ? "." : ". It returns in 5 turns."),
     );
-    if (L.big && typeof bbOffer === "function") bbOffer(k, L);
+    if (L.big && !chs && typeof bbOffer === "function") bbOffer(k, L);
   });
 }
 /* ---- hooks ---- */

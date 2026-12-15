@@ -3256,6 +3256,8 @@ function conquest() {
       return;
     }
     var d = def(u.def);
+    /* a boss keeps its HP: it grows and heals in bossNewTurn */
+    if (typeof isBoss === "function" && isBoss(u)) return;
     if (d && !hasSt(u,"Blighted"))
       u.hp = hasSt(u,"Frail")
         ? 1
@@ -3595,7 +3597,7 @@ function buy(id) {
     render();
     return;
   }
-  var err = BATCH > 1 ? perform({ a: "buyN", def: id, at: at, n: BATCH }) : perform({ a: "buy", def: id, at: at });
+  var err = BATCH > 1 && id !== "castle" ? perform({ a: "buyN", def: id, at: at, n: BATCH }) : perform({ a: "buy", def: id, at: at });
   bmsg = err || "";
   if (err) render();
 }

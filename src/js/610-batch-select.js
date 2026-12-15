@@ -91,7 +91,7 @@ function batchCtl() {
   var a0 = applyIntent;
   applyIntent = function (seat, it) {
     if (it && it.a === "buyN") {
-      var n = Math.max(1, Math.min(100, +it.n || 1)),
+      var n = it.def === "castle" ? 1 : Math.max(1, Math.min(100, +it.n || 1)),
         got = 0,
         err = "";
       for (var i = 0; i < n; i++) {
