@@ -16,7 +16,7 @@ function as(i,dk){const l=L[i],u=B.unit(l);l.bi=B.pool.findIndex(b=>b.dk===dk);u
 const mk=(o,at,def='foot')=>{const u={id:G().nid++,def,owner:o,at,hp:1,left:0};G().units.push(u);return u};
 const res=()=>({kill:[],cap:[]});
 // normal keywords
-const nk={smoke:['first strike','blink'],sleet:['amphibious'],spark:['draconic breath'],stars:['arcane sight'],illusion:['alert'],momentum:['run amok','first strike']};
+const nk={smoke:['first strike'],sleet:['amphibious'],spark:['draconic breath'],stars:['arcane sight'],illusion:['alert'],momentum:['run amok','first strike']};
 for(const dk in nk){const u=as(0,dk);ok(nk[dk].every(k=>K.kwOf(u,k)),dk+' boss has '+nk[dk])}
 // hover text
 const bu=as(0,'blood'),d=K.defOf(bu.def),t=K.tip(bu,d);

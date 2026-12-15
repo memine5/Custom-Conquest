@@ -1,7 +1,7 @@
 /* ===== Worldbound boss (Request DY) =====
    Lobby modifier "Worldbound boss" (works with or without World bosses). One extra lair of up to 7 spaces in the middle of the map, with a random boss no kingdom
    lair uses (+100% HP, +50% dice, see bossBig in 998-world-bosses.js). Whoever beats it picks a player (choice bar kind "bbtarget"); the boss
-   comes back at once at the centre and chases the closest unit of that kingdom (u.ch = seat) at half its move, never healing. When it destroys
+   comes back at once at the centre and chases the closest unit of that kingdom (u.ch = seat) with its full move, never healing. When it destroys
    the target's capital castle, or the target is out, it walks back to the centre (u.home). G.bs.bigbi = pool index, G.bs.bt[k] = pending pick. */
 function bbLair() {
   return G && G.bs
@@ -157,7 +157,7 @@ function bbCastle(q) {
     })
   );
 }
-/* one chase (or walk home) step for the Worldbound boss: half its move, rounded up, at least 1 */
+/* one chase (or walk home) step for the Worldbound boss: its full move */
 function bbMove(L, u) {
   var q = u.ch;
   if (q) {
@@ -198,15 +198,22 @@ function bbMove(L, u) {
     });
   } else if (u.home) goal = L.mid;
   else return false;
+  var ai = q && typeof baiChase === "function" ? baiChase(L, u, q, goal) : null,
+    mvc = Math.max(1, BOSSPOOL[L.bi].mv);
+  if (ai) {
+    if (ai.stay) return true;
+    if (ai.goal !== undefined) goal = ai.goal;
+    if (ai.mv !== undefined) mvc = ai.mv;
+  }
   if (goal === undefined || goal < 0) return true;
   if (u.at === goal) {
     if (u.home) u.home = 0;
     return true;
   }
-  var dg = bossHops(goal, null, true),
+  var dg = bossHops(goal, (ai && ai.ok) || null, true),
     steps = 0,
     route = [u.at],
-    mv = Math.max(1, Math.ceil(BOSSPOOL[L.bi].mv / 2));
+    mv = mvc;
   while (steps < mv && u.at !== goal) {
     var nx = cells[u.at].nb
       .filter(function (w) {
@@ -219,7 +226,9 @@ function bbMove(L, u) {
     u.at = nx;
     route.push(nx);
     steps++;
+    if (ai && ai.pass) ai.pass(nx);
     if (
+      !(ai && ai.go) &&
       G.units.some(function (x) {
         return x.at === u.at && x.owner !== 9 && !allied(9, x.owner) && !x.dead && !x.cd;
       })

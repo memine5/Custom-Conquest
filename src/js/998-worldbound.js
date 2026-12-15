@@ -345,7 +345,7 @@ function wbCopies(i) {
   if (m) spots = L.cells.filter(function (n) { return !cells[n].sea; });
   else if (u.ch) spots = cells[u.at].nb.filter(function (n) { return !cells[n].sea && !cells[n].dungeon; });
   for (var ci = 0; ci < 2 && spots.length; ci++) {
-    var c = ilPhantom(u, spots[Math.floor(Math.random() * spots.length)]);
+    var c = ilPhantom(u, spots.splice(Math.floor(Math.random() * spots.length), 1)[0]);
     c.mhp = u.mhp;
     c.bd = { n: u.bd.n, d: u.bd.d };
     c.lair = u.lair;
@@ -465,7 +465,7 @@ function wbReveal(i, at) {
   var bm = bbMove;
   bbMove = function (L, u) {
     try {
-      if (u && u.ch && bwk(u, "perfect reflection") && (u.mc || 0) <= G.turn && Math.random() < 0.3) {
+      if (u && u.ch && bwk(u, "perfect reflection") && (u.mc || 0) <= G.turn && Math.random() < 0.25) {
         var spots = [];
         cells[u.at].nb.forEach(function (n) {
           G.units.forEach(function (x) {
