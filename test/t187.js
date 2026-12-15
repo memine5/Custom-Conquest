@@ -9,10 +9,6 @@ w.document.getElementById('m-sand').click();const D=w.RealmDebug(),C=D.cells,P=D
 const land=n=>!C[n].sea&&!C[n].dungeon;const empty=n=>!G().units.some(u=>u.at===n)&&!C[n].cap;
 const spawn=(d,o,n,at)=>P({a:'sbspawn',def:d,o,n,at,as:o});
 const clr=()=>{const g=G();g.units=g.units.filter(u=>u.def==='castle'||u.owner===9);g.battles=[];g.amokQ=[]};
-// 2. Treasure pool
-{const ro=w.RealmRoster();const bad=ro.filter(d=>/^(abpriest|abherald|abvessel|abmanif|faceless)$/.test(d.id));
- ok(bad.length>=4&&bad.every(d=>!D.api.tEligible({k:'trn',kw:'training',x:1},d)&&!D.api.tEligible({k:'cost',x:1},d)),'the Herald and its forms are never picked for a Treasure card');
- ok(D.api.tEligible({k:'cost',x:1},ro.find(d=>d.id==='fighter')),'ordinary units still are');}
 // 3. Run Amok: stay put
 clr();{const X=C.findIndex((c,i)=>land(i)&&empty(i)&&c.nb.some(n=>land(n)));spawn('foot',1,2,X);const us=G().units.filter(u=>u.at===X&&u.owner===1);us.forEach(u=>u.amok=true);
  G().amokQ=[{o:1,at:X,ids:us.map(u=>u.id),opts:C[X].nb.filter(land),d:'foot'}];

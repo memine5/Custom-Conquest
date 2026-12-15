@@ -39,11 +39,11 @@ const dsc0=G().cards.disc[1].length;ft().dead=true;fi().dead=true;RF().purge();o
 {const Cc=G().cards;Cc.pile[1]=['forge-war-standard','greed-bribe'];e=play('forge-commission',{});ok(e===''&&(Cc.th[1]||[]).indexOf('forge-war-standard')>=0,'commission draws an attach card '+e);
 P({a:'sbspawn',def:'foot',o:1,n:1,at:cap,as:1});const nf=G().units.filter(u=>u.def==='foot'&&u.owner===1&&u.at===cap&&!u.dead).pop();e=P({a:'playfx',i:Cc.th[1].indexOf('forge-war-standard'),p:{usp:cap,fuid:nf.id},src:'th',as:1});ok(e===''&&G().foA.some(a=>a.u===nf.id&&a.d===0),'commissioned card is a real attachment '+e)}
 // treasure cards
-P({a:'sbtr',k:'fly',x:'foot',as:1});const T=G().tr;const ti=T.hand[1].findIndex(t=>t.k==='fly');ok(ti>=0,'have a flying treasure');
+P({a:'sbtr',k:'fcrit',as:1});const T=G().tr;const ti=T.hand[1].findIndex(t=>t.k==='fcrit');ok(ti>=0,'have a fighter treasure card');
 P({a:'sbspawn',def:'fighter',o:1,n:2,at:nb[0],as:1});
-e=play('forge-tempering',{fo_tr:ti,fo_grp:nb[0]});ok(e==='','tempering '+e);ok(G().units.filter(u=>u.owner===1&&u.at===nb[0]&&u.def==='fighter').every(u=>api().kw(u,'flying')),'fighters gain flying for good');ok(T.hand[1].findIndex(t=>t.k==='fly')<0,'treasure discarded');
+e=play('forge-tempering',{fo_tr:ti,fo_grp:nb[0]});ok(e==='','tempering '+e);ok(G().units.filter(u=>u.owner===1&&u.at===nb[0]&&u.def==='fighter').every(u=>!api().kw(u,'alert')&&u.tmp.indexOf('fcrit')>=0),'fighters keep the option for good');ok(T.hand[1].findIndex(t=>t.k==='fcrit')<0,'treasure discarded');
 const th0=T.hand[1].length;e=play('forge-salvage',{});ok(e===''&&T.hand[1].length===th0+1,'salvage draws a treasure '+e);
-const pi2=T.pile.findIndex(t=>t.k==='inc5');e=play('forge-master-s-order',{fo_tp:pi2});ok(e===''&&T.hand[1].some(t=>t.k==='inc5'),'master order takes chosen treasure '+e);
+e=play('forge-master-s-order',{});ok(e===''&&G().cards.mso[1]&&G().cards.mso[1].es.length===3,'master order shows the top 3 '+e);const thm=T.hand[1].length;ok(P({a:'msopick',j:0,as:1})===''&&T.hand[1].length===thm+1,'master order takes one');
 // dungeons
 const dn=C.findIndex(c=>c.dungeon);const gs=()=>G().units.filter(u=>u.at===dn&&u.owner===9&&!u.dead);RF().spawnGuardians(dn,2);gs().forEach(g=>{g.gk='first strike'});
 e=play('forge-blunted-blades',{fo_dun:dn});ok(e===''&&gs().every(g=>g.dice.every(d=>d===6)&&g.full.every(d=>d===6)),'blunted blades: all d6');

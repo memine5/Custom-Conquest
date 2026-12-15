@@ -26,7 +26,7 @@ function recWin(b, win) {
 function priceFor(d, k) {
   var c = d.cost,
     f = G && G.fx;
-  if (G && tX(k, "cost", d.id)) c = Math.max(1, c - 1);
+  if (G && tHas(k, "cost10")) c = Math.max(1, Math.floor(c * 0.9));
   if (!f) return c;
   (f.bulk || []).forEach(function (x) {
     if (x.t === G.turn && x.k === k && x.left > 0) c--;
@@ -361,6 +361,12 @@ FX["greed-treasure-broker"] = function (k, p) {
   if (T.hand[k].length >= tmax(k)) return "Your Treasure hand is full. Sell a Treasure card first.";
   if (tDup(k, T.hand[q][i])) return "You already hold that Treasure card.";
   var e = T.hand[q].splice(i, 1)[0];
+  /* the card stays in its old owner's deck so they can draw it again; the buyer's own copy leaves their deck */
+  T.pile[q].push({ row: e.row });
+  shuffleArr(T.pile[q]);
+  T.pile[k] = T.pile[k].filter(function (c) {
+    return c.row !== e.row;
+  });
   G.gold[k] -= 10;
   G.gold[q] += 10;
   T.hand[k].push(e);

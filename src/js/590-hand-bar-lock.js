@@ -88,11 +88,11 @@ function handLock() {
       mx = Math.max(mx, d.offsetHeight);
     });
     try {
-      TDEF.forEach(function (t) {
+      TROWS.forEach(function (t) {
         var d = mk("div", null, "hcard tre");
         d.appendChild(mk("b", t.n));
         d.appendChild(mk("span", "Treasure · passive", "hph"));
-        d.appendChild(mk("span", tText({ k: t.k }), "ht"));
+        d.appendChild(mk("span", tText({ row: t.id }), "ht"));
         var row = mk("div", null, "hb");
         row.appendChild(mk("button", "Sell 5g"));
         d.appendChild(row);

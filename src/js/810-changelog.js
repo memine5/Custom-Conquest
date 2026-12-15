@@ -20,6 +20,12 @@ var CHANGELOG = [
       [
         "cards",
         [
+          "Treasure cards are reworked: there are 13 (Foot Soldiers, Fighters, Wizards, Warships, Monsters, Siege Engines, Storm Elementals, Dragons, Castles, Income, Regions, Cards, Dungeons) and every player has their own deck, so several players can hold the same card. When you gain one, you pick option A or B and the card becomes that option. Selling it (5g) shuffles it back into your own deck.",
+          "Unit popups show what the unit really has, for any kingdom: keywords gained (tagged with their source) or lost, HP and move changes, and a line for each Treasure option or piece of equipment that changes it.",
+          "Master\u2019s Order lets you pick 1 of the top 3 cards of your own Treasure deck, Treasure Broker lets you take another player\u2019s picked card, and Tempering makes any unit Treasure card permanent for that type of unit in one group.",
+          "Storm Elementals with the Lightning rod option take the first hit each turn on your units in each adjacent space, as damage at the end of the combat round.",
+          "Smoke Bomb spreads one turn after it is played, when the same phase starts, not at the start of the next turn.",
+          "Choking Smoke\u2019s capital smoke spreads to adjacent spaces once a turn, 2 times.",
           "Stargazing is a normal card: it is not Lasting and is not destroyed when played, and it goes to your discard pile.",
           "The Event card you pick with Stargazing is a Bonus card: it does not count towards your hand size and is destroyed after use.",
         ],
@@ -29,6 +35,7 @@ var CHANGELOG = [
         [
           "Tough is a keyword (it can only be hit on 7+). Dungeon guardians can spawn with it, and 30% of guardians get a keyword instead of 25%.",
           "The status from Evasive maneuvers is now called Braced.",
+          "Heart of the Mountain (the Stone boss Trophy card) gives all your units Tough and all your constructions +5 HP.",
           "The Plan step in the Move phase always happens; it is only skipped when the whole phase is skipped.",
           "Siege warfare now works whenever the unit attacks, and Battlement whenever it defends, not only at castles.",
           "A boss\u2019s Bulwark shield covers its space and every space next to it: enemy units can\u2019t enter or leave those spaces until the shield is broken. The shield is drawn over all of them.",

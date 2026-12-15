@@ -54,17 +54,9 @@ function sbCards() {
   return out;
 }
 function sbTreasures() {
-  var out = [];
-  TDEF.forEach(function (c) {
-    if (!c.x) {
-      out.push({ k: c.k });
-      return;
-    }
-    roster().forEach(function (d) {
-      if (tEligible(c, d)) out.push({ k: c.k, x: d.id });
-    });
+  return TDEF.map(function (c) {
+    return { k: c.k, row: c.row };
   });
-  return out;
 }
 function doSandbox(k, it) {
   if (!G.sandbox) return "Only in the testing sandbox.";
@@ -79,24 +71,14 @@ function doSandbox(k, it) {
   if (it.a === "sbtr") {
     var T = ensureTr(),
       key = String(it.k),
-      x = it.x ? String(it.x) : undefined,
-      i = T.pile.findIndex(function (e) {
-        return e && e.k === key && e.x === x;
-      }),
-      e = i >= 0 ? T.pile.splice(i, 1)[0] : null;
-    if (!e) {
-      var held = false;
-      seatKs().forEach(function (q) {
-        (T.hand[q] || []).forEach(function (h, j) {
-          if (!held && h.k === key && h.x === x) {
-            held = true;
-            e = T.hand[q].splice(j, 1)[0];
-          }
-        });
-      });
-    }
-    if (!e) e = { k: key, x: x };
-    if (!tdef(key)) return "Pick a Treasure.";
+      td = tdef(key),
+      e = null;
+    if (!td) return "Pick a Treasure.";
+    /* the sandbox takes the option straight away: no choice bar */
+    T.pile[k] = T.pile[k].filter(function (c) {
+      return c.row !== td.row;
+    });
+    e = { row: td.row, k: key };
     T.hand[k].push(e);
     tSync();
     log(F[k].name + " takes " + tName(e) + " (sandbox).");
@@ -278,7 +260,7 @@ function renderSandbox() {
     ts.id = "sb-tr";
     sbTreasures().forEach(function (e) {
       var o = document.createElement("option");
-      o.value = e.k + "|" + (e.x || "");
+      o.value = e.k + "|";
       o.textContent = tName(e) + ": " + tText(e);
       ts.appendChild(o);
     });
@@ -797,35 +779,18 @@ function codexDraw(B) {
   body.appendChild(
     mk(
       "p",
-      "Treasure cards come from one shared deck: during the Draw phase, if your Event card hand is already full you draw a Treasure instead (or win them from dungeons with the Dungeon treasure modifier). They work for as long as you hold them, and can be sold for 5g. The host sets how many you can hold (3 by default, double with No deck).",
+      "There are 13 Treasure cards, and every player has their own deck of them. During the Draw phase, if your Event card hand is already full you draw a Treasure card instead (or win them from dungeons with the Dungeon treasure modifier). When you gain one, you pick one of its two options and the card becomes that option. It works for as long as you hold it, and can be sold for 5g to go back into your deck. The host sets how many you can hold (3 by default, double with No deck).",
       "hint",
     ),
   );
-  TDEF.forEach(function (c) {
+  TROWS.forEach(function (c) {
     var r = mk("div", null, "cxcard");
     var h = mk("div", null, "hpth");
     h.appendChild(mk("b", c.n));
-    var units = c.x
-      ? roster().filter(function (d) {
-          return tEligible(c, d);
-        })
-      : [];
-    h.appendChild(mk("span", c.x ? units.length + " cards, one per unit" : "1 card", "hpkind"));
+    h.appendChild(mk("span", "1 card, pick A or B", "hpkind"));
     r.appendChild(h);
-    r.appendChild(mk("p", c.x ? c.t.replace("Xs", "[unit]s") : c.t));
-    if (c.x && units.length)
-      r.appendChild(
-        mk(
-          "p",
-          "Comes in: " +
-            units
-              .map(function (d) {
-                return (d.icon || "") + " " + d.name;
-              })
-              .join(", "),
-          "hint",
-        ),
-      );
+    r.appendChild(mk("p", "A (" + c.a.n + "): " + c.a.t));
+    r.appendChild(mk("p", "B (" + c.b.n + "): " + c.b.t));
     body.appendChild(r);
   });
 }
@@ -1873,8 +1838,6 @@ function applyIntent0(from, it) {
     case "sbround":
     case "sbheal":
       return doSandbox(k, it);
-    case "peek":
-      return doPeek(k, +it.at);
     case "draw":
       return doDraw(k);
     case "play":
@@ -2067,8 +2030,10 @@ function snapshot(forSeat) {
   if (forSeat && G && G.cards) {
     g = JSON.parse(JSON.stringify(G));
     if (g.tr)
-      g.tr.pile = g.tr.pile.map(function () {
-        return null;
+      g.tr.pile = g.tr.pile.map(function (a) {
+        return (a || []).map(function () {
+          return null;
+        });
       });
     seatKs().forEach(function (k) {
       g.cards.pile[k] = (g.cards.pile[k] || []).map(function () {

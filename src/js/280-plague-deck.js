@@ -1289,21 +1289,21 @@ function renderHand() {
 function renderTreasure() {
   var H = document.getElementById("tr-hand");
   if (!H || !G) return;
-  var T = G.tr || { pile: [], hand: seatArr(newList), pk: seatArr(0), br: seatArr(0) },
+  var T = G.tr || { pile: seatArr(newList), hand: seatArr(newList), pk: seatArr(0), br: seatArr(0) },
     k = acting,
     hand = T.hand[k] || [];
   var info = document.getElementById("tr-info");
   info.textContent =
     (G.dtreas
       ? "Treasure comes from clearing dungeons: one card each time your heroes clear a whole dungeon (none while your hand is full)."
-      : "In the Draw phase you draw a Treasure from the shared deck instead of an Event card once your Event hand is full (no draw while your Treasure hand is full).") +
+      : "In the Draw phase you draw a Treasure from your own deck instead of an Event card once your Event hand is full (no draw while your Treasure hand is full).") +
     " Hold up to " +
     tmax(k) +
     (sellPay(k)
       ? ". Sell any card for " + (T.br[k] === G.turn ? "10g (Treasure Broker)" : sellPay(k) + "g")
       : ". Discard any card for no gold") +
-    "; it goes straight back into the deck. " +
-    T.pile.length +
+    "; it goes straight back into your deck. " +
+    (T.pile[k] || []).length +
     " cards in the deck.";
   H.innerHTML = "";
   if (!hand.length) H.appendChild(mk("p", "You hold no Treasure.", "hint"));
@@ -1317,7 +1317,6 @@ function renderTreasure() {
     sb.type = "button";
     var fw = flyWarn(k, e);
     if (fw) sb.title = fw;
-    else if (e.k === "fly") sb.title = "Selling this card removes Flying. Units without Flying on sea spaces will drown.";
     sb.addEventListener("click", function () {
       if (flyWarn(k, e) && !window.confirm(flyWarn(k, e) + " Sell it anyway?")) return;
       var er = perform({ a: "tsell", i: i });
@@ -1328,20 +1327,6 @@ function renderTreasure() {
       }
     });
     row.appendChild(sb);
-    if (e.k === "peek") {
-      var pb = mk("button", "Peek at selected dungeon");
-      pb.type = "button";
-      pb.disabled = T.pk[k] === G.turn || !(sel >= 0 && cells[sel] && cells[sel].dungeon);
-      pb.addEventListener("click", function () {
-        var er = perform({ a: "peek", at: sel });
-        if (er) {
-          bmsg = er;
-          logs.unshift("⚠ " + er);
-          render();
-        }
-      });
-      row.appendChild(pb);
-    }
     r.appendChild(row);
     H.appendChild(r);
   });
@@ -1912,7 +1897,6 @@ window.RealmDebug = function () {
       declaredBattles: declaredBattles,
       showScreen: showScreen,
       render: render,
-      tEligible: tEligible,
       tokenKwIcons: tokenKwIcons,
       rollBoxPos: rollBoxPos,
       openFx: openFx,

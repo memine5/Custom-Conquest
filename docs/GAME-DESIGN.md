@@ -13,7 +13,7 @@ Source of truth: Mitch's rules PDFs ("Custom Conquest", keyword glossary, event 
 - Event decks are class/playstyle themed; powerful tide-turners, never chance-to-fail (a card should never be wasted), spread over all six phases. Counterspell = 5 s reaction undoing the played card. Favoured/Unlucky = 2 copies. Nature has 1 Summon Storm. Chaos = exactly 1 of every card.
 - Pending idea (not to be coded until Mitch says so): more trap cards/decks, 5 more event decks.
 - Treasure: 50 passive cards, one global deck, draw 1 per Draw phase, hold ≤4, visible to everyone, sell for 5g.
-- Master's Order (Forge): pay 10g, privately look at the top 5 Treasures, take 1, rest stay in order.
+- Master's Order (Forge): pay 10g, privately look at the top 3 Treasure cards, take 1, rest stay in order.
 
 ## Hosting
 Online play is P2P with a host, on a normal website (players must not need a Claude login) → **GitHub Pages**, serving `dist/index.html`.

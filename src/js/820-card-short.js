@@ -29,7 +29,7 @@ var CARDSHORT = {
   "stone-stone-roads": "Link one castle or construction to your capital by road: +1 move for you, sea bridges for all.",
   "greed-bribe": "Pay enemy units’ cost. They leave their battles for adjacent spaces and can’t rejoin this turn.",
   "forge-tempering":
-    "Discard 1 Treasure card that grants a keyword or move. One group’s eligible units keep it for good.",
+    "Discard 1 Treasure card for a unit type. That type in one group keeps it for good.",
   "illusion-doppelgangers":
     "Create 2 illusory copies of a unit. Only you know which is real. They vanish when hit or at battle.",
   "undead-noxious-gas": "Place a Trap that marks the space for 3 turns when triggered. Enemies passing through get -1 move.",

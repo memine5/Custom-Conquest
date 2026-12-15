@@ -1,6 +1,6 @@
 /* ===== Keyword icons =====
    Every keyword has its own small icon (unit hover tips use them). On the map, a unit token also shows
-   a small row of icons underneath for keywords it was GIVEN (Treasure cards such as Wings of the Wind)
+   a small row of icons underneath for keywords it was GIVEN (Treasure cards such as Tough Foot Soldiers)
    and for active unit effects (Alert, Clean break, ...). Keywords a unit has by default stay off the token. */
 var KWICON = {
   "sure footed": "🥾",

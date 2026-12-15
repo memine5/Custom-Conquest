@@ -18,12 +18,9 @@ function mlDungeonCard(k) {
     if (d && d.kind !== "none" && C.hand[k].length < hmax(k) && drawFor(k, 1)) return "an Event card";
   }
   var T0 = ensureTr();
-  if (T0.hand[k].length < tmax(k) && T0.pile.length) {
-    var te = tPop(k);
-    if (te) {
-      T0.hand[k].push(te);
-      return "the Treasure " + tName(te);
-    }
+  if (T0.hand[k].length < tmax(k) && T0.pile[k].length) {
+    var te = tGain(k);
+    if (te) return "the Treasure card " + tName(te);
   }
   return "";
 }

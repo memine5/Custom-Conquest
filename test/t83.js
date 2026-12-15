@@ -26,13 +26,6 @@ w.Math.random=origRand;
 ok(gotNormal===1,'a normal dungeon clear can give an artifact: '+gotNormal);
 ok(gotWhileHolding===1,'holding an artifact: no second one (stays 1): '+gotWhileHolding);
 ok(gotWithElite===0,'with an elite on the board: no artifact: '+gotWithElite);
-// ---- 2. boots
-const R=w.RealmRoster();
-const boots={k:'mv'};
-const elig=R.filter(x=>x.id!=='fort'&&x.id!=='guardian').filter(x=>api.tEligible(boots,x)).map(x=>x.id);
-ok(!['fighter','warship','monster','dragon','hydra','general'].some(i=>elig.includes(i)),'Boots never target a base move of 3+: '+elig);
-ok(elig.includes('foot')&&elig.includes('wizard'),'Boots still target 2-move units');
-ok(api.tEligible({k:'fly'},R.find(x=>x.id==='fighter')),'other treasure cards are unchanged (Flying can still go on a Fighter)');
 // ---- 3. strength in numbers cap
 G().units=G().units.filter(u=>u.owner===9||u.def==='castle');
 const X=land[2];
@@ -54,18 +47,18 @@ ok(!d.getElementById('bsec'),'the Battles card is gone from the Game tab');
 ok(!d.getElementById('bpop'),'the big battle popup is gone too');
 // ---- 7. keyword icons
 G().units=G().units.filter(u=>u.owner===9||u.def==='castle');
-const f1=add('fighter',land[3],1),f2=add('fighter',land[3],1);
+const f1=add('wizard',land[3],1),f2=add('wizard',land[3],1);
 ok(api.tokenKwIcons([f1,f2]).length===0,'an unmodified unit has no token icons');
-G().noCards=false;G().tr={pile:[],hand:[[],[{k:'fst',x:'fighter'}],[],[],[]],pk:[0,0,0,0,0],br:[0,0,0,0,0]};
+G().noCards=false;G().tr={pile:[],hand:[[],[{row:'wizard',k:'wizpw'}],[],[],[]],pk:[0,0,0,0,0],br:[0,0,0,0,0]};
 const ic=api.tokenKwIcons([f1,f2]);
-ok(ic.length===1&&ic[0].all&&/\u26a1/.test(ic[0].ic),'fighters given First strike get exactly one icon: '+JSON.stringify(ic));
-const f3=add('wizard',land[4],1); // wizards already have First strike by default
+ok(ic.length===1&&ic[0].all,'wizards given Powerful attack get exactly one icon: '+JSON.stringify(ic));
+const f3=add('fighter',land[4],1); // not touched by the card
 ok(api.tokenKwIcons([f3]).length===0,'a keyword a unit already has is not shown on its token');
 api.render();
-const tk=[...d.querySelectorAll('#map g[data-tok]')].find(g=>g.getAttribute('data-tok')===land[3]+'|1|fighter');
-ok(tk&&tk.querySelectorAll('.tokkw').length===1,'the fighter token carries one icon under it');
-const tk2=[...d.querySelectorAll('#map g[data-tok]')].find(g=>g.getAttribute('data-tok')===land[4]+'|1|wizard');
-ok(tk2&&tk2.querySelectorAll('.tokkw').length===0,'the unmodified wizard token has none');
+const tk=[...d.querySelectorAll('#map g[data-tok]')].find(g=>g.getAttribute('data-tok')===land[3]+'|1|wizard');
+ok(tk&&tk.querySelectorAll('.tokkw').length===1,'the wizard token carries one icon under it');
+const tk2=[...d.querySelectorAll('#map g[data-tok]')].find(g=>g.getAttribute('data-tok')===land[4]+'|1|fighter');
+ok(tk2&&tk2.querySelectorAll('.tokkw').length===0,'the unmodified fighter token has none');
 console.log('done');
 }catch(e){fails++;console.log('ERR',e.stack)}
 console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0)},2500);

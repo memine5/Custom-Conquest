@@ -17,7 +17,7 @@ BC.forge = [
     2,
     "Draw",
     "Tempering",
-    "Discard one of your Treasure cards that grants a keyword or extra move: the eligible units in one of your groups keep that effect for the rest of the game",
+    "Discard one of your Treasure cards for a type of unit: the units of that type in one of your groups keep that effect for the rest of the game",
   ],
   [2, "Draw", "Salvage", "Draw a Treasure card"],
   [
@@ -50,7 +50,7 @@ BC.forge = [
     "Refit",
     "Move a piece of equipment from one of your units to another of your units in the same or an adjacent space",
   ],
-  [1, "Draw", "Master’s Order", "Pay 10g: look at the top 5 Treasure cards and take 1. The rest stay in order"],
+  [1, "Draw", "Master’s Order", "Pay 10g: look at the top 3 Treasure cards and take 1. The rest stay in order"],
   [
     1,
     "Recruit",
@@ -414,16 +414,14 @@ function foClear(k, n, gold) {
 
 /* --- option lists --- */
 function foTrUnit(c) {
-  return !!c && (!!c.kw || c.k === "mv");
+  return !!c && !!c.un;
 }
 function foTrUnits(k, n, c) {
   return G.units.filter(function (u) {
     if (u.at !== n || u.owner !== k || u.dead || u.cd || u.dice) return false;
     var d = def(u.def);
-    if (!d || !tEligible(c, d)) return false;
-    if (c.kw && kw(u, c.kw)) return false;
-    if (c.k === "mv" && u.fmv) return false;
-    return true;
+    if (!d || u.def !== c.un) return false;
+    return !(u.tmp && u.tmp.indexOf(c.k) >= 0);
   });
 }
 function foAttLabel(a) {
@@ -489,8 +487,8 @@ function foAttLabel(a) {
       if (!trOn()) return true;
       var T = ensureTr();
       (T.hand[k] || []).forEach(function (e, i) {
-        var c = tdef(e.k);
-        if (foTrUnit(c)) o.push([i, tName(e) + " (" + (c.kw ? gname(c.kw) : "+1 move") + ")"]);
+        var c = e.k && tdef(e.k);
+        if (foTrUnit(c)) o.push([i, tName(e)]);
       });
       return true;
     }
@@ -498,7 +496,7 @@ function foAttLabel(a) {
       if (!trOn()) return true;
       var T2 = ensureTr(),
         e = T2.hand[k][+P.fo_tr],
-        c = e && tdef(e.k);
+        c = e && e.k && tdef(e.k);
       if (!foTrUnit(c)) return true;
       var sn = {};
       G.units.forEach(function (u) {
@@ -514,10 +512,9 @@ function foAttLabel(a) {
       if (!trOn()) return true;
       var T3 = ensureTr(),
         seen = {};
-      T3.pile.forEach(function (e, i) {
-        var key = e.k + "|" + (e.x || "");
-        if (seen[key]) return;
-        seen[key] = 1;
+      T3.pile[k].forEach(function (e, i) {
+        if (seen[e.row]) return;
+        seen[e.row] = 1;
         o.push([i, tName(e) + ": " + tText(e)]);
       });
       o.sort(function (a, b) {
@@ -575,33 +572,20 @@ FX["forge-tempering"] = function (k, p) {
   var T = ensureTr(),
     i = +p.fo_tr,
     e = T.hand[k][i],
-    c = e && tdef(e.k);
-  if (!foTrUnit(c)) return "Pick one of your Treasure cards that gives units a keyword or extra move.";
+    c = e && e.k && tdef(e.k);
+  if (!foTrUnit(c)) return "Pick one of your Treasure cards that changes one type of unit.";
   var n = +p.fo_grp,
     us = foTrUnits(k, n, c);
   if (!us.length) return "None of your units in that space can take that effect.";
-  if (
-    e.k === "fly" &&
-    G.units.some(function (u) {
-      return !u.dead && u.owner === k && u.def === e.x && !u.on && cells[u.at].sea && us.indexOf(u) < 0;
-    })
-  ) {
-    var dn = def(e.x);
-    return (
-      "Some of your " + (dn ? dn.name : "units") + "s are flying over the sea. Land them before tempering this card."
-    );
-  }
   us.forEach(function (u) {
-    if (c.kw) {
-      u.fkw = u.fkw || [];
-      if (u.fkw.indexOf(c.kw) < 0) u.fkw.push(c.kw);
-    } else u.fmv = 1;
+    u.tmp = u.tmp || [];
+    if (u.tmp.indexOf(c.k) < 0) u.tmp.push(c.k);
   });
   T.hand[k].splice(i, 1);
-  T.pile.push(e);
-  shuffleArr(T.pile);
+  T.pile[k].push({ row: e.row });
+  shuffleArr(T.pile[k]);
   tSync();
-  sX("forge-tempering", { at: [n], kw: c.kw || "mv" });
+  sX("forge-tempering", { at: [n], kw: c.kw || "tempered" });
   log(
     F[k].name +
       " tempers " +
@@ -613,8 +597,8 @@ FX["forge-tempering"] = function (k, p) {
       " at " +
       cells[n].name +
       ": " +
-      (c.kw ? gname(c.kw) : "+1 move") +
-      " for good.",
+      c.t +
+      " (for good)",
   );
   return "";
 };
@@ -623,7 +607,7 @@ FX["forge-salvage"] = function (k, p) {
   if (!trOn()) return "Treasure isn’t in play this game.";
   var T = ensureTr();
   if (T.hand[k].length >= tmax(k)) return "Your Treasure hand is full.";
-  if (!T.pile.length) return "The Treasure deck is empty.";
+  if (!T.pile[k].length) return "The Treasure deck is empty.";
   tDraw(k);
   return "";
 };
@@ -689,13 +673,13 @@ FXSPEC["forge-refit"] = ["fo_att", "fuid"];
 FX["forge-master-s-order"] = function (k, p) {
   if (!trOn()) return "Treasure isn’t in play this game.";
   var T = ensureTr();
-  if (!T.pile.length) return "The Treasure deck is empty.";
+  if (!T.pile[k].length) return "The Treasure deck is empty.";
   if (T.hand[k].length >= tmax(k)) return "Your Treasure hand is full.";
   if (!G.sandbox && G.gold[k] < 10) return "You need 10g.";
   if (!G.sandbox) G.gold[k] -= 10;
   var C = ensureCards(),
-    es = T.pile
-      .slice(-5)
+    es = T.pile[k]
+      .slice(-3)
       .reverse()
       .map(function (e) {
         return JSON.parse(JSON.stringify(e));
@@ -2026,7 +2010,7 @@ function forgeMapBurst(g, x, y, anim) {
       }, 1100);
       return 3100;
     },
-    cap2: "Ten gold opens the back room: pick one of the top five Treasures.",
+    cap2: "Ten gold opens the back room: pick one of the top three Treasure cards.",
   };
   PREVS["forge-replica"] = {
     cells: ALL,

@@ -33,17 +33,6 @@ if(pair){
  ok(/Flying ends this turn/.test(RB.seaNoStop({[u.id]:true},sea,1)),'units with temporary Flying cannot stop on open sea');
  u.ifly=0;u.gk='flying';ok(!RB.tempFlyOnly(u)&&RB.seaNoStop({[u.id]:true},sea,1)==='','a permanent Flying grant can stop');
 }
-// ---- Treasure Flying: stopping on the sea is allowed; selling the card drowns land units there (with a warning)
-clr();{G().sandbox&&0;const sea=C.findIndex(c=>c.sea&&!c.dungeon&&c.nb.some(land));const at=C[sea].nb.find(land);C[at].owner=1;G().ph=2;
- P({a:'sbtr',k:'fly',x:'foot',as:1});P({a:'sbspawn',def:'foot',o:1,n:2,at,as:1});
- const fs=G().units.filter(u=>u.at===at&&u.owner===1&&u.def==='foot');fs.forEach(u=>{u.left=3;u.moved=false});
- const ids={};fs.forEach(u=>ids[u.id]=true);
- ok(RB.seaNoStop(ids,sea,1)==='','with the Treasure card, foot soldiers can stop on the sea');
- fs.forEach(u=>{u.at=sea});
- const hand=G().tr.hand[1],ix=hand.findIndex(e=>e.k==='fly');
- const msg=w.RealmTr&&w.RealmTr.flyWarn?w.RealmTr.flyWarn(1,hand[ix]):null;
- const r=P({a:'tsell',i:ix,as:1});ok(r==='','the card can be sold while units are over the sea ('+r+')');
- ok(fs.every(u=>u.dead),'the land units on the sea space drowned');}
 // ---- ignite lengths
 const nb=(()=>{const cap=C.findIndex(c=>c.cap===1);return C[cap].nb.filter(n=>land(n)&&!C[n].cap)})();
 clr();C[nb[0]].owner=1;SP.spIgnite(nb[0],1,3);

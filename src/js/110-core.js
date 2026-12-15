@@ -1866,7 +1866,7 @@ function render() {
     });
     regs.forEach(function (rg, r) {
       if (rg.cells.length && holdsR(r, k)) {
-        bo += rg.bonus + (tHas(k, "regp") ? 1 : 0);
+        bo += rg.bonus + (tHas(k, "regp") ? 2 : 0);
         nbm++;
       }
     });
@@ -2070,14 +2070,14 @@ function incomeBase(k) {
     if (ownC(c, k)) n++;
   });
   regs.forEach(function (g, r) {
-    if (g.cells.length && holdsR(r, k)) b += g.bonus + (tHas(k, "regp") ? 1 : 0);
+    if (g.cells.length && holdsR(r, k)) b += g.bonus + (tHas(k, "regp") ? 2 : 0);
   });
   if (G.fx && G.fx.locust && G.fx.locust.t === G.turn && G.fx.locust.q === k) b = 0;
   v =
     RULES.base +
     n * RULES.perSpace +
     b +
-    (tHas(k, "inc5") ? 5 : 0) +
+    (tHas(k, "inc10") ? 10 : 0) +
     dungeonInc(k) +
     5 *
       G.units.filter(function (u) {
@@ -3080,7 +3080,7 @@ function dungeons(only) {
       tok = G.dTok[n] || 0,
       had = tok + 1,
       dtr = !!G.dtreas,
-      gold = dtr ? 0 : (2 + 2 * had) * foDblTake(k),
+      gold = dtr ? 0 : (2 + 2 * had) * foDblTake(k) + (tHas(k, "dun5") ? 5 : 0),
       art = 0,
       tcard = null;
     /* you can hold one artifact at most, and none while one of your units is an elite */
@@ -3095,13 +3095,10 @@ function dungeons(only) {
     if (dtr) {
       var T0 = ensureTr();
       if (T0.hand[k].length >= tmax(k)) tcard = "full";
-      else if (!T0.pile.length) tcard = "empty";
+      else if (!T0.pile[k].length) tcard = "empty";
       else {
-        var te = tPop(k);
-        if (te) {
-          T0.hand[k].push(te);
-          tcard = tName(te);
-        } else tcard = "empty";
+        var te = tGain(k);
+        tcard = te ? tName(te) : "empty";
       }
     }
     var msc = "";
@@ -3311,7 +3308,6 @@ function nextPhase() {
         ? Math.max(
             0,
             mvOf(u) +
-              (u.def === "siege" && tHas(u.owner, "sgmv") && cells[u.at].owner === u.owner ? 1 : 0) -
               (hasSt(u,"Slowed") ? 1 : 0) -
               stormPen(u),
           )
@@ -3752,7 +3748,14 @@ function unitTip(d, anchor) {
     kb.className = "gterm";
     kb.dataset.term = k.n;
     p.appendChild(kb);
+    if (k.src) p.appendChild(mk("em", " (" + k.src + ")", "tsrc"));
     p.appendChild(mk("span", k.d ? ": " + k.d : ""));
+    t.appendChild(p);
+  });
+  (d.inf || []).forEach(function (x) {
+    var p = mk("p", null, "kwl");
+    p.appendChild(mk("b", x.ic + " " + x.n));
+    p.appendChild(mk("span", ": " + x.t));
     t.appendChild(p);
   });
   t.hidden = false;
@@ -4174,6 +4177,15 @@ function _renderUnits() {
         u.def,
         u.hp,
         u.on || 0,
+        (u.tmp || []).join("+"),
+        (u.fkw || []).join("+"),
+        typeof foOn === "function"
+          ? foOn(u)
+              .map(function (a) {
+                return a.c;
+              })
+              .join("+")
+          : "",
         mv ? u.left : 0,
         unitBadges(u, acting)
           .map(function (x) {
@@ -4231,7 +4243,7 @@ function _renderUnits() {
       });
     if (d && !u.dice) {
       t.tabIndex = 0;
-      tipOn(t, typeof bossTipDef === "function" ? bossTipDef(u, typeof chTipDef === "function" ? chTipDef(u, typeof ascTipDef === "function" ? ascTipDef(u, d) : d) : d) : d);
+      tipOn(t, uTipDef(u, typeof bossTipDef === "function" ? bossTipDef(u, typeof chTipDef === "function" ? chTipDef(u, typeof ascTipDef === "function" ? ascTipDef(u, d) : d) : d) : d));
     }
     row.appendChild(t);
     if (!u.dice && typeof statusRow === "function") {
@@ -4360,7 +4372,7 @@ function renderBuy() {
         }
         buy(d.id);
       });
-      tipOn(b, d);
+      tipOn(b, uTipBuy(d));
       B.appendChild(b);
     });
 }

@@ -1,38 +1,72 @@
 /* ===== Treasure deck ===== */
-var TDEF = [
-  { k: "inc5", n: "Golden Goose", t: "+5g income." },
-  { k: "fly", n: "Wings of the Wind", t: "Give all Xs Flying.", kw: "flying", x: 1 },
-  { k: "arc", n: "Seer’s Lens", t: "Give all Xs Arcane sight.", kw: "arcane sight", x: 1 },
-  { k: "fst", n: "Hunter’s Edge", t: "Give all Xs First strike.", kw: "first strike", x: 1 },
-  { k: "amok", n: "Berserker’s Horn", t: "Give all Xs Run amok.", kw: "run amok", x: 1 },
-  { k: "trn", n: "Drill Manual", t: "Give all Xs Training.", kw: "training", x: 1 },
-  { k: "mv", n: "Seven-League Boots", t: "Give all Xs +1 move.", x: 1 },
-  { k: "cost", n: "Bulk Contract", t: "All Xs cost 1g less (min 1g).", x: 1 },
-  { k: "footneg", n: "Commoner’s Ward", t: "Foot Soldiers negate Arcane sight." },
-  { k: "sn8", n: "Rallying Banner", t: "Strength in numbers gives 1d8 instead of 1d6." },
-  { k: "fcrit", n: "Duelist’s Crest", t: "Fighters deal 2 hits on a roll of 10+." },
-  { k: "fhide", n: "Shadowmantle", t: "Fighters are hidden while not next to enemy units." },
-  { k: "wizadj", n: "Deathcurse Staff", t: "When a Wizard dies in battle, it rolls one last attack." },
-  { k: "wiztp", n: "Waystone", t: "Wizards have Blink." },
-  { k: "wcap", n: "Deep Hold", t: "Warships can hold 10 units." },
-  { k: "whp", n: "Ironclad Plating", t: "Warships get +1 HP." },
-  { k: "msteal", n: "Plunderer’s Brand", t: "Monsters steal 1g from the space’s owner when they run amok." },
-  { k: "norampage", n: "Tamer’s Collar", t: "Monsters lose Rampage but get +2 HP." },
-  { k: "dragc", n: "Dragon Bastion", t: "Dragons count as castles to Siege Engines." },
-  { k: "sgmv", n: "Sappers’ Roads", t: "Siege Engines get +1 move while in spaces you control." },
-  { k: "stormslow", n: "Tempest Veil", t: "Enemies next to your Storm Elementals get -1 move." },
-  { k: "ssh", n: "Ward of Clouds", t: "In a space with your Storm Elementals, your units ignore the first hit in combat, plus one more for each extra Storm Elemental." },
-  { k: "dcrit", n: "Dragonfang", t: "Dragons deal 2 hits on a roll of 12+." },
-  { k: "noflyd", n: "Grounded Wyrm", t: "Dragons lose Flying but get +2 HP." },
-  { k: "unlim", n: "Open Barracks", t: "Your castles can buy twice as many units: 10 instead of 5." },
-  { k: "castle2", n: "Second Keep", t: "You can buy 1 more castle." },
-  { k: "peek", n: "Delver’s Map", t: "You can peek at 1 dungeon per turn." },
-  { k: "dcap", n: "Dungeon Deed", t: "When you beat a dungeon, mark it. Gain 1g of income for each guardian inside marked dungeons. The mark is lost when another player beats the marked dungeon or you fail to beat it." },
-  { k: "regp", n: "Trade Charter", t: "Each region bonus you hold is 1g higher." },
-  { k: "nearreg", n: "Surveyor’s Writ", t: "You still get a region bonus if you are missing 1 space." },
-  { k: "hand", n: "Scribe’s Satchel", t: "You can hold 1 more Event card." },
+/* 13 Treasure cards (one per row), each player has their own deck of them. On gaining one you pick option A or B and the card
+   becomes that option. A hand entry is {row, k}: k = the picked option key (unset until picked). */
+var TROWS = [
+  { id: "foot", n: "Foot Soldiers",
+    a: { k: "sn8", n: "Banner dice", t: "Strength in numbers rolls d8s." },
+    b: { k: "footT", n: "Tough soldiers", t: "Foot Soldiers lose Strength in numbers and gain Tough." } },
+  { id: "fighter", n: "Fighters",
+    a: { k: "fcrit", n: "Duelling", t: "Fighters lose Alert. They deal 2 hits on a roll of 10+." },
+    b: { k: "fhide", n: "Shadows", t: "Fighters lose Training. They are hidden while not next to enemy units." } },
+  { id: "wizard", n: "Wizards",
+    a: { k: "wizadj", n: "Last spell", t: "Wizards lose First strike. When a Wizard dies in battle, it rolls one last attack." },
+    b: { k: "wizpw", n: "Raw power", t: "Wizards lose Arcane sight and gain Powerful attack." } },
+  { id: "warship", n: "Warships",
+    a: { k: "wcap", n: "Deep hold", t: "Warships can hold 10 units." },
+    b: { k: "shipmv", n: "Swift sails", t: "Warships lose Manned guns and get +1 move." } },
+  { id: "monster", n: "Monsters",
+    a: { k: "monhp", n: "Thick hide", t: "Monsters lose Run amok and get +1 HP." },
+    b: { k: "monpw", n: "Savagery", t: "Monsters lose Rampage and gain Powerful attack." } },
+  { id: "siege", n: "Siege Engines",
+    a: { k: "sgdef", n: "Bulwark guns", t: "Siege Engines lose Siege warfare and gain First strike when defending." },
+    b: { k: "sgatk", n: "Assault guns", t: "Siege Engines lose Battlement and roll +1d8 when attacking." } },
+  { id: "storm", n: "Storm Elementals",
+    a: { k: "sn10", n: "Mighty surge", t: "Storm surge rolls a d10." },
+    b: { k: "stlr", n: "Lightning rod", t: "Storm Elementals lose Storm surge. The first hit each turn on your units in each space next to a Storm Elemental hits it instead, at the end of the combat round." } },
+  { id: "dragon", n: "Dragons",
+    a: { k: "noflyd", n: "Grounded wyrm", t: "Dragons lose Flying and get +2 HP." },
+    b: { k: "dcrit", n: "Dragonfang", t: "Dragons deal 2 hits on a roll of 11+." } },
+  { id: "castle", n: "Castles",
+    a: { k: "castle2", n: "Second keep", t: "You can buy 1 more castle." },
+    b: { k: "unlim", n: "Open barracks", t: "Your castles can buy twice as many units: 10 instead of 5." } },
+  { id: "income", n: "Income",
+    a: { k: "inc10", n: "Golden goose", t: "+10g income." },
+    b: { k: "cost10", n: "Bulk contract", t: "All units cost 10% less, to a minimum of 1g, rounded down." } },
+  { id: "region", n: "Regions",
+    a: { k: "nearreg", n: "Surveyor’s writ", t: "You still get a region bonus if you are missing 1 space." },
+    b: { k: "regp", n: "Trade charter", t: "Each region bonus you hold is 2g higher." } },
+  { id: "cards", n: "Cards",
+    a: { k: "hand2", n: "Big satchel", t: "You can hold 2 more Event cards." },
+    b: { k: "evdraw", n: "Quick study", t: "Draw 1 more Event card each turn." } },
+  { id: "dungeon", n: "Dungeons",
+    a: { k: "dun5", n: "Bounty hunter", t: "Every dungeon you beat gives +5g." },
+    b: { k: "dcap", n: "Dungeon Deed", t: "When you beat a dungeon, mark it. Gain 1g of income for each guardian inside marked dungeons. The mark is lost when another player beats the marked dungeon or you fail to beat it." } },
 ];
-var TKW = { flying: "fly", "arcane sight": "arc", "first strike": "fst", "run amok": "amok", training: "trn" };
+/* the 26 options as a flat list (old code reads TDEF by key) */
+var TDEF = [];
+TROWS.forEach(function (r) {
+  [r.a, r.b].forEach(function (o) {
+    TDEF.push({ k: o.k, n: o.n, t: o.t, row: r.id, rn: r.n });
+  });
+});
+/* keyword changes of the picked options: [option key, unit, keywords lost, keywords gained] */
+var TMOD = [
+  ["footT", "foot", ["strength in numbers"], ["tough"]],
+  ["fcrit", "fighter", ["alert"], []],
+  ["fhide", "fighter", ["training"], []],
+  ["wizadj", "wizard", ["first strike"], []],
+  ["wizpw", "wizard", ["arcane sight"], ["powerful attack"]],
+  ["shipmv", "warship", ["manned guns"], []],
+  ["monhp", "monster", ["run amok"], []],
+  ["monpw", "monster", ["rampage"], ["powerful attack"]],
+  ["sgdef", "siege", ["siege warfare"], []],
+  ["sgatk", "siege", ["battlement"], []],
+  ["stlr", "storm", ["storm surge"], []],
+  ["noflyd", "dragon", ["flying"], []],
+];
+/* the unit each unit-based row belongs to: Forge Tempering can make that option permanent for units of that type */
+var TUNIT = { foot: "foot", fighter: "fighter", wizard: "wizard", warship: "warship", monster: "monster", siege: "siege", storm: "storm", dragon: "dragon" };
+var TKW = { tough: 1, "powerful attack": 1 };
 function tdef(k) {
   return (
     TDEF.filter(function (c) {
@@ -40,47 +74,41 @@ function tdef(k) {
     })[0] || null
   );
 }
-function tUnitName(id) {
-  var d = def(id);
-  if (!d) return "?";
-  return /s$/i.test(d.name) ? d.name : d.name + "s";
+TDEF.forEach(function (c) {
+  if (TUNIT[c.row]) c.un = TUNIT[c.row];
+});
+TMOD.forEach(function (m) {
+  var c = tdef(m[0]);
+  if (c && m[3].length) c.kw = m[3][0];
+});
+function trow(id) {
+  return (
+    TROWS.filter(function (r) {
+      return r.id === id;
+    })[0] || null
+  );
 }
 function tText(e) {
-  var c = tdef(e.k);
-  if (!c) return "";
-  return c.x ? c.t.replace("Xs", e.x ? tUnitName(e.x) : "Xs") : c.t;
+  var c = e.k && tdef(e.k),
+    r = trow(e.row);
+  if (c) return c.t;
+  return r ? "A: " + r.a.t + " B: " + r.b.t : "";
 }
 function tName(e) {
-  var c = tdef(e.k);
-  if (!c) return "?";
-  return c.x && e.x ? c.n + " (" + (def(e.x) ? def(e.x).name : e.x) + ")" : c.n;
+  var c = e.k && tdef(e.k),
+    r = trow(e.row);
+  if (c) return c.rn + ": " + c.n;
+  return r ? r.n : "?";
 }
-function tEligible(c, d) {
-  if (d.elite || d.id === "fort" || d.id === "guardian" || /^(abpriest|abherald|abvessel|abmanif|faceless)$/.test(d.id)) return false;
-  var cas = d.lvl === 4;
-  if (c.k === "mv" || c.k === "fly" || c.k === "amok") {
-    if (cas || !(d.move > 0)) return false;
-  }
-  if (c.k === "mv" && d.move >= 3) return false;
-  if (c.k === "cost" && !((d.cost || 0) > 1)) return false;
-  if (c.kw && hasKw(d, c.kw)) return false;
-  return true;
-}
-function tBuildPile() {
-  var out = [];
-  TDEF.forEach(function (c) {
-    if (!c.x) {
-      out.push({ k: c.k });
-      return;
-    }
-    roster().forEach(function (d) {
-      if (tEligible(c, d)) out.push({ k: c.k, x: d.id });
-    });
-  });
-  return shuffleArr(out);
+function tNewPile() {
+  return shuffleArr(
+    TROWS.map(function (r) {
+      return { row: r.id };
+    }),
+  );
 }
 function ensureTr() {
-  if (!G.tr) G.tr = { pile: tBuildPile(), hand: seatArr(newList), pk: seatArr(0), br: seatArr(0) };
+  if (!G.tr) G.tr = { pile: seatArr(tNewPile), hand: seatArr(newList), pk: seatArr(0), br: seatArr(0) };
   return G.tr;
 }
 function trOn() {
@@ -94,13 +122,22 @@ function tHas(k, key) {
   for (var i = 0; i < h.length; i++) if (h[i] && h[i].k === key) return h[i];
   return null;
 }
-function tX(k, key, id) {
-  var e = tHas(k, key);
-  return !!e && e.x === id;
+/* does a picked option of this unit's owner give the unit a keyword / take it away */
+function tU(u, key) {
+  if (!u || u.owner === 9) return false;
+  return !!tHas(u.owner, key) || !!(u.tmp && u.tmp.indexOf(key) >= 0);
 }
 function tGrant(u, k) {
-  var key = TKW[k];
-  return !!key && tX(u.owner, key, u.def);
+  if (!TKW[k] || !G) return false;
+  return TMOD.some(function (m) {
+    return m[1] === u.def && m[3].indexOf(k) >= 0 && tU(u, m[0]);
+  });
+}
+function tLose(u, k) {
+  if (!G || u.owner === 9) return false;
+  return TMOD.some(function (m) {
+    return m[1] === u.def && m[2].indexOf(k) >= 0 && tU(u, m[0]);
+  });
 }
 function tmax(k) {
   if (G && G.sandbox) return 99;
@@ -111,7 +148,7 @@ function tmax(k) {
 }
 function hmax(k) {
   if (G && G.sandbox) return 99;
-  return (G && G.cardset ? G.cardset.eh : 5) + (tHas(k, "hand") ? 1 : 0);
+  return (G && G.cardset ? G.cardset.eh : 5) + (tHas(k, "hand2") ? 2 : 0);
 }
 function holdsR(r, k) {
   if (
@@ -132,9 +169,8 @@ function holdsR(r, k) {
 function tbOf(u) {
   if (u.dice) return 0;
   var o = u.owner;
-  if (u.def === "warship" && tHas(o, "whp")) return 1;
-  if (u.def === "monster" && tHas(o, "norampage")) return 2;
-  if (u.def === "dragon" && tHas(o, "noflyd")) return 2;
+  if (u.def === "monster" && tU(u, "monhp")) return 1;
+  if (u.def === "dragon" && tU(u, "noflyd")) return 2;
   return 0;
 }
 function tSync() {
@@ -152,36 +188,20 @@ function mvOf(u) {
   var d = def(u.def);
   if (!d) return 0;
   var m = d.move;
-  if (m > 0 && tX(u.owner, "mv", u.def)) m++;
+  if (m > 0 && u.def === "warship" && tU(u, "shipmv")) m++;
   return m;
 }
 function stormPen(u) {
-  return G.units.some(function (x) {
-    return (
-      !x.dead &&
-      x.owner !== u.owner &&
-      x.owner !== 9 &&
-      x.def === "storm" &&
-      tHas(x.owner, "stormslow") &&
-      cells[x.at].nb.indexOf(u.at) >= 0
-    );
-  })
-    ? 1
-    : 0;
+  return 0;
 }
 function autoHid(u) {
   if (u.hid) return true;
   if (u.dead || u.def === "guardian" || !G.tr) return false;
   var o = u.owner,
     c = cells[u.at];
-  function foe() {
-    return G.units.some(function (x) {
-      return !x.dead && x.owner !== o && x.at === u.at;
-    });
-  }
   if (
     u.def === "fighter" &&
-    tHas(o, "fhide") &&
+    tU(u, "fhide") &&
     !G.units.some(function (x) {
       return !x.dead && x.owner !== o && (x.at === u.at || c.nb.indexOf(x.at) >= 0);
     })
@@ -189,13 +209,11 @@ function autoHid(u) {
     return true;
   return false;
 }
-function footNeg(u, b) {
-  return inB(b).some(function (x) {
-    return x.owner !== u.owner && x.def === "foot" && tHas(x.owner, "footneg");
-  });
+function footNeg() {
+  return false;
 }
-function castleLike(x, u) {
-  return isCastle(x) || (baseId(x) === "dragon" && tHas(u.owner, "dragc"));
+function castleLike(x) {
+  return isCastle(x);
 }
 function remoteWiz(b) {
   return [];
@@ -226,35 +244,35 @@ function dungeonInc(k) {
   });
   return n;
 }
-/* the "Give all Xs ..." cards: a player holds at most one copy of each */
+/* one copy of each row per player: a card in your hand is never in your deck, so there are no duplicates */
 function tDup(k, e) {
-  var c = tdef(e.k);
-  return !!(c && c.x && ensureTr().hand[k].some(function (h) { return h.k === e.k; }));
+  return !!(e && ensureTr().hand[k].some(function (h) { return h.row === e.row; }));
 }
-/* next Treasure from the deck that the player can hold: a second copy of a multi-unit card is shuffled back in */
 function tPop(k) {
+  var T = ensureTr();
+  return T.pile[k].length ? T.pile[k].pop() : null;
+}
+/* put a row card in k's hand (its option is picked in the choice bar); row = the card to take, else the top of the deck */
+function tGain(k, row) {
   var T = ensureTr(),
-    skip = [],
     e = null;
-  while (T.pile.length && !e) {
-    var c = T.pile.pop();
-    if (tDup(k, c)) skip.push(c);
-    else e = c;
-  }
-  if (skip.length) {
-    T.pile = T.pile.concat(skip);
-    shuffleArr(T.pile);
-  }
-  return e;
+  if (row) {
+    var i = T.pile[k].findIndex(function (c) {
+      return c.row === row;
+    });
+    if (i < 0) return null;
+    e = T.pile[k].splice(i, 1)[0];
+  } else e = tPop(k);
+  if (!e) return null;
+  T.hand[k].push({ row: e.row });
+  return T.hand[k][T.hand[k].length - 1];
 }
 function tDraw(k) {
   var T = ensureTr();
   if (T.hand[k].length >= tmax(k)) return 0;
-  if (!T.pile.length) return 0;
-  var e = tPop(k);
+  var e = tGain(k);
   if (!e) return 0;
-  T.hand[k].push(e);
-  log(F[k].name + " draws a Treasure: " + tName(e) + ".");
+  log(F[k].name + " draws a Treasure card: " + tName(e) + ".");
   return 1;
 }
 
@@ -269,17 +287,11 @@ function sellPay(k) {
   if (T.br && T.br[k] === G.turn) return 10;
   return 5;
 }
-/* how many of k's land units would drown if this Treasure card (Flying for every X) were sold */
-function flyLoss(k, e) {
-  if (!e || e.k !== "fly" || !G) return 0;
-  return G.units.filter(function (u) {
-    return !u.dead && u.owner === k && u.def === e.x && !u.on && cells[u.at].sea && !isSeaU(u) && !hasKw(def(u.def), "flying") && u.gk !== "flying" && !(u.fkw && u.fkw.indexOf("flying") >= 0) && !walkSea(u.at, k);
-  }).length;
+function flyLoss() {
+  return 0;
 }
-function flyWarn(k, e) {
-  var n = flyLoss(k, e),
-    d = e && def(e.x);
-  return n ? "Selling this card removes Flying. " + n + " of your " + (d ? d.name : "unit") + (n === 1 ? "" : "s") + " on sea spaces will drown." : "";
+function flyWarn() {
+  return "";
 }
 function doTSell(k, i) {
   if (!trOn()) return "Cards are turned off for this game.";
@@ -290,31 +302,15 @@ function doTSell(k, i) {
   if (T.br[k] === G.turn) T.br[k] = 0;
   T.hand[k].splice(i, 1);
   G.gold[k] += pay;
-  T.pile.push(e);
-  shuffleArr(T.pile);
+  T.pile[k].push({ row: e.row });
+  shuffleArr(T.pile[k]);
   log(
     pay
-      ? F[k].name + " sells " + tName(e) + " for " + pay + "g. It is shuffled back into the Treasure deck."
-      : F[k].name + " discards " + tName(e) + " for no gold. It is shuffled back into the Treasure deck.",
+      ? F[k].name + " sells " + tName(e) + " for " + pay + "g. It is shuffled back into their Treasure deck."
+      : F[k].name + " discards " + tName(e) + " for no gold. It is shuffled back into their Treasure deck.",
   );
   tSync();
-  if (e.k === "fly") strandFix(); /* units that only flew over the sea drown now */
-  return "";
-}
-function doPeek(k, n) {
-  if (!tHas(k, "peek")) return "You need Delver’s Map.";
-  var c = cells[n];
-  if (!c || !c.dungeon) return "Select a dungeon space.";
-  var T = G.tr;
-  if (T.pk[k] === G.turn) return "You already peeked at a dungeon this turn.";
-  T.pk[k] = G.turn;
-  G.units.forEach(function (u) {
-    if (u.at === n && u.owner === 9 && !u.dead) {
-      u.seen = u.seen || [];
-      if (u.seen.indexOf(k) < 0) u.seen.push(k);
-    }
-  });
-  log(F[k].name + " peeks into " + c.name + ".");
+  if (e.k === "noflyd") strandFix(); /* Dragons that only flew over the sea drown now */
   return "";
 }
 function cardById(id) {
@@ -504,7 +500,7 @@ function drawPhase() {
     var d = deckById(C.deck[k]),
       noEv = !d || d.kind === "none";
     if (!noEv && C.hand[k].length < hmax(k)) {
-      var gotE = drawFor(k, cs.ed);
+      var gotE = drawFor(k, cs.ed + (tHas(k, "evdraw") ? 1 : 0));
       if (gotE) log(F[k].name + " draws " + (gotE === 1 ? "an Event card" : gotE + " Event cards") + ".");
       return;
     }

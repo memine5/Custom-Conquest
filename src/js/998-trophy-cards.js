@@ -230,7 +230,7 @@ CHCRUN.trophy = function (k, o) {
   };
 })();
 /* ---- the other seven Trophy cards (Request DX) ---- */
-/* Heart of the Mountain: units +1 HP, constructions +5 HP (Wall, Shield, Fortification, Castle, Citadel) */
+/* Heart of the Mountain: units have Tough, constructions +5 HP (Wall, Shield, Fortification, Castle, Citadel) */
 function tpBuilt(u) {
   return u.def === "fort" || isCastle(u);
 }
@@ -263,7 +263,7 @@ function tpWingsAny() {
   tbOf = function (u) {
     var v = tb0.apply(this, arguments);
     try {
-      if (G && G.bs && !u.dice && u.owner !== 9 && trophyHas(u.owner, "stone")) v += tpBuilt(u) ? 5 : 1;
+      if (G && G.bs && !u.dice && u.owner !== 9 && trophyHas(u.owner, "stone")) v += tpBuilt(u) ? 5 : 0;
     } catch (e) {}
     return v;
   };
@@ -274,6 +274,11 @@ function tpWingsAny() {
     if (!h && k === "amphibious" && G && G.bs && u && !u.dead && u.owner !== 9) {
       try {
         if (trophyHas(u.owner, "sleet") && !hasSt(u, "Silenced")) return true;
+      } catch (e) {}
+    }
+    if (!h && k === "tough" && G && G.bs && u && !u.dead && !u.dice && u.def !== "guardian" && u.owner !== 9) {
+      try {
+        if (trophyHas(u.owner, "stone") && !hasSt(u, "Silenced")) return true;
       } catch (e) {}
     }
     return h;

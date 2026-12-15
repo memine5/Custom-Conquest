@@ -8,7 +8,7 @@ try {
 function batchQuote(d, k, n) {
   var c0 = d.cost,
     f = (G && G.fx) || {};
-  if (tX(k, "cost", d.id)) c0 = Math.max(1, c0 - 1);
+  if (G && tHas(k, "cost10")) c0 = Math.max(1, Math.floor(c0 * 0.9));
   var bulk = (f.bulk || [])
       .filter(function (x) {
         return x.t === G.turn && x.k === k;
