@@ -2,7 +2,7 @@
    State (all in G.fx so it travels with saves and snapshots):
      G.fx.smoke {cellId: {o, ow, rv:{seat:turn}, bomb, spd, ch}}  smoke on a space: o = who covered it, ow = who held the
         space then (an enemy capturing the space clears it), rv = last turn each other kingdom saw into it, bomb = turn a
-        Smoke Bomb was placed, spd = it has spread, ch = Choking Smoke on a capital
+        Smoke Bomb was placed, bph = phase it was placed in, spd = it has spread, ch = Choking Smoke on a capital (gr spreads left, gt/gp = when it last spread, gc = its spaces)
      G.fx.swk [turn per seat]   Shadow Walk: your units in your smoke have Flying
      G.fx.cls [turn per seat]   Cloak of Shadows: your units in your smoke have Training
      G.fx.bs  [1 per seat]      Backstab is waiting for your next attack
@@ -29,10 +29,10 @@ BC.smoke = [
     1,
     "Draw",
     "Choking Smoke",
-    "Cover your capital in smoke. Enemy units in any of your smoke get -1 to attack rolls. This does not affect d6 rolls.",
+    "Cover your capital in smoke. It spreads to adjacent spaces once a turn, 2 times. Enemy units in any of your smoke get -1 to attack rolls. This does not affect d6 rolls.",
   ],
   [1, "Any", "Shadow Step", "Pick up to 5 units in a space. Their next move gains Blink and they are hidden until they move."],
-  [1, "Recruit", "Smoke Bomb", "Cover 1 space in smoke. It spreads to adjacent spaces after 1 turn."],
+  [1, "Recruit", "Smoke Bomb", "Cover 1 space in smoke. It spreads to adjacent spaces 1 turn after it is played."],
   [
     1,
     "Recruit",
@@ -148,7 +148,7 @@ BC.smoke.forEach(function (r) {
 });
 Object.assign(CARDSHORT, {
   "smoke-backstab": "Your next attack from behind an enemy group (between it and its capital) gives your attackers Rampage.",
-  "smoke-choking-smoke": "Cover your capital in smoke. Enemies in any of your smoke get -1 to attack rolls, but not d6 rolls.",
+  "smoke-choking-smoke": "Cover your capital in smoke. It spreads twice. Enemies in your smoke get -1 to attack rolls, not d6.",
   "smoke-shadow-step": "Up to 5 units in a space: their next move gains Blink and they stay hidden until they move.",
   "smoke-watching-eyes": "Place a hidden Trap. When triggered, those enemy units cannot move towards your units this turn.",
   "smoke-assassinate": "Your units that declare a battle while hidden hit for 2 HP and have Arcane sight in round 1.",
@@ -212,6 +212,11 @@ function smCover(k, n, opt) {
 }
 /* one pass of upkeep after every change: captured spaces lose their smoke, other kingdoms that see into smoke
    reveal it, Smoke Bombs spread, Vanish ends */
+/* a smoke step set on turn `t` in phase `p` happens one turn later, when that phase starts (no phase saved = the next turn) */
+function smkDue(t, p) {
+  if (t === undefined) return false;
+  return G.turn > t + 1 || (G.turn > t && G.ph >= (p || 0));
+}
 function smkTick() {
   if (!G || !G.fx) return;
   var s = G.fx.smoke,
@@ -253,11 +258,27 @@ function smkTick() {
     }
     for (n in s) {
       e = s[n];
-      if (e.bomb !== undefined && !e.spd && G.turn > e.bomb) {
+      if (e.bomb !== undefined && !e.spd && smkDue(e.bomb, e.bph)) {
         e.spd = 1;
         cells[+n].nb.forEach(function (w) {
           smCover(e.o, w);
         });
+      }
+      /* Choking Smoke on a capital spreads outwards, one ring a turn, twice */
+      if (e.gr > 0 && e.gc && smkDue(e.gt, e.gp)) {
+        var add = [];
+        e.gc.forEach(function (c) {
+          cells[c].nb.forEach(function (w) {
+            if (e.gc.indexOf(w) < 0 && add.indexOf(w) < 0 && cells[w] && !cells[w].dungeon) add.push(w);
+          });
+        });
+        add.forEach(function (w) {
+          smCover(e.o, w);
+        });
+        e.gc = e.gc.concat(add);
+        e.gr--;
+        e.gt = G.turn;
+        e.gp = G.ph;
       }
     }
   }
@@ -576,8 +597,8 @@ FX["smoke-choking-smoke"] = function (k) {
   var f = ensureFx();
   f.chk = f.chk || {};
   f.chk[k] = 1;
-  smCover(k, cp, { ch: 1 });
-  log("🌫️ " + F[k].name + "’s capital " + cells[cp].name + " fills with choking smoke. All their smoke now gives enemy units -1 to attack rolls, except d6 rolls.");
+  smCover(k, cp, { ch: 1, gr: 2, gt: G.turn, gp: G.ph, gc: [cp] });
+  log("🌫️ " + F[k].name + "’s capital " + cells[cp].name + " fills with choking smoke. It spreads to adjacent spaces once a turn, 2 times. All their smoke now gives enemy units -1 to attack rolls, except d6 rolls.");
   return "";
 };
 FXSPEC["smoke-choking-smoke"] = [];
@@ -599,13 +620,14 @@ FXSPEC["smoke-shadow-step"] = ["gat", "smix"];
 FX["smoke-smoke-bomb"] = function (k, p) {
   var n = +p.sl_w1;
   if (!cells[n] || cells[n].dungeon) return "A dungeon can’t be chosen for this card.";
-  smCover(k, n, { bomb: G.turn });
+  smCover(k, n, { bomb: G.turn, bph: G.ph });
   var e = smkAll()[n];
   if (e && e.o === k) {
     e.bomb = G.turn;
+    e.bph = G.ph;
     delete e.spd;
   }
-  log("💣 " + F[k].name + " sets off a smoke bomb at " + cells[n].name + ". It spreads next turn.");
+  log("💣 " + F[k].name + " sets off a smoke bomb at " + cells[n].name + ". It spreads in 1 turn.");
   return "";
 };
 FXSPEC["smoke-smoke-bomb"] = ["sl_w1"];
@@ -833,7 +855,7 @@ FXSPEC["smoke-twin-shadows"] = ["sm_twin"];
         var tt = el("title", {}, g);
         tt.textContent = hid
           ? "Smoke (" + F[e.o].name + "): you can’t see into this space. Units in or next to it reveal it."
-          : "Smoke (" + F[e.o].name + ")" + (G.fx.chk && G.fx.chk[e.o] ? ", choking: enemy attack rolls -1 (not d6)" : "") + (e.bomb !== undefined && !e.spd ? ", spreads next turn" : "") + ".";
+          : "Smoke (" + F[e.o].name + ")" + (G.fx.chk && G.fx.chk[e.o] ? ", choking: enemy attack rolls -1 (not d6)" : "") + (e.bomb !== undefined && !e.spd ? ", spreads in 1 turn" : "") + (e.gr > 0 ? ", spreads " + e.gr + (e.gr === 1 ? " more time" : " more times") : "") + ".";
       }
     } catch (x) {}
   };

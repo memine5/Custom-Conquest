@@ -36,7 +36,8 @@ clr();{C[A].owner=1;C[B].owner=1;const e=play('smoke-smoke-bomb',{sl_w1:A},1);ok
  const rv=G().fx.smoke[A].rv[2];ok(rv===T,'reveal turn recorded');
  const sv=G().turn;G().turn=sv+1;ok(!SM.smkHidFor(A,2,G().fx,G().turn),'still revealed the next turn');G().turn=sv+2;ok(SM.smkHidFor(A,2,G().fx,G().turn),'covered again two turns later');G().turn=sv;
  // Smoke Bomb spreads after 1 turn
- G().turn=sv+1;SM.smkTick();ok(G().fx.smoke[A].spd&&C[A].nb.filter(x=>!C[x].dungeon).every(x=>G().fx.smoke[x]),'the bomb spreads to every adjacent space after 1 turn');G().turn=sv;
+ {const bp=G().fx.smoke[A].bph;G().turn=sv+1;if(bp>0){G().ph=bp-1;SM.smkTick();ok(!G().fx.smoke[A].spd,'the bomb waits for the phase it was played in');}G().ph=bp;}
+ SM.smkTick();ok(G().fx.smoke[A].spd&&C[A].nb.filter(x=>!C[x].dungeon).every(x=>G().fx.smoke[x]),'the bomb spreads to every adjacent space 1 turn later');G().turn=sv;
  // a capture clears the smoke
  C[A].owner=1;G().ally=[[1,2]];C[A].owner=2;SM.smkTick();ok(G().fx.smoke[A],'an ally taking the space leaves its smoke');
  G().ally=[];C[A].owner=1;SM.smkTick();C[A].owner=2;SM.smkTick();ok(!G().fx.smoke[A],'an enemy capturing the space removes its smoke');

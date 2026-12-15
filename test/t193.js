@@ -17,11 +17,12 @@ const land=C.findIndex(c=>!c.sea&&!c.dungeon&&c.owner===1);const sea=C.findIndex
 const res=()=>({kill:[],cap:[],dice:[]});
 // Heart of the Mountain
 give(1,'stone');const f=mk(1,land),fo=mk(1,land,'fort');f.hp=1;fo.hp=1;const fo2=mk(2,land);
-T.sync();ok(T.tb(f)===1&&T.tb(fo)===5&&T.tb(fo2)===0,'Heart: +1 HP units, +5 constructions, none for others');
-ok(f.hp===2&&fo.hp===6,'Heart: current HP rises with the bonus');
+T.sync();ok(T.tb(f)===0&&T.tb(fo)===5&&T.tb(fo2)===0,'Heart: no HP for units, +5 constructions, none for others');
+ok(T.kw(f,'tough')&&!T.kw(fo2,'tough'),'Heart: the holder\'s units have Tough, others do not');
+ok(f.hp===1&&fo.hp===6,'Heart: constructions gain +5 current HP');
 G().fx=G().fx||{};G().fx.iwall=[{id:9001,a:land,ns:[],hp:10,o:1}];G().fx.dome=[{id:9002,c:land,hp:15,o:1,cells:[land]}];
 T.heartSync();ok(G().fx.iwall[0].hp===15&&G().fx.dome[0].hp===20,'Heart: Walls and Shields gain +5');
-give(2,'stone');T.sync();T.heartSync();ok(f.hp===1&&fo.hp===1&&G().fx.iwall[0].hp===10&&G().fx.dome[0].hp===15,'Heart: lost with the card, never below 1');
+give(2,'stone');T.sync();T.heartSync();ok(!T.kw(f,'tough')&&f.hp===1&&fo.hp===1&&G().fx.iwall[0].hp===10&&G().fx.dome[0].hp===15,'Heart: lost with the card, never below 1');
 // Drowned Veil
 give(1,'sleet');const sh=mk(1,sea,'warship'),ld=mk(1,land);ok(T.kw(ld,'amphibious'),'Veil: Amphibious');ok(T.hid(sh),'Veil: hidden on a sea space');
 const fs=mk(2,sea);ok(!T.hid(sh),'Veil: not hidden when an enemy shares the space');fs.dead=true;ok(!T.hid(ld),'Veil: not hidden on land');

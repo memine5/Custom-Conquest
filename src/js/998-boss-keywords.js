@@ -31,7 +31,7 @@ var BOSSKWS = {
   undead: [[], "rot"],
 };
 var BOSSPW = {
-  stone: ["Heart of the Mountain", "Your units have +1 HP and all your constructions have +5 HP."],
+  stone: ["Heart of the Mountain", "All your units have Tough and all your constructions have +5 HP."],
   sleet: ["Drowned Veil", "Your units gain Amphibious and are Hidden while on sea spaces."],
   smoke: ["Stalker’s Mark", "Your units ignore target priority and deal 2 HP damage on the first round of combat."],
   spark: ["Tyrant’s Spark", "When your units die they ignite the space they were on for 1 turn and your ignites roll d8s."],
