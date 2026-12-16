@@ -45,8 +45,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `460-map-anims-draw-style.js` | 503 | card-draw style map animations: change of plans, reroll, mounting dread |  |
 | `470-hover-effects.js` | 196 | hover: show temporary effects on units and kingdoms |  |
 | `480-card-cut-in-camera.js` | 1201 | card "cut-in" camera: split-screen close-ups of the affected spaces | pfxTop, polLayer |
-| `490-discard-anims.js` | 1437 | discard animations (per deck) | renderHandBar |
-| `500-draw-anims.js` | 987 | Per-deck draw animations |  |
+| `490-discard-anims.js` | 1439 | discard animations (per deck) | renderHandBar |
+| `500-draw-anims.js` | 993 | Per-deck draw animations |  |
 | `510-stars-deck.js` | 3230 | Stars deck (celestial magic: utility and ranged attacks) | loadLib, fxOpts2, doPlayFx, doPlay, hmax, counterNeeded, doCounter, adj, shownTo, kw, TRAPT_NAME, trapIcon |
 | `520-stone-deck.js` | 2894 | Stone deck (construction, defences and stone) | loadLib, revertTransforms, maxHp, secretCard, annCard, kw, reachCore, doMove, doPlayFx, fxOpts2, render |
 | `530-blood-pentagrams.js` | 141 | Blood pentagrams: a blood-red summoning circle with a pentagram is drawn under every Blood effect (map + codex previews) | mapFx |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 705 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 706 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -161,7 +161,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `970-undead-polish.js` | 113 | Plague / Undead effects, reworked per size (request BZ) | mapFx |
 | `971-undead-sound.js` | 155 | Plague / Undead sounds (request BZ): wet and rotting. Bubbling sludge, buzzing flies, wet coughs, slow decay squelches and a low death-bell toll. one(t, n, B): t |  |
 | `972-sound-cues.js` | 52 | Sound cues (request CA): every card sound is re-timed to its picture | sndCardPlay |
-| `973-sound-cue-table.js` | 189 |  |  |
+| `973-sound-cue-table.js` | 192 |  |  |
 | `974-settings.js` | 210 | Settings (request CB): Sound on/off, volume and kinds, and the sounds that now play in the game | dcPlay, bzPlay, sfxPlay |
 | `975-turn-sound.js` | 98 | Turn flow and gold sounds (request CC): recipes only, the hooks are in 976 |  |
 | `976-turn-hooks.js` | 79 | Turn flow and gold sounds (request CC): the hook | render |
@@ -204,6 +204,9 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-eclipse-fx.js` | 191 | Eclipse card effects on the map (request FH): sun and moon themed |  |
 | `998-eclipse-sound.js` | 131 | Eclipse sounds (request FH): warm brass and bells for Day, low cold pads for Night, a slow swell for the sky turning. one(t, n, B): t |  |
 | `998-arcana-deck.js` | 726 | Arcana deck (Request FI): mana and a spellbook. | loadLib, drawFor, drawPhase, buildPile, commit, conquest, settle, tHas, tU, fxOptsBase, fxNoTgt, fxWhyNot, priceFor, usePrice, placeCheck, applyIntent, counterNeeded, doCounter, renderHandBar |
+| `998-arcana-anims.js` | 116 | Arcana animations (request FJ): draw |  |
+| `998-arcana-fx.js` | 280 | Arcana card effects on the map (request FJ): violet arcane pictures |  |
+| `998-arcana-sound.js` | 173 | Arcana sounds (request FJ): airy chimes, whooshes, a quill scratch and wet ink. one(t, n, B): t |  |
 | `998-juggernaut-citadel.js` | 476 | Elite stage 3 (Request DA): the Juggernaut and the Citadel. | applyIntent, mvOf, kw, startBattles, expireSummons, income, doBuy, render, tokDown, drawTrapIcons, phaseIdle |
 | `998-multi-select.js` | 113 | Ctrl-click selects units on several spaces (Request DP) | reachCore, moveTo, render |
 | `998-world-bosses.js` | 618 | World bosses (lobby modifier, Request DR) | def, nextPhase, dungeons, dealHit, startBattles, startLobby, render |

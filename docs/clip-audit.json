@@ -17787,7 +17787,7 @@
     "stage": 0,
     "dur": 3600,
     "hasFull": true,
-    "name": "Champion’s Crown",
+    "name": "Champion\u2019s Crown",
     "deck": "Forge",
     "picStart": 0,
     "picEnd": 3342,
@@ -18049,7 +18049,7 @@
     "stage": 0,
     "dur": 3800,
     "hasFull": true,
-    "name": "Master’s Order",
+    "name": "Master\u2019s Order",
     "deck": "Forge",
     "picStart": 0,
     "picEnd": 2800,
@@ -18319,7 +18319,7 @@
     "stage": 0,
     "dur": 3400,
     "hasFull": true,
-    "name": "Delver’s Anvil",
+    "name": "Delver\u2019s Anvil",
     "deck": "Forge",
     "picStart": 0,
     "picEnd": 2600,
@@ -18397,7 +18397,7 @@
     "stage": 0,
     "dur": 3400,
     "hasFull": true,
-    "name": "Delver’s Anvil",
+    "name": "Delver\u2019s Anvil",
     "deck": "Forge",
     "picStart": 0,
     "picEnd": 2731,
@@ -18546,7 +18546,7 @@
     "stage": 0,
     "dur": 3600,
     "hasFull": true,
-    "name": "Prospector’s Claim",
+    "name": "Prospector\u2019s Claim",
     "deck": "Forge",
     "picStart": 0,
     "picEnd": 2501,
@@ -21386,7 +21386,7 @@
     "stage": 0,
     "dur": 3600,
     "hasFull": true,
-    "name": "Trapper’s Cache",
+    "name": "Trapper\u2019s Cache",
     "deck": "Beast",
     "picStart": 0,
     "picEnd": 2828,
@@ -21507,7 +21507,7 @@
     "stage": 0,
     "dur": 3600,
     "hasFull": true,
-    "name": "Monster Hunter’s Creed",
+    "name": "Monster Hunter\u2019s Creed",
     "deck": "Beast",
     "picStart": 0,
     "picEnd": 2934,
@@ -22356,7 +22356,7 @@
     "stage": 0,
     "dur": 3400,
     "hasFull": true,
-    "name": "Busker’s Purse",
+    "name": "Busker\u2019s Purse",
     "deck": "Chord",
     "picStart": 0,
     "picEnd": 1901,
@@ -22522,7 +22522,7 @@
     "stage": 0,
     "dur": 3400,
     "hasFull": true,
-    "name": "Scout’s Ballad",
+    "name": "Scout\u2019s Ballad",
     "deck": "Chord",
     "picStart": 0,
     "picEnd": 2341,
@@ -23762,6 +23762,1113 @@
         500,
         420,
         0.07
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-arcane-pact",
+    "t": 3,
+    "stage": 0,
+    "dur": 4400,
+    "hasFull": true,
+    "name": "Arcane Pact",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 2301,
+    "lateTimer": 6391,
+    "end": 2301,
+    "nAnims": 24,
+    "vStart": 0,
+    "vEnd": 1750,
+    "nVoices": 8,
+    "peakAt": 1000,
+    "peakGain": 0.08,
+    "medGain": 0.05,
+    "burst": 10,
+    "picPeak": 821,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        500,
+        0.03
+      ],
+      [
+        200,
+        1200,
+        0.06
+      ],
+      [
+        200,
+        1200,
+        0.018
+      ],
+      [
+        700,
+        900,
+        0.06
+      ],
+      [
+        700,
+        500,
+        0.018
+      ],
+      [
+        850,
+        900,
+        0.05
+      ],
+      [
+        850,
+        500,
+        0.015
+      ],
+      [
+        1000,
+        500,
+        0.08
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-silence",
+    "t": 2,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Silence",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 1850,
+    "lateTimer": 5398,
+    "end": 1850,
+    "nAnims": 11,
+    "vStart": 0,
+    "vEnd": 950,
+    "nVoices": 2,
+    "peakAt": 450,
+    "peakGain": 0.06,
+    "medGain": 0.06,
+    "burst": 4,
+    "picPeak": 721,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        500,
+        0.04
+      ],
+      [
+        450,
+        500,
+        0.06
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-time-stop",
+    "t": 3,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Time Stop",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 2341,
+    "lateTimer": 5391,
+    "end": 2341,
+    "nAnims": 25,
+    "vStart": 0,
+    "vEnd": 1500,
+    "nVoices": 10,
+    "peakAt": 1000,
+    "peakGain": 0.09,
+    "medGain": 0.04,
+    "burst": 12,
+    "picPeak": 978,
+    "overflow": 108,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        900,
+        0.04
+      ],
+      [
+        0,
+        500,
+        0.012
+      ],
+      [
+        180,
+        900,
+        0.04
+      ],
+      [
+        180,
+        500,
+        0.012
+      ],
+      [
+        360,
+        900,
+        0.04
+      ],
+      [
+        360,
+        500,
+        0.012
+      ],
+      [
+        540,
+        900,
+        0.04
+      ],
+      [
+        540,
+        500,
+        0.012
+      ],
+      [
+        700,
+        700,
+        0.04
+      ],
+      [
+        1000,
+        500,
+        0.09
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-wall-of-fire",
+    "t": 2,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Wall of Fire",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 1881,
+    "lateTimer": 5388,
+    "end": 1881,
+    "nAnims": 13,
+    "vStart": 0,
+    "vEnd": 1000,
+    "nVoices": 3,
+    "peakAt": 0,
+    "peakGain": 0.045,
+    "medGain": 0.04,
+    "burst": 6,
+    "picPeak": 581,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        700,
+        0.045
+      ],
+      [
+        200,
+        800,
+        0.04
+      ],
+      [
+        200,
+        800,
+        0.012
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-arcane-gate",
+    "t": 2,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Arcane Gate",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 2101,
+    "lateTimer": 5384,
+    "end": 2101,
+    "nAnims": 11,
+    "vStart": 0,
+    "vEnd": 1500,
+    "nVoices": 5,
+    "peakAt": 0,
+    "peakGain": 0.05,
+    "medGain": 0.04,
+    "burst": 5,
+    "picPeak": 721,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        900,
+        0.05
+      ],
+      [
+        0,
+        900,
+        0.015
+      ],
+      [
+        500,
+        260,
+        0.04
+      ],
+      [
+        600,
+        900,
+        0.05
+      ],
+      [
+        600,
+        500,
+        0.015
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-misty-step",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Misty Step",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 1670,
+    "lateTimer": 5391,
+    "end": 1670,
+    "nAnims": 4,
+    "vStart": 0,
+    "vEnd": 1250,
+    "nVoices": 3,
+    "peakAt": 350,
+    "peakGain": 0.04,
+    "medGain": 0.035,
+    "burst": 1,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        400,
+        0.035
+      ],
+      [
+        350,
+        900,
+        0.04
+      ],
+      [
+        350,
+        500,
+        0.012
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-blessing",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Blessing",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 1700,
+    "lateTimer": 5375,
+    "end": 1700,
+    "nAnims": 9,
+    "vStart": 0,
+    "vEnd": 1200,
+    "nVoices": 6,
+    "peakAt": 0,
+    "peakGain": 0.05,
+    "medGain": 0.03,
+    "burst": 4,
+    "picPeak": 298,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        900,
+        0.05
+      ],
+      [
+        0,
+        500,
+        0.015
+      ],
+      [
+        140,
+        900,
+        0.04
+      ],
+      [
+        140,
+        500,
+        0.012
+      ],
+      [
+        300,
+        900,
+        0.03
+      ],
+      [
+        300,
+        500,
+        0.009
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-ray-of-sickness",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Ray of Sickness",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 1600,
+    "lateTimer": 5396,
+    "end": 1600,
+    "nAnims": 5,
+    "vStart": 0,
+    "vEnd": 950,
+    "nVoices": 3,
+    "peakAt": 150,
+    "peakGain": 0.05,
+    "medGain": 0.04,
+    "burst": 1,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        260,
+        0.04
+      ],
+      [
+        150,
+        800,
+        0.05
+      ],
+      [
+        150,
+        800,
+        0.015
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-magic-missile",
+    "t": 3,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Magic Missile",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 2201,
+    "lateTimer": 5399,
+    "end": 2201,
+    "nAnims": 25,
+    "vStart": 0,
+    "vEnd": 1540,
+    "nVoices": 9,
+    "peakAt": 320,
+    "peakGain": 0.04,
+    "medGain": 0.035,
+    "burst": 12,
+    "picPeak": 985,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        250,
+        0.035
+      ],
+      [
+        320,
+        900,
+        0.04
+      ],
+      [
+        320,
+        500,
+        0.012
+      ],
+      [
+        160,
+        250,
+        0.035
+      ],
+      [
+        480,
+        900,
+        0.04
+      ],
+      [
+        480,
+        500,
+        0.012
+      ],
+      [
+        320,
+        250,
+        0.035
+      ],
+      [
+        640,
+        900,
+        0.04
+      ],
+      [
+        640,
+        500,
+        0.012
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-siphon-mana",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Siphon Mana",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 2101,
+    "lateTimer": 5384,
+    "end": 2101,
+    "nAnims": 9,
+    "vStart": 0,
+    "vEnd": 1700,
+    "nVoices": 3,
+    "peakAt": 800,
+    "peakGain": 0.05,
+    "medGain": 0.04,
+    "burst": 2,
+    "picPeak": 401,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        900,
+        0.04
+      ],
+      [
+        800,
+        900,
+        0.05
+      ],
+      [
+        800,
+        500,
+        0.015
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-soul-harvest",
+    "t": 2,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Soul Harvest",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 1980,
+    "lateTimer": 5390,
+    "end": 1980,
+    "nAnims": 13,
+    "vStart": 0,
+    "vEnd": 1800,
+    "nVoices": 5,
+    "peakAt": 0,
+    "peakGain": 0.05,
+    "medGain": 0.03,
+    "burst": 4,
+    "picPeak": 821,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        1100,
+        0.05
+      ],
+      [
+        0,
+        1100,
+        0.015
+      ],
+      [
+        200,
+        900,
+        0.03
+      ],
+      [
+        900,
+        900,
+        0.04
+      ],
+      [
+        900,
+        500,
+        0.012
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-shield",
+    "t": 2,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Shield",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 1800,
+    "lateTimer": 5368,
+    "end": 1800,
+    "nAnims": 11,
+    "vStart": 0,
+    "vEnd": 900,
+    "nVoices": 4,
+    "peakAt": 0,
+    "peakGain": 0.06,
+    "medGain": 0.04,
+    "burst": 5,
+    "picPeak": 740,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        900,
+        0.06
+      ],
+      [
+        0,
+        500,
+        0.018
+      ],
+      [
+        50,
+        700,
+        0.04
+      ],
+      [
+        50,
+        700,
+        0.012
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-conjure-army",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Conjure Army",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 2261,
+    "lateTimer": 5393,
+    "end": 2261,
+    "nAnims": 5,
+    "vStart": 0,
+    "vEnd": 1490,
+    "nVoices": 9,
+    "peakAt": 0,
+    "peakGain": 0.07,
+    "medGain": 0.035,
+    "burst": 1,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        500,
+        0.07
+      ],
+      [
+        200,
+        900,
+        0.035
+      ],
+      [
+        200,
+        500,
+        0.0105
+      ],
+      [
+        330,
+        900,
+        0.035
+      ],
+      [
+        330,
+        500,
+        0.0105
+      ],
+      [
+        460,
+        900,
+        0.035
+      ],
+      [
+        460,
+        500,
+        0.0105
+      ],
+      [
+        590,
+        900,
+        0.035
+      ],
+      [
+        590,
+        500,
+        0.0105
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-alchemy",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Alchemy",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 1718,
+    "lateTimer": 5371,
+    "end": 1718,
+    "nAnims": 8,
+    "vStart": 0,
+    "vEnd": 900,
+    "nVoices": 5,
+    "peakAt": 450,
+    "peakGain": 0.05,
+    "medGain": 0.05,
+    "burst": 5,
+    "picPeak": 679,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        900,
+        0.04
+      ],
+      [
+        0,
+        500,
+        0.012
+      ],
+      [
+        450,
+        140,
+        0.05
+      ],
+      [
+        550,
+        140,
+        0.05
+      ],
+      [
+        650,
+        140,
+        0.05
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-conjure-treasure",
+    "t": 3,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Conjure Treasure",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 2501,
+    "lateTimer": 5394,
+    "end": 2501,
+    "nAnims": 29,
+    "vStart": 0,
+    "vEnd": 1240,
+    "nVoices": 9,
+    "peakAt": 0,
+    "peakGain": 0.05,
+    "medGain": 0.05,
+    "burst": 13,
+    "picPeak": 1050,
+    "overflow": 25,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        500,
+        0.05
+      ],
+      [
+        250,
+        900,
+        0.05
+      ],
+      [
+        250,
+        500,
+        0.015
+      ],
+      [
+        500,
+        140,
+        0.05
+      ],
+      [
+        600,
+        140,
+        0.05
+      ],
+      [
+        700,
+        140,
+        0.05
+      ],
+      [
+        900,
+        140,
+        0.04
+      ],
+      [
+        1000,
+        140,
+        0.04
+      ],
+      [
+        1100,
+        140,
+        0.04
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-dispel",
+    "t": 2,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Dispel",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 1800,
+    "lateTimer": 5392,
+    "end": 1800,
+    "nAnims": 11,
+    "vStart": 0,
+    "vEnd": 1400,
+    "nVoices": 3,
+    "peakAt": 500,
+    "peakGain": 0.05,
+    "medGain": 0.04,
+    "burst": 4,
+    "picPeak": 779,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        600,
+        0.04
+      ],
+      [
+        500,
+        900,
+        0.05
+      ],
+      [
+        500,
+        500,
+        0.015
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-disintegrate",
+    "t": 2,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Disintegrate",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 1891,
+    "lateTimer": 5398,
+    "end": 1891,
+    "nAnims": 21,
+    "vStart": 0,
+    "vEnd": 1050,
+    "nVoices": 2,
+    "peakAt": 0,
+    "peakGain": 0.06,
+    "medGain": 0.06,
+    "burst": 9,
+    "picPeak": 751,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        260,
+        0.06
+      ],
+      [
+        250,
+        800,
+        0.04
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-meteor-shower",
+    "t": 2,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Meteor Shower",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 2021,
+    "lateTimer": 5370,
+    "end": 2021,
+    "nAnims": 16,
+    "vStart": 0,
+    "vEnd": 1200,
+    "nVoices": 6,
+    "peakAt": 400,
+    "peakGain": 0.05,
+    "medGain": 0.035,
+    "burst": 7,
+    "picPeak": 1021,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        350,
+        0.035
+      ],
+      [
+        400,
+        500,
+        0.05
+      ],
+      [
+        150,
+        350,
+        0.035
+      ],
+      [
+        300,
+        350,
+        0.035
+      ],
+      [
+        700,
+        500,
+        0.05
+      ],
+      [
+        450,
+        350,
+        0.035
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-counterspell",
+    "t": 2,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Counterspell",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 1980,
+    "lateTimer": 5398,
+    "end": 1980,
+    "nAnims": 15,
+    "vStart": 0,
+    "vEnd": 1000,
+    "nVoices": 4,
+    "peakAt": 250,
+    "peakGain": 0.06,
+    "medGain": 0.05,
+    "burst": 7,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        260,
+        0.05
+      ],
+      [
+        100,
+        900,
+        0.05
+      ],
+      [
+        100,
+        500,
+        0.015
+      ],
+      [
+        250,
+        500,
+        0.06
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-gravity-well",
+    "t": 2,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Gravity Well",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 2067,
+    "lateTimer": 5363,
+    "end": 2067,
+    "nAnims": 12,
+    "vStart": 0,
+    "vEnd": 1500,
+    "nVoices": 4,
+    "peakAt": 1000,
+    "peakGain": 0.07,
+    "medGain": 0.06,
+    "burst": 6,
+    "picPeak": 1042,
+    "overflow": 112,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        1300,
+        0.06
+      ],
+      [
+        0,
+        1300,
+        0.018
+      ],
+      [
+        100,
+        1000,
+        0.04
+      ],
+      [
+        1000,
+        500,
+        0.07
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "arcana-truesight",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Truesight",
+    "deck": "Arcana",
+    "picStart": 0,
+    "picEnd": 1720,
+    "lateTimer": 5393,
+    "end": 1720,
+    "nAnims": 4,
+    "vStart": 0,
+    "vEnd": 1350,
+    "nVoices": 5,
+    "peakAt": 0,
+    "peakGain": 0.04,
+    "medGain": 0.025,
+    "burst": 2,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        900,
+        0.04
+      ],
+      [
+        0,
+        500,
+        0.012
+      ],
+      [
+        100,
+        500,
+        0.025
+      ],
+      [
+        450,
+        900,
+        0.03
+      ],
+      [
+        450,
+        500,
+        0.009
       ]
     ],
     "flags": []

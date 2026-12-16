@@ -45,7 +45,7 @@ function dcPlay(sn) {
     L = document.createElement("div");
   L.className = "dfx";
   L.style.left = R0.left + "px";
-  var NEWDK = sn.dk === "spark" || sn.dk === "smoke" || sn.dk === "sleet" || sn.dk === "beast" || sn.dk === "chord" || sn.dk === "eclipse";
+  var NEWDK = sn.dk === "spark" || sn.dk === "smoke" || sn.dk === "sleet" || sn.dk === "beast" || sn.dk === "chord" || sn.dk === "eclipse" || sn.dk === "arcana";
   L.style.top = R0.top - (NEWDK ? sn.lift || 0 : 0) + "px";
   L.style.width = W + "px";
   L.style.height = H + "px";
@@ -781,6 +781,8 @@ function dcPlay(sn) {
     T = chordDisc(c, L, W, H, A, E);
   } else if (dk === "eclipse") {
     T = eclipseDisc(c, L, W, H, A, E);
+  } else if (dk === "arcana") {
+    T = arcanaDisc(c, L, W, H, A, E);
   } else {
     T = 500;
     A(
