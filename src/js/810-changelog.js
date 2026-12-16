@@ -20,6 +20,7 @@ var CHANGELOG = [
       [
         "cards",
         [
+          "The hand area at the bottom shrinks to a thin strip (the tabs and the top of each card) when the mouse leaves it, and grows back over the map when you move the mouse over it. The map never changes size, and pick pop-ups open just above the strip. Touch screens, narrow windows and the battle arena keep the full hand.",
           "The Stars deck is now Nebula. You place stars on spaces you control, and Constellation Lore lets three or more touching stars form a constellation that shares every star\u2019s effect with all of its spaces. The stars are Red Supergiant (Tough), White Dwarf (+1 to rolls), Brown Dwarf (-1 to enemy rolls), Neutron Star (attacks enemy groups that enter), Nebula (gold) and Black Hole (-1 move, and no retreat or reinforcing in a constellation). Other cards add stars, copy, move or link them, freeze a constellation or blow one up as a Supernova. Stars and constellations are drawn on the map, and a star is lost with its space.",
           "Arcana has its own look and sound. Drawing a card writes it onto parchment with a quill, and discarding it spills an ink blot over it. The Arcane Pact and each of the 20 spells have their own violet picture, sized by the tiers, with arcane chimes, whooshes and a quill scratch.",
           "Every Nebula card has its own picture and sound in the Stars style, sized by the tiers: stars twinkle onto their space, constellations draw their light lines, Frozen Sky frosts a constellation and Supernova flashes and bursts.",
