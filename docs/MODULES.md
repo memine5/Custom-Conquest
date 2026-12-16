@@ -25,7 +25,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `250-nature-deck-traps.js` | 627 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 481 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 292 | Premonition window |  |
-| `280-plague-deck.js` | 2546 | Plague deck effects |  |
+| `280-plague-deck.js` | 2551 | Plague deck effects |  |
 | `290-visual-polish-diff.js` | 669 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 702 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 703 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -173,7 +173,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `982-ui-sound.js` | 58 | Menus and UI sounds (request CF): recipes only, the hooks are in 983 |  |
 | `983-ui-hooks.js` | 81 | Menus and UI sounds (request CF): the hooks | render, renderLobby, perform |
 | `984-intro-sound.js` | 25 | Sound for the game start / overview screen: a low drum and rising chord when it opens, then one soft chime for each kingdom card as it appears (same timing as the card animation). Gated by the Settings kind "ui". | showIntro |
-| `984-deck-complexity.js` | 71 | Deck complexity (request CG): every Event deck is tagged Simple, Moderate or Complex |  |
+| `984-deck-complexity.js` | 72 | Deck complexity (request CG): every Event deck is tagged Simple, Moderate or Complex |  |
 | `985-plan-run.js` | 158 | Run move plans when Go starts (request CH) | applyIntent, nextPhase, render |
 | `986-perf.js` | 5 |  |  |
 | `987-lock-sounds.js` | 163 | A lock-in sound for every deck (request CL) |  |
@@ -194,6 +194,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-beast-sound.js` | 186 | Beast sounds (request FA): tribal, jungle, stalking predator. Hand drums, rattles, wood clacks, low growls, wind in leaves, a few flute notes. one(t, n, B): t |  |
 | `998-abomination.js` | 164 | The Abomination (Request EV): the Blood card Create Abomination fuses up to 10 units into one. | mvOf, kw |
 | `998-beast-deck.js` | 648 | Beast deck (Request EX): tame the dungeon guardians. | loadLib, dealHit, dungeons, nextPhase, mvOf, kw, autoHid, doMove, fxOpts2, fxWhyNot |
+| `998-chord-deck.js` | 521 | Chord deck (Request FC): a bard's combo deck built on the Song. | loadLib, doPlayFx, fxOpts2, fxWhyNot, rollSet, madTier, priceFor, usePrice, renderHandBar |
 | `998-juggernaut-citadel.js` | 476 | Elite stage 3 (Request DA): the Juggernaut and the Citadel. | applyIntent, mvOf, kw, startBattles, expireSummons, income, doBuy, render, tokDown, drawTrapIcons, phaseIdle |
 | `998-multi-select.js` | 113 | Ctrl-click selects units on several spaces (Request DP) | reachCore, moveTo, render |
 | `998-world-bosses.js` | 618 | World bosses (lobby modifier, Request DR) | def, nextPhase, dungeons, dealHit, startBattles, startLobby, render |

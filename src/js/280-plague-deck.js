@@ -459,7 +459,7 @@ var fxSt = null,
     "zat",
     "uat",
   ];
-var OPTPK = { s_c3: 1 };
+var OPTPK = { s_c3: 1, ch_c2: 1, ch_c3: 1 };
 function nextPick(spec, P) {
   for (var i = 0; i < spec.length; i++)
     if (SPACEK.indexOf(spec[i]) >= 0 && (P[spec[i]] === undefined || (P[spec[i]] === "" && !OPTPK[spec[i]])))
@@ -742,6 +742,11 @@ function renderFx0() {
     bt_dn: "Dungeon",
     bt_dna: "Dungeon next to your spaces",
     bt_en: "Enemy group (space)",
+    ch_c1: "Empty land space",
+    ch_c2: "Second space (Song only)",
+    ch_c3: "Third space (Song only)",
+    ch_en: "Enemy group (space)",
+    ch_kc: "Space to teleport to",
     bt_cc: "Bonus copy",
     bt_bf: "Buff",
     n: "How many",
