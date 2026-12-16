@@ -3,14 +3,14 @@
      on    Take the Stage was played (nothing is tracked before)      list  the chords played, newest last (max 6)
      last  the chord played last                                       skip  Tuning Fork: the next card continues the Song whatever its chord
      go    the Song is going: the list once held March, Strike and Mend and has not been broken since
-   A card's chord is added AFTER the card is played. The same chord twice in a row clears the list (and ends the Song);
+   A card's chord is added AFTER the card is played. A chord that is the same as either of the last two chords in the list clears it (and ends the Song);
    the card that broke it is the first chord of the new list. Other state in G.fx:
      chm [{t,k,at,v,foe}] attack roll changes this turn (Harmony, Dissonance)      chb [{t,k,at}] +1 dice tier this turn (Bardic Inspiration)
      coa [{t,k,left,free}] Call to Arms price cuts                                    */
 var CHC = "#9b59b6";
 BDECKS.push(["chord", "Chord", "Song of chords: play March, Strike and Mend to start a Song, then keep it going to empower your cards.", CHC]);
 BC.chord = [
-  [1, "Draw", "Take the Stage", "Your Song starts tracking the chords you play. Play one March, one Strike and one Mend Event card to start it. Playing the same chord twice in a row ends it."],
+  [1, "Draw", "Take the Stage", "Your Song starts tracking the chords you play. Play one March, one Strike and one Mend Event card to start it. Playing the same chord as either of your last two chords ends it."],
   [1, "Any", "Tuning Fork", "Draw 1 Event card. The next Event card you play continues your Song, whatever its chord."],
   [1, "Conquest", "War Drums", "Conquer 1 empty land space next to your units."],
   [1, "Income", "Busker’s Purse", "Gain 5g for each chord in your Song."],
@@ -56,9 +56,9 @@ var CHORD = {};
   CHORD[chId(x[0])] = x[1];
 });
 /* the chord tag shown in the card's badge row */
-SEALS.march = { ic: "🥁", t: "March", tip: "March chord. Play a different chord next to keep your Song going." };
-SEALS.strike = { ic: "⚔️", t: "Strike", tip: "Strike chord. Play a different chord next to keep your Song going." };
-SEALS.mend = { ic: "💚", t: "Mend", tip: "Mend chord. Play a different chord next to keep your Song going." };
+SEALS.march = { ic: "🥁", t: "March", tip: "March chord. Play a chord different from your last two to keep your Song going." };
+SEALS.strike = { ic: "⚔️", t: "Strike", tip: "Strike chord. Play a chord different from your last two to keep your Song going." };
+SEALS.mend = { ic: "💚", t: "Mend", tip: "Mend chord. Play a chord different from your last two to keep your Song going." };
 SEALORDER.unshift("march", "strike", "mend");
 (function () {
   var c0 = cardSeals;
@@ -152,17 +152,17 @@ function chCount(k) {
 function chContinues(k, chord) {
   var s = G && G.fx && G.fx.ch && G.fx.ch[k];
   if (!s || !s.on || !chord) return false;
-  return !!s.skip || s.last !== chord;
+  return !!s.skip || s.list.slice(-2).indexOf(chord) < 0;
 }
 function chPlayed(k, chord) {
   var s = chSt(k);
   if (!s.on || !chord) return;
   var had = s.go;
   if (s.skip) s.skip = 0;
-  else if (s.last === chord) {
+  else if (s.list.slice(-2).indexOf(chord) >= 0) {
     s.list = [];
     s.go = 0;
-    if (had) log("🎵 " + F[k].name + " plays " + chord + " twice in a row. The Song is lost.");
+    if (had) log("🎵 " + F[k].name + " plays " + chord + " again too soon. The Song is lost.");
   }
   s.list.push(chord);
   s.last = chord;
@@ -528,7 +528,7 @@ FXSPEC[chId("Tune")] = [];
       var b = document.createElement("div");
       b.id = "songbar";
       b.className = "songbar" + (s.go ? " going" : "");
-      b.title = s.go ? "Your Song is going. Play a different chord from the last one to keep it." : "Play a March, a Strike and a Mend card to start your Song.";
+      b.title = s.go ? "Your Song is going. Play a chord different from your last two to keep it." : "Play a March, a Strike and a Mend card to start your Song.";
       b.innerHTML =
         "<b>🎵 Song</b>" +
         CHALL.map(function (c) {

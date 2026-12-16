@@ -45,8 +45,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `460-map-anims-draw-style.js` | 503 | card-draw style map animations: change of plans, reroll, mounting dread |  |
 | `470-hover-effects.js` | 196 | hover: show temporary effects on units and kingdoms |  |
 | `480-card-cut-in-camera.js` | 1201 | card "cut-in" camera: split-screen close-ups of the affected spaces | pfxTop, polLayer |
-| `490-discard-anims.js` | 1435 | discard animations (per deck) | renderHandBar |
-| `500-draw-anims.js` | 981 | Per-deck draw animations |  |
+| `490-discard-anims.js` | 1437 | discard animations (per deck) | renderHandBar |
+| `500-draw-anims.js` | 987 | Per-deck draw animations |  |
 | `510-stars-deck.js` | 3230 | Stars deck (celestial magic: utility and ranged attacks) | loadLib, fxOpts2, doPlayFx, doPlay, hmax, counterNeeded, doCounter, adj, shownTo, kw, TRAPT_NAME, trapIcon |
 | `520-stone-deck.js` | 2894 | Stone deck (construction, defences and stone) | loadLib, revertTransforms, maxHp, secretCard, annCard, kw, reachCore, doMove, doPlayFx, fxOpts2, render |
 | `530-blood-pentagrams.js` | 141 | Blood pentagrams: a blood-red summoning circle with a pentagram is drawn under every Blood effect (map + codex previews) | mapFx |
@@ -161,7 +161,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `970-undead-polish.js` | 113 | Plague / Undead effects, reworked per size (request BZ) | mapFx |
 | `971-undead-sound.js` | 155 | Plague / Undead sounds (request BZ): wet and rotting. Bubbling sludge, buzzing flies, wet coughs, slow decay squelches and a low death-bell toll. one(t, n, B): t |  |
 | `972-sound-cues.js` | 52 | Sound cues (request CA): every card sound is re-timed to its picture | sndCardPlay |
-| `973-sound-cue-table.js` | 187 |  |  |
+| `973-sound-cue-table.js` | 189 |  |  |
 | `974-settings.js` | 210 | Settings (request CB): Sound on/off, volume and kinds, and the sounds that now play in the game | dcPlay, bzPlay, sfxPlay |
 | `975-turn-sound.js` | 98 | Turn flow and gold sounds (request CC): recipes only, the hooks are in 976 |  |
 | `976-turn-hooks.js` | 79 | Turn flow and gold sounds (request CC): the hook | render |
@@ -199,7 +199,10 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-card-tabs.js` | 83 | Card tabs (Request FE): a second section under a card's description, used for "empowered" text. CTAB[cardId] | mk |
 | `998-beast-deck.js` | 648 | Beast deck (Request EX): tame the dungeon guardians. | loadLib, dealHit, dungeons, nextPhase, mvOf, kw, autoHid, doMove, fxOpts2, fxWhyNot |
 | `998-chord-deck.js` | 598 | Chord deck (Request FC): a bard's combo deck built on the Song. | cardSeals, loadLib, doPlayFx, fxOpts2, fxWhyNot, rollSet, madTier, priceFor, usePrice, renderHandBar, render |
-| `998-eclipse-deck.js` | 578 | Eclipse deck (Request FG): Day and Night, swung by your battles. | loadLib, settle, nextPhase, doBuy, fxOpts2, fxWhyNot, kw, reachCore, renderHandBar |
+| `998-eclipse-deck.js` | 598 | Eclipse deck (Request FG): Day and Night, swung by your battles. | loadLib, settle, nextPhase, doBuy, fxOpts2, fxWhyNot, kw, reachCore, renderHandBar |
+| `998-eclipse-anims.js` | 74 | Eclipse animations (request FH): draw |  |
+| `998-eclipse-fx.js` | 191 | Eclipse card effects on the map (request FH): sun and moon themed |  |
+| `998-eclipse-sound.js` | 131 | Eclipse sounds (request FH): warm brass and bells for Day, low cold pads for Night, a slow swell for the sky turning. one(t, n, B): t |  |
 | `998-juggernaut-citadel.js` | 476 | Elite stage 3 (Request DA): the Juggernaut and the Citadel. | applyIntent, mvOf, kw, startBattles, expireSummons, income, doBuy, render, tokDown, drawTrapIcons, phaseIdle |
 | `998-multi-select.js` | 113 | Ctrl-click selects units on several spaces (Request DP) | reachCore, moveTo, render |
 | `998-world-bosses.js` | 618 | World bosses (lobby modifier, Request DR) | def, nextPhase, dungeons, dealHit, startBattles, startLobby, render |

@@ -575,4 +575,24 @@ FXSPEC[ecId("Long Shadow")] = ["gat"];
     return r;
   };
 })();
+/* the picture of each card is gold by day and blue by night (x.n, read at play time, before the card changes the track) and Solar Flare's size follows its hits */
+(function () {
+  ECDATA.forEach(function (c) {
+    var id = ecId(c[2]),
+      f = FX[id];
+    if (!f) return;
+    FX[id] = function (k) {
+      var night = ecOn(k) && ecV(k) < 0,
+        lv = ecLevel(k),
+        r = f.apply(this, arguments);
+      try {
+        if (r === "" && G.cfxNext && G.cfxNext.cid === id) {
+          G.cfxNext.x = Object.assign({}, G.cfxNext.x || {}, { n: night ? 1 : 0 });
+          if (id === ecId("Solar Flare")) G.cfxNext.tier = lv >= 4 ? 3 : lv >= 2 ? 2 : 1;
+        }
+      } catch (e) {}
+      return r;
+    };
+  });
+})();
 window.RealmEclipse = { hand: function () { renderHandBar(); }, id: ecId, st: ecSt, on: ecOn, v: ecV, level: ecLevel, shift: ecShift, battle: ecBattle, data: ECDATA };

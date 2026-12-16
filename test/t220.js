@@ -35,10 +35,12 @@ ok(C.continues(seat,'March')&&!C.continues(seat,'Mend'),'highlight: a different 
 // Tuning Fork has no chord and never breaks
 play('Tuning Fork',{},'Draw');ok(C.song(seat)&&C.count(seat)===3,'Tuning Fork adds no chord');
 play('Tune',{},'Draw');ok(C.song(seat)&&C.count(seat)===4,'Tuning Fork lets a repeated chord continue');
-// same chord twice in a row loses the Song
+// the same chord as the last chord loses the Song
 play('Tune',{},'Draw');ok(!C.song(seat)&&C.count(seat)===1,'same chord twice clears the Song; the breaking card starts a new list');
 // start again, cap at 6
-play('Harmony',{gat:cap.at},'Combat');play('Verse',{},'Draw');ok(!C.song(seat),'Strike + Mend after the break: no Song yet');play('March',{gat:cap.at},'Move');ok(C.song(seat)&&C.count(seat)===4,'Song starts again once all three chords are back (4)');
+play('Harmony',{gat:cap.at},'Combat');ok(!C.song(seat),'Mend + Strike after the break: no Song yet');play('March',{gat:cap.at},'Move');ok(C.song(seat)&&C.count(seat)===3,'Song starts again once all three chords are back (3)');
+// the chord before the last one also breaks it
+play('Harmony',{gat:cap.at},'Combat');ok(!C.song(seat)&&C.count(seat)===1,'the same chord as the one before last breaks the Song');
 ['March','Crescendo','Tune','Key Change','Harmony'].forEach(n=>{try{play(n,{},'Any')}catch(e){}});
 // reset a clean Song for the effect checks
 const song=(on)=>{const s=C.st(seat);s.on=1;s.list=on?['March','Strike','Mend']:[];s.go=on?1:0;s.last=on?'Mend':'';s.skip=0};

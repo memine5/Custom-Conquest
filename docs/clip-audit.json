@@ -17787,7 +17787,7 @@
     "stage": 0,
     "dur": 3600,
     "hasFull": true,
-    "name": "Champion\u2019s Crown",
+    "name": "Champion’s Crown",
     "deck": "Forge",
     "picStart": 0,
     "picEnd": 3342,
@@ -18049,7 +18049,7 @@
     "stage": 0,
     "dur": 3800,
     "hasFull": true,
-    "name": "Master\u2019s Order",
+    "name": "Master’s Order",
     "deck": "Forge",
     "picStart": 0,
     "picEnd": 2800,
@@ -18319,7 +18319,7 @@
     "stage": 0,
     "dur": 3400,
     "hasFull": true,
-    "name": "Delver\u2019s Anvil",
+    "name": "Delver’s Anvil",
     "deck": "Forge",
     "picStart": 0,
     "picEnd": 2600,
@@ -18397,7 +18397,7 @@
     "stage": 0,
     "dur": 3400,
     "hasFull": true,
-    "name": "Delver\u2019s Anvil",
+    "name": "Delver’s Anvil",
     "deck": "Forge",
     "picStart": 0,
     "picEnd": 2731,
@@ -18546,7 +18546,7 @@
     "stage": 0,
     "dur": 3600,
     "hasFull": true,
-    "name": "Prospector\u2019s Claim",
+    "name": "Prospector’s Claim",
     "deck": "Forge",
     "picStart": 0,
     "picEnd": 2501,
@@ -21386,7 +21386,7 @@
     "stage": 0,
     "dur": 3600,
     "hasFull": true,
-    "name": "Trapper\u2019s Cache",
+    "name": "Trapper’s Cache",
     "deck": "Beast",
     "picStart": 0,
     "picEnd": 2828,
@@ -21507,7 +21507,7 @@
     "stage": 0,
     "dur": 3600,
     "hasFull": true,
-    "name": "Monster Hunter\u2019s Creed",
+    "name": "Monster Hunter’s Creed",
     "deck": "Beast",
     "picStart": 0,
     "picEnd": 2934,
@@ -22356,7 +22356,7 @@
     "stage": 0,
     "dur": 3400,
     "hasFull": true,
-    "name": "Busker\u2019s Purse",
+    "name": "Busker’s Purse",
     "deck": "Chord",
     "picStart": 0,
     "picEnd": 1901,
@@ -22522,7 +22522,7 @@
     "stage": 0,
     "dur": 3400,
     "hasFull": true,
-    "name": "Scout\u2019s Ballad",
+    "name": "Scout’s Ballad",
     "deck": "Chord",
     "picStart": 0,
     "picEnd": 2341,
@@ -23140,6 +23140,628 @@
         200,
         25,
         0.018
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "eclipse-twilight-pact",
+    "t": 3,
+    "stage": 0,
+    "dur": 4400,
+    "hasFull": true,
+    "name": "Twilight Pact",
+    "deck": "Eclipse",
+    "picStart": 0,
+    "picEnd": 2472,
+    "lateTimer": 6394,
+    "end": 2472,
+    "nAnims": 32,
+    "vStart": 0,
+    "vEnd": 2000,
+    "nVoices": 10,
+    "peakAt": 1000,
+    "peakGain": 0.1,
+    "medGain": 0.04,
+    "burst": 10,
+    "picPeak": 801,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        700,
+        0.06
+      ],
+      [
+        0,
+        700,
+        0.024
+      ],
+      [
+        100,
+        1100,
+        0.06
+      ],
+      [
+        100,
+        1100,
+        0.03
+      ],
+      [
+        300,
+        900,
+        0.03
+      ],
+      [
+        900,
+        1000,
+        0.06
+      ],
+      [
+        900,
+        600,
+        0.020999999999999998
+      ],
+      [
+        1000,
+        1000,
+        0.04
+      ],
+      [
+        1000,
+        600,
+        0.013999999999999999
+      ],
+      [
+        1000,
+        420,
+        0.1
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "eclipse-turning-sky",
+    "t": 2,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Turning Sky",
+    "deck": "Eclipse",
+    "picStart": 0,
+    "picEnd": 1751,
+    "lateTimer": 5393,
+    "end": 1751,
+    "nAnims": 11,
+    "vStart": 0,
+    "vEnd": 1600,
+    "nVoices": 5,
+    "peakAt": 600,
+    "peakGain": 0.06,
+    "medGain": 0.04,
+    "burst": 5,
+    "picPeak": 720,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        700,
+        0.04
+      ],
+      [
+        600,
+        1000,
+        0.06
+      ],
+      [
+        600,
+        600,
+        0.020999999999999998
+      ],
+      [
+        600,
+        800,
+        0.05
+      ],
+      [
+        600,
+        800,
+        0.025
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "eclipse-watchfire",
+    "t": 2,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Watchfire",
+    "deck": "Eclipse",
+    "picStart": 0,
+    "picEnd": 1751,
+    "lateTimer": 5398,
+    "end": 1751,
+    "nAnims": 12,
+    "vStart": 0,
+    "vEnd": 860,
+    "nVoices": 6,
+    "peakAt": 120,
+    "peakGain": 0.06,
+    "medGain": 0.04,
+    "burst": 6,
+    "picPeak": 740,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        500,
+        0.04
+      ],
+      [
+        120,
+        420,
+        0.06
+      ],
+      [
+        120,
+        420,
+        0.024
+      ],
+      [
+        500,
+        140,
+        0.04
+      ],
+      [
+        610,
+        140,
+        0.04
+      ],
+      [
+        720,
+        140,
+        0.04
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "eclipse-harvest-moon",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Harvest Moon",
+    "deck": "Eclipse",
+    "picStart": 0,
+    "picEnd": 2201,
+    "lateTimer": 5399,
+    "end": 2201,
+    "nAnims": 4,
+    "vStart": 0,
+    "vEnd": 1520,
+    "nVoices": 6,
+    "peakAt": 0,
+    "peakGain": 0.06,
+    "medGain": 0.04,
+    "burst": 1,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        900,
+        0.06
+      ],
+      [
+        0,
+        900,
+        0.03
+      ],
+      [
+        200,
+        1000,
+        0.05
+      ],
+      [
+        200,
+        600,
+        0.017499999999999998
+      ],
+      [
+        520,
+        1000,
+        0.04
+      ],
+      [
+        520,
+        600,
+        0.013999999999999999
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "eclipse-rally-at-dusk",
+    "t": 2,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Rally at Dusk",
+    "deck": "Eclipse",
+    "picStart": 0,
+    "picEnd": 1700,
+    "lateTimer": 5399,
+    "end": 1700,
+    "nAnims": 14,
+    "vStart": 0,
+    "vEnd": 1020,
+    "nVoices": 5,
+    "peakAt": 420,
+    "peakGain": 0.08,
+    "medGain": 0.07,
+    "burst": 7,
+    "picPeak": 621,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        380,
+        0.07
+      ],
+      [
+        0,
+        380,
+        0.028000000000000004
+      ],
+      [
+        420,
+        600,
+        0.08
+      ],
+      [
+        420,
+        600,
+        0.032
+      ],
+      [
+        440,
+        420,
+        0.08
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "eclipse-tithe-of-light",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Tithe of Light",
+    "deck": "Eclipse",
+    "picStart": 0,
+    "picEnd": 1781,
+    "lateTimer": 5395,
+    "end": 1781,
+    "nAnims": 9,
+    "vStart": 0,
+    "vEnd": 1000,
+    "nVoices": 8,
+    "peakAt": 0,
+    "peakGain": 0.05,
+    "medGain": 0.05,
+    "burst": 1,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        1000,
+        0.05
+      ],
+      [
+        0,
+        600,
+        0.017499999999999998
+      ],
+      [
+        120,
+        140,
+        0.05
+      ],
+      [
+        230,
+        140,
+        0.05
+      ],
+      [
+        340,
+        140,
+        0.05
+      ],
+      [
+        460,
+        140,
+        0.04
+      ],
+      [
+        570,
+        140,
+        0.04
+      ],
+      [
+        680,
+        140,
+        0.04
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "eclipse-tide-of-time",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Tide of Time",
+    "deck": "Eclipse",
+    "picStart": 0,
+    "picEnd": 1840,
+    "lateTimer": 5398,
+    "end": 1840,
+    "nAnims": 4,
+    "vStart": 0,
+    "vEnd": 1260,
+    "nVoices": 5,
+    "peakAt": 0,
+    "peakGain": 0.06,
+    "medGain": 0.025,
+    "burst": 1,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        1000,
+        0.06
+      ],
+      [
+        0,
+        600,
+        0.020999999999999998
+      ],
+      [
+        260,
+        1000,
+        0.05
+      ],
+      [
+        260,
+        600,
+        0.017499999999999998
+      ],
+      [
+        100,
+        700,
+        0.025
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "eclipse-fickle-fate",
+    "t": 2,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Fickle Fate",
+    "deck": "Eclipse",
+    "picStart": 0,
+    "picEnd": 2351,
+    "lateTimer": 5396,
+    "end": 2351,
+    "nAnims": 15,
+    "vStart": 0,
+    "vEnd": 1380,
+    "nVoices": 5,
+    "peakAt": 0,
+    "peakGain": 0.05,
+    "medGain": 0.05,
+    "burst": 7,
+    "picPeak": 1261,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        140,
+        0.05
+      ],
+      [
+        110,
+        140,
+        0.05
+      ],
+      [
+        220,
+        140,
+        0.05
+      ],
+      [
+        380,
+        1000,
+        0.05
+      ],
+      [
+        380,
+        600,
+        0.017499999999999998
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "eclipse-solar-flare",
+    "t": 2,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Solar Flare",
+    "deck": "Eclipse",
+    "picStart": 0,
+    "picEnd": 1500,
+    "lateTimer": 5397,
+    "end": 1500,
+    "nAnims": 22,
+    "vStart": 0,
+    "vEnd": 1380,
+    "nVoices": 5,
+    "peakAt": 330,
+    "peakGain": 0.08,
+    "medGain": 0.05,
+    "burst": 10,
+    "picPeak": 101,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        380,
+        0.05
+      ],
+      [
+        330,
+        750,
+        0.08
+      ],
+      [
+        330,
+        500,
+        0.08
+      ],
+      [
+        380,
+        1000,
+        0.04
+      ],
+      [
+        380,
+        600,
+        0.013999999999999999
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "eclipse-stand-at-first-light",
+    "t": 2,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Stand at First Light",
+    "deck": "Eclipse",
+    "picStart": 0,
+    "picEnd": 1701,
+    "lateTimer": 5399,
+    "end": 1701,
+    "nAnims": 19,
+    "vStart": 0,
+    "vEnd": 1520,
+    "nVoices": 6,
+    "peakAt": 0,
+    "peakGain": 0.06,
+    "medGain": 0.035,
+    "burst": 9,
+    "picPeak": 150,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        500,
+        0.06
+      ],
+      [
+        0,
+        500,
+        0.024
+      ],
+      [
+        300,
+        1000,
+        0.05
+      ],
+      [
+        300,
+        600,
+        0.017499999999999998
+      ],
+      [
+        520,
+        1000,
+        0.035
+      ],
+      [
+        520,
+        600,
+        0.01225
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "eclipse-long-shadow",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Long Shadow",
+    "deck": "Eclipse",
+    "picStart": 0,
+    "picEnd": 1700,
+    "lateTimer": 5393,
+    "end": 1700,
+    "nAnims": 2,
+    "vStart": 0,
+    "vEnd": 1100,
+    "nVoices": 4,
+    "peakAt": 0,
+    "peakGain": 0.07,
+    "medGain": 0.07,
+    "burst": 2,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        1100,
+        0.07
+      ],
+      [
+        0,
+        1100,
+        0.035
+      ],
+      [
+        0,
+        900,
+        0.025
+      ],
+      [
+        500,
+        420,
+        0.07
       ]
     ],
     "flags": []

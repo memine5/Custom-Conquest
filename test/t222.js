@@ -42,6 +42,7 @@ ok(hc.some(d=>d.classList.contains('chcont')),'eligible card glows (chcont)');
 play('Bardic Inspiration',{gat:cap.at},'Combat');C.check();
 const lg=C.mem.log||[];
 ok(lg.length&&lg[lg.length-1].dl===2700,'a Medium card played empowered (Big) delays its chord note longest ('+(lg.length&&lg[lg.length-1].dl)+')');
+{const q=C.st(seat);q.list=['Mend','Strike','March'];q.last='March';q.go=1;q.skip=0}
 play('Tune',{},'Draw');C.check();
 const l2=C.mem.log||[];ok(l2[l2.length-1].dl===1900,'Small card empowered plays one tier higher, so it waits longer ('+l2[l2.length-1].dl+')');
 ok(errs.length===0,'no page errors '+errs.join('|'));
