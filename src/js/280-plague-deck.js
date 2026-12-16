@@ -653,7 +653,7 @@ function renderFx0() {
     C = ensureCards();
   pendingUI(X, k);
   if (!fxSt) return;
-  if ((fxSt.src === "th" ? (C.th && C.th[k]) || [] : C.hand[k])[fxSt.i] !== fxSt.id) {
+  if (fxSt.src !== "ar" && (fxSt.src === "th" ? (C.th && C.th[k]) || [] : C.hand[k])[fxSt.i] !== fxSt.id) {
     fxSt = null;
     return;
   }

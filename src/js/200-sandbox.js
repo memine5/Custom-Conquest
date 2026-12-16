@@ -1848,6 +1848,8 @@ function applyIntent0(from, it) {
       return wrapPlay(k, it, function () {
         return doPlayFx(k, +it.i, it.p || {}, it.src);
       });
+    case "arcast":
+      return doArCast(k, it);
     case "counter":
       return doCounter(k, it.cid);
     case "spick":

@@ -566,3 +566,24 @@ body.spec #endvotebtn{display:none!important}
 .ctab>span{display:inline!important}
 .ctab[data-ctab^="eclipse-"].lit{color:#ffe6b0;text-shadow:0 0 6px rgba(240,184,74,.8)}
 .ctab[data-ctab^="eclipse-"].lit>b{color:#f0b84a}
+/* Arcana: mana bar by the hand and the spellbook pop-up (Request FI) */
+.manabar{position:absolute;top:4px;left:290px;display:flex;gap:6px;align-items:center;font-size:.72rem;color:var(--muted);pointer-events:auto}
+.manabar b{font-weight:600;color:#b79bff}
+.manabar .arm{display:inline-block;width:110px;height:8px;border-radius:5px;background:rgba(155,107,255,.18);overflow:hidden}
+.manabar .arm i{display:block;height:100%;background:linear-gradient(90deg,#7a52e0,#c3a6ff);border-radius:5px}
+.manabar .arn{font-variant-numeric:tabular-nums}
+.manabar .arbtn{font:inherit;font-size:.72rem;padding:2px 8px;border-radius:6px;border:1px solid #9b6bff;background:rgba(155,107,255,.14);color:inherit;cursor:pointer}
+.manabar.cs .arbtn{background:#9b6bff;color:#fff;box-shadow:0 0 8px #9b6bff}
+#spellbook.arbook{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.35)}
+#spellbook .arbox{width:min(960px,96vw);max-height:78vh;overflow:auto;background:var(--panel,#1b1830);border:1px solid #9b6bff;border-radius:12px 12px 0 0;padding:12px}
+#spellbook .arhead{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+#spellbook .arhead span{color:#b79bff;font-variant-numeric:tabular-nums}
+#spellbook .arx{margin-left:auto;font:inherit;padding:3px 10px;border-radius:6px;border:1px solid var(--line,#555);background:transparent;color:inherit;cursor:pointer}
+#spellbook .argrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+#spellbook .artile{position:relative;text-align:left;font:inherit;padding:8px 10px 8px 10px;border-radius:10px;border:1px solid #9b6bff;background:rgba(155,107,255,.12);color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+#spellbook .artile:hover:not(.off){background:rgba(155,107,255,.28)}
+#spellbook .artile.off{opacity:.5;cursor:not-allowed;border-color:var(--line,#555);background:transparent}
+#spellbook .artile i{font-style:normal;font-size:.7rem;color:var(--muted)}
+#spellbook .artile p{margin:2px 0;font-size:.74rem;line-height:1.3}
+#spellbook .artile em{font-style:normal;font-size:.7rem;color:#e0a060}
+#spellbook .arc{position:absolute;top:6px;right:8px;min-width:22px;text-align:center;padding:1px 5px;border-radius:9px;background:#9b6bff;color:#fff;font-size:.72rem;font-weight:700}
