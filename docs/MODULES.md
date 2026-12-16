@@ -21,11 +21,11 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `210-treasure-deck.js` | 542 | Treasure deck |  |
 | `220-blood-deck.js` | 429 | Blood deck effects |  |
 | `230-greed-deck.js` | 618 | Greed deck effects |  |
-| `240-momentum-deck.js` | 547 | Momentum deck effects |  |
+| `240-momentum-deck.js` | 545 | Momentum deck effects |  |
 | `250-nature-deck-traps.js` | 627 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 481 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 292 | Premonition window |  |
-| `280-plague-deck.js` | 2545 | Plague deck effects |  |
+| `280-plague-deck.js` | 2546 | Plague deck effects |  |
 | `290-visual-polish-diff.js` | 669 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
@@ -68,7 +68,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `690-trap-wait-tokens.js` | 44 | trap effects wait for moving tokens to arrive | watchBattles |
 | `700-combat-prep-strike.js` | 475 | Combat split into Plan and Strike (internally G.cs | applyIntent, render, nextPhase, commit, phaseIdle, nextLabel |
 | `710-path-preview.js` | 243 | movement path preview while dragging, and a fading trail for every move | dragMove, dragEnd, startGlides |
-| `720-masters-order.js` | 110 | Master's Order: pick 1 of the top 3 Treasure cards | applyIntent, snapshot, pickBar |
+| `720-masters-order.js` | 108 | Master's Order: pick 1 of the top 3 Treasure cards | applyIntent, snapshot, pickBar |
 | `730-online-popups.js` | 130 | online popups: "choose your kingdom" for players joining a running game, and the "a player lost connection, waiting for them" notice |  |
 | `740-unit-pick.js` | 276 | unit pick list for the card box: rows with icon, HP and badges (copies, attachments, disguises...), grouped by space, and picking a unit by clicking it on the map | tokClick, drawTokens |
 | `750-card-seals.js` | 164 | card seals: small stamps on cards that work differently from normal. The seals come from the game's own rules (the lists below and where the card sits), never from reading the card text, so editing a card's text can't change them. | renderHandBar, loadLib, doPlayFx |
@@ -84,13 +84,13 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 699 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 701 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
 | `897-bug-fixes.js` | 147 | Bug fixes layered on top of the main game (see docs/KNOWN-ISSUES.md) | dealHit, applyIntent, doMove, settle, fightRound0 |
 | `898-more-changes.js` | 146 | Remember the player name on this device | renderHandBar |
-| `899-archmage.js` | 231 | The Archmage: Attune (a school chosen at the start of each Draw phase, lasting until the next Draw phase) | applyIntent, dealHit, kw, incomeBase, drawPhase, phaseIdle, pickBar, mvOf |
+| `899-archmage.js` | 229 | The Archmage: Attune (a school chosen at the start of each Draw phase, lasting until the next Draw phase) | applyIntent, dealHit, kw, incomeBase, drawPhase, phaseIdle, pickBar, mvOf |
 | `900-anim-reliability.js` | 89 | Animation reliability: forget old animation memory on a new game / join, never stay "busy" forever | newGame, importMap, commit, render, runAnims |
 | `901-hidden-popup.js` | 32 | Hidden-reason popup: a short text popup (like the artifact one) when a secret reason stops something |  |
 | `902-damage-inset.js` | 107 | Damage inset: damage outside combat (cards, Storm surge, traps) plays in a small cut-out camera in the top right corner, with a title and a line about what happened. The main camera stays where it is. It sits over the map, not the side tab. | viewBox4 |
@@ -125,11 +125,11 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `934-build-bar.js` | 399 | Master Builder: the Build bar in the Recruit phase (Fortification, Wall, Shield, Pontoon) | applyIntent, phaseIdle, select, render, renderBuy |
 | `935-stone-build-fx.js` | 228 | Stone build effects: Fortification, Wall, Shield, Pontoon and Demolish (map effects; the drawing helpers are shared with the Codex previews) | stoneSpecial |
 | `936-salt-cards.js` | 435 | Salt deck, new cards: Siren Song, Delirium, Drowned Dominion, Sea Monster (+ the Spreading Madness dice tier) | commit, fxOpts2, fxWhyNot, drawTrapIcons |
-| `937-abyssal-ascension.js` | 628 | Salt: Abyssal Ascension (a Herald that grows with its Worshippers, sea crossing, keyword picks) | drawPhase, nextPhase, phaseIdle, applyIntent, kw, reachCore, routeViaTry, walkSea, seaNoStop, wardedSpace, dealHit, startBattles, commit, rollSet, reinfOptions, pickBar, drawTokenKw, unitFxList |
+| `937-abyssal-ascension.js` | 626 | Salt: Abyssal Ascension (a Herald that grows with its Worshippers, sea crossing, keyword picks) | drawPhase, nextPhase, phaseIdle, applyIntent, kw, reachCore, routeViaTry, walkSea, seaNoStop, wardedSpace, dealHit, startBattles, commit, rollSet, reinfOptions, pickBar, drawTokenKw, unitFxList |
 | `938-salt-fx.js` | 246 | Salt effects: bigger map effects for the six new cards, Herald evolution effects and the Faceless One's eye | drawTrapIcons |
 | `939-salt-theme.js` | 108 | Salt theme pass: the older Salt cards get the eyes-and-tentacles look (later FXKIT entries replace the 929 ones) |  |
 | `940-statuses.js` | 286 | statuses: negative and positive keywords derived from the flags units already carry | unitBadges, unitFxList, statusRow, badgeEls, canStep, movers, rollSet, reinfOptions |
-| `941-choice-bar.js` | 149 | Choice bar: a played card can ask its player to pick one of a few tiles (Trawl, Scavenge) | applyIntent, snapshot, pickBar |
+| `941-choice-bar.js` | 158 | Choice bar: a played card can ask its player to pick one of a few tiles (Trawl, Scavenge) | applyIntent, snapshot, pickBar |
 | `942-fx-tier.js` | 211 | Effect tiers: how big a card's map effect is (Small / Medium / Big) | mapFx, mfsTrap, drawTrapIcons |
 | `943-ui-motion.js` | 28 | Small interface motion: the step tag in the phase bar, token entrances (request BO) | render |
 | `944-spark-polish.js` | 207 | Spark effects, reworked per size (request BP): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
@@ -188,9 +188,10 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `996-lobby-lockin.js` | 152 | One Lock in button in the lobby (Request CZ): replaces Start game; all locked | renderLobby |
 | `997-elite-rework.js` | 272 | Elite rework, stage 1 (Request DA): elites are bought for 50g + 1 artifact (one on the board per player). General, Raider, Archmage, Airship, Maelstrom and Hydra are available; all nine elites are available. | doBuy, expireSummons, shownTo, kw, commit, render, computeReach, doMove, nextPhase, renderBuy |
 | `998-chimera.js` | 300 | The Chimera (Request DA stage 2): an elite built with points. | applyIntent, doBuy, mvOf, kw, settle, drawPhase, render |
+| `998-fx-tiles.js` | 101 |  | renderFx |
 | `998-abomination.js` | 164 | The Abomination (Request EV): the Blood card Create Abomination fuses up to 10 units into one. | mvOf, kw |
-| `998-beast-deck.js` | 615 | Beast deck (Request EX): tame the dungeon guardians. | loadLib, dealHit, dungeons, nextPhase, mvOf, kw, autoHid, doMove, fxOpts2, fxWhyNot |
-| `998-juggernaut-citadel.js` | 478 | Elite stage 3 (Request DA): the Juggernaut and the Citadel. | applyIntent, mvOf, kw, startBattles, expireSummons, income, doBuy, render, tokDown, drawTrapIcons, phaseIdle |
+| `998-beast-deck.js` | 632 | Beast deck (Request EX): tame the dungeon guardians. | loadLib, dealHit, dungeons, nextPhase, mvOf, kw, autoHid, doMove, fxOpts2, fxWhyNot |
+| `998-juggernaut-citadel.js` | 476 | Elite stage 3 (Request DA): the Juggernaut and the Citadel. | applyIntent, mvOf, kw, startBattles, expireSummons, income, doBuy, render, tokDown, drawTrapIcons, phaseIdle |
 | `998-multi-select.js` | 113 | Ctrl-click selects units on several spaces (Request DP) | reachCore, moveTo, render |
 | `998-world-bosses.js` | 618 | World bosses (lobby modifier, Request DR) | def, nextPhase, dungeons, dealHit, startBattles, startLobby, render |
 | `998-boss-keywords.js` | 610 | World bosses part 2 (Request DS): boss keywords, boss powers text and hover text | dealHit, bossRewards, madTier, rollSet, commit, nextPhase, bossMoveOne, bossSetup, bossSpawn, dealHit0, doMove, reachCore, bossNewTurn, trigTraps, fightRound0, fightRound, drawTokens |

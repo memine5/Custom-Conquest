@@ -1123,7 +1123,8 @@ function renderFx0() {
         fxSt.p[pk] = s.value;
         renderFx();
       });
-      lab.appendChild(s);
+      if (ask && typeof fxTileBtn === "function") lab.appendChild(fxTileBtn(pk, op));
+      else lab.appendChild(s);
     }
     box.appendChild(lab);
   });

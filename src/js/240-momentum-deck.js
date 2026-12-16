@@ -164,9 +164,7 @@ function pickBar(k) {
   if (hbx && !hbx.hidden) {
     var r = hbx.getBoundingClientRect();
     if (r.height) {
-      bar.style.bottom = Math.max(8, innerHeight - r.top + 8) + "px";
-      bar.style.left = r.left + "px";
-      bar.style.width = r.width + "px";
+      pbPlace(bar, r);
     }
   }
 }

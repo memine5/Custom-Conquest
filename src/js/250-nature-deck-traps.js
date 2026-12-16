@@ -7,7 +7,7 @@ var TRAPT = {
   "undead-rot": { t: "rot", hid: 1, ic: "🦠", n: "Miasma" },
 };
 function gSeen(u, s) {
-  return !!(u.rev || (u.seen && u.seen.indexOf(s) >= 0));
+  return !!(u.rev || u.ag || (u.seen && u.seen.indexOf(s) >= 0));
 }
 function rvAll(s) {
   var r = G && G.fx && G.fx.rvall && G.fx.rvall[s];

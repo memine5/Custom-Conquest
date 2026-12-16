@@ -137,13 +137,22 @@ CHCRUN.scavenge = function (k, o) {
       if (hbx && !hbx.hidden) {
         var rr = hbx.getBoundingClientRect();
         if (rr.height) {
-          bar.style.bottom = Math.max(8, innerHeight - rr.top + 8) + "px";
-          bar.style.left = rr.left + "px";
-          bar.style.width = rr.width + "px";
+          pbPlace(bar, rr);
         }
       }
     } catch (e) {}
     return r;
   };
 })();
-window.RealmChoice = { chcOpen: chcOpen, doChcPick: doChcPick };
+/* pick pop-ups rise from the bottom of the screen over the hand; a scroll bar only appears when the tiles do not fit */
+function pbPlace(bar, rr) {
+  if (!bar || bar.classList.contains("archmini")) return;
+  bar.style.bottom = "0px";
+  bar.style.left = rr.left + "px";
+  bar.style.width = rr.width + "px";
+  bar.style.minHeight = Math.max(0, innerHeight - rr.top) + "px";
+  bar.style.maxHeight = "70vh";
+  bar.style.overflowY = "auto";
+  bar.classList.add("pbover");
+}
+window.RealmChoice = { chcOpen: chcOpen, doChcPick: doChcPick, pbPlace: pbPlace };

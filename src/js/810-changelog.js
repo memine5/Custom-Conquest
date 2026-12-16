@@ -20,6 +20,8 @@ var CHANGELOG = [
       [
         "cards",
         [
+          "Card choices between named options (Trapper\u2019s Cache, Tame the Brood, card lists) open as tiles in a pop-up over your hand, like the Archmage and Treasure picks; every tile pop-up now rises from the bottom of the screen over the hand, with a scroll bar only when the tiles do not fit.",
+          "Allied guardians from Beast cards are now shown on the map, and a banner tells you when they appear.",
           "A new Beast deck: tame the dungeon guardians. Allied guardians are guardians that fight for you: they move 2 and hunt the closest enemy units by themselves at the start of every Move phase, heal like other units and never pay out a dungeon reward when they die. Pack Instinct turns the dungeon guardians you defeat into allies. Other cards summon guardians, give them permanent buffs (Rampage, Hidden, Blink, a keyword or a die), send them after a chosen group, reveal, double or empty the dungeons, defeat a dungeon without a fight, make your units Heroes and speed them towards the nearest dungeon.",
           "Blood has a new card, Create Abomination (3 copies, Recruit phase). Pick a space and which units on it (2 to 10, everything is pre-selected when there are 10 or fewer) and fuse them into 1 Abomination with the highest move, the combined HP and dice and all the keywords of the fused units. It is Unstable and cannot regain HP, and Abominations cannot be fused. It replaces Arcane Awakening, Martial Training and Vaporous Transmutation.",
           "Dowsing also shows you every other player\u2019s move plans for the rest of the game.",

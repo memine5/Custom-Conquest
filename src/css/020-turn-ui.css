@@ -526,3 +526,15 @@ body.spec #endvotebtn{display:none!important}
 @media (prefers-reduced-motion:no-preference){.hcard.tre::after{animation-delay:var(--d34,0s)}.hcard.tre::before{animation-delay:var(--d22,0s)}.hcard.tre{animation-delay:var(--d34,0s)}#phases .ph .phsub.phsubstill{animation:none}}
 
 .kwl .tsrc{font-style:italic;font-size:.82rem;opacity:.75;margin-right:2px}
+#pickbar.pbover{box-sizing:border-box;border-radius:14px 14px 0 0;justify-content:flex-start;box-shadow:0 -6px 22px rgba(0,0,0,.45);animation:pbRise .28s cubic-bezier(.2,.9,.3,1) both}
+@keyframes pbRise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#pickbar.pbover{animation:none}}
+#fxtiles{position:fixed;z-index:72;display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px;background:linear-gradient(180deg,rgba(26,20,10,.97),rgba(14,11,6,.97));border:1px solid color-mix(in srgb,var(--me,#c9a227) 55%,#3a2f1c);border-radius:10px 10px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.55);box-sizing:border-box;animation:pkin .3s cubic-bezier(.2,.8,.3,1.1)}
+#fxtiles .pkhd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#fxtiles .pkhd b{font:700 14px Cinzel,Georgia,serif;color:#f5d77a}
+#fxtiles .pkhd span{color:#cfc3a3;font-size:.82rem;flex:1}
+#fxtiles .pkhd button{min-height:28px;padding:2px 14px}
+#fxtiles .pkrow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px}
+#fxtiles .pkcard{animation:pkcard .35s cubic-bezier(.2,.9,.3,1.15) both}
+#fxtiles{z-index:98;border-radius:14px 14px 0 0;box-shadow:0 -6px 22px rgba(0,0,0,.45)}
+#fxtiles .pkrow{align-items:stretch}
