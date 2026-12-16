@@ -129,6 +129,7 @@ function annCard(k, cid, force) {
       q: nx ? nx.q : {},
       grp: nx ? nx.grp : null,
       x: nx ? nx.x : null,
+      tier: nx && nx.tier ? nx.tier : 0,
     };
     if (nx && nx.g0) {
       var gl = [],

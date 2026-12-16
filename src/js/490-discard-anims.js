@@ -45,7 +45,7 @@ function dcPlay(sn) {
     L = document.createElement("div");
   L.className = "dfx";
   L.style.left = R0.left + "px";
-  var NEWDK = sn.dk === "spark" || sn.dk === "smoke" || sn.dk === "sleet" || sn.dk === "beast";
+  var NEWDK = sn.dk === "spark" || sn.dk === "smoke" || sn.dk === "sleet" || sn.dk === "beast" || sn.dk === "chord";
   L.style.top = R0.top - (NEWDK ? sn.lift || 0 : 0) + "px";
   L.style.width = W + "px";
   L.style.height = H + "px";
@@ -777,6 +777,8 @@ function dcPlay(sn) {
     T = sleetDisc(c, L, W, H, A, E);
   } else if (dk === "beast") {
     T = beastDisc(c, L, W, H, A, E);
+  } else if (dk === "chord") {
+    T = chordDisc(c, L, W, H, A, E);
   } else {
     T = 500;
     A(

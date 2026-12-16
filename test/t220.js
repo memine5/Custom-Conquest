@@ -20,7 +20,7 @@ const cap=G().units.find(u=>u.def==='castle'&&u.owner===seat);
 const cap2=G().units.find(u=>u.def==='castle'&&u.owner===2);
 G().units=G().units.filter(u=>u.owner===9||u.def==='castle');
 const land=cells.map((c,n)=>n).filter(n=>!cells[n].sea&&!cells[n].dungeon);
-const ap=land.find(n=>cells[n].owner===seat&&n!==cap.at)||cap.at;
+const ap=land.find(n=>cells[n].owner===seat&&n!==cap.at)||land.find(n=>n!==cap.at);
 const a1=add('foot',ap,seat,{left:0}),a2=add('foot',cap.at,seat,{left:0});
 // no tracking before Take the Stage
 play('March',{gat:cap.at},'Move');

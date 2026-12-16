@@ -22088,5 +22088,1060 @@
     "flags": [
       "sound ends 1721 ms before the picture"
     ]
+  },
+  {
+    "id": "chord-take-the-stage",
+    "t": 3,
+    "stage": 0,
+    "dur": 4400,
+    "hasFull": true,
+    "name": "Take the Stage",
+    "deck": "Chord",
+    "picStart": 0,
+    "picEnd": 3071,
+    "lateTimer": 6399,
+    "end": 3071,
+    "nAnims": 17,
+    "vStart": 0,
+    "vEnd": 2000,
+    "nVoices": 24,
+    "peakAt": 220,
+    "peakGain": 0.14,
+    "medGain": 0.042,
+    "burst": 5,
+    "picPeak": 0,
+    "overflow": 5,
+    "outside": 5,
+    "_voices": [
+      [
+        0,
+        260,
+        0.12
+      ],
+      [
+        0,
+        40,
+        0.06
+      ],
+      [
+        220,
+        260,
+        0.14
+      ],
+      [
+        220,
+        40,
+        0.07
+      ],
+      [
+        450,
+        1500,
+        0.07
+      ],
+      [
+        450,
+        1500,
+        0.042
+      ],
+      [
+        450,
+        1500,
+        0.035
+      ],
+      [
+        700,
+        520,
+        0.07
+      ],
+      [
+        700,
+        260,
+        0.0245
+      ],
+      [
+        700,
+        25,
+        0.021
+      ],
+      [
+        732,
+        520,
+        0.07
+      ],
+      [
+        732,
+        260,
+        0.0245
+      ],
+      [
+        732,
+        25,
+        0.021
+      ],
+      [
+        764,
+        520,
+        0.07
+      ],
+      [
+        764,
+        260,
+        0.0245
+      ],
+      [
+        764,
+        25,
+        0.021
+      ],
+      [
+        796,
+        520,
+        0.07
+      ],
+      [
+        796,
+        260,
+        0.0245
+      ],
+      [
+        796,
+        25,
+        0.021
+      ],
+      [
+        828,
+        520,
+        0.07
+      ],
+      [
+        828,
+        260,
+        0.0245
+      ],
+      [
+        828,
+        25,
+        0.021
+      ],
+      [
+        1100,
+        900,
+        0.05
+      ],
+      [
+        1100,
+        500,
+        0.020000000000000004
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "chord-tuning-fork",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Tuning Fork",
+    "deck": "Chord",
+    "picStart": 0,
+    "picEnd": 1660,
+    "lateTimer": 5397,
+    "end": 1660,
+    "nAnims": 4,
+    "vStart": 0,
+    "vEnd": 960,
+    "nVoices": 4,
+    "peakAt": 0,
+    "peakGain": 0.08,
+    "medGain": 0.04,
+    "burst": 1,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        900,
+        0.08
+      ],
+      [
+        0,
+        500,
+        0.032
+      ],
+      [
+        60,
+        900,
+        0.04
+      ],
+      [
+        60,
+        500,
+        0.016
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "chord-war-drums",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "War Drums",
+    "deck": "Chord",
+    "picStart": 0,
+    "picEnd": 1621,
+    "lateTimer": 5397,
+    "end": 1621,
+    "nAnims": 5,
+    "vStart": 0,
+    "vEnd": 1010,
+    "nVoices": 8,
+    "peakAt": 0,
+    "peakGain": 0.17,
+    "medGain": 0.14,
+    "burst": 2,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        260,
+        0.17
+      ],
+      [
+        0,
+        40,
+        0.085
+      ],
+      [
+        250,
+        260,
+        0.14
+      ],
+      [
+        250,
+        40,
+        0.07
+      ],
+      [
+        500,
+        260,
+        0.17
+      ],
+      [
+        500,
+        40,
+        0.085
+      ],
+      [
+        750,
+        260,
+        0.14
+      ],
+      [
+        750,
+        40,
+        0.07
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "chord-busker-s-purse",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Busker\u2019s Purse",
+    "deck": "Chord",
+    "picStart": 0,
+    "picEnd": 1901,
+    "lateTimer": 5397,
+    "end": 1901,
+    "nAnims": 8,
+    "vStart": 0,
+    "vEnd": 1040,
+    "nVoices": 7,
+    "peakAt": 520,
+    "peakGain": 0.07,
+    "medGain": 0.05,
+    "burst": 2,
+    "picPeak": 501,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        130,
+        0.05
+      ],
+      [
+        120,
+        130,
+        0.05
+      ],
+      [
+        240,
+        130,
+        0.05
+      ],
+      [
+        360,
+        130,
+        0.05
+      ],
+      [
+        520,
+        520,
+        0.07
+      ],
+      [
+        520,
+        260,
+        0.0245
+      ],
+      [
+        520,
+        25,
+        0.021
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "chord-crescendo",
+    "t": 2,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Crescendo",
+    "deck": "Chord",
+    "picStart": 0,
+    "picEnd": 2531,
+    "lateTimer": 5395,
+    "end": 2531,
+    "nAnims": 12,
+    "vStart": 0,
+    "vEnd": 1000,
+    "nVoices": 15,
+    "peakAt": 640,
+    "peakGain": 0.18,
+    "medGain": 0.0385,
+    "burst": 3,
+    "picPeak": 961,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        520,
+        0.05
+      ],
+      [
+        0,
+        260,
+        0.017499999999999998
+      ],
+      [
+        0,
+        25,
+        0.015
+      ],
+      [
+        160,
+        520,
+        0.07
+      ],
+      [
+        160,
+        260,
+        0.0245
+      ],
+      [
+        160,
+        25,
+        0.021
+      ],
+      [
+        320,
+        520,
+        0.09
+      ],
+      [
+        320,
+        260,
+        0.0315
+      ],
+      [
+        320,
+        25,
+        0.027
+      ],
+      [
+        480,
+        520,
+        0.11
+      ],
+      [
+        480,
+        260,
+        0.0385
+      ],
+      [
+        480,
+        25,
+        0.033
+      ],
+      [
+        640,
+        260,
+        0.18
+      ],
+      [
+        640,
+        40,
+        0.09
+      ],
+      [
+        640,
+        260,
+        0.07
+      ]
+    ],
+    "flags": [
+      "sound ends 1531 ms before the picture"
+    ]
+  },
+  {
+    "id": "chord-scout-s-ballad",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Scout\u2019s Ballad",
+    "deck": "Chord",
+    "picStart": 0,
+    "picEnd": 2341,
+    "lateTimer": 5385,
+    "end": 2341,
+    "nAnims": 7,
+    "vStart": 0,
+    "vEnd": 1660,
+    "nVoices": 11,
+    "peakAt": 0,
+    "peakGain": 0.07,
+    "medGain": 0.0245,
+    "burst": 1,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        520,
+        0.07
+      ],
+      [
+        0,
+        260,
+        0.0245
+      ],
+      [
+        0,
+        25,
+        0.021
+      ],
+      [
+        220,
+        520,
+        0.07
+      ],
+      [
+        220,
+        260,
+        0.0245
+      ],
+      [
+        220,
+        25,
+        0.021
+      ],
+      [
+        440,
+        520,
+        0.07
+      ],
+      [
+        440,
+        260,
+        0.0245
+      ],
+      [
+        440,
+        25,
+        0.021
+      ],
+      [
+        760,
+        900,
+        0.04
+      ],
+      [
+        760,
+        500,
+        0.016
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "chord-bardic-inspiration",
+    "t": 2,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Bardic Inspiration",
+    "deck": "Chord",
+    "picStart": 0,
+    "picEnd": 2231,
+    "lateTimer": 5396,
+    "end": 2231,
+    "nAnims": 14,
+    "vStart": 0,
+    "vEnd": 1600,
+    "nVoices": 20,
+    "peakAt": 0,
+    "peakGain": 0.06,
+    "medGain": 0.020999999999999998,
+    "burst": 4,
+    "picPeak": 561,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        1000,
+        0.06
+      ],
+      [
+        0,
+        1000,
+        0.036
+      ],
+      [
+        0,
+        1000,
+        0.03
+      ],
+      [
+        300,
+        520,
+        0.06
+      ],
+      [
+        300,
+        260,
+        0.020999999999999998
+      ],
+      [
+        300,
+        25,
+        0.018
+      ],
+      [
+        332,
+        520,
+        0.06
+      ],
+      [
+        332,
+        260,
+        0.020999999999999998
+      ],
+      [
+        332,
+        25,
+        0.018
+      ],
+      [
+        364,
+        520,
+        0.06
+      ],
+      [
+        364,
+        260,
+        0.020999999999999998
+      ],
+      [
+        364,
+        25,
+        0.018
+      ],
+      [
+        396,
+        520,
+        0.06
+      ],
+      [
+        396,
+        260,
+        0.020999999999999998
+      ],
+      [
+        396,
+        25,
+        0.018
+      ],
+      [
+        428,
+        520,
+        0.06
+      ],
+      [
+        428,
+        260,
+        0.020999999999999998
+      ],
+      [
+        428,
+        25,
+        0.018
+      ],
+      [
+        700,
+        900,
+        0.04
+      ],
+      [
+        700,
+        500,
+        0.016
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "chord-verse",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Verse",
+    "deck": "Chord",
+    "picStart": 0,
+    "picEnd": 2321,
+    "lateTimer": 5391,
+    "end": 2321,
+    "nAnims": 8,
+    "vStart": 0,
+    "vEnd": 1240,
+    "nVoices": 12,
+    "peakAt": 0,
+    "peakGain": 0.06,
+    "medGain": 0.020999999999999998,
+    "burst": 3,
+    "picPeak": 40,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        520,
+        0.06
+      ],
+      [
+        0,
+        260,
+        0.020999999999999998
+      ],
+      [
+        0,
+        25,
+        0.018
+      ],
+      [
+        240,
+        520,
+        0.06
+      ],
+      [
+        240,
+        260,
+        0.020999999999999998
+      ],
+      [
+        240,
+        25,
+        0.018
+      ],
+      [
+        480,
+        520,
+        0.06
+      ],
+      [
+        480,
+        260,
+        0.020999999999999998
+      ],
+      [
+        480,
+        25,
+        0.018
+      ],
+      [
+        720,
+        520,
+        0.06
+      ],
+      [
+        720,
+        260,
+        0.020999999999999998
+      ],
+      [
+        720,
+        25,
+        0.018
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "chord-march",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "March",
+    "deck": "Chord",
+    "picStart": 0,
+    "picEnd": 1601,
+    "lateTimer": 5387,
+    "end": 1601,
+    "nAnims": 6,
+    "vStart": 0,
+    "vEnd": 660,
+    "nVoices": 6,
+    "peakAt": 0,
+    "peakGain": 0.15,
+    "medGain": 0.075,
+    "burst": 2,
+    "picPeak": 140,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        260,
+        0.15
+      ],
+      [
+        0,
+        40,
+        0.075
+      ],
+      [
+        100,
+        380,
+        0.06
+      ],
+      [
+        100,
+        380,
+        0.024
+      ],
+      [
+        400,
+        260,
+        0.14
+      ],
+      [
+        400,
+        40,
+        0.07
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "chord-harmony",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Harmony",
+    "deck": "Chord",
+    "picStart": 0,
+    "picEnd": 1920,
+    "lateTimer": 5383,
+    "end": 1920,
+    "nAnims": 5,
+    "vStart": 0,
+    "vEnd": 900,
+    "nVoices": 3,
+    "peakAt": 0,
+    "peakGain": 0.07,
+    "medGain": 0.042,
+    "burst": 1,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        900,
+        0.07
+      ],
+      [
+        0,
+        900,
+        0.042
+      ],
+      [
+        0,
+        900,
+        0.035
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "chord-call-to-arms",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Call to Arms",
+    "deck": "Chord",
+    "picStart": 0,
+    "picEnd": 1500,
+    "lateTimer": 5382,
+    "end": 1500,
+    "nAnims": 4,
+    "vStart": 0,
+    "vEnd": 1000,
+    "nVoices": 6,
+    "peakAt": 420,
+    "peakGain": 0.1,
+    "medGain": 0.08,
+    "burst": 1,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        320,
+        0.08
+      ],
+      [
+        0,
+        320,
+        0.032
+      ],
+      [
+        400,
+        600,
+        0.09
+      ],
+      [
+        400,
+        600,
+        0.036
+      ],
+      [
+        420,
+        260,
+        0.1
+      ],
+      [
+        420,
+        40,
+        0.05
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "chord-key-change",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Key Change",
+    "deck": "Chord",
+    "picStart": 0,
+    "picEnd": 1500,
+    "lateTimer": 5397,
+    "end": 1500,
+    "nAnims": 2,
+    "vStart": 0,
+    "vEnd": 940,
+    "nVoices": 10,
+    "peakAt": 420,
+    "peakGain": 0.07,
+    "medGain": 0.0245,
+    "burst": 1,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        520,
+        0.06
+      ],
+      [
+        0,
+        260,
+        0.020999999999999998
+      ],
+      [
+        0,
+        25,
+        0.018
+      ],
+      [
+        140,
+        520,
+        0.06
+      ],
+      [
+        140,
+        260,
+        0.020999999999999998
+      ],
+      [
+        140,
+        25,
+        0.018
+      ],
+      [
+        280,
+        260,
+        0.06
+      ],
+      [
+        420,
+        520,
+        0.07
+      ],
+      [
+        420,
+        260,
+        0.0245
+      ],
+      [
+        420,
+        25,
+        0.021
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "chord-dissonance",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Dissonance",
+    "deck": "Chord",
+    "picStart": 0,
+    "picEnd": 1901,
+    "lateTimer": 5397,
+    "end": 1901,
+    "nAnims": 4,
+    "vStart": 0,
+    "vEnd": 700,
+    "nVoices": 4,
+    "peakAt": 0,
+    "peakGain": 0.05,
+    "medGain": 0.05,
+    "burst": 1,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        700,
+        0.05
+      ],
+      [
+        0,
+        700,
+        0.05
+      ],
+      [
+        40,
+        600,
+        0.04
+      ],
+      [
+        100,
+        260,
+        0.05
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "chord-tune",
+    "t": 1,
+    "stage": 0,
+    "dur": 3400,
+    "hasFull": true,
+    "name": "Tune",
+    "deck": "Chord",
+    "picStart": 0,
+    "picEnd": 1400,
+    "lateTimer": 5374,
+    "end": 1400,
+    "nAnims": 3,
+    "vStart": 0,
+    "vEnd": 900,
+    "nVoices": 5,
+    "peakAt": 0,
+    "peakGain": 0.07,
+    "medGain": 0.028000000000000004,
+    "burst": 1,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        900,
+        0.07
+      ],
+      [
+        0,
+        500,
+        0.028000000000000004
+      ],
+      [
+        200,
+        520,
+        0.06
+      ],
+      [
+        200,
+        260,
+        0.020999999999999998
+      ],
+      [
+        200,
+        25,
+        0.018
+      ]
+    ],
+    "flags": []
   }
 ]

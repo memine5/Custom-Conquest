@@ -518,4 +518,55 @@ FXSPEC[chId("Tune")] = [];
     return r;
   };
 })();
-window.RealmChord = { id: chId, song: chSong, count: chCount, st: chSt, played: chPlayed, chord: CHORD, continues: chContinues, hand: function () { renderHandBar(); } };
+/* ---- empowered cards play one tier higher: a chord card played while your Song is going (its own chord is added after) ---- */
+(function () {
+  Object.keys(CHORD).forEach(function (id) {
+    var f = FX[id];
+    FX[id] = function (k) {
+      var song = chSong(k),
+        r = f.apply(this, arguments);
+      try {
+        if (r === "" && song && G.cfxNext && G.cfxNext.cid === id) G.cfxNext.tier = Math.min(3, fxTier(id, G.cfxNext, "play") + 1);
+      } catch (e) {}
+      return r;
+    };
+  });
+})();
+/* ---- sounds: each chord added to a Song plays its note, the Song starting plays a fanfare (the first look at a game is silent) ---- */
+var CHMEM = { g: null, ok: false, s: {} };
+function chCheck() {
+  if (!G || !G.fx) return;
+  if (G !== CHMEM.g) {
+    CHMEM.g = G;
+    if (fxNewGame()) CHMEM.ok = false;
+  }
+  var cur = {},
+    played = null,
+    started = false;
+  (G.fx.ch || []).forEach(function (s, k) {
+    if (!s) return;
+    cur[k] = { n: s.list.length, last: s.last, go: s.go, on: s.on };
+    var o = CHMEM.s[k];
+    if (!CHMEM.ok || !o) return;
+    var added = s.list.length > o.n || (s.list.length === o.n && s.last !== o.last && s.last) || (s.list.length < o.n && s.last && s.last !== o.last);
+    if (s.on && !o.on) added = false;
+    if (added && s.last) played = s.last;
+    if (s.go && !o.go) started = true;
+  });
+  CHMEM.s = cur;
+  CHMEM.ok = true;
+  if (played && window.chNoteSound) window.chNoteSound(played);
+  if (started && window.chFanfare) window.chFanfare();
+  if (played || started) CHMEM.log = (CHMEM.log || []).concat([{ note: played, fan: started }]);
+}
+(function () {
+  var r0 = render;
+  render = function () {
+    var r = r0.apply(this, arguments);
+    try {
+      chCheck();
+    } catch (e) {}
+    return r;
+  };
+})();
+window.RealmChord = { id: chId, song: chSong, count: chCount, st: chSt, played: chPlayed, chord: CHORD, continues: chContinues, hand: function () { renderHandBar(); }, check: chCheck, mem: CHMEM };
