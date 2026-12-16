@@ -3733,7 +3733,7 @@ var BDEFS = [
       ],
       [1, "Income", "Blood Money", "Sacrifice a unit to gain 2x its cost in gold"],
       [2, "Any", "Fresh Meat", "Lasting. At the start of each Draw phase, gain a free Foot Soldier at each castle you own"],
-      [3, "Recruit", "Create Abomination", "Fuse up to 10 units on a space into 1 Abomination. It has the highest move, the combined HP and dice and all the keywords of the fused units. It cannot regain HP."],
+      [3, "Recruit", "Create Abomination", "Fuse up to 10 units on a space into 1 Abomination. It has the highest move, the combined HP and dice and all the keywords of the fused units. It cannot regain HP. Abominations cannot be fused."],
       [1, "Any", "Monstrous Transmutation", "Transform a foot soldier into a Monster for two rounds"],
       [1, "Any", "Draconic Transmutation", "Transform a foot soldier into a Dragon until the end of the round"],
     ],

@@ -41,7 +41,7 @@ var CARDSHORT = {
   "stars-counterspell": "Cancel another player’s Event card and gain a copy. They get theirs back but can’t replay it this turn.",
   "stone-trench-line": "Enemies must stop when they enter your castle or construction spaces, or those next to them, this turn.",
   "illusion-encore": "Replay your last played Event card with new targets. In your hand it becomes a copy of it.",
-  "blood-create-abomination": "Fuse up to 10 units on a space into 1 Abomination with their combined HP, dice and keywords. Unstable.",
+  "blood-create-abomination": "Fuse up to 10 units (not Abominations) on a space into 1 Abomination with their HP, dice and keywords.",
   "blood-blood-gate": "Sacrifice 1 Foot Soldier. Teleport a group to a friendly space not next to enemies. It loses its move.",
   "illusion-glamor": "Your next 5 bought units can wear another unit’s disguise. Only you see the real unit.",
   "stars-meteor-shower": "Pick an enemy space. Deal 1d4 hits to it and half that many to each adjacent enemy space.",

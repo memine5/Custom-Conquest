@@ -63,12 +63,13 @@ a.hp=2;
 // run the real end-of-Conquest heal through the sandbox heal intent
 G().sandbox=true;w.RealmDebug().applyIntent(seat,{a:'sbheal'});G().sandbox=false;
 ok(a.hp===2,'Unstable: no healing from the sandbox heal ('+a.hp+')');
-// fusing an Abomination again
-const f3=add('foot',at);f3.hp=1;
+// an Abomination cannot be fused again
+
+ok(!AB.group(seat,at).some(u=>u.def==='abomination'),'an Abomination is not offered');
+ok(!AB.spaces(seat).includes(at),'a space with an Abomination and 1 other unit is not a target');
 G().cards.hand[seat]=['blood-create-abomination'];G().ph=PH.indexOf('Recruit');
-const e2=P({a:'playfx',i:0,p:{at,fuse:{abomination:1,foot:2}}});
-const b=live(at).find(u=>u.def==='abomination');
-ok(e2===''&&b&&b.ab.dice.length>=a.ab.dice.length+2,'an Abomination can be fused again ('+e2+', '+(b&&b.ab.dice)+')');
+ok(P({a:'playfx',i:0,p:{at,fuse:{abomination:1,foot:1}}})!=='','fusing an Abomination is refused');
+ok(/cannot be fused/.test(card.text),'card text says so');
 // more than 10
 G().units=G().units.filter(u=>u.owner===9||u.def==='castle');
 for(let i=0;i<12;i++)add('foot',at2);

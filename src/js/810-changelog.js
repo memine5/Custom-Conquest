@@ -20,7 +20,7 @@ var CHANGELOG = [
       [
         "cards",
         [
-          "Blood has a new card, Create Abomination (3 copies, Recruit phase). Pick a space and which units on it (2 to 10, everything is pre-selected when there are 10 or fewer) and fuse them into 1 Abomination with the highest move, the combined HP and dice and all the keywords of the fused units. It is Unstable and cannot regain HP. It replaces Arcane Awakening, Martial Training and Vaporous Transmutation.",
+          "Blood has a new card, Create Abomination (3 copies, Recruit phase). Pick a space and which units on it (2 to 10, everything is pre-selected when there are 10 or fewer) and fuse them into 1 Abomination with the highest move, the combined HP and dice and all the keywords of the fused units. It is Unstable and cannot regain HP, and Abominations cannot be fused. It replaces Arcane Awakening, Martial Training and Vaporous Transmutation.",
           "Dowsing also shows you every other player\u2019s move plans for the rest of the game.",
           "Treasure cards are reworked: there are 13 (Foot Soldiers, Fighters, Wizards, Warships, Monsters, Siege Engines, Storm Elementals, Dragons, Castles, Income, Regions, Cards, Dungeons) and every player has their own deck, so several players can hold the same card. When you gain one, you pick option A or B and the card becomes that option. Selling it (5g) shuffles it back into your own deck.",
           "Unit popups show what the unit really has, for any kingdom: keywords gained (tagged with their source) or lost, HP and move changes, and a line for each Treasure option or piece of equipment that changes it.",

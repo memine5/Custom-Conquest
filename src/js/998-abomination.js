@@ -9,7 +9,7 @@ function isFusedForm(d) {
 function abFusable(u, k, at) {
   var d = def(u.def);
   if (!d || u.dead || u.cd || u.owner !== k || u.at !== at || d.elite || u.dice || u.rv || u.pc || u.stow) return false;
-  if (u.def === "castle" || u.def === "fort" || u.def === "guardian") return false;
+  if (u.def === "castle" || u.def === "fort" || u.def === "guardian" || u.def === "abomination") return false;
   if (typeof isBoss === "function" && isBoss(u)) return false;
   if (hasKw(d, "seaborne") || isSeaU(u)) return false;
   return true;
@@ -35,7 +35,6 @@ function abSpaces(k) {
   return out;
 }
 function abDice(u) {
-  if (u.def === "abomination" && u.ab) return u.ab.dice.slice();
   var d = def(u.def),
     m = /(\d+)\s*d\s*(\d+)/i.exec(((d ? d.dmg : "") || "").split(/\s+or\s+/i)[0] || ""),
     n = m ? +m[1] : 1,
@@ -45,7 +44,6 @@ function abDice(u) {
   return r;
 }
 function abKws(u) {
-  if (u.def === "abomination" && u.ab) return u.ab.kws.slice();
   var d = def(u.def),
     ok = chKws().map(function (x) {
       return x.n;
