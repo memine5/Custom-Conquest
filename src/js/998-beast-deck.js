@@ -535,14 +535,23 @@ FX[bsId("Lair Sense")] = function (k) {
   return "";
 };
 FXSPEC[bsId("Lair Sense")] = [];
+/* the map picture of a card reads its spaces from G.cfxNext (the same way Stars does it) */
+function bsX(id, at, x) {
+  if (G.cfxNext && G.cfxNext.cid === id) {
+    G.cfxNext.at = at;
+    if (x) G.cfxNext.x = x;
+  }
+}
 FX[bsId("Unleash the Pack")] = function (k) {
-  var any = 0;
+  var any = 0,
+    opened = [];
   cells.forEach(function (c, n) {
     if (!c.dungeon) return;
     var gs = bsGuards(n);
     if (!gs.length) return;
     var cnt = dgCount(n);
     any++;
+    opened.push(n);
     gs.forEach(function (g) {
       var w = bsNear(k, n);
       if (w >= 0) bsSpawn(k, w, g);
@@ -553,6 +562,7 @@ FX[bsId("Unleash the Pack")] = function (k) {
     (G.dCD = G.dCD || {})[n] = G.turn + 1;
   });
   if (!any) return "No dungeon has guardians.";
+  bsX(bsId("Unleash the Pack"), opened);
   log("🐺 " + F[k].name + " unleashes the pack: the guardians of " + any + " dungeon" + (any === 1 ? "" : "s") + " leave to hunt for them.");
   return "";
 };
@@ -626,6 +636,11 @@ FX[bsId("Bloodscent")] = function (k, p) {
   a.forEach(function (u) {
     u.tg = { ids: ids.slice() };
   });
+  var gd = [];
+  a.forEach(function (u) {
+    if (gd.indexOf(u.at) < 0 && u.at !== n) gd.push(u.at);
+  });
+  bsX(bsId("Bloodscent"), [n], { gd: gd.slice(0, 12) });
   log("🐺 " + F[k].name + "’s Bloodscent: their allied guardians hunt the group at " + cells[n].name + ".");
   return "";
 };

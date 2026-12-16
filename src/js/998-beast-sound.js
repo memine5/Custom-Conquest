@@ -146,21 +146,27 @@
     growl(B, 800, sndSz(t, 500, 700, 900), 0.12);
     splat(B, 1100, 0.07);
   });
-  /* the lock-in sound when Beast is picked in the lobby: a drum and a rattle */
+  /* the lock-in sound when Beast is picked in the lobby: two tribal drum hits, then a roar */
   SNDLOCK.beast = function () {
     sndLk(function () {
-      sndTone({ at: 0, dur: 190, type: "sine", f0: 150, f1: 62, gain: 0.12, atk: 0.003 });
-      for (var i = 0; i < 5; i++) sndNoise({ at: 120 + i * 40, dur: 28, type: "bandpass", f0: 5200 + (i % 3) * 700, f1: 4200, q: 5, gain: 0.04, atk: 0.001 });
+      sndTone({ at: 0, dur: 230, type: "sine", f0: 150, f1: 60, gain: 0.11, atk: 0.003, wet: 0.15 });
+      sndNoise({ at: 0, dur: 40, type: "bandpass", f0: 900, f1: 500, q: 1.2, gain: 0.05, atk: 0.001 });
+      sndTone({ at: 230, dur: 300, type: "sine", f0: 130, f1: 48, gain: 0.15, atk: 0.003, wet: 0.2 });
+      sndNoise({ at: 230, dur: 50, type: "bandpass", f0: 800, f1: 450, q: 1.2, gain: 0.07, atk: 0.001 });
+      sndTone({ at: 560, dur: 900, type: "sawtooth", f0: 88, f1: 150, gain: 0.1, atk: 0.12, wet: 0.3, grit: 3 });
+      sndTone({ at: 620, dur: 800, type: "sawtooth", f0: 132, f1: 96, gain: 0.05, atk: 0.1, wet: 0.3, grit: 3 });
+      sndNoise({ at: 560, dur: 900, type: "lowpass", f0: 1200, f1: 260, q: 0.8, gain: 0.08, atk: 0.14, wet: 0.2 });
     });
   };
-  /* draw: dry grass, two eye glints on the title, a soft growl, the grass parting */
+  /* draw: dry grass, two eye glints, a soft growl, then the pounce as the card leaps out of the grass */
   SNDDECK.beast = {
     draw: function (B, D) {
       sndNoise({ at: B, dur: D * 0.55, type: "bandpass", f0: 2400, f1: 1500, q: 1, gain: 0.05, atk: 0.3, wet: 0.15 });
       sndTone({ at: B + D * 0.16, dur: 90, type: "sine", f0: 2600, f1: 3100, gain: 0.04, atk: 0.002, wet: 0.2 });
       sndTone({ at: B + D * 0.24, dur: 90, type: "sine", f0: 2600, f1: 3100, gain: 0.04, atk: 0.002, wet: 0.2 });
       sndTone({ at: B + D * 0.3, dur: 700, type: "sawtooth", f0: 76, f1: 54, gain: 0.05, atk: 0.2, wet: 0.25, grit: 2 });
-      sndNoise({ at: B + D * 0.66, dur: 600, type: "bandpass", f0: 900, f1: 2800, q: 0.8, gain: 0.06, atk: 0.2 });
+      sndNoise({ at: B + D * 0.5, dur: 420, type: "bandpass", f0: 500, f1: 3000, q: 0.8, gain: 0.07, atk: 0.12 });
+      sndTone({ at: B + D * 0.8, dur: 120, type: "sine", f0: 140, f1: 70, gain: 0.06, atk: 0.003 });
     },
     /* discard: three rakes together, a wet splat, a few drips */
     disc: function (B, D) {

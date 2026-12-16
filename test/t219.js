@@ -31,6 +31,16 @@ B.beastDrawFx(L,200,260,2300);
 ok(L.querySelectorAll('.dbst').length>=20,'draw: grass blades and eyes ('+L.querySelectorAll('.dbst').length+')');
 const eyes=[...L.querySelectorAll('.dbst')].filter(e=>e.children.length===2);
 ok(eyes.length===1,'draw: one pair of eyes');
+ok(parseInt(eyes[0].style.left)===89&&parseInt(eyes[0].style.top)<40,'draw: eyes at the top middle of the card ('+eyes[0].style.left+','+eyes[0].style.top+')');
+ok(/translateY\(-/.test(JSON.stringify(B.BEASTKF)),'draw: the card leaps up out of the grass');
+const mkA=()=>{const r=[];const an=(e,kf,o)=>{r.push(e)};return {r,an}};
+{const g1=doc.createElementNS('http://www.w3.org/2000/svg','g');const m1=mkA();
+ const cs=w.RealmDebug().cells;const sp=cs.map((c,n)=>n).filter(n=>cs[n].p).slice(0,3);
+ w.RealmFx.FXKIT['beast-bloodscent'](g1,100,100,m1.an,{x:{gd:sp}},0);
+ ok([...g1.querySelectorAll('path')].filter(p=>p.getAttribute('pathLength')==='1').length===3,'bloodscent: one red ribbon per guardian space');
+ const g2=doc.createElementNS('http://www.w3.org/2000/svg','g'),g3=doc.createElementNS('http://www.w3.org/2000/svg','g');
+ w.RealmFx.FXKIT['beast-unleash-the-pack'](g2,100,100,m1.an,{},0);w.RealmFx.FXKIT['beast-unleash-the-pack'](g3,150,100,m1.an,{},1);
+ ok(g2.querySelectorAll('rect[width="18000"]').length===1&&g3.querySelectorAll('rect[width="18000"]').length===0,'unleash: the dim plays once, the doors on every space');}
 const L2=doc.createElement('div');doc.body.appendChild(L2);
 const card=doc.createElement('div');card.innerHTML='<b>Prowl</b><div class="ht">text</div>';
 const An=[];const A=(e,kf,o)=>{An.push({e,kf,o});e.animate(kf,o);return e};

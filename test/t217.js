@@ -69,6 +69,9 @@ ok(ag2.every(u=>u.left===0&&u.moved),'they used their move');
 const foe2=add('foot',land.find(n=>n!==far&&n!==own&&!cells[n].cap),2);
 ok(play('Bloodscent',{bt_en:foe2.at},'Any')==='','bloodscent');
 ok(B.allies(seat).every(u=>u.tg&&u.tg.ids.includes(foe2.id)),'guardians target that group');
+{const cf=G().cfx;const gs=[...new Set(B.allies(seat).map(u=>u.at))].filter(n=>n!==foe2.at);
+ok(cf&&cf.cid===B.id('Bloodscent')&&cf.at.length===1&&cf.at[0]===foe2.at,'bloodscent picture is at the target');
+ok(cf&&cf.x&&JSON.stringify([...cf.x.gd].sort())===JSON.stringify(gs.sort()),'bloodscent picture lists the guardian spaces ('+(cf&&cf.x&&cf.x.gd)+')');}
 ok(/no allied|enemy/.test(play('Bloodscent',{bt_en:-3},'Any')),'bloodscent refuses a bad space');
 // dungeons
 const RF=w.RealmForge();
@@ -101,6 +104,7 @@ ok(live(u=>u.owner===9&&u.def==='guardian'&&!u.hunt).every(u=>u.seen&&u.seen.inc
 dun.forEach(n=>fill(n,2));
 const nAl=B.allies(seat).length;
 ok(play('Unleash the Pack',{},'Move')==='','unleash');
+ok(G().cfx&&G().cfx.cid===B.id('Unleash the Pack')&&JSON.stringify([...G().cfx.at].sort())===JSON.stringify([...dun].sort()),'unleash picture plays on every opened dungeon ('+(G().cfx&&G().cfx.at)+')');
 ok(B.allies(seat).length===nAl+2*dun.length,'every dungeon guardian joined ('+(B.allies(seat).length-nAl)+')');
 ok(dun.every(n=>live(u=>u.owner===9&&u.def==='guardian'&&u.at===n).length>0),'dungeons are refilled');
 ok(dun.every(n=>G().dCD&&G().dCD[n]>=G().turn),'dungeons are sealed');

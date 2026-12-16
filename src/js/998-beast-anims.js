@@ -1,28 +1,16 @@
-/* ===== Beast animations (request FA): draw = eyes in the tall grass, discard = claw rake and blood ===== */
-/* draw: the card arrives as a dark shape, a pair of amber eyes reads along its title, the darkness fades and the grass parts */
+/* ===== Beast animations (request FA): draw = the card leaps out of the tall grass, discard = claw rake and blood ===== */
+/* draw: the card waits low and dark behind the grass with a pair of amber eyes at the top middle, then leaps up out of the grass and lights up */
 var BEASTKF = [
-  { opacity: 0, filter: "brightness(.04)" },
-  { opacity: 1, filter: "brightness(.04)", offset: 0.14 },
-  { opacity: 1, filter: "brightness(.04)", offset: 0.62 },
-  { opacity: 1, filter: "brightness(.45)", offset: 0.8 },
-  { opacity: 1, filter: "none" },
+  { opacity: 0, transform: "translateY(50%)", filter: "brightness(.04)" },
+  { opacity: 1, transform: "translateY(50%)", filter: "brightness(.04)", offset: 0.12 },
+  { opacity: 1, transform: "translateY(50%)", filter: "brightness(.04)", offset: 0.5, easing: "cubic-bezier(.2,.7,.3,1)" },
+  { opacity: 1, transform: "translateY(-16%)", filter: "brightness(.6)", offset: 0.68, easing: "ease-in-out" },
+  { opacity: 1, transform: "translateY(3%)", filter: "brightness(1)", offset: 0.82 },
+  { opacity: 1, transform: "none", filter: "none" },
 ];
-function beastTitleBox(d, W, H) {
-  var tb = { x: W * 0.08, y: H * 0.05, w: W * 0.84, h: H * 0.1 };
-  try {
-    var b = d && d.querySelector("b"),
-      r = Element.prototype.getBoundingClientRect.call(d);
-    if (b && r.width) {
-      var q = b.getBoundingClientRect();
-      tb = { x: ((q.left - r.left) / r.width) * W, y: ((q.top - r.top) / r.height) * H, w: (q.width / r.width) * W, h: (q.height / r.height) * H };
-    }
-  } catch (e) {}
-  return tb;
-}
 function beastDrawFx(L, W, H, dur) {
-  var tb = beastTitleBox(D0, W, H),
-    ew = 22;
-  /* tall grass along the bottom: sways, then bends away to both sides as the card comes into view */
+  var ew = 22;
+  /* tall grass along the bottom: sways, then bends away to both sides as the card leaps */
   for (var i = 0; i < 22; i++) {
     var x = (i / 21) * (W - 6),
       h = H * rnd(0.3, 0.46),
@@ -37,32 +25,32 @@ function beastDrawFx(L, W, H, dur) {
     g.animate(
       [
         { transform: "scaleY(0)", opacity: 0 },
-        { transform: "rotate(" + -sw + "deg)", opacity: 1, offset: 0.14 },
-        { transform: "rotate(" + sw + "deg)", opacity: 1, offset: 0.35 },
-        { transform: "rotate(" + -sw + "deg)", opacity: 1, offset: 0.55 },
-        { transform: "rotate(" + out + "deg)", opacity: 0.9, offset: 0.8 },
+        { transform: "rotate(" + -sw + "deg)", opacity: 1, offset: 0.12 },
+        { transform: "rotate(" + sw + "deg)", opacity: 1, offset: 0.3 },
+        { transform: "rotate(" + -sw + "deg)", opacity: 1, offset: 0.5 },
+        { transform: "rotate(" + out + "deg)", opacity: 0.9, offset: 0.72 },
         { transform: "rotate(" + out + "deg)", opacity: 0 },
       ],
       { duration: dur, easing: "ease-in-out", fill: "both" },
     );
   }
-  /* the eyes: glint on the left of the title, slide along it as if reading it, blink, then close */
-  var ey = dfxEl(L, "dbst", "left:" + tb.x.toFixed(0) + "px;top:" + (tb.y + tb.h / 2 - 4).toFixed(0) + "px;width:" + ew + "px;height:8px;z-index:13");
+  /* the eyes sit at the top middle of the card: glint, blink, then ride the leap and fade as the card lights up */
+  var ey = dfxEl(L, "dbst", "left:" + ((W - ew) / 2).toFixed(0) + "px;top:" + (H * 0.08).toFixed(0) + "px;width:" + ew + "px;height:8px;z-index:13");
   [0, ew - 8].forEach(function (o) {
     var e = document.createElement("i");
     e.style.cssText = "position:absolute;left:" + o + "px;top:0;width:8px;height:8px;border-radius:50%;background:#ffb21e;box-shadow:0 0 8px 2px #ffb21e";
     ey.appendChild(e);
   });
-  var span = Math.max(0, tb.w - ew);
   ey.animate(
     [
-      { transform: "translateX(0)", opacity: 0 },
-      { transform: "translateX(0)", opacity: 1, offset: 0.16 },
-      { transform: "translateX(0)", opacity: 0.05, offset: 0.2 },
-      { transform: "translateX(0)", opacity: 1, offset: 0.24 },
-      { transform: "translateX(" + span.toFixed(0) + "px)", opacity: 1, offset: 0.58 },
-      { transform: "translateX(" + span.toFixed(0) + "px)", opacity: 0.05, offset: 0.62 },
-      { transform: "translateX(" + span.toFixed(0) + "px)", opacity: 0 },
+      { transform: "translateY(" + (H * 0.5).toFixed(0) + "px)", opacity: 0 },
+      { transform: "translateY(" + (H * 0.5).toFixed(0) + "px)", opacity: 1, offset: 0.16 },
+      { transform: "translateY(" + (H * 0.5).toFixed(0) + "px)", opacity: 0.05, offset: 0.2 },
+      { transform: "translateY(" + (H * 0.5).toFixed(0) + "px)", opacity: 1, offset: 0.24 },
+      { transform: "translateY(" + (H * 0.5).toFixed(0) + "px)", opacity: 1, offset: 0.5, easing: "cubic-bezier(.2,.7,.3,1)" },
+      { transform: "translateY(" + (-H * 0.16).toFixed(0) + "px)", opacity: 1, offset: 0.68, easing: "ease-in-out" },
+      { transform: "translateY(" + (H * 0.03).toFixed(0) + "px)", opacity: 0.6, offset: 0.82 },
+      { transform: "translateY(0)", opacity: 0 },
     ],
     { duration: dur, easing: "linear", fill: "both" },
   );

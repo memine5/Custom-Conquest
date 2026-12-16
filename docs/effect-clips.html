@@ -12831,9 +12831,9 @@ var FXBEAST = {
       an(w, [{ opacity: 0, transform: "translate(0,6px)" }, { opacity: 0.8, transform: "translate(0,0)", offset: 0.35 }, { opacity: 0, transform: "translate(0,-10px)" }], { duration: 1500, delay: 300 + i * 160 });
     }
   },
-  "beast-unleash-the-pack": function (g, x, y, an) {
+  "beast-unleash-the-pack": function (g, x, y, an, fx, si) {
     var t = bsT();
-    bsDim(g, an, 2600);
+    if (!si) bsDim(g, an, 2600);
     var l = mfx(g, "rect", { x: x - 12, y: y - 14, width: 12, height: 26, fill: "#6e6a60", stroke: "#3a372f", "stroke-width": 2, opacity: 0 }),
       r = mfx(g, "rect", { x: x, y: y - 14, width: 12, height: 26, fill: "#6e6a60", stroke: "#3a372f", "stroke-width": 2, opacity: 0 });
     an(l, [{ opacity: 1, transform: "translateX(0)" }, { opacity: 1, transform: "translateX(0)", offset: 0.3 }, { opacity: 1, transform: "translateX(-12px)", offset: 0.5 }, { opacity: 0, transform: "translateX(-12px)" }], { duration: 2200 });
@@ -12886,10 +12886,20 @@ var FXBEAST = {
       an(st, [{ opacity: 0, transform: "rotate(-20deg)" }, { opacity: 1, transform: "rotate(10deg)", offset: 0.2 }, { opacity: 1, transform: "rotate(-10deg)", offset: 0.35 }, { opacity: 1, transform: "rotate(10deg)", offset: 0.5 }, { opacity: 0 }], { duration: 1200, delay: i * 120 });
     }
   },
-  "beast-bloodscent": function (g, x, y, an) {
+  "beast-bloodscent": function (g, x, y, an, fx) {
     var t = bsT(),
-      r = mfx(g, "path", { d: "M" + (x - 46) + " " + (y + 18) + " q22 -30 44 -10 t48 -6", fill: "none", stroke: BSBLD, "stroke-width": 3, "stroke-linecap": "round", opacity: 0, pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1 });
-    an(r, [{ opacity: 0.9, strokeDashoffset: 1 }, { opacity: 0.9, strokeDashoffset: 0, offset: 0.5 }, { opacity: 0.9, offset: 0.8 }, { opacity: 0 }], { duration: 1800, easing: "ease-out" });
+      gd = ((fx && fx.x && fx.x.gd) || []).filter(function (n) {
+        return cells[n];
+      });
+    /* a red scent ribbon from the target group to every space with one of your allied guardians */
+    gd.forEach(function (n, i) {
+      var x1 = cells[n].p[0],
+        y1 = cells[n].p[1],
+        mx = (x + x1) / 2 + (y1 - y) * 0.18,
+        my = (y + y1) / 2 - (x1 - x) * 0.18,
+        r = mfx(g, "path", { d: "M" + x1 + " " + y1 + " Q" + mx.toFixed(1) + " " + my.toFixed(1) + " " + x + " " + y, fill: "none", stroke: BSBLD, "stroke-width": 3, "stroke-linecap": "round", opacity: 0, pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1 });
+      an(r, [{ opacity: 0.9, strokeDashoffset: 1 }, { opacity: 0.9, strokeDashoffset: 0, offset: 0.45 }, { opacity: 0.9, offset: 0.8 }, { opacity: 0 }], { duration: 1800, delay: i * 140, easing: "ease-out" });
+    });
     bsEyes(g, x + 4, y - 4, 1, an, 900);
     bsBlood(g, x, y, 6, 24, an, 1100);
     bsLayers(g, x, y, an, t, 900);
@@ -12901,31 +12911,19 @@ Object.keys(FXBEAST).forEach(function (cid) {
 });
 
 
-/* ===== Beast animations (request FA): draw = eyes in the tall grass, discard = claw rake and blood ===== */
-/* draw: the card arrives as a dark shape, a pair of amber eyes reads along its title, the darkness fades and the grass parts */
+/* ===== Beast animations (request FA): draw = the card leaps out of the tall grass, discard = claw rake and blood ===== */
+/* draw: the card waits low and dark behind the grass with a pair of amber eyes at the top middle, then leaps up out of the grass and lights up */
 var BEASTKF = [
-  { opacity: 0, filter: "brightness(.04)" },
-  { opacity: 1, filter: "brightness(.04)", offset: 0.14 },
-  { opacity: 1, filter: "brightness(.04)", offset: 0.62 },
-  { opacity: 1, filter: "brightness(.45)", offset: 0.8 },
-  { opacity: 1, filter: "none" },
+  { opacity: 0, transform: "translateY(50%)", filter: "brightness(.04)" },
+  { opacity: 1, transform: "translateY(50%)", filter: "brightness(.04)", offset: 0.12 },
+  { opacity: 1, transform: "translateY(50%)", filter: "brightness(.04)", offset: 0.5, easing: "cubic-bezier(.2,.7,.3,1)" },
+  { opacity: 1, transform: "translateY(-16%)", filter: "brightness(.6)", offset: 0.68, easing: "ease-in-out" },
+  { opacity: 1, transform: "translateY(3%)", filter: "brightness(1)", offset: 0.82 },
+  { opacity: 1, transform: "none", filter: "none" },
 ];
-function beastTitleBox(d, W, H) {
-  var tb = { x: W * 0.08, y: H * 0.05, w: W * 0.84, h: H * 0.1 };
-  try {
-    var b = d && d.querySelector("b"),
-      r = Element.prototype.getBoundingClientRect.call(d);
-    if (b && r.width) {
-      var q = b.getBoundingClientRect();
-      tb = { x: ((q.left - r.left) / r.width) * W, y: ((q.top - r.top) / r.height) * H, w: (q.width / r.width) * W, h: (q.height / r.height) * H };
-    }
-  } catch (e) {}
-  return tb;
-}
 function beastDrawFx(L, W, H, dur) {
-  var tb = beastTitleBox(D0, W, H),
-    ew = 22;
-  /* tall grass along the bottom: sways, then bends away to both sides as the card comes into view */
+  var ew = 22;
+  /* tall grass along the bottom: sways, then bends away to both sides as the card leaps */
   for (var i = 0; i < 22; i++) {
     var x = (i / 21) * (W - 6),
       h = H * rnd(0.3, 0.46),
@@ -12940,32 +12938,32 @@ function beastDrawFx(L, W, H, dur) {
     g.animate(
       [
         { transform: "scaleY(0)", opacity: 0 },
-        { transform: "rotate(" + -sw + "deg)", opacity: 1, offset: 0.14 },
-        { transform: "rotate(" + sw + "deg)", opacity: 1, offset: 0.35 },
-        { transform: "rotate(" + -sw + "deg)", opacity: 1, offset: 0.55 },
-        { transform: "rotate(" + out + "deg)", opacity: 0.9, offset: 0.8 },
+        { transform: "rotate(" + -sw + "deg)", opacity: 1, offset: 0.12 },
+        { transform: "rotate(" + sw + "deg)", opacity: 1, offset: 0.3 },
+        { transform: "rotate(" + -sw + "deg)", opacity: 1, offset: 0.5 },
+        { transform: "rotate(" + out + "deg)", opacity: 0.9, offset: 0.72 },
         { transform: "rotate(" + out + "deg)", opacity: 0 },
       ],
       { duration: dur, easing: "ease-in-out", fill: "both" },
     );
   }
-  /* the eyes: glint on the left of the title, slide along it as if reading it, blink, then close */
-  var ey = dfxEl(L, "dbst", "left:" + tb.x.toFixed(0) + "px;top:" + (tb.y + tb.h / 2 - 4).toFixed(0) + "px;width:" + ew + "px;height:8px;z-index:13");
+  /* the eyes sit at the top middle of the card: glint, blink, then ride the leap and fade as the card lights up */
+  var ey = dfxEl(L, "dbst", "left:" + ((W - ew) / 2).toFixed(0) + "px;top:" + (H * 0.08).toFixed(0) + "px;width:" + ew + "px;height:8px;z-index:13");
   [0, ew - 8].forEach(function (o) {
     var e = document.createElement("i");
     e.style.cssText = "position:absolute;left:" + o + "px;top:0;width:8px;height:8px;border-radius:50%;background:#ffb21e;box-shadow:0 0 8px 2px #ffb21e";
     ey.appendChild(e);
   });
-  var span = Math.max(0, tb.w - ew);
   ey.animate(
     [
-      { transform: "translateX(0)", opacity: 0 },
-      { transform: "translateX(0)", opacity: 1, offset: 0.16 },
-      { transform: "translateX(0)", opacity: 0.05, offset: 0.2 },
-      { transform: "translateX(0)", opacity: 1, offset: 0.24 },
-      { transform: "translateX(" + span.toFixed(0) + "px)", opacity: 1, offset: 0.58 },
-      { transform: "translateX(" + span.toFixed(0) + "px)", opacity: 0.05, offset: 0.62 },
-      { transform: "translateX(" + span.toFixed(0) + "px)", opacity: 0 },
+      { transform: "translateY(" + (H * 0.5).toFixed(0) + "px)", opacity: 0 },
+      { transform: "translateY(" + (H * 0.5).toFixed(0) + "px)", opacity: 1, offset: 0.16 },
+      { transform: "translateY(" + (H * 0.5).toFixed(0) + "px)", opacity: 0.05, offset: 0.2 },
+      { transform: "translateY(" + (H * 0.5).toFixed(0) + "px)", opacity: 1, offset: 0.24 },
+      { transform: "translateY(" + (H * 0.5).toFixed(0) + "px)", opacity: 1, offset: 0.5, easing: "cubic-bezier(.2,.7,.3,1)" },
+      { transform: "translateY(" + (-H * 0.16).toFixed(0) + "px)", opacity: 1, offset: 0.68, easing: "ease-in-out" },
+      { transform: "translateY(" + (H * 0.03).toFixed(0) + "px)", opacity: 0.6, offset: 0.82 },
+      { transform: "translateY(0)", opacity: 0 },
     ],
     { duration: dur, easing: "linear", fill: "both" },
   );
@@ -13440,21 +13438,27 @@ function sndDeckPlay(dk, kind, at) {
     growl(B, 800, sndSz(t, 500, 700, 900), 0.12);
     splat(B, 1100, 0.07);
   });
-  /* the lock-in sound when Beast is picked in the lobby: a drum and a rattle */
+  /* the lock-in sound when Beast is picked in the lobby: two tribal drum hits, then a roar */
   SNDLOCK.beast = function () {
     sndLk(function () {
-      sndTone({ at: 0, dur: 190, type: "sine", f0: 150, f1: 62, gain: 0.12, atk: 0.003 });
-      for (var i = 0; i < 5; i++) sndNoise({ at: 120 + i * 40, dur: 28, type: "bandpass", f0: 5200 + (i % 3) * 700, f1: 4200, q: 5, gain: 0.04, atk: 0.001 });
+      sndTone({ at: 0, dur: 230, type: "sine", f0: 150, f1: 60, gain: 0.11, atk: 0.003, wet: 0.15 });
+      sndNoise({ at: 0, dur: 40, type: "bandpass", f0: 900, f1: 500, q: 1.2, gain: 0.05, atk: 0.001 });
+      sndTone({ at: 230, dur: 300, type: "sine", f0: 130, f1: 48, gain: 0.15, atk: 0.003, wet: 0.2 });
+      sndNoise({ at: 230, dur: 50, type: "bandpass", f0: 800, f1: 450, q: 1.2, gain: 0.07, atk: 0.001 });
+      sndTone({ at: 560, dur: 900, type: "sawtooth", f0: 88, f1: 150, gain: 0.1, atk: 0.12, wet: 0.3, grit: 3 });
+      sndTone({ at: 620, dur: 800, type: "sawtooth", f0: 132, f1: 96, gain: 0.05, atk: 0.1, wet: 0.3, grit: 3 });
+      sndNoise({ at: 560, dur: 900, type: "lowpass", f0: 1200, f1: 260, q: 0.8, gain: 0.08, atk: 0.14, wet: 0.2 });
     });
   };
-  /* draw: dry grass, two eye glints on the title, a soft growl, the grass parting */
+  /* draw: dry grass, two eye glints, a soft growl, then the pounce as the card leaps out of the grass */
   SNDDECK.beast = {
     draw: function (B, D) {
       sndNoise({ at: B, dur: D * 0.55, type: "bandpass", f0: 2400, f1: 1500, q: 1, gain: 0.05, atk: 0.3, wet: 0.15 });
       sndTone({ at: B + D * 0.16, dur: 90, type: "sine", f0: 2600, f1: 3100, gain: 0.04, atk: 0.002, wet: 0.2 });
       sndTone({ at: B + D * 0.24, dur: 90, type: "sine", f0: 2600, f1: 3100, gain: 0.04, atk: 0.002, wet: 0.2 });
       sndTone({ at: B + D * 0.3, dur: 700, type: "sawtooth", f0: 76, f1: 54, gain: 0.05, atk: 0.2, wet: 0.25, grit: 2 });
-      sndNoise({ at: B + D * 0.66, dur: 600, type: "bandpass", f0: 900, f1: 2800, q: 0.8, gain: 0.06, atk: 0.2 });
+      sndNoise({ at: B + D * 0.5, dur: 420, type: "bandpass", f0: 500, f1: 3000, q: 0.8, gain: 0.07, atk: 0.12 });
+      sndTone({ at: B + D * 0.8, dur: 120, type: "sine", f0: 140, f1: 70, gain: 0.06, atk: 0.003 });
     },
     /* discard: three rakes together, a wet splat, a few drips */
     disc: function (B, D) {
@@ -17116,6 +17120,9 @@ function glitchMap(){var st=CURSTAGE;if(!st)return;var sv=st.querySelector("svg"
  var FT=[["omen","You pick a card from the top 5."],["reroll","Your hand is discarded and redrawn."],["scry","They reveal their Event cards."],["favoured","Missed attacks are rerolled."],["unlucky","The enemy group rerolls its hits."],["dimension-hop","Both sides reroll a round."],["reversal-of-fortune","Hidden units are revealed to you."],["future-sight","You choose from the top 3 each draw."],["fated-ground","The space cannot be captured."],["recall","The group goes back to your capital."],["rewind","Your moves are undone."],["expedite-profit","Gold arrives early."],["rewrite","The next roll lands high or low."],["unravel","The group returns to where it started."],["counterspell","The Event card is cancelled."]];
  var BS=[["call-of-the-wild","Allied guardians appear on your space."],["lair-sense","Dungeons you can reach are shown."],["scent-trail","One group gets +1 move this turn."],["tame-the-brood","A dungeon guardian joins you."],["trapper-s-cache","You pick a Trap card."],["tribal-drums","Your units are rallied."],["trophy-pelts","Gold for every dungeon beaten."],["beastbreaker","A dungeon is attacked."],["bloodscent","The enemy group is marked."],["hidden-nest","A nest stays hidden for you."],["monster-hunter-s-creed","Your units are marked for the hunt."],["pack-instinct","Lasting: the pack follows your hits."],["prowl","Your units slip towards the dungeons."],["unleash-the-pack","Every dungeon is opened at once."]];
  BS.forEach(function(a){F2("beast-"+a[0],a[0]==="unleash-the-pack"?4800:3600,a[1])});
+ FULL["beast-unleash-the-pack"].note="The same picture plays on every dungeon whose guardians leave (3 shown here).";
+ FULL["beast-unleash-the-pack"].run=function(S){[1,2].forEach(function(q){var g=el("g",{},S.m);FXKIT["beast-unleash-the-pack"](g,cells[q].p[0],cells[q].p[1],function(e,kf,o){o.fill="both";o.delay=(o.delay||0)+q*150;if(e.animate)e.animate(kf,o)},{x:{}},q)})};
+ FULL["beast-bloodscent"].note="A red scent ribbon runs from the enemy group to each space with one of your allied guardians (3 shown here).";
  FT.forEach(function(a){F2("fate-"+a[0],a[0]==="rewind"?4400:3400,a[1]+" (token glitches on the map are only seen in the game.)")});
 })();
 function cellSilence(cell){}
@@ -17127,7 +17134,7 @@ function play(cell){
   var an=function(e,kf,o){o.fill="both";o.delay=(o.delay||0);if(e.animate)e.animate(kf,o)};
   var S={m:m,t:t,an:an,at:function(ms,fn){cell._tm.push(setTimeout(fn,ms))}};
   cellSilence(cell);
-  var fx={at:[0,1,2],cid:c.id,k:1};
+  var fx={at:[0,1,2],cid:c.id,k:1,x:{gd:[1,2,3]}};
   FXT={t:t};
   try{
     if(cell._stage===4)fxAwaken(g,an);else if(cell._stage)fxAscStage(g,x,y,cell._stage,an);else if(c.id==="spark-blaze-of-glory")fxIgnite(g,x,y,an,0);else if(/^blood-/.test(c.id)){bloodPenta(g,x,y+14,38,0,3400,1);cell._tm.push(setTimeout(function(){CURL=g;fxRing(g,x,y,6,46,an,0,"#9b111e",3,900);bloodPic(g,x,y,c.id,an);fxbExtras(g,[x,y],t)},BPDL))}else if(/^greed-/.test(c.id)){CURL=g;fxRing(g,x,y,6,46,an,0,"#f1c40f",3,900);fxCoins(g,x,y,6,an,0);fxgExtras(g,[x,y],t);fxgPic(g,[x,y],c.id,t);greedPic(fx)}else if(/^undead-/.test(c.id)){CURL=g;fxRing(g,x,y,6,46,an,0,"#7dcea0",3,900);fxWisps(g,x,y,5,an,0,14,26,["#7dcea0","#8e44ad","#5b8a3a"]);fxuExtras(g,[x,y],t);fxuPic(g,[x,y],c.id,t);plaguePic(fx)}else if(/^fate-/.test(c.id)){CURL=g;mfsSpecial({cid:c.id,k:1,at:[1],q:{bbat:1},x:{}})}else if(/^illusion-/.test(c.id)){CURL=g;illusionSpecial({cid:c.id,k:1,at:[1,2],q:{},x:{sp:[1,2],q:1}})}else if(/^(stars|forge)-/.test(c.id)){CURL=g;var spf=c.id.indexOf('stars-')===0?starSpecial:forgeSpecial;spf({cid:c.id,k:1,at:[1,2],q:{s_hit:1,s_grp:1,s_to:2,s_bh:1,s_wz:0,s_lt:2,s_w1:1,s_w2:2,s_c1:0,s_c2:1,s_c3:2,pl:1,fo_grp:1,fo_dun:1,vic:null},x:{h:t===3?4:t===2?2:1,spl:[2],fr:1,to:2,kw:'flying',n:3,ic:'⚒️'}})}else if(typeof STP!=='undefined'&&STP[c.id]){CURL=g;STP[c.id](g,{cid:c.id,k:1,at:[0,1,2],q:{st_own:0,st_cas:0,st_grp:0,sl_wt:0,sl_dom:0,sl_sea:'x',vic:null},x:{at:[0,1,2],src:[1,2],paths:[[0,1,2]]}},t,'#e67e22')}else{CURL=svg;FXKIT[c.id](g,x,y,an,fx,0);fxTierExtras(g,x,y,an,t,c.id,fx,0)}

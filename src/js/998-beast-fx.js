@@ -130,9 +130,9 @@ var FXBEAST = {
       an(w, [{ opacity: 0, transform: "translate(0,6px)" }, { opacity: 0.8, transform: "translate(0,0)", offset: 0.35 }, { opacity: 0, transform: "translate(0,-10px)" }], { duration: 1500, delay: 300 + i * 160 });
     }
   },
-  "beast-unleash-the-pack": function (g, x, y, an) {
+  "beast-unleash-the-pack": function (g, x, y, an, fx, si) {
     var t = bsT();
-    bsDim(g, an, 2600);
+    if (!si) bsDim(g, an, 2600);
     var l = mfx(g, "rect", { x: x - 12, y: y - 14, width: 12, height: 26, fill: "#6e6a60", stroke: "#3a372f", "stroke-width": 2, opacity: 0 }),
       r = mfx(g, "rect", { x: x, y: y - 14, width: 12, height: 26, fill: "#6e6a60", stroke: "#3a372f", "stroke-width": 2, opacity: 0 });
     an(l, [{ opacity: 1, transform: "translateX(0)" }, { opacity: 1, transform: "translateX(0)", offset: 0.3 }, { opacity: 1, transform: "translateX(-12px)", offset: 0.5 }, { opacity: 0, transform: "translateX(-12px)" }], { duration: 2200 });
@@ -185,10 +185,20 @@ var FXBEAST = {
       an(st, [{ opacity: 0, transform: "rotate(-20deg)" }, { opacity: 1, transform: "rotate(10deg)", offset: 0.2 }, { opacity: 1, transform: "rotate(-10deg)", offset: 0.35 }, { opacity: 1, transform: "rotate(10deg)", offset: 0.5 }, { opacity: 0 }], { duration: 1200, delay: i * 120 });
     }
   },
-  "beast-bloodscent": function (g, x, y, an) {
+  "beast-bloodscent": function (g, x, y, an, fx) {
     var t = bsT(),
-      r = mfx(g, "path", { d: "M" + (x - 46) + " " + (y + 18) + " q22 -30 44 -10 t48 -6", fill: "none", stroke: BSBLD, "stroke-width": 3, "stroke-linecap": "round", opacity: 0, pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1 });
-    an(r, [{ opacity: 0.9, strokeDashoffset: 1 }, { opacity: 0.9, strokeDashoffset: 0, offset: 0.5 }, { opacity: 0.9, offset: 0.8 }, { opacity: 0 }], { duration: 1800, easing: "ease-out" });
+      gd = ((fx && fx.x && fx.x.gd) || []).filter(function (n) {
+        return cells[n];
+      });
+    /* a red scent ribbon from the target group to every space with one of your allied guardians */
+    gd.forEach(function (n, i) {
+      var x1 = cells[n].p[0],
+        y1 = cells[n].p[1],
+        mx = (x + x1) / 2 + (y1 - y) * 0.18,
+        my = (y + y1) / 2 - (x1 - x) * 0.18,
+        r = mfx(g, "path", { d: "M" + x1 + " " + y1 + " Q" + mx.toFixed(1) + " " + my.toFixed(1) + " " + x + " " + y, fill: "none", stroke: BSBLD, "stroke-width": 3, "stroke-linecap": "round", opacity: 0, pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1 });
+      an(r, [{ opacity: 0.9, strokeDashoffset: 1 }, { opacity: 0.9, strokeDashoffset: 0, offset: 0.45 }, { opacity: 0.9, offset: 0.8 }, { opacity: 0 }], { duration: 1800, delay: i * 140, easing: "ease-out" });
+    });
     bsEyes(g, x + 4, y - 4, 1, an, 900);
     bsBlood(g, x, y, 6, 24, an, 1100);
     bsLayers(g, x, y, an, t, 900);
