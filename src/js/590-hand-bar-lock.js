@@ -138,7 +138,7 @@ var HDRAW = {},
       var key = d && d.dataset && d.dataset.key;
       if (key) {
         HDRAW[key + "|" + (d.getAttribute("data-card") || "")] =
-          performance.now() + (+dl || 0) + (DRAWDUR[dk] || 900) + 500;
+          performance.now() + Math.max(0, (+dl || 0) - (+el2 || 0)) + (DRAWDUR[dk] || 900) + 2000;
         if (!d.classList.contains("hdraw")) {
           var tr0 = d.style.transition;
           d.style.transition = "none";
@@ -171,6 +171,13 @@ function hdrawApply() {
   var H = document.getElementById("handbar");
   if (!H) return;
   var now = performance.now();
+  /* the hand stays open while a drawn card shows its animation (request FO) */
+  H.classList.toggle(
+    "hdo",
+    Object.keys(HDRAW).some(function (k) {
+      return HDRAW[k] > now;
+    })
+  );
   Array.prototype.forEach.call(H.querySelectorAll(".hcard[data-key]"), function (d) {
     var k = d.dataset.key + "|" + (d.getAttribute("data-card") || "");
     var on = !!(HDRAW[k] && HDRAW[k] > now);

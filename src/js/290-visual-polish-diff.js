@@ -518,7 +518,7 @@ function polRender() {
     var k = acting + "|" + nm + "#" + cnt[nm];
     now[k] = 1;
     if (seen && !seen[k] && on) {
-      POL.fly[k] = { t0: tnow, dl: nNew * 280 };
+      POL.fly[k] = { t0: tnow, dl: (hcOn() ? 500 : 0) + nNew * 280 };
       nNew++;
     }
     var fl = POL.fly[k];

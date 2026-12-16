@@ -55,7 +55,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `560-map-art.js` | 533 | map art: terrain detail, coast rings, waves, paper texture, compass, frame | renderLobby, render |
 | `570-capital-art-v2.js` | 3153 | capital city art v2 (shared with the evolution preview page) | drawTokens, render, commit |
 | `580-pings.js` | 105 | pings: double-click the map to drop a marker everyone sees |  |
-| `590-hand-bar-lock.js` | 206 | hand bar: lock to the tallest card in your deck | renderHandBar, drawCardAnim, hbSmooth |
+| `590-hand-bar-lock.js` | 213 | hand bar: lock to the tallest card in your deck | renderHandBar, drawCardAnim, hbSmooth |
 | `600-dungeon-cooldown.js` | 109 | dungeon cooldown + guardian counts | snapshot, render |
 | `610-batch-select.js` | 113 | 1x / 10x / 100x batch selection | renderBuy, applyIntent |
 | `620-lockin-spent-move.js` | 48 | lock-in + spent movement indicators | drawTokens |
@@ -129,7 +129,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `938-salt-fx.js` | 246 | Salt effects: bigger map effects for the six new cards, Herald evolution effects and the Faceless One's eye | drawTrapIcons |
 | `939-salt-theme.js` | 108 | Salt theme pass: the older Salt cards get the eyes-and-tentacles look (later FXKIT entries replace the 929 ones) |  |
 | `940-statuses.js` | 286 | statuses: negative and positive keywords derived from the flags units already carry | unitBadges, unitFxList, statusRow, badgeEls, canStep, movers, rollSet, reinfOptions |
-| `941-choice-bar.js` | 170 | Choice bar: a played card can ask its player to pick one of a few tiles (Trawl, Scavenge) | applyIntent, snapshot, pickBar |
+| `941-choice-bar.js` | 177 | Choice bar: a played card can ask its player to pick one of a few tiles (Trawl, Scavenge) | applyIntent, snapshot, pickBar |
 | `942-fx-tier.js` | 211 | Effect tiers: how big a card's map effect is (Small / Medium / Big) | mapFx, mfsTrap, drawTrapIcons |
 | `943-ui-motion.js` | 28 | Small interface motion: the step tag in the phase bar, token entrances (request BO) | render |
 | `944-spark-polish.js` | 207 | Spark effects, reworked per size (request BP): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |

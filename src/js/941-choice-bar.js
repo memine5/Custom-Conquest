@@ -146,15 +146,22 @@ CHCRUN.scavenge = function (k, o) {
 })();
 /* pick pop-ups rise from the bottom of the screen over the hand; a scroll bar only appears when the tiles do not fit */
 /* with the collapsing hand (request FN) pop-ups sit above the collapsed strip, whatever size the hand has right now */
-function pbStrip(rr) {
+/* true where the hand collapses to a strip (mouse devices, wide windows, not in the arena) */
+function hcOn() {
   try {
-    if (!matchMedia("(hover: hover) and (min-width: 821px)").matches || document.body.classList.contains("inarena")) return rr;
-    var h = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hbc")) || 0;
-    if (!h) return rr;
-    return { left: rr.left, width: rr.width, top: Math.max(rr.top, rr.bottom - h), bottom: rr.bottom };
+    return (
+      matchMedia("(hover: hover) and (min-width: 821px)").matches &&
+      !document.body.classList.contains("inarena") &&
+      !!parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hbc"))
+    );
   } catch (e) {
-    return rr;
+    return false;
   }
+}
+function pbStrip(rr) {
+  if (!hcOn()) return rr;
+  var h = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hbc")) || 0;
+  return { left: rr.left, width: rr.width, top: Math.max(rr.top, rr.bottom - h), bottom: rr.bottom };
 }
 function pbPlace(bar, rr) {
   if (!bar || bar.classList.contains("archmini")) return;
