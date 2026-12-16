@@ -5,7 +5,7 @@
 var CHPOOL = 20,
   CHRES = 5,
   CHMAX = { hp: 10, dice: 5, mv: 4 },
-  CHBAD = { "one per game": 1, durable: 1, transportation: 1, seaborne: 1, "manned guns": 1, capturable: 1, "place pieces": 1 };
+  CHBAD = { "one per game": 1, durable: 1, transportation: 1, seaborne: 1, "manned guns": 1, capturable: 1, "place pieces": 1, unstable: 1 };
 function chKws() {
   var seen = {},
     out = [];
@@ -48,6 +48,7 @@ function chBaseHp(u, d) {
 /* the move a unit has before cards and statuses: a built Chimera has its own, everyone else the roster move */
 function chMove(u) {
   if (u && u.def === "chimera" && u.cb) return u.cb.mv;
+  if (u && u.def === "abomination" && u.ab) return u.ab.mv;
   var d = u && def(u.def);
   return d ? d.move : 0;
 }

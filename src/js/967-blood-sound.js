@@ -128,29 +128,15 @@
     beat(B, 500, 0.1);
     base(t, B, 600);
   });
-  def("blood-arcane-awakening", function (t, n, B) {
-    chant(B, 0, 1500, 0.06);
-    sndPlay("ping", B + 800, function () {
-      sndTone({ at: B + 800, dur: 600, type: "sine", f0: 1175, f1: 1170, gain: 0.05, atk: 0.003, wet: 0.4 });
-    });
-    base(t, B, 400);
-  });
-  def("blood-martial-training", function (t, n, B) {
-    slam(B, 0, 0.08);
-    scrape(B, 100, 350, 0.05);
-    cry(B, 300, 800, 0.04);
+  def("blood-create-abomination", function (t, n, B) {
+    squelch(B, 0, 0.09, 500);
+    growl(B, 400, 1100, 0.08);
+    slam(B, 1300, 0.09);
     base(t, B, 400);
   });
   def("blood-monstrous-transmutation", function (t, n, B) {
     growl(B, 0, 1100, 0.08);
     slam(B, 700, 0.09);
-    base(t, B, 400);
-  });
-  def("blood-vaporous-transmutation", function (t, n, B) {
-    sndPlay("vap", B, function () {
-      sndNoise({ at: B, dur: 1100, type: "bandpass", f0: 600, f1: 2200, q: 1, gain: 0.06, atk: 0.4, wet: 0.35 });
-    });
-    squelch(B, 800, 0.06, 500);
     base(t, B, 400);
   });
   def("blood-draconic-transmutation", function (t, n, B) {

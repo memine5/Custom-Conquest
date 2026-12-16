@@ -1090,7 +1090,7 @@ function btFreeze() {
     cap2: "A gust of wind sweeps through: your units gain Blink this turn.",
   };
 
-  P["fate-future-sight"].cap2 = "From now on every Event card you draw is chosen: look at the top 3 of your deck, keep 1 and shuffle the rest back.";
+  P["fate-future-sight"].cap2 = "From now on every Event card you draw is chosen: look at the top 3 of your deck, keep 1 and shuffle the rest back. You also see every other player’s move plans.";
   var bt = P["momentum-bullet-time"];
   if (bt) {
     var r0 = bt.run;

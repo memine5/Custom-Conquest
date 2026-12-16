@@ -14,7 +14,7 @@ var bfx = (function () {
     TS = 0.7,
     FN = {},
     HIT = {},
-    MELEE = { foot: 1, fighter: 1, monster: 1, raider: 1, general: 1, chimera: 1 },
+    MELEE = { foot: 1, fighter: 1, monster: 1, raider: 1, general: 1, chimera: 1, abomination: 1 },
     SCH = { nec: 0, div: 1, evo: 2, abj: 3, enc: 4 };
   function cl(x) {
     return x < 0 ? 0 : x > 1 ? 1 : x;
@@ -137,6 +137,9 @@ reg('juggernaut',1.3,function(c,t){
 reg('chimera',1.0,function(c,t){
  var sp=seg(t,.6,1.0);icon(c,'👹',AX,Y,48,lunge(t,.6,1.3,80),0,false);
  slash(c,t,1.0,TX-6,Y-8,'#ffd25a',-.7,80,.4);slash(c,t,1.1,TX-2,Y+4,'#fff',.6,80,.4);burst(c,t,1.05,TX,Y,['#c9a24a','#fff3b0'],12,36,.5,3)});
+reg('abomination',1.0,function(c,t){
+ var sp=seg(t,.6,1.0);icon(c,'🧟',AX,Y,48,lunge(t,.6,1.3,80),0,false);
+ slash(c,t,1.0,TX-6,Y-8,'#7bd36a',-.7,80,.4);slash(c,t,1.1,TX-2,Y+4,'#fff',.6,80,.4);burst(c,t,1.05,TX,Y,['#7bd36a','#d6ffb0'],12,36,.5,3)});
 reg('raider',.9,function(c,t){
  var sp=seg(t,.7,1.1);icon(c,'🗡️',AX,Y,44,lunge(t,.7,1.35,80),0,false);
  if(sp>0&&sp<1){c.save();c.translate(AX+lunge(t,.7,1.35,80),Y);c.rotate(sp*12.5);c.strokeStyle='rgba(255,215,90,.7)';c.lineWidth=4;c.beginPath();c.arc(0,0,34,0,2.4);c.stroke();c.restore()}

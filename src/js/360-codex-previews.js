@@ -36,10 +36,8 @@ var PREVS = {
     },
     cap2: "Foot soldiers dissolve, and new units are drawn up out of the blood.",
   },
-  "blood-arcane-awakening": { tf: "🧙" },
-  "blood-martial-training": { tf: "🐴" },
+  "blood-create-abomination": { tf: "🧟" },
   "blood-monstrous-transmutation": { tf: "👹" },
-  "blood-vaporous-transmutation": { tf: "🌪️" },
   "blood-draconic-transmutation": { tf: "🐉" },
   "fate-unravel": {
     cells: { A: PV_RED, B: PV_BLUE, C: PV_BLUE },
@@ -336,10 +334,8 @@ var PREVS = {
 };
 (function () {
   [
-    "blood-arcane-awakening",
-    "blood-martial-training",
+    "blood-create-abomination",
     "blood-monstrous-transmutation",
-    "blood-vaporous-transmutation",
     "blood-draconic-transmutation",
   ].forEach(function (id) {
     var tf = PREVS[id].tf;

@@ -395,20 +395,6 @@ var FX = {
     log(F[k].name + " plays Fresh Meat: a free Foot Soldier at each castle at the start of every Draw phase.");
     return "";
   },
-  "blood-arcane-awakening": function (k, p) {
-    var e = needFoot(k, p, 1);
-    if (e) return e;
-    transform(getFoot(k, +p.at, 1)[0], "wizard", 0);
-    log(F[k].name + " awakens a foot soldier into a Wizard.");
-    return "";
-  },
-  "blood-martial-training": function (k, p) {
-    var e = needFoot(k, p, 1);
-    if (e) return e;
-    transform(getFoot(k, +p.at, 1)[0], "fighter", 0);
-    log(F[k].name + " trains a foot soldier into a Fighter.");
-    return "";
-  },
   "blood-monstrous-transmutation": function (k, p) {
     var e = needFoot(k, p, 1);
     if (e) return e;
@@ -416,13 +402,8 @@ var FX = {
     log(F[k].name + " turns a foot soldier into a Monster for 2 turns.");
     return "";
   },
-  "blood-vaporous-transmutation": function (k, p) {
-    var e = needFoot(k, p, 1);
-    if (e) return e;
-    if (cells[+p.at].sea) return "Pick a land space.";
-    transform(getFoot(k, +p.at, 1)[0], "storm", 2);
-    log(F[k].name + " turns a foot soldier into a Storm Elemental for 2 turns.");
-    return "";
+  "blood-create-abomination": function (k, p) {
+    return doFuse(k, +p.at, p.fuse);
   },
   "blood-draconic-transmutation": function (k, p) {
     var e = needFoot(k, p, 1);
@@ -442,9 +423,7 @@ var FXSPEC = {
   "blood-transmutation": ["at", "mix"],
   "blood-blood-money": ["uid"],
   "blood-fresh-meat": [],
-  "blood-arcane-awakening": ["at"],
-  "blood-martial-training": ["at"],
   "blood-monstrous-transmutation": ["at"],
-  "blood-vaporous-transmutation": ["at"],
   "blood-draconic-transmutation": ["at"],
+  "blood-create-abomination": ["at", "fuse"],
 };

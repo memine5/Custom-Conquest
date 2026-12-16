@@ -2231,7 +2231,11 @@ function rollSet(b, us) {
       }
       out.push({ u: u, r: r, v: v, hit: v >= RULES.hit, o: u.owner, rwf: wr ? 1 : 0, fc: faces });
     }
-    for (i = 0; i < n; i++) push(f);
+    if (u.def === "abomination" && u.ab && !b.ss)
+      u.ab.dice.forEach(function (x) {
+        push(madTier(b, u, x));
+      });
+    else for (i = 0; i < n; i++) push(f);
     if (kw(u, "grit")) {
       var ne = inB(b).filter(function (x) {
         return x.owner !== u.owner;

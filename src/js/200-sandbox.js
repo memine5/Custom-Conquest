@@ -126,7 +126,7 @@ function doSandbox(k, it) {
         return;
       }
       var d = def(u.def);
-      if (d) u.hp = (u.fhp ? foBaseHp(u) : chBaseHp(u, d)) + (u.tb || 0);
+      if (d && !kw(u, "unstable")) u.hp = (u.fhp ? foBaseHp(u) : chBaseHp(u, d)) + (u.tb || 0);
     });
     log("Every unit is healed (sandbox).");
     return "";
@@ -3733,10 +3733,8 @@ var BDEFS = [
       ],
       [1, "Income", "Blood Money", "Sacrifice a unit to gain 2x its cost in gold"],
       [2, "Any", "Fresh Meat", "Lasting. At the start of each Draw phase, gain a free Foot Soldier at each castle you own"],
-      [1, "Any", "Arcane Awakening", "Transform a foot soldier into a Wizard"],
-      [1, "Any", "Martial Training", "Transform a foot soldier into a Fighter"],
+      [3, "Recruit", "Create Abomination", "Fuse up to 10 units on a space into 1 Abomination. It has the highest move, the combined HP and dice and all the keywords of the fused units. It cannot regain HP."],
       [1, "Any", "Monstrous Transmutation", "Transform a foot soldier into a Monster for two rounds"],
-      [1, "Any", "Vaporous Transmutation", "Transform a foot soldier into a Storm Elemental for two rounds"],
       [1, "Any", "Draconic Transmutation", "Transform a foot soldier into a Dragon until the end of the round"],
     ],
     greed: [

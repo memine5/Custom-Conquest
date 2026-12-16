@@ -461,7 +461,7 @@ try {
 function ilRandDef(u) {
   var sea = isSeaU(u),
     L = roster().filter(function (d) {
-      return !d.elite && !isAscForm(d) && d.lvl !== 4 && d.id !== "fort" && d.id !== "guardian" && hasKw(d, "seaborne") === sea;
+      return !d.elite && !isAscForm(d) && !isFusedForm(d) && d.lvl !== 4 && d.id !== "fort" && d.id !== "guardian" && hasKw(d, "seaborne") === sea;
     });
   if (!L.length) return null;
   var h = Math.abs((u.id * 2654435761 + (G.turn || 1) * 97) | 0);

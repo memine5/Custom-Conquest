@@ -589,10 +589,13 @@ function fxOptsBase(k, kind, id, P) {
   var o = [],
     seen = {};
   if (fxOpts2(k, kind, id, P || {}, o)) return o;
-  if (kind === "at" || kind === "bat") {
+  if (kind === "at" && id === "blood-create-abomination") {
+    abSpaces(k).forEach(function (a) {
+      o.push([a, cells[a].name + " (" + abGroup(k, a).length + " units)"]);
+    });
+  } else if (kind === "at" || kind === "bat") {
     G.units.forEach(function (u) {
       if (u.dead || u.cd || u.owner !== k || u.def !== "foot" || seen[u.at]) return;
-      if (id === "blood-vaporous-transmutation" && cells[u.at].sea) return;
       if (kind === "bat" && !battleAt(u.at)) return;
       seen[u.at] = 1;
       o.push([u.at, cells[u.at].name + " (" + footAt(k, u.at).length + " foot)"]);
@@ -609,7 +612,7 @@ function fxOptsBase(k, kind, id, P) {
     });
   } else if (kind === "type") {
     roster().forEach(function (d) {
-      if (d.elite || d.id === "castle" || d.id === "fort" || hasKw(d, "seaborne")) return;
+      if (d.elite || d.id === "castle" || d.id === "fort" || hasKw(d, "seaborne") || isFusedForm(d)) return;
       o.push([d.id, d.name + " (cost " + d.cost + ")"]);
     });
   }
@@ -733,6 +736,7 @@ function renderFx0() {
     uid: "Unit",
     type: "Create",
     mix: "Create",
+    fuse: "Units to fuse",
     n: "How many",
     pl: "Player",
     mya: "Your empty space",
@@ -955,6 +959,67 @@ function renderFx0() {
       box.appendChild(lab);
       return;
     }
+    if (kind === "fuse") {
+      var fat = fxSt.p.at,
+        fw = mk("div");
+      if (fat === undefined || fat === "") {
+        fw.appendChild(mk("span", "Pick the space first.", "hint"));
+      } else {
+        var fg = abGroup(k, +fat),
+          fc = {},
+          fn = [];
+        fg.forEach(function (u) {
+          if (!fc[u.def]) {
+            fc[u.def] = 0;
+            fn.push(u.def);
+          }
+          fc[u.def]++;
+        });
+        if (!fxSt.p.fuse || fxSt.p.fuseAt !== fat) {
+          fxSt.p.fuse = {};
+          /* up to 10 units are picked for you, with more you choose which ones */
+          if (fg.length <= ABMAX)
+            fn.forEach(function (id) {
+              fxSt.p.fuse[id] = fc[id];
+            });
+          fxSt.p.fuseAt = fat;
+        }
+        var fs = mk("div", null, "hint");
+        var fupd = function () {
+          var t = 0;
+          fn.forEach(function (id) {
+            t += +fxSt.p.fuse[id] || 0;
+          });
+          fs.textContent = t + " / " + ABMAX + " units" + (t < 2 ? " (pick at least 2)" : t > ABMAX ? " (too many)" : "");
+        };
+        fn.forEach(function (id) {
+          var rw = mk("div");
+          rw.style.cssText = "display:flex;align-items:center;gap:8px;margin:3px 0";
+          var nm = mk("span", def(id).name);
+          nm.style.flex = "1";
+          var ni = document.createElement("input");
+          ni.type = "number";
+          ni.min = 0;
+          ni.max = fc[id];
+          ni.style.width = "64px";
+          ni.value = fxSt.p.fuse[id] || 0;
+          ni.setAttribute("aria-label", "How many " + def(id).name + " to fuse");
+          ni.addEventListener("input", function () {
+            fxSt.p.fuse[id] = Math.max(0, Math.min(fc[id], Math.floor(+ni.value || 0)));
+            fupd();
+          });
+          rw.appendChild(nm);
+          rw.appendChild(mk("span", "of " + fc[id]));
+          rw.appendChild(ni);
+          fw.appendChild(rw);
+        });
+        fupd();
+        fw.appendChild(fs);
+      }
+      lab.appendChild(fw);
+      box.appendChild(lab);
+      return;
+    }
     if (kind === "mix") {
       if (!fxSt.p.mix) fxSt.p.mix = {};
       var mw = mk("div"),
@@ -972,7 +1037,7 @@ function renderFx0() {
           "Total cost " + tc + " \u00b7 foot soldiers on the space: " + av + (tc > av ? " (not enough)" : "");
       }
       roster().forEach(function (d) {
-        if (d.elite || d.id === "castle" || d.id === "fort" || hasKw(d, "seaborne")) return;
+        if (d.elite || d.id === "castle" || d.id === "fort" || hasKw(d, "seaborne") || isFusedForm(d)) return;
         var rw = mk("div");
         rw.style.cssText = "display:flex;align-items:center;gap:8px;margin:3px 0";
         var nm = mk("span", d.name + " (cost " + d.cost + ")");
@@ -1070,7 +1135,7 @@ function renderFx0() {
     }
     var unch = spec.filter(function (q) {
       return (
-        SPACEK.indexOf(q) < 0 && !isUK(q) && ["n", "mix", "smix", "bmu", "tkn"].indexOf(q) < 0 && fxSt.p[q] === "" && fxOpts(k, q, fxSt.id, fxSt.p).length > 1
+        SPACEK.indexOf(q) < 0 && !isUK(q) && ["n", "mix", "smix", "fuse", "bmu", "tkn"].indexOf(q) < 0 && fxSt.p[q] === "" && fxOpts(k, q, fxSt.id, fxSt.p).length > 1
       );
     })[0];
     if (unch) {

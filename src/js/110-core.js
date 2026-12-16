@@ -3258,7 +3258,7 @@ function conquest() {
     var d = def(u.def);
     /* a boss keeps its HP: it grows and heals in bossNewTurn */
     if (typeof isBoss === "function" && isBoss(u)) return;
-    if (d && !hasSt(u,"Blighted"))
+    if (d && !hasSt(u,"Blighted") && !kw(u, "unstable"))
       u.hp = hasSt(u,"Frail")
         ? 1
         : (u.fhp ? foBaseHp(u) : chBaseHp(u, d)) + (u.tb || 0) + (u.xb && u.xbT === G.turn ? u.xb : 0);
@@ -4245,7 +4245,7 @@ function _renderUnits() {
       });
     if (d && !u.dice) {
       t.tabIndex = 0;
-      tipOn(t, uTipDef(u, typeof bossTipDef === "function" ? bossTipDef(u, typeof chTipDef === "function" ? chTipDef(u, typeof ascTipDef === "function" ? ascTipDef(u, d) : d) : d) : d));
+      tipOn(t, uTipDef(u, typeof bossTipDef === "function" ? bossTipDef(u, typeof chTipDef === "function" ? chTipDef(u, typeof abTipDef === "function" ? abTipDef(u, typeof ascTipDef === "function" ? ascTipDef(u, d) : d) : d) : d) : d));
     }
     row.appendChild(t);
     if (!u.dice && typeof statusRow === "function") {

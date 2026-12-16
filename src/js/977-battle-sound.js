@@ -6,7 +6,7 @@ var SNDBTFAM = {
   foot: "blade", fighter: "blade", raider: "blade", general: "blade",
   wizard: "magic", archmage: "magic", abherald: "magic", abvessel: "magic", abmanif: "magic", faceless: "magic",
   siege: "siege", juggernaut: "siege", castle: "siege", fort: "siege", citadel: "siege",
-  monster: "beast", chimera: "beast", hydra: "beast",
+  monster: "beast", chimera: "beast", abomination: "beast", hydra: "beast",
   dragon: "dragon",
   storm: "storm", maelstrom: "storm",
   warship: "ship",
