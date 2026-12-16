@@ -277,4 +277,12 @@ Object.keys(FXARCANA).forEach(function (cid) {
   FXKIT[cid] = FXARCANA[cid];
   FXNOSC[cid] = 1;
 });
+/* Disintegrate and Meteor Shower scale by the hits rolled (1, 2-3, 4) */
+(function () {
+  var fp1 = fxPlays;
+  fxPlays = function (cid) {
+    if (cid === "arcana-disintegrate" || cid === "arcana-meteor-shower") return [1, 2, 3];
+    return fp1.apply(this, arguments);
+  };
+})();
 window.RealmArcanaMapFx = { T: arT, picts: FXARCANA };

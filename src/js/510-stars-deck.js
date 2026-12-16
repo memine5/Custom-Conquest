@@ -283,7 +283,9 @@ function sWiz(k, n) {
   });
 }
 function sX(id, o) {
-  if (G.cfxNext && G.cfxNext.cid === id) {
+  /* an Arcana spell that copies this card (Disintegrate, Meteor Shower) records the hits too */
+  var cp = G.cfxNext && typeof ARSP !== "undefined" && ARSP[G.cfxNext.cid];
+  if (G.cfxNext && (G.cfxNext.cid === id || (o.h && cp && cp.ref === id))) {
     Object.keys(o).forEach(function (q) {
       if (q === "at") G.cfxNext.at = o.at;
       else {

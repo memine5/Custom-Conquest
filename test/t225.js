@@ -67,6 +67,10 @@ fill();ok(cast('Time Stop',{},'Draw')==='','Time Stop');ok(G().fx.bt&&G().fx.bt.
 fill();const tg=add('foot',a2,foe,{hp:30});const hp0=G().units.filter(u=>u.at===a2&&u.owner===foe).reduce((a,u)=>a+u.hp,0);
 r=cast('Disintegrate',{s_hit:a2},'Combat');ok(r==='','Disintegrate ('+r+')');
 const hp1=G().units.filter(u=>u.at===a2&&u.owner===foe).reduce((a,u)=>a+u.hp,0);ok(hp1<hp0,'it dealt damage ('+hp0+' -> '+hp1+')');
+{const cf=G().cfx;ok(cf&&cf.cid==='arcana-disintegrate'&&cf.x&&cf.x.h>=1&&cf.x.h<=4,'Disintegrate records its hits ('+JSON.stringify(cf&&cf.x)+')');
+const T=w.RealmFxTier.tier;const tt=h=>T('arcana-disintegrate',{x:{h}},'cast');
+ok(tt(1)===1&&tt(2)===2&&tt(3)===2&&tt(4)===3,'Disintegrate size follows the hits');
+ok(T('arcana-meteor-shower',{x:{h:1}},'cast')===1&&T('arcana-meteor-shower',{x:{h:4}},'cast')===3,'Meteor Shower size follows the hits');}
 // Shield
 fill();r=cast('Shield',{sl_dom:cap.at},'Recruit');ok(r==='','Shield ('+r+')');ok((G().fx.dome||[]).some(d=>d.c===cap.at),'a Shield stands over the capital');
 // Dispel removes a Shield

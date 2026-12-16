@@ -39,7 +39,7 @@ function fxTier(cid, fx, mode) {
   var x = fx.x || {},
     base = FXTIERS[cid] || 2;
   if (fx.tier) return fx.tier;
-  if (cid === "stars-shooting-star" || cid === "stars-meteor-shower") {
+  if (/^(stars-shooting-star|stars-meteor-shower|arcana-disintegrate|arcana-meteor-shower)$/.test(cid)) {
     var h = +x.h || 0;
     if (h) return h >= 4 ? 3 : h >= 2 ? 2 : 1;
   }
