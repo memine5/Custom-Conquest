@@ -145,7 +145,7 @@ cells=D().cells;
 // ---- 1. every seat starts with the same number of cards, with or without a permanent buff in the deck
 {cells=D().cells;const lib=w.RealmCards.get();const dk=n=>lib.decks.find(x=>new RegExp(n,'i').test(x.name));
  const C=()=>G().cards;G().cardset={eh:5,th:3,ed:0,td:0,so:2,bf:true};G().noCards=false;G().sandbox=false;G().ph=0;
- [[1,'stars'],[2,'blood']].forEach(([k,n])=>{const r=I().doDeck(k,dk(n).id);if(r)console.log('doDeck',k,n,r)});
+ [[1,'nebula'],[2,'blood']].forEach(([k,n])=>{const r=I().doDeck(k,dk(n).id);if(r)console.log('doDeck',k,n,r)});
  for(let k=1;k<=4;k++){C().hand[k]=[]}
  C().started=false;C().opened=false;G().ph=0;I().drawPhase();
  const sizes=[1,2].map(k=>C().hand[k].length);

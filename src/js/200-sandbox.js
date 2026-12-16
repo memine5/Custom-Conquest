@@ -3939,6 +3939,8 @@ function builtinLib() {
             "fate-future-sight": "fate-rewind",
             "momentum-onslaught": "momentum-momentum",
             "undead-atrophy": "undead-silence",
+            "stars-supernova": "stars-nb-supernova",
+            "stars-black-hole": "stars-nb-black-hole",
             "stars-eclipse": "stars-silence",
             "stars-retrograde": "stars-counterspell",
             "sleet-gaze-of-the-deep": "sleet-frozen-gaze",

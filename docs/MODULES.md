@@ -17,7 +17,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
 | `190-starting-army.js` | 224 | Starting army |  |
-| `200-sandbox.js` | 3961 | Testing sandbox | render |
+| `200-sandbox.js` | 3963 | Testing sandbox | render |
 | `210-treasure-deck.js` | 542 | Treasure deck |  |
 | `220-blood-deck.js` | 429 | Blood deck effects |  |
 | `230-greed-deck.js` | 618 | Greed deck effects |  |
@@ -25,7 +25,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `250-nature-deck-traps.js` | 627 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 481 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 293 | Premonition window |  |
-| `280-plague-deck.js` | 2551 | Plague deck effects |  |
+| `280-plague-deck.js` | 2563 | Plague deck effects |  |
 | `290-visual-polish-diff.js` | 669 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
@@ -47,7 +47,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `480-card-cut-in-camera.js` | 1201 | card "cut-in" camera: split-screen close-ups of the affected spaces | pfxTop, polLayer |
 | `490-discard-anims.js` | 1439 | discard animations (per deck) | renderHandBar |
 | `500-draw-anims.js` | 993 | Per-deck draw animations |  |
-| `510-stars-deck.js` | 3230 | Stars deck (celestial magic: utility and ranged attacks) | loadLib, fxOpts2, doPlayFx, doPlay, hmax, counterNeeded, doCounter, adj, shownTo, kw, TRAPT_NAME, trapIcon |
+| `510-stars-deck.js` | 3204 | Stars deck (celestial magic: utility and ranged attacks) | loadLib, fxOpts2, doPlayFx, doPlay, hmax, counterNeeded, doCounter, adj, shownTo, kw, TRAPT_NAME, trapIcon |
 | `520-stone-deck.js` | 2894 | Stone deck (construction, defences and stone) | loadLib, revertTransforms, maxHp, secretCard, annCard, kw, reachCore, doMove, doPlayFx, fxOpts2, render |
 | `530-blood-pentagrams.js` | 141 | Blood pentagrams: a blood-red summoning circle with a pentagram is drawn under every Blood effect (map + codex previews) | mapFx |
 | `540-forge-deck.js` | 2118 | Forge deck (smithing, equipment, treasure and dungeons) | loadLib, purge, drawFor, nextPhase, maxHp, kw, mvOf, cardMod, incomeBase, isUK, fxOpts, doPlayFx, fxOpts2, hidU, renderFx |
@@ -75,7 +75,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `760-declared-battles.js` | 112 | Declared battles | render |
 | `770-token-keywords.js` | 158 | Keyword icons | drawTokens |
 | `780-ready-nudge.js` | 52 | "Everyone's ready, waiting for you" popup + chime (online only) | render |
-| `820-card-short.js` | 68 | shorter wording for long card descriptions |  |
+| `820-card-short.js` | 63 | shorter wording for long card descriptions |  |
 | `830-move-plan.js` | 329 | Move phase split into Plan and Go | nextPhase, applyIntent, commit, snapshot, drawTokens, nextLabel, render |
 | `840-artifact-fanfare.js` | 39 | "Artifact found!" popup + fanfare for the player whose heroes get one |  |
 | `850-game-clock.js` | 34 | Game timer: play time (hours and minutes) next to the turn number | render |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 706 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 705 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -182,7 +182,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `990-bot-eval.js` | 121 | Bots: strength and value maths (Request CU) |  |
 | `991-bot-brain.js` | 162 | Bots: what each level does in each phase (Request CU) |  |
 | `992-bot-lobby.js` | 102 | Bots in the lobby (Request CU): each seat the host controls can be a person or a bot | setCfg, offSeat, buildLobbyDom, renderLobby |
-| `993-bot-cards.js` | 77 | Bots play Event cards (Request CV) |  |
+| `993-bot-cards.js` | 74 | Bots play Event cards (Request CV) |  |
 | `994-bot-retreat.js` | 84 | Bots retreat from lost battles (Request CW) | rwNeed |
 | `995-map-styles.js` | 564 |  | renderLobby |
 | `996-lobby-lockin.js` | 152 | One Lock in button in the lobby (Request CZ): replaces Start game; all locked | renderLobby |
@@ -207,6 +207,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-arcana-anims.js` | 116 | Arcana animations (request FJ): draw |  |
 | `998-arcana-fx.js` | 280 | Arcana card effects on the map (request FJ): violet arcane pictures |  |
 | `998-arcana-sound.js` | 173 | Arcana sounds (request FJ): airy chimes, whooshes, a quill scratch and wet ink. one(t, n, B): t |  |
+| `998-nebula-deck.js` | 659 | Nebula deck (Request FK): stars and constellations. This replaces the old Stars cards (the old effect code in 510-stars-deck.js stays, Arcana spells and the boss Starfall still use it). The deck id is still "stars". A star is a marker on a space its owner controls, one star per space: G.fx.nb[seat] | commit, kw, rollSet, income, mvOf, retreatOptions, reinfOptions, stormSurge, TRAPT_NAME, trapIcon, fxOpts2, fxWhyNot, render |
 | `998-juggernaut-citadel.js` | 476 | Elite stage 3 (Request DA): the Juggernaut and the Citadel. | applyIntent, mvOf, kw, startBattles, expireSummons, income, doBuy, render, tokDown, drawTrapIcons, phaseIdle |
 | `998-multi-select.js` | 113 | Ctrl-click selects units on several spaces (Request DP) | reachCore, moveTo, render |
 | `998-world-bosses.js` | 618 | World bosses (lobby modifier, Request DR) | def, nextPhase, dungeons, dealHit, startBattles, startLobby, render |

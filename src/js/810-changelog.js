@@ -20,6 +20,7 @@ var CHANGELOG = [
       [
         "cards",
         [
+          "The Stars deck is now Nebula. You place stars on spaces you control, and Constellation Lore lets three or more touching stars form a constellation that shares every star\u2019s effect with all of its spaces. The stars are Red Supergiant (Tough), White Dwarf (+1 to rolls), Brown Dwarf (-1 to enemy rolls), Neutron Star (attacks enemy groups that enter), Nebula (gold) and Black Hole (-1 move, and no retreat or reinforcing in a constellation). Other cards add stars, copy, move or link them, freeze a constellation or blow one up as a Supernova. Stars and constellations are drawn on the map, and a star is lost with its space.",
           "Arcana has its own look and sound. Drawing a card writes it onto parchment with a quill, and discarding it spills an ink blot over it. The Arcane Pact and each of the 20 spells have their own violet picture, sized by the tiers, with arcane chimes, whooshes and a quill scratch.",
           "Card choices between named options (Trapper\u2019s Cache, Tame the Brood, card lists) open as tiles in a pop-up over your hand, like the Archmage and Treasure picks; every tile pop-up now rises from the bottom of the screen over the hand, with a scroll bar only when the tiles do not fit.",
           "New deck: Chord, a bard\u2019s combo deck. Each Chord card has a March, Strike or Mend tag: play one of each to start your Song, then never play the same chord as either of your last two chords to keep it, or the Song is lost and your chords are cleared. While the Song is going, the Empowered section under a card\u2019s description is active (it is greyed out otherwise and glows softly when active). Take the Stage turns tracking on, Tuning Fork lets the next card continue it whatever its chord. A Song bar by your hand shows your chords, and cards that keep your Song going glow with a Keeps your Song label. Empowered cards play one size bigger. Each chord added to your Song plays its own note after the card\u2019s effect sound, and starting a Song plays a rising fanfare. Chord has its own draw (a lute strum), discard (notes scatter), card pictures, sounds and lock-in sound.",
@@ -36,8 +37,6 @@ var CHANGELOG = [
           "Storm Elementals with the Lightning rod option take the first hit each turn on your units in each adjacent space, as damage at the end of the combat round.",
           "Smoke Bomb spreads one turn after it is played, when the same phase starts, not at the start of the next turn.",
           "Choking Smoke\u2019s capital smoke spreads to adjacent spaces once a turn, 2 times.",
-          "Stargazing is a normal card: it is not Lasting and is not destroyed when played, and it goes to your discard pile.",
-          "The Event card you pick with Stargazing is a Bonus card: it does not count towards your hand size and is destroyed after use.",
         ],
       ],
       [

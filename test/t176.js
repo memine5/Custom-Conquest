@@ -41,7 +41,7 @@ const junk=S().LIB().cards.find(c=>!w.RealmBot.cards[c.id]&&c.id!=='x');
 C().hand[2]=[junk.id];const it2=B.brain(2);ok(it2&&it2.a==='discard','a card the bot cannot use is discarded ('+junk.id+')');
 const ctr=S().LIB().cards.filter(c=>/counterspell/.test(c.id)).map(c=>c.id);ok(ctr.length>0&&ctr.every(id=>!w.RealmBot.cards[id]),'counter cards are not on the list');
 // Easy plays less than Normal over many rolls
-let pe=0,pn=0;for(let i=0;i<200;i++){B.reset();C().hand[4]=['stars-stardust'];G().ph=PHN.indexOf('Income');if(B.brain(4))pe++;B.reset();C().hand[2]=['stars-stardust'];if(B.brain(2))pn++}
+let pe=0,pn=0;for(let i=0;i<200;i++){B.reset();C().hand[4]=['momentum-taxes'];G().ph=PHN.indexOf(S().cardById('momentum-taxes').phase);if(B.brain(4))pe++;B.reset();C().hand[2]=['momentum-taxes'];if(B.brain(2))pn++}
 ok(pn===200&&pe>30&&pe<110,'Normal always plays (' +pn+'), Easy about a third ('+pe+'/200)');
 }catch(e){fails++;console.log('ERR',e.stack)}
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)},300);

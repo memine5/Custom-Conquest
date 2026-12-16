@@ -80,12 +80,12 @@ fill();r=cast('Gravity Well',{s_bh:cells[a1].nb.find(n=>!cells[n].sea&&!cells[n]
 ok(![].concat(C().hand[seat],C().disc[seat]).some(x=>A.spells[x]),'no spell card stays in the hand or discard pile');
 // Counterspell
 G().fx.sil=[];G().fx.arsil=[];
-fill();const fcard='stars-aurora-veil';C().hand[foe]=[fcard];setPh('Draw');A.st(foe).mana=0;
+fill();const fcard='stars-constellation-lore';C().hand[foe]=[fcard];setPh('Draw');A.st(foe).mana=0;
 r=w.RealmDebug().applyIntent(foe,{a:'playfx',i:0,p:{}});ok(r==='','the other player plays a card ('+r+')');
 ok(!!G().pend&&G().pend.k===foe,'a counter window opens for the Arcana player');
 m0=A.mana(seat);r=D0.applyIntent(seat,{a:'counter',as:seat,cid:id('Counterspell')});ok(r==='','Counterspell ('+r+')');
 ok(A.mana(seat)===m0-10,'Counterspell costs 10 mana');ok(!G().pend,'the window is closed');
-ok(!(G().fx.veil&&G().fx.veil[foe]===G().turn),'the countered card had no effect');
+ok(!w.RealmNebula.on(foe),'the countered card had no effect');
 ok(C().hand[foe].indexOf(fcard)>=0,'the card went back to their hand');
 ok(/countered/.test(String(w.RealmDebug().applyIntent(foe,{a:'playfx',i:0,p:{}}))),'it cannot be played again this turn');
 // a spell can be countered, mana refunded, and cannot be recast

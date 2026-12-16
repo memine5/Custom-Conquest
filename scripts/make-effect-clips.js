@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'..');
 const src=f=>fs.readFileSync(path.join(root,'src/js',f),'utf8');
 const h=require(path.join(root,'test/lib')).html();
 const w=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true,virtualConsole:new (require('jsdom').VirtualConsole)()}).window;
-const DONE=['spark','sleet','smoke','stone','nature','stars','forge','illusion','fate','momentum','blood','greed','undead','beast','chord','eclipse','arcana'];
+const DONE=['spark','sleet','smoke','stone','nature','forge','illusion','fate','momentum','blood','greed','undead','beast','chord','eclipse','arcana'];
 setTimeout(()=>{
  const L=w.RealmSpark.LIB,P=w.RealmSparkPolish;
  const kit=src('929-fx-kit.js'),k0=kit.indexOf('var FXRUNES'),k1=kit.indexOf('function fxCardBurst');

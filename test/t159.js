@@ -8,8 +8,8 @@ w.Element.prototype.animate=function(){return {cancel(){},finished:Promise.resol
 w.document.getElementById('m-sand').click();const D=w.RealmDebug(),C=D.cells,P=w.RealmSparkPolish,S=w.RealmSound,T=w.RealmFxTier,SR=w.RealmStarsPolish,FG=w.RealmForgePolish;
 const LIB=w.RealmSpark.LIB;
 const land=C.map((c,i)=>i).filter(i=>!C[i].sea&&!C[i].dungeon).slice(0,6);
-const sc=LIB.cards.filter(c=>c.deck==='stars').map(c=>c.id),fc=LIB.cards.filter(c=>c.deck==='forge').map(c=>c.id);
-ok(sc.length===17,'17 Stars cards: '+sc.length);ok(fc.length===15,'15 Forge cards: '+fc.length);
+const sc='shooting-star meteor-shower moonlit-path silence aurora-veil supernova stargazing constellation starlight wishing-star black-hole wormhole starfall starlance counterspell stardust celestial-alignment'.split(' ').map(x=>'stars-'+x),fc=LIB.cards.filter(c=>c.deck==='forge').map(c=>c.id);
+ok(sc.length===17,'17 legacy star pictures: '+sc.length);ok(fc.length===15,'15 Forge cards: '+fc.length);
 const mapEls=()=>w.document.querySelectorAll('#map *').length;
 const mk=(id,h)=>({cid:id,k:1,at:land.slice(0,3),q:{s_hit:land[0],s_grp:land[0],s_to:land[1],s_bh:land[0],s_wz:land[0],s_lt:land[1],s_w1:land[0],s_w2:land[1],s_c1:land[0],s_c2:land[1],s_c3:land[2],pl:1,fo_grp:land[0],fo_dun:land[0],vic:null},x:{h:h||1,spl:[land[2]],fr:land[0],to:land[1],kw:'flying',n:3,ic:'⚒️'}});
 const play=(id,t,h)=>{const sp=id.indexOf('stars-')===0?SR:FG;let err=null;const b=mapEls();T.setT(t);try{sp.special(mk(id,h))}catch(e){err=e.message}T.setT(0);if(err)errs.push(id+' '+err);return mapEls()-b};
