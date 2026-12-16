@@ -2911,7 +2911,7 @@ function roundGo(b) {
       b.flk = {};
       b.pow = {};
       b.evade = {};
-      b.fav = {};
+      b.fav = Object.assign({}, b.efav || {});
       b.unl = {};
       tickTransforms(part);
       b.round++;

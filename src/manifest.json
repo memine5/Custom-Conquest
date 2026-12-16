@@ -165,6 +165,7 @@
     "js/998-card-tabs.js",
     "js/998-beast-deck.js",
     "js/998-chord-deck.js",
+    "js/998-eclipse-deck.js",
     "js/998-juggernaut-citadel.js",
     "js/998-multi-select.js",
     "js/998-world-bosses.js",

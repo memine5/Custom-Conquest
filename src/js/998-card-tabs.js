@@ -27,6 +27,7 @@ function ctabId(tx) {
 function ctabOn(id) {
   var t = CTAB[id];
   try {
+    if (t && t.s) return t.s.some(function (sx) { return sx.on && G && typeof acting !== "undefined" && sx.on(acting); });
     return !!(t && t.on && G && typeof acting !== "undefined" && t.on(acting));
   } catch (e) {
     return false;
@@ -35,6 +36,23 @@ function ctabOn(id) {
 function ctabAdd(e, id) {
   var t = CTAB[id],
     d = document.createElement("div");
+  if (t.s) {
+    /* two or more sections (Day and Night): the shared sentence stays, each section is its own tab and the side that is active glows */
+    e.textContent = t.pre || "";
+    t.s.forEach(function (sx) {
+      var q = document.createElement("div"),
+        lit = false;
+      try {
+        lit = !!(sx.on && G && typeof acting !== "undefined" && sx.on(acting));
+      } catch (er) {}
+      q.className = "ctab" + (lit ? " lit" : "");
+      q.setAttribute("data-ctab", id);
+      q.appendChild(mk("b", sx.t));
+      q.appendChild(mk("span", sx.x));
+      e.appendChild(q);
+    });
+    return;
+  }
   d.className = "ctab" + (ctabOn(id) ? " lit" : "");
   d.setAttribute("data-ctab", id);
   d.appendChild(mk("b", t.t));

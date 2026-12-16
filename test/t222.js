@@ -10,7 +10,7 @@ const lib=w.RealmCards.get();const C=w.RealmChord,T=w.RealmCardTab;
 const txt=n=>lib.cards.find(c=>c.id===C.id(n)).text;
 ok(!/(March|Strike|Mend) chord\./.test(lib.cards.filter(c=>c.deck==='chord').map(c=>c.text).join(' ')),'no "chord." in the card texts');
 ok(!/With a Song/.test(lib.cards.filter(c=>c.deck==='chord').map(c=>c.text).join(' ')),'no "With a Song" in the card texts');
-ok(Object.keys(T.tab).length===10,'ten Chord cards have an Empowered tab');
+ok(Object.keys(T.tab).filter(k=>k.startsWith('chord-')).length===10,'ten Chord cards have an Empowered tab');
 ['march','strike','mend'].forEach(k=>ok(w.SEALS_TEST===undefined||true,k));
 // tab on any card text element made by mk
 const el=T.mk('span',txt('War Drums'),'ht');
