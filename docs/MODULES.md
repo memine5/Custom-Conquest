@@ -25,7 +25,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `250-nature-deck-traps.js` | 627 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 481 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 292 | Premonition window |  |
-| `280-plague-deck.js` | 2538 | Plague deck effects |  |
+| `280-plague-deck.js` | 2545 | Plague deck effects |  |
 | `290-visual-polish-diff.js` | 669 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 696 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 699 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -101,7 +101,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `907-bottom-bars.js` | 14 | Bottom bar: the battle summary slides up from the top edge of the hand, over the map. It is an overlay, so the map never changes size. |  |
 | `909-misdirect-tag.js` | 30 | Misdirection: the misdirected enemy group is tagged in the arena so everyone can see who is affected | arTok |
 | `910-pile-view.js` | 76 | Hand bar tabs: Hand / Discard / Deck. The piles are shown in alphabetical order, so the deck order is never leaked | renderHandBar |
-| `913-bash-fx.js` | 384 | Bash animations: every unit type has its own attack in the battle arena |  |
+| `913-bash-fx.js` | 387 | Bash animations: every unit type has its own attack in the battle arena |  |
 | `914-spark-deck.js` | 817 | Spark deck (fire, embers and ash: ignited spaces, fire walls, explosions) | loadLib, TRAPT_NAME, trapIcon, conquest, stormSurge, startBattles, kw, fxOpts2, fxWhyNot, drawTrapIcons |
 | `915-deck-order.js` | 40 | Deck order in the deck lists: Stone, Smoke, Spark, Sleet, Nature sit side by side | loadLib |
 | `916-root-bridge.js` | 292 | Walkable sea (Root Bridge now, Frozen Sea later) | fxOpts2, fxWhyNot, calcReach, doMove, strandFix, drawTrapIcons |
@@ -167,13 +167,13 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `976-turn-hooks.js` | 79 | Turn flow and gold sounds (request CC): the hook | render |
 | `977-battle-sound.js` | 172 | Battle and dice sounds (request CD): recipes only, the hooks are in 978 |  |
 | `978-battle-hooks.js` | 180 | Battle and dice sounds (request CD): the hooks | arShell, arRolls, bfxPlay, arHit, arDie, arenaRetreat, arCastle, arDungeon, showSum, rwUI |
-| `979-recruit-fx.js` | 639 | Recruit animations (request CE): every unit type has its own picture when it is bought | render |
+| `979-recruit-fx.js` | 645 | Recruit animations (request CE): every unit type has its own picture when it is bought | render |
 | `980-move-sound.js` | 103 | Moves and units sounds (request CE): recipes only, the hooks are in 981 |  |
 | `981-move-hooks.js` | 108 | Moves and units sounds (request CE): the hooks | render, perform, select |
 | `982-ui-sound.js` | 58 | Menus and UI sounds (request CF): recipes only, the hooks are in 983 |  |
 | `983-ui-hooks.js` | 81 | Menus and UI sounds (request CF): the hooks | render, renderLobby, perform |
 | `984-intro-sound.js` | 25 | Sound for the game start / overview screen: a low drum and rising chord when it opens, then one soft chime for each kingdom card as it appears (same timing as the card animation). Gated by the Settings kind "ui". | showIntro |
-| `984-deck-complexity.js` | 70 | Deck complexity (request CG): every Event deck is tagged Simple, Moderate or Complex |  |
+| `984-deck-complexity.js` | 71 | Deck complexity (request CG): every Event deck is tagged Simple, Moderate or Complex |  |
 | `985-plan-run.js` | 158 | Run move plans when Go starts (request CH) | applyIntent, nextPhase, render |
 | `986-perf.js` | 5 |  |  |
 | `987-lock-sounds.js` | 163 | A lock-in sound for every deck (request CL) |  |
@@ -188,7 +188,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `996-lobby-lockin.js` | 152 | One Lock in button in the lobby (Request CZ): replaces Start game; all locked | renderLobby |
 | `997-elite-rework.js` | 272 | Elite rework, stage 1 (Request DA): elites are bought for 50g + 1 artifact (one on the board per player). General, Raider, Archmage, Airship, Maelstrom and Hydra are available; all nine elites are available. | doBuy, expireSummons, shownTo, kw, commit, render, computeReach, doMove, nextPhase, renderBuy |
 | `998-chimera.js` | 300 | The Chimera (Request DA stage 2): an elite built with points. | applyIntent, doBuy, mvOf, kw, settle, drawPhase, render |
-| `998-abomination.js` | 166 | The Abomination (Request EV): the Blood card Create Abomination fuses up to 10 units into one. | mvOf, kw |
+| `998-abomination.js` | 164 | The Abomination (Request EV): the Blood card Create Abomination fuses up to 10 units into one. | mvOf, kw |
+| `998-beast-deck.js` | 615 | Beast deck (Request EX): tame the dungeon guardians. | loadLib, dealHit, dungeons, nextPhase, mvOf, kw, autoHid, doMove, fxOpts2, fxWhyNot |
 | `998-juggernaut-citadel.js` | 478 | Elite stage 3 (Request DA): the Juggernaut and the Citadel. | applyIntent, mvOf, kw, startBattles, expireSummons, income, doBuy, render, tokDown, drawTrapIcons, phaseIdle |
 | `998-multi-select.js` | 113 | Ctrl-click selects units on several spaces (Request DP) | reachCore, moveTo, render |
 | `998-world-bosses.js` | 618 | World bosses (lobby modifier, Request DR) | def, nextPhase, dungeons, dealHit, startBattles, startLobby, render |

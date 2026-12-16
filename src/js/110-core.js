@@ -2965,7 +2965,7 @@ function dungeons(only) {
         return u.at === n && u.owner === 9 && !u.dead && !u.cd;
       }),
       hs = G.units.filter(function (u) {
-        return u.at === n && u.owner !== 9 && !u.dead && !u.cd;
+        return u.at === n && u.owner !== 9 && !u.dead && !u.cd && !u.ag;
       });
     if (gs.length) {
       gs.forEach(function (u) {
@@ -3187,7 +3187,7 @@ function dungeonText0(n) {
                       return "d" + f;
                     })
                     .join(" ") +
-                  (u.gk ? " \u00b7 " + gname(u.gk) : "") +
+                  (typeof bsGk === "function" ? bsGk(u) : u.gk ? " \u00b7 " + gname(u.gk) : "") +
                   "]"
                 );
               })
@@ -4230,7 +4230,7 @@ function _renderUnits() {
                 return "d" + f;
               })
               .join(", ") +
-            (u.gk ? " \u00b7 " + gname(u.gk) : "")
+            (typeof bsGk === "function" ? bsGk(u) : u.gk ? " \u00b7 " + gname(u.gk) : "")
           : maxHp(u) <= 1
             ? ""
             : " \u00b7 " + u.hp + "/" + maxHp(u) + " HP") +

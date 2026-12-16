@@ -155,6 +155,7 @@
     "js/997-elite-rework.js",
     "js/998-chimera.js",
     "js/998-abomination.js",
+    "js/998-beast-deck.js",
     "js/998-juggernaut-citadel.js",
     "js/998-multi-select.js",
     "js/998-world-bosses.js",
