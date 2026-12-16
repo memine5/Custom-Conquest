@@ -155,6 +155,12 @@ main{padding:12px 16px 40px;max-width:1100px;margin:auto}
 .hcard.hsildrop{animation:hsildrop .9s ease-in-out}
 .hcard.archon{outline:2px solid var(--gold)}
 .hcard.pilec{opacity:.9}
+/* Trophy cards (Request DW) */
+.hcard.tro{--dc:#c9a24a;border-color:var(--dc);background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 22%,#17120a),#120e07);box-shadow:inset 0 3px 0 var(--dc),0 0 10px color-mix(in srgb,var(--dc) 35%,transparent);cursor:default}
+.hcard.tro .hph{color:color-mix(in srgb,var(--dc) 70%,#fff)}
+.trophylist .hcard.trocx{width:210px;min-height:120px}
+.trophypop .hcard{width:220px}
+.trophylist .hcard.bosscx{width:300px;min-height:120px}
 @keyframes cpsel{0%,100%{outline-color:rgba(255,90,74,.45)}50%{outline-color:rgba(255,90,74,1)}}
 @keyframes cpsel{0%,100%{outline-color:rgba(255,90,74,.45)}50%{outline-color:rgba(255,90,74,1)}}
 @keyframes csGlow{from{box-shadow:inset 0 4px 0 var(--me),0 0 10px rgba(255,216,74,.45),0 0 0 2px rgba(255,216,74,.5)}to{box-shadow:inset 0 4px 0 var(--me),0 0 26px rgba(255,216,74,.9),0 0 0 3px #ffd84a}}
@@ -168,7 +174,7 @@ main{padding:12px 16px 40px;max-width:1100px;margin:auto}
 <header><h1>Card Effect Clips</h1><p class="sub">Each card loops its real map effect at the size(s) it can play. Pictures are drawn by the game's own effect code.</p><div class="tabs" id="tabs"></div><div class="ctl"><button id="sndb">Sound: off</button><label>Volume <input id="vol" type="range" min="0" max="100" value="60"></label><span style="color:var(--mut)">Press Listen on a clip to hear it with its picture each loop. Sounds never stack and every player hears every effect. Nothing lingers. Secret cards and hidden trap placements are only heard by their owner.</span></div></header>
 <main id="list"></main>
 <script>
-var CARDS=[{"id":"blood-offering","deck":"blood","name":"Offering","phase":"Draw","text":"Sacrifice 1 Foot Soldier. Draw 2 Blood Event cards.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-blood-gate","deck":"blood","name":"Blood Gate","phase":"Move","text":"Sacrifice 1 Foot Soldier. Teleport a group in that space to one of your spaces that isn’t next to an enemy space. Those units lose all their move this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-sacrificial-pact","deck":"blood","name":"Sacrificial Pact","phase":"Combat","text":"Sacrifice up to 10 Foot Soldiers. Deal 1 hit for each one sacrificed.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-boiling-blood","deck":"blood","name":"Boiling Blood","phase":"Combat","text":"Sacrifice 1 Foot Soldier. All allied units in that space get +1 for 1 combat round.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-blinding-blood","deck":"blood","name":"Blinding Blood","phase":"Combat","text":"Sacrifice 1 Foot Soldier. All enemy units in that space get -1 for 1 combat round.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-dissolve","deck":"blood","name":"Dissolve","phase":"Recruit","text":"Sacrifice 1 unit. Gain Foot Soldiers equal to its cost in the same space.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-transmutation","deck":"blood","name":"Transmutation","phase":"Recruit","text":"Sacrifice any number of Foot Soldiers on a space. Create any mix of units on that space with a total cost equal to the number sacrificed.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-blood-money","deck":"blood","name":"Blood Money","phase":"Income","text":"Sacrifice 1 unit. Gain gold equal to 2x its cost.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-fresh-meat","deck":"blood","name":"Fresh Meat","phase":"Any","text":"Lasting. At the start of each Draw phase, gain a free Foot Soldier at each castle you own.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-arcane-awakening","deck":"blood","name":"Arcane Awakening","phase":"Any","text":"Transform a Foot Soldier into a Wizard.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-martial-training","deck":"blood","name":"Martial Training","phase":"Any","text":"Transform a Foot Soldier into a Fighter.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-monstrous-transmutation","deck":"blood","name":"Monstrous Transmutation","phase":"Any","text":"Transform a Foot Soldier into a Monster for 2 turns.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-vaporous-transmutation","deck":"blood","name":"Vaporous Transmutation","phase":"Any","text":"Transform a Foot Soldier into a Storm Elemental for 2 turns.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-draconic-transmutation","deck":"blood","name":"Draconic Transmutation","phase":"Any","text":"Transform a Foot Soldier into a Dragon this turn.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-truce","deck":"greed","name":"Truce","phase":"Draw","text":"Pick a player. Neither of you can start battles against the other this turn.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-bribe","deck":"greed","name":"Bribe","phase":"Combat","text":"Pay the cost of any enemy units in battles. Send them to adjacent spaces their kingdom holds (or unclaimed ones). They can’t rejoin the battle this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-tribute","deck":"greed","name":"Tribute","phase":"Conquest","text":"A player who lost a battle to you this turn pays you 5g.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-plunder","deck":"greed","name":"Plunder","phase":"Conquest","text":"Each player pays you 1g for each of their units you destroyed last phase (max 10g).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-inflation","deck":"greed","name":"Inflation","phase":"Conquest","text":"The next 5 units other players buy this turn cost 1g more.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-mercenary","deck":"greed","name":"Mercenary","phase":"Recruit","text":"Place a Fighter or Wizard on any space you control, ignoring castle placement.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-bulk-order","deck":"greed","name":"Bulk Order","phase":"Recruit","text":"The next 5 units you buy this turn cost 1g less.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-shared-wealth","deck":"greed","name":"Shared wealth","phase":"Income","text":"Every other player gains 2g. Gain 10g.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-treasure-broker","deck":"greed","name":"Treasure Broker","phase":"Income","text":"Pay another player 10g. Take 1 of their Treasure cards.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-black-market","deck":"greed","name":"Black Market","phase":"Any","text":"Look at the top 3 Event cards of another player’s deck. Pick 1 and gain a bonus copy of it. Their deck stays as it is.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-trade-embargo","deck":"greed","name":"Trade Embargo","phase":"Draw","text":"Each player pays you 1g for each space they own next to yours.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-land-swap","deck":"greed","name":"Land Swap","phase":"Any","text":"Trade 2 empty land spaces with a willing player (not capitals, castles or dungeons).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-hostile-takeover","deck":"greed","name":"Hostile takeover","phase":"Any","text":"Pay 2x their cost. Convert any enemy units, in any spaces, to allied ones (not elites).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-embezzlement","deck":"greed","name":"Embezzlement","phase":"Any","text":"Steal 5g from the richest other player.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-interest","deck":"greed","name":"Interest","phase":"Any","text":"Gain 10% of your current gold.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-market-crash","deck":"greed","name":"Market crash","phase":"Any","text":"Reduce every player’s income by 10% this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-scavenge","deck":"nature","name":"Scavenge","phase":"Draw","text":"Look at 3 random Trap cards from any deck. Add 1 of them to your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-forage","deck":"nature","name":"Forage","phase":"Draw","text":"Draw 1 Trap card. Draw 1 random Event card.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-summon-storm","deck":"nature","name":"Summon Storm","phase":"Move","text":"Place a free Storm Elemental on any space. It lasts 1 turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-root-bridge","deck":"nature","name":"Root Bridge","phase":"Move","text":"Pick two allied land spaces separated by sea. Link them with a root bridge that lasts 3 turns. Land units still on it when it ends drown.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-strangling-vines","deck":"nature","name":"Strangling Vines","phase":"Combat","text":"Deal 1 hit to the enemy units in each space you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-hunted","deck":"nature","name":"Hunted","phase":"Recruit","text":"Place a hidden Trap card. When triggered, that group is Hunted. At the start of the next Move phase a dungeon guardian attacks it. If the Hunted units split up, a guardian attacks each space they are in.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"nature-sinkhole","deck":"nature","name":"Sinkhole","phase":"Recruit","text":"Place a Trap that deals 2 hits when triggered.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"nature-brambles","deck":"nature","name":"Brambles","phase":"Recruit","text":"Place a hidden Trap card. When triggered, the enemy units are Frozen.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"nature-ambush","deck":"nature","name":"Ambush","phase":"Recruit","text":"Place a Trap where you can buy up to 5 units a turn. Units bought there stay hidden. When it’s triggered, all units in that space are revealed.","plays":[2],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"nature-bountiful-harvest","deck":"nature","name":"Bountiful harvest","phase":"Income","text":"Gain 2g for each region you control.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-locust-swarm","deck":"nature","name":"Locust swarm","phase":"Any","text":"Pick a player. Their region bonuses don’t count this turn.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-whirlpool","deck":"nature","name":"Whirlpool","phase":"Any","text":"Give all Warships Storm surge this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-verdant-growth","deck":"nature","name":"Verdant growth","phase":"Any","text":"The next Trap card you play is copied onto every space you control in the region it’s placed on.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-sprint","deck":"momentum","name":"Sprint","phase":"Move","text":"All allied units get +1 move this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-blink","deck":"momentum","name":"Blink","phase":"Move","text":"All your units teleport to their move destination this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-bullet-time","deck":"momentum","name":"Bullet time","phase":"Any","text":"Take your next Move phase before everyone else. Other kingdoms can’t move until you end your move.","plays":[3],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"momentum-clean-break","deck":"momentum","name":"Clean break","phase":"Move","text":"Pick a group. It can move through enemy-held spaces without stopping this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-rapid-retreat","deck":"momentum","name":"Rapid Retreat","phase":"Combat","text":"Automatically succeed your next retreat roll.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-strafe","deck":"momentum","name":"Strafe","phase":"Any","text":"Pick a space and some of your units there. They move to an adjacent space, even out of or into a battle.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-preemptive-strike","deck":"momentum","name":"Preemptive strike","phase":"Any","text":"Pick a group. It gains First strike this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-flanking-maneuvers","deck":"momentum","name":"Flanking maneuvers","phase":"Any","text":"Pick a group. It gains Arcane sight this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-rapid-deployment","deck":"momentum","name":"Rapid deployment","phase":"Recruit","text":"Place bought units anywhere in your homeland this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-taxes","deck":"momentum","name":"Taxes","phase":"Income","text":"Gain 1g for each space you captured this turn (max 20g).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-momentum","deck":"momentum","name":"Onslaught","phase":"Any","text":"Pick a group. It gains Run amok this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-forced-march","deck":"momentum","name":"Forced march","phase":"Any","text":"Pick a unit. It may move again, in any phase.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-evasive-maneuvers","deck":"momentum","name":"Evasive maneuvers","phase":"Any","text":"Your units can only be hit on 7+ for 1 combat round.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-change-of-plans","deck":"momentum","name":"Change of plans","phase":"Any","text":"Draw 2 Event cards. Discard 1 Event card.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-reroll","deck":"fate","name":"Reroll","phase":"Any","text":"Discard your hand. Draw that many Event cards.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-favoured","deck":"fate","name":"Favoured","phase":"Combat","text":"Reroll any missed attacks for 1 combat round.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-unlucky","deck":"fate","name":"Unlucky","phase":"Combat","text":"Pick an enemy group. It rerolls any hits.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-scry","deck":"fate","name":"Scry","phase":"Draw","text":"Pick a player. They reveal their Event cards to you.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-counterspell","deck":"fate","name":"Premonition","phase":"Any","text":"Play when another player plays an Event card. Cancel its effect and discard it.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-omen","deck":"fate","name":"Omen","phase":"Draw","text":"Look at the top 5 Fate cards. Pick 1 to draw and put the rest back in order.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-unravel","deck":"fate","name":"Unravel","phase":"Move","text":"Pick an enemy group that moved this turn. It returns to where it started and can’t move again this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-rewrite","deck":"fate","name":"Rewrite","phase":"Any","text":"Pick a unit. Every die of its next roll lands on its highest or lowest value.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-fated-ground","deck":"fate","name":"Fated Ground","phase":"Draw","text":"Pick an allied space. It can’t be captured until the end of next turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-reversal-of-fortune","deck":"fate","name":"Reversal of fortune","phase":"Any","text":"All hidden units, including dungeon guardians, are revealed to you this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-future-sight","deck":"fate","name":"Dowsing","phase":"Any","text":"Whenever you draw an Event card, look at the top 3 Event cards of your deck and pick 1 to draw. Shuffle the others back. For the rest of the game.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-rewind","deck":"fate","name":"Future sight","phase":"Move","text":"Undo your moves this Move phase. Your units return to where they started it and can move again.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-expedite-profit","deck":"fate","name":"Expedite Profit","phase":"Any","text":"Gain half of your income now. Your next income is reduced by the same amount.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-dimension-hop","deck":"fate","name":"Dimension hop","phase":"Combat","text":"Both sides reroll 1 combat round.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-recall","deck":"fate","name":"Recall","phase":"Any","text":"Move an allied group back to your capital.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-wither","deck":"undead","name":"Wither","phase":"Draw","text":"Reduce every other player’s income by 1g for the rest of the game.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-enfeeble","deck":"undead","name":"Enfeeble","phase":"Draw","text":"Pick an enemy group. It gets -1 move this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-silence","deck":"undead","name":"Atrophy","phase":"Move","text":"Pick a non-elite unit. Remove its keywords for the rest of the game.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-blight","deck":"undead","name":"Blight","phase":"Combat","text":"Pick an enemy group. Its Durable units don’t heal this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-noxious-gas","deck":"undead","name":"Noxious gas","phase":"Recruit","text":"Place a Trap that marks the space for 3 turns when triggered. Enemy units that move through the marked space get -1 move.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-rot","deck":"undead","name":"Miasma","phase":"Recruit","text":"Place a Trap that marks the space for 3 turns when triggered. Enemy units that move through the marked space get -1 to their next attack roll.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-zombie-horde","deck":"undead","name":"Zombie horde","phase":"Recruit","text":"Place 5 free Foot Soldiers on a space where an enemy unit was destroyed this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-reanimate","deck":"undead","name":"Reanimate","phase":"Recruit","text":"Return up to 5 units destroyed this turn to a castle with their max HP set to 1.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-poisoned-wells","deck":"undead","name":"Poisoned wells","phase":"Recruit","text":"Pick a player. Their newly placed units this turn can’t move next turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-famine","deck":"undead","name":"Famine","phase":"Recruit","text":"Every player’s income is set to 0 this turn.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-cannibalise","deck":"undead","name":"Cannibalise","phase":"Income","text":"Gain 1g for each allied unit that died this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-restoring-decay","deck":"undead","name":"Restoring Decay","phase":"Income","text":"Gain gold equal to the income lost to Wither (max 10g).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-mounting-dread","deck":"undead","name":"Mounting dread","phase":"Any","text":"Move Wither to the top of your deck. Draw 2 Event cards.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-decay","deck":"undead","name":"Decay","phase":"Any","text":"The next Wither you play plays twice.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-touch-of-death","deck":"undead","name":"Touch of death","phase":"Any","text":"Pick a non-elite enemy unit anywhere. Its max HP is reduced to 1.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-pandemic","deck":"undead","name":"Pandemic","phase":"Any","text":"Each enemy group in a space next to your units takes 1 hit.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-shooting-star","deck":"stars","name":"Shooting Star","phase":"Any","text":"Pick a space with enemy units. Deal 1d4 hits of 2 damage each to it.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-meteor-shower","deck":"stars","name":"Meteor Shower","phase":"Any","text":"Pick a space with enemy units. Deal 1d4 hits to it and half that many (rounded down) to each adjacent space with enemy units.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-moonlit-path","deck":"stars","name":"Moonlit Path","phase":"Any","text":"Teleport one of your groups to a space up to 2 away with no enemies on it. If it was in a battle, it leaves the battle.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-silence","deck":"stars","name":"Eclipse","phase":"Draw","text":"Pick a player. They can’t play Event cards this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-aurora-veil","deck":"stars","name":"Aurora Veil","phase":"Draw","text":"Other players’ Event cards can’t target your units or the spaces you control this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-supernova","deck":"stars","name":"Supernova","phase":"Combat","text":"Your Wizards in battles gain Powerful attack (each hit counts twice) for 1 combat round.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-stargazing","deck":"stars","name":"Stargazing","phase":"Draw","text":"Look at 3 random Event cards from any deck. Pick 1 and gain a bonus copy, destroyed when played.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-constellation","deck":"stars","name":"Constellation","phase":"Move","text":"Pick 2 or 3 land spaces you control. They count as adjacent to each other this turn (but not for movement).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-starlight","deck":"stars","name":"Starlight","phase":"Move","text":"Reveal every hidden enemy unit and hidden Trap within 2 spaces of your units (only you can see them). Also reveal dungeon guardians in range.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-wishing-star","deck":"stars","name":"Wishing Star","phase":"Draw","text":"Look at up to 3 random Event cards from your discard pile. Put 1 of them into your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-black-hole","deck":"stars","name":"Black Hole","phase":"Any","text":"Pick a space. Every unit on the spaces next to it is pulled into it. This can start battles.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-wormhole","deck":"stars","name":"Wormhole","phase":"Move","text":"Pick 2 land spaces you control. For 3 turns, your units can move between them as if they were adjacent.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-starfall","deck":"stars","name":"Starfall","phase":"Recruit","text":"Pick a space. Gain a free Wizard on each space next to it that you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-starlance","deck":"stars","name":"Starlance","phase":"Any","text":"Pick a space with your Wizards and an enemy space next to it. Each of those Wizards rolls an attack against it.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-counterspell","deck":"stars","name":"Retrograde","phase":"Any","text":"Play when another player plays an Event card. Cancel it and gain a copy. Their Event card goes back to their hand and can’t be played again this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-stardust","deck":"stars","name":"Stardust","phase":"Income","text":"Gain 2g for each other Event card in your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-celestial-alignment","deck":"stars","name":"Celestial Alignment","phase":"Any","text":"Draw 1 Event card. Increase your Event hand size by 1 for the rest of the game.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-master-builder","deck":"stone","name":"Master Builder","phase":"Any","text":"Lasting. In your Recruit phase you can pay 10g to build a Fortification, a Wall, a Shield or a Pontoon. Building on a construction of yours restores it.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-demolish","deck":"stone","name":"Demolish","phase":"Combat","text":"Remove one of your Walls or Shields. Deal 2 hits to each enemy group in its space and in each adjacent space.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-stone-roads","deck":"stone","name":"Stone Roads","phase":"Move","text":"Pick one of your castles or constructions. Build a road linking it to your capital. Your units moving along a road get +1 move. Roads last for the rest of the game, and over sea spaces they are bridges that every unit can cross.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-trench-line","deck":"stone","name":"Trench Line","phase":"Draw","text":"Enemy units must stop as soon as they enter a castle or construction space of yours, or a space next to one, this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-garrison","deck":"stone","name":"Garrison","phase":"Recruit","text":"Your Fortifications gain Place pieces this turn. You can place newly bought units on them.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-annexation","deck":"stone","name":"Annexation","phase":"Conquest","text":"Take control of every empty land space next to your castles and constructions (capitals can’t be taken).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-reinforced-walls","deck":"stone","name":"Reinforced Walls","phase":"Combat","text":"Your castles, Fortifications, Walls and Shields get +2 HP this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-muster","deck":"stone","name":"Muster","phase":"Any","text":"Pick one of your castles or constructions. Your units on the spaces next to it all move into it.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-unyielding","deck":"stone","name":"Unyielding","phase":"Draw","text":"Other players’ Event cards can’t move or take control of your units this turn (such as Bribe, Hostile Takeover, Unravel or Black Hole).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-dig-in","deck":"stone","name":"Dig In","phase":"Move","text":"All your units get +1 HP this turn but can’t move into enemy spaces to start battles.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-watchtowers","deck":"stone","name":"Watchtowers","phase":"Any","text":"Reveal all hidden enemy units and destroy all enemy Traps within 2 spaces of your castles and constructions. Also reveals dungeon guardians in range.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-toll-gates","deck":"stone","name":"Toll Gates","phase":"Income","text":"Gain 2g for each castle and construction you have (max 10g).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-boiling-oil","deck":"stone","name":"Boiling Oil","phase":"Any","text":"Enemy Siege Engines lose all their keywords this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-high-ground","deck":"stone","name":"High Ground","phase":"Combat","text":"Your units on or next to your castles and constructions gain Arcane sight this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-quarry","deck":"stone","name":"Quarry","phase":"Draw","text":"Draw 1 Event card. Your next construction is free.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-razorwire","deck":"stone","name":"Razorwire","phase":"Draw","text":"Your castles and Fortifications gain Storm surge this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-entrench","deck":"stone","name":"Entrench","phase":"Move","text":"Pick one of your groups. It gains Fortress until it next moves.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-masterwork-plate","deck":"forge","name":"Masterwork Plate","phase":"Recruit","text":"Equip one of your units. Its max HP becomes 5 and enemy rolls below 7 can’t hit it. If the unit dies, this Event card goes to your discard pile.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-tempering","deck":"forge","name":"Tempering","phase":"Draw","text":"Discard 1 of your Treasure cards that grants a keyword or extra move. The eligible units in one of your groups keep that effect for the rest of the game.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-salvage","deck":"forge","name":"Salvage","phase":"Draw","text":"Draw 1 Treasure card.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-berserker-greaves","deck":"forge","name":"Berserker Greaves","phase":"Recruit","text":"Equip one of your units (not a castle or Fortification). It gets +2 move and Run amok.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-war-standard","deck":"forge","name":"War Standard","phase":"Recruit","text":"Equip one of your units. You and your allies get +1 to attack rolls in battles in its space.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-champion-s-crown","deck":"forge","name":"Champion’s Crown","phase":"Recruit","text":"Equip one of your units. It becomes a Hero (it can enter dungeons) and you gain +2g income while it lives.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-commission","deck":"forge","name":"Commission","phase":"Any","text":"Take an Equip card from your deck (or discard pile).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-refit","deck":"forge","name":"Refit","phase":"Recruit","text":"Move equipment from one of your units to another of your units in the same or an adjacent space.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-master-s-order","deck":"forge","name":"Master’s Order","phase":"Draw","text":"Pay 10g. Look at the top 5 Treasure cards and take 1. The rest stay in order.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-replica","deck":"forge","name":"Replica","phase":"Recruit","text":"Copy equipment from one of your units onto another of your units in the same space. The copy is lost if its unit dies.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-blunted-blades","deck":"forge","name":"Blunted Blades","phase":"Any","text":"Every dungeon is revealed to you. Then pick 1. All of its guardians’ dice become d6.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-corrode","deck":"forge","name":"Corrode","phase":"Any","text":"Every dungeon is revealed to you. Then pick 1. Its guardians lose their keywords.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-delver-s-anvil","deck":"forge","name":"Delver’s Anvil","phase":"Any","text":"Each dungeon you clear also gives you a random Equip card, for the rest of the game.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-reclaim","deck":"forge","name":"Reclaim","phase":"Recruit","text":"Take equipment off one of your units and return it to your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-prospector-s-claim","deck":"forge","name":"Prospector’s Claim","phase":"Any","text":"Every dungeon is revealed to you. The next dungeon you clear gives double gold.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-stunt-double","deck":"illusion","name":"Stunt Double","phase":"Move","text":"One of your units becomes hidden and an illusory copy of it takes its place. Illusory copies look real to other players, deal no damage, and vanish when hit or when a battle starts. When the copy vanishes, your unit is revealed in a puff of smoke.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-doppelgangers","deck":"illusion","name":"Doppelgangers","phase":"Any","text":"Create 2 illusory copies of one of your units in its space. Only you can tell them apart. They deal no damage and vanish when hit or when a battle starts.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-glamor","deck":"illusion","name":"Glamor","phase":"Any","text":"Each of the next 5 units you buy can be disguised as a different unit type. Other players see the disguise, you see the real unit.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-parlour-game","deck":"illusion","name":"Parlour Game","phase":"Income","text":"Challenge another player to rock, paper, scissors. If you win, gain 10g. If they win, you both gain 5g. Draws are replayed.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-sleight-of-hand","deck":"illusion","name":"Sleight of Hand","phase":"Recruit","text":"Each of the next 5 units you buy is hidden, and an illusory copy of it appears in its place. Each hidden unit is revealed in a puff of smoke when its copy vanishes.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-levitation","deck":"illusion","name":"Levitation","phase":"Move","text":"One of your groups gains Flying this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-banish","deck":"illusion","name":"Banish","phase":"Move","text":"One group of any kingdom (yours or an enemy’s) vanishes until the start of next turn, then reappears in the same space. It can’t be attacked or targeted while it’s gone.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-misdirection","deck":"illusion","name":"Misdirection","phase":"Combat","text":"Pick an enemy group in a battle. Only half of its units (rounded up) roll this combat round.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-masquerade","deck":"illusion","name":"Masquerade","phase":"Any","text":"One of your units turns into a different unit type that costs the same or less this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-polymorph","deck":"illusion","name":"Polymorph","phase":"Any","text":"Turn an enemy unit on land into a Foot Soldier this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-smoke-and-mirrors","deck":"illusion","name":"Smoke and Mirrors","phase":"Draw","text":"Every unit on the map looks like a random unit type to everyone but you this turn.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-pick-a-card","deck":"illusion","name":"Pick a Card","phase":"Income","text":"Pick a player. Their hand is revealed to you and you pick 1 of their Event cards. They then pick 1 of their own Event cards. If they picked a different Event card, you steal yours (it is destroyed when you use it, and they keep a copy in their discard pile). If it’s the same Event card, you both gain 5g.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-mind-reader","deck":"illusion","name":"Mind Reader","phase":"Income","text":"Secretly pick a number from 1 to 6 and have another player guess it. If they guess right, you both gain that much gold. If not, you gain double.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-hall-of-mirrors","deck":"illusion","name":"Hall of Mirrors","phase":"Any","text":"Pick one of your groups. Illusory copies of it appear on up to 2 free adjacent spaces, and the real group is secretly shuffled into one of the spaces. The group can’t move this turn and the copies vanish at the end of the turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-ignite","deck":"spark","name":"Ignite","phase":"Move","text":"Ignite an allied space for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-hurl-torch","deck":"spark","name":"Hurl Torch","phase":"Move","text":"Ignite a space next to one of your units for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wildfire","deck":"spark","name":"Wildfire","phase":"Move","text":"Pick an ignited space. All adjacent land spaces become ignited for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-scorched-earth","deck":"spark","name":"Scorched Earth","phase":"Income","text":"Pick a region next to your spaces. Enemy units that move through a space in it pay you 1g, up to 10g in total and 10g from each player.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wall-of-fire","deck":"spark","name":"Wall of Fire","phase":"Move","text":"Pick a space next to an allied space, and a second space within two spaces of it. Create a wall of fire between them. Units that enter either space take a 1d10 attack.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-fireball","deck":"spark","name":"Fireball","phase":"Any","text":"Ignite a space for 1 turn and deal 1 hit to it and to each adjacent space.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-firestorm","deck":"spark","name":"Firestorm","phase":"Conquest","text":"Pick a region next to your spaces. All units in it, yours included, take a 1d6 attack when moving within it.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-ember-trap","deck":"spark","name":"Ember Trap","phase":"Recruit","text":"Place a hidden Trap card. When triggered, the enemy units are Frozen and the space ignites.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-rising-heat","deck":"spark","name":"Rising Heat","phase":"Draw","text":"Storm surge range is 1 space longer this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-kindle","deck":"spark","name":"Kindle","phase":"Income","text":"Gain 1g for each ignited space (max 10g) and draw 2 Event cards.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-blaze-of-glory","deck":"spark","name":"Blaze of Glory","phase":"Move","text":"Pick a Wizard. It gets +1 move and Flying, then explodes at the start of the Combat phase. It dies and deals 5 hits to its space and 2 hits to each adjacent space, split between all units there, allied units included.","plays":[3],"note":{"1":"","2":"","3":""},"cond":"when played; the explosion comes at the start of Combat"},{"id":"spark-volcanic-fumes","deck":"spark","name":"Volcanic Fumes","phase":"Recruit","text":"Place 2 hidden Trap cards. Each triggers when an adjacent space ignites. Its own space then ignites and deals its ignite damage at once.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-smouldering-ruins","deck":"spark","name":"Smouldering Ruins","phase":"Conquest","text":"Spaces you capture this turn ignite for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-backflash","deck":"spark","name":"Backflash","phase":"Conquest","text":"Deal 1 hit to each enemy space adjacent to an ignited space (once for each ignited space next to it).","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-napalm","deck":"spark","name":"Napalm","phase":"Combat","text":"Ignite the space of one of your battles for 1 turn. Deal 2 hits to its enemy units.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-abyssal-aid","deck":"sleet","name":"Abyssal Aid","phase":"Recruit","text":"Gain a free Warship.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-deep-ones-landing","deck":"sleet","name":"Deep Ones Landing","phase":"Move","text":"Spawn a Foot Soldier on every land space next to a sea space you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-tsunami","deck":"sleet","name":"Tsunami","phase":"Combat","text":"Deal 1 hit against every enemy space next to a sea space you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-tentacle-snare","deck":"sleet","name":"Tentacle Snare","phase":"Recruit","text":"Place a hidden Trap card and pick an adjacent space. When triggered, units that step on the space are moved to the picked space this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-frozen-gaze","deck":"sleet","name":"Gaze of the Deep","phase":"Move","text":"Pick an enemy group. It is Frozen.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-whispering-blizzard","deck":"sleet","name":"Whispering Tide","phase":"Move","text":"Pick a region. Entering or leaving it costs 1 extra move this turn.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-iceberg","deck":"sleet","name":"Sunken Spire","phase":"Recruit","text":"Place a hidden Trap card on a sea space. When triggered, enemy units there are Frozen.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-gift-of-the-deep","deck":"sleet","name":"Gift of the Deep","phase":"Income","text":"Gain 1g for each sea space you control (max 10g).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-trawl","deck":"sleet","name":"Trawl","phase":"Draw","text":"Draw 2 Event cards or 1 Treasure card.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-spreading-madness","deck":"sleet","name":"Spreading Madness","phase":"Combat","text":"Pick one of your battles. Enemy units in it roll one die tier lower for the rest of the battle (d10 becomes d8, minimum d6).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-siren-song","deck":"sleet","name":"Siren Song","phase":"Move","text":"Pick an enemy group and a sea space you control. The group uses all its moves to get to that space.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-delirium","deck":"sleet","name":"Delirium","phase":"Move","text":"Pick an enemy group in a space without a castle. It becomes neutral for 2 turns. It cannot move and anyone can attack it.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-drowned-dominion","deck":"sleet","name":"Drowned Dominion","phase":"Conquest","text":"Capture every empty sea space next to your allied land spaces.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-sea-monster","deck":"sleet","name":"Sea Monster","phase":"Recruit","text":"Place a hidden Trap card on an empty land space next to a sea space you control. When triggered, a Monster leaps from the sea and attacks the group that triggered it.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-abyssal-ascension","deck":"sleet","name":"Abyssal Ascension","phase":"Any","text":"Lasting. Your units can move across sea spaces but cannot stop on them. At the start of each Draw phase, summon an Abyssal Herald at your capital, or add a Worshipper to it if it is there. Playing it summons an Abyssal Herald with 1 Worshipper and you pick its first keyword. It grows with its Worshippers, up to 15. You can have one.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shroud-of-night","deck":"smoke","name":"Shroud of Night","phase":"Recruit","text":"Pick a region you control. Cover it in smoke.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-walk","deck":"smoke","name":"Shadow Walk","phase":"Move","text":"Your units gain Flying while inside your smoke this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-night-wind","deck":"smoke","name":"Night Wind","phase":"Move","text":"Your units with Flying get +1 move this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-vanish","deck":"smoke","name":"Vanish","phase":"Move","text":"Pick an allied group. It is hidden this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-backstab","deck":"smoke","name":"Backstab","phase":"Any","text":"Your next attack from behind an enemy group, between it and its capital, gives your attacking units Rampage.","plays":[1,2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-choking-smoke","deck":"smoke","name":"Choking Smoke","phase":"Draw","text":"Cover your capital in smoke. Enemy units in any of your smoke get -1 to attack rolls. This does not affect d6 rolls.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-step","deck":"smoke","name":"Shadow Step","phase":"Any","text":"Pick up to 5 units in a space. Their next move teleports and they are hidden until they move.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-smoke-bomb","deck":"smoke","name":"Smoke Bomb","phase":"Recruit","text":"Cover 1 space in smoke. It spreads to adjacent spaces after 1 turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-watching-eyes","deck":"smoke","name":"Watching Eyes","phase":"Recruit","text":"Place a hidden Trap card. When triggered, those enemy units cannot move towards your units this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"smoke-jumpscare","deck":"smoke","name":"Jumpscare","phase":"Any","text":"Pick one of your smoke spaces. 5 random illusions appear there.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-assassinate","deck":"smoke","name":"Assassinate","phase":"Move","text":"Your units that declare a battle while hidden deal 2 HP of damage with each hit and gain Arcane sight in the first combat round.","plays":[1,2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-smoke-trail","deck":"smoke","name":"Smoke Trail","phase":"Conquest","text":"Cover each space you captured this turn in smoke.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-creeping-shadow","deck":"smoke","name":"Creeping Shadow","phase":"Recruit","text":"Cover a space next to your smoke in smoke.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-cloak-of-shadows","deck":"smoke","name":"Cloak of Shadows","phase":"Combat","text":"Your units in your smoke gain Training this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-leap","deck":"smoke","name":"Shadow Leap","phase":"Move","text":"Pick up to 5 units in your smoke. They teleport to another of your smoke spaces.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-thieves-cut","deck":"smoke","name":"Thieves' Cut","phase":"Income","text":"Gain 1g for each of your smoke spaces, up to 10g.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-twin-shadows","deck":"smoke","name":"Twin Shadows","phase":"Draw","text":"Draw 1 Event card. Create a free copy of Smoke Bomb or Shadow Step in your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-build-fort","deck":"stone","name":"Build: Fortification","phase":"Recruit","text":"A Fortification stands on an allied space. Costs 10g with Master Builder.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-build-wall","deck":"stone","name":"Build: Rampart","phase":"Recruit","text":"A wall runs along the borders of the picked space. Costs 10g with Master Builder.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-build-shield","deck":"stone","name":"Build: Bulwark Dome","phase":"Recruit","text":"A dome covers the picked space. Costs 10g with Master Builder.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-build-pontoon","deck":"stone","name":"Build: Causeway","phase":"Recruit","text":"A Causeway links the shores. Costs 10g with Master Builder.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""}],DECKS=[{"id":"blood","name":"Blood"},{"id":"greed","name":"Greed"},{"id":"stone","name":"Stone"},{"id":"sleet","name":"Salt"},{"id":"smoke","name":"Smoke"},{"id":"spark","name":"Spark"},{"id":"nature","name":"Nature"},{"id":"momentum","name":"Momentum"},{"id":"fate","name":"Fate"},{"id":"undead","name":"Plague"},{"id":"stars","name":"Stars"},{"id":"forge","name":"Forge"},{"id":"illusion","name":"Illusion"}];
+var CARDS=[{"id":"blood-offering","deck":"blood","name":"Offering","phase":"Draw","text":"Sacrifice 1 Foot Soldier. Draw 2 Blood Event cards.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-blood-gate","deck":"blood","name":"Blood Gate","phase":"Move","text":"Sacrifice 1 Foot Soldier. Teleport a group in that space to one of your spaces that isn’t next to an enemy space. Those units lose all their move this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-sacrificial-pact","deck":"blood","name":"Sacrificial Pact","phase":"Combat","text":"Sacrifice up to 10 Foot Soldiers. Deal 1 hit for each one sacrificed.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-boiling-blood","deck":"blood","name":"Boiling Blood","phase":"Combat","text":"Sacrifice 1 Foot Soldier. All allied units in that space get +1 for 1 combat round.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-blinding-blood","deck":"blood","name":"Blinding Blood","phase":"Combat","text":"Sacrifice 1 Foot Soldier. All enemy units in that space get -1 for 1 combat round.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-dissolve","deck":"blood","name":"Dissolve","phase":"Recruit","text":"Sacrifice 1 unit. Gain Foot Soldiers equal to its cost in the same space.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-transmutation","deck":"blood","name":"Transmutation","phase":"Recruit","text":"Sacrifice any number of Foot Soldiers on a space. Create any mix of units on that space with a total cost equal to the number sacrificed.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-blood-money","deck":"blood","name":"Blood Money","phase":"Income","text":"Sacrifice 1 unit. Gain gold equal to 2x its cost.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-fresh-meat","deck":"blood","name":"Fresh Meat","phase":"Any","text":"Lasting. At the start of each Draw phase, gain a free Foot Soldier at each castle you own.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-create-abomination","deck":"blood","name":"Create Abomination","phase":"Recruit","text":"Pick a space and up to 10 units on it. Fuse them into 1 Abomination. It has the highest move, the combined HP and dice and all the keywords of the fused units. It cannot regain HP. Abominations cannot be fused.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-monstrous-transmutation","deck":"blood","name":"Monstrous Transmutation","phase":"Any","text":"Transform a Foot Soldier into a Monster for 2 turns.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"blood-draconic-transmutation","deck":"blood","name":"Draconic Transmutation","phase":"Any","text":"Transform a Foot Soldier into a Dragon this turn.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-truce","deck":"greed","name":"Truce","phase":"Draw","text":"Pick a player. Neither of you can start battles against the other this turn.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-bribe","deck":"greed","name":"Bribe","phase":"Combat","text":"Pay the cost of any enemy units in battles. Send them to adjacent spaces their kingdom holds (or unclaimed ones). They can’t rejoin the battle this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-tribute","deck":"greed","name":"Tribute","phase":"Conquest","text":"A player who lost a battle to you this turn pays you 5g.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-plunder","deck":"greed","name":"Plunder","phase":"Conquest","text":"Each player pays you 1g for each of their units you destroyed last phase (max 10g).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-inflation","deck":"greed","name":"Inflation","phase":"Conquest","text":"The next 5 units other players buy this turn cost 1g more.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-mercenary","deck":"greed","name":"Mercenary","phase":"Recruit","text":"Place a Fighter or Wizard on any space you control, ignoring castle placement.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-bulk-order","deck":"greed","name":"Bulk Order","phase":"Recruit","text":"The next 5 units you buy this turn cost 1g less.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-shared-wealth","deck":"greed","name":"Shared wealth","phase":"Income","text":"Every other player gains 2g. Gain 10g.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-treasure-broker","deck":"greed","name":"Treasure Broker","phase":"Income","text":"Pay another player 10g. Take 1 of their Treasure cards.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-black-market","deck":"greed","name":"Black Market","phase":"Any","text":"Look at the top 3 Event cards of another player’s deck. Pick 1 and gain a bonus copy of it. Their deck stays as it is.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-trade-embargo","deck":"greed","name":"Trade Embargo","phase":"Draw","text":"Each player pays you 1g for each space they own next to yours.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-land-swap","deck":"greed","name":"Land Swap","phase":"Any","text":"Trade 2 empty land spaces with a willing player (not capitals, castles or dungeons).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-hostile-takeover","deck":"greed","name":"Hostile takeover","phase":"Any","text":"Pay 2x their cost. Convert any enemy units, in any spaces, to allied ones (not elites).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-embezzlement","deck":"greed","name":"Embezzlement","phase":"Any","text":"Steal 5g from the richest other player.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-interest","deck":"greed","name":"Interest","phase":"Any","text":"Gain 10% of your current gold.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"greed-market-crash","deck":"greed","name":"Market crash","phase":"Any","text":"Reduce every player’s income by 10% this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-scavenge","deck":"nature","name":"Scavenge","phase":"Draw","text":"Look at 3 random Trap cards from any deck. Add 1 of them to your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-forage","deck":"nature","name":"Forage","phase":"Draw","text":"Draw 1 Trap card. Draw 1 random Event card.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-summon-storm","deck":"nature","name":"Summon Storm","phase":"Move","text":"Place a free Storm Elemental on any space. It lasts 1 turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-root-bridge","deck":"nature","name":"Root Bridge","phase":"Move","text":"Pick two allied land spaces separated by sea. Link them with a root bridge that lasts 3 turns. Land units still on it when it ends drown.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-strangling-vines","deck":"nature","name":"Strangling Vines","phase":"Combat","text":"Deal 1 hit to the enemy units in each space you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-hunted","deck":"nature","name":"Hunted","phase":"Recruit","text":"Place a hidden Trap card. When triggered, that group is Hunted. At the start of the next Move phase a dungeon guardian attacks it. If the Hunted units split up, a guardian attacks each space they are in.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"nature-sinkhole","deck":"nature","name":"Sinkhole","phase":"Recruit","text":"Place a Trap that deals 2 hits when triggered.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"nature-brambles","deck":"nature","name":"Brambles","phase":"Recruit","text":"Place a hidden Trap card. When triggered, the enemy units are Frozen.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"nature-ambush","deck":"nature","name":"Ambush","phase":"Recruit","text":"Place a Trap where you can buy up to 5 units a turn. Units bought there stay hidden. When it’s triggered, all units in that space are revealed.","plays":[2],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"nature-bountiful-harvest","deck":"nature","name":"Bountiful harvest","phase":"Income","text":"Gain 2g for each region you control.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-locust-swarm","deck":"nature","name":"Locust swarm","phase":"Any","text":"Pick a player. Their region bonuses don’t count this turn.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-whirlpool","deck":"nature","name":"Whirlpool","phase":"Any","text":"Give all Warships Storm surge this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"nature-verdant-growth","deck":"nature","name":"Verdant growth","phase":"Any","text":"The next Trap card you play is copied onto every space you control in the region it’s placed on.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-sprint","deck":"momentum","name":"Sprint","phase":"Move","text":"All allied units get +1 move this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-blink","deck":"momentum","name":"Blink","phase":"Move","text":"All your units gain Blink this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-bullet-time","deck":"momentum","name":"Bullet time","phase":"Any","text":"Take your next Move phase before everyone else. Other kingdoms can’t move until you end your move.","plays":[3],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"momentum-clean-break","deck":"momentum","name":"Clean break","phase":"Move","text":"Pick a group. It can move through enemy-held spaces without stopping this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-rapid-retreat","deck":"momentum","name":"Rapid Retreat","phase":"Combat","text":"Automatically succeed your next retreat roll.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-strafe","deck":"momentum","name":"Strafe","phase":"Any","text":"Pick a space and some of your units there. They move to an adjacent space, even out of or into a battle.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-preemptive-strike","deck":"momentum","name":"Preemptive strike","phase":"Any","text":"Pick a group. It gains First strike this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-flanking-maneuvers","deck":"momentum","name":"Flanking maneuvers","phase":"Any","text":"Pick a group. It gains Arcane sight this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-rapid-deployment","deck":"momentum","name":"Rapid deployment","phase":"Recruit","text":"Place bought units anywhere in your homeland this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-taxes","deck":"momentum","name":"Taxes","phase":"Income","text":"Gain 1g for each space you captured this turn (max 20g).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-momentum","deck":"momentum","name":"Onslaught","phase":"Any","text":"Pick a group. It gains Run amok this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-forced-march","deck":"momentum","name":"Forced march","phase":"Any","text":"Pick a unit. It may move again, in any phase.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-evasive-maneuvers","deck":"momentum","name":"Evasive maneuvers","phase":"Any","text":"Your units can only be hit on 7+ for 1 combat round.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"momentum-change-of-plans","deck":"momentum","name":"Change of plans","phase":"Any","text":"Draw 2 Event cards. Discard 1 Event card.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-reroll","deck":"fate","name":"Reroll","phase":"Any","text":"Discard your hand. Draw that many Event cards.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-favoured","deck":"fate","name":"Favoured","phase":"Combat","text":"Reroll any missed attacks for 1 combat round.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-unlucky","deck":"fate","name":"Unlucky","phase":"Combat","text":"Pick an enemy group. It rerolls any hits.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-scry","deck":"fate","name":"Scry","phase":"Draw","text":"Pick a player. They reveal their Event cards to you.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-counterspell","deck":"fate","name":"Premonition","phase":"Any","text":"Play when another player plays an Event card. Cancel its effect and discard it.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-omen","deck":"fate","name":"Omen","phase":"Draw","text":"Look at the top 5 Fate cards. Pick 1 to draw and put the rest back in order.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-unravel","deck":"fate","name":"Unravel","phase":"Move","text":"Pick an enemy group that moved this turn. It returns to where it started and can’t move again this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-rewrite","deck":"fate","name":"Rewrite","phase":"Any","text":"Pick a unit. Every die of its next roll lands on its highest or lowest value.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-fated-ground","deck":"fate","name":"Fated Ground","phase":"Draw","text":"Pick an allied space. It can’t be captured until the end of next turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-reversal-of-fortune","deck":"fate","name":"Reversal of fortune","phase":"Any","text":"All hidden units, including dungeon guardians, are revealed to you this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-future-sight","deck":"fate","name":"Dowsing","phase":"Any","text":"Whenever you draw an Event card, look at the top 3 Event cards of your deck and pick 1 to draw. Shuffle the others back. You also see every other player’s move plans. For the rest of the game.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-rewind","deck":"fate","name":"Future sight","phase":"Move","text":"Undo your moves this Move phase. Your units return to where they started it and can move again.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-expedite-profit","deck":"fate","name":"Expedite Profit","phase":"Any","text":"Gain half of your income now. Your next income is reduced by the same amount.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-dimension-hop","deck":"fate","name":"Dimension hop","phase":"Combat","text":"Both sides reroll 1 combat round.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"fate-recall","deck":"fate","name":"Recall","phase":"Any","text":"Move an allied group back to your capital.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-wither","deck":"undead","name":"Wither","phase":"Draw","text":"Reduce every other player’s income by 1g for the rest of the game.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-enfeeble","deck":"undead","name":"Enfeeble","phase":"Draw","text":"Pick an enemy group. It gets -1 move this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-silence","deck":"undead","name":"Atrophy","phase":"Move","text":"Pick a non-elite unit. Remove its keywords for the rest of the game.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-blight","deck":"undead","name":"Blight","phase":"Combat","text":"Pick an enemy group. Its Durable units don’t heal this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-noxious-gas","deck":"undead","name":"Noxious gas","phase":"Recruit","text":"Place a Trap that marks the space for 3 turns when triggered. Enemy units that move through the marked space get -1 move.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-rot","deck":"undead","name":"Miasma","phase":"Recruit","text":"Place a Trap that marks the space for 3 turns when triggered. Enemy units that move through the marked space get -1 to their next attack roll.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-zombie-horde","deck":"undead","name":"Zombie horde","phase":"Recruit","text":"Place 5 free Foot Soldiers on a space where an enemy unit was destroyed this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-reanimate","deck":"undead","name":"Reanimate","phase":"Recruit","text":"Return up to 5 units destroyed this turn to a castle with their max HP set to 1.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-poisoned-wells","deck":"undead","name":"Poisoned wells","phase":"Recruit","text":"Pick a player. Their newly placed units this turn can’t move next turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-famine","deck":"undead","name":"Famine","phase":"Recruit","text":"Every player’s income is set to 0 this turn.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-cannibalise","deck":"undead","name":"Cannibalise","phase":"Income","text":"Gain 1g for each allied unit that died this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-restoring-decay","deck":"undead","name":"Restoring Decay","phase":"Income","text":"Gain gold equal to the income lost to Wither (max 10g).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-mounting-dread","deck":"undead","name":"Mounting dread","phase":"Any","text":"Move Wither to the top of your deck. Draw 2 Event cards.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-decay","deck":"undead","name":"Decay","phase":"Any","text":"The next Wither you play plays twice.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-touch-of-death","deck":"undead","name":"Touch of death","phase":"Any","text":"Pick a non-elite enemy unit anywhere. Its max HP is reduced to 1.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"undead-pandemic","deck":"undead","name":"Pandemic","phase":"Any","text":"Each enemy group in a space next to your units takes 1 hit.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-shooting-star","deck":"stars","name":"Shooting Star","phase":"Any","text":"Pick a space with enemy units. Deal 1d4 hits of 2 damage each to it.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-meteor-shower","deck":"stars","name":"Meteor Shower","phase":"Any","text":"Pick a space with enemy units. Deal 1d4 hits to it and half that many (rounded down) to each adjacent space with enemy units.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-moonlit-path","deck":"stars","name":"Moonlit Path","phase":"Any","text":"Teleport one of your groups to a space up to 2 away with no enemies on it. If it was in a battle, it leaves the battle.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-silence","deck":"stars","name":"Eclipse","phase":"Draw","text":"Pick a player. They can’t play Event cards this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-aurora-veil","deck":"stars","name":"Aurora Veil","phase":"Draw","text":"Other players’ Event cards can’t target your units or the spaces you control this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-supernova","deck":"stars","name":"Supernova","phase":"Combat","text":"Your Wizards in battles gain Powerful attack (each hit counts twice) for 1 combat round.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-stargazing","deck":"stars","name":"Stargazing","phase":"Draw","text":"Look at 3 random Event cards from any deck. Pick 1 and gain it as a bonus Event card.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-constellation","deck":"stars","name":"Constellation","phase":"Move","text":"Pick 2 or 3 land spaces you control. They count as adjacent to each other this turn (but not for movement).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-starlight","deck":"stars","name":"Starlight","phase":"Move","text":"Reveal every hidden enemy unit and hidden Trap within 2 spaces of your units (only you can see them). Also reveal dungeon guardians in range.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-wishing-star","deck":"stars","name":"Wishing Star","phase":"Draw","text":"Look at up to 3 random Event cards from your discard pile. Put 1 of them into your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-black-hole","deck":"stars","name":"Black Hole","phase":"Any","text":"Pick a space. Every unit on the spaces next to it is pulled into it. This can start battles.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-wormhole","deck":"stars","name":"Wormhole","phase":"Move","text":"Pick 2 land spaces you control. For 3 turns, your units can move between them as if they were adjacent.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-starfall","deck":"stars","name":"Starfall","phase":"Recruit","text":"Pick a space. Gain a free Wizard on each space next to it that you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-starlance","deck":"stars","name":"Starlance","phase":"Any","text":"Pick a space with your Wizards and an enemy space next to it. Each of those Wizards rolls an attack against it.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-counterspell","deck":"stars","name":"Retrograde","phase":"Any","text":"Play when another player plays an Event card. Cancel it and gain a copy. Their Event card goes back to their hand and can’t be played again this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-stardust","deck":"stars","name":"Stardust","phase":"Income","text":"Gain 2g for each other Event card in your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stars-celestial-alignment","deck":"stars","name":"Celestial Alignment","phase":"Any","text":"Draw 1 Event card. Increase your Event hand size by 1 for the rest of the game.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-master-builder","deck":"stone","name":"Master Builder","phase":"Any","text":"Lasting. In your Recruit phase you can pay 10g to build a Fortification, a Wall, a Shield or a Pontoon. Building on a construction of yours restores it.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-demolish","deck":"stone","name":"Demolish","phase":"Combat","text":"Remove one of your Walls or Shields. Deal 2 hits to each enemy group in its space and in each adjacent space.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-stone-roads","deck":"stone","name":"Stone Roads","phase":"Move","text":"Pick one of your castles or constructions. Build a road linking it to your capital. Your units moving along a road get +1 move. Roads last for the rest of the game, and over sea spaces they are bridges that every unit can cross.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-trench-line","deck":"stone","name":"Trench Line","phase":"Draw","text":"Enemy units must stop as soon as they enter a castle or construction space of yours, or a space next to one, this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-garrison","deck":"stone","name":"Garrison","phase":"Recruit","text":"Your Fortifications gain Place pieces this turn. You can place newly bought units on them.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-annexation","deck":"stone","name":"Annexation","phase":"Conquest","text":"Take control of every empty land space next to your castles and constructions (capitals can’t be taken).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-reinforced-walls","deck":"stone","name":"Reinforced Walls","phase":"Draw","text":"Your castles, Fortifications, Walls and Shields get +2 HP this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-muster","deck":"stone","name":"Muster","phase":"Any","text":"Pick one of your castles or constructions. Your units on the spaces next to it all move into it.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-unyielding","deck":"stone","name":"Unyielding","phase":"Draw","text":"Other players’ Event cards can’t move or take control of your units this turn (such as Bribe, Hostile Takeover, Unravel or Black Hole).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-dig-in","deck":"stone","name":"Dig In","phase":"Move","text":"All your units get +1 HP this turn but can’t move into enemy spaces to start battles.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-watchtowers","deck":"stone","name":"Watchtowers","phase":"Any","text":"Reveal all hidden enemy units and destroy all enemy Traps within 2 spaces of your castles and constructions. Also reveals dungeon guardians in range.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-toll-gates","deck":"stone","name":"Toll Gates","phase":"Income","text":"Gain 2g for each castle and construction you have (max 10g).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-boiling-oil","deck":"stone","name":"Boiling Oil","phase":"Any","text":"Enemy Siege Engines lose all their keywords this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-high-ground","deck":"stone","name":"High Ground","phase":"Combat","text":"Your units on or next to your castles and constructions gain Arcane sight this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-quarry","deck":"stone","name":"Quarry","phase":"Draw","text":"Draw 1 Event card. Your next construction is free.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-razorwire","deck":"stone","name":"Razorwire","phase":"Draw","text":"Your castles and Fortifications gain Storm surge this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-entrench","deck":"stone","name":"Entrench","phase":"Move","text":"Pick one of your groups. It gains Fortress until it next moves.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-masterwork-plate","deck":"forge","name":"Masterwork Plate","phase":"Recruit","text":"Equip one of your units. Its max HP becomes 5 and enemy rolls below 7 can’t hit it. If the unit dies, this Event card goes to your discard pile.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-tempering","deck":"forge","name":"Tempering","phase":"Draw","text":"Discard 1 of your Treasure cards for a type of unit. The units of that type in one of your groups keep that effect for the rest of the game.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-salvage","deck":"forge","name":"Salvage","phase":"Draw","text":"Draw 1 Treasure card.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-berserker-greaves","deck":"forge","name":"Berserker Greaves","phase":"Recruit","text":"Equip one of your units (not a castle or Fortification). It gets +2 move and Run amok.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-war-standard","deck":"forge","name":"War Standard","phase":"Recruit","text":"Equip one of your units. You and your allies get +1 to attack rolls in battles in its space.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-champion-s-crown","deck":"forge","name":"Champion’s Crown","phase":"Recruit","text":"Equip one of your units. It becomes a Hero (it can enter dungeons) and you gain +2g income while it lives.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-commission","deck":"forge","name":"Commission","phase":"Any","text":"Take an Equip card from your deck (or discard pile).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-refit","deck":"forge","name":"Refit","phase":"Recruit","text":"Move equipment from one of your units to another of your units in the same or an adjacent space.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-master-s-order","deck":"forge","name":"Master’s Order","phase":"Draw","text":"Pay 10g. Look at the top 3 Treasure cards and take 1. The rest stay in order.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-replica","deck":"forge","name":"Replica","phase":"Recruit","text":"Copy equipment from one of your units onto another of your units in the same space. The copy is lost if its unit dies.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-blunted-blades","deck":"forge","name":"Blunted Blades","phase":"Any","text":"Every dungeon is revealed to you. Then pick 1. All of its guardians’ dice become d6.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-corrode","deck":"forge","name":"Corrode","phase":"Any","text":"Every dungeon is revealed to you. Then pick 1. Its guardians lose their keywords.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-delver-s-anvil","deck":"forge","name":"Delver’s Anvil","phase":"Any","text":"Each dungeon you clear also gives you a random Equip card, for the rest of the game.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-reclaim","deck":"forge","name":"Reclaim","phase":"Recruit","text":"Take equipment off one of your units and return it to your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"forge-prospector-s-claim","deck":"forge","name":"Prospector’s Claim","phase":"Any","text":"Every dungeon is revealed to you. The next dungeon you clear gives double gold.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-stunt-double","deck":"illusion","name":"Stunt Double","phase":"Move","text":"One of your units becomes hidden and an illusory copy of it takes its place. Illusory copies look real to other players, deal no damage, and vanish when hit or when a battle starts. When the copy vanishes, your unit is revealed in a puff of smoke.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-doppelgangers","deck":"illusion","name":"Doppelgangers","phase":"Any","text":"Create 2 illusory copies of one of your units in its space. Only you can tell them apart. They deal no damage and vanish when hit or when a battle starts.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-glamor","deck":"illusion","name":"Glamor","phase":"Any","text":"Each of the next 5 units you buy can be disguised as a different unit type. Other players see the disguise, you see the real unit.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-parlour-game","deck":"illusion","name":"Parlour Game","phase":"Income","text":"Challenge another player to rock, paper, scissors. If you win, gain 10g. If they win, you both gain 5g. Draws are replayed.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-sleight-of-hand","deck":"illusion","name":"Sleight of Hand","phase":"Recruit","text":"Each of the next 5 units you buy is hidden, and an illusory copy of it appears in its place. Each hidden unit is revealed in a puff of smoke when its copy vanishes.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-levitation","deck":"illusion","name":"Levitation","phase":"Move","text":"One of your groups gains Flying this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-banish","deck":"illusion","name":"Banish","phase":"Move","text":"One group of any kingdom (yours or an enemy’s) vanishes until the start of next turn, then reappears in the same space. It can’t be attacked or targeted while it’s gone.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-misdirection","deck":"illusion","name":"Misdirection","phase":"Combat","text":"Pick an enemy group in a battle. Only half of its units (rounded up) roll this combat round.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-masquerade","deck":"illusion","name":"Masquerade","phase":"Any","text":"One of your units turns into a different unit type that costs the same or less this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-polymorph","deck":"illusion","name":"Polymorph","phase":"Any","text":"Turn an enemy unit on land into a Foot Soldier this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-smoke-and-mirrors","deck":"illusion","name":"Smoke and Mirrors","phase":"Draw","text":"Every unit on the map looks like a random unit type to everyone but you this turn.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-pick-a-card","deck":"illusion","name":"Pick a Card","phase":"Income","text":"Pick a player. Their hand is revealed to you and you pick 1 of their Event cards. They then pick 1 of their own Event cards. If they picked a different Event card, you steal yours (it is destroyed when you use it, and they keep a copy in their discard pile). If it’s the same Event card, you both gain 5g.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-mind-reader","deck":"illusion","name":"Mind Reader","phase":"Income","text":"Secretly pick a number from 1 to 6 and have another player guess it. If they guess right, you both gain that much gold. If not, you gain double.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"illusion-hall-of-mirrors","deck":"illusion","name":"Hall of Mirrors","phase":"Any","text":"Pick one of your groups. Illusory copies of it appear on up to 2 free adjacent spaces, and the real group is secretly shuffled into one of the spaces. The group can’t move this turn and the copies vanish at the end of the turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-ignite","deck":"spark","name":"Ignite","phase":"Move","text":"Ignite an allied space for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-hurl-torch","deck":"spark","name":"Hurl Torch","phase":"Move","text":"Ignite a space next to one of your units for 3 turns.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wildfire","deck":"spark","name":"Wildfire","phase":"Move","text":"Pick an ignited space. All adjacent spaces become ignited for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-scorched-earth","deck":"spark","name":"Scorched Earth","phase":"Income","text":"Pick a region next to your spaces. Enemy units that move through a space in it pay you 1g, up to 10g in total and 10g from each player.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-wall-of-fire","deck":"spark","name":"Wall of Fire","phase":"Move","text":"Pick a space next to an allied space, and a second space within two spaces of it. Create a wall of fire between them. Units that enter either space take a 1d10 attack.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-fireball","deck":"spark","name":"Fireball","phase":"Any","text":"Ignite a space for 1 turn and deal 1 hit to it and to each adjacent space.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-firestorm","deck":"spark","name":"Firestorm","phase":"Conquest","text":"Pick a region next to your spaces. All units in it, yours included, take a 1d6 attack when moving within it.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-ember-trap","deck":"spark","name":"Ember Trap","phase":"Recruit","text":"Place a hidden Trap card. When triggered, the enemy units are Frozen and the space ignites.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-rising-heat","deck":"spark","name":"Rising Heat","phase":"Draw","text":"Storm surge range is 1 space longer this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-kindle","deck":"spark","name":"Kindle","phase":"Income","text":"Gain 1g for each ignited space (max 10g) and draw 2 Event cards.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-blaze-of-glory","deck":"spark","name":"Blaze of Glory","phase":"Move","text":"Pick a Wizard. It gets +1 move and Flying, then explodes at the start of the Combat phase. It dies and deals 5 hits to its space and 2 hits to each adjacent space, split between all units there, allied units included.","plays":[3],"note":{"1":"","2":"","3":""},"cond":"when played; the explosion comes at the start of Combat"},{"id":"spark-volcanic-fumes","deck":"spark","name":"Volcanic Fumes","phase":"Recruit","text":"Place 2 hidden Trap cards. Each triggers when an adjacent space ignites. Its own space then ignites and deals its ignite damage at once.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"spark-smouldering-ruins","deck":"spark","name":"Smouldering Ruins","phase":"Conquest","text":"Spaces you capture this turn ignite for 2 turns.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-backflash","deck":"spark","name":"Backflash","phase":"Conquest","text":"Deal 1 hit to each enemy space adjacent to an ignited space (once for each ignited space next to it).","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"spark-napalm","deck":"spark","name":"Napalm","phase":"Combat","text":"Ignite the space of one of your battles for 1 turn. Deal 2 hits to its enemy units.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-abyssal-aid","deck":"sleet","name":"Abyssal Aid","phase":"Recruit","text":"Gain a free Warship.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-deep-ones-landing","deck":"sleet","name":"Deep Ones Landing","phase":"Move","text":"Spawn a Foot Soldier on every land space next to a sea space you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-tsunami","deck":"sleet","name":"Tsunami","phase":"Combat","text":"Deal 1 hit against every enemy space next to a sea space you control.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-tentacle-snare","deck":"sleet","name":"Tentacle Snare","phase":"Recruit","text":"Place a hidden Trap card and pick an adjacent space. When triggered, units that step on the space are moved to the picked space this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-frozen-gaze","deck":"sleet","name":"Gaze of the Deep","phase":"Move","text":"Pick an enemy group. It is Frozen.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-whispering-blizzard","deck":"sleet","name":"Whispering Tide","phase":"Move","text":"Pick a region. Entering or leaving it costs 1 extra move this turn.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-iceberg","deck":"sleet","name":"Sunken Spire","phase":"Recruit","text":"Place a hidden Trap card on a sea space. When triggered, enemy units there are Frozen.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-gift-of-the-deep","deck":"sleet","name":"Gift of the Deep","phase":"Income","text":"Gain 1g for each sea space you control (max 10g).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-trawl","deck":"sleet","name":"Trawl","phase":"Draw","text":"Draw 2 Event cards or 1 Treasure card.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-spreading-madness","deck":"sleet","name":"Spreading Madness","phase":"Combat","text":"Pick one of your battles. Enemy units in it roll one die tier lower for the rest of the battle (d10 becomes d8, minimum d6).","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-siren-song","deck":"sleet","name":"Siren Song","phase":"Move","text":"Pick an enemy group and a sea space you control. The group uses all its moves to get to that space.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-delirium","deck":"sleet","name":"Delirium","phase":"Move","text":"Pick an enemy group in a space without a castle. It becomes neutral for 2 turns. It cannot move and anyone can attack it.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-drowned-dominion","deck":"sleet","name":"Drowned Dominion","phase":"Conquest","text":"Capture every empty sea space next to your allied land spaces.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"sleet-sea-monster","deck":"sleet","name":"Sea Monster","phase":"Recruit","text":"Place a hidden Trap card on an empty land space next to a sea space you control. When triggered, a Monster leaps from the sea and attacks the group that triggered it.","plays":[1],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"sleet-abyssal-ascension","deck":"sleet","name":"Abyssal Ascension","phase":"Any","text":"Lasting. Your units can move across sea spaces but cannot stop on them. At the start of each Draw phase, summon an Abyssal Herald at your capital, or add a Worshipper to it if it is there. Playing it summons an Abyssal Herald with 1 Worshipper and you pick its first keyword. It grows with its Worshippers, up to 15. You can have one.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shroud-of-night","deck":"smoke","name":"Shroud of Night","phase":"Recruit","text":"Pick a region you control. Cover it in smoke.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-walk","deck":"smoke","name":"Shadow Walk","phase":"Move","text":"Your units gain Flying while inside your smoke this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-night-wind","deck":"smoke","name":"Night Wind","phase":"Move","text":"Your units with Flying get +1 move this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-vanish","deck":"smoke","name":"Vanish","phase":"Move","text":"Pick an allied group. It is hidden this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-backstab","deck":"smoke","name":"Backstab","phase":"Any","text":"Your next attack from behind an enemy group, between it and its capital, gives your attacking units Rampage.","plays":[1,2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-choking-smoke","deck":"smoke","name":"Choking Smoke","phase":"Draw","text":"Cover your capital in smoke. It spreads to adjacent spaces once a turn, 2 times. Enemy units in any of your smoke get -1 to attack rolls. This does not affect d6 rolls.","plays":[1,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-step","deck":"smoke","name":"Shadow Step","phase":"Any","text":"Pick up to 5 units in a space. Their next move gains Blink and they are hidden until they move.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-smoke-bomb","deck":"smoke","name":"Smoke Bomb","phase":"Recruit","text":"Cover 1 space in smoke. It spreads to adjacent spaces 1 turn after it is played.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-watching-eyes","deck":"smoke","name":"Watching Eyes","phase":"Recruit","text":"Place a hidden Trap card. When triggered, those enemy units cannot move towards your units this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":"when the trap is triggered"},{"id":"smoke-jumpscare","deck":"smoke","name":"Jumpscare","phase":"Any","text":"Pick one of your smoke spaces. 5 random illusions appear there.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-assassinate","deck":"smoke","name":"Assassinate","phase":"Move","text":"Your units that declare a battle while hidden deal 2 HP of damage with each hit and gain Arcane sight in the first combat round.","plays":[1,2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-smoke-trail","deck":"smoke","name":"Smoke Trail","phase":"Conquest","text":"Cover each space you captured this turn in smoke.","plays":[1,2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-creeping-shadow","deck":"smoke","name":"Creeping Shadow","phase":"Recruit","text":"Cover a space next to your smoke in smoke.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-cloak-of-shadows","deck":"smoke","name":"Cloak of Shadows","phase":"Combat","text":"Your units in your smoke gain Training this turn.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-shadow-leap","deck":"smoke","name":"Shadow Leap","phase":"Move","text":"Pick up to 5 units in your smoke. They teleport to another of your smoke spaces.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-thieves-cut","deck":"smoke","name":"Thieves' Cut","phase":"Income","text":"Gain 1g for each of your smoke spaces, up to 10g.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"smoke-twin-shadows","deck":"smoke","name":"Twin Shadows","phase":"Draw","text":"Draw 1 Event card. Create a free copy of Smoke Bomb or Shadow Step in your hand.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"beast-pack-instinct","deck":"beast","name":"Pack Instinct","phase":"Any","text":"When you defeat a dungeon guardian, it joins you as an allied guardian next to its dungeon. Allied guardians move 2 and hunt the closest enemy units. For the rest of the game.","plays":[2,3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"beast-call-of-the-wild","deck":"beast","name":"Call of the Wild","phase":"Recruit","text":"Pick a land space you control with no enemy units. Summon 3 allied guardians there.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"beast-prowl","deck":"beast","name":"Prowl","phase":"Combat","text":"Every enemy group on a land space next to one of your spaces is attacked by a hunting guardian this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"beast-trapper-s-cache","deck":"beast","name":"Trapper’s Cache","phase":"Any","text":"Draw 1 Event card. Pick Blunted Blades, Corrode or Prospector’s Claim. Gain a bonus copy of that Event card.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"beast-tame-the-brood","deck":"beast","name":"Tame the Brood","phase":"Recruit","text":"Pick a space with allied guardians. Pick Rampage, Hidden, Blink, a random guardian keyword or a random die. All allied guardians there gain it for the rest of the game.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"beast-monster-hunter-s-creed","deck":"beast","name":"Monster Hunter’s Creed","phase":"Draw","text":"All your units are Heroes this turn.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"beast-lair-sense","deck":"beast","name":"Lair Sense","phase":"Any","text":"Every dungeon is revealed to you until it is defeated.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"beast-unleash-the-pack","deck":"beast","name":"Unleash the Pack","phase":"Move","text":"Every dungeon’s guardians become your allied guardians next to their dungeon. This does not defeat the dungeons. They are refilled and sealed for 1 turn.","plays":[3],"note":{"1":"","2":"","3":""},"cond":""},{"id":"beast-beastbreaker","deck":"beast","name":"Beastbreaker","phase":"Conquest","text":"Pick a dungeon next to one of your spaces. Defeat it without a fight.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"beast-scent-trail","deck":"beast","name":"Scent Trail","phase":"Draw","text":"For the next 3 turns, the first time each of your units moves closer to the nearest dungeon each turn, it gets +1 move.","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"beast-hidden-nest","deck":"beast","name":"Hidden Nest","phase":"Any","text":"Pick a dungeon. Double its guardians until it is defeated.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"beast-trophy-pelts","deck":"beast","name":"Trophy Pelts","phase":"Income","text":"Gain 2g for each allied guardian you have (max 10g).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"beast-tribal-drums","deck":"beast","name":"Tribal Drums","phase":"Recruit","text":"Pick a space with allied guardians. It gains 1 allied guardian for each dungeon you have defeated (max 4).","plays":[1],"note":{"1":"","2":"","3":""},"cond":""},{"id":"beast-bloodscent","deck":"beast","name":"Bloodscent","phase":"Any","text":"Pick an enemy group. All your allied guardians hunt that group until they reach it.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-build-fort","deck":"stone","name":"Build: Fortification","phase":"Recruit","text":"A Fortification stands on an allied space. Costs 10g with Master Builder.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-build-wall","deck":"stone","name":"Build: Rampart","phase":"Recruit","text":"A wall runs along the borders of the picked space. Costs 10g with Master Builder.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-build-shield","deck":"stone","name":"Build: Bulwark Dome","phase":"Recruit","text":"A dome covers the picked space. Costs 10g with Master Builder.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""},{"id":"stone-build-pontoon","deck":"stone","name":"Build: Causeway","phase":"Recruit","text":"A Causeway links the shores. Costs 10g with Master Builder.","plays":[2],"note":{"1":"","2":"","3":""},"cond":""}],DECKS=[{"id":"blood","name":"Blood"},{"id":"greed","name":"Greed"},{"id":"stone","name":"Stone"},{"id":"sleet","name":"Salt"},{"id":"smoke","name":"Smoke"},{"id":"spark","name":"Spark"},{"id":"nature","name":"Nature"},{"id":"beast","name":"Beast"},{"id":"momentum","name":"Momentum"},{"id":"fate","name":"Fate"},{"id":"undead","name":"Plague"},{"id":"stars","name":"Stars"},{"id":"forge","name":"Forge"},{"id":"illusion","name":"Illusion"}];
 var NS="http://www.w3.org/2000/svg";
 var G={units:[],fogOn:false},cells=[],regs=[],FXT=null;
 for(var i=0;i<5;i++)cells.push({p:[110+(i-2)*34,85+(i%2?20:-18)],reg:0,sea:false,dungeon:false});
@@ -181,7 +187,7 @@ var DFX={fate:{c:["#fff","#0ff","#f0c"]},spark:{c:["#ff7a1a","#ffb02e","#fff3b0"
 var smkFillId=0;
 function cardById(id){for(var i=0;i<CARDS.length;i++)if(CARDS[i].id===id)return {id:id,deck:CARDS[i].deck,text:CARDS[i].text};return null}
 var SEALIDS={lasting:[]};var W=220,H=170;
-var MEAS={"blood-offering|1|0":3793,"blood-blood-gate|2|0":5882,"blood-sacrificial-pact|2|0":4484,"blood-boiling-blood|2|0":4484,"blood-blinding-blood|2|0":4483,"blood-dissolve|2|0":4381,"blood-transmutation|2|0":4381,"blood-blood-money|1|0":3781,"blood-fresh-meat|1|0":4381,"blood-fresh-meat|3|0":4381,"blood-arcane-awakening|1|0":4383,"blood-martial-training|1|0":4382,"blood-monstrous-transmutation|2|0":4382,"blood-vaporous-transmutation|2|0":4381,"blood-draconic-transmutation|3|0":4381,"greed-truce|3|0":2896,"greed-bribe|2|0":2582,"greed-tribute|1|0":1951,"greed-plunder|2|0":2241,"greed-inflation|2|0":3402,"greed-mercenary|1|0":2581,"greed-bulk-order|1|0":4201,"greed-shared-wealth|1|0":3051,"greed-treasure-broker|2|0":3421,"greed-black-market|2|0":2802,"greed-trade-embargo|1|0":1951,"greed-land-swap|1|0":2731,"greed-hostile-takeover|2|0":2582,"greed-embezzlement|1|0":1951,"greed-interest|1|0":3401,"greed-market-crash|2|0":3404,"stone-master-builder|1|0":3402,"stone-master-builder|3|0":3401,"stone-demolish|2|0":2025,"stone-stone-roads|3|0":2609,"stone-trench-line|1|0":2701,"stone-garrison|1|0":2701,"stone-annexation|2|0":2643,"stone-reinforced-walls|1|0":2482,"stone-muster|1|0":2200,"stone-unyielding|2|0":2905,"stone-unyielding|2|0|o":66,"stone-dig-in|1|0":2642,"stone-watchtowers|2|0":3202,"stone-toll-gates|1|0":2441,"stone-boiling-oil|1|0":3102,"stone-high-ground|1|0":3402,"stone-quarry|1|0":2603,"stone-razorwire|1|0":2603,"stone-entrench|1|0":2701,"stone-build-fort|2|0":3250,"stone-build-wall|2|0":2482,"stone-build-shield|2|0":2201,"stone-build-pontoon|2|0":2801,"sleet-abyssal-aid|1|0":2875,"sleet-deep-ones-landing|1|0":2611,"sleet-deep-ones-landing|2|0":2611,"sleet-deep-ones-landing|3|0":4048,"sleet-tsunami|1|0":2849,"sleet-tsunami|2|0":3056,"sleet-tsunami|3|0":4127,"sleet-tentacle-snare|1|0":2571,"sleet-frozen-gaze|1|0":3002,"sleet-whispering-blizzard|1|0":2792,"sleet-whispering-blizzard|2|0":2791,"sleet-whispering-blizzard|3|0":3813,"sleet-whispering-blizzard|3|0|o":15,"sleet-iceberg|1|0":2951,"sleet-gift-of-the-deep|1|0":2384,"sleet-trawl|1|0":2762,"sleet-spreading-madness|2|0":2841,"sleet-spreading-madness|2|0|o":47,"sleet-siren-song|1|0":2794,"sleet-delirium|2|0":2681,"sleet-delirium|2|0|o":190,"sleet-drowned-dominion|1|0":2321,"sleet-drowned-dominion|2|0":3040,"sleet-drowned-dominion|3|0":4080,"sleet-sea-monster|1|0":2482,"sleet-abyssal-ascension|3|0":3980,"sleet-abyssal-ascension|3|0|o":59,"sleet-abyssal-ascension|2|2":2903,"sleet-abyssal-ascension|3|3":3143,"sleet-abyssal-ascension|3|4":8001,"sleet-abyssal-ascension|3|4|o":103,"nature-scavenge|1|0":2021,"nature-forage|1|0":2328,"nature-summon-storm|1|0":2554,"nature-root-bridge|1|0":2481,"nature-strangling-vines|1|0":2401,"nature-strangling-vines|2|0":2759,"nature-strangling-vines|3|0":2943,"nature-hunted|1|0":2733,"nature-sinkhole|1|0":2277,"nature-brambles|1|0":2521,"nature-ambush|2|0":2745,"nature-bountiful-harvest|1|0":2254,"nature-locust-swarm|1|0":1835,"nature-locust-swarm|2|0":2790,"nature-locust-swarm|3|0":2980,"nature-whirlpool|1|0":2560,"nature-verdant-growth|3|0":3887,"nature-verdant-growth|3|0|o":35,"momentum-sprint|2|0":1663,"momentum-blink|2|0":1499,"momentum-bullet-time|3|0":2401,"momentum-clean-break|1|0":1341,"momentum-rapid-retreat|1|0":1637,"momentum-strafe|1|0":1707,"momentum-preemptive-strike|1|0":991,"momentum-flanking-maneuvers|1|0":1121,"momentum-rapid-deployment|2|0":1961,"momentum-taxes|1|0":1680,"momentum-momentum|1|0":1277,"momentum-forced-march|1|0":1734,"momentum-evasive-maneuvers|1|0":1201,"momentum-change-of-plans|1|0":1320,"momentum-change-of-plans|1|0|o":122,"smoke-shroud-of-night|1|0":2509,"smoke-shroud-of-night|2|0":2462,"smoke-shroud-of-night|3|0":3502,"smoke-shadow-walk|1|0":2255,"smoke-night-wind|1|0":2026,"smoke-vanish|1|0":2350,"smoke-backstab|1|0":2032,"smoke-backstab|2|0":2252,"smoke-choking-smoke|1|0":2401,"smoke-choking-smoke|3|0":3502,"smoke-shadow-step|1|0":2123,"smoke-smoke-bomb|1|0":3071,"smoke-watching-eyes|2|0":2517,"smoke-jumpscare|1|0":2246,"smoke-assassinate|1|0":1901,"smoke-assassinate|2|0":2502,"smoke-smoke-trail|1|0":2478,"smoke-smoke-trail|2|0":2663,"smoke-smoke-trail|3|0":3501,"smoke-creeping-shadow|1|0":2522,"smoke-cloak-of-shadows|1|0":2087,"smoke-shadow-leap|1|0":2333,"smoke-thieves-cut|1|0":2011,"smoke-twin-shadows|1|0":2301,"spark-ignite|1|0":2173,"spark-hurl-torch|1|0":2421,"spark-wildfire|1|0":2214,"spark-wildfire|2|0":2350,"spark-wildfire|3|0":3375,"spark-wildfire|3|0|o":35,"spark-scorched-earth|1|0":3638,"spark-scorched-earth|2|0":3637,"spark-scorched-earth|3|0":3739,"spark-wall-of-fire|2|0":2213,"spark-fireball|1|0":2887,"spark-fireball|2|0":2922,"spark-fireball|3|0":3807,"spark-firestorm|1|0":2707,"spark-firestorm|2|0":3004,"spark-firestorm|3|0":3747,"spark-ember-trap|1|0":1937,"spark-rising-heat|1|0":1941,"spark-kindle|1|0":1891,"spark-blaze-of-glory|3|0":11126,"spark-blaze-of-glory|3|0|o":545,"spark-volcanic-fumes|1|0":2150,"spark-volcanic-fumes|2|0":2239,"spark-volcanic-fumes|3|0":2632,"spark-smouldering-ruins|1|0":2909,"spark-smouldering-ruins|2|0":3195,"spark-smouldering-ruins|3|0":3202,"spark-backflash|1|0":1771,"spark-backflash|2|0":1911,"spark-backflash|3|0":2051,"spark-backflash|3|0|o":15,"spark-napalm|1|0":3400,"fate-reroll|1|0":3561,"fate-favoured|1|0":1700,"fate-unlucky|1|0":1700,"fate-scry|1|0":2602,"fate-counterspell|2|0":1427,"fate-omen|1|0":2601,"fate-unravel|2|0":1430,"fate-rewrite|1|0":1226,"fate-fated-ground|2|0":2252,"fate-reversal-of-fortune|2|0":1700,"fate-future-sight|1|0":1600,"fate-future-sight|3|0":2404,"fate-future-sight|3|0|o":35,"fate-rewind|3|0":4300,"fate-rewind|3|0|o":35,"fate-expedite-profit|1|0":1226,"fate-dimension-hop|1|0":1700,"fate-recall|1|0":1226,"undead-wither|3|0":3423,"undead-enfeeble|1|0":2441,"undead-silence|2|0":2992,"undead-blight|1|0":2992,"undead-noxious-gas|2|0":2381,"undead-rot|2|0":3862,"undead-zombie-horde|1|0":2282,"undead-reanimate|1|0":2447,"undead-poisoned-wells|1|0":3053,"undead-famine|3|0":4012,"undead-cannibalise|1|0":3441,"undead-restoring-decay|1|0":3512,"undead-mounting-dread|1|0":3401,"undead-decay|2|0":3513,"undead-touch-of-death|1|0":1959,"undead-pandemic|1|0":3122,"forge-masterwork-plate|2|0":3378,"forge-tempering|1|0":3381,"forge-tempering|3|0":3381,"forge-tempering|3|0|o":22,"forge-salvage|1|0":2600,"forge-berserker-greaves|2|0":3378,"forge-war-standard|2|0":3386,"forge-champion-s-crown|2|0":3342,"forge-commission|1|0":2600,"forge-refit|1|0":2145,"forge-master-s-order|1|0":2800,"forge-replica|1|0":3642,"forge-blunted-blades|1|0":2400,"forge-corrode|1|0":2645,"forge-delver-s-anvil|1|0":2600,"forge-delver-s-anvil|3|0":2731,"forge-reclaim|1|0":1587,"forge-prospector-s-claim|1|0":2501,"stars-shooting-star|1|0":1790,"stars-shooting-star|1|0|o":34,"stars-shooting-star|2|0":1824,"stars-shooting-star|2|0|o":75,"stars-shooting-star|3|0":2465,"stars-shooting-star|3|0|o":238,"stars-meteor-shower|1|0":1916,"stars-meteor-shower|2|0":1955,"stars-meteor-shower|2|0|o":27,"stars-meteor-shower|3|0":3385,"stars-meteor-shower|3|0|o":221,"stars-moonlit-path|1|0":2755,"stars-silence|2|0":3001,"stars-aurora-veil|2|0":3101,"stars-supernova|1|0":2100,"stars-stargazing|1|0":2701,"stars-stargazing|3|0":2701,"stars-constellation|2|0":3762,"stars-starlight|2|0":2401,"stars-wishing-star|1|0":2601,"stars-black-hole|2|0":3001,"stars-wormhole|2|0":3051,"stars-starfall|1|0":2052,"stars-starfall|2|0":2103,"stars-starfall|3|0":2204,"stars-starfall|3|0|o":31,"stars-starlance|1|0":1710,"stars-counterspell|2|0":2201,"stars-stardust|1|0":2801,"stars-celestial-alignment|3|0":3201,"illusion-stunt-double|1|0":2003,"illusion-doppelgangers|1|0":3070,"illusion-glamor|1|0":2600,"illusion-parlour-game|2|0":2301,"illusion-sleight-of-hand|1|0":900,"illusion-levitation|1|0":2301,"illusion-banish|2|0":2402,"illusion-misdirection|2|0":2441,"illusion-masquerade|1|0":2472,"illusion-polymorph|2|0":2472,"illusion-smoke-and-mirrors|3|0":2953,"illusion-smoke-and-mirrors|3|0|o":25,"illusion-pick-a-card|2|0":2441,"illusion-mind-reader|2|0":2600,"illusion-hall-of-mirrors|2|0":2801};
+var MEAS={"blood-offering|1|0":3793,"blood-blood-gate|2|0":5882,"blood-sacrificial-pact|2|0":4484,"blood-boiling-blood|2|0":4484,"blood-blinding-blood|2|0":4483,"blood-dissolve|2|0":4381,"blood-transmutation|2|0":4381,"blood-blood-money|1|0":3781,"blood-fresh-meat|1|0":4381,"blood-fresh-meat|3|0":4381,"blood-monstrous-transmutation|2|0":4382,"blood-draconic-transmutation|3|0":4381,"greed-truce|3|0":2896,"greed-bribe|2|0":2582,"greed-tribute|1|0":1951,"greed-plunder|2|0":2241,"greed-inflation|2|0":3402,"greed-mercenary|1|0":2581,"greed-bulk-order|1|0":4201,"greed-shared-wealth|1|0":3051,"greed-treasure-broker|2|0":3421,"greed-black-market|2|0":2802,"greed-trade-embargo|1|0":1951,"greed-land-swap|1|0":2731,"greed-hostile-takeover|2|0":2582,"greed-embezzlement|1|0":1951,"greed-interest|1|0":3401,"greed-market-crash|2|0":3404,"stone-master-builder|1|0":3402,"stone-master-builder|3|0":3401,"stone-demolish|2|0":2025,"stone-stone-roads|3|0":2609,"stone-trench-line|1|0":2701,"stone-garrison|1|0":2701,"stone-annexation|2|0":2643,"stone-reinforced-walls|1|0":2482,"stone-muster|1|0":2200,"stone-unyielding|2|0":2905,"stone-unyielding|2|0|o":66,"stone-dig-in|1|0":2642,"stone-watchtowers|2|0":3202,"stone-toll-gates|1|0":2441,"stone-boiling-oil|1|0":3102,"stone-high-ground|1|0":3402,"stone-quarry|1|0":2603,"stone-razorwire|1|0":2603,"stone-entrench|1|0":2701,"stone-build-fort|2|0":3250,"stone-build-wall|2|0":2482,"stone-build-shield|2|0":2201,"stone-build-pontoon|2|0":2801,"sleet-abyssal-aid|1|0":2875,"sleet-deep-ones-landing|1|0":2611,"sleet-deep-ones-landing|2|0":2611,"sleet-deep-ones-landing|3|0":4048,"sleet-tsunami|1|0":2849,"sleet-tsunami|2|0":3056,"sleet-tsunami|3|0":4127,"sleet-tentacle-snare|1|0":2571,"sleet-frozen-gaze|1|0":3002,"sleet-whispering-blizzard|1|0":2792,"sleet-whispering-blizzard|2|0":2791,"sleet-whispering-blizzard|3|0":3813,"sleet-whispering-blizzard|3|0|o":15,"sleet-iceberg|1|0":2951,"sleet-gift-of-the-deep|1|0":2384,"sleet-trawl|1|0":2762,"sleet-spreading-madness|2|0":2841,"sleet-spreading-madness|2|0|o":47,"sleet-siren-song|1|0":2794,"sleet-delirium|2|0":2681,"sleet-delirium|2|0|o":190,"sleet-drowned-dominion|1|0":2321,"sleet-drowned-dominion|2|0":3040,"sleet-drowned-dominion|3|0":4080,"sleet-sea-monster|1|0":2482,"sleet-abyssal-ascension|3|0":3980,"sleet-abyssal-ascension|3|0|o":59,"sleet-abyssal-ascension|2|2":2903,"sleet-abyssal-ascension|3|3":3143,"sleet-abyssal-ascension|3|4":8001,"sleet-abyssal-ascension|3|4|o":103,"nature-scavenge|1|0":2021,"nature-forage|1|0":2328,"nature-summon-storm|1|0":2554,"nature-root-bridge|1|0":2481,"nature-strangling-vines|1|0":2401,"nature-strangling-vines|2|0":2759,"nature-strangling-vines|3|0":2943,"nature-hunted|1|0":2733,"nature-sinkhole|1|0":2277,"nature-brambles|1|0":2521,"nature-ambush|2|0":2745,"nature-bountiful-harvest|1|0":2254,"nature-locust-swarm|1|0":1835,"nature-locust-swarm|2|0":2790,"nature-locust-swarm|3|0":2980,"nature-whirlpool|1|0":2560,"nature-verdant-growth|3|0":3887,"nature-verdant-growth|3|0|o":35,"momentum-sprint|2|0":1663,"momentum-blink|2|0":1499,"momentum-bullet-time|3|0":2401,"momentum-clean-break|1|0":1341,"momentum-rapid-retreat|1|0":1637,"momentum-strafe|1|0":1707,"momentum-preemptive-strike|1|0":991,"momentum-flanking-maneuvers|1|0":1121,"momentum-rapid-deployment|2|0":1961,"momentum-taxes|1|0":1680,"momentum-momentum|1|0":1277,"momentum-forced-march|1|0":1734,"momentum-evasive-maneuvers|1|0":1201,"momentum-change-of-plans|1|0":1320,"momentum-change-of-plans|1|0|o":122,"smoke-shroud-of-night|1|0":2509,"smoke-shroud-of-night|2|0":2462,"smoke-shroud-of-night|3|0":3502,"smoke-shadow-walk|1|0":2255,"smoke-night-wind|1|0":2026,"smoke-vanish|1|0":2350,"smoke-backstab|1|0":2032,"smoke-backstab|2|0":2252,"smoke-choking-smoke|1|0":2401,"smoke-choking-smoke|3|0":3502,"smoke-shadow-step|1|0":2123,"smoke-smoke-bomb|1|0":3071,"smoke-watching-eyes|2|0":2517,"smoke-jumpscare|1|0":2246,"smoke-assassinate|1|0":1901,"smoke-assassinate|2|0":2502,"smoke-smoke-trail|1|0":2478,"smoke-smoke-trail|2|0":2663,"smoke-smoke-trail|3|0":3501,"smoke-creeping-shadow|1|0":2522,"smoke-cloak-of-shadows|1|0":2087,"smoke-shadow-leap|1|0":2333,"smoke-thieves-cut|1|0":2011,"smoke-twin-shadows|1|0":2301,"spark-ignite|1|0":2173,"spark-hurl-torch|1|0":2421,"spark-wildfire|1|0":2214,"spark-wildfire|2|0":2350,"spark-wildfire|3|0":3375,"spark-wildfire|3|0|o":35,"spark-scorched-earth|1|0":3638,"spark-scorched-earth|2|0":3637,"spark-scorched-earth|3|0":3739,"spark-wall-of-fire|2|0":2213,"spark-fireball|1|0":2887,"spark-fireball|2|0":2922,"spark-fireball|3|0":3807,"spark-firestorm|1|0":2707,"spark-firestorm|2|0":3004,"spark-firestorm|3|0":3747,"spark-ember-trap|1|0":1937,"spark-rising-heat|1|0":1941,"spark-kindle|1|0":1891,"spark-blaze-of-glory|3|0":11126,"spark-blaze-of-glory|3|0|o":545,"spark-volcanic-fumes|1|0":2150,"spark-volcanic-fumes|2|0":2239,"spark-volcanic-fumes|3|0":2632,"spark-smouldering-ruins|1|0":2909,"spark-smouldering-ruins|2|0":3195,"spark-smouldering-ruins|3|0":3202,"spark-backflash|1|0":1771,"spark-backflash|2|0":1911,"spark-backflash|3|0":2051,"spark-backflash|3|0|o":15,"spark-napalm|1|0":3400,"fate-reroll|1|0":3561,"fate-favoured|1|0":1700,"fate-unlucky|1|0":1700,"fate-scry|1|0":2602,"fate-counterspell|2|0":1427,"fate-omen|1|0":2601,"fate-unravel|2|0":1430,"fate-rewrite|1|0":1226,"fate-fated-ground|2|0":2252,"fate-reversal-of-fortune|2|0":1700,"fate-future-sight|1|0":1600,"fate-future-sight|3|0":2404,"fate-future-sight|3|0|o":35,"fate-rewind|3|0":4300,"fate-rewind|3|0|o":35,"fate-expedite-profit|1|0":1226,"fate-dimension-hop|1|0":1700,"fate-recall|1|0":1226,"undead-wither|3|0":3423,"undead-enfeeble|1|0":2441,"undead-silence|2|0":2992,"undead-blight|1|0":2992,"undead-noxious-gas|2|0":2381,"undead-rot|2|0":3862,"undead-zombie-horde|1|0":2282,"undead-reanimate|1|0":2447,"undead-poisoned-wells|1|0":3053,"undead-famine|3|0":4012,"undead-cannibalise|1|0":3441,"undead-restoring-decay|1|0":3512,"undead-mounting-dread|1|0":3401,"undead-decay|2|0":3513,"undead-touch-of-death|1|0":1959,"undead-pandemic|1|0":3122,"forge-masterwork-plate|2|0":3378,"forge-tempering|1|0":3381,"forge-tempering|3|0":3381,"forge-tempering|3|0|o":22,"forge-salvage|1|0":2600,"forge-berserker-greaves|2|0":3378,"forge-war-standard|2|0":3386,"forge-champion-s-crown|2|0":3342,"forge-commission|1|0":2600,"forge-refit|1|0":2145,"forge-master-s-order|1|0":2800,"forge-replica|1|0":3642,"forge-blunted-blades|1|0":2400,"forge-corrode|1|0":2645,"forge-delver-s-anvil|1|0":2600,"forge-delver-s-anvil|3|0":2731,"forge-reclaim|1|0":1587,"forge-prospector-s-claim|1|0":2501,"stars-shooting-star|1|0":1790,"stars-shooting-star|1|0|o":34,"stars-shooting-star|2|0":1824,"stars-shooting-star|2|0|o":75,"stars-shooting-star|3|0":2465,"stars-shooting-star|3|0|o":238,"stars-meteor-shower|1|0":1916,"stars-meteor-shower|2|0":1955,"stars-meteor-shower|2|0|o":27,"stars-meteor-shower|3|0":3385,"stars-meteor-shower|3|0|o":221,"stars-moonlit-path|1|0":2755,"stars-silence|2|0":3001,"stars-aurora-veil|2|0":3101,"stars-supernova|1|0":2100,"stars-stargazing|1|0":2701,"stars-stargazing|3|0":2701,"stars-constellation|2|0":3762,"stars-starlight|2|0":2401,"stars-wishing-star|1|0":2601,"stars-black-hole|2|0":3001,"stars-wormhole|2|0":3051,"stars-starfall|1|0":2052,"stars-starfall|2|0":2103,"stars-starfall|3|0":2204,"stars-starfall|3|0|o":31,"stars-starlance|1|0":1710,"stars-counterspell|2|0":2201,"stars-stardust|1|0":2801,"stars-celestial-alignment|3|0":3201,"illusion-stunt-double|1|0":2003,"illusion-doppelgangers|1|0":3070,"illusion-glamor|1|0":2600,"illusion-parlour-game|2|0":2301,"illusion-sleight-of-hand|1|0":900,"illusion-levitation|1|0":2301,"illusion-banish|2|0":2402,"illusion-misdirection|2|0":2441,"illusion-masquerade|1|0":2472,"illusion-polymorph|2|0":2472,"illusion-smoke-and-mirrors|3|0":2953,"illusion-smoke-and-mirrors|3|0|o":25,"illusion-pick-a-card|2|0":2441,"illusion-mind-reader|2|0":2600,"illusion-hall-of-mirrors|2|0":2801,"beast-pack-instinct|2|0":2567,"beast-pack-instinct|3|0":2679,"beast-call-of-the-wild|1|0":3343,"beast-prowl|2|0":3113,"beast-trapper-s-cache|1|0":2828,"beast-tame-the-brood|1|0":1701,"beast-monster-hunter-s-creed|2|0":2934,"beast-lair-sense|1|0":2120,"beast-unleash-the-pack|3|0":3722,"beast-beastbreaker|2|0":2842,"beast-scent-trail|1|0":2051,"beast-hidden-nest|2|0":2479,"beast-trophy-pelts|1|0":1940,"beast-tribal-drums|1|0":1600,"beast-bloodscent|2|0":3221};
 /* ===== Sound kit (request BQ): effect sounds made in code with WebAudio, no files =====
    Nothing here plays during a normal game yet: the clips page uses it to review the sounds deck by deck.
    Rules: sounds follow the pictures (Small short and quiet, Medium fuller, Big long and deep), sounds never stack
@@ -2276,29 +2282,15 @@ function sndSz(t, a, b, c) {
     beat(B, 500, 0.1);
     base(t, B, 600);
   });
-  def("blood-arcane-awakening", function (t, n, B) {
-    chant(B, 0, 1500, 0.06);
-    sndPlay("ping", B + 800, function () {
-      sndTone({ at: B + 800, dur: 600, type: "sine", f0: 1175, f1: 1170, gain: 0.05, atk: 0.003, wet: 0.4 });
-    });
-    base(t, B, 400);
-  });
-  def("blood-martial-training", function (t, n, B) {
-    slam(B, 0, 0.08);
-    scrape(B, 100, 350, 0.05);
-    cry(B, 300, 800, 0.04);
+  def("blood-create-abomination", function (t, n, B) {
+    squelch(B, 0, 0.09, 500);
+    growl(B, 400, 1100, 0.08);
+    slam(B, 1300, 0.09);
     base(t, B, 400);
   });
   def("blood-monstrous-transmutation", function (t, n, B) {
     growl(B, 0, 1100, 0.08);
     slam(B, 700, 0.09);
-    base(t, B, 400);
-  });
-  def("blood-vaporous-transmutation", function (t, n, B) {
-    sndPlay("vap", B, function () {
-      sndNoise({ at: B, dur: 1100, type: "bandpass", f0: 600, f1: 2200, q: 1, gain: 0.06, atk: 0.4, wet: 0.35 });
-    });
-    squelch(B, 800, 0.06, 500);
     base(t, B, 400);
   });
   def("blood-draconic-transmutation", function (t, n, B) {
@@ -2699,7 +2691,20 @@ if (window.RealmSound) window.RealmSound.play = sndCardPlay;
 window.RealmSoundCues = { cue: SNDCUE, warp: sndWarp };
 
 /* generated by scripts/make-sound-cues.js from docs/clip-audit.json (request CA); do not edit by hand */
-SNDCUE["blood-arcane-awakening|1"] = [[2280,3783]];
+SNDCUE["beast-beastbreaker|2"] = [[1000,1800]];
+SNDCUE["beast-bloodscent|2"] = [[800,1181],[1500,2441]];
+SNDCUE["beast-call-of-the-wild|1"] = [[2000,2743]];
+SNDCUE["beast-hidden-nest|2"] = [[800,1440]];
+SNDCUE["beast-lair-sense|1"] = [[1200,1520]];
+SNDCUE["beast-monster-hunter-s-creed|2"] = [[1400,2334]];
+SNDCUE["beast-pack-instinct|2"] = [[1150,1967]];
+SNDCUE["beast-pack-instinct|3"] = [[1250,2079]];
+SNDCUE["beast-prowl|2"] = [[700,971],[1400,2231]];
+SNDCUE["beast-scent-trail|1"] = [[900,1451]];
+SNDCUE["beast-tame-the-brood|1"] = [[682,1101]];
+SNDCUE["beast-trapper-s-cache|1"] = [[950,1710]];
+SNDCUE["beast-trophy-pelts|1"] = [[950,1340]];
+SNDCUE["beast-unleash-the-pack|3"] = [[2100,3122]];
 SNDCUE["blood-blinding-blood|2"] = [[2210,3883]];
 SNDCUE["blood-blood-gate|2"] = [[2680,4824]];
 SNDCUE["blood-blood-money|1"] = [[2060,3181]];
@@ -2707,12 +2712,10 @@ SNDCUE["blood-boiling-blood|2"] = [[2210,3884]];
 SNDCUE["blood-dissolve|2"] = [[2310,3781]];
 SNDCUE["blood-draconic-transmutation|3"] = [[1680,1281]];
 SNDCUE["blood-fresh-meat|1"] = [[2210,3781]];
-SNDCUE["blood-martial-training|1"] = [[2010,3618]];
 SNDCUE["blood-monstrous-transmutation|2"] = [[2310,3782]];
 SNDCUE["blood-offering|1"] = [[1910,3193]];
 SNDCUE["blood-sacrificial-pact|2"] = [[2480,3884]];
 SNDCUE["blood-transmutation|2"] = [[2310,3781]];
-SNDCUE["blood-vaporous-transmutation|2"] = [[2310,3781]];
 SNDCUE["fate-dimension-hop|1"] = [[1700,1326]];
 SNDCUE["fate-fated-ground|2"] = [[700,272]];
 SNDCUE["fate-favoured|1"] = [[1700,1326]];
@@ -2973,16 +2976,16 @@ if (window.RealmSound) window.RealmSound.ui = uiSound;
    SNDBT[key](...) plays one sound through the kit (one voice per kind, quiet band, nothing lingers).
    Units fall into about 8 families (sndFamily): blade, magic, siege, beast, dragon, storm, ship, air; elites add a heavier thud. */
 var SNDBTFAM = {
-  foot: "blade", fighter: "blade", gladiator: "blade", general: "blade",
+  foot: "blade", fighter: "blade", raider: "blade", general: "blade",
   wizard: "magic", archmage: "magic", abherald: "magic", abvessel: "magic", abmanif: "magic", faceless: "magic",
-  siege: "siege", castle: "siege", fort: "siege", citadel: "siege",
-  monster: "beast", warwolf: "beast", hydra: "beast", abomination: "beast",
+  siege: "siege", juggernaut: "siege", castle: "siege", fort: "siege", citadel: "siege",
+  monster: "beast", chimera: "beast", abomination: "beast", hydra: "beast",
   dragon: "dragon",
   storm: "storm", maelstrom: "storm",
   warship: "ship",
   airship: "air",
 };
-var SNDBTELITE = { gladiator: 1, general: 1, archmage: 1, airship: 1, abomination: 1, warwolf: 1, maelstrom: 1, hydra: 1, citadel: 1, faceless: 1 };
+var SNDBTELITE = { juggernaut: 1, chimera: 1, raider: 1, general: 1, archmage: 1, airship: 1, maelstrom: 1, hydra: 1, citadel: 1, faceless: 1 };
 /* the family of a unit id; anything else is a plain thud */
 function sndFamily(id) {
   return SNDBTFAM[id] || "plain";
@@ -3439,7 +3442,7 @@ function sndLockDeck(k) {
    Elites add a gold ring and a short flash. doBuy (110) pushes {id, at, def, o} on G.fx.rcq; the render wrapper below plays each entry once
    (silent on the first look at a game and for a new game object, skipped under reduced motion and for fogged spaces). The sound for the
    same moment is played from here too (rcSound in 980). The unit's own token keeps its small pop-in; the picture plays around it. */
-var RCELITE = { gladiator: 1, general: 1, archmage: 1, faceless: 1, citadel: 1, airship: 1, hydra: 1, abomination: 1, warwolf: 1, maelstrom: 1 };
+var RCELITE = { juggernaut: 1, chimera: 1, raider: 1, general: 1, archmage: 1, faceless: 1, citadel: 1, airship: 1, hydra: 1, maelstrom: 1 };
 function rcA(e, kf, o) {
   o.fill = "both";
   if (e.animate)
@@ -3497,7 +3500,25 @@ var RCP = {
     rcDust(g, x - 18, y, 6, 250, "#c9b48a");
     rcRing(g, x, y, 28, 650, col);
   },
-  gladiator: function (g, x, y, col) {
+  juggernaut: function (g, x, y, col) {
+    rcRing(g, x, y + 4, 34, 0, "#9a9486", 5);
+    var s = rcT(g, x, y + 6, "💣", 22);
+    rcA(s, [{ opacity: 0, transform: "translate(-60px,0)" }, { opacity: 1, transform: "translate(0,0)", offset: 0.6 }, { transform: "translate(0,0)" }], { duration: 700, delay: 100, easing: "ease-out", fill: "both" });
+    rcDust(g, x, y, 8, 250, "#9a9486");
+  },
+  chimera: function (g, x, y, col) {
+    rcRing(g, x, y + 4, 32, 0, "#c9a24a", 4);
+    var s = rcT(g, x, y + 6, "👹", 22);
+    rcA(s, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1.25)", offset: 0.55 }, { transform: "scale(1)" }], { duration: 700, delay: 100, easing: "ease-out", fill: "both" });
+    rcDust(g, x, y, 7, 100, "#c9a24a");
+  },
+  abomination: function (g, x, y, col) {
+    rcRing(g, x, y + 4, 30, 0, "#7bd36a", 4);
+    var s = rcT(g, x, y + 6, "🧟", 22);
+    rcA(s, [{ opacity: 0, transform: "scale(.3) rotate(-20deg)" }, { opacity: 1, transform: "scale(1.2) rotate(6deg)", offset: 0.55 }, { transform: "scale(1)" }], { duration: 650, easing: "ease-out", fill: "both" });
+    rcDust(g, x, y, 7, 100, "#7bd36a");
+  },
+  raider: function (g, x, y, col) {
     rcRing(g, x, y + 4, 34, 0, "#d9bd78", 5);
     var s = rcT(g, x, y + 6, "⚔️", 20);
     rcA(s, [{ opacity: 0, transform: "scale(.2) rotate(-90deg)" }, { opacity: 1, transform: "scale(1.2) rotate(0deg)", offset: 0.6 }, { transform: "scale(1)" }], { duration: 700, delay: 150, easing: "ease-out" });
@@ -3578,30 +3599,12 @@ var RCP = {
     rcA(c, [{ opacity: 0, transform: "translateY(18px) scale(.5)" }, { opacity: 1, transform: "translateY(-6px) scale(1.15)", offset: 0.7 }, { transform: "translateY(0) scale(1)" }], { duration: 800, delay: 250, easing: "ease-out" });
     rcDust(g, x, y, 7, 300, "#8a7a5a");
   },
-  warwolf: function (g, x, y, col) {
-    rcCrack(g, x, y);
-    var m = mfx(g, "circle", { cx: x, cy: y - 18, r: 9, fill: "#f4efd0", opacity: 0 });
-    rcA(m, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 0.95, transform: "scale(1)", offset: 0.4 }, { opacity: 0, transform: "scale(1.2)" }], { duration: 1000, easing: "ease-out" });
-    var c = rcT(g, x, y + 4, "🐺", 20);
-    rcA(c, [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "translateY(-5px) rotate(-8deg)", offset: 0.6 }, { transform: "translateY(0) rotate(0deg)" }], { duration: 800, delay: 300, easing: "ease-out" });
-    rcDust(g, x, y, 6, 300, "#8a7a5a");
-  },
   hydra: function (g, x, y, col) {
     rcWaterish(g, x, y);
     [-12, 0, 12].forEach(function (a, i) {
       rcHead(g, x + a * 0.8, y, "#4a9a3a", 200 + i * 200, a * 0.5);
     });
     fxSparks(g, x, y, 6, rcA2, 900, 22, ["#7aff4a", "#b6ff9a"]);
-  },
-  abomination: function (g, x, y, col) {
-    rcCrack(g, x, y);
-    for (var i = 0; i < 6; i++) {
-      var b = mfx(g, "circle", { cx: x + rnd(-14, 14), cy: y + rnd(-2, 10), r: rnd(3, 7), fill: pk(["#5a6a2a", "#7a8a3a", "#c8b890"]), opacity: 0 });
-      rcA(b, [{ opacity: 0, transform: "translateY(12px) scale(.3)" }, { opacity: 0.95, transform: "translateY(-4px) scale(1)", offset: 0.6 }, { opacity: 0.8, transform: "translateY(0) scale(1)" }], { duration: 900, delay: 150 + i * 90, easing: "ease-out" });
-    }
-    var c = rcT(g, x, y + 4, "🧟", 20);
-    rcA(c, [{ opacity: 0, transform: "translateY(16px) scale(.6)" }, { opacity: 1, transform: "translateY(0) scale(1)" }], { duration: 800, delay: 400, easing: "ease-out" });
-    fxWisps(g, x, y, 5, rcA2, 500, 14, 22, ["#8a9a4a", "#c8b890"]);
   },
   dragon: function (g, x, y, col) {
     var sh = mfx(g, "ellipse", { cx: x, cy: y + 10, rx: 20, ry: 6, fill: "#000", opacity: 0 });
@@ -3705,6 +3708,334 @@ function rcPlay(def, o, x, y) {
     rcRing(g, x, y + 2, 40, 100, "#ffd25a", 4);
     rcFlash(g, x, y, 22, 250, "#ffe9a0");
   }
+  return true;
+}
+/* ---- Request DK: a bought unit's real map token does the entrance (RCT recipes); only a small ground effect is drawn.
+   The big RCP drawings above are only used by the clips page (docs/effect-clips.html). ---- */
+function rcOrg(x, y) {
+  return x + "px " + y + "px";
+}
+/* [keyframes, duration ms, easing, origin y offset] per unit type; the offset moves the pivot to the token's feet */
+var RCT = {
+  foot: [[{ opacity: 0, transform: "translate(-34px,0)" }, { opacity: 1, transform: "translate(-26px,-5px)", offset: 0.12 }, { transform: "translate(-17px,0)", offset: 0.3 }, { transform: "translate(-9px,-5px)", offset: 0.5 }, { transform: "translate(0,0)", offset: 0.7 }, { transform: "translate(0,-4px)", offset: 0.82 }, { transform: "translate(0,0)" }], 1000, "linear", 0],
+  fighter: [[{ opacity: 0, transform: "translate(46px,0)" }, { opacity: 1, transform: "translate(34px,-5px)", offset: 0.1 }, { transform: "translate(20px,0)", offset: 0.25 }, { transform: "translate(8px,-5px)", offset: 0.4 }, { transform: "translate(0,0)", offset: 0.55 }, { transform: "rotate(-16deg)", offset: 0.72 }, { transform: "rotate(0deg)" }], 900, "ease-out", 8],
+  wizard: [[{ opacity: 0, transform: "scale(.2) rotate(-200deg)", filter: "brightness(3)" }, { opacity: 1, transform: "scale(1.15) rotate(10deg)", filter: "brightness(1.8)", offset: 0.6 }, { transform: "scale(1) rotate(0deg)", filter: "brightness(1)" }], 900, "ease-out", 0],
+  warship: [[{ opacity: 1, clipPath: "inset(100% 0 0 0)", transform: "translateY(14px)" }, { clipPath: "inset(0 0 0 0)", transform: "translateY(-4px) rotate(-5deg)", offset: 0.65 }, { transform: "translateY(1px) rotate(3deg)", offset: 0.82 }, { clipPath: "inset(0 0 0 0)", transform: "translateY(0) rotate(0deg)" }], 1100, "ease-out", 0],
+  monster: [[{ opacity: 0, transform: "scale(.2,.05)" }, { opacity: 1, transform: "scale(.9,1.35)", offset: 0.45 }, { transform: "scale(1.15,.9)", offset: 0.65 }, { transform: "scale(1,1)" }], 800, "ease-out", 8],
+  siege: [[{ opacity: 1, clipPath: "inset(100% 0 0 0)", transform: "translateY(6px)" }, { clipPath: "inset(0 0 0 0)", transform: "translateY(0)", offset: 0.7 }, { transform: "translateY(-3px)", offset: 0.84 }, { clipPath: "inset(0 0 0 0)", transform: "translateY(0)" }], 700, "ease-out", 8],
+  storm: [[{ opacity: 0, transform: "rotate(540deg) scale(.1)" }, { opacity: 1, transform: "rotate(180deg) scale(1.2)", offset: 0.6 }, { transform: "rotate(0deg) scale(1)" }], 900, "ease-out", 0],
+  dragon: [[{ opacity: 0, transform: "translate(0,-70px) scale(1.7)" }, { opacity: 1, transform: "translate(0,-40px) scale(1.5)", offset: 0.15 }, { transform: "translate(0,0) scale(1,1)", offset: 0.55, easing: "ease-in" }, { transform: "scale(1.25,.75)", offset: 0.62 }, { transform: "translate(0,-6px) scale(.95,1.08)", offset: 0.78 }, { transform: "translate(0,0) scale(1,1)" }], 1000, "ease-out", 10],
+  castle: [[{ opacity: 1, clipPath: "inset(100% 0 0 0)", transform: "translateY(16px)" }, { clipPath: "inset(0 0 0 0)", transform: "translateY(-2px)", offset: 0.7 }, { transform: "translateY(1px)", offset: 0.85 }, { clipPath: "inset(0 0 0 0)", transform: "translateY(0)" }], 1100, "ease-out", 0],
+  airship: [[{ opacity: 0, transform: "translateY(-44px) rotate(-6deg)" }, { opacity: 1, transform: "translateY(-24px) rotate(5deg)", offset: 0.3 }, { transform: "translateY(-8px) rotate(-3deg)", offset: 0.65 }, { transform: "translateY(0) rotate(0deg)" }], 1100, "ease-out", 0],
+  rise: [[{ opacity: 0, transform: "translateY(12px) scale(.6)", filter: "brightness(.3)" }, { opacity: 1, transform: "translateY(-3px) scale(1.05)", filter: "brightness(1.4)", offset: 0.7 }, { transform: "translateY(0) scale(1)", filter: "brightness(1)" }], 1000, "ease-out", 8],
+};
+var RCTMAP = { fort: "castle", citadel: "castle", general: "foot", raider: "fighter", archmage: "wizard", maelstrom: "storm", hydra: "dragon", chimera: "monster", abomination: "monster", juggernaut: "siege", abherald: "rise", abvessel: "rise", abmanif: "rise", faceless: "rise" };
+function rcRecipe(id) {
+  var d = def(id);
+  return RCT[RCTMAP[id] || id] || RCT[RCTMAP[d && d.base]] || RCT[d && d.base] || RCT.rise;
+}
+/* ---- Request DL: card-style entrances. Intensity follows the unit's BASE cost (roster cost, never the discounted price) and each unit
+   only gets the layers its own theme needs: tier 0 = up to 3g, tier 1 = 4 to 19g, tier 2 = 20 to 49g, tier 3 = elites (50g). ---- */
+var RCDM = [0.75, 0.9, 1.05, 1.3],
+  RCTD = { wizard: 0.35, storm: 0.3, siege: 0.9 };
+function rcTier(id) {
+  if (RCELITE[id]) return 3;
+  var d = def(id) || {},
+    c = d.cost;
+  if (!c) {
+    var m = def(RCTMAP[id] || d.base);
+    c = (m && m.cost) || 0;
+  }
+  return c >= 50 ? 3 : c >= 20 ? 2 : c >= 4 ? 1 : 0;
+}
+function rcType(id) {
+  var d = def(id) || {};
+  return RCTMAP[id] ? RCTMAP[id] : RCT[id] ? id : RCT[RCTMAP[d.base]] ? RCTMAP[d.base] : RCT[d.base] ? d.base : "rise";
+}
+function rcLater(g, ms, fn) {
+  setTimeout(function () {
+    try {
+      if (g.isConnected !== false) fn();
+    } catch (e) {}
+  }, ms);
+}
+function rcDim(g, D, a) {
+  var r = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#000", opacity: 0 });
+  rcA(r, [{ opacity: 0 }, { opacity: a, offset: 0.2 }, { opacity: a, offset: 0.7 }, { opacity: 0 }], { duration: D });
+}
+/* a bat-like wing that flaps while it comes down; side -1 = left, +1 = right */
+function rcWing(g, x, y, side, D, col) {
+  var w = mfx(g, "path", {
+    d: "M" + x + " " + (y - 4) + " Q" + (x + side * 19) + " " + (y - 26) + " " + (x + side * 32) + " " + (y - 8) + " Q" + (x + side * 28) + " " + (y - 12) + " " + (x + side * 25) + " " + (y - 2) + " Q" + (x + side * 18) + " " + (y - 8) + " " + (x + side * 13) + " " + (y + 4) + " Q" + (x + side * 7) + " " + (y - 2) + " " + x + " " + (y + 2) + " Z",
+    fill: "#2b2438",
+    stroke: col,
+    "stroke-width": 1.4,
+    opacity: 0,
+  });
+  w.style.transformBox = "fill-box";
+  w.style.transformOrigin = (side > 0 ? "0%" : "100%") + " 85%";
+  var up = "rotate(" + -side * 32 + "deg)",
+    dn = "rotate(" + side * 26 + "deg)";
+  rcA(
+    w,
+    [
+      { opacity: 0, transform: "translateY(-70px) " + up },
+      { opacity: 1, transform: "translateY(-54px) " + dn, offset: 0.12 },
+      { transform: "translateY(-40px) " + up, offset: 0.3 },
+      { transform: "translateY(-22px) " + dn, offset: 0.5 },
+      { transform: "translateY(-6px) " + up, offset: 0.7 },
+      { opacity: 1, transform: "translateY(0) " + dn, offset: 0.88 },
+      { opacity: 0, transform: "translateY(0) rotate(0deg)" },
+    ],
+    { duration: D * 0.7 },
+  );
+}
+function rcGold(id, g, x, y) {
+  if (!RCELITE[id]) return;
+  rcRing(g, x, y + 2, 40, 100, "#ffd25a", 4);
+  rcFlash(g, x, y, 22, 250, "#ffe9a0");
+}
+/* the scene around the token for each unit type; D = token duration, T = tier. Only layers that fit the unit are drawn. */
+var RCSC = {
+  foot: function (g, x, y, col, T, D) {
+    [0.15, 0.35, 0.6].forEach(function (f, i) {
+      rcDust(g, x - 26 + i * 13, y, 2, f * D);
+    });
+    rcRing(g, x, y + 6, 22, D * 0.6, col);
+    if (T >= 3) {
+      var fl = rcT(g, x, y - 8, "🚩", 16);
+      rcA(fl, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "translateY(-14px)", offset: 0.6 }, { opacity: 0, transform: "translateY(-22px)" }], { duration: 1200, delay: D * 0.7 });
+      fxSparks(g, x, y, 8, rcA, D * 0.7, 30, ["#fff3b0", "#ffd25a"]);
+    }
+  },
+  fighter: function (g, x, y, col, T, D) {
+    [0.1, 0.25, 0.4, 0.55].forEach(function (f, i) {
+      rcDust(g, x + 38 - i * 12, y, 2, f * D);
+    });
+    rcDust(g, x - 4, y, 4, D * 0.6);
+    rcRing(g, x, y + 6, 26, D * 0.6, col);
+    if (T >= 3) {
+      fxStreaks(g, x, y, 5, rcA, 0, 60, col);
+      fxSparks(g, x, y, 8, rcA, D * 0.6, 30, ["#fff3b0", "#ffd25a"]);
+    }
+  },
+  wizard: function (g, x, y, col, T, D) {
+    var n = T >= 1 ? 3 : 2;
+    for (var i = 0; i < n; i++) {
+      var r = mfx(g, "circle", { cx: x, cy: y, r: 30 - i * 7, fill: "none", stroke: i % 2 ? "#ffffff" : col, "stroke-width": 2.2, "stroke-dasharray": "6 7", opacity: 0 });
+      rcA(r, [{ opacity: 0.9, transform: "scale(1.3) rotate(0deg)" }, { opacity: 0, transform: "scale(.1) rotate(" + (200 + i * 80) + "deg)" }], { duration: D * 0.4, delay: i * 70, easing: "ease-in" });
+    }
+    rcFlash(g, x, y, 22, D * 0.33, "#ffffff");
+    rcRing(g, x, y, 34, D * 0.35, col);
+    if (T >= 1) fxSparks(g, x, y, 10, rcA, D * 0.35, 30, ["#ffffff", col]);
+    if (T >= 3) {
+      fxRunes(g, x, y, 30, rcA, 0, col);
+      rcDim(g, D * 1.3, 0.35);
+    }
+  },
+  warship: function (g, x, y, col, T, D) {
+    fxWater(g, x, y, 28 + T * 6, rcA, 0, "#8fd1ff");
+    rcLater(g, D * 0.5, function () {
+      fxSparks(g, x, y, 8 + T * 3, rcA, 0, 28, ["#ffffff", "#bfeaff", "#8fd1ff"]);
+      rcRing(g, x, y + 6, 40, 0, "#ffffff", 2);
+    });
+    rcBubbles(g, x, y, 8, 0, "#bfeaff");
+  },
+  monster: function (g, x, y, col, T, D) {
+    rcCrack(g, x, y);
+    rcDust(g, x, y, 5, D * 0.25, "#7a6a5a");
+    fxWisps(g, x, y + 4, 3 + T * 2, rcA, D * 0.3, 14, 12, ["#2b2438", "#3c3150"]);
+    rcRing(g, x, y + 6, 32, D * 0.4, col);
+    if (T >= 3) {
+      rcFlash(g, x, y, 26, D * 0.4, "#ffffff");
+      fxSparks(g, x, y, 12, rcA, D * 0.4, 34, [col, "#ffffff"]);
+      rcDim(g, D * 1.2, 0.35);
+    }
+  },
+  siege: function (g, x, y, col, T, D) {
+    /* a workshop: wheels and timbers drop in, hammers tap sparks and sawdust, then the scaffold fades as the finished engine rises */
+    var tb = D * 0.9,
+      sc = mfx(g, "g", {}),
+      wood = "#9a7440",
+      dark = "#6e5028";
+    rcA(sc, [{ opacity: 1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: tb * 1.5 });
+    function drop(e, dl, from) {
+      rcA(e, [{ opacity: 0, transform: "translateY(-" + from + "px)" }, { opacity: 1, offset: 0.25 }, { opacity: 1, transform: "translateY(0)", offset: 0.7 }, { transform: "translateY(-2px)", offset: 0.85 }, { transform: "translateY(0)" }], { duration: tb * 0.3, delay: dl, easing: "ease-in" });
+    }
+    function plank(px, py, w, h, dl, c) {
+      var r = mfx(sc, "rect", { x: px, y: py, width: w, height: h, fill: c || wood, stroke: "#2a2318", "stroke-width": 0.8, opacity: 0 });
+      drop(r, dl, 26);
+      return r;
+    }
+    [-12, 12].forEach(function (dx, i) {
+      var wh = mfx(sc, "g", { opacity: 0 });
+      mfx(wh, "circle", { cx: x + dx, cy: y + 8, r: 5.5, fill: "#3a2c1a", stroke: dark, "stroke-width": 1.6 });
+      mfx(wh, "circle", { cx: x + dx, cy: y + 8, r: 1.6, fill: "#cdbf9a" });
+      drop(wh, i * tb * 0.1, 22);
+    });
+    plank(x - 15, y + 2, 30, 3.5, tb * 0.18);
+    plank(x - 11, y - 9, 3.5, 11, tb * 0.3, dark);
+    plank(x + 8, y - 9, 3.5, 11, tb * 0.36, dark);
+    var arm = mfx(sc, "rect", { x: x - 12, y: y - 12, width: 26, height: 3.5, fill: wood, stroke: "#2a2318", "stroke-width": 0.8, opacity: 0 });
+    arm.style.transformOrigin = "0% 50%";
+    rcA(arm, [{ opacity: 0, transform: "rotate(-70deg)" }, { opacity: 1, offset: 0.15 }, { opacity: 1, transform: "rotate(0deg)", offset: 0.7 }, { transform: "rotate(-6deg)", offset: 0.85 }, { transform: "rotate(0deg)" }], { duration: tb * 0.35, delay: tb * 0.45, easing: "ease-in" });
+    if (T >= 3) {
+      plank(x - 15, y - 2, 30, 3, tb * 0.5, dark);
+      [-6, 6].forEach(function (dx, i) {
+        var b = mfx(sc, "rect", { x: x + dx - 1, y: y - 10, width: 2, height: 13, fill: "#cfd6e0", opacity: 0 });
+        rcA(b, [{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 0.2 }], { duration: tb * 0.3, delay: tb * 0.55 + i * 40 });
+      });
+    }
+    [0.35, 0.55, 0.75].forEach(function (f, i) {
+      var hx = x - 8 + i * 8;
+      fxSparks(g, hx, y - 4, 4 + T * 2, rcA, tb * f, 14, ["#fff3b0", "#ffb02e"]);
+      rcDust(g, hx, y - 2, 2, tb * f, "#d9c08a");
+    });
+    rcDust(g, x, y, 5, tb);
+    rcRing(g, x, y + 6, 32, tb, col);
+    if (T >= 3) {
+      rcFlash(g, x, y, 24, tb, "#fff3b0");
+      rcDim(g, D * 1.6, 0.3);
+    }
+  },
+  storm: function (g, x, y, col, T, D) {
+    rcCloud(g, x, y - 30);
+    var hits = T >= 3 ? [0, 120, 260] : [0],
+      td = D * 0.3;
+    hits.forEach(function (h, i) {
+      rcLater(g, td - 100 + h, function () {
+        lightning(g, x + (i ? (i % 2 ? 14 : -14) : 0), y);
+      });
+    });
+    rcFlash(g, x, y, 24, td, "#ffffff");
+    rcRing(g, x, y, 34, td, col);
+    if (T >= 1) fxSparks(g, x, y, 10, rcA, td, 30, ["#ffffff", "#aee3ff", col]);
+    if (T >= 3) {
+      rcRing(g, x, y, 48, td + 120, "#aee3ff", 2);
+      rcDim(g, D * 1.3, 0.4);
+    }
+  },
+  dragon: function (g, x, y, col, T, D) {
+    rcWing(g, x, y, -1, D, col);
+    rcWing(g, x, y, 1, D, col);
+    var land = D * 0.55;
+    rcRing(g, x, y + 6, 36, land, col);
+    rcDust(g, x, y, 6, land);
+    if (T >= 2) {
+      fxStreaks(g, x, y - 20, 5, rcA, 0, 50, "#cfc6e8");
+      fxSparks(g, x, y + 6, 8, rcA, land, 30, ["#cdbf9a", "#ffffff"]);
+    }
+    if (T >= 3) {
+      rcDim(g, D * 1.2, 0.35);
+      rcFlash(g, x, y, 26, land, "#ffffff");
+      fxEmbers(g, x, y + 6, 8, rcA, land, 16, 28);
+    }
+  },
+  castle: function (g, x, y, col, T, D) {
+    rcBlocks(g, x, y, T >= 3 ? 9 : 6, col);
+    rcDust(g, x, y, 5, D * 0.55);
+    rcRing(g, x, y + 6, 34, D * 0.6, col);
+    if (T >= 3) {
+      fxShards(g, x, y + 6, 8, rcA, D * 0.6, 26);
+      rcFlash(g, x, y, 26, D * 0.6, "#ffffff");
+      rcDim(g, D * 1.2, 0.3);
+    }
+  },
+  airship: function (g, x, y, col, T, D) {
+    fxWisps(g, x, y - 10, 8, rcA, 0, 24, 14, ["#e8eef8", "#c8d4e8", "#a8b8d0"]);
+    rcRing(g, x, y, 30, D * 0.6, col);
+    rcRing(g, x, y, 44, D * 0.7, col, 2);
+    rcDim(g, D * 1.2, 0.25);
+  },
+  rise: function (g, x, y, col, T, D) {
+    rcRing(g, x, y + 6, 28, 0, "#6a5a8a");
+    fxWisps(g, x, y + 4, 3 + T * 2, rcA, 0, 14, 12, ["#2b2438", "#3c3150"]);
+    fxEyes(g, x, y - 4, 2 + T * 2, rcA, D * 0.3, "#ffe08a");
+    if (T >= 3) rcDim(g, D * 1.2, 0.4);
+  },
+};
+function rcScene(id, g, x, y, col, D) {
+  var T = rcTier(id),
+    f = RCSC[rcType(id)] || RCSC.rise;
+  f(g, x, y, col, T, D);
+  rcGold(id, g, x, y);
+}
+/* entrances still running, so a re-render that replaces the token can carry on with the rest of the entrance */
+var RCACT = [];
+function rcResume() {
+  var now = Date.now();
+  RCACT = RCACT.filter(function (e) {
+    return !e.done;
+  });
+  RCACT.forEach(function (e) {
+    if (e.el && !e.el.isConnected) e.play(e.t0 - now);
+  });
+}
+/* play one entrance on the real token (a ghost copy when the unit joins a stack that is already on the map) */
+function rcEnter(id, o, at, dl) {
+  if (!G || !tokG || !cells[at] || reduceMo()) return false;
+  var key = at + "|" + o + "|" + id,
+    col = (F[o] && F[o].c) || "#cfc6e8",
+    T = rcTier(id),
+    r = rcRecipe(id),
+    D = r[1] * RCDM[T],
+    td = (RCTD[rcType(id)] || 0) * D,
+    x = cells[at].p[0],
+    y = cells[at].p[1],
+    ent = { el: null, ghost: null, done: false, t0: Date.now() + dl + td };
+  ent.play = function (delay) {
+    var tk = tokG.querySelector('[data-tok^="' + key + '"]');
+    if (!tk) return;
+    x = +tk.getAttribute("data-x") || x;
+    y = +tk.getAttribute("data-y") || y;
+    var n = G.units.filter(function (u) {
+        return !u.dead && u.at === at && u.owner === o && u.def === id;
+      }).length,
+      el = tk;
+    if (n > 1 && tk.parentNode) {
+      var gh = tk.cloneNode(true);
+      gh.removeAttribute("data-tok");
+      gh.style.pointerEvents = "none";
+      Array.prototype.forEach.call(gh.querySelectorAll("text.lbl"), function (t) {
+        t.remove();
+      });
+      tk.parentNode.appendChild(gh);
+      ent.ghost = gh;
+      el = gh;
+    }
+    var kf = r[0].map(function (f) {
+      var o2 = { transformBox: "fill-box", transformOrigin: "50% calc(50% + " + r[3] + "px)" };
+      for (var k in f) o2[k] = f[k];
+      return o2;
+    });
+    el.style.transformBox = "fill-box";
+    try {
+      el.animate(kf, { duration: D, delay: delay, easing: r[2], fill: "backwards" });
+    } catch (er) {}
+    ent.el = el;
+  };
+  ent.play(dl + td);
+  RCACT.push(ent);
+  setTimeout(function () {
+    ent.done = true;
+    if (ent.ghost) ent.ghost.remove();
+    else if (ent.el) ent.el.style.transformBox = "";
+  }, dl + td + D + 120);
+  setTimeout(function () {
+    try {
+      var L = polLayer();
+      if (!L || !G) return;
+      var g = mfx(L, "g", { "pointer-events": "none" });
+      try {
+        var Tp = pfxTop();
+        if (Tp && g.parentNode !== Tp) Tp.appendChild(g);
+      } catch (e) {}
+      setTimeout(function () {
+        g.remove();
+      }, 3200);
+      rcScene(id, g, x, y, col, D);
+    } catch (e) {}
+  }, dl);
   return true;
 }
 
@@ -4458,7 +4789,7 @@ function fxNearUnit(x, y) {
 }
 /* called by mapFx for every picked space; true = this card has its own effect */
 
-var FXTIERS = {"blood-arcane-awakening":1,"blood-blinding-blood":2,"blood-blood-gate":2,"blood-blood-money":1,"blood-boiling-blood":2,"blood-dissolve":2,"blood-draconic-transmutation":3,"blood-fresh-meat":1,"blood-martial-training":1,"blood-monstrous-transmutation":2,"blood-offering":1,"blood-vaporous-transmutation":2,"fate-counterspell":2,"fate-dimension-hop":1,"fate-expedite-profit":1,"fate-fated-ground":2,"fate-favoured":1,"fate-future-sight":1,"fate-omen":1,"fate-recall":1,"fate-reroll":1,"fate-reversal-of-fortune":2,"fate-rewind":3,"fate-rewrite":1,"fate-scry":1,"fate-unlucky":1,"fate-unravel":2,"forge-berserker-greaves":2,"forge-blunted-blades":1,"forge-champion-s-crown":2,"forge-commission":1,"forge-corrode":1,"forge-delver-s-anvil":1,"forge-master-s-order":1,"forge-masterwork-plate":2,"forge-prospector-s-claim":1,"forge-reclaim":1,"forge-refit":1,"forge-replica":1,"forge-salvage":1,"forge-tempering":1,"forge-war-standard":2,"greed-black-market":2,"greed-bribe":2,"greed-bulk-order":1,"greed-embezzlement":1,"greed-hostile-takeover":2,"greed-inflation":2,"greed-interest":1,"greed-land-swap":1,"greed-market-crash":2,"greed-mercenary":1,"greed-plunder":2,"greed-shared-wealth":1,"greed-trade-embargo":1,"greed-treasure-broker":2,"greed-tribute":1,"greed-truce":3,"illusion-banish":2,"illusion-doppelgangers":1,"illusion-glamor":1,"illusion-hall-of-mirrors":2,"illusion-levitation":1,"illusion-masquerade":1,"illusion-mind-reader":2,"illusion-misdirection":2,"illusion-parlour-game":2,"illusion-pick-a-card":2,"illusion-polymorph":2,"illusion-sleight-of-hand":1,"illusion-smoke-and-mirrors":3,"illusion-stunt-double":1,"momentum-blink":2,"momentum-bullet-time":3,"momentum-change-of-plans":1,"momentum-clean-break":1,"momentum-evasive-maneuvers":1,"momentum-flanking-maneuvers":1,"momentum-forced-march":1,"momentum-momentum":1,"momentum-preemptive-strike":1,"momentum-rapid-deployment":2,"momentum-rapid-retreat":1,"momentum-sprint":2,"momentum-strafe":1,"momentum-taxes":1,"nature-ambush":2,"nature-bountiful-harvest":1,"nature-brambles":1,"nature-forage":1,"nature-hunted":1,"nature-locust-swarm":2,"nature-root-bridge":1,"nature-scavenge":1,"nature-sinkhole":1,"nature-strangling-vines":2,"nature-summon-storm":1,"nature-verdant-growth":3,"nature-whirlpool":1,"sleet-abyssal-aid":1,"sleet-deep-ones-landing":2,"sleet-delirium":2,"sleet-drowned-dominion":2,"sleet-frozen-gaze":1,"sleet-gift-of-the-deep":1,"sleet-iceberg":1,"sleet-sea-monster":1,"sleet-siren-song":1,"sleet-spreading-madness":2,"sleet-tentacle-snare":1,"sleet-trawl":1,"sleet-tsunami":2,"sleet-whispering-blizzard":2,"smoke-choking-smoke":1,"smoke-cloak-of-shadows":1,"smoke-creeping-shadow":1,"smoke-jumpscare":1,"smoke-night-wind":1,"smoke-shadow-leap":1,"smoke-shadow-step":1,"smoke-shadow-walk":1,"smoke-shroud-of-night":2,"smoke-smoke-bomb":1,"smoke-thieves-cut":1,"smoke-twin-shadows":1,"smoke-vanish":1,"smoke-watching-eyes":2,"spark-backflash":1,"spark-blaze-of-glory":3,"spark-ember-trap":1,"spark-fireball":2,"spark-firestorm":2,"spark-hurl-torch":1,"spark-ignite":1,"spark-kindle":1,"spark-napalm":1,"spark-rising-heat":1,"spark-scorched-earth":2,"spark-wall-of-fire":2,"spark-wildfire":2,"stars-aurora-veil":2,"stars-black-hole":2,"stars-celestial-alignment":3,"stars-constellation":2,"stars-counterspell":2,"stars-moonlit-path":1,"stars-silence":2,"stars-stardust":1,"stars-starfall":2,"stars-stargazing":1,"stars-starlance":1,"stars-starlight":2,"stars-supernova":1,"stars-wishing-star":1,"stars-wormhole":2,"stone-annexation":2,"stone-boiling-oil":1,"stone-demolish":2,"stone-dig-in":1,"stone-entrench":1,"stone-garrison":1,"stone-high-ground":1,"stone-master-builder":1,"stone-muster":1,"stone-quarry":1,"stone-razorwire":1,"stone-reinforced-walls":1,"stone-stone-roads":3,"stone-toll-gates":1,"stone-trench-line":1,"stone-unyielding":2,"stone-watchtowers":2,"undead-blight":1,"undead-cannibalise":1,"undead-decay":2,"undead-enfeeble":1,"undead-famine":3,"undead-mounting-dread":1,"undead-noxious-gas":2,"undead-pandemic":1,"undead-poisoned-wells":1,"undead-reanimate":1,"undead-restoring-decay":1,"undead-rot":2,"undead-silence":2,"undead-touch-of-death":1,"undead-wither":3,"undead-zombie-horde":1};
+var FXTIERS = {"beast-call-of-the-wild":1,"beast-lair-sense":1,"beast-scent-trail":1,"beast-tame-the-brood":1,"beast-trapper-s-cache":1,"beast-tribal-drums":1,"beast-trophy-pelts":1,"beast-beastbreaker":2,"beast-bloodscent":2,"beast-hidden-nest":2,"beast-monster-hunter-s-creed":2,"beast-pack-instinct":2,"beast-prowl":2,"beast-unleash-the-pack":3,"blood-create-abomination":2,"blood-blinding-blood":2,"blood-blood-gate":2,"blood-blood-money":1,"blood-boiling-blood":2,"blood-dissolve":2,"blood-draconic-transmutation":3,"blood-fresh-meat":1,"blood-monstrous-transmutation":2,"blood-offering":1,"fate-counterspell":2,"fate-dimension-hop":1,"fate-expedite-profit":1,"fate-fated-ground":2,"fate-favoured":1,"fate-future-sight":1,"fate-omen":1,"fate-recall":1,"fate-reroll":1,"fate-reversal-of-fortune":2,"fate-rewind":3,"fate-rewrite":1,"fate-scry":1,"fate-unlucky":1,"fate-unravel":2,"forge-berserker-greaves":2,"forge-blunted-blades":1,"forge-champion-s-crown":2,"forge-commission":1,"forge-corrode":1,"forge-delver-s-anvil":1,"forge-master-s-order":1,"forge-masterwork-plate":2,"forge-prospector-s-claim":1,"forge-reclaim":1,"forge-refit":1,"forge-replica":1,"forge-salvage":1,"forge-tempering":1,"forge-war-standard":2,"greed-black-market":2,"greed-bribe":2,"greed-bulk-order":1,"greed-embezzlement":1,"greed-hostile-takeover":2,"greed-inflation":2,"greed-interest":1,"greed-land-swap":1,"greed-market-crash":2,"greed-mercenary":1,"greed-plunder":2,"greed-shared-wealth":1,"greed-trade-embargo":1,"greed-treasure-broker":2,"greed-tribute":1,"greed-truce":3,"illusion-banish":2,"illusion-doppelgangers":1,"illusion-glamor":1,"illusion-hall-of-mirrors":2,"illusion-levitation":1,"illusion-masquerade":1,"illusion-mind-reader":2,"illusion-misdirection":2,"illusion-parlour-game":2,"illusion-pick-a-card":2,"illusion-polymorph":2,"illusion-sleight-of-hand":1,"illusion-smoke-and-mirrors":3,"illusion-stunt-double":1,"momentum-blink":2,"momentum-bullet-time":3,"momentum-change-of-plans":1,"momentum-clean-break":1,"momentum-evasive-maneuvers":1,"momentum-flanking-maneuvers":1,"momentum-forced-march":1,"momentum-momentum":1,"momentum-preemptive-strike":1,"momentum-rapid-deployment":2,"momentum-rapid-retreat":1,"momentum-sprint":2,"momentum-strafe":1,"momentum-taxes":1,"nature-ambush":2,"nature-bountiful-harvest":1,"nature-brambles":1,"nature-forage":1,"nature-hunted":1,"nature-locust-swarm":2,"nature-root-bridge":1,"nature-scavenge":1,"nature-sinkhole":1,"nature-strangling-vines":2,"nature-summon-storm":1,"nature-verdant-growth":3,"nature-whirlpool":1,"sleet-abyssal-aid":1,"sleet-deep-ones-landing":2,"sleet-delirium":2,"sleet-drowned-dominion":2,"sleet-frozen-gaze":1,"sleet-gift-of-the-deep":1,"sleet-iceberg":1,"sleet-sea-monster":1,"sleet-siren-song":1,"sleet-spreading-madness":2,"sleet-tentacle-snare":1,"sleet-trawl":1,"sleet-tsunami":2,"sleet-whispering-blizzard":2,"smoke-choking-smoke":1,"smoke-cloak-of-shadows":1,"smoke-creeping-shadow":1,"smoke-jumpscare":1,"smoke-night-wind":1,"smoke-shadow-leap":1,"smoke-shadow-step":1,"smoke-shadow-walk":1,"smoke-shroud-of-night":2,"smoke-smoke-bomb":1,"smoke-thieves-cut":1,"smoke-twin-shadows":1,"smoke-vanish":1,"smoke-watching-eyes":2,"spark-backflash":1,"spark-blaze-of-glory":3,"spark-ember-trap":1,"spark-fireball":2,"spark-firestorm":2,"spark-hurl-torch":1,"spark-ignite":1,"spark-kindle":1,"spark-napalm":1,"spark-rising-heat":1,"spark-scorched-earth":2,"spark-wall-of-fire":2,"spark-wildfire":2,"stars-aurora-veil":2,"stars-black-hole":2,"stars-celestial-alignment":3,"stars-constellation":2,"stars-counterspell":2,"stars-moonlit-path":1,"stars-silence":2,"stars-stardust":1,"stars-starfall":2,"stars-stargazing":1,"stars-starlance":1,"stars-starlight":2,"stars-supernova":1,"stars-wishing-star":1,"stars-wormhole":2,"stone-annexation":2,"stone-boiling-oil":1,"stone-demolish":2,"stone-dig-in":1,"stone-entrench":1,"stone-garrison":1,"stone-high-ground":1,"stone-master-builder":1,"stone-muster":1,"stone-quarry":1,"stone-razorwire":1,"stone-reinforced-walls":1,"stone-stone-roads":3,"stone-toll-gates":1,"stone-trench-line":1,"stone-unyielding":2,"stone-watchtowers":2,"undead-blight":1,"undead-cannibalise":1,"undead-decay":2,"undead-enfeeble":1,"undead-famine":3,"undead-mounting-dread":1,"undead-noxious-gas":2,"undead-pandemic":1,"undead-poisoned-wells":1,"undead-reanimate":1,"undead-restoring-decay":1,"undead-rot":2,"undead-silence":2,"undead-touch-of-death":1,"undead-wither":3,"undead-zombie-horde":1};
 var FXT = null;
 var FXNOSC = { "spark-blaze-of-glory": 1 };
 var FXSPACES = {
@@ -12368,7 +12699,357 @@ function ftT(cid, fx) {
 })();
 
 
-var SAMPLE={"spark":{"name":"Ignite","phase":"Move","text":"Ignite an allied space for 3 turns.","deck":"Spark","color":"#e2571f"},"sleet":{"name":"Abyssal Aid","phase":"Recruit","text":"Gain a free Warship.","deck":"Salt","color":"#5fb3b3"},"smoke":{"name":"Shroud of Night","phase":"Recruit","text":"Pick a region you control. Cover it in smoke.","deck":"Smoke","color":"#7b6a9c"},"stone":{"name":"Master Builder","phase":"Any","text":"Lasting. In your Recruit phase you can pay 10g to build a Fortification, a Wall, a Shield or a Pontoon. Building on a construction of yours restores it.","deck":"Stone","color":"#e67e22"},"nature":{"name":"Scavenge","phase":"Draw","text":"Look at 3 random Trap cards from any deck. Add 1 of them to your hand.","deck":"Nature","color":"#1e8449"},"stars":{"name":"Shooting Star","phase":"Any","text":"Pick a space with enemy units. Deal 1d4 hits of 2 damage each to it.","deck":"Stars","color":"#ec5fa6"},"forge":{"name":"Masterwork Plate","phase":"Recruit","text":"Equip one of your units. Its max HP becomes 5 and enemy rolls below 7 can’t hit it. If the unit dies, this Event card goes to your discard pile.","deck":"Forge","color":"#7f8c8d"},"illusion":{"name":"Stunt Double","phase":"Move","text":"One of your units becomes hidden and an illusory copy of it takes its place. Illusory copies look real to other players, deal no damage, and vanish when hit or when a battle starts. When the copy vanishes, your unit is revealed in a puff of smoke.","deck":"Illusion","color":"#2b2433"},"fate":{"name":"Reroll","phase":"Any","text":"Discard your hand. Draw that many Event cards.","deck":"Fate","color":"#f2f2f2"},"momentum":{"name":"Sprint","phase":"Move","text":"All allied units get +1 move this turn.","deck":"Momentum","color":"#2e86c1"},"blood":{"name":"Offering","phase":"Draw","text":"Sacrifice 1 Foot Soldier. Draw 2 Blood Event cards.","deck":"Blood","color":"#c0392b"},"greed":{"name":"Truce","phase":"Draw","text":"Pick a player. Neither of you can start battles against the other this turn.","deck":"Greed","color":"#d4ac0d"},"undead":{"name":"Wither","phase":"Draw","text":"Reduce every other player’s income by 1g for the rest of the game.","deck":"Plague","color":"#8e44ad"}};var DCUR=null,DCK=null,POL={el:{}},D0=null;function fxRoot(){return DCUR.fxr}function lpos(){return null}function dfxFind(){return null}
+/* ===== Beast card effects on the map (request FA): tribal, jungle, stalking predator, Aztec =====
+   One hand-made picture per card, read from the tier (FXT.t: 1 Small, 2 Medium, 3 Big): Small = the picture alone, Medium adds
+   a second layer (leaves, dust, eyes), Big adds a dim and more of everything. Ids are in FXNOSC (no generic scale/extras). */
+var BSAMB = "#ffb21e",
+  BSOCH = "#e08a2d",
+  BSRED = "#b5472a",
+  BSBLD = "#9e1a10";
+function bsT() {
+  return FXT ? FXT.t : 2;
+}
+/* a paw print: a pad and four toes */
+function bsPaw(g, x, y, rot, an, dl, col) {
+  var p = mfx(g, "g", { opacity: 0, transform: "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + rot + ")" });
+  mfx(p, "ellipse", { cx: 0, cy: 3, rx: 4.4, ry: 3.6, fill: col || "#3a2412" });
+  [[-4.6, -2.2], [-1.6, -4.6], [1.6, -4.6], [4.6, -2.2]].forEach(function (t) {
+    mfx(p, "ellipse", { cx: t[0], cy: t[1], rx: 1.6, ry: 2, fill: col || "#3a2412" });
+  });
+  an(p, [{ opacity: 0 }, { opacity: 0.9, offset: 0.15 }, { opacity: 0.9, offset: 0.65 }, { opacity: 0 }], { duration: 1500, delay: dl || 0, easing: "linear" });
+}
+/* paw prints walking along a curve from (x0,y0) to (x,y) */
+function bsTrail(g, x0, y0, x, y, n, an, dl) {
+  var a = Math.atan2(y - y0, x - x0) * 57.3 + 90;
+  for (var i = 0; i < n; i++) {
+    var u = i / Math.max(1, n - 1),
+      side = i % 2 ? 4 : -4;
+    bsPaw(g, x0 + (x - x0) * u + Math.cos(a / 57.3) * side, y0 + (y - y0) * u + Math.sin(a / 57.3) * side, a, an, (dl || 0) + i * 110);
+  }
+}
+/* three claw slashes drawn at once */
+function bsClaw(g, x, y, sc, an, dl, col) {
+  for (var i = 0; i < 3; i++) {
+    var o = (i - 1) * 9 * sc,
+      p = mfx(g, "path", { d: "M" + (x - 16 * sc + o) + " " + (y - 20 * sc) + " L" + (x + 12 * sc + o) + " " + (y + 22 * sc), fill: "none", stroke: col || "#f2e2b8", "stroke-width": 3.2 * sc, "stroke-linecap": "round", opacity: 0, pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1 });
+    an(p, [{ opacity: 1, strokeDashoffset: 1 }, { opacity: 1, strokeDashoffset: 0, offset: 0.25 }, { opacity: 1, strokeDashoffset: 0, offset: 0.6 }, { opacity: 0, strokeDashoffset: 0 }], { duration: 1300, delay: dl || 0, easing: "ease-out" });
+  }
+}
+/* an Aztec stepped glyph (a small stepped pyramid with a centre dot) */
+function bsGlyph(g, x, y, sc, an, dl, col) {
+  var d = "M" + (x - 14 * sc) + " " + (y + 10 * sc) + " h" + 28 * sc + " v" + -6 * sc + " h" + -5 * sc + " v" + -6 * sc + " h" + -5 * sc + " v" + -6 * sc + " h" + -8 * sc + " v" + 6 * sc + " h" + -5 * sc + " v" + 6 * sc + " h" + -5 * sc + " z",
+    p = mfx(g, "path", { d: d, fill: "none", stroke: col || BSOCH, "stroke-width": 2 * sc, "stroke-linejoin": "round", opacity: 0, pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1 });
+  an(p, [{ opacity: 1, strokeDashoffset: 1 }, { opacity: 1, strokeDashoffset: 0, offset: 0.4 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 1500, delay: dl || 0, easing: "ease-out" });
+}
+/* drum-skin ripples: rings spreading from the space */
+function bsDrum(g, x, y, r, n, an, dl) {
+  for (var i = 0; i < n; i++) {
+    var e = mfx(g, "ellipse", { cx: x, cy: y + 3, rx: r, ry: r * 0.55, fill: "none", stroke: pk([BSOCH, "#f2c46a"]), "stroke-width": 2.4, opacity: 0 });
+    e.style.transformBox = "fill-box";
+    e.style.transformOrigin = "center";
+    an(e, [{ opacity: 0.9, transform: "scale(.2)" }, { opacity: 0, transform: "scale(1.5)" }], { duration: 900, delay: (dl || 0) + i * 260, easing: "ease-out" });
+  }
+}
+/* blood: drops flicked out */
+function bsBlood(g, x, y, n, spread, an, dl) {
+  for (var i = 0; i < n; i++) {
+    var a = rnd(0, 6.28),
+      d = rnd(spread * 0.4, spread),
+      c = mfx(g, "circle", { cx: x, cy: y, r: rnd(1.4, 3.2), fill: pk([BSBLD, "#c0392b", "#7a0f08"]), opacity: 0 });
+    an(c, [{ opacity: 0, transform: "translate(0,0) scale(.4)" }, { opacity: 1, transform: "translate(" + (Math.cos(a) * d * 0.5).toFixed(0) + "px," + (Math.sin(a) * d * 0.5).toFixed(0) + "px) scale(1)", offset: 0.25 }, { opacity: 0, transform: "translate(" + (Math.cos(a) * d).toFixed(0) + "px," + (Math.sin(a) * d + 8).toFixed(0) + "px) scale(.7)" }], { duration: rnd(800, 1300), delay: (dl || 0) + rnd(0, 120), easing: "ease-out" });
+  }
+}
+/* a pair of amber eyes glinting in a dark patch */
+function bsEyes(g, x, y, sc, an, dl) {
+  var d = mfx(g, "ellipse", { cx: x, cy: y, rx: 20 * sc, ry: 9 * sc, fill: "#0b1208", opacity: 0 });
+  an(d, [{ opacity: 0 }, { opacity: 0.75, offset: 0.2 }, { opacity: 0.75, offset: 0.75 }, { opacity: 0 }], { duration: 1500, delay: dl || 0 });
+  [-7, 7].forEach(function (o) {
+    var e = mfx(g, "ellipse", { cx: x + o * sc, cy: y, rx: 3 * sc, ry: 1.7 * sc, fill: BSAMB, opacity: 0 });
+    an(e, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0.1, offset: 0.3 }, { opacity: 1, offset: 0.4 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 1500, delay: (dl || 0) + 80 });
+  });
+}
+function bsDim(g, an, dur) {
+  var dim = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#0b1208", opacity: 0 });
+  an(dim, [{ opacity: 0 }, { opacity: 0.35, offset: 0.2 }, { opacity: 0.35, offset: 0.65 }, { opacity: 0 }], { duration: dur || 2400 });
+}
+function bsLayers(g, x, y, an, t, dl) {
+  if (t >= 2) fxnLeaves(g, x, y, [0, 6, 12][t - 1], [0, 22, 34][t - 1], an, dl || 200, [0, 28, 40][t - 1]);
+  if (t >= 2) fxnDust(g, x, y, [0, 4, 8][t - 1], 14, an, (dl || 0) + 300);
+}
+var FXBEAST = {
+  "beast-pack-instinct": function (g, x, y, an) {
+    var t = bsT();
+    bsEyes(g, x, y - 4, 1.2, an, 0);
+    bsEyes(g, x - 22, y + 8, 0.8, an, 250);
+    bsEyes(g, x + 22, y + 8, 0.8, an, 400);
+    bsLayers(g, x, y, an, t);
+  },
+  "beast-call-of-the-wild": function (g, x, y, an) {
+    var t = bsT();
+    bsTrail(g, x - 34, y + 22, x, y, 4, an, 0);
+    bsTrail(g, x + 34, y + 22, x, y, 4, an, 120);
+    bsTrail(g, x, y - 34, x, y, 4, an, 240);
+    fxnLeaves(g, x, y, 6, 20, an, 900, 26);
+    bsLayers(g, x, y, an, t, 900);
+  },
+  "beast-prowl": function (g, x, y, an) {
+    var t = bsT(),
+      s = mfx(g, "ellipse", { cx: x - 40, cy: y + 4, rx: 22, ry: 8, fill: "#0b1208", opacity: 0 });
+    an(s, [{ opacity: 0, transform: "translate(0,0)" }, { opacity: 0.85, transform: "translate(20px,0)", offset: 0.3 }, { opacity: 0.85, transform: "translate(60px,0)", offset: 0.7 }, { opacity: 0, transform: "translate(80px,0)" }], { duration: 1500 });
+    bsEyes(g, x, y, 1, an, 500);
+    bsClaw(g, x + 4, y, 0.8, an, 900);
+    bsLayers(g, x, y, an, t, 900);
+  },
+  "beast-trapper-s-cache": function (g, x, y, an) {
+    var jw = [mfx(g, "path", { d: "M" + (x - 12) + " " + y + " q12 -16 24 0", fill: "none", stroke: "#8a8f94", "stroke-width": 3, opacity: 0 }), mfx(g, "path", { d: "M" + (x - 12) + " " + y + " q12 16 24 0", fill: "none", stroke: "#8a8f94", "stroke-width": 3, opacity: 0 })];
+    jw[0].style.transformBox = jw[1].style.transformBox = "fill-box";
+    jw[0].style.transformOrigin = "50% 100%";
+    jw[1].style.transformOrigin = "50% 0%";
+    an(jw[0], [{ opacity: 1, transform: "rotate(-40deg)" }, { opacity: 1, transform: "rotate(-40deg)", offset: 0.3 }, { opacity: 1, transform: "rotate(0)", offset: 0.4 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 1400 });
+    an(jw[1], [{ opacity: 1, transform: "rotate(40deg)" }, { opacity: 1, transform: "rotate(40deg)", offset: 0.3 }, { opacity: 1, transform: "rotate(0)", offset: 0.4 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 1400 });
+    fxnLeaves(g, x, y, 4, 14, an, 500, 22);
+    var gl = mfx(g, "circle", { cx: x + 10, cy: y - 10, r: 2.4, fill: "#ffe08a", opacity: 0 });
+    an(gl, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 1, transform: "scale(1.6)", offset: 0.5 }, { opacity: 0, transform: "scale(.4)" }], { duration: 900, delay: 700 });
+  },
+  "beast-tame-the-brood": function (g, x, y, an) {
+    bsDrum(g, x, y, 24, 2, an, 0);
+    bsGlyph(g, x, y - 2, 1, an, 200);
+  },
+  "beast-monster-hunter-s-creed": function (g, x, y, an) {
+    var t = bsT();
+    for (var i = 0; i < 3; i++) {
+      var l = mfx(g, "path", { d: "M" + (x - 12 + i * 12) + " " + (y - 10) + " l" + 3 * (i - 1) + " 22", fill: "none", stroke: BSRED, "stroke-width": 3.4, "stroke-linecap": "round", opacity: 0, pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1 });
+      an(l, [{ opacity: 1, strokeDashoffset: 1 }, { opacity: 1, strokeDashoffset: 0, offset: 0.3 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 1500, delay: i * 120 });
+    }
+    bsGlyph(g, x, y - 18, 0.8, an, 300, BSAMB);
+    bsLayers(g, x, y, an, t, 400);
+  },
+  "beast-lair-sense": function (g, x, y, an) {
+    fxEye(g, x, y - 2, 0.8, an, 0, BSAMB);
+    for (var i = 0; i < 3; i++) {
+      var w = mfx(g, "path", { d: "M" + (x - 18 + i * 18) + " " + (y + 14) + " q6 -8 0 -16 q-6 -8 0 -16", fill: "none", stroke: "#cfe6c0", "stroke-width": 2, "stroke-linecap": "round", opacity: 0 });
+      an(w, [{ opacity: 0, transform: "translate(0,6px)" }, { opacity: 0.8, transform: "translate(0,0)", offset: 0.35 }, { opacity: 0, transform: "translate(0,-10px)" }], { duration: 1500, delay: 300 + i * 160 });
+    }
+  },
+  "beast-unleash-the-pack": function (g, x, y, an) {
+    var t = bsT();
+    bsDim(g, an, 2600);
+    var l = mfx(g, "rect", { x: x - 12, y: y - 14, width: 12, height: 26, fill: "#6e6a60", stroke: "#3a372f", "stroke-width": 2, opacity: 0 }),
+      r = mfx(g, "rect", { x: x, y: y - 14, width: 12, height: 26, fill: "#6e6a60", stroke: "#3a372f", "stroke-width": 2, opacity: 0 });
+    an(l, [{ opacity: 1, transform: "translateX(0)" }, { opacity: 1, transform: "translateX(0)", offset: 0.3 }, { opacity: 1, transform: "translateX(-12px)", offset: 0.5 }, { opacity: 0, transform: "translateX(-12px)" }], { duration: 2200 });
+    an(r, [{ opacity: 1, transform: "translateX(0)" }, { opacity: 1, transform: "translateX(0)", offset: 0.3 }, { opacity: 1, transform: "translateX(12px)", offset: 0.5 }, { opacity: 0, transform: "translateX(12px)" }], { duration: 2200 });
+    for (var i = 0; i < 6; i++) {
+      var sh = mfx(g, "ellipse", { cx: x, cy: y, rx: 7, ry: 3.4, fill: "#0b1208", opacity: 0 }),
+        a = (i / 6) * 6.28;
+      an(sh, [{ opacity: 0, transform: "translate(0,0) scale(.4)" }, { opacity: 0.9, transform: "translate(" + (Math.cos(a) * 14).toFixed(0) + "px," + (Math.sin(a) * 8).toFixed(0) + "px) scale(1)", offset: 0.35 }, { opacity: 0, transform: "translate(" + (Math.cos(a) * 56).toFixed(0) + "px," + (Math.sin(a) * 30).toFixed(0) + "px) scale(1)" }], { duration: 1700, delay: 700 + i * 70, easing: "ease-out" });
+      bsEyes(g, x + Math.cos(a) * 30, y + Math.sin(a) * 18, 0.5, an, 1000 + i * 70);
+    }
+    bsDrum(g, x, y, 34, 3, an, 500);
+    bsLayers(g, x, y, an, t, 800);
+  },
+  "beast-beastbreaker": function (g, x, y, an) {
+    var t = bsT();
+    bsClaw(g, x, y, 1.6, an, 0);
+    bsBlood(g, x, y, 8, 34, an, 250);
+    bsLayers(g, x, y, an, t, 500);
+  },
+  "beast-scent-trail": function (g, x, y, an) {
+    bsTrail(g, x - 40, y + 14, x + 22, y - 6, 6, an, 0);
+    var d = mfx(g, "path", { d: "M" + (x - 40) + " " + (y + 14) + " q20 -16 40 -8 t22 2", fill: "none", stroke: "#c9c2a0", "stroke-width": 1.6, "stroke-dasharray": "2 4", opacity: 0 });
+    an(d, [{ opacity: 0 }, { opacity: 0.8, offset: 0.4 }, { opacity: 0 }], { duration: 1600, delay: 200 });
+  },
+  "beast-hidden-nest": function (g, x, y, an) {
+    var t = bsT(),
+      n = mfx(g, "g", { opacity: 0 });
+    n.style.transformBox = "fill-box";
+    n.style.transformOrigin = "50% 100%";
+    mfx(n, "ellipse", { cx: x, cy: y + 4, rx: 15, ry: 6, fill: "#6a4a24", stroke: "#3a2412", "stroke-width": 1.4 });
+    for (var i = 0; i < 6; i++) mfx(n, "path", { d: "M" + (x - 14 + i * 5.5) + " " + (y + 4) + " l" + rnd(-4, 4).toFixed(1) + " -9", stroke: "#8a6a3a", "stroke-width": 1.4, fill: "none" });
+    mfx(n, "ellipse", { cx: x - 4, cy: y, rx: 3, ry: 4, fill: "#f2e6c8" });
+    mfx(n, "ellipse", { cx: x + 5, cy: y, rx: 3, ry: 4, fill: "#e8d9b0" });
+    an(n, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 1, transform: "scale(1.1)", offset: 0.3 }, { opacity: 1, transform: "scale(1)", offset: 0.4 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 1900 });
+    bsLayers(g, x, y, an, t, 300);
+  },
+  "beast-trophy-pelts": function (g, x, y, an) {
+    var p = mfx(g, "path", { d: "M" + (x - 12) + " " + (y - 10) + " l24 0 l-4 22 l-8 -4 l-8 4 z", fill: "#a0642a", stroke: "#5a3818", "stroke-width": 1.6, opacity: 0 });
+    an(p, [{ opacity: 0, transform: "translateY(-10px)" }, { opacity: 1, transform: "translateY(0)", offset: 0.3 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: 1600 });
+    for (var i = 0; i < 5; i++) {
+      var c = mfx(g, "circle", { cx: x + rnd(-8, 8), cy: y - 14, r: 2.6, fill: "#f2c94c", stroke: "#a57a10", "stroke-width": 0.8, opacity: 0 });
+      an(c, [{ opacity: 0, transform: "translateY(0)" }, { opacity: 1, transform: "translateY(8px)", offset: 0.3 }, { opacity: 0, transform: "translateY(28px)" }], { duration: 1100, delay: 400 + i * 110, easing: "ease-in" });
+    }
+  },
+  "beast-tribal-drums": function (g, x, y, an) {
+    bsDrum(g, x, y, 22, 3, an, 0);
+    bsGlyph(g, x, y - 2, 1, an, 100, BSRED);
+    for (var i = 0; i < 2; i++) {
+      var st = mfx(g, "path", { d: "M" + (x - 16 + i * 32) + " " + (y - 20) + " l8 14", stroke: "#7a4a1d", "stroke-width": 2.6, "stroke-linecap": "round", fill: "none", opacity: 0 });
+      an(st, [{ opacity: 0, transform: "rotate(-20deg)" }, { opacity: 1, transform: "rotate(10deg)", offset: 0.2 }, { opacity: 1, transform: "rotate(-10deg)", offset: 0.35 }, { opacity: 1, transform: "rotate(10deg)", offset: 0.5 }, { opacity: 0 }], { duration: 1200, delay: i * 120 });
+    }
+  },
+  "beast-bloodscent": function (g, x, y, an) {
+    var t = bsT(),
+      r = mfx(g, "path", { d: "M" + (x - 46) + " " + (y + 18) + " q22 -30 44 -10 t48 -6", fill: "none", stroke: BSBLD, "stroke-width": 3, "stroke-linecap": "round", opacity: 0, pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1 });
+    an(r, [{ opacity: 0.9, strokeDashoffset: 1 }, { opacity: 0.9, strokeDashoffset: 0, offset: 0.5 }, { opacity: 0.9, offset: 0.8 }, { opacity: 0 }], { duration: 1800, easing: "ease-out" });
+    bsEyes(g, x + 4, y - 4, 1, an, 900);
+    bsBlood(g, x, y, 6, 24, an, 1100);
+    bsLayers(g, x, y, an, t, 900);
+  }
+};
+Object.keys(FXBEAST).forEach(function (cid) {
+  FXKIT[cid] = FXBEAST[cid];
+  FXNOSC[cid] = 1;
+});
+
+
+/* ===== Beast animations (request FA): draw = eyes in the tall grass, discard = claw rake and blood ===== */
+/* draw: the card arrives as a dark shape, a pair of amber eyes reads along its title, the darkness fades and the grass parts */
+var BEASTKF = [
+  { opacity: 0, filter: "brightness(.04)" },
+  { opacity: 1, filter: "brightness(.04)", offset: 0.14 },
+  { opacity: 1, filter: "brightness(.04)", offset: 0.62 },
+  { opacity: 1, filter: "brightness(.45)", offset: 0.8 },
+  { opacity: 1, filter: "none" },
+];
+function beastTitleBox(d, W, H) {
+  var tb = { x: W * 0.08, y: H * 0.05, w: W * 0.84, h: H * 0.1 };
+  try {
+    var b = d && d.querySelector("b"),
+      r = Element.prototype.getBoundingClientRect.call(d);
+    if (b && r.width) {
+      var q = b.getBoundingClientRect();
+      tb = { x: ((q.left - r.left) / r.width) * W, y: ((q.top - r.top) / r.height) * H, w: (q.width / r.width) * W, h: (q.height / r.height) * H };
+    }
+  } catch (e) {}
+  return tb;
+}
+function beastDrawFx(L, W, H, dur) {
+  var tb = beastTitleBox(D0, W, H),
+    ew = 22;
+  /* tall grass along the bottom: sways, then bends away to both sides as the card comes into view */
+  for (var i = 0; i < 22; i++) {
+    var x = (i / 21) * (W - 6),
+      h = H * rnd(0.3, 0.46),
+      g = dfxEl(
+        L,
+        "dbst",
+        "left:" + x.toFixed(0) + "px;top:" + (H - h + rnd(0, 8)).toFixed(0) + "px;width:5px;height:" + h.toFixed(0) +
+          "px;border-radius:3px 3px 0 0;background:linear-gradient(#5aa84a,#2e6b32);transform-origin:50% 100%;z-index:12",
+      ),
+      sw = rnd(2, 7),
+      out = x < W / 2 ? -rnd(40, 70) : rnd(40, 70);
+    g.animate(
+      [
+        { transform: "scaleY(0)", opacity: 0 },
+        { transform: "rotate(" + -sw + "deg)", opacity: 1, offset: 0.14 },
+        { transform: "rotate(" + sw + "deg)", opacity: 1, offset: 0.35 },
+        { transform: "rotate(" + -sw + "deg)", opacity: 1, offset: 0.55 },
+        { transform: "rotate(" + out + "deg)", opacity: 0.9, offset: 0.8 },
+        { transform: "rotate(" + out + "deg)", opacity: 0 },
+      ],
+      { duration: dur, easing: "ease-in-out", fill: "both" },
+    );
+  }
+  /* the eyes: glint on the left of the title, slide along it as if reading it, blink, then close */
+  var ey = dfxEl(L, "dbst", "left:" + tb.x.toFixed(0) + "px;top:" + (tb.y + tb.h / 2 - 4).toFixed(0) + "px;width:" + ew + "px;height:8px;z-index:13");
+  [0, ew - 8].forEach(function (o) {
+    var e = document.createElement("i");
+    e.style.cssText = "position:absolute;left:" + o + "px;top:0;width:8px;height:8px;border-radius:50%;background:#ffb21e;box-shadow:0 0 8px 2px #ffb21e";
+    ey.appendChild(e);
+  });
+  var span = Math.max(0, tb.w - ew);
+  ey.animate(
+    [
+      { transform: "translateX(0)", opacity: 0 },
+      { transform: "translateX(0)", opacity: 1, offset: 0.16 },
+      { transform: "translateX(0)", opacity: 0.05, offset: 0.2 },
+      { transform: "translateX(0)", opacity: 1, offset: 0.24 },
+      { transform: "translateX(" + span.toFixed(0) + "px)", opacity: 1, offset: 0.58 },
+      { transform: "translateX(" + span.toFixed(0) + "px)", opacity: 0.05, offset: 0.62 },
+      { transform: "translateX(" + span.toFixed(0) + "px)", opacity: 0 },
+    ],
+    { duration: dur, easing: "linear", fill: "both" },
+  );
+}
+/* discard: three claw slashes appear at once and the card comes apart along them into four strips that fall away in a spray of blood */
+var BEAST_CUT = { t: [0.35, 0.6, 0.85], b: [-0.05, 0.2, 0.45] };
+function beastDisc(c, L, W, H, A, E) {
+  var T = 1500,
+    tt = [-0.5].concat(BEAST_CUT.t, [1.5]),
+    bb = [-0.9].concat(BEAST_CUT.b, [1.1]);
+  A(c, [{ opacity: 1 }, { opacity: 1, offset: 0.001 }, { opacity: 0 }], { duration: 40, easing: "linear" });
+  for (var i = 0; i < 4; i++) {
+    var s = c.cloneNode(true);
+    s.classList.add("dbst");
+    s.style.clipPath =
+      "polygon(" + (tt[i] * 100).toFixed(1) + "% 0," + (tt[i + 1] * 100).toFixed(1) + "% 0," + (bb[i + 1] * 100).toFixed(1) + "% 100%," + (bb[i] * 100).toFixed(1) + "% 100%)";
+    s.style.zIndex = 8;
+    L.appendChild(s);
+    A(
+      s,
+      [
+        { transform: "none", opacity: 1, filter: "none" },
+        {
+          transform: "translate(" + ((i - 1.5) * W * 0.32).toFixed(0) + "px," + (H * rnd(0.5, 0.8)).toFixed(0) + "px) rotate(" + ((i - 1.5) * 9 + rnd(-4, 4)).toFixed(0) + "deg)",
+          opacity: 0,
+          filter: "brightness(.5) sepia(1) saturate(4) hue-rotate(-30deg)",
+        },
+      ],
+      { duration: rnd(900, 1200), easing: "ease-in" },
+    );
+  }
+  /* the three slashes flash on the cut lines in the same moment */
+  var sv = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  sv.setAttribute("viewBox", "0 0 " + W + " " + H);
+  sv.style.cssText = "left:0;top:0;width:" + W + "px;height:" + H + "px;z-index:11;overflow:visible";
+  var ln = "";
+  for (var k = 0; k < 3; k++) {
+    var x0 = BEAST_CUT.t[k] * W,
+      x1 = BEAST_CUT.b[k] * W;
+    ln += '<path d="M' + (x0 + (x0 - x1) * 0.08).toFixed(1) + " " + (-H * 0.08).toFixed(1) + " L" + (x1 - (x0 - x1) * 0.08).toFixed(1) + " " + (H * 1.08).toFixed(1) + '"/>';
+  }
+  sv.innerHTML = '<g fill="none" stroke="#f2e2b8" stroke-width="4" stroke-linecap="round">' + ln + "</g>";
+  L.appendChild(sv);
+  sv.animate([{ opacity: 1 }, { opacity: 1, offset: 0.25 }, { opacity: 0 }], { duration: 520, fill: "both" });
+  /* blood: drops thrown from the cuts and a few splats */
+  for (var n = 0; n < 22; n++) {
+    var kk = n % 3,
+      u = Math.random(),
+      px = (BEAST_CUT.t[kk] + (BEAST_CUT.b[kk] - BEAST_CUT.t[kk]) * u) * W,
+      py = u * H,
+      r = rnd(2, 5),
+      dr = E("dbst", "left:" + (px - r).toFixed(0) + "px;top:" + (py - r).toFixed(0) + "px;width:" + 2 * r + "px;height:" + 2 * r + "px;border-radius:50%;background:" + pk(["#9e1a10", "#c0392b", "#7a0f08"]) + ";z-index:12");
+    A(
+      dr,
+      [
+        { transform: "translate(0,0) scale(.4)", opacity: 0 },
+        { transform: "translate(" + rnd(-18, 18).toFixed(0) + "px," + rnd(-14, 6).toFixed(0) + "px) scale(1)", opacity: 1, offset: 0.2 },
+        { transform: "translate(" + rnd(-50, 50).toFixed(0) + "px," + rnd(30, 120).toFixed(0) + "px) scale(.8)", opacity: 0 },
+      ],
+      { duration: rnd(700, 1200), delay: rnd(0, 60), easing: "ease-out" },
+    );
+  }
+  for (var m = 0; m < 4; m++) {
+    var sx = rnd(W * 0.15, W * 0.85),
+      sy = rnd(H * 0.15, H * 0.85),
+      sr = rnd(10, 20),
+      sp = E("dbst", "left:" + (sx - sr).toFixed(0) + "px;top:" + (sy - sr).toFixed(0) + "px;width:" + 2 * sr + "px;height:" + 1.6 * sr + "px;border-radius:50% 40% 55% 45%;background:radial-gradient(#b02418,#6a0d06);z-index:9");
+    A(
+      sp,
+      [
+        { transform: "scale(0)", opacity: 0 },
+        { transform: "scale(1.2)", opacity: 0.9, offset: 0.15 },
+        { transform: "scale(1)", opacity: 0.8, offset: 0.55 },
+        { transform: "scale(1)", opacity: 0 },
+      ],
+      { duration: 1200, delay: rnd(0, 80), easing: "ease-out" },
+    );
+  }
+  return T;
+}
+
+
+var SAMPLE={"spark":{"name":"Ignite","phase":"Move","text":"Ignite an allied space for 3 turns.","deck":"Spark","color":"#e2571f"},"sleet":{"name":"Abyssal Aid","phase":"Recruit","text":"Gain a free Warship.","deck":"Salt","color":"#5fb3b3"},"smoke":{"name":"Shroud of Night","phase":"Recruit","text":"Pick a region you control. Cover it in smoke.","deck":"Smoke","color":"#7b6a9c"},"stone":{"name":"Master Builder","phase":"Any","text":"Lasting. In your Recruit phase you can pay 10g to build a Fortification, a Wall, a Shield or a Pontoon. Building on a construction of yours restores it.","deck":"Stone","color":"#e67e22"},"nature":{"name":"Scavenge","phase":"Draw","text":"Look at 3 random Trap cards from any deck. Add 1 of them to your hand.","deck":"Nature","color":"#1e8449"},"stars":{"name":"Shooting Star","phase":"Any","text":"Pick a space with enemy units. Deal 1d4 hits of 2 damage each to it.","deck":"Stars","color":"#ec5fa6"},"forge":{"name":"Masterwork Plate","phase":"Recruit","text":"Equip one of your units. Its max HP becomes 5 and enemy rolls below 7 can’t hit it. If the unit dies, this Event card goes to your discard pile.","deck":"Forge","color":"#7f8c8d"},"illusion":{"name":"Stunt Double","phase":"Move","text":"One of your units becomes hidden and an illusory copy of it takes its place. Illusory copies look real to other players, deal no damage, and vanish when hit or when a battle starts. When the copy vanishes, your unit is revealed in a puff of smoke.","deck":"Illusion","color":"#2b2433"},"fate":{"name":"Reroll","phase":"Any","text":"Discard your hand. Draw that many Event cards.","deck":"Fate","color":"#f2f2f2"},"momentum":{"name":"Sprint","phase":"Move","text":"All allied units get +1 move this turn.","deck":"Momentum","color":"#2e86c1"},"blood":{"name":"Offering","phase":"Draw","text":"Sacrifice 1 Foot Soldier. Draw 2 Blood Event cards.","deck":"Blood","color":"#c0392b"},"greed":{"name":"Truce","phase":"Draw","text":"Pick a player. Neither of you can start battles against the other this turn.","deck":"Greed","color":"#d4ac0d"},"undead":{"name":"Wither","phase":"Draw","text":"Reduce every other player’s income by 1g for the rest of the game.","deck":"Plague","color":"#8e44ad"},"beast":{"name":"Pack Instinct","phase":"Any","text":"When you defeat a dungeon guardian, it joins you as an allied guardian next to its dungeon. Allied guardians move 2 and hunt the closest enemy units. For the rest of the game.","deck":"Beast","color":"#8b5a2b"}};var DCUR=null,DCK=null,POL={el:{}},D0=null;function fxRoot(){return DCUR.fxr}function lpos(){return null}function dfxFind(){return null}
+var DFXTGT=null;
 /* ===== Draw and discard sounds per deck (request BV) =====
    Draw = a short rising sound as the card arrives, discard = a short falling sound as it leaves, in each deck's sound style.
    SNDDECK[deck] = { draw(B, dur), disc(B, dur) }: B = ms offset, dur = length of the picture. Nothing lingers, one voice per kind. */
@@ -12610,6 +13291,187 @@ function sndDeckPlay(dk, kind, at) {
   });
 }
 
+
+/* ===== Beast sounds (request FA): tribal, jungle, stalking predator. Hand drums, rattles, wood clacks, low growls, wind in leaves, a few
+   flute notes. one(t, n, B): t = size (1 Small, 2 Medium, 3 Big), n = spaces, B = ms offset. Sizes change length and fullness, not loudness.
+   Everyone hears every effect. Nothing lingers. ===== */
+(function () {
+  var R = SNDREG;
+  function drum(B, at, g, f) {
+    sndPlay("drum", B + at, function () {
+      sndTone({ at: B + at, dur: 260, type: "sine", f0: f || 150, f1: (f || 150) * 0.42, gain: g, atk: 0.004, wet: 0.2 });
+      sndNoise({ at: B + at, dur: 40, type: "bandpass", f0: 900, f1: 500, q: 1.2, gain: g * 0.5, atk: 0.001 });
+    });
+  }
+  function rattle(B, at, n, g) {
+    sndPlay("rattle", B + at, function () {
+      for (var i = 0; i < Math.min(n, 12); i++) sndNoise({ at: B + at + i * 38, dur: 30, type: "bandpass", f0: 5200 + (i % 3) * 700, f1: 4200, q: 5, gain: g * (0.6 + Math.random() * 0.5), atk: 0.001 });
+    });
+  }
+  function clack(B, at, g) {
+    sndPlay("clack", B + at, function () {
+      sndTone({ at: B + at, dur: 70, type: "triangle", f0: 1100, f1: 700, gain: g, atk: 0.001 });
+      sndNoise({ at: B + at, dur: 30, type: "bandpass", f0: 2600, f1: 1800, q: 3, gain: g * 0.6, atk: 0.001 });
+    });
+  }
+  function growl(B, at, dur, g) {
+    sndPlay("growl", B + at, function () {
+      sndTone({ at: B + at, dur: dur, type: "sawtooth", f0: 78, f1: 52, gain: g, atk: dur / 1000 / 3, wet: 0.25, grit: 2 });
+      sndNoise({ at: B + at, dur: dur, type: "lowpass", f0: 500, f1: 180, q: 0.8, gain: g * 0.6, atk: dur / 1000 / 3 });
+    });
+  }
+  function leaves(B, at, dur, g) {
+    sndPlay("leaves", B + at, function () {
+      sndNoise({ at: B + at, dur: dur, type: "bandpass", f0: 2600, f1: 1500, q: 1.1, gain: g, atk: dur / 1000 / 3, wet: 0.15 });
+    });
+  }
+  function flute(B, at, f, dur, g) {
+    sndPlay("flute", B + at, function () {
+      sndTone({ at: B + at, dur: dur, type: "sine", f0: f, f1: f * 1.02, gain: g, atk: 0.05, wet: 0.4 });
+      sndNoise({ at: B + at, dur: dur, type: "bandpass", f0: f * 2, f1: f * 2, q: 8, gain: g * 0.25, atk: 0.05, wet: 0.3 });
+    });
+  }
+  function rake(B, at, g) {
+    sndPlay("rake", B + at, function () {
+      for (var i = 0; i < 3; i++) sndNoise({ at: B + at + i * 35, dur: 160, type: "bandpass", f0: 2400 + i * 300, f1: 6500, q: 3, gain: g, atk: 0.003, wet: 0.1 });
+    });
+  }
+  function splat(B, at, g) {
+    sndPlay("splat", B + at, function () {
+      sndNoise({ at: B + at, dur: 140, type: "lowpass", f0: 1400, f1: 250, q: 0.8, gain: g, atk: 0.002 });
+      sndTone({ at: B + at, dur: 120, type: "sine", f0: 200, f1: 70, gain: g * 0.6, atk: 0.002 });
+    });
+  }
+  function howl(B, at, g) {
+    sndPlay("howl", B + at, function () {
+      sndTone({ at: B + at, dur: 1100, type: "sine", f0: 330, f1: 520, gain: g, atk: 0.25, wet: 0.5 });
+      sndTone({ at: B + at + 500, dur: 700, type: "sine", f0: 520, f1: 380, gain: g * 0.8, atk: 0.05, wet: 0.5 });
+    });
+  }
+  function glint(B, at, g) {
+    sndPlay("glint", B + at, function () {
+      sndTone({ at: B + at, dur: 90, type: "sine", f0: 2600, f1: 3200, gain: g, atk: 0.002, wet: 0.2 });
+    });
+  }
+  function cap(n) {
+    return Math.min(n, 12);
+  }
+  function def(id, fn) {
+    R[id] = { one: fn };
+  }
+  def("beast-pack-instinct", function (t, n, B) {
+    glint(B, 0, 0.05);
+    growl(B, 150, sndSz(t, 600, 800, 1100), 0.12);
+    if (t >= 2) growl(B, 450, 700, 0.08);
+  });
+  def("beast-call-of-the-wild", function (t, n, B) {
+    leaves(B, 0, 700, 0.07);
+    drum(B, 250, 0.16, 140);
+    drum(B, 520, 0.14, 120);
+    howl(B, 800, 0.07);
+  });
+  def("beast-prowl", function (t, n, B) {
+    leaves(B, 0, 800, 0.08);
+    glint(B, 500, 0.05);
+    growl(B, 700, sndSz(t, 500, 700, 900), 0.12);
+    rake(B, 1000, 0.06);
+  });
+  def("beast-trapper-s-cache", function (t, n, B) {
+    clack(B, 350, 0.18);
+    clack(B, 420, 0.1);
+    leaves(B, 0, 500, 0.05);
+    sndPlay("tink", B + 750, function () {
+      sndTone({ at: B + 750, dur: 200, type: "sine", f0: 2400, f1: 2300, gain: 0.05, atk: 0.003, wet: 0.2 });
+    });
+  });
+  def("beast-tame-the-brood", function (t, n, B) {
+    drum(B, 0, 0.16, 150);
+    drum(B, 300, 0.14, 130);
+    rattle(B, 500, 5, 0.05);
+  });
+  def("beast-monster-hunter-s-creed", function (t, n, B) {
+    drum(B, 0, 0.14, 120);
+    rattle(B, 200, 6, 0.06);
+    flute(B, 500, 440, sndSz(t, 700, 900, 1100), 0.05);
+  });
+  def("beast-lair-sense", function (t, n, B) {
+    leaves(B, 0, 900, 0.06);
+    glint(B, 400, 0.05);
+    flute(B, 500, 330, 700, 0.04);
+  });
+  def("beast-unleash-the-pack", function (t, n, B) {
+    drum(B, 0, 0.2, 100);
+    sndPlay("stone", B + 300, function () {
+      sndNoise({ at: B + 300, dur: 900, type: "lowpass", f0: 600, f1: 120, q: 0.8, gain: 0.16, atk: 0.1 });
+    });
+    howl(B, 800, 0.1);
+    for (var i = 0; i < cap(n) && i < 3; i++) growl(B, 1100 + i * 150, 700, 0.09);
+    drum(B, 1500, 0.16, 110);
+  });
+  def("beast-beastbreaker", function (t, n, B) {
+    rake(B, 0, 0.14);
+    splat(B, 150, 0.14);
+    growl(B, 300, sndSz(t, 500, 700, 900), 0.1);
+  });
+  def("beast-scent-trail", function (t, n, B) {
+    for (var i = 0; i < 5; i++) sndNoise({ at: B + i * 160, dur: 90, type: "lowpass", f0: 500, f1: 200, q: 0.8, gain: 0.07, atk: 0.005 });
+    leaves(B, 100, 800, 0.04);
+  });
+  def("beast-hidden-nest", function (t, n, B) {
+    rattle(B, 0, 6, 0.05);
+    leaves(B, 100, 700, 0.06);
+    clack(B, 600, 0.08);
+  });
+  def("beast-trophy-pelts", function (t, n, B) {
+    leaves(B, 0, 400, 0.07);
+    for (var i = 0; i < 5; i++) sndTone({ at: B + 350 + i * 100, dur: 200, type: "sine", f0: 2400 + i * 140, f1: 2300 + i * 140, gain: 0.05, atk: 0.003, wet: 0.2 });
+  });
+  def("beast-tribal-drums", function (t, n, B) {
+    drum(B, 0, 0.2, 160);
+    drum(B, 250, 0.16, 130);
+    drum(B, 500, 0.2, 160);
+    drum(B, 620, 0.14, 120);
+  });
+  def("beast-bloodscent", function (t, n, B) {
+    leaves(B, 0, 900, 0.05);
+    sndPlay("sniff", B + 200, function () {
+      for (var i = 0; i < 3; i++) sndNoise({ at: B + 200 + i * 130, dur: 90, type: "bandpass", f0: 2200, f1: 1400, q: 2, gain: 0.06, atk: 0.01 });
+    });
+    growl(B, 800, sndSz(t, 500, 700, 900), 0.12);
+    splat(B, 1100, 0.07);
+  });
+  /* the lock-in sound when Beast is picked in the lobby: a drum and a rattle */
+  SNDLOCK.beast = function () {
+    sndLk(function () {
+      sndTone({ at: 0, dur: 190, type: "sine", f0: 150, f1: 62, gain: 0.12, atk: 0.003 });
+      for (var i = 0; i < 5; i++) sndNoise({ at: 120 + i * 40, dur: 28, type: "bandpass", f0: 5200 + (i % 3) * 700, f1: 4200, q: 5, gain: 0.04, atk: 0.001 });
+    });
+  };
+  /* draw: dry grass, two eye glints on the title, a soft growl, the grass parting */
+  SNDDECK.beast = {
+    draw: function (B, D) {
+      sndNoise({ at: B, dur: D * 0.55, type: "bandpass", f0: 2400, f1: 1500, q: 1, gain: 0.05, atk: 0.3, wet: 0.15 });
+      sndTone({ at: B + D * 0.16, dur: 90, type: "sine", f0: 2600, f1: 3100, gain: 0.04, atk: 0.002, wet: 0.2 });
+      sndTone({ at: B + D * 0.24, dur: 90, type: "sine", f0: 2600, f1: 3100, gain: 0.04, atk: 0.002, wet: 0.2 });
+      sndTone({ at: B + D * 0.3, dur: 700, type: "sawtooth", f0: 76, f1: 54, gain: 0.05, atk: 0.2, wet: 0.25, grit: 2 });
+      sndNoise({ at: B + D * 0.66, dur: 600, type: "bandpass", f0: 900, f1: 2800, q: 0.8, gain: 0.06, atk: 0.2 });
+    },
+    /* discard: three rakes together, a wet splat, a few drips */
+    disc: function (B, D) {
+      for (var i = 0; i < 3; i++) sndNoise({ at: B + i * 30, dur: 200, type: "bandpass", f0: 2600 + i * 300, f1: 6800, q: 3, gain: 0.07, atk: 0.003, wet: 0.1 });
+      sndNoise({ at: B + 90, dur: 220, type: "lowpass", f0: 1500, f1: 250, q: 0.8, gain: 0.1, atk: 0.002 });
+      sndTone({ at: B + 90, dur: 150, type: "sine", f0: 210, f1: 70, gain: 0.07, atk: 0.002 });
+      for (var j = 0; j < 4; j++) sndTone({ at: B + 500 + j * 160, dur: 90, type: "sine", f0: 600 - j * 60, f1: 380 - j * 40, gain: 0.03, atk: 0.002, wet: 0.2 });
+    },
+  };
+  /* the short howl when allied guardians appear (called from bsAnnounce) */
+  window.bsHowl = function () {
+    try {
+      if (typeof sndOk === "function" && !sndOk("card")) return;
+      howl(0, 0, 0.07);
+    } catch (e) {}
+  };
+})();
 
 function dfxLayer(r) {
   var c = document.createElement("div");
@@ -13190,6 +14052,9 @@ function drawCardAnim(d, dk, dl, el2, first) {
   } else if (dk === "sleet") {
     kf = SLEETKF;
     ease = "ease-out";
+  } else if (dk === "beast") {
+    kf = BEASTKF;
+    ease = "linear";
   } else {
     var dist = Math.max(200, r.right + 60);
     kf = [
@@ -13216,6 +14081,7 @@ function drawCardAnim(d, dk, dl, el2, first) {
       dk === "spark" ||
       dk === "smoke" ||
       dk === "sleet" ||
+      dk === "beast" ||
       dk === "forge" ||
       dk === "stone" ||
       dk === "stars" ||
@@ -13424,6 +14290,9 @@ function drawCardAnim(d, dk, dl, el2, first) {
       sparkDrawFx(L, W, H, dur);
     } else if (dk === "smoke") {
       smokeDrawFx(L, W, H, dur);
+    } else if (dk === "beast") {
+      D0 = d;
+      beastDrawFx(L, W, H, dur);
     } else if (dk === "sleet") {
       sleetDrawFx(L, W, H, dur);
       if (!reduceMo()) sleetRuneText(d, dur * 0.65, dur * 0.6, true);
@@ -13566,7 +14435,7 @@ function dcPlay(sn) {
     L = document.createElement("div");
   L.className = "dfx";
   L.style.left = R0.left + "px";
-  var NEWDK = sn.dk === "spark" || sn.dk === "smoke" || sn.dk === "sleet";
+  var NEWDK = sn.dk === "spark" || sn.dk === "smoke" || sn.dk === "sleet" || sn.dk === "beast";
   L.style.top = R0.top - (NEWDK ? sn.lift || 0 : 0) + "px";
   L.style.width = W + "px";
   L.style.height = H + "px";
@@ -14296,6 +15165,8 @@ function dcPlay(sn) {
     T = smokeDisc(c, L, W, H, A, E);
   } else if (dk === "sleet") {
     T = sleetDisc(c, L, W, H, A, E);
+  } else if (dk === "beast") {
+    T = beastDisc(c, L, W, H, A, E);
   } else {
     T = 500;
     A(
@@ -16080,7 +16951,7 @@ function illusionDisc(c, L, W, H, A, E) {
   return T + 300;
 }
 
-var DRAWDUR={nature:2000,spark:2300,smoke:1900,sleet:2300,stone:1800,stars:1500,forge:1900,illusion:1800,fate:1100,momentum:650,blood:2000,greed:1700,undead:2000};
+var DRAWDUR={nature:2000,spark:2300,smoke:1900,sleet:2300,stone:1800,stars:1500,forge:1900,illusion:1800,fate:1100,momentum:650,blood:2000,greed:1700,undead:2000,beast:2300};
 var HEAR=null;
 function fxShake(){}
 var CURL=null;function pfxTop(){return CURL}function polLayer(){return CURL}var G={units:[],traps:[],battles:[]},F=[{},{c:'#4fa3ff',name:'You'}],LIB={decks:[]};function grpCenter(n){return cells[+n]?cells[+n].p:null}function csSeat(){return 1}function autoHid(){return false}function shownTo(){return true}function unitById(){return null}function shuffleArr(a){return a}function def(){return null}function ensureFx(){return {}}function seatKs(){return [1]}function ownC(){return true}var render=function(){};function sP(n){n=+n;return cells[n]?cells[n].p:(isNaN(n)?cells[1].p:null)}function sHome(){return cells[0].p}function homeIdx(){return 0}function stCasCells(){return [0,1,2]}function ctrFx(cx,cy,fn){fn(CURL)}function counterFx(){}function deckById(){return null}function slWallNs(){return [1]}function slEdge(a,b){return [[cells[a].p,cells[b].p]]}function slDomes(){return []}
@@ -16243,6 +17114,8 @@ function glitchMap(){var st=CURSTAGE;if(!st)return;var sv=st.querySelector("svg"
  F2("momentum-bullet-time",4000,"The trap stays hidden until it triggers.");
  IL.forEach(function(a){F2("illusion-"+a[0],a[0]==="smoke-and-mirrors"?4600:3600,a[1])});
  var FT=[["omen","You pick a card from the top 5."],["reroll","Your hand is discarded and redrawn."],["scry","They reveal their Event cards."],["favoured","Missed attacks are rerolled."],["unlucky","The enemy group rerolls its hits."],["dimension-hop","Both sides reroll a round."],["reversal-of-fortune","Hidden units are revealed to you."],["future-sight","You choose from the top 3 each draw."],["fated-ground","The space cannot be captured."],["recall","The group goes back to your capital."],["rewind","Your moves are undone."],["expedite-profit","Gold arrives early."],["rewrite","The next roll lands high or low."],["unravel","The group returns to where it started."],["counterspell","The Event card is cancelled."]];
+ var BS=[["call-of-the-wild","Allied guardians appear on your space."],["lair-sense","Dungeons you can reach are shown."],["scent-trail","One group gets +1 move this turn."],["tame-the-brood","A dungeon guardian joins you."],["trapper-s-cache","You pick a Trap card."],["tribal-drums","Your units are rallied."],["trophy-pelts","Gold for every dungeon beaten."],["beastbreaker","A dungeon is attacked."],["bloodscent","The enemy group is marked."],["hidden-nest","A nest stays hidden for you."],["monster-hunter-s-creed","Your units are marked for the hunt."],["pack-instinct","Lasting: the pack follows your hits."],["prowl","Your units slip towards the dungeons."],["unleash-the-pack","Every dungeon is opened at once."]];
+ BS.forEach(function(a){F2("beast-"+a[0],a[0]==="unleash-the-pack"?4800:3600,a[1])});
  FT.forEach(function(a){F2("fate-"+a[0],a[0]==="rewind"?4400:3400,a[1]+" (token glitches on the map are only seen in the game.)")});
 })();
 function cellSilence(cell){}

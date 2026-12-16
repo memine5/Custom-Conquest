@@ -129,6 +129,7 @@ function bsAnnounce(k, at) {
       var a = bsAnn;
       bsAnn = null;
       try {
+        if (a && a.n && window.bsHowl) window.bsHowl();
         if (a && a.n && typeof polBanner === "function" && cells[a.at])
           polBanner("🐺  " + a.n + " allied guardian" + (a.n === 1 ? "" : "s") + " appear", cells[a.at].name);
       } catch (e) {}
