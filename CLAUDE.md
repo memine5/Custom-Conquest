@@ -61,6 +61,7 @@ jsdom tests load `build/realm-map.html` via `test/lib.js` (d3 inlined from `node
 - Respect `prefers-reduced-motion`; animations are skipped under it.
 
 ## Where we left off
+Request FQ (version 10): Arcana: the `drawPhase` wrapper in 998-arcana-deck.js banks `G.cardset.so` draws after the opening (Pact releases 10 x); spellbook = `#spellbook.arside` window over `.side` (CSS end of 020, wide screens only; pop-up when narrow), tab `.arpvtab` added to `.pvtabs` by the renderHandBar wrapper, `arBookToggle`, castable tiles first; t231.
 Request FP (version 10): in the collapsed hand `.hcard.nop` (cannot be played) is not dropped 33% and is greyed (`grayscale(.9)`), `.hsil` greyed the same; the existing `translate:0 33%` returns when the hand is open (rules next to the hover rule at the end of 020).
 Request FO (version 10): a drawn card opens the collapsed hand: `hcOn()` (941) = collapsing active; `POL.fly` delay is +500 ms then (290), the `HDRAW` hold in 590 lasts to the animation end + 2000 ms and `hdrawApply` toggles class `hdo` on `#handbar` (CSS next to the hover rule at the end of 020); t230.
 Request FN (version 10): the hand area collapses (CSS at the end of 020, `--hbc` 76px, only with hover, width over 820px, not `body.inarena`): `.handbar` is absolute at the bottom of `.mapwrap` (which gets `padding-bottom` so the map never resizes), `max-height` grows on `:hover`/`:focus-within`; `min-height:0!important` beats the inline lock from 590; `pbStrip(rr)` in 941 makes `pbPlace` anchor pop-ups to the collapsed strip; t229.

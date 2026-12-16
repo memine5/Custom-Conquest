@@ -597,3 +597,10 @@ body:not(.inarena) .handbar:not(:hover):not(:focus-within):not(.hdo) .hcard.nop{
 body:not(.inarena) .handbar:not(:hover):not(:focus-within):not(.hdo) .hcard.hsil{filter:grayscale(1) brightness(.72)}
 }
 @media (prefers-reduced-motion:reduce){body .handbar{transition:none!important}}
+/* Request FQ: the spellbook window covers the side panel (Game / Chronicle) on wide screens */
+@media (min-width:821px){
+.side{position:relative}
+#spellbook.arside{position:absolute;inset:0;z-index:30;display:block;background:var(--panel,#120e22);border-left:1px solid #9b6bff;animation:none}
+#spellbook.arside .arbox{width:auto;max-width:none;max-height:none;height:100%;border:0;border-radius:0;background:transparent;box-sizing:border-box}
+#spellbook.arside .argrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+}

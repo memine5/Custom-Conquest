@@ -101,6 +101,8 @@ ok(!!G().pend,'a spell opens a counter window too');
 r=D0.applyIntent(seat,{a:'counter',as:seat,cid:id('Counterspell')});ok(r==='','Counterspell cancels a spell ('+r+')');
 ok(A.mana(foe)===tm,'the caster’s mana is refunded');
 ok(/countered/.test(String(w.RealmDebug().applyIntent(foe,{a:'arcast',id:id('Alchemy'),p:{}}))),'the countered spell cannot be cast again this turn');
+// opening hand: the starting draw is banked and released by the Pact
+{const s2=A.st(seat);ok(typeof s2.bank==='number','bank exists');}
 // the UI: mana bar, spellbook, pick flow
 A.hand();w.RealmDebug().NET&&0;
 const doc=w.document;

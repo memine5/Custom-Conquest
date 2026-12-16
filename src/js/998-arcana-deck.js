@@ -89,7 +89,7 @@ ARSPELLS.forEach(function (s) {
   ARIDS.push(id);
 });
 var ARPACTTEXT =
-  "Open your spellbook. From now on every Event card you would draw gives you 10 mana instead, up to 10 mana for each Event card your hand can hold. Gain the mana for the Event cards you drew this turn before playing this. Cast the spells of your spellbook by paying mana.";
+  "Open your spellbook. From now on every Event card you would draw gives you 10 mana instead, up to 10 mana for each Event card your hand can hold. Gain the mana for the Event cards you drew before playing this, including your starting hand. Cast the spells of your spellbook by paying mana.";
 BC.arcana = [[1, "Draw", "Arcane Pact", ARPACTTEXT]].concat(
   ARSPELLS.map(function (s) {
     return [1, s[1], s[0], "Pay " + s[2] + " mana. " + s[3]];
@@ -209,11 +209,17 @@ var AROPEN = false;
   };
   var dp = drawPhase;
   drawPhase = function () {
-    AROPEN = !ensureCards().opened;
+    var opening = !ensureCards().opened;
+    AROPEN = opening;
     try {
       return dp.apply(this, arguments);
     } finally {
       AROPEN = false;
+      /* the starting hand is worth 10 mana a card, held until the Pact is played */
+      if (opening && G && !G.noCards)
+        seatKs().forEach(function (k) {
+          if (ensureCards().deck[k] === "arcana" && !isOff(k)) arSt(k).bank = (G.cardset || { so: 2 }).so;
+        });
     }
   };
   /* the deck is the Pact only (the spells are never drawn) */
@@ -619,12 +625,19 @@ function arCast(id) {
   }
   openFx(1000 + ARIDS.indexOf(id), id, "ar");
 }
+function arWide() {
+  try {
+    return matchMedia("(min-width: 821px)").matches;
+  } catch (e) {
+    return true;
+  }
+}
 function arBookOpen() {
   arTileClose();
   var k = acting,
     box = document.createElement("div");
   box.id = "spellbook";
-  box.className = "ov arbook";
+  box.className = "ov arbook" + (arWide() ? " arside" : "");
   var inner = document.createElement("div");
   inner.className = "arbox";
   var head = document.createElement("div");
@@ -639,16 +652,30 @@ function arBookOpen() {
   inner.appendChild(head);
   var grid = document.createElement("div");
   grid.className = "argrid";
-  ARIDS.forEach(function (id) {
-    var sp = ARSP[id],
-      why = arWhy(k, id),
-      nt = !why && FX[id] && fxNoTgt(id, k) ? "No valid targets right now." : "",
+  /* spells you can cast now come first */
+  var rows = ARIDS.map(function (id) {
+    var why = arWhy(k, id);
+    return { id: id, why: why, nt: !why && FX[id] && fxNoTgt(id, k) ? "No valid targets right now." : "" };
+  });
+  rows = rows
+    .filter(function (r) {
+      return !r.why && !r.nt;
+    })
+    .concat(
+      rows.filter(function (r) {
+        return r.why || r.nt;
+      }),
+    );
+  rows.forEach(function (r) {
+    var id = r.id,
+      sp = ARSP[id],
+      why = r.why,
+      nt = r.nt,
       t = document.createElement("button");
     t.type = "button";
     t.className = "artile" + (why || nt ? " off" : "");
     t.dataset.spell = id;
-    t.innerHTML =
-      '<span class="arc">' + sp.cost + '</span><b></b><i></i><p></p><em></em>';
+    t.innerHTML = '<span class="arc">' + sp.cost + "</span><b></b><i></i><p></p><em></em>";
     t.querySelector("b").textContent = sp.name;
     t.querySelector("i").textContent = sp.ph + " phase";
     t.querySelector("p").textContent = sp.text;
@@ -664,8 +691,16 @@ function arBookOpen() {
   box.addEventListener("click", function (ev) {
     if (ev.target === box) arTileClose();
   });
-  document.body.appendChild(box);
+  (arWide() ? document.querySelector(".side") || document.body : document.body).appendChild(box);
 }
+function arBookToggle() {
+  if (document.getElementById("spellbook")) arTileClose();
+  else arBookOpen();
+  render();
+}
+document.addEventListener("keydown", function (ev) {
+  if (ev.key === "Escape" && document.getElementById("spellbook")) arTileClose();
+});
 (function () {
   var rh = renderHandBar;
   renderHandBar = function () {
@@ -696,8 +731,18 @@ function arBookOpen() {
         "/" +
         mx +
         '</span><button type="button" class="arbtn">Spellbook</button>';
-      b.querySelector("button").addEventListener("click", arBookOpen);
+      b.querySelector("button").addEventListener("click", arBookToggle);
       H.appendChild(b);
+      var tabs = H.querySelector(".pvtabs");
+      if (tabs) {
+        var tb = document.createElement("button");
+        tb.type = "button";
+        tb.className = "pvtab arpvtab" + (document.getElementById("spellbook") ? " on" : "");
+        tb.textContent = "Spellbook";
+        tb.title = "Your spells. Spells you can cast now are listed first.";
+        tb.addEventListener("click", arBookToggle);
+        tabs.insertBefore(tb, tabs.firstChild);
+      }
       var o = document.getElementById("spellbook");
       if (o) arBookOpen();
     } catch (e) {}
