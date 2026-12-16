@@ -54,3 +54,7 @@ Anything players read has to follow this guide. Put it in the right place, then 
 - **New lobby or rules setting**: `LSET` (`150-battle-camera.js`), `WSET` (`160-win-conditions.js`) or `CUSET` (`890-rules-panel.js`): a short name plus a full-sentence description.
 - **New Glossary or help entry, log line, error message, hover tip**: same terms and sentence layout; log lines and messages end with a full stop.
 - If a rule really has to be broken for one string (for example text that must match an older saved text exactly), put the string in the allowed list at the top of `test/t98.js` with a one-line reason.
+
+
+## Card tabs
+A card's second section (e.g. Empowered, Day, Night) lives in `CTAB` (`998-card-tabs.js`), not in the card text. Its text follows the same rules as card text (full stops, no colons or semicolons) and t96 checks it.

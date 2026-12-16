@@ -151,30 +151,32 @@
     },
   };
   /* the note a chord adds to a Song: March = drum and low horn, Strike = bright pluck, Mend = soft bell */
-  window.chNoteSound = function (chord) {
+  window.chNoteSound = function (chord, dl) {
+    var B = dl || 0;
     try {
       if (typeof sndOk === "function" && !sndOk("card")) return;
       if (chord === "March") {
-        drum(0, 0, 0.13, 140, "cnote");
-        horn(0, 60, 196, 320, 0.06);
+        drum(B, 0, 0.13, 140, "cnote");
+        horn(B, 60, 196, 320, 0.06);
       } else if (chord === "Strike") {
-        pluck(0, 0, 659, 0.09, "cnote");
-        zing(0, 0, 0.04);
-      } else if (chord === "Mend") bell(0, 0, 523, 0.08, "cnote");
+        pluck(B, 0, 659, 0.09, "cnote");
+        zing(B, 0, 0.04);
+      } else if (chord === "Mend") bell(B, 0, 523, 0.08, "cnote");
     } catch (e) {}
   };
   /* the Song starts: a rising three-note fanfare that ends on a full chord */
-  window.chFanfare = function () {
+  window.chFanfare = function (dl) {
+    var B = (dl || 0) + 380;
     try {
       if (typeof sndOk === "function" && !sndOk("card")) return;
-      sndPlay("cfan", 380, function () {
+      sndPlay("cfan", B, function () {
         [392, 494, 587].forEach(function (f, i) {
-          sndTone({ at: 380 + i * 150, dur: 420, type: "triangle", f0: f, f1: f, gain: 0.08, atk: 0.005, wet: 0.35 });
+          sndTone({ at: B + i * 150, dur: 420, type: "triangle", f0: f, f1: f, gain: 0.08, atk: 0.005, wet: 0.35 });
         });
         [392, 494, 587, 784].forEach(function (f) {
-          sndTone({ at: 380 + 450, dur: 1100, type: "triangle", f0: f, f1: f, gain: 0.06, atk: 0.01, wet: 0.5 });
+          sndTone({ at: B + 450, dur: 1100, type: "triangle", f0: f, f1: f, gain: 0.06, atk: 0.01, wet: 0.5 });
         });
-        sndTone({ at: 380 + 450, dur: 900, type: "sine", f0: 1568, f1: 1568, gain: 0.025, atk: 0.01, wet: 0.5 });
+        sndTone({ at: B + 450, dur: 900, type: "sine", f0: 1568, f1: 1568, gain: 0.025, atk: 0.01, wet: 0.5 });
       });
     } catch (e) {}
   };

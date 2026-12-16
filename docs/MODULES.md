@@ -192,12 +192,13 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-beast-anims.js` | 134 | Beast animations (request FA): draw |  |
 | `998-chord-anims.js` | 84 | Chord animations (request FD): draw |  |
 | `998-chord-fx.js` | 195 | Chord card effects on the map (request FD): bard and music themed |  |
-| `998-chord-sound.js` | 181 | Chord sounds (request FD): lute and bard. Plucked strings, hand drums, bells, a low horn, a soft choir "aah". one(t, n, B): t |  |
+| `998-chord-sound.js` | 183 | Chord sounds (request FD): lute and bard. Plucked strings, hand drums, bells, a low horn, a soft choir "aah". one(t, n, B): t |  |
 | `998-beast-fx.js` | 211 | Beast card effects on the map (request FA): tribal, jungle, stalking predator, Aztec |  |
 | `998-beast-sound.js` | 186 | Beast sounds (request FA): tribal, jungle, stalking predator. Hand drums, rattles, wood clacks, low growls, wind in leaves, a few flute notes. one(t, n, B): t |  |
 | `998-abomination.js` | 164 | The Abomination (Request EV): the Blood card Create Abomination fuses up to 10 units into one. | mvOf, kw |
+| `998-card-tabs.js` | 65 | Card tabs (Request FE): a second section under a card's description, used for "empowered" text. CTAB[cardId] | mk |
 | `998-beast-deck.js` | 648 | Beast deck (Request EX): tame the dungeon guardians. | loadLib, dealHit, dungeons, nextPhase, mvOf, kw, autoHid, doMove, fxOpts2, fxWhyNot |
-| `998-chord-deck.js` | 572 | Chord deck (Request FC): a bard's combo deck built on the Song. | loadLib, doPlayFx, fxOpts2, fxWhyNot, rollSet, madTier, priceFor, usePrice, renderHandBar, render |
+| `998-chord-deck.js` | 598 | Chord deck (Request FC): a bard's combo deck built on the Song. | cardSeals, loadLib, doPlayFx, fxOpts2, fxWhyNot, rollSet, madTier, priceFor, usePrice, renderHandBar, render |
 | `998-juggernaut-citadel.js` | 476 | Elite stage 3 (Request DA): the Juggernaut and the Citadel. | applyIntent, mvOf, kw, startBattles, expireSummons, income, doBuy, render, tokDown, drawTrapIcons, phaseIdle |
 | `998-multi-select.js` | 113 | Ctrl-click selects units on several spaces (Request DP) | reachCore, moveTo, render |
 | `998-world-bosses.js` | 618 | World bosses (lobby modifier, Request DR) | def, nextPhase, dungeons, dealHit, startBattles, startLobby, render |

@@ -12,24 +12,30 @@ BDECKS.push(["chord", "Chord", "Song of chords: play March, Strike and Mend to s
 BC.chord = [
   [1, "Draw", "Take the Stage", "Your Song starts tracking the chords you play. Play one March, one Strike and one Mend Event card to start it. Playing the same chord twice in a row ends it."],
   [1, "Any", "Tuning Fork", "Draw 1 Event card. The next Event card you play continues your Song, whatever its chord."],
-  [1, "Conquest", "War Drums", "March chord. Conquer 1 empty land space next to your units. With a Song, up to 3 spaces."],
-  [1, "Income", "Busker’s Purse", "Mend chord. Gain 5g for each chord in your Song."],
-  [1, "Any", "Crescendo", "Strike chord. Pick an enemy group. Deal hits to it equal to the chords in your Song. With a Song, twice as many."],
-  [1, "Draw", "Scout’s Ballad", "March chord. Pick an enemy group. It is Stunned this turn. With a Song, also deal 1d6 hits to it."],
-  [1, "Combat", "Bardic Inspiration", "Strike chord. Your units in one space roll 1 dice tier higher this turn. With a Song, all your units."],
-  [1, "Draw", "Verse", "Mend chord. Draw 1 Event card for each chord in your Song."],
-  [2, "Move", "March", "March chord. A group gets +1 move this turn. With a Song, all your units."],
-  [2, "Combat", "Harmony", "Strike chord. Your units in one space get +1 to attack rolls this turn. With a Song, all your units."],
-  [2, "Recruit", "Call to Arms", "Mend chord. Your next 3 units this turn cost 50% less. With a Song, they are free."],
-  [2, "Any", "Key Change", "March chord. Teleport one of your groups to an adjacent space you control. With a Song, up to 2 spaces away."],
-  [2, "Combat", "Dissonance", "Strike chord. Enemy units in one space get -1 to attack rolls this turn. With a Song, all enemy units."],
-  [2, "Any", "Tune", "Mend chord. Without a Song, draw 2 Event cards. With a Song, gain 10g."],
+  [1, "Conquest", "War Drums", "Conquer 1 empty land space next to your units."],
+  [1, "Income", "Busker’s Purse", "Gain 5g for each chord in your Song."],
+  [1, "Any", "Crescendo", "Pick an enemy group. Deal hits to it equal to the chords in your Song."],
+  [1, "Draw", "Scout’s Ballad", "Pick an enemy group. It is Stunned this turn."],
+  [1, "Combat", "Bardic Inspiration", "Your units in one space roll 1 dice tier higher this turn."],
+  [1, "Draw", "Verse", "Draw 1 Event card for each chord in your Song."],
+  [2, "Move", "March", "A group gets +1 move this turn."],
+  [2, "Combat", "Harmony", "Your units in one space get +1 to attack rolls this turn."],
+  [2, "Recruit", "Call to Arms", "Your next 3 units this turn cost 50% less."],
+  [2, "Any", "Key Change", "Teleport one of your groups to an adjacent space you control."],
+  [2, "Combat", "Dissonance", "Enemy units in one space get -1 to attack rolls this turn."],
+  [2, "Any", "Tune", "Draw 2 Event cards."],
 ];
 function chId(n) {
   return "chord-" + slug(n);
 }
 BC.chord.forEach(function (c) {
   CARDWORDS[chId(c[2])] = [c[3], c[3], c[3]];
+});
+
+/* the empowered text of each card, shown as a tab under the description (998-card-tabs.js) */
+var CHTABS = {"War Drums": "Conquer up to 3 spaces.", "Crescendo": "Deal twice as many hits.", "Scout’s Ballad": "Also deal 1d6 hits to it.", "Bardic Inspiration": "All your units roll 1 dice tier higher.", "March": "All your units get +1 move.", "Harmony": "All your units get +1 to attack rolls.", "Call to Arms": "They are free.", "Key Change": "Teleport up to 2 spaces away.", "Dissonance": "All enemy units get -1 to attack rolls.", "Tune": "Gain 10g instead."};
+Object.keys(CHTABS).forEach(function (n) {
+  CTAB[chId(n)] = { t: "Empowered", x: CHTABS[n], on: function (k) { return chSong(k); } };
 });
 /* the chord of each card (Take the Stage and Tuning Fork have none) */
 var CHORD = {};
@@ -49,6 +55,19 @@ var CHORD = {};
 ].forEach(function (x) {
   CHORD[chId(x[0])] = x[1];
 });
+/* the chord tag shown in the card's badge row */
+SEALS.march = { ic: "🥁", t: "March", tip: "March chord. Play a different chord next to keep your Song going." };
+SEALS.strike = { ic: "⚔️", t: "Strike", tip: "Strike chord. Play a different chord next to keep your Song going." };
+SEALS.mend = { ic: "💚", t: "Mend", tip: "Mend chord. Play a different chord next to keep your Song going." };
+SEALORDER.unshift("march", "strike", "mend");
+(function () {
+  var c0 = cardSeals;
+  cardSeals = function (cid, where) {
+    var r = c0(cid, where);
+    if (CHORD[cid]) r.unshift(CHORD[cid].toLowerCase());
+    return r;
+  };
+})();
 /* add Chord to the built-in library and to saved libraries (same pattern as the Beast deck) */
 (function () {
   var bl = builtinLib(),
@@ -500,7 +519,10 @@ FXSPEC[chId("Tune")] = [];
         var ch = CHORD[d.getAttribute("data-card")];
         if (ch) {
           d.setAttribute("data-chord", ch);
-          if (chContinues(k, ch)) d.classList.add("chcont");
+          if (chContinues(k, ch)) {
+            d.classList.add("chcont");
+            d.style.setProperty("--d22", "-" + (((typeof performance !== "undefined" ? performance.now() : Date.now()) / 1000) % 2.2).toFixed(3) + "s");
+          }
         }
       });
       var b = document.createElement("div");
@@ -526,7 +548,11 @@ FXSPEC[chId("Tune")] = [];
       var song = chSong(k),
         r = f.apply(this, arguments);
       try {
-        if (r === "" && song && G.cfxNext && G.cfxNext.cid === id) G.cfxNext.tier = Math.min(3, fxTier(id, G.cfxNext, "play") + 1);
+        if (r === "" && G.cfxNext && G.cfxNext.cid === id) {
+          var t = fxTier(id, G.cfxNext, "play");
+          if (song) G.cfxNext.tier = t = Math.min(3, t + 1);
+          CHMEM.dl = [0, 1200, 1900, 2700][t] || 1200; /* the chord note waits for the card's own effect sound */
+        }
       } catch (e) {}
       return r;
     };
@@ -555,9 +581,9 @@ function chCheck() {
   });
   CHMEM.s = cur;
   CHMEM.ok = true;
-  if (played && window.chNoteSound) window.chNoteSound(played);
-  if (started && window.chFanfare) window.chFanfare();
-  if (played || started) CHMEM.log = (CHMEM.log || []).concat([{ note: played, fan: started }]);
+  if (played && window.chNoteSound) window.chNoteSound(played, CHMEM.dl || 0);
+  if (started && window.chFanfare) window.chFanfare(CHMEM.dl || 0);
+  if (played || started) CHMEM.log = (CHMEM.log || []).concat([{ note: played, fan: started, dl: CHMEM.dl || 0 }]);
 }
 (function () {
   var r0 = render;

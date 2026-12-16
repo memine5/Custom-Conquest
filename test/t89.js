@@ -34,7 +34,7 @@ ok(g&&fs(g)===fs(sp)&&ff(g)===ff(sp),'glossary word has the same size and font a
 ok(g&&/700|bold/.test(w.getComputedStyle(g).fontWeight),'and is bold: '+(g&&w.getComputedStyle(g).fontWeight));
 // glossary: 7 badge entries, right-click on a badge opens its entry
 api.helpOpen('gl');const rows=[...d.querySelectorAll('#hp-body .hpterm')].filter(r=>/Card badge/.test(r.textContent));
-ok(rows.length===7,'the Glossary has 7 card-badge entries: '+rows.length);
+ok(rows.length===10,'the Glossary has 10 card-badge entries: '+rows.length);
 d.getElementById('helpov').hidden=true;
 const seal=d.createElement('span');seal.className='seal seal-trap';seal.textContent='Trap';d.body.appendChild(seal);
 const ev=new w.MouseEvent('contextmenu',{bubbles:true,cancelable:true});seal.dispatchEvent(ev);
