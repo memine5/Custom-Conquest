@@ -24872,5 +24872,887 @@
       ]
     ],
     "flags": []
+  },
+  {
+    "id": "stars-constellation-lore",
+    "t": 3,
+    "stage": 0,
+    "dur": 4600,
+    "hasFull": true,
+    "name": "Constellation Lore",
+    "deck": "Nebula",
+    "picStart": 0,
+    "picEnd": 2771,
+    "lateTimer": 5670,
+    "end": 2771,
+    "nAnims": 31,
+    "vStart": 0,
+    "vEnd": 1800,
+    "nVoices": 9,
+    "peakAt": 700,
+    "peakGain": 0.14,
+    "medGain": 0.08,
+    "burst": 11,
+    "picPeak": 436,
+    "overflow": 10,
+    "outside": 10,
+    "_voices": [
+      [
+        0,
+        700,
+        0.08
+      ],
+      [
+        150,
+        700,
+        0.08
+      ],
+      [
+        300,
+        700,
+        0.08
+      ],
+      [
+        450,
+        700,
+        0.08
+      ],
+      [
+        600,
+        700,
+        0.08
+      ],
+      [
+        750,
+        700,
+        0.08
+      ],
+      [
+        200,
+        1400,
+        0.05
+      ],
+      [
+        700,
+        1100,
+        0.14
+      ],
+      [
+        700,
+        1100,
+        0.05600000000000001
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "stars-red-supergiant",
+    "t": 1,
+    "stage": 0,
+    "dur": 3600,
+    "hasFull": true,
+    "name": "Red Supergiant",
+    "deck": "Nebula",
+    "picStart": 0,
+    "picEnd": 1901,
+    "lateTimer": 5222,
+    "end": 1901,
+    "nAnims": 3,
+    "vStart": 0,
+    "vEnd": 800,
+    "nVoices": 4,
+    "peakAt": 0,
+    "peakGain": 0.1,
+    "medGain": 0.07,
+    "burst": 2,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        800,
+        0.1
+      ],
+      [
+        0,
+        400,
+        0.034999999999999996
+      ],
+      [
+        80,
+        600,
+        0.07
+      ],
+      [
+        80,
+        600,
+        0.028000000000000004
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "stars-white-dwarf",
+    "t": 1,
+    "stage": 0,
+    "dur": 3600,
+    "hasFull": true,
+    "name": "White Dwarf",
+    "deck": "Nebula",
+    "picStart": 0,
+    "picEnd": 1900,
+    "lateTimer": 5570,
+    "end": 1900,
+    "nAnims": 3,
+    "vStart": 0,
+    "vEnd": 800,
+    "nVoices": 2,
+    "peakAt": 0,
+    "peakGain": 0.1,
+    "medGain": 0.1,
+    "burst": 2,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        800,
+        0.1
+      ],
+      [
+        0,
+        400,
+        0.034999999999999996
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "stars-brown-dwarf",
+    "t": 1,
+    "stage": 0,
+    "dur": 3600,
+    "hasFull": true,
+    "name": "Brown Dwarf",
+    "deck": "Nebula",
+    "picStart": 0,
+    "picEnd": 1900,
+    "lateTimer": 5102,
+    "end": 1900,
+    "nAnims": 3,
+    "vStart": 0,
+    "vEnd": 800,
+    "nVoices": 2,
+    "peakAt": 0,
+    "peakGain": 0.1,
+    "medGain": 0.1,
+    "burst": 2,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        800,
+        0.1
+      ],
+      [
+        0,
+        400,
+        0.034999999999999996
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "stars-neutron-star",
+    "t": 1,
+    "stage": 0,
+    "dur": 3600,
+    "hasFull": true,
+    "name": "Neutron Star",
+    "deck": "Nebula",
+    "picStart": 0,
+    "picEnd": 1901,
+    "lateTimer": 5442,
+    "end": 1901,
+    "nAnims": 4,
+    "vStart": 0,
+    "vEnd": 960,
+    "nVoices": 4,
+    "peakAt": 0,
+    "peakGain": 0.09,
+    "medGain": 0.07,
+    "burst": 2,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        700,
+        0.09
+      ],
+      [
+        0,
+        350,
+        0.0315
+      ],
+      [
+        260,
+        700,
+        0.07
+      ],
+      [
+        260,
+        350,
+        0.0245
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "stars-nebula",
+    "t": 1,
+    "stage": 0,
+    "dur": 3600,
+    "hasFull": true,
+    "name": "Nebula",
+    "deck": "Nebula",
+    "picStart": 0,
+    "picEnd": 1940,
+    "lateTimer": 4979,
+    "end": 1940,
+    "nAnims": 5,
+    "vStart": 0,
+    "vEnd": 1040,
+    "nVoices": 4,
+    "peakAt": 100,
+    "peakGain": 0.07,
+    "medGain": 0.07,
+    "burst": 2,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        900,
+        0.05
+      ],
+      [
+        100,
+        700,
+        0.07
+      ],
+      [
+        220,
+        700,
+        0.07
+      ],
+      [
+        340,
+        700,
+        0.07
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "stars-nb-black-hole",
+    "t": 1,
+    "stage": 0,
+    "dur": 3600,
+    "hasFull": true,
+    "name": "Black Hole",
+    "deck": "Nebula",
+    "picStart": 0,
+    "picEnd": 1901,
+    "lateTimer": 5513,
+    "end": 1901,
+    "nAnims": 4,
+    "vStart": 0,
+    "vEnd": 800,
+    "nVoices": 3,
+    "peakAt": 0,
+    "peakGain": 0.12,
+    "medGain": 0.06,
+    "burst": 3,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        700,
+        0.12
+      ],
+      [
+        0,
+        700,
+        0.048
+      ],
+      [
+        100,
+        700,
+        0.06
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "stars-star-chart",
+    "t": 1,
+    "stage": 0,
+    "dur": 3600,
+    "hasFull": true,
+    "name": "Star Chart",
+    "deck": "Nebula",
+    "picStart": 0,
+    "picEnd": 2541,
+    "lateTimer": 5457,
+    "end": 2541,
+    "nAnims": 14,
+    "vStart": 0,
+    "vEnd": 1400,
+    "nVoices": 6,
+    "peakAt": 500,
+    "peakGain": 0.09,
+    "medGain": 0.06,
+    "burst": 3,
+    "picPeak": 641,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        700,
+        0.06
+      ],
+      [
+        110,
+        700,
+        0.06
+      ],
+      [
+        220,
+        700,
+        0.06
+      ],
+      [
+        330,
+        700,
+        0.06
+      ],
+      [
+        500,
+        900,
+        0.09
+      ],
+      [
+        500,
+        450,
+        0.0315
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "stars-grand-design",
+    "t": 3,
+    "stage": 0,
+    "dur": 4600,
+    "hasFull": true,
+    "name": "Grand Design",
+    "deck": "Nebula",
+    "picStart": 0,
+    "picEnd": 2981,
+    "lateTimer": 6592,
+    "end": 2981,
+    "nAnims": 41,
+    "vStart": 0,
+    "vEnd": 2100,
+    "nVoices": 10,
+    "peakAt": 900,
+    "peakGain": 0.16,
+    "medGain": 0.08,
+    "burst": 12,
+    "picPeak": 1054,
+    "overflow": 10,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        700,
+        0.08
+      ],
+      [
+        130,
+        700,
+        0.08
+      ],
+      [
+        260,
+        700,
+        0.08
+      ],
+      [
+        390,
+        700,
+        0.08
+      ],
+      [
+        520,
+        700,
+        0.08
+      ],
+      [
+        650,
+        700,
+        0.08
+      ],
+      [
+        300,
+        1000,
+        0.09
+      ],
+      [
+        400,
+        1400,
+        0.06
+      ],
+      [
+        900,
+        1200,
+        0.16
+      ],
+      [
+        900,
+        1200,
+        0.064
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "stars-frozen-sky",
+    "t": 2,
+    "stage": 0,
+    "dur": 3600,
+    "hasFull": true,
+    "name": "Frozen Sky",
+    "deck": "Nebula",
+    "picStart": 90,
+    "picEnd": 2361,
+    "lateTimer": 4417,
+    "end": 2361,
+    "nAnims": 17,
+    "vStart": 0,
+    "vEnd": 1440,
+    "nVoices": 6,
+    "peakAt": 100,
+    "peakGain": 0.08,
+    "medGain": 0.06,
+    "burst": 5,
+    "picPeak": 271,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        1200,
+        0.07
+      ],
+      [
+        100,
+        1200,
+        0.08
+      ],
+      [
+        100,
+        600,
+        0.027999999999999997
+      ],
+      [
+        340,
+        1100,
+        0.06
+      ],
+      [
+        340,
+        550,
+        0.020999999999999998
+      ],
+      [
+        200,
+        800,
+        0.05
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "stars-nb-supernova",
+    "t": 2,
+    "stage": 0,
+    "dur": 3600,
+    "hasFull": true,
+    "name": "Supernova",
+    "deck": "Nebula",
+    "picStart": 1,
+    "picEnd": 2201,
+    "lateTimer": 5552,
+    "end": 2201,
+    "nAnims": 37,
+    "vStart": 0,
+    "vEnd": 1720,
+    "nVoices": 6,
+    "peakAt": 450,
+    "peakGain": 0.17,
+    "medGain": 0.09,
+    "burst": 21,
+    "picPeak": 397,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        500,
+        0.1
+      ],
+      [
+        450,
+        1000,
+        0.17
+      ],
+      [
+        450,
+        1000,
+        0.068
+      ],
+      [
+        450,
+        1200,
+        0.07
+      ],
+      [
+        520,
+        1200,
+        0.09
+      ],
+      [
+        520,
+        600,
+        0.0315
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "stars-echo-star",
+    "t": 1,
+    "stage": 0,
+    "dur": 3600,
+    "hasFull": true,
+    "name": "Echo Star",
+    "deck": "Nebula",
+    "picStart": 0,
+    "picEnd": 2401,
+    "lateTimer": 5490,
+    "end": 2401,
+    "nAnims": 5,
+    "vStart": 0,
+    "vEnd": 1060,
+    "nVoices": 5,
+    "peakAt": 0,
+    "peakGain": 0.08,
+    "medGain": 0.04,
+    "burst": 2,
+    "picPeak": 501,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        800,
+        0.08
+      ],
+      [
+        0,
+        400,
+        0.027999999999999997
+      ],
+      [
+        260,
+        800,
+        0.06
+      ],
+      [
+        260,
+        400,
+        0.020999999999999998
+      ],
+      [
+        100,
+        600,
+        0.04
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "stars-stellar-drift",
+    "t": 1,
+    "stage": 0,
+    "dur": 3600,
+    "hasFull": true,
+    "name": "Stellar Drift",
+    "deck": "Nebula",
+    "picStart": 0,
+    "picEnd": 2000,
+    "lateTimer": 5007,
+    "end": 2000,
+    "nAnims": 3,
+    "vStart": 0,
+    "vEnd": 1450,
+    "nVoices": 3,
+    "peakAt": 0,
+    "peakGain": 0.08,
+    "medGain": 0.08,
+    "burst": 2,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        800,
+        0.08
+      ],
+      [
+        650,
+        800,
+        0.08
+      ],
+      [
+        650,
+        400,
+        0.027999999999999997
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "stars-twin-stars",
+    "t": 1,
+    "stage": 0,
+    "dur": 3600,
+    "hasFull": true,
+    "name": "Twin Stars",
+    "deck": "Nebula",
+    "picStart": 0,
+    "picEnd": 2450,
+    "lateTimer": 5365,
+    "end": 2450,
+    "nAnims": 6,
+    "vStart": 0,
+    "vEnd": 1020,
+    "nVoices": 5,
+    "peakAt": 0,
+    "peakGain": 0.09,
+    "medGain": 0.0315,
+    "burst": 2,
+    "picPeak": 0,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        800,
+        0.09
+      ],
+      [
+        0,
+        400,
+        0.0315
+      ],
+      [
+        220,
+        800,
+        0.08
+      ],
+      [
+        220,
+        400,
+        0.027999999999999997
+      ],
+      [
+        300,
+        500,
+        0.03
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "stars-stellar-gift",
+    "t": 2,
+    "stage": 0,
+    "dur": 3600,
+    "hasFull": true,
+    "name": "Stellar Gift",
+    "deck": "Nebula",
+    "picStart": 0,
+    "picEnd": 2251,
+    "lateTimer": 5484,
+    "end": 2251,
+    "nAnims": 11,
+    "vStart": 0,
+    "vEnd": 1240,
+    "nVoices": 7,
+    "peakAt": 0,
+    "peakGain": 0.09,
+    "medGain": 0.05,
+    "burst": 3,
+    "picPeak": 151,
+    "overflow": 0,
+    "outside": 0,
+    "_voices": [
+      [
+        0,
+        900,
+        0.09
+      ],
+      [
+        0,
+        450,
+        0.0315
+      ],
+      [
+        240,
+        900,
+        0.08
+      ],
+      [
+        240,
+        450,
+        0.027999999999999997
+      ],
+      [
+        300,
+        700,
+        0.05
+      ],
+      [
+        420,
+        700,
+        0.05
+      ],
+      [
+        540,
+        700,
+        0.05
+      ]
+    ],
+    "flags": []
+  },
+  {
+    "id": "stars-starfall-sky",
+    "t": 2,
+    "stage": 0,
+    "dur": 3600,
+    "hasFull": true,
+    "name": "Starfall Sky",
+    "deck": "Nebula",
+    "picStart": 0,
+    "picEnd": 3301,
+    "lateTimer": 4045,
+    "end": 3301,
+    "nAnims": 25,
+    "vStart": 0,
+    "vEnd": 3300,
+    "nVoices": 14,
+    "peakAt": 480,
+    "peakGain": 0.08,
+    "medGain": 0.06,
+    "burst": 16,
+    "picPeak": 528,
+    "overflow": 8,
+    "outside": 8,
+    "_voices": [
+      [
+        0,
+        500,
+        0.07
+      ],
+      [
+        480,
+        800,
+        0.08
+      ],
+      [
+        480,
+        400,
+        0.027999999999999997
+      ],
+      [
+        200,
+        500,
+        0.07
+      ],
+      [
+        680,
+        800,
+        0.08
+      ],
+      [
+        680,
+        400,
+        0.027999999999999997
+      ],
+      [
+        400,
+        500,
+        0.07
+      ],
+      [
+        880,
+        800,
+        0.08
+      ],
+      [
+        880,
+        400,
+        0.027999999999999997
+      ],
+      [
+        400,
+        1800,
+        0.05
+      ],
+      [
+        1500,
+        1400,
+        0.06
+      ],
+      [
+        1500,
+        700,
+        0.020999999999999998
+      ],
+      [
+        1900,
+        1400,
+        0.05
+      ],
+      [
+        1900,
+        700,
+        0.017499999999999998
+      ]
+    ],
+    "flags": []
   }
 ]

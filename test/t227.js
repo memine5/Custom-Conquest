@@ -51,11 +51,13 @@ ok(i1-i0===2*4,'Nebula in a constellation of 4 stars gives 2g per star ('+(i1-i0
 // Frozen Sky
 const e1=add('foot',b,foe);
 r=play('Frozen Sky',{nb_cn:a},'Move');ok(r==='','Frozen Sky');
+ok(G().cfx&&G().cfx.x&&G().cfx.x.stars.length>=3&&G().cfx.x.cover.length>=3,'Frozen Sky records its constellation for the picture');
 ok(!!(e1.st&&e1.st.Frozen),'an enemy unit in the constellation is Frozen');
 ok(!(u1.st&&u1.st.Frozen),'own units are not');
 // Supernova destroys the constellation and hits the enemies
 const hp0=e1.hp;e1.hp=50;
 r=play('Supernova',{nb_cn:a},'Any');ok(r==='','Supernova ('+r+')');
+ok(G().cfx&&G().cfx.x&&G().cfx.x.stars.length>=3,'Supernova records its stars before they are destroyed');
 ok(N.stars(seat).length===0,'its stars are destroyed');
 // capture removes a star
 play('Red Supergiant',{nb_sp:a},'Recruit');ok(N.stars(seat).length===1,'a new star');
