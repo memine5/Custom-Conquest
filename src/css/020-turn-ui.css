@@ -593,5 +593,7 @@ body.spec #endvotebtn{display:none!important}
 body:not(.inarena) .mapwrap:has(>.handbar:not([hidden])){padding-bottom:var(--hbc)}
 body:not(.inarena) .handbar{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:var(--hbc);min-height:0!important;overflow-y:hidden;align-items:flex-start;z-index:6;transition:max-height .22s ease}
 body:not(.inarena) .handbar:hover,body:not(.inarena) .handbar:focus-within,body:not(.inarena) .handbar.hdo{max-height:340px}
+body:not(.inarena) .handbar:not(:hover):not(:focus-within):not(.hdo) .hcard.nop{translate:0 0;filter:grayscale(.9) brightness(.78)}
+body:not(.inarena) .handbar:not(:hover):not(:focus-within):not(.hdo) .hcard.hsil{filter:grayscale(1) brightness(.72)}
 }
 @media (prefers-reduced-motion:reduce){body .handbar{transition:none!important}}
