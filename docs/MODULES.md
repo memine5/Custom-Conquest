@@ -200,7 +200,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-beast-deck.js` | 648 | Beast deck (Request EX): tame the dungeon guardians. | loadLib, dealHit, dungeons, nextPhase, mvOf, kw, autoHid, doMove, fxOpts2, fxWhyNot |
 | `998-chord-deck.js` | 598 | Chord deck (Request FC): a bard's combo deck built on the Song. | cardSeals, loadLib, doPlayFx, fxOpts2, fxWhyNot, rollSet, madTier, priceFor, usePrice, renderHandBar, render |
 | `998-eclipse-deck.js` | 598 | Eclipse deck (Request FG): Day and Night, swung by your battles. | loadLib, settle, nextPhase, doBuy, fxOpts2, fxWhyNot, kw, reachCore, renderHandBar |
-| `998-eclipse-anims.js` | 74 | Eclipse animations (request FH): draw |  |
+| `998-eclipse-anims.js` | 236 | Eclipse animations (requests FH, FT): tarot cards. Draw |  |
 | `998-eclipse-fx.js` | 191 | Eclipse card effects on the map (request FH): sun and moon themed |  |
 | `998-eclipse-sound.js` | 131 | Eclipse sounds (request FH): warm brass and bells for Day, low cold pads for Night, a slow swell for the sky turning. one(t, n, B): t |  |
 | `998-arcana-deck.js` | 807 | Arcana deck (Request FI): mana and a spellbook. | loadLib, drawFor, drawPhase, buildPile, commit, conquest, settle, tHas, tU, fxOptsBase, fxNoTgt, fxWhyNot, priceFor, usePrice, placeCheck, applyIntent, counterNeeded, doCounter, renderHandBar |

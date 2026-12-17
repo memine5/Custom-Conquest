@@ -1,7 +1,7 @@
 /* ===== Arcana card effects on the map (request FJ): violet arcane pictures =====
    One hand-made picture per card (the Arcane Pact and the 20 spells), sized by the tier (FXT.t: 1 Small, 2 Medium, 3 Big): Small = the picture
    alone, Medium adds rings and sparks, Big adds a dim and more of everything. Ids are in FXNOSC (no generic scale/extras). */
-var ARP = ["#efe6ff", "#b79bff", "#7a52e0"];
+var ARP = ["#e8ebff", "#8e95f5", "#3a3fb8"];
 function arT() {
   return FXT ? FXT.t : 1;
 }
@@ -26,7 +26,7 @@ function arSparks(g, x, y, n, an, dl) {
   }
 }
 function arDim(g, an) {
-  var dim = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#150a30", opacity: 0 });
+  var dim = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#0a0d33", opacity: 0 });
   an(dim, [{ opacity: 0 }, { opacity: 0.35, offset: 0.2 }, { opacity: 0.35, offset: 0.65 }, { opacity: 0 }], { duration: 2200 });
 }
 /* a ring of runes that spins in */
@@ -61,7 +61,7 @@ var FXARCANA = {
   /* a hand over a mouth of light: a muted ring pulls in */
   "arcana-silence": function (g, x, y, an, fx, si) {
     var t = arT();
-    var c = mfx(g, "circle", { cx: x, cy: y, r: 13, fill: "rgba(122,82,224,.35)", stroke: ARP[1], "stroke-width": 2, opacity: 0 });
+    var c = mfx(g, "circle", { cx: x, cy: y, r: 13, fill: "rgba(58,63,184,.35)", stroke: ARP[1], "stroke-width": 2, opacity: 0 });
     an(c, ARLIFE, { duration: 1700, easing: "ease-out" });
     var s = mfx(g, "line", { x1: x - 9, y1: y + 9, x2: x + 9, y2: y - 9, stroke: ARP[0], "stroke-width": 2.6, "stroke-linecap": "round", opacity: 0 });
     an(s, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1)", offset: 0.3 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 1700, delay: 150 });
@@ -95,7 +95,7 @@ var FXARCANA = {
   "arcana-arcane-gate": function (g, x, y, an, fx, si) {
     var t = arT();
     [-1, 1].forEach(function (d, i) {
-      var p = mfx(g, "ellipse", { cx: x + d * 22, cy: y, rx: 6, ry: 13, fill: "rgba(122,82,224,.4)", stroke: ARP[1], "stroke-width": 2, opacity: 0 });
+      var p = mfx(g, "ellipse", { cx: x + d * 22, cy: y, rx: 6, ry: 13, fill: "rgba(58,63,184,.4)", stroke: ARP[1], "stroke-width": 2, opacity: 0 });
       an(p, ARLIFE, { duration: 1800, delay: i * 150, easing: "ease-out" });
     });
     var a = mfx(g, "path", { d: "M" + (x - 22) + " " + (y - 13) + " q22 -22 44 0", fill: "none", stroke: ARP[0], "stroke-width": 1.6, "stroke-dasharray": "4 3", opacity: 0 });
@@ -106,7 +106,7 @@ var FXARCANA = {
   "arcana-misty-step": function (g, x, y, an, fx, si) {
     var t = arT();
     for (var i = 0; i < 4; i++) {
-      var m = mfx(g, "circle", { cx: x + (i - 1.5) * 8, cy: y + rnd(-3, 3), r: rnd(7, 11), fill: "rgba(200,185,255,.55)", opacity: 0 });
+      var m = mfx(g, "circle", { cx: x + (i - 1.5) * 8, cy: y + rnd(-3, 3), r: rnd(7, 11), fill: "rgba(185,195,255,.55)", opacity: 0 });
       an(m, [{ opacity: 0, transform: "translateX(-16px) scale(.5)" }, { opacity: 1, transform: "translateX(0) scale(1)", offset: 0.35 }, { opacity: 0, transform: "translateX(18px) scale(1.4)" }], { duration: 1400, delay: i * 90, easing: "ease-out" });
     }
     arLayers(g, x, y, an, t, 300, si);
@@ -166,7 +166,7 @@ var FXARCANA = {
     var t = arT(),
       pts = [];
     for (var i = 0; i < 6; i++) pts.push((x + Math.cos((i / 6) * 6.283 - 1.57) * 18).toFixed(1) + "," + (y + Math.sin((i / 6) * 6.283 - 1.57) * 18).toFixed(1));
-    var h = mfx(g, "polygon", { points: pts.join(" "), fill: "rgba(122,82,224,.3)", stroke: ARP[0], "stroke-width": 2, opacity: 0 });
+    var h = mfx(g, "polygon", { points: pts.join(" "), fill: "rgba(58,63,184,.3)", stroke: ARP[0], "stroke-width": 2, opacity: 0 });
     an(h, ARLIFE, { duration: 1800, easing: "ease-out" });
     arRings(g, x, y, 18, 2, an, 400);
     arLayers(g, x, y, an, t, 500, si);
@@ -194,9 +194,9 @@ var FXARCANA = {
   /* a chest lid lifts and coins pour */
   "arcana-conjure-treasure": function (g, x, y, an, fx, si) {
     var t = arT();
-    var b = mfx(g, "rect", { x: x - 12, y: y - 2, width: 24, height: 14, rx: 2, fill: "#7a52e0", stroke: ARP[0], "stroke-width": 1.4, opacity: 0 });
+    var b = mfx(g, "rect", { x: x - 12, y: y - 2, width: 24, height: 14, rx: 2, fill: "#3a3fb8", stroke: ARP[0], "stroke-width": 1.4, opacity: 0 });
     an(b, ARLIFE, { duration: 2000, easing: "ease-out" });
-    var l = mfx(g, "rect", { x: x - 12, y: y - 10, width: 24, height: 8, rx: 3, fill: "#9b6bff", stroke: ARP[0], "stroke-width": 1.4, opacity: 0 });
+    var l = mfx(g, "rect", { x: x - 12, y: y - 10, width: 24, height: 8, rx: 3, fill: "#3d35c8", stroke: ARP[0], "stroke-width": 1.4, opacity: 0 });
     l.style.transformOrigin = x - 12 + "px " + (y - 2) + "px";
     an(l, [{ opacity: 0, transform: "rotate(0deg)" }, { opacity: 1, transform: "rotate(0deg)", offset: 0.25 }, { opacity: 1, transform: "rotate(-55deg)", offset: 0.45 }, { opacity: 1, transform: "rotate(-55deg)", offset: 0.8 }, { opacity: 0 }], { duration: 2000 });
     for (var i = 0; i < 8; i++) {
@@ -240,7 +240,7 @@ var FXARCANA = {
   /* a ward glyph that shatters outward */
   "arcana-counterspell": function (g, x, y, an, fx, si) {
     var t = arT();
-    var c = mfx(g, "circle", { cx: x, cy: y, r: 14, fill: "rgba(122,82,224,.35)", stroke: ARP[0], "stroke-width": 2.4, opacity: 0 });
+    var c = mfx(g, "circle", { cx: x, cy: y, r: 14, fill: "rgba(58,63,184,.35)", stroke: ARP[0], "stroke-width": 2.4, opacity: 0 });
     an(c, [{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "scale(1)", offset: 0.25 }, { opacity: 1, offset: 0.5 }, { opacity: 0, transform: "scale(1.6)" }], { duration: 1500, easing: "ease-out" });
     for (var i = 0; i < 6; i++) {
       var a = (i / 6) * 6.283,
@@ -257,7 +257,7 @@ var FXARCANA = {
       r.style.transformOrigin = x + "px " + y + "px";
       an(r, [{ opacity: 0, transform: "scale(1.3) rotate(0deg)" }, { opacity: 0.9, transform: "scale(1) rotate(120deg)", offset: 0.5 }, { opacity: 0, transform: "scale(.2) rotate(300deg)" }], { duration: 1600, delay: i * 140, easing: "ease-in" });
     }
-    var c = mfx(g, "circle", { cx: x, cy: y, r: 5, fill: "#150a30", stroke: ARP[1], "stroke-width": 1.4, opacity: 0 });
+    var c = mfx(g, "circle", { cx: x, cy: y, r: 5, fill: "#0a0d33", stroke: ARP[1], "stroke-width": 1.4, opacity: 0 });
     an(c, ARLIFE, { duration: 1800 });
     arLayers(g, x, y, an, t, 800, si);
   },

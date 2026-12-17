@@ -6,7 +6,7 @@ var CHORDKF = [
   { opacity: 1, transform: "none", filter: "none" },
 ];
 var CHNOTES = ["♪", "♫", "♩", "♬"],
-  CHCOL = ["#e6d0f5", "#c9a0e8", "#9b59b6", "#f2e8d0"];
+  CHCOL = ["#eef9c8", "#cfe97a", "#8be04e", "#f2e8d0"];
 /* draw: a lute swings in from the left, a strum sweeps across it, six notes fly up and the card appears out of them */
 function chordDrawFx(L, W, H, dur) {
   var lute = dfxEl(L, "dcho", "left:" + (W * 0.5 - 34).toFixed(0) + "px;top:" + (H * 0.42).toFixed(0) + "px;font-size:68px;line-height:1;z-index:13", "🪕"),
@@ -36,7 +36,7 @@ function chordDrawFx(L, W, H, dur) {
     { duration: dur, easing: "ease-out", fill: "both" },
   );
   for (var i = 0; i < 6; i++) {
-    var n = dfxEl(L, "dcho", "left:" + (cx - 9 + (i - 2.5) * 12).toFixed(0) + "px;top:" + (cy - 6).toFixed(0) + "px;font-size:22px;line-height:1;color:" + CHCOL[i % 4] + ";z-index:13;text-shadow:0 0 6px #9b59b6", CHNOTES[i % 4]),
+    var n = dfxEl(L, "dcho", "left:" + (cx - 9 + (i - 2.5) * 12).toFixed(0) + "px;top:" + (cy - 6).toFixed(0) + "px;font-size:22px;line-height:1;color:" + CHCOL[i % 4] + ";z-index:13;text-shadow:0 0 6px #8be04e", CHNOTES[i % 4]),
       dx = (i - 2.5) * rnd(22, 34),
       dy = -rnd(60, 110);
     n.animate(
@@ -50,7 +50,7 @@ function chordDrawFx(L, W, H, dur) {
     );
   }
   /* a ring of sound from the strings */
-  var rg = dfxEl(L, "dcho", "left:" + (cx - 20).toFixed(0) + "px;top:" + (cy - 20).toFixed(0) + "px;width:40px;height:40px;border-radius:50%;border:3px solid rgba(201,160,232,.8);z-index:12");
+  var rg = dfxEl(L, "dcho", "left:" + (cx - 20).toFixed(0) + "px;top:" + (cy - 20).toFixed(0) + "px;width:40px;height:40px;border-radius:50%;border:3px solid rgba(207,233,122,.8);z-index:12");
   rg.animate(
     [
       { transform: "scale(.3)", opacity: 0 },
@@ -68,7 +68,7 @@ function chordDisc(c, L, W, H, A, E) {
   for (var i = 0; i < 18; i++) {
     var x = rnd(W * 0.08, W * 0.85),
       y = rnd(H * 0.1, H * 0.85),
-      n = E("dcho", "left:" + x.toFixed(0) + "px;top:" + y.toFixed(0) + "px;font-size:" + rnd(18, 30).toFixed(0) + "px;line-height:1;color:" + CHCOL[i % 4] + ";z-index:10;text-shadow:0 0 6px #9b59b6", CHNOTES[i % 4]);
+      n = E("dcho", "left:" + x.toFixed(0) + "px;top:" + y.toFixed(0) + "px;font-size:" + rnd(18, 30).toFixed(0) + "px;line-height:1;color:" + CHCOL[i % 4] + ";z-index:10;text-shadow:0 0 6px #8be04e", CHNOTES[i % 4]);
     A(
       n,
       [

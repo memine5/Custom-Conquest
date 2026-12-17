@@ -5,7 +5,7 @@
    A won battle is +1, a lost battle -1, and each new turn the track moves 1 towards 0. Every card has a Day effect and a Night effect, the one on your
    side of the track is the active one (shown as two sections under the description, see 998-card-tabs.js).
    Other state in G.fx: ecnb[seat] = turn Watchfire stopped buying (Night). */
-var ECC = "#d9a13b";
+var ECC = "#8a1450";
 BDECKS.push(["eclipse", "Eclipse", "Day and Night: win battles to rise towards Day, lose them and Night falls.", ECC]);
 /* name, copies, phase, pre (a sentence both sides share), Day, Night */
 var ECDATA = [

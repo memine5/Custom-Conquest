@@ -2,9 +2,9 @@
    One hand-made picture per card, read from the tier (FXT.t: 1 Small, 2 Medium, 3 Big): Small = the picture alone, Medium adds
    notes and a ring of sound, Big adds a dim and more of everything. Ids are in FXNOSC (no generic scale/extras).
    A card played with a Song going runs one tier higher (set in 998-chord-deck.js through fx.tier). */
-var CHV = "#9b59b6",
-  CHL = "#e6d0f5",
-  CHM = "#c9a0e8",
+var CHV = "#8be04e",
+  CHL = "#eef9c8",
+  CHM = "#cfe97a",
   CHG = "#f2c46a",
   CHR = "#c0392b";
 function chT() {
@@ -39,7 +39,7 @@ function chRings(g, x, y, r, n, an, dl, col) {
   }
 }
 function chDim(g, an, dur) {
-  var dim = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#12081a", opacity: 0 });
+  var dim = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#0a1405", opacity: 0 });
   an(dim, [{ opacity: 0 }, { opacity: 0.35, offset: 0.2 }, { opacity: 0.35, offset: 0.65 }, { opacity: 0 }], { duration: dur || 2200 });
 }
 /* what a higher tier adds to every picture */
@@ -90,7 +90,7 @@ var FXCHORD = {
   },
   "chord-busker-s-purse": function (g, x, y, an) {
     var t = chT();
-    var hat = mfx(g, "path", { d: "M" + (x - 14) + " " + (y + 6) + " h28 l-4 -10 h-20 z", fill: "#5a3a72", stroke: CHM, "stroke-width": 1.4, opacity: 0 });
+    var hat = mfx(g, "path", { d: "M" + (x - 14) + " " + (y + 6) + " h28 l-4 -10 h-20 z", fill: "#46601a", stroke: CHM, "stroke-width": 1.4, opacity: 0 });
     an(hat, [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: 1700 });
     for (var i = 0; i < 6; i++) {
       var c = mfx(g, "circle", { cx: x + rnd(-8, 8), cy: y - 34, r: 2.8, fill: "#ffd23a", stroke: "#b7950b", "stroke-width": 1, opacity: 0 });

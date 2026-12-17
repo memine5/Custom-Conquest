@@ -7,7 +7,7 @@
    the card that broke it is the first chord of the new list. Other state in G.fx:
      chm [{t,k,at,v,foe}] attack roll changes this turn (Harmony, Dissonance)      chb [{t,k,at}] +1 dice tier this turn (Bardic Inspiration)
      coa [{t,k,left,free}] Call to Arms price cuts                                    */
-var CHC = "#9b59b6";
+var CHC = "#8be04e";
 BDECKS.push(["chord", "Chord", "Song of chords: play March, Strike and Mend to start a Song, then keep it going to empower your cards.", CHC]);
 BC.chord = [
   [1, "Draw", "Take the Stage", "Your Song starts tracking the chords you play. Play one March, one Strike and one Mend Event card to start it. Playing the same chord as either of your last two chords ends it."],

@@ -1,0 +1,38 @@
+// Request FT: Chord, Arcana and Eclipse have their own colours; Eclipse draw and discard are tarot cards (sun/moon, swapped at Night).
+const {JSDOM}=require('jsdom');
+let h=require('./lib').html(process.argv[2]);
+let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const w=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true}).window;await sleep(200);
+const errs=[];w.addEventListener('error',e=>errs.push(e.message));
+const L0=w.RealmCards.get(),decks=(L0.decks&&L0.decks.length?L0.decks:w.RealmCards.builtin().decks);
+const col=d=>{const m=/^#(..)(..)(..)$/.exec(d.color||'');return m?[1,2,3].map(i=>parseInt(m[i],16)):null};
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+const by=id=>decks.find(d=>d.id===id);
+ok(decks.length>=15,'deck list has '+decks.length+' decks');
+ok(by('chord').color==='#8be04e'&&by('arcana').color==='#3d35c8'&&by('eclipse').color==='#8a1450','new colours are set');
+for(const id of ['chord','arcana','eclipse']){const me=col(by(id));let min=999,who='';decks.forEach(d=>{if(d.id===id||!col(d))return;const x=dist(me,col(d));if(x<min){min=x;who=d.id}});ok(min>=70,id+' is far from every other deck colour (closest '+who+' '+min.toFixed(0)+')')}
+const R=w.RealmEclipseFx;
+const sun=R.ecTarot('sun',false,150,210),moon=R.ecTarot('moon',false,150,210),sunN=R.ecTarot('sun',true,150,210),moonN=R.ecTarot('moon',true,150,210);
+ok(sun.kind==='sun'&&moon.kind==='moon'&&/<svg/.test(sun.svg)&&/ecrays/.test(moon.svg),'tarot backs are SVG with turning rays');
+ok(sun.pal.bg0!==sunN.pal.bg0&&moon.pal.hi!==moonN.pal.hi,'Day and Night change the palette');
+// the viewer's own track decides the side
+const D=w.RealmDebug();D.perform({a:'deck',deck:'eclipse'});
+const G=D.G;G.fx=G.fx||{};G.fx.ec=G.fx.ec||{};const ECS=[0,1,2,3,4,5,6,7];const setV=v=>ECS.forEach(i=>{G.fx.ec[i]={on:1,v:v,wt:0,lt:0,ul:{t:0,n:0}}});setV(2);
+ok(R.ecNight()===false,'Day when the track is above 0');
+setV(-2);ok(R.ecNight()===true,'Night when the track is below 0');
+// both animations run
+function layer(){const L=w.document.createElement('div');L.className='dfx';w.document.body.appendChild(L);return L}
+w.Element.prototype.animate=w.Element.prototype.animate||function(){return {cancel(){},finished:Promise.resolve()}};
+for(const v of [2,-2]){setV(v);
+ const L=layer();R.eclipseDrawFx(L,150,210,2100);
+ ok(L.querySelectorAll('svg').length>=2,'draw builds the tarot back and the ray burst at '+(v>0?'Day':'Night'));
+ const L2=layer(),c=w.document.createElement('div');L2.appendChild(c);
+ const A=(e,kf,o)=>{o.fill='both';return e.animate(kf,o)},E=(cls,css)=>{const e=w.document.createElement('i');e.className=cls;e.style.cssText=css;L2.appendChild(e);return e};
+ const T=R.eclipseDisc(c,L2,150,210,A,E);
+ ok(T===1500&&L2.querySelectorAll('svg').length>=2,'discard builds the tarot back and returns 1500 ms at '+(v>0?'Day':'Night'));
+ const sv=L.querySelector('svg').innerHTML,sv2=L2.querySelector('svg').innerHTML;
+ ok((v>0?/#f6c860/.test(sv)&&/#cfd6ee/.test(sv2):/#f4f7ff/.test(sv)&&/#c8b78a/.test(sv2)),'draw shows the '+(v>0?'sun':'moon')+' card and discard the '+(v>0?'moon':'sun')+' card');
+}
+ok(errs.length===0,'no script errors '+errs.join('|'));
+console.log(fails?'FAILS '+fails:'ALL OK');process.exit(fails?1:0)})();

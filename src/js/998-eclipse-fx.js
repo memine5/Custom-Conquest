@@ -2,7 +2,7 @@
    One hand-made picture per card, read from the tier (FXT.t: 1 Small, 2 Medium, 3 Big): Small = the picture alone, Medium adds rings
    and sparks, Big adds a dim and more of everything. Day pictures are gold, Night pictures are blue (fx.x.n = 1 is set when the card is
    played, in 998-eclipse-deck.js). Solar Flare's size follows its hits. Ids are in FXNOSC (no generic scale/extras). */
-var ECG = ["#fff3c4", "#f7d56a", "#f0a830"],
+var ECG = ["#ffe9c0", "#f2b050", "#d6405a"],
   ECB = ["#e8eeff", "#8fa3e8", "#4a5aa8"];
 function ecT() {
   return FXT ? FXT.t : 1;
@@ -160,7 +160,7 @@ var FXECLIPSE = {
     ecRays(g, x, y, r * 0.7, r * (t === 1 ? 1.4 : 2), t === 1 ? 6 : t === 2 ? 10 : 14, c[1], an, 100);
     ecRings(g, x, y, r * 0.8, t, an, 200, c[1]);
     if (t >= 2) ecSparks(g, x, y, t === 3 ? 18 : 8, an, 250, c);
-    if (t === 3 && !si) ecDim(g, an, "#2a1a05");
+    if (t === 3 && !si) ecDim(g, an, "#2a0a14");
   },
   /* dawn rays over the group */
   "eclipse-stand-at-first-light": function (g, x, y, an, fx, si) {

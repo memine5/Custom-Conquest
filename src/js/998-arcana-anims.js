@@ -13,7 +13,7 @@ function arcanaDrawFx(L, W, H, dur) {
     py = H * 0.08,
     pw = W * 0.84,
     ph = H * 0.84,
-    sheet = dfxEl(L, "dcar", "left:" + px.toFixed(0) + "px;top:" + py.toFixed(0) + "px;width:" + pw.toFixed(0) + "px;height:" + ph.toFixed(0) + "px;border-radius:6px;background:linear-gradient(160deg,#efe3c6,#d9c8a0);box-shadow:0 0 18px rgba(155,107,255,.55)");
+    sheet = dfxEl(L, "dcar", "left:" + px.toFixed(0) + "px;top:" + py.toFixed(0) + "px;width:" + pw.toFixed(0) + "px;height:" + ph.toFixed(0) + "px;border-radius:6px;background:linear-gradient(160deg,#efe3c6,#d9c8a0);box-shadow:0 0 18px rgba(75,79,214,.55)");
   sheet.animate(
     [
       { opacity: 0, transform: "scale(.92)" },
@@ -33,7 +33,7 @@ function arcanaDrawFx(L, W, H, dur) {
   for (var i = 0; i < n; i++) {
     var y = py + ph * (0.2 + i * 0.14),
       w = pw * rnd(0.55, 0.8),
-      ln = dfxEl(L, "dcar", "left:" + (px + pw * 0.1).toFixed(0) + "px;top:" + y.toFixed(0) + "px;width:" + w.toFixed(0) + "px;height:3px;border-radius:2px;background:#4a2a9a;transform-origin:0 50%");
+      ln = dfxEl(L, "dcar", "left:" + (px + pw * 0.1).toFixed(0) + "px;top:" + y.toFixed(0) + "px;width:" + w.toFixed(0) + "px;height:3px;border-radius:2px;background:#2a2f9a;transform-origin:0 50%");
     ln.animate(
       [
         { opacity: 1, transform: "scaleX(0)", offset: 0 },
@@ -58,7 +58,7 @@ function arcanaDrawFx(L, W, H, dur) {
     { duration: dur, easing: "linear", fill: "both" },
   );
   for (var s = 0; s < 8; s++) {
-    var d = dfxEl(L, "dcar", "left:" + (px + pw * rnd(0.1, 0.8)).toFixed(0) + "px;top:" + (py + ph * rnd(0.2, 0.8)).toFixed(0) + "px;width:4px;height:4px;border-radius:50%;background:#c3a6ff");
+    var d = dfxEl(L, "dcar", "left:" + (px + pw * rnd(0.1, 0.8)).toFixed(0) + "px;top:" + (py + ph * rnd(0.2, 0.8)).toFixed(0) + "px;width:4px;height:4px;border-radius:50%;background:#aab0ff");
     d.animate(
       [
         { opacity: 0, transform: "translate(0,0) scale(.4)" },
@@ -75,7 +75,7 @@ function arcanaDisc(c, L, W, H, A, E) {
     ox = W * rnd(0.3, 0.7),
     oy = H * rnd(0.3, 0.6),
     R = Math.hypot(W, H) * 0.75,
-    blot = E("dcar", "left:" + (ox - R).toFixed(0) + "px;top:" + (oy - R).toFixed(0) + "px;width:" + (2 * R).toFixed(0) + "px;height:" + (2 * R).toFixed(0) + "px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#1b0f3a 60%,#2d1766 100%);z-index:9");
+    blot = E("dcar", "left:" + (ox - R).toFixed(0) + "px;top:" + (oy - R).toFixed(0) + "px;width:" + (2 * R).toFixed(0) + "px;height:" + (2 * R).toFixed(0) + "px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#0d1038 60%,#1a1d66 100%);z-index:9");
   A(
     blot,
     [
@@ -100,7 +100,7 @@ function arcanaDisc(c, L, W, H, A, E) {
   for (var i = 0; i < 6; i++) {
     var a = rnd(0, 6.28),
       r = rnd(4, 8),
-      d = E("dcar", "left:" + (ox + Math.cos(a) * 10).toFixed(0) + "px;top:" + (oy + Math.sin(a) * 10).toFixed(0) + "px;width:" + r.toFixed(1) + "px;height:" + r.toFixed(1) + "px;border-radius:50%;background:#2d1766;z-index:10");
+      d = E("dcar", "left:" + (ox + Math.cos(a) * 10).toFixed(0) + "px;top:" + (oy + Math.sin(a) * 10).toFixed(0) + "px;width:" + r.toFixed(1) + "px;height:" + r.toFixed(1) + "px;border-radius:50%;background:#1a1d66;z-index:10");
     A(
       d,
       [

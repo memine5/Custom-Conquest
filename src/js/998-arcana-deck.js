@@ -8,7 +8,7 @@
    hand for one moment and goes through doPlayFx (so pictures, announcements, Silence and Counterspell all treat it as a card), then
    it is removed again and the mana is paid only if the effect worked. A spell with a reference card runs that card's effect.
    Other state in G.fx: arsil[seat] = turn Silence disabled the seat's Treasure cards, arcoa = next unit free. */
-var ARC = "#9b6bff";
+var ARC = "#3d35c8";
 BDECKS.push(["arcana", "Arcana", "Spend mana to cast spells from a spellbook.", ARC]);
 /* name, phase, mana cost, text, reference card (its effect and its picks), picks (when there is no reference) */
 var ARSPELLS = [
