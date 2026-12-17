@@ -1154,10 +1154,15 @@ const PICKKIND={
  async hands(s,st,o){const{b,t}=bStage(s,o.d);await wait(500,st);rise(b,8,700);
   for(let k=0;k<3;k++){const[x,y]=tgtAt(k);for(const dx of[-14,14]){const h=em(s,"🫳",x+dx,y+34,26,8);h.style.filter="grayscale(.6) brightness(.9)";fly(h,[{transform:"translate(-50%,-50%) translateY(30px)",opacity:0},{transform:"translate(-50%,-50%) translateY(-16px)",opacity:1,offset:.4},{transform:`translate(-50%,-50%) translateY(-22px) rotate(${dx>0?-18:18}deg) scale(1.1)`,offset:.55},{transform:`translate(-50%,-50%) translateY(-22px) rotate(${dx>0?-18:18}deg)`,opacity:1,offset:.8},{transform:"translate(-50%,-50%) translateY(30px)",opacity:0}],1500,500+k*200)}}
   await wait(1300,st);bHit(s,st,"#8fe04a");bShake(t);await wait(1400,st)},
- async tax(s,st,o){const{b,t}=bStage(s,o.d);await wait(500,st);fly(b,[{opacity:1,transform:"translate(-50%,-50%) scale(1)"},{opacity:0,transform:"translate(-50%,-50%) scale(.2)"}],300);
-  await wait(350,st);const g=em(s,BOSSEMO[o.d],TXX-34,BY,58,9);fly(g,[{opacity:0,transform:"translate(-50%,-50%) scale(.2)"},{opacity:1,transform:"translate(-50%,-50%) scale(1)"}],300);await wait(350,st);bShake(t);
-  for(let i=0;i<4;i++){const c=em(s,"🪙",TXX,BY-10+i*8,20,9);fly(c,[{transform:"translate(-50%,-50%) scale(.8)",opacity:1},{transform:`translate(calc(-50% + ${(BX-TXX)/2}px),calc(-50% - 70px)) scale(1.2) rotate(180deg)`,offset:.5},{transform:`translate(calc(-50% + ${BX-TXX+30}px),calc(-50% + ${BY-BY}px)) scale(.9) rotate(360deg)`,opacity:1,offset:.95},{opacity:0}],1000,i*130,"ease-in-out")}
-  await wait(1100,st);fly(g,[{opacity:1},{opacity:0,transform:"translate(-50%,-50%) scale(.2)"}],300);fly(b,[{opacity:0,transform:"translate(-50%,-50%) scale(.2)"},{opacity:1,transform:"translate(-50%,-50%) scale(1.15)",offset:.6},{opacity:1,transform:"translate(-50%,-50%)"}],500,300);await wait(1300,st)},
+ async tax(s,st,o){const{b,t}=bStage(s,o.d);await wait(600,st);rise(b,6,700);
+  t.forEach((e,k)=>{const x=parseFloat(e.style.left),y=parseFloat(e.style.top),d0=k*260;
+   /* the unit spins into a coin ... */
+   fly(e,[{opacity:1,transform:"translate(-50%,-50%) scale(1)"},{opacity:1,transform:"translate(-50%,-50%) scaleX(0) scale(1.1)",offset:.3},{opacity:0,transform:"translate(-50%,-50%) scaleX(0)",offset:.31},{opacity:0,offset:.85},{opacity:1,transform:"translate(-50%,-50%) scale(1)"}],2600,d0,"ease-in-out");
+   const c=em(s,"🪙",x,y,26,10);
+   fly(c,[{opacity:0,transform:"translate(-50%,-50%) scaleX(0)"},{opacity:0,offset:.29},{opacity:1,transform:"translate(-50%,-50%) scaleX(1) scale(1.3)",offset:.36},{opacity:1,transform:`translate(-50%,-50%) translate(${(BX+36-x)*.5}px,${-60-k*10}px) rotate(540deg) scale(1.1)`,offset:.6},{opacity:1,transform:`translate(-50%,-50%) translate(${BX+36-x}px,${BY-y}px) rotate(1080deg) scale(.9)`,offset:.78},{opacity:0,transform:`translate(-50%,-50%) translate(${BX+36-x}px,${BY-y}px) scale(.4)`,offset:.8},{opacity:0}],2600,d0,"ease-in-out");
+   for(let q=0;q<5;q++){const tr=dot(s,x,y,2.5,"#ffd36a",8);fly(tr,[{opacity:0,transform:"translate(0,0)"},{opacity:.8,transform:`translate(${(BX+36-x)*(.2+q*.1)}px,${-50+q*8}px)`,offset:.5},{opacity:0,transform:`translate(${(BX+36-x)*(.4+q*.1)}px,${(BY-y)*.5}px)`}],900,d0+700+q*70)}
+   setTimeout(()=>{const f=dot(s,BX,BY,34,"radial-gradient(rgba(255,230,120,.95),transparent 70%)",5);fly(f,[{opacity:0,transform:"scale(.4)"},{opacity:1,offset:.3},{opacity:0,transform:"scale(1.5)"}],600);fly(b,[{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-50%) scale(1.18)",offset:.4},{transform:"translate(-50%,-50%)"}],380)},d0+2600*.78)});
+  await wait(2800,st);await wait(300,st)},
  async skybeam(s,st,o){const{b,t}=bStage(s,o.d);await wait(400,st);rise(b,6,600);
   const pts=[[150,26],[196,52],[236,22],[214,84]];pts.forEach((p,i)=>{const e=em(s,"✦",p[0],p[1],20,8);e.style.color="#ffd3ef";fly(e,[{opacity:0,transform:"translate(-50%,-50%) scale(.3)"},{opacity:1,transform:"translate(-50%,-50%) scale(1.2)",offset:.5},{opacity:1,transform:"translate(-50%,-50%) scale(1)"}],1800,i*160,"ease-out")});
   const sv=svg(s,`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#ffd3ef" stroke-width="1.5" stroke-dasharray="4 3" opacity=".8"/>`,6);fly(sv,[{opacity:0},{opacity:1,offset:.35},{opacity:1,offset:.8},{opacity:0}],1800);
@@ -1213,7 +1218,7 @@ const PICKS={
  stone:["Ground slam","The Mountain Warden slams the ground and a glowing fissure splits the earth, grows across the field and bursts open under the targets.","slam","","#e67e22"],
  fate:["Glitch","The targets are sliced into strips that slip sideways with a colour split with static bars flashing, as Fate cards do.","glitch","","#ff4ad6"],
  plague:["Grasping hands","Dead hands claw up out of the ground and grab each target hit.","hands","","#8fe04a"],
- greed:["Tax collector","The Hoarder charges across, leaving arrows behind it, yoinks a coin from the units and charges back with it.","tax","","#f1c40f"],
+ greed:["Tax collector","Each unit spins into a coin, which flies in an arc to the Hoarder and is swallowed up. The units reappear afterwards.","tax","","#f1c40f"],
  illusion:["Phantom copy","A copy of the boss appears behind the target, strikes it and poofs into smoke.","mirrorcopy","","#9b84c9"],
  spark:["Inferno breath","A violent dragon attack: a screen of fire, flaming debris, a white-hot flash and flames that linger on the target.","flame","","#ff7a1a"],
  smoke:["Quick teleport strike","Shadow strike in half a second: blink in, one cut, gone. No eyes.","quick","","#7b6a9c"],
