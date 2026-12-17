@@ -169,6 +169,9 @@ function showIntro(again) {
   function close() {
     if (done) return;
     done = true;
+    try {
+      if (!again && typeof SNDUIM !== "undefined" && SNDUIM.enter && sndOk("ui")) SNDUIM.enter();
+    } catch (e) {}
     document.removeEventListener("keydown", kd);
     if (reduceMo()) {
       ov.remove();

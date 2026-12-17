@@ -592,9 +592,9 @@ body.spec #endvotebtn{display:none!important}
 :root{--hbc:76px}
 body:not(.inarena) .mapwrap:has(>.handbar:not([hidden])){padding-bottom:var(--hbc)}
 body:not(.inarena) .handbar{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:var(--hbc);min-height:0!important;overflow-y:hidden;align-items:flex-start;z-index:6;transition:max-height .22s ease}
-body:not(.inarena) .handbar:hover,body:not(.inarena) .handbar:focus-within,body:not(.inarena) .handbar.hdo{max-height:340px}
-body:not(.inarena) .handbar:not(:hover):not(:focus-within):not(.hdo) .hcard.nop{translate:0 0;filter:grayscale(.9) brightness(.78)}
-body:not(.inarena) .handbar:not(:hover):not(:focus-within):not(.hdo) .hcard.hsil{filter:grayscale(1) brightness(.72)}
+body:not(.inarena) .handbar:hover,body:not(.inarena) .handbar:focus-within,body:not(.inarena) .handbar.hdo,body:not(.inarena) .handbar.hcs{max-height:340px}
+body:not(.inarena) .handbar:not(:hover):not(:focus-within):not(.hdo):not(.hcs) .hcard.nop{translate:0 0;filter:grayscale(.9) brightness(.78)}
+body:not(.inarena) .handbar:not(:hover):not(:focus-within):not(.hdo):not(.hcs) .hcard.hsil{filter:grayscale(1) brightness(.72)}
 }
 @media (prefers-reduced-motion:reduce){body .handbar{transition:none!important}}
 /* Request FQ: the spellbook window covers the side panel (Game / Chronicle) on wide screens */
@@ -604,3 +604,5 @@ body:not(.inarena) .handbar:not(:hover):not(:focus-within):not(.hdo) .hcard.hsil
 #spellbook.arside .arbox{width:auto;max-width:none;max-height:none;height:100%;border:0;border-radius:0;background:transparent;box-sizing:border-box}
 #spellbook.arside .argrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 }
+.hcard.arcs{--dc:#9b6bff;border-color:#9b6bff}
+.hcard.arcs.cslive{box-shadow:0 0 14px #9b6bff}

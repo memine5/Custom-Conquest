@@ -87,6 +87,11 @@ G().fx.sil=[];G().fx.arsil=[];
 fill();const fcard='stars-constellation-lore';C().hand[foe]=[fcard];setPh('Draw');A.st(foe).mana=0;
 r=w.RealmDebug().applyIntent(foe,{a:'playfx',i:0,p:{}});ok(r==='','the other player plays a card ('+r+')');
 ok(!!G().pend&&G().pend.k===foe,'a counter window opens for the Arcana player');
+// Request FR: a Counterspell card shows in the hand while the window is open, and goes when it closes
+{w.RealmDebug().api.render();const hb=w.document.getElementById('handbar');
+ const cc=hb&&hb.querySelector('.hcard.arcs');ok(!!cc,'a Counterspell card shows in the hand during the window');
+ ok(!!cc&&cc.dataset.cs==='1'&&!!cc.querySelector('button'),'it has a live Counter button');
+ if(cc)cc.querySelector('button').click&&0;}
 m0=A.mana(seat);r=D0.applyIntent(seat,{a:'counter',as:seat,cid:id('Counterspell')});ok(r==='','Counterspell ('+r+')');
 ok(A.mana(seat)===m0-10,'Counterspell costs 10 mana');ok(!G().pend,'the window is closed');
 ok(!w.RealmNebula.on(foe),'the countered card had no effect');

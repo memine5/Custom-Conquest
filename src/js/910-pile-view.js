@@ -1,4 +1,4 @@
-/* ===== Hand bar tabs: Hand / Discard / Deck. The piles are shown in alphabetical order, so the deck order is never leaked ===== */
+/* ===== Hand bar tabs: Hand / Discard / Deck. The piles are shown with Lasting cards first, then alphabetical order, so the deck order is never leaked ===== */
 var PILEV = "hand";
 function pileIds(which) {
   var C = ensureCards(),
@@ -14,7 +14,10 @@ function pileSorted(which) {
     })
     .filter(Boolean)
     .sort(function (a, b) {
-      return String(a.name).localeCompare(String(b.name));
+      /* Lasting cards first, then alphabetical */
+      var la = SEALIDS.lasting.indexOf(a.id) >= 0 ? 0 : 1,
+        lb = SEALIDS.lasting.indexOf(b.id) >= 0 ? 0 : 1;
+      return la - lb || String(a.name).localeCompare(String(b.name));
     });
 }
 function pileUI() {

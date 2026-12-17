@@ -743,6 +743,42 @@ document.addEventListener("keydown", function (ev) {
         tb.addEventListener("click", arBookToggle);
         tabs.insertBefore(tb, tabs.firstChild);
       }
+      /* a Counterspell card shows in the hand while another player's card can still be countered */
+      if (G.pend && G.pend.k !== k && arCanCounter(k) && csRem() > 0) {
+        var cs = document.createElement("div");
+        cs.className = "hcard arcs";
+        cs.dataset.cs = "1";
+        var csn = document.createElement("b");
+        csn.textContent = "Counterspell";
+        cs.appendChild(csn);
+        var csp = document.createElement("span");
+        csp.className = "hph";
+        csp.textContent = "Any phase · 10 mana";
+        cs.appendChild(csp);
+        var cst = document.createElement("span");
+        cst.className = "ht";
+        cst.textContent = ARSP[arId("Counterspell")].text;
+        cs.appendChild(cst);
+        var csr = document.createElement("div");
+        csr.className = "hb";
+        var csb = document.createElement("button");
+        csb.type = "button";
+        csb.textContent = "Counter";
+        csb.addEventListener("click", function () {
+          var e0 = perform({ a: "counter", as: k, cid: arId("Counterspell") });
+          if (e0) {
+            bmsg = e0;
+            logs.unshift("⚠ " + e0);
+            render();
+          }
+        });
+        csr.appendChild(csb);
+        cs.appendChild(csr);
+        var first = H.querySelector(".hcard");
+        if (first) H.insertBefore(cs, first);
+        else H.appendChild(cs);
+        renderPend();
+      }
       var o = document.getElementById("spellbook");
       if (o) arBookOpen();
     } catch (e) {}
