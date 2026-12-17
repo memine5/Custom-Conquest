@@ -339,13 +339,14 @@ var FXARCANA = {
   },
   /* an eye opens inside a ring */
   "arcana-truesight": function (g, x, y, an, fx, si) {
-    var t = arT();
-    var e = mfx(g, "path", { d: "M" + (x - 16) + " " + y + " q16 -14 32 0 q-16 14 -32 0z", fill: ARP[0], stroke: ARP[2], "stroke-width": 1.6, opacity: 0 });
+    var t = arT(),
+      ey = y - 24; /* the eye floats above the units on the space */
+    var e = mfx(g, "path", { d: "M" + (x - 16) + " " + ey + " q16 -14 32 0 q-16 14 -32 0z", fill: ARP[0], stroke: ARP[2], "stroke-width": 1.6, opacity: 0 });
     /* open and close in place: a px origin on the offset map viewBox made the squash run in from the top-left */
     e.style.transformBox = "fill-box";
     e.style.transformOrigin = "50% 50%";
     an(e, [{ opacity: 0, transform: "scaleY(.1)" }, { opacity: 1, transform: "scaleY(1)", offset: 0.3 }, { opacity: 1, offset: 0.75 }, { opacity: 0, transform: "scaleY(.1)" }], { duration: 1700, easing: "ease-out" });
-    var p = mfx(g, "circle", { cx: x, cy: y, r: 4.4, fill: ARP[2], opacity: 0 });
+    var p = mfx(g, "circle", { cx: x, cy: ey, r: 4.4, fill: ARP[2], opacity: 0 });
     an(p, [{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 1700 });
     arRings(g, x, y, 16, 2, an, 500);
     arLayers(g, x, y, an, t, 600, si);
