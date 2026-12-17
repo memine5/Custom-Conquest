@@ -1209,7 +1209,7 @@ const PICKS={
  stone:["Ground slam","The Mountain Warden slams the ground and a glowing fissure splits the earth, grows across the field and bursts open under the targets.","slam","","#e67e22"],
  fate:["Glitch","The targets are sliced into strips that slip sideways with a colour split with static bars flashing, as Fate cards do.","glitch","","#ff4ad6"],
  plague:["Grasping hands","Dead hands claw up out of the ground and grab each target hit.","hands","","#8fe04a"],
- greed:["Tax collector","Each unit spins into a coin where it stands. The Hoarder runs over, scoops up the coins in a flash and runs back. The units return afterwards.","tax","","#f1c40f"],
+ greed:["Tax collector","Each unit spins into a coin where it stands. The Hoarder runs over, scoops up the coins and runs back. The units return afterwards.","tax","","#f1c40f"],
  illusion:["Phantom copy","A copy of the boss appears behind the target, strikes it and poofs into smoke.","mirrorcopy","","#9b84c9"],
  spark:["Inferno breath","A violent dragon attack: a screen of fire, flaming debris, a white-hot flash and flames that linger on the target.","flame","","#ff7a1a"],
  smoke:["Quick teleport strike","Shadow strike in half a second: blink in, one cut, gone. No eyes.","quick","","#7b6a9c"],
@@ -1275,9 +1275,7 @@ Object.assign(PICKKIND,{
   /* the boss runs over, scoops the coins and runs back */
   fly(b,[{transform:"translate(-50%,-50%) skewX(0)"},{transform:`translate(calc(-50% + ${X1-BX}px),-50%) skewX(-16deg) scale(1.1)`,offset:.4},{transform:`translate(calc(-50% + ${X1-BX}px),-50%) skewX(0) scale(1.15)`,offset:.5},{transform:`translate(calc(-50% + ${X1-BX}px),-50%) skewX(0) scale(1.15)`,offset:.58},{transform:"translate(-50%,-50%) skewX(16deg) scale(1.05)",offset:.92},{transform:"translate(-50%,-50%)"}],1900,0,"cubic-bezier(.5,0,.4,1)");
   for(let i=0;i<5;i++){const d=dot(s,BX+30+i*10,BY+30,R(7,12),"radial-gradient(circle,rgba(200,180,140,.7),transparent 70%)",5);fly(d,[{opacity:0,transform:"scale(.3)"},{opacity:.8,offset:.3},{opacity:0,transform:"translate(14px,-12px) scale(1.6)"}],600,i*90)}
-  await wait(900,st);bHit(s,st,"#f1c40f");
-  for(let k=0;k<3;k++){const[x,y]=tgtAt(k);const cc=dot(s,x,y,3,"#ffd36a",9);fly(cc,[{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(5)"}],500,k*80)}
-  await wait(1900,st)},
+  await wait(2800,st)},
  async skybeam(s,st,o){const{b,t}=bStage(s,o.d);await wait(400,st);rise(b,6,600);
   /* the Nebula card look: stars twinkle in the sky, link into a constellation and each falls as a streak onto a unit */
   const pts=[[170,24],[214,44],[244,20],[190,66]];pts.forEach((p,i)=>twk(s,p[0],p[1],18,i*160));
