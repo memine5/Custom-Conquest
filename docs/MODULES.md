@@ -201,11 +201,11 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-chord-deck.js` | 598 | Chord deck (Request FC): a bard's combo deck built on the Song. | cardSeals, loadLib, doPlayFx, fxOpts2, fxWhyNot, rollSet, madTier, priceFor, usePrice, renderHandBar, render |
 | `998-eclipse-deck.js` | 598 | Eclipse deck (Request FG): Day and Night, swung by your battles. | loadLib, settle, nextPhase, doBuy, fxOpts2, fxWhyNot, kw, reachCore, renderHandBar |
 | `998-eclipse-anims.js` | 236 | Eclipse animations (requests FH, FT): tarot cards. Draw |  |
-| `998-eclipse-fx.js` | 191 | Eclipse card effects on the map (request FH): sun and moon themed |  |
+| `998-eclipse-fx.js` | 217 | Eclipse card effects on the map (request FH): sun and moon themed |  |
 | `998-eclipse-sound.js` | 131 | Eclipse sounds (request FH): warm brass and bells for Day, low cold pads for Night, a slow swell for the sky turning. one(t, n, B): t |  |
 | `998-arcana-deck.js` | 807 | Arcana deck (Request FI): mana and a spellbook. | loadLib, drawFor, drawPhase, buildPile, commit, conquest, settle, tHas, tU, fxOptsBase, fxNoTgt, fxWhyNot, priceFor, usePrice, placeCheck, applyIntent, counterNeeded, doCounter, renderHandBar |
 | `998-arcana-anims.js` | 116 | Arcana animations (request FJ): draw |  |
-| `998-arcana-fx.js` | 288 | Arcana card effects on the map (request FJ): violet arcane pictures | fxPlays |
+| `998-arcana-fx.js` | 288 | Arcana card effects on the map (request FJ): indigo arcane pictures | fxPlays |
 | `998-arcana-sound.js` | 173 | Arcana sounds (request FJ): airy chimes, whooshes, a quill scratch and wet ink. one(t, n, B): t |  |
 | `998-nebula-deck.js` | 659 | Nebula deck (Request FK): stars and constellations. This replaces the old Stars cards (the old effect code in 510-stars-deck.js stays, Arcana spells and the boss Starfall still use it). The deck id is still "stars". A star is a marker on a space its owner controls, one star per space: G.fx.nb[seat] | commit, kw, rollSet, income, mvOf, retreatOptions, reinfOptions, stormSurge, TRAPT_NAME, trapIcon, fxOpts2, fxWhyNot, render |
 | `998-nebula-fx.js` | 272 | Nebula card effects on the map (request FM): the Stars look (pink and violet twinkles, light lines, rings) |  |

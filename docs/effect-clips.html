@@ -13135,10 +13135,10 @@ Object.keys(FXCHORD).forEach(function (cid) {
 
 /* ===== Eclipse card effects on the map (request FH): sun and moon themed =====
    One hand-made picture per card, read from the tier (FXT.t: 1 Small, 2 Medium, 3 Big): Small = the picture alone, Medium adds rings
-   and sparks, Big adds a dim and more of everything. Day pictures are gold, Night pictures are blue (fx.x.n = 1 is set when the card is
+   and sparks, Big adds a dim and more of everything. Day pictures are crimson-gold, Night pictures silver-indigo, like the tarot cards of the draw and discard (fx.x.n = 1 is set when the card is
    played, in 998-eclipse-deck.js). Solar Flare's size follows its hits. Ids are in FXNOSC (no generic scale/extras). */
-var ECG = ["#ffe9c0", "#f2b050", "#d6405a"],
-  ECB = ["#e8eeff", "#8fa3e8", "#4a5aa8"];
+var ECG = ["#ffe9c0", "#f6c860", "#d6405a"],
+  ECB = ["#eef2ff", "#9aa6d8", "#6a74c4"];
 function ecT() {
   return FXT ? FXT.t : 1;
 }
@@ -13159,8 +13159,33 @@ function ecSparks(g, x, y, n, an, dl, cols) {
     an(e, [{ opacity: 1, transform: "translate(0,0)" }, { opacity: 0, transform: "translate(" + (Math.cos(a) * d).toFixed(0) + "px," + (Math.sin(a) * d).toFixed(0) + "px)" }], { duration: 900, delay: (dl || 0) + i * 40, easing: "ease-out" });
   }
 }
+function night0(fx) {
+  return !!(fx && fx.x && fx.x.n);
+}
+/* tarot border: Day = a ring of straight and wavy rays like the sun card, Night = sparkle stars on a crescent arc like the moon card */
+function ecTarotRing(g, x, y, an, dl, night, t) {
+  var i,
+    n = 16,
+    R = t === 3 ? 34 : 28,
+    col = night ? ECB : ECG;
+  for (i = 0; i < n; i++) {
+    var a = (i / n) * 6.283,
+      c1 = Math.cos(a),
+      s1 = Math.sin(a),
+      e;
+    if (night) {
+      if (i % 2) continue;
+      e = mfx(g, "path", { d: "M" + (x + c1 * R).toFixed(1) + " " + (y + s1 * R - 4).toFixed(1) + " l1.2 2.8 l2.8 1.2 l-2.8 1.2 l-1.2 2.8 l-1.2 -2.8 l-2.8 -1.2 l2.8 -1.2z", fill: col[0], opacity: 0 });
+    } else if (i % 2 === 0) {
+      e = mfx(g, "path", { d: "M" + (x + c1 * (R - 6) - s1 * 2).toFixed(1) + " " + (y + s1 * (R - 6) + c1 * 2).toFixed(1) + " L" + (x + c1 * (R + 4)).toFixed(1) + " " + (y + s1 * (R + 4)).toFixed(1) + " L" + (x + c1 * (R - 6) + s1 * 2).toFixed(1) + " " + (y + s1 * (R - 6) - c1 * 2).toFixed(1) + "Z", fill: col[1], opacity: 0 });
+    } else {
+      e = mfx(g, "path", { d: "M" + (x + c1 * (R - 6)).toFixed(1) + " " + (y + s1 * (R - 6)).toFixed(1) + " q" + (-s1 * 4).toFixed(1) + " " + (c1 * 4).toFixed(1) + " " + (c1 * 5).toFixed(1) + " " + (s1 * 5).toFixed(1) + " t" + (c1 * 5).toFixed(1) + " " + (s1 * 5).toFixed(1), fill: "none", stroke: col[2], "stroke-width": 1.8, "stroke-linecap": "round", opacity: 0 });
+    }
+    an(e, [{ opacity: 0, transform: "scale(.5)" }, { opacity: 1, transform: "scale(1)", offset: 0.3 }, { opacity: 1, offset: 0.7 }, { opacity: 0, transform: "scale(1.15)" }], { duration: 1300, delay: dl + i * 18, easing: "ease-out" });
+  }
+}
 function ecDim(g, an, col) {
-  var dim = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: col || "#0b0d1a", opacity: 0 });
+  var dim = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: col || "#0a0d33", opacity: 0 });
   an(dim, [{ opacity: 0 }, { opacity: 0.35, offset: 0.2 }, { opacity: 0.35, offset: 0.65 }, { opacity: 0 }], { duration: 2200 });
 }
 /* what a higher tier adds to every picture */
@@ -13168,15 +13193,16 @@ function ecLayers(g, x, y, an, t, dl, cols, si) {
   if (t >= 2) {
     ecRings(g, x, y, 14, t === 3 ? 3 : 2, an, dl || 0, cols[1]);
     ecSparks(g, x, y, t === 3 ? 14 : 6, an, (dl || 0) + 150, cols);
+    ecTarotRing(g, x, y, an, (dl || 0) + 100, cols === ECB, t);
   }
-  if (t === 3 && !si) ecDim(g, an);
+  if (t === 3 && !si) ecDim(g, an, cols === ECB ? "#0a0d33" : "#2a0a14");
 }
 /* a sun or a moon disc */
 function ecOrb(g, x, y, r, col, an, dl, moon, dur) {
   var o = mfx(g, "circle", { cx: x, cy: y, r: r, fill: col[1], stroke: col[0], "stroke-width": 1.6, opacity: 0 });
   an(o, [{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "scale(1)", offset: 0.2 }, { opacity: 1, offset: 0.75 }, { opacity: 0, transform: "scale(1.2)" }], { duration: dur || 1700, delay: dl || 0, easing: "ease-out" });
   if (moon) {
-    var b = mfx(g, "circle", { cx: x + r * 0.45, cy: y - r * 0.1, r: r * 0.9, fill: "#0b0d1a", opacity: 0 });
+    var b = mfx(g, "circle", { cx: x + r * 0.45, cy: y - r * 0.1, r: r * 0.9, fill: "#0a0d33", opacity: 0 });
     an(b, [{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "scale(1)", offset: 0.2 }, { opacity: 1, offset: 0.75 }, { opacity: 0, transform: "scale(1.2)" }], { duration: dur || 1700, delay: dl || 0, easing: "ease-out" });
   }
 }
@@ -13223,9 +13249,9 @@ var FXECLIPSE = {
     var t = ecT(),
       c = ecCols(fx),
       night = !!(fx && fx.x && fx.x.n);
-    var f = mfx(g, "path", { d: "M" + x + " " + (y + 8) + " q-10 -10 -4 -22 q2 8 8 4 q4 -6 -1 -14 q14 8 10 26 q-4 8 -13 6z", fill: ECG[2], stroke: ECG[0], "stroke-width": 1, opacity: 0 });
+    var f = mfx(g, "path", { d: "M" + x + " " + (y + 8) + " q-10 -10 -4 -22 q2 8 8 4 q4 -6 -1 -14 q14 8 10 26 q-4 8 -13 6z", fill: c[2], stroke: c[0], "stroke-width": 1, opacity: 0 });
     an(f, [{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "scale(1)", offset: 0.2 }, { opacity: 1, offset: 0.75 }, { opacity: 0, transform: "scale(1.1)" }], { duration: 1700, easing: "ease-out" });
-    if (night) ecCoins(g, x, y, 7, ECG[1], an, 300);
+    if (night) ecCoins(g, x, y, 7, ECB[1], an, 300);
     else ecRings(g, x, y, 22, 3, an, 300, ECG[1]);
     ecLayers(g, x, y, an, t, 500, c, si);
   },
@@ -13233,7 +13259,7 @@ var FXECLIPSE = {
   "eclipse-harvest-moon": function (g, x, y, an, fx, si) {
     var t = ecT(),
       c = ecCols(fx);
-    ecOrb(g, x, y - 12, 12, ECG, an, 0, false, 1800);
+    ecOrb(g, x, y - 12, 12, c, an, 0, false, 1800);
     for (var i = 0; i < 3; i++) {
       var k = mfx(g, "rect", { x: x - 6 + (i - 1) * 14, y: y - 4, width: 10, height: 14, rx: 1.5, fill: ECB[0], stroke: ECB[2], opacity: 0 });
       an(k, [{ opacity: 0, transform: "translateY(-12px) rotate(-10deg)" }, { opacity: 1, transform: "translateY(0) rotate(0)", offset: 0.35 }, { opacity: 1, offset: 0.8 }, { opacity: 0, transform: "translateY(6px)" }], { duration: 1500, delay: 400 + i * 150, easing: "ease-out" });
@@ -13245,11 +13271,11 @@ var FXECLIPSE = {
     var t = ecT(),
       c = ecCols(fx),
       night = !!(fx && fx.x && fx.x.n);
-    var sky = mfx(g, "ellipse", { cx: x, cy: y + 10, rx: 34, ry: 18, fill: "#e07a2d", opacity: 0 });
+    var sky = mfx(g, "ellipse", { cx: x, cy: y + 10, rx: 34, ry: 18, fill: night ? ECB[2] : "#d6405a", opacity: 0 });
     an(sky, [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 0.7, transform: "translateY(0)", offset: 0.3 }, { opacity: 0.7, offset: 0.7 }, { opacity: 0, transform: "translateY(-6px)" }], { duration: 1700, easing: "ease-out" });
     if (night)
       for (var i = 0; i < 5; i++) {
-        var s = mfx(g, "circle", { cx: x - 20 + i * 10, cy: y + 12, r: 3, fill: "#2a2f55", stroke: ECB[0], "stroke-width": 0.8, opacity: 0 });
+        var s = mfx(g, "circle", { cx: x - 20 + i * 10, cy: y + 12, r: 3, fill: "#1c2468", stroke: ECB[0], "stroke-width": 0.8, opacity: 0 });
         an(s, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "translateY(0)", offset: 0.3 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 1500, delay: 200 + i * 110, easing: "ease-out" });
       }
     else ecCoins(g, x, y, 5, ECG[1], an, 300);
@@ -13260,7 +13286,7 @@ var FXECLIPSE = {
     var t = ecT(),
       c = ecCols(fx),
       night = !!(fx && fx.x && fx.x.n);
-    var beam = mfx(g, "polygon", { points: x - 4 + "," + (y - 60) + " " + (x + 4) + "," + (y - 60) + " " + (x + 28) + "," + (y + 14) + " " + (x - 28) + "," + (y + 14), fill: night ? "rgba(143,163,232,.35)" : "rgba(255,240,190,.4)", opacity: 0 });
+    var beam = mfx(g, "polygon", { points: x - 4 + "," + (y - 60) + " " + (x + 4) + "," + (y - 60) + " " + (x + 28) + "," + (y + 14) + " " + (x - 28) + "," + (y + 14), fill: night ? "rgba(154,166,216,.35)" : "rgba(255,240,190,.4)", opacity: 0 });
     an(beam, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 1700 });
     ecCoins(g, x, y, 8, night ? ECB[1] : ECG[1], an, 250);
     ecLayers(g, x, y, an, t, 500, c, si);
@@ -13312,7 +13338,7 @@ var FXECLIPSE = {
   "eclipse-long-shadow": function (g, x, y, an, fx, si) {
     var t = ecT(),
       c = ecCols(fx);
-    var sh = mfx(g, "path", { d: "M" + (x - 6) + " " + (y + 6) + " L" + (x + 50) + " " + (y + 14) + " L" + (x + 50) + " " + (y + 20) + " L" + (x - 6) + " " + (y + 12) + " z", fill: "#0b0d1a", opacity: 0 });
+    var sh = mfx(g, "path", { d: "M" + (x - 6) + " " + (y + 6) + " L" + (x + 50) + " " + (y + 14) + " L" + (x + 50) + " " + (y + 20) + " L" + (x - 6) + " " + (y + 12) + " z", fill: night0(fx) ? "#070a2a" : "#1a0610", opacity: 0 });
     sh.style.transformOrigin = "0% 50%";
     an(sh, [{ opacity: 0, transform: "scaleX(.1)" }, { opacity: 0.75, transform: "scaleX(1)", offset: 0.4 }, { opacity: 0.75, offset: 0.75 }, { opacity: 0 }], { duration: 1700, easing: "ease-out" });
     ecOrb(g, x, y - 6, 6, c, an, 0, false, 1200);
@@ -13325,7 +13351,7 @@ Object.keys(FXECLIPSE).forEach(function (cid) {
 });
 
 
-/* ===== Arcana card effects on the map (request FJ): violet arcane pictures =====
+/* ===== Arcana card effects on the map (request FJ): indigo arcane pictures =====
    One hand-made picture per card (the Arcane Pact and the 20 spells), sized by the tier (FXT.t: 1 Small, 2 Medium, 3 Big): Small = the picture
    alone, Medium adds rings and sparks, Big adds a dim and more of everything. Ids are in FXNOSC (no generic scale/extras). */
 var ARP = ["#e8ebff", "#8e95f5", "#3a3fb8"];
@@ -13373,7 +13399,7 @@ function arFlame(g, x, y, s, an, dl) {
   an(f, ARLIFE, { duration: 1700, delay: dl || 0, easing: "ease-out" });
 }
 var FXARCANA = {
-  /* a book opens and writes itself in violet ink */
+  /* a book opens and writes itself in indigo ink */
   "arcana-arcane-pact": function (g, x, y, an, fx, si) {
     var t = arT();
     arRune(g, x, y, 24, an, 0);
@@ -13412,7 +13438,7 @@ var FXARCANA = {
     an(w, [{ opacity: 0 }, { opacity: 0.25, offset: 0.4 }, { opacity: 0.25, offset: 0.8 }, { opacity: 0 }], { duration: 2000 });
     arLayers(g, x, y, an, t, 700, true);
   },
-  /* a row of violet flames */
+  /* a row of indigo flames */
   "arcana-wall-of-fire": function (g, x, y, an, fx, si) {
     var t = arT();
     for (var i = -2; i <= 2; i++) arFlame(g, x + i * 9, y, 0.6 + (2 - Math.abs(i)) * 0.08, an, Math.abs(i) * 90);
@@ -14323,7 +14349,7 @@ var ARCANAKF = [
   { opacity: 1, clipPath: "inset(0 0 0% 0)", filter: "brightness(1.1)", offset: 0.9 },
   { opacity: 1, clipPath: "inset(0 0 0% 0)", filter: "none" },
 ];
-/* draw: a quill scratches violet ink lines across blank parchment, line by line, then the parchment fades and the card is revealed */
+/* draw: a quill scratches indigo ink lines across blank parchment, line by line, then the parchment fades and the card is revealed */
 function arcanaDrawFx(L, W, H, dur) {
   var px = W * 0.08,
     py = H * 0.08,

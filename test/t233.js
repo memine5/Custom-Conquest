@@ -34,5 +34,16 @@ for(const v of [2,-2]){setV(v);
  const sv=L.querySelector('svg').innerHTML,sv2=L2.querySelector('svg').innerHTML;
  ok((v>0?/#f6c860/.test(sv)&&/#cfd6ee/.test(sv2):/#f4f7ff/.test(sv)&&/#c8b78a/.test(sv2)),'draw shows the '+(v>0?'sun':'moon')+' card and discard the '+(v>0?'moon':'sun')+' card');
 }
+// FU: the Eclipse map pictures use the tarot palettes (crimson-gold by Day, silver-indigo at Night) and get a tarot ring at Medium and Big
+const MP=w.RealmEclipseMapFx,F=w.RealmFx.FXKIT,NSx='http://www.w3.org/2000/svg';
+function paint(cid,night,t){w.RealmFxTier.setT(t);const g=w.document.createElementNS(NSx,'g');const an=(e,kf,o)=>({cancel(){}});MP.picts[cid](g,50,50,an,{x:{n:night?1:0}},false);w.RealmFxTier.setT(0);return g.innerHTML}
+for(const cid of ['eclipse-watchfire','eclipse-harvest-moon','eclipse-solar-flare']){
+ const d=paint(cid,false,2),n=paint(cid,true,2);
+ ok(!/#f2b050|#4a5aa8|#8fa3e8/i.test(d+n),cid+' has no old gold/blue');
+ ok(/#d6405a|#f6c860/i.test(d),cid+' Day is crimson-gold');
+ ok(/#9aa6d8|#eef2ff/i.test(n),cid+' Night is silver-indigo');
+}
+const p1=paint('eclipse-tide-of-time',false,1),p2=paint('eclipse-tide-of-time',false,2),p3=paint('eclipse-tide-of-time',true,3);
+ok(p2.length>p1.length&&p3.length>p1.length,'the tarot ring is added from Medium up');
 ok(errs.length===0,'no script errors '+errs.join('|'));
 console.log(fails?'FAILS '+fails:'ALL OK');process.exit(fails?1:0)})();

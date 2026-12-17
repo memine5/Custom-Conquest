@@ -7,7 +7,7 @@ var ARCANAKF = [
   { opacity: 1, clipPath: "inset(0 0 0% 0)", filter: "brightness(1.1)", offset: 0.9 },
   { opacity: 1, clipPath: "inset(0 0 0% 0)", filter: "none" },
 ];
-/* draw: a quill scratches violet ink lines across blank parchment, line by line, then the parchment fades and the card is revealed */
+/* draw: a quill scratches indigo ink lines across blank parchment, line by line, then the parchment fades and the card is revealed */
 function arcanaDrawFx(L, W, H, dur) {
   var px = W * 0.08,
     py = H * 0.08,

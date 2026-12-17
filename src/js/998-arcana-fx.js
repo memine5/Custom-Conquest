@@ -1,4 +1,4 @@
-/* ===== Arcana card effects on the map (request FJ): violet arcane pictures =====
+/* ===== Arcana card effects on the map (request FJ): indigo arcane pictures =====
    One hand-made picture per card (the Arcane Pact and the 20 spells), sized by the tier (FXT.t: 1 Small, 2 Medium, 3 Big): Small = the picture
    alone, Medium adds rings and sparks, Big adds a dim and more of everything. Ids are in FXNOSC (no generic scale/extras). */
 var ARP = ["#e8ebff", "#8e95f5", "#3a3fb8"];
@@ -46,7 +46,7 @@ function arFlame(g, x, y, s, an, dl) {
   an(f, ARLIFE, { duration: 1700, delay: dl || 0, easing: "ease-out" });
 }
 var FXARCANA = {
-  /* a book opens and writes itself in violet ink */
+  /* a book opens and writes itself in indigo ink */
   "arcana-arcane-pact": function (g, x, y, an, fx, si) {
     var t = arT();
     arRune(g, x, y, 24, an, 0);
@@ -85,7 +85,7 @@ var FXARCANA = {
     an(w, [{ opacity: 0 }, { opacity: 0.25, offset: 0.4 }, { opacity: 0.25, offset: 0.8 }, { opacity: 0 }], { duration: 2000 });
     arLayers(g, x, y, an, t, 700, true);
   },
-  /* a row of violet flames */
+  /* a row of indigo flames */
   "arcana-wall-of-fire": function (g, x, y, an, fx, si) {
     var t = arT();
     for (var i = -2; i <= 2; i++) arFlame(g, x + i * 9, y, 0.6 + (2 - Math.abs(i)) * 0.08, an, Math.abs(i) * 90);
