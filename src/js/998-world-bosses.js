@@ -4,7 +4,7 @@
    lair = {k (seat), cells, mid (centre cell), bi (BOSSPOOL index), boss (unit id), resp (turn it returns), nm}. */
 var BOSSPOOL = [
   { dk: "stone", id: "boss-stone", name: "Mountain Warden", hp: 30, n: 3, d: 12, mv: 1, icon: "🗿" },
-  { dk: "sleet", id: "boss-sleet", name: "The Drowned Choir", hp: 22, n: 4, d: 10, mv: 2, icon: "🦜" },
+  { dk: "sleet", id: "boss-sleet", name: "The Drowned Choir", hp: 22, n: 4, d: 10, mv: 2, icon: "🧜" },
   { dk: "smoke", id: "boss-smoke", name: "Veiled Stalker", hp: 18, n: 4, d: 8, mv: 3, icon: "🥷" },
   { dk: "spark", id: "boss-spark", name: "Cinder Tyrant", hp: 24, n: 4, d: 10, mv: 3, icon: "🔥" },
   { dk: "nature", id: "boss-nature", name: "Briar Mother", hp: 26, n: 3, d: 10, mv: 1, icon: "🌿" },

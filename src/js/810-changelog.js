@@ -31,6 +31,12 @@ var CHANGELOG = [
         ],
       ],
       [
+        "battle",
+        [
+          "Every world boss attacks in the battle arena with its own big animation in the look of its deck's card effects, ending in the same smash as an elite unit. Blood siphons blood from the target, Nature raises a vine, Momentum charges and leaves arrows behind, Fate glitches the target, Plague grabs it with dead hands, Greed turns it into a coin the boss runs over and collects, Nebula drops stars from the sky, Stone splits the ground with a fissure, Forge throws gears, Illusion strikes with a copy of itself, Spark breathes fire, Smoke teleports in for a quick cut, Beast claws three times, Chord sends a crescendo of notes, Eclipse fires a solar beam by day and a stronger shadow beam by night, Arcana draws a rune circle and casts a barrage of motes, and Salt opens eyes and lashes tentacles. The Salt boss is now a mermaid.",
+        ],
+      ],
+      [
         "rules",
         [
           "Comet Seer is now The Astral Magus, the Arcana boss. Its Trophy card, Astral Tome, gives you a free Meteor Shower or Disintegrate bonus card every turn (up to 2).",

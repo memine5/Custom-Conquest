@@ -57,7 +57,7 @@ function lunge(t,a,b,dist){var u=seg(t,a,b);return Math.sin(u*Math.PI)*dist*(u<.
 
 /* elite power layer: bigger flash, shockwaves, debris, afterglow, stronger shake, extra per-unit flourishes */
 var ELITE={'juggernaut':{col:'#cfc8b4',ty:8},'chimera':{col:'#c9a24a',ty:0},'raider':{col:'#ffd25a',ty:0},'general':{col:'#ff5a4a',ty:0},'archmage':{col:null,ty:0},'airship':{col:'#ff8a1e',ty:6},'maelstrom':{col:'#6ac0ff',ty:6},'hydra':{col:'#7aff4a',ty:4},'citadel':{col:'#ffe27a',ty:12},'faceless':{col:'#37e08a',ty:0}};
-function eliteFx(c,t,u,n){var e=ELITE[u.n];if(!e)return;var col=e.col;if(!col){col=['#5ae04a','#b07aff','#ff7a2a','#4aa8ff','#2ad8c8'][Math.floor(n)%5]}
+function eliteFx(c,t,u,n){var e=ELITE[u.n];if(!e)return;var col=e.col;if(!col){var pal=e.pal||['#5ae04a','#b07aff','#ff7a2a','#4aa8ff','#2ad8c8'];col=pal[Math.floor(n)%pal.length]}
  var h=u.hit+(u.n=='hydra'?0:0),x=TX,y=Y+e.ty,d=t-h;
  /* charge-up glow on the attacker */
  var cu=seg(t,h-.7,h-.1);if(cu>0&&cu<1&&t<h){c.globalAlpha=.55*cu;var g=c.createRadialGradient(AX,Y,0,AX,Y,60);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(AX,Y,60,0,6.283);c.fill();c.globalAlpha=1}
@@ -341,6 +341,7 @@ reg('fort',1.2,function(c,t){
     var Q = canvasOf();
     if (Q) {
       var sch = 0;
+      if (id === "boss-eclipse" && typeof gfNight === "function") sch = gfNight() ? 1 : 0;
       if (id === "archmage" && typeof archmages === "function") {
         var am = archmages(h.ao)[0];
         sch = am && SCH[am.el] !== undefined ? SCH[am.el] : 1;
@@ -376,7 +377,15 @@ reg('fort',1.2,function(c,t){
     });
     return out;
   }
-  return { play: play, merge: merge, animOf: animOf, guardKind: guardKind, fn: FN, hit: HIT };
+  return {
+    play: play,
+    merge: merge,
+    animOf: animOf,
+    guardKind: guardKind,
+    fn: FN,
+    hit: HIT,
+    kit: { reg: reg, ELITE: ELITE, MELEE: MELEE, burst: burst, ring: ring, flash: flash, slash: slash, orb: orb, trail: trail, bolt: bolt, rock: rock, arcPos: arcPos, seg: seg, ez: ez, rnd: rnd, cl: cl, AX: AX, TX: TX, Y: Y },
+  };
 })();
 function bfxPlay(h, Atk, T, sp) {
   return bfx.play(h, Atk, T, sp);
