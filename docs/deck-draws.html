@@ -1289,9 +1289,9 @@ Object.assign(PICKKIND,{
   const y0=BY+46,pts=[[BX+34,y0]];for(let x=BX+54;x<TXX-6;x+=20)pts.push([x,y0+R(-9,9)]);pts.push([TXX+8,y0]);
   const d=pts.map((q,i)=>(i?"L":"M")+q[0].toFixed(0)+" "+q[1].toFixed(0)).join(" ");
   const fs=svg(s,`<path d="${d}" fill="none" stroke="#ff9a3a" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" opacity=".55" style="filter:blur(4px)"/><path d="${d}" fill="none" stroke="#1b1610" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ffb347" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>`,5);
-  fs.querySelectorAll("path").forEach(q=>draw(q,1100,0));fly(fs,[{opacity:1},{opacity:1,offset:.8},{opacity:0}],2800);
-  for(let i=0;i<pts.length-1;i++){const[px,py]=pts[i];setTimeout(()=>{for(let k=0;k<2;k++){const c=slab(s,`left:${px}px;top:${py}px;width:${R(5,9).toFixed(0)}px;height:${R(5,9).toFixed(0)}px;border-radius:2px`,6);fly(c,[{transform:"translate(0,0)",opacity:1},{transform:`translate(${R(-14,14).toFixed(0)}px,${-R(16,40).toFixed(0)}px) rotate(160deg)`,opacity:1,offset:.5},{transform:`translate(${R(-20,20).toFixed(0)}px,${R(2,14).toFixed(0)}px) rotate(320deg)`,opacity:0}],700,0,"ease-out")}},i*1100/pts.length)}
-  await wait(1100,st);
+  fs.querySelectorAll("path").forEach(q=>draw(q,550,0));fly(fs,[{opacity:1},{opacity:1,offset:.8},{opacity:0}],2800);
+  for(let i=0;i<pts.length-1;i++){const[px,py]=pts[i];setTimeout(()=>{for(let k=0;k<2;k++){const c=slab(s,`left:${px}px;top:${py}px;width:${R(5,9).toFixed(0)}px;height:${R(5,9).toFixed(0)}px;border-radius:2px`,6);fly(c,[{transform:"translate(0,0)",opacity:1},{transform:`translate(${R(-14,14).toFixed(0)}px,${-R(16,40).toFixed(0)}px) rotate(160deg)`,opacity:1,offset:.5},{transform:`translate(${R(-20,20).toFixed(0)}px,${R(2,14).toFixed(0)}px) rotate(320deg)`,opacity:0}],700,0,"ease-out")}},i*550/pts.length)}
+  await wait(550,st);
   /* it bursts open under the units */
   t.forEach((e,i)=>{const x=parseFloat(e.style.left),y=parseFloat(e.style.top);const sp=add(s,"div","fx",`left:${x-9}px;top:${y+10}px;width:18px;height:46px;background:linear-gradient(#ffd27a,#c2561a 60%,#1b1610);clip-path:polygon(50% 0,100% 100%,0 100%);transform-origin:bottom center;z-index:5`);fly(sp,[{transform:"scaleY(0)",opacity:1},{transform:"scaleY(1)",opacity:1,offset:.3},{transform:"scaleY(1)",opacity:0}],700,i*70)});
   bHit(s,st,"#e67e22");bShake(t);await wait(1700,st)},
