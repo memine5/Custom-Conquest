@@ -1,5 +1,5 @@
-/* ===== Hand height cap (Request FX): the opened hand is never taller than a quarter of the map =====
-   --hmax = a quarter of the map's height (read by the open-hand rule at the end of 020). A card whose text is too tall for that
+/* ===== Hand height cap (Request FX): the opened hand is never taller than a third of the map =====
+   --hmax = a third of the map's height (read by the open-hand rule at the end of 020). A card whose text is too tall for that
    gets wider, in steps, until it fits; the hand scrolls sideways if the row ends up longer than the map. Only where the hand
    collapses (hcOn): the phone layout has its own hand. */
 var HFMIN = 138,
@@ -10,7 +10,7 @@ function hfCap() {
   if (!mw) return 0;
   var hb = mw.querySelector(".handbar"),
     h = mw.clientHeight - (hb && !hb.hidden ? parseFloat(getComputedStyle(mw).paddingBottom) || 0 : 0);
-  return Math.floor(h / 4);
+  return Math.floor(h / 3);
 }
 function handFit() {
   var H = document.getElementById("handbar"),

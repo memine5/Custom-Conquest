@@ -754,7 +754,10 @@ function codexDraw(B) {
       var ph = ["Draw", "Move", "Combat", "Conquest", "Recruit", "Income", "Any"];
       cs.slice()
         .sort(function (a, b) {
-          return ph.indexOf(a.phase) - ph.indexOf(b.phase) || a.name.localeCompare(b.name);
+          /* Lasting cards first, then by phase and name */
+          var la = SEALIDS.lasting.indexOf(a.id) >= 0 ? 0 : 1,
+            lb = SEALIDS.lasting.indexOf(b.id) >= 0 ? 0 : 1;
+          return la - lb || ph.indexOf(a.phase) - ph.indexOf(b.phase) || a.name.localeCompare(b.name);
         })
         .forEach(function (c) {
           var r = mk("div", null, "cxcard");
@@ -825,6 +828,19 @@ function helpOpen(which) {
   if (dk) dk.textContent = G && UI && UI.screen === "game" && !G.sandbox ? "🃏 Your deck" : "🃏 Decks";
   helpShow(which);
   document.getElementById("hp-x").focus();
+}
+/* the lobby's "View deck in Codex" button: the Codex on its Decks tab with that deck opened and scrolled into view */
+function openDeckInCodex(id) {
+  helpOpen("decks");
+  var ov = document.getElementById("helpov"),
+    det = null;
+  Array.prototype.forEach.call(ov ? ov.querySelectorAll("details.cxdeck") : [], function (d) {
+    if (d.dataset.dk === id) det = d;
+  });
+  if (!det) return false;
+  det.open = true;
+  if (det.scrollIntoView) det.scrollIntoView({ block: "start" });
+  return true;
 }
 function helpClose() {
   var ov = document.getElementById("helpov");

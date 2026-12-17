@@ -577,7 +577,7 @@ function cardPreview(id) {
     S.tok = {};
     Object.keys(P.toks || {}).forEach(function (k) {
       S.tok[k] = (P.toks[k] || []).map(function (t, i) {
-        return pvTok(S, PV_C[k][0] + (i ? 16 : 0), PV_C[k][1] + 4, t[0], t[1], PV_BLUE);
+        return pvTok(S, PV_C[k][0] + (i ? 16 : 0), PV_C[k][1] + 4, t[0], t[1], t[2] || PV_BLUE);
       });
     });
   }

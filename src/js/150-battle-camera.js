@@ -3818,10 +3818,10 @@ function buildLobbyDom() {
       var vb = document.createElement("button");
       vb.type = "button";
       vb.className = "vbtn";
-      vb.textContent = "View cards in deck";
+      vb.textContent = "View deck in Codex";
       vb.addEventListener("click", function () {
         var cc = NET.lobby && NET.lobby.cfg[k];
-        if (cc && cc.dk) showDeckCards(cc.dk);
+        openDeckInCodex(cc && cc.dk);
       });
       d.appendChild(vb);
 

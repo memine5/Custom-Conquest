@@ -85,7 +85,10 @@ var CHANGELOG = [
           "If the Worldbound boss stays in place while chasing, the log now says so, and an error in its chase is written to the log.",
         ],
       ],
-      ["misc", ["Pressing Enter the realm (or Skip) on the opening overview plays a short rising horn and chord as you step into the game.","Chord is now lime green, Arcana indigo and Eclipse crimson, so their cards, bars and effects no longer look like Undead, Smoke and Greed.","The open hand never takes more than a quarter of the map's height: cards that are too tall for that get wider, and if that is not enough they drop their flavour line and use tighter spacing.","The Run plans at Go toggle sits in the top row between the Codex and Next phase buttons.","Forge Tempering goes to your discard pile like other cards (it is not removed from the game any more)."]],
+      ["misc", ["Pressing Enter the realm (or Skip) on the opening overview plays a short rising horn and chord as you step into the game.","Chord is now lime green, Arcana indigo and Eclipse crimson, so their cards, bars and effects no longer look like Undead, Smoke and Greed.","The open hand never takes more than a third of the map's height: cards that are too tall for that get wider, and if that is not enough they drop their flavour line and use tighter spacing.","The Run plans at Go toggle sits in the top row between the Codex and Next phase buttons.",
+        "In the lobby, the deck button reads View deck in Codex and opens the Codex on that deck.",
+        "The Codex plays a preview for every card of the Beast, Chord, Eclipse, Nebula and Arcana decks. Eclipse cards that differ by Day and Night show both.",
+        "In the Codex, the Lasting cards of each deck are listed first.","Forge Tempering goes to your discard pile like other cards (it is not removed from the game any more)."]],
     ],
   },
   {

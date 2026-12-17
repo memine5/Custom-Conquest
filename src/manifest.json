@@ -186,6 +186,7 @@
     "js/998-boss-ai.js",
     "js/998-reward-hold.js",
     "js/998-hand-fit.js",
+    "js/998-new-deck-previews.js",
     "js/998-calm-render.js",
     "js/998-treasure-rework.js",
     "js/998-unit-tips.js",
