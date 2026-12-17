@@ -1154,15 +1154,6 @@ const PICKKIND={
  async hands(s,st,o){const{b,t}=bStage(s,o.d);await wait(500,st);rise(b,8,700);
   for(let k=0;k<3;k++){const[x,y]=tgtAt(k);for(const dx of[-14,14]){const h=em(s,"🫳",x+dx,y+34,26,8);h.style.filter="grayscale(.6) brightness(.9)";fly(h,[{transform:"translate(-50%,-50%) translateY(30px)",opacity:0},{transform:"translate(-50%,-50%) translateY(-16px)",opacity:1,offset:.4},{transform:`translate(-50%,-50%) translateY(-22px) rotate(${dx>0?-18:18}deg) scale(1.1)`,offset:.55},{transform:`translate(-50%,-50%) translateY(-22px) rotate(${dx>0?-18:18}deg)`,opacity:1,offset:.8},{transform:"translate(-50%,-50%) translateY(30px)",opacity:0}],1500,500+k*200)}}
   await wait(1300,st);bHit(s,st,"#8fe04a");bShake(t);await wait(1400,st)},
- async tax(s,st,o){const{b,t}=bStage(s,o.d);await wait(600,st);rise(b,6,700);
-  t.forEach((e,k)=>{const x=parseFloat(e.style.left),y=parseFloat(e.style.top),d0=k*260;
-   /* the unit spins into a coin ... */
-   fly(e,[{opacity:1,transform:"translate(-50%,-50%) scale(1)"},{opacity:1,transform:"translate(-50%,-50%) scaleX(0) scale(1.1)",offset:.3},{opacity:0,transform:"translate(-50%,-50%) scaleX(0)",offset:.31},{opacity:0,offset:.85},{opacity:1,transform:"translate(-50%,-50%) scale(1)"}],2600,d0,"ease-in-out");
-   const c=em(s,"🪙",x,y,26,10);
-   fly(c,[{opacity:0,transform:"translate(-50%,-50%) scaleX(0)"},{opacity:0,offset:.29},{opacity:1,transform:"translate(-50%,-50%) scaleX(1) scale(1.3)",offset:.36},{opacity:1,transform:`translate(-50%,-50%) translate(${(BX+36-x)*.5}px,${-60-k*10}px) rotate(540deg) scale(1.1)`,offset:.6},{opacity:1,transform:`translate(-50%,-50%) translate(${BX+36-x}px,${BY-y}px) rotate(1080deg) scale(.9)`,offset:.78},{opacity:0,transform:`translate(-50%,-50%) translate(${BX+36-x}px,${BY-y}px) scale(.4)`,offset:.8},{opacity:0}],2600,d0,"ease-in-out");
-   for(let q=0;q<5;q++){const tr=dot(s,x,y,2.5,"#ffd36a",8);fly(tr,[{opacity:0,transform:"translate(0,0)"},{opacity:.8,transform:`translate(${(BX+36-x)*(.2+q*.1)}px,${-50+q*8}px)`,offset:.5},{opacity:0,transform:`translate(${(BX+36-x)*(.4+q*.1)}px,${(BY-y)*.5}px)`}],900,d0+700+q*70)}
-   setTimeout(()=>{const f=dot(s,BX,BY,34,"radial-gradient(rgba(255,230,120,.95),transparent 70%)",5);fly(f,[{opacity:0,transform:"scale(.4)"},{opacity:1,offset:.3},{opacity:0,transform:"scale(1.5)"}],600);fly(b,[{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-50%) scale(1.18)",offset:.4},{transform:"translate(-50%,-50%)"}],380)},d0+2600*.78)});
-  await wait(2800,st);await wait(300,st)},
  async skybeam(s,st,o){const{b,t}=bStage(s,o.d);await wait(400,st);rise(b,6,600);
   const pts=[[150,26],[196,52],[236,22],[214,84]];pts.forEach((p,i)=>{const e=em(s,"✦",p[0],p[1],20,8);e.style.color="#ffd3ef";fly(e,[{opacity:0,transform:"translate(-50%,-50%) scale(.3)"},{opacity:1,transform:"translate(-50%,-50%) scale(1.2)",offset:.5},{opacity:1,transform:"translate(-50%,-50%) scale(1)"}],1800,i*160,"ease-out")});
   const sv=svg(s,`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#ffd3ef" stroke-width="1.5" stroke-dasharray="4 3" opacity=".8"/>`,6);fly(sv,[{opacity:0},{opacity:1,offset:.35},{opacity:1,offset:.8},{opacity:0}],1800);
@@ -1218,7 +1209,7 @@ const PICKS={
  stone:["Ground slam","The Mountain Warden slams the ground and a glowing fissure splits the earth, grows across the field and bursts open under the targets.","slam","","#e67e22"],
  fate:["Glitch","The targets are sliced into strips that slip sideways with a colour split with static bars flashing, as Fate cards do.","glitch","","#ff4ad6"],
  plague:["Grasping hands","Dead hands claw up out of the ground and grab each target hit.","hands","","#8fe04a"],
- greed:["Tax collector","Each unit spins into a coin, which flies in an arc to the Hoarder and is swallowed up. The units reappear afterwards.","tax","","#f1c40f"],
+ greed:["Tax collector","King Midas: the Hoarder reaches out and a gold sheen climbs each unit from the feet up until it is solid gold, with glints. The units return to normal afterwards.","tax","","#f1c40f"],
  illusion:["Phantom copy","A copy of the boss appears behind the target, strikes it and poofs into smoke.","mirrorcopy","","#9b84c9"],
  spark:["Inferno breath","A violent dragon attack: a screen of fire, flaming debris, a white-hot flash and flames that linger on the target.","flame","","#ff7a1a"],
  smoke:["Quick teleport strike","Shadow strike in half a second: blink in, one cut, gone. No eyes.","quick","","#7b6a9c"],
@@ -1251,7 +1242,7 @@ function deckHit(s,d){const X=TXX,Y=BY;switch(d){
 return 1;
  case"plague":for(let i=0;i<9;i++){const b=dot(s,X+R(-30,30),Y+R(10,40),R(5,12),"radial-gradient(circle at 35% 30%,#d8ff9a,#6fbf2a 60%,rgba(80,140,30,.2))",9);fly(b,[{transform:"translateY(0) scale(.4)",opacity:0},{opacity:.9,offset:.25},{transform:`translateY(${-R(40,90).toFixed(0)}px) scale(1.2)`,opacity:0}],R(1000,1500),R(0,300))}
   for(let i=0;i<5;i++){const f=em(s,"🪰",X,Y,14,10);fly(f,[{transform:"translate(-50%,-50%)",opacity:1},{transform:`translate(calc(-50% + ${R(-60,60).toFixed(0)}px),calc(-50% + ${R(-60,30).toFixed(0)}px))`,opacity:1,offset:.5},{transform:`translate(calc(-50% + ${R(-80,80).toFixed(0)}px),calc(-50% + ${R(-80,20).toFixed(0)}px))`,opacity:0}],1200,R(0,200))}return 1;
- case"greed":for(let i=0;i<14;i++){const c=em(s,"🪙",X+R(-50,50),-14,R(16,22),9);fly(c,[{transform:"translate(-50%,0) rotate(0)",opacity:1},{transform:`translate(-50%,${Y+30}px) rotate(540deg)`,opacity:1,offset:.7},{transform:`translate(calc(-50% + ${R(-14,14).toFixed(0)}px),${Y+22}px) rotate(560deg)`,opacity:0}],1000,R(0,500))}flash(s,X,Y,50,0,"rgba(255,220,90,.85)");return 1;
+ case"greed":for(let i=0;i<(CURK==="tax"?0:14);i++){const c=em(s,"🪙",X+R(-50,50),-14,R(16,22),9);fly(c,[{transform:"translate(-50%,0) rotate(0)",opacity:1},{transform:`translate(-50%,${Y+30}px) rotate(540deg)`,opacity:1,offset:.7},{transform:`translate(calc(-50% + ${R(-14,14).toFixed(0)}px),${Y+22}px) rotate(560deg)`,opacity:0}],1000,R(0,500))}flash(s,X,Y,50,0,"rgba(255,220,90,.85)");return 1;
  case"beast":for(let i=0;i<(CURK==="rampage"?0:3);i++){const c=add(s,"div","fx",`left:${X-34+i*18}px;top:${Y-50}px;width:5px;height:100px;background:linear-gradient(#fff,#e8c070 40%,#8e1b13);border-radius:3px;transform:rotate(24deg);z-index:9`);fly(c,[{opacity:0,clipPath:"inset(0 0 100% 0)"},{opacity:1,clipPath:"inset(0 0 0 0)",offset:.3},{opacity:0}],900,i*90)}
   for(let i=0;i<7;i++){const g=em(s,"🌿",X+R(-40,40),Y+50,14,8);fly(g,[{opacity:0,transform:"translate(-50%,-50%)"},{opacity:1,transform:`translate(-50%,-50%) translateY(${-R(30,70).toFixed(0)}px) rotate(${R(-60,60).toFixed(0)}deg)`,offset:.4},{opacity:0}],1100,R(0,200))}return 1;
  case"chord":for(let i=0;i<9;i++){const n=em(s,["♪","♫","♩"][i%3],X,Y,R(18,28),9);n.style.color=["#8be04e","#c8f58a","#fff"][i%3];fly(n,[{transform:"translate(-50%,-50%) scale(.4)",opacity:1},{transform:`translate(calc(-50% + ${R(-70,70).toFixed(0)}px),calc(-50% + ${-R(30,80).toFixed(0)}px)) scale(1.2) rotate(${R(-30,30).toFixed(0)}deg)`,opacity:1,offset:.5},{opacity:0,transform:`translate(calc(-50% + ${R(-80,80).toFixed(0)}px),calc(-50% + ${-R(60,110).toFixed(0)}px)) scale(.8)`}],1200,R(0,200))}
@@ -1273,17 +1264,17 @@ Object.assign(PICKKIND,{
    fly(e,[{opacity:1},{opacity:0,offset:.05},{opacity:0,offset:.8},{opacity:1}],1200,i*90,"steps(1,end)")});
   for(let i=0;i<7;i++){const bar=add(s,"div","fx",`left:${TXX-44}px;top:${BY-52+R(0,104)}px;width:${R(40,90)}px;height:${R(3,9)}px;background:${["#ff4ad6","#35e8ff","#fff"][i%3]};z-index:10`);fly(bar,[{opacity:0},{opacity:1,offset:.2},{opacity:0,offset:.4},{opacity:1,offset:.6},{opacity:0}],1000,i*70,"steps(1,end)")}
   await wait(900,st);bHit(s,st,"#ff4ad6");bShake(t);await wait(1500,st)},
- async tax(s,st,o){const{b,t}=bStage(s,o.d);await wait(500,st);
-  const arrows=(from,to,dl)=>{for(let i=0;i<7;i++){const x=from+(to-from)*i/6,c=em(s,to>from?"›":"‹",x,BY+(i%2?7:-7),34,5);c.style.color="#f1c40f";c.style.fontWeight="700";c.style.textShadow="0 0 8px #b7950b";fly(c,[{opacity:0,transform:"translate(-50%,-50%) scale(.6)"},{opacity:1,transform:"translate(-50%,-50%) scale(1)",offset:.15},{opacity:.7,offset:.6},{opacity:0}],900,dl+i*70)}};
-  const X1=TXX-44;
-  fly(b,[{transform:"translate(-50%,-50%) skewX(0)"},{transform:`translate(calc(-50% + ${X1-BX}px),-50%) skewX(-18deg) scale(1.1)`,offset:.45},{transform:`translate(calc(-50% + ${X1-BX}px),-50%) skewX(0) scale(1.15)`,offset:.55},{transform:`translate(calc(-50% + ${X1-BX}px),-50%) skewX(0) scale(1.15)`,offset:.6},{transform:"translate(-50%,-50%) skewX(18deg) scale(1.05)",offset:.92},{transform:"translate(-50%,-50%)"}],2000,0,"cubic-bezier(.5,0,.4,1)");
-  arrows(BX+20,X1-20,0);await wait(940,st);
-  /* the yoink: a coin is snatched from a unit and flies to the boss, which carries it home */
-  bShake(t);const[x,y]=tgtAt(1);const c=em(s,"🪙",x,y-6,20,10);
-  fly(c,[{opacity:0,transform:"translate(-50%,-50%) scale(.4)"},{opacity:1,transform:"translate(-50%,-50%) translateY(-14px) scale(1.3)",offset:.3},{opacity:1,transform:`translate(-50%,-50%) translate(${X1-x+16}px,-6px) scale(1)`,offset:.6},{opacity:1,transform:`translate(-50%,-50%) translate(${BX+40-x}px,-8px) scale(1)`,offset:.92},{opacity:0,transform:`translate(-50%,-50%) translate(${BX+40-x}px,-8px) scale(.6)`}],1000,0,"ease-in-out");
-  const f=dot(s,TXX-30,BY,44,"radial-gradient(#fff6c8,rgba(255,210,70,.8) 40%,transparent 70%)",8);fly(f,[{opacity:0,transform:"scale(.3)"},{opacity:1,offset:.3},{opacity:0,transform:"scale(1.4)"}],500);
-  arrows(X1-20,BX+20,350);
-  await wait(900,st);const g=dot(s,BX,BY,36,"radial-gradient(rgba(255,220,90,.95),transparent 70%)",5);fly(g,[{opacity:0,transform:"scale(.4)"},{opacity:1,offset:.3},{opacity:0,transform:"scale(1.5)"}],700);bHit(s,st,"#f1c40f");await wait(1500,st)},
+ async tax(s,st,o){const{b,t}=bStage(s,o.d);await wait(700,st);
+  /* Midas touch: a gold sheen climbs each unit from the feet up until it is solid gold, with glints, then it fades back */
+  const gl=add(s,"div","fx",`left:${BX+34}px;top:${BY-6}px;width:${TXX-BX-50}px;height:12px;border-radius:6px;background:linear-gradient(90deg,rgba(255,230,120,0),rgba(255,214,70,.9),rgba(255,255,255,.9));box-shadow:0 0 16px #f1c40f;transform-origin:left center;z-index:6`);
+  fly(gl,[{transform:"scaleX(0)",opacity:1},{transform:"scaleX(1)",opacity:1,offset:.6},{opacity:0}],900);await wait(700,st);
+  t.forEach((e,k)=>{const x=parseFloat(e.style.left),y=parseFloat(e.style.top),d0=k*320;
+   const g=em(s,"🛡️",x,y,28,8);g.style.filter="sepia(1) saturate(16) hue-rotate(-16deg) contrast(1.25) brightness(1.05) drop-shadow(0 0 8px #f1c40f)";
+   fly(g,[{clipPath:"inset(100% 0 0 0)",opacity:1},{clipPath:"inset(0 0 0 0)",opacity:1,offset:.35},{clipPath:"inset(0 0 0 0)",opacity:1,offset:.8},{clipPath:"inset(0 0 0 0)",opacity:0}],2200,d0,"ease-in-out");
+   fly(e,[{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-50%) scale(1.12)",offset:.4},{transform:"translate(-50%,-50%) scale(1)",offset:.5},{transform:"translate(-50%,-50%)"}],900,d0+500);
+   for(let q=0;q<5;q++){const sp=em(s,"✦",x+R(-14,14),y+R(-18,18),R(10,16),10);sp.style.color="#fff3b0";sp.style.textShadow="0 0 8px #f1c40f";fly(sp,[{opacity:0,transform:"translate(-50%,-50%) scale(0) rotate(0)"},{opacity:1,transform:"translate(-50%,-50%) scale(1.3) rotate(45deg)",offset:.4},{opacity:0,transform:"translate(-50%,-50%) scale(.2) rotate(90deg)"}],700,d0+500+q*180)}
+   const c=em(s,"🪙",x,y-14,14,10);fly(c,[{opacity:0,transform:"translate(-50%,-50%) scale(.4)"},{opacity:1,transform:"translate(-50%,-50%) translateY(-22px) scale(1.2) rotate(180deg)",offset:.4},{opacity:0,transform:"translate(-50%,-50%) translateY(-6px) scale(.8) rotate(360deg)"}],900,d0+1000)});
+  await wait(1700,st);bHit(s,st,"#f1c40f");await wait(1700,st)},
  async skybeam(s,st,o){const{b,t}=bStage(s,o.d);await wait(400,st);rise(b,6,600);
   /* the Nebula card look: stars twinkle in the sky, link into a constellation and each falls as a streak onto a unit */
   const pts=[[170,24],[214,44],[244,20],[190,66]];pts.forEach((p,i)=>twk(s,p[0],p[1],18,i*160));
