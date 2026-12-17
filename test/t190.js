@@ -16,7 +16,7 @@ function as(i,dk){const l=L[i],u=B.unit(l);l.bi=B.pool.findIndex(b=>b.dk===dk);u
 const mk=(o,at,def='foot')=>{const u={id:G().nid++,def,owner:o,at,hp:1,left:0};G().units.push(u);return u};
 const res=()=>({kill:[],cap:[]});
 // normal keywords
-const nk={smoke:['first strike'],sleet:['amphibious'],spark:['draconic breath'],stars:['arcane sight'],illusion:['alert'],momentum:['run amok','first strike']};
+const nk={smoke:['first strike'],sleet:['amphibious'],spark:['draconic breath'],arcana:['arcane sight'],illusion:['alert'],momentum:['run amok','first strike']};
 for(const dk in nk){const u=as(0,dk);ok(nk[dk].every(k=>K.kwOf(u,k)),dk+' boss has '+nk[dk])}
 // hover text
 const bu=as(0,'blood'),d=K.defOf(bu.def),t=K.tip(bu,d);
@@ -44,7 +44,7 @@ ok(K.okT(bb,vs).includes(hi),'Vanishing can pick high-level units');
 // Maddening Melody
 as(0,'sleet');
 // Starfall
-const sf=as(1,'stars');const tgt=mk(3,L[1].cells[0]);const sfw=mk(3,L[1].cells[1]||L[1].cells[0]);
+const sf=as(1,'arcana');const tgt=mk(3,L[1].cells[0]);const sfw=mk(3,L[1].cells[1]||L[1].cells[0]);
 L[1].cells.forEach(n=>{for(let i=0;i<4;i++)mk(3,n)});const hp0=G().units.filter(u=>u.owner===3&&!u.dead).length;
 w.Math.random=()=>0.5;try{K.starfall()}catch(e){ok(false,'starfall threw '+e.message)}
 ok(G().units.filter(u=>u.owner===3&&!u.dead).length<hp0,'Starfall kills units on lair spaces');

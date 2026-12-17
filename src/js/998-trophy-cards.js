@@ -160,23 +160,6 @@ CHCRUN.trophy = function (k, o) {
     } catch (e) {}
     return v;
   };
-  /* Seer's Staff: fill the Event hand at the start of every Draw phase */
-  var dp = drawPhase;
-  drawPhase = function () {
-    var r = dp.apply(this, arguments);
-    try {
-      if (G && G.bs)
-        seatKs().forEach(function (k) {
-          if (isOff(k) || !trophyHas(k, "stars")) return;
-          var C = ensureCards(),
-            d = deckById(C.deck[k]);
-          if (!d || d.kind === "none") return;
-          var n = hmax(k) - (C.hand[k] || []).length;
-          if (n > 0) drawFor(k, n);
-        });
-    } catch (e) {}
-    return r;
-  };
   /* Briar Roots: a region counts as entirely yours if you own one of its spaces */
   var hd = holder;
   holder = function (r) {

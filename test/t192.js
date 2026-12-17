@@ -46,9 +46,9 @@ const r=T.rw(uu,20);ok(r===9,'Unwritten dice keeps the higher of two rolls '+r);
 G().bs.pw[nmOf('fate')]=0;T.give(1,nmOf('undead'));const en=mk(2,L[0].mid);mk(1,L[0].mid);const bat={at:L[0].mid,att:{},round:0,sides:[1,2],log:[]};
 ok(T.madTier(bat,en,10)===8&&T.madTier(bat,en,6)===6,'Crypt Hex lowers enemy dice one tier, never below d6');
 ok(T.madTier(bat,mk(1,L[0].mid),10)===10,'not for the holder’s own units');
-// Seer's Staff
-G().bs.pw[nmOf('undead')]=0;T.give(1,nmOf('stars'));const CC=w.RealmDebug().G.cards;const dk0=CC.deck[1];CC.deck[1]=(CC.deck[2]!=='none'&&CC.deck[2])||'stone';CC.hand[1]=[];CC.pile[1]=Array(12).fill('stone-demolish');
-try{T.draw()}catch(e){console.log('ERRD',e.message)}ok((CC.hand[1]||[]).length>0,'Seer\u2019s Staff ran '+(CC.hand[1]||[]).length);
+// Astral Tome
+G().bs.pw[nmOf('undead')]=0;T.give(1,nmOf('arcana'));{const CC=w.RealmDebug().G.cards;CC.th=CC.th||[[],[],[],[],[]];CC.th[1]=[];w.RealmNewBosses.draw();ok(CC.th[1].length===1&&/^arcana-/.test(CC.th[1][0]),'Astral Tome gives a bonus spell card '+CC.th[1])}
+
 // popup
 T.pop({id:99,nm:nmOf('blood'),from:1,to:2,t:1});ok(!!w.document.getElementById('trophypop')&&/took/.test(w.document.getElementById('trophypop').textContent),'steal popup shows who took it from whom');
 // hand bar

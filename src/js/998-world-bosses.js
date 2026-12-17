@@ -8,7 +8,7 @@ var BOSSPOOL = [
   { dk: "smoke", id: "boss-smoke", name: "Veiled Stalker", hp: 18, n: 4, d: 8, mv: 3, icon: "🥷" },
   { dk: "spark", id: "boss-spark", name: "Cinder Tyrant", hp: 24, n: 4, d: 10, mv: 3, icon: "🔥" },
   { dk: "nature", id: "boss-nature", name: "Briar Mother", hp: 26, n: 3, d: 10, mv: 1, icon: "🌿" },
-  { dk: "stars", id: "boss-stars", name: "Comet Seer", hp: 20, n: 3, d: 12, mv: 2, icon: "☄️" },
+  { dk: "arcana", id: "boss-arcana", name: "The Astral Magus", hp: 20, n: 3, d: 12, mv: 2, icon: "🔮" },
   { dk: "forge", id: "boss-forge", name: "Rust Colossus", hp: 30, n: 3, d: 10, mv: 1, icon: "⚙️" },
   { dk: "illusion", id: "boss-illusion", name: "Mirror Wraith", hp: 20, n: 3, d: 10, mv: 3, icon: "🪞" },
   { dk: "fate", id: "boss-fate", name: "The Unwritten", hp: 22, n: 3, d: 12, mv: 2, icon: "📜" },
@@ -16,6 +16,10 @@ var BOSSPOOL = [
   { dk: "blood", id: "boss-blood", name: "The Crimson Sovereign", hp: 24, n: 4, d: 10, mv: 2, icon: "🧛" },
   { dk: "greed", id: "boss-greed", name: "Gilded Hoarder", hp: 22, n: 3, d: 10, mv: 2, icon: "💰" },
   { dk: "undead", id: "boss-undead", name: "Crypt Sovereign", hp: 20, n: 3, d: 10, mv: 2, icon: "☠️" },
+  { dk: "stars", id: "boss-stars", name: "The Void Weaver", hp: 22, n: 3, d: 10, mv: 2, icon: "🌌" },
+  { dk: "beast", id: "boss-beast", name: "Packlord Gnarl", hp: 24, n: 4, d: 8, mv: 2, icon: "🐺" },
+  { dk: "chord", id: "boss-chord", name: "The Dread Conductor", hp: 20, n: 3, d: 12, mv: 2, icon: "🎼" },
+  { dk: "eclipse", id: "boss-eclipse", name: "The Pale Eclipse", hp: 24, n: 3, d: 12, mv: 2, icon: "🌘" },
 ];
 var BOSSDEFS = {};
 BOSSPOOL.forEach(function (b, i) {
