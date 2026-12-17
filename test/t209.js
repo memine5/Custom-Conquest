@@ -15,12 +15,12 @@ const give=(k,key)=>{const d=R.TDEF.find(x=>x.k===key);G().tr.hand[k]=[{row:d.ro
 const none=k=>{G().tr.hand[k]=[]};
 // deck: 13 cards each, one of each row; options 26
 G().tr=null;const tr=(()=>{R.tGain(1);return G().tr})();
-ok(R.TROWS.length===13&&R.TDEF.length===26,'13 rows, 26 options');
+ok(R.TROWS.length===13&&R.TDEF.length===39,"13 rows, 39 options");
 ok([1,2,3,4].every(q=>tr.pile[q].length===(q===1?12:13)&&new Set(tr.pile[q].map(c=>c.row)).size===tr.pile[q].length),'every player has their own deck, one of each row');
 // pick flow
 none(1);const e=R.tGain(1,'foot');ok(e&&!e.k&&R.tGain(2,'foot'),'two players can hold the same row');
 G().cards.chc=null;D().perform({a:'next',as:1});
-R.tpOpen(1);const m=G().cards.chc&&G().cards.chc[1];ok(m&&m.kind==='tpick'&&m.opts.length===2,'a choice bar opens with two options');
+R.tpOpen(1);const m=G().cards.chc&&G().cards.chc[1];ok(m&&m.kind==='tpick'&&m.opts.length===3,"a choice bar opens with three options");
 ok(typeof D().perform({a:'ready',as:1})==='string'&&/Pick your Treasure/.test(D().perform({a:'ready',as:1})),'ready is refused until picked');
 ok(D().perform({a:'chcpick',as:1,j:1})==='','picking B works');
 ok(G().tr.hand[1][0].k==='footT','the card becomes option B');

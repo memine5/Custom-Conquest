@@ -27,6 +27,7 @@ var CHANGELOG = [
       [
         "cards",
         [
+          "Every Treasure card has a third option, C. Foot Soldiers get +1 move, Fighters swap places with a unit when they reinforce (it retreats), Wizards reroll a missed die once per battle, Warship cargo fights at sea, Monsters steal 1g when they run amok, Siege Engines get +1 HP, Storm Elementals hit enemy Warships, resting Dragons give 5g, Castles add 5 Foot Soldiers each turn, Income sells for 25g, Regions pay 1g per space instead of region bonuses, Cards draw when you discard, and Dungeons give heroes Rampage.",
           "Trophy cards arrive in your hand and leave it (when another player takes them or you swap) with the draw and discard animation of their deck.",
         ],
       ],

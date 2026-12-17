@@ -1,51 +1,64 @@
 /* ===== Treasure deck ===== */
-/* 13 Treasure cards (one per row), each player has their own deck of them. On gaining one you pick option A or B and the card
+/* 13 Treasure cards (one per row), each player has their own deck of them. On gaining one you pick option A, B or C and the card
    becomes that option. A hand entry is {row, k}: k = the picked option key (unset until picked). */
 var TROWS = [
   { id: "foot", n: "Foot Soldiers",
     a: { k: "sn8", n: "Banner dice", t: "Strength in numbers rolls d8s." },
-    b: { k: "footT", n: "Tough soldiers", t: "Foot Soldiers lose Strength in numbers and gain Tough." } },
+    b: { k: "footT", n: "Tough soldiers", t: "Foot Soldiers lose Strength in numbers and gain Tough." },
+    c: { k: "footmv", n: "Quick march", t: "Foot Soldiers get +1 move." } },
   { id: "fighter", n: "Fighters",
     a: { k: "fcrit", n: "Duelling", t: "Fighters lose Alert. They deal 2 hits on a roll of 10+." },
-    b: { k: "fhide", n: "Shadows", t: "Fighters lose Training. They are hidden while not next to enemy units." } },
+    b: { k: "fhide", n: "Shadows", t: "Fighters lose Training. They are hidden while not next to enemy units." },
+    c: { k: "fswap", n: "Shield wall", t: "When Fighters reinforce a battle, they swap places with a unit in it. That unit retreats to an adjacent space." } },
   { id: "wizard", n: "Wizards",
     a: { k: "wizadj", n: "Last spell", t: "Wizards lose First strike. When a Wizard dies in battle, it rolls one last attack." },
-    b: { k: "wizpw", n: "Raw power", t: "Wizards lose Arcane sight and gain Powerful attack." } },
+    b: { k: "wizpw", n: "Raw power", t: "Wizards lose Arcane sight and gain Powerful attack." },
+    c: { k: "wizre", n: "Lucky charm", t: "Once per battle, a Wizard rerolls one missed die." } },
   { id: "warship", n: "Warships",
     a: { k: "wcap", n: "Deep hold", t: "Warships can hold 10 units." },
-    b: { k: "shipmv", n: "Swift sails", t: "Warships lose Manned guns and get +1 move." } },
+    b: { k: "shipmv", n: "Swift sails", t: "Warships lose Manned guns and get +1 move." },
+    c: { k: "shipcg", n: "Marine deck", t: "Units carried by a Warship fight in battles at sea." } },
   { id: "monster", n: "Monsters",
     a: { k: "monhp", n: "Thick hide", t: "Monsters lose Run amok and get +1 HP." },
-    b: { k: "monpw", n: "Savagery", t: "Monsters lose Rampage and gain Powerful attack." } },
+    b: { k: "monpw", n: "Savagery", t: "Monsters lose Rampage and gain Powerful attack." },
+    c: { k: "monloot", n: "Plunderer", t: "Monsters steal 1g from each enemy player they run amok into." } },
   { id: "siege", n: "Siege Engines",
     a: { k: "sgdef", n: "Bulwark guns", t: "Siege Engines lose Siege warfare and gain First strike when defending." },
-    b: { k: "sgatk", n: "Assault guns", t: "Siege Engines lose Battlement and roll +1d8 when attacking." } },
+    b: { k: "sgatk", n: "Assault guns", t: "Siege Engines lose Battlement and roll +1d8 when attacking." },
+    c: { k: "sghp", n: "Iron plating", t: "Siege Engines get +1 HP." } },
   { id: "storm", n: "Storm Elementals",
     a: { k: "sn10", n: "Mighty surge", t: "Storm surge rolls a d10." },
-    b: { k: "stlr", n: "Lightning rod", t: "Storm Elementals lose Storm surge. The first hit each turn on your units in each space next to a Storm Elemental hits it instead, at the end of the combat round." } },
+    b: { k: "stlr", n: "Lightning rod", t: "Storm Elementals lose Storm surge. The first hit each turn on your units in each space next to a Storm Elemental hits it instead, at the end of the combat round." },
+    c: { k: "stship", n: "Squall", t: "Each Storm Elemental that surges also deals 2 hits to the enemy Warships it reaches." } },
   { id: "dragon", n: "Dragons",
     a: { k: "noflyd", n: "Grounded wyrm", t: "Dragons lose Flying and get +2 HP." },
-    b: { k: "dcrit", n: "Dragonfang", t: "Dragons deal 2 hits on a roll of 11+." } },
+    b: { k: "dcrit", n: "Dragonfang", t: "Dragons deal 2 hits on a roll of 11+." },
+    c: { k: "dgold", n: "Hoard keeper", t: "Each Dragon that did not move this turn gives 5g of income." } },
   { id: "castle", n: "Castles",
     a: { k: "castle2", n: "Second keep", t: "You can buy 1 more castle." },
-    b: { k: "unlim", n: "Open barracks", t: "Your castles can buy twice as many units: 10 instead of 5." } },
+    b: { k: "unlim", n: "Open barracks", t: "Your castles can buy twice as many units: 10 instead of 5." },
+    c: { k: "cslev", n: "Garrison", t: "At the start of each turn, gain 5 Foot Soldiers at each of your castles." } },
   { id: "income", n: "Income",
     a: { k: "inc10", n: "Golden goose", t: "+10g income." },
-    b: { k: "cost10", n: "Bulk contract", t: "All units cost 10% less, to a minimum of 1g, rounded down." } },
+    b: { k: "cost10", n: "Bulk contract", t: "All units cost 10% less, to a minimum of 1g, rounded down." },
+    c: { k: "sell25", n: "Gilded chest", t: "This card sells for 25g." } },
   { id: "region", n: "Regions",
     a: { k: "nearreg", n: "Surveyor’s writ", t: "You still get a region bonus if you are missing 1 space." },
-    b: { k: "regp", n: "Trade charter", t: "Each region bonus you hold is 2g higher." } },
+    b: { k: "regp", n: "Trade charter", t: "Each region bonus you hold is 2g higher." },
+    c: { k: "regsp", n: "Land tax", t: "You get no region bonuses. Gain 1g of income for each space you control." } },
   { id: "cards", n: "Cards",
     a: { k: "hand2", n: "Big satchel", t: "You can hold 2 more Event cards." },
-    b: { k: "evdraw", n: "Quick study", t: "Draw 1 more Event card each turn." } },
+    b: { k: "evdraw", n: "Quick study", t: "Draw 1 more Event card each turn." },
+    c: { k: "discdr", n: "Recycler", t: "Once a turn, draw 1 Event card when you discard one." } },
   { id: "dungeon", n: "Dungeons",
     a: { k: "dun5", n: "Bounty hunter", t: "Every dungeon you beat gives +5g." },
-    b: { k: "dcap", n: "Dungeon Deed", t: "When you beat a dungeon, mark it. Gain 1g of income for each guardian inside marked dungeons. The mark is lost when another player beats the marked dungeon or you fail to beat it." } },
+    b: { k: "dcap", n: "Dungeon Deed", t: "When you beat a dungeon, mark it. Gain 1g of income for each guardian inside marked dungeons. The mark is lost when another player beats the marked dungeon or you fail to beat it." },
+    c: { k: "dramp", n: "Reckless raid", t: "Your heroes gain Rampage in the first combat round of attacking a dungeon." } },
 ];
-/* the 26 options as a flat list (old code reads TDEF by key) */
+/* the 39 options as a flat list (old code reads TDEF by key) */
 var TDEF = [];
 TROWS.forEach(function (r) {
-  [r.a, r.b].forEach(function (o) {
+  [r.a, r.b, r.c].forEach(function (o) {
     TDEF.push({ k: o.k, n: o.n, t: o.t, row: r.id, rn: r.n });
   });
 });
@@ -92,7 +105,7 @@ function tText(e) {
   var c = e.k && tdef(e.k),
     r = trow(e.row);
   if (c) return c.t;
-  return r ? "A: " + r.a.t + " B: " + r.b.t : "";
+  return r ? "A: " + r.a.t + " B: " + r.b.t + " C: " + r.c.t : "";
 }
 function tName(e) {
   var c = e.k && tdef(e.k),
@@ -153,6 +166,7 @@ function hmax(k) {
   return (G && G.cardset ? G.cardset.eh : 5) + (tHas(k, "hand2") ? 2 : 0);
 }
 function holdsR(r, k) {
+  if (tHas(k, "regsp")) return false;
   if (
     holder(r) === k ||
     regs[r].cells.every(function (c) {
@@ -173,6 +187,7 @@ function tbOf(u) {
   var o = u.owner;
   if (u.def === "monster" && tU(u, "monhp")) return 1;
   if (u.def === "dragon" && tU(u, "noflyd")) return 2;
+  if (u.def === "siege" && tU(u, "sghp")) return 1;
   return 0;
 }
 function tSync() {
@@ -191,6 +206,7 @@ function mvOf(u) {
   if (!d) return 0;
   var m = d.move;
   if (m > 0 && u.def === "warship" && tU(u, "shipmv")) m++;
+  if (m > 0 && u.def === "foot" && tU(u, "footmv")) m++;
   return m;
 }
 function stormPen(u) {
@@ -283,8 +299,9 @@ function noDeckSeat(k) {
   var d = deckById(ensureCards().deck[k]);
   return !!d && d.kind === "none";
 }
-function sellPay(k) {
+function sellPay(k, e) {
   var T = ensureTr();
+  if (e && e.k === "sell25") return 25;
   if (noDeckSeat(k)) return 0;
   if (T.br && T.br[k] === G.turn) return 10;
   return 5;
@@ -300,8 +317,8 @@ function doTSell(k, i) {
   var T = ensureTr(),
     e = T.hand[k][i];
   if (!e) return "You don’t hold that Treasure.";
-  var pay = sellPay(k);
-  if (T.br[k] === G.turn) T.br[k] = 0;
+  var pay = sellPay(k, e);
+  if (T.br[k] === G.turn && e.k !== "sell25") T.br[k] = 0;
   T.hand[k].splice(i, 1);
   G.gold[k] += pay;
   T.pile[k].push({ row: e.row });

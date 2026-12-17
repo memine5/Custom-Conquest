@@ -790,10 +790,11 @@ function codexDraw(B) {
     var r = mk("div", null, "cxcard");
     var h = mk("div", null, "hpth");
     h.appendChild(mk("b", c.n));
-    h.appendChild(mk("span", "1 card, pick A or B", "hpkind"));
+    h.appendChild(mk("span", "1 card, pick A, B or C", "hpkind"));
     r.appendChild(h);
     r.appendChild(mk("p", "A (" + c.a.n + "): " + c.a.t));
     r.appendChild(mk("p", "B (" + c.b.n + "): " + c.b.t));
+    r.appendChild(mk("p", "C (" + c.c.n + "): " + c.c.t));
     body.appendChild(r);
   });
 }
