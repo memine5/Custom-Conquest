@@ -170,7 +170,7 @@ function nbRemove(k, n) {
 function nbPrune() {
   if (!G || !G.fx || !G.fx.nb) return;
   G.fx.nb.forEach(function (s, k) {
-    if (!s || !s.st) return;
+    if (!s || !s.st || k === 9) return;
     Object.keys(s.st).forEach(function (n) {
       if (!ownC(cells[n], k)) {
         delete s.st[n];

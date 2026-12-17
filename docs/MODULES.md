@@ -222,7 +222,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-hand-fit.js` | 78 | Hand height cap (Request FX): the opened hand is never taller than a third of the map | renderHandBar |
 | `998-new-deck-previews.js` | 204 | Codex previews for every card of the Beast, Chord, Eclipse, Nebula and Arcana decks (Request GB) | pfxTop |
 | `998-homeland-art.js` | 284 | Homeland scenery taken from each deck's cards (Request GE) | maGlyph |
-| `998-new-bosses.js` | 390 | Request GF: bosses for Nebula, Beast, Chord and Eclipse, and the new Trophy cards | bossNewTurn, bossCleanUp, fightRound0, fightRound, rollSet, settle, madTier, kw, hasSt, dealHit, bbMove, render, drawPhase, doPlayFx |
+| `998-new-bosses.js` | 374 | Request GF: bosses for Nebula, Beast, Chord and Eclipse, and the new Trophy cards | bossNewTurn, bossCleanUp, fightRound0, fightRound, rollSet, settle, madTier, kw, hasSt, dealHit, bbMove, drawPhase, doPlayFx |
 | `998-calm-render.js` | 25 | Calm re-renders (Request EJ): a rebuilt hand card must not restart its looping animations | renderHandBar |
 | `998-treasure-rework.js` | 165 | Treasure rework: 13 row cards per player; gaining one opens a pick of option A or B (choice bar kind "tpick"), and the card becomes that option. Also the Lightning rod option of Storm Elementals. | commit, applyIntent, dealHit, fightRound0, settle |
 | `998-unit-tips.js` | 53 | Unit popups show what the unit really has: Treasure options, Forge equipment, Trophy cards, tempering |  |

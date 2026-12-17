@@ -1,19 +1,24 @@
 /* ===== Request GF: bosses for Nebula, Beast, Chord and Eclipse, and the new Trophy cards =====
    The tables (BOSSPOOL, BOSSKWS/BOSSKW/BOSSPW, BOSSWB, BAIDESC) hold the text. This module holds the behaviour:
-   Star weaving (G.bs.stars = {space: star kind}), Pack call (guardians with u.pk = lair index), Crescendo, Dusk and dawn,
+   Star weaving (real Nebula stars in G.fx.nb[9], G.bs.sto = {space: lair index}), Pack call (guardians with u.pk = lair index), Crescendo, Dusk and dawn,
    Supernova, Savage charge, Resonance, Long night, the AI, and the Trophy cards Astral Tome, Orrery, Alpha's Mantle,
    Encore Baton and Crown of Dusk. Night = an even turn, Day = an odd turn. */
 function gfNight() {
   return !!G && G.turn % 2 === 0;
 }
 var GFSTARS = ["red", "white", "brown", "neutron", "hole"];
+/* the boss's stars are real Nebula stars owned by seat 9 (G.fx.nb[9]); G.bs.sto = {space: lair index} says which boss placed each */
 function gfStars() {
-  if (!G.bs.stars) G.bs.stars = {};
-  return G.bs.stars;
+  var s = nbSt(9);
+  s.on = 1;
+  G.bs.sto = G.bs.sto || {};
+  return s.st;
 }
 function gfPlaceStar(L, n) {
   var kind = GFSTARS[Math.floor(Math.random() * GFSTARS.length)];
   gfStars()[n] = kind;
+  G.bs.sto[n] = G.bs.lairs.indexOf(L);
+  nbTouch();
   log("✨ " + L.nm + " places a " + NBNAME[kind] + " star at " + cells[n].name + ".");
 }
 function gfPack(L) {
@@ -40,9 +45,17 @@ function gfGuardian(owner, at, extra) {
       bossLiving("star weaving").forEach(function (e) {
         var L = e[0],
           st = gfStars(),
+          li = G.bs.lairs.indexOf(L),
           free = L.cells.filter(function (n) {
             return !cells[n].sea && !st[n];
+          }),
+          /* next to a star of this lair, so the stars grow into a constellation */
+          nextTo = free.filter(function (n) {
+            return cells[n].nb.some(function (w) {
+              return st[w] && G.bs.sto[w] === li;
+            });
           });
+        if (nextTo.length) free = nextTo;
         if (free.length) gfPlaceStar(L, free[Math.floor(Math.random() * free.length)]);
       });
       bossLiving("pack call").forEach(function (e) {
@@ -76,10 +89,13 @@ function gfGuardian(owner, at, extra) {
         G.units.forEach(function (u) {
           if (u.pk === i && !u.dead) u.dead = true;
         });
-        if (G.bs.stars)
-          L.cells.forEach(function (n) {
-            delete G.bs.stars[n];
-          });
+        var st = gfStars();
+        Object.keys(G.bs.sto).forEach(function (n) {
+          if (G.bs.sto[n] !== i) return;
+          delete st[n];
+          delete G.bs.sto[n];
+          nbTouch();
+        });
       });
     } catch (e) {}
   };
@@ -290,39 +306,6 @@ function gfGuardian(owner, at, extra) {
     return r;
   };
 })();
-/* ---- the stars on the map ---- */
-(function () {
-  var SIG = "";
-  var r0 = render;
-  render = function () {
-    r0.apply(this, arguments);
-    try {
-      var old = document.getElementById("bossstars"),
-        st = G && G.bs && G.bs.stars,
-        keys = st ? Object.keys(st) : [];
-      if (!keys.length) {
-        if (old) old.remove();
-        SIG = "";
-        return;
-      }
-      var sig = JSON.stringify(st);
-      if (old && old.isConnected && sig === SIG) return;
-      if (old) old.remove();
-      SIG = sig;
-      var ref = document.getElementById("roadlayer") || (typeof tokG !== "undefined" && tokG);
-      if (!ref || !ref.parentNode) return;
-      var g = el("g", { id: "bossstars", "pointer-events": "none" });
-      ref.parentNode.insertBefore(g, ref);
-      keys.forEach(function (n) {
-        var kd = st[n],
-          x = cells[n].p[0],
-          y = cells[n].p[1] - 12;
-        el("circle", { cx: x, cy: y, r: 8.5, fill: "#0c0818", "fill-opacity": 0.8, stroke: "#8a6bff", "stroke-width": 1.6 }, g);
-        el("circle", { cx: x, cy: y, r: 5.2, fill: NBCOL[kd], stroke: kd === "hole" ? "#8a6bff" : "none", "stroke-width": 1.2 }, g);
-      });
-    } catch (e) {}
-  };
-})();
 /* ---- Trophy cards that give bonus cards: Astral Tome (Arcana), Orrery (Nebula) ---- */
 (function () {
   var dp = drawPhase;
@@ -377,6 +360,7 @@ function gfGuardian(owner, at, extra) {
 })();
 window.RealmNewBosses = {
   night: gfNight,
+  clean: function () { return bossCleanUp(); },
   stars: gfStars,
   pack: gfPack,
   mt: function (b, u, f) { return madTier(b, u, f); },

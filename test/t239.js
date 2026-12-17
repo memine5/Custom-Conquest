@@ -21,9 +21,16 @@ const L=BB.lair();let u=G().units.find(x=>x.id===L.boss);
 function as(dk){L.bi=pool.findIndex(b=>b.dk===dk);u.def=pool[L.bi].id;u.bd={n:3,d:10};u.mhp=40;u.hp=40;u.sh=0;u.at=L.mid;u.ch=0;L.chs=0;u.home=0;u.sv=0;u.cres=0;return u}
 const mk=(o,at,def='foot',hp=1)=>{const x={id:G().nid++,def,owner:o,at,hp,left:0};G().units.push(x);return x};
 // Star weaving
-as('stars');G().bs.stars={};W.newTurn();
-ok(Object.keys(G().bs.stars).length>=1&&!Object.values(G().bs.stars).includes('nebula'),'Void Weaver places one star a turn, never a Nebula star');
-for(let i=0;i<30;i++)W.newTurn();ok(Object.values(G().bs.stars).every(k=>k!=='nebula'),'never a nebula star in 30 turns');
+as('stars');const NE=w.RealmNebula;G().fx=G().fx||{};G().fx.nb=[];G().bs.sto={};W.newTurn();
+ok(NE.stars(9).length>=1&&!NE.stars(9).some(n=>NE.st(9).st[n]==='nebula'),'Void Weaver places a real Nebula star for seat 9, never the Nebula kind');
+const landN=L.cells.filter(n=>!C[n].sea).length;for(let i=0;i<8;i++)W.newTurn();
+ok(landN<3||(NE.stars(9).length>=3&&NE.groups(9).length>=1),'its stars grow into a constellation ('+NE.stars(9).length+' stars, '+NE.groups(9).length+' groups, '+landN+' land spaces)');
+for(let i=0;i<30;i++)W.newTurn();ok(NE.stars(9).every(n=>NE.st(9).st[n]!=='nebula'),'never a nebula star in 30 turns');
+{const n=NE.stars(9)[0];const st=NE.st(9).st;st[n]='red';NE.touch();ok(NE.at(9,n).red>=1&&N.kw(mk(9,n),'tough'),'a Red star gives its units Tough');
+ const n2=NE.stars(9).find(x=>x!==n);const fk=mk(2,n);ok(NE.at(9,n).red>=1,'boss star effect present on its space');
+ D().perform({a:'deck',deck:'stars'});const CCn=G().cards;CCn.hand[1]=[NE.id('Stellar Drift')];NE.st(1).on=1;G().ph=w.RealmSim().PH.indexOf('Move');
+ const r=D().perform({a:'playfx',i:0,p:{nb_st:String(n),nb_to:String(n2)}});ok(r!==''&&r!==undefined&&r!==true,'a Nebula player cannot move a boss star ('+r+')');ok(!!NE.st(9).st[n],'the boss star is still there');
+ w.RealmDebug().commit&&0;NE.prune();ok(NE.stars(9).length>=Math.min(3,landN),'pruning keeps the boss stars')}
 // Pack call
 as('beast');const n0=N.pack(L).length;W.newTurn();ok(N.pack(L).length===n0+2,'Packlord Gnarl spawns two guardians a turn');
 {const far=L.cells.find(n=>n!==u.at&&!C[n].sea);const g=N.pack(L)[0];g.at=far;const e=mk(2,u.at);const b={at:u.at,att:{},round:0,sides:[2,9],log:[]};N.fight0(b);ok(N.pack(L).every(x=>x.at===u.at),'all its guardians reinforce it when it is attacked')}
@@ -61,6 +68,8 @@ CC.hand[1]=[w.RealmChord.id('Take the Stage')];CC.pile[1]=Array(5).fill(w.RealmC
 ok(r===''||r===undefined||r===true,'Take the Stage played ('+r+')');ok(CC.hand[1].length===1,'Encore Baton: the played card is replaced by a drawn one ('+CC.hand[1].length+')')}
 }
 {const CC=G().cards;CC.th=CC.th||[[],[],[],[],[]];CC.deck[1]='stone';CC.th[1]=['arcana-meteor-shower'];G().ph=w.RealmSim().PH.indexOf('Combat');const r=D().perform({a:'playfx',i:0,src:'th',p:{}});console.log('th play result:',r);ok(!/can.t be played|not a spell|Only Arcana/.test(String(r)),'a non-Arcana seat can play a bonus spell (needs only its picks)')}
+// boss gone: its stars go
+{const sw=pool.findIndex(b=>b.dk==='stars');as('stars');const NE=w.RealmNebula;NE.st(9).st[L.cells[0]]='red';G().bs.sto[L.cells[0]]=G().bs.lairs.indexOf(L);u.dead=true;L.boss=0;N.clean();ok(!NE.st(9).st[L.cells[0]],'beating the Void Weaver removes its stars')}
 // text checks
 ['star weaving','pack call','crescendo','dusk and dawn'].forEach(k=>ok(!!K.kw[k],k+' has rules text'));
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0);
