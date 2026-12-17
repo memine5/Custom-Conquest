@@ -1,4 +1,4 @@
-/* ===== Arcana animations (request FJ): draw = Quill writes, discard = Ink blot ===== */
+/* ===== Arcana animations (request FJ): draw = Quill writes, discard = a mote flying into the mana bar ===== */
 /* the card stays hidden while the quill writes, then is revealed top to bottom as if the writing finished it */
 var ARCANAKF = [
   { opacity: 0, clipPath: "inset(0 0 100% 0)", filter: "brightness(1.4)" },
@@ -69,47 +69,101 @@ function arcanaDrawFx(L, W, H, dur) {
     );
   }
 }
-/* discard: ink blooms from one point over the card until it is black, then dries away and is gone */
+/* discard: the card glows and folds into a mote of light, which flies in a curve to the mana bar and bursts into it (without a mana bar it rises and fades) */
 function arcanaDisc(c, L, W, H, A, E) {
-  var T = 1500,
-    ox = W * rnd(0.3, 0.7),
-    oy = H * rnd(0.3, 0.6),
-    R = Math.hypot(W, H) * 0.75,
-    blot = E("dcar", "left:" + (ox - R).toFixed(0) + "px;top:" + (oy - R).toFixed(0) + "px;width:" + (2 * R).toFixed(0) + "px;height:" + (2 * R).toFixed(0) + "px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#0d1038 60%,#1a1d66 100%);z-index:9");
-  A(
-    blot,
-    [
-      { transform: "scale(0)", opacity: 1 },
-      { transform: "scale(.55)", opacity: 1, offset: 0.55, easing: "ease-out" },
-      { transform: "scale(1)", opacity: 1, offset: 0.62 },
-      { transform: "scale(1)", opacity: 1, offset: 0.78 },
-      { transform: "scale(1)", opacity: 0 },
-    ],
-    { duration: T, easing: "ease-in", fill: "both" },
-  );
+  var T = 1700,
+    cx = W * 0.5,
+    cy = H * 0.5,
+    bar = document.querySelector("#manabar .arm"),
+    tx = 0,
+    ty = -90,
+    lb = L.getBoundingClientRect(),
+    hit = false;
+  if (bar) {
+    var br = bar.getBoundingClientRect();
+    if (br.width > 0 && br.height > 0) {
+      tx = br.left + br.width * 0.5 - lb.left - cx;
+      ty = br.top + br.height * 0.5 - lb.top - cy;
+      hit = true;
+    }
+  }
+  /* the card folds into a point of light */
   A(
     c,
     [
-      { opacity: 1, filter: "none" },
-      { opacity: 1, filter: "none", offset: 0.35 },
-      { opacity: 0, filter: "brightness(.2)", offset: 0.7 },
-      { opacity: 0, filter: "brightness(.2)" },
+      { opacity: 1, filter: "none", transform: "none", borderRadius: "0" },
+      { opacity: 1, filter: "brightness(1.6) saturate(1.4)", transform: "scale(1.03)", offset: 0.12 },
+      { opacity: 1, filter: "brightness(2.4)", transform: "scale(.2)", borderRadius: "50%", offset: 0.34 },
+      { opacity: 0, filter: "brightness(3)", transform: "scale(.04)", borderRadius: "50%", offset: 0.4 },
+      { opacity: 0, transform: "scale(.04)" },
     ],
-    { duration: T, easing: "linear", fill: "both" },
+    { duration: T, easing: "ease-in", fill: "both" },
   );
+  function path(dx, dy) {
+    /* start in the middle, swing out to the side and up, then home in on the target */
+    var mx = tx * 0.45 + (tx >= 0 ? -1 : 1) * 40 + dx,
+      my = ty * 0.3 - 50 + dy;
+    return [
+      { transform: "translate(0px,0px) scale(1)", opacity: 0 },
+      { transform: "translate(0px,0px) scale(1)", opacity: 0, offset: 0.34 },
+      { transform: "translate(0px,0px) scale(1)", opacity: 1, offset: 0.4 },
+      { transform: "translate(" + mx.toFixed(0) + "px," + my.toFixed(0) + "px) scale(1.05)", opacity: 1, offset: 0.62 },
+      { transform: "translate(" + (tx * 0.9).toFixed(0) + "px," + (ty * 0.9).toFixed(0) + "px) scale(.9)", opacity: 1, offset: 0.8 },
+      { transform: "translate(" + tx.toFixed(0) + "px," + ty.toFixed(0) + "px) scale(.5)", opacity: hit ? 1 : 0, offset: 0.86 },
+      { transform: "translate(" + tx.toFixed(0) + "px," + ty.toFixed(0) + "px) scale(.2)", opacity: 0 },
+    ];
+  }
+  var mote = E("dcar", "left:" + (cx - 9).toFixed(0) + "px;top:" + (cy - 9).toFixed(0) + "px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,#ffffff 0%,#e8ebff 30%,#7f86ff 62%,rgba(61,53,200,0) 100%);box-shadow:0 0 16px 5px rgba(150,160,255,.85);z-index:12");
+  A(mote, path(0, 0), { duration: T, easing: "ease-in-out" });
   for (var i = 0; i < 6; i++) {
-    var a = rnd(0, 6.28),
-      r = rnd(4, 8),
-      d = E("dcar", "left:" + (ox + Math.cos(a) * 10).toFixed(0) + "px;top:" + (oy + Math.sin(a) * 10).toFixed(0) + "px;width:" + r.toFixed(1) + "px;height:" + r.toFixed(1) + "px;border-radius:50%;background:#1a1d66;z-index:10");
+    var d = E("dcar", "left:" + (cx - 3).toFixed(0) + "px;top:" + (cy - 3).toFixed(0) + "px;width:6px;height:6px;border-radius:50%;background:#aab0ff;box-shadow:0 0 6px #8e95f5;z-index:11"),
+      f = path(rnd(-6, 6), rnd(-6, 6));
+    f.forEach(function (k) {
+      k.opacity = k.opacity ? 0.7 : 0;
+    });
+    A(d, f, { duration: T, delay: 40 + i * 55, easing: "ease-in-out" });
+  }
+  /* arrival: a ring and sparks at the target, and the bar flashes */
+  var ax = cx + tx,
+    ay = cy + ty;
+  if (hit) {
+    var ring = E("dcar", "left:" + (ax - 12).toFixed(0) + "px;top:" + (ay - 12).toFixed(0) + "px;width:24px;height:24px;border-radius:50%;border:2px solid #aab0ff;box-shadow:0 0 10px #8e95f5;z-index:12");
     A(
-      d,
+      ring,
       [
-        { transform: "translate(0,0) scale(.4)", opacity: 0 },
-        { transform: "translate(" + (Math.cos(a) * rnd(40, 90)).toFixed(0) + "px," + (Math.sin(a) * rnd(40, 90)).toFixed(0) + "px) scale(1)", opacity: 1, offset: 0.35 },
-        { transform: "translate(" + (Math.cos(a) * rnd(60, 120)).toFixed(0) + "px," + (Math.sin(a) * rnd(60, 120) + 30).toFixed(0) + "px) scale(.8)", opacity: 0 },
+        { opacity: 0, transform: "scale(.2)" },
+        { opacity: 0, transform: "scale(.2)", offset: 0.84 },
+        { opacity: 1, transform: "scale(.6)", offset: 0.88 },
+        { opacity: 0, transform: "scale(1.8)" },
       ],
-      { duration: 800, delay: 150 + i * 60, easing: "ease-out", fill: "both" },
+      { duration: T, easing: "ease-out" },
     );
+    for (var k = 0; k < 8; k++) {
+      var a = (k / 8) * 6.283 + rnd(-0.2, 0.2),
+        sp = E("dcar", "left:" + (ax - 2).toFixed(0) + "px;top:" + (ay - 2).toFixed(0) + "px;width:4px;height:4px;border-radius:50%;background:#e8ebff;z-index:12");
+      A(
+        sp,
+        [
+          { opacity: 0, transform: "translate(0,0)" },
+          { opacity: 0, transform: "translate(0,0)", offset: 0.85 },
+          { opacity: 1, transform: "translate(0,0)", offset: 0.87 },
+          { opacity: 0, transform: "translate(" + (Math.cos(a) * rnd(14, 26)).toFixed(0) + "px," + (Math.sin(a) * rnd(10, 20)).toFixed(0) + "px)" },
+        ],
+        { duration: T, easing: "ease-out" },
+      );
+    }
+    setTimeout(function () {
+      var b = document.querySelector("#manabar .arm");
+      if (b && b.animate)
+        b.animate(
+          [
+            { boxShadow: "0 0 0 0 rgba(150,160,255,0)", filter: "none" },
+            { boxShadow: "0 0 12px 4px rgba(150,160,255,.9)", filter: "brightness(1.6)", offset: 0.3 },
+            { boxShadow: "0 0 0 0 rgba(150,160,255,0)", filter: "none" },
+          ],
+          { duration: 600, easing: "ease-out" },
+        );
+    }, T * 0.86);
   }
   return T;
 }

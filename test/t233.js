@@ -45,5 +45,18 @@ for(const cid of ['eclipse-watchfire','eclipse-harvest-moon','eclipse-solar-flar
 }
 const p1=paint('eclipse-tide-of-time',false,1),p2=paint('eclipse-tide-of-time',false,2),p3=paint('eclipse-tide-of-time',true,3);
 ok(p2.length>p1.length&&p3.length>p1.length,'the tarot ring is added from Medium up');
+// FV: Arcana discard = a mote of light that flies into the mana bar
+const AR=w.RealmArcanaFx;
+function dl(){const L=w.document.createElement('div');L.className='dfx';w.document.body.appendChild(L);const c=w.document.createElement('div');L.appendChild(c);return [L,c]}
+const calls=[];const A2=(e,kf,o)=>{calls.push({e,kf,o});return {cancel(){}}},E2=(cl,css,tx)=>{const e=w.document.createElement('i');e.className=cl;e.style.cssText=css;if(tx)e.textContent=tx;calls.L.appendChild(e);return e};
+{const [L,c]=dl();calls.L=L;const T=AR.arcanaDisc(c,L,130,150,A2,E2);ok(T===1700,'Arcana discard lasts 1700 ms (no bar)');ok(L.querySelectorAll('i').length>=7,'mote and trail are built')}
+{const mb=w.document.createElement('div');mb.id='manabar';mb.innerHTML='<span class="arm"></span>';w.document.body.appendChild(mb);
+ mb.querySelector('.arm').getBoundingClientRect=()=>({left:600,top:500,width:200,height:20,right:800,bottom:520});
+ const [L,c]=dl();L.getBoundingClientRect=()=>({left:100,top:100,width:130,height:150,right:230,bottom:250});calls.length=0;calls.L=L;
+ const T=AR.arcanaDisc(c,L,130,150,A2,E2);ok(T===1700,'discard with a bar lasts 1700 ms');
+ const fl=calls.filter(x=>Array.isArray(x.kf)&&x.kf.length>=6);
+ const last=fl.length&&fl[0].kf[fl[0].kf.length-1].transform;
+ ok(fl.length>=1&&/translate/.test(String(last)),'the mote flight ends with a move to the bar: '+last);
+}
 ok(errs.length===0,'no script errors '+errs.join('|'));
 console.log(fails?'FAILS '+fails:'ALL OK');process.exit(fails?1:0)})();
