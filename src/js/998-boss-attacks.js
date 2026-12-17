@@ -384,6 +384,12 @@
       if (u <= 0 || u >= 1) continue;
       var bulge = (m % 2 ? 1 : -1) * (30 + rnd(m) * 40),
         p = curve(u, AX + 26, Y - 10 + rnd(m + 3) * 24, TX - 4, Y + (rnd(m + 8) - 0.5) * 20, bulge);
+      for (var j = 7; j >= 1; j--) {
+        var uj = u - j * 0.035;
+        if (uj <= 0) continue;
+        var q = curve(uj, AX + 26, Y - 10 + rnd(m + 3) * 24, TX - 4, Y + (rnd(m + 8) - 0.5) * 20, bulge);
+        glow(c, q[0], q[1], 9 - j, "#b9b4ff", (1 - j / 8) * 0.7);
+      }
       glow(c, p[0], p[1], 13, "#8e86ff", 1);
       glow(c, p[0], p[1], 8, "#fff", 1);
     }
