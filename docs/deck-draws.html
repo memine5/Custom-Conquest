@@ -1224,7 +1224,7 @@ const PICKS={
  smoke:["Quick teleport strike","Shadow strike in half a second: blink in, one cut, gone. No eyes.","quick","","#7b6a9c"],
  beast:["Rampage","A violent charge, then three claw hits (each slash is three claw marks), blood and a heavy shake.","rampage","","#e8c070"],
  arcana:["Mote barrage","A barrage of glowing motes of light in curved paths, like the discard, bursting on the target.","motes","","#8e86ff"],
- sleet:["Faceless eyes","Eyes open on the targets as they are hit and tentacles lash up, as the Faceless One does.","eyes","🧜","#37e08a"],
+ sleet:["Faceless eyes","As the boss pulses, eyes open on the targets and tentacles lash up, as the Faceless One does.","eyes","🧜","#37e08a"],
  eclipse:null
 };
 const PICKOLD={forge:2,chord:2},PICKREP={momentum:0,stone:1,greed:2};
@@ -1315,7 +1315,7 @@ Object.assign(PICKKIND,{
     fly(sl,[{opacity:0,clipPath:"inset(0 0 100% 0)"},{opacity:1,clipPath:"inset(0 0 0 0)",offset:.3},{opacity:0,clipPath:"inset(0 0 0 0)"}],480,i*330+c*40)}
    setTimeout(()=>{burst(s,cx,cy,6,()=>dot(s,cx,cy,R(1.5,3),"#8e1b13",9),40,500);t.forEach(e=>fly(e,[{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-50%) translate(7px,-3px)",offset:.3},{transform:"translate(-50%,-50%) translate(-5px,2px)",offset:.6},{transform:"translate(-50%,-50%)"}],280))},i*330+120)}
   await wait(1050,st);const fl=add(s,"div","fx","left:0;top:0;right:0;bottom:0;background:#fff;z-index:12");fly(fl,[{opacity:0},{opacity:.35,offset:.2},{opacity:0}],300);bHit(s,st,"#c0392b",1);bShake(t);await wait(1700,st)},
- async eyes(s,st,o){const{b,t}=bStage(s,o.d);await wait(500,st);rise(b,6,700);await wait(900,st);bHit(s,st,"#37e08a");bShake(t);await wait(1800,st)}
+ async eyes(s,st,o){const{b,t}=bStage(s,o.d);await wait(500,st);rise(b,6,700);await wait(310,st);bHit(s,st,"#37e08a");bShake(t);await wait(2300,st)}
 });
 const ATK=Object.assign({},ATKKIND,PICKKIND);
 DECKS.forEach(d=>{const l=BOSSATK[d.id];d.attacks=l?l.map((a,i)=>[(i<(d.id==="eclipse"?2:(PICKS[d.id]||PICKOLD[d.id]!==undefined?1:0))?"★ ":"")+a[0],`<b>${BOSSNAME[d.id]}.</b> ${a[1]}`,(s,st)=>{CURCOL=a[4];CURD=d.id;CURK=a[2];return ATK[a[2]](s,st,{d:d.id,em:a[3],col:a[4]})}]):[]});
