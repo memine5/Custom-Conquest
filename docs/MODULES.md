@@ -52,8 +52,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `530-blood-pentagrams.js` | 141 | Blood pentagrams: a blood-red summoning circle with a pentagram is drawn under every Blood effect (map + codex previews) | mapFx |
 | `540-forge-deck.js` | 2118 | Forge deck (smithing, equipment, treasure and dungeons) | loadLib, purge, drawFor, nextPhase, maxHp, kw, mvOf, cardMod, incomeBase, isUK, fxOpts, doPlayFx, fxOpts2, hidU, renderFx |
 | `550-illusion-deck.js` | 3628 | Illusion deck (stage magic: phantoms, disguises and mind games) | loadLib, secretCard, annCard, isUK, dealHit0, dealHit, fightRound0, fightRound, applyHits, sacUnits, kw, mvOf, rollSet, revertTransforms, foSweep, def, drawTokens, perform, snapshot, doBuy, fxOpts2, specOf, fxOpts, doPlayFx, applyIntent0, render, showDeckCards, renderLobby, showScreen |
-| `560-map-art.js` | 533 | map art: terrain detail, coast rings, waves, paper texture, compass, frame | renderLobby, render |
-| `570-capital-art-v2.js` | 3153 | capital city art v2 (shared with the evolution preview page) | drawTokens, render, commit |
+| `560-map-art.js` | 537 | map art: terrain detail, coast rings, waves, paper texture, compass, frame | renderLobby, render |
+| `570-capital-art-v2.js` | 3178 | capital city art v2 (shared with the evolution preview page) | drawTokens, render, commit |
 | `580-pings.js` | 105 | pings: double-click the map to drop a marker everyone sees |  |
 | `590-hand-bar-lock.js` | 213 | hand bar: lock to the tallest card in your deck | renderHandBar, drawCardAnim, hbSmooth |
 | `600-dungeon-cooldown.js` | 109 | dungeon cooldown + guardian counts | snapshot, render |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 714 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 728 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -205,7 +205,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-eclipse-sound.js` | 192 | Eclipse sounds (request FH): warm brass and bells for Day, low cold pads for Night, a slow swell for the sky turning. one(t, n, B): t |  |
 | `998-arcana-deck.js` | 815 | Arcana deck (Request FI): mana and a spellbook. | loadLib, drawFor, drawPhase, buildPile, commit, conquest, settle, tHas, tU, fxOptsBase, fxNoTgt, fxWhyNot, priceFor, usePrice, placeCheck, applyIntent, counterNeeded, doCounter, renderHandBar |
 | `998-arcana-anims.js` | 170 | Arcana animations (request FJ): draw |  |
-| `998-arcana-fx.js` | 288 | Arcana card effects on the map (request FJ): indigo arcane pictures | fxPlays |
+| `998-arcana-fx.js` | 367 | Arcana card effects on the map (request FJ): indigo arcane pictures | fxPlays |
 | `998-arcana-sound.js` | 173 | Arcana sounds (request FJ): airy chimes, whooshes, a quill scratch and wet ink. one(t, n, B): t |  |
 | `998-nebula-deck.js` | 659 | Nebula deck (Request FK): stars and constellations. This replaces the old Stars cards (the old effect code in 510-stars-deck.js stays, Arcana spells and the boss Starfall still use it). The deck id is still "stars". A star is a marker on a space its owner controls, one star per space: G.fx.nb[seat] | commit, kw, rollSet, income, mvOf, retreatOptions, reinfOptions, stormSurge, TRAPT_NAME, trapIcon, fxOpts2, fxWhyNot, render |
 | `998-nebula-fx.js` | 272 | Nebula card effects on the map (request FM): the Stars look (pink and violet twinkles, light lines, rings) |  |
@@ -220,7 +220,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-boss-ai.js` | 877 | Request EU: boss behaviours | bossMoveOne, nextPhase, trigTraps, bossCleanUp, bbSend, bossTipDef, fightRound, bossGlide, bossNewTurn, dealHit, madTier |
 | `998-reward-hold.js` | 208 | Dungeon and boss rewards show up with their popup (Requests DO, EJ) | render, dfxShow, snapshot |
 | `998-hand-fit.js` | 78 | Hand height cap (Request FX): the opened hand is never taller than a third of the map | renderHandBar |
-| `998-new-deck-previews.js` | 199 | Codex previews for every card of the Beast, Chord, Eclipse, Nebula and Arcana decks (Request GB) | pfxTop |
+| `998-new-deck-previews.js` | 204 | Codex previews for every card of the Beast, Chord, Eclipse, Nebula and Arcana decks (Request GB) | pfxTop |
+| `998-homeland-art.js` | 284 | Homeland scenery taken from each deck's cards (Request GE) | maGlyph |
 | `998-calm-render.js` | 25 | Calm re-renders (Request EJ): a rebuilt hand card must not restart its looping animations | renderHandBar |
 | `998-treasure-rework.js` | 165 | Treasure rework: 13 row cards per player; gaining one opens a pick of option A or B (choice bar kind "tpick"), and the card becomes that option. Also the Lightning rod option of Storm Elementals. | commit, applyIntent, dealHit, fightRound0, settle |
 | `998-unit-tips.js` | 53 | Unit popups show what the unit really has: Treasure options, Forge equipment, Trophy cards, tempering |  |

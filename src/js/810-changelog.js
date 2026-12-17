@@ -16,7 +16,15 @@ var CHANGELOG = [
     v: 11,
     cur: true,
     title: "Everything since the last merge",
-    areas: [],
+    areas: [
+      [
+        "map",
+        [
+          "Homelands are decorated from what each deck's cards do. Plague has graves with a reaching hand and a glowing well, Nature has brambles, root arches and sinkholes, Blood has pools, ritual circles and a gate, Greed has market stalls, coin stacks and chests, Momentum has pennants and speed streaks, Nebula has small constellations, Stone has wall pieces, watchtowers and razorwire trenches, Forge has anvils and mine carts, and Illusion has mirrors, masks and ghost trees. Castles and houses follow the same themes. Fate, Salt, Spark and Smoke keep their looks.",
+          "Beast, Chord, Eclipse and Arcana homelands have their own decorations, castles and houses: paw prints, nests and pelts, music notes and lutes, sun-and-moon stones and watchfires, and rune circles, floating books and gate arches.",
+        ],
+      ],
+    ],
   },
   {
     v: 10,
