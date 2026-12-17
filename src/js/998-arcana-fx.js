@@ -45,6 +45,79 @@ function arFlame(g, x, y, s, an, dl) {
   var f = mfx(g, "path", { d: "M" + x + " " + (y + 8 * s) + " q" + -10 * s + " " + -10 * s + " " + -4 * s + " " + -22 * s + " q" + 2 * s + " " + 8 * s + " " + 8 * s + " " + 4 * s + " q" + 4 * s + " " + -6 * s + " " + -1 * s + " " + -14 * s + " q" + 14 * s + " " + 8 * s + " " + 10 * s + " " + 26 * s + " q" + -4 * s + " " + 8 * s + " " + -13 * s + " " + 6 * s + "z", fill: ARP[2], stroke: ARP[0], "stroke-width": 1, opacity: 0 });
   an(f, ARLIFE, { duration: 1700, delay: dl || 0, easing: "ease-out" });
 }
+/* Gate, Magic Missile, Disintegrate and Meteor Shower play the pictures the same cards had in Stars (510), recoloured to the Arcana
+   indigo: they draw into a child group, and every colour in it (also the parts made later by setTimeout) is turned to the indigo hue. */
+var ARHUE = 236;
+function arRecol(c) {
+  if (!c || typeof c !== "string" || c === "none" || /^(url|currentColor|transparent)/.test(c)) return c;
+  var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c),
+    r,
+    g,
+    b,
+    a = null;
+  if (m) {
+    var hx = m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1];
+    r = parseInt(hx.slice(0, 2), 16);
+    g = parseInt(hx.slice(2, 4), 16);
+    b = parseInt(hx.slice(4, 6), 16);
+  } else {
+    m = /^rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+))?\s*\)$/i.exec(c);
+    if (!m) return c;
+    r = +m[1];
+    g = +m[2];
+    b = +m[3];
+    if (m[4] !== undefined) a = m[4];
+  }
+  var mx = Math.max(r, g, b) / 255,
+    mn = Math.min(r, g, b) / 255,
+    l = (mx + mn) / 2,
+    d = mx - mn,
+    s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  if (s < 0.15 || l > 0.97 || l < 0.04) return c;
+  s = Math.max(s * 0.9, 0.5);
+  var k = function (n) {
+      var q = (n + ARHUE / 30) % 12,
+        t = s * Math.min(l, 1 - l);
+      return Math.round(255 * (l - t * Math.max(-1, Math.min(q - 3, 9 - q, 1))));
+    },
+    o = [k(0), k(8), k(4)];
+  return a === null ? "rgb(" + o.join(",") + ")" : "rgba(" + o.join(",") + "," + a + ")";
+}
+var ARCOLP = ["fill", "stroke", "stop-color", "flood-color"];
+function arRecolEl(e) {
+  if (!e || e.nodeType !== 1) return;
+  ARCOLP.forEach(function (p) {
+    var v = e.getAttribute(p);
+    if (v) e.setAttribute(p, arRecol(v));
+    if (e.style && e.style[p]) e.style[p] = arRecol(e.style[p]);
+  });
+  for (var c = e.firstElementChild; c; c = c.nextElementSibling) arRecolEl(c);
+}
+function arStarG(g) {
+  var h = mfx(g, "g", {});
+  arRecolEl(h);
+  try {
+    var ob = new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        for (var i = 0; i < m.addedNodes.length; i++) arRecolEl(m.addedNodes[i]);
+      });
+    });
+    ob.observe(h, { childList: true, subtree: true });
+    setTimeout(function () {
+      ob.disconnect();
+    }, 4800);
+  } catch (e) {}
+  return h;
+}
+/* the middle of a group of tokens on a picked space (not in the Codex preview, whose spaces are not map spaces) */
+function arGc(fx, n) {
+  return (!fx.pv && n !== undefined && n !== "" && cells[+n] && grpCenter(+n, fx.k)) || null;
+}
+/* the position of a space: the picked one, else the given fallback space */
+function arCell(n, fb) {
+  var k = n !== undefined && n !== "" && cells[+n] ? +n : fb;
+  return cells[k] ? cells[k].p : null;
+}
 var FXARCANA = {
   /* a book opens and writes itself in indigo ink */
   "arcana-arcane-pact": function (g, x, y, an, fx, si) {
@@ -91,16 +164,17 @@ var FXARCANA = {
     for (var i = -2; i <= 2; i++) arFlame(g, x + i * 9, y, 0.6 + (2 - Math.abs(i)) * 0.08, an, Math.abs(i) * 90);
     arLayers(g, x, y, an, t, 300, si);
   },
-  /* two portals joined by an arc */
+  /* the Stars portal on each of the two spaces, joined by a glowing arc */
   "arcana-arcane-gate": function (g, x, y, an, fx, si) {
-    var t = arT();
-    [-1, 1].forEach(function (d, i) {
-      var p = mfx(g, "ellipse", { cx: x + d * 22, cy: y, rx: 6, ry: 13, fill: "rgba(58,63,184,.4)", stroke: ARP[1], "stroke-width": 2, opacity: 0 });
-      an(p, ARLIFE, { duration: 1800, delay: i * 150, easing: "ease-out" });
-    });
-    var a = mfx(g, "path", { d: "M" + (x - 22) + " " + (y - 13) + " q22 -22 44 0", fill: "none", stroke: ARP[0], "stroke-width": 1.6, "stroke-dasharray": "4 3", opacity: 0 });
-    an(a, [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 1800, delay: 300 });
-    arLayers(g, x, y, an, t, 500, si);
+    var h = arStarG(g),
+      q = fx.q || {},
+      at = fx.at || [];
+    portalFx(h, x, y + 6, si * 250, 1.1, 2800);
+    if (!si) {
+      var a = arCell(q.s_w1, at[0]),
+        b = arCell(q.s_w2, at[1]);
+      if (a && b) moonPath(h, a, b, 300, SVIO);
+    }
   },
   /* a quick step in a puff of mist */
   "arcana-misty-step": function (g, x, y, an, fx, si) {
@@ -130,16 +204,16 @@ var FXARCANA = {
     }
     arLayers(g, x, y, an, t, 400, si);
   },
-  /* three bolts streak in */
+  /* the Stars lance: a circle at the Wizards and a spear of light to the target */
   "arcana-magic-missile": function (g, x, y, an, fx, si) {
-    var t = arT();
-    for (var i = 0; i < 3; i++) {
-      var m = mfx(g, "path", { d: "M" + (x - 36) + " " + (y - 30 + i * 14) + " L" + x + " " + y, stroke: ARP[1], "stroke-width": 2.6, "stroke-linecap": "round", fill: "none", opacity: 0 });
-      an(m, [{ opacity: 0, transform: "translate(-20px,-14px)" }, { opacity: 1, transform: "translate(0,0)", offset: 0.35 }, { opacity: 0, transform: "translate(8px,6px)" }], { duration: 900, delay: i * 160, easing: "ease-in" });
-      var h = mfx(g, "circle", { cx: x, cy: y, r: 5, fill: ARP[0], opacity: 0 });
-      an(h, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1.4)", offset: 0.3 }, { opacity: 0, transform: "scale(2)" }], { duration: 500, delay: 320 + i * 160 });
-    }
-    arLayers(g, x, y, an, t, 700, si);
+    if (si) return;
+    var h = arStarG(g),
+      q = fx.q || {},
+      at = fx.at || [],
+      a = arCell(q.s_wz, at[0]) || [x - 40, y],
+      b = arCell(q.s_lt, at[1]) || [x, y],
+      gc = arGc(fx, q.s_wz) || a;
+    lanceFx(h, [gc[0], gc[1] - 4], b, 0, [0.9, 1.1, 1.3][arT() - 1] || 1);
   },
   /* motes stream inward */
   "arcana-siphon-mana": function (g, x, y, an, fx, si) {
@@ -215,27 +289,29 @@ var FXARCANA = {
     an(xx, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1)", offset: 0.3 }, { opacity: 0 }], { duration: 1200, delay: 250 });
     arLayers(g, x, y, an, t, 400, si);
   },
-  /* a beam turns the target to dust */
+  /* the Stars shooting star falls on the space (the big one at 4 hits) */
   "arcana-disintegrate": function (g, x, y, an, fx, si) {
-    var t = arT();
-    var b = mfx(g, "line", { x1: x - 40, y1: y - 26, x2: x, y2: y, stroke: ARP[1], "stroke-width": 3.6, "stroke-linecap": "round", opacity: 0 });
-    an(b, [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: 1100 });
-    for (var i = 0; i < 12; i++) {
-      var d = mfx(g, "circle", { cx: x + rnd(-8, 8), cy: y + rnd(-8, 8), r: rnd(1.2, 2.4), fill: pk(ARP), opacity: 0 });
-      an(d, [{ opacity: 0, transform: "translate(0,0)" }, { opacity: 1, offset: 0.2 }, { opacity: 0, transform: "translate(" + rnd(-22, 30).toFixed(0) + "px," + rnd(-30, 8).toFixed(0) + "px)" }], { duration: 1100, delay: 350 + i * 40, easing: "ease-out" });
-    }
-    arLayers(g, x, y, an, t, 500, si);
+    var h = arStarG(g),
+      t = arT(),
+      q = fx.q || {},
+      gc = arGc(fx, q.s_hit) || [x, y];
+    if (t >= 3) shootMax(h, gc[0], gc[1], 0, 1.15);
+    else shootFx(h, gc[0], gc[1], 0, t === 2 ? 1.2 : 1);
   },
-  /* streaks fall from the sky */
+  /* the Stars meteor on the hit space, and streaks on each neighbouring space that is hit too */
   "arcana-meteor-shower": function (g, x, y, an, fx, si) {
-    var t = arT();
-    for (var i = 0; i < 4; i++) {
-      var s = mfx(g, "path", { d: "M" + (x - 30 + i * 14) + " " + (y - 50) + " L" + (x - 16 + i * 14) + " " + (y - 10), stroke: ARP[0], "stroke-width": 3, "stroke-linecap": "round", fill: "none", opacity: 0 });
-      an(s, [{ opacity: 0, transform: "translate(-10px,-30px)" }, { opacity: 1, transform: "translate(0,0)", offset: 0.5 }, { opacity: 0, transform: "translate(6px,20px)" }], { duration: 800, delay: i * 150, easing: "ease-in" });
-      var h = mfx(g, "circle", { cx: x - 16 + i * 14, cy: y - 10, r: 6, fill: ARP[1], opacity: 0 });
-      an(h, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 0.9, transform: "scale(1.4)", offset: 0.3 }, { opacity: 0, transform: "scale(2)" }], { duration: 500, delay: 420 + i * 150 });
-    }
-    arLayers(g, x, y, an, t, 800, si);
+    if (si) return;
+    var h = arStarG(g),
+      mx = arT() >= 3,
+      q = fx.q || {},
+      p = arCell(q.s_hit, (fx.at || [])[0]) || [x, y];
+    magicCircle(h, p[0], p[1] + 4, mx ? 30 : 22, 0, mx ? 2400 : 1800, mx ? "#ffb86b" : SPK, 1);
+    if (mx) meteorMax(h, p[0], p[1]);
+    else starStreak(h, p[0], p[1], 0, 1.25);
+    ((fx.x && fx.x.spl) || []).forEach(function (n, i) {
+      var s = arCell(n);
+      if (s) starStreak(h, s[0], s[1], (mx ? 900 : 350) + i * 140, mx ? 0.85 : 0.6);
+    });
   },
   /* a ward glyph that shatters outward */
   "arcana-counterspell": function (g, x, y, an, fx, si) {
@@ -265,7 +341,9 @@ var FXARCANA = {
   "arcana-truesight": function (g, x, y, an, fx, si) {
     var t = arT();
     var e = mfx(g, "path", { d: "M" + (x - 16) + " " + y + " q16 -14 32 0 q-16 14 -32 0z", fill: ARP[0], stroke: ARP[2], "stroke-width": 1.6, opacity: 0 });
-    e.style.transformOrigin = x + "px " + y + "px";
+    /* open and close in place: a px origin on the offset map viewBox made the squash run in from the top-left */
+    e.style.transformBox = "fill-box";
+    e.style.transformOrigin = "50% 50%";
     an(e, [{ opacity: 0, transform: "scaleY(.1)" }, { opacity: 1, transform: "scaleY(1)", offset: 0.3 }, { opacity: 1, offset: 0.75 }, { opacity: 0, transform: "scaleY(.1)" }], { duration: 1700, easing: "ease-out" });
     var p = mfx(g, "circle", { cx: x, cy: y, r: 4.4, fill: ARP[2], opacity: 0 });
     an(p, [{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 1700 });

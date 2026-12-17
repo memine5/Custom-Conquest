@@ -88,11 +88,11 @@
     "arcana-silence": ["bbr", { B: [WIZ], C: [FOE] }, "C", {}, "A player cannot play Event cards or use Treasure cards this turn."],
     "arcana-time-stop": ["bbr", { B: [WIZ] }, "B", {}, "You take your Move phase before everyone else."],
     "arcana-wall-of-fire": ["bbr", { A: [FOOT] }, "AB", {}, "A wall of fire attacks the units that enter either space."],
-    "arcana-arcane-gate": ["bbr", { A: [FOOT] }, "AC", {}, "Your units can move between two spaces as if they touched."],
+    "arcana-arcane-gate": ["bbr", { A: [FOOT] }, "AC", { q: { s_w1: "A", s_w2: "C" } }, "Your units can move between two spaces as if they touched."],
     "arcana-misty-step": ["bbr", { A: [FOOT] }, "B", {}, "Teleport a group of yours up to 2 spaces away."],
     "arcana-blessing": ["bbr", { B: [FOOT] }, "B", {}, "Your units in a space get +1 to their attack rolls this turn."],
     "arcana-ray-of-sickness": ["bbr", { B: [FOE] }, "B", {}, "Enemy units in a space get -1 to their attack rolls this turn."],
-    "arcana-magic-missile": ["bbr", { B: [WIZ], C: [FOE] }, "C", {}, "Your Wizards each roll an attack against a neighbouring enemy space."],
+    "arcana-magic-missile": ["bbr", { B: [WIZ], C: [FOE] }, "BC", { q: { s_wz: "B", s_lt: "C" } }, "Your Wizards each roll an attack against a neighbouring enemy space."],
     "arcana-siphon-mana": ["bbr", { B: [WIZ] }, "B", {}, "Gain mana for each space you captured this turn."],
     "arcana-soul-harvest": ["bbr", { B: [WIZ] }, "B", {}, "Gain mana for the enemy units you killed this turn."],
     "arcana-shield": ["bbr", { B: [FOOT] }, "B", {}, "A Shield blocks damaging effects over a space and its neighbours."],
@@ -101,7 +101,7 @@
     "arcana-conjure-treasure": ["bbr", { B: [WIZ] }, "B", {}, "Draw a Treasure card."],
     "arcana-dispel": ["bbr", { B: [FOOT] }, "B", {}, "Remove every ongoing effect from a space."],
     "arcana-disintegrate": ["bbr", { B: [FOE] }, "B", {}, "Deal 1d4 hits of 2 damage to an enemy space."],
-    "arcana-meteor-shower": ["bbr", { A: [FOE], B: [FOE], C: [FOE] }, "B", {}, "Meteors hit an enemy space and half as many hit the spaces next to it."],
+    "arcana-meteor-shower": ["bbr", { A: [FOE], B: [FOE], C: [FOE] }, "B", { q: { s_hit: "B" }, spl: "AC" }, "Meteors hit an enemy space and half as many hit the spaces next to it."],
     "arcana-counterspell": ["bbr", { B: [WIZ], C: [FOE] }, "B", {}, "Cancel an Event card or spell as it is played."],
     "arcana-gravity-well": ["bbr", { A: [FOE], B: [FOOT], C: [FOE] }, "B", {}, "Every unit on the spaces next to it is pulled in."],
     "arcana-truesight": ["bbr", { B: [WIZ], C: [FOE] }, "B", {}, "Reveal every hidden enemy and Trap card within 2 spaces."],
@@ -113,12 +113,17 @@
       at = ids(spec[2]),
       x = {},
       k;
+    var fq = {};
     for (k in spec[3] || {}) {
       var v = spec[3][k];
+      if (k === "q") {
+        for (var qk in v) fq[qk] = LET[v[qk]];
+        continue;
+      }
       x[k] = typeof v === "string" && /^[ABC]+$/.test(v) && k !== "kind" ? (k === "from" ? ids(v)[0] : ids(v)) : v;
     }
     if (night) x.n = 1;
-    var fx = { cid: cid, at: at, x: x, k: 1 },
+    var fx = { cid: cid, at: at, x: x, q: fq, k: 1, pv: 1 },
       cells0 = cells,
       fog0 = G && G.fogOn,
       T0 = FXT,
