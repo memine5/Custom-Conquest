@@ -10,11 +10,11 @@ const seat=1,C=()=>G().cards;
 const M=()=>w.RealmMore();
 C().opened=false;C().started=true;G().cardset={eh:5,th:3,ed:1,td:1,so:3,bf:true};
 C().started=true;M().drawPhase();
-ok(A.st(seat).bank===3,'the starting hand banks one draw per starting card ('+A.st(seat).bank+')');
+ok(A.st(seat).bank===4,'the starting hand (the Pact counts as one) and the first draw are banked ('+A.st(seat).bank+')');
 ok(A.mana(seat)===0,'no mana before the Pact');
 C().hand[seat]=[A.pact];G().ph=PH.indexOf('Draw');
 ok(P({a:'playfx',i:0,p:{}})==='','play the Pact');
-ok(A.mana(seat)===30,'the Pact releases 10 x starting draw ('+A.mana(seat)+')');
+ok(A.mana(seat)===40,'the Pact releases 10 mana per banked card ('+A.mana(seat)+')');
 // castable spells first
 G().ph=PH.indexOf('Income');w.RealmDebug().api.render();
 A.open();const tiles=[...w.document.querySelectorAll('#spellbook .artile')];

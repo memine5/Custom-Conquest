@@ -194,13 +194,19 @@ function arIsSpell(id) {
   return !!ARSP[id];
 }
 /* every card a player would draw is 10 mana instead (the opening hand gives nothing) */
-var AROPEN = false;
+var AROPEN = false,
+  AROCNT = {};
 (function () {
   var d0 = drawFor;
   drawFor = function (k, n) {
     var C = ensureCards();
     if (C.deck[k] !== "arcana") return d0.apply(this, arguments);
-    if (AROPEN || !(n > 0)) return 0;
+    if (AROPEN && n > 0) {
+      /* the starting cards and that turn's draw are counted, and turned into the Pact's mana when the opening Draw phase ends */
+      AROCNT[k] = (AROCNT[k] || 0) + n;
+      return 0;
+    }
+    if (!(n > 0)) return 0;
     if (arOn(k)) {
       var g = arGain(k, 10 * n);
       log("🔮 " + F[k].name + " gains " + g + " mana (" + arSt(k).mana + "/" + arMax(k) + ").");
@@ -211,14 +217,16 @@ var AROPEN = false;
   drawPhase = function () {
     var opening = !ensureCards().opened;
     AROPEN = opening;
+    if (opening) AROCNT = {};
     try {
       return dp.apply(this, arguments);
     } finally {
       AROPEN = false;
-      /* the starting hand is worth 10 mana a card, held until the Pact is played */
+      /* the starting hand (the Pact counts as one of its cards) and the first draw are worth 10 mana a card, held until the Pact is played */
       if (opening && G && !G.noCards)
         seatKs().forEach(function (k) {
-          if (ensureCards().deck[k] === "arcana" && !isOff(k)) arSt(k).bank = (G.cardset || { so: 2 }).so;
+          if (ensureCards().deck[k] === "arcana" && !isOff(k))
+            arSt(k).bank = (AROCNT[k] || 0) + (ensureCards().hand[k].indexOf(ARPACT) >= 0 ? 1 : 0);
         });
     }
   };

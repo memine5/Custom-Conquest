@@ -16,7 +16,7 @@ ok(S('momentum-bullet-time')==='secret','Bullet Time: Secret');
 ok(S('fate-counterspell')==='secret,reaction'&&S('stars-counterspell')==='secret,reaction','both Counterspells: Secret + Reaction');
 ok(S('nature-sinkhole')==='secret,trap','a trap: Secret + Trap ('+S('nature-sinkhole')+')');
 ok(S('forge-masterwork-plate')==='attach'&&S('forge-berserker-greaves')==='attach'&&S('forge-war-standard')==='attach'&&S('forge-champion-s-crown')==='attach','attach cards: Attach');
-ok(S('stars-stargazing')===''&&S('forge-tempering')==='burn,lasting'&&S('fate-future-sight')==='burn,lasting','Tempering and Dowsing: Lasting + Destroyed; Stargazing has no stamps');
+ok(S('stars-stargazing')===''&&S('forge-tempering')===''&&S('fate-future-sight')==='burn,lasting','Tempering has no badges, Dowsing Lasting + Destroyed; Stargazing has no stamps');
 ok(S('blood-offering')==='','an ordinary card has no seal');
 // created cards: the bonus slot adds Bonus + Destroyed to whatever sits there
 ok(S('nature-sinkhole','th')==='secret,trap,bonus,burn','a trap in the bonus slot also gets Bonus + Destroyed ('+S('nature-sinkhole','th')+')');

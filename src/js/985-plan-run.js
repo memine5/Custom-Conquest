@@ -132,25 +132,22 @@ function planRunToggle() {
     b.addEventListener("click", function () {
       perform({ a: "planrun", on: !!(G.planOff || {})[planSeat()] });
     });
-    /* under the Overview and Codex buttons: they go in a row inside one column, the toggle below the row */
+    /* in the top row, right after the Codex button (and before the Next phase button) */
     var ov = document.getElementById("ovbtn"),
       cx = document.getElementById("cxbtn"),
       col = document.getElementById("ovcol");
     if (!col && cx && cx.parentNode) {
       col = document.createElement("div");
       col.id = "ovcol";
-      var row = document.createElement("div");
-      row.className = "ovrow";
       cx.parentNode.insertBefore(col, ov || cx);
-      col.appendChild(row);
-      if (ov) row.appendChild(ov);
-      row.appendChild(cx);
+      if (ov) col.appendChild(ov);
+      col.appendChild(cx);
     }
     if (col) col.appendChild(b);
     else document.body.appendChild(b);
   }
   var on = !(G.planOff || {})[v];
-  b.textContent = on ? "▶ Run my plans when Go starts: on" : "▶ Run my plans when Go starts: off";
+  b.textContent = on ? "▶ Run plans at Go: on" : "▶ Run plans at Go: off";
   b.title = "When on, your planned moves run by themselves when Go starts, one space at a time. A group stops where it meets enemy units, and a battle is fought there.";
   b.classList.toggle("on", on);
   b.hidden = false;
