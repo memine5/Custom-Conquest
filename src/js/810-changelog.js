@@ -25,6 +25,12 @@ var CHANGELOG = [
         ],
       ],
       [
+        "cards",
+        [
+          "Trophy cards arrive in your hand and leave it (when another player takes them or you swap) with the draw and discard animation of their deck.",
+        ],
+      ],
+      [
         "rules",
         [
           "Comet Seer is now The Astral Magus, the Arcana boss. Its Trophy card, Astral Tome, gives you a free Meteor Shower or Disintegrate bonus card every turn (up to 2).",

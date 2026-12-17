@@ -121,7 +121,7 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer
     <h1>Deck Draw Animations</h1>
     <p>Ideas for how a card from each deck could arrive in your hand (ten or more per deck). Pick a deck; each preview loops, and Replay restarts it.</p>
   </header>
-  <div class="mode" id="mode" role="group" aria-label="Animation type"><button type="button" data-m="draw" aria-pressed="true">Draw</button><button type="button" data-m="discard" aria-pressed="false">Discard</button></div>
+  <div class="mode" id="mode" role="group" aria-label="Animation type"><button type="button" data-m="draw" aria-pressed="true">Draw</button><button type="button" data-m="discard" aria-pressed="false">Discard</button><button type="button" data-m="attack" aria-pressed="false">Boss attack</button></div>
   <div class="tabs" role="tablist" id="tabs"></div>
   <div class="grid" id="grid" role="tabpanel"></div>
 </div>
@@ -1068,26 +1068,81 @@ DECKS.push({id:"deep",name:"The Deep (idea)",card:["R'lyeh Rises","Move phase ·
 ["Glyph unwritten","Glowing glyphs sweep over the card line by line, rubbing it out; the card goes blank and fades into the stone.",async(s,st)=>{const c=await hc(s,st);const bar=add(s,"div","fx",`left:${CL}px;top:${CT}px;width:${CW}px;height:3px;background:${DPG};box-shadow:0 0 12px ${DPG};z-index:12`);fly(bar,[{transform:"translateY(0)"},{transform:`translateY(${CH}px)`}],1500,0,"linear");fly(c,[{clipPath:"inset(0 0 0 0)"},{clipPath:"inset(100% 0 0 0)"}],1500,0,"linear");dpglyph(s,CX,CY,16,100,13,14);await wait(2600,st)}]
 ]});
 
+/* ===== Boss attack ideas (Request GH): three ideas per boss; the boss on the left, a target group on the right ===== */
+const BOSSEMO={stone:"🗿",sleet:"🦜",smoke:"🥷",spark:"🔥",nature:"🌿",stars:"🌌",forge:"⚙️",illusion:"🪞",fate:"📜",momentum:"🐎",blood:"🧛",greed:"💰",plague:"☠️",beast:"🐺",chord:"🎼",eclipse:"🌘",arcana:"🔮"};
+const BOSSNAME={stone:"Mountain Warden",sleet:"The Drowned Choir",smoke:"Veiled Stalker",spark:"Cinder Tyrant",nature:"Briar Mother",stars:"The Void Weaver",forge:"Rust Colossus",illusion:"Mirror Wraith",fate:"The Unwritten",momentum:"Gale Charger",blood:"The Crimson Sovereign",greed:"Gilded Hoarder",plague:"Crypt Sovereign",beast:"Packlord Gnarl",chord:"The Dread Conductor",eclipse:"The Pale Eclipse",arcana:"The Astral Magus"};
+const BX=52,TXX=214,BY=168;
+function bStage(s,d){const b=em(s,BOSSEMO[d],BX,BY,64,7);const t=[];for(let i=0;i<3;i++)t.push(em(s,"🛡️",TXX+(i%2)*12-6,BY-26+i*26,28,5));add(s,"div","fx",`left:0;right:0;top:${BY+44}px;height:2px;background:rgba(255,255,255,.12)`);return{b,t}}
+function bHit(s,st,col,big){fly(add(s,"div","fx",`left:${TXX-60}px;top:${BY-60}px;width:120px;height:120px;border-radius:50%;background:radial-gradient(${col},transparent 70%);z-index:8`),[{opacity:0,transform:"scale(.3)"},{opacity:.95,transform:"scale(1)",offset:.3},{opacity:0,transform:"scale(1.4)"}],520);
+  burst(s,TXX,BY,big?20:12,()=>dot(s,0,0,R(2,4.5),col,9),big?80:55,520);}
+function bShake(t){t.forEach(e=>fly(e,[{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-50%) translate(6px,-2px)",offset:.2},{transform:"translate(-50%,-50%) translate(-5px,2px)",offset:.45},{transform:"translate(-50%,-50%)"}],420))}
+const ATKKIND={
+ async lunge(s,st,o){const{b,t}=bStage(s,o.d);await wait(500,st);fly(b,[{transform:"translate(-50%,-50%)"},{transform:`translate(calc(-50% + ${TXX-BX-48}px),-50%) scale(1.15)`,offset:.55},{transform:"translate(-50%,-50%)"}],900,0,"cubic-bezier(.3,0,.6,1)");await wait(500,st);
+  for(let i=0;i<3;i++){const sl=add(s,"div","fx",`left:${TXX-44+i*10}px;top:${BY-46+i*8}px;width:6px;height:90px;background:${o.col};border-radius:3px;transform:rotate(${28+i*6}deg);transform-origin:center;z-index:9`);fly(sl,[{opacity:0,transform:`rotate(${28+i*6}deg) scaleY(.2)`},{opacity:1,transform:`rotate(${28+i*6}deg) scaleY(1)`,offset:.3},{opacity:0,transform:`rotate(${28+i*6}deg) scaleY(1)`}],420,i*70)}
+  bHit(s,st,o.col);bShake(t);await wait(1300,st)},
+ async proj(s,st,o){const{b,t}=bStage(s,o.d);await wait(500,st);fly(b,[{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-50%) scale(1.2) rotate(-8deg)",offset:.4},{transform:"translate(-50%,-50%)"}],600);
+  for(let i=0;i<3;i++){const p=em(s,o.em,BX+30,BY-12,26,8);fly(p,[{transform:"translate(-50%,-50%) scale(.7)",opacity:1},{transform:`translate(calc(-50% + ${(TXX-BX-30)/2}px),calc(-50% - 58px)) scale(1.1) rotate(180deg)`,offset:.5},{transform:`translate(calc(-50% + ${TXX-BX-30}px),calc(-50% + ${i*8-8}px)) scale(1) rotate(360deg)`,opacity:1,offset:.98},{opacity:0,transform:`translate(calc(-50% + ${TXX-BX-30}px),calc(-50% + ${i*8-8}px))`}],700,300+i*260,"linear")}
+  await wait(1100,st);bHit(s,st,o.col,1);bShake(t);await wait(1400,st)},
+ async beam(s,st,o){const{b,t}=bStage(s,o.d);await wait(500,st);fly(b,[{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-50%) scale(1.25)",offset:.5},{transform:"translate(-50%,-50%)"}],900);
+  const g=add(s,"div","fx",`left:${BX+30}px;top:${BY-9}px;width:${TXX-BX-36}px;height:18px;border-radius:9px;background:linear-gradient(90deg,transparent,${o.col},#fff,${o.col});transform-origin:left center;z-index:8;box-shadow:0 0 18px ${o.col}`);
+  fly(g,[{transform:"scaleX(0)",opacity:1},{transform:"scaleX(1)",opacity:1,offset:.25},{transform:"scaleX(1) scaleY(.5)",opacity:1,offset:.8},{transform:"scaleX(1) scaleY(0)",opacity:0}],1000,500);await wait(800,st);bHit(s,st,o.col,1);bShake(t);await wait(1300,st)},
+ async rain(s,st,o){const{b,t}=bStage(s,o.d);await wait(500,st);fly(b,[{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-50%) translateY(-14px) scale(1.1)",offset:.4},{transform:"translate(-50%,-50%)"}],700);
+  for(let i=0;i<9;i++){const p=em(s,o.em,TXX-34+R(0,70),-20,24,8);fly(p,[{transform:"translate(-50%,-50%) rotate(0)",opacity:1},{transform:`translate(-50%,${BY+10}px) rotate(${R(-200,200).toFixed(0)}deg)`,opacity:1,offset:.9},{opacity:0,transform:`translate(-50%,${BY+10}px)`}],620,500+i*120,"ease-in")}
+  await wait(1500,st);bHit(s,st,o.col,1);bShake(t);await wait(1200,st)},
+ async wave(s,st,o){const{b,t}=bStage(s,o.d);await wait(500,st);fly(b,[{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-50%) translateY(-26px) scale(1.2)",offset:.45},{transform:"translate(-50%,-50%) translateY(6px)",offset:.6},{transform:"translate(-50%,-50%)"}],800);await wait(500,st);
+  for(let i=0;i<3;i++){const w=add(s,"div","fx",`left:${BX+20}px;top:${BY+10-i*4}px;width:34px;height:${40+i*10}px;border-radius:50%;border:3px solid ${o.col};border-left-color:transparent;border-bottom-color:transparent;z-index:8;transform-origin:left center`);
+   fly(w,[{opacity:.9,transform:"translateX(0) scale(.6)"},{opacity:.9,transform:`translateX(${TXX-BX-30}px) scale(1.2)`,offset:.9},{opacity:0,transform:`translateX(${TXX-BX-30}px) scale(1.3)`}],900,i*150,"ease-in")}
+  await wait(1000,st);bHit(s,st,o.col);bShake(t);await wait(1300,st)},
+ async swarm(s,st,o){const{b,t}=bStage(s,o.d);await wait(500,st);fly(b,[{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-50%) scale(1.2)",offset:.4},{transform:"translate(-50%,-50%)"}],700);
+  for(let i=0;i<8;i++){const p=em(s,o.em,BX+26,BY-20+R(0,36),20,8);fly(p,[{transform:"translate(-50%,-50%) scale(.6)",opacity:1},{transform:`translate(calc(-50% + ${(TXX-BX-26)*.5}px),calc(-50% + ${R(-50,50).toFixed(0)}px)) scale(1)`,offset:.5},{transform:`translate(calc(-50% + ${TXX-BX-26}px),calc(-50% + ${R(-24,24).toFixed(0)}px)) scale(1)`,opacity:1,offset:.95},{opacity:0,transform:`translate(calc(-50% + ${TXX-BX-26}px),-50%)`}],900,400+i*110,"ease-in-out")}
+  await wait(1500,st);bHit(s,st,o.col,1);bShake(t);await wait(1200,st)},
+ async blink(s,st,o){const{b,t}=bStage(s,o.d);await wait(600,st);fly(b,[{opacity:1,transform:"translate(-50%,-50%) scale(1)"},{opacity:0,transform:"translate(-50%,-50%) scale(.2)"}],350);
+  await wait(450,st);const g=em(s,BOSSEMO[o.d],TXX-30,BY,60,9);fly(g,[{opacity:0,transform:"translate(-50%,-50%) scale(.2)"},{opacity:1,transform:"translate(-50%,-50%) scale(1.2)",offset:.5},{opacity:1,transform:"translate(-50%,-50%) scale(1)"}],450);
+  await wait(450,st);bHit(s,st,o.col,1);bShake(t);await wait(500,st);fly(g,[{opacity:1},{opacity:0}],300);fly(b,[{opacity:0},{opacity:1}],400,300);await wait(1100,st)},
+ async aura(s,st,o){const{b,t}=bStage(s,o.d);await wait(500,st);fly(b,[{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-50%) scale(1.3)",offset:.5},{transform:"translate(-50%,-50%)"}],1000);
+  for(let i=0;i<4;i++){const r=add(s,"div","fx",`left:${BX-30}px;top:${BY-30}px;width:60px;height:60px;border-radius:50%;border:3px solid ${o.col};z-index:6`);fly(r,[{opacity:.9,transform:"scale(.4)"},{opacity:.7,transform:"scale(1.6)",offset:.5},{opacity:0,transform:"scale(1.8)"}],900,i*260)}
+  await wait(1200,st);for(let i=0;i<14;i++){const p=dot(s,BX+30,BY,R(3,6),o.col,8);fly(p,[{transform:"translate(0,0)",opacity:.9},{transform:`translate(${TXX-BX-30+R(-20,20)}px,${R(-40,40)}px)`,opacity:.9,offset:.9},{opacity:0,transform:`translate(${TXX-BX-30}px,${R(-30,30)}px)`}],800,i*40,"ease-in")}
+  await wait(900,st);bHit(s,st,o.col);bShake(t);await wait(1200,st)}};
+const BOSSATK={
+stone:[["Boulder toss","The Mountain Warden rips up a boulder and hurls it; rubble sprays where it lands.","proj","🪨","#b8a384"],["Ground slam","It slams the ground and a shockwave rolls across the field.","wave","","#e67e22"],["Avalanche","Rocks tumble from above onto the target group.","rain","🪨","#b8a384"]],
+sleet:[["Drowning wave","A dark wave rolls over the target group.","wave","","#5fb3b3"],["Tentacle lash","A mass of tentacles lashes out from the sea.","swarm","🐙","#2f8f7a"],["Siren shriek","Rings of sound roll out and burst on the target.","aura","","#9fe0e0"]],
+smoke:[["Shadow strike","The Stalker melts into smoke and reappears on top of the target.","blink","","#7b6a9c"],["Smoke bomb","A cloud of smoke rolls out and chokes the target.","aura","","#9a8fb5"],["Dagger flurry","A fan of daggers flies out of the shadows.","proj","🗡️","#cfd3dc"]],
+spark:[["Fire breath","The Tyrant breathes a long jet of fire.","beam","","#ff7a1a"],["Fireball","It hurls a ball of flame that bursts on impact.","proj","🔥","#ff7a1a"],["Ember rain","Burning embers fall on the target group.","rain","🔥","#ffb347"]],
+nature:[["Vine lash","Thorny vines whip out of the ground.","swarm","🌿","#3fae5a"],["Thorn volley","The Briar Mother fires a volley of thorns.","proj","🌵","#3fae5a"],["Spore cloud","A drifting cloud of spores wraps the target.","aura","","#9bd35a"]],
+stars:[["Black hole","A dark point opens over the target and drags everything in.","aura","","#8a6bff"],["Star shower","Stars rain down on the target group.","rain","⭐","#ec5fa6"],["Constellation beam","A beam of light runs along a line of stars.","beam","","#ec5fa6"]],
+forge:[["Hammer slam","A giant hammer blow sends a shockwave and sparks.","wave","","#9aa3a6"],["Molten spray","Molten slag is flung at the target.","proj","🔥","#e2571f"],["Gear saw","Spinning gears fly out and shred the target.","swarm","⚙️","#9aa3a6"]],
+illusion:[["Mirror shards","A burst of mirror shards flies at the target.","swarm","🪞","#9b84c9"],["Phantom double","The Wraith blinks behind the target and strikes.","blink","","#9b84c9"],["Reflected beam","A beam bounces off a mirror and hits the target.","beam","","#cfd8ff"]],
+fate:[["Dice storm","Dice rain from the sky and land on the target.","rain","🎲","#cfd8ff"],["Unwritten pages","Loose pages flutter at the target and tear it up.","swarm","📜","#e8dcc0"],["Glitch bolt","A flickering bolt of static hits the target.","beam","","#ff4ad6"]],
+momentum:[["Charge","The Charger gallops across and crashes into the target.","lunge","","#2e86c1"],["Stampede","A rolling wave of dust and hooves.","wave","","#c9b38a"],["Trampling rush","A fast double rush with dust trails.","lunge","","#c9b38a"]],
+blood:[["Blood drain","A red ribbon drains life from the target to the boss.","beam","","#c0392b"],["Bat swarm","A swarm of bats flies out of the cape.","swarm","🦇","#8e1b13"],["Crimson slash","A fast triple slash.","lunge","","#c0392b"]],
+greed:[["Coin barrage","Coins fly out like bullets.","proj","🪙","#f1c40f"],["Golden wave","A wave of coins pours over the target.","wave","","#f1c40f"],["Tax collector","The Hoarder blinks in, grabs and leaves.","blink","","#f1c40f"]],
+plague:[["Rot cloud","A green cloud of rot rolls over the target.","aura","","#8fe04a"],["Bone hail","Bones rain on the target group.","rain","🦴","#e8e0c8"],["Soul drain","A pale beam draws the souls out.","beam","","#7fe0c0"]],
+beast:[["Pounce","The Packlord leaps and mauls the target.","lunge","","#8b5a2b"],["Howl","A howl rolls out in rings and the pack surges.","aura","","#d4a05a"],["Claw rake","Three deep claw marks rake the target.","lunge","","#e8c070"]],
+chord:[["Sound wave","A rolling wave of sound.","aura","","#8be04e"],["Discord beam","A harsh beam of sound slams in.","beam","","#8be04e"],["Crescendo","Notes fly faster and faster at the target.","swarm","🎵","#b6f06a"]],
+eclipse:[["Dark disc","A black disc sweeps across the field.","wave","","#8a1450"],["Corona flare","A flare of light and heat bursts out.","aura","","#ffd36a"],["Nightfall","Darkness falls on the target group.","rain","🌑","#8a1450"]],
+arcana:[["Arcane bolt","A bolt of pure magic.","proj","✨","#6a63e8"],["Rune circle","A rune circle blooms and the target is blasted.","aura","","#6a63e8"],["Spell barrage","A barrage of small spells.","swarm","🔮","#6a63e8"]]};
+DECKS.forEach(d=>{const l=BOSSATK[d.id];d.attacks=l?l.map(a=>[a[0],`<b>${BOSSNAME[d.id]}.</b> ${a[1]}`,(s,st)=>ATKKIND[a[2]](s,st,{d:d.id,em:a[3],col:a[4]})]):[]});
+
 const tabs=document.getElementById("tabs"),grid=document.getElementById("grid"),modeEl=document.getElementById("mode"),h1=document.querySelector("h1"),hp=document.querySelector("header p");let MODE="draw";
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let runs=[];
 function stopAll(){runs.forEach(r=>{r.gen++;r.timers.forEach(t=>{clearTimeout(t);clearInterval(t)});r.timers=[]});runs=[]}
-function show(id){let d=DECKS.find(x=>x.id===id)||DECKS[0];if(MODE==="draw"&&!d.anims.length)d=DECKS[0];DECK=d;stopAll();
-  [...modeEl.children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===MODE?"true":"false"));[...tabs.children].forEach(b=>{b.hidden=MODE==="draw"&&!DECKS.find(x=>x.id===b.dataset.id).anims.length});
-  h1.textContent=MODE==="draw"?"Deck Draw Animations":"Deck Discard Animations";hp.textContent=MODE==="draw"?"Ideas for how a card from each deck could arrive in your hand (ten or more per deck). Pick a deck; each preview loops, and Replay restarts it.":"Ideas for how a card from each deck could leave your hand when it is discarded or played. The first one in each deck is what the game does now. Each preview loops, and Replay restarts it.";
+function show(id){let d=DECKS.find(x=>x.id===id)||DECKS[0];if(MODE==="draw"&&!d.anims.length)d=DECKS[0];if(MODE==="attack"&&!d.attacks.length)d=DECKS.find(x=>x.attacks.length);DECK=d;stopAll();
+  [...modeEl.children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===MODE?"true":"false"));[...tabs.children].forEach(b=>{b.hidden=(MODE==="draw"&&!DECKS.find(x=>x.id===b.dataset.id).anims.length)||(MODE==="attack"&&!DECKS.find(x=>x.id===b.dataset.id).attacks.length)});
+  h1.textContent=MODE==="draw"?"Deck Draw Animations":MODE==="attack"?"Boss Attack Animations":"Deck Discard Animations";hp.textContent=MODE==="draw"?"Ideas for how a card from each deck could arrive in your hand (ten or more per deck). Pick a deck; each preview loops, and Replay restarts it.":MODE==="attack"?"Ideas for how each world boss could attack in the battle arena (three per boss, no attack animation exists yet). Each preview loops, and Replay restarts it.":"Ideas for how a card from each deck could leave your hand when it is discarded or played. The first one in each deck is what the game does now. Each preview loops, and Replay restarts it.";
   [...tabs.children].forEach(b=>b.setAttribute("aria-selected",b.dataset.id===d.id?"true":"false"));
   grid.innerHTML="";grid.style.setProperty("--dc",`var(--${d.id})`);
-  (MODE==="draw"?d.anims:d.discards).forEach((a,i)=>{const t=document.createElement("article");t.className="tile";t.style.setProperty("--dc",`var(--${d.id})`);
+  (MODE==="draw"?d.anims:MODE==="attack"?d.attacks:d.discards).forEach((a,i)=>{const t=document.createElement("article");t.className="tile";t.style.setProperty("--dc",`var(--${d.id})`);
     t.innerHTML=`<div class="stage" aria-label="${a[0]} preview"></div><div class="meta"><div class="row"><h2>${a[0]}</h2><span class="num">${String(i+1).padStart(2,"0")}</span></div><p>${a[1]}</p><div class="row"><span></span><button class="rp" type="button" id="rp-${d.id}-${i}">Replay</button></div></div>`;grid.appendChild(t);
     const stage=t.querySelector(".stage"),st={timers:[],gen:0};runs.push(st);
     async function loop(){const g=++st.gen;st.timers.forEach(x=>{clearTimeout(x);clearInterval(x)});st.timers=[];stage.getAnimations({subtree:true}).forEach(x=>x.cancel());stage.innerHTML="";const pd=DECK;
       if(reduce){DECK=d;card(stage);DECK=pd;return}
       DECK=d;try{await a[2](stage,st)}catch(e){}if(g===st.gen&&grid.contains(stage)){stage.getAnimations({subtree:true}).forEach(x=>x.cancel());stage.innerHTML="";st.timers.push(setTimeout(loop,300))}}
     t.querySelector(".rp").addEventListener("click",loop);setTimeout(loop,i*120)});
-  try{history.replaceState(null,"","#"+(MODE==="discard"?"discard-":"")+d.id)}catch(e){}}
+  try{history.replaceState(null,"","#"+(MODE==="discard"?"discard-":MODE==="attack"?"attack-":"")+d.id)}catch(e){}}
 modeEl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.m===MODE)return;MODE=b.dataset.m;show(DECK?DECK.id:"blood")});
 DECKS.forEach(d=>{const b=document.createElement("button");b.type="button";b.role="tab";b.dataset.id=d.id;b.textContent=d.name;b.style.setProperty("--dc",`var(--${d.id})`);b.addEventListener("click",()=>show(d.id));tabs.appendChild(b)});
-{let h=(location.hash||"").slice(1);if(h.startsWith("discard")){MODE="discard";h=h.replace(/^discard-?/,"")}show(h||"blood")}
-addEventListener("hashchange",()=>{let h=location.hash.slice(1),m="draw";if(h.startsWith("discard")){m="discard";h=h.replace(/^discard-?/,"")}if(DECK&&(h!==DECK.id||m!==MODE)&&DECKS.some(d=>d.id===h)){MODE=m;show(h)}});
+{let h=(location.hash||"").slice(1);if(h.startsWith("discard")){MODE="discard";h=h.replace(/^discard-?/,"")}else if(h.startsWith("attack")){MODE="attack";h=h.replace(/^attack-?/,"")}show(h||"blood")}
+addEventListener("hashchange",()=>{let h=location.hash.slice(1),m="draw";if(h.startsWith("discard")){m="discard";h=h.replace(/^discard-?/,"")}else if(h.startsWith("attack")){m="attack";h=h.replace(/^attack-?/,"")}if(DECK&&(h!==DECK.id||m!==MODE)&&DECKS.some(d=>d.id===h)){MODE=m;show(h)}});
 </script>
 
