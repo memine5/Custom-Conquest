@@ -19,7 +19,7 @@ for(let i=0;i<5&&!(G().fx.tq||[]).length;i++)K.starfall();
 const q=(G().fx.tq||[]);ok(q.length>0&&q.every(e=>e.cid==='stars-meteor-shower'&&e.q&&e.q.s_hit===e.at[0]&&e.x&&e.x.h>=1),'Starfall queues the Meteor shower effect '+q.length);
 // Reflect copies spread over the lair
 const rf=as(2,'illusion');const cps=()=>G().units.filter(u=>u.ph&&u.lair===rf.lair&&!u.dead);
-G().turn++;K.newTurn();const n1=new Set(cps().map(u=>u.at)).size;ok(cps().length===3&&n1===3,'three new copies stand on three different spaces '+n1);
+G().turn++;K.newTurn();const n1=new Set(cps().map(u=>u.at)).size;ok(cps().length===2&&n1===2,'two new copies stand on two different spaces '+n1);
 const sp=L[2].cells.length;
 for(let i=0;i<4;i++){G().turn++;K.newTurn()}
 const used=new Set(cps().map(u=>u.at));ok(L[2].cells.every(n=>n===rf.at||used.has(n)),'the copies fill out the whole lair ('+used.size+'/'+sp+')');

@@ -73,8 +73,19 @@ var STEPMS = 370; /* one space of a move on screen: glide plus a short stop */
       ids[u.id] = true;
     });
     for (var i = 0; i < steps.length; i++) {
-      var w = steps[i],
-        lg0 = logs.length,
+      var w = steps[i];
+      /* a group that cannot stop in a dungeon flies over it: no step is taken there and nothing fights it */
+      if (
+        i < steps.length - 1 &&
+        cells[w].dungeon &&
+        !cur.every(function (u) {
+          return kw(u, "hero");
+        })
+      ) {
+        route.push(w);
+        continue;
+      }
+      var lg0 = logs.length,
         on0 = G.oa ? G.oa.n : 0,
         e = dm0.call(this, ids, w, seat);
       /* hits caused on this space play when the units arrive there */

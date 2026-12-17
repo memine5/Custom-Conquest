@@ -30,7 +30,7 @@ ok(B.str(1)===0.6&&B.str(5)===1&&B.str(15)===1.8&&B.str(30)===3&&Math.abs(B.str(
 ok(B.dm(1)===0.8&&B.dm(30)===2,'dice curve');
 const p=B.pool.find(b=>b.dk==='smoke');ok(B.mhp(p,1)===11&&B.dice(p,1)===3&&B.mhp(p,15)===32&&B.dice(p,15)===6&&B.mhp(p,30)===54,'Veiled Stalker numbers match the sheet');
 // move: a weak unit in the lair gets attacked, never leaves the lair
-const l0=L[0],b0=bu(l0);
+const l0=L[0],b0=bu(l0);l0.bi=B.pool.findIndex(b=>b.dk==='momentum');b0.def=B.pool[l0.bi].id;
 const far=l0.cells.find(n=>n!==l0.mid&&C[l0.mid].nb.includes(n))||l0.cells.find(n=>n!==l0.mid);
 const foot={id:G().nid++,def:'foot',owner:1,at:far,hp:1,left:2};G().units.push(foot);
 b0.hp=b0.mhp;B.moveAll();

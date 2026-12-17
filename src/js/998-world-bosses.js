@@ -6,7 +6,7 @@ var BOSSPOOL = [
   { dk: "stone", id: "boss-stone", name: "Mountain Warden", hp: 30, n: 3, d: 12, mv: 1, icon: "🗿" },
   { dk: "sleet", id: "boss-sleet", name: "The Drowned Choir", hp: 22, n: 4, d: 10, mv: 2, icon: "🦜" },
   { dk: "smoke", id: "boss-smoke", name: "Veiled Stalker", hp: 18, n: 4, d: 8, mv: 3, icon: "🥷" },
-  { dk: "spark", id: "boss-spark", name: "Cinder Tyrant", hp: 24, n: 4, d: 10, mv: 2, icon: "🔥" },
+  { dk: "spark", id: "boss-spark", name: "Cinder Tyrant", hp: 24, n: 4, d: 10, mv: 3, icon: "🔥" },
   { dk: "nature", id: "boss-nature", name: "Briar Mother", hp: 26, n: 3, d: 10, mv: 1, icon: "🌿" },
   { dk: "stars", id: "boss-stars", name: "Comet Seer", hp: 20, n: 3, d: 12, mv: 2, icon: "☄️" },
   { dk: "forge", id: "boss-forge", name: "Rust Colossus", hp: 30, n: 3, d: 10, mv: 1, icon: "⚙️" },
@@ -358,7 +358,15 @@ function bossMoveOne(L) {
     var sc = ep - 0.05 * dist[n];
     if (!best || sc > best.sc) best = { sc: sc, at: n };
   });
-  var goal = best ? best.at : null;
+  var goal = best ? best.at : null,
+    walk = inb;
+  /* each boss has its own way of acting (998-boss-ai.js) */
+  var ai = typeof baiLair === "function" ? baiLair(L, u, { inb: inb, dist: dist, mv: mv, mine: mine }) : null;
+  if (ai) {
+    goal = ai.goal === undefined ? goal : ai.goal;
+    if (ai.mv !== undefined) mv = ai.mv;
+    if (ai.free) walk = null;
+  }
   if (goal === null) {
     /* no enemy to attack: roam to a random space of the lair, keeping the destination until it is reached */
     if (!(u.rg !== undefined && u.rg !== u.at && dist[u.rg] !== undefined && inb(u.rg))) {
@@ -370,14 +378,14 @@ function bossMoveOne(L) {
     goal = u.rg;
   }
   if (goal === u.at) return;
-  var dg = bossHops(goal, inb, !!L.sea),
+  var dg = bossHops(goal, walk, !!L.sea || !!(ai && ai.free)),
     steps = 0,
     from = u.at,
     route = [u.at];
   while (steps < mv && u.at !== goal) {
     var nx = cells[u.at].nb
       .filter(function (w) {
-        return dg[w] !== undefined && inb(w);
+        return dg[w] !== undefined && (!walk || inb(w));
       })
       .sort(function (a, b) {
         return dg[a] - dg[b] || a - b;
@@ -386,6 +394,7 @@ function bossMoveOne(L) {
     u.at = nx;
     route.push(nx);
     steps++;
+    if (ai && ai.pass) ai.pass(nx);
   }
   if (steps) {
     u.moved = true;
@@ -450,7 +459,7 @@ function bossRewards() {
         (msc ? ", and draws " + msc : "") +
         (L.big ? "." : ". It returns in 5 turns."),
     );
-    if (L.big && typeof bbOffer === "function") bbOffer(k, L);
+    if (L.big && !chs && typeof bbOffer === "function") bbOffer(k, L);
   });
 }
 /* ---- hooks ---- */

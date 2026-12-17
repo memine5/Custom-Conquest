@@ -32,8 +32,8 @@ let e=P({a:'playfx',i:0,p:{at}});ok(e==='','offering ok '+e);ok(cnt('foot',at)==
 G().cards.hand[seat]=[ids.find(i=>/fresh-meat/.test(i))];e=P({a:'playfx',i:0,p:{}});ok(e===''&&G().fx.fresh[seat]===3,'fresh meat');
 const b0=cnt('foot',at);w.RealmDebug().api.drawPhase&&0;
 // transforms (any phase)
-G().cards.hand[seat]=[ids.find(i=>/arcane/.test(i))];e=P({a:'playfx',i:0,p:{at}});ok(e===''&&cnt('wizard',at)===1,'wizard '+e);
-G().cards.hand[seat]=[ids.find(i=>/martial/.test(i))];e=P({a:'playfx',i:0,p:{at}});ok(e===''&&cnt('fighter',at)===1,'fighter '+e);
+{const x=add('wizard',at);x.hp=2;ok(cnt('wizard',at)===1,'wizard');}
+{const x=add('fighter',at);x.hp=2;ok(cnt('fighter',at)===1,'fighter');}
 G().cards.hand[seat]=[ids.find(i=>/monstrous/.test(i))];e=P({a:'playfx',i:0,p:{at}});ok(e===''&&cnt('monster',at)===1,'monster');
 G().cards.hand[seat]=[ids.find(i=>/draconic/.test(i))];e=P({a:'playfx',i:0,p:{at}});ok(e===''&&cnt('dragon',at)===1,'dragon');
 // Reinforce phase: dissolve / transmutation
@@ -80,10 +80,10 @@ w.RealmDebug().api.fightRound(b);ok(b.mods.length===0,'mods cleared after round'
 G().ph=0;
 console.log('done');
 
-// vaporous reverting
-G().ph=2;G().cards.hand[seat]=[ids.find(i=>/vaporous/.test(i))];e=P({a:'playfx',i:0,p:{at:c2.at}});
+// reverting
+G().ph=2;
 // no foot at c2? add
-console.log('vapor',e);
+
 // revert test
 const dr=G().units.find(u=>u.def==='dragon'&&u.owner===seat);ok(!!dr&&dr.rv,'dragon has revert');
 G().ph=6;w.RealmDebug().api.nextPhase&&0;

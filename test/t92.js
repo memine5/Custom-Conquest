@@ -16,13 +16,15 @@ const play=(k,p)=>D().perform({a:'playfx',i:0,p:p||{}, as:k});
 // ---- 9. hp
 const R=w.RealmRoster();ok(R.find(x=>x.id==='castle').hp===3&&R.find(x=>x.id==='fort').hp===5,'castles have 3 hp, Fortifications 5');
 // ---- 3. shooting star
-D().perform({a:'deck',deck:deck('stars').id});
+D().perform({a:'deck',deck:deck('nebula').id});
 const X=cells.map((c,i)=>i).filter(free)[0];
 const f1=add('fighter',X,2,{hp:3});G().ph=2;
-give(1,'stars-shooting-star');const origR=w.Math.random;w.Math.random=()=>0;
-let e=play(1,{s_hit:X});w.Math.random=origR;
-ok(!e&&f1.hp===1,'Shooting Star: 1d4 roll of 1 = 1 hit of 2 damage (fighter 3 -> 1): '+e+' hp '+f1.hp);
+const origR=w.Math.random;w.Math.random=()=>0;w.RealmArcana.st(1).on=1;w.RealmArcana.st(1).mana=50;G().cards.deck[1]='arcana';
+let e=D().perform({a:'arcast',id:w.RealmArcana.id('Disintegrate'),p:{s_hit:X},as:1});w.Math.random=origR;
+ok(!e&&f1.hp===1,'Disintegrate: 1d4 roll of 1 = 1 hit of 2 damage (fighter 3 -> 1): '+e+' hp '+f1.hp);
+w.RealmArcana.st(1).on=0;
 // ---- 5. dowsing draw
+G().cards.deck[1]='stars';
 D().perform({a:'deck',deck:deck('fate').id});
 give(1,'fate-future-sight');e=play(1,{});
 ok(!e&&C().dws&&C().dws[1]===1,'Dowsing gives a permanent buff: '+e);

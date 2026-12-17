@@ -13,6 +13,7 @@
       general: "🎖️",
       raider: "🏴‍☠️",
       chimera: "👹",
+      abomination: "🧟",
       juggernaut: "💣",
       archmage: "🧙",
       airship: "🎈",
@@ -407,6 +408,17 @@
       ["D5",,["Amphibious", "Can move and stop on both land and sea spaces."],["Corrupting Madness", "When this unit destroys a unit, that unit permanently joins you, also during combat."]],
     ],
     [
+      "abomination",
+      "Abomination",
+      "Fused beast",
+      2,
+      0,
+      "1d6",
+      1,
+      0,
+      [["Unstable", "Cannot regain HP in any way."]],
+    ],
+    [
       "fort",
       "Fortifications",
       "Castle",
@@ -480,6 +492,7 @@
     ],
     ["Powerful attack", "Each successful attack counts as 2 hits."],
     ["Tough", "Can only be hit on 7+."],
+    ["Unstable", "Cannot regain HP in any way."],
     ["Siege warfare", "When attacking nullify the Fortress keyword and gain the Arcane sight keyword."],
     ["Battlement", "When defending gain the Arcane sight keyword and become a level 3 target."],
     ["Capsize", "Can target Transporters regardless of target priority."],
@@ -568,7 +581,7 @@
     try {
       var d = JSON.parse(localStorage.getItem(KEY));
       if (Array.isArray(d) && d.length)
-        return d.map(clean).concat(seed().filter(function (n) { return /^(abherald|abvessel|abmanif|faceless)$/.test(n.id) && !d.some(function (x) { return x.id === n.id; }); })).map(function (u) {
+        return d.map(clean).concat(seed().filter(function (n) { return /^(abherald|abvessel|abmanif|faceless|abomination)$/.test(n.id) && !d.some(function (x) { return x.id === n.id; }); })).map(function (u) {
           if (!u.icon && IC[u.id]) u.icon = IC[u.id];
           if (!u.base && BASE[u.id]) u.base = BASE[u.id];
           u.kw.forEach(function (k) {

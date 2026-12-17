@@ -2965,7 +2965,7 @@ function dungeons(only) {
         return u.at === n && u.owner === 9 && !u.dead && !u.cd;
       }),
       hs = G.units.filter(function (u) {
-        return u.at === n && u.owner !== 9 && !u.dead && !u.cd;
+        return u.at === n && u.owner !== 9 && !u.dead && !u.cd && !u.ag;
       });
     if (gs.length) {
       gs.forEach(function (u) {
@@ -3187,7 +3187,7 @@ function dungeonText0(n) {
                       return "d" + f;
                     })
                     .join(" ") +
-                  (u.gk ? " \u00b7 " + gname(u.gk) : "") +
+                  (typeof bsGk === "function" ? bsGk(u) : u.gk ? " \u00b7 " + gname(u.gk) : "") +
                   "]"
                 );
               })
@@ -3256,7 +3256,9 @@ function conquest() {
       return;
     }
     var d = def(u.def);
-    if (d && !hasSt(u,"Blighted"))
+    /* a boss keeps its HP: it grows and heals in bossNewTurn */
+    if (typeof isBoss === "function" && isBoss(u)) return;
+    if (d && !hasSt(u,"Blighted") && !kw(u, "unstable"))
       u.hp = hasSt(u,"Frail")
         ? 1
         : (u.fhp ? foBaseHp(u) : chBaseHp(u, d)) + (u.tb || 0) + (u.xb && u.xbT === G.turn ? u.xb : 0);
@@ -3595,7 +3597,7 @@ function buy(id) {
     render();
     return;
   }
-  var err = BATCH > 1 ? perform({ a: "buyN", def: id, at: at, n: BATCH }) : perform({ a: "buy", def: id, at: at });
+  var err = BATCH > 1 && id !== "castle" ? perform({ a: "buyN", def: id, at: at, n: BATCH }) : perform({ a: "buy", def: id, at: at });
   bmsg = err || "";
   if (err) render();
 }
@@ -4228,7 +4230,7 @@ function _renderUnits() {
                 return "d" + f;
               })
               .join(", ") +
-            (u.gk ? " \u00b7 " + gname(u.gk) : "")
+            (typeof bsGk === "function" ? bsGk(u) : u.gk ? " \u00b7 " + gname(u.gk) : "")
           : maxHp(u) <= 1
             ? ""
             : " \u00b7 " + u.hp + "/" + maxHp(u) + " HP") +
@@ -4243,7 +4245,7 @@ function _renderUnits() {
       });
     if (d && !u.dice) {
       t.tabIndex = 0;
-      tipOn(t, uTipDef(u, typeof bossTipDef === "function" ? bossTipDef(u, typeof chTipDef === "function" ? chTipDef(u, typeof ascTipDef === "function" ? ascTipDef(u, d) : d) : d) : d));
+      tipOn(t, uTipDef(u, typeof bossTipDef === "function" ? bossTipDef(u, typeof chTipDef === "function" ? chTipDef(u, typeof abTipDef === "function" ? abTipDef(u, typeof ascTipDef === "function" ? ascTipDef(u, d) : d) : d) : d) : d));
     }
     row.appendChild(t);
     if (!u.dice && typeof statusRow === "function") {

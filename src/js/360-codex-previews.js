@@ -36,10 +36,8 @@ var PREVS = {
     },
     cap2: "Foot soldiers dissolve, and new units are drawn up out of the blood.",
   },
-  "blood-arcane-awakening": { tf: "🧙" },
-  "blood-martial-training": { tf: "🐴" },
+  "blood-create-abomination": { tf: "🧟" },
   "blood-monstrous-transmutation": { tf: "👹" },
-  "blood-vaporous-transmutation": { tf: "🌪️" },
   "blood-draconic-transmutation": { tf: "🐉" },
   "fate-unravel": {
     cells: { A: PV_RED, B: PV_BLUE, C: PV_BLUE },
@@ -336,10 +334,8 @@ var PREVS = {
 };
 (function () {
   [
-    "blood-arcane-awakening",
-    "blood-martial-training",
+    "blood-create-abomination",
     "blood-monstrous-transmutation",
-    "blood-vaporous-transmutation",
     "blood-draconic-transmutation",
   ].forEach(function (id) {
     var tf = PREVS[id].tf;
@@ -581,7 +577,7 @@ function cardPreview(id) {
     S.tok = {};
     Object.keys(P.toks || {}).forEach(function (k) {
       S.tok[k] = (P.toks[k] || []).map(function (t, i) {
-        return pvTok(S, PV_C[k][0] + (i ? 16 : 0), PV_C[k][1] + 4, t[0], t[1], PV_BLUE);
+        return pvTok(S, PV_C[k][0] + (i ? 16 : 0), PV_C[k][1] + 4, t[0], t[1], t[2] || PV_BLUE);
       });
     });
   }

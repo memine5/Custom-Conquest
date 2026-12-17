@@ -137,13 +137,41 @@ CHCRUN.scavenge = function (k, o) {
       if (hbx && !hbx.hidden) {
         var rr = hbx.getBoundingClientRect();
         if (rr.height) {
-          bar.style.bottom = Math.max(8, innerHeight - rr.top + 8) + "px";
-          bar.style.left = rr.left + "px";
-          bar.style.width = rr.width + "px";
+          pbPlace(bar, rr);
         }
       }
     } catch (e) {}
     return r;
   };
 })();
-window.RealmChoice = { chcOpen: chcOpen, doChcPick: doChcPick };
+/* pick pop-ups rise from the bottom of the screen over the hand; a scroll bar only appears when the tiles do not fit */
+/* with the collapsing hand (request FN) pop-ups sit above the collapsed strip, whatever size the hand has right now */
+/* true where the hand collapses to a strip (mouse devices, wide windows, not in the arena) */
+function hcOn() {
+  try {
+    return (
+      matchMedia("(hover: hover) and (min-width: 821px)").matches &&
+      !document.body.classList.contains("inarena") &&
+      !!parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hbc"))
+    );
+  } catch (e) {
+    return false;
+  }
+}
+function pbStrip(rr) {
+  if (!hcOn()) return rr;
+  var h = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hbc")) || 0;
+  return { left: rr.left, width: rr.width, top: Math.max(rr.top, rr.bottom - h), bottom: rr.bottom };
+}
+function pbPlace(bar, rr) {
+  if (!bar || bar.classList.contains("archmini")) return;
+  rr = pbStrip(rr);
+  bar.style.bottom = "0px";
+  bar.style.left = rr.left + "px";
+  bar.style.width = rr.width + "px";
+  bar.style.minHeight = Math.max(0, innerHeight - rr.top) + "px";
+  bar.style.maxHeight = "70vh";
+  bar.style.overflowY = "auto";
+  bar.classList.add("pbover");
+}
+window.RealmChoice = { chcOpen: chcOpen, doChcPick: doChcPick, pbPlace: pbPlace };

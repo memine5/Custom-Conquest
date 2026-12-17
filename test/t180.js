@@ -8,7 +8,7 @@ w.document.getElementById('m-sand').click();const D=w.RealmDebug(),C=D.cells,P=D
 const spawn=(d,o,n,at)=>P({a:'sbspawn',def:d,o,n,at,as:o});
 const cap=k=>G().units.find(u=>u.def==='castle'&&u.owner===k).at;
 const R=w.RealmRoster(),el=R.filter(r=>r.elite).map(r=>r.id);
-ok(['general','raider','archmage','airship','maelstrom','hydra','citadel'].every(i=>el.indexOf(i)>=0)&&!['gladiator','abomination','warwolf'].some(i=>R.some(r=>r.id===i)),'elites: the new set, no Gladiator/Abomination/Warwolf: '+el.join(','));
+ok(['general','raider','archmage','airship','maelstrom','hydra','citadel'].every(i=>el.indexOf(i)>=0)&&!['gladiator','warwolf'].some(i=>R.some(r=>r.id===i)),'elites: the new set, no Gladiator/Warwolf: '+el.join(','));
 const f=id=>R.find(r=>r.id===id),st=id=>[f(id).dmg,f(id).move,f(id).hp,f(id).lvl,f(id).cost].join('/');
 ok(st('general')==='2d20/2/5/1/50'&&st('raider')==='2d20/4/5/2/50'&&st('archmage')==='2d20/2/5/2/50'&&st('airship')==='2d20/3/6/3/50'&&st('maelstrom')==='2d20/2/5/3/50'&&st('hydra')==='5d20/3/7/2/50','stats match the sheet: '+['general','raider','archmage','airship','maelstrom','hydra'].map(st).join(' '));
 ok(f('general').base==='foot'&&f('raider').base==='fighter'&&f('archmage').base==='wizard'&&f('airship').base==='warship','base units');

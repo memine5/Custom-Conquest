@@ -1,5 +1,5 @@
 /* ===== Run move plans when Go starts (request CH) =====
-   A player can switch on "Run my plans when Go starts" in the Plan step (G.planRun[seat]). When Plan ends and Go starts, the plans
+   Plans run by default; a player can switch off "Run my plans when Go starts" in the Plan step (G.planOff[seat], reset after Go). When Plan ends and Go starts, the plans
    of those players run together one space at a time: round 1 is every plan's first step, round 2 the second step, seats in order.
    Each step is a real doMove, so every move rule applies as for a hand move. A plan stops when its group steps into a space with
    enemy units (the battle is fought in Combat), when an enemy arrives where it stands, or when a step is refused. */
@@ -14,7 +14,7 @@ function enemyAtSpace(n, seat) {
 function planRunAll() {
   var runs = (G.plans || [])
     .filter(function (p) {
-      return (G.planRun || {})[p.o];
+      return !(G.planOff || {})[p.o];
     })
     .sort(function (a, b) {
       return a.o - b.o || a.id - b.id;
@@ -88,9 +88,9 @@ function planRunAll() {
   applyIntent = function (from, it) {
     if (it && it.a === "planrun") {
       var k = from || +it.as || acting;
-      G.planRun = G.planRun || {};
-      if (it.on) G.planRun[k] = true;
-      else delete G.planRun[k];
+      G.planOff = G.planOff || {};
+      if (it.on) delete G.planOff[k];
+      else G.planOff[k] = true;
       return "";
     }
     return a0.apply(this, arguments);
@@ -102,7 +102,7 @@ function planRunAll() {
     try {
       if (wasPlan && G && G.ms === "move") {
         planRunAll();
-        G.planRun = {};
+        G.planOff = {};
       }
     } catch (e) {
       log("Planned moves could not run: " + e.message);
@@ -130,27 +130,24 @@ function planRunToggle() {
     b.id = "planrun";
     b.type = "button";
     b.addEventListener("click", function () {
-      perform({ a: "planrun", on: !(G.planRun || {})[planSeat()] });
+      perform({ a: "planrun", on: !!(G.planOff || {})[planSeat()] });
     });
-    /* under the Overview and Codex buttons: they go in a row inside one column, the toggle below the row */
+    /* in the top row, right after the Codex button (and before the Next phase button) */
     var ov = document.getElementById("ovbtn"),
       cx = document.getElementById("cxbtn"),
       col = document.getElementById("ovcol");
     if (!col && cx && cx.parentNode) {
       col = document.createElement("div");
       col.id = "ovcol";
-      var row = document.createElement("div");
-      row.className = "ovrow";
       cx.parentNode.insertBefore(col, ov || cx);
-      col.appendChild(row);
-      if (ov) row.appendChild(ov);
-      row.appendChild(cx);
+      if (ov) col.appendChild(ov);
+      col.appendChild(cx);
     }
     if (col) col.appendChild(b);
     else document.body.appendChild(b);
   }
-  var on = !!(G.planRun || {})[v];
-  b.textContent = on ? "▶ Run my plans when Go starts: on" : "▶ Run my plans when Go starts: off";
+  var on = !(G.planOff || {})[v];
+  b.textContent = on ? "▶ Run plans at Go: on" : "▶ Run plans at Go: off";
   b.title = "When on, your planned moves run by themselves when Go starts, one space at a time. A group stops where it meets enemy units, and a battle is fought there.";
   b.classList.toggle("on", on);
   b.hidden = false;

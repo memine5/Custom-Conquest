@@ -2,92 +2,66 @@
 var STARC = "#ec5fa6";
 BDECKS.push([
   "stars",
-  "Stars",
-  "Read the heavens and bend them: rain down starfire, open moonlit paths and blot out your rivals’ magic.",
+  "Nebula",
+  "Link your stars into constellations: each star shares its power with the whole constellation.",
   STARC,
 ]);
+/* The Nebula deck (Request FK) replaced the old Stars cards. The old effect code below stays because Arcana spells and the boss
+   Starfall still use it (ids stars-shooting-star, stars-meteor-shower ...). The new cards and their effects are in 998-nebula-deck.js. */
+var NBSTARTXT = {
+  red: "Red Supergiant",
+  white: "White Dwarf",
+  brown: "Brown Dwarf",
+  neutron: "Neutron Star",
+  nebula: "Nebula",
+  hole: "Black Hole",
+};
 BC.stars = [
-  [2, "Any", "Shooting Star", "Pick a space with enemy units: a star strikes it with 1d4 hits that deal 2 damage each"],
-  [
-    2,
-    "Any",
-    "Meteor Shower",
-    "Pick a space with enemy units: deal 1d4 hits to it, and half that many (rounded down) to each adjacent space with enemy units",
-  ],
-  [
-    1,
-    "Any",
-    "Moonlit Path",
-    "Teleport one of your groups to a space up to 2 away with no enemies on it. If it was in a battle, it leaves the battle",
-  ],
-  [1, "Draw", "Eclipse", "Pick a player: they can’t play event cards for the rest of this turn"],
   [
     1,
     "Draw",
-    "Aurora Veil",
-    "Until the end of the round, other players’ cards can’t target your units or the spaces you control",
+    "Constellation Lore",
+    "Three or more of your stars on touching spaces form a constellation. Every star in a constellation shares its effect with all of its spaces and the spaces it surrounds. The same kind of star never adds up twice. Your constellations only work after you play this.",
+  ],
+  [1, "Recruit", "Red Supergiant", "Place a Red Supergiant star on a space you control. Your units there gain Tough."],
+  [1, "Recruit", "White Dwarf", "Place a White Dwarf star on a space you control. Your units there get +1 to their rolls."],
+  [1, "Recruit", "Brown Dwarf", "Place a Brown Dwarf star on a space you control. Enemy units there get -1 to their rolls."],
+  [
+    1,
+    "Recruit",
+    "Neutron Star",
+    "Place a Neutron Star on a space you control. Each enemy group that enters the space takes a 1d6 attack. In a constellation it is a 1d10 attack.",
   ],
   [
     1,
-    "Combat",
-    "Supernova",
-    "Your wizards in battles gain Powerful attack (each hit counts twice) for one combat turn",
-  ],
-  [
-    2,
-    "Draw",
-    "Stargazing",
-    "Look at 3 random event cards from any deck, pick one and add it to your deck for the rest of the game",
+    "Income",
+    "Nebula",
+    "Place a Nebula star on a space you control. Gain 2g each Income phase. In a constellation, gain 2g for each star in it instead.",
   ],
   [
     1,
-    "Move",
-    "Constellation",
-    "Pick 2 or 3 land spaces you control: they count as adjacent to each other until the end of the round (but not for movement)",
-  ],
-  [
-    1,
-    "Move",
-    "Starlight",
-    "Reveal every hidden enemy unit and hidden trap within 2 spaces of your units (only you can see them). Also reveals dungeon guardians in range",
-  ],
-  [
-    1,
-    "Draw",
-    "Wishing Star",
-    "Look at up to 3 random cards from your discard pile and put one of them back into your hand",
-  ],
-  [
-    1,
-    "Any",
+    "Recruit",
     "Black Hole",
-    "Pick a space: every unit on the spaces next to it is pulled into it. This can start battles",
+    "Place a Black Hole star on a space you control. Enemy units there have -1 move. In a constellation, they also cannot retreat or reinforce.",
   ],
-  [
-    1,
-    "Move",
-    "Wormhole",
-    "Pick two land spaces you control: for 3 rounds your units can move between them as if they were adjacent",
-  ],
-  [1, "Recruit", "Starfall", "Pick a space: gain a free wizard on each space next to it that you control"],
+  [2, "Draw", "Star Chart", "Draw an Event card. Then place any star on a space you control."],
+  [1, "Draw", "Grand Design", "All of your stars link into one giant constellation this turn, however far apart they are."],
+  [1, "Move", "Frozen Sky", "Pick one of your constellations. Enemy groups on its spaces are Frozen this turn."],
   [
     1,
     "Any",
-    "Starlance",
-    "Pick a space with your wizards and an enemy space next to it: each of those wizards rolls an attack against it",
+    "Supernova",
+    "Pick one of your constellations and destroy its stars. Deal 2 hits for each star it had to the enemy units on its spaces.",
   ],
+  [2, "Recruit", "Echo Star", "Pick one of your stars and place a copy of it on another space you control."],
+  [1, "Move", "Stellar Drift", "Move one of your stars up to 2 spaces, to a space you control that has no star."],
+  [2, "Recruit", "Twin Stars", "Place two stars of the same kind on two touching spaces you control."],
+  [2, "Any", "Stellar Gift", "Gain a bonus copy of two star Event cards of your choice."],
   [
     1,
-    "Any",
-    "Retrograde",
-    "Play when another player plays a card: cancel it and gain a copy that doesn’t count towards your hand size. Their card goes back to their hand and can’t be played again this turn",
-  ],
-  [1, "Income", "Stardust", "Gain 2g for each other event card in your hand"],
-  [
-    1,
-    "Any",
-    "Celestial Alignment",
-    "Permanently increase your event hand size by 1. This card is destroyed when played",
+    "Conquest",
+    "Starfall Sky",
+    "Pick three spaces you control that all touch each other. A random star lands on each of them.",
   ],
 ];
 BUILTIN_LIB = builtinLib();
@@ -309,7 +283,9 @@ function sWiz(k, n) {
   });
 }
 function sX(id, o) {
-  if (G.cfxNext && G.cfxNext.cid === id) {
+  /* an Arcana spell that copies this card (Disintegrate, Meteor Shower) records the hits too */
+  var cp = G.cfxNext && typeof ARSP !== "undefined" && ARSP[G.cfxNext.cid];
+  if (G.cfxNext && (G.cfxNext.cid === id || (o.h && cp && cp.ref === id))) {
     Object.keys(o).forEach(function (q) {
       if (q === "at") G.cfxNext.at = o.at;
       else {

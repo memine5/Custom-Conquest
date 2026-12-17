@@ -129,6 +129,7 @@ function annCard(k, cid, force) {
       q: nx ? nx.q : {},
       grp: nx ? nx.grp : null,
       x: nx ? nx.x : null,
+      tier: nx && nx.tier ? nx.tier : 0,
     };
     if (nx && nx.g0) {
       var gl = [],
@@ -275,7 +276,13 @@ function renderPend() {
     pd = G.pend,
     me = csSeat(),
     live = !!pd && rem > 0 && pd.k !== me;
+  var hbar = document.getElementById("handbar");
+  if (hbar) hbar.classList.toggle("hcs", live && !!hbar.querySelector(".hcard.arcs"));
   Array.prototype.forEach.call(document.querySelectorAll('#handbar .hcard[data-cs="1"]'), function (d) {
+    if (d.classList.contains("arcs") && !live) {
+      d.remove();
+      return;
+    }
     var b = d.querySelector(".hb button");
     d.classList.toggle("cslive", live);
     if (b) {

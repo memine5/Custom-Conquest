@@ -104,7 +104,7 @@ function showIntro(again) {
       var dt = mk("span", null, "ikdt");
       dt.appendChild(mk("b", d ? d.name : "No deck"));
       var tg =
-        d && d.tagline ? d.tagline : !d || d.kind === "none" ? "Event hand space becomes Treasure hand space" : "";
+        d && d.tagline ? d.tagline : !d || d.kind === "none" ? "Half of the hand space becomes Treasure hand space" : "";
       if (tg) dt.appendChild(mk("small", tg));
       dr.appendChild(dt);
     }
@@ -169,6 +169,9 @@ function showIntro(again) {
   function close() {
     if (done) return;
     done = true;
+    try {
+      if (!again && typeof SNDUIM !== "undefined" && SNDUIM.enter && sndOk("ui")) SNDUIM.enter();
+    } catch (e) {}
     document.removeEventListener("keydown", kd);
     if (reduceMo()) {
       ov.remove();

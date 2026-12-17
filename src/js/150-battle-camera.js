@@ -2231,12 +2231,23 @@ function rollSet(b, us) {
       }
       out.push({ u: u, r: r, v: v, hit: v >= RULES.hit, o: u.owner, rwf: wr ? 1 : 0, fc: faces });
     }
-    for (i = 0; i < n; i++) push(f);
+    if (u.def === "abomination" && u.ab && !b.ss)
+      u.ab.dice.forEach(function (x) {
+        push(madTier(b, u, x));
+      });
+    else for (i = 0; i < n; i++) push(f);
     if (kw(u, "grit")) {
       var ne = inB(b).filter(function (x) {
         return x.owner !== u.owner;
       }).length;
       for (i = 0; i < ne; i++) push(6);
+    }
+    if (u.bd && typeof isBoss === "function" && isBoss(u)) {
+      /* every boss rolls one extra d6 for each enemy unit in the fight (counted every combat round) */
+      var bne = inB(b).filter(function (x) {
+        return !x.dead && x.owner !== u.owner && foe(x.owner, u.owner) && !x.stow;
+      }).length;
+      for (i = 0; i < bne; i++) push(6);
     }
     if (kw(u, "strength in numbers") && !sn[u.owner]) {
       sn[u.owner] = 1;
@@ -2771,8 +2782,27 @@ function qRun(b) {
         G.units.filter(function (u) {
           return u.id === pid && !u.dead && u.hp > 0;
         })[0] || null;
-      /* one pick covers every hit of this stack: they all go to the chosen target until it is dead */
-      if (t) Q.lock[akey] = t.id;
+      /* one pick covers every hit of this stack: they all go to the chosen enemy stack, one unit after another, until it is gone
+         (a single guardian is told apart by unit, so that lock stays on the unit) */
+      if (t) {
+        if (t.def === "guardian" || t.dice) Q.lock[akey] = t.id;
+        else {
+          Q.lockG = Q.lockG || {};
+          Q.lockG[akey] = { o: t.owner, d: t.def };
+        }
+      }
+    } else if (Q.lockG && Q.lockG[akey]) {
+      var lg = Q.lockG[akey],
+        cand = okT(b, x.u, Q.only, false, x.v).filter(function (u) {
+          return u.owner === lg.o && u.def === lg.d;
+        });
+      if (cand.length) {
+        cand.sort(function (a, c) {
+          return a.hp - c.hp;
+        });
+        t = cand[0];
+        Q.pk1 = true;
+      } else delete Q.lockG[akey];
     } else if (Q.lock[akey] !== undefined) {
       var lid = Q.lock[akey],
         lt = G.units.filter(function (u) {
@@ -2881,7 +2911,7 @@ function roundGo(b) {
       b.flk = {};
       b.pow = {};
       b.evade = {};
-      b.fav = {};
+      b.fav = Object.assign({}, b.efav || {});
       b.unl = {};
       tickTransforms(part);
       b.round++;
@@ -3788,10 +3818,10 @@ function buildLobbyDom() {
       var vb = document.createElement("button");
       vb.type = "button";
       vb.className = "vbtn";
-      vb.textContent = "View cards in deck";
+      vb.textContent = "View deck in Codex";
       vb.addEventListener("click", function () {
         var cc = NET.lobby && NET.lobby.cfg[k];
-        if (cc && cc.dk) showDeckCards(cc.dk);
+        openDeckInCodex(cc && cc.dk);
       });
       d.appendChild(vb);
 
@@ -3927,7 +3957,7 @@ function fillDesc(el, id, off) {
   el.innerHTML = "";
   var d = deckById(id || "none");
   if (!d) {
-    el.textContent = "No deck: no Event cards. Your Event hand space becomes Treasure hand space, and you start with Treasure cards.";
+    el.textContent = "No deck: no Event cards. Half of your Treasure and Event hand space becomes Treasure hand space, and you start with Treasure cards.";
     return;
   }
   var t = document.createElement("div");

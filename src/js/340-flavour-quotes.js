@@ -9,10 +9,8 @@ var FLAV = {
   "blood-transmutation": "Pour the many into the mould, and draw out something worse.",
   "blood-blood-money": "Every coin in the treasury is still warm.",
   "blood-fresh-meat": "The drums call, and the hungry come running.",
-  "blood-arcane-awakening": "The blood remembers the words the mind forgot.",
-  "blood-martial-training": "One cut to the palm, and the peasant holds a sword like a veteran.",
+  "blood-create-abomination": "Nine bodies went in. One thing came out, and it remembers all of them.",
   "blood-monstrous-transmutation": "It screamed as a man. It roars as something else.",
-  "blood-vaporous-transmutation": "Red mist rises, and the mist begins to howl.",
   "blood-draconic-transmutation": "For one night, a beggar breathes fire.",
   "greed-truce": "Peace has a price, and today it is affordable.",
   "greed-bribe": "Every soldier has a price. Most are cheaper than you'd think.",
@@ -182,10 +180,8 @@ function popSpecial(box, cd, c, cpk) {
 var POOLC = {
   "blood-dissolve": "foot",
   "blood-transmutation": "*",
-  "blood-arcane-awakening": "wizard",
-  "blood-martial-training": "fighter",
+  "blood-create-abomination": "abomination",
   "blood-monstrous-transmutation": "monster",
-  "blood-vaporous-transmutation": "storm",
   "blood-draconic-transmutation": "dragon",
 };
 function mfx(L, tag, attrs, txt) {

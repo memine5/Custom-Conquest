@@ -33,7 +33,7 @@ function dfxEl(c, cls, css, txt) {
   c.appendChild(e);
   return e;
 }
-var DRAWDUR = { blood: 2000, treasure: 1800, nature: 2000, momentum: 650, fate: 1100, undead: 2000, greed: 1700, spark: 2300, smoke: 1900, sleet: 2300 };
+var DRAWDUR = { blood: 2000, treasure: 1800, nature: 2000, momentum: 650, fate: 1100, undead: 2000, greed: 1700, spark: 2300, smoke: 1900, sleet: 2300, beast: 2300, chord: 2000, eclipse: 2100, arcana: 2200 };
 var D0 = null;
 function drawFx3(dk, L, W, H, dur) {
   var cx = W / 2,
@@ -614,6 +614,18 @@ function drawCardAnim(d, dk, dl, el2, first) {
   } else if (dk === "sleet") {
     kf = SLEETKF;
     ease = "ease-out";
+  } else if (dk === "beast") {
+    kf = BEASTKF;
+    ease = "linear";
+  } else if (dk === "chord") {
+    kf = CHORDKF;
+    ease = "linear";
+  } else if (dk === "eclipse") {
+    kf = ECLIPSEKF;
+    ease = "linear";
+  } else if (dk === "arcana") {
+    kf = ARCANAKF;
+    ease = "linear";
   } else {
     var dist = Math.max(200, r.right + 60);
     kf = [
@@ -640,6 +652,10 @@ function drawCardAnim(d, dk, dl, el2, first) {
       dk === "spark" ||
       dk === "smoke" ||
       dk === "sleet" ||
+      dk === "beast" ||
+      dk === "chord" ||
+      dk === "eclipse" ||
+      dk === "arcana" ||
       dk === "forge" ||
       dk === "stone" ||
       dk === "stars" ||
@@ -848,6 +864,15 @@ function drawCardAnim(d, dk, dl, el2, first) {
       sparkDrawFx(L, W, H, dur);
     } else if (dk === "smoke") {
       smokeDrawFx(L, W, H, dur);
+    } else if (dk === "beast") {
+      D0 = d;
+      beastDrawFx(L, W, H, dur);
+    } else if (dk === "chord") {
+      chordDrawFx(L, W, H, dur);
+    } else if (dk === "eclipse") {
+      eclipseDrawFx(L, W, H, dur);
+    } else if (dk === "arcana") {
+      arcanaDrawFx(L, W, H, dur);
     } else if (dk === "sleet") {
       sleetDrawFx(L, W, H, dur);
       if (!reduceMo()) sleetRuneText(d, dur * 0.65, dur * 0.6, true);

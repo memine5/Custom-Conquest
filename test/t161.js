@@ -9,7 +9,7 @@ w.document.getElementById('m-sand').click();const D=w.RealmDebug(),C=D.cells,P=w
 const LIB=w.RealmSpark.LIB;const FXT0=w.RealmFxTier;
 const land=C.map((c,i)=>i).filter(i=>!C[i].sea&&!C[i].dungeon).slice(0,6);
 const mc=LIB.cards.filter(c=>c.deck==='momentum').map(c=>c.id),bc=LIB.cards.filter(c=>c.deck==='blood').map(c=>c.id);
-ok(mc.length>=14,'Momentum cards: '+mc.length);ok(bc.length>=13,'Blood cards: '+bc.length);
+ok(mc.length>=14,'Momentum cards: '+mc.length);ok(bc.length>=12,'Blood cards: '+bc.length);
 const svg=w.document.getElementById('map');
 const an=(e,kf,o)=>{};
 const pic=(id,t)=>{const g=w.document.createElementNS('http://www.w3.org/2000/svg','g');svg.appendChild(g);T.setT(t);let err=null;try{MP.picts[id](g,100,100,an)}catch(e){err=e.message}T.setT(0);if(err)errs.push(id+' '+err);const n=g.querySelectorAll('*').length;g.remove();return n};

@@ -504,9 +504,8 @@ body.spec #endvotebtn{display:none!important}
 #jbar .pkcard{animation:pkcard .35s cubic-bezier(.2,.9,.3,1.15) both}
 #jbar .pkrow{align-items:stretch}
 
-#ovcol{display:inline-flex;flex-direction:column;align-items:stretch;gap:3px}
-#ovcol .ovrow{display:flex;gap:8px}
-#ovcol #planrun{margin:0;font-size:11px;padding:2px 8px;line-height:1.3}
+#ovcol{display:inline-flex;align-items:center;gap:8px}
+#ovcol #planrun{margin:0}
 /* Trophy cards (Request DW) */
 .hcard.tro{--dc:#c9a24a;border-color:var(--dc);background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 22%,#17120a),#120e07);box-shadow:inset 0 3px 0 var(--dc),0 0 10px color-mix(in srgb,var(--dc) 35%,transparent);cursor:default}
 .hcard.tro .hph{color:color-mix(in srgb,var(--dc) 70%,#fff)}
@@ -526,3 +525,84 @@ body.spec #endvotebtn{display:none!important}
 @media (prefers-reduced-motion:no-preference){.hcard.tre::after{animation-delay:var(--d34,0s)}.hcard.tre::before{animation-delay:var(--d22,0s)}.hcard.tre{animation-delay:var(--d34,0s)}#phases .ph .phsub.phsubstill{animation:none}}
 
 .kwl .tsrc{font-style:italic;font-size:.82rem;opacity:.75;margin-right:2px}
+#pickbar.pbover{box-sizing:border-box;border-radius:14px 14px 0 0;justify-content:flex-start;box-shadow:0 -6px 22px rgba(0,0,0,.45);animation:pbRise .28s cubic-bezier(.2,.9,.3,1) both}
+@keyframes pbRise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#pickbar.pbover{animation:none}}
+#fxtiles{position:fixed;z-index:72;display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px;background:linear-gradient(180deg,rgba(26,20,10,.97),rgba(14,11,6,.97));border:1px solid color-mix(in srgb,var(--me,#c9a227) 55%,#3a2f1c);border-radius:10px 10px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.55);box-sizing:border-box;animation:pkin .3s cubic-bezier(.2,.8,.3,1.1)}
+#fxtiles .pkhd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#fxtiles .pkhd b{font:700 14px Cinzel,Georgia,serif;color:#f5d77a}
+#fxtiles .pkhd span{color:#cfc3a3;font-size:.82rem;flex:1}
+#fxtiles .pkhd button{min-height:28px;padding:2px 14px}
+#fxtiles .pkrow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px}
+#fxtiles .pkcard{animation:pkcard .35s cubic-bezier(.2,.9,.3,1.15) both}
+#fxtiles{z-index:98;border-radius:14px 14px 0 0;box-shadow:0 -6px 22px rgba(0,0,0,.45)}
+#fxtiles .pkrow{align-items:stretch}
+.songbar{position:absolute;top:4px;left:290px;display:flex;gap:6px;align-items:center;font-size:.72rem;color:var(--muted);pointer-events:auto}
+.songbar b{color:#cfe97a;font-weight:600}
+.songbar .chpip{padding:1px 7px;border-radius:999px;border:1px solid #46601a;opacity:.55}
+.songbar .chpip.on{opacity:1;background:#2c3d0a;color:#eef9c8}
+.songbar .chpip.last{box-shadow:0 0 0 1px #cfe97a}
+.songbar.going .chpip.on{background:#55731a;color:#fff}
+.songbar .chn{font-variant-numeric:tabular-nums;color:#eef9c8}
+@media(max-width:820px){.songbar{position:static;width:100%}}
+.hcard.chcont{position:relative;border:1px solid #b9dd5a;box-shadow:0 0 7px 1px rgba(180,220,70,.4),0 0 14px 2px rgba(120,170,30,.2);z-index:2}
+.hcard.chcont::before{content:"Keeps your Song";position:absolute;top:-11px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#4f6b12;color:#f4fbd8;font:700 9px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;box-shadow:0 0 4px rgba(180,220,70,.5);pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.hcard.chcont{animation:chPulse 2.2s ease-in-out infinite;animation-delay:var(--d22,0s)}}
+@keyframes chPulse{0%,100%{box-shadow:0 0 5px 1px rgba(180,220,70,.3),0 0 10px 2px rgba(120,170,30,.15)}50%{box-shadow:0 0 9px 2px rgba(200,235,100,.5),0 0 18px 4px rgba(130,180,40,.25)}}
+.ctab{margin-top:6px;padding-top:4px;border-top:1px solid rgba(255,255,255,.2);color:#7d7d88}
+.ctab>b{display:block;font-size:.58rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-bottom:1px;color:#6e6e79}
+.ctab.lit{color:#f1fad0;text-shadow:0 0 6px rgba(207,233,122,.85)}
+.ctab.lit>b{color:#cfe97a}
+.eclbar{position:absolute;top:4px;left:290px;display:flex;gap:6px;align-items:center;font-size:.72rem;color:var(--muted);pointer-events:auto}
+.eclbar b{font-weight:600;color:#e0587f}
+.eclbar.isnight b{color:#8fa3e8}
+.eclbar .ecb{display:flex;gap:2px}
+.eclbar .ecc{width:12px;height:9px;border-radius:2px;background:#3a3426;opacity:.5;border:1px solid #1c1a14}
+.eclbar .ecc.day{background:#8a1450}
+.eclbar .ecc.night{background:#4a5aa8}
+.eclbar .ecc.now{opacity:1;outline:2px solid #fff;outline-offset:1px}
+.eclbar .ecn{font-variant-numeric:tabular-nums}
+.ctab>span{display:inline!important}
+.ctab[data-ctab^="eclipse-"].lit{color:#ffd6e0;text-shadow:0 0 6px rgba(224,88,127,.8)}
+.ctab[data-ctab^="eclipse-"].lit>b{color:#e0587f}
+/* Arcana: mana bar by the hand and the spellbook pop-up (Request FI) */
+.manabar{position:absolute;top:4px;left:290px;display:flex;gap:6px;align-items:center;font-size:.72rem;color:var(--muted);pointer-events:auto}
+.manabar b{font-weight:600;color:#8e95f5}
+.manabar .arm{display:inline-block;width:110px;height:8px;border-radius:5px;background:rgba(75,79,214,.18);overflow:hidden}
+.manabar .arm i{display:block;height:100%;background:linear-gradient(90deg,#3a3fb8,#aab0ff);border-radius:5px}
+.manabar .arn{font-variant-numeric:tabular-nums}
+.manabar .arbtn{font:inherit;font-size:.72rem;padding:2px 8px;border-radius:6px;border:1px solid #3d35c8;background:rgba(75,79,214,.14);color:inherit;cursor:pointer}
+.manabar.cs .arbtn{background:#3d35c8;color:#fff;box-shadow:0 0 8px #3d35c8}
+#spellbook.arbook{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.35)}
+#spellbook .arbox{width:min(960px,96vw);max-height:78vh;overflow:auto;background:var(--panel,#14173a);border:1px solid #3d35c8;border-radius:12px 12px 0 0;padding:12px}
+#spellbook .arhead{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+#spellbook .arhead span{color:#8e95f5;font-variant-numeric:tabular-nums}
+#spellbook .arx{margin-left:auto;font:inherit;padding:3px 10px;border-radius:6px;border:1px solid var(--line,#555);background:transparent;color:inherit;cursor:pointer}
+#spellbook .argrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+#spellbook .artile{position:relative;text-align:left;font:inherit;padding:8px 10px 8px 10px;border-radius:10px;border:1px solid #3d35c8;background:rgba(75,79,214,.12);color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+#spellbook .artile:hover:not(.off){background:rgba(75,79,214,.28)}
+#spellbook .artile.off{opacity:.5;cursor:not-allowed;border-color:var(--line,#555);background:transparent}
+#spellbook .artile i{font-style:normal;font-size:.7rem;color:var(--muted)}
+#spellbook .artile p{margin:2px 0;font-size:.74rem;line-height:1.3}
+#spellbook .artile em{font-style:normal;font-size:.7rem;color:#e0a060}
+#spellbook .arc{position:absolute;top:6px;right:8px;min-width:22px;text-align:center;padding:1px 5px;border-radius:9px;background:#3d35c8;color:#fff;font-size:.72rem;font-weight:700}
+/* Request FN: the hand area is a thin strip (tabs + the tops of the cards) until the mouse is over it, then it grows up over the map */
+@media (hover:hover) and (min-width:821px){
+:root{--hbc:76px}
+body:not(.inarena) .mapwrap:has(>.handbar:not([hidden])){padding-bottom:var(--hbc)}
+body:not(.inarena) .handbar{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:var(--hbc);min-height:0!important;overflow-y:hidden;align-items:flex-start;z-index:6;transition:max-height .22s ease}
+body:not(.inarena) .handbar:hover,body:not(.inarena) .handbar:focus-within,body:not(.inarena) .handbar.hdo,body:not(.inarena) .handbar.hcs{max-height:var(--hmax,340px)}
+@media(hover:hover) and (min-width:821px){body:not(.inarena) .handbar .hcard{min-height:0!important}.hcard.hcmin .hq{display:none}.hcard.hcmin{padding:6px 8px 5px;gap:2px}.hcard.hcmin .hb{margin-top:3px}.hcard.hcmin .hb button{min-height:22px;padding:1px 8px}.hcard.hcmin .ht{font-size:.7rem;line-height:1.18}.hcard.hcmin .ctab{margin-top:1px;padding-top:1px}.hcard.hcmin b{font-size:.78rem;margin-top:0}.hcard.hcmin .hph{font-size:.5rem}.hcard.hcmin .hb button{min-height:20px;font-size:.72rem}}
+body:not(.inarena) .handbar:not(:hover):not(:focus-within):not(.hdo):not(.hcs) .hcard.nop{translate:0 0;filter:grayscale(.9) brightness(.78)}
+body:not(.inarena) .handbar:not(:hover):not(:focus-within):not(.hdo):not(.hcs) .hcard.hsil{filter:grayscale(1) brightness(.72)}
+}
+@media (prefers-reduced-motion:reduce){body .handbar{transition:none!important}}
+/* Request FQ: the spellbook window covers the side panel (Game / Chronicle) on wide screens */
+@media (min-width:821px){
+.side{position:relative}
+#spellbook.arside{position:absolute;inset:0;z-index:30;display:block;background:var(--panel,#0e1030);border-left:1px solid #3d35c8;animation:none}
+#spellbook.arside .arbox{width:auto;max-width:none;max-height:none;height:100%;border:0;border-radius:0;background:transparent;box-sizing:border-box}
+#spellbook.arside .argrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+}
+.hcard.arcs{--dc:#3d35c8;border-color:#3d35c8}
+.hcard.arcs.cslive{box-shadow:0 0 14px #3d35c8}

@@ -73,6 +73,12 @@ var RCP = {
     rcA(s, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1.25)", offset: 0.55 }, { transform: "scale(1)" }], { duration: 700, delay: 100, easing: "ease-out", fill: "both" });
     rcDust(g, x, y, 7, 100, "#c9a24a");
   },
+  abomination: function (g, x, y, col) {
+    rcRing(g, x, y + 4, 30, 0, "#7bd36a", 4);
+    var s = rcT(g, x, y + 6, "🧟", 22);
+    rcA(s, [{ opacity: 0, transform: "scale(.3) rotate(-20deg)" }, { opacity: 1, transform: "scale(1.2) rotate(6deg)", offset: 0.55 }, { transform: "scale(1)" }], { duration: 650, easing: "ease-out", fill: "both" });
+    rcDust(g, x, y, 7, 100, "#7bd36a");
+  },
   raider: function (g, x, y, col) {
     rcRing(g, x, y + 4, 34, 0, "#d9bd78", 5);
     var s = rcT(g, x, y + 6, "⚔️", 20);
@@ -284,7 +290,7 @@ var RCT = {
   airship: [[{ opacity: 0, transform: "translateY(-44px) rotate(-6deg)" }, { opacity: 1, transform: "translateY(-24px) rotate(5deg)", offset: 0.3 }, { transform: "translateY(-8px) rotate(-3deg)", offset: 0.65 }, { transform: "translateY(0) rotate(0deg)" }], 1100, "ease-out", 0],
   rise: [[{ opacity: 0, transform: "translateY(12px) scale(.6)", filter: "brightness(.3)" }, { opacity: 1, transform: "translateY(-3px) scale(1.05)", filter: "brightness(1.4)", offset: 0.7 }, { transform: "translateY(0) scale(1)", filter: "brightness(1)" }], 1000, "ease-out", 8],
 };
-var RCTMAP = { fort: "castle", citadel: "castle", general: "foot", raider: "fighter", archmage: "wizard", maelstrom: "storm", hydra: "dragon", chimera: "monster", juggernaut: "siege", abherald: "rise", abvessel: "rise", abmanif: "rise", faceless: "rise" };
+var RCTMAP = { fort: "castle", citadel: "castle", general: "foot", raider: "fighter", archmage: "wizard", maelstrom: "storm", hydra: "dragon", chimera: "monster", abomination: "monster", juggernaut: "siege", abherald: "rise", abvessel: "rise", abmanif: "rise", faceless: "rise" };
 function rcRecipe(id) {
   var d = def(id);
   return RCT[RCTMAP[id] || id] || RCT[RCTMAP[d && d.base]] || RCT[d && d.base] || RCT.rise;

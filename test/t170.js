@@ -15,16 +15,16 @@ let ch=null;
 for(let A=0;A<cells.length&&!ch;A++){if(!land(A))continue;for(const B of cells[A].nb){if(!land(B)||B===A)continue;for(const C of cells[B].nb){if(!land(C)||C===A||cells[A].nb.includes(C))continue;for(const E of cells[C].nb){if(!land(E)||E===B||E===A||cells[B].nb.includes(E)||cells[A].nb.includes(E))continue;ch={A,B,C,E};break}if(ch)break}if(ch)break}}
 ok(!!ch,'found a chain A-B-C-E');
 const {A,B,C,E}=ch;
-const reset=()=>{G.units=G.units.filter(u=>u.owner===9||u.def==='castle');G.plans=[];G.planRun={};G.battles=[];G.ph=PH.indexOf('Move');G.ms='prep';G.turn=3;G.ready={}};
+const reset=()=>{G.units=G.units.filter(u=>u.owner===9||u.def==='castle');G.plans=[];G.planOff={};G.battles=[];G.ph=PH.indexOf('Move');G.ms='prep';G.turn=3;G.ready={}};
 const plan=(seat,u,to)=>{const ids={};ids[u.id]=1;return D.applyIntent(seat,{a:'move',ids,to})};
 const go=()=>{D.applyIntent(1,{a:'next'});};
 // 1. toggle off: nothing runs
 reset();let u1=mk('fighter',A,1,{left:5});
 ok(plan(1,u1,C)==='' ,'a plan is stored in Plan ('+ (G.plans.length)+')');
 ok(G.plans.length===1&&G.plans[0].to===C,'plan targets C');
-w.RealmPlanRun.run();ok(u1.at===A,'runner ignores plans of a seat with the toggle off');
-D.applyIntent(1,{a:'planrun',on:true});ok(G.planRun[1]===true,'the toggle is stored per seat');
-D.applyIntent(1,{a:'planrun',on:false});ok(!G.planRun[1],'and can be switched off');
+D.applyIntent(1,{a:'planrun',on:false});w.RealmPlanRun.run();ok(u1.at===A,'runner ignores plans of a seat with the toggle off');
+D.applyIntent(1,{a:'planrun',on:true});ok(!G.planOff[1],'plans run unless a seat switches them off');
+D.applyIntent(1,{a:'planrun',on:false});ok(G.planOff[1]===true,'and can be switched off');
 // 2. toggle on: runs to the destination step by step
 reset();u1=mk('fighter',A,1,{left:5});plan(1,u1,C);D.applyIntent(1,{a:'planrun',on:true});
 const mvs0=G.mvseq||0;w.RealmPlanRun.run();
@@ -47,7 +47,7 @@ reset();u1=mk('fighter',A,1,{left:5});plan(1,u1,C);D.applyIntent(1,{a:'planrun',
 for(let k=1;k<=4;k++){try{D.applyIntent(k,{a:'ready'})}catch(e){}}
 ok(G.ms==='move'||u1.at===C,'Plan ends into Go ('+G.ms+')');
 ok(u1.at===C,'the plan ran when Go started ('+u1.at+')');
-ok(!G.planRun||!G.planRun[1],'the toggle is cleared for the next turn');
+ok(!G.planOff||!G.planOff[1],'the toggle is cleared for the next turn');
 // button
 G.ms='prep';G.ph=PH.indexOf('Move');w.render&&w.render();
 ok(errs.length===0,'no errors '+errs.slice(0,2));

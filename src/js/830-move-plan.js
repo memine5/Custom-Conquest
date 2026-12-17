@@ -2,7 +2,7 @@
    G.ms = "prep" (shown as "Plan") or "move" (shown as "Go"). Plan always comes first (it is skipped only when the whole Move phase is).
    In Plan, moving a stack doesn't move it: it stores a PLAN (G.plans) that is drawn as a dashed path and a transparent
    copy on the landing space. Plans stay visible for the whole Move phase and are only a reminder (they never carry out).
-   Only you (and allies, unless you hide them: G.planHide[seat]) see your plans. */
+   Only you (and allies, unless you hide them: G.planHide[seat]) see your plans. A player who has played Dowsing sees every plan. */
 function msOn() {
   return !!(G && !sbFree() && PH[G.ph] === "Move" && G.ms === "prep");
 }
@@ -24,7 +24,7 @@ function planSeat() {
   return logViewer();
 }
 function planSeen(p, v) {
-  return p.o === v || (allied(v, p.o) && !(G.planHide || {})[p.o]);
+  return p.o === v || (allied(v, p.o) && !(G.planHide || {})[p.o]) || !!(G.cards && G.cards.dws && G.cards.dws[v]);
 }
 /* drop plans whose units are gone or have moved on */
 function planClean() {

@@ -23,3 +23,14 @@ SNDUIM.intro = function (n) {
     return r;
   };
 })();
+/* stepping out of the overview into the realm: a rising horn over a drum, ending on a bright chord */
+SNDUIM.enter = function () {
+  sndPlay("uim-enter", 0, function () {
+    sndTone({ at: 0, dur: 420, type: "sine", f0: 80, f1: 50, gain: 0.08, atk: 0.01 });
+    sndNoise({ at: 0, dur: 200, type: "lowpass", f0: 900, f1: 250, q: 0.7, gain: 0.035, atk: 0.01 });
+    sndTone({ at: 60, dur: 700, type: "sawtooth", f0: 196, f1: 294, gain: 0.03, atk: 0.12, wet: 0.35 });
+    [392, 494, 587, 784].forEach(function (f, i) {
+      sndTone({ at: 380 + i * 70, dur: 950, type: "triangle", f0: f, f1: f, gain: 0.032, atk: 0.03, wet: 0.35 });
+    });
+  });
+};

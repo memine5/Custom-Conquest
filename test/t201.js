@@ -16,7 +16,7 @@ ok(G.bs.lairs.every(L=>tags.some(t=>t.textContent.includes(R.pool[L.bi].name))),
 const cols=new Set(tags.map(t=>t.getAttribute('fill')));ok(cols.size===tags.length,'every lair has its own colour ('+[...cols].join(' ')+')');
 ok(lay.querySelectorAll('path[stroke-linecap]').length>=G.bs.lairs.length*6,'bold outline segments are drawn');
 // roaming: no enemies in the lair
-const L=G.bs.lairs[0];const seen=new Set();let left=false,inside=true;
+const L=G.bs.lairs[0];{const b=R.unit(L);L.bi=R.pool.findIndex(x=>x.dk==='blood');b.def=R.pool[L.bi].id}const seen=new Set();let left=false,inside=true;
 for(let i=0;i<14;i++){R.moveAll();const u=R.unit(L);seen.add(u.at);if(u.at!==L.mid)left=true;if(!L.cells.includes(u.at))inside=false}
 ok(left,'the boss leaves the middle of its lair when nobody is there');ok(inside,'it always stays on lair spaces');ok(seen.size>1,'and visits several spaces ('+seen.size+')');
 // an enemy stack it can beat still draws it in

@@ -211,9 +211,7 @@ var ARCHMIN = { t: -1, open: false };
       if (hbx && !hbx.hidden) {
         var rr = hbx.getBoundingClientRect();
         if (rr.height) {
-          bar.style.bottom = Math.max(8, innerHeight - rr.top + 8) + "px";
-          bar.style.left = rr.left + "px";
-          bar.style.width = rr.width + "px";
+          pbPlace(bar, rr);
         }
       }
     } catch (e) {}

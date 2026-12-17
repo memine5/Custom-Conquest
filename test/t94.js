@@ -11,7 +11,7 @@ const C=()=>G().cards;
 ok(I.hmax(1)===5&&I.tmax(1)===3,'defaults: event hand 5, Treasure hand 3: '+I.hmax(1)+'/'+I.tmax(1));
 G().cardset={eh:7,th:2,ed:1,td:1,so:2,bf:true};ok(I.hmax(1)===7&&I.tmax(1)===2,'custom sizes read from the settings');
 // opening hand with the Stars deck (Celestial Alignment is a permanent buff)
-function fresh(cs){G().cardset=cs;D().perform({a:'deck',deck:deck('stars').id});C().started=false;C().opened=false;C().hand[1]=[];C().disc[1]=[]}
+function fresh(cs){G().cardset=cs;D().perform({a:'deck',deck:deck('nebula').id});C().started=false;C().opened=false;C().hand[1]=[];C().disc[1]=[]}
 fresh({eh:5,th:3,ed:0,td:0,so:2,bf:true});
 const buffs=['stars-celestial-alignment'].filter(id=>C().pile[1].includes(id));
 G().ph=0;I.drawPhase();

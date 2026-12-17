@@ -79,7 +79,9 @@ function fxSound(fx) {
   }
   var mode = f2.trig ? "trig" : f2.spawn || f2.tick ? "tick" : "play",
     t = fxTier(cid, f2, mode);
-  sndCardPlay(cid, t, { n: (f2.at && f2.at.length) || 1, mine: typeof ctl === "function" ? !!ctl(f2.k) : true });
+  /* a card with a Night sound plays it when it was played at Night (x.n) */
+  var sid = f2.x && f2.x.n && SNDREG[cid + "#n"] ? cid + "#n" : cid;
+  sndCardPlay(sid, t, { n: (f2.at && f2.at.length) || 1, mine: typeof ctl === "function" ? !!ctl(f2.k) : true });
 }
 function sndTrapSet() {
   sndPlay("trapset", 0, function () {

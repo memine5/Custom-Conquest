@@ -12,14 +12,14 @@ var BOSSKW = {
   "maddening melody": "Enemy units entering its lair have a 20% chance to become allied for the turn.",
   bulwark: "This unit is surrounded by a shield that covers its space and every space next to it. Enemy units can\u2019t enter or leave those spaces until the shield is broken. The shield follows the unit as it moves.",
   overgrowth: "Plants a hidden Sinkhole, Brambles or Ambush trap on a free lair space each turn. An Ambush summons dungeon guardians that scale with strength.",
-  reflect: "Creates three illusory copies of itself each turn. The boss has a 50% chance to join a battle where a copy stood.",
+  reflect: "Creates two illusory copies of itself each turn. The boss has a 50% chance to join a battle where a copy stood.",
 };
 /* deck -> [normal keywords, unique keyword] */
 var BOSSKWS = {
   stone: [[], "bulwark"],
   sleet: [["Amphibious"], "maddening melody"],
-  smoke: [["First strike", "Blink"], "vanishing"],
-  spark: [["Draconic breath"], "scorch"],
+  smoke: [["First strike"], "vanishing"],
+  spark: [["Draconic breath", "Flying"], "scorch"],
   nature: [[], "overgrowth"],
   stars: [["Arcane sight"], "starfall"],
   forge: [[], "salvage"],
@@ -28,7 +28,7 @@ var BOSSKWS = {
   momentum: [["Run amok", "First strike"], "trample"],
   blood: [[], "siphon"],
   greed: [[], "tribute"],
-  undead: [[], "rot"],
+  undead: [["Storm surge"], "rot"],
 };
 var BOSSPW = {
   stone: ["Heart of the Mountain", "All your units have Tough and all your constructions have +5 HP."],
@@ -81,6 +81,7 @@ function bossTipDef(u, d) {
   var pw = BOSSPW[BOSSPOOL[d.bi].dk],
     L = u.lair !== undefined && G.bs ? G.bs.lairs[u.lair] : null;
   o.kw = (d.kw || []).concat([
+    { n: "Outnumbered", d: "Effect: this boss rolls one extra d6 for every enemy unit in the fight, counted every combat round." },
     { n: "Trophy card: " + pw[0], d: pw[1] + " Held by: " + (G.bs && G.bs.pw[BOSSPOOL[d.bi].name] ? F[G.bs.pw[BOSSPOOL[d.bi].name]].name : "nobody") + "." },
   ]);
   if (u.shm)
@@ -260,6 +261,7 @@ function bossStarfall() {
   G.bs.lairs.forEach(function (L) {
     var u = bossUnit(L);
     if (!u || !bkw(u, "starfall")) return;
+    if (typeof wbBig === "function" && wbBig(u) && typeof baiSeerCast === "function") return baiSeerCast(L, u);
     var cs = L.cells.slice(),
       pick = [];
     while (pick.length < 2 && cs.length) pick.push(cs.splice(Math.floor(Math.random() * cs.length), 1)[0]);
@@ -457,7 +459,7 @@ function bossLiving(k) {
     } catch (e) {}
     return tt.apply(this, arguments);
   };
-  /* Reflect: the copies fill out the lair. Each turn the old copies that share a space shimmer to empty lair spaces and three new copies
+  /* Reflect: the copies fill out the lair. Each turn the old copies that share a space shimmer to empty lair spaces and two new copies
    step out of the boss into empty spaces; spaces are shared only when every lair space already holds one. */
 function reflectSpread(L, u) {
   var copies = function () {
@@ -487,7 +489,7 @@ function reflectSpread(L, u) {
       }
     }
   });
-  for (var ci = 0; ci < 3; ci++) {
+  for (var ci = 0; ci < 2; ci++) {
     var e = empty(),
       to = e.length ? e[Math.floor(Math.random() * e.length)] : L.cells[Math.floor(Math.random() * L.cells.length)],
       c = ilPhantom(u, u.at);
@@ -517,9 +519,13 @@ function reflectSpread(L, u) {
       wbReveal(cp.lair, b.at);
       return;
     }
+    /* the boss swaps places with the copy it steps out of: the copy takes the boss's old space */
+    var old = bu.at;
     bu.at = b.at;
     bu.moved = true;
-    log(L.nm + " steps out of the illusion to fight at " + cells[b.at].name + ".");
+    cp.at = old;
+    cp.mv = { s: (G.mvseq = (G.mvseq || 0) + 1), r: [b.at, old], tp: 1 };
+    log(L.nm + " steps out of the illusion to fight at " + cells[b.at].name + " and swaps places with its copy.");
     try {
       saSides();
     } catch (e) {}

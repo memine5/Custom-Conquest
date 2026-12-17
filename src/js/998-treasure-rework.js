@@ -148,6 +148,7 @@ window.RealmTreasure = {
   mvOf: mvOf,
   autoHid: autoHid,
   hmax: hmax,
+  tmax: tmax,
   priceFor: priceFor,
   income: income,
   kw: kw,

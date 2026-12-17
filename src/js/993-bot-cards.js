@@ -2,7 +2,7 @@
    Only a short list of simple cards (no target to pick) is played. Every other card in a bot's hand is discarded so
    the hand keeps drawing. A card is played through the normal playfx intent, so popups, sounds and Premonition
    work as for a person. BOTCARDS[id] = when it is worth playing. */
-var BOTDECKS = ["stone", "greed", "momentum", "stars", "nature", "spark", "smoke", "sleet", "undead"];
+var BOTDECKS = ["stone", "greed", "momentum", "nature", "spark", "smoke", "sleet", "undead"];
 function botFight(k) {
   return (G.battles || []).some(function (b) {
     return !b.done && (b.sides || []).indexOf(k) >= 0;
@@ -25,9 +25,6 @@ var BOTCARDS = {
   "greed-embezzlement": botYes,
   "greed-tribute": botYes,
   "greed-plunder": botYes,
-  "stars-celestial-alignment": botYes,
-  "stars-stardust": botYes,
-  "stars-supernova": botFight,
   "forge-salvage": botYes,
   "stone-quarry": botYes,
   "stone-toll-gates": botYes,
