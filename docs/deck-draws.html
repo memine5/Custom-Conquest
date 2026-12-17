@@ -1209,7 +1209,7 @@ const PICKS={
  stone:["Ground slam","The Mountain Warden slams the ground and a glowing fissure splits the earth, grows across the field and bursts open under the targets.","slam","","#e67e22"],
  fate:["Glitch","The targets are sliced into strips that slip sideways with a colour split with static bars flashing, as Fate cards do.","glitch","","#ff4ad6"],
  plague:["Grasping hands","Dead hands claw up out of the ground and grab each target hit.","hands","","#8fe04a"],
- greed:["Tax collector","King Midas: the Hoarder reaches out and a gold sheen climbs each unit from the feet up until it is solid gold, with glints. The units return to normal afterwards.","tax","","#f1c40f"],
+ greed:["Tax collector","Each unit spins into a coin where it stands. The Hoarder runs over, scoops up the coins in a flash and runs back. The units return afterwards.","tax","","#f1c40f"],
  illusion:["Phantom copy","A copy of the boss appears behind the target, strikes it and poofs into smoke.","mirrorcopy","","#9b84c9"],
  spark:["Inferno breath","A violent dragon attack: a screen of fire, flaming debris, a white-hot flash and flames that linger on the target.","flame","","#ff7a1a"],
  smoke:["Quick teleport strike","Shadow strike in half a second: blink in, one cut, gone. No eyes.","quick","","#7b6a9c"],
@@ -1264,17 +1264,20 @@ Object.assign(PICKKIND,{
    fly(e,[{opacity:1},{opacity:0,offset:.05},{opacity:0,offset:.8},{opacity:1}],1200,i*90,"steps(1,end)")});
   for(let i=0;i<7;i++){const bar=add(s,"div","fx",`left:${TXX-44}px;top:${BY-52+R(0,104)}px;width:${R(40,90)}px;height:${R(3,9)}px;background:${["#ff4ad6","#35e8ff","#fff"][i%3]};z-index:10`);fly(bar,[{opacity:0},{opacity:1,offset:.2},{opacity:0,offset:.4},{opacity:1,offset:.6},{opacity:0}],1000,i*70,"steps(1,end)")}
   await wait(900,st);bHit(s,st,"#ff4ad6");bShake(t);await wait(1500,st)},
- async tax(s,st,o){const{b,t}=bStage(s,o.d);await wait(700,st);
-  /* Midas touch: a gold sheen climbs each unit from the feet up until it is solid gold, with glints, then it fades back */
-  const gl=add(s,"div","fx",`left:${BX+34}px;top:${BY-6}px;width:${TXX-BX-50}px;height:12px;border-radius:6px;background:linear-gradient(90deg,rgba(255,230,120,0),rgba(255,214,70,.9),rgba(255,255,255,.9));box-shadow:0 0 16px #f1c40f;transform-origin:left center;z-index:6`);
-  fly(gl,[{transform:"scaleX(0)",opacity:1},{transform:"scaleX(1)",opacity:1,offset:.6},{opacity:0}],900);await wait(700,st);
-  t.forEach((e,k)=>{const x=parseFloat(e.style.left),y=parseFloat(e.style.top),d0=k*320;
-   const g=em(s,"🛡️",x,y,28,8);g.style.filter="sepia(1) saturate(16) hue-rotate(-16deg) contrast(1.25) brightness(1.05) drop-shadow(0 0 8px #f1c40f)";
-   fly(g,[{clipPath:"inset(100% 0 0 0)",opacity:1},{clipPath:"inset(0 0 0 0)",opacity:1,offset:.35},{clipPath:"inset(0 0 0 0)",opacity:1,offset:.8},{clipPath:"inset(0 0 0 0)",opacity:0}],2200,d0,"ease-in-out");
-   fly(e,[{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-50%) scale(1.12)",offset:.4},{transform:"translate(-50%,-50%) scale(1)",offset:.5},{transform:"translate(-50%,-50%)"}],900,d0+500);
-   for(let q=0;q<5;q++){const sp=em(s,"✦",x+R(-14,14),y+R(-18,18),R(10,16),10);sp.style.color="#fff3b0";sp.style.textShadow="0 0 8px #f1c40f";fly(sp,[{opacity:0,transform:"translate(-50%,-50%) scale(0) rotate(0)"},{opacity:1,transform:"translate(-50%,-50%) scale(1.3) rotate(45deg)",offset:.4},{opacity:0,transform:"translate(-50%,-50%) scale(.2) rotate(90deg)"}],700,d0+500+q*180)}
-   const c=em(s,"🪙",x,y-14,14,10);fly(c,[{opacity:0,transform:"translate(-50%,-50%) scale(.4)"},{opacity:1,transform:"translate(-50%,-50%) translateY(-22px) scale(1.2) rotate(180deg)",offset:.4},{opacity:0,transform:"translate(-50%,-50%) translateY(-6px) scale(.8) rotate(360deg)"}],900,d0+1000)});
-  await wait(1700,st);bHit(s,st,"#f1c40f");await wait(1700,st)},
+ async tax(s,st,o){const{b,t}=bStage(s,o.d);await wait(600,st);
+  const X1=TXX-46;
+  /* each unit spins into a coin on the spot */
+  t.forEach((e,k)=>{const x=parseFloat(e.style.left),y=parseFloat(e.style.top);
+   fly(e,[{opacity:1,transform:"translate(-50%,-50%)"},{opacity:1,transform:"translate(-50%,-50%) scaleX(0)",offset:.1},{opacity:0,transform:"translate(-50%,-50%) scaleX(0)",offset:.11},{opacity:0,offset:.78},{opacity:1,transform:"translate(-50%,-50%)"}],3600,k*120,"ease-in-out");
+   const c=em(s,"🪙",x,y,28,8);fly(c,[{opacity:0,transform:"translate(-50%,-50%) scaleX(0)"},{opacity:0,offset:.09},{opacity:1,transform:"translate(-50%,-50%) scaleX(1) scale(1.25)",offset:.16},{opacity:1,transform:"translate(-50%,-50%) rotate(0)",offset:.2},{opacity:1,offset:.5},{opacity:0,transform:"translate(-50%,-50%) scale(.3)",offset:.54},{opacity:0}],3600,k*120);
+   fly(c,[{transform:"translate(-50%,-50%) rotateY(0)"},{transform:"translate(-50%,-50%) rotateY(360deg)"}],1200,k*120+400).effect.updateTiming({iterations:2,composite:"replace"})});
+  await wait(900,st);
+  /* the boss runs over, scoops the coins and runs back */
+  fly(b,[{transform:"translate(-50%,-50%) skewX(0)"},{transform:`translate(calc(-50% + ${X1-BX}px),-50%) skewX(-16deg) scale(1.1)`,offset:.4},{transform:`translate(calc(-50% + ${X1-BX}px),-50%) skewX(0) scale(1.15)`,offset:.5},{transform:`translate(calc(-50% + ${X1-BX}px),-50%) skewX(0) scale(1.15)`,offset:.58},{transform:"translate(-50%,-50%) skewX(16deg) scale(1.05)",offset:.92},{transform:"translate(-50%,-50%)"}],1900,0,"cubic-bezier(.5,0,.4,1)");
+  for(let i=0;i<5;i++){const d=dot(s,BX+30+i*10,BY+30,R(7,12),"radial-gradient(circle,rgba(200,180,140,.7),transparent 70%)",5);fly(d,[{opacity:0,transform:"scale(.3)"},{opacity:.8,offset:.3},{opacity:0,transform:"translate(14px,-12px) scale(1.6)"}],600,i*90)}
+  await wait(900,st);bHit(s,st,"#f1c40f");
+  for(let k=0;k<3;k++){const[x,y]=tgtAt(k);const cc=dot(s,x,y,3,"#ffd36a",9);fly(cc,[{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(5)"}],500,k*80)}
+  await wait(1900,st)},
  async skybeam(s,st,o){const{b,t}=bStage(s,o.d);await wait(400,st);rise(b,6,600);
   /* the Nebula card look: stars twinkle in the sky, link into a constellation and each falls as a streak onto a unit */
   const pts=[[170,24],[214,44],[244,20],[190,66]];pts.forEach((p,i)=>twk(s,p[0],p[1],18,i*160));
