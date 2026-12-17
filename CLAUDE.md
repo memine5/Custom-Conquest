@@ -61,6 +61,7 @@ jsdom tests load `build/realm-map.html` via `test/lib.js` (d3 inlined from `node
 - Respect `prefers-reduced-motion`; animations are skipped under it.
 
 ## Where we left off
+Request FS (version 10): Arcana max mana = 20 x Event hand size (`arMax` in 998-arcana-deck.js; Pact text, mana bar tip, changelog say 20); t225.
 Request FR (version 10): Counterspell card in the hand (`.hcard.arcs[data-cs=1]` added by the Arcana renderHandBar wrapper while `G.pend` can be countered, removed by `renderPend` in 270 when not live, class `hcs` on `#handbar` keeps the collapsed hand open); the step-by-step move loop in 680 skips dungeon spaces for groups that are not all heroes (the flier used to end in or in front of the dungeon when a trap forced stepping; reproduced and fixed); `pileSorted` (910) lists Lasting cards first; `SNDUIM.enter` (984) from the overview `close()` in 320; t225 extended, t232.
 Request FQ (version 10): Arcana: the `drawPhase` wrapper in 998-arcana-deck.js banks `G.cardset.so` draws after the opening (Pact releases 10 x); spellbook = `#spellbook.arside` window over `.side` (CSS end of 020, wide screens only; pop-up when narrow), tab `.arpvtab` added to `.pvtabs` by the renderHandBar wrapper, `arBookToggle`, castable tiles first; t231.
 Request FP (version 10): in the collapsed hand `.hcard.nop` (cannot be played) is not dropped 33% and is greyed (`grayscale(.9)`), `.hsil` greyed the same; the existing `translate:0 33%` returns when the hand is open (rules next to the hover rule at the end of 020).

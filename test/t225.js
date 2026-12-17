@@ -30,7 +30,7 @@ ok(A.on(seat)&&A.mana(seat)===20,'banked 2 draws = 20 mana ('+A.mana(seat)+')');
 ok(C().hand[seat].length===0,'the hand holds no spells');
 A.draw(seat,1);ok(A.mana(seat)===30,'a draw is +10 mana, no card added');
 ok(C().hand[seat].length===0,'no card was added');
-A.draw(seat,40);ok(A.mana(seat)===A.max(seat),'mana is capped at 10 x hand size ('+A.mana(seat)+'/'+A.max(seat)+')');
+A.draw(seat,40);ok(A.mana(seat)===A.max(seat),'mana is capped at 20 x hand size ('+A.mana(seat)+'/'+A.max(seat)+')');
 const fill=()=>{A.st(seat).mana=A.max(seat)};
 // Alchemy
 fill();let g0=G().gold[seat];ok(cast('Alchemy',{},'Income')==='','Alchemy');

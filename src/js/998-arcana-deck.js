@@ -1,6 +1,6 @@
 /* ===== Arcana deck (Request FI): mana and a spellbook. =====
    The deck holds one real card, the Arcane Pact (Lasting, Draw). Once it is played the player draws no Event cards: every card they
-   would draw gives 10 mana instead (max 10 x hand size) and the 20 spells of the spellbook can be cast with mana.
+   would draw gives 10 mana instead (max 20 x hand size) and the 20 spells of the spellbook can be cast with mana.
    G.fx.ar[seat] = {on, mana, bank, cap:{t,n}, kil:{t,n}}
      on    the Pact was played      bank  cards drawn before the Pact (turned into mana when it is played)
      cap   spaces captured on turn t  kil   enemy units killed on turn t (read by Siphon Mana and Soul Harvest)
@@ -89,7 +89,7 @@ ARSPELLS.forEach(function (s) {
   ARIDS.push(id);
 });
 var ARPACTTEXT =
-  "Open your spellbook. From now on every Event card you would draw gives you 10 mana instead, up to 10 mana for each Event card your hand can hold. Gain the mana for the Event cards you drew before playing this, including your starting hand. Cast the spells of your spellbook by paying mana.";
+  "Open your spellbook. From now on every Event card you would draw gives you 10 mana instead, up to 20 mana for each Event card your hand can hold. Gain the mana for the Event cards you drew before playing this, including your starting hand. Cast the spells of your spellbook by paying mana.";
 BC.arcana = [[1, "Draw", "Arcane Pact", ARPACTTEXT]].concat(
   ARSPELLS.map(function (s) {
     return [1, s[1], s[0], "Pay " + s[2] + " mana. " + s[3]];
@@ -182,7 +182,7 @@ function arMana(k) {
   return s && s.on ? s.mana : 0;
 }
 function arMax(k) {
-  return 10 * hmax(k);
+  return 20 * hmax(k);
 }
 function arGain(k, n) {
   var s = arSt(k),
@@ -721,7 +721,7 @@ document.addEventListener("keydown", function (ev) {
       b.id = "manabar";
       b.className = "manabar" + (G.pend && G.pend.k !== k && arCanCounter(k) ? " cs" : "");
       b.title =
-        "Your mana. Every Event card you would draw gives 10 mana, up to " + mx + " (10 for each Event card your hand can hold). Spend it on spells from your spellbook.";
+        "Your mana. Every Event card you would draw gives 10 mana, up to " + mx + " (20 for each Event card your hand can hold). Spend it on spells from your spellbook.";
       b.innerHTML =
         "<b>🔮 Mana</b>" +
         '<span class="arm"><i style="width:' +
