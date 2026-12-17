@@ -101,6 +101,67 @@
     swell(B, 0, 900, 0.025, 300, 1200);
     thud(B, 500, 0.07);
   });
+  /* Night variants (request FW): played instead of the Day sound when the card was played at Night. Low pads, soft bells, muted coins. */
+  function defN(id, fn) {
+    R[id + "#n"] = { one: fn };
+  }
+  defN("eclipse-turning-sky", function (t, n, B) {
+    pad(B, 0, 196, 800, 0.05);
+    swell(B, 200, 800, 0.035, 2400, 500);
+    brass(B, 800, 262, 500, 0.05);
+    bell(B, 1000, 1047, 0.05);
+  });
+  defN("eclipse-watchfire", function (t, n, B) {
+    sndPlay("ecrack", B, function () {
+      sndNoise({ at: B, dur: 400, type: "bandpass", f0: 900, f1: 200, q: 0.8, gain: 0.03, atk: 0.01, wet: 0.3 });
+    });
+    thud(B, 380, 0.06);
+    coin(B, 600, 0.03);
+    coin(B, 900, 0.03);
+    pad(B, 1000, 165, 700, 0.04);
+  });
+  defN("eclipse-harvest-moon", function (t, n, B) {
+    pad(B, 0, 175, 1000, 0.06);
+    swell(B, 150, 900, 0.025, 300, 900);
+    bell(B, 800, 784, 0.045);
+  });
+  defN("eclipse-rally-at-dusk", function (t, n, B) {
+    for (var i = 0; i < 4; i++) thud(B, i * 160, 0.05 + i * 0.01);
+    pad(B, 100, 131, 1000, 0.05);
+    brass(B, 700, 175, 600, 0.05, "ebrass2");
+  });
+  defN("eclipse-tithe-of-light", function (t, n, B) {
+    bell(B, 0, 523, 0.04);
+    coin(B, 300, 0.03);
+    coin(B, 560, 0.03);
+    coin(B, 820, 0.025);
+  });
+  defN("eclipse-fickle-fate", function (t, n, B) {
+    coin(B, 0, 0.04);
+    coin(B, 500, 0.035);
+    coin(B, 1000, 0.03);
+    pad(B, 200, 147, 1500, 0.04);
+  });
+  defN("eclipse-solar-flare", function (t, n, B) {
+    swell(B, 0, 380, 0.04, 400, 2500);
+    sndPlay("eflare", B + 330, function () {
+      sndNoise({ at: B + 330, dur: sndSz(t, 500, 750, 1100), type: "bandpass", f0: 2400, f1: 400, q: 0.7, gain: 0.07, atk: 0.004, wet: 0.4 });
+      sndTone({ at: B + 330, dur: 500, type: "sawtooth", f0: 140, f1: 50, gain: 0.07, atk: 0.004, wet: 0.4, grit: 2 });
+    });
+    bell(B, 520, 1760, 0.03);
+    bell(B, 640, 2093, 0.025, "ebell2");
+    bell(B, 760, 1568, 0.025);
+  });
+  defN("eclipse-stand-at-first-light", function (t, n, B) {
+    pad(B, 0, 147, 900, 0.06);
+    thud(B, 350, 0.07);
+    bell(B, 450, 659, 0.04);
+  });
+  defN("eclipse-long-shadow", function (t, n, B) {
+    swell(B, 0, 900, 0.03, 1200, 250);
+    pad(B, 0, 98, 1100, 0.06);
+    thud(B, 800, 0.05);
+  });
   /* lock-in sound when Eclipse is picked in the lobby: a warm two-note rise, then a cold low answer */
   SNDLOCK.eclipse = function () {
     sndLk(function () {
