@@ -29,6 +29,12 @@ var WSET = [
     max: 20,
   },
   {
+    k: "w_boss",
+    t: "Boss kingdoms",
+    d: "Every kingdom starts with its own boss (from its deck) that lives in its homeland. A kingdom whose boss dies is out. The last kingdom with a living boss wins. Every player starts with their deck’s Trophy card.",
+    def: false,
+  },
+  {
     k: "w_turn",
     t: "Turn limit",
     d: "When this turn ends, the player with the most points wins. A land space is worth 1 point and a sea space 0.25. Gold breaks ties.",
@@ -371,6 +377,12 @@ function renderWin() {
   if (m.dom) {
     var lc = landCount(k);
     p.push("Domination: " + Math.floor((lc.o * 100) / lc.t) + "% (goal " + domGoal() + "%)");
+  }
+  if (m.boss && G.bs) {
+    var bl = G.bs.lairs.filter(function (L) {
+      return L.home && !L.out;
+    });
+    p.push("Bosses: " + bl.length + " kingdom" + (bl.length === 1 ? "" : "s") + " left");
   }
   if (m.koth && W.hold && W.hold.t) {
     var ht = W.hold.t,

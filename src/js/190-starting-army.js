@@ -131,6 +131,20 @@ function renderTreasury() {
     bf.checked = L.set.bf !== false;
     bf.disabled = !host;
   }
+  var tro = $g("lt-tro");
+  if (tro) {
+    if (!tro.getAttribute("data-b")) {
+      tro.setAttribute("data-b", "1");
+      tro.addEventListener("change", function () {
+        if (NET.role === "guest" || !NET.lobby) return;
+        NET.lobby.set.tro = !!tro.checked;
+        render();
+        broadcast();
+      });
+    }
+    tro.checked = !!L.set.tro;
+    tro.disabled = !host;
+  }
   if (document.activeElement !== g) g.value = gv;
   if (document.activeElement !== a) a.value = av;
   g.disabled = !host;

@@ -379,6 +379,7 @@ function startLobby() {
     td: L.set && L.set.td != null ? +L.set.td : 1,
     so: L.set && L.set.so != null ? +L.set.so : 2,
     bf: !(L.set && L.set.bf === false),
+    tro: !!(L.set && L.set.tro),
   };
   if (L.set && L.set.gold != null) {
     var sg0 = Math.max(0, Math.min(999, +L.set.gold || 0));
@@ -517,6 +518,10 @@ var GTERMS = [
   [
     "World bosses",
     "A lobby modifier that replaces dungeons. Each kingdom has a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. The kingdom that beats one gets 50g (scaled by the boss\u2019s strength), 1 artifact and its Trophy card. It returns 5 turns later.",
+  ],
+  [
+    "Boss kingdoms",
+    "A win condition. Every kingdom starts with its own boss, the boss of its deck, in its homeland, and everyone starts with their deck\u2019s Trophy card. The homeland is the boss\u2019s lair. A boss roams its homeland by itself, grows stronger as the game goes on, and cannot be damaged by cards. Click your boss in the Move phase to make it Roam homeland, Guard, Chase another kingdom or Hold position. A kingdom whose boss dies is out. The last kingdom with a living boss wins.",
   ],
   [
     "Random events",
