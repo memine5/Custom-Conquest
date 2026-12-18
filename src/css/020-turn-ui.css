@@ -832,10 +832,10 @@ body.mob.moblan.mobhcol.mobmap #handbar:not([hidden]),body.mob.mobmap.mobhandope
 /* Request HJ: while a pick bar is up (or just left), the other Draw-phase bars wait */
 body.pqbusy #jbar,body.pqbusy #chbar,body.pqbusy #bkbar{display:none!important}
 .oathbar{position:absolute;top:4px;left:290px;display:flex;gap:6px;align-items:center;font-size:.72rem;color:var(--muted);pointer-events:auto}
-.oathbar b{font-weight:600;color:#e3b448}
+.oathbar b{font-weight:600;color:#f3dc8a}
 .oathbar .oab{display:flex;gap:2px}
 .oathbar .oac{width:10px;height:10px;border-radius:50%;background:#3a3426;opacity:.5;border:1px solid #1c1a14}
-.oathbar .oac.on{background:#e3b448;opacity:1}
+.oathbar .oac.on{background:#f3dc8a;opacity:1}
 .oathbar .oan{font-variant-numeric:tabular-nums}
 .oathbar .oaw{opacity:.75}
-.oathbar .oaw.ok{opacity:1;color:#e3b448}
+.oathbar .oaw.ok{opacity:1;color:#f3dc8a}

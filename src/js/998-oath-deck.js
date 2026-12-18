@@ -4,7 +4,7 @@
    offered again until all three have been. Kept or broken is settled when the turn ends (Recruit and Income count too).
    Other state in G.fx: oaw (Blade Ward), osf (Shield of Faith), oam (roll changes: Consecrate, Blessing), osn (Sanctuary), oams (Martyr's Stand),
    oad (units that died this turn), oara (Radiant Aura carriers). */
-var OAC = "#e3b448";
+var OAC = "#f3dc8a";
 BDECKS.push(["oath", "Oath", "Oaths and Faith: swear Oaths and keep them to gain Faith, then spend it on holy cards.", OAC]);
 /* name, copies, phase, text */
 var OADATA = [
