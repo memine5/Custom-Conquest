@@ -950,8 +950,25 @@ function helpShow(which) {
   var list = mk("div", null, "hplist");
   B.appendChild(list);
   var all = [];
+  var glSt = typeof STATUS !== "undefined" ? STATUS : {},
+    glModes = {},
+    glNames = {};
   GTERMS.forEach(function (t) {
-    all.push({ n: t[0], d: t[1], k: "Game term" });
+    glNames[t[0].toLowerCase()] = 1;
+  });
+  /* game modes = the win conditions and lobby modifiers; ones without their own term use the lobby text */
+  [].concat(typeof WSET !== "undefined" ? WSET : [], typeof LSET !== "undefined" ? LSET : []).forEach(function (m) {
+    glModes[m.t.toLowerCase()] = 1;
+    if (!glNames[m.t.toLowerCase()] && m.d) {
+      glNames[m.t.toLowerCase()] = 1;
+      GTERMS.push([m.t, m.d]);
+    }
+  });
+  ["mutual victory", "boss kingdoms", "worldbound boss", "wind tunnels"].forEach(function (n) {
+    glModes[n] = 1;
+  });
+  GTERMS.forEach(function (t) {
+    all.push({ n: t[0], d: t[1], k: glSt[t[0]] ? "Status effect" : glModes[t[0].toLowerCase()] ? "Game mode" : "Game term" });
   });
   /* the card badges (seals) */
   try {
@@ -991,6 +1008,8 @@ function helpShow(which) {
   });
   var GLCATS = [
     ["Game term", "Game terms"],
+    ["Status effect", "Status effects"],
+    ["Game mode", "Game modes"],
     ["Card badge", "Card badges"],
     ["Card term", "Card terms"],
     ["Unit keyword", "Unit keywords"],
