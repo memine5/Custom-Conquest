@@ -37,6 +37,16 @@ S.vib=true;
 await new Promise(r=>setTimeout(r,300));const n0=vib.length;
 w.RealmDebug().perform({a:'next'});await new Promise(r=>setTimeout(r,50));
 ok(F.state.log.indexOf('phase')>=0||vib.length>n0,'phase change buzzes');
+// Request GU: rumble by card effect size
+await new Promise(r=>setTimeout(r,300));
+const fx=(cid)=>({cid,k:0,at:[1]});
+const tryFx=async(cid)=>{vib.length=0;await new Promise(r=>setTimeout(r,300));w.RealmFx&&0;F.fx(fx(cid));return vib.slice()};
+ok(typeof F.fx==="function","fxSound test hook exists");
+const sm=await tryFx('forge-blunted-blades'),md=await tryFx('forge-berserker-greaves'),bg=await tryFx('stone-stone-roads');
+ok(sm.length===0,'Small effect: no rumble');
+ok(md.length===1&&Array.isArray(md[0]),'Medium effect: a little rumble');
+ok(bg.length===1&&bg[0].reduce((a,b)=>a+b,0)>md[0].reduce((a,b)=>a+b,0),'Big effect: a longer rumble than Medium');
+S.vib=false;const off=await tryFx('stone-stone-roads');ok(off.length===0,'no rumble with Vibration off');S.vib=true;
 // leaving the game releases the wake lock
 S.mob='off';M.apply();ok(rel>=0,'Mobile off ok');
 await new Promise(r=>setTimeout(r,50));ok(rel===1,'wake lock released when Mobile mode is off');

@@ -6,7 +6,7 @@ function mobBuzz(pat, key) {
   try {
     if (!SETST.vib || !document.body.classList.contains("mob")) return;
     var now = Date.now();
-    if (now - MOBVIB.t < 250 && key !== "battle") return;
+    if (now - MOBVIB.t < 250 && key !== "battle" && key !== "rumble") return;
     MOBVIB.t = now;
     MOBVIB.log.push(key);
     if (MOBVIB.log.length > 50) MOBVIB.log.shift();
@@ -46,4 +46,23 @@ function mobBuzz(pat, key) {
     return r;
   };
 })();
-window.RealmMobileFeel = { buzz: mobBuzz, state: MOBVIB, wake: mobWake };
+/* a card effect on the map: none for Small, a little rumble for Medium, a strong one for Big (same tier as the picture and the sound) */
+var MOBRUMBLE = { 2: [70, 40, 70, 40, 60], 3: [200, 50, 150, 50, 100, 50, 80] };
+(function () {
+  var f0 = fxSound;
+  fxSound = function (fx) {
+    try {
+      if (fx && SETST.vib && document.body.classList.contains("mob")) {
+        var f2 = fx.cid === "illusion-encore" && fx.x && fx.x.as ? Object.assign({}, fx, { cid: fx.x.as }) : fx,
+          cid = f2.cid,
+          tr = typeof TRAPT !== "undefined" && TRAPT[cid];
+        if (cid && !(tr && tr.hid && !f2.trig)) {
+          var t = fxTier(cid, f2, f2.trig ? "trig" : f2.spawn || f2.tick ? "tick" : "play");
+          if (MOBRUMBLE[t]) mobBuzz(MOBRUMBLE[t], "rumble");
+        }
+      }
+    } catch (e) {}
+    return f0.apply(this, arguments);
+  };
+})();
+window.RealmMobileFeel = { fx: function (f) { return fxSound(f); }, buzz: mobBuzz, state: MOBVIB, wake: mobWake };
