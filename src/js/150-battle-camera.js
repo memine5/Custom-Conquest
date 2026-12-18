@@ -4306,6 +4306,12 @@ var LSET = [
     def: false,
   },
   {
+    k: "events",
+    t: "Random events",
+    d: "From turn 2 a random event starts every turn and lasts that turn, for example more move, extra gold, spawned creatures or fog. A popup shows the event, and the Events tab of the Codex lists them all. An event is not played again until all the others have been.",
+    def: false,
+  },
+  {
     k: "milestone",
     t: "Milestone effects",
     d: "Special rules at set turns. Turns 1-10: clearing a dungeon also draws the kingdom an Event card, or a Treasure card if its Event hand is full. From turn 15: wind tunnels link all capitals and give +1 move along them, and the buy limit per castle is removed.",

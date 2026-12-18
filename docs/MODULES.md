@@ -12,12 +12,12 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 225 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 268 | Movement glide | glideFor |
-| `150-battle-camera.js` | 4364 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 4370 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 473 | Win conditions | allyIntent |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
 | `190-starting-army.js` | 224 | Starting army |  |
-| `200-sandbox.js` | 3988 | Testing sandbox | render |
+| `200-sandbox.js` | 3996 | Testing sandbox | render |
 | `210-treasure-deck.js` | 559 | Treasure deck |  |
 | `220-blood-deck.js` | 429 | Blood deck effects |  |
 | `230-greed-deck.js` | 618 | Greed deck effects |  |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 177 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 750 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 751 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 284 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -226,6 +226,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-boss-attacks.js` | 429 | Boss attack animations (request GI) |  |
 | `998-treasure-c.js` | 248 | Treasure option C: the third option of each Treasure card (Quick march, Shield wall, Lucky charm, Marine deck, Plunderer, Squall, Hoard keeper, Garrison, Land tax, Recycler, Reckless raid). Quick march, Iron plating, Gilded chest live in 210 (mvOf, tbOf, sellPay); Land tax also changes holdsR there. | joinFrom, rollSet, pres, runAmok, stormSurge, incomeBase, expireSummons, doDiscard, kw |
 | `998-biome-effects.js` | 396 | Biome effects (Request GL): a lobby modifier. Every biome has one rule (text in BFXTXT, doc "Region effects"). G.bfx | mvOf, incomeBase, cardMod, autoHid, hidU, okT, dealHit, doMove, nextPhase, startLobby |
+| `998-random-events.js` | 637 | Random events (Request GN): a lobby modifier. From turn 2 a random event starts every turn and lasts that turn. G.rev | mvOf, cardMod, rollSet, madTier, kw, hasSt, priceFor, incomeBase, retreatOptions, rtWhy, trackDead, okT, dealHit, doPlayFx, dungeons, startBattles, fightRound0, nextPhase, startLobby |
+| `998-random-events-ui.js` | 148 | Random events: popup, animation by kind, event tag, Codex tab (Request GN) | render |
 | `998-calm-render.js` | 25 | Calm re-renders (Request EJ): a rebuilt hand card must not restart its looping animations | renderHandBar |
 | `998-treasure-rework.js` | 166 | Treasure rework: 13 row cards per player; gaining one opens a pick of option A, B or C (choice bar kind "tpick"), and the card becomes that option. Also the Lightning rod option of Storm Elementals. | commit, applyIntent, dealHit, fightRound0, settle |
 | `998-unit-tips.js` | 53 | Unit popups show what the unit really has: Treasure options, Forge equipment, Trophy cards, tempering |  |

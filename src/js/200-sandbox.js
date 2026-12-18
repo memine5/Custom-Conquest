@@ -519,6 +519,10 @@ var GTERMS = [
     "A lobby modifier that replaces dungeons. Each kingdom has a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. The kingdom that beats one gets 50g (scaled by the boss\u2019s strength), 1 artifact and its Trophy card. It returns 5 turns later.",
   ],
   [
+    "Random events",
+    "A lobby modifier. From turn 2 a random event starts every turn and lasts that turn. A popup shows it. An event is not played again until every other event has been played. The Events tab of the Codex lists them all.",
+  ],
+  [
     "Biome effects",
     "A lobby modifier. Every biome has one rule that applies to the whole region, and the hover text of a space shows it. Plains: units gain +1 move while inside. Forest: units are hidden from enemies unless an enemy unit is in or next to their space. Desert: each group that ends its turn there costs its owner 1g of income. Mountains: defenders get +1 on their dice rolls. Swamp: units that end their turn there are Slowed next turn. Tundra: units that end their turn there have a 20% chance to be Frozen next turn. Volcano: a neutral Dragon spawns every two turns and roams the region (at most 3). Jungle: a hidden guardian spawns every turn and roams the region (at most 3). Badlands: attackers get +1 on their dice rolls and defenders get -1. Flower fields: each group that ends its turn there gives its owner 1g of income. Red woods: once per turn the first hit on each group is cancelled. Grassland: retreating always succeeds. Salt flats: nothing is hidden. Wasteland: a neutral Monster spawns every turn and roams the region (at most 1). Mushroom grove: units that end their turn there have a 10% chance to become neutral for a turn. Bog: counts as both sea and land, so ships can enter and fight. Savanna: a guardian spawns every turn and roams the region (at most 3). Shrubland: at the start of each turn one random space is ignited for 3 turns. Cliffs: units with Flying can\u2019t be attacked by ground units. Canyon: entering the region from outside costs all remaining move. Orchard: gain 1g of income for each of your spaces there. Caves: units can\u2019t be damaged by card effects. Valley: defenders get +1 on their dice rolls and attackers get -1. Dark forest: units are hidden while inside. Frozen lake: units that move there have a 10% chance to slip onto an adjacent space. Meadow: units are Calm and can\u2019t start a battle.",
   ],
@@ -813,7 +817,7 @@ function helpOpen(which) {
     ov.setAttribute("aria-modal", "true");
     ov.setAttribute("aria-labelledby", "help-h");
     ov.innerHTML =
-      '<div class="hpnl"><div class="hphd"><h2 id="help-h" class="cxtitle">📜 Codex</h2><button type="button" id="hp-x" aria-label="Close">✕</button></div><div class="hptabs" role="tablist" aria-label="Codex sections"><button type="button" role="tab" data-cx="how">📖 How to play</button><button type="button" role="tab" data-cx="gl">📚 Glossary</button><button type="button" role="tab" data-cx="units">⚔️ Units</button><button type="button" role="tab" data-cx="decks">🃏 Decks</button><button type="button" role="tab" data-cx="treasure">💰 Treasure</button><button type="button" role="tab" data-cx="trophy">👑 Bosses</button><button type="button" role="tab" data-cx="regions">🌍 Regions</button><button type="button" role="tab" data-cx="log">🆕 Changelog</button><button type="button" role="tab" data-cx="settings">⚙ Settings</button></div><div id="hp-body"></div></div>';
+      '<div class="hpnl"><div class="hphd"><h2 id="help-h" class="cxtitle">📜 Codex</h2><button type="button" id="hp-x" aria-label="Close">✕</button></div><div class="hptabs" role="tablist" aria-label="Codex sections"><button type="button" role="tab" data-cx="how">📖 How to play</button><button type="button" role="tab" data-cx="gl">📚 Glossary</button><button type="button" role="tab" data-cx="units">⚔️ Units</button><button type="button" role="tab" data-cx="decks">🃏 Decks</button><button type="button" role="tab" data-cx="treasure">💰 Treasure</button><button type="button" role="tab" data-cx="trophy">👑 Bosses</button><button type="button" role="tab" data-cx="regions">🌍 Regions</button><button type="button" role="tab" data-cx="events">🎲 Events</button><button type="button" role="tab" data-cx="log">🆕 Changelog</button><button type="button" role="tab" data-cx="settings">⚙ Settings</button></div><div id="hp-body"></div></div>';
     document.body.appendChild(ov);
     document.getElementById("hp-x").addEventListener("click", helpClose);
     Array.prototype.forEach.call(ov.querySelectorAll("[data-cx]"), function (b) {
@@ -866,6 +870,10 @@ function helpShow(which) {
   }
   if (which === "trophy") {
     trophyDraw(B);
+    return;
+  }
+  if (which === "events") {
+    reTab(B);
     return;
   }
   if (which === "regions") {
