@@ -1,0 +1,131 @@
+/* ===== Mobile layout fit (Request GY) =====
+   Mobile mode keeps every floating control in its own place: `mobFit()` writes the header bottom (--mobhdr), the map box bottom
+   (--mapbot) and the map shape (--mapar = H/W) as CSS variables, and the CSS at the end of 020 places the info line, Next phase,
+   Undo, Cards and Recruit, the hand (a third of the visible height) and the side panel (below the header) from them.
+   Upright, the map sits right under the header with the controls under it. A turn of the phone re-applies the layout when the
+   new size is known (phones report it late, so it retries) and re-fits the map view (`mobRefit`). The phase and gold rows scroll
+   sideways with a soft fade (`mobfade`) and keep the current phase in view. */
+var MOBFIT = { w: 0, h: 0, lan: null, t: [] };
+function mobFit() {
+  var b = document.body;
+  if (!b.classList.contains("mob")) return;
+  var r = document.documentElement.style,
+    top = document.querySelector(".top"),
+    mw = document.querySelector(".mapwrap");
+  r.setProperty("--mapar", (H / W).toFixed(4));
+  if (top) r.setProperty("--mobhdr", Math.round(top.getBoundingClientRect().bottom) + "px");
+  var vv = window.visualViewport,
+    bot = vv ? vv.offsetTop + vv.height : window.innerHeight,
+    mb = mw ? Math.round(mw.getBoundingClientRect().bottom) : bot;
+  r.setProperty("--mapbot", mb + "px");
+  /* upright with room for the info line, Cards / Recruit and Undo / Next phase under the map */
+  b.classList.toggle("mobunder", b.classList.contains("mobport") && bot - mb >= 180);
+  mobFade();
+}
+/* phase and gold rows: fade the cut edge only when they overflow, keep the current phase visible */
+function mobFade() {
+  [document.getElementById("phases"), document.getElementById("sidehud")].forEach(function (e) {
+    if (!e) return;
+    var ov = e.scrollWidth > e.clientWidth + 2;
+    e.classList.toggle("mobfade", ov && e.scrollLeft + e.clientWidth < e.scrollWidth - 2);
+    e.classList.toggle("mobfadel", ov && e.scrollLeft > 2);
+  });
+  var ph = document.getElementById("phases"),
+    on = ph && ph.querySelector(".ph.on");
+  if (on && ph.scrollWidth > ph.clientWidth + 2) {
+    var l = on.offsetLeft - ph.offsetLeft,
+      rr = l + on.offsetWidth;
+    if (l < ph.scrollLeft) ph.scrollLeft = Math.max(0, l - 8);
+    else if (rr > ph.scrollLeft + ph.clientWidth) ph.scrollLeft = rr - ph.clientWidth + 8;
+  }
+}
+/* after a turn of the phone: clear any half-done camera slide and fit the view to the new map box */
+function mobRefit(wasHome) {
+  try {
+    if (typeof pcamCommit === "function") pcamCommit();
+    if (!G || !UI || UI.screen !== "game") return;
+    if (wasHome) {
+      zStop();
+      var h = homeVB();
+      CAM.tgt = h.slice();
+      camSet(h);
+    } else {
+      var v = zClamp(CAM.vb);
+      CAM.tgt = v.slice();
+      camSet(v);
+    }
+    if (typeof pcamCommit === "function") pcamCommit();
+  } catch (e) {}
+}
+function mobTurn() {
+  var w = window.innerWidth,
+    h = window.innerHeight;
+  if (w === MOBFIT.w && h === MOBFIT.h) {
+    mobFit();
+    return;
+  }
+  var home = false;
+  try {
+    home = typeof atHome === "function" && atHome();
+  } catch (e) {}
+  var lan = w > h,
+    flip = MOBFIT.lan !== null && MOBFIT.lan !== lan;
+  MOBFIT.w = w;
+  MOBFIT.h = h;
+  MOBFIT.lan = lan;
+  mobApply();
+  mobFit();
+  if (flip && document.body.classList.contains("mob")) mobRefit(home);
+}
+/* phones report the new size a little after the turn: check a few times */
+function mobTurnSoon() {
+  MOBFIT.t.forEach(clearTimeout);
+  MOBFIT.t = [0, 100, 400, 900].map(function (ms) {
+    return setTimeout(mobTurn, ms);
+  });
+}
+(function () {
+  window.addEventListener("orientationchange", mobTurnSoon);
+  window.addEventListener("resize", mobTurnSoon);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", mobTurnSoon);
+  var ma0 = mobApply;
+  mobApply = function () {
+    ma0.apply(this, arguments);
+    mobFit();
+  };
+  if (window.RealmMobile) window.RealmMobile.apply = mobApply;
+  var r0 = render;
+  render = function () {
+    r0.apply(this, arguments);
+    if (document.body.classList.contains("mob")) {
+      try {
+        mobFit();
+      } catch (e) {}
+    }
+  };
+  document.addEventListener(
+    "scroll",
+    function (e) {
+      var t = e.target;
+      if (t && (t.id === "phases" || t.id === "sidehud") && document.body.classList.contains("mob")) mobFade();
+    },
+    true,
+  );
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function () {
+      mobFit();
+    });
+    var go = function () {
+      var t = document.querySelector(".top"),
+        m = document.querySelector(".mapwrap");
+      if (t) ro.observe(t);
+      if (m) ro.observe(m);
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
+    else go();
+  }
+  MOBFIT.w = window.innerWidth;
+  MOBFIT.h = window.innerHeight;
+  MOBFIT.lan = MOBFIT.w > MOBFIT.h;
+})();
+window.RealmMobileFit = { fit: mobFit, turn: mobTurn, refit: mobRefit, st: MOBFIT };

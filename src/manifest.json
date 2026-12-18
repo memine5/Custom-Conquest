@@ -198,6 +198,7 @@
     "js/998-more-settings.js",
     "js/998-mobile.js",
     "js/998-mobile-cards.js",
+    "js/998-mobile-fit.js",
     "js/998-perf-cam.js",
     "js/998-perf-anim.js",
     "js/998-calm-render.js",
