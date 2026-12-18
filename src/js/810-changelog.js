@@ -17,7 +17,7 @@ var CHANGELOG = [
     cur: true,
     title: "Everything since the last merge",
     areas: [
-      ["cards", ["New deck Oath (gold): swear one of three Oaths each turn, keep it to gain Faith (up to 6), and spend Faith on 16 holy cards such as Smite, Lay on Hands, Sanctuary and Divine Intervention. A Faith bar sits by the hand. Oath cards float down a beam of light when drawn and unravel into a ribbon of Faith when discarded."]],
+      ["cards", ["New deck Oath (gold): swear one of three Oaths each turn, keep it to gain Faith (up to 6), and spend Faith on 16 holy cards such as Smite, Lay on Hands, Sanctuary and Divine Intervention. A Faith bar sits by the hand. Oath cards float down a beam of light when drawn and unravel into a ribbon of Faith when discarded. Oath has its own sounds: a soft choir, bells and chimes."]],
       ["cards", ["The Spellbook is opened from the indigo tab next to the hand tabs; the mana bar no longer has its own Spellbook button."]],
       ["fixes", ["When several picks are open in the Draw phase (an Archmage school, a Salt keyword, a choice bar), they come one at a time: the next one pops up half a second after the first goes. The Archmage chip no longer hides a waiting Salt keyword pick."]],
       ["cards", ["The Spellbook stays open after you cast a spell."]],

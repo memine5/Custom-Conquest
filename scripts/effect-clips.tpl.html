@@ -283,7 +283,7 @@ function deckClips(deck,L){
   L.appendChild(d);[].forEach.call(d.querySelectorAll('.cell'),dclip);
 }
 function build(deck){
-  var L=document.getElementById("list");L.innerHTML="";if(SAMPLE[deck])deckClips(deck,L);
+  var L=document.getElementById("list");L.innerHTML="";if(SAMPLE[deck])deckClips(deck,L);if(deck==='oath'){var nt=document.createElement('p');nt.style.cssText='margin:12px 4px;opacity:.7';nt.textContent='Card pictures for this deck are not built yet; only the draw and discard animations are in the game.';L.appendChild(nt)}
   CARDS.filter(function(c){return c.deck===deck}).forEach(function(c){
     var d=document.createElement("div");d.className="card";
     d.innerHTML="<h2></h2><div class='ph'></div><p></p><div class='row'></div>";

@@ -242,5 +242,6 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-deck-defaults.js` | 70 | Lobby defaults follow the deck order (Request HE) | rebuildPal, defaultLobby |
 | `998-oath-deck.js` | 945 | Oath deck (Request HK): swear Oaths, keep them to gain Faith, spend Faith on the cards. | loadLib, fxOpts2, fxWhyNot, settle, startBattles, doMove, doBuy, doPlayFx, doRetreat, trackDead, commit, drawPhase, nextPhase, rollSet, dealHit0, TRAPT_NAME, trapIcon, renderHandBar |
 | `998-oath-anims.js` | 111 | Oath animations (request HN): draw |  |
+| `998-oath-sound.js` | 147 | Oath sounds (request HO): a soft choir, struck bells and high chimes. one(t, n, B): t |  |
 | `998-pick-queue.js` | 44 | Request HJ: Draw-phase picks come one at a time. | pickBar |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |
