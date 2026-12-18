@@ -1,4 +1,4 @@
-/* ===== Mobile mode: panel under the map upright, map tools sideways, map-only card picks (Requests HB, HC) =====
+/* ===== Mobile mode: panel under the map upright, map tools sideways, map-only card picks (Requests HB, HC, HF) =====
    Upright (body.mobport): the side panel sits under the map's buttons as a scrolling area with small tabs (body.mobpan,
    --mobpan from mobFit).
    Sideways (body.moblan): small phase tag, Undo and Next phase over the map (#mobltag, #mobl-undo, #mobl-next).
@@ -79,7 +79,6 @@ function mobPickStart() {
   if (typeof mobHandOpen === "function" && MOBPK.hand) mobHandOpen(false);
   if (typeof mobFit === "function") mobFit();
   mobCam([0, 0, W, H]);
-  mobPickRect();
 }
 function mobPickEnd() {
   MOBPK.on = false;
@@ -132,20 +131,6 @@ function mobPickBanner() {
     B.insertBefore(e, B.querySelector("button"));
   }
 }
-/* the drawn map picture inside the full-screen map (letterboxed, centred): the banner fits it (Request HD) */
-function mobPickRect() {
-  var sv = document.querySelector(".mapwrap svg");
-  if (!sv) return;
-  var rr = sv.getBoundingClientRect();
-  if (rr.width < 2 || rr.height < 2) return;
-  var sc = Math.min(rr.width / W, rr.height / H),
-    pw = W * sc,
-    ph = H * sc,
-    r = document.documentElement.style;
-  r.setProperty("--mpx", Math.round(rr.left + (rr.width - pw) / 2) + "px");
-  r.setProperty("--mpy", Math.round(rr.top + (rr.height - ph) / 2) + "px");
-  r.setProperty("--mpw", Math.round(pw) + "px");
-}
 function mobPickSync() {
   var mob = document.body.classList.contains("mob"),
     want = mob && mobSpaceCard();
@@ -153,8 +138,8 @@ function mobPickSync() {
   else if (!want && MOBPK.on) mobPickEnd();
   if (!MOBPK.on) return;
   document.body.classList.toggle("mobmapbox", mobNeedsBox() && !fxSt.pick);
-  mobPickRect();
   mobPickBanner();
+  if (typeof mobFit === "function") mobFit();
   mobPickAuto();
 }
 /* ---- sideways: phase tag, Undo, Next phase over the map ---- */

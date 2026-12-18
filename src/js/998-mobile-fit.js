@@ -30,7 +30,7 @@ function mobFit() {
     if (rr.height > 1 && rr.top >= mb - 1) low = Math.max(low, rr.bottom);
   });
   var pt = Math.round(low + 6),
-    pan = b.classList.contains("mobunder") && !b.classList.contains("mobmap") && bot - pt >= 100;
+    pan = b.classList.contains("mobunder") && bot - pt >= 100;
   r.setProperty("--mobpan", pt + "px");
   if (pan && !b.classList.contains("mobpan")) b.classList.remove("mobdr");
   b.classList.toggle("mobpan", pan);
@@ -40,9 +40,33 @@ function mobFit() {
     hw = Math.round(Math.min(vw * 0.45, Math.max(220, vw - (vh * W) / H))),
     hb = document.getElementById("handbar");
   r.setProperty("--mobhw", hw + "px");
-  b.classList.toggle("mobhcol", b.classList.contains("moblan") && !b.classList.contains("mobmap") && !!hb && !hb.hidden);
-  if (b.classList.contains("mobmap") && typeof mobPickRect === "function") mobPickRect();
+  b.classList.toggle("mobhcol", b.classList.contains("moblan") && !!hb && !hb.hidden);
+  /* the dock: pick pop-ups open here, the hand column sideways, the panel area under the map upright (Request HF) */
+  var dk = null,
+    top0 = vv ? vv.offsetTop : 0;
+  if (b.classList.contains("mobhcol")) dk = { l: vw - hw, t: top0, w: hw, h: vh };
+  else if (b.classList.contains("mobport")) {
+    var dt = pan ? pt : mb + 4;
+    if (bot - dt >= 120) dk = { l: 0, t: dt, w: vw, h: bot - dt };
+  }
+  b.classList.toggle("mobdock", !!dk);
+  if (dk) {
+    r.setProperty("--dkl", Math.round(dk.l) + "px");
+    r.setProperty("--dkt", Math.round(dk.t) + "px");
+    r.setProperty("--dkw", Math.round(dk.w) + "px");
+    r.setProperty("--dkh", Math.round(dk.h) + "px");
+    mobDockBanner(dk);
+  }
   mobFade();
+}
+/* the pick banner sits at the top of the dock; the pop-ups go under it */
+function mobDockBanner(dk) {
+  var r = document.documentElement.style,
+    bn = document.getElementById("fxbanner"),
+    bh = 0;
+  if (document.body.classList.contains("mobmap") && bn && !bn.hidden && getComputedStyle(bn).display !== "none") bh = Math.ceil(bn.getBoundingClientRect().height) + 4;
+  r.setProperty("--dkt2", Math.round(dk.t + bh) + "px");
+  r.setProperty("--dkh2", Math.round(dk.h - bh) + "px");
 }
 /* phase and gold rows: fade the cut edge only when they overflow, keep the current phase visible */
 function mobFade() {

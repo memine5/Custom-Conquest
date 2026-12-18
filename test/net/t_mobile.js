@@ -1,4 +1,4 @@
-// Request GY/GZ/HA/HB/HC/HD: Mobile mode layout (sideways = the map on the left, the hand column on the right). A phone (touch) upright and sideways, turned both ways, with nothing open, the hand open and
+// Request GY/GZ/HA/HB/HC/HD/HF: Mobile mode layout (sideways = the map on the left, the hand column on the right). A phone (touch) upright and sideways, turned both ways, with nothing open, the hand open and
 // the side panel open: no two controls overlap, no sideways page scroll, the hand is a third of the screen, upright the map sits
 // under the header with the controls under it, and the map fills its box after a turn. Loads build/realm-map.html (npm run build).
 const {chromium}=require('playwright');const path=require('path');
@@ -148,11 +148,12 @@ for(const [w,h,tag] of [[852,393,'sideways'],[393,852,'upright']]){
  await p.evaluate(()=>{const b=[...document.querySelectorAll('#handbar .hcard')].find(c=>/Fireball/.test(c.textContent));const pl=[...b.querySelectorAll('button')].find(x=>/Play/.test(x.textContent));pl.click()});await p.waitForTimeout(900);
  const pk=await p.evaluate(()=>{const v=e=>e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>1;const bn=document.getElementById('fxbanner');
   return {map:document.body.classList.contains('mobmap'),top:v(document.querySelector('.top')),hand:v(document.getElementById('handbar')),side:v(document.querySelector('.side')),box:v(document.getElementById('cd-fx')),ban:v(bn)&&bn.textContent,br:bn&&(r=>[r.left,r.top,r.right])(bn.getBoundingClientRect()),pic:(()=>{const s=document.getElementById('map').getBoundingClientRect(),D=RealmDebug(),vb=document.getElementById('map').viewBox.baseVal,sc=Math.min(s.width/vb.width,s.height/vb.height);return [s.left+(s.width-vb.width*sc)/2,s.top+(s.height-vb.height*sc)/2,s.left+(s.width+vb.width*sc)/2]})(),vb:document.getElementById('map').getAttribute('viewBox'),
-   mw:document.querySelector('.mapwrap').getBoundingClientRect().height,vh:innerHeight,glow:[...document.querySelectorAll('#map .fxok')].map(g=>+g.getAttribute('data-cell')),cells:RealmDebug().cells.length}});
- ok(pk.map&&!pk.top&&!pk.hand&&!pk.side&&!pk.box,tag+' pick: everything but the map hidden '+JSON.stringify([pk.top,pk.hand,pk.side,pk.box]));
+   mw:document.querySelector('.mapwrap').getBoundingClientRect().height,mr:document.querySelector('.mapwrap').getBoundingClientRect().right,mb:document.querySelector('.mapwrap').getBoundingClientRect().bottom,dk:['--dkl','--dkt','--dkw','--dkh'].map(v=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v))),vh:innerHeight,glow:[...document.querySelectorAll('#map .fxok')].map(g=>+g.getAttribute('data-cell')),cells:RealmDebug().cells.length}});
+ ok(pk.map&&!pk.hand&&!pk.side&&!pk.box,tag+' pick: hand, panel and card box hidden '+JSON.stringify([pk.hand,pk.side,pk.box]));
  ok(/^Pick a space/.test(pk.ban||'')&&/Cancel/.test(pk.ban),tag+' pick: banner with Cancel ('+pk.ban+')');
- ok(pk.br&&pk.br[0]>=pk.pic[0]-2&&pk.br[2]<=pk.pic[2]+2&&pk.br[1]>=pk.pic[1]-2&&pk.br[1]<=pk.pic[1]+12,tag+' pick: banner fits the map picture '+(pk.br||[]).map(Math.round)+' / '+pk.pic.map(Math.round));
- ok(/^0(\.0)? 0(\.0)? /.test(pk.vb)&&Math.abs(pk.mw-pk.vh)<2,tag+' pick: whole map, full screen ('+pk.vb+')');
+ ok(/^0(\.0)? 0(\.0)? /.test(pk.vb)&&pk.mw<pk.vh-20||tag==='sideways'&&/^0(\.0)? 0(\.0)? /.test(pk.vb)&&pk.mr<=pk.dk[0]+1,tag+' pick: whole map in its usual box, not full screen ('+pk.vb+')');
+ ok(pk.br&&Math.abs(pk.br[0]-pk.dk[0])<2&&Math.abs(pk.br[2]-(pk.dk[0]+pk.dk[2]))<2&&pk.br[1]>=pk.dk[1]-1&&pk.br[1]<pk.dk[1]+8,tag+' pick: banner at the top of the dock '+(pk.br||[]).map(Math.round)+' dock '+pk.dk);
+ ok(tag==='sideways'?pk.mr<=pk.dk[0]+1:pk.mb<=pk.dk[1]+1,tag+' pick: the dock does not cover the map');
  const bad=await p.evaluate(gl=>{const n=RealmDebug().cells.findIndex((c,i)=>!gl.includes(i)&&c.g);document.querySelector('#map [data-cell="'+n+'"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));const e=document.querySelector('#fxbanner .mobperr');return e&&e.textContent},pk.glow);
  await p.waitForTimeout(300);
  ok(!!bad,tag+' pick: a tap on a wrong space says why ('+bad+')');
@@ -161,6 +162,37 @@ for(const [w,h,tag] of [[852,393,'sideways'],[393,852,'upright']]){
  ok(af.hand!==h0&&!af.map,tag+' pick: a tap on a glowing space plays the card at once ('+h0+' -> '+af.hand+')');
  ok(tag==='sideways'||af.top!=='none',tag+' pick: the layout comes back');
 }
+// Request HF: pop-ups open in the dock (hand column sideways, panel area upright); the small upright map is a full play surface
+const inDock=sel=>p.evaluate(sel=>{const e=document.querySelector(sel);if(!e||e.hidden||getComputedStyle(e).display==='none')return 'not shown';const r=e.getBoundingClientRect(),cs=getComputedStyle(document.documentElement),d=['--dkl','--dkt','--dkw','--dkh'].map(v=>parseFloat(cs.getPropertyValue(v)));
+ return document.body.classList.contains('mobdock')&&r.left>=d[0]-1&&r.right<=d[0]+d[2]+1&&r.top>=d[1]-1&&r.bottom<=d[1]+d[3]+1&&r.height>20?'':JSON.stringify([r.left,r.top,r.right,r.bottom].map(Math.round))+' dock '+d},sel);
+for(const [w,h,tag] of [[852,393,'sideways'],[393,852,'upright']]){
+ await p.setViewportSize({width:w,height:h});await p.waitForTimeout(1400);
+ // option tiles of a card (Mercenary: space, then a unit type)
+ await p.evaluate(()=>{const D=RealmDebug();D.G.ph=RealmSim().PH.indexOf('Recruit');const C=D.G.cards;for(let k=0;k<C.hand.length;k++)C.hand[k]=['greed-mercenary'];D.G.gold=D.G.gold.map(()=>200);if(C.chc)C.chc={};D.api.render()});await p.waitForTimeout(900);
+ if(tag==='upright'&&!(await p.evaluate(()=>document.body.classList.contains('mobhandopen'))))await click('#mobcards');
+ await p.evaluate(()=>{const pl=[...document.querySelectorAll('#handbar .hcard button')].find(x=>/Play/.test(x.textContent));pl&&pl.click()});await p.waitForTimeout(900);
+ const g=await p.evaluate(()=>[...document.querySelectorAll('#map .fxok')].map(x=>x.getAttribute('data-cell')));
+ await p.evaluate(n=>document.querySelector('#map [data-cell="'+n+'"]').dispatchEvent(new MouseEvent('click',{bubbles:true})),g[0]);await p.waitForTimeout(900);
+ let e=await inDock('#fxtiles');ok(!e,tag+': card option tiles open in the dock '+e);
+ const mr=await p.evaluate(()=>{const m=document.querySelector('.mapwrap').getBoundingClientRect();return m.width>100&&m.height>100});ok(mr,tag+': map stays in view with the tiles open');
+ await p.evaluate(()=>{const x=document.querySelector('#fxtiles .pkcard button');x&&x.click()});await p.waitForTimeout(1200);
+ ok(await p.evaluate(()=>!document.body.classList.contains('mobmap')),tag+': picking a tile plays the card');
+ // a choice bar placed by pbPlace (Treasure pick)
+ await p.evaluate(()=>{const D=RealmDebug();RealmChoice.chcOpen(1,'x','Pick one','test',[{name:'A',text:'a',tag:''},{name:'B',text:'b',tag:''}]);D.api.render()});await p.waitForTimeout(700);
+ e=await inDock('#pickbar');ok(!e,tag+': choice bar in the dock '+e);
+ await p.evaluate(()=>{const D=RealmDebug();if(D.G.cards.chc)D.G.cards.chc={};D.api.render()});await p.waitForTimeout(300);
+ // the split sheet
+ await p.evaluate(()=>{const s=document.getElementById('mobsplit');if(s){s.hidden=false;s.style.display=''}});await p.waitForTimeout(100);
+ e=await inDock('#mobsplit');ok(!e,tag+': split sheet in the dock '+e);
+ await p.evaluate(()=>{const s=document.getElementById('mobsplit');if(s)s.hidden=true});
+}
+// upright small map: zoom by pinch-like camera change and card target taps work (moves checked above)
+await p.setViewportSize({width:393,height:852});await p.waitForTimeout(1400);
+const zm=await p.evaluate(async()=>{const sv=document.getElementById('map'),v0=sv.getAttribute('viewBox'),c0=(window.RealmDebug().CAM||{}).vb;const r=sv.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ const P=(t,id,x,y)=>sv.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:id,pointerType:'touch',clientX:x,clientY:y,isPrimary:id===1}));
+ P('pointerdown',11,cx-20,cy);P('pointerdown',12,cx+20,cy);P('pointermove',11,cx-90,cy);P('pointermove',12,cx+90,cy);P('pointerup',11,cx-90,cy);P('pointerup',12,cx+90,cy);
+ await new Promise(r=>setTimeout(r,600));return [v0,sv.getAttribute('viewBox')]});
+ok(zm[0]!==zm[1],'upright small map: pinch zooms ('+zm[0]+' -> '+zm[1]+')');
 ok(!errs.length,'no page errors '+errs.join(' | '));
 await b.close();console.log(bad?'FAILED '+bad:'PASS');process.exit(bad?1:0);
 })();

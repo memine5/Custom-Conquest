@@ -802,10 +802,8 @@ body.mob.moblan #mobl-undo,body.mob.moblan #mobl-next{top:calc(var(--mobbot) - 4
 body.mob.moblan #mobl-undo{left:6px}
 body.mob.moblan #mobl-next{right:6px;background:var(--gold);color:#1a1205;font-weight:700}
 body.mob.moblan.mobhcol #mobl-next{right:calc(var(--mobhw,240px) + 6px)}
-body.mob.mobmap .top,body.mob.mobmap #mobmenu,body.mob.mobmap #mobdrw,body.mob.mobmap #mobinfo,body.mob.mobmap #mobcards,body.mob.mobmap #mobrec,body.mob.mobmap #nextph,body.mob.mobmap #mobundo,body.mob.mobmap #handbar,body.mob.mobmap .side,body.mob.mobmap #mobsheet,body.mob.mobmap #mobhx,body.mob.mobmap #mobrecx,body.mob.mobmap #mobltag,body.mob.mobmap #mobl-undo,body.mob.mobmap #mobl-next,body.mob.mobmap #cd-fx,body.mob.mobmap #fxconf,body.mob.mobmap #fxtip{display:none!important}
+body.mob.mobmap #mobdrw,body.mob.mobmap #mobinfo,body.mob.mobmap #mobcards,body.mob.mobmap #mobrec,body.mob.mobmap #nextph,body.mob.mobmap #mobundo,body.mob.mobmap #handbar,body.mob.mobmap .side,body.mob.mobmap #mobsheet,body.mob.mobmap #mobhx,body.mob.mobmap #mobrecx,body.mob.mobmap #mobltag,body.mob.mobmap #mobl-undo,body.mob.mobmap #mobl-next,body.mob.mobmap #cd-fx,body.mob.mobmap #fxconf,body.mob.mobmap #fxtip{display:none!important}
 body.mob.mobmap.mobmapbox #cd-fx:not([hidden]){display:block!important}
-body.mob.mobmap .mapwrap{position:fixed!important;left:0;top:var(--mobtop,0px);width:100vw;height:var(--mobvh,100dvh)!important;margin:0!important;padding:0!important;z-index:20}
-body.mob.mobmap .mapwrap svg{width:100%;height:100%}
 body.mob.mobmap #fxbanner{top:calc(var(--mobtop,0px) + 6px)!important;padding:4px 10px!important;font-size:.88rem!important;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 12px)}
 body.mob.mobmap #fxbanner button{min-height:40px;min-width:84px}
 body.mob #fxbanner .mobperr{flex:1 1 100%;color:#ffb38a;font-size:.82rem}
@@ -817,9 +815,13 @@ body.mob.mobport.mobunder #nextph{right:8px;left:auto;width:calc(50vw - 14px);mi
 body.mob.mobport.mobunder.mobundo1 #mobcards{width:calc(25vw - 10px)}
 body.mob.mobport.mobunder #mobundo:not([hidden]){left:calc(25vw + 2px);right:auto;width:calc(25vw - 10px);padding:2px 6px;font-size:.9rem}
 body.mob.mobport.mobunder #mobinfo{top:calc(var(--mapbot) + 58px)}
-/* Request HD: the pick banner fits the drawn map picture; upright the hand covers the panel under the button row */
-body.mob.mobmap #fxbanner{position:fixed!important;top:calc(var(--mpy,var(--mobtop,0px)) + 6px)!important;left:calc(var(--mpx,0px) + var(--mpw,100vw) / 2)!important;right:auto!important;transform:translateX(-50%)!important;max-width:calc(var(--mpw,100vw) - 12px)!important;width:max-content;box-sizing:border-box}
+/* Request HD: upright the hand covers the panel under the button row */
 body.mob.mobpan.mobhandopen #handbar{top:var(--mobpan)!important;height:calc(var(--mobbot) - var(--mobpan))!important}
 body.mob.mobpan.mobhandopen #mobhx{top:calc(var(--mobpan) + 4px)}
 body.mob.mobport.mobpan.mobhandopen #mobcards,body.mob.mobport.mobpan.mobhandopen #nextph{display:block!important}
 body.mob.mobport.mobpan.mobhandopen.mobundo1 #mobundo{display:block!important}
+/* Request HF: pick pop-ups open in the dock (hand column sideways, panel area upright); card picks keep the map in place */
+body.mob.mobdock.mobmap #fxbanner{position:fixed!important;left:var(--dkl)!important;top:calc(var(--dkt) + 2px)!important;right:auto!important;bottom:auto!important;transform:none!important;width:var(--dkw)!important;max-width:none!important;box-sizing:border-box;z-index:96;flex-wrap:wrap;justify-content:center;border-radius:0}
+body.mob.mobdock #pickbar:not([hidden]),body.mob.mobdock #fxtiles,body.mob.mobdock #jbar,body.mob.mobdock #bkbar,body.mob.mobdock #fxmenu,body.mob.mobdock #cd-fx,body.mob.mobdock #mobsplit,body.mob.mobdock #chbar{position:fixed!important;left:var(--dkl)!important;top:var(--dkt2,var(--dkt))!important;right:auto!important;bottom:auto!important;transform:none!important;width:var(--dkw)!important;max-width:none!important;height:var(--dkh2,var(--dkh))!important;min-height:0!important;max-height:var(--dkh2,var(--dkh))!important;overflow-y:auto!important;box-sizing:border-box;z-index:95!important;border-radius:0!important;margin:0!important}
+body.mob.mobdock #fxtiles .pkrow,body.mob.mobdock #jbar .pkrow,body.mob.mobdock #bkbar .pkrow,body.mob.mobdock #pickbar .pkrow{flex-wrap:wrap;overflow-x:visible}
+body.mob.moblan.mobhcol.mobmap #handbar:not([hidden]),body.mob.mobmap.mobhandopen #handbar{display:none!important}
