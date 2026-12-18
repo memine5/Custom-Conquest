@@ -1955,7 +1955,7 @@ function maPts(c, ty, s, r) {
           ? 14
           : ty === "forge"
             ? 14
-            : ty === "fate" || ty === "mist" || ty === "haze" || ty === "frost"
+            : ty === "fate" || ty === "mist" || ty === "haze" || ty === "frost" || ty === "lake"
               ? 11
               : ty === "blood" || ty === "gold" || ty === "star" || ty === "rock" || ty === "beast" || ty === "chord" || ty === "eclipse" || ty === "arcana"
                 ? 11
@@ -2017,6 +2017,16 @@ function maGlyph(D, ty, x, y, s, r) {
   }
   function oval(cx, cy, rx, ry) {
     return "M" + f(cx - rx) + " " + f(cy) + "a" + f(rx) + " " + f(ry) + " 0 1 0 " + f(2 * rx) + " 0a" + f(rx) + " " + f(ry) + " 0 1 0 " + f(-2 * rx) + " 0z";
+  }
+  /* Frozen lake: a pale frozen pond with a dark shore line, a shine and thin cracks across the ice */
+  if (ty === "lake") {
+    var lrx = (4.2 + r() * 1.8) * s,
+      lry = lrx * (0.5 + r() * 0.12);
+    xp(oval(x, y, lrx, lry), "#dcf1fa", "#5f8aa3", 0.7 * s, 0.95);
+    xp(oval(x - lrx * 0.25, y - lry * 0.25, lrx * 0.45, lry * 0.3), "#ffffff", null, 0, 0.6);
+    xp("M" + f(x - lrx * 0.6) + " " + f(y + lry * 0.2) + "l" + f(lrx * 0.55) + " " + f(-lry * 0.45) + "l" + f(lrx * 0.35) + " " + f(lry * 0.6) + "l" + f(lrx * 0.5) + " " + f(-lry * 0.3), null, "#7da6bd", 0.4 * s, 0.9);
+    if (r() < 0.6) xp("M" + f(x + lrx * 0.1) + " " + f(y) + "l" + f(lrx * 0.2) + " " + f(lry * 0.7), null, "#7da6bd", 0.4 * s, 0.9);
+    return;
   }
   /* Spark: burnt trees with small flames. Sleet: tentacles and ice blocks carved with a rune. Smoke: eyes in the haze and lanterns */
   if (ty === "ember") {

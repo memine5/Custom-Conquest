@@ -12,7 +12,7 @@ var TGLY = {
   cliffs: "mtn",
   obsidian: "mtn",
   volcanic: "volc",
-  barrens: "crack",
+  barrens: "lake",
   saltflat: "crack",
   barren: "crack",
   desert: "dune",
@@ -408,6 +408,7 @@ function maTy(c) {
   if (h) return h;
   var f0 = c.g && c.g.firstChild,
     fc = f0 && f0.getAttribute && f0.getAttribute("fill");
+  if (c.t === "barrens") return "lake";
   return maColTy(fc) || TGLY[c.t] || "tuft";
 }
 function maS(sp) {

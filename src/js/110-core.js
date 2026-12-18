@@ -80,22 +80,22 @@ var TER = {
   volcanic: { c: "#7b3a2d", i: 0, l: "Volcano" },
   jungle: { c: "#1f9a55", i: 0, l: "Jungle" },
   badlands: { c: "#b8603a", i: 0, l: "Badlands" },
-  moor: { c: "#7d6a9c", i: 0, l: "Moors" },
+  moor: { c: "#7d6a9c", i: 0, l: "Flower fields" },
   crimson: { c: "#a8384c", i: 0, l: "Red woods" },
-  steppe: { c: "#d4b23c", i: 0, l: "Steppe" },
+  steppe: { c: "#d4b23c", i: 0, l: "Grassland" },
   saltflat: { c: "#e6dfcf", i: 0, l: "Salt flats" },
   obsidian: { c: "#3d3d4a", i: 0, l: "Wasteland" },
   spore: { c: "#b45f9d", i: 0, l: "Mushroom grove" },
   mire: { c: "#5d6b2c", i: 0, l: "Bog" },
   savanna: { c: "#e0933b", i: 0, l: "Savanna" },
-  heath: { c: "#d98a9a", i: 0, l: "Heath" },
+  heath: { c: "#d98a9a", i: 0, l: "Shrubland" },
   cliffs: { c: "#aebfa8", i: 0, l: "Cliffs" },
   canyon: { c: "#96703a", i: 0, l: "Canyon" },
   orchard: { c: "#b6d54a", i: 0, l: "Orchard" },
   glow: { c: "#3fb5a5", i: 0, l: "Caves" },
   twilight: { c: "#4a4f8f", i: 0, l: "Valley" },
-  ironwood: { c: "#6b4a32", i: 0, l: "Pine forest" },
-  barrens: { c: "#8f8fa8", i: 0, l: "Craters" },
+  ironwood: { c: "#6b4a32", i: 0, l: "Dark forest" },
+  barrens: { c: "#8f8fa8", i: 0, l: "Frozen lake" },
   dell: { c: "#6c8ed6", i: 0, l: "Meadow" },
   home1: { c: "#3472b3", i: 0, l: F[1].name + " Heartland" },
   home2: { c: "#b33f34", i: 0, l: F[2].name + " Heartland" },
@@ -1833,7 +1833,8 @@ function render() {
           })
           .join(", ") +
         (cn[0] ? (cn[1] + cn[2] + cn[3] + cn[4] ? ", " : "") + "unclaimed " + cn[0] : "") +
-        ".";
+        "." +
+        (typeof bfxInfo === "function" ? bfxInfo(sel) : "");
     } else rt = s.dungeon ? " " + dungeonText(sel) : typeof bossLairText === "function" ? bossLairText(sel) : "";
     document.getElementById("zinfo").textContent =
       "Owner: " +
@@ -2413,7 +2414,7 @@ function reachCore(idm) {
       if (rb && !seaN && !fly && c !== from && cells[c].sea && cells[w].sea) return;
       if (!fly) {
         if (seaN > 0) {
-          if (!cells[w].sea) return;
+          if (!cells[w].sea && !bfxBog(w)) return;
         } else if (cells[w].sea && !boardable(w, sl.length) && !(rb && !cells[c].sea) && !walkSea(w, acting)) return;
       }
       dist[w] = nd;

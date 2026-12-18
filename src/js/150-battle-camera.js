@@ -3050,7 +3050,7 @@ function doRetreat(b, o, dest) {
   var r1 = 1 + Math.floor(Math.random() * 20),
     r2 = 1 + Math.floor(Math.random() * 20);
   b.log.push(F[o].name + " tries to retreat: d20 " + r1 + "+" + f1 + " against " + r2 + "+" + f2 + ".");
-  var rrx = (G.fx && G.fx.rr && G.fx.rr[o]) || (G.bs && typeof trophyHas === "function" && trophyHas(o, "illusion"));
+  var rrx = (G.fx && G.fx.rr && G.fx.rr[o]) || (G.bs && typeof trophyHas === "function" && trophyHas(o, "illusion")) || (typeof bfxGrass === "function" && bfxGrass(b));
   var rtDice = { r1: r1, f1: f1, r2: r2, f2: f2 },
     rtEn = [];
   en.forEach(function (u) {
@@ -3060,7 +3060,9 @@ function doRetreat(b, o, dest) {
     if (G.fx && G.fx.rr && G.fx.rr[o]) {
       G.fx.rr[o] = false;
       b.log.push(F[o].name + " uses Rapid Retreat: the retreat automatically succeeds.");
-    } else b.log.push(F[o].name + "’s Cracked Mirror: the retreat automatically succeeds.");
+    } else if (G.bs && typeof trophyHas === "function" && trophyHas(o, "illusion"))
+      b.log.push(F[o].name + "’s Cracked Mirror: the retreat automatically succeeds.");
+    else b.log.push("The Grassland lets " + F[o].name + " retreat without a roll.");
   }
   var CAUGHT = 0,
     go = function () {
@@ -4295,6 +4297,12 @@ var LSET = [
     k: "bigboss",
     t: "Worldbound boss",
     d: "One extra boss sits in the middle of the map with double HP and 50% more dice. Beating it pays 100g (scaled by its strength), 1 artifact and the Trophy card of your own deck (taken from the player who held it), and the winner chooses a player: the Worldbound boss then marches on that player\u2019s closest unit until someone beats it or it destroys that player\u2019s capital, then walks back to the middle.",
+    def: false,
+  },
+  {
+    k: "biomefx",
+    t: "Biome effects",
+    d: "Every biome has its own rule, listed in the hover text of its spaces and in the Glossary. For example Mountains give defenders +1, Swamp slows units, Caves shield units from card damage and some biomes spawn roaming creatures.",
     def: false,
   },
   {

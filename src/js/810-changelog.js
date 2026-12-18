@@ -20,7 +20,7 @@ var CHANGELOG = [
       [
         "map",
         [
-          "Region biomes have simple names such as Swamp, Caves and Mountains.",
+          "Region biomes have simple names such as Swamp, Caves and Mountains. Frozen lake regions are decorated with small frozen ponds.",
           "Homelands are decorated from what each deck's cards do. Plague has graves with a reaching hand and a glowing well, Nature has brambles, root arches and sinkholes, Blood has pools, ritual circles and a gate, Greed has market stalls, coin stacks and chests, Momentum has pennants and speed streaks, Nebula has small constellations, Stone has wall pieces, watchtowers and razorwire trenches, Forge has anvils and mine carts, and Illusion has mirrors, masks and ghost trees. Castles and houses follow the same themes. Fate, Salt, Spark and Smoke keep their looks.",
           "Beast, Chord, Eclipse and Arcana homelands have their own decorations, castles and houses: paw prints, nests and pelts, music notes and lutes, sun-and-moon stones and watchfires, and rune circles, floating books and gate arches.",
         ],
@@ -43,6 +43,7 @@ var CHANGELOG = [
         [
           "Comet Seer is now The Astral Magus, the Arcana boss. Its Trophy card, Astral Tome, gives you a free Meteor Shower or Disintegrate bonus card every turn (up to 2).",
           "World bosses for Nebula, Beast, Chord and Eclipse. The Void Weaver can Blink, places Nebula stars that work for it like they do for a player and form constellations, and leaves a star trail when it chases (Trophy Orrery: a bonus Star Chart card every turn). Packlord Gnarl calls guardians that defend it (Trophy Alpha's Mantle: 2 allied guardians at your capital every turn). The Dread Conductor gains dice each combat round and, as the Worldbound boss, lowers enemy dice each round (Trophy Encore Baton: draw a card when you play a card). The Pale Eclipse heals by Day and hits harder at Night (Trophy Crown of Dusk: First strike at Night, Tough by Day).",
+          "New lobby modifier, Biome effects: every biome has one rule for its whole region, shown in the hover text of its spaces and in the Glossary. Plains give +1 move, Forest and Dark forest hide units, Desert costs and Flower fields give 1g per group, Mountains and Valley help defenders, Badlands help attackers, Swamp slows, Tundra may freeze, Red woods cancel the first hit, Grassland makes retreats succeed, Salt flats hide nothing, Mushroom grove may turn units neutral, Bog lets ships in, Shrubland ignites a space every turn, Cliffs protect fliers from ground units, Canyon costs all remaining move to enter, Orchard gives 1g per owned space, Caves block card damage, Frozen lake can make a moving unit slip, Meadow units can\u2019t start battles, and Volcano, Jungle, Savanna and Wasteland spawn roaming neutral creatures.",
         ],
       ],
     ],
