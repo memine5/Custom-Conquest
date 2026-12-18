@@ -206,6 +206,7 @@
     "js/998-unit-tips.js",
     "js/998-mobile-pick.js",
     "js/998-deck-defaults.js",
+    "js/998-oath-deck.js",
     "js/998-pick-queue.js",
    "js/999-boot.js"
   ]

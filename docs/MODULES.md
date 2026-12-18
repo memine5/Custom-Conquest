@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 207 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 758 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 759 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -173,7 +173,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `982-ui-sound.js` | 58 | Menus and UI sounds (request CF): recipes only, the hooks are in 983 |  |
 | `983-ui-hooks.js` | 81 | Menus and UI sounds (request CF): the hooks | render, renderLobby, perform |
 | `984-intro-sound.js` | 36 | Sound for the game start / overview screen: a low drum and rising chord when it opens, then one soft chime for each kingdom card as it appears (same timing as the card animation). Gated by the Settings kind "ui". | showIntro |
-| `984-deck-complexity.js` | 74 | Deck complexity (request CG): every Event deck is tagged Simple, Moderate or Complex |  |
+| `984-deck-complexity.js` | 75 | Deck complexity (request CG): every Event deck is tagged Simple, Moderate or Complex |  |
 | `985-plan-run.js` | 155 | Run move plans when Go starts (request CH) | applyIntent, nextPhase, render |
 | `986-perf.js` | 5 |  |  |
 | `987-lock-sounds.js` | 155 | A lock-in sound for every deck (request CL) |  |
@@ -239,6 +239,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-treasure-rework.js` | 166 | Treasure rework: 13 row cards per player; gaining one opens a pick of option A, B or C (choice bar kind "tpick"), and the card becomes that option. Also the Lightning rod option of Storm Elementals. | commit, applyIntent, dealHit, fightRound0, settle |
 | `998-unit-tips.js` | 53 | Unit popups show what the unit really has: Treasure options, Forge equipment, Trophy cards, tempering |  |
 | `998-mobile-pick.js` | 229 | Mobile mode: panel under the map upright, map tools sideways, map-only card picks (Requests HB, HC, HF) | renderFx, render, mobDrawer |
-| `998-deck-defaults.js` | 69 | Lobby defaults follow the deck order (Request HE) | rebuildPal, defaultLobby |
+| `998-deck-defaults.js` | 70 | Lobby defaults follow the deck order (Request HE) | rebuildPal, defaultLobby |
+| `998-oath-deck.js` | 844 | Oath deck (Request HK): swear Oaths, keep them to gain Faith, spend Faith on the cards. | loadLib, fxOpts2, fxWhyNot, settle, startBattles, doMove, doBuy, doPlayFx, doRetreat, trackDead, commit, drawPhase, nextPhase, rollSet, dealHit0, wardedSpace, TRAPT_NAME, trapIcon, renderHandBar |
 | `998-pick-queue.js` | 44 | Request HJ: Draw-phase picks come one at a time. | pickBar |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

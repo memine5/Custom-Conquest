@@ -13,6 +13,7 @@ var DECKKN = {
   chord: "Silver Chorus",
   eclipse: "Twilight Order",
   arcana: "Astral Conclave",
+  oath: "Holy Covenant",
   momentum: "Windrider Host",
   fate: "Moonveil Order",
   undead: "Ashen Host",

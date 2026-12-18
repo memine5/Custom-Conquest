@@ -17,6 +17,7 @@ var DECKCPLX = {
   illusion: { l: "Complex", w: "Disguises and hidden units: tricks only work if you read your rivals." },
   sleet: { l: "Complex", w: "Sea tricks, frozen water, drowning and the Abyssal Ascension unit." },
   arcana: { l: "Complex", w: "You track mana instead of drawing cards, and choose from a spellbook of 20 spells every turn." },
+  oath: { l: "Moderate", w: "Each turn you swear an Oath and plan your moves to keep it, then spend the Faith it earns on your cards." },
   eclipse: { l: "Moderate", w: "Day and Night effects swing with your battle results, so you plan your fights around the Eclipse track." },
   chord: { l: "Complex", w: "A combo deck: the order you play cards in decides whether your Song starts and keeps going." },
   beast: { l: "Moderate", w: "Allied guardians hunt on their own: you steer them with cards and track the dungeons." },
