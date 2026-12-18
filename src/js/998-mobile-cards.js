@@ -224,7 +224,7 @@ function mobSplitOpen(at) {
 document.addEventListener(
   "pointerdown",
   function (e) {
-    if (e.pointerType !== "touch" || !mobLan() || !G || !UI || UI.screen !== "game") return;
+    if (e.pointerType !== "touch" || !mobLan() || document.body.classList.contains("mobport") || !G || !UI || UI.screen !== "game") return;
     var t = e.target && e.target.closest ? e.target.closest("g[data-tok]") : null;
     if (!t || !moveOn()) return;
     var p = t.getAttribute("data-tok").split("|");

@@ -790,3 +790,23 @@ body.mob.moblan.mobhcol #handbar .hcard .ht{display:block!important;-webkit-line
 body.mob.moblan.mobhcol #handbar .hcard .hq{display:none}
 body.mob.moblan.mobhcol #handbar .hcard .hb button{min-height:32px!important;padding:2px 8px}
 body.mob.moblan.mobhcol #handbar .hempty{white-space:normal;align-self:stretch;padding:8px 2px}
+/* Request HB: upright = menus (panel under the map, look-only map), sideways = the map (tag, Undo, Next), card picks = map only */
+#mobltag,#mobl-undo,#mobl-next,#mobtoast{display:none}
+body.mob #mobtoast:not([hidden]){display:block;position:fixed;z-index:95;left:50%;transform:translateX(-50%);top:calc(var(--mobtop,0px) + 10px);max-width:88vw;background:#2a1d08;color:var(--text);border:1px solid var(--gold);padding:8px 14px;font-size:.95rem;text-align:center;pointer-events:none;box-shadow:0 2px 12px rgba(0,0,0,.6)}
+body.mob.mobport.mobpan .side{position:fixed;transform:none!important;left:0;right:0;width:auto;top:var(--mobpan)!important;height:calc(var(--mobbot) - var(--mobpan))!important;overflow:hidden;box-shadow:none;border-top:1px solid var(--gold-dim);z-index:30;transition:none}
+body.mob.mobport.mobpan #mobdrw{display:none!important}
+body.mob.mobport.mobpan .side .tabs{position:sticky;top:0;z-index:4;background:#0b0805;margin:0;padding:3px 6px;gap:4px}
+body.mob.mobport.mobpan .side .tabs [role=tab]{min-height:28px!important;padding:2px 10px;font-size:.78rem}
+body.mob.moblan #mobltag,body.mob.moblan #mobl-undo:not([hidden]),body.mob.moblan #mobl-next:not([hidden]){display:block;position:fixed;z-index:44}
+body.mob.moblan #mobltag{left:6px;top:calc(var(--mobtop,0px) + 6px);background:rgba(10,8,5,.82);border:1px solid var(--gold-dim);color:var(--gold);font-size:.74rem;padding:3px 8px;pointer-events:none}
+body.mob.moblan #mobl-undo,body.mob.moblan #mobl-next{top:calc(var(--mobbot) - 48px);min-height:40px!important;padding:2px 12px;font-size:.88rem;background:#120f08;color:var(--text);border:1px solid var(--gold-dim)}
+body.mob.moblan #mobl-undo{left:6px}
+body.mob.moblan #mobl-next{right:6px;background:var(--gold);color:#1a1205;font-weight:700}
+body.mob.moblan.mobhcol #mobl-next{right:calc(var(--mobhw,240px) + 6px)}
+body.mob.mobmap .top,body.mob.mobmap #mobmenu,body.mob.mobmap #mobdrw,body.mob.mobmap #mobinfo,body.mob.mobmap #mobcards,body.mob.mobmap #mobrec,body.mob.mobmap #nextph,body.mob.mobmap #mobundo,body.mob.mobmap #handbar,body.mob.mobmap .side,body.mob.mobmap #mobsheet,body.mob.mobmap #mobhx,body.mob.mobmap #mobrecx,body.mob.mobmap #mobltag,body.mob.mobmap #mobl-undo,body.mob.mobmap #mobl-next,body.mob.mobmap #cd-fx,body.mob.mobmap #fxconf,body.mob.mobmap #fxtip{display:none!important}
+body.mob.mobmap.mobmapbox #cd-fx:not([hidden]){display:block!important}
+body.mob.mobmap .mapwrap{position:fixed!important;left:0;top:var(--mobtop,0px);width:100vw;height:var(--mobvh,100dvh)!important;margin:0!important;padding:0!important;z-index:20}
+body.mob.mobmap .mapwrap svg{width:100%;height:100%}
+body.mob.mobmap #fxbanner{top:calc(var(--mobtop,0px) + 6px)!important;padding:4px 10px!important;font-size:.88rem!important;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 12px)}
+body.mob.mobmap #fxbanner button{min-height:40px;min-width:84px}
+body.mob #fxbanner .mobperr{flex:1 1 100%;color:#ffb38a;font-size:.82rem}

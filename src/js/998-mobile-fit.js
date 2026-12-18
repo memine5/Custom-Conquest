@@ -20,13 +20,18 @@ function mobFit() {
   r.setProperty("--mapbot", mb + "px");
   /* upright with room for the info line, Cards / Recruit and Undo / Next phase under the map */
   b.classList.toggle("mobunder", b.classList.contains("mobport") && bot - mb >= 180);
+  /* upright with room: the side panel is a scrolling area under the buttons (Request HB) */
+  var pan = b.classList.contains("mobunder") && !b.classList.contains("mobmap") && bot - (mb + 174) >= 100;
+  r.setProperty("--mobpan", mb + 174 + "px");
+  if (pan && !b.classList.contains("mobpan")) b.classList.remove("mobdr");
+  b.classList.toggle("mobpan", pan);
   /* sideways: the whole map on the left, the hand column fills the rest (Request HA) */
   var vw = window.innerWidth,
     vh = vv ? vv.height : window.innerHeight,
     hw = Math.round(Math.min(vw * 0.45, Math.max(220, vw - (vh * W) / H))),
     hb = document.getElementById("handbar");
   r.setProperty("--mobhw", hw + "px");
-  b.classList.toggle("mobhcol", b.classList.contains("moblan") && !!hb && !hb.hidden);
+  b.classList.toggle("mobhcol", b.classList.contains("moblan") && !b.classList.contains("mobmap") && !!hb && !hb.hidden);
   mobFade();
 }
 /* phase and gold rows: fade the cut edge only when they overflow, keep the current phase visible */

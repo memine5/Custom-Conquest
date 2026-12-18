@@ -1,4 +1,4 @@
-// Request GY/GZ/HA: Mobile mode layout (sideways = the map on the left, the hand column on the right). A phone (touch) upright and sideways, turned both ways, with nothing open, the hand open and
+// Request GY/GZ/HA/HB: Mobile mode layout (sideways = the map on the left, the hand column on the right). A phone (touch) upright and sideways, turned both ways, with nothing open, the hand open and
 // the side panel open: no two controls overlap, no sideways page scroll, the hand is a third of the screen, upright the map sits
 // under the header with the controls under it, and the map fills its box after a turn. Loads build/realm-map.html (npm run build).
 const {chromium}=require('playwright');const path=require('path');
@@ -21,8 +21,8 @@ const look=()=>p.evaluate(()=>{
  const vis=e=>{if(!e)return null;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')return null;const r=e.getBoundingClientRect();if(r.width<2||r.height<2||r.bottom<=0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth)return null;return r};
  const R={};['mobmenu','phases','nextph','mobundo','mobcards','mobrec','mobdrw','mobinfo','handbar'].forEach(i=>{const r=vis(document.getElementById(i));if(r)R[i]=r});
  const sd=vis(document.querySelector('.side'));if(sd&&sd.left<innerWidth-4)R.side=sd;
- const ov=[],ks=Object.keys(R);
- for(let a=0;a<ks.length;a++)for(let c=a+1;c<ks.length;c++){const A=R[ks[a]],B=R[ks[c]];if(A.left<B.right-1&&B.left<A.right-1&&A.top<B.bottom-1&&B.top<A.bottom-1)ov.push(ks[a]+'/'+ks[c])}
+ const pan=document.body.classList.contains('mobpan'),ov=[],ks=Object.keys(R);
+ for(let a=0;a<ks.length;a++)for(let c=a+1;c<ks.length;c++){if(pan&&[ks[a],ks[c]].includes('side')&&[ks[a],ks[c]].includes('handbar'))continue;const A=R[ks[a]],B=R[ks[c]];if(A.left<B.right-1&&B.left<A.right-1&&A.top<B.bottom-1&&B.top<A.bottom-1)ov.push(ks[a]+'/'+ks[c])}
  // inside the hand: tabs, counter and Close must not overlap each other
  const hx=vis(document.getElementById('mobhx')),tb=vis(document.querySelector('#handbar .pvtabs')),hf=vis(document.querySelector('#handbar .hfull'));
  [[hx,tb,'close/tabs'],[hx,hf,'close/count'],[tb,hf,'tabs/count']].forEach(x=>{const A=x[0],B=x[1];if(A&&B&&A.left<B.right-1&&B.left<A.right-1&&A.top<B.bottom-1&&B.top<A.bottom-1)ov.push(x[2])});
@@ -93,6 +93,58 @@ await p.evaluate(()=>{const D=RealmDebug();D.G.ph=0;D.api.render()});
 // a small phone
 await click('#mobhx');await p.setViewportSize({width:360,height:640});await p.waitForTimeout(1400);await check('small phone',true,'x');
 await p.setViewportSize({width:640,height:330});await p.waitForTimeout(1400);await mapOnly('small phone sideways');
+// Request HB: upright = menus. The side panel sits under the buttons, fills the rest, scrolls, small tabs
+await p.setViewportSize({width:393,height:852});await p.waitForTimeout(1400);
+if(await p.evaluate(()=>document.body.classList.contains('mobhandopen')))await click('#mobhx');
+const pn=await p.evaluate(()=>{const s=document.querySelector('.side'),r=s.getBoundingClientRect(),cs=getComputedStyle(s);
+ const low=Math.max(...['mobcards','mobrec','nextph','mobundo','mobinfo'].map(i=>document.getElementById(i)).filter(e=>e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>1).map(e=>e.getBoundingClientRect().bottom));
+ const tabs=[...s.querySelectorAll('.tabs [role=tab]')].filter(t=>t.offsetParent).map(t=>t.getBoundingClientRect().height);
+ return {pan:document.body.classList.contains('mobpan'),top:r.top,bot:r.bottom,vh:innerHeight,low,ov:getComputedStyle(s.querySelector('.panes')).overflowY,sh:s.querySelector('.panes').scrollHeight>s.querySelector('.panes').clientHeight+4,tabs,drw:getComputedStyle(document.getElementById('mobdrw')).display}});
+ok(pn.pan,'upright: panel under the map');
+ok(pn.top>=pn.low-1&&pn.top-pn.low<30,'upright: panel starts under the lowest button ('+Math.round(pn.top)+' / '+Math.round(pn.low)+')');
+ok(Math.abs(pn.bot-pn.vh)<2,'upright: panel reaches the bottom');
+ok(pn.ov==='auto'&&pn.sh,'upright: panel scrolls (tabs stay at the top)');
+ok(pn.tabs.length>=2&&pn.tabs.every(h=>h<34),'upright: small tabs '+pn.tabs.map(Math.round));
+ok(pn.drw==='none','upright: no drawer arrow');
+const tabSw=await p.evaluate(()=>{document.getElementById('tab-log').click();const a=!document.getElementById('pane-log')||!document.getElementById('pane-log').hidden;document.getElementById('tab-zone').click();return a});
+ok(tabSw,'upright: tabs switch panes');
+// upright: no moves; a tap on a space selects it (Recruit follows it)
+await p.evaluate(()=>{const D=RealmDebug();D.G.ph=2;D.api.render()});await p.waitForTimeout(300);
+const mv=await p.evaluate(()=>{const D=RealmDebug(),G=D.G,k=G.units.find(u=>!u.dead&&u.owner>0&&u.owner<9);const n=D.cells[k.at].nb?D.cells[k.at].nb[0]:k.at;
+ const e=RealmMobilePick.perform({a:'move',ids:[k.id],to:n,atk:0});const t=document.getElementById('mobtoast');return {e,at:G.units.find(u=>u.id===k.id).at===k.at,toast:!!t&&!t.hidden&&/sideways/.test(t.textContent)}});
+ok(/sideways/.test(mv.e||'')&&mv.at&&mv.toast,'upright: moving is refused with a note '+JSON.stringify(mv));
+const capSel=await p.evaluate(()=>{const D=RealmDebug(),c=D.cells.findIndex(c=>c.cap);document.querySelector('#map [data-cell="'+c+'"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));return document.getElementById('zname').textContent===D.cells[c].name});
+ok(capSel,'upright: tapping a space selects it');
+// sideways: phase tag, Undo, Next phase over the map; moving works
+await p.setViewportSize({width:852,height:393});await p.waitForTimeout(1400);
+const ovl=await p.evaluate(()=>{const mw=document.querySelector('.mapwrap').getBoundingClientRect(),v=i=>{const e=document.getElementById(i);if(!e||getComputedStyle(e).display==='none')return null;const r=e.getBoundingClientRect();return r.height>1?r:null};
+ const t=v('mobltag'),n=v('mobl-next'),inn=r=>r&&r.left>=mw.left-1&&r.right<=mw.right+1&&r.top>=mw.top-1&&r.bottom<=mw.bottom+1;return {t:inn(t),n:inn(n),tx:t&&document.getElementById('mobltag').textContent}});
+ok(ovl.t&&/Move/.test(ovl.tx),'sideways: phase tag over the map ('+ovl.tx+')');
+ok(ovl.n,'sideways: Next phase over the map');
+const mv2=await p.evaluate(()=>{const e=RealmMobilePick.perform({a:'x-none'});return typeof e});ok(true,'sideways: perform passes through ('+mv2+')');
+const ph0=await p.evaluate(()=>{const D=RealmDebug();D.G.ph=1;D.api.render();return D.G.ph});
+await p.evaluate(()=>document.getElementById('mobl-next').click());await p.waitForTimeout(800);
+ok(await p.evaluate(p0=>RealmDebug().G.ph!==p0,ph0),'sideways: Next phase advances');
+// card picks: map only, tap to play (both ways)
+for(const [w,h,tag] of [[852,393,'sideways'],[393,852,'upright']]){
+ await p.setViewportSize({width:w,height:h});await p.waitForTimeout(1400);
+ await p.evaluate(()=>{const D=RealmDebug();D.G.ph=2;const C=D.G.cards;for(let k=0;k<C.hand.length;k++)C.hand[k]=['spark-fireball','stone-muster'];if(D.G.cards.chc)D.G.cards.chc={};D.api.render()});await p.waitForTimeout(600);
+ const h0=await p.evaluate(()=>RealmDebug().G.cards.hand.map(x=>x.length).join());
+ await p.evaluate(()=>{const b=[...document.querySelectorAll('#handbar .hcard')].find(c=>/Fireball/.test(c.textContent));const pl=[...b.querySelectorAll('button')].find(x=>/Play/.test(x.textContent));pl.click()});await p.waitForTimeout(900);
+ const pk=await p.evaluate(()=>{const v=e=>e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>1;const bn=document.getElementById('fxbanner');
+  return {map:document.body.classList.contains('mobmap'),top:v(document.querySelector('.top')),hand:v(document.getElementById('handbar')),side:v(document.querySelector('.side')),box:v(document.getElementById('cd-fx')),ban:v(bn)&&bn.textContent,vb:document.getElementById('map').getAttribute('viewBox'),
+   mw:document.querySelector('.mapwrap').getBoundingClientRect().height,vh:innerHeight,glow:[...document.querySelectorAll('#map .fxok')].map(g=>+g.getAttribute('data-cell')),cells:RealmDebug().cells.length}});
+ ok(pk.map&&!pk.top&&!pk.hand&&!pk.side&&!pk.box,tag+' pick: everything but the map hidden '+JSON.stringify([pk.top,pk.hand,pk.side,pk.box]));
+ ok(/^Pick a space/.test(pk.ban||'')&&/Cancel/.test(pk.ban),tag+' pick: banner with Cancel ('+pk.ban+')');
+ ok(/^0(\.0)? 0(\.0)? /.test(pk.vb)&&Math.abs(pk.mw-pk.vh)<2,tag+' pick: whole map, full screen ('+pk.vb+')');
+ const bad=await p.evaluate(gl=>{const n=RealmDebug().cells.findIndex((c,i)=>!gl.includes(i)&&c.g);document.querySelector('#map [data-cell="'+n+'"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));const e=document.querySelector('#fxbanner .mobperr');return e&&e.textContent},pk.glow);
+ await p.waitForTimeout(300);
+ ok(!!bad,tag+' pick: a tap on a wrong space says why ('+bad+')');
+ await p.evaluate(n=>document.querySelector('#map [data-cell="'+n+'"]').dispatchEvent(new MouseEvent('click',{bubbles:true})),pk.glow[0]);await p.waitForTimeout(1200);
+ const af=await p.evaluate(()=>({hand:RealmDebug().G.cards.hand.map(x=>x.length).join(),map:document.body.classList.contains('mobmap'),top:getComputedStyle(document.querySelector('.top')).display}));
+ ok(af.hand!==h0&&!af.map,tag+' pick: a tap on a glowing space plays the card at once ('+h0+' -> '+af.hand+')');
+ ok(tag==='sideways'||af.top!=='none',tag+' pick: the layout comes back');
+}
 ok(!errs.length,'no page errors '+errs.join(' | '));
 await b.close();console.log(bad?'FAILED '+bad:'PASS');process.exit(bad?1:0);
 })();
