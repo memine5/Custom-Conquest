@@ -829,3 +829,5 @@ body.mob.moblan.mobhcol.mobmap #handbar:not([hidden]),body.mob.mobmap.mobhandope
 /* Request HH: the Spellbook tab beside the hand is filled Arcana indigo */
 .pvtabs .pvtab.arpvtab{background:#3d35c8;border-color:#5a52e0;color:#fff}
 .pvtabs .pvtab.arpvtab:hover,.pvtabs .pvtab.arpvtab.on{background:#5a52e0;border-color:#8a84ff;color:#fff;box-shadow:0 0 8px #3d35c8}
+/* Request HJ: while a pick bar is up (or just left), the other Draw-phase bars wait */
+body.pqbusy #jbar,body.pqbusy #chbar,body.pqbusy #bkbar{display:none!important}

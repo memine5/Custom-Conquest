@@ -61,6 +61,7 @@ jsdom tests load `build/realm-map.html` via `test/lib.js` (d3 inlined from `node
 - Respect `prefers-reduced-motion`; animations are skipped under it.
 
 ## Where we left off
+Request HJ (version 11): `998-pick-queue.js` wraps `pickBar` last: in the Draw phase, when the `#pickbar` kind (`__arch/__asc/__chc/__mso/base`) changes or goes, the next one waits `PQGAP` 450 ms (bar removed, `render()` scheduled) and `body.pqbusy` hides `#jbar/#chbar/#bkbar`; the minimised Archmage chip (899) yields while a Salt pick or choice bar is pending (it used to block the Salt pick); `RealmPickQueue`; t256.
 Request HI (version 11): the Spellbook stays open after a spell is cast (`ARKEEP` in 998-arcana-deck.js: the book steps aside while a spell is being picked and comes back after; t231). Design sheet for a NOT-yet-built deck, Pact (warlock + holy knight fused, Patron demands and Boons): `docs/new-decks-holy-warlock.html`; Mitch edits it first, build only after he approves.
 Request HH (version 11): the mana bar's own Spellbook button is gone; the `.arpvtab` tab beside the hand tabs is filled Arcana indigo (end of 020).
 Request HG (version 11): empty hand in the arena keeps the collapsed strip (`body.inarena .handbar:not(:has(.hcard))` rules next to FN's in 020); `tcard` (230) and `fo_tr` (540) tile options carry `tText(e)` as third entry; drawn-card hand hold is animation end + 500 ms (590); t255.
