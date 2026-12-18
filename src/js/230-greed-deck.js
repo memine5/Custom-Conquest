@@ -96,7 +96,7 @@ function fxOpts2(k, kind, id, P, o) {
     seatKs().forEach(function (q) {
       if (q !== k)
         ((G.tr && G.tr.hand[q]) || []).forEach(function (e, i) {
-          o.push([q + ":" + i, F[q].name + ": " + tName(e)]);
+          o.push([q + ":" + i, F[q].name + ": " + tName(e), tText(e)]);
         });
     });
     return true;

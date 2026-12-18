@@ -138,7 +138,7 @@ var HDRAW = {},
       var key = d && d.dataset && d.dataset.key;
       if (key) {
         HDRAW[key + "|" + (d.getAttribute("data-card") || "")] =
-          performance.now() + Math.max(0, (+dl || 0) - (+el2 || 0)) + (DRAWDUR[dk] || 900) + 2000;
+          performance.now() + Math.max(0, (+dl || 0) - (+el2 || 0)) + (DRAWDUR[dk] || 900) + 500;
         if (!d.classList.contains("hdraw")) {
           var tr0 = d.style.transition;
           d.style.transition = "none";
