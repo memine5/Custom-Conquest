@@ -35,6 +35,42 @@ var BFXSPAWN = {
   savanna: { ev: 1, max: 3, def: "guardian", rev: 1 },
   obsidian: { ev: 1, max: 1, def: "monster" },
 };
+/* short map labels (5 words or fewer) */
+var BFXSHORT = {
+  plains: "+1 move inside", forest: "Hidden unless enemy near", desert: "-1g per group", mountain: "Defenders roll +1",
+  marsh: "Slowed next turn", tundra: "20% chance Frozen", volcanic: "Dragons roam here", jungle: "Hidden guardians spawn",
+  badlands: "Attack +1, defend -1", moor: "+1g per group", crimson: "First hit cancelled", steppe: "Retreats always succeed",
+  saltflat: "Nothing hidden here", obsidian: "Monsters spawn here", spore: "10% turn neutral", mire: "Ships can enter",
+  savanna: "Guardians spawn here", heath: "Spaces ignite each turn", cliffs: "Fliers safe from ground",
+  canyon: "Entering ends move", orchard: "+1g per owned space", glow: "Cards can\u2019t damage",
+  twilight: "Defend +1, attack -1", ironwood: "Hidden inside", barrens: "10% chance to slip", dell: "Calm: no attacks",
+};
+function bfxShort(n) {
+  return G && G.bfx && cells[n] && !cells[n].sea && BFXSHORT[cells[n].t] ? BFXSHORT[cells[n].t] : "";
+}
+function bfxTab(B) {
+  var w = mk("div", null, "rgtab");
+  w.appendChild(
+    mk(
+      "p",
+      G && G.bfx
+        ? "Biome effects are active in this game. Each region follows the rule of its biome."
+        : "Only active when Biome effects is switched on in the lobby. Each region then follows the rule of its biome.",
+      "hint",
+    ),
+  );
+  Object.keys(BFXTXT).forEach(function (id) {
+    var t = TER[id] || {},
+      c = mk("div", null, "rgcard"),
+      h = mk("h4", t.l || id);
+    h.style.borderLeftColor = t.c || "#888";
+    c.appendChild(h);
+    c.appendChild(mk("div", BFXSHORT[id], "rgshort"));
+    c.appendChild(mk("p", BFXTXT[id]));
+    w.appendChild(c);
+  });
+  B.appendChild(w);
+}
 function bfxAt(n) {
   var c = G && G.bfx && cells[n];
   return c && !c.sea && c.reg >= 0 && BFXTXT[c.t] ? c.t : "";
@@ -357,4 +393,4 @@ function bfxRoam() {
     }
   };
 })();
-window.RealmBiomeFx = { text: BFXTXT, at: bfxAt, info: bfxInfo, turnStart: bfxTurnStart, roam: bfxRoam, slip: bfxSlip, shield: bfxShield, spawn: BFXSPAWN, f: { cardMod: function (b, o) { return cardMod(b, o); }, mvOf: function (u) { return mvOf(u); }, income: function (k) { return incomeBase(k); }, autoHid: function (u) { return autoHid(u); }, hidU: function (u) { return hidU(u); }, okT: function (b, s) { return okT(b, s); }, dealHit: function (x, t, r, a) { return dealHit(x, t, r, a); }, doMove: function (i, n, s) { return doMove(i, n, s); }, grass: bfxGrass, bog: bfxBog } };
+window.RealmBiomeFx = { short: BFXSHORT, tab: bfxTab, shortAt: bfxShort, text: BFXTXT, at: bfxAt, info: bfxInfo, turnStart: bfxTurnStart, roam: bfxRoam, slip: bfxSlip, shield: bfxShield, spawn: BFXSPAWN, f: { cardMod: function (b, o) { return cardMod(b, o); }, mvOf: function (u) { return mvOf(u); }, income: function (k) { return incomeBase(k); }, autoHid: function (u) { return autoHid(u); }, hidU: function (u) { return hidU(u); }, okT: function (b, s) { return okT(b, s); }, dealHit: function (x, t, r, a) { return dealHit(x, t, r, a); }, doMove: function (i, n, s) { return doMove(i, n, s); }, grass: bfxGrass, bog: bfxBog } };

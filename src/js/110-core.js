@@ -1492,6 +1492,7 @@ function draw() {
     var p = cells[g.badge].p;
     g.tx = el("text", { class: "lbl bd", x: p[0], y: p[1] + (cells[g.badge].cap ? 25 : -6) }, lab);
     g.tx.textContent = "+" + g.bonus;
+    g.tx2 = el("text", { class: "lbl bd2", x: p[0], y: p[1] + (cells[g.badge].cap ? 36 : 5) }, lab);
   });
   cells.forEach(function (c, n) {
     if (c.cap) {
@@ -1724,11 +1725,17 @@ function render() {
   });
   regs.forEach(function (g) {
     if (g.tx) g.tx.style.display = FO && !FR[g.badge] ? "none" : "";
+    if (g.tx2) {
+      var bs = typeof bfxShort === "function" ? bfxShort(g.badge) : "";
+      g.tx2.textContent = bs;
+      g.tx2.style.display = bs && !(FO && !FR[g.badge]) ? "" : "none";
+    }
   });
   regs.forEach(function (g, r) {
     if (g.tx) {
       var h = holder(r);
       g.tx.style.fill = h ? F[h].c : "#b9ad8c";
+      if (g.tx2) g.tx2.style.fill = g.tx.style.fill;
     }
   });
   calcReach();
