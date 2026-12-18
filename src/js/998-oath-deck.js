@@ -3,7 +3,7 @@
    Oaths come in three groups (worth 1, 2 or 3 Faith). Each Draw phase one of each group is offered; within a group an Oath is not
    offered again until all three have been. Kept or broken is settled when the turn ends (Recruit and Income count too).
    Other state in G.fx: oaw (Blade Ward), osf (Shield of Faith), oam (roll changes: Consecrate, Blessing), osn (Sanctuary), oams (Martyr's Stand),
-   oad (units that died this turn), oara (Radiant Aura carriers). */
+   oad (units that died this turn); Radiant Aura is a Forge-style Equip (G.foA). Several-unit picks (Lay on Hands, Smite, Revivify) run through s.pk and the choice bar. */
 var OAC = "#f3dc8a";
 BDECKS.push(["oath", "Oath", "Oaths and Faith: swear Oaths and keep them to gain Faith, then spend it on holy cards.", OAC]);
 /* name, copies, phase, text */
@@ -275,7 +275,7 @@ function oaEachOn(fn) {
       if (u && u.owner !== 9 && oaOn(u.owner) && !u.dice) {
         var f = oaFx();
         f.oad = (f.oad || []).filter(function (x) { return x.t === G.turn; });
-        f.oad.push({ t: G.turn, o: u.owner, def: u.def, at: u.at });
+        f.oad.push({ i: G.nid++, t: G.turn, o: u.owner, def: u.def, at: u.at });
         oaCount(u.owner);
       }
     } catch (e) {}
@@ -424,6 +424,70 @@ FX[oaId("Sworn Oath")] = function (k) {
   return "";
 };
 FXSPEC[oaId("Sworn Oath")] = [];
+/* picks that take several units one after another: s.pk = {kind, left, ids, x} */
+function oaPickOpen(k) {
+  var s = oaSt(k),
+    pk = s.pk;
+  if (!pk || pk.left <= 0 || !pk.ids.length) {
+    s.pk = null;
+    return;
+  }
+  var title = { oalay: "✨ Lay on Hands", oasmite: "✨ Smite", oarev: "✨ Revivify" }[pk.kind],
+    opts = [];
+  pk.ids.forEach(function (v) {
+    if (pk.kind === "oarev") {
+      var d = oaDead(k).filter(function (x) {
+        return x.i === v;
+      })[0];
+      if (d) opts.push({ v: v, name: def(d.def).name, tag: "At " + cells[d.at].name, text: "Returns at " + cells[d.at].name + " with half HP." });
+    } else {
+      var u = unitById(v);
+      if (u && !u.dead)
+        opts.push({ v: v, name: def(u.def).name, tag: "At " + cells[u.at].name, text: u.hp + "/" + oaMaxHp(u) + " HP." });
+    }
+  });
+  if (!opts.length) {
+    s.pk = null;
+    return;
+  }
+  chcOpen(k, pk.kind, title, "Pick a unit (" + pk.left + " left).", opts);
+}
+function oaPickRun(k, o) {
+  var s = oaSt(k),
+    pk = s.pk;
+  if (!pk) return "";
+  var v = o.v;
+  if (pk.kind === "oalay") {
+    var u = unitById(v);
+    if (u && !u.dead) {
+      u.hp = oaMaxHp(u);
+      log("✨ " + F[k].name + "’s Lay on Hands fully heals a " + def(u.def).name + " at " + cells[u.at].name + ".");
+    }
+  } else if (pk.kind === "oasmite") {
+    var t = unitById(v);
+    if (t && !t.dead) {
+      trapHit({ o: k, t: "oa-smite" }, t.at, t.owner, 1, pk.x, false, [t.id]);
+      log("✨ " + F[k].name + "’s Smite hits a " + def(t.def).name + " at " + cells[t.at].name + " for " + pk.x + " damage.");
+    }
+  } else if (pk.kind === "oarev") {
+    var d = oaDead(k).filter(function (x) {
+      return x.i === v;
+    })[0];
+    if (d && oaRaise(k, d, "half")) {
+      G.fx.oad.splice(G.fx.oad.indexOf(d), 1);
+      log("✨ " + F[k].name + "’s Revivify returns a " + def(d.def).name + " at " + cells[d.at].name + " at half HP.");
+    }
+  }
+  pk.ids = pk.ids.filter(function (x) {
+    return x !== v;
+  });
+  pk.left--;
+  oaPickOpen(k);
+  return "";
+}
+["oalay", "oasmite", "oarev"].forEach(function (kd) {
+  CHCRUN[kd] = oaPickRun;
+});
 FX[oaId("Lay on Hands")] = function (k, p) {
   var e = oaNeed(k) || oaSpendOf(k, p).err;
   if (e) return e;
@@ -432,15 +496,16 @@ FX[oaId("Lay on Hands")] = function (k, p) {
       return oaMaxHp(u) > 1 && u.hp < oaMaxHp(u);
     });
   if (!us.length) return "Pick a space with a wounded unit that has more than 1 HP.";
-  us.sort(function (a, b) {
-    return a.hp / oaMaxHp(a) - b.hp / oaMaxHp(b);
-  });
-  var pick = us.slice(0, 1 + x);
-  pick.forEach(function (u) {
-    u.hp = oaMaxHp(u);
-  });
   oaPay(k, x);
-  log("✨ " + F[k].name + "’s Lay on Hands fully heals " + pick.length + " unit" + (pick.length === 1 ? "" : "s") + " at " + cells[+p.gat].name + ".");
+  oaSt(k).pk = {
+    kind: "oalay",
+    left: Math.min(1 + x, us.length),
+    ids: us.map(function (u) {
+      return u.id;
+    }),
+    x: 0,
+  };
+  oaPickOpen(k);
   return "";
 };
 FXSPEC[oaId("Lay on Hands")] = ["gat", "oa_fs"];
@@ -451,12 +516,16 @@ FX[oaId("Smite")] = function (k, p) {
     n = +p.ch_en,
     us = cells[n] ? chFoes(k, n) : [];
   if (!us.length) return "Pick a space with enemy units.";
-  var tg = oaShuffle(us).slice(0, 1 + x);
   oaPay(k, x);
-  tg.forEach(function (u) {
-    if (!u.dead) trapHit({ o: k, t: "oa-smite" }, n, u.owner, 1, 1 + x, false, [u.id]);
-  });
-  log("✨ " + F[k].name + "’s Smite hits " + tg.length + " unit" + (tg.length === 1 ? "" : "s") + " at " + cells[n].name + " for " + (1 + x) + " damage each.");
+  oaSt(k).pk = {
+    kind: "oasmite",
+    left: Math.min(1 + x, us.length),
+    ids: us.map(function (u) {
+      return u.id;
+    }),
+    x: 1 + x,
+  };
+  oaPickOpen(k);
   return "";
 };
 FXSPEC[oaId("Smite")] = ["ch_en", "oa_fs"];
@@ -574,9 +643,14 @@ function oaDead(k) {
     return d.t === G.turn && d.o === k;
   });
 }
+function oaCanRaise(k, d) {
+  if (!cells[d.at] || (cells[d.at].sea && !def(d.def).sea && !kw({ def: d.def, owner: k }, "flying"))) return false;
+  return !G.units.some(function (u) {
+    return u.at === d.at && !u.dead && !u.cd && u.owner !== k && foe(k, u.owner);
+  });
+}
 function oaRaise(k, d, hp) {
-  if (!cells[d.at] || (cells[d.at].sea && !def(d.def).sea && !kw({ def: d.def, owner: k }, "flying"))) return null;
-  if (G.units.some(function (u) { return u.at === d.at && !u.dead && !u.cd && u.owner !== k && foe(k, u.owner); })) return null;
+  if (!oaCanRaise(k, d)) return null;
   var u = addUnit(d.def, k, d.at),
     mx = oaMaxHp(u);
   u.hp = Math.max(1, hp === "half" ? Math.ceil(mx / 2) : hp);
@@ -587,22 +661,20 @@ FX[oaId("Revivify")] = function (k, p) {
   var e = oaNeed(k) || oaSpendOf(k, p).err;
   if (e) return e;
   var x = oaSpendOf(k, p).x,
-    ds = oaDead(k).slice();
-  if (!ds.length) return "None of your units died this turn.";
-  ds.sort(function (a, b) {
-    return (def(b.def).cost || 0) - (def(a.def).cost || 0);
-  });
-  var back = 0;
-  for (var i = 0; i < ds.length && back < 1 + x; i++) {
-    var u = oaRaise(k, ds[i], "half");
-    if (u) {
-      back++;
-      G.fx.oad.splice(G.fx.oad.indexOf(ds[i]), 1);
-    }
-  }
-  if (!back) return "No unit that died this turn can return to its space.";
+    ds = oaDead(k).filter(function (d) {
+      return oaCanRaise(k, d);
+    });
+  if (!ds.length) return "None of your units that died this turn can return to its space.";
   oaPay(k, x);
-  log("✨ " + F[k].name + "’s Revivify returns " + back + " unit" + (back === 1 ? "" : "s") + " at half HP.");
+  oaSt(k).pk = {
+    kind: "oarev",
+    left: Math.min(1 + x, ds.length),
+    ids: ds.map(function (d) {
+      return d.i;
+    }),
+    x: 0,
+  };
+  oaPickOpen(k);
   return "";
 };
 FXSPEC[oaId("Revivify")] = ["oa_fs"];
@@ -672,19 +744,14 @@ FX[oaId("Pilgrimage")] = function (k, p) {
   return "";
 };
 FXSPEC[oaId("Pilgrimage")] = ["gat"];
+/* Radiant Aura is a real Equip (Forge's equipment rules: it stays on its unit and returns to the discard pile when the unit falls) */
+FOATT[oaId("Radiant Aura")] = { ic: "✨" };
 FX[oaId("Radiant Aura")] = function (k, p) {
   var e = oaNeed(k);
   if (e) return e;
-  var u = chGrp(k, +p.usp)[0];
-  if (!u) return "Pick a space with your units.";
-  oaFx();
-  G.fx.oara = (G.fx.oara || []).filter(function (x) { return G.units.some(function (y) { return y.id === x.u && !y.dead; }); });
-  if (G.fx.oara.some(function (x) { return x.u === u.id; })) return "That unit already has a Radiant Aura.";
-  G.fx.oara.push({ u: u.id, k: k });
-  log("✨ " + F[k].name + "’s Radiant Aura shines from a unit at " + cells[u.at].name + ".");
-  return "";
+  return foAttach(k, p, oaId("Radiant Aura"));
 };
-FXSPEC[oaId("Radiant Aura")] = ["usp"];
+FXSPEC[oaId("Radiant Aura")] = ["fuid"];
 FX[oaId("Penance")] = function (k) {
   var e = oaNeed(k);
   if (e) return e;
@@ -783,10 +850,13 @@ CHCRUN.oapen = function (k, o) {
   wardedSpace = function (u) {
     var r = ws.apply(this, arguments);
     try {
-      if (!r && u && !u.dice && u.owner !== 9 && G.fx && G.fx.oara)
-        return G.fx.oara.some(function (a) {
-          var c = G.units.filter(function (y) { return y.id === a.u && !y.dead && !y.cd; })[0];
-          return c && (c.owner === u.owner || allied(c.owner, u.owner)) && (c.at === u.at || (cells[c.at] && cells[c.at].nb.indexOf(u.at) >= 0));
+      if (!r && u && !u.dice && u.owner !== 9 && G.foA && G.foA.length)
+        return G.foA.some(function (a) {
+          if (a.c !== oaId("Radiant Aura")) return false;
+          var c = G.units.filter(function (y) {
+            return y.id === a.u && !y.dead && !y.cd;
+          })[0];
+          return !!c && (c.owner === u.owner || allied(c.owner, u.owner)) && (c.at === u.at || (cells[c.at] && cells[c.at].nb.indexOf(u.at) >= 0));
         });
     } catch (e) {}
     return r;
