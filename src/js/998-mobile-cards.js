@@ -224,7 +224,7 @@ function mobSplitOpen(at) {
 document.addEventListener(
   "pointerdown",
   function (e) {
-    if (e.pointerType !== "touch" || !mobLan() || document.body.classList.contains("mobport") || !G || !UI || UI.screen !== "game") return;
+    if (e.pointerType !== "touch" || !mobLan() || !G || !UI || UI.screen !== "game") return;
     var t = e.target && e.target.closest ? e.target.closest("g[data-tok]") : null;
     if (!t || !moveOn()) return;
     var p = t.getAttribute("data-tok").split("|");
@@ -282,6 +282,7 @@ function mobCardsSync() {
   mobCardsUpdate();
   var und = document.getElementById("mobundo");
   if (und) und.hidden = !mobPlans().length;
+  b.classList.toggle("mobundo1", !!und && !und.hidden);
   var sa = document.getElementById("mobsall");
   if (sa) {
     var can = G && PH[G.ph] === "Move" && typeof sel === "number" && sel >= 0 && mobStack(sel).length > 1;

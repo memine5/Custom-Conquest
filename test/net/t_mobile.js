@@ -1,4 +1,4 @@
-// Request GY/GZ/HA/HB: Mobile mode layout (sideways = the map on the left, the hand column on the right). A phone (touch) upright and sideways, turned both ways, with nothing open, the hand open and
+// Request GY/GZ/HA/HB/HC: Mobile mode layout (sideways = the map on the left, the hand column on the right). A phone (touch) upright and sideways, turned both ways, with nothing open, the hand open and
 // the side panel open: no two controls overlap, no sideways page scroll, the hand is a third of the screen, upright the map sits
 // under the header with the controls under it, and the map fills its box after a turn. Loads build/realm-map.html (npm run build).
 const {chromium}=require('playwright');const path=require('path');
@@ -108,13 +108,27 @@ ok(pn.tabs.length>=2&&pn.tabs.every(h=>h<34),'upright: small tabs '+pn.tabs.map(
 ok(pn.drw==='none','upright: no drawer arrow');
 const tabSw=await p.evaluate(()=>{document.getElementById('tab-log').click();const a=!document.getElementById('pane-log')||!document.getElementById('pane-log').hidden;document.getElementById('tab-zone').click();return a});
 ok(tabSw,'upright: tabs switch panes');
-// upright: no moves; a tap on a space selects it (Recruit follows it)
+// Request HC: upright = one row (Cards | Next phase) right under the map, no Recruit button, the small map works like the big one
 await p.evaluate(()=>{const D=RealmDebug();D.G.ph=2;D.api.render()});await p.waitForTimeout(300);
-const mv=await p.evaluate(()=>{const D=RealmDebug(),G=D.G,k=G.units.find(u=>!u.dead&&u.owner>0&&u.owner<9);const n=D.cells[k.at].nb?D.cells[k.at].nb[0]:k.at;
- const e=RealmMobilePick.perform({a:'move',ids:[k.id],to:n,atk:0});const t=document.getElementById('mobtoast');return {e,at:G.units.find(u=>u.id===k.id).at===k.at,toast:!!t&&!t.hidden&&/sideways/.test(t.textContent)}});
-ok(/sideways/.test(mv.e||'')&&mv.at&&mv.toast,'upright: moving is refused with a note '+JSON.stringify(mv));
+const row=await p.evaluate(()=>{const v=i=>{const e=document.getElementById(i);if(!e||e.hidden||getComputedStyle(e).display==='none')return null;const r=e.getBoundingClientRect();return r.height>1?r:null};
+ const mb=document.querySelector('.mapwrap').getBoundingClientRect().bottom,c=v('mobcards'),n=v('nextph');return {rec:!!v('mobrec'),c:c&&[c.top,c.left,c.right],n:n&&[n.top,n.left,n.right],mb,vw:innerWidth}});
+ok(!row.rec,'upright: no Recruit button');
+ok(row.c&&row.n&&Math.abs(row.c[0]-row.n[0])<2&&row.c[0]-row.mb<12&&row.c[0]>=row.mb-1,'upright: Cards and Next phase in one row right under the map '+JSON.stringify(row));
+ok(row.c&&row.n&&row.c[2]<=row.n[1]&&row.c[1]<row.vw/4&&row.n[2]>row.vw*.9,'upright: Cards left half, Next phase right half');
+const mv=await p.evaluate(()=>{const D=RealmDebug(),G=D.G,k=G.units.find(u=>!u.dead&&u.owner>0&&u.owner<9);const n=D.cells[k.at].nb[0];
+ return String(RealmMobilePick.perform({a:'move',ids:[k.id],to:n,atk:0}))});
+ok(!/sideways/.test(mv),'upright: moves are not refused ('+mv+')');
 const capSel=await p.evaluate(()=>{const D=RealmDebug(),c=D.cells.findIndex(c=>c.cap);document.querySelector('#map [data-cell="'+c+'"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));return document.getElementById('zname').textContent===D.cells[c].name});
 ok(capSel,'upright: tapping a space selects it');
+await p.waitForTimeout(300);
+const st2=await p.evaluate(()=>{const i=document.getElementById('mobinfo'),s=document.querySelector('.side').getBoundingClientRect(),r=i.getBoundingClientRect(),c=document.getElementById('mobcards').getBoundingClientRect();
+ return {show:!i.hidden&&getComputedStyle(i).display!=='none'&&r.height>1,it:r.top,ib:r.bottom,cb:c.bottom,st:s.top}});
+ok(st2.show&&st2.it>=st2.cb-1&&st2.st>=st2.ib-1&&st2.st-st2.ib<14,'upright: space strip under the row, panel under the strip '+JSON.stringify(st2));
+r=await look();ok(!r.ov.length,'upright with a space selected: nothing overlaps '+r.ov.join(' '));
+// with a plan: Undo beside Cards, nothing overlaps
+await p.evaluate(()=>{document.getElementById('mobundo').hidden=false;document.body.classList.add('mobundo1');RealmMobileFit.fit()});await p.waitForTimeout(100);
+r=await look();ok(r.R.mobundo&&!r.ov.length,'upright with Undo: beside Cards, nothing overlaps '+r.ov.join(' '));
+await p.evaluate(()=>{document.getElementById('mobundo').hidden=true;document.body.classList.remove('mobundo1');RealmMobileFit.fit()});
 // sideways: phase tag, Undo, Next phase over the map; moving works
 await p.setViewportSize({width:852,height:393});await p.waitForTimeout(1400);
 const ovl=await p.evaluate(()=>{const mw=document.querySelector('.mapwrap').getBoundingClientRect(),v=i=>{const e=document.getElementById(i);if(!e||getComputedStyle(e).display==='none')return null;const r=e.getBoundingClientRect();return r.height>1?r:null};

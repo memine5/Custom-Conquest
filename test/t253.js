@@ -1,4 +1,4 @@
-// Request HB: phone upright = look-only map (moves refused), card picks in Mobile mode play on the tap with no Confirm.
+// Requests HB/HC: the small upright map works like the big one (moves allowed), card picks in Mobile mode play on the tap with no Confirm.
 const {JSDOM}=require('jsdom');
 let h=require('./lib').html(process.argv[2]);
 let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
@@ -15,11 +15,10 @@ G().ph=PH.indexOf('Move');
 b.classList.add('mob','mobport');
 ok(MP.port(),'upright Mobile mode detected');
 let e=MP.perform({a:'move',ids:[u.id],to,atk:0});
-ok(/sideways/.test(e||'')&&G().units.find(x=>x.id===u.id).at===u.at,'upright: a move is refused ('+e+')');
-ok(MP.perform({a:'x-unknown'})!==w.RealmMobilePick&&!/sideways/.test(String(MP.perform({a:'x-unknown'}))),'upright: other actions pass through');
+ok(!/sideways/.test(String(e)),'upright: moves are not refused ('+e+')');
 b.classList.remove('mobport');b.classList.add('moblan');
 e=MP.perform({a:'move',ids:[u.id],to,atk:0});
-ok(!/sideways/.test(String(e)),'sideways: moves are not blocked by the phone rule ('+e+')');
+ok(!/sideways/.test(String(e)),'sideways: moves are allowed ('+e+')');
 b.classList.remove('mob','moblan');
 ok(!MP.port(),'desktop: no phone rule');
 // ready check: nothing picked yet = not ready; a picked space with nothing else to choose = ready

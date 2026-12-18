@@ -791,8 +791,7 @@ body.mob.moblan.mobhcol #handbar .hcard .hq{display:none}
 body.mob.moblan.mobhcol #handbar .hcard .hb button{min-height:32px!important;padding:2px 8px}
 body.mob.moblan.mobhcol #handbar .hempty{white-space:normal;align-self:stretch;padding:8px 2px}
 /* Request HB: upright = menus (panel under the map, look-only map), sideways = the map (tag, Undo, Next), card picks = map only */
-#mobltag,#mobl-undo,#mobl-next,#mobtoast{display:none}
-body.mob #mobtoast:not([hidden]){display:block;position:fixed;z-index:95;left:50%;transform:translateX(-50%);top:calc(var(--mobtop,0px) + 10px);max-width:88vw;background:#2a1d08;color:var(--text);border:1px solid var(--gold);padding:8px 14px;font-size:.95rem;text-align:center;pointer-events:none;box-shadow:0 2px 12px rgba(0,0,0,.6)}
+#mobltag,#mobl-undo,#mobl-next{display:none}
 body.mob.mobport.mobpan .side{position:fixed;transform:none!important;left:0;right:0;width:auto;top:var(--mobpan)!important;height:calc(var(--mobbot) - var(--mobpan))!important;overflow:hidden;box-shadow:none;border-top:1px solid var(--gold-dim);z-index:30;transition:none}
 body.mob.mobport.mobpan #mobdrw{display:none!important}
 body.mob.mobport.mobpan .side .tabs{position:sticky;top:0;z-index:4;background:#0b0805;margin:0;padding:3px 6px;gap:4px}
@@ -810,3 +809,11 @@ body.mob.mobmap .mapwrap svg{width:100%;height:100%}
 body.mob.mobmap #fxbanner{top:calc(var(--mobtop,0px) + 6px)!important;padding:4px 10px!important;font-size:.88rem!important;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 12px)}
 body.mob.mobmap #fxbanner button{min-height:40px;min-width:84px}
 body.mob #fxbanner .mobperr{flex:1 1 100%;color:#ffb38a;font-size:.82rem}
+/* Request HC: upright = one row (Cards | Next phase) right under the map, no Recruit button, the strip under the row */
+body.mob.mobport #mobrec{display:none!important}
+body.mob.mobport.mobunder #mobcards,body.mob.mobport.mobunder #nextph,body.mob.mobport.mobunder #mobundo:not([hidden]){top:calc(var(--mapbot) + 6px);height:46px;min-height:46px!important;bottom:auto}
+body.mob.mobport.mobunder #mobcards{left:8px;width:calc(50vw - 14px)}
+body.mob.mobport.mobunder #nextph{right:8px;left:auto;width:calc(50vw - 14px);min-width:0;padding:2px 8px;font-size:1rem}
+body.mob.mobport.mobunder.mobundo1 #mobcards{width:calc(25vw - 10px)}
+body.mob.mobport.mobunder #mobundo:not([hidden]){left:calc(25vw + 2px);right:auto;width:calc(25vw - 10px);padding:2px 6px;font-size:.9rem}
+body.mob.mobport.mobunder #mobinfo{top:calc(var(--mapbot) + 58px)}

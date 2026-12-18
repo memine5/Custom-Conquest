@@ -21,8 +21,17 @@ function mobFit() {
   /* upright with room for the info line, Cards / Recruit and Undo / Next phase under the map */
   b.classList.toggle("mobunder", b.classList.contains("mobport") && bot - mb >= 180);
   /* upright with room: the side panel is a scrolling area under the buttons (Request HB) */
-  var pan = b.classList.contains("mobunder") && !b.classList.contains("mobmap") && bot - (mb + 174) >= 100;
-  r.setProperty("--mobpan", mb + 174 + "px");
+  /* the panel starts under the lowest control showing under the map (Request HC) */
+  var low = mb;
+  ["mobcards", "nextph", "mobundo", "mobinfo"].forEach(function (id) {
+    var e = document.getElementById(id);
+    if (!e || e.hidden || getComputedStyle(e).display === "none") return;
+    var rr = e.getBoundingClientRect();
+    if (rr.height > 1 && rr.top >= mb - 1) low = Math.max(low, rr.bottom);
+  });
+  var pt = Math.round(low + 6),
+    pan = b.classList.contains("mobunder") && !b.classList.contains("mobmap") && bot - pt >= 100;
+  r.setProperty("--mobpan", pt + "px");
   if (pan && !b.classList.contains("mobpan")) b.classList.remove("mobdr");
   b.classList.toggle("mobpan", pan);
   /* sideways: the whole map on the left, the hand column fills the rest (Request HA) */

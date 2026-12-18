@@ -1,6 +1,6 @@
-/* ===== Mobile mode: sideways for the map, upright for the menus (Request HB) =====
-   Upright (body.mobport): the map is look-only (no moves, no drags, no long-press split; "move" intents are refused with a
-   short note) and the side panel sits under the map as a scrolling area with small tabs (body.mobpan, --mobpan from mobFit).
+/* ===== Mobile mode: panel under the map upright, map tools sideways, map-only card picks (Requests HB, HC) =====
+   Upright (body.mobport): the side panel sits under the map's buttons as a scrolling area with small tabs (body.mobpan,
+   --mobpan from mobFit).
    Sideways (body.moblan): small phase tag, Undo and Next phase over the map (#mobltag, #mobl-undo, #mobl-next).
    Card picks in Mobile mode (body.mobmap): a card that needs a space hides everything but the map and a thin banner, the view
    zooms out to the whole map, and a tap on a valid space plays the card at once (the card box's Confirm is pressed for you);
@@ -11,22 +11,6 @@ function mobPort() {
   var b = document.body;
   return b.classList.contains("mob") && b.classList.contains("mobport");
 }
-function mobToast(t) {
-  var e = document.getElementById("mobtoast");
-  if (!e) {
-    e = document.createElement("div");
-    e.id = "mobtoast";
-    e.setAttribute("role", "status");
-    document.body.appendChild(e);
-  }
-  e.textContent = t;
-  e.hidden = false;
-  clearTimeout(MOBPK.tt);
-  MOBPK.tt = setTimeout(function () {
-    e.hidden = true;
-  }, 2600);
-}
-var MOBTURN = "Turn your phone sideways to move units.";
 /* ---- card picks: map only, tap to play ---- */
 function mobSpaceCard() {
   if (!fxSt || !fxSt.id) return false;
@@ -201,20 +185,6 @@ function mobLanSync() {
   }
 }
 (function () {
-  /* upright: no moves */
-  var p0 = perform;
-  perform = function (it) {
-    if (it && it.a === "move" && mobPort()) {
-      mobToast(MOBTURN);
-      return MOBTURN;
-    }
-    return p0.apply(this, arguments);
-  };
-  var td0 = tokDown;
-  tokDown = function (ev) {
-    if (mobPort()) return;
-    return td0.apply(this, arguments);
-  };
   var rf0 = renderFx;
   renderFx = function () {
     var r = rf0.apply(this, arguments);
