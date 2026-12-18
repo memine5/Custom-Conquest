@@ -10,7 +10,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 |---|---|---|---|
 | `110-core.js` | 4466 | Core: map generation, units, combat, phases, networking, render, menus |  |
 | `120-drag-units.js` | 3 | Drag units to move |  |
-| `130-zoom-pan.js` | 225 | Wheel zoom + drag pan |  |
+| `130-zoom-pan.js` | 227 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 268 | Movement glide | glideFor |
 | `150-battle-camera.js` | 4370 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 485 | Win conditions | allyIntent |
@@ -162,7 +162,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `971-undead-sound.js` | 155 | Plague / Undead sounds (request BZ): wet and rotting. Bubbling sludge, buzzing flies, wet coughs, slow decay squelches and a low death-bell toll. one(t, n, B): t |  |
 | `972-sound-cues.js` | 52 | Sound cues (request CA): every card sound is re-timed to its picture | sndCardPlay |
 | `973-sound-cue-table.js` | 203 |  |  |
-| `974-settings.js` | 231 | Settings (request CB): Sound on/off, volume and kinds, and the sounds that now play in the game | dcPlay, bzPlay, sfxPlay |
+| `974-settings.js` | 235 | Settings (request CB): Sound on/off, volume and kinds, and the sounds that now play in the game | dcPlay, bzPlay, sfxPlay |
 | `975-turn-sound.js` | 98 | Turn flow and gold sounds (request CC): recipes only, the hooks are in 976 |  |
 | `976-turn-hooks.js` | 79 | Turn flow and gold sounds (request CC): the hook | render |
 | `977-battle-sound.js` | 189 | Battle and dice sounds (request CD): recipes only, the hooks are in 978 |  |
@@ -230,6 +230,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-random-events-ui.js` | 152 | Random events: popup, animation by kind, event tag, Codex tab (Request GN) | render |
 | `998-boss-kingdoms.js` | 520 | Boss kingdoms (Request GO) | startLobby, bossMoveOne, bossRewards, mvOf, okT, dealHit, applyIntent, commit, log, tokClick, render |
 | `998-more-settings.js` | 278 | More settings (Request GQ) | renderSettings, startLobby, allyIntent, nextPhase, render, reduceMo, mapFx, drawTokens |
+| `998-mobile.js` | 214 | Mobile mode, stage 1 (Request GR) | render |
 | `998-calm-render.js` | 25 | Calm re-renders (Request EJ): a rebuilt hand card must not restart its looping animations | renderHandBar |
 | `998-treasure-rework.js` | 166 | Treasure rework: 13 row cards per player; gaining one opens a pick of option A, B or C (choice bar kind "tpick"), and the card becomes that option. Also the Lightning rod option of Storm Elementals. | commit, applyIntent, dealHit, fightRound0, settle |
 | `998-unit-tips.js` | 53 | Unit popups show what the unit really has: Treasure options, Forge equipment, Trophy cards, tempering |  |

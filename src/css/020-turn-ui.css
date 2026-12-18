@@ -614,3 +614,39 @@ body:not(.inarena) .handbar:not(:hover):not(:focus-within):not(.hdo):not(.hcs) .
 .tmcd{margin-left:8px;padding:1px 8px;border-radius:10px;background:rgba(0,0,0,.35);font-variant-numeric:tabular-nums;font-size:12px}
 .tmcd.tmlow{background:#8a2020;color:#fff}
 .cbnum{font:700 7px sans-serif;fill:#fff;stroke:#000;stroke-width:1.6px;paint-order:stroke}
+/* Request GR: Mobile mode (stage 1). Everything is under body.mob so the desktop does not change. */
+#mobmenu,#mobdrw,#mobinfo,#mobsheet{display:none}
+body.mob #map{touch-action:none}
+body.mob button,body.mob select{min-height:44px}
+body.mob [data-tok]{transform-box:fill-box;transform-origin:center;scale:1.3}
+body.mob #mobmenu,body.mob #mobdrw{display:block;position:fixed;z-index:46;background:#120f08;color:var(--text);border:1px solid var(--gold-dim);padding:6px 12px;font-size:1rem}
+body.mob #mobmenu{left:calc(8px + env(safe-area-inset-left,0px));top:calc(6px + env(safe-area-inset-top,0px))}
+body.mob #mobdrw{right:0;top:50%;transform:translateY(-50%);width:34px;padding:10px 0;border-right:0;border-radius:6px 0 0 6px}
+body.mob #mobinfo{display:block;font-size:.74rem;position:fixed;z-index:34;left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 190px);padding:6px 10px;background:rgba(10,8,5,.9);border:1px solid var(--line);line-height:1.25;max-height:3.9em;overflow:hidden}
+body.mob #mobinfo[hidden]{display:none}
+body.mob #mobsheet{display:flex;position:fixed;z-index:70;inset:0;flex-direction:column;justify-content:center;gap:8px;padding:20px 30vw;background:rgba(0,0,0,.82)}
+body.mob #mobsheet[hidden]{display:none}
+body.mob .mobitem{min-height:54px;font-size:1.1rem;border:1px solid var(--gold-dim);background:#1a140a;color:var(--text)}
+body.mob.moblan .top{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:3px 8px 3px calc(112px + env(safe-area-inset-left,0px))}
+body.mob.moblan .top .brand,body.mob.moblan .phelp,body.mob.moblan #winslot,body.mob.moblan .top .ctrl button:not(#nextph){display:none}
+body.mob.moblan .top .status{order:1;flex:1 1 auto;min-width:0}
+body.mob.moblan .turnbar{flex-wrap:nowrap;min-width:0}
+body.mob.moblan .phases{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+body.mob.moblan .phases .ph{white-space:nowrap;padding:2px 7px;font-size:.78rem}
+body.mob.moblan .top .ctrl{order:2;flex:none;gap:4px}
+body.mob.moblan .top #sidehud{order:3;flex:none}
+body.mob.moblan .hud{flex-wrap:nowrap;gap:4px}
+body.mob.moblan .hud .chip2{padding:1px 6px;font-size:.82rem}
+body.mob.moblan .actas select{max-width:130px;min-height:36px;font-size:.85rem}
+body.mob.moblan .handbar{position:absolute!important;left:0;right:190px;bottom:0;top:auto!important;z-index:30;width:auto;height:auto!important;min-height:0!important;max-height:104px!important;overflow-y:auto;border-top:1px solid var(--line)}
+body.mob.moblan #mobinfo{bottom:auto;top:56px;max-width:min(46vw,420px)}
+body.mob.moblan .stage{position:relative}
+body.mob.moblan .mapwrap{flex:1;min-width:0}
+body.mob.moblan .side{position:fixed;z-index:45;top:0;right:0;bottom:0;width:min(78vw,430px);transform:translateX(105%);transition:transform .22s ease;box-shadow:-8px 0 24px rgba(0,0,0,.6)}
+body.mob.moblan.mobdr .side{transform:none}
+body.mob.moblan #nextph{position:fixed;z-index:44;right:calc(40px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));min-height:54px;min-width:130px;font-size:1.05rem;box-shadow:0 2px 12px rgba(0,0,0,.6)}
+body.mob.moblan.mobdr #mobdrw{right:min(78vw,430px)}
+body.mob.moblan.mobdr #nextph{display:none}
+@media (prefers-reduced-motion:reduce){body.mob.moblan .side{transition:none}}
+body.mob.moblan .actas .dot{display:none}
+body.mob:not(.moblan) #mobmenu,body.mob:not(.moblan) #mobdrw,body.mob:not(.moblan) #mobinfo{display:none}
