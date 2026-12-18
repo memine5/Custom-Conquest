@@ -17,6 +17,7 @@ var CHANGELOG = [
     cur: true,
     title: "Everything since the last merge",
     areas: [
+      ["misc", ["Descriptions of cards, keywords and rules were checked and made consistent."]],
       [
         "map",
         [

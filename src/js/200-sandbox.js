@@ -3811,7 +3811,7 @@ var BDEFS = [
         "Hostile takeover",
         "Pay 2x their cost to convert any enemy units, in any spaces, to allied ones (not elites)",
       ],
-      [1, "Any", "Embezzlement", "Steal 5g from the richest other player"],
+      [1, "Any", "Embezzlement", "Steal 5g from the richest player except you"],
       [1, "Any", "Interest", "Gain 10% of your current gold"],
       [1, "Any", "Market crash", "Reduce all player\u2019s income by 10% for this round"],
     ],

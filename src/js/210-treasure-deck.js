@@ -36,7 +36,7 @@ var TROWS = [
     c: { k: "dgold", n: "Hoard keeper", t: "Each Dragon that did not move this turn gives 5g of income." } },
   { id: "castle", n: "Castles",
     a: { k: "castle2", n: "Second keep", t: "You can buy 1 more castle." },
-    b: { k: "unlim", n: "Open barracks", t: "Your castles can buy twice as many units: 10 instead of 5." },
+    b: { k: "unlim", n: "Open barracks", t: "Your castles can buy twice as many units each turn (10 instead of 5)." },
     c: { k: "cslev", n: "Garrison", t: "At the start of each turn, gain 5 Foot Soldiers at each of your castles." } },
   { id: "income", n: "Income",
     a: { k: "inc10", n: "Golden goose", t: "+10g income." },
