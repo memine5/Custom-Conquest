@@ -29,8 +29,8 @@
       sndTone({ at: B + at, dur: 400, type: "sine", f0: f * 1.5, f1: f * 1.5, gain: g * 0.4, atk: 0.002, wet: 0.6 });
     });
   }
-  function boom(B, at, g) {
-    sndPlay("oboom", B + at, function () {
+  function boom(B, at, g, key) {
+    sndPlay(key || "oboom", B + at, function () {
       sndTone({ at: B + at, dur: 600, type: "sine", f0: 100, f1: 42, gain: g, atk: 0.004, wet: 0.4 });
     });
   }
@@ -48,15 +48,40 @@
     chime(B, 400, N.c6, 0.035);
   });
   def("smite", function (t, n, B) {
-    bell(B, 0, N.g, 0.08);
-    choir(B, 80, N.g, 500, 0.06);
-    boom(B, 60, 0.07);
-    if (t >= 2) chime(B, 300, N.c6, 0.04);
+    if (t === 1) {
+      bell(B, 0, N.g, 0.07);
+      boom(B, 60, 0.05);
+    } else if (t === 2) {
+      for (var i = 0; i < 3; i++) {
+        bell(B, i * 260, N.g * (1 + i * 0.125), 0.07, "obell" + (i % 2 ? "2" : ""));
+        boom(B, i * 260 + 40, 0.05);
+      }
+      choir(B, 600, N.g, 900, 0.05);
+    } else {
+      choir(B, 0, N.g / 2, 1800, 0.07);
+      bell(B, 700, N.g / 2, 0.09);
+      boom(B, 760, 0.12);
+      chime(B, 1000, N.c6, 0.05);
+      chime(B, 1250, N.g5, 0.04, "ochime2");
+    }
   });
   def("booming-blade", function (t, n, B) {
-    bell(B, 0, N.d5, 0.07);
-    boom(B, 40, 0.09);
-    chime(B, 250, N.g5, 0.035);
+    if (t === 1) {
+      bell(B, 0, N.d5, 0.06);
+      boom(B, 200, 0.06);
+    } else if (t === 2) {
+      bell(B, 0, N.d5, 0.06);
+      bell(B, 150, N.g5, 0.06, "obell2");
+      boom(B, 520, 0.09);
+      chime(B, 650, N.g5, 0.035);
+    } else {
+      bell(B, 500, N.d5 / 2, 0.1);
+      boom(B, 560, 0.14);
+      boom(B, 790, 0.09, "oboom2");
+      boom(B, 1020, 0.06, "oboom3");
+      choir(B, 400, N.d, 1500, 0.05);
+      chime(B, 900, N.g5, 0.04);
+    }
   });
   def("blade-ward", function (t, n, B) {
     for (var i = 0; i < sndSz(t, 2, 3, 4); i++) chime(B, i * 110, N.e5 * (1 + i * 0.25), 0.04, "ochime" + (i % 2 ? "2" : ""));
@@ -92,13 +117,33 @@
     choir(B, 300, N.c, 1100, 0.045);
   });
   def("divine-intervention", function (t, n, B) {
-    choir(B, 0, N.c, 2000, 0.06);
-    choir(B, 500, N.g, 1700, 0.05, "ochoirb");
+    choir(B, 0, N.c / 2, 2600, 0.07);
+    choir(B, 500, N.g / 2, 2400, 0.06, "ochoirb");
+    boom(B, 1250, 0.14);
     [N.c5, N.e5, N.g5, N.c6].forEach(function (f, i) {
-      bell(B, 800 + i * 220, f, 0.05, "obell" + (i % 2 ? "2" : ""));
+      bell(B, 1300 + i * 260, f, 0.06, "obell" + (i % 2 ? "2" : ""));
     });
-    boom(B, 700, 0.08);
+    chime(B, 2500, N.c6, 0.05);
   });
+  R["oath-divine-intervention#bless"] = {
+    one: function (t, n, B) {
+      choir(B, 0, N.f, 2400, 0.055);
+      choir(B, 600, N.c5, 2200, 0.045, "ochoirb");
+      for (var i = 0; i < 9; i++) chime(B, 1100 + i * 150, N.e5 * (1 + (i % 4) * 0.25), 0.04, "ochime" + (i % 2 ? "2" : ""));
+      bell(B, 1800, N.c5, 0.06);
+      chime(B, 2500, N.c6, 0.05);
+    },
+  };
+  R["oath-divine-intervention#rev"] = {
+    one: function (t, n, B) {
+      choir(B, 0, N.f, 2600, 0.055);
+      choir(B, 600, N.c5, 2300, 0.045, "ochoirb");
+      [N.c5, N.e5, N.g5, N.c6].forEach(function (f, i) {
+        chime(B, 1300 + i * 280, f, 0.045, "ochime" + (i % 2 ? "2" : ""));
+      });
+      bell(B, 2300, N.c5, 0.05);
+    },
+  };
   def("pilgrimage", function (t, n, B) {
     for (var i = 0; i < 4; i++) bell(B, i * 260, i % 2 ? N.e5 : N.c5, 0.04, "obell" + (i % 2 ? "2" : ""));
   });

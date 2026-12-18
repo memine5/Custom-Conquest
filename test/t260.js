@@ -12,6 +12,13 @@ for(const i of ids)for(const t of [1,2,3]){w.RealmFxTier.setT(t);const g=w.docum
 w.RealmFxTier.setT(0);
 function size(i,t){w.RealmFxTier.setT(t);const g=w.document.createElementNS(NSx,'g');F[i](g,50,50,()=>({cancel(){}}),{x:{},at:[1],q:{}},false);w.RealmFxTier.setT(0);return g.innerHTML.length}
 ok(size(ids[2],3)>size(ids[2],1),'bigger tiers add layers');
+// Request HQ: per-tier Smite and Booming Blade, three Divine Intervention pictures
+function draw(i,t,x){w.RealmFxTier.setT(t);const g=w.document.createElementNS(NSx,'g');F[i](g,50,50,()=>({cancel(){}}),{x:x||{},at:[1],q:{}},false);w.RealmFxTier.setT(0);return g.innerHTML}
+for(const n of ['smite','booming-blade']){const a=draw('oath-'+n,1),b=draw('oath-'+n,2),c=draw('oath-'+n,3);ok(a!==b&&b!==c&&a!==c&&c.length>b.length&&b.length>a.length,n+' looks different at each tier')}
+const dh=draw('oath-divine-intervention',3,{m:'hit'}),dr=draw('oath-divine-intervention',3,{m:'rev'}),db=draw('oath-divine-intervention',3,{m:'bless'});
+ok(dh!==dr&&dr!==db&&dh!==db,'Divine Intervention has a picture per option');
+ok(/ellipse/.test(dh)&&/rect/.test(dh),'Divine Intervention has the dim and the halo');
+ok(w.RealmSound&&w.RealmSound.reg['oath-divine-intervention#rev']&&w.RealmSound.reg['oath-divine-intervention#bless'],'Return and Blessing have their own sounds');
 const P=w.RealmPreviews||null;
 const html=require('fs').readFileSync(require('path').join(__dirname,'../build/realm-map.html'),'utf8');
 ok(ids.every(i=>html.indexOf('"'+i+'": ["bbr"')>=0),'every Oath card has a Codex preview');

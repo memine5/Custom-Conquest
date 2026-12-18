@@ -45,11 +45,50 @@ function olFlash(g, x, y, r, an, dl) {
   an(f, [{ opacity: 0.95, transform: "scale(.3)" }, { opacity: 0, transform: "scale(1.6)" }], { duration: 650, delay: dl || 0, easing: "ease-out" });
 }
 /* a small sword of light */
-function olSword(g, x, y, sc, rot, an, dl, col) {
+function olSword(g, x, y, sc, rot, an, dl, col, fall) {
   var s = mfx(g, "path", { d: "M" + x + " " + (y - 18 * sc) + " l" + 3 * sc + " " + 14 * sc + " h" + 4 * sc + " v" + 2.4 * sc + " h" + -4 * sc + " v" + 6 * sc + " h" + -6 * sc + " v" + -6 * sc + " h" + -4 * sc + " v" + -2.4 * sc + " h" + 4 * sc + " z", fill: col || OLP[0], stroke: OLP[2], "stroke-width": 1, opacity: 0 });
   s.style.transformBox = "fill-box";
   s.style.transformOrigin = "center";
-  an(s, [{ opacity: 0, transform: "rotate(" + rot + "deg) scale(.4)" }, { opacity: 1, transform: "rotate(" + rot + "deg) scale(1)", offset: 0.25 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: 1500, delay: dl || 0, easing: "ease-out" });
+  var ty = fall ? "translateY(" + -fall + "px) " : "";
+  an(s, [{ opacity: 0, transform: ty + "rotate(" + rot + "deg) scale(" + (fall ? 1 : 0.4) + ")" }, { opacity: 1, transform: "rotate(" + rot + "deg) scale(1)", offset: fall ? 0.3 : 0.25 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: fall ? 1900 : 1500, delay: dl || 0, easing: fall ? "ease-in" : "ease-out" });
+  return s;
+}
+/* a flat shock ring on the ground */
+function olWave(g, x, y, r, n, an, dl, sw, gap) {
+  for (var i = 0; i < n; i++) {
+    var e = mfx(g, "ellipse", { cx: x, cy: y + 4, rx: r, ry: r * 0.4, fill: "none", stroke: i % 2 ? OLP[1] : OLP[0], "stroke-width": sw || 3, opacity: 0 });
+    an(e, [{ opacity: 0.95, transform: "scale(.15)" }, { opacity: 0.6, offset: 0.5 }, { opacity: 0, transform: "scale(2.2)" }], { duration: 1100, delay: (dl || 0) + i * (gap || 200), easing: "ease-out" });
+  }
+}
+/* cracks of light running out over the ground */
+function olCrack(g, x, y, n, len, an, dl) {
+  for (var i = 0; i < n; i++) {
+    var a = (i / n) * 6.283 + rnd(-0.2, 0.2),
+      l = len * rnd(0.7, 1.1),
+      e = mfx(g, "path", { d: "M" + x + " " + (y + 4) + " l" + (Math.cos(a) * l * 0.5).toFixed(1) + " " + (Math.sin(a) * l * 0.2 + rnd(-2, 2)).toFixed(1) + " l" + (Math.cos(a) * l * 0.5).toFixed(1) + " " + (Math.sin(a) * l * 0.2 + rnd(-3, 3)).toFixed(1), fill: "none", stroke: OLP[1], "stroke-width": 1.6, "stroke-linecap": "round", pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1, opacity: 0 });
+    an(e, [{ opacity: 1, strokeDashoffset: 1 }, { opacity: 1, strokeDashoffset: 0, offset: 0.25 }, { opacity: 0.9, offset: 0.7 }, { opacity: 0 }], { duration: 1800, delay: dl || 0, easing: "ease-out" });
+  }
+}
+/* a puff of cloud that slides away sideways */
+function olCloud(g, x, y, dx, an, dl, dur) {
+  [0, 1, 2].forEach(function (i) {
+    var c = mfx(g, "ellipse", { cx: x + i * 9 * Math.sign(dx || 1), cy: y + (i % 2) * 4, rx: 15 - i * 2, ry: 7, fill: "rgba(255,246,207,.55)", opacity: 0 });
+    an(c, [{ opacity: 0, transform: "translateX(0)" }, { opacity: 0.85, offset: 0.2 }, { opacity: 0.8, offset: 0.5 }, { opacity: 0, transform: "translateX(" + dx + "px)" }], { duration: dur || 2000, delay: dl || 0, easing: "ease-in-out" });
+  });
+}
+/* wings of light, one each side of a point */
+function olWing(g, x, y, sc, an, dl, dur) {
+  [-1, 1].forEach(function (s) {
+    var w = mfx(g, "path", { d: "M" + x + " " + y + " q" + s * 18 * sc + " " + -26 * sc + " " + s * 40 * sc + " " + -8 * sc + " q" + s * -8 * sc + " " + 6 * sc + " " + s * -12 * sc + " " + 10 * sc + " q" + s * -6 * sc + " " + 4 * sc + " " + s * -10 * sc + " " + 10 * sc + " q" + s * -6 * sc + " " + 2 * sc + " " + s * -10 * sc + " " + 8 * sc + " z", fill: "rgba(255,246,207,.75)", stroke: OLP[1], "stroke-width": 1.2, opacity: 0 });
+    w.style.transformBox = "fill-box";
+    w.style.transformOrigin = s < 0 ? "right center" : "left center";
+    an(w, [{ opacity: 0, transform: "scaleX(.1)" }, { opacity: 1, transform: "scaleX(1)", offset: 0.3 }, { opacity: 0.9, offset: 0.75 }, { opacity: 0, transform: "scaleX(1.1)" }], { duration: dur || 2200, delay: dl || 0, easing: "ease-out" });
+  });
+}
+/* the dim, for as long as a picture needs */
+function olDimFor(g, an, dur, peak) {
+  var dim = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#1c1406", opacity: 0 });
+  an(dim, [{ opacity: 0 }, { opacity: peak || 0.45, offset: 0.15 }, { opacity: peak || 0.45, offset: 0.8 }, { opacity: 0 }], { duration: dur });
 }
 /* the space a picture is drawn on, or the first space of the picked set */
 var FXOATH = {
@@ -80,23 +119,66 @@ var FXOATH = {
     olLayers(g, x, y, an, t, 500, si);
   },
   /* a beam of light strikes the group, a flash and a scorch ring */
+  /* three sizes: one thin beam, three beams one after another, the sky opens on a pillar of light */
   "oath-smite": function (g, x, y, an, fx, si) {
     var t = olT();
-    olBeam(g, x, y, 12, 90, an, 0, 1300);
-    olFlash(g, x, y, 18, an, 350);
-    var s = mfx(g, "ellipse", { cx: x, cy: y + 4, rx: 15, ry: 6, fill: "none", stroke: OLP[3], "stroke-width": 2, opacity: 0 });
-    an(s, [{ opacity: 0 }, { opacity: 0, offset: 0.25 }, { opacity: 0.7, offset: 0.3 }, { opacity: 0 }], { duration: 1700 });
-    olMotes(g, x, y, 6, an, 400, 10);
-    olLayers(g, x, y, an, t, 350, si);
+    if (t === 1) {
+      olBeam(g, x, y, 10, 80, an, 0, 1200);
+      olFlash(g, x, y, 14, an, 300);
+      olWave(g, x, y, 12, 1, an, 300, 2);
+      olMotes(g, x, y, 4, an, 400, 8);
+    } else if (t === 2) {
+      [-14, 0, 14].forEach(function (o, i) {
+        olBeam(g, x + o, y + (i % 2) * 3, 8, 90, an, i * 260, 1000);
+        olFlash(g, x + o, y, 11, an, i * 260 + 280);
+      });
+      olWave(g, x, y, 18, 2, an, 700, 3);
+      olRings(g, x, y, 14, 2, an, 800);
+      olMotes(g, x, y, 9, an, 700, 18);
+    } else {
+      olDimFor(g, an, 2600, 0.4);
+      olCloud(g, x - 6, y - 74, -26, an, 100, 1700);
+      olCloud(g, x + 6, y - 74, 26, an, 100, 1700);
+      olHalo(g, x, y - 70, 24, 8, an, 300, 2000);
+      olBeam(g, x, y, 22, 150, an, 700, 1500);
+      olFlash(g, x, y, 30, an, 900);
+      olCrack(g, x, y, 9, 34, an, 950);
+      olWave(g, x, y, 22, 3, an, 950, 4, 220);
+      olMotes(g, x, y, 16, an, 1000, 22);
+      var wf = mfx(g, "circle", { cx: x, cy: y, r: 60, fill: OLP[0], opacity: 0 });
+      an(wf, [{ opacity: 0 }, { opacity: 0.6, offset: 0.2 }, { opacity: 0 }], { duration: 900, delay: 1700 });
+    }
   },
   /* an arc of a blade of light, rings of sound */
+  /* three sizes: one arc, two crossing blades, a giant blade that lands */
   "oath-booming-blade": function (g, x, y, an, fx, si) {
     var t = olT();
-    olSword(g, x, y, 1.3, 45, an, 0);
-    var a = mfx(g, "path", { d: "M" + (x - 18) + " " + (y - 14) + " q22 4 36 28", fill: "none", stroke: OLP[0], "stroke-width": 3, "stroke-linecap": "round", pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1, opacity: 0 });
-    an(a, [{ opacity: 1, strokeDashoffset: 1 }, { opacity: 1, strokeDashoffset: 0, offset: 0.3 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: 1300, delay: 200, easing: "ease-out" });
-    olRings(g, x, y, 14, 3, an, 400);
-    olLayers(g, x, y, an, t, 500, si);
+    function arc(sx, d, dl, w) {
+      var a = mfx(g, "path", { d: "M" + (x - 18 * sx) + " " + (y - 14) + " q" + 22 * sx + " 4 " + 36 * sx + " 28", fill: "none", stroke: OLP[0], "stroke-width": w, "stroke-linecap": "round", pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1, opacity: 0 });
+      an(a, [{ opacity: 1, strokeDashoffset: 1 }, { opacity: 1, strokeDashoffset: 0, offset: 0.3 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: 1200, delay: dl, easing: "ease-out" });
+    }
+    if (t === 1) {
+      olSword(g, x, y, 1.2, 45, an, 0);
+      arc(1, 0, 200, 3);
+      olWave(g, x, y, 14, 1, an, 450, 2.5);
+    } else if (t === 2) {
+      olSword(g, x - 8, y, 1.3, 45, an, 0);
+      olSword(g, x + 8, y, 1.3, -45, an, 150);
+      arc(1, 0, 200, 3);
+      arc(-1, 0, 350, 3);
+      olFlash(g, x, y, 14, an, 520);
+      olWave(g, x, y, 15, 2, an, 520, 3, 220);
+      olMotes(g, x, y, 8, an, 560, 16);
+    } else {
+      olDimFor(g, an, 2400, 0.3);
+      var gs = olSword(g, x, y + 6, 3, 180, an, 0, null, 80);
+      olFlash(g, x, y, 26, an, 560);
+      olCrack(g, x, y, 8, 32, an, 580);
+      olWave(g, x, y, 18, 3, an, 580, 5, 230);
+      arc(1, 0, 300, 5);
+      arc(-1, 0, 420, 5);
+      olMotes(g, x, y, 14, an, 650, 22);
+    }
   },
   /* light blades spin in a ring round the group */
   "oath-blade-ward": function (g, x, y, an, fx, si) {
@@ -176,18 +258,65 @@ var FXOATH = {
     olLayers(g, x, y, an, t, 800, si);
   },
   /* the sky opens: a sunburst of beams, a ring of light on every picked space */
+  /* the sky opens: Strike sends a column and a rain of bolts, Return sends wings and gold light, Blessing sends a rain of coins and treasure cards */
   "oath-divine-intervention": function (g, x, y, an, fx, si) {
-    var t = olT();
+    var m = fx && fx.x && fx.x.m,
+      bless = m === "bless",
+      rev = m === "rev";
+    olDimFor(g, an, 3900, rev || bless ? 0.32 : 0.5);
+    olCloud(g, x - 8, y - 78, -34, an, 100, 2200);
+    olCloud(g, x + 8, y - 78, 34, an, 100, 2200);
+    olCloud(g, x - 4, y - 66, -26, an, 250, 2000);
+    olCloud(g, x + 4, y - 66, 26, an, 250, 2000);
+    olHalo(g, x, y - 72, 36, 12, an, 450, 3200);
+    olHalo(g, x, y - 72, 22, 7, an, 700, 2900);
     for (var i = 0; i < 9; i++) {
-      var a = -1.57 + (i - 4) * 0.28,
-        r = mfx(g, "line", { x1: x, y1: y - 70, x2: x + Math.cos(a + 1.57) * 60 + Math.sin(a) * 0, y2: y + 4, stroke: i % 2 ? OLP[1] : OLP[0], "stroke-width": 4, "stroke-linecap": "round", opacity: 0 });
-      an(r, [{ opacity: 0 }, { opacity: 0.8, offset: 0.2 }, { opacity: 0.8, offset: 0.6 }, { opacity: 0 }], { duration: 1800, delay: i * 40 });
+      var a = -1.2 + i * 0.3,
+        r = mfx(g, "line", { x1: x, y1: y - 72, x2: x + Math.sin(a) * 90, y2: y - 72 + Math.cos(a) * 80, stroke: i % 2 ? OLP[1] : OLP[0], "stroke-width": 3, "stroke-linecap": "round", opacity: 0 });
+      an(r, [{ opacity: 0 }, { opacity: 0.55, offset: 0.25 }, { opacity: 0.45, offset: 0.7 }, { opacity: 0 }], { duration: 3000, delay: 600 + i * 50 });
     }
-    olFlash(g, x, y, 22, an, 300);
-    olHalo(g, x, y, 22, 8, an, 200, 1900);
-    olRings(g, x, y, 18, 3, an, 300);
-    olMotes(g, x, y, 10, an, 400, 20);
-    olLayers(g, x, y, an, t, 300, si);
+    if (bless) {
+      olBeam(g, x, y, 22, 130, an, 1000, 2400);
+      for (var c = 0; c < 22; c++) {
+        var cx = x + rnd(-22, 22),
+          coin = mfx(g, "ellipse", { cx: cx, cy: y - 64, rx: rnd(2.2, 3.4), ry: rnd(2.2, 3.4), fill: pk([OLP[1], OLP[0], "#e8b830"]), stroke: OLP[2], "stroke-width": 0.6, opacity: 0 });
+        an(coin, [{ opacity: 0, transform: "translateY(0)" }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.8 }, { opacity: 0, transform: "translateY(" + rnd(64, 74).toFixed(0) + "px)" }], { duration: 1300, delay: 1100 + c * 70, easing: "ease-in" });
+      }
+      var heap = mfx(g, "path", { d: "M" + (x - 16) + " " + (y + 6) + " q16 -22 32 0 z", fill: "#e8b830", stroke: OLP[2], "stroke-width": 1, opacity: 0 });
+      an(heap, [{ opacity: 0, transform: "scaleY(.1)" }, { opacity: 1, transform: "scaleY(1)", offset: 0.4 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: 2200, delay: 1500, easing: "ease-out" });
+      for (var q = 0; q < 3; q++) {
+        var cd = mfx(g, "rect", { x: x - 5 + (q - 1) * 14, y: y - 12, width: 10, height: 14, rx: 1.5, fill: "rgba(255,246,207,.85)", stroke: OLP[1], "stroke-width": 1, opacity: 0 });
+        an(cd, [{ opacity: 0, transform: "translateY(0)" }, { opacity: 1, offset: 0.25 }, { opacity: 0, transform: "translateY(-44px)" }], { duration: 1600, delay: 2100 + q * 220, easing: "ease-out" });
+      }
+      olFlash(g, x, y, 18, an, 1700);
+      olRings(g, x, y, 14, 3, an, 1700);
+      olMotes(g, x, y, 14, an, 1800, 20);
+      var bf = mfx(g, "circle", { cx: x, cy: y, r: 50, fill: OLP[0], opacity: 0 });
+      an(bf, [{ opacity: 0 }, { opacity: 0.4, offset: 0.4 }, { opacity: 0 }], { duration: 1000, delay: 2900 });
+    } else if (rev) {
+      olWing(g, x, y - 20, 1.3, an, 1000, 2600);
+      olBeam(g, x, y, 12, 100, an, 1100, 2200);
+      for (var j = 0; j < 14; j++) {
+        var m = mfx(g, "circle", { cx: x + rnd(-24, 24), cy: y - 60, r: rnd(1.5, 3), fill: pk(OLP), opacity: 0 });
+        an(m, [{ opacity: 0, transform: "translateY(0)" }, { opacity: 1, offset: 0.2 }, { opacity: 0.9, offset: 0.7 }, { opacity: 0, transform: "translateY(" + rnd(60, 74).toFixed(0) + "px)" }], { duration: 1900, delay: 1300 + j * 110, easing: "ease-in" });
+      }
+      olFlash(g, x, y, 18, an, 1500);
+      olRings(g, x, y, 14, 3, an, 1500);
+      olMotes(g, x, y, 12, an, 1800, 18);
+      var sp = mfx(g, "circle", { cx: x, cy: y, r: 4, fill: OLP[0], opacity: 0 });
+      an(sp, [{ opacity: 0, transform: "translateY(0)" }, { opacity: 1, offset: 0.3 }, { opacity: 0, transform: "translateY(-60px)" }], { duration: 1500, delay: 2000, easing: "ease-out" });
+      var sf = mfx(g, "circle", { cx: x, cy: y, r: 50, fill: OLP[0], opacity: 0 });
+      an(sf, [{ opacity: 0 }, { opacity: 0.4, offset: 0.4 }, { opacity: 0 }], { duration: 1000, delay: 2900 });
+    } else {
+      olBeam(g, x, y, 26, 160, an, 1200, 1700);
+      olFlash(g, x, y, 30, an, 1350);
+      olCrack(g, x, y, 10, 36, an, 1400);
+      olWave(g, x, y, 24, 3, an, 1400, 4, 230);
+      for (var q = 0; q < 8; q++) olBeam(g, x + rnd(-20, 20), y + rnd(-4, 6), 4, 90, an, 1600 + q * 130, 700);
+      olMotes(g, x, y, 16, an, 1500, 24);
+      var wf = mfx(g, "circle", { cx: x, cy: y, r: 80, fill: OLP[0], opacity: 0 });
+      an(wf, [{ opacity: 0 }, { opacity: 0.75, offset: 0.25 }, { opacity: 0 }], { duration: 1000, delay: 2900 });
+    }
   },
   /* footprints, a staff and a lantern */
   "oath-pilgrimage": function (g, x, y, an, fx, si) {

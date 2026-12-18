@@ -75,7 +75,8 @@ s.brk=3;s.faith=0;r=play('Penance',{},'Draw');ok(r===''&&s.faith===2,'Penance ga
 s.faith=6;G().fx.oad=[{i:G().nid++,t:T(),o:seat,def:'fighter',at:A}];
 r=play('Revivify',{oa_fs:''},'Recruit');ok(G().cards.chc[seat]&&G().cards.chc[seat].opts.length===1,'Revivify asks which unit to return');pickAll();ok(G().units.filter(u=>u.owner===seat&&u.def==='fighter'&&!u.dead).length>=1,'Revivify returns a unit that died this turn: '+r);
 G().fx.oad=[{i:G().nid++,t:T(),o:seat,def:'foot',at:A}];const g0=G().gold[seat];
-r=play('Divine Intervention',{oa_mode:'rev'},'Any');ok(r===''&&G().gold[seat]===g0+50&&s.faith===0,'Divine Intervention returns units and gains 50g: '+r);
+r=play('Divine Intervention',{oa_mode:'rev'},'Any');ok(r===''&&G().gold[seat]===g0&&s.faith===0,'Divine Intervention returns units and gives no gold: '+r);
+s.faith=6;const gb=G().gold[seat];r=play('Divine Intervention',{oa_mode:'bless'},'Any');ok(r===''&&G().gold[seat]===gb+50&&s.faith===0,'Divine Intervention Blessing gains 50g: '+r);
 s.faith=5;r=play('Divine Intervention',{oa_mode:'hit',oa_en:EN},'Any');ok(/costs 6/.test(r),'Divine Intervention costs 6 Faith');
 s.faith=6;e1.hp=e2.hp=99;r=play('Divine Intervention',{oa_mode:'hit',oa_en:EN},'Any');ok(r===''&&(198-e1.hp-e2.hp)>=1&&s.faith===0,'Divine Intervention deals its hits: '+r+' '+e1.hp+','+e2.hp);
 // ---- Request HM: tiers by Faith spent, Blessing tier, Radiant Aura negates the first hit per space each turn

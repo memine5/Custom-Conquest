@@ -17,7 +17,7 @@ var OADATA = [
   [1, "Any", "Sanctuary", "Pay 2 Faith. Pick one of your groups. Enemies cannot attack it this turn, and it cannot attack this turn."],
   [1, "Combat", "Martyr’s Stand", "Pick a group that is in a battle. The first time one of its units dies this turn, your other units there gain Tough this turn."],
   [1, "Recruit", "Revivify", "Return one of your units that died this turn to its space with half HP. You may spend Faith to return 1 more unit for each Faith spent."],
-  [1, "Any", "Divine Intervention", "Pay 6 Faith. Pick one effect. Return all your units that died this turn to their spaces with 1 HP and gain 50g (and 1 artifact if elites are in play). Or pick an enemy group and deal 20 hits to it, each dealing 3 damage."],
+  [1, "Any", "Divine Intervention", "Pay 6 Faith. Pick one effect. Pick an enemy group and deal 20 hits to it, each dealing 3 damage. Or return all your units that died this turn to their spaces with 1 HP. Or gain 50g (and 1 artifact if elites are in play) and draw Treasure cards up to your hand limit."],
   [1, "Move", "Pilgrimage", "Pick a group. It gets +2 move this turn but cannot start battles. If it ends the turn on a dungeon space or one of your castles, gain 1 Faith."],
   [1, "Combat", "Radiant Aura", "Equip one of your units. The first hit each turn against each space in its space or next to it is negated."],
   [1, "Draw", "Penance", "Gain 1 Faith for each Oath you broke since you last gained Faith. Maximum 2 Faith. Then discard 1 Event card."],
@@ -682,7 +682,7 @@ FX[oaId("Divine Intervention")] = function (k, p) {
   var e = oaNeed(k);
   if (e) return e;
   if (oaFaith(k) < 6) return "Divine Intervention costs 6 Faith. You have " + oaFaith(k) + ".";
-  var mode = p.oa_mode === "hit" ? "hit" : "rev";
+  var mode = p.oa_mode === "hit" ? "hit" : p.oa_mode === "bless" ? "bless" : "rev";
   if (mode === "hit") {
     var n = +p.oa_en;
     if (!cells[n] || !chFoes(k, n).length) return "Pick a space with enemy units.";
@@ -697,19 +697,28 @@ FX[oaId("Divine Intervention")] = function (k, p) {
     log("✨ " + F[k].name + "’s Divine Intervention strikes " + cells[n].name + " with 20 hits.");
     return "";
   }
+  if (mode === "bless") {
+    oaPay(k, 6);
+    G.gold[k] += 50;
+    var art = typeof ELBUY !== "undefined" && G.elites,
+      dr = 0;
+    try {
+      if (G.artifacts && G.artifacts[k] !== undefined && (art || (G.cardset && G.cardset.elites))) G.artifacts[k]++;
+    } catch (er) {}
+    while (dr < 20 && tDraw(k)) dr++;
+    log("✨ " + F[k].name + "’s Divine Intervention gains 50g and draws " + dr + " Treasure card" + (dr === 1 ? "" : "s") + ".");
+    return "";
+  }
   var ds = oaDead(k).slice(),
     back = 0;
   oaPay(k, 6);
   ds.forEach(function (d) {
     if (oaRaise(k, d, 1)) back++;
   });
-  G.fx.oad = (G.fx.oad || []).filter(function (d) { return !(d.t === G.turn && d.o === k); });
-  G.gold[k] += 50;
-  var art = typeof ELBUY !== "undefined" && G.elites;
-  log("✨ " + F[k].name + "’s Divine Intervention returns " + back + " unit" + (back === 1 ? "" : "s") + " and gains 50g.");
-  try {
-    if (G.artifacts && G.artifacts[k] !== undefined && (art || G.cardset && G.cardset.elites)) G.artifacts[k]++;
-  } catch (er) {}
+  G.fx.oad = (G.fx.oad || []).filter(function (d) {
+    return !(d.t === G.turn && d.o === k);
+  });
+  log("✨ " + F[k].name + "’s Divine Intervention returns " + back + " unit" + (back === 1 ? "" : "s") + ".");
   return "";
 };
 FXSPEC[oaId("Divine Intervention")] = ["oa_mode", "oa_en"];
@@ -718,7 +727,8 @@ SPACEK.push("oa_mode");
   var o2 = fxOpts2;
   fxOpts2 = function (k, kind, id, P, o) {
     if (kind === "oa_mode") {
-      o.push(["rev", "Return units and gain 50g", "Return all your units that died this turn with 1 HP and gain 50g (and 1 artifact if elites are in play)."]);
+      o.push(["rev", "Return units", "Return all your units that died this turn to their spaces with 1 HP."]);
+      o.push(["bless", "Gain 50g and Treasure cards", "Gain 50g (and 1 artifact if elites are in play) and draw Treasure cards up to your hand limit."]);
       o.push(["hit", "20 hits", "Choose an enemy group and deal 20 hits to it, each dealing 3 damage."]);
       return true;
     }
@@ -882,6 +892,35 @@ function oaAuraBlock(t) {
     return r;
   };
 });
+/* Divine Intervention: the picture knows which option was picked, and Return plays on every space a unit comes back to */
+(function () {
+  var id = oaId("Divine Intervention"),
+    f0 = FX[id];
+  FX[id] = function (k, p) {
+    var at = oaDead(k)
+        .filter(function (d) {
+          return oaCanRaise(k, d);
+        })
+        .map(function (d) {
+          return d.at;
+        }),
+      r = f0.apply(this, arguments);
+    try {
+      if (r === "" && G.cfxNext && G.cfxNext.cid === id) {
+        var m = p.oa_mode === "hit" ? "hit" : p.oa_mode === "bless" ? "bless" : "rev",
+          rev = m === "rev";
+        G.cfxNext.x = Object.assign({}, G.cfxNext.x, { m: m });
+        if (rev) {
+          var u = at.filter(function (n, i) {
+            return n !== undefined && at.indexOf(n) === i;
+          });
+          if (u.length) G.cfxNext.at = u.slice(0, 6);
+        }
+      }
+    } catch (e) {}
+    return r;
+  };
+})();
 (function () {
   var f0 = FX[oaId("Blessing of Might")],
     id = oaId("Blessing of Might");
