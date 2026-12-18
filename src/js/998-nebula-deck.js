@@ -355,6 +355,48 @@ function nbEnter(n, mo, moved) {
     return IC[t] || ti(t);
   };
 })();
+/* what a kind of star does: the text of its card */
+function nbText(kd) {
+  var c = null;
+  BC.stars.forEach(function (x) {
+    if (nbId(x[2]) === NBCARD[kd]) c = x;
+  });
+  return c ? c[3] : "";
+}
+/* the star rules for a space, shown when you click it */
+(function () {
+  var m0 = markTxt;
+  markTxt = function (n) {
+    var o = m0.apply(this, arguments);
+    try {
+      if (!G || !G.fx || !G.fx.nb) return o;
+      G.fx.nb.forEach(function (s, k) {
+        if (!s || !s.st || k === 9 || !F[k]) return;
+        var grp = nbGroups(k).filter(function (g) {
+          return g.cover.indexOf(n) >= 0;
+        })[0];
+        if (grp) {
+          /* the whole constellation: one line per kind of star, with how many there are (counted amounts grow with the count) */
+          var cnt = {};
+          grp.stars.forEach(function (q) {
+            cnt[s.st[q]] = (cnt[s.st[q]] || 0) + 1;
+          });
+          o += " ✨ " + F[k].name + "’s constellation of " + grp.n + " stars:";
+          NBKINDS.forEach(function (kd) {
+            if (!cnt[kd]) return;
+            var t = nbText(kd).replace(/^Place an? [^.]*? on a space you control\. /, "");
+            if (kd === "nebula") t = "Gain " + 2 * grp.n + "g each Income phase (2g for each of the " + grp.n + " stars).";
+            o += " " + NBICON[kd] + " " + NBNAME[kd] + (cnt[kd] > 1 ? " x" + cnt[kd] : "") + ": " + t;
+          });
+          return;
+        }
+        var kd0 = s.st[n];
+        if (kd0) o += " ✨ " + F[k].name + "’s " + NBNAME[kd0] + " star: " + nbText(kd0).replace(/^Place an? [^.]*? on a space you control\. /, "");
+      });
+    } catch (e) {}
+    return o;
+  };
+})();
 /* ---- the cards ---- */
 function nbNeedLore(k) {
   return nbOn(k) ? "" : "Play Constellation Lore first. Constellations only work after that.";
@@ -508,11 +550,11 @@ SPACEK.push.apply(SPACEK, NBSPK);
     };
     if (kind === "nb_kind") {
       NBKINDS.forEach(function (kd) {
-        o.push([kd, NBNAME[kd]]);
+        o.push([kd, NBICON[kd] + " " + NBNAME[kd], nbText(kd)]);
       });
     } else if (kind === "nb_g1" || kind === "nb_g2") {
       NBKINDS.forEach(function (kd) {
-        o.push([NBCARD[kd], NBNAME[kd]]);
+        o.push([NBCARD[kd], NBICON[kd] + " " + NBNAME[kd], nbText(kd)]);
       });
     } else if (kind === "nb_sp") {
       cells.forEach(function (c, n) {
@@ -626,7 +668,7 @@ var NBSIG = "";
                 if (!best || d < best[0]) best = [d, a, b];
               });
             });
-            el("line", { x1: cells[best[1]].p[0], y1: cells[best[1]].p[1] - 12, x2: cells[best[2]].p[0], y2: cells[best[2]].p[1] - 12, stroke: "#fff", "stroke-opacity": 0.7, "stroke-width": 1.4, "stroke-dasharray": "4 3" }, g);
+            el("line", { x1: cells[best[1]].p[0], y1: cells[best[1]].p[1] - 12, x2: cells[best[2]].p[0], y2: cells[best[2]].p[1] - 12, stroke: col, "stroke-opacity": 0.9, "stroke-width": 1.6, "stroke-dasharray": "4 3" }, g);
             done.push(best[1]);
             rest.splice(rest.indexOf(best[1]), 1);
           }
@@ -656,4 +698,13 @@ window.RealmNebula = {
   card: NBCARD,
   prune: nbPrune,
   touch: nbTouch,
+  text: nbText,
+  opts: function (k, kind, id) {
+    return fxOptsBase(k, kind, id, {});
+  },
+  tileText: fxTileText,
+  seals: cardSeals,
+  mark: function (n) {
+    return markTxt(n);
+  },
 };

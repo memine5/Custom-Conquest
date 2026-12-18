@@ -188,7 +188,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `996-lobby-lockin.js` | 152 | One Lock in button in the lobby (Request CZ): replaces Start game; all locked | renderLobby |
 | `997-elite-rework.js` | 272 | Elite rework, stage 1 (Request DA): elites are bought for 50g + 1 artifact (one on the board per player). General, Raider, Archmage, Airship, Maelstrom and Hydra are available; all nine elites are available. | doBuy, expireSummons, shownTo, kw, commit, render, computeReach, doMove, nextPhase, renderBuy |
 | `998-chimera.js` | 300 | The Chimera (Request DA stage 2): an elite built with points. | applyIntent, doBuy, mvOf, kw, settle, drawPhase, render |
-| `998-fx-tiles.js` | 101 |  | renderFx |
+| `998-fx-tiles.js` | 122 |  | renderFx |
 | `998-beast-anims.js` | 134 | Beast animations (request FA): draw |  |
 | `998-chord-anims.js` | 84 | Chord animations (request FD): draw |  |
 | `998-chord-fx.js` | 195 | Chord card effects on the map (request FD): bard and music themed |  |
@@ -207,7 +207,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-arcana-anims.js` | 170 | Arcana animations (request FJ): draw |  |
 | `998-arcana-fx.js` | 363 | Arcana card effects on the map (request FJ): indigo arcane pictures | fxPlays |
 | `998-arcana-sound.js` | 173 | Arcana sounds (request FJ): airy chimes, whooshes, a quill scratch and wet ink. one(t, n, B): t |  |
-| `998-nebula-deck.js` | 659 | Nebula deck (Request FK): stars and constellations. This replaces the old Stars cards (the old effect code in 510-stars-deck.js stays, Arcana spells and the boss Starfall still use it). The deck id is still "stars". A star is a marker on a space its owner controls, one star per space: G.fx.nb[seat] | commit, kw, rollSet, income, mvOf, retreatOptions, reinfOptions, stormSurge, TRAPT_NAME, trapIcon, fxOpts2, fxWhyNot, render |
+| `998-nebula-deck.js` | 704 | Nebula deck (Request FK): stars and constellations. This replaces the old Stars cards (the old effect code in 510-stars-deck.js stays, Arcana spells and the boss Starfall still use it). The deck id is still "stars". A star is a marker on a space its owner controls, one star per space: G.fx.nb[seat] | commit, kw, rollSet, income, mvOf, retreatOptions, reinfOptions, stormSurge, TRAPT_NAME, trapIcon, markTxt, fxOpts2, fxWhyNot, render |
 | `998-nebula-fx.js` | 272 | Nebula card effects on the map (request FM): the Stars look (pink and violet twinkles, light lines, rings) |  |
 | `998-nebula-sound.js` | 112 | Nebula sounds (request FM): the Stars voice. Twinkling chimes, airy shimmer, soft whooshes, a deep pulse for the big ones. one(t, n, B): t |  |
 | `998-juggernaut-citadel.js` | 476 | Elite stage 3 (Request DA): the Juggernaut and the Citadel. | applyIntent, mvOf, kw, startBattles, expireSummons, income, doBuy, render, tokDown, drawTrapIcons, phaseIdle |
@@ -232,7 +232,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-more-settings.js` | 278 | More settings (Request GQ) | renderSettings, startLobby, allyIntent, nextPhase, render, reduceMo, mapFx, drawTokens |
 | `998-mobile.js` | 276 | Mobile mode, stage 1 (Request GR) | render |
 | `998-mobile-cards.js` | 317 | Mobile mode, stage 2 (Request GS) | render, mobApply |
-| `998-perf-cam.js` | 91 | Smooth camera (Request GW) | camSet |
+| `998-perf-cam.js` | 95 | Smooth camera (Request GW) | camSet |
 | `998-perf-anim.js` | 146 | Decorations rest (Request GW) | render, mapFx, renderHandBar, camSet, pcamCommit |
 | `998-calm-render.js` | 25 | Calm re-renders (Request EJ): a rebuilt hand card must not restart its looping animations | renderHandBar |
 | `998-treasure-rework.js` | 166 | Treasure rework: 13 row cards per player; gaining one opens a pick of option A, B or C (choice bar kind "tpick"), and the card becomes that option. Also the Lightning rod option of Storm Elementals. | commit, applyIntent, dealHit, fightRound0, settle |
