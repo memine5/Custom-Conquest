@@ -37,43 +37,78 @@ th{font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;color:var(--mu
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;600&display=swap">
 <main>
-<h1>Pact: a bargain with a Patron</h1>
-<p class="lede">One deck that fuses the warlock and the holy knight: you serve a Patron, and its power comes as hexes and blasts or as smites and shields, depending on the cards you hold. The Patron is never named good or evil. Names, numbers and card text are drafts for you to edit. Nothing is built yet.</p>
+<h1>Two new decks: Oath and Patron</h1>
+<p class="lede">A holy deck for paladins and priests, and a warlock deck whose Patron makes demands. Names, numbers and card text are drafts for you to edit. Nothing is built yet.</p>
+<section class="deck gold">
+<h2>Sanctum (holy: paladin and priest)</h2>
+<p>A deck of oaths, healing and smiting. Hard to kill and good at fighting what you cannot normally hurt, but it asks you to play by your own rules.</p>
+<div class="rule"><b>Gimmick: Oath and Faith.</b>
+<ul>
+<li>Swear the Oath (the opening card) turns it on. From then on, at the start of each Draw phase you swear one of three Oaths, picked at random from the list below.</li>
+<li>At the end of the Combat phase, if you kept your Oath, gain 1 Faith (up to 6). If you broke it, lose 1 Faith.</li>
+<li>Some cards cost Faith, and some are stronger the more Faith you hold. Faith is not a card and is not discarded.</li>
+</ul></div>
+<h3>Oaths (draft list)</h3>
+<div class="tw"><table>
+<tr><th>Oath</th><th>Kept when</th></tr>
+<tr><td>Valor</td><td>You win at least one battle this turn.</td></tr>
+<tr><td>Mercy</td><td>None of your units dies this turn.</td></tr>
+<tr><td>Vigil</td><td>You have no unit that moved this turn and you were not attacked in your homeland.</td></tr>
+<tr><td>Zeal</td><td>You capture at least one space this turn.</td></tr>
+<tr><td>Temperance</td><td>You played no more than one Event card this turn.</td></tr>
+</table></div>
+<h3>Cards (20 unique)</h3>
+<div class="grid" id="g1"></div>
+</section>
+
 <section class="deck jade">
+<h2>Pact (warlock)</h2>
+<p>A deck that borrows power from something older. It hits hard and cheaply, but a Patron is watching, and it collects.</p>
 <div class="rule"><b>Gimmick: the Patron.</b>
 <ul>
 <li>Swear the Pact (the opening card) binds you to your Patron, a single Patron. Every Pact player gets their own Demands from it.</li>
 <li>At the start of each turn the Patron posts one Demand, picked at random from the list below, and it stays until the end of that turn.</li>
 <li>When the Demand is posted the Patron offers three Boons picked at random from the ten, and you choose one of them. Each Boon has an associated Bane. Meet the Demand by the end of the turn and you gain the Boon. Fail it and you suffer the Bane.</li>
-<li>Some cards are stronger while a Demand is open, after you meet one, or after you suffer a Bane.</li>
+<li>Some Pact cards are stronger while a Demand is open, after you meet one, or after you suffer a Bane.</li>
 </ul></div>
 <h3>Demands (one combined pool, draft)</h3>
 <div class="rule"><ul><li>Spend at least 15g this turn.</li><li>Lose a unit in battle.</li><li>Ignite one of your own spaces.</li><li>Win a battle against a larger group.</li><li>Discard 2 cards.</li><li>Capture a space.</li><li>Move a group to a space not next to any of your units.</li><li>End the turn with no unit in your capital.</li><li>Play an Event card in both Move and Combat.</li><li>Retreat from a battle.</li><li>Have a unit in a dungeon.</li><li>Make an alliance.</li><li>Control a sea space.</li><li>Attack from a space with only one unit.</li><li>Destroy an enemy castle or wall.</li><li>Win a battle with fewer units.</li></ul></div>
 <h3>Boons and their Banes (10, draft)</h3>
 <div class="tw"><table><tr><th>Boon</th><th>You gain</th><th>Bane if you fail</th></tr><tr><td><b>Gold</b></td><td>Gain 15g.</td><td>Lose 10g.</td></tr><tr><td><b>Fury</b></td><td>Your first attack this turn deals +1 hit.</td><td>One of your units takes a hit.</td></tr><tr><td><b>Secrets</b></td><td>Draw 2 Event cards.</td><td>Discard 2 cards at random.</td></tr><tr><td><b>Passage</b></td><td>Teleport one group to any space of yours.</td><td>One group cannot move next turn.</td></tr><tr><td><b>Dread</b></td><td>Your units have First strike this turn.</td><td>Your weakest stack becomes Delirious (an enemy takes control for one turn).</td></tr><tr><td><b>Madness</b></td><td>One enemy group is Dazed this turn.</td><td>One of your groups is Dazed this turn.</td></tr><tr><td><b>Vigor</b></td><td>All your units heal 2 HP.</td><td>All your units lose 1 HP (they cannot die from it).</td></tr><tr><td><b>Legion</b></td><td>Spawn 3 Foot Soldiers at your capital.</td><td>Lose 3 Foot Soldiers (or fewer if you have fewer).</td></tr><tr><td><b>Shadow</b></td><td>One of your groups is Hidden this turn.</td><td>One of your groups is revealed and cannot hide next turn.</td></tr><tr><td><b>Tribute</b></td><td>Take 10g from the player with the most gold.</td><td>Give 10g to the player with the least gold.</td></tr></table></div>
-<h3>Cards (24 unique)</h3>
+<h3>Cards (20 unique)</h3>
 <div class="grid" id="g2"></div>
 </section>
 <section>
 <h2>Questions for you</h2>
-<p class="q">Should a harder Demand give a bigger Boon, or is picking from three every turn what you want?</p>
+<p class="q">Sanctum and Pact stay separate decks. Should a harder Demand give a bigger Boon, or is picking from three every turn what you want?</p>
 <p class="q">I suggest a small bar under the hand (like the Song and mana bars) that shows the open Demand, the three Boons to pick from and the Boon you chose.</p>
 <p class="q">Proposed deck colour: jade (#1f9d86). I would check it is at least 70 RGB apart from every current deck colour when building.</p>
 </section>
 </main>
 <script>
-var W=[["Swear the Pact", "Draw phase · Lasting", "Bind yourself to the Patron. From then on it posts a Demand each turn, and you pick a Boon to go with it. Meet the Demand for the Boon, or suffer its Bane.", "Opening card"], ["Eldritch Blast", "Combat phase", "Deal 1 hit to one enemy group. If a Demand is open, deal 2 hits.", "Warlock"], ["Hex", "Move phase", "One enemy group is Hexed until the end of next turn: it rolls with -1, and takes +1 hit from the first attack against it each turn.", "Warlock"], ["Dark Bargain", "Any phase", "Choice: gain 15g, or draw 2 Event cards. Add a second Demand to this turn (the Patron wants more).", "Warlock · adds a second Demand"], ["Hellish Rebuke", "Any phase", "When an enemy hits one of your units, deal 1 hit back to that group. Set it in advance.", "Warlock · Trap card"], ["Smite", "Combat phase", "Deal 1 hit to one enemy group, or 3 hits if it contains an Undead, Demon or elite. Deal +1 hit if you met a Demand this turn.", "Holy"], ["Laying on of Hands", "Any phase", "Choice: heal one stack by up to 3 HP per unit, or heal one unit fully. Heal a whole group if you suffered a Bane this turn.", "Holy"], ["Aegis of the Oath", "Any phase", "One group is Warded this turn: the first hit against each unit is ignored. If a Demand is open, it is also Tough.", "Holy"], ["Consecrate", "Move phase", "Pick a space you control. Enemy units there roll with -1 this turn. Allied units there heal 1 HP at the start of your next turn.", "Holy · this turn and next turn"], ["Martyr's Stand", "Combat phase", "Sacrifice one of your units in a battle. All your other units there heal fully and gain Tough this turn. Counts as a lost unit for a Demand.", "Holy"], ["Pact Boon", "Recruit phase", "Gain your chosen Boon right now without meeting the Demand. The Patron still collects the Bane at the end of the turn.", "Pact"], ["Rejected Offer", "Any phase", "Swap this turn's Demand for another one from the pool. The Bane doubles if you fail the new Demand.", "Pact"], ["Soul Harvest", "Combat phase", "Count your enemy units killed this turn. Gain 5g for each and heal one of your units fully.", "Warlock"], ["Eldritch Invocation", "Any phase", "Cast any Pact card from your discard pile once. It is then removed from the game. Cost: suffer the Bane of your current Boon.", "Pact"],
-["Eldritch Smite","Combat phase","One of your units deals one extra hit in one battle for each Bane you have suffered this game, up to 3.",""],
-["Fiendish Vigor","Combat phase","Spend 5g. One stack heals fully and gains Tough this turn.",""],
-["Agonizing Blast","Combat phase","Deal 3 hits to one enemy group, split as you choose. If you fail this turn's Demand, you suffer its Bane twice.","Raises the stakes"],
-["Devil's Sight","Move phase","Your groups see every hidden unit and trap within 2 spaces this turn. Open Demands count that as a move.",""],
-["Pact of the Chain","Recruit phase · Lasting","Spawn a Familiar (level 1, 2 HP, Flying, move 3) at your capital. It is destroyed the next time you suffer a Bane.","Lasting"],
-["Dispel Magic","Any phase","Cancel the effect of one Event card another player just played. You also suffer your chosen Boon's Bane, even if you meet the Demand.","Counter"],
-["Shield of Faith","Combat phase","One stack gets +1 HP this turn (level 1 gets +2). If you met a Demand this turn, it also gets Tough.",""],
+var H=[
+["Swear the Oath","Draw phase · Lasting","Turn on Oath and Faith. Every Draw phase you swear one of three Oaths. Gain 1 Faith for keeping it, lose 1 for breaking it.","Opening card"],
+["Laying on of Hands","Any phase","Choice: heal one stack by up to 3 HP per unit, or heal one unit fully. Spend 2 Faith to heal an entire group.",""],
+["Smite","Combat phase","Deal 1 hit to one enemy group, or 3 hits if it contains an Undead, Demon or elite. Spend 1 Faith for +1 hit.",""],
+["Divine Shield","Any phase","One group is Warded this turn: the first hit against each unit is ignored.",""],
+["Consecrate","Move phase","Pick a space you control. Enemy units there roll with -1 this turn. Allied units there heal 1 HP at the start of your next turn.","Duration: this turn and next turn"],
+["Turn Undead","Combat phase","Choice: each enemy Undead in a battle you are in retreats at once, or takes 2 hits. Cost: 1 Faith.",""],
+["Blessing of Might","Combat phase","All your units in one battle get +1 to their attack rolls for 1 combat round. With 3 or more Faith, they get +1 for the whole battle.",""],
+["Sanctuary","Any phase","Pick one of your groups. Enemies cannot declare a battle against it this turn. It cannot attack this turn. Cost: 2 Faith.",""],
+["Martyr's Stand","Combat phase","Sacrifice one of your units in a battle. All your other units there heal fully and gain Tough this turn.",""],
+["Crusade","Move phase","Your groups get +1 move this turn. Groups that start next to an enemy get +2 instead. Cost: Oath of Valor or Zeal.",""],
+["Holy Ground","Recruit phase · Lasting","One of your regions heals your units 1 HP at the start of each turn, and enemy Undead cannot enter it.","Lasting"],
+["Judgment","Combat phase","Spend any amount of Faith. Deal that many hits to one enemy group, split as you choose.",""],
+["Resurrection","Recruit phase","Choice: return one of your units that died this turn to its space at half HP. Cost: 3 Faith.",""],
+["Divine Intervention","Any phase","When one of your groups would be destroyed in a battle, instead keep one unit at 1 HP, and the battle ends. Cost: 4 Faith.","Trap card (set in advance)"],
+["Shield of Faith","Combat phase","One stack gets +1 HP this turn (level 1 gets +2). With 3 or more Faith it also gets Tough.",""],
+["Bless the Host","Recruit phase","Units you recruit this turn enter Warded (the first hit against each is ignored). Cost: 1 Faith.",""],
 ["Pilgrimage","Move phase","One group gets +2 move this turn. If it ends in a space with a dungeon or one of your castles, heal it 2 HP per unit.",""],
+["Radiant Aura","Combat phase · Lasting","While you hold 4 or more Faith, your units in every battle heal 1 HP at the end of each combat round.","Lasting"],
 ["Word of Recall","Any phase","Teleport one of your groups to your capital or a castle. It cannot move again this turn.",""],
-["Penance","Draw phase","Choice: discard a card to remove the Bane you would suffer this turn, or draw 1 Event card for each Bane you suffered last turn.",""]];
+["Penance","Draw phase","Gain 1 Faith for each Oath you broke since you last gained Faith, up to 2. Then discard a card.",""]];
+var W=[["Swear the Pact", "Draw phase · Lasting", "Bind yourself to the Patron. From then on it posts a Demand each turn, and you pick a Boon to go with it. Meet the Demand for the Boon, or suffer its Bane.", "Opening card"], ["Eldritch Blast", "Combat phase", "Deal 1 hit to one enemy group. If a Demand is open, deal 2 hits.", "Warlock"], ["Hex", "Move phase", "One enemy group is Hexed until the end of next turn: it rolls with -1, and takes +1 hit from the first attack against it each turn.", "Warlock"], ["Dark Bargain", "Any phase", "Choice: gain 15g, or draw 2 Event cards. Add a second Demand to this turn (the Patron wants more).", "Warlock · adds a second Demand"], ["Hellish Rebuke", "Any phase", "When an enemy hits one of your units, deal 1 hit back to that group. Set it in advance.", "Warlock · Trap card"], ["Pact Boon", "Recruit phase", "Gain your chosen Boon right now without meeting the Demand. The Patron still collects the Bane at the end of the turn.", "Pact"], ["Rejected Offer", "Any phase", "Swap this turn's Demand for another one from the pool. The Bane doubles if you fail the new Demand.", "Pact"], ["Soul Harvest", "Combat phase", "Count your enemy units killed this turn. Gain 5g for each and heal one of your units fully.", "Warlock"], ["Eldritch Invocation", "Any phase", "Cast any Pact card from your discard pile once. It is then removed from the game. Cost: suffer the Bane of your current Boon.", "Pact"], ["Eldritch Smite", "Combat phase", "One of your units deals one extra hit in one battle for each Bane you have suffered this game, up to 3.", ""], ["Fiendish Vigor", "Combat phase", "Spend 5g. One stack heals fully and gains Tough this turn.", ""], ["Agonizing Blast", "Combat phase", "Deal 3 hits to one enemy group, split as you choose. If you fail this turn's Demand, you suffer its Bane twice.", "Raises the stakes"], ["Devil's Sight", "Move phase", "Your groups see every hidden unit and trap within 2 spaces this turn. Open Demands count that as a move.", ""], ["Pact of the Chain", "Recruit phase · Lasting", "Spawn a Familiar (level 1, 2 HP, Flying, move 3) at your capital. It is destroyed the next time you suffer a Bane.", "Lasting"], ["Dispel Magic", "Any phase", "Cancel the effect of one Event card another player just played. You also suffer your chosen Boon's Bane, even if you meet the Demand.", "Counter"], ["Armor of Shadows", "Combat phase", "One stack gets +1 HP this turn (level 1 gets +2). If you chose Fury this turn, it is also Tough.", ""], ["Misty Step", "Move phase", "Teleport one group to a space within 3 spaces. It cannot move again this turn. Cost: 5g, or free if you chose Passage this turn.", ""], ["Summon Fiend", "Recruit phase", "Spawn an Imp (level 1, 3 HP, Flying) at your capital for each Demand you have met this game (up to 3). It disappears at the end of next turn.", "Duration: this turn and next turn"], ["Pact of the Blade", "Combat phase", "One of your units gets +2 to its attack rolls and First strike this turn. If it dies, you lose up to 5g at your next Income.", ""], ["Whispers", "Draw phase", "Look at another player's hand. If a Demand is open, discard one card from it at random.", ""]];
 function draw(id,a){document.getElementById(id).innerHTML=a.map(function(c){return '<div class="cd"><b></b><i></i><p></p><em></em></div>'}).join('');
 var n=document.getElementById(id).children;a.forEach(function(c,i){n[i].children[0].textContent=c[0];n[i].children[1].textContent=c[1];n[i].children[2].textContent=c[2];n[i].children[3].textContent=c[3]||''})}
-draw('g2',W);
+draw('g1',H);draw('g2',W);
 </script>
