@@ -45,8 +45,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `460-map-anims-draw-style.js` | 503 | card-draw style map animations: change of plans, reroll, mounting dread |  |
 | `470-hover-effects.js` | 196 | hover: show temporary effects on units and kingdoms |  |
 | `480-card-cut-in-camera.js` | 1201 | card "cut-in" camera: split-screen close-ups of the affected spaces | pfxTop, polLayer |
-| `490-discard-anims.js` | 1439 | discard animations (per deck) | renderHandBar |
-| `500-draw-anims.js` | 993 | Per-deck draw animations |  |
+| `490-discard-anims.js` | 1441 | discard animations (per deck) | renderHandBar |
+| `500-draw-anims.js` | 999 | Per-deck draw animations |  |
 | `510-stars-deck.js` | 3206 | Stars deck (celestial magic: utility and ranged attacks) | loadLib, fxOpts2, doPlayFx, doPlay, hmax, counterNeeded, doCounter, adj, shownTo, kw, TRAPT_NAME, trapIcon |
 | `520-stone-deck.js` | 2845 | Stone deck (construction, defences and stone) | loadLib, revertTransforms, maxHp, secretCard, annCard, kw, reachCore, doMove, doPlayFx, fxOpts2, render |
 | `530-blood-pentagrams.js` | 141 | Blood pentagrams: a blood-red summoning circle with a pentagram is drawn under every Blood effect (map + codex previews) | mapFx |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 207 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 759 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 760 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -240,6 +240,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-unit-tips.js` | 53 | Unit popups show what the unit really has: Treasure options, Forge equipment, Trophy cards, tempering |  |
 | `998-mobile-pick.js` | 229 | Mobile mode: panel under the map upright, map tools sideways, map-only card picks (Requests HB, HC, HF) | renderFx, render, mobDrawer |
 | `998-deck-defaults.js` | 70 | Lobby defaults follow the deck order (Request HE) | rebuildPal, defaultLobby |
-| `998-oath-deck.js` | 844 | Oath deck (Request HK): swear Oaths, keep them to gain Faith, spend Faith on the cards. | loadLib, fxOpts2, fxWhyNot, settle, startBattles, doMove, doBuy, doPlayFx, doRetreat, trackDead, commit, drawPhase, nextPhase, rollSet, dealHit0, wardedSpace, TRAPT_NAME, trapIcon, renderHandBar |
+| `998-oath-deck.js` | 945 | Oath deck (Request HK): swear Oaths, keep them to gain Faith, spend Faith on the cards. | loadLib, fxOpts2, fxWhyNot, settle, startBattles, doMove, doBuy, doPlayFx, doRetreat, trackDead, commit, drawPhase, nextPhase, rollSet, dealHit0, TRAPT_NAME, trapIcon, renderHandBar |
+| `998-oath-anims.js` | 111 | Oath animations (request HN): draw |  |
 | `998-pick-queue.js` | 44 | Request HJ: Draw-phase picks come one at a time. | pickBar |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

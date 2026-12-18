@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'..');
 const src=f=>fs.readFileSync(path.join(root,'src/js',f),'utf8');
 const h=require(path.join(root,'test/lib')).html();
 const w=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true,virtualConsole:new (require('jsdom').VirtualConsole)()}).window;
-const DONE=['spark','sleet','smoke','stone','nature','forge','illusion','fate','momentum','blood','greed','undead','beast','chord','eclipse','arcana','stars'];
+const DONE=['spark','sleet','smoke','stone','nature','forge','illusion','fate','momentum','blood','greed','undead','beast','chord','eclipse','arcana','oath','stars'];
 setTimeout(()=>{
  const L=w.RealmSpark.LIB,P=w.RealmSparkPolish;
  const kit=src('929-fx-kit.js'),k0=kit.indexOf('var FXRUNES'),k1=kit.indexOf('function fxCardBurst');
@@ -33,7 +33,7 @@ setTimeout(()=>{
  const nb998=src('998-nebula-deck.js'),nbH=nb998.slice(nb998.indexOf('var NBKINDS'),nb998.indexOf('function nbId'))+'var NBCARD={red:"stars-red-supergiant",white:"stars-white-dwarf",brown:"stars-brown-dwarf",neutron:"stars-neutron-star",nebula:"stars-nebula",hole:"stars-nb-black-hole"};\n';
  const nbFxSrc=src('998-nebula-fx.js'),nbFx=nbH+nbFxSrc.slice(0,nbFxSrc.indexOf('/* the spaces a picture needs')).replace(/^window\.Realm.*$/mg,'');
  const beastFx=['998-beast-fx.js','998-chord-fx.js','998-eclipse-fx.js','998-arcana-fx.js'].map(src).join('\n').replace(/^window\.Realm.*$/mg,'');
- const older=momBld+'\n'+starsH+'\n'+forgeH+'\n'+illH+'\n'+fateH+'\nfunction mfsSpecial(fx){if(typeof fatePic==="function")fatePic(fx)}\n'+olderPol+'\n'+olderPol2+'\n'+beastFx+'\n'+nbFx+'\n'+src('998-beast-anims.js').replace(/^window\.Realm.*$/mg,'')+'\n'+src('998-chord-anims.js').replace(/^window\.Realm.*$/mg,'')+'\n'+src('998-eclipse-anims.js').replace(/^window\.Realm.*$/mg,'')+'\n'+src('998-arcana-anims.js').replace(/^window\.Realm.*$/mg,'');
+ const older=momBld+'\n'+starsH+'\n'+forgeH+'\n'+illH+'\n'+fateH+'\nfunction mfsSpecial(fx){if(typeof fatePic==="function")fatePic(fx)}\n'+olderPol+'\n'+olderPol2+'\n'+beastFx+'\n'+nbFx+'\n'+src('998-beast-anims.js').replace(/^window\.Realm.*$/mg,'')+'\n'+src('998-chord-anims.js').replace(/^window\.Realm.*$/mg,'')+'\n'+src('998-eclipse-anims.js').replace(/^window\.Realm.*$/mg,'')+'\n'+src('998-arcana-anims.js').replace(/^window\.Realm.*$/mg,'')+'\n'+src('998-oath-anims.js').replace(/^window\.Realm.*$/mg,'');
  const rc979=src('979-recruit-fx.js'),rcH=rc979.slice(0,rc979.indexOf('/* one render wrapper'));
  const code=snd+'\n'+rcH+'\n'+runes+'\n'+kit.slice(k0,k1)+'\n'+tier.slice(t0,t1)+'\n'+mods+'\n'+sa+'\n'+theme+'\n'+pol+'\n'+fns+'\n'+stone+older;
 
@@ -50,7 +50,7 @@ setTimeout(()=>{
  const kfUsed=new Set();keep.forEach(r=>{(r.match(/animation(?:-name)?:\s*([a-zA-Z0-9_-]+)/g)||[]).forEach(m=>kfUsed.add(m.split(/:\s*/)[1]))});
  const kfRules=rules.filter(r=>/^@keyframes/.test(r)&&(()=>{const n=r.match(/^@keyframes\s+([A-Za-z0-9_-]+)/)[1];return kfUsed.has(n)||new RegExp('\\b'+n+'\\b').test(dd)})());
  const ddCss=keep.concat(kfRules).join('\n').replace(/position:fixed/g,'position:absolute');
- const sample={};['spark','sleet','smoke','stone','nature','stars','forge','illusion','fate','momentum','blood','greed','undead','beast','chord','eclipse','arcana'].forEach(k=>{const c=L.cards.find(x=>x.deck===k);const d=L.decks.find(x=>x.id===k);sample[k]={name:c.name,phase:c.phase,text:c.text,deck:d.name,color:d.color||d.c||d.col||'#c9a24a'}});
+ const sample={};['spark','sleet','smoke','stone','nature','stars','forge','illusion','fate','momentum','blood','greed','undead','beast','chord','eclipse','arcana','oath'].forEach(k=>{const c=L.cards.find(x=>x.deck===k);const d=L.decks.find(x=>x.id===k);sample[k]={name:c.name,phase:c.phase,text:c.text,deck:d.name,color:d.color||d.c||d.col||'#c9a24a'}});
  const cards=L.cards.filter(c=>DONE.includes(c.deck)&&c.id!=='illusion-encore').map(c=>({id:c.id,deck:c.deck,name:c.name,phase:c.phase,text:c.text,plays:c.id==='sleet-abyssal-ascension'?[3]:P.plays(c.id),
    note:{1:'',2:'',3:''}}));
  if(DONE.includes('stone'))[['fort','Build: Fortification','A Fortification stands on an allied space.'],['wall','Build: Rampart','A wall runs along the borders of the picked space.'],['shield','Build: Bulwark Dome','A dome covers the picked space.'],['pontoon','Build: Causeway','A Causeway links the shores.']].forEach(a=>cards.push({id:'stone-build-'+a[0],deck:'stone',name:a[1],phase:'Recruit',text:a[2]+' Costs 10g with Master Builder.',plays:[2],note:{1:'',2:'',3:''}}));
