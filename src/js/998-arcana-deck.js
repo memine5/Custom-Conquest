@@ -613,10 +613,13 @@ function arTileClose() {
   var o = document.getElementById("spellbook");
   if (o) o.remove();
 }
+/* the book was open when a spell was picked: it comes back once the spell is played or cancelled */
+var ARKEEP = false;
 function arCast(id) {
   var k = acting,
     sp = ARSP[id];
   if (!sp) return;
+  ARKEEP = !!document.getElementById("spellbook");
   arTileClose();
   if (id === arId("Counterspell")) {
     var e0 = perform({ a: "counter", as: k, cid: id });
@@ -698,6 +701,7 @@ function arBookOpen() {
   (arWide() ? document.querySelector(".side") || document.body : document.body).appendChild(box);
 }
 function arBookToggle() {
+  ARKEEP = false;
   if (document.getElementById("spellbook")) arTileClose();
   else arBookOpen();
   render();
@@ -783,6 +787,10 @@ document.addEventListener("keydown", function (ev) {
         renderPend();
       }
       var o = document.getElementById("spellbook");
+      if (!o && ARKEEP && !fxSt) {
+        ARKEEP = false;
+        o = true;
+      }
       if (o) arBookOpen();
     } catch (e) {}
     return r;

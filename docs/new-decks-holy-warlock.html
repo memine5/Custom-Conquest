@@ -1,0 +1,128 @@
+<title>Oath and Patron decks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Design sheet for two proposed Custom Conquest card decks: a holy paladin and priest deck built on Oaths and Faith, and a warlock deck built on a Patron who sets demands. Read the rules and the card lists, then say what to keep, change or cut. Card game design draft.">
+<style>
+:root{
+/* layout: one reading column, a rules block per deck, then a grid of card tiles; gold for Oath, jade for Patron */
+--bg:#f6f4ef;--fg:#1d1b22;--mut:#5f5b68;--line:#d9d4c9;--card:#fffdf8;
+--gold:#9a7412;--goldbg:#f4e7bd;--jade:#14715f;--jadebg:#cfeae2;--warn:#8a3b12;
+--disp:"Fraunces",Georgia,serif;--body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15141a;--fg:#ece8df;--mut:#a29cae;--line:#34313d;--card:#1d1b24;--gold:#e5bf55;--goldbg:#3a2f12;--jade:#4fd1b3;--jadebg:#10372f;--warn:#e29a68;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15141a;--fg:#ece8df;--mut:#a29cae;--line:#34313d;--card:#1d1b24;--gold:#e5bf55;--goldbg:#3a2f12;--jade:#4fd1b3;--jadebg:#10372f;--warn:#e29a68;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1000px;margin:0 auto}
+h1{font:600 2.2rem/1.1 var(--disp);margin:0 0 8px;text-wrap:balance}
+h2{font:600 1.55rem/1.2 var(--disp);margin:48px 0 6px}
+h3{font-size:.8rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:26px 0 8px}
+p{max-width:68ch;margin:6px 0}
+.lede{color:var(--mut);max-width:68ch}
+.deck{border-top:4px solid var(--c);padding-top:10px}
+.gold{--c:var(--gold);--cb:var(--goldbg)}.jade{--c:var(--jade);--cb:var(--jadebg)}
+.rule{background:var(--cb);border-radius:6px;padding:12px 16px;margin:10px 0}
+.rule b{color:var(--c)}
+ul{margin:6px 0;padding-left:20px;max-width:70ch}li{margin:3px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+.tw{overflow-x:auto}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px;margin-top:8px}
+.cd{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:6px;padding:11px 13px;min-width:0}
+.cd b{display:block;font:600 1.02rem var(--disp)}
+.cd i{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:1px 0 6px;font-style:normal}
+.cd p{font-size:.9rem;margin:0}
+.cd em{display:block;margin-top:6px;font-size:.82rem;color:var(--mut)}
+.q{border-left:3px solid var(--warn);padding:4px 12px;margin:12px 0;color:var(--fg);max-width:68ch}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;600&display=swap">
+<main>
+<h1>Two new decks: Oath and Patron</h1>
+<p class="lede">A holy deck for paladins and priests, and a warlock deck whose Patron makes demands. Names, numbers and card text are drafts for you to edit. Nothing is built yet. Wording follows the game's rules style.</p>
+
+<section class="deck gold">
+<h2>Sanctum (holy: paladin and priest)</h2>
+<p>A deck of oaths, healing and smiting. Hard to kill and good at fighting what you cannot normally hurt, but it asks you to play by your own rules.</p>
+<div class="rule"><b>Gimmick: Oath and Faith.</b>
+<ul>
+<li>Swear the Oath (the opening card) turns it on. From then on, at the start of each Draw phase you swear one of three Oaths, picked at random from the list below.</li>
+<li>At the end of the Combat phase, if you kept your Oath, gain 1 Faith (up to 6). If you broke it, lose 1 Faith.</li>
+<li>Some cards cost Faith, and some are stronger the more Faith you hold. Faith is not a card and is not discarded.</li>
+</ul></div>
+<h3>Oaths (draft list)</h3>
+<div class="tw"><table>
+<tr><th>Oath</th><th>Kept when</th></tr>
+<tr><td>Valor</td><td>You win at least one battle this turn.</td></tr>
+<tr><td>Mercy</td><td>None of your units dies this turn.</td></tr>
+<tr><td>Vigil</td><td>You have no unit that moved this turn and you were not attacked in your homeland.</td></tr>
+<tr><td>Zeal</td><td>You capture at least one space this turn.</td></tr>
+<tr><td>Temperance</td><td>You played no more than one Event card this turn.</td></tr>
+</table></div>
+<h3>Cards (14 unique, 20 copies)</h3>
+<div class="grid" id="g1"></div>
+</section>
+
+<section class="deck jade">
+<h2>Pact (warlock)</h2>
+<p>A deck that borrows power from something older. It hits hard and cheaply, but a Patron is watching, and it collects.</p>
+<div class="rule"><b>Gimmick: the Patron.</b>
+<ul>
+<li>Swear the Pact (the opening card) lets you choose one of three Patrons. You keep it all game.</li>
+<li>At the start of each turn your Patron posts one Demand, picked at random from its list, and it stays until the end of that turn.</li>
+<li>Meet the Demand by the end of the turn and you gain its Boon. Fail it and you pay its Price. Some Pact cards are stronger while a Demand is open or after a Boon.</li>
+</ul></div>
+<h3>Patrons and their Demands (draft)</h3>
+<div class="tw"><table>
+<tr><th>Patron</th><th>Demand (pick one a turn)</th><th>Boon</th><th>Price</th></tr>
+<tr><td><b>The Fiend</b><br>Fire and bargains</td><td>Spend at least 15g this turn. Lose a unit in battle. Burn one of your own spaces (it is ignited). Win a battle against a group larger than yours. Discard 2 cards. Capture a space.</td><td>Gain 15g, and your first attack this turn deals +1 hit.</td><td>Lose 10g, and one of your units takes a hit.</td></tr>
+<tr><td><b>The Archfey</b><br>Tricks and glamour</td><td>Move a group to a space not next to any of your units. End the turn with no unit in your capital. Play an Event card in each of Move and Combat. Retreat from a battle. Have a unit in a dungeon. Make an alliance.</td><td>Draw 2 Event cards and teleport one group to any space of yours.</td><td>Discard 2 cards at random, and one group cannot move next turn.</td></tr>
+<tr><td><b>The Great Old One</b><br>Madness from below</td><td>Have a unit die in battle. Have a sea space in your control. Attack from a space with only one unit. Destroy an enemy castle or wall. Have no unit above level 1 at the end of the turn. Win a battle with fewer units.</td><td>Your units have First strike this turn (and next turn if two Demands in a row are met), and one enemy group is Dazed.</td><td>Your weakest stack becomes Delirious (an enemy takes control for one turn).</td></tr>
+</table></div>
+<h3>Cards (14 unique, 20 copies)</h3>
+<div class="grid" id="g2"></div>
+</section>
+
+<section>
+<h2>Questions for you</h2>
+<p class="q">The Fiend, Archfey and Old One are one possible trio. If you prefer a fixed number of Patrons or different themes (a Celestial patron would sit well beside Sanctum), say so.</p>
+<p class="q">Both decks add one more rule to track each turn, so I suggest a small bar under the hand (like the Song and mana bars): Oath and Faith for Sanctum, Demand and Boon for Pact.</p>
+<p class="q">Proposed deck colours: Sanctum gold (#e0b83a) and Pact jade (#1f9d86). Both are at least 70 RGB apart from every current deck colour, which I would check when building.</p>
+</section>
+</main>
+<script>
+var H=[
+["Swear the Oath","Draw phase · Lasting","Turn on Oath and Faith. Every Draw phase you swear one of three Oaths. Gain 1 Faith for keeping it, lose 1 for breaking it.","Opening card"],
+["Laying on of Hands","Any phase","Choice: heal one stack by up to 3 HP per unit, or heal one unit fully. Spend 2 Faith to heal an entire group.",""],
+["Smite","Combat phase","Deal 1 hit to one enemy group, or 3 hits if it contains an Undead, Demon or elite. Spend 1 Faith for +1 hit.",""],
+["Divine Shield","Any phase","One group is Warded this turn: the first hit against each unit is ignored.",""],
+["Consecrate","Move phase","Pick a space you control. Enemy units there roll with -1 this turn. Allied units there heal 1 HP at the start of your next turn.","Duration: this turn and next turn"],
+["Turn Undead","Combat phase","Choice: each enemy Undead in a battle you are in retreats at once, or takes 2 hits. Cost: 1 Faith.",""],
+["Blessing of Might","Combat phase","All your units in one battle get +1 to their attack rolls for 1 combat round. With 3 or more Faith, they get +1 for the whole battle.",""],
+["Sanctuary","Any phase","Pick one of your groups. Enemies cannot declare a battle against it this turn. It cannot attack this turn. Cost: 2 Faith.",""],
+["Martyr's Stand","Combat phase","Sacrifice one of your units in a battle. All your other units there heal fully and gain Tough this turn.",""],
+["Crusade","Move phase","Your groups get +1 move this turn. Groups that start next to an enemy get +2 instead. Cost: Oath of Valor or Zeal.",""],
+["Holy Ground","Recruit phase · Lasting","One of your regions heals your units 1 HP at the start of each turn, and enemy Undead cannot enter it.","Lasting"],
+["Judgment","Combat phase","Spend any amount of Faith. Deal that many hits to one enemy group, split as you choose.",""],
+["Resurrection","Recruit phase","Choice: return one of your units that died this turn to its space at half HP. Cost: 3 Faith.",""],
+["Divine Intervention","Any phase","When one of your groups would be destroyed in a battle, instead keep one unit at 1 HP, and the battle ends. Cost: 4 Faith.","Trap card (set in advance)"]
+];
+var W=[
+["Swear the Pact","Draw phase · Lasting","Choose a Patron. From then on it posts a Demand each turn. Meet it for a Boon or pay its Price.","Opening card"],
+["Eldritch Blast","Combat phase","Deal 1 hit to one enemy group. If a Demand is open, deal 2 hits.",""],
+["Hex","Move phase","One enemy group is Hexed until the end of next turn: it rolls with -1, and takes +1 hit from the first attack against it each turn.",""],
+["Dark Bargain","Any phase","Choice: gain 15g, or draw 2 Event cards. A Demand is added to this turn's Demand (the Patron wants more).","Adds a second Demand"],
+["Pact Boon","Recruit phase","Gain a Boon right now without meeting the Demand. Your Patron still collects the Price at the end of the turn.",""],
+["Hellish Rebuke","Any phase","When an enemy hits one of your units, deal 1 hit back to that group. Set it in advance.","Trap card"],
+["Armor of Shadows","Combat phase","One stack gets +1 HP this turn (level 1 gets +2). If the Patron is the Fiend, it is also Tough.",""],
+["Misty Step","Move phase","Teleport one group to a space within 3 spaces. It cannot move again this turn. Cost: Archfey Patron, or 5g.",""],
+["Summon Fiend","Recruit phase","Spawn an Imp (level 1, 3 HP, Flying) at your capital for each open Demand you have met this game (up to 3). It disappears at the end of next turn.","Duration: this turn and next turn"],
+["Whispers","Draw phase","Look at another player's hand. If a Demand is open, discard one card from it at random.",""],
+["Pact of the Blade","Combat phase","One of your units gets +2 to its attack rolls and First strike this turn. If it dies, you take 5g debt (lose up to 5g next Income).",""],
+["Soul Harvest","Combat phase","Count your enemy units killed this turn. Gain 5g for each and heal one of your units fully.",""],
+["Eldritch Invocation","Any phase","Cast any Pact card from your discard pile once. It is then removed from the game. Cost: pay the Price of your current Demand even if you meet it.",""],
+["Rejected Offer","Any phase","Swap this turn's Demand for another one from your Patron. The Price doubles if you fail the new Demand.",""]
+];
+function draw(id,a){document.getElementById(id).innerHTML=a.map(function(c){return '<div class="cd"><b></b><i></i><p></p><em></em></div>'}).join('');
+var n=document.getElementById(id).children;a.forEach(function(c,i){n[i].children[0].textContent=c[0];n[i].children[1].textContent=c[1];n[i].children[2].textContent=c[2];n[i].children[3].textContent=c[3]||''})}
+draw('g1',H);draw('g2',W);
+</script>
