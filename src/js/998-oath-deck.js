@@ -19,7 +19,7 @@ var OADATA = [
   [1, "Recruit", "Revivify", "Return one of your units that died this turn to its space with half HP. You may spend Faith to return 1 more unit for each Faith spent."],
   [1, "Any", "Divine Intervention", "Pay 6 Faith. Pick one effect. Return all your units that died this turn to their spaces with 1 HP and gain 50g (and 1 artifact if elites are in play). Or pick an enemy group and deal 20 hits to it, each dealing 3 damage."],
   [1, "Move", "Pilgrimage", "Pick a group. It gets +2 move this turn but cannot start battles. If it ends the turn on a dungeon space or one of your castles, gain 1 Faith."],
-  [1, "Combat", "Radiant Aura", "Equip one of your units. Enemy rolls below 7 cannot hit your units in its space or in any space next to it."],
+  [1, "Combat", "Radiant Aura", "Equip one of your units. The first hit each turn against each space in its space or next to it is negated."],
   [1, "Draw", "Penance", "Gain 1 Faith for each Oath you broke since you last gained Faith. Maximum 2 Faith. Then discard 1 Event card."],
   [2, "Any", "Booming Blade", "Pick a space with enemy units. Deal 1 hit to that group. You may spend Faith to deal 1 more hit for each Faith spent."],
   [2, "Any", "Shield of Faith", "Pick a group. This turn its units take damage only from unit attacks."],
@@ -822,6 +822,7 @@ CHCRUN.oapen = function (k, o) {
     try {
       var f = G && G.fx;
       if (f && t && !t.dice && !t.dead) {
+        if (oaAuraBlock(t)) return;
         if (f.osf && x && x.u && x.u.id < 0 && f.osf.some(function (s) { return s.t === G.turn && s.at === t.at && s.k === t.owner; })) return;
         var w = f.oaw && f.oaw.filter(function (s) { return s.t === G.turn && s.at === t.at && s.k === t.owner && s.n > 0; })[0];
         if (w) {
@@ -846,18 +847,49 @@ CHCRUN.oapen = function (k, o) {
     } catch (e) {}
     return r;
   };
-  var ws = wardedSpace;
-  wardedSpace = function (u) {
-    var r = ws.apply(this, arguments);
+})();
+/* Radiant Aura: the first hit each turn against each space it covers (its unit's space and the ones next to it) is negated */
+function oaAuraBlock(t) {
+  if (!G.foA || !G.foA.length || t.owner === 9) return false;
+  var cov = G.foA.some(function (a) {
+    if (a.c !== oaId("Radiant Aura")) return false;
+    var c = G.units.filter(function (y) {
+      return y.id === a.u && !y.dead && !y.cd;
+    })[0];
+    return !!c && (c.owner === t.owner || allied(c.owner, t.owner)) && (c.at === t.at || (cells[c.at] && cells[c.at].nb.indexOf(t.at) >= 0));
+  });
+  if (!cov) return false;
+  var f = ensureFx();
+  if (!f.oara || f.oara.t !== G.turn) f.oara = { t: G.turn, m: {} };
+  if (f.oara.m[t.at]) return false;
+  f.oara.m[t.at] = 1;
+  if (CTX && CTX.log) CTX.log.push("Radiant Aura negates the first hit on " + F[t.owner].name + "’s space this turn.");
+  return true;
+}
+/* Faith spent makes the card's picture bigger: 0 = the picked tier, 1-2 one higher, 3 or more Big */
+["Lay on Hands", "Smite", "Booming Blade", "Blade Ward", "Revivify"].forEach(function (n) {
+  var id = oaId(n),
+    f0 = FX[id];
+  FX[id] = function (k, p) {
+    var x = oaSpendOf(k, p).x,
+      r = f0.apply(this, arguments);
     try {
-      if (!r && u && !u.dice && u.owner !== 9 && G.foA && G.foA.length)
-        return G.foA.some(function (a) {
-          if (a.c !== oaId("Radiant Aura")) return false;
-          var c = G.units.filter(function (y) {
-            return y.id === a.u && !y.dead && !y.cd;
-          })[0];
-          return !!c && (c.owner === u.owner || allied(c.owner, u.owner)) && (c.at === u.at || (cells[c.at] && cells[c.at].nb.indexOf(u.at) >= 0));
-        });
+      if (r === "" && G.cfxNext && G.cfxNext.cid === id) {
+        var t = fxTier(id, {}, "play");
+        G.cfxNext.tier = x >= 3 ? 3 : x >= 1 ? Math.min(3, t + 1) : t;
+      }
+    } catch (e) {}
+    return r;
+  };
+});
+(function () {
+  var f0 = FX[oaId("Blessing of Might")],
+    id = oaId("Blessing of Might");
+  FX[id] = function (k, p) {
+    var all = oaFaith(k) >= 3,
+      r = f0.apply(this, arguments);
+    try {
+      if (r === "" && all && G.cfxNext && G.cfxNext.cid === id) G.cfxNext.tier = 2;
     } catch (e) {}
     return r;
   };
@@ -910,4 +942,4 @@ CHCRUN.oapen = function (k, o) {
     return r;
   };
 })();
-window.RealmOath = { id: oaId, st: oaSt, on: oaOn, faith: oaFaith, gain: oaGain, offer: oaOffer, settle: oaSettleAll, oaths: OATHS, data: OADATA, count: oaCount };
+window.RealmOath = { id: oaId, st: oaSt, on: oaOn, faith: oaFaith, gain: oaGain, offer: oaOffer, settle: oaSettleAll, oaths: OATHS, data: OADATA, count: oaCount, aura: oaAuraBlock };

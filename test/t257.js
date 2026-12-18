@@ -78,5 +78,23 @@ G().fx.oad=[{i:G().nid++,t:T(),o:seat,def:'foot',at:A}];const g0=G().gold[seat];
 r=play('Divine Intervention',{oa_mode:'rev'},'Any');ok(r===''&&G().gold[seat]===g0+50&&s.faith===0,'Divine Intervention returns units and gains 50g: '+r);
 s.faith=5;r=play('Divine Intervention',{oa_mode:'hit',oa_en:EN},'Any');ok(/costs 6/.test(r),'Divine Intervention costs 6 Faith');
 s.faith=6;e1.hp=e2.hp=99;r=play('Divine Intervention',{oa_mode:'hit',oa_en:EN},'Any');ok(r===''&&(198-e1.hp-e2.hp)>=1&&s.faith===0,'Divine Intervention deals its hits: '+r+' '+e1.hp+','+e2.hp);
+// ---- Request HM: tiers by Faith spent, Blessing tier, Radiant Aura negates the first hit per space each turn
+{const tr=(name,fs)=>{s.faith=6;G().cfxNext=null;const u=add('fighter',A,2);u.hp=1;const rr=play(name,{gat:A,ch_en:A,oa_fs:fs},'Any');return {r:rr,c:G().cfx&&G().cfx.cid===id(name)?G().cfx.tier:undefined}};
+ const tf=(cid,fx)=>w.RealmFxTier&&w.RealmFxTier.fxTier?w.RealmFxTier.fxTier(cid,fx,'play'):null;
+ const t0=tr('Blade Ward','0'),t1=tr('Blade Ward','1'),t3=tr('Blade Ward','3');
+ const g=x=>x&&x.c;
+ ok(g(t0)===undefined||g(t0)===1,'Blade Ward spent 0 keeps the picked tier (small): '+g(t0));
+ ok(g(t1)===2,'Blade Ward spent 1 is Medium: '+g(t1)+' '+t1.r);
+ ok(g(t3)===3,'Blade Ward spent 3 is Big: '+g(t3));
+}
+{const au=add('fighter',A,seat);au.hp=3;const nb=cells[A].nb.find(n=>!cells[n].sea)||A;const e=add('fighter',nb,seat);e.hp=3;
+ G().foA=[{u:au.id,c:id('Radiant Aura'),k:seat,d:0}];G().fx.oara=null;
+ const dh=w.RealmDebug().dealHit||null;
+ ok(w.RealmOath.aura&&true,'aura helper exposed');
+ const b1=w.RealmOath.aura(e),b2=w.RealmOath.aura(e),b3=w.RealmOath.aura(au);
+ ok(b1===true&&b2===false,'Aura negates only the first hit on a covered space this turn');
+ ok(b3===true,'a second covered space has its own first hit');
+ G().fx.oara.t=G().turn-1;ok(w.RealmOath.aura(e)===true,'the first hit negation comes back next turn');
+}
 ok(errs.length===0,'no script errors '+errs.join('|'));
 console.log(fails?'FAILED '+fails:'DONE');process.exit(fails?1:0)})();
