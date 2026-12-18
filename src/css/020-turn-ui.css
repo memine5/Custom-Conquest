@@ -772,3 +772,9 @@ body.mob.mobhandopen #handbar .hcard,body.mob.mobhandopen #handbar .hcard.nop,bo
 body.mob.moblan.mobhandopen #handbar{padding-top:38px;padding-bottom:4px}
 body.mob.moblan.mobhandopen #handbar .hcard .ht{-webkit-line-clamp:1}
 body.mob.moblan.mobhandopen #handbar .hcard .hb button{min-height:28px!important;padding:1px 8px}
+/* Request GZ: sideways = the map alone; turn the phone upright for the buttons */
+body.mob.moblan .top,body.mob.moblan #mobmenu,body.mob.moblan #mobdrw,body.mob.moblan #mobinfo,body.mob.moblan #mobcards,body.mob.moblan #mobrec,body.mob.moblan #nextph,body.mob.moblan #mobundo,body.mob.moblan #handbar,body.mob.moblan .side,body.mob.moblan #mobsheet,body.mob.moblan #mobhx,body.mob.moblan #mobrecx{display:none!important}
+body.mob.moblan .stage{flex:1 1 auto;min-height:0}
+body.mob.moblan .mapwrap{flex:1 1 auto;height:100%;padding:0!important}
+body.mob.moblan .mapwrap svg{width:100%;height:100%}
+body.mob.moblan.mobpick #fxbanner{top:calc(var(--mobtop,0px) + 6px)!important}

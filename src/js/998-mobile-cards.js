@@ -61,7 +61,8 @@ function mobCardEls() {
 function mobHandOpen(v) {
   var b = document.body,
     on = v === undefined ? !b.classList.contains("mobhandopen") : !!v;
-  b.classList.toggle("mobhandopen", on && mobLan());
+  /* sideways is a map-only view (Request GZ): no hand there */
+  b.classList.toggle("mobhandopen", on && mobLan() && !b.classList.contains("moblan"));
   mobCardsUpdate();
 }
 function mobCardsUpdate() {
@@ -78,7 +79,7 @@ function mobRecruit(v) {
     box = document.getElementById("buybox");
   if (!box) return;
   var on = v === undefined ? !b.classList.contains("mobrec") : !!v;
-  if (on && mobLan()) {
+  if (on && mobLan() && !b.classList.contains("moblan")) {
     if (!MOBRECHOME) {
       MOBRECHOME = { p: box.parentNode, n: box.nextSibling };
       b.appendChild(box);

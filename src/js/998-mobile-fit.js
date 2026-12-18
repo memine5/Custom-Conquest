@@ -75,7 +75,27 @@ function mobTurn() {
   MOBFIT.lan = lan;
   mobApply();
   mobFit();
-  if (flip && document.body.classList.contains("mob")) mobRefit(home);
+  if (flip && document.body.classList.contains("mob")) {
+    if (lan) mobMapOnly();
+    else mobRefit(home);
+  }
+}
+/* sideways = the map alone (Request GZ): close the hand, side panel, Recruit sheet and Menu, show the whole map */
+function mobMapOnly() {
+  try {
+    mobHandOpen(false);
+    mobDrawer(false);
+    mobRecruit(false);
+    var sh = document.getElementById("mobsheet");
+    if (sh) sh.hidden = true;
+    if (typeof pcamCommit === "function") pcamCommit();
+    if (!G || !UI || UI.screen !== "game") return;
+    zStop();
+    var v = [0, 0, W, H];
+    CAM.tgt = v.slice();
+    camSet(v);
+    if (typeof pcamCommit === "function") pcamCommit();
+  } catch (e) {}
 }
 /* phones report the new size a little after the turn: check a few times */
 function mobTurnSoon() {
@@ -128,4 +148,4 @@ function mobTurnSoon() {
   MOBFIT.h = window.innerHeight;
   MOBFIT.lan = MOBFIT.w > MOBFIT.h;
 })();
-window.RealmMobileFit = { fit: mobFit, turn: mobTurn, refit: mobRefit, st: MOBFIT };
+window.RealmMobileFit = { fit: mobFit, turn: mobTurn, refit: mobRefit, mapOnly: mobMapOnly, st: MOBFIT };

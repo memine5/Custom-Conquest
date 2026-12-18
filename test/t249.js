@@ -19,7 +19,9 @@ ok(!!w.document.getElementById('mobcards')&&!!w.document.getElementById('mobrec'
 // visible area variables follow visualViewport
 w.visualViewport={height:333,offsetTop:12,addEventListener(){}};M.vh();
 ok(w.document.documentElement.style.getPropertyValue('--mobvh')==='333px'&&w.document.documentElement.style.getPropertyValue('--mobtop')==='12px','--mobvh / --mobtop follow the visible area');
-// hand fan
+// hand fan: sideways is map-only (Request GZ), so no hand there; upright it opens
+C.hand(true);ok(!B.classList.contains('mobhandopen'),'sideways: the hand stays closed');
+Object.defineProperty(w,'innerWidth',{value:390,configurable:true});Object.defineProperty(w,'innerHeight',{value:844,configurable:true});M.apply();
 C.hand(true);ok(B.classList.contains('mobhandopen'),'fan opens');C.hand(false);ok(!B.classList.contains('mobhandopen'),'fan closes');
 // recruit sheet moves #buybox and restores it
 const box=w.document.getElementById('buybox'),home=box.parentNode;

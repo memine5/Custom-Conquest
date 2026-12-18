@@ -1,4 +1,4 @@
-// Request GY: Mobile mode layout. A phone (touch) upright and sideways, turned both ways, with nothing open, the hand open and
+// Request GY/GZ: Mobile mode layout (sideways = the map alone). A phone (touch) upright and sideways, turned both ways, with nothing open, the hand open and
 // the side panel open: no two controls overlap, no sideways page scroll, the hand is a third of the screen, upright the map sits
 // under the header with the controls under it, and the map fills its box after a turn. Loads build/realm-map.html (npm run build).
 const {chromium}=require('playwright');const path=require('path');
@@ -30,7 +30,7 @@ const look=()=>p.evaluate(()=>{
  const hb=R.handbar,cardsIn=!hb||cards.every(c=>c.bottom<=hb.bottom+1&&c.top>=hb.top);
  const top=document.querySelector('.top').getBoundingClientRect(),mw=document.querySelector('.mapwrap').getBoundingClientRect(),sv=document.getElementById('map').getBoundingClientRect();
  const ph=document.getElementById('phases'),on=ph.querySelector('.ph.on'),pr=ph.getBoundingClientRect(),or=on&&on.getBoundingClientRect();
- return {cls:document.body.className,vw:innerWidth,vh:innerHeight,sw:document.documentElement.scrollWidth,ov,hand:hb?hb.height:0,cardsIn,
+ return {R:Object.fromEntries(Object.keys(R).map(k=>[k,1])),cls:document.body.className,vw:innerWidth,vh:innerHeight,sw:document.documentElement.scrollWidth,ov,hand:hb?hb.height:0,cardsIn,
   hdr:top.bottom,map:[mw.top,mw.bottom,mw.width,mw.height],svg:[sv.width,sv.height],nx:R.nextph?R.nextph.top:-1,cd:R.mobcards?R.mobcards.top:-1,
   phOn:!or||(or.left>=pr.left-1&&or.right<=pr.right+1)}});
 const click=async s=>{await p.evaluate(s=>{const e=document.querySelector(s);e&&e.click()},s);await p.waitForTimeout(600)};
@@ -50,25 +50,39 @@ const round=async(tag,port)=>{
 await round('upright',true);
 await p.setViewportSize({width:852,height:393});await p.waitForTimeout(1400);
 let r,c=await p.evaluate(()=>document.body.className);ok(/moblan/.test(c)&&!/mobport/.test(c),'turned sideways: landscape classes');
-await round('sideways',false);
-// a zoomed-in view survives a turn: the view is kept inside the map and the map box is drawn at its new size
-await p.evaluate(()=>{const D=RealmDebug();window.__v=1;});
+// sideways = the map alone (Request GZ): no header or buttons, the map fills the screen and shows the whole map
+const mapOnly=async(tag)=>{const r=await look();
+ const sh=await p.evaluate(()=>{const v=e=>e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>1;
+  return {top:v(document.querySelector('.top')),side:v(document.querySelector('.side')),hand:document.body.classList.contains('mobhandopen'),dr:document.body.classList.contains('mobdr'),vb:document.getElementById('map').getAttribute('viewBox'),W:RealmDebug().G&&1}});
+ ok(!Object.keys(r.R||{}).length&&!sh.top&&!sh.side,tag+': no header, buttons or side panel shown '+JSON.stringify(Object.keys(r.R||{})));
+ ok(Math.abs(r.map[3]-r.vh)<2,tag+': map box is the full screen height ('+Math.round(r.map[3])+' of '+r.vh+')');
+ ok(Math.abs(r.svg[0]-r.map[2])<2&&Math.abs(r.svg[1]-r.map[3])<2,tag+': map fills its box');
+ ok(!sh.hand&&!sh.dr,tag+': hand and side panel closed');
+ ok(/^0(\.0)? 0(\.0)? /.test(sh.vb),tag+': whole map in view ('+sh.vb+')');
+ ok(r.sw<=r.vw,tag+': no sideways page scroll');return r};
+await mapOnly('sideways');
+// a card space pick still shows its banner sideways
+const bn=await p.evaluate(()=>{document.body.classList.add('mobpick');let b=document.getElementById('fxbanner');let made=0;if(!b){b=document.createElement('div');b.id='fxbanner';document.body.appendChild(b);made=1}const h=b.hidden;b.hidden=false;b.textContent='Pick a space';const r=b.getBoundingClientRect(),cs=getComputedStyle(b);const ok=cs.display!=='none'&&r.height>0&&r.top>=0&&r.top<60;b.hidden=h;if(made)b.remove();document.body.classList.remove('mobpick');return ok});
+ok(bn,'sideways: card pick banner still shows at the top');
 await p.setViewportSize({width:393,height:852});await p.waitForTimeout(1400);
 c=await p.evaluate(()=>document.body.className);ok(/mobport/.test(c)&&/mobunder/.test(c),'turned upright again: portrait classes');
 await round('upright again',true);
-// side panel open while turning: it stays below the header and nothing overlaps
+// side panel open while turning sideways: it closes and only the map shows
 await click('#mobdrw');await p.setViewportSize({width:852,height:393});await p.waitForTimeout(1400);
-await check('turned with the side panel open',false,'side');await click('#mobdrw');
-// hand open while turning
-await click('#mobcards');await p.setViewportSize({width:393,height:852});await p.waitForTimeout(1400);
-await check('turned with the hand open',true,'hand');
+await mapOnly('turned with the side panel open');
+// hand open while turning sideways
+await p.setViewportSize({width:393,height:852});await p.waitForTimeout(1400);
+await click('#mobcards');await p.setViewportSize({width:852,height:393});await p.waitForTimeout(1400);
+await mapOnly('turned with the hand open');
+await p.setViewportSize({width:393,height:852});await p.waitForTimeout(1400);
+await click('#mobcards');await check('upright with the hand open',true,'hand');
 // the current phase tab is scrolled into view (Conquest, the last tab)
 await p.evaluate(()=>{const D=RealmDebug();D.G.ph=4;D.api.render()});await p.waitForTimeout(300);
 r=await look();const hasOn=await p.evaluate(()=>!!document.querySelector('#phases .ph.on'));ok(hasOn&&r.phOn,'Conquest tab scrolled into view');
 await p.evaluate(()=>{const D=RealmDebug();D.G.ph=0;D.api.render()});
 // a small phone
 await click('#mobhx');await p.setViewportSize({width:360,height:640});await p.waitForTimeout(1400);await check('small phone',true,'x');
-await p.setViewportSize({width:640,height:330});await p.waitForTimeout(1400);await check('small phone sideways',false,'x');
+await p.setViewportSize({width:640,height:330});await p.waitForTimeout(1400);await mapOnly('small phone sideways');
 ok(!errs.length,'no page errors '+errs.join(' | '));
 await b.close();console.log(bad?'FAILED '+bad:'PASS');process.exit(bad?1:0);
 })();
