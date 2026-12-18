@@ -76,14 +76,14 @@ function bkSetup() {
     u.bkm = "roam";
     bkTrophy(k, BOSSPOOL[bi].dk);
   });
-  log("Boss kingdoms: every kingdom has a boss in its homeland. When it dies, the kingdom is out.");
+  log("Boss kingdoms: every player has a boss in their homeland. A player whose boss is destroyed is out.");
 }
 /* ---- elimination ---- */
 var BKQ = 0;
 function bkOut(k) {
   if (isOff(k)) return;
   var L = bkLair(k);
-  log("💀 " + F[k].name + "’s boss has fallen. The kingdom is out.");
+  log("💀 " + F[k].name + "’s boss is destroyed. They are out.");
   if (L) {
     L.cells.forEach(function (n) {
       if (cells[n].lair === G.bs.lairs.indexOf(L) + 1) cells[n].lair = 0;
@@ -288,13 +288,13 @@ function doBkMode(k, it) {
     u.bkt = q;
     u.bkh = 0;
     u.bkm = "chase";
-    log("💀 " + F[k].name + "’s boss will chase " + F[q].name + " from the next Move phase.");
+    log("💀 " + F[k].name + "’s boss will chase " + F[q].name + " from next turn.");
     return "";
   }
   u.bkm = m;
   u.bkt = 0;
   if (m === "roam" && !L.cells.some(function (n) { return n === u.at; })) u.bkh = 1;
-  log("💀 " + F[k].name + "’s boss will " + { roam: "roam its homeland", guard: "guard the middle of its homeland", hold: "hold its position" }[m] + " from the next Move phase.");
+  log("💀 " + F[k].name + "’s boss will " + { roam: "roam their homeland", guard: "guard the middle of their homeland", hold: "hold its position" }[m] + " from next turn.");
   return "";
 }
 /* ---- hooks ---- */
@@ -440,7 +440,7 @@ var BKSEL = 0;
         bar.innerHTML = "";
         var hd = mk("div", null, "pkhd");
         hd.appendChild(mk("b", (BOSSPOOL[L.bi].icon || "💀") + " " + L.nm));
-        hd.appendChild(mk("span", why || "Pick how your boss behaves. It starts at the next Move phase."));
+        hd.appendChild(mk("span", why || "Pick a behaviour. It starts next turn."));
         var x = mk("button", "✕");
         x.type = "button";
         x.setAttribute("aria-label", "Close");
@@ -467,10 +467,10 @@ var BKSEL = 0;
           render();
         };
         [
-          ["roam", "🚶 Roam homeland", "Walks around its homeland and attacks the enemy groups there that it can beat."],
-          ["guard", "🛡 Guard", "Stays on the middle space of its homeland and fights what comes to it."],
-          ["chase", "⚔ Chase", "Leaves the homeland and marches on the closest unit of the kingdom you pick. It walks home when that kingdom cannot be reached."],
-          ["hold", "⏸ Hold position", "Does not move."],
+          ["roam", "🚶 Roam homeland", "Walks around your homeland and attacks enemy groups there that it can beat."],
+          ["guard", "🛡 Guard", "Stays on the middle space of your homeland and fights enemy groups that come to it."],
+          ["chase", "⚔ Chase", "Leaves your homeland and moves towards the closest unit of the player you pick. It walks home when that player cannot be reached."],
+          ["hold", "⏸ Hold position", "Stays where it is."],
         ].forEach(function (c, n) {
           var cur = m === c[0],
             d = mk("div", null, "hcard pkcard" + (cur ? " archon" : ""));

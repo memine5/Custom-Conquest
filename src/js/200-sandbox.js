@@ -521,7 +521,7 @@ var GTERMS = [
   ],
   [
     "Boss kingdoms",
-    "A win condition. Every kingdom starts with its own boss, the boss of its deck, in its homeland, and everyone starts with their deck\u2019s Trophy card. The homeland is the boss\u2019s lair. A boss roams its homeland by itself, grows stronger as the game goes on, and cannot be damaged by cards. Click your boss in the Move phase to make it Roam homeland, Guard, Chase another kingdom or Hold position. A kingdom whose boss dies is out. The last kingdom with a living boss wins.",
+    "A win condition. Each player starts with the boss of their deck in their homeland and with that deck\u2019s Trophy card. The homeland is the boss\u2019s lair. The boss moves by itself, grows stronger every 5 turns and takes no damage from cards. Pick its behaviour in the Move phase by clicking it: Roam homeland, Guard, Chase another player or Hold position. A new behaviour starts next turn. A player whose boss is destroyed is out and gets no reward for it. The last player with a living boss wins.",
   ],
   [
     "Random events",

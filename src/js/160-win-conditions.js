@@ -31,7 +31,7 @@ var WSET = [
   {
     k: "w_boss",
     t: "Boss kingdoms",
-    d: "Every kingdom starts with its own boss (from its deck) that lives in its homeland. A kingdom whose boss dies is out. The last kingdom with a living boss wins. Every player starts with their deck’s Trophy card.",
+    d: "Each player starts with the boss of their deck in their homeland and with that deck’s Trophy card. A player whose boss is destroyed is out. The last player with a living boss wins.",
     def: false,
   },
   {
