@@ -778,3 +778,15 @@ body.mob.moblan .stage{flex:1 1 auto;min-height:0}
 body.mob.moblan .mapwrap{flex:1 1 auto;height:100%;padding:0!important}
 body.mob.moblan .mapwrap svg{width:100%;height:100%}
 body.mob.moblan.mobpick #fxbanner{top:calc(var(--mobtop,0px) + 6px)!important}
+/* Request HA: sideways = the map on the left, the hand as a column on the right (--mobhw from 998-mobile-fit.js) */
+body.mob.moblan.mobhcol .mapwrap{margin-right:var(--mobhw,240px)}
+body.mob.moblan.mobhcol #handbar:not([hidden]){display:flex!important;position:fixed!important;right:0;left:auto;top:var(--mobtop,0px)!important;bottom:auto!important;width:var(--mobhw,240px);height:var(--mobvh,100dvh)!important;max-height:none!important;min-height:0!important;flex-direction:column;flex-wrap:nowrap;overflow-x:hidden;overflow-y:auto;gap:6px;padding:0 6px 8px;z-index:40;background:#0b0805;border:0;border-left:2px solid var(--gold);align-items:stretch;align-content:stretch;overscroll-behavior:contain}
+body.mob.moblan.mobhcol #handbar .pvtabs{position:sticky;top:0;left:auto;right:auto;z-index:3;display:flex;flex:none;flex-wrap:wrap;gap:3px;margin:0 -6px;padding:5px 6px 3px;background:#0b0805}
+body.mob.moblan.mobhcol #handbar .pvtab{font-size:12px;padding:4px 7px}
+body.mob.moblan.mobhcol #handbar .hfull{position:static;flex:none;margin:0;font-size:.68rem;white-space:normal}
+body.mob.moblan.mobhcol #handbar .hlb{display:none}
+body.mob.moblan.mobhcol #handbar .hcard,body.mob.moblan.mobhcol #handbar .hcard.nop,body.mob.moblan.mobhcol #handbar .hsil{flex:none;width:auto;max-width:none;min-height:0!important;height:auto;translate:none!important;padding:5px 8px;gap:2px}
+body.mob.moblan.mobhcol #handbar .hcard .ht{display:block!important;-webkit-line-clamp:unset;overflow:visible;font-size:.74rem;line-height:1.22}
+body.mob.moblan.mobhcol #handbar .hcard .hq{display:none}
+body.mob.moblan.mobhcol #handbar .hcard .hb button{min-height:32px!important;padding:2px 8px}
+body.mob.moblan.mobhcol #handbar .hempty{white-space:normal;align-self:stretch;padding:8px 2px}

@@ -55,7 +55,7 @@ function mobCardEls() {
   var hb = document.getElementById("handbar");
   if (hb && window.MutationObserver)
     new MutationObserver(function () {
-      if (hb.classList.contains("hdo") && mobLan() && !document.body.classList.contains("mobpick")) mobHandOpen(true);
+      if (hb.classList.contains("hdo") && mobLan() && !document.body.classList.contains("mobpick") && !document.body.classList.contains("moblan")) mobHandOpen(true);
     }).observe(hb, { attributes: true, attributeFilter: ["class"] });
 }
 function mobHandOpen(v) {

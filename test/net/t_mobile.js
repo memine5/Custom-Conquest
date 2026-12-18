@@ -1,4 +1,4 @@
-// Request GY/GZ: Mobile mode layout (sideways = the map alone). A phone (touch) upright and sideways, turned both ways, with nothing open, the hand open and
+// Request GY/GZ/HA: Mobile mode layout (sideways = the map on the left, the hand column on the right). A phone (touch) upright and sideways, turned both ways, with nothing open, the hand open and
 // the side panel open: no two controls overlap, no sideways page scroll, the hand is a third of the screen, upright the map sits
 // under the header with the controls under it, and the map fills its box after a turn. Loads build/realm-map.html (npm run build).
 const {chromium}=require('playwright');const path=require('path');
@@ -53,11 +53,21 @@ let r,c=await p.evaluate(()=>document.body.className);ok(/moblan/.test(c)&&!/mob
 // sideways = the map alone (Request GZ): no header or buttons, the map fills the screen and shows the whole map
 const mapOnly=async(tag)=>{const r=await look();
  const sh=await p.evaluate(()=>{const v=e=>e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>1;
-  return {top:v(document.querySelector('.top')),side:v(document.querySelector('.side')),hand:document.body.classList.contains('mobhandopen'),dr:document.body.classList.contains('mobdr'),vb:document.getElementById('map').getAttribute('viewBox'),W:RealmDebug().G&&1}});
- ok(!Object.keys(r.R||{}).length&&!sh.top&&!sh.side,tag+': no header, buttons or side panel shown '+JSON.stringify(Object.keys(r.R||{})));
- ok(Math.abs(r.map[3]-r.vh)<2,tag+': map box is the full screen height ('+Math.round(r.map[3])+' of '+r.vh+')');
+  const hb=document.getElementById('handbar'),h=hb.getBoundingClientRect(),mw=document.querySelector('.mapwrap').getBoundingClientRect(),tb=hb.querySelector('.pvtabs');
+  const cards=[...hb.querySelectorAll('.hcard')].map(c=>c.getBoundingClientRect());
+  return {top:v(document.querySelector('.top')),side:v(document.querySelector('.side')),hand:document.body.classList.contains('mobhandopen'),dr:document.body.classList.contains('mobdr'),vb:document.getElementById('map').getAttribute('viewBox'),
+   col:v(hb),h:[h.left,h.top,h.right,h.bottom],mw:[mw.left,mw.right],tabs:!!tb&&v(tb)&&tb.getBoundingClientRect().top>=h.top-1,
+   cardsIn:cards.every(c=>c.left>=h.left-1&&c.right<=h.right+1),scroll:hb.scrollHeight>hb.clientHeight+4,n:cards.length}});
+ const other=Object.keys(r.R||{}).filter(k=>k!=='handbar');
+ ok(!other.length&&!sh.top&&!sh.side,tag+': no header, buttons or side panel shown '+JSON.stringify(other));
+ ok(Math.abs(r.map[3]-r.vh)<2&&Math.abs(sh.mw[0])<2,tag+': map on the left at full height ('+Math.round(r.map[3])+' of '+r.vh+')');
  ok(Math.abs(r.svg[0]-r.map[2])<2&&Math.abs(r.svg[1]-r.map[3])<2,tag+': map fills its box');
- ok(!sh.hand&&!sh.dr,tag+': hand and side panel closed');
+ ok(sh.col&&Math.abs(sh.h[2]-r.vw)<2&&Math.abs(sh.h[0]-sh.mw[1])<2&&Math.abs(sh.h[1])<2&&Math.abs(sh.h[3]-r.vh)<2,tag+': hand column on the right fills the rest '+sh.h.map(Math.round)+' map ends '+Math.round(sh.mw[1]));
+ ok(sh.h[2]-sh.h[0]>=219,tag+': hand column at least 220px wide');
+ ok(sh.tabs,tag+': Hand / Discard / Deck tabs at the top of the column');
+ ok(sh.n>0&&sh.cardsIn,tag+': cards inside the column ('+sh.n+')');
+ ok(sh.scroll,tag+': column scrolls with more cards than fit');
+ ok(!sh.hand&&!sh.dr,tag+': upright hand sheet and side panel closed');
  ok(/^0(\.0)? 0(\.0)? /.test(sh.vb),tag+': whole map in view ('+sh.vb+')');
  ok(r.sw<=r.vw,tag+': no sideways page scroll');return r};
 await mapOnly('sideways');
