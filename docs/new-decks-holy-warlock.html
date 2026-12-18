@@ -69,15 +69,13 @@ th{font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;color:var(--mu
 <ul>
 <li>Swear the Pact (the opening card) lets you choose one of three Patrons. You keep it all game.</li>
 <li>At the start of each turn your Patron posts one Demand, picked at random from its list, and it stays until the end of that turn.</li>
-<li>Meet the Demand by the end of the turn and you gain its Boon. Fail it and you pay its Price. Some Pact cards are stronger while a Demand is open or after a Boon.</li>
+<li>Meet the Demand by the end of the turn and you gain your Patron's Boon. Fail it and you suffer its Bane. Some Pact cards are stronger while a Demand is open or after a Boon.</li>
 </ul></div>
-<h3>Patrons and their Demands (draft)</h3>
-<div class="tw"><table>
-<tr><th>Patron</th><th>Demand (pick one a turn)</th><th>Boon</th><th>Price</th></tr>
-<tr><td><b>The Fiend</b><br>Fire and bargains</td><td>Spend at least 15g this turn. Lose a unit in battle. Burn one of your own spaces (it is ignited). Win a battle against a group larger than yours. Discard 2 cards. Capture a space.</td><td>Gain 15g, and your first attack this turn deals +1 hit.</td><td>Lose 10g, and one of your units takes a hit.</td></tr>
-<tr><td><b>The Archfey</b><br>Tricks and glamour</td><td>Move a group to a space not next to any of your units. End the turn with no unit in your capital. Play an Event card in each of Move and Combat. Retreat from a battle. Have a unit in a dungeon. Make an alliance.</td><td>Draw 2 Event cards and teleport one group to any space of yours.</td><td>Discard 2 cards at random, and one group cannot move next turn.</td></tr>
-<tr><td><b>The Great Old One</b><br>Madness from below</td><td>Have a unit die in battle. Have a sea space in your control. Attack from a space with only one unit. Destroy an enemy castle or wall. Have no unit above level 1 at the end of the turn. Win a battle with fewer units.</td><td>Your units have First strike this turn (and next turn if two Demands in a row are met), and one enemy group is Dazed.</td><td>Your weakest stack becomes Delirious (an enemy takes control for one turn).</td></tr>
-</table></div>
+<h3>Patrons (draft)</h3>
+<p>Each Patron has its own pool of six Demands. The Patron also sets one fixed Boon and one fixed Bane, so every Demand it posts pays the same reward and carries the same penalty.</p>
+<div class="rule"><b>The Fiend</b> · Fire and bargains<br><b>Boon:</b> Gain 15g, and your first attack this turn deals +1 hit.<br><b>Bane:</b> Lose 10g, and one of your units takes a hit.<ul><li>Spend at least 15g this turn.</li><li>Lose a unit in battle.</li><li>Ignite one of your own spaces.</li><li>Win a battle against a larger group.</li><li>Discard 2 cards.</li><li>Capture a space.</li></ul></div>
+<div class="rule"><b>The Archfey</b> · Tricks and glamour<br><b>Boon:</b> Draw 2 Event cards and teleport one group to any space of yours.<br><b>Bane:</b> Discard 2 cards at random, and one group cannot move next turn.<ul><li>Move a group to a space not next to any of your units.</li><li>End the turn with no unit in your capital.</li><li>Play an Event card in both Move and Combat.</li><li>Retreat from a battle.</li><li>Have a unit in a dungeon.</li><li>Make an alliance.</li></ul></div>
+<div class="rule"><b>The Great Old One</b> · Madness from below<br><b>Boon:</b> Your units have First strike this turn, and one enemy group is Dazed.<br><b>Bane:</b> Your weakest stack becomes Delirious (an enemy takes control for one turn).<ul><li>Have a unit die in battle.</li><li>Control a sea space.</li><li>Attack from a space with only one unit.</li><li>Destroy an enemy castle or wall.</li><li>End the turn with no unit above level 1.</li><li>Win a battle with fewer units.</li></ul></div>
 <h3>Cards (14 unique, 20 copies)</h3>
 <div class="grid" id="g2"></div>
 </section>
@@ -107,11 +105,11 @@ var H=[
 ["Divine Intervention","Any phase","When one of your groups would be destroyed in a battle, instead keep one unit at 1 HP, and the battle ends. Cost: 4 Faith.","Trap card (set in advance)"]
 ];
 var W=[
-["Swear the Pact","Draw phase · Lasting","Choose a Patron. From then on it posts a Demand each turn. Meet it for a Boon or pay its Price.","Opening card"],
+["Swear the Pact","Draw phase · Lasting","Choose a Patron. From then on it posts a Demand each turn. Meet it for its Boon or suffer its Bane.","Opening card"],
 ["Eldritch Blast","Combat phase","Deal 1 hit to one enemy group. If a Demand is open, deal 2 hits.",""],
 ["Hex","Move phase","One enemy group is Hexed until the end of next turn: it rolls with -1, and takes +1 hit from the first attack against it each turn.",""],
 ["Dark Bargain","Any phase","Choice: gain 15g, or draw 2 Event cards. A Demand is added to this turn's Demand (the Patron wants more).","Adds a second Demand"],
-["Pact Boon","Recruit phase","Gain a Boon right now without meeting the Demand. Your Patron still collects the Price at the end of the turn.",""],
+["Pact Boon","Recruit phase","Gain a Boon right now without meeting the Demand. Your Patron still collects the Bane at the end of the turn.",""],
 ["Hellish Rebuke","Any phase","When an enemy hits one of your units, deal 1 hit back to that group. Set it in advance.","Trap card"],
 ["Armor of Shadows","Combat phase","One stack gets +1 HP this turn (level 1 gets +2). If the Patron is the Fiend, it is also Tough.",""],
 ["Misty Step","Move phase","Teleport one group to a space within 3 spaces. It cannot move again this turn. Cost: Archfey Patron, or 5g.",""],
@@ -119,8 +117,8 @@ var W=[
 ["Whispers","Draw phase","Look at another player's hand. If a Demand is open, discard one card from it at random.",""],
 ["Pact of the Blade","Combat phase","One of your units gets +2 to its attack rolls and First strike this turn. If it dies, you take 5g debt (lose up to 5g next Income).",""],
 ["Soul Harvest","Combat phase","Count your enemy units killed this turn. Gain 5g for each and heal one of your units fully.",""],
-["Eldritch Invocation","Any phase","Cast any Pact card from your discard pile once. It is then removed from the game. Cost: pay the Price of your current Demand even if you meet it.",""],
-["Rejected Offer","Any phase","Swap this turn's Demand for another one from your Patron. The Price doubles if you fail the new Demand.",""]
+["Eldritch Invocation","Any phase","Cast any Pact card from your discard pile once. It is then removed from the game. Cost: suffer your Patron's Bane even if you meet it.",""],
+["Rejected Offer","Any phase","Swap this turn's Demand for another one from your Patron. The Bane doubles if you fail the new Demand.",""]
 ];
 function draw(id,a){document.getElementById(id).innerHTML=a.map(function(c){return '<div class="cd"><b></b><i></i><p></p><em></em></div>'}).join('');
 var n=document.getElementById(id).children;a.forEach(function(c,i){n[i].children[0].textContent=c[0];n[i].children[1].textContent=c[1];n[i].children[2].textContent=c[2];n[i].children[3].textContent=c[3]||''})}
