@@ -571,8 +571,6 @@ body.spec #endvotebtn{display:none!important}
 .manabar .arm{display:inline-block;width:110px;height:8px;border-radius:5px;background:rgba(75,79,214,.18);overflow:hidden}
 .manabar .arm i{display:block;height:100%;background:linear-gradient(90deg,#3a3fb8,#aab0ff);border-radius:5px}
 .manabar .arn{font-variant-numeric:tabular-nums}
-.manabar .arbtn{font:inherit;font-size:.72rem;padding:2px 8px;border-radius:6px;border:1px solid #3d35c8;background:rgba(75,79,214,.14);color:inherit;cursor:pointer}
-.manabar.cs .arbtn{background:#3d35c8;color:#fff;box-shadow:0 0 8px #3d35c8}
 #spellbook.arbook{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.35)}
 #spellbook .arbox{width:min(960px,96vw);max-height:78vh;overflow:auto;background:var(--panel,#14173a);border:1px solid #3d35c8;border-radius:12px 12px 0 0;padding:12px}
 #spellbook .arhead{display:flex;gap:12px;align-items:center;margin-bottom:8px}
@@ -827,3 +825,7 @@ body.mob.mobdock.mobmap #fxbanner{position:fixed!important;left:var(--dkl)!impor
 body.mob.mobdock #pickbar:not([hidden]),body.mob.mobdock #fxtiles,body.mob.mobdock #jbar,body.mob.mobdock #bkbar,body.mob.mobdock #fxmenu,body.mob.mobdock #cd-fx,body.mob.mobdock #mobsplit,body.mob.mobdock #chbar{position:fixed!important;left:var(--dkl)!important;top:var(--dkt2,var(--dkt))!important;right:auto!important;bottom:auto!important;transform:none!important;width:var(--dkw)!important;max-width:none!important;height:var(--dkh2,var(--dkh))!important;min-height:0!important;max-height:var(--dkh2,var(--dkh))!important;overflow-y:auto!important;box-sizing:border-box;z-index:95!important;border-radius:0!important;margin:0!important}
 body.mob.mobdock #fxtiles .pkrow,body.mob.mobdock #jbar .pkrow,body.mob.mobdock #bkbar .pkrow,body.mob.mobdock #pickbar .pkrow{flex-wrap:wrap;overflow-x:visible}
 body.mob.moblan.mobhcol.mobmap #handbar:not([hidden]),body.mob.mobmap.mobhandopen #handbar{display:none!important}
+
+/* Request HH: the Spellbook tab beside the hand is filled Arcana indigo */
+.pvtabs .pvtab.arpvtab{background:#3d35c8;border-color:#5a52e0;color:#fff}
+.pvtabs .pvtab.arpvtab:hover,.pvtabs .pvtab.arpvtab.on{background:#5a52e0;border-color:#8a84ff;color:#fff;box-shadow:0 0 8px #3d35c8}

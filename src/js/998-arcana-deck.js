@@ -734,8 +734,7 @@ document.addEventListener("keydown", function (ev) {
         s.mana +
         "/" +
         mx +
-        '</span><button type="button" class="arbtn">Spellbook</button>';
-      b.querySelector("button").addEventListener("click", arBookToggle);
+        '</span>';
       H.appendChild(b);
       var tabs = H.querySelector(".pvtabs");
       if (tabs) {
