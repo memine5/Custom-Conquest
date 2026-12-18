@@ -620,11 +620,11 @@ body.mob #map{touch-action:none}
 body.mob button,body.mob select{min-height:44px}
 body.mob [data-tok]{transform-box:fill-box;transform-origin:center;scale:1.3}
 body.mob #mobmenu,body.mob #mobdrw{display:block;position:fixed;z-index:46;background:#120f08;color:var(--text);border:1px solid var(--gold-dim);padding:6px 12px;font-size:1rem}
-body.mob #mobmenu{left:calc(8px + env(safe-area-inset-left,0px));top:calc(6px + env(safe-area-inset-top,0px))}
-body.mob #mobdrw{right:0;top:50%;transform:translateY(-50%);width:34px;padding:10px 0;border-right:0;border-radius:6px 0 0 6px}
+body.mob #mobmenu{left:calc(8px + env(safe-area-inset-left,0px));top:calc(var(--mobtop,0px) + 6px + env(safe-area-inset-top,0px))}
+body.mob #mobdrw{right:0;top:calc(var(--mobtop,0px) + var(--mobvh,100vh)/2);transform:translateY(-50%);width:34px;padding:10px 0;border-right:0;border-radius:6px 0 0 6px}
 body.mob #mobinfo{display:block;font-size:.74rem;position:fixed;z-index:34;left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 190px);padding:6px 10px;background:rgba(10,8,5,.9);border:1px solid var(--line);line-height:1.25;max-height:3.9em;overflow:hidden}
 body.mob #mobinfo[hidden]{display:none}
-body.mob #mobsheet{display:flex;position:fixed;z-index:70;inset:0;flex-direction:column;justify-content:center;gap:8px;padding:20px 30vw;background:rgba(0,0,0,.82)}
+body.mob #mobsheet{display:flex;position:fixed;z-index:70;left:0;right:0;top:var(--mobtop,0px);height:var(--mobvh,100vh);flex-direction:column;justify-content:center;gap:8px;padding:20px 30vw;background:rgba(0,0,0,.82)}
 body.mob #mobsheet[hidden]{display:none}
 body.mob .mobitem{min-height:54px;font-size:1.1rem;border:1px solid var(--gold-dim);background:#1a140a;color:var(--text)}
 body.mob.moblan .top{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:3px 8px 3px calc(112px + env(safe-area-inset-left,0px))}
@@ -638,15 +638,53 @@ body.mob.moblan .top #sidehud{order:3;flex:none}
 body.mob.moblan .hud{flex-wrap:nowrap;gap:4px}
 body.mob.moblan .hud .chip2{padding:1px 6px;font-size:.82rem}
 body.mob.moblan .actas select{max-width:130px;min-height:36px;font-size:.85rem}
-body.mob.moblan .handbar{position:absolute!important;left:0;right:190px;bottom:0;top:auto!important;z-index:30;width:auto;height:auto!important;min-height:0!important;max-height:104px!important;overflow-y:auto;border-top:1px solid var(--line)}
 body.mob.moblan #mobinfo{bottom:auto;top:56px;max-width:min(46vw,420px)}
 body.mob.moblan .stage{position:relative}
 body.mob.moblan .mapwrap{flex:1;min-width:0}
-body.mob.moblan .side{position:fixed;z-index:45;top:0;right:0;bottom:0;width:min(78vw,430px);transform:translateX(105%);transition:transform .22s ease;box-shadow:-8px 0 24px rgba(0,0,0,.6)}
+body.mob.moblan .side{position:fixed;z-index:45;top:var(--mobtop,0px);right:0;bottom:auto;height:var(--mobvh,100vh);width:min(78vw,430px);transform:translateX(105%);transition:transform .22s ease;box-shadow:-8px 0 24px rgba(0,0,0,.6)}
 body.mob.moblan.mobdr .side{transform:none}
-body.mob.moblan #nextph{position:fixed;z-index:44;right:calc(40px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));min-height:54px;min-width:130px;font-size:1.05rem;box-shadow:0 2px 12px rgba(0,0,0,.6)}
+body.mob.moblan #nextph{position:fixed;z-index:44;right:calc(40px + env(safe-area-inset-right,0px));top:calc(var(--mobbot) - 64px - env(safe-area-inset-bottom,0px));bottom:auto;min-height:54px;min-width:130px;font-size:1.05rem;box-shadow:0 2px 12px rgba(0,0,0,.6)}
 body.mob.moblan.mobdr #mobdrw{right:min(78vw,430px)}
 body.mob.moblan.mobdr #nextph{display:none}
 @media (prefers-reduced-motion:reduce){body.mob.moblan .side{transition:none}}
 body.mob.moblan .actas .dot{display:none}
 body.mob:not(.moblan) #mobmenu,body.mob:not(.moblan) #mobdrw,body.mob:not(.moblan) #mobinfo{display:none}
+
+/* Request GS: Mobile mode stage 2 */
+body.mob{--mobbot:calc(var(--mobtop,0px) + var(--mobvh,100dvh))}
+body.mob .app{position:fixed;left:0;right:0;top:var(--mobtop,0px);height:var(--mobvh,100dvh)}
+#mobcards,#mobrec,#mobundo,#mobhx,#mobrecx,#mobsplit{display:none}
+body.mob.moblan #mobcards,body.mob.moblan #mobrec{display:block;position:fixed;z-index:44;top:calc(var(--mobbot) - 54px - env(safe-area-inset-bottom,0px));height:46px;padding:4px 12px;font-size:.95rem;background:#120f08;color:var(--text);border:1px solid var(--gold-dim)}
+body.mob.moblan #mobcards{left:calc(8px + env(safe-area-inset-left,0px));width:min(44vw,340px)}
+body.mob.moblan #mobrec{left:calc(min(44vw,340px) + 16px + env(safe-area-inset-left,0px));width:130px}
+body.mob.moblan #mobundo:not([hidden]){display:block;position:fixed;z-index:44;right:calc(40px + env(safe-area-inset-right,0px));top:calc(var(--mobbot) - 64px - 54px - 8px - env(safe-area-inset-bottom,0px));min-height:46px;padding:4px 12px;background:#120f08;color:var(--text);border:1px solid var(--gold-dim)}
+body.mob.moblan #handbar{display:none!important}
+body.mob.moblan.mobhandopen #handbar{display:flex!important;position:fixed!important;left:0;right:0;top:calc(var(--mobbot) - var(--mobvh,100dvh)*.66)!important;bottom:auto!important;width:auto;height:calc(var(--mobvh,100dvh)*.66)!important;max-height:none!important;min-height:0!important;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;z-index:60;padding:52px 10px 10px;background:#0b0805;border-top:2px solid var(--gold)}
+body.mob.moblan.mobhandopen #handbar .hcard{flex:0 0 min(250px,58vw);width:auto;max-height:none}
+body.mob.moblan.mobhandopen #handbar .hcard .ht{display:block!important}
+body.mob.moblan.mobhandopen #mobhx,body.mob.moblan.mobrec #mobrecx{display:block;position:fixed;z-index:64;right:12px;min-height:44px;padding:4px 14px;background:#2a1d08;color:var(--text);border:1px solid var(--gold)}
+body.mob.moblan.mobhandopen #mobhx{top:calc(var(--mobbot) - var(--mobvh,100dvh)*.66 + 6px)}
+body.mob.moblan.mobhandopen #mobcards,body.mob.moblan.mobhandopen #mobrec,body.mob.moblan.mobhandopen #nextph,body.mob.moblan.mobhandopen #mobundo,body.mob.mobpick #mobcards,body.mob.mobpick #mobrec{display:none!important}
+body.mob.mobpick #fxbanner{position:fixed!important;left:50%!important;top:calc(var(--mobtop,0px) + 52px)!important;transform:translateX(-50%)!important;z-index:55;font-size:1rem;padding:8px 12px;display:flex;gap:10px;align-items:center}
+body.mob #fxbanner button,body.mob #fxconf button{min-height:48px;min-width:96px;font-size:1rem}
+body.mob.moblan.mobrec #buybox{position:fixed;z-index:62;left:0;right:0;top:calc(var(--mobbot) - var(--mobvh,100dvh)*.7);height:calc(var(--mobvh,100dvh)*.7);margin:0;overflow:auto;background:#0b0805;border:0;border-top:2px solid var(--gold);padding-top:50px}
+body.mob.moblan.mobrec #mobrecx{top:calc(var(--mobbot) - var(--mobvh,100dvh)*.7 + 6px)}
+body.mob.mobrec #buy button,body.mob.mobrec #buybatch button{min-height:56px;font-size:1.05rem}
+body.mob.mobrec #nextph,body.mob.mobrec #mobcards,body.mob.mobrec #mobrec,body.mob.mobrec #mobundo{display:none!important}
+body.mob.moblan #mobsplit:not([hidden]){display:block;position:fixed;z-index:90;left:50%;transform:translateX(-50%);top:calc(var(--mobtop,0px) + 8px);width:min(92vw,520px);max-height:calc(var(--mobvh,100dvh) - 16px);overflow:auto;background:#120f08;border:2px solid var(--gold);padding:10px 12px}
+.mobsh{font-family:Cinzel,serif;color:var(--gold);margin-bottom:6px}
+.mobsrow{display:flex;align-items:center;gap:10px;margin:6px 0}
+.mobsn{flex:1}
+.mobsb{width:58px;min-height:48px;font-size:1.5rem}
+.mobsc{min-width:34px;text-align:center;font-size:1.2rem}
+.mobsact{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.mobsact .mobitem:last-child{grid-column:1/-1;background:var(--gold);color:#1a1205}
+body.mob .mobsmall{margin-left:8px;min-height:32px!important;padding:2px 10px;font-size:.78rem}
+body.mob .ov{top:var(--mobtop,0px);bottom:auto;height:var(--mobvh,100dvh);padding:0;align-items:stretch}
+body.mob .hpnl{width:100%;max-width:none;max-height:none;height:100%;border-radius:0}
+body.mob #rulesov .lp,body.mob #helpov .lp{width:100%}
+body.mob .hphd{position:sticky;top:0;z-index:3;background:#15100a}
+body.mob #hp-x,body.mob #rp-x{min-width:56px;min-height:48px;font-size:1.3rem}
+body.mob.inarena .arena{width:100%;height:100%;max-height:none;border-width:0}
+body.mob.inarena .arena svg{height:100%}
+body.mob .arena button,body.mob #rwbar button{min-height:48px;font-size:1rem}

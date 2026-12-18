@@ -38,6 +38,7 @@ function mobEls() {
   var drw = mk("button", "mobdrw", "\u25c0", "mobbtn");
   drw.setAttribute("aria-label", "Open the side panel");
   var info = mk("div", "mobinfo", "", "");
+  info.appendChild(mk("span", "mobinfot", ""));
   var sheet = mk("div", "mobsheet", "", "");
   sheet.hidden = true;
   var items = [
@@ -69,7 +70,8 @@ function mobEls() {
   drw.addEventListener("click", function () {
     mobDrawer();
   });
-  info.addEventListener("click", function () {
+  info.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("button")) return;
     mobDrawer(true);
   });
   b.appendChild(menu);
@@ -98,11 +100,21 @@ function mobGold(on) {
     MOBHOME = null;
   }
 }
+/* the game height follows the visible area (browser bars sliding in and out) */
+function mobVh() {
+  var vv = window.visualViewport,
+    h = vv ? vv.height : window.innerHeight,
+    t = vv ? vv.offsetTop : 0,
+    r = document.documentElement.style;
+  r.setProperty("--mobvh", Math.round(h) + "px");
+  r.setProperty("--mobtop", Math.round(t) + "px");
+}
 function mobApply() {
   var b = document.body,
     on = mobOn();
   if (on) mobEls();
   b.classList.toggle("mob", on);
+  if (on) mobVh();
   b.classList.toggle("moblan", on && window.innerWidth > window.innerHeight);
   if (!on) {
     b.classList.remove("mobdr");
@@ -123,7 +135,8 @@ function mobInfo() {
     n && i && G && G.ph !== undefined && !/^No space/.test(n.textContent)
       ? n.textContent + (i.textContent ? ": " + i.textContent : "")
       : "";
-  if (el.textContent !== t) el.textContent = t;
+  var sp = document.getElementById("mobinfot") || el;
+  if (sp.textContent !== t) sp.textContent = t;
   el.hidden = !t || !!(UI && UI.screen !== "game");
 }
 (function () {
@@ -137,6 +150,10 @@ function mobInfo() {
     }
   };
   window.addEventListener("resize", mobApply);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", mobVh);
+    window.visualViewport.addEventListener("scroll", mobVh);
+  }
   window.addEventListener("orientationchange", mobApply);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mobApply);
   else mobApply();
@@ -211,4 +228,4 @@ function mobDoubleTap(e) {
 }
 document.addEventListener("pointerup", mobUp);
 document.addEventListener("pointercancel", mobUp);
-window.RealmMobile = { on: mobOn, apply: mobApply, drawer: mobDrawer, info: mobInfo, tp: MOBTP };
+window.RealmMobile = { vh: mobVh, on: mobOn, apply: mobApply, drawer: mobDrawer, info: mobInfo, tp: MOBTP };
