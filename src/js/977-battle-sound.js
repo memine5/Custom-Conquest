@@ -11,8 +11,25 @@ var SNDBTFAM = {
   storm: "storm", maelstrom: "storm",
   warship: "ship",
   airship: "air",
+  "boss-blood": "beast",
+  "boss-momentum": "beast",
+  "boss-beast": "beast",
+  "boss-undead": "beast",
+  "boss-stone": "siege",
+  "boss-forge": "siege",
+  "boss-spark": "dragon",
+  "boss-smoke": "blade",
+  "boss-illusion": "blade",
+  "boss-nature": "blade",
+  "boss-greed": "blade",
+  "boss-fate": "magic",
+  "boss-stars": "magic",
+  "boss-eclipse": "magic",
+  "boss-chord": "magic",
+  "boss-arcana": "magic",
+  "boss-sleet": "magic",
 };
-var SNDBTELITE = { juggernaut: 1, chimera: 1, raider: 1, general: 1, archmage: 1, airship: 1, maelstrom: 1, hydra: 1, citadel: 1, faceless: 1 };
+var SNDBTELITE = { juggernaut: 1, chimera: 1, raider: 1, general: 1, archmage: 1, airship: 1, maelstrom: 1, hydra: 1, citadel: 1, faceless: 1, "boss-blood": 1, "boss-momentum": 1, "boss-beast": 1, "boss-undead": 1, "boss-stone": 1, "boss-forge": 1, "boss-spark": 1, "boss-smoke": 1, "boss-illusion": 1, "boss-nature": 1, "boss-fate": 1, "boss-stars": 1, "boss-eclipse": 1, "boss-chord": 1, "boss-arcana": 1, "boss-sleet": 1 };
 /* the family of a unit id; anything else is a plain thud */
 function sndFamily(id) {
   return SNDBTFAM[id] || "plain";

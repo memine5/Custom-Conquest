@@ -13,8 +13,48 @@ var CLAREAS = {
 };
 var CHANGELOG = [
   {
-    v: 10,
+    v: 11,
     cur: true,
+    title: "Everything since the last merge",
+    areas: [
+      ["misc", ["Descriptions of cards, keywords and rules were checked and made consistent.","The Settings tab has a Gameplay section for this device: animation speed (slow, normal, fast), skipping card pictures on the map, asking before you end a phase that still has something to do, and a player number on every stack for colour-blind players. Mobile mode (Auto, On or Off) is a new personal setting for phones: in landscape the map fills the screen, the side panel is a drawer, Next phase is a big button, a Menu button opens Overview, Codex and Settings, and a strip shows the selected space. On the map you can pinch to zoom, drag one finger to pan and double-tap to zoom in and out. The hand is a strip that opens into a row of cards, card picks hide the hand and show a big Cancel, press and hold a stack to pick units with plus and minus buttons, Select all picks every unit on a space, Recruit opens as a bottom sheet, Undo plan takes back your last Move plan, and Codex, Settings and the rules open full screen. The game also resizes with the phone browser bars. It also works held upright, keeps the screen awake during a game, and has a Text size setting (Small to Extra large) with buttons of at least 44 pixels.","The game runs faster on phones and computers: map borders are drawn clean, panning and zooming slide the map smoothly and sharpen it when you stop, looping map decorations and hand-card glows play for a few seconds after something changes and then rest, and each screen update does less work.","Star choices (Stellar Gift, Star Chart, Twin Stars) show what each star does, other pick-one lists show the card text or unit stats, clicking a space with stars lists their effects (a constellation lists every star in it, with counts and totals), and the lines between stars use the kingdom colour."]],
+      [
+        "map",
+        [
+          "Region biomes have simple names such as Swamp, Caves and Mountains. Frozen lake regions are decorated with small frozen ponds.",
+          "Homelands are decorated from what each deck's cards do. Plague has graves with a reaching hand and a glowing well, Nature has brambles, root arches and sinkholes, Blood has pools, ritual circles and a gate, Greed has market stalls, coin stacks and chests, Momentum has pennants and speed streaks, Nebula has small constellations, Stone has wall pieces, watchtowers and razorwire trenches, Forge has anvils and mine carts, and Illusion has mirrors, masks and ghost trees. Castles and houses follow the same themes. Fate, Salt, Spark and Smoke keep their looks.",
+          "Beast, Chord, Eclipse and Arcana homelands have their own decorations, castles and houses: paw prints, nests and pelts, music notes and lutes, sun-and-moon stones and watchfires, and rune circles, floating books and gate arches.",
+        ],
+      ],
+      [
+        "cards",
+        [
+          "Every Treasure card has a third option, C. Foot Soldiers get +1 move, Fighters swap places with a unit when they reinforce (it retreats), Wizards reroll a missed die once per battle, Warship cargo fights at sea, Monsters steal 1g when they run amok, Siege Engines get +1 HP, Storm Elementals hit enemy Warships, resting Dragons give 5g, Castles add 5 Foot Soldiers each turn, Income sells for 25g, Regions pay 1g per space instead of region bonuses, Cards draw when you discard, and Dungeons give heroes Rampage.",
+          "Trophy cards arrive in your hand and leave it (when another player takes them or you swap) with the draw and discard animation of their deck.",
+        ],
+      ],
+      [
+        "battle",
+        [
+          "Every world boss attacks in the battle arena with its own big animation in the look of its deck's card effects, ending in the same smash as an elite unit. Blood siphons blood from the target, Nature raises a vine, Momentum charges and leaves arrows behind, Fate glitches the target, Plague grabs it with dead hands, Greed turns it into a coin the boss runs over and collects, Nebula drops stars from the sky, Stone splits the ground with a fissure, Forge throws gears, Illusion strikes with a copy of itself, Spark breathes fire, Smoke teleports in for a quick cut, Beast claws three times, Chord sends a crescendo of notes, Eclipse fires a solar beam by day and a stronger shadow beam by night, Arcana draws a rune circle and casts a barrage of motes, and Salt opens eyes and lashes tentacles. The Salt boss is now a mermaid.",
+        ],
+      ],
+      [
+        "rules",
+        ["Two new lobby rules. No alliances switches alliance offers off. Turn timer gives Move, Recruit and the other phases a time limit you pick in the lobby, and when it runs out everyone who has not pressed Next is marked done.",
+          "Comet Seer is now The Astral Magus, the Arcana boss. Its Trophy card, Astral Tome, gives you a free Meteor Shower or Disintegrate bonus card every turn (up to 2).",
+          "World bosses for Nebula, Beast, Chord and Eclipse. The Void Weaver can Blink, places Nebula stars that work for it like they do for a player and form constellations, and leaves a star trail when it chases (Trophy Orrery: a bonus Star Chart card every turn). Packlord Gnarl calls guardians that defend it (Trophy Alpha's Mantle: 2 allied guardians at your capital every turn). The Dread Conductor gains dice each combat round and, as the Worldbound boss, lowers enemy dice each round (Trophy Encore Baton: draw a card when you play a card). The Pale Eclipse heals by Day and hits harder at Night (Trophy Crown of Dusk: First strike at Night, Tough by Day).",
+          "New lobby modifier, Biome effects: every biome has one rule for its whole region, shown in the hover text of its spaces, in the Glossary and in the new Regions tab of the Codex. A short label under each region\u2019s bonus number on the map names the rule. Plains give +1 move, Forest and Dark forest hide units, Desert costs and Flower fields give 1g per group, Mountains and Valley help defenders, Badlands help attackers, Swamp slows, Tundra may freeze, Red woods cancel the first hit, Grassland makes retreats succeed, Salt flats hide nothing, Mushroom grove may turn units neutral, Bog lets ships in, Shrubland ignites a space every turn, Cliffs protect fliers from ground units, Canyon costs all remaining move to enter, Orchard gives 1g per owned space, Caves block card damage, Frozen lake can make a moving unit slip, Meadow units can\u2019t start battles, and Volcano, Jungle, Savanna and Wasteland spawn roaming neutral creatures.",
+          "New lobby modifier, Random events: from turn 2 a random event starts every turn and lasts that turn. There are 45, such as extra move, gold, cards, spawned creatures or fog. A popup with a matching animation shows the event, and the Events tab of the Codex lists them all.",
+          "New win condition, Boss kingdoms: each player starts with the boss of their deck in their homeland. A player whose boss is destroyed is out, and the last player with a living boss wins. Bosses move by themselves, grow stronger as the game goes on and take no damage from cards. Click your boss in the Move phase to pick Roam homeland, Guard, Chase another player or Hold position.",
+          "New Cards rule, Start with the Trophy card of your deck. Every player begins with the Trophy card of their deck, and Boss kingdoms turns it on.",
+        ],
+      ],
+    ],
+  },
+  {
+    v: 10,
+    cur: false,
     title: "Everything since the last merge",
     areas: [
       [

@@ -12,7 +12,7 @@ var TGLY = {
   cliffs: "mtn",
   obsidian: "mtn",
   volcanic: "volc",
-  barrens: "crack",
+  barrens: "lake",
   saltflat: "crack",
   barren: "crack",
   desert: "dune",
@@ -116,12 +116,12 @@ function mapArt(svg, land, lab, defs) {
     rg.children[0].setAttribute("stop-color", "#2b6a80");
     rg.children[1].setAttribute("stop-color", "#0f2d3c");
   }
-  /* coast rings: drawn in the sea only, displaced like the land */
+  /* coast rings: drawn in the sea only */
   var seaClip = el("clipPath", { id: "maSea" }, defs);
   cells.forEach(function (c) {
     if (c.sea) el("path", { d: c.d }, seaClip);
   });
-  var cg = el("g", { filter: "url(#rough)", "pointer-events": "none", class: "macoast" }),
+  var cg = el("g", { "pointer-events": "none", class: "macoast" }),
     ci = el("g", { "clip-path": "url(#maSea)" }, cg);
   var cgw = el("g", { "clip-path": "url(#maRect)" });
   cgw.appendChild(cg);
@@ -298,6 +298,10 @@ var MAHSIG = "",
     spark: "ember",
     sleet: "frost",
     smoke: "haze",
+    beast: "beast",
+    chord: "chord",
+    eclipse: "eclipse",
+    arcana: "arcana",
   },
   MAEX = {
     volc: "#ff7a2a",
@@ -404,6 +408,7 @@ function maTy(c) {
   if (h) return h;
   var f0 = c.g && c.g.firstChild,
     fc = f0 && f0.getAttribute && f0.getAttribute("fill");
+  if (c.t === "barrens") return "lake";
   return maColTy(fc) || TGLY[c.t] || "tuft";
 }
 function maS(sp) {

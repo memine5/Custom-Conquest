@@ -628,3 +628,4 @@ summary::after{color:color-mix(in srgb,var(--me) 60%,#fff1cf)}
 .sbphw input{accent-color:var(--me);width:15px;height:15px;cursor:pointer}
 .citysmoke{animation:citySmoke 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}@keyframes citySmoke{0%,100%{opacity:.35;transform:translateY(0) scaleY(1)}50%{opacity:.75;transform:translateY(-1.5px) scaleY(1.15)}}.citymist{animation:cityMist 5s ease-in-out infinite}@keyframes cityMist{0%,100%{opacity:.4;transform:translateX(-1.5px)}50%{opacity:.8;transform:translateX(1.5px)}}
 .cityboat{animation:cityBob 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}@keyframes cityBob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(.8px) rotate(1.5deg)}}
+.bd2{text-transform:none;letter-spacing:0;font-family:"Crimson Pro",serif;font-size:10px;font-weight:600;fill:#b9ad8c;pointer-events:none}

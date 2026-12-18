@@ -71,32 +71,32 @@ var F = [
 ];
 F[9] = { name: "Guardians", c: "#c9955c" };
 var TER = {
-  plains: { c: "#86a64f", i: 0, l: "Verdant Plains" },
-  forest: { c: "#2f5d3a", i: 0, l: "Deep Forest" },
-  desert: { c: "#d8b76a", i: 0, l: "Sun Dunes" },
-  mountain: { c: "#8c8a84", i: 0, l: "Granite Peaks" },
-  marsh: { c: "#4f7a6e", i: 0, l: "Murkfen" },
-  tundra: { c: "#bcd3d9", i: 0, l: "Frozen Tundra" },
-  volcanic: { c: "#7b3a2d", i: 0, l: "Ashlands" },
-  jungle: { c: "#1f9a55", i: 0, l: "Emerald Jungle" },
-  badlands: { c: "#b8603a", i: 0, l: "Red Badlands" },
-  moor: { c: "#7d6a9c", i: 0, l: "Violet Moor" },
-  crimson: { c: "#a8384c", i: 0, l: "Crimson Wood" },
-  steppe: { c: "#d4b23c", i: 0, l: "Golden Steppe" },
-  saltflat: { c: "#e6dfcf", i: 0, l: "Salt Flats" },
-  obsidian: { c: "#3d3d4a", i: 0, l: "Obsidian Waste" },
-  spore: { c: "#b45f9d", i: 0, l: "Sporewood" },
-  mire: { c: "#5d6b2c", i: 0, l: "Sunken Mire" },
-  savanna: { c: "#e0933b", i: 0, l: "Amber Savanna" },
-  heath: { c: "#d98a9a", i: 0, l: "Rose Heath" },
-  cliffs: { c: "#aebfa8", i: 0, l: "Chalk Cliffs" },
-  canyon: { c: "#96703a", i: 0, l: "Ochre Canyon" },
-  orchard: { c: "#b6d54a", i: 0, l: "Lime Groves" },
-  glow: { c: "#3fb5a5", i: 0, l: "Glowmoss Caves" },
-  twilight: { c: "#4a4f8f", i: 0, l: "Twilight Vale" },
-  ironwood: { c: "#6b4a32", i: 0, l: "Ironwood" },
-  barrens: { c: "#8f8fa8", i: 0, l: "Starfall Barrens" },
-  dell: { c: "#6c8ed6", i: 0, l: "Bluebell Dells" },
+  plains: { c: "#86a64f", i: 0, l: "Plains" },
+  forest: { c: "#2f5d3a", i: 0, l: "Forest" },
+  desert: { c: "#d8b76a", i: 0, l: "Desert" },
+  mountain: { c: "#8c8a84", i: 0, l: "Mountains" },
+  marsh: { c: "#4f7a6e", i: 0, l: "Swamp" },
+  tundra: { c: "#bcd3d9", i: 0, l: "Tundra" },
+  volcanic: { c: "#7b3a2d", i: 0, l: "Volcano" },
+  jungle: { c: "#1f9a55", i: 0, l: "Jungle" },
+  badlands: { c: "#b8603a", i: 0, l: "Badlands" },
+  moor: { c: "#7d6a9c", i: 0, l: "Flower fields" },
+  crimson: { c: "#a8384c", i: 0, l: "Red woods" },
+  steppe: { c: "#d4b23c", i: 0, l: "Grassland" },
+  saltflat: { c: "#e6dfcf", i: 0, l: "Salt flats" },
+  obsidian: { c: "#3d3d4a", i: 0, l: "Wasteland" },
+  spore: { c: "#b45f9d", i: 0, l: "Mushroom grove" },
+  mire: { c: "#5d6b2c", i: 0, l: "Bog" },
+  savanna: { c: "#e0933b", i: 0, l: "Savanna" },
+  heath: { c: "#d98a9a", i: 0, l: "Shrubland" },
+  cliffs: { c: "#aebfa8", i: 0, l: "Cliffs" },
+  canyon: { c: "#96703a", i: 0, l: "Canyon" },
+  orchard: { c: "#b6d54a", i: 0, l: "Orchard" },
+  glow: { c: "#3fb5a5", i: 0, l: "Caves" },
+  twilight: { c: "#4a4f8f", i: 0, l: "Valley" },
+  ironwood: { c: "#6b4a32", i: 0, l: "Dark forest" },
+  barrens: { c: "#8f8fa8", i: 0, l: "Frozen lake" },
+  dell: { c: "#6c8ed6", i: 0, l: "Meadow" },
   home1: { c: "#3472b3", i: 0, l: F[1].name + " Heartland" },
   home2: { c: "#b33f34", i: 0, l: F[2].name + " Heartland" },
   home3: { c: "#4e9d55", i: 0, l: F[3].name + " Heartland" },
@@ -1422,20 +1422,9 @@ function draw() {
   var rg = el("radialGradient", { id: "sea", cx: "50%", cy: "50%", r: "75%" }, defs);
   el("stop", { offset: "0", "stop-color": "#12384a" }, rg);
   el("stop", { offset: "1", "stop-color": "#061018" }, rg);
-  var fl = el("filter", { id: "rough", x: "-3%", y: "-3%", width: "106%", height: "106%" }, defs);
-  el(
-    "feTurbulence",
-    { type: "fractalNoise", baseFrequency: ".024", numOctaves: "2", seed: String(S % 97), result: "n" },
-    fl,
-  );
-  el(
-    "feDisplacementMap",
-    { in: "SourceGraphic", in2: "n", scale: "15", xChannelSelector: "R", yChannelSelector: "G" },
-    fl,
-  );
   el("rect", { width: W, height: H, fill: "url(#sea)" }, svg);
-  var land = el("g", { filter: "url(#rough)" }, svg),
-    over = el("g", { filter: "url(#rough)", "pointer-events": "none", id: "over" }, svg),
+  var land = el("g", {}, svg),
+    over = el("g", { "pointer-events": "none", id: "over" }, svg),
     lab = el("g", { "pointer-events": "none" }, svg);
   tokG = el("g", { "pointer-events": "none" }, svg);
   cells.forEach(function (c, n) {
@@ -1492,6 +1481,7 @@ function draw() {
     var p = cells[g.badge].p;
     g.tx = el("text", { class: "lbl bd", x: p[0], y: p[1] + (cells[g.badge].cap ? 25 : -6) }, lab);
     g.tx.textContent = "+" + g.bonus;
+    g.tx2 = el("text", { class: "lbl bd2", x: p[0], y: p[1] + (cells[g.badge].cap ? 36 : 5) }, lab);
   });
   cells.forEach(function (c, n) {
     if (c.cap) {
@@ -1724,11 +1714,17 @@ function render() {
   });
   regs.forEach(function (g) {
     if (g.tx) g.tx.style.display = FO && !FR[g.badge] ? "none" : "";
+    if (g.tx2) {
+      var bs = typeof bfxShort === "function" ? bfxShort(g.badge) : "";
+      g.tx2.textContent = bs;
+      g.tx2.style.display = bs && !(FO && !FR[g.badge]) ? "" : "none";
+    }
   });
   regs.forEach(function (g, r) {
     if (g.tx) {
       var h = holder(r);
       g.tx.style.fill = h ? F[h].c : "#b9ad8c";
+      if (g.tx2) g.tx2.style.fill = g.tx.style.fill;
     }
   });
   calcReach();
@@ -1833,7 +1829,8 @@ function render() {
           })
           .join(", ") +
         (cn[0] ? (cn[1] + cn[2] + cn[3] + cn[4] ? ", " : "") + "unclaimed " + cn[0] : "") +
-        ".";
+        "." +
+        (typeof bfxInfo === "function" ? bfxInfo(sel) : "");
     } else rt = s.dungeon ? " " + dungeonText(sel) : typeof bossLairText === "function" ? bossLairText(sel) : "";
     document.getElementById("zinfo").textContent =
       "Owner: " +
@@ -2413,7 +2410,7 @@ function reachCore(idm) {
       if (rb && !seaN && !fly && c !== from && cells[c].sea && cells[w].sea) return;
       if (!fly) {
         if (seaN > 0) {
-          if (!cells[w].sea) return;
+          if (!cells[w].sea && !bfxBog(w)) return;
         } else if (cells[w].sea && !boardable(w, sl.length) && !(rb && !cells[c].sea) && !walkSea(w, acting)) return;
       }
       dist[w] = nd;
@@ -3483,40 +3480,6 @@ function promoteCheck(u, k) {
     })
   )
     return "Must be at one of your castles.";
-  return "";
-}
-function doPromote(id, k) {
-  var u = G.units.filter(function (x) {
-    return x.id === id;
-  })[0];
-  if (!u || u.owner !== k) return "Not your unit.";
-  var err = promoteCheck(u, k);
-  if (err) return err;
-  var el = eliteFor(u);
-  G.gold[k] -= RULES.promoGold;
-  G.art[k]--;
-  u.def = el.id;
-  u.hp = el.hp;
-  u.left = el.move;
-  log(F[k].name + " promotes a unit to " + el.name + ".");
-  G.annc = { t: allyId(), kind: "elite", a: k, b: 0, el: el.id, at: u.at };
-  if (hasKw(el, "the citadel"))
-    cells[u.at].nb.forEach(function (w) {
-      var z = cells[w];
-      if (z.sea || z.dungeon) return;
-      if (
-        G.units.some(function (x) {
-          return x.at === w && x.owner !== k && !x.dead;
-        })
-      )
-        return;
-      if (
-        !G.units.some(function (x) {
-          return x.at === w && x.owner === k && x.def === "fort";
-        })
-      )
-        addUnit("fort", k, w);
-    });
   return "";
 }
 function promote(id) {

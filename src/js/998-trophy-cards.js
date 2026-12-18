@@ -160,23 +160,6 @@ CHCRUN.trophy = function (k, o) {
     } catch (e) {}
     return v;
   };
-  /* Seer's Staff: fill the Event hand at the start of every Draw phase */
-  var dp = drawPhase;
-  drawPhase = function () {
-    var r = dp.apply(this, arguments);
-    try {
-      if (G && G.bs)
-        seatKs().forEach(function (k) {
-          if (isOff(k) || !trophyHas(k, "stars")) return;
-          var C = ensureCards(),
-            d = deckById(C.deck[k]);
-          if (!d || d.kind === "none") return;
-          var n = hmax(k) - (C.hand[k] || []).length;
-          if (n > 0) drawFor(k, n);
-        });
-    } catch (e) {}
-    return r;
-  };
   /* Briar Roots: a region counts as entirely yours if you own one of its spaces */
   var hd = holder;
   holder = function (r) {
@@ -414,6 +397,8 @@ function trophyCardEl(dk) {
     el = mk("div", null, "hcard tro");
   el.dataset.key = "tp:" + dk;
   if (d && d.color) el.style.setProperty("--dc", d.color);
+  /* the deck's own draw and discard animations pick this up */
+  el.dataset.deck = dk;
   el.title = t.t + "\n\nWon from " + t.boss + (h ? " by " + F[h].name : "") + ". Another player who beats it takes this card.";
   el.appendChild(mk("b", t.n));
   el.appendChild(mk("span", "Trophy card · " + t.boss, "hph"));
@@ -422,7 +407,15 @@ function trophyCardEl(dk) {
 }
 (function () {
   var rh = renderHandBar;
+  var TPLAST = null;
   renderHandBar = function () {
+    /* a Trophy card that was in the hand and is gone after this render leaves with its deck's discard animation */
+    var sn = null,
+      was = null;
+    try {
+      was = document.querySelector("#handbar .hcard.tro");
+      if (was && typeof dcSnap === "function") sn = dcSnap(was);
+    } catch (e) {}
     var r = rh.apply(this, arguments);
     try {
       var H = document.getElementById("handbar");
@@ -430,8 +423,18 @@ function trophyCardEl(dk) {
         var dk = trophyOf(acting);
         if (dk) H.appendChild(trophyCardEl(dk));
       }
+      var now = H && H.querySelector(".hcard.tro");
+      if (sn && was && !(now && now.dataset.deck === was.dataset.deck) && TPLAST && TPLAST.k === acting && typeof dcPlay === "function") {
+        sn.fol = null;
+        TPLAST.lost = (TPLAST.lost || 0) + 1;
+        dcPlay(sn);
+      }
+      TPLAST = { k: acting, lost: TPLAST ? TPLAST.lost : 0 };
     } catch (e) {}
     return r;
+  };
+  window.RealmTrophyLost = function () {
+    return TPLAST ? TPLAST.lost : 0;
   };
 })();
 /* ---- Codex tab: each boss card next to its Trophy card ---- */

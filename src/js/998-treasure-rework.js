@@ -1,4 +1,4 @@
-/* ===== Treasure rework: 13 row cards per player; gaining one opens a pick of option A or B (choice bar kind "tpick"),
+/* ===== Treasure rework: 13 row cards per player; gaining one opens a pick of option A, B or C (choice bar kind "tpick"),
    and the card becomes that option. Also the Lightning rod option of Storm Elementals. ===== */
 function tpFirst(k) {
   var T = G && G.tr;
@@ -21,12 +21,13 @@ function tpOpen(k) {
     r = e && trow(e.row);
   if (!r) return;
   if (typeof isBot === "function" && isBot(k)) {
-    tpPick(k, e, Math.random() < 0.5 ? r.a.k : r.b.k);
+    tpPick(k, e, [r.a.k, r.b.k, r.c.k][Math.floor(Math.random() * 3)]);
     return tpOpen(k);
   }
-  chcOpen(k, "tpick", "💰 " + r.n, "Pick one of the two options. The card becomes that option.", [
+  chcOpen(k, "tpick", "💰 " + r.n, "Pick one of the three options. The card becomes that option.", [
     { v: r.a.k, name: "A: " + r.a.n, tag: "Treasure card", text: r.a.t },
     { v: r.b.k, name: "B: " + r.b.n, tag: "Treasure card", text: r.b.t },
+    { v: r.c.k, name: "C: " + r.c.n, tag: "Treasure card", text: r.c.t },
   ]);
 }
 CHCRUN.tpick = function (k, o) {

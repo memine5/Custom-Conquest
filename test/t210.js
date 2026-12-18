@@ -10,8 +10,8 @@ const land=n=>!C[n].sea&&!C[n].dungeon;const cap=C.findIndex(c=>c.cap===1);const
 const give=(id,k)=>P({a:'sbcard',id,as:k||1}),hi=(id,k)=>G().cards.hand[k||1].lastIndexOf(id);
 const play=(id,p,k)=>{k=k||1;give(id,k);return P({a:'playfx',i:hi(id,k),p:p||{},as:k})};
 const unitKeys=R.TDEF.filter(c=>c.un);
-ok(unitKeys.length===16,'16 unit options can be tempered');
-ok(R.TDEF.filter(c=>!c.un).length===10,'the other 10 options cannot');
+ok(unitKeys.length===24,'24 unit options can be tempered');
+ok(R.TDEF.filter(c=>!c.un).length===15,'the other 15 options cannot');
 for(const c of unitKeys){
   const g=G();g.units=g.units.filter(u=>u.def==='castle'||u.owner===9);g.tr=null;
   P({a:'sbtr',k:c.k,as:1});const T=G().tr;const ti=T.hand[1].findIndex(t=>t.k===c.k);

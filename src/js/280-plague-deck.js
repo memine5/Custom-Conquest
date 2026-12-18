@@ -1403,7 +1403,7 @@ function renderTreasure() {
     r.appendChild(mk("div", tText(e)));
     var row = mk("div", null, "row");
     row.style.marginTop = "6px";
-    var sb = mk("button", sellPay(k) ? "Sell for " + sellPay(k) + "g" : "Discard");
+    var sb = mk("button", sellPay(k, e) ? "Sell for " + sellPay(k, e) + "g" : "Discard");
     sb.type = "button";
     var fw = flyWarn(k, e);
     if (fw) sb.title = fw;
@@ -1631,7 +1631,7 @@ function renderPlayers() {
       } else if (out) {
         box.appendChild(mk("div", "Alliance offer sent — waiting for " + F[q].name + " to answer.", "hint allyst"));
         ab("Withdraw offer", { a: "allycancel", to: q });
-      } else {
+      } else if (!G.noally) {
         var pb = ab("Offer an alliance (" + ALLYCOST + "g)", { a: "allyreq", to: q });
         if (pb && !G.sandbox && (G.gold[me] | 0) < ALLYCOST) pb.disabled = true;
       }
@@ -1815,7 +1815,7 @@ function renderHandBar() {
     } catch (e) {}
   });
   (T.hand[k] || []).forEach(function (e, i) {
-    var pay = sellPay(k);
+    var pay = sellPay(k, e);
     var trr = card(
       "tre",
       tName(e),

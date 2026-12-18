@@ -5,6 +5,8 @@
 var HFMIN = 138,
   HFMAX = 480,
   HFSTEP = 12;
+var HFCACHE = {},
+  HFN = 0;
 function hfCap() {
   var mw = document.querySelector(".mapwrap");
   if (!mw) return 0;
@@ -28,14 +30,30 @@ function handFit() {
   root.style.setProperty("--hmax", cap + "px");
   var cs = getComputedStyle(H),
     room = cap - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - 2;
+  var hw = H.clientWidth;
   Array.prototype.forEach.call(H.querySelectorAll(".hcard"), function (d) {
+    /* the same card at the same size was measured before: reuse its width (measuring forces the page to lay out again) */
+    var key = room + "|" + hw + "|" + d.className.replace(/\bhcmin\b/, "") + "|" + d.textContent;
+    var c = HFCACHE[key];
+    if (c) {
+      d.style.width = c.w + "px";
+      d.classList.toggle("hcmin", c.m);
+      return;
+    }
     /* wider first; a card that is still too tall at the widest drops its flavour line and tries again */
     d.classList.remove("hcmin");
-    var w = fitW(d, room);
+    var w = fitW(d, room),
+      m = false;
     if (d.offsetHeight > room) {
       d.classList.add("hcmin");
-      fitW(d, room);
+      w = fitW(d, room);
+      m = true;
     }
+    if (HFN++ > 400) {
+      HFCACHE = {};
+      HFN = 0;
+    }
+    HFCACHE[key] = { w: w, m: m };
   });
 }
 function fitW(d, room) {
@@ -65,6 +83,15 @@ function fitW(d, room) {
   };
   var pend = 0,
     late = 0;
+  /* text measured before the fonts arrived was the wrong size: measure again */
+  try {
+    document.fonts.addEventListener("loadingdone", function () {
+      HFCACHE = {};
+      try {
+        handFit();
+      } catch (e) {}
+    });
+  } catch (e) {}
   window.addEventListener("resize", function () {
     if (pend) return;
     pend = requestAnimationFrame(function () {

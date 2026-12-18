@@ -379,6 +379,7 @@ function startLobby() {
     td: L.set && L.set.td != null ? +L.set.td : 1,
     so: L.set && L.set.so != null ? +L.set.so : 2,
     bf: !(L.set && L.set.bf === false),
+    tro: !!(L.set && L.set.tro),
   };
   if (L.set && L.set.gold != null) {
     var sg0 = Math.max(0, Math.min(999, +L.set.gold || 0));
@@ -461,7 +462,7 @@ var HOWTO = [
   ],
   [
     "A turn",
-    "<p class='hwlead'>All players take their turn at the same time. Every turn runs through six phases.</p><div class='hwphases'><span><b>1</b>Draw</span><span><b>2</b>Move</span><span><b>3</b>Combat</span><span><b>4</b>Conquest</span><span><b>5</b>Recruit</span><span><b>6</b>Income</span></div><ul><li><b>Draw</b>: everyone draws an Event card (and Treasure). Play any Draw cards. You can discard Event cards at any time.</li><li><b>Move</b>: drag a unit token onto a highlighted space. Moving into an enemy space starts a battle there. A <b>Plan</b> step comes first so cards can be played before anything moves, then <b>Go</b>.</li><li><b>Combat</b>: every space holding enemies becomes a battle (see Combat). Like Move, a <b>Plan</b> step comes first, then <b>Strike</b>.</li><li><b>Conquest</b>: any space holding only your units becomes yours. Heroes in cleared dungeons collect their reward.</li><li><b>Recruit</b>: buy new units at your castles, and promote a unit to an elite if you can.</li><li><b>Income</b>: collect gold (see Regions and income).</li></ul><p class='hwtip'>Press <b>Next</b> (online: <b>Ready</b>) when you are done with a phase. The phase ends when every player has pressed it. <b>Auto lock-in</b> presses it for you at the start of every phase. Phases where nobody can act are skipped. Setup comes before turn 1: spend your starting gold on units.</p>",
+    "<p class='hwlead'>All players take their turn at the same time. Every turn runs through six phases.</p><div class='hwphases'><span><b>1</b>Draw</span><span><b>2</b>Move</span><span><b>3</b>Combat</span><span><b>4</b>Conquest</span><span><b>5</b>Recruit</span><span><b>6</b>Income</span></div><ul><li><b>Draw</b>: everyone draws an Event card (and Treasure). Play any Draw cards. You can discard Event cards at any time.</li><li><b>Move</b>: drag a unit token onto a highlighted space. Moving into an enemy space starts a battle there. A <b>Plan</b> step comes first so cards can be played before anything moves, then <b>Go</b>.</li><li><b>Combat</b>: every space holding enemies becomes a battle (see Combat). Like Move, a <b>Plan</b> step comes first, then <b>Strike</b>.</li><li><b>Conquest</b>: any space holding only your units becomes yours. Heroes in cleared dungeons collect their reward.</li><li><b>Recruit</b>: buy new units at your castles, and an elite if you have an artifact and the Elites modifier is on.</li><li><b>Income</b>: collect gold (see Regions and income).</li></ul><p class='hwtip'>Press <b>Next</b> (online: <b>Ready</b>) when you are done with a phase. The phase ends when every player has pressed it. <b>Auto lock-in</b> presses it for you at the start of every phase. Phases where nobody can act are skipped. Setup comes before turn 1: spend your starting gold on units.</p>",
     "🔁",
   ],
   [
@@ -519,6 +520,26 @@ var GTERMS = [
     "A lobby modifier that replaces dungeons. Each kingdom has a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. The kingdom that beats one gets 50g (scaled by the boss\u2019s strength), 1 artifact and its Trophy card. It returns 5 turns later.",
   ],
   [
+    "Boss kingdoms",
+    "A win condition. Each player starts with the boss of their deck in their homeland and with that deck\u2019s Trophy card. The homeland is the boss\u2019s lair. The boss moves by itself, grows stronger every 5 turns and takes no damage from cards. Pick its behaviour in the Move phase by clicking it: Roam homeland, Guard, Chase another player or Hold position. A new behaviour starts next turn. A player whose boss is destroyed is out and gets no reward for it. The last player with a living boss wins.",
+  ],
+  [
+    "Turn timer",
+    "A lobby modifier. Each phase has a time limit that you pick in the lobby for Move, Recruit and the other phases. A countdown shows next to the phase bar. When it runs out, every player who has not pressed Next is marked done. Battles are never cut short.",
+  ],
+  [
+    "No alliances",
+    "A lobby modifier. Players cannot offer or accept alliances, so every player plays for themselves.",
+  ],
+  [
+    "Random events",
+    "A lobby modifier. From turn 2 a random event starts every turn and lasts that turn. A popup shows it for a few seconds. An event is not played again until every other event has been played. The Events tab of the Codex lists them all.",
+  ],
+  [
+    "Biome effects",
+    "A lobby modifier. Every biome has one rule that applies to the whole region, and the hover text of a space shows it. Plains: units gain +1 move while inside. Forest: units are hidden from enemies unless an enemy unit is in or next to their space. Desert: each group that ends its turn there costs its owner 1g of income. Mountains: defenders get +1 on their dice rolls. Swamp: units that end their turn there are Slowed next turn. Tundra: units that end their turn there have a 20% chance to be Frozen next turn. Volcano: a neutral Dragon spawns every two turns and roams the region (at most 3). Jungle: a hidden guardian spawns every turn and roams the region (at most 3). Badlands: attackers get +1 on their dice rolls and defenders get -1. Flower fields: each group that ends its turn there gives its owner 1g of income. Red woods: once per turn the first hit on each group is cancelled. Grassland: retreating always succeeds. Salt flats: nothing is hidden. Wasteland: a neutral Monster spawns every turn and roams the region (at most 1). Mushroom grove: units that end their turn there have a 10% chance to become neutral for a turn. Bog: counts as both sea and land, so ships can enter and fight. Savanna: a guardian spawns every turn and roams the region (at most 3). Shrubland: at the start of each turn one random space is ignited for 3 turns. Cliffs: units with Flying can\u2019t be attacked by ground units. Canyon: entering the region from outside costs all remaining move. Orchard: gain 1g of income for each of your spaces there. Caves: units can\u2019t be damaged by card effects. Valley: defenders get +1 on their dice rolls and attackers get -1. Dark forest: units are hidden while inside. Frozen lake: units that move there have a 10% chance to slip onto an adjacent space. Meadow: units are Calm and can\u2019t start a battle.",
+  ],
+  [
     "Worldbound boss",
     "A lobby modifier that works with or without World bosses. One extra boss waits in the middle of the map with double HP and 50% more dice. Beating it gives 100g (scaled by its strength), 1 artifact and the Trophy card of your own deck (a random deck\u2019s if you have none), and the winner chooses a player. Only one player holds that card: another player who beats the Worldbound boss takes it from you and gains the Trophy card of their own deck instead. The Worldbound boss then marches on that player\u2019s closest unit with its full move and never heals. It stops chasing when someone beats it (the winner gets only 100g (scaled by its strength) and 1 artifact and chooses the next player) or when it destroys that player\u2019s capital, then walks back to the middle.",
   ],
@@ -528,7 +549,7 @@ var GTERMS = [
   ],
   [
     "Trophy cards",
-    "Part of World bosses. Beating a lair boss wins its Trophy card, which stays in your hand after your Treasure cards. You hold one Trophy card at a time: if you beat a different boss you choose to keep yours or swap. Another player who beats the same boss takes the card from you.",
+    "A card won by beating a boss, or given at the start by the Boss kingdoms win condition or the Start with the Trophy card of your deck rule. It stays in your hand after your Treasure cards. You hold one Trophy card at a time: if you beat a different boss, you pick to keep yours or swap. Another player who beats the same boss takes the card from you.",
   ],
   [
     "Boss keywords",
@@ -790,10 +811,11 @@ function codexDraw(B) {
     var r = mk("div", null, "cxcard");
     var h = mk("div", null, "hpth");
     h.appendChild(mk("b", c.n));
-    h.appendChild(mk("span", "1 card, pick A or B", "hpkind"));
+    h.appendChild(mk("span", "1 card, pick A, B or C", "hpkind"));
     r.appendChild(h);
     r.appendChild(mk("p", "A (" + c.a.n + "): " + c.a.t));
     r.appendChild(mk("p", "B (" + c.b.n + "): " + c.b.t));
+    r.appendChild(mk("p", "C (" + c.c.n + "): " + c.c.t));
     body.appendChild(r);
   });
 }
@@ -808,7 +830,7 @@ function helpOpen(which) {
     ov.setAttribute("aria-modal", "true");
     ov.setAttribute("aria-labelledby", "help-h");
     ov.innerHTML =
-      '<div class="hpnl"><div class="hphd"><h2 id="help-h" class="cxtitle">📜 Codex</h2><button type="button" id="hp-x" aria-label="Close">✕</button></div><div class="hptabs" role="tablist" aria-label="Codex sections"><button type="button" role="tab" data-cx="how">📖 How to play</button><button type="button" role="tab" data-cx="gl">📚 Glossary</button><button type="button" role="tab" data-cx="units">⚔️ Units</button><button type="button" role="tab" data-cx="decks">🃏 Decks</button><button type="button" role="tab" data-cx="treasure">💰 Treasure</button><button type="button" role="tab" data-cx="trophy">👑 Bosses</button><button type="button" role="tab" data-cx="log">🆕 Changelog</button><button type="button" role="tab" data-cx="settings">⚙ Settings</button></div><div id="hp-body"></div></div>';
+      '<div class="hpnl"><div class="hphd"><h2 id="help-h" class="cxtitle">📜 Codex</h2><button type="button" id="hp-x" aria-label="Close">✕</button></div><div class="hptabs" role="tablist" aria-label="Codex sections"><button type="button" role="tab" data-cx="how">📖 How to play</button><button type="button" role="tab" data-cx="gl">📚 Glossary</button><button type="button" role="tab" data-cx="units">⚔️ Units</button><button type="button" role="tab" data-cx="decks">🃏 Decks</button><button type="button" role="tab" data-cx="treasure">💰 Treasure</button><button type="button" role="tab" data-cx="trophy">👑 Bosses</button><button type="button" role="tab" data-cx="regions">🌍 Regions</button><button type="button" role="tab" data-cx="events">🎲 Events</button><button type="button" role="tab" data-cx="log">🆕 Changelog</button><button type="button" role="tab" data-cx="settings">⚙ Settings</button></div><div id="hp-body"></div></div>';
     document.body.appendChild(ov);
     document.getElementById("hp-x").addEventListener("click", helpClose);
     Array.prototype.forEach.call(ov.querySelectorAll("[data-cx]"), function (b) {
@@ -861,6 +883,14 @@ function helpShow(which) {
   }
   if (which === "trophy") {
     trophyDraw(B);
+    return;
+  }
+  if (which === "events") {
+    reTab(B);
+    return;
+  }
+  if (which === "regions") {
+    bfxTab(B);
     return;
   }
   if (which === "settings") {
@@ -3789,7 +3819,7 @@ var BDEFS = [
         "Hostile takeover",
         "Pay 2x their cost to convert any enemy units, in any spaces, to allied ones (not elites)",
       ],
-      [1, "Any", "Embezzlement", "Steal 5g from the richest other player"],
+      [1, "Any", "Embezzlement", "Steal 5g from the richest player except you"],
       [1, "Any", "Interest", "Gain 10% of your current gold"],
       [1, "Any", "Market crash", "Reduce all player\u2019s income by 10% for this round"],
     ],

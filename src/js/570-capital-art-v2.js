@@ -1,19 +1,23 @@
 /* ===== capital city art v2 (shared with the evolution preview page) ===== */
 var CITYTH = {
   field: { w: "#d6c7a2", wd: "#8f8064", sh: "cone", hs: "cottage" },
-  dead: { w: "#6f6d78", wd: "#34323c", sh: "crooked", win: "#9dff8a", x: "bones", hs: "crooked", sail: "#2b2a30" },
-  thorn: { w: "#a58456", wd: "#5e4528", sh: "cone", x: "vines", hs: "hut", sail: "#cdb78a" },
-  blood: { w: "#7a2c2c", wd: "#3a1214", sh: "spike", win: "#ff5a3a", x: "spikes", hs: "gothic", sail: "#5a0c10" },
-  gold: { w: "#efdcab", wd: "#a8915a", sh: "dome", rr: "#e8b923", x: "coins", hs: "dome", sail: "#f4e2a6" },
+  dead: { w: "#6f7a6c", wd: "#2e3a2e", sh: "crooked", win: "#9dff8a", x: "graves", hs: "crooked", sail: "#2b2a30" },
+  thorn: { w: "#a58456", wd: "#5e4528", sh: "cone", x: "brambles", hs: "hut", sail: "#cdb78a" },
+  blood: { w: "#7a2c2c", wd: "#3a1214", sh: "spike", win: "#ff5a3a", x: "bloodpool", hs: "gothic", sail: "#5a0c10" },
+  gold: { w: "#efdcab", wd: "#a8915a", sh: "dome", rr: "#e8b923", x: "stall", hs: "dome", sail: "#f4e2a6" },
   wind: { w: "#e1dccf", wd: "#9a9486", sh: "cone", x: "flags", hs: "mill", sail: "#f3f1ea" },
   fate: { w: "#f4f2ec", wd: "#b3aea3", sh: "spike", x: "rune", hs: "obelisk", sail: "#ffffff" },
   star: { w: "#cfc8ec", wd: "#7d76a8", sh: "dome", x: "star", hs: "observ", sail: "#e9e2ff" },
-  rock: { w: "#a39d93", wd: "#625d55", sh: "flat", x: "rocks", hs: "block", sail: "#c9c2b4" },
+  rock: { w: "#a39d93", wd: "#625d55", sh: "flat", x: "wallseg", hs: "block", sail: "#c9c2b4" },
   forge: { w: "#625a53", wd: "#2f2925", sh: "flat", x: "smoke", win: "#ffa13a", hs: "workshop", sail: "#4a4440" },
   ember: { w: "#4a3d36", wd: "#1c1612", sh: "spike", win: "#ff7a1a", x: "embers", hs: "crooked", sail: "#3a2a24" },
   frost: { w: "#cfe8f0", wd: "#6a98ac", sh: "spike", win: "#8ff0d0", x: "ice", hs: "obelisk", sail: "#d6f2ff" },
   haze: { w: "#463d5e", wd: "#201a30", sh: "dome", win: "#ffd27a", x: "lantern", hs: "gothic", sail: "#9c8cc8" },
-  mist: { w: "#54476a", wd: "#2a2236", sh: "crooked", x: "mist", win: "#dccdff", hs: "tent", sail: "#bfb0e6" },
+  mist: { w: "#54476a", wd: "#2a2236", sh: "crooked", x: "mirror", win: "#dccdff", hs: "tent", sail: "#bfb0e6" },
+  beast: { w: "#9a7a52", wd: "#4a3320", sh: "cone", x: "pelt", hs: "hut", sail: "#d9c6a0" },
+  chord: { w: "#e6d2a8", wd: "#9a7a48", sh: "dome", rr: "#c9852a", x: "notes", hs: "dome", sail: "#fff0c8" },
+  eclipse: { w: "#8a8fa8", wd: "#3a3d52", sh: "dome", rr: "#d9a93a", x: "sunmoon", win: "#f2d27a", hs: "observ", sail: "#c8d2ff" },
+  arcana: { w: "#4a4f9a", wd: "#23265a", sh: "spike", win: "#e8ebff", x: "runes", hs: "obelisk", sail: "#aab0ff" },
 };
 function cityHex(c) {
   if (!c) return [128, 128, 128];
@@ -206,38 +210,28 @@ function cityCastle(mk, g, o) {
       tower(x, b - 4, 7.2, 15, 4.4, { flag: true, big: true });
     }
   }
-  if (T.x === "vines") {
+  if (T.x === "brambles") {
+    P("M" + f(x - W / 2 - 1) + " " + f(b) + "q1.5 -4 0 -7M" + f(x - W / 2 - 3) + " " + f(b) + "q-1 -3 .5 -5M" + f(x + W / 2 + 1) + " " + f(b) + "q-1.5 -4 0 -6", "none", "#4a3a22", 0.9);
+    P("M" + f(x - W / 2 - 1.8) + " " + f(b - 4) + "l-1.2 -.8M" + f(x + W / 2 + 0.2) + " " + f(b - 3) + "l1.2 -.8", "none", "#6a3b2a", 0.7);
     P("M" + f(x - W / 2) + " " + f(b - 1) + "q3 -4 6 -1t6 -2t6 1", "none", "#3f7f3a", 0.9);
-    P("M" + f(x + W / 2 - 2) + " " + f(b) + "q-1 -5 1 -9", "none", "#3f7f3a", 0.8);
   }
-  if (T.x === "bones") {
-    P(
-      "M" + f(x - W / 2 - 3) + " " + f(b + 1.2) + "l2.4 -1.2M" + f(x - W / 2 - 3) + " " + f(b) + "l2.4 1.2",
-      "none",
-      "#ece5d2",
-      0.9,
-    );
-    P("M" + f(x + W / 2 + 1.4) + " " + f(b - 0.6) + "a1.3 1.2 0 1 1 2.6 0v.8h-2.6z", "#ece5d2", "#3a2f22", 0.3);
+  if (T.x === "graves") {
+    P("M" + f(x - W / 2 - 4.4) + " " + f(b + 1) + "v-4a1.4 1.4 0 0 1 2.8 0v4z", "#8c8a96", "#34323c", 0.3);
+    P("M" + f(x + W / 2 + 2) + " " + f(b + 0.6) + "v-2.4M" + f(x + W / 2 + 2) + " " + f(b - 1.8) + "l-.7 -1.1M" + f(x + W / 2 + 2) + " " + f(b - 1.8) + "v-1.3M" + f(x + W / 2 + 2) + " " + f(b - 1.8) + "l.7 -1.1", "none", "#d7e6c4", 0.6);
+    P("M" + f(x - W / 2 - 6) + " " + f(b - 1) + "q3 -2.4 6 0t6 0", "none", "rgba(141,255,122,.5)", 1.1).setAttribute("class", "citymist");
   }
-  if (T.x === "spikes") {
-    for (var s2 = -2; s2 <= 2; s2++)
-      P("M" + f(x + s2 * 4 - 0.8) + " " + f(b + 0.6) + "l.8 -3.4l.8 3.4z", "#e9e2cf", "#3a2f22", 0.25);
+  if (T.x === "bloodpool") {
+    P("M" + f(x + W / 2 + 1.5) + " " + f(b) + "a3.4 1.2 0 1 0 6.8 0a3.4 1.2 0 1 0 -6.8 0z", "#7d0c12", "none", 0).setAttribute("opacity", ".9");
+    for (var s2 = -1; s2 <= 1; s2++)
+      P("M" + f(x - W / 2 - 3 + s2 * 2.2 - 0.8) + " " + f(b + 0.6) + "l.8 -3.4l.8 3.4z", "#e9e2cf", "#3a2f22", 0.25);
   }
-  if (T.x === "coins") {
-    P(
-      "M" +
-        f(x + W / 2 + 1) +
-        " " +
-        f(b) +
-        "a1.6 1 0 1 1 3.2 0a1.6 1 0 1 1 -3.2 0M" +
-        f(x + W / 2 + 2) +
-        " " +
-        f(b - 1.4) +
-        "a1.6 1 0 1 1 3.2 0a1.6 1 0 1 1 -3.2 0",
-      "#f2c43d",
-      "#8a6a12",
-      0.3,
-    );
+  if (T.x === "stall") {
+    var sx = x + W / 2 + 2;
+    P("M" + f(sx) + " " + f(b) + "v-4.6M" + f(sx + 5) + " " + f(b) + "v-4.6", "none", "#7a5a2a", 0.6);
+    for (var c2 = 0; c2 < 4; c2++)
+      P("M" + f(sx + c2 * 1.25) + " " + f(b - 4.6) + "h1.25l.3 1.6h-1.25z", c2 % 2 ? "#f4e2a6" : "#d6342a", "#5a3a12", 0.2);
+    P("M" + f(sx + 0.8) + " " + f(b) + "v-1.2h3.4v1.2z", "#a8915a", "#5a3a12", 0.2);
+    P("M" + f(sx - 5.4) + " " + f(b) + "a1.6 .8 0 1 1 3.2 0a1.6 .8 0 1 1 -3.2 0M" + f(sx - 5.4) + " " + f(b - 1.2) + "a1.6 .8 0 1 1 3.2 0a1.6 .8 0 1 1 -3.2 0", "#f2c43d", "#8a6a12", 0.3);
   }
   if (T.x === "rune") {
     P(
@@ -267,16 +261,47 @@ function cityCastle(mk, g, o) {
     P("M" + f(x + W / 2 - 0.6) + " " + f(b - 5.6) + "h1.8v2.2h-1.8z", "#ffd27a", "#8a6a22", 0.25);
     P("M" + f(x - W / 2 - 8) + " " + f(b - 1) + "q4 -2.4 8 0t8 0", "none", "rgba(190,170,240,.5)", 1.1).setAttribute("class", "citymist");
   }
-  if (T.x === "rocks") {
-    P("M" + f(x - W / 2 - 4) + " " + f(b + 1) + "a2.4 1.8 0 0 1 4.8 0Z", "#8a857c", "#4a463f", 0.3);
+  if (T.x === "wallseg") {
+    P("M" + f(x - W / 2 - 7) + " " + f(b + 0.8) + "v-3h5v3z", "#a39d93", "#4a463f", 0.3);
+    for (var m2 = 0; m2 < 3; m2++) P("M" + f(x - W / 2 - 7 + m2 * 2.1) + " " + f(b - 2.2) + "h1.2v-1h-1.2z", "#a39d93", "#4a463f", 0.25);
+    P("M" + f(x + W / 2 + 2) + " " + f(b + 0.6) + "l1.4 -1.6l1.4 1.6l1.4 -1.6l1.4 1.6", "none", "#2b2b30", 0.5);
   }
-  if (T.x === "mist") {
-    P(
-      "M" + f(x - W / 2 - 2) + " " + f(b - 1) + "q4 -2.4 8 0t8 0t8 0t8 0",
-      "none",
-      "rgba(230,220,255,.6)",
-      1.2,
-    ).setAttribute("class", "citymist");
+  if (T.x === "mirror") {
+    P("M" + f(x - W / 2 - 5) + " " + f(b + 0.8) + "l1.4 -1.2l1.4 1.2", "none", "#6a5a8a", 0.5);
+    P("M" + f(x - W / 2 - 3.6) + " " + f(b - 1.2) + "a1.6 2.8 0 1 0 .01 0z", "rgba(220,205,255,.45)", "#dccdff", 0.6);
+    P("M" + f(x - W / 2 - 3.6 + 0.6) + " " + f(b - 4) + "l-1 1.4", "none", "#ffffff", 0.4);
+    P("M" + f(x + W / 2 + 1) + " " + f(b - 1) + "q4 -2.4 8 0t8 0", "none", "rgba(230,220,255,.6)", 1.2).setAttribute("class", "citymist");
+  }
+  if (o.th === "forge") {
+    var ax = x - W / 2 - 4;
+    P("M" + f(ax - 2) + " " + f(b + 0.6) + "h4l-.7 -1.6h-2.6z", "#3b3835", "#161412", 0.25);
+    P("M" + f(ax - 3.4) + " " + f(b - 1.2) + "l2 .4h3.4v-1.4h-5.4z", "#4a4642", "#161412", 0.25);
+    P("M" + f(ax - 1) + " " + f(b - 2.8) + "h2v1.4h-2z", "#ff8a2a", "#a8330a", 0.2);
+  }
+  if (o.th === "star") {
+    var cx0 = x - W / 2 - 6;
+    P("M" + f(cx0) + " " + f(b - 3) + "L" + f(cx0 + 3) + " " + f(b - 5.4) + "L" + f(cx0 + 6) + " " + f(b - 3.2), "none", "#e9e2ff", 0.3).setAttribute("stroke-dasharray", "1 1");
+    P("M" + f(cx0) + " " + f(b - 3) + "h.01M" + f(cx0 + 3) + " " + f(b - 5.4) + "h.01M" + f(cx0 + 6) + " " + f(b - 3.2) + "h.01", "none", "#fff3b8", 1.4);
+  }
+  if (T.x === "pelt") {
+    var px2 = x + W / 2 + 2.6;
+    P("M" + f(px2) + " " + f(b + 0.6) + "v-6M" + f(px2 - 2.4) + " " + f(b - 5.4) + "h4.8", "none", "#5a3f22", 0.6);
+    P("M" + f(px2 - 2.2) + " " + f(b - 5.2) + "h4.4l-.5 3.4l-1 -.6l-1 .8l-.9 -1z", "#b8742f", "#5a3a14", 0.25);
+    P("M" + f(x - W / 2 - 5) + " " + f(b + 0.5) + "a2 1.2 0 0 1 4 0z", "#8a5a2b", "#3a2410", 0.3);
+  }
+  if (T.x === "notes") {
+    P("M" + f(x - W / 2 - 3) + " " + f(b - 3) + "a.9 .7 0 1 0 .01 0zM" + f(x - W / 2 - 2.1) + " " + f(b - 3) + "v-4.4q1.8 .4 1.4 2", "#2b2118", "#2b2118", 0.5);
+    P("M" + f(x + W / 2 + 3) + " " + f(b - 5) + "a.8 .6 0 1 0 .01 0zM" + f(x + W / 2 + 3.8) + " " + f(b - 5) + "v-3.6q1.5 .3 1.2 1.7", "#2b2118", "#2b2118", 0.5);
+  }
+  if (T.x === "sunmoon") {
+    var dx = x + W / 2 + 4;
+    P("M" + f(dx) + " " + f(b - 7) + "a2.2 2.2 0 0 0 0 4.4z", "#f2c43d", "none", 0);
+    P("M" + f(dx) + " " + f(b - 7) + "a2.2 2.2 0 0 1 0 4.4z", "#aab8ff", "none", 0);
+    P("M" + f(dx) + " " + f(b - 2.6) + "v2.8", "none", "#3a3d52", 0.7);
+  }
+  if (T.x === "runes") {
+    P("M" + f(x - W / 2 - 8) + " " + f(b + 0.4) + "a8 1.8 0 1 0 .01 0z", "rgba(142,149,245,.2)", "#8e95f5", 0.5);
+    P("M" + f(x + W / 2 + 4) + " " + f(b - 6) + "l.01.01M" + f(x - W / 2 - 4) + " " + f(b - 8) + "l.01.01", "none", "#e8ebff", 1.1);
   }
   return { top: topY, half: W / 2 + 2 };
 }
@@ -1838,7 +1863,6 @@ function cityDraw() {
           return cells[w].p;
         }),
       towers: q.lv >= 6 ? cityTowers([q.n].concat(spreadN)) : null,
-      wallFilter: "url(#rough)",
     });
     if (ce && ce.cr) {
       ce.cr.setAttribute("y", Math.max(16, c.p[1] - 60, res.top - 2).toFixed(1));
@@ -1930,9 +1954,9 @@ function maPts(c, ty, s, r) {
           ? 14
           : ty === "forge"
             ? 14
-            : ty === "fate" || ty === "mist" || ty === "haze" || ty === "frost"
+            : ty === "fate" || ty === "mist" || ty === "haze" || ty === "frost" || ty === "lake"
               ? 11
-              : ty === "blood" || ty === "gold" || ty === "star" || ty === "rock"
+              : ty === "blood" || ty === "gold" || ty === "star" || ty === "rock" || ty === "beast" || ty === "chord" || ty === "eclipse" || ty === "arcana"
                 ? 11
                 : ty === "wind"
                   ? 10.5
@@ -1992,6 +2016,16 @@ function maGlyph(D, ty, x, y, s, r) {
   }
   function oval(cx, cy, rx, ry) {
     return "M" + f(cx - rx) + " " + f(cy) + "a" + f(rx) + " " + f(ry) + " 0 1 0 " + f(2 * rx) + " 0a" + f(rx) + " " + f(ry) + " 0 1 0 " + f(-2 * rx) + " 0z";
+  }
+  /* Frozen lake: a pale frozen pond with a dark shore line, a shine and thin cracks across the ice */
+  if (ty === "lake") {
+    var lrx = (4.2 + r() * 1.8) * s,
+      lry = lrx * (0.5 + r() * 0.12);
+    xp(oval(x, y, lrx, lry), "#dcf1fa", "#5f8aa3", 0.7 * s, 0.95);
+    xp(oval(x - lrx * 0.25, y - lry * 0.25, lrx * 0.45, lry * 0.3), "#ffffff", null, 0, 0.6);
+    xp("M" + f(x - lrx * 0.6) + " " + f(y + lry * 0.2) + "l" + f(lrx * 0.55) + " " + f(-lry * 0.45) + "l" + f(lrx * 0.35) + " " + f(lry * 0.6) + "l" + f(lrx * 0.5) + " " + f(-lry * 0.3), null, "#7da6bd", 0.4 * s, 0.9);
+    if (r() < 0.6) xp("M" + f(x + lrx * 0.1) + " " + f(y) + "l" + f(lrx * 0.2) + " " + f(lry * 0.7), null, "#7da6bd", 0.4 * s, 0.9);
+    return;
   }
   /* Spark: burnt trees with small flames. Sleet: tentacles and ice blocks carved with a rune. Smoke: eyes in the haze and lanterns */
   if (ty === "ember") {

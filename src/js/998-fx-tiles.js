@@ -17,6 +17,26 @@ function fxTileBtn(pk, op) {
   if (!hit && fxSt.tl === undefined && !fxSt.tlx) fxSt.tl = pk;
   return b;
 }
+/* a short description for an option that came without one: a card id gives the card text, a unit type gives its stats and keywords */
+function fxTileText(v, name) {
+  if (typeof v !== "string" || !v) return "";
+  try {
+    var c = cardById(v);
+    if (c && c.text) return cardBlurb(c.id, c.text);
+    var d = def(v);
+    if (d && d.name) {
+      var k = (d.kw || [])
+        .filter(function (q) {
+          return !/^durable$/i.test(q.n);
+        })
+        .map(function (q) {
+          return q.n;
+        });
+      return "Level " + d.lvl + ", " + d.hp + " HP, move " + d.move + "." + (k.length ? " " + k.join(", ") + "." : "");
+    }
+  } catch (e) {}
+  return "";
+}
 function fxTileClose() {
   var o = document.getElementById("fxtiles");
   if (o) o.remove();
@@ -62,10 +82,11 @@ function fxTileDraw() {
     h.className = "ht";
     h.textContent = x[1];
     d.appendChild(h);
-    if (x[2]) {
+    var tx = x[2] || fxTileText(x[0], x[1]);
+    if (tx) {
       var e = document.createElement("div");
       e.className = "hx";
-      e.textContent = x[2];
+      e.textContent = tx;
       d.appendChild(e);
     }
     var b = document.createElement("button");

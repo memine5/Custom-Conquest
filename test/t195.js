@@ -42,7 +42,7 @@ ok(W.hasSt(inU,'Silenced'),'Withering: enemy unit in the lair is Silenced');ok(!
 // Inferno
 u=mkBoss('spark');G().fx=G().fx||{};G().fx.ign=[];W.newTurn();const lit=L.cells.filter(n=>!C[n].sea).every(n=>G().fx.ign.some(x=>x.at===n&&x.o===9&&G().turn<=x.u));ok(lit,'Inferno: every lair space is ignited');
 // Falling sky
-u=mkBoss('stars');G().units=G().units.filter(x=>x.owner!==2||x.dead);G().units.forEach(x=>{if(x.owner===2)x.dead=true});const t1=mk(2,L.mid);t1.hp=50;let st=0;const hp0=t1.hp;for(let i=0;i<8;i++)W.starfall();ok(t1.hp<hp0||t1.dead,'Falling sky: stars hurt units in the lair ('+hp0+' -> '+t1.hp+')');
+u=mkBoss('arcana');G().units=G().units.filter(x=>x.owner!==2||x.dead);G().units.forEach(x=>{if(x.owner===2)x.dead=true});const t1=mk(2,L.mid);t1.hp=50;let st=0;const hp0=t1.hp;for(let i=0;i<8;i++)W.starfall();ok(t1.hp<hp0||t1.dead,'Falling sky: stars hurt units in the lair ('+hp0+' -> '+t1.hp+')');
 // Stampede
 u=mkBoss('momentum');u.sv=0;const far=L.cells.find(n=>n!==L.mid)||L.mid;u.at=far;const en=mk(1,L.mid);en.hp=500;W.moveOne(L);ok(u.sv>=1||u.at===far,'Stampede: dice added for spaces moved ('+u.sv+')');
 // hover

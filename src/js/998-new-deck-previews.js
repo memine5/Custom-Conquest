@@ -94,7 +94,7 @@
     "arcana-ray-of-sickness": ["bbr", { B: [FOE] }, "B", {}, "Enemy units in a space get -1 to their attack rolls this turn."],
     "arcana-magic-missile": ["bbr", { B: [WIZ], C: [FOE] }, "BC", { q: { s_wz: "B", s_lt: "C" } }, "Your Wizards each roll an attack against a neighbouring enemy space."],
     "arcana-siphon-mana": ["bbr", { B: [WIZ] }, "B", {}, "Gain mana for each space you captured this turn."],
-    "arcana-soul-harvest": ["bbr", { B: [WIZ] }, "B", {}, "Gain mana for the enemy units you killed this turn."],
+    "arcana-soul-harvest": ["bbr", { B: [WIZ] }, "B", {}, "Gain mana for the enemy units you destroyed this turn."],
     "arcana-shield": ["bbr", { B: [FOOT] }, "B", {}, "A Shield blocks damaging effects over a space and its neighbours."],
     "arcana-conjure-army": ["bbr", { B: [HORSE] }, "B", {}, "Your next unit is free and can appear on any space you control."],
     "arcana-alchemy": ["bbr", { B: [WIZ] }, "B", {}, "Gain 5g."],

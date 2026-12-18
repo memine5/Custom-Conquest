@@ -33,9 +33,11 @@ document.addEventListener(
   { passive: false },
 );
 document.addEventListener("pointerdown", function (e) {
-  if (!G || !UI || UI.screen !== "game" || e.pointerType !== "mouse" || (e.button !== 0 && e.button !== 1)) return;
+  var tch = e.pointerType === "touch" && document.body.classList.contains("mob");
+  if (!G || !UI || UI.screen !== "game" || (e.pointerType !== "mouse" && !tch) || (e.button !== 0 && e.button !== 1)) return;
   var m = e.target && e.target.closest ? e.target.closest("#map") : null;
   if (!m) return;
+  if (tch && e.target.closest("[data-tok]")) return;
   if (CAM.vb[2] >= W - 1) return;
   PAN = { x: e.clientX, y: e.clientY, v: CAM.vb.slice(), on: false, m: m };
   if (e.button === 1) e.preventDefault();

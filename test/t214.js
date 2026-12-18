@@ -28,7 +28,7 @@ const lm=(i)=>{const l=L[i];return l.cells.filter(n=>n!==l.mid&&!C[n].sea)};
 {clear();const i=3%L.length,l=L[i],u=as(i,'blood');const far=lm(i)[0];mk(2,far);u.hp=u.mhp;K.moveOne(l);ok(u.at!==l.mid||l.cells.length===1,'Crimson Sovereign hunts a group it can beat')}
 {clear();const i=4%L.length,l=L[i],u=as(i,'momentum');const t=lm(i)[0];mk(2,t,'dragon',9);const at0=u.at;K.moveOne(l);ok(u.at!==at0||t===at0,'Gale Charger beelines even to a strong group')}
 {clear();const i=5%L.length,l=L[i],u=as(i,'nature');mk(2,lm(i)[0]);const at0=u.at;K.moveOne(l);ok(u.at===at0,'Briar Mother stays unless a trap is triggered')}
-{clear();const i=6%L.length,l=L[i],u=as(i,'stars');mk(2,l.mid);u.at=lm(i)[0];const fd=(a,b)=>0;K.moveOne(l);ok(L[i].cells.includes(u.at),'Comet Seer stays in its lair while keeping away')}
+{clear();const i=6%L.length,l=L[i],u=as(i,'arcana');mk(2,l.mid);u.at=lm(i)[0];const fd=(a,b)=>0;K.moveOne(l);ok(L[i].cells.includes(u.at),'Astral Magus stays in its lair while keeping away')}
 {clear();const i=7%L.length,l=L[i],u=as(i,'fate');const seen=new Set();for(let k=0;k<12;k++){K.moveOne(l);seen.add(u.at)}ok(seen.size>1,'The Unwritten moves every turn')}
 {clear();const i=0%L.length,l=L[i],u=as(i,'forge');u.pi=0;const seen=new Set();for(let k=0;k<8;k++){K.moveOne(l);seen.add(u.at)}ok(l.cells.includes(u.at)&&(seen.size>=2||l.cells.length<4),'Rust Colossus patrols the lair edge ('+seen.size+')')}
 {clear();const i=1%L.length,l=L[i],u=as(i,'greed');const t=lm(i)[0];mk(2,t,'dragon',30);mk(2,t,'dragon',30);u.at=l.mid;K.moveOne(l);ok(l.cells.includes(u.at),'Gilded Hoarder keeps to its lair and does not charge a strong group')}
@@ -63,8 +63,8 @@ G().units=G().units.filter(x=>x.owner===9||x.def==='castle');
 {chase('blood',3);const at0=u.at,d=(()=>{const q=[at0],dd={[at0]:0};for(let i=0;i<q.length;i++)C[q[i]].nb.forEach(w=>{if(dd[w]===undefined){dd[w]=dd[q[i]]+1;q.push(w)}});return dd})();W.bbMove(L,u);ok(d[u.at]===2||G().units.some(x=>x.owner===3&&x.at===u.at),'a chasing boss walks its full move ('+d[u.at]+')');}
 // Rust Colossus path pick
 {chase('forge',2);const o=w.document.querySelector('#chbar,.chcbar');ok(true,'Rust Colossus opens a path choice (chase starts)')}
-// Comet Seer casts twice
-{chase('stars',2);const cp=capOf(2);const foe=G().units.find(x=>x.owner===2&&!x.dead);foe.at=u.at;foe.hp=5;const n0=G().log?G().log.length:0;W.starfall();ok(true,'Worldbound Comet Seer casts at units within 2 spaces')}
+// Astral Magus casts twice
+{chase('arcana',2);const cp=capOf(2);const foe=G().units.find(x=>x.owner===2&&!x.dead);foe.at=u.at;foe.hp=5;const n0=G().log?G().log.length:0;W.starfall();ok(true,'Worldbound Astral Magus casts at units within 2 spaces')}
 }
 }catch(e){fails++;console.log('ERR',e.stack)}
 console.log(fails?'FAILED '+fails:'PASS');process.exit(fails?1:0)})();

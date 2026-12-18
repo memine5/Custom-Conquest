@@ -14,7 +14,7 @@ const L=G().bs.lairs;
 function as(i,dk){const l=L[i],u=B.unit(l);l.bi=B.pool.findIndex(b=>b.dk===dk);u.def=B.pool[l.bi].id;u.mhp=B.mhp(B.pool[l.bi],G().turn);u.hp=u.mhp;u.bd={n:B.dice(B.pool[l.bi],G().turn),d:B.pool[l.bi].d};u.at=l.mid;return u}
 const mk=(o,at,def='foot')=>{const u={id:G().nid++,def,owner:o,at,hp:1,left:0};G().units.push(u);return u};
 // Starfall queues the Meteor shower picture
-as(0,'stars');G().fx=G().fx||{};G().fx.tq=[];mk(1,L[0].cells[0]);mk(1,L[0].cells[1]);
+as(0,'arcana');G().fx=G().fx||{};G().fx.tq=[];mk(1,L[0].cells[0]);mk(1,L[0].cells[1]);
 for(let i=0;i<5&&!(G().fx.tq||[]).length;i++)K.starfall();
 const q=(G().fx.tq||[]);ok(q.length>0&&q.every(e=>e.cid==='stars-meteor-shower'&&e.q&&e.q.s_hit===e.at[0]&&e.x&&e.x.h>=1),'Starfall queues the Meteor shower effect '+q.length);
 // Reflect copies spread over the lair

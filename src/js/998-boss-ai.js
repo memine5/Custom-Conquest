@@ -10,7 +10,11 @@ var BAIDESC = {
   smoke: ["Stays within 3 moves of the edge of its lair and attacks the weakest group inside.", "Covers every space it moves through, and the spaces next to them, with smoke. Attacks the weakest group of its target."],
   spark: ["Only attacks units on an ignited space. With none, it flies over the nearest group to ignite its space and attacks on the next move.", "Flies over the nearest group to ignite its space, then attacks it on the next move."],
   nature: ["Does not move unless units trigger one of its traps, then attacks them.", "Plants a trap on a space next to it each turn. Walks around the target\u2019s homeland to trap it before attacking."],
-  stars: ["Stays as far from enemy units as it can.", "Casts twice at the start of Combat on enemy units within 2 spaces: one Meteor shower, and a second Meteor shower or a Shooting star on a durable unit. Keeps enemies at 2 spaces while it creeps towards their capital."],
+  stars: ["Weaves around its lair, walking from star to star and placing a new star each turn.", "Walks towards the capital, placing a star on each space it leaves to form a constellation trail."],
+  beast: ["Hunts the weakest group near its lair with its guardians beside it.", "Chases the closest group of its target and attacks on arrival."],
+  chord: ["Waits on an edge space and strikes the nearest group.", "Dances around the units in its way, sidestepping them while it chases its target."],
+  eclipse: ["Waits in its lair by Day and advances on enemy groups at Night.", "Only moves at Night."],
+  arcana: ["Stays as far from enemy units as it can.", "Casts twice at the start of Combat on enemy units within 2 spaces: one Meteor shower, and a second Meteor shower or a Shooting star on a durable unit. Keeps enemies at 2 spaces while it creeps towards their capital."],
   forge: ["Patrols a loop around the edge of its lair.", "Patrols a path chosen by the player who sent it."],
   fate: ["Moves to a random space of its lair every turn.", "Reads its target\u2019s move plans and moves to the capital while avoiding the spaces they plan to enter."],
   illusion: ["Backs away from enemy units but stays within reinforce range of its copies. It joins fights only through Reflect.", "Two copies stand on different spaces next to it. Each turn it has a 25% chance to hide in a nearby group, leaving a copy behind."],
@@ -53,16 +57,6 @@ function baiFrom(srcs, ok, sea) {
       q.push(w);
     });
   return d;
-}
-function baiNear(c, from) {
-  /* the reachable space of c.dist that is closest to a goal list */
-  var best = null;
-  Object.keys(c.dist).forEach(function (n) {
-    n = +n;
-    if (from[n] === undefined) return;
-    if (best === null || from[n] > from[best] || (from[n] === from[best] && c.dist[n] < c.dist[best])) best = n;
-  });
-  return best;
 }
 /* the reachable space farthest from every given enemy space (within the boss's move) */
 function baiFlee(c, u, foes, keep) {
@@ -257,7 +251,7 @@ var BAI = {
       return { goal: open[0], go: true };
     },
   },
-  stars: {
+  arcana: {
     lair: function (L, u, c) {
       var gs = baiGroups(c.inb);
       if (!gs.length) return { goal: u.at };
