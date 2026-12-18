@@ -58,16 +58,6 @@ function baiFrom(srcs, ok, sea) {
     });
   return d;
 }
-function baiNear(c, from) {
-  /* the reachable space of c.dist that is closest to a goal list */
-  var best = null;
-  Object.keys(c.dist).forEach(function (n) {
-    n = +n;
-    if (from[n] === undefined) return;
-    if (best === null || from[n] > from[best] || (from[n] === from[best] && c.dist[n] < c.dist[best])) best = n;
-  });
-  return best;
-}
 /* the reachable space farthest from every given enemy space (within the boss's move) */
 function baiFlee(c, u, foes, keep) {
   var fd = baiFrom(foes, c.free ? null : c.inb, true),

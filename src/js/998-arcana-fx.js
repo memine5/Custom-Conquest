@@ -5,10 +5,6 @@ var ARP = ["#e8ebff", "#8e95f5", "#3a3fb8"];
 function arT() {
   return FXT ? FXT.t : 1;
 }
-function arIn(g, e, an, kf, o) {
-  an(e, kf, Object.assign({ duration: 1700, easing: "ease-out" }, o || {}));
-  return e;
-}
 /* the usual life of a mark: grow in, hold, fade */
 var ARLIFE = [{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "scale(1)", offset: 0.2 }, { opacity: 1, offset: 0.75 }, { opacity: 0, transform: "scale(1.1)" }];
 function arRings(g, x, y, r, n, an, dl) {

@@ -197,11 +197,6 @@ function spDice(count, sides) {
   for (var i = 0; i < count; i++) if (1 + Math.floor(Math.random() * sides) >= 6) h++;
   return h;
 }
-function spUnitsAt(n, o) {
-  return G.units.filter(function (u) {
-    return u.at === n && !u.dead && !u.cd && u.owner === o;
-  }).length;
-}
 function spRegionOf(n) {
   return cells[n] ? cells[n].reg : -1;
 }

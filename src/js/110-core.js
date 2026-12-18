@@ -1422,20 +1422,9 @@ function draw() {
   var rg = el("radialGradient", { id: "sea", cx: "50%", cy: "50%", r: "75%" }, defs);
   el("stop", { offset: "0", "stop-color": "#12384a" }, rg);
   el("stop", { offset: "1", "stop-color": "#061018" }, rg);
-  var fl = el("filter", { id: "rough", x: "-3%", y: "-3%", width: "106%", height: "106%" }, defs);
-  el(
-    "feTurbulence",
-    { type: "fractalNoise", baseFrequency: ".024", numOctaves: "2", seed: String(S % 97), result: "n" },
-    fl,
-  );
-  el(
-    "feDisplacementMap",
-    { in: "SourceGraphic", in2: "n", scale: "15", xChannelSelector: "R", yChannelSelector: "G" },
-    fl,
-  );
   el("rect", { width: W, height: H, fill: "url(#sea)" }, svg);
-  var land = el("g", { filter: "url(#rough)" }, svg),
-    over = el("g", { filter: "url(#rough)", "pointer-events": "none", id: "over" }, svg),
+  var land = el("g", {}, svg),
+    over = el("g", { "pointer-events": "none", id: "over" }, svg),
     lab = el("g", { "pointer-events": "none" }, svg);
   tokG = el("g", { "pointer-events": "none" }, svg);
   cells.forEach(function (c, n) {
@@ -3491,40 +3480,6 @@ function promoteCheck(u, k) {
     })
   )
     return "Must be at one of your castles.";
-  return "";
-}
-function doPromote(id, k) {
-  var u = G.units.filter(function (x) {
-    return x.id === id;
-  })[0];
-  if (!u || u.owner !== k) return "Not your unit.";
-  var err = promoteCheck(u, k);
-  if (err) return err;
-  var el = eliteFor(u);
-  G.gold[k] -= RULES.promoGold;
-  G.art[k]--;
-  u.def = el.id;
-  u.hp = el.hp;
-  u.left = el.move;
-  log(F[k].name + " promotes a unit to " + el.name + ".");
-  G.annc = { t: allyId(), kind: "elite", a: k, b: 0, el: el.id, at: u.at };
-  if (hasKw(el, "the citadel"))
-    cells[u.at].nb.forEach(function (w) {
-      var z = cells[w];
-      if (z.sea || z.dungeon) return;
-      if (
-        G.units.some(function (x) {
-          return x.at === w && x.owner !== k && !x.dead;
-        })
-      )
-        return;
-      if (
-        !G.units.some(function (x) {
-          return x.at === w && x.owner === k && x.def === "fort";
-        })
-      )
-        addUnit("fort", k, w);
-    });
   return "";
 }
 function promote(id) {

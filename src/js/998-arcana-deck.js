@@ -363,10 +363,6 @@ ARIDS.forEach(function (id) {
     return wn.call(this, kind, arRef(id), n);
   };
 })();
-/* spells that have no reference card */
-function arNeedPact(k) {
-  return arOn(k) ? "" : "Play the Arcane Pact first.";
-}
 FX[ARPACT] = function (k) {
   var s = arSt(k);
   if (ensureCards().deck[k] !== "arcana") return "Only Arcana players can open the spellbook.";

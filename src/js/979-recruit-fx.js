@@ -273,9 +273,6 @@ function rcPlay(def, o, x, y) {
 }
 /* ---- Request DK: a bought unit's real map token does the entrance (RCT recipes); only a small ground effect is drawn.
    The big RCP drawings above are only used by the clips page (docs/effect-clips.html). ---- */
-function rcOrg(x, y) {
-  return x + "px " + y + "px";
-}
 /* [keyframes, duration ms, easing, origin y offset] per unit type; the offset moves the pivot to the token's feet */
 var RCT = {
   foot: [[{ opacity: 0, transform: "translate(-34px,0)" }, { opacity: 1, transform: "translate(-26px,-5px)", offset: 0.12 }, { transform: "translate(-17px,0)", offset: 0.3 }, { transform: "translate(-9px,-5px)", offset: 0.5 }, { transform: "translate(0,0)", offset: 0.7 }, { transform: "translate(0,-4px)", offset: 0.82 }, { transform: "translate(0,0)" }], 1000, "linear", 0],

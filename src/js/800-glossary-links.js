@@ -112,6 +112,23 @@ function termifyAll() {
     } catch (e) {}
   }
 }
+function termifyIn(rs) {
+  for (var i = 0; i < rs.length; i++) {
+    var r = rs[i];
+    if (!r.isConnected) continue;
+    try {
+      var c = r.closest(GLLEAF);
+      if (c) termify(c);
+    } catch (e) {}
+    if (!r.firstElementChild) continue;
+    var l = r.querySelectorAll(GLLEAF);
+    for (var k = 0; k < l.length; k++) {
+      try {
+        termify(l[k]);
+      } catch (e) {}
+    }
+  }
+}
 function glossaryOpen(name) {
   GLTARGET = glName(name).toLowerCase();
   helpOpen("gl");
@@ -161,15 +178,28 @@ function glossaryOpen(name) {
     },
     true,
   );
-  var pend = 0;
+  /* only the elements just added are looked at (map and other SVG changes are ignored), not the whole page after every change */
+  var pend = 0,
+    roots = [];
   try {
-    new MutationObserver(function () {
-      if (pend) return;
+    new MutationObserver(function (recs) {
+      for (var i = 0; i < recs.length; i++) {
+        var a = recs[i].addedNodes;
+        for (var j = 0; j < a.length; j++) {
+          var n = a[j];
+          if (n.nodeType === 3) n = n.parentNode;
+          if (!n || n.nodeType !== 1 || n instanceof SVGElement) continue;
+          roots.push(n);
+        }
+      }
+      if (pend || !roots.length) return;
       pend = 1;
       setTimeout(function () {
         pend = 0;
+        var rs = roots;
+        roots = [];
         try {
-          termifyAll();
+          termifyIn(rs);
         } catch (e) {}
       }, 0);
     }).observe(document.body, { childList: true, subtree: true });

@@ -28,10 +28,6 @@ var MSTYLES = {
   },
 };
 var MSTRY = 0;
-function msCB() {
-  /* size of one space in map units (the map is always drawn from the medium-sized plan) */
-  return W0 / (17 * MSF);
-}
 function msSeg(x, y, ax, ay, bx, by) {
   var dx = bx - ax,
     dy = by - ay,

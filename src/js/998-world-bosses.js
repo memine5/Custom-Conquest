@@ -64,9 +64,6 @@ function bossMhp(b, t) {
 function bossDice(b, t) {
   return Math.max(1, Math.round(b.n * bossDm(t) * (bossBig(b) ? 1.5 : 1)));
 }
-function bossOn() {
-  return !!(G && G.bs);
-}
 function bossLand(n) {
   return !cells[n].sea;
 }

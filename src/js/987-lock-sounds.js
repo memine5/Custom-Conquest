@@ -111,14 +111,6 @@ var SNDLOCK = {
   },
 };
 var SNDLOCKIDS = Object.keys(SNDLOCK);
-/* the deck of a seat in this game ("none" when it has none) */
-function sndLockDeck(k) {
-  try {
-    return (G && G.intro && G.intro.dk && G.intro.dk[k]) || "none";
-  } catch (e) {
-    return "none";
-  }
-}
 (function () {
   var l0 = SNDUI.lock;
   SNDUI.lock = function (dk) {

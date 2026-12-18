@@ -230,9 +230,6 @@ function autoHid(u) {
 function footNeg() {
   return false;
 }
-function castleLike(x) {
-  return isCastle(x);
-}
 function remoteWiz(b) {
   return [];
   var sd = sidesOf(b);
@@ -305,9 +302,6 @@ function sellPay(k, e) {
   if (noDeckSeat(k)) return 0;
   if (T.br && T.br[k] === G.turn) return 10;
   return 5;
-}
-function flyLoss() {
-  return 0;
 }
 function flyWarn() {
   return "";

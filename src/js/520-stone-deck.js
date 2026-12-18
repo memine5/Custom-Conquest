@@ -2038,55 +2038,6 @@ var STPC = [
     [0.515, 0.775],
   ],
 ];
-function stCrackSvg(L, W, H, t0, t1, dur, lit) {
-  var ns = "http://www.w3.org/2000/svg",
-    sv = document.createElementNS(ns, "svg");
-  sv.setAttribute("width", W);
-  sv.setAttribute("height", H);
-  sv.style.cssText = "position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:6";
-  L.appendChild(sv);
-  STCR.forEach(function (c, i) {
-    var d = c
-      .map(function (p, k) {
-        return (k ? "L" : "M") + (p[0] * W).toFixed(1) + " " + (p[1] * H).toFixed(1);
-      })
-      .join(" ");
-    (lit
-      ? [
-          ["#0d0b08", 3.2],
-          ["rgba(255,240,215,.75)", 1.1],
-        ]
-      : [
-          ["#1f1b15", 2.6],
-          ["rgba(255,236,200,.25)", 0.8],
-        ]
-    ).forEach(function (q) {
-      var pa = document.createElementNS(ns, "path");
-      pa.setAttribute("d", d);
-      pa.setAttribute("fill", "none");
-      pa.setAttribute("stroke", q[0]);
-      pa.setAttribute("stroke-width", q[1]);
-      pa.setAttribute("stroke-linejoin", "round");
-      sv.appendChild(pa);
-      var Ln = 0;
-      for (var k = 1; k < c.length; k++) Ln += Math.hypot((c[k][0] - c[k - 1][0]) * W, (c[k][1] - c[k - 1][1]) * H);
-      pa.style.strokeDasharray = Ln;
-      var st = t0 + (((t1 - t0) * i) / STCR.length) * 0.6;
-      pa.animate(
-        [
-          { strokeDashoffset: Ln, opacity: 1 },
-          { strokeDashoffset: Ln, opacity: 1, offset: st },
-          { strokeDashoffset: 0, opacity: 1, offset: Math.min(t1 - 0.01, st + (t1 - t0) * 0.45) },
-          { strokeDashoffset: 0, opacity: 1, offset: t1 - 0.005 },
-          { strokeDashoffset: 0, opacity: 0, offset: t1 },
-          { opacity: 0 },
-        ],
-        { duration: dur, easing: "linear", fill: "both" },
-      );
-    });
-  });
-  return sv;
-}
 function stPieceAnim(e, pc, W, H, at, dur, up) {
   var cx = 0,
     cy = 0;

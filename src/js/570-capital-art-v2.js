@@ -1863,7 +1863,6 @@ function cityDraw() {
           return cells[w].p;
         }),
       towers: q.lv >= 6 ? cityTowers([q.n].concat(spreadN)) : null,
-      wallFilter: "url(#rough)",
     });
     if (ce && ce.cr) {
       ce.cr.setAttribute("y", Math.max(16, c.p[1] - 60, res.top - 2).toFixed(1));

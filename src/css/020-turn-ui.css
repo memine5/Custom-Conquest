@@ -723,3 +723,5 @@ body.mob.mobport .phases .ph{min-height:36px;white-space:nowrap;padding:2px 8px}
 body.mob.mobport .hud{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 body.mob.mobport .actas select{min-height:40px}
 body.mob.mobport.mobdr #mobcards,body.mob.mobport.mobdr #mobrec,body.mob.mobport.mobdr #nextph,body.mob.mobport.mobdr #mobundo{display:none!important}
+/* Request GW: the map slides as one picture while the camera moves (998-perf-cam.js) */
+body.camslide .mapwrap{overflow:hidden}

@@ -22,9 +22,6 @@ function bkLair(k) {
 function bkIs(u) {
   return !!u && !!u.hb && isBoss(u);
 }
-function bkModeName(m) {
-  return { roam: "Roam homeland", guard: "Guard", chase: "Chase", hold: "Hold position" }[m || "roam"] || "Roam homeland";
-}
 /* the Trophy card of a deck, given to seat k at the start */
 function bkTrophy(k, dk) {
   if (!G || !G.bs || !TROPHY[dk]) return;
