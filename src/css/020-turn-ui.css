@@ -817,3 +817,9 @@ body.mob.mobport.mobunder #nextph{right:8px;left:auto;width:calc(50vw - 14px);mi
 body.mob.mobport.mobunder.mobundo1 #mobcards{width:calc(25vw - 10px)}
 body.mob.mobport.mobunder #mobundo:not([hidden]){left:calc(25vw + 2px);right:auto;width:calc(25vw - 10px);padding:2px 6px;font-size:.9rem}
 body.mob.mobport.mobunder #mobinfo{top:calc(var(--mapbot) + 58px)}
+/* Request HD: the pick banner fits the drawn map picture; upright the hand covers the panel under the button row */
+body.mob.mobmap #fxbanner{position:fixed!important;top:calc(var(--mpy,var(--mobtop,0px)) + 6px)!important;left:calc(var(--mpx,0px) + var(--mpw,100vw) / 2)!important;right:auto!important;transform:translateX(-50%)!important;max-width:calc(var(--mpw,100vw) - 12px)!important;width:max-content;box-sizing:border-box}
+body.mob.mobpan.mobhandopen #handbar{top:var(--mobpan)!important;height:calc(var(--mobbot) - var(--mobpan))!important}
+body.mob.mobpan.mobhandopen #mobhx{top:calc(var(--mobpan) + 4px)}
+body.mob.mobport.mobpan.mobhandopen #mobcards,body.mob.mobport.mobpan.mobhandopen #nextph{display:block!important}
+body.mob.mobport.mobpan.mobhandopen.mobundo1 #mobundo{display:block!important}

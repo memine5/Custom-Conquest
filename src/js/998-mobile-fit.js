@@ -41,6 +41,7 @@ function mobFit() {
     hb = document.getElementById("handbar");
   r.setProperty("--mobhw", hw + "px");
   b.classList.toggle("mobhcol", b.classList.contains("moblan") && !b.classList.contains("mobmap") && !!hb && !hb.hidden);
+  if (b.classList.contains("mobmap") && typeof mobPickRect === "function") mobPickRect();
   mobFade();
 }
 /* phase and gold rows: fade the cut edge only when they overflow, keep the current phase visible */

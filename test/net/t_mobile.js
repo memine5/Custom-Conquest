@@ -1,4 +1,4 @@
-// Request GY/GZ/HA/HB/HC: Mobile mode layout (sideways = the map on the left, the hand column on the right). A phone (touch) upright and sideways, turned both ways, with nothing open, the hand open and
+// Request GY/GZ/HA/HB/HC/HD: Mobile mode layout (sideways = the map on the left, the hand column on the right). A phone (touch) upright and sideways, turned both ways, with nothing open, the hand open and
 // the side panel open: no two controls overlap, no sideways page scroll, the hand is a third of the screen, upright the map sits
 // under the header with the controls under it, and the map fills its box after a turn. Loads build/realm-map.html (npm run build).
 const {chromium}=require('playwright');const path=require('path');
@@ -30,7 +30,7 @@ const look=()=>p.evaluate(()=>{
  const hb=R.handbar,cardsIn=!hb||cards.every(c=>c.bottom<=hb.bottom+1&&c.top>=hb.top);
  const top=document.querySelector('.top').getBoundingClientRect(),mw=document.querySelector('.mapwrap').getBoundingClientRect(),sv=document.getElementById('map').getBoundingClientRect();
  const ph=document.getElementById('phases'),on=ph.querySelector('.ph.on'),pr=ph.getBoundingClientRect(),or=on&&on.getBoundingClientRect();
- return {R:Object.fromEntries(Object.keys(R).map(k=>[k,1])),cls:document.body.className,vw:innerWidth,vh:innerHeight,sw:document.documentElement.scrollWidth,ov,hand:hb?hb.height:0,cardsIn,
+ return {R:Object.fromEntries(Object.keys(R).map(k=>[k,1])),cls:document.body.className,vw:innerWidth,vh:innerHeight,sw:document.documentElement.scrollWidth,ov,hand:hb?hb.height:0,hb:hb?[hb.top,hb.bottom]:[0,0],pan:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mobpan'))||0,cardsIn,
   hdr:top.bottom,map:[mw.top,mw.bottom,mw.width,mw.height],svg:[sv.width,sv.height],nx:R.nextph?R.nextph.top:-1,cd:R.mobcards?R.mobcards.top:-1,
   phOn:!or||(or.left>=pr.left-1&&or.right<=pr.right+1)}});
 const click=async s=>{await p.evaluate(s=>{const e=document.querySelector(s);e&&e.click()},s);await p.waitForTimeout(600)};
@@ -39,7 +39,8 @@ const check=async(tag,port,what)=>{const r=await look();
  ok(r.sw<=r.vw,tag+': no sideways page scroll');
  ok(r.phOn,tag+': current phase tab in view');
  ok(Math.abs(r.svg[0]-r.map[2])<2&&Math.abs(r.svg[1]-r.map[3])<2,tag+': map fills its box '+r.svg+' / '+r.map.slice(2));
- if(what==='hand'){ok(Math.abs(r.hand-r.vh/3)<2,tag+': hand is a third of the screen ('+Math.round(r.hand)+' of '+r.vh+')');ok(r.cardsIn,tag+': cards fit inside the hand')}
+ if(what==='hand'&&/\bmobpan\b/.test(r.cls)){ok(Math.abs(r.hb[0]-r.pan)<2&&Math.abs(r.hb[1]-r.vh)<2,tag+': hand covers the panel under the buttons ('+r.hb.map(Math.round)+' panel '+r.pan+')');ok(r.R.mobcards&&r.R.nextph,tag+': Cards and Next phase stay shown with the hand');ok(r.cardsIn,tag+': cards fit inside the hand')}
+ else if(what==='hand'){ok(Math.abs(r.hand-r.vh/3)<2,tag+': hand is a third of the screen ('+Math.round(r.hand)+' of '+r.vh+')');ok(r.cardsIn,tag+': cards fit inside the hand')}
  if(port&&what==='none'){ok(Math.abs(r.map[0]-r.hdr)<3,tag+': map right under the header');ok(r.cd>=r.map[1]&&r.nx>=r.map[1],tag+': controls under the map');ok(r.cd-r.map[1]<80,tag+': controls close to the map ('+Math.round(r.cd-r.map[1])+'px)')}
  return r};
 const round=async(tag,port)=>{
@@ -146,10 +147,11 @@ for(const [w,h,tag] of [[852,393,'sideways'],[393,852,'upright']]){
  const h0=await p.evaluate(()=>RealmDebug().G.cards.hand.map(x=>x.length).join());
  await p.evaluate(()=>{const b=[...document.querySelectorAll('#handbar .hcard')].find(c=>/Fireball/.test(c.textContent));const pl=[...b.querySelectorAll('button')].find(x=>/Play/.test(x.textContent));pl.click()});await p.waitForTimeout(900);
  const pk=await p.evaluate(()=>{const v=e=>e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>1;const bn=document.getElementById('fxbanner');
-  return {map:document.body.classList.contains('mobmap'),top:v(document.querySelector('.top')),hand:v(document.getElementById('handbar')),side:v(document.querySelector('.side')),box:v(document.getElementById('cd-fx')),ban:v(bn)&&bn.textContent,vb:document.getElementById('map').getAttribute('viewBox'),
+  return {map:document.body.classList.contains('mobmap'),top:v(document.querySelector('.top')),hand:v(document.getElementById('handbar')),side:v(document.querySelector('.side')),box:v(document.getElementById('cd-fx')),ban:v(bn)&&bn.textContent,br:bn&&(r=>[r.left,r.top,r.right])(bn.getBoundingClientRect()),pic:(()=>{const s=document.getElementById('map').getBoundingClientRect(),D=RealmDebug(),vb=document.getElementById('map').viewBox.baseVal,sc=Math.min(s.width/vb.width,s.height/vb.height);return [s.left+(s.width-vb.width*sc)/2,s.top+(s.height-vb.height*sc)/2,s.left+(s.width+vb.width*sc)/2]})(),vb:document.getElementById('map').getAttribute('viewBox'),
    mw:document.querySelector('.mapwrap').getBoundingClientRect().height,vh:innerHeight,glow:[...document.querySelectorAll('#map .fxok')].map(g=>+g.getAttribute('data-cell')),cells:RealmDebug().cells.length}});
  ok(pk.map&&!pk.top&&!pk.hand&&!pk.side&&!pk.box,tag+' pick: everything but the map hidden '+JSON.stringify([pk.top,pk.hand,pk.side,pk.box]));
  ok(/^Pick a space/.test(pk.ban||'')&&/Cancel/.test(pk.ban),tag+' pick: banner with Cancel ('+pk.ban+')');
+ ok(pk.br&&pk.br[0]>=pk.pic[0]-2&&pk.br[2]<=pk.pic[2]+2&&pk.br[1]>=pk.pic[1]-2&&pk.br[1]<=pk.pic[1]+12,tag+' pick: banner fits the map picture '+(pk.br||[]).map(Math.round)+' / '+pk.pic.map(Math.round));
  ok(/^0(\.0)? 0(\.0)? /.test(pk.vb)&&Math.abs(pk.mw-pk.vh)<2,tag+' pick: whole map, full screen ('+pk.vb+')');
  const bad=await p.evaluate(gl=>{const n=RealmDebug().cells.findIndex((c,i)=>!gl.includes(i)&&c.g);document.querySelector('#map [data-cell="'+n+'"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));const e=document.querySelector('#fxbanner .mobperr');return e&&e.textContent},pk.glow);
  await p.waitForTimeout(300);
