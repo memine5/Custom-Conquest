@@ -109,22 +109,65 @@ function mobVh() {
   r.setProperty("--mobvh", Math.round(h) + "px");
   r.setProperty("--mobtop", Math.round(t) + "px");
 }
+var MOBSIZES = ["small", "normal", "large", "xlarge"];
+function mobSizeIdx() {
+  var i = MOBSIZES.indexOf(SETST.mobsz);
+  return i < 0 ? 1 : i;
+}
+/* the screen stays awake while a game is on screen in Mobile mode (Wake Lock, silently skipped when the browser has none) */
+var MOBWL = null;
+function mobWake() {
+  try {
+    var want = mobOn() && typeof perfGame === "function" && perfGame();
+    if (want && !MOBWL && navigator.wakeLock && navigator.wakeLock.request) {
+      MOBWL = 1;
+      navigator.wakeLock
+        .request("screen")
+        .then(function (l) {
+          if (!(mobOn() && perfGame())) {
+            l.release();
+            MOBWL = null;
+            return;
+          }
+          MOBWL = l;
+          l.addEventListener("release", function () {
+            if (MOBWL === l) MOBWL = null;
+          });
+        })
+        .catch(function () {
+          MOBWL = null;
+        });
+    } else if (!want && MOBWL && MOBWL !== 1) {
+      var l = MOBWL;
+      MOBWL = null;
+      l.release();
+    }
+  } catch (e) {
+    MOBWL = null;
+  }
+}
 function mobApply() {
   var b = document.body,
     on = mobOn();
   if (on) mobEls();
   b.classList.toggle("mob", on);
   if (on) mobVh();
-  b.classList.toggle("moblan", on && window.innerWidth > window.innerHeight);
+  var lan = window.innerWidth > window.innerHeight;
+  b.classList.toggle("moblan", on && lan);
+  b.classList.toggle("mobport", on && !lan);
+  [0, 1, 2, 3].forEach(function (i) {
+    b.classList.toggle("mobsz" + i, on && mobSizeIdx() === i);
+  });
   if (!on) {
     b.classList.remove("mobdr");
     var sh = document.getElementById("mobsheet");
     if (sh) sh.hidden = true;
   }
   try {
-    mobGold(on && window.innerWidth > window.innerHeight);
+    mobGold(on);
   } catch (e) {}
   if (on) mobInfo();
+  mobWake();
 }
 function mobInfo() {
   var el = document.getElementById("mobinfo");
@@ -155,6 +198,8 @@ function mobInfo() {
     window.visualViewport.addEventListener("scroll", mobVh);
   }
   window.addEventListener("orientationchange", mobApply);
+  document.addEventListener("visibilitychange", mobWake);
+  setInterval(mobWake, 2000);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mobApply);
   else mobApply();
 })();

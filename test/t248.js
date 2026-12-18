@@ -12,7 +12,7 @@ ok(M.on()===false&&!B.classList.contains('mob'),'desktop (mouse) = not mobile');
 coarse=true;Object.defineProperty(w,'innerWidth',{value:844,configurable:true});Object.defineProperty(w,'innerHeight',{value:390,configurable:true});
 M.apply();ok(M.on()&&B.classList.contains('mob')&&B.classList.contains('moblan'),'Auto turns on for a small touch screen (landscape)');
 Object.defineProperty(w,'innerWidth',{value:390,configurable:true});Object.defineProperty(w,'innerHeight',{value:844,configurable:true});
-M.apply();ok(B.classList.contains('mob')&&!B.classList.contains('moblan'),'portrait: mob without moblan');
+M.apply();ok(B.classList.contains('mob')&&!B.classList.contains('moblan')&&B.classList.contains('mobport'),'portrait: mob + mobport');
 Object.defineProperty(w,'innerWidth',{value:1400,configurable:true});Object.defineProperty(w,'innerHeight',{value:900,configurable:true});
 M.apply();ok(!B.classList.contains('mob'),'Auto stays off on a big screen');
 S.mob='on';M.apply();ok(B.classList.contains('mob'),'On forces it');

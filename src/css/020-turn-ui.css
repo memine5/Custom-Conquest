@@ -627,51 +627,50 @@ body.mob #mobinfo[hidden]{display:none}
 body.mob #mobsheet{display:flex;position:fixed;z-index:70;left:0;right:0;top:var(--mobtop,0px);height:var(--mobvh,100vh);flex-direction:column;justify-content:center;gap:8px;padding:20px 30vw;background:rgba(0,0,0,.82)}
 body.mob #mobsheet[hidden]{display:none}
 body.mob .mobitem{min-height:54px;font-size:1.1rem;border:1px solid var(--gold-dim);background:#1a140a;color:var(--text)}
-body.mob.moblan .top{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:3px 8px 3px calc(112px + env(safe-area-inset-left,0px))}
-body.mob.moblan .top .brand,body.mob.moblan .phelp,body.mob.moblan #winslot,body.mob.moblan .top .ctrl button:not(#nextph){display:none}
-body.mob.moblan .top .status{order:1;flex:1 1 auto;min-width:0}
-body.mob.moblan .turnbar{flex-wrap:nowrap;min-width:0}
-body.mob.moblan .phases{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-body.mob.moblan .phases .ph{white-space:nowrap;padding:2px 7px;font-size:.78rem}
-body.mob.moblan .top .ctrl{order:2;flex:none;gap:4px}
-body.mob.moblan .top #sidehud{order:3;flex:none}
-body.mob.moblan .hud{flex-wrap:nowrap;gap:4px}
-body.mob.moblan .hud .chip2{padding:1px 6px;font-size:.82rem}
-body.mob.moblan .actas select{max-width:130px;min-height:36px;font-size:.85rem}
-body.mob.moblan #mobinfo{bottom:auto;top:56px;max-width:min(46vw,420px)}
-body.mob.moblan .stage{position:relative}
-body.mob.moblan .mapwrap{flex:1;min-width:0}
-body.mob.moblan .side{position:fixed;z-index:45;top:var(--mobtop,0px);right:0;bottom:auto;height:var(--mobvh,100vh);width:min(78vw,430px);transform:translateX(105%);transition:transform .22s ease;box-shadow:-8px 0 24px rgba(0,0,0,.6)}
-body.mob.moblan.mobdr .side{transform:none}
-body.mob.moblan #nextph{position:fixed;z-index:44;right:calc(40px + env(safe-area-inset-right,0px));top:calc(var(--mobbot) - 64px - env(safe-area-inset-bottom,0px));bottom:auto;min-height:54px;min-width:130px;font-size:1.05rem;box-shadow:0 2px 12px rgba(0,0,0,.6)}
-body.mob.moblan.mobdr #mobdrw{right:min(78vw,430px)}
-body.mob.moblan.mobdr #nextph{display:none}
-@media (prefers-reduced-motion:reduce){body.mob.moblan .side{transition:none}}
-body.mob.moblan .actas .dot{display:none}
-body.mob:not(.moblan) #mobmenu,body.mob:not(.moblan) #mobdrw,body.mob:not(.moblan) #mobinfo{display:none}
+body.mob .top{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:3px 8px 3px calc(112px + env(safe-area-inset-left,0px))}
+body.mob .top .brand,body.mob .phelp,body.mob #winslot,body.mob .top .ctrl button:not(#nextph){display:none}
+body.mob .top .status{order:1;flex:1 1 auto;min-width:0}
+body.mob .turnbar{flex-wrap:nowrap;min-width:0}
+body.mob .phases{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+body.mob .phases .ph{white-space:nowrap;padding:2px 7px;font-size:.78rem}
+body.mob .top .ctrl{order:2;flex:none;gap:4px}
+body.mob .top #sidehud{order:3;flex:none}
+body.mob .hud{flex-wrap:nowrap;gap:4px}
+body.mob .hud .chip2{padding:1px 6px;font-size:.82rem}
+body.mob .actas select{max-width:130px;min-height:36px;font-size:.85rem}
+body.mob #mobinfo{bottom:auto;top:56px;max-width:min(46vw,420px)}
+body.mob .stage{position:relative}
+body.mob .mapwrap{flex:1;min-width:0}
+body.mob .side{position:fixed;z-index:45;top:var(--mobtop,0px);right:0;bottom:auto;height:var(--mobvh,100vh);width:min(78vw,430px);transform:translateX(105%);transition:transform .22s ease;box-shadow:-8px 0 24px rgba(0,0,0,.6)}
+body.mob.mobdr .side{transform:none}
+body.mob #nextph{position:fixed;z-index:44;right:calc(40px + env(safe-area-inset-right,0px));top:calc(var(--mobbot) - 64px - env(safe-area-inset-bottom,0px));bottom:auto;min-height:54px;min-width:130px;font-size:1.05rem;box-shadow:0 2px 12px rgba(0,0,0,.6)}
+body.mob.mobdr #mobdrw{right:min(78vw,430px)}
+body.mob.mobdr #nextph{display:none}
+@media (prefers-reduced-motion:reduce){body.mob .side{transition:none}}
+body.mob .actas .dot{display:none}
 
 /* Request GS: Mobile mode stage 2 */
 body.mob{--mobbot:calc(var(--mobtop,0px) + var(--mobvh,100dvh))}
 body.mob .app{position:fixed;left:0;right:0;top:var(--mobtop,0px);height:var(--mobvh,100dvh)}
 #mobcards,#mobrec,#mobundo,#mobhx,#mobrecx,#mobsplit{display:none}
-body.mob.moblan #mobcards,body.mob.moblan #mobrec{display:block;position:fixed;z-index:44;top:calc(var(--mobbot) - 54px - env(safe-area-inset-bottom,0px));height:46px;padding:4px 12px;font-size:.95rem;background:#120f08;color:var(--text);border:1px solid var(--gold-dim)}
-body.mob.moblan #mobcards{left:calc(8px + env(safe-area-inset-left,0px));width:min(44vw,340px)}
-body.mob.moblan #mobrec{left:calc(min(44vw,340px) + 16px + env(safe-area-inset-left,0px));width:130px}
-body.mob.moblan #mobundo:not([hidden]){display:block;position:fixed;z-index:44;right:calc(40px + env(safe-area-inset-right,0px));top:calc(var(--mobbot) - 64px - 54px - 8px - env(safe-area-inset-bottom,0px));min-height:46px;padding:4px 12px;background:#120f08;color:var(--text);border:1px solid var(--gold-dim)}
-body.mob.moblan #handbar{display:none!important}
-body.mob.moblan.mobhandopen #handbar{display:flex!important;position:fixed!important;left:0;right:0;top:calc(var(--mobbot) - var(--mobvh,100dvh)*.66)!important;bottom:auto!important;width:auto;height:calc(var(--mobvh,100dvh)*.66)!important;max-height:none!important;min-height:0!important;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;z-index:60;padding:52px 10px 10px;background:#0b0805;border-top:2px solid var(--gold)}
-body.mob.moblan.mobhandopen #handbar .hcard{flex:0 0 min(250px,58vw);width:auto;max-height:none}
-body.mob.moblan.mobhandopen #handbar .hcard .ht{display:block!important}
-body.mob.moblan.mobhandopen #mobhx,body.mob.moblan.mobrec #mobrecx{display:block;position:fixed;z-index:64;right:12px;min-height:44px;padding:4px 14px;background:#2a1d08;color:var(--text);border:1px solid var(--gold)}
-body.mob.moblan.mobhandopen #mobhx{top:calc(var(--mobbot) - var(--mobvh,100dvh)*.66 + 6px)}
-body.mob.moblan.mobhandopen #mobcards,body.mob.moblan.mobhandopen #mobrec,body.mob.moblan.mobhandopen #nextph,body.mob.moblan.mobhandopen #mobundo,body.mob.mobpick #mobcards,body.mob.mobpick #mobrec{display:none!important}
+body.mob #mobcards,body.mob #mobrec{display:block;position:fixed;z-index:44;top:calc(var(--mobbot) - 54px - env(safe-area-inset-bottom,0px));height:46px;padding:4px 12px;font-size:.95rem;background:#120f08;color:var(--text);border:1px solid var(--gold-dim)}
+body.mob #mobcards{left:calc(8px + env(safe-area-inset-left,0px));width:min(44vw,340px)}
+body.mob #mobrec{left:calc(min(44vw,340px) + 16px + env(safe-area-inset-left,0px));width:130px}
+body.mob #mobundo:not([hidden]){display:block;position:fixed;z-index:44;right:calc(40px + env(safe-area-inset-right,0px));top:calc(var(--mobbot) - 64px - 54px - 8px - env(safe-area-inset-bottom,0px));min-height:46px;padding:4px 12px;background:#120f08;color:var(--text);border:1px solid var(--gold-dim)}
+body.mob #handbar{display:none!important}
+body.mob.mobhandopen #handbar{display:flex!important;position:fixed!important;left:0;right:0;top:calc(var(--mobbot) - var(--mobvh,100dvh)*.66)!important;bottom:auto!important;width:auto;height:calc(var(--mobvh,100dvh)*.66)!important;max-height:none!important;min-height:0!important;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;z-index:60;padding:52px 10px 10px;background:#0b0805;border-top:2px solid var(--gold)}
+body.mob.mobhandopen #handbar .hcard{flex:0 0 min(250px,58vw);width:auto;max-height:none}
+body.mob.mobhandopen #handbar .hcard .ht{display:block!important}
+body.mob.mobhandopen #mobhx,body.mob.mobrec #mobrecx{display:block;position:fixed;z-index:64;right:12px;min-height:44px;padding:4px 14px;background:#2a1d08;color:var(--text);border:1px solid var(--gold)}
+body.mob.mobhandopen #mobhx{top:calc(var(--mobbot) - var(--mobvh,100dvh)*.66 + 6px)}
+body.mob.mobhandopen #mobcards,body.mob.mobhandopen #mobrec,body.mob.mobhandopen #nextph,body.mob.mobhandopen #mobundo,body.mob.mobpick #mobcards,body.mob.mobpick #mobrec{display:none!important}
 body.mob.mobpick #fxbanner{position:fixed!important;left:50%!important;top:calc(var(--mobtop,0px) + 52px)!important;transform:translateX(-50%)!important;z-index:55;font-size:1rem;padding:8px 12px;display:flex;gap:10px;align-items:center}
 body.mob #fxbanner button,body.mob #fxconf button{min-height:48px;min-width:96px;font-size:1rem}
-body.mob.moblan.mobrec #buybox{position:fixed;z-index:62;left:0;right:0;top:calc(var(--mobbot) - var(--mobvh,100dvh)*.7);height:calc(var(--mobvh,100dvh)*.7);margin:0;overflow:auto;background:#0b0805;border:0;border-top:2px solid var(--gold);padding-top:50px}
-body.mob.moblan.mobrec #mobrecx{top:calc(var(--mobbot) - var(--mobvh,100dvh)*.7 + 6px)}
+body.mob.mobrec #buybox{position:fixed;z-index:62;left:0;right:0;top:calc(var(--mobbot) - var(--mobvh,100dvh)*.7);height:calc(var(--mobvh,100dvh)*.7);margin:0;overflow:auto;background:#0b0805;border:0;border-top:2px solid var(--gold);padding-top:50px}
+body.mob.mobrec #mobrecx{top:calc(var(--mobbot) - var(--mobvh,100dvh)*.7 + 6px)}
 body.mob.mobrec #buy button,body.mob.mobrec #buybatch button{min-height:56px;font-size:1.05rem}
 body.mob.mobrec #nextph,body.mob.mobrec #mobcards,body.mob.mobrec #mobrec,body.mob.mobrec #mobundo{display:none!important}
-body.mob.moblan #mobsplit:not([hidden]){display:block;position:fixed;z-index:90;left:50%;transform:translateX(-50%);top:calc(var(--mobtop,0px) + 8px);width:min(92vw,520px);max-height:calc(var(--mobvh,100dvh) - 16px);overflow:auto;background:#120f08;border:2px solid var(--gold);padding:10px 12px}
+body.mob #mobsplit:not([hidden]){display:block;position:fixed;z-index:90;left:50%;transform:translateX(-50%);top:calc(var(--mobtop,0px) + 8px);width:min(92vw,520px);max-height:calc(var(--mobvh,100dvh) - 16px);overflow:auto;background:#120f08;border:2px solid var(--gold);padding:10px 12px}
 .mobsh{font-family:Cinzel,serif;color:var(--gold);margin-bottom:6px}
 .mobsrow{display:flex;align-items:center;gap:10px;margin:6px 0}
 .mobsn{flex:1}
@@ -688,3 +687,39 @@ body.mob #hp-x,body.mob #rp-x{min-width:56px;min-height:48px;font-size:1.3rem}
 body.mob.inarena .arena{width:100%;height:100%;max-height:none;border-width:0}
 body.mob.inarena .arena svg{height:100%}
 body.mob .arena button,body.mob #rwbar button{min-height:48px;font-size:1rem}
+/* Request GT: Mobile mode stage 3 = text size, 44px tap targets, portrait layout */
+body.mob.mobsz0{font-size:.88em}
+body.mob.mobsz2{font-size:1.15em}
+body.mob.mobsz3{font-size:1.3em}
+body.mob button,body.mob select,body.mob input[type=text],body.mob input[type=number],body.mob .ph,body.mob .tab,body.mob .pvtab,body.mob .cxtab,body.mob summary{min-height:44px}
+body.mob input[type=checkbox],body.mob input[type=radio]{width:26px;height:26px}
+body.mob .setrow,body.mob label.cxrow{min-height:44px;align-items:center}
+body.mob.mobport .top{flex-wrap:wrap;padding:3px 8px 3px calc(104px + env(safe-area-inset-left,0px));row-gap:2px}
+body.mob.mobport .top .status{flex:1 1 100%;order:1}
+body.mob.mobport .top .ctrl{order:2}
+body.mob.mobport .top #sidehud{order:3;flex:1 1 auto}
+body.mob.mobport .phases{max-width:100%}
+body.mob.mobport #mobinfo{bottom:auto;top:calc(var(--mobtop,0px) + 96px);max-width:calc(100vw - 60px)}
+body.mob.mobport .side{position:fixed;z-index:45;top:var(--mobtop,0px);right:0;bottom:auto;height:var(--mobvh,100vh);width:min(88vw,430px);transform:translateX(105%);transition:transform .22s ease;box-shadow:-8px 0 24px rgba(0,0,0,.6)}
+body.mob.mobport.mobdr .side{transform:none}
+body.mob.mobport.mobdr #mobdrw{right:min(88vw,430px)}
+body.mob.mobport .stage,body.mob.mobport .mapwrap{position:relative;flex:1;min-width:0}
+body.mob.mobport #mobcards{width:calc(50vw - 14px)}
+body.mob.mobport #mobrec{left:calc(50vw + 6px);width:calc(50vw - 14px)}
+body.mob.mobport #nextph{right:calc(12px + env(safe-area-inset-right,0px));min-width:120px}
+body.mob.mobport #mobundo:not([hidden]){right:calc(12px + env(safe-area-inset-right,0px))}
+body.mob.mobport #mobsheet{padding:20px 8vw}
+body.mob.mobport.mobhandopen #handbar .hcard{flex-basis:min(250px,70vw)}
+body.mob.mobport .top .status,body.mob.mobport .turnbar,body.mob.mobport .phases,body.mob.mobport .hud{flex-wrap:wrap;overflow:visible;min-width:0;max-width:100%}
+body.mob.mobport .top #sidehud{flex:1 1 100%;overflow-x:auto;scrollbar-width:none}
+body.mob.mobport .actas select{max-width:100%}
+body.mob.mobport #nextph{top:calc(var(--mobbot) - 124px - env(safe-area-inset-bottom,0px))}
+body.mob.mobport #mobundo:not([hidden]){top:calc(var(--mobbot) - 124px - 54px - 8px - env(safe-area-inset-bottom,0px))}
+body.mob.mobport #mobinfo{top:auto;bottom:calc(var(--mobtop,0px) + 0px);bottom:calc(100vh - var(--mobbot) + 62px + env(safe-area-inset-bottom,0px))}
+body.mob.mobport .top .status{flex-wrap:nowrap;align-items:center;gap:6px}
+body.mob.mobport .turnbar{flex-wrap:nowrap;flex:1 1 auto}
+body.mob.mobport .phases{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+body.mob.mobport .phases .ph{min-height:36px;white-space:nowrap;padding:2px 8px}
+body.mob.mobport .hud{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+body.mob.mobport .actas select{min-height:40px}
+body.mob.mobport.mobdr #mobcards,body.mob.mobport.mobdr #mobrec,body.mob.mobport.mobdr #nextph,body.mob.mobport.mobdr #mobundo{display:none!important}

@@ -1,11 +1,11 @@
 /* ===== Mobile mode, stage 2 (Request GS) =====
    Hand strip + fan (#mobcards, body.mobhandopen), card picks (body.mobpick), long-press split sheet (#mobsplit), Select all here
    (#mobsall in the info strip), Undo a move plan (#mobundo, Plan step only) and the Recruit sheet (#mobrec / body.mobrec: #buybox
-   moves to the body while it is open). Landscape only (body.moblan); everything is behind the Mobile mode classes. */
+   moves to the body while it is open). Landscape and portrait (body.mob); everything is behind the Mobile mode classes. */
 var MOBLP = null;
 var MOBRECHOME = null;
 function mobLan() {
-  return document.body.classList.contains("moblan");
+  return document.body.classList.contains("mob");
 }
 function mobMk(tag, id, txt, cls) {
   var e = document.createElement(tag);
