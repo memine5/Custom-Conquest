@@ -302,6 +302,7 @@ var MAHSIG = "",
     chord: "chord",
     eclipse: "eclipse",
     arcana: "arcana",
+    oath: "oath",
   },
   MAEX = {
     volc: "#ff7a2a",

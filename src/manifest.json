@@ -209,6 +209,7 @@
     "js/998-oath-deck.js",
     "js/998-oath-anims.js",
     "js/998-oath-sound.js",
+    "js/998-oath-fx.js",
     "js/998-pick-queue.js",
    "js/999-boot.js"
   ]

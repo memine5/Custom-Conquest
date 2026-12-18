@@ -52,8 +52,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `530-blood-pentagrams.js` | 141 | Blood pentagrams: a blood-red summoning circle with a pentagram is drawn under every Blood effect (map + codex previews) | mapFx |
 | `540-forge-deck.js` | 2118 | Forge deck (smithing, equipment, treasure and dungeons) | loadLib, purge, drawFor, nextPhase, maxHp, kw, mvOf, cardMod, incomeBase, isUK, fxOpts, doPlayFx, fxOpts2, hidU, renderFx |
 | `550-illusion-deck.js` | 3628 | Illusion deck (stage magic: phantoms, disguises and mind games) | loadLib, secretCard, annCard, isUK, dealHit0, dealHit, fightRound0, fightRound, applyHits, sacUnits, kw, mvOf, rollSet, revertTransforms, foSweep, def, drawTokens, perform, snapshot, doBuy, fxOpts2, specOf, fxOpts, doPlayFx, applyIntent0, render, showDeckCards, renderLobby, showScreen |
-| `560-map-art.js` | 538 | map art: terrain detail, coast rings, waves, paper texture, compass, frame | renderLobby, render |
-| `570-capital-art-v2.js` | 3187 | capital city art v2 (shared with the evolution preview page) | drawTokens, render, commit |
+| `560-map-art.js` | 539 | map art: terrain detail, coast rings, waves, paper texture, compass, frame | renderLobby, render |
+| `570-capital-art-v2.js` | 3193 | capital city art v2 (shared with the evolution preview page) | drawTokens, render, commit |
 | `580-pings.js` | 105 | pings: double-click the map to drop a marker everyone sees |  |
 | `590-hand-bar-lock.js` | 213 | hand bar: lock to the tallest card in your deck | renderHandBar, drawCardAnim, hbSmooth |
 | `600-dungeon-cooldown.js` | 109 | dungeon cooldown + guardian counts | snapshot, render |
@@ -220,8 +220,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-boss-ai.js` | 871 | Request EU: boss behaviours | bossMoveOne, nextPhase, trigTraps, bossCleanUp, bbSend, bossTipDef, fightRound, bossGlide, bossNewTurn, dealHit, madTier |
 | `998-reward-hold.js` | 208 | Dungeon and boss rewards show up with their popup (Requests DO, EJ) | render, dfxShow, snapshot |
 | `998-hand-fit.js` | 105 | Hand height cap (Request FX): the opened hand is never taller than a third of the map | renderHandBar |
-| `998-new-deck-previews.js` | 204 | Codex previews for every card of the Beast, Chord, Eclipse, Nebula and Arcana decks (Request GB) | pfxTop |
-| `998-homeland-art.js` | 284 | Homeland scenery taken from each deck's cards (Request GE) | maGlyph |
+| `998-new-deck-previews.js` | 221 | Codex previews for every card of the Beast, Chord, Eclipse, Nebula and Arcana decks (Request GB) | pfxTop |
+| `998-homeland-art.js` | 304 | Homeland scenery taken from each deck's cards (Request GE) | maGlyph |
 | `998-new-bosses.js` | 374 | Request GF: bosses for Nebula, Beast, Chord and Eclipse, and the new Trophy cards | bossNewTurn, bossCleanUp, fightRound0, fightRound, rollSet, settle, madTier, kw, hasSt, dealHit, bbMove, drawPhase, doPlayFx |
 | `998-boss-attacks.js` | 429 | Boss attack animations (request GI) |  |
 | `998-treasure-c.js` | 248 | Treasure option C: the third option of each Treasure card (Quick march, Shield wall, Lucky charm, Marine deck, Plunderer, Squall, Hoard keeper, Garrison, Land tax, Recycler, Reckless raid). Quick march, Iron plating, Gilded chest live in 210 (mvOf, tbOf, sellPay); Land tax also changes holdsR there. | joinFrom, rollSet, pres, runAmok, stormSurge, incomeBase, expireSummons, doDiscard, kw |
@@ -242,6 +242,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-deck-defaults.js` | 70 | Lobby defaults follow the deck order (Request HE) | rebuildPal, defaultLobby |
 | `998-oath-deck.js` | 945 | Oath deck (Request HK): swear Oaths, keep them to gain Faith, spend Faith on the cards. | loadLib, fxOpts2, fxWhyNot, settle, startBattles, doMove, doBuy, doPlayFx, doRetreat, trackDead, commit, drawPhase, nextPhase, rollSet, dealHit0, TRAPT_NAME, trapIcon, renderHandBar |
 | `998-oath-anims.js` | 111 | Oath animations (request HN): draw |  |
-| `998-oath-sound.js` | 147 | Oath sounds (request HO): a soft choir, struck bells and high chimes. one(t, n, B): t |  |
+| `998-oath-sound.js` | 145 | Oath sounds (request HO): a soft choir, struck bells and high chimes. one(t, n, B): t |  |
+| `998-oath-fx.js` | 278 | Oath card effects on the map (request HP): gold light, halos, bells and candles |  |
 | `998-pick-queue.js` | 44 | Request HJ: Draw-phase picks come one at a time. | pickBar |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

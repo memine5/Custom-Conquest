@@ -134,12 +134,10 @@
         sndTone({ at: B, dur: D * 0.7, type: "sine", f0: 392, f1: 523, gain: 0.02, atk: 0.3, wet: 0.6 });
       });
       for (var i = 0; i < 3; i++) chime(B, D * (0.1 + i * 0.12), N.e5 * (1 + i * 0.25), 0.02, "ochime" + (i % 2 ? "2" : ""));
-      bell(B, D * 0.62, N.c5, 0.05, "odbell");
     },
     disc: function (B, D) {
       choir(B, 0, N.f, 900, 0.035, "odchoir");
       for (var i = 0; i < 5; i++) chime(B, 150 + i * 150, N.g5 * (1 + i * 0.1), 0.025, "ochime" + (i % 2 ? "2" : ""));
-      bell(B, 1250, N.c6 / 2, 0.05, "odbell");
       chime(B, 1280, N.c6, 0.04);
     },
   };

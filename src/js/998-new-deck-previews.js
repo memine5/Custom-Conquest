@@ -105,6 +105,23 @@
     "arcana-counterspell": ["bbr", { B: [WIZ], C: [FOE] }, "B", {}, "Cancel an Event card or spell as it is played."],
     "arcana-gravity-well": ["bbr", { A: [FOE], B: [FOOT], C: [FOE] }, "B", {}, "Every unit on the spaces next to it is pulled in."],
     "arcana-truesight": ["bbr", { B: [WIZ], C: [FOE] }, "B", {}, "Reveal every hidden enemy and Trap card within 2 spaces."],
+    /* ---- Oath ---- */
+    "oath-sworn-oath": ["bbr", { B: [FOOT] }, "B", {}, "Your Oaths begin and you gain Faith when you keep them."],
+    "oath-lay-on-hands": ["bbr", { B: [FOOT] }, "B", {}, "Heal your units in a space."],
+    "oath-smite": ["bbr", { B: [FOE] }, "B", {}, "A beam of light hits an enemy group."],
+    "oath-booming-blade": ["bbr", { B: [FOE] }, "B", {}, "A blade of light hits an enemy group and rings out."],
+    "oath-blade-ward": ["bbr", { B: [FOOT] }, "B", {}, "Blades of light guard your group."],
+    "oath-shield-of-faith": ["bbr", { B: [FOOT] }, "B", {}, "A dome of light keeps all but unit attacks away."],
+    "oath-consecrate": ["bbr", { B: [FOOT] }, "B", {}, "The ground is made holy."],
+    "oath-blessing-of-might": ["bbr", { B: [FOOT] }, "B", {}, "Your units in a battle roll better."],
+    "oath-sanctuary": ["bbr", { B: [FOOT] }, "B", {}, "A white dome protects a space."],
+    "oath-martyr-s-stand": ["bbr", { B: [FOOT] }, "B", {}, "One unit holds the line."],
+    "oath-revivify": ["bbr", { B: [FOOT] }, "B", {}, "A fallen unit rises again."],
+    "oath-divine-intervention": ["bbr", { B: [FOOT], C: [FOE] }, "C", {}, "The sky opens."],
+    "oath-pilgrimage": ["bbr", { A: [FOOT] }, "A", {}, "A group gets +2 move."],
+    "oath-radiant-aura": ["bbr", { B: [FOOT] }, "B", {}, "The first hit each turn against each covered space is negated."],
+    "oath-penance": ["bbr", { B: [FOOT] }, "B", {}, "Broken Oaths turn into Faith."],
+    "oath-remove-curse": ["bbr", { B: [FOOT] }, "B", {}, "Negative statuses are burned away."],
   };
   /* draws one card's picture on the preview map the way mapFx does, then restores everything it borrowed */
   function paint(S, cid, spec, night, dl0) {

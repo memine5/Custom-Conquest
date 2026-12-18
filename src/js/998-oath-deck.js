@@ -942,4 +942,33 @@ function oaAuraBlock(t) {
     return r;
   };
 })();
+/* the cards that pick a unit or a battle (not a space) or nothing: the picture goes on the unit's space, the battle's space or your capital */
+(function () {
+  function spaceOf(id, p) {
+    if (id === oaId("Radiant Aura")) {
+      var u = G.units.filter(function (y) {
+        return y.id === +p.fuid;
+      })[0];
+      return u ? u.at : null;
+    }
+    if (id === oaId("Blessing of Might")) {
+      var b = oaBattleOf(G.cfx && G.cfx.k, p);
+      return b ? b.at : null;
+    }
+    return null;
+  }
+  [oaId("Radiant Aura"), oaId("Blessing of Might")].forEach(function (id) {
+    var f = FX[id];
+    FX[id] = function (k, p) {
+      var r = f.apply(this, arguments);
+      try {
+        if (r === "" && G.cfxNext && G.cfxNext.cid === id && !(G.cfxNext.at || []).length) {
+          var n = id === oaId("Blessing of Might") ? (oaBattleOf(k, p) || {}).at : spaceOf(id, p);
+          if (n !== null && n !== undefined) G.cfxNext.at = [n];
+        }
+      } catch (e) {}
+      return r;
+    };
+  });
+})();
 window.RealmOath = { id: oaId, st: oaSt, on: oaOn, faith: oaFaith, gain: oaGain, offer: oaOffer, settle: oaSettleAll, oaths: OATHS, data: OADATA, count: oaCount, aura: oaAuraBlock };
