@@ -34,11 +34,34 @@ th{font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;color:var(--mu
 .cd p{font-size:.9rem;margin:0}
 .cd em{display:block;margin-top:6px;font-size:.82rem;color:var(--mut)}
 .q{border-left:3px solid var(--warn);padding:4px 12px;margin:12px 0;color:var(--fg);max-width:68ch}
+
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:6px 0}
+.tot{font-size:.9rem;color:var(--mut)}.tot b{color:var(--fg)}
+button{font:inherit;cursor:pointer}
+.add{background:var(--c);color:#fff;border:0;border-radius:6px;padding:7px 14px;font-weight:600}
+.gold .add{color:#1d1b22}
+.cd{display:flex;flex-direction:column;gap:6px}
+.cd input,.cd textarea{font:inherit;width:100%;background:transparent;color:var(--fg);border:1px solid transparent;border-radius:4px;padding:3px 5px;margin:0;resize:vertical}
+.cd input:hover,.cd textarea:hover{border-color:var(--line)}
+.cd input:focus,.cd textarea:focus{outline:2px solid var(--c);outline-offset:0;border-color:transparent;background:var(--bg)}
+.cd .nm{font:600 1.02rem var(--disp)}
+.cd .ph,.cd .nt{font-size:.78rem;color:var(--mut)}
+.cd .tx{font-size:.9rem;min-height:5.2em}
+.ft{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:4px;border-top:1px solid var(--line)}
+.ft .cp{display:flex;align-items:center;gap:6px;font-size:.85rem}
+.ft .cp button{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:0;line-height:1}
+.ft .cp output{min-width:1.5em;text-align:center;font-weight:600}
+.ft .rm{margin-left:auto;background:transparent;border:0;color:var(--warn);font-size:.8rem;padding:4px 6px}
+.ft .rm.sure{background:var(--warn);color:#fff;border-radius:4px}
+.msg{margin:10px 0;padding:8px 12px;border-radius:6px;background:var(--goldbg);display:none}
+.msg.on{display:block}
+.empty{color:var(--mut);padding:18px;border:1px dashed var(--line);border-radius:6px;grid-column:1/-1}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;600&display=swap">
 <main>
+<div class="msg" id="msg"></div>
 <h1>Two new decks: Oath and Patron</h1>
-<p class="lede">A holy deck for paladins and priests, and a warlock deck whose Patron makes demands. Names, numbers and card text are drafts for you to edit. Nothing is built yet.</p>
+<p class="lede">A holy deck for paladins and priests, and a warlock deck whose Patron makes demands. Names, numbers and card text are drafts for you to edit. Nothing is built yet. Edit any card in place, change its copies, add or remove cards; changes save by themselves.</p>
 <section class="deck gold">
 <h2>Sanctum (holy: paladin and priest)</h2>
 <p>A deck of oaths, healing and smiting. Hard to kill and good at fighting what you cannot normally hurt, but it asks you to play by your own rules.</p>
@@ -57,7 +80,8 @@ th{font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;color:var(--mu
 <tr><td>Zeal</td><td>You capture at least one space this turn.</td></tr>
 <tr><td>Temperance</td><td>You played no more than one Event card this turn.</td></tr>
 </table></div>
-<h3>Cards (20 unique)</h3>
+<h3>Cards</h3>
+<div class="bar"><span class="tot" id="t1">Loading cards…</span><button type="button" class="add" data-deck="sanctum">Add a card</button></div>
 <div class="grid" id="g1"></div>
 </section>
 
@@ -75,7 +99,8 @@ th{font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;color:var(--mu
 <div class="rule"><ul><li>Spend at least 15g this turn.</li><li>Lose a unit in battle.</li><li>Ignite one of your own spaces.</li><li>Win a battle against a larger group.</li><li>Discard 2 cards.</li><li>Capture a space.</li><li>Move a group to a space not next to any of your units.</li><li>End the turn with no unit in your capital.</li><li>Play an Event card in both Move and Combat.</li><li>Retreat from a battle.</li><li>Have a unit in a dungeon.</li><li>Make an alliance.</li><li>Control a sea space.</li><li>Attack from a space with only one unit.</li><li>Destroy an enemy castle or wall.</li><li>Win a battle with fewer units.</li></ul></div>
 <h3>Boons and their Banes (10, draft)</h3>
 <div class="tw"><table><tr><th>Boon</th><th>You gain</th><th>Bane if you fail</th></tr><tr><td><b>Gold</b></td><td>Gain 15g.</td><td>Lose 10g.</td></tr><tr><td><b>Fury</b></td><td>Your first attack this turn deals +1 hit.</td><td>One of your units takes a hit.</td></tr><tr><td><b>Secrets</b></td><td>Draw 2 Event cards.</td><td>Discard 2 cards at random.</td></tr><tr><td><b>Passage</b></td><td>Teleport one group to any space of yours.</td><td>One group cannot move next turn.</td></tr><tr><td><b>Dread</b></td><td>Your units have First strike this turn.</td><td>Your weakest stack becomes Delirious (an enemy takes control for one turn).</td></tr><tr><td><b>Madness</b></td><td>One enemy group is Dazed this turn.</td><td>One of your groups is Dazed this turn.</td></tr><tr><td><b>Vigor</b></td><td>All your units heal 2 HP.</td><td>All your units lose 1 HP (they cannot die from it).</td></tr><tr><td><b>Legion</b></td><td>Spawn 3 Foot Soldiers at your capital.</td><td>Lose 3 Foot Soldiers (or fewer if you have fewer).</td></tr><tr><td><b>Shadow</b></td><td>One of your groups is Hidden this turn.</td><td>One of your groups is revealed and cannot hide next turn.</td></tr><tr><td><b>Tribute</b></td><td>Take 10g from the player with the most gold.</td><td>Give 10g to the player with the least gold.</td></tr></table></div>
-<h3>Cards (20 unique)</h3>
+<h3>Cards</h3>
+<div class="bar"><span class="tot" id="t2">Loading cards…</span><button type="button" class="add" data-deck="pact">Add a card</button></div>
 <div class="grid" id="g2"></div>
 </section>
 <section>
@@ -86,29 +111,56 @@ th{font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;color:var(--mu
 </section>
 </main>
 <script>
-var H=[
-["Swear the Oath","Draw phase · Lasting","Turn on Oath and Faith. Every Draw phase you swear one of three Oaths. Gain 1 Faith for keeping it, lose 1 for breaking it.","Opening card"],
-["Laying on of Hands","Any phase","Choice: heal one stack by up to 3 HP per unit, or heal one unit fully. Spend 2 Faith to heal an entire group.",""],
-["Smite","Combat phase","Deal 1 hit to one enemy group, or 3 hits if it contains an Undead, Demon or elite. Spend 1 Faith for +1 hit.",""],
-["Divine Shield","Any phase","One group is Warded this turn: the first hit against each unit is ignored.",""],
-["Consecrate","Move phase","Pick a space you control. Enemy units there roll with -1 this turn. Allied units there heal 1 HP at the start of your next turn.","Duration: this turn and next turn"],
-["Turn Undead","Combat phase","Choice: each enemy Undead in a battle you are in retreats at once, or takes 2 hits. Cost: 1 Faith.",""],
-["Blessing of Might","Combat phase","All your units in one battle get +1 to their attack rolls for 1 combat round. With 3 or more Faith, they get +1 for the whole battle.",""],
-["Sanctuary","Any phase","Pick one of your groups. Enemies cannot declare a battle against it this turn. It cannot attack this turn. Cost: 2 Faith.",""],
-["Martyr's Stand","Combat phase","Sacrifice one of your units in a battle. All your other units there heal fully and gain Tough this turn.",""],
-["Crusade","Move phase","Your groups get +1 move this turn. Groups that start next to an enemy get +2 instead. Cost: Oath of Valor or Zeal.",""],
-["Holy Ground","Recruit phase · Lasting","One of your regions heals your units 1 HP at the start of each turn, and enemy Undead cannot enter it.","Lasting"],
-["Judgment","Combat phase","Spend any amount of Faith. Deal that many hits to one enemy group, split as you choose.",""],
-["Resurrection","Recruit phase","Choice: return one of your units that died this turn to its space at half HP. Cost: 3 Faith.",""],
-["Divine Intervention","Any phase","When one of your groups would be destroyed in a battle, instead keep one unit at 1 HP, and the battle ends. Cost: 4 Faith.","Trap card (set in advance)"],
-["Shield of Faith","Combat phase","One stack gets +1 HP this turn (level 1 gets +2). With 3 or more Faith it also gets Tough.",""],
-["Bless the Host","Recruit phase","Units you recruit this turn enter Warded (the first hit against each is ignored). Cost: 1 Faith.",""],
-["Pilgrimage","Move phase","One group gets +2 move this turn. If it ends in a space with a dungeon or one of your castles, heal it 2 HP per unit.",""],
-["Radiant Aura","Combat phase · Lasting","While you hold 4 or more Faith, your units in every battle heal 1 HP at the end of each combat round.","Lasting"],
-["Word of Recall","Any phase","Teleport one of your groups to your capital or a castle. It cannot move again this turn.",""],
-["Penance","Draw phase","Gain 1 Faith for each Oath you broke since you last gained Faith, up to 2. Then discard a card.",""]];
-var W=[["Swear the Pact", "Draw phase · Lasting", "Bind yourself to the Patron. From then on it posts a Demand each turn, and you pick a Boon to go with it. Meet the Demand for the Boon, or suffer its Bane.", "Opening card"], ["Eldritch Blast", "Combat phase", "Deal 1 hit to one enemy group. If a Demand is open, deal 2 hits.", "Warlock"], ["Hex", "Move phase", "One enemy group is Hexed until the end of next turn: it rolls with -1, and takes +1 hit from the first attack against it each turn.", "Warlock"], ["Dark Bargain", "Any phase", "Choice: gain 15g, or draw 2 Event cards. Add a second Demand to this turn (the Patron wants more).", "Warlock · adds a second Demand"], ["Hellish Rebuke", "Any phase", "When an enemy hits one of your units, deal 1 hit back to that group. Set it in advance.", "Warlock · Trap card"], ["Pact Boon", "Recruit phase", "Gain your chosen Boon right now without meeting the Demand. The Patron still collects the Bane at the end of the turn.", "Pact"], ["Rejected Offer", "Any phase", "Swap this turn's Demand for another one from the pool. The Bane doubles if you fail the new Demand.", "Pact"], ["Soul Harvest", "Combat phase", "Count your enemy units killed this turn. Gain 5g for each and heal one of your units fully.", "Warlock"], ["Eldritch Invocation", "Any phase", "Cast any Pact card from your discard pile once. It is then removed from the game. Cost: suffer the Bane of your current Boon.", "Pact"], ["Eldritch Smite", "Combat phase", "One of your units deals one extra hit in one battle for each Bane you have suffered this game, up to 3.", ""], ["Fiendish Vigor", "Combat phase", "Spend 5g. One stack heals fully and gains Tough this turn.", ""], ["Agonizing Blast", "Combat phase", "Deal 3 hits to one enemy group, split as you choose. If you fail this turn's Demand, you suffer its Bane twice.", "Raises the stakes"], ["Devil's Sight", "Move phase", "Your groups see every hidden unit and trap within 2 spaces this turn. Open Demands count that as a move.", ""], ["Pact of the Chain", "Recruit phase · Lasting", "Spawn a Familiar (level 1, 2 HP, Flying, move 3) at your capital. It is destroyed the next time you suffer a Bane.", "Lasting"], ["Dispel Magic", "Any phase", "Cancel the effect of one Event card another player just played. You also suffer your chosen Boon's Bane, even if you meet the Demand.", "Counter"], ["Armor of Shadows", "Combat phase", "One stack gets +1 HP this turn (level 1 gets +2). If you chose Fury this turn, it is also Tough.", ""], ["Misty Step", "Move phase", "Teleport one group to a space within 3 spaces. It cannot move again this turn. Cost: 5g, or free if you chose Passage this turn.", ""], ["Summon Fiend", "Recruit phase", "Spawn an Imp (level 1, 3 HP, Flying) at your capital for each Demand you have met this game (up to 3). It disappears at the end of next turn.", "Duration: this turn and next turn"], ["Pact of the Blade", "Combat phase", "One of your units gets +2 to its attack rolls and First strike this turn. If it dies, you lose up to 5g at your next Income.", ""], ["Whispers", "Draw phase", "Look at another player's hand. If a Demand is open, discard one card from it at random.", ""]];
-function draw(id,a){document.getElementById(id).innerHTML=a.map(function(c){return '<div class="cd"><b></b><i></i><p></p><em></em></div>'}).join('');
-var n=document.getElementById(id).children;a.forEach(function(c,i){n[i].children[0].textContent=c[0];n[i].children[1].textContent=c[1];n[i].children[2].textContent=c[2];n[i].children[3].textContent=c[3]||''})}
-draw('g1',H);draw('g2',W);
+var cards={},nodes={},db=null,timers={};
+var DECKS={sanctum:{grid:"g1",tot:"t1"},pact:{grid:"g2",tot:"t2"}};
+function msg(t){var m=document.getElementById("msg");m.textContent=t||"";m.classList.toggle("on",!!t)}
+function mkfield(tag,cls,f,id,ph){var e=document.createElement(tag);e.className=cls;e.dataset.f=f;e.placeholder=ph;e.setAttribute("aria-label",ph);
+ if(tag==="input")e.type="text";e.addEventListener("input",function(){queue(id,f,e.value)});return e}
+function queue(id,f,v){var k=id+"|"+f;clearTimeout(timers[k]);timers[k]=setTimeout(function(){save(id,f,v)},500)}
+function save(id,f,v){if(!db)return;var o={};o[f]=v;db.doc("cards/"+id).update(o).then(function(){msg("")},fail)}
+function fail(e){msg("Could not save: "+((e&&e.message)||"editing needs write access to this page")+".")}
+function mknode(id){
+ var c=document.createElement("div");c.className="cd";c.dataset.id=id;
+ c.appendChild(mkfield("input","nm","name",id,"Card name"));
+ c.appendChild(mkfield("input","ph","phase",id,"Phase"));
+ c.appendChild(mkfield("textarea","tx","text",id,"Rules text"));
+ c.appendChild(mkfield("input","nt","note",id,"Note (optional)"));
+ var ft=document.createElement("div");ft.className="ft";
+ var cp=document.createElement("div");cp.className="cp";
+ var lab=document.createElement("span");lab.textContent="Copies";
+ var mi=document.createElement("button");mi.type="button";mi.textContent="\u2212";mi.setAttribute("aria-label","One fewer copy");
+ var out=document.createElement("output");
+ var pl=document.createElement("button");pl.type="button";pl.textContent="+";pl.setAttribute("aria-label","One more copy");
+ mi.onclick=function(){bump(id,-1)};pl.onclick=function(){bump(id,1)};
+ cp.append(lab,mi,out,pl);
+ var rm=document.createElement("button");rm.type="button";rm.className="rm";rm.textContent="Remove";
+ var armed=0;rm.onclick=function(){if(!armed){armed=1;rm.classList.add("sure");rm.textContent="Remove for good?";setTimeout(function(){armed=0;rm.classList.remove("sure");rm.textContent="Remove"},3000);return}
+  if(db)db.doc("cards/"+id).delete().catch(fail)};
+ ft.append(cp,rm);c.appendChild(ft);return c}
+function bump(id,d){var c=cards[id];if(!c||!db)return;var n=Math.max(0,(c.copies||0)+d);c.copies=n;paint(id);db.doc("cards/"+id).update({copies:n}).catch(fail)}
+function paint(id){var c=cards[id],n=nodes[id];if(!c||!n)return;
+ n.querySelectorAll("[data-f]").forEach(function(e){var v=c[e.dataset.f]||"";if(document.activeElement!==e&&e.value!==v)e.value=v});
+ n.querySelector("output").textContent=c.copies||0;totals()}
+function totals(){Object.keys(DECKS).forEach(function(d){var n=0,u=0;Object.keys(cards).forEach(function(i){if(cards[i].deck===d){u++;n+=cards[i].copies||0}});
+ var t=document.getElementById(DECKS[d].tot);t.innerHTML="<b></b>";t.firstChild.textContent=u+" cards, "+n+" copies in the deck"})}
+function place(d){var g=document.getElementById(DECKS[d].grid);
+ var ids=Object.keys(cards).filter(function(i){return cards[i].deck===d}).sort(function(a,b){return (cards[a].order||0)-(cards[b].order||0)});
+ ids.forEach(function(i){if(nodes[i].parentNode!==g)g.appendChild(nodes[i])});
+ ids.forEach(function(i,k){if(g.children[k]!==nodes[i])g.insertBefore(nodes[i],g.children[k]||null)});
+ var em=g.querySelector(".empty");if(!ids.length){if(!em){em=document.createElement("div");em.className="empty";em.textContent="No cards yet. Use Add a card to start this deck.";g.appendChild(em)}}else if(em)em.remove()}
+function apply(snap){
+ snap.docChanges().forEach(function(ch){var id=ch.doc.id;
+  if(ch.type==="removed"){delete cards[id];if(nodes[id]){nodes[id].remove();delete nodes[id]}return}
+  cards[id]=ch.doc.data();if(!nodes[id])nodes[id]=mknode(id);paint(id)});
+ Object.keys(DECKS).forEach(place);totals()}
+function addCard(d){if(!db)return;var ord=0;Object.keys(cards).forEach(function(i){if(cards[i].deck===d)ord=Math.max(ord,cards[i].order||0)});
+ db.collection("cards").add({deck:d,order:ord+1,name:"New card",phase:"Any phase",text:"Rules text.",note:"",copies:1}).catch(fail)}
+document.querySelectorAll(".add").forEach(function(b){b.onclick=function(){addCard(b.dataset.deck)}});
+Object.keys(DECKS).forEach(function(d){document.getElementById(DECKS[d].tot).textContent="Loading cards\u2026"});
+(async function(){
+ var to=setTimeout(function(){msg("Cards did not load. Reopen the page or check that you are signed in.")},10000);
+ try{db=await claude.use("db")}catch(e){db=null}
+ if(!db){clearTimeout(to);msg("Cards are stored in this page's database, which is not available here. Sign in to view and edit them.");Object.keys(DECKS).forEach(function(d){document.getElementById(DECKS[d].tot).textContent=""});return}
+ db.collection("cards").onSnapshot(function(s){clearTimeout(to);apply(s)},function(e){clearTimeout(to);msg("Could not load cards: "+(e&&e.message||"error"))});
+})();
 </script>
