@@ -17,7 +17,7 @@ var CHANGELOG = [
     cur: true,
     title: "Everything since the last merge",
     areas: [
-      ["misc", ["Descriptions of cards, keywords and rules were checked and made consistent."]],
+      ["misc", ["Descriptions of cards, keywords and rules were checked and made consistent.","The Settings tab has a Gameplay section for this device: animation speed (slow, normal, fast), skipping card pictures on the map, asking before you end a phase that still has something to do, and a player number on every stack for colour-blind players."]],
       [
         "map",
         [
@@ -41,7 +41,7 @@ var CHANGELOG = [
       ],
       [
         "rules",
-        [
+        ["Two new lobby rules. No alliances switches alliance offers off. Turn timer gives Move, Recruit and the other phases a time limit you pick in the lobby, and when it runs out everyone who has not pressed Next is marked done.",
           "Comet Seer is now The Astral Magus, the Arcana boss. Its Trophy card, Astral Tome, gives you a free Meteor Shower or Disintegrate bonus card every turn (up to 2).",
           "World bosses for Nebula, Beast, Chord and Eclipse. The Void Weaver can Blink, places Nebula stars that work for it like they do for a player and form constellations, and leaves a star trail when it chases (Trophy Orrery: a bonus Star Chart card every turn). Packlord Gnarl calls guardians that defend it (Trophy Alpha's Mantle: 2 allied guardians at your capital every turn). The Dread Conductor gains dice each combat round and, as the Worldbound boss, lowers enemy dice each round (Trophy Encore Baton: draw a card when you play a card). The Pale Eclipse heals by Day and hits harder at Night (Trophy Crown of Dusk: First strike at Night, Tough by Day).",
           "New lobby modifier, Biome effects: every biome has one rule for its whole region, shown in the hover text of its spaces, in the Glossary and in the new Regions tab of the Codex. A short label under each region\u2019s bonus number on the map names the rule. Plains give +1 move, Forest and Dark forest hide units, Desert costs and Flower fields give 1g per group, Mountains and Valley help defenders, Badlands help attackers, Swamp slows, Tundra may freeze, Red woods cancel the first hit, Grassland makes retreats succeed, Salt flats hide nothing, Mushroom grove may turn units neutral, Bog lets ships in, Shrubland ignites a space every turn, Cliffs protect fliers from ground units, Canyon costs all remaining move to enter, Orchard gives 1g per owned space, Caves block card damage, Frozen lake can make a moving unit slip, Meadow units can\u2019t start battles, and Volcano, Jungle, Savanna and Wasteland spawn roaming neutral creatures.",

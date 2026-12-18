@@ -11,7 +11,7 @@ var SNDKINDS = [
   ["move", "Move and unit sounds"],
   ["ui", "Menu and interface sounds"],
 ];
-var SETST = { on: true, vol: 0.6, kinds: {}, gest: false, deckAt: -9999 };
+var SETST = { on: true, vol: 0.6, kinds: {}, gest: false, deckAt: -9999, anim: "normal", skipfx: false, confirm: false, cb: false };
 (function () {
   try {
     var s = JSON.parse(localStorage.getItem("realm-settings"));
@@ -19,6 +19,10 @@ var SETST = { on: true, vol: 0.6, kinds: {}, gest: false, deckAt: -9999 };
       if (typeof s.on === "boolean") SETST.on = s.on;
       if (typeof s.vol === "number") SETST.vol = Math.max(0, Math.min(1, s.vol));
       if (s.kinds && typeof s.kinds === "object") SETST.kinds = s.kinds;
+      if (s.anim === "slow" || s.anim === "fast") SETST.anim = s.anim;
+      SETST.skipfx = !!s.skipfx;
+      SETST.confirm = !!s.confirm;
+      SETST.cb = !!s.cb;
     }
   } catch (e) {}
   /* set the state directly: the audio context is only made on the first click or key press */
@@ -27,7 +31,7 @@ var SETST = { on: true, vol: 0.6, kinds: {}, gest: false, deckAt: -9999 };
 })();
 function setSave() {
   try {
-    localStorage.setItem("realm-settings", JSON.stringify({ on: SETST.on, vol: SETST.vol, kinds: SETST.kinds }));
+    localStorage.setItem("realm-settings", JSON.stringify({ on: SETST.on, vol: SETST.vol, kinds: SETST.kinds, anim: SETST.anim, skipfx: SETST.skipfx, confirm: SETST.confirm, cb: SETST.cb }));
   } catch (e) {}
 }
 /* true when a sound of this kind may play now */
@@ -153,7 +157,12 @@ function setDraw(B) {
     '<p class="hint2">Play these sounds:</p>' +
     kinds +
     '<div><button type="button" id="set-test">▶ Test sound</button></div>' +
-    '<p class="hint2">Your browser only starts sound after your first click. Sound settings are saved on this device only.</p>';
+    '<p class="hint2">Your browser only starts sound after your first click. Sound settings are saved on this device only.</p>' +
+    '<h3>🎮 Gameplay</h3><label class="setrow">Animation speed <select id="set-anim" aria-label="Animation speed"><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>' +
+    '<label class="setrow"><input type="checkbox" id="set-skipfx"> Skip card pictures on the map (the sound and the log stay)</label>' +
+    '<label class="setrow"><input type="checkbox" id="set-confirm"> Ask before ending a phase when you still have something to do</label>' +
+    '<label class="setrow"><input type="checkbox" id="set-cb"> Show each player\u2019s number on their stacks</label>' +
+    '<p class="hint2">These options are saved on this device only. Animation speed changes the map effects and glides, not the sounds.</p>';
   B.appendChild(ov);
   document.getElementById("set-on").addEventListener("change", function () {
     setApplyOn(this.checked);
@@ -176,6 +185,16 @@ function setDraw(B) {
       [523, 659, 784].forEach(function (f, i) {
         sndTone({ at: i * 120, dur: 320, type: "triangle", f0: f, f1: f, gain: 0.1, atk: 0.02, wet: 0.2 });
       });
+    });
+  });
+  [["set-anim", "anim"], ["set-skipfx", "skipfx"], ["set-confirm", "confirm"], ["set-cb", "cb"]].forEach(function (p) {
+    var el = document.getElementById(p[0]);
+    if (p[1] === "anim") el.value = SETST.anim;
+    else el.checked = !!SETST[p[1]];
+    el.addEventListener("change", function () {
+      SETST[p[1]] = p[1] === "anim" ? el.value : el.checked;
+      setSave();
+      if (p[1] === "cb" && G) render();
     });
   });
   document.getElementById("set-on").checked = SETST.on;

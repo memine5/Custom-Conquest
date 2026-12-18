@@ -524,6 +524,14 @@ var GTERMS = [
     "A win condition. Each player starts with the boss of their deck in their homeland and with that deck\u2019s Trophy card. The homeland is the boss\u2019s lair. The boss moves by itself, grows stronger every 5 turns and takes no damage from cards. Pick its behaviour in the Move phase by clicking it: Roam homeland, Guard, Chase another player or Hold position. A new behaviour starts next turn. A player whose boss is destroyed is out and gets no reward for it. The last player with a living boss wins.",
   ],
   [
+    "Turn timer",
+    "A lobby modifier. Each phase has a time limit that you pick in the lobby for Move, Recruit and the other phases. A countdown shows next to the phase bar. When it runs out, every player who has not pressed Next is marked done. Battles are never cut short.",
+  ],
+  [
+    "No alliances",
+    "A lobby modifier. Players cannot offer or accept alliances, so every player plays for themselves.",
+  ],
+  [
     "Random events",
     "A lobby modifier. From turn 2 a random event starts every turn and lasts that turn. A popup shows it for a few seconds. An event is not played again until every other event has been played. The Events tab of the Codex lists them all.",
   ],

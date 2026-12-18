@@ -1631,7 +1631,7 @@ function renderPlayers() {
       } else if (out) {
         box.appendChild(mk("div", "Alliance offer sent — waiting for " + F[q].name + " to answer.", "hint allyst"));
         ab("Withdraw offer", { a: "allycancel", to: q });
-      } else {
+      } else if (!G.noally) {
         var pb = ab("Offer an alliance (" + ALLYCOST + "g)", { a: "allyreq", to: q });
         if (pb && !G.sandbox && (G.gold[me] | 0) < ALLYCOST) pb.disabled = true;
       }
