@@ -39,7 +39,7 @@ var ARSPELLS = [
     "stars-starlance",
   ],
   ["Siphon Mana", "Conquest", 5, "Gain 5 mana for each space you captured this turn. Maximum 20 mana.", "", []],
-  ["Soul Harvest", "Conquest", 10, "Gain 1 mana for each enemy unit you killed this turn, rounded down to a multiple of 5. Maximum 20 mana.", "", []],
+  ["Soul Harvest", "Conquest", 10, "Gain 1 mana for each enemy unit you destroyed this turn, rounded down to a multiple of 5. Maximum 20 mana.", "", []],
   ["Shield", "Recruit", 10, "Pick a space you or an ally control. Place a Shield over it and the spaces next to it that blocks damaging effects.", "sleet-snowglobe"],
   ["Conjure Army", "Recruit", 5, "The next unit you buy this turn is free and can be placed on any space you control.", "", []],
   ["Alchemy", "Income", 5, "Gain 5g.", "", []],
@@ -417,7 +417,7 @@ FX[arId("Siphon Mana")] = function (k) {
 FX[arId("Soul Harvest")] = function (k) {
   var n = arTurnN(arSt(k).kil),
     g = Math.min(20, Math.floor(n / 5) * 5);
-  if (!g) return "You need to have killed at least 5 enemy units this turn.";
+  if (!g) return "You need to have destroyed at least 5 enemy units this turn.";
   arGain(k, g);
   log("🔮 " + F[k].name + " harvests " + g + " mana from " + n + " fallen enemy units.");
   return "";

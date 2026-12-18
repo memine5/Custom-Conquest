@@ -462,7 +462,7 @@ var HOWTO = [
   ],
   [
     "A turn",
-    "<p class='hwlead'>All players take their turn at the same time. Every turn runs through six phases.</p><div class='hwphases'><span><b>1</b>Draw</span><span><b>2</b>Move</span><span><b>3</b>Combat</span><span><b>4</b>Conquest</span><span><b>5</b>Recruit</span><span><b>6</b>Income</span></div><ul><li><b>Draw</b>: everyone draws an Event card (and Treasure). Play any Draw cards. You can discard Event cards at any time.</li><li><b>Move</b>: drag a unit token onto a highlighted space. Moving into an enemy space starts a battle there. A <b>Plan</b> step comes first so cards can be played before anything moves, then <b>Go</b>.</li><li><b>Combat</b>: every space holding enemies becomes a battle (see Combat). Like Move, a <b>Plan</b> step comes first, then <b>Strike</b>.</li><li><b>Conquest</b>: any space holding only your units becomes yours. Heroes in cleared dungeons collect their reward.</li><li><b>Recruit</b>: buy new units at your castles, and promote a unit to an elite if you can.</li><li><b>Income</b>: collect gold (see Regions and income).</li></ul><p class='hwtip'>Press <b>Next</b> (online: <b>Ready</b>) when you are done with a phase. The phase ends when every player has pressed it. <b>Auto lock-in</b> presses it for you at the start of every phase. Phases where nobody can act are skipped. Setup comes before turn 1: spend your starting gold on units.</p>",
+    "<p class='hwlead'>All players take their turn at the same time. Every turn runs through six phases.</p><div class='hwphases'><span><b>1</b>Draw</span><span><b>2</b>Move</span><span><b>3</b>Combat</span><span><b>4</b>Conquest</span><span><b>5</b>Recruit</span><span><b>6</b>Income</span></div><ul><li><b>Draw</b>: everyone draws an Event card (and Treasure). Play any Draw cards. You can discard Event cards at any time.</li><li><b>Move</b>: drag a unit token onto a highlighted space. Moving into an enemy space starts a battle there. A <b>Plan</b> step comes first so cards can be played before anything moves, then <b>Go</b>.</li><li><b>Combat</b>: every space holding enemies becomes a battle (see Combat). Like Move, a <b>Plan</b> step comes first, then <b>Strike</b>.</li><li><b>Conquest</b>: any space holding only your units becomes yours. Heroes in cleared dungeons collect their reward.</li><li><b>Recruit</b>: buy new units at your castles, and an elite if you have an artifact and the Elites modifier is on.</li><li><b>Income</b>: collect gold (see Regions and income).</li></ul><p class='hwtip'>Press <b>Next</b> (online: <b>Ready</b>) when you are done with a phase. The phase ends when every player has pressed it. <b>Auto lock-in</b> presses it for you at the start of every phase. Phases where nobody can act are skipped. Setup comes before turn 1: spend your starting gold on units.</p>",
     "🔁",
   ],
   [
@@ -525,7 +525,7 @@ var GTERMS = [
   ],
   [
     "Random events",
-    "A lobby modifier. From turn 2 a random event starts every turn and lasts that turn. A popup shows it. An event is not played again until every other event has been played. The Events tab of the Codex lists them all.",
+    "A lobby modifier. From turn 2 a random event starts every turn and lasts that turn. A popup shows it for a few seconds. An event is not played again until every other event has been played. The Events tab of the Codex lists them all.",
   ],
   [
     "Biome effects",
@@ -541,7 +541,7 @@ var GTERMS = [
   ],
   [
     "Trophy cards",
-    "Part of World bosses. Beating a lair boss wins its Trophy card, which stays in your hand after your Treasure cards. You hold one Trophy card at a time: if you beat a different boss you choose to keep yours or swap. Another player who beats the same boss takes the card from you.",
+    "A card won by beating a boss, or given at the start by the Boss kingdoms win condition or the Start with the Trophy card of your deck rule. It stays in your hand after your Treasure cards. You hold one Trophy card at a time: if you beat a different boss, you pick to keep yours or swap. Another player who beats the same boss takes the card from you.",
   ],
   [
     "Boss keywords",

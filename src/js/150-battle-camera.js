@@ -4296,13 +4296,13 @@ var LSET = [
   {
     k: "bigboss",
     t: "Worldbound boss",
-    d: "One extra boss sits in the middle of the map with double HP and 50% more dice. Beating it pays 100g (scaled by its strength), 1 artifact and the Trophy card of your own deck (taken from the player who held it), and the winner chooses a player: the Worldbound boss then marches on that player\u2019s closest unit until someone beats it or it destroys that player\u2019s capital, then walks back to the middle.",
+    d: "One extra boss sits in the middle of the map with double HP and 50% more dice. Beating it pays 100g (scaled by its strength), 1 artifact and the Trophy card of your own deck (taken from the player who held it), and the winner picks a player. The Worldbound boss then marches on that player\u2019s closest unit until someone beats it (a boss beaten while chasing pays only the gold and the artifact) or it destroys that player\u2019s capital, then walks back to the middle.",
     def: false,
   },
   {
     k: "biomefx",
     t: "Biome effects",
-    d: "Every biome has its own rule, listed in the hover text of its spaces and in the Glossary. For example Mountains give defenders +1, Swamp slows units, Caves shield units from card damage and some biomes spawn roaming creatures.",
+    d: "Every biome has its own rule. A short label shows under the region bonus on the map, and the hover text of a space and the Regions tab of the Codex list the full rule. For example Mountains give defenders +1, Swamp slows units, Caves shield units from card damage and some biomes spawn roaming creatures.",
     def: false,
   },
   {

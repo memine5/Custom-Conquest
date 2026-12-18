@@ -24,7 +24,7 @@ var CUSET = [
   {
     k: "cu3",
     t: "Home defence",
-    d: "A kingdom that is behind gains 1g for each of its units killed by an enemy while fighting on its own homeland. The most it can gain in one turn grows with the gap, up to the number set here.",
+    d: "A kingdom that is behind gains 1g for each of its units destroyed by an enemy while fighting on its own homeland. The most it can gain in one turn grows with the gap, up to the number set here.",
     n: "cu3n",
     nl: "gold cap per turn at the biggest gap",
     v: 5,
