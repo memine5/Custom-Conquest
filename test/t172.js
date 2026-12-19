@@ -94,7 +94,7 @@ ok(!bad(salt)&&!bad(smk)&&!bad(fate),'no NaN in any decoration path');
 // ---- 5. lock-in sounds per deck
 d.dispatchEvent(new w.Event('pointerdown'));w.document.dispatchEvent(new w.Event('pointerdown'));
 const S=w.RealmSound;const run=(dk)=>{nodes=0;S.st.voice={};S.ui('lock',dk);return nodes};
-const decks=['stone','spark','forge','nature','stars','momentum','blood','greed','fate','illusion','sleet','smoke','undead','beast','chord','eclipse','arcana','oath'];
+const decks=['stone','spark','forge','nature','stars','momentum','blood','greed','fate','illusion','sleet','smoke','undead','beast','chord','eclipse','arcana','oath','pact'];
 const sizes=decks.map(run);
 ok(sizes.every(n=>n>0&&n<40),'every deck has a lock sound: '+sizes.join(','));
 ok(Object.keys(CL.SNDLOCK).length===decks.length&&decks.every(k=>CL.SNDLOCK[k]),'one recipe per deck');

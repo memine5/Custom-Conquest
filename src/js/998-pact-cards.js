@@ -40,6 +40,19 @@ OPTPK.pa_pl = 0;
 function paFxId(n) {
   return paId(n);
 }
+/* the picture size of a card that grows with its amount: tier 1 Small, 2 Medium, 3 Big; at = the spaces it plays on; x = the amount */
+function paSize(id, tier, at, x) {
+  if (G && G.cfxNext && G.cfxNext.cid === id) {
+    G.cfxNext.tier = tier;
+    G.cfxNext.at = at;
+    G.cfxNext.x = x;
+  }
+}
+/* the secret Wicked Reflection is shown when it deals its hits back: one picture and sound on the battle's space */
+function paReveal(k, rb) {
+  G.cfxNext = { cid: paFxId("Wicked Reflection"), at: [rb.at], aff: [], sac: [], q: {}, grp: null, x: { h: rb.n }, tier: 0 };
+  annCard(k, paFxId("Wicked Reflection"), true);
+}
 function paBlastHits(k, s) {
   return Math.min(10, 1 + s.met + (s.pbank || 0));
 }
@@ -69,6 +82,7 @@ FX[paFxId("Eldritch Blast")] = function (k, p) {
   if (n2 >= 0) s.split = 0;
   chHits(k, n, each, "pa-blast");
   if (n2 >= 0) chHits(k, n2, each, "pa-blast");
+  paSize(paFxId("Eldritch Blast"), each >= 6 ? 3 : each >= 3 ? 2 : 1, n2 >= 0 ? [n, n2] : [n], { h: each });
   log("🌹 " + F[k].name + "’s Eldritch Blast hits " + cells[n].name + (n2 >= 0 ? " and " + cells[n2].name : "") + " " + each + " time" + (each === 1 ? "" : "s") + (n2 >= 0 ? " each" : "") + ".");
   return "";
 };
@@ -112,7 +126,7 @@ FX[paFxId("Wicked Reflection")] = function (k, p) {
     return r.t === G.turn && r.at !== n;
   });
   s.reb.push({ at: n, t: G.turn, n: 0 });
-  log("🌹 " + F[k].name + " marks the group at " + cells[n].name + " with a Wicked Reflection.");
+  plog(k, "🌹 You mark the group at " + cells[n].name + " with a Wicked Reflection.");
   return "";
 };
 FXSPEC[paFxId("Wicked Reflection")] = ["gat"];
@@ -174,6 +188,7 @@ FX[paFxId("Unseelie Muster")] = function (k) {
   if (!n) return "You have not met a Demand yet.";
   if (at < 0) return "You need a capital.";
   for (var i = 0; i < n; i++) addUnit("foot", k, at);
+  paSize(paFxId("Unseelie Muster"), n >= 30 ? 3 : n >= 15 ? 2 : 1, [at], { u: n });
   log("🌹 " + F[k].name + " calls " + n + " Foot Soldiers out of the briars at " + cells[at].name + ".");
   return "";
 };
@@ -299,6 +314,7 @@ FXSPEC[paFxId("Whispering Glass")] = ["pa_pl"];
             if (rb.t !== G.turn || rb.at !== b.at || rb.done) return;
             rb.done = 1;
             if (rb.n > 0 && chFoes(k, rb.at).length) {
+              paReveal(k, rb);
               chHits(k, rb.at, rb.n, "pa-rebuke");
               log("🌹 Wicked Reflection deals " + rb.n + " hit" + (rb.n === 1 ? "" : "s") + " back at " + cells[rb.at].name + ".");
             }
@@ -410,6 +426,7 @@ function paCounter(k) {
   return "";
 }
 Object.assign(window.RealmPact, {
+  reveal: paReveal,
   kw: function (u, k) {
     return kw(u, k);
   },

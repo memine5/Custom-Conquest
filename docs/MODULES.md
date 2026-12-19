@@ -45,8 +45,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `460-map-anims-draw-style.js` | 503 | card-draw style map animations: change of plans, reroll, mounting dread |  |
 | `470-hover-effects.js` | 196 | hover: show temporary effects on units and kingdoms |  |
 | `480-card-cut-in-camera.js` | 1201 | card "cut-in" camera: split-screen close-ups of the affected spaces | pfxTop, polLayer |
-| `490-discard-anims.js` | 1441 | discard animations (per deck) | renderHandBar |
-| `500-draw-anims.js` | 999 | Per-deck draw animations |  |
+| `490-discard-anims.js` | 1443 | discard animations (per deck) | renderHandBar |
+| `500-draw-anims.js` | 1005 | Per-deck draw animations |  |
 | `510-stars-deck.js` | 3206 | Stars deck (celestial magic: utility and ranged attacks) | loadLib, fxOpts2, doPlayFx, doPlay, hmax, counterNeeded, doCounter, adj, shownTo, kw, TRAPT_NAME, trapIcon |
 | `520-stone-deck.js` | 2845 | Stone deck (construction, defences and stone) | loadLib, revertTransforms, maxHp, secretCard, annCard, kw, reachCore, doMove, doPlayFx, fxOpts2, render |
 | `530-blood-pentagrams.js` | 141 | Blood pentagrams: a blood-red summoning circle with a pentagram is drawn under every Blood effect (map + codex previews) | mapFx |
@@ -244,8 +244,11 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-oath-anims.js` | 121 | Oath animations (request HN): draw |  |
 | `998-oath-sound.js` | 233 | Oath sounds (request HO): a soft choir, struck bells and high chimes. Smite and the Divine Intervention strike are hits of power instead: cracks, zaps, thumps and rumbles. one(t, n, B): t |  |
 | `998-oath-fx.js` | 398 | Oath card effects on the map (request HP): gold light, halos, bells and candles |  |
-| `998-pact-deck.js` | 890 | Pact deck (Request HU): a fae Patron posts Demands, you pick a Boon to go with each one. | loadLib, settle, fightRound0, startBattles, doMove, doBuy, doPlayFx, doRetreat, doDiscard, doTSell, commit, drawPhase, nextPhase, snapshot, renderHandBar, render |
+| `998-pact-deck.js` | 896 | Pact deck (Request HU): a fae Patron posts Demands, you pick a Boon to go with each one. | loadLib, secretCard, settle, fightRound0, startBattles, doMove, doBuy, doPlayFx, doRetreat, doDiscard, doTSell, commit, drawPhase, nextPhase, snapshot, renderHandBar, render |
 | `998-pact-boons.js` | 796 | Pact deck (Request HU), part 2: the 27 Boon and Bane pairs. PABOONS | rollSet, madTier, kw, mvOf, okT, autoHid, doPlayFx, doBuy |
-| `998-pact-cards.js` | 422 | Pact deck (Request HU), part 3: the 16 card effects. | fxOpts2, fxWhyNot, rollSet, dealHit0, fightRound0, paStartTurn, counterNeeded, doCounter |
+| `998-pact-cards.js` | 434 | Pact deck (Request HU), part 3: the 16 card effects. | fxOpts2, fxWhyNot, rollSet, dealHit0, fightRound0, paStartTurn, counterNeeded, doCounter |
+| `998-pact-anims.js` | 132 | Pact animations (request HW): draw |  |
+| `998-pact-fx.js` | 299 | Pact card effects on the map (request HW): lilac fae magic, thorns, moths, glass and gold |  |
+| `998-pact-sound.js` | 189 | Pact sounds (request HW): fae glass chimes, whispers, tinkling coins and a few wicked low stings. Eldritch Blast and Unseelie Muster grow with their size. one(t, n, B): t |  |
 | `998-pick-queue.js` | 44 | Request HJ: Draw-phase picks come one at a time. | pickBar |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

@@ -122,6 +122,22 @@
     "oath-radiant-aura": ["bbr", { B: [FOOT] }, "B", {}, "The first hit each turn against each covered space is negated."],
     "oath-penance": ["bbr", { B: [FOOT] }, "B", {}, "Broken Oaths turn into Faith."],
     "oath-remove-curse": ["bbr", { B: [FOOT] }, "B", {}, "Negative statuses are burned away."],
+    "pact-seal-the-bargain": ["bbr", { B: [FOOT] }, "B", {}, "A lilac wax seal binds you to the Fae Patron."],
+    "pact-eldritch-blast": ["bbr", { B: [FOE] }, "B", { h: 3 }, "Bolts of lilac light hit an enemy group. More hits, more bolts."],
+    "pact-hex": ["bbr", { B: [FOE] }, "B", {}, "A lilac sigil turns over an enemy group."],
+    "pact-honeyed-terms": ["bbr", { B: [FOOT] }, "B", {}, "Sweet terms: gold or cards."],
+    "pact-wicked-reflection": ["bbr", { B: [FOOT] }, "B", { h: 3 }, "A hidden mirror throws the hits back at the enemy."],
+    "pact-gift-unbidden": ["bbr", { B: [FOOT] }, "B", {}, "A gift with thorns inside."],
+    "pact-three-wishes": ["bbr", { B: [FOOT] }, "B", {}, "Three stars rise, one for each wish."],
+    "pact-fairy-toll": ["bbr", { B: [FOOT] }, "B", {}, "Coins pay the Patron's toll."],
+    "pact-unseelie-muster": ["bbr", { B: [FOOT] }, "B", { u: 15 }, "Briars burst open and Foot Soldiers rise. More called, more soldiers."],
+    "pact-bottled-moonlight": ["bbr", { B: [FOOT] }, "B", {}, "Moonlight is corked in a bottle."],
+    "pact-fey-surge": ["bbr", { B: [FOOT] }, "B", {}, "A surge of fey power crackles through a group."],
+    "pact-second-dance": ["bbr", { B: [FOOT] }, "B", {}, "The dance begins again."],
+    "pact-echoing-bolt": ["bbr", { B: [FOE] }, "B", {}, "A bolt and its echoes."],
+    "pact-unweave": ["bbr", { B: [FOE] }, "B", {}, "A spell comes undone thread by thread."],
+    "pact-fae-gold": ["bbr", { B: [FOOT] }, "B", {}, "Fae gold rains down."],
+    "pact-whispering-glass": ["bbr", { B: [FOE] }, "B", {}, "A glass shows an enemy's hand."],
   };
   /* draws one card's picture on the preview map the way mapFx does, then restores everything it borrowed */
   function paint(S, cid, spec, night, dl0) {

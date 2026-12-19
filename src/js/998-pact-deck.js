@@ -94,6 +94,12 @@ Object.assign(FLAV, {
 });
 SEALIDS.lasting.push(paId("Seal the Bargain"));
 SEALIDS.secret.push(paId("Wicked Reflection"));
+(function () {
+  var sc = secretCard;
+  secretCard = function (cid) {
+    return cid === paId("Wicked Reflection") || sc(cid);
+  };
+})();
 /* ---------- state ---------- */
 function paFx() {
   var f = ensureFx();
