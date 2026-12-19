@@ -61,5 +61,7 @@ let r=play('Eldritch Blast',{ch_en:-1},'Combat');
 ok(typeof r==='string','Eldritch Blast without a space refuses');
 const hasOpts=(sp)=>{s.split=sp;const o=[];try{w.RealmPact.opts2(seat,'pa_en2',id('Eldritch Blast'),{ch_en:-1},o)}catch(x){errs.push(x.message)}return o.length};
 ok(hasOpts(0)===0,'no second space to pick without Echoing Bolt');
+const css=require('fs').readFileSync(require('path').join(__dirname,'../src/css/020-turn-ui.css'),'utf8');
+ok(/\.patronbar\{[^}]*right:10px/.test(css)&&!/\.patronbar\{[^}]*left:290px/.test(css),'the Patron bar sits under the hand tabs');
 ok(errs.length===0,'no errors '+errs.join('|'));
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

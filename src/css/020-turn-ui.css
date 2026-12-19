@@ -839,7 +839,9 @@ body.pqbusy #jbar,body.pqbusy #chbar,body.pqbusy #bkbar{display:none!important}
 .oathbar .oan{font-variant-numeric:tabular-nums}
 .oathbar .oaw{opacity:.75}
 .oathbar .oaw.ok{opacity:1;color:#f3dc8a}
-.patronbar{position:absolute;top:4px;left:290px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.72rem;color:var(--muted);pointer-events:auto;max-width:60%}
+.patronbar{position:absolute;top:26px;left:auto;right:10px;display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;font-size:.72rem;color:var(--muted);pointer-events:auto;max-width:45%;z-index:2}
+body.mob.mobhandopen #handbar .patronbar{right:auto;left:8px;top:30px;justify-content:flex-start}
+body.mob.moblan.mobhcol #handbar .patronbar{position:static;max-width:none;justify-content:flex-start;margin:2px 0}
 .patronbar b{font-weight:600;color:#f3d0ff}
 .patronbar .pad{padding:1px 8px;border:1px solid #e8a0ff;border-radius:10px 3px 10px 3px;background:rgba(232,160,255,.14);color:#f0dcfa}
 .patronbar .pad i{font-style:normal;opacity:.75}
