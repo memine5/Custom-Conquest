@@ -150,13 +150,11 @@ var FXOATH = {
       olWave(g, x, y, 12, 1, an, 300, 2);
       olMotes(g, x, y, 4, an, 400, 8);
     } else if (t === 2) {
-      [-14, 0, 14].forEach(function (o, i) {
-        olBeam(g, x + o, y + (i % 2) * 3, 8, 90, an, i * 260, 1000);
-        olFlash(g, x + o, y, 11, an, i * 260 + 280);
-      });
-      olWave(g, x, y, 18, 2, an, 700, 3);
-      olRings(g, x, y, 14, 2, an, 800);
-      olMotes(g, x, y, 9, an, 700, 18);
+      olBeam(g, x, y, 15, 100, an, 0, 1200);
+      olFlash(g, x, y, 20, an, 300);
+      olWave(g, x, y, 18, 2, an, 300, 3);
+      olRings(g, x, y, 14, 2, an, 400);
+      olMotes(g, x, y, 9, an, 350, 18);
     } else {
       olDimFor(g, an, 2600, 0.4);
       olCloud(g, x - 6, y - 74, -26, an, 100, 1700);

@@ -13982,13 +13982,11 @@ var FXOATH = {
       olWave(g, x, y, 12, 1, an, 300, 2);
       olMotes(g, x, y, 4, an, 400, 8);
     } else if (t === 2) {
-      [-14, 0, 14].forEach(function (o, i) {
-        olBeam(g, x + o, y + (i % 2) * 3, 8, 90, an, i * 260, 1000);
-        olFlash(g, x + o, y, 11, an, i * 260 + 280);
-      });
-      olWave(g, x, y, 18, 2, an, 700, 3);
-      olRings(g, x, y, 14, 2, an, 800);
-      olMotes(g, x, y, 9, an, 700, 18);
+      olBeam(g, x, y, 15, 100, an, 0, 1200);
+      olFlash(g, x, y, 20, an, 300);
+      olWave(g, x, y, 18, 2, an, 300, 3);
+      olRings(g, x, y, 14, 2, an, 400);
+      olMotes(g, x, y, 9, an, 350, 18);
     } else {
       olDimFor(g, an, 2600, 0.4);
       olCloud(g, x - 6, y - 74, -26, an, 100, 1700);
@@ -16291,12 +16289,10 @@ function sndDeckPlay(dk, kind, at) {
       crack(B, 0, 0.1);
       thump(B, 30, 0.12);
     } else if (t === 2) {
-      for (var i = 0; i < 3; i++) {
-        zap(B, i * 260, 0.07, 1500 - i * 250, "ozap" + (i % 2 ? "2" : ""));
-        crack(B, i * 260, 0.11, "ocrack" + (i % 2 ? "2" : ""), i > 0);
-        thump(B, i * 260 + 30, 0.13 + i * 0.02, "othump" + (i % 2 ? "2" : ""));
-      }
-      rumble(B, 700, 900, 0.1);
+      zap(B, 0, 0.09, 1500);
+      crack(B, 0, 0.15);
+      thump(B, 30, 0.18);
+      rumble(B, 100, 900, 0.1);
     } else {
       swell(B, 0, 700, 0.1);
       zap(B, 700, 0.1, 1800);
