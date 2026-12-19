@@ -6,6 +6,7 @@ const errs=[];w.addEventListener('error',e=>errs.push(e.message));
 const A=w.RealmAJ,H=w.RealmHomeland,MADT=A.MADT;
 const types=[...new Set(Object.values(MADT))];
 ok(['beast','chord','eclipse','arcana'].every(d=>MADT[d]===d),'new decks have a scenery theme');
+ok(MADT.pact==='pact'&&MADT.oath==='oath','Oath and Pact have a scenery theme');
 function rng(seed){let a=seed;return()=>{a=(a*1664525+1013904223)%4294967296;return a/4294967296}}
 for(const ty of types){
  let bad=0,drawn=0;

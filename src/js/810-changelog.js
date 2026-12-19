@@ -16,7 +16,9 @@ var CHANGELOG = [
     v: 12,
     cur: true,
     title: "Everything since the last merge",
-    areas: [],
+    areas: [
+      ["misc", ["A Pact homeland has its own scenery: toadstool fairy rings, thorn brambles with a lilac bloom and signed scrolls on stumps on the map, and a plum castle and houses with a small fairy ring beside the castle."]],
+    ],
   },
   {
     v: 11,

@@ -288,6 +288,32 @@ var HLG = {};
     }
   };
 
+  /* Pact: a toadstool fairy ring, a thorn bramble with a lilac bloom, a crooked signed scroll on a stump */
+  HLG.pact = function (D, x, y, s, r) {
+    var k = r();
+    if (k < 0.4) {
+      xp(D, oval(x, y, 4.4 * s, 1.7 * s), "rgba(232,160,255,.16)", "#e8a0ff", 0.6, 0.9);
+      for (var i = 0; i < 5; i++) {
+        var a = (i / 5) * 6.283 + 0.4,
+          px = x + Math.cos(a) * 3.6 * s,
+          py = y + Math.sin(a) * 1.3 * s;
+        xp(D, "M" + f(px) + " " + f(py) + "v" + f(-1 * s), "none", "#efe6f5", 0.6);
+        xp(D, "M" + f(px - 1 * s) + " " + f(py - 1 * s) + "a" + f(1 * s) + " " + f(0.9 * s) + " 0 0 1 " + f(2 * s) + " 0z", "#b86fd8", "#3a1f4a", 0.3);
+      }
+    } else if (k < 0.74) {
+      xp(D, "M" + f(x - 3 * s) + " " + f(y) + "q" + f(1 * s) + " " + f(-4 * s) + " " + f(2.4 * s) + " " + f(-1.6 * s) + "q" + f(0.8 * s) + " " + f(-3 * s) + " " + f(1.8 * s) + " " + f(-0.4 * s) + "q" + f(1.4 * s) + " " + f(-2.6 * s) + " " + f(1.6 * s) + " " + f(2 * s), "none", "#3a1f4a", 1.2);
+      [-2.2, -0.2, 1.8].forEach(function (o, j) {
+        xp(D, "M" + f(x + o * s) + " " + f((y - (2 + j) * s)) + "l" + f(0.9 * s) + " " + f(-0.7 * s), "none", "#6a4a7a", 0.6);
+      });
+      xp(D, oval(x + 0.4 * s, y - 4.4 * s, 1 * s, 1 * s), "#e8a0ff", "#fff0ff", 0.3);
+    } else {
+      xp(D, "M" + f(x - 2.4 * s) + " " + f(y) + "v" + f(-2.4 * s) + "h" + f(4.8 * s) + "v" + f(2.4 * s) + "z", "#5a3a4a", "#2a1630", 0.4);
+      xp(D, "M" + f(x - 1.8 * s) + " " + f(y - 2.4 * s) + "l" + f(0.4 * s) + " " + f(-3.6 * s) + "l" + f(3.4 * s) + " " + f(-0.4 * s) + "l" + f(-0.2 * s) + " " + f(3.8 * s) + "z", "#efe6f5", "#8a6a9a", 0.4);
+      xp(D, "M" + f(x - 1 * s) + " " + f(y - 4.6 * s) + "l" + f(2 * s) + " " + f(-0.2 * s) + "M" + f(x - 1 * s) + " " + f(y - 3.6 * s) + "l" + f(1.4 * s) + " " + f(-0.1 * s), "none", "#6a4a7a", 0.4);
+      xp(D, "M" + f(x + 1.2 * s) + " " + f(y - 2.8 * s) + "l.01.01", "none", "#c4208a", 1.1);
+    }
+  };
+
   var g0 = maGlyph;
   maGlyph = function (D, ty, x, y, s, r) {
     if (HLG[ty]) return HLG[ty](D, x, y, s, r);
