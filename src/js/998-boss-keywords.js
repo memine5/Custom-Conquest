@@ -16,6 +16,8 @@ var BOSSKW = {
   "pack call": "Spawns two guardians in its lair each turn. All its guardians reinforce it when it is attacked.",
   crescendo: "Gains +1 die after each combat round. The extra dice are lost when the battle ends.",
   "dusk and dawn": "Heals 20% of its max HP at the start of each Day turn and rolls +2 dice on Night turns.",
+  vow: "Each turn swears to fight one enemy kingdom that has units in its lair, chosen at random. Gains Powerful attack against that kingdom.",
+  "fey glamour": "Each combat round, one random enemy group in the battle is Hexed.",
   reflect: "Creates two illusory copies of itself each turn. The boss has a 50% chance to join a battle where a copy stood.",
 };
 /* deck -> [normal keywords, unique keyword] */
@@ -30,6 +32,8 @@ var BOSSKWS = {
   beast: [["Alert"], "pack call"],
   chord: [["First strike"], "crescendo"],
   eclipse: [[], "dusk and dawn"],
+  oath: [["Tough"], "vow"],
+  pact: [["Blink"], "fey glamour"],
   forge: [[], "salvage"],
   illusion: [["Alert"], "reflect"],
   fate: [[], "unwritten fate"],
@@ -48,6 +52,8 @@ var BOSSPW = {
   stars: ["Orrery", "Gain a bonus Star Chart card every turn."],
   beast: ["Alpha’s Mantle", "Gain 2 allied guardians at your capital every turn."],
   chord: ["Encore Baton", "Draw a card whenever you play a card."],
+  oath: ["Oathkeeper\u2019s Scales", "When enemy units retreat from a battle against your units, they take one hit."],
+  pact: ["Fae Contract", "At the start of every third turn, gain a random Boon. It has no Bane."],
   eclipse: ["Crown of Dusk", "Your units have First strike at Night and Tough by Day."],
   forge: ["Rusty Hammer", "Gain a random bonus Equipment card every Recruit phase."],
   illusion: ["Cracked Mirror", "You always succeed your retreat rolls and your illusory copies deal 1 hit before disappearing."],

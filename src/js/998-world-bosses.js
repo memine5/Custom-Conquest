@@ -20,6 +20,8 @@ var BOSSPOOL = [
   { dk: "beast", id: "boss-beast", name: "Packlord Gnarl", hp: 24, n: 4, d: 8, mv: 2, icon: "🐺" },
   { dk: "chord", id: "boss-chord", name: "The Dread Conductor", hp: 20, n: 3, d: 12, mv: 2, icon: "🎼" },
   { dk: "eclipse", id: "boss-eclipse", name: "The Pale Eclipse", hp: 24, n: 3, d: 12, mv: 2, icon: "🌘" },
+  { dk: "oath", id: "boss-oath", name: "The Sworn Paladin", hp: 26, n: 3, d: 10, mv: 2, icon: "🛡️" },
+  { dk: "pact", id: "boss-pact", name: "The Archfey Patron", hp: 22, n: 3, d: 10, mv: 2, icon: "🧚" },
 ];
 var BOSSDEFS = {};
 BOSSPOOL.forEach(function (b, i) {

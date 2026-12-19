@@ -17,6 +17,8 @@ var BOSSWB = {
   nature: ["Wild growth", "wild growth", "Hides 2 traps from any deck in its lair every turn. Its Ambush traps release 3 dungeon guardians."],
   forge: ["Reforge", "reforge", "Gains one random Chimera keyword for each unit it destroys."],
   illusion: ["Perfect reflection", "perfect reflection", "Hides as a unit in a group, leaves two copies of itself behind, and reveals itself in a full combat with First strike in the first round. Then it teleports back to its lair."],
+  oath: ["Dawn\u2019s judgement", "dawn's judgement", "After 5 combat rounds in one battle, casts the Strike of Divine Intervention against the enemy group. It deals 20 hits and works once a battle."],
+  pact: ["Patron\u2019s demand", "patron's demand", "Makes a Demand of each kingdom with units in its lair. Meeting it gives nothing. Failing it gives that kingdom the Bane and no Boon."],
   momentum: ["Stampede", "stampede", "Gains +1 die for each space it moved before attacking. The extra dice are lost after it attacks."],
 };
 function wbBig(u) {

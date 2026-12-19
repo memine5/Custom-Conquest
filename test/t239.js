@@ -13,7 +13,7 @@ return w}
 (async()=>{try{
 const w=await start();const D=()=>w.RealmDebug(),G=()=>D().G,C=D().cells,B=w.RealmBosses,K=w.RealmBossKw,W=w.RealmWorldbound,N=w.RealmNewBosses,T=w.RealmTrophy,BB=w.RealmBigBoss;
 const pool=B.pool;
-ok(pool.length===17,'17 bosses '+pool.length);
+ok(pool.length===19,'19 bosses '+pool.length);
 ok(!pool.some(b=>/Comet/.test(b.name))&&pool.find(b=>b.dk==='arcana').name==='The Astral Magus','Comet Seer is the Astral Magus (Arcana)');
 ['stars','beast','chord','eclipse','arcana'].forEach(dk=>{ok(!!K.kws[dk]&&!!K.pw[dk]&&!!W.wb[dk]&&!!N.ai[dk]&&pool.some(b=>b.dk===dk),dk+' has keywords, Trophy, Worldbound keyword and behaviour')});
 ok(K.kws.arcana[1]==='starfall'&&W.wb.arcana[1]==='falling sky','Astral Magus keeps Starfall and Falling sky');

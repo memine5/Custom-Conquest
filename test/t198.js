@@ -12,7 +12,7 @@ const T=w.RealmTrophy,R=w.RealmBosses;
 const cb=w.document.getElementById('cxbtn');if(cb)cb.click();const tab=w.document.querySelector('#helpov [data-cx=trophy]');
 ok(tab&&/Bosses/.test(tab.textContent)&&!/Trophies/.test(tab.textContent),'the tab is called Bosses');
 const B=w.document.createElement('div');w.document.body.appendChild(B);T.draw0(B);
-const rows=B.querySelectorAll('.bossrow');ok(rows.length===17,'17 boss rows ('+rows.length+')');
+const rows=B.querySelectorAll('.bossrow');ok(rows.length===19,'19 boss rows ('+rows.length+')');
 let all=true;rows.forEach((r,i)=>{const p=R.pool[i],c=r.children[0],t=r.children[1];
  if(!(c.classList.contains('bosscx')&&c.textContent.includes(p.name)&&c.textContent.includes('HP '+p.hp)&&c.textContent.includes(p.n+'d'+p.d)&&c.textContent.includes('Move '+p.mv)&&/unique/.test(c.textContent)&&t.classList.contains('tro')))all=false});
 ok(all,'every row: boss card (name, HP, dice, move, unique keyword) then the Trophy card');

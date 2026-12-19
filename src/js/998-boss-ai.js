@@ -13,6 +13,8 @@ var BAIDESC = {
   stars: ["Weaves around its lair, walking from star to star and placing a new star each turn.", "Walks towards the capital, placing a star on each space it leaves to form a constellation trail."],
   beast: ["Hunts the weakest group near its lair with its guardians beside it.", "Chases the closest group of its target and attacks on arrival."],
   chord: ["Waits on an edge space and strikes the nearest group.", "Dances around the units in its way, sidestepping them while it chases its target."],
+  oath: ["Holds its lair and attacks only the kingdom it has vowed to fight.", "Walks to the closest unit of its target and attacks on arrival. Ignores units from other kingdoms. Its target is also its Vow."],
+  pact: ["Waits on the middle of its lair and attacks the weakest group.", "Blinks next to the closest unit of its target, then attacks. Every 2 turns it gives the target a Demand with no Boon, only a Bane if failed."],
   eclipse: ["Waits in its lair by Day and advances on enemy groups at Night.", "Only moves at Night."],
   arcana: ["Stays as far from enemy units as it can.", "Casts twice at the start of Combat on enemy units within 2 spaces: one Meteor shower, and a second Meteor shower or a Shooting star on a durable unit. Keeps enemies at 2 spaces while it creeps towards their capital."],
   forge: ["Patrols a loop around the edge of its lair.", "Patrols a path chosen by the player who sent it."],
