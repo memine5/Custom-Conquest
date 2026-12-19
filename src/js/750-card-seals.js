@@ -23,7 +23,7 @@ var SEALIDS = {
     "illusion-sleight-of-hand",
     "momentum-bullet-time",
   ],
-  reaction: ["fate-counterspell", "stars-counterspell"],
+  reaction: ["fate-counterspell", "stars-counterspell", "pact-dispel-magic"],
   burn: [],
   lasting: ["blood-fresh-meat", "stars-celestial-alignment", "forge-delver-s-anvil", "fate-future-sight"],
 };

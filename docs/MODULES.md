@@ -17,7 +17,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
 | `190-starting-army.js` | 238 | Starting army |  |
-| `200-sandbox.js` | 4009 | Testing sandbox | render |
+| `200-sandbox.js` | 4028 | Testing sandbox | render |
 | `210-treasure-deck.js` | 553 | Treasure deck |  |
 | `220-blood-deck.js` | 429 | Blood deck effects |  |
 | `230-greed-deck.js` | 618 | Greed deck effects |  |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 207 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 760 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 765 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -173,7 +173,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `982-ui-sound.js` | 58 | Menus and UI sounds (request CF): recipes only, the hooks are in 983 |  |
 | `983-ui-hooks.js` | 81 | Menus and UI sounds (request CF): the hooks | render, renderLobby, perform |
 | `984-intro-sound.js` | 36 | Sound for the game start / overview screen: a low drum and rising chord when it opens, then one soft chime for each kingdom card as it appears (same timing as the card animation). Gated by the Settings kind "ui". | showIntro |
-| `984-deck-complexity.js` | 75 | Deck complexity (request CG): every Event deck is tagged Simple, Moderate or Complex |  |
+| `984-deck-complexity.js` | 76 | Deck complexity (request CG): every Event deck is tagged Simple, Moderate or Complex |  |
 | `985-plan-run.js` | 155 | Run move plans when Go starts (request CH) | applyIntent, nextPhase, render |
 | `986-perf.js` | 5 |  |  |
 | `987-lock-sounds.js` | 155 | A lock-in sound for every deck (request CL) |  |
@@ -203,8 +203,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-eclipse-anims.js` | 236 | Eclipse animations (requests FH, FT): tarot cards. Draw |  |
 | `998-eclipse-fx.js` | 326 | Eclipse card effects on the map (request FH): sun and moon themed |  |
 | `998-eclipse-sound.js` | 192 | Eclipse sounds (request FH): warm brass and bells for Day, low cold pads for Night, a slow swell for the sky turning. one(t, n, B): t |  |
-| `998-arcana-deck.js` | 818 | Arcana deck (Request FI): mana and a spellbook. | loadLib, drawFor, drawPhase, buildPile, commit, conquest, settle, tHas, tU, fxOptsBase, fxNoTgt, fxWhyNot, priceFor, usePrice, placeCheck, applyIntent, counterNeeded, doCounter, renderHandBar |
-| `998-arcana-anims.js` | 170 | Arcana animations (request FJ): draw |  |
+| `998-arcana-deck.js` | 842 | Arcana deck (Request FI): mana and a spellbook. | loadLib, drawFor, drawPhase, buildPile, commit, conquest, settle, tHas, tU, fxOptsBase, fxNoTgt, fxWhyNot, priceFor, usePrice, placeCheck, applyIntent, counterNeeded, doCounter, renderHandBar, mk |
+| `998-arcana-anims.js` | 169 | Arcana animations (request FJ): draw |  |
 | `998-arcana-fx.js` | 363 | Arcana card effects on the map (request FJ): indigo arcane pictures | fxPlays |
 | `998-arcana-sound.js` | 173 | Arcana sounds (request FJ): airy chimes, whooshes, a quill scratch and wet ink. one(t, n, B): t |  |
 | `998-nebula-deck.js` | 710 | Nebula deck (Request FK): stars and constellations. This replaces the old Stars cards (the old effect code in 510-stars-deck.js stays, Arcana spells and the boss Starfall still use it). The deck id is still "stars". A star is a marker on a space its owner controls, one star per space: G.fx.nb[seat] | commit, kw, rollSet, income, mvOf, retreatOptions, reinfOptions, stormSurge, TRAPT_NAME, trapIcon, markTxt, fxOpts2, fxWhyNot, render |
@@ -239,10 +239,13 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-treasure-rework.js` | 166 | Treasure rework: 13 row cards per player; gaining one opens a pick of option A, B or C (choice bar kind "tpick"), and the card becomes that option. Also the Lightning rod option of Storm Elementals. | commit, applyIntent, dealHit, fightRound0, settle |
 | `998-unit-tips.js` | 53 | Unit popups show what the unit really has: Treasure options, Forge equipment, Trophy cards, tempering |  |
 | `998-mobile-pick.js` | 229 | Mobile mode: panel under the map upright, map tools sideways, map-only card picks (Requests HB, HC, HF) | renderFx, render, mobDrawer |
-| `998-deck-defaults.js` | 70 | Lobby defaults follow the deck order (Request HE) | rebuildPal, defaultLobby |
-| `998-oath-deck.js` | 945 | Oath deck (Request HK): swear Oaths, keep them to gain Faith, spend Faith on the cards. | loadLib, fxOpts2, fxWhyNot, settle, startBattles, doMove, doBuy, doPlayFx, doRetreat, trackDead, commit, drawPhase, nextPhase, rollSet, dealHit0, TRAPT_NAME, trapIcon, renderHandBar |
-| `998-oath-anims.js` | 111 | Oath animations (request HN): draw |  |
-| `998-oath-sound.js` | 145 | Oath sounds (request HO): a soft choir, struck bells and high chimes. one(t, n, B): t |  |
-| `998-oath-fx.js` | 278 | Oath card effects on the map (request HP): gold light, halos, bells and candles |  |
+| `998-deck-defaults.js` | 71 | Lobby defaults follow the deck order (Request HE) | rebuildPal, defaultLobby |
+| `998-oath-deck.js` | 1013 | Oath deck (Request HK): swear Oaths, keep them to gain Faith, spend Faith on the cards. | loadLib, fxOpts2, fxWhyNot, settle, startBattles, doMove, doBuy, doPlayFx, doRetreat, trackDead, commit, drawPhase, nextPhase, rollSet, dealHit0, TRAPT_NAME, trapIcon, renderHandBar |
+| `998-oath-anims.js` | 121 | Oath animations (request HN): draw |  |
+| `998-oath-sound.js` | 233 | Oath sounds (request HO): a soft choir, struck bells and high chimes. Smite and the Divine Intervention strike are hits of power instead: cracks, zaps, thumps and rumbles. one(t, n, B): t |  |
+| `998-oath-fx.js` | 398 | Oath card effects on the map (request HP): gold light, halos, bells and candles |  |
+| `998-pact-deck.js` | 890 | Pact deck (Request HU): a fae Patron posts Demands, you pick a Boon to go with each one. | loadLib, settle, fightRound0, startBattles, doMove, doBuy, doPlayFx, doRetreat, doDiscard, doTSell, commit, drawPhase, nextPhase, snapshot, renderHandBar, render |
+| `998-pact-boons.js` | 796 | Pact deck (Request HU), part 2: the 27 Boon and Bane pairs. PABOONS | rollSet, madTier, kw, mvOf, okT, autoHid, doPlayFx, doBuy |
+| `998-pact-cards.js` | 422 | Pact deck (Request HU), part 3: the 16 card effects. | fxOpts2, fxWhyNot, rollSet, dealHit0, fightRound0, paStartTurn, counterNeeded, doCounter |
 | `998-pick-queue.js` | 44 | Request HJ: Draw-phase picks come one at a time. | pickBar |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

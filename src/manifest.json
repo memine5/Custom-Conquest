@@ -210,6 +210,9 @@
     "js/998-oath-anims.js",
     "js/998-oath-sound.js",
     "js/998-oath-fx.js",
+    "js/998-pact-deck.js",
+    "js/998-pact-boons.js",
+    "js/998-pact-cards.js",
     "js/998-pick-queue.js",
    "js/999-boot.js"
   ]

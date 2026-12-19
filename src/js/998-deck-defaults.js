@@ -14,6 +14,7 @@ var DECKKN = {
   eclipse: "Twilight Order",
   arcana: "Astral Conclave",
   oath: "Holy Covenant",
+  pact: "Court of Thorns",
   momentum: "Windrider Host",
   fate: "Moonveil Order",
   undead: "Ashen Host",

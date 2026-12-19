@@ -839,3 +839,15 @@ body.pqbusy #jbar,body.pqbusy #chbar,body.pqbusy #bkbar{display:none!important}
 .oathbar .oan{font-variant-numeric:tabular-nums}
 .oathbar .oaw{opacity:.75}
 .oathbar .oaw.ok{opacity:1;color:#f3dc8a}
+.patronbar{position:absolute;top:4px;left:290px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.72rem;color:var(--muted);pointer-events:auto;max-width:60%}
+.patronbar b{font-weight:600;color:#e96aa8}
+.patronbar .pad{padding:1px 8px;border:1px solid #c2307a;border-radius:10px 3px 10px 3px;background:rgba(194,48,122,.14);color:#f3c4dc}
+.patronbar .pad i{font-style:normal;opacity:.75}
+.patronbar .pad.ok{border-color:#e96aa8;background:rgba(194,48,122,.32)}
+.patronbar .pad.idle{opacity:.6;border-style:dashed}
+.patronbar .pan{opacity:.8;font-variant-numeric:tabular-nums}
+.papop{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:60;max-width:min(92vw,460px);padding:14px 20px;border:2px solid #c2307a;border-radius:18px 4px 18px 4px;background:linear-gradient(160deg,#2a0f20,#170a14);color:#f6d5e6;box-shadow:0 0 28px rgba(194,48,122,.55),inset 0 0 18px rgba(0,0,0,.6);text-align:center;pointer-events:none;animation:papopin .5s ease-out both}
+.papop .pat{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#e96aa8;margin-bottom:6px}
+.papop .pal{font-size:1.05rem;line-height:1.35}
+@keyframes papopin{from{opacity:0;transform:translate(-50%,-10px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media (prefers-reduced-motion:reduce){.papop{animation:none}}
