@@ -235,7 +235,12 @@ var AROPEN = false,
   buildPile = function (id) {
     var out = bp.apply(this, arguments);
     if (id === "arcana") return out.filter(function (c) { return c === ARPACT; });
-    return out.filter(function (c) { return c.indexOf("arcana-") !== 0; });
+    /* Chaos holds one of every card: the spells that can be played from a hand come too (not the Pact or Counterspell) */
+    var ch = deckById(id);
+    var keep = ch && ch.kind === "chaos";
+    return out.filter(function (c) {
+      return c.indexOf("arcana-") !== 0 || (keep && arIsSpell(c) && c !== arId("Counterspell"));
+    });
   };
 })();
 /* no spell card stays in a pile, hand or discard pile */
@@ -244,6 +249,7 @@ function arClean() {
   if (!C) return;
   ["hand", "disc", "pile"].forEach(function (w) {
     (C[w] || []).forEach(function (L, i) {
+      if (C.deck && C.deck[i] !== "arcana") return; /* other decks may hold spell cards (Chaos) */
       if (L && L.some(arIsSpell)) C[w][i] = L.filter(function (x) { return !arIsSpell(x); });
     });
   });
@@ -403,6 +409,7 @@ FX[arId("Ray of Sickness")] = function (k, p) {
   return "";
 };
 FX[arId("Siphon Mana")] = function (k) {
+  if (!arOn(k)) return "You need an open spellbook to gain mana.";
   var n = arTurnN(arSt(k).cap),
     g = Math.min(20, 5 * n);
   if (!g) return "You have not captured any space this turn.";
@@ -411,6 +418,7 @@ FX[arId("Siphon Mana")] = function (k) {
   return "";
 };
 FX[arId("Soul Harvest")] = function (k) {
+  if (!arOn(k)) return "You need an open spellbook to gain mana.";
   var n = arTurnN(arSt(k).kil),
     g = Math.min(20, Math.floor(n / 5) * 5);
   if (!g) return "You need to have destroyed at least 5 enemy units this turn.";
@@ -613,10 +621,13 @@ function arTileClose() {
   var o = document.getElementById("spellbook");
   if (o) o.remove();
 }
+/* the book was open when a spell was picked: it comes back once the spell is played or cancelled */
+var ARKEEP = false;
 function arCast(id) {
   var k = acting,
     sp = ARSP[id];
   if (!sp) return;
+  ARKEEP = !!document.getElementById("spellbook");
   arTileClose();
   if (id === arId("Counterspell")) {
     var e0 = perform({ a: "counter", as: k, cid: id });
@@ -698,6 +709,7 @@ function arBookOpen() {
   (arWide() ? document.querySelector(".side") || document.body : document.body).appendChild(box);
 }
 function arBookToggle() {
+  ARKEEP = false;
   if (document.getElementById("spellbook")) arTileClose();
   else arBookOpen();
   render();
@@ -734,8 +746,7 @@ document.addEventListener("keydown", function (ev) {
         s.mana +
         "/" +
         mx +
-        '</span><button type="button" class="arbtn">Spellbook</button>';
-      b.querySelector("button").addEventListener("click", arBookToggle);
+        '</span>';
       H.appendChild(b);
       var tabs = H.querySelector(".pvtabs");
       if (tabs) {
@@ -784,6 +795,10 @@ document.addEventListener("keydown", function (ev) {
         renderPend();
       }
       var o = document.getElementById("spellbook");
+      if (!o && ARKEEP && !fxSt) {
+        ARKEEP = false;
+        o = true;
+      }
       if (o) arBookOpen();
     } catch (e) {}
     return r;
@@ -809,3 +824,19 @@ window.RealmArcana = {
   },
   counter: arCounter,
 };
+
+/* a spell held as a card (Chaos deck) is free to play, so its text drops the mana sentence for players without a spellbook */
+(function () {
+  var m0 = mk;
+  mk = function (t, tx, cls) {
+    if (cls === "ht" && typeof tx === "string" && /^Pay \d+ mana\. /.test(tx)) {
+      var on = false;
+      try {
+        on = G && G.cards && G.cards.deck && G.cards.deck[acting] === "arcana";
+      } catch (e) {}
+      if (!on && ARIDS.some(function (id) { return CARDWORDS[id] && CARDWORDS[id][0] === tx; }))
+        tx = "Free to play from a hand. " + tx.replace(/^Pay \d+ mana\. /, "");
+    }
+    return m0(t, tx, cls);
+  };
+})();

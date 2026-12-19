@@ -1,0 +1,46 @@
+// Request HR: Glossary has Status effects and Game modes; Chaos can hold Arcana spells as cards.
+const {JSDOM}=require('jsdom');
+let h=require('./lib').html(process.argv[2]);
+let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const w=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true}).window;await sleep(250);
+const errs=[];w.addEventListener('error',e=>errs.push(e.message));
+w.Element.prototype.animate=function(){return {cancel(){},finished:Promise.resolve(),onfinish:null}};
+const d=w.document;
+d.getElementById('m-codex').click();await sleep(50);
+[...d.querySelectorAll('[data-cx]')].find(b=>b.dataset.cx==='gl').click();await sleep(80);
+const cat=n=>{const i=[...d.querySelectorAll('#hp-body .hpcat')].findIndex(e=>e.textContent.startsWith(n));return i};
+ok(cat('Status effects')>=0&&cat('Game modes')>=0,'both categories are listed');
+const chip=[...d.querySelectorAll('#hp-body .hpchip')].find(c=>c.textContent==='Status effects');chip.click();await sleep(30);
+const names=[...d.querySelectorAll('#hp-body .hpth b')].map(e=>e.textContent);
+ok(names.includes('Frozen')&&names.includes('Nimble')&&names.length>=25,'status chip lists the statuses ('+names.length+')');
+[...d.querySelectorAll('#hp-body .hpchip')].find(c=>c.textContent==='Game modes').click();await sleep(30);
+const mn=[...d.querySelectorAll('#hp-body .hpth b')].map(e=>e.textContent);
+ok(['Domination','Fog of war','Random events','Capital capture'].every(n=>mn.includes(n)),'mode chip lists win conditions and modifiers: '+mn.join(','));
+d.getElementById('hp-close')&&0;
+// Chaos pile
+const A=w.RealmArcana,D=w.RealmDebug(),P=it=>w.RealmDebug().perform(it);
+const G=()=>w.RealmDebug().G;
+const r0=P({a:'deck',deck:'chaos'});ok(r0==='','choose Chaos '+r0);
+const pile=G().cards.pile[1];
+const sp=pile.filter(c=>A.ids.indexOf(c)>=0);
+ok(sp.length===19&&pile.indexOf(A.pact)<0&&pile.indexOf(A.id('Counterspell'))<0,'Chaos holds 19 spells, no Pact or Counterspell ('+sp.length+')');
+ok(P({a:'deck',deck:'arcana'})==='','choose Arcana');
+ok(G().cards.pile[1].length===1&&G().cards.pile[1][0]===A.pact,'Arcana pile stays the Pact only');
+// a spell in a Chaos hand stays and plays free
+P({a:'deck',deck:'chaos'});
+const C=()=>G().cards;
+C().hand[1]=[A.id('Blessing')];
+G().turn=G().turn||1;w.RealmDebug().commit&&w.RealmDebug().commit();
+ok(C().hand[1].length===1,'a spell card stays in a Chaos hand');
+const cap=G().units.find(u=>u.def==='castle'&&u.owner===1);
+G().ph=w.RealmSim().PH.indexOf('Combat');
+G().units.push({id:G().nid++,def:'foot',owner:1,at:cap.at,hp:1,left:0});
+C().hand[1]=[A.id('Blessing')];
+const rr=P({a:'playfx',i:0,p:{gat:cap.at}});
+ok(rr==='','a Blessing card plays free from a Chaos hand ('+rr+')');
+ok(C().hand[1].indexOf(A.id('Blessing'))<0,'it leaves the hand');
+C().hand[1]=[A.id('Siphon Mana')];G().ph=w.RealmSim().PH.indexOf('Conquest');
+ok(/spellbook/.test(String(P({a:'playfx',i:0,p:{}}))),'mana spells refuse without a spellbook');
+ok(!errs.length,'no errors '+errs.join('|'));
+console.log(fails?'FAILS '+fails:'ALL OK');process.exit(fails?1:0)})();

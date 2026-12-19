@@ -217,6 +217,10 @@ function glitchMap(){var st=CURSTAGE;if(!st)return;var sv=st.querySelector("svg"
  EC.forEach(function(a){F2("eclipse-"+a[0],a[0]==="twilight-pact"?4400:3400,a[1])});
  var AR=[["arcane-pact","Your Arcana book opens."],["silence","Spells and Treasure are silenced."],["time-stop","Time stands still."],["wall-of-fire","A wall of violet flame."],["arcane-gate","Two gates open."],["misty-step","A quick step through mist."],["blessing","A blessing rises."],["ray-of-sickness","A sickly beam."],["magic-missile","Three bolts strike."],["siphon-mana","Mana is drawn in."],["soul-harvest","Souls rise."],["shield","A shield shimmers up."],["conjure-army","Units step out of a rune ring."],["alchemy","Lead turns to gold."],["conjure-treasure","A chest pours coins."],["dispel","Effects are swept away."],["disintegrate","The target turns to dust."],["meteor-shower","Meteors fall."],["counterspell","A ward shatters the card."],["gravity-well","Everything is pulled in."],["truesight","An eye opens."]];
  AR.forEach(function(a){F2("arcana-"+a[0],a[0]==="arcane-pact"?4400:3400,a[1])});
+ var OA=[["sworn-oath","A scroll is sealed."],["lay-on-hands","Hands glow and heal."],["smite","A beam strikes down."],["booming-blade","A blade of light rings out."],["blade-ward","Blades circle the group."],["shield-of-faith","A gold dome rises."],["consecrate","The ground is blessed."],["blessing-of-might","Chevrons rise."],["sanctuary","A white dome and a dove."],["martyr-s-stand","A sword stands under a halo."],["revivify","Motes gather and rise."],["divine-intervention","The sky opens."],["pilgrimage","Footprints and a lantern."],["radiant-aura","Halos pulse outwards."],["penance","A candle and a broken chain."],["remove-curse","Dark wisps burn away."]];
+ OA.forEach(function(a){F2("oath-"+a[0],a[0]==="divine-intervention"?4400:a[0]==="smite"||a[0]==="booming-blade"?2600:3000,a[1])});
+ var PAC=[["seal-the-bargain","A wax seal binds you."],["eldritch-blast","Bolts of lilac light strike."],["hex","A sigil turns."],["honeyed-terms","Honey drops, coins and a card."],["wicked-reflection","A dark mirror throws it back."],["gift-unbidden","A box opens, thorns spring out."],["three-wishes","Three stars rise."],["fairy-toll","Coins ring into a pool."],["unseelie-muster","Briars burst, soldiers rise."],["bottled-moonlight","A bottle glows."],["fey-surge","Chevrons rush up."],["second-dance","Two rings of lights whirl."],["echoing-bolt","A bolt and its echoes."],["unweave","Threads come undone."],["fae-gold","Gold coins rain down."],["whispering-glass","An eye opens in the glass."]];
+ PAC.forEach(function(a){F2("pact-"+a[0],a[0]==="seal-the-bargain"?3000:2800,a[1])});
  var NBC=[["red-supergiant","A red star lights the space."],["white-dwarf","A white star lights the space."],["brown-dwarf","A dim brown star darkens the space."],["neutron-star","A neutron star pulses."],["nebula","A violet cloud forms."],["nb-black-hole","A black hole opens."],["star-chart","A chart is drawn, then the star lands."],["grand-design","Every star joins one outline."],["frozen-sky","Frost spreads over the constellation."],["nb-supernova","The stars flash and burst."],["echo-star","A copy streaks over from another star."],["stellar-drift","The star slides to its new space."],["twin-stars","Two stars, joined by a line."],["stellar-gift","Two stars rise as gifts."],["starfall-sky","Three stars fall and link up."],["constellation-lore","The stars you hold light up and join."]];
  NBC.forEach(function(a){F2("stars-"+a[0],(a[0]==="constellation-lore"||a[0]==="grand-design")?4600:3600,a[1])});
  FT.forEach(function(a){F2("fate-"+a[0],a[0]==="rewind"?4400:3400,a[1]+" (token glitches on the map are only seen in the game.)")});
@@ -232,6 +236,7 @@ function play(cell){
   cellSilence(cell);
   var fx={at:[0,1,2],cid:c.id,k:1,q:{nb_kind:"nebula"},x:{gd:[1,2,3],stars:[0,1,2],cover:[0,1,2],from:1,kind:"red",kinds:["red","white","hole"]}};
   if(cell._night)fx.x={n:1};
+  if(cell._mode)fx.x={m:cell._mode};
   FXT={t:t};
   try{
     if(cell._stage===4)fxAwaken(g,an);else if(cell._stage)fxAscStage(g,x,y,cell._stage,an);else if(c.id==="spark-blaze-of-glory")fxIgnite(g,x,y,an,0);else if(/^blood-/.test(c.id)){bloodPenta(g,x,y+14,38,0,3400,1);cell._tm.push(setTimeout(function(){CURL=g;fxRing(g,x,y,6,46,an,0,"#9b111e",3,900);bloodPic(g,x,y,c.id,an);fxbExtras(g,[x,y],t)},BPDL))}else if(/^greed-/.test(c.id)){CURL=g;fxRing(g,x,y,6,46,an,0,"#f1c40f",3,900);fxCoins(g,x,y,6,an,0);fxgExtras(g,[x,y],t);fxgPic(g,[x,y],c.id,t);greedPic(fx)}else if(/^undead-/.test(c.id)){CURL=g;fxRing(g,x,y,6,46,an,0,"#7dcea0",3,900);fxWisps(g,x,y,5,an,0,14,26,["#7dcea0","#8e44ad","#5b8a3a"]);fxuExtras(g,[x,y],t);fxuPic(g,[x,y],c.id,t);plaguePic(fx)}else if(/^fate-/.test(c.id)){CURL=g;mfsSpecial({cid:c.id,k:1,at:[1],q:{bbat:1},x:{}})}else if(/^illusion-/.test(c.id)){CURL=g;illusionSpecial({cid:c.id,k:1,at:[1,2],q:{},x:{sp:[1,2],q:1}})}else if(/^stars-/.test(c.id)&&FXKIT[c.id]){CURL=g;FXKIT[c.id](g,x,y,an,fx,0)}else if(/^(stars|forge)-/.test(c.id)){CURL=g;var spf=c.id.indexOf('stars-')===0?starSpecial:forgeSpecial;spf({cid:c.id,k:1,at:[1,2],q:{s_hit:1,s_grp:1,s_to:2,s_bh:1,s_wz:0,s_lt:2,s_w1:1,s_w2:2,s_c1:0,s_c2:1,s_c3:2,pl:1,fo_grp:1,fo_dun:1,vic:null},x:{h:t===3?4:t===2?2:1,spl:[2],fr:1,to:2,kw:'flying',n:3,ic:'⚒️'}})}else if(typeof STP!=='undefined'&&STP[c.id]){CURL=g;STP[c.id](g,{cid:c.id,k:1,at:[0,1,2],q:{st_own:0,st_cas:0,st_grp:0,sl_wt:0,sl_dom:0,sl_sea:'x',vic:null},x:{at:[0,1,2],src:[1,2],paths:[[0,1,2]]}},t,'#e67e22')}else{CURL=svg;FXKIT[c.id](g,x,y,an,fx,0);fxTierExtras(g,x,y,an,t,c.id,fx,0)}
@@ -240,7 +245,7 @@ function play(cell){
   FXT=null;
   var dur=cell._stage?(cell._stage===4?8600:3400):(FULL[c.id]||{dur:4000}).dur;if(/^blood-/.test(c.id))dur+=BPDL;
   if(HEAR===cell&&SNDST.on){
-    sndCardPlay(cell._stage?c.id+'#'+cell._stage:(cell._night&&SNDREG[c.id+'#n']?c.id+'#n':c.id),t,{n:[2,6,12][t-1]});
+    sndCardPlay(cell._stage?c.id+'#'+cell._stage:(cell._night&&SNDREG[c.id+'#n']?c.id+'#n':cell._mode&&SNDREG[c.id+'#'+cell._mode]?c.id+'#'+cell._mode:c.id),t,{n:[2,6,12][t-1]});
     if(c.id==='spark-blaze-of-glory')cell._tm.push(setTimeout(function(){sndCardPlay('spark-blaze-of-glory#boom',t,{})},5200));
   }
   var mm=(typeof MEAS!=='undefined')&&MEAS[c.id+'|'+cell._t+'|'+(cell._stage||0)];if(mm&&mm>dur)dur=mm;
@@ -288,10 +293,10 @@ function build(deck){
     var d=document.createElement("div");d.className="card";
     d.innerHTML="<h2></h2><div class='ph'></div><p></p><div class='row'></div>";
     d.querySelector("h2").textContent=c.name;d.querySelector(".ph").textContent=c.phase+" phase"+(c.cond?" · plays "+c.cond:"");d.querySelector("p").textContent=c.text;
-    c.plays.forEach(function(t){
+    (c.id==='oath-divine-intervention'?[]:c.plays).forEach(function(t){
       var cell=document.createElement("div");cell.className="cell";
       cell.innerHTML="<b></b><div class='stage'><svg viewBox='0 0 220 170'></svg><button>Replay</button><button class='lis'>Listen</button></div>";
-      cell.querySelector("b").innerHTML=TN[t]+(c.plays.length>1?" <i>"+(/wildfire|fumes|scorched|firestorm|whispering|shroud/.test(c.id)?["1-2 spaces","3-4 spaces","5+ spaces"][t-1]:/fireball|backflash|smouldering|tsunami|deep-ones|drowned|smoke-trail|locust|vines/.test(c.id)?["1-4 spaces","5-9 spaces","10+ spaces"][t-1]:/backstab|assassinate/.test(c.id)?["when cast","when it strikes"][t-1]:"")+"</i>":"");
+      cell.querySelector("b").innerHTML=TN[t]+(c.plays.length>1?" <i>"+(/wildfire|fumes|scorched|firestorm|whispering|shroud/.test(c.id)?["1-2 spaces","3-4 spaces","5+ spaces"][t-1]:/fireball|backflash|smouldering|tsunami|deep-ones|drowned|smoke-trail|locust|vines/.test(c.id)?["1-4 spaces","5-9 spaces","10+ spaces"][t-1]:/backstab|assassinate/.test(c.id)?["when cast","when it strikes"][t-1]:c.lab?c.lab[c.plays.indexOf(t)]:"")+"</i>":"");
       var st=cell.querySelector("svg");cell._svg=st;if(c.id==="spark-blaze-of-glory"){st.setAttribute("viewBox","-130 -90 480 350");cell.style.maxWidth="560px";cell.style.flexBasis="460px"}cell._card=c;cell._t=t;
       var ovr=MEAS[c.id+'|'+t+'|0|o'];if(ovr&&c.id!=="spark-blaze-of-glory"){var pd=Math.min(Math.round(ovr)+10,300);st.setAttribute("viewBox",(-pd)+" "+(-pd)+" "+(220+2*pd)+" "+(170+2*pd))}
       cell.querySelector("button").onclick=function(){play(cell)};
@@ -300,6 +305,12 @@ function build(deck){
       var nt=document.createElement('small');nt.textContent=(FULL[c.id]||{}).note||'';cell.appendChild(nt);
       play(cell);
     });
+    if(c.id==='oath-divine-intervention'){[['hit','Strike','A column of light and a rain of bolts hit an enemy group.'],['rev','Return','Wings of light and a golden shower bring the fallen back.'],['bless','Blessing','Golden rain, coins and treasure cards.']].forEach(function(a){
+      var cellD=document.createElement('div');cellD.className='cell';cellD.innerHTML="<b></b><div class='stage'><svg viewBox='-40 -60 300 270'></svg><button>Replay</button><button class='lis'>Listen</button></div>";
+      cellD.querySelector('b').innerHTML=TN[3]+" <i>"+a[1]+"</i>";cellD._svg=cellD.querySelector('svg');cellD._card=c;cellD._t=3;cellD._mode=a[0];
+      cellD.querySelector('button').onclick=function(){play(cellD)};
+      cellD.querySelector('.lis').onclick=function(){setSound(true);if(HEAR){HEAR.classList.remove('hear');cellSilence(HEAR)}HEAR=cellD;cellD.classList.add('hear');play(cellD)};
+      d.querySelector('.row').appendChild(cellD);var nt2=document.createElement('small');nt2.textContent=a[2];cellD.appendChild(nt2);play(cellD)})}
     if(c.id==='sleet-abyssal-ascension'){[[2,2,'Evolves into the Abyssal Vessel'],[3,3,'Evolves into the Incomplete Manifestation'],[4,3,'The Faceless One awakens (every player sees it, even through fog)']].forEach(function(a){
       var cell=document.createElement('div');cell.className='cell';cell.innerHTML="<b></b><div class='stage'><svg viewBox='0 0 220 170'></svg><button>Replay</button><button class='lis'>Listen</button></div>";
       cell.querySelector('b').innerHTML=TN[a[1]]+" <i>"+a[2]+"</i>";cell._svg=cell.querySelector('svg');cell._card=c;cell._t=a[1];cell._stage=a[0];var ov2=MEAS[c.id+'|'+a[1]+'|'+a[0]+'|o'];if(ov2){var pd2=Math.min(Math.round(ov2)+10,300);cell._svg.setAttribute('viewBox',(-pd2)+' '+(-pd2)+' '+(220+2*pd2)+' '+(170+2*pd2))}

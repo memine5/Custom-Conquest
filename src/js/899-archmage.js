@@ -147,7 +147,14 @@ var ARCHMIN = { t: -1, open: false };
       var a = am[0];
       /* minimised to a chip once a school is chosen (until the chip is clicked) */
       if (ARCHMIN.t !== G.turn) ARCHMIN = { t: G.turn, open: !a.el };
-      var mini = !ARCHMIN.open,
+      var mini = !ARCHMIN.open;
+      /* the minimised chip steps aside while another pick (a Salt keyword or a choice bar) is waiting */
+      if (mini && (ascPending(k).length || (G.cards && G.cards.chc && G.cards.chc[k]))) {
+        if (bar && bar.__arch) bar.remove();
+        return r;
+      }
+      var
+        
         sig = "arch|" + a.id + "|" + (a.el || "") + "|" + (mini ? "m" : "o");
       if (!bar) {
         bar = document.createElement("div");

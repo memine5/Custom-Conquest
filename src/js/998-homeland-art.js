@@ -268,6 +268,26 @@ var HLG = {};
     }
   };
 
+  /* Oath: a standing stone under a gold halo, a small bell frame, a candle shrine */
+  HLG.oath = function (D, x, y, s, r) {
+    var k = r();
+    if (k < 0.4) {
+      xp(D, "M" + f(x - 1.8 * s) + " " + f(y) + "v" + f(-6.6 * s) + "q" + f(1.8 * s) + " " + f(-1.2 * s) + " " + f(3.6 * s) + " 0v" + f(6.6 * s) + "z", "#d9d0b8", "#8a7a52", 0.4);
+      xp(D, oval(x, y - 8.4 * s, 2.4 * s, 0.9 * s), "none", "#f3dc8a", 0.8, 0.95);
+      xp(D, "M" + f(x) + " " + f(y - 5.6 * s) + "v" + f(-2.6 * s) + "M" + f(x - 1 * s) + " " + f(y - 4.6 * s) + "h" + f(2 * s), "none", "#a8903f", 0.5);
+    } else if (k < 0.72) {
+      xp(D, "M" + f(x - 3 * s) + " " + f(y) + "v" + f(-6 * s) + "h" + f(6 * s) + "v" + f(6 * s), "none", "#7a5a2a", 1.2);
+      xp(D, "M" + f(x - 1.6 * s) + " " + f(y - 4.2 * s) + "a" + f(1.6 * s) + " " + f(1.8 * s) + " 0 0 1 " + f(3.2 * s) + " 0z", "#f3dc8a", "#a8903f", 0.4);
+      xp(D, "M" + f(x) + " " + f(y - 2 * s) + "l.01.01", "none", "#fff6cf", 1);
+    } else {
+      xp(D, "M" + f(x - 3 * s) + " " + f(y) + "h" + f(6 * s) + "v" + f(-1.6 * s) + "h" + f(-6 * s) + "z", "#d9d0b8", "#8a7a52", 0.4);
+      [-1.6, 0, 1.6].forEach(function (o) {
+        xp(D, "M" + f(x + o * s) + " " + f(y - 1.6 * s) + "v" + f(-2.2 * s), "none", "#f6ecc8", 1.1);
+        xp(D, "M" + f(x + o * s) + " " + f(y - 4.2 * s) + "l.01.01", "none", "#ffb347", 1.1);
+      });
+    }
+  };
+
   var g0 = maGlyph;
   maGlyph = function (D, ty, x, y, s, r) {
     if (HLG[ty]) return HLG[ty](D, x, y, s, r);

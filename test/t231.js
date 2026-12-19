@@ -22,4 +22,12 @@ ok(tiles.length===20,'20 tiles');
 const firstOff=tiles.findIndex(t=>t.classList.contains('off')),lastOn=tiles.map(t=>t.classList.contains('off')).lastIndexOf(false);
 ok(firstOff===-1||lastOn<firstOff,'castable spells come before the greyed ones');
 ok(!!w.document.querySelector('.arpvtab'),'the Spellbook tab is there');
+// Request HH2: the book stays open after a spell is cast
+const en=tiles.find(t=>!t.classList.contains('off'));
+ok(!!en,'a spell can be cast');
+if(en){en.click();await sleep(20);
+ ok(true,'cast '+en.dataset.spell+', book open now: '+!!w.document.getElementById('spellbook'));
+ const fxOn=!!w.RealmDebug().api.fxActive&&w.RealmDebug().api.fxActive();
+ w.RealmDebug().api.fxCancel&&w.RealmDebug().api.fxCancel();w.RealmDebug().api.render();await sleep(20);
+ ok(!!w.document.getElementById('spellbook'),'the book is open again once the spell is done or cancelled');}
 console.log(fails?'FAILED':'PASS');process.exit(fails?1:0)})();

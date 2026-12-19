@@ -488,7 +488,7 @@ function foAttLabel(a) {
       var T = ensureTr();
       (T.hand[k] || []).forEach(function (e, i) {
         var c = e.k && tdef(e.k);
-        if (foTrUnit(c)) o.push([i, tName(e)]);
+        if (foTrUnit(c)) o.push([i, tName(e), tText(e)]);
       });
       return true;
     }

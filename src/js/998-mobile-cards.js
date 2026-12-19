@@ -55,13 +55,14 @@ function mobCardEls() {
   var hb = document.getElementById("handbar");
   if (hb && window.MutationObserver)
     new MutationObserver(function () {
-      if (hb.classList.contains("hdo") && mobLan() && !document.body.classList.contains("mobpick")) mobHandOpen(true);
+      if (hb.classList.contains("hdo") && mobLan() && !document.body.classList.contains("mobpick") && !document.body.classList.contains("moblan")) mobHandOpen(true);
     }).observe(hb, { attributes: true, attributeFilter: ["class"] });
 }
 function mobHandOpen(v) {
   var b = document.body,
     on = v === undefined ? !b.classList.contains("mobhandopen") : !!v;
-  b.classList.toggle("mobhandopen", on && mobLan());
+  /* sideways is a map-only view (Request GZ): no hand there */
+  b.classList.toggle("mobhandopen", on && mobLan() && !b.classList.contains("moblan"));
   mobCardsUpdate();
 }
 function mobCardsUpdate() {
@@ -78,7 +79,7 @@ function mobRecruit(v) {
     box = document.getElementById("buybox");
   if (!box) return;
   var on = v === undefined ? !b.classList.contains("mobrec") : !!v;
-  if (on && mobLan()) {
+  if (on && mobLan() && !b.classList.contains("moblan")) {
     if (!MOBRECHOME) {
       MOBRECHOME = { p: box.parentNode, n: box.nextSibling };
       b.appendChild(box);
@@ -281,6 +282,7 @@ function mobCardsSync() {
   mobCardsUpdate();
   var und = document.getElementById("mobundo");
   if (und) und.hidden = !mobPlans().length;
+  b.classList.toggle("mobundo1", !!und && !und.hidden);
   var sa = document.getElementById("mobsall");
   if (sa) {
     var can = G && PH[G.ph] === "Move" && typeof sel === "number" && sel >= 0 && mobStack(sel).length > 1;

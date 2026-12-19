@@ -23,7 +23,7 @@
       } else if (c.bot) {
         delete c.bot;
         c.rd = false;
-        c.dk = "";
+        c.dk = typeof defDeck === "function" ? defDeck(seat) : "";
         if (/^Bot /.test(c.kn)) c.kn = DEFN[seat];
       }
       p = {};

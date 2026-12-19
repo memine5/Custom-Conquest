@@ -106,8 +106,15 @@ CHCRUN.scavenge = function (k, o) {
         bar.innerHTML = "";
         var hd = mk("div", null, "pkhd");
         hd.appendChild(mk("b", m.title));
-        hd.appendChild(mk("span", m.hint));
-        bar.appendChild(hd);
+        var pi = m.kind === "pact" && /^Demand:/.test(m.hint || "") ? m.hint.indexOf(" Meet it to gain") : -1;
+        if (pi > 0) {
+          hd.appendChild(mk("span", m.hint.slice(pi + 1)));
+          bar.appendChild(hd);
+          bar.appendChild(mk("div", m.hint.slice(0, pi), "pkdem"));
+        } else {
+          hd.appendChild(mk("span", m.hint));
+          bar.appendChild(hd);
+        }
         var row = mk("div", null, "pkrow");
         bar.appendChild(row);
         m.opts.forEach(function (o, j) {

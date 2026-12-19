@@ -325,17 +325,18 @@ function arIcons() {
     });
   });
 }
-/* centre the box on the map itself (the hand bar and card box share the same wrapper) */
+/* centre the box on the map area (the wrapper's content box, not the map picture: the map can be zoomed or sliding by a transform while the arena opens) */
 function arPlace() {
   if (!ARN) return;
   try {
-    var m = document.getElementById("map"),
-      mw = document.querySelector(".mapwrap"),
-      mr = m.getBoundingClientRect(),
-      wr = mw.getBoundingClientRect();
-    if (mr.height < 20) return;
-    ARN.root.style.top = (mr.top - wr.top + mr.height / 2).toFixed(0) + "px";
-    ARN.root.style.maxHeight = Math.max(120, mr.height - 8).toFixed(0) + "px";
+    var mw = document.querySelector(".mapwrap"),
+      cs = getComputedStyle(mw),
+      pt = parseFloat(cs.paddingTop) || 0,
+      pb = parseFloat(cs.paddingBottom) || 0,
+      h = mw.clientHeight - pt - pb;
+    if (h < 20) return;
+    ARN.root.style.top = (pt + h / 2).toFixed(0) + "px";
+    ARN.root.style.maxHeight = Math.max(120, h - 8).toFixed(0) + "px";
   } catch (e) {}
 }
 function arShell(at, title, list) {

@@ -63,7 +63,7 @@
 @keyframes swr{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.pstar .tw,.pworm{animation:none}}
 .handbar .hcard{transition:transform .22s ease,translate .42s cubic-bezier(.22,.9,.28,1) .06s,filter .42s ease .06s,box-shadow .16s ease,border-color .16s}.handbar .hcard:hover,.handbar .hcard:focus-within{transition:transform .22s ease,translate .32s cubic-bezier(.2,.85,.25,1),filter .32s ease,box-shadow .16s ease,border-color .16s}.hcard.nop{filter:saturate(.45) brightness(.86)}.hcard.nop:hover,.hcard.nop.cslive,.hcard.nop:focus-within{filter:saturate(1) brightness(1)}.hcard.nop.hdraw{filter:saturate(1) brightness(1)}@media(min-width:821px){.hcard.nop{translate:0 33%}.hcard.nop:hover,.hcard.nop:focus-within,.hcard.nop.cslive,.hcard.nop.hdraw{translate:0 0}}@media(prefers-reduced-motion:reduce){.handbar .hcard,.handbar .hcard:hover{transition:filter .2s ease}}
-.handbar .hfull{font-size:.72rem;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%}.handbar .hfull .hcnt{font-variant-numeric:tabular-nums;letter-spacing:.02em}.handbar .hfull b{font-weight:600;padding:1px 7px;border-radius:999px}.handbar .hfull.warn b{color:#2a1a04;background:#f0c050}.handbar .hfull.full b{color:#fff;background:#b33a2e}@media(min-width:821px){.handbar .hfull{position:absolute;top:4px;left:104px;width:auto;pointer-events:none}}
+.handbar .hfull{font-size:.72rem;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%}.handbar .hfull .hcnt{font-variant-numeric:tabular-nums;letter-spacing:.02em}.handbar .hfull b{font-weight:600;padding:1px 7px;border-radius:999px}.handbar .hfull.warn b{color:#2a1a04;background:#f0c050}.handbar .hfull.full b{color:#fff;background:#b33a2e}@media(min-width:821px){.handbar .hfull{position:absolute;top:26px;left:12px;width:auto;pointer-events:none}.handbar{padding-top:48px}}
 .winslot{display:flex;align-items:center;justify-content:center;min-width:0}.winslot #winbar{margin:0!important;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.sidehud{padding:8px 10px;border-bottom:1px solid var(--line);flex:none}.sidehud .hud{justify-content:flex-start}@media(max-width:820px){.winslot{justify-content:flex-start}}
 .dgseal text.dgsealt{animation:dgFloat 2.6s ease-in-out infinite;transform-box:fill-box}@keyframes dgFloat{0%,100%{transform:translateY(0);opacity:.92}50%{transform:translateY(-2.5px);opacity:1}}@media(prefers-reduced-motion:reduce){.dgseal text.dgsealt{animation:none}}
 .batch{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-left:auto}.batch button{min-height:26px;padding:2px 9px;border:0;border-radius:0;font-size:.78rem;background:transparent}.batch button+button{border-left:1px solid var(--line)}.batch button[aria-pressed="true"]{background:var(--me,#d8b25a);color:#140c04;font-weight:700}.batchrow{display:flex;align-items:center;gap:8px;margin:0 0 8px}
@@ -571,8 +571,6 @@ body.spec #endvotebtn{display:none!important}
 .manabar .arm{display:inline-block;width:110px;height:8px;border-radius:5px;background:rgba(75,79,214,.18);overflow:hidden}
 .manabar .arm i{display:block;height:100%;background:linear-gradient(90deg,#3a3fb8,#aab0ff);border-radius:5px}
 .manabar .arn{font-variant-numeric:tabular-nums}
-.manabar .arbtn{font:inherit;font-size:.72rem;padding:2px 8px;border-radius:6px;border:1px solid #3d35c8;background:rgba(75,79,214,.14);color:inherit;cursor:pointer}
-.manabar.cs .arbtn{background:#3d35c8;color:#fff;box-shadow:0 0 8px #3d35c8}
 #spellbook.arbook{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.35)}
 #spellbook .arbox{width:min(960px,96vw);max-height:78vh;overflow:auto;background:var(--panel,#14173a);border:1px solid #3d35c8;border-radius:12px 12px 0 0;padding:12px}
 #spellbook .arhead{display:flex;gap:12px;align-items:center;margin-bottom:8px}
@@ -588,11 +586,13 @@ body.spec #endvotebtn{display:none!important}
 #spellbook .arc{position:absolute;top:6px;right:8px;min-width:22px;text-align:center;padding:1px 5px;border-radius:9px;background:#3d35c8;color:#fff;font-size:.72rem;font-weight:700}
 /* Request FN: the hand area is a thin strip (tabs + the tops of the cards) until the mouse is over it, then it grows up over the map */
 @media (hover:hover) and (min-width:821px){
-:root{--hbc:76px}
+:root{--hbc:100px}
 body:not(.inarena) .mapwrap:has(>.handbar:not([hidden])){padding-bottom:var(--hbc)}
 body:not(.inarena) .handbar{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:var(--hbc);min-height:0!important;overflow-y:hidden;align-items:flex-start;z-index:6;transition:max-height .22s ease}
 body:not(.inarena) .handbar:hover,body:not(.inarena) .handbar:focus-within,body:not(.inarena) .handbar.hdo,body:not(.inarena) .handbar.hcs{max-height:var(--hmax,340px)}
 @media(hover:hover) and (min-width:821px){body:not(.inarena) .handbar .hcard{min-height:0!important}.hcard.hcmin .hq{display:none}.hcard.hcmin{padding:6px 8px 5px;gap:2px}.hcard.hcmin .hb{margin-top:3px}.hcard.hcmin .hb button{min-height:22px;padding:1px 8px}.hcard.hcmin .ht{font-size:.7rem;line-height:1.18}.hcard.hcmin .ctab{margin-top:1px;padding-top:1px}.hcard.hcmin b{font-size:.78rem;margin-top:0}.hcard.hcmin .hph{font-size:.5rem}.hcard.hcmin .hb button{min-height:20px;font-size:.72rem}}
+body.inarena .mapwrap:has(>.handbar:not([hidden]):not(:has(.hcard))){padding-bottom:var(--hbc)}
+body.inarena .handbar:not(:has(.hcard)){position:absolute;left:0;right:0;bottom:0;width:auto;max-height:var(--hbc);min-height:0!important;overflow-y:hidden;align-items:flex-start;z-index:6}
 body:not(.inarena) .handbar:not(:hover):not(:focus-within):not(.hdo):not(.hcs) .hcard.nop{translate:0 0;filter:grayscale(.9) brightness(.78)}
 body:not(.inarena) .handbar:not(:hover):not(:focus-within):not(.hdo):not(.hcs) .hcard.hsil{filter:grayscale(1) brightness(.72)}
 }
@@ -658,7 +658,7 @@ body.mob #mobcards{left:calc(8px + env(safe-area-inset-left,0px));width:min(44vw
 body.mob #mobrec{left:calc(min(44vw,340px) + 16px + env(safe-area-inset-left,0px));width:130px}
 body.mob #mobundo:not([hidden]){display:block;position:fixed;z-index:44;right:calc(40px + env(safe-area-inset-right,0px));top:calc(var(--mobbot) - 64px - 54px - 8px - env(safe-area-inset-bottom,0px));min-height:46px;padding:4px 12px;background:#120f08;color:var(--text);border:1px solid var(--gold-dim)}
 body.mob #handbar{display:none!important}
-body.mob.mobhandopen #handbar{display:flex!important;position:fixed!important;left:0;right:0;top:calc(var(--mobbot) - var(--mobvh,100dvh)*.66)!important;bottom:auto!important;width:auto;height:calc(var(--mobvh,100dvh)*.66)!important;max-height:none!important;min-height:0!important;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;z-index:60;padding:52px 10px 10px;background:#0b0805;border-top:2px solid var(--gold)}
+body.mob.mobhandopen #handbar{display:flex!important;position:fixed!important;left:0;right:0;top:calc(var(--mobbot) - var(--mobvh,100dvh)*.66)!important;bottom:auto!important;width:auto;height:calc(var(--mobvh,100dvh)*.66)!important;max-height:none!important;min-height:0!important;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;z-index:60;padding:76px 10px 10px;background:#0b0805;border-top:2px solid var(--gold)}
 body.mob.mobhandopen #handbar .hcard{flex:0 0 min(250px,58vw);width:auto;max-height:none}
 body.mob.mobhandopen #handbar .hcard .ht{display:block!important}
 body.mob.mobhandopen #mobhx,body.mob.mobrec #mobrecx{display:block;position:fixed;z-index:64;right:12px;min-height:44px;padding:4px 14px;background:#2a1d08;color:var(--text);border:1px solid var(--gold)}
@@ -725,3 +725,166 @@ body.mob.mobport .actas select{min-height:40px}
 body.mob.mobport.mobdr #mobcards,body.mob.mobport.mobdr #mobrec,body.mob.mobport.mobdr #nextph,body.mob.mobport.mobdr #mobundo{display:none!important}
 /* Request GW: the map slides as one picture while the camera moves (998-perf-cam.js) */
 body.camslide .mapwrap{overflow:hidden}
+/* Request GY: mobile layout fit (998-mobile-fit.js writes --mobhdr, --mapbot, --mapar; class mobunder = room under the map) */
+body.mob{--mobthird:calc(var(--mobvh,100dvh)/3)}
+body.mob .phases.mobfade,body.mob #sidehud.mobfade{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
+body.mob .phases.mobfadel,body.mob #sidehud.mobfadel{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px);mask-image:linear-gradient(90deg,transparent,#000 22px)}
+body.mob .phases.mobfade.mobfadel,body.mob #sidehud.mobfade.mobfadel{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
+body.mob .phases .ph{padding:2px 6px;font-size:.74rem;min-height:36px}
+body.mob .top .status,body.mob .turnbar{min-width:0}
+body.mob .phases{min-width:0;flex:1 1 auto}
+body.mob #mobinfo{top:calc(var(--mobhdr,56px) + 4px)}
+/* side panel below the header, above the bottom strip */
+body.mob .side,body.mob.mobport .side{top:var(--mobhdr,var(--mobtop,0px));height:calc(var(--mobbot) - var(--mobhdr,var(--mobtop,0px)))}
+body.mob.mobdr #mobcards,body.mob.mobdr #mobrec,body.mob.mobdr #nextph,body.mob.mobdr #mobundo,body.mob.mobdr #mobinfo{display:none!important}
+/* the open hand: a third of the visible height, tabs left and Close right in one row */
+body.mob.mobhandopen #handbar{top:calc(var(--mobbot) - var(--mobthird))!important;height:var(--mobthird)!important;padding:68px 8px 6px;gap:8px;align-items:stretch}
+body.mob.mobhandopen #mobhx{top:calc(var(--mobbot) - var(--mobthird) + 4px);right:8px;min-height:36px!important;padding:2px 12px;font-size:.9rem}
+body.mob.mobhandopen #handbar .pvtabs{left:8px;right:auto;top:6px}
+body.mob.mobhandopen #handbar .pvtab{font-size:13px;padding:6px 10px}
+body.mob.mobhandopen #mobdrw{display:none!important}
+body.mob.mobhandopen #handbar .hcard{min-height:0!important;height:auto;overflow:hidden;padding:5px 8px;gap:2px}
+body.mob.mobhandopen #handbar .hcard .hq{display:none}
+body.mob.mobhandopen #handbar .hcard .ht{flex:1 1 auto;min-height:0;font-size:.74rem;line-height:1.2}
+body.mob.mobhandopen #handbar .hcard .hb button{min-height:32px!important;padding:2px 8px}
+body.mob.mobhandopen #handbar .hlb{flex:none}
+body.mob.mobhandopen #handbar .hempty{flex:1 1 100%;min-width:0;white-space:normal;align-self:center}
+body.mob.moblan.mobhandopen #handbar{padding-top:64px}
+body.mob.moblan.mobhandopen #handbar .hcard{flex:0 0 min(300px,42vw)}
+body.mob.moblan.mobhandopen #handbar .hcard .hph{display:none}
+body.mob.moblan.mobhandopen #handbar .hcard .ht{-webkit-line-clamp:2}
+/* the recruit sheet is the same height as the hand would leave room for: two thirds, under the header */
+body.mob.mobrec #buybox{top:max(var(--mobhdr,0px),calc(var(--mobbot) - var(--mobvh,100dvh)*.7))}
+body.mob.mobrec #mobrecx{top:calc(max(var(--mobhdr,0px),calc(var(--mobbot) - var(--mobvh,100dvh)*.7)) + 6px)}
+/* upright: the whole map right under the header, the controls right under the map */
+body.mob.mobport .stage{flex:1 1 auto;flex-direction:column;justify-content:flex-start}
+body.mob.mobport .mapwrap{flex:0 0 auto;width:100%;height:calc(100vw * var(--mapar,.64))}
+body.mob.mobport .mapwrap svg{height:100%;width:100%}
+body.mob.mobport #mobdrw{top:calc((var(--mobhdr,0px) + var(--mapbot,50vh))/2)}
+body.mob.mobport.mobunder #mobinfo{top:calc(var(--mapbot) + 6px);bottom:auto;left:8px;right:8px;max-width:none}
+body.mob.mobport.mobunder #mobcards,body.mob.mobport.mobunder #mobrec{top:calc(var(--mapbot) + 60px)}
+body.mob.mobport.mobunder #nextph{top:calc(var(--mapbot) + 114px);right:8px;width:calc(50vw - 14px);min-width:0}
+body.mob.mobport.mobunder #mobundo:not([hidden]){top:calc(var(--mapbot) + 114px);left:8px;right:auto;width:calc(50vw - 14px);min-height:54px}
+body.mob.mobhandopen #handbar .hfull{position:absolute;left:10px;top:54px;margin:0;font-size:.7rem;white-space:nowrap;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis}
+body.mob.mobport.mobhandopen #handbar{padding-top:84px}
+body.mob.moblan.mobhandopen #handbar .hfull{left:236px;top:12px;max-width:calc(100% - 360px)}
+body.mob.mobhandopen #handbar .hcard,body.mob.mobhandopen #handbar .hcard.nop,body.mob.mobhandopen #handbar .hsil{translate:none!important}
+body.mob.moblan.mobhandopen #handbar{padding-top:62px;padding-bottom:4px}
+body.mob.moblan.mobhandopen #handbar .hcard .ht{-webkit-line-clamp:1}
+body.mob.moblan.mobhandopen #handbar .hcard .hb button{min-height:28px!important;padding:1px 8px}
+/* Request GZ: sideways = the map alone; turn the phone upright for the buttons */
+body.mob.moblan .top,body.mob.moblan #mobmenu,body.mob.moblan #mobdrw,body.mob.moblan #mobinfo,body.mob.moblan #mobcards,body.mob.moblan #mobrec,body.mob.moblan #nextph,body.mob.moblan #mobundo,body.mob.moblan #handbar,body.mob.moblan .side,body.mob.moblan #mobsheet,body.mob.moblan #mobhx,body.mob.moblan #mobrecx{display:none!important}
+body.mob.moblan .stage{flex:1 1 auto;min-height:0}
+body.mob.moblan .mapwrap{flex:1 1 auto;height:100%;padding:0!important}
+body.mob.moblan .mapwrap svg{width:100%;height:100%}
+body.mob.moblan.mobpick #fxbanner{top:calc(var(--mobtop,0px) + 6px)!important}
+/* Request HA: sideways = the map on the left, the hand as a column on the right (--mobhw from 998-mobile-fit.js) */
+body.mob.moblan.mobhcol .mapwrap{margin-right:var(--mobhw,240px)}
+body.mob.moblan.mobhcol #handbar:not([hidden]){display:flex!important;position:fixed!important;right:0;left:auto;top:var(--mobtop,0px)!important;bottom:auto!important;width:var(--mobhw,240px);height:var(--mobvh,100dvh)!important;max-height:none!important;min-height:0!important;flex-direction:column;flex-wrap:nowrap;overflow-x:hidden;overflow-y:auto;gap:6px;padding:0 6px 8px;z-index:40;background:#0b0805;border:0;border-left:2px solid var(--gold);align-items:stretch;align-content:stretch;overscroll-behavior:contain}
+body.mob.moblan.mobhcol #handbar .pvtabs{position:sticky;top:0;left:auto;right:auto;z-index:3;display:flex;flex:none;flex-wrap:wrap;gap:3px;margin:0 -6px;padding:5px 6px 3px;background:#0b0805}
+body.mob.moblan.mobhcol #handbar .pvtab{font-size:12px;padding:4px 7px}
+body.mob.moblan.mobhcol #handbar .hfull{position:static;flex:none;margin:0;font-size:.68rem;white-space:normal}
+body.mob.moblan.mobhcol #handbar .hlb{display:none}
+body.mob.moblan.mobhcol #handbar .hcard,body.mob.moblan.mobhcol #handbar .hcard.nop,body.mob.moblan.mobhcol #handbar .hsil{flex:none;width:auto;max-width:none;min-height:0!important;height:auto;translate:none!important;padding:5px 8px;gap:2px}
+body.mob.moblan.mobhcol #handbar .hcard .ht{display:block!important;-webkit-line-clamp:unset;overflow:visible;font-size:.74rem;line-height:1.22}
+body.mob.moblan.mobhcol #handbar .hcard .hq{display:none}
+body.mob.moblan.mobhcol #handbar .hcard .hb button{min-height:32px!important;padding:2px 8px}
+body.mob.moblan.mobhcol #handbar .hempty{white-space:normal;align-self:stretch;padding:8px 2px}
+/* Request HB: upright = menus (panel under the map, look-only map), sideways = the map (tag, Undo, Next), card picks = map only */
+#mobltag,#mobl-undo,#mobl-next{display:none}
+body.mob.mobport.mobpan .side{position:fixed;transform:none!important;left:0;right:0;width:auto;top:var(--mobpan)!important;height:calc(var(--mobbot) - var(--mobpan))!important;overflow:hidden;box-shadow:none;border-top:1px solid var(--gold-dim);z-index:30;transition:none}
+body.mob.mobport.mobpan #mobdrw{display:none!important}
+body.mob.mobport.mobpan .side .tabs{position:sticky;top:0;z-index:4;background:#0b0805;margin:0;padding:3px 6px;gap:4px}
+body.mob.mobport.mobpan .side .tabs [role=tab]{min-height:28px!important;padding:2px 10px;font-size:.78rem}
+body.mob.moblan #mobltag,body.mob.moblan #mobl-undo:not([hidden]),body.mob.moblan #mobl-next:not([hidden]){display:block;position:fixed;z-index:44}
+body.mob.moblan #mobltag{left:6px;top:calc(var(--mobtop,0px) + 6px);background:rgba(10,8,5,.82);border:1px solid var(--gold-dim);color:var(--gold);font-size:.74rem;padding:3px 8px;pointer-events:none}
+body.mob.moblan #mobl-undo,body.mob.moblan #mobl-next{top:calc(var(--mobbot) - 48px);min-height:40px!important;padding:2px 12px;font-size:.88rem;background:#120f08;color:var(--text);border:1px solid var(--gold-dim)}
+body.mob.moblan #mobl-undo{left:6px}
+body.mob.moblan #mobl-next{right:6px;background:var(--gold);color:#1a1205;font-weight:700}
+body.mob.moblan.mobhcol #mobl-next{right:calc(var(--mobhw,240px) + 6px)}
+body.mob.mobmap #mobdrw,body.mob.mobmap #mobinfo,body.mob.mobmap #mobcards,body.mob.mobmap #mobrec,body.mob.mobmap #nextph,body.mob.mobmap #mobundo,body.mob.mobmap #handbar,body.mob.mobmap .side,body.mob.mobmap #mobsheet,body.mob.mobmap #mobhx,body.mob.mobmap #mobrecx,body.mob.mobmap #mobltag,body.mob.mobmap #mobl-undo,body.mob.mobmap #mobl-next,body.mob.mobmap #cd-fx,body.mob.mobmap #fxconf,body.mob.mobmap #fxtip{display:none!important}
+body.mob.mobmap.mobmapbox #cd-fx:not([hidden]){display:block!important}
+body.mob.mobmap #fxbanner{top:calc(var(--mobtop,0px) + 6px)!important;padding:4px 10px!important;font-size:.88rem!important;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 12px)}
+body.mob.mobmap #fxbanner button{min-height:40px;min-width:84px}
+body.mob #fxbanner .mobperr{flex:1 1 100%;color:#ffb38a;font-size:.82rem}
+/* Request HC: upright = one row (Cards | Next phase) right under the map, no Recruit button, the strip under the row */
+body.mob.mobport #mobrec{display:none!important}
+body.mob.mobport.mobunder #mobcards,body.mob.mobport.mobunder #nextph,body.mob.mobport.mobunder #mobundo:not([hidden]){top:calc(var(--mapbot) + 6px);height:46px;min-height:46px!important;bottom:auto}
+body.mob.mobport.mobunder #mobcards{left:8px;width:calc(50vw - 14px)}
+body.mob.mobport.mobunder #nextph{right:8px;left:auto;width:calc(50vw - 14px);min-width:0;padding:2px 8px;font-size:1rem}
+body.mob.mobport.mobunder.mobundo1 #mobcards{width:calc(25vw - 10px)}
+body.mob.mobport.mobunder #mobundo:not([hidden]){left:calc(25vw + 2px);right:auto;width:calc(25vw - 10px);padding:2px 6px;font-size:.9rem}
+body.mob.mobport.mobunder #mobinfo{top:calc(var(--mapbot) + 58px)}
+/* Request HD: upright the hand covers the panel under the button row */
+body.mob.mobpan.mobhandopen #handbar{top:var(--mobpan)!important;height:calc(var(--mobbot) - var(--mobpan))!important}
+body.mob.mobpan.mobhandopen #mobhx{top:calc(var(--mobpan) + 4px)}
+body.mob.mobport.mobpan.mobhandopen #mobcards,body.mob.mobport.mobpan.mobhandopen #nextph{display:block!important}
+body.mob.mobport.mobpan.mobhandopen.mobundo1 #mobundo{display:block!important}
+/* Request HF: pick pop-ups open in the dock (hand column sideways, panel area upright); card picks keep the map in place */
+body.mob.mobdock.mobmap #fxbanner{position:fixed!important;left:var(--dkl)!important;top:calc(var(--dkt) + 2px)!important;right:auto!important;bottom:auto!important;transform:none!important;width:var(--dkw)!important;max-width:none!important;box-sizing:border-box;z-index:96;flex-wrap:wrap;justify-content:center;border-radius:0}
+body.mob.mobdock #pickbar:not([hidden]),body.mob.mobdock #fxtiles,body.mob.mobdock #jbar,body.mob.mobdock #bkbar,body.mob.mobdock #fxmenu,body.mob.mobdock #cd-fx,body.mob.mobdock #mobsplit,body.mob.mobdock #chbar{position:fixed!important;left:var(--dkl)!important;top:var(--dkt2,var(--dkt))!important;right:auto!important;bottom:auto!important;transform:none!important;width:var(--dkw)!important;max-width:none!important;height:var(--dkh2,var(--dkh))!important;min-height:0!important;max-height:var(--dkh2,var(--dkh))!important;overflow-y:auto!important;box-sizing:border-box;z-index:95!important;border-radius:0!important;margin:0!important}
+body.mob.mobdock #fxtiles .pkrow,body.mob.mobdock #jbar .pkrow,body.mob.mobdock #bkbar .pkrow,body.mob.mobdock #pickbar .pkrow{flex-wrap:wrap;overflow-x:visible}
+body.mob.moblan.mobhcol.mobmap #handbar:not([hidden]),body.mob.mobmap.mobhandopen #handbar{display:none!important}
+
+/* Request HH: the Spellbook tab beside the hand is filled Arcana indigo */
+.pvtabs .pvtab.arpvtab{background:#3d35c8;border-color:#5a52e0;color:#fff}
+.pvtabs .pvtab.arpvtab:hover,.pvtabs .pvtab.arpvtab.on{background:#5a52e0;border-color:#8a84ff;color:#fff;box-shadow:0 0 8px #3d35c8}
+/* Request HJ: while a pick bar is up (or just left), the other Draw-phase bars wait */
+body.pqbusy #jbar,body.pqbusy #chbar,body.pqbusy #bkbar{display:none!important}
+.oathbar{position:absolute;top:4px;left:290px;display:flex;gap:6px;align-items:center;font-size:.72rem;color:var(--muted);pointer-events:auto}
+.oathbar b{font-weight:600;color:#f3dc8a}
+.oathbar .oab{display:flex;gap:2px}
+.oathbar .oac{width:10px;height:10px;border-radius:50%;background:#3a3426;opacity:.5;border:1px solid #1c1a14}
+.oathbar .oac.on{background:#f3dc8a;opacity:1}
+.oathbar .oan{font-variant-numeric:tabular-nums}
+.oathpill{position:absolute;top:26px;left:auto;right:10px;max-width:45%;z-index:2;padding:1px 8px;border:1px solid #f3dc8a;border-radius:10px 3px 10px 3px;background:rgba(243,220,138,.12);color:#f0e6c0;font-size:.72rem;line-height:1.3;pointer-events:auto}
+.oathpill b{font-weight:600;color:#f3dc8a}
+.oathpill i{font-style:normal;opacity:.75}
+.oathpill.ok{background:rgba(243,220,138,.3);border-color:#fff0b0}
+body.mob.mobhandopen #handbar .oathpill{right:auto;left:8px;top:30px;max-width:none}
+body.mob.moblan.mobhcol #handbar .oathpill{position:static;max-width:none;margin:2px 0}
+.patronbar{position:absolute;top:26px;left:auto;right:10px;display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;font-size:.72rem;color:var(--muted);pointer-events:auto;max-width:45%;z-index:2}
+body.mob.mobhandopen #handbar .patronbar{right:auto;left:8px;top:30px;justify-content:flex-start}
+body.mob.moblan.mobhcol #handbar .patronbar{position:static;max-width:none;justify-content:flex-start;margin:2px 0}
+.patronbar b{font-weight:600;color:#f3d0ff}
+.patronbar .pad{padding:1px 8px;border:1px solid #e8a0ff;border-radius:10px 3px 10px 3px;background:rgba(232,160,255,.14);color:#f0dcfa}
+.patronbar .pad i{font-style:normal;opacity:.75}
+.patronbar .pad.ok{border-color:#f3d0ff;background:rgba(232,160,255,.32)}
+.patronbar .pad.idle{opacity:.6;border-style:dashed}
+.patronbar .pan{opacity:.8;font-variant-numeric:tabular-nums}
+.papop{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:60;max-width:min(92vw,460px);padding:14px 20px;border:2px solid #e8a0ff;border-radius:18px 4px 18px 4px;background:linear-gradient(160deg,#251433,#150b1f);color:#f0e0fa;box-shadow:0 0 28px rgba(232,160,255,.55),inset 0 0 18px rgba(0,0,0,.6);text-align:center;pointer-events:none;animation:papopin .5s ease-out both}
+.papop .pat{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#f3d0ff;margin-bottom:6px}
+.papop .pal{font-size:1.05rem;line-height:1.35}
+@keyframes papopin{from{opacity:0;transform:translate(-50%,-10px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media (prefers-reduced-motion:reduce){.papop{animation:none}}
+/* Pact judgement pop-up result (request HX): sparkles when met, flash and cracks when failed; one-shot */
+.papop.ok{border-color:#ffe6a8;box-shadow:0 0 34px rgba(255,214,140,.6),0 0 22px rgba(232,160,255,.5),inset 0 0 18px rgba(0,0,0,.6)}
+.papop.bad{border-color:#ff7aa8;box-shadow:0 0 34px rgba(255,90,140,.5),inset 0 0 18px rgba(0,0,0,.7);animation:papopin .5s ease-out both,pashake .45s .15s ease-in-out 1}
+.papop .paresfx{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.papop .pasp{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3px;border-radius:50%;background:radial-gradient(#fff,#ffd98a 45%,#e8a0ff);opacity:0;animation:pasp 1.1s ease-out both}
+@keyframes pasp{0%{opacity:0;transform:translate(0,0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.1)}}
+.papop .pacr{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:pacr 1.3s ease-out both}
+@keyframes pacr{0%{opacity:0}15%{opacity:1}70%{opacity:.9}100%{opacity:0}}
+.papop .paflash{position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle,rgba(255,200,255,.85),rgba(120,20,70,.4) 60%,transparent);opacity:0;animation:paflash .6s ease-out both}
+@keyframes paflash{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+@keyframes pashake{0%,100%{margin-left:0}25%{margin-left:-5px}75%{margin-left:5px}}
+@media (prefers-reduced-motion:reduce){.papop.bad{animation:none}}
+/* Pact (request HY): combined Patron pop-up, Boons panel, highlighted Demand in the Pick a Boon bar */
+.papop .pabn{margin-top:8px;padding:8px 12px;border:1px solid #e8a0ff;border-radius:10px 3px 10px 3px;background:rgba(232,160,255,.14);text-align:left}
+.papop .pabn.ok{border-color:#ffe6a8;background:rgba(255,214,140,.14)}
+.papop .pabn.bad{border-color:#ff7aa8;background:rgba(255,90,140,.14)}
+.papop .pabn b{display:block;font-size:.9rem;color:#fff;margin-bottom:2px}
+.papop .pabn span{font-size:.88rem;line-height:1.35;color:#f0e0fa}
+.papop.pabook{pointer-events:auto;max-height:70%;overflow-y:auto;text-align:left;animation:papopin .25s ease-out both}
+.papop.pabook .pbd{margin-top:8px;padding-top:6px;border-top:1px solid rgba(232,160,255,.3)}
+.papop.pabook .pbd:first-of-type{border-top:0}
+.papop.pabook .pal i{color:#f3d0ff;font-size:.8rem}
+.papop.pabook .pafoot{margin:10px 0 0}
+.papvtab{border-color:#e8a0ff;color:#f3d0ff}
+#pickbar .pkdem{margin:0 0 8px;padding:7px 12px;border:1px solid #e8a0ff;border-radius:10px 3px 10px 3px;background:rgba(232,160,255,.2);color:#fff;font-weight:700;font-size:.95rem;box-shadow:0 0 12px rgba(232,160,255,.35)}
+
+/* Request IB: Faith spend picker and the hand count row */
+.faithstep{display:inline-flex;align-items:center;gap:8px;margin-left:8px}
+.faithstep button{min-width:34px;min-height:30px;padding:2px 10px;font-size:1rem;line-height:1}
+.faithstep b{min-width:1.6em;text-align:center;font-size:1.05rem;color:#f3dc8a}
+@media(min-width:821px){body:not(.mob) .handbar .hfull{display:contents}body:not(.mob) .handbar .hfull .hcnt{position:absolute;top:4px;left:104px;pointer-events:none}body:not(.mob) .handbar .hfull b{position:absolute;top:26px;left:12px;pointer-events:none;z-index:2}}

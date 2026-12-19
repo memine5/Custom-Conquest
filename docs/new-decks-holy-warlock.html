@@ -1,0 +1,170 @@
+<title>Pact deck</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Design sheet for a proposed Custom Conquest card deck that fuses a warlock and a holy knight around a Patron who sets demands. Read the rules and the card lists, then say what to keep, change or cut. Card game design draft.">
+<style>
+:root{
+/* layout: one reading column, a rules block per deck, then a grid of card tiles; gold for Oath, jade for Patron */
+--bg:#f6f4ef;--fg:#1d1b22;--mut:#5f5b68;--line:#d9d4c9;--card:#fffdf8;
+--gold:#9a7412;--goldbg:#f4e7bd;--jade:#14715f;--jadebg:#cfeae2;--warn:#8a3b12;
+--disp:"Fraunces",Georgia,serif;--body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15141a;--fg:#ece8df;--mut:#a29cae;--line:#34313d;--card:#1d1b24;--gold:#e5bf55;--goldbg:#3a2f12;--jade:#4fd1b3;--jadebg:#10372f;--warn:#e29a68;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15141a;--fg:#ece8df;--mut:#a29cae;--line:#34313d;--card:#1d1b24;--gold:#e5bf55;--goldbg:#3a2f12;--jade:#4fd1b3;--jadebg:#10372f;--warn:#e29a68;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1000px;margin:0 auto}
+h1{font:600 2.2rem/1.1 var(--disp);margin:0 0 8px;text-wrap:balance}
+h2{font:600 1.55rem/1.2 var(--disp);margin:48px 0 6px}
+h3{font-size:.8rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:26px 0 8px}
+p{max-width:68ch;margin:6px 0}
+.lede{color:var(--mut);max-width:68ch}
+.deck{border-top:4px solid var(--c);padding-top:10px}
+.gold{--c:var(--gold);--cb:var(--goldbg)}.jade{--c:var(--jade);--cb:var(--jadebg)}
+.rule{background:var(--cb);border-radius:6px;padding:12px 16px;margin:10px 0}
+.rule b{color:var(--c)}
+ul{margin:6px 0;padding-left:20px;max-width:70ch}li{margin:3px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+.tw{overflow-x:auto}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px;margin-top:8px}
+.cd{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:6px;padding:11px 13px;min-width:0}
+.cd b{display:block;font:600 1.02rem var(--disp)}
+.cd i{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:1px 0 6px;font-style:normal}
+.cd p{font-size:.9rem;margin:0}
+.cd em{display:block;margin-top:6px;font-size:.82rem;color:var(--mut)}
+.q{border-left:3px solid var(--warn);padding:4px 12px;margin:12px 0;color:var(--fg);max-width:68ch}
+
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:6px 0}
+.tot{font-size:.9rem;color:var(--mut)}.tot b{color:var(--fg)}
+button{font:inherit;cursor:pointer}
+.add{background:var(--c);color:#fff;border:0;border-radius:6px;padding:7px 14px;font-weight:600}
+.gold .add{color:#1d1b22}
+.cd{display:flex;flex-direction:column;gap:6px}
+.cd input,.cd textarea{font:inherit;width:100%;background:transparent;color:var(--fg);border:1px solid transparent;border-radius:4px;padding:3px 5px;margin:0;resize:vertical}
+.cd input:hover,.cd textarea:hover{border-color:var(--line)}
+.cd input:focus,.cd textarea:focus{outline:2px solid var(--c);outline-offset:0;border-color:transparent;background:var(--bg)}
+.cd .nm{font:600 1.02rem var(--disp)}
+.cd .ph,.cd .nt{font-size:.78rem;color:var(--mut)}
+.cd .tx{font-size:.9rem;min-height:5.2em}
+.ft{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:4px;border-top:1px solid var(--line)}
+.ft .cp{display:flex;align-items:center;gap:6px;font-size:.85rem}
+.ft .cp button{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:0;line-height:1}
+.ft .cp output{min-width:1.5em;text-align:center;font-weight:600}
+.ft .rm{margin-left:auto;background:transparent;border:0;color:var(--warn);font-size:.8rem;padding:4px 6px}
+.ft .rm.sure{background:var(--warn);color:#fff;border-radius:4px}
+.msg{margin:10px 0;padding:8px 12px;border-radius:6px;background:var(--goldbg);display:none}
+.msg.on{display:block}
+.empty{color:var(--mut);padding:18px;border:1px dashed var(--line);border-radius:6px;grid-column:1/-1}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;600&display=swap">
+<main>
+<div class="msg" id="msg"></div>
+<h1>Two new decks: Oath and Patron</h1>
+<p class="lede">A holy deck for paladins and priests, and a warlock deck whose Patron makes demands. Names, numbers and card text are drafts for you to edit. Nothing is built yet. Edit any card in place, change its copies, add or remove cards; changes save by themselves.</p>
+<section class="deck gold">
+<h2>Sanctum (holy: paladin and priest)</h2>
+<p>A deck of oaths, wards and smiting. Hard to kill and good at fighting what you cannot normally hurt, but it asks you to play by your own rules.</p>
+<div class="rule"><b>Gimmick: Oath and Faith.</b>
+<ul>
+<li>Swear the Oath (the opening card) turns it on. From then on, at the start of each Draw phase three Oaths are offered, one worth 1 Faith, one worth 2 and one worth 3, and you swear one. Within each group an Oath is not offered again until all three in that group have been offered, then the group starts over.</li>
+<li>At the end of the Combat phase, if you kept your Oath, gain the Faith it is worth (1, 2 or 3, up to 6). If you broke it, lose 1 Faith.</li>
+<li>Some cards cost Faith, and some are stronger the more Faith you hold. Faith is not a card and is not discarded.</li>
+</ul></div>
+<h3>Oaths (draft list)</h3>
+<div class="tw"><table>
+<tr><th>Oath</th><th>Faith</th><th>Kept when</th></tr>
+<tr><td>Zeal</td><td>1</td><td>You capture at least one space this turn.</td></tr>
+<tr><td>Temperance</td><td>2</td><td>You played no Event cards this turn.</td></tr>
+<tr><td>Charity</td><td>1</td><td>You recruit at least one unit this turn.</td></tr>
+<tr><td>Vigil</td><td>2</td><td>None of your units moved this turn.</td></tr>
+<tr><td>Valor</td><td>2</td><td>You win at least one battle this turn.</td></tr>
+<tr><td>Mercy</td><td>1</td><td>None of your units dies this turn.</td></tr>
+<tr><td>Honor</td><td>3</td><td>You win at least three battles this turn.</td></tr>
+<tr><td>Austerity</td><td>3</td><td>You spend no gold and lose no gold this turn.</td></tr>
+<tr><td>Fortitude</td><td>3</td><td>You fight a battle with at least 5 enemy units in it, and none of your units dies or retreats.</td></tr>
+</table></div>
+<h3>Cards</h3>
+<div class="bar"><span class="tot" id="t1">Loading cards…</span><button type="button" class="add" data-deck="sanctum">Add a card</button></div>
+<div class="grid" id="g1"></div>
+</section>
+
+<section class="deck jade">
+<h2>Pact (warlock)</h2>
+<p>A deck that borrows power from something older. It hits hard and cheaply, but a Patron is watching, and it collects.</p>
+<div class="rule"><b>Gimmick: the Patron.</b>
+<ul>
+<li>Swear the Pact (the opening card) binds you to your Patron, a single Patron. Every Pact player gets their own Demands from it.</li>
+<li>At the start of each turn the Patron posts one Demand, picked at random from the list below, and it stays until the end of that turn.</li>
+<li>When the Demand is posted the Patron offers three Boons picked at random from the ten, and you choose one of them. Each Boon has an associated Bane. Meet the Demand by the end of the turn and you gain the Boon. Fail it and you suffer the Bane.</li>
+<li>Some Pact cards are stronger while a Demand is open, after you meet one, or after you suffer a Bane.</li>
+</ul></div>
+<h3>Demands (one combined pool, draft)</h3>
+<div class="rule"><ul><li>Spend at least 15g this turn.</li><li>Lose a unit in battle.</li><li>Ignite one of your own spaces.</li><li>Win a battle against a larger group.</li><li>Discard 2 cards.</li><li>Capture a space.</li><li>Move a group to a space not next to any of your units.</li><li>End the turn with no unit in your capital.</li><li>Play an Event card in both Move and Combat.</li><li>Retreat from a battle.</li><li>Have a unit in a dungeon.</li><li>Make an alliance.</li><li>Control a sea space.</li><li>Attack from a space with only one unit.</li><li>Destroy an enemy castle or wall.</li><li>Win a battle with fewer units.</li></ul></div>
+<h3>Boons and their Banes (10, draft)</h3>
+<div class="tw"><table><tr><th>Boon</th><th>You gain</th><th>Bane if you fail</th></tr><tr><td><b>Gold</b></td><td>Gain 15g.</td><td>Lose 10g.</td></tr><tr><td><b>Fury</b></td><td>Your first attack this turn deals +1 hit.</td><td>One of your units takes a hit.</td></tr><tr><td><b>Secrets</b></td><td>Draw 2 Event cards.</td><td>Discard 2 cards at random.</td></tr><tr><td><b>Passage</b></td><td>Teleport one group to any space of yours.</td><td>One group cannot move next turn.</td></tr><tr><td><b>Dread</b></td><td>Your units have First strike this turn.</td><td>Your weakest stack becomes Delirious (an enemy takes control for one turn).</td></tr><tr><td><b>Madness</b></td><td>One enemy group is Dazed this turn.</td><td>One of your groups is Dazed this turn.</td></tr><tr><td><b>Vigor</b></td><td>One stack gets +2 HP this turn.</td><td>All your units lose 1 HP (they cannot die from it).</td></tr><tr><td><b>Legion</b></td><td>Spawn 3 Foot Soldiers at your capital.</td><td>Lose 3 Foot Soldiers (or fewer if you have fewer).</td></tr><tr><td><b>Shadow</b></td><td>One of your groups is Hidden this turn.</td><td>One of your groups is revealed and cannot hide next turn.</td></tr><tr><td><b>Tribute</b></td><td>Take 10g from the player with the most gold.</td><td>Give 10g to the player with the least gold.</td></tr></table></div>
+<h3>Cards</h3>
+<div class="bar"><span class="tot" id="t2">Loading cards…</span><button type="button" class="add" data-deck="pact">Add a card</button></div>
+<div class="grid" id="g2"></div>
+</section>
+<section>
+<h2>Questions for you</h2>
+<p class="q">Sanctum and Pact stay separate decks. Should a harder Demand give a bigger Boon, or is picking from three every turn what you want?</p>
+<p class="q">I suggest a small bar under the hand (like the Song and mana bars) that shows the open Demand, the three Boons to pick from and the Boon you chose.</p>
+<p class="q">Proposed deck colour: jade (#1f9d86). I would check it is at least 70 RGB apart from every current deck colour when building.</p>
+</section>
+</main>
+<script>
+var cards={},nodes={},db=null,timers={};
+var DECKS={sanctum:{grid:"g1",tot:"t1"},pact:{grid:"g2",tot:"t2"}};
+function msg(t){var m=document.getElementById("msg");m.textContent=t||"";m.classList.toggle("on",!!t)}
+function mkfield(tag,cls,f,id,ph){var e=document.createElement(tag);e.className=cls;e.dataset.f=f;e.placeholder=ph;e.setAttribute("aria-label",ph);
+ if(tag==="input")e.type="text";e.addEventListener("input",function(){queue(id,f,e.value)});return e}
+function queue(id,f,v){var k=id+"|"+f;clearTimeout(timers[k]);timers[k]=setTimeout(function(){save(id,f,v)},500)}
+function save(id,f,v){if(!db)return;var o={};o[f]=v;db.doc("cards/"+id).update(o).then(function(){msg("")},fail)}
+function fail(e){msg("Could not save: "+((e&&e.message)||"editing needs write access to this page")+".")}
+function mknode(id){
+ var c=document.createElement("div");c.className="cd";c.dataset.id=id;
+ c.appendChild(mkfield("input","nm","name",id,"Card name"));
+ c.appendChild(mkfield("input","ph","phase",id,"Phase"));
+ c.appendChild(mkfield("textarea","tx","text",id,"Rules text"));
+ c.appendChild(mkfield("input","nt","note",id,"Note (optional)"));
+ var ft=document.createElement("div");ft.className="ft";
+ var cp=document.createElement("div");cp.className="cp";
+ var lab=document.createElement("span");lab.textContent="Copies";
+ var mi=document.createElement("button");mi.type="button";mi.textContent="\u2212";mi.setAttribute("aria-label","One fewer copy");
+ var out=document.createElement("output");
+ var pl=document.createElement("button");pl.type="button";pl.textContent="+";pl.setAttribute("aria-label","One more copy");
+ mi.onclick=function(){bump(id,-1)};pl.onclick=function(){bump(id,1)};
+ cp.append(lab,mi,out,pl);
+ var rm=document.createElement("button");rm.type="button";rm.className="rm";rm.textContent="Remove";
+ var armed=0;rm.onclick=function(){if(!armed){armed=1;rm.classList.add("sure");rm.textContent="Remove for good?";setTimeout(function(){armed=0;rm.classList.remove("sure");rm.textContent="Remove"},3000);return}
+  if(db)db.doc("cards/"+id).delete().catch(fail)};
+ ft.append(cp,rm);c.appendChild(ft);return c}
+function bump(id,d){var c=cards[id];if(!c||!db)return;var n=Math.max(0,(c.copies||0)+d);c.copies=n;paint(id);db.doc("cards/"+id).update({copies:n}).catch(fail)}
+function paint(id){var c=cards[id],n=nodes[id];if(!c||!n)return;
+ n.querySelectorAll("[data-f]").forEach(function(e){var v=c[e.dataset.f]||"";if(document.activeElement!==e&&e.value!==v)e.value=v});
+ n.querySelector("output").textContent=c.copies||0;totals()}
+function totals(){Object.keys(DECKS).forEach(function(d){var n=0,u=0;Object.keys(cards).forEach(function(i){if(cards[i].deck===d){u++;n+=cards[i].copies||0}});
+ var t=document.getElementById(DECKS[d].tot);t.innerHTML="<b></b>";t.firstChild.textContent=u+" cards, "+n+" copies in the deck"})}
+function place(d){var g=document.getElementById(DECKS[d].grid);
+ var ids=Object.keys(cards).filter(function(i){return cards[i].deck===d}).sort(function(a,b){return (cards[a].order||0)-(cards[b].order||0)});
+ ids.forEach(function(i){if(nodes[i].parentNode!==g)g.appendChild(nodes[i])});
+ ids.forEach(function(i,k){if(g.children[k]!==nodes[i])g.insertBefore(nodes[i],g.children[k]||null)});
+ var em=g.querySelector(".empty");if(!ids.length){if(!em){em=document.createElement("div");em.className="empty";em.textContent="No cards yet. Use Add a card to start this deck.";g.appendChild(em)}}else if(em)em.remove()}
+function apply(snap){
+ snap.docChanges().forEach(function(ch){var id=ch.doc.id;
+  if(ch.type==="removed"){delete cards[id];if(nodes[id]){nodes[id].remove();delete nodes[id]}return}
+  cards[id]=ch.doc.data();if(!nodes[id])nodes[id]=mknode(id);paint(id)});
+ Object.keys(DECKS).forEach(place);totals()}
+function addCard(d){if(!db)return;var ord=0;Object.keys(cards).forEach(function(i){if(cards[i].deck===d)ord=Math.max(ord,cards[i].order||0)});
+ db.collection("cards").add({deck:d,order:ord+1,name:"New card",phase:"Any phase",text:"Rules text.",note:"",copies:1}).catch(fail)}
+document.querySelectorAll(".add").forEach(function(b){b.onclick=function(){addCard(b.dataset.deck)}});
+Object.keys(DECKS).forEach(function(d){document.getElementById(DECKS[d].tot).textContent="Loading cards\u2026"});
+(async function(){
+ var to=setTimeout(function(){msg("Cards did not load. Reopen the page or check that you are signed in.")},10000);
+ try{db=await claude.use("db")}catch(e){db=null}
+ if(!db){clearTimeout(to);msg("Cards are stored in this page's database, which is not available here. Sign in to view and edit them.");Object.keys(DECKS).forEach(function(d){document.getElementById(DECKS[d].tot).textContent=""});return}
+ db.collection("cards").onSnapshot(function(s){clearTimeout(to);apply(s)},function(e){clearTimeout(to);msg("Could not load cards: "+(e&&e.message||"error"))});
+})();
+</script>
