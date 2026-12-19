@@ -12,22 +12,22 @@ BDECKS.push([
 ]);
 /* copies, phase, name, text */
 var PADATA = [
-  [1, "Draw", "Swear the Pact", "Bind yourself to the Fae Patron. When none is open, it posts a Demand and you pick one of three Boons to go with it. Meet the Demand by its deadline to gain the Boon. Fail it and suffer the Bane."],
+  [1, "Draw", "Seal the Bargain", "Bind yourself to the Fae Patron. When none is open, it posts a Demand and you pick one of three Boons to go with it. Meet the Demand by its deadline to gain the Boon. Fail it and suffer the Bane."],
   [2, "Combat", "Eldritch Blast", "Pick a space with enemy units. Deal 1 hit to that group, plus 1 more hit for each Demand you have met. Maximum 10 hits."],
   [2, "Move", "Hex", "Pick an enemy group. It is Hexed until the end of next turn. It rolls with -1 and units attacking it roll with +1."],
-  [1, "Any", "Dark Bargain", "Pick one. Gain 15g, or draw 2 Event cards. Then the next Demand is joined by a second Demand with its own Boon and Bane."],
-  [1, "Any", "Hellish Rebuke", "Pick a group. The hits it takes in the first combat round of its next battle this turn are dealt back to the enemy."],
-  [1, "Any", "Pact Boon", "Gain your open Demand’s chosen Boon now without meeting the Demand. You suffer its Bane next turn."],
-  [2, "Any", "Compromise", "The next Demand is picked by you from three Demands."],
-  [1, "Any", "Offering", "Pay 10g. Your open Demand counts as met."],
-  [1, "Recruit", "Eldritch Invocation", "Gain 5 Foot Soldiers at your capital for each Demand you have met. Maximum 50 Foot Soldiers."],
-  [1, "Draw", "Power Bank", "Draw 1 Event card. Your next Eldritch Blast deals 1 more hit for every 2 Demands you have met. Maximum 3 more hits."],
-  [1, "Combat", "Fiendish Vigor", "Pick a group. It rolls with +1 this turn for each Demand you have met. Maximum +5."],
-  [1, "Recruit", "Redemption", "The next Demand is the last Demand you failed."],
-  [2, "Any", "Split Blast", "Your next Eldritch Blast this turn can pick a second space. It deals half the hits to each (rounded up, minimum 1 hit)."],
-  [1, "Any", "Dispel Magic", "Counter. Cancel the effect of the Event card another player just played. If your open Demand is not yet met, you fail it."],
-  [1, "Income", "Blessing", "Gain 2g for each Demand you have met. Maximum 20g."],
-  [1, "Draw", "Whispers", "Look at another player’s hand. If a Demand is open, they discard 1 Event card at random."],
+  [1, "Any", "Honeyed Terms", "Pick one. Gain 15g, or draw 2 Event cards. Then the next Demand is joined by a second Demand with its own Boon and Bane."],
+  [1, "Any", "Wicked Reflection", "Pick a group. The hits it takes in the first combat round of its next battle this turn are dealt back to the enemy."],
+  [1, "Any", "Gift Unbidden", "Gain your open Demand’s chosen Boon now without meeting the Demand. You suffer its Bane next turn."],
+  [2, "Any", "Three Wishes", "The next Demand is picked by you from three Demands."],
+  [1, "Any", "Fairy Toll", "Pay 10g. Your open Demand counts as met."],
+  [1, "Recruit", "Unseelie Muster", "Gain 5 Foot Soldiers at your capital for each Demand you have met. Maximum 50 Foot Soldiers."],
+  [1, "Draw", "Bottled Moonlight", "Draw 1 Event card. Your next Eldritch Blast deals 1 more hit for every 2 Demands you have met. Maximum 3 more hits."],
+  [1, "Combat", "Fey Surge", "Pick a group. It rolls with +1 this turn for each Demand you have met. Maximum +5."],
+  [1, "Recruit", "Second Dance", "The next Demand is the last Demand you failed."],
+  [2, "Any", "Echoing Bolt", "Your next Eldritch Blast this turn can pick a second space. It deals half the hits to each (rounded up, minimum 1 hit)."],
+  [1, "Any", "Unweave", "Counter. Cancel the effect of the Event card another player just played. If your open Demand is not yet met, you fail it."],
+  [1, "Income", "Fae Gold", "Gain 2g for each Demand you have met. Maximum 20g."],
+  [1, "Draw", "Whispering Glass", "Look at another player’s hand. If a Demand is open, they discard 1 Event card at random."],
 ];
 function paId(n) {
   return "pact-" + slug(n);
@@ -75,25 +75,25 @@ PADATA.forEach(function (c) {
   };
 })();
 Object.assign(FLAV, {
-  "pact-swear-the-pact": "Never thank them. Never lie to them. Never say no.",
+  "pact-seal-the-bargain": "Never thank them. Never lie to them. Never say no.",
   "pact-eldritch-blast": "The hedge rows remember every hunter.",
   "pact-hex": "A small gift: you will always trip on the stair.",
-  "pact-dark-bargain": "Gifts are only loans with prettier words.",
-  "pact-hellish-rebuke": "Whatever you give them, they return with interest.",
-  "pact-pact-boon": "Take it now. The bill comes later, and it smiles.",
-  "pact-compromise": "Three doors, three smiles, and all of them know your name.",
-  "pact-offering": "Leave a coin on the mushroom ring. Leave nothing else.",
-  "pact-eldritch-invocation": "They come out of the briars, and they do not blink.",
-  "pact-power-bank": "Every kept promise is a spark you can spend.",
-  "pact-fiendish-vigor": "The fruit is sweet. The price is not.",
-  "pact-redemption": "They will give you the same chance again, exactly the same.",
-  "pact-split-blast": "Two bright thorns where there was one.",
-  "pact-dispel-magic": "Ask nicely, and the spell unlearns itself.",
-  "pact-blessing": "A coin for every promise. Count them in the moonlight.",
-  "pact-whispers": "Something in the wall tells them what you are holding.",
+  "pact-honeyed-terms": "Gifts are only loans with prettier words.",
+  "pact-wicked-reflection": "Whatever you give them, they return with interest.",
+  "pact-gift-unbidden": "Take it now. The bill comes later, and it smiles.",
+  "pact-three-wishes": "Three doors, three smiles, and all of them know your name.",
+  "pact-fairy-toll": "Leave a coin on the mushroom ring. Leave nothing else.",
+  "pact-unseelie-muster": "They come out of the briars, and they do not blink.",
+  "pact-bottled-moonlight": "Every kept promise is a spark you can spend.",
+  "pact-fey-surge": "The fruit is sweet. The price is not.",
+  "pact-second-dance": "They will give you the same chance again, exactly the same.",
+  "pact-echoing-bolt": "Two bright thorns where there was one.",
+  "pact-unweave": "Ask nicely, and the spell unlearns itself.",
+  "pact-fae-gold": "A coin for every promise. Count them in the moonlight.",
+  "pact-whispering-glass": "Something in the wall tells them what you are holding.",
 });
-SEALIDS.lasting.push(paId("Swear the Pact"));
-SEALIDS.secret.push(paId("Hellish Rebuke"));
+SEALIDS.lasting.push(paId("Seal the Bargain"));
+SEALIDS.secret.push(paId("Wicked Reflection"));
 /* ---------- state ---------- */
 function paFx() {
   var f = ensureFx();
@@ -122,7 +122,7 @@ function paMet(k) {
   return s && s.on ? s.met : 0;
 }
 function paNeed(k) {
-  return paOn(k) ? "" : "Play Swear the Pact first. Pact cards only work once the Fae Patron is bound to you.";
+  return paOn(k) ? "" : "Play Seal the Bargain first. Pact cards only work once the Fae Patron is bound to you.";
 }
 function paShuffle(a) {
   a = a.slice();
@@ -682,7 +682,7 @@ function paStartTurn(k) {
         t: "dem",
         list: list,
         title: "🌹 Pick a Demand",
-        hint: "Compromise: you choose the Patron’s next Demand.",
+        hint: "Three Wishes: you choose the Patron’s next Demand.",
         opts: list.map(function (x) {
           return { v: x.id, name: paDef(x.id).text(x.x), tag: "Demand", text: paDef(x.id).turns > 1 ? "Lasts " + paDef(x.id).turns + " turns." : "Lasts this turn." };
         }),

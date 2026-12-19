@@ -869,7 +869,7 @@ function capDecor() {
   };
 })();
 /* Encore! borrows the target and options of the last card you played (reactions and Encore itself can't be copied) */
-var ENCNO = { "illusion-encore": 1, "fate-counterspell": 1, "stars-counterspell": 1, "pact-dispel-magic": 1 };
+var ENCNO = { "illusion-encore": 1, "fate-counterspell": 1, "stars-counterspell": 1, "pact-unweave": 1 };
 function ilLastOf(k) {
   return (G && G.ilLast && G.ilLast[k]) || "";
 }

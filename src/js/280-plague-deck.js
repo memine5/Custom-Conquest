@@ -1702,7 +1702,7 @@ function renderHandBar() {
       ok = sbFree() || !c.phase || c.phase === "Any" || c.phase === ph;
     var nt = ok && !!FX[id] && fxNoTgt(id, k);
     if (nt) ok = false;
-    var iscs = id === "fate-counterspell" || id === "stars-counterspell" || id === "pact-dispel-magic",
+    var iscs = id === "fate-counterspell" || id === "stars-counterspell" || id === "pact-unweave",
       cdr = iscs
         ? card(
             "",

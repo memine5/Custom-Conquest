@@ -1,7 +1,7 @@
 /* ===== Pact deck (Request HU), part 2: the 27 Boon and Bane pairs.
    PABOONS = [id, name, boon text, bane text]; PAEFF[id] = {boon(k), bane(k)}.
    Timed effects live in G.fx.pae = [{k, e, v, who, t, ...}] and are active while G.turn === t (see paTimed / paAct).
-   A Boon or Bane that settles at the end of a turn is active next turn (paWhen), a Boon taken from Pact Boon is active now. */
+   A Boon or Bane that settles at the end of a turn is active next turn (paWhen), a Boon taken from Gift Unbidden is active now. */
 var PABOONS = [
   ["gold", "Fae Coin", "Gain 15g.", "Lose 10g."],
   ["strike", "Sharpened Thorns", "Your units roll with +1 next turn.", "Your units roll with -1 next turn."],

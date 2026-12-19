@@ -31,7 +31,7 @@ OPTPK.pa_pl = 0;
   };
   var w0 = fxWhyNot;
   fxWhyNot = function (kind, id, n) {
-    if (kind === "pa_en2") return "Choice (optional, Split Blast): a second space with enemy units.";
+    if (kind === "pa_en2") return "Choice (optional, Echoing Bolt): a second space with enemy units.";
     if (kind === "pa_mode") return "Choice: gold or cards.";
     if (kind === "pa_pl") return "Choice: another player.";
     return w0(kind, id, n);
@@ -43,7 +43,7 @@ function paFxId(n) {
 function paBlastHits(k, s) {
   return Math.min(10, 1 + s.met + (s.pbank || 0));
 }
-FX[paFxId("Swear the Pact")] = function (k) {
+FX[paFxId("Seal the Bargain")] = function (k) {
   var s = paSt(k);
   if (s.on) return "The Pact is already sworn.";
   s.on = 1;
@@ -51,7 +51,7 @@ FX[paFxId("Swear the Pact")] = function (k) {
   if (G && PH[G.ph] === "Draw") paStartTurn(k);
   return "";
 };
-FXSPEC[paFxId("Swear the Pact")] = [];
+FXSPEC[paFxId("Seal the Bargain")] = [];
 FX[paFxId("Eldritch Blast")] = function (k, p) {
   var e = paNeed(k);
   if (e) return e;
@@ -60,7 +60,7 @@ FX[paFxId("Eldritch Blast")] = function (k, p) {
     n2 = p.pa_en2 !== undefined && p.pa_en2 !== "" ? +p.pa_en2 : -1;
   if (!cells[n] || !chFoes(k, n).length) return "Pick a space with enemy units.";
   if (n2 >= 0) {
-    if (!s.split) return "Play Split Blast first to pick a second space.";
+    if (!s.split) return "Play Echoing Bolt first to pick a second space.";
     if (n2 === n || !cells[n2] || !chFoes(k, n2).length) return "Pick a different second space with enemy units.";
   }
   var h = paBlastHits(k, s),
@@ -86,23 +86,23 @@ FX[paFxId("Hex")] = function (k, p) {
   return "";
 };
 FXSPEC[paFxId("Hex")] = ["ch_en"];
-FX[paFxId("Dark Bargain")] = function (k, p) {
+FX[paFxId("Honeyed Terms")] = function (k, p) {
   var e = paNeed(k);
   if (e) return e;
   var s = paSt(k);
   if (p.pa_mode !== "gold" && p.pa_mode !== "draw") return "Choose gold or cards.";
   if (p.pa_mode === "gold") {
     G.gold[k] += 15;
-    log("🌹 " + F[k].name + " takes a Dark Bargain and gains 15g.");
+    log("🌹 " + F[k].name + " takes Honeyed Terms and gains 15g.");
   } else {
     var n = drawFor(k, 2);
-    log("🌹 " + F[k].name + " takes a Dark Bargain and draws " + n + " Event card" + (n === 1 ? "" : "s") + ".");
+    log("🌹 " + F[k].name + " takes Honeyed Terms and draws " + n + " Event card" + (n === 1 ? "" : "s") + ".");
   }
   s.two = 1;
   return "";
 };
-FXSPEC[paFxId("Dark Bargain")] = ["pa_mode"];
-FX[paFxId("Hellish Rebuke")] = function (k, p) {
+FXSPEC[paFxId("Honeyed Terms")] = ["pa_mode"];
+FX[paFxId("Wicked Reflection")] = function (k, p) {
   var e = paNeed(k);
   if (e) return e;
   var n = +p.gat;
@@ -112,11 +112,11 @@ FX[paFxId("Hellish Rebuke")] = function (k, p) {
     return r.t === G.turn && r.at !== n;
   });
   s.reb.push({ at: n, t: G.turn, n: 0 });
-  log("🌹 " + F[k].name + " marks the group at " + cells[n].name + " with a Hellish Rebuke.");
+  log("🌹 " + F[k].name + " marks the group at " + cells[n].name + " with a Wicked Reflection.");
   return "";
 };
-FXSPEC[paFxId("Hellish Rebuke")] = ["gat"];
-FX[paFxId("Pact Boon")] = function (k) {
+FXSPEC[paFxId("Wicked Reflection")] = ["gat"];
+FX[paFxId("Gift Unbidden")] = function (k) {
   var e = paNeed(k);
   if (e) return e;
   var s = paSt(k),
@@ -139,8 +139,8 @@ FX[paFxId("Pact Boon")] = function (k) {
   s.owed = (s.owed || []).concat([{ id: d.b, t: G.turn + 1 }]);
   return "";
 };
-FXSPEC[paFxId("Pact Boon")] = [];
-FX[paFxId("Compromise")] = function (k) {
+FXSPEC[paFxId("Gift Unbidden")] = [];
+FX[paFxId("Three Wishes")] = function (k) {
   var e = paNeed(k);
   if (e) return e;
   var s = paSt(k);
@@ -149,8 +149,8 @@ FX[paFxId("Compromise")] = function (k) {
   log("🌹 " + F[k].name + " will pick the Patron’s next Demand.");
   return "";
 };
-FXSPEC[paFxId("Compromise")] = [];
-FX[paFxId("Offering")] = function (k) {
+FXSPEC[paFxId("Three Wishes")] = [];
+FX[paFxId("Fairy Toll")] = function (k) {
   var e = paNeed(k);
   if (e) return e;
   var s = paSt(k),
@@ -164,8 +164,8 @@ FX[paFxId("Offering")] = function (k) {
   log("🌹 " + F[k].name + " pays 10g. The Demand “" + paDemText(d) + "” counts as met.");
   return "";
 };
-FXSPEC[paFxId("Offering")] = [];
-FX[paFxId("Eldritch Invocation")] = function (k) {
+FXSPEC[paFxId("Fairy Toll")] = [];
+FX[paFxId("Unseelie Muster")] = function (k) {
   var e = paNeed(k);
   if (e) return e;
   var s = paSt(k),
@@ -177,8 +177,8 @@ FX[paFxId("Eldritch Invocation")] = function (k) {
   log("🌹 " + F[k].name + " calls " + n + " Foot Soldiers out of the briars at " + cells[at].name + ".");
   return "";
 };
-FXSPEC[paFxId("Eldritch Invocation")] = [];
-FX[paFxId("Power Bank")] = function (k) {
+FXSPEC[paFxId("Unseelie Muster")] = [];
+FX[paFxId("Bottled Moonlight")] = function (k) {
   var e = paNeed(k);
   if (e) return e;
   var s = paSt(k);
@@ -187,8 +187,8 @@ FX[paFxId("Power Bank")] = function (k) {
   log("🌹 " + F[k].name + " draws a card. Their next Eldritch Blast hits " + s.pbank + " more time" + (s.pbank === 1 ? "" : "s") + ".");
   return "";
 };
-FXSPEC[paFxId("Power Bank")] = [];
-FX[paFxId("Fiendish Vigor")] = function (k, p) {
+FXSPEC[paFxId("Bottled Moonlight")] = [];
+FX[paFxId("Fey Surge")] = function (k, p) {
   var e = paNeed(k);
   if (e) return e;
   var n = +p.gat,
@@ -199,8 +199,8 @@ FX[paFxId("Fiendish Vigor")] = function (k, p) {
   log("🌹 " + F[k].name + "’s group at " + cells[n].name + " rolls with +" + v + " this turn.");
   return "";
 };
-FXSPEC[paFxId("Fiendish Vigor")] = ["gat"];
-FX[paFxId("Redemption")] = function (k) {
+FXSPEC[paFxId("Fey Surge")] = ["gat"];
+FX[paFxId("Second Dance")] = function (k) {
   var e = paNeed(k);
   if (e) return e;
   var s = paSt(k);
@@ -210,29 +210,29 @@ FX[paFxId("Redemption")] = function (k) {
   log("🌹 " + F[k].name + "’s next Demand will be the one they failed.");
   return "";
 };
-FXSPEC[paFxId("Redemption")] = [];
-FX[paFxId("Split Blast")] = function (k) {
+FXSPEC[paFxId("Second Dance")] = [];
+FX[paFxId("Echoing Bolt")] = function (k) {
   var e = paNeed(k);
   if (e) return e;
   paSt(k).split = 1;
   log("🌹 " + F[k].name + "’s next Eldritch Blast can pick a second space.");
   return "";
 };
-FXSPEC[paFxId("Split Blast")] = [];
-FX[paFxId("Dispel Magic")] = function () {
-  return "Dispel Magic is a Counter. Play it when another player plays an Event card.";
+FXSPEC[paFxId("Echoing Bolt")] = [];
+FX[paFxId("Unweave")] = function () {
+  return "Unweave is a Counter. Play it when another player plays an Event card.";
 };
-FXSPEC[paFxId("Dispel Magic")] = [];
-FX[paFxId("Blessing")] = function (k) {
+FXSPEC[paFxId("Unweave")] = [];
+FX[paFxId("Fae Gold")] = function (k) {
   var e = paNeed(k);
   if (e) return e;
   var g = Math.min(20, 2 * paSt(k).met);
   G.gold[k] += g;
-  log("🌹 " + F[k].name + " gains " + g + "g from the Patron’s Blessing.");
+  log("🌹 " + F[k].name + " gains " + g + "g from the Patron’s Fae Gold.");
   return "";
 };
-FXSPEC[paFxId("Blessing")] = [];
-FX[paFxId("Whispers")] = function (k, p) {
+FXSPEC[paFxId("Fae Gold")] = [];
+FX[paFxId("Whispering Glass")] = function (k, p) {
   var e = paNeed(k);
   if (e) return e;
   var o = +p.pa_pl;
@@ -251,8 +251,8 @@ FX[paFxId("Whispers")] = function (k, p) {
   } else log("🌹 " + F[k].name + " listens to the whispers about " + F[o].name + "’s hand.");
   return "";
 };
-FXSPEC[paFxId("Whispers")] = ["pa_pl"];
-/* ---------- Fiendish Vigor, Hellish Rebuke and the owed Banes ---------- */
+FXSPEC[paFxId("Whispering Glass")] = ["pa_pl"];
+/* ---------- Fey Surge, Wicked Reflection and the owed Banes ---------- */
 (function () {
   var r0 = rollSet;
   rollSet = function (b, us) {
@@ -300,7 +300,7 @@ FXSPEC[paFxId("Whispers")] = ["pa_pl"];
             rb.done = 1;
             if (rb.n > 0 && chFoes(k, rb.at).length) {
               chHits(k, rb.at, rb.n, "pa-rebuke");
-              log("🌹 Hellish Rebuke deals " + rb.n + " hit" + (rb.n === 1 ? "" : "s") + " back at " + cells[rb.at].name + ".");
+              log("🌹 Wicked Reflection deals " + rb.n + " hit" + (rb.n === 1 ? "" : "s") + " back at " + cells[rb.at].name + ".");
             }
           });
         });
@@ -308,7 +308,7 @@ FXSPEC[paFxId("Whispers")] = ["pa_pl"];
     } catch (e) {}
     return r;
   };
-  /* Pact Boon: its Bane comes at the start of the next turn */
+  /* Gift Unbidden: its Bane comes at the start of the next turn */
   var sp = paStartTurn;
   paStartTurn = function (k) {
     var s = paSt(k);
@@ -332,9 +332,9 @@ FXSPEC[paFxId("Whispers")] = ["pa_pl"];
     return sp.apply(this, arguments);
   };
 })();
-/* ---------- Dispel Magic: a Counter, like Counterspell ---------- */
+/* ---------- Unweave: a Counter, like Counterspell ---------- */
 function paHasDispel(s) {
-  return paOn(s) && ensureCards().hand[s].indexOf(paId("Dispel Magic")) >= 0;
+  return paOn(s) && ensureCards().hand[s].indexOf(paId("Unweave")) >= 0;
 }
 (function () {
   var cn = counterNeeded;
@@ -346,19 +346,19 @@ function paHasDispel(s) {
   };
   var dc = doCounter;
   doCounter = function (k, cid0) {
-    if (cid0 === paId("Dispel Magic")) return paCounter(k);
+    if (cid0 === paId("Unweave")) return paCounter(k);
     return dc.apply(this, arguments);
   };
 })();
 function paCounter(k) {
-  var id = paId("Dispel Magic"),
+  var id = paId("Unweave"),
     pd = G.pend,
     C0 = ensureCards();
   if (!pd) return "There is nothing to counter.";
   if (k === pd.k) return "You can’t counter your own Event card.";
   if (!paOn(k)) return paNeed(k);
   var hi = C0.hand[k].indexOf(id);
-  if (hi < 0) return "You don’t have Dispel Magic in hand.";
+  if (hi < 0) return "You don’t have Unweave in hand.";
   if (Date.now() > pd.until + 250 || !UNDO) {
     G.pend = null;
     UNDO = null;
@@ -390,7 +390,7 @@ function paCounter(k) {
     d = s.dems.filter(function (x) {
       return !x.met && !paDef(x.id).chk(x);
     })[0];
-  log("🌹 " + F[k].name + "’s Dispel Magic cancels " + F[pk].name + "’s " + nm + " and undoes its effects. It goes back to " + F[pk].name + "’s hand and cannot be played again this turn.");
+  log("🌹 " + F[k].name + "’s Unweave cancels " + F[pk].name + "’s " + nm + " and undoes its effects. It goes back to " + F[pk].name + "’s hand and cannot be played again this turn.");
   if (d) {
     paResolve(k, d, false);
     log("🌹 The Patron is displeased. " + F[k].name + " fails the open Demand.");
