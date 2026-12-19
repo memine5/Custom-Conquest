@@ -10,7 +10,7 @@ const D0=w.RealmDebug();const G=()=>w.RealmDebug().G;const lib=w.RealmCards.get(
 const bd=lib.decks.find(d=>d.id==='beast');
 ok(!!bd,'Beast deck exists');
 const cards=lib.cards.filter(c=>c.deck==='beast');
-ok(cards.reduce((a,c)=>a+c.amount,0)===20&&cards.length===14,'20 cards, 14 different ('+cards.reduce((a,c)=>a+c.amount,0)+','+cards.length+')');
+ok(cards.reduce((a,c)=>a+c.amount,0)===20&&cards.length===13,'20 cards, 13 different ('+cards.reduce((a,c)=>a+c.amount,0)+','+cards.length+')');
 const P=it=>w.RealmDebug().perform(it);
 ok(P({a:'deck',deck:'beast'})==='','choose Beast');
 const seat=1,cells=D0.cells,PH=w.RealmSim().PH,B=w.RealmBeast;
@@ -65,14 +65,14 @@ B.moveAll();
 const ag2=B.allies(seat);
 ok(ag2.every(u=>u.at!==start||start===far),'allied guardians walked towards the enemy');
 ok(ag2.every(u=>u.left===0&&u.moved),'they used their move');
-// Bloodscent
+// Command (hunt)
 const foe2=add('foot',land.find(n=>n!==far&&n!==own&&!cells[n].cap),2);
-ok(play('Bloodscent',{bt_en:foe2.at},'Any')==='','bloodscent');
-ok(B.allies(seat).every(u=>u.tg&&u.tg.ids.includes(foe2.id)),'guardians target that group');
+ok(play('Command',{bt_gr:B.allies(seat)[0].at,bt_od:'hunt',bt_tg:foe2.at},'Any')==='','command hunt');
+ok(B.allies(seat).filter(u=>u.at===B.allies(seat)[0].at).every(u=>u.tg&&u.tg.ids.includes(foe2.id)),'the group targets that group');
 {const cf=G().cfx;const gs=[...new Set(B.allies(seat).map(u=>u.at))].filter(n=>n!==foe2.at);
-ok(cf&&cf.cid===B.id('Bloodscent')&&cf.at.length===1&&cf.at[0]===foe2.at,'bloodscent picture is at the target');
-ok(cf&&cf.x&&JSON.stringify([...cf.x.gd].sort())===JSON.stringify(gs.sort()),'bloodscent picture lists the guardian spaces ('+(cf&&cf.x&&cf.x.gd)+')');}
-ok(/no allied|enemy/.test(play('Bloodscent',{bt_en:-3},'Any')),'bloodscent refuses a bad space');
+ok(cf&&cf.cid===B.id('Command')&&cf.at.length===1&&cf.at[0]===foe2.at,'command picture is at the target');
+ok(cf&&cf.x&&JSON.stringify([...cf.x.gd].sort())===JSON.stringify(gs.sort()),'command picture lists the guardian spaces ('+(cf&&cf.x&&cf.x.gd)+')');}
+ok(/enemy|Pick/.test(play('Command',{bt_gr:B.allies(seat)[0].at,bt_od:'hunt',bt_tg:-3},'Any')),'command refuses a bad space');
 // dungeons
 const RF=w.RealmForge();
 const fill=(n,c)=>{G().units.forEach(u=>{if(u.at===n&&u.owner===9&&u.def==='guardian')u.dead=true});RF.purge();RF.spawnGuardians(n,c)};
@@ -94,12 +94,10 @@ const goldD=G().gold[seat];jn.hp=1;jn.dice=[6];
 w.RealmDebug().api.applyHit({o:2,u:add('foot',jn.at,2)},jn,{kill:[],cap:[],dice:[]},1);
 ok(jn.dead&&G().gold[2]===goldK&&!(G().dLK&&G().dLK[jn.at]),'killing it gives the killer nothing');
 G().units=G().units.filter(u=>!u.dead);
-// Hidden Nest / Lair Sense
+// Hidden Nest
 const gs1=live(u=>u.at===dn&&u.owner===9).length;
 ok(play('Hidden Nest',{bt_dn:dn},'Any')==='','hidden nest');
 ok(live(u=>u.at===dn&&u.owner===9).length===gs1*2,'guardians doubled ('+gs1+')');
-ok(play('Lair Sense',{},'Any')==='','lair sense');
-ok(live(u=>u.owner===9&&u.def==='guardian'&&!u.hunt).every(u=>u.seen&&u.seen.includes(seat)),'every guardian is revealed to you');
 // Unleash
 dun.forEach(n=>fill(n,2));
 const nAl=B.allies(seat).length;

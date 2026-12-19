@@ -33,7 +33,7 @@ var TROWS = [
   { id: "dragon", n: "Dragons",
     a: { k: "noflyd", n: "Grounded wyrm", t: "Dragons lose Flying and get +2 HP." },
     b: { k: "dcrit", n: "Dragonfang", t: "Dragons deal 2 hits on a roll of 11+." },
-    c: { k: "dgold", n: "Hoard keeper", t: "Each Dragon that did not move this turn gives 5g of income." } },
+    c: { k: "dgold", n: "Hoard keeper", t: "Each Dragon that did not move this turn gives 5g of income, up to 20g in total." } },
   { id: "castle", n: "Castles",
     a: { k: "castle2", n: "Second keep", t: "You can buy 1 more castle." },
     b: { k: "unlim", n: "Open barracks", t: "Your castles can buy twice as many units each turn (10 instead of 5)." },

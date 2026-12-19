@@ -100,11 +100,6 @@
     rattle(B, 200, 6, 0.06);
     flute(B, 500, 440, sndSz(t, 700, 900, 1100), 0.05);
   });
-  def("beast-lair-sense", function (t, n, B) {
-    leaves(B, 0, 900, 0.06);
-    glint(B, 400, 0.05);
-    flute(B, 500, 330, 700, 0.04);
-  });
   def("beast-unleash-the-pack", function (t, n, B) {
     drum(B, 0, 0.2, 100);
     sndPlay("stone", B + 300, function () {
@@ -138,7 +133,7 @@
     drum(B, 500, 0.2, 160);
     drum(B, 620, 0.14, 120);
   });
-  def("beast-bloodscent", function (t, n, B) {
+  def("beast-command", function (t, n, B) {
     leaves(B, 0, 900, 0.05);
     sndPlay("sniff", B + 200, function () {
       for (var i = 0; i < 3; i++) sndNoise({ at: B + 200 + i * 130, dur: 90, type: "bandpass", f0: 2200, f1: 1400, q: 2, gain: 0.06, atk: 0.01 });

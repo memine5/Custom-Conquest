@@ -2962,7 +2962,7 @@ function dungeons(only) {
         return u.at === n && u.owner === 9 && !u.dead && !u.cd;
       }),
       hs = G.units.filter(function (u) {
-        return u.at === n && u.owner !== 9 && !u.dead && !u.cd && !u.ag;
+        return u.at === n && u.owner !== 9 && !u.dead && !u.cd;
       });
     if (gs.length) {
       gs.forEach(function (u) {

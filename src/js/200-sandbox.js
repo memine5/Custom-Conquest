@@ -513,7 +513,7 @@ var GTERMS = [
   ],
   [
     "Milestone effects",
-    "A lobby modifier. Turns 1-10: clearing a dungeon also draws an Event card, or a Treasure card if the Event hand is full. From turn 15: Wind tunnels open and the buy limit per castle is removed.",
+    "A lobby modifier. Turns 1-10: clearing a dungeon also draws an Event card, or a Treasure card if the Event hand is full. From turn 15: Wind tunnels and Slipstreams open and the buy limit per castle is removed.",
   ],
   [
     "World bosses",
@@ -558,6 +558,10 @@ var GTERMS = [
   [
     "Wind tunnels",
     "Paths that link all capitals once Milestone effects reach turn 15. Every kingdom's units get +1 move while moving along them. They only run over land spaces, never over sea.",
+  ],
+  [
+    "Slipstreams",
+    "Paths over the sea that link all capitals once Milestone effects reach turn 15, drawn in blue. Ships and Flying units that start on a slipstream get +1 move while moving along it. Land units cannot use it.",
   ],
   [
     "Frozen",
@@ -964,7 +968,7 @@ function helpShow(which) {
       GTERMS.push([m.t, m.d]);
     }
   });
-  ["mutual victory", "boss kingdoms", "worldbound boss", "wind tunnels"].forEach(function (n) {
+  ["mutual victory", "boss kingdoms", "worldbound boss", "wind tunnels", "slipstreams"].forEach(function (n) {
     glModes[n] = 1;
   });
   GTERMS.forEach(function (t) {

@@ -123,13 +123,6 @@ var FXBEAST = {
     bsGlyph(g, x, y - 18, 0.8, an, 300, BSAMB);
     bsLayers(g, x, y, an, t, 400);
   },
-  "beast-lair-sense": function (g, x, y, an) {
-    fxEye(g, x, y - 2, 0.8, an, 0, BSAMB);
-    for (var i = 0; i < 3; i++) {
-      var w = mfx(g, "path", { d: "M" + (x - 18 + i * 18) + " " + (y + 14) + " q6 -8 0 -16 q-6 -8 0 -16", fill: "none", stroke: "#cfe6c0", "stroke-width": 2, "stroke-linecap": "round", opacity: 0 });
-      an(w, [{ opacity: 0, transform: "translate(0,6px)" }, { opacity: 0.8, transform: "translate(0,0)", offset: 0.35 }, { opacity: 0, transform: "translate(0,-10px)" }], { duration: 1500, delay: 300 + i * 160 });
-    }
-  },
   "beast-unleash-the-pack": function (g, x, y, an, fx, si) {
     var t = bsT();
     if (!si) bsDim(g, an, 2600);
@@ -185,7 +178,7 @@ var FXBEAST = {
       an(st, [{ opacity: 0, transform: "rotate(-20deg)" }, { opacity: 1, transform: "rotate(10deg)", offset: 0.2 }, { opacity: 1, transform: "rotate(-10deg)", offset: 0.35 }, { opacity: 1, transform: "rotate(10deg)", offset: 0.5 }, { opacity: 0 }], { duration: 1200, delay: i * 120 });
     }
   },
-  "beast-bloodscent": function (g, x, y, an, fx) {
+  "beast-command": function (g, x, y, an, fx) {
     var t = bsT(),
       gd = ((fx && fx.x && fx.x.gd) || []).filter(function (n) {
         return cells[n];

@@ -17,6 +17,13 @@ var CHANGELOG = [
     cur: true,
     title: "Everything since the last merge",
     areas: [
+      ["misc", ["The lock-in button shows the current step and the next one, for example \u201cPlan done: Ready for Go (1/2)\u201d and \u201cGo done: Ready for Combat (1/2)\u201d, and the same for Combat\u2019s Plan and Strike."]],
+      ["cards", ["Hoard keeper gives at most 20g per turn."]],
+      ["rules", ["The Worldbound boss is on by default in new lobbies (it still needs World bosses)."]],
+      ["cards", ["Sanctuary also stops battles on its space, so no declared battle starts there this turn."]],
+      ["rules", ["With Milestone effects, slipstreams open on turn 15 next to the wind tunnels. They link every pair of capitals over sea in blue, and ships and Flying units that start on one get +1 move along it."]],
+      ["cards", ["The Strike of Divine Intervention hits the cheapest units first instead of the costliest."]],
+      ["cards", ["Beast: Lair Sense and Bloodscent are now one card, Command (3 copies). Pick a space with allied guardians and give them an order. Go to a space, Hunt an enemy group, Attack a dungeon (you gain its rewards if they win), Defend a space (attack enemy groups within 2 spaces, then walk back) or Scatter (each hunts a different enemy group)."]],
       ["fixes", ["Beast guardians no longer conquer the spaces they stand on."]],
       ["fixes", ["Trapper’s Cache draws its card even when your hand is full, as the card leaves your hand first."]],
       ["fixes", ["In the battle arena the hand folds into its strip like everywhere else and opens when you hover over it, instead of staying open and tall."]],

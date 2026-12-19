@@ -2341,8 +2341,9 @@ function pick1(b, src, only, l1, v) {
   }
   /* Arcane sight can hit the lowest level or one above it: when nobody picks (auto-resolve, cards), any eligible unit can be hit */
   if (!l1 && karc(src, b) && ok.length > 1 && !ok[0].dice) return ok[Math.floor(Math.random() * ok.length)];
+  var rv = src && src.rev ? -1 : 1;
   ok.sort(function (a, c) {
-    return lvlB(c, b) - lvlB(a, b) || def(c.def).cost - def(a.def).cost;
+    return rv * (lvlB(c, b) - lvlB(a, b) || def(c.def).cost - def(a.def).cost);
   });
   var top = ok.filter(function (u) {
     return lvlB(u, b) === lvlB(ok[0], b) && def(u.def).cost === def(ok[0].def).cost;
@@ -3682,7 +3683,7 @@ function defaultLobby() {
     cfg: c,
     mt: "random",
     ms: "m",
-    set: { elites: true, milestone: true, cu1: true, cu4: true, fog: false, fogu: false, nocards: false, expand: false, w_cap: true, army: { fighter: 2 } },
+    set: { elites: true, milestone: true, bigboss: true, cu1: true, cu4: true, fog: false, fogu: false, nocards: false, expand: false, w_cap: true, army: { fighter: 2 } },
   };
 }
 function myName() {
@@ -4297,7 +4298,7 @@ var LSET = [
     k: "bigboss",
     t: "Worldbound boss",
     d: "One extra boss sits in the middle of the map with double HP and 50% more dice. Beating it pays 100g (scaled by its strength), 1 artifact and the Trophy card of your own deck (taken from the player who held it), and the winner picks a player. The Worldbound boss then marches on that player\u2019s closest unit until someone beats it (a boss beaten while chasing pays only the gold and the artifact) or it destroys that player\u2019s capital, then walks back to the middle.",
-    def: false,
+    def: true,
   },
   {
     k: "biomefx",
@@ -4314,7 +4315,7 @@ var LSET = [
   {
     k: "milestone",
     t: "Milestone effects",
-    d: "Special rules at set turns. Turns 1-10: clearing a dungeon also draws the kingdom an Event card, or a Treasure card if its Event hand is full. From turn 15: wind tunnels link all capitals and give +1 move along them, and the buy limit per castle is removed.",
+    d: "Special rules at set turns. Turns 1-10: clearing a dungeon also draws the kingdom an Event card, or a Treasure card if its Event hand is full. From turn 15: wind tunnels link all capitals over land and slipstreams link them over sea, giving +1 move along them (slipstreams for ships and Flying units), and the buy limit per castle is removed.",
     def: true,
   },
   {

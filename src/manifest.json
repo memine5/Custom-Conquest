@@ -192,6 +192,7 @@
     "js/998-oath-pact-bosses.js",
     "js/998-boss-attacks.js",
     "js/998-treasure-c.js",
+    "js/998-lockin-step.js",
     "js/998-biome-effects.js",
     "js/998-random-events.js",
     "js/998-random-events-ui.js",

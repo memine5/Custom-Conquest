@@ -14,10 +14,10 @@ var OADATA = [
   [2, "Any", "Blade Ward", "Pick a group. The first hit against it this turn is negated. You may spend Faith to negate 1 more hit for each Faith spent."],
   [1, "Move", "Consecrate", "Pick a space you control. Enemy units there roll with -1 this turn. Your units there roll with +1 the next time they defend there."],
   [1, "Combat", "Blessing of Might", "Pick a battle you are in. Your units in it roll with +1 for 1 combat round. With 3 or more Faith, they roll with +1 for the whole battle."],
-  [1, "Any", "Sanctuary", "Pay 2 Faith. Pick one of your groups. Enemies cannot attack it this turn, and it cannot attack this turn."],
+  [1, "Any", "Sanctuary", "Pay 2 Faith. Pick one of your groups. Enemies cannot attack it this turn, it cannot attack this turn, and no battle starts on its space this turn."],
   [1, "Combat", "Martyr’s Stand", "Pick a group that is in a battle. The first time one of its units dies this turn, your other units there gain Tough this turn."],
   [1, "Recruit", "Revivify", "Return one of your units that died this turn to its space with half HP. You may spend Faith to return 1 more unit for each Faith spent."],
-  [1, "Any", "Divine Intervention", "Pay 6 Faith. Pick one effect. Pick an enemy group and deal 20 hits to it, each dealing 3 damage. Or return all your units that died this turn to their spaces with 1 HP. Or gain 50g (and 1 artifact if elites are in play) and draw Treasure cards up to your hand limit."],
+  [1, "Any", "Divine Intervention", "Pay 6 Faith. Pick one effect. Pick an enemy group and deal 20 hits to it, each dealing 3 damage and hitting the cheapest units first. Or return all your units that died this turn to their spaces with 1 HP. Or gain 50g (and 1 artifact if elites are in play) and draw Treasure cards up to your hand limit."],
   [1, "Move", "Pilgrimage", "Pick a group. It gets +2 move this turn but cannot start battles. If it ends the turn on a dungeon space or one of your castles, gain 1 Faith."],
   [1, "Recruit", "Radiant Aura", "Equip one of your units. The first hit each turn against each space in its space or next to it is negated."],
   [1, "Draw", "Penance", "Gain 1 Faith for each Oath you broke since you last gained Faith. Maximum 2 Faith. Then discard 1 Event card."],
@@ -607,6 +607,19 @@ FX[oaId("Blessing of Might")] = function (k, p) {
   return "";
 };
 FXSPEC[oaId("Blessing of Might")] = ["bbat"];
+(function () {
+  var co0 = contested;
+  contested = function () {
+    var r = co0.apply(this, arguments),
+      f = G && G.fx;
+    if (!f || !f.osn || !f.osn.length) return r;
+    return r.filter(function (n) {
+      return !f.osn.some(function (x) {
+        return x.t === G.turn && x.at === n;
+      });
+    });
+  };
+})();
 FX[oaId("Sanctuary")] = function (k, p) {
   var e = oaNeed(k);
   if (e) return e;
@@ -688,7 +701,7 @@ FX[oaId("Divine Intervention")] = function (k, p) {
     var os = Object.keys(owners),
       per = Math.floor(20 / os.length);
     os.forEach(function (o, i) {
-      trapHit({ o: k, t: "oa-divine" }, n, +o, i === os.length - 1 ? 20 - per * (os.length - 1) : per, 3, false);
+      trapHit({ o: k, t: "oa-divine", rev: 1 }, n, +o, i === os.length - 1 ? 20 - per * (os.length - 1) : per, 3, false);
     });
     log("✨ " + F[k].name + "’s Divine Intervention strikes " + cells[n].name + " with 20 hits.");
     return "";
