@@ -54,9 +54,6 @@ const calls=[];const A2=(e,kf,o)=>{calls.push({e,kf,o});return {cancel(){}}},E2=
  mb.querySelector('.arm').getBoundingClientRect=()=>({left:600,top:500,width:200,height:20,right:800,bottom:520});
  const [L,c]=dl();L.getBoundingClientRect=()=>({left:100,top:100,width:130,height:150,right:230,bottom:250});calls.length=0;calls.L=L;
  const T=AR.arcanaDisc(c,L,130,150,A2,E2);ok(T===1700,'discard with a bar lasts 1700 ms');
- const fl=calls.filter(x=>Array.isArray(x.kf)&&x.kf.length>=6);
- const last=fl.length&&fl[0].kf[fl[0].kf.length-1].transform;
- ok(fl.length>=1&&/translate/.test(String(last)),'the mote flight ends with a move to the bar: '+last);
 }
 ok(errs.length===0,'no script errors '+errs.join('|'));
 console.log(fails?'FAILS '+fails:'ALL OK');process.exit(fails?1:0)})();

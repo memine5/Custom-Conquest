@@ -49,8 +49,30 @@ function olSword(g, x, y, sc, rot, an, dl, col, fall) {
   var s = mfx(g, "path", { d: "M" + x + " " + (y - 18 * sc) + " l" + 3 * sc + " " + 14 * sc + " h" + 4 * sc + " v" + 2.4 * sc + " h" + -4 * sc + " v" + 6 * sc + " h" + -6 * sc + " v" + -6 * sc + " h" + -4 * sc + " v" + -2.4 * sc + " h" + 4 * sc + " z", fill: col || OLP[0], stroke: OLP[2], "stroke-width": 1, opacity: 0 });
   s.style.transformBox = "fill-box";
   s.style.transformOrigin = "center";
+  if (fall === -1) return s; /* the caller animates it itself */
   var ty = fall ? "translateY(" + -fall + "px) " : "";
   an(s, [{ opacity: 0, transform: ty + "rotate(" + rot + "deg) scale(" + (fall ? 1 : 0.4) + ")" }, { opacity: 1, transform: "rotate(" + rot + "deg) scale(1)", offset: fall ? 0.3 : 0.25 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: fall ? 1900 : 1500, delay: dl || 0, easing: fall ? "ease-in" : "ease-out" });
+  return s;
+}
+/* the giant blade: it falls point-down, its tip lands on the ground at the 570 ms impact, it shudders, stays standing in the ground for about a second and then fades away */
+function olStuckSword(g, x, y, sc, an) {
+  var s = olSword(g, x, y, sc, 180, an, 0, null, -1),
+    R = "rotate(",
+    T = 3000;
+  an(
+    s,
+    [
+      { opacity: 0, transform: "translateY(-80px) " + R + "180deg) scale(1)", easing: "ease-in" },
+      { opacity: 1, transform: "translateY(0px) " + R + "180deg) scale(1)", offset: 0.19, easing: "ease-out" },
+      { opacity: 1, transform: "translateY(2px) " + R + "186deg) scale(1)", offset: 0.23, easing: "ease-in-out" },
+      { opacity: 1, transform: "translateY(1px) " + R + "176deg) scale(1)", offset: 0.28, easing: "ease-in-out" },
+      { opacity: 1, transform: "translateY(2px) " + R + "182deg) scale(1)", offset: 0.34, easing: "ease-out" },
+      { opacity: 1, transform: "translateY(2px) " + R + "180deg) scale(1)", offset: 0.42 },
+      { opacity: 1, transform: "translateY(2px) " + R + "180deg) scale(1)", offset: 0.78, easing: "ease-in" },
+      { opacity: 0, transform: "translateY(2px) " + R + "180deg) scale(1)" },
+    ],
+    { duration: T },
+  );
   return s;
 }
 /* a flat shock ring on the ground */
@@ -170,8 +192,8 @@ var FXOATH = {
       olWave(g, x, y, 15, 2, an, 520, 3, 220);
       olMotes(g, x, y, 8, an, 560, 16);
     } else {
-      olDimFor(g, an, 2400, 0.3);
-      var gs = olSword(g, x, y + 6, 3, 180, an, 0, null, 80);
+      olDimFor(g, an, 3000, 0.3);
+      olStuckSword(g, x, y - 6, 3, an);
       olFlash(g, x, y, 26, an, 560);
       olCrack(g, x, y, 8, 32, an, 580);
       olWave(g, x, y, 18, 3, an, 580, 5, 230);

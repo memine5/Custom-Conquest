@@ -1,4 +1,4 @@
-/* ===== Oath sounds (request HO): a soft choir, struck bells and high chimes.
+/* ===== Oath sounds (request HO): a soft choir, struck bells and high chimes. Smite and the Divine Intervention strike are hits of power instead: cracks, zaps, thumps and rumbles.
    one(t, n, B): t = size (1 Small, 2 Medium, 3 Big), n = spaces, B = ms offset. Sizes change length and fullness, not loudness.
    Everyone hears every effect. Nothing lingers. ===== */
 (function () {
@@ -34,6 +34,37 @@
       sndTone({ at: B + at, dur: 600, type: "sine", f0: 100, f1: 42, gain: g, atk: 0.004, wet: 0.4 });
     });
   }
+  /* hits of power, not bells: a sharp crack, a falling zap, a deep thump and a rolling rumble */
+  function crack(B, at, g, key, low) {
+    sndPlay(key || "ocrack", B + at, function () {
+      sndNoise({ at: B + at, dur: 140, type: "highpass", f0: low ? 1800 : 3200, f1: low ? 700 : 1400, q: 0.8, gain: g, atk: 0.001, wet: 0.2 });
+      sndNoise({ at: B + at, dur: 320, type: "bandpass", f0: low ? 900 : 1600, f1: 220, q: 1.2, gain: g * 0.8, atk: 0.001, wet: 0.35 });
+    });
+  }
+  function zap(B, at, g, f, key) {
+    sndPlay(key || "ozap", B + at, function () {
+      sndTone({ at: B + at, dur: 260, type: "sawtooth", f0: f, f1: f * 0.2, gain: g, atk: 0.002, wet: 0.3 });
+      sndTone({ at: B + at, dur: 200, type: "square", f0: f * 1.5, f1: f * 0.3, gain: g * 0.5, atk: 0.002, wet: 0.2 });
+    });
+  }
+  function thump(B, at, g, key, big) {
+    sndPlay(key || "othump", B + at, function () {
+      sndTone({ at: B + at, dur: big ? 900 : 480, type: "sine", f0: big ? 120 : 140, f1: big ? 28 : 38, gain: g, atk: 0.003, wet: 0.35 });
+      sndNoise({ at: B + at, dur: big ? 700 : 350, type: "lowpass", f0: 2400, f1: 120, q: 0.7, gain: g * 0.9, atk: 0.002, wet: 0.35 });
+    });
+  }
+  function rumble(B, at, dur, g, key) {
+    sndPlay(key || "orumble", B + at, function () {
+      sndNoise({ at: B + at, dur: dur, type: "lowpass", f0: 420, f1: 70, q: 1.4, gain: g, atk: 0.05, wet: 0.5 });
+      sndTone({ at: B + at, dur: dur, type: "sine", f0: 55, f1: 34, gain: g * 0.8, atk: 0.05, wet: 0.4 });
+    });
+  }
+  function swell(B, at, dur, g, key) {
+    sndPlay(key || "oswell", B + at, function () {
+      sndNoise({ at: B + at, dur: dur, type: "bandpass", f0: 200, f1: 2600, q: 2.2, gain: g, atk: dur / 1000 - 0.05, wet: 0.45 });
+      sndTone({ at: B + at, dur: dur, type: "sawtooth", f0: 60, f1: 180, gain: g * 0.6, atk: dur / 1000 - 0.05, wet: 0.35 });
+    });
+  }
   function def(name, fn) {
     R["oath-" + name] = { one: fn };
   }
@@ -49,20 +80,24 @@
   });
   def("smite", function (t, n, B) {
     if (t === 1) {
-      bell(B, 0, N.g, 0.07);
-      boom(B, 60, 0.05);
+      zap(B, 0, 0.07, 1400);
+      crack(B, 0, 0.1);
+      thump(B, 30, 0.12);
     } else if (t === 2) {
       for (var i = 0; i < 3; i++) {
-        bell(B, i * 260, N.g * (1 + i * 0.125), 0.07, "obell" + (i % 2 ? "2" : ""));
-        boom(B, i * 260 + 40, 0.05);
+        zap(B, i * 260, 0.07, 1500 - i * 250, "ozap" + (i % 2 ? "2" : ""));
+        crack(B, i * 260, 0.11, "ocrack" + (i % 2 ? "2" : ""), i > 0);
+        thump(B, i * 260 + 30, 0.13 + i * 0.02, "othump" + (i % 2 ? "2" : ""));
       }
-      choir(B, 600, N.g, 900, 0.05);
+      rumble(B, 700, 900, 0.1);
     } else {
-      choir(B, 0, N.g / 2, 1800, 0.07);
-      bell(B, 700, N.g / 2, 0.09);
-      boom(B, 760, 0.12);
-      chime(B, 1000, N.c6, 0.05);
-      chime(B, 1250, N.g5, 0.04, "ochime2");
+      swell(B, 0, 700, 0.1);
+      zap(B, 700, 0.1, 1800);
+      crack(B, 700, 0.18);
+      thump(B, 710, 0.24, "othump", true);
+      crack(B, 880, 0.1, "ocrack2", true);
+      rumble(B, 760, 1700, 0.14);
+      for (var j = 0; j < 7; j++) crack(B, 900 + j * 110 + (j % 3) * 30, 0.04 + (j % 2) * 0.02, "ospark" + j, j % 2);
     }
   });
   def("booming-blade", function (t, n, B) {
@@ -117,13 +152,23 @@
     choir(B, 300, N.c, 1100, 0.045);
   });
   def("divine-intervention", function (t, n, B) {
-    choir(B, 0, N.c / 2, 2600, 0.07);
-    choir(B, 500, N.g / 2, 2400, 0.06, "ochoirb");
-    boom(B, 1250, 0.14);
-    [N.c5, N.e5, N.g5, N.c6].forEach(function (f, i) {
-      bell(B, 1300 + i * 260, f, 0.06, "obell" + (i % 2 ? "2" : ""));
-    });
-    chime(B, 2500, N.c6, 0.05);
+    /* the sky opens (a low drone that rises), the column hits like a mountain falling, twenty bolts crack down after it */
+    swell(B, 0, 1250, 0.13);
+    rumble(B, 0, 1250, 0.07, "orumble2");
+    zap(B, 1250, 0.13, 2000);
+    crack(B, 1250, 0.24);
+    thump(B, 1250, 0.3, "othump", true);
+    crack(B, 1420, 0.14, "ocrack2", true);
+    thump(B, 1500, 0.2, "othump2", true);
+    rumble(B, 1300, 2600, 0.16);
+    for (var i = 0; i < 20; i++) {
+      var at = 1500 + i * 85 + (i % 3) * 20,
+        f = i % 2 ? 2600 : 1500;
+      sndPlay("obolt" + (i % 8), B + at, function () {
+        sndNoise({ at: B + at, dur: 150, type: "bandpass", f0: f, f1: f / 4, q: 1.1, gain: 0.05 + ((i * 7) % 5) * 0.012, atk: 0.001, wet: 0.3 });
+      });
+      if (i % 4 === 0) thump(B, at + 10, 0.07, "obt" + (i % 8));
+    }
   });
   R["oath-divine-intervention#bless"] = {
     one: function (t, n, B) {

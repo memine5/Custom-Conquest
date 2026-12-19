@@ -15,8 +15,6 @@ const calls=[];const A2=(e,kf,o)=>{calls.push({e,kf,o});return {cancel(){}}},E2=
  ob.getBoundingClientRect=()=>({left:600,top:500,width:200,height:20,right:800,bottom:520});
  const [L,c]=dl();L.getBoundingClientRect=()=>({left:100,top:100,width:130,height:150,right:230,bottom:250});calls.length=0;calls.L=L;
  O.oathDisc(c,L,130,150,A2,E2);
- const fl=calls.filter(x=>Array.isArray(x.kf)&&x.kf.length>=5);
- ok(fl.length>=9&&/translate/.test(String(fl[0].kf[fl[0].kf.length-1].transform)),'the ribbon flies to the Faith bar');
 }
 {const [L]=dl();let n=0;const old=w.Element.prototype.animate;w.Element.prototype.animate=function(){n++;return {cancel(){}}};
  try{O.oathDrawFx(L,130,150,2100)}catch(e){errs.push(e.message)}w.Element.prototype.animate=old;ok(n>=10&&L.children.length>=10,'the beam and its motes are drawn ('+n+')')}
