@@ -156,6 +156,35 @@
     whisper(B, 150, 1200, 0.04);
     glass(B, 900, N.e5, 0.03, "pglass2");
   });
+  /* a fae laugh: short voiced blips with a breath. "up" = playful giggle (rising), "down" = wicked laugh (longer, falling) */
+  function laugh(B, at, mode, key) {
+    var dn = mode === "down",
+      n = dn ? 5 : 4,
+      gap = dn ? 150 : 115,
+      base = dn ? 330 : 520;
+    sndPlay(key || "plaugh", B + at, function () {
+      for (var i = 0; i < n; i++) {
+        var t = B + at + i * gap,
+          f = dn ? base * Math.pow(0.88, i) : base * (1 + i * 0.07);
+        sndTone({ at: t, dur: dn ? 130 : 90, type: "sawtooth", f0: f, f1: f * (dn ? 0.9 : 1.06), gain: dn ? 0.035 : 0.028, atk: 0.008, wet: 0.35 });
+        sndTone({ at: t, dur: dn ? 130 : 90, type: "triangle", f0: f * 2, f1: f * 2, gain: 0.012, atk: 0.008, wet: 0.35 });
+        sndNoise({ at: t, dur: dn ? 120 : 80, type: "bandpass", f0: 1100, f1: 900, q: 4, gain: 0.02, atk: 0.006, wet: 0.3 });
+      }
+    });
+  }
+  /* the Patron judges a Demand: bright glass climbing when met, a low sting then a wicked laugh when failed */
+  function result(met) {
+    if (!sndOk("deck")) return;
+    if (met) {
+      [N.c5, N.e5, N.g5, N.c6].forEach(function (f, i) {
+        glass(0, i * 90, f, 0.035, "pmet" + i);
+      });
+    } else {
+      sting(0, 0, N.a / 2, 0.05, "pfsting");
+      crack(0, 120, 0.06, "pfcrack");
+      laugh(0, 300, "down", "pflaugh");
+    }
+  }
   /* lobby pick: a glass chord with a low sting underneath */
   SNDLOCK.pact = function () {
     sndLk(function () {
@@ -173,6 +202,7 @@
       sting(B, D * 0.2, N.a / 2, 0.04, "pdsting");
       glass(B, D * 0.42, N.g5, 0.045, "pdglass");
       glass(B, D * 0.5, N.c6, 0.03, "pdglass2");
+      laugh(B, D * 0.5, "up", "pdlaugh");
     },
     disc: function (B, D) {
       sndPlay("pdquill", B, function () {
@@ -182,8 +212,9 @@
       sndPlay("pdflame", B + 1100, function () {
         sndNoise({ at: B + 1100, dur: 1100, type: "bandpass", f0: 700, f1: 2400, q: 1.1, gain: 0.07, atk: 0.1, wet: 0.4 });
       });
+      laugh(B, 1250, "up", "pdlaugh");
       for (var i = 0; i < 4; i++) glass(B, 1400 + i * 150, N.a6 * (1 - i * 0.1), 0.02, "pdglass" + (i % 2 ? "2" : ""));
     },
   };
-  window.RealmPactSound = { reg: R };
+  window.RealmPactSound = { reg: R, laugh: laugh, result: result };
 })();

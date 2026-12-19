@@ -773,7 +773,7 @@ function paResolve(k, d, met) {
     log("🌹 " + F[k].name + " fails the Patron’s Demand (" + paDemText(d) + ") and suffers the Bane of " + b[1] + ".");
     PAEFF[b[0]].bane(k);
   }
-  s.pop = { seq: ++s.seq, t: G.turn, res: (met ? "Met: " : "Failed: ") + paDemText(d) + " " + (met ? "Boon" : "Bane") + ": " + b[1] };
+  s.pop = { seq: ++s.seq, t: G.turn, ok: met ? 1 : 0, res: (met ? "Met: " : "Failed: ") + paDemText(d) + " " + (met ? "Boon" : "Bane") + ": " + b[1] };
 }
 /* ---------- snapshot: other seats do not see a pending pick or the Boon a player chose ---------- */
 (function () {
@@ -860,12 +860,41 @@ function paResolve(k, d, met) {
     return r;
   };
 })();
+/* the small result animation on the judgement pop-up: sparkles when met, a flash and cracks when failed; one-shot, the sound plays even under reduced motion */
+function paResultFx(d, ok) {
+  try {
+    if (window.RealmPactSound) window.RealmPactSound.result(!!ok);
+    if (typeof reduceMo === "function" && reduceMo()) return;
+    var h = "";
+    if (ok) {
+      for (var i = 0; i < 12; i++) {
+        var a = (i / 12) * 6.283 + (i % 2) * 0.2,
+          r = 70 + (i % 3) * 22;
+        h +=
+          '<i class="pasp" style="--dx:' +
+          Math.round(Math.cos(a) * r * 1.8) +
+          "px;--dy:" +
+          Math.round(Math.sin(a) * r * 0.8) +
+          "px;animation-delay:" +
+          i * 25 +
+          'ms"></i>';
+      }
+    } else {
+      h +=
+        '<svg class="pacr" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M18 0 L26 14 L20 22 L30 40 M62 0 L55 12 L66 20 L58 40 M86 4 L80 18 L90 30" fill="none" stroke="#e8a0ff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><i class="paflash"></i>';
+    }
+    var f = document.createElement("div");
+    f.className = "paresfx";
+    f.innerHTML = h;
+    d.appendChild(f);
+  } catch (e) {}
+}
 function paPop(p) {
   var old = document.getElementById("papop");
   if (old) old.remove();
   var d = document.createElement("div");
   d.id = "papop";
-  d.className = "papop";
+  d.className = "papop" + (p.res ? (p.ok ? " ok" : " bad") : "");
   var lines = p.res ? [p.res] : p.dems || [];
   d.innerHTML =
     '<div class="pat">🌹 ' +
@@ -876,6 +905,7 @@ function paPop(p) {
         return '<div class="pal">' + t + "</div>";
       })
       .join("");
+  if (p.res) paResultFx(d, p.ok);
   document.body.appendChild(d);
   setTimeout(function () {
     if (d.parentNode) d.remove();
@@ -892,5 +922,6 @@ window.RealmPact = {
   post: paStartTurn,
   settle: paSettleAll,
   resolve: paResolve,
+  pop: paPop,
   text: paDemText,
 };
