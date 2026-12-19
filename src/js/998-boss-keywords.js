@@ -16,6 +16,8 @@ var BOSSKW = {
   "pack call": "Spawns two guardians in its lair each turn. All its guardians reinforce it when it is attacked.",
   crescendo: "Gains +1 die after each combat round. The extra dice are lost when the battle ends.",
   "dusk and dawn": "Heals 20% of its max HP at the start of each Day turn and rolls +2 dice on Night turns.",
+  vow: "Each turn swears to fight one enemy kingdom that has units in its lair, chosen at random. Gains Powerful attack against that kingdom.",
+  "fey glamour": "Each combat round, one random enemy group in the battle is Hexed.",
   reflect: "Creates two illusory copies of itself each turn. The boss has a 50% chance to join a battle where a copy stood.",
 };
 /* deck -> [normal keywords, unique keyword] */
@@ -30,6 +32,8 @@ var BOSSKWS = {
   beast: [["Alert"], "pack call"],
   chord: [["First strike"], "crescendo"],
   eclipse: [[], "dusk and dawn"],
+  oath: [["Tough"], "vow"],
+  pact: [["Blink"], "fey glamour"],
   forge: [[], "salvage"],
   illusion: [["Alert"], "reflect"],
   fate: [[], "unwritten fate"],
@@ -48,6 +52,8 @@ var BOSSPW = {
   stars: ["Orrery", "Gain a bonus Star Chart card every turn."],
   beast: ["Alpha’s Mantle", "Gain 2 allied guardians at your capital every turn."],
   chord: ["Encore Baton", "Draw a card whenever you play a card."],
+  oath: ["Oathkeeper\u2019s Scales", "When enemy units retreat from a battle against your units, they take one hit."],
+  pact: ["Fae Contract", "At the start of every third turn, gain a random Boon. It has no Bane."],
   eclipse: ["Crown of Dusk", "Your units have First strike at Night and Tough by Day."],
   forge: ["Rusty Hammer", "Gain a random bonus Equipment card every Recruit phase."],
   illusion: ["Cracked Mirror", "You always succeed your retreat rolls and your illusory copies deal 1 hit before disappearing."],
@@ -171,7 +177,7 @@ function bossLairText(n) {
   madTier = function (b, u, f) {
     f = mt.apply(this, arguments);
     try {
-      if (u && u.owner !== 9 && b && bossAliveAt(b.at, "rot")) {
+      if (u && b && bossAliveAt(b.at, "rot") && bossFoe(bossSideAt(b.at), u.owner)) {
         var i = MADTIERS.indexOf(f);
         if (i >= 0) return MADTIERS[Math.min(MADTIERS.length - 1, i + 1)];
       }
@@ -187,7 +193,7 @@ function bossLairText(n) {
         if (b.ufR !== b.round) {
           var os = [];
           inB(b).forEach(function (x) {
-            if (x.owner !== 9 && os.indexOf(x.owner) < 0) os.push(x.owner);
+            if (bossFoe(bossSideAt(b.at), x.owner) && os.indexOf(x.owner) < 0) os.push(x.owner);
           });
           b.ufR = b.round;
           b.ufO = os.length ? os[Math.floor(Math.random() * os.length)] : 0;
@@ -213,7 +219,7 @@ function bossLairText(n) {
           if (u.dead || u.cd || isBoss(u) || !def(u.def)) return;
           var L = bossLairOf(u.at),
             bu = L && bossUnit(L);
-          if (!bu || !bkw(bu, "maddening melody") || u.owner === 9 || !isSeat(u.owner)) {
+          if (!bu || !bkw(bu, "maddening melody") || !bossFoe(bossSide(bu), u.owner)) {
             if (!L && u.mel) delete u.mel;
             return;
           }
@@ -221,7 +227,7 @@ function bossLairText(n) {
           u.mel = 1;
           if (Math.random() < 0.2 && def(u.def).role !== "castle" && !isCastle(u)) {
             setSt(u, "Delirious", G.turn, { o: u.owner });
-            u.owner = 9;
+            u.owner = bossSide(bu);
             u.left = 0;
             log("🎶 " + L.nm + "’s song turns a " + def(u.def).name + " neutral for the turn.");
             try {
@@ -263,7 +269,7 @@ function bossLairText(n) {
           return L.cells.indexOf(w) >= 0;
         };
         [a, u.at].concat(cells[u.at].nb.filter(inb)).forEach(function (n) {
-          spIgnite(n, 9, 3);
+          spIgnite(n, bossSide(u), 3);
         });
       }
     } catch (e) {}
@@ -280,7 +286,7 @@ function bossStarfall() {
     pick.forEach(function (n) {
       var os = [];
       G.units.forEach(function (x) {
-        if (x.at === n && !x.dead && !x.cd && isSeat(x.owner) && os.indexOf(x.owner) < 0) os.push(x.owner);
+        if (x.at === n && !x.dead && !x.cd && bossFoe(bossSide(u), x.owner) && os.indexOf(x.owner) < 0) os.push(x.owner);
       });
       if (!os.length) return;
       var h = 1 + Math.floor(Math.random() * 4);
@@ -289,7 +295,7 @@ function bossStarfall() {
         fxQueue("stars-meteor-shower", [n], undefined, { q: { s_hit: n }, x: { h: h, hf: 0, spl: [] } });
       } catch (e) {}
       os.forEach(function (o) {
-        trapHit({ o: 9, t: "s-meteor" }, n, o, h);
+        trapHit({ o: bossSide(u), t: "s-meteor" }, n, o, h);
       });
     });
   });
@@ -415,14 +421,15 @@ function bossLiving(k) {
       });
       bossLiving("overgrowth").forEach(function (e) {
         var L = e[0],
+          sd = bossSide(e[1]),
           free = L.cells.filter(function (n) {
             return (
               !cells[n].sea &&
               !(G.traps || []).some(function (t) {
-                return t.at === n && t.o === 9;
+                return t.at === n && t.o === sd;
               }) &&
               !G.units.some(function (u) {
-                return u.at === n && !u.dead && !u.cd && u.owner !== 9;
+                return u.at === n && !u.dead && !u.cd && u.owner !== sd && !allied(u.owner, sd);
               })
             );
           });
@@ -431,7 +438,8 @@ function bossLiving(k) {
         G.traps.push({
           id: G.nid++,
           t: BOSSTRAPS[Math.floor(Math.random() * BOSSTRAPS.length)],
-          o: 9,
+          o: sd,
+          bl: L.nm,
           at: free[Math.floor(Math.random() * free.length)],
           hid: true,
         });
@@ -450,7 +458,7 @@ function bossLiving(k) {
     try {
       (G.traps || [])
         .filter(function (t) {
-          return t.at === n && t.o === 9 && t.t === "ambush" && foe(9, seat);
+          return t.at === n && (t.o === 9 || t.bl) && t.t === "ambush" && foe(t.o, seat);
         })
         .forEach(function (t) {
           G.traps = G.traps.filter(function (x) {
@@ -459,7 +467,8 @@ function bossLiving(k) {
           var gn = t.gn || Math.max(1, Math.round(bossStr(G.turn)));
           for (var gi = 0; gi < gn; gi++) {
             var dc = rndDice(),
-              g = { id: G.nid++, def: "guardian", owner: 9, at: n, hp: dc.length, left: 0, dice: dc, full: dc.slice(), moved: true };
+              g = { id: G.nid++, def: "guardian", owner: t.o, at: n, hp: dc.length, left: 0, dice: dc, full: dc.slice(), moved: true };
+            if (t.o !== 9) g.ag = 1;
             if (Math.random() < GKCH) g.gk = GKW[Math.floor(Math.random() * GKW.length)];
             G.units.push(g);
           }
@@ -523,7 +532,7 @@ function reflectSpread(L, u) {
       bu = L && bossUnit(L);
     if (!bu || bu.at === b.at || bu.ph) return;
     var en = G.units.filter(function (u) {
-      return u.at === b.at && !u.dead && !u.cd && u.owner !== 9;
+      return u.at === b.at && !u.dead && !u.cd && bossFoe(bossSide(cp), u.owner);
     });
     if (!en.length || bossPow(bu) < 1.15 * botPow(en) || Math.random() >= 0.5) return;
     /* a boss hidden as a stowaway (Perfect reflection) reveals itself here */
@@ -562,7 +571,7 @@ function bossCleanUp() {
   G.bs.lairs.forEach(function (L, i) {
     if (bossUnit(L)) return;
     G.traps = (G.traps || []).filter(function (t) {
-      return !(t.o === 9 && cells[t.at] && cells[t.at].lair === i + 1);
+      return !((t.o === 9 || t.bl) && cells[t.at] && cells[t.at].lair === i + 1);
     });
     G.units.forEach(function (u) {
       if (u.ph && isBoss(u) && u.lair === i && !u.dead) u.dead = true;

@@ -7,7 +7,7 @@ const w=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToB
 w.matchMedia=w.matchMedia||(()=>({matches:false,addListener(){},addEventListener(){}}));
 w.document.getElementById('m-local').click();
 ok(!!w.document.getElementById('ls-bosses'),'lobby has the World bosses switch');
-const D0=w.RealmDebug();D0.NET.lobby.set=D0.NET.lobby.set||{};D0.NET.lobby.set.bosses=true;for(let k=1;k<=8;k++)D0.NET.lobby.cfg[k].dk="none";
+const D0=w.RealmDebug();D0.NET.lobby.set=D0.NET.lobby.set||{};D0.NET.lobby.set.bosses=true;D0.NET.lobby.set.bigboss=false;for(let k=1;k<=8;k++)D0.NET.lobby.cfg[k].dk="none";
 for(let i=0;i<4;i++)w.document.querySelectorAll('#lobby .rdy').forEach(b=>{if(!b.hidden&&b.getAttribute('aria-pressed')!=='true')b.click()});
 w.document.getElementById('l-start').click();{const k=w.document.querySelector('#intro .iskip');if(k)k.click()}
 const D=()=>w.RealmDebug(),G=()=>D().G,C=D().cells,B=w.RealmBosses;

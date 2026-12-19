@@ -12,7 +12,7 @@ const mw=doc.querySelector('.mapwrap');Object.defineProperty(mw,'clientHeight',{
 ok(w.RealmHandFit.cap()>260&&w.RealmHandFit.cap()<=300,'hand cap is a third of the map: '+w.RealmHandFit.cap());
 // previews exist for every card of the five decks and run without errors
 const lib=w.RealmCards.get().cards.filter(c=>['beast','chord','eclipse','stars','arcana'].includes(c.deck));
-ok(lib.length===76,'76 cards in the five decks: '+lib.length);
+ok(lib.length===75,'75 cards in the five decks: '+lib.length);
 const PV=w.RealmNatureFx2.PREVS;const NS='http://www.w3.org/2000/svg';
 let bad=[];
 for(const c of lib){const P=PV[c.id];if(!P||!P.run||!P.cap2){bad.push(c.id);continue}

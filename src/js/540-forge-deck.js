@@ -764,6 +764,8 @@ FX["forge-blunted-blades"] = function (k, p) {
   var gs = foGuards(n);
   if (!gs.length) return "That dungeon has no guardians.";
   gs.forEach(function (g) {
+    /* the dungeon keeps the blunted dice; guardians copied from it keep the original ones (Beast) */
+    if (!g.odice) g.odice = g.dice.slice();
     g.dice = g.dice.map(function () {
       return 6;
     });
@@ -790,6 +792,7 @@ FX["forge-corrode"] = function (k, p) {
   var gs = foGuards(n);
   if (!gs.length) return "That dungeon has no guardians.";
   gs.forEach(function (g) {
+    if (!g.ogk && g.gk) g.ogk = g.gk;
     delete g.gk;
   });
   foReveal(k, gs);

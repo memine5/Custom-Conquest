@@ -176,11 +176,13 @@ function tcSwapOut(b, o, u) {
           return ownC(c, k);
         }).length;
       if (tcOn(k, "dgold"))
-        v +=
+        v += Math.min(
+          20,
           5 *
-          G.units.filter(function (u) {
-            return u.owner === k && u.def === "dragon" && !u.dead && !u.cd && !u.moved && tU(u, "dgold");
-          }).length;
+            G.units.filter(function (u) {
+              return u.owner === k && u.def === "dragon" && !u.dead && !u.cd && !u.moved && tU(u, "dgold");
+            }).length
+        );
     } catch (e) {}
     return v;
   };

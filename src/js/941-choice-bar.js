@@ -158,7 +158,6 @@ function hcOn() {
   try {
     return (
       matchMedia("(hover: hover) and (min-width: 821px)").matches &&
-      !document.body.classList.contains("inarena") &&
       !!parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hbc"))
     );
   } catch (e) {

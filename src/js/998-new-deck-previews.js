@@ -1,7 +1,7 @@
 /* ===== Codex previews for every card of the Beast, Chord, Eclipse, Nebula and Arcana decks (Request GB) =====
    Each preview replays the card's real map picture (FXKIT, drawn the way mapFx draws it: a ring, then fxCardBurst at the tier the
    card plays at) on the three-space Codex map. The three spaces get the fake cell ids 1, 2 and 3 (A, B, C) while a picture is drawn,
-   so pictures that read their spaces (Bloodscent, constellations, walls) find them. Cards with a different Day and Night picture
+   so pictures that read their spaces (Command, constellations, walls) find them. Cards with a different Day and Night picture
    play Day, then Night. */
 (function () {
   var BL = PV_BLUE,
@@ -31,14 +31,13 @@
     "beast-trapper-s-cache": ["bbr", { A: [FOOT] }, "B", {}, "Draw an Event card and gain a bonus copy of one of three Event cards."],
     "beast-tame-the-brood": ["bbr", { B: [GUARD] }, "B", {}, "Allied guardians in one space gain a keyword or a die for the rest of the game."],
     "beast-monster-hunter-s-creed": ["bbr", { B: [FOOT] }, "B", {}, "All your units are Heroes this turn."],
-    "beast-lair-sense": ["rbr", { A: [DUN], C: [DUN] }, "AC", {}, "Every dungeon is revealed to you."],
     "beast-unleash-the-pack": ["rbr", { A: [DUN], C: [DUN] }, "AC", {}, "Every dungeon's guardians become your allied guardians."],
     "beast-beastbreaker": ["bbr", { C: [DUN] }, "C", {}, "Defeat a dungeon next to your spaces without a fight."],
     "beast-scent-trail": ["bbr", { A: [FOOT] }, "A", {}, "Your units that move closer to the nearest dungeon get +1 move."],
     "beast-hidden-nest": ["bbr", { C: [DUN] }, "C", {}, "A dungeon has double its guardians until it is defeated."],
     "beast-trophy-pelts": ["bbb", { A: [GUARD], B: [GUARD] }, "B", {}, "Gain 2g for each allied guardian you have."],
     "beast-tribal-drums": ["bbb", { B: [GUARD] }, "B", {}, "A space with allied guardians gains one more for each dungeon you have defeated."],
-    "beast-bloodscent": ["bbr", { A: [GUARD], B: [GUARD], C: [FOE] }, "C", { gd: "AB" }, "All your allied guardians hunt one enemy group until they reach it."],
+    "beast-command": ["bbr", { A: [GUARD], B: [GUARD], C: [FOE] }, "C", { gd: "AB" }, "A group of your allied guardians gets an order."],
     /* ---- Chord ---- */
     "chord-take-the-stage": ["bbr", { B: [FOOT] }, "B", {}, "Your Song starts tracking the chords you play."],
     "chord-tuning-fork": ["bbr", { B: [FOOT] }, "B", {}, "Draw an Event card. The next Event card you play continues your Song."],

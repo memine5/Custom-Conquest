@@ -21,6 +21,26 @@ function citadels(k) {
       })
     : [];
 }
+function sgSilence(b) {
+  if (!b || !b.at || !b.att) return;
+  var sieges = G.units.filter(function (u) {
+    return !u.dead && !u.cd && u.at === b.at && b.att[u.owner] && kw(u, "siege warfare");
+  });
+  if (!sieges.length) return;
+  G.units.forEach(function (x) {
+    if (x.dead || x.cd || !(isCastle(x) || x.def === "citadel")) return;
+    if (x.at !== b.at && !(x.def === "citadel" && adj(x.at, b.at))) return;
+    if (
+      !sieges.some(function (u) {
+        return foe(u.owner, x.owner);
+      }) ||
+      hasSt(x, "Silenced")
+    )
+      return;
+    setSt(x, "Silenced", G.turn);
+    log("🪜 Siege warfare silences the " + def(x.def).name + " at " + cells[x.at].name + " this turn.");
+  });
+}
 function jugCanSwitch() {
   return PH[G.ph] === "Draw";
 }
@@ -94,8 +114,25 @@ function jugRam(b) {
     var r = sb0.apply(this, arguments);
     try {
       (G.battles || []).forEach(jugRam);
+      (G.battles || []).forEach(sgSilence);
     } catch (e) {}
     return r;
+  };
+  /* Request IE: attacking Siege warfare units silence the defending castles (and Citadels next door) before the battle,
+     so their Fortress First strike and +1 and their Battlement are off; also when a siege engine joins later */
+  var sf0 = fightRound0;
+  fightRound0 = function (b) {
+    try {
+      sgSilence(b);
+    } catch (e) {}
+    return sf0.apply(this, arguments);
+  };
+  var sf1 = fightRound;
+  fightRound = function (b) {
+    try {
+      sgSilence(b);
+    } catch (e) {}
+    return sf1.apply(this, arguments);
   };
   /* the Citadel: Walls and Shield are raised once when it is bought and never regenerate; they go when it is gone */
   var es0 = expireSummons;
@@ -473,4 +510,4 @@ function jdUp(ev) {
     return r;
   };
 })();
-window.RealmJug = { targets: jugTargets, strike: doJStrike, mode: jugMode, doJMode: doJMode, ram: jugRam };
+window.RealmJug = { silence: sgSilence, targets: jugTargets, strike: doJStrike, mode: jugMode, doJMode: doJMode, ram: jugRam };

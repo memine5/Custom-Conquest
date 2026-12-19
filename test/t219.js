@@ -8,9 +8,9 @@ const errs=[];w.addEventListener('error',e=>errs.push(e.message));
 const doc=w.document;
 const lib=w.RealmCards.get();
 const cards=lib.cards.filter(c=>c.deck==='beast');
-const TIER={'call-of-the-wild':1,'lair-sense':1,'scent-trail':1,'tame-the-brood':1,'trapper-s-cache':1,'tribal-drums':1,'trophy-pelts':1,'beastbreaker':2,'bloodscent':2,'hidden-nest':2,'monster-hunter-s-creed':2,'pack-instinct':2,'prowl':2,'unleash-the-pack':3};
+const TIER={'call-of-the-wild':1,'scent-trail':1,'tame-the-brood':1,'trapper-s-cache':1,'tribal-drums':1,'trophy-pelts':1,'beastbreaker':2,'command':2,'hidden-nest':2,'monster-hunter-s-creed':2,'pack-instinct':2,'prowl':2,'unleash-the-pack':3};
 const FX=w.RealmFx.FXKIT,T=w.RealmFxTier,S=w.RealmSound;
-ok(cards.length===14,'14 Beast cards');
+ok(cards.length===13,'13 Beast cards');
 cards.forEach(c=>{
   const k=c.id.replace(/^beast-/,'');
   ok(typeof FX[c.id]==='function','picture for '+c.id);
@@ -36,8 +36,8 @@ ok(/translateY\(-/.test(JSON.stringify(B.BEASTKF)),'draw: the card leaps up out 
 const mkA=()=>{const r=[];const an=(e,kf,o)=>{r.push(e)};return {r,an}};
 {const g1=doc.createElementNS('http://www.w3.org/2000/svg','g');const m1=mkA();
  const cs=w.RealmDebug().cells;const sp=cs.map((c,n)=>n).filter(n=>cs[n].p).slice(0,3);
- w.RealmFx.FXKIT['beast-bloodscent'](g1,100,100,m1.an,{x:{gd:sp}},0);
- ok([...g1.querySelectorAll('path')].filter(p=>p.getAttribute('pathLength')==='1').length===3,'bloodscent: one red ribbon per guardian space');
+ w.RealmFx.FXKIT['beast-command'](g1,100,100,m1.an,{x:{gd:sp}},0);
+ ok([...g1.querySelectorAll('path')].filter(p=>p.getAttribute('pathLength')==='1').length===3,'command: one red ribbon per guardian space');
  const g2=doc.createElementNS('http://www.w3.org/2000/svg','g'),g3=doc.createElementNS('http://www.w3.org/2000/svg','g');
  w.RealmFx.FXKIT['beast-unleash-the-pack'](g2,100,100,m1.an,{},0);w.RealmFx.FXKIT['beast-unleash-the-pack'](g3,150,100,m1.an,{},1);
  ok(g2.querySelectorAll('rect[width="18000"]').length===1&&g3.querySelectorAll('rect[width="18000"]').length===0,'unleash: the dim plays once, the doors on every space');}

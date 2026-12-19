@@ -1,7 +1,7 @@
 /* ===== Beast deck (Request EX): tame the dungeon guardians. =====
    An allied guardian is a guardian unit (def "guardian", dice in u.dice / u.full) that belongs to a player: u.ag = 1, owner = the seat.
    It moves 2 by itself at the start of every Move phase (bsMoveAll), towards the closest enemy units or the group it was sent after
-   (u.tg = {ids}), never into a dungeon, and it never pays out a dungeon reward: dungeon rewards only look at owner 9.
+   (u.tg = {ids}), or follows a Command order (u.ord = {t: go|dun|def, at}). They enter a dungeon only through a "dun" order, and then the dungeon reward goes to their owner.
    Extra permanent keywords from Tame the Brood sit in u.gx[] (lowercase). State in G.fx:
      pk [1 per seat]  Pack Instinct is on       hero [turn per seat]  Monster Hunter's Creed
      trail [last turn per seat]  Scent Trail     bd [count per seat]  dungeons defeated      pkq [{k,at,dice,gk}]  guardians waiting to join */
@@ -14,14 +14,13 @@ BC.beast = [
   [3, "Any", "Trapper’s Cache", "Draw 1 Event card. Pick Blunted Blades, Corrode or Prospector’s Claim. Gain a bonus copy of that Event card."],
   [3, "Recruit", "Tame the Brood", "Pick a space with allied guardians. Pick Rampage, Hidden, Blink, a random guardian keyword or a random die. All allied guardians there gain it for the rest of the game."],
   [1, "Draw", "Monster Hunter’s Creed", "All your units are Heroes this turn."],
-  [1, "Any", "Lair Sense", "Every dungeon is revealed to you until it is defeated."],
   [1, "Move", "Unleash the Pack", "Every dungeon’s guardians become your allied guardians next to their dungeon. This does not defeat the dungeons. They are refilled and sealed for 1 turn."],
   [1, "Conquest", "Beastbreaker", "Pick a dungeon next to one of your spaces. Defeat it without a fight."],
   [1, "Draw", "Scent Trail", "For the next 3 turns, the first time each of your units moves closer to the nearest dungeon each turn, it gets +1 move."],
   [1, "Any", "Hidden Nest", "Pick a dungeon. Double its guardians until it is defeated."],
   [1, "Income", "Trophy Pelts", "Gain 2g for each allied guardian you have (max 10g)."],
   [1, "Recruit", "Tribal Drums", "Pick a space with allied guardians. It gains 1 allied guardian for each dungeon you have defeated (max 4)."],
-  [2, "Any", "Bloodscent", "Pick an enemy group. All your allied guardians hunt that group until they reach it."],
+  [3, "Any", "Command", "Pick a space with allied guardians and give them an order. They follow it from the next Move phase. Go to a space and wait there. Hunt an enemy group. Attack a dungeon, and you gain its rewards if they win. Defend a space by attacking enemy groups within 2 spaces. Scatter to hunt different enemy groups."],
 ];
 function bsId(n) {
   return "beast-" + slug(n);
@@ -73,18 +72,18 @@ Object.assign(FLAV, {
   "beast-trapper-s-cache": "A good trapper keeps more than traps.",
   "beast-tame-the-brood": "Raised on bone and fed on grudges.",
   "beast-monster-hunter-s-creed": "Every beast is a door. Walk through.",
-  "beast-lair-sense": "The ground itself points at the dens.",
   "beast-unleash-the-pack": "Open every cage at once.",
   "beast-beastbreaker": "Some dens fall without a single bite.",
   "beast-scent-trail": "Follow the smell of old blood.",
   "beast-hidden-nest": "There were always more of them than you saw.",
   "beast-trophy-pelts": "The village pays well for what you carry back.",
   "beast-tribal-drums": "Every defeated den adds a drum to the beat.",
-  "beast-bloodscent": "Once they have your scent, they do not stop.",
+  "beast-command": "Once they have your scent, they do not stop.",
 });
 SEALIDS.lasting.push(bsId("Pack Instinct"));
 SEALIDS.secret.push(bsId("Hidden Nest"));
-SPACEK.push("bt_sp", "bt_gr", "bt_dn", "bt_dna", "bt_en");
+SPACEK.push("bt_sp", "bt_gr", "bt_dn", "bt_dna", "bt_tg");
+OPTPK.bt_tg = 1;
 function bsFx() {
   var f = ensureFx();
   if (!f.pk) f.pk = seatArr(0);
@@ -138,10 +137,10 @@ function bsAnnounce(k, at) {
   bsAnn.n++;
 }
 function bsSpawn(k, at, from) {
-  var dc = from && from.dice ? from.dice.slice() : rndDice(),
+  var dc = from && from.dice ? (from.odice || from.dice).slice() : rndDice(),
     g = { id: G.nid++, def: "guardian", owner: k, at: at, hp: dc.length, left: 0, dice: dc, full: dc.slice(), ag: 1 };
   if (from) {
-    if (from.gk) g.gk = from.gk;
+    if (from.gk || from.ogk) g.gk = from.ogk || from.gk;
   } else if (Math.random() < GKCH) g.gk = GKW[Math.floor(Math.random() * GKW.length)];
   G.units.push(g);
   if (G.tr) tSync();
@@ -183,15 +182,61 @@ function bsTargets(u) {
   }
   return all;
 }
-function bsMoveOne(u) {
-  var tg = bsTargets(u);
-  if (!tg.length) return;
-  var goal = {};
+/* where a guardian is heading this Move phase: {goal: {space: 1}, hold: stay if already on it, dun: may step into the dungeon} */
+function bsGoal(u) {
+  var o = u.ord;
+  if (o && o.t === "dun" && ((G.dTok && G.dTok[o.at]) || 0) !== (o.tok || 0)) {
+    delete u.ord;
+    o = null;
+  }
+  if (o && o.t === "dun" && u.at !== o.at && !bsGuards(o.at).length) {
+    delete u.ord;
+    o = null;
+  }
+  if (o && o.t === "dun") {
+    var gd = {};
+    gd[o.at] = 1;
+    return { goal: gd, dun: o.at, hold: true };
+  }
+  if (o && o.t === "go") {
+    var go = {};
+    go[o.at] = 1;
+    return { goal: go, hold: true };
+  }
+  if (o && o.t === "def") {
+    var d = bsSteps(o.at),
+      near = bsEnemyUnits(u.owner).filter(function (x) {
+        return d[x.at] !== undefined && d[x.at] <= 2;
+      }),
+      df = {};
+    if (near.length) {
+      var best = Math.min.apply(
+        null,
+        near.map(function (x) {
+          return d[x.at];
+        })
+      );
+      near.forEach(function (x) {
+        if (d[x.at] === best) df[x.at] = 1;
+      });
+      return { goal: df, hold: false };
+    }
+    df[o.at] = 1;
+    return { goal: df, hold: true };
+  }
+  var tg = bsTargets(u),
+    g = {};
   tg.forEach(function (x) {
-    goal[x.at] = 1;
+    g[x.at] = 1;
   });
+  return { goal: g, hold: false };
+}
+function bsMoveOne(u) {
+  var gl = bsGoal(u),
+    goal = gl.goal;
+  if (!Object.keys(goal).length) return;
   if (goal[u.at]) {
-    if (u.tg) delete u.tg;
+    if (u.tg && !gl.hold) delete u.tg;
     return;
   }
   var dist = {},
@@ -201,10 +246,10 @@ function bsMoveOne(u) {
   dist[u.at] = 0;
   for (var i = 0; i < q.length && best < 0; i++)
     cells[q[i]].nb.forEach(function (w) {
-      if (dist[w] !== undefined || !bsLand(w)) return;
+      if (dist[w] !== undefined || !(bsLand(w) || w === gl.dun)) return;
       dist[w] = dist[q[i]] + 1;
       par[w] = q[i];
-      q.push(w);
+      if (w !== gl.dun) q.push(w);
       if (goal[w] && best < 0) best = w;
     });
   if (best < 0) return;
@@ -251,7 +296,7 @@ function bsFlush() {
       r = dh.apply(this, arguments);
     try {
       if (G && G.fx && G.fx.pk && t && t.owner === 9 && t.def === "guardian" && !t.hunt && !wasD && t.dead && cells[t.at] && cells[t.at].dungeon && x && isSeat(x.o) && G.fx.pk[x.o]) {
-        bsFx().pkq.push({ k: x.o, at: t.at, dice: (t.full || t.dice || [6]).slice(), gk: t.gk });
+        bsFx().pkq.push({ k: x.o, at: t.at, dice: (t.odice || t.full || t.dice || [6]).slice(), gk: t.ogk || t.gk });
       }
     } catch (e) {}
     return r;
@@ -390,13 +435,37 @@ function bsGk(u) {
       });
       return true;
     }
-    if (kind === "bt_en") {
-      var seen = {};
-      bsEnemyUnits(k).forEach(function (u) {
-        if (seen[u.at]) return;
-        seen[u.at] = 1;
-        o.push([u.at, cells[u.at].name]);
+    if (kind === "bt_od") {
+      [
+        ["go", "Go to a space", "They walk to a space you pick and wait there."],
+        ["hunt", "Hunt an enemy group", "They hunt the enemy group you pick until they reach it."],
+        ["dun", "Attack a dungeon", "They walk into a dungeon you pick and fight it. If they win, you gain its rewards."],
+        ["def", "Defend a space", "They walk to a space you pick and hold it. Enemy groups within 2 spaces are attacked, then they walk back."],
+        ["scat", "Scatter", "They split up and each hunts a different enemy group, the closest first."],
+      ].forEach(function (x) {
+        o.push(x);
       });
+      return true;
+    }
+    if (kind === "bt_tg") {
+      var od = String(P.bt_od || ""),
+        gn = +P.bt_gr;
+      if (od === "go" || od === "def") {
+        cells.forEach(function (c, n) {
+          if (bsLand(n) && (od === "def" || n !== gn)) o.push([n, c.name]);
+        });
+      } else if (od === "hunt") {
+        var seen = {};
+        bsEnemyUnits(k).forEach(function (u) {
+          if (seen[u.at]) return;
+          seen[u.at] = 1;
+          o.push([u.at, cells[u.at].name]);
+        });
+      } else if (od === "dun") {
+        cells.forEach(function (c, n) {
+          if (c.dungeon && bsGuards(n).length && !dClosed(n)) o.push([n, c.name]);
+        });
+      }
       return true;
     }
     if (kind === "bt_cc") {
@@ -421,7 +490,7 @@ function bsGk(u) {
       bt_gr: "Choice: a space with your allied guardians.",
       bt_dn: "Choice: a dungeon that has guardians.",
       bt_dna: "Choice: an open dungeon next to one of your spaces.",
-      bt_en: "Choice: a land space with enemy units.",
+      bt_tg: "Choice: a space that fits the order.",
     };
     return m[kind] || w0(kind, id, n);
   };
@@ -529,12 +598,6 @@ FX[bsId("Monster Hunter’s Creed")] = function (k) {
   return "";
 };
 FXSPEC[bsId("Monster Hunter’s Creed")] = [];
-FX[bsId("Lair Sense")] = function (k) {
-  foRevealAll(k);
-  log("🐺 " + F[k].name + " senses every lair: all dungeons are revealed to them.");
-  return "";
-};
-FXSPEC[bsId("Lair Sense")] = [];
 /* the map picture of a card reads its spaces from G.cfxNext (the same way Stars does it) */
 function bsX(id, at, x) {
   if (G.cfxNext && G.cfxNext.cid === id) {
@@ -622,27 +685,98 @@ FX[bsId("Tribal Drums")] = function (k, p) {
   return "";
 };
 FXSPEC[bsId("Tribal Drums")] = ["bt_gr"];
-FX[bsId("Bloodscent")] = function (k, p) {
-  var n = +p.bt_en,
-    t = bsEnemyUnits(k).filter(function (u) {
+/* land steps from one space to every other land space (dungeons only as the last step when `dun` is set) */
+function bsSteps(a, dun) {
+  var d = {},
+    q = [a];
+  d[a] = 0;
+  for (var i = 0; i < q.length; i++)
+    cells[q[i]].nb.forEach(function (w) {
+      if (d[w] !== undefined) return;
+      if (!bsLand(w) && !(dun && cells[w].dungeon)) return;
+      d[w] = d[q[i]] + 1;
+      if (bsLand(w)) q.push(w);
+    });
+  return d;
+}
+var BSORD = { go: 1, hunt: 1, dun: 1, def: 1, scat: 1 };
+FX[bsId("Command")] = function (k, p) {
+  var n = +p.bt_gr,
+    od = String(p.bt_od),
+    t = p.bt_tg === "" || p.bt_tg === undefined ? -1 : +p.bt_tg,
+    g = bsAllies(k).filter(function (u) {
       return u.at === n;
-    }),
-    a = bsAllies(k);
-  if (!t.length) return "Pick a land space with enemy units.";
-  if (!a.length) return "You have no allied guardians.";
-  var ids = t.map(function (u) {
-    return u.id;
-  });
-  a.forEach(function (u) {
-    u.tg = { ids: ids.slice() };
-  });
-  var gd = [];
-  a.forEach(function (u) {
-    if (gd.indexOf(u.at) < 0 && u.at !== n) gd.push(u.at);
-  });
-  bsX(bsId("Bloodscent"), [n], { gd: gd.slice(0, 12) });
-  log("🐺 " + F[k].name + "’s Bloodscent: their allied guardians hunt the group at " + cells[n].name + ".");
+    });
+  if (!g.length) return "Pick a space with your allied guardians.";
+  if (!BSORD[od]) return "Pick an order.";
+  var fresh = function (u) {
+      delete u.ord;
+      delete u.tg;
+    },
+    at = [t],
+    txt = "";
+  if (od === "scat") {
+    var foes = bsEnemyUnits(k),
+      d = bsSteps(n),
+      sp = [];
+    foes.forEach(function (u) {
+      if (sp.indexOf(u.at) < 0) sp.push(u.at);
+    });
+    if (!sp.length) return "There are no enemy groups to scatter towards.";
+    sp.sort(function (a, b) {
+      return (d[a] === undefined ? 99 : d[a]) - (d[b] === undefined ? 99 : d[b]) || a - b;
+    });
+    g.forEach(function (u, i) {
+      fresh(u);
+      var sq = sp[i % sp.length];
+      u.tg = {
+        ids: foes
+          .filter(function (x) {
+            return x.at === sq;
+          })
+          .map(function (x) {
+            return x.id;
+          }),
+      };
+    });
+    at = sp.slice(0, Math.max(1, g.length));
+    txt = "scatter to hunt " + Math.min(g.length, sp.length) + " enemy group" + (Math.min(g.length, sp.length) === 1 ? "" : "s");
+  } else {
+    if (!cells[t] || t < 0) return "Pick a space for the order.";
+    if (od === "hunt") {
+      var ids = bsEnemyUnits(k)
+        .filter(function (u) {
+          return u.at === t;
+        })
+        .map(function (u) {
+          return u.id;
+        });
+      if (!ids.length) return "Pick a land space with enemy units.";
+      g.forEach(function (u) {
+        fresh(u);
+        u.tg = { ids: ids.slice() };
+      });
+      txt = "hunt the group at " + cells[t].name;
+    } else if (od === "dun") {
+      if (!cells[t].dungeon || !bsGuards(t).length) return "Pick a dungeon that has guardians.";
+      if (dClosed(t)) return "That dungeon is sealed this turn.";
+      g.forEach(function (u) {
+        fresh(u);
+        u.ord = { t: "dun", at: t, tok: (G.dTok && G.dTok[t]) || 0 };
+      });
+      txt = "attack " + cells[t].name;
+    } else {
+      if (!bsLand(t)) return "Pick a land space.";
+      g.forEach(function (u) {
+        fresh(u);
+        u.ord = { t: od, at: t };
+      });
+      txt = (od === "def" ? "defend " : "go to ") + cells[t].name;
+    }
+  }
+  bsX(bsId("Command"), at, { gd: n === t ? [] : [n] });
+  log("🐺 " + F[k].name + "’s Command: the allied guardians at " + cells[n].name + " " + txt + ".");
   return "";
 };
-FXSPEC[bsId("Bloodscent")] = ["bt_en"];
+FXSPEC[bsId("Command")] = ["bt_gr", "bt_od", "bt_tg"];
 window.RealmBeast = { allies: bsAllies, spawn: bsSpawn, moveAll: bsMoveAll, flush: bsFlush, dunDist: bsDunDist, id: bsId };

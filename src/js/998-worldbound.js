@@ -17,10 +17,12 @@ var BOSSWB = {
   nature: ["Wild growth", "wild growth", "Hides 2 traps from any deck in its lair every turn. Its Ambush traps release 3 dungeon guardians."],
   forge: ["Reforge", "reforge", "Gains one random Chimera keyword for each unit it destroys."],
   illusion: ["Perfect reflection", "perfect reflection", "Hides as a unit in a group, leaves two copies of itself behind, and reveals itself in a full combat with First strike in the first round. Then it teleports back to its lair."],
+  oath: ["Dawn\u2019s judgement", "dawn's judgement", "After 5 combat rounds in one battle, casts the Strike of Divine Intervention against the enemy group. It deals 20 hits and works once a battle."],
+  pact: ["Patron\u2019s demand", "patron's demand", "Makes a Demand of each kingdom with units in its lair. Meeting it gives nothing. Failing it gives that kingdom the Bane and no Boon."],
   momentum: ["Stampede", "stampede", "Gains +1 die for each space it moved before attacking. The extra dice are lost after it attacks."],
 };
 function wbBig(u) {
-  return !!u && !u.dead && isBoss(u) && u.lair !== undefined && !!G && !!G.bs && !!G.bs.lairs[u.lair] && !!G.bs.lairs[u.lair].big;
+  return !!u && !u.dead && isBoss(u) && u.lair !== undefined && !!G && !!G.bs && !!G.bs.lairs[u.lair] && (!!G.bs.lairs[u.lair].big || !!u.hb);
 }
 /* does this unit have the given Worldbound keyword (only the Worldbound boss can) */
 function bwk(u, k) {
@@ -31,24 +33,30 @@ function bwk(u, k) {
 function wbUnit(k) {
   var L = typeof bbLair === "function" ? bbLair() : null,
     u = L && bossUnit(L);
-  return u && bwk(u, k) ? u : null;
+  if (u && bwk(u, k)) return u;
+  /* a Boss kingdoms home boss is Worldbound too */
+  var h = G && G.bs ? G.bs.lairs.map(bossUnit).filter(function (x) {
+    return x && x.hb && bwk(x, k);
+  })[0] : null;
+  return h || null;
 }
 function wbInferno(L) {
-  var f = ensureFx();
+  var f = ensureFx(),
+    sd = bossSide(bossUnit(L));
   f.ign = f.ign || [];
   L.cells.forEach(function (n) {
     var ex = f.ign.filter(function (x) {
-      return x.at === n && x.o === 9 && G.turn <= x.u;
+      return x.at === n && x.o === sd && G.turn <= x.u;
     })[0];
     if (ex) ex.u = Math.max(ex.u, G.turn + 1);
-    else f.ign.push({ at: n, o: 9, u: G.turn + 1 });
+    else f.ign.push({ at: n, o: sd, u: G.turn + 1 });
   });
 }
 (function () {
   /* Preordained */
   var rw0 = rw;
   rw = function (u, f) {
-    if (G && G.bs && u && u.owner === 9 && bwk(u, "preordained")) return f;
+    if (G && G.bs && u && isBoss(u) && bwk(u, "preordained")) return f;
     return rw0.apply(this, arguments);
   };
   /* Bloodfeast */
@@ -91,10 +99,10 @@ function wbInferno(L) {
   var hs = hasSt;
   hasSt = function (u, n) {
     var r = hs.apply(this, arguments);
-    if (r || n !== "Silenced" || !G || !G.bs || !u || u.owner === 9 || u.dead) return r;
+    if (r || n !== "Silenced" || !G || !G.bs || !u || u.dead) return r;
     try {
       var b = wbUnit("withering");
-      return !!b && G.bs.lairs[b.lair].cells.indexOf(u.at) >= 0;
+      return !!b && bossFoe(bossSide(b), u.owner) && G.bs.lairs[b.lair].cells.indexOf(u.at) >= 0;
     } catch (e) {
       return r;
     }
@@ -130,7 +138,7 @@ function wbInferno(L) {
       pick.forEach(function (n) {
         var os = [];
         G.units.forEach(function (x) {
-          if (x.at === n && !x.dead && !x.cd && isSeat(x.owner) && os.indexOf(x.owner) < 0) os.push(x.owner);
+          if (x.at === n && !x.dead && !x.cd && bossFoe(bossSide(u), x.owner) && os.indexOf(x.owner) < 0) os.push(x.owner);
         });
         if (!os.length) return;
         var h = 1 + Math.floor(Math.random() * 4);
@@ -139,7 +147,7 @@ function wbInferno(L) {
           fxQueue("stars-shooting-star", [n], undefined, { q: { s_hit: n }, x: { h: h } });
         } catch (e) {}
         os.forEach(function (o) {
-          trapHit({ o: 9, t: "s-star" }, n, o, h, 2);
+          trapHit({ o: bossSide(u), t: "s-star" }, n, o, h, 2);
         });
       });
     } catch (e) {}
@@ -188,7 +196,7 @@ function wbBoss(b) {
       var ns = cells[n].nb.filter(function (w) {
         return L.cells.indexOf(w) < 0 && !cells[w].dungeon;
       });
-      if (ns.length) f.iwall.push({ id: G.nid++, a: n, ns: ns, hp: 10, o: 9, bw: u.lair });
+      if (ns.length) f.iwall.push({ id: G.nid++, a: n, ns: ns, hp: 10, o: bossSide(u), bw: u.lair });
     });
   }
   var sp = bossSpawn;
@@ -208,22 +216,23 @@ function wbBoss(b) {
       /* Wild growth: two hidden traps a turn */
       var w = wbUnit("wild growth");
       if (w) {
-        var L = G.bs.lairs[w.lair];
+        var L = G.bs.lairs[w.lair],
+          sd = bossSide(w);
         for (var i = 0; i < 2; i++) {
           var free = L.cells.filter(function (n) {
             return (
               !cells[n].sea &&
               !(G.traps || []).some(function (t) {
-                return t.at === n && t.o === 9;
+                return t.at === n && t.o === sd;
               }) &&
               !G.units.some(function (x) {
-                return x.at === n && !x.dead && !x.cd && x.owner !== 9;
+                return x.at === n && !x.dead && !x.cd && x.owner !== sd && !allied(x.owner, sd);
               })
             );
           });
           if (!free.length) break;
           G.traps = G.traps || [];
-          var t = { id: G.nid++, t: WBTRAPS[Math.floor(Math.random() * WBTRAPS.length)], o: 9, at: free[Math.floor(Math.random() * free.length)], hid: true, ww: 1 };
+          var t = { id: G.nid++, t: WBTRAPS[Math.floor(Math.random() * WBTRAPS.length)], o: sd, bl: L.nm, at: free[Math.floor(Math.random() * free.length)], hid: true, ww: 1 };
           if (t.t === "ambush") t.gn = 3;
           G.traps.push(t);
         }
@@ -250,12 +259,13 @@ function wbBoss(b) {
             log("\u2699 Reforge: " + BOSSPOOL[BOSSDEFS[a.def].bi].name + " gains " + k.t + ".");
           }
         }
-        if (bwk(a, "corrupting madness") && isSeat(t.owner) && !t.ph && !t.stow && !isBoss(t) && !isCastle(t) && def(t.def) && def(t.def).role !== "castle") {
+        if (bwk(a, "corrupting madness") && bossFoe(bossSide(a), t.owner) && !t.ph && !t.stow && !isBoss(t) && !isCastle(t) && def(t.def) && def(t.def).role !== "castle") {
           t.dead = false;
           t.hp = Math.max(1, t.mhp || def(t.def).hp);
           t.cmo = t.owner;
           t.cml = a.lair;
-          t.owner = 9;
+          t.cms = bossSide(a);
+          t.owner = t.cms;
           t.left = 0;
           t.moved = true;
           log("\u2620 Corrupting Madness: a " + def(t.def).name + " joins " + BOSSPOOL[BOSSDEFS[a.def].bi].name + ".");
@@ -278,7 +288,7 @@ function wbBoss(b) {
     var out = rs.apply(this, arguments);
     try {
       out.forEach(function (x) {
-        if (x.hit && x.u && x.u.owner === 9 && bwk(x.u, "phantom")) x.dm = 2;
+        if (x.hit && x.u && isBoss(x.u) && bwk(x.u, "phantom")) x.dm = 2;
       });
     } catch (e) {}
     return out;
@@ -304,7 +314,8 @@ function wbBoss(b) {
         if (!L.boss || bossUnit(L)) return;
         G.units.forEach(function (u) {
           if (u.cml === i && u.cmo !== undefined) {
-            if (!u.dead && u.owner === 9) u.owner = u.cmo;
+            if (!u.dead && u.owner === (u.cms || 9)) u.owner = u.cmo;
+            delete u.cms;
             delete u.cmo;
             delete u.cml;
           }

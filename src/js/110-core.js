@@ -2962,7 +2962,7 @@ function dungeons(only) {
         return u.at === n && u.owner === 9 && !u.dead && !u.cd;
       }),
       hs = G.units.filter(function (u) {
-        return u.at === n && u.owner !== 9 && !u.dead && !u.cd && !u.ag;
+        return u.at === n && u.owner !== 9 && !u.dead && !u.cd;
       });
     if (gs.length) {
       gs.forEach(function (u) {
@@ -3215,7 +3215,7 @@ function conquest() {
       return;
     var o = {};
     G.units.forEach(function (u) {
-      if (u.at === n) o[u.owner] = 1;
+      if (u.at === n && !u.ag) o[u.owner] = 1;
     });
     var k = Object.keys(o).map(Number);
     if (k.length === 2 && allied(k[0], k[1]) && !c.dungeon && !(c.sea ? 0 : fatedAt(n))) {

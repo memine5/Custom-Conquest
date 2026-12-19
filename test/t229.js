@@ -14,5 +14,5 @@ b=mk();w.RealmChoice.pbPlace(b,{left:10,width:500,top:300,bottom:800});
 ok(b.style.minHeight===(w.innerHeight-724)+'px','with collapsing the pop-up uses the collapsed strip');
 d.body.classList.add('inarena');
 b=mk();w.RealmChoice.pbPlace(b,{left:10,width:500,top:300,bottom:800});
-ok(b.style.minHeight===(w.innerHeight-300)+'px','in the arena the full hand is used');
+ok(b.style.minHeight===(w.innerHeight-724)+'px','in the arena the collapsed strip is used too');
 console.log(fails?'FAILED':'PASS');process.exit(fails?1:0)})();

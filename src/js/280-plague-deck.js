@@ -350,6 +350,10 @@ function doPlayFx(k, i, p, src) {
     x: fxx,
   };
   var pre = id === "fate-reroll" || id === "undead-mounting-dread" || id === "nature-forage" || id === "blood-offering";
+  /* cards that draw leave the hand first, so a full hand still has the room (Request IE) */
+  try {
+    pre = pre || [bsId("Trapper\u2019s Cache"), chId("Tuning Fork"), nbId("Star Chart"), paFxId("Bottled Moonlight")].indexOf(id) >= 0;
+  } catch (e) {}
   if (pre) {
     var j0 = L.indexOf(id);
     if (j0 >= 0) L.splice(j0, 1);
@@ -744,7 +748,7 @@ function renderFx0() {
     bt_gr: "Space with allied guardians",
     bt_dn: "Dungeon",
     bt_dna: "Dungeon next to your spaces",
-    bt_en: "Enemy group (space)",
+    bt_tg: "Target space",
     ch_c1: "Empty land space",
     ch_c2: "Second space (Song only)",
     ch_c3: "Third space (Song only)",
@@ -764,6 +768,7 @@ function renderFx0() {
     nb_g1: "First bonus card",
     nb_g2: "Second bonus card",
     bt_bf: "Buff",
+    bt_od: "Order",
     n: "How many",
     pl: "Player",
     mya: "Your empty space",
@@ -846,7 +851,7 @@ function renderFx0() {
         renderFx();
       });
       lab.appendChild(pbt);
-      if (opt && kind !== "oa_en" && fxSt.p[kind] !== "" && vv.length) {
+      if (opt && kind !== "oa_en" && kind !== "bt_tg" && fxSt.p[kind] !== "" && vv.length) {
         var skb = mk("button", "Skip");
         skb.type = "button";
         skb.style.marginLeft = "6px";
@@ -1985,6 +1990,9 @@ window.RealmDebug = function () {
     regs: regs,
     api: {
       kw: kw,
+      contested: function () {
+        return contested();
+      },
       tDraw: tDraw,
       applyHit: function (x, t, res, a) {
         return dealHit(x, t, res, a);

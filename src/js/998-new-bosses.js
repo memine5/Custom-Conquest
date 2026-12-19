@@ -31,6 +31,7 @@ function gfGuardian(owner, at, extra) {
   var dc = rndDice(),
     g = { id: G.nid++, def: "guardian", owner: owner, at: at, hp: dc.length, left: 0, dice: dc, full: dc.slice() };
   if (Math.random() < GKCH) g.gk = GKW[Math.floor(Math.random() * GKW.length)];
+  if (isSeat(owner)) g.ag = 1;
   if (extra) for (var x in extra) g[x] = extra[x];
   G.units.push(g);
   return g;
@@ -67,7 +68,7 @@ function gfGuardian(owner, at, extra) {
           var at = L.cells.filter(function (n) {
             return !cells[n].sea;
           });
-          gfGuardian(9, g ? u.at : at[Math.floor(Math.random() * at.length)] || u.at, { pk: i });
+          gfGuardian(bossSide(u), g ? u.at : at[Math.floor(Math.random() * at.length)] || u.at, { pk: i });
         }
         log("🐺 " + L.nm + " calls two guardians to its lair.");
       });
@@ -166,7 +167,7 @@ function gfGuardian(owner, at, extra) {
   madTier = function (b, u, f) {
     var r = mt.apply(this, arguments);
     try {
-      if (u && u.owner !== 9 && b && b.round > 0 && G.bs && wbUnit("resonance")) {
+      if (u && b && b.round > 0 && G.bs && wbUnit("resonance") && bossFoe(bossSide(wbUnit("resonance")), u.owner)) {
         var i = MADTIERS.indexOf(r);
         if (i >= 0) return MADTIERS[Math.min(MADTIERS.length - 1, i + b.round)];
       }
@@ -179,7 +180,7 @@ function gfGuardian(owner, at, extra) {
     var r = kw0.apply(this, arguments);
     if (r || k !== "first strike" || !u || !G || !G.bs) return r;
     try {
-      if (gfNight() && u.owner === 9 && isBoss(u) && bwk(u, "long night")) return true;
+      if (gfNight() && isBoss(u) && bwk(u, "long night")) return true;
       if (gfNight() && u.owner !== 9 && trophyHas(u.owner, "eclipse")) return true;
     } catch (e) {}
     return r;
@@ -187,10 +188,10 @@ function gfGuardian(owner, at, extra) {
   var hs = hasSt;
   hasSt = function (u, n) {
     var r = hs.apply(this, arguments);
-    if (r || n !== "Silenced" || !G || !G.bs || !u || u.owner === 9 || u.dead) return r;
+    if (r || n !== "Silenced" || !G || !G.bs || !u || u.dead) return r;
     try {
       var b = gfNight() && wbUnit("long night");
-      return !!b && G.bs.lairs[b.lair].cells.indexOf(u.at) >= 0;
+      return !!b && bossFoe(bossSide(b), u.owner) && G.bs.lairs[b.lair].cells.indexOf(u.at) >= 0;
     } catch (e) {
       return r;
     }
@@ -215,10 +216,10 @@ function gfGuardian(owner, at, extra) {
         [t.at].concat(cells[t.at].nb).forEach(function (n) {
           var by = {};
           G.units.forEach(function (w) {
-            if (w.at === n && !w.dead && !w.cd && isSeat(w.owner)) by[w.owner] = (by[w.owner] || 0) + 1;
+            if (w.at === n && !w.dead && !w.cd && bossFoe(bossSide(t), w.owner)) by[w.owner] = (by[w.owner] || 0) + 1;
           });
           Object.keys(by).forEach(function (o) {
-            trapHit({ o: 9, t: "s-star" }, n, +o, by[o]);
+            trapHit({ o: bossSide(t), t: "s-star" }, n, +o, by[o]);
           });
         });
       }

@@ -20,6 +20,8 @@ var BOSSPOOL = [
   { dk: "beast", id: "boss-beast", name: "Packlord Gnarl", hp: 24, n: 4, d: 8, mv: 2, icon: "🐺" },
   { dk: "chord", id: "boss-chord", name: "The Dread Conductor", hp: 20, n: 3, d: 12, mv: 2, icon: "🎼" },
   { dk: "eclipse", id: "boss-eclipse", name: "The Pale Eclipse", hp: 24, n: 3, d: 12, mv: 2, icon: "🌘" },
+  { dk: "oath", id: "boss-oath", name: "The Sworn Paladin", hp: 26, n: 3, d: 10, mv: 2, icon: "🛡️" },
+  { dk: "pact", id: "boss-pact", name: "The Archfey Patron", hp: 22, n: 3, d: 10, mv: 2, icon: "🧚" },
 ];
 var BOSSDEFS = {};
 BOSSPOOL.forEach(function (b, i) {
@@ -64,8 +66,21 @@ function bossMhp(b, t) {
 function bossDice(b, t) {
   return Math.max(1, Math.round(b.n * bossDm(t) * (bossBig(b) ? 1.5 : 1)));
 }
+/* the side a boss acts for: its owner for a Boss kingdoms home boss, else the neutral side 9 */
+function bossSide(u) {
+  return u && u.hb && isSeat(u.owner) ? u.owner : 9;
+}
+/* the side of the boss that holds the lair around space n */
+function bossSideAt(n) {
+  var L = G && G.bs && cells[n] && cells[n].lair ? G.bs.lairs[cells[n].lair - 1] : null;
+  return bossSide(L && bossUnit(L));
+}
+/* is owner o an enemy of this boss side */
+function bossFoe(side, o) {
+  return isSeat(o) && foe(side, o);
+}
 function bossLand(n) {
-  return !cells[n].sea;
+  return !cells[n].sea && !cells[n].dungeon;
 }
 /* ---- setup: lairs and first bosses ---- */
 function bossHops(from, ok, sea) {
@@ -74,7 +89,7 @@ function bossHops(from, ok, sea) {
   dist[from] = 0;
   for (var i = 0; i < q.length; i++)
     cells[q[i]].nb.forEach(function (w) {
-      if (dist[w] !== undefined || (!sea && !bossLand(w)) || (ok && !ok(w))) return;
+      if (dist[w] !== undefined || cells[w].dungeon || (!sea && !bossLand(w)) || (ok && !ok(w))) return;
       dist[w] = dist[q[i]] + 1;
       q.push(w);
     });
