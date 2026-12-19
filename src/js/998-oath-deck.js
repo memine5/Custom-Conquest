@@ -19,7 +19,7 @@ var OADATA = [
   [1, "Recruit", "Revivify", "Return one of your units that died this turn to its space with half HP. You may spend Faith to return 1 more unit for each Faith spent."],
   [1, "Any", "Divine Intervention", "Pay 6 Faith. Pick one effect. Pick an enemy group and deal 20 hits to it, each dealing 3 damage. Or return all your units that died this turn to their spaces with 1 HP. Or gain 50g (and 1 artifact if elites are in play) and draw Treasure cards up to your hand limit."],
   [1, "Move", "Pilgrimage", "Pick a group. It gets +2 move this turn but cannot start battles. If it ends the turn on a dungeon space or one of your castles, gain 1 Faith."],
-  [1, "Combat", "Radiant Aura", "Equip one of your units. The first hit each turn against each space in its space or next to it is negated."],
+  [1, "Recruit", "Radiant Aura", "Equip one of your units. The first hit each turn against each space in its space or next to it is negated."],
   [1, "Draw", "Penance", "Gain 1 Faith for each Oath you broke since you last gained Faith. Maximum 2 Faith. Then discard 1 Event card."],
   [2, "Any", "Booming Blade", "Pick a space with enemy units. Deal 1 hit to that group. You may spend Faith to deal 1 more hit for each Faith spent."],
   [2, "Any", "Shield of Faith", "Pick a group. This turn its units take damage only from unit attacks."],
@@ -136,8 +136,7 @@ function oaNeed(k) {
   return oaOn(k) ? "" : "Play Sworn Oath first. Oath cards only work once Oath and Faith are turned on.";
 }
 /* "Spend any Faith" pick: "" or a number up to the Faith you hold */
-SPACEK.push("oa_fs", "oa_en");
-OPTPK.oa_fs = 1;
+SPACEK.push("oa_en");
 OPTPK.oa_en = 1;
 function oaSpendOf(k, p, min) {
   var x = p && p.oa_fs !== undefined && p.oa_fs !== "" ? Math.floor(+p.oa_fs) : 0;
@@ -154,11 +153,8 @@ function oaPay(k, x) {
 (function () {
   var o2 = fxOpts2;
   fxOpts2 = function (k, kind, id, P, o) {
-    if (kind === "oa_fs") {
-      for (var i = 1; i <= oaFaith(k); i++) o.push([i, "Spend " + i + " Faith"]);
-      return true;
-    }
-    if (kind === "oa_en") return o2(k, "ch_en", id, P, o);
+    if (kind === "oa_fs") return true;
+    if (kind === "oa_en") return P && P.oa_mode === "hit" ? o2(k, "ch_en", id, P, o) : true;
     return o2(k, kind, id, P, o);
   };
   var w0 = fxWhyNot;
@@ -722,7 +718,6 @@ FX[oaId("Divine Intervention")] = function (k, p) {
   return "";
 };
 FXSPEC[oaId("Divine Intervention")] = ["oa_mode", "oa_en"];
-SPACEK.push("oa_mode");
 (function () {
   var o2 = fxOpts2;
   fxOpts2 = function (k, kind, id, P, o) {

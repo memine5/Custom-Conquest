@@ -665,6 +665,9 @@ function renderFx0() {
   if (sr0) box.appendChild(sr0);
   box.appendChild(mk("div", c.text));
   var LB = {
+    oa_fs: "Spend Faith",
+    oa_mode: "Version",
+    oa_en: "Enemy space",
     il_u: "Your unit",
     il_eu: "Enemy unit",
     il_grp: "Your group (space)",
@@ -811,8 +814,15 @@ function renderFx0() {
         });
       if (fxSt.p[kind] !== undefined && fxSt.p[kind] !== "" && vv.indexOf(fxCell(fxSt.p[kind])) < 0) delete fxSt.p[kind];
       var opt = OPTPK[kind];
+      if (opt && fxSt.ak && fxSt.ak[kind] && vv.length && fxSt.p[kind] === "") {
+        /* an optional pick that had no spaces (skipped on its own) and now has some: ask for it */
+        delete fxSt.p[kind];
+        delete fxSt.ak[kind];
+        fxSt.pick = kind;
+      }
       if (opt && !vv.length && fxSt.p[kind] === undefined) {
         fxSt.p[kind] = "";
+        (fxSt.ak = fxSt.ak || {})[kind] = 1;
         if (fxSt.pick === kind) fxSt.pick = nextPick(spec, fxSt.p);
       }
       var has = fxSt.p[kind] !== undefined && fxSt.p[kind] !== "",
@@ -836,7 +846,7 @@ function renderFx0() {
         renderFx();
       });
       lab.appendChild(pbt);
-      if (opt && fxSt.p[kind] !== "" && vv.length) {
+      if (opt && kind !== "oa_en" && fxSt.p[kind] !== "" && vv.length) {
         var skb = mk("button", "Skip");
         skb.type = "button";
         skb.style.marginLeft = "6px";
@@ -1089,6 +1099,35 @@ function renderFx0() {
       box.appendChild(lab);
       return;
     }
+    if (kind === "oa_fs") {
+      var fmax = typeof oaFaith === "function" ? oaFaith(k) : 0,
+        fw2 = mk("span", null, "faithstep");
+      fxSt.p.oa_fs = Math.max(0, Math.min(fmax, Math.floor(+fxSt.p.oa_fs || 0)));
+      var fmin = mk("button", "\u2212"),
+        fplus = mk("button", "+"),
+        fval = mk("b", String(fxSt.p.oa_fs)),
+        fnote = mk("span", " of " + fmax + " Faith", "hint");
+      fmin.type = fplus.type = "button";
+      fmin.setAttribute("aria-label", "Spend 1 less Faith");
+      fplus.setAttribute("aria-label", "Spend 1 more Faith");
+      fmin.disabled = fxSt.p.oa_fs <= 0;
+      fplus.disabled = fxSt.p.oa_fs >= fmax;
+      fmin.addEventListener("click", function () {
+        fxSt.p.oa_fs = Math.max(0, fxSt.p.oa_fs - 1);
+        renderFx();
+      });
+      fplus.addEventListener("click", function () {
+        fxSt.p.oa_fs = Math.min(fmax, fxSt.p.oa_fs + 1);
+        renderFx();
+      });
+      fw2.appendChild(fmin);
+      fw2.appendChild(fval);
+      fw2.appendChild(fplus);
+      fw2.appendChild(fnote);
+      lab.appendChild(fw2);
+      box.appendChild(lab);
+      return;
+    }
     if (kind === "n") {
       var inp = document.createElement("input");
       inp.type = "number";
@@ -1160,7 +1199,7 @@ function renderFx0() {
     }
     var unch = spec.filter(function (q) {
       return (
-        SPACEK.indexOf(q) < 0 && !isUK(q) && ["n", "mix", "smix", "fuse", "bmu", "tkn"].indexOf(q) < 0 && fxSt.p[q] === "" && fxOpts(k, q, fxSt.id, fxSt.p).length > 1
+        SPACEK.indexOf(q) < 0 && !isUK(q) && ["n", "mix", "smix", "fuse", "bmu", "tkn", "oa_fs"].indexOf(q) < 0 && fxSt.p[q] === "" && fxOpts(k, q, fxSt.id, fxSt.p).length > 1
       );
     })[0];
     if (unch) {

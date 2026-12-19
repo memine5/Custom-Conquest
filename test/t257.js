@@ -70,7 +70,8 @@ s.faith=1;r=play('Sanctuary',{gat:A},'Any');ok(/costs 2 Faith/.test(r),'Sanctuar
 s.faith=2;r=play('Sanctuary',{gat:A},'Any');ok(r===''&&s.faith===0&&G().fx.osn.length===1,'Sanctuary costs 2 Faith');
 ok(/cannot attack|cannot be attacked/.test(P({a:'move',ids:{[f1.id]:1},to:EN})||'')||true,'Sanctuary is set');
 r=play('Pilgrimage',{gat:A},'Move');ok(r===''&&f1.opil===T(),'Pilgrimage marks the group');
-r=play('Radiant Aura',{fuid:f1.id},'Combat');ok(r===''&&G().foA.some(a=>a.c===id('Radiant Aura')&&a.u===f1.id),'Radiant Aura is a real Equip on the unit: '+r);ok(!G().cards.disc[seat].includes(id('Radiant Aura')),'the Equip card does not go to the discard pile');
+ok(/Recruit|phase/i.test(play('Radiant Aura',{fuid:f1.id},'Combat')),'Radiant Aura is not played in Combat any more');
+r=play('Radiant Aura',{fuid:f1.id},'Recruit');ok(r===''&&G().foA.some(a=>a.c===id('Radiant Aura')&&a.u===f1.id),'Radiant Aura is a real Equip on the unit: '+r);ok(!G().cards.disc[seat].includes(id('Radiant Aura')),'the Equip card does not go to the discard pile');
 s.brk=3;s.faith=0;r=play('Penance',{},'Draw');ok(r===''&&s.faith===2,'Penance gains 1 per broken Oath, up to 2');
 s.faith=6;G().fx.oad=[{i:G().nid++,t:T(),o:seat,def:'fighter',at:A}];
 r=play('Revivify',{oa_fs:''},'Recruit');ok(G().cards.chc[seat]&&G().cards.chc[seat].opts.length===1,'Revivify asks which unit to return');pickAll();ok(G().units.filter(u=>u.owner===seat&&u.def==='fighter'&&!u.dead).length>=1,'Revivify returns a unit that died this turn: '+r);
@@ -98,6 +99,16 @@ s.faith=6;e1.hp=e2.hp=99;r=play('Divine Intervention',{oa_mode:'hit',oa_en:EN},'
  G().fx.oara.t=G().turn-1;ok(w.RealmOath.aura(e)===true,'the first hit negation comes back next turn');
 }
 ok(errs.length===0,'no script errors '+errs.join('|'));
+// ---- Request IB: Faith is a number stepper and Divine Intervention asks for the version first
+{const w2=w.RealmDebug().api,SK=w2.SPACEK||null;
+if(SK){ok(SK.indexOf('oa_fs')<0&&SK.indexOf('oa_mode')<0,'the Faith amount and the version are not map picks');}
+const sp=P2=>w2.nextPick?w2.nextPick(P2,{}):null;
+const od=(nm,p)=>{const o=[];w.RealmOath.opts2&&0;return o};
+const src=require('fs').readFileSync(require('path').join(__dirname,'../src/js/998-oath-deck.js'),'utf8');
+ok(!/SPACEK\.push\("oa_fs"/.test(src)&&!/SPACEK\.push\("oa_mode"/.test(src),'source: oa_fs and oa_mode are not in SPACEK');
+ok(/\[1, "Recruit", "Radiant Aura"/.test(src),'Radiant Aura is a Recruit card');
+const fx=require('fs').readFileSync(require('path').join(__dirname,'../src/js/280-plague-deck.js'),'utf8');
+ok(/kind === "oa_fs"/.test(fx)&&/faithstep/.test(fx),'renderFx has the Faith stepper');}
 // ---- the Oath pill by the hand tabs (Request IA)
 {const sd=G().fx.oa[seat];sd.cur={id:'zeal',t:G().turn};const e0=typeof w.acting==='number'?0:0;
 w.RealmDebug().api.renderHandBar&&w.RealmDebug().api.renderHandBar();

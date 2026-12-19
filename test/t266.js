@@ -63,6 +63,7 @@ const hasOpts=(sp)=>{s.split=sp;const o=[];try{w.RealmPact.opts2(seat,'pa_en2',i
 ok(hasOpts(0)===0,'no second space to pick without Echoing Bolt');
 const css=require('fs').readFileSync(require('path').join(__dirname,'../src/css/020-turn-ui.css'),'utf8');
 ok(/\.patronbar\{[^}]*right:10px/.test(css)&&!/\.patronbar\{[^}]*left:290px/.test(css),'the Patron bar sits under the hand tabs');
-ok(/\.handbar\{padding-top:48px\}/.test(css)&&/\.hfull\{position:absolute;top:26px;left:12px/.test(css)&&/--hbc:100px/.test(css),'every hand is taller and the hand count sits on the second row');
+ok(/\.handbar\{padding-top:48px\}/.test(css)&&/--hbc:100px/.test(css),'every hand is taller');
+ok(/\.hfull \.hcnt\{position:absolute;top:4px;left:104px/.test(css)&&/\.hfull b\{position:absolute;top:26px;left:12px/.test(css),'the hand count is on the top row and the hand full pill on the second');
 ok(errs.length===0,'no errors '+errs.join('|'));
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

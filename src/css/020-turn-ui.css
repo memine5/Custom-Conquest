@@ -882,3 +882,9 @@ body.mob.moblan.mobhcol #handbar .patronbar{position:static;max-width:none;justi
 .papop.pabook .pafoot{margin:10px 0 0}
 .papvtab{border-color:#e8a0ff;color:#f3d0ff}
 #pickbar .pkdem{margin:0 0 8px;padding:7px 12px;border:1px solid #e8a0ff;border-radius:10px 3px 10px 3px;background:rgba(232,160,255,.2);color:#fff;font-weight:700;font-size:.95rem;box-shadow:0 0 12px rgba(232,160,255,.35)}
+
+/* Request IB: Faith spend picker and the hand count row */
+.faithstep{display:inline-flex;align-items:center;gap:8px;margin-left:8px}
+.faithstep button{min-width:34px;min-height:30px;padding:2px 10px;font-size:1rem;line-height:1}
+.faithstep b{min-width:1.6em;text-align:center;font-size:1.05rem;color:#f3dc8a}
+@media(min-width:821px){body:not(.mob) .handbar .hfull{display:contents}body:not(.mob) .handbar .hfull .hcnt{position:absolute;top:4px;left:104px;pointer-events:none}body:not(.mob) .handbar .hfull b{position:absolute;top:26px;left:12px;pointer-events:none;z-index:2}}
