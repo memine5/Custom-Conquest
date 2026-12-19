@@ -13,8 +13,14 @@ var CLAREAS = {
 };
 var CHANGELOG = [
   {
-    v: 11,
+    v: 12,
     cur: true,
+    title: "Everything since the last merge",
+    areas: [],
+  },
+  {
+    v: 11,
+    cur: false,
     title: "Everything since the last merge",
     areas: [
       ["cards", ["New deck Oath (gold): swear one of three Oaths each turn, keep it to gain Faith (up to 6), and spend Faith on 16 holy cards such as Smite, Lay on Hands, Sanctuary and Divine Intervention. A Faith bar sits by the hand and your current Oath is written out in full as a gold pill under the hand tabs. Oath cards float down a beam of light when drawn and unravel into a ribbon of Faith when discarded. Oath has its own sounds: a soft choir, bells and chimes. Every Oath card has its own picture on the map, in gold light, and Oath homelands have standing stones, bell frames and candle shrines. Smite and Booming Blade look different at each Faith tier. Divine Intervention is now three options for 6 Faith each: Strike (20 hits), Return (the fallen come back) and Blessing (50g, an artifact if elites are in play, and Treasure cards up to your hand limit), each with its own grand picture of the sky opening."]],
