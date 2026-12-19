@@ -166,9 +166,9 @@
       for (var i = 0; i < n; i++) {
         var t = B + at + i * gap,
           f = dn ? base * Math.pow(0.88, i) : base * (1 + i * 0.07);
-        sndTone({ at: t, dur: dn ? 130 : 90, type: "sawtooth", f0: f, f1: f * (dn ? 0.9 : 1.06), gain: dn ? 0.035 : 0.028, atk: 0.008, wet: 0.35 });
-        sndTone({ at: t, dur: dn ? 130 : 90, type: "triangle", f0: f * 2, f1: f * 2, gain: 0.012, atk: 0.008, wet: 0.35 });
-        sndNoise({ at: t, dur: dn ? 120 : 80, type: "bandpass", f0: 1100, f1: 900, q: 4, gain: 0.02, atk: 0.006, wet: 0.3 });
+        sndTone({ at: t, dur: dn ? 130 : 90, type: "sawtooth", f0: f, f1: f * (dn ? 0.9 : 1.06), gain: dn ? 0.07 : 0.06, atk: 0.008, wet: 0.35 });
+        sndTone({ at: t, dur: dn ? 130 : 90, type: "triangle", f0: f * 2, f1: f * 2, gain: 0.025, atk: 0.008, wet: 0.35 });
+        sndNoise({ at: t, dur: dn ? 120 : 80, type: "bandpass", f0: 1100, f1: 900, q: 4, gain: 0.04, atk: 0.006, wet: 0.3 });
       }
     });
   }

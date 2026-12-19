@@ -773,7 +773,7 @@ function paResolve(k, d, met) {
     log("🌹 " + F[k].name + " fails the Patron’s Demand (" + paDemText(d) + ") and suffers the Bane of " + b[1] + ".");
     PAEFF[b[0]].bane(k);
   }
-  s.pop = { seq: ++s.seq, t: G.turn, ok: met ? 1 : 0, res: (met ? "Met: " : "Failed: ") + paDemText(d) + " " + (met ? "Boon" : "Bane") + ": " + b[1] };
+  s.pop = { seq: ++s.seq, t: G.turn, ok: met ? 1 : 0, res: (met ? "Met: " : "Failed: ") + paDemText(d) + " " + (met ? "Boon" : "Bane") + ": " + b[1], dem: paDemText(d), kind: met ? "Boon" : "Bane", bn: b[1], bt: met ? b[2] : b[3] };
 }
 /* ---------- snapshot: other seats do not see a pending pick or the Boon a player chose ---------- */
 (function () {
@@ -810,7 +810,11 @@ function paResolve(k, d, met) {
         s = G && G.fx && G.fx.pa && G.fx.pa[k],
         old = document.getElementById("patronbar");
       if (old) old.remove();
-      if (!H || !s || !s.on) return r;
+      if (!H || !s || !s.on) {
+        var ob = document.getElementById("pabook");
+        if (ob) ob.remove();
+        return r;
+      }
       var b = document.createElement("div");
       b.id = "patronbar";
       b.className = "patronbar";
@@ -836,6 +840,17 @@ function paResolve(k, d, met) {
       h += '<span class="pan">Met ' + s.met + "</span>";
       b.innerHTML = h;
       H.appendChild(b);
+      var tabs = H.querySelector(".pvtabs");
+      if (tabs) {
+        var tb = document.createElement("button");
+        tb.type = "button";
+        tb.className = "pvtab papvtab" + (document.getElementById("pabook") ? " on" : "");
+        tb.textContent = "Boons";
+        tb.title = "Your Demands with the Boon and Bane you picked for each.";
+        tb.addEventListener("click", paBookToggle);
+        tabs.insertBefore(tb, tabs.firstChild);
+      }
+      if (document.getElementById("pabook")) paBookBuild(k);
     } catch (e) {}
     return r;
   };
@@ -889,27 +904,99 @@ function paResultFx(d, ok) {
     d.appendChild(f);
   } catch (e) {}
 }
+function paEsc(t) {
+  return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+/* the Patron pop-ups sit in the middle of the map area, not of the whole screen (CSS keeps the old place when there is no map) */
+function paPlace(d) {
+  try {
+    var mw = document.querySelector(".mapwrap"),
+      r = mw && mw.getBoundingClientRect();
+    if (r && r.width > 40 && r.height > 40) {
+      d.style.left = (r.left + r.width / 2).toFixed(0) + "px";
+      d.style.top = (r.top + r.height * 0.18).toFixed(0) + "px";
+    }
+  } catch (e) {}
+}
+/* one pop-up for both: the Demand just posted, or the Demand judged with the Boon gained or the Bane suffered */
 function paPop(p) {
-  var old = document.getElementById("papop");
+  var old = document.getElementById("papop"),
+    bk = document.getElementById("pabook");
   if (old) old.remove();
+  if (bk) bk.remove();
   var d = document.createElement("div");
   d.id = "papop";
   d.className = "papop" + (p.res ? (p.ok ? " ok" : " bad") : "");
-  var lines = p.res ? [p.res] : p.dems || [];
-  d.innerHTML =
-    '<div class="pat">🌹 ' +
-    (p.res ? "The Patron has judged" : "The Fae Patron asks") +
-    "</div>" +
-    lines
+  var h = '<div class="pat">🌹 ' + (p.res ? "The Patron has judged" : "The Fae Patron asks") + "</div>";
+  if (p.res && p.bn) {
+    h +=
+      '<div class="pal">' +
+      (p.ok ? "Met: " : "Failed: ") +
+      paEsc(p.dem) +
+      '</div><div class="pabn ' +
+      (p.ok ? "ok" : "bad") +
+      '"><b>' +
+      p.kind +
+      ": " +
+      paEsc(p.bn) +
+      "</b><span>" +
+      paEsc(p.bt) +
+      "</span></div>";
+  } else {
+    h += (p.res ? [p.res] : p.dems || [])
       .map(function (t) {
-        return '<div class="pal">' + t + "</div>";
+        return '<div class="pal">' + paEsc(t) + "</div>";
       })
       .join("");
+  }
+  d.innerHTML = h;
   if (p.res) paResultFx(d, p.ok);
+  paPlace(d);
   document.body.appendChild(d);
   setTimeout(function () {
     if (d.parentNode) d.remove();
   }, 5200);
+}
+/* the Boons tab on the hand: your open Demands with the Boon and Bane picked for each */
+function paBookBuild(k) {
+  var s = paSt(k),
+    old = document.getElementById("pabook");
+  if (!old) return;
+  var h = '<div class="pat">🌹 Your Boons and Banes</div>';
+  s.dems.forEach(function (x) {
+    var b = x.b && x.b !== "?" ? paBoon(x.b) : null;
+    h +=
+      '<div class="pbd"><div class="pal">' +
+      paEsc(paDemText(x)) +
+      " <i>" +
+      paEsc(paLeftText(x)) +
+      "</i></div>" +
+      (b
+        ? '<div class="pabn ok"><b>Boon: ' + paEsc(b[1]) + "</b><span>" + paEsc(b[2]) + '</span></div><div class="pabn bad"><b>Bane: ' + paEsc(b[1]) + "</b><span>" + paEsc(b[3]) + "</span></div>"
+        : '<div class="pabn"><span>No Boon picked yet.</span></div>') +
+      "</div>";
+  });
+  if (!s.dems.length) h += '<div class="pal">No Demand now.</div>';
+  h += '<div class="pat pafoot">Demands met: ' + s.met + "</div>";
+  old.innerHTML = h;
+  paPlace(old);
+}
+function paBookToggle() {
+  var k = typeof acting === "number" ? acting : 0,
+    old = document.getElementById("pabook");
+  if (old) {
+    old.remove();
+    render();
+    return;
+  }
+  var po = document.getElementById("papop");
+  if (po) po.remove();
+  var d = document.createElement("div");
+  d.id = "pabook";
+  d.className = "papop pabook";
+  document.body.appendChild(d);
+  paBookBuild(k);
+  render();
 }
 window.RealmPact = {
   id: paId,
@@ -923,5 +1010,6 @@ window.RealmPact = {
   settle: paSettleAll,
   resolve: paResolve,
   pop: paPop,
+  book: paBookToggle,
   text: paDemText,
 };

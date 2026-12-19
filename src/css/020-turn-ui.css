@@ -863,3 +863,16 @@ body.pqbusy #jbar,body.pqbusy #chbar,body.pqbusy #bkbar{display:none!important}
 @keyframes paflash{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
 @keyframes pashake{0%,100%{margin-left:0}25%{margin-left:-5px}75%{margin-left:5px}}
 @media (prefers-reduced-motion:reduce){.papop.bad{animation:none}}
+/* Pact (request HY): combined Patron pop-up, Boons panel, highlighted Demand in the Pick a Boon bar */
+.papop .pabn{margin-top:8px;padding:8px 12px;border:1px solid #e8a0ff;border-radius:10px 3px 10px 3px;background:rgba(232,160,255,.14);text-align:left}
+.papop .pabn.ok{border-color:#ffe6a8;background:rgba(255,214,140,.14)}
+.papop .pabn.bad{border-color:#ff7aa8;background:rgba(255,90,140,.14)}
+.papop .pabn b{display:block;font-size:.9rem;color:#fff;margin-bottom:2px}
+.papop .pabn span{font-size:.88rem;line-height:1.35;color:#f0e0fa}
+.papop.pabook{pointer-events:auto;max-height:70%;overflow-y:auto;text-align:left;animation:papopin .25s ease-out both}
+.papop.pabook .pbd{margin-top:8px;padding-top:6px;border-top:1px solid rgba(232,160,255,.3)}
+.papop.pabook .pbd:first-of-type{border-top:0}
+.papop.pabook .pal i{color:#f3d0ff;font-size:.8rem}
+.papop.pabook .pafoot{margin:10px 0 0}
+.papvtab{border-color:#e8a0ff;color:#f3d0ff}
+#pickbar .pkdem{margin:0 0 8px;padding:7px 12px;border:1px solid #e8a0ff;border-radius:10px 3px 10px 3px;background:rgba(232,160,255,.2);color:#fff;font-weight:700;font-size:.95rem;box-shadow:0 0 12px rgba(232,160,255,.35)}

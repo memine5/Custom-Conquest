@@ -8,6 +8,7 @@ OPTPK.pa_pl = 0;
   var o2 = fxOpts2;
   fxOpts2 = function (k, kind, id, P, o) {
     if (kind === "pa_en2") {
+      if (!paSt(k).split) return true;
       var first = P && P.ch_en !== undefined && P.ch_en !== "" ? +P.ch_en : -1;
       var tmp = [];
       o2(k, "ch_en", id, P, tmp);
@@ -31,7 +32,7 @@ OPTPK.pa_pl = 0;
   };
   var w0 = fxWhyNot;
   fxWhyNot = function (kind, id, n) {
-    if (kind === "pa_en2") return "Choice (optional, Echoing Bolt): a second space with enemy units.";
+    if (kind === "pa_en2") return paSt(typeof acting === "number" ? acting : 0).split ? "Choice (optional, Echoing Bolt): a second space with enemy units." : "Play Echoing Bolt first to pick a second space.";
     if (kind === "pa_mode") return "Choice: gold or cards.";
     if (kind === "pa_pl") return "Choice: another player.";
     return w0(kind, id, n);
@@ -436,4 +437,5 @@ Object.assign(window.RealmPact, {
   hid: function (u) {
     return autoHid(u);
   },
+  opts2: function (k, kind, id, P, o) { return fxOpts2(k, kind, id, P, o); },
   boons: PABOONS, eff: PAEFF, boon: paBoon, pick: PAPICK, act: paAct, post: paStartTurn });
