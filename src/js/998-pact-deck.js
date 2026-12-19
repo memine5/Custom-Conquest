@@ -3,7 +3,7 @@
    c (turn marker), seq (pop-up counter), pop (what the pop-up shows), nxt (forced next demand: {id,x} or "pick"), two (post a second demand), pq (queued picks)}
    Timed Boons and Banes live in G.fx.pae = [{k, id, kind:"boon"|"bane", t (the turn they are active), ...}] (see 998-pact-boons.js).
    A Demand is posted at the start of a turn when none is open. Its deadline is the end of its last turn (1 to 3 turns). Meeting it gains the chosen Boon, failing it suffers the Bane. */
-var PAC = "#c2307a";
+var PAC = "#e8a0ff";
 BDECKS.push([
   "pact",
   "Pact",

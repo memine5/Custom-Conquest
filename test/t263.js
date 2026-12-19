@@ -9,7 +9,7 @@ const D0=w.RealmDebug();const G=()=>w.RealmDebug().G;const PA=w.RealmPact;
 const P=it=>w.RealmDebug().perform(it);
 const lib=w.RealmCards.get();
 const dk=lib.decks.find(d=>d.id==='pact');
-ok(!!dk&&dk.name==='Pact'&&dk.color==='#c2307a','Pact deck is in the library');
+ok(!!dk&&dk.name==='Pact'&&dk.color==='#e8a0ff','Pact deck is in the library');
 const cs=lib.cards.filter(c=>c.deck==='pact');
 ok(cs.length===16&&cs.reduce((a,c)=>a+(c.amount||1),0)===20,'16 cards: '+cs.length+' / copies '+cs.reduce((a,c)=>a+(c.amount||1),0));
 ok(PA.boons.length===27&&PA.boons.every(b=>PA.eff[b[0]]&&PA.eff[b[0]].boon&&PA.eff[b[0]].bane),'27 Boon and Bane pairs have effects');
