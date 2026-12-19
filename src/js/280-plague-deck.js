@@ -350,6 +350,10 @@ function doPlayFx(k, i, p, src) {
     x: fxx,
   };
   var pre = id === "fate-reroll" || id === "undead-mounting-dread" || id === "nature-forage" || id === "blood-offering";
+  /* cards that draw leave the hand first, so a full hand still has the room (Request IE) */
+  try {
+    pre = pre || [bsId("Trapper\u2019s Cache"), chId("Tuning Fork"), nbId("Star Chart"), paFxId("Bottled Moonlight")].indexOf(id) >= 0;
+  } catch (e) {}
   if (pre) {
     var j0 = L.indexOf(id);
     if (j0 >= 0) L.splice(j0, 1);

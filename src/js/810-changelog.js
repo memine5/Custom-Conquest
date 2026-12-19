@@ -17,6 +17,13 @@ var CHANGELOG = [
     cur: true,
     title: "Everything since the last merge",
     areas: [
+      ["fixes", ["Beast guardians no longer conquer the spaces they stand on."]],
+      ["fixes", ["Trapper’s Cache draws its card even when your hand is full, as the card leaves your hand first."]],
+      ["fixes", ["In the battle arena the hand folds into its strip like everywhere else and opens when you hover over it, instead of staying open and tall."]],
+      ["fixes", ["Your own boss in Boss kingdoms has its Worldbound keyword, and everything it makes (guardians, minions, traps, flames, walls, meteors and stars) belongs to you and only hurts your enemies."]],
+      ["fixes", ["Chasing and roaming bosses never step into a dungeon, so they no longer fight its guardians."]],
+      ["fixes", ["Attacking Siege engines silence the defending castle (and an allied Citadel next to it) before the battle starts, so it gives no First strike or +1."]],
+      ["fixes", ["Guardians that Beast cards copy from a dungeon keep the original dice and keyword, even after Blunted Blades or Corrode."]],
       ["rules", ["World bosses for Oath and Pact. The Sworn Paladin is Tough and swears each turn to fight one kingdom in its lair (Vow), gaining Powerful attack against it. As the Worldbound boss, Dawn\u2019s judgement casts the Strike of Divine Intervention (20 hits) after 5 combat rounds in one battle. Its Trophy, Oathkeeper\u2019s Scales, hits enemy units that retreat from a battle against yours. The Archfey Patron can Blink and Hexes one enemy group each combat round (Fey glamour). As the Worldbound boss, Patron\u2019s demand makes a Demand of each kingdom in its lair: meeting it gives nothing, failing it brings a Bane. Its Trophy, Fae Contract, gives you a random Boon every third turn."]],
       ["misc", ["A Pact homeland has its own scenery: toadstool fairy rings, thorn brambles with a lilac bloom and signed scrolls on stumps on the map, and a plum castle and houses with a small fairy ring beside the castle."]],
     ],

@@ -502,7 +502,8 @@ function baiSummon() {
     list.forEach(function (id) {
       var d = def(id);
       if (!d) return;
-      var m = addUnit(id, 9, u.at);
+      var m = addUnit(id, bossSide(u), u.at);
+      if (bossSide(u) !== 9) m.ag = 1;
       m.hp = d.hp;
       m.left = 0;
       m.mn = i;
@@ -594,7 +595,7 @@ function baiSeerCast(L, u) {
         n = +n;
         if (fd[n] > 2) return;
         var us = G.units.filter(function (x) {
-          return x.at === n && !x.dead && !x.cd && isSeat(x.owner) && foe(9, x.owner) && !isCastle(x) && (!dur || x.hp > 1);
+          return x.at === n && !x.dead && !x.cd && bossFoe(bossSide(u), x.owner) && !isCastle(x) && (!dur || x.hp > 1);
         });
         if (us.length) ns.push([n, us]);
       });
@@ -614,7 +615,7 @@ function baiSeerCast(L, u) {
         if (os.indexOf(x.owner) < 0) os.push(x.owner);
       });
       os.forEach(function (o) {
-        trapHit({ o: 9, t: "s-meteor" }, n, o, h);
+        trapHit({ o: bossSide(u), t: "s-meteor" }, n, o, h);
       });
     },
     star = function () {
@@ -634,7 +635,7 @@ function baiSeerCast(L, u) {
         if (os.indexOf(x.owner) < 0) os.push(x.owner);
       });
       os.forEach(function (o) {
-        trapHit({ o: 9, t: "s-star" }, n, o, h, 2, false, ids.filter(function (x) {
+        trapHit({ o: bossSide(u), t: "s-star" }, n, o, h, 2, false, ids.filter(function (x) {
           return x.owner === o;
         }).map(function (x) {
           return x.id;
@@ -727,7 +728,7 @@ CHCRUN.bbpath = function (k, o) {
   trigTraps = function (n, seat) {
     try {
       (G.traps || []).forEach(function (t) {
-        if (t.at === n && t.o === 9 && cells[n].lair && foe(9, seat)) G.bs.lairs[cells[n].lair - 1].trg = { at: n, turn: G.turn };
+        if (t.at === n && (t.o === 9 || t.bl) && cells[n].lair && foe(t.o, seat)) G.bs.lairs[cells[n].lair - 1].trg = { at: n, turn: G.turn };
       });
     } catch (e) {}
     return tt.apply(this, arguments);
@@ -784,9 +785,9 @@ CHCRUN.bbpath = function (k, o) {
       /* Veiled Stalker: covers every space it moves through and the spaces next to them with smoke */
       if (typeof wbBig === "function" && wbBig(u) && baiDeck(u) === "smoke")
         route.forEach(function (n) {
-          smCover(9, n);
+          smCover(bossSide(u), n);
           cells[n].nb.forEach(function (w) {
-            smCover(9, w);
+            smCover(bossSide(u), w);
           });
         });
     } catch (e) {}
@@ -800,21 +801,21 @@ CHCRUN.bbpath = function (k, o) {
       if (u && wbBig(u)) {
         var dk = baiDeck(u);
         if (dk === "smoke") {
-          smCover(9, u.at);
+          smCover(bossSide(u), u.at);
           cells[u.at].nb.forEach(function (w) {
-            smCover(9, w);
+            smCover(bossSide(u), w);
           });
         }
         if (dk === "nature") {
           /* Briar Mother plants a trap on a space next to it as well */
           var free = cells[u.at].nb.filter(function (n) {
             return !cells[n].sea && !cells[n].dungeon && !(G.traps || []).some(function (t) {
-              return t.at === n && t.o === 9;
+              return t.at === n && t.o === bossSide(u);
             });
           });
           if (free.length) {
             G.traps = G.traps || [];
-            G.traps.push({ id: G.nid++, t: BOSSTRAPS[Math.floor(Math.random() * BOSSTRAPS.length)], o: 9, at: free[Math.floor(Math.random() * free.length)], hid: true });
+            G.traps.push({ id: G.nid++, t: BOSSTRAPS[Math.floor(Math.random() * BOSSTRAPS.length)], o: bossSide(u), bl: L.nm, at: free[Math.floor(Math.random() * free.length)], hid: true });
           }
         }
         if (dk === "greed" && L.css) {
@@ -839,12 +840,13 @@ CHCRUN.bbpath = function (k, o) {
     var hp0 = t ? t.hp : 0,
       r = dh.apply(this, arguments);
     try {
-      if (x && t && x.owner === 9 && t.owner !== 9 && isSeat(t.owner) && hp0 > 0 && (t.hp <= 0 || t.dead) && typeof wbBig === "function" && wbBig(x) && baiDeck(x) === "greed") {
+      if (x && t && isBoss(x) && bossFoe(bossSide(x), t.owner) && hp0 > 0 && (t.hp <= 0 || t.dead) && typeof wbBig === "function" && wbBig(x) && baiDeck(x) === "greed") {
         var L = G.bs.lairs[x.lair],
           pay = Math.min(1, G.gold[t.owner] || 0);
         if (pay > 0) {
           G.gold[t.owner] -= pay;
-          if (L && L.css && isSeat(L.css)) G.gold[L.css] += pay;
+          var rc = L && L.css ? L.css : x.hb ? x.owner : 0;
+          if (isSeat(rc)) G.gold[rc] += pay;
         }
       }
     } catch (e) {}
@@ -855,11 +857,11 @@ CHCRUN.bbpath = function (k, o) {
   madTier = function (b, u, f) {
     var r = mt.apply(this, arguments);
     try {
-      if (u && u.owner !== 9 && b && r === f && G && G.bs) {
+      if (u && isSeat(u.owner) && b && r === f && G && G.bs) {
         var bu = G.bs.lairs.map(function (L) {
           return bossUnit(L);
         }).filter(function (x) {
-          return x && wbBig(x) && baiDeck(x) === "undead" && !hasSt(x, "Silenced") && (x.at === b.at || cells[x.at].nb.indexOf(b.at) >= 0);
+          return x && wbBig(x) && baiDeck(x) === "undead" && bossFoe(bossSide(x), u.owner) && !hasSt(x, "Silenced") && (x.at === b.at || cells[x.at].nb.indexOf(b.at) >= 0);
         })[0];
         if (bu) {
           var i = MADTIERS.indexOf(f);

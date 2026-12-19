@@ -138,10 +138,10 @@ function bsAnnounce(k, at) {
   bsAnn.n++;
 }
 function bsSpawn(k, at, from) {
-  var dc = from && from.dice ? from.dice.slice() : rndDice(),
+  var dc = from && from.dice ? (from.odice || from.dice).slice() : rndDice(),
     g = { id: G.nid++, def: "guardian", owner: k, at: at, hp: dc.length, left: 0, dice: dc, full: dc.slice(), ag: 1 };
   if (from) {
-    if (from.gk) g.gk = from.gk;
+    if (from.gk || from.ogk) g.gk = from.ogk || from.gk;
   } else if (Math.random() < GKCH) g.gk = GKW[Math.floor(Math.random() * GKW.length)];
   G.units.push(g);
   if (G.tr) tSync();
@@ -251,7 +251,7 @@ function bsFlush() {
       r = dh.apply(this, arguments);
     try {
       if (G && G.fx && G.fx.pk && t && t.owner === 9 && t.def === "guardian" && !t.hunt && !wasD && t.dead && cells[t.at] && cells[t.at].dungeon && x && isSeat(x.o) && G.fx.pk[x.o]) {
-        bsFx().pkq.push({ k: x.o, at: t.at, dice: (t.full || t.dice || [6]).slice(), gk: t.gk });
+        bsFx().pkq.push({ k: x.o, at: t.at, dice: (t.odice || t.full || t.dice || [6]).slice(), gk: t.ogk || t.gk });
       }
     } catch (e) {}
     return r;

@@ -2,10 +2,11 @@
    The tables (BOSSPOOL, BOSSKWS/BOSSKW/BOSSPW, BOSSWB, BAIDESC) hold the text. This module holds the behaviour:
    Vow (u.vw = the kingdom it fights), Fey glamour (Hexed group each combat round), Dawn's judgement (Divine Intervention's strike at round 5),
    Patron's demand (G.bs.pd = Demands with a Bane only), the AI, and the Trophy cards Oathkeeper's Scales and Fae Contract. */
-function opSeatsIn(L) {
+function opSeatsIn(L, side) {
   var s = [];
+  side = side || 9;
   G.units.forEach(function (x) {
-    if (x.owner === 9 || x.dead || x.cd || x.ph || x.stow || !isSeat(x.owner) || !foe(9, x.owner)) return;
+    if (x.dead || x.cd || x.ph || x.stow || !bossFoe(side, x.owner)) return;
     if (L.cells.indexOf(x.at) >= 0 && s.indexOf(x.owner) < 0) s.push(x.owner);
   });
   return s;
@@ -21,7 +22,7 @@ function opSeatsIn(L) {
           u = e[1],
           q = u.ch || 0;
         if (!q) {
-          var ss = opSeatsIn(L);
+          var ss = opSeatsIn(L, bossSide(u));
           q = ss.length ? ss[Math.floor(Math.random() * ss.length)] : 0;
         }
         u.vw = q;
@@ -33,7 +34,7 @@ function opSeatsIn(L) {
   var k0 = kw;
   kw = function (u, k) {
     var r = k0.apply(this, arguments);
-    if (r || k !== "powerful attack" || !u || !u.vw || u.owner !== 9 || !CTX || CTX.at !== u.at) return r;
+    if (r || k !== "powerful attack" || !u || !u.vw || !isBoss(u) || !CTX || CTX.at !== u.at) return r;
     try {
       return G.units.some(function (x) {
         return x.owner === u.vw && x.at === u.at && !x.dead && !x.cd;
@@ -51,7 +52,7 @@ function opSeatsIn(L) {
     b.fgr = b.round;
     var by = {};
     G.units.forEach(function (x) {
-      if (x.at === b.at && !x.dead && !x.cd && x.owner !== 9 && isSeat(x.owner) && foe(9, x.owner) && !x.dice) (by[x.owner] = by[x.owner] || []).push(x);
+      if (x.at === b.at && !x.dead && !x.cd && bossFoe(bossSide(u), x.owner) && !x.dice) (by[x.owner] = by[x.owner] || []).push(x);
     });
     var ks = Object.keys(by);
     if (!ks.length) return;
@@ -77,19 +78,19 @@ function opSeatsIn(L) {
     try {
       if (b && b.round >= 5 && !b.dj) {
         var u = G.units.filter(function (x) {
-          return x.at === b.at && !x.dead && !x.cd && x.owner === 9 && bwk(x, "dawn's judgement");
+          return x.at === b.at && !x.dead && !x.cd && isBoss(x) && bwk(x, "dawn's judgement");
         })[0];
         if (u) {
           b.dj = 1;
           var ss = [];
           G.units.forEach(function (x) {
-            if (x.at === b.at && !x.dead && !x.cd && x.owner !== 9 && isSeat(x.owner) && foe(9, x.owner) && ss.indexOf(x.owner) < 0) ss.push(x.owner);
+            if (x.at === b.at && !x.dead && !x.cd && bossFoe(bossSide(u), x.owner) && ss.indexOf(x.owner) < 0) ss.push(x.owner);
           });
           if (ss.length) {
             log("🛡️ Dawn’s judgement falls on " + cells[b.at].name + ".");
             var each = Math.ceil(20 / ss.length);
             ss.forEach(function (q) {
-              trapHit({ o: 9, t: "s-star" }, b.at, q, each);
+              trapHit({ o: bossSide(u), t: "s-star" }, b.at, q, each);
             });
           }
         }
@@ -133,7 +134,7 @@ function opDemands() {
       u = e[1];
     if (u.ch && G.turn % 2 === 0) opPost(u.ch, "chase");
     if (bwk(u, "patron's demand"))
-      opSeatsIn(L).forEach(function (q) {
+      opSeatsIn(L, bossSide(u)).forEach(function (q) {
         opPost(q, "lair");
       });
   });

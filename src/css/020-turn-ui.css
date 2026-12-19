@@ -587,14 +587,14 @@ body.spec #endvotebtn{display:none!important}
 /* Request FN: the hand area is a thin strip (tabs + the tops of the cards) until the mouse is over it, then it grows up over the map */
 @media (hover:hover) and (min-width:821px){
 :root{--hbc:100px}
-body:not(.inarena) .mapwrap:has(>.handbar:not([hidden])){padding-bottom:var(--hbc)}
-body:not(.inarena) .handbar{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:var(--hbc);min-height:0!important;overflow-y:hidden;align-items:flex-start;z-index:6;transition:max-height .22s ease}
-body:not(.inarena) .handbar:hover,body:not(.inarena) .handbar:focus-within,body:not(.inarena) .handbar.hdo,body:not(.inarena) .handbar.hcs{max-height:var(--hmax,340px)}
-@media(hover:hover) and (min-width:821px){body:not(.inarena) .handbar .hcard{min-height:0!important}.hcard.hcmin .hq{display:none}.hcard.hcmin{padding:6px 8px 5px;gap:2px}.hcard.hcmin .hb{margin-top:3px}.hcard.hcmin .hb button{min-height:22px;padding:1px 8px}.hcard.hcmin .ht{font-size:.7rem;line-height:1.18}.hcard.hcmin .ctab{margin-top:1px;padding-top:1px}.hcard.hcmin b{font-size:.78rem;margin-top:0}.hcard.hcmin .hph{font-size:.5rem}.hcard.hcmin .hb button{min-height:20px;font-size:.72rem}}
+.mapwrap:has(>.handbar:not([hidden])){padding-bottom:var(--hbc)}
+.handbar{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:var(--hbc);min-height:0!important;overflow-y:hidden;align-items:flex-start;z-index:6;transition:max-height .22s ease}
+.handbar:hover,.handbar:focus-within,.handbar.hdo,.handbar.hcs{max-height:var(--hmax,340px)}
+@media(hover:hover) and (min-width:821px){.handbar .hcard{min-height:0!important}.hcard.hcmin .hq{display:none}.hcard.hcmin{padding:6px 8px 5px;gap:2px}.hcard.hcmin .hb{margin-top:3px}.hcard.hcmin .hb button{min-height:22px;padding:1px 8px}.hcard.hcmin .ht{font-size:.7rem;line-height:1.18}.hcard.hcmin .ctab{margin-top:1px;padding-top:1px}.hcard.hcmin b{font-size:.78rem;margin-top:0}.hcard.hcmin .hph{font-size:.5rem}.hcard.hcmin .hb button{min-height:20px;font-size:.72rem}}
 body.inarena .mapwrap:has(>.handbar:not([hidden]):not(:has(.hcard))){padding-bottom:var(--hbc)}
 body.inarena .handbar:not(:has(.hcard)){position:absolute;left:0;right:0;bottom:0;width:auto;max-height:var(--hbc);min-height:0!important;overflow-y:hidden;align-items:flex-start;z-index:6}
-body:not(.inarena) .handbar:not(:hover):not(:focus-within):not(.hdo):not(.hcs) .hcard.nop{translate:0 0;filter:grayscale(.9) brightness(.78)}
-body:not(.inarena) .handbar:not(:hover):not(:focus-within):not(.hdo):not(.hcs) .hcard.hsil{filter:grayscale(1) brightness(.72)}
+.handbar:not(:hover):not(:focus-within):not(.hdo):not(.hcs) .hcard.nop{translate:0 0;filter:grayscale(.9) brightness(.78)}
+.handbar:not(:hover):not(:focus-within):not(.hdo):not(.hcs) .hcard.hsil{filter:grayscale(1) brightness(.72)}
 }
 @media (prefers-reduced-motion:reduce){body .handbar{transition:none!important}}
 /* Request FQ: the spellbook window covers the side panel (Game / Chronicle) on wide screens */
