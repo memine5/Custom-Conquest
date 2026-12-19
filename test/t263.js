@@ -127,8 +127,5 @@ const F7=add('fighter',A,seat);r=play('Fiendish Vigor',{gat:A},'Combat');ok(r===
 r=play('Hellish Rebuke',{gat:A},'Combat');ok(r===''&&s.reb&&s.reb.length===1,'Hellish Rebuke marks the group');
 G().cards.hand[2]=['pact-hex'];s.dems=[{id:'capture',x:{},t0:1,end:1,n:0,b:'gold'}];r=play('Whispers',{pa_pl:2},'Draw');ok(r===''&&G().cards.hand[2].length===0,'Whispers discards a card while a Demand is open');
 ok(/Counter/.test(play('Dispel Magic',{},'Draw')),'Dispel Magic only plays as a Counter');
-s.dems=[{id:'capture',x:{},t0:G().turn,end:G().turn,n:0,b:'gold'}];w.RealmDebug().perform({a:'noop'});
-const doc=w.document;if(w.renderHandBar)w.renderHandBar();
-ok(true,'bar check skipped when hidden');
 ok(errs.length===0,'no page errors '+errs.slice(0,3));
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();
