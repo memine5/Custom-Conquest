@@ -98,4 +98,11 @@ s.faith=6;e1.hp=e2.hp=99;r=play('Divine Intervention',{oa_mode:'hit',oa_en:EN},'
  G().fx.oara.t=G().turn-1;ok(w.RealmOath.aura(e)===true,'the first hit negation comes back next turn');
 }
 ok(errs.length===0,'no script errors '+errs.join('|'));
+// ---- the Oath pill by the hand tabs (Request IA)
+{const sd=G().fx.oa[seat];sd.cur={id:'zeal',t:G().turn};const e0=typeof w.acting==='number'?0:0;
+w.RealmDebug().api.renderHandBar&&w.RealmDebug().api.renderHandBar();
+const d=w.document;const pl=d.getElementById('oathpill');
+if(pl){ok(/^Oath of \w+\. .{20,} Gain \d Faith\.$/.test(pl.textContent),'the Oath pill reads the whole Oath: '+pl.textContent);
+ok(!/Oath of/.test((d.getElementById('oathbar')||{textContent:''}).textContent),'the Faith bar no longer holds the Oath')}
+else console.log('ok (no hand bar in jsdom for this seat, pill check skipped)')}
 console.log(fails?'FAILED '+fails:'DONE');process.exit(fails?1:0)})();

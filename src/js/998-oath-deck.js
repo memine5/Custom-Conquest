@@ -957,7 +957,11 @@ function oaAuraBlock(t) {
         s = G && G.fx && G.fx.oa && G.fx.oa[k],
         old = document.getElementById("oathbar");
       if (old) old.remove();
-      if (!H || !s || !s.on) return r;
+      if (!H || !s || !s.on) {
+        var op0 = document.getElementById("oathpill");
+        if (op0) op0.remove();
+        return r;
+      }
       var cs = "";
       for (var i = 1; i <= OAMAX; i++) cs += '<i class="oac' + (i <= s.faith ? " on" : "") + '"></i>';
       var cur = s.cur && s.cur.t === G.turn ? oaDef(s.cur.id) : null,
@@ -968,15 +972,19 @@ function oaAuraBlock(t) {
       b.className = "oathbar";
       b.title = "Your Faith. Keep your Oath this turn to gain its Faith. Break it and you lose 1 Faith.";
       b.innerHTML =
-        "<b>✨ Faith</b><span class=\"oab\">" +
-        cs +
-        '</span><span class="oan">' +
-        s.faith +
-        "/" +
-        OAMAX +
-        "</span>" +
-        (cur ? '<span class="oaw' + (ok ? " ok" : "") + '">Oath of ' + cur[1] + " (" + cur[2] + ")</span>" : "");
+        "<b>✨ Faith</b><span class=\"oab\">" + cs + '</span><span class="oan">' + s.faith + "/" + OAMAX + "</span>";
       H.appendChild(b);
+      var opl = document.getElementById("oathpill");
+      if (opl) opl.remove();
+      if (cur) {
+        var pl = document.createElement("div");
+        pl.id = "oathpill";
+        pl.className = "oathpill" + (ok ? " ok" : "");
+        pl.title = "Keep your Oath this turn to gain " + cur[2] + " Faith. Break it and you lose 1 Faith.";
+        pl.innerHTML =
+          "<b>Oath of " + cur[1] + ".</b> " + cur[3] + " <i>Gain " + cur[2] + " Faith.</i>";
+        H.appendChild(pl);
+      }
     } catch (e) {}
     return r;
   };
