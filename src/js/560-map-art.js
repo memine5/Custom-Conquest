@@ -303,6 +303,7 @@ var MAHSIG = "",
     eclipse: "eclipse",
     arcana: "arcana",
     oath: "oath",
+    pact: "pact",
   },
   MAEX = {
     volc: "#ff7a2a",

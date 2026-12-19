@@ -18,6 +18,7 @@ var CITYTH = {
   chord: { w: "#e6d2a8", wd: "#9a7a48", sh: "dome", rr: "#c9852a", x: "notes", hs: "dome", sail: "#fff0c8" },
   eclipse: { w: "#8a8fa8", wd: "#3a3d52", sh: "dome", rr: "#d9a93a", x: "sunmoon", win: "#f2d27a", hs: "observ", sail: "#c8d2ff" },
   oath: { w: "#f1e8cc", wd: "#a8903f", sh: "dome", rr: "#e0b84a", win: "#fff6cf", x: "halos", hs: "dome", sail: "#fff6cf" },
+  pact: { w: "#5a3a6a", wd: "#2a1630", sh: "spike", win: "#e8a0ff", x: "ring", hs: "crooked", sail: "#e8a0ff" },
   arcana: { w: "#4a4f9a", wd: "#23265a", sh: "spike", win: "#e8ebff", x: "runes", hs: "obelisk", sail: "#aab0ff" },
 };
 function cityHex(c) {
@@ -304,6 +305,12 @@ function cityCastle(mk, g, o) {
     P("M" + f(x - W / 2 - 5) + " " + f(b + 0.4) + "a5 1.3 0 1 0 .01 0z", "rgba(255,246,207,.35)", "#e0b84a", 0.5);
     P("M" + f(x + W / 2 + 4) + " " + f(b - 7) + "a2.2 .8 0 1 0 .01 0z", "none", "#e0b84a", 0.7);
     P("M" + f(x + W / 2 + 4) + " " + f(b - 6.4) + "v6.2", "none", "#a8903f", 0.6);
+  }
+  if (T.x === "ring") {
+    P("M" + f(x - W / 2 - 7) + " " + f(b + 0.4) + "a6 1.6 0 1 0 .01 0z", "rgba(232,160,255,.2)", "#e8a0ff", 0.5);
+    [-4, -1.4, 1.4, 4].forEach(function (o) {
+      P("M" + f(x - W / 2 - 7 + o) + " " + f(b - 0.2) + "a1 .9 0 0 1 2 0z", "#b86fd8", "#3a1f4a", 0.3);
+    });
   }
   if (T.x === "runes") {
     P("M" + f(x - W / 2 - 8) + " " + f(b + 0.4) + "a8 1.8 0 1 0 .01 0z", "rgba(142,149,245,.2)", "#8e95f5", 0.5);
@@ -1962,7 +1969,7 @@ function maPts(c, ty, s, r) {
             ? 14
             : ty === "fate" || ty === "mist" || ty === "haze" || ty === "frost" || ty === "lake"
               ? 11
-              : ty === "blood" || ty === "gold" || ty === "star" || ty === "rock" || ty === "beast" || ty === "chord" || ty === "eclipse" || ty === "arcana" || ty === "oath"
+              : ty === "blood" || ty === "gold" || ty === "star" || ty === "rock" || ty === "beast" || ty === "chord" || ty === "eclipse" || ty === "arcana" || ty === "oath" || ty === "pact"
                 ? 11
                 : ty === "wind"
                   ? 10.5
