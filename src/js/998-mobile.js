@@ -155,6 +155,7 @@ function mobApply() {
   var lan = window.innerWidth > window.innerHeight;
   b.classList.toggle("moblan", on && lan);
   b.classList.toggle("mobport", on && !lan);
+  b.classList.toggle("mobfast", on && SETST.mobfast !== false);
   [0, 1, 2, 3].forEach(function (i) {
     b.classList.toggle("mobsz" + i, on && mobSizeIdx() === i);
   });

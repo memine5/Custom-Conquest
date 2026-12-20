@@ -11,7 +11,7 @@ var SNDKINDS = [
   ["move", "Move and unit sounds"],
   ["ui", "Menu and interface sounds"],
 ];
-var SETST = { on: true, vol: 0.6, kinds: {}, gest: false, deckAt: -9999, mob: "auto", mobsz: "normal", anim: "normal", skipfx: false, confirm: false, cb: false };
+var SETST = { on: true, vol: 0.6, kinds: {}, gest: false, deckAt: -9999, mob: "auto", mobsz: "normal", anim: "normal", skipfx: false, confirm: false, cb: false, mobfast: true };
 var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
 (function () {
   try {
@@ -26,6 +26,7 @@ var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
       SETST.skipfx = !!s.skipfx;
       SETST.confirm = !!s.confirm;
       SETST.cb = !!s.cb;
+      if (typeof s.mobfast === "boolean") SETST.mobfast = s.mobfast;
     }
   } catch (e) {}
   /* set the state directly: the audio context is only made on the first click or key press */
@@ -34,7 +35,7 @@ var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
 })();
 function setSave() {
   try {
-    localStorage.setItem("realm-settings", JSON.stringify({ on: SETST.on, vol: SETST.vol, kinds: SETST.kinds, mob: SETST.mob, mobsz: SETST.mobsz, anim: SETST.anim, skipfx: SETST.skipfx, confirm: SETST.confirm, cb: SETST.cb }));
+    localStorage.setItem("realm-settings", JSON.stringify({ on: SETST.on, vol: SETST.vol, kinds: SETST.kinds, mob: SETST.mob, mobsz: SETST.mobsz, anim: SETST.anim, skipfx: SETST.skipfx, confirm: SETST.confirm, cb: SETST.cb, mobfast: SETST.mobfast }));
   } catch (e) {}
 }
 /* true when a sound of this kind may play now */
@@ -162,6 +163,7 @@ function setDraw(B) {
     '<div><button type="button" id="set-test">▶ Test sound</button></div>' +
     '<p class="hint2">Your browser only starts sound after your first click. Sound settings are saved on this device only.</p>' +
     '<h3>🎮 Gameplay</h3><label class="setrow">Mobile mode <select id="set-mob" aria-label="Mobile mode"><option value="auto">Auto</option><option value="on">On</option><option value="off">Off</option></select></label><label class="setrow">Text size in Mobile mode <select id="set-mobsz" aria-label="Text size in Mobile mode"><option value="small">Small</option><option value="normal">Normal</option><option value="large">Large</option><option value="xlarge">Extra large</option></select></label>' +
+    '<label class="setrow"><input type="checkbox" id="set-mobfast"> Faster map in Mobile mode (rougher map edges)</label>' +
     '<p class="hint2">Mobile mode gives phones a bigger map, a side drawer, a big Next phase button and touch zoom. Auto turns it on for small touch screens.</p>' +
     '<label class="setrow">Animation speed <select id="set-anim" aria-label="Animation speed"><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>' +
     '<label class="setrow"><input type="checkbox" id="set-skipfx"> Skip card pictures on the map (the sound and the log stay)</label>' +
@@ -192,7 +194,7 @@ function setDraw(B) {
       });
     });
   });
-  [["set-mob", "mob"], ["set-mobsz", "mobsz"], ["set-anim", "anim"], ["set-skipfx", "skipfx"], ["set-confirm", "confirm"], ["set-cb", "cb"]].forEach(function (p) {
+  [["set-mob", "mob"], ["set-mobsz", "mobsz"], ["set-anim", "anim"], ["set-skipfx", "skipfx"], ["set-confirm", "confirm"], ["set-cb", "cb"], ["set-mobfast", "mobfast"]].forEach(function (p) {
     var el = document.getElementById(p[0]);
     if (p[1] === "anim" || p[1] === "mob" || p[1] === "mobsz") el.value = SETST[p[1]];
     else el.checked = !!SETST[p[1]];
@@ -200,7 +202,7 @@ function setDraw(B) {
       SETST[p[1]] = p[1] === "anim" || p[1] === "mob" || p[1] === "mobsz" ? el.value : el.checked;
       setSave();
       if (p[1] === "cb" && G) render();
-      if ((p[1] === "mob" || p[1] === "mobsz") && typeof mobApply === "function") mobApply();
+      if ((p[1] === "mob" || p[1] === "mobsz" || p[1] === "mobfast") && typeof mobApply === "function") mobApply();
     });
   });
   document.getElementById("set-on").checked = SETST.on;

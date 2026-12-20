@@ -33,6 +33,7 @@ var CHANGELOG = [
       ["fixes", ["Guardians that Beast cards copy from a dungeon keep the original dice and keyword, even after Blunted Blades or Corrode."]],
       ["rules", ["World bosses for Oath and Pact. The Sworn Paladin is Tough and swears each turn to fight one kingdom in its lair (Vow), gaining Powerful attack against it. As the Worldbound boss, Dawn\u2019s judgement casts the Strike of Divine Intervention (20 hits) after 5 combat rounds in one battle. Its Trophy, Oathkeeper\u2019s Scales, hits enemy units that retreat from a battle against yours. The Archfey Patron can Blink and Hexes one enemy group each combat round (Fey glamour). As the Worldbound boss, Patron\u2019s demand makes a Demand of each kingdom in its lair: meeting it gives nothing, failing it brings a Bane. Its Trophy, Fae Contract, gives you a random Boon every third turn."]],
       ["misc", ["A Pact homeland has its own scenery: toadstool fairy rings, thorn brambles with a lilac bloom and signed scrolls on stumps on the map, and a plum castle and houses with a small fairy ring beside the castle."]],
+      ["fixes", ["Mobile mode runs smoother: the map is not drawn while the battle arena covers it, and there is a Settings option, Faster map in Mobile mode (on by default), that gives the map rougher edges for speed."]],
     ],
   },
   {
