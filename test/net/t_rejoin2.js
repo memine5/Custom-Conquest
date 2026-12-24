@@ -37,11 +37,13 @@ pick=await lst(P2);ok(pick&&pick.length>=1&&!pick.some(o=>o.seat===2),'4. kingdo
 await P2.click('#seatpick .spopt[data-seat="3"]');await P2.waitForTimeout(1000);
 n=await nets(P2);ok(n.seat===3,'4. second newcomer took kingdom 3');
 const P3=await joiner('Sage',true);await P3.waitForTimeout(1800);
-pick=await lst(P3);ok(pick&&pick.length===1&&pick[0].seat===4,'4. only kingdom 4 is left: '+JSON.stringify(pick&&pick.map(o=>o.seat)));
+pick=await lst(P3);ok(pick&&pick.length===2&&pick[0].seat===4&&!(pick[1].seat>0),'4. only kingdom 4 is left, or watching: '+JSON.stringify(pick&&pick.map(o=>o.seat)));
 await P3.click('#seatpick .spopt');await P3.waitForTimeout(1000);
 const P4=await joiner('Taylor',true);await P4.waitForTimeout(1800);
 const msg=await P4.evaluate(()=>(document.getElementById('m-msg')||{}).textContent+' | '+window.RealmDebug().NET.status);
-ok(/four players|full/i.test(msg),'4. with every kingdom taken the game says it is full: '+msg.slice(0,70));
+ok(/You are watching this game/.test(msg),'4. with every kingdom taken a newcomer watches: '+msg.slice(0,70));
+n=await nets(P4);ok(![1,2,3,4].includes(n.seat),'4. and gets no kingdom ('+n.seat+')');
+ok(await P4.evaluate(()=>{const G=window.RealmDebug().G;return G.units.length>0&&[1,2,3,4].every(k=>!(G.cards.hand[k]||[]).filter(Boolean).length)}),'4. sees the board but nobody\'s cards');
 ok(await P4.evaluate(()=>!document.getElementById('seatpick')),'4. and shows no list');
 h=await hostSeat2();ok(h.live&&h.name==='Quinn','4. nobody lost their kingdom ('+h.name+')');
 const errs=S.errs.filter(e=>!/Failed to load resource/.test(e));ok(!errs.length,'no page errors '+JSON.stringify(errs.slice(0,3)));

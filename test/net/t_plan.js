@@ -15,7 +15,11 @@ await H.waitForTimeout(500);
 ok(await H.evaluate(()=>document.querySelectorAll('#map .plancopy').length)>=1,'host sees the transparent copy');
 ok(await Gp.evaluate(()=>document.querySelectorAll('#map .plancopy').length)===0,'the guest sees none of the host\'s plans');
 ok(await Gp.evaluate(()=>(window.RealmDebug().G.plans||[]).length)===0,'and never even receives them');
+// plans run by themselves when Go starts; switched off, the plan stays on the map and nothing moves
+await H.evaluate(()=>document.getElementById('planrun').click());await H.waitForTimeout(300);
+ok(/off/.test(await H.evaluate(()=>document.getElementById('planrun').textContent)),'Run plans at Go can be switched off');
 await nextPh(S,1);
 ok(await H.evaluate(()=>window.RealmDebug().G.ms==='move'),'both lock in -> the Go step');
-ok(await H.evaluate(()=>document.querySelectorAll('#map .plancopy').length)>=1,'the plan stays visible in Go');
+ok(await H.evaluate(()=>document.querySelectorAll('#map .plancopy').length)>=1,'with plans switched off the plan stays visible in Go');
+ok(await H.evaluate(a=>window.RealmDebug().G.units.some(u=>u.owner===1&&u.def==='fighter'&&u.at===a),plan.at),'and the units have not moved');
 await S.b.close();process.exit(fails?1:0)})()
