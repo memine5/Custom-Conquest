@@ -17,6 +17,7 @@ var CHANGELOG = [
     cur: true,
     title: "Everything since the last merge",
     areas: [
+      ["battle", ["Bosses are now level 2, so attacks reach them sooner."]],
       ["misc", ["The lock-in button shows the current step and the next one, for example \u201cPlan done: Ready for Go (1/2)\u201d and \u201cGo done: Ready for Combat (1/2)\u201d, and the same for Combat\u2019s Plan and Strike."]],
       ["cards", ["Hoard keeper gives at most 20g per turn."]],
       ["rules", ["The Worldbound boss is on by default in new lobbies (it still needs World bosses)."]],

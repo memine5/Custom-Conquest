@@ -29,7 +29,7 @@ BOSSPOOL.forEach(function (b, i) {
     id: b.id,
     name: b.name,
     role: "World boss",
-    lvl: 3,
+    lvl: 2,
     hp: b.hp,
     cost: 0,
     move: b.mv,
