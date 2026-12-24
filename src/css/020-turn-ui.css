@@ -1038,3 +1038,10 @@ body.mobfast #map{shape-rendering:optimizeSpeed}
 #ddbar .ddacts button{min-height:32px;padding:4px 18px}
 body.mob.mobdock #ddbar{left:var(--dkl)!important;top:var(--dkt2,var(--dkt))!important;right:auto!important;bottom:auto!important;width:var(--dkw)!important;height:var(--dkh2,var(--dkh))!important;min-height:0!important;max-height:var(--dkh2,var(--dkh))!important;overflow-y:auto!important;border-radius:0!important}
 @media (prefers-reduced-motion:reduce){#ddbar.pbover{animation:none}}
+/* Mobile mode: endless map and menu animations heat a phone, so they settle and hold still */
+body.mob.fxpick .cell.fxok .f{animation-iteration-count:3}
+body.mob .cell.amokok .f{animation-iteration-count:3}
+body.mob .mvpath .mvdash{animation-iteration-count:5}
+body.mob #menu .embers,body.mob #intro .embers{display:none}
+body.mob #menu:not([hidden]) .mp h1{animation:polUp .55s cubic-bezier(.2,.8,.3,1) both;background-position:50% 0}
+body.mob #intro h1{animation:polUp .6s cubic-bezier(.2,.8,.3,1) both;background-position:50% 0}
