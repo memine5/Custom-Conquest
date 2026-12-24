@@ -44,6 +44,7 @@ var CHANGELOG = [
           "New unit: the Priest, a 5g level 3 Hero with Mend (can save an allied unit from death) and Cleanse (allied units in its space can’t have their move or attack rolls lowered).",
           "Guardians can now be Scary: enemy units in their battle get -1 to attack rolls.",
           "New elite: the Lich, the Priest’s elite. Mend can try to save 5 units each combat round on a d10, Cleanse stops negative statuses, it is Horrifying, and your units that die return as Foot Soldiers at its space.",
+          "The Veiled Stalker’s icon is now a shadow figure, so it no longer looks like the Rogue.",
           "New Priest Treasure card: War hymns (lose Cleanse, gain Scary), Field medics (Mend can try to save 1 more unit each combat round) or Warding prayer (lose Mend; once per turn, stop the next damage from outside a battle on a Priest’s group).",],
       ],
       [
