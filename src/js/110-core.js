@@ -2404,11 +2404,12 @@ function reachCore(idm) {
       if (!fly && !seaN && cells[c].sea && !(rb && c !== from) && !walkSea(c, acting)) continue;
     }
     sMvNb(c, acting).forEach(function (w) {
-      var nd = d + 1 + (gasAt(w, acting) ? 1 : 0) + blzCost(c, w),
+      var nd = d + 1 + (gasAt(w, acting) ? 1 : 0) + blzCost(c, w) + (seaN > 0 && !fly && pontoonAt(w) ? 1 : 0),
         worm = cells[c].nb.indexOf(w) < 0; /* a wormhole link: preferred over normal movement when it is as short */
       if (!fly && !worm && mevWall(c, w)) return; /* The Sundering */
       if (dist[w] !== undefined && (dist[w] < nd || (dist[w] === nd && !worm))) return;
-      if (rb && !seaN && !fly && c !== from && cells[c].sea && cells[w].sea) return;
+      if (nd > mv && seaN > 0 && !fly && pontoonAt(w)) return; /* a ship needs both moves for a pontoon */
+      if (rb && !seaN && !fly && c !== from && cells[c].sea && cells[w].sea && !walkSea(w, acting)) return;
       if (!fly) {
         if (seaN > 0) {
           if (!cells[w].sea && !bfxBog(w)) return;
@@ -2450,7 +2451,7 @@ function reachCore(idm) {
   }
   if (rb && !seaN && !fly)
     Object.keys(dist).forEach(function (z) {
-      if (cells[z].sea && !boardable(z, sl.length)) delete dist[z];
+      if (cells[z].sea && !boardable(z, sl.length) && !walkSea(z, acting)) delete dist[z];
     });
   if (
     !sl.every(function (u) {
@@ -2559,7 +2560,12 @@ function routeViaTry(idm, seat, via, n) {
       cur = tgt;
     }
     var cost = 0;
-    for (var j = 1; j < route.length; j++) cost += 1 + (gasAt(route[j], seat) ? 1 : 0) + blzCost(route[j - 1], route[j]);
+    for (var j = 1; j < route.length; j++)
+      cost +=
+        1 +
+        (gasAt(route[j], seat) ? 1 : 0) +
+        blzCost(route[j - 1], route[j]) +
+        (seaN > 0 && !fly && pontoonAt(route[j]) ? 1 : 0);
     if (cost > mv || route.length > 40) return null;
     return { mid: route.slice(1, -1), cost: cost };
   } finally {

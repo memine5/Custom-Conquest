@@ -54,7 +54,7 @@ var TN={1:"Small",2:"Medium",3:"Big"};
 function nbCells(t){return [[1],[1,2,3],[1,2,3,4]][t-1]}
 var FULL={
  "stone-master-builder":{dur:4200,note:"Lasting: you can build for 10g in the Recruit phase.",run:function(S){S.at(2000,function(){emo(S,[0],"🧱",16)})}},
- "stone-stone-roads":{dur:5200,note:"The road stays between the linked spaces.",run:function(S){}},
+ "stone-stonemasons":{dur:3600,note:"The construction stands on its new space.",run:function(S){}},
  "stone-trench-line":{dur:4200,note:"Then your castles stay ringed by a trench this turn.",run:function(S){S.at(1500,function(){[0,1,2].forEach(function(q){var g=el("g",{},S.m);el("ellipse",{cx:cells[q].p[0],cy:cells[q].p[1]+6,rx:20,ry:9,fill:"none",stroke:"#3a2a18","stroke-width":2.4,"stroke-dasharray":"5 2"},g)})})}},
  "stone-garrison":{dur:4000,note:"Then every fortification keeps its banner this turn.",run:function(S){}},
  "stone-annexation":{dur:4000,note:"Then the spaces are yours.",run:function(S){}},
@@ -72,7 +72,8 @@ var FULL={
  "stone-build-fort":{dur:4400,note:"The Fortification stands on the space.",run:function(S){S.at(2000,function(){emo(S,[0],"🏰",0,6)})}},
  "stone-build-wall":{dur:4400,note:"The Rampart stands along the border.",run:function(S){}},
  "stone-build-shield":{dur:4400,note:"The Bulwark Dome covers the space.",run:function(S){}},
- "stone-build-pontoon":{dur:4400,note:"The Causeway links the shores.",run:function(S){}},
+ "stone-build-road":{dur:5200,note:"The road stays between the linked spaces.",run:function(S){}},
+"stone-build-pontoon":{dur:4400,note:"The Causeway links the shores.",run:function(S){}},
  "stone-demolish":{dur:4200,note:"The construction is gone.",run:function(S){}},
  "nature-forage":{dur:3600,note:"You draw 1 Trap card and 1 random Event card (the cards flying to your hand come from the card flight in the game).",run:function(S){}},
  "nature-scavenge":{dur:3600,note:"You pick 1 of 3 Trap cards; the cards fly to your hand.",run:function(S){}},
@@ -234,7 +235,7 @@ function play(cell){
   var an=function(e,kf,o){o.fill="both";o.delay=(o.delay||0);if(e.animate)e.animate(kf,o)};
   var S={m:m,t:t,an:an,at:function(ms,fn){cell._tm.push(setTimeout(fn,ms))}};
   cellSilence(cell);
-  var fx={at:[0,1,2],cid:c.id,k:1,q:{nb_kind:"nebula"},x:{gd:[1,2,3],stars:[0,1,2],cover:[0,1,2],from:1,kind:"red",kinds:["red","white","hole"]}};
+  var fx={at:[0,1,2],cid:c.id,k:1,q:{nb_kind:"nebula"},x:{gd:[1,2,3],stars:[0,1,2],cover:[0,1,2],from:1,to:2,paths:[[0,1,2]],kind:"red",kinds:["red","white","hole"]}};
   if(cell._night)fx.x={n:1};
   if(cell._mode)fx.x={m:cell._mode};
   FXT={t:t};

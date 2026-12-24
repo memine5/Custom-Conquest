@@ -26,7 +26,7 @@ var CARDSHORT = {
   "illusion-sleight-of-hand": "Your next 5 bought units are hidden, each with an illusory copy in its place.",
   "blood-transmutation":
     "Sacrifice Foot Soldiers. Create any units there with a total cost equal to the number sacrificed.",
-  "stone-stone-roads": "Link one castle or construction to your capital by road: +1 move for you, sea bridges for all.",
+  "stone-stonemasons": "Move a Wall, Shield or Pontoon of yours and restore it.",
   "greed-bribe": "Pay enemy units’ cost. They leave their battles for adjacent spaces and can’t rejoin this turn.",
   "forge-tempering":
     "Discard 1 Treasure card for a unit type. That type in one group keeps it for good.",

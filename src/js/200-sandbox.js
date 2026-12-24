@@ -567,6 +567,8 @@ var GTERMS = [
     "Wind tunnels",
     "Paths that link all capitals once Milestone effects reach turn 15. Every kingdom's units get +1 move while moving along them. They only run over land spaces, never over sea.",
   ],
+  ["Pontoon", "A walkable sea space. A built Pontoon lasts 5 turns, and land units still on it when it ends drown. Pontoons under a Stone Road never sink. Entering a pontoon costs a ship 1 extra move."],
+  ["Stone Road", "A construction for Master Builder that costs 20g. It links one of your castles or constructions to your capital, and your units moving along it get +1 move."],
   [
     "Slipstreams",
     "Paths through open sea that link all capitals once Milestone effects reach turn 15, drawn as blue currents. Ships and Flying units that start on a slipstream get +1 move while moving along it. Land units cannot use it.",

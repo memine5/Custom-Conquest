@@ -3509,9 +3509,6 @@ var NEWTXT = {
   ],
   "stars-celestial-alignment": ["Permanently increase your event hand size by 1. This card is destroyed when used"],
   "stone-master-builder": ["Lasting. You can build constructions for 10g each in your Recruit phase"],
-  "stone-stone-roads": [
-    "Connect each castle and Fortification to your capital with roads. Your units moving along them get +1 move. Roads stay for the rest of the game, and over sea spaces they are bridges that every unit can cross",
-  ],
   "stone-trench-line": [
     "Enemy units must stop when they enter any space next to your castles or Fortifications until the end of the turn",
   ],

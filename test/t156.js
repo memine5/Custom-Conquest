@@ -11,7 +11,7 @@ const land=C.map((c,i)=>i).filter(i=>!C[i].sea&&!C[i].dungeon).slice(0,6);
 const cap=C.findIndex(c=>c.cap===1);
 D.G.units.forEach(u=>{});
 const ids=Object.keys(SP.STP);
-ok(ids.length===21,'21 Stone effects: '+ids.length);
+ok(ids.length===22,'22 Stone effects: '+ids.length);
 const mk=id=>({cid:id,k:1,at:land,q:{st_own:land[0],st_cas:land[0],st_grp:land[0],sl_wt:land[1],sl_dom:land[0],sl_sea:C.findIndex(c=>c.sea),vic:'fate-omen'},x:{at:land,src:land.slice(1,3),paths:[land.slice(0,3)]}});
 const T=w.RealmFxTier;
 for(const id of ids){
@@ -22,7 +22,7 @@ for(const id of ids){
 }
 ok(P.plays('stone-demolish').join()==='2','Demolish is Medium');
 ok(P.plays('stone-build-wall').join()==='2','builds are Medium');
-ok(P.plays('stone-stone-roads').join()==='3','Stone Roads is Big');
+ok(P.plays('stone-stonemasons').join()==='1','Stonemasons is Small');
 // sounds
 let nodes=0;const par=()=>({value:0,setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){},cancelScheduledValues(){}});
 const node=()=>({connect(){},start(){nodes++},stop(){},frequency:par(),gain:par(),Q:par(),threshold:par(),knee:par(),ratio:par(),attack:par(),release:par()});

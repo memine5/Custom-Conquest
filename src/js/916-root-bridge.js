@@ -8,9 +8,20 @@ function wsEntries() {
 }
 function walkSea(n, seat) {
   if (!G || !cells[n] || !cells[n].sea) return false;
+  if (stBridgeCells()[n]) return true; /* Stone Road pontoons never sink */
   return wsEntries().some(function (e) {
     return G.turn <= e.u && e.cells.indexOf(n) >= 0 && (e.kind !== "root" || e.o === seat);
   });
+}
+/* a space with a pontoon (built, or under a Stone Road): ships pay 1 extra move to enter it */
+function pontoonAt(n) {
+  if (!G || !cells[n] || !cells[n].sea) return false;
+  return (
+    !!stBridgeCells()[n] ||
+    wsEntries().some(function (e) {
+      return e.kind === "ice" && G.turn <= e.u && e.cells.indexOf(n) >= 0;
+    })
+  );
 }
 SPACEK.push("sp_rb1", "sp_rb2");
 /* the shortest chain of 1 or 2 sea spaces joining two land spaces (empty when they aren't separated like that) */

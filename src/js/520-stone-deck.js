@@ -21,12 +21,6 @@ BC.stone = [
   ],
   [
     1,
-    "Move",
-    "Stone Roads",
-    "Pick one of your castles or constructions. Build a road linking it to your capital. Your units moving along a road get +1 move. Roads last for the rest of the game, and over sea spaces they are bridges that every unit can cross.",
-  ],
-  [
-    1,
     "Draw",
     "Trench Line",
     "Until the end of the turn, enemy units must stop as soon as they enter one of your castle or construction spaces or a space next to one",
@@ -83,6 +77,7 @@ BC.stone = [
   ],
   [2, "Draw", "Quarry", "Draw 1 Event card. Your next construction is free."],
   [1, "Draw", "Razorwire", "Your castles and Fortifications gain Storm surge this turn."],
+  [1, "Recruit", "Stonemasons", "Move one of your Walls, Shields or Pontoons to a new space. It is restored to full."],
   [1, "Move", "Entrench", "Pick one of your groups: it gains Fortress until it next moves"],
 ];
 BUILTIN_LIB = builtinLib();
@@ -122,10 +117,28 @@ BUILTIN_LIB = builtinLib();
     } catch (e) {}
   };
 })();
+(function () {
+  var ll = loadLib;
+  loadLib = function () {
+    ll();
+    try {
+      if (LIB && LIB.cards && !LIB.cleared && !LIB.fixMason) {
+        LIB.cards = LIB.cards.filter(function (c) {
+          return c.id !== "stone-stone-roads";
+        });
+        BUILTIN_LIB.cards.forEach(function (c) {
+          if (c.id === "stone-stonemasons" && !LIB.cards.some(function (x) { return x.id === c.id; }))
+            LIB.cards.push(Object.assign({}, c));
+        });
+        LIB.fixMason = 1;
+      }
+    } catch (e) {}
+  };
+})();
 Object.assign(FLAV, {
   "stone-master-builder": "Ten gold, two days, and a wall that will outlive us all.",
   "stone-demolish": "What we raised, we can bring down.",
-  "stone-stone-roads": "All roads lead home.",
+  "stone-stonemasons": "Nothing we build is stuck where we built it.",
   "stone-trench-line": "Dig deep. Let them come to us.",
   "stone-garrison": "Every wall a barracks, every barracks a wall.",
   "stone-annexation": "If nobody is standing on it, it’s ours.",
@@ -353,42 +366,8 @@ function stRoadNb(c, k) {
         }
         Object.keys(r.dist).forEach(function (z) {
           z = +z;
-          if (cells[z].sea && !fly && !boardable(z, sl.length)) delete r.dist[z];
+          if (cells[z].sea && !fly && !boardable(z, sl.length) && !walkSea(z, k)) delete r.dist[z];
         });
-      }
-      /* road bridges: every unit may walk across the sea spaces any kingdom's roads run over (no +1 move for that) */
-      if (!seaN && !fly) {
-        var BR = stBridgeCells();
-        if (Object.keys(BR).length) {
-          var heroes = sl.every(function (u) {
-              return kw(u, "hero");
-            }),
-            dd = {},
-            qq = [from];
-          dd[from] = 0;
-          for (var bi = 0; bi < qq.length; bi++) {
-            var bc = qq[bi];
-            if (dd[bc] >= mv) continue;
-            if (bc !== from) {
-              if (!cb && enemyAt(bc, 1)) continue;
-              if (trenchStop(bc, k)) continue;
-            }
-            sMvNb(bc, k).forEach(function (w) {
-              if (dd[w] !== undefined) return;
-              var zc = cells[w];
-              if (zc.dungeon && !heroes) return;
-              if (zc.sea && !BR[w]) return;
-              dd[w] = dd[bc] + 1;
-              qq.push(w);
-              if (zc.sea) {
-                if (r.dist[w] === undefined && r.par[w] === undefined) r.par[w] = bc;
-              } else if (r.dist[w] === undefined || r.dist[w] > dd[w]) {
-                r.dist[w] = dd[w];
-                r.par[w] = bc;
-              }
-            });
-          }
-        }
       }
       if (stOn("dig", k))
         Object.keys(r.dist).forEach(function (z) {
@@ -536,7 +515,7 @@ FX["stone-master-builder"] = function (k, p) {
   f.build = f.build || {};
   if (f.build[k]) return "You can already build constructions.";
   f.build[k] = 1;
-  log(F[k].name + " becomes a Master Builder: constructions can be built for 10g in the Recruit phase.");
+  log(F[k].name + " becomes a Master Builder: constructions can be built in the Recruit phase.");
   return "";
 };
 FXSPEC["stone-master-builder"] = [];
@@ -544,14 +523,10 @@ FX["stone-demolish"] = function (k, p) {
   return FX["sleet-shatter"](k, p);
 };
 FXSPEC["stone-demolish"] = ["sl_brk"];
-FX["stone-stone-roads"] = function (k, p) {
+/* Stone Road (a construction, built from the Build row): a road from one of your strongholds to your capital */
+function stRoadPath(k, n) {
   var cap = homeIdx(k);
-  if (cap < 0) return "You have no capital to build roads to.";
-  var pn = +p.st_con,
-    src = stCasCells(k).filter(function (n) {
-      return n === pn && n !== cap;
-    });
-  if (!src.length) return "Pick one of your castles or constructions.";
+  if (cap < 0 || n === cap) return null;
   var par = {},
     q = [cap];
   par[cap] = -1;
@@ -563,47 +538,52 @@ FX["stone-stone-roads"] = function (k, p) {
       q.push(w);
     });
   }
+  if (par[n] === undefined) return null;
+  var path = [n];
+  while (par[path[path.length - 1]] !== -1) path.push(par[path[path.length - 1]]);
+  return path;
+}
+function stRoadHas(E, a, b) {
+  return E.some(function (e) {
+    return (e[0] === a && e[1] === b) || (e[0] === b && e[1] === a);
+  });
+}
+/* the strongholds that do not have their road yet */
+function stRoadSpots(k) {
+  var E = (G.fx && G.fx.roads && G.fx.roads[k]) || [];
+  return stCasCells(k).filter(function (n) {
+    var p = stRoadPath(k, n);
+    return (
+      !!p &&
+      p.some(function (z, i) {
+        return i > 0 && !stRoadHas(E, p[i - 1], z);
+      })
+    );
+  });
+}
+function stLayRoad(k, pn) {
+  if (stRoadSpots(k).indexOf(pn) < 0) return "Pick one of your castles or constructions that has no road yet.";
+  var path = stRoadPath(k, pn);
   var f = ensureFx();
   f.roads = f.roads || seatArr(newList);
   var E = f.roads[k],
-    has = function (a, b) {
-      return E.some(function (e) {
-        return (e[0] === a && e[1] === b) || (e[0] === b && e[1] === a);
-      });
-    },
-    nE = 0,
-    br = 0,
-    paths = [];
-  src.forEach(function (s0) {
-    if (par[s0] === undefined) return;
-    var z = s0,
-      path = [z];
-    while (par[z] !== -1) {
-      var y = par[z];
-      if (!has(z, y)) {
-        E.push([z, y]);
-        nE++;
-        if (cells[z].sea || cells[y].sea) br++;
-      }
-      z = y;
-      path.push(z);
-    }
-    paths.push(path);
-  });
-  sX("stone-stone-roads", { paths: paths.slice(0, 8) });
+    br = 0;
+  for (var i = 1; i < path.length; i++) {
+    if (stRoadHas(E, path[i - 1], path[i])) continue;
+    E.push([path[i - 1], path[i]]);
+    if (cells[path[i - 1]].sea || cells[path[i]].sea) br++;
+  }
   log(
     F[k].name +
-      " paves Stone Roads from " +
-      src.length +
-      " stronghold" +
-      (src.length === 1 ? "" : "s") +
+      " paves a Stone Road from " +
+      cells[pn].name +
       " to their capital" +
-      (br ? " (with bridges over the sea)" : "") +
+      (br ? " (with pontoons over the sea)" : "") +
       ".",
   );
+  G.cfxRoad = path;
   return "";
-};
-FXSPEC["stone-stone-roads"] = ["st_con"];
+}
 FX["stone-trench-line"] = function (k, p) {
   if (!stCas(k).length) return "You have no castles or constructions.";
   stSet("trench", k);
@@ -1757,7 +1737,7 @@ function stoneSpecial(fx) {
       stBlocks(L, p[0], p[1] + 4, 150, 1.2, kc);
     }
   }
-  if (cid === "stone-stone-roads")
+  if (cid === "stone-build-road")
     (x.paths || []).forEach(function (pt, i) {
       if (
         pt.every(function (n) {
@@ -2604,35 +2584,16 @@ function stoneMapBurst(g, x, y, anim) {
     },
     cap2: "One of your Walls or Shields crumbles and hits the enemy groups around it.",
   };
-  PREVS["stone-stone-roads"] = {
-    cells: { A: B, B: "#2a5a7a", C: B },
+  PREVS["stone-stonemasons"] = {
+    cells: ALL,
     cap: "A",
-    toks: { C: [["🧱", ""]] },
+    toks: {},
     run: function (S) {
-      var g = pvG(S),
-        rg = mfx(g, "g", { opacity: 0.65 });
-      stRoadPts(rg, [{ pts: [C, Bc, A], sea: [false, true, false] }], "#7fd1ff").forEach(function (ln) {
-        var len = 0;
-        try {
-          len = ln.getTotalLength();
-        } catch (e) {}
-        var da = ln.getAttribute("stroke-dasharray");
-        ln.setAttribute("stroke-dasharray", len + " " + len);
-        ln.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], {
-          duration: 1500,
-          delay: 200,
-          fill: "both",
-        });
-        setTimeout(function () {
-          if (da) ln.setAttribute("stroke-dasharray", da);
-          else ln.removeAttribute("stroke-dasharray");
-        }, 1750);
-      });
-      var t = tk(S, [C[0] - 12, C[1] + 8], "🐴", "2×", B);
-      pvMove(S, t, [C[0] - 12, C[1] + 8], [A[0] + 10, A[1] + 8], 1100, 1500);
-      return 3600;
+      var g = pvG(S);
+      sbMasons(g, [C[0], C[1] + 6], [Bc[0], Bc[1] + 12], 200, B);
+      return 3200;
     },
-    cap2: "Roads and bridges link your strongholds to your capital, and your units travel them faster.",
+    cap2: "A Wall, Shield or Pontoon of yours is carried to a new space and restored.",
   };
   PREVS["stone-trench-line"] = {
     cells: { A: B, B: B, C: R },

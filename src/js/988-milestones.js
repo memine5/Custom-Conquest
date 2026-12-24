@@ -203,7 +203,7 @@ function mlSlipEdges() {
         if (rd[c] >= mv + 1) continue;
         if (c !== from && (fly ? enemyFlyAt(c, 1) : enemyAt(c, 1))) continue;
         (nb[c] || []).forEach(function (w) {
-          if (rd[w] !== undefined) return;
+          if (rd[w] !== undefined || (!fly && pontoonAt(w))) return; /* pontoons cost ships extra: left to the normal move */
           rd[w] = rd[c] + 1;
           q.push(w);
           if (r.dist[w] === undefined || r.dist[w] > rd[w]) {

@@ -176,6 +176,45 @@ function sbDemolish(L, x, y, dl, sc) {
   sAn(bm, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 1, transform: "scale(1.2)", offset: 0.3 }, { opacity: 0, transform: "scale(1.6)" }], { duration: 900, delay: dl + 400 });
   sRm(bm, dl + 1400);
 }
+/* Stonemasons: the old stones lift out in dust, hop across in an arc and are set down again with two taps */
+function sbMasons(L, a, b, dl, col) {
+  dl = dl || 0;
+  stDust(L, a[0], a[1] + 4, 7, dl, 1);
+  stChips(L, a[0], a[1], 5, dl + 100, 0.8);
+  var dx = b[0] - a[0],
+    dy = b[1] - a[1],
+    up = 34 + Math.hypot(dx, dy) * 0.16;
+  for (var i = 0; i < 5; i++) {
+    var off = [-7, 0, 7, -3.5, 3.5][i],
+      lift = i > 2 ? -5 : 0,
+      r = mfx(L, "rect", {
+        x: a[0] + off - 3.5,
+        y: a[1] + lift - 2.5,
+        width: 7,
+        height: 5,
+        rx: 0.7,
+        fill: i === 4 && col ? col : i % 2 ? STG : "#9c9384",
+        stroke: STD,
+        "stroke-width": 0.6,
+        opacity: 0,
+      }),
+      kf = [{ transform: "translate(0px,0px)", opacity: 0 }];
+    for (var s = 0; s <= 8; s++) {
+      var t = s / 8;
+      kf.push({
+        transform: "translate(" + (dx * t).toFixed(1) + "px," + (dy * t - up * 4 * t * (1 - t)).toFixed(1) + "px)",
+        opacity: 1,
+        offset: 0.08 + t * 0.52,
+      });
+    }
+    kf.push({ transform: "translate(" + dx + "px," + dy + "px)", opacity: 1, offset: 0.88 });
+    kf.push({ transform: "translate(" + dx + "px," + dy + "px)", opacity: 0 });
+    sAn(r, kf, { duration: 2200, delay: dl + 150 + i * 120, easing: "linear" });
+    sRm(r, dl + 150 + i * 120 + 2300);
+  }
+  stDust(L, b[0], b[1] + 4, 7, dl + 1500, 1);
+  sbHammer(L, b[0] + 12, b[1] - 10, dl + 1550, 2);
+}
 /* the map effects of the four builds and of Demolish (played through stoneSpecial) */
 (function () {
   var s0 = stoneSpecial;
