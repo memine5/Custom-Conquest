@@ -70,6 +70,7 @@ function drawDeclared() {
       "g",
       {
         class: "declic",
+        "data-at": d.at,
         transform: "translate(" + x + " " + y + ")",
         style: d.live ? "cursor:pointer" : "pointer-events:none",
       },

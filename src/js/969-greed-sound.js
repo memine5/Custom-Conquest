@@ -108,6 +108,12 @@
     slide(B, 300, 700, 0.04, true);
     base(t, B, 400);
   });
+  def("greed-open-the-books", function (t, n, B) {
+    paper(B, 0, 300, 0.05);
+    stamp(B, 320, 0.08);
+    cascade(B, 450, 5, 0.04);
+    base(t, B, 400);
+  });
   def("greed-land-swap", function (t, n, B) {
     paper(B, 0, 300, 0.05);
     stamp(B, 350, 0.08);

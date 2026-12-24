@@ -893,3 +893,104 @@ body.mob.moblan.mobhcol #handbar .patronbar{position:static;max-width:none;justi
 body.mob.inarena #map{visibility:hidden}
 /* Faster map in Mobile mode: no edge smoothing on the map shapes (Settings > Gameplay) */
 body.mobfast #map{shape-rendering:optimizeSpeed}
+
+/* ---- Greed betting ---- */
+.betbox {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 46;
+  max-width: calc(100% - 16px);
+  max-height: 70%;
+  overflow: auto;
+  background: #241c0e;
+  color: #f0e6c8;
+  border: 2px solid #d4ac0d;
+  border-radius: 10px;
+  padding: 8px 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+.bethd,
+.betrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bethd {
+  justify-content: space-between;
+}
+.betrow {
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.betnm {
+  min-width: 9em;
+  font-weight: 700;
+}
+.betbox button {
+  cursor: pointer;
+  border-radius: 6px;
+  border: 1px solid #d4ac0d;
+  background: #3a2d12;
+  color: #ffe9a6;
+  padding: 4px 9px;
+}
+.betbox button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.betnote {
+  margin-top: 6px;
+  font-size: 0.85em;
+  opacity: 0.85;
+}
+.betres {
+  font-weight: 700;
+  padding: 2px 8px;
+}
+.betres.win {
+  color: #ffd877;
+}
+.betres.loss {
+  color: #d99a8b;
+}
+#bsum.betbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 45;
+  text-align: center;
+  background: #241c0e;
+  color: #f0e6c8;
+  border-top: 2px solid #d4ac0d;
+  padding: 6px;
+}
+#bsum.betbar.out {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+#bsum.betwin {
+  box-shadow: 0 -4px 14px rgba(241, 196, 15, 0.35);
+}
+#bsum.bet-m {
+  box-shadow: 0 -6px 26px rgba(241, 196, 15, 0.55);
+}
+#bsum.bet-l {
+  box-shadow: 0 -8px 44px rgba(241, 196, 15, 0.85);
+}
+.betfly {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 80;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: #f1c40f;
+  border: 1px solid #7a5c05;
+  color: #4a3703;
+  font: 700 11px/15px sans-serif;
+  text-align: center;
+  pointer-events: none;
+}

@@ -9,7 +9,7 @@ w.document.getElementById('m-sand').click();const D=w.RealmDebug(),C=D.cells,P=w
 const LIB=w.RealmSpark.LIB;const FXT0=w.RealmFxTier;
 const land=C.map((c,i)=>i).filter(i=>!C[i].sea&&!C[i].dungeon).slice(0,6);
 const gc=LIB.cards.filter(c=>c.deck==='greed').map(c=>c.id),uc=LIB.cards.filter(c=>c.deck==='undead').map(c=>c.id);
-ok(gc.length===16,'Greed cards: '+gc.length);ok(uc.length===16,'Undead cards: '+uc.length);
+ok(gc.length===17,'Greed cards: '+gc.length);ok(uc.length===16,'Undead cards: '+uc.length);
 const svg=w.document.getElementById('map');
 const ex=(f,t)=>{const g=w.document.createElementNS('http://www.w3.org/2000/svg','g');svg.appendChild(g);let err=null;try{f(g,[100,100],t)}catch(e){err=e.message}if(err)errs.push(err);const n=g.querySelectorAll('*').length;g.remove();return n};
 for(const [nm,f] of [['Greed',w.RealmGreedPolish.extras],['Undead',w.RealmUndeadPolish.extras]]){const n=[1,2,3].map(t=>ex(f,t));ok(n[0]===0&&n[1]>0&&n[2]>n[1],nm+' layers: Small none, Medium adds, Big adds more: '+n)}

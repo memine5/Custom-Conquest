@@ -219,7 +219,8 @@
     "js/998-pact-fx.js",
     "js/998-pact-sound.js",
     "js/998-pick-queue.js",
-   "js/999-boot.js"
+    "js/998-greed-bets.js",
+    "js/999-boot.js"
   ]
  },
  {
