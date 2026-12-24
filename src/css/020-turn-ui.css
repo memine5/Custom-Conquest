@@ -597,7 +597,7 @@ body.inarena .handbar:not(:has(.hcard)){position:absolute;left:0;right:0;bottom:
 .handbar:not(:hover):not(:focus-within):not(.hdo):not(.hcs) .hcard.hsil{filter:grayscale(1) brightness(.72)}
 }
 @media (prefers-reduced-motion:reduce){body .handbar{transition:none!important}}
-/* Request FQ: the spellbook window covers the side panel (Game / Chronicle) on wide screens */
+/* Request FQ: the spellbook window covers the side panel (Game / Log) on wide screens */
 @media (min-width:821px){
 .side{position:relative}
 #spellbook.arside{position:absolute;inset:0;z-index:30;display:block;background:var(--panel,#0e1030);border-left:1px solid #3d35c8;animation:none}

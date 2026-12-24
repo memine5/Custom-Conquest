@@ -33,7 +33,7 @@ var CHANGELOG = [
           "Bet 5g to 50g in the Combat Plan step. Payouts run from 1.2x to 5x by the odds and everyone sees the bet.",
         ],
       ],
-      ["misc", ["Chronicle: the game writes the story of the war. Big battles get a name and a banner, and the results box has a timeline, a map replay and one award for each player.", "Settings has a new Reduce motion box, which skips or stills moving effects and camera moves."]],
+      ["misc", ["Chronicle: the game writes the story of the war. Big battles get a name and a banner, and the results box has a timeline, a map replay and one award for each player.", "Settings has a new Reduce motion box, which skips or stills moving effects and camera moves.", "The side panel tab that lists everything that has happened is called Log."]],
       ["misc", ["The lock-in button shows the current step and the next one, for example \u201cPlan done: Ready for Go (1/2)\u201d and \u201cGo done: Ready for Combat (1/2)\u201d, and the same for Combat\u2019s Plan and Strike."]],
       ["cards", ["Hoard keeper gives at most 20g per turn."]],
       ["rules", ["The Worldbound boss is on by default in new lobbies (it still needs World bosses)."]],
