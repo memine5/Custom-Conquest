@@ -457,7 +457,7 @@ function fixChaos() {
 var HOWTO = [
   [
     "The goal",
-    "<p class='hwlead'>Rule a kingdom and win the map before your rivals do.</p><ul><li>Two to eight kingdoms share one map.</li><li>You win by meeting a <b>win condition</b> chosen in the lobby. The default is <b>Capital capture</b>: hold every capital on the map at once.</li><li><b>Domination</b>: hold a set share of all land.</li><li><b>King of the hill</b>: hold the flag space (⚑) for a set number of turns in total.</li><li><b>Turn limit</b>: whoever has the most points when the last turn ends. A land space is worth 1 point and a sea space 0.25.</li></ul>",
+    "<p class='hwlead'>Rule a kingdom and win the map before your rivals do.</p><ul><li>Two to eight kingdoms share one map.</li><li>You win by meeting a <b>win condition</b> chosen in the lobby. The default is <b>Capital capture</b>: hold every capital on the map at once.</li><li><b>Domination</b>: hold a set share of all land.</li><li><b>King of the hill</b>: hold the flag space (⚑) for a set number of turns in total.</li><li><b>Turn limit</b>: whoever has the most points when the last turn ends. A land space is worth 1 point and a sea space 0.25.</li><li>When the war is over, the <b>Chronicle</b> tells its story and gives every player an award.</li></ul>",
     "🏆",
   ],
   [
@@ -619,6 +619,7 @@ var GTERMS = [
   ["Starting treasury", "The gold and artifacts every kingdom starts with, set in the lobby."],
   ["Target priority", "The rule that hits must go to the lowest-level enemies first. Some keywords bend it."],
   ["Treasure", "Treasure cards give lasting bonuses while held. You can hold one copy of each Treasure card that gives something to all units of one type. Sell one for 5g (1g with No deck) at any time."],
+  ["Chronicle", "The game writes down the story of the war: battles where one side loses 15 or more units, capitals that fall, elites destroyed, bosses beaten, betrayals, castles captured and map events. A named battle shows a banner when it ends, to players who can see it. When the game is over, the Chronicle button on the results box shows a timeline, a map replay and one award for each player."],
   ["Turn limit", "Win condition: whoever has the most points when the last turn ends wins. A land space is worth 1 point and a sea space 0.25."],
 ];
 var CODEXSUB = "how";

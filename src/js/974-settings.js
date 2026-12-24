@@ -12,7 +12,7 @@ var SNDKINDS = [
   ["move", "Move and unit sounds"],
   ["ui", "Menu and interface sounds"],
 ];
-var SETST = { on: true, vol: 0.6, kinds: {}, gest: false, deckAt: -9999, mob: "auto", mobsz: "normal", anim: "normal", skipfx: false, confirm: false, cb: false, mobfast: true };
+var SETST = { on: true, vol: 0.6, kinds: {}, gest: false, deckAt: -9999, mob: "auto", mobsz: "normal", anim: "normal", skipfx: false, confirm: false, cb: false, mobfast: true, reduce: false };
 var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
 (function () {
   try {
@@ -27,6 +27,7 @@ var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
       SETST.skipfx = !!s.skipfx;
       SETST.confirm = !!s.confirm;
       SETST.cb = !!s.cb;
+      SETST.reduce = !!s.reduce;
       if (typeof s.mobfast === "boolean") SETST.mobfast = s.mobfast;
     }
   } catch (e) {}
@@ -36,7 +37,7 @@ var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
 })();
 function setSave() {
   try {
-    localStorage.setItem("realm-settings", JSON.stringify({ on: SETST.on, vol: SETST.vol, kinds: SETST.kinds, mob: SETST.mob, mobsz: SETST.mobsz, anim: SETST.anim, skipfx: SETST.skipfx, confirm: SETST.confirm, cb: SETST.cb, mobfast: SETST.mobfast }));
+    localStorage.setItem("realm-settings", JSON.stringify({ on: SETST.on, vol: SETST.vol, kinds: SETST.kinds, mob: SETST.mob, mobsz: SETST.mobsz, anim: SETST.anim, skipfx: SETST.skipfx, confirm: SETST.confirm, cb: SETST.cb, mobfast: SETST.mobfast, reduce: SETST.reduce }));
   } catch (e) {}
 }
 /* true when a sound of this kind may play now */
@@ -167,6 +168,7 @@ function setDraw(B) {
     '<label class="setrow"><input type="checkbox" id="set-mobfast"> Faster map in Mobile mode (rougher map edges)</label>' +
     '<p class="hint2">Mobile mode gives phones a bigger map, a side drawer, a big Next phase button and touch zoom. Auto turns it on for small touch screens.</p>' +
     '<label class="setrow">Animation speed <select id="set-anim" aria-label="Animation speed"><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>' +
+    '<label class="setrow"><input type="checkbox" id="set-reduce"> Reduce motion (moving effects and camera moves are skipped or shown still)</label>' +
     '<label class="setrow"><input type="checkbox" id="set-skipfx"> Skip card pictures on the map (the sound and the log stay)</label>' +
     '<label class="setrow"><input type="checkbox" id="set-confirm"> Ask before ending a phase when you still have something to do</label>' +
     '<label class="setrow"><input type="checkbox" id="set-cb"> Show each player\u2019s number on their stacks</label>' +
@@ -195,13 +197,14 @@ function setDraw(B) {
       });
     });
   });
-  [["set-mob", "mob"], ["set-mobsz", "mobsz"], ["set-anim", "anim"], ["set-skipfx", "skipfx"], ["set-confirm", "confirm"], ["set-cb", "cb"], ["set-mobfast", "mobfast"]].forEach(function (p) {
+  [["set-mob", "mob"], ["set-mobsz", "mobsz"], ["set-anim", "anim"], ["set-skipfx", "skipfx"], ["set-confirm", "confirm"], ["set-cb", "cb"], ["set-mobfast", "mobfast"], ["set-reduce", "reduce"]].forEach(function (p) {
     var el = document.getElementById(p[0]);
     if (p[1] === "anim" || p[1] === "mob" || p[1] === "mobsz") el.value = SETST[p[1]];
     else el.checked = !!SETST[p[1]];
     el.addEventListener("change", function () {
       SETST[p[1]] = p[1] === "anim" || p[1] === "mob" || p[1] === "mobsz" ? el.value : el.checked;
       setSave();
+      if (p[1] === "reduce" && typeof rmApply === "function") rmApply();
       if (p[1] === "cb" && G) render();
       if ((p[1] === "mob" || p[1] === "mobsz" || p[1] === "mobfast") && typeof mobApply === "function") mobApply();
     });

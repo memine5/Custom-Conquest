@@ -23,6 +23,7 @@ function camSet(v) {
     );
 }
 function reduceMo() {
+  if (typeof SETST !== "undefined" && SETST.reduce) return true;
   return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
 function camTo(t, ms) {
