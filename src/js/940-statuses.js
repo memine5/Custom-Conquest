@@ -38,7 +38,7 @@ var STATUS = {
   Primed: { ic: "\ud83d\udca5", kind: "neg", t: "Explodes at the start of the Combat phase." },
   Slowed: { ic: "🐌", kind: "neg", t: "−1 move." },
   Blighted: { ic: "🥀", kind: "neg", t: "Durable units don’t heal." },
-  Silenced: { ic: "🔇", kind: "neg", t: "Its keywords are disabled." },
+  Silenced: { ic: "🔇", kind: "neg", t: "Its keywords are disabled. Elites and bosses can’t be Silenced." },
   Bribed: { ic: "💰", kind: "neg", t: "Can’t rejoin the battle." },
   Stunned: { ic: "\ud83d\udcab", kind: "neg", t: "Can\u2019t move, attack, retreat or reinforce." },
   Blinded: { ic: "\ud83d\ude48", kind: "neg", t: "\u22121 to attack rolls (not d6 rolls)." },

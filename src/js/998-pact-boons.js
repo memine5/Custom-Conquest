@@ -595,7 +595,9 @@ PAPICK.fortune = function (k, it, v) {
   return "";
 };
 function paSilence(k, n, t) {
-  var us = chFoes(k, n);
+  var us = chFoes(k, n).filter(function (u) {
+    return !silImmune(u);
+  });
   us.forEach(function (u) {
     setSt(u, "Silenced", t);
   });
@@ -625,7 +627,9 @@ PAEFF.steel = {
     if (ids.length) paBonus(k, paRand(ids), "Fae Steel");
   },
   bane: function (k) {
-    var us = paPlain(k);
+    var us = paPlain(k).filter(function (u) {
+      return !silImmune(u);
+    });
     if (!us.length) return;
     var u = paRand(us);
     setSt(u, "Silenced", 0);
