@@ -15,8 +15,8 @@ const give=(k,key)=>{const d=R.TDEF.find(x=>x.k===key);G().tr.hand[k]=[{row:d.ro
 const none=k=>{G().tr.hand[k]=[]};
 // deck: 13 cards each, one of each row; options 26
 G().tr=null;const tr=(()=>{R.tGain(1);return G().tr})();
-ok(R.TROWS.length===13&&R.TDEF.length===39,"13 rows, 39 options");
-ok([1,2,3,4].every(q=>tr.pile[q].length===(q===1?12:13)&&new Set(tr.pile[q].map(c=>c.row)).size===tr.pile[q].length),'every player has their own deck, one of each row');
+ok(R.TROWS.length===14&&R.TDEF.length===42,"14 rows, 42 options");
+ok([1,2,3,4].every(q=>tr.pile[q].length===(q===1?13:14)&&new Set(tr.pile[q].map(c=>c.row)).size===tr.pile[q].length),'every player has their own deck, one of each row');
 // pick flow
 none(1);const e=R.tGain(1,'foot');ok(e&&!e.k&&R.tGain(2,'foot'),'two players can hold the same row');
 G().cards.chc=null;D().perform({a:'next',as:1});

@@ -2323,15 +2323,21 @@ function okT(b, src, only, l1, v) {
   if (!en.length) return [];
   /* Cutthroat: in the first combat round the hits go to the highest level units */
   if (!l1 && b.round === 0 && kw(src, "cutthroat")) {
-    var top = Math.max.apply(
-      null,
-      en.map(function (u) {
-        return lvlB(u, b);
-      }),
-    );
-    return en.filter(function (u) {
-      return lvlB(u, b) === top;
+    /* castles are skipped; with nothing else there, the normal priority applies */
+    var oth = en.filter(function (u) {
+      return u.def !== "castle" && u.def !== "citadel";
     });
+    if (oth.length) {
+      var top = Math.max.apply(
+        null,
+        oth.map(function (u) {
+          return lvlB(u, b);
+        }),
+      );
+      return oth.filter(function (u) {
+        return lvlB(u, b) === top;
+      });
+    }
   }
   var mn = Math.min.apply(
       null,
@@ -2417,7 +2423,25 @@ function dealHit(x, t, res, amt) {
   }
   return rv;
 }
+/* Poisoners' guild: a first round hit destroys a non-elite unit outright (never a castle) */
+function rgPoison(x, t) {
+  if (!CTX || CTX.round !== 0 || !x.u || x.u.def !== "rogue" || !tU(x.u, "rpois")) return false;
+  var d = def(t.def);
+  return t.def !== "castle" && t.def !== "citadel" && !(d && d.elite);
+}
+/* Thieves' guild: 1g for each enemy unit a Rogue destroys, taken from its owner when there is one */
+function rgSteal(x, t) {
+  if (!x.u || x.u.def !== "rogue" || !tU(x.u, "rthief")) return;
+  var me = x.u.owner;
+  G.gold[me]++;
+  if (t.owner !== 9 && G.gold[t.owner] > 0) G.gold[t.owner]--;
+  log(F[me].name + "’s Rogue steals 1g.");
+}
 function dealHit0(x, t, res, amt) {
+  if (rgPoison(x, t)) {
+    if (t.dice) t.dice.splice(1);
+    else amt = Math.max(amt, t.hp);
+  }
   if (t.dice) {
     var lo = Math.min.apply(null, t.dice);
     t.dice.splice(t.dice.indexOf(lo), 1);
@@ -2426,6 +2450,7 @@ function dealHit0(x, t, res, amt) {
     if (!t.dice.length) {
       t.dead = true;
       res.kill.push("a Guardian");
+      rgSteal(x, t);
     }
     return;
   }
@@ -2443,6 +2468,7 @@ function dealHit0(x, t, res, amt) {
   res.kill.push(F[t.owner].name + " " + d.name);
   trackKill(x.o, t.owner);
   trackDead(t);
+  rgSteal(x, t);
   if (x.u && kw(x.u, "the abomination")) x.u.amok = true;
   if (kw(t, "transportation"))
     G.units.forEach(function (c) {

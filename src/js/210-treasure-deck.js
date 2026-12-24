@@ -14,6 +14,10 @@ var TROWS = [
     a: { k: "wizadj", n: "Last spell", t: "Wizards lose First strike. When a Wizard dies in battle, it rolls one last attack." },
     b: { k: "wizpw", n: "Raw power", t: "Wizards lose Arcane sight and gain Powerful attack." },
     c: { k: "wizre", n: "Lucky charm", t: "Once per battle, a Wizard rerolls one missed die." } },
+  { id: "rogue", n: "Rogues",
+    a: { k: "rpois", n: "Poisoners’ guild", t: "Rogues lose Stealth. Non-elite units other than Castles that they hit in the first combat round are destroyed." },
+    b: { k: "rthief", n: "Thieves’ guild", t: "Each time a Rogue destroys an enemy unit, gain 1g, taken from its owner." },
+    c: { k: "rexp", n: "Explorers’ guild", t: "Rogues lose Cutthroat and get +1 move. Each Rogue disables the first Trap card it triggers." } },
   { id: "warship", n: "Warships",
     a: { k: "wcap", n: "Deep hold", t: "Warships can hold 10 units." },
     b: { k: "shipmv", n: "Swift sails", t: "Warships lose Manned guns and get +1 move." },
@@ -55,7 +59,7 @@ var TROWS = [
     b: { k: "dcap", n: "Dungeon Deed", t: "When you beat a dungeon, mark it. Gain 1g of income for each guardian inside marked dungeons. The mark is lost when another player beats the marked dungeon or you fail to beat it." },
     c: { k: "dramp", n: "Reckless raid", t: "Your heroes gain Rampage in the first combat round of attacking a dungeon." } },
 ];
-/* the 39 options as a flat list (old code reads TDEF by key) */
+/* the 42 options as a flat list (old code reads TDEF by key) */
 var TDEF = [];
 TROWS.forEach(function (r) {
   [r.a, r.b, r.c].forEach(function (o) {
@@ -69,6 +73,8 @@ var TMOD = [
   ["fguard", "fighter", ["training"], ["tough"]],
   ["wizadj", "wizard", ["first strike"], []],
   ["wizpw", "wizard", ["arcane sight"], ["powerful attack"]],
+  ["rpois", "rogue", ["stealth"], []],
+  ["rexp", "rogue", ["cutthroat"], []],
   ["shipmv", "warship", ["manned guns"], []],
   ["monhp", "monster", ["run amok"], []],
   ["monpw", "monster", ["rampage"], ["powerful attack"]],
@@ -78,7 +84,7 @@ var TMOD = [
   ["noflyd", "dragon", ["flying"], []],
 ];
 /* the unit each unit-based row belongs to: Forge Tempering can make that option permanent for units of that type */
-var TUNIT = { foot: "foot", fighter: "fighter", wizard: "wizard", warship: "warship", monster: "monster", siege: "siege", storm: "storm", dragon: "dragon" };
+var TUNIT = { foot: "foot", fighter: "fighter", wizard: "wizard", rogue: "rogue", warship: "warship", monster: "monster", siege: "siege", storm: "storm", dragon: "dragon" };
 var TKW = { tough: 1, "powerful attack": 1 };
 function tdef(k) {
   return (
@@ -207,6 +213,7 @@ function mvOf(u) {
   var m = d.move;
   if (m > 0 && u.def === "warship" && tU(u, "shipmv")) m++;
   if (m > 0 && u.def === "foot" && tU(u, "footmv")) m++;
+  if (m > 0 && u.def === "rogue" && tU(u, "rexp")) m++;
   return m;
 }
 function stormPen(u) {

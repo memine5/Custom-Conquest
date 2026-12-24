@@ -12,13 +12,13 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 227 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 268 | Movement glide | glideFor |
-| `150-battle-camera.js` | 4400 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 4426 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 485 | Win conditions | allyIntent |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
 | `190-starting-army.js` | 238 | Starting army |  |
 | `200-sandbox.js` | 4045 | Testing sandbox | render |
-| `210-treasure-deck.js` | 546 | Treasure deck |  |
+| `210-treasure-deck.js` | 553 | Treasure deck |  |
 | `220-blood-deck.js` | 429 | Blood deck effects |  |
 | `230-greed-deck.js` | 618 | Greed deck effects |  |
 | `240-momentum-deck.js` | 545 | Momentum deck effects |  |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 207 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 827 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 828 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -261,5 +261,6 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-greed-bets.js` | 595 | Greed betting (Request IJ): the Lasting card Open the Books | loadLib, applyIntent, settle, startBattles, phaseIdle, botAnswers, showSum, render |
 | `998-depths.js` | 999 | Dungeon depths (lobby modifier, Request IM) | def, dClosed, dungeonText, canStep, reinfOptions, pres, contested, settle, fightRound0, rollSet, dealHit, bossTipDef, bossMoveOne, bossRewards, phaseIdle, nextPhase, commit, applyIntent, startLobby, render |
 | `998-depths-fx.js` | 116 | First Guardian attack: Vault door slam (request IM) |  |
+| `998-rogue-guilds.js` | 30 | Explorers' guild (Rogue Treasure card): each Rogue disables the first Trap card it triggers | trigTraps |
 | `998-depths-gate.js` | 12 | Dungeon depths: the turn waits for the Leave / Go deeper choice (Request IN) | nextPhase |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |
