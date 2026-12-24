@@ -2,9 +2,10 @@
    A cleared dungeon can be taken deeper: floor 2 (twice the guardians, buffed), floor 3 (a World boss, whose lair covers the
    dungeon and the spaces next to it) and floor 4 (the First Guardian). Rewards are banked and paid when the units walk out.
    State: G.dd = { s: { [dungeon space]: {f floor, cl floor cleared, owner, bank {seat: {g,a,tc,mc,tr,ids}}, n1 floor-1 guardians,
-   lair index, start turn of floor 4, pend seat choosing, ask "clear"|"down", wait turn, dead sealed for good, wiped} },
+   lair index, start turn of floor 4, pend seat choosing, deep {seat: 1} chose to go deeper, dead sealed for good, wiped},
+   held: "turn:phase" of a next step waiting for a choice,
    fg: null | {id, from, st "dun"|"walk"|"own", tgt seat, kk killer, mhp, n, bfx} }.
-   A unit that stayed behind on a higher floor has u.ddw = that floor and u.ddn = the dungeon. */
+   Everybody in the dungeon is on its current floor. */
 var DDRAW = false;
 var DDFG = "firstguardian";
 var DDFGDEF = {
@@ -49,16 +50,6 @@ function ddHeroes(n, k) {
   return ddUnits(n).filter(function (u) {
     var o = ddSeat(u);
     return isSeat(o) && (!k || o === k);
-  });
-}
-function ddWaiting(u, n) {
-  var s = ddPeek(n);
-  return !!s && u.ddn === n && u.ddw > 0 && u.ddw < s.f;
-}
-/* the units on the floor the dungeon has reached */
-function ddDelvers(n, k) {
-  return ddHeroes(n, k).filter(function (u) {
-    return !ddWaiting(u, n);
   });
 }
 function ddUnit(id) {
@@ -129,7 +120,7 @@ function ddResolve(n, gs) {
     return;
   }
   if (s.cl) return;
-  var hs = ddDelvers(n);
+  var hs = ddHeroes(n);
   if (!hs.length) return;
   var k = hs.some(function (u) {
     return ddSeat(u) === s.owner;
@@ -174,7 +165,7 @@ function ddClear(n, s, k) {
   try {
     if (mlEarly()) b.mc++;
   } catch (e) {}
-  b.ids = ddDelvers(n, k).map(function (u) {
+  b.ids = ddHeroes(n, k).map(function (u) {
     return u.id;
   });
   log(F[k].name + " clears floor " + f + " of " + ddName(n) + ". Banked: " + ddBankText(b) + ".");
@@ -235,66 +226,71 @@ function ddPay(n, k, b, half) {
   );
 }
 function ddOut(n, us) {
-  us.forEach(function (u) {
-    delete u.ddw;
-    delete u.ddn;
-  });
   dungeonExit(n, us);
 }
 
-/* ---------- the choice: Leave, Go deeper or Stay ---------- */
-function ddGo(k, n, act, keep) {
+/* ---------- the choice: Leave or Go deeper ---------- */
+/* asks the next kingdom with units on a cleared floor, and takes the floor down once everybody left in it wants to */
+function ddAdvance(n, s) {
+  var seats = [];
+  ddHeroes(n).forEach(function (u) {
+    var q = ddSeat(u);
+    if (seats.indexOf(q) < 0) seats.push(q);
+  });
+  var deep = seats.filter(function (q) {
+    return s.deep && s.deep[q];
+  });
+  var ask = seats.filter(function (q) {
+    return (
+      deep.indexOf(q) < 0 &&
+      (!deep.length ||
+        deep.some(function (d) {
+          return !foe(q, d);
+        }))
+    );
+  });
+  if (ask.length) {
+    s.pend = ask.indexOf(s.owner) >= 0 ? s.owner : ask[0];
+    return;
+  }
+  s.pend = 0;
+  if (!deep.length) return;
+  var k = deep.indexOf(s.owner) >= 0 ? s.owner : deep[0];
+  s.f++;
+  s.cl = 0;
+  delete s.deep;
+  ddSpawnFloor(n, s, k);
+}
+function ddGo(k, n, act) {
   var s = ddPeek(n);
   if (!s || s.pend !== k) return "There is nothing to decide there.";
   var mine = ddHeroes(n, k);
-  if (act === "stay") {
-    s.pend = 0;
-    s.wait = G.turn;
-    return "";
-  }
-  var left = Object.assign({}, keep || {}),
-    stay = [],
-    go = [];
-  mine.forEach(function (u) {
-    if (left[u.def] > 0) {
-      left[u.def]--;
-      stay.push(u);
-    } else go.push(u);
-  });
-  if (!go.length) return "Pick at least one unit, or choose Stay.";
   if (act === "leave") {
     if (s.bank[k]) {
       ddPay(n, k, s.bank[k], false);
       delete s.bank[k];
     }
-    ddOut(n, go);
-  } else if (act === "deeper" && s.ask === "clear") {
+    ddOut(n, mine);
+  } else if (act === "deeper") {
     if (!ddCanDeeper(s)) return "There is no deeper floor open.";
-    stay.forEach(function (u) {
-      if (!u.ddw) {
-        u.ddw = s.f;
-        u.ddn = n;
-      }
-    });
-    go.forEach(function (u) {
-      delete u.ddw;
-      delete u.ddn;
-    });
-    s.f++;
-    s.cl = 0;
-    s.pend = 0;
-    s.wait = G.turn;
-    ddSpawnFloor(n, s, k);
-    return "";
-  } else if (act === "down" && s.ask === "down") {
-    go.forEach(function (u) {
-      delete u.ddw;
-      delete u.ddn;
-    });
+    (s.deep = s.deep || {})[k] = 1;
   } else return "That is not one of the choices.";
-  s.pend = 0;
-  s.wait = G.turn;
+  ddAdvance(n, s);
   return "";
+}
+/* a choice a person still has to make: the turn waits for it */
+function ddHeld() {
+  return Object.keys(G.dd.s).some(function (n) {
+    var k = G.dd.s[n].pend;
+    return k && !isOff(k) && !(typeof isBot === "function" && isBot(k));
+  });
+}
+/* the next step that was waiting goes ahead once the choice is made */
+function ddResume() {
+  if (!G || !G.dd || !G.dd.held || NET.role === "guest" || ddHeld()) return;
+  var key = G.dd.held;
+  delete G.dd.held;
+  if (key === G.turn + ":" + G.ph) nextPhase();
 }
 
 /* ---------- the floors ---------- */
@@ -424,6 +420,7 @@ function ddGrow() {
 function ddSeal(n, s) {
   s.dead = 1;
   s.pend = 0;
+  delete s.deep;
   s.bank = {};
   (G.dCD = G.dCD || {})[n] = 1e9;
   ddDropLair(n, s);
@@ -549,7 +546,7 @@ function ddLose(n, s, k) {
     if (b.g) ddPay(n, k, b, true);
     return;
   }
-  var w = ddDelvers(n).filter(function (u) {
+  var w = ddHeroes(n).filter(function (u) {
     return foe(ddSeat(u), k);
   })[0];
   if (w) {
@@ -559,7 +556,7 @@ function ddLose(n, s, k) {
     t.tc += b.tc;
     t.mc += b.mc;
     t.tr = t.tr || b.tr;
-    t.ids = ddDelvers(n, ddSeat(w)).map(function (u) {
+    t.ids = ddHeroes(n, ddSeat(w)).map(function (u) {
       return u.id;
     });
     s.owner = ddSeat(w);
@@ -589,23 +586,22 @@ function ddTick() {
         bbTrophy(fg.kk);
       } catch (e) {}
       G.dd.fg = null;
-    } else if (fg.st !== "dun" || !ddDelvers(fg.from).length) G.dd.fg = null;
+    } else if (fg.st !== "dun" || !ddHeroes(fg.from).length) G.dd.fg = null;
   }
-  var ph = PH[G.ph];
   Object.keys(G.dd.s).forEach(function (key) {
     var n = +key,
       s = G.dd.s[n];
     if (!s || s.dead || ddFighting(n)) return;
     Object.keys(s.bank).forEach(function (q) {
       var k = +q,
-        d = ddDelvers(n, k);
+        d = ddHeroes(n, k);
       if (d.length)
         s.bank[k].ids = d.map(function (u) {
           return u.id;
         });
       else ddLose(n, s, k);
     });
-    if (s.f === 4 && !s.cl && ddFg() && !ddDelvers(n).length) {
+    if (s.f === 4 && !s.cl && ddFg() && !ddHeroes(n).length) {
       ddWake(n, s, false);
       return;
     }
@@ -620,27 +616,17 @@ function ddTick() {
       return;
     }
     s.wiped = 0;
-    var hs = ddHeroes(n);
-    if (!s.pend && hs.length && ph === "Conquest" && s.wait !== G.turn) {
-      if (s.cl) {
-        s.pend = ddSeat(hs[0]);
-        s.ask = "clear";
-      } else if (s.f > 1 && !ddDelvers(n).length) {
-        s.pend = ddSeat(hs[0]);
-        s.ask = "down";
-      }
-    }
-    if (s.pend && ph !== "Combat" && typeof isBot === "function" && isBot(s.pend)) ddGo(s.pend, n, "leave", {});
+    if (!s.pend && s.cl) ddAdvance(n, s);
+    if (s.pend && PH[G.ph] !== "Combat" && typeof isBot === "function" && isBot(s.pend)) ddGo(s.pend, n, "leave");
   });
 }
-/* may heroes of seat k walk into dungeon n */
 function ddShut(n, k) {
   var s = ddPeek(n);
   if (!s) return false;
   if (s.dead) return true;
   if (s.pend && s.pend !== k) return true;
   if (s.f === 4) return s.owner !== k;
-  return s.f > 1 && ddDelvers(n, k).length > 0;
+  return s.f > 1 && ddHeroes(n, k).length > 0;
 }
 function ddPending(k) {
   if (!G || !G.dd) return false;
@@ -688,9 +674,6 @@ function ddPending(k) {
     var r = pr0.apply(this, arguments),
       s = b && ddPeek(b.at);
     if (!s || s.dead) return r;
-    r = r.filter(function (u) {
-      return !ddWaiting(u, b.at);
-    });
     if (s.f > 1 && s.f < 4) {
       var os = r
         .map(function (u) {
@@ -719,7 +702,7 @@ function ddPending(k) {
     return r.filter(function (n) {
       var s = ddPeek(n);
       if (!s || s.dead || s.f < 2) return true;
-      var d = ddDelvers(n);
+      var d = ddHeroes(n);
       return d.length > 0;
     });
   };
@@ -810,7 +793,7 @@ function ddPending(k) {
   };
   var pi0 = phaseIdle;
   phaseIdle = function () {
-    if (PH[G && G.ph] === "Conquest" && ddPending()) return false;
+    if (ddPending()) return false;
     return pi0.apply(this, arguments);
   };
   var np0 = nextPhase;
@@ -841,6 +824,7 @@ function ddPending(k) {
   commit = function () {
     try {
       ddTick();
+      ddResume();
     } catch (e) {
       try {
         console.error("Dungeon depths", e);
@@ -851,9 +835,13 @@ function ddPending(k) {
   var ai0 = applyIntent;
   applyIntent = function (from, it) {
     if (G && G.dd && it) {
-      if (it.a === "ddgo") return ddGo(from || +it.as || acting, +it.at, it.act, it.keep);
-      if ((it.a === "ready" || it.a === "next") && /^(Conquest|Recruit|Income)$/.test(PH[G.ph])) {
-        if (ddPending(it.a === "next" && NET.role === "solo" ? 0 : from || +it.as || acting))
+      if (it.a === "ddgo") {
+        var er = ddGo(from || +it.as || acting, +it.at, it.act);
+        if (!er) ddResume();
+        return er;
+      }
+      if (it.a === "ready" || it.a === "next") {
+        if (it.a === "next" && NET.role === "solo" ? ddHeld() : ddPending(from || +it.as || acting))
           return "Choose what your units in the dungeon do first.";
       }
     }
@@ -873,41 +861,12 @@ function ddPending(k) {
 })();
 
 /* ---------- on screen ---------- */
-var DDKEEP = {};
 function ddBarBuild(bar, n, s, k) {
   bar.innerHTML = "";
   var hd = mk("div", null, "pkhd");
-  hd.appendChild(mk("b", "\uD83D\uDDDD\uFE0F " + F[k].name + ", " + ddName(n) + (s.ask === "down" ? ": floor " + s.f + " is open" : ": floor " + s.f + " cleared")));
-  hd.appendChild(mk("span", "Banked: " + ddBankText(s.bank[k]) + ". Choose how many units stay behind."));
+  hd.appendChild(mk("b", "\uD83D\uDDDD\uFE0F " + F[k].name + ", " + ddName(n) + ": floor " + s.f + " cleared"));
+  hd.appendChild(mk("span", "Banked: " + ddBankText(s.bank[k]) + ". The turn waits for your choice."));
   bar.appendChild(hd);
-  var rows = {};
-  ddHeroes(n, k).forEach(function (u) {
-    rows[u.def] = (rows[u.def] || 0) + 1;
-  });
-  var list = mk("div", null, "ddrows");
-  Object.keys(rows).forEach(function (id) {
-    DDKEEP[id] = Math.min(DDKEEP[id] || 0, rows[id]);
-    var row = mk("div", null, "ddrow"),
-      val = mk("b", ""),
-      paint = function () {
-        val.textContent = DDKEEP[id] + " of " + rows[id] + " stay";
-      };
-    row.appendChild(mk("span", (def(id) || {}).name || id));
-    [-1, 1].forEach(function (d, i) {
-      if (i) row.appendChild(val);
-      var bt = mk("button", d < 0 ? "\u2212" : "+");
-      bt.type = "button";
-      bt.setAttribute("aria-label", (d < 0 ? "One fewer " : "One more ") + ((def(id) || {}).name || id) + " stays");
-      bt.addEventListener("click", function () {
-        DDKEEP[id] = Math.max(0, Math.min(rows[id], DDKEEP[id] + d));
-        paint();
-      });
-      row.appendChild(bt);
-    });
-    paint();
-    list.appendChild(row);
-  });
-  bar.appendChild(list);
   var acts = mk("div", null, "ddacts");
   var add = function (label, act, tip) {
     var bt = mk("button", label);
@@ -915,7 +874,7 @@ function ddBarBuild(bar, n, s, k) {
     bt.title = tip;
     bt.setAttribute("data-dd", act);
     bt.addEventListener("click", function () {
-      var er = perform({ a: "ddgo", as: k, at: n, act: act, keep: Object.assign({}, DDKEEP) });
+      var er = perform({ a: "ddgo", as: k, at: n, act: act });
       if (er) {
         bmsg = er;
         logs.unshift("\u26a0 " + er);
@@ -925,19 +884,18 @@ function ddBarBuild(bar, n, s, k) {
     acts.appendChild(bt);
   };
   add("Leave", "leave", "Walk out with everything banked.");
-  if (s.ask === "down") add("Go down", "down", "Join the fight on floor " + s.f + ".");
-  else if (ddCanDeeper(s)) add("Go deeper", "deeper", "Fight floor " + (s.f + 1) + " in the next Combat phase.");
-  add("Stay", "stay", "Everyone waits here. You are asked again next turn.");
+  if (ddCanDeeper(s)) add("Go deeper", "deeper", "Fight floor " + (s.f + 1) + " in the next Combat phase.");
   bar.appendChild(acts);
 }
+var DDWAIT = 0;
+/* the pop-up comes once the fight and the reward text have played */
 function ddBar() {
   var bar = document.getElementById("ddbar"),
     n = -1;
-  if (G && G.dd && UI && UI.screen === "game" && PH[G.ph] !== "Combat" && !(G.win && G.win.over)) {
-    /* the acting kingdom's own choice first, then any other this screen controls (one shared screen) */
+  if (G && G.dd && UI && UI.screen === "game" && !(G.win && G.win.over)) {
     var open = Object.keys(G.dd.s).filter(function (x) {
         var s = G.dd.s[x];
-        return s.pend && ctl(s.pend);
+        return s.pend && ctl(s.pend) && !ddFighting(+x);
       }),
       hit = open.filter(function (x) {
         return G.dd.s[x].pend === acting;
@@ -945,14 +903,23 @@ function ddBar() {
     if (hit === undefined) hit = open[0];
     if (hit !== undefined) n = +hit;
   }
+  if (n >= 0 && arBusy()) {
+    n = -1;
+    if (!DDWAIT)
+      DDWAIT = setTimeout(function () {
+        DDWAIT = 0;
+        try {
+          ddBar();
+        } catch (e) {}
+      }, 300);
+  }
   if (n < 0) {
     if (bar) bar.remove();
-    DDKEEP = {};
     return;
   }
   var s = G.dd.s[n],
     k = s.pend,
-    sig = JSON.stringify([n, k, s.f, s.ask, s.bank[k], ddCanDeeper(s), ddHeroes(n, k).length]);
+    sig = JSON.stringify([n, k, s.f, s.bank[k], ddCanDeeper(s)]);
   if (!bar) {
     bar = document.createElement("div");
     bar.id = "ddbar";
@@ -968,7 +935,6 @@ function ddBar() {
     if (rr.height) pbPlace(bar, rr);
   }
 }
-/* the floor number on each dungeon arch; the floor 3 lair is map state every screen rebuilds from G.bs */
 function ddMap() {
   if (!G) return;
   if (G.dd && G.bs && NET.role === "guest") {
@@ -986,7 +952,7 @@ function ddMap() {
   cells.forEach(function (c, n) {
     if (!c.dungeon || !CEL[n] || !CEL[n].dg) return;
     var s = ddPeek(n),
-      want = s ? (s.dead ? "\u2715" : s.f > 1 ? "Floor " + s.f : "") : "",
+      want = s && !s.dead && s.f > 1 ? "Floor " + s.f : "",
       t = CEL[n].ddt;
     if (t && !t.isConnected) t = null;
     if (!want) {
@@ -1019,7 +985,10 @@ window.RealmDepths = {
   s: ddS,
   go: ddGo,
   tick: ddTick,
-  delvers: ddDelvers,
+  delvers: ddHeroes,
+  label: function () {
+    dgDecor();
+  },
   resolve: function (n) {
     dungeons(n);
   },

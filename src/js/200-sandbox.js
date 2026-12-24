@@ -557,7 +557,7 @@ var GTERMS = [
   ],
   [
     "Dungeon depths",
-    "A lobby modifier. Clearing a dungeon floor banks its reward, and in the Conquest phase you choose to Leave and be paid, Go deeper or Stay. You also choose which units stay behind. Floor 1 banks gold (or a Treasure card with Dungeon treasure on). Floor 2 has twice the guardians, each stronger, and banks gold, 1 Treasure card and sometimes an artifact. Floor 3 adds a World boss, whose lair covers the dungeon and the spaces next to it, and banks 50g, 1 artifact and the Trophy card of your deck. Floor 4 holds the First Guardian. Units below floor 1 can\u2019t move, and you can\u2019t walk more units down to floor 2 or 3. Retreating pays half the banked gold. If all your units below fall, you lose everything banked. Another player can follow you down to floor 3, fights you first and takes your bank if they win. A dungeon stays open while any unit or guardian is inside. Once it is empty it is sealed for 1 turn, then opens again from floor 1. Cards that affect dungeons only reach floor 1. Has no effect with World bosses on.",
+    "A lobby modifier. Clearing a dungeon floor banks its reward, and you then choose to Leave and be paid or to Go deeper. All your units in the dungeon go together. The turn waits for your choice. Floor 1 banks gold (or a Treasure card with Dungeon treasure on). Floor 2 has twice the guardians, each stronger, and banks gold, 1 Treasure card and sometimes an artifact. Floor 3 adds a World boss, whose lair covers the dungeon and the spaces next to it, and banks 50g, 1 artifact and the Trophy card of your deck. Floor 4 holds the First Guardian. Units below floor 1 can\u2019t move, and you can\u2019t walk more units down to floor 2 or 3. Retreating pays half the banked gold. If all your units below fall, you lose everything banked. Another player can follow you down to floor 3, fights you first and takes your bank if they win. A dungeon stays open while any unit or guardian is inside. Once it is empty it is sealed for 1 turn, then opens again from floor 1. Cards that affect dungeons only reach floor 1. Has no effect with World bosses on.",
   ],
   [
     "First Guardian",
@@ -569,7 +569,7 @@ var GTERMS = [
   ],
   [
     "Slipstreams",
-    "Paths over the sea that link all capitals once Milestone effects reach turn 15, drawn in blue. Ships and Flying units that start on a slipstream get +1 move while moving along it. Land units cannot use it.",
+    "Paths through open sea that link all capitals once Milestone effects reach turn 15, drawn as blue currents. Ships and Flying units that start on a slipstream get +1 move while moving along it. Land units cannot use it.",
   ],
   [
     "Frozen",

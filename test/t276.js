@@ -39,17 +39,21 @@ ok(at(d).length===3,'units stay in the dungeon');
 P.resolve(d);ok(s.bank[1].g===4,'a second look banks nothing more');
 conquest();
 ok(/Choose what your units/.test(D().applyIntent(1,{a:'next'})||''),'Next waits for the choice');
-ok(!!P.go(1,d,'deeper',{fighter:2,wizard:1}),'somebody has to go');
-let er=D().applyIntent(1,{a:'ddgo',as:1,at:d,act:'deeper',keep:{wizard:1}});
+ok(!!P.go(1,d,'stay'),'there is no Stay');
+for(const ph of [2,3,5,6]){G().ph=ph;ok(/Choose what your units/.test(D().applyIntent(1,{a:'next'})||''),'the choice holds the turn in phase '+ph)}
+G().ph=3;G().ready={};{const t0=G().turn;w.RealmTrophy.np();ok(G().ph===3&&G().turn===t0&&G().dd.held,'the next step waits')}
+G().ph=4;delete G().dd.held;
+let er=D().applyIntent(1,{a:'ddgo',as:1,at:d,act:'deeper'});
 ok(!er&&s.f===2,'go deeper to floor 2 '+(er||''));
 let g=guards(d);
 ok(g.length===2*base&&g.every(u=>u.gk&&u.dice.length>=2&&u.dice.every(f=>f>=8)),'floor 2: twice the guardians, buffed ('+g.length+')');
-ok(h3.ddw===1&&P.delvers(d).length===2,'the wizard stayed behind');
+ok(P.delvers(d).length===3,'everyone goes down');
 ok(P.shut(d,1)&&!P.shut(d,2),'no walking reinforcements; others can follow');
 P.tick();ok(s.f===2&&!s.pend,'floor 2 fight is on');
+{G().ph=3;G().dd.held=G().turn+':3';D().applyIntent(1,{a:'ddgo',as:1,at:d,act:'leave'});ok(G().ph===3,'nothing to decide: nothing moves on');delete G().dd.held}
 kill([h1]);G().turn=13;clearIt(d);
 ok(s.cl===1&&s.bank[1].g===4+(2+4*base)&&s.bank[1].tc===1,'floor 2 banks gold and a Treasure card ('+JSON.stringify(s.bank[1])+')');
-conquest();s.wait=0;
+conquest();
 er=P.go(1,d,'deeper',{});ok(!er&&s.f===3,'go deeper to floor 3 '+(er||''));
 g=guards(d);
 const boss=g.filter(u=>/^boss-/.test(u.def)),L=G().bs.lairs[s.lair];
@@ -63,7 +67,7 @@ ok(s.cl===1&&s.bank[1].tr===1&&s.bank[1].g===4+(2+4*base)+50,'floor 3 banks 50g 
 ok(!w.RealmTrophy||true,'');
 P.tick();ok(s.lair===-1&&lairCells.every(n=>!C[n].lair),'the lair ends with the boss');
 // floor 4 and the win
-conquest();s.wait=0;er=P.go(1,d,'deeper',{});ok(!er&&s.f===4,'go deeper to floor 4 '+(er||''));
+conquest();er=P.go(1,d,'deeper',{});ok(!er&&s.f===4,'go deeper to floor 4 '+(er||''));
 let fg=P.fg();
 ok(fg&&fg.owner===9&&fg.hp===50&&fg.mhp===50&&fg.bd.d===12&&guards(d).length===1,'the First Guardian alone, 50 HP ('+(fg&&fg.bd.n)+'d12)');
 ok(P.shut(d,2)&&!P.shut(d,1),'no following to floor 4, reinforcing is fine');
@@ -81,16 +85,24 @@ ok(at(d).length===0,'everyone walked out');
 P.tick();ok(P.shut(d,1),'it never opens again');
 ok(!!w.RealmDebug().G.bs&&!!Object.keys(G().bs.pw).length,'the floor 3 Trophy card was handed out');
 ok(!errs.length,'no console errors '+errs.slice(0,3).join('\n'));
-// leave with a stayer, sealing and refill
+// leave, sealing and refill; the held step goes ahead after the choice
 const d3=duns[2],b3=guards(d3).length;
-const a=hero(d3,2),b=hero(d3,2);G().turn=16;clearIt(d3);const s3=G().dd.s[d3];
-conquest();gold=G().gold[2];er=P.go(2,d3,'leave',{fighter:1});
-ok(!er&&G().gold[2]===gold+4&&at(d3).length===1,'Leave pays the bank; one unit holds it open '+(er||''));
-P.tick();ok(!guards(d3).length,'no refill while a unit is in it');
-G().turn=17;s3.wait=0;conquest();P.tick();ok(s3.pend===2,'the stayer is asked again next turn');
-er=P.go(2,d3,'leave',{});P.tick();
+hero(d3,2);hero(d3,2);G().turn=16;G().battles=[];clearIt(d3);const s3=G().dd.s[d3];
+G().ph=4;gold=G().gold[2];G().dd.held=G().turn+':4';
+er=D().applyIntent(2,{a:'ddgo',as:2,at:d3,act:'leave'});
+ok(!er&&G().gold[2]>=gold+4&&!at(d3).some(u=>u.owner===2),'Leave pays the bank and everyone walks out '+(er||''));
+ok(G().ph!==4||G().turn!==16,'the waiting next step went ahead');
+P.tick();
 const s3b=G().dd.s[d3];
-ok(!er&&s3b!==s3&&s3b.f===1&&guards(d3).length===b3+1&&G().dCD[d3]===18,'empty: sealed for a turn, then floor 1 again ('+guards(d3).length+')');
+ok(s3b!==s3&&s3b.f===1&&guards(d3).length===b3+1,'empty: floor 1 again ('+guards(d3).length+')');
+// sealed labels
+{G().dCD=G().dCD||{};G().dCD[d3]=1e9;G().dd.s[d3].dead=1;P.label();
+const t=[...w.document.querySelectorAll('.dgsealt')].map(x=>x.textContent);
+ok(t.includes('Sealed')&&!t.some(x=>/\d{5}/.test(x)),'sealed for good reads just Sealed '+JSON.stringify(t));}
+// allies are asked one after another
+{const d5=duns.find(n=>n!==d3&&!G().dd.s[n])??duns[1];G().units=G().units.filter(u=>u.at!==d5);delete G().dd.s[d5];
+hero(d5,1);hero(d5,2);G().ally=[[1,2]];clearIt(d5);const s5=G().dd.s[d5],k1=s5.pend;
+P.go(k1,d5,'deeper');ok(s5.f===1&&s5.pend&&s5.pend!==k1,'the other kingdom is asked too ('+s5.pend+')');P.go(s5.pend,d5,'deeper');ok(s5.f===2&&!s5.pend,'then the floor goes down for both');G().ally=[];}
 // wipe and retreat
 w=await start(true);
 for(let i=0;i<5&&w.RealmDebug().cells.filter(c=>c.dungeon).length<3;i++)w=await start(true);
@@ -99,7 +111,7 @@ const duns=C.map((c,n)=>c.dungeon?n:-1).filter(n=>n>=0),at=n=>G().units.filter(u
 const hero=(n,o=1)=>{const x={id:G().nid++,def:'fighter',owner:o,at:n,hp:3,left:0};G().units.push(x);return x};
 const clearIt=n=>{guards(n).forEach(u=>u.dead=true);P.resolve(n)};
 G().turn=10;G().units=G().units.filter(u=>u.owner===9);
-const deeper=(n,o,us)=>{clearIt(n);G().ph=4;P.go(o,n,'deeper',{})};
+const deeper=(n,o,us)=>{clearIt(n);G().ph=4;P.go(o,n,'deeper')};
 let d=duns[0];let a=hero(d);deeper(d,1);let gold=G().gold[1];a.dead=true;P.tick();
 let s=G().dd.s[d];ok(G().gold[1]===gold&&!s.bank[1]&&s.f===2&&guards(d).length>0,'all fall: everything lost, the floor stays open');
 const f=hero(d,2);ok(P.delvers(d).length===1&&!P.shut(d,1),'others can walk down to the open floor');f.dead=true;

@@ -22,11 +22,13 @@ var CHANGELOG = [
         [
           "New lobby modifier, Dungeon depths: after clearing a dungeon you can leave with the reward or go deeper, down to 4 floors. Rewards are paid when your units walk out.",
           "Floor 3 holds a World boss with a lair around the dungeon, and floor 4 holds the First Guardian, who joins you if you win and marches on your capital if you fail. He has his own attack, a vault door slam.",
+          "The Leave or Go deeper choice pops up as soon as a floor is cleared, and the turn waits for it. A dungeon sealed for good reads just Sealed.",
         ],
       ],
       [
         "map",
         [
+          "Wind tunnels are drawn as pale ribbons with curling gusts, and slipstreams as deep blue currents with foam crests that keep to open sea.",
           "New lobby modifier, Map events: great events reshape the map for 5 turns at a time, such as frozen coasts, rising water, vines, walls of rock, portals, a falling star or a treasure goblin.",
           "Every game with them opens with The Calm Before. Each event is marked on the map 1 turn early, and you can see the next two.",
           "Each event has its own big animation and sound, and the Events tab of the Codex lists them all.",
@@ -45,7 +47,7 @@ var CHANGELOG = [
       ["cards", ["Hoard keeper gives at most 20g per turn."]],
       ["rules", ["The Worldbound boss is on by default in new lobbies (it still needs World bosses)."]],
       ["cards", ["Sanctuary also stops battles on its space, so no declared battle starts there this turn."]],
-      ["rules", ["With Milestone effects, slipstreams open on turn 15 next to the wind tunnels. They link every pair of capitals over sea in blue, and ships and Flying units that start on one get +1 move along it."]],
+      ["rules", ["With Milestone effects, slipstreams open on turn 15 next to the wind tunnels. Currents through open sea link every pair of capitals, and ships and Flying units that start on one get +1 move along it."]],
       ["cards", ["The Strike of Divine Intervention hits the cheapest units first instead of the costliest."]],
       ["cards", ["Beast: Lair Sense and Bloodscent are now one card, Command (3 copies). Pick a space with allied guardians and give them an order. Go to a space, Hunt an enemy group, Attack a dungeon (you gain its rewards if they win), Defend a space (attack enemy groups within 2 spaces, then walk back) or Scatter (each hunts a different enemy group)."]],
       ["fixes", ["Beast guardians no longer conquer the spaces they stand on."]],

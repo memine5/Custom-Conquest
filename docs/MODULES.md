@@ -56,7 +56,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `570-capital-art-v2.js` | 3200 | capital city art v2 (shared with the evolution preview page) | drawTokens, render, commit |
 | `580-pings.js` | 105 | pings: double-click the map to drop a marker everyone sees |  |
 | `590-hand-bar-lock.js` | 213 | hand bar: lock to the tallest card in your deck | renderHandBar, drawCardAnim, hbSmooth |
-| `600-dungeon-cooldown.js` | 109 | dungeon cooldown + guardian counts | snapshot, render |
+| `600-dungeon-cooldown.js` | 115 | dungeon cooldown + guardian counts | snapshot, render |
 | `610-batch-select.js` | 113 | 1x / 10x / 100x batch selection | renderBuy, applyIntent |
 | `620-lockin-spent-move.js` | 48 | lock-in + spent movement indicators | drawTokens |
 | `630-boarding-confirm.js` | 157 | boarding confirmation | moveTo |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 207 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 817 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 819 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -177,7 +177,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `985-plan-run.js` | 155 | Run move plans when Go starts (request CH) | applyIntent, nextPhase, render |
 | `986-perf.js` | 5 |  |  |
 | `987-lock-sounds.js` | 155 | A lock-in sound for every deck (request CL) |  |
-| `988-milestones.js` | 262 |  | reachCore, room, render, nextPhase |
+| `988-milestones.js` | 473 |  | reachCore, room, render, nextPhase |
 | `989-bot-core.js` | 274 | Bots (Request CU): computer-controlled kingdoms, run by the host | localOK, nextPhase, startLobby, seatOpenFor |
 | `990-bot-eval.js` | 121 | Bots: strength and value maths (Request CU) |  |
 | `991-bot-brain.js` | 162 | Bots: what each level does in each phase (Request CU) |  |
@@ -259,6 +259,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-pact-sound.js` | 220 | Pact sounds (request HW): fae glass chimes, whispers, tinkling coins and a few wicked low stings. Eldritch Blast and Unseelie Muster grow with their size. one(t, n, B): t |  |
 | `998-pick-queue.js` | 44 | Request HJ: Draw-phase picks come one at a time. | pickBar |
 | `998-greed-bets.js` | 595 | Greed betting (Request IJ): the Lasting card Open the Books | loadLib, applyIntent, settle, startBattles, phaseIdle, botAnswers, showSum, render |
-| `998-depths.js` | 1030 | Dungeon depths (lobby modifier, Request IM) | def, dClosed, dungeonText, canStep, reinfOptions, pres, contested, settle, fightRound0, rollSet, dealHit, bossTipDef, bossMoveOne, bossRewards, phaseIdle, nextPhase, commit, applyIntent, startLobby, render |
+| `998-depths.js` | 999 | Dungeon depths (lobby modifier, Request IM) | def, dClosed, dungeonText, canStep, reinfOptions, pres, contested, settle, fightRound0, rollSet, dealHit, bossTipDef, bossMoveOne, bossRewards, phaseIdle, nextPhase, commit, applyIntent, startLobby, render |
 | `998-depths-fx.js` | 116 | First Guardian attack: Vault door slam (request IM) |  |
+| `998-depths-gate.js` | 12 | Dungeon depths: the turn waits for the Leave / Go deeper choice (Request IN) | nextPhase |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

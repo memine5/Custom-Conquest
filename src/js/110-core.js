@@ -3208,7 +3208,7 @@ function dungeonText0(n) {
       : G && G.dgc && G.dgc[n]
         ? ". Its " + G.dgc[n] + " guardian" + (G.dgc[n] === 1 ? " is" : "s are") + " hidden until a hero attacks."
         : ".") +
-    (dClosed(n) ? " Sealed: heroes can\u2019t enter until round " + (G.dCD[n] + 1) + "." : "")
+    (dClosed(n) ? " Sealed: heroes can\u2019t enter until turn " + (G.dCD[n] + 1) + "." : "")
   );
 }
 function conquest() {

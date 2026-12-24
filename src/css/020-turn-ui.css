@@ -1033,10 +1033,7 @@ body.mobfast #map{shape-rendering:optimizeSpeed}
 #ddbar .pkhd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 #ddbar .pkhd b{font:700 14px Cinzel,Georgia,serif;color:#f5d77a}
 #ddbar .pkhd span{color:#cfc3a3;font-size:.82rem;flex:1}
-#ddbar .ddrows{display:flex;flex-wrap:wrap;gap:6px 22px}
-#ddbar .ddrow{display:flex;align-items:center;gap:8px}
-#ddbar .ddrow b{font-weight:400;font-size:.85rem;color:#cfc3a3;min-width:6.5em;text-align:center}
-#ddbar .ddrow button{min-width:30px;min-height:28px}
+
 #ddbar .ddacts{display:flex;gap:8px;flex-wrap:wrap}
 #ddbar .ddacts button{min-height:32px;padding:4px 18px}
 body.mob.mobdock #ddbar{left:var(--dkl)!important;top:var(--dkt2,var(--dkt))!important;right:auto!important;bottom:auto!important;width:var(--dkw)!important;height:var(--dkh2,var(--dkh))!important;min-height:0!important;max-height:var(--dkh2,var(--dkh))!important;overflow-y:auto!important;border-radius:0!important}
