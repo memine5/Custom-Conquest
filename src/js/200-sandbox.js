@@ -568,7 +568,8 @@ var GTERMS = [
     "Paths that link all capitals once Milestone effects reach turn 15. Every kingdom's units get +1 move while moving along them. They only run over land spaces, never over sea.",
   ],
   ["Stealth", "A unit with Stealth is hidden while no enemy unit is in or next to its space."],
-  ["Cutthroat", "In the first combat round, a unit with Cutthroat hits the highest level enemy units first, skipping castles."],
+  ["Cutthroat", "In the first combat round, a unit with Cutthroat hits the highest level enemy units first, skipping castles. The Infiltrator does this in every combat round."],
+  ["The Infiltrator", "The spaces the Infiltrator walks, slips or retreats through become a hidden trail that gives other allied units +1 move. It can also slip out of a battle without a roll, after the first combat round or once allied units reinforce."],
   ["Pontoon", "A walkable sea space. A built Pontoon lasts 5 turns, and land units still on it when it ends drown. Pontoons under a Stone Road never sink. Entering a pontoon costs a ship 1 extra move."],
   ["Stone Road", "A construction for Master Builder that costs 20g. It links one of your castles or constructions to your capital, and your units moving along it get +1 move."],
   [
@@ -820,7 +821,7 @@ function codexDraw(B) {
   body.appendChild(
     mk(
       "p",
-      "There are 13 Treasure cards, and every player has their own deck of them. During the Draw phase, if your Event card hand is already full you draw a Treasure card instead (or win them from dungeons with the Dungeon treasure modifier). When you gain one, you pick one of its two options and the card becomes that option. It works for as long as you hold it, and can be sold for 5g to go back into your deck. The host sets how many you can hold (3 by default; with No deck, half of the Treasure and Event hand sizes added together).",
+      "There are 14 Treasure cards, and every player has their own deck of them. A card that names a unit also affects its elite, except the Chimera. During the Draw phase, if your Event card hand is already full you draw a Treasure card instead (or win them from dungeons with the Dungeon treasure modifier). When you gain one, you pick one of its two options and the card becomes that option. It works for as long as you hold it, and can be sold for 5g to go back into your deck. The host sets how many you can hold (3 by default; with No deck, half of the Treasure and Event hand sizes added together).",
       "hint",
     ),
   );
@@ -3816,7 +3817,7 @@ var BDEFS = [
         "Sacrifice any number of foot soldiers on a space to create any mix of units on that space whose total combined cost equals the number of foot soldiers sacrificed",
       ],
       [1, "Income", "Blood Money", "Sacrifice a unit to gain 2x its cost in gold"],
-      [2, "Any", "Fresh Meat", "Lasting. At the start of each Draw phase, gain a free Foot Soldier at each castle you own"],
+      [2, "Any", "Fresh Meat", "Lasting. At the start of each Draw phase, gain 5 free Foot Soldiers at each castle you own"],
       [3, "Recruit", "Create Abomination", "Fuse up to 10 units on a space into 1 Abomination. It has the highest move, the combined HP and dice and all the keywords of the fused units. It cannot regain HP. Abominations cannot be fused."],
       [1, "Any", "Monstrous Transmutation", "Transform a foot soldier into a Monster for two rounds"],
       [1, "Any", "Draconic Transmutation", "Transform a foot soldier into a Dragon until the end of the round"],

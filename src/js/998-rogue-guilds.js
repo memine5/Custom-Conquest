@@ -3,7 +3,7 @@
   var tt0 = trigTraps;
   trigTraps = function (n, seat, moved) {
     var r = (moved || []).filter(function (u) {
-      return !u.dead && u.def === "rogue" && u.owner === seat && !u.trd && tU(u, "rexp");
+      return !u.dead && tType(u) === "rogue" && u.owner === seat && !u.trd && tU(u, "rexp");
     })[0];
     if (r) {
       var t = (G.traps || []).filter(function (x) {

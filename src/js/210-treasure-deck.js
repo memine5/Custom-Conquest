@@ -37,7 +37,7 @@ var TROWS = [
   { id: "dragon", n: "Dragons",
     a: { k: "noflyd", n: "Grounded wyrm", t: "Dragons lose Flying and get +2 HP." },
     b: { k: "dcrit", n: "Dragonfang", t: "Dragons deal 2 hits on a roll of 11+." },
-    c: { k: "dgold", n: "Hoard keeper", t: "Each Dragon that did not move this turn gives 5g of income, up to 20g in total." } },
+    c: { k: "dgold", n: "Hoard keeper", t: "Each Dragon that stayed this turn in a space with your Castle gives 5g of income, up to 20g in total." } },
   { id: "castle", n: "Castles",
     a: { k: "castle2", n: "Second keep", t: "You can buy 1 more castle." },
     b: { k: "unlim", n: "Open barracks", t: "Your castles can buy twice as many units each turn (10 instead of 5)." },
@@ -85,6 +85,11 @@ var TMOD = [
 ];
 /* the unit each unit-based row belongs to: Forge Tempering can make that option permanent for units of that type */
 var TUNIT = { foot: "foot", fighter: "fighter", wizard: "wizard", rogue: "rogue", warship: "warship", monster: "monster", siege: "siege", storm: "storm", dragon: "dragon" };
+/* a Treasure card that names a unit also reaches its elite (never the Chimera) */
+var TELITE = { general: "foot", raider: "fighter", archmage: "wizard", infiltrator: "rogue", airship: "warship", juggernaut: "siege", maelstrom: "storm", hydra: "dragon" };
+function tType(u) {
+  return (u && TELITE[u.def]) || (u && u.def);
+}
 var TKW = { tough: 1, "powerful attack": 1 };
 function tdef(k) {
   return (
@@ -149,13 +154,13 @@ function tU(u, key) {
 function tGrant(u, k) {
   if (!TKW[k] || !G) return false;
   return TMOD.some(function (m) {
-    return m[1] === u.def && m[3].indexOf(k) >= 0 && tU(u, m[0]);
+    return m[1] === tType(u) && m[3].indexOf(k) >= 0 && tU(u, m[0]);
   });
 }
 function tLose(u, k) {
   if (!G || u.owner === 9) return false;
   return TMOD.some(function (m) {
-    return m[1] === u.def && m[2].indexOf(k) >= 0 && tU(u, m[0]);
+    return m[1] === tType(u) && m[2].indexOf(k) >= 0 && tU(u, m[0]);
   });
 }
 function tmax(k) {
@@ -191,9 +196,9 @@ function holdsR(r, k) {
 function tbOf(u) {
   if (u.dice) return 0;
   var o = u.owner;
-  if (u.def === "monster" && tU(u, "monhp")) return 1;
-  if (u.def === "dragon" && tU(u, "noflyd")) return 2;
-  if (u.def === "siege" && tU(u, "sghp")) return 1;
+  if (tType(u) === "monster" && tU(u, "monhp")) return 1;
+  if (tType(u) === "dragon" && tU(u, "noflyd")) return 2;
+  if (tType(u) === "siege" && tU(u, "sghp")) return 1;
   return 0;
 }
 function tSync() {
@@ -211,9 +216,9 @@ function mvOf(u) {
   var d = def(u.def);
   if (!d) return 0;
   var m = d.move;
-  if (m > 0 && u.def === "warship" && tU(u, "shipmv")) m++;
-  if (m > 0 && u.def === "foot" && tU(u, "footmv")) m++;
-  if (m > 0 && u.def === "rogue" && tU(u, "rexp")) m++;
+  if (m > 0 && tType(u) === "warship" && tU(u, "shipmv")) m++;
+  if (m > 0 && tType(u) === "foot" && tU(u, "footmv")) m++;
+  if (m > 0 && tType(u) === "rogue" && tU(u, "rexp")) m++;
   return m;
 }
 function stormPen(u) {
@@ -222,9 +227,10 @@ function stormPen(u) {
 function autoHid(u) {
   if (u.hid) return true;
   if (u.dead || u.def === "guardian" || !kw(u, "stealth") || !cells[u.at]) return false;
-  var c = cells[u.at];
+  var c = cells[u.at],
+    near = !kw(u, "the infiltrator");
   return !G.units.some(function (x) {
-    return !x.dead && !x.cd && x.owner !== 9 && foe(x.owner, u.owner) && (x.at === u.at || c.nb.indexOf(x.at) >= 0);
+    return !x.dead && !x.cd && x.owner !== 9 && foe(x.owner, u.owner) && (x.at === u.at || (near && c.nb.indexOf(x.at) >= 0));
   });
 }
 function footNeg() {

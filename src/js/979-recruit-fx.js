@@ -3,7 +3,7 @@
    Elites add a gold ring and a short flash. doBuy (110) pushes {id, at, def, o} on G.fx.rcq; the render wrapper below plays each entry once
    (silent on the first look at a game and for a new game object, skipped under reduced motion and for fogged spaces). The sound for the
    same moment is played from here too (rcSound in 980). The unit's own token keeps its small pop-in; the picture plays around it. */
-var RCELITE = { juggernaut: 1, chimera: 1, raider: 1, general: 1, archmage: 1, faceless: 1, citadel: 1, airship: 1, hydra: 1, maelstrom: 1 };
+var RCELITE = { infiltrator: 1, juggernaut: 1, chimera: 1, raider: 1, general: 1, archmage: 1, faceless: 1, citadel: 1, airship: 1, hydra: 1, maelstrom: 1 };
 function rcA(e, kf, o) {
   o.fill = "both";
   if (e.animate)
@@ -71,6 +71,13 @@ var RCP = {
     rcDust(g, x, y, 9, 0, "#8a8f9c");
     var s = rcT(g, x, y + 6, "🥷", 22);
     rcA(s, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.15)", offset: 0.6 }, { transform: "scale(1)" }], { duration: 800, delay: 250, easing: "ease-out", fill: "both" });
+    rcRing(g, x, y, 28, 650, col);
+  },
+  infiltrator: function (g, x, y, col) {
+    rcRing(g, x, y + 4, 34, 0, "#b48aff", 5);
+    rcDust(g, x, y, 10, 0, "#3a2f52");
+    var s = rcT(g, x, y + 6, "🥷", 24);
+    rcA(s, [{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "scale(1.2)", offset: 0.6 }, { transform: "scale(1)" }], { duration: 800, delay: 200, easing: "ease-out", fill: "both" });
     rcRing(g, x, y, 28, 650, col);
   },
   juggernaut: function (g, x, y, col) {
@@ -300,7 +307,7 @@ var RCT = {
   airship: [[{ opacity: 0, transform: "translateY(-44px) rotate(-6deg)" }, { opacity: 1, transform: "translateY(-24px) rotate(5deg)", offset: 0.3 }, { transform: "translateY(-8px) rotate(-3deg)", offset: 0.65 }, { transform: "translateY(0) rotate(0deg)" }], 1100, "ease-out", 0],
   rise: [[{ opacity: 0, transform: "translateY(12px) scale(.6)", filter: "brightness(.3)" }, { opacity: 1, transform: "translateY(-3px) scale(1.05)", filter: "brightness(1.4)", offset: 0.7 }, { transform: "translateY(0) scale(1)", filter: "brightness(1)" }], 1000, "ease-out", 8],
 };
-var RCTMAP = { fort: "castle", citadel: "castle", general: "foot", raider: "fighter", archmage: "wizard", maelstrom: "storm", hydra: "dragon", chimera: "monster", abomination: "monster", juggernaut: "siege", abherald: "rise", abvessel: "rise", abmanif: "rise", faceless: "rise" };
+var RCTMAP = { fort: "castle", citadel: "castle", general: "foot", raider: "fighter", infiltrator: "rogue", archmage: "wizard", maelstrom: "storm", hydra: "dragon", chimera: "monster", abomination: "monster", juggernaut: "siege", abherald: "rise", abvessel: "rise", abmanif: "rise", faceless: "rise" };
 function rcRecipe(id) {
   var d = def(id);
   return RCT[RCTMAP[id] || id] || RCT[RCTMAP[d && d.base]] || RCT[d && d.base] || RCT.rise;

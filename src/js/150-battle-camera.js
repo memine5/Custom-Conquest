@@ -2162,7 +2162,7 @@ function fstrike(u, b) {
     kw(u, "eldritch blast") ||
     (kw(u, "rampage") && b.att[u.owner] && b.round === 0) ||
     (kw(u, "stampede") && b.round === 0) ||
-    (u.def === "siege" && tU(u, "sgdef") && !b.att[u.owner]) ||
+    (tType(u) === "siege" && tU(u, "sgdef") && !b.att[u.owner]) ||
     fortress(b, u.owner) ||
     bastion(b, u.owner) ||
     hasSt(u,"Granted: First strike") ||
@@ -2201,7 +2201,7 @@ function rollSet(b, us) {
     if (b.ss) {
       /* every Storm surge rolls one d8 per surging unit, unless a card says otherwise */
       n = 1;
-      f = (u.def === "archmage" && u.el === "enc") || tU(u, "sn10") ? 10 : 8;
+      f = (u.def === "archmage" && u.el === "enc") || (u.def !== "chimera" && tU(u, "sn10")) ? 10 : 8;
     }
     f = madTier(b, u, f);
     if (kw(u, "rampage") && b.att[u.owner] && b.round === 0) n++;
@@ -2261,7 +2261,7 @@ function rollSet(b, us) {
       });
       for (i = 0; i < Math.min(10, Math.floor(c / 5)); i++) push(d8 ? 8 : 6);
     }
-    if (u.def === "siege" && b.att[u.owner] && tU(u, "sgatk")) push(8);
+    if (tType(u) === "siege" && b.att[u.owner] && tU(u, "sgatk")) push(8);
   });
   us.forEach(function (u) {
     if (rwGet(u)) {
@@ -2314,15 +2314,15 @@ function okT(b, src, only, l1, v) {
   if (en.length && (G.battles || []).indexOf(b) >= 0) {
     var bg = {};
     inB(b).forEach(function (u) {
-      if (u.def === "fighter" && u.hp > 0 && !u.dead && tU(u, "fguard")) bg[u.owner] = 1;
+      if (tType(u) === "fighter" && u.hp > 0 && !u.dead && tU(u, "fguard")) bg[u.owner] = 1;
     });
     en = en.filter(function (u) {
-      return !bg[u.owner] || u.def === "fighter" || lvlB(u, b) !== 2;
+      return !bg[u.owner] || tType(u) === "fighter" || lvlB(u, b) !== 2;
     });
   }
   if (!en.length) return [];
   /* Cutthroat: in the first combat round the hits go to the highest level units */
-  if (!l1 && b.round === 0 && kw(src, "cutthroat")) {
+  if (!l1 && (b.round === 0 || kw(src, "the infiltrator")) && kw(src, "cutthroat")) {
     /* castles are skipped; with nothing else there, the normal priority applies */
     var oth = en.filter(function (u) {
       return u.def !== "castle" && u.def !== "citadel";
@@ -2425,13 +2425,13 @@ function dealHit(x, t, res, amt) {
 }
 /* Poisoners' guild: a first round hit destroys a non-elite unit outright (never a castle) */
 function rgPoison(x, t) {
-  if (!CTX || CTX.round !== 0 || !x.u || x.u.def !== "rogue" || !tU(x.u, "rpois")) return false;
+  if (!CTX || CTX.round !== 0 || !x.u || tType(x.u) !== "rogue" || !tU(x.u, "rpois")) return false;
   var d = def(t.def);
   return t.def !== "castle" && t.def !== "citadel" && !(d && d.elite);
 }
 /* Thieves' guild: 1g for each enemy unit a Rogue destroys, taken from its owner when there is one */
 function rgSteal(x, t) {
-  if (!x.u || x.u.def !== "rogue" || !tU(x.u, "rthief")) return;
+  if (!x.u || tType(x.u) !== "rogue" || !tU(x.u, "rthief")) return;
   var me = x.u.owner;
   G.gold[me]++;
   if (t.owner !== 9 && G.gold[t.owner] > 0) G.gold[t.owner]--;
@@ -2497,8 +2497,8 @@ function applyHits(b, rolls, only) {
     if (kw(x.u, "blind rage") && x.v >= 15) n *= 2;
     if (kw(x.u, "immovable object") && !b.att[x.u.owner]) n *= 2;
     if (kw(x.u, "draconic wrath") && b.round % 2 === 1) n *= 2;
-    if (x.u.def === "fighter" && x.v >= 10 && tU(x.u, "fcrit")) n *= 2;
-    if (x.u.def === "dragon" && x.v >= 11 && tU(x.u, "dcrit")) n *= 2;
+    if (tType(x.u) === "fighter" && x.v >= 10 && tU(x.u, "fcrit")) n *= 2;
+    if (tType(x.u) === "dragon" && x.v >= 11 && tU(x.u, "dcrit")) n *= 2;
     var base = x.dm || (kw(x.u, "slashing winds") ? 2 : 1);
     for (var i = 0; i < n; i++) {
       var t = pick1(b, x.u, only, false, x.v);
@@ -2787,8 +2787,8 @@ function hitMult(b, x) {
   if (kw(x.u, "blind rage") && x.v >= 15) n *= 2;
   if (kw(x.u, "immovable object") && !b.att[x.u.owner]) n *= 2;
   if (kw(x.u, "draconic wrath") && b.round % 2 === 1) n *= 2;
-  if (x.u.def === "fighter" && x.v >= 10 && tU(x.u, "fcrit")) n *= 2;
-  if (x.u.def === "dragon" && x.v >= 11 && tU(x.u, "dcrit")) n *= 2;
+  if (tType(x.u) === "fighter" && x.v >= 10 && tU(x.u, "fcrit")) n *= 2;
+  if (tType(x.u) === "dragon" && x.v >= 11 && tU(x.u, "dcrit")) n *= 2;
   return n;
 }
 function okGroups(ok) {

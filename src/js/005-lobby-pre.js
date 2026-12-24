@@ -56,6 +56,7 @@
   var BASE = {
     general: "foot",
     raider: "fighter",
+    infiltrator: "rogue",
     archmage: "wizard",
     airship: "warship",
     maelstrom: "storm",
@@ -253,6 +254,27 @@
         "Sure footed",
         ["Training", "+1 to attack roll."],
         ["The Raider", "Reveals all hidden units and traps within 2 spaces and gets +5 to its retreat rolls."],
+      ],
+    ],
+    [
+      "infiltrator",
+      "The Infiltrator",
+      "Elite rogue",
+      2,
+      50,
+      "2d20",
+      3,
+      1,
+      [
+        "D5",
+        "Hero",
+        "Sure footed",
+        ["Stealth", "The Infiltrator is hidden while no enemy unit is in its space."],
+        ["Cutthroat", "The Infiltrator’s hits go to the highest level enemy units first in every combat round, skipping castles."],
+        [
+          "The Infiltrator",
+          "The spaces it walks, slips or retreats through become a hidden trail until your next Move phase ends. Other allied units get +1 move along it. It can slip out of a battle without a roll, after the first combat round or once allied units reinforce. It moves to an adjacent space with no enemy units.",
+        ],
       ],
     ],
     [
@@ -600,7 +622,7 @@
     try {
       var d = JSON.parse(localStorage.getItem(KEY));
       if (Array.isArray(d) && d.length)
-        return d.map(clean).concat(seed().filter(function (n) { return /^(rogue|abherald|abvessel|abmanif|faceless|abomination)$/.test(n.id) && !d.some(function (x) { return x.id === n.id; }); })).map(function (u) {
+        return d.map(clean).concat(seed().filter(function (n) { return /^(rogue|infiltrator|abherald|abvessel|abmanif|faceless|abomination)$/.test(n.id) && !d.some(function (x) { return x.id === n.id; }); })).map(function (u) {
           if (!u.icon && IC[u.id]) u.icon = IC[u.id];
           if (!u.base && BASE[u.id]) u.base = BASE[u.id];
           u.kw.forEach(function (k) {

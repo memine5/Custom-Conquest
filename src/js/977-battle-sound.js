@@ -3,7 +3,7 @@
    SNDBT[key](...) plays one sound through the kit (one voice per kind, quiet band, nothing lingers).
    Units fall into about 8 families (sndFamily): blade, magic, siege, beast, dragon, storm, ship, air; elites add a heavier thud. */
 var SNDBTFAM = {
-  foot: "blade", fighter: "blade", raider: "blade", general: "blade", rogue: "blade",
+  foot: "blade", fighter: "blade", raider: "blade", general: "blade", rogue: "blade", infiltrator: "blade",
   wizard: "magic", archmage: "magic", abherald: "magic", abvessel: "magic", abmanif: "magic", faceless: "magic",
   siege: "siege", juggernaut: "siege", castle: "siege", fort: "siege", citadel: "siege",
   monster: "beast", chimera: "beast", abomination: "beast", hydra: "beast",
@@ -32,7 +32,7 @@ var SNDBTFAM = {
   "boss-arcana": "magic",
   "boss-sleet": "magic",
 };
-var SNDBTELITE = { firstguardian: 1, juggernaut: 1, chimera: 1, raider: 1, general: 1, archmage: 1, airship: 1, maelstrom: 1, hydra: 1, citadel: 1, faceless: 1, "boss-blood": 1, "boss-momentum": 1, "boss-beast": 1, "boss-undead": 1, "boss-oath": 1, "boss-pact": 1, "boss-stone": 1, "boss-forge": 1, "boss-spark": 1, "boss-smoke": 1, "boss-illusion": 1, "boss-nature": 1, "boss-fate": 1, "boss-stars": 1, "boss-eclipse": 1, "boss-chord": 1, "boss-arcana": 1, "boss-sleet": 1 };
+var SNDBTELITE = { infiltrator: 1, firstguardian: 1, juggernaut: 1, chimera: 1, raider: 1, general: 1, archmage: 1, airship: 1, maelstrom: 1, hydra: 1, citadel: 1, faceless: 1, "boss-blood": 1, "boss-momentum": 1, "boss-beast": 1, "boss-undead": 1, "boss-oath": 1, "boss-pact": 1, "boss-stone": 1, "boss-forge": 1, "boss-spark": 1, "boss-smoke": 1, "boss-illusion": 1, "boss-nature": 1, "boss-fate": 1, "boss-stars": 1, "boss-eclipse": 1, "boss-chord": 1, "boss-arcana": 1, "boss-sleet": 1 };
 /* the family of a unit id; anything else is a plain thud */
 function sndFamily(id) {
   return SNDBTFAM[id] || "plain";

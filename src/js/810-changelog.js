@@ -37,11 +37,14 @@ var CHANGELOG = [
       ["battle", ["Bosses are now level 2, so attacks reach them sooner."]],
       [
         "units",
-        ["New hero unit, the Rogue (5g): hidden while no enemy is in or next to its space, and in the first combat round it hits the highest level units first, skipping castles. It rolls 1d10."],
+        ["New hero unit, the Rogue (5g): hidden while no enemy is in or next to its space, and in the first combat round it hits the highest level units first, skipping castles. It rolls 1d10.",
+          "New elite, the Infiltrator: hidden unless an enemy is in its space, and it hits the highest level units every combat round. It leaves a hidden trail that gives allies +1 move, and can slip out of battles.",
+          "Treasure cards that name a unit now also affect its elite, except the Chimera. Deep hold does not change the Airship.",],
       ],
       [
         "cards",
         [
+          "Fresh Meat now gives 5 Foot Soldiers at each castle you own at the start of every Draw phase.",
           "A new Rogues Treasure card: Poisoners’ guild (destroy non-elites in round 1), Thieves’ guild (1g per kill) or Explorers’ guild (+1 move, disable a Trap card).",
           "Fighter Treasure cards have a new option, Bodyguards: Fighters lose Training, gain Tough and are hit before your other level 2 units.",
           "Stone Road is now a construction you build for 20g with Master Builder. Over sea spaces it lays pontoons that never sink.",
@@ -53,7 +56,7 @@ var CHANGELOG = [
       ],
       ["misc", ["Chronicle: the game writes the story of the war. Big battles get a name and a banner, and the results box has a timeline, a map replay and one award for each player.", "Settings has a new Reduce motion box, which skips or stills moving effects and camera moves.", "The side panel tab that lists everything that has happened is called Log."]],
       ["misc", ["The lock-in button shows the current step and the next one, for example \u201cPlan done: Ready for Go (1/2)\u201d and \u201cGo done: Ready for Combat (1/2)\u201d, and the same for Combat\u2019s Plan and Strike."]],
-      ["cards", ["Hoard keeper gives at most 20g per turn."]],
+      ["cards", ["Hoard keeper now pays 5g for each Dragon that stayed this turn in a space with your Castle, up to 20g per turn."]],
       ["rules", ["The Worldbound boss is on by default in new lobbies (it still needs World bosses)."]],
       ["cards", ["Sanctuary also stops battles on its space, so no declared battle starts there this turn."]],
       ["rules", ["With Milestone effects, slipstreams open on turn 15 next to the wind tunnels. Currents through open sea link every pair of capitals, and ships and Flying units that start on one get +1 move along it."]],

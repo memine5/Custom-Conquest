@@ -170,9 +170,9 @@ function freshMeat() {
     if (!(f.fresh[k] > 0)) return;
     var n = 0;
     G.units.slice().forEach(function (u) {
-      if (!u.dead && u.owner === k && u.def === "castle") {
-        addUnit("foot", k, u.at);
-        n++;
+      if (!u.dead && !u.cd && u.owner === k && (u.def === "castle" || u.def === "citadel")) {
+        for (var i = 0; i < 5; i++) addUnit("foot", k, u.at);
+        n += 5;
         if (fmat.indexOf(u.at) < 0) fmat.push(u.at);
       }
     });
