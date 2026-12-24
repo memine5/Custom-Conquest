@@ -857,7 +857,7 @@ CHCRUN.bbpath = function (k, o) {
   madTier = function (b, u, f) {
     var r = mt.apply(this, arguments);
     try {
-      if (u && isSeat(u.owner) && b && r === f && G && G.bs) {
+      if (u && isSeat(u.owner) && b && r === f && G && G.bs && !priClean(u)) {
         var bu = G.bs.lairs.map(function (L) {
           return bossUnit(L);
         }).filter(function (x) {

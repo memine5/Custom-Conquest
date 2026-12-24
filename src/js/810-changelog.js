@@ -40,7 +40,9 @@ var CHANGELOG = [
         ["New hero unit, the Rogue (5g): hidden while no enemy is in or next to its space, and in the first combat round it hits the highest level units first, skipping castles. It rolls 1d10.",
           "New elite, the Infiltrator: hidden unless an enemy is in its space, and it hits the highest level units every combat round. It leaves a hidden trail that gives allies +1 move, and can slip out of battles.",
           "Treasure cards that name a unit now also affect its elite, except the Chimera. Deep hold does not change the Airship.",
-          "Elites and bosses can no longer be Silenced.",],
+          "Elites and bosses can no longer be Silenced.",
+          "New unit: the Priest, a 5g level 3 Hero with Mend (can save an allied unit from death) and Cleanse (allied units in its space can’t have their move or attack rolls lowered).",
+          "Guardians can now be Scary: enemy units in their battle get -1 to attack rolls.",],
       ],
       [
         "cards",

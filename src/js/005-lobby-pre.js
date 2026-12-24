@@ -5,6 +5,7 @@
       fighter: "🐴",
       wizard: "🧙",
       rogue: "🥷",
+      priest: "📿",
       warship: "⛵",
       monster: "👹",
       siege: "💣",
@@ -127,6 +128,22 @@
         "Sure footed",
         ["Stealth", "The Rogue is hidden while no enemy unit is in or next to its space."],
         ["Cutthroat", "In the first combat round, the Rogue’s hits go to the highest level enemy units first, skipping castles."],
+      ],
+    ],
+    [
+      "priest",
+      "Priest",
+      "Healing Hand",
+      3,
+      5,
+      "1d6",
+      2,
+      0,
+      [
+        "Hero",
+        "Sure footed",
+        ["Mend", "Once each combat round, when another allied unit in the battle would die, roll a d6. On a 6+ it survives with 1 HP. Each extra allied Priest adds +1 to the roll, up to +5."],
+        ["Cleanse", "Allied units in the Priest’s space can’t have their move or attack rolls lowered."],
       ],
     ],
     [
@@ -622,7 +639,7 @@
     try {
       var d = JSON.parse(localStorage.getItem(KEY));
       if (Array.isArray(d) && d.length)
-        return d.map(clean).concat(seed().filter(function (n) { return /^(rogue|infiltrator|abherald|abvessel|abmanif|faceless|abomination)$/.test(n.id) && !d.some(function (x) { return x.id === n.id; }); })).map(function (u) {
+        return d.map(clean).concat(seed().filter(function (n) { return /^(rogue|priest|infiltrator|abherald|abvessel|abmanif|faceless|abomination)$/.test(n.id) && !d.some(function (x) { return x.id === n.id; }); })).map(function (u) {
           if (!u.icon && IC[u.id]) u.icon = IC[u.id];
           if (!u.base && BASE[u.id]) u.base = BASE[u.id];
           u.kw.forEach(function (k) {

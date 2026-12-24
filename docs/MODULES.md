@@ -12,18 +12,18 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 227 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 268 | Movement glide | glideFor |
-| `150-battle-camera.js` | 4426 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 4430 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 485 | Win conditions | allyIntent |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
 | `190-starting-army.js` | 238 | Starting army |  |
-| `200-sandbox.js` | 4046 | Testing sandbox | render |
+| `200-sandbox.js` | 4049 | Testing sandbox | render |
 | `210-treasure-deck.js` | 559 | Treasure deck |  |
 | `220-blood-deck.js` | 429 | Blood deck effects |  |
 | `230-greed-deck.js` | 618 | Greed deck effects |  |
 | `240-momentum-deck.js` | 545 | Momentum deck effects |  |
 | `250-nature-deck-traps.js` | 627 | Nature deck effects and trap system |  |
-| `260-fate-deck.js` | 481 | Fate deck effects | applyIntent |
+| `260-fate-deck.js` | 482 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 299 | Premonition window |  |
 | `280-plague-deck.js` | 2613 | Plague deck effects |  |
 | `290-visual-polish-diff.js` | 669 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 207 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 832 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 834 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -167,7 +167,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `976-turn-hooks.js` | 79 | Turn flow and gold sounds (request CC): the hook | render |
 | `977-battle-sound.js` | 199 | Battle and dice sounds (request CD): recipes only, the hooks are in 978 |  |
 | `978-battle-hooks.js` | 180 | Battle and dice sounds (request CD): the hooks | arShell, arRolls, bfxPlay, arHit, arDie, arenaRetreat, arCastle, arDungeon, showSum, rwUI |
-| `979-recruit-fx.js` | 668 | Recruit animations (request CE): every unit type has its own picture when it is bought | render |
+| `979-recruit-fx.js` | 680 | Recruit animations (request CE): every unit type has its own picture when it is bought | render |
 | `980-move-sound.js` | 103 | Moves and units sounds (request CE): recipes only, the hooks are in 981 |  |
 | `981-move-hooks.js` | 108 | Moves and units sounds (request CE): the hooks | render, perform, select |
 | `982-ui-sound.js` | 58 | Menus and UI sounds (request CF): recipes only, the hooks are in 983 |  |
@@ -252,7 +252,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-oath-sound.js` | 233 | Oath sounds (request HO): a soft choir, struck bells and high chimes. Smite and the Divine Intervention strike are hits of power instead: cracks, zaps, thumps and rumbles. one(t, n, B): t |  |
 | `998-oath-fx.js` | 398 | Oath card effects on the map (request HP): gold light, halos, bells and candles |  |
 | `998-pact-deck.js` | 1015 | Pact deck (Request HU): a fae Patron posts Demands, you pick a Boon to go with each one. | loadLib, secretCard, settle, fightRound0, startBattles, doMove, doBuy, doPlayFx, doRetreat, doDiscard, doTSell, commit, drawPhase, nextPhase, snapshot, renderHandBar, render |
-| `998-pact-boons.js` | 800 | Pact deck (Request HU), part 2: the 27 Boon and Bane pairs. PABOONS | rollSet, madTier, kw, mvOf, okT, autoHid, doPlayFx, doBuy |
+| `998-pact-boons.js` | 801 | Pact deck (Request HU), part 2: the 27 Boon and Bane pairs. PABOONS | rollSet, madTier, kw, mvOf, okT, autoHid, doPlayFx, doBuy |
 | `998-pact-cards.js` | 441 | Pact deck (Request HU), part 3: the 16 card effects. | fxOpts2, fxWhyNot, rollSet, dealHit0, fightRound0, paStartTurn, counterNeeded, doCounter |
 | `998-pact-anims.js` | 132 | Pact animations (request HW): draw |  |
 | `998-pact-fx.js` | 299 | Pact card effects on the map (request HW): lilac fae magic, thorns, moths, glass and gold |  |
@@ -264,5 +264,6 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-rogue-guilds.js` | 30 | Explorers' guild (Rogue Treasure card): each Rogue disables the first Trap card it triggers | trigTraps |
 | `998-infiltrator.js` | 263 | The Infiltrator (Rogue elite): a hidden trail and Slip away | commit, nextPhase, stRoadEdges, reachCore, joinFrom, applyIntent, rwSideBtns, rtOpts, rtPick, rtBar, snapshot, render |
 | `998-silence-immune.js` | 36 | Elites and bosses can't be Silenced (the First Guardian and the Faceless One are elites too) | setSt, hasSt, maelSilenced |
+| `998-priest-scary.js` | 88 | The Priest (Mend, Cleanse) and the guardian keyword Scary | rollSet |
 | `998-depths-gate.js` | 12 | Dungeon depths: the turn waits for the Leave / Go deeper choice (Request IN) | nextPhase |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

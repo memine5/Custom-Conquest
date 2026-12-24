@@ -4,7 +4,7 @@
    Units fall into about 8 families (sndFamily): blade, magic, siege, beast, dragon, storm, ship, air; elites add a heavier thud. */
 var SNDBTFAM = {
   foot: "blade", fighter: "blade", raider: "blade", general: "blade", rogue: "blade", infiltrator: "blade",
-  wizard: "magic", archmage: "magic", abherald: "magic", abvessel: "magic", abmanif: "magic", faceless: "magic",
+  wizard: "magic", archmage: "magic", priest: "magic", abherald: "magic", abvessel: "magic", abmanif: "magic", faceless: "magic",
   siege: "siege", juggernaut: "siege", castle: "siege", fort: "siege", citadel: "siege",
   monster: "beast", chimera: "beast", abomination: "beast", hydra: "beast",
   dragon: "dragon",

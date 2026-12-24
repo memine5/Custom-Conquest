@@ -177,7 +177,7 @@ function bossLairText(n) {
   madTier = function (b, u, f) {
     f = mt.apply(this, arguments);
     try {
-      if (u && b && bossAliveAt(b.at, "rot") && bossFoe(bossSideAt(b.at), u.owner)) {
+      if (u && b && bossAliveAt(b.at, "rot") && bossFoe(bossSideAt(b.at), u.owner) && !priClean(u)) {
         var i = MADTIERS.indexOf(f);
         if (i >= 0) return MADTIERS[Math.min(MADTIERS.length - 1, i + 1)];
       }

@@ -1983,7 +1983,7 @@ function rndDice() {
     return a - b;
   });
 }
-var GKW = ["first strike", "training", "arcane sight", "powerful attack", "tough"],
+var GKW = ["first strike", "training", "arcane sight", "powerful attack", "tough", "scary"],
   GKCH = 0.3;
 function gname(k) {
   return k.charAt(0).toUpperCase() + k.slice(1);
@@ -3323,7 +3323,7 @@ function nextPhase() {
         ? Math.max(
             0,
             mvOf(u) +
-              (hasSt(u,"Slowed") ? 1 : 0) -
+              (hasSt(u, "Slowed") && !priClean(u) ? 1 : 0) -
               stormPen(u),
           )
         : 0;

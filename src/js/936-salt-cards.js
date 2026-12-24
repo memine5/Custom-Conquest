@@ -2,7 +2,7 @@
 /* one die tier lower for the enemies of a caster of Spreading Madness (d20 > d12 > d10 > d8 > d6, never below d6) */
 var MADTIERS = [20, 12, 10, 8, 6];
 function madTier(b, u, f) {
-  if (!b || !b.mad || !u) return f;
+  if (!b || !b.mad || !u || priClean(u)) return f;
   var low = Object.keys(b.mad).some(function (k) {
     return foe(u.owner, +k);
   });

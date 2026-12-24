@@ -389,7 +389,7 @@ function ascUnmask(u) {
     var out = rs.apply(this, arguments);
     try {
       out.forEach(function (x) {
-        if (x.fc !== 6 && horr(b, x.o)) {
+        if (x.fc !== 6 && horr(b, x.o) && !(x.u && priClean(x.u))) {
           x.v -= 1;
           x.hit = x.v >= RULES.hit;
         }

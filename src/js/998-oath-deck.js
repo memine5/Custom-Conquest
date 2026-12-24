@@ -819,7 +819,7 @@ CHCRUN.oapen = function (k, o) {
           f.oam.forEach(function (m) {
             if (m.at !== b.at) return;
             if (m.foe) {
-              if (m.t === G.turn && x.o !== m.k && foe(m.k, x.o)) d += m.v;
+              if (m.t === G.turn && x.o !== m.k && foe(m.k, x.o) && !(m.v < 0 && priClean(x.u))) d += m.v;
             } else if (m.once) {
               if (x.o === m.k && !(b.att && b.att[x.o]) && (m.bt === undefined || m.bt === G.turn)) {
                 m.bt = G.turn;

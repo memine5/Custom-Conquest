@@ -199,7 +199,7 @@ CHCRUN.trophy = function (k, o) {
   madTier = function (b, u, f) {
     f = mt.apply(this, arguments);
     try {
-      if (G && G.bs && b && u && b.at !== undefined) {
+      if (G && G.bs && b && u && b.at !== undefined && !priClean(u)) {
         var hit = inB(b).some(function (x) {
           return !x.dead && x.owner !== 9 && trophyHas(x.owner, "undead") && foe(x.owner, u.owner);
         });
@@ -326,7 +326,7 @@ function tpWingsAny() {
       if (G && G.bs)
         G.units.forEach(function (u) {
           if (u.dead || u.owner === 9 || !trophyHas(u.owner, "momentum")) return;
-          u.left = Math.max(0, mvOf(u) - (hasSt(u, "Slowed") ? 1 : 0) - stormPen(u));
+          u.left = Math.max(0, mvOf(u) - (hasSt(u, "Slowed") && !priClean(u) ? 1 : 0) - stormPen(u));
           u.wg = G.turn;
         });
     } catch (e) {}

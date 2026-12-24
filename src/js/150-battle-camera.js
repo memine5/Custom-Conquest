@@ -2211,22 +2211,22 @@ function rollSet(b, us) {
         (kw(u, "training") || fortress(b, u.owner) || bastion(b, u.owner) ? 1 : 0) +
         (tactics(b, u) ? 1 : 0) -
         pen[u.owner] +
-        cardMod(b, u.owner),
-      mi = hasSt(u, "Blinded") ? 1 : 0;
+        (priClean(u) ? Math.max(0, cardMod(b, u.owner)) : cardMod(b, u.owner)),
+      mi = hasSt(u, "Blinded") && !priClean(u) ? 1 : 0;
     function push(faces) {
       var bb = bn - mi;
       if (mi) {
         mi = 0;
         clrSt(u, "Blinded");
       }
-      var wr = !!rwGet(u),
+      var wr = !!rwGet(u) && !(priClean(u) && rwGet(u) === "min"),
         r = rw(u, faces),
         v = r + bb;
       if (b.fav && b.fav[u.owner] && v < RULES.hit) {
         r = rw(u, faces);
         v = r + bb;
       }
-      if (b.unl && b.unl[u.owner] && v >= RULES.hit) {
+      if (b.unl && b.unl[u.owner] && v >= RULES.hit && !priClean(u)) {
         r = rw(u, faces);
         v = r + bb;
       }
@@ -2457,6 +2457,10 @@ function dealHit0(x, t, res, amt) {
   t.hp -= amt;
   if (t.hp > 0) return;
   var d = def(t.def);
+  if (!kw(t, "capturable") && priMend(t)) {
+    t.hp = 1;
+    return;
+  }
   if (kw(t, "capturable")) {
     if (t.ofo === undefined) t.ofo = t.owner;
     res.cap.push(F[x.o].name + " defeats " + F[t.owner].name + "\u2019s " + d.name + ", which will join the victor");
