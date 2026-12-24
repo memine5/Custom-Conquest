@@ -14,7 +14,7 @@ var bfx = (function () {
     TS = 0.7,
     FN = {},
     HIT = {},
-    MELEE = { foot: 1, fighter: 1, monster: 1, raider: 1, general: 1, chimera: 1, abomination: 1 },
+    MELEE = { foot: 1, fighter: 1, rogue: 1, monster: 1, raider: 1, general: 1, chimera: 1, abomination: 1 },
     SCH = { nec: 0, div: 1, evo: 2, abj: 3, enc: 4 };
   function cl(x) {
     return x < 0 ? 0 : x > 1 ? 1 : x;
@@ -83,6 +83,10 @@ reg('foot',1.0,function(c,t){
  for(var i=0;i<3;i++){var o=i*.12,d=lunge(t,.7+o,1.2+o,70);icon(c,'🗡️',AX-18+i*18,Y-14+i*14,26,d,0,false);if(t>1.0+o&&t<1.4+o)spark(c,t,1.0+o,TX-28,Y-14+i*14,4)}});
 reg('fighter',1.05,function(c,t){
  icon(c,'🐴',AX,Y,44,lunge(t,.7,1.3,80),0,false);slash(c,t,1.0,TX-6,Y-4,'#fff',.9,70,.4);spark(c,t,1.05,TX-6,Y,6)});
+reg('rogue',1.1,function(c,t){
+ var s=seg(t,.2,.75);if(s>0&&s<1){c.globalAlpha=1-s;c.fillStyle='#8a8f9c';for(var i=0;i<9;i++){c.beginPath();c.arc(AX+Math.cos(i*.7)*26*s,Y+Math.sin(i*1.9)*14*s,9+s*10,0,6.283);c.fill()}c.globalAlpha=1}
+ icon(c,'🥷',AX,Y,44,lunge(t,.6,1.3,90),0,false);
+ slash(c,t,.95,TX-6,Y-4,'#e8eefc',.8,58,.3);slash(c,t,1.12,TX-4,Y+2,'#c8a8ff',-.8,58,.3);spark(c,t,1.1,TX-6,Y,7,'#e8eefc')});
 reg('wizard',1.25,function(c,t){
  icon(c,'🧙',AX,Y,44,0,0,false);flash(c,t,.6,AX+22,Y-20,30,'#ffd27a',.4);
  var u=seg(t,.8,1.25);if(u>0&&u<1){var p=arcPos(u,AX+22,Y-20,TX,Y,38);var pts=[];for(var i=0;i<6;i++){var q=arcPos(Math.max(0,u-i*.04),AX+22,Y-20,TX,Y,38);pts.push(q)}trail(c,pts,'rgba(255,120,30,.7)',7);orb(c,p[0],p[1],7,'#ff8a1e')}

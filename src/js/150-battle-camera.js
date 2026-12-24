@@ -2310,7 +2310,29 @@ function okT(b, src, only, l1, v) {
         return !ab[u.owner] || (u.def === "fort" && kw(u, "absorb"));
       });
   }
+  /* Bodyguards: in a real battle, a living Bodyguard Fighter is hit before the other level 2 units of its side */
+  if (en.length && (G.battles || []).indexOf(b) >= 0) {
+    var bg = {};
+    inB(b).forEach(function (u) {
+      if (u.def === "fighter" && u.hp > 0 && !u.dead && tU(u, "fguard")) bg[u.owner] = 1;
+    });
+    en = en.filter(function (u) {
+      return !bg[u.owner] || u.def === "fighter" || lvlB(u, b) !== 2;
+    });
+  }
   if (!en.length) return [];
+  /* Cutthroat: in the first combat round the hits go to the highest level units */
+  if (!l1 && b.round === 0 && kw(src, "cutthroat")) {
+    var top = Math.max.apply(
+      null,
+      en.map(function (u) {
+        return lvlB(u, b);
+      }),
+    );
+    return en.filter(function (u) {
+      return lvlB(u, b) === top;
+    });
+  }
   var mn = Math.min.apply(
       null,
       en.map(function (u) {

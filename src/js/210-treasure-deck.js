@@ -8,7 +8,7 @@ var TROWS = [
     c: { k: "footmv", n: "Quick march", t: "Foot Soldiers get +1 move." } },
   { id: "fighter", n: "Fighters",
     a: { k: "fcrit", n: "Duelling", t: "Fighters lose Alert. They deal 2 hits on a roll of 10+." },
-    b: { k: "fhide", n: "Shadows", t: "Fighters lose Training. They are hidden while not next to enemy units." },
+    b: { k: "fguard", n: "Bodyguards", t: "Fighters lose Training. They gain Tough and are hit before your other level 2 units." },
     c: { k: "fswap", n: "Shield wall", t: "When Fighters reinforce a battle, they swap places with a unit in it. That unit retreats to an adjacent space." } },
   { id: "wizard", n: "Wizards",
     a: { k: "wizadj", n: "Last spell", t: "Wizards lose First strike. When a Wizard dies in battle, it rolls one last attack." },
@@ -66,7 +66,7 @@ TROWS.forEach(function (r) {
 var TMOD = [
   ["footT", "foot", ["strength in numbers"], ["tough"]],
   ["fcrit", "fighter", ["alert"], []],
-  ["fhide", "fighter", ["training"], []],
+  ["fguard", "fighter", ["training"], ["tough"]],
   ["wizadj", "wizard", ["first strike"], []],
   ["wizpw", "wizard", ["arcane sight"], ["powerful attack"]],
   ["shipmv", "warship", ["manned guns"], []],
@@ -214,18 +214,11 @@ function stormPen(u) {
 }
 function autoHid(u) {
   if (u.hid) return true;
-  if (u.dead || u.def === "guardian" || !G.tr) return false;
-  var o = u.owner,
-    c = cells[u.at];
-  if (
-    u.def === "fighter" &&
-    tU(u, "fhide") &&
-    !G.units.some(function (x) {
-      return !x.dead && x.owner !== o && (x.at === u.at || c.nb.indexOf(x.at) >= 0);
-    })
-  )
-    return true;
-  return false;
+  if (u.dead || u.def === "guardian" || !kw(u, "stealth") || !cells[u.at]) return false;
+  var c = cells[u.at];
+  return !G.units.some(function (x) {
+    return !x.dead && !x.cd && x.owner !== 9 && foe(x.owner, u.owner) && (x.at === u.at || c.nb.indexOf(x.at) >= 0);
+  });
 }
 function footNeg() {
   return false;

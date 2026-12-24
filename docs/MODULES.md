@@ -12,13 +12,13 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 227 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 268 | Movement glide | glideFor |
-| `150-battle-camera.js` | 4378 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 4400 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 485 | Win conditions | allyIntent |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
 | `190-starting-army.js` | 238 | Starting army |  |
-| `200-sandbox.js` | 4041 | Testing sandbox | render |
-| `210-treasure-deck.js` | 553 | Treasure deck |  |
+| `200-sandbox.js` | 4045 | Testing sandbox | render |
+| `210-treasure-deck.js` | 546 | Treasure deck |  |
 | `220-blood-deck.js` | 429 | Blood deck effects |  |
 | `230-greed-deck.js` | 618 | Greed deck effects |  |
 | `240-momentum-deck.js` | 545 | Momentum deck effects |  |
@@ -73,7 +73,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `740-unit-pick.js` | 276 | unit pick list for the card box: rows with icon, HP and badges (copies, attachments, disguises...), grouped by space, and picking a unit by clicking it on the map | tokClick, drawTokens |
 | `750-card-seals.js` | 164 | card seals: small stamps on cards that work differently from normal. The seals come from the game's own rules (the lists below and where the card sits), never from reading the card text, so editing a card's text can't change them. | renderHandBar, loadLib, doPlayFx |
 | `760-declared-battles.js` | 113 | Declared battles | render |
-| `770-token-keywords.js` | 158 | Keyword icons | drawTokens |
+| `770-token-keywords.js` | 160 | Keyword icons | drawTokens |
 | `780-ready-nudge.js` | 52 | "Everyone's ready, waiting for you" popup + chime (online only) | render |
 | `820-card-short.js` | 63 | shorter wording for long card descriptions |  |
 | `830-move-plan.js` | 329 | Move phase split into Plan and Go | nextPhase, applyIntent, commit, snapshot, drawTokens, nextLabel, render |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 207 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 822 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 827 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -101,7 +101,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `907-bottom-bars.js` | 14 | Bottom bar: the battle summary slides up from the top edge of the hand, over the map. It is an overlay, so the map never changes size. |  |
 | `909-misdirect-tag.js` | 30 | Misdirection: the misdirected enemy group is tagged in the arena so everyone can see who is affected | arTok |
 | `910-pile-view.js` | 79 | Hand bar tabs: Hand / Discard / Deck. The piles are shown with Lasting cards first, then alphabetical order, so the deck order is never leaked | renderHandBar |
-| `913-bash-fx.js` | 396 | Bash animations: every unit type has its own attack in the battle arena |  |
+| `913-bash-fx.js` | 400 | Bash animations: every unit type has its own attack in the battle arena |  |
 | `914-spark-deck.js` | 812 | Spark deck (fire, embers and ash: ignited spaces, fire walls, explosions) | loadLib, TRAPT_NAME, trapIcon, conquest, stormSurge, startBattles, kw, fxOpts2, fxWhyNot, drawTrapIcons |
 | `915-deck-order.js` | 40 | Deck order in the deck lists: Stone, Smoke, Spark, Sleet, Nature sit side by side | loadLib |
 | `916-root-bridge.js` | 304 | Walkable sea (Root Bridge now, Frozen Sea later) | fxOpts2, fxWhyNot, calcReach, doMove, strandFix, drawTrapIcons |
@@ -167,7 +167,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `976-turn-hooks.js` | 79 | Turn flow and gold sounds (request CC): the hook | render |
 | `977-battle-sound.js` | 199 | Battle and dice sounds (request CD): recipes only, the hooks are in 978 |  |
 | `978-battle-hooks.js` | 180 | Battle and dice sounds (request CD): the hooks | arShell, arRolls, bfxPlay, arHit, arDie, arenaRetreat, arCastle, arDungeon, showSum, rwUI |
-| `979-recruit-fx.js` | 642 | Recruit animations (request CE): every unit type has its own picture when it is bought | render |
+| `979-recruit-fx.js` | 661 | Recruit animations (request CE): every unit type has its own picture when it is bought | render |
 | `980-move-sound.js` | 103 | Moves and units sounds (request CE): recipes only, the hooks are in 981 |  |
 | `981-move-hooks.js` | 108 | Moves and units sounds (request CE): the hooks | render, perform, select |
 | `982-ui-sound.js` | 58 | Menus and UI sounds (request CF): recipes only, the hooks are in 983 |  |

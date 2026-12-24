@@ -567,6 +567,8 @@ var GTERMS = [
     "Wind tunnels",
     "Paths that link all capitals once Milestone effects reach turn 15. Every kingdom's units get +1 move while moving along them. They only run over land spaces, never over sea.",
   ],
+  ["Stealth", "A unit with Stealth is hidden while no enemy unit is in or next to its space."],
+  ["Cutthroat", "In the first combat round, a unit with Cutthroat hits the highest level enemy units first."],
   ["Pontoon", "A walkable sea space. A built Pontoon lasts 5 turns, and land units still on it when it ends drown. Pontoons under a Stone Road never sink. Entering a pontoon costs a ship 1 extra move."],
   ["Stone Road", "A construction for Master Builder that costs 20g. It links one of your castles or constructions to your capital, and your units moving along it get +1 move."],
   [

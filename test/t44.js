@@ -35,10 +35,10 @@ set(3,{k:'trn',x:'foot'});ok(A.kw(f,'training'),'foot training');
 set(3,{k:'whp'});const ws=mu('warship',3,X);ws.hp=3;ws.tb=0;D.perform({a:'elites'});D.perform({a:'elites'});ok(ws.tb===1&&ws.hp===4,'warship +1hp');
 set(3,{k:'norampage'});const mo=mu('monster',3,X);mo.hp=1;ok(!A.kw(mo,'rampage'),'monster loses rampage');
 set(3,{k:'noflyd'});const dr=mu('dragon',3,X);ok(!A.kw(dr,'flying'),'dragon loses flying');
-set(3,{k:'fhide'});const fi=mu('fighter',3,X);G.units=G.units.filter(u=>u.owner===3||u.owner===9||u.at!==X);
-const sn=D.snapshot(1).G;ok(!sn.units.some(u=>u.id===fi.id),'fighter hidden from other seat');
+const rg=mu('rogue',3,X),fi=mu('fighter',3,X);G.units=G.units.filter(u=>u.owner===3||u.owner===9||u.at!==X);
+const sn=D.snapshot(1).G;ok(!sn.units.some(u=>u.id===rg.id),'rogue hidden from other seat');
 const en=mu('foot',1,C[X].nb.find(n=>!C[n].sea)||C[X].nb[0]);
-const sn2=D.snapshot(1).G;ok(sn2.units.some(u=>u.id===fi.id),'fighter revealed adjacent to enemy');
+const sn2=D.snapshot(1).G;ok(sn2.units.some(u=>u.id===rg.id),'rogue revealed adjacent to enemy');
 G.units=G.units.filter(u=>u!==en);
 // foot negates arcane sight
 set(3,{k:'footneg'});const wz=mu('wizard',1,X);const b={at:X,att:{},round:0,log:[],remote:{},assist:{}};

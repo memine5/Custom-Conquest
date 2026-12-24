@@ -36,8 +36,13 @@ var CHANGELOG = [
       ],
       ["battle", ["Bosses are now level 2, so attacks reach them sooner."]],
       [
+        "units",
+        ["New hero unit, the Rogue (5g): hidden while no enemy is in or next to its space, and in the first combat round it hits the highest level units first."],
+      ],
+      [
         "cards",
         [
+          "Fighter Treasure cards have a new option, Bodyguards: Fighters lose Training, gain Tough and are hit before your other level 2 units.",
           "Stone Road is now a construction you build for 20g with Master Builder. Over sea spaces it lays pontoons that never sink.",
           "Entering a pontoon costs a ship 1 extra move.",
           "New Stone card, Stonemasons: move one of your Walls, Shields or Pontoons to a new space and restore it.",

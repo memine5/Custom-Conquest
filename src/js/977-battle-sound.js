@@ -3,7 +3,7 @@
    SNDBT[key](...) plays one sound through the kit (one voice per kind, quiet band, nothing lingers).
    Units fall into about 8 families (sndFamily): blade, magic, siege, beast, dragon, storm, ship, air; elites add a heavier thud. */
 var SNDBTFAM = {
-  foot: "blade", fighter: "blade", raider: "blade", general: "blade",
+  foot: "blade", fighter: "blade", raider: "blade", general: "blade", rogue: "blade",
   wizard: "magic", archmage: "magic", abherald: "magic", abvessel: "magic", abmanif: "magic", faceless: "magic",
   siege: "siege", juggernaut: "siege", castle: "siege", fort: "siege", citadel: "siege",
   monster: "beast", chimera: "beast", abomination: "beast", hydra: "beast",

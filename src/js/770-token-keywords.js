@@ -6,6 +6,8 @@ var KWICON = {
   "sure footed": "🥾",
   "strength in numbers": "👥",
   hero: "🦸",
+  stealth: "🌫️",
+  cutthroat: "🔪",
   training: "🎯",
   alert: "🚨",
   "first strike": "⚡",

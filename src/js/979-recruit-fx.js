@@ -55,10 +55,22 @@ var RCP = {
     });
     rcDust(g, x, y, 5, 300, "#cdbf9a");
   },
+  rogue: function (g, x, y, col) {
+    rcDust(g, x, y, 10, 0, "#8a8f9c");
+    var h = rcT(g, x, y + 6, "🥷", 22);
+    rcA(h, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.15)", offset: 0.6 }, { transform: "scale(1)" }], { duration: 900, delay: 250, easing: "ease-out", fill: "both" });
+    rcRing(g, x, y, 28, 700, col);
+  },
   fighter: function (g, x, y, col) {
     var h = rcT(g, x, y + 6, "🐴", 22);
     rcA(h, [{ opacity: 0, transform: "translate(-70px,0)" }, { opacity: 1, transform: "translate(-30px,-3px)", offset: 0.3 }, { transform: "translate(0,0) rotate(0deg)", offset: 0.6 }, { transform: "translate(0,-6px) rotate(-18deg)", offset: 0.8 }, { transform: "translate(0,0) rotate(0deg)" }], { duration: 1100, easing: "ease-out" });
     rcDust(g, x - 18, y, 6, 250, "#c9b48a");
+    rcRing(g, x, y, 28, 650, col);
+  },
+  rogue: function (g, x, y, col) {
+    rcDust(g, x, y, 9, 0, "#8a8f9c");
+    var s = rcT(g, x, y + 6, "🥷", 22);
+    rcA(s, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.15)", offset: 0.6 }, { transform: "scale(1)" }], { duration: 800, delay: 250, easing: "ease-out", fill: "both" });
     rcRing(g, x, y, 28, 650, col);
   },
   juggernaut: function (g, x, y, col) {
@@ -277,6 +289,7 @@ function rcPlay(def, o, x, y) {
 var RCT = {
   foot: [[{ opacity: 0, transform: "translate(-34px,0)" }, { opacity: 1, transform: "translate(-26px,-5px)", offset: 0.12 }, { transform: "translate(-17px,0)", offset: 0.3 }, { transform: "translate(-9px,-5px)", offset: 0.5 }, { transform: "translate(0,0)", offset: 0.7 }, { transform: "translate(0,-4px)", offset: 0.82 }, { transform: "translate(0,0)" }], 1000, "linear", 0],
   fighter: [[{ opacity: 0, transform: "translate(46px,0)" }, { opacity: 1, transform: "translate(34px,-5px)", offset: 0.1 }, { transform: "translate(20px,0)", offset: 0.25 }, { transform: "translate(8px,-5px)", offset: 0.4 }, { transform: "translate(0,0)", offset: 0.55 }, { transform: "rotate(-16deg)", offset: 0.72 }, { transform: "rotate(0deg)" }], 900, "ease-out", 8],
+  rogue: [[{ opacity: 0, transform: "scale(.8)", filter: "brightness(0) blur(4px)" }, { opacity: 0.6, transform: "scale(1)", filter: "brightness(.3) blur(2px)", offset: 0.5 }, { opacity: 1, transform: "scale(1)", filter: "brightness(1) blur(0px)" }], 900, "ease-out", 0],
   wizard: [[{ opacity: 0, transform: "scale(.2) rotate(-200deg)", filter: "brightness(3)" }, { opacity: 1, transform: "scale(1.15) rotate(10deg)", filter: "brightness(1.8)", offset: 0.6 }, { transform: "scale(1) rotate(0deg)", filter: "brightness(1)" }], 900, "ease-out", 0],
   warship: [[{ opacity: 1, clipPath: "inset(100% 0 0 0)", transform: "translateY(14px)" }, { clipPath: "inset(0 0 0 0)", transform: "translateY(-4px) rotate(-5deg)", offset: 0.65 }, { transform: "translateY(1px) rotate(3deg)", offset: 0.82 }, { clipPath: "inset(0 0 0 0)", transform: "translateY(0) rotate(0deg)" }], 1100, "ease-out", 0],
   monster: [[{ opacity: 0, transform: "scale(.2,.05)" }, { opacity: 1, transform: "scale(.9,1.35)", offset: 0.45 }, { transform: "scale(1.15,.9)", offset: 0.65 }, { transform: "scale(1,1)" }], 800, "ease-out", 8],
@@ -376,6 +389,12 @@ var RCSC = {
       fxStreaks(g, x, y, 5, rcA, 0, 60, col);
       fxSparks(g, x, y, 8, rcA, D * 0.6, 30, ["#fff3b0", "#ffd25a"]);
     }
+  },
+  rogue: function (g, x, y, col, T, D) {
+    rcDust(g, x, y, 6, 0, "#8a8f9c");
+    rcDust(g, x - 10, y, 4, D * 0.2, "#6d7280");
+    rcDust(g, x + 10, y, 4, D * 0.35, "#6d7280");
+    rcRing(g, x, y + 6, 24, D * 0.6, col);
   },
   wizard: function (g, x, y, col, T, D) {
     var n = T >= 1 ? 3 : 2;

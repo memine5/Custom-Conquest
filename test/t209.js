@@ -30,7 +30,7 @@ const before=G().tr.pile[1].length;const sr=R.sell(1,0);ok(G().tr.pile[1].length
 const f=mk(1,land,'foot');
 give(1,'footT');ok(R.kw(f,'tough')&&!R.kw(f,'strength in numbers'),'Foot B: Tough, no Strength in numbers');none(1);ok(!R.kw(f,'tough')&&R.kw(f,'strength in numbers'),'no card: normal');
 const fi=mk(1,land,'fighter');give(1,'fcrit');ok(!R.kw(fi,'alert'),'Fighters A: lose Alert');
-give(1,'fhide');ok(!R.kw(fi,'training'),'Fighters B: lose Training');
+give(1,'fguard');ok(!R.kw(fi,'training')&&R.kw(fi,'tough'),'Fighters B: Tough, no Training');
 const wz=mk(1,land,'wizard');give(1,'wizadj');ok(!R.kw(wz,'first strike'),'Wizards A: lose First strike');
 give(1,'wizpw');ok(!R.kw(wz,'arcane sight')&&R.kw(wz,'powerful attack'),'Wizards B: Powerful attack, no Arcane sight');
 const sh=mk(1,land,'warship');const mv0=(none(1),R.mvOf(sh));give(1,'shipmv');ok(R.mvOf(sh)===mv0+1&&!R.kw(sh,'manned guns'),'Warships B: +1 move, no Manned guns');

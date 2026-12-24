@@ -25,7 +25,7 @@ for(const c of unitKeys){
   const m=w.RealmDebug().api;
   if(c.k==='footT')ok(m.kw(tu[0],'tough')&&!m.kw(tu[0],'strength in numbers')&&m.kw(ou,'strength in numbers'),'Foot: Tough kept, other group normal');
   if(c.k==='fcrit')ok(!m.kw(tu[0],'alert')&&m.kw(ou,'alert'),'Fighters: Alert lost only there');
-  if(c.k==='fhide')ok(!m.kw(tu[0],'training')&&m.kw(ou,'training'),'Fighters: Training lost only there');
+  if(c.k==='fguard')ok(!m.kw(tu[0],'training')&&m.kw(ou,'training')&&m.kw(tu[0],'tough')&&!m.kw(ou,'tough'),'Fighters: Training lost only there');
   if(c.k==='wizadj')ok(!m.kw(tu[0],'first strike')&&m.kw(ou,'first strike'),'Wizards: First strike lost only there');
   if(c.k==='wizpw')ok(m.kw(tu[0],'powerful attack')&&!m.kw(ou,'powerful attack'),'Wizards: Powerful attack only there');
   if(c.k==='shipmv')ok(R.mvOf(tu[0])===R.mvOf(ou)+1,'Warships: +1 move only there');

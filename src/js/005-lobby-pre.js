@@ -4,6 +4,7 @@
       foot: "🗡️",
       fighter: "🐴",
       wizard: "🧙",
+      rogue: "🥷",
       warship: "⛵",
       monster: "👹",
       siege: "💣",
@@ -109,6 +110,22 @@
         "Sure footed",
         ["First strike", "Rolls damage in the first strike phase."],
         ["Arcane sight", "Can hit 1 level higher in the target priority."],
+      ],
+    ],
+    [
+      "rogue",
+      "Rogue",
+      "Hidden Blade",
+      2,
+      5,
+      "1d8",
+      2,
+      0,
+      [
+        "Hero",
+        "Sure footed",
+        ["Stealth", "The Rogue is hidden while no enemy unit is in or next to its space."],
+        ["Cutthroat", "In the first combat round, the Rogue’s hits go to the highest level enemy units first."],
       ],
     ],
     [
@@ -478,6 +495,8 @@
     ["Strength in numbers", "Add 1d6 to your combat roll for every 5 allied Foot Soldier in a battle (max 10 dice)"],
     ["Training", "Increase this unit’s attack roll by 1."],
     ["Alert", "Can reinforce declared battles immediately and from outside adjacent spaces."],
+    ["Stealth", "This unit is hidden while no enemy unit is in or next to its space."],
+    ["Cutthroat", "In the first combat round, this unit’s hits go to the highest level enemy units first."],
     ["First strike", "Rolls damage in the first strike phase, resolving damage before other units."],
     ["Arcane sight", "Can hit 1 level higher in the target priority."],
     ["Blink", "Effect: This unit teleports to its move destination."],
@@ -581,7 +600,7 @@
     try {
       var d = JSON.parse(localStorage.getItem(KEY));
       if (Array.isArray(d) && d.length)
-        return d.map(clean).concat(seed().filter(function (n) { return /^(abherald|abvessel|abmanif|faceless|abomination)$/.test(n.id) && !d.some(function (x) { return x.id === n.id; }); })).map(function (u) {
+        return d.map(clean).concat(seed().filter(function (n) { return /^(rogue|abherald|abvessel|abmanif|faceless|abomination)$/.test(n.id) && !d.some(function (x) { return x.id === n.id; }); })).map(function (u) {
           if (!u.icon && IC[u.id]) u.icon = IC[u.id];
           if (!u.base && BASE[u.id]) u.base = BASE[u.id];
           u.kw.forEach(function (k) {
