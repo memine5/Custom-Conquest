@@ -1,6 +1,6 @@
 # Custom Conquest — project context for Claude Code
 
-A digital, Conquest-of-Nerath-style board game for **Mitch** (who also designs Daggerheart RPG content). Players: 2–4, simultaneous turns, local/sandbox or **peer-to-peer online** (PeerJS, host-authoritative). Ships as **one self-contained HTML file**, but the source is split into parts under `src/` that `scripts/assemble.js` concatenates into `build/realm-map.html` (~1.1 MB, one big IIFE of vanilla JS + d3 + SVG). Mitch's rules PDFs ("Custom Conquest" + a keyword PDF) are the source of truth for game rules; he iterates by sending bug lists / feature requests.
+A digital, Conquest-of-Nerath-style board game for **Mitch** (who also designs Daggerheart RPG content). Players: 2–4, simultaneous turns, local/sandbox or **peer-to-peer online** (PeerJS, host-authoritative). Ships as **one self-contained HTML file**, but the source is split into parts under `src/` that `scripts/assemble.js` concatenates into `build/realm-map.html` (~1.1 MB, one big IIFE of vanilla JS + d3-delaunay + SVG). Mitch's rules PDFs ("Custom Conquest" + a keyword PDF) are the source of truth for game rules; he iterates by sending bug lists / feature requests.
 
 ## Working agreements (Mitch's standing preferences)
 - **Don't ask permission to publish/deploy changes — just update.** Reply briefly (what changed, one or two sentences). Mention a list only when it helps.
@@ -19,7 +19,7 @@ A digital, Conquest-of-Nerath-style board game for **Mitch** (who also designs D
 
 ## Layout
 ```
-src/head.html, body.html, tail.html   page skeleton (d3 script tag, markup)
+src/head.html, body.html, tail.html   page skeleton (markup)
 src/css/*.css                         the two <style> blocks (010 base, 020 turn UI)
 src/js/005-lobby-pre.js               tiny script that runs before the main one
 src/js/110-core.js ... 720-*.js       THE GAME: main script, one module per feature/section, concatenated in filename order
@@ -38,7 +38,7 @@ docs/                                 ARCHITECTURE, MODULES (index of src/js), G
 
 ## Setup / commands
 ```
-npm install                      # d3, jsdom, html-minifier-terser, playwright, prettier, acorn (+ `npx playwright install chromium`)
+npm install                      # d3-delaunay, jsdom, html-minifier-terser, playwright, prettier, acorn (+ `npx playwright install chromium`)
 npm run build                    # assemble + minify + online build -> dist/index.html
 npm test                         # assemble + lint + all jsdom tests in parallel; last line "ALL n TESTS PASS" or the failures
 npm test -- t38 t50              # only some tests (logs in test/out/<name>.log)
@@ -46,7 +46,7 @@ npm run lint                     # syntax errors (as module:line) + duplicate to
 npm run fmt                      # Prettier on src/js (120 cols); fmt:check to verify
 cd test/net && node t_mso.js     # a single browser/online test (needs dist/index.html built first; PW_CHROMIUM=/path/to/chrome overrides the browser)
 ```
-jsdom tests load `build/realm-map.html` via `test/lib.js` (d3 inlined from `node_modules`). Net tests load `dist/index.html` and replace unpkg/cdnjs with local fakes. **t38 is occasionally flaky** (the runner retries it once).
+jsdom tests load `build/realm-map.html` via `test/lib.js` (which sets `__LOBFAST` = no lobby countdown and saves at once, and `__DRAWNOW` = the map is drawn even behind the menu). Net tests load `dist/index.html` and replace unpkg with a local fake. The map library (d3-delaunay, 20 KB) is written into the page by `assemble.js`. **t38 is occasionally flaky** (the runner retries it once).
 
 ## Definition of done for any change
 1. Edit the right module in `src/js/` (or add `src/js/NNN-name.js`, numbered below 999). 2. `npm run fmt` if you wrote a lot. 3. `npm run build`. 4. Add/extend a test (jsdom `test/tNN.js` for logic, `test/net/t_*.js` for online/UI). 5. `npm test` → "ALL n TESTS PASS" (the wording tests t96/t97/t98 must pass for any new text). 6. Deploy (push to main → Pages) — no need to ask.
@@ -61,6 +61,7 @@ jsdom tests load `build/realm-map.html` via `test/lib.js` (d3 inlined from `node
 - Respect `prefers-reduced-motion`; animations are skipped under it.
 
 ## Where we left off
+Request IW (version 12): performance pass (no rule changes). `def()` (110) uses the index `DEFIX`. `998-perf-cache.js` remembers `autoHid/hidU/statusInfo` only while a draw runs (`PCACHE.check` recomputes and counts mismatches). `998-perf-tokens.js` draws tokens into an off-page copy of `tokG` and swaps only changed ones: **while `drawTokens` runs `tokG` has no parent, so anything that inserts next to it must run outside the draw** (`startGlides` is called first for that reason). `998-perf-start.js`: the map is first drawn when the game screen opens (`__DRAWNOW` in tests turns that off), `save` at most every 2 s plus on leaving, the sound engine sleeps after 12 s, `updSideVar` no longer polls. `998-perf-net.js`: `zPack/zUnpack` send finished battles and log lines once, the guest asks `resync` when a piece is missing; set `c.__z = null` whenever a full map is sent. d3 is now d3-delaunay, written into the page by `assemble.js` (manifest `vendor`). Pick pulses and plan dashes stop on PC too. Fixed on the way: the Warded icon never showed (`wardLeft` did not exist), and spectators shared number 5 with kingdom 5 (`SPECSEAT` is 12). t283, net/t_trim.js. Old browser tests t_glide, t_plan, t_rejoin2 fail on the version before this too.
 Request IV (version 12): phone heat in Mobile mode. Endless map animations were the cost (pick pulses about 75% of a throttled core, menu embers 27%, Plan dashes 21%, idle board 2%). Under `body.mob` (end of 020) pick pulses run 3 times and Plan dashes 5 times then hold still, menu/intro embers are hidden and the title shimmer is off; the screen Wake Lock is removed (Mitch chose the phone's normal timeout). Not measured on a real phone; the sound engine staying on was not looked at.
 Request IU (version 12): the Lich, Priest elite (roster `lich`, base priest; 50g + 1 artifact, level 3, 5 HP, 1d20; Mend = 5 tries on a d10, +1 with Field medics; Cleanse; Horrifying, now on any unit with the keyword; The Lich). `998-lich.js`: `lichClean(u)` (a `getSt` wrapper hides every negative status but Primed; **a new status that changes owner or max HP must check it**), `lichSweep` raises a Foot Soldier for each dead unit of the owner (it remembers every unit; **a unit that leaves without dying must set `u.lrz = 1` first**). Field medics now reads +1 Mend target. No 1g (Mitch removed it). t282.
 Request IT (version 12): the Priest (roster `priest`, level 3, 5g, 1d6, Mend + Cleanse) and the guardian keyword Scary, in `998-priest-scary.js`. `priClean(u)` is checked wherever a move, attack roll or dice size is lowered (**any new penalty must check it**); `priMend(t)` is called in `dealHit0` (150). Frozen/Stunned are not blocked. Priest Treasure row `priest` (`pscary` War hymns, `pmed` Field medics, `pward` Warding prayer = all hits of one `oocRun` on the Priest's group, once a turn, `G.pward`). No Priest elite yet (only discussed). t281.

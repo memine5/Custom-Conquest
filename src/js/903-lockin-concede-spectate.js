@@ -188,12 +188,14 @@ function doEndVote(k, on) {
   };
 })();
 /* ---- spectators ---- */
-var SPECSEAT = 5;
+/* not a kingdom number (1 to 8, and 9 for the neutral side) */
+var SPECSEAT = 12;
 function hostSpec(c, name) {
   NET.specs = NET.specs || [];
   c.__spec = true;
   c.__sname = name || "Guest";
   if (NET.specs.indexOf(c) < 0) NET.specs.push(c);
+  c.__z = null;
   var msg = { t: "spec" };
   if (G && !NET.lobby) {
     msg.map = exportMap();
@@ -247,7 +249,7 @@ function hostSpec(c, name) {
     (NET.specs || []).forEach(function (c) {
       if (c && c.open && G && !NET.lobby)
         try {
-          c.send({ t: "state", st: snapshot(SPECSEAT) });
+          c.send(zPack(c, snapshot(SPECSEAT)));
         } catch (e) {}
     });
   };
@@ -259,6 +261,7 @@ function hostSpec(c, name) {
     (NET.specs || []).forEach(function (c) {
       if (c && c.open && G && !NET.lobby)
         try {
+          c.__z = null;
           c.send({ t: "map", map: m, st: snapshot(SPECSEAT) });
         } catch (e) {}
     });

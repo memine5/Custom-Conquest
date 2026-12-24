@@ -5,14 +5,11 @@
 .dsdust{border-radius:50%;box-shadow:0 0 6px #ff8fd0}
 .cxstar{font-size:13px;line-height:1;color:#ffd6ec;text-shadow:0 0 6px #ff8fd0}
 .dstone{border-radius:9px;background:linear-gradient(160deg,#a39a8a,#7d7568 55%,#5e574c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12),inset 0 -6px 14px rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.5)}
-.dcrack{height:2px;background:#2a251d;box-shadow:0 0 0 1px rgba(255,240,210,.15);transform-origin:0 50%}
-.dchunk{background:linear-gradient(150deg,#a39a8a,#6e675b);border:1px solid #3e382f;border-radius:3px}
 .dham{line-height:1;transform-origin:20% 80%}
 .dhm2{display:block}
 .dnail{border-radius:0 0 2px 2px/0 0 6px 6px;background:linear-gradient(90deg,#6b7077,#d5d9de 45%,#7d828a)}.dnail::before{content:"";position:absolute;left:-4px;top:-2px;width:12px;height:4px;border-radius:2px;background:linear-gradient(#e3e6ea,#7d828a)}
 .dspk{width:4px;height:4px;border-radius:50%;background:#ffd27a;box-shadow:0 0 6px #ffb347}
 .ddust2{width:22px;height:16px;border-radius:50%;background:radial-gradient(circle,rgba(200,188,165,.85),rgba(200,188,165,0) 70%)}
-.dback{border-radius:9px;background:repeating-linear-gradient(45deg,#3a2a4e 0 8px,#2b2036 8px 16px);border:3px solid #f2eff7;box-sizing:border-box;box-shadow:0 4px 10px rgba(0,0,0,.5);transform-origin:50% 120%;backface-visibility:hidden}
 .dhat{z-index:8}
 .dhat b{position:absolute;left:0;right:0;top:0;height:18%;border-radius:50%;background:radial-gradient(ellipse at 50% 60%,#020103 45%,#141018 60%);border:2px solid #2e2638;box-sizing:border-box;box-shadow:0 -2px 8px rgba(0,0,0,.5)}
 .dhat i{position:absolute;left:18%;right:18%;top:9%;bottom:0;border-radius:2px 2px 8px 8px/2px 2px 14px 14px;background:linear-gradient(90deg,#141018,#2e2638 45%,#141018);box-shadow:0 6px 12px rgba(0,0,0,.55)}
@@ -48,11 +45,8 @@
 .dstamp{line-height:1;color:#3a2a1a;text-shadow:0 0 6px #ff8a2a,0 0 2px #ffd27a}
 .dsheen2{border-radius:9px;background:linear-gradient(110deg,transparent 30%,rgba(235,240,248,.7) 50%,transparent 70%);background-size:250% 100%}
 .drustsp{border-radius:9px;background:radial-gradient(circle at 20% 30%,rgba(110,55,15,.8) 0 12%,transparent 13%),radial-gradient(circle at 70% 60%,rgba(140,70,20,.8) 0 15%,transparent 16%),radial-gradient(circle at 40% 80%,rgba(100,50,15,.8) 0 10%,transparent 11%),radial-gradient(circle at 80% 20%,rgba(120,60,18,.7) 0 9%,transparent 10%)}
-.drustf{border-radius:2px;box-shadow:inset 0 0 3px rgba(0,0,0,.45)}
 .drustd{width:3px;height:3px;border-radius:1px;background:#a0571f}
 .dforge{border-radius:9px;background:radial-gradient(ellipse at 50% 42%,#ffb35a,#f0702a 30%,#c23a12 62%,#6e1606);box-shadow:0 0 18px 4px rgba(255,120,30,.75),inset 0 0 0 2px rgba(255,230,180,.5)}
-.dmolt{border-radius:50%;background:radial-gradient(ellipse,#fff1b0,#ff9a2a 40%,#c2410c 72%,rgba(120,30,0,0) 100%);box-shadow:0 0 14px rgba(255,120,30,.6)}
-.ddrop3{width:6px;height:10px;border-radius:50%/60% 60% 40% 40%;background:#ff8a2a;box-shadow:0 0 6px #ff6a00}
 .dsteam{width:26px;height:20px;border-radius:50%;background:radial-gradient(circle,rgba(235,235,240,.8),rgba(235,235,240,0) 70%)}
 .cxspk{width:3px;height:3px;border-radius:50%;background:#ffb347;box-shadow:0 0 5px #ff7a1a}
 .cxpeb{width:5px;height:4px;border-radius:1px;background:#9c9384;box-shadow:0 0 0 1px #4a443b}
@@ -1038,10 +1032,11 @@ body.mobfast #map{shape-rendering:optimizeSpeed}
 #ddbar .ddacts button{min-height:32px;padding:4px 18px}
 body.mob.mobdock #ddbar{left:var(--dkl)!important;top:var(--dkt2,var(--dkt))!important;right:auto!important;bottom:auto!important;width:var(--dkw)!important;height:var(--dkh2,var(--dkh))!important;min-height:0!important;max-height:var(--dkh2,var(--dkh))!important;overflow-y:auto!important;border-radius:0!important}
 @media (prefers-reduced-motion:reduce){#ddbar.pbover{animation:none}}
-/* Mobile mode: endless map and menu animations heat a phone, so they settle and hold still */
-body.mob.fxpick .cell.fxok .f{animation-iteration-count:3}
-body.mob .cell.amokok .f{animation-iteration-count:3}
-body.mob .mvpath .mvdash{animation-iteration-count:5}
+/* endless map animations redraw the whole map every frame (heat on phones, a busy graphics card on PC), so they settle and hold still */
+body.fxpick .cell.fxok .f{animation-iteration-count:3}
+.cell.amokok .f{animation-iteration-count:3}
+.mvpath .mvdash{animation-iteration-count:5}
+/* Mobile mode: the menu holds still too */
 body.mob #menu .embers,body.mob #intro .embers{display:none}
 body.mob #menu:not([hidden]) .mp h1{animation:polUp .55s cubic-bezier(.2,.8,.3,1) both;background-position:50% 0}
 body.mob #intro h1{animation:polUp .6s cubic-bezier(.2,.8,.3,1) both;background-position:50% 0}

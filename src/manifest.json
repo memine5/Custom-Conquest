@@ -3,6 +3,11 @@
   "file": "head.html"
  },
  {
+  "wrap": "script",
+  "vendor": "d3-delaunay/dist/d3-delaunay.min.js",
+  "notice": "ISC License, Copyright 2018-2026 Observable, Inc., 2021 Mapbox"
+ },
+ {
   "wrap": "style",
   "file": "css/010-base.css"
  },
@@ -232,6 +237,10 @@
     "js/998-silence-immune.js",
     "js/998-priest-scary.js",
     "js/998-lich.js",
+    "js/998-perf-start.js",
+    "js/998-perf-net.js",
+    "js/998-perf-cache.js",
+    "js/998-perf-tokens.js",
     "js/998-depths-gate.js",
     "js/999-boot.js"
   ]

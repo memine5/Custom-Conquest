@@ -8,7 +8,6 @@ let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}else console.log('
 const b=await chromium.launch(process.env.PW_CHROMIUM?{executablePath:process.env.PW_CHROMIUM}:{});
 const ctx=await b.newContext({viewport:{width:393,height:852},isMobile:true,hasTouch:true});
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.route('**/*cdnjs*/**',r=>r.fulfill({path:path.join(R,'node_modules/d3/dist/d3.min.js')}));
 await p.addInitScript(()=>{window.__LOBFAST=true});
 await p.goto('file://'+path.join(R,'build/realm-map.html'));await p.waitForTimeout(800);
 await p.evaluate(()=>document.querySelector('#m-local').click());await p.waitForTimeout(400);

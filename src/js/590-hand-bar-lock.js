@@ -39,7 +39,21 @@ function handFull(H) {
 }
 
 var HLSIG = "",
-  HLMAX = 0;
+  HLMAX = 0,
+  HLM = { k: "", w: 0, pad: 0 };
+/* the bar's width and paddings, measured again only when the window or the layout classes change */
+function hlMeasure(H, fresh) {
+  var k = [innerWidth, innerHeight, document.body.className, H.className].join("|");
+  if (fresh || k !== HLM.k) {
+    var cs = getComputedStyle(H);
+    HLM = {
+      k: k,
+      w: H.clientWidth,
+      pad: parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth),
+    };
+  }
+  return HLM;
+}
 function handLock() {
   var H = document.getElementById("handbar");
   if (!H || H.hidden || !G) return;
@@ -59,7 +73,7 @@ function handLock() {
   try {
     handFull(H);
   } catch (e) {}
-  var sig = dk + "|" + ids.length + "|" + H.clientWidth + "|" + (matchMedia("(min-width:821px)").matches ? 1 : 0);
+  var sig = dk + "|" + ids.length + "|" + hlMeasure(H).w + "|" + (matchMedia("(min-width:821px)").matches ? 1 : 0);
   if (sig !== HLSIG) {
     HLSIG = sig;
     var box = document.createElement("div");
@@ -107,14 +121,7 @@ function handLock() {
   Array.prototype.forEach.call(H.querySelectorAll(".hcard"), function (d) {
     d.style.minHeight = HLMAX + "px";
   });
-  var cs = getComputedStyle(H);
-  H.style.minHeight =
-    HLMAX +
-    parseFloat(cs.paddingTop) +
-    parseFloat(cs.paddingBottom) +
-    parseFloat(cs.borderTopWidth) +
-    parseFloat(cs.borderBottomWidth) +
-    "px";
+  H.style.minHeight = HLMAX + hlMeasure(H).pad + "px";
   if (!matchMedia("(min-width:821px)").matches) H.style.minHeight = "";
 }
 (function () {

@@ -119,7 +119,7 @@ function statusInfo(u) {
     });
     if (u.tb > 0 || (u.xb && u.xbT === T)) A("Hardened", 0);
     tryA(function () {
-      if (wardLeft(u) > 0 || wardedSpace(u)) A("Warded", 1);
+      if (wardedSpace(u)) A("Warded", 1);
     });
     if (u.owner === acting && u.hid) A("Hidden", 0);
   }

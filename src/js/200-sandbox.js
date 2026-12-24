@@ -2239,14 +2239,16 @@ function importMap(m) {
 function broadcast() {
   if (NET.role !== "host") return;
   NET.conns.forEach(function (c, k) {
-    if (c && c.open) c.send({ t: "state", st: snapshot(k) });
+    if (c && c.open) c.send(zPack(c, snapshot(k)));
   });
 }
 function netMapAll() {
   if (NET.role !== "host") return;
   var m = exportMap();
   NET.conns.forEach(function (c, k) {
-    if (c && c.open) c.send({ t: "map", map: m, st: snapshot(k) });
+    if (!c || !c.open) return;
+    c.__z = null;
+    c.send({ t: "map", map: m, st: snapshot(k) });
   });
 }
 function netMsg(t) {
@@ -2324,6 +2326,7 @@ function giveSeat(c, seat, name, owner) {
     name !== "Player"
   )
     NET.lobby.cfg[seat].kn = name;
+  c.__z = null;
   c.send({ t: "welcome", seat: seat, tok: tok, map: exportMap(), st: snapshot(seat), lib: LIB });
   seatsChanged();
 }
@@ -2454,6 +2457,7 @@ function hostGame(opts) {
     });
     c.on("data", function (m) {
       if (!m) return;
+      if (m.t === "resync") return zResync(c);
       if (!c.__seat) {
         if (m.t === "hello") {
           clearTimeout(c.__wait);
@@ -2563,6 +2567,7 @@ function applyState(st) {
 function guestMsg(m) {
   if (!m || !m.t) return;
   if (m.t === "welcome") {
+    saveNow();
     NET.role = "guest";
     NET.seat = m.seat;
     NET.tok = m.tok || null;

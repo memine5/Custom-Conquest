@@ -8,6 +8,11 @@ const manifest = JSON.parse(fs.readFileSync(path.join(src, 'manifest.json'), 'ut
 const read = f => fs.readFileSync(path.join(src, f), 'utf8');
 let out = '';
 for (const part of manifest) {
+  if (part.vendor) {
+    // a small library from node_modules, written into the page (no separate download)
+    out += `<${part.wrap}>\n/*! ${part.vendor}: ${part.notice} */\n${fs.readFileSync(path.join(root, 'node_modules', part.vendor), 'utf8')}</${part.wrap}>\n`;
+    continue;
+  }
   const files = part.files || [part.file];
   const body = files.map(read).join('');
   out += part.wrap ? `<${part.wrap}>\n${body}</${part.wrap}>\n` : body;

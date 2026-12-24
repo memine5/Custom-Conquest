@@ -805,6 +805,13 @@ function dcPlay(sn) {
 }
 var DCH = [],
   HBANIM = null;
+/* the hand's height is only measured when something that can change it did (measuring makes the page lay out in mid-redraw) */
+var HBC = { sig: null, h: 0, inner: null };
+function hbSig() {
+  var H = document.getElementById("handbar");
+  if (!H || H.hidden || H.matches(":hover,:focus-within")) return null;
+  return [innerWidth, innerHeight, document.body.className, H.className, H.style.cssText, H.innerHTML.replace(/--d\d+:[^;"]*/g, "")].join("|");
+}
 function hbH() {
   var H = document.getElementById("handbar");
   return H && !H.hidden ? H.getBoundingClientRect().height : 0;
@@ -846,9 +853,15 @@ function hbSmooth(h0) {
 try {
   var _rhb0 = renderHandBar;
   renderHandBar = function () {
-    var h0 = 0;
+    var h0 = 0,
+      s0 = null,
+      same = false;
     try {
-      h0 = hbH();
+      s0 = HBANIM ? null : hbSig();
+      same = s0 !== null && s0 === HBC.sig;
+      h0 = same ? HBC.h : hbH();
+      HBC.sig = s0;
+      HBC.h = h0;
       if (HBANIM) {
         HBANIM.cancel();
         HBANIM = null;
@@ -858,7 +871,9 @@ try {
     try {
       dcHoles();
     } catch (x) {}
-    hbSmooth(h0);
+    var s1 = hbSig();
+    if (!same || s1 === null || s1 !== HBC.inner) hbSmooth(h0);
+    HBC.inner = s1;
     return r;
   };
 } catch (e) {}

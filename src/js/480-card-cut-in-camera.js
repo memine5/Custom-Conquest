@@ -425,9 +425,7 @@ function updSideVar() {
   } catch (e) {}
 }
 addEventListener("resize", updSideVar);
-setInterval(function () {
-  if (!document.hidden) updSideVar();
-}, 400);
+/* it also runs when the panel, map or hand changes: see 998-perf-start.js */
 
 function cxAmb() {
   var ds = document.querySelectorAll(".cxdeck");

@@ -394,16 +394,6 @@ function oaMaxHp(u) {
     return u.hp;
   }
 }
-function oaShuffle(a) {
-  a = a.slice();
-  for (var i = a.length - 1; i > 0; i--) {
-    var j = Math.floor(Math.random() * (i + 1)),
-      t = a[i];
-    a[i] = a[j];
-    a[j] = t;
-  }
-  return a;
-}
 function oaBattleOf(k, p) {
   var b = battleAt(+p.bbat);
   return b && b.sides.indexOf(k) >= 0 ? b : null;

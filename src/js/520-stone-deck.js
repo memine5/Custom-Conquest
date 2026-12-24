@@ -1961,28 +1961,6 @@ var STONEKF = [
   { opacity: 1, transform: "scale(1.04)", filter: "grayscale(.8) brightness(1.3)", offset: 0.76, easing: "ease-out" },
   { opacity: 1, transform: "none", filter: "none" },
 ];
-/* the crack pattern: crack lines and the pieces they cut the card into (fractions of width/height) */
-var STCR = [
-  [
-    [0.5, 0],
-    [0.42, 0.3],
-    [0.58, 0.55],
-    [0.515, 0.775],
-    [0.45, 1],
-  ],
-  [
-    [0.42, 0.3],
-    [0, 0.38],
-  ],
-  [
-    [0.58, 0.55],
-    [1, 0.48],
-  ],
-  [
-    [0.515, 0.775],
-    [0, 0.8],
-  ],
-];
 var STPC = [
   [
     [0, 0],

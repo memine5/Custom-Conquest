@@ -231,6 +231,10 @@ function tpHeartSync() {
   });
 }
 /* Gale force wings: units of the holder can move outside the Move phase, with their normal movement budget */
+/* does anyone hold the Gale force wings Trophy at all? (moveOn asks before looking at every unit) */
+function tpWingsHeld() {
+  return !!trophyHolder("momentum");
+}
 function tpWingsU(u) {
   if (!G || !G.bs || !u || u.dead || u.wg !== G.turn || !(u.left > 0) || G.ph < 1 || !trophyHas(u.owner, "momentum")) return false;
   var p = PH[G.ph];

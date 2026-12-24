@@ -1717,6 +1717,8 @@ function drawTokens() {
       );
       if (blay(at) || BX[at] || pkShow(+at)) gi.classList.add("btok");
       if (e.bz) gi.classList.add("bztok");
+      /* the handlers below keep e.hz: show it in the markup so 998-perf-tokens can tell two such stacks apart */
+      if (e.hz) gi.setAttribute("data-hz", 1);
       if (e.hd && e.hd >= e.n) gi.classList.add("hidtok");
       if (RSEL) {
         var rids = rfGroupIds(+at, e.o, e.d);

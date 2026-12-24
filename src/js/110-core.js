@@ -1967,13 +1967,19 @@ var GDEF = {
     kw: [],
   },
   GF = [6, 8, 10, 12, 20];
+/* the index is only a hint: a hit counts when that place in the live roster still holds the id, else the list is searched */
+var DEFIX = {};
 function def(id) {
   if (id === "guardian") return GDEF;
-  return (
-    roster().filter(function (u) {
-      return u.id === id;
-    })[0] || null
-  );
+  var R = roster(),
+    i = DEFIX[id];
+  if (i !== undefined && R[i] && R[i].id === id) return R[i];
+  for (i = 0; i < R.length; i++)
+    if (R[i].id === id) {
+      DEFIX[id] = i;
+      return R[i];
+    }
+  return null;
 }
 function rndDice() {
   var n = 1 + Math.floor(Math.random() * 3),
@@ -3686,10 +3692,11 @@ function renderTurn() {
   });
 }
 function moveOn() {
+  if (PH[G.ph] === "Move") return true;
+  var W = !!(G.bs && TROPHY && tpWingsHeld());
   return (
-    PH[G.ph] === "Move" ||
     G.units.some(function (u) {
-      return (u.fl === G.turn && (u.flp === undefined || u.flp === G.ph) && u.left > 0 && !u.dead) || tpWingsU(u);
+      return (u.fl === G.turn && (u.flp === undefined || u.flp === G.ph) && u.left > 0 && !u.dead) || (W && tpWingsU(u));
     })
   );
 }

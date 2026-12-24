@@ -2,8 +2,7 @@
    One hand-made picture per card, read from the tier (FXT.t: 1 Small, 2 Medium, 3 Big): Small = the picture alone, Medium adds
    notes and a ring of sound, Big adds a dim and more of everything. Ids are in FXNOSC (no generic scale/extras).
    A card played with a Song going runs one tier higher (set in 998-chord-deck.js through fx.tier). */
-var CHV = "#8be04e",
-  CHL = "#eef9c8",
+var CHL = "#eef9c8",
   CHM = "#cfe97a",
   CHG = "#f2c46a",
   CHR = "#c0392b";

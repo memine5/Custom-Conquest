@@ -14,7 +14,19 @@ function hfCap() {
     h = mw.clientHeight - (hb && !hb.hidden ? parseFloat(getComputedStyle(mw).paddingBottom) || 0 : 0);
   return Math.floor(h / 3);
 }
-function handFit() {
+/* the map's height and the hand's paddings are kept between redraws; the settled check 400 ms later always measures again */
+var HFM = { k: "" };
+function hfMeasure(H, fresh) {
+  var k = [innerWidth, innerHeight, document.body.className, H.className].join("|");
+  if (fresh || k !== HFM.k) {
+    var cap = hfCap();
+    if (cap >= 80) document.documentElement.style.setProperty("--hmax", cap + "px");
+    var cs = getComputedStyle(H);
+    HFM = { k: k, cap: cap, pad: (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0), w: H.clientWidth };
+  }
+  return HFM;
+}
+function handFit(fresh) {
   var H = document.getElementById("handbar"),
     root = document.documentElement;
   if (!H) return;
@@ -25,12 +37,12 @@ function handFit() {
     });
     return;
   }
-  var cap = hfCap();
+  var M = hfMeasure(H, fresh),
+    cap = M.cap;
   if (cap < 80) return;
-  root.style.setProperty("--hmax", cap + "px");
-  var cs = getComputedStyle(H),
-    room = cap - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - 2;
-  var hw = H.clientWidth;
+  if (root.style.getPropertyValue("--hmax") !== cap + "px") root.style.setProperty("--hmax", cap + "px");
+  var room = cap - M.pad - 2,
+    hw = M.w;
   Array.prototype.forEach.call(H.querySelectorAll(".hcard"), function (d) {
     /* the same card at the same size was measured before: reuse its width (measuring forces the page to lay out again) */
     var key = room + "|" + hw + "|" + d.className.replace(/\bhcmin\b/, "") + "|" + d.textContent;
@@ -75,7 +87,7 @@ function fitW(d, room) {
       clearTimeout(late);
       late = setTimeout(function () {
         try {
-          handFit();
+          handFit(true);
         } catch (e) {}
       }, 400);
     } catch (e) {}

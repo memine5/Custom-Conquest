@@ -1,7 +1,7 @@
 # Architecture
 
 ## Shape of the code
-Source lives in `src/` as parts; `scripts/assemble.js` joins them (per `src/manifest.json`) into `build/realm-map.html`: head (d3 7.9 from cdnjs) → CSS → body markup → small lobby script → CSS → main script = one IIFE. The main script is split into `src/js/NNN-<section>.js` modules (one per former `/* ===== Section ===== */` banner: map generation and units/combat in `110-core.js`, then sandbox, treasure deck, one module per event deck and round of effects, animations, map art, capital art, networking UI…). **`docs/MODULES.md` is the index** (module → what it is → which functions it wraps). Everything shares one scope, so load order = filename order. New code goes in a new module numbered just before `999-boot.js` (which holds the init code and closes the IIFE).
+Source lives in `src/` as parts; `scripts/assemble.js` joins them (per `src/manifest.json`) into `build/realm-map.html`: head → d3-delaunay (written into the page from node_modules, manifest `vendor`) → CSS → body markup → small lobby script → CSS → main script = one IIFE. The main script is split into `src/js/NNN-<section>.js` modules (one per former `/* ===== Section ===== */` banner: map generation and units/combat in `110-core.js`, then sandbox, treasure deck, one module per event deck and round of effects, animations, map art, capital art, networking UI…). **`docs/MODULES.md` is the index** (module → what it is → which functions it wraps). Everything shares one scope, so load order = filename order. New code goes in a new module numbered just before `999-boot.js` (which holds the init code and closes the IIFE).
 
 ## Wrapper pattern
 ```js

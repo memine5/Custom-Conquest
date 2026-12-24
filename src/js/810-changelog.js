@@ -61,7 +61,9 @@ var CHANGELOG = [
         ],
       ],
       ["misc", [
-          "Mobile mode runs much cooler: pick highlights, planned move lines and the main menu settle and hold still, and the screen follows your phone's normal timeout.","Chronicle: the game writes the story of the war. Big battles get a name and a banner, and the results box has a timeline, a map replay and one award for each player.", "Settings has a new Reduce motion box, which skips or stills moving effects and camera moves.", "The side panel tab that lists everything that has happened is called Log."]],
+          "Mobile mode runs much cooler: the main menu holds still, and the screen follows your phone's normal timeout.",
+          "The game runs much faster with big armies, on PC and phone: each action only redraws the unit tokens that changed. Pick highlights and planned move lines pulse a few times, then hold still.",
+          "The game opens quicker, saves less often while you play, and online updates are smaller.","Chronicle: the game writes the story of the war. Big battles get a name and a banner, and the results box has a timeline, a map replay and one award for each player.", "Settings has a new Reduce motion box, which skips or stills moving effects and camera moves.", "The side panel tab that lists everything that has happened is called Log."]],
       ["misc", ["The lock-in button shows the current step and the next one, for example \u201cPlan done: Ready for Go (1/2)\u201d and \u201cGo done: Ready for Combat (1/2)\u201d, and the same for Combat\u2019s Plan and Strike."]],
       ["cards", ["Hoard keeper now pays 5g for each Dragon that stayed this turn in a space with your Castle, up to 20g per turn."]],
       ["rules", ["The Worldbound boss is on by default in new lobbies (it still needs World bosses)."]],
@@ -69,6 +71,7 @@ var CHANGELOG = [
       ["rules", ["With Milestone effects, slipstreams open on turn 15 next to the wind tunnels. Currents through open sea link every pair of capitals, and ships and Flying units that start on one get +1 move along it."]],
       ["cards", ["The Strike of Divine Intervention hits the cheapest units first instead of the costliest."]],
       ["cards", ["Beast: Lair Sense and Bloodscent are now one card, Command (3 copies). Pick a space with allied guardians and give them an order. Go to a space, Hunt an enemy group, Attack a dungeon (you gain its rewards if they win), Defend a space (attack enemy groups within 2 spaces, then walk back) or Scatter (each hunts a different enemy group)."]],
+      ["fixes", ["Warded units now show their Warded icon.", "In online games with 5 or more kingdoms, the fifth player sees their own hand."]],
       ["fixes", ["Beast guardians no longer conquer the spaces they stand on."]],
       ["fixes", ["Trapper’s Cache draws its card even when your hand is full, as the card leaves your hand first."]],
       ["fixes", ["In the battle arena the hand folds into its strip like everywhere else and opens when you hover over it, instead of staying open and tall."]],
