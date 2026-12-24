@@ -810,7 +810,13 @@ var HBC = { sig: null, h: 0, inner: null };
 function hbSig() {
   var H = document.getElementById("handbar");
   if (!H || H.hidden || H.matches(":hover,:focus-within")) return null;
-  return [innerWidth, innerHeight, document.body.className, H.className, H.style.cssText, H.innerHTML.replace(/--d\d+:[^;"]*/g, "")].join("|");
+  /* on wide screens the hand's height is fixed (590): nothing to compare */
+  if (HLMAX && innerWidth >= 821) return "fixed|" + innerWidth + "|" + innerHeight;
+  var k = [innerWidth, innerHeight, document.body.className, H.className, H.style.cssText],
+    c = H.firstElementChild;
+  /* what can change a card's height: its classes, its own style, its text and how many pieces it has */
+  for (; c; c = c.nextElementSibling) k.push(c.className, c.style.cssText.replace(/--d\d+:[^;]*/g, ""), c.textContent, c.getElementsByTagName("*").length);
+  return k.join("|");
 }
 function hbH() {
   var H = document.getElementById("handbar");

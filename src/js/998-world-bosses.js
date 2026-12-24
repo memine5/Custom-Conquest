@@ -312,11 +312,9 @@ function bossSetup() {
 }
 /* ---- turn flow ---- */
 function bossUnit(L) {
-  return L.boss
-    ? G.units.filter(function (u) {
-        return u.id === L.boss && !u.dead;
-      })[0] || null
-    : null;
+  if (!L.boss) return null;
+  for (var i = 0, U = G.units; i < U.length; i++) if (U[i].id === L.boss && !U[i].dead) return U[i];
+  return null;
 }
 function bossNewTurn() {
   var T = G.turn;

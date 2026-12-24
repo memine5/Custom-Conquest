@@ -3961,30 +3961,35 @@ function aoeSrc() {
   });
   return out;
 }
+/* the outlines stay as they are while the ranges are the same (AOEK = which spaces, whose, on which map) */
+var AOEK = { k: null, g: null };
 function drawAoe(ov) {
   if (!G || (UI && UI.screen !== "game")) return;
-  var seen = {};
+  var seen = {},
+    want = [];
   aoeSrc().forEach(function (a) {
     a.cells.forEach(function (n) {
       if (fogged(n)) return;
       var key = n + "|" + a.o;
       if (seen[key]) return;
       seen[key] = 1;
-      el(
-        "path",
-        {
-          d: cells[n].d,
-          class: "aoe",
-          style:
-            "fill:" +
-            F[a.o].c +
-            ";fill-opacity:.3;stroke:" +
-            F[a.o].c +
-            ";stroke-opacity:.55;stroke-width:2;stroke-dasharray:6 5",
-        },
-        ov,
-      );
+      want.push([n, F[a.o].c]);
     });
+  });
+  if (!want.length) return;
+  var sig = want.join(";");
+  if (AOEK.g && AOEK.k === sig && AOEK.c === cells) return void ov.appendChild(AOEK.g);
+  AOEK = { k: sig, c: cells, g: el("g", {}, ov) };
+  want.forEach(function (w) {
+    el(
+      "path",
+      {
+        d: cells[w[0]].d,
+        class: "aoe",
+        style: "fill:" + w[1] + ";fill-opacity:.3;stroke:" + w[1] + ";stroke-opacity:.55;stroke-width:2;stroke-dasharray:6 5",
+      },
+      AOEK.g,
+    );
   });
 }
 function spaceFx(n) {

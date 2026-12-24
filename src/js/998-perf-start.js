@@ -66,7 +66,7 @@ var saveNow = function () {};
   });
 })();
 /* Side panel, map and hand positions (updSideVar) were measured every 0.4 s. Now: when one of them changes size, the window or the
-   page's classes change, or after a redraw, plus a slow check every 3 s for anything else that moves them. */
+   page's classes change, plus a slow check every 3 s for anything else that moves them. */
 (function () {
   var pend = 0;
   function soon() {
@@ -85,18 +85,18 @@ var saveNow = function () {};
     });
   } catch (e) {}
   try {
-    new MutationObserver(soon).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    var bc = "";
+    new MutationObserver(function () {
+      /* redraws often write the same classes again */
+      if (document.body.className === bc) return;
+      bc = document.body.className;
+      soon();
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   } catch (e) {}
   document.addEventListener("transitionend", function (e) {
     var t = e.target;
     if (t && (t.id === "handbar" || (t.classList && t.classList.contains("side")))) soon();
   });
-  var rn = render;
-  render = function () {
-    var r = rn.apply(this, arguments);
-    soon();
-    return r;
-  };
   setInterval(soon, 3000);
 })();
 /* The browser's sound engine keeps running (and warm) while silent. It sleeps after 12 quiet seconds; the next sound wakes it. */

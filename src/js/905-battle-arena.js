@@ -297,8 +297,10 @@ function arRelocate() {
       m.setAttribute("data-ox", m.getAttribute("data-x"));
       m.setAttribute("data-oy", m.getAttribute("data-y"));
     }
-    m.setAttribute("data-x", (c.p[0] + (T.x - ARW / 2) / ARK).toFixed(2));
-    m.setAttribute("data-y", (c.p[1] + (T.y - (ARH / 2 - 30)) / ARK).toFixed(2));
+    var nx = (c.p[0] + (T.x - ARW / 2) / ARK).toFixed(2),
+      ny = (c.p[1] + (T.y - (ARH / 2 - 30)) / ARK).toFixed(2);
+    if (m.getAttribute("data-x") !== nx) m.setAttribute("data-x", nx);
+    if (m.getAttribute("data-y") !== ny) m.setAttribute("data-y", ny);
   });
 }
 /* keyword, equipment, disguise, hidden and flag icons: copied from the map token onto the arena token */
@@ -306,9 +308,13 @@ function arIcons() {
   if (!ARN || typeof tokG === "undefined" || !tokG) return;
   Object.keys(ARN.tok).forEach(function (k) {
     var T = ARN.tok[k],
-      old = T.g.querySelector(".aricons");
+      old = T.g.querySelector(".aricons"),
+      m = tokG.querySelector('[data-tok="' + ARN.at + "|" + T.e.o + "|" + T.e.d + '"]');
+    /* a token that is still the same element on the map has the same icons */
+    if (m && T.icm === m && T.icn === m.childElementCount) return;
+    T.icm = m;
+    T.icn = m ? m.childElementCount : 0;
     if (old) old.remove();
-    var m = tokG.querySelector('[data-tok="' + ARN.at + "|" + T.e.o + "|" + T.e.d + '"]');
     if (!m) return;
     var mx = +(m.getAttribute("data-ox") || m.getAttribute("data-x")),
       my = +(m.getAttribute("data-oy") || m.getAttribute("data-y"));
@@ -326,6 +332,15 @@ function arIcons() {
   });
 }
 /* centre the box on the map area (the wrapper's content box, not the map picture: the map can be zoomed or sliding by a transform while the arena opens) */
+var AROBS = null;
+try {
+  AROBS = new ResizeObserver(function () {
+    if (ARN) arPlace();
+  });
+  AROBS.observe(document.querySelector(".mapwrap"));
+} catch (e) {
+  AROBS = null;
+}
 function arPlace() {
   if (!ARN) return;
   try {
@@ -967,13 +982,22 @@ function arPickMark() {
   arWait(waitTxt);
   if (bar && pb && !bar.hidden) {
     try {
-      var r = ARN.root.getBoundingClientRect();
+      /* measured once per wording, window and arena box; the box itself only moves with those */
+      var pk = [innerWidth, innerHeight, ARN.root.style.top, ARN.root.style.maxHeight, document.body.className, bar.textContent].join("|");
       bar.classList.add("inarena");
+      if (ARN.pkk === pk && ARN.pkp) {
+        bar.style.left = ARN.pkp[0];
+        bar.style.top = ARN.pkp[1];
+        return;
+      }
+      var r = ARN.root.getBoundingClientRect();
       bar.style.left = (r.left + r.width / 2).toFixed(0) + "px";
       bar.style.top = (r.top + 4).toFixed(0) + "px";
       var q = bar.getBoundingClientRect();
       bar.style.left = (parseFloat(bar.style.left) + (r.left + r.width / 2 - (q.left + q.width / 2))).toFixed(0) + "px";
       bar.style.top = (parseFloat(bar.style.top) + (r.top + 4 - q.top)).toFixed(0) + "px";
+      ARN.pkk = pk;
+      ARN.pkp = [bar.style.left, bar.style.top];
     } catch (e) {}
   } else if (bar) bar.classList.remove("inarena");
 }
@@ -1134,7 +1158,7 @@ function arPickMark() {
   render = function () {
     rd0.apply(this, arguments);
     if (!ARN) return;
-    arPlace();
+    if (!AROBS) arPlace();
     arPickMark();
     arIcons();
     arRelocate();
