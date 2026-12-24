@@ -250,7 +250,7 @@ function bfxTurnStart() {
     var t = bfxAt(u.at);
     if (t === "marsh") setSt(u, "Slowed", T);
     else if (t === "tundra" && Math.random() < 0.2) setSt(u, "Frozen", T);
-    else if (t === "spore" && Math.random() < 0.1 && isSeat(u.owner)) {
+    else if (t === "spore" && Math.random() < 0.1 && isSeat(u.owner) && !lichClean(u)) {
       setSt(u, "Delirious", T, { o: u.owner });
       u.owner = 9;
       u.left = 0;

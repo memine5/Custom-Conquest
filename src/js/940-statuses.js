@@ -103,7 +103,7 @@ function statusInfo(u) {
   });
   try {
     ((G.fx && G.fx.wells) || []).forEach(function (w) {
-      if (w.q === u.owner && u.bt === w.t && u.def !== "castle" && (T === w.t || T === w.t + 1)) A("Frozen", w.t + 2 - T);
+      if (w.q === u.owner && u.bt === w.t && u.def !== "castle" && (T === w.t || T === w.t + 1) && !lichClean(u)) A("Frozen", w.t + 2 - T);
     });
   } catch (e) {}
   if (hasSt(u, "Primed") || u.ifly === T) A("Granted: Flying", 1);

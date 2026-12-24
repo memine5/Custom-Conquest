@@ -259,7 +259,7 @@ function wbBoss(b) {
             log("\u2699 Reforge: " + BOSSPOOL[BOSSDEFS[a.def].bi].name + " gains " + k.t + ".");
           }
         }
-        if (bwk(a, "corrupting madness") && bossFoe(bossSide(a), t.owner) && !t.ph && !t.stow && !isBoss(t) && !isCastle(t) && def(t.def) && def(t.def).role !== "castle") {
+        if (bwk(a, "corrupting madness") && bossFoe(bossSide(a), t.owner) && !t.ph && !t.stow && !isBoss(t) && !isCastle(t) && def(t.def) && def(t.def).role !== "castle" && !lichClean(t)) {
           t.dead = false;
           t.hp = Math.max(1, t.mhp || def(t.def).hp);
           t.cmo = t.owner;

@@ -51,7 +51,10 @@ function trapOK(k, n, type) {
 }
 function expireSummons() {
   G.units.forEach(function (u) {
-    if (u.exp && G.turn > u.exp) u.dead = true;
+    if (u.exp && G.turn > u.exp) {
+      u.lrz = 1;
+      u.dead = true;
+    }
   });
   purge();
 }

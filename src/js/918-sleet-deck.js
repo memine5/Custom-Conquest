@@ -488,7 +488,7 @@ function slHuntRun() {
       var u = G.units.filter(function (x) {
         return x.id === id && !x.dead;
       })[0];
-      if (u && !cells[u.at].dungeon) {
+      if (u && !cells[u.at].dungeon && !lichClean(u)) {
         by[u.at] = by[u.at] || {};
         by[u.at][u.owner] = 1;
       }

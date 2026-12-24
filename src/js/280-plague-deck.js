@@ -212,6 +212,7 @@ FX["undead-touch-of-death"] = function (k, p) {
   if (!u || u.dead || u.dice || u.owner === k || u.owner === 9 || hidU(u)) return "Pick an enemy unit.";
   var d = def(u.def);
   if (!d || d.elite || u.def === "castle" || u.def === "fort") return "Pick a non-elite enemy unit.";
+  if (lichClean(u)) return "The Lich protects that unit.";
   u.mhp = 1;
   setSt(u, "Frail", 0);
   u.hp = Math.min(u.hp, 1);

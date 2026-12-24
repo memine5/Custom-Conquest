@@ -56,7 +56,7 @@ function icon(){}
 function lunge(t,a,b,dist){var u=seg(t,a,b);return Math.sin(u*Math.PI)*dist*(u<.5?1:1)}
 
 /* elite power layer: bigger flash, shockwaves, debris, afterglow, stronger shake, extra per-unit flourishes */
-var ELITE={'infiltrator':{col:'#b48aff',ty:0},'juggernaut':{col:'#cfc8b4',ty:8},'chimera':{col:'#c9a24a',ty:0},'raider':{col:'#ffd25a',ty:0},'general':{col:'#ff5a4a',ty:0},'archmage':{col:null,ty:0},'airship':{col:'#ff8a1e',ty:6},'maelstrom':{col:'#6ac0ff',ty:6},'hydra':{col:'#7aff4a',ty:4},'citadel':{col:'#ffe27a',ty:12},'faceless':{col:'#37e08a',ty:0}};
+var ELITE={'lich':{col:'#7dffb0',ty:0},'infiltrator':{col:'#b48aff',ty:0},'juggernaut':{col:'#cfc8b4',ty:8},'chimera':{col:'#c9a24a',ty:0},'raider':{col:'#ffd25a',ty:0},'general':{col:'#ff5a4a',ty:0},'archmage':{col:null,ty:0},'airship':{col:'#ff8a1e',ty:6},'maelstrom':{col:'#6ac0ff',ty:6},'hydra':{col:'#7aff4a',ty:4},'citadel':{col:'#ffe27a',ty:12},'faceless':{col:'#37e08a',ty:0}};
 function eliteFx(c,t,u,n){var e=ELITE[u.n];if(!e)return;var col=e.col;if(!col){var pal=e.pal||['#5ae04a','#b07aff','#ff7a2a','#4aa8ff','#2ad8c8'];col=pal[Math.floor(n)%pal.length]}
  var h=u.hit+(u.n=='hydra'?0:0),x=TX,y=Y+e.ty,d=t-h;
  /* charge-up glow on the attacker */
@@ -91,6 +91,12 @@ reg('infiltrator',1.1,function(c,t){
  var s=seg(t,.15,.6);if(s>0&&s<1){c.globalAlpha=1-s;c.fillStyle='#3a2f52';for(var i=0;i<11;i++){c.beginPath();c.arc(AX+Math.cos(i*.6)*30*s,Y+Math.sin(i*1.7)*16*s,10+s*12,0,6.283);c.fill()}c.globalAlpha=1}
  if(t<.55)icon(c,'🥷',AX,Y,44,0,0,false);else icon(c,'🥷',TX+48,Y,44,-lunge(t,.75,1.35,40),0,false);
  slash(c,t,.95,TX,Y-6,'#e8eefc',.7,66,.3);slash(c,t,1.08,TX+2,Y+4,'#b48aff',-.7,66,.3);slash(c,t,1.2,TX,Y,'#fff',0,78,.3);spark(c,t,1.1,TX,Y,9,'#d9c6ff')});
+/* soul drain: green threads pull motes out of the target into the Lich's skull */
+reg('lich',1.2,function(c,t){
+ icon(c,'💀',AX,Y,46,0,0,false);flash(c,t,.35,AX,Y-6,36,'#7dffb0',.5);ring(c,t,.45,AX,Y+14,40,'#7dffb0',.6,3);
+ var u=seg(t,.55,1.2);if(u>0&&u<1){for(var i=0;i<5;i++){var p=[],h=-40+i*20;for(var j=0;j<=10;j++){var s=u*j/10;p.push(arcPos(s,AX+16,Y-8,TX,Y+(i-2)*7,h))}trail(c,p,'rgba(90,255,170,.55)',3);var q=p[p.length-1];orb(c,q[0],q[1],4,'#5affb0')}}
+ flash(c,t,1.2,TX,Y,46,'#2aff90',.4);burst(c,t,1.2,TX,Y,['#d8fff0','#5affb0','#1a3a2a'],16,50,.6,4);
+ var b=seg(t,1.3,1.9);if(b>0&&b<1){for(var k=0;k<4;k++){var m=arcPos(b,TX,Y,AX,Y-8,26-k*16);c.globalAlpha=1-b*.6;orb(c,m[0],m[1],3.5,'#d8fff0')}c.globalAlpha=1}});
 reg('priest',1.15,function(c,t){
  icon(c,'📿',AX,Y,44,0,0,false);flash(c,t,.5,AX,Y-10,34,'#ffe9a8',.45);flash(c,t,.95,TX,Y,40,'#fff6d0',.35);
  burst(c,t,1.05,TX,Y,['#fff6d0','#ffe9a8','#ffffff'],12,44,.55,3)});

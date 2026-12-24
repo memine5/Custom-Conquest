@@ -114,6 +114,7 @@ function doFuse(k, at, fuse) {
     });
   });
   us.forEach(function (u) {
+    u.lrz = 1;
     u.dead = true;
   });
   purge();

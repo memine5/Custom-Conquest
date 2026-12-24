@@ -102,6 +102,7 @@ FX["sleet-delirium"] = function (k, p) {
   if (!grp.length) return "Pick a space with enemy units.";
   if (slCastleAt(n)) return "Delirium cannot target a space with a castle.";
   grp.forEach(function (u) {
+    if (lichClean(u)) return;
     setSt(u, "Delirious", G.turn + 1, { o: u.owner });
     u.owner = 9;
     u.hid = false;

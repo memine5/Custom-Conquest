@@ -225,7 +225,7 @@ function bossLairText(n) {
           }
           if (u.mel) return;
           u.mel = 1;
-          if (Math.random() < 0.2 && def(u.def).role !== "castle" && !isCastle(u)) {
+          if (Math.random() < 0.2 && def(u.def).role !== "castle" && !isCastle(u) && !lichClean(u)) {
             setSt(u, "Delirious", G.turn, { o: u.owner });
             u.owner = bossSide(bu);
             u.left = 0;

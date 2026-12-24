@@ -12,7 +12,7 @@ function priClean(u) {
     return p.at === u.at && !p.dice && priAlly(p.owner, u.owner) && priHas(p, "cleanse");
   });
 }
-/* Mend: one d6 per side and combat round (two with Field medics), on the first other allied units that would die */
+/* Mend: one d6 per side and combat round (five on a d10 with the Lich, one more with Field medics), on the first other allied units that would die */
 function priMend(t) {
   var b = CTX;
   if (!b || (G.battles || []).indexOf(b) < 0 || t.owner === 9) return false;
@@ -20,23 +20,28 @@ function priMend(t) {
     return p !== t && !p.dice && p.hp > 0 && priAlly(p.owner, t.owner) && priHas(p, "mend");
   });
   if (!ps.length) return false;
-  var side = ps[0].owner,
+  var lich = ps.some(function (p) {
+      return p.def === "lich";
+    }),
+    side = ps[0].owner,
     key = G.turn + ":" + b.round,
-    max = ps.some(function (p) {
-      return tType(p) === "priest" && tU(p, "pmed");
-    })
-      ? 2
-      : 1;
+    max =
+      (lich ? 5 : 1) +
+      (ps.some(function (p) {
+        return tType(p) === "priest" && tU(p, "pmed");
+      })
+        ? 1
+        : 0);
   b.mend = b.mend || {};
   var m = b.mend[side] && b.mend[side].k === key ? b.mend[side] : (b.mend[side] = { k: key, n: 0 });
   if (m.n >= max) return false;
   m.n++;
-  var roll = 1 + Math.floor(Math.random() * 6),
+  var roll = 1 + Math.floor(Math.random() * (lich ? 10 : 6)),
     bonus = Math.min(5, ps.length - 1),
     ok = roll + bonus >= 6;
   var msg =
     F[side].name +
-    "’s Priest tries to Mend a " +
+    (lich ? "’s Lich tries to Mend a " : "’s Priest tries to Mend a ") +
     def(t.def).name +
     ": rolls " +
     roll +

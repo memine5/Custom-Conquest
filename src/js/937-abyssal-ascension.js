@@ -297,7 +297,8 @@ function ascUnmask(u) {
         t.def !== "castle" &&
         t.def !== "fort" &&
         t.def !== "guardian" &&
-        !ASCI[t.def]
+        !ASCI[t.def] &&
+        !lichClean(t)
       ) {
         var d = def(t.def),
           was = t.owner;
@@ -340,7 +341,7 @@ function ascUnmask(u) {
             })
           )
             return;
-          if (Math.random() < 0.2) {
+          if (Math.random() < 0.2 && !lichClean(e)) {
             setSt(e, "Delirious", 1e9, { o: e.owner });
             e.fkb = b.at;
             e.owner = 9;
@@ -381,7 +382,7 @@ function ascUnmask(u) {
   /* Horrifying: -1 to enemy attack rolls (not d6) and no reinforcements */
   function horr(b, o) {
     return inB(b).some(function (u) {
-      return !u.dead && ASCI[u.def] && kw(u, "horrifying") && foe(u.owner, o);
+      return !u.dead && kw(u, "horrifying") && foe(u.owner, o);
     });
   }
   var rs = rollSet;

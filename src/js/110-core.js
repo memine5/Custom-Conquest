@@ -2340,7 +2340,7 @@ function canStep(u) {
     !u.dead &&
     !hasSt(u,"Frozen") &&
     !(!sbFree() && (inFight(u) || betrayLock(u)) && !hasSt(u,"Slippery")) &&
-    !(u.bt === G.turn - 1 && wellsAt(u.owner)) &&
+    !(u.bt === G.turn - 1 && wellsAt(u.owner) && !lichClean(u)) &&
     (PH[G.ph] === "Move" || tpWingsU(u) || (u.fl === G.turn && (u.flp === undefined || u.flp === G.ph) && !inFight(u)))
   );
 }

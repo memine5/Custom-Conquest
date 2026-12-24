@@ -27,6 +27,7 @@
       abvessel: "🦑",
       abmanif: "🦠",
       faceless: "👁",
+      lich: "💀",
     },
     PICKS = [
       "🗡️",
@@ -58,6 +59,7 @@
     general: "foot",
     raider: "fighter",
     infiltrator: "rogue",
+    lich: "priest",
     archmage: "wizard",
     airship: "warship",
     maelstrom: "storm",
@@ -292,6 +294,25 @@
           "The Infiltrator",
           "The spaces it walks, slips or retreats through become a hidden trail until your next Move phase ends. Other allied units get +1 move along it. It can slip out of a battle without a roll, after the first combat round or once allied units reinforce. It moves to an adjacent space with no enemy units.",
         ],
+      ],
+    ],
+    [
+      "lich",
+      "The Lich",
+      "Elite priest",
+      3,
+      50,
+      "1d20",
+      2,
+      1,
+      [
+        "D5",
+        "Hero",
+        "Sure footed",
+        ["Mend", "Can try to save 5 allied units in each combat round. Roll a d10: on a 6+ the unit survives with 1 HP. Each extra allied Priest adds +1 to the roll, up to +5."],
+        ["Cleanse", "Allied units in the Lich’s space ignore negative statuses and can’t have their move or attack rolls lowered."],
+        ["Horrifying", "Enemy units in its battles get -1 to attack rolls (d6 rolls excepted) and cannot be reinforced."],
+        ["The Lich", "Whenever one of your units dies, a Foot Soldier appears in the Lich’s space. A Foot Soldier that dies does not bring one back."],
       ],
     ],
     [
@@ -639,7 +660,7 @@
     try {
       var d = JSON.parse(localStorage.getItem(KEY));
       if (Array.isArray(d) && d.length)
-        return d.map(clean).concat(seed().filter(function (n) { return /^(rogue|priest|infiltrator|abherald|abvessel|abmanif|faceless|abomination)$/.test(n.id) && !d.some(function (x) { return x.id === n.id; }); })).map(function (u) {
+        return d.map(clean).concat(seed().filter(function (n) { return /^(rogue|priest|lich|infiltrator|abherald|abvessel|abmanif|faceless|abomination)$/.test(n.id) && !d.some(function (x) { return x.id === n.id; }); })).map(function (u) {
           if (!u.icon && IC[u.id]) u.icon = IC[u.id];
           if (!u.base && BASE[u.id]) u.base = BASE[u.id];
           u.kw.forEach(function (k) {

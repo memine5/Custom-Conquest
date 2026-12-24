@@ -2616,7 +2616,10 @@ function settle(b) {
         }
       }
       if (u.at === b.at) delete u.wait;
-      if (u.summoned && u.at === b.at) u.dead = true;
+      if (u.summoned && u.at === b.at) {
+        u.lrz = 1;
+        u.dead = true;
+      }
       if (win && b.att[win] && u.owner === win && u.at === b.at && !u.dead && (kw(u, "run amok") || hasSt(u,"Granted: Run amok")))
         u.amok = true;
     });
