@@ -18,6 +18,10 @@ var TROWS = [
     a: { k: "rpois", n: "Poisoners’ guild", t: "Rogues lose Stealth. Non-elite units other than Castles that they hit in the first combat round are destroyed." },
     b: { k: "rthief", n: "Thieves’ guild", t: "Each time a Rogue destroys an enemy unit, gain 1g, taken from its owner." },
     c: { k: "rexp", n: "Explorers’ guild", t: "Rogues lose Cutthroat and get +1 move. Each Rogue disables the first Trap card it triggers." } },
+  { id: "priest", n: "Priests",
+    a: { k: "pscary", n: "War hymns", t: "Priests lose Cleanse and gain Scary." },
+    b: { k: "pmed", n: "Field medics", t: "A Priest’s Mend can try to save 2 units in each combat round." },
+    c: { k: "pward", n: "Warding prayer", t: "Priests lose Mend. Once per turn, the next damage from outside a battle on a Priest’s group is stopped." } },
   { id: "warship", n: "Warships",
     a: { k: "wcap", n: "Deep hold", t: "Warships can hold 10 units." },
     b: { k: "shipmv", n: "Swift sails", t: "Warships lose Manned guns and get +1 move." },
@@ -75,6 +79,8 @@ var TMOD = [
   ["wizpw", "wizard", ["arcane sight"], ["powerful attack"]],
   ["rpois", "rogue", ["stealth"], []],
   ["rexp", "rogue", ["cutthroat"], []],
+  ["pscary", "priest", ["cleanse"], ["scary"]],
+  ["pward", "priest", ["mend"], []],
   ["shipmv", "warship", ["manned guns"], []],
   ["monhp", "monster", ["run amok"], []],
   ["monpw", "monster", ["rampage"], ["powerful attack"]],
@@ -84,13 +90,13 @@ var TMOD = [
   ["noflyd", "dragon", ["flying"], []],
 ];
 /* the unit each unit-based row belongs to: Forge Tempering can make that option permanent for units of that type */
-var TUNIT = { foot: "foot", fighter: "fighter", wizard: "wizard", rogue: "rogue", warship: "warship", monster: "monster", siege: "siege", storm: "storm", dragon: "dragon" };
+var TUNIT = { foot: "foot", fighter: "fighter", wizard: "wizard", rogue: "rogue", priest: "priest", warship: "warship", monster: "monster", siege: "siege", storm: "storm", dragon: "dragon" };
 /* a Treasure card that names a unit also reaches its elite (never the Chimera) */
 var TELITE = { general: "foot", raider: "fighter", archmage: "wizard", infiltrator: "rogue", airship: "warship", juggernaut: "siege", maelstrom: "storm", hydra: "dragon" };
 function tType(u) {
   return (u && TELITE[u.def]) || (u && u.def);
 }
-var TKW = { tough: 1, "powerful attack": 1 };
+var TKW = { tough: 1, "powerful attack": 1, scary: 1 };
 function tdef(k) {
   return (
     TDEF.filter(function (c) {

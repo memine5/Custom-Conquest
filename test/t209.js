@@ -13,10 +13,10 @@ const mk=(o,at,def='foot')=>{const u={id:G().nid++,def,owner:o,at,hp:1,left:0};G
 const land=C.findIndex(c=>!c.sea&&!c.dungeon&&c.owner===1);
 const give=(k,key)=>{const d=R.TDEF.find(x=>x.k===key);G().tr.hand[k]=[{row:d.row,k:key}];R.tSync()};
 const none=k=>{G().tr.hand[k]=[]};
-// deck: 13 cards each, one of each row; options 26
+// deck: 14 or 15 cards each, one of each row
 G().tr=null;const tr=(()=>{R.tGain(1);return G().tr})();
-ok(R.TROWS.length===14&&R.TDEF.length===42,"14 rows, 42 options");
-ok([1,2,3,4].every(q=>tr.pile[q].length===(q===1?13:14)&&new Set(tr.pile[q].map(c=>c.row)).size===tr.pile[q].length),'every player has their own deck, one of each row');
+ok(R.TROWS.length===15&&R.TDEF.length===45,"15 rows, 45 options");
+ok([1,2,3,4].every(q=>tr.pile[q].length===(q===1?14:15)&&new Set(tr.pile[q].map(c=>c.row)).size===tr.pile[q].length),'every player has their own deck, one of each row');
 // pick flow
 none(1);const e=R.tGain(1,'foot');ok(e&&!e.k&&R.tGain(2,'foot'),'two players can hold the same row');
 G().cards.chc=null;D().perform({a:'next',as:1});

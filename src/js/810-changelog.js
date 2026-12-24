@@ -42,7 +42,8 @@ var CHANGELOG = [
           "Treasure cards that name a unit now also affect its elite, except the Chimera. Deep hold does not change the Airship.",
           "Elites and bosses can no longer be Silenced.",
           "New unit: the Priest, a 5g level 3 Hero with Mend (can save an allied unit from death) and Cleanse (allied units in its space can’t have their move or attack rolls lowered).",
-          "Guardians can now be Scary: enemy units in their battle get -1 to attack rolls.",],
+          "Guardians can now be Scary: enemy units in their battle get -1 to attack rolls.",
+          "New Priest Treasure card: War hymns (lose Cleanse, gain Scary), Field medics (Mend tries to save 2 units each combat round) or Warding prayer (lose Mend; once per turn, stop the next damage from outside a battle on a Priest’s group).",],
       ],
       [
         "cards",

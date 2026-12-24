@@ -28,5 +28,16 @@ f2.st={Jinxed:{u:0,rw:'min'}};high();ok(P.roll(b,[f2])[0].r===6,'Cleanse stops J
 b.mad={2:1};ok(P.die(b,f,10)===10,'Cleanse stops smaller dice');
 f2.st={Frozen:{u:0}};ok(f2.st.Frozen,'Frozen is not removed');
 pr.st={Silenced:{u:0}};ok(!P.clean(f2)&&v([f2])[0]===-1&&P.die(b,f,10)<10,'a Silenced Priest does nothing');
+// Priest Treasure card
+const hold=k=>{const d=w.RealmDebug();G().tr.hand[1]=k?[{row:'priest',k}]:[];};
+G().units=[];p=mu('priest',1);f=mu('foot',1,{hp:3});f2=mu('foot',1);let f3=mu('foot',1);e=mu('fighter',2,{hp:3});b=battle();hold('pscary');
+ok(!P.clean(f)&&P.roll(b,[e]).every(x=>x.v-x.r===0),'War hymns: no Cleanse, Scary (-1 on top of Training)');
+hold('pmed');high();P.hit(b,e,f2);f.hp=1;P.hit(b,e,f);P.hit(b,e,f3);ok(!f2.dead&&!f.dead&&f3.dead,'Field medics: two saves in a round, not three');
+hold('pward');G().units=[];p=mu('priest',1);f=mu('foot',1);f2=mu('foot',1);let away=mu('foot',1,{at:(X===0?1:0)});e=mu('fighter',2);b=battle();
+low();P.hit(b,e,f);ok(f.dead,'Warding prayer: no Mend, and battle hits are not stopped');
+f=mu('foot',1);const zap=(...ts)=>P.ooc(()=>ts.forEach(t=>P.hit({at:t.at},e,t)));
+zap(f,f2,away);ok(!f.dead&&!f2.dead&&away.dead,'every hit of one attack on the group is stopped');
+zap(f);ok(f.dead,'only once per turn');G().turn++;zap(f2);ok(!f2.dead,'again next turn');
+hold();
 w.Math.random=rnd;
 console.log(fails?fails+' FAIL':'ALL OK');process.exit(fails?1:0)})();

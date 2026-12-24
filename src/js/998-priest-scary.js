@@ -3,28 +3,34 @@ function priAlly(a, b) {
   return a === b || (a !== 9 && b !== 9 && allied(a, b));
 }
 function priHas(x, k) {
-  return !x.dead && !x.cd && hasKw(def(x.def), k) && !hasSt(x, "Silenced");
+  return !x.dead && !x.cd && kw(x, k);
 }
-/* Cleanse: an allied Priest in the unit's space keeps its move and rolls from being lowered */
+/* Cleanse: an allied unit with Cleanse in the unit's space keeps its move and rolls from being lowered */
 function priClean(u) {
   if (!u || u.at === undefined || !G) return false;
   return G.units.some(function (p) {
-    return p.at === u.at && p.def === "priest" && priAlly(p.owner, u.owner) && priHas(p, "cleanse");
+    return p.at === u.at && !p.dice && priAlly(p.owner, u.owner) && priHas(p, "cleanse");
   });
 }
-/* Mend: one d6 per side and combat round, on the first other allied unit that would die */
+/* Mend: one d6 per side and combat round (two with Field medics), on the first other allied units that would die */
 function priMend(t) {
   var b = CTX;
   if (!b || (G.battles || []).indexOf(b) < 0 || t.owner === 9) return false;
   var ps = inB(b).filter(function (p) {
-    return p !== t && p.def === "priest" && p.hp > 0 && priAlly(p.owner, t.owner) && priHas(p, "mend");
+    return p !== t && !p.dice && p.hp > 0 && priAlly(p.owner, t.owner) && priHas(p, "mend");
   });
   if (!ps.length) return false;
   var side = ps[0].owner,
-    key = G.turn + ":" + b.round;
+    key = G.turn + ":" + b.round,
+    max = ps.some(function (p) {
+      return tType(p) === "priest" && tU(p, "pmed");
+    })
+      ? 2
+      : 1;
   b.mend = b.mend || {};
-  if (b.mend[side] === key) return false;
-  b.mend[side] = key;
+  var m = b.mend[side] && b.mend[side].k === key ? b.mend[side] : (b.mend[side] = { k: key, n: 0 });
+  if (m.n >= max) return false;
+  m.n++;
   var roll = 1 + Math.floor(Math.random() * 6),
     bonus = Math.min(5, ps.length - 1),
     ok = roll + bonus >= 6;
@@ -40,6 +46,44 @@ function priMend(t) {
   log("✨ " + msg);
   return ok;
 }
+/* Warding prayer: all hits of the first damage from outside a battle on a Priest's group each turn are stopped.
+   Every card, trap and surge deals its damage inside oocRun, so that call marks one attack. */
+var PRIOOC = 0;
+function priWard(t) {
+  if (!PRIOOC || !t || t.at === undefined) return false;
+  var at = t.at,
+    w = (G.pward = G.pward || {});
+  var side = null;
+  G.units.forEach(function (p) {
+    if (side !== null || p.at !== at || p.dice || !priAlly(p.owner, t.owner) || p.dead || p.cd) return;
+    if (tType(p) !== "priest" || !tU(p, "pward") || hasSt(p, "Silenced")) return;
+    side = p.owner;
+  });
+  if (side === null) return false;
+  var key = at + ":" + side,
+    e = w[key];
+  if (e && e.t === G.turn) return e.a === PRIOOC;
+  w[key] = { t: G.turn, a: PRIOOC };
+  log("🛡️ " + F[side].name + "’s Priest wards the group at " + cells[at].name + ".");
+  return true;
+}
+(function () {
+  var o0 = oocRun;
+  oocRun = function () {
+    var was = PRIOOC;
+    PRIOOC = G.pwn = (G.pwn || 0) + 1;
+    try {
+      return o0.apply(this, arguments);
+    } finally {
+      PRIOOC = was;
+    }
+  };
+  var h0 = dealHit0;
+  dealHit0 = function (x, t, res, amt) {
+    if (priWard(t)) return;
+    return h0.apply(this, arguments);
+  };
+})();
 /* Scary: enemy units in a battle with a Scary guardian get -1 to attack rolls (once, however many guardians) */
 (function () {
   var r0 = rollSet;
@@ -47,7 +91,7 @@ function priMend(t) {
     var out = r0.apply(this, arguments);
     try {
       var sc = inB(b).filter(function (g) {
-        return g.gk === "scary" && g.hp > 0 && !g.dead && !hasSt(g, "Silenced");
+        return g.hp > 0 && !g.dead && kw(g, "scary");
       });
       if (sc.length)
         out.forEach(function (x) {
@@ -67,6 +111,9 @@ function priMend(t) {
 window.RealmPriest = {
   clean: priClean,
   mend: priMend,
+  ooc: function (fn) {
+    oocRun(0, "test", { id: -1, owner: 9, at: 0 }, null, fn);
+  },
   setCtx: function (b) {
     CTX = b;
   },

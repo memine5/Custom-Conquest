@@ -571,7 +571,7 @@ var GTERMS = [
   ["Cutthroat", "In the first combat round, a unit with Cutthroat hits the highest level enemy units first, skipping castles. The Infiltrator does this in every combat round."],
   ["Mend", "Once each combat round, when another allied unit in the battle would die, a Priest rolls a d6. On a 6+ that unit survives with 1 HP. Each extra allied Priest adds +1 to the roll, up to +5."],
   ["Cleanse", "Allied units in a Priest’s space can’t have their move or attack rolls lowered. It does not stop statuses such as Frozen or Stunned."],
-  ["Scary", "A guardian keyword. Enemy units in a battle with a Scary guardian get -1 to attack rolls. More Scary guardians do not add to it."],
+  ["Scary", "A keyword for guardians, and for Priests with War hymns. Enemy units in a battle with a Scary guardian or Scary Priest get -1 to attack rolls. More Scary units do not add to it."],
   ["The Infiltrator", "The spaces the Infiltrator walks, slips or retreats through become a hidden trail that gives other allied units +1 move. It can also slip out of a battle without a roll, after the first combat round or once allied units reinforce."],
   ["Pontoon", "A walkable sea space. A built Pontoon lasts 5 turns, and land units still on it when it ends drown. Pontoons under a Stone Road never sink. Entering a pontoon costs a ship 1 extra move."],
   ["Stone Road", "A construction for Master Builder that costs 20g. It links one of your castles or constructions to your capital, and your units moving along it get +1 move."],
@@ -824,7 +824,7 @@ function codexDraw(B) {
   body.appendChild(
     mk(
       "p",
-      "There are 14 Treasure cards, and every player has their own deck of them. A card that names a unit also affects its elite, except the Chimera. During the Draw phase, if your Event card hand is already full you draw a Treasure card instead (or win them from dungeons with the Dungeon treasure modifier). When you gain one, you pick one of its two options and the card becomes that option. It works for as long as you hold it, and can be sold for 5g to go back into your deck. The host sets how many you can hold (3 by default; with No deck, half of the Treasure and Event hand sizes added together).",
+      "There are 15 Treasure cards, and every player has their own deck of them. A card that names a unit also affects its elite, except the Chimera. During the Draw phase, if your Event card hand is already full you draw a Treasure card instead (or win them from dungeons with the Dungeon treasure modifier). When you gain one, you pick one of its two options and the card becomes that option. It works for as long as you hold it, and can be sold for 5g to go back into your deck. The host sets how many you can hold (3 by default; with No deck, half of the Treasure and Event hand sizes added together).",
       "hint",
     ),
   );
