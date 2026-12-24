@@ -2406,6 +2406,7 @@ function reachCore(idm) {
     sMvNb(c, acting).forEach(function (w) {
       var nd = d + 1 + (gasAt(w, acting) ? 1 : 0) + blzCost(c, w),
         worm = cells[c].nb.indexOf(w) < 0; /* a wormhole link: preferred over normal movement when it is as short */
+      if (!fly && !worm && mevWall(c, w)) return; /* The Sundering */
       if (dist[w] !== undefined && (dist[w] < nd || (dist[w] === nd && !worm))) return;
       if (rb && !seaN && !fly && c !== from && cells[c].sea && cells[w].sea) return;
       if (!fly) {

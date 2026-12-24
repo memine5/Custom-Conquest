@@ -27,7 +27,7 @@ function mlDungeonCard(k) {
 /* shared tunnel network: shortest paths between every pair of capitals still in play, cached per turn */
 var MLTUN = { sig: "", edges: [] };
 function mlTunnelEdges() {
-  if (!mlLate()) return [];
+  if (!mlLate() && !mevOn("winds")) return [];
   var caps = [];
   seatKs().forEach(function (k) {
     if (isOff(k)) return;
@@ -68,7 +68,7 @@ function mlTunnelEdges() {
 /* slipstreams: the same idea over the sea. Each capital gets its nearest sea space, and the shortest all-sea path links every pair */
 var MLSLIP = { sig: "", edges: [] };
 function mlSlipEdges() {
-  if (!mlLate()) return [];
+  if (!mlLate() && !mevOn("winds")) return [];
   var caps = [];
   seatKs().forEach(function (k) {
     if (isOff(k)) return;

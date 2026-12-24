@@ -207,6 +207,7 @@ var rbSeen = {};
       if (!tokG || !G) return;
       wsEntries().forEach(function (e) {
         if (G.turn > e.u) return;
+        if (e.kind === "mevice") return; /* drawn by the map events layer */
         if (e.kind === "ice") {
           slIceDraw(e);
           return;

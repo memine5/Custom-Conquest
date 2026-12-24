@@ -17,6 +17,14 @@ var CHANGELOG = [
     cur: true,
     title: "Everything since the last merge",
     areas: [
+      [
+        "map",
+        [
+          "New lobby modifier, Map events: great events reshape the map for 5 turns at a time, such as frozen coasts, rising water, vines, walls of rock, portals, a falling star or a treasure goblin.",
+          "Every game with them opens with The Calm Before. Each event is marked on the map 1 turn early, and you can see the next two.",
+          "Each event has its own big animation and sound, and the Events tab of the Codex lists them all.",
+        ],
+      ],
       ["battle", ["Bosses are now level 2, so attacks reach them sooner."]],
       [
         "cards",
@@ -93,7 +101,6 @@ var CHANGELOG = [
           "Comet Seer is now The Astral Magus, the Arcana boss. Its Trophy card, Astral Tome, gives you a free Meteor Shower or Disintegrate bonus card every turn (up to 2).",
           "World bosses for Nebula, Beast, Chord and Eclipse. The Void Weaver can Blink, places Nebula stars that work for it like they do for a player and form constellations, and leaves a star trail when it chases (Trophy Orrery: a bonus Star Chart card every turn). Packlord Gnarl calls guardians that defend it (Trophy Alpha's Mantle: 2 allied guardians at your capital every turn). The Dread Conductor gains dice each combat round and, as the Worldbound boss, lowers enemy dice each round (Trophy Encore Baton: draw a card when you play a card). The Pale Eclipse heals by Day and hits harder at Night (Trophy Crown of Dusk: First strike at Night, Tough by Day).",
           "New lobby modifier, Biome effects: every biome has one rule for its whole region, shown in the hover text of its spaces, in the Glossary and in the new Regions tab of the Codex. A short label under each region\u2019s bonus number on the map names the rule. Plains give +1 move, Forest and Dark forest hide units, Desert costs and Flower fields give 1g per group, Mountains and Valley help defenders, Badlands help attackers, Swamp slows, Tundra may freeze, Red woods cancel the first hit, Grassland makes retreats succeed, Salt flats hide nothing, Mushroom grove may turn units neutral, Bog lets ships in, Shrubland ignites a space every turn, Cliffs protect fliers from ground units, Canyon costs all remaining move to enter, Orchard gives 1g per owned space, Caves block card damage, Frozen lake can make a moving unit slip, Meadow units can\u2019t start battles, and Volcano, Jungle, Savanna and Wasteland spawn roaming neutral creatures.",
-          "New lobby modifier, Random events: from turn 2 a random event starts every turn and lasts that turn. There are 45, such as extra move, gold, cards, spawned creatures or fog. A popup with a matching animation shows the event, and the Events tab of the Codex lists them all.",
           "New win condition, Boss kingdoms: each player starts with the boss of their deck in their homeland. A player whose boss is destroyed is out, and the last player with a living boss wins. Bosses move by themselves, grow stronger as the game goes on and take no damage from cards. Click your boss in the Move phase to pick Roam homeland, Guard, Chase another player or Hold position.",
           "New Cards rule, Start with the Trophy card of your deck. Every player begins with the Trophy card of their deck, and Boss kingdoms turns it on.",
         ],

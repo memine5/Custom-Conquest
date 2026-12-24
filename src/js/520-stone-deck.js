@@ -342,7 +342,7 @@ function stRoadNb(c, k) {
           }
           stRoadNb(c, k).forEach(function (w) {
             if (rd[w] !== undefined) return;
-            if (cells[w].dungeon) return;
+            if (cells[w].dungeon || (!fly && mevWall(c, w))) return;
             rd[w] = rd[c] + 1;
             q.push(w);
             if (r.dist[w] === undefined || r.dist[w] > rd[w]) {

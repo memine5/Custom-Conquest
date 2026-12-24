@@ -8,7 +8,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 
 | Module | Lines | What it is | Wraps |
 |---|---|---|---|
-| `110-core.js` | 4421 | Core: map generation, units, combat, phases, networking, render, menus |  |
+| `110-core.js` | 4422 | Core: map generation, units, combat, phases, networking, render, menus |  |
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 227 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 268 | Movement glide | glideFor |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 207 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 802 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 809 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -104,7 +104,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `913-bash-fx.js` | 396 | Bash animations: every unit type has its own attack in the battle arena |  |
 | `914-spark-deck.js` | 812 | Spark deck (fire, embers and ash: ignited spaces, fire walls, explosions) | loadLib, TRAPT_NAME, trapIcon, conquest, stormSurge, startBattles, kw, fxOpts2, fxWhyNot, drawTrapIcons |
 | `915-deck-order.js` | 40 | Deck order in the deck lists: Stone, Smoke, Spark, Sleet, Nature sit side by side | loadLib |
-| `916-root-bridge.js` | 292 | Walkable sea (Root Bridge now, Frozen Sea later) | fxOpts2, fxWhyNot, calcReach, doMove, strandFix, drawTrapIcons |
+| `916-root-bridge.js` | 293 | Walkable sea (Root Bridge now, Frozen Sea later) | fxOpts2, fxWhyNot, calcReach, doMove, strandFix, drawTrapIcons |
 | `917-spark-anims.js` | 269 | Spark animations: Kindling (draw), Flash fire (discard), fire burst on the map, flame marks, fire wall |  |
 | `918-sleet-deck.js` | 1201 | Sleet deck (ice, drowned cities and things beneath the waves) | loadLib, doMove, dealHit0, applyHits, nextPhase, fxOpts2, fxWhyNot, drawTrapIcons, render |
 | `919-smoke-deck.js` | 899 | Smoke deck (smoke, shadows and blades from the dark) | loadLib, commit, fogged, hidU, snapshot, kw, rollSet, doMove, fxOpts2, fxWhyNot, startBattles, drawTrapIcons |
@@ -157,12 +157,12 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `966-blood-polish.js` | 83 | Blood effects, reworked per size (request BY) | mapFx |
 | `967-blood-sound.js` | 163 | Blood sounds (request BY): a mix of wet and visceral (squelches, dripping, a slow heartbeat), dark ritual (low drones, a tolling bell, knife scrapes) and brutal and heavy (heavy slams, gritty growls, a rising war cry). one(t, n, B): t |  |
 | `968-greed-polish.js` | 119 | Greed effects, reworked per size (request BZ) | mapFx |
-| `969-greed-sound.js` | 164 | Greed sounds (request BZ): coins and cash. Coin clinks and cascades, a cash register ding, paper rustle, bag thuds and a smug little jingle for the big deals. one(t, n, B): t |  |
+| `969-greed-sound.js` | 170 | Greed sounds (request BZ): coins and cash. Coin clinks and cascades, a cash register ding, paper rustle, bag thuds and a smug little jingle for the big deals. one(t, n, B): t |  |
 | `970-undead-polish.js` | 113 | Plague / Undead effects, reworked per size (request BZ) | mapFx |
 | `971-undead-sound.js` | 155 | Plague / Undead sounds (request BZ): wet and rotting. Bubbling sludge, buzzing flies, wet coughs, slow decay squelches and a low death-bell toll. one(t, n, B): t |  |
 | `972-sound-cues.js` | 52 | Sound cues (request CA): every card sound is re-timed to its picture | sndCardPlay |
 | `973-sound-cue-table.js` | 202 |  |  |
-| `974-settings.js` | 239 | Settings (request CB): Sound on/off, volume and kinds, and the sounds that now play in the game | dcPlay, bzPlay, sfxPlay |
+| `974-settings.js` | 240 | Settings (request CB): Sound on/off, volume and kinds, and the sounds that now play in the game | dcPlay, bzPlay, sfxPlay |
 | `975-turn-sound.js` | 98 | Turn flow and gold sounds (request CC): recipes only, the hooks are in 976 |  |
 | `976-turn-hooks.js` | 79 | Turn flow and gold sounds (request CC): the hook | render |
 | `977-battle-sound.js` | 191 | Battle and dice sounds (request CD): recipes only, the hooks are in 978 |  |
@@ -228,8 +228,10 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-treasure-c.js` | 250 | Treasure option C: the third option of each Treasure card (Quick march, Shield wall, Lucky charm, Marine deck, Plunderer, Squall, Hoard keeper, Garrison, Land tax, Recycler, Reckless raid). Quick march, Iron plating, Gilded chest live in 210 (mvOf, tbOf, sellPay); Land tax also changes holdsR there. | joinFrom, rollSet, pres, runAmok, stormSurge, incomeBase, expireSummons, doDiscard, kw |
 | `998-lockin-step.js` | 23 | Lock-in button shows the current step and the next one (Move: Plan, Go; Combat: Plan, Strike) | nextLabel |
 | `998-biome-effects.js` | 396 | Biome effects (Request GL): a lobby modifier. Every biome has one rule (text in BFXTXT, doc "Region effects"). G.bfx | mvOf, incomeBase, cardMod, autoHid, hidU, okT, dealHit, doMove, nextPhase, startLobby |
-| `998-random-events.js` | 637 | Random events (Request GN): a lobby modifier. From turn 2 a random event starts every turn and lasts that turn. G.rev | mvOf, cardMod, rollSet, madTier, kw, hasSt, priceFor, incomeBase, retreatOptions, rtWhy, trackDead, okT, dealHit, doPlayFx, dungeons, startBattles, fightRound0, nextPhase, startLobby |
-| `998-random-events-ui.js` | 152 | Random events: popup, animation by kind, event tag, Codex tab (Request GN) | render |
+| `998-map-events.js` | 1227 | Map events (Request IK): a lobby modifier. A great event reshapes the map for 5 turns, then passes. Every game opens with The Calm Before (turns 1-4, no effect). The next event is marked on the map a turn early (turns 4, 9, 14...) and starts on turns 5, 10, 15... Everyone sees the current event and the two after it. G.mev | def, mvOf, blzCost, incomeBase, retreatOptions, sWorms, fogVisFor, losVisFor, hidU, snapshot, TRAPT_NAME, dungeons, spawnGuardians, dealHit, trackDead, fightRound0, nextPhase, startLobby, render |
+| `998-map-events-fx.js` | 329 | Map events: one Big map animation per event (Request IK) |  |
+| `998-map-events-sound.js` | 237 | Map events: one Big sound per event (Request IK) |  |
+| `998-map-events-ui.js` | 331 | Map events: what is on screen (Request IK) | render |
 | `998-boss-kingdoms.js` | 517 | Boss kingdoms (Request GO) | startLobby, bossMoveOne, bossRewards, mvOf, okT, dealHit, applyIntent, commit, log, tokClick, render |
 | `998-more-settings.js` | 278 | More settings (Request GQ) | renderSettings, startLobby, allyIntent, nextPhase, render, reduceMo, mapFx, drawTokens |
 | `998-mobile.js` | 277 | Mobile mode, stage 1 (Request GR) | render |

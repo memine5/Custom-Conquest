@@ -7,6 +7,7 @@ var SNDKINDS = [
   ["deck", "Drawing and discarding cards"],
   ["chime", "Chimes and fanfares (ready, artifact found, chat)"],
   ["turn", "Turn, phase and gold sounds"],
+  ["event", "Map event sounds"],
   ["battle", "Battle and dice sounds"],
   ["move", "Move and unit sounds"],
   ["ui", "Menu and interface sounds"],

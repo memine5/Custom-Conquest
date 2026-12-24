@@ -4308,8 +4308,8 @@ var LSET = [
   },
   {
     k: "events",
-    t: "Random events",
-    d: "From turn 2 a random event starts every turn and lasts that turn, for example more move, extra gold, spawned creatures or fog. A popup shows the event, and the Events tab of the Codex lists them all. An event is not played again until all the others have been.",
+    t: "Map events",
+    d: "Great events reshape the map for 5 turns at a time, for example frozen coasts, rising water, vines, walls of rock, portals or a falling star. The game opens with The Calm Before, which does nothing. From turn 5 a new event starts every 5 turns. Each is marked on the map 1 turn early, and the Events tab of the Codex lists them all.",
     def: false,
   },
   {
