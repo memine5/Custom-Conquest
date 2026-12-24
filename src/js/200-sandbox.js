@@ -487,7 +487,7 @@ var HOWTO = [
   ],
   [
     "Dungeons",
-    "<p class='hwlead'>Dungeons (❓) hold guardians. Only heroes can enter.</p><ul><li>Beat every guardian and the dungeon is cleared at Conquest. Your heroes collect gold (or a Treasure card, with the Dungeon treasure modifier), sometimes an artifact, and are pushed back out.</li><li>The dungeon then refills with more guardians.</li></ul>",
+    "<p class='hwlead'>Dungeons (❓) hold guardians. Only heroes can enter.</p><ul><li>Beat every guardian and the dungeon is cleared at Conquest. Your heroes collect gold (or a Treasure card, with the Dungeon treasure modifier), sometimes an artifact, and are pushed back out.</li><li>The dungeon then refills with more guardians.</li><li>With the <b>Dungeon depths</b> modifier, a cleared dungeon can be taken deeper for bigger rewards.</li></ul>",
     "❓",
   ],
   [
@@ -554,6 +554,14 @@ var GTERMS = [
   [
     "Boss keywords",
     "World bosses. Each boss has normal keywords and one unique keyword, listed in its hover text. Trample: moves every phase. Siphon: heals 1 HP for each hit it deals. Tribute: takes 1g from the owner of any unit that dies in its lair. Salvage: +1 die for each unit it destroys, up to 3. Scorch: ignites adjacent spaces and ones it moves through for 3 turns. Rot: enemy dice are one tier lower in its lair. Vanishing: its lair is covered in smoke and it attacks in reverse target priority. Unwritten fate: once per combat round one enemy stack rerolls its hits. Starfall: casts Meteor shower on two random lair spaces at the start of Combat. Maddening Melody: enemy units entering its lair have a 20% chance to become neutral for the turn. Bulwark: a shield takes hits first, and enemy units can\u2019t leave its space until the shield is broken. Overgrowth: plants a hidden Sinkhole, Brambles or Ambush trap on a free lair space each turn, and an Ambush summons dungeon guardians. Reflect: makes two illusory copies of itself each turn, and the boss has a 50% chance to join a battle where a copy stood.",
+  ],
+  [
+    "Dungeon depths",
+    "A lobby modifier. Clearing a dungeon floor banks its reward, and in the Conquest phase you choose to Leave and be paid, Go deeper or Stay. You also choose which units stay behind. Floor 1 banks gold (or a Treasure card with Dungeon treasure on). Floor 2 has twice the guardians, each stronger, and banks gold, 1 Treasure card and sometimes an artifact. Floor 3 adds a World boss, whose lair covers the dungeon and the spaces next to it, and banks 50g, 1 artifact and the Trophy card of your deck. Floor 4 holds the First Guardian. Units below floor 1 can\u2019t move, and you can\u2019t walk more units down to floor 2 or 3. Retreating pays half the banked gold. If all your units below fall, you lose everything banked. Another player can follow you down to floor 3, fights you first and takes your bank if they win. A dungeon stays open while any unit or guardian is inside. Once it is empty it is sealed for 1 turn, then opens again from floor 1. Cards that affect dungeons only reach floor 1. Has no effect with World bosses on.",
+  ],
+  [
+    "First Guardian",
+    "The keeper of floor 4 with Dungeon depths on. He has 50 HP, growing by 10 each turn up to 80, and 7d12 scaled with the turn plus 1 die each turn. He has Bloodfeast and Phantom, is a level 2 target and never heals. You have 3 turns to destroy him. If you win, you gain 250g and everything banked, he joins you as an extra elite with move 2, and that dungeon is sealed for good. If the 3 turns run out, every unit below is destroyed. Then, or if your units below fall or retreat, he climbs out with the guardians of floors 1 and 2 and marches on your capital, 2 spaces a turn. Whoever destroys him gains 100g and the Trophy card of their deck. There is only one First Guardian at a time.",
   ],
   [
     "Wind tunnels",

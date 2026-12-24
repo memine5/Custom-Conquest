@@ -366,7 +366,7 @@ function chScan() {
     s.back = Math.max(s.back || 0, land - s.low);
   });
   (G.dfx || []).forEach(function (d) {
-    if (d.s > o.dfx && cells[d.at] && cells[d.at].dungeon) chAdd(d.k, "delves");
+    if (d.s > o.dfx && !d.ex && cells[d.at] && cells[d.at].dungeon) chAdd(d.k, "delves");
   });
   if (p.ev && p.ev !== o.ev)
     chEv("event", mevName(G.mev.cur.id) + " of turn " + G.mev.cur.from, null);

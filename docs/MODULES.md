@@ -8,16 +8,16 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 
 | Module | Lines | What it is | Wraps |
 |---|---|---|---|
-| `110-core.js` | 4422 | Core: map generation, units, combat, phases, networking, render, menus |  |
+| `110-core.js` | 4431 | Core: map generation, units, combat, phases, networking, render, menus |  |
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 227 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 268 | Movement glide | glideFor |
-| `150-battle-camera.js` | 4372 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 4378 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 485 | Win conditions | allyIntent |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 160 | Game modes |  |
 | `190-starting-army.js` | 238 | Starting army |  |
-| `200-sandbox.js` | 4033 | Testing sandbox | render |
+| `200-sandbox.js` | 4041 | Testing sandbox | render |
 | `210-treasure-deck.js` | 553 | Treasure deck |  |
 | `220-blood-deck.js` | 429 | Blood deck effects |  |
 | `230-greed-deck.js` | 618 | Greed deck effects |  |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 207 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 810 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 817 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -165,7 +165,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `974-settings.js` | 243 | Settings (request CB): Sound on/off, volume and kinds, and the sounds that now play in the game | dcPlay, bzPlay, sfxPlay |
 | `975-turn-sound.js` | 98 | Turn flow and gold sounds (request CC): recipes only, the hooks are in 976 |  |
 | `976-turn-hooks.js` | 79 | Turn flow and gold sounds (request CC): the hook | render |
-| `977-battle-sound.js` | 191 | Battle and dice sounds (request CD): recipes only, the hooks are in 978 |  |
+| `977-battle-sound.js` | 199 | Battle and dice sounds (request CD): recipes only, the hooks are in 978 |  |
 | `978-battle-hooks.js` | 180 | Battle and dice sounds (request CD): the hooks | arShell, arRolls, bfxPlay, arHit, arDie, arenaRetreat, arCastle, arDungeon, showSum, rwUI |
 | `979-recruit-fx.js` | 642 | Recruit animations (request CE): every unit type has its own picture when it is bought | render |
 | `980-move-sound.js` | 103 | Moves and units sounds (request CE): recipes only, the hooks are in 981 |  |
@@ -197,7 +197,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-beast-sound.js` | 181 | Beast sounds (request FA): tribal, jungle, stalking predator. Hand drums, rattles, wood clacks, low growls, wind in leaves, a few flute notes. one(t, n, B): t |  |
 | `998-abomination.js` | 164 | The Abomination (Request EV): the Blood card Create Abomination fuses up to 10 units into one. | mvOf, kw |
 | `998-card-tabs.js` | 83 | Card tabs (Request FE): a second section under a card's description, used for "empowered" text. CTAB[cardId] | mk |
-| `998-beast-deck.js` | 782 | Beast deck (Request EX): tame the dungeon guardians. | loadLib, dealHit, dungeons, nextPhase, mvOf, kw, autoHid, doMove, fxOpts2, fxWhyNot |
+| `998-beast-deck.js` | 784 | Beast deck (Request EX): tame the dungeon guardians. | loadLib, dealHit, dungeons, nextPhase, mvOf, kw, autoHid, doMove, fxOpts2, fxWhyNot |
 | `998-chord-deck.js` | 598 | Chord deck (Request FC): a bard's combo deck built on the Song. | cardSeals, loadLib, doPlayFx, fxOpts2, fxWhyNot, rollSet, madTier, priceFor, usePrice, renderHandBar, render |
 | `998-eclipse-deck.js` | 598 | Eclipse deck (Request FG): Day and Night, swung by your battles. | loadLib, settle, nextPhase, doBuy, fxOpts2, fxWhyNot, kw, reachCore, renderHandBar |
 | `998-eclipse-anims.js` | 236 | Eclipse animations (requests FH, FT): tarot cards. Draw |  |
@@ -212,7 +212,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-nebula-sound.js` | 112 | Nebula sounds (request FM): the Stars voice. Twinkling chimes, airy shimmer, soft whooshes, a deep pulse for the big ones. one(t, n, B): t |  |
 | `998-juggernaut-citadel.js` | 513 | Elite stage 3 (Request DA): the Juggernaut and the Citadel. | applyIntent, mvOf, kw, startBattles, fightRound0, fightRound, expireSummons, income, doBuy, render, tokDown, drawTrapIcons, phaseIdle |
 | `998-multi-select.js` | 113 | Ctrl-click selects units on several spaces (Request DP) | reachCore, moveTo, render |
-| `998-world-bosses.js` | 634 | World bosses (lobby modifier, Request DR) | def, nextPhase, dungeons, dealHit, startBattles, startLobby, render |
+| `998-world-bosses.js` | 635 | World bosses (lobby modifier, Request DR) | def, nextPhase, dungeons, dealHit, startBattles, startLobby, render |
 | `998-boss-keywords.js` | 631 | World bosses part 2 (Request DS): boss keywords, boss powers text and hover text | dealHit, bossRewards, madTier, rollSet, commit, nextPhase, bossMoveOne, bossSetup, bossSpawn, dealHit0, doMove, reachCore, bossNewTurn, trigTraps, fightRound0, fightRound, drawTokens |
 | `998-trophy-cards.js` | 568 | Trophy cards (Request DW): the boss powers as cards | applyIntent, dealHit, income, holder, smRegionMine, rw, madTier, tbOf, kw, autoHid, commit, nextPhase, drawPhase, runAmok, ilBattlePoof, phaseIdle, renderHandBar, render |
 | `998-big-boss.js` | 399 | Worldbound boss (Request DY) | kw, bossMoveOne, bossNewTurn, commit, applyIntent, startLobby, fogged, hidU, bossLairText, allied, shownTo, drawTokens |
@@ -234,7 +234,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-map-events-ui.js` | 331 | Map events: what is on screen (Request IK) | render |
 | `998-chronicle.js` | 548 | Chronicle (Request IL) | dealHit, startBattles, settle, bossRewards, runBetray, doMove, doBuy, doPlayFx, doRetreat, nextPhase, commit, winEnd, render, snapshot |
 | `998-chronicle-ui.js` | 238 | Chronicle page (Request IL) | polWin, showScreen |
-| `998-reduce-motion.js` | 40 | Reduce motion (Request IL) |  |
+| `998-reduce-motion.js` | 42 | Reduce motion (Request IL) |  |
 | `998-boss-kingdoms.js` | 517 | Boss kingdoms (Request GO) | startLobby, bossMoveOne, bossRewards, mvOf, okT, dealHit, applyIntent, commit, log, tokClick, render |
 | `998-more-settings.js` | 278 | More settings (Request GQ) | renderSettings, startLobby, allyIntent, nextPhase, render, reduceMo, mapFx, drawTokens |
 | `998-mobile.js` | 277 | Mobile mode, stage 1 (Request GR) | render |
@@ -259,4 +259,6 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-pact-sound.js` | 220 | Pact sounds (request HW): fae glass chimes, whispers, tinkling coins and a few wicked low stings. Eldritch Blast and Unseelie Muster grow with their size. one(t, n, B): t |  |
 | `998-pick-queue.js` | 44 | Request HJ: Draw-phase picks come one at a time. | pickBar |
 | `998-greed-bets.js` | 595 | Greed betting (Request IJ): the Lasting card Open the Books | loadLib, applyIntent, settle, startBattles, phaseIdle, botAnswers, showSum, render |
+| `998-depths.js` | 1030 | Dungeon depths (lobby modifier, Request IM) | def, dClosed, dungeonText, canStep, reinfOptions, pres, contested, settle, fightRound0, rollSet, dealHit, bossTipDef, bossMoveOne, bossRewards, phaseIdle, nextPhase, commit, applyIntent, startLobby, render |
+| `998-depths-fx.js` | 116 | First Guardian attack: Vault door slam (request IM) |  |
 | `999-boot.js` | 66 | Boot: init + load saved game (must stay LAST) |  |

@@ -2956,6 +2956,86 @@ function moveTo(n) {
     render();
   }
 }
+function dungeonExit(n, hs) {
+  var c = cells[n],
+    said = 0;
+  hs.forEach(function (h) {
+    if (h.dead) return;
+    var safe = function (w) {
+      var z = cells[w];
+      return (
+        z &&
+        !z.sea &&
+        !z.dungeon &&
+        !G.units.some(function (u) {
+          return u.at === w && !u.dead && u.owner !== h.owner && !allied(u.owner, h.owner);
+        })
+      );
+    };
+    var opts = c.nb.filter(safe);
+    if (!opts.length) {
+      var lnd = c.nb.filter(function (w) {
+        var z = cells[w];
+        return z && !z.sea && !z.dungeon;
+      });
+      if (lnd.length) {
+        var foeN = function (w) {
+          return G.units.filter(function (u) {
+            return u.at === w && !u.dead && foe(u.owner, h.owner);
+          }).length;
+        };
+        lnd.sort(function (a, b) {
+          return foeN(a) - foeN(b) || a - b;
+        });
+        opts = [lnd[0]];
+        if (!said) {
+          said = 1;
+          log(
+            F[h.owner].name +
+              "\u2019s heroes are surrounded as they leave " +
+              c.name +
+              ", so they fight their way out into " +
+              cells[lnd[0]].name +
+              "! A battle will be fought there.",
+          );
+        }
+      }
+    }
+    if (!opts.length) {
+      var seen = {},
+        q = [n];
+      seen[n] = 1;
+      for (var qi = 0; qi < q.length && !opts.length; qi++) {
+        var lvl = [];
+        cells[q[qi]].nb.forEach(function (w) {
+          if (seen[w]) return;
+          seen[w] = 1;
+          var z = cells[w];
+          if (!z || z.sea) return;
+          if (safe(w)) lvl.push(w);
+          if (!z.dungeon) q.push(w);
+        });
+        if (lvl.length) opts = lvl;
+      }
+    }
+    var pref = opts
+      .filter(function (w) {
+        return cells[w].owner === h.owner;
+      })
+      .concat(
+        opts.filter(function (w) {
+          return cells[w].owner === 0;
+        }),
+        opts.filter(function (w) {
+          return cells[w].owner !== h.owner && cells[w].owner !== 0;
+        }),
+      );
+    if (pref.length) {
+      h.at = pref[0];
+      h.on = 0;
+    }
+  });
+}
 function dungeons(only) {
   cells.forEach(function (c, n) {
     if (!c.dungeon || (only !== undefined && n !== only)) return;
@@ -2965,6 +3045,10 @@ function dungeons(only) {
       hs = G.units.filter(function (u) {
         return u.at === n && u.owner !== 9 && !u.dead && !u.cd;
       });
+    if (G.dd) {
+      ddResolve(n, gs);
+      return;
+    }
     if (gs.length) {
       gs.forEach(function (u) {
         u.dice = u.full.slice();
@@ -2973,82 +3057,7 @@ function dungeons(only) {
       return;
     }
     function exitHeroes() {
-      hs.forEach(function (h) {
-        if (h.dead) return;
-        var safe = function (w) {
-          var z = cells[w];
-          return (
-            z &&
-            !z.sea &&
-            !z.dungeon &&
-            !G.units.some(function (u) {
-              return u.at === w && !u.dead && u.owner !== h.owner && !allied(u.owner, h.owner);
-            })
-          );
-        };
-        var opts = c.nb.filter(safe);
-        if (!opts.length) {
-          var lnd = c.nb.filter(function (w) {
-            var z = cells[w];
-            return z && !z.sea && !z.dungeon;
-          });
-          if (lnd.length) {
-            var foeN = function (w) {
-              return G.units.filter(function (u) {
-                return u.at === w && !u.dead && foe(u.owner, h.owner);
-              }).length;
-            };
-            lnd.sort(function (a, b) {
-              return foeN(a) - foeN(b) || a - b;
-            });
-            opts = [lnd[0]];
-            if (!exitHeroes.bl) {
-              exitHeroes.bl = 1;
-              log(
-                F[h.owner].name +
-                  "\u2019s heroes are surrounded as they leave " +
-                  c.name +
-                  ", so they fight their way out into " +
-                  cells[lnd[0]].name +
-                  "! A battle will be fought there.",
-              );
-            }
-          }
-        }
-        if (!opts.length) {
-          var seen = {},
-            q = [n];
-          seen[n] = 1;
-          for (var qi = 0; qi < q.length && !opts.length; qi++) {
-            var lvl = [];
-            cells[q[qi]].nb.forEach(function (w) {
-              if (seen[w]) return;
-              seen[w] = 1;
-              var z = cells[w];
-              if (!z || z.sea) return;
-              if (safe(w)) lvl.push(w);
-              if (!z.dungeon) q.push(w);
-            });
-            if (lvl.length) opts = lvl;
-          }
-        }
-        var pref = opts
-          .filter(function (w) {
-            return cells[w].owner === h.owner;
-          })
-          .concat(
-            opts.filter(function (w) {
-              return cells[w].owner === 0;
-            }),
-            opts.filter(function (w) {
-              return cells[w].owner !== h.owner && cells[w].owner !== 0;
-            }),
-          );
-        if (pref.length) {
-          h.at = pref[0];
-          h.on = 0;
-        }
-      });
+      dungeonExit(n, hs);
     }
     var wait = G.dRe && G.dRe[n],
       lk = G.dLK && G.dLK[n],
@@ -3255,7 +3264,7 @@ function conquest() {
     }
     var d = def(u.def);
     /* a boss keeps its HP: it grows and heals in bossNewTurn */
-    if (typeof isBoss === "function" && isBoss(u)) return;
+    if ((typeof isBoss === "function" && isBoss(u)) || u.def === "firstguardian") return;
     if (d && !hasSt(u,"Blighted") && !kw(u, "unstable"))
       u.hp = hasSt(u,"Frail")
         ? 1

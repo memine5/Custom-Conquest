@@ -1025,3 +1025,19 @@ body.mobfast #map{shape-rendering:optimizeSpeed}
 #chrov .chraw th, #chrov .chraw td { text-align: left; padding: 4px 8px; border-bottom: 1px solid #c9955c33; }
 #chrov .chrname { font-weight: 700; }
 #chrov .chrcopy { width: 100%; height: 160px; margin-top: 12px; }
+
+/* Dungeon depths (request IM): the floor number on a dungeon and the Leave / Go deeper bar */
+.lbl.ddfloor{font:900 11px Cinzel,Georgia,serif;fill:#ffd877;stroke:#1b0f06;stroke-width:2.5px;paint-order:stroke}
+#ddbar{position:fixed;z-index:98;display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;background:linear-gradient(180deg,rgba(26,20,10,.97),rgba(14,11,6,.97));border:1px solid color-mix(in srgb,var(--me,#c9a227) 55%,#3a2f1c);border-radius:14px 14px 0 0;box-shadow:0 -6px 22px rgba(0,0,0,.45);box-sizing:border-box;bottom:0;left:0;right:0}
+#ddbar.pbover{animation:pbRise .28s cubic-bezier(.2,.9,.3,1) both}
+#ddbar .pkhd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#ddbar .pkhd b{font:700 14px Cinzel,Georgia,serif;color:#f5d77a}
+#ddbar .pkhd span{color:#cfc3a3;font-size:.82rem;flex:1}
+#ddbar .ddrows{display:flex;flex-wrap:wrap;gap:6px 22px}
+#ddbar .ddrow{display:flex;align-items:center;gap:8px}
+#ddbar .ddrow b{font-weight:400;font-size:.85rem;color:#cfc3a3;min-width:6.5em;text-align:center}
+#ddbar .ddrow button{min-width:30px;min-height:28px}
+#ddbar .ddacts{display:flex;gap:8px;flex-wrap:wrap}
+#ddbar .ddacts button{min-height:32px;padding:4px 18px}
+body.mob.mobdock #ddbar{left:var(--dkl)!important;top:var(--dkt2,var(--dkt))!important;right:auto!important;bottom:auto!important;width:var(--dkw)!important;height:var(--dkh2,var(--dkh))!important;min-height:0!important;max-height:var(--dkh2,var(--dkh))!important;overflow-y:auto!important;border-radius:0!important}
+@media (prefers-reduced-motion:reduce){#ddbar.pbover{animation:none}}

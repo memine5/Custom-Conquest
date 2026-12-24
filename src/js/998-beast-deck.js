@@ -114,6 +114,8 @@ function bsEnemyUnits(k) {
   });
 }
 function bsGuards(n) {
+  var dd = G.dd && G.dd.s[n];
+  if (dd && (dd.f > 1 || dd.dead)) return [];
   return G.units.filter(function (u) {
     return u.at === n && u.owner === 9 && u.def === "guardian" && !u.dead && !u.cd;
   });

@@ -564,6 +564,7 @@ var BSSIG = "";
       var g = el("g", { id: "lairlayer", "pointer-events": "none" });
       ref.parentNode.insertBefore(g, ref);
       G.bs.lairs.forEach(function (L) {
+        if (!L.cells.length) return;
         var b = BOSSPOOL[L.bi],
           dk = typeof deckById === "function" ? deckById(b.dk) : null,
           col = (dk && dk.color) || "#a63fd0";

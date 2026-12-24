@@ -604,7 +604,7 @@ function mevGuardsOut() {
   var d = G.mev.d;
   d.home = {};
   G.units.forEach(function (u) {
-    if (mevLive(u) && u.owner === 9 && u.dice && !u.ag && cells[u.at] && cells[u.at].dungeon) {
+    if (mevLive(u) && u.owner === 9 && u.dice && !u.ag && cells[u.at] && cells[u.at].dungeon && !(G.dd && G.dd.s[u.at] && G.dd.s[u.at].f > 1)) {
       var h = u.at,
         out = cells[h].nb.filter(function (w) {
           return mevLandCell(w) && !cells[w].cap && !mevOwnersAt(w).length;

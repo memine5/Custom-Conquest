@@ -18,6 +18,13 @@ var CHANGELOG = [
     title: "Everything since the last merge",
     areas: [
       [
+        "rules",
+        [
+          "New lobby modifier, Dungeon depths: after clearing a dungeon you can leave with the reward or go deeper, down to 4 floors. Rewards are paid when your units walk out.",
+          "Floor 3 holds a World boss with a lair around the dungeon, and floor 4 holds the First Guardian, who joins you if you win and marches on your capital if you fail. He has his own attack, a vault door slam.",
+        ],
+      ],
+      [
         "map",
         [
           "New lobby modifier, Map events: great events reshape the map for 5 turns at a time, such as frozen coasts, rising water, vines, walls of rock, portals, a falling star or a treasure goblin.",

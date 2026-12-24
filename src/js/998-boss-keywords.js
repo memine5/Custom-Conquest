@@ -530,7 +530,7 @@ function reflectSpread(L, u) {
     if (!cp) return;
     var L = G.bs.lairs[cp.lair],
       bu = L && bossUnit(L);
-    if (!bu || bu.at === b.at || bu.ph) return;
+    if (!bu || bu.at === b.at || bu.ph || L.dd !== undefined) return;
     var en = G.units.filter(function (u) {
       return u.at === b.at && !u.dead && !u.cd && bossFoe(bossSide(cp), u.owner);
     });

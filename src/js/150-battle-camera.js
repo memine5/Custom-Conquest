@@ -4296,6 +4296,12 @@ var LSET = [
     def: false,
   },
   {
+    k: "depths",
+    t: "Dungeon depths",
+    d: "A cleared dungeon can be taken deeper: floor 2 (twice the guardians, stronger), floor 3 (a World boss) and floor 4 (the First Guardian). Rewards are banked and paid when your units walk out. Has no effect with World bosses on.",
+    def: false,
+  },
+  {
     k: "bigboss",
     t: "Worldbound boss",
     d: "One extra boss sits in the middle of the map with double HP and 50% more dice. Beating it pays 100g (scaled by its strength), 1 artifact and the Trophy card of your own deck (taken from the player who held it), and the winner picks a player. The Worldbound boss then marches on that player\u2019s closest unit until someone beats it (a boss beaten while chasing pays only the gold and the artifact) or it destroys that player\u2019s capital, then walks back to the middle.",
