@@ -62,6 +62,9 @@ var CHANGELOG = [
       ],
       ["misc", [
           "Mobile mode runs much cooler: the main menu holds still, and the screen follows your phone's normal timeout.",
+          "New Settings option, Effects: Full, Light or Minimal decides how much is drawn on the map when you recruit, move and play cards. Auto is Light in Mobile mode and Full otherwise.",
+          "New Settings option, Effects at once: when that many effects are already playing on the map, new ones show as a small ring. Auto is 6 in Mobile mode and 12 otherwise.",
+          "Units recruited together on a space share one entrance scene, for the most expensive unit, and the others pop in. Speed trails are one clean streak, and stacks on the same route slide as one piece.",
           "The game runs much faster with big armies, on PC and phone: each action only redraws the unit tokens that changed. Pick highlights and planned move lines pulse a few times, then hold still.",
           "The game opens quicker, saves less often while you play, and online updates are smaller.","Chronicle: the game writes the story of the war. Big battles get a name and a banner, and the results box has a timeline, a map replay and one award for each player.", "Settings has a new Reduce motion box, which skips or stills moving effects and camera moves.", "The side panel tab that lists everything that has happened is called Log."]],
       ["misc", ["The lock-in button shows the current step and the next one, for example \u201cPlan done: Ready for Go (1/2)\u201d and \u201cGo done: Ready for Combat (1/2)\u201d, and the same for Combat\u2019s Plan and Strike."]],

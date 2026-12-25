@@ -1158,7 +1158,10 @@ function cpStackEl() {
   }
   return st;
 }
+/* until when the popup row is sliding (effects that follow a popup only measure it until then) */
+var CPMOVE = 0;
 function cpFlip(change) {
+  CPMOVE = performance.now() + 700;
   var st = cpStackEl(),
     els = Array.prototype.slice.call(st.children),
     old = els.map(function (e) {

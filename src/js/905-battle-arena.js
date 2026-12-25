@@ -983,7 +983,7 @@ function arPickMark() {
   if (bar && pb && !bar.hidden) {
     try {
       /* measured once per wording, window and arena box; the box itself only moves with those */
-      var pk = [innerWidth, innerHeight, ARN.root.style.top, ARN.root.style.maxHeight, document.body.className, bar.textContent].join("|");
+      var pk = [VPS.w, VPS.h, ARN.root.style.top, ARN.root.style.maxHeight, document.body.className, bar.textContent].join("|");
       bar.classList.add("inarena");
       if (ARN.pkk === pk && ARN.pkp) {
         bar.style.left = ARN.pkp[0];

@@ -55,8 +55,11 @@ function dcPlay(sn) {
     var fb = sn.fol.getBoundingClientRect(),
       fl0 = R0.left,
       ft0 = R0.top - (NEWDK ? sn.lift || 0 : 0);
+    var ds = performance.now();
     (function dstep() {
       if (!L.isConnected || !sn.fol.isConnected) return;
+      var dn = performance.now();
+      if (dn - ds > 700 && dn > CPMOVE) return void requestAnimationFrame(dstep);
       var q = sn.fol.getBoundingClientRect();
       L.style.left = (fl0 + q.left - fb.left).toFixed(1) + "px";
       L.style.top = (ft0 + q.top - fb.top).toFixed(1) + "px";
@@ -807,12 +810,21 @@ var DCH = [],
   HBANIM = null;
 /* the hand's height is only measured when something that can change it did (measuring makes the page lay out in mid-redraw) */
 var HBC = { sig: null, h: 0, inner: null };
+/* the window's size, read on resize only: asking the browser for innerWidth makes it lay out the page first */
+var VPS = { w: 0, h: 0 };
+function vpRead() {
+  VPS.w = innerWidth;
+  VPS.h = innerHeight;
+}
+vpRead();
+addEventListener("resize", vpRead);
+addEventListener("orientationchange", vpRead);
 function hbSig() {
   var H = document.getElementById("handbar");
   if (!H || H.hidden || H.matches(":hover,:focus-within")) return null;
   /* on wide screens the hand's height is fixed (590): nothing to compare */
-  if (HLMAX && innerWidth >= 821) return "fixed|" + innerWidth + "|" + innerHeight;
-  var k = [innerWidth, innerHeight, document.body.className, H.className, H.style.cssText],
+  if (HLMAX && VPS.w >= 821) return "fixed|" + VPS.w + "|" + VPS.h;
+  var k = [VPS.w, VPS.h, document.body.className, H.className, H.style.cssText],
     c = H.firstElementChild;
   /* what can change a card's height: its classes, its own style, its text and how many pieces it has */
   for (; c; c = c.nextElementSibling) k.push(c.className, c.style.cssText.replace(/--d\d+:[^;]*/g, ""), c.textContent, c.getElementsByTagName("*").length);

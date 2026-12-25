@@ -644,6 +644,33 @@ function rcEnter(id, o, at, dl) {
 }
 /* one render wrapper with its own memory: plays each new entry of G.fx.rcq once */
 var RC979 = { g: null, last: -1 };
+var RCLAST = {};
+/* the simple entrance: the token pops, with one ring in the kingdom's colour if asked */
+function rcPop(id, o, at, dl, ring) {
+  if (!G || !tokG || !cells[at] || reduceMo()) return;
+  setTimeout(function () {
+    try {
+      var tk = tokG.querySelector('[data-tok^="' + at + "|" + o + "|" + id + '"]');
+      if (!tk || !tk.animate) return;
+      var x = +tk.getAttribute("data-x"),
+        y = +tk.getAttribute("data-y"),
+        z = { transformOrigin: x + "px " + y + "px" };
+      tk.animate(
+        [
+          Object.assign({ transform: "scale(.6)" }, z),
+          Object.assign({ transform: "scale(1.25)", offset: 0.5 }, z),
+          Object.assign({ transform: "scale(1)" }, z),
+        ],
+        { duration: 280, easing: "ease-out" },
+      );
+      var L = ring && polLayer();
+      if (!L) return;
+      var g = mfx(L, "g", { class: "rcpop", "pointer-events": "none" });
+      rcRing(g, x, y, 26, 0, (F[o] && F[o].c) || "#cfc6e8");
+      polKill(g, 900 * gqK());
+    } catch (e) {}
+  }, dl);
+}
 function rcCheck() {
   if (!G) return;
   if (G !== RC979.g) {
@@ -655,16 +682,28 @@ function rcCheck() {
       return Math.max(m, e.id);
     }, 0);
   if (RC979.last < 0) {
+    RCLAST = {};
     RC979.last = top;
     return;
   }
-  var n = 0;
-  q.forEach(function (e) {
+  var n = 0,
+    now = Date.now();
+  q.slice().sort(function (a, b) {
+    return rcTier(b.def) - rcTier(a.def);
+  }).forEach(function (e) {
     if (e.id <= RC979.last || !cells[e.at]) return;
     if (!ctl(e.o) && fogged(e.at)) return;
     var d = 120 * n++;
     try {
-      rcEnter(e.def, e.o, e.at, d);
+      /* one full scene per kingdom and space while it plays, for the most expensive unit; the others pop */
+      var k = e.o + "|" + e.at,
+        T = rcTier(e.def),
+        L = RCLAST[k],
+        full = !L || now - L.t > 1500 || T > L.T;
+      if (full) RCLAST[k] = { t: now, T: T };
+      var lv = fxLevel();
+      if (lv === 2 && full && fxSlot(1600)) rcEnter(e.def, e.o, e.at, d);
+      else rcPop(e.def, e.o, e.at, d, lv > 0 && full);
     } catch (er) {}
     setTimeout(function () {
       try {

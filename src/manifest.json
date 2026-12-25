@@ -237,6 +237,7 @@
     "js/998-silence-immune.js",
     "js/998-priest-scary.js",
     "js/998-lich.js",
+    "js/998-fx-level.js",
     "js/998-perf-start.js",
     "js/998-perf-net.js",
     "js/998-perf-cache.js",

@@ -20,6 +20,35 @@ function ptPlain() {
     return b.pk;
   });
 }
+/* neighbouring stacks with the same slide (same route, same moment) go into one group that slides as one piece */
+function ptGroup(fresh) {
+  var run = [],
+    K = Array.prototype.slice.call(fresh.childNodes);
+  function same(a, b) {
+    var x = a.__gl,
+      y = b.__gl;
+    return x.g.t0 === y.g.t0 && x.g.dur === y.g.dur && x.g.ug === y.g.ug && x.g.r.join() === y.g.r.join();
+  }
+  function flush() {
+    if (run.length > 1) {
+      var w = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      w.setAttribute("class", "glgrp");
+      w.__gl = run[0].__gl;
+      fresh.insertBefore(w, run[0]);
+      run.forEach(function (e) {
+        w.appendChild(e);
+        if (e.__ls && !e.hasAttribute("data-tok")) w.__ls = 1;
+      });
+    }
+    run = [];
+  }
+  K.forEach(function (e) {
+    if (!e.__gl || !e.__gl.same || e.__an) return flush();
+    if (run.length && !same(run[0], e)) flush();
+    run.push(e);
+  });
+  flush();
+}
 function ptSwap(live, fresh) {
   var A = Array.prototype.slice.call(live.childNodes),
     B = Array.prototype.slice.call(fresh.childNodes),
@@ -35,7 +64,16 @@ function ptSwap(live, fresh) {
   B.forEach(function (b) {
     var L = at[key(b)],
       hit = -1;
-    if (L && !b.__an && (!b.__ls || b.hasAttribute("data-tok")))
+    /* a sliding piece keeps sliding: the same slide on the same markup is not started again */
+    if (L && !b.__an && b.__gl)
+      for (var z = 0; z < L.length; z++) {
+        var s = A[L[z]];
+        if (L[z] >= i && s.__gl && !s.__an && s.__gl.g.t0 === b.__gl.g.t0 && s.__gl.g.r.join() === b.__gl.g.r.join() && s.parentNode === live && s.isEqualNode(b)) {
+          hit = L[z];
+          break;
+        }
+      }
+    else if (L && !b.__an && (!b.__ls || b.hasAttribute("data-tok")))
       for (var q = 0; q < L.length; q++) {
         var a = A[L[q]];
         if (L[q] >= i && !a.__an && a.parentNode === live && a.isEqualNode(b)) {
@@ -46,6 +84,11 @@ function ptSwap(live, fresh) {
     if (hit < 0) {
       live.insertBefore(b, A[i] || null);
       PTOK.made++;
+      if (b.__gl) {
+        var an = b.__an;
+        glideRun(b, b.__gl.g, b.__gl.fr);
+        b.__an = an;
+      }
       return;
     }
     while (i < hit) {
@@ -101,6 +144,7 @@ function ptSwap(live, fresh) {
       PTOK.live = null;
     }
     if (!ok) return d0.apply(this, arguments);
+    ptGroup(fresh);
     ptSwap(live, fresh);
     /* the effect layer under the units, if a module made it during this draw */
     var fxl = document.getElementById("pfx");

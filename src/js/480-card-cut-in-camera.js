@@ -672,7 +672,8 @@ function btTrail(key, dur) {
     t0 = performance.now(),
     lastT = 0;
   (function step(now) {
-    var p = tokPos(key);
+    var gl = glideFor(+key.split("|")[0], +key.split("|")[1], key.split("|").slice(2).join("|")),
+      p = gl && now - gl.t0 < gl.dur * gqK() ? glidePos(gl, now) : null;
     if (p && now - lastT > 70) {
       lastT = now;
       var tk = tokG && tokG.querySelector('[data-tok="' + key + '"]');
@@ -681,7 +682,7 @@ function btTrail(key, dur) {
         c.removeAttribute("data-tok");
         c.setAttribute("class", "btghost");
         c.getAnimations && 0;
-        c.style.transform = "translate(" + (p[0] - bx).toFixed(1) + "px," + (p[1] - by).toFixed(1) + "px)";
+        c.style.transform = "translate(" + p[0].toFixed(1) + "px," + p[1].toFixed(1) + "px)";
         c.style.animation = "none";
         L.appendChild(c);
         c.animate(
