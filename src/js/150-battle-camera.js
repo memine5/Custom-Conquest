@@ -23,6 +23,7 @@ function camSet(v) {
     );
 }
 function reduceMo() {
+  if (typeof SETST !== "undefined" && SETST.reduce) return true;
   return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
 function camTo(t, ms) {
@@ -1157,7 +1158,10 @@ function cpStackEl() {
   }
   return st;
 }
+/* until when the popup row is sliding (effects that follow a popup only measure it until then) */
+var CPMOVE = 0;
 function cpFlip(change) {
+  CPMOVE = performance.now() + 700;
   var st = cpStackEl(),
     els = Array.prototype.slice.call(st.children),
     old = els.map(function (e) {
@@ -1716,6 +1720,8 @@ function drawTokens() {
       );
       if (blay(at) || BX[at] || pkShow(+at)) gi.classList.add("btok");
       if (e.bz) gi.classList.add("bztok");
+      /* the handlers below keep e.hz: show it in the markup so 998-perf-tokens can tell two such stacks apart */
+      if (e.hz) gi.setAttribute("data-hz", 1);
       if (e.hd && e.hd >= e.n) gi.classList.add("hidtok");
       if (RSEL) {
         var rids = rfGroupIds(+at, e.o, e.d);
@@ -2161,7 +2167,7 @@ function fstrike(u, b) {
     kw(u, "eldritch blast") ||
     (kw(u, "rampage") && b.att[u.owner] && b.round === 0) ||
     (kw(u, "stampede") && b.round === 0) ||
-    (u.def === "siege" && tU(u, "sgdef") && !b.att[u.owner]) ||
+    (tType(u) === "siege" && tU(u, "sgdef") && !b.att[u.owner]) ||
     fortress(b, u.owner) ||
     bastion(b, u.owner) ||
     hasSt(u,"Granted: First strike") ||
@@ -2200,7 +2206,7 @@ function rollSet(b, us) {
     if (b.ss) {
       /* every Storm surge rolls one d8 per surging unit, unless a card says otherwise */
       n = 1;
-      f = (u.def === "archmage" && u.el === "enc") || tU(u, "sn10") ? 10 : 8;
+      f = (u.def === "archmage" && u.el === "enc") || (u.def !== "chimera" && tU(u, "sn10")) ? 10 : 8;
     }
     f = madTier(b, u, f);
     if (kw(u, "rampage") && b.att[u.owner] && b.round === 0) n++;
@@ -2210,22 +2216,22 @@ function rollSet(b, us) {
         (kw(u, "training") || fortress(b, u.owner) || bastion(b, u.owner) ? 1 : 0) +
         (tactics(b, u) ? 1 : 0) -
         pen[u.owner] +
-        cardMod(b, u.owner),
-      mi = hasSt(u, "Blinded") ? 1 : 0;
+        (priClean(u) ? Math.max(0, cardMod(b, u.owner)) : cardMod(b, u.owner)),
+      mi = hasSt(u, "Blinded") && !priClean(u) ? 1 : 0;
     function push(faces) {
       var bb = bn - mi;
       if (mi) {
         mi = 0;
         clrSt(u, "Blinded");
       }
-      var wr = !!rwGet(u),
+      var wr = !!rwGet(u) && !(priClean(u) && rwGet(u) === "min"),
         r = rw(u, faces),
         v = r + bb;
       if (b.fav && b.fav[u.owner] && v < RULES.hit) {
         r = rw(u, faces);
         v = r + bb;
       }
-      if (b.unl && b.unl[u.owner] && v >= RULES.hit) {
+      if (b.unl && b.unl[u.owner] && v >= RULES.hit && !priClean(u)) {
         r = rw(u, faces);
         v = r + bb;
       }
@@ -2260,7 +2266,7 @@ function rollSet(b, us) {
       });
       for (i = 0; i < Math.min(10, Math.floor(c / 5)); i++) push(d8 ? 8 : 6);
     }
-    if (u.def === "siege" && b.att[u.owner] && tU(u, "sgatk")) push(8);
+    if (tType(u) === "siege" && b.att[u.owner] && tU(u, "sgatk")) push(8);
   });
   us.forEach(function (u) {
     if (rwGet(u)) {
@@ -2309,7 +2315,35 @@ function okT(b, src, only, l1, v) {
         return !ab[u.owner] || (u.def === "fort" && kw(u, "absorb"));
       });
   }
+  /* Bodyguards: in a real battle, a living Bodyguard Fighter is hit before the other level 2 units of its side */
+  if (en.length && (G.battles || []).indexOf(b) >= 0) {
+    var bg = {};
+    inB(b).forEach(function (u) {
+      if (tType(u) === "fighter" && u.hp > 0 && !u.dead && tU(u, "fguard")) bg[u.owner] = 1;
+    });
+    en = en.filter(function (u) {
+      return !bg[u.owner] || tType(u) === "fighter" || lvlB(u, b) !== 2;
+    });
+  }
   if (!en.length) return [];
+  /* Cutthroat: in the first combat round the hits go to the highest level units */
+  if (!l1 && (b.round === 0 || kw(src, "the infiltrator")) && kw(src, "cutthroat")) {
+    /* castles are skipped; with nothing else there, the normal priority applies */
+    var oth = en.filter(function (u) {
+      return u.def !== "castle" && u.def !== "citadel";
+    });
+    if (oth.length) {
+      var top = Math.max.apply(
+        null,
+        oth.map(function (u) {
+          return lvlB(u, b);
+        }),
+      );
+      return oth.filter(function (u) {
+        return lvlB(u, b) === top;
+      });
+    }
+  }
   var mn = Math.min.apply(
       null,
       en.map(function (u) {
@@ -2394,7 +2428,25 @@ function dealHit(x, t, res, amt) {
   }
   return rv;
 }
+/* Poisoners' guild: a first round hit destroys a non-elite unit outright (never a castle) */
+function rgPoison(x, t) {
+  if (!CTX || CTX.round !== 0 || !x.u || tType(x.u) !== "rogue" || !tU(x.u, "rpois")) return false;
+  var d = def(t.def);
+  return t.def !== "castle" && t.def !== "citadel" && !(d && d.elite);
+}
+/* Thieves' guild: 1g for each enemy unit a Rogue destroys, taken from its owner when there is one */
+function rgSteal(x, t) {
+  if (!x.u || tType(x.u) !== "rogue" || !tU(x.u, "rthief")) return;
+  var me = x.u.owner;
+  G.gold[me]++;
+  if (t.owner !== 9 && G.gold[t.owner] > 0) G.gold[t.owner]--;
+  log(F[me].name + "’s Rogue steals 1g.");
+}
 function dealHit0(x, t, res, amt) {
+  if (rgPoison(x, t)) {
+    if (t.dice) t.dice.splice(1);
+    else amt = Math.max(amt, t.hp);
+  }
   if (t.dice) {
     var lo = Math.min.apply(null, t.dice);
     t.dice.splice(t.dice.indexOf(lo), 1);
@@ -2403,12 +2455,17 @@ function dealHit0(x, t, res, amt) {
     if (!t.dice.length) {
       t.dead = true;
       res.kill.push("a Guardian");
+      rgSteal(x, t);
     }
     return;
   }
   t.hp -= amt;
   if (t.hp > 0) return;
   var d = def(t.def);
+  if (!kw(t, "capturable") && priMend(t)) {
+    t.hp = 1;
+    return;
+  }
   if (kw(t, "capturable")) {
     if (t.ofo === undefined) t.ofo = t.owner;
     res.cap.push(F[x.o].name + " defeats " + F[t.owner].name + "\u2019s " + d.name + ", which will join the victor");
@@ -2420,6 +2477,7 @@ function dealHit0(x, t, res, amt) {
   res.kill.push(F[t.owner].name + " " + d.name);
   trackKill(x.o, t.owner);
   trackDead(t);
+  rgSteal(x, t);
   if (x.u && kw(x.u, "the abomination")) x.u.amok = true;
   if (kw(t, "transportation"))
     G.units.forEach(function (c) {
@@ -2448,8 +2506,8 @@ function applyHits(b, rolls, only) {
     if (kw(x.u, "blind rage") && x.v >= 15) n *= 2;
     if (kw(x.u, "immovable object") && !b.att[x.u.owner]) n *= 2;
     if (kw(x.u, "draconic wrath") && b.round % 2 === 1) n *= 2;
-    if (x.u.def === "fighter" && x.v >= 10 && tU(x.u, "fcrit")) n *= 2;
-    if (x.u.def === "dragon" && x.v >= 11 && tU(x.u, "dcrit")) n *= 2;
+    if (tType(x.u) === "fighter" && x.v >= 10 && tU(x.u, "fcrit")) n *= 2;
+    if (tType(x.u) === "dragon" && x.v >= 11 && tU(x.u, "dcrit")) n *= 2;
     var base = x.dm || (kw(x.u, "slashing winds") ? 2 : 1);
     for (var i = 0; i < n; i++) {
       var t = pick1(b, x.u, only, false, x.v);
@@ -2563,7 +2621,10 @@ function settle(b) {
         }
       }
       if (u.at === b.at) delete u.wait;
-      if (u.summoned && u.at === b.at) u.dead = true;
+      if (u.summoned && u.at === b.at) {
+        u.lrz = 1;
+        u.dead = true;
+      }
       if (win && b.att[win] && u.owner === win && u.at === b.at && !u.dead && (kw(u, "run amok") || hasSt(u,"Granted: Run amok")))
         u.amok = true;
     });
@@ -2738,8 +2799,8 @@ function hitMult(b, x) {
   if (kw(x.u, "blind rage") && x.v >= 15) n *= 2;
   if (kw(x.u, "immovable object") && !b.att[x.u.owner]) n *= 2;
   if (kw(x.u, "draconic wrath") && b.round % 2 === 1) n *= 2;
-  if (x.u.def === "fighter" && x.v >= 10 && tU(x.u, "fcrit")) n *= 2;
-  if (x.u.def === "dragon" && x.v >= 11 && tU(x.u, "dcrit")) n *= 2;
+  if (tType(x.u) === "fighter" && x.v >= 10 && tU(x.u, "fcrit")) n *= 2;
+  if (tType(x.u) === "dragon" && x.v >= 11 && tU(x.u, "dcrit")) n *= 2;
   return n;
 }
 function okGroups(ok) {
@@ -3630,12 +3691,25 @@ function $g(i) {
 }
 function facArr() {
   return [null].concat(seatKs()).map(function (k) {
-    return k ? { n: F[k].name, ci: FC[k] } : null;
+    return k ? { n: F[k].name, ci: FC[k], dk: (PAL[FC[k]] && PAL[FC[k]].dk) || undefined } : null;
   });
+}
+/* which swatch a saved kingdom colour is now: by its deck (the order of the decks can differ), else by its number */
+function facCi(f) {
+  if (f && f.dk) for (var i = 0; i < PAL.length; i++) if (PAL[i].dk === f.dk) return i;
+  return f ? f.ci : -1;
 }
 function applyFac(a) {
   if (!a) return;
-  var sig = JSON.stringify(a);
+  a = a.map(function (f) {
+    return f ? { n: f.n, ci: facCi(f) } : null;
+  });
+  /* the real colours are part of it: the same numbers mean other colours once the deck colours have loaded */
+  var sig = JSON.stringify(
+    a.map(function (f) {
+      return f && [f.n, f.ci, PAL[f.ci] && PAL[f.ci].c];
+    }),
+  );
   if (applyFac.sig === sig) return;
   applyFac.sig = sig;
   for (var k = 1; k <= MAXP; k++) {
@@ -4295,6 +4369,12 @@ var LSET = [
     def: false,
   },
   {
+    k: "depths",
+    t: "Dungeon depths",
+    d: "A cleared dungeon can be taken deeper: floor 2 (twice the guardians, stronger), floor 3 (a World boss) and floor 4 (the First Guardian). Rewards are banked and paid when your units walk out. Has no effect with World bosses on.",
+    def: false,
+  },
+  {
     k: "bigboss",
     t: "Worldbound boss",
     d: "One extra boss sits in the middle of the map with double HP and 50% more dice. Beating it pays 100g (scaled by its strength), 1 artifact and the Trophy card of your own deck (taken from the player who held it), and the winner picks a player. The Worldbound boss then marches on that player\u2019s closest unit until someone beats it (a boss beaten while chasing pays only the gold and the artifact) or it destroys that player\u2019s capital, then walks back to the middle.",
@@ -4308,8 +4388,8 @@ var LSET = [
   },
   {
     k: "events",
-    t: "Random events",
-    d: "From turn 2 a random event starts every turn and lasts that turn, for example more move, extra gold, spawned creatures or fog. A popup shows the event, and the Events tab of the Codex lists them all. An event is not played again until all the others have been.",
+    t: "Map events",
+    d: "Great events reshape the map for 5 turns at a time, for example frozen coasts, rising water, vines, walls of rock, portals or a falling star. The game opens with The Calm Before, which does nothing. From turn 5 a new event starts every 5 turns. Each is marked on the map 1 turn early, and the Events tab of the Codex lists them all.",
     def: false,
   },
   {

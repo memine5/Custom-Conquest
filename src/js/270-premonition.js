@@ -268,6 +268,7 @@ function csRem() {
 function csSeat() {
   return NET.role === "guest" ? NET.seat : multi() ? 1 : acting;
 }
+var PENDON = false;
 function renderPend() {
   var old = document.getElementById("pendbar");
   if (old) old.remove();
@@ -294,6 +295,10 @@ function renderPend() {
 }
 setInterval(function () {
   try {
-    if (perfGame()) renderPend();
+    /* the countdown on Counter cards: only while a card can be countered, and once more to clear it */
+    if (perfGame() && (G.pend || PENDON)) {
+      PENDON = !!G.pend;
+      renderPend();
+    }
   } catch (e) {}
 }, 250);

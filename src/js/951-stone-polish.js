@@ -58,7 +58,14 @@ var STP = {
     stpExtras(L, p, 0, t, STPS[t - 1]);
     if (t === 3) stpDim(L, 2200);
   },
-  "stone-stone-roads": function (L, fx, t, kc) {
+  "stone-stonemasons": function (L, fx, t, kc) {
+    var x = fx.x || {},
+      a = sP(x.from),
+      b = sP(x.to);
+    if (!a || !b) return;
+    sbMasons(L, a, b, 0, kc);
+  },
+  "stone-build-road": function (L, fx, t, kc) {
     ((fx.x || {}).paths || []).forEach(function (pt, i) {
       if (
         pt.every(function (n) {

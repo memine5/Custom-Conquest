@@ -38,7 +38,7 @@ var STATUS = {
   Primed: { ic: "\ud83d\udca5", kind: "neg", t: "Explodes at the start of the Combat phase." },
   Slowed: { ic: "🐌", kind: "neg", t: "−1 move." },
   Blighted: { ic: "🥀", kind: "neg", t: "Durable units don’t heal." },
-  Silenced: { ic: "🔇", kind: "neg", t: "Its keywords are disabled." },
+  Silenced: { ic: "🔇", kind: "neg", t: "Its keywords are disabled. Elites and bosses can’t be Silenced." },
   Bribed: { ic: "💰", kind: "neg", t: "Can’t rejoin the battle." },
   Stunned: { ic: "\ud83d\udcab", kind: "neg", t: "Can\u2019t move, attack, retreat or reinforce." },
   Blinded: { ic: "\ud83d\ude48", kind: "neg", t: "\u22121 to attack rolls (not d6 rolls)." },
@@ -103,7 +103,7 @@ function statusInfo(u) {
   });
   try {
     ((G.fx && G.fx.wells) || []).forEach(function (w) {
-      if (w.q === u.owner && u.bt === w.t && u.def !== "castle" && (T === w.t || T === w.t + 1)) A("Frozen", w.t + 2 - T);
+      if (w.q === u.owner && u.bt === w.t && u.def !== "castle" && (T === w.t || T === w.t + 1) && !lichClean(u)) A("Frozen", w.t + 2 - T);
     });
   } catch (e) {}
   if (hasSt(u, "Primed") || u.ifly === T) A("Granted: Flying", 1);
@@ -119,7 +119,7 @@ function statusInfo(u) {
     });
     if (u.tb > 0 || (u.xb && u.xbT === T)) A("Hardened", 0);
     tryA(function () {
-      if (wardLeft(u) > 0 || wardedSpace(u)) A("Warded", 1);
+      if (wardedSpace(u)) A("Warded", 1);
     });
     if (u.owner === acting && u.hid) A("Hidden", 0);
   }

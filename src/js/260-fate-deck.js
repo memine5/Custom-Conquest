@@ -1,6 +1,7 @@
 /* ===== Fate deck effects ===== */
 function rw(u, f) {
   var m = rwGet(u);
+  if (m === "min" && priClean(u)) m = null;
   if (m) return m === "max" ? f : 1;
   return 1 + Math.floor(Math.random() * f);
 }

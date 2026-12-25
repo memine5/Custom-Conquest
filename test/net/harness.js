@@ -4,7 +4,6 @@ async function setup(opts){opts=opts||{};const b=await chromium.launch(process.e
  await ctx.addInitScript(()=>{window.__LOBFAST=true});
  await ctx.route('**/fonts.googleapis.com/**',r=>r.abort());
  await ctx.route('**/unpkg.com/**',r=>r.fulfill({path:SCR+'test/net/fakepeer.js',contentType:'text/javascript'}));
- await ctx.route('**/*cdnjs*/**',r=>r.fulfill({path:SCR+'node_modules/d3/dist/d3.min.js',contentType:'text/javascript'}));
  await ctx.route('http://cc.test/**',r=>r.fulfill({path:opts.file||SCR+'dist/index.html',contentType:'text/html'}));
  const errs=[];const mk=async(n)=>{const p=await ctx.newPage();p.on('pageerror',e=>errs.push(n+': '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push(n+' console: '+m.text().slice(0,300))});await p.goto('http://cc.test/');await p.waitForTimeout(600);return p};
  const H=await mk('host'),Gp=await mk('guest');

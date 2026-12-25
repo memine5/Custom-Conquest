@@ -177,7 +177,7 @@ function bossLairText(n) {
   madTier = function (b, u, f) {
     f = mt.apply(this, arguments);
     try {
-      if (u && b && bossAliveAt(b.at, "rot") && bossFoe(bossSideAt(b.at), u.owner)) {
+      if (u && b && bossAliveAt(b.at, "rot") && bossFoe(bossSideAt(b.at), u.owner) && !priClean(u)) {
         var i = MADTIERS.indexOf(f);
         if (i >= 0) return MADTIERS[Math.min(MADTIERS.length - 1, i + 1)];
       }
@@ -225,7 +225,7 @@ function bossLairText(n) {
           }
           if (u.mel) return;
           u.mel = 1;
-          if (Math.random() < 0.2 && def(u.def).role !== "castle" && !isCastle(u)) {
+          if (Math.random() < 0.2 && def(u.def).role !== "castle" && !isCastle(u) && !lichClean(u)) {
             setSt(u, "Delirious", G.turn, { o: u.owner });
             u.owner = bossSide(bu);
             u.left = 0;
@@ -530,7 +530,7 @@ function reflectSpread(L, u) {
     if (!cp) return;
     var L = G.bs.lairs[cp.lair],
       bu = L && bossUnit(L);
-    if (!bu || bu.at === b.at || bu.ph) return;
+    if (!bu || bu.at === b.at || bu.ph || L.dd !== undefined) return;
     var en = G.units.filter(function (u) {
       return u.at === b.at && !u.dead && !u.cd && bossFoe(bossSide(cp), u.owner);
     });

@@ -595,7 +595,9 @@ PAPICK.fortune = function (k, it, v) {
   return "";
 };
 function paSilence(k, n, t) {
-  var us = chFoes(k, n);
+  var us = chFoes(k, n).filter(function (u) {
+    return !silImmune(u);
+  });
   us.forEach(function (u) {
     setSt(u, "Silenced", t);
   });
@@ -625,7 +627,9 @@ PAEFF.steel = {
     if (ids.length) paBonus(k, paRand(ids), "Fae Steel");
   },
   bane: function (k) {
-    var us = paPlain(k);
+    var us = paPlain(k).filter(function (u) {
+      return !silImmune(u);
+    });
     if (!us.length) return;
     var u = paRand(us);
     setSt(u, "Silenced", 0);
@@ -650,16 +654,17 @@ PAEFF.mask = {
       out.forEach(function (x) {
         if (!x.u || x.o === 9) return;
         var d = paSum("atk", x.o);
-        if (paAct("skip1", x.o).length && b.round === 0) {
+        if (paAct("skip1", x.o).length && b.round === 0 && !priClean(x.u)) {
           x.v = 0;
           x.hit = false;
           return;
         }
+        if (d < 0 && priClean(x.u)) d = 0;
         if (d) {
           x.v += d;
           x.hit = x.v >= RULES.hit;
         }
-        if (hexOf(x.u)) {
+        if (hexOf(x.u) && !priClean(x.u)) {
           x.v -= 1;
           x.hit = x.v >= RULES.hit;
         }
@@ -680,7 +685,7 @@ PAEFF.mask = {
     var r = m0.apply(this, arguments);
     try {
       var es = G.fx && G.fx.pae;
-      if (es && u)
+      if (es && u && !priClean(u))
         es.forEach(function (x) {
           if (x.e !== "tier" || x.t !== G.turn || x.at !== u.at) return;
           if ((x.of === "own" && u.owner === x.k) || (x.of === "foe" && u.owner !== x.k && foe(x.k, u.owner))) {
@@ -709,7 +714,7 @@ PAEFF.mask = {
   mvOf = function (u) {
     var r = v0.apply(this, arguments);
     try {
-      if (u && u.owner !== 9 && r > 0 && G.fx && G.fx.pae && G.fx.pae.length) r = Math.max(0, r + paSum("mv", u.owner));
+      if (u && u.owner !== 9 && r > 0 && G.fx && G.fx.pae && G.fx.pae.length) r = Math.max(0, r + (priClean(u) ? Math.max(0, paSum("mv", u.owner)) : paSum("mv", u.owner)));
     } catch (e) {}
     return r;
   };

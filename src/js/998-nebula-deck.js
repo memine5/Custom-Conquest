@@ -256,7 +256,7 @@ SEALIDS.lasting.push(nbId("Constellation Lore"));
           if (!x.u || x.u.at === undefined) return;
           var d = 0;
           if (nbOwn(x.o, x.u.at, "white")) d++;
-          if (nbFoe(x.o, x.u.at, "brown").l) d--;
+          if (nbFoe(x.o, x.u.at, "brown").l && !priClean(x.u)) d--;
           if (d) {
             x.v += d;
             x.hit = x.v >= RULES.hit;
@@ -279,7 +279,7 @@ SEALIDS.lasting.push(nbId("Constellation Lore"));
   mvOf = function (u) {
     var m = m0.apply(this, arguments);
     try {
-      if (m > 0 && u && u.at !== undefined && G && G.fx && G.fx.nb && nbFoe(u.owner, u.at, "hole").l) return m - 1;
+      if (m > 0 && u && u.at !== undefined && G && G.fx && G.fx.nb && nbFoe(u.owner, u.at, "hole").l && !priClean(u)) return m - 1;
     } catch (e) {}
     return m;
   };

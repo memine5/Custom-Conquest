@@ -3,7 +3,7 @@
    Elites add a gold ring and a short flash. doBuy (110) pushes {id, at, def, o} on G.fx.rcq; the render wrapper below plays each entry once
    (silent on the first look at a game and for a new game object, skipped under reduced motion and for fogged spaces). The sound for the
    same moment is played from here too (rcSound in 980). The unit's own token keeps its small pop-in; the picture plays around it. */
-var RCELITE = { juggernaut: 1, chimera: 1, raider: 1, general: 1, archmage: 1, faceless: 1, citadel: 1, airship: 1, hydra: 1, maelstrom: 1 };
+var RCELITE = { lich: 1, infiltrator: 1, juggernaut: 1, chimera: 1, raider: 1, general: 1, archmage: 1, faceless: 1, citadel: 1, airship: 1, hydra: 1, maelstrom: 1 };
 function rcA(e, kf, o) {
   o.fill = "both";
   if (e.animate)
@@ -55,10 +55,43 @@ var RCP = {
     });
     rcDust(g, x, y, 5, 300, "#cdbf9a");
   },
+  rogue: function (g, x, y, col) {
+    rcDust(g, x, y, 10, 0, "#8a8f9c");
+    var h = rcT(g, x, y + 6, "🥷", 22);
+    rcA(h, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.15)", offset: 0.6 }, { transform: "scale(1)" }], { duration: 900, delay: 250, easing: "ease-out", fill: "both" });
+    rcRing(g, x, y, 28, 700, col);
+  },
+  priest: function (g, x, y, col) {
+    rcRing(g, x, y + 4, 34, 0, "#ffe9a8", 4);
+    rcDust(g, x, y, 8, 100, "#ffe9a8");
+    var p = rcT(g, x, y + 6, "📿", 22);
+    rcA(p, [{ opacity: 0, transform: "translate(0,-24px)" }, { opacity: 1, transform: "translate(0,0)" }], { duration: 850, delay: 150, easing: "ease-out", fill: "both" });
+    rcRing(g, x, y, 28, 650, col);
+  },
   fighter: function (g, x, y, col) {
     var h = rcT(g, x, y + 6, "🐴", 22);
     rcA(h, [{ opacity: 0, transform: "translate(-70px,0)" }, { opacity: 1, transform: "translate(-30px,-3px)", offset: 0.3 }, { transform: "translate(0,0) rotate(0deg)", offset: 0.6 }, { transform: "translate(0,-6px) rotate(-18deg)", offset: 0.8 }, { transform: "translate(0,0) rotate(0deg)" }], { duration: 1100, easing: "ease-out" });
     rcDust(g, x - 18, y, 6, 250, "#c9b48a");
+    rcRing(g, x, y, 28, 650, col);
+  },
+  rogue: function (g, x, y, col) {
+    rcDust(g, x, y, 9, 0, "#8a8f9c");
+    var s = rcT(g, x, y + 6, "🥷", 22);
+    rcA(s, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.15)", offset: 0.6 }, { transform: "scale(1)" }], { duration: 800, delay: 250, easing: "ease-out", fill: "both" });
+    rcRing(g, x, y, 28, 650, col);
+  },
+  lich: function (g, x, y, col) {
+    rcRing(g, x, y + 4, 34, 0, "#7dffb0", 5);
+    rcDust(g, x, y, 10, 100, "#3c5a46");
+    var s = rcT(g, x, y + 6, "💀", 24);
+    rcA(s, [{ opacity: 0, transform: "translate(0,14px) scale(.5)" }, { opacity: 1, transform: "translate(0,-3px) scale(1.15)", offset: 0.65 }, { transform: "translate(0,0) scale(1)" }], { duration: 900, delay: 200, easing: "ease-out", fill: "both" });
+    rcRing(g, x, y, 28, 700, col);
+  },
+  infiltrator: function (g, x, y, col) {
+    rcRing(g, x, y + 4, 34, 0, "#b48aff", 5);
+    rcDust(g, x, y, 10, 0, "#3a2f52");
+    var s = rcT(g, x, y + 6, "🥷", 24);
+    rcA(s, [{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "scale(1.2)", offset: 0.6 }, { transform: "scale(1)" }], { duration: 800, delay: 200, easing: "ease-out", fill: "both" });
     rcRing(g, x, y, 28, 650, col);
   },
   juggernaut: function (g, x, y, col) {
@@ -277,6 +310,8 @@ function rcPlay(def, o, x, y) {
 var RCT = {
   foot: [[{ opacity: 0, transform: "translate(-34px,0)" }, { opacity: 1, transform: "translate(-26px,-5px)", offset: 0.12 }, { transform: "translate(-17px,0)", offset: 0.3 }, { transform: "translate(-9px,-5px)", offset: 0.5 }, { transform: "translate(0,0)", offset: 0.7 }, { transform: "translate(0,-4px)", offset: 0.82 }, { transform: "translate(0,0)" }], 1000, "linear", 0],
   fighter: [[{ opacity: 0, transform: "translate(46px,0)" }, { opacity: 1, transform: "translate(34px,-5px)", offset: 0.1 }, { transform: "translate(20px,0)", offset: 0.25 }, { transform: "translate(8px,-5px)", offset: 0.4 }, { transform: "translate(0,0)", offset: 0.55 }, { transform: "rotate(-16deg)", offset: 0.72 }, { transform: "rotate(0deg)" }], 900, "ease-out", 8],
+  rogue: [[{ opacity: 0, transform: "scale(.8)", filter: "brightness(0) blur(4px)" }, { opacity: 0.6, transform: "scale(1)", filter: "brightness(.3) blur(2px)", offset: 0.5 }, { opacity: 1, transform: "scale(1)", filter: "brightness(1) blur(0px)" }], 900, "ease-out", 0],
+  priest: [[{ opacity: 0, transform: "translate(0,-22px)", filter: "brightness(2.6)" }, { opacity: 1, transform: "translate(0,0)", filter: "brightness(1.6)", offset: 0.7 }, { transform: "translate(0,0)", filter: "brightness(1)" }], 1000, "ease-out", 0],
   wizard: [[{ opacity: 0, transform: "scale(.2) rotate(-200deg)", filter: "brightness(3)" }, { opacity: 1, transform: "scale(1.15) rotate(10deg)", filter: "brightness(1.8)", offset: 0.6 }, { transform: "scale(1) rotate(0deg)", filter: "brightness(1)" }], 900, "ease-out", 0],
   warship: [[{ opacity: 1, clipPath: "inset(100% 0 0 0)", transform: "translateY(14px)" }, { clipPath: "inset(0 0 0 0)", transform: "translateY(-4px) rotate(-5deg)", offset: 0.65 }, { transform: "translateY(1px) rotate(3deg)", offset: 0.82 }, { clipPath: "inset(0 0 0 0)", transform: "translateY(0) rotate(0deg)" }], 1100, "ease-out", 0],
   monster: [[{ opacity: 0, transform: "scale(.2,.05)" }, { opacity: 1, transform: "scale(.9,1.35)", offset: 0.45 }, { transform: "scale(1.15,.9)", offset: 0.65 }, { transform: "scale(1,1)" }], 800, "ease-out", 8],
@@ -287,7 +322,7 @@ var RCT = {
   airship: [[{ opacity: 0, transform: "translateY(-44px) rotate(-6deg)" }, { opacity: 1, transform: "translateY(-24px) rotate(5deg)", offset: 0.3 }, { transform: "translateY(-8px) rotate(-3deg)", offset: 0.65 }, { transform: "translateY(0) rotate(0deg)" }], 1100, "ease-out", 0],
   rise: [[{ opacity: 0, transform: "translateY(12px) scale(.6)", filter: "brightness(.3)" }, { opacity: 1, transform: "translateY(-3px) scale(1.05)", filter: "brightness(1.4)", offset: 0.7 }, { transform: "translateY(0) scale(1)", filter: "brightness(1)" }], 1000, "ease-out", 8],
 };
-var RCTMAP = { fort: "castle", citadel: "castle", general: "foot", raider: "fighter", archmage: "wizard", maelstrom: "storm", hydra: "dragon", chimera: "monster", abomination: "monster", juggernaut: "siege", abherald: "rise", abvessel: "rise", abmanif: "rise", faceless: "rise" };
+var RCTMAP = { fort: "castle", citadel: "castle", general: "foot", raider: "fighter", infiltrator: "rogue", lich: "priest", archmage: "wizard", maelstrom: "storm", hydra: "dragon", chimera: "monster", abomination: "monster", juggernaut: "siege", abherald: "rise", abvessel: "rise", abmanif: "rise", faceless: "rise" };
 function rcRecipe(id) {
   var d = def(id);
   return RCT[RCTMAP[id] || id] || RCT[RCTMAP[d && d.base]] || RCT[d && d.base] || RCT.rise;
@@ -376,6 +411,17 @@ var RCSC = {
       fxStreaks(g, x, y, 5, rcA, 0, 60, col);
       fxSparks(g, x, y, 8, rcA, D * 0.6, 30, ["#fff3b0", "#ffd25a"]);
     }
+  },
+  rogue: function (g, x, y, col, T, D) {
+    rcDust(g, x, y, 6, 0, "#8a8f9c");
+    rcDust(g, x - 10, y, 4, D * 0.2, "#6d7280");
+    rcDust(g, x + 10, y, 4, D * 0.35, "#6d7280");
+    rcRing(g, x, y + 6, 24, D * 0.6, col);
+  },
+  priest: function (g, x, y, col, T, D) {
+    rcFlash(g, x, y, 20, D * 0.3, "#fff6d0");
+    rcRing(g, x, y + 4, 30, D * 0.45, "#ffe9a8");
+    rcRing(g, x, y + 4, 24, D * 0.65, col);
   },
   wizard: function (g, x, y, col, T, D) {
     var n = T >= 1 ? 3 : 2;
@@ -598,6 +644,33 @@ function rcEnter(id, o, at, dl) {
 }
 /* one render wrapper with its own memory: plays each new entry of G.fx.rcq once */
 var RC979 = { g: null, last: -1 };
+var RCLAST = {};
+/* the simple entrance: the token pops, with one ring in the kingdom's colour if asked */
+function rcPop(id, o, at, dl, ring) {
+  if (!G || !tokG || !cells[at] || reduceMo()) return;
+  setTimeout(function () {
+    try {
+      var tk = tokG.querySelector('[data-tok^="' + at + "|" + o + "|" + id + '"]');
+      if (!tk || !tk.animate) return;
+      var x = +tk.getAttribute("data-x"),
+        y = +tk.getAttribute("data-y"),
+        z = { transformOrigin: x + "px " + y + "px" };
+      tk.animate(
+        [
+          Object.assign({ transform: "scale(.6)" }, z),
+          Object.assign({ transform: "scale(1.25)", offset: 0.5 }, z),
+          Object.assign({ transform: "scale(1)" }, z),
+        ],
+        { duration: 280, easing: "ease-out" },
+      );
+      var L = ring && polLayer();
+      if (!L) return;
+      var g = mfx(L, "g", { class: "rcpop", "pointer-events": "none" });
+      rcRing(g, x, y, 26, 0, (F[o] && F[o].c) || "#cfc6e8");
+      polKill(g, 900 * gqK());
+    } catch (e) {}
+  }, dl);
+}
 function rcCheck() {
   if (!G) return;
   if (G !== RC979.g) {
@@ -609,16 +682,28 @@ function rcCheck() {
       return Math.max(m, e.id);
     }, 0);
   if (RC979.last < 0) {
+    RCLAST = {};
     RC979.last = top;
     return;
   }
-  var n = 0;
-  q.forEach(function (e) {
+  var n = 0,
+    now = Date.now();
+  q.slice().sort(function (a, b) {
+    return rcTier(b.def) - rcTier(a.def);
+  }).forEach(function (e) {
     if (e.id <= RC979.last || !cells[e.at]) return;
     if (!ctl(e.o) && fogged(e.at)) return;
     var d = 120 * n++;
     try {
-      rcEnter(e.def, e.o, e.at, d);
+      /* one full scene per kingdom and space while it plays, for the most expensive unit; the others pop */
+      var k = e.o + "|" + e.at,
+        T = rcTier(e.def),
+        L = RCLAST[k],
+        full = !L || now - L.t > 1500 || T > L.T;
+      if (full) RCLAST[k] = { t: now, T: T };
+      var lv = fxLevel();
+      if (lv === 2 && full && fxSlot(1600)) rcEnter(e.def, e.o, e.at, d);
+      else rcPop(e.def, e.o, e.at, d, lv > 0 && full);
     } catch (er) {}
     setTimeout(function () {
       try {

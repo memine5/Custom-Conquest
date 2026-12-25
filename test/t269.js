@@ -28,6 +28,7 @@ ok(JSON.parse(w.__def).bigboss===true,'Worldbound boss is on in the default lobb
  const lnd=C.findIndex((c,n)=>!c.sea&&!c.dungeon&&c.owner===1);
  const give=(k,key)=>{const d=R.TDEF.find(x=>x.k===key);G().tr.hand[k]=[{row:d.row,k:key}];R.tSync()};
  G().tr.hand[1]=[];const i0=X.income(1);
+ mk(1,lnd,'castle',20);
  const ds=[];for(let n=0;n<6;n++){const u=mk(1,lnd,'dragon',5);u.moved=false;ds.push(u)}
  G().tr.hand[1]=[];const i1=X.income(1);give(1,'dgold');const i2=X.income(1);
  ok(i2-i1===20,'6 Dragons that did not move give 20g, not 30g ('+(i2-i1)+')');

@@ -51,7 +51,10 @@ function trapOK(k, n, type) {
 }
 function expireSummons() {
   G.units.forEach(function (u) {
-    if (u.exp && G.turn > u.exp) u.dead = true;
+    if (u.exp && G.turn > u.exp) {
+      u.lrz = 1;
+      u.dead = true;
+    }
   });
   purge();
 }
@@ -256,7 +259,7 @@ function trigTraps(n, seat, moved) {
       fg.gas = fg.gas || [];
       fg.gas.push({ at: n, o: t.o, t: G.turn });
       (moved || []).forEach(function (u) {
-        if (!u.dead) u.left = Math.max(0, u.left - 1);
+        if (!u.dead && !priClean(u)) u.left = Math.max(0, u.left - 1);
       });
       log("☣️ " + cells[n].name + " is choked with gas for 3 turns: enemy units moving through it lose 1 move.");
     } else if (t.t === "brambles")

@@ -457,7 +457,7 @@ function fixChaos() {
 var HOWTO = [
   [
     "The goal",
-    "<p class='hwlead'>Rule a kingdom and win the map before your rivals do.</p><ul><li>Two to eight kingdoms share one map.</li><li>You win by meeting a <b>win condition</b> chosen in the lobby. The default is <b>Capital capture</b>: hold every capital on the map at once.</li><li><b>Domination</b>: hold a set share of all land.</li><li><b>King of the hill</b>: hold the flag space (⚑) for a set number of turns in total.</li><li><b>Turn limit</b>: whoever has the most points when the last turn ends. A land space is worth 1 point and a sea space 0.25.</li></ul>",
+    "<p class='hwlead'>Rule a kingdom and win the map before your rivals do.</p><ul><li>Two to eight kingdoms share one map.</li><li>You win by meeting a <b>win condition</b> chosen in the lobby. The default is <b>Capital capture</b>: hold every capital on the map at once.</li><li><b>Domination</b>: hold a set share of all land.</li><li><b>King of the hill</b>: hold the flag space (⚑) for a set number of turns in total.</li><li><b>Turn limit</b>: whoever has the most points when the last turn ends. A land space is worth 1 point and a sea space 0.25.</li><li>When the war is over, the <b>Chronicle</b> tells its story and gives every player an award.</li></ul>",
     "🏆",
   ],
   [
@@ -487,7 +487,7 @@ var HOWTO = [
   ],
   [
     "Dungeons",
-    "<p class='hwlead'>Dungeons (❓) hold guardians. Only heroes can enter.</p><ul><li>Beat every guardian and the dungeon is cleared at Conquest. Your heroes collect gold (or a Treasure card, with the Dungeon treasure modifier), sometimes an artifact, and are pushed back out.</li><li>The dungeon then refills with more guardians.</li></ul>",
+    "<p class='hwlead'>Dungeons (❓) hold guardians. Only heroes can enter.</p><ul><li>Beat every guardian and the dungeon is cleared at Conquest. Your heroes collect gold (or a Treasure card, with the Dungeon treasure modifier), sometimes an artifact, and are pushed back out.</li><li>The dungeon then refills with more guardians.</li><li>With the <b>Dungeon depths</b> modifier, a cleared dungeon can be taken deeper for bigger rewards.</li></ul>",
     "❓",
   ],
   [
@@ -532,8 +532,8 @@ var GTERMS = [
     "A lobby modifier. Players cannot offer or accept alliances, so every player plays for themselves.",
   ],
   [
-    "Random events",
-    "A lobby modifier. From turn 2 a random event starts every turn and lasts that turn. A popup shows it for a few seconds. An event is not played again until every other event has been played. The Events tab of the Codex lists them all.",
+    "Map events",
+    "A lobby modifier. Great events reshape the map. Every game opens with The Calm Before. From turn 5 a new event starts every 5 turns and lasts 5 turns. Each is marked on the map 1 turn early, and everyone can see the two events that follow. The Events tab of the Codex lists them all.",
   ],
   [
     "Biome effects",
@@ -556,12 +556,29 @@ var GTERMS = [
     "World bosses. Each boss has normal keywords and one unique keyword, listed in its hover text. Trample: moves every phase. Siphon: heals 1 HP for each hit it deals. Tribute: takes 1g from the owner of any unit that dies in its lair. Salvage: +1 die for each unit it destroys, up to 3. Scorch: ignites adjacent spaces and ones it moves through for 3 turns. Rot: enemy dice are one tier lower in its lair. Vanishing: its lair is covered in smoke and it attacks in reverse target priority. Unwritten fate: once per combat round one enemy stack rerolls its hits. Starfall: casts Meteor shower on two random lair spaces at the start of Combat. Maddening Melody: enemy units entering its lair have a 20% chance to become neutral for the turn. Bulwark: a shield takes hits first, and enemy units can\u2019t leave its space until the shield is broken. Overgrowth: plants a hidden Sinkhole, Brambles or Ambush trap on a free lair space each turn, and an Ambush summons dungeon guardians. Reflect: makes two illusory copies of itself each turn, and the boss has a 50% chance to join a battle where a copy stood.",
   ],
   [
+    "Dungeon depths",
+    "A lobby modifier. Clearing a dungeon floor banks its reward, and you then choose to Leave and be paid or to Go deeper. All your units in the dungeon go together. The turn waits for your choice. Floor 1 banks gold (or a Treasure card with Dungeon treasure on). Floor 2 has twice the guardians, each stronger, and banks gold, 1 Treasure card and sometimes an artifact. Floor 3 adds a World boss, whose lair covers the dungeon and the spaces next to it, and banks 50g, 1 artifact and the Trophy card of your deck. Floor 4 holds the First Guardian. Units below floor 1 can\u2019t move, and you can\u2019t walk more units down to floor 2 or 3. Retreating pays half the banked gold. If all your units below fall, you lose everything banked. Another player can follow you down to floor 3, fights you first and takes your bank if they win. A dungeon stays open while any unit or guardian is inside. Once it is empty it is sealed for 1 turn, then opens again from floor 1. Cards that affect dungeons only reach floor 1. Has no effect with World bosses on.",
+  ],
+  [
+    "First Guardian",
+    "The keeper of floor 4 with Dungeon depths on. He has 50 HP, growing by 10 each turn up to 80, and 7d12 scaled with the turn plus 1 die each turn. He has Bloodfeast and Phantom, is a level 2 target and never heals. You have 3 turns to destroy him. If you win, you gain 250g and everything banked, he joins you as an extra elite with move 2, and that dungeon is sealed for good. If the 3 turns run out, every unit below is destroyed. Then, or if your units below fall or retreat, he climbs out with the guardians of floors 1 and 2 and marches on your capital, 2 spaces a turn. Whoever destroys him gains 100g and the Trophy card of their deck. There is only one First Guardian at a time.",
+  ],
+  [
     "Wind tunnels",
     "Paths that link all capitals once Milestone effects reach turn 15. Every kingdom's units get +1 move while moving along them. They only run over land spaces, never over sea.",
   ],
+  ["Stealth", "A unit with Stealth is hidden while no enemy unit is in or next to its space."],
+  ["Cutthroat", "In the first combat round, a unit with Cutthroat hits the highest level enemy units first, skipping castles. The Infiltrator does this in every combat round."],
+  ["Mend", "Once each combat round, when another allied unit in the battle would die, a Priest rolls a d6. On a 6+ that unit survives with 1 HP. Each extra allied Priest adds +1 to the roll, up to +5. The Lich can try to save 5 units in each combat round and rolls a d10."],
+  ["Cleanse", "Allied units in a Priest’s space can’t have their move or attack rolls lowered. It does not stop statuses such as Frozen or Stunned. The Lich’s Cleanse also stops negative statuses."],
+  ["Scary", "A keyword for guardians, and for Priests with War hymns. Enemy units in a battle with a Scary guardian or Scary Priest get -1 to attack rolls. More Scary units do not add to it."],
+  ["The Lich", "Whenever one of your units dies, a Foot Soldier appears in the Lich’s space, or at your capital while the Lich is at sea. A Foot Soldier that dies does not bring one back."],
+  ["The Infiltrator", "The spaces the Infiltrator walks, slips or retreats through become a hidden trail that gives other allied units +1 move. It can also slip out of a battle without a roll, after the first combat round or once allied units reinforce."],
+  ["Pontoon", "A walkable sea space. A built Pontoon lasts 5 turns, and land units still on it when it ends drown. Pontoons under a Stone Road never sink. Entering a pontoon costs a ship 1 extra move."],
+  ["Stone Road", "A construction for Master Builder that costs 20g. It links one of your castles or constructions to your capital, and your units moving along it get +1 move."],
   [
     "Slipstreams",
-    "Paths over the sea that link all capitals once Milestone effects reach turn 15, drawn in blue. Ships and Flying units that start on a slipstream get +1 move while moving along it. Land units cannot use it.",
+    "Paths through open sea that link all capitals once Milestone effects reach turn 15, drawn as blue currents. Ships and Flying units that start on a slipstream get +1 move while moving along it. Land units cannot use it.",
   ],
   [
     "Frozen",
@@ -619,6 +636,7 @@ var GTERMS = [
   ["Starting treasury", "The gold and artifacts every kingdom starts with, set in the lobby."],
   ["Target priority", "The rule that hits must go to the lowest-level enemies first. Some keywords bend it."],
   ["Treasure", "Treasure cards give lasting bonuses while held. You can hold one copy of each Treasure card that gives something to all units of one type. Sell one for 5g (1g with No deck) at any time."],
+  ["Chronicle", "The game writes down the story of the war: battles where one side loses 15 or more units, capitals that fall, elites destroyed, bosses beaten, betrayals, castles captured and map events. A named battle shows a banner when it ends, to players who can see it. When the game is over, the Chronicle button on the results box shows a timeline, a map replay and one award for each player."],
   ["Turn limit", "Win condition: whoever has the most points when the last turn ends wins. A land space is worth 1 point and a sea space 0.25."],
 ];
 var CODEXSUB = "how";
@@ -807,7 +825,7 @@ function codexDraw(B) {
   body.appendChild(
     mk(
       "p",
-      "There are 13 Treasure cards, and every player has their own deck of them. During the Draw phase, if your Event card hand is already full you draw a Treasure card instead (or win them from dungeons with the Dungeon treasure modifier). When you gain one, you pick one of its two options and the card becomes that option. It works for as long as you hold it, and can be sold for 5g to go back into your deck. The host sets how many you can hold (3 by default; with No deck, half of the Treasure and Event hand sizes added together).",
+      "There are 15 Treasure cards, and every player has their own deck of them. A card that names a unit also affects its elite, except the Chimera. During the Draw phase, if your Event card hand is already full you draw a Treasure card instead (or win them from dungeons with the Dungeon treasure modifier). When you gain one, you pick one of its two options and the card becomes that option. It works for as long as you hold it, and can be sold for 5g to go back into your deck. The host sets how many you can hold (3 by default; with No deck, half of the Treasure and Event hand sizes added together).",
       "hint",
     ),
   );
@@ -834,7 +852,7 @@ function helpOpen(which) {
     ov.setAttribute("aria-modal", "true");
     ov.setAttribute("aria-labelledby", "help-h");
     ov.innerHTML =
-      '<div class="hpnl"><div class="hphd"><h2 id="help-h" class="cxtitle">📜 Codex</h2><button type="button" id="hp-x" aria-label="Close">✕</button></div><div class="hptabs" role="tablist" aria-label="Codex sections"><button type="button" role="tab" data-cx="how">📖 How to play</button><button type="button" role="tab" data-cx="gl">📚 Glossary</button><button type="button" role="tab" data-cx="units">⚔️ Units</button><button type="button" role="tab" data-cx="decks">🃏 Decks</button><button type="button" role="tab" data-cx="treasure">💰 Treasure</button><button type="button" role="tab" data-cx="trophy">👑 Bosses</button><button type="button" role="tab" data-cx="regions">🌍 Regions</button><button type="button" role="tab" data-cx="events">🎲 Events</button><button type="button" role="tab" data-cx="log">🆕 Changelog</button><button type="button" role="tab" data-cx="settings">⚙ Settings</button></div><div id="hp-body"></div></div>';
+      '<div class="hpnl"><div class="hphd"><h2 id="help-h" class="cxtitle">📜 Codex</h2><button type="button" id="hp-x" aria-label="Close">✕</button></div><div class="hptabs" role="tablist" aria-label="Codex sections"><button type="button" role="tab" data-cx="how">📖 How to play</button><button type="button" role="tab" data-cx="gl">📚 Glossary</button><button type="button" role="tab" data-cx="units">⚔️ Units</button><button type="button" role="tab" data-cx="decks">🃏 Decks</button><button type="button" role="tab" data-cx="treasure">💰 Treasure</button><button type="button" role="tab" data-cx="trophy">👑 Bosses</button><button type="button" role="tab" data-cx="regions">🌍 Regions</button><button type="button" role="tab" data-cx="events">🗺️ Events</button><button type="button" role="tab" data-cx="log">🆕 Changelog</button><button type="button" role="tab" data-cx="settings">⚙ Settings</button></div><div id="hp-body"></div></div>';
     document.body.appendChild(ov);
     document.getElementById("hp-x").addEventListener("click", helpClose);
     Array.prototype.forEach.call(ov.querySelectorAll("[data-cx]"), function (b) {
@@ -890,7 +908,7 @@ function helpShow(which) {
     return;
   }
   if (which === "events") {
-    reTab(B);
+    mevTab(B);
     return;
   }
   if (which === "regions") {
@@ -1206,6 +1224,7 @@ function importGame(d) {
     }
     if (d.roster && d.roster.length && window.RealmSetRoster) window.RealmSetRoster(d.roster);
     if (d.rules) for (var rk in d.rules) if (RULES.hasOwnProperty(rk)) RULES[rk] = d.rules[rk];
+    rebuildPal();
     if (d.fac) applyFac(d.fac);
     NET.savedRoom = d.room || null;
     NET.known = (
@@ -1378,6 +1397,13 @@ function ioOpen(mode) {
       "p",
       "Paste a game you exported earlier. It replaces the game on this screen." +
         (NET.role === "host" ? " Everyone in your online room switches to the loaded game." : ""),
+      "hint",
+    ),
+  );
+  B.appendChild(
+    mk(
+      "p",
+      "Online: the person who hosted before should host again, because the host always plays the first kingdom. Friends get their own kingdom back when they join with the same name, or pick it from a list.",
       "hint",
     ),
   );
@@ -2189,7 +2215,20 @@ function awayMap() {
   });
   return o;
 }
-function exportMap() {
+/* the whole map as plain data; quick = for writing out at once (the save), so nothing is copied first */
+function exportMap(quick) {
+  if (quick)
+    return {
+      S: S,
+      mt: MT,
+      ms: MSZ,
+      cells: cells.map(function (c) {
+        return Object.assign({}, c, { g: undefined, border: undefined });
+      }),
+      regs: regs.map(function (r) {
+        return Object.assign({}, r, { tx: undefined });
+      }),
+    };
   return {
     S: S,
     mt: MT,
@@ -2221,14 +2260,16 @@ function importMap(m) {
 function broadcast() {
   if (NET.role !== "host") return;
   NET.conns.forEach(function (c, k) {
-    if (c && c.open) c.send({ t: "state", st: snapshot(k) });
+    if (c && c.open) c.send(zPack(c, snapshot(k)));
   });
 }
 function netMapAll() {
   if (NET.role !== "host") return;
   var m = exportMap();
   NET.conns.forEach(function (c, k) {
-    if (c && c.open) c.send({ t: "map", map: m, st: snapshot(k) });
+    if (!c || !c.open) return;
+    c.__z = null;
+    c.send({ t: "map", map: m, st: snapshot(k) });
   });
 }
 function netMsg(t) {
@@ -2248,6 +2289,7 @@ function seatsChanged() {
   checkReady();
   render();
   broadcast();
+  seatListSync();
 }
 /* ---- who sits where in an online game (host side) ----
    NET.known[k] = {n: player name, tok: rejoin ticket} is remembered for the whole game (and saved with it), so a
@@ -2267,17 +2309,18 @@ function offSeat(k) {
   return NET.lobby ? !(NET.lobby.cfg[k] && !NET.lobby.cfg[k].off) : isOff(k);
 }
 function seatLive(k) {
-  return !!(NET.conns && NET.conns[k] && NET.conns[k].open);
+  /* __ghost: it looks open, but the page did not answer when it was asked (seatProbe) */
+  return !!(NET.conns && NET.conns[k] && NET.conns[k].open && !NET.conns[k].__ghost);
 }
-/* can a joining player take kingdom k? Its rightful owner can while we wait for them; nobody else can until the
-   waiting time is over */
-function seatOpenFor(k, owner) {
-  return isSeat(k) && k >= 2 && !offSeat(k) && !seatLive(k) && (owner || !(NET.away && NET.away[k]));
+/* can a joining player take kingdom k? Not while someone is connected to it, a bot plays it or it has conceded. A kingdom that is
+   being held for its player is free to take: friends pick their own */
+function seatOpenFor(k) {
+  return isSeat(k) && k >= 2 && !offSeat(k) && !seatLive(k) && !(G && !NET.lobby && isBot(k));
 }
 function openSeatList() {
   var out = [];
   for (var k = 2; k <= MAXP; k++)
-    if (seatOpenFor(k, false))
+    if (seatOpenFor(k))
       out.push({
         seat: k,
         kn: F[k].name,
@@ -2294,10 +2337,15 @@ function giveSeat(c, seat, name, owner) {
     clearTimeout(NET.away[seat].t);
     delete NET.away[seat];
   }
+  if (NET.conns[seat] && NET.conns[seat] !== c) seatDrop(seat);
   NET.seats[seat] = { n: name, conn: c, tok: tok };
   NET.known[seat] = { n: name, tok: tok };
   NET.conns[seat] = c;
   c.__seat = seat;
+  c.__spec = c.__pick = c.__free = null;
+  NET.specs = (NET.specs || []).filter(function (x) {
+    return x !== c;
+  });
   if (
     NET.lobby &&
     NET.lobby.cfg[seat] &&
@@ -2306,49 +2354,140 @@ function giveSeat(c, seat, name, owner) {
     name !== "Player"
   )
     NET.lobby.cfg[seat].kn = name;
+  c.__z = null;
   c.send({ t: "welcome", seat: seat, tok: tok, map: exportMap(), st: snapshot(seat), lib: LIB });
   seatsChanged();
+}
+/* kingdoms this newcomer played before: `own` = the ones their ticket or name fits, best first. A ticket is sure. A game loaded from
+   text has no tickets; there the kingdom their browser remembers for this room counts, after a name that fits exactly one kingdom */
+function seatsOf(hello) {
+  var name = cleanName(hello && hello.name).toLowerCase(),
+    rj = hello && hello.rejoin && typeof hello.rejoin === "object" ? hello.rejoin : null,
+    rs = rj ? +rj.seat : 0,
+    kt = (NET.known || [])[rs],
+    names = [],
+    sure = 0,
+    was = 0;
+  if (rs >= 2 && kt && kt.tok && kt.tok === String(rj.tok)) sure = rs;
+  if (rs >= 2 && kt && !kt.tok && NET.savedRoom && NET.savedRoom === NET.code) was = rs;
+  for (var k = 2; k <= MAXP; k++) {
+    var kn = (NET.known || [])[k];
+    if (kn && kn.n && kn.n.toLowerCase() === name && k !== sure) names.push(k);
+  }
+  if (was && names.length === 1 && name !== "player" && name !== "guest") was = 0;
+  if (was && names.indexOf(was) >= 0) names = [];
+  return { sure: sure || was, names: names };
+}
+/* the kingdom to give at once (0 = none): their ticket, or a name that fits exactly one free kingdom. While their own kingdom still
+   looks connected the name waits until that connection has been checked */
+function seatKnown(hello, checked) {
+  var w = seatsOf(hello);
+  if (w.sure && seatOpenFor(w.sure)) return w.sure;
+  var fr = w.names.filter(seatOpenFor);
+  return fr.length === 1 && (checked || !(w.sure && seatLive(w.sure))) ? fr[0] : 0;
+}
+/* a crashed or closed page can look connected for a long time: ask it, and call back with true when nothing comes back */
+var PROBEMS = 3000;
+function seatProbe(old, cb) {
+  var t0 = Date.now(),
+    n0 = old.__heard || 0;
+  try {
+    old.send({ t: "probe" });
+  } catch (e) {}
+  var iv = setInterval(function () {
+    var heard = (old.__heard || 0) !== n0;
+    if (old.open && !heard && Date.now() - t0 < PROBEMS) return;
+    clearInterval(iv);
+    cb(!heard);
+  }, 100);
+}
+/* take the kingdom away from a connection that no longer answers */
+function seatDrop(k) {
+  var old = NET.conns[k];
+  if (!old) return;
+  NET.conns[k] = null;
+  old.__seat = 0;
+  old.__dead = true;
+  try {
+    old.close();
+  } catch (e) {}
+}
+/* no kingdom of their own was found: let them choose, or watch when there is nothing to choose */
+function seatAsk(c, name) {
+  var list = openSeatList();
+  if (!list.length) {
+    hostSpec(c, name);
+    return;
+  }
+  c.__pick = JSON.stringify(list);
+  c.__hello = c.__hello || { name: name };
+  NET.asked = (NET.asked || []).filter(function (x) {
+    return x !== c && x.open;
+  });
+  NET.asked.push(c);
+  c.send({ t: "pick", seats: list });
+}
+/* the free kingdoms changed: whoever is choosing or watching gets the new list */
+function seatListSync() {
+  if (NET.role !== "host") return;
+  var list = G && !NET.lobby ? openSeatList() : [],
+    sig = JSON.stringify(list);
+  NET.asked = (NET.asked || []).filter(function (c) {
+    return c.open && !c.__seat && c.__pick;
+  });
+  NET.asked.forEach(function (c) {
+    if (c.__pick === sig) return;
+    if (!list.length) {
+      c.__pick = null;
+      hostSpec(c, cleanName(c.__hello && c.__hello.name));
+      return;
+    }
+    c.__pick = sig;
+    c.send({ t: "pick", seats: list });
+  });
+  (NET.specs || []).forEach(function (c) {
+    if (!c.open || c.__free === sig || (!c.__free && !list.length)) return;
+    c.__free = sig;
+    c.send({ t: "free", seats: list });
+  });
 }
 /* a guest said hello: find them a kingdom */
 function hostSeat(c, hello) {
   var name = cleanName(hello && hello.name),
-    rj = hello && hello.rejoin && typeof hello.rejoin === "object" ? hello.rejoin : null,
     seat = 0,
-    owner = false,
     k;
   NET.known = NET.known || [];
   if (G && !NET.lobby) {
     /* a game in progress: ticket first, then name, then let them choose */
-    if (rj) {
-      var rs = +rj.seat,
-        kt = NET.known[rs];
-      if (kt && kt.tok && kt.tok === String(rj.tok) && seatOpenFor(rs, true)) {
-        seat = rs;
-        owner = true;
-      }
-    }
-    if (!seat)
-      for (k = 2; k <= MAXP; k++)
-        if (
-          NET.known[k] &&
-          NET.known[k].n &&
-          NET.known[k].n.toLowerCase() === name.toLowerCase() &&
-          seatOpenFor(k, true)
-        ) {
-          seat = k;
-          owner = true;
-          break;
-        }
-    if (!seat) {
-      var list = openSeatList();
-      if (!list.length) {
-        hostSpec(c, name);
-        return;
-      }
-      c.__hello = hello || { name: name };
-      c.send({ t: "pick", seats: list });
+    seat = seatKnown(hello);
+    if (seat) {
+      giveSeat(c, seat, name, true);
       return;
     }
+    var busy = seatKs().filter(function (q) {
+      return q > 1 && seatLive(q) && !offSeat(q) && NET.conns[q] !== c;
+    });
+    if (!busy.length) {
+      seatAsk(c, name);
+      return;
+    }
+    if (c.__busy) return;
+    c.__busy = true;
+    c.send({ t: "wait" });
+    var left = busy.length;
+    busy.forEach(function (q) {
+      var old = NET.conns[q];
+      seatProbe(old, function (gone) {
+        if (gone) old.__ghost = true;
+        if (--left) return;
+        c.__busy = false;
+        if (!c.open || c.__seat || !G || NET.lobby) return;
+        var s2 = seatKnown(hello, true);
+        if (s2) giveSeat(c, s2, name, true);
+        else seatAsk(c, name);
+      });
+    });
+    return;
   } else {
     for (k = 2; k <= MAXP; k++)
       if (!NET.seats[k] && !offSeat(k)) {
@@ -2368,9 +2507,10 @@ function hostSeat(c, hello) {
       return;
     }
   }
-  giveSeat(c, seat, name, owner);
+  giveSeat(c, seat, name, false);
 }
-/* after the host loads a game into an open room, everybody is seated again the same way */
+/* after the host loads a game into an open room, everybody (also who was watching) is seated again: first the players the game
+   knows, then the others choose from what is left */
 function hostReseatAll() {
   var cs = [];
   (NET.conns || []).forEach(function (c) {
@@ -2380,11 +2520,27 @@ function hostReseatAll() {
     clearTimeout(NET.away[k].t);
   });
   NET.away = {};
-  NET.seats = [null, NET.seats[1], null, null, null];
+  (NET.specs || []).forEach(function (c) {
+    if (c && c.open && cs.indexOf(c) < 0) cs.push(c);
+  });
+  (NET.asked || []).forEach(function (c) {
+    if (c && c.open && cs.indexOf(c) < 0) cs.push(c);
+  });
+  NET.specs = [];
+  NET.asked = [];
+  NET.seats = [null, NET.seats[1]];
   NET.conns = [];
   cs.forEach(function (c) {
-    delete c.__seat;
-    hostSeat(c, c.__hello || null);
+    c.__seat = 0;
+    c.__spec = c.__pick = c.__free = null;
+    c.__hello = c.__hello || (c.__sname ? { name: c.__sname } : null);
+  });
+  cs.filter(function (c) {
+    var k = seatKnown(c.__hello);
+    if (k) giveSeat(c, k, cleanName(c.__hello && c.__hello.name), true);
+    return !k;
+  }).forEach(function (c) {
+    hostSeat(c, c.__hello);
   });
   seatsChanged();
 }
@@ -2435,7 +2591,15 @@ function hostGame(opts) {
       }, 3000);
     });
     c.on("data", function (m) {
-      if (!m) return;
+      if (!m || c.__dead) return;
+      c.__heard = (c.__heard || 0) + 1;
+      if (c.__ghost) {
+        /* it was only asleep, and nobody took its kingdom */
+        c.__ghost = false;
+        seatListSync();
+      }
+      if (m.t === "alive") return;
+      if (m.t === "resync") return zResync(c);
       if (!c.__seat) {
         if (m.t === "hello") {
           clearTimeout(c.__wait);
@@ -2443,13 +2607,13 @@ function hostGame(opts) {
           hostSeat(c, m);
         } else if (m.t === "take" && c.__hello) {
           var tk = +m.seat;
-          if (seatOpenFor(tk, false)) giveSeat(c, tk, cleanName(c.__hello.name), false);
-          else {
-            var l2 = openSeatList();
-            if (l2.length) c.send({ t: "pick", seats: l2 });
-            else hostSpec(c, cleanName(c.__hello.name));
-          }
-        } else if (m.t === "spec" && c.__hello) hostSpec(c, cleanName(c.__hello.name));
+          if (G && !NET.lobby && seatOpenFor(tk)) giveSeat(c, tk, cleanName(c.__hello.name), false);
+          /* someone was faster: show what is left */ else seatAsk(c, cleanName(c.__hello.name));
+        } else if (m.t === "spec" && c.__hello) {
+          c.__pick = null;
+          hostSpec(c, cleanName(c.__hello.name));
+          seatListSync();
+        }
         return;
       }
       var seat = c.__seat;
@@ -2545,7 +2709,10 @@ function applyState(st) {
 function guestMsg(m) {
   if (!m || !m.t) return;
   if (m.t === "welcome") {
+    saveNow();
     NET.role = "guest";
+    NET.spec = false;
+    NET.free = [];
     NET.seat = m.seat;
     NET.tok = m.tok || null;
     try {
@@ -2558,6 +2725,7 @@ function guestMsg(m) {
     if (m.lib) {
       LIB = m.lib;
       renderCards();
+      rebuildPal();
     }
     importMap(m.map);
     acting = m.seat;
@@ -2581,7 +2749,13 @@ function guestMsg(m) {
   } else if (m.t === "lib") {
     LIB = m.lib;
     renderCards();
+  } else if (m.t === "probe") {
+    /* the host asks if this page is still here */
+    if (NET.conn && NET.conn.open) NET.conn.send({ t: "alive" });
+  } else if (m.t === "wait") {
+    netMsg("Looking for your kingdom\u2026");
   } else if (m.t === "pick") {
+    netMsg("Choose your kingdom.");
     seatPickOpen(m.seats || []);
   } else if (m.t === "full") {
     try {
@@ -3803,7 +3977,7 @@ var BDEFS = [
         "Sacrifice any number of foot soldiers on a space to create any mix of units on that space whose total combined cost equals the number of foot soldiers sacrificed",
       ],
       [1, "Income", "Blood Money", "Sacrifice a unit to gain 2x its cost in gold"],
-      [2, "Any", "Fresh Meat", "Lasting. At the start of each Draw phase, gain a free Foot Soldier at each castle you own"],
+      [2, "Any", "Fresh Meat", "Lasting. At the start of each Draw phase, gain 5 free Foot Soldiers at each castle you own"],
       [3, "Recruit", "Create Abomination", "Fuse up to 10 units on a space into 1 Abomination. It has the highest move, the combined HP and dice and all the keywords of the fused units. It cannot regain HP. Abominations cannot be fused."],
       [1, "Any", "Monstrous Transmutation", "Transform a foot soldier into a Monster for two rounds"],
       [1, "Any", "Draconic Transmutation", "Transform a foot soldier into a Dragon until the end of the round"],

@@ -55,7 +55,7 @@ if(tgt>=0){const ids={};G().units.filter(u=>u.owner===2&&u.def==='fighter').forE
 clr();G().cards.hand[1]=[];G().cards.pile[1]=['greed-interest','momentum-sprint'];e=play('stone-quarry',{});ok(e===''&&G().cards.hand[1].length===1&&G().fx.qfree[1]===1,'quarry draws one card and gives a free build '+JSON.stringify(G().cards.hand[1]));
 // stone roads
 clr();P({a:'sbround',as:1});const fz=C.findIndex((c,n)=>land(n)&&n!==cap&&!C[cap].nb.includes(n)&&c.nb.some(m=>C[cap].nb.includes(m)&&land(m)));C[fz].owner=1;G().ph=5;w.RealmBuild.build(1,'fort',fz);G().ph=ph0;
-e=play('stone-stone-roads',{});ok(e===''&&(G().fx.roads[1]||[]).length>=2,'roads built '+e);ok(!G().cards.disc[1].includes('stone-stone-roads'),'roads card destroyed');
+G().ph=5;G().gold[1]=30;e=w.RealmBuild.build(1,'road',fz);G().ph=ph0;ok(e===''&&(G().fx.roads[1]||[]).length>=2,'roads built '+e);
 {P({a:'sbspawn',def:'foot',o:1,n:1,at:fz,as:1});const u=G().units.find(u=>u.def==='foot'&&u.owner===1&&u.at===fz);u.left=1;const ids={};ids[u.id]=true;const em=P({a:'move',ids,to:cap,as:1});ok(em==='','road gives +1 move (2 spaces with 1 move): '+em)}
 // unyielding vs bribe
 clr();P({a:'sbround',as:1});P({a:'sbspawn',def:'foot',o:1,n:2,at:nb[0],as:1});P({a:'sbspawn',def:'foot',o:2,n:2,at:nb[0],as:2});

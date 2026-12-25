@@ -476,7 +476,10 @@ function dfxFollow(L, fk, d0, base, ms, tgt) {
     var tb = tgt.getBoundingClientRect(),
       tt = performance.now();
     (function tstep() {
-      if (!L.isConnected || !tgt.isConnected || performance.now() - tt > ms) return;
+      var tn = performance.now();
+      if (!L.isConnected || !tgt.isConnected || tn - tt > ms) return;
+      /* measured only while the popup comes in or the row slides */
+      if (tn - tt > 700 && tn > CPMOVE) return void requestAnimationFrame(tstep);
       var q = tgt.getBoundingClientRect();
       L.style.transform = "translate(" + (q.left - tb.left).toFixed(1) + "px," + (q.top - tb.top).toFixed(1) + "px)";
       requestAnimationFrame(tstep);

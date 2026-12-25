@@ -16,7 +16,7 @@ const names=[...d.querySelectorAll('#hp-body .hpth b')].map(e=>e.textContent);
 ok(names.includes('Frozen')&&names.includes('Nimble')&&names.length>=25,'status chip lists the statuses ('+names.length+')');
 [...d.querySelectorAll('#hp-body .hpchip')].find(c=>c.textContent==='Game modes').click();await sleep(30);
 const mn=[...d.querySelectorAll('#hp-body .hpth b')].map(e=>e.textContent);
-ok(['Domination','Fog of war','Random events','Capital capture'].every(n=>mn.includes(n)),'mode chip lists win conditions and modifiers: '+mn.join(','));
+ok(['Domination','Fog of war','Map events','Capital capture'].every(n=>mn.includes(n)),'mode chip lists win conditions and modifiers: '+mn.join(','));
 d.getElementById('hp-close')&&0;
 // Chaos pile
 const A=w.RealmArcana,D=w.RealmDebug(),P=it=>w.RealmDebug().perform(it);

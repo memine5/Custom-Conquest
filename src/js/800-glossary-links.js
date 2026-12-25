@@ -104,14 +104,6 @@ function termify(root) {
   });
 }
 var GLLEAF = ".hcard .ht, .hq, #hp-body p, #hp-body li, #utip .kwl span, #cd-fx p, #cd-fx .ht, .cphc .ht";
-function termifyAll() {
-  var l = document.querySelectorAll(GLLEAF);
-  for (var i = 0; i < l.length; i++) {
-    try {
-      termify(l[i]);
-    } catch (e) {}
-  }
-}
 function termifyIn(rs) {
   for (var i = 0; i < rs.length; i++) {
     var r = rs[i];

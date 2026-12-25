@@ -64,7 +64,7 @@ CHCRUN.tpick = function (k, o) {
     var best = null;
     G.units.forEach(function (e) {
       if (
-        e.def === "storm" &&
+        tType(e) === "storm" &&
         !e.dead &&
         !e.cd &&
         e.at !== t.at &&

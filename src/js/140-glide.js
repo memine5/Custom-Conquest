@@ -133,7 +133,7 @@ function applyGlide(gi, at, o, d, x, y) {
   var g = glideFor(at, o, d);
   if (!g || !gi.animate) return;
   var el2 = performance.now() - g.t0;
-  if (el2 >= g.dur) return;
+  if (el2 >= g.dur * gqK()) return;
   var fr;
   if (g.mp)
     fr = [
@@ -209,8 +209,28 @@ function applyGlide(gi, at, o, d, x, y) {
       { transform: tr, opacity: 1, offset: 0.55, easing: "ease-in-out" },
       { transform: "translate(0px,0px)", opacity: 1, offset: 1 },
     ];
-  } else {
-    var pts = g.r.map(function (z) {
+  } else fr = glideFrames(g, at);
+  /* while tokens are drawn off the page (998-perf-tokens) the slide is started once the token is on the map, so a token that
+     is already sliding can stay and stacks on the same route can slide as one piece */
+  if (PTOK.busy && !gi.__clone) {
+    gi.__gl = { g: g, fr: fr, same: !g.tp && !g.mp && !g.rf && !g.cb };
+    return;
+  }
+  glideRun(gi, g, fr);
+}
+function glideRun(gi, g, fr) {
+  try {
+    var an = gi.animate(fr, {
+      duration: g.dur,
+      easing: g.tp ? "ease-out" : g.ug ? "steps(8,jump-none)" : g.rf ? "linear" : fr.length > 2 && fr[1].offset !== undefined ? "linear" : "ease-in-out",
+      fill: "none",
+    });
+    an.currentTime = performance.now() - g.t0;
+  } catch (e) {}
+}
+/* the frames of a slide along its route, as offsets from the space where it ends */
+function glideFrames(g, at) {
+    var fr, pts = g.r.map(function (z) {
       var c = cells[z];
       return [c.p[0] - cells[at].p[0], c.p[1] - cells[at].p[1]];
     });
@@ -256,13 +276,39 @@ function applyGlide(gi, at, o, d, x, y) {
       fr = pts.map(function (p) {
         return { transform: "translate(" + p[0] + "px," + p[1] + "px)" };
       });
+  return fr;
+}
+/* where a slide is now, as an offset from the end of its route (worked out, not measured) */
+function glideEase(p) {
+  /* the browser's ease-in-out curve (.42,0,.58,1) */
+  var lo = 0,
+    hi = 1,
+    t = p;
+  for (var i = 0; i < 14; i++) {
+    t = (lo + hi) / 2;
+    if (3 * t * (1 - t) * (1 - t) * 0.42 + 3 * t * t * (1 - t) * 0.58 + t * t * t < p) lo = t;
+    else hi = t;
   }
-  try {
-    var an = gi.animate(fr, {
-      duration: g.dur,
-      easing: g.tp ? "ease-out" : g.ug ? "steps(8,jump-none)" : g.rf ? "linear" : fr.length > 2 && fr[1].offset !== undefined ? "linear" : "ease-in-out",
-      fill: "none",
-    });
-    an.currentTime = el2;
-  } catch (e) {}
+  return 3 * t * t * (1 - t) + t * t * t;
+}
+function glideStops(g) {
+  var end = g.r[g.r.length - 1],
+    fr = glideFrames(g, end);
+  return fr.map(function (f, i) {
+    var m = /translate\((-?[\d.e-]+)px,(-?[\d.e-]+)px\)/.exec(f.transform);
+    return { o: f.offset === undefined ? i / Math.max(1, fr.length - 1) : f.offset, x: +m[1], y: +m[2] };
+  });
+}
+function glidePos(g, now) {
+  var S = (g.st = g.st || glideStops(g)),
+    p = Math.max(0, Math.min(1, (now - g.t0) / (g.dur * gqK())));
+  if (p >= 1) return [0, 0];
+  for (var i = 1; i < S.length; i++)
+    if (p <= S[i].o) {
+      var a = S[i - 1],
+        b = S[i],
+        e = glideEase(b.o > a.o ? (p - a.o) / (b.o - a.o) : 1);
+      return [a.x + (b.x - a.x) * e, a.y + (b.y - a.y) * e];
+    }
+  return [0, 0];
 }

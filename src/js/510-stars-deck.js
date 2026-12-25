@@ -8,14 +8,6 @@ BDECKS.push([
 ]);
 /* The Nebula deck (Request FK) replaced the old Stars cards. The old effect code below stays because Arcana spells and the boss
    Starfall still use it (ids stars-shooting-star, stars-meteor-shower ...). The new cards and their effects are in 998-nebula-deck.js. */
-var NBSTARTXT = {
-  red: "Red Supergiant",
-  white: "White Dwarf",
-  brown: "Brown Dwarf",
-  neutron: "Neutron Star",
-  nebula: "Nebula",
-  hole: "Black Hole",
-};
 BC.stars = [
   [
     1,

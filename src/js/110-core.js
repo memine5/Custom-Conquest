@@ -1944,11 +1944,19 @@ function save() {
         f: facArr(),
         mt: MT,
         ms: MSZ,
+        map: exportMap(true),
         room: NET.code || NET.savedRoom || null,
         known: NET.known || null,
       }),
     );
-  } catch (e) {}
+    save.full = false;
+  } catch (e) {
+    /* storage is full (or switched off): the older save stays, so say it once instead of losing turns silently */
+    if (!save.full && G) {
+      save.full = true;
+      logs.unshift("\u26a0 This browser has no room left to save the game. Export the game as text to keep it.");
+    }
+  }
 }
 function roster() {
   return window.RealmRoster ? window.RealmRoster() : [];
@@ -1967,13 +1975,19 @@ var GDEF = {
     kw: [],
   },
   GF = [6, 8, 10, 12, 20];
+/* the index is only a hint: a hit counts when that place in the live roster still holds the id, else the list is searched */
+var DEFIX = {};
 function def(id) {
   if (id === "guardian") return GDEF;
-  return (
-    roster().filter(function (u) {
-      return u.id === id;
-    })[0] || null
-  );
+  var R = roster(),
+    i = DEFIX[id];
+  if (i !== undefined && R[i] && R[i].id === id) return R[i];
+  for (i = 0; i < R.length; i++)
+    if (R[i].id === id) {
+      DEFIX[id] = i;
+      return R[i];
+    }
+  return null;
 }
 function rndDice() {
   var n = 1 + Math.floor(Math.random() * 3),
@@ -1983,7 +1997,7 @@ function rndDice() {
     return a - b;
   });
 }
-var GKW = ["first strike", "training", "arcane sight", "powerful attack", "tough"],
+var GKW = ["first strike", "training", "arcane sight", "powerful attack", "tough", "scary"],
   GKCH = 0.3;
 function gname(k) {
   return k.charAt(0).toUpperCase() + k.slice(1);
@@ -2340,7 +2354,7 @@ function canStep(u) {
     !u.dead &&
     !hasSt(u,"Frozen") &&
     !(!sbFree() && (inFight(u) || betrayLock(u)) && !hasSt(u,"Slippery")) &&
-    !(u.bt === G.turn - 1 && wellsAt(u.owner)) &&
+    !(u.bt === G.turn - 1 && wellsAt(u.owner) && !lichClean(u)) &&
     (PH[G.ph] === "Move" || tpWingsU(u) || (u.fl === G.turn && (u.flp === undefined || u.flp === G.ph) && !inFight(u)))
   );
 }
@@ -2404,10 +2418,12 @@ function reachCore(idm) {
       if (!fly && !seaN && cells[c].sea && !(rb && c !== from) && !walkSea(c, acting)) continue;
     }
     sMvNb(c, acting).forEach(function (w) {
-      var nd = d + 1 + (gasAt(w, acting) ? 1 : 0) + blzCost(c, w),
+      var nd = d + 1 + (gasAt(w, acting) ? 1 : 0) + blzCost(c, w) + (seaN > 0 && !fly && pontoonAt(w) ? 1 : 0),
         worm = cells[c].nb.indexOf(w) < 0; /* a wormhole link: preferred over normal movement when it is as short */
+      if (!fly && !worm && mevWall(c, w)) return; /* The Sundering */
       if (dist[w] !== undefined && (dist[w] < nd || (dist[w] === nd && !worm))) return;
-      if (rb && !seaN && !fly && c !== from && cells[c].sea && cells[w].sea) return;
+      if (nd > mv && seaN > 0 && !fly && pontoonAt(w)) return; /* a ship needs both moves for a pontoon */
+      if (rb && !seaN && !fly && c !== from && cells[c].sea && cells[w].sea && !walkSea(w, acting)) return;
       if (!fly) {
         if (seaN > 0) {
           if (!cells[w].sea && !bfxBog(w)) return;
@@ -2449,7 +2465,7 @@ function reachCore(idm) {
   }
   if (rb && !seaN && !fly)
     Object.keys(dist).forEach(function (z) {
-      if (cells[z].sea && !boardable(z, sl.length)) delete dist[z];
+      if (cells[z].sea && !boardable(z, sl.length) && !walkSea(z, acting)) delete dist[z];
     });
   if (
     !sl.every(function (u) {
@@ -2558,7 +2574,12 @@ function routeViaTry(idm, seat, via, n) {
       cur = tgt;
     }
     var cost = 0;
-    for (var j = 1; j < route.length; j++) cost += 1 + (gasAt(route[j], seat) ? 1 : 0) + blzCost(route[j - 1], route[j]);
+    for (var j = 1; j < route.length; j++)
+      cost +=
+        1 +
+        (gasAt(route[j], seat) ? 1 : 0) +
+        blzCost(route[j - 1], route[j]) +
+        (seaN > 0 && !fly && pontoonAt(route[j]) ? 1 : 0);
     if (cost > mv || route.length > 40) return null;
     return { mid: route.slice(1, -1), cost: cost };
   } finally {
@@ -2955,6 +2976,86 @@ function moveTo(n) {
     render();
   }
 }
+function dungeonExit(n, hs) {
+  var c = cells[n],
+    said = 0;
+  hs.forEach(function (h) {
+    if (h.dead) return;
+    var safe = function (w) {
+      var z = cells[w];
+      return (
+        z &&
+        !z.sea &&
+        !z.dungeon &&
+        !G.units.some(function (u) {
+          return u.at === w && !u.dead && u.owner !== h.owner && !allied(u.owner, h.owner);
+        })
+      );
+    };
+    var opts = c.nb.filter(safe);
+    if (!opts.length) {
+      var lnd = c.nb.filter(function (w) {
+        var z = cells[w];
+        return z && !z.sea && !z.dungeon;
+      });
+      if (lnd.length) {
+        var foeN = function (w) {
+          return G.units.filter(function (u) {
+            return u.at === w && !u.dead && foe(u.owner, h.owner);
+          }).length;
+        };
+        lnd.sort(function (a, b) {
+          return foeN(a) - foeN(b) || a - b;
+        });
+        opts = [lnd[0]];
+        if (!said) {
+          said = 1;
+          log(
+            F[h.owner].name +
+              "\u2019s heroes are surrounded as they leave " +
+              c.name +
+              ", so they fight their way out into " +
+              cells[lnd[0]].name +
+              "! A battle will be fought there.",
+          );
+        }
+      }
+    }
+    if (!opts.length) {
+      var seen = {},
+        q = [n];
+      seen[n] = 1;
+      for (var qi = 0; qi < q.length && !opts.length; qi++) {
+        var lvl = [];
+        cells[q[qi]].nb.forEach(function (w) {
+          if (seen[w]) return;
+          seen[w] = 1;
+          var z = cells[w];
+          if (!z || z.sea) return;
+          if (safe(w)) lvl.push(w);
+          if (!z.dungeon) q.push(w);
+        });
+        if (lvl.length) opts = lvl;
+      }
+    }
+    var pref = opts
+      .filter(function (w) {
+        return cells[w].owner === h.owner;
+      })
+      .concat(
+        opts.filter(function (w) {
+          return cells[w].owner === 0;
+        }),
+        opts.filter(function (w) {
+          return cells[w].owner !== h.owner && cells[w].owner !== 0;
+        }),
+      );
+    if (pref.length) {
+      h.at = pref[0];
+      h.on = 0;
+    }
+  });
+}
 function dungeons(only) {
   cells.forEach(function (c, n) {
     if (!c.dungeon || (only !== undefined && n !== only)) return;
@@ -2964,6 +3065,10 @@ function dungeons(only) {
       hs = G.units.filter(function (u) {
         return u.at === n && u.owner !== 9 && !u.dead && !u.cd;
       });
+    if (G.dd) {
+      ddResolve(n, gs);
+      return;
+    }
     if (gs.length) {
       gs.forEach(function (u) {
         u.dice = u.full.slice();
@@ -2972,82 +3077,7 @@ function dungeons(only) {
       return;
     }
     function exitHeroes() {
-      hs.forEach(function (h) {
-        if (h.dead) return;
-        var safe = function (w) {
-          var z = cells[w];
-          return (
-            z &&
-            !z.sea &&
-            !z.dungeon &&
-            !G.units.some(function (u) {
-              return u.at === w && !u.dead && u.owner !== h.owner && !allied(u.owner, h.owner);
-            })
-          );
-        };
-        var opts = c.nb.filter(safe);
-        if (!opts.length) {
-          var lnd = c.nb.filter(function (w) {
-            var z = cells[w];
-            return z && !z.sea && !z.dungeon;
-          });
-          if (lnd.length) {
-            var foeN = function (w) {
-              return G.units.filter(function (u) {
-                return u.at === w && !u.dead && foe(u.owner, h.owner);
-              }).length;
-            };
-            lnd.sort(function (a, b) {
-              return foeN(a) - foeN(b) || a - b;
-            });
-            opts = [lnd[0]];
-            if (!exitHeroes.bl) {
-              exitHeroes.bl = 1;
-              log(
-                F[h.owner].name +
-                  "\u2019s heroes are surrounded as they leave " +
-                  c.name +
-                  ", so they fight their way out into " +
-                  cells[lnd[0]].name +
-                  "! A battle will be fought there.",
-              );
-            }
-          }
-        }
-        if (!opts.length) {
-          var seen = {},
-            q = [n];
-          seen[n] = 1;
-          for (var qi = 0; qi < q.length && !opts.length; qi++) {
-            var lvl = [];
-            cells[q[qi]].nb.forEach(function (w) {
-              if (seen[w]) return;
-              seen[w] = 1;
-              var z = cells[w];
-              if (!z || z.sea) return;
-              if (safe(w)) lvl.push(w);
-              if (!z.dungeon) q.push(w);
-            });
-            if (lvl.length) opts = lvl;
-          }
-        }
-        var pref = opts
-          .filter(function (w) {
-            return cells[w].owner === h.owner;
-          })
-          .concat(
-            opts.filter(function (w) {
-              return cells[w].owner === 0;
-            }),
-            opts.filter(function (w) {
-              return cells[w].owner !== h.owner && cells[w].owner !== 0;
-            }),
-          );
-        if (pref.length) {
-          h.at = pref[0];
-          h.on = 0;
-        }
-      });
+      dungeonExit(n, hs);
     }
     var wait = G.dRe && G.dRe[n],
       lk = G.dLK && G.dLK[n],
@@ -3198,7 +3228,7 @@ function dungeonText0(n) {
       : G && G.dgc && G.dgc[n]
         ? ". Its " + G.dgc[n] + " guardian" + (G.dgc[n] === 1 ? " is" : "s are") + " hidden until a hero attacks."
         : ".") +
-    (dClosed(n) ? " Sealed: heroes can\u2019t enter until round " + (G.dCD[n] + 1) + "." : "")
+    (dClosed(n) ? " Sealed: heroes can\u2019t enter until turn " + (G.dCD[n] + 1) + "." : "")
   );
 }
 function conquest() {
@@ -3254,7 +3284,7 @@ function conquest() {
     }
     var d = def(u.def);
     /* a boss keeps its HP: it grows and heals in bossNewTurn */
-    if (typeof isBoss === "function" && isBoss(u)) return;
+    if ((typeof isBoss === "function" && isBoss(u)) || u.def === "firstguardian") return;
     if (d && !hasSt(u,"Blighted") && !kw(u, "unstable"))
       u.hp = hasSt(u,"Frail")
         ? 1
@@ -3307,7 +3337,7 @@ function nextPhase() {
         ? Math.max(
             0,
             mvOf(u) +
-              (hasSt(u,"Slowed") ? 1 : 0) -
+              (hasSt(u, "Slowed") && !priClean(u) ? 1 : 0) -
               stormPen(u),
           )
         : 0;
@@ -3670,10 +3700,11 @@ function renderTurn() {
   });
 }
 function moveOn() {
+  if (PH[G.ph] === "Move") return true;
+  var W = !!(G.bs && TROPHY && tpWingsHeld());
   return (
-    PH[G.ph] === "Move" ||
     G.units.some(function (u) {
-      return (u.fl === G.turn && (u.flp === undefined || u.flp === G.ph) && u.left > 0 && !u.dead) || tpWingsU(u);
+      return (u.fl === G.turn && (u.flp === undefined || u.flp === G.ph) && u.left > 0 && !u.dead) || (W && tpWingsU(u));
     })
   );
 }
@@ -3938,30 +3969,35 @@ function aoeSrc() {
   });
   return out;
 }
+/* the outlines stay as they are while the ranges are the same (AOEK = which spaces, whose, on which map) */
+var AOEK = { k: null, g: null };
 function drawAoe(ov) {
   if (!G || (UI && UI.screen !== "game")) return;
-  var seen = {};
+  var seen = {},
+    want = [];
   aoeSrc().forEach(function (a) {
     a.cells.forEach(function (n) {
       if (fogged(n)) return;
       var key = n + "|" + a.o;
       if (seen[key]) return;
       seen[key] = 1;
-      el(
-        "path",
-        {
-          d: cells[n].d,
-          class: "aoe",
-          style:
-            "fill:" +
-            F[a.o].c +
-            ";fill-opacity:.3;stroke:" +
-            F[a.o].c +
-            ";stroke-opacity:.55;stroke-width:2;stroke-dasharray:6 5",
-        },
-        ov,
-      );
+      want.push([n, F[a.o].c]);
     });
+  });
+  if (!want.length) return;
+  var sig = want.join(";");
+  if (AOEK.g && AOEK.k === sig && AOEK.c === cells) return void ov.appendChild(AOEK.g);
+  AOEK = { k: sig, c: cells, g: el("g", {}, ov) };
+  want.forEach(function (w) {
+    el(
+      "path",
+      {
+        d: cells[w[0]].d,
+        class: "aoe",
+        style: "fill:" + w[1] + ";fill-opacity:.3;stroke:" + w[1] + ";stroke-opacity:.55;stroke-width:2;stroke-dasharray:6 5",
+      },
+      AOEK.g,
+    );
   });
 }
 function spaceFx(n) {

@@ -34,7 +34,8 @@ function sgSilence(b) {
       !sieges.some(function (u) {
         return foe(u.owner, x.owner);
       }) ||
-      hasSt(x, "Silenced")
+      hasSt(x, "Silenced") ||
+      silImmune(x)
     )
       return;
     setSt(x, "Silenced", G.turn);

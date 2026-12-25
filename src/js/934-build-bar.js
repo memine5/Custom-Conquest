@@ -5,14 +5,16 @@ var BLDT = {
   wall: { n: "Wall", i: "🧱", kind: "sl_wt", cid: "stone-build-wall", fx: "sleet-ice-wall" },
   dome: { n: "Shield", i: "🛡️", kind: "sl_dom", cid: "stone-build-shield", fx: "sleet-snowglobe" },
   cause: { n: "Pontoon", i: "🌉", kind: "sl_sea", cid: "stone-build-pontoon", fx: "sleet-rime-of-r-lyeh" },
+  road: { n: "Stone Road", i: "🛣️", kind: "st_con", cid: "stone-build-road", cost: 20 },
 };
 var BLDHELP = {
   fort: "A Fortification on a land space you control.",
   wall: "A wall along the outer borders of a space: its borders with spaces that you and your allies do not control.",
   dome: "A dome over an allied space and the spaces next to it.",
-  cause: "A walkable sea space next to one of your spaces.",
+  cause: "A walkable sea space next to one of your spaces. Ships pay 1 extra move to enter it.",
+  road: "A road from one of your castles or constructions to your capital. Your units moving along it get +1 move. Over sea spaces it lays pontoons that never sink.",
 };
-var BLDKEYS = ["fort", "wall", "dome", "cause"];
+var BLDKEYS = ["fort", "wall", "dome", "cause", "road"];
 function bldOn(k) {
   return !!(G && G.fx && G.fx.build && G.fx.build[k] && PH[G.ph] === "Recruit");
 }
@@ -20,10 +22,10 @@ function bldOn(k) {
 function bldStone(k) {
   return !!(G.sandbox || (G.intro && G.intro.dk && G.intro.dk[k] === "stone") || (G.fx && G.fx.build && G.fx.build[k]));
 }
-function bldCost(k) {
+function bldCost(k, t) {
   if (G.sandbox) return 0;
   var q = G.fx && G.fx.qfree && G.fx.qfree[k];
-  return q > 0 ? 0 : 10;
+  return q > 0 ? 0 : (t && BLDT[t] && BLDT[t].cost) || 10;
 }
 function bldOpts(k, t) {
   var T = BLDT[t],
@@ -32,6 +34,12 @@ function bldOpts(k, t) {
   if (t === "fort") {
     cells.forEach(function (c, n) {
       if (!c.sea && !c.dungeon && ownC(c, k)) o.push([n, c.name]);
+    });
+    return o;
+  }
+  if (t === "road") {
+    stRoadSpots(k).forEach(function (n) {
+      o.push([n, cells[n].name]);
     });
     return o;
   }
@@ -48,7 +56,7 @@ function doBuild(k, t, n) {
   n = +n;
   if (!T) return "Pick what to build.";
   if (!cells[n]) return "Pick a space.";
-  var cost = bldCost(k);
+  var cost = bldCost(k, t);
   if (G.gold[k] < cost) return "You need " + cost + "g.";
   if (
     !bldOpts(k, t).some(function (x) {
@@ -66,6 +74,9 @@ function doBuild(k, t, n) {
       addUnit("fort", k, n);
       log(F[k].name + " raises Fortifications at " + cells[n].name + ".");
     }
+  } else if (t === "road") {
+    er = stLayRoad(k, n);
+    if (er) return er;
   } else {
     var p = {};
     p[T.kind] = n;
@@ -90,7 +101,7 @@ function doBuild(k, t, n) {
     sac: [],
     q: q,
     grp: null,
-    x: null,
+    x: t === "road" ? { paths: [G.cfxRoad] } : null,
   };
   return "";
 }
@@ -242,6 +253,8 @@ function bldTipDef(t, cost) {
   } else if (t === "dome") {
     d.hp = 15;
     d.kw.push({ n: "Shield", d: BLDHELP.dome + " It absorbs all non-combat hits from enemies, such as Storm surge and card effects, and does not block movement." });
+  } else if (t === "road") {
+    d.kw.push({ n: "Stone Road", d: BLDHELP.road });
   } else {
     d.kw.push({ n: "Pontoon", d: BLDHELP.cause + " It lasts 5 turns. Land units still on it when it ends drown." });
   }
@@ -329,6 +342,7 @@ SEALIDS.lasting.push("stone-master-builder");
       BLDKEYS.forEach(function (t) {
         if (!bldStone(k)) return;
         var T = BLDT[t],
+          cost = bldCost(k, t),
           b = mk("button", T.i + " " + T.n + " · " + (cost ? cost + "g" : "free")),
           why = !has ? "Play Master Builder to build." : !rec ? "You can build only in the Recruit phase." : G.gold[k] < cost ? F[k].name + " can’t afford a " + T.n + "." : "";
         b.type = "button";
@@ -370,7 +384,117 @@ SEALIDS.lasting.push("stone-master-builder");
     return r1.apply(this, arguments);
   };
 })();
+/* ---------- Stonemasons: move one of your Walls, Shields or Pontoons and restore it ---------- */
+var SMT = {
+  w: { n: "Wall", i: "🧱", kind: "sl_wt", fx: "sleet-ice-wall" },
+  d: { n: "Shield", i: "🛡️", kind: "sl_dom", fx: "sleet-snowglobe" },
+  p: { n: "Pontoon", i: "🌉", kind: "sl_sea", fx: "sleet-rime-of-r-lyeh" },
+};
+function smList(k) {
+  var o = [];
+  function add(t, at) {
+    o.push([t + at, SMT[t].i + " " + SMT[t].n + " at " + cells[at].name, "Move this " + SMT[t].n + " and restore it."]);
+  }
+  slWalls().forEach(function (w) {
+    if (w.o === k && !w.bw && !w.cit) add("w", w.a);
+  });
+  slDomes().forEach(function (d) {
+    if (d.o === k && !d.cit) add("d", d.c);
+  });
+  wsEntries().forEach(function (e) {
+    if (e.o === k && e.kind === "ice" && G.turn <= e.u) add("p", e.a);
+  });
+  return o;
+}
+/* the construction itself, and a way to take it off the map and put it back */
+function smTake(k, v) {
+  var t = String(v).charAt(0),
+    at = +String(v).slice(1),
+    f = ensureFx(),
+    key = t === "w" ? "iwall" : t === "d" ? "dome" : "wsea",
+    item = (f[key] || []).filter(function (x) {
+      return x.o === k && (t === "d" ? x.c : x.a) === at && (t !== "p" || (x.kind === "ice" && G.turn <= x.u));
+    })[0];
+  if (!item) return null;
+  var all = f[key];
+  f[key] = all.filter(function (x) {
+    return x !== item;
+  });
+  return {
+    t: t,
+    at: at,
+    back: function () {
+      f[key] = all;
+    },
+  };
+}
+/* the spaces it can go to */
+function smTargets(k, v) {
+  var m = smTake(k, v);
+  if (!m) return [];
+  var T = SMT[m.t],
+    o = fxOptsBase(k, T.kind, T.fx, {}).filter(function (x) {
+      var n = +x[0];
+      if (n === m.at) return false;
+      if (m.t === "p") return !pontoonAt(n);
+      if (m.t === "w")
+        return !slWalls().some(function (w) {
+          return w.o === k && w.a === n;
+        });
+      return !slDomes().some(function (d) {
+        return d.o === k && d.c === n;
+      });
+    });
+  m.back();
+  return o;
+}
+(function () {
+  var o2 = fxOpts2;
+  fxOpts2 = function (k, kind, id, P, o) {
+    if (kind === "st_mv") {
+      smList(k).forEach(function (x) {
+        if (smTargets(k, x[0]).length) o.push(x);
+      });
+      return true;
+    }
+    if (kind === "st_to") {
+      if (P && P.st_mv)
+        smTargets(k, P.st_mv).forEach(function (x) {
+          o.push(x);
+        });
+      return true;
+    }
+    return o2(k, kind, id, P, o);
+  };
+})();
+SPACEK.push("st_to");
+FX["stone-stonemasons"] = function (k, p) {
+  var v = p.st_mv,
+    n = +p.st_to;
+  if (
+    !smTargets(k, v).some(function (x) {
+      return +x[0] === n;
+    })
+  )
+    return "Pick a Wall, Shield or Pontoon of yours and a space it can go to.";
+  var m = smTake(k, v),
+    T = SMT[m.t],
+    q = {};
+  q[T.kind] = n;
+  log(F[k].name + "\u2019s Stonemasons move the " + T.n + " at " + cells[m.at].name + " to " + cells[n].name + ".");
+  var er = FX[T.fx](k, q);
+  if (er) {
+    m.back();
+    return er;
+  }
+  sX("stone-stonemasons", { from: m.at, to: n });
+  if (G.cfxNext) G.cfxNext.at = [n];
+  return "";
+};
+FXSPEC["stone-stonemasons"] = ["st_mv", "st_to"];
+
 window.RealmBuild = {
+  masons: { list: smList, targets: smTargets },
   caspk: function () {
     return CASPK;
   },

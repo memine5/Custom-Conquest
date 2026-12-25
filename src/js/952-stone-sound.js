@@ -55,13 +55,21 @@
     clank(B, 900, 0.1);
     if (t >= 2) chips(B, 600, 6, 0.08);
   });
-  def("stone-stone-roads", function (t, n, B) {
+  def("stone-build-road", function (t, n, B) {
     horn(B, 0, sndSz(t, 1200, 1600, 2200), 0.12);
     for (var i = 0; i < 4; i++) clank(B, 150 + i * 230, 0.08, 900 + i * 90);
     grind(B, 300, sndSz(t, 900, 1300, 1900), 0.12);
     thud(B, 1100, sndSz(t, 260, 380, 520), 0.26);
     if (t >= 2) rumble(B, 0, 1500, 0.2);
     dust(B, 600, 900, 0.07);
+  });
+  def("stone-stonemasons", function (t, n, B) {
+    dust(B, 0, 500, 0.07);
+    grind(B, 80, 420, 0.11);
+    for (var i = 0; i < 5; i++) thud(B, 1250 + i * 120, 120, 0.13, 110 + i * 8);
+    clank(B, 1800, 0.1, 950);
+    clank(B, 2150, 0.09, 1050);
+    dust(B, 1600, 500, 0.05);
   });
   def("stone-trench-line", function (t, n, B) {
     thud(B, 0, 220, 0.2, 80);

@@ -13,10 +13,10 @@ const mk=(o,at,def='foot')=>{const u={id:G().nid++,def,owner:o,at,hp:1,left:0};G
 const land=C.findIndex(c=>!c.sea&&!c.dungeon&&c.owner===1);
 const give=(k,key)=>{const d=R.TDEF.find(x=>x.k===key);G().tr.hand[k]=[{row:d.row,k:key}];R.tSync()};
 const none=k=>{G().tr.hand[k]=[]};
-// deck: 13 cards each, one of each row; options 26
+// deck: 14 or 15 cards each, one of each row
 G().tr=null;const tr=(()=>{R.tGain(1);return G().tr})();
-ok(R.TROWS.length===13&&R.TDEF.length===39,"13 rows, 39 options");
-ok([1,2,3,4].every(q=>tr.pile[q].length===(q===1?12:13)&&new Set(tr.pile[q].map(c=>c.row)).size===tr.pile[q].length),'every player has their own deck, one of each row');
+ok(R.TROWS.length===15&&R.TDEF.length===45,"15 rows, 45 options");
+ok([1,2,3,4].every(q=>tr.pile[q].length===(q===1?14:15)&&new Set(tr.pile[q].map(c=>c.row)).size===tr.pile[q].length),'every player has their own deck, one of each row');
 // pick flow
 none(1);const e=R.tGain(1,'foot');ok(e&&!e.k&&R.tGain(2,'foot'),'two players can hold the same row');
 G().cards.chc=null;D().perform({a:'next',as:1});
@@ -30,7 +30,7 @@ const before=G().tr.pile[1].length;const sr=R.sell(1,0);ok(G().tr.pile[1].length
 const f=mk(1,land,'foot');
 give(1,'footT');ok(R.kw(f,'tough')&&!R.kw(f,'strength in numbers'),'Foot B: Tough, no Strength in numbers');none(1);ok(!R.kw(f,'tough')&&R.kw(f,'strength in numbers'),'no card: normal');
 const fi=mk(1,land,'fighter');give(1,'fcrit');ok(!R.kw(fi,'alert'),'Fighters A: lose Alert');
-give(1,'fhide');ok(!R.kw(fi,'training'),'Fighters B: lose Training');
+give(1,'fguard');ok(!R.kw(fi,'training')&&R.kw(fi,'tough'),'Fighters B: Tough, no Training');
 const wz=mk(1,land,'wizard');give(1,'wizadj');ok(!R.kw(wz,'first strike'),'Wizards A: lose First strike');
 give(1,'wizpw');ok(!R.kw(wz,'arcane sight')&&R.kw(wz,'powerful attack'),'Wizards B: Powerful attack, no Arcane sight');
 const sh=mk(1,land,'warship');const mv0=(none(1),R.mvOf(sh));give(1,'shipmv');ok(R.mvOf(sh)===mv0+1&&!R.kw(sh,'manned guns'),'Warships B: +1 move, no Manned guns');

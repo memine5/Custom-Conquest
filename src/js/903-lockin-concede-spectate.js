@@ -188,12 +188,16 @@ function doEndVote(k, on) {
   };
 })();
 /* ---- spectators ---- */
-var SPECSEAT = 5;
+/* not a kingdom number (1 to 8, and 9 for the neutral side) */
+var SPECSEAT = 12;
 function hostSpec(c, name) {
   NET.specs = NET.specs || [];
   c.__spec = true;
   c.__sname = name || "Guest";
   if (NET.specs.indexOf(c) < 0) NET.specs.push(c);
+  c.__z = null;
+  c.__seat = 0;
+  c.__free = null;
   var msg = { t: "spec" };
   if (G && !NET.lobby) {
     msg.map = exportMap();
@@ -203,6 +207,8 @@ function hostSpec(c, name) {
   try {
     c.send(msg);
   } catch (e) {}
+  if (c.__spcl) return;
+  c.__spcl = true;
   c.on &&
     c.on("close", function () {
       NET.specs = (NET.specs || []).filter(function (x) {
@@ -247,7 +253,7 @@ function hostSpec(c, name) {
     (NET.specs || []).forEach(function (c) {
       if (c && c.open && G && !NET.lobby)
         try {
-          c.send({ t: "state", st: snapshot(SPECSEAT) });
+          c.send(zPack(c, snapshot(SPECSEAT)));
         } catch (e) {}
     });
   };
@@ -259,6 +265,7 @@ function hostSpec(c, name) {
     (NET.specs || []).forEach(function (c) {
       if (c && c.open && G && !NET.lobby)
         try {
+          c.__z = null;
           c.send({ t: "map", map: m, st: snapshot(SPECSEAT) });
         } catch (e) {}
     });
@@ -270,7 +277,18 @@ function hostSpec(c, name) {
   };
   var g0 = guestMsg;
   guestMsg = function (m) {
+    if (m && m.t === "free") {
+      /* kingdoms without a player, for someone who is watching */
+      NET.free = m.seats || [];
+      if (document.getElementById("seatpick")) {
+        if (NET.free.length) seatPickOpen(NET.free);
+        else seatPickClose();
+      }
+      lockUI();
+      return;
+    }
     if (m && m.t === "spec") {
+      NET.free = [];
       NET.role = "guest";
       NET.spec = true;
       NET.seat = 0;
@@ -282,6 +300,7 @@ function hostSpec(c, name) {
       if (m.lib) {
         LIB = m.lib;
         renderCards();
+        rebuildPal();
       }
       if (m.map) {
         G = null;
@@ -307,6 +326,18 @@ function lockUI() {
     sb.id = "specbadge";
     document.body.appendChild(sb);
   } else if (!NET.spec && sb) sb.remove();
+  var tb = document.getElementById("takekd"),
+    can = !!(NET.spec && NET.role === "guest" && NET.free && NET.free.length && !(G && G.win && G.win.over));
+  if (can && !tb) {
+    tb = document.createElement("button");
+    tb.id = "takekd";
+    tb.type = "button";
+    tb.textContent = "👑 Take a kingdom";
+    tb.addEventListener("click", function () {
+      seatPickOpen(NET.free || []);
+    });
+    document.body.appendChild(tb);
+  } else if (!can && tb) tb.remove();
   var b = document.getElementById("autolockbtn");
   if (!b && nx && nx.parentNode) {
     b = document.createElement("button");

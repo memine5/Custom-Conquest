@@ -25,7 +25,7 @@ none(1);const p0=X.sellPay(1,{row:'income'});give(1,'sell25');ok(X.sellPay(1,G()
 none(1);const i0=X.income(1);const own=C.filter(c=>c.owner===1).length;give(1,'regsp');const i1=X.income(1);
 ok(i1>0&&X.income(1)===i1,'Regions C: income still works ('+i0+' -> '+i1+')');
 // Hoard keeper
-none(1);const dr=mk(1,land,'dragon');dr.moved=false;const d0=X.income(1);give(1,'dgold');ok(X.income(1)===d0+5,'Dragons C: +5g for a Dragon that did not move');
+none(1);const dr=mk(1,land,'dragon');dr.moved=false;G().units=G().units.filter(u=>!(u.at===land&&u.def==='castle'));mk(1,land,'castle');const d0=X.income(1);give(1,'dgold');ok(X.income(1)===d0+5,'Dragons C: +5g for a Dragon that did not move');
 dr.moved=true;ok(X.income(1)===d0,'a Dragon that moved gives nothing');
 // Garrison
 none(1);const castles=G().units.filter(u=>u.owner===1&&!u.dead&&X.isCastle(u)).length;const n0=G().units.length;

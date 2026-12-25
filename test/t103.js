@@ -11,7 +11,7 @@ const mk=(def,at,o,ex)=>{const u=Object.assign({id:G().nid++,def,owner:o,at,hp:3
 const X=cells.findIndex(c=>!c.sea&&!c.dungeon&&!c.cap);
 // roster
 const ro=w.RealmRoster?w.RealmRoster():null;
-ok(!/The Lich/.test(h)&&/The Archmage/.test(h),'Lich is gone, the Archmage is in');
+ok(/The Archmage/.test(h),'the Archmage is in');
 ok(/Choose a school at the start of each Draw phase/.test(h),'Attune text');
 G().units=G().units.filter(u=>u.at!==X);
 const ar=mk('archmage',X,1,{hp:5,mhp:5,left:1});

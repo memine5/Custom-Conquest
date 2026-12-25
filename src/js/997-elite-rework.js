@@ -1,6 +1,6 @@
 /* ===== Elite rework, stage 1 (Request DA): elites are bought for 50g + 1 artifact (one on the board per player).
-   General, Raider, Archmage, Airship, Maelstrom and Hydra are available; all nine elites are available. ===== */
-var ELBUY = { general: 1, raider: 1, archmage: 1, airship: 1, maelstrom: 1, hydra: 1, chimera: 1, juggernaut: 1, citadel: 1 };
+   General, Raider, Archmage, Airship, Maelstrom and Hydra are available; all ten elites are available. ===== */
+var ELBUY = { general: 1, raider: 1, archmage: 1, airship: 1, maelstrom: 1, hydra: 1, infiltrator: 1, lich: 1, chimera: 1, juggernaut: 1, citadel: 1 };
 var MAELON = false;
 function eliteBuyErr(d, k) {
   var ph = PH[G.ph];
@@ -233,7 +233,7 @@ window.RealmElite = {
         ttl = mk("div", "★ Elites", "buildhd");
       row.id = "eliterow";
       ttl.id = "eliterow-t";
-      var ELORD = ["general", "raider", "chimera", "juggernaut", "archmage", "airship", "maelstrom", "hydra", "citadel"];
+      var ELORD = ["general", "raider", "infiltrator", "lich", "chimera", "juggernaut", "archmage", "airship", "maelstrom", "hydra", "citadel"];
       roster()
         .filter(function (d) {
           return d.elite && ELBUY[d.id];

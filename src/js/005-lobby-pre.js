@@ -4,6 +4,8 @@
       foot: "🗡️",
       fighter: "🐴",
       wizard: "🧙",
+      rogue: "🥷",
+      priest: "📿",
       warship: "⛵",
       monster: "👹",
       siege: "💣",
@@ -25,6 +27,7 @@
       abvessel: "🦑",
       abmanif: "🦠",
       faceless: "👁",
+      lich: "💀",
     },
     PICKS = [
       "🗡️",
@@ -55,6 +58,8 @@
   var BASE = {
     general: "foot",
     raider: "fighter",
+    infiltrator: "rogue",
+    lich: "priest",
     archmage: "wizard",
     airship: "warship",
     maelstrom: "storm",
@@ -109,6 +114,38 @@
         "Sure footed",
         ["First strike", "Rolls damage in the first strike phase."],
         ["Arcane sight", "Can hit 1 level higher in the target priority."],
+      ],
+    ],
+    [
+      "rogue",
+      "Rogue",
+      "Hidden Blade",
+      2,
+      5,
+      "1d10",
+      2,
+      0,
+      [
+        "Hero",
+        "Sure footed",
+        ["Stealth", "The Rogue is hidden while no enemy unit is in or next to its space."],
+        ["Cutthroat", "In the first combat round, the Rogue’s hits go to the highest level enemy units first, skipping castles."],
+      ],
+    ],
+    [
+      "priest",
+      "Priest",
+      "Healing Hand",
+      3,
+      5,
+      "1d6",
+      2,
+      0,
+      [
+        "Hero",
+        "Sure footed",
+        ["Mend", "Once each combat round, when another allied unit in the battle would die, roll a d6. On a 6+ it survives with 1 HP. Each extra allied Priest adds +1 to the roll, up to +5."],
+        ["Cleanse", "Allied units in the Priest’s space can’t have their move or attack rolls lowered."],
       ],
     ],
     [
@@ -236,6 +273,46 @@
         "Sure footed",
         ["Training", "+1 to attack roll."],
         ["The Raider", "Reveals all hidden units and traps within 2 spaces and gets +5 to its retreat rolls."],
+      ],
+    ],
+    [
+      "infiltrator",
+      "The Infiltrator",
+      "Elite rogue",
+      2,
+      50,
+      "2d20",
+      3,
+      1,
+      [
+        "D5",
+        "Hero",
+        "Sure footed",
+        ["Stealth", "The Infiltrator is hidden while no enemy unit is in its space."],
+        ["Cutthroat", "The Infiltrator’s hits go to the highest level enemy units first in every combat round, skipping castles."],
+        [
+          "The Infiltrator",
+          "The spaces it walks, slips or retreats through become a hidden trail until your next Move phase ends. Other allied units get +1 move along it. It can slip out of a battle without a roll, after the first combat round or once allied units reinforce. It moves to an adjacent space with no enemy units.",
+        ],
+      ],
+    ],
+    [
+      "lich",
+      "The Lich",
+      "Elite priest",
+      3,
+      50,
+      "1d20",
+      2,
+      1,
+      [
+        "D5",
+        "Hero",
+        "Sure footed",
+        ["Mend", "Can try to save 5 allied units in each combat round. Roll a d10: on a 6+ the unit survives with 1 HP. Each extra allied Priest adds +1 to the roll, up to +5."],
+        ["Cleanse", "Allied units in the Lich’s space ignore negative statuses and can’t have their move or attack rolls lowered."],
+        ["Horrifying", "Enemy units in its battles get -1 to attack rolls (d6 rolls excepted) and cannot be reinforced."],
+        ["The Lich", "Whenever one of your units dies, a Foot Soldier appears in the Lich’s space. A Foot Soldier that dies does not bring one back."],
       ],
     ],
     [
@@ -478,6 +555,8 @@
     ["Strength in numbers", "Add 1d6 to your combat roll for every 5 allied Foot Soldier in a battle (max 10 dice)"],
     ["Training", "Increase this unit’s attack roll by 1."],
     ["Alert", "Can reinforce declared battles immediately and from outside adjacent spaces."],
+    ["Stealth", "This unit is hidden while no enemy unit is in or next to its space."],
+    ["Cutthroat", "In the first combat round, this unit’s hits go to the highest level enemy units first, skipping castles."],
     ["First strike", "Rolls damage in the first strike phase, resolving damage before other units."],
     ["Arcane sight", "Can hit 1 level higher in the target priority."],
     ["Blink", "Effect: This unit teleports to its move destination."],
@@ -581,7 +660,7 @@
     try {
       var d = JSON.parse(localStorage.getItem(KEY));
       if (Array.isArray(d) && d.length)
-        return d.map(clean).concat(seed().filter(function (n) { return /^(abherald|abvessel|abmanif|faceless|abomination)$/.test(n.id) && !d.some(function (x) { return x.id === n.id; }); })).map(function (u) {
+        return d.map(clean).concat(seed().filter(function (n) { return /^(rogue|priest|lich|infiltrator|abherald|abvessel|abmanif|faceless|abomination)$/.test(n.id) && !d.some(function (x) { return x.id === n.id; }); })).map(function (u) {
           if (!u.icon && IC[u.id]) u.icon = IC[u.id];
           if (!u.base && BASE[u.id]) u.base = BASE[u.id];
           u.kw.forEach(function (k) {

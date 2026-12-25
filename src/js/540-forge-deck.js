@@ -420,7 +420,7 @@ function foTrUnits(k, n, c) {
   return G.units.filter(function (u) {
     if (u.at !== n || u.owner !== k || u.dead || u.cd || u.dice) return false;
     var d = def(u.def);
-    if (!d || u.def !== c.un) return false;
+    if (!d || tType(u) !== c.un) return false;
     return !(u.tmp && u.tmp.indexOf(c.k) >= 0);
   });
 }

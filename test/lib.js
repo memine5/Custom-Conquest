@@ -1,12 +1,12 @@
 // Shared helper for the jsdom logic tests: reads the assembled game (build/realm-map.html, or a path given
-// as argv[2], e.g. dist/index.html) and swaps the d3 CDN script tag for the local copy from node_modules.
+// as argv[2], e.g. dist/index.html) switches off the lobby countdown and draws the
+// map even while the menu is open (pass {lazy:true} to keep the game's own late drawing).
 const fs = require('fs'), path = require('path');
 const root = path.resolve(__dirname, '..');
 exports.root = root;
-exports.html = function (file) {
+exports.html = function (file, opt) {
   let h = fs.readFileSync(file || path.join(root, 'build/realm-map.html'), 'utf8');
-  const d3 = fs.readFileSync(path.join(root, 'node_modules/d3/dist/d3.min.js'), 'utf8');
-  return h.replace(/<script src="https:\/\/cdnjs[^>]*><\/script>/, () => '<script>window.__LOBFAST=true;' + d3 + '</script>');
+  return h.replace(/<head>/i, () => '<head><script>window.__LOBFAST=true;' + (opt && opt.lazy ? '' : 'window.__DRAWNOW=true;') + '</script>');
 };
 // Output dir for files tests write (screenshots/svg dumps); gitignored.
 exports.out = function (name) {

@@ -6,6 +6,8 @@ var KWICON = {
   "sure footed": "🥾",
   "strength in numbers": "👥",
   hero: "🦸",
+  stealth: "🌫️",
+  cutthroat: "🔪",
   training: "🎯",
   alert: "🚨",
   "first strike": "⚡",
@@ -77,17 +79,18 @@ function tokenKwIcons(us) {
 }
 function drawTokenKw() {
   if (!tokG || !G) return;
-  var gs = tokG.querySelectorAll("g[data-tok]");
+  var gs = tokG.querySelectorAll("g[data-tok]"),
+    by = {};
+  G.units.forEach(function (u) {
+    if (u.dead || u.cd || hidU(u)) return;
+    var k = u.at + "|" + u.owner + "|" + u.def;
+    (by[k] = by[k] || []).push(u);
+  });
   for (var i = 0; i < gs.length; i++) {
     var g = gs[i],
       p = g.getAttribute("data-tok").split("|"),
-      at = +p[0],
-      o = +p[1],
-      d = p[2];
-    var us = G.units.filter(function (u) {
-      return u.at === at && u.owner === o && u.def === d && !u.dead && !u.cd && !hidU(u);
-    });
-    if (!us.length) continue;
+      us = by[p[0] + "|" + p[1] + "|" + p[2]];
+    if (!us) continue;
     var ic = tokenKwIcons(us);
     if (!ic.length) continue;
     var ci = g.querySelector("circle"),

@@ -13,9 +13,10 @@ try {
 } catch (e) {}
 var restored = false;
 try {
-  if (d && d.f) applyFac(d.f);
   if (d && d.s) {
-    build(d.s, d.o, d.mt, d.ms);
+    /* the map itself is saved: making it again from its number would lose everything that changed since the start */
+    if (d.map && d.map.cells) importMap(d.map);
+    else build(d.s, d.o, d.mt, d.ms);
     if (d.g && d.g.units) G = d.g;
     else newGame();
     render();
@@ -56,6 +57,10 @@ function bootCards() {
     } catch (x) {}
   }
 });
+/* kingdom names and colours need the deck colours, which come with the card library */
+try {
+  if (restored && d && d.f) applyFac(d.f);
+} catch (e) {}
 showScreen("menu");
 if (d && d.g && d.g.units) {
   var mc2 = $g("m-cont");

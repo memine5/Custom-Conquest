@@ -5,7 +5,7 @@
 var BOSSPOOL = [
   { dk: "stone", id: "boss-stone", name: "Mountain Warden", hp: 30, n: 3, d: 12, mv: 1, icon: "🗿" },
   { dk: "sleet", id: "boss-sleet", name: "The Drowned Choir", hp: 22, n: 4, d: 10, mv: 2, icon: "🧜" },
-  { dk: "smoke", id: "boss-smoke", name: "Veiled Stalker", hp: 18, n: 4, d: 8, mv: 3, icon: "🥷" },
+  { dk: "smoke", id: "boss-smoke", name: "Veiled Stalker", hp: 18, n: 4, d: 8, mv: 3, icon: "👤" },
   { dk: "spark", id: "boss-spark", name: "Cinder Tyrant", hp: 24, n: 4, d: 10, mv: 3, icon: "🔥" },
   { dk: "nature", id: "boss-nature", name: "Briar Mother", hp: 26, n: 3, d: 10, mv: 1, icon: "🌿" },
   { dk: "arcana", id: "boss-arcana", name: "The Astral Magus", hp: 20, n: 3, d: 12, mv: 2, icon: "🔮" },
@@ -29,7 +29,7 @@ BOSSPOOL.forEach(function (b, i) {
     id: b.id,
     name: b.name,
     role: "World boss",
-    lvl: 3,
+    lvl: 2,
     hp: b.hp,
     cost: 0,
     move: b.mv,
@@ -312,11 +312,9 @@ function bossSetup() {
 }
 /* ---- turn flow ---- */
 function bossUnit(L) {
-  return L.boss
-    ? G.units.filter(function (u) {
-        return u.id === L.boss && !u.dead;
-      })[0] || null
-    : null;
+  if (!L.boss) return null;
+  for (var i = 0, U = G.units; i < U.length; i++) if (U[i].id === L.boss && !U[i].dead) return U[i];
+  return null;
 }
 function bossNewTurn() {
   var T = G.turn;
@@ -564,6 +562,7 @@ var BSSIG = "";
       var g = el("g", { id: "lairlayer", "pointer-events": "none" });
       ref.parentNode.insertBefore(g, ref);
       G.bs.lairs.forEach(function (L) {
+        if (!L.cells.length) return;
         var b = BOSSPOOL[L.bi],
           dk = typeof deckById === "function" ? deckById(b.dk) : null,
           col = (dk && dk.color) || "#a63fd0";

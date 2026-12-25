@@ -8,12 +8,20 @@ var TROWS = [
     c: { k: "footmv", n: "Quick march", t: "Foot Soldiers get +1 move." } },
   { id: "fighter", n: "Fighters",
     a: { k: "fcrit", n: "Duelling", t: "Fighters lose Alert. They deal 2 hits on a roll of 10+." },
-    b: { k: "fhide", n: "Shadows", t: "Fighters lose Training. They are hidden while not next to enemy units." },
+    b: { k: "fguard", n: "Bodyguards", t: "Fighters lose Training. They gain Tough and are hit before your other level 2 units." },
     c: { k: "fswap", n: "Shield wall", t: "When Fighters reinforce a battle, they swap places with a unit in it. That unit retreats to an adjacent space." } },
   { id: "wizard", n: "Wizards",
     a: { k: "wizadj", n: "Last spell", t: "Wizards lose First strike. When a Wizard dies in battle, it rolls one last attack." },
     b: { k: "wizpw", n: "Raw power", t: "Wizards lose Arcane sight and gain Powerful attack." },
     c: { k: "wizre", n: "Lucky charm", t: "Once per battle, a Wizard rerolls one missed die." } },
+  { id: "rogue", n: "Rogues",
+    a: { k: "rpois", n: "Poisoners’ guild", t: "Rogues lose Stealth. Non-elite units other than Castles that they hit in the first combat round are destroyed." },
+    b: { k: "rthief", n: "Thieves’ guild", t: "Each time a Rogue destroys an enemy unit, gain 1g, taken from its owner." },
+    c: { k: "rexp", n: "Explorers’ guild", t: "Rogues lose Cutthroat and get +1 move. Each Rogue disables the first Trap card it triggers." } },
+  { id: "priest", n: "Priests",
+    a: { k: "pscary", n: "War hymns", t: "Priests lose Cleanse and gain Scary." },
+    b: { k: "pmed", n: "Field medics", t: "A Priest’s Mend can try to save 1 more unit in each combat round." },
+    c: { k: "pward", n: "Warding prayer", t: "Priests lose Mend. Once per turn, the next damage from outside a battle on a Priest’s group is stopped." } },
   { id: "warship", n: "Warships",
     a: { k: "wcap", n: "Deep hold", t: "Warships can hold 10 units." },
     b: { k: "shipmv", n: "Swift sails", t: "Warships lose Manned guns and get +1 move." },
@@ -33,7 +41,7 @@ var TROWS = [
   { id: "dragon", n: "Dragons",
     a: { k: "noflyd", n: "Grounded wyrm", t: "Dragons lose Flying and get +2 HP." },
     b: { k: "dcrit", n: "Dragonfang", t: "Dragons deal 2 hits on a roll of 11+." },
-    c: { k: "dgold", n: "Hoard keeper", t: "Each Dragon that did not move this turn gives 5g of income, up to 20g in total." } },
+    c: { k: "dgold", n: "Hoard keeper", t: "Each Dragon that stayed this turn in a space with your Castle gives 5g of income, up to 20g in total." } },
   { id: "castle", n: "Castles",
     a: { k: "castle2", n: "Second keep", t: "You can buy 1 more castle." },
     b: { k: "unlim", n: "Open barracks", t: "Your castles can buy twice as many units each turn (10 instead of 5)." },
@@ -55,7 +63,7 @@ var TROWS = [
     b: { k: "dcap", n: "Dungeon Deed", t: "When you beat a dungeon, mark it. Gain 1g of income for each guardian inside marked dungeons. The mark is lost when another player beats the marked dungeon or you fail to beat it." },
     c: { k: "dramp", n: "Reckless raid", t: "Your heroes gain Rampage in the first combat round of attacking a dungeon." } },
 ];
-/* the 39 options as a flat list (old code reads TDEF by key) */
+/* the 42 options as a flat list (old code reads TDEF by key) */
 var TDEF = [];
 TROWS.forEach(function (r) {
   [r.a, r.b, r.c].forEach(function (o) {
@@ -66,9 +74,13 @@ TROWS.forEach(function (r) {
 var TMOD = [
   ["footT", "foot", ["strength in numbers"], ["tough"]],
   ["fcrit", "fighter", ["alert"], []],
-  ["fhide", "fighter", ["training"], []],
+  ["fguard", "fighter", ["training"], ["tough"]],
   ["wizadj", "wizard", ["first strike"], []],
   ["wizpw", "wizard", ["arcane sight"], ["powerful attack"]],
+  ["rpois", "rogue", ["stealth"], []],
+  ["rexp", "rogue", ["cutthroat"], []],
+  ["pscary", "priest", ["cleanse"], ["scary"]],
+  ["pward", "priest", ["mend"], []],
   ["shipmv", "warship", ["manned guns"], []],
   ["monhp", "monster", ["run amok"], []],
   ["monpw", "monster", ["rampage"], ["powerful attack"]],
@@ -78,8 +90,13 @@ var TMOD = [
   ["noflyd", "dragon", ["flying"], []],
 ];
 /* the unit each unit-based row belongs to: Forge Tempering can make that option permanent for units of that type */
-var TUNIT = { foot: "foot", fighter: "fighter", wizard: "wizard", warship: "warship", monster: "monster", siege: "siege", storm: "storm", dragon: "dragon" };
-var TKW = { tough: 1, "powerful attack": 1 };
+var TUNIT = { foot: "foot", fighter: "fighter", wizard: "wizard", rogue: "rogue", priest: "priest", warship: "warship", monster: "monster", siege: "siege", storm: "storm", dragon: "dragon" };
+/* a Treasure card that names a unit also reaches its elite (never the Chimera) */
+var TELITE = { general: "foot", raider: "fighter", archmage: "wizard", infiltrator: "rogue", lich: "priest", airship: "warship", juggernaut: "siege", maelstrom: "storm", hydra: "dragon" };
+function tType(u) {
+  return (u && TELITE[u.def]) || (u && u.def);
+}
+var TKW = { tough: 1, "powerful attack": 1, scary: 1 };
 function tdef(k) {
   return (
     TDEF.filter(function (c) {
@@ -143,13 +160,13 @@ function tU(u, key) {
 function tGrant(u, k) {
   if (!TKW[k] || !G) return false;
   return TMOD.some(function (m) {
-    return m[1] === u.def && m[3].indexOf(k) >= 0 && tU(u, m[0]);
+    return m[1] === tType(u) && m[3].indexOf(k) >= 0 && tU(u, m[0]);
   });
 }
 function tLose(u, k) {
   if (!G || u.owner === 9) return false;
   return TMOD.some(function (m) {
-    return m[1] === u.def && m[2].indexOf(k) >= 0 && tU(u, m[0]);
+    return m[1] === tType(u) && m[2].indexOf(k) >= 0 && tU(u, m[0]);
   });
 }
 function tmax(k) {
@@ -185,9 +202,9 @@ function holdsR(r, k) {
 function tbOf(u) {
   if (u.dice) return 0;
   var o = u.owner;
-  if (u.def === "monster" && tU(u, "monhp")) return 1;
-  if (u.def === "dragon" && tU(u, "noflyd")) return 2;
-  if (u.def === "siege" && tU(u, "sghp")) return 1;
+  if (tType(u) === "monster" && tU(u, "monhp")) return 1;
+  if (tType(u) === "dragon" && tU(u, "noflyd")) return 2;
+  if (tType(u) === "siege" && tU(u, "sghp")) return 1;
   return 0;
 }
 function tSync() {
@@ -205,8 +222,9 @@ function mvOf(u) {
   var d = def(u.def);
   if (!d) return 0;
   var m = d.move;
-  if (m > 0 && u.def === "warship" && tU(u, "shipmv")) m++;
-  if (m > 0 && u.def === "foot" && tU(u, "footmv")) m++;
+  if (m > 0 && tType(u) === "warship" && tU(u, "shipmv")) m++;
+  if (m > 0 && tType(u) === "foot" && tU(u, "footmv")) m++;
+  if (m > 0 && tType(u) === "rogue" && tU(u, "rexp")) m++;
   return m;
 }
 function stormPen(u) {
@@ -214,18 +232,12 @@ function stormPen(u) {
 }
 function autoHid(u) {
   if (u.hid) return true;
-  if (u.dead || u.def === "guardian" || !G.tr) return false;
-  var o = u.owner,
-    c = cells[u.at];
-  if (
-    u.def === "fighter" &&
-    tU(u, "fhide") &&
-    !G.units.some(function (x) {
-      return !x.dead && x.owner !== o && (x.at === u.at || c.nb.indexOf(x.at) >= 0);
-    })
-  )
-    return true;
-  return false;
+  if (u.dead || u.def === "guardian" || !kw(u, "stealth") || !cells[u.at]) return false;
+  var c = cells[u.at],
+    near = !kw(u, "the infiltrator");
+  return !G.units.some(function (x) {
+    return !x.dead && !x.cd && x.owner !== 9 && foe(x.owner, u.owner) && (x.at === u.at || (near && c.nb.indexOf(x.at) >= 0));
+  });
 }
 function footNeg() {
   return false;

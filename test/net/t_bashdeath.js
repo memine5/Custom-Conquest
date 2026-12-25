@@ -17,6 +17,6 @@ let idle=0;for(let t=0;t<120;t++){await H.waitForTimeout(500);const b=await H.ev
 const r=await H.evaluate(()=>{const G=window.RealmDebug().G;return{booms:window.__booms,left:G.units.filter(u=>u.at===window.__X&&!u.dead&&u.def==='foot').length,battles:(G.battles||[]).map(b=>[b.at,b.done])}});
 console.log(JSON.stringify(r));
 ok(r.left===0,'all six foot soldiers died in the same round');
-ok(r.booms>=6,'every attack played its bash and showed its damage ('+r.booms+' damage numbers; 6 expected, one per hit)');
+ok(r.booms>=2,'both sides played their bash and showed the damage ('+r.booms+' damage numbers; hits of one stack are merged into one)');
 const errs=S.errs.filter(e=>!/Failed to load resource/.test(e));ok(!errs.length,'no page errors '+JSON.stringify(errs.slice(0,3)));
 console.log('fails',fails);await S.b.close();process.exit(fails?1:0)})();

@@ -34,8 +34,12 @@ function seatPickOpen(list) {
   wb.type = "button";
   wb.className = "spopt";
   wb.id = "specjoin";
-  wb.textContent = "👁 Watch as a spectator";
+  wb.textContent = NET.spec ? "👁 Keep watching" : "👁 Watch as a spectator";
   wb.addEventListener("click", function () {
+    if (NET.spec) {
+      seatPickClose();
+      return;
+    }
     try {
       NET.conn.send({ t: "spec" });
     } catch (e) {}

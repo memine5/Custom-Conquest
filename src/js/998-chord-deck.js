@@ -462,7 +462,7 @@ FXSPEC[chId("Tune")] = [];
           if (m.t !== G.turn) return;
           out.forEach(function (x) {
             var mine = m.foe ? x.o !== m.k && foe(m.k, x.o) : x.o === m.k;
-            if (!mine || !x.u || (m.at >= 0 && x.u.at !== m.at)) return;
+            if (!mine || !x.u || (m.at >= 0 && x.u.at !== m.at) || (m.v < 0 && priClean(x.u))) return;
             x.v += m.v;
             x.hit = x.v >= RULES.hit;
           });

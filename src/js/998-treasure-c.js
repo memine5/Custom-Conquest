@@ -38,7 +38,7 @@ function tcSwapOut(b, o, u) {
     var r = jf0.apply(this, arguments);
     try {
       var n = list.filter(function (e) {
-        return !e.remote && !e.assist && e.u.at === b.at && e.u.def === "fighter" && tU(e.u, "fswap");
+        return !e.remote && !e.assist && e.u.at === b.at && tType(e.u) === "fighter" && tU(e.u, "fswap");
       }).length;
       if (n && before.length) {
         var ids = list.map(function (e) { return e.u.id; });
@@ -63,7 +63,7 @@ function tcSwapOut(b, o, u) {
     try {
       if (b && !b.ss && G.tr) {
         out.forEach(function (x) {
-          if (x.hit || !x.u || x.u.def !== "wizard" || !x.fc || !tU(x.u, "wizre")) return;
+          if (x.hit || !x.u || tType(x.u) !== "wizard" || !x.fc || !tU(x.u, "wizre")) return;
           b.wzr = b.wzr || {};
           if (b.wzr[x.o]) return;
           b.wzr[x.o] = 1;
@@ -88,7 +88,7 @@ function tcSwapOut(b, o, u) {
         G.units.forEach(function (u) {
           if (!u.on || u.dead || u.cd || u.at !== b.at || out.indexOf(u) >= 0 || hasSt(u, "Bribed")) return;
           var s = unitById(u.on);
-          if (s && !s.dead && s.owner === u.owner && s.def === "warship" && tU(s, "shipcg")) out.push(u);
+          if (s && !s.dead && s.owner === u.owner && tType(s) === "warship" && tU(s, "shipcg")) out.push(u);
         });
       }
     } catch (e) {}
@@ -143,7 +143,7 @@ function tcSwapOut(b, o, u) {
         if (ships.length)
           G.units.forEach(function (e) {
             if (
-              e.owner === mo || e.owner === 9 || allied(e.owner, mo) || e.dead || e.def !== "storm" ||
+              e.owner === mo || e.owner === 9 || allied(e.owner, mo) || e.dead || tType(e) !== "storm" ||
               !tU(e, "stship") || !kw(e, "storm surge") || cells[e.at].nb.indexOf(n) < 0 || cells[e.at].sea !== cells[n].sea
             )
               return;
@@ -180,7 +180,12 @@ function tcSwapOut(b, o, u) {
           20,
           5 *
             G.units.filter(function (u) {
-              return u.owner === k && u.def === "dragon" && !u.dead && !u.cd && !u.moved && tU(u, "dgold");
+              return (
+                u.owner === k && tType(u) === "dragon" && !u.dead && !u.cd && !u.moved && tU(u, "dgold") &&
+                G.units.some(function (c) {
+                  return c.at === u.at && c.owner === k && !c.dead && !c.cd && (c.def === "castle" || c.def === "citadel");
+                })
+              );
             }).length
         );
     } catch (e) {}

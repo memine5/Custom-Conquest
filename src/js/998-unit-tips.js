@@ -34,7 +34,7 @@ function uTipDef(u, d) {
     if (d.move > 0 && !(u.id >= 0 && u.def === "chimera")) o.move = d.move + (mvOf(u) - base.move);
     var inf = [];
     TDEF.forEach(function (c) {
-      if (c.un === u.def && !c.kw && tU(u, c.k)) inf.push({ ic: "\ud83d\udcb0", n: c.n, t: c.t });
+      if (c.un === tType(u) && !c.kw && tU(u, c.k)) inf.push({ ic: "\ud83d\udcb0", n: c.n, t: c.t });
     });
     if (typeof foOn === "function" && u.id >= 0)
       foOn(u).forEach(function (a) {

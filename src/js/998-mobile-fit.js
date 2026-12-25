@@ -5,7 +5,17 @@
    Upright, the map sits right under the header with the controls under it. A turn of the phone re-applies the layout when the
    new size is known (phones report it late, so it retries) and re-fits the map view (`mobRefit`). The phase and gold rows scroll
    sideways with a soft fade (`mobfade`) and keep the current phase in view. */
-var MOBFIT = { w: 0, h: 0, lan: null, t: [] };
+var MOBFIT = { w: 0, h: 0, lan: null, t: [], sig: null, at: 0 };
+function mobFitSig() {
+  var k = [VPS.w, VPS.h, document.body.className];
+  ["mobcards", "nextph", "mobundo", "mobinfo", "handbar", "fxbanner", "phases", "sidehud"].forEach(function (id) {
+    var e = document.getElementById(id);
+    k.push(!e || e.hidden ? "-" : id === "handbar" ? "+" : e.className + ":" + e.style.cssText + ":" + e.textContent);
+  });
+  var on = document.querySelector("#phases .ph.on");
+  k.push(on ? on.textContent : "");
+  return k.join("|");
+}
 function mobFit() {
   var b = document.body;
   if (!b.classList.contains("mob")) return;
@@ -165,7 +175,13 @@ function mobTurnSoon() {
     r0.apply(this, arguments);
     if (document.body.classList.contains("mob")) {
       try {
+        /* only when something the layout depends on changed (sizes of the header and map box have their own watcher) */
+        var s = mobFitSig(),
+          n = Date.now();
+        if (s === MOBFIT.sig && n - MOBFIT.at < 3000) return;
         mobFit();
+        MOBFIT.sig = mobFitSig();
+        MOBFIT.at = n;
       } catch (e) {}
     }
   };

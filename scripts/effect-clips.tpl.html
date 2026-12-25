@@ -54,7 +54,7 @@ var TN={1:"Small",2:"Medium",3:"Big"};
 function nbCells(t){return [[1],[1,2,3],[1,2,3,4]][t-1]}
 var FULL={
  "stone-master-builder":{dur:4200,note:"Lasting: you can build for 10g in the Recruit phase.",run:function(S){S.at(2000,function(){emo(S,[0],"🧱",16)})}},
- "stone-stone-roads":{dur:5200,note:"The road stays between the linked spaces.",run:function(S){}},
+ "stone-stonemasons":{dur:3600,note:"The construction stands on its new space.",run:function(S){}},
  "stone-trench-line":{dur:4200,note:"Then your castles stay ringed by a trench this turn.",run:function(S){S.at(1500,function(){[0,1,2].forEach(function(q){var g=el("g",{},S.m);el("ellipse",{cx:cells[q].p[0],cy:cells[q].p[1]+6,rx:20,ry:9,fill:"none",stroke:"#3a2a18","stroke-width":2.4,"stroke-dasharray":"5 2"},g)})})}},
  "stone-garrison":{dur:4000,note:"Then every fortification keeps its banner this turn.",run:function(S){}},
  "stone-annexation":{dur:4000,note:"Then the spaces are yours.",run:function(S){}},
@@ -72,7 +72,8 @@ var FULL={
  "stone-build-fort":{dur:4400,note:"The Fortification stands on the space.",run:function(S){S.at(2000,function(){emo(S,[0],"🏰",0,6)})}},
  "stone-build-wall":{dur:4400,note:"The Rampart stands along the border.",run:function(S){}},
  "stone-build-shield":{dur:4400,note:"The Bulwark Dome covers the space.",run:function(S){}},
- "stone-build-pontoon":{dur:4400,note:"The Causeway links the shores.",run:function(S){}},
+ "stone-build-road":{dur:5200,note:"The road stays between the linked spaces.",run:function(S){}},
+"stone-build-pontoon":{dur:4400,note:"The Causeway links the shores.",run:function(S){}},
  "stone-demolish":{dur:4200,note:"The construction is gone.",run:function(S){}},
  "nature-forage":{dur:3600,note:"You draw 1 Trap card and 1 random Event card (the cards flying to your hand come from the card flight in the game).",run:function(S){}},
  "nature-scavenge":{dur:3600,note:"You pick 1 of 3 Trap cards; the cards fly to your hand.",run:function(S){}},
@@ -234,7 +235,7 @@ function play(cell){
   var an=function(e,kf,o){o.fill="both";o.delay=(o.delay||0);if(e.animate)e.animate(kf,o)};
   var S={m:m,t:t,an:an,at:function(ms,fn){cell._tm.push(setTimeout(fn,ms))}};
   cellSilence(cell);
-  var fx={at:[0,1,2],cid:c.id,k:1,q:{nb_kind:"nebula"},x:{gd:[1,2,3],stars:[0,1,2],cover:[0,1,2],from:1,kind:"red",kinds:["red","white","hole"]}};
+  var fx={at:[0,1,2],cid:c.id,k:1,q:{nb_kind:"nebula"},x:{gd:[1,2,3],stars:[0,1,2],cover:[0,1,2],from:1,to:2,paths:[[0,1,2]],kind:"red",kinds:["red","white","hole"]}};
   if(cell._night)fx.x={n:1};
   if(cell._mode)fx.x={m:cell._mode};
   FXT={t:t};
@@ -378,8 +379,28 @@ function recruitTab(){
   RCTIMER=setInterval(function(){cells.forEach(function(c){c._run(false)})},3400);
   L.appendChild(d);
 }
+var MEVTIMER=0;
+function mapEventsTab(){
+  var L=document.getElementById("list");L.innerHTML="";clearInterval(MEVTIMER);
+  var NM=[["calm","The Calm Before"],["frost","The Long Frost"],["tide","The Drowning Tide"],["cinder","The Cinder Fields"],["growth","The Wildgrowth"],["vaults","The Open Vaults"],["sunder","The Sundering"],["storm","The Encroaching Storm"],["storm#s","The Encroaching Storm (each turn)"],["star","The Fallen Star"],["winds","The Great Winds"],["blood","The Blood Moon"],["fog","The Great Fog"],["gates","The Open Gates"],["goblin","The Treasure Goblin"],["goblin#s","The Treasure Goblin (caught)"],["boss","A Boss Awakens"],["sky","The Burning Sky"],["sky#s","The Burning Sky (each strike)"],["hoard","The Drowned Hoard"]];
+  var d=document.createElement("div");d.className="card";d.innerHTML="<h2>Map events</h2><div class='ph'>One Big animation and sound for each event</div><p>Each plays when its event starts. Press Listen to hear it with its picture.</p><div class='row'></div>";
+  var SP=[[52,48],[88,40],[124,52],[160,44],[66,82],[104,76],[142,86],[84,116],[122,112],[158,122]];
+  function hex(p){var s="M";for(var i=0;i<6;i++){var a=i*Math.PI/3;s+=(p[0]+19*Math.cos(a)).toFixed(1)+" "+(p[1]+19*Math.sin(a)).toFixed(1)+(i<5?"L":"Z")}return s}
+  var cellsX=[];
+  NM.forEach(function(e,i){var c=document.createElement("div");c.className="cell";c.innerHTML="<b></b><div class='stage'><svg viewBox='0 0 220 170' style='overflow:hidden'></svg><button>Replay</button><button class='lis'>Listen</button></div>";
+    c.querySelector("b").textContent=e[1];var st=c.querySelector("svg");
+    var run=function(snd){st.innerHTML="";el("rect",{x:0,y:0,width:220,height:170,fill:"#12384a"},st);var land=el("g",{},st);SP.forEach(function(p){el("path",{d:hex(p),fill:"#6d8a54",stroke:"#3e5230"},land)});CURL=el("g",{},st);
+      MEVFX[e[0]]({g:CURL,anim:function(x,kf,o){o.fill="both";if(x.animate)x.animate(kf,o)},P:SP,D:SP.map(hex),S:[[[70,30],[84,62]],[[84,62],[110,94]],[[110,94],[128,126]],[[128,126],[140,150]]],x:104,y:82,cx:110,cy:85,W:220,H:170,u:9});
+      if(snd&&SNDST.on)MEVSND[e[0]](0)};
+    c.querySelector("button").onclick=function(){run(false)};
+    c.querySelector(".lis").onclick=function(){setSound(true);SNDST.voice={};run(true)};
+    d.querySelector(".row").appendChild(c);cellsX.push(run);run(false)});
+  MEVTIMER=setInterval(function(){cellsX.forEach(function(r){r(false)})},5200);
+  L.appendChild(d);
+}
 var T=document.getElementById("tabs");
-DECKS.forEach(function(d,i){var b=document.createElement("button");b.textContent=d.name;b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";clearInterval(RCTIMER);build(d.id)};T.appendChild(b);if(!i)b.click()});
-(function(){var b=document.createElement("button");b.textContent="Game sounds";b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";clearInterval(RCTIMER);gameSounds()};T.appendChild(b)})();
-(function(){var b=document.createElement("button");b.textContent="Recruit";b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";recruitTab()};T.appendChild(b)})();
+DECKS.forEach(function(d,i){var b=document.createElement("button");b.textContent=d.name;b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";clearInterval(RCTIMER);clearInterval(MEVTIMER);build(d.id)};T.appendChild(b);if(!i)b.click()});
+(function(){var b=document.createElement("button");b.textContent="Game sounds";b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";clearInterval(RCTIMER);clearInterval(MEVTIMER);gameSounds()};T.appendChild(b)})();
+(function(){var b=document.createElement("button");b.textContent="Recruit";b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";clearInterval(MEVTIMER);recruitTab()};T.appendChild(b)})();
+(function(){var b=document.createElement("button");b.textContent="Map events";b.onclick=function(){[].forEach.call(T.children,function(x){x.className=""});b.className="on";clearInterval(RCTIMER);mapEventsTab()};T.appendChild(b)})();
 </script></body></html>

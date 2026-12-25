@@ -167,7 +167,7 @@ function gfGuardian(owner, at, extra) {
   madTier = function (b, u, f) {
     var r = mt.apply(this, arguments);
     try {
-      if (u && b && b.round > 0 && G.bs && wbUnit("resonance") && bossFoe(bossSide(wbUnit("resonance")), u.owner)) {
+      if (u && b && b.round > 0 && G.bs && !priClean(u) && wbUnit("resonance") && bossFoe(bossSide(wbUnit("resonance")), u.owner)) {
         var i = MADTIERS.indexOf(r);
         if (i >= 0) return MADTIERS[Math.min(MADTIERS.length - 1, i + b.round)];
       }

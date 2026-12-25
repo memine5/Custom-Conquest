@@ -1127,7 +1127,7 @@ DECKS.push({id:"deep",name:"The Deep (idea)",card:["R'lyeh Rises","Move phase ·
 ]});
 
 /* ===== Boss attack ideas (Request GH): three ideas per boss; the boss on the left, a target group on the right ===== */
-const BOSSEMO={stone:"🗿",sleet:"🧜",smoke:"🥷",spark:"🔥",nature:"🌿",stars:"🌌",forge:"⚙️",illusion:"🪞",fate:"📜",momentum:"🐎",blood:"🧛",greed:"💰",plague:"☠️",beast:"🐺",chord:"🎼",eclipse:"🌘",arcana:"🔮"};
+const BOSSEMO={stone:"🗿",sleet:"🧜",smoke:"👤",spark:"🔥",nature:"🌿",stars:"🌌",forge:"⚙️",illusion:"🪞",fate:"📜",momentum:"🐎",blood:"🧛",greed:"💰",plague:"☠️",beast:"🐺",chord:"🎼",eclipse:"🌘",arcana:"🔮"};
 const BOSSNAME={stone:"Mountain Warden",sleet:"The Drowned Choir",smoke:"Veiled Stalker",spark:"Cinder Tyrant",nature:"Briar Mother",stars:"The Void Weaver",forge:"Rust Colossus",illusion:"Mirror Wraith",fate:"The Unwritten",momentum:"Gale Charger",blood:"The Crimson Sovereign",greed:"Gilded Hoarder",plague:"Crypt Sovereign",beast:"Packlord Gnarl",chord:"The Dread Conductor",eclipse:"The Pale Eclipse",arcana:"The Astral Magus"};
 const BX=52,TXX=214,BY=168;
 function bStage(s,d){const b=em(s,BOSSEMO[d],BX,BY,64,7);const cu=add(s,"div","fx",`left:${BX-52}px;top:${BY-52}px;width:104px;height:104px;border-radius:50%;background:radial-gradient(${CURCOL},transparent 70%);z-index:6`);fly(cu,[{opacity:0,transform:"scale(.5)"},{opacity:.75,transform:"scale(1)",offset:.5},{opacity:0,transform:"scale(1.2)"}],1100,350);const t=[];for(let i=0;i<3;i++)t.push(em(s,"🛡️",TXX+(i%2)*12-6,BY-26+i*26,28,5));add(s,"div","fx",`left:0;right:0;top:${BY+44}px;height:2px;background:rgba(255,255,255,.12)`);return{b,t}}

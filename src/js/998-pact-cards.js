@@ -280,7 +280,7 @@ FXSPEC[paFxId("Whispering Glass")] = ["pa_pl"];
           if (!x.u || x.o === 9) return;
           var d = 0;
           es.forEach(function (e) {
-            if (e.e === "atkgrp" && e.t === G.turn && e.k === x.o && e.at === x.u.at) d += e.v;
+            if (e.e === "atkgrp" && e.t === G.turn && e.k === x.o && e.at === x.u.at && !(e.v < 0 && priClean(x.u))) d += e.v;
           });
           if (d) {
             x.v += d;

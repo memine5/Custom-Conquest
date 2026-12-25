@@ -7,7 +7,7 @@ ok((await pop(H))==='' && (await pop(Gp))==='','no popup while everyone is conne
 // 1. the guest's link drops
 await Gp.evaluate(()=>window.RealmDebug().NET.conn.close());await H.waitForTimeout(900);
 let t=await pop(H);ok(/lost connection\. Waiting for them… \d:\d\d/.test(t),'host sees the waiting popup with a countdown: "'+t+'"');
-ok(/Iron Legion/.test(t),'it names the kingdom');
+ok(t.includes(await H.evaluate(()=>window.RealmSim&&window.RealmDebug().F?window.RealmDebug().F[2].name:'Gilded League')),'it names the kingdom');
 t=await pop(Gp);ok(/Connection lost\. Reconnecting… \(attempt \d+\)/.test(t),'the dropped player sees their own reconnecting popup: "'+t+'"');
 const box=await H.evaluate(()=>{const b=document.getElementById('awaypop');const r=b.getBoundingClientRect();return{z:+getComputedStyle(b).zIndex,pe:getComputedStyle(b).pointerEvents,top:r.top,cx:r.left+r.width/2,vw:innerWidth}});
 ok(box.z>=98&&box.pe==='none'&&Math.abs(box.cx-box.vw/2)<5,'popup is above animations, click-through and top-middle ('+JSON.stringify(box)+')');

@@ -3,6 +3,11 @@
   "file": "head.html"
  },
  {
+  "wrap": "script",
+  "vendor": "d3-delaunay/dist/d3-delaunay.min.js",
+  "notice": "ISC License, Copyright 2018-2026 Observable, Inc., 2021 Mapbox"
+ },
+ {
   "wrap": "style",
   "file": "css/010-base.css"
  },
@@ -194,8 +199,13 @@
     "js/998-treasure-c.js",
     "js/998-lockin-step.js",
     "js/998-biome-effects.js",
-    "js/998-random-events.js",
-    "js/998-random-events-ui.js",
+    "js/998-map-events.js",
+    "js/998-map-events-fx.js",
+    "js/998-map-events-sound.js",
+    "js/998-map-events-ui.js",
+    "js/998-chronicle.js",
+    "js/998-chronicle-ui.js",
+    "js/998-reduce-motion.js",
     "js/998-boss-kingdoms.js",
     "js/998-more-settings.js",
     "js/998-mobile.js",
@@ -219,7 +229,21 @@
     "js/998-pact-fx.js",
     "js/998-pact-sound.js",
     "js/998-pick-queue.js",
-   "js/999-boot.js"
+    "js/998-greed-bets.js",
+    "js/998-depths.js",
+    "js/998-depths-fx.js",
+    "js/998-rogue-guilds.js",
+    "js/998-infiltrator.js",
+    "js/998-silence-immune.js",
+    "js/998-priest-scary.js",
+    "js/998-lich.js",
+    "js/998-fx-level.js",
+    "js/998-perf-start.js",
+    "js/998-perf-net.js",
+    "js/998-perf-cache.js",
+    "js/998-perf-tokens.js",
+    "js/998-depths-gate.js",
+    "js/999-boot.js"
   ]
  },
  {

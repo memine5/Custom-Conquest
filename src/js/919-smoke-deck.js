@@ -343,7 +343,7 @@ function smkTick() {
       var e = smkAll()[b.at];
       if (e && G.fx.chk && G.fx.chk[e.o])
         out.forEach(function (x) {
-          if (x.o !== e.o && !allied(e.o, x.o) && x.fc !== 6) {
+          if (x.o !== e.o && !allied(e.o, x.o) && x.fc !== 6 && !(x.u && priClean(x.u))) {
             x.v -= 1;
             x.hit = x.v >= RULES.hit;
           }
@@ -748,7 +748,7 @@ FX["smoke-shadow-leap"] = function (k, p) {
     u.at = to;
     u.on = 0;
     u.moved = true;
-    u.left = Math.max(0, u.left - 1);
+    if (!priClean(u)) u.left = Math.max(0, u.left - 1);
     carriedBy(u.id).forEach(function (c) {
       c.mv = mv;
       c.at = to;

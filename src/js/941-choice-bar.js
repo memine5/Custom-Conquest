@@ -154,12 +154,14 @@ CHCRUN.scavenge = function (k, o) {
 /* pick pop-ups rise from the bottom of the screen over the hand; a scroll bar only appears when the tiles do not fit */
 /* with the collapsing hand (request FN) pop-ups sit above the collapsed strip, whatever size the hand has right now */
 /* true where the hand collapses to a strip (mouse devices, wide windows, not in the arena) */
+var HCM = { k: "", v: false };
 function hcOn() {
   try {
-    return (
-      matchMedia("(hover: hover) and (min-width: 821px)").matches &&
-      !!parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hbc"))
-    );
+    if (!matchMedia("(hover: hover) and (min-width: 821px)").matches) return false;
+    /* the stylesheet only changes this with the window, the media or the page's classes */
+    var k = innerWidth + "|" + innerHeight + "|" + document.documentElement.className + "|" + document.body.className;
+    if (k !== HCM.k || !HCM.v) HCM = { k: k, v: !!parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hbc")) };
+    return HCM.v;
   } catch (e) {
     return false;
   }

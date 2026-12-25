@@ -290,71 +290,49 @@ function sprintOn(o) {
   var f = G && G.fx;
   return !!(f && f.spr && f.spr[o] === G.turn);
 }
-function tokPos(key) {
-  var t = tokG && tokG.querySelector('[data-tok="' + key + '"]');
-  if (!t) return null;
-  var c = t.querySelector("circle");
-  if (!c) return null;
-  var r = c.getBoundingClientRect(),
-    m = document.getElementById("map");
-  if (!r.width) return null;
-  var pt = m.createSVGPoint();
-  pt.x = r.left + r.width / 2;
-  pt.y = r.top + r.height / 2;
-  var q = pt.matrixTransform(m.getScreenCTM().inverse());
-  return [q.x, q.y];
-}
+/* one streak per step of the route, started once: it stretches out behind the stack and fades when the step is done */
 function sprintTrail(key, o, dur) {
-  var L = polLayer();
-  if (!L || reduceMo()) return;
-  var t0 = performance.now(),
-    last = null,
-    col = F[o] ? F[o].c : "#fff";
-  (function step(now) {
-    var p = tokPos(key);
-    if (p) {
-      if (last && Math.hypot(p[0] - last[0], p[1] - last[1]) > 1.5) {
-        var c = mfx(L, "circle", { cx: p[0], cy: p[1], r: 10, fill: col, "fill-opacity": 0.4 });
-        c.animate &&
-          c.animate(
-            [
-              { opacity: 1, r: 10 },
-              { opacity: 0, r: 5 },
-            ],
-            { duration: 420, fill: "both" },
-          );
-        (function (e) {
-          setTimeout(function () {
-            e.remove();
-          }, 450);
-        })(c);
-        var dx = p[0] - last[0],
-          dy = p[1] - last[1],
-          ln = Math.hypot(dx, dy) || 1;
-        for (var i = -1; i <= 1; i++) {
-          var ox = (-dy / ln) * i * 6,
-            oy = (dx / ln) * i * 6,
-            s = mfx(L, "line", {
-              x1: p[0] + ox - (dx / ln) * 6,
-              y1: p[1] + oy - (dy / ln) * 6,
-              x2: p[0] + ox - (dx / ln) * (26 + Math.abs(i) * -8),
-              y2: p[1] + oy - (dy / ln) * (26 + Math.abs(i) * -8),
-              stroke: "#e8f6ff",
-              "stroke-width": 1.6,
-              "stroke-linecap": "round",
-            });
-          s.animate && s.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: 260, fill: "both" });
-          (function (e) {
-            setTimeout(function () {
-              e.remove();
-            }, 280);
-          })(s);
-        }
-      }
-      last = p;
-    }
-    if (now - t0 < dur + 60) requestAnimationFrame(step);
-  })(t0);
+  var L = polLayer(),
+    q = key.split("|"),
+    g = glideFor(+q[0], +q[1], q.slice(2).join("|")),
+    tk = tokG && tokG.querySelector('[data-tok="' + key + '"]');
+  if (!L || !g || !tk || reduceMo() || typeof L.animate !== "function") return;
+  if (!fxTrailOk(dur)) return;
+  var S = glideStops(g),
+    bx = +tk.getAttribute("data-x"),
+    by = +tk.getAttribute("data-y"),
+    el0 = performance.now() - g.t0,
+    col = F[o] ? F[o].c : "#fff",
+    box = mfx(L, "g", { class: "sprtrail", "pointer-events": "none" });
+  for (var i = 1; i < S.length; i++) {
+    var a = S[i - 1],
+      b = S[i],
+      dx = b.x - a.x,
+      dy = b.y - a.y,
+      ln = Math.hypot(dx, dy);
+    if (ln < 2) continue;
+    var w = mfx(box, "g", { transform: "translate(" + (bx + a.x).toFixed(1) + " " + (by + a.y).toFixed(1) + ") rotate(" + ((Math.atan2(dy, dx) * 180) / Math.PI).toFixed(1) + ")" }),
+      s = mfx(w, "g", {}),
+      n = ln.toFixed(1);
+    mfx(s, "path", { d: "M0 -2L" + n + " -10A10 10 0 0 1 " + n + " 10L0 2Z", fill: col, "fill-opacity": 0.4 });
+    mfx(s, "path", { d: "M0 0H" + n + "M" + (ln * 0.35).toFixed(1) + " -6H" + n + "M" + (ln * 0.35).toFixed(1) + " 6H" + n, stroke: "#e8f6ff", "stroke-width": 1.4, "stroke-opacity": 0.8, fill: "none" });
+    var d = (b.o - a.o) * g.dur,
+      T = d + 380,
+      an = s.animate(
+        [
+          { transform: "scaleX(0)", opacity: 0.9, easing: "ease-in-out" },
+          { transform: "scaleX(1)", opacity: 0.9, offset: d / T, easing: "ease-out" },
+          { transform: "scaleX(1)", opacity: 0 },
+        ],
+        { duration: T, delay: a.o * g.dur, fill: "both" },
+      );
+    try {
+      an.currentTime = el0;
+    } catch (e) {}
+  }
+  setTimeout(function () {
+    box.remove();
+  }, g.dur * gqK() + 450 * gqK());
 }
 function rootBridge(r, dur) {
   var L = polLayer();

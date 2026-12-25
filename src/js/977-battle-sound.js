@@ -3,11 +3,12 @@
    SNDBT[key](...) plays one sound through the kit (one voice per kind, quiet band, nothing lingers).
    Units fall into about 8 families (sndFamily): blade, magic, siege, beast, dragon, storm, ship, air; elites add a heavier thud. */
 var SNDBTFAM = {
-  foot: "blade", fighter: "blade", raider: "blade", general: "blade",
-  wizard: "magic", archmage: "magic", abherald: "magic", abvessel: "magic", abmanif: "magic", faceless: "magic",
+  foot: "blade", fighter: "blade", raider: "blade", general: "blade", rogue: "blade", infiltrator: "blade",
+  wizard: "magic", archmage: "magic", priest: "magic", lich: "magic", abherald: "magic", abvessel: "magic", abmanif: "magic", faceless: "magic",
   siege: "siege", juggernaut: "siege", castle: "siege", fort: "siege", citadel: "siege",
   monster: "beast", chimera: "beast", abomination: "beast", hydra: "beast",
   dragon: "dragon",
+  firstguardian: "vault",
   storm: "storm", maelstrom: "storm",
   warship: "ship",
   airship: "air",
@@ -31,7 +32,7 @@ var SNDBTFAM = {
   "boss-arcana": "magic",
   "boss-sleet": "magic",
 };
-var SNDBTELITE = { juggernaut: 1, chimera: 1, raider: 1, general: 1, archmage: 1, airship: 1, maelstrom: 1, hydra: 1, citadel: 1, faceless: 1, "boss-blood": 1, "boss-momentum": 1, "boss-beast": 1, "boss-undead": 1, "boss-oath": 1, "boss-pact": 1, "boss-stone": 1, "boss-forge": 1, "boss-spark": 1, "boss-smoke": 1, "boss-illusion": 1, "boss-nature": 1, "boss-fate": 1, "boss-stars": 1, "boss-eclipse": 1, "boss-chord": 1, "boss-arcana": 1, "boss-sleet": 1 };
+var SNDBTELITE = { lich: 1, infiltrator: 1, firstguardian: 1, juggernaut: 1, chimera: 1, raider: 1, general: 1, archmage: 1, airship: 1, maelstrom: 1, hydra: 1, citadel: 1, faceless: 1, "boss-blood": 1, "boss-momentum": 1, "boss-beast": 1, "boss-undead": 1, "boss-oath": 1, "boss-pact": 1, "boss-stone": 1, "boss-forge": 1, "boss-spark": 1, "boss-smoke": 1, "boss-illusion": 1, "boss-nature": 1, "boss-fate": 1, "boss-stars": 1, "boss-eclipse": 1, "boss-chord": 1, "boss-arcana": 1, "boss-sleet": 1 };
 /* the family of a unit id; anything else is a plain thud */
 function sndFamily(id) {
   return SNDBTFAM[id] || "plain";
@@ -81,6 +82,13 @@ function sndBtAttack(fam, weight, lead, elite) {
     sndNoise({ at: Math.max(0, L - 400), dur: 420, type: "lowpass", f0: 900, f1: 300, q: 0.8, gain: 0.06, atk: 0.1, wet: 0.2 });
     sndTone({ at: Math.max(0, L - 400), dur: 420, type: "sawtooth", f0: 92, f1: 58, gain: 0.04, atk: 0.1, grit: 4 });
     sndNoise({ at: L, dur: 380, type: "bandpass", f0: 400, f1: 1800, q: 0.9, gain: 0.06 * w, atk: 0.02, wet: 0.2 });
+  } else if (fam === "vault") {
+    /* stone doors grind, then crash shut */
+    sndNoise({ at: Math.max(0, L - 700), dur: 620, type: "lowpass", f0: 420, f1: 700, q: 2, gain: 0.07, atk: 0.12, wet: 0.2 });
+    sndTone({ at: Math.max(0, L - 700), dur: 620, type: "sawtooth", f0: 48, f1: 66, gain: 0.035, atk: 0.15, grit: 4 });
+    sndBoom({ at: L, dur: 900, f0: 70, f1: 24, gain: 0.22 * w, wet: 0.4 });
+    sndNoise({ at: L, dur: 140, type: "bandpass", f0: 1400, f1: 300, q: 0.9, gain: 0.11 * w, atk: 0.001, wet: 0.3 });
+    sndTone({ at: L + 20, dur: 700, type: "sine", f0: 392, f1: 388, gain: 0.025, atk: 0.004, wet: 0.45 });
   } else if (fam === "storm") {
     sndNoise({ at: L, dur: 45, type: "highpass", f0: 2200, f1: 1500, q: 0.7, gain: 0.08 * w, atk: 0.001 });
     sndNoise({ at: L + 30, dur: 520, type: "lowpass", f0: 800, f1: 100, q: 0.7, gain: 0.07 * w, atk: 0.03, wet: 0.35 });
