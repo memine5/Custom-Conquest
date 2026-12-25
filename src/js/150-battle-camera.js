@@ -3691,12 +3691,25 @@ function $g(i) {
 }
 function facArr() {
   return [null].concat(seatKs()).map(function (k) {
-    return k ? { n: F[k].name, ci: FC[k] } : null;
+    return k ? { n: F[k].name, ci: FC[k], dk: (PAL[FC[k]] && PAL[FC[k]].dk) || undefined } : null;
   });
+}
+/* which swatch a saved kingdom colour is now: by its deck (the order of the decks can differ), else by its number */
+function facCi(f) {
+  if (f && f.dk) for (var i = 0; i < PAL.length; i++) if (PAL[i].dk === f.dk) return i;
+  return f ? f.ci : -1;
 }
 function applyFac(a) {
   if (!a) return;
-  var sig = JSON.stringify(a);
+  a = a.map(function (f) {
+    return f ? { n: f.n, ci: facCi(f) } : null;
+  });
+  /* the real colours are part of it: the same numbers mean other colours once the deck colours have loaded */
+  var sig = JSON.stringify(
+    a.map(function (f) {
+      return f && [f.n, f.ci, PAL[f.ci] && PAL[f.ci].c];
+    }),
+  );
   if (applyFac.sig === sig) return;
   applyFac.sig = sig;
   for (var k = 1; k <= MAXP; k++) {

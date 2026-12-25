@@ -1944,11 +1944,19 @@ function save() {
         f: facArr(),
         mt: MT,
         ms: MSZ,
+        map: exportMap(true),
         room: NET.code || NET.savedRoom || null,
         known: NET.known || null,
       }),
     );
-  } catch (e) {}
+    save.full = false;
+  } catch (e) {
+    /* storage is full (or switched off): the older save stays, so say it once instead of losing turns silently */
+    if (!save.full && G) {
+      save.full = true;
+      logs.unshift("\u26a0 This browser has no room left to save the game. Export the game as text to keep it.");
+    }
+  }
 }
 function roster() {
   return window.RealmRoster ? window.RealmRoster() : [];

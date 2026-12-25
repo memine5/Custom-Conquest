@@ -1224,6 +1224,7 @@ function importGame(d) {
     }
     if (d.roster && d.roster.length && window.RealmSetRoster) window.RealmSetRoster(d.roster);
     if (d.rules) for (var rk in d.rules) if (RULES.hasOwnProperty(rk)) RULES[rk] = d.rules[rk];
+    rebuildPal();
     if (d.fac) applyFac(d.fac);
     NET.savedRoom = d.room || null;
     NET.known = (
@@ -1396,6 +1397,13 @@ function ioOpen(mode) {
       "p",
       "Paste a game you exported earlier. It replaces the game on this screen." +
         (NET.role === "host" ? " Everyone in your online room switches to the loaded game." : ""),
+      "hint",
+    ),
+  );
+  B.appendChild(
+    mk(
+      "p",
+      "Online: the person who hosted before should host again, because the host always plays the first kingdom. Friends get their own kingdom back when they join with the same name, or pick it from a list.",
       "hint",
     ),
   );
@@ -2207,7 +2215,20 @@ function awayMap() {
   });
   return o;
 }
-function exportMap() {
+/* the whole map as plain data; quick = for writing out at once (the save), so nothing is copied first */
+function exportMap(quick) {
+  if (quick)
+    return {
+      S: S,
+      mt: MT,
+      ms: MSZ,
+      cells: cells.map(function (c) {
+        return Object.assign({}, c, { g: undefined, border: undefined });
+      }),
+      regs: regs.map(function (r) {
+        return Object.assign({}, r, { tx: undefined });
+      }),
+    };
   return {
     S: S,
     mt: MT,
@@ -2268,6 +2289,7 @@ function seatsChanged() {
   checkReady();
   render();
   broadcast();
+  seatListSync();
 }
 /* ---- who sits where in an online game (host side) ----
    NET.known[k] = {n: player name, tok: rejoin ticket} is remembered for the whole game (and saved with it), so a
@@ -2287,17 +2309,18 @@ function offSeat(k) {
   return NET.lobby ? !(NET.lobby.cfg[k] && !NET.lobby.cfg[k].off) : isOff(k);
 }
 function seatLive(k) {
-  return !!(NET.conns && NET.conns[k] && NET.conns[k].open);
+  /* __ghost: it looks open, but the page did not answer when it was asked (seatProbe) */
+  return !!(NET.conns && NET.conns[k] && NET.conns[k].open && !NET.conns[k].__ghost);
 }
-/* can a joining player take kingdom k? Its rightful owner can while we wait for them; nobody else can until the
-   waiting time is over */
-function seatOpenFor(k, owner) {
-  return isSeat(k) && k >= 2 && !offSeat(k) && !seatLive(k) && (owner || !(NET.away && NET.away[k]));
+/* can a joining player take kingdom k? Not while someone is connected to it, a bot plays it or it has conceded. A kingdom that is
+   being held for its player is free to take: friends pick their own */
+function seatOpenFor(k) {
+  return isSeat(k) && k >= 2 && !offSeat(k) && !seatLive(k) && !(G && !NET.lobby && isBot(k));
 }
 function openSeatList() {
   var out = [];
   for (var k = 2; k <= MAXP; k++)
-    if (seatOpenFor(k, false))
+    if (seatOpenFor(k))
       out.push({
         seat: k,
         kn: F[k].name,
@@ -2314,10 +2337,15 @@ function giveSeat(c, seat, name, owner) {
     clearTimeout(NET.away[seat].t);
     delete NET.away[seat];
   }
+  if (NET.conns[seat] && NET.conns[seat] !== c) seatDrop(seat);
   NET.seats[seat] = { n: name, conn: c, tok: tok };
   NET.known[seat] = { n: name, tok: tok };
   NET.conns[seat] = c;
   c.__seat = seat;
+  c.__spec = c.__pick = c.__free = null;
+  NET.specs = (NET.specs || []).filter(function (x) {
+    return x !== c;
+  });
   if (
     NET.lobby &&
     NET.lobby.cfg[seat] &&
@@ -2330,46 +2358,136 @@ function giveSeat(c, seat, name, owner) {
   c.send({ t: "welcome", seat: seat, tok: tok, map: exportMap(), st: snapshot(seat), lib: LIB });
   seatsChanged();
 }
+/* kingdoms this newcomer played before: `own` = the ones their ticket or name fits, best first. A ticket is sure. A game loaded from
+   text has no tickets; there the kingdom their browser remembers for this room counts, after a name that fits exactly one kingdom */
+function seatsOf(hello) {
+  var name = cleanName(hello && hello.name).toLowerCase(),
+    rj = hello && hello.rejoin && typeof hello.rejoin === "object" ? hello.rejoin : null,
+    rs = rj ? +rj.seat : 0,
+    kt = (NET.known || [])[rs],
+    names = [],
+    sure = 0,
+    was = 0;
+  if (rs >= 2 && kt && kt.tok && kt.tok === String(rj.tok)) sure = rs;
+  if (rs >= 2 && kt && !kt.tok && NET.savedRoom && NET.savedRoom === NET.code) was = rs;
+  for (var k = 2; k <= MAXP; k++) {
+    var kn = (NET.known || [])[k];
+    if (kn && kn.n && kn.n.toLowerCase() === name && k !== sure) names.push(k);
+  }
+  if (was && names.length === 1 && name !== "player" && name !== "guest") was = 0;
+  if (was && names.indexOf(was) >= 0) names = [];
+  return { sure: sure || was, names: names };
+}
+/* the kingdom to give at once (0 = none): their ticket, or a name that fits exactly one free kingdom. While their own kingdom still
+   looks connected the name waits until that connection has been checked */
+function seatKnown(hello, checked) {
+  var w = seatsOf(hello);
+  if (w.sure && seatOpenFor(w.sure)) return w.sure;
+  var fr = w.names.filter(seatOpenFor);
+  return fr.length === 1 && (checked || !(w.sure && seatLive(w.sure))) ? fr[0] : 0;
+}
+/* a crashed or closed page can look connected for a long time: ask it, and call back with true when nothing comes back */
+var PROBEMS = 3000;
+function seatProbe(old, cb) {
+  var t0 = Date.now(),
+    n0 = old.__heard || 0;
+  try {
+    old.send({ t: "probe" });
+  } catch (e) {}
+  var iv = setInterval(function () {
+    var heard = (old.__heard || 0) !== n0;
+    if (old.open && !heard && Date.now() - t0 < PROBEMS) return;
+    clearInterval(iv);
+    cb(!heard);
+  }, 100);
+}
+/* take the kingdom away from a connection that no longer answers */
+function seatDrop(k) {
+  var old = NET.conns[k];
+  if (!old) return;
+  NET.conns[k] = null;
+  old.__seat = 0;
+  old.__dead = true;
+  try {
+    old.close();
+  } catch (e) {}
+}
+/* no kingdom of their own was found: let them choose, or watch when there is nothing to choose */
+function seatAsk(c, name) {
+  var list = openSeatList();
+  if (!list.length) {
+    hostSpec(c, name);
+    return;
+  }
+  c.__pick = JSON.stringify(list);
+  c.__hello = c.__hello || { name: name };
+  NET.asked = (NET.asked || []).filter(function (x) {
+    return x !== c && x.open;
+  });
+  NET.asked.push(c);
+  c.send({ t: "pick", seats: list });
+}
+/* the free kingdoms changed: whoever is choosing or watching gets the new list */
+function seatListSync() {
+  if (NET.role !== "host") return;
+  var list = G && !NET.lobby ? openSeatList() : [],
+    sig = JSON.stringify(list);
+  NET.asked = (NET.asked || []).filter(function (c) {
+    return c.open && !c.__seat && c.__pick;
+  });
+  NET.asked.forEach(function (c) {
+    if (c.__pick === sig) return;
+    if (!list.length) {
+      c.__pick = null;
+      hostSpec(c, cleanName(c.__hello && c.__hello.name));
+      return;
+    }
+    c.__pick = sig;
+    c.send({ t: "pick", seats: list });
+  });
+  (NET.specs || []).forEach(function (c) {
+    if (!c.open || c.__free === sig || (!c.__free && !list.length)) return;
+    c.__free = sig;
+    c.send({ t: "free", seats: list });
+  });
+}
 /* a guest said hello: find them a kingdom */
 function hostSeat(c, hello) {
   var name = cleanName(hello && hello.name),
-    rj = hello && hello.rejoin && typeof hello.rejoin === "object" ? hello.rejoin : null,
     seat = 0,
-    owner = false,
     k;
   NET.known = NET.known || [];
   if (G && !NET.lobby) {
     /* a game in progress: ticket first, then name, then let them choose */
-    if (rj) {
-      var rs = +rj.seat,
-        kt = NET.known[rs];
-      if (kt && kt.tok && kt.tok === String(rj.tok) && seatOpenFor(rs, true)) {
-        seat = rs;
-        owner = true;
-      }
-    }
-    if (!seat)
-      for (k = 2; k <= MAXP; k++)
-        if (
-          NET.known[k] &&
-          NET.known[k].n &&
-          NET.known[k].n.toLowerCase() === name.toLowerCase() &&
-          seatOpenFor(k, true)
-        ) {
-          seat = k;
-          owner = true;
-          break;
-        }
-    if (!seat) {
-      var list = openSeatList();
-      if (!list.length) {
-        hostSpec(c, name);
-        return;
-      }
-      c.__hello = hello || { name: name };
-      c.send({ t: "pick", seats: list });
+    seat = seatKnown(hello);
+    if (seat) {
+      giveSeat(c, seat, name, true);
       return;
     }
+    var busy = seatKs().filter(function (q) {
+      return q > 1 && seatLive(q) && !offSeat(q) && NET.conns[q] !== c;
+    });
+    if (!busy.length) {
+      seatAsk(c, name);
+      return;
+    }
+    if (c.__busy) return;
+    c.__busy = true;
+    c.send({ t: "wait" });
+    var left = busy.length;
+    busy.forEach(function (q) {
+      var old = NET.conns[q];
+      seatProbe(old, function (gone) {
+        if (gone) old.__ghost = true;
+        if (--left) return;
+        c.__busy = false;
+        if (!c.open || c.__seat || !G || NET.lobby) return;
+        var s2 = seatKnown(hello, true);
+        if (s2) giveSeat(c, s2, name, true);
+        else seatAsk(c, name);
+      });
+    });
+    return;
   } else {
     for (k = 2; k <= MAXP; k++)
       if (!NET.seats[k] && !offSeat(k)) {
@@ -2389,9 +2507,10 @@ function hostSeat(c, hello) {
       return;
     }
   }
-  giveSeat(c, seat, name, owner);
+  giveSeat(c, seat, name, false);
 }
-/* after the host loads a game into an open room, everybody is seated again the same way */
+/* after the host loads a game into an open room, everybody (also who was watching) is seated again: first the players the game
+   knows, then the others choose from what is left */
 function hostReseatAll() {
   var cs = [];
   (NET.conns || []).forEach(function (c) {
@@ -2401,11 +2520,27 @@ function hostReseatAll() {
     clearTimeout(NET.away[k].t);
   });
   NET.away = {};
-  NET.seats = [null, NET.seats[1], null, null, null];
+  (NET.specs || []).forEach(function (c) {
+    if (c && c.open && cs.indexOf(c) < 0) cs.push(c);
+  });
+  (NET.asked || []).forEach(function (c) {
+    if (c && c.open && cs.indexOf(c) < 0) cs.push(c);
+  });
+  NET.specs = [];
+  NET.asked = [];
+  NET.seats = [null, NET.seats[1]];
   NET.conns = [];
   cs.forEach(function (c) {
-    delete c.__seat;
-    hostSeat(c, c.__hello || null);
+    c.__seat = 0;
+    c.__spec = c.__pick = c.__free = null;
+    c.__hello = c.__hello || (c.__sname ? { name: c.__sname } : null);
+  });
+  cs.filter(function (c) {
+    var k = seatKnown(c.__hello);
+    if (k) giveSeat(c, k, cleanName(c.__hello && c.__hello.name), true);
+    return !k;
+  }).forEach(function (c) {
+    hostSeat(c, c.__hello);
   });
   seatsChanged();
 }
@@ -2456,7 +2591,14 @@ function hostGame(opts) {
       }, 3000);
     });
     c.on("data", function (m) {
-      if (!m) return;
+      if (!m || c.__dead) return;
+      c.__heard = (c.__heard || 0) + 1;
+      if (c.__ghost) {
+        /* it was only asleep, and nobody took its kingdom */
+        c.__ghost = false;
+        seatListSync();
+      }
+      if (m.t === "alive") return;
       if (m.t === "resync") return zResync(c);
       if (!c.__seat) {
         if (m.t === "hello") {
@@ -2465,13 +2607,13 @@ function hostGame(opts) {
           hostSeat(c, m);
         } else if (m.t === "take" && c.__hello) {
           var tk = +m.seat;
-          if (seatOpenFor(tk, false)) giveSeat(c, tk, cleanName(c.__hello.name), false);
-          else {
-            var l2 = openSeatList();
-            if (l2.length) c.send({ t: "pick", seats: l2 });
-            else hostSpec(c, cleanName(c.__hello.name));
-          }
-        } else if (m.t === "spec" && c.__hello) hostSpec(c, cleanName(c.__hello.name));
+          if (G && !NET.lobby && seatOpenFor(tk)) giveSeat(c, tk, cleanName(c.__hello.name), false);
+          /* someone was faster: show what is left */ else seatAsk(c, cleanName(c.__hello.name));
+        } else if (m.t === "spec" && c.__hello) {
+          c.__pick = null;
+          hostSpec(c, cleanName(c.__hello.name));
+          seatListSync();
+        }
         return;
       }
       var seat = c.__seat;
@@ -2569,6 +2711,8 @@ function guestMsg(m) {
   if (m.t === "welcome") {
     saveNow();
     NET.role = "guest";
+    NET.spec = false;
+    NET.free = [];
     NET.seat = m.seat;
     NET.tok = m.tok || null;
     try {
@@ -2581,6 +2725,7 @@ function guestMsg(m) {
     if (m.lib) {
       LIB = m.lib;
       renderCards();
+      rebuildPal();
     }
     importMap(m.map);
     acting = m.seat;
@@ -2604,7 +2749,13 @@ function guestMsg(m) {
   } else if (m.t === "lib") {
     LIB = m.lib;
     renderCards();
+  } else if (m.t === "probe") {
+    /* the host asks if this page is still here */
+    if (NET.conn && NET.conn.open) NET.conn.send({ t: "alive" });
+  } else if (m.t === "wait") {
+    netMsg("Looking for your kingdom\u2026");
   } else if (m.t === "pick") {
+    netMsg("Choose your kingdom.");
     seatPickOpen(m.seats || []);
   } else if (m.t === "full") {
     try {

@@ -34,6 +34,14 @@ var CHANGELOG = [
           "Each event has its own big animation and sound, and the Events tab of the Codex lists them all.",
         ],
       ],
+      [
+        "online",
+        [
+          "A saved online game comes back exactly as it was: Continue, hosting it again and loading it from text keep the same map, capitals and colours on every screen.",
+          "Returning players get their own kingdom back, also after a crash. Anyone the game doesn\u2019t recognise picks from every kingdom without a player and sees who last played it.",
+          "Spectators can join in: a Take a kingdom button shows while a kingdom has no player.",
+        ],
+      ],
       ["battle", ["Bosses are now level 2, so attacks reach them sooner."]],
       [
         "units",
