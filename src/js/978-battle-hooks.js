@@ -152,7 +152,7 @@ function bthAttack(h, lead) {
         key = "";
       if (w && bar && !bar.hidden) {
         var mine = (w.need || []).filter(function (o) {
-          return ctl(o) && !w.ok[o];
+          return ctl(o) && !w.ok[o] && !fteOn(o, w.at);
         });
         if (mine.length) key = w.at + "|" + w.t;
       }

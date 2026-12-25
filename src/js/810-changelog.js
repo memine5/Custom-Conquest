@@ -16,7 +16,35 @@ var CHANGELOG = [
     v: 13,
     cur: true,
     title: "Everything since the last merge",
-    areas: [],
+    areas: [
+      [
+        "battle",
+        [
+          "New button in the battle menu, Fight to the end: your side keeps fighting on by itself until the battle is over. Press Stop in the battle window to choose again.",
+        ],
+      ],
+      [
+        "map",
+        [
+          "Click an enemy stack to see every space it could move to, tinted red. Click it again or click elsewhere to hide it. Cards can still change how far it moves.",
+          "The log is grouped by turn, with filters for battles, cards, gold, the map and only you. Click a line that names a space to go there.",
+        ],
+      ],
+      [
+        "online",
+        [
+          "After you lock in, the button names the kingdoms everyone is waiting for. The browser tab reads \u201cYour turn!\u201d when everyone is waiting for you.",
+        ],
+      ],
+      [
+        "misc",
+        [
+          "New lobby button, Use my last setup: brings back the map type and size, rules, seats, bots, and your name, colour and deck. Saved modes keep the map type, size and bots too.",
+          "First game tips: one short line the first time you reach each phase. They turn off after your first game, and you can switch them on again in Settings.",
+        ],
+      ],
+      ["fixes", ["Slowed units now have 1 less move, as their text says."]],
+    ],
   },
   {
     v: 12,

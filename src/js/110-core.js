@@ -1523,7 +1523,7 @@ function give(n, f) {
   save();
 }
 function log(s) {
-  logs.unshift(s);
+  logs.unshift(s + logTag(s));
   if (logs.length > 500) logs.length = 500;
 }
 function plog(k, s) {
@@ -1883,20 +1883,7 @@ function render() {
       "</b>";
     tot.appendChild(r);
   });
-  var vlogs = logs
-    .map(function (l) {
-      return logVis(l, logViewer());
-    })
-    .filter(function (l) {
-      return l !== null;
-    });
-  document.getElementById("log").innerHTML = vlogs.length
-    ? vlogs
-        .map(function (l) {
-          return "<li>" + l + "</li>";
-        })
-        .join("")
-    : "<li>The realm waits for its first conquest.</li>";
+  logDraw();
   if (G) {
     applyRoleUI();
     drawTokens();
@@ -3336,7 +3323,7 @@ function nextPhase() {
       u.left = d
         ? Math.max(
             0,
-            mvOf(u) +
+            mvOf(u) -
               (hasSt(u, "Slowed") && !priClean(u) ? 1 : 0) -
               stormPen(u),
           )

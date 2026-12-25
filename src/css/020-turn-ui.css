@@ -1045,3 +1045,40 @@ body.mob #intro h1{animation:polUp .6s cubic-bezier(.2,.8,.3,1) both;background-
 #takekd:hover{background:#3b2a0d}
 @media (max-width:820px){#takekd{top:auto;bottom:110px}}
 @media (max-height:500px){#takekd{top:auto;bottom:12px}}
+
+/* Request IZ: fight to the end, waiting names, log by turn, last setup, first game tips */
+#ftestop{margin-left:auto;padding:3px 12px;min-height:32px;font:600 .82rem system-ui,sans-serif;background:#2a1408;border:1px solid #ffb38a;color:#ffd9c4;white-space:nowrap}
+.arena .arhd .arr+#ftestop{margin-left:10px}
+#nextph .wtd{display:inline-block;width:.72em;height:.72em;border-radius:50%;margin:0 4px 0 6px;border:1px solid rgba(255,255,255,.75);vertical-align:baseline}
+#nextph .wtn{display:inline-block;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:pre;vertical-align:bottom}
+#mobl-next .wtd{display:inline-block;width:.72em;height:.72em;border-radius:50%;margin:0 3px;border:1px solid #1a1205}
+body.mob #nextph .wtd{margin:0 3px}
+#logf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+#logf .logb{padding:3px 10px;font-size:.82rem;white-space:nowrap}
+#logf .logb[aria-pressed=true]{background:var(--gold);color:#1a1205;font-weight:700}
+#log .logt{margin:0 0 6px;border-top:1px solid var(--line);padding-top:4px}
+#log .logt summary{font-weight:600}
+#log ul{list-style:none;margin:2px 0 0;padding:0}
+#log li[data-s="1"]{cursor:pointer}
+#log li[data-s="1"]:hover{color:var(--text);text-decoration:underline dotted}
+body.mob #logf{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+body.mob #logf .logb{flex:none;min-height:44px}
+body.mob #log .logt summary{padding:12px 0}
+body.mob #log li{padding:7px 0}
+#lm-last{display:block;width:100%;margin-top:8px}
+#lm-last[hidden]{display:none}
+#phelp[hidden],#tipline[hidden],#mobtip[hidden]{display:none}
+#tipline{display:inline-flex;align-items:center;gap:8px;color:#ffe9a8;font-size:.9rem}
+#tipline button,#mobtip button{padding:1px 8px;min-height:0;font-size:.78rem}
+#tipline .tipoff,#mobtip .tipoff{background:none;border:0;color:var(--muted);text-decoration:underline}
+#mobtip{display:flex;align-items:center;gap:4px;color:#ffe9a8}
+#mobtip .tiptx{flex:1;min-width:0}
+body.mob #mobtip button{min-height:36px;min-width:40px;flex:none}
+body.mob #mobinfo.tipon>:not(#mobtip){display:none!important}
+body.mob #mobinfo.tipon{max-height:none;padding:4px 6px 4px 10px}
+body:not(.mob) #logf .logb{min-height:30px}
+body.mob #ftestop{min-height:36px;min-width:64px}
+body.mob.moblan.inarena #mobltag{display:none}
+#rwbar.inarena{justify-content:safe center;gap:8px}
+body.mob #rwbar.inarena button{padding:1px 8px;font-size:.84rem;min-height:44px}
+#rwbar.inarena.rw1 .rwk,body.mob.mobport #rwbar.inarena.rw1>b{display:none}

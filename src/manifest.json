@@ -242,6 +242,12 @@
     "js/998-perf-net.js",
     "js/998-perf-cache.js",
     "js/998-perf-tokens.js",
+    "js/998-fight-on.js",
+    "js/998-waiting.js",
+    "js/998-enemy-reach.js",
+    "js/998-log-view.js",
+    "js/998-last-setup.js",
+    "js/998-first-tips.js",
     "js/998-depths-gate.js",
     "js/999-boot.js"
   ]

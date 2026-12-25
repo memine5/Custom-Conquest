@@ -29,7 +29,7 @@ M.drawer();ok(B.classList.contains('mobdr'),'drawer opens');M.drawer();ok(!B.cla
 // info strip follows the selected space
 w.document.getElementById('zname').textContent='Wynhollow';w.document.getElementById('zinfo').textContent='Owner: Unclaimed.';M.info();
 ok(!w.document.getElementById('mobinfo').hidden&&/Wynhollow/.test(w.document.getElementById('mobinfo').textContent),'info strip shows the space');
-w.document.getElementById('zname').textContent='No space selected';M.info();ok(w.document.getElementById('mobinfo').hidden,'info strip hidden when nothing is selected');
+w.RealmTips.off();w.document.getElementById('zname').textContent='No space selected';M.info();ok(w.document.getElementById('mobinfo').hidden,'info strip hidden when nothing is selected');
 // menu sheet opens
 w.document.getElementById('mobmenu').click();ok(!w.document.getElementById('mobsheet').hidden,'Menu sheet opens');
 // settings select

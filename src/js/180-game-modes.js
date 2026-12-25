@@ -90,6 +90,11 @@ function renderMode() {
         st.mode = m.k;
         st.modeInfo = { t: m.t, d: m.d };
         NET.lobby.set = st;
+        if (m.lob) {
+          var eb = lsApply(m.lob);
+          $g("lm-msg").textContent = eb || "Map type, size and seats are set too.";
+          return;
+        }
       } else {
         NET.lobby.set.mode = m.k;
         delete NET.lobby.set.modeInfo;
@@ -117,6 +122,7 @@ function renderMode() {
         })[0],
         m = ex || { k: "c_" + Date.now().toString(36), t: nm, custom: 1 };
       m.set = st;
+      m.lob = lsRead(false);
       m.d = describeSet(st);
       if (!ex) CMODES.push(m);
       saveCModes();

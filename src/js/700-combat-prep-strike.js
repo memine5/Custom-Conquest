@@ -229,7 +229,7 @@ function rwUI() {
   }
   var nd0 = w.need || [],
     mine = nd0.filter(function (o) {
-      return ctl(o) && !w.ok[o];
+      return ctl(o) && !w.ok[o] && !fteOn(o, w.at);
     }),
     wait = nd0.filter(function (o) {
       return !w.ok[o] && !ctl(o);
@@ -246,6 +246,10 @@ function rwUI() {
           return Object.keys(reinfOptions(b, o)).length + "/" + retreatOptions(b, o).length;
         })
         .join(",");
+  if (!mine.length && !wait.length) {
+    bar.hidden = true;
+    return;
+  }
   if (bar.dataset.sig === sig && !bar.hidden) return;
   bar.dataset.sig = sig;
   bar.innerHTML = "";
@@ -263,6 +267,11 @@ function rwUI() {
           }
         }),
       );
+      var fe = rwBtn(document.body.classList.contains("mob") ? "⏩ To the end" : "⏩ Fight to the end", "fteb", function () {
+        perform({ a: "fte", as: o, at: b.at, on: true });
+      });
+      fe.title = "Keep fighting on by itself until this battle is over. You can stop at any time.";
+      row.appendChild(fe);
       rwSideBtns(row, b, o, true);
       bar.appendChild(row);
     });
@@ -282,6 +291,12 @@ function rwUI() {
         "rww",
       ),
     );
+  /* phones: plain short labels, so all four answers fit beside each other */
+  bar.classList.toggle("rw1", mine.length === 1);
+  if (document.body.classList.contains("mob"))
+    bar.querySelectorAll("button").forEach(function (x) {
+      x.textContent = x.textContent.replace(/^[^A-Za-z]+/, "");
+    });
   bar.hidden = false;
   try {
     camBattle(b.at);

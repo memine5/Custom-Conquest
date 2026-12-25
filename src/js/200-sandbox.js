@@ -502,7 +502,7 @@ var HOWTO = [
   ],
   [
     "Settings and tips",
-    "<ul><li>The <b>Settings</b> button on the main menu turns sound on or off, sets the volume and lets you switch each kind of sound off.</li><li>Click any space to see who owns it, its units and any traps you know about.</li><li>Hover a unit, keyword or card name for details.</li><li>Use the Testing sandbox to try units and cards before a real game.</li></ul>",
+    "<ul><li>The <b>Settings</b> button on the main menu turns sound on or off, sets the volume and lets you switch each kind of sound off.</li><li>Click any space to see who owns it, its units and any traps you know about.</li><li>Click an enemy stack to see every space it could move to.</li><li>The <b>Log</b> tab lists everything that happened, turn by turn. Click a line to go to its space.</li><li>Turn on <b>First game tips</b> in Settings to see a short tip in each phase.</li><li>Hover a unit, keyword or card name for details.</li><li>Use the Testing sandbox to try units and cards before a real game.</li></ul>",
     "💡",
   ],
 ];

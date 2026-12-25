@@ -148,7 +148,7 @@ function mobInfo() {
       : "";
   var sp = document.getElementById("mobinfot") || el;
   if (sp.textContent !== t) sp.textContent = t;
-  el.hidden = !t || !!(UI && UI.screen !== "game");
+  el.hidden = (!t && !el.classList.contains("tipon")) || !!(UI && UI.screen !== "game");
 }
 (function () {
   var r0 = render;
