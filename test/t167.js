@@ -82,7 +82,8 @@ const seen2=[];const p2=()=>{S.st.voice=new Proxy({},{set(t,kk,v){seen2.push(kk)
 if(u){G.ph=w.RealmSim().PH.indexOf('Move');M.check();p2();
  const nb=cells[u.at].nb.find(n=>!cells[n].sea)||u.at;
  const ids2={};ids2[u.id]=1;
- const r2=D.perform({a:'move',ids:ids2,to:nb});await sleep(50);
+ const mm0=w.matchMedia;w.matchMedia=q=>({matches:/reduce/.test(q),addListener(){},addEventListener(){}});/* without animations the thud plays at once; otherwise it plays on landing (t287) */
+ const r2=D.perform({a:'move',ids:ids2,to:nb});await sleep(50);w.matchMedia=mm0;
  ok(seen2.includes('mv-drop')||!!r2,'a move plays the drop thud (or is refused: '+r2+')');
  p2();const bad=D.perform({a:'move',ids:{999999:1},to:nb});await sleep(30);ok(!!bad?seen2.includes('mv-bad'):true,'a refused move buzzes');
 }
