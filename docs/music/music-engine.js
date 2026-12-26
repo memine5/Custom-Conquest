@@ -763,7 +763,9 @@ function deckNotes(id, b, m, R) {
 }
 
 /* ---------- making and keeping notes ---------- */
-const NOTES = new Map(), RATE = 32000, KEEP = 24e6;
+const NOTES = new Map(), RATE = 32000;
+let KEEP = 24e6; /* bytes of notes kept; the game keeps fewer on phones */
+const keepNotes = (n) => { KEEP = n; };
 const SHORT = [...PERC, "lute", "harp", "bass", "box", "bell", "glass", "guitar", "dulcimer", "marimba", "handpan"];
 const noteOf = (n, spb) => { const d = SHORT.includes(n[4]) ? 0.2 : Math.round(n[1] * spb * 10) / 10; return { key: n[4] + "|" + n[2] + "|" + d, i: n[4], m: n[2], d }; };
 /* a note asked for a moment ago may be waiting to be played, so the clean-up leaves it alone for HOLD ms */
@@ -983,7 +985,14 @@ class MusicPlayer {
       }
     } finally { this.busy = false; }
   }
-  start() { if (this.on) return; this.on = true; this.run = (this.run || 0) + 1; this.busy = false; this.log = []; this.seen = []; this.bars = []; this.was = 0; this.dk = this.sit.deck; this.last = null; this.at = this.c.currentTime + 0.1; this.open(this.want(), this.at); this.step(); this.timer = setInterval(() => (this.busy ? this.watch() : this.step()), 200); }
+  start() { if (this.on) return; this.on = true; this.run = (this.run || 0) + 1; this.busy = false; this.log = []; this.seen = []; this.bars = []; this.was = 0; this.dk = this.sit.deck; this.last = null; this.at = this.c.currentTime + 0.1; this.open(this.want(), this.at); Promise.resolve().then(() => this.on && this.step()); this.timer = setInterval(() => (this.busy ? this.watch() : this.step()), 200); }
   stop() { if (!this.on) return; this.on = false; this.run++; clearInterval(this.timer); const b = this.bus, t = this.c.currentTime; b.dry.gain.setTargetAtTime(0, t, 0.15); b.wet.gain.setTargetAtTime(0, t, 0.15); setTimeout(() => { b.dry.disconnect(); b.wet.disconnect(); }, 1500); this.bus = null; }
+  /* the page is hidden: fade out, but remember the song. resume() goes on with it. */
+  pause() { if (!this.on) return; this.held = { gen: this.gen, mood: this.mood, last: this.last, forced: this.forced, ago: this.c.currentTime - this.since }; this.stop(); }
+  resume() {
+    if (this.on) return;
+    const h = this.held; this.held = null; this.start(); /* start() has not asked for a bar yet: its first step waits for this one */
+    if (h && h.gen && h.mood === this.mood && h.forced === this.forced) { this.gen = h.gen; this.last = h.last; this.since = this.at - h.ago; }
+  }
   now() { const t = this.c.currentTime; return (this.log || []).filter((l) => l.t <= t + 0.03).pop() || null; }
 }

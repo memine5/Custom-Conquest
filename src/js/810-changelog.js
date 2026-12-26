@@ -66,6 +66,9 @@ var CHANGELOG = [
           "In the Go step, the Next phase button counts your stacks that haven’t moved, and each one has a small gold dot. Click the number, or press E, to go to the next one.",
           "New button, Stay: leaves a stack where it is this turn, so it no longer counts as unmoved. A new setting can go to the next unmoved stack after each move.",
           "The top of the Log shows the cards of the last 3 turns: Event cards, spells, Traps that went off and countered cards. Point at one to see who played it and what it did, or click it to go to its space.",
+          "Background music that follows your game: calm, victorious when you\u2019re ahead, desperate when you\u2019re in danger or far behind. Phases and battles change how full it sounds, and your deck adds its own part. It only reacts to what you can see.",
+          "The menu and lobby have their own song. It grows as players lock in and builds up during the countdown.",
+          "New music settings: on or off, its own volume, and your deck\u2019s part. Music is on for PC and off for phones, and pauses while you\u2019re in another tab or app.",
           "At Income, coins fly from your regions and your capital to your gold counter.",
           "Click your gold to see where your next income comes from.",
           "The Recruit pop-up of each unit says what it is for, what it is good against and what it is weak against. On a phone, press and hold a unit to open it.",
@@ -73,7 +76,7 @@ var CHANGELOG = [
           "First game tips: one short line the first time you reach each phase. They turn off after your first game, and you can switch them on again in Settings.",
         ],
       ],
-      ["fixes", ["Slowed units now have 1 less move, as their text says."]],
+      ["fixes", ["Slowed units now have 1 less move, as their text says.", "The Conquest phase no longer stops when a neutral unit has just died on a space."]],
     ],
   },
   {

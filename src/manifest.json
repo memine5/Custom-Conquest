@@ -24,6 +24,12 @@
  },
  {
   "wrap": "script",
+  "engine": "docs/music/music-engine.js",
+  "name": "RealmMusicKit",
+  "gives": "MusicPlayer, DECKS, SONGS, NOTES, kept, keepNotes"
+ },
+ {
+  "wrap": "script",
   "files": [
    "js/110-core.js",
    "js/120-drag-units.js",
@@ -268,6 +274,8 @@
     "js/998-unmoved.js",
     "js/998-shortcuts.js",
     "js/998-card-history.js",
+    "js/998-music-mood.js",
+    "js/998-music.js",
     "js/998-depths-gate.js",
     "js/999-boot.js"
   ]
