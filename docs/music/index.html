@@ -45,10 +45,10 @@ select{padding-right:8px}.row>div>h3+p{margin-top:2px}h3.m{color:var(--gold);mar
  <div class="g" id="parts" role="group" aria-label="Compare the deck layer"><button data-h="song" aria-pressed="false" disabled>Mute deck</button><button data-h="deck" aria-pressed="false" disabled>Only deck</button></div>
 </div></div>
 <main>
-<section><div class="w"><h2>How is your game going?</h2><p>The song changes at the end of a musical phrase. Danger always comes first and can break in sooner. Pick your deck above and it plays its own part, drawn in blue.</p>
+<section><div class="w"><h2>How is your game going?</h2><p>A new mood creeps in under the old song before it takes over. Danger always comes first and can break in sooner. Pick your deck above and it plays its own part, drawn in blue.</p>
  <div class="mix"><div><label for="win">Close to winning</label><input id="win" type="range" min="0" max="100" value="0"><output id="wo"></output></div>
  <div><label for="dan">In danger</label><input id="dan" type="range" min="0" max="100" value="0"><output id="do"></output></div></div>
- <div class="g" style="margin-top:12px"><button id="hold" aria-pressed="false">Change without waiting</button><button id="menu">Menu music</button><button id="ew">Win the game</button><button id="el">Lose the game</button></div>
+ <div class="g" style="margin-top:12px"><button id="hold" aria-pressed="false">Change without waiting</button><button id="toq">Skip to the end of this song</button><button id="menu">Menu music</button><button id="ew">Win the game</button><button id="el">Lose the game</button></div>
  <p style="margin-top:8px">In the game a mood stays for at least 45 seconds, unless danger breaks in. The first button skips that wait while you test.</p></div></section>
 <section><div class="w"><h2>Pretend game</h2><p>About six minutes of a game, with the music changing by itself.</p><div class="g" style="margin-top:10px"><button id="sim">Start pretend game</button><button id="skip">Next event</button></div><ul id="story"></ul></div></section>
 <section><div class="w"><h2>All songs</h2><p>Hear one on its own. It uses the slider of its mood for how strong it sounds.</p><div id="list"></div></div></section>
@@ -91,7 +91,7 @@ function draw(){if(!W)return;const n=mu&&mu.on&&mu.now(),m=n?n.mood:cur;if(m!==c
  if(mu&&mu.on){const t=ac.currentTime,L=W<600?5:9,k=W/L,px=W*.74,top=H*.24,h=H*.56,tl=still?Math.floor(t/2)*2:t;mu.seen=mu.seen.filter(a=>a[0]+a[1]>t-L);
  for(const [a,l,p,tune] of mu.seen){const u=px+(a-tl)*k;if(u>W)continue;const lit=t>=a&&t<a+l,y=top+h*(1-(p-34)/62),w=Math.max(5,l*k*.92);x.globalAlpha=lit?1:(tune?.75:.28)*(a>t?.6:1);x.fillStyle=tune===2?(lit?'#e6fbff':'#7fd4ea'):lit?'#fff6d8':tune?'#ffd77a':'#f6e9d2';if(lit){x.globalAlpha=.25;x.beginPath();x.roundRect(u-5,y-5,w+10,tune?21:17,8);x.fill();x.globalAlpha=1}x.beginPath();x.roundRect(u,y,w,tune?11:7,4);x.fill()}}x.globalAlpha=1}
 let raf=0,told='';const loop=()=>{cancelAnimationFrame(raf);const f=()=>{draw();tell();if(mu&&mu.on)raf=requestAnimationFrame(f)};f()};
-const PART={intro:'Opening',tune:'Tune',soft:'Soft part',hint:'Main theme',outro:'Closing',gap:'A short silence',end:'Ending'};
+const PART={intro:'Opening',tune:'Tune',soft:'Soft part',hint:'Main theme',outro:'Closing',quiet:'Quiet part',end:'Ending'};
 function tell(){const n=mu&&mu.on&&mu.now();let a='Neutral',b='Press play to start.',c='';if(mu&&mu.on){a=n?MOODS[n.mood]:'…';b=n?n.s.name+'. '+PART[n.role]+(n.lead?' on the '+LEAD[n.lead]:'')+'.':'Preparing the first notes…';const w=mu.want();if(n&&(w!==n.mood||(mu.force&&mu.force!==n.s.id))){const left=Math.ceil(mu.min-(ac.currentTime-mu.since)),waits=mu.stage==='game'&&!mu.force&&w!=='danger'&&w!==mu.mood&&left>0;c=w===mu.mood&&!mu.force?'Changing now':'Next: '+(mu.force?SONGS.find(s=>s.id===mu.force).name:MOODS[w])+(waits?', in about '+left+' seconds':', at the end of this phrase')}}
  const s=a+b+c;if(s===told)return;told=s;$('nm').textContent=a;$('fl').textContent=b;$('next').textContent=c}
 /* ---- songs, ratings, sounds ---- */
@@ -111,7 +111,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id==='menu')stage('menu');else if(b.id==='ew'||b.id==='el'){if(sim)endSim();stage(b.id==='ew'?'win':'lose')}
  else if(b.id==='copy'){const ok=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy my notes',1500)},no=()=>{$('note').value=text();$('note').select()};navigator.clipboard?navigator.clipboard.writeText(text()).then(ok,no):no()}});
 for(const i of['win','dan'])$(i).oninput=()=>{if(mu&&mu.on&&mu.stage!=='game'&&mu.stage!=='win'&&mu.stage!=='lose')mu.stage='game';if(mu&&mu.force&&SONGS.find(s=>s.id===mu.force).mood!==(i==='win'?'victory':'danger')){mu.force=null;ui()}sit()};
-const hear=v=>{document.querySelectorAll('[data-h]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.h===v);b.disabled=!$('deck').value});audio();mu.hear(v)};$('deck').onchange=()=>{sit();hear('')};$('vol').oninput=()=>{setVol();mem.vol=+$('vol').value;keep()};$('note').oninput=()=>{mem.note=$('note').value;keep()};
+$('toq').onclick=()=>{audio();mu.hop=true;if(!mu.on)$('play').click()};const hear=v=>{document.querySelectorAll('[data-h]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.h===v);b.disabled=!$('deck').value});audio();mu.hear(v)};$('deck').onchange=()=>{sit();hear('')};$('vol').oninput=()=>{setVol();mem.vol=+$('vol').value;keep()};$('note').oninput=()=>{mem.note=$('note').value;keep()};
 const sized=new ResizeObserver(()=>{if(cv.clientWidth!==W||cv.clientHeight!==H)size()});sized.observe(cv);
 sit();ui();size();window.MUSICPAGE={mu:()=>mu,text};
 }

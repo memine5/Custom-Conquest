@@ -294,38 +294,81 @@ function band(s, role, lv, R, last, own) {
   P.lead = tune ? lead : null;
   return P;
 }
-/* an endless song sheet for one mood: whole songs with an opening, tunes, soft parts and an ending, then a short quiet gap.
+/* the soft bed under the quiet parts: held chords, plus the pulse that keeps a mood going */
+function bedNotes(s, c, len, v) {
+  const calm = s.mood === "neutral" || s.mood === "menu", S = beatsOf(s), N = barNotes([{ i: calm ? "strings" : s.mood === "victory" ? "horn" : "choir", k: "pad", oct: -1, v: v * (calm ? 0.62 : s.mood === "victory" ? 0.36 : 0.75) }], { c, n: 0 }, s.mode, s.beats);
+  return N.map((n) => ((n[1] = len * s.beats), n)).concat(calm ? barNotes([{ i: "bass", k: "bass", pat: [[0, 0]], v: 0.2 * v }], { c, n: 0 }, s.mode, s.beats) : [], pulse(s, S, v));
+}
+const pulse = (s, S, v) => (s.mood === "victory" ? S.strong.map((t) => [t, 0.2, 36, (t ? 0.26 : 0.4) * v, "drum", 0]) : s.mood === "danger" ? S.heart.map((t) => [t, 0.2, 36, (t ? 0.32 : 0.5) * v, "war", 0]) : []);
+/* before a mood takes over, its low notes and drums creep in under the song that is still playing, on that song's own beat */
+function creepNotes(to, b, n) {
+  const S = beatsOf(b.s), L = b.s.beats, v = n ? 1 : 0.65, D = HOME - 24;
+  if (to === "danger") return [[0, L, D, 0.7 * v, "drone", 0], ...pulse({ mood: to }, S, v * 1.1)];
+  if (to === "victory") return [[0, L, D + 12, 0.34 * v, "horn", 0], [0, 1, D, 0.42 * v, "bass", 0], ...pulse({ mood: to }, S, v * 1.3), ...S.weak.map((t) => [t, 0.2, 36, 0.2 * v, "drum", 0])];
+  return [[0, L, D + 12, 0.7 * v, "strings", 0], [0, L, D + 19, 0.6 * v, "strings", 0]];
+}
+/* who joins first when a song grows out of the quiet: 0 low notes and drums, 1 bass and chords, 2 the figure, 3 the rest */
+const JOIN = { drone: 0, war: 0, drum: 0, choir: 0, bass: 1, tick: 1, strings: 1 };
+/* an endless song sheet for one mood: whole songs with an opening, tunes, soft parts and an ending where the players leave one by one, then a quiet part on a soft bed.
    st.lv() is asked every bar, so players join and leave as things get better or worse. */
 function* compose(mood, st, R) {
-  let old = [], lead = null, turn = 0;
+  let old = [], lead = null, turn = 0, quick = st.quick;
   for (;;) {
     const lv0 = st.lv(), fit = SONGS.filter((s) => s.mood === mood && (!s.lv || (lv0 >= s.lv[0] && lv0 <= s.lv[1])));
     let s = st.force ? SONGS.find((x) => x.id === st.force && x.mood === mood) : null;
     if (!s) { const fresh = fit.filter((x) => !old.includes(x.id)); s = pick(R, fresh.length ? fresh : fit.filter((x) => x.id !== old[0]).length ? fit.filter((x) => x.id !== old[0]) : fit); }
     old = [s.id].concat(old).slice(0, mood === "neutral" ? 3 : 1);
     turn++;
-    const calm = mood === "neutral" || mood === "menu", rows = [["intro", "A", calm ? 4 : 2], ["tune", "A", 8], ["tune", R() < 0.35 ? "A" : "B", 8]];
+    const calm = mood === "neutral" || mood === "menu", rows = [["intro", "A", calm || !quick ? 4 : 2], ["tune", "A", 8], ["tune", R() < 0.35 ? "A" : "B", 8]];
     if (calm || R() < 0.4) rows.push(["soft", pick(R, ["A", "B"]), pick(R, [4, 4, 8])]);
     if (mood !== "menu" && turn % 2 === 0) rows.push(["hint", "H", 4]);
     rows.push(["tune", "B", 8], ["tune", "A", 8]);
     if (R() < 0.4) rows.splice(rows.length - 1, 0, ["soft", "B", 4], ["tune", "B", 8]);
-    if (calm) rows.push(["outro", "A", 4]);
-    let seen = 0, sec = 0;
+    let seen = 0, sec = 0, last = null, left = false;
+    const bar = s.beats * 60 / s.bpm, spb = 60 / s.bpm;
     for (const [role, k, len] of rows) {
       const S = k === "H" ? (s.beats === 3 ? HINT3 : HINT4) : s[k], how = role !== "tune" || seen < 2 ? "plain" : pick(R, ["plain", "ornament", "ornament", "new"]), M = varyMel(readMel(S.mel), S.ch, how, R), parts = band(s, role, lv0, R, lead, st.own);
       if (parts.lead) lead = parts.lead;
       if (role === "tune") seen++;
       sec++;
       for (let n = 0; n < len; n++) {
-        const lv = st.lv(), out = s.lv && !st.force && (lv < s.lv[0] || lv > s.lv[1]), bar = { c: S.ch[n], mel: M[n], n };
-        const N = barNotes(parts.filter((p) => (!p.min || lv >= p.min) && (!p.max || lv <= p.max)), bar, s.mode, s.beats);
-        yield { s, role, lead: parts.lead, how, n, c: S.ch[n], nx: S.ch[n + 1] || S.ch[0], mel: parts.lead ? M[n] : null, sec: turn * 100 + sec, lv, N, secs: (s.beats * 60) / s.bpm, spb: 60 / s.bpm };
+        const lv = st.lv(), out = left = s.lv && !st.force && (lv < s.lv[0] || lv > s.lv[1]), now = { c: S.ch[n], mel: M[n], n };
+        const at = role === "intro" ? (len === 2 ? 1 + n * 2 : n) : 3, set = parts.filter((p) => (!p.min || lv >= p.min) && (!p.max || lv <= p.max)), N = barNotes(set.filter((p) => at === 3 || (p.k === "perc" || p.k === "pad" ? JOIN[p.i] || 0 : p.k === "arp" ? (calm ? 1 : 2) : (JOIN[p.i] ?? 3)) <= at), now, s.mode, s.beats);
+        if (role === "intro" && (calm || (n === 0 && len === 4))) N.push(...bedNotes(s, S.ch[n], 1, [1, 0.85, 0.65, 0.45][n]).filter((x) => !PERC.includes(x[4])));
+        if (role === "intro" && calm && n > 1) N.push(...barNotes([{ i: "bass", k: "bass", pat: [[0, 0]], v: 0.4 }], now, s.mode, s.beats));
+        yield { s, role, lead: parts.lead, how, n, c: S.ch[n], nx: S.ch[n + 1] || S.ch[0], mel: parts.lead ? M[n] : null, sec: turn * 100 + sec, lv, N, secs: bar, spb };
+        if (role === "tune") last = parts;
         if (out && n % 4 === 3) break;
       }
-      if (s.lv && !st.force && (st.lv() < s.lv[0] || st.lv() > s.lv[1])) break;
+      if (left) break;
     }
-    const gap = mood === "neutral" ? 4 + R() * 5 : mood === "menu" ? 3 + R() * 3 : 1.2 + R() * 1.5;
-    yield { s, role: "gap", n: 3, c: 1, N: [], secs: gap, spb: 60 / s.bpm };
+    /* the end: the last phrase once more while the drums, then the bass, then the figure leave, and the tune rests on its last note over the bed */
+    const E = s.A.ch[7] === 1 || s.B.ch[7] !== 1 ? s.A : s.B, ch = E.ch.slice(), M = readMel(E.mel), base = { s, lead, how: "plain", secs: bar, spb };
+    if (ch[7] !== 1) { const d = M[7][0][0]; ch[7] = 1; M[7] = [[[1, 3, 5, 8].reduce((a, x) => (Math.abs(x - d) < Math.abs(a - d) ? x : a)), s.beats]]; }
+    if (last) for (let n = left ? 2 : 0; n < 4; n++) {
+      const lv = st.lv(), set = last.filter((p) => (!p.min || lv >= p.min) && (!p.max || lv <= p.max) && p.k !== "perc" && p.k !== "drone" && !(n && p.k === "bass") && !(n > 1 && p.k !== "mel" && p.k !== "arp") && !(n > 2 && p.k !== "mel")), now = { c: ch[n + 4], mel: M[n + 4], n };
+      let N = barNotes(set, now, s.mode, s.beats);
+      if (n === 2) N = N.filter((x) => x[5] || x[0] < s.beats / 2);
+      if (n === 2) N.forEach((x) => (x[5] ? 0 : (x[3] *= 0.75)));
+      N.push(...(n < 2 ? pulse(s, beatsOf(s), 1).concat(calm ? bedNotes(s, now.c, 1, 0.35 + n * 0.2) : []) : bedNotes(s, now.c, 1, n === 2 ? 0.7 : 1)));
+      yield { ...base, role: "outro", n, c: now.c, nx: n < 3 ? ch[n + 5] : 1, mel: M[n + 4], sec: turn * 100 + 90, lv, N };
+    }
+    quick = left;
+    if (left) continue;
+    /* the quiet part: only the bed, and in calm songs a lonely harp or lute. A battle cuts it short. */
+    const flat = (c) => { const f = MODES[s.mode], a = (((c - 1) % 7) + 7) % 7; return f[(a + 4) % 7] + (a + 4 > 6 ? 12 : 0) - f[a] !== 7; };
+    const want = calm ? 20 + R() * 8 : mood === "victory" ? 5 + R() * 2 : 6 + R() * 3, bars = Math.max(2, 2 * Math.round(want / bar / 2)), others = [...new Set(s.A.ch.concat(s.B.ch))].filter((c) => c !== 1 && !flat(c)), solo = pick(R, ["harp", "lute"]);
+    let c = 1, p = 5, still = 0;
+    for (let n = 0; n < bars; n++) {
+      if (n && n % 2 === 0) { if (st.battle && st.battle() && n * bar > 4) break; c = c !== 1 || n >= bars - 2 || !others.length ? 1 : pick(R, others); }
+      const N = n % 2 ? pulse(s, beatsOf(s), 0.9) : bedNotes(s, c, 2, 1);
+      if (calm && (still || R() < 0.6)) {
+        const S = beatsOf(s), ts = pick(R, [[S.strong[0]], [S.weak[0]], [S.weak[0], S.weak[1]], [S.strong[0], S.weak[0], S.weak[1]]]);
+        for (const t of ts) { const T = triad(c).flatMap((d) => [d, d + 7]).filter((d) => d >= 1 && d <= 10 && d !== p).sort((x, y) => Math.abs(x - p) - Math.abs(y - p)); p = T[R() < 0.65 ? 0 : 1]; N.push([t, 1, HOME + MODES[s.mode][(p - 1) % 7] + 12 * Math.floor((p - 1) / 7), t ? 0.42 : 0.5, solo, 0]); }
+        still = 0;
+      } else still = 1;
+      yield { ...base, lead: "", role: "quiet", n, c, nx: c, mel: null, sec: turn * 100 + 95, lv: st.lv(), N };
+    }
   }
 }
 function* ending(which) {
@@ -349,7 +392,7 @@ function battleNotes(b) {
    m is its memory: what it does in this section and the note it was on, so it moves in small steps. */
 const beatsOf = (s) => (s.jig ? { one: [0], heart: [0, 0.5], strong: [0, 1.5], weak: [1, 2.5], off: [0.5, 2] } : s.beats === 3 ? { one: [0], heart: [0, 0.5], strong: [0], weak: [1, 2], off: [0.5, 1.5, 2.5] } : { one: [0], heart: [0, 0.5], strong: [0, 2], weak: [1, 3], off: [0.5, 1.5, 2.5, 3.5] });
 function deckNotes(id, b, m, R) {
-  if (b.role === "gap" || b.stop) return [];
+  if (b.role === "quiet" || (b.role === "outro" && b.n > 1) || b.stop) return [];
   const [ins, how, oct0, vol, noise, calmB, boldB, nv] = DECKS[id], s = b.s, mood = s.mood || s.id, L = s.beats, S = beatsOf(s), sad = mood === "danger" || mood === "lose", calm = mood === "neutral" || mood === "menu" || mood === "lose" || (sad && b.lv < 2), bold = !calm && b.lv > 1;
   if (m.id !== id || m.sec !== b.sec || m.s !== s) {
     const fresh = m.id !== id, was = m.plan, tune = b.role === "tune" || b.role === "hint";
@@ -407,7 +450,7 @@ function deckNotes(id, b, m, R) {
     const rub = (n, q) => tune.some(([f, t, c]) => Math.min(n[0] + n[1], t) - Math.max(n[0], f) >= 0.45 && [1, 11].includes((((q - HOME - c) % 12) + 12) % 12));
     for (let i = N.length - 1; i >= 0; i--) if (rub(N[i], N[i][2])) { const q = [1, -1, 2, -2, 3, -3, 4, -4, 5, -5].map((k) => N[i][2] + k).find((k) => T.some((d) => pc(d) === (((k - HOME) % 12) + 12) % 12) && !rub(N[i], k)); if (q === undefined) N.splice(i, 1); else N[i][2] = q; }
   }
-  if (noise && b.role !== "end" && b.role !== "soft") {
+  if (noise && b.role !== "end" && b.role !== "soft" && b.role !== "outro") {
     const ts = new Set((bold ? boldB : calmB).flatMap((k) => S[k]));
     if (b.n % 4 === 3 && nv >= 0.4) S.off.slice(-1).forEach((t) => ts.add(t));
     if (!(calm && b.n % 2 && noise !== "tick")) for (const t of ts) N.push([t, 0.2, 36, (t ? (hard(t) ? 0.75 : 0.55) : 1) * nv * (calm ? 0.75 : 1), noise, 2]);
@@ -452,10 +495,11 @@ class MusicPlayer {
   lv(m) { return Math.max(1, this.strength(m === "danger" ? this.sit.danger : this.sit.win)); }
   /* a mood has its own output, so an old song can fade while the next one starts */
   open(m, at) {
-    if (this.bus) { const b = this.bus; b.dry.gain.setTargetAtTime(0, at, 0.55); b.wet.gain.setTargetAtTime(0, at + 0.4, 0.8); setTimeout(() => { b.dry.disconnect(); b.wet.disconnect(); }, (at - this.c.currentTime + 7) * 1000); }
+    const quick = !!this.crept; this.crept = 0;
+    if (this.bus) { const b = this.bus; b.dry.gain.setTargetAtTime(0, at, 0.8); b.wet.gain.setTargetAtTime(0, at + 0.4, 0.8); setTimeout(() => { b.dry.disconnect(); b.wet.disconnect(); }, (at - this.c.currentTime + 7) * 1000); }
     const dry = this.c.createGain(), wet = this.c.createGain(); dry.gain.value = wet.gain.value = LOUD[m]; dry.connect(this.mix); wet.connect(this.rev);
     this.bus = { dry, wet, lanes: {} }; this.mood = m; this.since = at; const f = this.force;
-    this.gen = m === "win" || m === "lose" ? ending(m) : compose(m, { lv: () => this.lv(m), get force() { return f; }, own: this.sit.deck && { breath: "flute", fiddle: "viol" }[DECKS[this.sit.deck][0]] || (this.sit.deck ? DECKS[this.sit.deck][0] : "") }, this.R); this.forced = f;
+    this.gen = m === "win" || m === "lose" ? ending(m) : compose(m, { quick, battle: () => this.stage === "game" && this.sit.battle, lv: () => this.lv(m), get force() { return f; }, own: this.sit.deck && { breath: "flute", fiddle: "viol" }[DECKS[this.sit.deck][0]] || (this.sit.deck ? DECKS[this.sit.deck][0] : "") }, this.R); this.forced = f;
   }
   /* your deck has its own lanes, so it can be muted or heard alone at once */
   part(deck) { return this.sit.hear === (deck ? "song" : "deck") ? 0 : 1; }
@@ -467,13 +511,18 @@ class MusicPlayer {
   }
   /* the notes used last are kept longest */
   buffer(k) { const a = NOTES.get(k); NOTES.delete(k); NOTES.set(k, a); return a; }
-  /* may the song change before this bar? at the end of a phrase, or half a phrase when danger breaks in */
+  /* the mood that is about to take over, or null */
+  coming() {
+    const w = this.want(), M = ["neutral", "victory", "danger"];
+    return w === this.mood || this.stage !== "game" || this.force !== this.forced || !M.includes(this.mood) || (w !== "danger" && this.at - this.since < this.min) ? null : w;
+  }
+  /* may the song change before this bar? A new mood first creeps in under the old song, then takes over after half a phrase at the soonest, sooner when it is danger */
   due() {
-    const w = this.want(), other = w !== this.mood || this.force !== this.forced;
-    if (!other) return false;
-    if (this.stage !== "game" || this.force !== this.forced || !["neutral", "victory", "danger"].includes(this.mood)) return true;
-    if (w !== "danger" && this.at - this.since < this.min) return false;
-    return !this.last || this.last.role === "gap" || (this.last.n + 1) % (w === "danger" ? 2 : 4) === 0;
+    const w = this.want(), to = this.coming();
+    if (!to) return (w !== this.mood || this.force !== this.forced) && (this.stage !== "game" || this.force !== this.forced || !["neutral", "victory", "danger"].includes(this.mood));
+    if (!this.last) return true;
+    const quiet = this.last.role === "quiet";
+    return this.crept >= (to === "danger" || quiet ? 1 : 2) && (quiet || (this.last.n + 1) % 2 === 0);
   }
   async step() {
     if (this.busy) return; this.busy = true;
@@ -484,8 +533,11 @@ class MusicPlayer {
         if (this.due()) { this.open(this.want(), this.at); this.last = null; }
         let r = this.gen.next();
         if (r.done) { this.stage = "menu"; this.open("menu", this.at); r = this.gen.next(); }
+        if (this.hop) { this.hop = false; if (!["win", "lose"].includes(this.mood)) while (r.value.role !== "outro") r = this.gen.next(); }
         const b = r.value; let N = b.N.map((n) => (n[5] && this.stage === "game" ? [n[0], n[1], n[2], n[3] * this.sit.tune, n[4], 1] : n)).filter((n) => n[3] > 0);
-        if (this.stage === "game" && b.role !== "gap" && this.sit.battle) { const has = new Set(N.map((n) => n[4] + n[0])); N = N.concat(battleNotes(b).filter((n) => !has.has(n[4] + n[0]))); }
+        const to = this.coming();
+        if (to) { const k = LOUD[to] / LOUD[this.mood]; N = N.filter((n) => !PERC.includes(n[4]) && !["bass", "chops", "drone"].includes(n[4])).concat(creepNotes(to, b, this.crept || 0).map((n) => ((n[3] *= k), n))); this.crept = (this.crept || 0) + 1; } else this.crept = 0;
+        if (this.stage === "game" && this.sit.battle) { const has = new Set(N.map((n) => n[4] + n[0])); N = N.concat(battleNotes(b).filter((n) => (b.role !== "quiet" || PERC.includes(n[4])) && !has.has(n[4] + n[0]))); }
         if (this.sit.deck) N = N.concat(deckNotes(this.sit.deck, b, (this.mem = this.mem || {}), this.R));
         const K = N.map((n) => noteOf(n, b.spb));
         await makeNotes([...new Map(K.map((k) => [k.key, k])).values()]);
