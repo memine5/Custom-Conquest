@@ -18,6 +18,10 @@ var CHANGELOG = [
     title: "Everything since the last merge",
     areas: [
       [
+        "cards",
+        ["Point at a card you can play to see the spaces it could be used on."],
+      ],
+      [
         "battle",
         [
           "New button in the battle menu, Fight to the end: your side keeps fighting on by itself until the battle is over. Press Stop in the battle window to choose again.",
@@ -28,6 +32,11 @@ var CHANGELOG = [
         [
           "Click an enemy stack to see every space it could move to, tinted red. Click it again or click elsewhere to hide it. Cards can still change how far it moves.",
           "The log is grouped by turn, with filters for battles, cards, gold, the map and only you. Click a line that names a space to go there.",
+          "While you drag a stack, or point at a space with a stack selected, a label says what would happen there: a capture, a battle, a completed region, a dungeon or boarding a ship.",
+          "When a move isn’t possible, the game says why, for example \u201c2 moves too far\u201d or \u201cNeeds a ship\u201d. It never gives away hidden units.",
+          "Capturing the last space of a region now sends a glow around its border and shows the bonus it pays you.",
+          "Picked-up stacks lift off the map, and stacks land with a thud and some dust. Bigger armies land heavier.",
+          "Your capital gets a red edge and two heartbeats play when enemy units you can see could take it, or badly hurt its defenders, on their next move.",
         ],
       ],
       [
@@ -39,6 +48,9 @@ var CHANGELOG = [
       [
         "misc",
         [
+          "At Income, coins fly from your regions and your capital to your gold counter.",
+          "Click your gold to see where your next income comes from.",
+          "The Recruit pop-up of each unit says what it is for, what it is good against and what it is weak against. On a phone, press and hold a unit to open it.",
           "New lobby button, Use my last setup: brings back the map type and size, rules, seats, bots, and your name, colour and deck. Saved modes keep the map type, size and bots too.",
           "First game tips: one short line the first time you reach each phase. They turn off after your first game, and you can switch them on again in Settings.",
         ],

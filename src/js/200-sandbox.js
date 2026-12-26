@@ -467,7 +467,7 @@ var HOWTO = [
   ],
   [
     "Moving",
-    "<p class='hwlead'>Select a stack, then drag it to a highlighted space.</p><ul><li>Click a space, then pick how many units go: all, half, or a stack of one type.</li><li><b>Conquer</b>: sends the selected units to every neutral or empty enemy space they can reach, nearest first.</li><li><b>Spread</b>: pick several reachable spaces, then press Go to deal the units out evenly between them.</li><li>Drag land units onto your own <b>Warship</b> to board it. Units with <b>Flying</b> pass over enemies.</li><li>Moving into an enemy space stops your units there and starts a battle. Moving into an allied space is free.</li><li>In the Plan step, switch on <b>Run my plans when Go starts</b> to send your planned moves out by themselves. All plans advance one space at a time, and a group that meets enemy units stops there for a battle.</li></ul>",
+    "<p class='hwlead'>Select a stack, then drag it to a highlighted space.</p><ul><li>A label over the space says what would happen there, or why the units can’t go there.</li><li>Click a space, then pick how many units go: all, half, or a stack of one type.</li><li><b>Conquer</b>: sends the selected units to every neutral or empty enemy space they can reach, nearest first.</li><li><b>Spread</b>: pick several reachable spaces, then press Go to deal the units out evenly between them.</li><li>Drag land units onto your own <b>Warship</b> to board it. Units with <b>Flying</b> pass over enemies.</li><li>Moving into an enemy space stops your units there and starts a battle. Moving into an allied space is free.</li><li>In the Plan step, switch on <b>Run my plans when Go starts</b> to send your planned moves out by themselves. All plans advance one space at a time, and a group that meets enemy units stops there for a battle.</li></ul>",
     "🧭",
   ],
   [
@@ -477,12 +477,12 @@ var HOWTO = [
   ],
   [
     "Units",
-    "<p class='hwlead'>Every unit has a cost, HP, move, damage dice, a level and keywords that give it special rules.</p><ul><li>Open <b>Recruit → View units</b> in a game, or the Units tab here, to see them all. The Glossary explains each keyword.</li><li><b>Heroes</b> (fighters and wizards) are the only units that can enter dungeons.</li><li><b>Warships</b> carry units across the sea.</li><li><b>Elites</b>: with the Elites modifier on, spend an <b>artifact</b> and 50g in the Recruit phase to recruit an elite. You can have one elite on the board at a time.</li><li>Buy units at your <b>castles</b>: select a castle space, then click a unit. With one castle, bought units go there automatically.</li></ul>",
+    "<p class='hwlead'>Every unit has a cost, HP, move, damage dice, a level and keywords that give it special rules.</p><ul><li>Open <b>Recruit → View units</b> in a game, or the Units tab here, to see them all. Point at a unit, or press and hold it on a phone, to read what it is good and weak against. The Glossary explains each keyword.</li><li><b>Heroes</b> (Fighters, Wizards, Rogues and Priests) are the only units that can enter dungeons.</li><li><b>Warships</b> carry units across the sea.</li><li><b>Elites</b>: with the Elites modifier on, spend an <b>artifact</b> and 50g in the Recruit phase to recruit an elite. You can have one elite on the board at a time.</li><li>Buy units at your <b>castles</b>: select a castle space, then click a unit. With one castle, bought units go there automatically.</li></ul>",
     "🛡️",
   ],
   [
     "Regions and income",
-    "<p class='hwlead'>Holding whole regions is the main way to grow.</p><ul><li>The map is split into <b>regions</b>. The number on a region (like <b>+5</b>) is the gold you earn each Income phase while you hold <b>every space</b> in it. Your heartland is worth +5.</li><li>Everyone gets 15g each Income phase, plus the bonus for each whole region they hold and any Treasure bonuses.</li><li><b>Sea spaces</b> you hold give no region bonus. They count 0.25 points for the Turn limit.</li></ul>",
+    "<p class='hwlead'>Holding whole regions is the main way to grow.</p><ul><li>The map is split into <b>regions</b>. The number on a region (like <b>+5</b>) is the gold you earn each Income phase while you hold <b>every space</b> in it. Your heartland is worth +5.</li><li>Click your gold to see where your next income comes from.</li><li>Everyone gets 15g each Income phase, plus the bonus for each whole region they hold and any Treasure bonuses.</li><li><b>Sea spaces</b> you hold give no region bonus. They count 0.25 points for the Turn limit.</li></ul>",
     "💰",
   ],
   [

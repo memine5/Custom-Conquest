@@ -81,7 +81,8 @@ function mv981Check() {
     try {
       if (it && (it.a === "move" || it.a === "buy") && mvOk()) {
         if (err) mvSound("bad");
-        else if (it.a === "move") {
+        else if (it.a === "move" && reduceMo()) {
+          /* with motion the thud plays when the stack lands (998-move-weight) */
           var to = +it.to,
             mover = G.units.filter(function (x) {
               return it.ids && it.ids[x.id];

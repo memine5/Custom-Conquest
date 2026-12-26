@@ -392,17 +392,21 @@ function polRender() {
   var own = cells.map(function (c) {
     return c.owner + "/" + (c.own2 || 0);
   });
-  if (POL.own && on) {
-    var ch = [];
+  if (POL.own) {
+    var ch = [],
+      cdl = {};
     own.forEach(function (v, n) {
       if (v !== POL.own[n]) ch.push(n);
     });
     if (ch.length && ch.length <= 40) {
       ch.forEach(function (n, i) {
-        if (fogged(n)) return;
+        cdl[n] = on ? Math.min(i, 12) * 70 : 0;
+        if (fogged(n) || !on) return;
         var o = cells[n].owner;
-        polRipple(n, o && F[o] ? F[o].c : "#cbb98a", Math.min(i, 12) * 70);
+        polRipple(n, o && F[o] ? F[o].c : "#cbb98a", cdl[n]);
       });
+      /* a captured space that completes a region: the glow goes on around its border (998-region-done) */
+      if (UI && UI.screen === "game" && !SIMQUIET) rgnCaptured(ch, POL.own, cdl, on);
     }
   }
   POL.own = own;
@@ -424,7 +428,8 @@ function polRender() {
       }
     });
   POL.reg = rg;
-  var gd = (G.gold || []).slice();
+  var gd = (G.gold || []).slice(),
+    paid = coinIncome();
   if (POL.gold && on && !G.sandbox) {
     actSeats().forEach(function (k, i) {
       var a = POL.gold[k],
@@ -432,6 +437,8 @@ function polRender() {
       if (a === undefined || b === undefined || a === b) return;
       var chip = document.querySelectorAll("#hud .chip2")[i];
       if (chip) {
+        /* income: coins fly to the counter (998-coins) */
+        if (paid && k === acting && ctl(k) && coinFly(k, a, b)) return;
         chip.classList.remove("polbump");
         void chip.offsetWidth;
         chip.classList.add("polbump");

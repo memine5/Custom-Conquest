@@ -3369,6 +3369,7 @@ function nextPhase() {
       G.gold[k] += iv;
       if (G.fx.expd) G.fx.expd[k] = 0;
     });
+    G.fx.incn = (G.fx.incn || 0) + 1;
     winCheck("end");
     log(
       "Income collected: " +
@@ -3710,6 +3711,7 @@ function unitTip(d, anchor) {
   t.appendChild(h3);
   var bd = d.elite && d.base ? def(d.base) : null;
   t.appendChild(mk("div", (d.role || "") + (bd ? " \u00b7 elite " + bd.name : ""), "role"));
+  uRoleLines(t, d);
   var st = mk("div", null, "tst");
   [
     ["Lvl", d.lvl],
@@ -3812,6 +3814,7 @@ function hideTip() {
 }
 function tipOn(el, d) {
   if (!d) return;
+  el.__tip = d; /* press and hold on a touch screen (998-unit-roles) */
   if (window.matchMedia && !window.matchMedia("(hover:hover)").matches) return;
   el.addEventListener("mouseenter", function () {
     unitTip(d, el);

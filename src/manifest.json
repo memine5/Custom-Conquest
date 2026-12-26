@@ -248,6 +248,14 @@
     "js/998-log-view.js",
     "js/998-last-setup.js",
     "js/998-first-tips.js",
+    "js/998-region-done.js",
+    "js/998-coins.js",
+    "js/998-move-weight.js",
+    "js/998-capital-alert.js",
+    "js/998-move-preview.js",
+    "js/998-card-targets.js",
+    "js/998-income-info.js",
+    "js/998-unit-roles.js",
     "js/998-depths-gate.js",
     "js/999-boot.js"
   ]

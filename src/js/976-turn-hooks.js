@@ -42,7 +42,13 @@ function t976Check() {
             b = s.gold[k];
           if (!ctl(k) || a === undefined || b === undefined || a === b) return;
           if (b > a) {
-            if (PH[G.ph] !== "Setup" && o.ph !== "Setup") uiSound("goldUp", b - a);
+            /* coins under way: the sound plays when the first one lands */
+            var cl = k === COIN.k ? coinLead() : 0;
+            if (cl)
+              setTimeout(function () {
+                if (sndOk("turn")) uiSound("goldUp", b - a);
+              }, cl);
+            else if (PH[G.ph] !== "Setup" && o.ph !== "Setup") uiSound("goldUp", b - a);
           }
           else uiSound("goldDown");
         });
