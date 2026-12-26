@@ -640,7 +640,7 @@ function makeBar(w, spb) {
 class MusicPlayer {
   constructor(ctx, out, seed) {
     this.c = ctx; this.look = 2.2; this.min = 90; this.seen = []; this.on = false; this.mood = null; this.stage = "game";
-    this.sit = { win: 0, danger: 0, phase: "go", battle: 0, round: 1, near: 1, deck: "", tune: 1 }; this.hist = {}; this.bars = []; this.force = null; this.R = seed ? ((q) => () => (q = (q * 16807) % 2147483647) / 2147483647)(seed) : Math.random;
+    this.sit = { win: 0, danger: 0, phase: "go", battle: 0, round: 1, deck: "", tune: 1 }; this.hist = {}; this.bars = []; this.force = null; this.R = seed ? ((q) => () => (q = (q * 16807) % 2147483647) / 2147483647)(seed) : Math.random;
     this.mix = ctx.createDynamicsCompressor(); this.mix.threshold.value = -12; this.mix.ratio.value = 4; this.mix.release.value = 0.3;
     const top = ctx.createDynamicsCompressor(); top.threshold.value = -4; top.knee.value = 0; top.ratio.value = 20; top.attack.value = 0.002; top.release.value = 0.12; this.mix.connect(top); top.connect(out);
     const T = Math.round(2.6 * ctx.sampleRate), ir = ctx.createBuffer(2, T, ctx.sampleRate); /* the echo has to match the speaker's own rate */
@@ -665,13 +665,12 @@ class MusicPlayer {
   loud(y) {
     const e = this.epic(), fight = this.stage === "game" && this.sit.battle, deck = y === "deck" || y === "deckn";
     if (this.sit.hear === (deck ? "song" : "deck")) return 0;
-    if (y === "hit") return this.near(); /* the closing hit rings on after the battle */
-    if (EPIC[y]) return e ? EPIC[y][e - 1] * this.near() : 0;
+    if (y === "hit") return 1; /* the closing hit rings on after the battle */
+    if (EPIC[y]) return e ? EPIC[y][e - 1] : 0;
     if (y === "fight") return fight && !e ? 1 : 0;
     if (y === "drive") return fight ? 0 : TURN.drive[this.turn()];
     return TURN[y][this.turn()] * (e ? (y === "tune" ? 0.85 : 0.55) : 1);
   }
-  near() { return this.sit.near ? 1 : 0.6; }
   hear(x) { this.sit.hear = x; this.shift(0.03); }
   /* the turn changed: turn the layers up or down in about a second, and add the players that were resting to the bars already on their way */
   shift(tau) {
@@ -681,7 +680,7 @@ class MusicPlayer {
     this.sig = this.now5();
     for (const b of this.bars) if (b.end > t) this.fill(b);
   }
-  now5() { return [this.turn(), this.epic(), this.sit.battle, this.sit.near, this.sit.hear, this.stage].join(); }
+  now5() { return [this.turn(), this.epic(), this.sit.battle, this.sit.hear, this.stage].join(); }
   /* a rise that lands on a huge hit on the next strong beat: a big battle starts, a round begins, or it is over */
   async hit(v, chord) {
     const t = this.c.currentTime; let at = 0, bar = null;
