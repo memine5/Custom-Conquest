@@ -374,6 +374,9 @@ const isBig = (b) => b.units >= BIGUNITS || !!(b.castle || b.boss || b.elites);
 /* layers that repeat the same bar over and over: the whole bar is mixed once and played as one sound, which is much lighter */
 const WHOLE = ["drum", "drive", "fight", "deckn", "ed", "es", "ex", "ld"];
 const layerOf = (p) => p.y || (p.min > 2 || (p.min && p.k !== "pad" && p.k !== "perc") ? "big" : { mel: "tune", har: "fig", arp: "fig", pad: "pad", bass: "low", drone: "low", perc: "drum" }[p.k]);
+/* the four parts of the mix, each with its own volume (level): the tune, the chords and running notes, the bass line, all drums.
+   The deck's own notes are a fifth part, which can only be muted; its light drums go with the percussion. */
+const partOf = (n) => (n[6] === "deck" ? "deck" : PERC.includes(n[4]) || n[4] === "swell" ? "perc" : n[5] === 1 || n[6] === "eh" ? "lead" : n[4] === "bass" || n[4] === "drone" ? "bass" : "harm");
 const inLayer = (N, y) => N.map((n) => ((n[6] = y), n));
 /* the notes of one bar: parts = [{i instrument, k kind, ...}] -> [beat, length, pitch, loudness, instrument, is it the tune, layer] */
 function barNotes(parts, bar, mode, beats) {
@@ -666,7 +669,7 @@ class MusicPlayer {
   /* stage: menu, lobby, countdown (all three play the menu song), game, win, lose. sit.ready = the share of the lobby that is locked in, 0 to 1 */
   constructor(ctx, out, seed) {
     this.c = ctx; this.look = 2.2; this.min = 90; this.seen = []; this.on = false; this.mood = null; this.stage = "game";
-    this.sit = { win: 0, danger: 0, phase: "go", battle: 0, round: 1, deck: "", tune: 1, ready: 0 }; this.hist = {}; this.bars = []; this.force = null; this.R = seed ? ((q) => () => (q = (q * 16807) % 2147483647) / 2147483647)(seed) : Math.random;
+    this.sit = { win: 0, danger: 0, phase: "go", battle: 0, round: 1, deck: "", tune: 1, ready: 0 }; this.vol = { lead: 1, harm: 1, bass: 1, perc: 1, deck: 1 }; this.hist = {}; this.bars = []; this.force = null; this.R = seed ? ((q) => () => (q = (q * 16807) % 2147483647) / 2147483647)(seed) : Math.random;
     this.mix = ctx.createDynamicsCompressor(); this.mix.threshold.value = -12; this.mix.ratio.value = 4; this.mix.release.value = 0.3;
     const top = ctx.createDynamicsCompressor(); top.threshold.value = -4; top.knee.value = 0; top.ratio.value = 20; top.attack.value = 0.002; top.release.value = 0.12; this.mix.connect(top); top.connect(out);
     const T = Math.round(2.6 * ctx.sampleRate), ir = ctx.createBuffer(2, T, ctx.sampleRate); /* the echo has to match the speaker's own rate */
@@ -703,11 +706,13 @@ class MusicPlayer {
     return v * (e ? (y === "tune" ? 0.85 : 0.55) : 1);
   }
   hear(x) { this.sit.hear = x; this.shift(0.03); }
+  /* how loud a part is: 1 = as written */
+  level(part, v) { this.vol[part] = v; this.shift(0.03); }
   /* the turn changed: turn the layers up or down in about a second, and add the players that were resting to the bars already on their way */
   shift(tau) {
     if (!this.bus) return;
     const t = this.c.currentTime;
-    for (const k in this.bus.lanes) this.bus.lanes[k].gain.setTargetAtTime(this.loud(k.split("|")[0]), t, tau || 0.35);
+    for (const k in this.bus.lanes) { const [y, , g] = k.split("|"); this.bus.lanes[k].gain.setTargetAtTime(this.loud(y) * this.vol[g], t, tau || 0.35); }
     this.sig = this.now5();
     for (const b of this.bars) if (b.end > t) this.fill(b);
   }
@@ -718,7 +723,7 @@ class MusicPlayer {
     const end = this.c.currentTime + secs, n = [0, Math.max(1, Math.round(secs)), 36, 1, "swell"], k = { key: "swell|" + n[1], i: "swell", m: 36, d: n[1] };
     await makeNotes([k].concat(BEGIN.map((x) => noteOf(x, 1))));
     if (!this.on || !this.bus || this.stage !== "countdown") return;
-    const s = this.sound(NOTES.get(k.key), end - n[1], 1.1, this.lane("swell", "swell")); this.roll = s;
+    const s = this.sound(NOTES.get(k.key), end - n[1], 1.1, this.lane(["swell", "swell"])); this.roll = s;
   }
   /* someone unlocked: back to the lobby */
   cancel() { this.unroll(); this.stage = "lobby"; if (this.on) this.watch(); }
@@ -731,7 +736,7 @@ class MusicPlayer {
     const t = this.c.currentTime; this.last = null; this.at = t + 1.6; this.open(this.want(), t, 0.12); this.since = this.at; this.sig = this.now5();
     const K = BEGIN.map((n) => noteOf(n, 1)), bus = this.bus;
     await makeNotes(K);
-    if (this.on && bus === this.bus) BEGIN.forEach((n, i) => this.sound(this.buffer(K[i].key), t, n[3], this.lane("hit", n[4])));
+    if (this.on && bus === this.bus) BEGIN.forEach((n, i) => this.sound(this.buffer(K[i].key), t, n[3], this.lane(["hit", n[4]])));
   }
   /* a rise that lands on a huge hit on the next strong beat: a big battle starts, a round begins, or it is over */
   async hit(v, chord) {
@@ -744,7 +749,7 @@ class MusicPlayer {
     const K = N.map((n) => noteOf(n, 1));
     await makeNotes(K);
     if (!this.on || bus !== this.bus) return;
-    N.forEach((n, i) => this.sound(NOTES.get(K[i].key), at + (n[0] < 0 ? -1 : 0), n[3] * v, this.lane("hit", n[4])));
+    N.forEach((n, i) => this.sound(NOTES.get(K[i].key), at + (n[0] < 0 ? -1 : 0), n[3] * v, this.lane(["hit", n[4]])));
   }
   sound(buf, at, v, to) {
     const s = this.c.createBufferSource(), g = this.c.createGain(), t = this.c.currentTime + 0.02;
@@ -753,9 +758,9 @@ class MusicPlayer {
     s.onended = () => g.disconnect();
     return s;
   }
-  lane(y, i) {
-    const L = this.bus.lanes, k = y + "|" + i;
-    if (!L[k]) { const g = this.c.createGain(), p = this.c.createStereoPanner(), w = this.c.createGain(); p.pan.value = PAN[i]; w.gain.value = WET[i]; g.connect(p); p.connect(this.bus.dry); g.connect(w); w.connect(this.bus.wet); g.gain.value = this.loud(y); L[k] = g; if (this.fresh) { g.gain.value = 0; g.gain.setTargetAtTime(this.loud(y), this.c.currentTime, 0.3); } }
+  lane([y, i], g = partOf([0, 0, 0, 0, i, 0, y])) {
+    const L = this.bus.lanes, k = y + "|" + i + "|" + g, v = this.loud(y) * this.vol[g];
+    if (!L[k]) { const g = this.c.createGain(), p = this.c.createStereoPanner(), w = this.c.createGain(); p.pan.value = PAN[i]; w.gain.value = WET[i]; g.connect(p); p.connect(this.bus.dry); g.connect(w); w.connect(this.bus.wet); g.gain.value = v; L[k] = g; if (this.fresh) { g.gain.value = 0; g.gain.setTargetAtTime(v, this.c.currentTime, 0.3); } }
     return L[k];
   }
   /* plays the layers of a bar that can be heard now and are not on their way yet */
@@ -774,10 +779,10 @@ class MusicPlayer {
       if (old(n[6])) return;
       const t = B.t + n[0] * b.spb + (late ? 0 : Math.random() * 0.012), len = n[1] * b.spb;
       if (t < now() + 0.02 && !(len > 0.8 && t + len > now() + 0.5)) return;
-      this.sound(this.buffer(K[j].key), t, n[3] * (0.92 + Math.random() * 0.16), this.lane(n[6], n[4]));
-      if (!PERC.includes(n[4])) this.seen.push([t, len, n[2], n[5]]);
+      this.sound(this.buffer(K[j].key), t, n[3] * (0.92 + Math.random() * 0.16), this.lane([n[6], n[4]], partOf(n)));
+      this.seen.push([t, len, n[2], partOf(n), n[4]]);
     });
-    for (const w of W) { if (old(w.y)) continue; this.sound(this.buffer(w.key), B.t, 0.96 + Math.random() * 0.08, this.lane(w.y, w.i)); if (!PERC.includes(w.i)) w.N.forEach((n) => this.seen.push([B.t + n[0] * b.spb, n[1] * b.spb, n[2], 0])); }
+    for (const w of W) { if (old(w.y)) continue; this.sound(this.buffer(w.key), B.t, 0.96 + Math.random() * 0.08, this.lane([w.y, w.i], partOf(w.N[0]))); w.N.forEach((n) => this.seen.push([B.t + n[0] * b.spb, n[1] * b.spb, n[2], partOf(n), n[4]])); }
     this.fresh = false;
     let size = kept(); for (const [k, a] of NOTES) { if (size < KEEP) break; size -= a.length * 4; NOTES.delete(k); }
   }
