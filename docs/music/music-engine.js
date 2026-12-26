@@ -378,6 +378,8 @@ const layerOf = (p) => p.y || (p.min > 2 || (p.min && p.k !== "pad" && p.k !== "
    The deck's own notes are a fifth part, which can only be muted; its light drums go with the percussion. */
 const partOf = (n) => (n[6] === "deck" ? "deck" : PERC.includes(n[4]) || n[4] === "swell" ? "perc" : n[5] === 1 || n[6] === "eh" ? "lead" : n[4] === "bass" || n[4] === "drone" ? "bass" : "harm");
 const inLayer = (N, y) => N.map((n) => ((n[6] = y), n));
+/* the notes of a held chord share one note's loudness, so the chords stay under the tune instead of adding up */
+const CHORD = 0.6;
 /* the notes of one bar: parts = [{i instrument, k kind, ...}] -> [beat, length, pitch, loudness, instrument, is it the tune, layer] */
 function barNotes(parts, bar, mode, beats) {
   const sc = MODES[mode], P = (d, o) => HOME + 12 * (o || 0) + sc[(((d - 1) % 7) + 7) % 7] + 12 * Math.floor((d - 1) / 7), T = triad(bar.c), cn = (i) => T[i % 3] + 7 * Math.floor(i / 3), N = [];
@@ -388,7 +390,7 @@ function barNotes(parts, bar, mode, beats) {
       let x = 0;
       for (const [d, l] of bar.mel || []) { if (d !== null && (p.k === "mel" || x % 1 === 0)) N.push([x, l * 0.96, P(d - (p.k === "har" ? 2 : 0), p.oct), p.v * (x ? 0.88 : 1), p.i, p.k === "mel" ? 1 : 0]); x += l; }
     } else if (p.k === "arp") p.pat.forEach(([b, i], j) => b < beats && N.push([b, 1, P(cn(i), p.oct), p.v * (j ? 0.8 : 1), p.i, 0]));
-    else if (p.k === "pad") T.forEach((d) => N.push([0, beats, P(d, p.oct), p.v, p.i, 0]));
+    else if (p.k === "pad") T.forEach((d) => N.push([0, beats, P(d, p.oct), p.v * (p.alone ? 1 : CHORD), p.i, 0]));
     else if (p.k === "bass") p.pat.forEach(([b, i]) => b < beats && N.push([b, p.len || 1, P(T[i ? 2 : 0], -2 + (p.oct || 0)), p.v, p.i, 0]));
     else if (p.k === "drone") bar.n % 4 || N.push([0, beats * 4, P(1, -2), p.v, p.i, 0]);
     else p.pat.forEach(([b, v]) => b < beats && N.push([b, 0.2, 36, v * (p.v || 1), p.i, 0]));
@@ -429,10 +431,12 @@ function band(s, role, lv, R, last, own, arpNo) {
   return P;
 }
 /* the soft bed under the quiet parts: held chords, plus the pulse that keeps a mood going */
-function bedNotes(s, c, len, v) {
-  const calm = s.mood === "neutral" || s.mood === "menu", S = beatsOf(s), N = barNotes([{ i: calm ? "strings" : s.mood === "victory" ? "horn" : "choir", k: "pad", oct: -1, v: v * (calm ? 0.62 : s.mood === "victory" ? 0.36 : 0.75) }], { c, n: 0 }, s.mode, s.beats);
+function bedNotes(s, c, len, v, under) {
+  const calm = s.mood === "neutral" || s.mood === "menu", S = beatsOf(s), N = barNotes([{ i: calm ? "strings" : s.mood === "victory" ? "horn" : "choir", k: "pad", alone: !under, oct: -1, v: v * (calm ? 0.62 : s.mood === "victory" ? 0.36 : 0.75) }], { c, n: 0 }, s.mode, s.beats);
   return inLayer(N.map((n) => ((n[1] = len * s.beats), n)).concat(calm ? barNotes([{ i: "bass", k: "bass", pat: [[0, 0]], v: 0.2 * v }], { c, n: 0 }, s.mode, s.beats) : [], pulse(s, S, v)), "bed");
 }
+/* the same bed under a song that is playing. A player who already holds the chord in this bar doesn't play it twice. */
+const bedUnder = (b) => inLayer(bedNotes(b.s, b.c, 1, 0.55, true), "calm").filter((n) => PERC.includes(n[4]) || n[4] === "bass" || !b.N.some((x) => x[6] === "pad" && x[4] === n[4]));
 const pulse = (s, S, v) => (s.mood === "victory" ? S.strong.map((t) => [t, 0.2, 36, (t ? 0.26 : 0.4) * v, "drum", 0]) : s.mood === "danger" ? S.heart.map((t) => [t, 0.2, 36, (t ? 0.32 : 0.5) * v, "war", 0]) : []);
 /* before a mood takes over, its low notes and drums creep in under the song that is still playing, on that song's own beat */
 const creepNotes = (to, b, n) => inLayer(creep(to, b, n), "creep");
@@ -553,7 +557,7 @@ function epicNotes(b, round) {
   const q = !s.jig && b.spb > 0.5 ? 0.25 : 0.5;
   for (let t = 0, i = 0; t < L - 0.01; t += q, i++) { const on = S.strong.includes(t); add("es", "chops", t, 0.25, P(T[[0, 0, 2, 0, 1, 0, 2, 1][i % 8]], -1), on ? 0.95 : 0.6); if (on || i % 4 === 2) add("es", "chops", t, 0.25, P(T[0], -2), 0.8); }
   if (b.n % 2 === 0) { add("eb", "brass", 0, L, P(T[0], -2), 1); add("eb", "brass", 0, L, P(T[0], -1), 0.7); } else { add("eb", "brass", 0, mid, P(T[0], -1), 0.8); add("eb", "brass", mid, L - mid, P(T[2], -1), 0.95); add("eb", "brass", 0, L, P(T[0], -2), 0.8); }
-  if (round > 1) for (const d of T) { add("ec", "choir", 0, L, P(d, 0), 0.75); if (d === T[0]) add("ec", "choir", 0, L, P(d, -1), 0.8); }
+  if (round > 1) for (const d of T) { add("ec", "choir", 0, L, P(d, 0), 0.53); if (d === T[0]) add("ec", "choir", 0, L, P(d, -1), 0.56); }
   if (round > 2) {
     let x = 0;
     if (b.mel) for (const [d, l] of b.mel) { if (d !== null) add("eh", "brass", x, l * 0.95, P(d, d > 7 ? -1 : 0), 0.9); x += l; }
@@ -831,8 +835,8 @@ class MusicPlayer {
         const to = this.coming();
         if (to) { const k = LOUD[to] / LOUD[this.mood]; N = N.filter((n) => !["drum", "low", "big"].includes(n[6])).concat(creepNotes(to, b, this.crept || 0).map((n) => ((n[3] *= k), n))); this.crept = (this.crept || 0) + 1; } else this.crept = 0;
         N = N.concat(this.deckPart(b));
-        if (game) N = N.concat(inLayer(bedNotes(b.s, b.c, 1, 0.55), "calm"), driveNotes(b), battleNotes(b), epicNotes(b, 3));
-        else if (this.mood === "menu") N = N.concat(b.role === "quiet" ? [] : inLayer(bedNotes(b.s, b.c, 1, 0.55), "calm"), driveNotes(b), lobbyNotes(b));
+        if (game) N = N.concat(bedUnder(b), driveNotes(b), battleNotes(b), epicNotes(b, 3));
+        else if (this.mood === "menu") N = N.concat(b.role === "quiet" ? [] : bedUnder(b), driveNotes(b), lobbyNotes(b));
         if (this.at < this.c.currentTime + 0.02) { this.at = this.c.currentTime + 0.05; this.late = (this.late || 0) + 1; }
         const B = { t: this.at, end: this.at + b.secs, b, N, bus: this.bus, v: this.sit.deck, done: new Set() }, t = this.c.currentTime;
         this.bars = this.bars.filter((x) => x.end > t - 1).concat(B);
