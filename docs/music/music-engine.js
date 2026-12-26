@@ -16,14 +16,15 @@ function env(p, t, a, hold, r, g) {
   p.linearRampToValueAtTime(0, t + Math.max(a, hold) + r);
 }
 /* a plucked string, worked out sample by sample (Karplus-Strong) and kept per pitch */
-function pluckBuf(c, K, m, bright, secs) {
-  const key = m + "|" + bright;
+function pluckBuf(c, K, m, bright, secs, soft) {
+  const key = m + "|" + bright + "|" + (soft || 0);
   if (K[key]) return K[key];
   const sr = c.sampleRate, f = hz(m), s = 0.5, P = sr / f - s, N = Math.floor(P - 0.1), d = P - N, C = (1 - d) / (1 + d);
   const n = Math.floor(sr * secs), b = c.createBuffer(1, n, sr), o = b.getChannelData(0), q = new Float32Array(N);
   let lp = 0, seed = 7 + m;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
   for (let i = 0; i < N; i++) { lp += (rnd() - lp) * bright; q[i] = lp; }
+  if (soft) for (let i = 0, x = 0; i < 2 * N; i++) { x += (q[i % N] - x) * bright; q[i % N] = x; } /* a round, nylon tone instead of a twang */
   let mean = 0; for (const x of q) mean += x / N;
   for (let i = 0; i < N; i++) q[i] -= mean;
   const dec = Math.pow(0.001, 1 / (f * (secs * 1.15)));
@@ -31,9 +32,10 @@ function pluckBuf(c, K, m, bright, secs) {
   for (let i = 0; i < n; i++) {
     const x = q[k], l = x * (1 - s) + px * s, a = C * l + pl - C * pa;
     px = x; pl = l; pa = a; q[k] = a * dec; k = (k + 1) % N;
-    const e = Math.min(1, i / 40) * Math.min(1, (n - i) / (sr * 0.15));
+    const e = Math.min(1, i / (soft || 40)) * Math.min(1, (n - i) / (sr * 0.15));
     o[i] = x * e; pk = Math.max(pk, Math.abs(o[i]));
   }
+  if (soft) { let e = 0; const w = Math.floor(sr / 4); for (let i = 0; i < w; i++) e += o[i] * o[i]; pk = Math.sqrt(e / w) * 3.4; } /* every pitch equally loud */
   for (let i = 0; i < n; i++) o[i] /= pk || 1;
   return (K[key] = b);
 }
@@ -72,9 +74,10 @@ function thump(c, out, t, f0, f1, d, g) {
   v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + 0.004); v.gain.exponentialRampToValueAtTime(0.0008, t + d);
   o.connect(v); v.connect(out); o.start(t); o.stop(t + d + 0.02);
 }
-const pluck = (bright, secs, gain) => (c, K, out, t, d, m, v) => {
+/* soft = how many samples the start of a note takes: more is a gentler touch */
+const pluck = (bright, secs, gain, soft) => (c, K, out, t, d, m, v) => {
   const s = c.createBufferSource(), g = c.createGain();
-  s.buffer = pluckBuf(c, K, m, bright, secs); g.gain.value = v * gain; s.connect(g); g.connect(out); s.start(t);
+  s.buffer = pluckBuf(c, K, m, bright, secs, soft); g.gain.value = v * gain; s.connect(g); g.connect(out); s.start(t);
 };
 const partials = (list, secs, gain, fast) => (c, K, out, t, d, m, v) => {
   const f = hz(m);
@@ -92,7 +95,7 @@ const bowed = (dets, cut, a, r, gain, vib) => (c, K, out, t, d, m, v) => {
   if (vib) wob(c, os, t, end, 5.1, vib, Math.min(0.7, d * 0.6 + 0.05));
 };
 const INST = {
-  lute: pluck(0.55, 1.9, 0.5),
+  lute: pluck(0.42, 1.9, 0.29, 190),
   harp: pluck(0.3, 2.8, 0.55),
   bass: pluck(0.16, 2.2, 0.75),
   box: partials([[1, 1, 1], [3.01, 0.22, 0.5], [6.2, 0.08, 0.2]], 1.7, 0.3, 0.003),
@@ -170,6 +173,8 @@ const INST = {
   anvil: (c, K, out, t, d, m, v) => partials([[1, 1, 1], [1.51, 0.7, 0.7], [2.63, 0.5, 0.4], [4.2, 0.3, 0.2]], 0.9, 0.16, 0.002)(c, K, out, t, d, 79, v),
 };
 const PERC = ["drum", "war", "shaker", "tamb", "tick", "anvil", "taiko", "rise", "boom"];
+/* all percussion, 1 = as written above. It is worked into the notes when they are made, so it costs nothing while playing. */
+const PERCUP = 1.25;
 
 
 /* ---------- the songs ----------
@@ -640,7 +645,7 @@ async function makeNotes(list) {
     for (let J; (J = jobs.shift()); ) {
       const long = Math.max(...J.map((k) => k.d)) + 4.7, c = new OfflineAudioContext(J.length, Math.ceil(long * sr), sr), mg = c.createChannelMerger(J.length);
       mg.connect(c.destination);
-      J.forEach((k, n) => { const g = c.createGain(); g.channelCount = 1; g.channelCountMode = "explicit"; g.connect(mg, 0, n); INST[k.i](c, K, g, 0, k.d, k.m, 1); });
+      J.forEach((k, n) => { const g = c.createGain(); g.channelCount = 1; g.channelCountMode = "explicit"; if (PERC.includes(k.i)) g.gain.value = PERCUP; g.connect(mg, 0, n); INST[k.i](c, K, g, 0, k.d, k.m, 1); });
       const b = await c.startRendering();
       J.forEach((k, n) => { const a = b.getChannelData(n); let e = a.length; while (e > 1 && Math.abs(a[e - 1]) < 2e-5) e--; const nb = new AudioBuffer({ length: e, sampleRate: sr }); nb.copyToChannel(a.subarray(0, e), 0); NOTES.set(k.key, nb); });
     }
