@@ -7,8 +7,8 @@ const MODES = {
 };
 /* ---------- instruments: each plays one note into `out` ---------- */
 const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-const PAN = { lute: -0.3, harp: 0.3, box: 0.35, bell: 0.25, flute: 0.12, viol: -0.15, strings: 0, choir: 0, horn: -0.25, organ: 0.1, bass: 0, drone: 0, glass: 0.3, drum: 0, war: 0, shaker: 0.4, tamb: 0.35, anvil: -0.35, tick: 0.3, chops: 0.2, fiddle: 0.25, breath: -0.3, taiko: 0, brass: -0.1, rise: 0, boom: 0 };
-const WET = { lute: 0.22, harp: 0.35, box: 0.4, bell: 0.55, flute: 0.35, viol: 0.35, strings: 0.4, choir: 0.6, horn: 0.45, organ: 0.35, bass: 0.1, drone: 0.25, glass: 0.55, drum: 0.2, war: 0.35, shaker: 0.1, tamb: 0.2, anvil: 0.4, tick: 0.25, chops: 0.2, fiddle: 0.3, breath: 0.5, taiko: 0.35, brass: 0.45, rise: 0.4, boom: 0.5 };
+const PAN = { lute: -0.3, harp: 0.3, box: 0.35, bell: 0.25, flute: 0.12, viol: -0.15, strings: 0, choir: 0, horn: -0.25, organ: 0.1, bass: 0, drone: 0, glass: 0.3, drum: 0, war: 0, shaker: 0.4, tamb: 0.35, anvil: -0.35, tick: 0.3, chops: 0.2, fiddle: 0.25, breath: -0.3, taiko: 0, brass: -0.1, rise: 0, swell: 0, boom: 0 };
+const WET = { lute: 0.22, harp: 0.35, box: 0.4, bell: 0.55, flute: 0.35, viol: 0.35, strings: 0.4, choir: 0.6, horn: 0.45, organ: 0.35, bass: 0.1, drone: 0.25, glass: 0.55, drum: 0.2, war: 0.35, shaker: 0.1, tamb: 0.2, anvil: 0.4, tick: 0.25, chops: 0.2, fiddle: 0.3, breath: 0.5, taiko: 0.35, brass: 0.45, rise: 0.4, swell: 0.3, boom: 0.5 };
 function env(p, t, a, hold, r, g) {
   p.setValueAtTime(0, t);
   p.linearRampToValueAtTime(g, t + a);
@@ -155,6 +155,13 @@ const INST = {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v * 0.34, t + 1); g.gain.linearRampToValueAtTime(0, t + 1.06); g.connect(out);
     bp.frequency.setValueAtTime(260, t); bp.frequency.exponentialRampToValueAtTime(3600, t + 1); n.connect(bp); n.start(t); n.stop(t + 1.1);
     for (let i = 0; i < 8; i++) thump(c, out, t + 0.2 + i * 0.1, 120, 60, 0.16, v * (0.05 + i * 0.035));
+  },
+  /* the countdown: wind and a drum roll that grow over the whole time */
+  swell(c, K, out, t, d, m, v) {
+    const g = c.createGain(), bp = filt(c, "bandpass", 200, 0.7, g), n = c.createBufferSource(); n.buffer = noiseBuf(c, K); n.loop = true;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v * 0.05, t + d * 0.4); g.gain.exponentialRampToValueAtTime(v * 0.34, t + d); g.gain.linearRampToValueAtTime(0, t + d + 0.06); g.connect(out);
+    bp.frequency.setValueAtTime(200, t); bp.frequency.exponentialRampToValueAtTime(3400, t + d); n.connect(bp); n.start(t); n.stop(t + d + 0.1);
+    for (let i = 0, x = 0.3; x < d - 0.05; i++, x += 0.105) thump(c, out, t + x, 116, 58, 0.18, v * (0.03 + 0.34 * (x / d) ** 2.2) * (i % 2 ? 0.8 : 1));
   },
   boom(c, K, out, t, d, m, v) { thump(c, out, t, 74, 28, 2, v * 1.15); thump(c, out, t, 180, 60, 0.3, v * 0.5); hiss(c, K, out, t, 1.6, v * 0.2, "highpass", 2600, 0.5); hiss(c, K, out, t, 0.25, v * 0.4, "lowpass", 600, 0.6); },
   shaker(c, K, out, t, d, m, v) { hiss(c, K, out, t, 0.07, v * 0.12, "highpass", 5200, 0.7, 0.012); },
@@ -352,13 +359,15 @@ function varyMel(bars, ch, how, R) {
 const TURN = {
   tune: [0.5, 0.76, 1, 1], fig: [0.32, 0.7, 1, 1], pad: [0.4, 0.75, 1, 1], low: [0.25, 0.65, 1, 1.1], drum: [0, 0.42, 1, 1.15], big: [0, 0.3, 1, 1.1],
   bed: [0.8, 0.9, 1, 1], calm: [0.5, 0.35, 0, 0], creep: [0.7, 0.85, 1, 1], drive: [0, 0, 0, 1], deck: [0.5, 0.8, 1, 1], deckn: [0, 0.5, 1, 1],
+  /* the lobby band, over the menu song */
+  ld: [0, 0.35, 1, 1.15], ls: [0, 0.5, 1, 1.1], ll: [0, 0.4, 1, 1], lh: [0, 0, 1, 1],
 };
-const PHASES = { draw: 0, income: 0, recruit: 0, conquest: 0, plan: 1, go: 2, combat: 3 };
+const PHASES = { setup: 0, draw: 0, income: 0, recruit: 0, conquest: 0, plan: 1, go: 2, combat: 3 };
 /* a battle is big from this many units on both sides together, or when a castle (a capital too), a boss or an elite is in it */
 const BIGUNITS = 50;
 const isBig = (b) => b.units >= BIGUNITS || !!(b.castle || b.boss || b.elites);
 /* layers that repeat the same bar over and over: the whole bar is mixed once and played as one sound, which is much lighter */
-const WHOLE = ["drum", "drive", "fight", "deckn", "ed", "es", "ex"];
+const WHOLE = ["drum", "drive", "fight", "deckn", "ed", "es", "ex", "ld"];
 const layerOf = (p) => p.y || (p.min > 2 || (p.min && p.k !== "pad" && p.k !== "perc") ? "big" : { mel: "tune", har: "fig", arp: "fig", pad: "pad", bass: "low", drone: "low", perc: "drum" }[p.k]);
 const inLayer = (N, y) => N.map((n) => ((n[6] = y), n));
 /* the notes of one bar: parts = [{i instrument, k kind, ...}] -> [beat, length, pitch, loudness, instrument, is it the tune, layer] */
@@ -478,12 +487,12 @@ function* compose(mood, st, R) {
       yield { ...base, role: "outro", n, c: now.c, nx: n < 3 ? ch[n + 5] : 1, mel: M[n + 4], sec: turn * 1000 + 900, no: all, all, lv, N };
     }
     /* in a game the calm phases are the breather, so the next song grows straight out of this one */
-    if (!st.rest) continue;
+    if (!st.rest()) continue;
     /* in the menu there is a quiet part: only the bed and a lonely harp or lute */
     const flat = (c) => { const f = MODES[s.mode], a = (((c - 1) % 7) + 7) % 7; return f[(a + 4) % 7] + (a + 4 > 6 ? 12 : 0) - f[a] !== 7; };
     const still = 2 * Math.round((20 + R() * 8) / bar / 2), others = [...new Set(s.A.ch.concat(s.B.ch))].filter((c) => c !== 1 && !flat(c)), solo = pick(R, ["harp", "lute"]);
     let c = 1, p = 5, waited = 0;
-    for (let n = 0; n < still; n++) {
+    for (let n = 0; n < still && st.rest(); n++) {
       if (n && n % 2 === 0) { c = c !== 1 || n >= still - 2 || !others.length ? 1 : pick(R, others); }
       const N = n % 2 ? inLayer(pulse(s, beatsOf(s), 0.9), "bed") : bedNotes(s, c, 2, 1);
       if (calm && (waited || R() < 0.6)) {
@@ -504,6 +513,15 @@ function* ending(which) {
     const end = n >= M.length - (W ? 2 : 1), P = end ? parts.filter((p) => !["harp", "war", "bass"].includes(p.i) || (W && n === M.length - 2)) : parts;
     yield { s, role: "end", lead: "", n, c: s.ch[n], nx: s.ch[n + 1] || 1, mel: M[n], sec: 1, lv: W ? 2 : 1, stop: W && n === M.length - 1, N: W && n === M.length - 1 ? [] : barNotes(P, { c: s.ch[n], mel: M[n], n }, s.mode, 4), secs: 240 / s.bpm, spb: 60 / s.bpm };
   }
+}
+/* the band that joins the menu song in the lobby: light drums, a cello, a lute and, when nearly everyone is locked in, a horn */
+function lobbyNotes(b) {
+  const L = b.s.beats, N = (p) => barNotes([p], { c: b.c, n: b.n }, b.s.mode, L), end = b.n % 4 === 3 ? [[3, 0.26], [3.25, 0.2], [3.5, 0.32], [3.75, 0.36]] : [[3, 0.24]];
+  return [].concat(
+    inLayer(N({ i: "drum", k: "perc", pat: [[0, 0.55], [1, 0.22], [1.5, 0.3], [2, 0.42], [2.75, 0.18], ...end] }).concat(N({ i: "tamb", k: "perc", pat: [[1, 0.32], [3, 0.36]] })), "ld"),
+    inLayer(N({ i: "viol", k: "bass", pat: [[0, 0], [2, 1]], len: 1.9, oct: 0, v: 0.55 }).concat(N({ i: "bass", k: "bass", pat: [[0, 0], [1.5, 0], [2, 1], [3.5, 1]], len: 0.5, v: 0.4 })), "ls"),
+    inLayer(N({ i: "lute", k: "arp", pat: [[0.5, 1], [1, 2], [1.5, 3], [2.5, 2], [3, 1], [3.5, 2]], oct: -1, v: 0.4 }), "ll"),
+    b.n % 2 ? [] : inLayer(N({ i: "horn", k: "bass", pat: [[0, 0], [2, 1]], len: 1.9, oct: 1, v: 0.3 }), "lh"));
 }
 /* drums and low strings laid over any song while a battle is on */
 function battleNotes(b) {
@@ -636,30 +654,35 @@ function makeBar(w, spb) {
   for (const [o, v, d] of B) for (let j = 0; j < d.length; j++) a[o + j] += d[j] * v;
   const nb = new AudioBuffer({ length: a.length, sampleRate: RATE }); nb.copyToChannel(a, 0); NOTES.set(w.key, nb);
 }
+/* the hit that starts a game: open fifths, so it fits any song that follows */
+const BEGIN = [[0, 1, 36, 1.2, "boom"], [0, 2.6, HOME - 24, 1, "brass"], [0, 2.6, HOME - 17, 0.8, "brass"], [0, 2.6, HOME - 12, 0.8, "brass"], [0, 2.6, HOME, 0.6, "choir"], [0, 2.6, HOME + 7, 0.5, "choir"]];
 /* ---------- the player ---------- */
 class MusicPlayer {
+  /* stage: menu, lobby, countdown (all three play the menu song), game, win, lose. sit.ready = the share of the lobby that is locked in, 0 to 1 */
   constructor(ctx, out, seed) {
     this.c = ctx; this.look = 2.2; this.min = 90; this.seen = []; this.on = false; this.mood = null; this.stage = "game";
-    this.sit = { win: 0, danger: 0, phase: "go", battle: 0, round: 1, deck: "", tune: 1 }; this.hist = {}; this.bars = []; this.force = null; this.R = seed ? ((q) => () => (q = (q * 16807) % 2147483647) / 2147483647)(seed) : Math.random;
+    this.sit = { win: 0, danger: 0, phase: "go", battle: 0, round: 1, deck: "", tune: 1, ready: 0 }; this.hist = {}; this.bars = []; this.force = null; this.R = seed ? ((q) => () => (q = (q * 16807) % 2147483647) / 2147483647)(seed) : Math.random;
     this.mix = ctx.createDynamicsCompressor(); this.mix.threshold.value = -12; this.mix.ratio.value = 4; this.mix.release.value = 0.3;
     const top = ctx.createDynamicsCompressor(); top.threshold.value = -4; top.knee.value = 0; top.ratio.value = 20; top.attack.value = 0.002; top.release.value = 0.12; this.mix.connect(top); top.connect(out);
     const T = Math.round(2.6 * ctx.sampleRate), ir = ctx.createBuffer(2, T, ctx.sampleRate); /* the echo has to match the speaker's own rate */
     for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let q = 11 + ch * 31, lp = 0; for (let i = 0; i < T; i++) { const x = ((q = (q * 16807) % 2147483647) / 2147483647) * 2 - 1; lp += (x - lp) * (0.55 - (0.4 * i) / T); d[i] = lp * Math.pow(1 - i / T, 2.8); } }
     this.rev = ctx.createConvolver(); this.rev.buffer = ir; this.rev.connect(this.mix);
   }
+  room() { return this.stage === "menu" || this.stage === "lobby" || this.stage === "countdown"; }
   strength(x) { return x <= 0 ? 0 : x < 0.4 ? 1 : x < 0.75 ? 2 : 3; }
-  want() { return this.stage !== "game" ? this.stage : this.force ? SONGS.find((s) => s.id === this.force).mood : this.sit.danger > 0 ? "danger" : this.sit.win > 0 ? "victory" : "neutral"; }
+  want() { return this.room() ? "menu" : this.stage !== "game" ? this.stage : this.force ? SONGS.find((s) => s.id === this.force).mood : this.sit.danger > 0 ? "danger" : this.sit.win > 0 ? "victory" : "neutral"; }
   lv(m) { return Math.max(1, this.strength(m === "danger" ? this.sit.danger : this.sit.win)); }
   /* a mood has its own output, so an old song can fade while the next one starts */
-  open(m, at) {
+  open(m, at, cut) {
     const quick = !!this.crept; this.crept = 0; this.fresh = false;
-    if (this.bus) { const b = this.bus; b.dry.gain.setTargetAtTime(0, at, 0.8); b.wet.gain.setTargetAtTime(0, at + 0.4, 0.8); setTimeout(() => { b.dry.disconnect(); b.wet.disconnect(); }, (at - this.c.currentTime + 7) * 1000); }
+    if (this.bus) { const b = this.bus; b.dry.gain.setTargetAtTime(0, at, cut || 0.8); b.wet.gain.setTargetAtTime(0, at + (cut || 0.4), 0.8); setTimeout(() => { b.dry.disconnect(); b.wet.disconnect(); }, (at - this.c.currentTime + 7) * 1000); }
     const dry = this.c.createGain(), wet = this.c.createGain(); dry.gain.value = wet.gain.value = LOUD[m]; dry.connect(this.mix); wet.connect(this.rev);
     this.bus = { dry, wet, lanes: {} }; this.mood = m; this.since = at; const f = this.force;
-    this.gen = m === "win" || m === "lose" ? ending(m) : compose(m, { quick, rest: m === "menu", old: (this.hist[m] = this.hist[m] || []), lv: () => this.lv(m), get force() { return f; }, own: this.sit.deck && { breath: "flute", fiddle: "viol" }[DECKS[this.sit.deck][0]] || (this.sit.deck ? DECKS[this.sit.deck][0] : "") }, this.R); this.forced = f;
+    this.gen = m === "win" || m === "lose" ? ending(m) : compose(m, { quick, rest: () => this.stage === "menu", old: (this.hist[m] = this.hist[m] || []), lv: () => this.lv(m), get force() { return f; }, own: this.sit.deck && { breath: "flute", fiddle: "viol" }[DECKS[this.sit.deck][0]] || (this.sit.deck ? DECKS[this.sit.deck][0] : "") }, this.R); this.forced = f;
   }
-  /* what the turn asks for: 0 calm phases, 1 Plan, 2 Go, 3 Combat. Battle: 0 none, 1 a battle, 2 a big battle */
-  turn() { return this.stage !== "game" ? 2 : this.sit.battle ? 3 : PHASES[this.sit.phase] ?? 2; }
+  /* what the turn asks for: 0 calm phases, 1 Plan, 2 Go, 3 Combat. The menu is as soft as a calm phase, the lobby goes from a little under Plan to Go as players lock in, the countdown is Combat.
+     Battle: 0 none, 1 a battle, 2 a big battle */
+  turn() { return this.stage === "menu" ? 0 : this.stage === "lobby" ? 0.7 + 1.3 * Math.min(1, Math.max(0, this.sit.ready)) : this.stage === "countdown" ? 3 : this.stage !== "game" ? 2 : this.sit.battle ? 3 : PHASES[this.sit.phase] ?? 2; }
   epic() { return this.stage === "game" && this.sit.battle > 1 ? Math.min(3, Math.max(1, this.sit.round | 0)) : 0; }
   /* how loud a layer is right now. Your deck can be muted or heard alone. */
   loud(y) {
@@ -668,8 +691,11 @@ class MusicPlayer {
     if (y === "hit") return 1; /* the closing hit rings on after the battle */
     if (EPIC[y]) return e ? EPIC[y][e - 1] : 0;
     if (y === "fight") return fight && !e ? 1 : 0;
-    if (y === "drive") return fight ? 0 : TURN.drive[this.turn()];
-    return TURN[y][this.turn()] * (e ? (y === "tune" ? 0.85 : 0.55) : 1);
+    if (y === "swell") return this.stage === "countdown" ? 1 : 0;
+    if (deck && this.stage === "menu") return 0; /* no deck is picked in the main menu */
+    const q = this.turn(), i = Math.floor(q), a = TURN[y][i], v = a + ((TURN[y][i + 1] ?? a) - a) * (q - i);
+    if (y === "drive") return fight ? 0 : v;
+    return v * (e ? (y === "tune" ? 0.85 : 0.55) : 1);
   }
   hear(x) { this.sit.hear = x; this.shift(0.03); }
   /* the turn changed: turn the layers up or down in about a second, and add the players that were resting to the bars already on their way */
@@ -681,6 +707,27 @@ class MusicPlayer {
     for (const b of this.bars) if (b.end > t) this.fill(b);
   }
   now5() { return [this.turn(), this.epic(), this.sit.battle, this.sit.hear, this.stage].join(); }
+  /* the lobby countdown: the band goes to full, and a rise grows until it is over */
+  async countdown(secs) {
+    this.stage = "countdown"; this.watch();
+    const end = this.c.currentTime + secs, n = [0, Math.max(1, Math.round(secs)), 36, 1, "swell"], k = { key: "swell|" + n[1], i: "swell", m: 36, d: n[1] };
+    await makeNotes([k].concat(BEGIN.map((x) => noteOf(x, 1))));
+    if (!this.on || !this.bus || this.stage !== "countdown") return;
+    const s = this.sound(NOTES.get(k.key), end - n[1], 1.1, this.lane("swell", "swell")); this.roll = s;
+  }
+  /* someone unlocked: back to the lobby */
+  cancel() { this.unroll(); this.stage = "lobby"; if (this.on) this.watch(); }
+  unroll() { if (this.roll) { try { this.roll.stop(this.c.currentTime + 1); } catch (e) {} this.roll = null; } }
+  /* the countdown is over: a hit, and the first song starts softly under it */
+  async begin() {
+    const cd = this.stage === "countdown"; this.stage = "game"; this.force = null; this.sit.phase = "setup"; this.sit.battle = 0;
+    if (!this.on || !cd) return;
+    this.roll = null; this.run++; this.bars = [];
+    const t = this.c.currentTime; this.last = null; this.at = t + 1.6; this.open(this.want(), t, 0.12); this.since = this.at; this.sig = this.now5();
+    const K = BEGIN.map((n) => noteOf(n, 1)), bus = this.bus;
+    await makeNotes(K);
+    if (this.on && bus === this.bus) BEGIN.forEach((n, i) => this.sound(this.buffer(K[i].key), t, n[3], this.lane("hit", n[4])));
+  }
   /* a rise that lands on a huge hit on the next strong beat: a big battle starts, a round begins, or it is over */
   async hit(v, chord) {
     const t = this.c.currentTime; let at = 0, bar = null;
@@ -699,6 +746,7 @@ class MusicPlayer {
     s.buffer = buf; g.gain.value = v; s.connect(g); g.connect(to);
     if (at >= t) s.start(at); else s.start(t, t - at);
     s.onended = () => g.disconnect();
+    return s;
   }
   lane(y, i) {
     const L = this.bus.lanes, k = y + "|" + i;
@@ -710,7 +758,7 @@ class MusicPlayer {
     const b = B.b, now = () => this.c.currentTime, todo = [...new Set(B.N.map((n) => n[6]))].filter((y) => !B.done.has(y) && this.loud(y) > 0);
     if (!todo.length) return;
     todo.forEach((y) => B.done.add(y));
-    const late = B.t < now() + 0.05, one = [], whole = new Map();
+    const late = B.t < now() + 0.05, one = [], whole = new Map(), v = B.v, old = (n) => v !== B.v && /^deck/.test(n); /* the deck may change while the notes are being made */
     for (const n of B.N) if (todo.includes(n[6])) { if (WHOLE.includes(n[6])) { const k = n[6] + "|" + n[4]; whole.has(k) ? whole.get(k).push(n) : whole.set(k, [n]); } else one.push(n); }
     const W = [...whole].map(([k, N]) => ({ y: N[0][6], i: N[0][4], N, key: "bar|" + N[0][4] + "|" + b.spb.toFixed(3) + "|" + N.map((n) => n[0].toFixed(2) + "," + n[2] + "," + n[3].toFixed(2)).join(";") })), need = W.filter((w) => !NOTES.has(w.key)), K = one.map((n) => noteOf(n, b.spb));
     await makeNotes([...new Map(K.concat(need.flatMap((w) => w.N.map((n) => noteOf(n, b.spb)))).map((k) => [k.key, k])).values()]);
@@ -718,12 +766,13 @@ class MusicPlayer {
     if (!this.on || B.bus !== this.bus) return;
     this.fresh = late;
     one.forEach((n, j) => {
+      if (old(n[6])) return;
       const t = B.t + n[0] * b.spb + (late ? 0 : Math.random() * 0.012), len = n[1] * b.spb;
       if (t < now() + 0.02 && !(len > 0.8 && t + len > now() + 0.5)) return;
       this.sound(this.buffer(K[j].key), t, n[3] * (0.92 + Math.random() * 0.16), this.lane(n[6], n[4]));
       if (!PERC.includes(n[4])) this.seen.push([t, len, n[2], n[5]]);
     });
-    for (const w of W) { this.sound(this.buffer(w.key), B.t, 0.96 + Math.random() * 0.08, this.lane(w.y, w.i)); if (!PERC.includes(w.i)) w.N.forEach((n) => this.seen.push([B.t + n[0] * b.spb, n[1] * b.spb, n[2], 0])); }
+    for (const w of W) { if (old(w.y)) continue; this.sound(this.buffer(w.key), B.t, 0.96 + Math.random() * 0.08, this.lane(w.y, w.i)); if (!PERC.includes(w.i)) w.N.forEach((n) => this.seen.push([B.t + n[0] * b.spb, n[1] * b.spb, n[2], 0])); }
     this.fresh = false;
     let size = kept(); for (const [k, a] of NOTES) { if (size < KEEP) break; size -= a.length * 4; NOTES.delete(k); }
   }
@@ -742,8 +791,16 @@ class MusicPlayer {
     const quiet = this.last.role === "quiet";
     return this.crept >= (to === "danger" || quiet ? 1 : 2) && (quiet || (this.last.n + 1) % 2 === 0);
   }
+  /* another deck was picked: its part takes over in the bars that are already on their way */
+  redeck() {
+    const id = this.sit.deck, t = this.c.currentTime, L = this.bus.lanes; this.dk = id;
+    for (const k in L) if (/^deckn?\|/.test(k)) { L[k].gain.setTargetAtTime(0, t, 0.2); delete L[k]; }
+    for (const B of this.bars) if (B.end > t && B.bus === this.bus) { B.N = B.N.filter((n) => !/^deckn?$/.test(n[6])).concat(this.deckPart(B.b)); B.done.delete("deck"); B.done.delete("deckn"); B.v = id; this.fill(B); }
+  }
+  deckPart(b) { return this.sit.deck ? deckNotes(this.sit.deck, b, (this.mem = this.mem || {}), this.R).map((n) => ((n[6] = PERC.includes(n[4]) ? "deckn" : "deck"), n)) : []; }
   /* notices a new phase, battle or round */
   watch() {
+    if (this.sit.deck !== this.dk && this.bus) this.redeck();
     if (this.now5() !== this.sig) this.shift();
     const e = this.epic(), was = this.was || 0; this.was = e;
     if (e && !was) this.hit(1); else if (e > was) this.hit(0.7); else if (!e && was && this.stage === "game") this.hit(1, true);
@@ -763,10 +820,11 @@ class MusicPlayer {
         const b = r.value, game = this.stage === "game"; let N = b.N.map((n) => (n[5] && game ? [n[0], n[1], n[2], n[3] * this.sit.tune, n[4], 1, n[6]] : n)).filter((n) => n[3] > 0);
         const to = this.coming();
         if (to) { const k = LOUD[to] / LOUD[this.mood]; N = N.filter((n) => !["drum", "low", "big"].includes(n[6])).concat(creepNotes(to, b, this.crept || 0).map((n) => ((n[3] *= k), n))); this.crept = (this.crept || 0) + 1; } else this.crept = 0;
-        if (this.sit.deck) N = N.concat(deckNotes(this.sit.deck, b, (this.mem = this.mem || {}), this.R).map((n) => ((n[6] = PERC.includes(n[4]) ? "deckn" : "deck"), n)));
+        N = N.concat(this.deckPart(b));
         if (game) N = N.concat(inLayer(bedNotes(b.s, b.c, 1, 0.55), "calm"), driveNotes(b), battleNotes(b), epicNotes(b, 3));
+        else if (this.mood === "menu") N = N.concat(b.role === "quiet" ? [] : inLayer(bedNotes(b.s, b.c, 1, 0.55), "calm"), driveNotes(b), lobbyNotes(b));
         if (this.at < this.c.currentTime + 0.02) { this.at = this.c.currentTime + 0.05; this.late = (this.late || 0) + 1; }
-        const B = { t: this.at, end: this.at + b.secs, b, N, bus: this.bus, done: new Set() }, t = this.c.currentTime;
+        const B = { t: this.at, end: this.at + b.secs, b, N, bus: this.bus, v: this.sit.deck, done: new Set() }, t = this.c.currentTime;
         this.bars = this.bars.filter((x) => x.end > t - 1).concat(B);
         await this.fill(B);
         if (!this.on || run !== this.run) break;
@@ -777,7 +835,7 @@ class MusicPlayer {
       }
     } finally { this.busy = false; }
   }
-  start() { if (this.on) return; this.on = true; this.run = (this.run || 0) + 1; this.busy = false; this.log = []; this.seen = []; this.bars = []; this.was = 0; this.last = null; this.at = this.c.currentTime + 0.1; this.open(this.want(), this.at); this.step(); this.timer = setInterval(() => (this.busy ? this.watch() : this.step()), 200); }
+  start() { if (this.on) return; this.on = true; this.run = (this.run || 0) + 1; this.busy = false; this.log = []; this.seen = []; this.bars = []; this.was = 0; this.dk = this.sit.deck; this.last = null; this.at = this.c.currentTime + 0.1; this.open(this.want(), this.at); this.step(); this.timer = setInterval(() => (this.busy ? this.watch() : this.step()), 200); }
   stop() { if (!this.on) return; this.on = false; this.run++; clearInterval(this.timer); const b = this.bus, t = this.c.currentTime; b.dry.gain.setTargetAtTime(0, t, 0.15); b.wet.gain.setTargetAtTime(0, t, 0.15); setTimeout(() => { b.dry.disconnect(); b.wet.disconnect(); }, 1500); this.bus = null; }
   now() { const t = this.c.currentTime; return (this.log || []).filter((l) => l.t <= t + 0.03).pop() || null; }
 }
