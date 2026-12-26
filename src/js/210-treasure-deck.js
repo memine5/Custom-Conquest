@@ -15,7 +15,7 @@ var TROWS = [
     b: { k: "wizpw", n: "Raw power", t: "Wizards lose Arcane sight and gain Powerful attack." },
     c: { k: "wizre", n: "Lucky charm", t: "Once per battle, a Wizard rerolls one missed die." } },
   { id: "rogue", n: "Rogues",
-    a: { k: "rpois", n: "Poisoners’ guild", t: "Rogues lose Stealth. Non-elite units other than Castles that they hit in the first combat round are destroyed." },
+    a: { k: "rpois", n: "Poisoners’ guild", t: "Rogues lose Stealth. Non-elite units other than Castles that they hit in the first combat round are instantly destroyed." },
     b: { k: "rthief", n: "Thieves’ guild", t: "Each time a Rogue destroys an enemy unit, gain 1g, taken from its owner." },
     c: { k: "rexp", n: "Explorers’ guild", t: "Rogues lose Cutthroat and get +1 move. Each Rogue disables the first Trap card it triggers." } },
   { id: "priest", n: "Priests",
