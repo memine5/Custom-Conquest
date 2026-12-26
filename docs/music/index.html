@@ -32,6 +32,7 @@ footer{padding-block:20px 60px}
 
 .lay{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 40px;margin-top:12px}.lay label{display:flex;gap:9px;align-items:center;font-weight:700}.lay output{margin-left:auto;color:var(--soft);font-weight:400;font-variant-numeric:tabular-nums}.lay input{width:100%;display:block}
 .sw{width:16px;height:16px;border-radius:5px;background:var(--c);flex:none}
+.row.try{grid-template-columns:minmax(0,1fr) auto}.try .g{margin-top:8px}
 #now{right:16px}#next{color:#ffe2a0}
 .mix{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 48px;margin-top:16px}.mix label{display:block;font-weight:700}.mix input{width:100%}.mix output{color:var(--soft);display:block;min-height:26px}
 select{padding-right:8px}.row>div>h3+p{margin-top:2px}h3.m{color:var(--gold);margin-top:22px}
@@ -64,10 +65,11 @@ select{padding-right:8px}.row>div>h3+p{margin-top:2px}h3.m{color:var(--gold);mar
  <p style="margin-top:8px">In the game a mood stays for at least 90 seconds, unless danger breaks in. The first button skips that wait while you test.</p></div></section>
 <section><div class="w"><h2>Pretend game</h2><p>About seven minutes of a game, with the phases, battles and moods changing by themselves.</p><div class="g" style="margin-top:10px"><button id="sim">Start pretend game</button><button id="skip">Next event</button></div><ul id="story"></ul></div></section>
 <section><div class="w"><h2>All songs</h2><p>Each song lasts 8 to 10 minutes. Hear one on its own. It uses the slider of its mood for how strong it sounds.</p><div id="list"></div></div></section>
+<section><div class="w"><h2>New instruments</h2><p>Ideas for the songs. Nothing here is in the music yet. Hear each one alone, with the band, or the same bars as they sound now, then rate it.</p><div id="tryl"></div></div></section>
 <section><div class="w"><h2>Over game sounds</h2><p>The music dips for a moment so the sounds stay clear.</p><div class="g" id="snds" style="margin-top:10px"></div></div></section>
-<section><div class="w"><h2>Your notes</h2><p>Rate the songs above, add anything you want changed, and copy it into the chat.</p><textarea id="note" aria-label="What you want changed" placeholder="For example: Last stand is too loud, more flute in the calm music"></textarea><button id="copy" style="margin-top:8px">Copy my notes</button></div></section>
+<section><div class="w"><h2>Your notes</h2><p>Rate the songs and instruments above, add anything you want changed, and copy it into the chat.</p><textarea id="note" aria-label="What you want changed" placeholder="For example: Last stand is too loud, more flute in the calm music"></textarea><button id="copy" style="margin-top:8px">Copy my notes</button></div></section>
 </main><footer class="w"></footer>
-<script src="game-sounds.js"></script><script src="music-engine.js"></script>
+<script src="game-sounds.js"></script><script src="music-engine.js"></script><script src="new-instruments.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),DN={blood:'Blood',greed:'Greed',stone:'Stone',sleet:'Salt',smoke:'Smoke',spark:'Spark',nature:'Nature',beast:'Beast',chord:'Chord',eclipse:'Eclipse',arcana:'Arcana',oath:'Oath',pact:'Pact',momentum:'Momentum',fate:'Fate',undead:'Plague',stars:'Nebula',forge:'Forge',illusion:'Illusion'};
@@ -124,11 +126,14 @@ function tell(){const n=mu&&mu.on&&mu.now();let a='Neutral',b='Press play to sta
 /* ---- songs, ratings, sounds ---- */
 const RT=['Love','Maybe','No'],HEAD={neutral:'Neutral',victory:'Victorious',danger:'Desperate',menu:'Menu and lobby'};
 $('list').innerHTML=Object.keys(HEAD).map(m=>`<h3 class="m">${HEAD[m]}</h3>`+SONGS.filter(s=>s.mood===m).map(s=>`<div class="row" data-s="${s.id}"><button data-p="${s.id}">Play</button><div><h3>${s.name}</h3><p>${s.feel}</p></div><div class="g rate" role="group" aria-label="Your rating of ${s.name}">${RT.map(r=>`<button data-r="${r}" data-id="${s.id}">${r}</button>`).join('')}</div></div>`).join('')).join('');
+$('tryl').innerHTML=TRY.map(t=>`<div class="row try" data-t="${t[0]}"><div><h3>${t[1]}</h3><p>${t[2]} It ${JOBS[t[3]]} in ${SONGS.find(s=>s.id===t[4]).name}.</p><div class="g" role="group" aria-label="Listen to ${t[1]}">${[['alone','Alone'],['song','With the band'],['now','As it is now']].map(([h,n])=>`<button data-try="${t[0]}" data-how="${h}" aria-pressed="false">${n}</button>`).join('')}</div></div><div class="g rate" role="group" aria-label="Your rating of ${t[1]}">${RT.map(r=>`<button data-r="${r}" data-id="new-${t[0]}">${r}</button>`).join('')}</div></div>`).join('');
+let tr=null,trn=0;const endTry=()=>{trn++;if(tr){clearTimeout(tr.h);tr.stop&&tr.stop();tr=null}document.querySelectorAll('[data-try]').forEach(b=>b.setAttribute('aria-pressed',false));document.querySelectorAll('.try').forEach(e=>e.classList.remove('on'))};
+const tryIt=async b=>{const same=b.getAttribute('aria-pressed')==='true';endTry();if(same)return;stop();audio();b.setAttribute('aria-pressed',true);b.closest('.row').classList.add('on');const me=trn,p=await playTry(mu,b.dataset.try,b.dataset.how);if(me!==trn)return p.stop();tr={stop:p.stop,h:setTimeout(endTry,p.secs*1000)}};
 const SN=[['Dice',()=>SNDBT.dice(6,6,700,3)],['Sword hit',()=>SNDBT.attack('blade',1,0)],['Battle starts',()=>SNDBT.open()],['Your turn',()=>SNDUI.turn()],['Coins',()=>SNDUI.goldUp(15)],['Castle taken',()=>SNDBT.castle('win',0)]];
 $('snds').innerHTML=SN.map((s,i)=>`<button data-n="${i}">${s[0]}</button>`).join('');
 function ui(){const on=mu&&mu.on;$('play').textContent=on?'Stop':'Play';document.querySelectorAll('[data-p]').forEach(b=>{const me=on&&mu.force===b.dataset.p;b.textContent=me?'Stop':'Play';b.closest('.row').classList.toggle('on',!!me)});document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',mem.rate[b.dataset.id]===b.dataset.r));tell();draw()}
-const text=()=>RT.map(r=>{const l=SONGS.filter(s=>mem.rate[s.id]===r).map(s=>s.name);return l.length?r+': '+l.join(', '):''}).concat('Volume: '+$('vol').value,'Layers: '+LV.map(k=>PT[k][0]+' '+lev(k)+'%').join(', '),$('note').value.trim()).filter(Boolean).join('\n');
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+const text=()=>RT.map(r=>{const l=SONGS.filter(s=>mem.rate[s.id]===r).map(s=>s.name);return l.length?r+': '+l.join(', '):''}).concat(RT.map(r=>{const l=TRY.filter(t=>mem.rate['new-'+t[0]]===r).map(t=>t[1]);return l.length?'New instruments, '+r+': '+l.join(', '):''})).concat('Volume: '+$('vol').value,'Layers: '+LV.map(k=>PT[k][0]+' '+lev(k)+'%').join(', '),$('note').value.trim()).filter(Boolean).join('\n');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.try)return void tryIt(b);if(b.id==='play'||d.p||d.st||d.ph||d.b||b.id==='round'||b.id==='sim'||b.id==='ew'||b.id==='el')endTry();
  if(d.p){audio();if(cdt)stage('lobby');if(mu.on&&mu.force===d.p){mu.force=null;mu.stage='game';ui();return}if(sim)endSim();mu.stage='game';mu.force=d.p;if(!mu.on)mu.start();ui();loop()}
  else if(d.ph){if(sim)endSim();ingame();turn(d.ph,d.ph==='combat'?fight:0,round)}
  else if(d.b){if(sim)endSim();ingame();turn(+d.b?'combat':phase,+d.b,1)}

@@ -399,6 +399,24 @@ function barNotes(parts, bar, mode, beats) {
   return N;
 }
 const pick = (R, a) => a[Math.floor(R() * a.length)];
+/* Harmony and bass notes that start together share their loudness, or every beat where the bass joins in would jump out.
+   HIT = how loud the start of a note is (measured; held strings and choir swell in, so they don't count). A beat may be ACCENT times
+   as strong as the usual one in its bar. The bed under a song is judged as it sounds in the calm phases, the rest as in Go. */
+const HIT = { lute: 0.086, harp: 0.126, bass: 0.165, box: 0.133, bell: 0.124, glass: 0.141, horn: 0.073, chops: 0.064, flute: 0.163, viol: 0.047, brass: 0.065, organ: 0.039, drone: 0.004 }, ACCENT = 1.5;
+function even(N) {
+  for (const calm of [false, true]) {
+    const at = new Map();
+    for (const n of N) {
+      const y = n[6], g = partOf(n), h = HIT[n[4]];
+      if (!h || (g !== "harm" && g !== "bass") || !["fig", "low", "pad", "big", "bed", "calm"].includes(y) || (!calm && y === "calm")) continue;
+      const k = Math.round(n[0] * 50), a = at.get(k) || at.set(k, { p: 0, N: [] }).get(k);
+      a.p += (h * n[3] * TURN[y][calm ? 0 : 2]) ** 2; a.N.push(n);
+    }
+    const P = [...at.values()].map((a) => a.p).filter((p) => p > 0).sort((a, b) => a - b), top = P[Math.floor((P.length - 1) * 0.4)] * ACCENT;
+    if (P.length > 2) for (const a of at.values()) if (a.p > top) for (const n of a.N) if ((n[6] === "calm") === calm) n[3] *= Math.sqrt(top / a.p);
+  }
+  return N;
+}
 /* who plays in a section. role: intro, tune, soft, hint, outro. A strength of 1-3 adds players. */
 function band(s, role, lv, R, last, own, arpNo) {
   const [ai, ap] = s.arps[arpNo % s.arps.length], leads = s.leads.filter((l) => l !== last && l !== own && l !== (role === "tune" ? null : "-")), lead = pick(R, leads.length ? leads : s.leads), low = lead === "horn" || lead === "organ" || (lead === "viol" && s.mood === "danger");
@@ -436,7 +454,7 @@ function bedNotes(s, c, len, v, under) {
   return inLayer(N.map((n) => ((n[1] = len * s.beats), n)).concat(calm ? barNotes([{ i: "bass", k: "bass", pat: [[0, 0]], v: 0.2 * v }], { c, n: 0 }, s.mode, s.beats) : [], pulse(s, S, v)), "bed");
 }
 /* the same bed under a song that is playing. A player who already holds the chord in this bar doesn't play it twice. */
-const bedUnder = (b) => inLayer(bedNotes(b.s, b.c, 1, 0.55, true), "calm").filter((n) => PERC.includes(n[4]) || n[4] === "bass" || !b.N.some((x) => x[6] === "pad" && x[4] === n[4]));
+const bedUnder = (b) => inLayer(bedNotes(b.s, b.c, 1, 0.55, true), "calm").filter((n) => PERC.includes(n[4]) || !b.N.some((x) => x[4] === n[4] && (n[4] === "bass" ? x[0] === n[0] : x[6] === "pad")));
 const pulse = (s, S, v) => (s.mood === "victory" ? S.strong.map((t) => [t, 0.2, 36, (t ? 0.26 : 0.4) * v, "drum", 0]) : s.mood === "danger" ? S.heart.map((t) => [t, 0.2, 36, (t ? 0.32 : 0.5) * v, "war", 0]) : []);
 /* before a mood takes over, its low notes and drums creep in under the song that is still playing, on that song's own beat */
 const creepNotes = (to, b, n) => inLayer(creep(to, b, n), "creep");
@@ -837,6 +855,7 @@ class MusicPlayer {
         N = N.concat(this.deckPart(b));
         if (game) N = N.concat(bedUnder(b), driveNotes(b), battleNotes(b), epicNotes(b, 3));
         else if (this.mood === "menu") N = N.concat(b.role === "quiet" ? [] : bedUnder(b), driveNotes(b), lobbyNotes(b));
+        even(N);
         if (this.at < this.c.currentTime + 0.02) { this.at = this.c.currentTime + 0.05; this.late = (this.late || 0) + 1; }
         const B = { t: this.at, end: this.at + b.secs, b, N, bus: this.bus, v: this.sit.deck, done: new Set() }, t = this.c.currentTime;
         this.bars = this.bars.filter((x) => x.end > t - 1).concat(B);
