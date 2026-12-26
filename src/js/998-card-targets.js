@@ -83,8 +83,8 @@ function ctPoint(c, now) {
       ctHide();
       try {
         /* the board changed under the pointer: ask again for the card that is still there */
-        var c = CDRAG && CDRAG.on ? CDRAG.d : document.querySelector("#handbar .hcard:hover");
-        if (!fxSt) ctPoint(ctCard(c), !!(CDRAG && CDRAG.on));
+        var c = CDRAG && CDRAG.on ? CDRAG.d : document.querySelector("#handbar .hcard.kblift") || document.querySelector("#handbar .hcard:hover");
+        if (!fxSt) ctPoint(ctCard(c), !!(CDRAG && CDRAG.on) || !!(c && c.classList.contains("kblift")));
       } catch (e) {}
     }
     return r;

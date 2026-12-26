@@ -193,7 +193,7 @@ function arTheme(g, at) {
 }
 function arTok(e, x, y, sc) {
   var es = e.el ? 1.25 : 1,
-    g = arEl("g", { "data-ar": e.k, style: "cursor:pointer" }, ARN.tg);
+    g = arEl("g", { "data-ar": e.k, style: tokPiv(x, y) + "cursor:pointer" }, ARN.tg);
   arEl(
     "circle",
     { cx: x, cy: y, r: 16 * sc * es, fill: F[e.o].c, "fill-opacity": 0.95, stroke: e.el ? "#ffc928" : "#000", "stroke-width": e.el ? 2.8 : 1.4 },

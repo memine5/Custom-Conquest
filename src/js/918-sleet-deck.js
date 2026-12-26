@@ -228,15 +228,77 @@ function slAllyC(k, n) {
   var c = cells[n];
   return !!c && !c.dungeon && (ownC(c, k) || (!!c.owner && allied(k, c.owner)) || (!!c.own2 && allied(k, c.own2)) || seaAlly(k, n));
 }
-/* the spaces next to space n that you and your allies do not control: the wall runs along those outer borders */
-function slWallNs(k, n) {
-  return cells[n].nb.filter(function (w) {
-    return !cells[w].dungeon && !slAllyC(k, w);
+/* a space that you or an ally really control: open sea next to your land does not count */
+function slCtl(k, n) {
+  var c = cells[n];
+  return !!c && !c.dungeon && (ownC(c, k) || (!!c.owner && allied(k, c.owner)) || (!!c.own2 && allied(k, c.own2)));
+}
+/* how many steps every space is away from the nearest of the start spaces */
+function slSteps(from) {
+  var d = {},
+    q = from.slice();
+  q.forEach(function (n) {
+    d[n] = 0;
   });
+  for (var i = 0; i < q.length; i++)
+    cells[q[i]].nb.forEach(function (w) {
+      if (d[w] !== undefined || cells[w].dungeon) return;
+      d[w] = d[q[i]] + 1;
+      q.push(w);
+    });
+  return d;
+}
+/* the neighbours that a Wall on space n is built against (request JF). On the edge of your land: every border with a space that you and
+   your allies do not control. Deep inside: up to 3 borders that face away from the nearest castle, the ones closest to land that is not
+   yours first, and never all the way around. */
+function slWallNs(k, n) {
+  var nb = cells[n].nb.filter(function (w) {
+      return !cells[w].dungeon;
+    }),
+    out = nb.filter(function (w) {
+      return !slAllyC(k, w);
+    });
+  if (out.length || nb.length < 2) return out;
+  var cas = [],
+    oth = [];
+  G.units.forEach(function (u) {
+    if (!u.dead && isCastle(u) && (u.owner === k || (isSeat(u.owner) && allied(k, u.owner))) && cas.indexOf(u.at) < 0) cas.push(u.at);
+  });
+  cells.forEach(function (c, i) {
+    if (!c.dungeon && !slAllyC(k, i)) oth.push(i);
+  });
+  var dc = slSteps(cas),
+    dn = slSteps(oth),
+    far = function (d, w) {
+      return d[w] === undefined ? 999 : d[w];
+    },
+    rank = function (w) {
+      var s = far(dc, w) - far(dc, n);
+      return s > 0 ? 0 : s === 0 ? 1 : 2;
+    },
+    best = nb.slice().sort(function (a, b) {
+      return rank(a) - rank(b) || far(dn, a) - far(dn, b) || far(dc, b) - far(dc, a) || a - b;
+    }),
+    away = best.filter(function (w) {
+      return rank(w) === rank(best[0]);
+    });
+  return away.slice(0, Math.min(3, cells[n].nb.length - 1));
 }
 function slWallOK(k, n) {
-  var c = cells[n];
-  return !!c && !c.dungeon && slWallNs(k, n).length > 0;
+  return (
+    slCtl(k, n) &&
+    (cells[n].nb.filter(function (w) {
+      return !cells[w].dungeon;
+    }).length > 1 ||
+      slWallNs(k, n).length > 0)
+  );
+}
+/* the borders of the Wall that stands on n (its edges stay as they were when it was built) */
+function slWallAt(k, n) {
+  var w = slWalls().filter(function (x) {
+    return x.o === k && x.a === n;
+  })[0];
+  return w ? w.ns : slWallNs(k, n);
 }
 /* the shared border of two spaces as a list of segments [[x1,y1],[x2,y2]]: a space is made of one or more Voronoi sites,
    so the segments come from the spaces' own outlines (falls back to a short line across the middle) */
@@ -642,7 +704,7 @@ function slHuntRun() {
     var m = {
       sl_sea: "Choice: a sea space next to one of your spaces or to a frozen sea space.",
       sl_w1: "Choice: a space you or an ally control.",
-      sl_wt: "Choice: a space next to a space you or an ally control.",
+      sl_wt: "Choice: a space you or an ally control.",
       sl_dom: "Choice: a space you or an ally control.",
       sl_snare: "Choice: a land space next to the trap.",
       sl_ice: "Choice: a sea space next to your spaces with no enemy units.",
@@ -674,7 +736,7 @@ function slIceOK(k, n) {
 FX["sleet-abyssal-aid"] = function (k, p) {
   var at = +p.sat,
     d = def("warship"),
-    r = placeCheck(d, k, at);
+    r = cells[at] ? placeCheck(d, k, at) : {};
   if (!cells[at] || !cells[at].sea || r.err) return r.err || "Pick a sea space next to one of your castles.";
   var u = addUnit("warship", k, at);
   if (r.src) {
@@ -718,7 +780,7 @@ FX["sleet-rime-of-r-lyeh"] = function (k, p) {
 FXSPEC["sleet-rime-of-r-lyeh"] = ["sl_sea"];
 FX["sleet-ice-wall"] = function (k, p) {
   var a = +p.sl_wt;
-  if (!slWallOK(k, a)) return "Pick a space next to a space that you and your allies do not control.";
+  if (!slWallOK(k, a)) return "Pick a space you or an ally control.";
   var f = ensureFx(),
     ns = slWallNs(k, a);
   f.iwall = f.iwall || [];
@@ -732,7 +794,7 @@ FX["sleet-ice-wall"] = function (k, p) {
     return "";
   }
   f.iwall.push({ id: G.nid++, a: a, ns: ns, hp: 10, o: k });
-  log("🧊 " + F[k].name + " raises a Wall (10 HP) along the borders of " + cells[a].name + " with " + ns.length + " allied space" + (ns.length === 1 ? "" : "s") + ".");
+  log("🧊 " + F[k].name + " raises a Wall (10 HP) along the borders of " + cells[a].name + ": " + ns.length + " border" + (ns.length === 1 ? "" : "s") + " blocked.");
   return "";
 };
 FXSPEC["sleet-ice-wall"] = ["sl_wt"];
@@ -958,8 +1020,8 @@ function slIceDraw(e) {
     var c = cells[n],
       g = el("g", { class: "sleet-ice" }, tokG);
     tokG.insertBefore(g, tokG.firstChild); /* drawn under the units */
-    sbPontoonDraw(g, n, false, last);
-    if (last) {
+    /* the pontoon itself is drawn under the roads (ponDraw in 520); here only its warning */
+    if (last && !stBridgeCells()[n]) {
       var t = el("text", { x: c.p[0], y: c.p[1] - 14, "text-anchor": "middle", style: "font-size:15px" }, g);
       t.textContent = "⚠️";
     }

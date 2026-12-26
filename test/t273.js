@@ -10,7 +10,7 @@ w.document.getElementById('m-local').click();
 ok(!!w.document.getElementById('ls-events'),'lobby has the Map events switch');
 const D0=w.RealmDebug();D0.NET.lobby.set=D0.NET.lobby.set||{};D0.NET.lobby.set.events=true;D0.NET.lobby.set.bigboss=false;
 for(let i=0;i<4;i++)w.document.querySelectorAll('#lobby .rdy').forEach(b=>{if(!b.hidden&&b.getAttribute('aria-pressed')!=='true')b.click()});
-w.document.getElementById('l-start').click();{const k=w.document.querySelector('#intro .iskip');if(k)k.click()}
+w.document.getElementById('l-start').click();{const k=w.document.querySelector('#intro .iskip');if(k)k.click()}w.RealmDebug().G.dd=null;/* Dungeon depths off */
 const D=()=>w.RealmDebug(),G=()=>D().G,E=w.RealmMapEvents,F=E.f,C=()=>D().cells;
 const M=()=>G().mev;
 ok(M()&&M().cur.id==='calm'&&M().cur.from===1&&M().cur.to===4,'the game opens with The Calm Before, turns 1-4');

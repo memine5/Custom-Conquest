@@ -788,9 +788,7 @@ FX["smoke-twin-shadows"] = function (k, p) {
   if (!id) return "Pick which card to copy.";
   var d = drawNoLimit(k, 1),
     C = G.cards;
-  C.bz = C.bz || [{}, {}, {}, {}, {}];
-  C.bz[k] = C.bz[k] || {};
-  C.bz[k][id] = (C.bz[k][id] || 0) + 1;
+  bonusAdd(C, k, id);
   C.hand[k].push(id);
   var c = cardById(id);
   log(F[k].name + " draws " + (d ? "a card" : "nothing new") + " and a free copy of " + (c ? c.name : "a card") + ".");

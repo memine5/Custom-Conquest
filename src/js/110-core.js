@@ -644,52 +644,16 @@ function build(seed, owners, type, size) {
       if (zone[n] === z) sub.push(n);
     });
     if (!sub.length) continue;
-    var cx = 0,
-      cy = 0,
-      d2 = "",
-      ar = 0,
-      ec = {};
-    sub.forEach(function (n) {
-      var pl = vor.cellPolygon(n);
-      cx += pts[n][0];
-      cy += pts[n][1];
-      ar += parea(pl);
-      d2 +=
-        "M" +
-        pl
-          .map(function (q) {
-            return q[0].toFixed(1) + " " + q[1].toFixed(1);
-          })
-          .join("L") +
-        "Z";
-      for (var m = 0; m < pl.length - 1; m++) {
-        var a = pl[m],
-          b = pl[m + 1],
-          ka = a[0].toFixed(2) + "," + a[1].toFixed(2),
-          kb = b[0].toFixed(2) + "," + b[1].toFixed(2),
-          key = ka < kb ? ka + "|" + kb : kb + "|" + ka;
-        if (ec[key]) ec[key].n++;
-        else ec[key] = { n: 1, a: a, b: b };
-      }
-    });
-    var bd = Object.keys(ec)
-      .filter(function (k) {
-        return ec[k].n === 1;
-      })
-      .map(function (k) {
-        var e = ec[k];
-        return "M" + e.a[0].toFixed(1) + " " + e.a[1].toFixed(1) + "L" + e.b[0].toFixed(1) + " " + e.b[1].toFixed(1);
-      })
-      .join("");
+    var gz = zoneGeom(sub, vor, pts);
     sub.forEach(function (n) {
       map[n] = cells.length;
     });
     cells.push({
       sites: sub,
-      p: [cx / sub.length, cy / sub.length],
-      d: d2,
-      bd: bd,
-      area: ar,
+      p: gz.p,
+      d: gz.d,
+      bd: gz.bd,
+      area: gz.area,
       out: !!outer[sub[0]],
       t: "sea",
       sea: true,
@@ -733,44 +697,61 @@ function holder(r) {
   for (var i = 1; i < g.cells.length; i++) if (cells[g.cells[i]].owner !== o) return 0;
   return o;
 }
-function zoneGeom(sites) {
-  var d = "",
-    ar = 0,
+/* the outline of a space made of one or more map pieces. d = the outside as closed loops (no lines between its own pieces, a hole is
+   its own loop running the other way), bd = the same border */
+function zoneGeom(sites, vor, pts) {
+  vor = vor || VOR;
+  pts = pts || PTS;
+  var ar = 0,
     cx = 0,
     cy = 0,
-    ec = {};
+    ec = {},
+    k1 = function (q) {
+      return q[0].toFixed(2) + "," + q[1].toFixed(2);
+    },
+    pt = function (q) {
+      return q[0].toFixed(1) + " " + q[1].toFixed(1);
+    };
   sites.forEach(function (n) {
-    var pl = VOR.cellPolygon(n);
-    cx += PTS[n][0];
-    cy += PTS[n][1];
+    var pl = vor.cellPolygon(n);
+    cx += pts[n][0];
+    cy += pts[n][1];
     ar += parea(pl);
-    d +=
-      "M" +
-      pl
-        .map(function (q) {
-          return q[0].toFixed(1) + " " + q[1].toFixed(1);
-        })
-        .join("L") +
-      "Z";
     for (var m = 0; m < pl.length - 1; m++) {
-      var a = pl[m],
-        b = pl[m + 1],
-        ka = a[0].toFixed(2) + "," + a[1].toFixed(2),
-        kb = b[0].toFixed(2) + "," + b[1].toFixed(2),
+      var ka = k1(pl[m]),
+        kb = k1(pl[m + 1]),
         key = ka < kb ? ka + "|" + kb : kb + "|" + ka;
+      if (ka === kb) continue;
       if (ec[key]) ec[key].n++;
-      else ec[key] = { n: 1, a: a, b: b };
+      else ec[key] = { n: 1, a: pl[m], b: pl[m + 1], ka: ka, kb: kb };
     }
   });
-  var bd = Object.keys(ec)
-    .filter(function (k) {
-      return ec[k].n === 1;
-    })
-    .map(function (k) {
-      var e = ec[k];
-      return "M" + e.a[0].toFixed(1) + " " + e.a[1].toFixed(1) + "L" + e.b[0].toFixed(1) + " " + e.b[1].toFixed(1);
-    })
-    .join("");
+  var out = Object.keys(ec)
+      .map(function (k) {
+        return ec[k];
+      })
+      .filter(function (e) {
+        return e.n === 1;
+      }),
+    from = {},
+    d = "",
+    bd = "";
+  out.forEach(function (e) {
+    (from[e.ka] = from[e.ka] || []).push(e);
+    bd += "M" + pt(e.a) + "L" + pt(e.b);
+  });
+  out.forEach(function (e) {
+    if (e.u) return;
+    var lp = [];
+    while (e && !e.u) {
+      e.u = 1;
+      lp.push(pt(e.a));
+      e = (from[e.kb] || []).filter(function (x) {
+        return !x.u;
+      })[0];
+    }
+    if (lp.length) d += "M" + lp.concat(lp[0]).join("L") + "Z";
+  });
   return { d: d, bd: bd, area: ar, p: [cx / sites.length, cy / sites.length] };
 }
 function rebuildNb() {
@@ -2405,11 +2386,11 @@ function reachCore(idm) {
       if (!fly && !seaN && cells[c].sea && !(rb && c !== from) && !walkSea(c, acting)) continue;
     }
     sMvNb(c, acting).forEach(function (w) {
-      var nd = d + 1 + (gasAt(w, acting) ? 1 : 0) + blzCost(c, w) + (seaN > 0 && !fly && pontoonAt(w) ? 1 : 0),
+      var nd = d + 1 + (gasAt(w, acting) ? 1 : 0) + blzCost(c, w) + (seaN > 0 && !fly && pontoonAt(w, acting) ? 1 : 0),
         worm = cells[c].nb.indexOf(w) < 0; /* a wormhole link: preferred over normal movement when it is as short */
       if (!fly && !worm && mevWall(c, w)) return; /* The Sundering */
       if (dist[w] !== undefined && (dist[w] < nd || (dist[w] === nd && !worm))) return;
-      if (nd > mv && seaN > 0 && !fly && pontoonAt(w)) return; /* a ship needs both moves for a pontoon */
+      if (nd > mv && seaN > 0 && !fly && pontoonAt(w, acting)) return; /* a ship needs both moves for a pontoon */
       if (rb && !seaN && !fly && c !== from && cells[c].sea && cells[w].sea && !walkSea(w, acting)) return;
       if (!fly) {
         if (seaN > 0) {
@@ -2566,7 +2547,7 @@ function routeViaTry(idm, seat, via, n) {
         1 +
         (gasAt(route[j], seat) ? 1 : 0) +
         blzCost(route[j - 1], route[j]) +
-        (seaN > 0 && !fly && pontoonAt(route[j]) ? 1 : 0);
+        (seaN > 0 && !fly && pontoonAt(route[j], seat) ? 1 : 0);
     if (cost > mv || route.length > 40) return null;
     return { mid: route.slice(1, -1), cost: cost };
   } finally {

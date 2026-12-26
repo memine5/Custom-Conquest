@@ -4,7 +4,7 @@ let h=require('./lib').html(process.argv[2]);
 const w=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true}).window;let fails=0;
 const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
 setTimeout(()=>{try{
-const d=w.document;d.getElementById('m-sand').click();
+const d=w.document;d.getElementById('m-sand').click();w.RealmDebug().G.dd=null;/* Dungeon depths off */
 const D=()=>w.RealmDebug(),G=()=>D().G,I=()=>w.RealmIllusion();let cells=D().cells;
 G().sandbox=false;G().noCards=false;
 const mk=(def,at,o,ex)=>{const u=Object.assign({id:G().nid++,def,owner:o,at,hp:3,left:3},ex||{});G().units.push(u);return u};

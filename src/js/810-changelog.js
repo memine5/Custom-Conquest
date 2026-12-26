@@ -21,11 +21,19 @@ var CHANGELOG = [
         "rules",
         [
           "New win condition, Knocked out, on by default: a player with no castle or Citadel left is out at once, and the last kingdom standing wins. Their units stay behind as neutral guards. Turn it off in the lobby.",
+          "Walls now go on spaces you or your allies control. On the edge of your land they block every border with spaces you don’t control. Inside your land they block up to 3 borders that face away from your nearest castle.",
+          "Pontoons only slow enemy ships now. Your own and allied ships pass freely.",
+          "Stone Roads take the shortest route to your capital. Between equal routes they reuse road that is already there, then prefer land.",
+          "Dungeon depths is on by default.",
         ],
       ],
       [
         "cards",
-        ["Point at a card you can play to see the spaces it could be used on."],
+        [
+          "Point at a card you can play, or lift it with its number key, to see the spaces it could be used on.",
+          "A step with only one possible choice is filled in for you. If nothing is left to choose, the card plays at once.",
+          "Beast’s Command: guardians sent to a space hunt again as soon as they arrive.",
+        ],
       ],
       [
         "battle",
@@ -34,6 +42,7 @@ var CHANGELOG = [
           "Big battles open with each side’s banner. A battle is big with 50 units on both sides together, a castle, a boss or an elite.",
           "The last kill of a big battle, and the death of any elite or boss, plays in slow motion.",
           "Big battles and captured castles leave a battlefield behind: scorched ground, broken weapons and the loser’s torn banner. It fades over 3 turns.",
+          "The battle result bar rides up with your hand when it opens.",
         ],
       ],
       [
@@ -50,6 +59,8 @@ var CHANGELOG = [
           "Capturing the last space of a region now sends a glow around its border and shows the bonus it pays you.",
           "Picked-up stacks lift off the map, and stacks land with a thud and some dust. Bigger armies land heavier.",
           "Your capital gets a red edge and two heartbeats play when enemy units you can see could take it, or badly hurt its defenders, on their next move.",
+          "A Fortification is now a small stone fort on the map in its owner’s colour, next to the castle if there is one. It shows its HP when it is damaged.",
+          "Stone Roads run on top of pontoons, and every sea space of a road shows its pontoon.",
         ],
       ],
       [
@@ -73,10 +84,19 @@ var CHANGELOG = [
           "Click your gold to see where your next income comes from.",
           "The Recruit pop-up of each unit says what it is for, what it is good against and what it is weak against. On a phone, press and hold a unit to open it.",
           "New lobby button, Use my last setup: brings back the map type and size, rules, seats, bots, and your name, colour and deck. Saved modes keep the map type, size and bots too.",
+          "In the lobby, a kingdom’s name and colour follow its deck. A name you type or a colour you pick stays. Bots take the name and colour of their deck when the game starts.",
           "First game tips: one short line the first time you reach each phase. They turn off after your first game, and you can switch them on again in Settings.",
         ],
       ],
-      ["fixes", ["Slowed units now have 1 less move, as their text says.", "The Conquest phase no longer stops when a neutral unit has just died on a space."]],
+      ["fixes", [
+          "The card stays behind the grass and the eyes until it leaps, when you draw or see a Beast card.",
+          "Map effects of many cards no longer swing in from the corner of the map.",
+          "Stone constructions play only their own animation.",
+          "A boss or Delirious unit that wins a battle and has Run amok charges by itself, so the game no longer waits forever.",
+          "Abyssal Ascension works when it is the first card played in a game.",
+          "The copy you take with Black Market is a bonus card: it is destroyed after you play it.",
+          "Outlines around a sea space follow its outer edge.",
+          "On a phone, cards that can spend Faith ask how much before they play.","Slowed units now have 1 less move, as their text says.", "The Conquest phase no longer stops when a neutral unit has just died on a space."]],
     ],
   },
   {

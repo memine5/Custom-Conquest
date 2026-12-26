@@ -187,6 +187,7 @@ function fxTorch(g, x1, y1, x2, y2, anim, dl) {
 function fxRunes(g, x, y, r, anim, dl, col) {
   var ring = mfx(g, "g", {}),
     n = 8;
+  ring.style.transformBox = "view-box";
   ring.style.transformOrigin = x + "px " + y + "px";
   for (var i = 0; i < n; i++) {
     var a = (i / n) * 6.2832,
@@ -372,6 +373,7 @@ function fxTeleport(a, b, o) {
     B = cells[b].p;
   [0, 1, 2].forEach(function (i) {
     var r = mfx(g, "circle", { cx: A[0], cy: A[1], r: 30 - i * 7, fill: "none", stroke: i % 2 ? "#ffffff" : col, "stroke-width": 2.2, "stroke-dasharray": "6 7", opacity: 0 });
+    r.style.transformBox = "view-box";
     r.style.transformOrigin = A[0] + "px " + A[1] + "px";
     an(r, [{ opacity: 0.9, transform: "scale(1.25) rotate(0deg)" }, { opacity: 0, transform: "scale(.1) rotate(" + (200 + i * 80) + "deg)" }], { duration: 650, delay: i * 70, easing: "ease-in" });
   });
@@ -426,6 +428,7 @@ var FXKIT = {
         if (fogged(q)) return;
         var cp = cells[q].p,
           h = fxBurntShape(fxMk, g, cp[0] + fxHouseAt(q)[0], cp[1] + fxHouseAt(q)[1], 1);
+        h.style.transformBox = "view-box";
         h.style.transformOrigin = cp[0] + fxHouseAt(q)[0] + "px " + (cp[1] + fxHouseAt(q)[1]) + "px";
         an(h, [{ opacity: 0, transform: h.getAttribute("transform") + " translate(0,6px) scale(.2)" }, { opacity: 1, transform: h.getAttribute("transform"), offset: 0.4 }, { opacity: 1, transform: h.getAttribute("transform") }], { duration: 3000, delay: 150 + i * 90, easing: "ease-out" });
         fxEmbers(g, cp[0], cp[1], 5, an, 250 + i * 90, 14, 28);
@@ -820,6 +823,7 @@ function fxSmokeFill(n, src, dur) {
   var cl = mfx(g, "g", {});
   [[1, "#2b2438", 0.9], [0.8, "#3c3150", 0.8], [0.6, "#6a5a8a", 0.6]].forEach(function (q, i) {
     var e = mfx(cl, "circle", { cx: ox, cy: oy, r: R * q[0], fill: q[1], opacity: 0 });
+    e.style.transformBox = "view-box";
     e.style.transformOrigin = ox + "px " + oy + "px";
     e.animate([{ opacity: q[2], transform: "scale(.05)" }, { opacity: q[2], transform: "scale(1)", offset: 0.75 }, { opacity: 0, transform: "scale(1)" }], { duration: dur + 300, delay: i * 90, easing: "ease-out", fill: "both" });
   });

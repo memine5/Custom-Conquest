@@ -128,7 +128,7 @@ function ascAuto(k) {
 }
 /* ---------- the card ---------- */
 FX["sleet-abyssal-ascension"] = function (k) {
-  var f = G.fx;
+  var f = ensureFx(); /* it can be the first card of the game */
   f.asc = f.asc || {};
   if (f.asc[k]) return "You already have Abyssal Ascension.";
   if (ascCapital(k) < 0) return "You need a capital to summon a Herald.";

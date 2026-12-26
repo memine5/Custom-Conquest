@@ -22,8 +22,12 @@ function lsRead(own) {
     if (own && !c.off && !c.bot && canEdit(k)) {
       s.kn = c.kn;
       s.dk = c.dk;
+      s.knm = !!c.knm;
     }
-    if (own && canEdit(k)) s.col = c.col;
+    if (own && canEdit(k)) {
+      s.col = c.col;
+      s.colm = !!c.colm;
+    }
     out.seats.push(s);
   }
   if (own) out.set = JSON.parse(JSON.stringify(L.set || {}));
@@ -63,10 +67,14 @@ function lsApply(x) {
       for (var i = 0; i < PAL.length && ci < 0; i++) if (!PAL[i].x && !used[i]) ci = i;
     if (ci >= 0) {
       c.col = ci;
+      c.colm = !!s.colm && ci === s.col;
       used[ci] = 1;
     }
     if (c.off || c.bot) return;
-    if (s.kn) c.kn = String(s.kn).replace(/[<>]/g, "").trim().slice(0, 24) || c.kn;
+    if (s.kn) {
+      c.kn = String(s.kn).replace(/[<>]/g, "").trim().slice(0, 24) || c.kn;
+      c.knm = s.knm !== false;
+    }
     if (s.dk !== undefined && (!s.dk || deckById(s.dk))) c.dk = s.dk;
     c.rd = false;
   });

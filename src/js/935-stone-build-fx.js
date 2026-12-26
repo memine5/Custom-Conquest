@@ -107,7 +107,7 @@ function sbBridge(g, a, b, last, an, dl) {
 }
 /* is this sea space part of an active Pontoon */
 function sbIsPontoon(n) {
-  return wsEntries().some(function (e) {
+  return pontoonAt(n) || wsEntries().some(function (e) {
     return e.kind === "ice" && G.turn <= e.u && e.cells.indexOf(n) >= 0;
   });
 }
@@ -232,7 +232,7 @@ function sbMasons(L, a, b, dl, col) {
       var n = +q.sl_wt;
       if (cells[n]) {
         var d = 0;
-        slWallNs(fx.k, n).forEach(function (x) {
+        slWallAt(fx.k, n).forEach(function (x) {
           slEdge(n, x)
             .slice(0, 6)
             .forEach(function (sg) {

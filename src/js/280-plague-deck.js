@@ -587,8 +587,10 @@ function openFx(i, id, src) {
   try {
     perform({ a: "cardsel", i: i, src: src || "" });
   } catch (e) {}
+  if (!fxSt) return; /* the card left the hand meanwhile */
   fxSt.pick = nextPick(spec, fxSt.p);
   renderFx();
+  fxAutoPlay(); /* 998-auto-pick.js: nothing to choose = play at once */
 }
 function fxOptsBase(k, kind, id, P) {
   var o = [],
@@ -680,7 +682,7 @@ function renderFx0() {
     sl_sea: "Sea space to freeze",
     sl_w1: "First space",
     sl_w2: "Second space (next to the first)",
-    sl_wt: "Enemy or unowned space to wall off",
+    sl_wt: "Space you or an ally control",
     sl_dom: "Space at the centre of the dome",
     sl_snare: "Move units that step on it to",
     sl_ice: "Sea space for the trap",
@@ -1257,6 +1259,11 @@ function doDiscard(k, i) {
   return "";
 }
 /* Stargazing's bonus copies: C.bz[k][id] counts copies that are destroyed (not discarded) when played or discarded */
+function bonusAdd(C, k, id) {
+  C.bz = C.bz || [];
+  C.bz[k] = C.bz[k] || {};
+  C.bz[k][id] = (C.bz[k][id] || 0) + 1;
+}
 function bonusTake(C, k, id) {
   var b = C.bz && C.bz[k];
   if (!b || !b[id]) return false;

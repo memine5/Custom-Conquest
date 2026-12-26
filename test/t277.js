@@ -1,4 +1,4 @@
-// Request IO: Stone Road construction, permanent pontoons, ships pay 1 extra move, Stonemasons.
+// Request IO: Stone Road construction, permanent pontoons, enemy ships pay 1 extra move, Stonemasons.
 const {JSDOM}=require('jsdom');
 let h=require('./lib').html(process.argv[2]);
 let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
@@ -15,13 +15,16 @@ G().ph=5;ok(play('stone-master-builder')==='','Master Builder played');G().sandb
 /* a land space whose shortest road to the capital crosses the sea, or any far one */
 const par={[cap]:-1},q=[cap];for(let i=0;i<q.length;i++)C[q[i]].nb.forEach(n=>{if(par[n]===undefined&&!C[n].dungeon){par[n]=q[i];q.push(n)}});
 const path=n=>{const p=[n];while(par[p[p.length-1]]!==-1)p.push(par[p[p.length-1]]);return p};
-let far=q.filter(n=>land(n)&&path(n).some(z=>C[z].sea))[0];
+/* the road goes over land when that is as short: take a place whose own road really crosses the sea */
+let far=q.filter(n=>land(n)&&path(n).some(z=>C[z].sea)).slice(0,40).find(n=>{const o=C[n].owner;C[n].owner=1;const u={id:G().nid++,def:'fort',owner:1,at:n,hp:5,left:0};G().units.push(u);G().gold[1]=99;const er=B.build(1,'road',n),r=(G().fx.roads&&G().fx.roads[1])||[];
+ const y=er===''&&r.flat().some(z=>C[z].sea);G().fx.roads=null;G().units=G().units.filter(x=>x!==u);C[n].owner=o;return y});
 ok(far!==undefined,'found a stronghold across the sea');
 C[far].owner=1;G().units.push({id:G().nid++,def:'fort',owner:1,at:far,hp:5,left:0});
 G().gold[1]=19;ok(B.build(1,'road',far)!=='','refused with 19g');
 G().gold[1]=25;let e=B.build(1,'road',far);ok(e===''&&G().gold[1]===5,'Stone Road costs 20g '+e);
 ok(B.build(1,'road',far)!=='','no second road from the same place');
-const sea=path(far).filter(z=>C[z].sea);ok(sea.length>0,'the road crosses '+sea.length+' sea space(s)');
+/* the spaces of the road itself: it may take another route of the same length */
+const sea=[...new Set(G().fx.roads[1].flat())].filter(z=>C[z].sea);ok(sea.length>0,'the road crosses '+sea.length+' sea space(s)');
 G().turn+=30;
 /* a land unit can stop on a road pontoon, many turns later */
 const p0=sea[0],shore=C[p0].nb.filter(land)[0];
@@ -29,11 +32,11 @@ G().sandbox=true;G().units=G().units.filter(u=>u.def==='castle'||u.def==='fort')
 const spawn=(def,o,at)=>{const before=G().nid;P({a:'sbspawn',def,o,n:1,at,as:o});return G().units.filter(u=>u.id>=before)[0]};
 G().ph=2;
 if(shore!==undefined){const u=spawn('foot',1,shore);u.left=2;const er=P({a:'move',ids:{[u.id]:true},to:p0,as:1});ok(G().units.find(x=>x.id===u.id).at===p0&&!u.on,'a unit walks onto the pontoon after 30 turns '+(er||''));}
-/* ships pay 1 extra move */
+/* enemy ships pay 1 extra move */
 const open=C.findIndex((c,n)=>c.sea&&!c.dungeon&&!sea.includes(n)&&C[p0].nb.includes(n));
 if(open>=0){G().units=G().units.filter(u=>u.def==='castle'||u.def==='fort');
- const s=spawn('warship',1,open);G().sandbox=false;s.left=1;P({a:'move',ids:{[s.id]:true},to:p0,as:1});ok(G().units.find(x=>x.id===s.id).at===open,'1 move is not enough for a ship to enter a pontoon');
- const s2=G().units.find(x=>x.id===s.id);s2.left=3;P({a:'move',ids:{[s.id]:true},to:p0,as:1});ok(G().units.find(x=>x.id===s.id).at===p0&&G().units.find(x=>x.id===s.id).left===1,'entering costs 2 moves (left '+G().units.find(x=>x.id===s.id).left+')');}
+ const s=spawn('warship',2,open);G().sandbox=false;s.left=1;P({a:'move',ids:{[s.id]:true},to:p0,as:2});ok(G().units.find(x=>x.id===s.id).at===open,'1 move is not enough for a ship to enter a pontoon');
+ const s2=G().units.find(x=>x.id===s.id);s2.left=3;P({a:'move',ids:{[s.id]:true},to:p0,as:2});ok(G().units.find(x=>x.id===s.id).at===p0&&G().units.find(x=>x.id===s.id).left===1,'entering costs 2 moves (left '+G().units.find(x=>x.id===s.id).left+')');}
 else console.log('no open sea beside the pontoon on this map');
 G().sandbox=true;
 /* a land unit on a pontoon fights a ship there */

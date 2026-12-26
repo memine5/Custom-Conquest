@@ -64,6 +64,7 @@ var FXPSP = {
         var cp = cells[q].p,
           hp = fxHouseAt(q),
           h = fxBurntShape(fxMk, g, cp[0] + hp[0], cp[1] + hp[1], 1);
+        h.style.transformBox = "view-box";
         h.style.transformOrigin = cp[0] + hp[0] + "px " + (cp[1] + hp[1]) + "px";
         an(h, [{ opacity: 0, transform: h.getAttribute("transform") + " translate(0,6px) scale(.2)" }, { opacity: 1, transform: h.getAttribute("transform"), offset: 0.4 }, { opacity: 1, transform: h.getAttribute("transform") }], { duration: 3000, delay: 150 + i * 120, easing: "ease-out" });
         fxEmbers(g, cp[0], cp[1], 3 + t * 2, an, 250 + i * 90, 14, 28);

@@ -57,6 +57,7 @@ ok(hc.some(c=>/Bonus/.test(sealsOf(c))&&/Destroyed/.test(sealsOf(c))&&/Trap/.tes
 api.openFx(0,'stone-stonemasons','');
 // open a card that needs a target
 G().cards.hand[1]=['illusion-doppelgangers'];G().cards.hand[1].unshift('illusion-stunt-double');
+{const n=C.findIndex(c=>c.cap===1);['fighter','wizard'].forEach(q=>G().units.push({id:G().nid++,def:q,owner:1,at:n,hp:3,left:3}))}/* two choices: a single one would play at once */
 api.openFx(0,'illusion-stunt-double','');
 ok(!!d.querySelector('#cd-fx .seal-secret'),'the card box shows the Secret seal (Stunt Double)');
 // ---------- unit badges on every list

@@ -214,7 +214,14 @@ function scLiftShow() {
     x = SC.lift;
   if (x && scCardId(L[x.i]) !== x.id) x = SC.lift = null;
   if (H) H.classList.toggle("kbl", !!x);
-  Array.prototype.forEach.call(L, function (d, i) { d.classList.toggle("kblift", !!x && i === x.i); });
+  var was = false;
+  Array.prototype.forEach.call(L, function (d, i) {
+    if (d.classList.contains("kblift")) was = true;
+    d.classList.toggle("kblift", !!x && i === x.i);
+  });
+  /* a lifted card counts as pointed at: its targets show on the map (998-card-targets.js) */
+  if (x && !fxSt) ctPoint(ctCard(L[x.i]), true);
+  else if (was && !x) ctHide();
 }
 function scCard(i) {
   if (PILEV !== "hand") {
@@ -458,7 +465,7 @@ function scLabels() {
     }
   }, true);
   /* where the focus came from: Tab, or a click */
-  document.addEventListener("keydown", function (e) { if (e.key === "Tab") SC.kbf = true; }, true);
+  document.addEventListener("keydown", function (e) { if (e.key === "Tab" || (/^Arrow/.test(e.key) && e.target && e.target.closest && e.target.closest(".uprow"))) SC.kbf = true; }, true);
   document.addEventListener("pointerdown", function (e) {
     SC.kbf = false;
     if (SC.lift && !(e.target.closest && e.target.closest("#handbar"))) scLift(null);

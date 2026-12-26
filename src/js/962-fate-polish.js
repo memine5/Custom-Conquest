@@ -28,6 +28,7 @@ function ftClock(L, p, sc, dl) {
   }
   var hand = mfx(g, "line", { x1: p[0], y1: p[1], x2: p[0], y2: p[1] - 16 * sc, stroke: "#ff00c8", "stroke-width": 2, "stroke-linecap": "round" });
   hand.style.transformBox = "view-box";
+  hand.style.transformBox = "view-box";
   hand.style.transformOrigin = p[0] + "px " + p[1] + "px";
   sAn(g, [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 2200, delay: dl || 0 });
   sAn(hand, [{ transform: "rotate(0deg)" }, { transform: "rotate(-720deg)" }], { duration: 2000, delay: (dl || 0) + 100, easing: "ease-in-out" });

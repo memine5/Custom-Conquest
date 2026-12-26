@@ -13,15 +13,27 @@ function walkSea(n, seat) {
     return G.turn <= e.u && e.cells.indexOf(n) >= 0 && (e.kind !== "root" || e.o === seat);
   });
 }
-/* a space with a pontoon (built, or under a Stone Road): ships pay 1 extra move to enter it */
-function pontoonAt(n) {
+/* a space with a pontoon (built, or under a Stone Road). With a seat: only one that slows that seat's ships, so a pontoon of an enemy
+   (they pay 1 extra move to enter it; the owner and their allies pass freely) */
+function pontoonAt(n, seat) {
   if (!G || !cells[n] || !cells[n].sea) return false;
-  return (
-    !!stBridgeCells()[n] ||
-    wsEntries().some(function (e) {
-      return e.kind === "ice" && G.turn <= e.u && e.cells.indexOf(n) >= 0;
-    })
-  );
+  var R = (G.fx && G.fx.roads) || [];
+  function slow(o) {
+    return !seat || foe(o, seat);
+  }
+  for (var o = 1; o < R.length; o++)
+    if (
+      R[o] &&
+      R[o].length &&
+      slow(o) &&
+      R[o].some(function (e) {
+        return e[0] === n || e[1] === n;
+      })
+    )
+      return true;
+  return wsEntries().some(function (e) {
+    return e.kind === "ice" && G.turn <= e.u && e.cells.indexOf(n) >= 0 && slow(e.o);
+  });
 }
 SPACEK.push("sp_rb1", "sp_rb2");
 /* the shortest chain of 1 or 2 sea spaces joining two land spaces (empty when they aren't separated like that) */
@@ -119,9 +131,11 @@ function seaNoStop(idm, n, seat) {
   var last = wsEntries().some(function (e) {
       return e.cells.indexOf(n) >= 0 && G.turn >= e.u && (e.kind !== "root" || e.o === seat);
     }),
-    open = wsEntries().some(function (e) {
-      return e.cells.indexOf(n) >= 0 && G.turn < e.u && (e.kind !== "root" || e.o === seat);
-    });
+    open =
+      !!stBridgeCells()[n] ||
+      wsEntries().some(function (e) {
+        return e.cells.indexOf(n) >= 0 && G.turn < e.u && (e.kind !== "root" || e.o === seat);
+      });
   var bad = sl.filter(function (u) {
     if (permFly(u) || hasSt(u,"Primed")) return false;
     if (last && !open) return true;

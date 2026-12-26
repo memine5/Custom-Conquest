@@ -46,8 +46,6 @@ function castleCapAnim(at, A, cb) {
       var tx = +t.getAttribute("data-x"),
         ty = +t.getAttribute("data-y");
       if (!isFinite(tx)) return;
-      t.style.transformBox = "fill-box";
-      t.style.transformOrigin = "center";
       t.animate &&
         t.animate(
           [
@@ -74,8 +72,6 @@ function castleCapAnim(at, A, cb) {
   var tIn = 650 + units.length * 140 + 700;
   setTimeout(function () {
     if (ct && ct.animate) {
-      ct.style.transformBox = "fill-box";
-      ct.style.transformOrigin = "center";
       ct.animate([{ scale: "1" }, { scale: "1.45" }, { scale: ".9" }, { scale: "1.12" }, { scale: "1" }], {
         duration: 700,
         easing: "ease-out",

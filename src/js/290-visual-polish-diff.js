@@ -572,8 +572,6 @@ function polTok() {
   Object.keys(ks).forEach(function (k, i) {
     var t = tokG.querySelector('[data-tok="' + k + '"]');
     if (!t || !t.animate) return;
-    t.style.transformBox = "fill-box";
-    t.style.transformOrigin = "center";
     t.animate([{ scale: "0.2", opacity: 0 }, { scale: "1.25", opacity: 1, offset: 0.6 }, { scale: "1" }], {
       duration: 480,
       delay: i * 40,

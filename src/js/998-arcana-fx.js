@@ -145,7 +145,9 @@ var FXARCANA = {
     an(f, ARLIFE, { duration: 2000, easing: "ease-out" });
     var h1 = mfx(g, "line", { x1: x, y1: y, x2: x, y2: y - 11, stroke: ARP[2], "stroke-width": 2, "stroke-linecap": "round", opacity: 0 }),
       h2 = mfx(g, "line", { x1: x, y1: y, x2: x + 8, y2: y, stroke: ARP[2], "stroke-width": 2, "stroke-linecap": "round", opacity: 0 });
+    h1.style.transformBox = "view-box";
     h1.style.transformOrigin = x + "px " + y + "px";
+    h2.style.transformBox = "view-box";
     h2.style.transformOrigin = x + "px " + y + "px";
     an(h1, [{ opacity: 1, transform: "rotate(-300deg)" }, { opacity: 1, transform: "rotate(0deg)", offset: 0.5 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: 2000, easing: "ease-out" });
     an(h2, [{ opacity: 1, transform: "rotate(-120deg)" }, { opacity: 1, transform: "rotate(0deg)", offset: 0.5 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: 2000, easing: "ease-out" });
@@ -267,6 +269,7 @@ var FXARCANA = {
     var b = mfx(g, "rect", { x: x - 12, y: y - 2, width: 24, height: 14, rx: 2, fill: "#3a3fb8", stroke: ARP[0], "stroke-width": 1.4, opacity: 0 });
     an(b, ARLIFE, { duration: 2000, easing: "ease-out" });
     var l = mfx(g, "rect", { x: x - 12, y: y - 10, width: 24, height: 8, rx: 3, fill: "#3d35c8", stroke: ARP[0], "stroke-width": 1.4, opacity: 0 });
+    l.style.transformBox = "view-box";
     l.style.transformOrigin = x - 12 + "px " + (y - 2) + "px";
     an(l, [{ opacity: 0, transform: "rotate(0deg)" }, { opacity: 1, transform: "rotate(0deg)", offset: 0.25 }, { opacity: 1, transform: "rotate(-55deg)", offset: 0.45 }, { opacity: 1, transform: "rotate(-55deg)", offset: 0.8 }, { opacity: 0 }], { duration: 2000 });
     for (var i = 0; i < 8; i++) {
@@ -326,6 +329,7 @@ var FXARCANA = {
     var t = arT();
     for (var i = 0; i < 3; i++) {
       var r = mfx(g, "circle", { cx: x, cy: y, r: 20 - i * 4, fill: "none", stroke: ARP[1], "stroke-width": 1.8, "stroke-dasharray": "6 8", opacity: 0 });
+      r.style.transformBox = "view-box";
       r.style.transformOrigin = x + "px " + y + "px";
       an(r, [{ opacity: 0, transform: "scale(1.3) rotate(0deg)" }, { opacity: 0.9, transform: "scale(1) rotate(120deg)", offset: 0.5 }, { opacity: 0, transform: "scale(.2) rotate(300deg)" }], { duration: 1600, delay: i * 140, easing: "ease-in" });
     }

@@ -200,9 +200,12 @@ function mapFx(fx) {
   } catch (e) {}
   var L = polLayer();
   if (!L) return;
+  /* only cards get their deck's burst: constructions and other things that are not cards have a picture of their own */
   var c = cardById(fx.cid),
-    dk = c ? c.deck : "fate",
-    P = DFX[dk] || DFX.fate;
+    dk = c ? c.deck : "",
+    dc = c && deckById(dk),
+    P = DFX[dk] || { c: [(dc && dc.color) || "#ffffff", "#ffffff", "#ffffff"] };
+  if (!c) return;
   var spots = (fx.at || [])
     .filter(function (n) {
       return cells[n] && !fogged(n);

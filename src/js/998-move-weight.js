@@ -83,12 +83,11 @@ function mwLand(list) {
       x = +tk.getAttribute("data-x") || cells[at].p[0],
       y = +tk.getAttribute("data-y") || cells[at].p[1],
       s = [0.07, 0.13, 0.2][t - 1];
-    tk.style.transformBox = "fill-box";
-    tk.style.transformOrigin = "50% 100%";
+    /* squashed towards its feet, 12 below the middle */
     tk.animate(
       [
         { transform: "none" },
-        { transform: "scale(" + (1 + s) + "," + (1 - s) + ")", offset: 0.35 },
+        { transform: "translateY(" + 12 * s + "px) scale(" + (1 + s) + "," + (1 - s) + ")", offset: 0.35 },
         { transform: "none" },
       ],
       { duration: 170 + t * 30, easing: "ease-out" },

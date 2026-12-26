@@ -254,6 +254,8 @@
     "js/998-log-view.js",
     "js/998-last-setup.js",
     "js/998-first-tips.js",
+    "js/998-fort-art.js",
+    "js/998-auto-pick.js",
     "js/998-region-done.js",
     "js/998-coins.js",
     "js/998-move-weight.js",

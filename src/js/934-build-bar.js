@@ -9,10 +9,10 @@ var BLDT = {
 };
 var BLDHELP = {
   fort: "A Fortification on a land space you control.",
-  wall: "A wall along the outer borders of a space: its borders with spaces that you and your allies do not control.",
+  wall: "A wall on a space you or an ally control. It blocks the borders with spaces that you and your allies do not control. Inside your land it blocks up to 3 borders that face away from your nearest castle.",
   dome: "A dome over an allied space and the spaces next to it.",
-  cause: "A walkable sea space next to one of your spaces. Ships pay 1 extra move to enter it.",
-  road: "A road from one of your castles or constructions to your capital. Your units moving along it get +1 move. Over sea spaces it lays pontoons that never sink.",
+  cause: "A walkable sea space next to one of your spaces. Enemy ships pay 1 extra move to enter it.",
+  road: "A road from one of your castles or constructions to your capital, along the shortest route. Your units moving along it get +1 move. Over sea spaces it lays pontoons that never sink.",
 };
 var BLDKEYS = ["fort", "wall", "dome", "cause", "road"];
 function bldOn(k) {
@@ -207,7 +207,7 @@ function caspkOk() {
               return !placeCheck(def("castle"), acting, n).err;
             }),
         );
-      if (BLD.t === "wall") bldHoverInit();
+      if (bldWallPk()) bldHoverInit();
       if (BLD.t && !fxSt)
         fxHl(
           bldOpts(acting, BLD.t).map(function (x) {
@@ -260,11 +260,15 @@ function bldTipDef(t, cost) {
   }
   return d;
 }
+/* picking a space for a Wall: from the Build row, or a Wall that the Stonemasons carry */
+function bldWallPk() {
+  return BLD.t === "wall" || !!(fxSt && fxSt.pick === "st_to" && String(fxSt.p.st_mv).charAt(0) === "w");
+}
 /* hovering a space while picking a Wall shows the border lines it would run along */
 function bldWallPrev(n) {
   var old = document.getElementById("wallprev");
   if (old) old.remove();
-  if (n === null || BLD.t !== "wall" || !tokG || !G) return;
+  if (n === null || !bldWallPk() || !tokG || !G) return;
   var ns = slWallNs(acting, n);
   if (!ns.length) return;
   var g = el("g", { id: "wallprev", "pointer-events": "none" }, tokG);
@@ -283,7 +287,7 @@ function bldHoverInit() {
     if (!c.g || c.g.__bw) return;
     c.g.__bw = 1;
     c.g.addEventListener("mouseenter", function () {
-      if (BLD.t === "wall" && c.g.classList.contains("fxok")) bldWallPrev(n);
+      if (bldWallPk() && c.g.classList.contains("fxok")) bldWallPrev(n);
     });
     c.g.addEventListener("mouseleave", function () {
       bldWallPrev(null);

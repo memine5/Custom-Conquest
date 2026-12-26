@@ -210,9 +210,18 @@ function botAdvance() {
   startLobby = function () {
     var L = NET.lobby,
       cfg = L && L.cfg;
-    if (cfg && NET.role !== "guest")
+    if (cfg && NET.role !== "guest") {
+      var bs = [];
       for (var q = 1; q <= MAXP; q++)
-        if (cfg[q] && cfg[q].bot && !cfg[q].off) cfg[q].dk = BOTDECKS[Math.floor(botRand() * BOTDECKS.length)];
+        if (cfg[q] && cfg[q].bot && !cfg[q].off) {
+          cfg[q].dk = BOTDECKS[Math.floor(botRand() * BOTDECKS.length)];
+          bs.push(q);
+        }
+      /* twice: a colour that another bot leaves in the first round is free in the second */
+      bs.concat(bs).forEach(function (q) {
+        ddLook(L, q);
+      });
+    }
     sl0.apply(this, arguments);
     if (cfg && !NET.lobby && G) {
       var b = {};

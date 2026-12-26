@@ -16,7 +16,7 @@
         if (e0) return e0;
       }
       if (lv) {
-        if (!c.bot) c.kn = "Bot " + BOTNAMES[seat - 1];
+        if (!c.bot && !c.knm) c.kn = "Bot " + BOTNAMES[seat - 1];
         c.bot = lv;
         c.dk = "none";
         c.rd = true;
@@ -24,7 +24,7 @@
         delete c.bot;
         c.rd = false;
         c.dk = typeof defDeck === "function" ? defDeck(seat) : "";
-        if (/^Bot /.test(c.kn)) c.kn = DEFN[seat];
+        ddLook(L, seat);
       }
       p = {};
     } else if (c && c.bot && p) {
@@ -92,7 +92,7 @@
         w.dk.value = "none";
         w.rd.disabled = true;
         w.vb.disabled = true;
-        w.dd.textContent = "Bots get a random deck when the game starts.";
+        w.dd.textContent = "Bots get a random deck when the game starts, with its name and colour.";
         w.rd.textContent = "\u{1F916} Bot · " + BOTLV[c.bot];
         var t = w.who.lastChild;
         if (t) t.textContent = "Bot (" + BOTLV[c.bot] + ")";

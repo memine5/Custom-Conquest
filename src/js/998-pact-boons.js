@@ -150,12 +150,15 @@ function paHitCapital(k, hits, dm, nm) {
   trapHit({ o: 9, t: "pa-bane", ids: null }, n, k, hits, dm, true);
   log("🌹 " + nm + " hits " + cells[n].name + " " + hits + " time" + (hits === 1 ? "" : "s") + ".");
 }
-function paWallAround(k, n, owner) {
+/* own = built like any other Wall (slWallNs in 918); an enemy's Wall around your capital closes every border */
+function paWallAround(k, n, owner, own) {
   var f = ensureFx();
   if (!f.iwall) f.iwall = [];
-  var ns = cells[n].nb.filter(function (w) {
-    return !cells[w].dungeon;
-  });
+  var ns = own
+    ? slWallNs(k, n)
+    : cells[n].nb.filter(function (w) {
+        return !cells[w].dungeon;
+      });
   if (!ns.length) return false;
   f.iwall.push({ id: G.nid++, a: n, ns: ns, hp: 10, o: owner });
   return true;
@@ -370,7 +373,7 @@ PAEFF.tithe = {
 };
 PAEFF.hedge = {
   boon: function (k) {
-    paAsk(k, "hedge", "🌹 Pick a space for a Wall", "Briar Hedge: raise a free Wall (10 HP). You can do it up to 2 times.", paSpaceOpts(paOwnLand(k), "Wall", "A Wall along its outer borders."), { left: 2 });
+    paAsk(k, "hedge", "🌹 Pick a space for a Wall", "Briar Hedge: raise a free Wall (10 HP). You can do it up to 2 times.", paSpaceOpts(paOwnLand(k), "Wall", "It blocks the borders with spaces that you and your allies do not control, or up to 3 inside your land."), { left: 2 });
   },
   bane: function (k) {
     var n = paCapital(k);
@@ -387,9 +390,9 @@ PAEFF.hedge = {
 };
 PAPICK.hedge = function (k, it, v) {
   var n = +v;
-  if (cells[n] && ownC(cells[n], k) && paWallAround(k, n, k)) log("🌹 " + F[k].name + " raises a Wall at " + cells[n].name + ".");
+  if (cells[n] && ownC(cells[n], k) && paWallAround(k, n, k, true)) log("🌹 " + F[k].name + " raises a Wall at " + cells[n].name + ".");
   var left = (it.d.left || 1) - 1;
-  if (left > 0) paAsk(k, "hedge", "🌹 Pick a space for a second Wall", "Briar Hedge: or close this and skip it.", paSpaceOpts(paOwnLand(k).filter(function (x) { return x !== n; }), "Wall", "A Wall along its outer borders."), { left: left });
+  if (left > 0) paAsk(k, "hedge", "🌹 Pick a space for a second Wall", "Briar Hedge: or close this and skip it.", paSpaceOpts(paOwnLand(k).filter(function (x) { return x !== n; }), "Wall", "It blocks the borders with spaces that you and your allies do not control, or up to 3 inside your land."), { left: left });
   return "";
 };
 PAEFF.turn = {

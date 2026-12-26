@@ -76,6 +76,7 @@ var FXMOMP = {
     }
     var hd = mfx(g, "line", { x1: x, y1: y, x2: x, y2: y - 18, stroke: "#85c1e9", "stroke-width": 2.4, "stroke-linecap": "round", opacity: 0 });
     hd.style.transformBox = "view-box";
+    hd.style.transformBox = "view-box";
     hd.style.transformOrigin = x + "px " + y + "px";
     an(hd, [{ opacity: 1, transform: "rotate(0deg)" }, { opacity: 1, transform: "rotate(540deg)" }], { duration: 1600, delay: 200, easing: "cubic-bezier(.2,.7,.3,1)" });
     fxmLayers(g, x, y, an, t, 500);

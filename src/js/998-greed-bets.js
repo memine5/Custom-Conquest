@@ -378,7 +378,7 @@ function betDraw() {
   });
   w.appendChild(box);
   /* low on the map, clear of the Retreat / Reinforce popup */
-  box.style.bottom = bottomBarOff() + 8 + "px";
+  bottomBarFollow();
 }
 function betMarks() {
   var svgE = document.getElementById("map");
@@ -528,7 +528,7 @@ function betTick() {
   bar.setAttribute("role", "status");
   bar.appendChild(mk("div", "🪙 Bets", "bst"));
   w.appendChild(bar);
-  bar.style.bottom = bottomBarOff() + "px";
+  bottomBarFollow();
   betReveal(bar, due);
   setTimeout(function () {
     bar.classList.add("out");

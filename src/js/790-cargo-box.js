@@ -33,7 +33,7 @@ function cargoIcon(parent, at, o, d, x, y, n, sel) {
       "data-tok": at + "|" + o + "|" + d,
       "data-x": x,
       "data-y": y,
-      style: "cursor:pointer;pointer-events:auto",
+      style: tokPiv(x, y) + "cursor:pointer;pointer-events:auto",
     },
     parent,
   );

@@ -115,7 +115,7 @@ function showSum(b, sm, cb) {
   ov.appendChild(bar);
   w.appendChild(ov);
   try {
-    ov.style.bottom = bottomBarOff() + "px";
+    bottomBarFollow();
   } catch (e) {}
   var ms = 3000,
     done = false;

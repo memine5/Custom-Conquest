@@ -119,6 +119,11 @@ function outDone(ak) {
   if (OUTLEFT[ak] > 0) OUTLEFT[ak]--;
   if (!OUTLEFT[ak]) bashFlush(ak);
 }
+/* every map token turns and grows around its own middle: one fixed turning point, set here for all animations on tokens
+   (never give a token another transformBox: animations that name a point in map pixels would swing in from the map's corner) */
+function tokPiv(x, y) {
+  return "transform-box:view-box;transform-origin:" + x + "px " + y + "px;";
+}
 function bash(at, hit, sp) {
   sp = sp || 1;
   var ak = hit.ao + "|" + hit.ad;
@@ -357,6 +362,7 @@ function killGhost(at, o, d, tg) {
     }).length;
   if (left <= 0) {
     tg.style.transition = "opacity .25s, transform .25s";
+    tg.style.transformBox = "view-box";
     tg.style.transformOrigin = tg.getAttribute("data-x") + "px " + tg.getAttribute("data-y") + "px";
     tg.style.opacity = "0";
     tg.style.transform = "scale(.3)";
@@ -1626,11 +1632,19 @@ function drawTokens() {
           return by[at][k];
         })
         .sort(function (a, b) {
-          return a.o - b.o || b.lv - a.lv;
+          return (a.d === "fort" ? 1 : 0) - (b.d === "fort" ? 1 : 0) || a.o - b.o || b.lv - a.lv;
         }),
-      cols = Math.min(list.length, list.length > 6 ? 4 : 3),
-      rows = Math.ceil(list.length / cols),
-      sc = list.length > 9 ? 0.8 : 1,
+      /* rows by owner: only while a battle is shown on the map itself, or a hit is being placed */
+      byRow = ((blay(at) || liveBat(+at)) && !arenaWant()) || !!pkShow(+at),
+      /* Fortifications are drawn on the map (998-fort-art.js), so their token is not shown and takes no place in the grid */
+      nTok = byRow
+        ? list.length
+        : list.filter(function (e) {
+            return e.d !== "fort";
+          }).length,
+      cols = Math.min(Math.max(1, nTok), nTok > 6 ? 4 : 3),
+      rows = Math.ceil(nTok / cols),
+      sc = nTok > 9 ? 0.8 : 1,
       ek = list.some(function (q) {
         return q.el;
       })
@@ -1639,7 +1653,13 @@ function drawTokens() {
       gx = 23 * sc * ek,
       gy = 21 * sc * ek;
     /* with the arena in use, tokens stay in their normal grid when combat starts; only placing a hit on the map shows the rows */
-    if (((blay(at) || liveBat(+at)) && !arenaWant()) || pkShow(+at)) {
+    list.slice(nTok).forEach(function (e, i) {
+      var fp = fortPos(+at, i);
+      e.bx = fp[0];
+      e.by = fp[1];
+      e.fo = 1;
+    });
+    if (byRow) {
       var bb = bAt(+at),
         att = (bb && bb.att) || {},
         own = [];
@@ -1702,7 +1722,7 @@ function drawTokens() {
       var es = e.el ? 1.5 : 1,
         r = Math.floor(i / cols),
         cc = i % cols,
-        inRow = Math.min(cols, list.length - r * cols),
+        inRow = Math.min(cols, nTok - r * cols),
         x = c.p[0] + (cc - (inRow - 1) / 2) * gx,
         y = c.p[1] + 14 + (r - (rows - 1) / 2) * gy;
       if (e.bx !== undefined) {
@@ -1712,7 +1732,7 @@ function drawTokens() {
       var gi = el(
         "g",
         {
-          style: "cursor:pointer",
+          style: tokPiv(x, y) + (e.fo ? "opacity:0;pointer-events:none" : "cursor:pointer"),
           "data-tok": at + "|" + e.o + "|" + e.d,
           "data-x": x,
           "data-y": y,
@@ -3759,7 +3779,7 @@ function defaultLobby() {
     cfg: c,
     mt: "random",
     ms: "m",
-    set: { elites: true, milestone: true, bigboss: true, cu1: true, cu4: true, fog: false, fogu: false, nocards: false, expand: false, w_cap: true, army: { fighter: 2 } },
+    set: { elites: true, milestone: true, bigboss: true, depths: true, cu1: true, cu4: true, fog: false, fogu: false, nocards: false, expand: false, w_cap: true, army: { fighter: 2 } },
   };
 }
 function myName() {
@@ -3774,7 +3794,10 @@ function enterLobby() {
   fresh();
   NET.lobby = defaultLobby();
   var nm = myName();
-  if (nm) NET.lobby.cfg[1].kn = nm;
+  if (nm) {
+    NET.lobby.cfg[1].kn = nm;
+    NET.lobby.cfg[1].knm = true;
+  }
   showScreen("lobby");
 }
 function canEdit(k) {
@@ -3786,18 +3809,23 @@ function setCfg(seat, p) {
   var c = L.cfg[seat];
   if (p.kn !== undefined) {
     var v = String(p.kn).replace(/[<>]/g, "").trim().slice(0, 24);
-    c.kn = v || DEFN[seat];
+    /* a typed name stays; an empty one follows the deck again (998-deck-defaults.js) */
+    c.knm = !!v;
+    if (v) c.kn = v;
+    else ddLook(L, seat);
   }
   if (p.col !== undefined) {
     var ci = +p.col;
     if (!PAL[ci] || PAL[ci].x) return "Bad colour.";
     for (var k = 1; k <= MAXP; k++) if (k !== seat && !L.cfg[k].off && L.cfg[k].col === ci) return "That colour is taken.";
     c.col = ci;
+    c.colm = true;
   }
   if (p.dk !== undefined) {
     var d = String(p.dk);
     if (d && !deckById(d)) return "Unknown deck.";
     c.dk = d;
+    ddLook(L, seat);
   }
   if (p.rd !== undefined) c.rd = !!p.rd;
   if (p.off !== undefined) {
@@ -4374,7 +4402,7 @@ var LSET = [
     k: "depths",
     t: "Dungeon depths",
     d: "A cleared dungeon can be taken deeper: floor 2 (twice the guardians, stronger), floor 3 (a World boss) and floor 4 (the First Guardian). Rewards are banked and paid when your units walk out. Has no effect with World bosses on.",
-    def: false,
+    def: true,
   },
   {
     k: "bigboss",
