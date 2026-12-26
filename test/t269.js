@@ -17,7 +17,7 @@ const mk=(o,at,def='foot',hp=1)=>{const x={id:G().nid++,def,owner:o,at,hp,left:0
 // 1 lock-in text
 const lbl=()=>{D().api.render();return w.document.getElementById('nextph').textContent};
 G().ph=PH.indexOf('Move');G().ms='prep';ok(/^Plan: Next Go$/.test(lbl()),'solo Move Plan: '+lbl());
-G().ms='move';ok(/^Go: Next Combat$/.test(lbl()),'solo Move Go: '+lbl());
+G().ms='move';ok(/^Go: Next Combat( ?\d+ unmoved)?$/.test(lbl()),'solo Move Go: '+lbl());
 G().ph=PH.indexOf('Combat');G().cs='prep';ok(/^Plan: Next Strike$/.test(lbl()),'solo Combat Plan: '+lbl());
 G().cs='strike';ok(/^Strike: Next Conquest$/.test(lbl()),'solo Combat Strike: '+lbl());
 G().cs=null;G().ph=PH.indexOf('Draw');ok(/^Next: /.test(lbl()),'other phases unchanged: '+lbl());

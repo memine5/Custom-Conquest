@@ -265,6 +265,9 @@
     "js/998-moments-sound.js",
     "js/998-map-marks.js",
     "js/998-mark-wheel.js",
+    "js/998-unmoved.js",
+    "js/998-shortcuts.js",
+    "js/998-card-history.js",
     "js/998-depths-gate.js",
     "js/999-boot.js"
   ]

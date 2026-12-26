@@ -12,6 +12,7 @@ function zMem(st, n) {
       return JSON.stringify(b);
     }),
     l: (st.logs || []).slice(),
+    h: JSON.stringify((st.G && st.G.chist) || 0),
   };
 }
 /* host: the message for one connection */
@@ -36,6 +37,11 @@ function zPack(c, st) {
     st.G.battles = st.G.battles.filter(function (b, i) {
       return out.z.b[i] < 0;
     });
+  }
+  /* the played cards (998-card-history) */
+  if (st.G.chist && mem.h === old.h) {
+    out.z.h = 1;
+    delete st.G.chist;
   }
   /* new log lines are added at the front */
   for (var k = 0; k <= Math.min(60, mem.l.length); k++) {
@@ -69,6 +75,7 @@ function zUnpack(m) {
       if (full.indexOf(undefined) >= 0) return null;
       st.G.battles = full;
     }
+    if (z.h) st.G.chist = JSON.parse(ZMEM.h);
     if (z.l) {
       if (ZMEM.l.length < z.l[1]) return null;
       st.logs = (st.logs || []).concat(ZMEM.l.slice(0, z.l[1]));

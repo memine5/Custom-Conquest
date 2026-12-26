@@ -12,7 +12,7 @@ var SNDKINDS = [
   ["move", "Move and unit sounds"],
   ["ui", "Menu and interface sounds"],
 ];
-var SETST = { on: true, vol: 0.6, kinds: {}, gest: false, deckAt: -9999, mob: "auto", mobsz: "normal", anim: "normal", skipfx: false, confirm: false, cb: false, mobfast: true, reduce: false, tips: true, tipd: {}, fxl: "auto", fxn: "auto" };
+var SETST = { on: true, vol: 0.6, kinds: {}, gest: false, deckAt: -9999, mob: "auto", mobsz: "normal", anim: "normal", skipfx: false, confirm: false, cb: false, mobfast: true, reduce: false, tips: true, tipd: {}, fxl: "auto", fxn: "auto", umnext: false, keys: {} };
 var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
 (function () {
   try {
@@ -29,6 +29,8 @@ var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
       SETST.skipfx = !!s.skipfx;
       SETST.confirm = !!s.confirm;
       SETST.cb = !!s.cb;
+      SETST.umnext = !!s.umnext;
+      if (s.keys && typeof s.keys === "object") SETST.keys = s.keys;
       SETST.reduce = !!s.reduce;
       if (typeof s.tips === "boolean") SETST.tips = s.tips;
       if (s.tipd && typeof s.tipd === "object") SETST.tipd = s.tipd;
@@ -41,7 +43,7 @@ var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
 })();
 function setSave() {
   try {
-    localStorage.setItem("realm-settings", JSON.stringify({ on: SETST.on, vol: SETST.vol, kinds: SETST.kinds, mob: SETST.mob, mobsz: SETST.mobsz, anim: SETST.anim, skipfx: SETST.skipfx, confirm: SETST.confirm, cb: SETST.cb, mobfast: SETST.mobfast, reduce: SETST.reduce, tips: SETST.tips, tipd: SETST.tipd, fxl: SETST.fxl, fxn: SETST.fxn }));
+    localStorage.setItem("realm-settings", JSON.stringify({ on: SETST.on, vol: SETST.vol, kinds: SETST.kinds, mob: SETST.mob, mobsz: SETST.mobsz, anim: SETST.anim, skipfx: SETST.skipfx, confirm: SETST.confirm, cb: SETST.cb, mobfast: SETST.mobfast, reduce: SETST.reduce, tips: SETST.tips, tipd: SETST.tipd, fxl: SETST.fxl, fxn: SETST.fxn, umnext: SETST.umnext, keys: SETST.keys }));
   } catch (e) {}
 }
 /* true when a sound of this kind may play now */
@@ -179,6 +181,7 @@ function setDraw(B) {
     '<label class="setrow"><input type="checkbox" id="set-reduce"> Reduce motion (moving effects and camera moves are skipped or shown still)</label>' +
     '<label class="setrow"><input type="checkbox" id="set-skipfx"> Skip card pictures on the map (the sound and the log stay)</label>' +
     '<label class="setrow"><input type="checkbox" id="set-confirm"> Ask before ending a phase when you still have something to do</label>' +
+    '<label class="setrow"><input type="checkbox" id="set-umnext"> Go to the next unmoved stack after a move</label>' +
     '<label class="setrow"><input type="checkbox" id="set-tips"> First game tips (a short tip the first time you reach each phase, until a game ends)</label>' +
     '<label class="setrow"><input type="checkbox" id="set-cb"> Show each player\u2019s number on their stacks</label>' +
     '<p class="hint2">These options are saved on this device only. Animation speed changes the map effects and glides, not the sounds.</p>';
@@ -206,7 +209,7 @@ function setDraw(B) {
       });
     });
   });
-  [["set-mob", "mob"], ["set-mobsz", "mobsz"], ["set-anim", "anim"], ["set-skipfx", "skipfx"], ["set-confirm", "confirm"], ["set-cb", "cb"], ["set-tips", "tips"], ["set-mobfast", "mobfast"], ["set-reduce", "reduce"], ["set-fxl", "fxl"], ["set-fxn", "fxn"]].forEach(function (p) {
+  [["set-mob", "mob"], ["set-mobsz", "mobsz"], ["set-anim", "anim"], ["set-skipfx", "skipfx"], ["set-confirm", "confirm"], ["set-cb", "cb"], ["set-umnext", "umnext"], ["set-tips", "tips"], ["set-mobfast", "mobfast"], ["set-reduce", "reduce"], ["set-fxl", "fxl"], ["set-fxn", "fxn"]].forEach(function (p) {
     var el = document.getElementById(p[0]);
     if (el.tagName === "SELECT") el.value = SETST[p[1]];
     else el.checked = !!SETST[p[1]];

@@ -468,7 +468,7 @@ var HOWTO = [
   ],
   [
     "Moving",
-    "<p class='hwlead'>Select a stack, then drag it to a highlighted space.</p><ul><li>A label over the space says what would happen there, or why the units can’t go there.</li><li>Click a space, then pick how many units go: all, half, or a stack of one type.</li><li><b>Conquer</b>: sends the selected units to every neutral or empty enemy space they can reach, nearest first.</li><li><b>Spread</b>: pick several reachable spaces, then press Go to deal the units out evenly between them.</li><li>Drag land units onto your own <b>Warship</b> to board it. Units with <b>Flying</b> pass over enemies.</li><li>Moving into an enemy space stops your units there and starts a battle. Moving into an allied space is free.</li><li>In the Plan step, switch on <b>Run my plans when Go starts</b> to send your planned moves out by themselves. All plans advance one space at a time, and a group that meets enemy units stops there for a battle.</li><li>Think a space hides a trap or units? Hold Alt and click it, or press <b>Mark</b> and then the space, to leave a <b>mark</b> only you see. On a phone, press and hold the space, or use Mark in the Menu.</li></ul>",
+    "<p class='hwlead'>Select a stack, then drag it to a highlighted space.</p><ul><li>A label over the space says what would happen there, or why the units can’t go there.</li><li>Click a space, then pick how many units go: all, half, or a stack of one type.</li><li><b>Conquer</b>: sends the selected units to every neutral or empty enemy space they can reach, nearest first.</li><li><b>Spread</b>: pick several reachable spaces, then press Go to deal the units out evenly between them.</li><li><b>Unmoved stacks</b>: in the Go step, a gold dot marks each of your stacks that hasn’t moved yet. Click the number on the Next phase button to go to the next one, or press <b>Stay</b> to leave a stack where it is this turn.</li><li>Drag land units onto your own <b>Warship</b> to board it. Units with <b>Flying</b> pass over enemies.</li><li>Moving into an enemy space stops your units there and starts a battle. Moving into an allied space is free.</li><li>In the Plan step, switch on <b>Run my plans when Go starts</b> to send your planned moves out by themselves. All plans advance one space at a time, and a group that meets enemy units stops there for a battle.</li><li>Think a space hides a trap or units? Hold Alt and click it, or press <b>Mark</b> and then the space, to leave a <b>mark</b> only you see. On a phone, press and hold the space, or use Mark in the Menu.</li></ul>",
     "🧭",
   ],
   [
@@ -503,7 +503,7 @@ var HOWTO = [
   ],
   [
     "Settings and tips",
-    "<ul><li>The <b>Settings</b> button on the main menu turns sound on or off, sets the volume and lets you switch each kind of sound off.</li><li>Click any space to see who owns it, its units and any traps you know about.</li><li>Click an enemy stack to see every space it could move to.</li><li>The <b>Log</b> tab lists everything that happened, turn by turn. Click a line to go to its space.</li><li>Turn on <b>First game tips</b> in Settings to see a short tip in each phase.</li><li>Hover a unit, keyword or card name for details.</li><li>Use the Testing sandbox to try units and cards before a real game.</li></ul>",
+    "<ul><li>The <b>Settings</b> button on the main menu turns sound on or off, sets the volume and lets you switch each kind of sound off.</li><li>Click any space to see who owns it, its units and any traps you know about.</li><li>Click an enemy stack to see every space it could move to.</li><li>The <b>Log</b> tab lists everything that happened, turn by turn. Click a line to go to its space.</li><li>The top of the Log shows the Event cards of the last 3 turns. Point at a card to see who played it and what it did, or click it to go to its space.</li><li>On a PC, press <b>?</b> to see every keyboard shortcut. You can change the keys in Settings.</li><li>Turn on <b>First game tips</b> in Settings to see a short tip in each phase.</li><li>Hover a unit, keyword or card name for details.</li><li>Use the Testing sandbox to try units and cards before a real game.</li></ul>",
     "💡",
   ],
 ];
@@ -638,6 +638,7 @@ var GTERMS = [
   ["Region", "A group of spaces sharing a colour. Hold them all to earn the region’s bonus gold each turn."],
   ["Retreat", "Pull your units out of a battle into a neighbouring safe space. The enemy may get a free attack."],
   ["Shared space", "A space held by two allies at once, outlined half in each colour. Counts as owned by both."],
+  ["Stay", "A button for a stack you want to leave where it is this turn. It no longer counts as unmoved, but it can still move. Only you see this."],
   ["Starting treasury", "The gold and artifacts every kingdom starts with, set in the lobby."],
   ["Target priority", "The rule that hits must go to the lowest-level enemies first. Some keywords bend it."],
   ["Treasure", "Treasure cards give lasting bonuses while held. You can hold one copy of each Treasure card that gives something to all units of one type. Sell one for 5g (1g with No deck) at any time."],

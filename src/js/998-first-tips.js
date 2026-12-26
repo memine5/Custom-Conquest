@@ -7,7 +7,7 @@ var TIPS = {
   Setup: "Spend your starting gold: click your capital and buy units. Lock in when you’re done.",
   Draw: "New cards are in your hand at the bottom. Hover over or tap a card to read when you can play it.",
   "Move-prep": "Drag units onto a space to plan a move. Nothing moves until everyone locks in.",
-  "Move-go": "Plans run now. Drag any other units you want to move. Take empty land to earn more gold.",
+  "Move-go": "Plans run now. Drag any other units you want to move. The number on the Next phase button takes you to the next stack that hasn’t moved.",
   "Combat-prep": "Battles are marked with swords. Click one to bring in reinforcements, or play a battle card.",
   "Combat-strike": "Battles play out one combat round at a time. After each round you can fight on, reinforce or retreat.",
   Conquest: "Units that hold a space take it. Full regions give extra gold.",
@@ -16,7 +16,8 @@ var TIPS = {
     return (
       "You are paid for the land you hold. Think a space hides a trap? " +
       (document.body.classList.contains("mob") ? "Press and hold it" : "Hold Alt and click it") +
-      " to leave a mark only you see."
+      " to leave a mark only you see." +
+      (document.body.classList.contains("mob") ? "" : " Press ? to see every keyboard shortcut.")
     );
   },
 };

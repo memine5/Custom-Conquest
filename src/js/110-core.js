@@ -4081,6 +4081,7 @@ function _renderUnits() {
     var sa = mk("button", "Select all"),
       cl = mk("button", "Clear");
     sa.type = cl.type = "button";
+    sa.dataset.k = "all"; /* its key is shown on it (998-shortcuts) */
     sa.addEventListener("click", function () {
       mine.forEach(function (u) {
         moveSel[u.id] = true;
@@ -4116,6 +4117,7 @@ function _renderUnits() {
       cq.type = "button";
       cq.title = "Spread the selected units out to fill every neutral or empty enemy space they can reach";
       cq.className = "cqbar";
+      cq.dataset.k = "conq";
       cq.addEventListener("click", function () {
         conquerMove();
       });
@@ -4128,6 +4130,7 @@ function _renderUnits() {
         spb = mk("button", "Spread");
       spb.type = "button";
       spb.className = "cqbar" + (SPREADON ? " on" : "");
+      spb.dataset.k = "spr";
       spb.title = "Pick spaces the selected units can reach and spread them evenly between them";
       spb.addEventListener("click", function () {
         spreadToggle();

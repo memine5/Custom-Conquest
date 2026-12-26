@@ -61,6 +61,11 @@ var CHANGELOG = [
       [
         "misc",
         [
+          "Keyboard shortcuts on a PC, all close to your left hand. Buttons show their key, like Codex (Q). Press ? to see them all, and change them in Settings. Space goes to the next phase, or fights on in a battle, and asks again when you still have something to do.",
+          "Press 1 to 9 to lift a card in your hand, and the same key again to play it. Treasure cards can’t be sold by a key.",
+          "In the Go step, the Next phase button counts your stacks that haven’t moved, and each one has a small gold dot. Click the number, or press E, to go to the next one.",
+          "New button, Stay: leaves a stack where it is this turn, so it no longer counts as unmoved. A new setting can go to the next unmoved stack after each move.",
+          "The top of the Log shows the cards of the last 3 turns: Event cards, spells, Traps that went off and countered cards. Point at one to see who played it and what it did, or click it to go to its space.",
           "At Income, coins fly from your regions and your capital to your gold counter.",
           "Click your gold to see where your next income comes from.",
           "The Recruit pop-up of each unit says what it is for, what it is good against and what it is weak against. On a phone, press and hold a unit to open it.",

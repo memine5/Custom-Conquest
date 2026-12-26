@@ -176,6 +176,7 @@ function rwSideBtns(row, b, o, withRetreat) {
       } catch (e) {}
       rtStart(b, o);
     });
+  rb.dataset.k = "b-ret"; /* its key is shown on it (998-shortcuts) */
   if (!rt) {
     rb.disabled = true;
     rb.title = rtWhy(b, o, withRetreat);
@@ -185,6 +186,7 @@ function rwSideBtns(row, b, o, withRetreat) {
     RWOPEN = null;
     rfStart(b, o);
   });
+  rf.dataset.k = "b-rei";
   if (!Object.keys(reinfOptions(b, o)).length) {
     rf.disabled = true;
     rf.title = "No units are close enough to join this battle.";

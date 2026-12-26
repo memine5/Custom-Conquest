@@ -1147,3 +1147,50 @@ body.mob #map{-webkit-touch-callout:none}
 @media (max-height:420px){#mkwheel{width:auto;display:flex;align-items:center;gap:6px}.mkfoot{width:170px;margin:0}}
 /* upright phones: above the map, so it never covers a space */
 body.mob.mobport #mkhint{top:calc(var(--mobhdr, 120px) - 54px)}
+/* keyboard shortcuts, unmoved stacks, card history (Request JD) */
+.umn{position:relative;display:inline-block;margin-left:8px;padding:0 8px;border:1px solid currentColor;border-radius:999px;font-size:.86em;white-space:nowrap;cursor:pointer;background:rgba(0,0,0,.18)}
+.umn:hover{background:rgba(0,0,0,.4)}
+body.mob .umn{margin-left:0;padding:2px 7px;flex:none}
+.umw{display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.1;font-size:.86rem}
+body.mob .umn:after{content:"";position:absolute;inset:-13px -8px -13px -5px}
+@media (hover:hover){#nextph::after,#cxbtn::after,#markbtn::after,#tab-log::after,#chatsec h3::after,.pvtab::after,.umn::after,#rwbar button::after{font-size:.82em;font-weight:400;opacity:.8;letter-spacing:0}#cxbtn::after,#markbtn::after,#tab-log::after,#ulistz .ubrow button::after,#rwbar button::after{margin-left:-6px}#rwbar button::after{font-size:.76em}}
+body:not(.mob) #nextph:has(.umn):not([hidden]){display:inline-flex;align-items:center}
+body:not(.mob) #nextph .umn{order:2}
+body:not(.mob) #nextph::after{order:1}
+/* several players on this screen: the battle's name makes room for every answer */
+body:not(.mob) #rwbar.inarena:not(.rw1)>b{display:none}
+body:not(.mob) .cqrow{gap:4px}
+body:not(.mob) .cqrow .cqbar{flex:1 1 auto;letter-spacing:0;font-size:10.5px}
+#keymsg{position:absolute;z-index:16;left:50%;top:10px;transform:translateX(-50%);max-width:90%;padding:6px 14px;background:rgba(20,16,10,.92);border:1px solid var(--gold);border-radius:999px;color:#f0e4c6;font-size:.9rem;text-align:center;pointer-events:none}
+#keymsg[hidden]{display:none}
+.keysl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 18px}
+.keysr{display:flex;flex-direction:row;align-items:center;gap:10px;font-size:.92rem}
+.keysr>span:first-child{flex:none;min-width:84px;text-align:right}
+.keysr kbd{display:inline-block;min-width:26px;padding:2px 7px;margin-left:4px;box-sizing:border-box;text-align:center;font:600 .85rem system-ui,sans-serif;color:#ffe9a8;background:#1b140c;border:1px solid var(--gold-dim);border-bottom-width:3px;border-radius:6px}
+.cqrow .cqbar{text-align:center;justify-content:center}
+.keysr button{flex:none;justify-content:center;width:84px;min-height:30px;padding:2px 6px;text-align:center;white-space:nowrap;font-size:.84rem}
+.keysr button.on{border-color:var(--gold);color:var(--gold)}
+#set-keyreset{margin-top:10px}
+#keysov{z-index:71;align-items:center;background:rgba(8,6,3,.72)}
+#keysov .hpnl{padding-bottom:14px;overflow:auto}
+#keysov .hphd+.keysl{margin-top:12px}
+#keysov .keysl,#keysov h3,#keysov p{margin-left:16px;margin-right:16px}
+#keysov .hphd button{margin-left:auto}
+.handbar .hcard.kblift{transform:translateY(-6px) scale(1.03);z-index:3;outline:3px solid #ffd84a;outline-offset:1px;filter:none!important}
+@media (hover:hover) and (min-width:821px){.handbar.kbl{max-height:var(--hmax,340px)}.handbar.kbl .hcard{translate:0 0}}
+#chist{display:flex;flex-direction:row;gap:6px;align-items:stretch;overflow-x:auto;overscroll-behavior-x:contain;margin:0 0 10px;padding:2px 0 8px;scrollbar-width:thin}
+#chist[hidden]{display:none}
+#chist .cht{flex:none;display:flex;align-items:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:.7rem;color:var(--gold);border-right:1px solid var(--gold-dim);padding-right:3px;margin-left:2px}
+#chist .chc{flex:none;width:86px;min-height:58px;padding:5px 5px 5px 10px;display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:left;border:1px solid var(--dc);border-radius:7px;background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 38%,#120f08),#120f08);box-shadow:inset 5px 0 0 var(--ks);font-size:.76rem;line-height:1.15;color:#f6ecd4}
+#chist .chc:hover,#chist .chc:focus-visible{border-color:#ffe9a8}
+#chist .chc .chn{overflow-wrap:break-word}
+#chist .chc.off .chn{text-decoration:line-through;opacity:.7}
+#chist .chc .chb{font-size:.68rem;color:#ffb3a8}
+#chpop{position:fixed;z-index:75;width:230px;max-width:calc(100vw - 12px);box-sizing:border-box;padding:12px 11px 10px;display:flex;flex-direction:column;gap:5px;border:2px solid var(--dc);border-radius:9px;background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 34%,#120f08),#0d0a05);box-shadow:inset 0 5px 0 var(--ks),0 10px 24px rgba(0,0,0,.6);color:#f0e4c6;font-size:.84rem;line-height:1.3;pointer-events:none}
+#chpop.tap{pointer-events:auto}
+#chpop>b{font:700 .98rem Cinzel,Georgia,serif;color:#ffe9a8}
+#chpop .hph{font-size:.7rem;color:var(--mut,#b9a988)}
+#chpop .chwho{display:flex;align-items:center;gap:6px;border-top:1px solid rgba(255,255,255,.16);padding-top:6px;font-weight:600}
+#chpop .chwho i{width:11px;height:11px;border-radius:50%;background:var(--ks);border:1px solid rgba(255,255,255,.7);flex:none}
+#chpop .chl{font-size:.8rem;color:#d9cba8}
+#chpop button{min-height:44px;margin-top:4px;text-align:center}

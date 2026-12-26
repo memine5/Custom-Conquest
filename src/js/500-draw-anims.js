@@ -1003,6 +1003,6 @@ document.getElementById("newmap").addEventListener("click", function () {
 });
 
 document.addEventListener("keydown", function (e) {
-  if (sel >= 0 && e.key >= "0" && e.key <= "4" && !/^(BUTTON|INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))
+  if (sbFree() && sel >= 0 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key >= "0" && e.key <= "4" && !/^(BUTTON|INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))
     perform({ a: "give", zone: sel, owner: +e.key });
 });
