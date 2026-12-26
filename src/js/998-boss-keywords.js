@@ -96,11 +96,8 @@ function bossTipDef(u, d) {
   if (!u.bd) return d;
   o.hp = u.mhp;
   o.dmg = u.bd.n + "d" + u.bd.d;
-  var pw = BOSSPW[BOSSPOOL[d.bi].dk],
-    L = u.lair !== undefined && G.bs ? G.bs.lairs[u.lair] : null;
   o.kw = (d.kw || []).concat([
-    { n: "Outnumbered", d: "Effect: this boss rolls one extra d6 for every enemy unit in the fight, counted every combat round." },
-    { n: "Trophy card: " + pw[0], d: pw[1] + " Held by: " + (G.bs && G.bs.pw[BOSSPOOL[d.bi].name] ? F[G.bs.pw[BOSSPOOL[d.bi].name]].name : "nobody") + "." },
+    { n: "Outnumbered", d: "This boss rolls one extra d6 for every enemy unit in the fight, counted every combat round." },
   ]);
   if (u.shm)
     o.kw = o.kw.concat([{ n: "Shield", d: u.sh + "/" + u.shm + " HP. Hits go to the shield first. While it stands, enemy units can\u2019t enter or leave this space or the spaces next to it." }]);

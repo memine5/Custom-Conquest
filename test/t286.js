@@ -1,4 +1,4 @@
-// Request IZ: fight to the end, waiting names and tab title, enemy reach by clicking a stack, the log by turn, last setup, first game tips, Slowed.
+// Requests IZ and JH: Fight on that locks, waiting names and tab title, enemy reach by clicking a stack, the log by turn, last setup, first game tips, Slowed.
 const {JSDOM}=require('jsdom');const h=require('./lib').html(process.argv[2]);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
@@ -17,18 +17,29 @@ const battle=()=>{G().units=G().units.filter(u=>u.at!==X);for(let i=0;i<4;i++){m
  G().ph=PH.indexOf('Combat');G().turn=Math.max(2,G().turn);G().battles=[{at:X,sides:[1,2],att:{1:1},round:0,log:[],remote:{},assist:{},mods:[]}];G().cs='strike';G().rwin=null;F.run()};
 battle();
 ok(G().rwin&&G().rwin.need.join()==='1,2','the round menu waits for both sides');
+/* locking */
+const unl=()=>{G().fte={}};for(let i=0;i<120&&F.dbg()[4];i++)await sleep(250);F.ui();const go=()=>$('rwbar').querySelector('.ftgo'),ev=(el,t,o)=>{const e=new w.MouseEvent(t,{bubbles:true,cancelable:true,clientX:9,clientY:9});Object.assign(e,o||{});el.dispatchEvent(e);return e};
+ok($('rwbar').querySelectorAll('.rwr:first-of-type button').length<=4&&!/to the end/i.test($('rwbar').textContent)&&/🔓/.test(go().textContent)&&/Right-click to lock/.test(go().title),'no separate button; Fight on shows the open lock');
+let e0=ev(go(),'contextmenu');ok(e0.defaultPrevented&&F.on(1,X)&&!F.on(2,X)&&G().rwin&&!G().rwin.ok[1],'right-click locks that side, no browser menu');
+let lit=$('rwbar').querySelector('.ftlk');ok(lit&&/🔒/.test(lit.textContent)&&lit.dataset.o==='1'&&$('rwbar').querySelectorAll('.ftgo').length===1,'lit button beside the menu of the other side');
+ev(lit,'contextmenu');ok(!F.on(1,X)&&!$('rwbar').querySelector('.ftlk'),'a right-click on it unlocks');
+F.toggle();ok(F.on(1,X),'W locks');F.toggle();ok(!F.on(1,X),'W unlocks');
+ev(go(),'pointerdown',{pointerType:'touch'});ok(go().classList.contains('hold'),'holding fills the button');ev(go(),'pointerup',{pointerType:'touch'});await sleep(560);ok(!F.on(1,X)&&!go().classList.contains('hold'),'letting go early does nothing');
+ev(go(),'pointerdown',{pointerType:'touch'});const mv=new w.MouseEvent('pointermove',{bubbles:true,clientX:60,clientY:9});go().dispatchEvent(mv);await sleep(560);ok(!F.on(1,X),'sliding away does nothing');
+ev(go(),'pointerdown',{pointerType:'touch'});await sleep(560);ok(F.on(1,X),'half a second locks');lit=$('rwbar').querySelector('.ftlk');lit.click();ok(F.on(1,X),'the end of that press does not unlock it');await sleep(720);lit=$('rwbar').querySelector('.ftlk');lit.click();ok(!F.on(1,X),'a later tap does');
+unl();F.ui();
 const rd=()=>G().battles[0].round;let r0=rd();
 ok(/not being fought/.test(P({a:'fte',as:1,at:X+1,on:true})),'refused for another space');
-ok(!P({a:'fte',as:1,at:X,on:true})&&F.on(1,X)&&!F.on(2,X),'side 1 fights to the end');
+ok(!P({a:'fte',as:1,at:X,on:true})&&F.on(1,X)&&!F.on(2,X),'side 1 locks Fight on');
 F.tick(1e6);ok(!F.tick(1e6+100),'waits a moment');
 let t=1e6;const tick=()=>{t+=25000;F.tick(t);t+=25000;return F.tick(t)};
 tick();ok(rd()===r0&&G().rwin.ok[1]&&!G().rwin.ok[2],'side 1 answered, the battle still waits for side 2');
 P({a:'rwgo',as:2,at:X});ok(rd()===r0+1&&!G().rwin.ok[1],'next combat round, menu open again');
 P({a:'fte',as:2,at:X,on:true});r0=rd();tick();ok(rd()===r0+1,'both sides on: one combat round each time');
-ok(F.mine()&&F.mine().at===X,'Stop has a battle to stop');
+ok(F.mine()&&F.mine().at===X&&F.all().length===2,'both locks are known');
 G().rwin&&F.ui();const bar=$('rwbar');ok(!bar||bar.hidden,'no menu while every side here fights on');
 let s=F.snap(2);ok(s.G.fte[2]&&!s.G.fte[1],'another player is not told');
-P({a:'fte',as:1,at:X,on:false});r0=rd();tick();ok(rd()===r0&&!F.on(1,X),'after Stop side 1 is asked again');
+P({a:'fte',as:1,at:X,on:false});r0=rd();tick();ok(rd()===r0&&!F.on(1,X),'after unlocking side 1 is asked again');
 G().battles[0].pk={o:1,ad:'dragon',opts:[]};P({a:'fte',as:1,at:X,on:true});r0=rd();G().battles[0].pk=null;
 G().ph=PH.indexOf('Conquest');ok(!F.on(1,X),'only in Combat');G().fte={};G().rwin=null;G().battles=[];G().units=G().units.filter(u=>u.at!==X);
 /* ---- waiting names and tab title ---- */

@@ -62,7 +62,8 @@ api.fxState().p.il_u=undefined;R.render();
 tok=d.querySelector('[data-tok="'+X+'|1|fighter"]');tok&&tok.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
 const fs=api.fxState();ok(fs.narrowAt===X&&/Show all units/.test(BX().textContent),'a stack with different units narrows the list to that space');
 // ---- an enemy disguise shows what you can see
-G().units=G().units.filter(u=>u.owner!==2||u.def==='castle');const en=add('fighter',Z,2,{gl:'dragon'});
+G().units=G().units.filter(u=>u.owner!==2||u.def==='castle');const en=add('fighter',Z,2,{gl:'dragon'});add('wizard',Y,2); // a second target: a single one is picked by itself
+
 G().cards.hand[1]=['illusion-polymorph'];api.openFx(0,'illusion-polymorph','');
 rows=[...BX().querySelectorAll('.uprow')];
 ok(rows.some(r=>/Dragon/.test(txt(r)))&&!rows.some(r=>/Fighter/.test(txt(r))&&/Halvale|Z/.test('')),'a disguised enemy is listed as what it looks like (Dragon): '+rows.map(txt).join(' || '));

@@ -17,7 +17,7 @@ BC.stars = [
   ],
   [1, "Recruit", "Red Supergiant", "Place a Red Supergiant star on a space you control. Your units there gain Tough."],
   [1, "Recruit", "White Dwarf", "Place a White Dwarf star on a space you control. Your units there get +1 to their rolls."],
-  [1, "Recruit", "Brown Dwarf", "Place a Brown Dwarf star on a space you control. Enemy units there get -1 to their rolls."],
+  [1, "Recruit", "Brown Dwarf", "Place a Brown Dwarf star on a space you control. Enemy units there get -1 to their rolls (d6 rolls excepted)."],
   [
     1,
     "Recruit",

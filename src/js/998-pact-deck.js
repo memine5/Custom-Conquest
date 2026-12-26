@@ -14,7 +14,7 @@ BDECKS.push([
 var PADATA = [
   [1, "Draw", "Seal the Bargain", "Bind yourself to the Fae Patron. When none is open, it posts a Demand and you pick one of three Boons to go with it. Meet the Demand by its deadline to gain the Boon. Fail it and suffer the Bane."],
   [2, "Combat", "Eldritch Blast", "Pick a space with enemy units. Deal 1 hit to that group, plus 1 more hit for each Demand you have met. Maximum 10 hits."],
-  [2, "Move", "Hex", "Pick an enemy group. It is Hexed until the end of next turn. It rolls with -1 and units attacking it roll with +1."],
+  [2, "Move", "Hex", "Pick an enemy group. It is Hexed until the end of next turn. It rolls with -1 (d6 rolls excepted) and units attacking it roll with +1."],
   [1, "Any", "Honeyed Terms", "Pick one. Gain 15g, or draw 2 Event cards. Then the next Demand is joined by a second Demand with its own Boon and Bane."],
   [1, "Any", "Wicked Reflection", "Pick a group. The hits it takes in the first combat round of its next battle this turn are dealt back to the enemy."],
   [1, "Any", "Gift Unbidden", "Gain your open Demand’s chosen Boon now without meeting the Demand. You suffer its Bane next turn."],

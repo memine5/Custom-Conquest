@@ -20,7 +20,7 @@ var SCUT = [
   ["chat", "t", "Chat"],
   ["b-ret", "a", "Retreat", "b"],
   ["b-rei", "d", "Reinforce", "b"],
-  ["b-end", "w", "Fight to the end", "b"],
+  ["b-end", "w", "Lock or unlock Fight on", "b"],
 ];
 var SC = { end: 0, rw: false, ask: 0, askT: 0, lift: null, kbf: false, pt: null, cap: null, msgT: 0 };
 var SCINFO = { home: 1, cap: 1, cx: 1, log: 1, chat: 1, hand: 1 };
@@ -75,8 +75,8 @@ function scBattle() {
   var o = {};
   Array.prototype.forEach.call(row.querySelectorAll("button"), function (b) {
     var t = b.textContent;
-    if (b.classList.contains("fteb")) o["b-end"] = b;
-    else if (/Fight on/.test(t)) o.next = b;
+    if (b.classList.contains("ftlk")) return;
+    if (/Fight on/.test(t)) o.next = b;
     else if (/Retreat/.test(t)) o["b-ret"] = b;
     else if (/Reinforce/.test(t)) o["b-rei"] = b;
   });
@@ -413,6 +413,8 @@ function scDown(e) {
   if (e.repeat) return;
   /* a button that was clicked before would also be pressed by Space or Enter */
   if (t && t !== document.body && t.blur) t.blur();
+  /* the lock works with and without the menu, also while the dice roll */
+  if (k === scKey("b-end") && (!lv || fteMine()) && fteToggle()) return;
   if (bt && bt[a]) {
     if (lv) return;
     return scPress(bt[a]);
@@ -426,7 +428,7 @@ function scDown(e) {
 /* Each button shows its key, like "Codex (Q)". One small style sheet written when a key changes does it, so redraws cost nothing and the
    words of the buttons stay as they are (other code reads them). PC only. The unit list and battle buttons carry data-k. */
 var SCSHOW = {
-  next: ["#nextph", "#rwbar .rwr .pri"],
+  next: ["#nextph"],
   unm: ["#nextph .umn"],
   stay: [".umstay"],
   all: ['#ulistz [data-k="all"]'],
@@ -440,7 +442,7 @@ var SCSHOW = {
   hand: ['.pvtab.on[data-pile="hand"] + .pvtab', '.pvtab.on[data-pile="disc"] + .pvtab', '.pvtabs:has(.on[data-pile="pile"]) [data-pile="hand"]'],
   "b-ret": ['#rwbar [data-k="b-ret"]'],
   "b-rei": ['#rwbar [data-k="b-rei"]'],
-  "b-end": ["#rwbar .fteb"],
+  "b-end": [".ftlk"],
 };
 function scLabels() {
   var st = document.getElementById("keycss");
@@ -454,7 +456,7 @@ function scLabels() {
       var q = SCSHOW[a].map(function (s) { return "body:not(.mob) " + s + "::after"; }).join(",");
       return q + "{content:" + JSON.stringify("\u00a0(" + scName(scKey(a)) + ")").replace(/</g, "\\3c ") + "}";
     })
-    .join("\n");
+    .join("\n") + "\nbody:not(.mob) #rwbar .ftgo::after{content:" + JSON.stringify("\u00a0(" + scName(scKey("next")) + ", " + scName(scKey("b-end")) + ")").replace(/</g, "\\3c ") + "}";
 }
 (function () {
   window.addEventListener("keydown", function (e) {

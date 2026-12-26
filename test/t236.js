@@ -6,7 +6,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const w=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true}).window;await sleep(200);
 const errs=[];w.addEventListener('error',e=>errs.push(e.message));
 const doc=w.document;
-w.Element.prototype.animate=function(){return {cancel(){},finish(){}}};
+w.Element.prototype.animate=function(){return {cancel(){},finish(){}}};w.Element.prototype.getAnimations=function(){return []};
 // hand cap is a third of the map
 const mw=doc.querySelector('.mapwrap');Object.defineProperty(mw,'clientHeight',{value:900,configurable:true});
 ok(w.RealmHandFit.cap()>260&&w.RealmHandFit.cap()<=300,'hand cap is a third of the map: '+w.RealmHandFit.cap());

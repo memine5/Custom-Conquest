@@ -4,13 +4,13 @@
    A Boon or Bane that settles at the end of a turn is active next turn (paWhen), a Boon taken from Gift Unbidden is active now. */
 var PABOONS = [
   ["gold", "Fae Coin", "Gain 15g.", "Lose 10g."],
-  ["strike", "Sharpened Thorns", "Your units roll with +1 next turn.", "Your units roll with -1 next turn."],
+  ["strike", "Sharpened Thorns", "Your units roll with +1 next turn.", "Your units roll with -1 next turn (d6 rolls excepted)."],
   ["cards", "Whispered Secrets", "Draw 2 Event cards.", "Discard 2 random Event cards from your hand."],
   ["step", "Fae Step", "Pick one of your groups and a space you own. The group teleports there.", "A random group of yours is Frozen next turn."],
   ["first", "Quick Hands", "Your units have First strike next turn.", "Your units skip the first combat round next turn."],
   ["wings", "Gossamer Wings", "Your units have Flying next turn.", "Your units lose Flying next turn."],
   ["tier", "Clouded Eyes", "Pick an enemy group. It rolls one dice tier lower next turn.", "A random group of yours rolls one dice tier lower next turn."],
-  ["foes", "Dimmed Glamour", "Enemy units roll with -1 next turn.", "Enemy units roll with +1 next turn."],
+  ["foes", "Dimmed Glamour", "Enemy units roll with -1 next turn (d6 rolls excepted).", "Enemy units roll with +1 next turn."],
   ["gems", "Hoard", "Draw 1 Treasure card.", "Discard 1 random Treasure card."],
   ["gift", "Fickle Gift", "Pick 1 of 5 random Event cards from any deck. It becomes a bonus card.", "Every other player draws an Event card."],
   ["horror", "Stitched Thing", "Gain a bonus Create Abomination card.", "A random group of yours turns into Foot Soldiers."],
@@ -659,6 +659,7 @@ PAEFF.mask = {
         var d = paSum("atk", x.o);
         if (paAct("skip1", x.o).length && b.round === 0 && !priClean(x.u)) {
           x.v = 0;
+          x.nil = 1;
           x.hit = false;
           return;
         }

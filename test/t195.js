@@ -46,5 +46,5 @@ u=mkBoss('arcana');G().units=G().units.filter(x=>x.owner!==2||x.dead);G().units.
 // Stampede
 u=mkBoss('momentum');u.sv=0;const far=L.cells.find(n=>n!==L.mid)||L.mid;u.at=far;const en=mk(1,L.mid);en.hp=500;W.moveOne(L);ok(u.sv>=1||u.at===far,'Stampede: dice added for spaces moved ('+u.sv+')');
 // hover
-u=mkBoss('fate');const tip=W.tip(u,w.RealmBossKw.defOf(u.def));ok(tip&&tip.kw&&tip.kw.some(k=>/Worldbound: Preordained/.test(k.n)),'hover lists the Worldbound keyword');
+u=mkBoss('fate');const tip=w.RealmBossTips.tip(u);ok(tip&&tip.wb&&tip.wb.some(k=>/^Preordained/.test(k.n)),'hover lists the Worldbound keyword');
 console.log(fails?'fails '+fails:'fails 0');process.exit(fails?1:0)}catch(e){console.log('ERR',e.stack);process.exit(1)}})()

@@ -247,6 +247,12 @@ function rwUI() {
         .map(function (o) {
           return Object.keys(reinfOptions(b, o)).length + "/" + retreatOptions(b, o).length;
         })
+        .join(",") +
+      "|" +
+      fteAll()
+        .map(function (x) {
+          return x.o;
+        })
         .join(",");
   if (!mine.length && !wait.length) {
     bar.hidden = true;
@@ -260,20 +266,14 @@ function rwUI() {
     mine.forEach(function (o) {
       var row = mk("div", null, "rwr");
       if (mine.length > 1 || !multi()) row.appendChild(mk("span", F[o].name + ": ", "rwk"));
-      row.appendChild(
-        rwBtn("⚔️ Fight on", "pri", function () {
-          var e = perform({ a: "rwgo", as: o, at: b.at });
-          if (e) {
-            bmsg = e;
-            render();
-          }
-        }),
-      );
-      var fe = rwBtn(document.body.classList.contains("mob") ? "⏩ To the end" : "⏩ Fight to the end", "fteb", function () {
-        perform({ a: "fte", as: o, at: b.at, on: true });
+      var go = rwBtn("⚔️ Fight on", "pri", function () {
+        var e = perform({ a: "rwgo", as: o, at: b.at });
+        if (e) {
+          bmsg = e;
+          render();
+        }
       });
-      fe.title = "Keep fighting on by itself until this battle is over. You can stop at any time.";
-      row.appendChild(fe);
+      row.appendChild(go);
       rwSideBtns(row, b, o, true);
       bar.appendChild(row);
     });
@@ -298,6 +298,14 @@ function rwUI() {
   if (document.body.classList.contains("mob"))
     bar.querySelectorAll("button").forEach(function (x) {
       x.textContent = x.textContent.replace(/^[^A-Za-z]+/, "");
+    });
+  /* the lock on Fight on, and the lit buttons of my sides that have it locked (in the arena its title has them) */
+  Array.prototype.forEach.call(bar.querySelectorAll(".rwr"), function (r, i) {
+    fteDress(r.querySelector(".pri"), mine[i], b.at);
+  });
+  if (!ARN || mine.length)
+    fteAll().forEach(function (x) {
+      if (x.at === b.at) bar.appendChild(fteLit(x));
     });
   bar.hidden = false;
   try {

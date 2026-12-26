@@ -40,6 +40,8 @@ function uRoleLines(t, d) {
   });
   t.appendChild(b);
 }
+/* press and hold shows the popup: the buy buttons and the names in the unit list */
+var URHOLD = "#buybox button, .urow > span[tabindex]";
 (function () {
   var H = null,
     done = 0;
@@ -52,8 +54,10 @@ function uRoleLines(t, d) {
     function (e) {
       stop();
       if (e.pointerType !== "touch" || !e.target || !e.target.closest) return;
+      /* a finger on a long popup scrolls it */
+      if (e.target.closest("#utip")) return;
       hideTip();
-      var b = e.target.closest("#buybox button");
+      var b = e.target.closest(URHOLD);
       if (!b || !b.__tip) return;
       H = { x: e.clientX, y: e.clientY };
       H.t = setTimeout(function () {
@@ -72,7 +76,7 @@ function uRoleLines(t, d) {
   document.addEventListener(
     "click",
     function (e) {
-      if (done && Date.now() - done < 600 && e.target && e.target.closest && e.target.closest("#buybox")) {
+      if (done && Date.now() - done < 600 && e.target && e.target.closest && e.target.closest(URHOLD)) {
         e.preventDefault();
         e.stopImmediatePropagation();
       }
@@ -83,7 +87,7 @@ function uRoleLines(t, d) {
   document.addEventListener(
     "contextmenu",
     function (e) {
-      if (mobOn() && e.target && e.target.closest && e.target.closest("#buybox button")) e.preventDefault();
+      if (mobOn() && e.target && e.target.closest && e.target.closest(URHOLD)) e.preventDefault();
     },
     true,
   );

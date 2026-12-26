@@ -12,7 +12,7 @@ var OADATA = [
   [1, "Combat", "Lay on Hands", "Pick a space with your units. Fully heal one unit there that has more than 1 HP. You may spend Faith to heal 1 more unit there for each Faith spent."],
   [2, "Any", "Smite", "Pick a space with enemy units. Deal 1 hit to one enemy unit there. You may spend Faith to hit 1 more unit and deal 1 more damage per hit for each Faith spent."],
   [2, "Any", "Blade Ward", "Pick a group. The first hit against it this turn is negated. You may spend Faith to negate 1 more hit for each Faith spent."],
-  [1, "Move", "Consecrate", "Pick a space you control. Enemy units there roll with -1 this turn. Your units there roll with +1 the next time they defend there."],
+  [1, "Move", "Consecrate", "Pick a space you control. Enemy units there roll with -1 this turn (d6 rolls excepted). Your units there roll with +1 the next time they defend there."],
   [1, "Combat", "Blessing of Might", "Pick a battle you are in. Your units in it roll with +1 for 1 combat round. With 3 or more Faith, they roll with +1 for the whole battle."],
   [1, "Any", "Sanctuary", "Pay 2 Faith. Pick one of your groups. Enemies cannot attack it this turn, it cannot attack this turn, and no battle starts on its space this turn."],
   [1, "Combat", "Martyr’s Stand", "Pick a group that is in a battle. The first time one of its units dies this turn, your other units there gain Tough this turn."],

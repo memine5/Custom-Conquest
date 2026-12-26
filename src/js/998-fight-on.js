@@ -1,7 +1,9 @@
-/* ===== Fight to the end (Request IZ): one press answers "Fight on" for the rest of a battle =====
+/* ===== Fight on, locked (Requests IZ and JH): one press answers "Fight on" for the rest of a battle =====
    G.fte[seat] = {at, t}: this side fights on by itself in the battle at `at` this turn. The round menu still opens for the other
-   sides; the host (or solo game) answers for such a seat with the normal `rwgo` once the round has been shown. Stop (in the arena
-   title) brings the menu back. Other players never get to see it (snapshot). The button and the filter are in rwUI (700). */
+   sides; the host (or solo game) answers for such a seat with the normal `rwgo` once the round has been shown. Other players never
+   get to see it (snapshot). rwUI (700) leaves locked seats out of the menu.
+   Locking: right-click the menu's Fight on button, press and hold it (touch, FTHOLD ms) or press W. A lit button (.ftlk) stands in the
+   battle title, or in the menu bar while that covers the title; any press on it unlocks. */
 function fteOn(o, at) {
   var x = G && G.fte && G.fte[o];
   return !!(x && x.at === at && x.t === G.turn && PH[G.ph] === "Combat");
@@ -17,17 +19,20 @@ function fteSet(k, at, on) {
   G.fte[k] = { at: at, t: G.turn };
   return "";
 }
-/* the battle (space) one of my own seats fights to the end in, with that seat; null = none */
-function fteMine() {
-  if (!G || !G.fte) return null;
-  var r = null;
-  Object.keys(G.fte).forEach(function (o) {
-    o = +o;
-    if (r || !ctl(o) || !fteOn(o, G.fte[o].at)) return;
-    var b = bAt(G.fte[o].at);
-    if (b && !b.done && !xDone(b)) r = { o: o, at: b.at };
-  });
+/* my own seats that have Fight on locked, with their battle */
+function fteAll() {
+  var r = [];
+  if (G && G.fte)
+    Object.keys(G.fte).forEach(function (o) {
+      o = +o;
+      if (!ctl(o) || !fteOn(o, G.fte[o].at)) return;
+      var b = bAt(G.fte[o].at);
+      if (b && !b.done && !xDone(b)) r.push({ o: o, at: b.at });
+    });
   return r;
+}
+function fteMine() {
+  return fteAll()[0] || null;
 }
 var FTE = { key: "", since: 0 };
 /* answers the open round menu for the seats that fight to the end; waits until the round has been shown here (at most 20 s) */
@@ -52,29 +57,141 @@ function fteTick(now) {
   commit();
   return true;
 }
-function fteStopBtn() {
-  var m = fteMine(),
-    hd = ARN && m && ARN.at === m.at ? ARN.root.querySelector(".arhd") : null,
-    b = document.getElementById("ftestop");
-  if (!hd) {
-    if (b) b.remove();
+var FTHOLD = 500,
+  FTL = { at: 0, hold: null, glow: 0 };
+var FTTIP = "Right-click to lock: your side fights on by itself until the battle is over.";
+/* lock or unlock for one of my seats */
+function fteLock(o, at, on) {
+  if (fteOn(o, at) === on) return;
+  /* before perform: that already draws the lit button */
+  if (on) {
+    FTL.glow = Date.now();
+    SETST.tipd = SETST.tipd || {};
+    if (!SETST.tipd.ftlock) {
+      SETST.tipd.ftlock = 1;
+      setSave();
+    }
+  }
+  if (perform({ a: "fte", as: o, at: at, on: on })) return;
+  FTL.at = Date.now();
+  uiPlay(on ? "latch" : "unlatch");
+  rwUI();
+  fteTitle();
+}
+/* the seat and battle that W is about, or null when no battle of mine is being fought */
+function fteTarget() {
+  var m = fteMine();
+  if (m) return { o: m.o, at: m.at, on: true };
+  if (!G || !csOn() || G.cs !== "strike" || PH[G.ph] !== "Combat") return null;
+  var w = G.rwin,
+    o = w && (w.need || []).filter(function (q) { return ctl(q) && !w.ok[q]; })[0];
+  if (o) return { o: o, at: w.at, on: false };
+  var b = ARN && bAt(ARN.at);
+  if (!b || b.done || xDone(b)) return null;
+  o = b.sides.filter(function (q) { return q !== 9 && ctl(q); })[0];
+  return o ? { o: o, at: b.at, on: false } : null;
+}
+function fteToggle() {
+  var x = fteTarget();
+  if (!x) return false;
+  fteLock(x.o, x.at, !x.on);
+  return true;
+}
+/* the lit button of a locked seat */
+function fteLit(x) {
+  var b = mk("button", "\u2694\ufe0f Fight on ", "ftlk"),
+    two = fteAll().length > 1;
+  b.type = "button";
+  b.dataset.o = x.o;
+  b.setAttribute("aria-pressed", "true");
+  b.appendChild(mk("span", "\ud83d\udd12", "ftk"));
+  if (two) b.appendChild(mk("small", " " + F[x.o].name));
+  b.title = "Locked: your side fights on by itself until the battle is over. Click to unlock.";
+  if (Date.now() - FTL.glow < 700) b.classList.add("glow");
+  function off(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    /* the end of the press that locked it */
+    if (e.pointerType !== "mouse" && Date.now() - FTL.at < 700 && FTL.touch) return;
+    fteLock(x.o, x.at, false);
+  }
+  b.addEventListener("click", off);
+  b.addEventListener("contextmenu", off);
+  return b;
+}
+/* the battle title shows the lit buttons at its right end */
+function fteTitle() {
+  var hd = ARN ? ARN.root.querySelector(".arhd") : null,
+    l = hd ? fteAll().filter(function (x) { return x.at === ARN.at; }) : [],
+    w = document.getElementById("ftwrap"),
+    sig = l.map(function (x) { return x.o; }).join();
+  if (!l.length) {
+    if (w) w.remove();
     return;
   }
-  if (b && b.parentNode === hd) return;
-  if (b) b.remove();
-  b = document.createElement("button");
-  b.type = "button";
-  b.id = "ftestop";
-  b.textContent = document.body.classList.contains("mob") ? "✋ Stop" : "✋ Stop fighting on";
-  b.title = "Fighting to the end. Press to choose again after each combat round.";
-  b.addEventListener("click", function (e) {
-    e.stopPropagation();
-    var x = fteMine();
-    if (x) perform({ a: "fte", as: x.o, at: x.at, on: false });
-    fteStopBtn();
-  });
-  hd.appendChild(b);
+  if (w && w.parentNode === hd && w.dataset.sig === sig) return;
+  if (w) w.remove();
+  w = mk("span");
+  w.id = "ftwrap";
+  w.dataset.sig = sig;
+  l.forEach(function (x) { w.appendChild(fteLit(x)); });
+  hd.appendChild(w);
 }
+/* called by rwUI (700) for the Fight on button of the menu */
+function fteDress(b, o, at) {
+  b.classList.add("ftgo");
+  b.dataset.o = o;
+  b.dataset.at = at;
+  b.title = FTTIP;
+  b.appendChild(mk("span", " \ud83d\udd13", "ftk"));
+  if (document.body.classList.contains("mob") && !(SETST.tipd && SETST.tipd.ftlock)) b.appendChild(mk("small", "Hold to lock", "fth"));
+}
+(function () {
+  function stop() {
+    if (!FTL.hold) return;
+    clearTimeout(FTL.hold.t);
+    if (FTL.hold.b) FTL.hold.b.classList.remove("hold");
+    FTL.hold = null;
+  }
+  function go(e) {
+    return e.target && e.target.closest ? e.target.closest("#rwbar .ftgo") : null;
+  }
+  document.addEventListener("pointerdown", function (e) {
+    stop();
+    FTL.touch = e.pointerType === "touch" || e.pointerType === "pen";
+    var b = FTL.touch && e.isPrimary !== false ? go(e) : null;
+    if (!b) return;
+    var o = +b.dataset.o,
+      at = +b.dataset.at;
+    b.classList.add("hold");
+    FTL.hold = { b: b, x: e.clientX, y: e.clientY, s: Date.now() };
+    FTL.hold.t = setTimeout(function () {
+      stop();
+      fteLock(o, at, true);
+    }, FTHOLD);
+  }, true);
+  document.addEventListener("pointermove", function (e) { if (FTL.hold && Math.hypot(e.clientX - FTL.hold.x, e.clientY - FTL.hold.y) > 12) stop(); }, true);
+  document.addEventListener("pointerup", function () {
+    /* a quick tap fights one round; a hold that was let go too early does nothing */
+    if (FTL.hold && Date.now() - FTL.hold.s > 250) FTL.eat = Date.now();
+    stop();
+  }, true);
+  document.addEventListener("pointercancel", stop, true);
+  /* the press that locked it is not a click on whatever is there now */
+  document.addEventListener("click", function (e) {
+    var n = Date.now();
+    if (!FTL.touch || (n - FTL.at > 700 && n - (FTL.eat || 0) > 400) || !e.target || !e.target.closest || !e.target.closest("#rwbar,.arena")) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+  document.addEventListener("contextmenu", function (e) {
+    var b = go(e);
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (!FTL.touch) fteLock(+b.dataset.o, +b.dataset.at, true);
+  }, true);
+})();
 (function () {
   var a0 = applyIntent;
   applyIntent = function (from, it) {
@@ -105,12 +222,12 @@ function fteStopBtn() {
   setInterval(function () {
     try {
       if (!G || !G.fte) {
-        if (document.getElementById("ftestop")) fteStopBtn();
+        if (document.getElementById("ftwrap")) fteTitle();
         return;
       }
       fteTick(Date.now());
-      if (perfGame()) fteStopBtn();
+      if (perfGame()) fteTitle();
     } catch (e) {}
   }, 400);
 })();
-window.RealmFightOn = { on: fteOn, tick: fteTick, mine: fteMine, stop: fteStopBtn, ui: function () { return rwUI(); }, snap: function (k) { return snapshot(k); }, run: function () { return strikeRun(); }, now: FTE };
+window.RealmFightOn = { on: fteOn, tick: fteTick, mine: fteMine, title: fteTitle, lock: fteLock, toggle: fteToggle, all: fteAll, ui: function () { return rwUI(); }, snap: function (k) { return snapshot(k); }, run: function () { return strikeRun(); }, now: FTE, dbg: function () { return [UI.screen, csOn(), G.cs, !!G.rwin, ABUSY || !!AQ.length]; } };

@@ -166,18 +166,6 @@ function wbInferno(L) {
     } catch (e) {}
     return r;
   };
-  /* hover text of the Worldbound boss */
-  var td = bossTipDef;
-  bossTipDef = function (u, d) {
-    var o = td.apply(this, arguments);
-    try {
-      if (o && wbBig(u)) {
-        var w = BOSSWB[BOSSPOOL[BOSSDEFS[u.def].bi].dk];
-        if (w) o.kw = (o.kw || []).concat([{ n: "Worldbound: " + w[0], d: w[2] }]);
-      }
-    } catch (e) {}
-    return o;
-  };
 })();
 
 /* ===== Request EA: the other six ===== */
@@ -327,20 +315,6 @@ function wbBoss(b) {
       });
     } catch (e) {}
     return br.apply(this, arguments);
-  };
-  var td2 = bossTipDef;
-  bossTipDef = function (u, d) {
-    var o = td2.apply(this, arguments);
-    try {
-      if (o && u && u.rf && u.rf.length)
-        u.rf.forEach(function (n) {
-          var k = chKws().filter(function (z) {
-            return z.n === n;
-          })[0];
-          if (k) o.kw = (o.kw || []).concat([{ n: "Reforged: " + k.t, d: k.d }]);
-        });
-    } catch (e) {}
-    return o;
   };
 })();
 

@@ -30,7 +30,7 @@ var ARSPELLS = [
     "stars-moonlit-path",
   ],
   ["Blessing", "Combat", 5, "Pick a space with your units. They get +1 to their attack rolls this turn.", "", ["gat"]],
-  ["Ray of Sickness", "Combat", 5, "Pick a space with enemy units. They get -1 to their attack rolls this turn.", "", ["ch_en"]],
+  ["Ray of Sickness", "Combat", 5, "Pick a space with enemy units. They get -1 to their attack rolls this turn (d6 rolls excepted).", "", ["ch_en"]],
   [
     "Magic Missile",
     "Combat",

@@ -25,6 +25,7 @@ var CHANGELOG = [
           "Pontoons only slow enemy ships now. Your own and allied ships pass freely.",
           "Stone Roads take the shortest route to your capital. Between equal routes they reuse road that is already there, then prefer land.",
           "Dungeon depths is on by default.",
+          "Effects that give -1 to attack rolls never make a d6 roll worse, so a 6 on a d6 is never turned into a miss. A -1 can still cancel a +1.",
         ],
       ],
       [
@@ -38,7 +39,7 @@ var CHANGELOG = [
       [
         "battle",
         [
-          "New button in the battle menu, Fight to the end: your side keeps fighting on by itself until the battle is over. Press Stop in the battle window to choose again.",
+          "Fight on can be locked: right-click it, press and hold it on a phone, or press W. Your side then fights on by itself until the battle is over. Press the lit button to unlock it.",
           "Big battles open with each side’s banner. A battle is big with 50 units on both sides together, a castle, a boss or an elite.",
           "The last kill of a big battle, and the death of any elite or boss, plays in slow motion.",
           "Big battles and captured castles leave a battlefield behind: scorched ground, broken weapons and the loser’s torn banner. It fades over 3 turns.",
@@ -51,6 +52,7 @@ var CHANGELOG = [
           "When a capital falls, everyone’s view flies there to see the towers crumble and the new banner rise, then flies back. Click to skip it.",
           "When a kingdom goes out, its colour drains from the map and a line says who beat it.",
           "The game ends with banners and fireworks over the winner’s land, with shapes from their deck, before the final standings. Click to skip it.",
+          "Boss popups show everything about a boss: a Worldbound part with its keyword, its buffs, what it gained and what it is doing now, and a Reward part with the gold it is worth this turn and its Trophy card. On a phone, press and hold a name in the unit list to see its popup.",
           "Click an enemy stack to see every space it could move to, tinted red. Click it again or click elsewhere to hide it. Cards can still change how far it moves.",
           "Leave marks on the map: Trap, Hidden units, Question mark or Flag. Hold Alt and click a space, or use the new Mark button. On a phone, press and hold a space. Only you see your marks, unless you share them with allies. They go away when you learn what is there.",
           "The log is grouped by turn, with filters for battles, cards, gold, the map and only you. Click a line that names a space to go there.",
@@ -89,6 +91,8 @@ var CHANGELOG = [
         ],
       ],
       ["fixes", [
+        "On a phone held upright, the unit list of a space is no longer hidden behind the side panel.",
+        "The popup of a boss shows its real HP.",
           "The card stays behind the grass and the eyes until it leaps, when you draw or see a Beast card.",
           "Map effects of many cards no longer swing in from the corner of the map.",
           "Stone constructions play only their own animation.",

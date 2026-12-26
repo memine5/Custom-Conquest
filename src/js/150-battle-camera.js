@@ -2249,11 +2249,11 @@ function rollSet(b, us) {
       var wr = !!rwGet(u) && !(priClean(u) && rwGet(u) === "min"),
         r = rw(u, faces),
         v = r + bb;
-      if (b.fav && b.fav[u.owner] && v < RULES.hit) {
+      if (b.fav && b.fav[u.owner] && d6v(faces, r, v) < RULES.hit) {
         r = rw(u, faces);
         v = r + bb;
       }
-      if (b.unl && b.unl[u.owner] && v >= RULES.hit && !priClean(u)) {
+      if (b.unl && b.unl[u.owner] && d6v(faces, r, v) >= RULES.hit && !priClean(u)) {
         r = rw(u, faces);
         v = r + bb;
       }

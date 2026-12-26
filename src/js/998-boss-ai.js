@@ -763,8 +763,11 @@ CHCRUN.bbpath = function (k, o) {
     try {
       if (o && isBoss(u) && BAIDESC[baiDeck(u)]) {
         var t = BAIDESC[baiDeck(u)];
+        var bl = G.bs && u.lair !== undefined ? G.bs.lairs[u.lair] : null;
+        /* a home boss follows its owner's choice (998-boss-tips), a dungeon boss never moves */
+        if (bl && bl.home) return o;
         o = Object.assign({}, o);
-        o.kw = (o.kw || []).concat([{ n: "Behaviour", d: (typeof wbBig === "function" && wbBig(u) ? t[1] : t[0]) }]);
+        o.kw = (o.kw || []).concat([{ n: "Behaviour", d: bl && bl.dd !== undefined ? "Never leaves its dungeon space." : bl && bl.chs ? t[1] : t[0] }]);
       }
     } catch (e) {}
     return o;

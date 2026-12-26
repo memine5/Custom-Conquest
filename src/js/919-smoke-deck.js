@@ -29,7 +29,7 @@ BC.smoke = [
     1,
     "Draw",
     "Choking Smoke",
-    "Cover your capital in smoke. It spreads to adjacent spaces once a turn, 2 times. Enemy units in any of your smoke get -1 to attack rolls. This does not affect d6 rolls.",
+    "Cover your capital in smoke. It spreads to adjacent spaces once a turn, 2 times. Enemy units in any of your smoke get -1 to attack rolls (d6 rolls excepted).",
   ],
   [1, "Any", "Shadow Step", "Pick up to 5 units in a space. Their next move gains Blink and they are hidden until they move."],
   [1, "Recruit", "Smoke Bomb", "Cover 1 space in smoke. It spreads to adjacent spaces 1 turn after it is played."],
@@ -148,7 +148,7 @@ BC.smoke.forEach(function (r) {
 });
 Object.assign(CARDSHORT, {
   "smoke-backstab": "Your next attack from behind an enemy group (between it and its capital) gives your attackers Rampage.",
-  "smoke-choking-smoke": "Cover your capital in smoke. It spreads twice. Enemies in your smoke get -1 to attack rolls, not d6.",
+  "smoke-choking-smoke": "Smoke covers your capital and spreads twice. Enemies in it get -1 to attack rolls (d6 rolls excepted).",
   "smoke-shadow-step": "Up to 5 units in a space: their next move gains Blink and they stay hidden until they move.",
   "smoke-watching-eyes": "Place a hidden Trap. When triggered, those enemy units cannot move towards your units this turn.",
   "smoke-assassinate": "Your units that declare a battle while hidden hit for 2 HP and have Arcane sight in round 1.",
@@ -334,7 +334,7 @@ function smkTick() {
   };
 })();
 
-/* ---------- Choking Smoke: once played, enemy units in any of your smoke get -1 to attack rolls (d6 rolls are not affected) ---------- */
+/* ---------- Choking Smoke: once played, enemy units in any of your smoke get -1 to attack rolls (998-d6-floor.js leaves d6 rolls out) ---------- */
 (function () {
   var r0 = rollSet;
   rollSet = function (b, us) {
@@ -343,7 +343,7 @@ function smkTick() {
       var e = smkAll()[b.at];
       if (e && G.fx.chk && G.fx.chk[e.o])
         out.forEach(function (x) {
-          if (x.o !== e.o && !allied(e.o, x.o) && x.fc !== 6 && !(x.u && priClean(x.u))) {
+          if (x.o !== e.o && !allied(e.o, x.o) && !(x.u && priClean(x.u))) {
             x.v -= 1;
             x.hit = x.v >= RULES.hit;
           }
@@ -598,7 +598,7 @@ FX["smoke-choking-smoke"] = function (k) {
   f.chk = f.chk || {};
   f.chk[k] = 1;
   smCover(k, cp, { ch: 1, gr: 2, gt: G.turn, gp: G.ph, gc: [cp] });
-  log("🌫️ " + F[k].name + "’s capital " + cells[cp].name + " fills with choking smoke. It spreads to adjacent spaces once a turn, 2 times. All their smoke now gives enemy units -1 to attack rolls, except d6 rolls.");
+  log("🌫️ " + F[k].name + "’s capital " + cells[cp].name + " fills with choking smoke. It spreads to adjacent spaces once a turn, 2 times. All their smoke now gives enemy units -1 to attack rolls (d6 rolls excepted).");
   return "";
 };
 FXSPEC["smoke-choking-smoke"] = [];
@@ -853,7 +853,7 @@ FXSPEC["smoke-twin-shadows"] = ["sm_twin"];
         var tt = el("title", {}, g);
         tt.textContent = hid
           ? "Smoke (" + F[e.o].name + "): you can’t see into this space. Units in or next to it reveal it."
-          : "Smoke (" + F[e.o].name + ")" + (G.fx.chk && G.fx.chk[e.o] ? ", choking: enemy attack rolls -1 (not d6)" : "") + (e.bomb !== undefined && !e.spd ? ", spreads in 1 turn" : "") + (e.gr > 0 ? ", spreads " + e.gr + (e.gr === 1 ? " more time" : " more times") : "") + ".";
+          : "Smoke (" + F[e.o].name + ")" + (G.fx.chk && G.fx.chk[e.o] ? ", choking: enemy attack rolls -1 (d6 rolls excepted)" : "") + (e.bomb !== undefined && !e.spd ? ", spreads in 1 turn" : "") + (e.gr > 0 ? ", spreads " + e.gr + (e.gr === 1 ? " more time" : " more times") : "") + ".";
       }
     } catch (x) {}
   };

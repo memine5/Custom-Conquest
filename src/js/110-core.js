@@ -3686,8 +3686,13 @@ var upOpen = false,
   upDrag = null;
 function unitTip(d, anchor) {
   var t = document.getElementById("utip");
+  if (typeof d === "function") d = d();
   if (!t || !d) return;
+  /* out of .app, so that the phone buttons (children of the body) never lie on top of it */
+  if (t.parentNode !== document.body) document.body.appendChild(t);
   t.innerHTML = "";
+  t.classList.remove("tall");
+  t.classList.toggle("wide", !!d.rwd);
   var h3 = mk("h3", (d.icon || "\u2694\ufe0f") + " " + d.name + (d.elite ? " \u2605" : ""));
   t.appendChild(h3);
   var bd = d.elite && d.base ? def(d.base) : null;
@@ -3707,6 +3712,7 @@ function unitTip(d, anchor) {
     st.appendChild(c);
   });
   t.appendChild(st);
+  if (d.wb) bossTipBlock(t, "btwb", "Worldbound", d.wb);
   (d.kw || []).forEach(function (k) {
     if (/^durable$/i.test(k.n)) return;
     var p = mk("p", null, "kwl");
@@ -3724,7 +3730,10 @@ function unitTip(d, anchor) {
     p.appendChild(mk("span", ": " + x.t));
     t.appendChild(p);
   });
+  if (d.rwd) bossTipBlock(t, "btrw", "Reward", d.rwd);
   t.hidden = false;
+  t.scrollTop = 0;
+  if (t.offsetHeight > innerHeight - 16) t.classList.add("tall");
   var r = anchor.getBoundingClientRect(),
     w = t.offsetWidth,
     hh = t.offsetHeight,
@@ -3743,6 +3752,7 @@ function cardTip(c, anchor) {
   var t = document.getElementById("utip");
   if (!t || !c) return;
   t.innerHTML = "";
+  t.classList.remove("tall", "wide");
   var dd = deckById(c.deck);
   t.appendChild(mk("h3", c.name));
   t.appendChild(
@@ -4000,7 +4010,7 @@ function spaceFx(n) {
   });
   [
     ["gas", "☣️", "Noxious gas", "Enemy units that move through this space have their move score reduced by 1."],
-    ["rot", "🦠", "Miasma", "Enemy units that move through this space get -1 to their next attack roll."],
+    ["rot", "🦠", "Miasma", "Enemy units that move through this space get -1 to their next attack roll (d6 rolls excepted)."],
   ].forEach(function (m) {
     ((G.fx && G.fx[m[0]]) || []).forEach(function (x) {
       if (x.at !== n || G.turn < x.t || G.turn > x.t + 2 || fogged(n)) return;
@@ -4218,7 +4228,10 @@ function _renderUnits() {
       });
     if (d && !u.dice) {
       t.tabIndex = 0;
-      tipOn(t, uTipDef(u, typeof bossTipDef === "function" ? bossTipDef(u, typeof chTipDef === "function" ? chTipDef(u, typeof abTipDef === "function" ? abTipDef(u, typeof ascTipDef === "function" ? ascTipDef(u, d) : d) : d) : d) : d));
+      /* worked out when the popup opens */
+      tipOn(t, function () {
+        return uTipDef(u, typeof bossTipDef === "function" ? bossTipDef(u, typeof chTipDef === "function" ? chTipDef(u, typeof abTipDef === "function" ? abTipDef(u, typeof ascTipDef === "function" ? ascTipDef(u, d) : d) : d) : d) : d);
+      });
     }
     row.appendChild(t);
     if (!u.dice && typeof statusRow === "function") {

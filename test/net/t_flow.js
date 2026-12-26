@@ -1,4 +1,4 @@
-// Request IZ online: a guest fights to the end and stops, waiting names on both screens, tab title, last setup with a guest already seated.
+// Requests IZ and JH online: a guest locks and unlocks Fight on, waiting names on both screens, tab title, last setup with a guest already seated.
 const {setup,toPh,nextPh}=require('./harness');let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}else console.log('ok',m)};
 (async()=>{const S=await setup({ctx:{reducedMotion:'reduce'},lobby:async(H,Gp)=>{
  const g0=await Gp.evaluate(()=>{const N=RealmDebug().NET;return [N.seat,N.lobby.cfg[N.seat].kn,N.lobby.cfg[N.seat].col]});
@@ -18,14 +18,14 @@ await H.evaluate(()=>{const D=RealmDebug(),G=D.G,C=D.cells;const X=C.findIndex((
 await nextPh(S,1);for(const p of [H,Gp])await p.evaluate(()=>document.getElementById('nextph').click());
 const btn=(p,re)=>p.evaluate(re=>{const b=[...document.querySelectorAll('#rwbar button')].find(b=>new RegExp(re).test(b.textContent));if(b){b.click();return 1}return 0},re);
 const rd=()=>H.evaluate(()=>{const b=RealmDebug().G.battles[0];return b.done?-1:b.round});
-const menu=(p,ms)=>wait(p,()=>{const b=document.getElementById('rwbar');return b&&!b.hidden&&!!b.querySelector('.fteb')},ms||15000);
-ok(await menu(Gp),'the guest gets the menu with Fight to the end');await btn(Gp,'to the end');
+const menu=(p,ms)=>wait(p,()=>{const b=document.getElementById('rwbar');return b&&!b.hidden&&!!b.querySelector('.ftgo')},ms||15000);
+ok(await menu(Gp),'the guest gets the menu');await Gp.click('#rwbar .ftgo',{button:'right'});
 ok(await wait(H,()=>{const G=RealmDebug().G;return G.rwin&&G.rwin.ok[2]},15000),'the host answers for the guest');
-ok(!await H.evaluate(()=>!!document.getElementById('ftestop')),'the host player is not told');
-ok(await wait(Gp,()=>!!document.getElementById('ftestop')),'the guest has a Stop button in the battle window');
+ok(!await H.evaluate(()=>!!document.querySelector('.ftlk')),'the host player is not told');
+ok(await wait(Gp,()=>!!document.querySelector('.arhd .ftlk')),'the guest has a lit button in the battle title');
 let r0=await rd();ok(await menu(H),'host menu');await btn(H,'Fight on');
 ok(await wait(H,r=>{const G=RealmDebug().G,b=G.battles[0];return b.round>r&&G.rwin&&G.rwin.ok[2]},15000,r0),'next round: the guest side went on by itself');
-await Gp.evaluate(()=>{const b=document.getElementById('ftestop');b&&b.click()});await H.waitForTimeout(400);
-ok(await menu(H),'host menu again');await btn(H,'Fight on');ok(await menu(Gp),'after Stop the guest is asked again');
+await Gp.evaluate(()=>{const b=document.querySelector('.ftlk');b&&b.click()});await H.waitForTimeout(400);
+ok(await menu(H),'host menu again');await btn(H,'Fight on');ok(await menu(Gp),'after unlocking the guest is asked again');
 const er=S.errs.filter(e=>!/ERR_FAILED/.test(e));ok(!er.length,'no page errors '+er.slice(0,3));
 console.log(bad?bad+' FAIL':'ALL PASS');await S.b.close();process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.stack);process.exit(1)});

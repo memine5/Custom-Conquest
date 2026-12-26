@@ -19,12 +19,12 @@ G().units=[];p=mu('priest',1);e=mu('fighter',2);b=battle();high();P.hit(b,e,p);o
 G().units=[];const g=mu('guardian',9,{gk:'scary',dice:[6,6],hp:2}),g2=mu('guardian',9,{gk:'scary',dice:[6],hp:1});f=mu('fighter',1,{hp:3});b=battle();
 const v=us=>P.roll(b,us).map(x=>x.v-x.r);
 ok(v([f])[0]===0,'Scary gives -1 once on top of Training, not stacked ('+v([f])+')');
-f2=mu('foot',1);ok(v([f2])[0]===-1,'Scary gives -1');ok(v([g2]).every(n=>n===0),'guardians are not scared of each other');
+f2=mu('foot',1);ok(v([f2])[0]===0,'Scary leaves d6 rolls out');f2=mu('rogue',1);ok(v([f2])[0]===-1,'Scary gives -1');ok(v([g2]).every(n=>n===0),'guardians are not scared of each other');
 // Cleanse
 const pr=mu('priest',1);ok(P.clean(f2)&&!P.clean(g),'Cleanse covers allies only');
 ok(v([f2])[0]===0,'Cleanse stops Scary');ok(v([f])[0]===1,'bonuses still count');
 f2.st={Blinded:{u:0}};ok(v([f2])[0]===0,'Cleanse stops Blinded');
-f2.st={Jinxed:{u:0,rw:'min'}};high();ok(P.roll(b,[f2])[0].r===6,'Cleanse stops Jinxed');
+f2.st={Jinxed:{u:0,rw:'min'}};high();ok(P.roll(b,[f2])[0].r===10,'Cleanse stops Jinxed');
 b.mad={2:1};ok(P.die(b,f,10)===10,'Cleanse stops smaller dice');
 f2.st={Frozen:{u:0}};ok(f2.st.Frozen,'Frozen is not removed');
 pr.st={Silenced:{u:0}};ok(!P.clean(f2)&&v([f2])[0]===-1&&P.die(b,f,10)<10,'a Silenced Priest does nothing');

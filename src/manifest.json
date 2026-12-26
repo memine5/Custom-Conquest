@@ -278,6 +278,8 @@
     "js/998-card-history.js",
     "js/998-music-mood.js",
     "js/998-music.js",
+    "js/998-boss-tips.js",
+    "js/998-d6-floor.js",
     "js/998-depths-gate.js",
     "js/999-boot.js"
   ]

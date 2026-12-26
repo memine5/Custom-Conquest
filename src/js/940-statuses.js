@@ -41,7 +41,7 @@ var STATUS = {
   Silenced: { ic: "🔇", kind: "neg", t: "Its keywords are disabled. Elites and bosses can’t be Silenced." },
   Bribed: { ic: "💰", kind: "neg", t: "Can’t rejoin the battle." },
   Stunned: { ic: "\ud83d\udcab", kind: "neg", t: "Can\u2019t move, attack, retreat or reinforce." },
-  Blinded: { ic: "\ud83d\ude48", kind: "neg", t: "\u22121 to attack rolls (not d6 rolls)." },
+  Blinded: { ic: "\ud83d\ude48", kind: "neg", t: "\u22121 to attack rolls (d6 rolls excepted)." },
   Dazed: { ic: "\ud83d\ude35\u200d\ud83d\udcab", kind: "neg", t: "Dice roll one tier lower (minimum d6)." },
   Jinxed: { ic: "\ud83c\udfb2", kind: "neg", t: "Dice land on the lowest face, or hits must be rerolled." },
   Frail: { ic: "\ud83e\uddb4", kind: "neg", t: "Max HP is 1." },

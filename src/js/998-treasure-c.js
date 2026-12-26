@@ -63,7 +63,7 @@ function tcSwapOut(b, o, u) {
     try {
       if (b && !b.ss && G.tr) {
         out.forEach(function (x) {
-          if (x.hit || !x.u || tType(x.u) !== "wizard" || !x.fc || !tU(x.u, "wizre")) return;
+          if (x.hit || d6v(x.fc, x.r, x.v) >= RULES.hit || !x.u || tType(x.u) !== "wizard" || !x.fc || !tU(x.u, "wizre")) return;
           b.wzr = b.wzr || {};
           if (b.wzr[x.o]) return;
           b.wzr[x.o] = 1;

@@ -418,6 +418,10 @@ function bossMoveOne(L) {
 function bossMoveAll() {
   G.bs.lairs.forEach(bossMoveOne);
 }
+/* the gold for beating the boss of lair L now, or in the turn when it fell */
+function bossGold(L, uid) {
+  return Math.round((L.big ? 100 : 50) * bossStr((uid && G.bs.kt && G.bs.kt[uid]) || G.turn));
+}
 /* the player who beat a boss gets 50g + 1 artifact + its boss power; the boss returns 5 turns later */
 function bossRewards() {
   G.bs.lairs.forEach(function (L) {
@@ -430,7 +434,7 @@ function bossRewards() {
     L.chs = 0;
     delete G.bs.lk[uid];
     if (!k) return;
-    var gold = Math.round((L.big ? 100 : 50) * bossStr((G.bs.kt && G.bs.kt[uid]) || G.turn)),
+    var gold = bossGold(L, uid),
       art = G.elites && !G.art[k] && !hasElite(k) ? 1 : 0;
     var cm0 = dfxCardMark(k),
       tp0 = dfxTrophyMark();
@@ -625,6 +629,7 @@ window.RealmBosses = {
   setup: bossSetup,
   moveAll: bossMoveAll,
   newTurn: bossNewTurn,
+  spawn: function (L) { return bossSpawn(L); },
   rewards: bossRewards,
   unit: bossUnit,
   get state() {

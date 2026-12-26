@@ -5,6 +5,7 @@ function tipSrc(u, n) {
   if (tGrant(u, n)) return "Treasure";
   if (u.fkw && u.fkw.indexOf(n) >= 0) return "Forge";
   if (u.gk === n) return "Guardian";
+  if (u.rf && u.rf.indexOf(n) >= 0) return "Reforge";
   if (n === "tough" && u.owner && typeof trophyHas === "function" && trophyHas(u.owner, "stone")) return "Trophy";
   return "";
 }
@@ -17,10 +18,13 @@ function uTipDef(u, d) {
     sil = !!(u.st && hasSt(u, "Silenced"));
   CTX = null;
   try {
-    var out = [];
+    var out = [],
+      boss = !!u.bd,
+      base = def(u.def) || d;
     d.kw.forEach(function (k) {
       var n = k.n.toLowerCase();
-      if (!sil && !/^durable$/i.test(k.n) && !kw(u, n)) return;
+      /* a boss has lines that are no keywords (Outnumbered, Shield, Behaviour): they always stay */
+      if (!sil && !/^durable$/i.test(k.n) && !kw(u, n) && !(boss && !hasKw(base, n))) return;
       out.push(k);
     });
     kws.forEach(function (t) {
@@ -28,10 +32,9 @@ function uTipDef(u, d) {
       if (!hasKw(d, n) && kw(u, n)) out.push({ n: t[0], d: t[1], src: tipSrc(u, n) });
     });
     o.kw = out;
-    var base = def(u.def) || d,
-      real = u.id >= 0 && u.hp !== undefined;
-    o.hp = d.hp + (real ? maxHp(u) - base.hp : tbOf(u));
-    if (d.move > 0 && !(u.id >= 0 && u.def === "chimera")) o.move = d.move + (mvOf(u) - base.move);
+    var real = u.id >= 0 && u.hp !== undefined;
+    o.hp = boss && real ? maxHp(u) : d.hp + (real ? maxHp(u) - base.hp : tbOf(u));
+    if (d.move > 0 && !u.hb && !(u.id >= 0 && u.def === "chimera")) o.move = d.move + (mvOf(u) - base.move);
     var inf = [];
     TDEF.forEach(function (c) {
       if (c.un === tType(u) && !c.kw && tU(u, c.k)) inf.push({ ic: "\ud83d\udcb0", n: c.n, t: c.t });
