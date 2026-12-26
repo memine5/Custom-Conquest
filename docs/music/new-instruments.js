@@ -20,7 +20,7 @@ const TRY = [
 const JOBS = { tune: "plays the tune", pattern: "plays the running notes", bass: "plays the bass", drums: "plays the drums" };
 /* the notes of a try: about 14 seconds of a song. how: "alone", "song" (the new one with the band) or "now" (the same bars as they are today) */
 function tryNotes(id, how) {
-  const T = TRY.find((t) => t[0] === id), [, , , job, song, oct, was] = T, s = SONGS.find((x) => x.id === song), spb = 60 / s.bpm, M = readMel(s.A.mel), n = Math.max(4, Math.min(8, 2 * Math.round(14 / (s.beats * spb) / 2))), S = beatsOf(s), it = how === "now" ? was : id, k = how === "now" ? 1 : NEWV[id] || 1;
+  const T = TRY.find((t) => t[0] === id), [, , , job, song, oct, was] = T, s = SONGS.find((x) => x.id === song), spb = 60 / s.bpm, M = readMel(s.A.mel), n = Math.max(4, Math.min(8, 2 * Math.round(14 / (s.beats * spb) / 2))), S = beatsOf(s), it = how === "now" ? was : id, k = (how === "now" ? 1 : NEWV[id] || 1) * same({ tune: "lead", pattern: "fig" }[job], it, s.mood);
   const own = [], rest = [], base = { flute: 0.55, viol: 0.62, horn: 0.55, lute: 0.45, harp: 0.45, bass: 0.42 };
   if (job === "tune") { own.push({ i: it, k: "mel", oct: how === "now" ? (was === "horn" ? -1 : was === "flute" ? 0 : s.mood === "danger" ? -1 : 0) : id === "whistle" ? 1 : oct, v: base[was] * k }); if (it === "pipes") own.push({ i: "pipedrone", k: "drone", v: 0.5 }); }
   if (job === "pattern") own.push({ i: it, k: "arp", pat: s.arps.find((a) => a[0] === was)[1], oct: how === "now" ? -1 : oct, v: 0.45 * k });
@@ -46,7 +46,7 @@ async function playTry(mu, id, how) {
   const c = mu.c, { N, secs } = tryNotes(id, how); await makeNotes([...new Map(N.map((x) => [x[2].key, x[2]])).values()]);
   const dry = c.createGain(), wet = c.createGain(), lanes = {}; dry.gain.value = wet.gain.value = 1.1; dry.connect(mu.mix); wet.connect(mu.rev);
   const lane = (i) => { if (lanes[i]) return lanes[i]; const g = c.createGain(), p = c.createStereoPanner(), w = c.createGain(); p.pan.value = PAN[i]; w.gain.value = WET[i]; g.connect(p); p.connect(dry); g.connect(w); w.connect(wet); return (lanes[i] = g); }, t0 = c.currentTime + 0.1;
-  N.forEach(([t, n, k]) => mu.sound(NOTES.get(k.key), t0 + t, n[3], lane(n[4])));
+  N.forEach(([t, n, k]) => mu.sound(NOTES.get(k.key), t0 + t - (LAG[n[4]] || 0), n[3], lane(n[4])));
   let off = false; const stop = () => { if (off) return; off = true; dry.gain.setTargetAtTime(0, c.currentTime, 0.08); wet.gain.setTargetAtTime(0, c.currentTime, 0.2); setTimeout(() => { dry.disconnect(); wet.disconnect(); }, 1200); };
   return { stop, secs: secs + 1.5 };
 }

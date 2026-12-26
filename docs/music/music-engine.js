@@ -8,9 +8,9 @@ const MODES = {
 /* ---------- instruments: each plays one note into `out` ---------- */
 const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 const PAN = { lute: -0.3, harp: 0.3, box: 0.35, bell: 0.25, flute: 0.12, viol: -0.15, strings: 0, choir: 0, horn: -0.25, organ: 0.1, bass: 0, drone: 0, glass: 0.3, drum: 0, war: 0, shaker: 0.4, tamb: 0.35, anvil: -0.35, tick: 0.3, chops: 0.2, fiddle: 0.25, breath: -0.3, taiko: 0, brass: -0.1, rise: 0, swell: 0, boom: 0,
-  whistle: 0.12, shawm: -0.12, violin: -0.15, pipes: 0.1, pipedrone: 0, voice: 0, trumpet: -0.2, guitar: -0.3, dulcimer: 0.3, gurdy: -0.2, marimba: 0.3, handpan: 0.25, dbass: 0, bodhran: 0, timpani: 0, claps: 0.25, stab: -0.2 };
+  whistle: 0.12, shawm: -0.12, violin: -0.15, pipes: 0.1, pipedrone: 0, voice: 0, trumpet: -0.2, guitar: -0.3, dulcimer: 0.3, gurdy: -0.2, marimba: 0.3, handpan: 0.25, dbass: 0, bodhran: 0, timpani: 0, claps: 0.25, stab: -0.2, fay: 0.2 };
 const WET = { lute: 0.22, harp: 0.35, box: 0.4, bell: 0.55, flute: 0.35, viol: 0.35, strings: 0.4, choir: 0.6, horn: 0.45, organ: 0.35, bass: 0.1, drone: 0.25, glass: 0.55, drum: 0.2, war: 0.35, shaker: 0.1, tamb: 0.2, anvil: 0.4, tick: 0.25, chops: 0.2, fiddle: 0.3, breath: 0.5, taiko: 0.35, brass: 0.45, rise: 0.4, swell: 0.3, boom: 0.5,
-  whistle: 0.4, shawm: 0.3, violin: 0.4, pipes: 0.25, pipedrone: 0.2, voice: 0.6, trumpet: 0.45, guitar: 0.25, dulcimer: 0.35, gurdy: 0.25, marimba: 0.3, handpan: 0.5, dbass: 0.2, bodhran: 0.2, timpani: 0.45, claps: 0.3, stab: 0.3 };
+  whistle: 0.4, shawm: 0.3, violin: 0.4, pipes: 0.25, pipedrone: 0.2, voice: 0.6, trumpet: 0.45, guitar: 0.25, dulcimer: 0.35, gurdy: 0.25, marimba: 0.3, handpan: 0.5, dbass: 0.2, bodhran: 0.2, timpani: 0.45, claps: 0.3, stab: 0.3, fay: 0.85 };
 function env(p, t, a, hold, r, g) {
   p.setValueAtTime(0, t);
   p.linearRampToValueAtTime(g, t + a);
@@ -130,6 +130,13 @@ const INST = {
     lp.frequency.setValueAtTime(f * 1.2, t); lp.frequency.linearRampToValueAtTime(f * 4, t + 0.16); lp.frequency.linearRampToValueAtTime(f * 2.4, t + Math.max(0.3, d));
     env(g.gain, t, 0.09, d, 0.26, v * 0.17); g.connect(out);
     osc(c, lp, "sawtooth", f, t, e, -3); osc(c, lp, "sawtooth", f, t, e, 4);
+  },
+  /* an ethereal flute: a soft breath, a pure tone with a slightly detuned twin, and an octave that blooms late */
+  fay(c, K, out, t, d, m, v) {
+    const g = c.createGain(), o2 = c.createGain(), e = t + d + 0.75, f = hz(m); env(g.gain, t, 0.05, d, 0.7, v * 0.2); g.connect(out);
+    o2.gain.setValueAtTime(0, t); o2.gain.linearRampToValueAtTime(0.16, t + 0.45); o2.connect(g);
+    wob(c, [osc(c, g, "sine", f, t, e, -4), osc(c, g, "sine", f, t, e, 5), osc(c, o2, "sine", f * 2, t, e, 7)], t, e, 4.4, 9, 0.35);
+    hiss(c, K, out, t, 0.14, v * 0.05, "bandpass", f * 2, 1.4, 0.006); hiss(c, K, out, t, d + 0.5, v * 0.035, "bandpass", f * 3, 3, 0.08);
   },
   /* a horn that speaks at once, for chords that land with the drums */
   stab(c, K, out, t, d, m, v) {
@@ -393,11 +400,15 @@ const DECKS = {
   nature: ["flute", "sing", 1, 0.62, "shaker", ["off"], ["off", "strong"], 0.7, "wooden flute and leaves"], beast: ["horn", "call", -1, 1.44, "drum", ["heart"], ["heart", "weak"], 0.45, "horn calls and a tribal drum"],
   chord: ["lute", "strum", 0, 1.38, "tamb", ["weak"], ["strong", "weak"], 0.5, "strummed lute and tambourine"], eclipse: ["organ", "keys", 0, 1.03, null, [], [], 0, "a dark organ"],
   arcana: ["box", "leap", 0, 0.8, null, [], [], 0, "a music box making wide leaps"], oath: ["bell", "toll", 0, 0.92, null, [], [], 0, "chapel bells and a choir"],
-  pact: ["box", "sly", 1, 0.75, null, [], [], 0, "a sly music box, always off the beat"], momentum: ["chops", "gallop", 0, 1.47, "drum", ["one"], ["strong"], 0.4, "galloping strings"],
+  pact: ["fay", "float", 1, 0.75, null, [], [], 0, "an ethereal flute that floats between the beats"], momentum: ["chops", "gallop", 0, 1.47, "drum", ["one"], ["strong"], 0.4, "galloping strings"],
   fate: ["box", "pluck", 1, 1.02, "tick", ["strong", "weak"], ["strong", "weak"], 0.5, "a music box and a clock"], undead: ["bell", "toll", -1, 1.01, null, [], [], 0, "funeral bells and low voices"],
   stars: ["glass", "rise", 1, 0.94, null, [], [], 0, "a shimmer that climbs"], forge: ["horn", "call", -1, 1.45, "anvil", ["one"], ["strong"], 0.3, "a horn and a hammer on an anvil"],
   illusion: ["box", "echo", 1, 0.7, null, [], [], 0, "a music box that repeats the tune back"],
 };
+/* the low decks belong to the bass, the rest to the harmony: that is the slider they follow and the loudness they keep to.
+   DECKV = how much each is turned down in calm, victorious and desperate songs, measured to sit about 2 dB above its layer (the plucked bass of calm songs is so faint that low decks keep to the harmony there). */
+const deckLayer = (id) => (["blood", "stone", "beast", "forge", "undead"].includes(id) ? "bass" : "harm");
+const DECKV = { blood: [0.55, 0.35, 0.81], greed: [0.98, 0.52, 1.2], stone: [0.57, 0.36, 0.84], sleet: [1.03, 0.61, 1.62], smoke: [0.89, 0.77, 1.55], spark: [1.13, 0.57, 1.7], nature: [0.66, 0.45, 0.93], beast: [0.69, 0.4, 0.99], chord: [0.94, 0.58, 1.26], eclipse: [0.82, 0.61, 1.33], arcana: [1.39, 0.72, 2.31], oath: [0.81, 0.57, 1.23], pact: [0.47, 0.33, 0.65], momentum: [0.92, 0.63, 1.18], fate: [0.95, 0.49, 1.4], undead: [0.65, 0.53, 1.15], stars: [1.01, 0.57, 1.39], forge: [0.68, 0.39, 0.98], illusion: [1.28, 0.83, 1.55] };
 const MOODS = { neutral: "Neutral", victory: "Victorious", danger: "Desperate", menu: "Menu", win: "Victory", lose: "Defeat" };
 const LOUD = { neutral: 1.1, victory: 0.95, danger: 0.8, menu: 1.3, win: 0.9, lose: 1.5 };
 const HOME = 62;
@@ -432,7 +443,7 @@ function varyMel(bars, ch, how, R) {
                 calm phases, Plan, Go, Combat */
 const TURN = {
   tune: [0.5, 0.76, 1, 1], fig: [0.32, 0.7, 1, 1], pad: [0.4, 0.75, 1, 1], low: [0.25, 0.65, 1, 1.1], drum: [0, 0.42, 1, 1.15], big: [0, 0.3, 1, 1.1],
-  bed: [0.8, 0.9, 1, 1], calm: [0.5, 0.35, 0, 0], creep: [0.7, 0.85, 1, 1], drive: [0, 0, 0, 1], deck: [0.5, 0.8, 1, 1], deckn: [0, 0.5, 1, 1],
+  bed: [0.8, 0.9, 1, 1], calm: [0.5, 0.35, 0, 0], creep: [0.7, 0.85, 1, 1], drive: [0, 0, 0, 1], deck: [0.35, 0.7, 1, 1], deckn: [0, 0.5, 1, 1],
   /* the lobby band, over the menu song */
   ld: [0, 0.35, 1, 1.15], ls: [0, 0.5, 1, 1.1], ll: [0, 0.4, 1, 1], lh: [0, 0, 1, 1],
 };
@@ -487,11 +498,21 @@ function even(N) {
   return N;
 }
 /* how strong the newer instruments play, measured so that each is as loud as the one it takes turns with */
-const NEWV = { whistle: 0.83, violin: 0.88, shawm: 0.74, voice: 1.75, pipes: 0.69, trumpet: 1.06, guitar: 0.92, dulcimer: 0.73, marimba: 0.66, handpan: 0.66, gurdy: 0.94, dbass: 0.5, bodhran: 0.96, timpani: 0.72, claps: 0.72 };
+const NEWV = { whistle: 0.83, violin: 0.88, shawm: 0.74, voice: 1.75, pipes: 0.69, trumpet: 1.06, guitar: 0.92, dulcimer: 0.73, marimba: 0.66, handpan: 0.66, gurdy: 0.94, dbass: 0.5, bodhran: 0.96, timpani: 0.95, claps: 0.72 };
+/* brings the players of a layer to one loudness, whoever has the part: [calm, victorious, desperate] songs. Measured per instrument in the songs it plays in, so change it by measuring again.
+   lead = the tune, dbl = the second player on the tune (always under the lead), fig = the running notes, har = the second voice, held = long chords and punches */
+const MIXV = {
+  lead: { flute: [0.66, 0.58, 1], viol: [1.51, 1.32, 1.44], lute: [1.33, 1, 1], shawm: [1.46, 1, 1.06], violin: [1.57, 1.43, 1.17], glass: [1.02, 1, 1], voice: [1.6, 1, 1.15], fiddle: [1, 1.6, 1.35], horn: [1.38, 1.26, 1.13], trumpet: [1, 1.26, 1.09], pipes: [1, 1.26, 1], gurdy: [1, 1, 1.42], whistle: [0.76, 0.65, 1], organ: [1, 1.88, 1.88], box: [1.01, 1, 1] },
+  fig: { lute: [1.12, 1.03, 1], guitar: [1.31, 1.15, 1], harp: [0.83, 0.68, 0.94], marimba: [1.18, 1, 1], handpan: [0.99, 1, 1], bass: [1, 1, 0.76], dulcimer: [1.06, 1.25, 2.09] },
+  har: { harp: [0.73, 1, 1], lute: [1.58, 1, 1] },
+  dbl: { flute: [1, 0.46, 1], horn: [1, 1, 0.88], viol: [1, 1.23, 0.99] },
+  held: { choir: [1, 1.66, 1], stab: [1, 1.59, 1] },
+};
+const same = (kind, i, mood) => ((MIXV[kind] || {})[i] || [1, 1, 1])[mood === "victory" ? 1 : mood === "danger" ? 2 : 0];
 /* who plays in a section. role: intro, tune, soft, hint, outro. A strength of 1-3 adds players. */
 function band(s, role, lv, R, last, own, arpNo) {
   const [ai, ap] = s.arps[arpNo % s.arps.length], on = s.jig ? 1.5 : 0, rare = role === "tune" && s.rare && R() < 0.2 ? s.rare.filter((l) => l !== last) : [], leads = rare.length ? rare : s.leads.filter((l) => l !== last && l !== own && l !== (role === "tune" ? null : "-")), lead = pick(R, leads.length ? leads : s.leads), low = lead === "horn" || lead === "organ" || (lead === "viol" && s.mood === "danger");
-  const vol = { fiddle: 0.6, flute: 0.55, viol: 0.62, horn: 0.55, lute: 0.75, glass: 0.7, organ: 0.6, box: 0.7, whistle: 0.55 * NEWV.whistle, violin: 0.62 * NEWV.violin, shawm: 0.62 * NEWV.shawm, voice: 0.62 * NEWV.voice, pipes: 0.55 * NEWV.pipes, trumpet: 0.55 * NEWV.trumpet, gurdy: 0.62 * NEWV.gurdy }[lead], P = [], arp = { i: ai, k: "arp", pat: ap, oct: ["dulcimer", "marimba", "handpan"].includes(ai) ? 0 : -1, v: (ai === "bass" ? 0.5 : 0.45) * (NEWV[ai] || 1), on };
+  const vol = { fiddle: 0.6, flute: 0.55, viol: 0.62, horn: 0.55, lute: 0.75, glass: 0.7, organ: 0.6, box: 0.7, whistle: 0.55 * NEWV.whistle, violin: 0.62 * NEWV.violin, shawm: 0.62 * NEWV.shawm, voice: 0.62 * NEWV.voice, pipes: 0.55 * NEWV.pipes, trumpet: 0.55 * NEWV.trumpet, gurdy: 0.62 * NEWV.gurdy }[lead] * same("lead", lead, s.mood), P = [], arp = { i: ai, k: "arp", pat: ap, oct: ["dulcimer", "marimba", "handpan"].includes(ai) ? 0 : -1, v: (ai === "bass" ? 0.5 : 0.45) * (NEWV[ai] || 1) * same("fig", ai, s.mood), on };
   const tune = role === "tune" || role === "hint";
   if (tune) P.push({ i: lead, k: "mel", oct: low ? -1 : lead === "whistle" ? 1 : lead === "viol" || NEWV[lead] ? 0 : s.id === "market" || s.id === "feast" || s.id === "sails" ? 0 : 1, v: vol });
   if (lead === "pipes" && tune) P.push({ i: "pipedrone", k: "drone", v: 0.5 });
@@ -502,23 +523,23 @@ function band(s, role, lv, R, last, own, arpNo) {
     if (role === "outro") arp.v *= 0.8;
     if (role === "soft" || (tune && R() < 0.45)) P.push({ i: "strings", k: "pad", oct: -1, v: 0.5 });
     if (tune && R() < 0.65) P.push({ i: "bass", k: "bass", pat: [[0, 0]], v: 0.4 });
-    if (tune && R() < 0.35) P.push({ i: ai === "harp" ? "lute" : "harp", k: "har", oct: 0, v: 0.34, on });
+    if (tune && R() < 0.35) { const i = ai === "harp" ? "lute" : "harp"; P.push({ i, k: "har", oct: 0, v: 0.34 * same("har", i, s.mood), on }); }
     if (tune && s.perc && s.perc.length && R() < 0.6) s.perc.forEach(([i, pat]) => R() < 0.8 && P.push(i === "drum" && bod ? { i: "bodhran", k: "perc", pat, v: NEWV.bodhran } : { i, k: "perc", pat }));
   } else if (s.mood === "victory") {
     const j = s.beats === 3;
     P.push(arp, { i: "strings", k: "pad", oct: -1, v: 0.45 }, bow ? { i: "dbass", k: "bass", pat: [[0, 0], [2, 1]], len: 1.9, v: 0.42 * NEWV.dbass } : { i: "bass", k: "bass", pat: j ? [[0, 0], [1.5, 1]] : [[0, 0], [2, 1]], v: 0.42 });
     P.push({ i: "drum", k: "perc", pat: j ? [[0, 0.5], [1, 0.12], [1.5, 0.48], [2.5, 0.12]] : [[0, 0.5], [1, 0.22], [1.5, 0.15], [2, 0.4], [3, 0.22], [3.25, 0.14], [3.5, 0.2]], v: 0.55 + lv * 0.2 });
     /* in the jig the chords, the deep drum and the bass all land on the two big beats */
-    P.push(j ? { i: "stab", k: "arp", pat: [[0, 0], [0, 2], [1.5, 1], [1.5, 2]], oct: -1, v: 0.26, on, min: 2 } : { i: "horn", k: tune ? "har" : "bass", pat: [[0, 0]], len: s.beats * 0.9, oct: tune ? -1 : 1, v: 0.32, min: 2 });
+    P.push(j ? { i: "stab", k: "arp", pat: [[0, 0], [0, 2], [1.5, 1], [1.5, 2]], oct: -1, v: 0.26 * same("held", "stab", s.mood), on, min: 2 } : { i: "horn", k: tune ? "har" : "bass", pat: [[0, 0]], len: s.beats * 0.9, oct: tune ? -1 : 1, v: 0.32, min: 2 });
     const deep = s.timp && R() < 0.5 ? "timpani" : "war", dv = deep === "war" ? 1 : NEWV.timpani;
     P.push({ i: deep, k: "perc", pat: j ? [[0, 0.5], [1.5, 0.46]] : [[0, 0.55], [2, 0.35]], v: (lv < 2 ? 0.6 : 1) * dv, min: j ? 1 : 2 }, { i: "tamb", k: "perc", pat: j ? [[1.5, 0.45], [2.5, 0.25]] : [[1, 0.4], [3, 0.4]], min: 3 });
-    if (tune) P.push({ i: lead === "flute" || lead === "whistle" ? "viol" : "flute", k: "mel", oct: lead === "flute" || lead === "whistle" ? 0 : s.id === "feast" ? 0 : 1, v: 0.36, min: 3 });
-    P.push({ i: "choir", k: "pad", oct: 0, v: 0.2, min: 3 });
+    if (tune) P.push({ i: lead === "flute" || lead === "whistle" ? "viol" : "flute", k: "mel", oct: lead === "flute" || lead === "whistle" ? 0 : s.id === "feast" ? 0 : 1, v: 0.36 * same("dbl", lead === "flute" || lead === "whistle" ? "viol" : "flute", s.mood), min: 3 });
+    P.push({ i: "choir", k: "pad", oct: 0, v: 0.2 * same("held", "choir", s.mood), min: 3 });
   } else {
     P.push(arp, bow ? { i: "dbass", k: "bass", pat: [[0, 0], [2, 1]], len: 1.9, v: 0.6 * NEWV.dbass } : { i: "drone", k: "drone", v: 0.7 }, { i: "choir", k: "pad", oct: -1, v: 0.34, max: 2 });
     P.push({ i: "war", k: "perc", pat: [[0, 0.5], [0.5, 0.32]], max: 2 }, { i: "strings", k: "pad", oct: -1, v: 0.55, min: 2 }, { i: "tick", k: "perc", pat: [[0, 0.3], [1, 0.15], [2, 0.24], [3, 0.15]], min: 2 });
     P.push({ i: "chops", k: "bass", pat: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [i / 2, i % 4 === 3 ? 1 : 0]), len: 0.3, oct: 0, v: 0.55, min: 3 }, { i: "war", k: "perc", pat: [[0, 0.7], [0.75, 0.3], [1.5, 0.45], [2, 0.6], [2.75, 0.3], [3.5, 0.45]], min: 3 });
-    if (tune) P.push({ i: lead === "horn" ? "viol" : "horn", k: "mel", oct: lead === "horn" ? 0 : -1, v: 0.4, min: 3 });
+    if (tune) P.push({ i: lead === "horn" ? "viol" : "horn", k: "mel", oct: lead === "horn" ? 0 : -1, v: 0.4 * same("dbl", lead === "horn" ? "viol" : "horn", s.mood), min: 3 });
     if (lv < 2) P.push({ i: "bell", k: "arp", pat: [[0, 0]], oct: 0, v: 0.26, every: 4 });
   }
   if (s.extra) P.push(...s.extra);
@@ -681,7 +702,7 @@ function deckNotes(id, b, m, R) {
   }
   if (m.plan === "rest") return [];
   const oct = sad && oct0 >= 0 && !["rise", "echo", "run"].includes(how) ? oct0 - 1 : oct0, sc = MODES[s.mode], P = (d, o) => HOME + 12 * (oct + (o || 0)) + sc[(((d - 1) % 7) + 7) % 7] + 12 * Math.floor((d - 1) / 7);
-  const amp = vol * (sad ? (how === "run" ? 0.4 : 0.62) : 1) * (calm ? 0.8 : 0.85 + b.lv * 0.07), N = [], T = triad(b.c), add = (t, l, d, v, o, i) => t < L - 0.01 && N.push([t, Math.min(l, L * 1.05 - t), P(d, o), amp * v, i || ins, 2]);
+  const amp = vol * (DECKV[id] || [1, 1, 1])[mood === "victory" || mood === "win" ? 1 : sad ? 2 : 0] * (sad ? (how === "run" ? 0.4 : 0.62) : 1) * (calm ? 0.8 : 0.85 + b.lv * 0.07), N = [], T = triad(b.c), add = (t, l, d, v, o, i) => t < L - 0.01 && N.push([t, Math.min(l, L * 1.05 - t), P(d, o), amp * v, i || ins, 2]);
   /* the chord note closest to p, going up (1), down (-1) or either way (0) */
   const near = (p, dir, C) => { let best = p, bd = 99; for (const t of triad(C || b.c)) for (const o of [-7, 0, 7, 14]) { const x = t + o, k = Math.abs(x - p); if (x < 0 || x > 10 || (dir && (x - p) * dir <= 0)) continue; if (k < bd) { bd = k; best = x; } } return best; };
   const step = s.jig ? 0.5 : how === "run" && b.spb > 0.6 ? 0.25 : 0.5, every = (a, z, q) => { const o = []; for (let t = a; t < z - 0.01; t += q) o.push(t); return o; }, hard = (t) => S.strong.includes(t) || S.one.includes(t);
@@ -694,7 +715,11 @@ function deckNotes(id, b, m, R) {
   else if (b.n % 2) gaps = [[0, L]];
   if (heard.length) m.tune = (m.tune || []).concat(heard).slice(-4);
   const answer = m.plan !== "under" && gaps.length > 0, [ga, gz] = gaps[gaps.length - 1] || [L, L], under = !(answer && ga === 0) && (m.plan !== "answer" || (!b.mel && b.n % 2 === 0)), end = answer ? ga : L;
-  if (under) {
+  /* always between the beats and never on one: each note floats over the beat to the next. In a jig that is the last small step before each big beat. */
+  if (how === "float") {
+    const ts = (s.jig ? [1, 2.5] : L === 3 ? (bold ? [0.5, 1.5, 2.5] : [0.5, 1.5]) : bold ? [0.5, 1.5, 2.5, 3.5] : [1.5, 3.5]).filter((t) => under || (t >= ga && t < gz)), goal = near(5, 0, b.nx);
+    ts.forEach((t, i) => { const up = m.p === goal ? (b.n % 2 ? -1 : 1) : Math.sign(goal - m.p); m.p = near(m.p, i || !T.some((d) => (d - m.p) % 7 === 0) ? up : 0); add(t, (ts[i + 1] || L) - t, m.p, i % 2 ? 0.88 : 1); });
+  } else if (under) {
     const thin = calm && b.n % 2 === 1, v = 0.8;
     if (how === "sing") { m.p = near(m.p, 0); add(0, bold && S.strong[1] ? S.strong[1] : end || L, m.p, v); if (bold && S.strong[1] && S.strong[1] < end) add(S.strong[1], end - S.strong[1], (m.p = near(m.p, R() < 0.5 ? 1 : -1)), v * 0.9); }
     else if (how === "mist") { m.p = near(m.p, 0); add(S.weak[0], L - S.weak[0], m.p, v); }
@@ -702,23 +727,21 @@ function deckNotes(id, b, m, R) {
     else if (how === "toll") { const w = id === "oath" ? 0 : -1; m.p = near(m.p, 0); add(0, L, m.p, 1.5, w - oct, "choir"); add(0, L, near(m.p, 1), 1.2, w - oct, "choir"); if (b.n % (calm ? 4 : 2) === 0) add(0, L, T[0], v); }
     else if (how === "call") { if (b.n % 2 === 0) { const [a, z] = s.jig ? [1, 1.5] : L === 3 ? [2, 2.5] : [1.5, 2]; add(0, a, T[0], v); add(a, z - a, T[0], v * 0.8); if (L - z > 0.6 && z < end) add(z, end - z, T[2], v); } else if (bold) add(0, end, near(5, 0), v * 0.8); }
     else if (!thin && how === "pluck") main(0, end).concat(S.off.slice(-2)).filter((t) => t < end && (t || bold)).sort((p, q) => p - q).forEach((t, i) => add(t, 0.5, T[[0, 2, 1, 2, 0][i % 5]], v * (hard(t) ? 1 : 0.8)));
-    else if (!thin && how === "strum") (s.jig ? [0, 1, 1.5, 2.5] : L === 3 ? [0, 1, 2] : [0, 1, 1.5, 2.5, 3]).filter((t) => t < end).forEach((t, i) => (i % 2 ? T.slice(1).reverse() : T).forEach((d, j) => add(t + (j * 0.022) / b.spb, 0.5, d, v * (i ? 0.5 : 0.7))));
+    else if (!thin && how === "strum") (s.jig ? [0, 1, 1.5, 2.5] : L === 3 ? [0, 1, 2] : [0, 1, 1.5, 2.5, 3]).filter((t) => t < end).forEach((t, i) => (i % 2 ? T.slice(1).reverse() : T).forEach((d, j) => add(t + (j * 0.012) / b.spb, 0.5, d, v * (i ? 0.5 : 0.7))));
     else if (!thin && how === "run") every(bold ? 0 : S.strong[S.strong.length - 1] || S.weak[0], end, 0.5).forEach((t, i) => add(t, 0.45, T[1] + [0, 1, 0, -1][i % 4], v * (hard(t) ? 0.9 : 0.65)));
     else if (!thin && how === "gallop") (s.jig ? [0, 1, 1.5, 2.5] : [].concat(...every(0, L, 1).map((t) => [t, t + 0.5, t + 0.75]))).filter((t) => t < end).forEach((t) => add(t, 0.22, t >= L - 1 ? T[2] : T[0], v * (t % 1 && !hard(t) ? 0.7 : 1)));
     else if (how === "rise" || how === "fall") { if (b.n % 2 === 0 || bold) { const ts = main(0, end), C = [T[0], T[1], T[2], T[0] + 7, T[1] + 7]; ts.forEach((t, i) => add(t, L - t, how === "rise" ? C[i] : C[4 - i], v * (1 - i * 0.08), how === "rise" ? 0 : -1)); } }
     else if (!thin && how === "leap") main(0, end).concat(bold ? S.off : S.off.slice(0, 1)).filter((t) => t < end).sort((p, q) => p - q).forEach((t, i) => add(t, 0.5, T[i % 3] + (i % 2 ? 7 : 0), v * (i % 2 ? 0.7 : 0.95)));
-    else if (!thin && how === "sly") S.off.filter((t) => t < end).forEach((t, i) => add(t, 0.3, T[(i + 1) % 3], v));
     else if (!thin && how === "echo") main(0, end).forEach((t) => (hard(t) ? add(t, 0.5, T[0], v * 0.8, -1) : [1, 2].forEach((q) => add(t, 0.4, T[q], v * 0.5, -1))));
   }
-  if (answer) {
+  if (answer && how !== "float") {
     const v = 1, room = gz - ga;
     if (how === "echo") { const from = (m.tune || []).slice(-Math.max(1, Math.round(room / 0.5))); from.forEach(([d], i) => add(ga + i * 0.5, 0.5, i === from.length - 1 || !i ? near(d, 0) : d, v)); }
     else if (how === "mist") walk([ga, ga + 1].filter((t) => t < gz), gz, v);
     else if (how === "toll" || how === "rise" || how === "fall") main(ga, gz).forEach((t, i) => add(t, L, (m.p = near(m.p, how === "fall" ? -1 : 1)), v * 0.8));
     else if (how === "keys") main(ga, gz).forEach((t, i, a) => { m.p = near(m.p, i % 2 ? 1 : -1); add(t, (a[i + 1] || gz) - t, m.p, v * 0.8); add(t, (a[i + 1] || gz) - t, near(m.p, -1), v * 0.6); });
-    else if (how === "strum") { T.forEach((d, j) => add(ga + (j * 0.022) / b.spb, 0.5, d, v * 0.7)); walk(every(ga + 0.5, gz, 0.5), gz, v * 0.8); }
+    else if (how === "strum") { T.forEach((d, j) => add(ga + (j * 0.012) / b.spb, 0.5, d, v * 0.7)); walk(every(ga + 0.5, gz, 0.5), gz, v * 0.8); }
     else if (how === "sing" || how === "call") walk(every(ga, gz, room > 1.6 && calm ? 1 : 0.5), gz, v);
-    else if (how === "sly") walk(every(ga, gz, 0.5).filter((t) => !hard(t)), gz, v, 0.5);
     else walk(every(ga, gz, step), gz, v);
   }
   /* a note that would rub against the tune moves to another note of the chord, or is left out */
@@ -733,16 +756,23 @@ function deckNotes(id, b, m, R) {
     if (b.n % 4 === 3 && nv >= 0.4) S.off.slice(-1).forEach((t) => ts.add(t));
     if (!(calm && b.n % 2 && noise !== "tick")) for (const t of ts) N.push([t, 0.2, 36, (t ? (hard(t) ? 0.75 : 0.55) : 1) * nv * (calm ? 0.75 : 1), noise, 2]);
   }
-  return N;
+  if (how === "float") return N;
+  /* the deck only plays where the song has a beat or a note of its own, or it would sound out of step. A gallop in 4 keeps its quick step. */
+  const grid = (s.jig ? [0, 1, 1.5, 2.5] : every(0, L, 1)).concat(b.N.map((n) => n[0]), how === "gallop" && L === 4 ? every(0.75, L, 1).concat(every(0.5, L, 1)) : []);
+  return N.filter((n) => grid.some((t) => Math.abs(t - n[0]) < 0.08));
 }
 
 /* ---------- making and keeping notes ---------- */
 const NOTES = new Map(), RATE = 32000, KEEP = 24e6;
 const SHORT = [...PERC, "lute", "harp", "bass", "box", "bell", "glass", "guitar", "dulcimer", "marimba", "handpan"];
 const noteOf = (n, spb) => { const d = SHORT.includes(n[4]) ? 0.2 : Math.round(n[1] * spb * 10) / 10; return { key: n[4] + "|" + n[2] + "|" + d, i: n[4], m: n[2], d }; };
+/* a note asked for a moment ago may be waiting to be played, so the clean-up leaves it alone for HOLD ms */
+const HOLD = 15000, hold = (k) => { const a = NOTES.get(k); if (a) a.t = Date.now(); };
+function tidy() { let size = kept(); for (const [k, a] of NOTES) { if (size < KEEP) break; if (Date.now() - a.t < HOLD) continue; size -= a.length * 4; NOTES.delete(k); } }
 const kept = () => { let b = 0; for (const a of NOTES.values()) b += a.length * 4; return b; };
 async function makeNotes(list) {
   const sr = RATE;
+  list.forEach((k) => hold(k.key));
   const need = list.filter((k) => !NOTES.has(k.key)), jobs = [];
   for (let i = 0; i < need.length; i += 8) jobs.push(need.slice(i, i + 8));
   const K = (makeNotes.K = makeNotes.K || {}), one = async () => {
@@ -751,17 +781,19 @@ async function makeNotes(list) {
       mg.connect(c.destination);
       J.forEach((k, n) => { const g = c.createGain(); g.channelCount = 1; g.channelCountMode = "explicit"; if (PERC.includes(k.i)) g.gain.value = PERCUP; g.connect(mg, 0, n); INST[k.i](c, K, g, 0, k.d, k.m, 1); });
       const b = await c.startRendering();
-      J.forEach((k, n) => { const a = b.getChannelData(n); let e = a.length; while (e > 1 && Math.abs(a[e - 1]) < 2e-5) e--; const nb = new AudioBuffer({ length: e, sampleRate: sr }); nb.copyToChannel(a.subarray(0, e), 0); NOTES.set(k.key, nb); });
+      J.forEach((k, n) => { const a = b.getChannelData(n); let e = a.length; while (e > 1 && Math.abs(a[e - 1]) < 2e-5) e--; const nb = new AudioBuffer({ length: e, sampleRate: sr }); nb.copyToChannel(a.subarray(0, e), 0); nb.t = Date.now(); NOTES.set(k.key, nb); });
     }
   };
   await Promise.all([one(), one()]);
 }
 
+/* slow-speaking instruments are heard a moment after they start (seconds, measured), so they start that much earlier and land on the beat with the drums */
+const LAG = { viol: 0.066, breath: 0.065, horn: 0.038, organ: 0.054, brass: 0.08, violin: 0.036, voice: 0.073, dbass: 0.053, glass: 0.02, flute: 0.02, fay: 0.015, shawm: 0.015, trumpet: 0.01, gurdy: 0.011 };
 /* a whole bar of one instrument, mixed into one sound. Tiny shifts keep it from sounding like a machine. */
 function makeBar(w, spb) {
   const B = w.N.map((n, i) => [Math.round((n[0] * spb + ((i * 7) % 5) * 0.0025) * RATE), n[3] * (0.93 + ((i * 11) % 7) * 0.02), NOTES.get(noteOf(n, spb).key).getChannelData(0)]), a = new Float32Array(Math.max(...B.map((x) => x[0] + x[2].length)));
   for (const [o, v, d] of B) for (let j = 0; j < d.length; j++) a[o + j] += d[j] * v;
-  const nb = new AudioBuffer({ length: a.length, sampleRate: RATE }); nb.copyToChannel(a, 0); NOTES.set(w.key, nb);
+  const nb = new AudioBuffer({ length: a.length, sampleRate: RATE }); nb.copyToChannel(a, 0); nb.t = Date.now(); NOTES.set(w.key, nb);
 }
 /* the hit that starts a game: open fifths, so it fits any song that follows */
 const BEGIN = [[0, 1, 36, 1.2, "boom"], [0, 2.6, HOME - 24, 1, "brass"], [0, 2.6, HOME - 17, 0.8, "brass"], [0, 2.6, HOME - 12, 0.8, "brass"], [0, 2.6, HOME, 0.6, "choir"], [0, 2.6, HOME + 7, 0.5, "choir"]];
@@ -787,7 +819,7 @@ class MusicPlayer {
     if (this.bus) { const b = this.bus; b.dry.gain.setTargetAtTime(0, at, cut || 0.8); b.wet.gain.setTargetAtTime(0, at + (cut || 0.4), 0.8); setTimeout(() => { b.dry.disconnect(); b.wet.disconnect(); }, (at - this.c.currentTime + 7) * 1000); }
     const dry = this.c.createGain(), wet = this.c.createGain(); dry.gain.value = wet.gain.value = LOUD[m]; dry.connect(this.mix); wet.connect(this.rev);
     this.bus = { dry, wet, lanes: {} }; this.mood = m; this.since = at; const f = this.force;
-    this.gen = m === "win" || m === "lose" ? ending(m) : compose(m, { quick, rest: () => this.stage === "menu", old: (this.hist[m] = this.hist[m] || []), lv: () => this.lv(m), get force() { return f; }, own: this.sit.deck && { breath: "flute", fiddle: "viol" }[DECKS[this.sit.deck][0]] || (this.sit.deck ? DECKS[this.sit.deck][0] : "") }, this.R); this.forced = f;
+    this.gen = m === "win" || m === "lose" ? ending(m) : compose(m, { quick, rest: () => this.stage === "menu", old: (this.hist[m] = this.hist[m] || []), lv: () => this.lv(m), get force() { return f; }, own: this.sit.deck && { breath: "flute", fay: "flute", fiddle: "viol" }[DECKS[this.sit.deck][0]] || (this.sit.deck ? DECKS[this.sit.deck][0] : "") }, this.R); this.forced = f;
   }
   /* what the turn asks for: 0 calm phases, 1 Plan, 2 Go, 3 Combat. The menu is as soft as a calm phase, the lobby goes from a little under Plan to Go as players lock in, the countdown is Combat.
      Battle: 0 none, 1 a battle, 2 a big battle */
@@ -813,7 +845,7 @@ class MusicPlayer {
   shift(tau) {
     if (!this.bus) return;
     const t = this.c.currentTime;
-    for (const k in this.bus.lanes) { const [y, , g] = k.split("|"); this.bus.lanes[k].gain.setTargetAtTime(this.loud(y) * this.vol[g], t, tau || 0.35); }
+    for (const k in this.bus.lanes) { const [y, , g] = k.split("|"); this.bus.lanes[k].gain.setTargetAtTime(this.loud(y) * this.volOf(g), t, tau || 0.35); }
     this.sig = this.now5();
     for (const b of this.bars) if (b.end > t) this.fill(b);
   }
@@ -850,9 +882,10 @@ class MusicPlayer {
     const K = N.map((n) => noteOf(n, 1));
     await makeNotes(K);
     if (!this.on || bus !== this.bus) return;
-    N.forEach((n, i) => this.sound(NOTES.get(K[i].key), at + (n[0] < 0 ? -1 : 0), n[3] * v, this.lane(["hit", n[4]])));
+    N.forEach((n, i) => this.sound(NOTES.get(K[i].key), at + (n[0] < 0 ? -1 : 0) - (LAG[n[4]] || 0), n[3] * v, this.lane(["hit", n[4]])));
   }
   sound(buf, at, v, to) {
+    if (!buf) return null;
     const s = this.c.createBufferSource(), g = this.c.createGain(), t = this.c.currentTime + 0.02;
     s.buffer = buf; g.gain.value = v; s.connect(g); g.connect(to);
     if (at >= t) s.start(at); else s.start(t, t - at);
@@ -860,7 +893,7 @@ class MusicPlayer {
     return s;
   }
   lane([y, i], g = partOf([0, 0, 0, 0, i, 0, y])) {
-    const L = this.bus.lanes, k = y + "|" + i + "|" + g, v = this.loud(y) * this.vol[g];
+    const L = this.bus.lanes, k = y + "|" + i + "|" + g, v = this.loud(y) * this.volOf(g);
     if (!L[k]) { const g = this.c.createGain(), p = this.c.createStereoPanner(), w = this.c.createGain(); p.pan.value = PAN[i]; w.gain.value = WET[i]; g.connect(p); p.connect(this.bus.dry); g.connect(w); w.connect(this.bus.wet); g.gain.value = v; L[k] = g; if (this.fresh) { g.gain.value = 0; g.gain.setTargetAtTime(v, this.c.currentTime, 0.3); } }
     return L[k];
   }
@@ -872,6 +905,7 @@ class MusicPlayer {
     const late = B.t < now() + 0.05, one = [], whole = new Map(), v = B.v, old = (n) => v !== B.v && /^deck/.test(n); /* the deck may change while the notes are being made */
     for (const n of B.N) if (todo.includes(n[6])) { if (WHOLE.includes(n[6])) { const k = n[6] + "|" + n[4]; whole.has(k) ? whole.get(k).push(n) : whole.set(k, [n]); } else one.push(n); }
     const W = [...whole].map(([k, N]) => ({ y: N[0][6], i: N[0][4], N, key: "bar|" + N[0][4] + "|" + b.spb.toFixed(3) + "|" + N.map((n) => n[0].toFixed(2) + "," + n[2] + "," + n[3].toFixed(2)).join(";") })), need = W.filter((w) => !NOTES.has(w.key)), K = one.map((n) => noteOf(n, b.spb));
+    W.forEach((w) => hold(w.key));
     await makeNotes([...new Map(K.concat(need.flatMap((w) => w.N.map((n) => noteOf(n, b.spb)))).map((k) => [k.key, k])).values()]);
     for (const w of need) makeBar(w, b.spb);
     if (!this.on || B.bus !== this.bus) return;
@@ -880,15 +914,15 @@ class MusicPlayer {
       if (old(n[6])) return;
       const t = B.t + n[0] * b.spb + (late ? 0 : Math.random() * 0.012), len = n[1] * b.spb;
       if (t < now() + 0.02 && !(len > 0.8 && t + len > now() + 0.5)) return;
-      this.sound(this.buffer(K[j].key), t, n[3] * (0.92 + Math.random() * 0.16), this.lane([n[6], n[4]], partOf(n)));
+      this.sound(this.buffer(K[j].key), t - (LAG[n[4]] || 0), n[3] * (0.92 + Math.random() * 0.16), this.lane([n[6], n[4]], partOf(n)));
       this.seen.push([t, len, n[2], partOf(n), n[4]]);
     });
     for (const w of W) { if (old(w.y)) continue; this.sound(this.buffer(w.key), B.t, 0.96 + Math.random() * 0.08, this.lane([w.y, w.i], partOf(w.N[0]))); w.N.forEach((n) => this.seen.push([B.t + n[0] * b.spb, n[1] * b.spb, n[2], partOf(n), n[4]])); }
     this.fresh = false;
-    let size = kept(); for (const [k, a] of NOTES) { if (size < KEEP) break; size -= a.length * 4; NOTES.delete(k); }
+    tidy();
   }
   /* the notes used last are kept longest */
-  buffer(k) { const a = NOTES.get(k); NOTES.delete(k); NOTES.set(k, a); return a; }
+  buffer(k) { const a = NOTES.get(k); if (a) { NOTES.delete(k); NOTES.set(k, a); } return a; }
   /* the mood that is about to take over, or null */
   coming() {
     const w = this.want(), M = ["neutral", "victory", "danger"];
@@ -908,6 +942,8 @@ class MusicPlayer {
     for (const k in L) if (/^deckn?\|/.test(k)) { L[k].gain.setTargetAtTime(0, t, 0.2); delete L[k]; }
     for (const B of this.bars) if (B.end > t && B.bus === this.bus) { B.N = B.N.filter((n) => !/^deckn?$/.test(n[6])).concat(this.deckPart(B.b)); B.done.delete("deck"); B.done.delete("deckn"); B.v = id; this.fill(B); }
   }
+  /* the volume of a part. The notes of your deck also follow the layer they belong to. */
+  volOf(g) { return this.vol[g] * (g === "deck" ? this.vol[deckLayer(this.sit.deck)] : 1); }
   deckPart(b) { return this.sit.deck ? deckNotes(this.sit.deck, b, (this.mem = this.mem || {}), this.R).map((n) => ((n[6] = PERC.includes(n[4]) ? "deckn" : "deck"), n)) : []; }
   /* notices a new phase, battle or round */
   watch() {
