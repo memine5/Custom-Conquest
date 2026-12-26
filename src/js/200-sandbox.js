@@ -468,7 +468,7 @@ var HOWTO = [
   ],
   [
     "Moving",
-    "<p class='hwlead'>Select a stack, then drag it to a highlighted space.</p><ul><li>A label over the space says what would happen there, or why the units can’t go there.</li><li>Click a space, then pick how many units go: all, half, or a stack of one type.</li><li><b>Conquer</b>: sends the selected units to every neutral or empty enemy space they can reach, nearest first.</li><li><b>Spread</b>: pick several reachable spaces, then press Go to deal the units out evenly between them.</li><li>Drag land units onto your own <b>Warship</b> to board it. Units with <b>Flying</b> pass over enemies.</li><li>Moving into an enemy space stops your units there and starts a battle. Moving into an allied space is free.</li><li>In the Plan step, switch on <b>Run my plans when Go starts</b> to send your planned moves out by themselves. All plans advance one space at a time, and a group that meets enemy units stops there for a battle.</li></ul>",
+    "<p class='hwlead'>Select a stack, then drag it to a highlighted space.</p><ul><li>A label over the space says what would happen there, or why the units can’t go there.</li><li>Click a space, then pick how many units go: all, half, or a stack of one type.</li><li><b>Conquer</b>: sends the selected units to every neutral or empty enemy space they can reach, nearest first.</li><li><b>Spread</b>: pick several reachable spaces, then press Go to deal the units out evenly between them.</li><li>Drag land units onto your own <b>Warship</b> to board it. Units with <b>Flying</b> pass over enemies.</li><li>Moving into an enemy space stops your units there and starts a battle. Moving into an allied space is free.</li><li>In the Plan step, switch on <b>Run my plans when Go starts</b> to send your planned moves out by themselves. All plans advance one space at a time, and a group that meets enemy units stops there for a battle.</li><li>Think a space hides a trap or units? Hold Alt and click it, or press <b>Mark</b> and then the space, to leave a <b>mark</b> only you see. On a phone, press and hold the space, or use Mark in the Menu.</li></ul>",
     "🧭",
   ],
   [
@@ -630,6 +630,10 @@ var GTERMS = [
   ["King of the hill", "Win condition: hold the flag space (⚑) for a set number of turns in total."],
   ["Level", "A unit’s place in target priority. Hits must go to the lowest-level enemy units first."],
   ["Main attack", "The second step of each combat round, when every unit without First strike rolls."],
+  [
+    "Mark",
+    "A note you leave on a space: Trap, Hidden units, Question mark or Flag. Only you see it, unless you share your marks with allies. A mark goes away when you learn what is there or more of your units enter. Flags stay until you remove them.",
+  ],
   ["Map code", "A short code for the current map. Paste it in the lobby to play the same map again."],
   ["Region", "A group of spaces sharing a colour. Hold them all to earn the region’s bonus gold each turn."],
   ["Retreat", "Pull your units out of a battle into a neighbouring safe space. The enemy may get a free attack."],
@@ -2632,6 +2636,8 @@ function hostGame(opts) {
       } else if (m.t === "chat") {
         var ce2 = chatRoute(seat, +m.to, m.tx);
         if (ce2) c.send({ t: "reject", msg: ce2 });
+      } else if (m.t === "mark") {
+        mrkFrom(seat, m.x);
       } else if (m.t === "ping") {
         pingRelay(seat, +m.x, +m.y);
       }
@@ -2738,6 +2744,8 @@ function guestMsg(m) {
     if (m.m) chatGot(m.m);
   } else if (m.t === "ping") {
     if (m.p) pingShow(m.p);
+  } else if (m.t === "marks") {
+    mrkGot(m.v);
   } else if (m.t === "map") {
     G = null;
     importMap(m.map);

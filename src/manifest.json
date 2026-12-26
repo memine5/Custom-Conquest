@@ -263,6 +263,8 @@
     "js/998-battle-drama.js",
     "js/998-war-marks.js",
     "js/998-moments-sound.js",
+    "js/998-map-marks.js",
+    "js/998-mark-wheel.js",
     "js/998-depths-gate.js",
     "js/999-boot.js"
   ]

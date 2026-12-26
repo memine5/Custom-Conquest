@@ -17,7 +17,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 166 | Game modes |  |
 | `190-starting-army.js` | 238 | Starting army |  |
-| `200-sandbox.js` | 4207 | Testing sandbox | render |
+| `200-sandbox.js` | 4215 | Testing sandbox | render |
 | `210-treasure-deck.js` | 565 | Treasure deck |  |
 | `220-blood-deck.js` | 429 | Blood deck effects |  |
 | `230-greed-deck.js` | 618 | Greed deck effects |  |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 199 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 910 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 911 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -237,7 +237,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-reduce-motion.js` | 42 | Reduce motion (Request IL) |  |
 | `998-boss-kingdoms.js` | 478 | Boss kingdoms (Request GO) | startLobby, bossMoveOne, bossRewards, mvOf, okT, dealHit, applyIntent, commit, tokClick, render |
 | `998-more-settings.js` | 278 | More settings (Request GQ) | renderSettings, startLobby, allyIntent, nextPhase, render, reduceMo, mapFx, drawTokens |
-| `998-mobile.js` | 242 | Mobile mode, stage 1 (Request GR) | render |
+| `998-mobile.js` | 243 | Mobile mode, stage 1 (Request GR) | render |
 | `998-mobile-cards.js` | 319 | Mobile mode, stage 2 (Request GS) | render, mobApply |
 | `998-mobile-fit.js` | 213 | Mobile layout fit (Request GY) | mobApply, render |
 | `998-perf-cam.js` | 95 | Smooth camera (Request GW) | camSet |
@@ -276,7 +276,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-enemy-reach.js` | 197 | Enemy reach (Request IZ): click an enemy stack to see where it could go | canStep, tokClick, select, render |
 | `998-log-view.js` | 200 | Log grouped by turn, with filters (Request IZ) | showTab |
 | `998-last-setup.js` | 118 | Use my last setup (Request IZ) | startLobby, renderLobby |
-| `998-first-tips.js` | 119 | First game tips (Request IZ) | render |
+| `998-first-tips.js` | 125 | First game tips (Request IZ) | render |
 | `998-region-done.js` | 149 | Region completed (Request JA) |  |
 | `998-coins.js` | 141 | Coins that fly (Request JA) | render |
 | `998-move-weight.js` | 134 | Weight when moving (Request JA) | startGlides |
@@ -292,5 +292,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-battle-drama.js` | 231 | Big battles (Request JB) | arenaOpen, bfxPlay, arHit, arDie |
 | `998-war-marks.js` | 144 | Marks of war (Request JB) | settle, drawTrapIcons, markTxt, snapshot |
 | `998-moments-sound.js` | 68 | Sounds of the big moments (Request JB) |  |
+| `998-map-marks.js` | 313 | Private marks on the map: the rules and the drawing (Request JC) | commit, trigTraps, render, markTxt, snapshot |
+| `998-mark-wheel.js` | 296 | The mark wheel (Request JC) | render, mrkDraw |
 | `998-depths-gate.js` | 12 | Dungeon depths: the turn waits for the Leave / Go deeper choice (Request IN) | nextPhase |
 | `999-boot.js` | 71 | Boot: init + load saved game (must stay LAST) |  |

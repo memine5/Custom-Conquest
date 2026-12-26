@@ -43,6 +43,7 @@ var CHANGELOG = [
           "When a kingdom goes out, its colour drains from the map and a line says who beat it.",
           "The game ends with banners and fireworks over the winner’s land, with shapes from their deck, before the final standings. Click to skip it.",
           "Click an enemy stack to see every space it could move to, tinted red. Click it again or click elsewhere to hide it. Cards can still change how far it moves.",
+          "Leave marks on the map: Trap, Hidden units, Question mark or Flag. Hold Alt and click a space, or use the new Mark button. On a phone, press and hold a space. Only you see your marks, unless you share them with allies. They go away when you learn what is there.",
           "The log is grouped by turn, with filters for battles, cards, gold, the map and only you. Click a line that names a space to go there.",
           "While you drag a stack, or point at a space with a stack selected, a label says what would happen there: a capture, a battle, a completed region, a dungeon or boarding a ship.",
           "When a move isn’t possible, the game says why, for example \u201c2 moves too far\u201d or \u201cNeeds a ship\u201d. It never gives away hidden units.",

@@ -12,7 +12,13 @@ var TIPS = {
   "Combat-strike": "Battles play out one combat round at a time. After each round you can fight on, reinforce or retreat.",
   Conquest: "Units that hold a space take it. Full regions give extra gold.",
   Recruit: "Click a space with your castle to buy units there. Stronger units cost more but hit harder.",
-  Income: "You are paid for the land you hold. The next turn starts when everyone locks in.",
+  get Income() {
+    return (
+      "You are paid for the land you hold. Think a space hides a trap? " +
+      (document.body.classList.contains("mob") ? "Press and hold it" : "Hold Alt and click it") +
+      " to leave a mark only you see."
+    );
+  },
 };
 var TIPST = { key: "", sel: -1 };
 function tipKey() {
