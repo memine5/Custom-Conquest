@@ -13,6 +13,11 @@ for (const part of manifest) {
     out += `<${part.wrap}>\n/*! ${part.vendor}: ${part.notice} */\n${fs.readFileSync(path.join(root, 'node_modules', part.vendor), 'utf8')}</${part.wrap}>\n`;
     continue;
   }
+  if (part.engine) {
+    // the music engine is shared with the listening page (docs/music); its short names stay inside a function that the game calls once
+    out += `<${part.wrap}>\nwindow.${part.name} = function () {\n${fs.readFileSync(path.join(root, part.engine), 'utf8')}\nreturn { ${part.gives} };\n};\n</${part.wrap}>\n`;
+    continue;
+  }
   const files = part.files || [part.file];
   const body = files.map(read).join('');
   out += part.wrap ? `<${part.wrap}>\n${body}</${part.wrap}>\n` : body;

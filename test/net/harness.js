@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 const SCR=require('path').resolve(__dirname,'../..')+'/';
 async function setup(opts){opts=opts||{};const b=await chromium.launch(process.env.PW_CHROMIUM?{executablePath:process.env.PW_CHROMIUM}:{});const ctx=await b.newContext(Object.assign({viewport:{width:1400,height:900}},opts.ctx||{}));
- await ctx.addInitScript(()=>{window.__LOBFAST=true});
+ await ctx.addInitScript(()=>{window.__LOBFAST=true;window.__LOGNOW=true;window.__NOKO=!window.__KO});
  await ctx.route('**/fonts.googleapis.com/**',r=>r.abort());
  await ctx.route('**/unpkg.com/**',r=>r.fulfill({path:SCR+'test/net/fakepeer.js',contentType:'text/javascript'}));
  await ctx.route('http://cc.test/**',r=>r.fulfill({path:opts.file||SCR+'dist/index.html',contentType:'text/html'}));

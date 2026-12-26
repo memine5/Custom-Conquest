@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Conquest background music</title>
+<meta name="claude:search" content="A listening room for the changing background music of the board game Custom Conquest. Move sliders for how close you are to winning and how much danger you are in, go from the soft main menu to a growing lobby and a countdown, choose the phase of the turn, start a battle or a big battle with a film score, pick a deck, or let a pretend game play, and hear neutral, victorious and desperate songs flow into each other. A dark page with the notes floating as lanterns over a castle.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#241014;--deep:#180a0d;--up:#3a1a20;--ink:#f6e9d2;--soft:#cdb09c;--gold:#f0c668;--line:#5c2f35}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,44px)}h2{font-size:26px}h3{font-size:19px}p{margin:0}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+header{padding-block:22px 16px}header p{color:var(--soft);max-width:62ch;margin-top:6px}
+button,select{font:inherit;color:var(--ink);background:var(--up);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:6px 14px;cursor:pointer}
+button:hover{border-color:var(--gold)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button[aria-pressed=true]{background:var(--gold);color:#241014;border-color:var(--gold);font-weight:700}
+#stage{position:relative;background:var(--deep)}canvas{display:block;width:100%;height:clamp(230px,38vw,420px)}
+#now{position:absolute;left:max(16px,4vw,calc(50vw - 620px + 4vw));top:18px;pointer-events:none;text-shadow:0 1px 8px #000}#now p{max-width:46ch}
+.bar{background:var(--deep);border-block:1px solid var(--line);position:sticky;top:0;z-index:3}
+.bar .w{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding-block:10px}
+button:disabled{opacity:.45;cursor:default}.g{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.g>span{color:var(--soft)}
+#play{background:var(--gold);color:#241014;border-color:var(--gold);font-weight:700;min-width:104px}
+input[type=range]{accent-color:var(--gold);width:130px;min-height:44px}
+section{padding-block:34px 6px}section>.w>p{color:var(--soft);max-width:66ch;margin-top:4px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding-block:14px;border-bottom:1px solid var(--line)}
+.row p{color:var(--soft)}.row.on h3{color:var(--gold)}
+.set{display:flex;flex-wrap:wrap;gap:14px 34px;margin-top:14px}
+ul{padding-left:20px;margin:12px 0 0;max-width:72ch}li{margin-bottom:6px}
+#note{width:100%;min-height:96px;margin-top:12px;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px;font:inherit}
+footer{padding-block:20px 60px}
+@media(max-width:640px){.bar .w{gap:8px 12px}.row{grid-template-columns:auto minmax(0,1fr)}.row .rate{grid-column:1/-1;margin:0}input[type=range]{width:100px}}
+
+.lay{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 40px;margin-top:12px}.lay label{display:flex;gap:9px;align-items:center;font-weight:700}.lay output{margin-left:auto;color:var(--soft);font-weight:400;font-variant-numeric:tabular-nums}.lay input{width:100%;display:block}
+.sw{width:16px;height:16px;border-radius:5px;background:var(--c);flex:none}
+.row.try{grid-template-columns:minmax(0,1fr) auto}.try .g{margin-top:8px}
+#now{right:16px}#next{color:#ffe2a0}
+.mix{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 48px;margin-top:16px}.mix label{display:block;font-weight:700}.mix input{width:100%}.mix output{color:var(--soft);display:block;min-height:26px}
+select{padding-right:8px}.row>div>h3+p{margin-top:2px}h3.m{color:var(--gold);margin-top:22px}
+#log{list-style:none;padding:0;margin:14px 0 0}#log li{display:flex;gap:14px;border-bottom:1px solid var(--line);padding-block:8px;margin:0}#log time{color:var(--soft);flex:none;width:52px;font-variant-numeric:tabular-nums}
+#story li{padding:8px 0;border-bottom:1px solid var(--line);margin:0;color:var(--soft)}#story{list-style:none;padding:0;max-width:none}#story li.on{color:var(--gold);font-weight:700}
+</style></head><body>
+<header class="w"><h1>Background music</h1><p>The songs change with how your game is going, and never repeat in the same order. Press play, then move the sliders or watch the pretend game.</p></header>
+<div id="stage"><canvas id="cv" role="img" aria-label="The notes being played, floating as lanterns over the realm"></canvas><div id="now"><h2 id="nm">Neutral</h2><p id="fl">Press play to start.</p><p id="next" role="status"></p></div></div>
+<div class="bar"><div class="w">
+ <button id="play">Play</button>
+ <label class="g"><span>Volume</span><input id="vol" type="range" min="0" max="100" value="45"></label>
+ <label class="g"><span>Your deck</span><select id="deck"><option value="">None</option></select></label>
+ <div class="g" id="parts" role="group" aria-label="Compare the deck layer"><button data-h="song" aria-pressed="false" disabled>Mute deck</button><button data-h="deck" aria-pressed="false" disabled>Only deck</button></div>
+</div></div>
+<main>
+<section><div class="w"><h2>Layers</h2><p>Turn each part of the music up or down until the balance is right. 100% is how it is written. The colours match the notes in the picture. Your deck's own notes are <span class="sw" style="--c:#6fd3f2;display:inline-block;vertical-align:-3px"></span> blue. They follow the slider of the layer they belong to, and the deck's drums go with the percussion.</p>
+ <div class="lay" id="lay"></div><button id="lev0" style="margin-top:10px">All back to 100%</button></div></section>
+<section><div class="w"><h2>Menu and lobby</h2><p>One song all the way. It is soft in the main menu, a band joins in the lobby, and the countdown drives it to a hit that starts the game.</p>
+ <div class="g" id="place" role="group" aria-label="Where you are" style="margin-top:10px"><button data-st="menu">Main menu</button><button data-st="lobby">Lobby</button><button data-st="countdown">Start the countdown</button><button id="unl">Someone unlocks</button></div>
+ <div class="g" style="margin-top:12px"><label for="lk">Players locked in</label><input id="lk" type="range" min="0" max="100" step="5" value="0"><output id="lko">0%</output></div>
+ <p style="margin-top:8px">Only the share of locked in players counts, not how many there are. Your deck joins in the lobby.</p></div></section>
+<section><div class="w"><h2>Which phase is it?</h2><p>The song dies down in the calm phases and picks up when you move and fight. The change takes about a second.</p>
+ <div class="g" id="phase" role="group" aria-label="Phase" style="margin-top:10px"><button data-ph="draw">Draw</button><button data-ph="plan">Move: Plan</button><button data-ph="go">Move: Go</button><button data-ph="combat">Combat</button><button data-ph="conquest">Conquest</button><button data-ph="recruit">Recruit</button><button data-ph="income">Income</button></div>
+ <div class="g" id="fight" role="group" aria-label="Battle" style="margin-top:12px"><span>Battle</span><button data-b="0">None</button><button data-b="1">Battle</button><button data-b="2">Big battle</button><button id="round">Next combat round</button></div>
+ <p style="margin-top:8px">A battle is big from 50 units across both sides, or when it is at a castle or capital, or a boss or an elite is in it. Then the film score joins: drums, racing strings and low brass first, a choir in round 2, and the tune in the brass from round 3. Everyone who can see the battle hears it at full strength.</p></div></section>
+<section><div class="w"><h2>How is your game going?</h2><p>A new mood creeps in under the old song before it takes over. Danger always comes first and can break in sooner. Pick your deck above and it plays its own part.</p>
+ <div class="mix"><div><label for="win">Close to winning</label><input id="win" type="range" min="0" max="100" value="0"><output id="wo"></output></div>
+ <div><label for="dan">In danger</label><input id="dan" type="range" min="0" max="100" value="0"><output id="do"></output></div></div>
+ <div class="g" style="margin-top:12px"><button id="hold" aria-pressed="false">Change without waiting</button><button id="toq">Skip to the end of this song</button><button id="ton">Next chapter</button><button id="ew">Win the game</button><button id="el">Lose the game</button></div>
+ <p style="margin-top:8px">In the game a mood stays for at least 90 seconds, unless danger breaks in. The first button skips that wait while you test.</p></div></section>
+<section><div class="w"><h2>Pretend game</h2><p>About seven minutes of a game, with the phases, battles and moods changing by themselves.</p><div class="g" style="margin-top:10px"><button id="sim">Start pretend game</button><button id="skip">Next event</button></div><ul id="story"></ul></div></section>
+<section><div class="w"><h2>All songs</h2><p>Each song lasts 8 to 10 minutes. Hear one on its own. It uses the slider of its mood for how strong it sounds.</p><div id="list"></div></div></section>
+<section><div class="w"><h2>New instruments</h2><p>These now take turns with the older instruments in the songs. Hear each one alone, with the band, or the same bars on the instrument it takes turns with. Rate any you want changed or taken out.</p><div id="tryl"></div></div></section>
+<section><div class="w"><h2>Over game sounds</h2><p>The music dips for a moment so the sounds stay clear.</p><div class="g" id="snds" style="margin-top:10px"></div></div></section>
+<section><div class="w"><h2>Your notes</h2><p>Rate the songs and instruments above, add anything you want changed, and copy it into the chat.</p><textarea id="note" aria-label="What you want changed" placeholder="For example: Last stand is too loud, more flute in the calm music"></textarea><button id="copy" style="margin-top:8px">Copy my notes</button></div></section>
+</main><footer class="w"></footer>
+<script src="game-sounds.js"></script><script src="music-engine.js"></script><script src="new-instruments.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),DN={blood:'Blood',greed:'Greed',stone:'Stone',sleet:'Salt',smoke:'Smoke',spark:'Spark',nature:'Nature',beast:'Beast',chord:'Chord',eclipse:'Eclipse',arcana:'Arcana',oath:'Oath',pact:'Pact',momentum:'Momentum',fate:'Fate',undead:'Plague',stars:'Nebula',forge:'Forge',illusion:'Illusion'};
+const SKY={neutral:['#2f5b54','#e8b878','#1d3b2c'],victory:['#8a4a1c','#ffd27a','#3a1d10'],danger:['#170a12','#8e2622','#0b0508'],menu:['#1c2848','#b78a86','#121a2c'],win:['#8a4a1c','#ffd27a','#3a1d10'],lose:['#12141c','#4c4a58','#08090d']};
+const LEAD={flute:'flute',viol:'cello',horn:'horn',lute:'lute',fiddle:'fiddle',glass:'glass',organ:'organ',box:'music box',whistle:'tin whistle',violin:'solo violin',shawm:'shawm',voice:'solo voice',pipes:'bagpipes',trumpet:'trumpet',gurdy:'hurdy-gurdy'};
+const PLAN=[[0,'Turn 3. You draw your cards.','draw'],[12,'You plan your moves.','plan'],[30,'Your armies march.','go'],[42,'A small battle in the woods.','combat',1],[62,'The battle is won. You take the space.','conquest'],[72,'You recruit new units.','recruit'],[92,'Income. Gold comes in.','income'],[100,'Turn 4. Your army stands two spaces from an enemy capital.','draw',0,.3],[112,'You plan the attack.','plan',0,.3],[130,'The army moves in.','go',0,.6],[142,'A big battle at the capital, round 1.','combat',2,.9],[158,'Round 2. The choir joins.','combat',2,.9,0,2],[174,'Round 3. The brass takes over the tune.','combat',2,.9,0,3],[194,'The walls hold. The attack is over.','conquest',0,.6],[206,'You recruit again.','recruit',0,.6],[224,'Income.','income',0,.6],[232,'Turn 5. An enemy fleet lands in your homeland.','draw',0,.6,.3],[246,'You plan your defence.','plan',0,.6,.6],[266,'Everyone moves at once.','go',0,.6,.8],[280,'Your capital is under attack.','combat',2,.5,.95],[296,'Round 2.','combat',2,.5,.95,2],[312,'Round 3. The gate is breaking.','combat',2,.5,.95,3],[334,'Your last Dragon holds the gate.','conquest',0,.5,.6],[348,'You rebuild.','recruit',0,.5,.3],[368,'The danger is over.','income',0,.3,0],[380,'Turn 6. A quiet start.','draw',0,0,0]];
+/* the parts of the mix: name, colour, colour while it sounds */
+const PT={lead:['Lead','#ffd257','#ffe48a'],harm:['Harmony','#8fe39a','#a9f7b3'],bass:['Bass','#c6a1ff','#d9beff'],perc:['Percussion','#ff8a75','#ffb3a3'],deck:['','#6fd3f2','#a5e8ff']},LV=['lead','harm','bass','perc'];
+let phase='go',fight=0,round=1;
+let mem={};try{mem=JSON.parse(localStorage.getItem('cc-music')||'{}')}catch(e){}
+mem.rate=mem.rate||{};const keep=()=>{try{localStorage.setItem('cc-music',JSON.stringify(mem))}catch(e){}};if(mem.vol!=null)$('vol').value=mem.vol;$('note').value=mem.note||'';
+mem.lev=mem.lev||{};const lev=k=>mem.lev[k]??100;
+$('lay').innerHTML=LV.map(k=>`<div><label for="l-${k}"><span class="sw" style="--c:${PT[k][1]}"></span>${PT[k][0]}<output id="lo-${k}"></output></label><input id="l-${k}" data-l="${k}" type="range" min="0" max="150" step="5" style="accent-color:${PT[k][1]}"></div>`).join('');
+let ac,out,mu,sim=null;
+const levels=()=>LV.forEach(k=>{const v=lev(k);$('l-'+k).value=v;$('lo-'+k).textContent=v+'%';if(mu&&mu.vol[k]!==v/100)mu.level(k,v/100)});levels();
+$('lay').oninput=e=>{mem.lev[e.target.dataset.l]=+e.target.value;levels();keep()};$('lev0').onclick=()=>{mem.lev={};levels();keep()};
+$('deck').insertAdjacentHTML('beforeend',Object.keys(DN).map(d=>`<option value="${d}">${DN[d]}: ${DECKS[d][8]}</option>`).join(''));
+const setVol=()=>{if(out)out.gain.setTargetAtTime((+$('vol').value/100)**1.6*1.6,ac.currentTime,.05)};
+const audio=()=>{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.connect(ac.destination);mu=new MusicPlayer(ac,out);setVol();levels();sit()}if(ac.state==='suspended')ac.resume()};
+const say=(v,a)=>v<=0?a[0]:v<40?a[1]:v<75?a[2]:a[3];
+function sit(){const w=+$('win').value,d=+$('dan').value;$('wo').textContent=say(w,['Not close','A chance: a distant march','Close: horns and the whole army','Almost there: bright and joyful']);$('do').textContent=say(d,['Safe','Uneasy: dread','Serious: a hard pulse','Desperate: the last stand']);if(mu){mu.sit.win=w/100;mu.sit.danger=d/100;Object.assign(mu.sit,{phase,battle:fight,round});mu.sit.deck=$('deck').value;mu.sit.ready=$('lk').value/100;mu.min=$('hold').getAttribute('aria-pressed')==='true'?0:90;if(mu.on)mu.watch()}}
+const play=()=>{audio();mu.start();ui();loop()},stop=()=>{clearInterval(cdt);cdt=0;if(mu){mu.stop();if(mu.stage==='countdown')mu.stage='lobby'}if(sim)endSim();ui()};
+let cdt=0,cde=0;
+const place=s=>{if(sim)endSim();clearInterval(cdt);cdt=0;audio();sit();if(s!=='countdown'){if(mu.stage==='countdown')mu.cancel();stage(s);return}
+ if(mu.stage!=='lobby'||!mu.on)stage('lobby');$('lk').value=100;sit();cde=Date.now()+5000;mu.countdown(5);cdt=setInterval(()=>{if(Date.now()<cde)return;clearInterval(cdt);cdt=0;turn('setup');mu.begin();ui()},30);ui()};
+const spot=()=>{const s=mu&&mu.on&&!mu.force?mu.stage:'';document.querySelectorAll('[data-st]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===s));$('unl').disabled=s!=='countdown';$('lk').disabled=s!=='lobby';const n=Math.max(1,Math.ceil((cde-Date.now())/1000));$('lko').textContent=s==='countdown'?'Everyone. Starting in '+n:$('lk').value+'%'};
+const stage=s=>{if(cdt){clearInterval(cdt);cdt=0;mu.unroll()}audio();mu.force=null;mu.stage=s;if(!mu.on)mu.start();ui();loop()};
+const turn=(p,b,n)=>{phase=p;fight=b||0;round=n||1;document.querySelectorAll('[data-ph]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.ph===p));document.querySelectorAll('[data-b]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.b===fight));$('round').disabled=fight<2||round>2;$('round').textContent=fight<2?'Next combat round':round>2?'Round 3, full strength':'Go to round '+(round+1);sit()};
+const ingame=()=>{if(mu&&mu.on&&mu.stage!=='game')stage('game')};
+$('lk').oninput=()=>sit();
+const slide=(w,d)=>{$('win').value=(w||0)*100;$('dan').value=(d||0)*100;sit()};
+/* ---- pretend game ---- */
+$('story').innerHTML=PLAN.map((p,i)=>`<li data-i="${i}">${p[1]}</li>`).join('');
+const endSim=()=>{clearInterval(sim.h);sim=null;$('sim').textContent='Start pretend game';$('story').querySelectorAll('.on').forEach(e=>e.classList.remove('on'))};
+const go=i=>{sim.i=i;const p=PLAN[i];slide(p[4],p[5]);turn(p[2],p[3],p[6]);$('story').querySelectorAll('li').forEach((e,j)=>e.classList.toggle('on',j===i))};
+$('sim').onclick=()=>{if(sim){endSim();slide(0,0);turn('go');return}stage('game');sim={t0:Date.now()};go(0);$('sim').textContent='Stop pretend game';sim.h=setInterval(()=>{const t=(Date.now()-sim.t0)/1000;if(sim.i<PLAN.length-1&&t>=PLAN[sim.i+1][0])go(sim.i+1)},300)};
+$('skip').onclick=()=>{if(!sim)return $('sim').click();if(sim.i<PLAN.length-1){sim.t0=Date.now()-PLAN[sim.i+1][0]*1000;go(sim.i+1)}};
+/* ---- the picture ---- */
+const cv=$('cv'),x=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let W=0,H=0,R=1,pics={},cur='neutral',was=null,mixAt=0;
+function pic(m){if(pics[m])return pics[m];const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const c=o.getContext('2d');c.scale(R,R);const [a,b,d]=SKY[m],g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,W,H);
+ const hill=(y,amp,f,ph,al)=>{c.globalAlpha=al;c.fillStyle=d;c.beginPath();c.moveTo(0,H);for(let i=0;i<=W+8;i+=8)c.lineTo(i,H*y-Math.sin(i/W*f+ph)*amp-Math.sin(i/W*f*2.7+ph)*amp*.3);c.lineTo(W+8,H);c.fill();c.globalAlpha=1};
+ hill(.74,H*.08,5,1,.35);hill(.82,H*.06,7,3.4,.6);const s=H/400,cx=W*.8,cy=H*.86;c.fillStyle=d;const box=(l,t,w,h)=>c.fillRect(cx+l*s,cy+t*s,w*s,h*s),cr=(l,t,w)=>{for(let i=0;i<w;i+=14)box(l+i,t-7,8,8)},roof=(l,t,w,h)=>{c.beginPath();c.moveTo(cx+(l-5)*s,cy+t*s);c.lineTo(cx+(l+w/2)*s,cy+(t-h)*s);c.lineTo(cx+(l+w+5)*s,cy+t*s);c.fill()};
+ box(-90,-60,180,90);cr(-90,-60,180);box(-104,-104,34,140);roof(-104,-104,34,42);box(72,-92,34,130);roof(72,-92,34,42);box(-28,-128,52,170);cr(-28,-128,50);box(8,-178,20,60);roof(8,-178,20,38);
+ c.fillStyle=b;c.globalAlpha=.9;[[-12,-100],[6,-100],[-91,-82],[85,-70],[-50,-36],[42,-36],[15,-164]].forEach(([l,t])=>box(l,t,6,12));c.globalAlpha=1;hill(.93,H*.035,6,.4,1);return pics[m]=o}
+function size(){R=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;if(!W)return;cv.width=W*R;cv.height=H*R;pics={};draw()}
+function draw(){if(!W)return;const n=mu&&mu.on&&mu.now(),m=n?n.mood:cur;if(m!==cur){was=cur;cur=m;mixAt=performance.now()}x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const f=still?1:Math.min(1,(performance.now()-mixAt)/1800);if(was&&f<1)x.drawImage(pic(was),0,0);x.globalAlpha=was?f:1;x.drawImage(pic(cur),0,0);x.setTransform(R,0,0,R,0,0);
+ if(mu&&mu.on){const t=ac.currentTime,L=W<600?5:9,k=W/L,px=W*.74,top=H*.24,h=H*.56,tl=still?Math.floor(t/2)*2:t;mu.seen=mu.seen.filter(a=>a[0]+a[1]>t-L);
+ for(const [a,l,p,g,i] of mu.seen){if(!lev(g==='deck'?deckLayer($('deck').value):g))continue;const tune=g==='lead'||g==='deck',col=PT[g];if(g==='perc'){const u=px+(a-tl)*k;if(u>W)continue;const lit=t>=a&&t<a+.16,r=lit?6:3.5;x.globalAlpha=lit?1:.75;x.fillStyle=col[lit?2:1];x.beginPath();x.arc(u,H*(DROW[i]||.95),r,0,7);x.fill();continue}const u=px+(a-tl)*k;if(u>W)continue;const lit=t>=a&&t<a+l,y=top+h*(1-(p-34)/62)+(g==='bass'?9:0),w=Math.max(5,l*k*.92);x.globalAlpha=lit?1:(tune?.9:.62)*(a>t?.7:1);x.fillStyle=col[lit?2:1];if(lit){x.globalAlpha=.25;x.beginPath();x.roundRect(u-5,y-5,w+10,tune?21:17,8);x.fill();x.globalAlpha=1}x.beginPath();x.roundRect(u,y,w,tune?11:7,4);x.fill()}}x.globalAlpha=1}
+const DROW={claps:.87,bodhran:.91,tick:.87,shaker:.87,tamb:.87,anvil:.91,drum:.91};/* light drums above, deep ones below */
+let raf=0,told='';const loop=()=>{cancelAnimationFrame(raf);const f=()=>{draw();tell();if(mu&&mu.on)raf=requestAnimationFrame(f)};f()};
+const PART={intro:'Opening',tune:'Tune',soft:'Soft part',hint:'Main theme',outro:'Closing',quiet:'Quiet part',end:'Ending'};
+function tell(){const n=mu&&mu.on&&mu.now();let a='Neutral',b='Press play to start.',c='';if(mu&&mu.on){a=n?(n.mood==='menu'&&!mu.force?{lobby:'Lobby',countdown:'Countdown'}[mu.stage]:0)||MOODS[n.mood]:'…';b=n?n.s.name+'. '+(n.all?'Chapter '+n.no+' of '+n.all+'. ':'')+PART[n.role]+(n.lead?' on the '+LEAD[n.lead]:'')+'.':'Preparing the first notes…';const w=mu.want();if(n&&(w!==n.mood||(mu.force&&mu.force!==n.s.id))){const left=Math.ceil(mu.min-(ac.currentTime-mu.since)),waits=mu.stage==='game'&&!mu.force&&w!=='danger'&&w!==mu.mood&&left>0;c=w===mu.mood&&!mu.force?'Changing now':'Next: '+(mu.force?SONGS.find(s=>s.id===mu.force).name:MOODS[w])+(waits?', in about '+left+' seconds':', at the end of this phrase')}}
+ spot();const s=a+b+c;if(s===told)return;told=s;$('nm').textContent=a;$('fl').textContent=b;$('next').textContent=c}
+/* ---- songs, ratings, sounds ---- */
+const RT=['Love','Maybe','No'],HEAD={neutral:'Neutral',victory:'Victorious',danger:'Desperate',menu:'Menu and lobby'};
+$('list').innerHTML=Object.keys(HEAD).map(m=>`<h3 class="m">${HEAD[m]}</h3>`+SONGS.filter(s=>s.mood===m).map(s=>`<div class="row" data-s="${s.id}"><button data-p="${s.id}">Play</button><div><h3>${s.name}</h3><p>${s.feel}</p></div><div class="g rate" role="group" aria-label="Your rating of ${s.name}">${RT.map(r=>`<button data-r="${r}" data-id="${s.id}">${r}</button>`).join('')}</div></div>`).join('')).join('');
+$('tryl').innerHTML=TRY.map(t=>`<div class="row try" data-t="${t[0]}"><div><h3>${t[1]}</h3><p>${t[2]} Here it ${JOBS[t[3]]} of ${SONGS.find(s=>s.id===t[4]).name}.</p><div class="g" role="group" aria-label="Listen to ${t[1]}">${[['alone','Alone'],['song','With the band'],['now','The older one']].map(([h,n])=>`<button data-try="${t[0]}" data-how="${h}" aria-pressed="false">${n}</button>`).join('')}</div></div><div class="g rate" role="group" aria-label="Your rating of ${t[1]}">${RT.map(r=>`<button data-r="${r}" data-id="new-${t[0]}">${r}</button>`).join('')}</div></div>`).join('');
+let tr=null,trn=0;const endTry=()=>{trn++;if(tr){clearTimeout(tr.h);tr.stop&&tr.stop();tr=null}document.querySelectorAll('[data-try]').forEach(b=>b.setAttribute('aria-pressed',false));document.querySelectorAll('.try').forEach(e=>e.classList.remove('on'))};
+const tryIt=async b=>{const same=b.getAttribute('aria-pressed')==='true';endTry();if(same)return;stop();audio();b.setAttribute('aria-pressed',true);b.closest('.row').classList.add('on');const me=trn,p=await playTry(mu,b.dataset.try,b.dataset.how);if(me!==trn)return p.stop();tr={stop:p.stop,h:setTimeout(endTry,p.secs*1000)}};
+const SN=[['Dice',()=>SNDBT.dice(6,6,700,3)],['Sword hit',()=>SNDBT.attack('blade',1,0)],['Battle starts',()=>SNDBT.open()],['Your turn',()=>SNDUI.turn()],['Coins',()=>SNDUI.goldUp(15)],['Castle taken',()=>SNDBT.castle('win',0)]];
+$('snds').innerHTML=SN.map((s,i)=>`<button data-n="${i}">${s[0]}</button>`).join('');
+function ui(){const on=mu&&mu.on;$('play').textContent=on?'Stop':'Play';document.querySelectorAll('[data-p]').forEach(b=>{const me=on&&mu.force===b.dataset.p;b.textContent=me?'Stop':'Play';b.closest('.row').classList.toggle('on',!!me)});document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',mem.rate[b.dataset.id]===b.dataset.r));tell();draw()}
+const text=()=>RT.map(r=>{const l=SONGS.filter(s=>mem.rate[s.id]===r).map(s=>s.name);return l.length?r+': '+l.join(', '):''}).concat(RT.map(r=>{const l=TRY.filter(t=>mem.rate['new-'+t[0]]===r).map(t=>t[1]);return l.length?'New instruments, '+r+': '+l.join(', '):''})).concat('Volume: '+$('vol').value,'Layers: '+LV.map(k=>PT[k][0]+' '+lev(k)+'%').join(', '),$('note').value.trim()).filter(Boolean).join('\n');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.try)return void tryIt(b);if(b.id==='play'||d.p||d.st||d.ph||d.b||b.id==='round'||b.id==='sim'||b.id==='ew'||b.id==='el')endTry();
+ if(d.p){audio();if(cdt)stage('lobby');if(mu.on&&mu.force===d.p){mu.force=null;mu.stage='game';ui();return}if(sim)endSim();mu.stage='game';mu.force=d.p;if(!mu.on)mu.start();ui();loop()}
+ else if(d.ph){if(sim)endSim();ingame();turn(d.ph,d.ph==='combat'?fight:0,round)}
+ else if(d.b){if(sim)endSim();ingame();turn(+d.b?'combat':phase,+d.b,1)}
+ else if(b.id==='round')turn('combat',2,round+1);
+ else if(d.h)hear(b.getAttribute('aria-pressed')==='true'?'':d.h);
+ else if(d.r){mem.rate[d.id]=mem.rate[d.id]===d.r?undefined:d.r;keep();ui()}
+ else if(d.n){sndSetOn(true);sndSetVol(.6);if(out){const t=ac.currentTime,v=(+$('vol').value/100)**1.6*1.6;out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(v*.55,t,.04);out.gain.setTargetAtTime(v,t+.9,.35)}SN[d.n][1]()}
+ else if(b.id==='play')mu&&mu.on?stop():stage('game');
+ else if(b.id==='hold'){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');sit()}
+ else if(d.st)place(d.st);else if(b.id==='unl'){$('lk').value=75;place('lobby')}
+ else if(b.id==='ew'||b.id==='el'){if(sim)endSim();stage(b.id==='ew'?'win':'lose')}
+ else if(b.id==='copy'){const ok=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy my notes',1500)},no=()=>{$('note').value=text();$('note').select()};navigator.clipboard?navigator.clipboard.writeText(text()).then(ok,no):no()}});
+for(const i of['win','dan'])$(i).oninput=()=>{if(mu&&mu.on&&mu.room())stage('game');if(mu&&mu.force&&SONGS.find(s=>s.id===mu.force).mood!==(i==='win'?'victory':'danger')){mu.force=null;ui()}sit()};
+for(const [i,v] of [['toq','end'],['ton','chapter']])$(i).onclick=()=>{audio();mu.hop=v;if(!mu.on)$('play').click()};const hear=v=>{document.querySelectorAll('[data-h]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.h===v);b.disabled=!$('deck').value});audio();mu.hear(v)};$('deck').onchange=()=>{sit();hear('')};$('vol').oninput=()=>{setVol();mem.vol=+$('vol').value;keep()};$('note').oninput=()=>{mem.note=$('note').value;keep()};
+const sized=new ResizeObserver(()=>{if(cv.clientWidth!==W||cv.clientHeight!==H)size()});sized.observe(cv);
+turn('go');ui();size();window.MUSICPAGE={mu:()=>mu,text};
+}
+</script></body></html>

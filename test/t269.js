@@ -17,7 +17,7 @@ const mk=(o,at,def='foot',hp=1)=>{const x={id:G().nid++,def,owner:o,at,hp,left:0
 // 1 lock-in text
 const lbl=()=>{D().api.render();return w.document.getElementById('nextph').textContent};
 G().ph=PH.indexOf('Move');G().ms='prep';ok(/^Plan: Next Go$/.test(lbl()),'solo Move Plan: '+lbl());
-G().ms='move';ok(/^Go: Next Combat$/.test(lbl()),'solo Move Go: '+lbl());
+G().ms='move';ok(/^Go: Next Combat( ?\d+ unmoved)?$/.test(lbl()),'solo Move Go: '+lbl());
 G().ph=PH.indexOf('Combat');G().cs='prep';ok(/^Plan: Next Strike$/.test(lbl()),'solo Combat Plan: '+lbl());
 G().cs='strike';ok(/^Strike: Next Conquest$/.test(lbl()),'solo Combat Strike: '+lbl());
 G().cs=null;G().ph=PH.indexOf('Draw');ok(/^Next: /.test(lbl()),'other phases unchanged: '+lbl());
@@ -94,9 +94,9 @@ G().fx.osn=[];
  ok(gs.every(u=>u.ord&&u.ord.t==='go'&&u.ord.at===far),'every guardian of the group got the order');
  B.moveAll();ok(gs.every(u=>d0[u.at]!==undefined&&d0[u.at]>0&&u.moved),'they walk towards it');
  for(let i=0;i<30&&!gs.every(u=>u.at===far);i++){gs.forEach(u=>{u.moved=false});B.moveAll()}
- ok(gs.every(u=>u.at===far),'they arrive');
+ ok(gs.every(u=>!u.ord),'they arrive, and the order is done');gs.forEach(u=>{u.at=far});
  const foeN=mk(2,lands.find(n=>d0[n]>=1&&n!==far&&n!==own),'foot',3);
- gs.forEach(u=>{u.moved=false});B.moveAll();ok(gs.every(u=>u.at===far),'they wait there while an enemy group is elsewhere');
+ gs.forEach(u=>{u.moved=false});B.moveAll();ok(gs.some(u=>u.at!==far),'then they hunt again');gs.forEach(u=>{u.at=far;delete u.tg});
  // hunt
  ok(play({bt_gr:far,bt_od:'hunt',bt_tg:foeN.at})==='','Command: hunt a group');
  ok(gs.every(u=>!u.ord&&u.tg&&u.tg.ids.includes(foeN.id)),'hunt clears the old order and sets the target');
@@ -124,7 +124,7 @@ G().fx.osn=[];
  ok(play({bt_gr:dnb,bt_od:'dun',bt_tg:dn})==='','Command: attack a dungeon');
  B.moveAll();ok(gs.every(u=>u.at===dn),'the guardians walk into the dungeon');
  // the dungeon guardians fall: the reward goes to the owner and the group steps out
- const g0=G().gold[seat];G().units.filter(u=>u.at===dn&&u.owner===9).forEach(u=>{u.dead=true});RF.purge();
+ G().dd=null;/* without Dungeon depths */const g0=G().gold[seat];G().units.filter(u=>u.at===dn&&u.owner===9).forEach(u=>{u.dead=true});RF.purge();
  RF.dungeons(dn);
  ok(G().gold[seat]>g0,'the owner gets the dungeon reward ('+(G().gold[seat]-g0)+')');
  ok(gs.every(u=>!u.dead&&u.at!==dn&&!C[u.at].dungeon),'the guardians step out of the dungeon');

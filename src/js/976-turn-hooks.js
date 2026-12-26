@@ -29,7 +29,8 @@ function t976Check() {
   if (o.ok && sndOk("turn") && !(G.sandbox && sbFree())) {
     if (s.over && !o.over) {
       var w = G.win.over.w;
-      setTimeout(function () {
+      /* the end scene plays it when it starts */
+      if (!momHas("end")) setTimeout(function () {
         if (sndOk("turn")) uiSound(G.win.over.kind === "ally" || (w && ctl(w)) ? "win" : "lose");
       }, 600);
     } else if (s.off && !o.off && !s.over) uiSound("lose");
@@ -42,7 +43,13 @@ function t976Check() {
             b = s.gold[k];
           if (!ctl(k) || a === undefined || b === undefined || a === b) return;
           if (b > a) {
-            if (PH[G.ph] !== "Setup" && o.ph !== "Setup") uiSound("goldUp", b - a);
+            /* coins under way: the sound plays when the first one lands */
+            var cl = k === COIN.k ? coinLead() : 0;
+            if (cl)
+              setTimeout(function () {
+                if (sndOk("turn")) uiSound("goldUp", b - a);
+              }, cl);
+            else if (PH[G.ph] !== "Setup" && o.ph !== "Setup") uiSound("goldUp", b - a);
           }
           else uiSound("goldDown");
         });

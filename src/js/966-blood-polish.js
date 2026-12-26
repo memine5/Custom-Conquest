@@ -22,6 +22,7 @@ function fxbSigil(g, x, y, r, an, dl) {
     mfx(s, "line", { x1: x + Math.cos(a) * r * 0.62, y1: y + Math.sin(a) * r * 0.62, x2: x + Math.cos(a + 2.094) * r * 0.62, y2: y + Math.sin(a + 2.094) * r * 0.62, stroke: "#c0392b", "stroke-width": 1 });
   }
   s.style.transformBox = "view-box";
+  s.style.transformBox = "view-box";
   s.style.transformOrigin = x + "px " + y + "px";
   an(s, [{ opacity: 0, transform: "rotate(0deg) scale(.5)" }, { opacity: 0.9, transform: "rotate(90deg) scale(1)", offset: 0.25 }, { opacity: 0.8, transform: "rotate(200deg) scale(1)", offset: 0.7 }, { opacity: 0, transform: "rotate(260deg) scale(1.1)" }], { duration: 2200, delay: dl || 0, easing: "ease-out" });
 }

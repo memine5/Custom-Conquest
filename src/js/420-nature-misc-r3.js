@@ -95,6 +95,8 @@ function bushG(L, x, y, dl, dur) {
   for (var i = 0; i < 7; i++) {
     var lf = el("text", { x: x, y: y, "text-anchor": "middle", style: "font-size:7px" }, L);
     lf.textContent = pk(["🍃", "🍂"]);
+    lf.style.transformBox = "fill-box";
+    lf.style.transformOrigin = "center";
     var a = rnd(-2.8, -0.3);
     lf.animate &&
       lf.animate(
@@ -324,8 +326,6 @@ function bushBurst(L, x, y, toks) {
     var tx = +t.getAttribute("data-x"),
       ty = +t.getAttribute("data-y");
     if (!isFinite(tx)) return;
-    t.style.transformBox = "fill-box";
-    t.style.transformOrigin = "center";
     t.animate &&
       t.animate(
         [

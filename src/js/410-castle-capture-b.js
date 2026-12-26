@@ -46,8 +46,6 @@ function castleCapAnim(at, A, cb) {
       var tx = +t.getAttribute("data-x"),
         ty = +t.getAttribute("data-y");
       if (!isFinite(tx)) return;
-      t.style.transformBox = "fill-box";
-      t.style.transformOrigin = "center";
       t.animate &&
         t.animate(
           [
@@ -74,8 +72,6 @@ function castleCapAnim(at, A, cb) {
   var tIn = 650 + units.length * 140 + 700;
   setTimeout(function () {
     if (ct && ct.animate) {
-      ct.style.transformBox = "fill-box";
-      ct.style.transformOrigin = "center";
       ct.animate([{ scale: "1" }, { scale: "1.45" }, { scale: ".9" }, { scale: "1.12" }, { scale: "1" }], {
         duration: 700,
         easing: "ease-out",
@@ -167,23 +163,46 @@ function castleCapAnim(at, A, cb) {
     cb();
   }, tIn + 1700);
 }
+/* a kingdom that concedes leaves its castles to the neutral side: nobody took them */
+function capQuiet(o, n) {
+  var x = ((G.fx && G.fx.outq) || []).filter(function (q) {
+    return q.k === o;
+  })[0];
+  return n === 9 && !!x && x.kind !== "ko";
+}
 function watchCastles() {
   if (!G || !G.units) return;
   var cur = {};
   G.units.forEach(function (u) {
     if (!u.dead && isCastle(u)) cur[u.id] = { o: u.owner, at: u.at, d: u.def };
   });
-  var prev = POL.cast;
+  var prev = POL.cast || MOM.cast;
+  MOM.cast = null;
   POL.cast = cur;
-  if (!prev || reduceMo() || SIMQUIET || !UI || UI.screen !== "game") return;
-  var add = false;
+  if (!prev || SIMQUIET || !UI || UI.screen !== "game") return;
+  var add = false,
+    gone = {};
   Object.keys(cur).forEach(function (id) {
     var p = prev[id],
       q = cur[id];
-    if (p && q.o !== p.o && p.o && q.o && q.at === p.at && !fogged(q.at)) {
+    if (!p || q.o === p.o || !p.o || !q.o || q.at !== p.at || capQuiet(p.o, q.o)) return;
+    if (cells[q.at].cap && q.d !== "fort") capFell(q.at, p.o, q.o);
+    else if (!reduceMo() && !fogged(q.at)) {
       AQ.push({ at: q.at, anim: { cap: 1, o: p.o, n: q.o, d: q.d } });
       add = true;
     }
+  });
+  /* a capital's castle that was destroyed (nothing took its place) */
+  Object.keys(prev).forEach(function (id) {
+    var p = prev[id];
+    if (cur[id] || p.d === "fort" || !cells[p.at] || !cells[p.at].cap || !isSeat(p.o)) return;
+    gone[p.at] = p.o;
+  });
+  Object.keys(cur).forEach(function (id) {
+    if (cur[id].d !== "fort") delete gone[cur[id].at];
+  });
+  Object.keys(gone).forEach(function (at) {
+    if (!isOff(gone[at]) || G.fx.outs > MOM.look.outs) capFell(+at, gone[at], 0);
   });
   if (add) runAnims();
 }

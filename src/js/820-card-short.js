@@ -33,7 +33,7 @@ var CARDSHORT = {
   "illusion-doppelgangers":
     "Create 2 illusory copies of a unit. Only you know which is real. They vanish when hit or at battle.",
   "undead-noxious-gas": "Place a Trap that marks the space for 3 turns when triggered. Enemies passing through get -1 move.",
-  "undead-rot": "Place a Trap that marks the space for 3 turns. Enemies moving through get -1 to their next attack.",
+  "undead-rot": "Place a Trap. For 3 turns, enemies moving through get -1 to their next attack (d6 rolls excepted).",
   "nature-ambush": "Place a Trap where you can buy up to 5 hidden units a turn. Triggering it reveals every unit there.",
   "illusion-banish": "One group of any kingdom vanishes until next turn, then returns. It can’t be attacked or targeted.",
   "forge-masterwork-plate": "Equip a unit. Its max HP becomes 5 and enemy rolls below 7 miss it. If it dies, the card is discarded.",

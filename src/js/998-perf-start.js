@@ -103,6 +103,7 @@ var saveNow = function () {};
 var PSND = { last: 0, gap: 12000 };
 function sndRest() {
   var c = SNDST.ctx;
+  if (musOn()) return;
   if (!c || c.state !== "running" || !c.suspend || Date.now() - PSND.last < PSND.gap) return;
   PSND.rest = true;
   var p = c.suspend();

@@ -217,7 +217,7 @@ var STP = {
       n = +q.sl_wt,
       d = 0;
     if (!cells[n]) return;
-    slWallNs(fx.k, n).forEach(function (x) {
+    slWallAt(fx.k, n).forEach(function (x) {
       slEdge(n, x)
         .slice(0, 6)
         .forEach(function (sg) {

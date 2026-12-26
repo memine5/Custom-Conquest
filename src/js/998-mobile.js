@@ -44,11 +44,12 @@ function mobEls() {
   var items = [
     ["\ud83c\udff0 Overview", "ovbtn"],
     ["\ud83d\udcdc Codex", "cxbtn"],
+    ["\ud83d\udccd Mark a space", function () { mkArm(true); }, "mobmark"],
     ["\u2699 Settings", function () { setOpen(); }],
     ["\ud83d\udcc4 Side panel", function () { mobDrawer(true); }],
   ];
   items.forEach(function (it) {
-    var bt = mk("button", "", it[0], "mobitem");
+    var bt = mk("button", it[2] || "", it[0], "mobitem");
     bt.addEventListener("click", function () {
       sheet.hidden = true;
       if (typeof it[1] === "function") it[1]();
@@ -148,7 +149,7 @@ function mobInfo() {
       : "";
   var sp = document.getElementById("mobinfot") || el;
   if (sp.textContent !== t) sp.textContent = t;
-  el.hidden = !t || !!(UI && UI.screen !== "game");
+  el.hidden = (!t && !el.classList.contains("tipon")) || !!(UI && UI.screen !== "game");
 }
 (function () {
   var r0 = render;

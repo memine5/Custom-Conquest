@@ -1,0 +1,45 @@
+// Requests JH and JI in a real browser: locking Fight on with the mouse and a finger (both ways up), and the boss popup on a PC and phones. Loads build/.
+// SHOTS=<dir> saves screenshots.
+const {chromium}=require('playwright'),path=require('path');let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log(c?'ok':'FAIL',m)};
+const root=path.resolve(__dirname,'../..')+'/',SH=process.env.SHOTS;
+(async()=>{const b=await chromium.launch(process.env.PW_CHROMIUM?{executablePath:process.env.PW_CHROMIUM}:{});const errs=[];
+const open=async o=>{const ctx=await b.newContext(o);await ctx.addInitScript(()=>{window.__LOBFAST=true;window.__NOKO=true});await ctx.route('**/fonts.googleapis.com/**',r=>r.abort());await ctx.route('**/unpkg.com/**',r=>r.abort());await ctx.route('http://cc.test/**',r=>r.fulfill({path:root+'build/realm-map.html',contentType:'text/html'}));
+ const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('http://cc.test/');await p.waitForTimeout(500);await p.evaluate(()=>document.getElementById('m-local').click());await p.waitForTimeout(300);
+ await p.evaluate(()=>{const D=RealmDebug(),L=D.NET.lobby;for(let k=1;k<=8;k++)L.cfg[k].off=k>2;Object.assign(L.set,{bosses:true,bigboss:true,fog:false,intro:false});L.cfg[1].dk='greed';D.perform({a:'newmap'});for(let k=1;k<=2;k++)L.cfg[k].rd=true;document.getElementById('l-start').click()});await p.waitForTimeout(700);await p.evaluate(()=>{const k=document.querySelector('#intro .iskip');k&&k.click()});await p.waitForTimeout(500);return p};
+const S=(p,f,a)=>p.evaluate(f,a),shot=async(p,n)=>{if(SH)await p.screenshot({path:SH+'/'+n+'.png'})};
+const locked=p=>S(p,()=>Object.keys(RealmDebug().G.fte||{}).join()),rd=p=>S(p,()=>{const b=RealmDebug().G.battles.find(b=>!b.done);return b?b.round:-1});
+const fight=async(p,bot)=>{await S(p,bot=>{const D=RealmDebug(),G=D.G,C=D.cells,PH=RealmSim().PH;D.perform({a:'allycancel',to:2});const X=C.findIndex((c,i)=>!c.sea&&!c.dungeon&&!c.cap&&!c.lair&&!G.units.some(u=>u.at===i));for(let i=0;i<8;i++)for(const o of [1,2])G.units.push({id:G.nid++,def:'dragon',owner:o,at:X,hp:90,left:0});G.cards.hand[1]=[];G.cards.hand[2]=[];for(let i=0;i<30&&!(PH[G.ph]==='Combat'&&G.cs==='strike');i++)for(const s of [1,2])D.perform({a:'next',as:s});if(bot){G.bot=G.bot||{};G.bot[2]='normal'}},bot);return menu(p)};
+const menu=p=>p.waitForFunction(()=>{const b=document.getElementById('rwbar');return b&&!b.hidden&&b.querySelector('.ftgo')&&!RealmFightOn.dbg()[4]&&b.querySelector('.ftgo').getBoundingClientRect().height>0},null,{timeout:30000}).then(()=>p.waitForTimeout(450)).then(()=>true,()=>false);
+const boss=async(p,n)=>{const r=await S(p,()=>{const D=RealmDebug(),G=D.G,L=G.bs.lairs.find(L=>L.big),u=G.units.find(u=>u.id===L.boss);u.ch=2;L.chs=2;L.css=1;u.bfx=4;u.mhp+=4;u.sv=2;D.api.render();RealmReach.sel(u.at);const t=document.getElementById('tab-zone');t&&t.click();D.api.render();return [u.def,!!document.querySelector('.urow>span[tabindex]')]});return r};
+/* PC */
+let p=await open({viewport:{width:1400,height:900},deviceScaleFactor:1});
+console.log('boss',await boss(p));await p.waitForTimeout(400);let row=p.locator('.urow>span[tabindex]').first();
+ok(await row.count()>0,'the boss is in the unit list');await row.hover();await p.waitForTimeout(300);
+const box=p=>S(p,()=>{const t=document.getElementById('utip'),r=t.getBoundingClientRect();return {v:!t.hidden,in:r.top>=0&&r.bottom<=innerHeight+1&&r.left>=0&&r.right<=innerWidth+1,h:Math.round(r.height),sc:t.scrollHeight>t.clientHeight+1,tall:t.classList.contains('tall'),wb:!!t.querySelector('.btwb'),rw:!!t.querySelector('.btrw')}});
+let q=await box(p);ok(q.v&&q.in&&q.wb&&q.rw,'PC popup '+JSON.stringify(q));await shot(p,'boss-pc');
+await p.setViewportSize({width:1100,height:420});await p.waitForTimeout(300);await p.mouse.move(5,5);await row.scrollIntoViewIfNeeded().catch(()=>{});await row.hover();await p.waitForTimeout(200);q=await box(p);ok(q.in&&q.tall,'a small window: '+JSON.stringify(q));await p.mouse.wheel(0,300);await p.waitForTimeout(150);ok(await S(p,()=>document.getElementById('utip').scrollTop>0),'the wheel scrolls it');await p.setViewportSize({width:1400,height:900});await p.mouse.move(5,5);
+ok(await fight(p),'the battle menu opens');await shot(p,'lock-pc-open');let r0=await rd(p);
+await S(p,()=>{window.__cm=0;window.addEventListener('contextmenu',e=>{setTimeout(()=>{window.__cm=e.defaultPrevented?1:2},0)},true)});
+await p.click('#rwbar .ftgo',{button:'right'});await p.waitForTimeout(150);ok((await locked(p)).length===1&&await S(p,()=>window.__cm)===1,'right-click locks, no browser menu');await shot(p,'lock-pc-two');
+ok(await menu(p),'the other side is still asked');await p.click('#rwbar .ftgo',{button:'right'});await p.waitForTimeout(300);ok((await locked(p))==='1,2','both locked');
+await p.waitForFunction(r=>{const b=RealmDebug().G.battles.find(b=>!b.done);return !b||b.round>r+1},r0,{timeout:40000}).then(()=>ok(1,'the battle goes on by itself'),()=>ok(0,'the battle goes on by itself'));
+await p.waitForSelector('.arhd .ftlk',{timeout:8000}).catch(()=>{});ok(await S(p,()=>document.querySelectorAll('.arhd .ftlk').length)===2,'lit buttons in the title while the dice roll');await shot(p,'lock-pc-title');
+await p.click('.ftlk[data-o="1"]',{button:'right'});ok(await locked(p)==='2','right-click on it unlocks');ok(await menu(p),'and that side is asked again');r0=await rd(p);await p.click('#rwbar .ftgo');await p.waitForFunction(r=>{const b=RealmDebug().G.battles.find(b=>!b.done);return !b||b.round>r},r0,{timeout:20000}).catch(()=>{});ok(await rd(p)===r0+1&&await locked(p)==='2','a normal click fights one round');await p.context().close();
+/* phones */
+for(const [n,vp] of [['up',{width:390,height:844}],['side',{width:844,height:390}]]){p=await open({viewport:vp,hasTouch:true,isMobile:true,deviceScaleFactor:2});const c=await p.context().newCDPSession(p);
+ const touch=(t,x,y)=>c.send('Input.dispatchTouchEvent',{type:t,touchPoints:t==='touchEnd'?[]:[{x,y}]}),mid=async s=>S(p,s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r.height]},s);
+ console.log(n,await boss(p));await p.waitForTimeout(300);
+ if(n==='side')await S(p,()=>{const d=document.getElementById('mobdrw');d&&d.click()});await p.waitForTimeout(500);
+ const at=await S(p,()=>{const e=document.querySelector('.urow>span[tabindex]');if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+20,r.y+8);return [r.x+20,r.y+8,!!(h&&e.contains(h))]});
+ if(at&&at[2]){await touch('touchStart',at[0],at[1]);await p.waitForTimeout(600);await touch('touchEnd');await p.waitForTimeout(200);q=await box(p);ok(q.v&&q.in&&q.wb,n+': press and hold shows the boss popup '+JSON.stringify(q));await shot(p,'boss-'+n);
+  if(q.sc){const x=(await mid('#utip'))[0];await touch('touchStart',x,300);for(let i=1;i<9;i++)await touch('touchMove',x,300-i*25);await touch('touchEnd');await p.waitForTimeout(200);ok(await S(p,()=>{const t=document.getElementById('utip');return !t.hidden&&t.scrollTop>0}),n+': a finger scrolls it')}
+  await touch('touchStart',10,vp.height-10);await touch('touchEnd');await p.waitForTimeout(150);ok(await S(p,()=>document.getElementById('utip').hidden),n+': a tap elsewhere closes it')}
+ else{console.log(n+': no unit list on this layout',at);await shot(p,'boss-'+n)}
+ ok(await fight(p,true),n+': the battle menu opens');await shot(p,'lock-'+n+'-open');let m=await mid('#rwbar .ftgo');ok(m[2]>=43,'big enough for a finger: '+m[2]);
+ ok(await S(p,()=>/Hold to lock/.test(document.querySelector('#rwbar .ftgo').textContent)&&(()=>{const b=document.getElementById('rwbar').getBoundingClientRect();return [...document.querySelectorAll('#rwbar button')].slice(0,3).every(x=>{const r=x.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1&&r.bottom<=b.bottom+1})})()),n+': hint shown and the answers fit');
+ await touch('touchStart',m[0],m[1]);await p.waitForTimeout(290);const rh=await rd(p);await touch('touchEnd');await p.waitForTimeout(500);ok(!await locked(p)&&await rd(p)===rh&&await S(p,()=>!(RealmDebug().G.rwin||{ok:{1:1}}).ok[1]),n+': letting go early locks nothing');
+ ok(await menu(p),n+': still a menu');m=await mid('#rwbar .ftgo');await touch('touchStart',m[0],m[1]);await p.waitForTimeout(700);ok((await locked(p)).length===1,n+': holding locks');await touch('touchEnd');await p.waitForTimeout(300);const who=await locked(p);ok(who.length===1,n+': and it stays locked');await shot(p,'lock-'+n+'-lit');
+ ok(!await S(p,()=>{const x=document.querySelector('#rwbar .ftgo');return !!x&&!document.getElementById('rwbar').hidden&&/Hold to lock/.test(x.textContent)}),n+': the hint is gone');
+ await p.waitForTimeout(700);m=await mid('.ftlk');ok(m&&m[2]>=43,n+': the lit button: '+(m&&m[2]));if(m){await touch('touchStart',m[0],m[1]);await touch('touchEnd');await p.waitForTimeout(300);ok(!await locked(p),n+': a tap unlocks')}
+ await p.context().close()}
+ok(!errs.length,'no page errors '+errs.slice(0,3));await b.close();console.log(bad?bad+' FAILED':'ALL OK');process.exit(bad?1:0)})();

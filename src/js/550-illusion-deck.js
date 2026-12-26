@@ -1543,6 +1543,7 @@ function ilWand(L, x, y, s) {
     "stroke-linecap": "round",
   });
   g.style.transformBox = "view-box";
+  g.style.transformBox = "view-box";
   g.style.transformOrigin = (x + 14 * s).toFixed(1) + "px " + (y - 10 * s).toFixed(1) + "px";
   return g;
 }
@@ -1664,6 +1665,7 @@ function ilFan(L, x, y, dl, s) {
   ["♠", "♥", "♣", "♦", "♥"].forEach(function (su, i) {
     var c = ilCardP(L, x, y, s, su),
       a = (i - 2) * 22;
+    c.style.transformBox = "view-box";
     c.style.transformBox = "view-box";
     c.style.transformOrigin = x + "px " + (y + 8 * s) + "px";
     sAn(

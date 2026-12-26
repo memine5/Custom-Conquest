@@ -44,7 +44,7 @@ for(const t of ['sinkhole','brambles','ambush','gas','rot','ember','snare','iceb
 // Reforge
 u=mkBoss('forge');for(let i=0;i<3;i++){const e=mk(1,L.mid);e.hp=1;W.hit({u:u,o:9},e,{kill:[],cap:[],dice:[]},1)}
 ok(u.rf&&u.rf.length===3&&new Set(u.rf).size===3,'Reforge: a keyword per kill ('+(u.rf||[]).join(',')+')');ok(W.kw(u,u.rf[0]),'the keyword is active');
-const tp=W.tip(u,K.defOf(u.def));ok(tp.kw.some(k=>/^Reforged/.test(k.n)),'hover lists it');
+const tp=w.RealmBossTips.tip(u);ok(tp.wb.some(k=>/from Reforge/.test(k.d)),'hover lists it');
 // other lairs and chimera list
 const lo=G().bs.lairs.find(x=>!x.big),lu=G().units.find(x=>x.id===lo.boss);ok(lu&&!['immovable','phantom','reforge'].some(k=>W.bwk(lu,k)),'a lair boss gets no Worldbound keyword');
 ok(w.RealmChimera.kws().some(x=>x.n==='siege warfare'),'Siege warfare is on the Chimera list');

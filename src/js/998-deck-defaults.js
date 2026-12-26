@@ -28,6 +28,41 @@ function defDeck(k) {
   });
   return ds[k - 1] ? ds[k - 1].id : "";
 }
+/* a kingdom's name and colour follow the deck of its seat, until the player types a name (cfg.knm) or picks a colour (cfg.colm).
+   A colour that someone else has is not taken; a second kingdom of the same name gets "II". Runs on the host (Request JF). */
+function ddLook(L, seat) {
+  var c = L && L.cfg[seat];
+  if (!c) return;
+  var on = [];
+  for (var k = 1; k <= MAXP; k++) if (k !== seat && !L.cfg[k].off) on.push(L.cfg[k]);
+  if (!c.knm) {
+    var base = DECKKN[c.dk] || DEFN[seat],
+      nums = ["", " II", " III", " IV", " V", " VI", " VII", " VIII"],
+      i = 0;
+    while (
+      i < nums.length - 1 &&
+      on.some(function (q) {
+        return q.kn === base + nums[i];
+      })
+    )
+      i++;
+    c.kn = base + nums[i];
+  }
+  if (!c.colm) {
+    var ci = -1;
+    if (c.dk && c.dk !== "none" && c.dk !== "chaos")
+      for (var j = 0; j < PAL.length && ci < 0; j++) if (PAL[j].dk === c.dk && !PAL[j].x) ci = j;
+    if (ci < 0) ci = DEFC[seat];
+    if (
+      PAL[ci] &&
+      !PAL[ci].x &&
+      !on.some(function (q) {
+        return q.col === ci;
+      })
+    )
+      c.col = ci;
+  }
+}
 (function () {
   var rp0 = rebuildPal;
   rebuildPal = function () {
@@ -65,6 +100,10 @@ function defDeck(k) {
 window.RealmDeckDefaults = {
   names: DECKKN,
   deck: defDeck,
+  set: function (k, p) {
+    return setCfg(k, p);
+  },
+  look: ddLook,
   pal: function () {
     return PAL;
   },

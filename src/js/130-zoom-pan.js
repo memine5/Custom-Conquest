@@ -177,11 +177,7 @@ function dragMove(ev) {
       dragEnd();
       return;
     }
-    var gh = tk.cloneNode(true);
-    gh.classList.add("dragghost");
-    gh.style.pointerEvents = "none";
-    gh.style.opacity = ".9";
-    gh.style.filter = "drop-shadow(0 4px 6px rgba(0,0,0,.7))";
+    var gh = mwLift(tk);
     /* the preview shows how many units this drag moves */
     var gl = gh.querySelector("text.lbl"),
       gn = Object.keys(ids).length;
@@ -221,7 +217,9 @@ function dragUp(ev) {
     moveTo(n);
   }
   else {
-    bmsg = n >= 0 && n !== D.at ? "Those units can’t reach " + cells[n].name + "." : "";
+    var why = n >= 0 && n !== D.at ? mvWhy(moveSel, n) : "";
+    bmsg = n >= 0 && n !== D.at ? "Those units can’t reach " + cells[n].name + "." + (why ? " " + why + "." : "") : "";
+    if (bmsg) mvTipSay(n, why || bmsg, true, 2600);
     render();
   }
 }

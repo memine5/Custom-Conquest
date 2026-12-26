@@ -12,7 +12,7 @@ var SNDKINDS = [
   ["move", "Move and unit sounds"],
   ["ui", "Menu and interface sounds"],
 ];
-var SETST = { on: true, vol: 0.6, kinds: {}, gest: false, deckAt: -9999, mob: "auto", mobsz: "normal", anim: "normal", skipfx: false, confirm: false, cb: false, mobfast: true, reduce: false, fxl: "auto", fxn: "auto" };
+var SETST = { on: true, vol: 0.6, kinds: {}, gest: false, deckAt: -9999, mob: "auto", mobsz: "normal", anim: "normal", skipfx: false, confirm: false, cb: false, mobfast: true, reduce: false, mus: "auto", musv: 0.5, musdk: true, tips: true, tipd: {}, fxl: "auto", fxn: "auto", umnext: false, keys: {} };
 var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
 (function () {
   try {
@@ -29,7 +29,14 @@ var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
       SETST.skipfx = !!s.skipfx;
       SETST.confirm = !!s.confirm;
       SETST.cb = !!s.cb;
+      SETST.umnext = !!s.umnext;
+      if (s.keys && typeof s.keys === "object") SETST.keys = s.keys;
       SETST.reduce = !!s.reduce;
+      if (s.mus === "on" || s.mus === "off") SETST.mus = s.mus;
+      if (typeof s.musv === "number") SETST.musv = Math.max(0, Math.min(1, s.musv));
+      if (typeof s.musdk === "boolean") SETST.musdk = s.musdk;
+      if (typeof s.tips === "boolean") SETST.tips = s.tips;
+      if (s.tipd && typeof s.tipd === "object") SETST.tipd = s.tipd;
       if (typeof s.mobfast === "boolean") SETST.mobfast = s.mobfast;
     }
   } catch (e) {}
@@ -39,7 +46,7 @@ var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
 })();
 function setSave() {
   try {
-    localStorage.setItem("realm-settings", JSON.stringify({ on: SETST.on, vol: SETST.vol, kinds: SETST.kinds, mob: SETST.mob, mobsz: SETST.mobsz, anim: SETST.anim, skipfx: SETST.skipfx, confirm: SETST.confirm, cb: SETST.cb, mobfast: SETST.mobfast, reduce: SETST.reduce, fxl: SETST.fxl, fxn: SETST.fxn }));
+    localStorage.setItem("realm-settings", JSON.stringify({ on: SETST.on, vol: SETST.vol, kinds: SETST.kinds, mob: SETST.mob, mobsz: SETST.mobsz, anim: SETST.anim, skipfx: SETST.skipfx, confirm: SETST.confirm, cb: SETST.cb, mobfast: SETST.mobfast, reduce: SETST.reduce, mus: SETST.mus, musv: SETST.musv, musdk: SETST.musdk, tips: SETST.tips, tipd: SETST.tipd, fxl: SETST.fxl, fxn: SETST.fxn, umnext: SETST.umnext, keys: SETST.keys }));
   } catch (e) {}
 }
 /* true when a sound of this kind may play now */
@@ -91,6 +98,7 @@ function fxSound(fx) {
   }
   var mode = f2.trig ? "trig" : f2.spawn || f2.tick ? "tick" : "play",
     t = fxTier(cid, f2, mode);
+  if (t >= 3) musDip(1.8);
   /* a card with a Night sound plays it when it was played at Night (x.n) */
   var sid = f2.x && f2.x.n && SNDREG[cid + "#n"] ? cid + "#n" : f2.x && f2.x.m && SNDREG[cid + "#" + f2.x.m] ? cid + "#" + f2.x.m : cid;
   sndCardPlay(sid, t, { n: (f2.at && f2.at.length) || 1, mine: typeof ctl === "function" ? !!ctl(f2.k) : true });
@@ -160,9 +168,13 @@ function setDraw(B) {
   var ov = document.createElement("div");
   ov.id = "set-body";
   ov.innerHTML =
-    '<h3>🔊 Sound</h3><label class="setrow"><input type="checkbox" id="set-on"> Sound on</label>' +
-    '<label class="setrow">Volume <input type="range" id="set-vol" min="0" max="100" step="1" aria-label="Volume"> <span id="set-volv"></span></label>' +
-    '<p class="hint2">Play these sounds:</p>' +
+    '<h3>🔊 Sound</h3><label class="setrow"><input type="checkbox" id="set-on"> Sound effects</label>' +
+    '<label class="setrow">Sound effects volume <input type="range" id="set-vol" min="0" max="100" step="1" aria-label="Sound effects volume"> <span id="set-volv"></span></label>' +
+    '<label class="setrow"><input type="checkbox" id="set-mus"> Music</label>' +
+    '<label class="setrow">Music volume <input type="range" id="set-musv" min="0" max="100" step="1" aria-label="Music volume"> <span id="set-musvv"></span></label>' +
+    '<label class="setrow"><input type="checkbox" id="set-musdk"> Your deck\u2019s own part in the music</label>' +
+    '<p class="hint2">The music follows your game: calm, victorious or desperate, and fuller in battles. It pauses while you are in another tab or app. It uses some battery, so it starts switched off on phones.</p>' +
+    '<p class="hint2">Play these sound effects:</p>' +
     kinds +
     '<div><button type="button" id="set-test">▶ Test sound</button></div>' +
     '<p class="hint2">Your browser only starts sound after your first click. Sound settings are saved on this device only.</p>' +
@@ -177,6 +189,8 @@ function setDraw(B) {
     '<label class="setrow"><input type="checkbox" id="set-reduce"> Reduce motion (moving effects and camera moves are skipped or shown still)</label>' +
     '<label class="setrow"><input type="checkbox" id="set-skipfx"> Skip card pictures on the map (the sound and the log stay)</label>' +
     '<label class="setrow"><input type="checkbox" id="set-confirm"> Ask before ending a phase when you still have something to do</label>' +
+    '<label class="setrow"><input type="checkbox" id="set-umnext"> Go to the next unmoved stack after a move</label>' +
+    '<label class="setrow"><input type="checkbox" id="set-tips"> First game tips (a short tip the first time you reach each phase, until a game ends)</label>' +
     '<label class="setrow"><input type="checkbox" id="set-cb"> Show each player\u2019s number on their stacks</label>' +
     '<p class="hint2">These options are saved on this device only. Animation speed changes the map effects and glides, not the sounds.</p>';
   B.appendChild(ov);
@@ -188,6 +202,7 @@ function setDraw(B) {
     setApplyVol(v.value / 100);
     document.getElementById("set-volv").textContent = Math.round(v.value) + "%";
   });
+  musSettings();
   Array.prototype.forEach.call(ov.querySelectorAll("[data-sk]"), function (b) {
     b.addEventListener("change", function () {
       setKind(b.getAttribute("data-sk"), b.checked);
@@ -203,12 +218,16 @@ function setDraw(B) {
       });
     });
   });
-  [["set-mob", "mob"], ["set-mobsz", "mobsz"], ["set-anim", "anim"], ["set-skipfx", "skipfx"], ["set-confirm", "confirm"], ["set-cb", "cb"], ["set-mobfast", "mobfast"], ["set-reduce", "reduce"], ["set-fxl", "fxl"], ["set-fxn", "fxn"]].forEach(function (p) {
+  [["set-mob", "mob"], ["set-mobsz", "mobsz"], ["set-anim", "anim"], ["set-skipfx", "skipfx"], ["set-confirm", "confirm"], ["set-cb", "cb"], ["set-umnext", "umnext"], ["set-tips", "tips"], ["set-mobfast", "mobfast"], ["set-reduce", "reduce"], ["set-fxl", "fxl"], ["set-fxn", "fxn"]].forEach(function (p) {
     var el = document.getElementById(p[0]);
     if (el.tagName === "SELECT") el.value = SETST[p[1]];
     else el.checked = !!SETST[p[1]];
     el.addEventListener("change", function () {
       SETST[p[1]] = el.tagName === "SELECT" ? el.value : el.checked;
+      if (p[1] === "tips") {
+        SETST.tipd = {};
+        if (G) render();
+      }
       setSave();
       if (p[1] === "reduce" && typeof rmApply === "function") rmApply();
       if (p[1] === "cb" && G) render();

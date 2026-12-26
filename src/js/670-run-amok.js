@@ -128,6 +128,8 @@ function amokCheck() {
     us.forEach(function (u) {
       u.amok = false;
     });
+    /* bosses, Delirious units and kingdoms that are out: nobody can answer for them, so they charge at once */
+    if (us[0].owner === 9 || isOff(us[0].owner)) return amokGo(ids, opts[Math.floor(Math.random() * opts.length)]);
     G.amokQ.push({ o: us[0].owner, at: us[0].at, ids: ids, opts: opts, d: us[0].def });
   });
 }

@@ -527,15 +527,30 @@ FXSPEC["stone-demolish"] = ["sl_brk"];
 function stRoadPath(k, n) {
   var cap = homeIdx(k);
   if (cap < 0 || n === cap) return null;
-  var par = {},
+  /* the shortest route; between equal ones the one with the most road that is already there, then the one with the most land */
+  var E = (G.fx && G.fx.roads && G.fx.roads[k]) || [],
+    par = {},
+    at = {},
+    has = {},
     q = [cap];
+  E.forEach(function (e) {
+    has[e[0] + "-" + e[1]] = has[e[1] + "-" + e[0]] = 1;
+  });
   par[cap] = -1;
+  at[cap] = { d: 0, r: 0, l: 0 };
   for (var i = 0; i < q.length; i++) {
-    var c = q[i];
+    var c = q[i],
+      A = at[c];
     cells[c].nb.forEach(function (w) {
-      if (par[w] !== undefined || cells[w].dungeon) return;
+      if (cells[w].dungeon) return;
+      var B = at[w];
+      if (B && B.d !== A.d + 1) return;
+      var r = A.r + (has[c + "-" + w] ? 1 : 0),
+        l = A.l + (cells[w].sea ? 0 : 1);
+      if (B && (r < B.r || (r === B.r && l <= B.l))) return;
       par[w] = c;
-      q.push(w);
+      if (!B) q.push(w);
+      at[w] = { d: A.d + 1, r: r, l: l };
     });
   }
   if (par[n] === undefined) return null;
@@ -1107,10 +1122,53 @@ function roadLayer() {
   ref.parentNode.insertBefore(g, ref);
   return g;
 }
+/* every pontoon on the map, built or under a Stone Road: drawn under the roads, so a road runs over it */
+var PONSIG = "";
+function ponDraw(ref) {
+  var L = document.getElementById("ponlayer"),
+    br = stBridgeCells(),
+    on = {};
+  Object.keys(br).forEach(function (n) {
+    on[n] = "r";
+  });
+  wsEntries().forEach(function (e) {
+    if (e.kind === "ice" && G.turn <= e.u)
+      e.cells.forEach(function (n) {
+        if (!on[n]) on[n] = e.u === G.turn ? "l" : "p";
+      });
+  });
+  var ks = Object.keys(on).filter(function (n) {
+      return !fogged(+n);
+    }),
+    sig = ks
+      .map(function (n) {
+        /* the planks reach only to the neighbours that can be seen */
+        return (
+          n +
+          on[n] +
+          cells[n].nb
+            .map(function (w) {
+              return fogged(w) ? 0 : 1;
+            })
+            .join("")
+        );
+      })
+      .join("|");
+  if (sig === PONSIG && (!sig || (L && L.isConnected))) return;
+  PONSIG = sig;
+  if (L) L.remove();
+  if (!sig) return;
+  L = el("g", { id: "ponlayer", "pointer-events": "none" });
+  ref.parentNode.insertBefore(L, ref);
+  ks.forEach(function (n) {
+    sbPontoonDraw(el("g", { class: "sleet-ice", "data-pon": n }, L), +n, false, on[n] === "l");
+  });
+}
 var ROADSIG = "";
 function drawRoads() {
   var g = roadLayer();
   if (!g || !G) return;
+  ponDraw(g);
   var f = G.fx,
     parts = [],
     work = [];

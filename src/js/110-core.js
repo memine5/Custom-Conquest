@@ -644,52 +644,16 @@ function build(seed, owners, type, size) {
       if (zone[n] === z) sub.push(n);
     });
     if (!sub.length) continue;
-    var cx = 0,
-      cy = 0,
-      d2 = "",
-      ar = 0,
-      ec = {};
-    sub.forEach(function (n) {
-      var pl = vor.cellPolygon(n);
-      cx += pts[n][0];
-      cy += pts[n][1];
-      ar += parea(pl);
-      d2 +=
-        "M" +
-        pl
-          .map(function (q) {
-            return q[0].toFixed(1) + " " + q[1].toFixed(1);
-          })
-          .join("L") +
-        "Z";
-      for (var m = 0; m < pl.length - 1; m++) {
-        var a = pl[m],
-          b = pl[m + 1],
-          ka = a[0].toFixed(2) + "," + a[1].toFixed(2),
-          kb = b[0].toFixed(2) + "," + b[1].toFixed(2),
-          key = ka < kb ? ka + "|" + kb : kb + "|" + ka;
-        if (ec[key]) ec[key].n++;
-        else ec[key] = { n: 1, a: a, b: b };
-      }
-    });
-    var bd = Object.keys(ec)
-      .filter(function (k) {
-        return ec[k].n === 1;
-      })
-      .map(function (k) {
-        var e = ec[k];
-        return "M" + e.a[0].toFixed(1) + " " + e.a[1].toFixed(1) + "L" + e.b[0].toFixed(1) + " " + e.b[1].toFixed(1);
-      })
-      .join("");
+    var gz = zoneGeom(sub, vor, pts);
     sub.forEach(function (n) {
       map[n] = cells.length;
     });
     cells.push({
       sites: sub,
-      p: [cx / sub.length, cy / sub.length],
-      d: d2,
-      bd: bd,
-      area: ar,
+      p: gz.p,
+      d: gz.d,
+      bd: gz.bd,
+      area: gz.area,
       out: !!outer[sub[0]],
       t: "sea",
       sea: true,
@@ -733,44 +697,61 @@ function holder(r) {
   for (var i = 1; i < g.cells.length; i++) if (cells[g.cells[i]].owner !== o) return 0;
   return o;
 }
-function zoneGeom(sites) {
-  var d = "",
-    ar = 0,
+/* the outline of a space made of one or more map pieces. d = the outside as closed loops (no lines between its own pieces, a hole is
+   its own loop running the other way), bd = the same border */
+function zoneGeom(sites, vor, pts) {
+  vor = vor || VOR;
+  pts = pts || PTS;
+  var ar = 0,
     cx = 0,
     cy = 0,
-    ec = {};
+    ec = {},
+    k1 = function (q) {
+      return q[0].toFixed(2) + "," + q[1].toFixed(2);
+    },
+    pt = function (q) {
+      return q[0].toFixed(1) + " " + q[1].toFixed(1);
+    };
   sites.forEach(function (n) {
-    var pl = VOR.cellPolygon(n);
-    cx += PTS[n][0];
-    cy += PTS[n][1];
+    var pl = vor.cellPolygon(n);
+    cx += pts[n][0];
+    cy += pts[n][1];
     ar += parea(pl);
-    d +=
-      "M" +
-      pl
-        .map(function (q) {
-          return q[0].toFixed(1) + " " + q[1].toFixed(1);
-        })
-        .join("L") +
-      "Z";
     for (var m = 0; m < pl.length - 1; m++) {
-      var a = pl[m],
-        b = pl[m + 1],
-        ka = a[0].toFixed(2) + "," + a[1].toFixed(2),
-        kb = b[0].toFixed(2) + "," + b[1].toFixed(2),
+      var ka = k1(pl[m]),
+        kb = k1(pl[m + 1]),
         key = ka < kb ? ka + "|" + kb : kb + "|" + ka;
+      if (ka === kb) continue;
       if (ec[key]) ec[key].n++;
-      else ec[key] = { n: 1, a: a, b: b };
+      else ec[key] = { n: 1, a: pl[m], b: pl[m + 1], ka: ka, kb: kb };
     }
   });
-  var bd = Object.keys(ec)
-    .filter(function (k) {
-      return ec[k].n === 1;
-    })
-    .map(function (k) {
-      var e = ec[k];
-      return "M" + e.a[0].toFixed(1) + " " + e.a[1].toFixed(1) + "L" + e.b[0].toFixed(1) + " " + e.b[1].toFixed(1);
-    })
-    .join("");
+  var out = Object.keys(ec)
+      .map(function (k) {
+        return ec[k];
+      })
+      .filter(function (e) {
+        return e.n === 1;
+      }),
+    from = {},
+    d = "",
+    bd = "";
+  out.forEach(function (e) {
+    (from[e.ka] = from[e.ka] || []).push(e);
+    bd += "M" + pt(e.a) + "L" + pt(e.b);
+  });
+  out.forEach(function (e) {
+    if (e.u) return;
+    var lp = [];
+    while (e && !e.u) {
+      e.u = 1;
+      lp.push(pt(e.a));
+      e = (from[e.kb] || []).filter(function (x) {
+        return !x.u;
+      })[0];
+    }
+    if (lp.length) d += "M" + lp.concat(lp[0]).join("L") + "Z";
+  });
   return { d: d, bd: bd, area: ar, p: [cx / sites.length, cy / sites.length] };
 }
 function rebuildNb() {
@@ -1523,7 +1504,7 @@ function give(n, f) {
   save();
 }
 function log(s) {
-  logs.unshift(s);
+  logs.unshift(s + logTag(s));
   if (logs.length > 500) logs.length = 500;
 }
 function plog(k, s) {
@@ -1883,20 +1864,7 @@ function render() {
       "</b>";
     tot.appendChild(r);
   });
-  var vlogs = logs
-    .map(function (l) {
-      return logVis(l, logViewer());
-    })
-    .filter(function (l) {
-      return l !== null;
-    });
-  document.getElementById("log").innerHTML = vlogs.length
-    ? vlogs
-        .map(function (l) {
-          return "<li>" + l + "</li>";
-        })
-        .join("")
-    : "<li>The realm waits for its first conquest.</li>";
+  logDraw();
   if (G) {
     applyRoleUI();
     drawTokens();
@@ -2418,11 +2386,11 @@ function reachCore(idm) {
       if (!fly && !seaN && cells[c].sea && !(rb && c !== from) && !walkSea(c, acting)) continue;
     }
     sMvNb(c, acting).forEach(function (w) {
-      var nd = d + 1 + (gasAt(w, acting) ? 1 : 0) + blzCost(c, w) + (seaN > 0 && !fly && pontoonAt(w) ? 1 : 0),
+      var nd = d + 1 + (gasAt(w, acting) ? 1 : 0) + blzCost(c, w) + (seaN > 0 && !fly && pontoonAt(w, acting) ? 1 : 0),
         worm = cells[c].nb.indexOf(w) < 0; /* a wormhole link: preferred over normal movement when it is as short */
       if (!fly && !worm && mevWall(c, w)) return; /* The Sundering */
       if (dist[w] !== undefined && (dist[w] < nd || (dist[w] === nd && !worm))) return;
-      if (nd > mv && seaN > 0 && !fly && pontoonAt(w)) return; /* a ship needs both moves for a pontoon */
+      if (nd > mv && seaN > 0 && !fly && pontoonAt(w, acting)) return; /* a ship needs both moves for a pontoon */
       if (rb && !seaN && !fly && c !== from && cells[c].sea && cells[w].sea && !walkSea(w, acting)) return;
       if (!fly) {
         if (seaN > 0) {
@@ -2579,7 +2547,7 @@ function routeViaTry(idm, seat, via, n) {
         1 +
         (gasAt(route[j], seat) ? 1 : 0) +
         blzCost(route[j - 1], route[j]) +
-        (seaN > 0 && !fly && pontoonAt(route[j]) ? 1 : 0);
+        (seaN > 0 && !fly && pontoonAt(route[j], seat) ? 1 : 0);
     if (cost > mv || route.length > 40) return null;
     return { mid: route.slice(1, -1), cost: cost };
   } finally {
@@ -3245,7 +3213,7 @@ function conquest() {
       return;
     var o = {};
     G.units.forEach(function (u) {
-      if (u.at === n && !u.ag) o[u.owner] = 1;
+      if (u.at === n && !u.ag && !u.dead && u.owner !== 9) o[u.owner] = 1;
     });
     var k = Object.keys(o).map(Number);
     if (k.length === 2 && allied(k[0], k[1]) && !c.dungeon && !(c.sea ? 0 : fatedAt(n))) {
@@ -3336,7 +3304,7 @@ function nextPhase() {
       u.left = d
         ? Math.max(
             0,
-            mvOf(u) +
+            mvOf(u) -
               (hasSt(u, "Slowed") && !priClean(u) ? 1 : 0) -
               stormPen(u),
           )
@@ -3382,6 +3350,7 @@ function nextPhase() {
       G.gold[k] += iv;
       if (G.fx.expd) G.fx.expd[k] = 0;
     });
+    G.fx.incn = (G.fx.incn || 0) + 1;
     winCheck("end");
     log(
       "Income collected: " +
@@ -3717,12 +3686,18 @@ var upOpen = false,
   upDrag = null;
 function unitTip(d, anchor) {
   var t = document.getElementById("utip");
+  if (typeof d === "function") d = d();
   if (!t || !d) return;
+  /* out of .app, so that the phone buttons (children of the body) never lie on top of it */
+  if (t.parentNode !== document.body) document.body.appendChild(t);
   t.innerHTML = "";
+  t.classList.remove("tall");
+  t.classList.toggle("wide", !!d.rwd);
   var h3 = mk("h3", (d.icon || "\u2694\ufe0f") + " " + d.name + (d.elite ? " \u2605" : ""));
   t.appendChild(h3);
   var bd = d.elite && d.base ? def(d.base) : null;
   t.appendChild(mk("div", (d.role || "") + (bd ? " \u00b7 elite " + bd.name : ""), "role"));
+  uRoleLines(t, d);
   var st = mk("div", null, "tst");
   [
     ["Lvl", d.lvl],
@@ -3737,6 +3712,7 @@ function unitTip(d, anchor) {
     st.appendChild(c);
   });
   t.appendChild(st);
+  if (d.wb) bossTipBlock(t, "btwb", "Worldbound", d.wb);
   (d.kw || []).forEach(function (k) {
     if (/^durable$/i.test(k.n)) return;
     var p = mk("p", null, "kwl");
@@ -3754,7 +3730,10 @@ function unitTip(d, anchor) {
     p.appendChild(mk("span", ": " + x.t));
     t.appendChild(p);
   });
+  if (d.rwd) bossTipBlock(t, "btrw", "Reward", d.rwd);
   t.hidden = false;
+  t.scrollTop = 0;
+  if (t.offsetHeight > innerHeight - 16) t.classList.add("tall");
   var r = anchor.getBoundingClientRect(),
     w = t.offsetWidth,
     hh = t.offsetHeight,
@@ -3773,6 +3752,7 @@ function cardTip(c, anchor) {
   var t = document.getElementById("utip");
   if (!t || !c) return;
   t.innerHTML = "";
+  t.classList.remove("tall", "wide");
   var dd = deckById(c.deck);
   t.appendChild(mk("h3", c.name));
   t.appendChild(
@@ -3825,6 +3805,7 @@ function hideTip() {
 }
 function tipOn(el, d) {
   if (!d) return;
+  el.__tip = d; /* press and hold on a touch screen (998-unit-roles) */
   if (window.matchMedia && !window.matchMedia("(hover:hover)").matches) return;
   el.addEventListener("mouseenter", function () {
     unitTip(d, el);
@@ -4029,7 +4010,7 @@ function spaceFx(n) {
   });
   [
     ["gas", "☣️", "Noxious gas", "Enemy units that move through this space have their move score reduced by 1."],
-    ["rot", "🦠", "Miasma", "Enemy units that move through this space get -1 to their next attack roll."],
+    ["rot", "🦠", "Miasma", "Enemy units that move through this space get -1 to their next attack roll (d6 rolls excepted)."],
   ].forEach(function (m) {
     ((G.fx && G.fx[m[0]]) || []).forEach(function (x) {
       if (x.at !== n || G.turn < x.t || G.turn > x.t + 2 || fogged(n)) return;
@@ -4091,6 +4072,7 @@ function _renderUnits() {
     var sa = mk("button", "Select all"),
       cl = mk("button", "Clear");
     sa.type = cl.type = "button";
+    sa.dataset.k = "all"; /* its key is shown on it (998-shortcuts) */
     sa.addEventListener("click", function () {
       mine.forEach(function (u) {
         moveSel[u.id] = true;
@@ -4126,6 +4108,7 @@ function _renderUnits() {
       cq.type = "button";
       cq.title = "Spread the selected units out to fill every neutral or empty enemy space they can reach";
       cq.className = "cqbar";
+      cq.dataset.k = "conq";
       cq.addEventListener("click", function () {
         conquerMove();
       });
@@ -4138,6 +4121,7 @@ function _renderUnits() {
         spb = mk("button", "Spread");
       spb.type = "button";
       spb.className = "cqbar" + (SPREADON ? " on" : "");
+      spb.dataset.k = "spr";
       spb.title = "Pick spaces the selected units can reach and spread them evenly between them";
       spb.addEventListener("click", function () {
         spreadToggle();
@@ -4244,7 +4228,10 @@ function _renderUnits() {
       });
     if (d && !u.dice) {
       t.tabIndex = 0;
-      tipOn(t, uTipDef(u, typeof bossTipDef === "function" ? bossTipDef(u, typeof chTipDef === "function" ? chTipDef(u, typeof abTipDef === "function" ? abTipDef(u, typeof ascTipDef === "function" ? ascTipDef(u, d) : d) : d) : d) : d));
+      /* worked out when the popup opens */
+      tipOn(t, function () {
+        return uTipDef(u, typeof bossTipDef === "function" ? bossTipDef(u, typeof chTipDef === "function" ? chTipDef(u, typeof abTipDef === "function" ? abTipDef(u, typeof ascTipDef === "function" ? ascTipDef(u, d) : d) : d) : d) : d);
+      });
     }
     row.appendChild(t);
     if (!u.dice && typeof statusRow === "function") {

@@ -6,7 +6,7 @@
    zooms out to the whole map, and a tap on a valid space plays the card at once (the card box's Confirm is pressed for you);
    an extra unit / option choice shows only its own pop-up. The layout and the view come back afterwards. */
 var MOBPK = { on: false, vb: null, hand: false, key: "", t: 0 };
-var MOBBOXK = ["n", "mix", "smix", "fuse", "bmu", "tkn"];
+var MOBBOXK = ["n", "mix", "smix", "fuse", "bmu", "tkn", "oa_fs"];
 function mobPort() {
   var b = document.body;
   return b.classList.contains("mob") && b.classList.contains("mobport");
@@ -23,7 +23,7 @@ function mobNeedsBox() {
   return (
     !!fxSt &&
     specOf(fxSt.id).some(function (q) {
-      return MOBBOXK.indexOf(q) >= 0;
+      return MOBBOXK.indexOf(q) >= 0 && !(q === "oa_fs" && !oaFaith(acting)); /* no Faith = nothing to set */
     })
   );
 }
@@ -92,6 +92,7 @@ function mobPickEnd() {
 /* a refused play goes back to picking the last space, with the reason in the banner */
 function mobPickBack(err) {
   if (!fxSt) return;
+  fxSt.noau = 1; /* do not fill the refused choice in again */
   var ks = specOf(fxSt.id).filter(function (q) {
     return SPACEK.indexOf(q) >= 0 && fxSt.p[q] !== undefined && fxSt.p[q] !== "";
   });

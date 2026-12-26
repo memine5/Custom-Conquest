@@ -176,6 +176,7 @@ function rwSideBtns(row, b, o, withRetreat) {
       } catch (e) {}
       rtStart(b, o);
     });
+  rb.dataset.k = "b-ret"; /* its key is shown on it (998-shortcuts) */
   if (!rt) {
     rb.disabled = true;
     rb.title = rtWhy(b, o, withRetreat);
@@ -185,6 +186,7 @@ function rwSideBtns(row, b, o, withRetreat) {
     RWOPEN = null;
     rfStart(b, o);
   });
+  rf.dataset.k = "b-rei";
   if (!Object.keys(reinfOptions(b, o)).length) {
     rf.disabled = true;
     rf.title = "No units are close enough to join this battle.";
@@ -229,7 +231,7 @@ function rwUI() {
   }
   var nd0 = w.need || [],
     mine = nd0.filter(function (o) {
-      return ctl(o) && !w.ok[o];
+      return ctl(o) && !w.ok[o] && !fteOn(o, w.at);
     }),
     wait = nd0.filter(function (o) {
       return !w.ok[o] && !ctl(o);
@@ -245,7 +247,17 @@ function rwUI() {
         .map(function (o) {
           return Object.keys(reinfOptions(b, o)).length + "/" + retreatOptions(b, o).length;
         })
+        .join(",") +
+      "|" +
+      fteAll()
+        .map(function (x) {
+          return x.o;
+        })
         .join(",");
+  if (!mine.length && !wait.length) {
+    bar.hidden = true;
+    return;
+  }
   if (bar.dataset.sig === sig && !bar.hidden) return;
   bar.dataset.sig = sig;
   bar.innerHTML = "";
@@ -254,15 +266,14 @@ function rwUI() {
     mine.forEach(function (o) {
       var row = mk("div", null, "rwr");
       if (mine.length > 1 || !multi()) row.appendChild(mk("span", F[o].name + ": ", "rwk"));
-      row.appendChild(
-        rwBtn("⚔️ Fight on", "pri", function () {
-          var e = perform({ a: "rwgo", as: o, at: b.at });
-          if (e) {
-            bmsg = e;
-            render();
-          }
-        }),
-      );
+      var go = rwBtn("⚔️ Fight on", "pri", function () {
+        var e = perform({ a: "rwgo", as: o, at: b.at });
+        if (e) {
+          bmsg = e;
+          render();
+        }
+      });
+      row.appendChild(go);
       rwSideBtns(row, b, o, true);
       bar.appendChild(row);
     });
@@ -282,6 +293,20 @@ function rwUI() {
         "rww",
       ),
     );
+  /* phones: plain short labels, so all four answers fit beside each other */
+  bar.classList.toggle("rw1", mine.length === 1);
+  if (document.body.classList.contains("mob"))
+    bar.querySelectorAll("button").forEach(function (x) {
+      x.textContent = x.textContent.replace(/^[^A-Za-z]+/, "");
+    });
+  /* the lock on Fight on, and the lit buttons of my sides that have it locked (in the arena its title has them) */
+  Array.prototype.forEach.call(bar.querySelectorAll(".rwr"), function (r, i) {
+    fteDress(r.querySelector(".pri"), mine[i], b.at);
+  });
+  if (!ARN || mine.length)
+    fteAll().forEach(function (x) {
+      if (x.at === b.at) bar.appendChild(fteLit(x));
+    });
   bar.hidden = false;
   try {
     camBattle(b.at);

@@ -212,8 +212,6 @@ function riseAt(n, k, want) {
     var pp = t.getAttribute("data-tok").split("|");
     if (k && +pp[1] !== k) return;
     if (want && want !== "*" && pp[2] !== want) return;
-    t.style.transformBox = "fill-box";
-    t.style.transformOrigin = "50% 100%";
     t.animate(
       [
         { translate: "0 22px", scale: "1 .1", opacity: 0 },

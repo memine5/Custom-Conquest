@@ -403,6 +403,7 @@ function doBmPick(k, j) {
     return "";
   }
   C.hand[k].push(id);
+  bonusAdd(C, k, id);
   log(F[k].name + " copies a card from " + F[q].name + "’s deck; their deck stays as it is.");
   return "";
 }

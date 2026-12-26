@@ -1,0 +1,31 @@
+// Requests IZ and JH online: a guest locks and unlocks Fight on, waiting names on both screens, tab title, last setup with a guest already seated.
+const {setup,toPh,nextPh}=require('./harness');let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}else console.log('ok',m)};
+(async()=>{const S=await setup({ctx:{reducedMotion:'reduce'},lobby:async(H,Gp)=>{
+ const g0=await Gp.evaluate(()=>{const N=RealmDebug().NET;return [N.seat,N.lobby.cfg[N.seat].kn,N.lobby.cfg[N.seat].col]});
+ await H.evaluate(()=>{const st=RealmLastSetup.read(true);st.mt='ring';st.seats[2]={off:true};st.seats[4]={off:true};st.set.elites=false;RealmLastSetup.apply(st)});await H.waitForTimeout(700);
+ const g1=await Gp.evaluate(()=>{const N=RealmDebug().NET,L=N.lobby,b=document.getElementById('lm-last');return {s:[N.seat,L.cfg[N.seat].kn,L.cfg[N.seat].col],off:L.cfg[N.seat].off,mt:L.mt,el:L.set.elites,f:L.cfg[4].off,b:!b||b.hidden}});
+ ok(JSON.stringify(g1.s)===JSON.stringify(g0)&&!g1.off,'the guest keeps seat, name and colour');ok(g1.mt==='ring'&&g1.el===false&&g1.f,'and sees the old setup');
+ ok(g1.b,'only the host has the button')}});
+const {H,Gp}=S;const wait=(p,f,ms,a)=>p.waitForFunction(f,a,{timeout:ms||8000}).then(()=>true).catch(()=>false);
+await H.evaluate(()=>document.getElementById('nextph').click());
+ok(await wait(H,()=>/^Waiting for/.test(document.getElementById('nextph').textContent)&&document.querySelectorAll('#nextph .wtd').length===1),'host sees who is left: '+await H.evaluate(()=>document.getElementById('nextph').textContent));
+ok(await wait(Gp,()=>/Your turn/.test(document.title)),'the guest tab reads Your turn');
+ok(!/Your turn/.test(await H.title()),'the host tab does not');
+await Gp.evaluate(()=>document.getElementById('nextph').click());ok(await wait(Gp,()=>!/Your turn/.test(document.title)),'and it goes back');
+await toPh(S,'Move');
+await H.evaluate(()=>{const D=RealmDebug(),G=D.G,C=D.cells;const X=C.findIndex((c,i)=>!c.sea&&!c.dungeon&&!c.cap&&!G.units.some(u=>u.at===i));
+ for(let i=0;i<8;i++)for(const o of [1,2])G.units.push({id:G.nid++,def:'dragon',owner:o,at:X,hp:60,left:0});D.perform({a:'allycancel',to:3})});
+await nextPh(S,1);for(const p of [H,Gp])await p.evaluate(()=>document.getElementById('nextph').click());
+const btn=(p,re)=>p.evaluate(re=>{const b=[...document.querySelectorAll('#rwbar button')].find(b=>new RegExp(re).test(b.textContent));if(b){b.click();return 1}return 0},re);
+const rd=()=>H.evaluate(()=>{const b=RealmDebug().G.battles[0];return b.done?-1:b.round});
+const menu=(p,ms)=>wait(p,()=>{const b=document.getElementById('rwbar');return b&&!b.hidden&&!!b.querySelector('.ftgo')},ms||15000);
+ok(await menu(Gp),'the guest gets the menu');await Gp.click('#rwbar .ftgo',{button:'right'});
+ok(await wait(H,()=>{const G=RealmDebug().G;return G.rwin&&G.rwin.ok[2]},15000),'the host answers for the guest');
+ok(!await H.evaluate(()=>!!document.querySelector('.ftlk')),'the host player is not told');
+ok(await wait(Gp,()=>!!document.querySelector('.arhd .ftlk')),'the guest has a lit button in the battle title');
+let r0=await rd();ok(await menu(H),'host menu');await btn(H,'Fight on');
+ok(await wait(H,r=>{const G=RealmDebug().G,b=G.battles[0];return b.round>r&&G.rwin&&G.rwin.ok[2]},15000,r0),'next round: the guest side went on by itself');
+await Gp.evaluate(()=>{const b=document.querySelector('.ftlk');b&&b.click()});await H.waitForTimeout(400);
+ok(await menu(H),'host menu again');await btn(H,'Fight on');ok(await menu(Gp),'after unlocking the guest is asked again');
+const er=S.errs.filter(e=>!/ERR_FAILED/.test(e));ok(!er.length,'no page errors '+er.slice(0,3));
+console.log(bad?bad+' FAIL':'ALL PASS');await S.b.close();process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.stack);process.exit(1)});

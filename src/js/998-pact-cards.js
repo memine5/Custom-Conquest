@@ -1,5 +1,5 @@
 /* ===== Pact deck (Request HU), part 3: the 16 card effects. ===== */
-STATUS.Hexed = { ic: "🌹", kind: "neg", t: "Rolls with -1 and units attacking it roll with +1." };
+STATUS.Hexed = { ic: "🌹", kind: "neg", t: "Rolls with -1 (d6 rolls excepted) and units attacking it roll with +1." };
 SPACEK.push("pa_en2", "pa_mode", "pa_pl");
 OPTPK.pa_en2 = 1;
 OPTPK.pa_mode = 0;

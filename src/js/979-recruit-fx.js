@@ -122,6 +122,7 @@ var RCP = {
     var pole = mfx(g, "line", { x1: x, y1: y + 14, x2: x, y2: y - 16, stroke: "#d9c8a0", "stroke-width": 2.4, "stroke-linecap": "round" });
     rcA(pole, [{ transform: "scaleY(0)", opacity: 0 }, { transform: "scaleY(1)", opacity: 1 }], { duration: 450, easing: "ease-out" });
     var f = mfx(g, "path", { d: "M" + x + " " + (y - 16) + " l18 5 l-18 6 Z", fill: col, stroke: "#1a1206", "stroke-width": 1 });
+    f.style.transformBox = "view-box";
     f.style.transformOrigin = x + "px " + (y - 16) + "px";
     rcA(f, [{ opacity: 0, transform: "scaleX(0)" }, { opacity: 1, transform: "scaleX(1)" }], { duration: 450, delay: 350, easing: "ease-out" });
     rcRing(g, x, y + 4, 30, 500, "#d9bd78", 3);
@@ -206,6 +207,7 @@ var RCP = {
     ["M0 0 q-14 -12 -26 -4 q10 2 14 10 z", "M0 0 q14 -12 26 -4 q-10 2 -14 10 z"].forEach(function (d, i) {
       var wg = mfx(g, "g", { transform: "translate(" + x + " " + (y - 2) + ")" }),
         w = mfx(wg, "path", { d: d, fill: "#5a1a1a", stroke: "#220808", "stroke-width": 1 });
+      w.style.transformBox = "view-box";
       w.style.transformOrigin = "0px 0px";
       w.style.transformBox = "view-box";
       rcA(w, [{ opacity: 0, transform: "scaleY(.2)" }, { opacity: 1, transform: "scaleY(1.2)", offset: 0.35 }, { opacity: 1, transform: "scaleY(.3)", offset: 0.6 }, { opacity: 1, transform: "scaleY(1)", offset: 0.8 }, { opacity: 0, transform: "scaleY(.5)" }], { duration: 1100, delay: 200 });
@@ -235,6 +237,7 @@ var RCP = {
     var h = mfx(g, "path", { d: "M" + (x - 16) + " " + (y + 4) + " h32 l-6 9 h-20 z", fill: "#6a4a28", stroke: "#2a1a08", "stroke-width": 1 });
     rcA(h, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "translateY(0)" }], { duration: 650, delay: 150, easing: "ease-out" });
     var s = mfx(g, "path", { d: "M" + x + " " + (y + 3) + " v-22 l14 14 z", fill: col, stroke: "#222", "stroke-width": 1 });
+    s.style.transformBox = "view-box";
     s.style.transformOrigin = x + "px " + (y + 3) + "px";
     rcA(s, [{ opacity: 0, transform: "scaleX(0)" }, { opacity: 1, transform: "scaleX(1)" }], { duration: 450, delay: 650, easing: "ease-out" });
     rcBubbles(g, x, y + 6, 6, 100, "#cfe8ff");
@@ -608,11 +611,10 @@ function rcEnter(id, o, at, dl) {
       el = gh;
     }
     var kf = r[0].map(function (f) {
-      var o2 = { transformBox: "fill-box", transformOrigin: "50% calc(50% + " + r[3] + "px)" };
+      var o2 = { transformOrigin: x + "px " + (y + r[3]) + "px" };
       for (var k in f) o2[k] = f[k];
       return o2;
     });
-    el.style.transformBox = "fill-box";
     try {
       el.animate(kf, { duration: D, delay: delay, easing: r[2], fill: "backwards" });
     } catch (er) {}
@@ -623,7 +625,6 @@ function rcEnter(id, o, at, dl) {
   setTimeout(function () {
     ent.done = true;
     if (ent.ghost) ent.ghost.remove();
-    else if (ent.el) ent.el.style.transformBox = "";
   }, dl + td + D + 120);
   setTimeout(function () {
     try {

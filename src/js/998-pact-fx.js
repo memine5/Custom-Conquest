@@ -147,6 +147,8 @@ var FXPACT = {
       b = mfx(g, "g", { opacity: 0 });
     mfx(b, "rect", { x: x - 11, y: y - 2, width: 22, height: 15, fill: PPC[3], stroke: PPC[1], "stroke-width": 1.4 });
     mfx(b, "line", { x1: x, y1: y - 2, x2: x, y2: y + 13, stroke: PPC[1], "stroke-width": 2 });
+    b.style.transformBox = "fill-box";
+    b.style.transformOrigin = "center";
     an(b, [{ opacity: 0, transform: "translateY(-18px)" }, { opacity: 1, transform: "translateY(0)", offset: 0.25 }, { opacity: 1, offset: 0.75 }, { opacity: 0, transform: "scale(.8)" }], { duration: 1900, easing: "ease-in" });
     var lid = ppFill(mfx(g, "rect", { x: x - 13, y: y - 8, width: 26, height: 6, fill: PPC[2], stroke: PPC[1], "stroke-width": 1.2, opacity: 0 }));
     an(lid, [{ opacity: 0, transform: "translateY(-18px)" }, { opacity: 1, transform: "translateY(0)", offset: 0.25 }, { opacity: 1, transform: "translateY(0) rotate(0)", offset: 0.4 }, { opacity: 1, transform: "translate(8px,-16px) rotate(24deg)", offset: 0.55 }, { opacity: 0, transform: "translate(12px,-22px) rotate(34deg)" }], { duration: 1900 });
@@ -232,6 +234,7 @@ var FXPACT = {
         var a = (i / 5) * 6.283;
         mfx(grp, "circle", { cx: cx + Math.cos(a) * 14, cy: y + Math.sin(a) * 14, r: 2.6, fill: k ? PPC[0] : PPC[2] });
       }
+      grp.style.transformBox = "view-box";
       grp.style.transformOrigin = cx + "px " + y + "px";
       grp.style.transformBox = "view-box";
       an(grp, [{ opacity: 0, transform: "rotate(0deg) scale(.4)" }, { opacity: 1, transform: "rotate(" + (k ? -180 : 180) + "deg) scale(1)", offset: 0.4 }, { opacity: 1, transform: "rotate(" + (k ? -300 : 300) + "deg) scale(1)", offset: 0.75 }, { opacity: 0, transform: "rotate(" + (k ? -360 : 360) + "deg) scale(1.2)" }], { duration: 2000, easing: "ease-in-out" });

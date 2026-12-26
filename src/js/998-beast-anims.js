@@ -1,12 +1,13 @@
 /* ===== Beast animations (request FA): draw = the card leaps out of the tall grass, discard = claw rake and blood ===== */
 /* draw: the card waits low and dark behind the grass with a pair of amber eyes at the top middle, then leaps up out of the grass and lights up */
+/* the clip hides the part of the card below the ground line, so no card shows under the grass (it moves with the card) */
 var BEASTKF = [
-  { opacity: 0, transform: "translateY(50%)", filter: "brightness(.04)" },
-  { opacity: 1, transform: "translateY(50%)", filter: "brightness(.04)", offset: 0.12 },
-  { opacity: 1, transform: "translateY(50%)", filter: "brightness(.04)", offset: 0.5, easing: "cubic-bezier(.2,.7,.3,1)" },
-  { opacity: 1, transform: "translateY(-16%)", filter: "brightness(.6)", offset: 0.68, easing: "ease-in-out" },
-  { opacity: 1, transform: "translateY(3%)", filter: "brightness(1)", offset: 0.82 },
-  { opacity: 1, transform: "none", filter: "none" },
+  { opacity: 0, transform: "translateY(50%)", filter: "brightness(.04)", clipPath: "inset(-16% -16% 50% -16%)" },
+  { opacity: 1, transform: "translateY(50%)", filter: "brightness(.04)", clipPath: "inset(-16% -16% 50% -16%)", offset: 0.12 },
+  { opacity: 1, transform: "translateY(50%)", filter: "brightness(.04)", clipPath: "inset(-16% -16% 50% -16%)", offset: 0.5, easing: "cubic-bezier(.2,.7,.3,1)" },
+  { opacity: 1, transform: "translateY(-16%)", filter: "brightness(.6)", clipPath: "inset(-16% -16% -16% -16%)", offset: 0.68, easing: "ease-in-out" },
+  { opacity: 1, transform: "translateY(3%)", filter: "brightness(1)", clipPath: "inset(-16% -16% -16% -16%)", offset: 0.82 },
+  { opacity: 1, transform: "none", filter: "none", clipPath: "inset(-16% -16% -16% -16%)" },
 ];
 function beastDrawFx(L, W, H, dur) {
   var ew = 22;

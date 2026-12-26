@@ -1000,6 +1000,7 @@ function foHammer(L, x, y, s) {
   mfx(g, "rect", { x: x - 3.5 * s, y: y - 11 * s, width: 7 * s, height: 3.5 * s, rx: 1 * s, fill: "#d5d9de" });
   mfx(g, "rect", { x: x - 3.5 * s, y: y - 1.6 * s, width: 7 * s, height: 1.6 * s, fill: "#4a4e55" });
   g.style.transformBox = "view-box";
+  g.style.transformBox = "view-box";
   g.style.transformOrigin = (x + 20 * s).toFixed(1) + "px " + (y - 5.6 * s).toFixed(1) + "px";
   return g;
 }

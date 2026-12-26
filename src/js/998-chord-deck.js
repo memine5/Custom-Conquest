@@ -22,7 +22,7 @@ BC.chord = [
   [2, "Combat", "Harmony", "Your units in one space get +1 to attack rolls this turn."],
   [2, "Recruit", "Call to Arms", "Your next 3 units this turn cost 50% less."],
   [2, "Any", "Key Change", "Teleport one of your groups to an adjacent space you control."],
-  [2, "Combat", "Dissonance", "Enemy units in one space get -1 to attack rolls this turn."],
+  [2, "Combat", "Dissonance", "Enemy units in one space get -1 to attack rolls this turn (d6 rolls excepted)."],
   [2, "Any", "Tune", "Draw 2 Event cards."],
 ];
 function chId(n) {
@@ -33,7 +33,7 @@ BC.chord.forEach(function (c) {
 });
 
 /* the empowered text of each card, shown as a tab under the description (998-card-tabs.js) */
-var CHTABS = {"War Drums": "Conquer up to 3 spaces.", "Crescendo": "Deal twice as many hits.", "Scout’s Ballad": "Also deal 1d6 hits to it.", "Bardic Inspiration": "All your units roll 1 dice tier higher.", "March": "All your units get +1 move.", "Harmony": "All your units get +1 to attack rolls.", "Call to Arms": "They are free.", "Key Change": "Teleport up to 2 spaces away.", "Dissonance": "All enemy units get -1 to attack rolls.", "Tune": "Gain 10g instead."};
+var CHTABS = {"War Drums": "Conquer up to 3 spaces.", "Crescendo": "Deal twice as many hits.", "Scout’s Ballad": "Also deal 1d6 hits to it.", "Bardic Inspiration": "All your units roll 1 dice tier higher.", "March": "All your units get +1 move.", "Harmony": "All your units get +1 to attack rolls.", "Call to Arms": "They are free.", "Key Change": "Teleport up to 2 spaces away.", "Dissonance": "All enemy units get -1 to attack rolls (d6 rolls excepted).", "Tune": "Gain 10g instead."};
 Object.keys(CHTABS).forEach(function (n) {
   CTAB[chId(n)] = { t: "Empowered", x: CHTABS[n], on: function (k) { return chSong(k); } };
 });

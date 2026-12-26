@@ -128,7 +128,7 @@ function ascAuto(k) {
 }
 /* ---------- the card ---------- */
 FX["sleet-abyssal-ascension"] = function (k) {
-  var f = G.fx;
+  var f = ensureFx(); /* it can be the first card of the game */
   f.asc = f.asc || {};
   if (f.asc[k]) return "You already have Abyssal Ascension.";
   if (ascCapital(k) < 0) return "You need a capital to summon a Herald.";
@@ -379,7 +379,7 @@ function ascUnmask(u) {
     } catch (e) {}
     return cm.apply(this, arguments);
   };
-  /* Horrifying: -1 to enemy attack rolls (not d6) and no reinforcements */
+  /* Horrifying: -1 to enemy attack rolls (998-d6-floor.js leaves d6 rolls out) and no reinforcements */
   function horr(b, o) {
     return inB(b).some(function (u) {
       return !u.dead && kw(u, "horrifying") && foe(u.owner, o);
@@ -390,7 +390,7 @@ function ascUnmask(u) {
     var out = rs.apply(this, arguments);
     try {
       out.forEach(function (x) {
-        if (x.fc !== 6 && horr(b, x.o) && !(x.u && priClean(x.u))) {
+        if (horr(b, x.o) && !(x.u && priClean(x.u))) {
           x.v -= 1;
           x.hit = x.v >= RULES.hit;
         }

@@ -29,10 +29,12 @@ FXKIT["sleet-siren-song"] = function (g, x, y, an, fx, si) {
 /* ---------- Delirium: a turning purple-green spiral, spinning eyes and a shiver ring ---------- */
 FXKIT["sleet-delirium"] = function (g, x, y, an) {
   var sp = mfx(g, "g", {});
+  sp.style.transformBox = "view-box";
   sp.style.transformOrigin = x + "px " + y + "px";
   for (var k = 0; k < 3; k++) {
     var r = mfx(sp, "circle", { cx: x, cy: y, r: 10 + k * 9, fill: "none", stroke: k % 2 ? "#c88cff" : "#8ff0d0", "stroke-width": 2.4, "stroke-dasharray": "14 9", opacity: 0 });
     an(r, [{ opacity: 0, transform: "rotate(0) scale(.4)" }, { opacity: 0.95, transform: "rotate(" + (k % 2 ? -200 : 200) + "deg) scale(1)", offset: 0.35 }, { opacity: 0, transform: "rotate(" + (k % 2 ? -480 : 480) + "deg) scale(1.3)" }], { duration: 2200, delay: k * 120, easing: "ease-in-out" });
+    r.style.transformBox = "view-box";
     r.style.transformOrigin = x + "px " + y + "px";
   }
   sthEyes(g, x, y, 7, an, 100, "#c88cff");
@@ -46,6 +48,7 @@ FXKIT["sleet-delirium"] = function (g, x, y, an) {
 FXKIT["sleet-drowned-dominion"] = function (g, x, y, an, fx, si) {
   var dl = (si || 0) * 90;
   var tide = mfx(g, "ellipse", { cx: x, cy: y, rx: 36, ry: 24, fill: "rgba(70,170,160,.55)", opacity: 0 });
+  tide.style.transformBox = "view-box";
   tide.style.transformOrigin = x + "px " + y + "px";
   an(tide, [{ opacity: 0, transform: "translateX(-60px) scale(.4)" }, { opacity: 0.9, transform: "translateX(0) scale(1)", offset: 0.4 }, { opacity: 0.5, transform: "scale(1.15)", offset: 0.75 }, { opacity: 0, transform: "scale(1.3)" }], { duration: 1700, delay: dl, easing: "ease-out" });
   for (var i = 0; i < 9; i++) {
@@ -74,6 +77,7 @@ FXKIT["sleet-spreading-madness"] = function (g, x, y, an) {
   fxRunes(g, x, y, 30, an, 100, "#c88cff");
   var v = mfx(g, "circle", { cx: x, cy: y, r: 46, fill: "rgba(160,90,220,.28)", opacity: 0 });
   an(v, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1)", offset: 0.4 }, { opacity: 0, transform: "scale(1.5)" }], { duration: 1800, delay: 150, easing: "ease-out" });
+  v.style.transformBox = "view-box";
   v.style.transformOrigin = x + "px " + y + "px";
 };
 /* ---------- Abyssal Ascension (played): a rune circle at the capital and a green pillar with tentacles ---------- */

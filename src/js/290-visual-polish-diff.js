@@ -306,7 +306,7 @@ function polWin(w, why) {
   box.appendChild(br);
   o.appendChild(box);
   var cols = [col, "#ffd877", "#fff3c4", "#e8c06a", col];
-  for (var i = 0; i < 90; i++) {
+  for (var i = 0; i < (reduceMo() ? 0 : 90); i++) {
     var c = document.createElement("i");
     c.className = "pwc";
     c.style.left = Math.random() * 100 + "%";
@@ -392,17 +392,22 @@ function polRender() {
   var own = cells.map(function (c) {
     return c.owner + "/" + (c.own2 || 0);
   });
-  if (POL.own && on) {
-    var ch = [];
+  if (POL.own) {
+    var ch = [],
+      cdl = {};
     own.forEach(function (v, n) {
       if (v !== POL.own[n]) ch.push(n);
     });
-    if (ch.length && ch.length <= 40) {
+    /* a kingdom that goes out gives up all its spaces at once: its own scene shows that (998-knocked-out) */
+    if (ch.length && ch.length <= 40 && !(G.fx && G.fx.outs > MOM.look.outs)) {
       ch.forEach(function (n, i) {
-        if (fogged(n)) return;
+        cdl[n] = on ? Math.min(i, 12) * 70 : 0;
+        if (fogged(n) || !on) return;
         var o = cells[n].owner;
-        polRipple(n, o && F[o] ? F[o].c : "#cbb98a", Math.min(i, 12) * 70);
+        polRipple(n, o && F[o] ? F[o].c : "#cbb98a", cdl[n]);
       });
+      /* a captured space that completes a region: the glow goes on around its border (998-region-done) */
+      if (UI && UI.screen === "game" && !SIMQUIET) rgnCaptured(ch, POL.own, cdl, on);
     }
   }
   POL.own = own;
@@ -424,7 +429,8 @@ function polRender() {
       }
     });
   POL.reg = rg;
-  var gd = (G.gold || []).slice();
+  var gd = (G.gold || []).slice(),
+    paid = coinIncome();
   if (POL.gold && on && !G.sandbox) {
     actSeats().forEach(function (k, i) {
       var a = POL.gold[k],
@@ -432,6 +438,8 @@ function polRender() {
       if (a === undefined || b === undefined || a === b) return;
       var chip = document.querySelectorAll("#hud .chip2")[i];
       if (chip) {
+        /* income: coins fly to the counter (998-coins) */
+        if (paid && k === acting && ctl(k) && coinFly(k, a, b)) return;
         chip.classList.remove("polbump");
         void chip.offsetWidth;
         chip.classList.add("polbump");
@@ -461,10 +469,8 @@ function polRender() {
   }
   POL.ph = pk;
   var ov = !!(G.win && G.win.over);
-  if (POL.over === false && ov && on)
-    setTimeout(function () {
-      polWin(G.win.over.w, G.win.over.why);
-    }, 600);
+  /* the end scene plays first and then calls polWin (998-end-scene) */
+  if (POL.over === false && ov && document.body.animate) endStart();
   POL.over = ov;
   try {
     watchCastles();
@@ -566,8 +572,6 @@ function polTok() {
   Object.keys(ks).forEach(function (k, i) {
     var t = tokG.querySelector('[data-tok="' + k + '"]');
     if (!t || !t.animate) return;
-    t.style.transformBox = "fill-box";
-    t.style.transformOrigin = "center";
     t.animate([{ scale: "0.2", opacity: 0 }, { scale: "1.25", opacity: 1, offset: 0.6 }, { scale: "1" }], {
       duration: 480,
       delay: i * 40,

@@ -20,7 +20,7 @@ BC.beast = [
   [1, "Any", "Hidden Nest", "Pick a dungeon. Double its guardians until it is defeated."],
   [1, "Income", "Trophy Pelts", "Gain 2g for each allied guardian you have (max 10g)."],
   [1, "Recruit", "Tribal Drums", "Pick a space with allied guardians. It gains 1 allied guardian for each dungeon you have defeated (max 4)."],
-  [3, "Any", "Command", "Pick a space with allied guardians and give them an order. They follow it from the next Move phase. Go to a space and wait there. Hunt an enemy group. Attack a dungeon, and you gain its rewards if they win. Defend a space by attacking enemy groups within 2 spaces. Scatter to hunt different enemy groups."],
+  [3, "Any", "Command", "Pick a space with allied guardians and give them an order. They follow it from the next Move phase. Go to a space, then hunt again. Hunt an enemy group. Attack a dungeon, and you gain its rewards if they win. Defend a space by attacking enemy groups within 2 spaces. Scatter to hunt different enemy groups."],
 ];
 function bsId(n) {
   return "beast-" + slug(n);
@@ -184,7 +184,7 @@ function bsTargets(u) {
   }
   return all;
 }
-/* where a guardian is heading this Move phase: {goal: {space: 1}, hold: stay if already on it, dun: may step into the dungeon} */
+/* where a guardian is heading this Move phase: {goal: {space: 1}, hold: a goal to stay on, dun: may step into the dungeon} */
 function bsGoal(u) {
   var o = u.ord;
   if (o && o.t === "dun" && ((G.dTok && G.dTok[o.at]) || 0) !== (o.tok || 0)) {
@@ -233,41 +233,68 @@ function bsGoal(u) {
   });
   return { goal: g, hold: false };
 }
-function bsMoveOne(u) {
-  var gl = bsGoal(u),
-    goal = gl.goal;
-  if (!Object.keys(goal).length) return;
-  if (goal[u.at]) {
-    if (u.tg && !gl.hold) delete u.tg;
-    return;
-  }
+/* the steps from u to the nearest goal space (empty = no way there) */
+function bsWay(at, goal, dun) {
   var dist = {},
     par = {},
-    q = [u.at],
+    q = [at],
     best = -1;
-  dist[u.at] = 0;
+  dist[at] = 0;
   for (var i = 0; i < q.length && best < 0; i++)
     cells[q[i]].nb.forEach(function (w) {
-      if (dist[w] !== undefined || !(bsLand(w) || w === gl.dun)) return;
+      if (dist[w] !== undefined || !(bsLand(w) || w === dun)) return;
       dist[w] = dist[q[i]] + 1;
       par[w] = q[i];
-      if (w !== gl.dun) q.push(w);
+      if (w !== dun) q.push(w);
       if (goal[w] && best < 0) best = w;
     });
-  if (best < 0) return;
+  if (best < 0) return [];
   var path = [best];
-  while (par[path[0]] !== u.at) path.unshift(par[path[0]]);
-  var route = [u.at];
-  for (var s = 0; s < 2 && s < path.length; s++) {
-    route.push(path[s]);
-    if (bsFoesAt(u.owner, path[s]).length) break;
+  while (par[path[0]] !== at) path.unshift(par[path[0]]);
+  return path;
+}
+function bsMoveOne(u) {
+  var left = 2,
+    at = u.at,
+    route = [at],
+    stop = false;
+  /* "Go to a space" ends on arrival: steps that are left are used to hunt, like any other guardian */
+  while (left > 0 && !stop) {
+    u.at = at;
+    var gl = bsGoal(u),
+      goal = gl.goal;
+    if (!Object.keys(goal).length) break;
+    if (goal[at]) {
+      if (u.ord && u.ord.t === "go") {
+        delete u.ord;
+        continue;
+      }
+      if (u.tg && !gl.hold) delete u.tg;
+      break;
+    }
+    var path = bsWay(at, goal, gl.dun);
+    if (!path.length) break;
+    for (var s = 0; left > 0 && s < path.length; s++) {
+      at = path[s];
+      route.push(at);
+      left--;
+      if (bsFoesAt(u.owner, at).length) {
+        stop = true;
+        break;
+      }
+    }
+    u.at = at;
+    if (goal[at] && u.ord && u.ord.t === "go") delete u.ord;
+    else {
+      if (goal[at] && u.tg) delete u.tg;
+      break;
+    }
   }
+  u.at = at;
   if (route.length < 2) return;
-  u.at = route[route.length - 1];
   u.moved = true;
   u.left = 0;
   bossGlide(u, route);
-  if (u.tg && goal[u.at]) delete u.tg;
 }
 function bsMoveAll() {
   bsAllies().forEach(function (u) {
@@ -439,7 +466,7 @@ function bsGk(u) {
     }
     if (kind === "bt_od") {
       [
-        ["go", "Go to a space", "They walk to a space you pick and wait there."],
+        ["go", "Go to a space", "They walk to a space you pick. Once there, they hunt again."],
         ["hunt", "Hunt an enemy group", "They hunt the enemy group you pick until they reach it."],
         ["dun", "Attack a dungeon", "They walk into a dungeon you pick and fight it. If they win, you gain its rewards."],
         ["def", "Defend a space", "They walk to a space you pick and hold it. Enemy groups within 2 spaces are attacked, then they walk back."],

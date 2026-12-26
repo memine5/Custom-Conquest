@@ -13,8 +13,99 @@ var CLAREAS = {
 };
 var CHANGELOG = [
   {
-    v: 12,
+    v: 13,
     cur: true,
+    title: "Everything since the last merge",
+    areas: [
+      [
+        "rules",
+        [
+          "New win condition, Knocked out, on by default: a player with no castle or Citadel left is out at once, and the last kingdom standing wins. Their units stay behind as neutral guards. Turn it off in the lobby.",
+          "Walls now go on spaces you or your allies control. On the edge of your land they block every border with spaces you don’t control. Inside your land they block up to 3 borders that face away from your nearest castle.",
+          "Pontoons only slow enemy ships now. Your own and allied ships pass freely.",
+          "Stone Roads take the shortest route to your capital. Between equal routes they reuse road that is already there, then prefer land.",
+          "Dungeon depths is on by default.",
+          "Effects that give -1 to attack rolls never make a d6 roll worse, so a 6 on a d6 is never turned into a miss. A -1 can still cancel a +1.",
+        ],
+      ],
+      [
+        "cards",
+        [
+          "Point at a card you can play, or lift it with its number key, to see the spaces it could be used on.",
+          "A step with only one possible choice is filled in for you. If nothing is left to choose, the card plays at once.",
+          "Beast’s Command: guardians sent to a space hunt again as soon as they arrive.",
+        ],
+      ],
+      [
+        "battle",
+        [
+          "Fight on can be locked: right-click it, press and hold it on a phone, or press W. Your side then fights on by itself until the battle is over. Press the lit button to unlock it.",
+          "Big battles open with each side’s banner. A battle is big with 50 units on both sides together, a castle, a boss or an elite.",
+          "The last kill of a big battle, and the death of any elite or boss, plays in slow motion.",
+          "Big battles and captured castles leave a battlefield behind: scorched ground, broken weapons and the loser’s torn banner. It fades over 3 turns.",
+          "The battle result bar rides up with your hand when it opens.",
+        ],
+      ],
+      [
+        "map",
+        [
+          "When a capital falls, everyone’s view flies there to see the towers crumble and the new banner rise, then flies back. Click to skip it.",
+          "When a kingdom goes out, its colour drains from the map and a line says who beat it.",
+          "The game ends with banners and fireworks over the winner’s land, with shapes from their deck, before the final standings. Click to skip it.",
+          "Boss popups show everything about a boss: a Worldbound part with its keyword, its buffs, what it gained and what it is doing now, and a Reward part with the gold it is worth this turn and its Trophy card. On a phone, press and hold a name in the unit list to see its popup.",
+          "Click an enemy stack to see every space it could move to, tinted red. Click it again or click elsewhere to hide it. Cards can still change how far it moves.",
+          "Leave marks on the map: Trap, Hidden units, Question mark or Flag. Hold Alt and click a space, or use the new Mark button. On a phone, press and hold a space. Only you see your marks, unless you share them with allies. They go away when you learn what is there.",
+          "The log is grouped by turn, with filters for battles, cards, gold, the map and only you. Click a line that names a space to go there.",
+          "While you drag a stack, or point at a space with a stack selected, a label says what would happen there: a capture, a battle, a completed region, a dungeon or boarding a ship.",
+          "When a move isn’t possible, the game says why, for example \u201c2 moves too far\u201d or \u201cNeeds a ship\u201d. It never gives away hidden units.",
+          "Capturing the last space of a region now sends a glow around its border and shows the bonus it pays you.",
+          "Picked-up stacks lift off the map, and stacks land with a thud and some dust. Bigger armies land heavier.",
+          "Your capital gets a red edge and two heartbeats play when enemy units you can see could take it, or badly hurt its defenders, on their next move.",
+          "A Fortification is now a small stone fort on the map in its owner’s colour, next to the castle if there is one. It shows its HP when it is damaged.",
+          "Stone Roads run on top of pontoons, and every sea space of a road shows its pontoon.",
+        ],
+      ],
+      [
+        "online",
+        [
+          "After you lock in, the button names the kingdoms everyone is waiting for. The browser tab reads \u201cYour turn!\u201d when everyone is waiting for you.",
+        ],
+      ],
+      [
+        "misc",
+        [
+          "Keyboard shortcuts on a PC, all close to your left hand. Buttons show their key, like Codex (Q). Press ? to see them all, and change them in Settings. Space goes to the next phase, or fights on in a battle, and asks again when you still have something to do.",
+          "Press 1 to 9 to lift a card in your hand, and the same key again to play it. Treasure cards can’t be sold by a key.",
+          "In the Go step, the Next phase button counts your stacks that haven’t moved, and each one has a small gold dot. Click the number, or press E, to go to the next one.",
+          "New button, Stay: leaves a stack where it is this turn, so it no longer counts as unmoved. A new setting can go to the next unmoved stack after each move.",
+          "The top of the Log shows the cards of the last 3 turns: Event cards, spells, Traps that went off and countered cards. Point at one to see who played it and what it did, or click it to go to its space.",
+          "Background music that follows your game: calm, victorious when you\u2019re ahead, desperate when you\u2019re in danger or far behind. Phases and battles change how full it sounds, and your deck adds its own part. It only reacts to what you can see.",
+          "The menu and lobby have their own song. It grows as players lock in and builds up during the countdown.",
+          "New music settings: on or off, its own volume, and your deck\u2019s part. Music is on for PC and off for phones, and pauses while you\u2019re in another tab or app.",
+          "At Income, coins fly from your regions and your capital to your gold counter.",
+          "Click your gold to see where your next income comes from.",
+          "The Recruit pop-up of each unit says what it is for, what it is good against and what it is weak against. On a phone, press and hold a unit to open it.",
+          "New lobby button, Use my last setup: brings back the map type and size, rules, seats, bots, and your name, colour and deck. Saved modes keep the map type, size and bots too.",
+          "In the lobby, a kingdom’s name and colour follow its deck. A name you type or a colour you pick stays. Bots take the name and colour of their deck when the game starts.",
+          "First game tips: one short line the first time you reach each phase. They turn off after your first game, and you can switch them on again in Settings.",
+        ],
+      ],
+      ["fixes", [
+        "On a phone held upright, the unit list of a space is no longer hidden behind the side panel.",
+        "The popup of a boss shows its real HP.",
+          "The card stays behind the grass and the eyes until it leaps, when you draw or see a Beast card.",
+          "Map effects of many cards no longer swing in from the corner of the map.",
+          "Stone constructions play only their own animation.",
+          "A boss or Delirious unit that wins a battle and has Run amok charges by itself, so the game no longer waits forever.",
+          "Abyssal Ascension works when it is the first card played in a game.",
+          "The copy you take with Black Market is a bonus card: it is destroyed after you play it.",
+          "Outlines around a sea space follow its outer edge.",
+          "On a phone, cards that can spend Faith ask how much before they play.","Slowed units now have 1 less move, as their text says.", "The Conquest phase no longer stops when a neutral unit has just died on a space."]],
+    ],
+  },
+  {
+    v: 12,
+    cur: false,
     title: "Everything since the last merge",
     areas: [
       [

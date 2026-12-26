@@ -2,6 +2,20 @@
    SNDUIM[key]() plays one quiet sound through the kit (one voice per kind, nothing lingers).
    click (a button), open / close (a popup, the Codex, Settings, the Menu list), tab, join / leave (lobby seats), error (a refused action), pick (a card asks for a space). */
 var SNDUIM = {
+  /* Fight on locks: a bolt slides and snaps shut; unlatch is the same bolt, softer, going back */
+  latch: function () {
+    sndPlay("uim-latch", 0, function () {
+      sndNoise({ at: 0, dur: 60, type: "bandpass", f0: 1400, f1: 2600, q: 1.6, gain: 0.035, atk: 0.01 });
+      sndNoise({ at: 70, dur: 30, type: "bandpass", f0: 2600, f1: 1500, q: 2, gain: 0.08, atk: 0.001 });
+      sndTone({ at: 70, dur: 90, type: "triangle", f0: 520, f1: 300, gain: 0.06, atk: 0.001 });
+    });
+  },
+  unlatch: function () {
+    sndPlay("uim-latch", 0, function () {
+      sndNoise({ at: 0, dur: 24, type: "bandpass", f0: 1800, f1: 1300, q: 1.8, gain: 0.035, atk: 0.002 });
+      sndTone({ at: 0, dur: 80, type: "triangle", f0: 300, f1: 420, gain: 0.03, atk: 0.002 });
+    });
+  },
   click: function () {
     sndPlay("uim-click", 0, function () {
       sndNoise({ at: 0, dur: 28, type: "bandpass", f0: 3200, f1: 2200, q: 1.2, gain: 0.025, atk: 0.002 });
