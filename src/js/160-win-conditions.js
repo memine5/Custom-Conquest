@@ -7,6 +7,12 @@ var WSET = [
     def: true,
   },
   {
+    k: "w_ko",
+    t: "Knocked out",
+    d: "A player with no castle left is out at once. The last kingdom standing wins.",
+    def: true,
+  },
+  {
     k: "w_dom",
     t: "Domination",
     d: "Win by controlling this share of the map’s land spaces at the end of a Conquest phase. The goal is never lower than your starting share plus 10% (e.g. 60% in a 2-player game), and you must hold more land than anyone else.",

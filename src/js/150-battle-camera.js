@@ -775,6 +775,8 @@ function runAnims() {
     hpStart(BA, A);
   } catch (e) {}
   /* the map zooms into the fight first, then the arena opens (rounds in an arena that is already open skip this) */
+  /* a big battle opens with its banners (998-battle-drama): the first dice wait for them */
+  var ent = arOn && !A.ooc && RT === null ? drEnter(b, A) : 0;
   var zwait = arOn && !A.ooc && !reduceMo() && !(ARN && ARN.at === b.at) ? 750 : 0;
   if (zwait) {
     try {
@@ -897,7 +899,7 @@ function runAnims() {
         );
       })();
     },
-    (reduceMo() ? 0 : cont || arCont ? 150 : lhold ? 1150 + ilWait(b.at) : 680) + zwait + CH + (A.ss && !reduceMo() ? 900 : 0) + (A.dl && !reduceMo() ? A.dl : 0),
+    (reduceMo() ? 0 : cont || arCont ? 150 : lhold ? 1150 + ilWait(b.at) : 680) + zwait + ent + CH + (A.ss && !reduceMo() ? 900 : 0) + (A.dl && !reduceMo() ? A.dl : 0),
   );
   function fin() {
     insetClose();

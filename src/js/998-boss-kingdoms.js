@@ -76,59 +76,20 @@ function bkSetup() {
   log("Boss kingdoms: every player has a boss in their homeland. A player whose boss is destroyed is out.");
 }
 /* ---- elimination ---- */
-var BKQ = 0;
+function bkClose(L) {
+  L.cells.forEach(function (n) {
+    if (cells[n].lair === G.bs.lairs.indexOf(L) + 1) cells[n].lair = 0;
+  });
+  L.cells = [];
+  L.out = 1;
+}
 function bkOut(k) {
   if (isOff(k)) return;
   var L = bkLair(k);
   log("💀 " + F[k].name + "’s boss is destroyed. They are out.");
-  if (L) {
-    L.cells.forEach(function (n) {
-      if (cells[n].lair === G.bs.lairs.indexOf(L) + 1) cells[n].lair = 0;
-    });
-    L.cells = [];
-    L.out = 1;
-  }
-  if (multi()) {
-    BKQ = 1;
-    try {
-      doConcede(k);
-    } finally {
-      BKQ = 0;
-    }
-    return;
-  }
-  G.off = G.off || seatArr(false);
-  G.off[k] = true;
-  G.units.forEach(function (u) {
-    if (u.owner === k && !u.dead) {
-      u.owner = 9;
-      u.hid = false;
-    }
-  });
-  cells.forEach(function (c) {
-    if (c.owner === k) c.owner = 0;
-  });
-  G.ally = (G.ally || []).filter(function (p) {
-    return p[0] !== k && p[1] !== k;
-  });
-  G.allyReq = (G.allyReq || []).filter(function (r) {
-    return r.f !== k && r.to !== k;
-  });
-  if (G.ready) delete G.ready[k];
-  (G.battles || []).forEach(function (b) {
-    if (!b.done)
-      try {
-        b.sides = sidesOf(b);
-      } catch (e) {}
-  });
-  var left = actSeats();
-  if (left.length === 1) {
-    if (!G.win) G.win = { m: {}, over: null };
-    if (!G.win.over) winEnd(left[0], "is the last kingdom standing.", "last");
-  }
-  try {
-    checkReady();
-  } catch (e) {}
+  if (L) bkClose(L);
+  /* shared with the Knocked out rule (998-knocked-out) */
+  seatOut(k, { kind: "boss", by: (L && L.by) || 0, nm: L && isSeat(L.by) ? F[L.by].name : "" });
 }
 function bkCheck() {
   if (!G || !G.bk || !G.bs || (G.win && G.win.over)) return;
@@ -365,6 +326,11 @@ function doBkMode(k, it) {
   var dh0 = dealHit;
   dealHit = function (x, t) {
     if (G && G.bk && x && x.u && x.u.id < 0 && bkIs(t)) return;
+    /* remember who hit a home boss last: the scene names them when it falls */
+    if (G && G.bk && x && bkIs(t) && isSeat(x.o)) {
+      var HL = bkLair(t.hb);
+      if (HL) HL.by = x.o;
+    }
     return dh0.apply(this, arguments);
   };
   var a0 = applyIntent;
@@ -378,11 +344,6 @@ function doBkMode(k, it) {
       if (NET.role !== "guest") bkCheck();
     } catch (e) {}
     return cm.apply(this, arguments);
-  };
-  var lg = log;
-  log = function (m) {
-    if (BKQ && /concedes\./.test(String(m))) return;
-    return lg.apply(this, arguments);
   };
 })();
 /* ---- the behaviour menu: click your own boss ---- */

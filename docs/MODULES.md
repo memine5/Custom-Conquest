@@ -12,12 +12,12 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 225 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 314 | Movement glide | glideFor |
-| `150-battle-camera.js` | 4451 | Battle camera + hit animations |  |
-| `160-win-conditions.js` | 485 | Win conditions | allyIntent |
+| `150-battle-camera.js` | 4453 | Battle camera + hit animations |  |
+| `160-win-conditions.js` | 491 | Win conditions | allyIntent |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 166 | Game modes |  |
 | `190-starting-army.js` | 238 | Starting army |  |
-| `200-sandbox.js` | 4206 | Testing sandbox | render |
+| `200-sandbox.js` | 4207 | Testing sandbox | render |
 | `210-treasure-deck.js` | 565 | Treasure deck |  |
 | `220-blood-deck.js` | 429 | Blood deck effects |  |
 | `230-greed-deck.js` | 618 | Greed deck effects |  |
@@ -26,7 +26,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `260-fate-deck.js` | 482 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 304 | Premonition window |  |
 | `280-plague-deck.js` | 2614 | Plague deck effects |  |
-| `290-visual-polish-diff.js` | 676 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
+| `290-visual-polish-diff.js` | 675 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
 | `320-opening-overview.js` | 209 | Opening overview: kingdoms, decks and rules |  |
@@ -37,7 +37,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `370-blood-deck-r3.js` | 681 | Blood deck effects (round 3) |  |
 | `380-greed-deck-r2.js` | 467 | Greed deck effects (round 2) |  |
 | `390-greed-deck-r3.js` | 168 | Greed deck effects (round 3) |  |
-| `410-castle-capture-b.js` | 189 | Castle capture animation |  |
+| `410-castle-capture-b.js` | 212 | Castle capture animation |  |
 | `420-nature-misc-r3.js` | 737 | Nature & misc effects (round 3) |  |
 | `430-momentum-fate-plague-fx.js` | 569 | momentum / fate / plague card effects |  |
 | `440-lasting-effects.js` | 1000 | lasting effects: visuals persist until the effect ends |  |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 199 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 898 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 910 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -96,7 +96,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `902-damage-inset.js` | 107 | Damage inset: damage outside combat (cards, Storm surge, traps) plays in a small cut-out camera in the top right corner, with a title and a line about what happened. The main camera stays where it is. It sits over the map, not the side tab. | viewBox4 |
 | `903-lockin-concede-spectate.js` | 445 | Auto lock-in, conceding, and spectators | humanSeats, fogged, applyIntent, nextPhase, snapshot, broadcast, netMapAll, perform, guestMsg, render |
 | `904-card-space-pick.js` | 209 | Picking spaces for cards: map picks for groups, banner, dim/pulse, reasons, confirm popup at the space | fxWhyNot, renderFx |
-| `905-battle-arena.js` | 1208 | Battle arena: battles play in a themed box in the middle of the screen instead of zooming the map | showRolls, bash, hitOnly, bashFlushAll, clearRolls, rndBar, blay, rtStart, rfStart, camBattle, rtPop, castleCapAnim, dfxShow, animForget, rwUI, pfxTop, polLayer, drawTokens, pkBar, render, watchBattles |
+| `905-battle-arena.js` | 1209 | Battle arena: battles play in a themed box in the middle of the screen instead of zooming the map | showRolls, bash, hitOnly, bashFlushAll, clearRolls, rndBar, blay, rtStart, rfStart, camBattle, rtPop, castleCapAnim, dfxShow, animForget, rwUI, pfxTop, polLayer, drawTokens, pkBar, render, watchBattles |
 | `906-card-popup.js` | 169 | Card choices as a popup next to the space: the unit / option rows of a card move out of the bottom box into a small popup at the space they belong to. Unit cards: click a space with an eligible unit first, then pick from that space's list. Cards without a space (a player, a number) keep the small bottom box. Phones get a bottom sheet. | renderFx |
 | `907-bottom-bars.js` | 14 | Bottom bar: the battle summary slides up from the top edge of the hand, over the map. It is an overlay, so the map never changes size. |  |
 | `909-misdirect-tag.js` | 30 | Misdirection: the misdirected enemy group is tagged in the arena so everyone can see who is affected | arTok |
@@ -164,7 +164,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `973-sound-cue-table.js` | 202 |  |  |
 | `974-settings.js` | 256 | Settings (request CB): Sound on/off, volume and kinds, and the sounds that now play in the game | dcPlay, bzPlay, sfxPlay |
 | `975-turn-sound.js` | 98 | Turn flow and gold sounds (request CC): recipes only, the hooks are in 976 |  |
-| `976-turn-hooks.js` | 85 | Turn flow and gold sounds (request CC): the hook | render |
+| `976-turn-hooks.js` | 86 | Turn flow and gold sounds (request CC): the hook | render |
 | `977-battle-sound.js` | 199 | Battle and dice sounds (request CD): recipes only, the hooks are in 978 |  |
 | `978-battle-hooks.js` | 180 | Battle and dice sounds (request CD): the hooks | arShell, arRolls, bfxPlay, arHit, arDie, arenaRetreat, arCastle, arDungeon, showSum, rwUI |
 | `979-recruit-fx.js` | 727 | Recruit animations (request CE): every unit type has its own picture when it is bought | render |
@@ -235,7 +235,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-chronicle.js` | 548 | Chronicle (Request IL) | dealHit, startBattles, settle, bossRewards, runBetray, doMove, doBuy, doPlayFx, doRetreat, nextPhase, commit, winEnd, render, snapshot |
 | `998-chronicle-ui.js` | 238 | Chronicle page (Request IL) | polWin, showScreen |
 | `998-reduce-motion.js` | 42 | Reduce motion (Request IL) |  |
-| `998-boss-kingdoms.js` | 517 | Boss kingdoms (Request GO) | startLobby, bossMoveOne, bossRewards, mvOf, okT, dealHit, applyIntent, commit, log, tokClick, render |
+| `998-boss-kingdoms.js` | 478 | Boss kingdoms (Request GO) | startLobby, bossMoveOne, bossRewards, mvOf, okT, dealHit, applyIntent, commit, tokClick, render |
 | `998-more-settings.js` | 278 | More settings (Request GQ) | renderSettings, startLobby, allyIntent, nextPhase, render, reduceMo, mapFx, drawTokens |
 | `998-mobile.js` | 242 | Mobile mode, stage 1 (Request GR) | render |
 | `998-mobile-cards.js` | 319 | Mobile mode, stage 2 (Request GS) | render, mobApply |
@@ -285,5 +285,12 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-card-targets.js` | 98 | Card targets on hover (Request JA) | cardMove, cardUp, render, renderFx |
 | `998-income-info.js` | 145 | Where your income comes from (Request JA) | render |
 | `998-unit-roles.js` | 91 | What a unit is for (Request JA) |  |
+| `998-moments.js` | 318 | Big moments (Request JB) | render, guestMsg, runAnims, polBanner, showScreen |
+| `998-knocked-out.js` | 245 | Knocked out (Request JB) | doConcede, commit, log, fogged, hidU |
+| `998-capital-fall.js` | 126 | A capital falls (Request JB) |  |
+| `998-end-scene.js` | 170 | The end of the game (Request JB) |  |
+| `998-battle-drama.js` | 231 | Big battles (Request JB) | arenaOpen, bfxPlay, arHit, arDie |
+| `998-war-marks.js` | 144 | Marks of war (Request JB) | settle, drawTrapIcons, markTxt, snapshot |
+| `998-moments-sound.js` | 68 | Sounds of the big moments (Request JB) |  |
 | `998-depths-gate.js` | 12 | Dungeon depths: the turn waits for the Leave / Go deeper choice (Request IN) | nextPhase |
 | `999-boot.js` | 71 | Boot: init + load saved game (must stay LAST) |  |

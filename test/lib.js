@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 exports.root = root;
 exports.html = function (file, opt) {
   let h = fs.readFileSync(file || path.join(root, 'build/realm-map.html'), 'utf8');
-  return h.replace(/<head>/i, () => '<head><script>window.__LOBFAST=true;window.__LOGNOW=true;' + (opt && opt.lazy ? '' : 'window.__DRAWNOW=true;') + '</script>');
+  return h.replace(/<head>/i, () => '<head><script>window.__LOBFAST=true;window.__LOGNOW=true;' + (opt && opt.ko ? '' : 'window.__NOKO=true;') + '' + (opt && opt.lazy ? '' : 'window.__DRAWNOW=true;') + '</script>');
 };
 // Output dir for files tests write (screenshots/svg dumps); gitignored.
 exports.out = function (name) {

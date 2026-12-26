@@ -18,6 +18,12 @@ var CHANGELOG = [
     title: "Everything since the last merge",
     areas: [
       [
+        "rules",
+        [
+          "New win condition, Knocked out, on by default: a player with no castle or Citadel left is out at once, and the last kingdom standing wins. Their units stay behind as neutral guards. Turn it off in the lobby.",
+        ],
+      ],
+      [
         "cards",
         ["Point at a card you can play to see the spaces it could be used on."],
       ],
@@ -25,11 +31,17 @@ var CHANGELOG = [
         "battle",
         [
           "New button in the battle menu, Fight to the end: your side keeps fighting on by itself until the battle is over. Press Stop in the battle window to choose again.",
+          "Big battles open with each side’s banner. A battle is big with 50 units on both sides together, a castle, a boss or an elite.",
+          "The last kill of a big battle, and the death of any elite or boss, plays in slow motion.",
+          "Big battles and captured castles leave a battlefield behind: scorched ground, broken weapons and the loser’s torn banner. It fades over 3 turns.",
         ],
       ],
       [
         "map",
         [
+          "When a capital falls, everyone’s view flies there to see the towers crumble and the new banner rise, then flies back. Click to skip it.",
+          "When a kingdom goes out, its colour drains from the map and a line says who beat it.",
+          "The game ends with banners and fireworks over the winner’s land, with shapes from their deck, before the final standings. Click to skip it.",
           "Click an enemy stack to see every space it could move to, tinted red. Click it again or click elsewhere to hide it. Cards can still change how far it moves.",
           "The log is grouped by turn, with filters for battles, cards, gold, the map and only you. Click a line that names a space to go there.",
           "While you drag a stack, or point at a space with a stack selected, a label says what would happen there: a capture, a battle, a completed region, a dungeon or boarding a ship.",

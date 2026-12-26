@@ -10,6 +10,7 @@ function startSandbox() {
   var st = L.set;
   st.autoskip = false;
   st.w_cap = false;
+  st.w_ko = false;
   st.elites = true;
   st.army = { fighter: 2 };
   fresh(0, "isle");
@@ -457,7 +458,7 @@ function fixChaos() {
 var HOWTO = [
   [
     "The goal",
-    "<p class='hwlead'>Rule a kingdom and win the map before your rivals do.</p><ul><li>Two to eight kingdoms share one map.</li><li>You win by meeting a <b>win condition</b> chosen in the lobby. The default is <b>Capital capture</b>: hold every capital on the map at once.</li><li><b>Domination</b>: hold a set share of all land.</li><li><b>King of the hill</b>: hold the flag space (⚑) for a set number of turns in total.</li><li><b>Turn limit</b>: whoever has the most points when the last turn ends. A land space is worth 1 point and a sea space 0.25.</li><li>When the war is over, the <b>Chronicle</b> tells its story and gives every player an award.</li></ul>",
+    "<p class='hwlead'>Rule a kingdom and win the map before your rivals do.</p><ul><li>Two to eight kingdoms share one map.</li><li>You win by meeting a <b>win condition</b> chosen in the lobby. The default is <b>Capital capture</b>: hold every capital on the map at once.</li><li><b>Knocked out</b> is also on by default: a player with no castle or Citadel left is out at once. Their units stay behind as neutral guards. The last kingdom standing wins.</li><li><b>Domination</b>: hold a set share of all land.</li><li><b>King of the hill</b>: hold the flag space (⚑) for a set number of turns in total.</li><li><b>Turn limit</b>: whoever has the most points when the last turn ends. A land space is worth 1 point and a sea space 0.25.</li><li>When the war is over, the <b>Chronicle</b> tells its story and gives every player an award.</li></ul>",
     "🏆",
   ],
   [

@@ -51,6 +51,7 @@ function arGroups(at, RT, A) {
   (AQ || []).forEach(function (q) {
     if (q && q.at === at && q.anim && q.anim.cap && !pcap) pcap = q.anim;
   });
+  pcap = pcap || momCap(at);
   G.units.forEach(function (u) {
     if (u.dead || u.cd || hidU(u) || cargoBoxed(u)) return;
     /* a manned ship fires from the sea but fights as itself in the arena; its crew (aboard it) never count as being there */

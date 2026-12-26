@@ -279,7 +279,7 @@ reg('fort',1.2,function(c,t){
   function frame(Q) {
     if (!Q.fo.parentNode) return;
     var c = Q.c,
-      now = performance.now();
+      now = drNow();
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, Q.cv.width, Q.cv.height);
     FLASHA = 0;
@@ -363,7 +363,7 @@ reg('fort',1.2,function(c,t){
         var am = archmages(h.ao)[0];
         sch = am && SCH[am.el] !== undefined ? SCH[am.el] : 1;
       }
-      Q.q.push({ id: id, t0: performance.now(), sp: sp, end: HIT[id] + 1.25, sch: sch, m: matrix({ x: Atk.x, y: Atk.y }, { x: T.x, y: T.y }) });
+      Q.q.push({ id: id, t0: drNow(), sp: sp, end: HIT[id] + 1.25, sch: sch, m: matrix({ x: Atk.x, y: Atk.y }, { x: T.x, y: T.y }) });
       if (!Q.run) {
         Q.run = true;
         requestAnimationFrame(function () {

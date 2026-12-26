@@ -306,7 +306,7 @@ function polWin(w, why) {
   box.appendChild(br);
   o.appendChild(box);
   var cols = [col, "#ffd877", "#fff3c4", "#e8c06a", col];
-  for (var i = 0; i < 90; i++) {
+  for (var i = 0; i < (reduceMo() ? 0 : 90); i++) {
     var c = document.createElement("i");
     c.className = "pwc";
     c.style.left = Math.random() * 100 + "%";
@@ -398,7 +398,8 @@ function polRender() {
     own.forEach(function (v, n) {
       if (v !== POL.own[n]) ch.push(n);
     });
-    if (ch.length && ch.length <= 40) {
+    /* a kingdom that goes out gives up all its spaces at once: its own scene shows that (998-knocked-out) */
+    if (ch.length && ch.length <= 40 && !(G.fx && G.fx.outs > MOM.look.outs)) {
       ch.forEach(function (n, i) {
         cdl[n] = on ? Math.min(i, 12) * 70 : 0;
         if (fogged(n) || !on) return;
@@ -468,10 +469,8 @@ function polRender() {
   }
   POL.ph = pk;
   var ov = !!(G.win && G.win.over);
-  if (POL.over === false && ov && on)
-    setTimeout(function () {
-      polWin(G.win.over.w, G.win.over.why);
-    }, 600);
+  /* the end scene plays first and then calls polWin (998-end-scene) */
+  if (POL.over === false && ov && document.body.animate) endStart();
   POL.over = ov;
   try {
     watchCastles();

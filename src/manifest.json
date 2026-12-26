@@ -256,6 +256,13 @@
     "js/998-card-targets.js",
     "js/998-income-info.js",
     "js/998-unit-roles.js",
+    "js/998-moments.js",
+    "js/998-knocked-out.js",
+    "js/998-capital-fall.js",
+    "js/998-end-scene.js",
+    "js/998-battle-drama.js",
+    "js/998-war-marks.js",
+    "js/998-moments-sound.js",
     "js/998-depths-gate.js",
     "js/999-boot.js"
   ]
