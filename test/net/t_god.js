@@ -38,6 +38,11 @@ ok(await to('Move|prep'),'on to Plan');await g(H,()=>{const G=RealmDebug().G,c=O
 await g(GP(),()=>RealmGodUi.book(true));await w(200);await shot(GP(),'book');const c0=await g(H,()=>RealmDebug().G.cr.cnt||0);await g(GP(),()=>RealmGodUi.cast('gift'));await w(200);await shot(GP(),'pick');await g(GP(),()=>{const p=RealmGodUi.pick;if(p)RealmGodUi.cell(+Object.keys(p.ok)[0])});await w(500);
 ok(await g(H,()=>RealmDebug().G.cr.cnt)===c0+1,'Dark Gift is cast');ok(await g(C,()=>!!document.querySelector('.crcard')),'the team sees its card');await shot(TM(),'card');await w(3500);
 const tip=await g(GP(),()=>{const t=RealmGodUi.tip({});return t&&t.t});console.log('ok tip: '+tip);await g(GP(),()=>{const b=[...document.querySelectorAll('#crgod .crgh button')].pop();b.click()});await w(200);await shot(GP(),'tip');
+/* a teammate stops a spell of the god's player: the mana is gone, the card breaks on every screen */
+await g(H,()=>{const G=RealmDebug().G;G.cards.hand[3]=[RealmCards.get().cards.find(c=>c.name==='Unweave').id];RealmPact.st(3).on=1;G.cr.mana=30;G.units.forEach(u=>{delete u.gft});RealmCr.sync();RealmDebug().api.render()});await w(400);
+await g(GP(),()=>RealmGodUi.cast('gift'));await w(250);await g(GP(),()=>{const p=RealmGodUi.pick;if(p)RealmGodUi.cell(+Object.keys(p.ok)[0])});await w(900);
+ok(await g(C,()=>!!document.querySelector('.crctr'))&&await g(GP(),()=>!document.querySelector('.crctr')),'a teammate can stop it, the god gets no button');ok(!(await g(GP(),()=>(document.querySelector('.crcard')||{}).textContent||'')).includes('Unweave'),'the god is not told who has a card');await shot(GP(),'wait');
+await g(C,()=>document.querySelector('.crctr').click());await w(800);ok(await g(H,()=>{const G=RealmDebug().G;return !G.cards.hand[3].length&&!G.units.some(u=>u.gft)&&G.cr.mana<30}),'stopped: no gift, the mana is gone');for(const p of all())ok(await g(p,()=>!!document.querySelector('.crcard.cut')),'the card breaks');await w(3000);
 await g(H,()=>{RealmDebug().G.units.forEach(u=>delete u.keep)});
 /* Recruit: minions, secret until the phase ends */
 ok(await to('Recruit'),'on to Recruit');await g(H,()=>{RealmDebug().G.cr.mana=11;RealmCr.sync()});await w(400);

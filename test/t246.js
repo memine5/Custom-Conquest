@@ -40,7 +40,7 @@ ok(RB.mode(k1,{mode:'chase',target:k1})!=='','cannot chase yourself');
 // chase leaves the lair
 u1.at=L1.mid;const tgt=mk(k2,G().units.find(x=>x.owner===k2&&x.def==='castle').at);
 const far=G().units.filter(x=>x.owner===k2&&!x.dead);
-const d0=()=>{const q=[u1.at],dist={[u1.at]:0};for(let i=0;i<q.length;i++)C[q[i]].nb.forEach(w2=>{if(dist[w2]===undefined&&!C[w2].sea){dist[w2]=dist[q[i]]+1;q.push(w2)}});return Math.min(...far.map(x=>dist[x.at]===undefined?99:dist[x.at]))};
+const d0=()=>{const q=[u1.at],dist={[u1.at]:0};for(let i=0;i<q.length;i++)C[q[i]].nb.forEach(w2=>{if(dist[w2]===undefined&&!C[w2].sea&&!C[w2].dungeon){dist[w2]=dist[q[i]]+1;q.push(w2)}});return Math.min(...far.map(x=>dist[x.at]===undefined?99:dist[x.at]))};
 const before=d0();for(let i=0;i<6;i++)RB.move(L1,u1);ok(before>=99||d0()<before||before===0,'chase walks towards the target ('+before+' -> '+d0()+')');
 // cards cannot damage it: dealHit from a card source does nothing
 u1.at=L1.mid;u1.hp=u1.mhp;u1.bkm='roam';

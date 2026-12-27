@@ -180,7 +180,7 @@ function crGodEnd(won) {
   if (!crGpMe()) return null;
   return won
     ? { t: "You are banished", d: "The team saved the realm on turn " + G.turn, c: "#ffe9a8", s: "banish" }
-    : { t: "The world is yours", d: "The corruption covers everything after " + G.turn + " turns", c: "#b478ff", s: "world" };
+    : { t: "The world is yours", d: "The corruption covers everything after " + G.turn + (G.turn === 1 ? " turn" : " turns"), c: "#b478ff", s: "world" };
 }
 /* ---- what the god's side shares ---- */
 /* one side only: the god and the champions, or the team */

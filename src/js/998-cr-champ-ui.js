@@ -206,7 +206,7 @@ function crChLine() {
 /* a row under your points in the Players card: who has fallen, and what they play */
 function crFallenSay(k) {
   var c = crCh(k);
-  if (!c || c.st === "watch") return "Fallen on turn " + crFellOn(k);
+  if (!c || c.st === "watch" || (c.st === "pick" && G.win && G.win.over)) return "Fallen on turn " + crFellOn(k);
   var d = c.id && def(c.id),
     n = d ? d.icon + " " + d.name : "a champion";
   if (c.st === "on") return "Plays " + n;
@@ -274,6 +274,8 @@ function crFallenSay(k) {
     try {
       document.body.classList.toggle("crplay", !!(crOn() && acting === 9 && crMe()));
       document.body.classList.toggle("crgodp", crGpMe());
+      /* a hand that a teammate left open on this phone */
+      if (acting === 9 && document.body.classList.contains("mobhandopen")) mobHandOpen(false);
       crChPop();
       crChLine();
     } catch (e) {}

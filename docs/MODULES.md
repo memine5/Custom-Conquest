@@ -318,7 +318,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-cr-card-text.js` | 116 | Corruption, step 3: what cards say in this mode | mk |
 | `998-cr-score.js` | 153 | Corruption, step 4: score | doPlayFx, crGift |
 | `998-cr-champ.js` | 646 | Corruption, step 4: the fallen play a champion of the god | applyIntent, perform, humanSeats, ctl, phaseIdle, nextPhase, rwNeed, movers, retreatOptions, ifWho, ifOpts, chimeras, computeReach, kw, planSeen, logViewer, fogged, losVisFor, snapshot, render, seatOpenFor |
-| `998-cr-champ-ui.js` | 382 | Corruption, step 4: what a champion looks like and how it is played on the screen | movable, tokClick, tokDown, pickBar, archmages, nextLabel, renderHand, renderHandBar, renderBuy, render |
+| `998-cr-champ-ui.js` | 384 | Corruption, step 4: what a champion looks like and how it is played on the screen | movable, tokClick, tokDown, pickBar, archmages, nextLabel, renderHand, renderHandBar, renderBuy, render |
 | `998-cr-godseat.js` | 337 | Corruption, step 5: a player as the god | startLobby, setCfg, giveSeat, buildLobbyDom, renderLobby, humanSeats, seatsChanged, phaseIdle, seatOpenFor, applyIntent, nextPhase, snapshot |
 | `998-cr-god-play.js` | 787 | Corruption, step 5: what a player god can choose |  |
 | `998-cr-god-ui.js` | 859 | Corruption, step 5: the god's screen | select, render |
