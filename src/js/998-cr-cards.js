@@ -39,7 +39,7 @@ function crLeft(id) {
   return !!n && !!crWhyOut(id, n === 1);
 }
 function neut(u) {
-  return u.owner === 9 && !(G && G.cr && (crIs(u) || u.crg || u.pso));
+  return u.owner === 9 && !(G && G.cr && (crIs(u) || u.crg || u.pso || u.chm));
 }
 function neutO(o) {
   return o === 9 && !crOn();
@@ -134,7 +134,10 @@ function crPace(us, base) {
   }, 99);
 }
 function crUnseen(u) {
-  return !!u.snt || autoHid(u) || !!cells[u.at].dungeon || (!!(G.fx && G.fx.smoke) && smkHidFor(u.at, 9, G.fx, G.turn));
+  if (u.snt || cells[u.at].dungeon) return true;
+  /* the corrupted Raider shows the god's side what is hidden near it */
+  if (raiderSees(9, u.at)) return false;
+  return autoHid(u) || (!!(G.fx && G.fx.smoke) && smkHidFor(u.at, 9, G.fx, G.turn));
 }
 (function () {
   /* the deck is smaller, nothing fills the gap */

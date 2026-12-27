@@ -186,6 +186,7 @@ var CRPIC = {
 function crPlay(e) {
   if (UI.screen !== "game" || (document.hidden && !e.cn && e.k !== "cut")) return;
   if (e.k === "heart" || e.k === "wake") return crMoment(e);
+  if (e.ch) return (e.k !== "chback" || e.id !== "infiltrator" || acting === 9) && crCells(e.at).length ? crChMoment(e) : 0;
   if (e.k === "goddies") return;
   if (e.k === "cast") return crCastShow(e);
   if (e.k === "cut") return crCutShow(e);

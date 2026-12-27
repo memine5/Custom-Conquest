@@ -46,6 +46,22 @@ function lichHome(l) {
     return cells[n].cap === l.owner;
   })[0];
 }
+/* Corruption: a corrupted Lich raises each fallen minion above a Shade, and each champion, as one Shade in its own space */
+function lichShade(u) {
+  if (!u.chm && ["cr-lurker", "cr-watcher", "cr-hulk", "cr-wyrm"].indexOf(u.def) < 0) return;
+  var l = G.units.filter(function (x) {
+    return x.def === "lich" && x.owner === 9 && x.chm && !x.dead && !x.cd;
+  })[0];
+  if (!l) return;
+  var s = crSpawn("cr-shade", l.at, 1),
+    b = bAt(l.at);
+  if (b && !b.done && (b.rs || b.round > 0))
+    s.forEach(function (x) {
+      x.wait = b.round + 1;
+    });
+  crFx({ k: "rise", at: [l.at] });
+  log("💀 " + crChName(l.chm) + " raises a Shade at " + cells[l.at].name + ".");
+}
 function lichSweep() {
   if (!G || !G.units || LCH.busy || NET.role === "guest") return;
   LCH.busy = true;
@@ -61,6 +77,10 @@ function lichSweep() {
     dead.forEach(function (u) {
       if (u.lrz) return;
       u.lrz = 1;
+      if (crOn() && u.owner === 9 && !u.ph) {
+        lichShade(u);
+        return;
+      }
       if (u.dice || u.ph || !u.owner || u.owner === 9 || u.def === "foot" || u.def === "fort" || isCastle(u)) return;
       var l = G.units.filter(function (x) {
         return x.def === "lich" && x.owner === u.owner && !x.dead && !x.cd;

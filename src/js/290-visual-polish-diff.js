@@ -221,7 +221,8 @@ function polWin(w, why) {
     box.appendChild(fin);
   }
   /* the final standings */
-  try {
+  if (crOn()) crTable(box);
+  else try {
     var rk = winRank(),
       tb = document.createElement("table");
     tb.className = "pwrank";

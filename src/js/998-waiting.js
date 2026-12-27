@@ -40,7 +40,7 @@ function waitLabel() {
 function tabNeedsMe() {
   if (!G || !UI || UI.screen !== "game" || !multi() || G.sandbox || (G.win && G.win.over) || document.body.classList.contains("spec")) return false;
   var me = NET.role === "guest" ? NET.seat : 1;
-  if (isOff(me)) return false;
+  if (isOff(me) && !crMe()) return false;
   if (G.rwin && (G.rwin.need || []).indexOf(me) >= 0 && !G.rwin.ok[me] && !fteOn(me, G.rwin.at)) return true;
   if ((G.battles || []).some(function (b) { return !b.done && b.pk && b.pk.o === me; })) return true;
   return waitingForMe();

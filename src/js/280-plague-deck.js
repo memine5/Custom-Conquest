@@ -1498,6 +1498,7 @@ function renderPlayers() {
     T = G.tr || { hand: seatArr(newList) },
     me = document.getElementById("cd-mine");
   if (me) me.hidden = !!G.noCards;
+  if (crOn()) crPtRows(A);
   actSeats().forEach(function (q) {
     if (q === acting && actSeats().length > 1 && !(NET.role === "solo" || !multi()) && false) return;
     if (q === acting) return;
@@ -1511,6 +1512,7 @@ function renderPlayers() {
     hd.appendChild(dt);
     hd.appendChild(mk("b", F[q].name));
     hd.appendChild(cuTag(q));
+    if (crOn()) hd.appendChild(crPtTag(q));
     box.appendChild(hd);
     var sp = cells.filter(function (c) {
         return ownC(c, q) && !c.sea;
@@ -2334,7 +2336,8 @@ function badge(n) {
 function initTurnUI() {
   var A = document.getElementById("actsel");
   A.addEventListener("change", function () {
-    acting = +A.value;
+    CRLOC = +A.value > 100 ? +A.value - 100 : 0;
+    acting = CRLOC ? 9 : +A.value;
     moveSel = {};
     bmsg = "";
     render();

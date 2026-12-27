@@ -9,7 +9,7 @@ d.getElementById('l-start').click();await sleep(30);const sk=d.querySelector('#i
 const C=D().cells,PH=w.RealmSim().PH,ph=x=>{G().ph=PH.indexOf(x)},land=C.map((c,i)=>i).filter(n=>!C[n].sea&&!C[n].dungeon&&!C[n].cap),cap=k=>C.findIndex(c=>c.cap===k),K=[1,2,3];
 const add=(def,o,at,x)=>{const u=Object.assign({id:G().nid++,def,owner:o,at,hp:1,left:3},x||{});G().units.push(u);return u};
 const play=(k,id,p,phs)=>{if(phs)ph(phs);G().cards.hand[k]=[id];return D().applyIntent(k,{a:'playfx',i:0,p:p||{}})};
-const near=(a,n)=>{const seen={[a]:0},q=[a];for(let i=0;i<q.length&&q.length<200;i++)C[q[i]].nb.forEach(x=>{if(seen[x]===undefined&&!C[x].sea&&!C[x].dungeon){seen[x]=1;q.push(x)}});return q.filter(x=>!C[x].cap).slice(0,n)};
+const near=(a,n)=>{const seen={[a]:0},q=[a];for(let i=0;i<q.length&&q.length<200;i++)C[q[i]].nb.forEach(x=>{if(seen[x]===undefined&&!C[x].sea&&!C[x].dungeon){seen[x]=1;q.push(x)}});const r=q.filter(x=>!C[x].cap);if(r.length<n)C.forEach((c,i)=>{if(!c.sea&&!c.dungeon&&!c.cap&&!r.includes(i))r.push(i)});return r.slice(0,n)};
 G().units=G().units.filter(u=>u.def==='castle');K.forEach(k=>{G().gold[k]=99;near(cap(k),5).forEach(n=>C[n].owner=k)});const T=m=>dk+': '+m;const see=(v,o)=>{const s=D().snapshot(v);return typeof s==='string'?JSON.parse(s):s};
 if(dk==='chord'){const R=w.RealmChord;K.forEach(k=>ok(play(k,R.id('Take the Stage'),{},'Draw')==='',T('player '+k+' starts a Song')));
  R.played(1,'March');R.played(2,'Strike');R.played(1,'Strike');R.played(3,'Mend');R.played(2,'Mend');R.played(1,'Mend');

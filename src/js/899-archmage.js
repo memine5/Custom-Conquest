@@ -29,7 +29,7 @@ function archFor(u) {
   })[0];
 }
 function wardedSpace(u) {
-  return !!(G && u && !u.dice && u.owner !== 9 && archmages().some(function (a) {
+  return !!(G && u && !u.dice && (u.owner !== 9 || crOn()) && archmages().some(function (a) {
     return a.el === "abj" && a.at === u.at && (a.owner === u.owner || allied(a.owner, u.owner));
   }));
 }

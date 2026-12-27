@@ -78,22 +78,10 @@ function doConcede(k) {
       } catch (e) {}
   });
   log(F[k].name + " concedes. Their units stay behind as neutral guards.");
-  if (k === 1) {
+  if (!crChKeeps(k)) {
     /* the host keeps hosting (the game runs on their computer) and watches like any spectator */
-    NET.spec = true;
-  } else {
-    var c = NET.conns && NET.conns[k],
-      nm = (NET.seats[k] && NET.seats[k].n) || "";
-    NET.conns[k] = null;
-    NET.seats[k] = null;
-    if (NET.away && NET.away[k]) {
-      clearTimeout(NET.away[k].t);
-      delete NET.away[k];
-    }
-    if (c) {
-      c.__seat = 0;
-      hostSpec(c, nm);
-    }
+    if (k === 1) NET.spec = true;
+    else seatToSpec(k);
   }
   var left = actSeats();
   if (left.length === 1) {
@@ -105,6 +93,21 @@ function doConcede(k) {
   } catch (e) {}
   checkReady();
   return "";
+}
+/* the player of kingdom k has no kingdom any more and watches */
+function seatToSpec(k) {
+  var c = NET.conns && NET.conns[k],
+    nm = (NET.seats[k] && NET.seats[k].n) || "";
+  NET.conns[k] = null;
+  NET.seats[k] = null;
+  if (NET.away && NET.away[k]) {
+    clearTimeout(NET.away[k].t);
+    delete NET.away[k];
+  }
+  if (c) {
+    c.__seat = 0;
+    hostSpec(c, nm);
+  }
 }
 /* ---- vote to end the game early: every kingdom still playing (human) has to agree; the leader on spaces then gold is the winner ---- */
 function voters() {

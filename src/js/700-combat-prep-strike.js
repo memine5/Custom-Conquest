@@ -182,6 +182,8 @@ function rwSideBtns(row, b, o, withRetreat) {
     rb.title = rtWhy(b, o, withRetreat);
   } else rb.title = "Retreating does not use up moves.";
   row.appendChild(rb);
+  /* a champion fights alone */
+  if (crChSeat(o)) return;
   var rf = rwBtn("➕ Reinforce", "", function () {
     RWOPEN = null;
     rfStart(b, o);

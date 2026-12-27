@@ -185,6 +185,14 @@ function crMen(us) {
     return !crBld(u);
   });
 }
+/* a Trap that the corrupted Raider has found: walked around when another way is as short */
+function crTrapSeen(n) {
+  return (G.traps || []).some(function (t) {
+    return t.at === n && t.o !== 9;
+  }) && raiderSees(9, n)
+    ? 1
+    : 0;
+}
 /* one stack walks down a distance map: stops at walls and in the first space with enemies, and sets off traps and Storm surge */
 function crWalk(us, d, steps, may, dun) {
   var at = us[0].at,
@@ -195,7 +203,7 @@ function crWalk(us, d, steps, may, dun) {
         return d[w] !== undefined && (!cells[w].dungeon || w === dun) && (!may || may(w)) && !crTruce(w);
       })
       .sort(function (a, b) {
-        return d[a] - d[b] || a - b;
+        return d[a] - d[b] || crTrapSeen(a) - crTrapSeen(b) || a - b;
       })[0];
     if (nx === undefined || d[nx] >= (d[at] === undefined ? 1e9 : d[at])) break;
     var bl = slBlocker(at, nx, 9, kw(us[0], "flying"));
@@ -651,7 +659,7 @@ function crBreath() {
 }
 /* ---- Recruit: free Shades, the Wyrms' broods, then mana ---- */
 function crManaMax() {
-  return G.cr.god.st === "walk" ? 20 : 12 + G.cr.hearts.length - crHearts().length;
+  return (G.cr.god.st === "walk" ? 20 : 12 + G.cr.hearts.length - crHearts().length) + crDif().mana;
 }
 function crPrice(id) {
   return Math.max(1, CRMANA[id] - (crLives("swarms") ? 1 : 0));
@@ -719,7 +727,7 @@ function crRecruit() {
           }),
       ),
       caps = crDist(crCaps()),
-      sh = Math.floor(cnt / 3),
+      sh = Math.floor(cnt / crDif().sh),
       part = Math.ceil(sh / sp.length);
     for (var left = sh; left > 0; left -= part) put("cr-shade", Math.min(part, left), men);
     crBuy(seen, put, men, caps);

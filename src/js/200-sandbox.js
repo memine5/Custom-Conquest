@@ -2241,10 +2241,10 @@ function exportMap(quick) {
       mt: MT,
       ms: MSZ,
       cells: cells.map(function (c) {
-        return Object.assign({}, c, { g: undefined, border: undefined });
+        return Object.assign({}, c, { g: undefined, border: undefined, ring: undefined, b2: undefined, b2p: undefined });
       }),
       regs: regs.map(function (r) {
-        return Object.assign({}, r, { tx: undefined });
+        return Object.assign({}, r, { tx: undefined, tx2: undefined });
       }),
     };
   return {
@@ -2253,12 +2253,12 @@ function exportMap(quick) {
     ms: MSZ,
     cells: JSON.parse(
       JSON.stringify(cells, function (k, v) {
-        return k === "g" || k === "border" ? undefined : v;
+        return k === "g" || k === "border" || k === "ring" || k === "b2" || k === "b2p" ? undefined : v;
       }),
     ),
     regs: JSON.parse(
       JSON.stringify(regs, function (k, v) {
-        return k === "tx" ? undefined : v;
+        return k === "tx" || k === "tx2" ? undefined : v;
       }),
     ),
   };
@@ -2269,6 +2269,15 @@ function importMap(m) {
   setSize(m.ms);
   cells = m.cells;
   regs = m.regs;
+  /* pieces of the sender's own drawing are made again here */
+  cells.forEach(function (c) {
+    delete c.ring;
+    delete c.b2;
+    delete c.b2p;
+  });
+  regs.forEach(function (r) {
+    delete r.tx2;
+  });
   mainLand = [];
   sel = -1;
   moveSel = {};
@@ -2938,15 +2947,21 @@ function applyRoleUI() {
   var A = document.getElementById("actsel"),
     opts = [],
     k;
+  /* 100 + k = the champion of the fallen kingdom k (998-cr-champ) */
   if (NET.role === "guest") opts = [NET.seat];
-  else for (k = 1; k <= MAXP; k++) if (localOK(k)) opts.push(k);
-  if (opts.length && opts.indexOf(acting) < 0) acting = opts[0];
+  else {
+    for (k = 1; k <= MAXP; k++) if (localOK(k)) opts.push(k);
+    crLocals().forEach(function (q) {
+      opts.push(100 + q);
+    });
+  }
+  if (opts.length && opts.indexOf(acting) < 0 && acting !== 9) acting = opts[0];
   var sig =
     opts.join(",") +
     "|" +
     opts
       .map(function (x) {
-        return F[x].name;
+        return x > 100 ? crChName(x - 100) : F[x].name;
       })
       .join(",");
   if (A.getAttribute("data-sig") !== sig) {
@@ -2954,12 +2969,12 @@ function applyRoleUI() {
     opts.forEach(function (x) {
       var o = document.createElement("option");
       o.value = x;
-      o.textContent = F[x].name;
+      o.textContent = x > 100 ? crChName(x - 100) : F[x].name;
       A.appendChild(o);
     });
     A.setAttribute("data-sig", sig);
   }
-  A.value = String(acting);
+  A.value = String(acting === 9 ? 100 + crMe() : acting);
   A.disabled = opts.length < 2;
   if (A.parentNode) A.parentNode.style.display = opts.length < 2 ? "none" : "";
   var h = NET.role !== "guest";

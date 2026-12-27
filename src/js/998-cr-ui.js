@@ -257,6 +257,9 @@ function crBar() {
     hs.appendChild(e);
   });
   top.appendChild(hs);
+  var df = mk("span", crDif().ic, "crn");
+  df.title = crDifSay(C.d);
+  top.appendChild(df);
   var n = mk("span", "🕸️ " + crCount(), "crn");
   n.title = crCount() + " corrupted spaces";
   top.appendChild(n);
@@ -283,6 +286,7 @@ function crBar() {
       return r;
     };
   if (nx) line(nx.ic, nx.t, nx.d, "next");
+  line(crDif().ic, crDif().n, crDifSay(C.d));
   if (C.sp) {
     var sl = line(CRSPELL[C.sp.id].ic, "Omen: " + CRSPELL[C.sp.id].n, crOmenSay(0) + " " + CRSPELL[C.sp.id].d, "next");
     if (C.sp.at >= 0) {
@@ -307,7 +311,7 @@ function crBar() {
     }
   });
   line("🕸️", crCount() + " corrupted spaces", "They give no income and nobody can recruit there. Hold one with a group for 2 Conquest phases in a row to clean it.");
-  line("🔮", C.mana + " mana left", "It gets 1 for each corrupted space at the start of a turn, at most " + crManaMax() + ", and spends it on spells and minions. It also gets 1 free Shade for every 3 corrupted spaces." + (C.fed ? " Feed the God gave it " + C.fed + " HP so far." : ""));
+  line("🔮", C.mana + " mana left", "It gets 1 for each corrupted space at the start of a turn, at most " + crManaMax() + ", and spends it on spells and minions. It also gets 1 free Shade for every " + crDif().sh + " corrupted spaces." + (C.fed ? " Feed the God gave it " + C.fed + " HP so far." : ""));
   line("🏰", C.n - C.fallen.length + " of " + C.n + (C.n === 1 ? " capital stands" : " capitals stand"), C.n === 1 ? "The game is lost when it falls." : "The game is lost when more than half have fallen.");
   b.appendChild(p);
 }
@@ -372,6 +376,7 @@ window.RealmCr = {
   taint: crTaint,
   clean: crClean,
   spawn: crSpawn,
+  unseen: crUnseen,
   fall: crFall,
   check: function () {
     crHoldFast();
@@ -396,6 +401,7 @@ window.RealmCr = {
   },
   hold: crHoldFast,
   manaMax: crManaMax,
+  table: crTable,
   price: crPrice,
   map: CRMAP,
   play: CRPLAY,

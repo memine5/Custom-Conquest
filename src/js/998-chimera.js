@@ -106,7 +106,8 @@ function doChimera(k, it) {
   u.cb = b;
   u.mhp = b.hp;
   u.hp = u.cbn === "new" ? b.hp : Math.min(b.hp, (u.hp || 1) + Math.max(0, b.hp - o.hp));
-  if (u.cbn === "new") u.left = mvOf(u);
+  if (u.id < 0) u.left = 0;
+  else if (u.cbn === "new") u.left = mvOf(u);
   else u.left = Math.min(u.left || 0, mvOf(u));
   log(F[k].name + "’s Chimera is " + (u.cbn === "new" ? "built" : "rebuilt") + ": " + b.dice + "d20, " + b.mv + " move, " + b.hp + " HP" + (b.kws.length ? ", " + b.kws.join(", ") : "") + ".");
   delete u.cbn;
@@ -190,7 +191,7 @@ function chDraw(bar, u, k) {
     left = CHPOOL - cost;
   bar.innerHTML = "";
   var hd = mk("div", null, "pkhd");
-  hd.appendChild(mk("b", "👹 " + (u.cbn === "new" ? "Build the Chimera" : "Rebuild the Chimera")));
+  hd.appendChild(mk("b", "👹 " + (u.chm && NET.role === "solo" ? F[u.chm].name + ": " : "") + (u.cbn === "new" ? "Build the Chimera" : "Rebuild the Chimera")));
   hd.appendChild(
     mk(
       "span",
@@ -275,7 +276,7 @@ function chDraw(bar, u, k) {
         u =
           UI && UI.screen === "game" && G
             ? chimeras().filter(function (x) {
-                return x.cbn && ctl(x.owner);
+                return x.cbn && (x.chm ? ctl(x.chm) : ctl(x.owner));
               })[0]
             : null;
       if (!u) {
@@ -291,7 +292,7 @@ function chDraw(bar, u, k) {
       if (!CHD || CHD.uid !== u.id || CHD.n !== u.cbn) {
         var o = u.cb || { hp: 1, dice: 1, mv: 1, kws: [] };
         CHD = { uid: u.id, n: u.cbn, hp: o.hp, dice: o.dice, mv: o.mv, kws: o.kws.slice() };
-        chDraw(bar, u, u.owner);
+        chDraw(bar, u, u.chm || u.owner);
       }
     } catch (e) {}
     return r;

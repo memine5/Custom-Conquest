@@ -164,7 +164,7 @@ function crWake() {
   }
   if (at < 0) return;
   var u = addUnit("cr-god", 9, at),
-    hp = CRGHP[C.n] + 10 * hs.length + (C.fed || 0);
+    hp = crDifHp(CRGHP[C.n]) + 10 * hs.length + (C.fed || 0);
   u.hp = u.mhp = hp;
   u.left = 0;
   u.bd = { n: 4, d: 12 };

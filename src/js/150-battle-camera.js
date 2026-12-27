@@ -1832,6 +1832,7 @@ function drawTokens() {
         TOKMOD = null;
       });
       if (CRDEFS[e.d]) crTok(gi, e, x, y, 9.5 * sc * (e.el ? 1 : es), +at);
+      else if (e.o === 9 && crChAt(+at, e.d)) crChTok(gi, e, x, y, 9.5 * sc * es, crChAt(+at, e.d));
       else {
       el(
         "circle",

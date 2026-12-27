@@ -1276,3 +1276,20 @@ body.mob #crwarn{padding:3px 10px;font-size:.76rem}body.mob #crbar:has(~.crcard)
 .crcard .crline{position:absolute;left:0;right:0;bottom:0;height:4px;background:#ffd76a;transform-origin:0 50%;display:block}
 .crcard.cut{border-color:var(--ck)}.crcard.cut svg{opacity:1}.crcard.cut svg path{stroke:var(--ck)}.crcard.cut .crcw{color:#fff}
 .cxcard.cxout{opacity:.62;filter:grayscale(.85)}.cxcard .cxwhy{color:#ffb0a0;font-weight:600}
+/* Corruption, step 4: difficulty, score, champions */
+#l-dif{margin:4px 0 8px}.crdr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.crdb{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:6px 8px;border-radius:10px;border:1.5px solid #55357e;background:#17101f;color:#d9c8ef;white-space:nowrap;font-size:.95rem}.crdb b{font:700 1em Cinzel,Georgia,serif}.crdb:not(:disabled):hover{border-color:#c79aff}.crdb[aria-pressed=true]{border-color:#e3c6ff;background:#4a2380;color:#fff;box-shadow:0 0 0 1px #e3c6ff}.crdb:disabled{opacity:.6}.crdb[aria-pressed=true]:disabled{opacity:1}#l-dif .crds{margin:6px 0 0}
+@media (max-width:560px){.crdr{grid-template-columns:1fr 1fr}}
+.crpt{margin-left:auto;padding:1px 8px;border-radius:10px;background:#2a1b3d;color:#ffe08a;font-weight:700;font-size:.82rem;font-variant-numeric:tabular-nums;white-space:nowrap}.crptr .row{align-items:center}.crptr .hint{margin:2px 0 0}
+.crtw{max-width:100%;overflow-x:auto;margin-top:8px}.crrank{margin:0 auto;font-variant-numeric:tabular-nums}.crrank td:first-child,.crrank th:first-child{text-align:left}.crrank td{text-align:right}.crwhen{display:block;font-weight:400;opacity:.75;color:#d9b8ff}.crrank .crtot{font-weight:800;color:#ffe08a}
+.crchn{font:700 7.5px system-ui,sans-serif;fill:#ecdcff;stroke:#0b0612;stroke-width:2.2px;paint-order:stroke}
+#crchp{position:fixed;inset:0;z-index:1150;display:flex;align-items:center;justify-content:center;background:rgba(6,4,10,.6);padding:12px}
+#crchp .crchbox{width:min(760px,97vw);border-color:#6d38b8;background:linear-gradient(#1d1229,#0f0916)}#crchp h2{margin-bottom:4px}
+.crchg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.crchc{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:9px 11px;border-radius:10px;border:1.5px solid #4b2f70;background:#17101f;color:#eadcff;white-space:normal;height:auto;min-height:44px}.crchc>span:last-child{display:block;min-width:0}.crchc .cri{font-size:1.6rem;line-height:1.1}.crchc b{display:block;font:700 1rem Cinzel,Georgia,serif}.crchc .crpd{display:block;font-size:.82rem}.crchc small{display:block;margin-top:3px;color:#c9a4ff;font-size:.76rem}.crchc:not(:disabled):hover{border-color:#c79aff}.crchc.on{border-color:#e3c6ff;background:#3a1b66;box-shadow:0 0 0 1px #e3c6ff}.crchc:disabled{opacity:.45;filter:grayscale(1)}
+.crchw{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:12px}.crchw button{min-height:40px;border-color:#4b2f70;background:#17101f;color:#eadcff}.crchw .on{border-color:#e3c6ff;background:#3a1b66}
+.crchf{display:flex;gap:10px;justify-content:center;margin-top:12px}.crchf button{justify-content:center;text-align:center;min-height:44px;min-width:120px;width:auto;margin:0}.crcherr{color:#ffb3b3;margin:8px 0 0}
+@media (max-width:600px){.crchg{grid-template-columns:1fr}.crchc{padding:7px 9px}#crchp .crchbox{padding:12px 10px}}
+#crchb{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:12;max-width:calc(100% - 24px);min-height:40px;padding:6px 16px;border-radius:20px;border:1px solid #a45cff;background:rgba(16,10,24,.95);color:#eadcff;font-size:.88rem;white-space:normal}#crchb:disabled{opacity:.9;border-color:#4b2f70}
+body.crplay #handbar,body.crplay #buybox,body.crplay #sidehud,body.crplay #hud,body.crplay #tr-box,body.crplay #mobcards,body.crplay #mobrec,body.crplay #eliterow,body.crplay .crgift,body.crplay #tipline,body.crplay #mobtip{display:none!important}
+body.crplay .mapwrap{padding-bottom:0}
+body.inarena #crchb,body:has(#momov) #crchb,body:has(#momov) #crchp{visibility:hidden}
+body:has(#helpov:not([hidden])) #chbar{display:none!important}

@@ -240,12 +240,13 @@ function crPlaceHearts(ks) {
     out.push({ k: k, at: best, d: crDist([best]) });
   }
 }
+var CRPICK = "normal";
 function crSetup() {
   var ks = actSeats(),
     n = ks.length,
     kinds = shuffleArr(Object.keys(CRKIND)),
-    hp = CRHHP[n];
-  G.cr = { n: n, all: ks.slice(), cor: {}, next: [], hold: {}, dead: [], hearts: [], god: { st: "sleep" }, fallen: [], gave: {}, step: 0, mvT: 0, mana: 0, omen: null, fxq: [], fxn: 0 };
+    hp = Math.ceil(CRHHP[n] * CRDIFF[CRPICK].hp);
+  G.cr = { n: n, d: CRPICK, pts: {}, fellT: {}, all: ks.slice(), cor: {}, next: [], hold: {}, dead: [], hearts: [], god: { st: "sleep" }, fallen: [], gave: {}, step: 0, mvT: 0, mana: 0, omen: null, fxq: [], fxn: 0 };
   G.ally = [];
   ks.forEach(function (a) {
     ks.forEach(function (b) {
@@ -419,6 +420,7 @@ function crTurn() {
   }
   crGifts();
   if (C.god.st === "sleep" && (G.turn >= CRWAKE || !crHearts().length)) crWake();
+  crChTurn();
   crSpreadPlan();
 }
 function crGifts() {
@@ -449,6 +451,7 @@ function crConquest() {
     by = {},
     foes = {},
     done = [];
+  crChTaint();
   G.units.forEach(function (u) {
     if (u.dead || u.cd) return;
     if (u.owner === 9) foes[u.at] = 1;
@@ -468,11 +471,15 @@ function crConquest() {
     if (!crClean(n, by[n][0])) return;
     all.push(n);
     crCleaned(n, by[n]);
+    crPt(by[n][0], "c", 1);
     if (crBroke("growth")) {
       var w = cells[n].nb.filter(function (x) {
         return crCor(x) && !foes[x] && done.indexOf(x) < 0;
       })[0];
-      if (w !== undefined && crClean(w, by[n][0])) all.push(w);
+      if (w !== undefined && crClean(w, by[n][0])) {
+        all.push(w);
+        crPt(by[n][0], "c", 1);
+      }
     }
   });
   if (all.length) {
@@ -536,6 +543,7 @@ function crGo() {
 function crGoMove() {
   if (G.cr.mvT === G.turn) return;
   G.cr.mvT = G.turn;
+  crChGo();
   crMinionsMove();
   crGodMove();
 }
@@ -570,7 +578,10 @@ function crAfter(m) {
   startLobby = function () {
     var L = NET.lobby,
       cr = !!(L && L.set && L.set.cr);
-    if (cr) crForce(L);
+    if (cr) {
+      crForce(L);
+      CRPICK = CRDIFF[L.set.crd] ? L.set.crd : "normal";
+    }
     var r = sl0.apply(this, arguments);
     if (cr && !NET.lobby && G && NET.role !== "guest") {
       crSetup();
@@ -679,7 +690,9 @@ function crAfter(m) {
     t = a[1];
     was = !!(t.dead || t.cd);
     o = t.owner;
-    var r = dh0.apply(this, a);
+    var hp0 = t.hp,
+      r = dh0.apply(this, a);
+    if (!was && x) crPtHit(x.o || (x.u && x.u.owner), t, hp0, !!t.dead);
     if (!was && t.dead) crLost(x, t, o);
     return r;
   };
@@ -691,6 +704,7 @@ function crAfter(m) {
         crKeepUp();
         if (G.fx && G.fx.bt && G.fx.bt.t === G.turn && G.fx.bt.done && G.cr.goT !== G.turn && !G.cr.run && PH[G.ph] === "Move" && G.ms === "move") crGo();
         crFallCheck();
+        if (G.cr.ch) crChKeep();
         crEndCheck();
       } catch (e) {
         try {
@@ -795,6 +809,7 @@ function crFall(k, gave) {
     n = crCap(k);
   if (C.fallen.indexOf(k) >= 0) return;
   C.fallen.push(k);
+  C.fellT[k] = G.turn;
   var add = [];
   G.units.forEach(function (u) {
     if (u.dead || u.owner !== k) return;
@@ -828,6 +843,7 @@ function crFall(k, gave) {
   });
   log("💀 " + F[k].name + (gave ? " gives up" : "’s capital falls") + ". Their land is corrupted and their units join the god’s side.");
   C.hold = {};
+  crChFallen(k);
   CRFALL++;
   try {
     seatOut(k, { kind: "cr", by: 9, nm: CRNAME });

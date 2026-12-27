@@ -194,6 +194,10 @@ function arTheme(g, at) {
 function arTok(e, x, y, sc) {
   var es = e.el ? 1.25 : 1,
     g = arEl("g", { "data-ar": e.k, style: tokPiv(x, y) + "cursor:pointer" }, ARN.tg);
+  var chm = e.o === 9 ? crChAt(ARN.at, e.d) : 0;
+  if (chm) {
+    crChDisc(arEl("g", { transform: "translate(" + x + "," + y + ")" }, g), 17 * sc * es, chm);
+  } else
   arEl(
     "circle",
     { cx: x, cy: y, r: 16 * sc * es, fill: CRDEFS[e.d] ? "#120a1c" : F[e.o].c, "fill-opacity": 0.95, stroke: CRDEFS[e.d] ? CRCOL : e.el ? "#ffc928" : "#000", "stroke-width": e.el ? 2.8 : 1.4 },
