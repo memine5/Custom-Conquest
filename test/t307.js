@@ -11,7 +11,7 @@ const open=async(n,mode,set)=>{const w=new JSDOM(h,{runScripts:'dangerously',url
 const kit=w=>{const D=()=>w.RealmDebug(),G=()=>D().G,C=()=>D().cells,PH=w.RealmSim().PH;
  const K={D,G,C,PH,W:w.RealmWalk,
   put:(def,owner,at,x={})=>{const u=Object.assign({id:G().nid++,def,owner,at,hp:1,left:4},x);G().units.push(u);return u},
-  wipe:()=>{G().units=G().units.filter(u=>(u.def==='castle'&&!K.nocas)||u.def==='cr-heart'||u.def==='cr-god');G().battles=[];G().plans=[];G().traps=[]},
+  wipe:()=>{G().units=G().units.filter(u=>(u.def==='castle'&&(!K.nocas||u.owner===K.keep))||u.def==='cr-heart'||u.def==='cr-god');G().battles=[];G().plans=[];G().traps=[]},
   land:n=>!C()[n].sea&&!C()[n].dungeon&&!C()[n].cap,
   /* a corridor of len land spaces: every other space around it is made sea, so there is one way only */
   chain:(len,ok0)=>{const f=K.land,c=C();const go=p=>{if(p.length===len)return p;for(const x of c[p[p.length-1]].nb){if(!f(x)||p.includes(x)||(ok0&&!ok0(x))||p.slice(0,-1).some(q=>c[q].nb.includes(x)))continue;const r=go(p.concat(x));if(r)return r}return null};for(let a=0;a<c.length;a++)if(f(a)&&(!ok0||ok0(a))){const r=go([a]);if(r&&!r.some(n=>c[n].nb.some(x=>c[x].cap||c[x].dungeon))){r.forEach(n=>c[n].nb.forEach(x=>{if(!r.includes(x)){c[x].sea=true;if(K.dun)c[x].dungeon=true}}));return r}}return null},
@@ -55,7 +55,7 @@ ok(Ls.length>=1,'there are lairs');k.wipe();const bfx=G().bfx;G().bfx=null;Ls.fo
 {k.wipe();const M=w.RealmMapEvents;if(G().mev){G().mev.cur={id:'goblin',t:G().turn,end:G().turn+9};const c=C().findIndex((c,n)=>k.land(n)&&c.nb.filter(k.land).length>3);const gb=k.put('foot',9,c,{mvk:'goblin',hp:3});k.prep();const fu=k.put('fighter',1,C()[c].nb.find(k.land));const on=M.on?M.on('goblin'):true;k.go();ok(!on||gb.at!==c,'the goblin runs away in Go')}}
 w.close();
 /* ---- the First Guardian ---- */
-w=await open(2,'classic',{depths:true});k=kit(w);k.nocas=1;({G,C}=k);
+w=await open(2,'classic',{depths:true});k=kit(w);k.nocas=1;k.keep=2;({G,C}=k);
 {const cap=C().findIndex(c=>c.cap===2),d={[cap]:0},q=[cap];for(let i=0;i<q.length;i++)C()[q[i]].nb.forEach(n=>{if(d[n]===undefined&&!C()[n].sea&&!C()[n].dungeon){d[n]=d[q[i]]+1;q.push(n)}});const st=q.filter(n=>!G().units.some(u=>u.at===n)).pop();
  k.wipe();const fg=k.put('firstguardian',9,st,{hp:30,left:0});G().dd=G().dd||{s:{}};G().dd.fg={st:'walk',tgt:2,uid:fg.id,id:fg.id,from:0};k.prep();ok(fg.at===st,'the First Guardian waits in Plan');k.go();ok(d[fg.at]===Math.max(0,d[st]-2),'and marches 2 spaces in Go: '+[d[st],d[fg.at]])}w.close();
 /* ---- Corruption ---- */

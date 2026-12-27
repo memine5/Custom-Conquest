@@ -38,7 +38,7 @@ only();u(3).at=far;u(3).left=2;const ft=k.put('foot',1,far),sh=k.put('cr-shade',
 only();const vb=PH.indexOf('Move');G().ph=vb;u(3).at=far;
 G().fx.truce=G().fx.truce||[];
 /* the game plays a champion without a player */
-G().bot=G().bot||{};G().bot[3]=3;only();const b0=u(3).at;ok(!CH.here(3),'nobody sits behind it');G().ms='move';u(3).left=2;delete u(3).crm;CH.play(3);ok(u(3).at!==b0,'the game moves it: '+b0+' to '+u(3).at);ok(!C()[u(3).at].dungeon,'not into a dungeon');
+G().bot=G().bot||{};G().bot[3]=3;only();const b0=u(3).at;ok(!CH.here(3),'nobody sits behind it');G().ms='prep';G().plans=[];u(3).left=2;delete u(3).crm;CH.play(3);ok(u(3).at===b0&&G().plans.length===1,'it plans like everyone');G().ms='move';w.RealmPlanRun.run();ok(u(3).at!==b0,'the game moves it: '+b0+' to '+u(3).at);ok(!C()[u(3).at].dungeon,'not into a dungeon');
 CH.keep();ok(CH.waits(2)&&!CH.waits(3),'the team waits for people only');
 only();u(3).at=far;hit3();function hit3(){G().units=G().units.filter(x=>x!==u(3))}CH.keep();ok(s(3).st==='dead','it dies');only();ok(await k.to('Move',s(3).back),'on to turn '+s(3).back);ok(u(3)&&u(3).def==='maelstrom','and returns by itself');
 /* giving up online: the land falls, the seat stays and picks */
