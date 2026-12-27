@@ -2,15 +2,17 @@
    The team shares its sight: hidden units and Traps of teammates, line of sight and Fog of war. The Heart of Veils covers corrupted land
    while it lives. The host cuts secrets out of what it sends: hidden Lurkers, units a Lurker replaced, and everything under the veil. */
 function crVeilOn() {
-  return crLives("veils") && !rvAll(acting);
+  return (crLives("veils") || crFogNow()) && !rvAll(acting);
 }
 /* covered: corrupted, no unit of the team on or next to it, and not the space of a Heart */
 function crVeilMap() {
   if (PCACHE.on && PCACHE.veil) return PCACHE.veil;
   var m = {};
-  if (crLives("veils")) {
-    Object.keys(G.cr.cor).forEach(function (n) {
-      m[n] = 1;
+  var bf = crFogNow();
+  if (crLives("veils") || bf) {
+    /* the Heart of Veils covers everything, Black Fog one region for a turn */
+    (crLives("veils") ? Object.keys(G.cr.cor) : bf).forEach(function (n) {
+      if (crCor(n)) m[n] = 1;
     });
     G.units.forEach(function (u) {
       if (!crTeam(u)) return;
@@ -22,6 +24,8 @@ function crVeilMap() {
     crHearts().forEach(function (h) {
       delete m[h.at];
     });
+    var g = crGod();
+    if (g) delete m[g.at];
   }
   if (PCACHE.on) PCACHE.veil = m;
   return m;
@@ -120,10 +124,13 @@ function crVeiled(n) {
       g = o && o.G;
     if (!k || !g || !g.cr) return o;
     if (g === G) g = o.G = JSON.parse(JSON.stringify(G));
+    /* what the god is about to do is the host's business */
+    delete g.cr.run;
     var see = rvAll(k),
       veil = see ? {} : crVeilMap();
     g.units = g.units.filter(function (u) {
       delete u.snt;
+      delete u.cmd;
       return see || u.owner !== 9 || !crIs(u) || (!veil[u.at] && !autoHid(u));
     });
     (g.cr.fxq || []).forEach(function (e) {

@@ -163,7 +163,7 @@ function crWake() {
   }
   if (at < 0) return;
   var u = addUnit("cr-god", 9, at),
-    hp = CRGHP[C.n] + 10 * hs.length;
+    hp = CRGHP[C.n] + 10 * hs.length + (C.fed || 0);
   u.hp = u.mhp = hp;
   u.left = 0;
   u.bd = { n: 4, d: 12 };
@@ -278,17 +278,35 @@ function crHitAll(n, us, lab, ic, amt) {
   var g = crGod(),
     fb = { at: n, att: {}, round: 0, log: [], remote: {}, assist: {}, hx: [], rx: [] },
     res = { kill: [], cap: [] },
-    oc = CTX;
-  oocRun(n, lab + " at " + cells[n].name, g, ic, function (cx) {
+    /* a spell has no attacker while the god sleeps */
+    fk = { id: -1, def: "foot", owner: 9, at: n, hp: 1, left: 0 },
+    oc = CTX,
+    hp0 = {};
+  us.forEach(function (u) {
+    if (!u.dead && !u.cd) hp0[u.id] = Math.max(1, u.hp || 1);
+  });
+  oocRun(n, lab + " at " + cells[n].name, g || fk, ic, function (cx) {
     fb.hx = cx.hx;
     CTX = fb;
     try {
       us.forEach(function (u) {
-        dealHit({ u: g, o: 9, r: 6, v: 7, hit: true }, u, res, amt || 1);
+        if (u.dead || u.cd) return;
+        dealHit({ u: g || fk, o: 9, r: 6, v: 7, hit: true }, u, res, amt || 1);
       });
     } finally {
       CTX = oc;
     }
+    /* one number for each stack: what it lost, not the force of the blow */
+    var by = {};
+    us.forEach(function (u) {
+      if (!hp0[u.id]) return;
+      var q = u.owner + "|" + u.def;
+      (by[q] = by[q] || { ao: 9, ad: (g || fk).def, to: u.owner, td: u.def, a: 0 }).a += Math.min(amt || 1, hp0[u.id]);
+    });
+    cx.hx.splice(0, cx.hx.length);
+    Object.keys(by).forEach(function (q) {
+      cx.hx.push(by[q]);
+    });
   });
   purge();
   log(ic + " " + lab + " at " + cells[n].name + ": " + (res.kill.length ? "destroys " + res.kill.length + (res.kill.length === 1 ? " unit" : " units") : us.length + (us.length === 1 ? " hit" : " hits")) + ".");

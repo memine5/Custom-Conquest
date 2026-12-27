@@ -2752,6 +2752,8 @@ function guestMsg(m) {
     if (m.m) chatGot(m.m);
   } else if (m.t === "ping") {
     if (m.p) pingShow(m.p);
+  } else if (m.t === "crcast") {
+    crHeard(m);
   } else if (m.t === "marks") {
     mrkGot(m.v);
   } else if (m.t === "map") {

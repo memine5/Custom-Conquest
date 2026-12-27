@@ -93,15 +93,15 @@ function chBox(x) {
     p = mk("div", null, "chpop");
   p.id = "chpop";
   if (!c) return p;
-  p.style.setProperty("--dc", (d && d.color) || "#c99b3f");
+  p.style.setProperty("--dc", c.col || (d && d.color) || "#c99b3f");
   p.style.setProperty("--ks", F[x.k].c);
   p.appendChild(mk("b", c.name));
-  p.appendChild(mk("span", (c.phase || "Any") + " phase" + (d ? " · " + d.name : ""), "hph"));
+  p.appendChild(mk("span", (c.when || (c.phase || "Any") + " phase") + (d ? " · " + d.name : ""), "hph"));
   p.appendChild(mk("span", cardBlurb(c.id, c.text), "ht"));
   var w = mk("span", null, "chwho"),
     dot = mk("i");
   w.appendChild(dot);
-  w.appendChild(document.createTextNode((x.y === "t" ? "Set by " : "Played by ") + F[x.k].name + ", turn " + x.t));
+  w.appendChild(document.createTextNode((x.y === "t" ? "Set by " : c.when ? "Cast by " : "Played by ") + F[x.k].name + ", turn " + x.t));
   p.appendChild(w);
   if (x.b && cardById(x.b)) p.appendChild(mk("span", "Stopped by " + F[x.bk].name + " with " + cardById(x.b).name + ".", "chl"));
   if (x.l) p.appendChild(mk("span", x.l, "chl"));
@@ -176,7 +176,7 @@ function chistDraw() {
       d = deckById(c.deck),
       b = mk("button", null, "chc" + (x.y === "x" ? " off" : ""));
     b.type = "button";
-    b.style.setProperty("--dc", (d && d.color) || "#c99b3f");
+    b.style.setProperty("--dc", c.col || (d && d.color) || "#c99b3f");
     b.style.setProperty("--ks", F[x.k].c);
     b.appendChild(mk("span", (x.y === "t" ? "⚠ " : "") + c.name, "chn"));
     if (x.b && cardById(x.b)) b.appendChild(mk("span", "✕ " + cardById(x.b).name, "chb"));

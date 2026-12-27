@@ -4,7 +4,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
 const errs=[];
 const open=async(n,o={})=>{const w=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true,beforeParse(w){w.console.error=(...a)=>errs.push(String(a[0])+' '+(a[1]&&a[1].stack||a[1]||'').toString().slice(0,300))}}).window;await sleep(120);
- w.__CRPOP=1;w.document.getElementById('m-local').click();await sleep(10);if(o.pop)return w;w.document.querySelector('.crpb.'+(o.classic?'classic':'cr')).click();await sleep(20);
+ w.__CRPOP=1;w.__NOSPELL=1;w.document.getElementById('m-local').click();await sleep(10);if(o.pop)return w;w.document.querySelector('.crpb.'+(o.classic?'classic':'cr')).click();await sleep(20);
  const L=w.RealmDebug().NET.lobby;L.ms=n>6?'l':n>4?'m':'s';for(let k=1;k<=8;k++){L.cfg[k].off=k>n;L.cfg[k].dk=['','blood','stone','greed','nature','spark','smoke','fate','momentum'][k]}Object.assign(L.set,o.set||{});w.RealmDebug().perform({a:'newmap'});for(let k=1;k<=n;k++)L.cfg[k].rd=true;w.document.getElementById('l-start').click();await sleep(40);return w};
 const kit=w=>{const D=()=>w.RealmDebug(),G=()=>D().G,C=()=>D().cells,R=w.RealmCr,cr=()=>G().cr,PH=w.RealmSim().PH;
  const K={D,G,C,R,cr,PH,
@@ -57,7 +57,7 @@ const dg=C().findIndex((c,n)=>c.dungeon&&!cr().cor[n]);if(dg>=0){k.wipe();k.put(
 /* kinds while they live */
 k.wipe();for(const n of Object.keys(cr().cor).map(Number))if(!R.near(k.heart().at,1).includes(n)&&!cr().hearts.some(h=>R.near(h.at,1).includes(n)))R.clean(n);
 const nextN=kd=>{k.kind(kd);const H=cr().hearts;H[1].kd='veils';H[2].kd='graves';if(kd==='veils')H[1].kd='growth0';cr().next=[];R.turn();return cr().next.length};
-k.kind('wrath');ok(R.price('cr-lurker')===2&&R.price('cr-hulk')===4,'Wrath: 1 less mana');k.kind('blood');cr().hearts[1].kd=cr().hearts[2].kd='none';ok(R.price('cr-lurker')===3,'else 3');
+k.kind('swarms');ok(R.price('cr-lurker')===2&&R.price('cr-hulk')===4,'Swarms: minions cost 1 less mana');k.kind('wrath');ok(R.cost('swallow')===4&&R.cost('command')===1&&R.price('cr-lurker')===3,'Wrath: spells cost 1 less mana, at least 1');k.kind('blood');cr().hearts[1].kd=cr().hearts[2].kd='none';ok(R.price('cr-lurker')===3,'else 3');
 const batt=(at,us)=>({at,att:{},round:1,log:[],remote:{},assist:{},sides:[1,9]});
 const rolls=(def,n,own)=>{k.wipe();const us=[].concat(k.put(def,own||9,f0,n));k.put('foot',own?9:1,f0,1);let bad=0;for(let i=0;i<30;i++)D().api.rollSet(batt(f0),us).forEach(x=>{if(x.v<=x.r&&!bad)bad++});return !bad};
 ok(rolls('cr-hulk',2),'Blood: minions get +1');k.kind('none');cr().hearts.forEach(h=>h.kd='none');k.wipe();let R1=0;{const us=k.put('cr-shade',9,f0,10);k.put('foot',1,f0,1);const x=D().api.rollSet(batt(f0),us);ok(x.length===10&&x.every(q=>q.v-q.r===2),'10 Shades: +2 each')}
@@ -67,9 +67,9 @@ k.wipe();const H=cr().hearts;H[0].kd='hunger';ok(D().api.income(1)===Math.floor(
 H[0].kd='none';const sea=C().findIndex(c=>c.sea),wsh=k.put('warship',1,sea,1,{hp:2}),m0=R.move(wsh);H[0].kd='storms';ok(R.move(wsh)===m0-1,'Storms: ships move 1 less');
 const cs=C().findIndex((c,n)=>c.sea&&(cr().cor[n]||c.nb.some(x=>cr().cor[x])));if(cs>=0){wsh.at=cs;R.turn();ok(wsh.hp===1,'and take 1 hit next to corruption: '+wsh.hp)}
 /* swarms */
-k.wipe();H[0].kd='none';R.recruit();const s0=k.n('cr-shade');ok(s0===Math.floor(Object.keys(cr().cor).length/3),'1 free Shade for every 3 corrupted spaces: '+s0);k.wipe();H[0].kd='swarms';R.recruit();ok(k.n('cr-shade')===Math.floor(Object.keys(cr().cor).length/3)+2,'Swarms: 2 more');
+k.wipe();H[0].kd='none';R.recruit();const s0=k.n('cr-shade');ok(s0===Math.floor(Object.keys(cr().cor).length/3),'1 free Shade for every 3 corrupted spaces: '+s0);
 /* mana */
-ok(R.manaMax()===12,'at most 12 mana');ok(cr().mana===Math.min(12,Object.keys(cr().cor).length),'1 mana per corrupted space');
+ok(R.manaMax()===12,'at most 12 mana');cr().manT=0;R.manaIn();ok(cr().mana===Math.min(12,Object.keys(cr().cor).length),'1 mana per corrupted space');
 /* minions appear only on corruption near a Heart */
 ok(G().units.filter(u=>/^cr-(shade|lurker|watcher|hulk|wyrm)/.test(u.def)).every(u=>cr().cor[u.at]&&cr().hearts.some(h=>!h.dead&&R.near(h.at,2).includes(u.at))),'minions appear on corruption within 2 spaces of a Heart');
 /* veils */

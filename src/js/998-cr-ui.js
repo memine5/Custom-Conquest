@@ -223,7 +223,7 @@ function crBar() {
   var C = G.cr,
     g = crGod(),
     nx = crNextWord(),
-    sig = JSON.stringify([C.hearts, C.god, crCount(), C.mana, C.omen, C.fallen, C.next.length, G.turn, CRUI.open, isOff(acting)]);
+    sig = JSON.stringify([C.hearts, C.god, crCount(), C.mana, C.fed, crSpellSig(), C.omen, C.fallen, C.next.length, G.turn, CRUI.open, isOff(acting)]);
   if (b && b.dataset.sig === sig && b.parentNode === wrap) return;
   if (!b) {
     b = mk("div");
@@ -260,9 +260,14 @@ function crBar() {
   var n = mk("span", "🕸️ " + crCount(), "crn");
   n.title = crCount() + " corrupted spaces";
   top.appendChild(n);
-  var m = mk("span", "🔮 " + Math.min(crManaMax(), crCount()), "crn crm");
-  m.title = "Mana the god gets each turn (at most " + crManaMax() + ")";
+  var m = mk("span", "🔮 " + C.mana, "crn crm");
+  m.title = "Mana the god has left this turn. It gets " + Math.min(crManaMax(), crCount()) + " at the start of the next one.";
   top.appendChild(m);
+  if (C.fed && !g && C.god.st === "sleep") {
+    var fd = mk("span", "🍖 +" + C.fed + " HP", "crn");
+    fd.title = "Feed the God: it wakes with " + C.fed + " more HP";
+    top.appendChild(fd);
+  }
   if (nx) top.appendChild(mk("span", nx.ic + " " + nx.t, "crw" + (nx.hot ? " hot" : "")));
   b.appendChild(top);
   if (!CRUI.open) return;
@@ -278,6 +283,15 @@ function crBar() {
       return r;
     };
   if (nx) line(nx.ic, nx.t, nx.d, "next");
+  if (C.sp) {
+    var sl = line(CRSPELL[C.sp.id].ic, "Omen: " + CRSPELL[C.sp.id].n, crOmenSay(0) + " " + CRSPELL[C.sp.id].d, "next");
+    if (C.sp.at >= 0) {
+      sl.classList.add("go");
+      sl.addEventListener("click", function () {
+        umGlide(C.sp.at);
+      });
+    }
+  }
   if (g) line("👁️", "The Waking God, " + C.god.hp + "/" + C.god.mhp + " HP", "It can lose " + Math.max(0, crThird() - crLostNow()) + " more HP this turn. It walks 1 space a turn to the nearest capital.");
   C.hearts.forEach(function (h) {
     var K = CRKIND[h.kd],
@@ -293,7 +307,7 @@ function crBar() {
     }
   });
   line("🕸️", crCount() + " corrupted spaces", "They give no income and nobody can recruit there. Hold one with a group for 2 Conquest phases in a row to clean it.");
-  line("🔮", Math.min(crManaMax(), crCount()) + " mana a turn", "1 for each corrupted space, at most " + crManaMax() + ". The god spends it on minions in Recruit, and gets 1 free Shade for every 3 corrupted spaces.");
+  line("🔮", C.mana + " mana left", "It gets 1 for each corrupted space at the start of a turn, at most " + crManaMax() + ", and spends it on spells and minions. It also gets 1 free Shade for every 3 corrupted spaces." + (C.fed ? " Feed the God gave it " + C.fed + " HP so far." : ""));
   line("🏰", C.n - C.fallen.length + " of " + C.n + (C.n === 1 ? " capital stands" : " capitals stand"), C.n === 1 ? "The game is lost when it falls." : "The game is lost when more than half have fallen.");
   b.appendChild(p);
 }
@@ -317,10 +331,40 @@ window.RealmCr = {
   force: crForce,
   steps: crSteps,
   turn: crTurn,
-  go: crGo,
+  go: function () {
+    G.cr.goT = G.turn;
+    crGoMove();
+  },
   conquest: crConquest,
   recruit: crRecruit,
   minions: crMinionsMove,
+  get spells() {
+    return CRSPELL;
+  },
+  look: function () {
+    CRLOOK = null;
+    return crLook();
+  },
+  pick: crPickSpell,
+  run: crRun,
+  may: crMayCast,
+  cost: crCost,
+  castNow: crCastNow,
+  land: crLand,
+  happen: crHappen,
+  omenAt: crOmenAt,
+  omenArea: crOmenArea,
+  omenNow: crOmenNow,
+  omenKeep: crOmenKeep,
+  manaIn: crManaIn,
+  obey: crObey,
+  skip: crSkip,
+  get shown() {
+    return CRSQ;
+  },
+  get pics() {
+    return CRSPIC;
+  },
   godMove: crGodMove,
   godPlan: crGodPlan,
   wake: crWake,

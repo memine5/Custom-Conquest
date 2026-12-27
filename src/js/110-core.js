@@ -678,6 +678,8 @@ function build(seed, owners, type, size) {
   VOR = vor;
   PTS = pts;
   SMAP = map;
+  /* too few islands for everyone came out: take the next map (placing the capitals would never end) */
+  if (msTooFew()) return build(seed + 1, owners, type, size);
   seedStart();
   makeRegions();
   addDungeons();

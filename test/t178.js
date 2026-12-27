@@ -27,6 +27,9 @@ const hs=[];for(const [z,np] of [['s',2],['s',4],['m',2],['m',4],['m',6],['l',4]
   r.isles.forEach(i=>{if(i.size!==hn||i.owned!==hn)hs.push(z+np+'/'+sd+' size '+i.size+' owned '+i.owned+' want '+hn)});
   if(r.dungeons&&r.dungeonsCentre!==r.dungeons)hs.push('dungeon off the centre '+z+np+sd)}
 ok(!hs.length,'ring of isles: every home island is exactly homeland-sized'+(hs.length?' :: '+hs.slice(0,6).join(' | '):''));
+// seeds that gave fewer islands than kingdoms used to freeze the game
+const fz=[];for(const [z,np,sd] of [['s',4,9],['s',4,20],['s',4,32],['s',4,100030],['m',6,13]]){const r=MS.build('cring',z,np,sd);if(r.caps.length!==np)fz.push(z+np+sd)}
+ok(!fz.length,'ring of isles: a map with too few islands is made again'+fz.join(' '));
 // mirror: capitals sit at mirrored places
 const mr=[];for(const [z,np] of [['m',2],['m',4],['l',4]])for(const sd of [5,77,901]){const r=MS.build('mirror',z,np,sd);const cp=r.capPos;const cell=r.W/17;
   const m1=cp.every(p=>cp.some(q=>Math.hypot(q[0]-(r.W-p[0]),q[1]-p[1])<cell*1.6));

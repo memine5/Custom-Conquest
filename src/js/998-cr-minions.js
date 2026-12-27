@@ -184,13 +184,13 @@ function crMen(us) {
   });
 }
 /* one stack walks down a distance map: stops at walls and in the first space with enemies, and sets off traps and Storm surge */
-function crWalk(us, d, steps, may) {
+function crWalk(us, d, steps, may, dun) {
   var at = us[0].at,
     route = [at];
   while (steps-- > 0) {
     var nx = cells[at].nb
       .filter(function (w) {
-        return d[w] !== undefined && !cells[w].dungeon && (!may || may(w));
+        return d[w] !== undefined && (!cells[w].dungeon || w === dun) && (!may || may(w));
       })
       .sort(function (a, b) {
         return d[a] - d[b] || a - b;
@@ -268,35 +268,53 @@ function crHeld(n) {
     return u.at === n && crTeam(u);
   });
 }
-/* one Go of all the minions */
+/* one Go of all the minions. Groups under a Command go first (crObey), a group that took the Dark Road has moved already */
 function crMinionsMove() {
   var seen = crSeen(),
     at = Object.keys(seen).map(Number),
     grp = crDist(at),
     caps = crDist(crCaps());
+  crObey();
+  function each(id, fn) {
+    crStacks(id).forEach(function (us) {
+      us = us.filter(function (u) {
+        return u.crm !== G.turn;
+      });
+      if (us.length) fn(us);
+    });
+  }
   crWyrms();
   var brood = {};
   crStacks("cr-wyrm").forEach(function (w) {
     brood[w[0].at] = 1;
   });
-  crStacks("cr-hulk").forEach(function (us) {
-    if (!crHeld(us[0].at)) crWalk(us, caps, 2);
+  each("cr-hulk", function (us) {
+    if (!crHeld(us[0].at)) crWalk(us, caps, 2 + crFast(us));
   });
-  crStacks("cr-shade").forEach(function (us) {
+  each("cr-shade", function (us) {
     if (crHeld(us[0].at)) return;
     if (brood[us[0].at]) us = us.slice(10);
-    if (us.length) crWalk(us, grp, 2);
+    if (us.length) crWalk(us, grp, 2 + crFast(us));
   });
-  crStacks("guardian").forEach(function (us) {
-    if (!crHeld(us[0].at)) crWalk(us, grp, 2);
+  each("guardian", function (us) {
+    if (!crHeld(us[0].at)) crWalk(us, grp, 2 + crFast(us));
   });
-  crStacks("cr-lurker").forEach(function (us) {
+  each("cr-lurker", function (us) {
     crLurk(us, seen, caps);
   });
-  crStacks("cr-watcher").forEach(function (us) {
+  each("cr-watcher", function (us) {
     crWatch(us, seen, caps);
   });
   purge();
+}
+/* Dark Gift: 1 more move this turn */
+function crFast(us) {
+  return us.length &&
+    us.every(function (u) {
+      return u.gft === G.turn;
+    })
+    ? 1
+    : 0;
 }
 /* the capital that is easiest to take: few defenders, and not too far */
 function crWeakCap(seen, at) {
@@ -309,7 +327,7 @@ function crLurk(us, seen, caps) {
   var at = us[0].at,
     hid = crCor(at) && !crHeld(at);
   if (crHeld(at)) return;
-  var near = crNear(at, 3).filter(function (n) {
+  var near = crNear(at, 3 + crFast(us)).filter(function (n) {
       return !cells[n].dungeon;
     }),
     cap = near.filter(function (n) {
@@ -402,7 +420,7 @@ function crWatch(us, seen, caps) {
       mates = {};
     d[at] = 0;
     for (var i = 0; i < q.length; i++)
-      if (d[q[i]] < 2)
+      if (d[q[i]] < 2 + crFast(us))
         cells[q[i]].nb.forEach(function (w) {
           if (d[w] !== undefined || cells[w].dungeon || crHeld(w) || slBlocker(q[i], w, 9)) return;
           d[w] = d[q[i]] + 1;
@@ -432,7 +450,7 @@ function crWatch(us, seen, caps) {
       var held = G.units.filter(function (u) {
         return u.pso && !u.dead && u.at === at;
       });
-      us = crWalk(us, crDist([best.n], function (w) { return d[w] !== undefined; }), 2);
+      us = crWalk(us, crDist([best.n], function (w) { return d[w] !== undefined; }), 2 + crFast(us));
       if (!us.length) return;
       held.forEach(function (u) {
         u.at = us[0].at;
@@ -481,13 +499,20 @@ function crReturn() {
   var n = 0;
   G.units.forEach(function (u) {
     if (!u.pso || u.dead) return;
-    var w = unitById(u.psw);
-    if (w && !w.dead && w.owner === 9) return;
+    /* Possession lasts until the turn ends, a Watcher's hold until it dies */
+    if (u.pst) {
+      if (G.turn <= u.pst) return;
+    } else {
+      var w = unitById(u.psw);
+      if (w && !w.dead && w.owner === 9) return;
+    }
     if (isOff(u.pso)) {
       delete u.pso;
+      delete u.pst;
       return;
     }
     u.owner = u.pso;
+    delete u.pst;
     delete u.pso;
     delete u.psw;
     n++;
@@ -600,7 +625,7 @@ function crManaMax() {
   return G.cr.god.st === "walk" ? 20 : 12 + G.cr.hearts.length - crHearts().length;
 }
 function crPrice(id) {
-  return Math.max(1, CRMANA[id] - (crLives("wrath") ? 1 : 0));
+  return Math.max(1, CRMANA[id] - (crLives("swarms") ? 1 : 0));
 }
 /* where new minions appear: corruption within 2 spaces of a living Heart or the walking god, without players on it */
 function crSpots() {
@@ -654,7 +679,7 @@ function crRecruit() {
     });
   });
   purge();
-  C.mana = 0;
+  crManaIn();
   if (sp.length) {
     var seen = crSeen(),
       men = crDist(
@@ -665,10 +690,9 @@ function crRecruit() {
           }),
       ),
       caps = crDist(crCaps()),
-      sh = Math.floor(cnt / 3) + (crLives("swarms") ? 2 : 0),
+      sh = Math.floor(cnt / 3),
       part = Math.ceil(sh / sp.length);
     for (var left = sh; left > 0; left -= part) put("cr-shade", Math.min(part, left), men);
-    C.mana = Math.min(crManaMax(), cnt);
     crBuy(seen, put, men, caps);
   }
   if (new0.length) crFx({ k: "spawn", at: new0.map(function (x) { return x[0]; }), d: new0.map(function (x) { return x[1]; }) });
@@ -743,6 +767,7 @@ function crBuy(seen, put, men, caps) {
     });
     buy(p, p === "cr-watcher" ? men : caps);
   }
+  C.mana = m;
   var say = Object.keys(got)
     .filter(function (id) {
       return id !== "cr-lurker";

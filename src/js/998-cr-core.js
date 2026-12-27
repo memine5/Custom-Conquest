@@ -3,6 +3,7 @@
    {n (players at the start), cor {space: turn}, next [spaces that turn next], hold {space: Conquest phases held}, dead [{n, c, t}],
     hearts [{i, k (seat it was placed for), at, kd (kind), uid, hp, mhp, dead}], god {st: "sleep"|"walk"|"dead", uid, at, hp, mhp, atk},
     fallen [seats], gave {seat: turn}, step (last clock step), mvT (turn the minions moved), mana, omen, fxq (pictures to play)}.
+   Spells (998-cr-spells): manT, cast, sp, fed, run ... are explained there.
    Clock (crSteps, called around nextPhase): Draw = the turn starts (rise, spread, gifts, the god wakes), Go = minions and the god
    move, Conquest = cleaning, Recruit = the god's side buys. The alliance of the team is simply every pair in G.ally. */
 var CRHHP = [0, 10, 15, 20, 25, 30, 30, 30, 30],
@@ -20,13 +21,13 @@ var CRKIND = {
   swarms: {
     n: "Heart of Swarms",
     ic: "🪲",
-    on: "2 extra Shades spawn each turn.",
+    on: "Minions cost the god 1 less mana (at least 1).",
     off: "Every player gains 2 free Foot Soldiers at their capital each turn.",
   },
   wrath: {
     n: "Heart of Wrath",
     ic: "💢",
-    on: "Minions cost the god 1 less mana (at least 1).",
+    on: "Spells cost the god 1 less mana (at least 1).",
     off: "Every player draws 1 extra Event card each turn.",
   },
   veils: {
@@ -58,6 +59,12 @@ var CRKIND = {
     ic: "🩸",
     on: "Minions get +1 to attack rolls.",
     off: "Your units get +1 to attack rolls against the god’s side.",
+  },
+  rot: {
+    n: "Heart of Rot",
+    ic: "🦠",
+    on: "Black Rot and Swallow deal twice as many hits.",
+    off: "Swallow deals half as many hits and the god can’t cast Black Rot.",
   },
 };
 function crOn() {
@@ -308,17 +315,31 @@ function crDunLeave(n) {
   });
   log("🕳️ Corruption reaches " + cells[n].name + ": its " + gs.length + (gs.length === 1 ? " guardian leaves and hunts." : " guardians leave and hunt."));
 }
+/* the god's minions never stay in a dungeon that is not corrupted */
+function crDunOut(n) {
+  var to = cells[n].nb.filter(function (w) {
+    return !cells[w].dungeon;
+  })[0];
+  G.units.forEach(function (u) {
+    if (u.at !== n || u.dead || u.owner !== 9 || u.full) return;
+    if (to === undefined) u.dead = true;
+    else u.at = to;
+  });
+}
 /* by = the player whose group cleaned it: they get it when nobody owned it */
 function crClean(n, by) {
   if (!crCor(n)) return false;
   var c = cells[n],
     C = G.cr;
+  /* Deep Root holds it */
+  if (crRooted(n)) return false;
   delete C.cor[n];
   delete C.hold[n];
   C.dead = C.dead.filter(function (x) {
     return x.n !== n;
   });
   if (c.dungeon) {
+    crDunOut(n);
     var cnt = (C.dun && C.dun[n]) || (G.dTok[n] || 0) + 1,
       inn = G.units.filter(function (u) {
         return u.at === n && !u.dead && u.owner !== 9;
@@ -435,7 +456,7 @@ function crConquest() {
   });
   Object.keys(C.cor).forEach(function (n) {
     n = +n;
-    if (!by[n] || foes[n]) {
+    if (!by[n] || foes[n] || crRooted(n)) {
       delete C.hold[n];
       return;
     }
@@ -476,9 +497,9 @@ function crSteps() {
   if (!crOn() || (G.win && G.win.over) || NET.role === "guest" || !G.ph) return;
   var C = G.cr,
     due = [
-      ["Draw", crTurn],
-      ["Conquest", crConquest],
-      ["Recruit", crRecruit],
+      ["Draw", crDrawStep],
+      ["Conquest", crConqStep],
+      ["Recruit", crRecStep],
     ];
   due.forEach(function (d) {
     var m = G.turn * 10 + PH.indexOf(d[0]);
@@ -490,17 +511,42 @@ function crSteps() {
   });
   if (PH[G.ph] === "Move" && G.ms === "move") crGo();
 }
-/* Go: after the players' own plans have run, everything on the god's side moves, the god last */
+/* spells come first in every step (998-cr-spells); what the step itself does follows in crAfter, once the last spell has played */
+function crDrawStep() {
+  crTurn();
+  crManaIn();
+  crRun("draw");
+}
+function crConqStep() {
+  crRun("conq");
+}
+function crRecStep() {
+  crRun("recruit");
+}
+/* Go: after the players' own plans have run: spells, then everything on the god's side moves, the god last */
 function crGo() {
+  var C = G.cr;
+  if (C.mvT === G.turn || C.run) return;
+  if (C.goT === G.turn) return crGoMove();
+  C.goT = G.turn;
+  crRun("go");
+}
+function crGoMove() {
   if (G.cr.mvT === G.turn) return;
   G.cr.mvT = G.turn;
   crMinionsMove();
   crGodMove();
 }
+function crAfter(m) {
+  if (m === "go") crGoMove();
+  else if (m === "conq") crConquest();
+  else if (m === "recruit") crRecruit();
+}
 (function () {
   var n0 = nextPhase;
   nextPhase = function () {
     crSteps();
+    if (crStay()) return;
     var r = n0.apply(this, arguments);
     crSteps();
     return r;
@@ -509,7 +555,10 @@ function crGo() {
   startBattles = function () {
     if (crOn() && NET.role !== "guest" && !(G.win && G.win.over)) {
       /* the Move phase was skipped: they still move */
-      crGo();
+      if (!G.cr.run) {
+        crGoMove();
+        crLand("fight");
+      }
       crGuard();
       crUnmask();
     }
@@ -637,6 +686,7 @@ function crGo() {
     if (G && NET.role !== "guest" && G.cr) {
       try {
         crHoldFast();
+        crKeepUp();
         crFallCheck();
         crEndCheck();
       } catch (e) {
@@ -757,7 +807,10 @@ function crFall(k, gave) {
   });
   /* units a Watcher holds stay with it for good */
   G.units.forEach(function (u) {
-    if (u.pso === k) delete u.pso;
+    if (u.pso === k) {
+      delete u.pso;
+      delete u.pst;
+    }
   });
   purge();
   add.forEach(function (a) {

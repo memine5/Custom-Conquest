@@ -8,7 +8,7 @@ HOWTO.splice(
   0,
   [
     "Corruption mode",
-    "<p class='hwlead'>One to eight players fight together against the Waking God. Pick Corruption when you host or start a game.</p><ul><li>Everyone is allied, sees what the others see and can <b>give gold</b> to a teammate once a turn in the Players card.</li><li><b>Corrupted Hearts</b> spread corruption. The spaces that turn next glow a turn ahead. A region with a corrupted space pays nothing, and nobody can recruit there.</li><li><b>Clean</b> a space by keeping a group on it through two Conquest phases in a row, without enemies there. Breaking a Heart cleans every space within 2 spaces of it.</li><li>Each Heart has a power while it lives and gives the team a gift when it breaks.</li><li>Minions appear on corruption near the Hearts and move when Go starts, right after your plans.</li><li>The <b>god</b> wakes on turn 10, or a turn after the last Heart breaks. It shows its next attack a turn ahead.</li><li>Your team wins when the god dies. It loses when more than half of the capitals have fallen.</li><li>Leave some units at home. An empty capital falls to a single minion.</li></ul><p>The Corruption tab lists every Heart, minion and attack.</p>",
+    "<p class='hwlead'>One to eight players fight together against the Waking God. Pick Corruption when you host or start a game.</p><ul><li>Everyone is allied, sees what the others see and can <b>give gold</b> to a teammate once a turn in the Players card.</li><li><b>Corrupted Hearts</b> spread corruption. The spaces that turn next glow a turn ahead. A region with a corrupted space pays nothing, and nobody can recruit there.</li><li><b>Clean</b> a space by keeping a group on it through two Conquest phases in a row, without enemies there. Breaking a Heart cleans every space within 2 spaces of it.</li><li>Each Heart has a power while it lives and gives the team a gift when it breaks.</li><li>Minions appear on corruption near the Hearts and move when Go starts, right after your plans.</li><li>From turn 2 the god casts <b>spells</b> with its mana, the same mana that buys its minions. A black card shows each one.</li><li>The strongest spells are <b>Omens</b>: you see them a turn ahead. Falling Star and Judgement follow one group, so move it away from the others or split it up.</li><li>The <b>god</b> wakes on turn 10, or a turn after the last Heart breaks. It shows its next attack a turn ahead.</li><li>Your team wins when the god dies. It loses when more than half of the capitals have fallen.</li><li>Leave some units at home. An empty capital falls to a single minion.</li></ul><p>The Corruption tab lists every Heart, minion, spell and attack.</p>",
     "🕸️",
   ],
 );
@@ -22,7 +22,15 @@ GTERMS.push(
     "Corrupted Heart",
     "Corrupts 1 space next to the corruption every turn, has a power while it lives and gives the team a gift when it breaks. It cannot attack, move or heal. A battle against a Heart alone lasts 3 combat rounds a turn.",
   ],
-  ["Mana (Corruption)", "What the god’s side buys minions with. It gets 1 mana for each corrupted space every turn, up to 12, 1 more for each broken Heart, and up to 20 once the god walks. Unspent mana is lost."],
+  ["Mana (Corruption)", "What the god’s side pays spells and minions with. At the start of each turn it gets 1 mana for each corrupted space, up to 12, 1 more for each broken Heart, and up to 20 once the god walks. Unspent mana is lost."],
+  [
+    "The god’s spells",
+    "In Corruption mode the god casts spells from turn 2 on, 1 each turn at first, up to 2 from turn 5 and up to 3 once it walks. Minions are bought with the mana that is left. Everyone sees the card of each spell and whom it hits.",
+  ],
+  [
+    "Omen",
+    "A spell or a Nightmare Wyrm that is shown a turn before it comes. Falling Star and Judgement follow one group, and the biggest part if it splits up. They fade when every unit they marked is gone.",
+  ],
   ["Rising dead", "Units of your team that the god’s side destroys on a corrupted space rise there as Shades two turns later at the start of the turn. Cleaning the space stops them. The space shows how many are waiting."],
   [
     "The Waking God",
@@ -34,6 +42,7 @@ Object.assign(TIPS, {
   "Cr-Draw": "Glowing spaces turn into corruption next turn. The bar at the top of the map shows the Hearts and what the god will do. Click it for more.",
   "Cr-Move-prep": "Plan an attack on a Heart, or keep a group on a corrupted space to clean it. Leave some units at home.",
   "Cr-Move-go": "Your plans ran, then the minions moved. You can still move units that are left.",
+  "Cr-Omen": "An Omen: this spell lands next turn. The violet outline shows where. If it follows a group, lead that group away from the others or split it up.",
   "Cr-Conquest": "A group that is on a corrupted space in two Conquest phases in a row cleans it.",
   "Cr-Recruit": "Buy units at your castle. In the Players card you can give gold to a teammate once a turn.",
 });
@@ -59,7 +68,32 @@ function crTab(B) {
     var d = CRKIND[k];
     card(d.ic + " " + d.n, "", ["While it lives: " + d.on, "When it breaks: " + d.off]);
   });
-  head("🕸️ Minions", "The god’s side buys them with mana. They appear on corruption within 2 spaces of a living Heart or of the god, and move when Go starts.");
+  head(
+    "🔮 Spells",
+    "The god’s side pays them with mana: 1 for each corrupted space, up to 12 at first. It casts 1 spell a turn from turn 2, up to 2 from turn 5 and up to 3 once the god walks.",
+  );
+  Object.keys(CRSPELL)
+    .sort(function (a, b) {
+      return (CRSPELL[a].omen ? 1 : 0) - (CRSPELL[b].omen ? 1 : 0) || CRSPELL[a].c - CRSPELL[b].c;
+    })
+    .forEach(function (id) {
+      var d = CRSPELL[id],
+        when = d.omen
+          ? ["Omen, shown a turn ahead. It lands " + CRSTEPN[d.land] + "." + (id === "judge" ? " Only while the god walks." : " Only after the first Heart breaks.")]
+          : [];
+      card(
+        d.ic + " " + d.n,
+        d.c +
+          " mana · " +
+          d.m
+            .map(function (m) {
+              return CRSTEPN[m];
+            })
+            .join(" or "),
+        [d.d].concat(when),
+      );
+    });
+  head("🕸️ Minions", "The god’s side buys them with the mana its spells leave. They appear on corruption within 2 spaces of a living Heart or of the god, and move when Go starts.");
   ["cr-shade", "cr-lurker", "cr-watcher", "cr-hulk", "cr-wyrm"].forEach(function (id) {
     var d = CRDEFS[id];
     card(
@@ -93,6 +127,8 @@ function crTab(B) {
   var k0 = tipKey;
   tipKey = function () {
     var k = k0.apply(this, arguments);
+    /* the first Omen explains itself in whatever phase it shows up */
+    if (k && crOn() && G.cr.sp && !(SETST.tipd && SETST.tipd["Cr-Omen"])) return "Cr-Omen";
     return k && crOn() && TIPS["Cr-" + k] ? "Cr-" + k : k;
   };
 })();

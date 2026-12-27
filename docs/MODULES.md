@@ -8,16 +8,16 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 
 | Module | Lines | What it is | Wraps |
 |---|---|---|---|
-| `110-core.js` | 4451 | Core: map generation, units, combat, phases, networking, render, menus |  |
+| `110-core.js` | 4453 | Core: map generation, units, combat, phases, networking, render, menus |  |
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 225 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 314 | Movement glide | glideFor |
-| `150-battle-camera.js` | 4484 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 4491 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 491 | Win conditions | allyIntent |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 166 | Game modes |  |
 | `190-starting-army.js` | 238 | Starting army |  |
-| `200-sandbox.js` | 4223 | Testing sandbox | render |
+| `200-sandbox.js` | 4225 | Testing sandbox | render |
 | `210-treasure-deck.js` | 565 | Treasure deck |  |
 | `220-blood-deck.js` | 429 | Blood deck effects |  |
 | `230-greed-deck.js` | 619 | Greed deck effects |  |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 199 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 947 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 950 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -184,7 +184,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `992-bot-lobby.js` | 102 | Bots in the lobby (Request CU): each seat the host controls can be a person or a bot | setCfg, offSeat, buildLobbyDom, renderLobby |
 | `993-bot-cards.js` | 74 | Bots play Event cards (Request CV) |  |
 | `994-bot-retreat.js` | 84 | Bots retreat from lost battles (Request CW) | rwNeed |
-| `995-map-styles.js` | 560 |  | renderLobby |
+| `995-map-styles.js` | 566 |  | renderLobby |
 | `996-lobby-lockin.js` | 152 | One Lock in button in the lobby (Request CZ): replaces Start game; all locked | renderLobby |
 | `997-elite-rework.js` | 272 | Elite rework, stage 1 (Request DA): elites are bought for 50g + 1 artifact (one on the board per player). General, Raider, Archmage, Airship, Maelstrom and Hydra are available; all ten elites are available. | doBuy, expireSummons, shownTo, kw, commit, render, computeReach, doMove, nextPhase, renderBuy |
 | `998-chimera.js` | 300 | The Chimera (Request DA stage 2): an elite built with points. | applyIntent, doBuy, mvOf, kw, settle, drawPhase, render |
@@ -302,14 +302,17 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-music-mood.js` | 242 | Who is ahead, who is in danger: the mood of the music |  |
 | `998-music.js` | 318 | Background music | showScreen, lobSound, endScene, polWin, koScene, uiSound, momSound |
 | `998-boss-tips.js` | 119 | Boss popups (Request JI): what a Worldbound or home boss has, does and gives | bossTipDef |
-| `998-cr-core.js` | 795 | Corruption (the mode against the Waking God), step 1: rules | nextPhase, startBattles, startLobby, winEnd, allyWinCheck, allyIntent, dungeons, holdsR, income, mvOf, rollSet, dealHit, commit, doConcede, applyIntent |
-| `998-cr-minions.js` | 766 | Corruption, step 1: the minions | def, kw, autoHid, settle |
-| `998-cr-god.js` | 370 | Corruption, step 1: the Hearts' protection and the god | setSt |
-| `998-cr-sight.js` | 143 | Corruption, step 1: what everyone sees | pcClear, shownTo, fogged, hidU, losVisFor, updateFog, snapshot |
-| `998-cr-map.js` | 278 | Corruption, step 1: what lies on the map | render, markTxt |
-| `998-cr-fx.js` | 707 | Corruption, step 1: pictures, sounds and scenes | render |
-| `998-cr-ui.js` | 368 | Corruption, step 1: choosing the mode, its lobby, the bar on the map, gold for teammates | enterLobby, setCfg, renderLobby, lsRead, rpCounts, render |
-| `998-cr-text.js` | 98 | Corruption, step 1: what players can read about it | tipKey |
+| `998-cr-core.js` | 848 | Corruption (the mode against the Waking God), step 1: rules | nextPhase, startBattles, startLobby, winEnd, allyWinCheck, allyIntent, dungeons, holdsR, income, mvOf, rollSet, dealHit, commit, doConcede, applyIntent |
+| `998-cr-minions.js` | 791 | Corruption, step 1: the minions | def, kw, autoHid, settle |
+| `998-cr-god.js` | 388 | Corruption, step 1: the Hearts' protection and the god | setSt |
+| `998-cr-sight.js` | 150 | Corruption, step 1: what everyone sees | pcClear, shownTo, fogged, hidU, losVisFor, updateFog, snapshot |
+| `998-cr-map.js` | 280 | Corruption, step 1: what lies on the map | render, markTxt |
+| `998-cr-fx.js` | 708 | Corruption, step 1: pictures, sounds and scenes | render |
+| `998-cr-ui.js` | 412 | Corruption, step 1: choosing the mode, its lobby, the bar on the map, gold for teammates | enterLobby, setCfg, renderLobby, lsRead, rpCounts, render |
+| `998-cr-text.js` | 134 | Corruption, step 1: what players can read about it | tipKey |
+| `998-cr-spells.js` | 1365 | Corruption, step 2: the god's spells | rollSet, cardById |
+| `998-cr-spell-ai.js` | 89 | Corruption, step 2: what the game's own god casts |  |
+| `998-cr-spell-fx.js` | 677 | Corruption, step 2: how a spell looks and sounds | render |
 | `998-d6-floor.js` | 26 | -1 effects never make a d6 roll worse (Request JG) | rollSet |
 | `998-depths-gate.js` | 12 | Dungeon depths: the turn waits for the Leave / Go deeper choice (Request IN) | nextPhase |
 | `999-boot.js` | 71 | Boot: init + load saved game (must stay LAST) |  |

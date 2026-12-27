@@ -175,6 +175,12 @@ function msLandComps() {
   });
   return comps;
 }
+function msTooFew() {
+  if (GEO.type !== "arch" && GEO.type !== "cring") return false;
+  var n = msLandComps().length;
+  /* below this no number of tries helps (a very small map with many players): the centre island is a homeland too then */
+  return n < ACT.length;
+}
 /* Ring of isles: every home island is exactly one homeland big; spaces an island would have over go to the centre island */
 function msFixIsles(pts, isSea) {
   var HN = homeN(),

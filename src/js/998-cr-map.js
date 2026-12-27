@@ -86,7 +86,7 @@ function crDraw() {
     own = on.map(function (n) {
       return cells[n].owner;
     }),
-    sig = JSON.stringify([on, nx, dead, veil, own, C.hold, C.omen, g9 && [g9.at, g9.to, g9.atk], applyFac.sig || 0]);
+    sig = JSON.stringify([on, nx, dead, veil, own, C.hold, C.omen, crSpellSig(), g9 && [g9.at, g9.to, g9.atk], applyFac.sig || 0]);
   if (old && old.isConnected && CRMAP.cells === cells && CRMAP.sig === sig) return;
   if (old) old.remove();
   var L = el("g", { id: "crlayer", "pointer-events": "none" }),
@@ -134,6 +134,7 @@ function crDraw() {
     var o = sign(C.omen.at, "🐲 next turn", 0, -34);
     o.setAttribute("class", "crsign cromen");
   }
+  crSpellMarks(L, sign);
   if (g9) {
     var a = g9.atk;
     if (a && a.k === "deep") {
@@ -269,6 +270,7 @@ function crTok(gi, e, x, y, r, at) {
     C.dead.forEach(function (x) {
       if (x.n === n) a.push("🪦 " + x.c * (crLives("graves") ? 2 : 1) + " dead rise here as Shades on turn " + (x.t + 2) + ", unless the space is cleaned.");
     });
+    crSpellTxt(n, a);
     C.hearts.forEach(function (h) {
       if (h.at === n && !h.dead) a.push(CRKIND[h.kd].ic + " " + CRKIND[h.kd].n + ", " + h.hp + "/" + h.mhp + " HP. " + CRKIND[h.kd].on);
     });
