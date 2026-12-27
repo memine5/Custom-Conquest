@@ -11,10 +11,10 @@ function introData(L) {
   var m = modeById(L.set && L.set.mode) || {};
   return {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-    mode: { t: m.t || "Classic", d: m.d || "" },
+    mode: { t: crMapOn() ? "Corruption" : m.t || "Classic", d: crMapOn() ? "" : m.d || "" },
     set: JSON.parse(JSON.stringify(L.set || {})),
     mt: L.mt || "random",
-    ms: L.ms || "m",
+    ms: crMapOn() ? (ACT.length > 2 ? "l" : "m") : L.ms || "m",
     pl: pl,
     dk: dk,
     on: NET.role === "host",
@@ -137,6 +137,7 @@ function showIntro(again) {
     var n = o.n ? (st[o.n] !== undefined ? st[o.n] : o.v) : null;
     w.push([o.t + (n !== null ? (o.k === "w_dom" ? " " + n + "%" : " · " + n + " turns") : ""), 1, o.d]);
   });
+  if (crOn()) w = [["Kill the god", 1]];
   blk("🏆 Win conditions", w);
   var md = [];
   LSET.forEach(function (o) {

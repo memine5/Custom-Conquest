@@ -129,7 +129,7 @@ document.addEventListener("keydown", function (e) {
     }
     if (on && NET.role !== "guest")
       $g("l-note").textContent =
-        "All players are one team against the Waking God. You can play alone or with up to 8 players." +
+        "All players are one team against the Waking God. Up to 4 players, and one more who volunteers as the god. You can also play alone." +
         (NET.role === "host" ? " Share the room code: friends who join take the next seat." : "");
     CROFF.forEach(function (k) {
       var c = $g("ls-" + k);
@@ -137,6 +137,9 @@ document.addEventListener("keydown", function (e) {
     });
     var tab = document.querySelector('#rulesov [data-rp="win"]');
     if (tab) tab.hidden = on;
+    var ml = $g("l-msize");
+    ml.hidden = on;
+    if (on) $g("l-mcap").textContent = (pickSize() === "l" ? "Large" : "Medium") + ". The number of players decides.";
     var last = $g("lm-last");
     if (last && on) last.hidden = true;
     return r;
@@ -201,7 +204,7 @@ function crNextWord() {
   if (C.god.st === "sleep") {
     var n = CRWAKE - G.turn;
     if (!crHearts().length || n <= 1) return { ic: "👁️", t: "The god wakes next turn", d: "It wakes at a living Heart, or in the middle of the map when none is left.", hot: 1 };
-    if (C.omen) return { ic: "🐲", t: "A Wyrm comes", d: "A Nightmare Wyrm appears next turn near the Heart at " + cells[C.omen.at].name + ", unless that Heart breaks.", hot: 1 };
+    if (C.omen) return { ic: "🐲", t: "A Wyrm comes", d: "A Nightmare Wyrm appears next turn on the Heart at " + cells[C.omen.at].name + ", unless that Heart breaks.", hot: 1 };
     return { ic: "👁️", t: "Wakes in " + n + " turns", d: "The god wakes on turn " + CRWAKE + ", or as soon as the last Heart breaks." };
   }
   return null;
@@ -279,6 +282,11 @@ function crBar() {
     fd.title = "Feed the God: it wakes with " + C.fed + " more HP";
     top.appendChild(fd);
   }
+  if (crPenned()) {
+    var pn = mk("span", "⛓️ until turn " + (CRCALM + 1), "crn");
+    pn.title = CRPENT;
+    top.appendChild(pn);
+  }
   if (nx) top.appendChild(mk("span", nx.ic + " " + nx.t, "crw" + (nx.hot ? " hot" : "")));
   b.appendChild(top);
   if (!CRUI.open) return;
@@ -294,6 +302,7 @@ function crBar() {
       return r;
     };
   if (nx) line(nx.ic, nx.t, nx.d, "next");
+  if (crPenned()) line("⛓️", "Calm until turn " + (CRCALM + 1), CRPENT);
   if (C.sp) {
     var sl = line(CRSPELL[C.sp.id].ic, "Omen: " + CRSPELL[C.sp.id].n, crOmenSay(0) + " " + CRSPELL[C.sp.id].d, "next");
     if (C.sp.at >= 0) {
@@ -321,7 +330,7 @@ function crBar() {
     }
   });
   line("🕸️", crCount() + " corrupted spaces", "They give no income and nobody can recruit there. Hold one with a group for 2 Conquest phases in a row to clean it.");
-  line("🔮", C.mana + " mana left", "It gets 1 for each corrupted space at the start of a turn, at most " + crManaMax() + ", and spends it on spells and minions. It also gets 1 free Shade for every " + CRSH + " corrupted spaces." + (C.fed ? " Feed the God gave it " + C.fed + " HP so far." : ""));
+  line("🔮", C.mana + " mana left", "It gets 1 for each corrupted space at the start of a turn, at most " + crManaMax() + ", and spends it on spells and minions. It also gets 1 free Shade for every " + crShN() + " corrupted spaces." + (C.fed ? " Feed the God gave it " + C.fed + " HP so far." : ""));
   line("🏰", C.n - C.fallen.length + " of " + C.n + (C.n === 1 ? " capital stands" : " capitals stand"), C.n === 1 ? "The game is lost when it falls." : "The game is lost when more than half have fallen.");
   b.appendChild(p);
 }

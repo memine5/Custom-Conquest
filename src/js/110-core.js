@@ -20,6 +20,8 @@ function seatKs() {
   return a;
 }
 function lobCap(z) {
+  /* against the Waking God: four kingdoms, and one player who can be the god */
+  if (crMapOn()) return CRMOST + 1;
   return SEATMAX[z || (NET.lobby && NET.lobby.ms) || MSZ] || 4;
 }
 function lobOn() {
@@ -680,9 +682,12 @@ function build(seed, owners, type, size) {
   SMAP = map;
   /* too few islands for everyone came out: take the next map (placing the capitals would never end) */
   if (msTooFew()) return build(seed + 1, owners, type, size);
-  seedStart();
+  if (!crMapOn()) seedStart();
+  else if (!crSeed(seed)) return build(crNextSeed(seed), owners, type, size);
   makeRegions();
   addDungeons();
+  /* a centre island in too many small pieces for its dungeons */
+  if (crMapOn() && !cells.some(function (c) { return c.dungeon; })) return build(seed + 1, owners, type, size);
   regs.forEach(function (g) {
     g.bonus = g.home ? 5 : g.cells.length;
   });
@@ -849,6 +854,7 @@ function addDungeons() {
     caps = [];
   cells.forEach(function (c, n) {
     if (c.cap) caps.push(n);
+    if (c.hrt || c.nb.some(function (w) { return cells[w].hrt; })) return;
     if (c.sea || c.cap || c.owner || c.reg < 0 || (GEO.type === "cring" && !c.ctr) || regs[c.reg].home || regs[c.reg].cells.length < MINR) return;
     elig.push(n);
   });
@@ -1088,7 +1094,8 @@ function syncAct() {
     var a = seatKs().filter(function (k) {
       return !(NET.lobby.cfg[k] && NET.lobby.cfg[k].off);
     });
-    if (a.length >= 2) ACT = a;
+    /* alone is only possible against the Waking God */
+    if (a.length >= (crMapOn() ? 1 : 2)) ACT = a;
   }
 }
 function seedArch() {

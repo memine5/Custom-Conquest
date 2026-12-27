@@ -835,7 +835,7 @@ function crPossession(n, k) {
   var P = botPow(us),
     by = {};
   G.units.forEach(function (u) {
-    if (!crTeam(u) || idm[u.id] || cells[u.at].dungeon || (u.at !== n && !(r && r.dist[u.at] !== undefined))) return;
+    if (!crTeam(u) || idm[u.id] || cells[u.at].dungeon || (u.at !== n && !crPen(u.at)) || (u.at !== n && !(r && r.dist[u.at] !== undefined))) return;
     (by[u.at] = by[u.at] || []).push(u);
   });
   var to = Object.keys(by)

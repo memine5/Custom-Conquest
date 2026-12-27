@@ -61,7 +61,8 @@ function crPickSpell(m) {
     /* a Wyrm that is announced gets its mana, unless a spell is worth much more */
     keep = C.omen ? crPrice("cr-wyrm") : 0;
   Object.keys(CRSPELL).forEach(function (id) {
-    if (done.ids[id]) return;
+    /* orders and speed are wasted while the minions can't leave corruption */
+    if (done.ids[id] || (crPenned() && (id === "command" || id === "gift"))) return;
     var S = CRSPELL[id],
       at = S.m.indexOf(m) >= 0 ? m : S.m.filter(function (x) { return CRSTEP.indexOf(x) > i; })[0];
     if (!at || !crMayCast(id, at)) return;

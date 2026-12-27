@@ -6,8 +6,9 @@
    Spells (998-cr-spells): manT, cast, sp, fed, run ... are explained there.
    Clock (crSteps, called around nextPhase): Draw = the turn starts (rise, spread, gifts, the god wakes), Go = minions and the god
    move, Conquest = cleaning, Recruit = the god's side buys. The alliance of the team is simply every pair in G.ally. */
-var CRHHP = [0, 10, 15, 20, 25, 30, 30, 30, 30],
-  CRGHP = [0, 30, 50, 70, 90, 120, 120, 120, 120],
+/* by the number of kingdoms, 1 to 4 */
+var CRHHP = [0, 10, 15, 20, 25],
+  CRGHP = [0, 30, 50, 70, 90],
   CRWAKE = 10,
   CRNAME = "The Corruption",
   CRCOL = "#a45cff";
@@ -165,81 +166,6 @@ function crFx(e) {
     .slice(-40);
 }
 /* ---- setup ---- */
-function crPlaceHearts(ks) {
-  var out = [],
-    taken = {},
-    bad = 0,
-    caps = {},
-    land = {},
-    far = 0;
-  ks.forEach(function (k) {
-    caps[k] = crDist([crCap(k)]);
-    land[k] = crDist([crCap(k)], function (w) {
-      return !cells[w].sea;
-    });
-    for (var n in caps[k]) far = Math.max(far, caps[k][n]);
-  });
-  var want = Math.max(3, Math.round(far / 3));
-  function score(k, n, min) {
-    var c = cells[n];
-    if (c.sea || c.dungeon || c.cap || taken[n] || caps[k][n] === undefined) return null;
-    var near = 99,
-      oth = 99;
-    ks.forEach(function (q) {
-      var d = caps[q][n] === undefined ? 99 : caps[q][n];
-      near = Math.min(near, d);
-      if (q !== k) oth = Math.min(oth, d);
-    });
-    if (near < min) return null;
-    var s = Math.abs(caps[k][n] - want) * 3 + (oth < caps[k][n] ? (caps[k][n] - oth) * 3 : 0) + (c.owner ? 30 : 0);
-    /* on the player's own continent when there is room: an army can walk there */
-    if (land[k][n] === undefined) s += 10;
-    c.nb.forEach(function (w) {
-      s += cells[w].owner ? 1.5 : cells[w].sea ? 0.4 : 0;
-    });
-    out.forEach(function (h) {
-      var d = h.d[n] === undefined ? 9 : h.d[n];
-      if (d < 4) s += (4 - d) * 6;
-    });
-    return s + Math.random() * 0.8;
-  }
-  /* every order of the players gives other places: the fairest of a dozen is kept */
-  var win = null,
-    wb = 1e9;
-  for (var t = 0; t < 12; t++) {
-    out = [];
-    taken = {};
-    bad = 0;
-    shuffleArr(ks.slice()).forEach(put);
-    if (out.length === ks.length || !win)
-      if (bad < wb || !win) {
-        wb = bad;
-        win = out;
-      }
-  }
-  return win.sort(function (a, b) {
-    return a.k - b.k;
-  });
-  function put(k) {
-    var best = -1,
-      bs = 1e9;
-    for (var min = 3; min > 0 && best < 0; min--)
-      cells.forEach(function (c, n) {
-        var s = score(k, n, min);
-        if (s !== null && s < bs) {
-          bs = s;
-          best = n;
-        }
-      });
-    if (best < 0) return;
-    /* one Heart that is far off weighs more than many that are a little off */
-    bad += bs * bs;
-    crNear(best, 1).forEach(function (n) {
-      taken[n] = 1;
-    });
-    out.push({ k: k, at: best, d: crDist([best]) });
-  }
-}
 function crSetup() {
   var ks = actSeats(),
     n = ks.length,
@@ -613,6 +539,8 @@ function crAfter(m) {
     var L = NET.lobby,
       cr = !!(L && L.set && L.set.cr);
     if (cr) crForce(L);
+    /* the map belongs to other players: make it again */
+    if (cr && NET.role !== "guest" && !lobPend() && ACT.length !== lobOn()) fresh(S, MT);
     var r = sl0.apply(this, arguments);
     if (cr && !NET.lobby && G && NET.role !== "guest") {
       crSetup();

@@ -571,8 +571,11 @@ function crWyDue() {
     })
   );
 }
+function crShN() {
+  return G.cr.n === 1 ? CRSH * 2 : CRSH;
+}
 function crFreeSh() {
-  return Math.floor(crCount() / CRSH);
+  return Math.floor(crCount() / crShN());
 }
 function crShLeft() {
   return (
@@ -623,7 +626,7 @@ function crGpPut(it) {
     q.wy = at;
     return "";
   }
-  if (crSpotAll().indexOf(at) < 0) return "Pick a corrupted space within 2 spaces of a Heart or the god.";
+  if (crSpotAll().indexOf(at) < 0) return "Pick a living Heart or the god, without units of the team on it.";
   if (it.d === "cr-shade") {
     var n = Math.min(Math.floor(+it.n) || 1, crShLeft());
     if (n < 1) return "All free Shades are placed.";
@@ -644,7 +647,7 @@ function crGpRaise() {
   var C = G.cr,
     q = crGq(),
     new0 = [],
-    /* a hidden group may stand on a chosen space: the minion appears next to it */
+    /* a hidden group may stand on a chosen Heart: the minion appears at the next one */
     ok = crSpotAll(true),
     say = {},
     spot = function (n) {
@@ -662,10 +665,8 @@ function crGpRaise() {
       return true;
     };
   if (crWyDue()) {
-    var c = crNear(C.omen.at, 2).filter(function (w) {
-      return ok.indexOf(w) >= 0;
-    })[0];
-    if (C.mana < crPrice("cr-wyrm") || c === undefined) log("🐲 The Nightmare Wyrm does not come.");
+    var c = C.omen.at;
+    if (C.mana < crPrice("cr-wyrm") || ok.indexOf(c) < 0) log("🐲 The Nightmare Wyrm does not come.");
     else {
       C.mana -= crPrice("cr-wyrm");
       crSpawn("cr-wyrm", c, 1);

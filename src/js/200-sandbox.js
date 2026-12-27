@@ -2529,6 +2529,8 @@ function hostSeat(c, hello) {
       for (k = 2; k <= MAXP; k++)
         if (!NET.seats[k] && NET.lobby.cfg[k] && NET.lobby.cfg[k].off && lobOn() < lobCap()) {
           NET.lobby.cfg[k].off = false;
+          /* the map needs a homeland for them */
+          if (ACT.indexOf(k) < 0) fresh(S, MT);
           seat = k;
           break;
         }

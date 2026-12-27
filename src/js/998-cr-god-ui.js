@@ -75,7 +75,7 @@ function crPickFresh() {
     var wy = P.d === "cr-wyrm";
     if (m !== "recruit" || (P.d === "cr-shade" ? crShLeft() < 1 : !wy && crManaLeft() < crPrice(P.d))) return (GPK = null);
     P.ok = crOkMap(wy ? crWyAt() : crSpotAll());
-    P.t = wy ? "Pick the Heart where a Nightmare Wyrm appears next turn." : "Pick a corrupted space for " + (P.d === "cr-shade" ? "a Shade" : "a " + def(P.d).name) + (P.d === "cr-shade" ? ". " + crShLeft() + " left. Shift + click places 5." : ".");
+    P.t = wy ? "Pick the Heart where a Nightmare Wyrm appears next turn." : "Pick a living Heart" + (crGod() ? " or the god" : "") + " for " + (P.d === "cr-shade" ? "a Shade" : "a " + def(P.d).name) + (P.d === "cr-shade" ? ". " + crShLeft() + " left. Shift + click places 5." : ".");
   } else if (P.k === "glow") {
     if (m !== "draw" || G.cr.next.indexOf(P.from) < 0) return (GPK = null);
     P.ok = crOkMap(crGlowTo(P.from));
@@ -836,9 +836,9 @@ function crRecRows(box) {
       });
       ls.appendChild(b);
     };
-  row("cr-shade", rec ? crShLeft() + " free" : crFreeSh() + " free", lk || (nos ? "There is no corrupted space to place it." : crShLeft() < 1 ? "All free Shades are placed." : ""));
+  row("cr-shade", rec ? crShLeft() + " free" : crFreeSh() + " free", lk || (nos ? "Units of the team stand on every Heart." : crShLeft() < 1 ? "All free Shades are placed." : ""));
   ["cr-lurker", "cr-watcher", "cr-hulk"].forEach(function (id) {
-    row(id, "🔮" + crPrice(id), lk || (nos ? "There is no corrupted space to place it." : crManaLeft() < crPrice(id) ? "Not enough mana." : ""));
+    row(id, "🔮" + crPrice(id), lk || (nos ? "Units of the team stand on every Heart." : crManaLeft() < crPrice(id) ? "Not enough mana." : ""));
   });
   row("cr-wyrm", "🔮" + crPrice("cr-wyrm") + " next turn", lk || (wn ? wn + "." : ""));
   box.appendChild(ls);

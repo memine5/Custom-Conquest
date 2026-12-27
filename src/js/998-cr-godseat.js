@@ -99,7 +99,15 @@ function crDrawn() {
   }
 }
 var CRDRT = 0;
+/* five players and nobody wants to be the god: the game can't start */
+function crTooMany() {
+  return crLobbyOn() && lobOn() > CRMOST && !crVols(NET.lobby).length;
+}
 (function () {
+  var lp0 = lobPend;
+  lobPend = function () {
+    return lp0.apply(this, arguments) + (crTooMany() ? 1 : 0);
+  };
   var sl0 = startLobby;
   startLobby = function () {
     var L = NET.lobby;
@@ -159,6 +167,7 @@ var CRDRT = 0;
     var r = rl0.apply(this, arguments),
       L = NET.lobby;
     if (!L || !LOBW) return r;
+    if (crTooMany()) $g("l-status").textContent = CRMOST + " kingdoms at most: someone has to volunteer as the god, or leave.";
     var on = crLobbyOn(),
       v = on ? crVols(L) : [];
     LOBW.forEach(function (w, k) {

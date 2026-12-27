@@ -3842,6 +3842,7 @@ function setCfg(seat, p) {
   if (p.off !== undefined) {
     if (seat < 2 || seatTaken(seat) || NET.role === "guest") return "Only open seats can be removed.";
     var nv = !!p.off;
+    if (!nv && crMapOn() && lobOn() >= lobCap()) return CRFULL;
     if (!nv && lobOn() >= lobCap()) return "This map size allows up to " + lobCap() + " players. Pick a bigger map to add more.";
     if (nv) {
       var left = 0;
@@ -4158,7 +4159,7 @@ function renderLobby() {
     w.ol.hidden = !(NET.role !== "guest" && k >= 2 && !guestSeat);
     w.oc.checked = !!c.off;
     w.oc.disabled = !!c.off && lobOn() >= lobCap();
-    w.oc.title = w.oc.disabled ? "This map size allows up to " + lobCap() + " players." : "";
+    w.oc.title = w.oc.disabled ? crMapOn() ? CRFULL : "This map size allows up to " + lobCap() + " players." : "";
     w.d.style.opacity = c.off ? ".5" : "";
     w.rd.hidden = !!c.off;
     if (!c.off) {

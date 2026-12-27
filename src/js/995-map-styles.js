@@ -74,7 +74,8 @@ function msGeo() {
       ]);
     }
   } else if (MT === "cring") {
-    var N = Math.max(4, ACT.length),
+    /* against the Waking God every Heart gets an isle of its own too */
+    var N = Math.max(4, ACT.length + (crMapOn() ? crHeartN(ACT.length) : 0)),
       sc = Math.sqrt(4 / N) * (MSZ === "s" ? 1.12 : 1),
       b0 = (N === 4 ? Math.PI / 4 : N === 8 ? Math.PI / 8 : 0) + (R() - 0.5) * 0.4,
       ir = [160 * sc, 135 * sc];

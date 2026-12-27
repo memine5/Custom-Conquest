@@ -2620,6 +2620,8 @@ function pickType() {
   return all[Math.floor(q * all.length)];
 }
 function pickSize() {
+  /* against the Waking God the number of kingdoms decides */
+  if (crMapOn()) return lobOn() > 2 ? "l" : "m";
   var z = NET.lobby && NET.lobby.ms;
   return z === "s" || z === "l" ? z : "m";
 }

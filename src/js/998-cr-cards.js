@@ -317,7 +317,7 @@ function crNope(id, u) {
     if (!us.length) return sg.apply(this, arguments);
     if (!cells[to] || !cells[to].sea || !slOwnSea(k, to)) return "Pick a sea space you control.";
     if (PH[G.ph] !== "Move") return "Siren Song is played in the Move phase.";
-    crWalk(us, crDist([to]), crPace(us, 2) + crFast(us));
+    crWalk(us, crDist([to]), crPace(us, 2) + crFast(us), null, -1, true);
     us.forEach(function (u) {
       u.crm = G.turn;
     });

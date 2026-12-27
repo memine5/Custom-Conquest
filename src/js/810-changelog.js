@@ -20,8 +20,11 @@ var CHANGELOG = [
       [
         "rules",
         [
-          "New game mode, Corruption (early version): one to eight players fight together against the Waking God. Host a game and Local play now ask for Classic or Corruption.",
+          "New game mode, Corruption (early version): one to four players fight together against the Waking God. Host a game and Local play now ask for Classic or Corruption.",
           "Corruption spreads from the Corrupted Hearts. Clean it with your groups, break the Hearts for gifts to the team, and kill the god before more than half of your capitals fall.",
+          "The Hearts of Corruption lie far from every homeland, as if each one were a kingdom of its own. There is one for each player, and at least two. The number of players decides the map size.",
+          "In Corruption, minions appear only on a living Heart or on the god, and units of your team that stand there block them. Until turn 4 they stay on corrupted land, so there is time to prepare.",
+          "Corruption is for up to 4 kingdoms. A fifth player can join as a volunteer for the god.",
           "Five minions fight for the god in Corruption: Shades, Lurkers, Watchers, Dread Hulks and Nightmare Wyrms. The Corruption tab of the Codex explains them all.",
           "The god of Corruption casts 20 spells with the mana that also buys its minions. A black card shows everyone what it casts. All spells are in the Corruption tab of the Codex.",
           "Three spells in Corruption are Omens, shown a turn ahead: Black Tide, Falling Star and Judgement. The last two follow a group wherever it goes.",
@@ -29,7 +32,7 @@ var CHANGELOG = [
           "Premonition, Counterspell and Unweave stop surprise spells of the god. The black card waits 6 seconds if somebody can stop it, with a Counter button, and shatters when it is stopped.",
           "A player whose capital falls in Corruption picks one of seven champions and fights for the god: the Raider, Archmage, Hydra, Infiltrator, Maelstrom, Lich or Chimera. A destroyed champion returns two turns later.",
           "Corruption keeps score. Points for minions, cleaned spaces, hits on Hearts and the god, champions and gold given show in the Players card, and the end screen crowns the best.",
-          "A player can be the god of Corruption. Volunteer in the lobby, and the start draws one of the volunteers. They cast the spells, place the minions, choose the kinds of the Hearts and pick the god’s attacks.",
+          "A player can be the god of Corruption. Volunteer in the lobby, and the start draws one of the volunteers. They cast the spells, place the minions on the Hearts, choose the kinds of the Hearts and pick the god’s attacks.",
           "The sleeping god of Corruption grows on turns 3, 6 and 9: it picks 1 of 3 parts, like Wings, Tendrils or a Beating Core. Its shape shows faintly under the middle of the map and changes with each part.",
           "When the god of Corruption is losing, it offers dark bargains: a gift for one player, at a price for the team. The players are asked one by one. If everyone refuses, the god gets a smaller reward.",
           "Dark bargains are debts. When the god casts Call the Debt, each player gets one random Bane for every bargain they took. A black seal in the Players card counts them.",
@@ -111,6 +114,7 @@ var CHANGELOG = [
         ],
       ],
       ["fixes", [
+        "A player who joins a kingdom that was switched off in the lobby gets a homeland on the map.",
         "A bonus card from a Pact Boon no longer blocks the bonus cards of the other players.",
         "Watching a game or coming back to it while it runs no longer shows a half-drawn map now and then.",
         "On a phone held upright, the unit list of a space is no longer hidden behind the side panel.",

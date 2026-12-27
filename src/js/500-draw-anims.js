@@ -988,7 +988,7 @@ function fresh(s0, t0, z0) {
   var s = s0 || 1 + Math.floor(Math.random() * 2e9);
   G = null;
   logs = [];
-  build(s, null, t0 || pickType(), z0 || pickSize());
+  build(s, null, t0 || pickType(), (!crMapOn() && z0) || pickSize());
   newGame();
   G.off = seatArr(0).map(function (x, k) {
     return k > 0 && ACT.indexOf(k) < 0;

@@ -3,7 +3,7 @@
    hundred Shades cost what ten do. What a Lurker replaced (u.snt) and where hidden Lurkers stand never leaves the host. */
 var CRDEFS = {};
 /* one free Shade for every this many corrupted spaces */
-var CRSH = 3;
+var CRSH = 3; /* corrupted spaces for one free Shade; alone twice as many, for there are two Hearts then too (crShN) */
 var CRMANA = { "cr-lurker": 3, "cr-watcher": 3, "cr-hulk": 5, "cr-wyrm": 8 };
 var CRSEQ = 0; /* minions take turns between the Hearts */
 var CRWYRM = 5; /* the first turn a Wyrm can appear */
@@ -196,8 +196,9 @@ function crTrapSeen(n) {
     ? 1
     : 0;
 }
-/* one stack walks down a distance map: stops at walls and in the first space with enemies, and sets off traps and Storm surge */
-function crWalk(us, d, steps, may, dun) {
+/* called = a player's card moves them, which also works in the calm first turns (crPen).
+   one stack walks down a distance map: stops at walls and in the first space with enemies, and sets off traps and Storm surge */
+function crWalk(us, d, steps, may, dun, called) {
   var dry = CW && CW.dry,
     left = 0;
   if (CW) {
@@ -218,7 +219,7 @@ function crWalk(us, d, steps, may, dun) {
   while (steps-- > 0) {
     var nx = cells[at].nb
       .filter(function (w) {
-        return d[w] !== undefined && (!cells[w].dungeon || w === dun) && (!may || may(w)) && !crTruce(w);
+        return d[w] !== undefined && (!cells[w].dungeon || w === dun) && (!may || may(w)) && (called || crPen(w)) && !crTruce(w);
       })
       .sort(function (a, b) {
         return d[a] - d[b] || crTrapSeen(a) - crTrapSeen(b) || a - b;
@@ -421,7 +422,7 @@ function crLurk(us, seen, caps) {
     us.forEach(cwStop);
   }
   var near = crNear(at, crPace(us, 3) + crFast(us)).filter(function (n) {
-      return !cells[n].dungeon && !crTruce(n);
+      return !cells[n].dungeon && !crTruce(n) && crPen(n);
     }),
     cap = near.filter(function (n) {
       return cells[n].cap && caps[n] === 0 && botPow(us) >= botPow(crMen(seen[n]));
@@ -523,7 +524,7 @@ function crWatch(us, seen, caps) {
     for (var i = 0; i < q.length; i++)
       if (d[q[i]] < pace)
         cells[q[i]].nb.forEach(function (w) {
-          if (d[w] !== undefined || cells[w].dungeon || crHeld(w) || slBlocker(q[i], w, 9)) return;
+          if (d[w] !== undefined || cells[w].dungeon || !crPen(w) || crHeld(w) || slBlocker(q[i], w, 9)) return;
           d[w] = d[q[i]] + 1;
           q.push(w);
         });
@@ -749,7 +750,7 @@ function crManaMax() {
 function crPrice(id) {
   return Math.max(1, CRMANA[id] - (crLives("swarms") ? 1 : 0));
 }
-/* where new minions appear: corruption within 2 spaces of a living Heart or the walking god, without players on it */
+/* where new minions appear: on a living Heart or on the walking god, unless the team stands there */
 function crSpots(shown) {
   var src = crHearts().map(function (h) {
       return h.at;
@@ -760,9 +761,7 @@ function crSpots(shown) {
     .map(function (n) {
       return {
         at: n,
-        c: crNear(n, 2).filter(function (w) {
-          return crCor(w) && !cells[w].dungeon && !(shown ? crHeldSeen(w) : crHeld(w));
-        }),
+        c: (shown ? crHeldSeen(n) : crHeld(n)) ? [] : [n],
       };
     })
     .filter(function (x) {
@@ -835,7 +834,7 @@ function crRaise(new0) {
   if (sp.length) {
     var seen = crSeen(),
       men = crMenDist(seen);
-    crShades(Math.floor(crCount() / CRSH)).forEach(function (n) {
+    crShades(crFreeSh()).forEach(function (n) {
       new0.push([n, "cr-shade"]);
     });
     crBuy(
@@ -882,10 +881,8 @@ function crBuy(seen, put, men, caps) {
       return x.at === C.omen.at;
     })[0];
     if (h && m >= crPrice("cr-wyrm")) {
-      var c = crNear(h.at, 2).filter(function (w) {
-        return crCor(w) && !cells[w].dungeon && !crHeld(w);
-      })[0];
-      if (c !== undefined) {
+      var c = h.at;
+      if (!crHeld(c)) {
         m -= crPrice("cr-wyrm");
         crSpawn("cr-wyrm", c, 1);
         nw++;

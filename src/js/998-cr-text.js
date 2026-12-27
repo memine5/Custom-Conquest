@@ -8,12 +8,12 @@ HOWTO.splice(
   0,
   [
     "Corruption mode",
-    "<p class='hwlead'>One to eight players fight together against the Waking God. Pick Corruption when you host or start a game.</p><ul><li>Everyone is allied, sees what the others see and can <b>give gold</b> to a teammate once a turn in the Players card.</li><li><b>Corrupted Hearts</b> spread corruption. The spaces that turn next glow a turn ahead. A region with a corrupted space pays nothing, and nobody can recruit there.</li><li><b>Clean</b> a space by keeping a group on it through two Conquest phases in a row, without enemies there. Breaking a Heart cleans every space within 2 spaces of it.</li><li>Each Heart has a power while it lives and gives the team a gift when it breaks.</li><li>Minions appear on corruption near the Hearts and move when Go starts, right after your plans.</li><li>From turn 2 the god casts <b>spells</b> with its mana, the same mana that buys its minions. A black card shows each one.</li><li>The strongest spells are <b>Omens</b>: you see them a turn ahead. Falling Star and Judgement follow one group, so move it away from the others or split it up.</li><li><b>Your cards</b> work against the god’s side. Cards that play differently here say so. A few cards are not in this mode, the Decks tab shows them greyed out.</li><li>Premonition, Counterspell and Unweave stop a surprise spell. If somebody on your team can stop one, its black card waits 6 seconds and shows a <b>Counter</b> button to them.</li><li>The <b>god</b> wakes on turn 10, or a turn after the last Heart breaks. It shows its next attack a turn ahead.</li><li>While it sleeps, it grows a <b>part</b> on turns 3, 6 and 9. Its shape under the middle of the map shows them, and the bar at the top says what they do.</li><li>When the god is losing, it can offer a <b>dark bargain</b>: a gift for one of you, at a price for the whole team. The players are asked one by one, and the first yes ends it. If everyone refuses, the god gets a smaller reward.</li><li>Every bargain is a debt. When the god <b>calls the debt</b>, each player gets one random Bane for each bargain they ever took.</li><li>Your team wins when the god dies. It loses when more than half of the capitals have fallen.</li><li>A player whose capital falls picks a <b>champion</b> and fights for the god from the next turn on.</li><li>You score <b>points</b> for minions, cleaned spaces, hits on Hearts and the god, and gold you give. The Players card shows them.</li><li>With 2 players or more, one of you can <b>play the god</b>. Press Volunteer as the god in the lobby. The start draws one volunteer, and the map is made again for the rest of the team.</li><li>The god’s player casts spells, places minions, moves next turn’s corruption and picks the god’s attacks. If they leave, the game plays the god.</li><li>Leave some units at home. An empty capital falls to a single minion.</li></ul><p>The Corruption tab lists what the god’s player can do, points, champions, parts, bargains, Hearts, minions, spells and attacks.</p>",
+    "<p class='hwlead'>One to four players fight together against the Waking God. Pick Corruption when you host or start a game.</p><ul><li>Everyone is allied, sees what the others see and can <b>give gold</b> to a teammate once a turn in the Players card.</li><li><b>Corrupted Hearts</b> spread corruption. The spaces that turn next glow a turn ahead. A region with a corrupted space pays nothing, and nobody can recruit there.</li><li><b>Clean</b> a space by keeping a group on it through two Conquest phases in a row, without enemies there. Breaking a Heart cleans every space within 2 spaces of it.</li><li>Each Heart has a power while it lives and gives the team a gift when it breaks.</li><li>The Hearts lie far from every homeland. Minions appear on a living Heart or on the god, and move when Go starts, right after your plans. Until turn 4 they stay on corrupted land, so use the time to prepare.</li><li>From turn 2 the god casts <b>spells</b> with its mana, the same mana that buys its minions. A black card shows each one.</li><li>The strongest spells are <b>Omens</b>: you see them a turn ahead. Falling Star and Judgement follow one group, so move it away from the others or split it up.</li><li><b>Your cards</b> work against the god’s side. Cards that play differently here say so. A few cards are not in this mode, the Decks tab shows them greyed out.</li><li>Premonition, Counterspell and Unweave stop a surprise spell. If somebody on your team can stop one, its black card waits 6 seconds and shows a <b>Counter</b> button to them.</li><li>The <b>god</b> wakes on turn 10, or a turn after the last Heart breaks. It shows its next attack a turn ahead.</li><li>While it sleeps, it grows a <b>part</b> on turns 3, 6 and 9. Its shape under the middle of the map shows them, and the bar at the top says what they do.</li><li>When the god is losing, it can offer a <b>dark bargain</b>: a gift for one of you, at a price for the whole team. The players are asked one by one, and the first yes ends it. If everyone refuses, the god gets a smaller reward.</li><li>Every bargain is a debt. When the god <b>calls the debt</b>, each player gets one random Bane for each bargain they ever took.</li><li>Your team wins when the god dies. It loses when more than half of the capitals have fallen.</li><li>A player whose capital falls picks a <b>champion</b> and fights for the god from the next turn on.</li><li>You score <b>points</b> for minions, cleaned spaces, hits on Hearts and the god, and gold you give. The Players card shows them.</li><li>With 2 players or more, one of you can <b>play the god</b>. Press Volunteer as the god in the lobby. The start draws one volunteer, and the map is made again for the rest of the team.</li><li>The god’s player casts spells, places minions, moves next turn’s corruption and picks the god’s attacks. If they leave, the game plays the god.</li><li>Leave some units at home. An empty capital falls to a single minion.</li></ul><p>The Corruption tab lists what the god’s player can do, points, champions, parts, bargains, Hearts, minions, spells and attacks.</p>",
     "🕸️",
   ],
 );
 GTERMS.push(
-  ["Corruption", "A game mode for one to eight players who fight together against the Waking God. The team wins when the god dies and loses when more than half of the capitals have fallen."],
+  ["Corruption", "A game mode for one to four players who fight together against the Waking God. The team wins when the god dies and loses when more than half of the capitals have fallen."],
   [
     "Corrupted space",
     "Black land or sea with violet cracks in Corruption mode. A region with a corrupted space pays nothing and nobody can recruit on it, but its owner keeps it. A group that is on it without enemies in two Conquest phases in a row cleans it. Capitals are never corrupted while they stand.",
@@ -54,7 +54,7 @@ GTERMS.push(
   ],
 );
 Object.assign(TIPS, {
-  "Cr-Setup": "Spend your starting gold on units at your capital. A Corrupted Heart beats not far from you: click it to see its power.",
+  "Cr-Setup": "Spend your starting gold on units at your capital. The Corrupted Hearts lie far from your homeland: click one to see its power.",
   "Cr-Draw": "Glowing spaces turn into corruption next turn. The bar at the top of the map shows the Hearts and what the god will do. Click it for more.",
   "Cr-Move-prep": "Plan an attack on a Heart, or keep a group on a corrupted space to clean it. Leave some units at home.",
   "Cr-Move-go": "Your plans ran, then the minions moved. You can still move units that are left.",
@@ -65,7 +65,7 @@ Object.assign(TIPS, {
   "Cg-Draw": "Click a glowing space, then the space where corruption should spread instead.",
   "Cg-Move-prep": "Open the Spellbook to cast a spell on your minions. Arrows show where they will walk.",
   "Cg-Combat-prep": "Spells for battles are cast now, before the first dice.",
-  "Cg-Recruit": "Pick a minion, then a corrupted space near a Heart. Suggest helps when you are not sure.",
+  "Cg-Recruit": "Pick a minion, then a Heart or the god. Suggest helps when you are not sure.",
   "Cr-Recruit": "Buy units at your castle. In the Players card you can give gold to a teammate once a turn.",
 });
 function crTab(B) {
@@ -98,7 +98,7 @@ function crTab(B) {
     "Only mana limits the spells, and a spell can be cast more than once a turn. There is only one Omen at a time.",
   ]);
   card("Recruit", "", [
-    "Minions are bought in the Recruit section with mana. Minions and free Shades go on corruption within 2 spaces of a living Heart or of the god. They appear when Recruit ends. Free Shades that were not placed are placed by the game.",
+    "Minions are bought in the Recruit section with mana. Minions and free Shades go on a living Heart or on the god, unless units of the team stand there. They appear when Recruit ends. Free Shades that were not placed are placed by the game.",
     "A Nightmare Wyrm is announced a turn ahead at a Heart. Once the god walks, its next attack is picked from four cards in the god’s panel.",
   ]);
   card("Help on the screen", "", [
@@ -131,7 +131,7 @@ function crTab(B) {
     var d = def(id);
     if (d) card(d.icon + " " + d.name, crChStat(id), [CRCHS[id]]);
   });
-  head("🖤 Corrupted Hearts", "One Heart for each player, all of different kinds. HP by team size, from 1 to 8 players: " + CRHHP.slice(1).join(", ") + ".");
+  head("🖤 Corrupted Hearts", "One Heart for each player, and at least two. All are of different kinds and lie far from every homeland. HP by team size, from 1 to 4 players: " + CRHHP.slice(1).join(", ") + ".");
   Object.keys(CRKIND).forEach(function (k) {
     var d = CRKIND[k];
     card(d.ic + " " + d.n, "", ["While it lives: " + d.on, "When it breaks: " + d.off]);
@@ -180,12 +180,12 @@ function crTab(B) {
     })[0];
     return b[1] + ": " + b[3];
   }));
-  head("🕸️ Minions", "The god’s side buys them with the mana its spells leave. They appear on corruption within 2 spaces of a living Heart or of the god, and move when Go starts.");
+  head("🕸️ Minions", "The god’s side buys them with the mana its spells leave. They appear on a living Heart or on the god, unless units of the team stand there. They move when Go starts. Until turn 4 they stay on corrupted land.");
   ["cr-shade", "cr-lurker", "cr-watcher", "cr-hulk", "cr-wyrm"].forEach(function (id) {
     var d = CRDEFS[id];
     card(
       d.icon + " " + d.name,
-      (CRMANA[id] ? CRMANA[id] + " mana" : "1 free for every " + CRSH + " corrupted spaces") + " · Level " + d.lvl + " · " + d.hp + " HP · " + d.dmg + " · Move " + d.move,
+      (CRMANA[id] ? CRMANA[id] + " mana" : "1 free for every " + CRSH + " corrupted spaces, or every " + CRSH * 2 + " with one kingdom") + " · Level " + d.lvl + " · " + d.hp + " HP · " + d.dmg + " · Move " + d.move,
       (id === "cr-wyrm" ? ["Shown a turn ahead. The first one appears on turn " + CRWYRM + " or later."] : []).concat(
         d.kw.map(function (k) {
           return k.n + ": " + k.d;
@@ -198,7 +198,7 @@ function crTab(B) {
   card(
     g.icon + " " + g.name,
     "Level " + g.lvl + " · " + g.dmg + " · Move " + g.move,
-    ["HP by team size, from 1 to 8 players: " + CRGHP.slice(1).join(", ") + ", and 10 more for each living Heart."].concat(
+    ["HP by team size, from 1 to 4 players: " + CRGHP.slice(1).join(", ") + ", and 10 more for each living Heart."].concat(
       g.kw.map(function (k) {
         return k.n + ": " + k.d;
       }),

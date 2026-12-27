@@ -24,9 +24,9 @@ w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:tru
 w=await open(2,{classic:1});let k=kit(w);ok(!k.cr()&&k.G().units.length>0&&!w.document.getElementById('crbar'),'Classic is the normal game');ok(k.D().applyIntent(1,{a:'crgold',to:2,n:1})!=='','no gold gifts in Classic');w.close();
 /* ---- one player ---- */
 w=await open(1);k=kit(w);let {G,C,R,cr}=k;
-ok(!!cr()&&cr().hearts.length===1&&cr().n===1,'one player alone starts');
+ok(!!cr()&&cr().hearts.length===2&&cr().n===1,'one player alone starts');
 const L0=k.heart(),near=R.near(L0.at,1);
-ok(L0.mhp===10&&!C()[L0.at].cap,'one Heart with 10 HP');ok(near.every(n=>C()[n].cap||cr().cor[n]),'its space and the spaces next to it are corrupted');
+ok(L0.mhp===10&&!C()[L0.at].cap,'two Hearts with 10 HP each');ok(near.every(n=>C()[n].cap||cr().cor[n]),'its space and the spaces next to it are corrupted');
 ok(k.at(L0.at,u=>u.def==='cr-heart').length===1,'the Heart is on its space');ok(!G().bs&&!G().mev&&!G().win.m.cap,'no win conditions, bosses or events');
 ok(cr().next.length>=1&&cr().next.every(n=>!cr().cor[n]),'the next space is shown a turn ahead');
 await k.to('Draw',2);w.close();
@@ -71,7 +71,7 @@ k.wipe();H[0].kd='none';R.recruit();const s0=k.n('cr-shade');ok(s0===Math.floor(
 /* mana */
 ok(R.manaMax()===12,'at most 12 mana');cr().manT=0;R.manaIn();ok(cr().mana===Math.min(12,Object.keys(cr().cor).length),'1 mana per corrupted space');
 /* minions appear only on corruption near a Heart */
-ok(G().units.filter(u=>/^cr-(shade|lurker|watcher|hulk|wyrm)/.test(u.def)).every(u=>cr().cor[u.at]&&cr().hearts.some(h=>!h.dead&&R.near(h.at,2).includes(u.at))),'minions appear on corruption within 2 spaces of a Heart');
+ok(G().units.filter(u=>/^cr-(shade|lurker|watcher|hulk|wyrm)/.test(u.def)).every(u=>cr().hearts.some(h=>!h.dead&&h.at===u.at)),'minions appear only on a living Heart');
 /* veils */
 k.wipe();H[0].kd='veils';const vf=Object.keys(cr().cor).map(Number).find(n=>!C()[n].dungeon&&!C()[n].nb.some(x=>k.at(x,u=>u.owner!==9).length)&&C()[n].nb.some(x=>cr().hearts.some(h=>h.at===x))&&!cr().hearts.some(h=>h.at===n)&&C()[n].nb.some(x=>!C()[x].sea&&!C()[x].dungeon&&!C()[x].cap&&!cr().hearts.some(h=>h.at===x)));k.put('cr-hulk',9,vf);const sn=D().snapshot(2);ok(R.veiled(vf)&&!sn.G.units.some(u=>u.def==='cr-hulk'),'Veils hide the minions on corrupted land, online too');const vn=C()[vf].nb.find(x=>!C()[x].dungeon);k.put('foot',1,vn);ok(!R.veiled(vf),'until a unit stands next to it');H[0].kd='none';
 /* ---- minions ---- */
@@ -124,9 +124,9 @@ w=await open(3);k=kit(w);({G,C,R,cr}=k);await k.to('Move');k.put('dragon',2,k.ca
 {const cas=G().units.find(u=>u.def==='castle'&&u.at===k.cap(2));cas.owner=9;R.check();ok(cr().fallen.join()==='2'&&G().off[2],'a taken castle: the capital falls');ok(own.every(n=>cr().cor[n]||C()[n].dungeon||cr().hearts.some(h=>h.dead)),'the land is corrupted');ok(!G().units.some(u=>u.owner===2&&!u.dead)&&k.at(k.cap(2),u=>u.def==='cr-hulk').length>=1&&k.at(k.cap(2),u=>u.def==='cr-shade').length>=4,'the units turn into minions of about the same price');
  ok(!G().win.over,'1 of 3 fallen: the game goes on');const c3=G().units.find(u=>u.def==='castle'&&u.at===k.cap(3));c3.owner=9;R.check();ok(G().win.over&&G().win.over.cr===0,'2 of 3 fallen: the team loses')}
 w.close();
-w=await open(1);k=kit(w);({G,C,R,cr}=k);await k.to('Move');k.brk(k.heart());const t=G().turn;await k.to('Draw',t+1);ok(cr().god.st==='walk'&&cr().god.mhp===30,'the last Heart breaks: it wakes the next turn, 30 HP');G().units.find(u=>u.def==='castle'&&u.owner===1).owner=9;R.check();ok(G().win.over&&G().win.over.cr===0,'alone: your capital decides');w.close();
+w=await open(1);k=kit(w);({G,C,R,cr}=k);await k.to('Move');for(const x of cr().hearts.slice())k.brk(x);const t=G().turn;await k.to('Draw',t+1);ok(cr().god.st==='walk'&&cr().god.mhp===30,'the last Heart breaks: it wakes the next turn, 30 HP');G().units.find(u=>u.def==='castle'&&u.owner===1).owner=9;R.check();ok(G().win.over&&G().win.over.cr===0,'alone: your capital decides');w.close();
 /* ---- eight players ---- */
-w=await open(8);k=kit(w);({G,cr}=k);ok(cr().hearts.length===8&&new Set(cr().hearts.map(h=>h.kd)).size===8&&cr().hearts.every(h=>h.mhp===30),'eight players: eight kinds of Heart');await k.to('Draw',4);ok(G().turn===4,'and the turns run: '+G().turn+' '+k.PH[G().ph]+' '+JSON.stringify(G().battles.filter(b=>!b.done).map(b=>[b.at,b.round,b.sides])));w.close();
+w=await open(4);k=kit(w);({G,cr}=k);ok(cr().hearts.length===4&&new Set(cr().hearts.map(h=>h.kd)).size===4&&cr().hearts.every(h=>h.mhp===25),'four players: four kinds of Heart');await k.to('Draw',4);ok(G().turn===4,'and the turns run: '+G().turn+' '+k.PH[G().ph]+' '+JSON.stringify(G().battles.filter(b=>!b.done).map(b=>[b.at,b.round,b.sides])));w.close();
 ok(!errs.length,'no errors '+errs.slice(0,3).join(' | '));
 }catch(e){fails++;console.log('FAIL crash',e.stack)}
 console.log(fails?'FAILED '+fails:'ALL PASS');process.exit(fails?1:0)})();
