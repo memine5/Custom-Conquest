@@ -1276,9 +1276,7 @@ body.mob #crwarn{padding:3px 10px;font-size:.76rem}body.mob #crbar:has(~.crcard)
 .crcard .crline{position:absolute;left:0;right:0;bottom:0;height:4px;background:#ffd76a;transform-origin:0 50%;display:block}
 .crcard.cut{border-color:var(--ck)}.crcard.cut svg{opacity:1}.crcard.cut svg path{stroke:var(--ck)}.crcard.cut .crcw{color:#fff}
 .cxcard.cxout{opacity:.62;filter:grayscale(.85)}.cxcard .cxwhy{color:#ffb0a0;font-weight:600}
-/* Corruption, step 4: difficulty, score, champions */
-#l-dif{margin:4px 0 8px}.crdr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.crdb{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:6px 8px;border-radius:10px;border:1.5px solid #55357e;background:#17101f;color:#d9c8ef;white-space:nowrap;font-size:.95rem}.crdb b{font:700 1em Cinzel,Georgia,serif}.crdb:not(:disabled):hover{border-color:#c79aff}.crdb[aria-pressed=true]{border-color:#e3c6ff;background:#4a2380;color:#fff;box-shadow:0 0 0 1px #e3c6ff}.crdb:disabled{opacity:.6}.crdb[aria-pressed=true]:disabled{opacity:1}#l-dif .crds{margin:6px 0 0}
-@media (max-width:560px){.crdr{grid-template-columns:1fr 1fr}}
+/* Corruption, step 4: score, champions */
 .crpt{margin-left:auto;padding:1px 8px;border-radius:10px;background:#2a1b3d;color:#ffe08a;font-weight:700;font-size:.82rem;font-variant-numeric:tabular-nums;white-space:nowrap}.crptr .row{align-items:center}.crptr .hint{margin:2px 0 0}
 .crtw{max-width:100%;overflow-x:auto;margin-top:8px}.crrank{margin:0 auto;font-variant-numeric:tabular-nums}.crrank td:first-child,.crrank th:first-child{text-align:left}.crrank td{text-align:right}.crwhen{display:block;font-weight:400;opacity:.75;color:#d9b8ff}.crrank .crtot{font-weight:800;color:#ffe08a}
 .crchn{font:700 7.5px system-ui,sans-serif;fill:#ecdcff;stroke:#0b0612;stroke-width:2.2px;paint-order:stroke}

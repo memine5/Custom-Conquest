@@ -507,7 +507,8 @@ function ddMarch() {
     })
   )
     d = bossHops(cap, null, true);
-  for (var i = 0; i < 2; i++) {
+  var mv = cwMv(u, 2);
+  for (var i = 0; i < mv; i++) {
     var nx = cells[at].nb
       .filter(function (w) {
         return d[w] !== undefined;
@@ -518,7 +519,10 @@ function ddMarch() {
     if (nx === undefined || (d[at] !== undefined && d[nx] >= d[at])) break;
     at = nx;
     route.push(at);
-    if (fought(at)) break;
+    if (fought(at)) {
+      cwStop(u);
+      break;
+    }
   }
   if (route.length < 2) return;
   group.forEach(function (x) {
@@ -798,8 +802,7 @@ function ddPending(k) {
   };
   var np0 = nextPhase;
   nextPhase = function () {
-    var t0 = G && G.turn,
-      p0 = G && G.ph;
+    var t0 = G && G.turn;
     var r = np0.apply(this, arguments);
     try {
       if (G && G.dd && NET.role !== "guest") {
@@ -810,7 +813,6 @@ function ddPending(k) {
           ddGrow();
           if (s && !s.cl && G.turn - (s.start + 1) >= 3) ddWake(fg.from, s, true);
         }
-        if (PH[G.ph] === "Move" && (G.ph !== p0 || G.turn !== t0)) ddMarch();
         ddTick();
       }
     } catch (e) {

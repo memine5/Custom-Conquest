@@ -240,13 +240,12 @@ function crPlaceHearts(ks) {
     out.push({ k: k, at: best, d: crDist([best]) });
   }
 }
-var CRPICK = "normal";
 function crSetup() {
   var ks = actSeats(),
     n = ks.length,
     kinds = shuffleArr(Object.keys(CRKIND)),
-    hp = Math.ceil(CRHHP[n] * CRDIFF[CRPICK].hp);
-  G.cr = { n: n, d: CRPICK, pts: {}, fellT: {}, all: ks.slice(), cor: {}, next: [], hold: {}, dead: [], hearts: [], god: { st: "sleep" }, fallen: [], gave: {}, step: 0, mvT: 0, mana: 0, omen: null, fxq: [], fxn: 0 };
+    hp = CRHHP[n];
+  G.cr = { n: n, pts: {}, fellT: {}, all: ks.slice(), cor: {}, next: [], hold: {}, dead: [], hearts: [], god: { st: "sleep" }, fallen: [], gave: {}, step: 0, mvT: 0, mana: 0, omen: null, fxq: [], fxn: 0 };
   G.ally = [];
   ks.forEach(function (a) {
     ks.forEach(function (b) {
@@ -517,8 +516,17 @@ function crSteps() {
       if (PH[G.ph] === d[0]) d[1]();
     }
   });
+  /* the Plan steps of Move and Combat: the spells are cast there, once the step is open (a skipped phase has none) */
+  if (PH[G.ph] === "Move" && G.ms === "prep" && C.goT !== G.turn && !C.run) {
+    C.goT = G.turn;
+    crRun("go");
+  }
+  if (PH[G.ph] === "Combat" && G.cs === "prep" && C.fT !== G.turn && !C.run) {
+    C.fT = G.turn;
+    crRun("fight");
+  }
   /* Bullet time and Time Stop: that player moves first, before the god’s side too */
-  if (PH[G.ph] === "Move" && G.ms === "move" && !btCur()) crGo();
+  if (PH[G.ph] === "Move" && G.ms === "move" && !btCur()) crGoMove();
 }
 /* spells come first in every step (998-cr-spells); what the step itself does follows in crAfter, once the last spell has played */
 function crDrawStep() {
@@ -527,29 +535,25 @@ function crDrawStep() {
   crRun("draw");
 }
 function crConqStep() {
+  /* an Omen meant for a Combat that a rule skipped */
+  if (G.cr.fT !== G.turn) crLand("fight");
   crRun("conq");
 }
 function crRecStep() {
   crRun("recruit");
 }
-/* Go: after the players' own plans have run: spells, then everything on the god's side moves, the god last */
-function crGo() {
-  var C = G.cr;
-  if (C.mvT === G.turn || C.run) return;
-  if (C.goT === G.turn) return crGoMove();
-  C.goT = G.turn;
-  crRun("go");
-}
+/* Go: the minions walk together with the plans (998-creature-walk), the god steps and attacks after them */
 function crGoMove() {
   if (G.cr.mvT === G.turn) return;
+  if (G.cwT !== G.turn) cwAlone();
   G.cr.mvT = G.turn;
-  crChGo();
-  crMinionsMove();
   crGodMove();
 }
 function crAfter(m) {
-  if (m === "go") crGoMove();
-  else if (m === "conq") crConquest();
+  if (m === "fight") {
+    /* no battle, or none that is left: Combat has nothing more to wait for */
+    if (PH[G.ph] === "Combat" && G.cs === "prep") autoSkip();
+  } else if (m === "conq") crConquest();
   else if (m === "recruit") crRecruit();
 }
 (function () {
@@ -565,10 +569,7 @@ function crAfter(m) {
   startBattles = function () {
     if (crOn() && NET.role !== "guest" && !(G.win && G.win.over)) {
       /* the Move phase was skipped: they still move */
-      if (!G.cr.run) {
-        crGoMove();
-        crLand("fight");
-      }
+      if (!G.cr.run) crGoMove();
       crGuard();
       crUnmask();
     }
@@ -578,10 +579,7 @@ function crAfter(m) {
   startLobby = function () {
     var L = NET.lobby,
       cr = !!(L && L.set && L.set.cr);
-    if (cr) {
-      crForce(L);
-      CRPICK = CRDIFF[L.set.crd] ? L.set.crd : "normal";
-    }
+    if (cr) crForce(L);
     var r = sl0.apply(this, arguments);
     if (cr && !NET.lobby && G && NET.role !== "guest") {
       crSetup();
@@ -702,7 +700,7 @@ function crAfter(m) {
       try {
         crHoldFast();
         crKeepUp();
-        if (G.fx && G.fx.bt && G.fx.bt.t === G.turn && G.fx.bt.done && G.cr.goT !== G.turn && !G.cr.run && PH[G.ph] === "Move" && G.ms === "move") crGo();
+        if (G.fx && G.fx.bt && G.fx.bt.t === G.turn && G.fx.bt.done && G.cr.mvT !== G.turn && PH[G.ph] === "Move" && G.ms === "move") crGoMove();
         crFallCheck();
         if (G.cr.ch) crChKeep();
         crEndCheck();

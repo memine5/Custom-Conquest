@@ -213,7 +213,7 @@ function bbMove(L, u) {
   var dg = bossHops(goal, (ai && ai.ok) || null, true),
     steps = 0,
     route = [u.at],
-    mv = mvc;
+    mv = cwMv(u, mvc);
   while (steps < mv && u.at !== goal) {
     var nx = cells[u.at].nb
       .filter(function (w) {
@@ -232,9 +232,12 @@ function bbMove(L, u) {
       G.units.some(function (x) {
         return x.at === u.at && x.owner !== 9 && !allied(9, x.owner) && !x.dead && !x.cd;
       })
-    )
+    ) {
+      cwStop(u);
       break;
+    }
   }
+  if (u.at === goal) cwStop(u);
   if (steps) {
     u.moved = true;
     bossGlide(u, route);
@@ -258,10 +261,11 @@ function bbMove(L, u) {
         var at0 = u.at;
         try {
           if (bbMove(L, u)) {
-            if (u.at === at0 && u.ch && u.stallT !== G.turn) {
+            cwAfter("stall", u, at0, function (a) {
+              if (u.at !== a || !u.ch || u.stallT === G.turn) return;
               u.stallT = G.turn;
               log("💀 The Worldbound boss holds its position at " + cells[u.at].name + " this turn while chasing " + F[u.ch].name + ".");
-            }
+            });
             return;
           }
         } catch (e) {

@@ -544,12 +544,14 @@ function mevUnit(tag) {
 }
 /* the neutral creature walks mv steps over land; score(cell) lower is better */
 function mevWalk(u, mv, score, ok) {
-  var route = [u.at];
+  var route = [u.at],
+    been = CW ? cwRec(u).r : route;
+  mv = cwMv(u, mv);
   for (var i = 0; i < mv; i++) {
     var at = u.at,
       here = score(at),
       nx = cells[at].nb.filter(function (w) {
-        return mevLandCell(w) && !cells[w].cap && !mevWall(at, w) && (!ok || ok(w)) && route.indexOf(w) < 0;
+        return mevLandCell(w) && !cells[w].cap && !mevWall(at, w) && (!ok || ok(w)) && been.indexOf(w) < 0;
       });
     nx.sort(function (a, b) {
       return score(a) - score(b) || a - b;
@@ -945,18 +947,20 @@ function mevFlee(u, mv) {
   if (best === u.at) return;
   var route = [best];
   while (route[0] !== u.at) route.unshift(par[route[0]]);
-  u.at = best;
+  /* one step now, and a new look around before the next one */
+  if (CW) route = route.slice(0, 2);
+  u.at = route[route.length - 1];
   u.moved = true;
   try {
     bossGlide(u, route, route[0]);
   } catch (e) {}
 }
-/* creatures move at the start of the Move phase */
+/* creatures move when Go starts */
 function mevMovePhase() {
   if (mevOn("vaults")) mevRoamGuards();
   if (mevOn("goblin")) {
     var g = mevUnit("goblin");
-    if (g && !mevOwnersAt(g.at).length) mevFlee(g, 4);
+    if (g && !mevOwnersAt(g.at).length && cwMv(g, 4)) mevFlee(g, CW ? 4 - cwRec(g).used : 4);
   }
 }
 /* ---------- the blood moon ---------- */
@@ -1150,13 +1154,9 @@ function mevSync() {
   var np0 = nextPhase;
   nextPhase = function () {
     var t0 = G && G.turn,
-      p0 = G && G.ph,
       r = np0.apply(this, arguments);
     try {
-      if (G && G.mev && (G.turn !== t0 || G.ph !== p0)) {
-        if (G.turn !== t0) mevTurn();
-        if (PH[G.ph] === "Move") mevMovePhase();
-      }
+      if (G && G.mev && G.turn !== t0) mevTurn();
     } catch (e) {
       try {
         console.error(e);

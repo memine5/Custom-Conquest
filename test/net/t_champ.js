@@ -8,11 +8,9 @@ const join=async(name,store)=>{const p=await mk(name);await p.evaluate(s=>{local
 let B=await join('Bo'),C=await join('Cy'),E4=await join('Di');const all=()=>[H,B,C,E4],g=(p,f,x)=>p.evaluate(f,x),w=n=>H.waitForTimeout(n||350);
 const SH=process.env.SHOTS,shot=async(p,n)=>{if(SH)await p.screenshot({path:SH+'/'+n+'.png'})};
 await g(H,()=>{const D=RealmDebug(),L=D.NET.lobby;for(let k=1;k<=8;k++)L.cfg[k].off=k>4;['','stone','greed','nature','momentum'].forEach((d,k)=>{if(k)L.cfg[k].dk=d});D.perform({a:'newmap'})});await w(400);
-/* difficulty: the host picks, everyone sees it */
-await H.click('.crdb[data-d=hard]');await w(400);ok(await g(B,()=>{const q=document.querySelector('.crdb[data-d=hard]');return q.getAttribute('aria-pressed')==='true'&&q.disabled}),'a guest sees Hard and cannot change it');await shot(H,'lobby');
+await shot(H,'lobby');
 for(const p of all())await g(p,()=>document.querySelectorAll('#lobby .rdy').forEach(x=>{if(!x.disabled&&!x.hidden)x.click()}));await w(500);await g(H,()=>document.getElementById('l-start').click());await w(1500);
 for(const p of all())await g(p,()=>{const k=document.querySelector('#intro .iskip');if(k)k.click()});await w(400);
-ok(await g(B,()=>RealmDebug().G.cr.d==='hard'&&RealmDebug().G.cr.hearts[0].mhp>10),'the game runs on Hard '+await g(B,()=>[RealmDebug().G.cr.d,RealmDebug().G.cr.hearts.map(h=>h.mhp)]));
 /* every living player locks in; champions only when they are asked */
 const ph=()=>g(H,()=>{const G=RealmDebug().G;return RealmSim().PH[G.ph]+'|'+(G.ms||'')+'|'+G.turn});
 const clean=()=>g(H,()=>{const G=RealmDebug().G;G.units=G.units.filter(u=>u.def==='castle'||/cr-heart|cr-god/.test(u.def)||u.chm||u.keep);G.traps=[];if(G.cards.chc)G.cards.chc={}});

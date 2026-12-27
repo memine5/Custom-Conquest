@@ -11,10 +11,13 @@ function enemyAtSpace(n, seat) {
     return x.at === n && !x.dead && x.owner !== seat && foe(x.owner, seat);
   });
 }
-function planRunAll() {
-  var runs = (G.plans || [])
+/* only = just the creatures (and the god's champions that the game plays), see 998-creature-walk */
+function planRunAll(only) {
+  var w = cwStart(),
+    runs = (G.plans || [])
     .filter(function (p) {
-      return !(G.planOff || {})[p.o];
+      /* Bullet time: that player's plans first, the others' when it ends */
+      return p.auto || (!only && !(G.planOff || {})[p.o] && (!btCur() || btCur().k === p.o));
     })
     .sort(function (a, b) {
       return a.o - b.o || a.id - b.id;
@@ -22,14 +25,14 @@ function planRunAll() {
     .map(function (p) {
       return { p: p, steps: planStepsOf(p), i: 0, ids: p.ids.slice(), route: [p.from], at: p.from, done: false, why: "" };
     });
-  if (!runs.length) return;
+  if (!runs.length && !w) return;
   var guard = 0,
     live = function () {
       return runs.some(function (r) {
         return !r.done;
       });
     };
-  while (live() && guard++ < 60) {
+  while ((live() || (w && (!w.n || w.moved))) && guard++ < 60) {
     runs.forEach(function (r) {
       if (r.done) return;
       var idm = {},
@@ -66,7 +69,9 @@ function planRunAll() {
         r.why = "battle";
       }
     });
+    if (w) cwRound(w);
   }
+  if (w) cwEnd(w);
   runs.forEach(function (r) {
     var who = F[r.p.o].name,
       cnt = r.ids.length + " " + (r.ids.length === 1 ? "unit" : "units");
@@ -102,7 +107,7 @@ function planRunAll() {
     try {
       if (wasPlan && G && G.ms === "move") {
         planRunAll();
-        G.planOff = {};
+        if (!btCur()) G.planOff = {};
       }
     } catch (e) {
       log("Planned moves could not run: " + e.message);

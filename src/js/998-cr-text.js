@@ -22,7 +22,7 @@ GTERMS.push(
     "Corrupted Heart",
     "Corrupts 1 space next to the corruption every turn, has a power while it lives and gives the team a gift when it breaks. It cannot attack, move or heal. A battle against a Heart alone lasts 3 combat rounds a turn.",
   ],
-  ["Mana (Corruption)", "What the god’s side pays spells and minions with. At the start of each turn it gets 1 mana for each corrupted space, up to 12, 1 more for each broken Heart, and up to 20 once the god walks. Other difficulties than Normal change these limits. Unspent mana is lost."],
+  ["Mana (Corruption)", "What the god’s side pays spells and minions with. At the start of each turn it gets 1 mana for each corrupted space, up to 12, 1 more for each broken Heart, and up to 20 once the god walks. Unspent mana is lost."],
   [
     "The god’s spells",
     "In Corruption mode the god casts spells from turn 2 on, 1 each turn at first, up to 2 from turn 5 and up to 3 once it walks. Minions are bought with the mana that is left. Everyone sees the card of each spell and whom it hits.",
@@ -40,7 +40,6 @@ GTERMS.push(
     "An elite unit that a player whose capital has fallen plays for the god’s side. It walks on sea, corrupts the space it stands on and never enters a dungeon. When it is destroyed it returns two turns later at a living Heart or at the god.",
   ],
   ["Points (Corruption)", "What each player did for the team in Corruption mode. The Players card shows them during the game and the end screen gives the best score a crown. Corrupted players keep their points, and champions score nothing."],
-  ["Difficulty (Corruption)", "Easy, Normal, Hard or Nightmare. It changes the HP of the Hearts and the god, the god’s mana limit and how many free Shades appear. The god is equally smart on all of them."],
   ["Rising dead", "Units of your team that the god’s side destroys on a corrupted space rise there as Shades two turns later at the start of the turn. Cleaning the space stops them. The space shows how many are waiting."],
   [
     "The Waking God",
@@ -73,10 +72,6 @@ function crTab(B) {
     });
     w.appendChild(c);
   }
-  head("⚔️ Difficulty", "The host picks it in the lobby. The god is equally smart on all of them, and the numbers below are for Normal.");
-  Object.keys(CRDIFF).forEach(function (id) {
-    card(CRDIFF[id].ic + " " + CRDIFF[id].n, "", [crDifSay(id)]);
-  });
   head("★ Points", "Everyone scores for what they do. The end screen gives the best score a crown.");
   card(
     "What gives points",
@@ -118,7 +113,7 @@ function crTab(B) {
     .forEach(function (id) {
       var d = CRSPELL[id],
         when = d.omen
-          ? ["Omen, shown a turn ahead. It lands " + CRSTEPN[d.land] + "." + (id === "judge" ? " Only while the god walks." : " Only after the first Heart breaks.")]
+          ? ["Omen, shown a turn ahead. It lands " + (d.land === "fight" ? "in the Plan step of Combat" : d.land === "draw" ? "at the start of Draw" : "in Conquest") + "." + (id === "judge" ? " Only while the god walks." : " Only after the first Heart breaks.")]
           : [];
       card(
         d.ic + " " + d.n,
@@ -137,7 +132,7 @@ function crTab(B) {
     var d = CRDEFS[id];
     card(
       d.icon + " " + d.name,
-      (CRMANA[id] ? CRMANA[id] + " mana" : "1 free for every " + (crOn() ? crDif().sh : 3) + " corrupted spaces") + " · Level " + d.lvl + " · " + d.hp + " HP · " + d.dmg + " · Move " + d.move,
+      (CRMANA[id] ? CRMANA[id] + " mana" : "1 free for every " + CRSH + " corrupted spaces") + " · Level " + d.lvl + " · " + d.hp + " HP · " + d.dmg + " · Move " + d.move,
       (id === "cr-wyrm" ? ["Shown a turn ahead. The first one appears on turn " + CRWYRM + " or later."] : []).concat(
         d.kw.map(function (k) {
           return k.n + ": " + k.d;

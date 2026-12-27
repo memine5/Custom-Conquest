@@ -369,7 +369,16 @@ function crChPlay(k) {
     .sort(function (a, b) {
       return d[a] - d[b] || r.dist[a] - r.dist[b] || a - b;
     })[0];
-  if (to !== undefined) doMove(ids, to, 9, null);
+  if (to === undefined) return;
+  /* it walks with everyone else */
+  var pl = G.plans || [];
+  if (!planMove(ids, to, 9, null))
+    G.plans.forEach(function (p) {
+      if (pl.indexOf(p) < 0 || p.ids[0] === u.id) {
+        p.chm = k;
+        p.auto = 1;
+      }
+    });
 }
 /* the log says whose champion it is */
 function crAs(k, fn) {
@@ -429,6 +438,8 @@ function crChGo() {
     var r = pi0.apply(this, arguments);
     if (!r || !crOn()) return r;
     var ph = PH[G.ph];
+    /* Combat without a battle still opens for the god's spells */
+    if (ph === "Combat" && G.cr.fT !== G.turn && !(G.win && G.win.over) && (crOmenDue("fight") || crPickSpell("fight"))) return false;
     return !G.cr.fallen.some(function (k) {
       var u = crChUnit(k);
       if (!u || !crChHere(k)) return false;

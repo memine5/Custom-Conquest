@@ -296,6 +296,7 @@
     "js/998-cr-score.js",
     "js/998-cr-champ.js",
     "js/998-cr-champ-ui.js",
+    "js/998-creature-walk.js",
     "js/998-d6-floor.js",
     "js/998-depths-gate.js",
     "js/999-boot.js"

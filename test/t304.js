@@ -1,4 +1,4 @@
-// Corruption (step 4): the four difficulties (HP of Hearts and the god, mana limit, free Shades, the lobby), every way to score, and the table at the end.
+// Corruption (step 4): HP of Hearts and the god, mana limit, free Shades, every way to score, and the table at the end.
 const {JSDOM}=require('jsdom');const h=require('./lib').html(process.argv[2]);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
@@ -19,18 +19,14 @@ const kit=w=>{const D=()=>w.RealmDebug(),G=()=>D().G,C=()=>D().cells,R=w.RealmCr
   to:async(ph,t)=>{w.RealmSim().quiet(true);for(let i=0;i<200;i++){if(PH[G().ph]===ph&&(t===undefined||G().turn>=t)){w.RealmSim().quiet(false);return true}G().cards.chc={};(G().tr.hand||[]).forEach(h=>(h||[]).forEach(q=>{if(q&&!q.k)q.k='x'}));G().units=G().units.filter(u=>u.owner!==9||u.chm||/heart|god|guardian/.test(u.def)&&!u.crg);D().perform({a:'next',as:1});if(i%10===9)await sleep(1)}console.log('FAIL-TO',ph,t,G().turn,PH[G().ph],G().ms,D().perform({a:'next',as:1}),JSON.stringify([G().win.over,G().amokQ,G().cr.run,G().cards.chc,(G().battles||[]).filter(b=>!b.done).length]));return false}};return K};
 const fall=async(w,k,n)=>{await k.to('Move');k.G().units.find(u=>u.def==='castle'&&u.at===k.cap(n)).owner=9;k.R.check();k.D().api.render()};
 (async()=>{try{
-/* the four levels */
-const WANT={easy:[19,.75,-2,4],normal:[25,1,0,3],hard:[32,1.25,2,3],night:[38,1.5,4,2]};
-for(const id of Object.keys(WANT)){const x=await open(4,{set:{crd:id}}),k=kit(x),{cr,R,G}=k,W=WANT[id];
- ok(cr().d===id&&cr().hearts.every(h=>h.mhp===W[0]),id+': Hearts have '+W[0]+' HP: '+cr().hearts.map(h=>h.mhp));
+/* the numbers, for four players */
+const W=[25,1,0,3];
+{const id='four players',x=await open(4),k=kit(x),{cr,R,G}=k;
+ ok(cr().hearts.every(h=>h.mhp===W[0]),id+': Hearts have '+W[0]+' HP: '+cr().hearts.map(h=>h.mhp));
  ok(R.manaMax()===12+W[2],id+': mana limit '+R.manaMax());
  k.wipe();cr().mana=0;const n=Object.keys(cr().cor).length;R.recruit();ok(k.n('cr-shade')===Math.floor(n/W[3]),id+': '+k.n('cr-shade')+' free Shades for '+n+' spaces');
  cr().hearts.slice().forEach(h=>k.brk(h));R.wake();const g=G().units.find(u=>u.def==='cr-god');ok(g&&g.hp===Math.ceil(90*W[1]),id+': the god has '+(g&&g.hp)+' HP');
  ok(R.manaMax()===20+W[2],id+': 20 mana when it walks, plus or minus');x.close()}
-/* the lobby */
-{const x=await open(2),D=x.RealmDebug();x.close();const y=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true}).window;await sleep(120);y.__CRPOP=1;y.document.getElementById('m-local').click();await sleep(10);y.document.querySelector('.crpb.cr').click();await sleep(20);
- const b=y.document.querySelectorAll('#l-dif .crdb');ok(b.length===4&&y.document.querySelector('.crdb.normal').getAttribute('aria-pressed')==='true','four buttons, Normal is preset');b[3].click();await sleep(10);ok(y.RealmDebug().NET.lobby.set.crd==='night'&&/50% more HP.*4 higher.*every 2/.test(y.document.querySelector('.crds').textContent),'Nightmare says what changes: '+y.document.querySelector('.crds').textContent);
- y.close();const z=await open(2,{classic:1});ok(!z.document.getElementById('l-dif'),'nothing of it in Classic');z.close()}
 /* points */
 let w=await open(4),k=kit(w);const {G,C,R,cr,D,PH}=k;cr().hearts.forEach(h=>h.kd='none');R.kinds.none={n:'none',ic:'?',on:'',off:''};const P=(s=1)=>Object.assign({},cr().pts[s]);await k.to('Combat');k.wipe();
 const hit=(at,t,o=1)=>D().api.dealHit({u:{id:0,owner:o,def:'foot',at,hp:1},o,r:6,v:6,hit:true},t,{kill:[],cap:[]},1),f0=k.land((c,n)=>!k.at(n).length);

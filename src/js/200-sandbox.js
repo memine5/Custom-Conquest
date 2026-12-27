@@ -468,7 +468,7 @@ var HOWTO = [
   ],
   [
     "Moving",
-    "<p class='hwlead'>Select a stack, then drag it to a highlighted space.</p><ul><li>A label over the space says what would happen there, or why the units can’t go there.</li><li>Click a space, then pick how many units go: all, half, or a stack of one type.</li><li><b>Conquer</b>: sends the selected units to every neutral or empty enemy space they can reach, nearest first.</li><li><b>Spread</b>: pick several reachable spaces, then press Go to deal the units out evenly between them.</li><li><b>Unmoved stacks</b>: in the Go step, a gold dot marks each of your stacks that hasn’t moved yet. Click the number on the Next phase button to go to the next one, or press <b>Stay</b> to leave a stack where it is this turn.</li><li>Drag land units onto your own <b>Warship</b> to board it. Units with <b>Flying</b> pass over enemies.</li><li>Moving into an enemy space stops your units there and starts a battle. Moving into an allied space is free.</li><li>In the Plan step, switch on <b>Run my plans when Go starts</b> to send your planned moves out by themselves. All plans advance one space at a time, and a group that meets enemy units stops there for a battle.</li><li>Think a space hides a trap or units? Hold Alt and click it, or press <b>Mark</b> and then the space, to leave a <b>mark</b> only you see. On a phone, press and hold the space, or use Mark in the Menu.</li></ul>",
+    "<p class='hwlead'>Select a stack, then drag it to a highlighted space.</p><ul><li>A label over the space says what would happen there, or why the units can’t go there.</li><li>Click a space, then pick how many units go: all, half, or a stack of one type.</li><li><b>Conquer</b>: sends the selected units to every neutral or empty enemy space they can reach, nearest first.</li><li><b>Spread</b>: pick several reachable spaces, then press Go to deal the units out evenly between them.</li><li><b>Unmoved stacks</b>: in the Go step, a gold dot marks each of your stacks that hasn’t moved yet. Click the number on the Next phase button to go to the next one, or press <b>Stay</b> to leave a stack where it is this turn.</li><li>Drag land units onto your own <b>Warship</b> to board it. Units with <b>Flying</b> pass over enemies.</li><li>Moving into an enemy space stops your units there and starts a battle. Moving into an allied space is free.</li><li>In the Plan step, switch on <b>Run my plans when Go starts</b> to send your planned moves out by themselves. All plans advance one space at a time, and a group that meets enemy units stops there for a battle.</li><li><b>Creatures</b> that move by themselves (bosses, allied guardians, minions and others) wait during Plan and walk when Go starts, together with the plans. A faint arrow shows where each one will probably go.</li><li>Think a space hides a trap or units? Hold Alt and click it, or press <b>Mark</b> and then the space, to leave a <b>mark</b> only you see. On a phone, press and hold the space, or use Mark in the Menu.</li></ul>",
     "🧭",
   ],
   [
@@ -522,7 +522,7 @@ var GTERMS = [
   ],
   [
     "Boss kingdoms",
-    "A win condition. Each player starts with the boss of their deck in their homeland and with that deck\u2019s Trophy card. The homeland is the boss\u2019s lair. The boss moves by itself, grows stronger every 5 turns and takes no damage from cards. Pick its behaviour in the Move phase by clicking it: Roam homeland, Guard, Chase another player or Hold position. A new behaviour starts next turn. A player whose boss is destroyed is out and gets no reward for it. The last player with a living boss wins.",
+    "A win condition. Each player starts with the boss of their deck in their homeland and with that deck\u2019s Trophy card. The homeland is the boss\u2019s lair. The boss moves by itself when Go starts, grows stronger every 5 turns and takes no damage from cards. Pick its behaviour in the Move phase by clicking it: Roam homeland, Guard, Chase another player or Hold position. A behaviour picked in the Plan step counts for this turn. A player whose boss is destroyed is out and gets no reward for it. The last player with a living boss wins.",
   ],
   [
     "Turn timer",
@@ -1632,7 +1632,7 @@ function nextLabel() {
   var nb0 = 0,
     nx = PH[G.ph + 1 >= PH.length ? 1 : G.ph + 1];
   var btl = btCur();
-  if (btl && (!multi() || (NET.role === "guest" ? NET.seat : 1) === btl.k)) {
+  if (btl && !msOn() && (!multi() || (NET.role === "guest" ? NET.seat : 1) === btl.k)) {
     b.textContent = "\u23f1 End Bullet time";
     return;
   }
@@ -1907,7 +1907,7 @@ function applyIntent0(from, it) {
       G.ready = G.ready || {};
       var rk = from || 1;
       var btc2 = btCur();
-      if (btc2 && btc2.k === rk) {
+      if (btc2 && btc2.k === rk && !msOn()) {
         btEnd();
         return "";
       }

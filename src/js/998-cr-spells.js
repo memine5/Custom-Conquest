@@ -9,7 +9,7 @@
    A step casts its spells one after another: announced (card), 0.45 s later the effect, then the next. The host's timer (CRT) drives it, and
    a phase change waits (crStay). A page without animations does it all at once. Nothing is lost when the timer dies: commit starts it again. */
 var CRSTEP = ["draw", "go", "fight", "conq", "recruit"],
-  CRSTEPN = { draw: "Start of Draw", go: "When Go starts", fight: "Before Combat", conq: "Conquest", recruit: "Recruit" },
+  CRSTEPN = { draw: "Start of Draw", go: "Move, Plan step", fight: "Combat, Plan step", conq: "Conquest", recruit: "Recruit" },
   CRFEDMAX = 15,
   CRT = 0,
   CRDRV = false,
@@ -992,11 +992,13 @@ function crObey() {
       us = crWalk(us, d, crPace(us, us.every(function (u) { return u.def === "cr-lurker"; }) ? 3 : 2) + crFast(us), null, o.o === "dun" ? goal : -1);
       if (!us.length) return;
       at = us[0].at;
+      /* still on the way: the next step follows in the next round */
+      if (CW && at !== goal) return;
     }
     us.forEach(function (u) {
       u.crm = G.turn;
     });
-    if (at !== goal) return;
+    if (at !== goal || (CW && CW.dry)) return;
     if (o.o === "dun") crRaid(us, goal);
     if (o.o !== "def") free();
   });
@@ -1322,14 +1324,10 @@ function crLand(m) {
   crShow(t.id, t, crWhere(t), 2);
   crHappen(t);
 }
-/* does the phase have to wait? leaving Go is the moment for the spells before Combat */
+/* does the phase have to wait? until the last spell of this step has played */
 function crStay() {
   if (!crOn() || NET.role === "guest" || !G.ph || (G.win && G.win.over)) return false;
   var C = G.cr;
-  if (!C.run && PH[G.ph] === "Move" && G.ms === "move" && C.mvT === G.turn && C.fT !== G.turn) {
-    C.fT = G.turn;
-    crRun("fight");
-  }
   if (C.run) crKeepUp();
   if (!C.run) return false;
   C.held = G.turn + ":" + G.ph;

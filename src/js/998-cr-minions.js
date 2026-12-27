@@ -2,6 +2,8 @@
    Units of side 9 with ids "cr-...". They move as stacks when Go starts: one distance map for each goal, shared by all stacks, so a
    hundred Shades cost what ten do. What a Lurker replaced (u.snt) and where hidden Lurkers stand never leaves the host. */
 var CRDEFS = {};
+/* one free Shade for every this many corrupted spaces */
+var CRSH = 3;
 var CRMANA = { "cr-lurker": 3, "cr-watcher": 3, "cr-hulk": 5, "cr-wyrm": 8 };
 var CRSEQ = 0; /* minions take turns between the Hearts */
 var CRWYRM = 5; /* the first turn a Wyrm can appear */
@@ -195,6 +197,21 @@ function crTrapSeen(n) {
 }
 /* one stack walks down a distance map: stops at walls and in the first space with enemies, and sets off traps and Storm surge */
 function crWalk(us, d, steps, may, dun) {
+  var dry = CW && CW.dry,
+    left = 0;
+  if (CW) {
+    us = us.filter(function (u) {
+      return cwMv(u, steps);
+    });
+    if (!us.length) return us;
+    steps = us.reduce(function (m, u) {
+      return Math.min(m, steps - cwRec(u).used);
+    }, 99);
+    left = steps;
+  }
+  var halt = function () {
+    us.forEach(cwStop);
+  };
   var at = us[0].at,
     route = [at];
   while (steps-- > 0) {
@@ -208,11 +225,15 @@ function crWalk(us, d, steps, may, dun) {
     if (nx === undefined || d[nx] >= (d[at] === undefined ? 1e9 : d[at])) break;
     var bl = slBlocker(at, nx, 9, kw(us[0], "flying"));
     if (bl) {
-      crBreakWall(us, bl);
+      if (!dry) crBreakWall(us, bl);
+      halt();
       break;
     }
     steps -= blzCost(at, nx);
-    if (steps < 0) break;
+    if (steps < 0) {
+      halt();
+      break;
+    }
     var prev = at;
     at = nx;
     route.push(at);
@@ -220,8 +241,10 @@ function crWalk(us, d, steps, may, dun) {
       u.at = at;
       u.moved = true;
     });
-    trigTraps(at, 9, us);
-    stormSurge(at, 9, true, prev);
+    if (!dry) {
+      trigTraps(at, 9, us);
+      stormSurge(at, 9, true, prev);
+    }
     var all = us;
     us = us.filter(function (u) {
       return !u.dead && u.at === at && u.owner === 9 && crCan(u);
@@ -236,19 +259,27 @@ function crWalk(us, d, steps, may, dun) {
       );
     if (!us.length) return us;
     if (gasAt(at, 9)) steps--;
-    if (trenchStop(at, 9)) break;
-    if (
-      G.units.some(function (u) {
-        return u.at === at && crTeam(u);
-      })
-    )
+    if (trenchStop(at, 9) || crHeld(at)) {
+      halt();
       break;
+    }
+    if (CW) break;
   }
+  if (CW && route.length > 1)
+    us.forEach(function (u) {
+      cwRec(u).used += left - steps;
+    });
   crRoute(us, route, 0);
   return us;
 }
 function crRoute(us, route, tp) {
   if (route.length < 2 || !us.length) return;
+  if (CW)
+    return us.forEach(function (u) {
+      cwAdd(u, route, tp);
+      u.moved = true;
+      u.left = 0;
+    });
   var mv = { s: (G.mvseq = (G.mvseq || 0) + 1), r: route.slice(), tp: tp };
   us.forEach(function (u) {
     u.mv = mv;
@@ -263,6 +294,7 @@ function crJump(us, n) {
     u.at = n;
   });
   crRoute(us, [from, n], 1);
+  if (CW && CW.dry) return;
   trigTraps(n, 9, us);
   stormSurge(n, 9, true, from);
 }
@@ -297,25 +329,40 @@ function crMinionsMove() {
     at = Object.keys(seen).map(Number),
     grp = crDist(at),
     caps = crDist(crCaps());
+  if (CW && !CW.brood) {
+    /* the Shades that go with a Wyrm: those that stand with it when the walk begins */
+    CW.brood = {};
+    crStacks("cr-wyrm").forEach(function (ws) {
+      crEscort(ws[0].at).forEach(function (u) {
+        CW.brood[u.id] = 1;
+      });
+    });
+  }
   crObey();
   function each(id, fn) {
     crStacks(id).forEach(function (us) {
       us = us.filter(function (u) {
-        return u.crm !== G.turn && crCan(u);
+        return u.crm !== G.turn && crCan(u) && !(CW && u.cmd);
       });
       if (us.length) fn(us);
     });
   }
   crWyrms();
   var brood = {};
-  crStacks("cr-wyrm").forEach(function (w) {
-    brood[w[0].at] = 1;
-  });
+  if (!CW)
+    crStacks("cr-wyrm").forEach(function (w) {
+      brood[w[0].at] = 1;
+    });
   each("cr-hulk", function (us) {
     if (!crHeld(us[0].at)) crWalk(us, caps, crPace(us, 2) + crFast(us));
   });
   each("cr-shade", function (us) {
     if (crHeld(us[0].at)) return;
+    if (CW)
+      us = us.filter(function (u) {
+        return !CW.brood[u.id];
+      });
+    if (!us.length) return;
     if (brood[us[0].at]) us = us.slice(10);
     if (us.length) crWalk(us, grp, crPace(us, 2) + crFast(us));
   });
@@ -336,7 +383,7 @@ function crMinionsMove() {
   each("cr-watcher", function (us) {
     crWatch(us, seen, caps);
   });
-  purge();
+  if (!CW) purge();
 }
 /* Dark Gift: 1 more move this turn */
 function crFast(us) {
@@ -358,6 +405,14 @@ function crLurk(us, seen, caps) {
   var at = us[0].at,
     hid = crCor(at) && !crHeld(at);
   if (crHeld(at)) return;
+  if (CW) {
+    /* a jump is one step: a Lurker chooses once, in the first round */
+    us = us.filter(function (u) {
+      return cwMv(u, 1);
+    });
+    if (!us.length) return;
+    us.forEach(cwStop);
+  }
   var near = crNear(at, crPace(us, 3) + crFast(us)).filter(function (n) {
       return !cells[n].dungeon && !crTruce(n);
     }),
@@ -365,7 +420,7 @@ function crLurk(us, seen, caps) {
       return cells[n].cap && caps[n] === 0 && botPow(us) >= botPow(crMen(seen[n]));
     })[0];
   if (cap !== undefined) return crJump(us, cap);
-  if (hid)
+  if (hid && !(CW && CW.dry))
     us.slice().forEach(function (u) {
       if (crSnatch(u, near, seen))
         us = us.filter(function (x) {
@@ -445,11 +500,17 @@ function crUnmask(at) {
   purge();
 }
 function crWatch(us, seen, caps) {
-  var at = us[0].at;
-  if (!crHeld(at)) {
+  var at = us[0].at,
+    pc = crPace(us, 2) + crFast(us),
+    mine = us;
+  if (CW)
+    us = us.filter(function (u) {
+      return cwMv(u, pc);
+    });
+  if (us.length && !crHeld(at)) {
     var d = {},
       q = [at],
-      pace = crPace(us, 2) + crFast(us),
+      pace = CW ? pc - cwRec(us[0]).used : pc,
       mates = {};
     d[at] = 0;
     for (var i = 0; i < q.length; i++)
@@ -483,16 +544,31 @@ function crWatch(us, seen, caps) {
       var held = G.units.filter(function (u) {
         return u.pso && !u.dead && u.at === at;
       });
-      us = crWalk(us, crDist([best.n], function (w) { return d[w] !== undefined; }), pace);
+      us = crWalk(us, crDist([best.n], function (w) { return d[w] !== undefined; }), pc);
       if (!us.length) return;
       held.forEach(function (u) {
-        u.at = us[0].at;
-        u.mv = us[0].mv;
+        if (CW) {
+          u.at = us[0].at;
+          cwAdd(u, [at, u.at], 0);
+        } else {
+          u.at = us[0].at;
+          u.mv = us[0].mv;
+        }
         u.moved = true;
       });
       at = us[0].at;
     }
   }
+  /* what it does where it ends */
+  if (CW)
+    return mine.forEach(function (w) {
+      cwAfter("watch", w, 0, function () {
+        crWatchEnd([w], w.at);
+      });
+    });
+  crWatchEnd(us, at);
+}
+function crWatchEnd(us, at) {
   us = us.filter(function (w) {
     return !w.dead && !hasSt(w, "Silenced");
   });
@@ -568,6 +644,14 @@ function crNests() {
   var g = crGod();
   return g ? [{ at: g.at, w: 0, id: g.id }] : [];
 }
+/* up to 10 Shades go with a Wyrm */
+function crEscort(at) {
+  return G.units
+    .filter(function (u) {
+      return u.def === "cr-shade" && u.at === at && !u.dead && u.owner === 9 && (!CW || !CW.n || CW.n === 1 || CW.brood[u.id]);
+    })
+    .slice(0, 10);
+}
 function crWyrms() {
   var nests = crNests();
   if (!nests.length) return;
@@ -584,14 +668,8 @@ function crWyrms() {
           .sort(function (a, b) {
             return (far ? d[a.at] - d[b.at] : 0) || a.w - b.w || d[a.at] - d[b.at];
           })[0];
-      if (!t || d[t.at] <= 1) return;
-      var from = w.at,
-        br = G.units
-          .filter(function (u) {
-            return u.def === "cr-shade" && u.at === from && !u.dead && u.owner === 9;
-          })
-          .slice(0, 10);
-      crWalk([w].concat(br), crDist([t.at]), Math.min(2, d[t.at] - 1), function (n) {
+      if (!t || d[t.at] <= 1 || !cwMv(w, 2)) return;
+      crWalk([w].concat(crEscort(w.at)), crDist([t.at]), CW ? 2 : Math.min(2, d[t.at] - 1), function (n) {
         return !crHeld(n) && (far || leash[n] <= 3);
       });
     });
@@ -659,7 +737,7 @@ function crBreath() {
 }
 /* ---- Recruit: free Shades, the Wyrms' broods, then mana ---- */
 function crManaMax() {
-  return (G.cr.god.st === "walk" ? 20 : 12 + G.cr.hearts.length - crHearts().length) + crDif().mana;
+  return (G.cr.god.st === "walk" ? 20 : 12 + G.cr.hearts.length - crHearts().length);
 }
 function crPrice(id) {
   return Math.max(1, CRMANA[id] - (crLives("swarms") ? 1 : 0));
@@ -727,7 +805,7 @@ function crRecruit() {
           }),
       ),
       caps = crDist(crCaps()),
-      sh = Math.floor(cnt / crDif().sh),
+      sh = Math.floor(cnt / CRSH),
       part = Math.ceil(sh / sp.length);
     for (var left = sh; left > 0; left -= part) put("cr-shade", Math.min(part, left), men);
     crBuy(seen, put, men, caps);

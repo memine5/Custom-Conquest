@@ -1,7 +1,7 @@
 /* ===== Boss kingdoms (Request GO) =====
    Win condition "Boss kingdoms" (`w_boss`, G.win.m.boss): every kingdom starts with its own friendly boss (the boss of its deck) in its homeland,
    which is its lair. The boss is a unit of that seat (u.owner = seat, u.hb = seat), so allies, smoke and ignite treat it as friendly; it has no
-   manual move (mvOf 0) and moves by itself at the start of Move by its mode u.bkm: roam (default, inside the lair), guard (lair middle), chase
+   manual move (mvOf 0) and moves by itself when Go starts by its mode u.bkm: roam (default, inside the lair), guard (lair middle), chase
    (u.bkt = target seat, leaves the lair, walks home afterwards) or hold. Event and Treasure card damage never reaches it (like neutral bosses).
    When it dies the kingdom is out (like Concede) and nobody gets a reward. Cards option `tro` (G.cardset.tro): everyone starts with the Trophy
    card of their deck. State: G.bk = {} (on), lairs in G.bs.lairs with `home:1`, k = seat. */
@@ -202,6 +202,7 @@ function bkMove(L, u) {
     }
   }
   if (goal === null || goal === u.at) return;
+  mv = cwMv(u, mv);
   var dg = bossHops(goal, free ? null : inb, sea),
     steps = 0,
     from = u.at,
@@ -223,14 +224,21 @@ function bkMove(L, u) {
       G.units.some(function (x) {
         return x.at === u.at && isFoe(x);
       })
-    )
+    ) {
+      cwStop(u);
       break;
+    }
   }
+  if (u.at === goal) cwStop(u);
   if (steps) {
     u.moved = true;
     bossGlide(u, route, from);
   }
   if (u.bkh && inb(u.at)) u.bkh = 0;
+}
+/* creatures walk when Go starts: an order of the Plan step still counts for this turn */
+function bkWhen() {
+  return msOn() ? " when Go starts." : " from next turn.";
 }
 function doBkMode(k, it) {
   var L = bkLair(k),
@@ -246,13 +254,13 @@ function doBkMode(k, it) {
     u.bkt = q;
     u.bkh = 0;
     u.bkm = "chase";
-    log("💀 " + F[k].name + "’s boss will chase " + F[q].name + " from next turn.");
+    log("💀 " + F[k].name + "’s boss will chase " + F[q].name + bkWhen());
     return "";
   }
   u.bkm = m;
   u.bkt = 0;
   if (m === "roam" && !L.cells.some(function (n) { return n === u.at; })) u.bkh = 1;
-  log("💀 " + F[k].name + "’s boss will " + { roam: "roam their homeland", guard: "guard the middle of their homeland", hold: "hold its position" }[m] + " from next turn.");
+  log("💀 " + F[k].name + "’s boss will " + { roam: "roam their homeland", guard: "guard the middle of their homeland", hold: "hold its position" }[m] + bkWhen());
   return "";
 }
 /* ---- hooks ---- */

@@ -137,7 +137,7 @@ const nh=G().cards.th&&G().cards.th[seat]?G().cards.th[seat].length:0;
 ok(play('Trapper’s Cache',{bt_cc:'forge-corrode'},'Any')==='','cache');
 ok(G().cards.th[seat].includes('forge-corrode'),'bonus copy gained');
 ok(/Pick a card/.test(play('Trapper’s Cache',{bt_cc:'x'},'Any')),'cache refuses a bad pick');
-// the real phase flow: allied guardians walk when the Move phase starts and cannot be moved by hand
+// the real phase flow: allied guardians walk when Go starts and cannot be moved by hand
 G().units=G().units.filter(u=>u.owner===9||u.def==='castle');G().battles=[];
 const gA=B.spawn(seat,own);gA.left=2;
 const far2=byR[0];
@@ -145,7 +145,8 @@ add('foot',far2,2);
 G().ph=PH.indexOf('Draw');G().ready={};
 let guard=0;while(PH[G().ph]!=='Move'&&guard++<12){G().ready={};for(let q=1;q<=4&&PH[G().ph]!=='Move';q++)w.RealmDebug().perform({a:'next',as:q})}
 ok(PH[G().ph]==='Move','reached the Move phase');
-ok(gA.at!==own&&gA.left===0,'the guardian walked by itself when Move started ('+own+' -> '+gA.at+')');
+ok(G().ms==='prep'&&gA.at===own&&gA.left===0,'in Plan the guardian still stands where it was, and cannot be planned');
+G().ready={};w.RealmDebug().perform({a:'next',as:1});ok(gA.at!==own&&G().ms==='move','the guardian walked by itself when Go started ('+own+' -> '+gA.at+')');
 const idm={};idm[gA.id]=1;
 ok(w.RealmDebug().applyIntent(seat,{a:'move',ids:idm,to:cells[gA.at].nb.find(w=>!cells[w].sea)})!=='','it cannot be moved by hand');
 // healing at the end of Conquest

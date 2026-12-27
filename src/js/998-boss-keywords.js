@@ -261,14 +261,15 @@ function bossLairText(n) {
       a = u && u.at;
     mo.apply(this, arguments);
     try {
-      if (u && bkw(u, "scorch") && u.at !== a) {
-        var inb = function (w) {
-          return L.cells.indexOf(w) >= 0;
-        };
-        [a, u.at].concat(cells[u.at].nb.filter(inb)).forEach(function (n) {
-          spIgnite(n, bossSide(u), 3);
+      if (u && bkw(u, "scorch") && u.at !== a)
+        cwAfter("scorch", u, a, function (from) {
+          var inb = function (w) {
+            return L.cells.indexOf(w) >= 0;
+          };
+          [from, u.at].concat(cells[u.at].nb.filter(inb)).forEach(function (n) {
+            spIgnite(n, bossSide(u), 3);
+          });
         });
-      }
     } catch (e) {}
   };
 })();
