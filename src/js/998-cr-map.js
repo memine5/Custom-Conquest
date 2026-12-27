@@ -77,7 +77,7 @@ function crDraw() {
   var on = Object.keys(C.cor)
       .map(Number)
       .filter(crShownAt),
-    nx = C.next.filter(crShownAt),
+    nx = crNextSeen().filter(crShownAt),
     dead = C.dead.filter(function (x) {
       return crShownAt(x.n);
     }),
@@ -86,7 +86,7 @@ function crDraw() {
     own = on.map(function (n) {
       return cells[n].owner;
     }),
-    sig = JSON.stringify([on, nx, dead, veil, own, C.hold, C.omen, crSpellSig(), g9 && [g9.at, g9.to, g9.atk], applyFac.sig || 0]);
+    sig = JSON.stringify([on, nx, dead, veil, own, C.hold, C.omen, crSpellSig(), g9 && [g9.at, g9.to, crAtkSeen()], crHidMe("kd"), applyFac.sig || 0]);
   if (old && old.isConnected && CRMAP.cells === cells && CRMAP.sig === sig) return;
   if (old) old.remove();
   var L = el("g", { id: "crlayer", "pointer-events": "none" }),
@@ -136,7 +136,7 @@ function crDraw() {
   }
   crSpellMarks(L, sign);
   if (g9) {
-    var a = g9.atk;
+    var a = crAtkSeen();
     if (a && a.k === "deep") {
       a.at.forEach(function (n) {
         if (crShownAt(n)) sign(n, "🌊", 12, 18);
@@ -238,7 +238,7 @@ function crTok(gi, e, x, y, r, at) {
       crHpLine(g, 34, -27, hs.hp / hs.mhp, "#c77dff");
       el("circle", { cx: 15, cy: 13, r: 7.5, fill: "#1b1028", stroke: "#a45cff", "stroke-width": 1.2 }, g);
       var k = el("text", { x: 15, y: 16.6, "text-anchor": "middle", class: "crkd" }, g);
-      k.textContent = CRKIND[hs.kd].ic;
+      k.textContent = crKd(hs).ic;
     }
     return;
   }
@@ -266,15 +266,16 @@ function crTok(gi, e, x, y, r, at) {
     if (!crOn()) return s;
     var C = G.cr;
     if (crCor(n)) a.push("🕸️ Corrupted: no income and no recruiting." + (C.hold[n] ? " Hold it for 1 more Conquest phase to clean it." : " A group cleans it by holding it for 2 Conquest phases in a row."));
-    else if (C.next.indexOf(n) >= 0 && crShownAt(n)) a.push("🕸️ Corruption spreads here next turn.");
+    else if (crNextSeen().indexOf(n) >= 0 && crShownAt(n)) a.push("🕸️ Corruption spreads here next turn.");
     C.dead.forEach(function (x) {
       if (x.n === n) a.push("🪦 " + x.c * (crLives("graves") ? 2 : 1) + " dead rise here as Shades on turn " + (x.t + 2) + ", unless the space is cleaned.");
     });
     crSpellTxt(n, a);
     C.hearts.forEach(function (h) {
-      if (h.at === n && !h.dead) a.push(CRKIND[h.kd].ic + " " + CRKIND[h.kd].n + ", " + h.hp + "/" + h.mhp + " HP. " + CRKIND[h.kd].on);
+      if (h.at === n && !h.dead) a.push(crKd(h).ic + " " + crKd(h).n + ", " + h.hp + "/" + h.mhp + " HP. " + crKd(h).on);
     });
-    if (C.god.st === "walk" && C.god.atk && C.god.atk.at.indexOf(n) >= 0) a.push(CRATK[C.god.atk.k].ic + " Turn " + C.god.atk.t + ", " + CRATK[C.god.atk.k].n + ": " + CRATK[C.god.atk.k].d);
+    var at = C.god.st === "walk" && crAtkSeen();
+    if (at && at.at.indexOf(n) >= 0) a.push(CRATK[at.k].ic + " Turn " + at.t + ", " + CRATK[at.k].n + ": " + CRATK[at.k].d);
     return s + (a.length ? " " + a.join(" ") : "");
   };
 })();

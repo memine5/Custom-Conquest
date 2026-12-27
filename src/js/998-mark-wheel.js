@@ -43,7 +43,7 @@ function mkwBuild() {
     mrkSend({ a: "on", on: c.checked });
   });
   l.appendChild(c);
-  l.appendChild(mk("span", "Share my marks with allies"));
+  l.appendChild(mk("span", "", "mksh"));
   f.appendChild(l);
   var x = mk("button", "", "mkclear");
   x.type = "button";
@@ -74,8 +74,10 @@ function mkwSync() {
   var w = document.getElementById("mkwheel");
   if (!w || w.hidden) return;
   var mine = mrkMine(MKW.at),
-    M = (G.marks && G.marks[acting]) || { on: false, m: {} },
+    M = (G.marks && G.marks[mrkMe()]) || { on: false, m: {} },
     tot = Object.keys(M.m).length;
+  var sh = w.querySelector(".mksh");
+  if (sh) sh.textContent = "Share my marks with " + (acting === 9 ? "the god’s side" : "allies");
   w.querySelectorAll(".mkb").forEach(function (b) {
     var on = !!mine && mine.k === b.dataset.mk;
     b.classList.toggle("on", on);

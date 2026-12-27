@@ -2103,7 +2103,7 @@ function chatOn() {
 function chatPeers() {
   var me = chatMe();
   return seatKs().filter(function (k) {
-    return k !== me && NET.seats && NET.seats[k] && !isOff(k);
+    return k !== me && NET.seats && NET.seats[k] && (!isOff(k) || crNine(k)) && crPals(me, k);
   });
 }
 function chatRoute(from, to, tx) {
@@ -2113,6 +2113,7 @@ function chatRoute(from, to, tx) {
     .slice(0, 300);
   if (!tx) return "Write a message first.";
   if (!isSeat(to) || to === from || !NET.seats[to]) return "That kingdom isn’t in this game.";
+  if (!crPals(from, to)) return "The god’s side and the team can’t write to each other.";
   var m = { f: from, to: to, tx: tx, ts: Date.now() },
     send = function (k) {
       if (k === 1) chatGot(m);
@@ -2154,7 +2155,7 @@ function chatGot(m) {
   renderChat();
 }
 function chatToast(m) {
-  notifyToast(m.f, F[m.f].name + " messaged you", m.tx.length > 70 ? m.tx.slice(0, 70) + "\u2026" : m.tx, function () {
+  notifyToast(m.f, (crGpSeat(m.f) ? crGpName() : F[m.f].name) + " messaged you", m.tx.length > 70 ? m.tx.slice(0, 70) + "\u2026" : m.tx, function () {
     CHAT.to = m.f;
     showTab("cards");
     renderChat();
@@ -2260,7 +2261,7 @@ function renderChat() {
     dt.style.borderColor = F[k].c;
     dt.style.background = F[k].c;
     b.appendChild(dt);
-    b.appendChild(document.createTextNode(F[k].name));
+    b.appendChild(document.createTextNode(crGpSeat(k) ? crGpName() : F[k].name));
     if (CHAT.unread[k]) {
       var u = mk("span", String(CHAT.unread[k]), "badge");
       b.appendChild(u);

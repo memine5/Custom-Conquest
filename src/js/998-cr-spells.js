@@ -1141,6 +1141,7 @@ function crCastNow(id, t) {
   C.mana -= crCost(id);
   if (!C.cast || C.cast.t !== G.turn) C.cast = { t: G.turn, n: 0, ids: {}, hit: [] };
   C.cast.n++;
+  C.cnt = (C.cnt || 0) + 1;
   C.cast.ids[id] = 1;
   if (t.ks.length) C.last = t.ks.slice();
   if (S.dmg && !S.omen && t.ids0) C.cast.hit = C.cast.hit.concat(t.ids0);
@@ -1193,7 +1194,7 @@ function crHappen(t) {
       ev.dl = S.hit || 0;
     });
   var who = crWhere(t);
-  log(S.ic + (t.land ? " " + S.n + " lands. " : " The god casts " + S.n + ". ") + (who ? who + " " : "") + s);
+  log(S.ic + (t.land ? " " + S.n + " lands. " : " " + (crGpOn() ? crGpName() : "The god") + " casts " + S.n + ". ") + (who ? who + " " : "") + s);
   chPush({ k: 9, c: "crs-" + t.id, at: t.hid ? -1 : t.c === undefined ? t.at[0] : t.c, y: "p", l: (who ? who + " " : "") + s });
 }
 /* the prepared Omen lands where its group is now */

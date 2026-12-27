@@ -1291,3 +1291,45 @@ body.crplay #handbar,body.crplay #buybox,body.crplay #sidehud,body.crplay #hud,b
 body.crplay .mapwrap{padding-bottom:0}
 body.inarena #crchb,body:has(#momov) #crchb,body:has(#momov) #crchp{visibility:hidden}
 body:has(#helpov:not([hidden])) #chbar{display:none!important}
+/* Corruption, step 5: a player as the god */
+.crvol{width:100%;min-height:34px;margin-top:6px;border-color:#6d38b8;background:#17101f;color:#d9c4f5;font-size:.84rem;justify-content:center;text-align:center}.crvol.on{background:#4a2380;border-color:#c79aff;color:#fff}.crvol:disabled{opacity:.75}
+#l-god{margin:4px 0 0;color:#cdb0ff}
+#crdraw{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;background:#07040c;overflow:hidden}
+#crdraw svg{position:absolute;inset:0;width:100%;height:100%}
+.crdb{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 40px;max-width:94vw;border-radius:50%;background:radial-gradient(closest-side,#07040c 60%,transparent)}
+.crdh{margin:0 0 6px;font:700 clamp(1.2rem,4vw,2rem) Cinzel,Georgia,serif;color:#e2c2ff;text-align:center}
+.crdn{padding:6px 24px;border-radius:10px;border:1.5px solid #3a2257;background:#120b1b;color:#a48fc0;font:700 clamp(1rem,3.4vw,1.5rem) Cinzel,Georgia,serif;max-width:88vw;overflow:hidden;text-overflow:ellipsis}
+.crdn.on{border-color:#c79aff;color:#fff;background:#3a1b66}.crdn.won{border-color:#f0b8ff;color:#fff;background:#5a2a9c;box-shadow:0 0 40px #8f45e6}.crdn.gone{opacity:.25}
+.crgrow{margin:8px 0 0;padding:7px 12px;border-radius:10px;border:1px solid #6d38b8;background:#17101f;color:#d9c4f5;font-size:.88rem}.crgrow b{display:block;color:#f0e2ff}
+body.crgodp{--panel:#120b1a;--line:#4b2f70}
+body.crgodp .top,body.crgodp .side{background:#0d0814 linear-gradient(#150d20,#0a0610);border-color:#4b2f70}
+body.crgodp .side{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='420'%3E%3Cpath d='M0 60l40 22 14 38 46 16 20 50M54 120l-20 44 10 40M300 260l-52 18-22 44-50 12-18 48M226 322l24 36-8 40' fill='none' stroke='%237b3fd0' stroke-opacity='.28' stroke-width='1.6'/%3E%3C/svg%3E"),linear-gradient(#150d20,#0a0610)}
+body.crgodp .top button,body.crgodp .side button{border-color:#4b2f70}
+#crgod{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:12;width:min(760px,calc(100% - 24px));max-height:min(46%,340px);overflow:auto;padding:8px 12px;border-radius:12px;border:1px solid #6d38b8;background:rgba(13,8,20,.95);color:#eadcff;font-size:.88rem}
+#crgod p{margin:4px 0 0}#crgod button{min-height:34px;padding:3px 12px;border-color:#5a3590;background:#1b1228;color:#eadcff;width:auto;margin:0;font-size:.84rem}#crgod button:not(:disabled):hover{border-color:#c79aff}#crgod button.on{background:#4a2380;border-color:#e3c6ff;color:#fff}#crgod button.pri{background:#5a2a9c;border-color:#c79aff}#crgod button:disabled{opacity:.45}
+.crgh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.crgh>b{font:700 1rem Cinzel,Georgia,serif}.crgm{padding:2px 10px;border-radius:10px;background:#2a1b3d;font-weight:700;font-variant-numeric:tabular-nums}.crgh .crgbk{margin-left:auto!important}
+.crgs{color:#cdb6ea}.crgs.bad{color:#ffb3b3;font-weight:600}
+.crgt{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 10px;border-radius:9px;background:#241636;border:1px solid #8f45e6}.crgt>span{flex:1;min-width:0}
+.crgr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.crgr>span{color:#cdb6ea}.crgr button small{display:block;font-size:.72rem;opacity:.8;font-weight:400}.crgr button{flex-direction:column;line-height:1.15}
+.crgk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:8px}#crgod .crgk button{display:block;text-align:left;padding:7px 10px;white-space:normal;height:auto}.crgk small{display:block;margin-top:2px;font-weight:400;font-size:.76rem;color:#d9c4f5}.crgk .br{color:#ffb8a8}
+.crgc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.crchip{display:inline-flex;align-items:center;gap:6px;padding:2px 4px 2px 10px;border-radius:14px;background:#2a1b3d;font-size:.82rem}#crgod .crchip button{min-height:26px;min-width:28px;padding:0 6px;border-radius:13px}
+#crask{position:absolute;top:48px;left:50%;transform:translateX(-50%);z-index:14;width:max-content;max-width:min(640px,calc(100% - 24px));padding:8px 12px;border-radius:12px;border:1.5px solid #ffd76a;background:rgba(16,10,24,.96);color:#fff0c4}
+.crakh{display:flex;align-items:center;gap:10px;font-weight:600}.crakh span{flex:1}#crask button{width:auto;margin:0;min-height:34px;padding:3px 12px}.crakerr{color:#ffb3b3;margin-top:4px}
+.crako{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.crako button{display:block;text-align:left;border-color:#6d38b8;background:#1b1228;color:#eadcff}.crako small{display:block;font-size:.76rem;opacity:.85}
+#crbook.side1{position:absolute;inset:0;z-index:30;background:#0d0814;border-left:1px solid #6d38b8}#crbook.side1 .crbx{height:100%;overflow:auto;padding:12px;box-sizing:border-box}
+#crbook.ov{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;background:rgba(6,4,10,.7);padding:10px}#crbook.ov .crbx{width:min(720px,96vw);max-height:90vh;overflow:auto;padding:12px;border-radius:12px;border:1px solid #6d38b8;background:#0d0814}
+.crbh{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#eadcff;position:sticky;top:-12px;padding:8px 0;background:#0d0814;z-index:1}.crbh b{font:700 1.05rem Cinzel,Georgia,serif}.crbh button{margin:0 0 0 auto!important;width:auto;min-height:34px}
+.crbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.crbt{position:relative;display:block;text-align:left;width:auto;height:auto;margin:0;padding:8px 38px 8px 10px;border-radius:10px;border:1px solid #8f45e6;background:#1d1230;color:#eadcff;white-space:normal}.crbt:not(:disabled):hover,.crbt.on{border-color:#e3c6ff;background:#321a55}.crbt.off{border-color:#33224a;background:#120c1a;opacity:.7}
+.crbt b{display:block;font:700 .95rem Cinzel,Georgia,serif}.crbt i{position:absolute;top:8px;right:9px;min-width:22px;text-align:center;font-style:normal;padding:1px 6px;border-radius:10px;background:#4a2380;font-weight:700}.crbt small{display:block;color:#b99ae0;font-size:.74rem}.crbt p{margin:3px 0 0;font-size:.8rem;line-height:1.32}.crbt em{display:block;margin-top:3px;font-style:normal;font-size:.76rem;color:#ffb8a8}
+.crgqs{font-size:11px}.crthr{font-size:15px;pointer-events:all}
+body.inarena #crgod,body.inarena #crask,body:has(#momov) #crgod,body:has(#momov) #crask{visibility:hidden}
+body.crgodp #crchb{display:none}
+#crquit{margin-top:8px}
+body.mob #crgod{padding:6px 9px;font-size:.84rem}body.mob #crgod button,body.mob #crask button,body.mob .crbh button{min-height:44px}body.mob #crask{top:42px}body.mob .crgh>b{display:none}
+body.mob.mobdock.crgodp #crgod{position:fixed;left:var(--dkl);top:var(--dkt);width:var(--dkw);max-height:var(--dkh);height:var(--dkh);bottom:auto;transform:none;border-radius:0;box-sizing:border-box;z-index:22}
+body.mob.moblan.crgodp #crgod{left:auto;right:6px;bottom:6px;transform:none;width:min(320px,42%);max-height:70%}
+.crgnm{max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crthorn{display:inline-flex;width:20px;height:14px;flex:none}.crthorn svg{width:100%;height:100%}
+.crcby{opacity:.85}
+@media(max-width:820px){.crgnm{max-width:5.5em}}

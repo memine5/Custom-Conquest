@@ -97,6 +97,8 @@ function crTable(box) {
   });
   wr.appendChild(tb);
   box.appendChild(wr);
+  var gr = crGodRow();
+  if (gr) box.appendChild(gr);
 }
 function crFellOn(k) {
   return (G.cr.fellT && G.cr.fellT[k]) || 0;
@@ -129,4 +131,23 @@ function crPtRows(A) {
   G.cr.fallen.forEach(function (k) {
     row(k, crFallenSay(k));
   });
+  if (crGp() && !G.cr.gp.out) {
+    var b = mk("div", null, "crd crptr crgrow"),
+      h = mk("div", null, "row");
+    h.appendChild(crThorns());
+    h.appendChild(mk("b", crGpName()));
+    b.appendChild(h);
+    b.appendChild(mk("div", (crGpMe() ? "You play" : crGpOn() ? "Plays" : "Away. The game plays") + " the Waking God", "hint"));
+    A.appendChild(b);
+  }
+}
+/* the mark of the god's player: a small crown of thorns, one still drawing */
+function crThorns() {
+  var s = mk("span", null, "crthorn"),
+    v = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  v.setAttribute("viewBox", "0 0 24 16");
+  v.setAttribute("aria-hidden", "true");
+  el("path", { d: "M2 11Q7 5 12 11T22 11M2 9Q7 15 12 9T22 9M5 7L3 2M9 8L10 2M13 8L15 1M18 7L21 2M6 13L4 15M16 13L18 15", fill: "none", stroke: "#b478ff", "stroke-width": 1.7, "stroke-linecap": "round" }, v);
+  s.appendChild(v);
+  return s;
 }

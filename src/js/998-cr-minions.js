@@ -762,20 +762,18 @@ function crSpots() {
       return x.c.length;
     });
 }
+function crNewFx(l) {
+  if (l.length) crFx({ k: "spawn", at: l.map(function (x) { return x[0]; }), d: l.map(function (x) { return x[1]; }) });
+}
 function crRecruit() {
-  var C = G.cr,
-    sp = crSpots(),
-    cnt = crCount(),
-    new0 = [];
-  function put(id, n, near) {
-    var s = sp[CRSEQ++ % sp.length],
-      c = s.c.slice().sort(function (a, b) {
-        return near[a] - near[b] || a - b;
-      })[0];
-    crSpawn(id, c, n);
-    new0.push([c, id]);
-    return c;
-  }
+  crRaise(crBroods(true));
+}
+/* 5 Shades follow every Wyrm, and 5 that were there become something bigger. Answers with what appeared */
+function crBroods(more) {
+  var new0 = [];
+  /* once a turn, also when the game takes over from a player in the middle of Recruit */
+  if (G.cr.brT === G.turn) return new0;
+  G.cr.brT = G.turn;
   crStacks("cr-wyrm").forEach(function (ws) {
     ws.forEach(function (w) {
       var sh = G.units.filter(function (u) {
@@ -795,22 +793,67 @@ function crRecruit() {
   });
   purge();
   crManaIn();
+  if (!more) crNewFx(new0);
+  return new0;
+}
+function crMenDist(seen) {
+  return crDist(
+    Object.keys(seen)
+      .map(Number)
+      .filter(function (n) {
+        return crMen(seen[n]).length;
+      }),
+  );
+}
+/* n free Shades, spread over the Hearts and the god, close to the team. Answers with their spaces */
+function crShades(n) {
+  var sp = crSpots(),
+    men = crMenDist(crSeen()),
+    part = Math.ceil(n / sp.length),
+    out = [];
+  if (sp.length) for (var left = n; left > 0; left -= part) out.push(crPutAt(sp, "cr-shade", Math.min(part, left), men));
+  return out;
+}
+function crPutAt(sp, id, n, near) {
+  var c = sp[CRSEQ++ % sp.length].c.slice().sort(function (a, b) {
+    return near[a] - near[b] || a - b;
+  })[0];
+  crSpawn(id, c, n);
+  return c;
+}
+/* the game's own god: free Shades, then what its mana buys */
+function crRaise(new0) {
+  var sp = crSpots();
+  new0 = new0 || [];
   if (sp.length) {
     var seen = crSeen(),
-      men = crDist(
-        Object.keys(seen)
-          .map(Number)
-          .filter(function (n) {
-            return crMen(seen[n]).length;
-          }),
-      ),
-      caps = crDist(crCaps()),
-      sh = Math.floor(cnt / CRSH),
-      part = Math.ceil(sh / sp.length);
-    for (var left = sh; left > 0; left -= part) put("cr-shade", Math.min(part, left), men);
-    crBuy(seen, put, men, caps);
+      men = crMenDist(seen);
+    crShades(Math.floor(crCount() / CRSH)).forEach(function (n) {
+      new0.push([n, "cr-shade"]);
+    });
+    crBuy(
+      seen,
+      function (id, n, near) {
+        var c = crPutAt(sp, id, n, near);
+        new0.push([c, id]);
+        return c;
+      },
+      men,
+      crDist(crCaps()),
+    );
   }
-  if (new0.length) crFx({ k: "spawn", at: new0.map(function (x) { return x[0]; }), d: new0.map(function (x) { return x[1]; }) });
+  crNewFx(new0);
+}
+/* the log names what was bought, never the Lurkers: nobody sees those come */
+function crSayGain(got) {
+  var say = Object.keys(got)
+    .filter(function (id) {
+      return id !== "cr-lurker";
+    })
+    .map(function (id) {
+      return got[id] + " " + def(id).name + (got[id] === 1 ? "" : "s");
+    });
+  if (say.length) log("The god’s side gains " + say.join(" and ") + ".");
 }
 function crBuy(seen, put, men, caps) {
   var C = G.cr,
@@ -883,14 +926,7 @@ function crBuy(seen, put, men, caps) {
     buy(p, p === "cr-watcher" ? men : caps);
   }
   C.mana = m;
-  var say = Object.keys(got)
-    .filter(function (id) {
-      return id !== "cr-lurker";
-    })
-    .map(function (id) {
-      return got[id] + " " + def(id).name + (got[id] === 1 ? "" : "s");
-    });
-  if (say.length) log("The god’s side gains " + say.join(" and ") + ".");
+  crSayGain(got);
   /* the next Wyrm is announced a turn ahead, at the Heart that needs it most */
   var hs = crHearts();
   if (G.turn + 1 >= CRWYRM && nw < hs.length && crManaMax() >= crPrice("cr-wyrm") && crCount() + hs.length >= crPrice("cr-wyrm")) {

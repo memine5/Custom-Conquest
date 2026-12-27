@@ -208,7 +208,8 @@ function polWin(w, why) {
   var h = document.createElement("h2");
   var ov9 = (G && G.win && G.win.over) || {},
     mut = ov9.kind === "ally";
-  h.textContent = ov9.kind === "cr" ? (ov9.cr ? "The god is dead!" : "The corruption wins") : mut ? "Mutual victory!" : w && F[w] ? F[w].name + " wins!" : "The war is over";
+  var gx9 = ov9.kind === "cr" && crGodEnd(!!ov9.cr);
+  h.textContent = gx9 ? gx9.t : ov9.kind === "cr" ? (ov9.cr ? "The god is dead!" : "The corruption wins") : mut ? "Mutual victory!" : w && F[w] ? F[w].name + " wins!" : "The war is over";
   h.style.color = col;
   box.appendChild(h);
   var p = document.createElement("p");

@@ -8,7 +8,15 @@ var MRKORD = ["trap", "hid", "ask", "flag"];
 var MRKHIT = {},
   MRKSIG = "";
 function mrkSeatOk(k) {
-  return !!(G && isSeat(k) && !isOff(k));
+  return !!(G && isSeat(k) && (!isOff(k) || crNine(k)));
+}
+/* the seat of this screen (the god's side looks from side 9) */
+function mrkMe() {
+  return acting === 9 ? crMe() : acting;
+}
+/* does seat k see the shared marks of seat q? */
+function mrkPal(q, k) {
+  return crNine(q) || crNine(k) ? crNine(q) && crNine(k) : allied(q, k);
 }
 /* run fn as if seat k were looking */
 function mrkAs(k, fn) {
@@ -22,15 +30,16 @@ function mrkAs(k, fn) {
 }
 /* the units (not castles) and foreign traps seat k knows of on space n */
 function mrkSees(k, n) {
-  return mrkAs(k, function () {
+  var nine = crNine(k);
+  return mrkAs(nine ? 9 : k, function () {
     var r = { own: [], foe: [], traps: [] };
     G.units.forEach(function (u) {
       if (u.at !== n || u.dead || u.def === "citadel" || isCastle(u)) return;
-      if (u.owner === k) r.own.push(u.id);
-      else if (!allied(k, u.owner) && !hidU(u)) r.foe.push(u.id);
+      if (nine ? u.chm === k : u.owner === k) r.own.push(u.id);
+      else if (nine ? u.owner !== 9 && !hidU(u) : !allied(k, u.owner) && !hidU(u)) r.foe.push(u.id);
     });
     (G.traps || []).forEach(function (t) {
-      if (t.at === n && !allied(k, t.o) && (!t.hid || shownTo(t, k))) r.traps.push(t.o + t.t);
+      if (t.at === n && (nine || !allied(k, t.o)) && (!t.hid || shownTo(t, nine ? 9 : k))) r.traps.push(t.o + t.t);
     });
     return r;
   });
@@ -39,7 +48,7 @@ function mrkSees(k, n) {
 function mrkDo(k, x) {
   if (!mrkSeatOk(k) || !x) return "You are watching this game.";
   G.marks = G.marks || {};
-  var M = (G.marks[k] = G.marks[k] || { on: false, m: {} }),
+  var M = (G.marks[k] = G.marks[k] || { on: crNine(k), m: {} }),
     n = Number(x.at),
     old = M.m[n];
   if (x.a === "on") M.on = !!x.on;
@@ -60,7 +69,7 @@ function mrkFor(k) {
   Object.keys((G && G.marks) || {}).forEach(function (q) {
     var M = G.marks[q];
     q = +q;
-    if (!M || (q !== k && !(M.on && allied(q, k)))) return;
+    if (!M || (q !== k && !(M.on && mrkPal(q, k)))) return;
     var m = {};
     Object.keys(M.m).forEach(function (n) {
       m[n] = { k: M.m[n].k };
@@ -73,7 +82,7 @@ function mrkFor(k) {
 function mrkCast(k) {
   if (NET.role !== "host") return;
   (NET.conns || []).forEach(function (c, q) {
-    if (c && c.open && !NET.lobby && isSeat(q) && (q === k || allied(q, k)))
+    if (c && c.open && !NET.lobby && isSeat(q) && (q === k || mrkPal(k, q)))
       try {
         c.send({ t: "marks", v: mrkFor(q) });
       } catch (e) {}
@@ -93,8 +102,8 @@ function mrkSend(x) {
     if (NET.conn && NET.conn.open) NET.conn.send({ t: "mark", x: x });
     return;
   }
-  if (mrkDo(acting, x)) return;
-  mrkCast(acting);
+  if (mrkDo(mrkMe(), x)) return;
+  mrkCast(mrkMe());
   mrkDraw();
   save();
 }
@@ -104,11 +113,11 @@ function mrkGot(v) {
   mrkDraw();
 }
 function mrkMine(n) {
-  var M = G && G.marks && G.marks[acting];
+  var M = G && G.marks && G.marks[mrkMe()];
   return (M && M.m[n]) || null;
 }
 function mrkCan() {
-  return !!(G && UI && UI.screen === "game" && !NET.spec && mrkSeatOk(acting) && !(G.win && G.win.over) && !(fxSt && fxSt.pick));
+  return !!(G && UI && UI.screen === "game" && !NET.spec && mrkSeatOk(mrkMe()) && !(G.win && G.win.over) && !(fxSt && fxSt.pick));
 }
 /* marks that are answered go away (host and solo); returns the seats whose marks changed */
 function mrkSweep() {
@@ -121,7 +130,7 @@ function mrkSweep() {
     var k = +q,
       M = G.marks[q],
       n0 = 0;
-    if (!M || !isSeat(k) || isOff(k)) {
+    if (!M || !mrkSeatOk(k)) {
       delete G.marks[q];
       ch.push(k);
       return;
@@ -137,7 +146,7 @@ function mrkSweep() {
         },
         /* units that only passed through count too: their last route is newer than the mark */
         thru = G.units.some(function (w) {
-          return w.owner === k && !w.dead && w.mv && !w.mv.tp && w.mv.s > (x.s || 0) && w.mv.r.indexOf(n, 1) > 0;
+          return (crNine(k) ? w.chm === k : w.owner === k) && !w.dead && w.mv && !w.mv.tp && w.mv.s > (x.s || 0) && w.mv.r.indexOf(n, 1) > 0;
         }),
         trap =
           MRKHIT[n] ||
@@ -188,13 +197,14 @@ function mrkBadge(p, k, col, x, y, s) {
 }
 /* [{at, o, k}] for the player at this screen, their own first */
 function mrkList() {
-  if (!G || !G.marks || NET.spec || !mrkSeatOk(acting)) return [];
-  var v = mrkFor(acting),
+  if (!G || !G.marks || NET.spec || !mrkSeatOk(mrkMe())) return [];
+  var me = mrkMe(),
+    v = mrkFor(me),
     out = [];
   Object.keys(v)
     .map(Number)
     .sort(function (a, b) {
-      return (b === acting) - (a === acting) || a - b;
+      return (b === me) - (a === me) || a - b;
     })
     .forEach(function (q) {
       Object.keys(v[q].m).forEach(function (n) {
@@ -224,7 +234,7 @@ function mrkDraw() {
   L.forEach(function (x) {
     var i = by[x.at] || 0,
       c = cells[x.at],
-      own = x.o === acting;
+      own = x.o === mrkMe();
     by[x.at] = i + 1;
     /* never half off the edge of the map */
     var e = 12 * s,
@@ -240,7 +250,7 @@ function mrkText(n) {
       return x.at === n;
     })
     .map(function (x) {
-      return " 📍 " + (x.o === acting ? "Your mark" : F[x.o].name + "’s mark") + ": " + MRKK[x.k] + ".";
+      return " 📍 " + (x.o === mrkMe() ? "Your mark" : crGpSeat(x.o) ? "The god’s mark" : F[x.o].name + "’s mark") + ": " + MRKK[x.k] + ".";
     })
     .join("");
 }

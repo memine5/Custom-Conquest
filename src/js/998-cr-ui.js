@@ -194,7 +194,8 @@ function crGoldRow(box, me, q) {
 function crNextWord() {
   var C = G.cr;
   if (C.god.st === "walk") {
-    var a = C.god.atk;
+    var a = crAtkSeen();
+    if (!a && crHidMe("atk")) return { ic: "👁️", t: "The god chooses", d: "Its next attack is shown when Recruit is over." };
     return a ? { ic: CRATK[a.k].ic, t: CRATK[a.k].n, d: "Turn " + a.t + ": " + CRATK[a.k].d, hot: a.t === G.turn } : null;
   }
   if (C.god.st === "sleep") {
@@ -223,7 +224,7 @@ function crBar() {
   var C = G.cr,
     g = crGod(),
     nx = crNextWord(),
-    sig = JSON.stringify([C.hearts, C.god, crCount(), C.mana, C.fed, crSpellSig(), C.omen, C.fallen, C.next.length, G.turn, CRUI.open, isOff(acting)]);
+    sig = JSON.stringify([C.hearts, C.god, crCount(), C.mana, C.fed, crSpellSig(), C.omen, C.fallen, C.next.length, G.turn, G.ph, CRUI.open, acting === 9, C.gp, isOff(acting)]);
   if (b && b.dataset.sig === sig && b.parentNode === wrap) return;
   if (!b) {
     b = mk("div");
@@ -241,6 +242,11 @@ function crBar() {
     CRUI.open = !CRUI.open;
     crBar();
   });
+  if (crGp() && !C.gp.out) {
+    var nm = mk("span", "👁️ " + crGpName(), "crn crgnm");
+    nm.title = crGpOn() ? crGpName() + " plays the Waking God" : "The game plays the god until " + crGpName() + " is back";
+    top.appendChild(nm);
+  }
   if (g) {
     var gd = mk("span", null, "crgod");
     gd.appendChild(mk("span", "👁️", "cri"));
@@ -251,9 +257,9 @@ function crBar() {
   var hs = mk("span", null, "crhs");
   C.hearts.forEach(function (h) {
     var e = mk("span", null, "crh" + (h.dead ? " dead" : ""));
-    e.appendChild(mk("span", h.dead ? "💔" : CRKIND[h.kd].ic, "cri"));
+    e.appendChild(mk("span", h.dead ? "💔" : crKd(h).ic, "cri"));
     if (!h.dead) e.appendChild(crHpBar(h.hp, h.mhp));
-    e.title = CRKIND[h.kd].n + (h.dead ? ", broken" : ", " + h.hp + "/" + h.mhp + " HP");
+    e.title = crKd(h).n + (h.dead ? ", broken" : ", " + h.hp + "/" + h.mhp + " HP");
     hs.appendChild(e);
   });
   top.appendChild(hs);
@@ -294,7 +300,7 @@ function crBar() {
   }
   if (g) line("👁️", "The Waking God, " + C.god.hp + "/" + C.god.mhp + " HP", "It can lose " + Math.max(0, crThird() - crLostNow()) + " more HP this turn. It walks 1 space a turn to the nearest capital.");
   C.hearts.forEach(function (h) {
-    var K = CRKIND[h.kd],
+    var K = crKd(h),
       r = line(h.dead ? "💔" : K.ic, K.n + (h.dead ? " (broken)" : ", " + h.hp + "/" + h.mhp + " HP"), h.dead ? K.off : K.on + " When it breaks: " + K.off, h.dead ? "good" : "");
     if (!h.dead) {
       r.tabIndex = 0;
@@ -337,7 +343,10 @@ window.RealmCr = {
     crGoMove();
   },
   conquest: crConquest,
-  recruit: crRecruit,
+  recruit: function () {
+    delete G.cr.brT;
+    return crRecruit.apply(this, arguments);
+  },
   minions: crMinionsMove,
   get spells() {
     return CRSPELL;

@@ -386,9 +386,12 @@ function crEndScene(M, ats, won) {
     n = 0;
   M.ov.classList.add("night");
   if (won) crHideTok(M, '[data-tok$="|cr-god"],#crlayer .crstep,#crlayer .cratk');
-  momSay(won ? "The god is dead!" : "The corruption wins", won ? "The realm is saved on turn " + G.turn : G.win.over.why, won ? "#ffe9a8" : "#a45cff", end + 200, "end");
-  crSound(won ? "dead" : "lost");
-  if (won && sndOk("turn"))
+  /* the god's player gets their own words and sound */
+  var gx = crGodEnd(won);
+  if (gx) momSay(gx.t, gx.d, gx.c, end + 200, "end");
+  else momSay(won ? "The god is dead!" : "The corruption wins", won ? "The realm is saved on turn " + G.turn : G.win.over.why, won ? "#ffe9a8" : "#a45cff", end + 200, "end");
+  crSound(gx ? gx.s : won ? "dead" : "lost");
+  if (won && !gx && sndOk("turn"))
     momAt(1900, function () {
       uiSound("win");
     });
@@ -704,7 +707,7 @@ function crSound(k, a) {
   CRPLAY.snd = k;
   try {
     if (!CRSND[k] || !sndOk("corr")) return;
-    if (k === "wake" || k === "heart" || k === "dead" || k === "lost") musDip(k === "wake" ? 5 : 3);
+    if (/^(wake|heart|dead|lost|banish|world)$/.test(k)) musDip(k === "wake" ? 5 : 3);
     sndPlay("cr-" + k, 0, function () {
       CRSND[k](a || 1);
     });

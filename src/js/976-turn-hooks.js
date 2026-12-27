@@ -31,7 +31,7 @@ function t976Check() {
       var w = G.win.over.w;
       /* the end scene plays it when it starts */
       if (!momHas("end")) setTimeout(function () {
-        if (sndOk("turn")) uiSound(G.win.over.kind === "ally" || G.win.over.cr || (w && ctl(w)) ? "win" : "lose");
+        if (sndOk("turn")) uiSound(G.win.over.kind === "ally" || (G.win.over.cr && !crGpMe()) || (w && ctl(w)) ? "win" : "lose");
       }, 600);
     } else if (s.off && !o.off && !s.over) uiSound("lose");
     else if (!s.over) {

@@ -48,7 +48,7 @@ function crChHere(k) {
 function crMe() {
   if (!crOn() || NET.spec) return 0;
   var k = NET.role === "guest" ? NET.seat : CRLOC;
-  return crChSeat(k) ? k : 0;
+  return crNine(k) ? k : 0;
 }
 /* a unit this screen moves: a champion's screen looks from side 9, but only the champion is its own */
 function crOwn(u) {
@@ -57,12 +57,16 @@ function crOwn(u) {
 /* fallen kingdoms this computer controls: a local game and the host */
 function crLocals() {
   if (!crOn()) return [];
-  if (NET.role === "guest") return crChSeat(NET.seat) ? [NET.seat] : [];
-  return G.cr.fallen.filter(function (k) {
-    return crChSeat(k) && !seatTaken(k) && !botLevel(k);
-  });
+  if (NET.role === "guest") return crNine(NET.seat) ? [NET.seat] : [];
+  var gp = crGp();
+  return (gp && !gp.out && (NET.role === "solo" || gp.loc) ? [gp.k] : []).concat(
+    G.cr.fallen.filter(function (k) {
+      return crChSeat(k) && !seatTaken(k) && !botLevel(k);
+    }),
+  );
 }
 function crChName(k) {
+  if (crGpSeat(k)) return "The Waking God";
   var c = crCh(k),
     d = c && c.id && def(c.id);
   return F[k].name + "’s " + (d ? d.name.replace(/^The /, "") : "champion");
@@ -126,6 +130,8 @@ function crChFallen(k) {
   var C = G.cr;
   C.ch = C.ch || {};
   if (C.fallen.length * 2 > C.n) return;
+  /* what it marked for the team is not for the god */
+  if (G.marks) delete G.marks[k];
   C.ch[k] = { st: "pick", id: "", uid: 0, back: G.turn + 1, at: -1, w: 0 };
 }
 /* the kingdom keeps its player online instead of turning them into a watcher (doConcede asks) */
@@ -430,7 +436,7 @@ function crChGo() {
   };
   var ct0 = ctl;
   ctl = function (o) {
-    return ct0.apply(this, arguments) || (crOn() && NET.role !== "guest" && crChSeat(o) && !seatTaken(o));
+    return ct0.apply(this, arguments) || (crOn() && NET.role !== "guest" && crNine(o) && !seatTaken(o));
   };
   /* phases wait for it */
   var pi0 = phaseIdle;
@@ -460,6 +466,7 @@ function crChGo() {
       });
     var r = n0.apply(this, arguments);
     if (crOn() && G.cr.ch) crChKeep();
+    if (crOn()) crGpKeep();
     return r;
   };
   /* ---- battles: the round menu, retreating, slipping away ---- */
@@ -549,7 +556,7 @@ function crChGo() {
   var ps0 = planSeen;
   planSeen = function (p, v) {
     if (!crOn()) return ps0.apply(this, arguments);
-    var nine = v === 9 || crChSeat(v);
+    var nine = v === 9 || crNine(v);
     if (p.o === 9 || nine) return p.o === 9 && nine;
     return ps0.apply(this, arguments);
   };
@@ -575,7 +582,7 @@ function crChGo() {
   var sn0 = snapshot;
   snapshot = function (k) {
     var o;
-    if (k && crChSeat(k)) {
+    if (k && crNine(k)) {
       var f = G.fogOn,
         h = G.hideUnits;
       G.fogOn = false;
@@ -589,7 +596,7 @@ function crChGo() {
     } else o = sn0.apply(this, arguments);
     var g = o && o.G;
     /* where a hidden Infiltrator comes back */
-    if (k && !crChSeat(k) && g && g !== G && g.cr && g.cr.fxq)
+    if (k && !crNine(k) && g && g !== G && g.cr && g.cr.fxq)
       g.cr.fxq = g.cr.fxq.filter(function (e) {
         return e.k !== "chback" || e.id !== "infiltrator";
       });
@@ -598,7 +605,7 @@ function crChGo() {
         if (+q === k) return;
         delete g.cr.ch[q].pre;
         delete g.cr.ch[q].last;
-        if (!crChSeat(k)) delete g.cr.ch[q].at;
+        if (!crNine(k)) delete g.cr.ch[q].at;
       });
     return o;
   };

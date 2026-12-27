@@ -38,7 +38,7 @@ function crChPopSeat() {
   if (!crOn() || UI.screen !== "game" || (G.win && G.win.over) || NET.spec) return 0;
   var me = crMe(),
     l = (NET.role === "guest" ? (me ? [me] : []) : crLocals()).filter(function (k) {
-      return crCh(k).st === "pick" || crCh(k).st === "dead";
+      return crCh(k) && (crCh(k).st === "pick" || crCh(k).st === "dead");
     });
   if (CRCHUI.open && l.indexOf(CRCHUI.open) >= 0) return CRCHUI.open;
   return (
@@ -129,7 +129,7 @@ function crChPop() {
             return !h.dead;
           })
           .map(function (h) {
-            return [h.at, CRKIND[h.kd].ic, cells[h.at].name];
+            return [h.at, crKd(h).ic, cells[h.at].name];
           }),
         crGod() ? [[crGod().at, "👁️", "The Waking God"]] : [],
       )
@@ -193,7 +193,7 @@ function crChLine() {
     b.type = "button";
     b.addEventListener("click", function () {
       var q = crMe();
-      if (!q || crCh(q).st === "on") return;
+      if (!q || !crCh(q) || crCh(q).st === "on") return;
       CRCHUI.open = q;
       delete CRCHUI.seen[q];
       crChPop();
@@ -230,7 +230,7 @@ function crFallenSay(k) {
   var pb0 = pickBar;
   pickBar = function (k) {
     /* the school of a corrupted Archmage */
-    if (acting === 9 && crMe()) return pb0.call(this, crMe());
+    if (acting === 9 && crChSeat(crMe())) return pb0.call(this, crMe());
     return pb0.apply(this, arguments);
   };
   var am0 = archmages;
@@ -245,7 +245,7 @@ function crFallenSay(k) {
       b = document.getElementById("nextph"),
       k = acting === 9 && multi() ? crMe() : 0;
     if (!b) return r;
-    if (k && !crChWaits(k)) {
+    if (k && !crChWaits(k) && !crGpWaits(k)) {
       b.textContent = "The team is playing";
       b.disabled = true;
       b.dataset.crw = 1;
@@ -273,6 +273,7 @@ function crFallenSay(k) {
     var r = r0.apply(this, arguments);
     try {
       document.body.classList.toggle("crplay", !!(crOn() && acting === 9 && crMe()));
+      document.body.classList.toggle("crgodp", crGpMe());
       crChPop();
       crChLine();
     } catch (e) {}

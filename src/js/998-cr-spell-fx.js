@@ -91,6 +91,7 @@ function crCard(e, S) {
   d.appendChild(h);
   b.textContent = S.d;
   d.appendChild(b);
+  if (crGpOn() && !e.o) d.appendChild(mk("span", "Cast by " + crGpName(), "crcw crcby"));
   if (e.w) d.appendChild(mk("span", e.w, "crcw"));
   /* the cracks are one still drawing behind the text */
   var v = document.createElementNS("http://www.w3.org/2000/svg", "svg");

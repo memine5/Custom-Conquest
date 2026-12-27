@@ -246,6 +246,7 @@ function crSetup() {
     kinds = shuffleArr(Object.keys(CRKIND)),
     hp = CRHHP[n];
   G.cr = { n: n, pts: {}, fellT: {}, all: ks.slice(), cor: {}, next: [], hold: {}, dead: [], hearts: [], god: { st: "sleep" }, fallen: [], gave: {}, step: 0, mvT: 0, mana: 0, omen: null, fxq: [], fxn: 0 };
+  if (CRGPNEW) G.cr.gp = CRGPNEW;
   G.ally = [];
   ks.forEach(function (a) {
     ks.forEach(function (b) {
@@ -360,7 +361,9 @@ function crClean(n, by) {
 function crSpreadPlan() {
   var C = G.cr,
     dc = crDist(crCaps()),
-    pick = {};
+    pick = {},
+    /* what a player god has chosen stays */
+    kept = crGlowKeep();
   C.next = [];
   crHearts().forEach(function (h) {
     var dh = {},
@@ -374,6 +377,12 @@ function crSpreadPlan() {
         dh[w] = dh[q[i]] + 1;
         if (crCor(w)) q.push(w);
       });
+    kept = kept.filter(function (w) {
+      if (!n || dh[w] === undefined) return true;
+      n--;
+      pick[w] = 1;
+      C.next.push(w);
+    });
     Object.keys(dh)
       .map(Number)
       .filter(function (w) {
@@ -553,6 +562,12 @@ function crAfter(m) {
   if (m === "fight") {
     /* no battle, or none that is left: Combat has nothing more to wait for */
     if (PH[G.ph] === "Combat" && G.cs === "prep") autoSkip();
+  } else if ((m === "conq" || m === "recruit") && crGpOn()) {
+    /* a player god casts and chooses during the phase: the rest follows when it ends (crGpLeave) */
+    G.cr.late = m;
+    if (m === "recruit") crBroods();
+    crGpWait();
+    if (!G.cr.gp.w) autoSkip();
   } else if (m === "conq") crConquest();
   else if (m === "recruit") crRecruit();
 }
@@ -703,6 +718,7 @@ function crAfter(m) {
         if (G.fx && G.fx.bt && G.fx.bt.t === G.turn && G.fx.bt.done && G.cr.mvT !== G.turn && PH[G.ph] === "Move" && G.ms === "move") crGoMove();
         crFallCheck();
         if (G.cr.ch) crChKeep();
+        crGpKeep();
         crEndCheck();
       } catch (e) {
         try {

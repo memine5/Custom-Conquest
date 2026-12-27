@@ -350,8 +350,9 @@ function startLobby() {
   for (var k2 = 1; k2 <= MAXP; k2++) a.push({ n: L.cfg[k2].kn || DEFN[k2], ci: L.cfg[k2].col });
   applyFac(a);
   G.off = seatArr(false);
-  for (var ok2 = 2; ok2 <= MAXP; ok2++)
-    if (L.cfg[ok2].off && !seatTaken(ok2)) {
+  for (var ok2 = 1; ok2 <= MAXP; ok2++)
+    /* gd = this seat plays the god: no kingdom (998-cr-godseat) */
+    if (L.cfg[ok2].off && (!seatTaken(ok2) || L.cfg[ok2].gd)) {
       G.off[ok2] = true;
       (function (o2) {
         G.units = G.units.filter(function (u) {
@@ -2649,7 +2650,7 @@ function hostGame(opts) {
       if (m.t === "hello") return;
       else if (m.t === "cfg") {
         if (NET.lobby && m.p && typeof m.p === "object") {
-          var ce = setCfg(seat, { kn: m.p.kn, col: m.p.col, dk: m.p.dk, rd: m.p.rd });
+          var ce = setCfg(seat, { kn: m.p.kn, col: m.p.col, dk: m.p.dk, rd: m.p.rd, vg: m.p.vg });
           if (ce) c.send({ t: "reject", msg: ce });
         }
       } else if (m.t === "act") {
@@ -2690,10 +2691,12 @@ function hostGame(opts) {
             }, hold),
           };
           log(
-            F[sd].name +
-              " lost their connection. Their kingdom is held for " +
-              Math.round(hold / 1000) +
-              " seconds; they can rejoin at any time.",
+            crGpSeat(sd)
+              ? crGpName() + " lost their connection. They can come back as the god at any time."
+              : F[sd].name +
+                  " lost their connection. Their kingdom is held for " +
+                  Math.round(hold / 1000) +
+                  " seconds; they can rejoin at any time.",
           );
           seatsChanged();
         } else {

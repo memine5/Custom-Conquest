@@ -217,22 +217,19 @@ function crDeepAt(at) {
     return crCor(n) && !cells[n].dungeon && !crHeld(n);
   });
 }
-function crGodPlan() {
-  var C = G.cr,
-    g = crGod();
-  if (!g) return;
-  var by = crSeen(),
+/* every attack it could use next turn, with how much the game likes it (w); Gaze once for every line */
+function crAtkOpts() {
+  var g = crGod(),
+    by = crSeen(),
     men = function (n) {
       return crMen(by[n]).length;
     },
-    last = C.god.atk && C.god.atk.k,
     opt = [],
-    to = crGodStep();
-  C.god.to = to;
+    to = G.cr.god.to;
   /* the attack is used from where it will stand then */
   var pos = to === undefined ? g.at : to;
   if (to !== undefined) opt.push({ k: "crush", at: [to], w: men(to) ? 4 : 0.3 });
-  var ln = cells[pos].nb
+  cells[pos].nb
     .filter(function (w) {
       return !cells[w].dungeon && !cells[w].cap && w !== g.at;
     })
@@ -247,8 +244,10 @@ function crGodPlan() {
     })
     .sort(function (a, b) {
       return b.s - a.s || b.at.length - a.at.length;
-    })[0];
-  if (ln) opt.push({ k: "gaze", at: ln.at, w: ln.s ? 2.5 : 0.3 });
+    })
+    .forEach(function (ln, i) {
+      opt.push({ k: "gaze", at: ln.at, w: i ? 0 : ln.s ? 2.5 : 0.3, n: ln.s });
+    });
   var adj = cells[pos].nb.filter(function (w) {
       return !cells[w].dungeon;
     }),
@@ -256,6 +255,14 @@ function crGodPlan() {
   opt.push({ k: "devour", at: adj, w: ad.length ? 3 : 0.1 });
   var dp = crDeepAt(pos);
   if (dp.length) opt.push({ k: "deep", at: dp, w: 1 + Math.min(1.5, dp.length / 8) });
+  return opt;
+}
+function crGodPlan() {
+  var C = G.cr,
+    last = C.god.atk && C.god.atk.k;
+  if (!crGod()) return;
+  C.god.to = crGodStep();
+  var opt = crAtkOpts();
   opt.forEach(function (o) {
     if (o.k === last) o.w *= 0.15;
   });

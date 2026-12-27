@@ -279,6 +279,8 @@ function musSettings() {
     musStage(won ? "win" : "lose");
   };
   var mine = function (all, w) {
+    /* the god's player wins when the team does not */
+    if (G.win.over.kind === "cr" && crGpMe()) return !all;
     /* someone who only watches, or already heard their own defeat, hears the victory of the winner */
     return all || ctl(w) || (document.body.classList.contains("spec") && (!MUS.played || MUS.beat)) || (isSeat(acting) && !isOff(acting) && allied(acting, w));
   };
