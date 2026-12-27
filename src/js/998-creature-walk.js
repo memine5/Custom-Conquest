@@ -281,7 +281,7 @@ function cwDraw() {
   var old = document.getElementById("cwlayer");
   if (old) old.remove();
   if (!CWA.l.length || !tokG || !tokG.parentNode) return;
-  var g = el("g", { id: "cwlayer", "pointer-events": "none", opacity: 0.42 }),
+  var g = el("g", { id: "cwlayer", "pointer-events": "none" }),
     by = {};
   tokG.parentNode.insertBefore(g, tokG);
   CWA.l.forEach(function (x) {
@@ -289,8 +289,20 @@ function cwDraw() {
     if (by[k]) return;
     by[k] = 1;
     var col = x.u.owner === 9 ? (crOn() ? CRCOL : "#d8d2c4") : (PAL[FC[x.u.owner]] || PAL[0]).c,
-      sh = mvPathShape(g, x.tp ? [x.r[0], x.r[x.r.length - 1]] : x.r, col, false, null);
-    if (sh)
+      /* your own side as clear as your move plans, everyone else faint */
+      pal = x.u.owner === acting || (acting !== 9 && allied(acting, x.u.owner)),
+      sh = mvPathShape(g, x.tp ? [x.r[0], x.r[x.r.length - 1]] : x.r, col, pal, null);
+    if (!sh) return;
+    if (!pal) sh.setAttribute("opacity", 0.42);
+    var dash = sh.querySelector(".mvdash");
+    if (dash) {
+      /* a still line; the light edge keeps it readable on land in the same colour */
+      dash.removeAttribute("class");
+      var lt = dash.cloneNode();
+      lt.setAttribute("stroke", "#fff6dc");
+      lt.setAttribute("stroke-width", 4.4);
+      sh.insertBefore(lt, dash);
+    } else
       Array.prototype.forEach.call(sh.querySelectorAll("path"), function (e) {
         e.removeAttribute("stroke-dasharray");
       });
@@ -306,4 +318,4 @@ function cwDraw() {
     return r;
   };
 })();
-window.RealmWalk = { look: cwLook, aim: cwAim, alone: cwAlone, start: cwStart, round: cwRound, end: cwEnd, arrows: CWA };
+window.RealmWalk = { look: cwLook, aim: cwAim, alone: cwAlone, start: cwStart, round: cwRound, end: cwEnd, arrows: CWA, draw: cwDraw };

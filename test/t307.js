@@ -27,6 +27,7 @@ ok(!!ch,'a chain of six spaces');const ow=ch.map(n=>C()[n].owner);
 const beast=(at,x)=>k.put('guardian',2,at,Object.assign({hp:1,left:0,dice:[6],full:[6],ag:1},x));
 k.wipe();k.prep();let u=k.put('fighter',1,ch[0],{left:4}),b=beast(ch[4]);ok(k.plan(u,ch[4],[ch[1],ch[2],ch[3]])==='','a plan along the chain');
 const p0=JSON.stringify(G().units);let l=k.W.look(1);ok(JSON.stringify(G().units)===p0&&!w.document.getElementById('x'),'looking changes nothing');ok(l.length===1&&l[0].r.length===3,'the arrow shows its two steps: '+(l[0]&&l[0].r));
+{const A=w.RealmDebug().api,see=k0=>{A.acting(k0);w.RealmWalk.arrows.l=k.W.look(k0);w.RealmWalk.draw();const e=w.document.querySelector('#cwlayer > g');return e&&(e.getAttribute('opacity')||'clear')};const own=see(2),oth=see(1);ok(own==='clear'&&+oth<0.6,'the owner of a guardian sees its path clearly, others faint: '+own+' '+oth)}
 ok(b.at===ch[4]&&u.at===ch[0],'nothing moves in Plan');k.go();ok(G().ms==='move'&&u.at===ch[2]&&b.at===ch[2],'both walk at the same time and meet in the middle: '+[ch.indexOf(u.at),ch.indexOf(b.at)]);
 ok(b.mv&&b.mv.r.length===3&&u.mv&&u.mv.r.length===3,'each has one slide along its whole way');k.go();
 /* it follows a group that walks away */

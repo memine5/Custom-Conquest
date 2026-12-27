@@ -30,7 +30,7 @@ var CHANGELOG = [
           "A player whose capital falls in Corruption picks one of seven champions and fights for the god: the Raider, Archmage, Hydra, Infiltrator, Maelstrom, Lich or Chimera. A destroyed champion returns two turns later.",
           "Corruption keeps score. Points for minions, cleaned spaces, hits on Hearts and the god, champions and gold given show in the Players card, and the end screen crowns the best.",
           "Everything that moves by itself (bosses, allied guardians, minions of the god, the First Guardian and creatures of Biome effects and Map events) now walks when Go starts, together with the plans. They meet your groups halfway.",
-          "Faint arrows in the Plan step show where creatures will probably walk. Orders you give your own creatures in Plan count for the same turn.",
+          "In the Plan step, your own and allied guardians and bosses show their path like your move plans do, with the number of steps. Faint arrows show where the other creatures will probably walk. Orders you give your own creatures in Plan count for the same turn.",
           "The god of Corruption casts its Move spells at the start of Plan, and its battle spells in the Plan step of Combat, so you can still answer them.",
           "New win condition, Knocked out, on by default: a player with no castle or Citadel left is out at once, and the last kingdom standing wins. Their units stay behind as neutral guards. Turn it off in the lobby.",
           "Walls now go on spaces you or your allies control. On the edge of your land they block every border with spaces you don’t control. Inside your land they block up to 3 borders that face away from your nearest castle.",
