@@ -55,6 +55,16 @@ const cl2=k.land((c,n)=>!k.at(n).length);u().at=cl2;const tm=k.put('foot',1,cl2)
 G().units=G().units.filter(x=>x!==tm&&(x.owner!==9||x===u()||/heart|god/.test(x.def)));const foes=()=>G().units.filter(x=>x.owner===9&&x!==u()).map(x=>x.at);
 const free=(c,n)=>!c.sea&&!c.dungeon&&!c.cap,rs=C().findIndex((c,n)=>free(c,n)&&R.near(n,1).every(q=>foes().indexOf(q)<0)&&R.near(n,2).some(q=>free(C()[q])&&R.near(n,1).indexOf(q)<0)),rg=k.put('rogue',1,rs);
 u().at=C().findIndex((c,n)=>free(c,n)&&R.near(rs,3).indexOf(n)<0);ok(R.unseen(rg),'a hidden Rogue is unseen');const r2=R.near(rs,2).find(q=>free(C()[q])&&R.near(rs,1).indexOf(q)<0);u().at=r2;ok(!R.unseen(rg),'with the Raider 2 spaces away, the god sees it');G().traps=[{id:991,t:'sinkhole',cid:'nature-sinkhole',o:1,at:rs,hid:1}];const sn=q=>{const g=D().snapshot(q).G;return [g.units.some(x=>x.id===rg.id&&x.owner===1),g.traps.length]};const s1=sn(2);ok(s1[0]&&s1[1]===1,'its own screen gets the Rogue and the Trap: '+s1);u().def='hydra';ok(R.unseen(rg),'only the Raider does that');const s2=sn(2);ok(!s2[0]&&!s2[1],'without it both stay secret: '+s2);G().traps=[];u().def='raider';G().units=G().units.filter(x=>x!==rg);
+/* and the god acts on it: spells, its attacks and the minions all start from what it sees */
+{const old=G().units,was=u(),keep=[was.at,was.def];G().units=old.filter(x=>x===was||/heart|god/.test(x.def));const caps=G().units.filter(x=>x.def==='castle').map(x=>x.at);
+ const far=(a,b)=>{const d=R.dist([a]);return d[b]};const no=G().units.filter(x=>x!==was).map(x=>x.at);
+ let hide=-1,sh=-1,ra=-1;C().some((c,n)=>{if(!free(c,n)||caps.some(q=>far(n,q)<=3)||R.near(n,1).some(q=>no.includes(q)))return false;const d=R.dist([n]);const q=C().findIndex((x,m)=>free(x,m)&&d[m]===3&&!no.includes(m)&&!caps.some(q=>far(m,q)<=3));const r=C().findIndex((x,m)=>free(x,m)&&d[m]===2&&m!==q&&!no.includes(m)&&R.near(n,1).indexOf(m)<0);if(q<0||r<0)return false;hide=n;sh=q;ra=r;return true});
+ if(hide<0)console.log('ok (no open ground on this map for the god test)');else{const fx=G().fx,look=()=>R.look().grp.some(g=>g.n===hide),march=()=>{const x=k.put('cr-shade',9,sh);R.minions();const at=x.at;G().units=G().units.filter(q=>q!==x&&(q.def!=='cr-shade'));G().battles=[];return far(hide,at)};
+  for(const [nm,def,smoke] of [['a hidden Rogue','rogue',0],['a group under smoke','fighter',1]]){const x=k.put(def,1,hide,3),s0=fx.smoke;if(smoke)fx.smoke={[hide]:{o:1,t:G().turn,rv:{}}};
+   was.at=ra;was.def='hydra';if(!smoke)was.at=sh;const a=[look(),march()];was.def='raider';was.at=ra;const b=[look(),march()];
+   ok(!a[0]&&b[0],'the god’s spells find '+nm+' only with the Raider: '+[a[0],b[0]]);ok(b[1]<3&&b[1]<=a[1],nm+': a Shade marches on it (distance 3 -> '+b[1]+', without the Raider '+a[1]+')');
+   G().units=G().units.filter(q=>!x.includes(q));fx.smoke=s0}}
+ G().units=old;was.at=keep[0];was.def=keep[1];}
 /* death and return */
 const hit=(at,t)=>D().api.dealHit({u:{id:0,owner:1,def:'foot',at,hp:1},o:1,r:6,v:6,hit:true},t,{kill:[],cap:[]},99);
 const p0=(cr().pts[1]||{}).w||0;u().at=cl;hit(cl,u());G().units=G().units.filter(x=>!x.dead);CH.keep();
