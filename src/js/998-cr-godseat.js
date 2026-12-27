@@ -266,6 +266,11 @@ function crGpWaits(k) {
   var sc0 = seatsChanged;
   seatsChanged = function () {
     if (NET.role === "host" && crGp() && !NET.lobby) crGpKeep();
+    /* whoever held a contract is gone: it moves on */
+    if (NET.role === "host" && crOn() && G.cr.barg && !NET.lobby && !crBargHere(crBargWho())) {
+      crBargKeep();
+      commit();
+    }
     return sc0.apply(this, arguments);
   };
   var pi0 = phaseIdle;
@@ -294,6 +299,7 @@ function crGpWaits(k) {
     if (it.a === "ready") {
       if (!multi()) return go();
       if (!crGpWaits(k)) return "The team plays now.";
+      if (crPartOwed()) return "Pick a part for the god first.";
       G.ready = G.ready || {};
       G.ready[k] = !G.ready[k];
       checkReady();

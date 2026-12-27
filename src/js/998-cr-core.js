@@ -327,14 +327,22 @@ function crDunOut(n) {
     else u.at = to;
   });
 }
+/* Dark bargain Forbidden Pages: nothing is cleaned this turn. A Heart that breaks still frees its land (CRFREE) */
+var CRFREE = 0;
 /* by = the player whose group cleaned it: they get it when nobody owned it */
 function crClean(n, by) {
   if (!crCor(n)) return false;
   var c = cells[n],
     C = G.cr;
   /* Deep Root holds it */
-  if (crRooted(n)) return false;
+  if (crRooted(n) || (C.ncl === G.turn && !CRFREE)) return false;
   delete C.cor[n];
+  /* what was cleaned this turn and the turn before */
+  if (!C.cl || C.cl.t !== G.turn) {
+    C.clp = C.cl;
+    C.cl = { t: G.turn, at: [] };
+  }
+  C.cl.at.push(n);
   delete C.hold[n];
   C.dead = C.dead.filter(function (x) {
     return x.n !== n;
@@ -428,6 +436,7 @@ function crTurn() {
   }
   crGifts();
   if (C.god.st === "sleep" && (G.turn >= CRWAKE || !crHearts().length)) crWake();
+  crPartOffer();
   crChTurn();
   crSpreadPlan();
 }
@@ -467,6 +476,7 @@ function crConquest() {
   });
   Object.keys(C.cor).forEach(function (n) {
     n = +n;
+    if (by[n] && !foes[n] && C.ncl === G.turn) return;
     if (!by[n] || foes[n] || crRooted(n)) {
       delete C.hold[n];
       return;
@@ -516,6 +526,7 @@ function crSteps() {
       ["Draw", crDrawStep],
       ["Conquest", crConqStep],
       ["Recruit", crRecStep],
+      ["Income", crIncStep],
     ];
   due.forEach(function (d) {
     var m = G.turn * 10 + PH.indexOf(d[0]);
@@ -525,6 +536,7 @@ function crSteps() {
       if (PH[G.ph] === d[0]) d[1]();
     }
   });
+  crPartGrow();
   /* the Plan steps of Move and Combat: the spells are cast there, once the step is open (a skipped phase has none) */
   if (PH[G.ph] === "Move" && G.ms === "prep" && C.goT !== G.turn && !C.run) {
     C.goT = G.turn;
@@ -548,6 +560,10 @@ function crConqStep() {
   if (G.cr.fT !== G.turn) crLand("fight");
   crRun("conq");
 }
+/* Income: the debts are called. Without debts nothing happens and nothing waits */
+function crIncStep() {
+  if (!crGpOn() && crDebtors().length) crRun("income");
+}
 function crRecStep() {
   crRun("recruit");
 }
@@ -562,6 +578,8 @@ function crAfter(m) {
   if (m === "fight") {
     /* no battle, or none that is left: Combat has nothing more to wait for */
     if (PH[G.ph] === "Combat" && G.cs === "prep") autoSkip();
+  } else if (m === "income") {
+    if (PH[G.ph] === "Income" && !crGpOn()) autoSkip();
   } else if ((m === "conq" || m === "recruit") && crGpOn()) {
     /* a player god casts and chooses during the phase: the rest follows when it ends (crGpLeave) */
     G.cr.late = m;
@@ -706,7 +724,7 @@ function crAfter(m) {
     var hp0 = t.hp,
       r = dh0.apply(this, a);
     if (!was && x) crPtHit(x.o || (x.u && x.u.owner), t, hp0, !!t.dead);
-    if (!was && t.dead) crLost(x, t, o);
+    if (!was && t.dead && !crMadden(x, t, o)) crLost(x, t, o);
     return r;
   };
   var cm0 = commit;
@@ -714,6 +732,7 @@ function crAfter(m) {
     if (G && NET.role !== "guest" && G.cr) {
       try {
         crHoldFast();
+        crBargKeep();
         crKeepUp();
         if (G.fx && G.fx.bt && G.fx.bt.t === G.turn && G.fx.bt.done && G.cr.mvT !== G.turn && PH[G.ph] === "Move" && G.ms === "move") crGoMove();
         crFallCheck();

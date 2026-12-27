@@ -51,7 +51,7 @@ function crPickSpell(m) {
   var C = G.cr,
     done = C.cast && C.cast.t === G.turn ? C.cast : { n: 0, ids: {} },
     left = crSlots() - done.n;
-  if (window.__NOSPELL || crGpOn() || left <= 0 || C.mana < 1) return null;
+  if (window.__NOSPELL || crGpOn() || (left <= 0 && m !== "income") || C.mana < 1) return null;
   CRLOOK = null;
   var L = crLook(),
     hurt = crHurt(),

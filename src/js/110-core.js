@@ -3638,7 +3638,7 @@ function renderTurn() {
       ? "No turns: move, fight, buy and play any card whenever you like."
       : G.win && G.win.over
         ? ""
-        : PHH[PH[G.ph]] || "";
+        : (PH[G.ph] === "Recruit" && crGpMe() ? "Pick minions under Recruit, and the god’s next attack." : PHH[PH[G.ph]]) || "";
   document.getElementById("eliteopt").textContent = "Elites: " + (G.elites ? "on" : "off");
   var ovb = document.getElementById("ovbtn");
   if (ovb) ovb.hidden = !G.intro || !!G.sandbox;

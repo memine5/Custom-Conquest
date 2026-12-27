@@ -122,6 +122,7 @@ var CRWYRM = 5; /* the first turn a Wyrm can appear */
         K("Corrupting Steps", "Corrupts every space it enters."),
         K("Outnumbered", "Rolls 1 extra d6 for each enemy unit in the battle, like every boss."),
         K("Unbowed", "Cards cannot Silence it, Stun it, move it or take it over."),
+        K("Growing", "Picks 1 of 3 parts on turns 3, 6 and 9 while it sleeps. If it wakes early, it keeps the parts it has."),
         K("Goal", "Walks to the nearest capital that still stands."),
       ],
     },
@@ -342,7 +343,7 @@ function crMinionsMove() {
   function each(id, fn) {
     crStacks(id).forEach(function (us) {
       us = us.filter(function (u) {
-        return u.crm !== G.turn && crCan(u) && !(CW && u.cmd);
+        return u.crm !== G.turn && u.crb !== G.turn && crCan(u) && !(CW && u.cmd);
       });
       if (us.length) fn(us);
     });
@@ -857,7 +858,9 @@ function crSayGain(got) {
 }
 function crBuy(seen, put, men, caps) {
   var C = G.cr,
-    m = C.mana,
+    /* what it keeps to call the debts in Income */
+    kp = Math.min(C.mana, crDebtKeep()),
+    m = C.mana - kp,
     got = {},
     nw = crStacks("cr-wyrm").reduce(function (a, s) {
       return a + s.length;
@@ -925,7 +928,7 @@ function crBuy(seen, put, men, caps) {
     });
     buy(p, p === "cr-watcher" ? men : caps);
   }
-  C.mana = m;
+  C.mana = m + kp;
   crSayGain(got);
   /* the next Wyrm is announced a turn ahead, at the Heart that needs it most */
   var hs = crHearts();

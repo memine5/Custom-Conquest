@@ -15,7 +15,7 @@ const tg=(id,f)=>{const l=R.spells[id].list(R.look());return f?l.find(f):l[0]},c
 const next=()=>{const rw=G().rwin;if(rw)(rw.need||[]).forEach(o=>{if(!rw.ok[o])D().perform({a:'rwgo',as:o,at:rw.at})});const c=G().cards&&G().cards.chc;for(let q=1;c&&q<=3;q++)if(c[q]&&c[q].kind==='tpick')D().perform({a:'chcpick',as:q,j:0});D().perform({a:'next',as:1})};
 const go=(ph,t)=>{for(let i=0;i<300;i++){if(PH[G().ph]===ph&&(t===undefined||G().turn>=t)&&(ph!=='Move'||G().ms==='move'))return true;G().units=G().units.filter(u=>u.owner!==9||/heart|god|guardian/.test(u.def)&&!u.crg);next()}return false};
 const kinds=(...k)=>cr().hearts.forEach((q,i)=>q.kd=k[i]||'none');for(const q of ['none'])R.kinds[q]={n:q,ic:'?',on:'',off:''};
-ok(Object.keys(R.spells).length===18,'18 spells');ok(Object.keys(R.kinds).filter(k=>k!=='none').length===9,'nine kinds of Hearts');
+ok(Object.keys(R.spells).length===20,'20 spells');ok(Object.keys(R.kinds).filter(k=>k!=='none').length===9,'nine kinds of Hearts');
 /* ---- turn 1 and mana ---- */
 w.__NOSPELL=0;for(let i=0;i<300&&!(G().turn===1&&PH[G().ph]==='Recruit');i++)next();for(const m of ['draw','go','fight','conq','recruit'])R.run(m);ok(G().turn===1&&!cr().cast,'nothing is cast on turn 1');w.__NOSPELL=1;go('Draw',2);ok(cr().mana===Math.min(12,Object.keys(cr().cor).length),'mana comes in at Draw: '+cr().mana);
 kinds();wipe();

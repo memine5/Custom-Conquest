@@ -9,6 +9,7 @@ function autoReadyNow() {
     if (
       G.autoLock[k] &&
       !G.ready[k] &&
+      !(crGpSeat(k) && crPartOwed()) &&
       !(G.battles || []).some(function (b) {
         return !b.done && b.pk;
       })

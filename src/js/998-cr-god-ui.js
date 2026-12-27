@@ -145,13 +145,18 @@ function crPickDraw() {
 }
 /* the question, with its answers when they are no spaces */
 function crAskBar() {
-  var wrap = document.querySelector(".mapwrap"),
+  var P = GPK,
+    /* answers that are no spaces: on a phone they take the dock */
+    wrap = P && P.o && document.body.classList.contains("mob") ? document.body : document.querySelector(".mapwrap"),
     b = document.getElementById("crask"),
-    P = GPK,
     sig = P ? JSON.stringify([P.k, P.id, P.d, P.t, P.o, P.v.length, CRGUI.err]) : "";
   if (!P || !P.t || !wrap) {
     if (b) b.remove();
     return;
+  }
+  if (b && b.parentNode !== wrap) {
+    b.remove();
+    b = null;
   }
   if (b && b.dataset.sig === sig) return;
   if (!b) {
@@ -336,7 +341,15 @@ var CRTOV = {
     possess: "Strong units there can turn on their own team.",
     star: "Many units stand close together.",
     judge: "It is the strongest group.",
+    bargain: "Whatever they answer, the god gets something.",
+    debt: "They have signed for it.",
   };
+CRTOV.bargain = function (t) {
+  return (t.b === "might" ? [t.b, G.cr.hearts[t.hp].at] : [t.b]).concat(crBargSeats().length > 1 ? [t.k0] : []);
+};
+CRTOV.debt = function () {
+  return [];
+};
 CRTOV.possess = CRTOV.swallow;
 CRTOV.judge = CRTOV.star;
 ["fog", "grave", "grasp", "sink"].forEach(function (q) {
@@ -347,6 +360,17 @@ CRTOV.judge = CRTOV.star;
 CRTOV.tide = CRTOV.rotb = function () {
   return [];
 };
+var CRPWHY = {
+  wings: "The Hearts are far from the capitals.",
+  hide: "More HP always helps.",
+  eyes: "It finds what hides in smoke.",
+  maw: "The team keeps big groups together.",
+  tend: "The team stands in many places.",
+  blood: "Every wound makes new Shades.",
+  crown: "There are many minions to lead.",
+  mad: "There are many units to turn.",
+  core: "It survives the blow that would end the game.",
+};
 /* the best thing to do now: {key, it: the intent, t: what, w: why, at: spaces}; skip = keys the player did not want */
 function crSuggest(skip) {
   skip = skip || {};
@@ -354,6 +378,16 @@ function crSuggest(skip) {
     out = [],
     C = G.cr;
   if (!m || m === "setup") return null;
+  if (m === "draw" && crPartOwed()) {
+    var bp = crPartScore(crPartOpen().r)
+      .filter(function (x) {
+        return !skip["p" + x.id];
+      })
+      .sort(function (a, b) {
+        return b.s - a.s;
+      })[0];
+    if (bp) return { key: "p" + bp.id, s: 99, at: [], it: { c: "part", id: bp.id }, t: "Grow " + CRPART[bp.id].n + ".", w: CRPWHY[bp.id] };
+  }
   var L = crAskLook();
   Object.keys(CRSPELL).forEach(function (id) {
     if (crGpNo(id, L)) return;
@@ -386,7 +420,8 @@ function crSuggest(skip) {
   );
 }
 function crSugAt(id, t) {
-  if (id === "tide" || id === "rotb") return ".";
+  if (id === "tide" || id === "rotb" || id === "debt") return ".";
+  if (id === "bargain") return ": “" + CRBARG[t.b].n + "”" + (crBargSeats().length > 1 ? ", and ask " + F[t.k0].name + " first" : "") + ".";
   if (id === "road" || id === "knit") return ": from " + cells[t.from].name + " to " + cells[t.at[0]].name + ".";
   if (id === "command")
     return (
@@ -577,7 +612,7 @@ function crGpSay() {
     C = G.cr;
   if (!crGpOn()) return "The game plays the god. You take over again in the next phase.";
   if (crGpLocked()) return "You are locked in.";
-  if (C.run) return "A spell is being cast.";
+  if (C.run && !C.barg) return "A spell is being cast.";
   var L = m && m !== "setup" ? crAskLook() : null,
     can = L
       ? Object.keys(CRSPELL).filter(function (id) {
@@ -586,6 +621,8 @@ function crGpSay() {
       : 0,
     sp = can ? can + (can === 1 ? " spell" : " spells") + " can be cast" : "";
   if (m === "setup") return "Choose a kind for each Heart. The team sees them when Setup ends.";
+  if (C.barg) return "The contract waits for " + F[crBargWho()].name + ".";
+  if (crPartOwed()) return "Pick the part that grows. The team sees it when Draw ends.";
   if (m === "draw") return (C.next.length ? "Click a glowing space to move it" : "") + (C.next.length && sp ? ", " : "") + sp + ".";
   if (m === "recruit") {
     var a = [],
@@ -645,7 +682,8 @@ function crGpPanel() {
     q = C.gq && C.gq.t === G.turn ? C.gq : null,
     tip = CRGUI.tip && CRGUI.key === crTipKey() ? CRGUI.tip : null,
     say = crGpSay(),
-    sig = JSON.stringify([m, lk, say, C.mana, q, tip, C.hearts, C.god, CRGUI.err, CRGUI.open, GPK && [GPK.k, GPK.d], CRGUI.book, C.omen, crOnSpots(m), wrap === document.body && VPS.w]);
+    body1 = document.body.classList,
+    sig = JSON.stringify([m, lk, say, crParts(), crPartOpen(), CRGUI.say, body1.contains("moblan"), C.mana, q, tip, C.hearts, C.god, CRGUI.err, CRGUI.open, GPK && [GPK.k, GPK.d], CRGUI.book, C.omen, crOnSpots(m), wrap === document.body && VPS.w]);
   if (b && b.dataset.sig === sig && b.parentNode === wrap) return;
   if (!b) {
     b = mk("section");
@@ -654,6 +692,7 @@ function crGpPanel() {
   }
   if (b.parentNode !== wrap) wrap.appendChild(b);
   b.dataset.sig = sig;
+  b.className = m === "draw" && crPartOpen() ? "big" : "";
   b.innerHTML = "";
   var h = mk("div", null, "crgh");
   h.appendChild(mk("b", "👁️ The Waking God"));
@@ -665,6 +704,23 @@ function crGpPanel() {
   }, { on: CRGUI.book, cls: "crgbk" });
   if (m && m !== "setup") crBtn(h, "💡 Suggest", crTipAsk, { off: lk || !!C.run, tip: "One tip for what to do now." });
   b.appendChild(h);
+  /* the parts it has, like Lasting cards */
+  if (crParts().length) {
+    var lp = mk("div", null, "crlp");
+    crParts().forEach(function (id) {
+      var c = mk("span", CRPART[id].ic + " " + CRPART[id].n, "crlc");
+      c.tabIndex = 0;
+      c.title = CRPART[id].d;
+      c.addEventListener("click", function () {
+        CRGUI.err = "";
+        CRGUI.say = CRGUI.say === id ? "" : id;
+        render();
+      });
+      lp.appendChild(c);
+    });
+    b.appendChild(lp);
+    if (CRGUI.say && crHasPart(CRGUI.say)) b.appendChild(mk("p", CRPART[CRGUI.say].n + ": " + CRPART[CRGUI.say].d, "crgs"));
+  }
   b.appendChild(mk("p", CRGUI.err || say, "crgs" + (CRGUI.err ? " bad" : "")));
   if (tip) {
     var t = mk("div", null, "crgt");
@@ -696,15 +752,20 @@ function crGpPanel() {
         render();
       }, { on: CRGUI.open === i, off: lk, sub: cells[e.at].name, id: "h" + i });
     });
-  if (m === "recruit") {
-    var nos = !crSpotAll().length;
-    crBtn(r, "Shade", function () { crPickPut("cr-shade"); }, { on: GPK && GPK.d === "cr-shade", off: lk || nos || crShLeft() < 1, sub: crShLeft() + " free", id: "cr-shade" });
-    ["cr-lurker", "cr-watcher", "cr-hulk"].forEach(function (id) {
-      crBtn(r, def(id).icon + " " + def(id).name, function () { crPickPut(id); }, { on: GPK && GPK.d === id, off: lk || nos || crManaLeft() < crPrice(id), sub: crPrice(id) + " mana", id: id });
+  if (m === "draw" && crPartOpen()) {
+    var po = crPartOpen(),
+      pw = mk("div", null, "crpcs");
+    crRowParts(po.r).forEach(function (id) {
+      var pb = crBtn(pw, "", function () {
+        crGpDo({ c: "part", id: id });
+      }, { on: po.id === id, off: lk, id: id, cls: "crpc" });
+      pb.appendChild(crPartPic(id));
+      pb.appendChild(mk("b", CRPART[id].n));
+      pb.appendChild(mk("small", CRPART[id].d));
     });
-    var wn = crWyNo();
-    crBtn(r, "🐲 Wyrm", function () { crPickPut("cr-wyrm"); }, { on: GPK && GPK.d === "cr-wyrm", off: lk || !!wn, sub: wn || crPrice("cr-wyrm") + " mana next turn", id: "cr-wyrm" });
+    b.appendChild(pw);
   }
+  if (m === "recruit" && body1.contains("moblan")) crRecRows(b);
   if (r.firstChild) b.appendChild(r);
   if (m === "setup" && CRGUI.open >= 0 && C.hearts[CRGUI.open]) {
     var hk = mk("div", null, "crgk");
@@ -721,38 +782,104 @@ function crGpPanel() {
     b.appendChild(hk);
   }
   if (m === "recruit" && crGod()) {
-    var ar = mk("div", null, "crgr atk");
-    ar.appendChild(mk("span", "Next attack"));
+    b.appendChild(mk("p", "Next attack", "crgs"));
+    var ar = mk("div", null, "crpcs atk");
     var ops = crAtkOpts(),
       ln = ops.filter(function (o) { return o.k === "gaze"; }),
       cur = C.god.atk;
     Object.keys(CRATK).forEach(function (k) {
-      var o = ops.filter(function (z) { return z.k === k; });
-      crBtn(ar, CRATK[k].ic + " " + CRATK[k].n, function () {
-        /* Gaze again: the next line */
-        var i = 0;
-        if (k === "gaze" && cur && cur.k === k)
-          ln.forEach(function (z, j) {
-            if (z.at[0] === cur.at[0]) i = (j + 1) % ln.length;
-          });
-        crGpDo({ c: "atk", k: k, at: o[i] && o[i].at[0] });
-      }, { on: cur && cur.k === k && cur.t > G.turn, off: lk || !o.length, tip: CRATK[k].d + (k === "gaze" ? " Click again for another line." : ""), id: k });
+      var o = ops.filter(function (z) { return z.k === k; }),
+        cb = crBtn(ar, "", function () {
+          /* Gaze again: the next line */
+          var i = 0;
+          if (k === "gaze" && cur && cur.k === k)
+            ln.forEach(function (z, j) {
+              if (z.at[0] === cur.at[0]) i = (j + 1) % ln.length;
+            });
+          crGpDo({ c: "atk", k: k, at: o[i] && o[i].at[0] });
+        }, { on: cur && cur.k === k && cur.t > G.turn, off: lk || !o.length, id: k, cls: "crpc" });
+      cb.appendChild(mk("b", CRATK[k].ic + " " + CRATK[k].n));
+      cb.appendChild(mk("small", crAtkD(k) + (k === "gaze" ? " Click again for another line." : "")));
     });
     b.appendChild(ar);
   }
-  if (q && m === "recruit" && (q.buy.length || q.sh.length || q.wy >= 0)) {
-    var cl = mk("div", null, "crgc");
-    q.sh.forEach(function (z, i) {
-      crChip(cl, z.n + (z.n === 1 ? " Shade, " : " Shades, ") + cells[z.at].name, lk ? null : function () { crGpDo({ c: "drop", w: "sh", i: i }); });
-    });
-    q.buy.forEach(function (z, i) {
-      crChip(cl, def(z.d).name + ", " + cells[z.at].name, lk ? null : function () { crGpDo({ c: "drop", i: i }); });
-    });
-    if (q.wy >= 0) crChip(cl, "🐲 Wyrm next turn, " + cells[q.wy].name, lk ? null : function () { crGpDo({ c: "put", d: "cr-wyrm", at: -1 }); });
-    b.appendChild(cl);
-  }
   /* upright, the side panel starts below it */
   if (wrap === document.body) wrap.style.setProperty("--crgh", b.offsetHeight + "px");
+}
+/* ---- minions, in the Recruit section like the units of a kingdom (sideways on a phone in the panel) ---- */
+function crRecRows(box) {
+  var m = crGpStep(),
+    rec = m === "recruit",
+    lk = !rec || crGpLocked() || !crGpOn(),
+    nos = !crSpotAll().length,
+    q = G.cr.gq && G.cr.gq.t === G.turn ? G.cr.gq : null,
+    ls = mk("div", null, "pick crrec"),
+    wn = crWyNo(),
+    row = function (id, end, off) {
+      var d = def(id),
+        b = mk("button", d.icon + " " + d.name + " · ❤" + d.hp + " · " + end);
+      b.type = "button";
+      b.dataset.id = id;
+      b.setAttribute("aria-disabled", String(!!off));
+      if (off) b.className = "dis";
+      if (GPK && GPK.d === id) b.classList.add("on");
+      b.addEventListener("click", function () {
+        hideTip();
+        if (off) {
+          CRGUI.err = rec ? (typeof off === "string" ? off : "You are locked in.") : "Minions are chosen in Recruit.";
+          return render();
+        }
+        crPickPut(id);
+      });
+      tipOn(b, function () {
+        return d;
+      });
+      ls.appendChild(b);
+    };
+  row("cr-shade", rec ? crShLeft() + " free" : crFreeSh() + " free", lk || (nos ? "There is no corrupted space to place it." : crShLeft() < 1 ? "All free Shades are placed." : ""));
+  ["cr-lurker", "cr-watcher", "cr-hulk"].forEach(function (id) {
+    row(id, "🔮" + crPrice(id), lk || (nos ? "There is no corrupted space to place it." : crManaLeft() < crPrice(id) ? "Not enough mana." : ""));
+  });
+  row("cr-wyrm", "🔮" + crPrice("cr-wyrm") + " next turn", lk || (wn ? wn + "." : ""));
+  box.appendChild(ls);
+  if (!q || !rec || !(q.buy.length || q.sh.length || q.wy >= 0)) return;
+  var cl = mk("div", null, "crgc");
+  q.sh.forEach(function (z, i) {
+    crChip(cl, z.n + (z.n === 1 ? " Shade, " : " Shades, ") + cells[z.at].name, lk ? null : function () { crGpDo({ c: "drop", w: "sh", i: i }); });
+  });
+  q.buy.forEach(function (z, i) {
+    crChip(cl, def(z.d).name + ", " + cells[z.at].name, lk ? null : function () { crGpDo({ c: "drop", i: i }); });
+  });
+  if (q.wy >= 0) crChip(cl, "🐲 Wyrm next turn, " + cells[q.wy].name, lk ? null : function () { crGpDo({ c: "put", d: "cr-wyrm", at: -1 }); });
+  box.appendChild(cl);
+}
+function crRecBox() {
+  var B = document.getElementById("buy"),
+    bx = document.getElementById("buybox"),
+    me = crGpMe();
+  if (!B || !bx) return;
+  if (!me || document.body.classList.contains("moblan")) {
+    if (CRGUI.rec) {
+      CRGUI.rec = "";
+      B.innerHTML = "";
+      if (G && !me && acting !== 9) renderBuy();
+    }
+    return;
+  }
+  var m = crGpStep(),
+    rec = m === "recruit",
+    k = G.turn + ":" + m,
+    sig = JSON.stringify([k, crGpLocked(), crGpOn(), G.cr.mana, G.cr.gq, GPK && GPK.d, crOnSpots("recruit"), crHearts().length, G.cr.omen, crPrice("cr-lurker")]);
+  if (CRGUI.rec === sig && B.firstChild) return;
+  if (CRGUI.recK !== k) {
+    CRGUI.recK = k;
+    bx.open = rec;
+  }
+  CRGUI.rec = sig;
+  B.innerHTML = "";
+  crRecRows(B);
+  document.getElementById("bsumh").textContent = rec ? "🔮 " + crManaLeft() + " mana left" : "View minions";
+  document.getElementById("bhint").textContent = rec ? "Pick a minion, then click a lit space. They appear when Recruit ends." : "Minions are chosen in Recruit.";
 }
 /* the panel only depends on the map in Recruit */
 function crOnSpots(m) {
@@ -802,6 +929,7 @@ function crGqDraw() {
       if (GPK && (!crGpMe() || crGpLocked() || !crGpOn())) GPK = null;
       if (GPK) crPickFresh();
       crGpPanel();
+      crRecBox();
       crBookDraw();
       crAskBar();
       crPickDraw();

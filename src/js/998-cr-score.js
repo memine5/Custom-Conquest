@@ -80,6 +80,8 @@ function crTable(box) {
     th.title = q[3];
     hr.appendChild(th);
   });
+  var ds = crBargAny();
+  if (ds) hr.appendChild(mk("th", "Bargains"));
   hr.appendChild(mk("th", "Points"));
   tb.appendChild(hr);
   rk.forEach(function (r) {
@@ -92,6 +94,7 @@ function crTable(box) {
     CRPTK.forEach(function (q) {
       tr.appendChild(mk("td", String(crPts(r.k, q[0]))));
     });
+    if (ds) tr.appendChild(mk("td", String(crDebts(r.k).length)));
     tr.appendChild(mk("td", String(r.p), "crtot"));
     tb.appendChild(tr);
   });
@@ -110,6 +113,22 @@ function crPtTag(k) {
   t.title = CRPTK.map(function (q) {
     return q[1] + " " + crPts(k, q[0]);
   }).join(" · ");
+  if (crDebts(k).length) {
+    var w = mk("span", null, "crseals"),
+      sl = mk("button", "📜" + crDebts(k).length, "crseal");
+    sl.type = "button";
+    sl.title = "Dark bargains: " + crDebts(k).map(function (id) { return CRBARG[id].n; }).join(", ");
+    sl.setAttribute("aria-label", sl.title);
+    sl.addEventListener("click", function (e) {
+      e.stopPropagation();
+      e.preventDefault();
+      crDebtShow(k);
+    });
+    w.appendChild(sl);
+    w.appendChild(t);
+    t.setAttribute("aria-label", p + (p === 1 ? " point" : " points"));
+    return w;
+  }
   t.setAttribute("aria-label", p + (p === 1 ? " point" : " points"));
   return t;
 }

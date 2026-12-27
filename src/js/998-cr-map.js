@@ -67,7 +67,10 @@ function crShownAt(n) {
 function crDraw() {
   var old = document.getElementById("crlayer");
   if (!crOn()) {
-    if (old) old.remove();
+    if (old) {
+      old.remove();
+      if (document.getElementById("crbody")) document.getElementById("crbody").remove();
+    }
     CRMAP.sig = "";
     return;
   }
@@ -86,7 +89,7 @@ function crDraw() {
     own = on.map(function (n) {
       return cells[n].owner;
     }),
-    sig = JSON.stringify([on, nx, dead, veil, own, C.hold, C.omen, crSpellSig(), g9 && [g9.at, g9.to, crAtkSeen()], crHidMe("kd"), applyFac.sig || 0]);
+    sig = JSON.stringify([on, nx, dead, veil, own, C.hold, C.omen, crSpellSig(), g9 && [g9.at, g9.to, crAtkSeen()], crHidMe("kd"), applyFac.sig || 0, C.god.st, crParts()]);
   if (old && old.isConnected && CRMAP.cells === cells && CRMAP.sig === sig) return;
   if (old) old.remove();
   var L = el("g", { id: "crlayer", "pointer-events": "none" }),
@@ -104,6 +107,7 @@ function crDraw() {
   });
   CRMAP.sig = sig;
   CRMAP.draws++;
+  crBody();
   if (big) {
     el("path", { d: big, fill: CRICE.black, "fill-opacity": 0.87, stroke: "#2a1840", "stroke-width": 1.4 }, L);
     el("path", { d: root, fill: "none", stroke: CRICE.root, "stroke-width": 5, "stroke-linecap": "round" }, L);
@@ -223,8 +227,9 @@ function crTok(gi, e, x, y, r, at) {
     el("circle", { cx: x, cy: y, r: 13, fill: "#000", "fill-opacity": 0 }, gi);
     var b = el("g", { transform: "translate(0,-9)" }, g);
     crGodArt(b);
-    crHpLine(b, 62, -51, C.hp / C.mhp, "#ff4d6a");
-    var h = el("text", { class: "crhpt", x: 0, y: -55, "text-anchor": "middle" }, b);
+    var up = crHasPart("crown") ? 17 : 0;
+    crHpLine(b, 62, -51 - up, C.hp / C.mhp, "#ff4d6a");
+    var h = el("text", { class: "crhpt", x: 0, y: -55 - up, "text-anchor": "middle" }, b);
     h.textContent = C.hp + "/" + C.mhp;
     return;
   }
@@ -275,7 +280,7 @@ function crTok(gi, e, x, y, r, at) {
       if (h.at === n && !h.dead) a.push(crKd(h).ic + " " + crKd(h).n + ", " + h.hp + "/" + h.mhp + " HP. " + crKd(h).on);
     });
     var at = C.god.st === "walk" && crAtkSeen();
-    if (at && at.at.indexOf(n) >= 0) a.push(CRATK[at.k].ic + " Turn " + at.t + ", " + CRATK[at.k].n + ": " + CRATK[at.k].d);
+    if (at && at.at.indexOf(n) >= 0) a.push(CRATK[at.k].ic + " Turn " + at.t + ", " + CRATK[at.k].n + ": " + crAtkD(at.k));
     return s + (a.length ? " " + a.join(" ") : "");
   };
 })();

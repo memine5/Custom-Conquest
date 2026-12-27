@@ -25,7 +25,7 @@ function crCtrAny() {
 }
 /* host, right after a spell was shown: how long it waits, or 0 */
 function crCtrOpen(R) {
-  if (!R || !R.p || !crCtrAny()) return 0;
+  if (!R || !R.p || CRSPELL[R.p.id].nc || !crCtrAny()) return 0;
   R.cu = Date.now() + CRCT + 300;
   var e = G.cr.fxq[G.cr.fxq.length - 1];
   if (e && e.k === "cast") e.cn = 1;

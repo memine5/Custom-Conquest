@@ -190,6 +190,8 @@ function crPlay(e) {
   if (e.k === "goddies") return;
   if (e.k === "cast") return crCastShow(e);
   if (e.k === "cut") return crCutShow(e);
+  if (e.k === "part") return crPartMoment(e);
+  if (e.k === "bsign" || e.k === "bash") return crBargSeal(e);
   var at = crCells(e.at);
   CRPLAY.log.push(e.k);
   if (CRPLAY.log.length > 60) CRPLAY.log.shift();

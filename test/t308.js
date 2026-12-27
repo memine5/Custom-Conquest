@@ -1,4 +1,4 @@
-// Corruption (step 5): volunteering, the draw, the map without the god's homeland, every choice of the god's player and what is refused, all 18 spells.
+// Corruption (step 5): volunteering, the draw, the map without the god's homeland, every choice of the god's player and what is refused, all 20 spells.
 const {JSDOM}=require('jsdom');const h=require('./lib').html(process.argv[2]);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
@@ -16,7 +16,7 @@ const kit=(w,g)=>{const D=()=>w.RealmDebug(),G=()=>D().G,C=()=>D().cells,R=w.Rea
   god:it=>D().perform(Object.assign({a:'crgod',as:g},it)),
   see:v=>{const s=w.document.getElementById('actsel');s.value=v===9?String(100+g):String(v);s.dispatchEvent(new w.Event('change'));D().api.render()},
   next:()=>D().perform({a:'next',as:g===1?2:1}),
-  to:async function(ph,sub){w.RealmSim().quiet(true);for(let i=0;i<120;i++){const p=PH[G().ph];if(i&&p===ph&&(!sub||(ph==='Move'?G().ms:G().cs)===sub)){w.RealmSim().quiet(false);return true}this.wipe();if(ph==='Move'){const t=g===1?2:1;this.put('foot',t,C().findIndex(c=>c.cap===t))}G().cards.chc={};(G().tr.hand||[]).forEach(q=>(q||[]).forEach(z=>{if(z&&!z.k)z.k='x'}));if(G().cr.run)G().cr.run=null;const e=this.next();if(i%8===7)await sleep(1)}console.log('FAIL-TO',ph,sub,G().turn,PH[G().ph],G().ms,G().cs);return false}}};
+  to:async function(ph,sub){w.RealmSim().quiet(true);for(let i=0;i<120;i++){const p=PH[G().ph];if(i&&p===ph&&(!sub||(ph==='Move'?G().ms:G().cs)===sub)){w.RealmSim().quiet(false);return true}this.wipe();if(ph==='Move'){const t=g===1?2:1;this.put('foot',t,C().findIndex(c=>c.cap===t))}G().cards.chc={};(G().tr.hand||[]).forEach(q=>(q||[]).forEach(z=>{if(z&&!z.k)z.k='x'}));if(G().cr.run)G().cr.run=null;if(G().cr.barg)G().cr.barg=null;if(G().cr.ppk&&!G().cr.ppk.id)this.god({c:'part',id:w.RealmParts.score(G().cr.ppk.r)[0].id});const e=this.next();if(i%8===7)await sleep(1)}console.log('FAIL-TO',ph,sub,G().turn,PH[G().ph],G().ms,G().cs);return false}}};
 (async()=>{try{
 /* nobody volunteers, one alone */
 {const w=await lob(1,[1]);ok(/2 players or more/.test(w.document.getElementById('l-god').textContent),'one player cannot be the god: '+w.document.getElementById('l-god').textContent);await go(w);ok(w.RealmDebug().G.cr&&!w.RealmDebug().G.cr.gp,'the game plays the god then');w.close()}
@@ -41,8 +41,8 @@ await k.to('Draw');ok(want.split(',').every(n=>cr().cor[n]||k.at(+n,u=>u.owner!=
 const team=C().map((c,n)=>n);const cor=()=>Object.keys(cr().cor).map(Number).filter(n=>!C()[n].dungeon&&!C()[n].cap&&!cr().hearts.some(h=>h.at===n));
 R.kinds.none={n:'none',ic:'?',on:'',off:''};k.wipe();for(let i=0,l=0;i<C().length&&l<30;i++){const c=C()[i];if(!c.sea&&!c.dungeon&&!c.cap&&!cr().cor[i]){R.taint(i,true);l++}}
 const steps={go:['Move','prep'],fight:['Combat','prep'],draw:['Draw'],conq:['Conquest'],recruit:['Recruit']};
-const spells=Object.keys(R.spells);ok(spells.length===18,'18 spells');
-const setup=id=>{k.wipe();const c=cor();cr().mana=60;cr().sp=null;cr().run=null;k.put('cr-shade',9,c[0],12);k.put('cr-hulk',9,c[1],1,{hp:3});k.put('cr-watcher',9,c[1]);const free=c.filter(n=>n!==c[0]&&n!==c[1]);k.put('foot',1,free[0],6);k.put('fighter',2,free[1]||free[0],3);cr().dead=[{n:c[2],o:1,t:G().turn},{n:c[2],o:1,t:G().turn},{n:c[2],o:1,t:G().turn}].concat(cr().dead||[]);if(/^(star|judge)$/.test(id)){const o=C().findIndex((c,n)=>!c.sea&&!c.dungeon&&!k.at(n).length&&!R.near(n,3).some(z=>C()[z].cap));k.put('fighter',2,o,5)}};
+const spells=Object.keys(R.spells);ok(spells.length===20,'20 spells');
+const setup=id=>{while(cr().barg)D().perform({a:'crbarg',as:w.RealmBargain.who(),y:0});cr().cast=null;cr().peak=id==='bargain'?9999:0;k.wipe();const c=cor();cr().mana=60;cr().sp=null;cr().run=null;k.put('cr-shade',9,c[0],12);k.put('cr-hulk',9,c[1],1,{hp:3});k.put('cr-watcher',9,c[1]);const free=c.filter(n=>n!==c[0]&&n!==c[1]);k.put('foot',1,free[0],6);k.put('fighter',2,free[1]||free[0],3);cr().dead=[{n:c[2],o:1,t:G().turn},{n:c[2],o:1,t:G().turn},{n:c[2],o:1,t:G().turn}].concat(cr().dead||[]);if(/^(star|judge)$/.test(id)){const o=C().findIndex((c,n)=>!c.sea&&!c.dungeon&&!k.at(n).length&&!R.near(n,3).some(z=>C()[z].cap));k.put('fighter',2,o,5)}};
 for(const st of ['draw','go','fight','conq','recruit']){const l=spells.filter(id=>R.spells[id].m.includes(st));if(!l.length)continue;
  await k.to(...steps[st]);
  for(const id of l){setup(id);const H=cr().hearts;H.forEach(x=>x.kd='none');
@@ -56,22 +56,22 @@ for(const st of ['draw','go','fight','conq','recruit']){const l=spells.filter(id
   if(R.spells[id].omen)ok(/One Omen/.test(P.no(id,P.look())),'one Omen at a time');
   setup(id);ok(typeof god({c:'cast',id,v:[far,far,far]})==='string'||!P.next(id,P.look(),[]),id+': a wrong target is refused');cr().mana=0;ok(P.no(id,P.look())==='Not enough mana'||R.cost(id)===0,id+': no mana');cr().mana=60;cr().sp=null;
   for(const x of H)if(x===H[H.length-1])x.dead=0;delete H[H.length-1].dead}}
-ok(cr().cast,'the game’s limits do not hold');
+ok(cr().cnt>20,'the game’s limits do not hold');
 /* a spell of another step */
 await k.to('Draw');cr().mana=60;ok(/Plan|Move|Combat/.test(String(god({c:'cast',id:'grasp',v:[]}))),'wrong step: '+god({c:'cast',id:'grasp',v:[]}));
 /* Recruit */
-await k.to('Recruit');k.wipe();cr().gq=null;cr().mana=11;const sp=P.spots(),fsh=P.shLeft(),old=k.G().units.filter(u=>u.def==='cr-shade'&&!u.dead).length;ok(sp.length>3&&fsh>0,sp.length+' spaces, '+fsh+' free Shades');
+await k.to('Recruit');k.wipe();cr().gq=null;cr().mana=11;const sp=P.spots(),fsh=P.shLeft();let old=k.G().units.filter(u=>u.def==='cr-shade'&&!u.dead).length;ok(sp.length>3&&fsh>0,sp.length+' spaces, '+fsh+' free Shades');
 ok(!god({c:'put',d:'cr-lurker',at:sp[0]})&&!god({c:'put',d:'cr-hulk',at:sp[1]})&&P.left()===3,'mana left: '+P.left());ok(/mana/.test(god({c:'put',d:'cr-hulk',at:sp[1]})),'too dear');ok(typeof god({c:'put',d:'cr-lurker',at:far})==='string','not at a capital');
 ok(!god({c:'put',d:'cr-shade',at:sp[2],n:1})&&P.shLeft()===fsh-1,'a Shade');ok(!god({c:'drop',i:1})&&P.left()===8,'the Hulk taken back');ok(!sn().gq,'the team is not told');ok(!k.at(sp[0],u=>u.def==='cr-lurker').length,'nothing stands there yet');
 const cast=Object.keys(R.spells).find(id=>R.spells[id].m.includes('recruit')&&!P.no(id,P.look()));const wy=P.wyNo();ok(G().turn+1>=5?!wy:/turn/.test(wy),'Wyrm: '+(wy||'can be announced'));
 if(!wy){ok(!god({c:'put',d:'cr-wyrm',at:cr().hearts[0].at}),'announced');}
-k.see(9);ok(w.document.querySelectorAll('.crchip').length>=2&&w.document.getElementById('crgq'),'the chosen list, also on the map');const tip=U.tip({});ok(tip&&tip.t&&tip.w,'a tip: '+(tip&&tip.t+' '+tip.w));if(tip){ok(!god(Object.assign({},tip.it)),'it can be done')}
+k.see(9);ok(w.document.querySelectorAll('.crchip').length>=2&&w.document.getElementById('crgq'),'the chosen list, also on the map');const tip=U.tip({});ok(tip&&tip.t&&tip.w,'a tip: '+(tip&&tip.t+' '+tip.w));if(tip){ok(!god(Object.assign({},tip.it)),'it can be done');const nS=()=>k.G().units.filter(u=>u.def==='cr-shade'&&!u.dead).length,s0=nS();while(cr().barg)D().perform({a:'crbarg',as:w.RealmBargain.who(),y:0});old+=nS()-s0;ok(!cr().run,'the step goes on after a contract')}
 const t0=G().turn;k.next();ok(PH[G().ph]!=='Recruit','on to '+PH[G().ph]);ok(k.at(sp[0],u=>u.def==='cr-lurker').length===1&&!k.G().units.some(u=>u.def==='cr-hulk'&&!u.dead),'the Lurker is there, the Hulk is not');ok(k.G().units.filter(u=>u.def==='cr-shade'&&!u.dead).length-old===fsh,'all free Shades came: '+k.G().units.filter(u=>u.def==='cr-shade'&&!u.dead).length+' of '+fsh);
 if(!wy)ok(cr().omen&&cr().omen.at===cr().hearts[0].at,'everyone sees the Wyrm coming');
 /* the attack */
 await k.to('Move','prep');k.wipe();if(cr().god.st!=='walk')R.wake();R.godPlan();await k.to('Recruit');k.see(9);const ab=[...w.document.querySelectorAll('#crgod .atk button')];ok(ab.length===4,'four attacks');const en=ab.filter(b=>!b.disabled);en[en.length-1].click();ok(cr().god.atk.k===en[en.length-1].dataset.id&&cr().god.atk.t===G().turn+1,'chosen: '+cr().god.atk.k);ok(!sn().god.atk,'secret until Recruit is over');k.see(1);ok(/The god chooses/.test(w.document.getElementById('crbar').textContent),'the bar says so');const kk=cr().god.atk.k;k.next();ok(sn().god.atk&&sn().god.atk.k===kk,'then everyone sees it');
 /* picking on the map */
-k.see(9);await k.to('Draw');k.see(9);cr().mana=30;U.book(true);ok(w.document.querySelectorAll('#crbook .crbt').length===18,'18 tiles');const dr=[...w.document.querySelectorAll('#crbook .crbt:not(:disabled)')].map(b=>b.dataset.id);ok(dr.length>0,'castable: '+dr);
+k.see(9);await k.to('Draw');k.see(9);cr().mana=30;U.book(true);ok(w.document.querySelectorAll('#crbook .crbt').length===20,'20 tiles');const dr=[...w.document.querySelectorAll('#crbook .crbt:not(:disabled)')].map(b=>b.dataset.id);ok(dr.length>0,'castable: '+dr);
 if(dr.length){U.cast(dr[0]);const c0=cr().cnt;for(let i=0;i<6&&U.pick;i++){const now=w.document.querySelector('#crask .pri');if(now){now.click();break}const p=U.pick;if(p.o)w.document.querySelector('.crako button').click();else{ok(!!w.document.getElementById('crpick'),'lit spaces');D().api.select?D().api.select(+Object.keys(p.ok)[0]):U.cell(+Object.keys(p.ok)[0])}}ok(!U.pick&&cr().cnt===c0+1,'cast from the book by clicks')}
 /* giving up */
 ok(!!w.document.getElementById('crquit'),'a button to give up');const cg=god({c:'quit'});ok(!cg&&!P.on()&&cr().gp.out,'given up');ok(typeof god({c:'glow',from:cr().next[0],to:0})==='string','nothing left to choose');await k.to('Recruit');ok(!w.document.getElementById('crgod'),'no panel');k.next();ok(G().turn>0,'the game goes on');

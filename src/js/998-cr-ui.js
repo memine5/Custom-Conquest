@@ -196,7 +196,7 @@ function crNextWord() {
   if (C.god.st === "walk") {
     var a = crAtkSeen();
     if (!a && crHidMe("atk")) return { ic: "👁️", t: "The god chooses", d: "Its next attack is shown when Recruit is over." };
-    return a ? { ic: CRATK[a.k].ic, t: CRATK[a.k].n, d: "Turn " + a.t + ": " + CRATK[a.k].d, hot: a.t === G.turn } : null;
+    return a ? { ic: CRATK[a.k].ic, t: CRATK[a.k].n, d: "Turn " + a.t + ": " + crAtkD(a.k), hot: a.t === G.turn } : null;
   }
   if (C.god.st === "sleep") {
     var n = CRWAKE - G.turn;
@@ -224,7 +224,7 @@ function crBar() {
   var C = G.cr,
     g = crGod(),
     nx = crNextWord(),
-    sig = JSON.stringify([C.hearts, C.god, crCount(), C.mana, C.fed, crSpellSig(), C.omen, C.fallen, C.next.length, G.turn, G.ph, CRUI.open, acting === 9, C.gp, isOff(acting)]);
+    sig = JSON.stringify([C.hearts, C.god, crCount(), C.mana, C.fed, crSpellSig(), C.omen, C.fallen, C.next.length, crParts(), C.hsh, G.turn, G.ph, CRUI.open, acting === 9, C.gp, isOff(acting)]);
   if (b && b.dataset.sig === sig && b.parentNode === wrap) return;
   if (!b) {
     b = mk("div");
@@ -263,6 +263,11 @@ function crBar() {
     hs.appendChild(e);
   });
   top.appendChild(hs);
+  if (crParts().length) {
+    var pt = mk("span", crParts().map(function (id) { return CRPART[id].ic; }).join(""), "crn crparts");
+    pt.title = "Parts of the god: " + crParts().map(function (id) { return CRPART[id].n; }).join(", ");
+    top.appendChild(pt);
+  }
   var n = mk("span", "🕸️ " + crCount(), "crn");
   n.title = crCount() + " corrupted spaces";
   top.appendChild(n);
@@ -298,10 +303,13 @@ function crBar() {
       });
     }
   }
+  crParts().forEach(function (id) {
+    line(CRPART[id].ic, CRPART[id].n, CRPART[id].d);
+  });
   if (g) line("👁️", "The Waking God, " + C.god.hp + "/" + C.god.mhp + " HP", "It can lose " + Math.max(0, crThird() - crLostNow()) + " more HP this turn. It walks 1 space a turn to the nearest capital.");
   C.hearts.forEach(function (h) {
     var K = crKd(h),
-      r = line(h.dead ? "💔" : K.ic, K.n + (h.dead ? " (broken)" : ", " + h.hp + "/" + h.mhp + " HP"), h.dead ? K.off : K.on + " When it breaks: " + K.off, h.dead ? "good" : "");
+      r = line(h.dead ? "💔" : K.ic, K.n + (h.dead ? " (broken)" : ", " + h.hp + "/" + h.mhp + " HP" + ["", ", Tough", ", can’t be attacked"][crHeartSafe(unitById(h.uid))]), h.dead ? K.off : K.on + " When it breaks: " + K.off, h.dead ? "good" : "");
     if (!h.dead) {
       r.tabIndex = 0;
       r.setAttribute("role", "button");
@@ -382,7 +390,9 @@ window.RealmCr = {
   taint: crTaint,
   clean: crClean,
   spawn: crSpawn,
-  unseen: crUnseen,
+  get unseen() {
+    return crUnseen;
+  },
   fall: crFall,
   check: function () {
     crHoldFast();

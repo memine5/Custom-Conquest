@@ -1098,7 +1098,7 @@ function crManaIn() {
   var C = G.cr;
   if (C.manT === G.turn) return;
   C.manT = G.turn;
-  C.mana = Math.max(0, Math.min(crManaMax(), crCount()) - (C.wth || 0));
+  C.mana = Math.max(0, Math.min(crManaMax(), crCount()) - (C.wth || 0)) + (C.xm && C.xm.t === G.turn ? C.xm.n : 0);
 }
 function crCost(id) {
   return Math.max(1, CRSPELL[id].c - (crLives("wrath") ? 1 : 0));
@@ -1110,6 +1110,7 @@ function crMayCast(id, m) {
   if (!S || S.m.indexOf(m) < 0 || C.mana < crCost(id) || C.god.st === "dead") return false;
   /* Silence stops surprise spells, not Omens */
   if (!S.omen && sSilenced(9)) return false;
+  if (S.once && C.cast && C.cast.t === G.turn && C.cast.ids[id]) return false;
   if (S.omen && (C.sp || !C.hearts.some(function (h) { return h.dead; }))) return false;
   return !S.open || S.open();
 }
@@ -1158,6 +1159,8 @@ function crCastNow(id, t) {
   return null;
 }
 function crWhere(t) {
+  /* no place on the map: a contract, the debts */
+  if (!t.at.length) return "";
   /* spells that help the god’s side only say where */
   if (/^(creep|root|grave|tide)$/.test(t.id)) return t.id === "tide" || t.c === undefined ? "" : "Around " + cells[t.c].name + ".";
   if (t.ks.length && t.ks.length < 4)
@@ -1195,7 +1198,7 @@ function crHappen(t) {
     });
   var who = crWhere(t);
   log(S.ic + (t.land ? " " + S.n + " lands. " : " " + (crGpOn() ? crGpName() : "The god") + " casts " + S.n + ". ") + (who ? who + " " : "") + s);
-  chPush({ k: 9, c: "crs-" + t.id, at: t.hid ? -1 : t.c === undefined ? t.at[0] : t.c, y: "p", l: (who ? who + " " : "") + s });
+  if (t.id !== "bargain") chPush({ k: 9, c: "crs-" + t.id, at: t.hid || !t.at.length ? -1 : t.c === undefined ? t.at[0] : t.c, y: "p", l: (who ? who + " " : "") + s });
 }
 /* the prepared Omen lands where its group is now */
 function crOmenNow() {
@@ -1267,6 +1270,8 @@ function crDrive() {
       var R = G.cr.run,
         live = crLive();
       if (!R) return;
+      /* a contract is open: the step goes on after the answer (998-cr-bargain) */
+      if (G.cr.barg) return;
       if (live && !R.p && crHoldOn(R)) return crArm(350);
       if (R.p) {
         var p = R.p;
@@ -1330,14 +1335,14 @@ function crStay() {
   if (!crOn() || NET.role === "guest" || !G.ph || (G.win && G.win.over)) return false;
   var C = G.cr;
   if (C.run) crKeepUp();
-  if (!C.run) return false;
+  if (!C.run && !C.barg) return false;
   C.held = G.turn + ":" + G.ph;
   return true;
 }
 /* from commit: start again what a loaded game or a lost timer left lying, and keep the Omen on its group */
 function crKeepUp() {
   crOmenKeep();
-  if (!G.cr.run || CRDRV || CRT) return;
+  if (!G.cr.run || CRDRV || CRT || G.cr.barg) return;
   if (crLive()) crArm(60);
   else crDrive();
 }

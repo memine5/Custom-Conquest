@@ -29,11 +29,13 @@ function crShield(a) {
     a[1] = w;
     return true;
   }
-  if (t.def === "cr-heart") return crHalf(a);
+  if (t.def === "cr-heart") return crHeartSafe(t) === 2 ? false : crHalf(a);
   if (t.def === "cr-god") {
     var left = crThird() - crLostNow();
     if (left <= 0) return false;
     a[3] = Math.min(a[3] || 1, left, t.hp);
+    if (crHasPart("blood")) G.cr.bl = (G.cr.bl || 0) + a[3];
+    if (crCoreSaves(a[0], t, a[3])) return false;
     g.elN = crLostNow() + a[3];
     g.elT = G.turn;
   }
@@ -59,7 +61,8 @@ function crCut(b) {
     })
   ) {
     if (b.crs === undefined) b.crs = b.round;
-    if (b.round - b.crs >= 3) why = "The Heart still beats. The attack goes on next turn.";
+    if (us.every(function (u) { return crHeartSafe(u) === 2; })) why = "The contract protects this Heart. It can’t be attacked now.";
+    else if (b.round - b.crs >= 3) why = "The Heart still beats. The attack goes on next turn.";
   } else {
     delete b.crs;
     if (
@@ -88,9 +91,11 @@ function crHeartDies(t, x) {
       return crCor(n);
     });
   h.by = by;
+  CRFREE++;
   done.forEach(function (n) {
     crClean(n, by);
   });
+  CRFREE--;
   var g = crGod();
   if (g) {
     C.god.mhp -= 10;
@@ -133,6 +138,7 @@ function crHoldFast() {
     if (!h.dead) keep(h, h.at, "cr-heart");
   });
   if (C.god.st === "walk") keep(C.god, C.god.at, "cr-god");
+  crBleed();
   crReturn();
   crBreath();
 }
@@ -165,6 +171,7 @@ function crWake() {
   if (at < 0) return;
   var u = addUnit("cr-god", 9, at),
     hp = CRGHP[C.n] + 10 * hs.length + (C.fed || 0);
+  if (crHasPart("hide")) hp = Math.ceil(hp * 1.25);
   u.hp = u.mhp = hp;
   u.left = 0;
   u.bd = { n: 4, d: 12 };
@@ -174,25 +181,46 @@ function crWake() {
   crFx({ k: "wake", at: [at] });
   log("👁️ The god wakes at " + cells[at].name + " with " + hp + " HP!");
 }
-function crGodStep() {
+/* the spaces it walks over next, towards the nearest capital: one, or two with Wings */
+function crGodPath() {
   var g = crGod(),
-    d = crDist(crCaps());
-  if (!g || !d[g.at]) return undefined;
-  return cells[g.at].nb
-    .filter(function (w) {
-      return d[w] !== undefined && d[w] < d[g.at];
-    })
-    .sort(function (a, b) {
-      return (cells[a].sea ? 1 : 0) - (cells[b].sea ? 1 : 0) || a - b;
-    })[0];
+    d = crDist(crCaps()),
+    out = [];
+  if (!g) return out;
+  for (var at = g.at, i = crHasPart("wings") ? 2 : 1; i > 0 && d[at]; i--) {
+    at = cells[at].nb
+      .filter(function (w) {
+        return d[w] !== undefined && d[w] < d[at];
+      })
+      .sort(function (a, b) {
+        return (cells[a].sea ? 1 : 0) - (cells[b].sea ? 1 : 0) || a - b;
+      })[0];
+    if (at === undefined) break;
+    out.push(at);
+  }
+  return out;
 }
-/* three spaces in a line from the god */
+function crGodStep() {
+  return crGodPath().pop();
+}
+/* the way to a space it said it would land on, in reach of its walk */
+function crGodWay(to) {
+  var p = crGodPath(),
+    at = crGod().at;
+  if (p[p.length - 1] === to) return p;
+  if (cells[at].nb.indexOf(to) >= 0) return [to];
+  var by = cells[at].nb.filter(function (w) {
+    return !cells[w].dungeon && cells[w].nb.indexOf(to) >= 0;
+  })[0];
+  return by === undefined ? [] : [by, to];
+}
+/* three spaces in a line from the god, five with Many Eyes */
 function crLine(at, a) {
   var o = [a],
     vx = cells[a].p[0] - cells[at].p[0],
     vy = cells[a].p[1] - cells[at].p[1],
     p = at;
-  for (var i = 0; i < 2; i++) {
+  for (var i = 0, more = crHasPart("eyes") ? 4 : 2; i < more; i++) {
     var c = cells[o[o.length - 1]],
       nx = c.nb
         .filter(function (w) {
@@ -300,7 +328,7 @@ function crHitAll(n, us, lab, ic, amt, spell) {
     try {
       us.forEach(function (u) {
         if (u.dead || u.cd) return;
-        dealHit({ u: g || fk, o: 9, r: 6, v: 7, hit: true }, u, res, amt || 1);
+        dealHit({ u: g || fk, o: 9, r: 6, v: 7, hit: true, nd: 1 }, u, res, amt || 1);
       });
     } finally {
       CTX = oc;
@@ -339,7 +367,7 @@ function crGodAttack(a, g) {
         var d = def(u.def);
         return a.at.indexOf(u.at) >= 0 && crTeam(u) && !crBld(u) && d && !d.elite && !u.on;
       }),
-    ).slice(0, 5);
+    ).slice(0, crHasPart("maw") ? 10 : 5);
     if (!us.length) log("🦷 Devour: nobody is in reach.");
     var by = {};
     us.forEach(function (u) {
@@ -368,17 +396,22 @@ function crGodMove() {
   if (!g || C.god.t === G.turn) return;
   var a = C.god.atk;
   if (a && a.t !== G.turn) a = null;
-  var to = a && a.k === "crush" ? a.at[0] : crGodStep();
+  var way = a && a.k === "crush" ? crGodWay(a.at[0]) : crGodPath(),
+    to = way[way.length - 1];
   if (to !== undefined) {
-    var bl = slBlocker(g.at, to, 9);
+    var bl = slBlocker(g.at, way[0], 9, crHasPart("wings"));
     if (bl) crBreakWall([g], bl);
     else {
-      var from = g.at;
-      g.at = to;
-      C.god.at = to;
-      crRoute([g], [from, to], 0);
-      trigTraps(to, 9, [g]);
-      stormSurge(to, 9, true, from);
+      var from = g.at,
+        was = from;
+      crRoute([g], [from].concat(way), 0);
+      way.forEach(function (n) {
+        g.at = n;
+        C.god.at = n;
+        trigTraps(n, 9, [g]);
+        stormSurge(n, 9, true, was);
+        was = n;
+      });
       crFx({ k: "step", at: [to], from: from, a: a && a.k === "crush" ? "crush" : "" });
       if (a && a.k === "crush") {
         var us = G.units.filter(function (u) {
@@ -386,7 +419,11 @@ function crGodMove() {
         });
         if (us.length) crHitAll(to, us, "Crushing Step", "🦶");
       }
-      if (crTaint(to, true)) crFx({ k: "crack", at: [to] });
+      way = way.filter(function (n) {
+        return crTaint(n, true);
+      });
+      if (way.length) crFx({ k: "crack", at: way });
+      if (crGod()) crTendrils(g);
     }
   }
   /* the step comes first: a Gaze never stuns the defenders of the capital it walks into */

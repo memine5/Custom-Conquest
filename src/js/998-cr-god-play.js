@@ -14,7 +14,7 @@ function crGpStep() {
   if (ph === "Draw") return "draw";
   if (ph === "Move") return G.ms === "prep" ? "go" : "";
   if (ph === "Combat") return G.cs === "prep" ? "fight" : "";
-  return ph === "Conquest" ? "conq" : ph === "Recruit" ? "recruit" : "";
+  return ph === "Conquest" ? "conq" : ph === "Recruit" ? "recruit" : ph === "Income" ? "income" : "";
 }
 /* ---- questions ---- */
 function crCorAll(dun) {
@@ -444,7 +444,9 @@ function crGpNo(id, L) {
         return CRSTEPN[x];
       })
       .join(" or ");
+  if (C.barg) return "The contract is still open";
   if (C.run) return "Another spell is being cast";
+  if (S.once && C.cast && C.cast.t === G.turn && C.cast.ids[id]) return "Once a turn";
   if (crManaLeft() < crCost(id)) return "Not enough mana";
   if (S.omen && C.sp) return "One Omen at a time";
   if (
@@ -455,7 +457,7 @@ function crGpNo(id, L) {
   )
     return "Needs a broken Heart";
   if (!S.omen && sSilenced(9)) return "The god is Silenced";
-  if (S.open && !S.open()) return { fog: "The Heart of Veils already hides them", feed: "The god has had enough", rotb: "The Heart of Rot is broken", judge: "The god is still asleep" }[id] || "Not now";
+  if (S.open && !S.open()) return { fog: "The Heart of Veils already hides them", feed: "The god has had enough", rotb: "The Heart of Rot is broken", judge: "The god is still asleep", bargain: crLosing() ? "Nothing to offer now" : "Only while the god is losing", debt: "Nobody took a bargain" }[id] || "Not now";
   if (id === "tide" && !crTideAt().length) return "Nothing is left to corrupt";
   if (id === "rotb" && !crCorGroups(L).length) return "No target";
   return crAskNext(id, L, []) === "" ? "No target" : "";
@@ -713,6 +715,12 @@ function crGpIntent(it) {
       h.kd = it.kd;
       crSpreadPlan();
       return "";
+    case "part":
+      var p = crPartOpen();
+      if (!p) return "Parts are picked in Draw on turns 3, 6 and 9.";
+      if (crRowParts(p.r).indexOf(it.id) < 0) return "Pick one of the three parts.";
+      p.id = it.id;
+      return "";
     case "glow":
       var f = +it.from,
         to = +it.to,
@@ -747,7 +755,9 @@ function crGpIntent(it) {
 function crGpWant(m) {
   if (!G || !G.cr || (G.win && G.win.over)) return false;
   if (m === "setup") return true;
-  if (m === "draw" && G.cr.next.length) return true;
+  /* Income only opens for the debts */
+  if (m === "income") return !crGpNo("debt", crAskLook());
+  if (m === "draw" && (G.cr.next.length || crPartOwed())) return true;
   if (m === "recruit" && ((crFreeSh() > 0 && crSpotAll().length) || crGod() || !crWyNo() || (crManaLeft() >= crPrice("cr-lurker") && crSpotAll().length))) return true;
   var L = crAskLook();
   return Object.keys(CRSPELL).some(function (id) {

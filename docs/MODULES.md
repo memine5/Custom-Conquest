@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 199 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 962 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 966 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -94,7 +94,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `900-anim-reliability.js` | 89 | Animation reliability: forget old animation memory on a new game / join, never stay "busy" forever | newGame, importMap, commit, render, runAnims |
 | `901-hidden-popup.js` | 32 | Hidden-reason popup: a short text popup (like the artifact one) when a secret reason stops something |  |
 | `902-damage-inset.js` | 107 | Damage inset: damage outside combat (cards, Storm surge, traps) plays in a small cut-out camera in the top right corner, with a title and a line about what happened. The main camera stays where it is. It sits over the map, not the side tab. | viewBox4 |
-| `903-lockin-concede-spectate.js` | 451 | Auto lock-in, conceding, and spectators | humanSeats, fogged, applyIntent, nextPhase, snapshot, broadcast, netMapAll, perform, guestMsg, render |
+| `903-lockin-concede-spectate.js` | 452 | Auto lock-in, conceding, and spectators | humanSeats, fogged, applyIntent, nextPhase, snapshot, broadcast, netMapAll, perform, guestMsg, render |
 | `904-card-space-pick.js` | 209 | Picking spaces for cards: map picks for groups, banner, dim/pulse, reasons, confirm popup at the space | fxWhyNot, renderFx |
 | `905-battle-arena.js` | 1213 | Battle arena: battles play in a themed box in the middle of the screen instead of zooming the map | showRolls, bash, hitOnly, bashFlushAll, clearRolls, rndBar, blay, rtStart, rfStart, camBattle, rtPop, castleCapAnim, dfxShow, animForget, rwUI, pfxTop, polLayer, drawTokens, pkBar, render, watchBattles |
 | `906-card-popup.js` | 169 | Card choices as a popup next to the space: the unit / option rows of a card move out of the bottom box into a small popup at the space they belong to. Unit cards: click a space with an eligible unit first, then pick from that space's list. Cards without a space (a player, a number) keep the small bottom box. Phones get a bottom sheet. | renderFx |
@@ -302,27 +302,31 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-music-mood.js` | 247 | Who is ahead, who is in danger: the mood of the music |  |
 | `998-music.js` | 320 | Background music | showScreen, lobSound, endScene, polWin, koScene, uiSound, momSound |
 | `998-boss-tips.js` | 119 | Boss popups (Request JI): what a Worldbound or home boss has, does and gives | bossTipDef |
-| `998-cr-core.js` | 881 | Corruption (the mode against the Waking God), step 1: rules | nextPhase, startBattles, startLobby, winEnd, allyWinCheck, allyIntent, dungeons, holdsR, income, mvOf, rollSet, dealHit, commit, doConcede, applyIntent |
-| `998-cr-minions.js` | 942 | Corruption, step 1: the minions | def, kw, autoHid, settle |
-| `998-cr-god.js` | 398 | Corruption, step 1: the Hearts' protection and the god | setSt |
+| `998-cr-core.js` | 900 | Corruption (the mode against the Waking God), step 1: rules | nextPhase, startBattles, startLobby, winEnd, allyWinCheck, allyIntent, dungeons, holdsR, income, mvOf, rollSet, dealHit, commit, doConcede, applyIntent |
+| `998-cr-minions.js` | 945 | Corruption, step 1: the minions | def, kw, autoHid, settle |
+| `998-cr-god.js` | 435 | Corruption, step 1: the Hearts' protection and the god | setSt |
 | `998-cr-sight.js` | 153 | Corruption, step 1: what everyone sees | pcClear, shownTo, fogged, hidU, losVisFor, updateFog, snapshot |
-| `998-cr-map.js` | 281 | Corruption, step 1: what lies on the map | render, markTxt |
-| `998-cr-fx.js` | 715 | Corruption, step 1: pictures, sounds and scenes | render |
-| `998-cr-ui.js` | 425 | Corruption, step 1: choosing the mode, its lobby, the bar on the map, gold for teammates | enterLobby, setCfg, renderLobby, lsRead, rpCounts, render |
-| `998-cr-text.js` | 225 | Corruption, step 1: what players can read about it | tipKey |
-| `998-cr-spells.js` | 1378 | Corruption, step 2: the god's spells | rollSet, cardById |
+| `998-cr-map.js` | 286 | Corruption, step 1: what lies on the map | render, markTxt |
+| `998-cr-fx.js` | 717 | Corruption, step 1: pictures, sounds and scenes | render |
+| `998-cr-ui.js` | 435 | Corruption, step 1: choosing the mode, its lobby, the bar on the map, gold for teammates | enterLobby, setCfg, renderLobby, lsRead, rpCounts, render |
+| `998-cr-text.js` | 256 | Corruption, step 1: what players can read about it | tipKey |
+| `998-cr-spells.js` | 1383 | Corruption, step 2: the god's spells | rollSet, cardById |
 | `998-cr-spell-ai.js` | 89 | Corruption, step 2: what the game's own god casts |  |
 | `998-cr-spell-fx.js` | 691 | Corruption, step 2: how a spell looks and sounds | render |
 | `998-cr-cards.js` | 345 | Corruption, step 3: the players' cards against the god | buildPile, startLobby, doPlayFx, trapHit, setSt, sMobile, autoHid, contested, fxOptsBase, fxOpts |
 | `998-cr-counter.js` | 261 | Corruption, step 3: stopping the god's surprise spells | doCounter, counterNeeded, applyIntent0 |
 | `998-cr-card-text.js` | 116 | Corruption, step 3: what cards say in this mode | mk |
-| `998-cr-score.js` | 153 | Corruption, step 4: score | doPlayFx, crGift |
+| `998-cr-score.js` | 172 | Corruption, step 4: score | doPlayFx, crGift |
 | `998-cr-champ.js` | 646 | Corruption, step 4: the fallen play a champion of the god | applyIntent, perform, humanSeats, ctl, phaseIdle, nextPhase, rwNeed, movers, retreatOptions, ifWho, ifOpts, chimeras, computeReach, kw, planSeen, logViewer, fogged, losVisFor, snapshot, render, seatOpenFor |
 | `998-cr-champ-ui.js` | 384 | Corruption, step 4: what a champion looks like and how it is played on the screen | movable, tokClick, tokDown, pickBar, archmages, nextLabel, renderHand, renderHandBar, renderBuy, render |
-| `998-cr-godseat.js` | 337 | Corruption, step 5: a player as the god | startLobby, setCfg, giveSeat, buildLobbyDom, renderLobby, humanSeats, seatsChanged, phaseIdle, seatOpenFor, applyIntent, nextPhase, snapshot |
-| `998-cr-god-play.js` | 787 | Corruption, step 5: what a player god can choose |  |
-| `998-cr-god-ui.js` | 859 | Corruption, step 5: the god's screen | select, render |
+| `998-cr-godseat.js` | 343 | Corruption, step 5: a player as the god | startLobby, setCfg, giveSeat, buildLobbyDom, renderLobby, humanSeats, seatsChanged, phaseIdle, seatOpenFor, applyIntent, nextPhase, snapshot |
+| `998-cr-god-play.js` | 797 | Corruption, step 5: what a player god can choose |  |
+| `998-cr-god-ui.js` | 987 | Corruption, step 5: the god's screen | select, render |
 | `998-cr-god-fx.js` | 189 | Corruption, step 5: scenes, sounds and sharing | nextPhase, trackDead |
+| `998-cr-parts.js` | 266 | Corruption, step 6: the parts the god grows | shownTo, crUnseen, smkHidFor, snapshot, applyIntent, rollSet |
+| `998-cr-bargain.js` | 689 | Corruption, step 6: dark bargains and debts | rollSet, kw, contested, applyIntent, gqExpire, snapshot |
+| `998-cr-parts-fx.js` | 232 | Corruption, step 6: how the parts look | crGodArt |
+| `998-cr-bargain-ui.js` | 318 | Corruption, step 6: the contract on the screen | render, select, tokClick |
 | `998-creature-walk.js` | 321 | Everything that walks by itself moves when Go starts, together with the players' plans | nextPhase, commit, log, render |
 | `998-d6-floor.js` | 26 | -1 effects never make a d6 roll worse (Request JG) | rollSet |
 | `998-depths-gate.js` | 12 | Dungeon depths: the turn waits for the Leave / Go deeper choice (Request IN) | nextPhase |
