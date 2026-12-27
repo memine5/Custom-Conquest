@@ -29,6 +29,7 @@ function crShield(a) {
     a[1] = w;
     return true;
   }
+  if (t.def === "cr-heart") return crHalf(a);
   if (t.def === "cr-god") {
     var left = crThird() - crLostNow();
     if (left <= 0) return false;
@@ -274,8 +275,9 @@ function crGodPlan() {
   C.god.atk = { k: p.k, at: p.at, t: G.turn + 1 };
 }
 /* one hit on each of these units, shown as one event on the space */
-function crHitAll(n, us, lab, ic, amt) {
-  var g = crGod(),
+function crHitAll(n, us, lab, ic, amt, spell) {
+  /* a spell counts as a card, so what protects from cards protects from it */
+  var g = spell ? null : crGod(),
     fb = { at: n, att: {}, round: 0, log: [], remote: {}, assist: {}, hx: [], rx: [] },
     res = { kill: [], cap: [] },
     /* a spell has no attacker while the god sleeps */
@@ -299,9 +301,10 @@ function crHitAll(n, us, lab, ic, amt) {
     /* one number for each stack: what it lost, not the force of the blow */
     var by = {};
     us.forEach(function (u) {
-      if (!hp0[u.id]) return;
+      var lost = hp0[u.id] ? (u.dead || u.cd ? hp0[u.id] : hp0[u.id] - u.hp) : 0;
+      if (!(lost > 0)) return;
       var q = u.owner + "|" + u.def;
-      (by[q] = by[q] || { ao: 9, ad: (g || fk).def, to: u.owner, td: u.def, a: 0 }).a += Math.min(amt || 1, hp0[u.id]);
+      (by[q] = by[q] || { ao: 9, ad: (g || fk).def, to: u.owner, td: u.def, a: 0 }).a += lost;
     });
     cx.hx.splice(0, cx.hx.length);
     Object.keys(by).forEach(function (q) {

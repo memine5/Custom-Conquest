@@ -302,6 +302,7 @@ FX[ecId("Watchfire")] = function (k) {
         nu++;
       }
     });
+    nu += crExpose(area);
     (G.traps || []).forEach(function (t) {
       if (t.o !== k && !allied(t.o, k) && area[t.at] && t.hid) {
         t.hid = false;
@@ -528,7 +529,7 @@ FXSPEC[ecId("Long Shadow")] = ["gat"];
         tg = [];
       if (u0.lsd)
         G.units.forEach(function (x) {
-          if (!x.dead && !x.cd && x.owner !== 9 && x.owner !== u0.owner && foe(u0.owner, x.owner) && x.def !== "castle" && x.def !== "fort" && tg.indexOf(x.at) < 0) tg.push(x.at);
+          if (!x.dead && !x.cd && !neut(x) && x.owner !== u0.owner && foe(u0.owner, x.owner) && x.def !== "castle" && x.def !== "fort" && tg.indexOf(x.at) < 0) tg.push(x.at);
         });
       else
         cells.forEach(function (c, n) {

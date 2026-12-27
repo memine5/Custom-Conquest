@@ -373,7 +373,7 @@ function smkDist(from) {
 /* Backstab: would a move from `from` into `n` come from behind an enemy group there (between it and its capital)? */
 function smkBsHit(from, n, seat) {
   var foes = G.units.filter(function (u) {
-    return u.at === n && !u.dead && !u.cd && u.owner !== 9 && foe(seat, u.owner);
+    return u.at === n && !u.dead && !u.cd && !neut(u) && foe(seat, u.owner);
   });
   if (!foes.length) return false;
   var ow = foes[0].owner,

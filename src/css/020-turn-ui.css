@@ -1267,6 +1267,12 @@ body.mob #crbar .crtop{gap:8px;padding:5px 10px}
 #crwarn{pointer-events:auto;margin-top:5px;max-width:100%;padding:4px 12px;border-radius:14px;border:1px solid #f0b8ff;background:#3a1050;color:#ffe3f6;font-size:.82rem;font-weight:600;min-height:0;white-space:normal}
 #crbar:has(#crwarn)~.crcard{top:82px}
 .cromi{font:12px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}
-body.inarena .crcard,body.inarena .crarrow,body:has(#momov) .crcard{visibility:hidden}
+body.inarena .crcard:not(.ctr,.cut),body.inarena .crarrow,body:has(#momov) .crcard:not(.ctr,.cut){visibility:hidden}
 body.mob .crcard{top:42px;padding:7px 11px;font-size:.92em}
 body.mob #crwarn{padding:3px 10px;font-size:.76rem}body.mob #crbar:has(~.crcard) #crwarn{display:none}
+/* Corruption, step 3: stopping a spell */
+.crcard.ctr{cursor:default}.crcard.ctr,.crcard.cut{z-index:60}.crcard .crctr{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;margin-top:8px;padding:7px 12px;border-radius:8px;border:1.5px solid #ffd76a;background:#4a2f08;color:#fff0c4;min-height:44px;justify-content:center}.crcard .crctr:hover{background:#6b4610}.crcard .crctr b{font-size:1rem}.crcard .crctr small{font-size:.76rem;opacity:.85}
+.crcwt{font-size:.8rem;margin-top:6px;color:#cdb6ea}
+.crcard .crline{position:absolute;left:0;right:0;bottom:0;height:4px;background:#ffd76a;transform-origin:0 50%;display:block}
+.crcard.cut{border-color:var(--ck)}.crcard.cut svg{opacity:1}.crcard.cut svg path{stroke:var(--ck)}.crcard.cut .crcw{color:#fff}
+.cxcard.cxout{opacity:.62;filter:grayscale(.85)}.cxcard .cxwhy{color:#ffb0a0;font-weight:600}

@@ -8,7 +8,7 @@ HOWTO.splice(
   0,
   [
     "Corruption mode",
-    "<p class='hwlead'>One to eight players fight together against the Waking God. Pick Corruption when you host or start a game.</p><ul><li>Everyone is allied, sees what the others see and can <b>give gold</b> to a teammate once a turn in the Players card.</li><li><b>Corrupted Hearts</b> spread corruption. The spaces that turn next glow a turn ahead. A region with a corrupted space pays nothing, and nobody can recruit there.</li><li><b>Clean</b> a space by keeping a group on it through two Conquest phases in a row, without enemies there. Breaking a Heart cleans every space within 2 spaces of it.</li><li>Each Heart has a power while it lives and gives the team a gift when it breaks.</li><li>Minions appear on corruption near the Hearts and move when Go starts, right after your plans.</li><li>From turn 2 the god casts <b>spells</b> with its mana, the same mana that buys its minions. A black card shows each one.</li><li>The strongest spells are <b>Omens</b>: you see them a turn ahead. Falling Star and Judgement follow one group, so move it away from the others or split it up.</li><li>The <b>god</b> wakes on turn 10, or a turn after the last Heart breaks. It shows its next attack a turn ahead.</li><li>Your team wins when the god dies. It loses when more than half of the capitals have fallen.</li><li>Leave some units at home. An empty capital falls to a single minion.</li></ul><p>The Corruption tab lists every Heart, minion, spell and attack.</p>",
+    "<p class='hwlead'>One to eight players fight together against the Waking God. Pick Corruption when you host or start a game.</p><ul><li>Everyone is allied, sees what the others see and can <b>give gold</b> to a teammate once a turn in the Players card.</li><li><b>Corrupted Hearts</b> spread corruption. The spaces that turn next glow a turn ahead. A region with a corrupted space pays nothing, and nobody can recruit there.</li><li><b>Clean</b> a space by keeping a group on it through two Conquest phases in a row, without enemies there. Breaking a Heart cleans every space within 2 spaces of it.</li><li>Each Heart has a power while it lives and gives the team a gift when it breaks.</li><li>Minions appear on corruption near the Hearts and move when Go starts, right after your plans.</li><li>From turn 2 the god casts <b>spells</b> with its mana, the same mana that buys its minions. A black card shows each one.</li><li>The strongest spells are <b>Omens</b>: you see them a turn ahead. Falling Star and Judgement follow one group, so move it away from the others or split it up.</li><li><b>Your cards</b> work against the god’s side. Cards that play differently here say so. A few cards are not in this mode, the Decks tab shows them greyed out.</li><li>Premonition, Counterspell and Unweave stop a surprise spell. If somebody on your team can stop one, its black card waits 6 seconds and shows a <b>Counter</b> button to them.</li><li>The <b>god</b> wakes on turn 10, or a turn after the last Heart breaks. It shows its next attack a turn ahead.</li><li>Your team wins when the god dies. It loses when more than half of the capitals have fallen.</li><li>Leave some units at home. An empty capital falls to a single minion.</li></ul><p>The Corruption tab lists every Heart, minion, spell and attack.</p>",
     "🕸️",
   ],
 );
@@ -30,6 +30,10 @@ GTERMS.push(
   [
     "Omen",
     "A spell or a Nightmare Wyrm that is shown a turn before it comes. Falling Star and Judgement follow one group, and the biggest part if it splits up. They fade when every unit they marked is gone.",
+  ],
+  [
+    "Surprise spell",
+    "Any spell of the god that is not an Omen. Premonition, Counterspell and Unweave can stop it before it happens. The god loses its mana and can’t cast that spell again this turn, but it may cast a different one.",
   ],
   ["Rising dead", "Units of your team that the god’s side destroys on a corrupted space rise there as Shades two turns later at the start of the turn. Cleaning the space stops them. The space shows how many are waiting."],
   [
@@ -121,6 +125,34 @@ function crTab(B) {
   Object.keys(CRATK).forEach(function (k) {
     card(CRATK[k].ic + " " + CRATK[k].n, "", [CRATK[k].d]);
   });
+  head("🃏 Your cards against the god", "Enemies and other players on your cards mean the god’s side. Cards that play differently here say so while you play this mode.");
+  card("How cards work here", "", [
+    "Corrupted land counts as enemy land, and the god’s spells count as its Event cards.",
+    "Gold that the god would owe you comes from the bank.",
+    "Minions have a price for cards that ask for one. A Shade costs 1g, a Lurker or a Watcher 5g and a Dread Hulk 10g.",
+    "The god, Hearts and Nightmare Wyrms can’t be Frozen, Stunned, moved, transformed, taken over or made to vanish. Damage works on them. One card takes at most half of a Heart’s full HP.",
+    "The god can’t see tricks. It attacks illusions and does not notice hidden units, units in smoke and Traps.",
+    "Capturing a space does not clean it. Cards that capture only work on clean spaces.",
+    "Nothing you play hurts a teammate, and no card takes gold from one.",
+    "Premonition, Counterspell and Unweave stop surprise spells of the god, but not Omens.",
+    "A Shield, Shield of Faith or Banish keeps a group safe from Omens. Sanctuary and Unyielding don’t.",
+  ]);
+  var ls = {};
+  Object.keys(CROUT)
+    .concat(Object.keys(CRPAIR))
+    .forEach(function (id) {
+      var c = cardById(id),
+        d = c && deckById(c.deck),
+        y = crWhyOut(id, true);
+      if (c) (ls[y] = ls[y] || []).push(c.name + (d ? " (" + d.name + ")" : ""));
+    });
+  card(
+    "Cards that are not in Corruption",
+    "",
+    Object.keys(ls).map(function (y) {
+      return ls[y].join(", ") + ". " + (y === CRALONE ? "Only left out when you play alone." : y);
+    }).concat("The Treasure option Squall and the Boons Fickle Gift and Changeling are left out too."),
+  );
   B.appendChild(w);
 }
 (function () {

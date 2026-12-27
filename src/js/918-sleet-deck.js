@@ -206,7 +206,7 @@ function slBlocker(from, to, seat, noWalls) {
   var hit = null;
   /* Walls let Flying units pass; a Shield never blocks movement */
   slWalls().forEach(function (w) {
-    if (noWalls || hit || !foe(w.o, seat) || (w.o === 9 && w.bw === undefined)) return;
+    if (noWalls || hit || !foe(w.o, seat) || (w.o === 9 && w.bw === undefined && !w.cw)) return;
     var ns = w.ns || [];
     if ((w.a === to && ns.indexOf(from) >= 0) || (w.a === from && ns.indexOf(to) >= 0))
       hit = { t: "wall", ref: w, cross: [from, to] };
@@ -518,7 +518,7 @@ function slSnare(t, n, moved) {
 function slIceberg(t, n, moved) {
   var hit = 0;
   (moved || []).forEach(function (u) {
-    if (u.dead || !foe(t.o, u.owner) || u.owner === 9) return;
+    if (u.dead || !foe(t.o, u.owner) || neut(u)) return;
     u.left = 0;
     setSt(u, "Frozen", G.turn);
     hit++;
@@ -562,6 +562,8 @@ function slHuntRun() {
         ow = +ow;
         var dc = rndDice();
         G.units.push({ id: G.nid++, def: "guardian", owner: 9, at: sp, hp: dc.length, left: 0, dice: dc, full: dc.slice(), moved: true, hunt: G.turn });
+        /* minions are on side 9 themselves: the guardian fights for the player who set the Trap */
+        if (ow === 9 && crOn()) Object.assign(G.units[G.units.length - 1], { owner: h.o, ag: 1 });
         log("🐺 A dungeon guardian hunts " + F[ow].name + "’s units at " + cells[sp].name + ". They fight in the Combat phase.");
       });
     });
@@ -812,7 +814,7 @@ FX["sleet-tsunami"] = function (k, p) {
     cells[s].nb.forEach(function (w) {
       if (done[w] || cells[w].dungeon) return;
       var en = G.units.filter(function (u) {
-        return u.at === w && !u.dead && !u.cd && u.owner !== k && u.owner !== 9;
+        return u.at === w && !u.dead && !u.cd && u.owner !== k && !neut(u);
       });
       if (!en.length) return;
       done[w] = 1;

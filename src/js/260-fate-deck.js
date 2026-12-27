@@ -86,7 +86,7 @@ FX["fate-unlucky"] = function (k, p) {
   var b = battleAt(+p.bbat),
     q = +p.bpl;
   if (!b || b.sides.indexOf(k) < 0) return "Pick a battle you are in.";
-  if (q === k || b.sides.indexOf(q) < 0 || q === 9) return "Pick an enemy in that battle.";
+  if (q === k || b.sides.indexOf(q) < 0 || !foeSide(q, k, b.at)) return "Pick an enemy in that battle.";
   b.unl = b.unl || {};
   b.unl[q] = 1;
   b.log.push(F[q].name + " is Unlucky: their hits are rerolled for 1 combat round.");
@@ -128,9 +128,10 @@ function unrOk(u, k) {
     !u.dead &&
     !u.cd &&
     u.owner !== k &&
-    u.owner !== 9 &&
+    !offT(u, k) &&
     !allied(u.owner, k) &&
     !hidU(u) &&
+    !crStrong(u) &&
     u.moved &&
     u.orgT === G.turn &&
     u.org != null &&
@@ -187,7 +188,7 @@ FXSPEC["fate-unravel"] = ["uat"];
 FX["fate-rewrite"] = function (k, p) {
   var u = unitById(p.auid),
     m = String(p.hl);
-  if (!u || u.dead || u.dice || hidU(u) || u.owner === 9) return "Pick a unit.";
+  if (!u || u.dead || u.dice || hidU(u) || neut(u) || crMate(u, k)) return "Pick a unit.";
   if (m !== "max" && m !== "min") return "Pick highest or lowest.";
   setSt(u, m === "max" ? "Favoured" : "Jinxed", 0, { rw: m });
   log(
@@ -207,10 +208,11 @@ FX["fate-fated-ground"] = function (k, p) {
   var n = +p.own,
     c = cells[n];
   if (!c || c.owner !== k || c.sea || c.dungeon) return "Pick a land space you control.";
+  if (crCor(n)) return "That space is corrupted already.";
   var f = ensureFx();
   f.fated = f.fated || [];
   f.fated.push({ at: n, t: G.turn });
-  log(F[k].name + "’s " + c.name + " can’t be captured until the end of next turn.");
+  log(F[k].name + "’s " + c.name + (crOn() ? " can’t be corrupted" : " can’t be captured") + " until the end of next turn.");
   return "";
 };
 FXSPEC["fate-fated-ground"] = ["own"];
@@ -218,6 +220,7 @@ FX["fate-reversal-of-fortune"] = function (k, p) {
   var f = ensureFx();
   f.rvall = f.rvall || {};
   f.rvall[k] = { t: G.turn, ph: G.ph };
+  crExpose(null);
   log(F[k].name + " reverses fortune: every hidden unit is revealed to them this turn.");
   return "";
 };

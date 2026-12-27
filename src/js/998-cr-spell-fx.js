@@ -4,11 +4,12 @@
    arrow at the edge points to what is off screen. Pictures (CRSPIC) start from the ground under the target; size by mana: up to 2 small, up
    to 6 medium, Omens big. Marks on the map stand still and belong to crDraw's layer, so they are only drawn when something changed. */
 var CRSQ = { q: [], cur: null, t: 0, log: [] };
-function crCastShow(e) {
+function crCastShow(e, rem) {
   CRPLAY.log.push("cast");
   CRSQ.log.push(e.id + (e.o ? ":" + e.o : ""));
   if (CRSQ.log.length > 60) CRSQ.log.shift();
   e = Object.assign({ w0: Date.now() }, e);
+  if (e.cn) crCtrSeen(e, rem);
   CRSQ.q.push(e);
   crCastPump();
 }
@@ -16,8 +17,8 @@ function crCastPump() {
   if (CRSQ.cur && CRSQ.q.length && Date.now() - CRSQ.cur.t0 > 1200 * gqK()) crCastEnd();
   if (CRSQ.cur || !CRSQ.q.length) return;
   var e = CRSQ.q[0];
-  /* a battle or a big moment on this screen goes first, for a while */
-  if ((arBusy() || MOM.cur) && Date.now() - e.w0 < 8000) {
+  /* a battle or a big moment on this screen goes first, for a while; not when the spell can still be stopped, because time runs */
+  if (!e.cn && (arBusy() || MOM.cur) && Date.now() - e.w0 < 8000) {
     clearTimeout(CRSQ.t);
     CRSQ.t = setTimeout(crCastPump, 300);
     return;
@@ -33,15 +34,19 @@ function crCastPump() {
   crCardAside(e);
   wrap.appendChild(e.el);
   crSound("whisper");
+  /* a spell that can be stopped shows its picture when the time is up */
+  var cw = e.cn && crCtrWin(),
+    ho = cw && cw.id === e.id ? cw.rem + 300 : 0;
   e.pt = setTimeout(function () {
+    if (ho) crCtrOver(e.el);
     crSpellPic(e, S);
-  }, 450 * gqK());
+  }, ho || 450 * gqK());
   e.et = setTimeout(
     function () {
       crCastEnd();
       crCastPump();
     },
-    (e.o ? 3600 : 2600) * gqK(),
+    ho + (e.o ? 3600 : ho ? 1500 : 2600) * gqK(),
   );
   if (CRSQ.q.length) {
     clearTimeout(CRSQ.t);
@@ -76,7 +81,7 @@ function crCastEnd() {
   } else d.remove();
 }
 function crCard(e, S) {
-  var d = mk("button", null, "crcard" + (e.o ? " om" : "")),
+  var d = mk(e.cn ? "div" : "button", null, "crcard" + (e.o ? " om" : "")),
     h = mk("span", null, "crch"),
     b = mk("span", null, "crcb");
   d.type = "button";
@@ -95,7 +100,15 @@ function crCard(e, S) {
   el("path", { d: "M0 18L22 26L30 44L52 50M22 26L46 14L60 0M300 70L276 62L262 74L240 100M276 62L268 40L300 24M120 100L132 86L160 90L172 100M210 0L204 12L222 20", fill: "none", stroke: "#4b1f86", "stroke-width": 4 }, v);
   el("path", { d: "M0 18L22 26L30 44L52 50M22 26L46 14L60 0M300 70L276 62L262 74L240 100M276 62L268 40L300 24M120 100L132 86L160 90L172 100M210 0L204 12L222 20", fill: "none", stroke: "#b478ff", "stroke-width": 1.4 }, v);
   d.insertBefore(v, d.firstChild);
+  if (e.cn) crCtrCard(e, d);
   d.addEventListener("click", function () {
+    /* online the card stays while somebody may still stop the spell */
+    if (e.cn && crCtrWin()) {
+      if (NET.role !== "solo") return;
+      clearTimeout(e.pt);
+      crCtrGone();
+      crSpellPic(e, S);
+    }
     crCastEnd();
     crSkip();
     crCastPump();

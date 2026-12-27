@@ -95,10 +95,12 @@ function crCorGroups(L) {
 function crPacks(L) {
   return Object.keys(L.mins)
     .map(function (n) {
-      return { n: +n, us: L.mins[n], w: crWorths(L.mins[n]) };
+      var us = L.mins[n].filter(crCan);
+      return { n: +n, us: us, w: crWorths(us) };
     })
     .filter(function (p) {
       return (
+        p.us.length &&
         !crHeld(p.n) &&
         !p.us.some(function (u) {
           return u.def === "cr-wyrm";
@@ -623,7 +625,7 @@ var CRSPELL = {
           return { key: g.n + "|" + g.k, at: [g.n], ks: [g.k], us: g.us, n: us.length, s: us.length < 2 ? us.length * 0.5 : crWorths(us) * 0.8 + us.length * 0.4 };
         })
         .filter(function (t) {
-          return t.n;
+          return t.n && !stOn("immov", t.ks[0]);
         });
     },
     run: function (t) {
@@ -658,7 +660,7 @@ var CRSPELL = {
         (by[u.at] = by[u.at] || []).push(u);
       });
       Object.keys(by).forEach(function (n) {
-        crHitAll(+n, by[n], "Falling Star", "☄️", 99);
+        crHitAll(+n, by[n], "Falling Star", "☄️", 99, true);
         dead += by[n].filter(function (u) {
           return u.dead;
         }).length;
@@ -692,14 +694,18 @@ var CRSPELL = {
     run: function (t) {
       var us = crOn1(t.at),
         n = t.at[0],
-        dead = 0;
-      if (us.length) crHitAll(n, us, "Judgement", "⚖️", 99);
+        dead = 0,
+        safe = {};
+      G.units.forEach(function (u) {
+        if (u.at === n && crTeam(u) && crBld(u) && crSafe(u)) safe[u.id] = 1;
+      });
+      if (us.length) crHitAll(n, us, "Judgement", "⚖️", 99, true);
       us.forEach(function (u) {
         if (u.dead) dead++;
       });
       if (!cells[n].cap)
         G.units.forEach(function (u) {
-          if (u.at !== n || !crTeam(u) || !crBld(u)) return;
+          if (u.at !== n || !crTeam(u) || !crBld(u) || safe[u.id]) return;
           u.lrz = 1;
           u.dead = true;
           dead++;
@@ -790,6 +796,7 @@ function crTakable(us) {
     .slice(0, 5);
 }
 function crPossession(n, k) {
+  if (stOn("immov", k)) return F[k].name + "’s units stand Unyielding. Nobody turns.";
   var us = crTakable(
     crOn1([n]).filter(function (u) {
       return u.owner === k && !autoHid(u);
@@ -977,10 +984,12 @@ function crObey() {
       if (goal === undefined) return free();
       goal = +goal;
     } else if (o.o === "dun" && (crCor(goal) || crHeld(goal) || !crGuards(goal).length)) return free();
+    us = us.filter(crCan);
+    if (!us.length) return;
     if (at !== goal) {
       var d = crDist([goal]);
       if (d[at] === undefined) return free();
-      us = crWalk(us, d, Math.max(2, Math.min.apply(null, us.map(function (u) { return mvOf(u) || 2; }))) + crFast(us), null, o.o === "dun" ? goal : -1);
+      us = crWalk(us, d, crPace(us, us.every(function (u) { return u.def === "cr-lurker"; }) ? 3 : 2) + crFast(us), null, o.o === "dun" ? goal : -1);
       if (!us.length) return;
       at = us[0].at;
     }
@@ -1087,7 +1096,7 @@ function crManaIn() {
   var C = G.cr;
   if (C.manT === G.turn) return;
   C.manT = G.turn;
-  C.mana = Math.min(crManaMax(), crCount());
+  C.mana = Math.max(0, Math.min(crManaMax(), crCount()) - (C.wth || 0));
 }
 function crCost(id) {
   return Math.max(1, CRSPELL[id].c - (crLives("wrath") ? 1 : 0));
@@ -1097,6 +1106,8 @@ function crMayCast(id, m) {
   var S = CRSPELL[id],
     C = G.cr;
   if (!S || S.m.indexOf(m) < 0 || C.mana < crCost(id) || C.god.st === "dead") return false;
+  /* Silence stops surprise spells, not Omens */
+  if (!S.omen && sSilenced(9)) return false;
   if (S.omen && (C.sp || !C.hearts.some(function (h) { return h.dead; }))) return false;
   return !S.open || S.open();
 }
@@ -1283,7 +1294,10 @@ function crDrive() {
         break;
       }
       R.p = crCastNow(t.id, t.t);
-      if (live) return crArm((R.p ? 450 : 1900) * gqK());
+      if (live) {
+        var cw = crCtrOpen(R);
+        return crArm(cw || (R.p ? 450 : 1900) * gqK());
+      }
     }
     if (!m && G.cr.run) {
       m = G.cr.run.m;

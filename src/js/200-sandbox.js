@@ -779,7 +779,7 @@ function codexDraw(B) {
       sm.appendChild(dot);
       sm.appendChild(mk("b", d.name));
       var n = cs.reduce(function (a, c) {
-        return a + (c.amount || 1);
+        return a + (crOutOf(c.id) ? 0 : c.amount || 1);
       }, 0);
       sm.appendChild(
         mk(
@@ -807,7 +807,9 @@ function codexDraw(B) {
           /* Lasting cards first, then by phase and name */
           var la = SEALIDS.lasting.indexOf(a.id) >= 0 ? 0 : 1,
             lb = SEALIDS.lasting.indexOf(b.id) >= 0 ? 0 : 1;
-          return la - lb || ph.indexOf(a.phase) - ph.indexOf(b.phase) || a.name.localeCompare(b.name);
+          var oa = crOutOf(a.id) ? 1 : 0,
+            ob = crOutOf(b.id) ? 1 : 0;
+          return oa - ob || la - lb || ph.indexOf(a.phase) - ph.indexOf(b.phase) || a.name.localeCompare(b.name);
         })
         .forEach(function (c) {
           var r = mk("div", null, "cxcard");
@@ -818,6 +820,11 @@ function codexDraw(B) {
           var sr2 = sealRow(c.id, "lib");
           if (sr2) r.appendChild(sr2);
           r.appendChild(mk("p", c.text || ""));
+          var why = crOutOf(c.id);
+          if (why) {
+            r.classList.add("cxout");
+            r.appendChild(mk("p", "Not in Corruption. " + why, "cxwhy"));
+          }
           if (cardFlav(c)) r.appendChild(mk("p", cardFlav(c), "cxflv"));
           try {
             var pvw = cardPreview(c.id);
@@ -832,7 +839,7 @@ function codexDraw(B) {
   body.appendChild(
     mk(
       "p",
-      "There are 15 Treasure cards, and every player has their own deck of them. A card that names a unit also affects its elite, except the Chimera. During the Draw phase, if your Event card hand is already full you draw a Treasure card instead (or win them from dungeons with the Dungeon treasure modifier). When you gain one, you pick one of its two options and the card becomes that option. It works for as long as you hold it, and can be sold for 5g to go back into your deck. The host sets how many you can hold (3 by default; with No deck, half of the Treasure and Event hand sizes added together).",
+      "There are 15 Treasure cards, and every player has their own deck of them. A card that names a unit also affects its elite, except the Chimera. During the Draw phase, if your Event card hand is already full you draw a Treasure card instead (or win them from dungeons with the Dungeon treasure modifier). When you gain one, you pick one of its three options and the card becomes that option. It works for as long as you hold it, and can be sold for 5g to go back into your deck. The host sets how many you can hold (3 by default; with No deck, half of the Treasure and Event hand sizes added together).",
       "hint",
     ),
   );

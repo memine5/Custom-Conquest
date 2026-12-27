@@ -191,7 +191,7 @@ function chLand(n) {
 }
 function chFoes(k, n) {
   return G.units.filter(function (u) {
-    return u.at === n && !u.dead && !u.cd && u.owner !== 9 && u.owner !== k && foe(k, u.owner) && u.def !== "castle" && u.def !== "fort";
+    return u.at === n && !u.dead && !u.cd && !neut(u) && u.owner !== k && foe(k, u.owner) && u.def !== "castle" && u.def !== "fort";
   });
 }
 function chGrp(k, n) {

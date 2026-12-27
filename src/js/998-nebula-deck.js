@@ -326,7 +326,7 @@ function nbIncome(k) {
   return g;
 }
 function nbEnter(n, mo, moved) {
-  if (!G || !G.fx || !G.fx.nb || mo === 9) return;
+  if (!G || !G.fx || !G.fx.nb || neutO(mo)) return;
   var mu = (moved || []).filter(function (u) {
     return u && !u.dead && u.at === n && u.owner === mo;
   });

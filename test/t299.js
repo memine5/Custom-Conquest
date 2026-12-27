@@ -57,7 +57,7 @@ const dg=C().findIndex((c,n)=>c.dungeon&&!cr().cor[n]);if(dg>=0){k.wipe();k.put(
 /* kinds while they live */
 k.wipe();for(const n of Object.keys(cr().cor).map(Number))if(!R.near(k.heart().at,1).includes(n)&&!cr().hearts.some(h=>R.near(h.at,1).includes(n)))R.clean(n);
 const nextN=kd=>{k.kind(kd);const H=cr().hearts;H[1].kd='veils';H[2].kd='graves';if(kd==='veils')H[1].kd='growth0';cr().next=[];R.turn();return cr().next.length};
-k.kind('swarms');ok(R.price('cr-lurker')===2&&R.price('cr-hulk')===4,'Swarms: minions cost 1 less mana');k.kind('wrath');ok(R.cost('swallow')===4&&R.cost('command')===1&&R.price('cr-lurker')===3,'Wrath: spells cost 1 less mana, at least 1');k.kind('blood');cr().hearts[1].kd=cr().hearts[2].kd='none';ok(R.price('cr-lurker')===3,'else 3');
+cr().hearts[1].kd=cr().hearts[2].kd='none';k.kind('swarms');ok(R.price('cr-lurker')===2&&R.price('cr-hulk')===4,'Swarms: minions cost 1 less mana');k.kind('wrath');ok(R.cost('swallow')===4&&R.cost('command')===1&&R.price('cr-lurker')===3,'Wrath: spells cost 1 less mana, at least 1');k.kind('blood');cr().hearts[1].kd=cr().hearts[2].kd='none';ok(R.price('cr-lurker')===3,'else 3');
 const batt=(at,us)=>({at,att:{},round:1,log:[],remote:{},assist:{},sides:[1,9]});
 const rolls=(def,n,own)=>{k.wipe();const us=[].concat(k.put(def,own||9,f0,n));k.put('foot',own?9:1,f0,1);let bad=0;for(let i=0;i<30;i++)D().api.rollSet(batt(f0),us).forEach(x=>{if(x.v<=x.r&&!bad)bad++});return !bad};
 ok(rolls('cr-hulk',2),'Blood: minions get +1');k.kind('none');cr().hearts.forEach(h=>h.kd='none');k.wipe();let R1=0;{const us=k.put('cr-shade',9,f0,10);k.put('foot',1,f0,1);const x=D().api.rollSet(batt(f0),us);ok(x.length===10&&x.every(q=>q.v-q.r===2),'10 Shades: +2 each')}

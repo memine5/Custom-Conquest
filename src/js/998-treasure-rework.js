@@ -20,15 +20,17 @@ function tpOpen(k) {
   var e = tpFirst(k),
     r = e && trow(e.row);
   if (!r) return;
+  /* Squall needs enemy ships, and the Waking God has none */
+  var sq = crOn() && r.c.k === "stship";
   if (typeof isBot === "function" && isBot(k)) {
-    tpPick(k, e, [r.a.k, r.b.k, r.c.k][Math.floor(Math.random() * 3)]);
+    tpPick(k, e, [r.a.k, r.b.k, r.c.k].slice(0, sq ? 2 : 3)[Math.floor(Math.random() * (sq ? 2 : 3))]);
     return tpOpen(k);
   }
-  chcOpen(k, "tpick", "💰 " + r.n, "Pick one of the three options. The card becomes that option.", [
+  chcOpen(k, "tpick", "💰 " + r.n, "Pick one of the " + (sq ? "two" : "three") + " options. The card becomes that option.", [
     { v: r.a.k, name: "A: " + r.a.n, tag: "Treasure card", text: r.a.t },
     { v: r.b.k, name: "B: " + r.b.n, tag: "Treasure card", text: r.b.t },
     { v: r.c.k, name: "C: " + r.c.n, tag: "Treasure card", text: r.c.t },
-  ]);
+  ].slice(0, sq ? 2 : 3));
 }
 CHCRUN.tpick = function (k, o) {
   var e = tpFirst(k);
@@ -60,7 +62,7 @@ CHCRUN.tpick = function (k, o) {
   /* Lightning rod: the first hit each turn on your units next to your Storm Elemental hits it instead,
      at the end of the round. One hit per space and turn; the Storm Elemental takes it together. */
   function rodOf(t) {
-    if (!t || t.dice || t.dead || t.owner === 9 || !G.tr) return null;
+    if (!t || t.dice || t.dead || neut(t) || !G.tr) return null;
     var best = null;
     G.units.forEach(function (e) {
       if (

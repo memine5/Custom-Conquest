@@ -153,7 +153,7 @@ function sVis(u, k) {
 function sFoes(k, n, vis) {
   return G.units.filter(function (u) {
     return (
-      u.at === n && !u.dead && !u.cd && u.owner !== 9 && foe(k, u.owner) && !sVeiled(u.owner, k) && (!vis || sVis(u, k))
+      u.at === n && !u.dead && !u.cd && !neut(u) && foe(k, u.owner) && !sVeiled(u.owner, k) && (!vis || sVis(u, k))
     );
   });
 }
@@ -770,7 +770,7 @@ FX["stars-stargazing"] = function (k, p) {
   var pool = [];
   LIB.cards.forEach(function (c) {
     var d = deckById(c.deck);
-    if (d && !d.kind && pool.indexOf(c.id) < 0) pool.push(c.id);
+    if (d && !d.kind && !crLeft(c.id) && pool.indexOf(c.id) < 0) pool.push(c.id);
   });
   pool = shuffleArr(pool).slice(0, 3);
   if (!pool.length) return "There are no Event cards to gaze upon.";
@@ -876,10 +876,11 @@ FX["stars-starlight"] = function (k, p) {
     }
   });
   G.units.forEach(function (u) {
-    if (!u.dead && u.owner !== k && c[u.at] && autoHid(u)) n++;
+    if (!u.dead && u.owner !== k && c[u.at] && autoHid(u) && !crMate(u, k)) n++;
   });
+  n += crExpose(c);
   (G.traps || []).forEach(function (t) {
-    if (t.hid && t.o !== k && c[t.at]) tr++;
+    if (t.hid && t.o !== k && c[t.at] && !allied(t.o, k)) tr++;
   });
   plog(
     k,
@@ -913,11 +914,13 @@ FX["stars-black-hole"] = function (k, p) {
         !u.dead &&
         !u.cd &&
         !u.on &&
-        u.owner !== 9 &&
+        !neut(u) &&
         !sVeiled(u.owner, k) &&
         !stImm(u.owner, k) &&
+        !crStrong(u) &&
+        !crMate(u, k) &&
         sMobile(u) &&
-        (kw(u, "flying") || isSeaU(u) === !!c.sea)
+        (crIs(u) || kw(u, "flying") || isSeaU(u) === !!c.sea)
       );
     });
     if (!us.length) return;

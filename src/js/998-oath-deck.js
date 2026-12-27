@@ -802,9 +802,9 @@ CHCRUN.oapen = function (k, o) {
       f = G && G.fx;
     try {
       out.forEach(function (x) {
-        if (!x.u || x.o === 9) return;
+        if (!x.u || neut(x.u)) return;
         var d = 0;
-        if (oaFaith(x.o) >= 4 && b.round === 0) d += 1;
+        if (x.o !== 9 && oaFaith(x.o) >= 4 && b.round === 0) d += 1;
         if (f && f.oam)
           f.oam.forEach(function (m) {
             if (m.at !== b.at) return;
@@ -980,7 +980,7 @@ function oaAuraBlock(t) {
         pl.className = "oathpill" + (ok ? " ok" : "");
         pl.title = "Keep your Oath this turn to gain " + cur[2] + " Faith. Break it and you lose 1 Faith.";
         pl.innerHTML =
-          "<b>Oath of " + cur[1] + ".</b> " + cur[3] + " <i>Gain " + cur[2] + " Faith.</i>";
+          "<b>Oath of " + cur[1] + ".</b> " + crTx(cur[3]) + " <i>Gain " + cur[2] + " Faith.</i>";
         H.appendChild(pl);
       }
     } catch (e) {}

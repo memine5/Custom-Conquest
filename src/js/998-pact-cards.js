@@ -277,7 +277,7 @@ FXSPEC[paFxId("Whispering Glass")] = ["pa_pl"];
       var es = G.fx && G.fx.pae;
       if (es && es.length)
         out.forEach(function (x) {
-          if (!x.u || x.o === 9) return;
+          if (!x.u || neut(x.u)) return;
           var d = 0;
           es.forEach(function (e) {
             if (e.e === "atkgrp" && e.t === G.turn && e.k === x.o && e.at === x.u.at && !(e.v < 0 && priClean(x.u))) d += e.v;
@@ -293,7 +293,7 @@ FXSPEC[paFxId("Whispering Glass")] = ["pa_pl"];
   var h0 = dealHit0;
   dealHit0 = function (x, t, res, amt) {
     try {
-      if (t && t.owner !== 9 && !t.dice && !t.dead) {
+      if (t && !neut(t) && !t.dice && !t.dead) {
         var s = G.fx && G.fx.pa && G.fx.pa[t.owner];
         if (s && s.on && s.reb)
           s.reb.forEach(function (r) {

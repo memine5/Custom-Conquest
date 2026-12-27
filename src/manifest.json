@@ -290,6 +290,9 @@
     "js/998-cr-spells.js",
     "js/998-cr-spell-ai.js",
     "js/998-cr-spell-fx.js",
+    "js/998-cr-cards.js",
+    "js/998-cr-counter.js",
+    "js/998-cr-card-text.js",
     "js/998-d6-floor.js",
     "js/998-depths-gate.js",
     "js/999-boot.js"

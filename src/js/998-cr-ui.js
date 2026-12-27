@@ -351,6 +351,7 @@ window.RealmCr = {
   cost: crCost,
   castNow: crCastNow,
   land: crLand,
+  arm: crArm,
   happen: crHappen,
   omenAt: crOmenAt,
   omenArea: crOmenArea,

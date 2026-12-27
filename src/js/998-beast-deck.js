@@ -110,7 +110,7 @@ function bsFoesAt(k, n) {
 }
 function bsEnemyUnits(k) {
   return G.units.filter(function (u) {
-    return !u.dead && !u.cd && u.owner !== 9 && foe(k, u.owner) && bsLand(u.at);
+    return !u.dead && !u.cd && !neut(u) && foe(k, u.owner) && bsLand(u.at);
   });
 }
 function bsGuards(n) {
@@ -550,17 +550,19 @@ FX[bsId("Prowl")] = function (k) {
   Object.keys(near).forEach(function (w) {
     w = +w;
     if (!bsLand(w)) return;
-    var fs = bsFoesAt(k, w).filter(function (u) { return u.owner !== 9 && foe(k, u.owner); });
+    var fs = bsFoesAt(k, w).filter(function (u) { return !neut(u) && foe(k, u.owner); });
     if (!fs.length) return;
     var dc = rndDice();
-    G.units.push({ id: G.nid++, def: "guardian", owner: 9, at: w, hp: dc.length, left: 0, dice: dc, full: dc.slice(), moved: true, hunt: G.turn, rev: true });
+    var hu = { id: G.nid++, def: "guardian", owner: 9, at: w, hp: dc.length, left: 0, dice: dc, full: dc.slice(), moved: true, hunt: G.turn, rev: true };
+    if (crOn()) ((hu.owner = k), (hu.ag = 1));
+    G.units.push(hu);
     G.battles = G.battles || [];
     var b = G.battles.filter(function (x) { return x.at === w && !x.done; })[0];
     if (!b) {
       b = { at: w, sides: [], att: {}, round: 0, done: false, retreating: 0, reinf: 0, log: [], remote: {}, assist: {}, ct: G.turn };
       G.battles.push(b);
     }
-    b.att[9] = 1;
+    b.att[hu.owner] = 1;
     b.sides = sidesOf(b);
     b.log.push("A hunting guardian sent by " + F[k].name + " attacks!");
     hit.push(w);

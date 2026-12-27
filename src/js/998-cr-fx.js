@@ -184,10 +184,11 @@ var CRPIC = {
   },
 };
 function crPlay(e) {
-  if (UI.screen !== "game" || document.hidden) return;
+  if (UI.screen !== "game" || (document.hidden && !e.cn && e.k !== "cut")) return;
   if (e.k === "heart" || e.k === "wake") return crMoment(e);
   if (e.k === "goddies") return;
   if (e.k === "cast") return crCastShow(e);
+  if (e.k === "cut") return crCutShow(e);
   var at = crCells(e.at);
   CRPLAY.log.push(e.k);
   if (CRPLAY.log.length > 60) CRPLAY.log.shift();
@@ -210,11 +211,13 @@ function crCheckFx() {
   var q = G.cr.fxq || [];
   if (CRPLAY.last < 0 || G.cr.fxn < CRPLAY.last) {
     CRPLAY.last = G.cr.fxn || 0;
+    crCtrBack(q);
     return;
   }
-  if (G.cr.fxn === CRPLAY.last || SIMQUIET) return;
+  if (G.cr.fxn === CRPLAY.last || SIMQUIET) return crCtrBack(q);
   q.forEach(function (e) {
     if (e.s <= CRPLAY.last) return;
+    if (e.cn) CRPLAY.cs = e.s;
     crFxGo(function () {
       if (G && G.cr) crPlay(e);
     }, CRDL[e.k] || 0);

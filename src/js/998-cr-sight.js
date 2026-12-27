@@ -26,6 +26,8 @@ function crVeilMap() {
     });
     var g = crGod();
     if (g) delete m[g.at];
+    /* what a card has just uncovered */
+    for (var n in m) if (crExposed(+n)) delete m[n];
   }
   if (PCACHE.on) PCACHE.veil = m;
   return m;
@@ -125,6 +127,7 @@ function crVeiled(n) {
     if (!k || !g || !g.cr) return o;
     if (g === G) g = o.G = JSON.parse(JSON.stringify(G));
     /* what the god is about to do is the host's business */
+    if (crCtrOn()) g.cr.cw = G.cr.run.cu - 300 - Date.now();
     delete g.cr.run;
     var see = rvAll(k),
       veil = see ? {} : crVeilMap();

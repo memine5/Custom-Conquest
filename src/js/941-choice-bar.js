@@ -119,7 +119,7 @@ CHCRUN.scavenge = function (k, o) {
         bar.appendChild(row);
         m.opts.forEach(function (o, j) {
           var d = mk("div", null, "hcard pkcard");
-          d.title = o.text;
+          d.title = crTx(o.text);
           d.appendChild(mk("b", o.name));
           d.appendChild(mk("span", o.tag, "hph"));
           d.appendChild(mk("span", o.text, "ht"));

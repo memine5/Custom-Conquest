@@ -282,7 +282,7 @@ function crName() {
 /* ---- corruption ---- */
 function crMay(n) {
   var c = cells[n];
-  return !!c && !crCor(n) && (!c.cap || G.cr.fallen.indexOf(c.cap) >= 0);
+  return !!c && !crCor(n) && !fatedAt(n) && (!c.cap || G.cr.fallen.indexOf(c.cap) >= 0);
 }
 function crTaint(n, quiet) {
   if (!crMay(n)) return false;
@@ -452,7 +452,7 @@ function crConquest() {
   G.units.forEach(function (u) {
     if (u.dead || u.cd) return;
     if (u.owner === 9) foes[u.at] = 1;
-    else if (crTeam(u) && !crBld(u) && crCor(u.at)) (by[u.at] = by[u.at] || []).push(u.owner);
+    else if (crTeam(u) && !crBld(u) && !u.ag && !u.ph && crCor(u.at)) (by[u.at] = by[u.at] || []).push(u.owner);
   });
   Object.keys(C.cor).forEach(function (n) {
     n = +n;
@@ -467,6 +467,7 @@ function crConquest() {
   done.forEach(function (n) {
     if (!crClean(n, by[n][0])) return;
     all.push(n);
+    crCleaned(n, by[n]);
     if (crBroke("growth")) {
       var w = cells[n].nb.filter(function (x) {
         return crCor(x) && !foes[x] && done.indexOf(x) < 0;
@@ -509,7 +510,8 @@ function crSteps() {
       if (PH[G.ph] === d[0]) d[1]();
     }
   });
-  if (PH[G.ph] === "Move" && G.ms === "move") crGo();
+  /* Bullet time and Time Stop: that player moves first, before the god’s side too */
+  if (PH[G.ph] === "Move" && G.ms === "move" && !btCur()) crGo();
 }
 /* spells come first in every step (998-cr-spells); what the step itself does follows in crAfter, once the last spell has played */
 function crDrawStep() {
@@ -687,6 +689,7 @@ function crAfter(m) {
       try {
         crHoldFast();
         crKeepUp();
+        if (G.fx && G.fx.bt && G.fx.bt.t === G.turn && G.fx.bt.done && G.cr.goT !== G.turn && !G.cr.run && PH[G.ph] === "Move" && G.ms === "move") crGo();
         crFallCheck();
         crEndCheck();
       } catch (e) {

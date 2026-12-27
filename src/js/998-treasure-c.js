@@ -112,12 +112,12 @@ function tcSwapOut(b, o, u) {
         if (was[u.id] === undefined || u.dead || u.at === was[u.id] || !tU(u, "monloot")) return;
         var seen = {};
         G.units.forEach(function (x) {
-          if (x.at !== u.at || x.dead || x.owner === 9 || !foe(x.owner, u.owner) || seen[x.owner]) return;
+          if (x.at !== u.at || x.dead || neut(x) || !foe(x.owner, u.owner) || seen[x.owner]) return;
           seen[x.owner] = 1;
           var key = u.owner + "|" + x.owner + "|" + u.at;
-          if (done[key] || G.gold[x.owner] < 1) return;
+          if (done[key] || (x.owner !== 9 && G.gold[x.owner] < 1)) return;
           done[key] = 1;
-          G.gold[x.owner]--;
+          if (x.owner !== 9) G.gold[x.owner]--;
           G.gold[u.owner]++;
           log(F[u.owner].name + "’s Monster steals 1g from " + F[x.owner].name + ".");
         });
@@ -143,7 +143,7 @@ function tcSwapOut(b, o, u) {
         if (ships.length)
           G.units.forEach(function (e) {
             if (
-              e.owner === mo || e.owner === 9 || allied(e.owner, mo) || e.dead || tType(e) !== "storm" ||
+              e.owner === mo || neut(e) || allied(e.owner, mo) || e.dead || tType(e) !== "storm" ||
               !tU(e, "stship") || !kw(e, "storm surge") || cells[e.at].nb.indexOf(n) < 0 || cells[e.at].sea !== cells[n].sea
             )
               return;

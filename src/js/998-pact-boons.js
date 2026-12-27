@@ -50,7 +50,7 @@ function paTimed(k, e, v, who, extra) {
 /* active timed effects of kind e that touch a unit of seat o (who = own: the caster's units, foe: the caster's enemies) */
 function paAct(e, o) {
   var f = G && G.fx && G.fx.pae;
-  if (!f || o === 9) return [];
+  if (!f || (o === 9 && !crOn())) return [];
   return f.filter(function (x) {
     return x.e === e && x.t === G.turn && (x.who === "own" ? x.k === o : x.who === "foe" ? x.k !== o && foe(x.k, o) : false);
   });
@@ -86,7 +86,7 @@ function paCapital(k) {
 function paFoeSpaces(k) {
   var out = [];
   G.units.forEach(function (u) {
-    if (!u.dead && !u.cd && u.owner !== 9 && u.owner !== k && foe(k, u.owner) && u.def !== "castle" && u.def !== "fort" && out.indexOf(u.at) < 0 && cells[u.at] && !cells[u.at].dungeon) out.push(u.at);
+    if (!u.dead && !u.cd && !neut(u) && u.owner !== k && foe(k, u.owner) && u.def !== "castle" && u.def !== "fort" && out.indexOf(u.at) < 0 && cells[u.at] && !cells[u.at].dungeon) out.push(u.at);
   });
   return out;
 }
@@ -160,7 +160,7 @@ function paWallAround(k, n, owner, own) {
         return !cells[w].dungeon;
       });
   if (!ns.length) return false;
-  f.iwall.push({ id: G.nid++, a: n, ns: ns, hp: 10, o: owner });
+  f.iwall.push(Object.assign({ id: G.nid++, a: n, ns: ns, hp: 10, o: owner }, owner === 9 ? { cw: 1 } : null));
   return true;
 }
 function paRichest(k, hi) {
@@ -314,7 +314,7 @@ PAEFF.gift = {
   boon: function (k) {
     var ids = [];
     LIB.cards.forEach(function (c) {
-      if (c.deck && c.deck !== "pact" && c.deck !== "chaos" && FX[c.id] && c.phase && ids.indexOf(c.id) < 0) ids.push(c.id);
+      if (c.deck && c.deck !== "pact" && c.deck !== "chaos" && !crLeft(c.id) && FX[c.id] && c.phase && ids.indexOf(c.id) < 0) ids.push(c.id);
     });
     ids = paShuffle(ids).slice(0, 5);
     paAsk(
@@ -355,6 +355,11 @@ PAEFF.horror = {
 };
 PAEFF.tithe = {
   boon: function (k) {
+    if (crOn()) {
+      G.gold[k] += 10;
+      log("🌹 " + F[k].name + " takes 10g from the bank.");
+      return;
+    }
     var o = paRichest(k, true);
     if (o === undefined) return;
     var t = Math.min(10, G.gold[o]);
@@ -363,6 +368,7 @@ PAEFF.tithe = {
     log("🌹 " + F[k].name + " takes " + t + "g from " + F[o].name + ".");
   },
   bane: function (k) {
+    if (crOn()) return PAEFF.gold.bane(k);
     var o = paRichest(k, false);
     if (o === undefined) return;
     var t = Math.min(10, G.gold[k]);
@@ -397,7 +403,10 @@ PAPICK.hedge = function (k, it, v) {
 };
 PAEFF.turn = {
   boon: function (k) {
-    paAsk(k, "turn", "🌹 Pick an enemy group", "Turned Cloak: it becomes neutral.", paSpaceOpts(paFoeSpaces(k), "Enemy", "Its units become neutral."));
+    var sp = paFoeSpaces(k).filter(function (n) {
+      return chFoes(k, n).some(function (u) { return !crStrong(u); });
+    });
+    paAsk(k, "turn", "🌹 Pick an enemy group", crOn() ? "Turned Cloak: it never moves again." : "Turned Cloak: it becomes neutral.", paSpaceOpts(sp, "Enemy", crOn() ? "Its units never move again." : "Its units become neutral."));
   },
   bane: function (k) {
     var g = paGroups(k).filter(function (n) {
@@ -416,7 +425,12 @@ PAEFF.turn = {
 PAPICK.turn = function (k, it, v) {
   var n = +v,
     us = chFoes(k, n);
+  us = us.filter(function (u) {
+    return !crStrong(u);
+  });
   us.forEach(function (u) {
+    /* minions stand on side 9 already: from now on they never move again */
+    if (u.owner === 9) u.ntr = 1;
     u.owner = 9;
   });
   if (us.length) log("🌹 The enemy group at " + cells[n].name + " turns neutral.");
@@ -655,7 +669,7 @@ PAEFF.mask = {
     var out = r0.apply(this, arguments);
     try {
       out.forEach(function (x) {
-        if (!x.u || x.o === 9) return;
+        if (!x.u || neut(x.u)) return;
         var d = paSum("atk", x.o);
         if (paAct("skip1", x.o).length && b.round === 0 && !priClean(x.u)) {
           x.v = 0;

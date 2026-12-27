@@ -25,6 +25,8 @@ var CHANGELOG = [
           "Five minions fight for the god in Corruption: Shades, Lurkers, Watchers, Dread Hulks and Nightmare Wyrms. The Corruption tab of the Codex explains them all.",
           "The god of Corruption casts 18 spells with the mana that also buys its minions. A black card shows everyone what it casts. All spells are in the Corruption tab of the Codex.",
           "Three spells in Corruption are Omens, shown a turn ahead: Black Tide, Falling Star and Judgement. The last two follow a group wherever it goes.",
+          "Every deck works against the god in Corruption. Cards that play differently there show their own text, and the few that don’t fit are greyed out in the Decks tab. The Corruption tab of the Codex explains the rules.",
+          "Premonition, Counterspell and Unweave stop surprise spells of the god. The black card waits 6 seconds if somebody can stop it, with a Counter button, and shatters when it is stopped.",
           "New win condition, Knocked out, on by default: a player with no castle or Citadel left is out at once, and the last kingdom standing wins. Their units stay behind as neutral guards. Turn it off in the lobby.",
           "Walls now go on spaces you or your allies control. On the edge of your land they block every border with spaces you don’t control. Inside your land they block up to 3 borders that face away from your nearest castle.",
           "Pontoons only slow enemy ships now. Your own and allied ships pass freely.",
@@ -38,6 +40,7 @@ var CHANGELOG = [
         [
           "Point at a card you can play, or lift it with its number key, to see the spaces it could be used on.",
           "A step with only one possible choice is filled in for you. If nothing is left to choose, the card plays at once.",
+          "Arcana’s Silence can be cast once each turn.",
           "Beast’s Command: guardians sent to a space hunt again as soon as they arrive.",
         ],
       ],

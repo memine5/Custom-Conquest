@@ -6,12 +6,12 @@ function truced(a, b) {
 }
 function truceBlock(seat, n) {
   var bad = G.units.some(function (u) {
-    return u.at === n && !u.dead && u.owner !== seat && truced(seat, u.owner);
+    return u.at === n && !u.dead && u.owner !== seat && truced(seat, u.owner) && !(crOn() && neut(u));
   });
   return bad ? "A truce stops you attacking that space this turn." : "";
 }
 function trackKill(a, v) {
-  if (!G || !a || !v || v === 9) return;
+  if (!G || !a || !v || neutO(v)) return;
   var f = ensureFx(),
     key = a + "-" + v;
   f.kills.m[key] = (f.kills.m[key] || 0) + 1;
@@ -20,7 +20,7 @@ function recWin(b, win) {
   if (!win) return;
   var f = ensureFx();
   (b.all || []).forEach(function (o) {
-    if (o && o !== 9 && o !== win) f.lost.push([win, o, G.turn]);
+    if (o && !neutO(o) && o !== win) f.lost.push([win, o, G.turn]);
   });
 }
 function priceFor(d, k) {
@@ -48,6 +48,8 @@ function usePrice(d, k) {
 }
 function otherSeat(k, q) {
   q = +q;
+  /* in Corruption the other player is always the god's side */
+  if (crOn()) return q === 9;
   return isSeat(q) && q !== k && !isOff(q);
 }
 function landFree(n) {
@@ -74,7 +76,7 @@ function convertible(u, k) {
     !u.dead &&
     !u.cd &&
     u.owner !== k &&
-    u.owner !== 9 &&
+    !offT(u, k) &&
     u.owner >= 1 &&
     d &&
     !d.elite &&
@@ -82,10 +84,16 @@ function convertible(u, k) {
     u.def !== "fort" &&
     u.def !== "guardian" &&
     !carriedBy(u.id).length &&
-    !u.on
+    !u.on &&
+    !crStrong(u)
   );
 }
 function paid(k, q, amt) {
+  /* the god has no gold: the bank pays for it */
+  if (q === 9) {
+    G.gold[k] += Math.max(0, amt);
+    return Math.max(0, amt);
+  }
   var t = Math.min(Math.max(0, amt), G.gold[q]);
   G.gold[q] -= t;
   G.gold[k] += t;
@@ -129,6 +137,10 @@ function fxOpts2(k, kind, id, P, o) {
       id === "fate-scry" ||
       id === "undead-poisoned-wells";
     if (!tgt) return false;
+    if (crOn() && id !== "greed-land-swap" && id !== "greed-black-market") {
+      o.push([9, F[9].name]);
+      return true;
+    }
     seatKs().forEach(function (q) {
       if (q === k || isOff(q)) return;
       if (id === "greed-black-market") {
@@ -141,19 +153,19 @@ function fxOpts2(k, kind, id, P, o) {
   }
   if (kind === "mya") {
     cells.forEach(function (c, n) {
-      if (ownC(c, k) && landFree(n)) o.push([n, c.name]);
+      if (ownC(c, k) && landFree(n) && !crCor(n)) o.push([n, c.name]);
     });
     return true;
   }
   if (kind === "tha") {
     cells.forEach(function (c, n) {
-      if (c.owner && c.owner !== k && !isOff(c.owner) && (!P.pl || c.owner === +P.pl) && landFree(n)) o.push([n, c.name]);
+      if (c.owner && c.owner !== k && !isOff(c.owner) && (!P.pl || c.owner === +P.pl) && !crCor(n) && landFree(n)) o.push([n, c.name]);
     });
     return true;
   }
   if (kind === "own") {
     cells.forEach(function (c, n) {
-      if (ownC(c, k) && !c.sea && !c.dungeon) o.push([n, c.name]);
+      if (ownC(c, k) && !c.sea && !c.dungeon && !(id === "fate-fated-ground" && crCor(n))) o.push([n, c.name]);
     });
     return true;
   }
@@ -166,7 +178,7 @@ function fxOpts2(k, kind, id, P, o) {
   }
   if (kind === "euid") {
     G.units.forEach(function (u) {
-      if (u.dead || u.cd || u.owner === k || u.owner === 9 || u.dice) return;
+      if (u.dead || u.cd || u.owner === k || offT(u, k) || u.dice) return;
       if (!battleAt(u.at)) return;
       var d = def(u.def);
       if (d && d.cost <= G.gold[k])
@@ -212,21 +224,21 @@ function bribeDest(u, b) {
     opts = cells[b.at].nb.filter(function (w) {
       var z = cells[w];
       if (z.dungeon) return false;
-      if (!fly && sea !== !!z.sea) return false;
+      if (!fly && !crIs(u) && sea !== !!z.sea) return false;
       return !G.units.some(function (x) {
         return x.at === w && !x.dead && !x.cd && foe(x.owner, o);
       });
     }),
     own = opts.filter(function (w) {
-      return ownC(cells[w], o) || (cells[w].owner && allied(cells[w].owner, o));
+      return o === 9 && crOn() ? crCor(w) : ownC(cells[w], o) || (cells[w].owner && allied(cells[w].owner, o));
     }),
     free = opts.filter(function (w) {
-      return !cells[w].owner;
+      return !cells[w].owner || (o === 9 && crOn());
     });
   return own.length ? own[0] : free.length ? free[0] : -1;
 }
 function bribeOk(k, u) {
-  if (!u || u.dead || u.owner === k || u.owner === 9 || u.dice || u.on) return null;
+  if (!u || u.dead || u.owner === k || offT(u, k) || u.dice || u.on || crStrong(u)) return null;
   var b = battleAt(u.at);
   if (!b || bribeDest(u, b) < 0) return null;
   return b;
@@ -302,7 +314,7 @@ FX["greed-plunder"] = function (k, p) {
     tot = 0,
     cap = 10,
     parts = [];
-  seatKs().forEach(function (q) {
+  (crOn() ? [9] : seatKs()).forEach(function (q) {
     if (q === k) return;
     var c = f.kills.m[k + "-" + q] || 0;
     if (!c) return;
@@ -378,7 +390,7 @@ FXSPEC["greed-treasure-broker"] = ["tcard"];
 FX["greed-black-market"] = function (k, p) {
   var q = +p.pl,
     C = ensureCards();
-  if (!otherSeat(k, q)) return "Pick another player.";
+  if (!(isSeat(q) && q !== k && !isOff(q))) return "Pick another player.";
   C.peek = C.peek || seatArr(null);
   if (C.peek[k]) return "Finish your current Black Market pick first.";
   var d = deckById(C.deck[q]);
@@ -410,14 +422,14 @@ function doBmPick(k, j) {
 FX["greed-trade-embargo"] = function (k, p) {
   var n = 0,
     tot = 0;
-  seatKs().forEach(function (q) {
+  (crOn() ? [9] : seatKs()).forEach(function (q) {
     if (q === k) return;
     var c = 0;
     cells.forEach(function (z, i) {
       if (
-        z.owner === q &&
+        (q === 9 ? crCor(i) : z.owner === q) &&
         z.nb.some(function (w) {
-          return cells[w].owner === k;
+          return cells[w].owner === k && !(q === 9 && crCor(w));
         })
       )
         c++;
@@ -436,8 +448,9 @@ FX["greed-land-swap"] = function (k, p) {
     a = +p.mya,
     b = +p.tha,
     f = ensureFx();
-  if (!otherSeat(k, q)) return "Pick another player.";
+  if (!(isSeat(q) && q !== k && !isOff(q))) return "Pick another player.";
   if (f.offer) return "A land swap offer is already pending.";
+  if (crCor(a) || crCor(b)) return "Corrupted land can’t be traded.";
   if (!cells[a] || cells[a].owner !== k || !landFree(a))
     return "Pick an empty land space of yours (not a capital or dungeon).";
   if (!cells[b] || cells[b].owner !== q || !landFree(b)) return "Pick an empty land space of theirs.";
@@ -517,6 +530,7 @@ FX["greed-hostile-takeover"] = function (k, p) {
     total += n;
   });
   if (!total) return "Pick the units you want to buy out.";
+  if (crOn() && total > CRTAKE) return "In Corruption this card buys at most " + CRTAKE + " units.";
   if (G.cfxNext)
     G.cfxNext.at = chosen.map(function (c) {
       return c.g.at;
@@ -532,6 +546,12 @@ FX["greed-hostile-takeover"] = function (k, p) {
       .forEach(function (u) {
         u.owner = k;
         u.on = 0;
+        /* bought back from a Watcher or Possession for good */
+        delete u.pso;
+        delete u.pst;
+        delete u.psw;
+        delete u.crg;
+        delete u.cmd;
       });
     log(
       F[k].name +
@@ -551,6 +571,10 @@ FX["greed-hostile-takeover"] = function (k, p) {
 };
 FXSPEC["greed-hostile-takeover"] = ["tkn"];
 FX["greed-embezzlement"] = function (k, p) {
+  if (crOn()) {
+    log(F[k].name + " embezzles " + paid(k, 9, 5) + "g from " + F[9].name + ".");
+    return "";
+  }
   var others = seatKs().filter(function (x) {
     return x !== k && !isOff(x);
   });
