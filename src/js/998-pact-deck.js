@@ -1006,6 +1006,9 @@ function paBookToggle() {
   render();
 }
 window.RealmPact = {
+  bonus: function (k, cid) {
+    return paBonus(k, cid);
+  },
   id: paId,
   st: paSt,
   on: paOn,

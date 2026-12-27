@@ -111,7 +111,7 @@ function paAsk(k, eff, title, hint, opts, data) {
 function paBonus(k, cid, why) {
   var C = ensureCards();
   if (!cardById(cid)) return false;
-  if (!C.th) C.th = [];
+  C.th = C.th || seatArr(newList);
   if (!C.th[k]) C.th[k] = [];
   C.th[k].push(cid);
   log("🌹 " + F[k].name + " gains a bonus " + cardById(cid).name + (why ? " (" + why + ")" : "") + ".");

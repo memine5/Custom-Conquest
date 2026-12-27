@@ -103,7 +103,8 @@ var CHANGELOG = [
         ],
       ],
       ["fixes", [
-          "Watching a game or coming back to it while it runs no longer shows a half-drawn map now and then.",
+        "A bonus card from a Pact Boon no longer blocks the bonus cards of the other players.",
+        "Watching a game or coming back to it while it runs no longer shows a half-drawn map now and then.",
         "On a phone held upright, the unit list of a space is no longer hidden behind the side panel.",
         "The popup of a boss shows its real HP.",
           "The card stays behind the grass and the eyes until it leaps, when you draw or see a Beast card.",

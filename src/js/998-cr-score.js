@@ -16,8 +16,8 @@ function crDifHp(n) {
   return Math.ceil(n * crDif().hp);
 }
 function crDifSay(id) {
-  var d = CRDIFF[id];
-  if (id === "normal") return "Hearts have " + CRHHP[1] + " to " + CRHHP[8] + " HP and the god " + CRGHP[1] + " to " + CRGHP[8] + ", by team size. 1 free Shade for every " + d.sh + " corrupted spaces.";
+  var d = CRDIFF[id] || CRDIFF.normal;
+  if (d === CRDIFF.normal) return "Hearts have " + CRHHP[1] + " to " + CRHHP[8] + " HP and the god " + CRGHP[1] + " to " + CRGHP[8] + ", by team size. 1 free Shade for every " + d.sh + " corrupted spaces.";
   return (
     "Hearts and the god have " + Math.round(Math.abs(d.hp - 1) * 100) + "% " + (d.hp > 1 ? "more" : "less") + " HP. The god’s mana limit is " + Math.abs(d.mana) + (d.mana > 0 ? " higher" : " lower") +
     ". 1 free Shade for every " + d.sh + " corrupted spaces" + (d.sh === 3 ? ", as on Normal." : ".")

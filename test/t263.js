@@ -127,5 +127,6 @@ const F7=add('fighter',A,seat);r=play('Fey Surge',{gat:A},'Combat');ok(r==='','F
 r=play('Wicked Reflection',{gat:A},'Combat');ok(r===''&&s.reb&&s.reb.length===1,'Hellish Rebuke marks the group');
 G().cards.hand[2]=['pact-hex'];s.dems=[{id:'capture',x:{},t0:1,end:1,n:0,b:'gold'}];r=play('Whispering Glass',{pa_pl:2},'Draw');ok(r===''&&G().cards.hand[2].length===0,'Whispers discards a card while a Demand is open');
 ok(/Counter/.test(play('Unweave',{},'Draw')),'Dispel Magic only plays as a Counter');
+delete G().cards.th;w.RealmPact.bonus(1,'pact-hex');ok([1,2].every(k=>Array.isArray(G().cards.th[k]))&&G().cards.th[1].length===1,'the first bonus card of the game leaves room for everyone else’s');
 ok(errs.length===0,'no page errors '+errs.slice(0,3));
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();
