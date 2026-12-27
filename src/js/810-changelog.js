@@ -115,6 +115,7 @@ var CHANGELOG = [
         "Watching a game or coming back to it while it runs no longer shows a half-drawn map now and then.",
         "On a phone held upright, the unit list of a space is no longer hidden behind the side panel.",
         "The popup of a boss shows its real HP.",
+        "On a phone, the end screen always fits, with every column of the table.",
           "The card stays behind the grass and the eyes until it leaps, when you draw or see a Beast card.",
           "A new map with Ring of isles no longer freezes the game now and then on a small map with four players or more.",
           "Map effects of many cards no longer swing in from the corner of the map.",

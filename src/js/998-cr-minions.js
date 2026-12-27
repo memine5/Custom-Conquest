@@ -324,6 +324,12 @@ function crHeld(n) {
     return u.at === n && crTeam(u);
   });
 }
+/* the same for what the god's player is shown: only units its side can see count */
+function crHeldSeen(n) {
+  return G.units.some(function (u) {
+    return u.at === n && crTeam(u) && !crUnseen(u);
+  });
+}
 /* one Go of all the minions. Groups under a Command go first (crObey), a group that took the Dark Road has moved already */
 function crMinionsMove() {
   var seen = crSeen(),
@@ -744,7 +750,7 @@ function crPrice(id) {
   return Math.max(1, CRMANA[id] - (crLives("swarms") ? 1 : 0));
 }
 /* where new minions appear: corruption within 2 spaces of a living Heart or the walking god, without players on it */
-function crSpots() {
+function crSpots(shown) {
   var src = crHearts().map(function (h) {
       return h.at;
     }),
@@ -755,7 +761,7 @@ function crSpots() {
       return {
         at: n,
         c: crNear(n, 2).filter(function (w) {
-          return crCor(w) && !cells[w].dungeon && !crHeld(w);
+          return crCor(w) && !cells[w].dungeon && !(shown ? crHeldSeen(w) : crHeld(w));
         }),
       };
     })

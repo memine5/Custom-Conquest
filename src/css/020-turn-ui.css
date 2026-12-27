@@ -1363,3 +1363,10 @@ body.crgodp #buy{display:block}
 body.mob>#crask{position:fixed;left:var(--dkl,0px);top:var(--dkt,40%);width:var(--dkw,100%);max-width:none;max-height:var(--dkh,60vh);overflow:auto;transform:none;z-index:66;border-radius:0;box-sizing:border-box;background:#100a18}body.mob>#crask .crako button{width:100%}
 body.mob.crgodp #crgod.big{max-height:var(--dkh,300px)}
 body.mob.moblan #crbarg dl,body.mob.moblan #crbargfx dl{grid-template-columns:1fr;gap:1px}body.mob.moblan #crbarg dd,body.mob.moblan #crbargfx dd{margin-bottom:5px}
+/* the end box always fits a phone: a narrower table, and it scrolls when it is higher than the screen */
+body.mob #polwin .pwbox{box-sizing:border-box;max-width:96vw;max-height:calc(var(--mobvh,100dvh) - 12px);overflow:auto;padding:12px 10px}
+body.mob.moblan #polwin .pwcr{display:none}body.mob.moblan #polwin h2{font-size:1.5rem;margin:2px 0}
+body.mob #polwin .crrank{min-width:0;font-size:.8rem}body.mob #polwin .crrank th,body.mob #polwin .crrank td{padding:3px 5px}
+body.mob.mobport #polwin .crrank{font-size:.62rem;width:100%}body.mob.mobport #polwin .crrank th,body.mob.mobport #polwin .crrank td{padding:3px 2px}body.mob.mobport #polwin h2{font-size:1.6rem}
+body.mob.mobport #polwin .pwbtns{flex-wrap:wrap}
+#polwin .pwbox>*{margin-left:auto;margin-right:auto}

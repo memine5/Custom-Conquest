@@ -305,7 +305,7 @@ var CRSPELL = {
         to = Object.keys(G.cr.cor)
           .map(Number)
           .filter(function (n) {
-            return !cells[n].dungeon && !crHeld(n) && L.caps[n] !== undefined;
+            return !cells[n].dungeon && !crHeldSeen(n) && L.caps[n] !== undefined;
           })
           .sort(function (a, b) {
             return L.caps[a] - L.caps[b];
@@ -327,7 +327,20 @@ var CRSPELL = {
       sh.forEach(function (u) {
         u.dead = true;
       });
-      crSpawn(t.d, t.at[0], 1);
+      var to = t.at[0];
+      if (crHeld(to)) {
+        /* somebody hides there: the closest free space */
+        var d = crDist([to]);
+        to = Object.keys(G.cr.cor)
+          .map(Number)
+          .filter(function (n) {
+            return !cells[n].dungeon && !crHeld(n) && d[n] !== undefined;
+          })
+          .sort(function (a, b) {
+            return d[a] - d[b] || a - b;
+          })[0];
+      }
+      crSpawn(t.d, to === undefined ? t.from : to, 1);
       purge();
       return need + " Shades become a new minion.";
     },

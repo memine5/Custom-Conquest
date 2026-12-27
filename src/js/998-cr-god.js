@@ -240,9 +240,9 @@ function crLine(at, a) {
   }
   return o;
 }
-function crDeepAt(at) {
+function crDeepAt(at, real) {
   return crNear(at, 3).filter(function (n) {
-    return crCor(n) && !cells[n].dungeon && !crHeld(n);
+    return crCor(n) && !cells[n].dungeon && !(real ? crHeld(n) : crHeldSeen(n));
   });
 }
 /* every attack it could use next turn, with how much the game likes it (w); Gaze once for every line */
@@ -382,7 +382,7 @@ function crGodAttack(a, g) {
     g.hp = Math.min(g.mhp, g.hp + ate);
     C.god.hp = g.hp;
   } else if (a.k === "deep") {
-    var at = crDeepAt(g.at);
+    var at = crDeepAt(g.at, true);
     at.forEach(function (n) {
       crSpawn("cr-shade", n, 1);
     });

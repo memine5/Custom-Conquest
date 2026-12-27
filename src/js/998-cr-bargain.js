@@ -261,7 +261,7 @@ function crBargHeart() {
   crHearts().forEach(function (h) {
     var v = 2 * (1 - h.hp / h.mhp);
     crNear(h.at, 2).forEach(function (n) {
-      if (crHeld(n)) v += 1;
+      if (crHeldSeen(n)) v += 1;
     });
     if (v > s) {
       s = v;

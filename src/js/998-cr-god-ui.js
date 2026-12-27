@@ -459,12 +459,12 @@ function crSugRec(skip, out) {
     var sl = crShLeft();
     if (sl > 0) {
       var a = best(men),
-        n = Math.min(sl, Math.ceil(crFreeSh() / Math.max(1, crSpots().length)));
+        n = Math.min(sl, Math.ceil(crFreeSh() / Math.max(1, crSpots(true).length)));
       /* the next pile goes to another door */
       var used = q.sh.map(function (x) {
           return x.at;
         }),
-        o = crSpots()
+        o = crSpots(true)
           .map(function (s) {
             return s.c
               .slice()

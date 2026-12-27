@@ -173,7 +173,7 @@ var CRASK = {
         t: "Pick the corrupted space where it appears.",
         sp: function () {
           return crCorAll().filter(function (n) {
-            return !crHeld(n);
+            return !crHeldSeen(n);
           });
         },
       },
@@ -582,11 +582,11 @@ function crShLeft() {
     }, 0)
   );
 }
-function crSpotAll() {
+function crSpotAll(real) {
   return crUniq(
     [].concat.apply(
       [],
-      crSpots().map(function (s) {
+      crSpots(!real).map(function (s) {
         return s.c;
       }),
     ),
@@ -644,7 +644,8 @@ function crGpRaise() {
   var C = G.cr,
     q = crGq(),
     new0 = [],
-    ok = crSpotAll(),
+    /* a hidden group may stand on a chosen space: the minion appears next to it */
+    ok = crSpotAll(true),
     say = {},
     spot = function (n) {
       if (ok.indexOf(n) >= 0) return n;

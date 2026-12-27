@@ -258,6 +258,9 @@ window.RealmParts = {
   open: crPartOpen,
   has: crHasPart,
   eyes: crEyesAt,
+  spots: function () {
+    return crSpotAll();
+  },
   tend: crTendrils,
   bleed: crBleed,
   score: crPartScore,
