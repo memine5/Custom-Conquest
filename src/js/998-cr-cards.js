@@ -136,8 +136,7 @@ function crPace(us, base) {
 function crUnseen(u) {
   if (u.snt || cells[u.at].dungeon) return true;
   /* the corrupted Raider shows the god's side what is hidden near it */
-  if (raiderSees(9, u.at)) return false;
-  return autoHid(u) || (!!(G.fx && G.fx.smoke) && smkHidFor(u.at, 9, G.fx, G.turn));
+  return (autoHid(u) || (!!(G.fx && G.fx.smoke) && smkHidFor(u.at, 9, G.fx, G.turn))) && !raiderSees(9, u.at);
 }
 (function () {
   /* the deck is smaller, nothing fills the gap */
