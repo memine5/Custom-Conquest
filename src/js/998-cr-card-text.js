@@ -44,7 +44,6 @@ var CRSTOP = "Play when the god casts a surprise spell. Cancel it. The god loses
     ["You capture at least one space this turn.", "You capture or clean at least one space this turn."],
     ["Take 10g from the richest other player.", "Gain 10g."],
     ["Give 10g to the poorest other player.", "Lose 10g."],
-    ["Pick an enemy group. It becomes neutral.", "Pick a group of minions. It never moves again."],
   ],
   CRTM = null;
 /* is this page showing a Corruption game or its lobby? */

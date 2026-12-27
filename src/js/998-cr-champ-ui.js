@@ -175,7 +175,7 @@ function crChPop() {
 function crChLine() {
   var wrap = document.querySelector(".mapwrap"),
     b = document.getElementById("crchb"),
-    k = acting === 9 ? crMe() : 0,
+    k = acting === CRS ? crMe() : 0,
     c = k && crCh(k),
     t = "";
   if (c && UI.screen === "game" && !(G.win && G.win.over)) {
@@ -219,18 +219,18 @@ function crFallenSay(k) {
   };
   var tc0 = tokClick;
   tokClick = function (at, o, did) {
-    if (acting === 9 && o === 9 && crChAt(at, did) !== crMe() && !RTSEL) return select(at);
+    if (acting === CRS && o === CRS && crChAt(at, did) !== crMe() && !RTSEL) return select(at);
     return tc0.apply(this, arguments);
   };
   var td0 = tokDown;
   tokDown = function (ev, at, o, d) {
-    if (acting === 9 && crChAt(at, d) !== crMe()) return;
+    if (acting === CRS && crChAt(at, d) !== crMe()) return;
     return td0.apply(this, arguments);
   };
   var pb0 = pickBar;
   pickBar = function (k) {
     /* the school of a corrupted Archmage */
-    if (acting === 9 && crChSeat(crMe())) return pb0.call(this, crMe());
+    if (acting === CRS && crChSeat(crMe())) return pb0.call(this, crMe());
     return pb0.apply(this, arguments);
   };
   var am0 = archmages;
@@ -243,7 +243,7 @@ function crFallenSay(k) {
   nextLabel = function () {
     var r = nl0.apply(this, arguments),
       b = document.getElementById("nextph"),
-      k = acting === 9 && multi() ? crMe() : 0;
+      k = acting === CRS && multi() ? crMe() : 0;
     if (!b) return r;
     if (k && !crChWaits(k) && !crGpWaits(k)) {
       b.textContent = "The team is playing";
@@ -260,22 +260,22 @@ function crFallenSay(k) {
     hb0 = renderHandBar,
     rb0 = renderBuy;
   renderHand = function () {
-    return acting === 9 ? undefined : rh0.apply(this, arguments);
+    return acting === CRS ? undefined : rh0.apply(this, arguments);
   };
   renderHandBar = function () {
-    return acting === 9 ? undefined : hb0.apply(this, arguments);
+    return acting === CRS ? undefined : hb0.apply(this, arguments);
   };
   renderBuy = function () {
-    return acting === 9 ? undefined : rb0.apply(this, arguments);
+    return acting === CRS ? undefined : rb0.apply(this, arguments);
   };
   var r0 = render;
   render = function () {
     var r = r0.apply(this, arguments);
     try {
-      document.body.classList.toggle("crplay", !!(crOn() && acting === 9 && crMe()));
+      document.body.classList.toggle("crplay", !!(crOn() && acting === CRS && crMe()));
       document.body.classList.toggle("crgodp", crGpMe());
       /* a hand that a teammate left open on this phone */
-      if (acting === 9 && document.body.classList.contains("mobhandopen")) mobHandOpen(false);
+      if (acting === CRS && document.body.classList.contains("mobhandopen")) mobHandOpen(false);
       crChPop();
       crChLine();
     } catch (e) {}
@@ -312,7 +312,7 @@ function crChScene(M, e) {
       momSay(nm, kind === "chrise" ? "The god has a new champion" : kind === "chdie" ? "Defeated. Returns on turn " + e.back : "Has returned", kind === "chdie" ? "#ffe9a8" : "#c79aff", M.still ? end : end - 700, "cap");
     };
   crSound(kind);
-  crHideTok(M, '[data-tok^="' + n + "|9|" + e.id + '"]');
+  crHideTok(M, '[data-tok^="' + n + "|" + CRS + "|" + e.id + '"]');
   var nt = el("rect", { x: 0, y: 0, width: P.w, height: P.h, fill: "#07040c", opacity: kind === "chrise" ? 0.6 : 0.4 }, S),
     R = crSceneAt(S, P, s),
     rt = kind === "chdie" ? null : crRoots(lv > 1 ? (kind === "chrise" ? 13 : 8) : 6, 10, kind === "chrise" ? 92 : 60, n + k),

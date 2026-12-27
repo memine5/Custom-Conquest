@@ -20,10 +20,10 @@ function crShield(a) {
   var t = a[1],
     g = G.cr.god;
   if (t.def !== "cr-heart" && t.def !== "cr-god") return true;
-  if (a[0] && a[0].o === 9) return false;
+  if (a[0] && a[0].o === CRS) return false;
   var nb = [t.at].concat(cells[t.at].nb),
     w = G.units.filter(function (u) {
-      return u.def === "cr-wyrm" && !u.dead && u.owner === 9 && nb.indexOf(u.at) >= 0;
+      return u.def === "cr-wyrm" && !u.dead && u.owner === CRS && nb.indexOf(u.at) >= 0;
     })[0];
   if (w) {
     a[1] = w;
@@ -43,9 +43,9 @@ function crShield(a) {
 }
 /* a battle that cannot go anywhere ends for this turn: three combat rounds against a Heart alone, or the god has lost its third */
 function crCut(b) {
-  if (!b || b.done || !b.sides || b.sides.indexOf(9) < 0) return;
+  if (!b || b.done || !b.sides || b.sides.indexOf(CRS) < 0) return;
   var us = inB(b).filter(function (u) {
-      return u.owner === 9 && !u.dead;
+      return u.owner === CRS && !u.dead;
     }),
     why = "";
   if (
@@ -119,7 +119,7 @@ function crHoldFast() {
     if (!u || (u.dead && e.hp > 0)) {
       if (u) u.dead = false;
       else {
-        u = addUnit(id, 9, at);
+        u = addUnit(id, CRS, at);
         e.uid = u.id;
       }
       u.hp = e.hp;
@@ -127,7 +127,7 @@ function crHoldFast() {
       if (id === "cr-god") u.bd = { n: 4, d: 12 };
     }
     u.def = id;
-    u.owner = 9;
+    u.owner = CRS;
     u.at = at;
     if (u.st) delete u.st;
     if (u.hid) u.hid = false;
@@ -169,7 +169,7 @@ function crWake() {
     });
   }
   if (at < 0) return;
-  var u = addUnit("cr-god", 9, at),
+  var u = addUnit("cr-god", CRS, at),
     hp = CRGHP[C.n] + 10 * hs.length + (C.fed || 0);
   if (crHasPart("hide")) hp = Math.ceil(hp * 1.25);
   u.hp = u.mhp = hp;
@@ -316,7 +316,7 @@ function crHitAll(n, us, lab, ic, amt, spell) {
     fb = { at: n, att: {}, round: 0, log: [], remote: {}, assist: {}, hx: [], rx: [] },
     res = { kill: [], cap: [] },
     /* a spell has no attacker while the god sleeps */
-    fk = { id: -1, def: "foot", owner: 9, at: n, hp: 1, left: 0 },
+    fk = { id: -1, def: "foot", owner: CRS, at: n, hp: 1, left: 0 },
     oc = CTX,
     hp0 = {};
   us.forEach(function (u) {
@@ -328,7 +328,7 @@ function crHitAll(n, us, lab, ic, amt, spell) {
     try {
       us.forEach(function (u) {
         if (u.dead || u.cd) return;
-        dealHit({ u: g || fk, o: 9, r: 6, v: 7, hit: true, nd: 1 }, u, res, amt || 1);
+        dealHit({ u: g || fk, o: CRS, r: 6, v: 7, hit: true, nd: 1 }, u, res, amt || 1);
       });
     } finally {
       CTX = oc;
@@ -339,7 +339,7 @@ function crHitAll(n, us, lab, ic, amt, spell) {
       var lost = hp0[u.id] ? (u.dead || u.cd ? hp0[u.id] : hp0[u.id] - u.hp) : 0;
       if (!(lost > 0)) return;
       var q = u.owner + "|" + u.def;
-      (by[q] = by[q] || { ao: 9, ad: (g || fk).def, to: u.owner, td: u.def, a: 0 }).a += lost;
+      (by[q] = by[q] || { ao: CRS, ad: (g || fk).def, to: u.owner, td: u.def, a: 0 }).a += lost;
     });
     cx.hx.splice(0, cx.hx.length);
     Object.keys(by).forEach(function (q) {
@@ -399,7 +399,7 @@ function crGodMove() {
   var way = a && a.k === "crush" ? crGodWay(a.at[0]) : crGodPath(),
     to = way[way.length - 1];
   if (to !== undefined) {
-    var bl = slBlocker(g.at, way[0], 9, crHasPart("wings"));
+    var bl = slBlocker(g.at, way[0], CRS, crHasPart("wings"));
     if (bl) crBreakWall([g], bl);
     else {
       var from = g.at,
@@ -408,8 +408,8 @@ function crGodMove() {
       way.forEach(function (n) {
         g.at = n;
         C.god.at = n;
-        trigTraps(n, 9, [g]);
-        stormSurge(n, 9, true, was);
+        trigTraps(n, CRS, [g]);
+        stormSurge(n, CRS, true, was);
         was = n;
       });
       crFx({ k: "step", at: [to], from: from, a: a && a.k === "crush" ? "crush" : "" });

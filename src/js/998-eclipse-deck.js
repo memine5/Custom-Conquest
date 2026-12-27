@@ -188,7 +188,7 @@ function ecBattle(b) {
   var sm = b.sum,
     wins = sm.wins || [];
   (sm.all || []).forEach(function (o) {
-    if (o === 9 || !ecOn(o)) return;
+    if (noSeat(o) || !ecOn(o)) return;
     var s = ecSt(o),
       lost = sm.lost && sm.lost[o],
       n = 0;

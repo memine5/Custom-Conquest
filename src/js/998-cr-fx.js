@@ -100,7 +100,7 @@ var CRPIC = {
   beat: function (at, e, lv) {
     if (lv < 1) return;
     at.forEach(function (n) {
-      var t = document.querySelector('[data-tok="' + n + '|9|cr-heart"]');
+      var t = document.querySelector('[data-tok="' + n + '|' + CRS + '|cr-heart"]');
       if (t && t.animate) t.animate([{ transform: "scale(1)" }, { transform: "scale(1.22)", offset: 0.18 }, { transform: "scale(1)", offset: 0.4 }, { transform: "scale(1.12)", offset: 0.56 }, { transform: "scale(1)" }], { duration: 900, easing: "ease-in-out" });
       if (lv > 1) crRing(n, 46, "#a45cff", 800, 2.4, 140);
     });
@@ -128,7 +128,7 @@ var CRPIC = {
     CRPIC.crack(at, e, lv);
   },
   possess: function (at, e, lv) {
-    crPopUp(at[0], "🔭", 20, 900);
+    crPopUp(at[0], "🧙", 20, 900);
     if (lv < 1 || e.from === undefined) return;
     var L = pfxTop(),
       a = cells[at[0]].p,
@@ -138,7 +138,7 @@ var CRPIC = {
     polKill(p, 950 * gqK());
   },
   unmask: function (at, e, lv) {
-    crPopUp(at[0], "🎭", 30, 1300);
+    crPopUp(at[0], "🥷", 30, 1300);
     if (lv > 0) crRing(at[0], 40, "#ff5a8a", 700, 3);
   },
   breath: function (at, e, lv) {
@@ -147,7 +147,7 @@ var CRPIC = {
   },
   wyrm: function (at, e, lv) {
     crRise(at);
-    crPopUp(at[0], "🐲", 34, 1500, 250);
+    crPopUp(at[0], "🐉", 34, 1500, 250);
     if (lv > 0) crRing(at[0], 60, "#a45cff", 900, 4, 350);
   },
   step: function (at, e, lv) {
@@ -186,7 +186,7 @@ var CRPIC = {
 function crPlay(e) {
   if (UI.screen !== "game" || (document.hidden && !e.cn && e.k !== "cut")) return;
   if (e.k === "heart" || e.k === "wake") return crMoment(e);
-  if (e.ch) return (e.k !== "chback" || e.id !== "infiltrator" || acting === 9) && crCells(e.at).length ? crChMoment(e) : 0;
+  if (e.ch) return (e.k !== "chback" || e.id !== "infiltrator" || acting === CRS) && crCells(e.at).length ? crChMoment(e) : 0;
   if (e.k === "goddies") return;
   if (e.k === "cast") return crCastShow(e);
   if (e.k === "cut") return crCutShow(e);

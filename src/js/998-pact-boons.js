@@ -50,7 +50,7 @@ function paTimed(k, e, v, who, extra) {
 /* active timed effects of kind e that touch a unit of seat o (who = own: the caster's units, foe: the caster's enemies) */
 function paAct(e, o) {
   var f = G && G.fx && G.fx.pae;
-  if (!f || (o === 9 && !crOn())) return [];
+  if (!f || o === 9) return [];
   return f.filter(function (x) {
     return x.e === e && x.t === G.turn && (x.who === "own" ? x.k === o : x.who === "foe" ? x.k !== o && foe(x.k, o) : false);
   });
@@ -160,12 +160,12 @@ function paWallAround(k, n, owner, own) {
         return !cells[w].dungeon;
       });
   if (!ns.length) return false;
-  f.iwall.push(Object.assign({ id: G.nid++, a: n, ns: ns, hp: 10, o: owner }, owner === 9 ? { cw: 1 } : null));
+  f.iwall.push({ id: G.nid++, a: n, ns: ns, hp: 10, o: owner });
   return true;
 }
 function paRichest(k, hi) {
   var o = seatKs().filter(function (x) {
-    return x !== k && x !== 9 && G.units.some(function (u) { return u.owner === x && !u.dead; });
+    return x !== k && !noSeat(x) && G.units.some(function (u) { return u.owner === x && !u.dead; });
   });
   o.sort(function (a, b) {
     return hi ? G.gold[b] - G.gold[a] : G.gold[a] - G.gold[b];
@@ -330,7 +330,7 @@ PAEFF.gift = {
   },
   bane: function (k) {
     seatKs().forEach(function (o) {
-      if (o !== k && o !== 9 && !isOff(o)) drawFor(o, 1);
+      if (o !== k && !noSeat(o) && !isOff(o)) drawFor(o, 1);
     });
     log("🌹 Every other player draws an Event card.");
   },
@@ -385,7 +385,7 @@ PAEFF.hedge = {
     var n = paCapital(k);
     if (n < 0) return;
     var foes = seatKs().filter(function (o) {
-      return o !== k && o !== 9 && foe(k, o);
+      return o !== k && !noSeat(o) && foe(k, o);
     });
     var o = foes.length ? paRand(foes) : 9;
     cells[n].nb.forEach(function (w) {
@@ -406,7 +406,7 @@ PAEFF.turn = {
     var sp = paFoeSpaces(k).filter(function (n) {
       return chFoes(k, n).some(function (u) { return !crStrong(u); });
     });
-    paAsk(k, "turn", "🌹 Pick an enemy group", crOn() ? "Turned Cloak: it never moves again." : "Turned Cloak: it becomes neutral.", paSpaceOpts(sp, "Enemy", crOn() ? "Its units never move again." : "Its units become neutral."));
+    paAsk(k, "turn", "🌹 Pick an enemy group", "Turned Cloak: it becomes neutral.", paSpaceOpts(sp, "Enemy", "Its units become neutral."));
   },
   bane: function (k) {
     var g = paGroups(k).filter(function (n) {
@@ -429,8 +429,6 @@ PAPICK.turn = function (k, it, v) {
     return !crStrong(u);
   });
   us.forEach(function (u) {
-    /* minions stand on side 9 already: from now on they never move again */
-    if (u.owner === 9) u.ntr = 1;
     u.owner = 9;
   });
   if (us.length) log("🌹 The enemy group at " + cells[n].name + " turns neutral.");
@@ -718,7 +716,7 @@ PAEFF.mask = {
   kw = function (u, key) {
     var h = k0.apply(this, arguments);
     try {
-      if (u && u.owner !== 9 && G.fx && G.fx.pae && G.fx.pae.length) {
+      if (u && !noSeat(u.owner) && G.fx && G.fx.pae && G.fx.pae.length) {
         if (key === "first strike" && !h && paAct("fs", u.owner).length) return true;
         if (key === "flying") {
           if (h && paAct("nofly", u.owner).length) return false;
@@ -732,7 +730,7 @@ PAEFF.mask = {
   mvOf = function (u) {
     var r = v0.apply(this, arguments);
     try {
-      if (u && u.owner !== 9 && r > 0 && G.fx && G.fx.pae && G.fx.pae.length) r = Math.max(0, r + (priClean(u) ? Math.max(0, paSum("mv", u.owner)) : paSum("mv", u.owner)));
+      if (u && !noSeat(u.owner) && r > 0 && G.fx && G.fx.pae && G.fx.pae.length) r = Math.max(0, r + (priClean(u) ? Math.max(0, paSum("mv", u.owner)) : paSum("mv", u.owner)));
     } catch (e) {}
     return r;
   };

@@ -192,7 +192,7 @@ function oaEachOn(fn) {
         b.oad = 1;
         var sm = b.sum;
         (sm.all || []).forEach(function (o) {
-          if (o === 9 || !oaOn(o)) return;
+          if (noSeat(o) || !oaOn(o)) return;
           var c = oaCount(o),
             lost = sm.lost && sm.lost[o];
           if ((sm.wins || []).indexOf(o) >= 0) c.bw++;
@@ -268,7 +268,7 @@ function oaEachOn(fn) {
   trackDead = function (u) {
     var r = td.apply(this, arguments);
     try {
-      if (u && u.owner !== 9 && oaOn(u.owner) && !u.dice) {
+      if (u && !noSeat(u.owner) && oaOn(u.owner) && !u.dice) {
         var f = oaFx();
         f.oad = (f.oad || []).filter(function (x) { return x.t === G.turn; });
         f.oad.push({ i: G.nid++, t: G.turn, o: u.owner, def: u.def, at: u.at });
@@ -804,7 +804,7 @@ CHCRUN.oapen = function (k, o) {
       out.forEach(function (x) {
         if (!x.u || neut(x.u)) return;
         var d = 0;
-        if (x.o !== 9 && oaFaith(x.o) >= 4 && b.round === 0) d += 1;
+        if (!noSeat(x.o) && oaFaith(x.o) >= 4 && b.round === 0) d += 1;
         if (f && f.oam)
           f.oam.forEach(function (m) {
             if (m.at !== b.at) return;
@@ -858,7 +858,7 @@ CHCRUN.oapen = function (k, o) {
 })();
 /* Radiant Aura: the first hit each turn against each space it covers (its unit's space and the ones next to it) is negated */
 function oaAuraBlock(t) {
-  if (!G.foA || !G.foA.length || t.owner === 9) return false;
+  if (!G.foA || !G.foA.length || noSeat(t.owner)) return false;
   var cov = G.foA.some(function (a) {
     if (a.c !== oaId("Radiant Aura")) return false;
     var c = G.units.filter(function (y) {

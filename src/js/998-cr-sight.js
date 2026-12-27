@@ -2,7 +2,7 @@
    The team shares its sight: hidden units and Traps of teammates, line of sight and Fog of war. The Heart of Veils covers corrupted land
    while it lives. The host cuts secrets out of what it sends: hidden Lurkers, units a Lurker replaced, and everything under the veil. */
 function crVeilOn() {
-  return (crLives("veils") || crFogNow()) && acting !== 9 && !rvAll(acting);
+  return (crLives("veils") || crFogNow()) && acting !== CRS && !rvAll(acting);
 }
 /* covered: corrupted, no unit of the team on or next to it, and not the space of a Heart */
 function crVeilMap() {
@@ -56,7 +56,7 @@ function crVeiled(n) {
   var hu0 = hidU;
   hidU = function (u) {
     if (hu0.apply(this, arguments)) return true;
-    return !!(u && u.owner === 9 && G.cr && (crIs(u) || u.chm) && crVeiled(u.at));
+    return !!(u && u.owner === CRS && G.cr && (crIs(u) || u.chm) && crVeiled(u.at));
   };
   /* one look for the whole team */
   var lv0 = losVisFor;
@@ -129,12 +129,12 @@ function crVeiled(n) {
     /* what the god is about to do is the host's business */
     if (crCtrOn()) g.cr.cw = G.cr.run.cu - 300 - Date.now();
     delete g.cr.run;
-    var see = k === 9 || rvAll(k),
+    var see = k === CRS || rvAll(k),
       veil = see ? {} : crVeilMap();
     g.units = g.units.filter(function (u) {
       delete u.snt;
       delete u.cmd;
-      return see || u.owner !== 9 || !(crIs(u) || u.chm) || (!veil[u.at] && !autoHid(u));
+      return see || u.owner !== CRS || !(crIs(u) || u.chm) || (!veil[u.at] && !autoHid(u));
     });
     (g.cr.fxq || []).forEach(function (e) {
       if (e.k !== "spawn" || see) return;

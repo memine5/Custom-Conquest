@@ -145,9 +145,9 @@ function paRand(a) {
 }
 /* the seats still in the game that the Patron can name */
 function paOthers(k) {
-  if (crOn()) return [9];
+  if (crOn()) return [CRS];
   return seatKs().filter(function (o) {
-    return o !== k && o !== 9 && G.units.some(function (u) { return u.owner === o && !u.dead; });
+    return o !== k && !noSeat(o) && G.units.some(function (u) { return u.owner === o && !u.dead; });
   });
 }
 /* ---------- Demands ----------
@@ -364,7 +364,7 @@ var PADEMANDS = [
       return o.length ? { o: paRand(o) } : null;
     },
     text: function (x) {
-      return "Start a battle against " + (x.o === 9 && crOn() ? "the god’s side" : F[x.o] ? F[x.o].name : "another player") + ".";
+      return "Start a battle against " + (x.o === CRS && crOn() ? "the god’s side" : F[x.o] ? F[x.o].name : "another player") + ".";
     },
     on: function (d, t, by, ex) {
       if (t === "bat" && ex === d.x.o) d.n += by;
@@ -464,7 +464,7 @@ function paTurnMark(k) {
         b.pad = 1;
         var sm = b.sum;
         (sm.all || []).forEach(function (o) {
-          if (o === 9 || !paOn(o)) return;
+          if (noSeat(o) || !paOn(o)) return;
           var won = (sm.wins || []).indexOf(o) >= 0;
           paEv(o, won ? "bw" : "bl", 1);
           if (won && b.pfr && b.pfr[o]) paEv(o, "fr", 1);
@@ -483,7 +483,7 @@ function paTurnMark(k) {
           b.pfrd = 1;
           b.pfr = b.pfr || {};
           (b.sides || []).forEach(function (o) {
-            if (o === 9) return;
+            if (noSeat(o)) return;
             var foes = G.units.some(function (u) {
               return u.at === b.at && !u.dead && !u.cd && u.owner !== o && foe(o, u.owner) && u.def !== "castle" && u.def !== "fort" && !u.stow;
             });
@@ -504,7 +504,7 @@ function paTurnMark(k) {
         if (b.pab) return;
         b.pab = 1;
         (b.sides || []).forEach(function (o) {
-          if (o === 9 || !paOn(o) || !(b.att && b.att[o])) return;
+          if (noSeat(o) || !paOn(o) || !(b.att && b.att[o])) return;
           (b.sides || []).forEach(function (x) {
             if (x !== o) paEv(o, "bat", 1, x);
           });

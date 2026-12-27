@@ -21,9 +21,9 @@ var CRWYRM = 5; /* the first turn a Wyrm can appear */
       lvl: 1,
       hp: 1,
       cost: 1,
-      move: 2,
+      move: 3,
       dmg: "1d6",
-      icon: "🕸️",
+      icon: "🗡️",
       kw: [amph, K("Swarm", "Every 5 Shades in a battle give all of them +1 to attack rolls, up to +3."), K("Goal", "Rushes the nearest group of your team. Up to 10 stay with a Nightmare Wyrm as its brood.")],
     },
     {
@@ -33,9 +33,9 @@ var CRWYRM = 5; /* the first turn a Wyrm can appear */
       lvl: 2,
       hp: 1,
       cost: 5,
-      move: 3,
+      move: 2,
       dmg: "1d8",
-      icon: "🎭",
+      icon: "🥷",
       kw: [
         amph,
         K("Blink", "Teleports to a space within its move."),
@@ -54,7 +54,7 @@ var CRWYRM = 5; /* the first turn a Wyrm can appear */
       cost: 5,
       move: 2,
       dmg: "1d10",
-      icon: "🔭",
+      icon: "🧙",
       kw: [
         amph,
         K("Arcane sight", "Its hits can land on units up to 1 level higher than the lowest."),
@@ -69,11 +69,11 @@ var CRWYRM = 5; /* the first turn a Wyrm can appear */
       name: "Dread Hulk",
       role: "Bruiser",
       lvl: 3,
-      hp: 3,
+      hp: 5,
       cost: 10,
-      move: 2,
+      move: 1,
       dmg: "2d12",
-      icon: "🦏",
+      icon: "👹",
       kw: [
         amph,
         K("Powerful attack", "Deals 2 hits per attack."),
@@ -92,7 +92,7 @@ var CRWYRM = 5; /* the first turn a Wyrm can appear */
       cost: 30,
       move: 2,
       dmg: "2d10",
-      icon: "🐲",
+      icon: "🐉",
       kw: [
         K("Flying", "Moves over sea and land."),
         K("Broodmother", "Drops 5 Shades on its space every turn."),
@@ -134,13 +134,13 @@ var CRWYRM = 5; /* the first turn a Wyrm can appear */
     return CRDEFS[id] || d0.apply(this, arguments);
   };
   TRAPT["cr-storm"] = { t: "crstorm", ic: "🌩️", n: "Storms" };
-  TRAPT["cr-breath"] = { t: "crbreath", ic: "🐲", n: "Last Breath" };
+  TRAPT["cr-breath"] = { t: "crbreath", ic: "🐉", n: "Last Breath" };
   var k0 = kw;
   kw = function (u, k) {
     var r = k0.apply(this, arguments);
-    if (r || k !== "tough" || !u || !G || !G.cr || u.owner !== 9 || !crIs(u) || u.def === "cr-heart" || u.def === "cr-god") return r;
+    if (r || k !== "tough" || !u || !G || !G.cr || u.owner !== CRS || !crIs(u) || u.def === "cr-heart" || u.def === "cr-god") return r;
     return G.units.some(function (w) {
-      return w.def === "cr-watcher" && w !== u && w.at === u.at && !w.dead && w.owner === 9 && !hasSt(w, "Silenced");
+      return w.def === "cr-watcher" && w !== u && w.at === u.at && !w.dead && w.owner === CRS && !hasSt(w, "Silenced");
     });
   };
   /* a Lurker is hidden on corruption, until it stands in a fight */
@@ -167,7 +167,7 @@ var CRWYRM = 5; /* the first turn a Wyrm can appear */
 function crSpawn(id, at, n) {
   var out = [];
   for (var i = 0; i < n; i++) {
-    var u = addUnit(id, 9, at);
+    var u = addUnit(id, CRS, at);
     u.left = 0;
     u.bt = G.turn;
     out.push(u);
@@ -191,8 +191,8 @@ function crMen(us) {
 /* a Trap that the corrupted Raider has found: walked around when another way is as short */
 function crTrapSeen(n) {
   return (G.traps || []).some(function (t) {
-    return t.at === n && t.o !== 9;
-  }) && raiderSees(9, n)
+    return t.at === n && t.o !== CRS;
+  }) && raiderSees(CRS, n)
     ? 1
     : 0;
 }
@@ -225,7 +225,7 @@ function crWalk(us, d, steps, may, dun, called) {
         return d[a] - d[b] || crTrapSeen(a) - crTrapSeen(b) || a - b;
       })[0];
     if (nx === undefined || d[nx] >= (d[at] === undefined ? 1e9 : d[at])) break;
-    var bl = slBlocker(at, nx, 9, kw(us[0], "flying"));
+    var bl = slBlocker(at, nx, CRS, kw(us[0], "flying"));
     if (bl) {
       if (!dry) crBreakWall(us, bl);
       halt();
@@ -244,12 +244,12 @@ function crWalk(us, d, steps, may, dun, called) {
       u.moved = true;
     });
     if (!dry) {
-      trigTraps(at, 9, us);
-      stormSurge(at, 9, true, prev);
+      trigTraps(at, CRS, us);
+      stormSurge(at, CRS, true, prev);
     }
     var all = us;
     us = us.filter(function (u) {
-      return !u.dead && u.at === at && u.owner === 9 && crCan(u);
+      return !u.dead && u.at === at && u.owner === CRS && crCan(u);
     });
     if (us.length < all.length)
       crRoute(
@@ -260,8 +260,8 @@ function crWalk(us, d, steps, may, dun, called) {
         0,
       );
     if (!us.length) return us;
-    if (gasAt(at, 9)) steps--;
-    if (trenchStop(at, 9) || crHeld(at)) {
+    if (gasAt(at, CRS)) steps--;
+    if (trenchStop(at, CRS) || crHeld(at)) {
       halt();
       break;
     }
@@ -297,8 +297,8 @@ function crJump(us, n) {
   });
   crRoute(us, [from, n], 1);
   if (CW && CW.dry) return;
-  trigTraps(n, 9, us);
-  stormSurge(n, 9, true, from);
+  trigTraps(n, CRS, us);
+  stormSurge(n, CRS, true, from);
 }
 function crBreakWall(us, bl) {
   var fb = { at: us[0].at, att: {}, round: 0, log: [], remote: {}, assist: {} },
@@ -313,7 +313,7 @@ function crBreakWall(us, bl) {
 function crStacks(id) {
   var by = {};
   G.units.forEach(function (u) {
-    if (u.dead || u.cd || u.owner !== 9 || (id === "guardian" ? !u.crg || u.def !== id : u.def !== id)) return;
+    if (u.dead || u.cd || u.owner !== CRS || u.def !== id) return;
     (by[u.at] = by[u.at] || []).push(u);
   });
   return Object.keys(by).map(function (n) {
@@ -362,7 +362,7 @@ function crMinionsMove() {
       brood[w[0].at] = 1;
     });
   each("cr-hulk", function (us) {
-    if (!crHeld(us[0].at)) crWalk(us, caps, crPace(us, 2) + crFast(us));
+    if (!crHeld(us[0].at)) crWalk(us, caps, crPace(us) + crFast(us));
   });
   each("cr-shade", function (us) {
     if (crHeld(us[0].at)) return;
@@ -372,10 +372,10 @@ function crMinionsMove() {
       });
     if (!us.length) return;
     if (brood[us[0].at]) us = us.slice(10);
-    if (us.length) crWalk(us, grp, crPace(us, 2) + crFast(us));
+    if (us.length) crWalk(us, grp, crPace(us) + crFast(us));
   });
   each("guardian", function (us) {
-    if (!crHeld(us[0].at)) crWalk(us, grp, crPace(us, 2) + crFast(us));
+    if (!crHeld(us[0].at)) crWalk(us, grp, crPace(us) + crFast(us));
   });
   each("cr-lurker", function (us) {
     /* Atrophy: a Lurker without its powers walks like the others */
@@ -386,7 +386,7 @@ function crMinionsMove() {
       return pl.indexOf(u) < 0;
     });
     if (us.length) crLurk(us, seen, caps);
-    if (pl.length && !crHeld(pl[0].at)) crWalk(pl, caps, crPace(pl, 3) + crFast(pl));
+    if (pl.length && !crHeld(pl[0].at)) crWalk(pl, caps, crPace(pl) + crFast(pl));
   });
   each("cr-watcher", function (us) {
     crWatch(us, seen, caps);
@@ -421,7 +421,7 @@ function crLurk(us, seen, caps) {
     if (!us.length) return;
     us.forEach(cwStop);
   }
-  var near = crNear(at, crPace(us, 3) + crFast(us)).filter(function (n) {
+  var near = crNear(at, crPace(us) + crFast(us)).filter(function (n) {
       return !cells[n].dungeon && !crTruce(n) && crPen(n);
     }),
     cap = near.filter(function (n) {
@@ -491,7 +491,7 @@ function crUnmask(at) {
   var foes = at || {};
   if (!at)
     G.units.forEach(function (u) {
-      if (!u.dead && u.owner === 9) foes[u.at] = 1;
+      if (!u.dead && u.owner === CRS) foes[u.at] = 1;
     });
   G.units.slice().forEach(function (u) {
     if (!u.snt || !crTeam(u) || !foes[u.at]) return;
@@ -503,13 +503,13 @@ function crUnmask(at) {
     var l = crSpawn("cr-lurker", n, 1)[0];
     l.moved = true;
     crFx({ k: "unmask", at: [n] });
-    log("🎭 One of " + nm + "’s units at " + cells[n].name + " (" + dn + ") was a Lurker all along!");
+    log("🥷 One of " + nm + "’s units at " + cells[n].name + " (" + dn + ") was a Lurker all along!");
   });
   purge();
 }
 function crWatch(us, seen, caps) {
   var at = us[0].at,
-    pc = crPace(us, 2) + crFast(us),
+    pc = crPace(us) + crFast(us),
     mine = us;
   if (CW)
     us = us.filter(function (u) {
@@ -524,12 +524,12 @@ function crWatch(us, seen, caps) {
     for (var i = 0; i < q.length; i++)
       if (d[q[i]] < pace)
         cells[q[i]].nb.forEach(function (w) {
-          if (d[w] !== undefined || cells[w].dungeon || !crPen(w) || crHeld(w) || slBlocker(q[i], w, 9)) return;
+          if (d[w] !== undefined || cells[w].dungeon || !crPen(w) || crHeld(w) || slBlocker(q[i], w, CRS)) return;
           d[w] = d[q[i]] + 1;
           q.push(w);
         });
     G.units.forEach(function (u) {
-      if (!u.dead && u.owner === 9 && crIs(u) && u.def !== "cr-heart" && u.def !== "cr-watcher") mates[u.at] = 1;
+      if (!u.dead && u.owner === CRS && crIs(u) && u.def !== "cr-heart" && u.def !== "cr-watcher") mates[u.at] = 1;
     });
     var best = q
       .map(function (n) {
@@ -603,7 +603,7 @@ function crPossess(w) {
     from = t.at;
   t.pso = t.owner;
   t.psw = w.id;
-  t.owner = 9;
+  t.owner = CRS;
   /* what it carried stays behind */
   G.units.forEach(function (c) {
     if (c.on === t.id) c.on = 0;
@@ -613,7 +613,7 @@ function crPossess(w) {
   t.left = 0;
   t.mv = { s: (G.mvseq = (G.mvseq || 0) + 1), r: [from, w.at], tp: 0 };
   crFx({ k: "possess", at: [w.at], from: from });
-  log("🔭 A Watcher at " + cells[w.at].name + " takes a " + def(t.def).name + " from " + F[t.pso].name + ".");
+  log("🧙 A Watcher at " + cells[w.at].name + " takes a " + def(t.def).name + " from " + F[t.pso].name + ".");
 }
 /* a dead Watcher lets go of what it took, in the middle of a battle too */
 function crReturn() {
@@ -625,7 +625,7 @@ function crReturn() {
       if (G.turn <= u.pst) return;
     } else {
       var w = unitById(u.psw);
-      if (w && !w.dead && w.owner === 9) return;
+      if (w && !w.dead && w.owner === CRS) return;
     }
     if (isOff(u.pso)) {
       delete u.pso;
@@ -656,7 +656,7 @@ function crNests() {
 function crEscort(at) {
   return G.units
     .filter(function (u) {
-      return u.def === "cr-shade" && u.at === at && !u.dead && u.owner === 9 && (!CW || !CW.n || CW.n === 1 || CW.brood[u.id]);
+      return u.def === "cr-shade" && u.at === at && !u.dead && u.owner === CRS && (!CW || !CW.n || CW.n === 1 || CW.brood[u.id]);
     })
     .slice(0, 10);
 }
@@ -669,6 +669,7 @@ function crWyrms() {
       if (crHeld(w.at) || !crCan(w)) return;
       var d = crDist([w.at]),
         far = leash[w.at] > 3,
+        pc = def("cr-wyrm").move,
         t = nests
           .filter(function (x) {
             return d[x.at] !== undefined && (far || d[x.at] <= 6);
@@ -676,8 +677,8 @@ function crWyrms() {
           .sort(function (a, b) {
             return (far ? d[a.at] - d[b.at] : 0) || a.w - b.w || d[a.at] - d[b.at];
           })[0];
-      if (!t || d[t.at] <= 1 || !cwMv(w, 2)) return;
-      crWalk([w].concat(crEscort(w.at)), crDist([t.at]), CW ? 2 : Math.min(2, d[t.at] - 1), function (n) {
+      if (!t || d[t.at] <= 1 || !cwMv(w, pc)) return;
+      crWalk([w].concat(crEscort(w.at)), crDist([t.at]), CW ? pc : Math.min(pc, d[t.at] - 1), function (n) {
         return !crHeld(n) && (far || leash[n] <= 3);
       });
     });
@@ -699,7 +700,7 @@ function crGuard() {
             us = [w].concat(
               G.units
                 .filter(function (u) {
-                  return u.def === "cr-shade" && u.at === from && !u.dead && u.owner === 9;
+                  return u.def === "cr-shade" && u.at === from && !u.dead && u.owner === CRS;
                 })
                 .slice(0, 10),
             );
@@ -712,7 +713,7 @@ function crGuard() {
             u.mv = mv;
             u.moved = false;
           });
-          log("🐲 A Nightmare Wyrm flies to " + cells[x.at].name + " to guard it.");
+          log("🐉 A Nightmare Wyrm flies to " + cells[x.at].name + " to guard it.");
         });
       });
     });
@@ -738,7 +739,7 @@ function crBreath() {
             return u.at === w && u.owner === k && !u.dead && !crBld(u);
           })
         )
-          trapHit({ t: "crbreath", o: 9 }, w, k, 1);
+          trapHit({ t: "crbreath", o: CRS }, w, k, 1);
       });
     });
   });
@@ -783,7 +784,7 @@ function crBroods(more) {
   crStacks("cr-wyrm").forEach(function (ws) {
     ws.forEach(function (w) {
       var sh = G.units.filter(function (u) {
-        return u.def === "cr-shade" && u.at === w.at && !u.dead && u.owner === 9;
+        return u.def === "cr-shade" && u.at === w.at && !u.dead && u.owner === CRS;
       });
       crSpawn("cr-shade", w.at, 5);
       new0.push([w.at, "cr-shade"]);
@@ -887,7 +888,7 @@ function crBuy(seen, put, men, caps) {
         crSpawn("cr-wyrm", c, 1);
         nw++;
         crFx({ k: "wyrm", at: [c] });
-        log("🐲 A Nightmare Wyrm appears at " + cells[c].name + ".");
+        log("🐉 A Nightmare Wyrm appears at " + cells[c].name + ".");
       }
     }
     C.omen = null;

@@ -206,7 +206,7 @@ function slBlocker(from, to, seat, noWalls) {
   var hit = null;
   /* Walls let Flying units pass; a Shield never blocks movement */
   slWalls().forEach(function (w) {
-    if (noWalls || hit || !foe(w.o, seat) || (w.o === 9 && w.bw === undefined && !w.cw)) return;
+    if (noWalls || hit || !foe(w.o, seat) || (w.o === 9 && w.bw === undefined)) return;
     var ns = w.ns || [];
     if ((w.a === to && ns.indexOf(from) >= 0) || (w.a === from && ns.indexOf(to) >= 0))
       hit = { t: "wall", ref: w, cross: [from, to] };
@@ -445,7 +445,7 @@ function slBreak(dm, self, idm, n, seat, sl, from, steps, hitAt, bl) {
       if (G && G.fx && t && !t.dice && CTX && (G.battles || []).indexOf(CTX) < 0 && slDomes().length) {
         var so = x && x.u ? x.u.owner : x ? x.o : 0,
           d = slDomes().filter(function (z) {
-            return z.hp > 0 && z.cells.indexOf(t.at) >= 0 && (foe(z.o, so) || so === 9);
+            return z.hp > 0 && z.cells.indexOf(t.at) >= 0 && (foe(z.o, so) || noSeat(so));
           })[0];
         if (d && so !== undefined) {
           d.hp -= 1;
@@ -477,7 +477,7 @@ function slBreak(dm, self, idm, n, seat, sl, from, steps, hitAt, bl) {
         domes.forEach(function (d) {
           rolls.forEach(function (x) {
             var so = x.u ? x.u.owner : x.o;
-            if (!x.hit || d.hp <= 0 || !(foe(d.o, so) || so === 9)) return;
+            if (!x.hit || d.hp <= 0 || !(foe(d.o, so) || noSeat(so))) return;
             x.hit = false;
             d.hp -= 1;
             absorbed++;
@@ -562,8 +562,8 @@ function slHuntRun() {
         ow = +ow;
         var dc = rndDice();
         G.units.push({ id: G.nid++, def: "guardian", owner: 9, at: sp, hp: dc.length, left: 0, dice: dc, full: dc.slice(), moved: true, hunt: G.turn });
-        /* minions are on side 9 themselves: the guardian fights for the player who set the Trap */
-        if (ow === 9 && crOn()) Object.assign(G.units[G.units.length - 1], { owner: h.o, ag: 1 });
+        /* against minions the guardian fights for the player who set the Trap */
+        if (ow === CRS) Object.assign(G.units[G.units.length - 1], { owner: h.o, ag: 1 });
         log("🐺 A dungeon guardian hunts " + F[ow].name + "’s units at " + cells[sp].name + ". They fight in the Combat phase.");
       });
     });

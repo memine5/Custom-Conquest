@@ -2338,7 +2338,7 @@ function initTurnUI() {
   var A = document.getElementById("actsel");
   A.addEventListener("change", function () {
     CRLOC = +A.value > 100 ? +A.value - 100 : 0;
-    acting = CRLOC ? 9 : +A.value;
+    acting = CRLOC ? CRS : +A.value;
     moveSel = {};
     bmsg = "";
     render();

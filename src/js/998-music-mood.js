@@ -137,7 +137,7 @@ function mjTake(k, caps) {
 function musJudge(k) {
   var r = { win: 0, danger: 0, why: [] };
   /* the god's side feels the opposite of the team */
-  if (k === 9 && crOn() && crMe()) {
+  if (k === CRS && crOn() && crMe()) {
     var tm = crJudge(actSeats()[0] || 1, r);
     return { win: tm.danger, danger: tm.win, why: tm.why };
   }

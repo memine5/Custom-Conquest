@@ -13,7 +13,7 @@ const at=(n,d)=>G().units.filter(u=>u.at===n&&!u.dead&&(!d||u.def===d)),all=d=>G
 const wipe=()=>{G().units=G().units.filter(u=>u.def==='castle'&&u.owner<9||u.def==='cr-heart'||u.def==='cr-god');G().battles=[];cr().dead=[];cr().sp=null;delete cr().bf;delete cr().gd;delete cr().root;delete cr().cast;cr().hold={}};
 const tg=(id,f)=>{const l=R.spells[id].list(R.look());return f?l.find(f):l[0]},cast=(id,f)=>{const t=tg(id,f);if(!t)return null;cr().mana=99;const p=R.castNow(id,t);if(p)R.happen(p);return t};
 const next=()=>{const rw=G().rwin;if(rw)(rw.need||[]).forEach(o=>{if(!rw.ok[o])D().perform({a:'rwgo',as:o,at:rw.at})});const c=G().cards&&G().cards.chc;for(let q=1;c&&q<=3;q++)if(c[q]&&c[q].kind==='tpick')D().perform({a:'chcpick',as:q,j:0});D().perform({a:'next',as:1})};
-const go=(ph,t)=>{for(let i=0;i<300;i++){if(PH[G().ph]===ph&&(t===undefined||G().turn>=t)&&(ph!=='Move'||G().ms==='move'))return true;G().units=G().units.filter(u=>u.owner!==9||/heart|god|guardian/.test(u.def)&&!u.crg);next()}return false};
+const go=(ph,t)=>{for(let i=0;i<300;i++){if(PH[G().ph]===ph&&(t===undefined||G().turn>=t)&&(ph!=='Move'||G().ms==='move'))return true;G().units=G().units.filter(u=>u.owner!==10||/heart|god|guardian/.test(u.def)&&!u.crg);next()}return false};
 const kinds=(...k)=>cr().hearts.forEach((q,i)=>q.kd=k[i]||'none');for(const q of ['none'])R.kinds[q]={n:q,ic:'?',on:'',off:''};
 /* ---- turn 1 and mana ---- */
 kinds();wipe();
@@ -43,10 +43,10 @@ x=wait('swallow',x=>x.at[0]===P);cr().run.cu=1;ok(ctr(1,CT)!=='','not after the 
 {const t=tg('swallow',x=>x.at[0]===P);cr().run={m:'fight',p:Object.assign({land:1},R.castNow('swallow',t)),cu:Date.now()+5000};ok(ctr(1,CT)!=='','Omens can’t be stopped');no()}
 ok(!D().api||!D().api.counterNeeded||!D().api.counterNeeded(1),'cards of teammates never wait');
 /* ---- Silence ---- */
-G().turn=4;cr().mana=30;G().fx.ar[1].mana=200;G().ph=PH.indexOf('Draw');let e=D().perform({a:'arcast',as:1,id:SI,p:{pl:9}});ok(e==='','Silence is cast '+e);ok(!R.may('swallow','fight')&&!R.may('creep','draw'),'no surprise spells this turn');cr().hearts[2].dead=1;ok(R.may('tide','draw'),'Omens go on');cr().hearts[2].dead=0;
-e=D().perform({a:'arcast',as:1,id:SI,p:{pl:9}});ok(/once/.test(e),'only once a turn: '+e);G().turn++;ok(R.may('swallow','fight'),'the next turn it casts again');
+G().turn=4;cr().mana=30;G().fx.ar[1].mana=200;G().ph=PH.indexOf('Draw');let e=D().perform({a:'arcast',as:1,id:SI,p:{pl:10}});ok(e==='','Silence is cast '+e);ok(!R.may('swallow','fight')&&!R.may('creep','draw'),'no surprise spells this turn');cr().hearts[2].dead=1;ok(R.may('tide','draw'),'Omens go on');cr().hearts[2].dead=0;
+e=D().perform({a:'arcast',as:1,id:SI,p:{pl:10}});ok(/once/.test(e),'only once a turn: '+e);G().turn++;ok(R.may('swallow','fight'),'the next turn it casts again');
 /* ---- Truce ---- */
-{const T=LB.cards.find(c=>c.name==='Truce');wipe();put('foot',1,P,5);put('cr-shade',9,P,4);put('foot',2,Q,5);put('cr-shade',9,Q,4);H(1).push(T.id);G().ph=PH.indexOf(T.phase==='Any'?'Move':T.phase);e=D().perform({a:'playfx',as:1,i:H(1).length-1,p:{pl:9}});ok(e==='','Truce '+e);ok(R.cards.truce(P)&&!R.cards.truce(Q),'holds for this player only');const ct=D().api.contested;if(ct){const l=ct();ok(!l.includes(P)&&l.includes(Q),'no battle there, but next door')}}
+{const T=LB.cards.find(c=>c.name==='Truce');wipe();put('foot',1,P,5);put('cr-shade',10,P,4);put('foot',2,Q,5);put('cr-shade',10,Q,4);H(1).push(T.id);G().ph=PH.indexOf(T.phase==='Any'?'Move':T.phase);e=D().perform({a:'playfx',as:1,i:H(1).length-1,p:{pl:10}});ok(e==='','Truce '+e);ok(R.cards.truce(P)&&!R.cards.truce(Q),'holds for this player only');const ct=D().api.contested;if(ct){const l=ct();ok(!l.includes(P)&&l.includes(Q),'no battle there, but next door')}}
 G().fx.truce=null;G().turn++;
 /* ---- protection from Omens ---- */
 wipe();put('foot',1,P,6);G().fx.osf=[{t:G().turn,at:P,k:1}];cr().sp={id:'star',t:G().turn,at:P,k:1,ids:at(P,'foot').map(u=>u.id)};R.happen(R.omenNow());ok(at(P,'foot').length===6,'Shield of Faith: safe from Falling Star');cr().sp={id:'judge',t:G().turn,at:P,k:1,ids:at(P,'foot').map(u=>u.id)};R.happen(R.omenNow());ok(at(P,'foot').length===6,'and from Judgement');G().fx.osf=[];
@@ -60,7 +60,7 @@ wipe();{const f=put('foot',1,P,6);ok(R.cards.seen()[P],'it sees a group');G().fx
 ok(R.cards.wither()===1&&R.cards.wither()===2&&R.cards.wither()===3&&R.cards.wither()===3,'Withers take 3 mana at most');
 ok(R.cards.left(cid('greed','Inflation'))&&!R.cards.left(PR),'left-out cards');
 /* ---- teammates ---- */
-wipe();put('foot',1,P,4);put('foot',2,P,4);put('cr-shade',9,P,4);D().api.trapHit&&D().api.trapHit({o:1,t:'x'},P,0,20,0,true);ok(at(P,'foot').filter(u=>u.owner===2).length===4,'nothing you play hurts a teammate');
+wipe();put('foot',1,P,4);put('foot',2,P,4);put('cr-shade',10,P,4);D().api.trapHit&&D().api.trapHit({o:1,t:'x'},P,0,20,0,true);ok(at(P,'foot').filter(u=>u.owner===2).length===4,'nothing you play hurts a teammate');
 ok(!errs.length,'no errors '+errs.slice(0,3).join(' | '));w.close();
 }catch(e){fails++;console.log('FAIL exception',e.stack)}
 console.log(fails?'FAILED '+fails:'ALL PASS');process.exit(fails?1:0)})();

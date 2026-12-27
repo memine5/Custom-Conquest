@@ -850,7 +850,7 @@ function crRecRows(box) {
   q.buy.forEach(function (z, i) {
     crChip(cl, def(z.d).name + ", " + cells[z.at].name, lk ? null : function () { crGpDo({ c: "drop", i: i }); });
   });
-  if (q.wy >= 0) crChip(cl, "🐲 Wyrm next turn, " + cells[q.wy].name, lk ? null : function () { crGpDo({ c: "put", d: "cr-wyrm", at: -1 }); });
+  if (q.wy >= 0) crChip(cl, "🐉 Wyrm next turn, " + cells[q.wy].name, lk ? null : function () { crGpDo({ c: "put", d: "cr-wyrm", at: -1 }); });
   box.appendChild(cl);
 }
 function crRecBox() {
@@ -862,7 +862,7 @@ function crRecBox() {
     if (CRGUI.rec) {
       CRGUI.rec = "";
       B.innerHTML = "";
-      if (G && !me && acting !== 9) renderBuy();
+      if (G && !me && acting !== CRS) renderBuy();
     }
     return;
   }
@@ -888,7 +888,7 @@ function crOnSpots(m) {
 /* chosen minions on the map, for the god and the champions */
 function crGqDraw() {
   var old = document.getElementById("crgq"),
-    q = crOn() && acting === 9 && G.cr.gq && G.cr.gq.t === G.turn ? G.cr.gq : null,
+    q = crOn() && acting === CRS && G.cr.gq && G.cr.gq.t === G.turn ? G.cr.gq : null,
     by = {};
   if (q) {
     q.sh.forEach(function (x) {
@@ -897,7 +897,7 @@ function crGqDraw() {
     q.buy.forEach(function (x) {
       by[x.at] = (by[x.at] || "") + "+" + def(x.d).icon;
     });
-    if (q.wy >= 0) by[q.wy] = (by[q.wy] || "") + "+🐲";
+    if (q.wy >= 0) by[q.wy] = (by[q.wy] || "") + "+🐉";
   }
   var sig = JSON.stringify(by);
   if (old && old.dataset.sig === sig && old.isConnected) return;

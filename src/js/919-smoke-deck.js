@@ -228,13 +228,13 @@ function smkTick() {
       if (!cells[+n]) delete s[n];
       else if (e.ow !== (cells[+n].owner || 0)) {
         /* an enemy capturing the space removes its smoke for good; allies and the owner changing hands leave it */
-        if (e.o !== 9 && cells[+n].owner && cells[+n].owner !== 9 && foe(e.o, cells[+n].owner)) delete s[n];
+        if (!noSeat(e.o) && cells[+n].owner && !noSeat(cells[+n].owner) && foe(e.o, cells[+n].owner)) delete s[n];
         else e.ow = cells[+n].owner || 0;
       }
     }
     var seen = {};
     G.units.forEach(function (u) {
-      if (u.dead || u.cd || !u.owner || u.owner === 9) return;
+      if (u.dead || u.cd || !u.owner || noSeat(u.owner)) return;
       var r = kw(u, "arcane sight") ? 2 : 1,
         q = [u.at],
         d = {};
@@ -455,7 +455,7 @@ function smAdjOK(k, n) {
 /* allied groups (yours and your allies' units in a space) and regions you control all of */
 function smAlliedGrp(k, n) {
   return G.units.filter(function (u) {
-    return u.at === n && !u.dead && !u.cd && u.owner !== 9 && (u.owner === k || allied(k, u.owner)) && u.def !== "castle" && u.def !== "fort";
+    return u.at === n && !u.dead && !u.cd && !noSeat(u.owner) && (u.owner === k || allied(k, u.owner)) && u.def !== "castle" && u.def !== "fort";
   });
 }
 function smRegionMine(k, r) {

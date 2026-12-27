@@ -1249,7 +1249,7 @@ body.mob.mobport:has(#tab-log[aria-selected=true]) .upop{display:none}
 body.inarena #crbar,body:has(#momov) #crbar{visibility:hidden}
 .crsign{font:700 10px system-ui,'Segoe UI Emoji','Noto Color Emoji',sans-serif;fill:#f0e2ff;stroke:#0b0612;stroke-width:2.6px;paint-order:stroke;stroke-linejoin:round}.cromen{font-size:11px;fill:#ffd0a0}
 .crhpt{font:800 9px system-ui,sans-serif;fill:#ffe3e8;stroke:#0b0612;stroke-width:2.4px;paint-order:stroke}
-.crkd{font-size:9.5px}.crmi{font-size:10.5px;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}
+.crkd{font-size:9.5px}.crmi{font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}
 .crpopup{font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;paint-order:stroke;stroke:#0b0612;stroke-width:2px}
 body.mob #crbar{top:4px}body.mob #crbar .crhs,body.mob #crbar .crm{display:none}
 body.mob .crinfo{max-height:calc(var(--mapbot,60vh) - var(--mobhdr,0px) - 52px)}

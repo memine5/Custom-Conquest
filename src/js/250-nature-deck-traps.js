@@ -332,7 +332,7 @@ function fxNatOpts(k, kind, id, P, o) {
     var sz = {},
       f = ensureFx();
     (f.dead || []).forEach(function (x) {
-      if (x.t !== G.turn || x.o === k || sz[x.at] || (crOn() && x.o !== 9)) return;
+      if (x.t !== G.turn || x.o === k || sz[x.at] || (crOn() && x.o !== CRS)) return;
       var c = cells[x.at];
       if (!c || c.sea || c.dungeon) return;
       sz[x.at] = 1;

@@ -155,7 +155,7 @@ function cwAlone() {
 /* ---- the faint arrows of the Plan step ---- */
 /* orders that a player gave to their guardians, and the god's Commands, are only known on their own side */
 function cwKnows(u, v) {
-  return u.owner === 9 ? v === 9 : u.owner === v || allied(u.owner, v);
+  return u.owner === v || allied(u.owner, v);
 }
 /* the routes, as far as this screen can know them: [{u, r}] */
 function cwLook(v) {
@@ -170,7 +170,7 @@ function cwLook(v) {
     })
     .map(function (u) {
       var c = Object.assign({}, u);
-      if (c.snt && own !== 9) delete c.snt;
+      if (c.snt && own !== CRS) delete c.snt;
       if (!cwKnows(u, own)) {
         delete c.cmd;
         delete c.ord;
@@ -288,9 +288,9 @@ function cwDraw() {
     var k = x.u.owner + "|" + x.r.join(",");
     if (by[k]) return;
     by[k] = 1;
-    var col = x.u.owner === 9 ? (crOn() ? CRCOL : "#d8d2c4") : (PAL[FC[x.u.owner]] || PAL[0]).c,
+    var col = x.u.owner === CRS ? CRCOL : x.u.owner === 9 ? "#d8d2c4" : (PAL[FC[x.u.owner]] || PAL[0]).c,
       /* your own side as clear as your move plans, everyone else faint */
-      pal = x.u.owner === acting || (acting !== 9 && allied(acting, x.u.owner)),
+      pal = x.u.owner === acting || (acting !== CRS && allied(acting, x.u.owner)),
       sh = mvPathShape(g, x.tp ? [x.r[0], x.r[x.r.length - 1]] : x.r, col, pal, null);
     if (!sh) return;
     if (!pal) sh.setAttribute("opacity", 0.42);

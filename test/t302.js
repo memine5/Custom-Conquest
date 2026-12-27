@@ -21,8 +21,8 @@ const mv=(us,from)=>{const s=++G().mvseq;us.forEach(u=>{u.moved=true;u.org=from;
 put('foot',1,Q,14);put('wizard',1,Q,2);put('fighter',1,Q,2);put('siege',1,Q,1,{hp:2});put('storm',1,Q,1);put('dragon',1,Q,1,{hp:4});put('monster',1,Q,1,{hp:2});
 if(M!==undefined)put('foot',2,M,6),put('wizard',2,M,1);if(S!==undefined)put('warship',1,S,1,{hp:2});
 const org=C()[T].nb.find(x=>x!==Q&&!C()[x].dungeon);
-mv(put('cr-shade',9,T,6),org);mv(put('cr-shade',9,T,1),org);mv(put('cr-hulk',9,T,1,{hp:3}),org);
-put('foot',2,HE,2);put('foot',1,HE,3);put('cr-wyrm',9,HE===cr?HE:cr,1,{hp:8});put('cr-lurker',9,HE,1);
+mv(put('cr-shade',10,T,6),org);mv(put('cr-shade',10,T,1),org);mv(put('cr-hulk',10,T,1,{hp:3}),org);
+put('foot',2,HE,2);put('foot',1,HE,3);put('cr-wyrm',10,HE===cr?HE:cr,1,{hp:8});put('cr-lurker',10,HE,1);
 R.kinds.none={n:'none',ic:'?',on:'',off:''};G().cr.hearts.forEach(q=>q.kd='none');const base0=JSON.stringify(G()),own=C().map(c=>c.owner);
 // battle position: my group and a mate's group stand on T
 const go=C();put('foot',1,T,10);put('wizard',1,T,2);put('fighter',1,T,1);put('foot',2,T,4);put('fighter',2,T,1);G().ph=PH.indexOf('Combat');w.__NOFIGHT=1;D().api.startBattles();const baseB=JSON.stringify(G());
@@ -42,7 +42,7 @@ for(const d of decks){say('\n## '+d.id);for(const c of lib.cards.filter(c=>c.dec
  // walk the picks: try targets one by one, up to 7 combos
  const combos=[];const walk=(i,p)=>{if(combos.length>=9)return;if(i>=spec.length){combos.push(p);return}const q=spec[i];let o=[];try{o=Z.fxOpts(1,q,c.id,p)||[]}catch(e){o=[]}if(!o.length){walk(i+1,p);return}
   // prefer the god's side
-  const pri=v=>{const t=String(v);const u=G().units.find(u=>String(u.id)===t&&/id|u$/i.test(q));return t===String(T)||t.startsWith(T+'|')?0:t===String(HE)||t===String(cr)||t.startsWith(cr+'|')||t.startsWith(HE+'|')?1:t==='9'?0:2};
+  const pri=v=>{const t=String(v);const u=G().units.find(u=>String(u.id)===t&&/id|u$/i.test(q));return t===String(T)||t.startsWith(T+'|')?0:t===String(HE)||t===String(cr)||t.startsWith(cr+'|')||t.startsWith(HE+'|')?1:t==='10'?0:2};
   const vals=o.map(x=>x[0]);const s=[...vals].sort((a,b)=>pri(a)-pri(b));s.slice(0,i?2:4).forEach(v=>walk(i+1,Object.assign({},p,{[q]:v})))};
  walk(0,{});const pl0=Z.fxOpts;let good=0,last='';say('\n'+c.id+' ['+c.phase+'] '+(c.text||c.t||'')+'\n   spec '+spec.join(',')+(spec.length?' opts '+spec.map(q=>{try{const p=combos[0]||{};return (Z.fxOpts(1,q,c.id,p)||[]).length}catch(e){return 'E'}}).join('/'):''));
  const seen={};for(const p of combos){setup();const at0={};G().units.forEach(u=>at0[u.def+u.id]=u.at);const a=pic();let r;const n0=errs.length;let lg=(D().logs||w.RealmDebug().logs||[]).length;
@@ -54,7 +54,7 @@ for(const d of decks){say('\n## '+d.id);for(const c of lib.cards.filter(c=>c.dec
   if(errs.length>n0||/^THROW/.test(r||''))ok(false,c.id+' error '+(r||errs[errs.length-1]));
   if(!r&&p.pl!==undefined&&+p.pl===2&&!/black-market|land-swap/.test(c.id))ok(false,c.id+' may be used on a teammate');
   const cnt=m=>Object.keys(m).filter(q=>/^2 /.test(q)).reduce((s,q)=>s+m[q],0);if(!FREE[c.id]){if(cnt(b2)<cnt(a))ok(false,c.id+' took a unit from a teammate: '+diff(a,b2).slice(0,200));if(b2.gold2<a.gold2||b2.gold3<a.gold3)ok(false,c.id+' took gold from a teammate')}
-  for(const u of G().units)if(/^cr-(god|heart|wyrm)$/.test(u.def)&&!u.dead){const b=['Frozen','Stunned','Unravelled','Bribed','Delirious','Terrified','Converted','Silenced'].filter(q=>u.st&&u.st[q]);if(b.length||u.owner!==9||u.at!==at0[u.def+u.id])ok(false,c.id+' did more than damage to '+u.def+' '+b)}
+  for(const u of G().units)if(/^cr-(god|heart|wyrm)$/.test(u.def)&&!u.dead){const b=['Frozen','Stunned','Unravelled','Bribed','Delirious','Terrified','Converted','Silenced'].filter(q=>u.st&&u.st[q]);if(b.length||u.owner!==10||u.at!==at0[u.def+u.id])ok(false,c.id+' did more than damage to '+u.def+' '+b)}
   if(seen[out])continue;seen[out]=1;say('   '+key+' '+out.slice(0,420))}
  played++;const lo=w.RealmCr.cards.out(c.id,false);if(lo)ok(!good&&last.includes(lo),'.'+c.id+' is left out: '+last);else if(good||WHY.includes(c.id))ok(true,'.'+c.id+' works');else shy.push([c.id,last]);
 }}}
@@ -63,8 +63,8 @@ if(!only.length){ok(played>=280,played+' cards played');
 const prep=(deck,ph,cards)=>{load(base0);G().ph=PH.indexOf(ph);G().cards.deck[1]=deck;G().cards.hand[1]=cards.slice();G().units=G().units.filter(u=>u.def==='castle'||/^cr-(heart|god)/.test(u.def));G().fx=G().fx||{};G().gold[1]=60;return G()};
 const go1=(p)=>D().perform({a:'playfx',as:1,i:0,p:p||{}}),live=(d,o,n)=>G().units.filter(u=>u.def===d&&u.owner===o&&!u.dead&&(n===undefined||u.at===n)).length,g1=()=>G().gold[1];
 let e;
-const wins=()=>{G().fx.dead=[];for(let i=0;i<7;i++)G().fx.dead.push({def:'cr-shade',o:9,at:T,t:G().turn})};
-prep('greed','Any',['greed-hostile-takeover']);put('cr-shade',9,T,14);put('cr-hulk',9,T,1,{hp:3});let tk=Z.fxOpts(1,'tkn','greed-hostile-takeover',{}).map(x=>x[0]);ok(!tk.some(x=>/wyrm|heart|god/.test(x)),'Hostile takeover offers no Wyrm, Heart or god: '+tk);
+const wins=()=>{G().fx.dead=[];for(let i=0;i<7;i++)G().fx.dead.push({def:'cr-shade',o:10,at:T,t:G().turn})};
+prep('greed','Any',['greed-hostile-takeover']);put('cr-shade',10,T,14);put('cr-hulk',10,T,1,{hp:3});let tk=Z.fxOpts(1,'tkn','greed-hostile-takeover',{}).map(x=>x[0]);ok(!tk.some(x=>/wyrm|heart|god/.test(x)),'Hostile takeover offers no Wyrm, Heart or god: '+tk);
 {const key=tk.find(x=>/shade/.test(x));G().ph=PH.indexOf('Move');e=go1({tkn:{[key]:14}});ok(/at most 10/.test(e)&&live('cr-shade',1)===0,'not more than 10 units: '+e);e=go1({tkn:{[key]:10}});ok(e===''&&live('cr-shade',1)===10&&g1()===40,'10 Shades for 20g '+e+g1())}
 prep('undead','Recruit',['undead-zombie-horde']);wins();e=go1({zat:T});ok(e===''&&live('foot',1,T)===5,'Zombie horde rises where minions died '+e);
 prep('undead','Income',['undead-restoring-decay']);G().fx.wk=[0,2];e=go1();ok(e===''&&g1()===66,'Restoring Decay pays 3g for each Wither '+e+g1());
@@ -74,16 +74,16 @@ prep('greed','Draw',['greed-trade-embargo']);{const n=C().filter((c,i)=>G().cr.c
 prep('undead','Draw',['undead-wither']);G().cr.wth=0;e=go1();ok(e===''&&G().cr.wth===1&&g1()===60&&G().gold[2]===60,'Wither takes mana from the god, nothing from teammates '+e);
 prep('stone','Draw',['stone-unyielding']);put('foot',1,T,8);ok(R.spells.possess.list(R.look()).some(x=>x.at[0]===T),'Possession could take them');e=go1();ok(!R.spells.possess.list(R.look()).some(x=>x.at[0]===T),'Unyielding: no Possession '+e);
 prep('fate','Draw',['fate-fated-ground']);{const L=Z.fxOpts(1,Z.specOf('fate-fated-ground')[0],'fate-fated-ground',{}).map(x=>x[0]);const n=L.find(x=>+x===Q)||L[0];const p={};p[Z.specOf('fate-fated-ground')[0]]=n;e=go1(p);ok(e===''&&!R.taint(+n)&&!G().cr.cor[n],'Fated Ground can’t be corrupted '+e)}
-prep('undead','Recruit',['undead-poisoned-wells']);e=go1({pl:9});{const s=put('cr-shade',9,T,3);s.forEach(u=>u.bt=G().turn);G().turn++;put('foot',1,C()[T].nb.find(isl),1);R.minions();ok(s.every(u=>u.at===T),'Poisoned wells: new minions stay a turn '+e)}
-prep('momentum','Move',['momentum-bullet-time']);{delete G().cr.goT;delete G().cr.mvT;G().turn=5;G().ph=PH.indexOf('Draw');e=go1();G().ph=PH.indexOf('Move');G().ms='prep';ok(e==='','Bullet time '+e);const s=put('cr-shade',9,T,3);put('foot',1,C()[T].nb.find(isl),2);G().ms='move';R.steps();ok(s.every(u=>u.at===T)&&G().cr.mvT!==G().turn,'the minions wait for the player');}
+prep('undead','Recruit',['undead-poisoned-wells']);e=go1({pl:10});{const s=put('cr-shade',10,T,3);s.forEach(u=>u.bt=G().turn);G().turn++;put('foot',1,C()[T].nb.find(isl),1);R.minions();ok(s.every(u=>u.at===T),'Poisoned wells: new minions stay a turn '+e)}
+prep('momentum','Move',['momentum-bullet-time']);{delete G().cr.goT;delete G().cr.mvT;G().turn=5;G().ph=PH.indexOf('Draw');e=go1();G().ph=PH.indexOf('Move');G().ms='prep';ok(e==='','Bullet time '+e);const s=put('cr-shade',10,T,3);put('foot',1,C()[T].nb.find(isl),2);G().ms='move';R.steps();ok(s.every(u=>u.at===T)&&G().cr.mvT!==G().turn,'the minions wait for the player');}
 /* a minion that stands in a dungeon is no guardian */
-for(const id of ['forge-blunted-blades','forge-corrode']){load(base0);const m=C().findIndex(c=>c.dungeon);if(m<0)continue;put('guardian',9,m,1,{hp:2,dice:[6,8],full:[6,8]});put('cr-shade',9,m,2);G().cards.hand[1]=[id];G().ph=PH.indexOf(lib.cards.find(c=>c.id===id).phase==='Any'?'Move':lib.cards.find(c=>c.id===id).phase);e=go1({fo_dun:m});ok(e==='',id+' with a minion in the dungeon '+e)}
+for(const id of ['forge-blunted-blades','forge-corrode']){load(base0);const m=C().findIndex(c=>c.dungeon);if(m<0)continue;put('guardian',9,m,1,{hp:2,dice:[6,8],full:[6,8]});put('cr-shade',10,m,2);G().cards.hand[1]=[id];G().ph=PH.indexOf(lib.cards.find(c=>c.id===id).phase==='Any'?'Move':lib.cards.find(c=>c.id===id).phase);e=go1({fo_dun:m});ok(e==='',id+' with a minion in the dungeon '+e)}
 /* no friendly fire */
-prep('spark','Combat',[]);put('foot',1,T,3);put('foot',2,T,5);put('cr-shade',9,T,5);for(const id of ['undead-pandemic','spark-wildfire','sleet-tsunami','forge-overload','stars-nb-supernova']){const c=lib.cards.find(c=>c.id===id);if(!c)continue;G().cards.hand[1]=[id];G().ph=PH.indexOf(c.phase==='Any'?'Move':c.phase);const p={};for(const q of Z.specOf(id)||[]){const o=(Z.fxOpts(1,q,id,p)||[]).map(x=>x[0]);p[q]=o.includes(T)?T:o[0]}try{D().perform({a:'playfx',as:1,i:0,p})}catch(x){ok(false,id+x)}}ok(live('foot',2,T)===5,'damage cards skip teammates: '+live('foot',2,T));
+prep('spark','Combat',[]);put('foot',1,T,3);put('foot',2,T,5);put('cr-shade',10,T,5);for(const id of ['undead-pandemic','spark-wildfire','sleet-tsunami','forge-overload','stars-nb-supernova']){const c=lib.cards.find(c=>c.id===id);if(!c)continue;G().cards.hand[1]=[id];G().ph=PH.indexOf(c.phase==='Any'?'Move':c.phase);const p={};for(const q of Z.specOf(id)||[]){const o=(Z.fxOpts(1,q,id,p)||[]).map(x=>x[0]);p[q]=o.includes(T)?T:o[0]}try{D().perform({a:'playfx',as:1,i:0,p})}catch(x){ok(false,id+x)}}ok(live('foot',2,T)===5,'damage cards skip teammates: '+live('foot',2,T));
 /* Pact: what the Patron asks for */
 {const P=w.RealmPact,caps=P.demands.find(d=>d.id==='capture'),ag=P.demands.find(d=>d.id==='against');ok(/Clean a corrupted/.test(caps.text({})),'the Patron asks to clean a space');ok(/god’s side/.test(ag.text(ag.roll(1))),'and to fight the god’s side: '+ag.text(ag.roll(1)));prep('pact','Draw',[]);const b=g1();P.eff.tithe.boon(1);ok(g1()===b+10&&G().gold[2]===60,'Fae Tithe is paid by the bank');P.eff.tithe.bane(1);ok(g1()===b&&G().gold[2]===60,'its Bane costs 10g')}
 /* Atrophy */
-prep('undead','Move',['undead-silence']);{const l=put('cr-lurker',9,T,1);R.taint(T,true);const k=Z.specOf('undead-silence');ok(!!k,'Atrophy');l[0].st={Silenced:{u:0}};ok(D().snapshot(1).G.units.some(u=>u.id===l[0].id),'a Lurker without powers can be seen')}
+prep('undead','Move',['undead-silence']);{const l=put('cr-lurker',10,T,1);R.taint(T,true);const k=Z.specOf('undead-silence');ok(!!k,'Atrophy');l[0].st={Silenced:{u:0}};ok(D().snapshot(1).G.units.some(u=>u.id===l[0].id),'a Lurker without powers can be seen')}
 }
 /* some cards need a special spot that not every map has: they get two more maps before they count as broken */
 if(shy.length&&!LOUD){if(process.env.T302)console.log('SHY '+shy.map(x=>x[0]).join(','));

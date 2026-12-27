@@ -226,7 +226,7 @@ function chKeySpaces(k, at, far) {
         if (seen[w]) return;
         seen[w] = 1;
         nx.push(w);
-        if (!cells[w].dungeon && ownC(cells[w], k) && !chFoes(k, w).length && !G.units.some(function (u) { return u.at === w && !u.dead && !u.cd && u.owner === 9; }))
+        if (!cells[w].dungeon && ownC(cells[w], k) && !chFoes(k, w).length && !G.units.some(function (u) { return u.at === w && !u.dead && !u.cd && noSeat(u.owner); }))
           out.push(w);
       });
     });

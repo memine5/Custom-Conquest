@@ -71,7 +71,18 @@ var F = [
   { name: "Ember Throne", c: "var(--c7)" },
   { name: "Moonveil Order", c: "var(--c8)" },
 ];
+/* The three kinds of sides: a player's kingdom (isSeat), the neutral side 9 (guardians, bosses, units without a master) and the god's
+   side in Corruption, a kingdom of its own without a capital or gold (CRS). noSeat = nobody's kingdom: neutral or the god.
+   Ask neut(u), noSeat(o) or compare with CRS; a bare 9 means neutral units only. */
+var CRS = 10;
 F[9] = { name: "Guardians", c: "#c9955c" };
+F[CRS] = { name: "The Corruption", c: "#a45cff" };
+function noSeat(o) {
+  return o === 9 || o === CRS;
+}
+function neut(u) {
+  return u.owner === 9;
+}
 var TER = {
   plains: { c: "#86a64f", i: 0, l: "Plains" },
   forest: { c: "#2f5d3a", i: 0, l: "Forest" },
@@ -1824,8 +1835,7 @@ function render() {
     } else rt = s.dungeon ? " " + dungeonText(sel) : typeof bossLairText === "function" ? bossLairText(sel) : "";
     document.getElementById("zinfo").textContent =
       "Owner: " +
-      F[s.owner].name +
-      (s.own2 && F[s.own2] ? " and " + F[s.own2].name + " (shared)" : "") +
+      ownerTxt(sel) +
       "." +
       rt +
       markTxt(sel);
@@ -1937,6 +1947,9 @@ function save() {
 }
 function roster() {
   return window.RealmRoster ? window.RealmRoster() : [];
+}
+function guardName(o) {
+  return o === CRS ? "Corrupted Guardian" : "Guardian";
 }
 var GDEF = {
     id: "guardian",
@@ -2647,7 +2660,7 @@ function stormSurge(n, mo, moved, from) {
   var es = G.units.filter(function (e) {
     return (
       e.owner !== mo &&
-      e.owner !== 9 &&
+      !noSeat(e.owner) &&
       !allied(e.owner, mo) &&
       !e.dead &&
       (kw(e, "storm surge") || hasSt(e,"Granted: Storm surge")) &&
@@ -3040,7 +3053,7 @@ function dungeons(only) {
         return u.at === n && u.owner === 9 && !u.dead && !u.cd;
       }),
       hs = G.units.filter(function (u) {
-        return u.at === n && u.owner !== 9 && !u.dead && !u.cd;
+        return u.at === n && !noSeat(u.owner) && !u.dead && !u.cd;
       });
     if (G.dd) {
       ddResolve(n, gs);
@@ -3072,7 +3085,7 @@ function dungeons(only) {
       exitHeroes();
       if (
         !G.units.some(function (u) {
-          return u.at === n && u.owner !== 9 && !u.dead;
+          return u.at === n && !noSeat(u.owner) && !u.dead;
         })
       ) {
         spawnGuardians(n, wait);
@@ -3135,7 +3148,7 @@ function dungeons(only) {
     exitHeroes();
     (G.dCD = G.dCD || {})[n] = G.turn + 1;
     var trapped = G.units.some(function (u) {
-      return u.at === n && u.owner !== 9 && !u.dead;
+      return u.at === n && !noSeat(u.owner) && !u.dead;
     });
     if (trapped) (G.dRe = G.dRe || {})[n] = tok + 2;
     else spawnGuardians(n, tok + 2);
@@ -3158,6 +3171,11 @@ function dungeons(only) {
           : ". It now holds " + (tok + 2) + " guardians."),
     );
   });
+}
+/* whose land a space is, in words (Corruption: 998-cr-map) */
+function ownerTxt(n) {
+  var c = cells[n];
+  return F[c.owner].name + (c.own2 && F[c.own2] ? " and " + F[c.own2].name + " (shared)" : "");
 }
 function dungeonText(n) {
   var held = G && G.dcap && G.dcap[n] ? " Marked by " + F[G.dcap[n]].name + " (+1g per guardian each turn)." : "";
@@ -3216,14 +3234,14 @@ function conquest() {
     if (
       !c.dungeon &&
       G.units.some(function (u) {
-        return u.at === n && u.owner === 9 && !u.dead && !u.cd;
+        return u.at === n && noSeat(u.owner) && !u.dead && !u.cd;
       })
     )
       return;
     if (crKeep(c, n)) return;
     var o = {};
     G.units.forEach(function (u) {
-      if (u.at === n && !u.ag && !u.dead && u.owner !== 9) o[u.owner] = 1;
+      if (u.at === n && !u.ag && !u.dead && !noSeat(u.owner)) o[u.owner] = 1;
     });
     var k = Object.keys(o).map(Number);
     /* Corruption: three or more teammates on free land, the first of them gets it */
@@ -3649,7 +3667,7 @@ function renderTurn() {
   document.getElementById("eliteopt").textContent = "Elites: " + (G.elites ? "on" : "off");
   var ovb = document.getElementById("ovbtn");
   if (ovb) ovb.hidden = !G.intro || !!G.sandbox;
-  document.getElementById("actsel").value = String(acting === 9 ? 100 + crMe() : acting);
+  document.getElementById("actsel").value = String(acting === CRS ? 100 + crMe() : acting);
   document.getElementById("actdot").style.borderColor = F[acting].c;
   var hud = document.getElementById("hud");
   hud.innerHTML = "";
@@ -3926,7 +3944,7 @@ function aoeSrc() {
   var out = [];
   if (!G) return out;
   G.units.forEach(function (u) {
-    if (u.dead || u.cd || u.owner === 9 || hidU(u) || fogged(u.at) || !cells[u.at]) return;
+    if (u.dead || u.cd || noSeat(u.owner) || hidU(u) || fogged(u.at) || !cells[u.at]) return;
     var d = def(u.def),
       nm = d ? d.name : u.def;
     if (kw(u, "storm surge") || hasSt(u,"Granted: Storm surge"))
@@ -4220,7 +4238,7 @@ function _renderUnits() {
       txt =
         icon(u) +
         " " +
-        (u.dice ? "Guardian" : d ? d.name : u.def) +
+        (u.dice ? guardName(u.owner) : d ? d.name : u.def) +
         (g.us.length > 1 ? " \u00d7" + g.us.length : "") +
         (u.dice
           ? " \u00b7 dice " +
@@ -4234,7 +4252,7 @@ function _renderUnits() {
             ? ""
             : " \u00b7 " + u.hp + "/" + maxHp(u) + " HP") +
         (mv && u.owner === acting ? " \u00b7 " + u.left + " move left" : "") +
-        (cp && u.owner !== 9 ? " \u00b7 carrying " + carriedBy(u.id).length + (cp < 99 ? "/" + cp : "") : "");
+        (cp && !noSeat(u.owner) ? " \u00b7 carrying " + carriedBy(u.id).length + (cp < 99 ? "/" + cp : "") : "");
     var t = mk("span", txt);
     t.style.flex = "1";
     if (!u.dice)

@@ -684,7 +684,7 @@ function ddPending(k) {
           return u.owner;
         })
         .filter(function (o) {
-          return o !== 9;
+          return !noSeat(o);
         });
       if (
         os.some(function (a) {
@@ -694,7 +694,7 @@ function ddPending(k) {
         })
       )
         r = r.filter(function (u) {
-          return u.owner !== 9;
+          return !noSeat(u.owner);
         });
     }
     return r;
@@ -706,8 +706,12 @@ function ddPending(k) {
     return r.filter(function (n) {
       var s = ddPeek(n);
       if (!s || s.dead || s.f < 2) return true;
-      var d = ddHeroes(n);
-      return d.length > 0;
+      return (
+        ddHeroes(n).length > 0 ||
+        ddUnits(n).some(function (u) {
+          return u.owner === CRS;
+        })
+      );
     });
   };
   var st0 = settle;

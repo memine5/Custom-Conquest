@@ -11,7 +11,7 @@ function truceBlock(seat, n) {
   return bad ? "A truce stops you attacking that space this turn." : "";
 }
 function trackKill(a, v) {
-  if (!G || !a || !v || neutO(v)) return;
+  if (!G || !a || !v || v === 9) return;
   var f = ensureFx(),
     key = a + "-" + v;
   f.kills.m[key] = (f.kills.m[key] || 0) + 1;
@@ -20,7 +20,7 @@ function recWin(b, win) {
   if (!win) return;
   var f = ensureFx();
   (b.all || []).forEach(function (o) {
-    if (o && !neutO(o) && o !== win) f.lost.push([win, o, G.turn]);
+    if (o && o !== 9 && o !== win) f.lost.push([win, o, G.turn]);
   });
 }
 function priceFor(d, k) {
@@ -49,7 +49,7 @@ function usePrice(d, k) {
 function otherSeat(k, q) {
   q = +q;
   /* in Corruption the other player is always the god's side */
-  if (crOn()) return q === 9;
+  if (crOn()) return q === CRS;
   return isSeat(q) && q !== k && !isOff(q);
 }
 function landFree(n) {
@@ -90,7 +90,7 @@ function convertible(u, k) {
 }
 function paid(k, q, amt) {
   /* the god has no gold: the bank pays for it */
-  if (q === 9) {
+  if (q === CRS) {
     G.gold[k] += Math.max(0, amt);
     return Math.max(0, amt);
   }
@@ -138,7 +138,7 @@ function fxOpts2(k, kind, id, P, o) {
       id === "undead-poisoned-wells";
     if (!tgt) return false;
     if (crOn() && id !== "greed-land-swap" && id !== "greed-black-market") {
-      o.push([9, F[9].name]);
+      o.push([CRS, F[CRS].name]);
       return true;
     }
     seatKs().forEach(function (q) {
@@ -230,10 +230,10 @@ function bribeDest(u, b) {
       });
     }),
     own = opts.filter(function (w) {
-      return o === 9 && crOn() ? crCor(w) : ownC(cells[w], o) || (cells[w].owner && allied(cells[w].owner, o));
+      return o === CRS && crOn() ? crCor(w) : ownC(cells[w], o) || (cells[w].owner && allied(cells[w].owner, o));
     }),
     free = opts.filter(function (w) {
-      return !cells[w].owner || (o === 9 && crOn());
+      return !cells[w].owner || (o === CRS && crOn());
     });
   return own.length ? own[0] : free.length ? free[0] : -1;
 }
@@ -314,7 +314,7 @@ FX["greed-plunder"] = function (k, p) {
     tot = 0,
     cap = 10,
     parts = [];
-  (crOn() ? [9] : seatKs()).forEach(function (q) {
+  (crOn() ? [CRS] : seatKs()).forEach(function (q) {
     if (q === k) return;
     var c = f.kills.m[k + "-" + q] || 0;
     if (!c) return;
@@ -422,14 +422,14 @@ function doBmPick(k, j) {
 FX["greed-trade-embargo"] = function (k, p) {
   var n = 0,
     tot = 0;
-  (crOn() ? [9] : seatKs()).forEach(function (q) {
+  (crOn() ? [CRS] : seatKs()).forEach(function (q) {
     if (q === k) return;
     var c = 0;
     cells.forEach(function (z, i) {
       if (
-        (q === 9 ? crCor(i) : z.owner === q) &&
+        (q === CRS ? crCor(i) : z.owner === q) &&
         z.nb.some(function (w) {
-          return cells[w].owner === k && !(q === 9 && crCor(w));
+          return cells[w].owner === k && !(q === CRS && crCor(w));
         })
       )
         c++;
@@ -550,7 +550,6 @@ FX["greed-hostile-takeover"] = function (k, p) {
         delete u.pso;
         delete u.pst;
         delete u.psw;
-        delete u.crg;
         delete u.cmd;
       });
     log(
@@ -572,7 +571,7 @@ FX["greed-hostile-takeover"] = function (k, p) {
 FXSPEC["greed-hostile-takeover"] = ["tkn"];
 FX["greed-embezzlement"] = function (k, p) {
   if (crOn()) {
-    log(F[k].name + " embezzles " + paid(k, 9, 5) + "g from " + F[9].name + ".");
+    log(F[k].name + " embezzles " + paid(k, CRS, 5) + "g from " + F[CRS].name + ".");
     return "";
   }
   var others = seatKs().filter(function (x) {

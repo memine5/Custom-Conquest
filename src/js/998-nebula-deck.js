@@ -170,7 +170,7 @@ function nbRemove(k, n) {
 function nbPrune() {
   if (!G || !G.fx || !G.fx.nb) return;
   G.fx.nb.forEach(function (s, k) {
-    if (!s || !s.st || k === 9) return;
+    if (!s || !s.st || noSeat(k)) return;
     Object.keys(s.st).forEach(function (n) {
       if (!ownC(cells[n], k)) {
         delete s.st[n];
@@ -326,7 +326,7 @@ function nbIncome(k) {
   return g;
 }
 function nbEnter(n, mo, moved) {
-  if (!G || !G.fx || !G.fx.nb || neutO(mo)) return;
+  if (!G || !G.fx || !G.fx.nb || mo === 9) return;
   var mu = (moved || []).filter(function (u) {
     return u && !u.dead && u.at === n && u.owner === mo;
   });
@@ -371,7 +371,7 @@ function nbText(kd) {
     try {
       if (!G || !G.fx || !G.fx.nb) return o;
       G.fx.nb.forEach(function (s, k) {
-        if (!s || !s.st || k === 9 || !F[k]) return;
+        if (!s || !s.st || noSeat(k) || !F[k]) return;
         var grp = nbGroups(k).filter(function (g) {
           return g.cover.indexOf(n) >= 0;
         })[0];

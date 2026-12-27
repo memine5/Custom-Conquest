@@ -162,7 +162,7 @@ function capSig() {
   if (!G || !G.units) return "";
   var s = 0;
   G.units.forEach(function (u) {
-    if (!u.dead && u.owner !== 9) s = (s * 31 + u.id * 7 + u.at * 131 + u.owner + (u.hp | 0) * 3) | 0;
+    if (!u.dead && !noSeat(u.owner)) s = (s * 31 + u.id * 7 + u.at * 131 + u.owner + (u.hp | 0) * 3) | 0;
   });
   return [acting, G.turn, G.ph, G.units.length, s, JSON.stringify(G.ally || 0)].join("|");
 }

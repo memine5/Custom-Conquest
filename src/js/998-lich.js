@@ -50,7 +50,7 @@ function lichHome(l) {
 function lichShade(u) {
   if (!u.chm && ["cr-lurker", "cr-watcher", "cr-hulk", "cr-wyrm"].indexOf(u.def) < 0) return;
   var l = G.units.filter(function (x) {
-    return x.def === "lich" && x.owner === 9 && x.chm && !x.dead && !x.cd;
+    return x.def === "lich" && x.owner === CRS && x.chm && !x.dead && !x.cd;
   })[0];
   if (!l) return;
   var s = crSpawn("cr-shade", l.at, 1),
@@ -77,11 +77,11 @@ function lichSweep() {
     dead.forEach(function (u) {
       if (u.lrz) return;
       u.lrz = 1;
-      if (crOn() && u.owner === 9 && !u.ph) {
+      if (crOn() && u.owner === CRS && !u.ph) {
         lichShade(u);
         return;
       }
-      if (u.dice || u.ph || !u.owner || u.owner === 9 || u.def === "foot" || u.def === "fort" || isCastle(u)) return;
+      if (u.dice || u.ph || !u.owner || noSeat(u.owner) || u.def === "foot" || u.def === "fort" || isCastle(u)) return;
       var l = G.units.filter(function (x) {
         return x.def === "lich" && x.owner === u.owner && !x.dead && !x.cd;
       })[0];

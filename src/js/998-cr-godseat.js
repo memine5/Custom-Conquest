@@ -20,7 +20,7 @@ function crNine(k) {
 /* does this screen play the god right now? */
 function crGpMe() {
   var g = crGp();
-  return !!g && acting === 9 && crMe() === g.k;
+  return !!g && acting === CRS && crMe() === g.k;
 }
 /* a player decides for the god now, not the game */
 function crGpOn() {
@@ -49,7 +49,7 @@ function crHid(what) {
 }
 /* the same for this screen: the god's side sees everything */
 function crHidMe(what) {
-  return acting !== 9 && crHid(what);
+  return acting !== CRS && crHid(what);
 }
 var CRSHUT = { n: "Closed Heart", ic: "🖤", on: "It opens when Setup ends.", off: "" };
 function crKd(h) {
@@ -296,7 +296,7 @@ function crGpWaits(k) {
   var a0 = applyIntent;
   applyIntent = function (from, it) {
     if (!crGp() || !it) return a0.apply(this, arguments);
-    var k = from || +it.as || (acting === 9 ? crMe() : 0),
+    var k = from || +it.as || (acting === CRS ? crMe() : 0),
       me = this,
       go = function () {
         return a0.call(me, from, { a: it.a, as: actSeats()[0] });

@@ -3,6 +3,8 @@
 // declaration of a name silently replaces the first). Checks, on the concatenation of the main script parts:
 //   1. syntax errors, reported as <module>:<line> instead of a line in a 1 MB blob
 //   2. top-level names declared more than the allowed number of times (scripts/lint-allow.json)
+//   3. a side compared with 9 or 10 directly (`u.owner === 9`): 9 is the neutral side only and the god of Corruption is CRS, so new code
+//      asks neut(u), noSeat(o) or CRS. The lines that mean neutral units on purpose are counted per module in scripts/lint-sides.json
 // Usage: node scripts/lint.js [--update]   (--update rewrites the allow-list to the current state; review the diff!)
 const fs = require('fs'), path = require('path'), acorn = require('acorn');
 const root = path.resolve(__dirname, '..'), src = path.join(root, 'src');
@@ -30,7 +32,19 @@ for (const s of iife) {
 }
 const dups = Object.fromEntries(Object.entries(seen).filter(([, v]) => v.length > 1).map(([k, v]) => [k, v.length]));
 const allowFile = path.join(__dirname, 'lint-allow.json');
+const sides = {}, sideAt = {}, SIDE = /^(owner|o|k|a|b|q|v|mo|so|ow|seat|acting|by|ao|to)$/;
+(function walk(x) {
+  if (!x || typeof x.type !== 'string') return;
+  if (x.type === 'BinaryExpression' && /^[!=]==?$/.test(x.operator))
+    for (const [n, m] of [[x.left, x.right], [x.right, x.left]])
+      if (n.type === 'Literal' && (n.value === 9 || n.value === 10) && SIDE.test(m.type === 'Identifier' ? m.name : m.type === 'MemberExpression' ? m.property.name || '' : '')) {
+        const l = locate(x.start); sides[l.file] = (sides[l.file] || 0) + 1; (sideAt[l.file] = sideAt[l.file] || []).push(l.line);
+      }
+  for (const c in x) { const v = x[c]; if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') walk(v); }
+})(ast);
+const sideFile = path.join(__dirname, 'lint-sides.json');
 if (process.argv.includes('--update')) {
+  fs.writeFileSync(sideFile, JSON.stringify(Object.fromEntries(Object.entries(sides).sort()), null, 1) + '\n');
   fs.writeFileSync(allowFile, JSON.stringify(Object.fromEntries(Object.entries(dups).sort()), null, 1) + '\n');
   console.log(`lint: wrote ${Object.keys(dups).length} entries to scripts/lint-allow.json`); process.exit(0);
 }
@@ -42,6 +56,11 @@ for (const [name, n] of Object.entries(dups)) {
     console.error(`lint: "${name}" is declared ${n}x at top level (allowed ${allow[name] || 1}); later declarations override earlier ones:`);
     for (const l of seen[name]) console.error(`   src/${l.file}:${l.line}`);
   }
+}
+const okSides = fs.existsSync(sideFile) ? JSON.parse(fs.readFileSync(sideFile, 'utf8')) : {};
+for (const f in sides) if (sides[f] > (okSides[f] || 0)) {
+  bad++;
+  console.error(`lint: src/${f} compares a side with 9 or 10 ${sides[f]}x (known ${okSides[f] || 0}), lines ${sideAt[f].join(', ')}: use neut(u), noSeat(o) or CRS, or --update when only neutral units are meant`);
 }
 if (bad) { console.error('lint: rename the new helper, or if the repeat is intended run `node scripts/lint.js --update`.'); process.exit(1); }
 console.log(`lint ok (${files.length} modules, ${Object.keys(dups).length} known repeated names)`);

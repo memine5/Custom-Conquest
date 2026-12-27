@@ -170,7 +170,7 @@ function bfxGrass(b) {
     if (G && G.bfx && t && !t.dice && !t.dead) {
       var tp = bfxAt(t.at);
       if (tp === "glow" && x && x.u && x.u.id < 0) return;
-      if (tp === "crimson" && t.owner !== 9) {
+      if (tp === "crimson" && !noSeat(t.owner)) {
         var key = G.turn + "|" + t.at + "|" + t.owner,
           m = G.bfx.rw || (G.bfx.rw = {});
         if (!m[key]) {
@@ -246,7 +246,7 @@ function bfxBog(w) {
 function bfxTurnStart() {
   var T = G.turn;
   G.units.forEach(function (u) {
-    if (u.dead || u.cd || u.owner === 9 || u.on || !def(u.def) || isCastle(u)) return;
+    if (u.dead || u.cd || noSeat(u.owner) || u.on || !def(u.def) || isCastle(u)) return;
     var t = bfxAt(u.at);
     if (t === "marsh") setSt(u, "Slowed", T);
     else if (t === "tundra" && Math.random() < 0.2) setSt(u, "Frozen", T);

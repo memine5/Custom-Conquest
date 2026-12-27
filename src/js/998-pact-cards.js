@@ -24,7 +24,7 @@ OPTPK.pa_pl = 0;
     }
     if (kind === "pa_pl") {
       seatKs().forEach(function (s) {
-        if (s !== k && s !== 9 && !isOff(s)) o.push([s, F[s].name, "Look at their hand."]);
+        if (s !== k && !noSeat(s) && !isOff(s)) o.push([s, F[s].name, "Look at their hand."]);
       });
       return true;
     }

@@ -24,7 +24,7 @@ function crPts(k, key) {
 }
 /* in-place hook of the dealHit wrapper in 998-cr-core: k = who dealt it, hp = what the target had */
 function crPtHit(k, t, hp, died) {
-  if (t.owner !== 9 || !isSeat(k)) return;
+  if (t.owner !== CRS || !isSeat(k)) return;
   if (t.def === "cr-heart" || t.def === "cr-god") {
     crPt(k, "h", Math.max(0, hp - Math.max(0, t.hp)));
     if (died && t.def === "cr-heart") crPt(k, "l", 1);
@@ -34,7 +34,7 @@ function crPtKill(k, t) {
   if (t.ptd || t.ph) return;
   t.ptd = 1;
   if (t.chm) crPt(k, "w", 1);
-  else if (crIs(t) || t.crg) crPt(k, "m", 1);
+  else if (crIs(t) || t.def === "guardian") crPt(k, "m", 1);
 }
 /* cards that destroy without a hit: whatever died while the card was played */
 (function () {
@@ -42,12 +42,12 @@ function crPtKill(k, t) {
   doPlayFx = function (k) {
     if (!crOn()) return d0.apply(this, arguments);
     var l = G.units.filter(function (u) {
-        return u.owner === 9 && !u.dead && (crIs(u) || u.crg || u.chm);
+        return u.owner === CRS && !u.dead && (crIs(u) || u.def === "guardian" || u.chm);
       }),
       r = d0.apply(this, arguments);
     if (!r && G.cr)
       l.forEach(function (u) {
-        if (u.dead && u.owner === 9 && u.def !== "cr-heart" && u.def !== "cr-god") crPtKill(k, u);
+        if (u.dead && u.owner === CRS && u.def !== "cr-heart" && u.def !== "cr-god") crPtKill(k, u);
       });
     return r;
   };

@@ -456,7 +456,7 @@ function crGpNo(id, L) {
     })
   )
     return "Needs a broken Heart";
-  if (!S.omen && sSilenced(9)) return "The god is Silenced";
+  if (!S.omen && sSilenced(CRS)) return "The god is Silenced";
   if (S.open && !S.open()) return { fog: "The Heart of Veils already hides them", feed: "The god has had enough", rotb: "The Heart of Rot is broken", judge: "The god is still asleep", bargain: crLosing() ? "Nothing to offer now" : "Only while the god is losing", debt: "Nobody took a bargain" }[id] || "Not now";
   if (id === "tide" && !crTideAt().length) return "Nothing is left to corrupt";
   if (id === "rotb" && !crCorGroups(L).length) return "No target";
@@ -666,12 +666,12 @@ function crGpRaise() {
     };
   if (crWyDue()) {
     var c = C.omen.at;
-    if (C.mana < crPrice("cr-wyrm") || ok.indexOf(c) < 0) log("🐲 The Nightmare Wyrm does not come.");
+    if (C.mana < crPrice("cr-wyrm") || ok.indexOf(c) < 0) log("🐉 The Nightmare Wyrm does not come.");
     else {
       C.mana -= crPrice("cr-wyrm");
       crSpawn("cr-wyrm", c, 1);
       crFx({ k: "wyrm", at: [c] });
-      log("🐲 A Nightmare Wyrm appears at " + cells[c].name + ".");
+      log("🐉 A Nightmare Wyrm appears at " + cells[c].name + ".");
     }
   }
   C.omen = null;

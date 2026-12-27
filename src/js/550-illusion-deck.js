@@ -1153,14 +1153,14 @@ FX["illusion-banish"] = function (k, p) {
   var pr = String(p.il_bg !== undefined ? p.il_bg : p.il_grp + "|" + k).split("|"),
     n = +pr[0],
     q = pr[1] === undefined ? k : +pr[1];
-  if (!cells[n] || !(isSeat(q) || (q === 9 && crOn()))) return "Pick a group to banish.";
+  if (!cells[n] || !(isSeat(q) || q === CRS)) return "Pick a group to banish.";
   if (crOn() && isSeat(q) && q !== k) return "Pick your own group or an enemy group.";
   var sv = acting;
   acting = k;
   var g;
   try {
     g = ilGrp(q, n).filter(function (u) {
-      return q === k || (!hidU(u) && !crStrong(u) && !(q === 9 && neut(u)));
+      return q === k || (!hidU(u) && !crStrong(u));
     });
   } finally {
     acting = sv;

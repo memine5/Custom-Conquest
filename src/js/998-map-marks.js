@@ -12,7 +12,7 @@ function mrkSeatOk(k) {
 }
 /* the seat of this screen (the god's side looks from side 9) */
 function mrkMe() {
-  return acting === 9 ? crMe() : acting;
+  return acting === CRS ? crMe() : acting;
 }
 /* does seat k see the shared marks of seat q? */
 function mrkPal(q, k) {
@@ -31,15 +31,15 @@ function mrkAs(k, fn) {
 /* the units (not castles) and foreign traps seat k knows of on space n */
 function mrkSees(k, n) {
   var nine = crNine(k);
-  return mrkAs(nine ? 9 : k, function () {
+  return mrkAs(nine ? CRS : k, function () {
     var r = { own: [], foe: [], traps: [] };
     G.units.forEach(function (u) {
       if (u.at !== n || u.dead || u.def === "citadel" || isCastle(u)) return;
       if (nine ? u.chm === k : u.owner === k) r.own.push(u.id);
-      else if (nine ? u.owner !== 9 && !hidU(u) : !allied(k, u.owner) && !hidU(u)) r.foe.push(u.id);
+      else if (nine ? u.owner !== CRS && !hidU(u) : !allied(k, u.owner) && !hidU(u)) r.foe.push(u.id);
     });
     (G.traps || []).forEach(function (t) {
-      if (t.at === n && (nine || !allied(k, t.o)) && (!t.hid || shownTo(t, nine ? 9 : k))) r.traps.push(t.o + t.t);
+      if (t.at === n && (nine || !allied(k, t.o)) && (!t.hid || shownTo(t, nine ? CRS : k))) r.traps.push(t.o + t.t);
     });
     return r;
   });

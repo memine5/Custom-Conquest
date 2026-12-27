@@ -56,16 +56,14 @@ function drBanners(at) {
           return (b.el ? 1 : 0) - (a.el ? 1 : 0) || b.lv - a.lv;
         })[0],
       bn = mk("div", "", "drban"),
-      dk = o === 9 ? "" : momDeck(o),
+      dk = noSeat(o) ? "" : momDeck(o),
       nm =
         o === 9
           ? top && top.el
             ? (def(top.d) || {}).name
             : top && top.d === "guardian"
               ? "Guardians"
-              : crOn()
-                ? F[9].name
-                : "Neutral guards"
+              : "Neutral guards"
           : s
               .map(function (k) {
                 return F[k].name;
@@ -79,7 +77,7 @@ function drBanners(at) {
     if (dk && MADT[dk]) {
       sy = el("svg", { viewBox: "-20 -20 40 40" }, bn);
       momGlyph(sy, dk, 0, 2, 3, 11 * o + 3);
-    } else bn.appendChild(mk("i", o === 9 && top ? top.ic : "🏰", ""));
+    } else bn.appendChild(mk("i", noSeat(o) && top ? top.ic : "🏰", ""));
     bn.appendChild(mk("b", nm, ""));
     w.appendChild(bn);
     if (still || !bn.animate) return;

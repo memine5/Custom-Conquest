@@ -1,6 +1,6 @@
 /* ===== Corruption, step 3: the players' cards against the god =====
    The god's side is the enemy and "another player" of every card. These helpers are used by the card code of all decks:
-   neut(u) = a neutral creature no card can pick, offT(u, k) = not a target for player k, neutO(o) = the neutral side, foeSide(q, k, n) = q is
+   neut(u) = a neutral creature no card can pick (110), offT(u, k) = not a target for player k, foeSide(q, k, n) = q is
    an enemy side of k (at space n), crMate(u, k) = a teammate's unit, crStrong(u) = the god, a Heart or a Wyrm (damage only).
    Also here: the cards that are left out (CROUT), one card takes at most half of a Heart (crHalf), what Withers cost the god (G.cr.wth),
    Silence once a turn, Truce, what the god's side can move and see (crCan, crPace, crUnseen), and Omens against protecting cards. */
@@ -38,12 +38,6 @@ function crLeft(id) {
   var n = crOn() ? G.cr.n : CRBUILD;
   return !!n && !!crWhyOut(id, n === 1);
 }
-function neut(u) {
-  return u.owner === 9 && !(G && G.cr && (crIs(u) || u.crg || u.pso || u.chm));
-}
-function neutO(o) {
-  return o === 9 && !crOn();
-}
 function crMate(u, k) {
   return crOn() && u.owner !== k && isSeat(u.owner) && allied(u.owner, k);
 }
@@ -58,11 +52,11 @@ function crSetOK(u, id) {
   return id === "fate-rewrite" ? u.def !== "cr-god" && u.def !== "cr-heart" : !crStrong(u);
 }
 function foeSide(q, k, n) {
-  if (q !== 9) return isSeat(q) && foe(k, q);
+  if (q !== CRS) return isSeat(q) && foe(k, q);
   return (
     crOn() &&
     G.units.some(function (u) {
-      return u.owner === 9 && !u.dead && !u.cd && !neut(u) && (!cells[n] || u.at === n);
+      return u.owner === CRS && !u.dead && !u.cd && (!cells[n] || u.at === n);
     })
   );
 }
@@ -74,7 +68,7 @@ function crExpose(area) {
   G.cr.xp = { t: G.turn, m: area ? Object.assign({}, G.cr.xp && G.cr.xp.t === G.turn ? G.cr.xp.m : {}, area) : null };
   G.units.forEach(function (u) {
     if (u.dead || (area && !area[u.at])) return;
-    if (u.def === "cr-lurker" && u.owner === 9) {
+    if (u.def === "cr-lurker" && u.owner === CRS) {
       if (autoHid(u)) c++;
       u.lxp = G.turn;
     } else if (u.snt && crTeam(u)) {
@@ -119,24 +113,33 @@ function crTruce(n) {
   return (
     crOn() &&
     G.units.some(function (u) {
-      return u.at === n && crTeam(u) && truced(u.owner, 9);
+      return u.at === n && crTeam(u) && truced(u.owner, CRS);
     })
   );
 }
 /* ---- what the god's side can do: move, how far, and what it cannot see ---- */
 function crCan(u) {
-  return !(u.ntr || hasSt(u, "Frozen") || hasSt(u, "Stunned") || hasSt(u, "Delirious") || hasSt(u, "Unravelled") || hasSt(u, "Bribed") || (u.bt === G.turn - 1 && wellsAt(9)));
+  return !(hasSt(u, "Frozen") || hasSt(u, "Stunned") || hasSt(u, "Delirious") || hasSt(u, "Unravelled") || hasSt(u, "Bribed") || (u.bt === G.turn - 1 && wellsAt(CRS)));
 }
-function crPace(us, base) {
+/* a group goes at the speed of its slowest: the move in CRDEFS, 2 for a Corrupted Guardian */
+function crPace(us) {
   return us.reduce(function (m, u) {
-    var d = def(u.def);
-    return Math.min(m, Math.max(0, base + (mvOf(u) - ((d && d.move) || 0)) - (hasSt(u, "Slowed") ? 1 : 0)));
+    var d = (def(u.def) || {}).move || 0;
+    return Math.min(m, Math.max(0, (u.def === "guardian" ? 2 : d) + mvOf(u) - d - (hasSt(u, "Slowed") ? 1 : 0)));
   }, 99);
 }
 function crUnseen(u) {
-  if (u.snt || cells[u.at].dungeon) return true;
+  if (u.snt) return true;
+  /* nobody looks into a dungeon, unless minions fight in it */
+  if (
+    cells[u.at].dungeon &&
+    !G.units.some(function (x) {
+      return x.at === u.at && x.owner === CRS && !x.dead;
+    })
+  )
+    return true;
   /* the corrupted Raider shows the god's side what is hidden near it */
-  return (autoHid(u) || (!!(G.fx && G.fx.smoke) && smkHidFor(u.at, 9, G.fx, G.turn))) && !raiderSees(9, u.at);
+  return (autoHid(u) || (!!(G.fx && G.fx.smoke) && smkHidFor(u.at, CRS, G.fx, G.turn))) && !raiderSees(CRS, u.at);
 }
 (function () {
   /* the deck is smaller, nothing fills the gap */
@@ -210,7 +213,7 @@ function crUnseen(u) {
       return (
         !crTruce(n) ||
         !G.units.some(function (u) {
-          return u.at === n && !u.dead && u.owner === 9 && !neut(u);
+          return u.at === n && !u.dead && u.owner === CRS;
         })
       );
     });
@@ -280,12 +283,12 @@ function crNope(id, u) {
     if (!crOn() || !o) return o;
     if (kind === "pl" && !CRPAIR[id])
       return o.filter(function (x) {
-        return +x[0] === 9;
+        return +x[0] === CRS;
       }).length
         ? o.filter(function (x) {
-            return +x[0] === 9;
+            return +x[0] === CRS;
           })
-        : [[9, "The god"]];
+        : [[CRS, "The god"]];
     if (!CRNOPE[id]) return o;
     if (!GK[kind]) return o;
     return o.filter(function (x) {
@@ -311,13 +314,13 @@ function crNope(id, u) {
       to = +p.sl_sgs,
       us = crOn()
         ? G.units.filter(function (u) {
-            return u.at === n && u.owner === 9 && !u.dead && !neut(u) && !crStrong(u) && crCan(u);
+            return u.at === n && u.owner === CRS && !u.dead && !crStrong(u) && crCan(u);
           })
         : [];
     if (!us.length) return sg.apply(this, arguments);
     if (!cells[to] || !cells[to].sea || !slOwnSea(k, to)) return "Pick a sea space you control.";
     if (PH[G.ph] !== "Move") return "Siren Song is played in the Move phase.";
-    crWalk(us, crDist([to]), crPace(us, 2) + crFast(us), null, -1, true);
+    crWalk(us, crDist([to]), crPace(us) + crFast(us), null, -1, true);
     us.forEach(function (u) {
       u.crm = G.turn;
     });

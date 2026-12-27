@@ -16,8 +16,8 @@ const kit=w=>{const D=()=>w.RealmDebug(),G=()=>D().G,C=()=>D().cells,R=w.RealmCr
   brk:h=>{const u=G().units.find(u=>u.id===h.uid);R.break(u,{o:1});u.dead=true;G().units=G().units.filter(x=>x!==u)},
   land:f=>C().findIndex((c,n)=>!c.sea&&!c.dungeon&&!c.cap&&!cr().cor[n]&&(!f||f(c,n))),
   next:()=>D().perform({a:'next',as:1}),
-  to:async(ph,t)=>{w.RealmSim().quiet(true);for(let i=0;i<200;i++){if(PH[G().ph]===ph&&(t===undefined||G().turn>=t)){w.RealmSim().quiet(false);return true}G().cards.chc={};(G().tr.hand||[]).forEach(h=>(h||[]).forEach(q=>{if(q&&!q.k)q.k='x'}));G().units=G().units.filter(u=>u.owner!==9||u.chm||/heart|god|guardian/.test(u.def)&&!u.crg);D().perform({a:'next',as:1});if(i%10===9)await sleep(1)}console.log('FAIL-TO',ph,t,G().turn,PH[G().ph],G().ms,D().perform({a:'next',as:1}),JSON.stringify([G().win.over,G().amokQ,G().cr.run,G().cards.chc,(G().battles||[]).filter(b=>!b.done).length]));return false}};return K};
-const fall=async(w,k,n)=>{await k.to('Move');k.G().units.find(u=>u.def==='castle'&&u.at===k.cap(n)).owner=9;k.R.check();k.D().api.render()};
+  to:async(ph,t)=>{w.RealmSim().quiet(true);for(let i=0;i<200;i++){if(PH[G().ph]===ph&&(t===undefined||G().turn>=t)){w.RealmSim().quiet(false);return true}G().cards.chc={};(G().tr.hand||[]).forEach(h=>(h||[]).forEach(q=>{if(q&&!q.k)q.k='x'}));G().units=G().units.filter(u=>u.owner!==10||u.chm||/heart|god|guardian/.test(u.def)&&!u.crg);D().perform({a:'next',as:1});if(i%10===9)await sleep(1)}console.log('FAIL-TO',ph,t,G().turn,PH[G().ph],G().ms,D().perform({a:'next',as:1}),JSON.stringify([G().win.over,G().amokQ,G().cr.run,G().cards.chc,(G().battles||[]).filter(b=>!b.done).length]));return false}};return K};
+const fall=async(w,k,n)=>{await k.to('Move');k.G().units.find(u=>u.def==='castle'&&u.at===k.cap(n)).owner=10;k.R.check();k.D().api.render()};
 (async()=>{try{
 let w=await open(4);let k=kit(w);let {G,C,R,cr,D,PH}=k;const CH=w.RealmChamp;
 for(const q of ['none']){}cr().hearts.forEach(h=>h.kd='none');R.kinds.none={n:'none',ic:'?',on:'',off:''};
@@ -33,13 +33,13 @@ w.document.querySelector('#crchp .crchok').click();ok(!w.document.getElementById
 /* one screen plays it: the menu at the top right */
 {const A=w.document.getElementById('actsel');A.value='102';A.dispatchEvent(new w.Event('change'));let bad='';for(const q of PH.keys()){const p=G().ph;G().ph=q;try{D().api.render()}catch(e){bad=PH[q]+' '+e.stack.slice(0,300)}G().ph=p}ok(CH.me()===2&&!bad&&w.document.body.classList.contains('crplay'),'its screen can be drawn in every phase '+bad);A.value='1';A.dispatchEvent(new w.Event('change'));ok(!CH.me()&&!w.document.body.classList.contains('crplay'),'and back to a kingdom')}
 /* it rises */
-await k.to('Move',G().turn+1);const u=()=>CH.unit(2);ok(u()&&u().def==='raider'&&u().owner===9&&u().at===c1&&s().st==='on','it rises at its old capital '+JSON.stringify([s(),c1,G().turn,PH[G().ph],G().ms,G().ready,G().cr.run,G().win.over,D().perform({a:'next',as:1}),G().amokQ,G().rwin,(G().battles||[]).filter(b=>!b.done)]).slice(0,900));
+await k.to('Move',G().turn+1);const u=()=>CH.unit(2);ok(u()&&u().def==='raider'&&u().owner===10&&u().at===c1&&s().st==='on','it rises at its old capital '+JSON.stringify([s(),c1,G().turn,PH[G().ph],G().ms,G().ready,G().cr.run,G().win.over,D().perform({a:'next',as:1}),G().amokQ,G().rwin,(G().battles||[]).filter(b=>!b.done)]).slice(0,900));
 /* it plays */
 const go=async()=>{for(let i=0;i<12&&!(PH[G().ph]==='Move'&&G().ms==='move');i++)D().perform({a:'next',as:1})};
 await k.to('Move');k.wipe2=()=>{G().units=G().units.filter(x=>x.def==='castle'||/heart|god/.test(x.def)||x.chm);G().battles=[]};k.wipe2();
 ok(D().perform({a:'move',as:2,ids:{[u().id]:true},to:C()[c1].nb.find(n=>!C()[n].dungeon)})!==undefined,'move answers');
 const pl=(G().plans||[]).filter(p=>p.chm===2);ok(G().ms==='move'||pl.length===1,'in Plan it makes a plan: '+G().ms+' '+pl.length);
-const see=D().snapshot(1).G;ok(!(see.plans||[]).some(p=>p.o===9),'the team does not get it');const se9=D().snapshot(2);ok((se9.G.plans||[]).some(p=>p.chm===2)||G().ms==='move','its own player does');
+const see=D().snapshot(1).G;ok(!(see.plans||[]).some(p=>p.o===10),'the team does not get it');const se9=D().snapshot(2);ok((se9.G.plans||[]).some(p=>p.chm===2)||G().ms==='move','its own player does');
 D().perform({a:'plan',as:1});
 D().perform({a:'planx',as:2,id:pl[0]&&pl[0].id});ok(!(G().plans||[]).some(p=>p.chm===2),'and can take it back');
 await go();ok(G().ms==='move','Go: '+G().ms);
@@ -52,14 +52,14 @@ ok(D().perform({a:'buy',as:2,id:'foot',at:c1})!=='' ,'and cannot buy');ok(D().pe
 let cl=k.land((c,n)=>!c.owner&&!k.at(n).length);if(cl<0){cl=C().findIndex((c,n)=>!c.sea&&!c.dungeon&&!c.cap&&!k.at(n).length);C()[cl].owner=0}delete cr().cor[cl];u().at=cl;R.conquest();ok(cr().cor[cl],'it corrupts the space it stands on');
 const cl2=k.land((c,n)=>!k.at(n).length);u().at=cl2;const tm=k.put('foot',1,cl2);R.conquest();ok(!cr().cor[cl2],'not while the team is there');
 /* the Raider reveals for the whole side */
-G().units=G().units.filter(x=>x!==tm&&(x.owner!==9||x===u()||/heart|god/.test(x.def)));const foes=()=>G().units.filter(x=>x.owner===9&&x!==u()).map(x=>x.at);
+G().units=G().units.filter(x=>x!==tm&&(x.owner!==10||x===u()||/heart|god/.test(x.def)));const foes=()=>G().units.filter(x=>x.owner===10&&x!==u()).map(x=>x.at);
 const free=(c,n)=>!c.sea&&!c.dungeon&&!c.cap,rs=C().findIndex((c,n)=>free(c,n)&&R.near(n,1).every(q=>foes().indexOf(q)<0)&&R.near(n,2).some(q=>free(C()[q])&&R.near(n,1).indexOf(q)<0)),rg=k.put('rogue',1,rs);
 u().at=C().findIndex((c,n)=>free(c,n)&&R.near(rs,3).indexOf(n)<0);ok(R.unseen(rg),'a hidden Rogue is unseen');const r2=R.near(rs,2).find(q=>free(C()[q])&&R.near(rs,1).indexOf(q)<0);u().at=r2;ok(!R.unseen(rg),'with the Raider 2 spaces away, the god sees it');G().traps=[{id:991,t:'sinkhole',cid:'nature-sinkhole',o:1,at:rs,hid:1}];const sn=q=>{const g=D().snapshot(q).G;return [g.units.some(x=>x.id===rg.id&&x.owner===1),g.traps.length]};const s1=sn(2);ok(s1[0]&&s1[1]===1,'its own screen gets the Rogue and the Trap: '+s1);u().def='hydra';ok(R.unseen(rg),'only the Raider does that');const s2=sn(2);ok(!s2[0]&&!s2[1],'without it both stay secret: '+s2);G().traps=[];u().def='raider';G().units=G().units.filter(x=>x!==rg);
 /* and the god acts on it: spells, its attacks and the minions all start from what it sees */
 {const old=G().units,was=u(),keep=[was.at,was.def];G().turn=Math.max(4,G().turn);/* the minions are free from turn 4 */G().units=old.filter(x=>x===was||/heart|god/.test(x.def));const caps=G().units.filter(x=>x.def==='castle').map(x=>x.at);
  const far=(a,b)=>{const d=R.dist([a]);return d[b]};const no=G().units.filter(x=>x!==was).map(x=>x.at);
  let hide=-1,sh=-1,ra=-1;C().some((c,n)=>{if(!free(c,n)||caps.some(q=>far(n,q)<=3)||R.near(n,1).some(q=>no.includes(q)))return false;const d=R.dist([n]);const q=C().findIndex((x,m)=>free(x,m)&&d[m]===3&&!no.includes(m)&&!caps.some(q=>far(m,q)<=3));const r=C().findIndex((x,m)=>free(x,m)&&d[m]===2&&m!==q&&!no.includes(m)&&R.near(n,1).indexOf(m)<0);if(q<0||r<0)return false;hide=n;sh=q;ra=r;return true});
- if(hide<0)console.log('ok (no open ground on this map for the god test)');else{const fx=G().fx,look=()=>R.look().grp.some(g=>g.n===hide),march=()=>{const x=k.put('cr-shade',9,sh);R.minions();const at=x.at;G().units=G().units.filter(q=>q!==x&&(q.def!=='cr-shade'));G().battles=[];return far(hide,at)};
+ if(hide<0)console.log('ok (no open ground on this map for the god test)');else{const fx=G().fx,look=()=>R.look().grp.some(g=>g.n===hide),march=()=>{const x=k.put('cr-shade',10,sh);R.minions();const at=x.at;G().units=G().units.filter(q=>q!==x&&(q.def!=='cr-shade'));G().battles=[];return far(hide,at)};
   for(const [nm,def,smoke] of [['a hidden Rogue','rogue',0],['a group under smoke','fighter',1]]){const x=k.put(def,1,hide,3),s0=fx.smoke;if(smoke)fx.smoke={[hide]:{o:1,t:G().turn,rv:{}}};
    was.at=ra;was.def='hydra';if(!smoke)was.at=sh;const a=[look(),march()];was.def='raider';was.at=ra;const b=[look(),march()];
    ok(!a[0]&&b[0],'the god’s spells find '+nm+' only with the Raider: '+[a[0],b[0]]);ok(b[1]<3&&b[1]<=a[1],nm+': a Shade marches on it (distance 3 -> '+b[1]+', without the Raider '+a[1]+')');
@@ -77,10 +77,10 @@ u().dead=true;G().units=G().units.filter(x=>!x.dead);CH.keep();D().perform({a:'c
 const as=(id)=>{const x=u();x.def=id;x.hp=w.RealmDebug().api.maxHp?5:5;delete x.el;delete x.cbn;delete x.cb;return x};
 G().ph=PH.indexOf('Combat');k.wipe2();
 /* Lich */
-let x=as('lich');x.at=cl;const l0=k.n('cr-shade');const hu=k.put('cr-hulk',9,shore,1,{hp:3});D().render?0:0;D().perform({a:'planx',as:2,id:-1});hit(shore,hu);D().perform({a:'planx',as:2,id:-1});ok(k.at(cl,q=>q.def==='cr-shade').length===1,'the Lich makes a Shade of a fallen Hulk in its space');
+let x=as('lich');x.at=cl;const l0=k.n('cr-shade');const hu=k.put('cr-hulk',10,shore,1,{hp:3});D().render?0:0;D().perform({a:'planx',as:2,id:-1});hit(shore,hu);D().perform({a:'planx',as:2,id:-1});ok(k.at(cl,q=>q.def==='cr-shade').length===1,'the Lich makes a Shade of a fallen Hulk in its space');
 const sh=k.at(cl,q=>q.def==='cr-shade')[0];hit(cl,sh);D().perform({a:'planx',as:2,id:-1});ok(!k.at(cl,q=>q.def==='cr-shade').length,'Shades do not come back');
 /* a battle: Fight on or Retreat */
-k.wipe2();x=as('hydra');x.at=cl;x.hp=30;x.mhp=30;k.put('foot',1,cl,8);const mn=k.put('cr-shade',9,cl,2);D().api.startBattles();const b=G().battles.find(q=>q.at===cl&&!q.done);ok(!!b,'its battle starts');
+k.wipe2();x=as('hydra');x.at=cl;x.hp=30;x.mhp=30;k.put('foot',1,cl,8);const mn=k.put('cr-shade',10,cl,2);D().api.startBattles();const b=G().battles.find(q=>q.at===cl&&!q.done);ok(!!b,'its battle starts');
 b.round=1;b.rs=null;const need=CH.need(b);ok(need.indexOf(2)>=0&&need.indexOf(1)>=0,'both sides answer the round menu: '+need);
 const op=CH.ways(b,2);ok(op.length>0&&op.every(n=>!C()[n].dungeon&&(cr().cor[n]||!C()[n].owner)),'it can retreat to corrupted or free spaces: '+op);
 ok(D().perform({a:'retreat',as:2,at:cl,dest:cl})!=='','not just anywhere');let tr=0;do{b.rtd={};x.rt=0;x.left=3;D().perform({a:'retreat',as:2,at:cl,dest:op[0]});tr++}while(x.at===cl&&tr<40);

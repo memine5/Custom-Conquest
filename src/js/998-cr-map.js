@@ -135,7 +135,7 @@ function crDraw() {
     if (C.cor[n] && crShownAt(+n)) sign(+n, "✨1/2", 13, -14);
   });
   if (C.omen) {
-    var o = sign(C.omen.at, "🐲 next turn", 0, -34);
+    var o = sign(C.omen.at, "🐉 next turn", 0, -34);
     o.setAttribute("class", "crsign cromen");
   }
   crSpellMarks(L, sign);
@@ -207,17 +207,20 @@ function crGodArt(g) {
   eye(18, 5, 2.4);
   eye(1, 11, 2.8);
 }
-/* the black blob of a minion with cracks; each kind has its own outline */
-var CRBLOB = {
-  "cr-shade": "M-8 7C-11 0-8-9 0-10C8-9 11 0 8 7L5 4L2.5 9L0 5L-2.5 9L-5 4Z",
-  "cr-lurker": "M-10 6L-7-3L-9-9L-3-7L0-11L3-7L9-9L7-3L10 6L4 5L0 10L-4 5Z",
-  "cr-watcher": "M-10 0C-7-9 7-9 10 0C7 9-7 9-10 0ZM-7-7L-9-12M0-9V-13M7-7L9-12",
-  "cr-hulk": "M-11 8L-12-2L-8-9L-3-7L0-10L3-7L8-9L12-2L11 8L6 10H-6Z",
-  "cr-wyrm": "M-13-2C-12-9-6-11 0-9C6-11 12-9 13-2L9 1C10 7 5 11 0 10C-5 11-10 7-9 1Z",
-};
 function crHpLine(g, w, y, v, col) {
   el("rect", { x: -w / 2 - 1, y: y - 1, width: w + 2, height: 6, rx: 3, fill: "#0b0612", stroke: "#d9c2f5", "stroke-width": 0.8 }, g);
   if (v > 0) el("rect", { x: -w / 2, y: y, width: Math.max(1.5, w * Math.min(1, v)), height: 4, rx: 2, fill: col }, g);
+}
+/* the spaces of the Hearts come first, so their roots lie under the tokens next to them */
+function crHeartsLow(ks) {
+  if (!crOn()) return ks;
+  var h = {};
+  G.cr.hearts.forEach(function (q) {
+    if (!q.dead) h[q.at] = 1;
+  });
+  return ks.sort(function (a, b) {
+    return (h[b] || 0) - (h[a] || 0) || a - b;
+  });
 }
 /* the inside of a token of the god's side; r = the radius a token of its size has */
 function crTok(gi, e, x, y, r, at) {
@@ -247,11 +250,9 @@ function crTok(gi, e, x, y, r, at) {
     }
     return;
   }
-  var q = r / 9.5,
-    m = el("g", { transform: "scale(" + (q * 1.12).toFixed(2) + ")" }, g);
-  el("path", { d: CRBLOB[e.d] || CRBLOB["cr-shade"], fill: "#0f0818", stroke: e.sl ? "#7fd1ff" : "#a45cff", "stroke-width": 1.5, "stroke-linejoin": "round", "stroke-linecap": "round", "pointer-events": "all" }, m);
-  el("path", { d: "M-6-5l2 3-2 3M6-4l-2 3 2 3M-2 6l2-2 2 3", fill: "none", stroke: "#b478ff", "stroke-width": 0.9 }, m);
-  var t = el("text", { x: 0, y: 3.9, "text-anchor": "middle", class: "crmi" }, m);
+  /* a minion: the round token of a unit, black with a violet ring */
+  el("circle", { r: r, fill: "#0f0818", stroke: e.sl ? "#7fd1ff" : CRCOL, "stroke-width": e.sl ? 3 : 2.2, "pointer-events": "all" }, g);
+  var t = el("text", { y: 0.44 * r, "text-anchor": "middle", class: "crmi", style: "font-size:" + (1.24 * r).toFixed(1) + "px" }, g);
   t.textContent = e.ic;
 }
 (function () {
@@ -262,6 +263,17 @@ function crTok(gi, e, x, y, r, at) {
       crDraw();
     } catch (e) {}
     return r;
+  };
+  /* corrupted land belongs to the god; whose it was is kept underneath, cleaning gives it back */
+  var ow0 = ownerTxt;
+  ownerTxt = function (n) {
+    return crOn() && crCor(n) && crShownAt(n) ? F[CRS].name : ow0.apply(this, arguments);
+  };
+  var dt0 = dungeonText;
+  dungeonText = function (n) {
+    if (!crOn() || !crCor(n) || !crShownAt(n)) return dt0.apply(this, arguments);
+    var g = (G.cr.dun && G.cr.dun[n]) || 0;
+    return "A corrupted dungeon. It is empty and gives no reward." + (g ? " Its " + g + (g === 1 ? " guardian returns" : " guardians return") + " once the team has cleaned it." : "");
   };
   /* what a space says about it */
   var mt0 = markTxt;

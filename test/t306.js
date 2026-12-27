@@ -16,8 +16,8 @@ const kit=w=>{const D=()=>w.RealmDebug(),G=()=>D().G,C=()=>D().cells,R=w.RealmCr
   brk:h=>{const u=G().units.find(u=>u.id===h.uid);R.break(u,{o:1});u.dead=true;G().units=G().units.filter(x=>x!==u)},
   land:f=>C().findIndex((c,n)=>!c.sea&&!c.dungeon&&!c.cap&&!cr().cor[n]&&(!f||f(c,n))),
   next:()=>D().perform({a:'next',as:1}),
-  to:async(ph,t)=>{w.RealmSim().quiet(true);for(let i=0;i<200;i++){if(PH[G().ph]===ph&&(t===undefined||G().turn>=t)){w.RealmSim().quiet(false);return true}G().cards.chc={};(G().tr.hand||[]).forEach(h=>(h||[]).forEach(q=>{if(q&&!q.k)q.k='x'}));G().units=G().units.filter(u=>u.owner!==9||u.chm||/heart|god|guardian/.test(u.def)&&!u.crg);D().perform({a:'next',as:1});if(i%10===9)await sleep(1)}console.log('FAIL-TO',ph,t,G().turn,PH[G().ph],G().ms,D().perform({a:'next',as:1}),JSON.stringify([G().win.over,G().amokQ,G().cr.run,G().cards.chc,(G().battles||[]).filter(b=>!b.done).length]));return false}};return K};
-const fall=async(w,k,n)=>{await k.to('Move');k.G().units.find(u=>u.def==='castle'&&u.at===k.cap(n)).owner=9;k.R.check();k.D().api.render()};
+  to:async(ph,t)=>{w.RealmSim().quiet(true);for(let i=0;i<200;i++){if(PH[G().ph]===ph&&(t===undefined||G().turn>=t)){w.RealmSim().quiet(false);return true}G().cards.chc={};(G().tr.hand||[]).forEach(h=>(h||[]).forEach(q=>{if(q&&!q.k)q.k='x'}));G().units=G().units.filter(u=>u.owner!==10||u.chm||/heart|god|guardian/.test(u.def)&&!u.crg);D().perform({a:'next',as:1});if(i%10===9)await sleep(1)}console.log('FAIL-TO',ph,t,G().turn,PH[G().ph],G().ms,D().perform({a:'next',as:1}),JSON.stringify([G().win.over,G().amokQ,G().cr.run,G().cards.chc,(G().battles||[]).filter(b=>!b.done).length]));return false}};return K};
+const fall=async(w,k,n)=>{await k.to('Move');k.G().units.find(u=>u.def==='castle'&&u.at===k.cap(n)).owner=10;k.R.check();k.D().api.render()};
 (async()=>{try{
 const w=await open(4),k=kit(w),{G,C,R,cr,D,PH}=k,CH=w.RealmChamp;cr().hearts.forEach(h=>h.kd='none');R.kinds.none={n:'none',ic:'?',on:'',off:''};
 const u=q=>CH.unit(q),s=q=>CH.seat(q),only=()=>{G().units=G().units.filter(x=>x.def==='castle'||/heart|god/.test(x.def)||x.chm);G().battles=[];G().rwin=null;G().pend=null};
@@ -26,13 +26,13 @@ await fall(w,k,2);await fall(w,k,3);
 P({a:'crchamp',as:2,id:'infiltrator'});ok(/already/.test(P({a:'crchamp',as:3,id:'infiltrator'})),'one of each');P({a:'crchamp',as:3,id:'maelstrom'});ok(s(3).id==='maelstrom','another one is fine');
 await k.to('Move',G().turn+1);ok(u(2)&&u(3),'the two rise');
 /* seen by the team only when it is not hidden */
-only();const far=k.land((c,n)=>!k.at(n).length&&R.near(n,1).every(q=>!k.at(q,x=>x.owner!==9).length));u(2).at=far;const has=q=>D().snapshot(q).G.units.some(x=>x.chm===2);ok(R.hid(u(2))&&!has(1),'the hidden Infiltrator is on no screen of the team');ok(has(3),'the other champions see it');
+only();const far=k.land((c,n)=>!k.at(n).length&&R.near(n,1).every(q=>!k.at(q,x=>x.owner!==10).length));u(2).at=far;const has=q=>D().snapshot(q).G.units.some(x=>x.chm===2);ok(R.hid(u(2))&&!has(1),'the hidden Infiltrator is on no screen of the team');ok(has(3),'the other champions see it');
 const f1=k.put('foot',1,far);ok(has(1),'seen while an enemy unit is in its space');
 /* slip away */
-G().units=G().units.filter(x=>x!==f1);G().ph=PH.indexOf('Combat');G().cs='strike';k.put('foot',1,far,6);const mn=k.put('cr-shade',9,far,2);u(2).hp=20;u(2).mhp=20;D().api.startBattles();const b=G().battles.find(q=>q.at===far&&!q.done);b.round=1;b.rs=null;const op=w.RealmIf?w.RealmIf.opts(b,2):C()[far].nb;let e='x',to;for(const n of C()[far].nb){e=P({a:'slip',as:2,at:far,dest:n});if(!e){to=n;break}}
+G().units=G().units.filter(x=>x!==f1);G().ph=PH.indexOf('Combat');G().cs='strike';k.put('foot',1,far,6);const mn=k.put('cr-shade',10,far,2);u(2).hp=20;u(2).mhp=20;D().api.startBattles();const b=G().battles.find(q=>q.at===far&&!q.done);b.round=1;b.rs=null;const op=w.RealmIf?w.RealmIf.opts(b,2):C()[far].nb;let e='x',to;for(const n of C()[far].nb){e=P({a:'slip',as:2,at:far,dest:n});if(!e){to=n;break}}
 ok(!e&&u(2).at===to&&mn.every(m=>m.at===far),'it slips out alone: '+e+' '+to);
 /* the Maelstrom: the team is silenced and surged, minions are not */
-only();u(3).at=far;u(3).left=2;const ft=k.put('foot',1,far),sh=k.put('cr-shade',9,far);const sil=x=>D().api.hasSt?D().api.hasSt(x,'Silenced'):w.RealmElite&&w.RealmElite.silenced?w.RealmElite.silenced(x):null;ok(sil(ft)&&!sil(sh),'it Silences the team, not the minions '+[sil(ft),sil(sh)]);
+only();u(3).at=far;u(3).left=2;const ft=k.put('foot',1,far),sh=k.put('cr-shade',10,far);const sil=x=>D().api.hasSt?D().api.hasSt(x,'Silenced'):w.RealmElite&&w.RealmElite.silenced?w.RealmElite.silenced(x):null;ok(sil(ft)&&!sil(sh),'it Silences the team, not the minions '+[sil(ft),sil(sh)]);
 /* cards */
 only();const vb=PH.indexOf('Move');G().ph=vb;u(3).at=far;
 G().fx.truce=G().fx.truce||[];

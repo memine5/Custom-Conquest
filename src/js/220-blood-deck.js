@@ -56,7 +56,7 @@ function bgCastles(k) {
     var enemyAt = function (w) {
       var z = cells[w];
       if (crCor(w)) return true;
-      if (z.owner && z.owner !== 9 && foe(z.owner, k)) return true;
+      if (z.owner && !noSeat(z.owner) && foe(z.owner, k)) return true;
       return G.units.some(function (u) {
         return u.at === w && !u.dead && !u.cd && !neut(u) && foe(u.owner, k);
       });

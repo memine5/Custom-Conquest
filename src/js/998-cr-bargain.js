@@ -366,7 +366,7 @@ function crBargEnd(k, at) {
     s = D.less(B.hp);
     log("📜 Everyone refuses “" + D.n + "”. " + s);
   }
-  chPush({ k: k || 9, c: "crs-bargain", at: -1, y: "p", l: (k ? F[k].name + " signs “" + D.n + "”. " : "Everyone refuses “" + D.n + "”. ") + s });
+  chPush({ k: k || CRS, c: "crs-bargain", at: -1, y: "p", l: (k ? F[k].name + " signs “" + D.n + "”. " : "Everyone refuses “" + D.n + "”. ") + s });
   /* the step goes on where the contract held it (crKeepUp) */
 }
 /* from commit: whoever can't answer is passed over; the most corruption the god ever had */
@@ -502,7 +502,7 @@ function crCallDebt() {
 /* mana the game's god keeps in Recruit to call the debts after it */
 function crDebtKeep() {
   var n = crDebtAll();
-  if (crGpOn() || window.__NOSPELL || !n || sSilenced(9)) return 0;
+  if (crGpOn() || window.__NOSPELL || !n || sSilenced(CRS)) return 0;
   return n > 1 || Math.random() < 0.4 ? crCost("debt") : 0;
 }
 /* ---- the two spells ---- */
@@ -623,7 +623,7 @@ CRASK.debt = {
     if (!crOn() || !G.cr.hsh || G.cr.hsh.t < G.turn || G.cr.hsh.tough) return l;
     return l.filter(function (n) {
       var us = G.units.filter(function (u) {
-        return u.at === n && !u.dead && !u.cd && u.owner === 9;
+        return u.at === n && !u.dead && !u.cd && u.owner === CRS;
       });
       return !(us.length && us.every(function (u) { return crHeartSafe(u) === 2; }));
     });

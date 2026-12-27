@@ -1759,7 +1759,7 @@ function sandboxTick() {
           c.own2 = 0;
           c.shp = null;
         }
-      } else if (!c.dungeon && k.length === 1 && k[0] !== 9 && (c.owner !== k[0] || c.own2)) {
+      } else if (!c.dungeon && k.length === 1 && !noSeat(k[0]) && (c.owner !== k[0] || c.own2)) {
         if (c.owner !== k[0]) log(F[k[0]].name + " captures " + c.name + ".");
         c.owner = k[0];
         c.own2 = 0;
@@ -2094,7 +2094,7 @@ function hidSweep() {
           !x.dead &&
           !x.cd &&
           !x.ph &&
-          x.owner !== 9 &&
+          !noSeat(x.owner) &&
           x.owner !== u.owner &&
           foe(x.owner, u.owner) &&
           (x.at === u.at || nb.indexOf(x.at) >= 0)
@@ -2960,7 +2960,7 @@ function applyRoleUI() {
       opts.push(100 + q);
     });
   }
-  if (opts.length && opts.indexOf(acting) < 0 && acting !== 9) acting = opts[0];
+  if (opts.length && opts.indexOf(acting) < 0 && acting !== CRS) acting = opts[0];
   var sig =
     opts.join(",") +
     "|" +
@@ -2979,7 +2979,7 @@ function applyRoleUI() {
     });
     A.setAttribute("data-sig", sig);
   }
-  A.value = String(acting === 9 ? 100 + crMe() : acting);
+  A.value = String(acting === CRS ? 100 + crMe() : acting);
   A.disabled = opts.length < 2;
   if (A.parentNode) A.parentNode.style.display = opts.length < 2 ? "none" : "";
   var h = NET.role !== "guest";

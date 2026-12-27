@@ -72,7 +72,7 @@ function mevUnitsAt(n) {
 function mevOwnersAt(n) {
   var o = {};
   mevUnitsAt(n).forEach(function (u) {
-    if (u.owner !== 9) o[u.owner] = 1;
+    if (!noSeat(u.owner)) o[u.owner] = 1;
   });
   return Object.keys(o).map(Number);
 }
@@ -664,7 +664,7 @@ function mevGuardsHome() {
 function mevPayout(u, k) {
   if (u.mvpaid) return;
   u.mvpaid = 1;
-  if (!k || k === 9 || !G.gold.length) return;
+  if (!k || noSeat(k) || !G.gold.length) return;
   if (u.mvk === "goblin") {
     G.gold[k] += 20;
     var t = mevTreasure(k, 3);
@@ -683,7 +683,7 @@ function mevSkyMark() {
   var d = G.mev.d,
     ns = {};
   G.units.forEach(function (u) {
-    if (mevLive(u) && u.owner !== 9 && !u.on && mevLandCell(u.at) && !cells[u.at].cap) ns[u.at] = 1;
+    if (mevLive(u) && !noSeat(u.owner) && !u.on && mevLandCell(u.at) && !cells[u.at].cap) ns[u.at] = 1;
   });
   var l = Object.keys(ns).map(Number);
   d.mark = l.length ? mevRand(l) : mevRand(cells.map(function (c, n) { return n; }).filter(mevLandCell));
@@ -1126,7 +1126,7 @@ function mevSync() {
   var td0 = trackDead;
   trackDead = function (t) {
     td0.apply(this, arguments);
-    if (!t || !mevOn("blood") || !t.owner || t.owner === 9 || isCastle(t)) return;
+    if (!t || !mevOn("blood") || !t.owner || noSeat(t.owner) || isCastle(t)) return;
     var d = def(t.def);
     if (!d || d.elite || cells[t.at].dungeon) return;
     (G.mev.blood = G.mev.blood || []).push({ def: t.def, at: t.at, t: G.turn });

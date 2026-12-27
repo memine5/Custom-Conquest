@@ -51,7 +51,7 @@ function crPartScore(r) {
     big = Math.max(big, us.length);
   });
   G.units.forEach(function (u) {
-    if (u.owner === 9 && crIs(u) && !u.dead) mins++;
+    if (u.owner === CRS && crIs(u) && !u.dead) mins++;
   });
   hid = Object.keys((G.fx && G.fx.smoke) || {}).length;
   var d = crDist(crCaps()),
@@ -147,7 +147,7 @@ function crTendrils(g) {
   log("🪝 Tendrils: " + l.length + (l.length === 1 ? " group takes" : " groups take") + " 2 hits.");
   l.forEach(function (q) {
     var p = q.split("|");
-    trapHit({ t: "crtend", o: 9 }, +p[0], +p[1], 2, 0, false, by[q]);
+    trapHit({ t: "crtend", o: CRS }, +p[0], +p[1], 2, 0, false, by[q]);
   });
 }
 /* ---- Black Blood, from commit ---- */
@@ -205,7 +205,7 @@ function crMadden(x, t, o) {
   /* Many Eyes shows units, never Traps */
   var st0 = shownTo;
   shownTo = function (x, s) {
-    return st0.apply(this, arguments) || (s === 9 && !!x && !!x.def && x.at !== undefined && crOn() && crEyesAt(x.at));
+    return st0.apply(this, arguments) || (s === CRS && !!x && !!x.def && x.at !== undefined && crOn() && crEyesAt(x.at));
   };
   var un0 = crUnseen;
   crUnseen = function (u) {
@@ -215,7 +215,7 @@ function crMadden(x, t, o) {
   var sh0 = smkHidFor;
   smkHidFor = function (n, seat) {
     var r = sh0.apply(this, arguments);
-    return r && !(seat === 9 && crOn() && crEyesAt(n));
+    return r && !(seat === CRS && crOn() && crEyesAt(n));
   };
   /* what is offered and picked stays with the god's side until Draw ends */
   var sn0 = snapshot;
@@ -244,7 +244,7 @@ function crMadden(x, t, o) {
       nr[w] = 1;
     });
     out.forEach(function (x) {
-      if (!x.u || x.u.owner !== 9 || !nr[x.u.at] || x.u.def === "cr-god" || !(crIs(x.u) || x.u.chm || x.u.crg)) return;
+      if (!x.u || x.u.owner !== CRS || !nr[x.u.at] || x.u.def === "cr-god" || !(crIs(x.u) || x.u.chm || x.u.def === "guardian")) return;
       x.v += 1;
       x.hit = x.v >= RULES.hit;
     });

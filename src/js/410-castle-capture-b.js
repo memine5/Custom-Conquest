@@ -168,7 +168,7 @@ function capQuiet(o, n) {
   var x = ((G.fx && G.fx.outq) || []).filter(function (q) {
     return q.k === o;
   })[0];
-  return n === 9 && !!x && x.kind !== "ko";
+  return noSeat(n) && !!x && x.kind !== "ko";
 }
 function watchCastles() {
   if (!G || !G.units) return;

@@ -88,7 +88,7 @@ function fteTarget() {
   if (o) return { o: o, at: w.at, on: false };
   var b = ARN && bAt(ARN.at);
   if (!b || b.done || xDone(b)) return null;
-  o = b.sides.filter(function (q) { return q !== 9 && ctl(q); })[0];
+  o = b.sides.filter(function (q) { return !noSeat(q) && ctl(q); })[0];
   return o ? { o: o, at: b.at, on: false } : null;
 }
 function fteToggle() {

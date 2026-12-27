@@ -77,7 +77,7 @@ function mkwSync() {
     M = (G.marks && G.marks[mrkMe()]) || { on: false, m: {} },
     tot = Object.keys(M.m).length;
   var sh = w.querySelector(".mksh");
-  if (sh) sh.textContent = "Share my marks with " + (acting === 9 ? "the god’s side" : "allies");
+  if (sh) sh.textContent = "Share my marks with " + (acting === CRS ? "the god’s side" : "allies");
   w.querySelectorAll(".mkb").forEach(function (b) {
     var on = !!mine && mine.k === b.dataset.mk;
     b.classList.toggle("on", on);

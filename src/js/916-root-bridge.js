@@ -191,7 +191,7 @@ function seaNoStop(idm, n, seat) {
         if (dead.length) {
           var lost = 0;
           G.units.forEach(function (u) {
-            if (u.dead || u.on || u.owner === 9 || isSeaU(u) || kw(u, "flying")) return;
+            if (u.dead || u.on || noSeat(u.owner) || isSeaU(u) || kw(u, "flying")) return;
             if (
               !dead.some(function (e) {
                 return e.cells.indexOf(u.at) >= 0;

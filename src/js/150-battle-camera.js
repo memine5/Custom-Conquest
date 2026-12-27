@@ -1625,7 +1625,7 @@ function drawTokens() {
     if (!u.ghost && autoHid(u)) e.hd++;
     if (moveSel[u.id]) e.sl++;
   });
-  Object.keys(by).forEach(function (at) {
+  crHeartsLow(Object.keys(by)).forEach(function (at) {
     var c = cells[at],
       list = Object.keys(by[at])
         .map(function (k) {
@@ -1831,8 +1831,8 @@ function drawTokens() {
         TOKHD = 0;
         TOKMOD = null;
       });
-      if (CRDEFS[e.d]) crTok(gi, e, x, y, 9.5 * sc * (e.el ? 1 : es), +at);
-      else if (e.o === 9 && crChAt(+at, e.d)) crChTok(gi, e, x, y, 9.5 * sc * es, crChAt(+at, e.d));
+      if (CRDEFS[e.d] || (e.o === CRS && e.d === "guardian")) crTok(gi, e, x, y, 9.5 * sc * (e.el ? 1 : es), +at);
+      else if (e.o === CRS && crChAt(+at, e.d)) crChTok(gi, e, x, y, 9.5 * sc * es, crChAt(+at, e.d));
       else {
       el(
         "circle",
@@ -2022,7 +2022,7 @@ function strandFix() {
   if (!G || !G.units) return;
   var lost = 0;
   G.units.forEach(function (u) {
-    if (u.dead || u.on || u.owner === 9 || u.dice) return;
+    if (u.dead || u.on || noSeat(u.owner) || u.dice) return;
     var c = cells[u.at];
     if (!c || !c.sea || kw(u, "flying") || kw(u, "amphibious") || isSeaU(u) || walkSea(u.at, u.owner)) return;
     var t = G.units.filter(function (x) {
@@ -2442,7 +2442,7 @@ function dealHit(x, t, res, amt) {
   var wasO = t.owner,
     wasD = !!(t.dead || t.cd),
     /* what made this unit special, noted before it dies (attachments leave with it) for the battle summary */
-    bpre = !wasD && !t.dice && t.owner !== 9 ? unitBadges(t, t.owner) : [],
+    bpre = !wasD && !t.dice && !noSeat(t.owner) ? unitBadges(t, t.owner) : [],
     rv = dealHit0(x, t, res, amt);
   if (hr && (t.dead || t.cd)) hr.k = 1;
   if (!wasD && (t.dead || t.cd) && CTX && (G.battles || []).indexOf(CTX) >= 0) {
@@ -2472,7 +2472,7 @@ function rgSteal(x, t) {
   if (!x.u || tType(x.u) !== "rogue" || !tU(x.u, "rthief")) return;
   var me = x.u.owner;
   G.gold[me]++;
-  if (t.owner !== 9 && G.gold[t.owner] > 0) G.gold[t.owner]--;
+  if (!noSeat(t.owner) && G.gold[t.owner] > 0) G.gold[t.owner]--;
   log(F[me].name + "’s Rogue steals 1g.");
 }
 function dealHit0(x, t, res, amt) {
@@ -2487,7 +2487,7 @@ function dealHit0(x, t, res, amt) {
     (res.dice = res.dice || []).push("d" + lo);
     if (!t.dice.length) {
       t.dead = true;
-      res.kill.push("a Guardian");
+      res.kill.push("a " + guardName(t.owner));
       rgSteal(x, t);
     }
     return;
@@ -2917,7 +2917,7 @@ function qRun(b) {
         continue;
       }
       var gr = okGroups(ok);
-      if (!S.auto && x.u.owner !== 9 && gr.length > 1 && !isOff(x.u.owner) && !isBot(x.u.owner)) {
+      if (!S.auto && !noSeat(x.u.owner) && gr.length > 1 && !isOff(x.u.owner) && !isBot(x.u.owner)) {
         b.pk = { o: x.u.owner, ad: x.u.def, opts: gr };
         return false;
       }

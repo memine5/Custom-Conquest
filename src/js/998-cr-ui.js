@@ -204,7 +204,7 @@ function crNextWord() {
   if (C.god.st === "sleep") {
     var n = CRWAKE - G.turn;
     if (!crHearts().length || n <= 1) return { ic: "👁️", t: "The god wakes next turn", d: "It wakes at a living Heart, or in the middle of the map when none is left.", hot: 1 };
-    if (C.omen) return { ic: "🐲", t: "A Wyrm comes", d: "A Nightmare Wyrm appears next turn on the Heart at " + cells[C.omen.at].name + ", unless that Heart breaks.", hot: 1 };
+    if (C.omen) return { ic: "🐉", t: "A Wyrm comes", d: "A Nightmare Wyrm appears next turn on the Heart at " + cells[C.omen.at].name + ", unless that Heart breaks.", hot: 1 };
     return { ic: "👁️", t: "Wakes in " + n + " turns", d: "The god wakes on turn " + CRWAKE + ", or as soon as the last Heart breaks." };
   }
   return null;
@@ -227,7 +227,7 @@ function crBar() {
   var C = G.cr,
     g = crGod(),
     nx = crNextWord(),
-    sig = JSON.stringify([C.hearts, C.god, crCount(), C.mana, C.fed, crSpellSig(), C.omen, C.fallen, C.next.length, crParts(), C.hsh, G.turn, G.ph, CRUI.open, acting === 9, C.gp, isOff(acting)]);
+    sig = JSON.stringify([C.hearts, C.god, crCount(), C.mana, C.fed, crSpellSig(), C.omen, C.fallen, C.next.length, crParts(), C.hsh, G.turn, G.ph, CRUI.open, acting === CRS, C.gp, isOff(acting)]);
   if (b && b.dataset.sig === sig && b.parentNode === wrap) return;
   if (!b) {
     b = mk("div");
@@ -337,7 +337,6 @@ function crBar() {
 (function () {
   var r0 = render;
   render = function () {
-    crName();
     var r = r0.apply(this, arguments);
     try {
       crBar();

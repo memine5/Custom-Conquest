@@ -52,7 +52,7 @@ function crMe() {
 }
 /* a unit this screen moves: a champion's screen looks from side 9, but only the champion is its own */
 function crOwn(u) {
-  return u.owner === acting && (acting !== 9 || (!!u.chm && u.chm === crMe()));
+  return u.owner === acting && (acting !== CRS || (!!u.chm && u.chm === crMe()));
 }
 /* fallen kingdoms this computer controls: a local game and the host */
 function crLocals() {
@@ -95,7 +95,7 @@ function crChChoose(k, id) {
   if (c.id === id && (id !== "chimera" || c.pre)) return;
   c.id = id;
   delete c.pre;
-  if (id === "chimera") c.pre = { id: -k, def: "chimera", owner: 9, chm: k, at: Math.max(0, crCap(k)), hp: 1, left: 0, cbn: "new", cb: { hp: 1, dice: 1, mv: 1, kws: [] } };
+  if (id === "chimera") c.pre = { id: -k, def: "chimera", owner: CRS, chm: k, at: Math.max(0, crCap(k)), hp: 1, left: 0, cbn: "new", cb: { hp: 1, dice: 1, mv: 1, kws: [] } };
 }
 function doChamp(k, it) {
   var c = crCh(k);
@@ -177,7 +177,7 @@ function crChRise(k) {
     if (at === undefined) at = crCap(k);
   }
   if (at < 0) return;
-  var u = addUnit(c.id, 9, at);
+  var u = addUnit(c.id, CRS, at);
   u.chm = k;
   if (c.pre) {
     u.cb = c.pre.cb;
@@ -267,14 +267,14 @@ function crChMove(k, it) {
   if (!Object.keys(ids).length) return "You only move your champion.";
   if (!cells[to] || cells[to].dungeon) return "Champions never enter dungeons.";
   if (msOn()) {
-    var e = planMove(ids, to, 9, via);
+    var e = planMove(ids, to, CRS, via);
     if (!e)
       (G.plans || []).forEach(function (p) {
-        if (p.o === 9 && ids[p.ids[0]]) p.chm = k;
+        if (p.o === CRS && ids[p.ids[0]]) p.chm = k;
       });
     return e;
   }
-  return doMove(ids, to, 9, via);
+  return doMove(ids, to, CRS, via);
 }
 function crChRetreat(k, it) {
   var b = bAt(+it.at);
@@ -282,7 +282,7 @@ function crChRetreat(k, it) {
   if (retreatOptions(b, k).indexOf(+it.dest) < 0) return "That retreat isn’t possible.";
   CRRT = k;
   try {
-    doRetreat(b, 9, +it.dest);
+    doRetreat(b, CRS, +it.dest);
   } finally {
     CRRT = 0;
   }
@@ -314,7 +314,7 @@ function crChIntent(k, it, go) {
       return e;
     case "school":
       if (it.s === "div") return "Champions can’t choose Divination.";
-      e = doSchool(9, crChUnit(k) ? c.uid : -1, it.s);
+      e = doSchool(CRS, crChUnit(k) ? c.uid : -1, it.s);
       if (!e) crChDone();
       return e;
     case "chimera":
@@ -365,7 +365,7 @@ function crChPlay(k) {
   }
   if (d[u.at] === undefined || !d[u.at]) return;
   ids[u.id] = true;
-  var r = computeReach(ids, 9);
+  var r = computeReach(ids, CRS);
   if (!r) return;
   var to = Object.keys(r.dist)
     .map(Number)
@@ -378,7 +378,7 @@ function crChPlay(k) {
   if (to === undefined) return;
   /* it walks with everyone else */
   var pl = G.plans || [];
-  if (!planMove(ids, to, 9, null))
+  if (!planMove(ids, to, CRS, null))
     G.plans.forEach(function (p) {
       if (pl.indexOf(p) < 0 || p.ids[0] === u.id) {
         p.chm = k;
@@ -388,12 +388,12 @@ function crChPlay(k) {
 }
 /* the log says whose champion it is */
 function crAs(k, fn) {
-  var n = F[9].name;
-  F[9].name = crChName(k);
+  var n = F[CRS].name;
+  F[CRS].name = crChName(k);
   try {
     return fn();
   } finally {
-    F[9].name = n;
+    F[CRS].name = n;
   }
 }
 function crChGo() {
@@ -408,7 +408,7 @@ function crChGo() {
   var a0 = applyIntent;
   applyIntent = function (from, it) {
     if (!crOn() || !it || (G.win && G.win.over)) return a0.apply(this, arguments);
-    var k = from || +it.as || (acting === 9 ? crMe() : 0),
+    var k = from || +it.as || (acting === CRS ? crMe() : 0),
       me = this,
       ar = arguments;
     if (!k || !crChSeat(k)) return it.a === "crchamp" ? "You have no champion." : a0.apply(this, arguments);
@@ -453,7 +453,7 @@ function crChGo() {
       if (ph !== "Move" || !(u.left > 0)) return false;
       var m = {};
       m[u.id] = true;
-      var z = computeReach(m, 9);
+      var z = computeReach(m, CRS);
       return !!z && Object.keys(z.dist).length > 0;
     });
   };
@@ -472,7 +472,7 @@ function crChGo() {
   /* ---- battles: the round menu, retreating, slipping away ---- */
   function its(b, k) {
     var u = crChUnit(k);
-    return u && u.at === b.at && !u.cd && u.owner === 9 ? u : null;
+    return u && u.at === b.at && !u.cd && u.owner === CRS ? u : null;
   }
   var rn0 = rwNeed;
   rwNeed = function (b) {
@@ -486,7 +486,7 @@ function crChGo() {
   };
   var mv0 = movers;
   movers = function (b, o) {
-    if (o === 9 && CRRT) o = CRRT;
+    if (o === CRS && CRRT) o = CRRT;
     if (!crChSeat(o)) return mv0.apply(this, arguments);
     var u = its(b, o);
     return u && chMove(u) > 0 ? [u] : [];
@@ -503,7 +503,7 @@ function crChGo() {
         (crCor(w) || !c.owner) &&
         (kw(u, "flying") || !mevWall(b.at, w)) &&
         !G.units.some(function (x) {
-          return x.at === w && !x.dead && foe(x.owner, 9);
+          return x.at === w && !x.dead && foe(x.owner, CRS);
         })
       );
     });
@@ -556,23 +556,23 @@ function crChGo() {
   var ps0 = planSeen;
   planSeen = function (p, v) {
     if (!crOn()) return ps0.apply(this, arguments);
-    var nine = v === 9 || crNine(v);
-    if (p.o === 9 || nine) return p.o === 9 && nine;
+    var nine = v === CRS || crNine(v);
+    if (p.o === CRS || nine) return p.o === CRS && nine;
     return ps0.apply(this, arguments);
   };
   var lw0 = logViewer;
   logViewer = function () {
-    return crMe() && (NET.role === "guest" || acting === 9) ? 9 : lw0.apply(this, arguments);
+    return crMe() && (NET.role === "guest" || acting === CRS) ? CRS : lw0.apply(this, arguments);
   };
   /* the whole map is open to it */
   var fg0 = fogged;
   fogged = function () {
-    if (acting === 9 && crOn()) return false;
+    if (acting === CRS && crOn()) return false;
     return fg0.apply(this, arguments);
   };
   var lv0 = losVisFor;
   losVisFor = function (k) {
-    if (k !== 9 || !crOn()) return lv0.apply(this, arguments);
+    if (k !== CRS || !crOn()) return lv0.apply(this, arguments);
     var v = {};
     cells.forEach(function (c, n) {
       v[n] = 0;
@@ -588,7 +588,7 @@ function crChGo() {
       G.fogOn = false;
       G.hideUnits = false;
       try {
-        o = sn0.call(this, 9);
+        o = sn0.call(this, CRS);
       } finally {
         G.fogOn = f;
         G.hideUnits = h;
@@ -624,21 +624,21 @@ function crChGo() {
 function crChLook() {
   if (!G) return;
   if (!crOn()) {
-    if (acting === 9) acting = 1;
+    if (acting === CRS) acting = 1;
     CRLOC = 0;
     return;
   }
   if (NET.role === "guest") {
-    if (crMe()) acting = 9;
-    else if (acting === 9) acting = NET.seat || 1;
+    if (crMe()) acting = CRS;
+    else if (acting === CRS) acting = NET.seat || 1;
     return;
   }
   var l = crLocals();
   if (CRLOC && l.indexOf(CRLOC) < 0) CRLOC = 0;
   /* nothing else left to play here: the champion it is */
   if (!CRLOC && l.length && !actSeats().some(localOK)) CRLOC = l[0];
-  if (CRLOC) acting = 9;
-  else if (acting === 9)
+  if (CRLOC) acting = CRS;
+  else if (acting === CRS)
     acting =
       actSeats().filter(function (k) {
         return localOK(k);

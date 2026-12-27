@@ -194,7 +194,7 @@ function arTheme(g, at) {
 function arTok(e, x, y, sc) {
   var es = e.el ? 1.25 : 1,
     g = arEl("g", { "data-ar": e.k, style: tokPiv(x, y) + "cursor:pointer" }, ARN.tg);
-  var chm = e.o === 9 ? crChAt(ARN.at, e.d) : 0;
+  var chm = e.o === CRS ? crChAt(ARN.at, e.d) : 0;
   if (chm) {
     crChDisc(arEl("g", { transform: "translate(" + x + "," + y + ")" }, g), 17 * sc * es, chm);
   } else

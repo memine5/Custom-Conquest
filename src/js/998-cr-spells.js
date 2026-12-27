@@ -48,7 +48,7 @@ function crLook() {
     });
   });
   G.units.forEach(function (u) {
-    if (u.dead || u.cd || u.owner !== 9 || !(crIs(u) || u.crg) || u.def === "cr-heart" || u.def === "cr-god") return;
+    if (u.dead || u.cd || u.owner !== CRS || !(crIs(u) || u.def === "guardian") || u.def === "cr-heart" || u.def === "cr-god") return;
     (L.mins[u.at] = L.mins[u.at] || []).push(u);
   });
   L.men = crDist(
@@ -110,7 +110,7 @@ function crPacks(L) {
 }
 function crOfAt(id, n) {
   return G.units.filter(function (u) {
-    return u.def === id && u.at === n && u.owner === 9 && !u.dead;
+    return u.def === id && u.at === n && u.owner === CRS && !u.dead;
   });
 }
 function crCount1(id) {
@@ -129,7 +129,7 @@ function crOn1(at) {
 /* hits on one player's units on a space, lowest level first like any other hit */
 function crSpellHit(kind, n, k, amt, us) {
   var alive = us.length;
-  trapHit({ t: kind, o: 9 }, n, k, amt, 0, false, us.map(function (u) { return u.id; }));
+  trapHit({ t: kind, o: CRS }, n, k, amt, 0, false, us.map(function (u) { return u.id; }));
   us.forEach(function (u) {
     if (u.dead) alive--;
   });
@@ -455,7 +455,7 @@ var CRSPELL = {
     ic: "🎯",
     c: 1,
     m: ["go"],
-    d: "Orders one group of minions to go to a space, hunt a group, take a dungeon, guard a space or scatter and hunt a different group each. A dungeon they win is corrupted.",
+    d: "Orders one group of minions to go to a space, hunt a group, take a dungeon, guard a space or scatter and hunt a different group each. They fight the guardians of a dungeon in Combat. A dungeon they win is corrupted at Conquest, and nobody gets its reward.",
     list: function (L) {
       var out = [];
       crPacks(L).forEach(function (p) {
@@ -757,7 +757,7 @@ function crLow(us, n) {
 }
 function crFoeAt(n) {
   return G.units.some(function (u) {
-    return u.at === n && u.owner === 9 && !u.dead;
+    return u.at === n && u.owner === CRS && !u.dead;
   });
 }
 /* spaces next to corruption, the ones towards the capitals first */
@@ -793,7 +793,7 @@ function crPack(t) {
     m[i] = 1;
   });
   return G.units.filter(function (u) {
-    return m[u.id] && !u.dead && u.owner === 9 && u.at === t.from;
+    return m[u.id] && !u.dead && u.owner === CRS && u.at === t.from;
   });
 }
 /* ---- Possession ---- */
@@ -859,7 +859,7 @@ function crPossession(n, k) {
     u.pso = k;
     u.pst = G.turn;
     delete u.psw;
-    u.owner = 9;
+    u.owner = CRS;
     u.at = go;
     u.moved = true;
     u.left = 0;
@@ -943,7 +943,7 @@ function crIds(us) {
 }
 function crGuards(n) {
   return G.units.filter(function (u) {
-    return u.def === "guardian" && u.at === n && u.owner === 9 && !u.dead && !u.crg;
+    return u.def === "guardian" && u.at === n && u.owner === 9 && !u.dead;
   });
 }
 function crGuardPow(gs) {
@@ -961,7 +961,7 @@ function crGuardPow(gs) {
 function crObey() {
   var by = {};
   G.units.forEach(function (u) {
-    if (u.dead || u.owner !== 9 || !u.cmd) return;
+    if (u.dead || u.owner !== CRS || !u.cmd) return;
     if (G.turn - u.cmd.t > 3 || u.crm === G.turn) {
       if (u.crm !== G.turn) delete u.cmd;
       return;
@@ -996,13 +996,13 @@ function crObey() {
       })[0];
       if (goal === undefined) return free();
       goal = +goal;
-    } else if (o.o === "dun" && (crCor(goal) || crHeld(goal) || !crGuards(goal).length)) return free();
+    } else if (o.o === "dun" && (!crMay(goal) || crHeld(goal) || !crGuards(goal).length)) return free();
     us = us.filter(crCan);
     if (!us.length) return;
     if (at !== goal) {
       var d = crDist([goal]);
       if (d[at] === undefined) return free();
-      us = crWalk(us, d, crPace(us, us.every(function (u) { return u.def === "cr-lurker"; }) ? 3 : 2) + crFast(us), null, o.o === "dun" ? goal : -1);
+      us = crWalk(us, d, crPace(us) + crFast(us), null, o.o === "dun" ? goal : -1);
       if (!us.length) return;
       at = us[0].at;
       /* still on the way: the next step follows in the next round */
@@ -1012,50 +1012,9 @@ function crObey() {
       u.crm = G.turn;
     });
     if (at !== goal || (CW && CW.dry)) return;
-    if (o.o === "dun") crRaid(us, goal);
+    if (o.o === "dun") (G.cr.dun = G.cr.dun || {})[goal] = crGuards(goal).length;
     if (o.o !== "def") free();
   });
-}
-/* minions against guardians: they are on the same side for the game, so their fight is rolled here, to the end */
-function crRaid(us, n) {
-  var gs = crGuards(n),
-    cnt = gs.length;
-  for (var i = 0; i < 200 && us.length && gs.length; i++) {
-    var fb = { at: n, att: {}, round: i, log: [], remote: {}, assist: {} },
-      h = rollSet(fb, us).filter(function (x) {
-        return x.hit;
-      }).length,
-      back = 0;
-    gs.forEach(function (g) {
-      (g.dice || []).forEach(function (f) {
-        if (1 + Math.floor(Math.random() * f) >= RULES.hit) back++;
-      });
-    });
-    while (h-- > 0 && gs.length) {
-      var g = gs[0];
-      g.dice.splice(g.dice.indexOf(Math.min.apply(null, g.dice)), 1);
-      g.hp = g.dice.length;
-      if (!g.dice.length) {
-        g.dead = true;
-        gs.shift();
-      }
-    }
-    while (back-- > 0 && us.length) {
-      var t = crLow(us, 1)[0];
-      if (--t.hp <= 0) t.dead = true;
-      us = us.filter(function (u) {
-        return !u.dead;
-      });
-    }
-  }
-  purge();
-  if (gs.length) crDunOut(n);
-  if (gs.length) return log("🕳️ The guardians at " + cells[n].name + " beat back the god’s minions.");
-  if (!us.length) return;
-  G.cr.dun = G.cr.dun || {};
-  G.cr.dun[n] = cnt;
-  crTaint(n);
-  log("🕳️ The god’s minions take the dungeon at " + cells[n].name + ". It is corrupted.");
 }
 /* ---- Omens ---- */
 /* groups an Omen may be aimed at: not on or next to a capital */
@@ -1122,7 +1081,7 @@ function crMayCast(id, m) {
     C = G.cr;
   if (!S || S.m.indexOf(m) < 0 || C.mana < crCost(id) || C.god.st === "dead") return false;
   /* Silence stops surprise spells, not Omens */
-  if (!S.omen && sSilenced(9)) return false;
+  if (!S.omen && sSilenced(CRS)) return false;
   if (S.once && C.cast && C.cast.t === G.turn && C.cast.ids[id]) return false;
   if (S.omen && (C.sp || !C.hearts.some(function (h) { return h.dead; }))) return false;
   return !S.open || S.open();
@@ -1143,7 +1102,7 @@ function crShow(id, t, w, o) {
 function crSecret(t) {
   var n = t.from !== undefined ? t.from : t.at[0],
     us = G.units.filter(function (u) {
-      return u.at === n && u.owner === 9 && !u.dead && crIs(u);
+      return u.at === n && u.owner === CRS && !u.dead && crIs(u);
     });
   return !!crVeilMap()[n] || us.every(autoHid);
 }
@@ -1168,7 +1127,7 @@ function crCastNow(id, t) {
   var w = t.k ? "It follows " + F[t.k].name + "’s group in " + cells[t.c].name + " and lands next turn." : "It lands next turn.";
   crShow(id, t, w, 1);
   log("🌘 Omen: " + S.n + ". " + w);
-  chPush({ k: 9, c: "crs-" + id, at: t.c === undefined ? t.at[0] : t.c, y: "p", l: w });
+  chPush({ k: CRS, c: "crs-" + id, at: t.c === undefined ? t.at[0] : t.c, y: "p", l: w });
   return null;
 }
 function crWhere(t) {
@@ -1211,7 +1170,7 @@ function crHappen(t) {
     });
   var who = crWhere(t);
   log(S.ic + (t.land ? " " + S.n + " lands. " : " " + (crGpOn() ? crGpName() : "The god") + " casts " + S.n + ". ") + (who ? who + " " : "") + s);
-  if (t.id !== "bargain") chPush({ k: 9, c: "crs-" + t.id, at: t.hid || !t.at.length ? -1 : t.c === undefined ? t.at[0] : t.c, y: "p", l: (who ? who + " " : "") + s });
+  if (t.id !== "bargain") chPush({ k: CRS, c: "crs-" + t.id, at: t.hid || !t.at.length ? -1 : t.c === undefined ? t.at[0] : t.c, y: "p", l: (who ? who + " " : "") + s });
 }
 /* the prepared Omen lands where its group is now */
 function crOmenNow() {
@@ -1379,7 +1338,7 @@ function crSkip() {
     out.forEach(function (x) {
       var u = x.u,
         p = 0;
-      if (x.o === 9) p = u.gft === G.turn ? 1 : 0;
+      if (x.o === CRS) p = u.gft === G.turn ? 1 : 0;
       else if (gd && gd.indexOf(u.at) >= 0 && crCor(u.at) && isSeat(x.o) && !priClean(u)) p = -1;
       if (!p) return;
       x.v += p;

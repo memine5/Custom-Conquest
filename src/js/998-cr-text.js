@@ -36,6 +36,10 @@ GTERMS.push(
     "Any spell of the god that is not an Omen. Premonition, Counterspell and Unweave can stop it before it happens. The god loses its mana.",
   ],
   [
+    "Corrupted Guardian",
+    "A guardian of a dungeon that became corrupted. It leaves the dungeon and hunts for the god’s side, 2 spaces each turn. When the team cleans the dungeon, new guardians stand in it again.",
+  ],
+  [
     "Champion (Corruption)",
     "An elite unit that a player whose capital has fallen plays for the god’s side. It walks on sea, corrupts the space it stands on and never enters a dungeon. When it is destroyed it returns two turns later at a living Heart or at the god.",
   ],
@@ -180,7 +184,7 @@ function crTab(B) {
     })[0];
     return b[1] + ": " + b[3];
   }));
-  head("🕸️ Minions", "The god’s side buys them with the mana its spells leave. They appear on a living Heart or on the god, unless units of the team stand there. They move when Go starts. Until turn 4 they stay on corrupted land.");
+  head("🕸️ Minions", "The god’s side buys them with the mana its spells leave. They appear on a living Heart or on the god, unless units of the team stand there. They move when Go starts. Until turn 4 they stay on corrupted land. A group with one order goes at the speed of its slowest unit.");
   ["cr-shade", "cr-lurker", "cr-watcher", "cr-hulk", "cr-wyrm"].forEach(function (id) {
     var d = CRDEFS[id];
     card(
@@ -193,6 +197,7 @@ function crTab(B) {
       ),
     );
   });
+  card("💀 Corrupted Guardian", "Own dice · Move 2", ["When a dungeon becomes corrupted, its guardians leave it and hunt your team.", "Neutral units: The god’s side also fights guardians, bosses and other neutral units it meets."]);
   var g = CRDEFS["cr-god"];
   head("👁️ The Waking God");
   card(

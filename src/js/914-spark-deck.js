@@ -327,7 +327,7 @@ function spStep(n, mo, sl, from) {
   var f = G.fx;
   if (!f) return;
   (f.wall || []).forEach(function (w) {
-    if (G.turn > w.u || (w.a !== n && w.b !== n) || !foe(w.o, mo) || neutO(mo)) return;
+    if (G.turn > w.u || (w.a !== n && w.b !== n) || !foe(w.o, mo) || mo === 9) return;
     var mu = spMoved(sl, n, mo),
       h = spDice(mu.length, 10);
     log("🔥 The wall of fire at " + cells[n].name + " attacks " + F[mo].name + "’s units that moved in: " + h + (h === 1 ? " hit." : " hits."));
@@ -342,13 +342,13 @@ function spStep(n, mo, sl, from) {
     spHit(s.o, n, mo, h, "sp-firestorm", mu.map(function (u) { return u.id; }));
   });
   (f.scorch || []).forEach(function (s) {
-    if (G.turn > s.u || spRegionOf(n) !== s.r || !foe(s.o, mo) || neutO(mo)) return;
+    if (G.turn > s.u || spRegionOf(n) !== s.r || !foe(s.o, mo) || mo === 9) return;
     s.pd = s.pd || {};
-    var pay = Math.min(1, mo === 9 ? 1 : G.gold[mo] || 0, 10 - (s.g || 0), 10 - (s.pd[mo] || 0));
+    var pay = Math.min(1, noSeat(mo) ? 1 : G.gold[mo] || 0, 10 - (s.g || 0), 10 - (s.pd[mo] || 0));
     if (pay <= 0) return;
     s.g = (s.g || 0) + pay;
     s.pd[mo] = (s.pd[mo] || 0) + pay;
-    if (mo !== 9) G.gold[mo] -= pay;
+    if (!noSeat(mo)) G.gold[mo] -= pay;
     G.gold[s.o] += pay;
     log(F[mo].name + " pays " + F[s.o].name + " 1g to cross scorched earth at " + cells[n].name + ".");
   });
