@@ -630,7 +630,8 @@ function crBtn(par, txt, fn, o) {
   return b;
 }
 function crGpPanel() {
-  var wrap = document.querySelector(".mapwrap"),
+  /* a phone keeps it in the dock under or beside the map */
+  var wrap = document.body.classList.contains("mob") ? document.body : document.querySelector(".mapwrap"),
     b = document.getElementById("crgod"),
     show = crGpMe() && UI.screen === "game" && !(G.win && G.win.over);
   if (!show || !wrap) {
@@ -644,14 +645,14 @@ function crGpPanel() {
     q = C.gq && C.gq.t === G.turn ? C.gq : null,
     tip = CRGUI.tip && CRGUI.key === crTipKey() ? CRGUI.tip : null,
     say = crGpSay(),
-    sig = JSON.stringify([m, lk, say, C.mana, q, tip, C.hearts, C.god, CRGUI.err, CRGUI.open, GPK && [GPK.k, GPK.d], CRGUI.book, C.omen, crOnSpots(m)]);
+    sig = JSON.stringify([m, lk, say, C.mana, q, tip, C.hearts, C.god, CRGUI.err, CRGUI.open, GPK && [GPK.k, GPK.d], CRGUI.book, C.omen, crOnSpots(m), wrap === document.body && VPS.w]);
   if (b && b.dataset.sig === sig && b.parentNode === wrap) return;
   if (!b) {
     b = mk("section");
     b.id = "crgod";
     b.setAttribute("aria-label", "The Waking God");
-    wrap.appendChild(b);
   }
+  if (b.parentNode !== wrap) wrap.appendChild(b);
   b.dataset.sig = sig;
   b.innerHTML = "";
   var h = mk("div", null, "crgh");
@@ -750,6 +751,8 @@ function crGpPanel() {
     if (q.wy >= 0) crChip(cl, "🐲 Wyrm next turn, " + cells[q.wy].name, lk ? null : function () { crGpDo({ c: "put", d: "cr-wyrm", at: -1 }); });
     b.appendChild(cl);
   }
+  /* upright, the side panel starts below it */
+  if (wrap === document.body) wrap.style.setProperty("--crgh", b.offsetHeight + "px");
 }
 /* the panel only depends on the map in Recruit */
 function crOnSpots(m) {

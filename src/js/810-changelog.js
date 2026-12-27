@@ -29,6 +29,8 @@ var CHANGELOG = [
           "Premonition, Counterspell and Unweave stop surprise spells of the god. The black card waits 6 seconds if somebody can stop it, with a Counter button, and shatters when it is stopped.",
           "A player whose capital falls in Corruption picks one of seven champions and fights for the god: the Raider, Archmage, Hydra, Infiltrator, Maelstrom, Lich or Chimera. A destroyed champion returns two turns later.",
           "Corruption keeps score. Points for minions, cleaned spaces, hits on Hearts and the god, champions and gold given show in the Players card, and the end screen crowns the best.",
+          "A player can be the god of Corruption. Volunteer in the lobby, and the start draws one of the volunteers. They cast the spells, place the minions, choose the kinds of the Hearts and pick the god’s attacks.",
+          "The god’s player has a dark screen of their own with a Spellbook, a list of what is chosen, warnings and a Suggest button. They share plans, marks and messages with the champions, and get their own ending.",
           "Everything that moves by itself (bosses, allied guardians, minions of the god, the First Guardian and creatures of Biome effects and Map events) now walks when Go starts, together with the plans. They meet your groups halfway.",
           "In the Plan step, your own and allied guardians and bosses show their path like your move plans do, with the number of steps. Faint arrows show where the other creatures will probably walk. Orders you give your own creatures in Plan count for the same turn.",
           "The god of Corruption casts its Move spells at the start of Plan, and its battle spells in the Plan step of Combat, so you can still answer them.",

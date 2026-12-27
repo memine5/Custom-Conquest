@@ -3642,7 +3642,7 @@ function renderTurn() {
   document.getElementById("eliteopt").textContent = "Elites: " + (G.elites ? "on" : "off");
   var ovb = document.getElementById("ovbtn");
   if (ovb) ovb.hidden = !G.intro || !!G.sandbox;
-  document.getElementById("actsel").value = String(acting);
+  document.getElementById("actsel").value = String(acting === 9 ? 100 + crMe() : acting);
   document.getElementById("actdot").style.borderColor = F[acting].c;
   var hud = document.getElementById("hud");
   hud.innerHTML = "";

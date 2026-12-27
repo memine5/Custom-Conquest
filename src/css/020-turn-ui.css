@@ -1326,9 +1326,10 @@ body.crgodp .top button,body.crgodp .side button{border-color:#4b2f70}
 body.inarena #crgod,body.inarena #crask,body:has(#momov) #crgod,body:has(#momov) #crask{visibility:hidden}
 body.crgodp #crchb{display:none}
 #crquit{margin-top:8px}
-body.mob #crgod{padding:6px 9px;font-size:.84rem}body.mob #crgod button,body.mob #crask button,body.mob .crbh button{min-height:44px}body.mob #crask{top:42px}body.mob .crgh>b{display:none}
-body.mob.mobdock.crgodp #crgod{position:fixed;left:var(--dkl);top:var(--dkt);width:var(--dkw);max-height:var(--dkh);height:var(--dkh);bottom:auto;transform:none;border-radius:0;box-sizing:border-box;z-index:22}
-body.mob.moblan.crgodp #crgod{left:auto;right:6px;bottom:6px;transform:none;width:min(320px,42%);max-height:70%}
+body.mob .crgnm{max-width:9em}body.mob #crgod{padding:6px 9px;font-size:.84rem}body.mob #crgod button,body.mob #crask button,body.mob .crbh button{min-height:44px}body.mob #crask{top:42px}body.mob .crgh>b{display:none}
+body.mob.crgodp #crgod{position:fixed;left:var(--dkl,0px);top:var(--dkt,60%);width:var(--dkw,100%);max-height:calc(var(--dkh,300px)*.62);bottom:auto;transform:none;border-radius:0;box-sizing:border-box;z-index:22}
+body.mob.moblan.crgodp #crgod{height:var(--dkh,100%);max-height:none}body.mob.moblan.crgodp #handbar>*{visibility:hidden}
+body.mob.mobport.mobpan.crgodp .side{top:calc(var(--dkt) + var(--crgh,0px))!important;height:calc(var(--mobbot) - var(--dkt) - var(--crgh,0px))!important}
 .crgnm{max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .crthorn{display:inline-flex;width:20px;height:14px;flex:none}.crthorn svg{width:100%;height:100%}
 .crcby{opacity:.85}
