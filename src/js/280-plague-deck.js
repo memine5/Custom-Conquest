@@ -1602,7 +1602,8 @@ function renderPlayers() {
           ar.appendChild(b);
           return b;
         };
-      if (allied(me, q)) {
+      if (crOn()) crGoldRow(box, me, q);
+      else if (allied(me, q)) {
         (function () {
           var hu = G.units.filter(function (u) {
               return u.owner === me && !u.dead && autoHid(u);

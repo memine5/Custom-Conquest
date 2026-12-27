@@ -27,7 +27,7 @@ function musBattle() {
   var t = Date.now();
   if (typeof ARN !== "undefined" && ARN && ARN.list) {
     var b = bAt(ARN.at),
-      big = !!(ARN.big || bigFight(ARN.list)),
+      big = !!(ARN.big || bigFight(ARN.list) || (crOn() && G.cr.god.st === "walk")),
       o = MUS.bat;
     if (!o || o.at !== ARN.at || o.turn !== G.turn) MUS.bat = o = { at: ARN.at, turn: G.turn, big: false, r: 1 };
     o.big = o.big || big;
@@ -289,7 +289,7 @@ function musSettings() {
   };
   var pw0 = polWin;
   polWin = function (w) {
-    ending(mine(G.win.over && G.win.over.kind === "ally", w));
+    ending(mine(G.win.over && (G.win.over.kind === "ally" || G.win.over.cr === 1), w));
     return pw0.apply(this, arguments);
   };
   /* a kingdom of this screen went out, and nobody here is left */

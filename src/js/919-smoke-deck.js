@@ -193,7 +193,7 @@ function fogRevealMap() {
   var base = fogOn() ? (G.fog && G.fog.rev && G.fog.rev[acting]) || {} : null,
     r = {};
   cells.forEach(function (c, n) {
-    r[n] = (base ? base[n] : 1) && !smkHid(n) ? 1 : 0;
+    r[n] = (base ? base[n] : 1) && !smkHid(n) && !crVeiled(n) ? 1 : 0;
   });
   return r;
 }

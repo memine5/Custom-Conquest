@@ -382,7 +382,9 @@ function lockUI() {
       var host = NET.role === "host";
       if (
         window.confirm(
-          "Concede? Your kingdom leaves the game, its units stay behind as neutral guards, and you keep watching." +
+          (crOn()
+            ? "Concede? Your capital falls, your units join the god’s side, and you keep watching."
+            : "Concede? Your kingdom leaves the game, its units stay behind as neutral guards, and you keep watching.") +
             (host ? " The game keeps running on this computer, so closing this page ends it for everyone." : ""),
         )
       )
@@ -390,6 +392,7 @@ function lockUI() {
     });
     box.appendChild(cc);
   }
+  if (cc) cc.title = "Leave the game: " + (crOn() ? "your units join the god’s side" : "your units stay behind as neutral guards") + " and you keep watching.";
   if (cc) cc.hidden = !(G && multi() && !NET.spec && !isOff(me) && !(G.win && G.win.over));
   var ev = document.getElementById("endvotebtn");
   if (!ev && box) {

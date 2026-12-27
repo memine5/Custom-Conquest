@@ -36,7 +36,7 @@ function camTo(t, ms) {
   }
   var t0 = performance.now();
   function step(now) {
-    var k = Math.min(1, (now - t0) / ms),
+    var k = Math.max(0, Math.min(1, (now - t0) / ms)),
       e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     camSet(
       f.map(function (v, i) {
@@ -1831,6 +1831,8 @@ function drawTokens() {
         TOKHD = 0;
         TOKMOD = null;
       });
+      if (CRDEFS[e.d]) crTok(gi, e, x, y, 9.5 * sc * (e.el ? 1 : es), +at);
+      else {
       el(
         "circle",
         {
@@ -1858,6 +1860,7 @@ function drawTokens() {
         gi,
       );
       t.textContent = e.ic;
+      }
       if (e.n > 1) {
         var n = el(
           "text",
@@ -2270,7 +2273,7 @@ function rollSet(b, us) {
       }).length;
       for (i = 0; i < ne; i++) push(6);
     }
-    if (u.bd && typeof isBoss === "function" && isBoss(u)) {
+    if (u.bd && (isBoss(u) || u.def === "cr-god")) {
       /* every boss rolls one extra d6 for each enemy unit in the fight (counted every combat round) */
       var bne = inB(b).filter(function (x) {
         return !x.dead && x.owner !== u.owner && foe(x.owner, u.owner) && !x.stow;
@@ -2348,6 +2351,13 @@ function okT(b, src, only, l1, v) {
     });
   }
   if (!en.length) return [];
+  /* Dread Hulk (Corruption): castles are hit first, whatever their level */
+  if (!l1 && src.def === "cr-hulk") {
+    var cst = en.filter(function (u) {
+      return u.def === "castle" || u.def === "citadel";
+    });
+    if (cst.length) return cst;
+  }
   /* Cutthroat: in the first combat round the hits go to the highest level units */
   if (!l1 && (b.round === 0 || kw(src, "the infiltrator")) && kw(src, "cutthroat")) {
     /* castles are skipped; with nothing else there, the normal priority applies */
@@ -3835,7 +3845,7 @@ function setCfg(seat, p) {
     if (nv) {
       var left = 0;
       for (var q2 = 1; q2 <= MAXP; q2++) if (q2 !== seat && !L.cfg[q2].off) left++;
-      if (left < 2) return "At least two kingdoms must play.";
+      if (left < 2 && !(L.set && L.set.cr)) return "At least two kingdoms must play.";
     }
     c.off = nv;
     if (!nv) {

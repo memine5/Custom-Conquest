@@ -141,6 +141,7 @@ function musJudge(k) {
     caps = mjCaps(),
     free = sbFree();
   if (B.ks.indexOf(k) < 0) return r;
+  if (crOn()) return crJudge(k, r);
   function up(w, v, why) {
     if (v > r[w]) r[w] = v;
     r.why.push(why);

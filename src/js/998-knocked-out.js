@@ -203,14 +203,14 @@ function koCheck() {
 function koText(x) {
   var n = F[x.k].name;
   if (x.kind === "concede") return n + " lays down its arms";
-  return n + " has fallen" + (x.nm ? " to " + x.nm : "");
+  return n + " has fallen" + (x.kind === "cr" ? " to the corruption" : x.nm ? " to " + x.nm : "");
 }
 function koScene(x) {
   var end = 2600,
     L = pfxTop(),
     col = F[x.k].c,
     c0 = cells[x.cap] || cells[x.cells[0]];
-  momSay(koText(x), x.kind === "concede" ? "They leave the war" : x.kind === "boss" ? "Their boss is destroyed" : "Their last castle is gone", col, end, "out");
+  momSay(koText(x), x.kind === "concede" ? "They leave the war" : x.kind === "cr" ? "Their units join the god’s side" : x.kind === "boss" ? "Their boss is destroyed" : "Their last castle is gone", col, end, "out");
   momSound("out");
   if (!L || !c0 || reduceMo()) return end;
   var see = x.cells.filter(function (n) {

@@ -20,6 +20,9 @@ var CHANGELOG = [
       [
         "rules",
         [
+          "New game mode, Corruption (early version): one to eight players fight together against the Waking God. Host a game and Local play now ask for Classic or Corruption.",
+          "Corruption spreads from the Corrupted Hearts. Clean it with your groups, break the Hearts for gifts to the team, and kill the god before more than half of your capitals fall.",
+          "Five minions fight for the god in Corruption: Shades, Lurkers, Watchers, Dread Hulks and Nightmare Wyrms. The Corruption tab of the Codex explains them all.",
           "New win condition, Knocked out, on by default: a player with no castle or Citadel left is out at once, and the last kingdom standing wins. Their units stay behind as neutral guards. Turn it off in the lobby.",
           "Walls now go on spaces you or your allies control. On the edge of your land they block every border with spaces you don’t control. Inside your land they block up to 3 borders that face away from your nearest castle.",
           "Pontoons only slow enemy ships now. Your own and allied ships pass freely.",
@@ -79,6 +82,7 @@ var CHANGELOG = [
           "In the Go step, the Next phase button counts your stacks that haven’t moved, and each one has a small gold dot. Click the number, or press E, to go to the next one.",
           "New button, Stay: leaves a stack where it is this turn, so it no longer counts as unmoved. A new setting can go to the next unmoved stack after each move.",
           "The top of the Log shows the cards of the last 3 turns: Event cards, spells, Traps that went off and countered cards. Point at one to see who played it and what it did, or click it to go to its space.",
+          "Corruption sounds have their own switch in Settings.",
           "Background music that follows your game: calm, victorious when you\u2019re ahead, desperate when you\u2019re in danger or far behind. Phases and battles change how full it sounds, and your deck adds its own part. It only reacts to what you can see.",
           "The menu and lobby have their own song. It grows as players lock in and builds up during the countdown.",
           "New music settings: on or off, its own volume, and your deck\u2019s part. Music is on for PC and off for phones, and pauses while you\u2019re in another tab or app.",

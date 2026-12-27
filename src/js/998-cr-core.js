@@ -1,0 +1,795 @@
+/* ===== Corruption (the mode against the Waking God), step 1: rules =====
+   Everyone is one team against the god's side, which is the neutral side 9. All state is in G.cr and only the host changes it:
+   {n (players at the start), cor {space: turn}, next [spaces that turn next], hold {space: Conquest phases held}, dead [{n, c, t}],
+    hearts [{i, k (seat it was placed for), at, kd (kind), uid, hp, mhp, dead}], god {st: "sleep"|"walk"|"dead", uid, at, hp, mhp, atk},
+    fallen [seats], gave {seat: turn}, step (last clock step), mvT (turn the minions moved), mana, omen, fxq (pictures to play)}.
+   Clock (crSteps, called around nextPhase): Draw = the turn starts (rise, spread, gifts, the god wakes), Go = minions and the god
+   move, Conquest = cleaning, Recruit = the god's side buys. The alliance of the team is simply every pair in G.ally. */
+var CRHHP = [0, 10, 15, 20, 25, 30, 30, 30, 30],
+  CRGHP = [0, 30, 50, 70, 90, 120, 120, 120, 120],
+  CRWAKE = 10,
+  CRNAME = "The Corruption",
+  CRCOL = "#a45cff";
+var CRKIND = {
+  growth: {
+    n: "Heart of Growth",
+    ic: "🌱",
+    on: "Corruption spreads 1 extra space a turn.",
+    off: "Cleaning a space also cleans 1 corrupted space next to it.",
+  },
+  swarms: {
+    n: "Heart of Swarms",
+    ic: "🪲",
+    on: "2 extra Shades spawn each turn.",
+    off: "Every player gains 2 free Foot Soldiers at their capital each turn.",
+  },
+  wrath: {
+    n: "Heart of Wrath",
+    ic: "💢",
+    on: "Minions cost the god 1 less mana (at least 1).",
+    off: "Every player draws 1 extra Event card each turn.",
+  },
+  veils: {
+    n: "Heart of Veils",
+    ic: "🌫️",
+    on: "Fog covers corrupted land and hides the minions on it.",
+    off: "The team sees all corrupted land and the spaces next to it.",
+  },
+  hunger: {
+    n: "Heart of Hunger",
+    ic: "🍽️",
+    on: "Every player loses 10% of their income.",
+    off: "Every player gains 10g more income each turn.",
+  },
+  graves: {
+    n: "Heart of Graves",
+    ic: "⚰️",
+    on: "The dead rise as 2 Shades each instead of 1.",
+    off: "The first 3 land units that each player loses in a turn return to their capital. Elites do not.",
+  },
+  storms: {
+    n: "Heart of Storms",
+    ic: "🌩️",
+    on: "Ships get -1 move. Ships on or next to corruption take 1 hit each turn.",
+    off: "Ships and Flying units get +1 move.",
+  },
+  blood: {
+    n: "Heart of Blood",
+    ic: "🩸",
+    on: "Minions get +1 to attack rolls.",
+    off: "Your units get +1 to attack rolls against the god’s side.",
+  },
+};
+function crOn() {
+  return !!(G && G.cr);
+}
+function crCor(n) {
+  return !!(G && G.cr && G.cr.cor[n]);
+}
+function crCount() {
+  return Object.keys(G.cr.cor).length;
+}
+function crHearts() {
+  return G.cr.hearts.filter(function (h) {
+    return !h.dead;
+  });
+}
+function crLives(kd) {
+  return crOn() && G.cr.hearts.some(function (h) {
+    return h.kd === kd && !h.dead;
+  });
+}
+function crBroke(kd) {
+  return crOn() && G.cr.hearts.some(function (h) {
+    return h.kd === kd && h.dead;
+  });
+}
+function crGod() {
+  var g = crOn() && G.cr.god;
+  return g && g.st === "walk" ? unitById(g.uid) : null;
+}
+function crIs(u) {
+  return !!u && String(u.def).slice(0, 3) === "cr-";
+}
+/* a building does not count as a group: it neither cleans land nor draws minions on its own */
+function crBld(u) {
+  return isCastle(u) || u.def === "fort" || u.def === "citadel";
+}
+function crTeam(u) {
+  return !u.dead && !u.cd && isSeat(u.owner) && !isOff(u.owner);
+}
+function crCap(k) {
+  return cells.findIndex(function (c) {
+    return c.cap === k;
+  });
+}
+/* the capitals that still stand */
+function crCaps() {
+  return actSeats()
+    .map(crCap)
+    .filter(function (n) {
+      return n >= 0;
+    });
+}
+/* how many steps every space is from the nearest of the goals. ok(w) = may be crossed; minions walk over the sea, never into dungeons */
+function crDist(goals, ok) {
+  var d = {},
+    q = [];
+  goals.forEach(function (n) {
+    if (d[n] === undefined) {
+      d[n] = 0;
+      q.push(n);
+    }
+  });
+  for (var i = 0; i < q.length; i++)
+    cells[q[i]].nb.forEach(function (w) {
+      if (d[w] !== undefined || cells[w].dungeon || (ok && !ok(w))) return;
+      d[w] = d[q[i]] + 1;
+      q.push(w);
+    });
+  return d;
+}
+/* every space within r steps, dungeons too */
+function crNear(at, r) {
+  var d = {},
+    q = [at];
+  d[at] = 0;
+  for (var i = 0; i < q.length; i++)
+    if (d[q[i]] < r)
+      cells[q[i]].nb.forEach(function (w) {
+        if (d[w] === undefined) {
+          d[w] = d[q[i]] + 1;
+          q.push(w);
+        }
+      });
+  return q;
+}
+/* a picture and sound for every screen (998-cr-fx plays each one once) */
+function crFx(e) {
+  var c = G.cr;
+  c.fxn = (c.fxn || 0) + 1;
+  e.s = c.fxn;
+  e.t = G.turn;
+  c.fxq = (c.fxq || [])
+    .filter(function (x) {
+      return x.t >= G.turn - 1;
+    })
+    .concat([e])
+    .slice(-40);
+}
+/* ---- setup ---- */
+function crPlaceHearts(ks) {
+  var out = [],
+    taken = {},
+    bad = 0,
+    caps = {},
+    land = {},
+    far = 0;
+  ks.forEach(function (k) {
+    caps[k] = crDist([crCap(k)]);
+    land[k] = crDist([crCap(k)], function (w) {
+      return !cells[w].sea;
+    });
+    for (var n in caps[k]) far = Math.max(far, caps[k][n]);
+  });
+  var want = Math.max(3, Math.round(far / 3));
+  function score(k, n, min) {
+    var c = cells[n];
+    if (c.sea || c.dungeon || c.cap || taken[n] || caps[k][n] === undefined) return null;
+    var near = 99,
+      oth = 99;
+    ks.forEach(function (q) {
+      var d = caps[q][n] === undefined ? 99 : caps[q][n];
+      near = Math.min(near, d);
+      if (q !== k) oth = Math.min(oth, d);
+    });
+    if (near < min) return null;
+    var s = Math.abs(caps[k][n] - want) * 3 + (oth < caps[k][n] ? (caps[k][n] - oth) * 3 : 0) + (c.owner ? 30 : 0);
+    /* on the player's own continent when there is room: an army can walk there */
+    if (land[k][n] === undefined) s += 10;
+    c.nb.forEach(function (w) {
+      s += cells[w].owner ? 1.5 : cells[w].sea ? 0.4 : 0;
+    });
+    out.forEach(function (h) {
+      var d = h.d[n] === undefined ? 9 : h.d[n];
+      if (d < 4) s += (4 - d) * 6;
+    });
+    return s + Math.random() * 0.8;
+  }
+  /* every order of the players gives other places: the fairest of a dozen is kept */
+  var win = null,
+    wb = 1e9;
+  for (var t = 0; t < 12; t++) {
+    out = [];
+    taken = {};
+    bad = 0;
+    shuffleArr(ks.slice()).forEach(put);
+    if (out.length === ks.length || !win)
+      if (bad < wb || !win) {
+        wb = bad;
+        win = out;
+      }
+  }
+  return win.sort(function (a, b) {
+    return a.k - b.k;
+  });
+  function put(k) {
+    var best = -1,
+      bs = 1e9;
+    for (var min = 3; min > 0 && best < 0; min--)
+      cells.forEach(function (c, n) {
+        var s = score(k, n, min);
+        if (s !== null && s < bs) {
+          bs = s;
+          best = n;
+        }
+      });
+    if (best < 0) return;
+    /* one Heart that is far off weighs more than many that are a little off */
+    bad += bs * bs;
+    crNear(best, 1).forEach(function (n) {
+      taken[n] = 1;
+    });
+    out.push({ k: k, at: best, d: crDist([best]) });
+  }
+}
+function crSetup() {
+  var ks = actSeats(),
+    n = ks.length,
+    kinds = shuffleArr(Object.keys(CRKIND)),
+    hp = CRHHP[n];
+  G.cr = { n: n, all: ks.slice(), cor: {}, next: [], hold: {}, dead: [], hearts: [], god: { st: "sleep" }, fallen: [], gave: {}, step: 0, mvT: 0, mana: 0, omen: null, fxq: [], fxn: 0 };
+  G.ally = [];
+  ks.forEach(function (a) {
+    ks.forEach(function (b) {
+      if (a < b) G.ally.push([a, b]);
+    });
+  });
+  /* nobody leads in a team */
+  if (G.catchup) G.catchup.cu4 = false;
+  G.win = { m: {}, over: null };
+  crPlaceHearts(ks).forEach(function (h, i) {
+    var u = addUnit("cr-heart", 9, h.at);
+    u.hp = u.mhp = hp;
+    u.left = 0;
+    G.cr.hearts.push({ i: i, k: h.k, at: h.at, kd: kinds[i % kinds.length], uid: u.id, hp: hp, mhp: hp });
+    crNear(h.at, 1).forEach(function (w) {
+      crTaint(w, true);
+    });
+  });
+  crSpreadPlan();
+  crName();
+  log("The Corruption beats in " + G.cr.hearts.length + (G.cr.hearts.length === 1 ? " Heart" : " Hearts") + ". The god wakes on turn " + CRWAKE + ", or when the last Heart breaks.");
+}
+/* side 9 carries the mode's name and colour while it runs */
+function crName() {
+  var on = crOn();
+  if (F[9].c0 === undefined) {
+    F[9].c0 = F[9].c;
+    F[9].n0 = F[9].name;
+  }
+  if (on === (F[9].name === CRNAME)) return;
+  F[9].name = on ? CRNAME : F[9].n0;
+  F[9].c = on ? CRCOL : F[9].c0;
+}
+/* ---- corruption ---- */
+function crMay(n) {
+  var c = cells[n];
+  return !!c && !crCor(n) && (!c.cap || G.cr.fallen.indexOf(c.cap) >= 0);
+}
+function crTaint(n, quiet) {
+  if (!crMay(n)) return false;
+  G.cr.cor[n] = G.turn || 1;
+  delete G.cr.hold[n];
+  if (cells[n].dungeon) crDunLeave(n);
+  if (!quiet) crFx({ k: "crack", at: [n] });
+  return true;
+}
+/* the guardians of a corrupted dungeon leave it and hunt */
+function crDunLeave(n) {
+  var gs = G.units.filter(function (u) {
+      return u.at === n && u.def === "guardian" && !u.dead && u.owner === 9;
+    }),
+    out = cells[n].nb.filter(function (w) {
+      return !cells[w].dungeon;
+    });
+  if (!gs.length || !out.length) return;
+  var to = out.sort(function (a, b) {
+    return (cells[a].sea ? 1 : 0) - (cells[b].sea ? 1 : 0) || a - b;
+  })[0];
+  G.cr.dun = G.cr.dun || {};
+  G.cr.dun[n] = gs.length;
+  G.mvseq = (G.mvseq || 0) + 1;
+  gs.forEach(function (u) {
+    u.at = to;
+    u.rev = true;
+    u.crg = 1;
+    u.mv = { s: G.mvseq, r: [n, to], tp: 0 };
+  });
+  log("🕳️ Corruption reaches " + cells[n].name + ": its " + gs.length + (gs.length === 1 ? " guardian leaves and hunts." : " guardians leave and hunt."));
+}
+/* by = the player whose group cleaned it: they get it when nobody owned it */
+function crClean(n, by) {
+  if (!crCor(n)) return false;
+  var c = cells[n],
+    C = G.cr;
+  delete C.cor[n];
+  delete C.hold[n];
+  C.dead = C.dead.filter(function (x) {
+    return x.n !== n;
+  });
+  if (c.dungeon) {
+    var cnt = (C.dun && C.dun[n]) || (G.dTok[n] || 0) + 1,
+      inn = G.units.filter(function (u) {
+        return u.at === n && !u.dead && u.owner !== 9;
+      });
+    if (inn.length) dungeonExit(n, inn);
+    if (C.dun) delete C.dun[n];
+    if (
+      G.units.some(function (u) {
+        return u.at === n && !u.dead && u.owner !== 9;
+      })
+    )
+      (G.dRe = G.dRe || {})[n] = cnt;
+    else spawnGuardians(n, cnt);
+  } else if (!c.owner && by && !c.sea) c.owner = by;
+  return true;
+}
+/* where corruption goes next turn: one space for each living Heart (two with Growth, once), close to it and leaning towards the capitals */
+function crSpreadPlan() {
+  var C = G.cr,
+    dc = crDist(crCaps()),
+    pick = {};
+  C.next = [];
+  crHearts().forEach(function (h) {
+    var dh = {},
+      q = [h.at],
+      n = h.kd === "growth" ? 2 : 1;
+    dh[h.at] = 0;
+    /* only over corruption, so the stain stays in one piece */
+    for (var i = 0; i < q.length; i++)
+      cells[q[i]].nb.forEach(function (w) {
+        if (dh[w] !== undefined) return;
+        dh[w] = dh[q[i]] + 1;
+        if (crCor(w)) q.push(w);
+      });
+    Object.keys(dh)
+      .map(Number)
+      .filter(function (w) {
+        return crMay(w) && !pick[w];
+      })
+      .map(function (w) {
+        return { w: w, s: dh[w] + 0.45 * (dc[w] === undefined ? 12 : dc[w]) + (cells[w].sea ? 0.7 : 0) + (cells[w].dungeon ? 1 : 0) + Math.random() * 1.2 };
+      })
+      .sort(function (a, b) {
+        return a.s - b.s;
+      })
+      .slice(0, n)
+      .forEach(function (x) {
+        pick[x.w] = 1;
+        C.next.push(x.w);
+      });
+  });
+}
+/* ---- the clock ---- */
+function crTurn() {
+  var C = G.cr;
+  if (G.turn < 2) return;
+  /* the dead of the turn before last rise */
+  var up = [];
+  C.dead = C.dead.filter(function (x) {
+    if (G.turn < x.t + 2) return true;
+    if (crCor(x.n)) {
+      var c = x.c * (crLives("graves") ? 2 : 1);
+      crSpawn("cr-shade", x.n, c);
+      up.push(x.n);
+      log("🪦 " + c + (c === 1 ? " Shade rises" : " Shades rise") + " from the dead at " + cells[x.n].name + ".");
+    }
+    return false;
+  });
+  if (up.length) crFx({ k: "rise", at: up });
+  var got = C.next.filter(function (n) {
+    return crTaint(n, true);
+  });
+  if (crHearts().length) crFx({ k: "beat", at: crHearts().map(function (h) { return h.at; }) });
+  if (got.length) {
+    crFx({ k: "crack", at: got });
+    log("Corruption spreads to " + got.map(function (n) { return cells[n].name; }).join(", ") + ".");
+  }
+  crGifts();
+  if (C.god.st === "sleep" && (G.turn >= CRWAKE || !crHearts().length)) crWake();
+  crSpreadPlan();
+}
+function crGifts() {
+  var ks = actSeats();
+  if (crBroke("swarms"))
+    ks.forEach(function (k) {
+      var n = crCap(k);
+      if (n >= 0) for (var i = 0; i < 2; i++) addUnit("foot", k, n);
+    });
+  if (crBroke("wrath") && !G.noCards)
+    ks.forEach(function (k) {
+      if (ensureCards().deck[k]) drawFor(k, 1);
+    });
+  if (crLives("storms")) {
+    var at = {};
+    G.units.forEach(function (u) {
+      if (!crTeam(u) || u.on || !isSeaU(u)) return;
+      if (crCor(u.at) || cells[u.at].nb.some(crCor)) (at[u.at + "|" + u.owner] = at[u.at + "|" + u.owner] || []).push(u.id);
+    });
+    Object.keys(at).forEach(function (q) {
+      var p = q.split("|");
+      trapHit({ t: "crstorm", o: 9 }, +p[0], +p[1], 1, 0, false, at[q]);
+    });
+  }
+}
+function crConquest() {
+  var C = G.cr,
+    by = {},
+    foes = {},
+    done = [];
+  G.units.forEach(function (u) {
+    if (u.dead || u.cd) return;
+    if (u.owner === 9) foes[u.at] = 1;
+    else if (crTeam(u) && !crBld(u) && crCor(u.at)) (by[u.at] = by[u.at] || []).push(u.owner);
+  });
+  Object.keys(C.cor).forEach(function (n) {
+    n = +n;
+    if (!by[n] || foes[n]) {
+      delete C.hold[n];
+      return;
+    }
+    C.hold[n] = (C.hold[n] || 0) + 1;
+    if (C.hold[n] >= 2) done.push(n);
+  });
+  var all = [];
+  done.forEach(function (n) {
+    if (!crClean(n, by[n][0])) return;
+    all.push(n);
+    if (crBroke("growth")) {
+      var w = cells[n].nb.filter(function (x) {
+        return crCor(x) && !foes[x] && done.indexOf(x) < 0;
+      })[0];
+      if (w !== undefined && crClean(w, by[n][0])) all.push(w);
+    }
+  });
+  if (all.length) {
+    crFx({ k: "clean", at: all });
+    log("✨ Cleaned: " + all.map(function (n) { return cells[n].name; }).join(", ") + ".");
+    crSpreadPlan();
+  }
+  /* Graves, broken: the first losses of the turn come back */
+  if (C.ret) {
+    Object.keys(C.ret).forEach(function (k) {
+      var n = isOff(+k) ? -1 : crCap(+k);
+      if (n < 0) return;
+      C.ret[k].forEach(function (d) {
+        addUnit(d, +k, n);
+      });
+      log("⚰️ " + C.ret[k].length + (C.ret[k].length === 1 ? " fallen unit of " : " fallen units of ") + F[k].name + " return to their capital.");
+    });
+    delete C.ret;
+  }
+}
+/* runs what is due, once: before and after every phase change, so skipped phases never swallow a step */
+function crSteps() {
+  if (!crOn() || (G.win && G.win.over) || NET.role === "guest" || !G.ph) return;
+  var C = G.cr,
+    due = [
+      ["Draw", crTurn],
+      ["Conquest", crConquest],
+      ["Recruit", crRecruit],
+    ];
+  due.forEach(function (d) {
+    var m = G.turn * 10 + PH.indexOf(d[0]);
+    if (C.step < m && G.turn * 10 + G.ph >= m) {
+      C.step = m;
+      /* a turn that was joined late (a loaded game) skips nothing: steps only ever run in order */
+      if (PH[G.ph] === d[0]) d[1]();
+    }
+  });
+  if (PH[G.ph] === "Move" && G.ms === "move") crGo();
+}
+/* Go: after the players' own plans have run, everything on the god's side moves, the god last */
+function crGo() {
+  if (G.cr.mvT === G.turn) return;
+  G.cr.mvT = G.turn;
+  crMinionsMove();
+  crGodMove();
+}
+(function () {
+  var n0 = nextPhase;
+  nextPhase = function () {
+    crSteps();
+    var r = n0.apply(this, arguments);
+    crSteps();
+    return r;
+  };
+  var s0 = startBattles;
+  startBattles = function () {
+    if (crOn() && NET.role !== "guest" && !(G.win && G.win.over)) {
+      /* the Move phase was skipped: they still move */
+      crGo();
+      crGuard();
+      crUnmask();
+    }
+    return s0.apply(this, arguments);
+  };
+  var sl0 = startLobby;
+  startLobby = function () {
+    var L = NET.lobby,
+      cr = !!(L && L.set && L.set.cr);
+    if (cr) crForce(L);
+    var r = sl0.apply(this, arguments);
+    if (cr && !NET.lobby && G && NET.role !== "guest") {
+      crSetup();
+      commit();
+    }
+    return r;
+  };
+  /* the usual ways to end a game are off in this mode */
+  var w0 = winEnd;
+  winEnd = function (w, why, kind) {
+    if (crOn() && kind !== "cr") return;
+    var r = w0.apply(this, arguments);
+    if (kind === "cr") G.win.over.cr = G.cr.god.st === "dead" ? 1 : 0;
+    return r;
+  };
+  var aw0 = allyWinCheck;
+  allyWinCheck = function () {
+    if (crOn()) return;
+    return aw0.apply(this, arguments);
+  };
+  var ai0 = allyIntent;
+  allyIntent = function (k, it) {
+    if (crOn() && /^ally(req|ans|brk|cancel)$/.test(it.a)) return "The whole team is allied in this mode.";
+    return ai0.apply(this, arguments);
+  };
+  /* a corrupted dungeon is empty: nothing to clear until it refills */
+  var d0 = dungeons;
+  dungeons = function () {
+    var off = [];
+    if (crOn())
+      cells.forEach(function (c, n) {
+        if (c.dungeon && crCor(n)) {
+          off.push([c, c.dungeon]);
+          c.dungeon = 0;
+        }
+      });
+    try {
+      return d0.apply(this, arguments);
+    } finally {
+      off.forEach(function (x) {
+        x[0].dungeon = x[1];
+      });
+    }
+  };
+  /* income and regions */
+  var h0 = holdsR;
+  holdsR = function (r) {
+    if (crOn() && regs[r] && regs[r].cells.some(crCor)) return false;
+    return h0.apply(this, arguments);
+  };
+  var in0 = income;
+  income = function (k) {
+    var v = in0.apply(this, arguments);
+    if (!crOn()) return v;
+    if (crLives("hunger")) v = Math.floor(v * 0.9);
+    if (crBroke("hunger")) v += 10;
+    return v;
+  };
+  var m0 = mvOf;
+  mvOf = function (u) {
+    var m = m0.apply(this, arguments);
+    if (!(m > 0) || !crOn() || u.owner === 9) return m;
+    var sea = hasKw(def(u.def), "seaborne");
+    if (sea && crLives("storms")) m = Math.max(1, m - 1);
+    if (crBroke("storms") && (sea || kw(u, "flying"))) m++;
+    return m;
+  };
+  /* +1 to rolls: Blood, both ways, and the Swarm of Shades. Hearts have no attack. */
+  var rs0 = rollSet;
+  rollSet = function (b, us) {
+    if (!crOn()) return rs0.apply(this, arguments);
+    us = us.filter(function (u) {
+      return u.def !== "cr-heart";
+    });
+    var out = rs0.call(this, b, us),
+      sh = 0,
+      vs = false,
+      live = crLives("blood"),
+      gift = crBroke("blood");
+    inB(b).forEach(function (u) {
+      if (u.dead || u.owner !== 9) return;
+      vs = true;
+      if (u.def === "cr-shade") sh++;
+    });
+    sh = Math.min(3, Math.floor(sh / 5));
+    out.forEach(function (x) {
+      var p = 0;
+      if (x.o === 9) {
+        if (live && crIs(x.u)) p++;
+        if (x.u.def === "cr-shade") p += sh;
+      } else if (gift && vs) p++;
+      if (!p) return;
+      x.v += p;
+      x.hit = x.v >= RULES.hit;
+    });
+    return out;
+  };
+  /* losses: who rises, who returns */
+  var dh0 = dealHit;
+  dealHit = function (x, t) {
+    if (!crOn() || !t) return dh0.apply(this, arguments);
+    var a = Array.prototype.slice.call(arguments),
+      was = !!(t.dead || t.cd),
+      o = t.owner;
+    if (!was && crIs(t) && crShield(a) === false) return;
+    t = a[1];
+    was = !!(t.dead || t.cd);
+    o = t.owner;
+    var r = dh0.apply(this, a);
+    if (!was && t.dead) crLost(x, t, o);
+    return r;
+  };
+  var cm0 = commit;
+  commit = function () {
+    if (G && NET.role !== "guest" && G.cr) {
+      try {
+        crHoldFast();
+        crFallCheck();
+        crEndCheck();
+      } catch (e) {
+        try {
+          console.error("Corruption check failed", e);
+        } catch (e2) {}
+      }
+    }
+    return cm0.apply(this, arguments);
+  };
+  var dc0 = doConcede;
+  doConcede = function (k) {
+    if (!crOn() || CRFALL || !multi() || !isSeat(k) || isOff(k) || (G.win && G.win.over)) return dc0.apply(this, arguments);
+    crFall(k, true);
+    crEndCheck();
+    return "";
+  };
+  var ap0 = applyIntent;
+  applyIntent = function (from, it) {
+    if (it && it.a === "crgold") return crGift(from || +it.as || acting, +it.to, Math.floor(+it.n));
+    return ap0.apply(this, arguments);
+  };
+})();
+function crLost(x, t, o) {
+  var C = G.cr;
+  if (t.def === "cr-heart") return crHeartDies(t, x);
+  if (t.def === "cr-god") {
+    C.god.st = "dead";
+    C.god.t = G.turn;
+    crFx({ k: "goddies", at: [t.at] });
+    return;
+  }
+  if (t.def === "cr-wyrm") return (C.breath = C.breath || []).push(t.at);
+  if (!isSeat(o)) return;
+  if (x && x.o === 9 && crCor(t.at) && !crBld(t)) {
+    var e = C.dead.filter(function (d) {
+      return d.n === t.at && d.t === G.turn;
+    })[0];
+    if (e) e.c++;
+    else C.dead.push({ n: t.at, c: 1, t: G.turn });
+  }
+  var d = def(t.def);
+  if (crBroke("graves") && d && !d.elite && !crBld(t) && !hasKw(d, "seaborne") && !t.summoned && !t.ph) {
+    if (C.retT !== G.turn) {
+      C.retT = G.turn;
+      C.retN = {};
+    }
+    if ((C.retN[o] || 0) < 3) {
+      C.retN[o] = (C.retN[o] || 0) + 1;
+      C.ret = C.ret || {};
+      (C.ret[o] = C.ret[o] || []).push(t.def);
+    }
+  }
+}
+/* ---- gold between teammates ---- */
+function crGift(k, to, n) {
+  if (!crOn()) return "Gold can only be given in Corruption.";
+  if (!isSeat(to) || to === k || isOff(to) || isOff(k)) return "Pick a teammate.";
+  if (!(n > 0)) return "Choose how much gold to give.";
+  if (G.cr.gave[k] === G.turn) return "You already gave gold this turn.";
+  if (n > G.gold[k]) return "You don’t have that much gold.";
+  G.gold[k] -= n;
+  G.gold[to] += n;
+  G.cr.gave[k] = G.turn;
+  log("🤝 " + F[k].name + " gives " + n + "g to " + F[to].name + ".");
+  return "";
+}
+/* ---- a capital falls ---- */
+var CRFALL = 0;
+function crFallCheck() {
+  if (!crOn() || CRFALL || !G.ph || (G.win && G.win.over)) return;
+  actSeats().forEach(function (k) {
+    var n = crCap(k);
+    if (n < 0) return;
+    if (
+      (G.battles || []).some(function (b) {
+        return b.at === n && !b.done;
+      })
+    )
+      return;
+    var mine = false,
+      foe9 = false,
+      cas = false;
+    G.units.forEach(function (u) {
+      if (u.dead || u.at !== n) return;
+      if (u.owner === 9) {
+        foe9 = true;
+        if (isCastle(u)) cas = true;
+      } else if (isSeat(u.owner)) mine = true;
+    });
+    /* a castle that is only waiting for its battle to end still has its owner; a capital without a castle falls when it is empty */
+    if (cas || (foe9 && !mine && PH[G.ph] === "Conquest")) crFall(k, false);
+  });
+}
+/* the price of a unit decides what it turns into */
+function crTurned(d) {
+  var c = d ? +d.cost || 0 : 0;
+  if (d && d.elite) return ["cr-hulk", "cr-hulk"];
+  return [c >= 10 ? "cr-hulk" : c >= 4 ? (Math.random() < 0.5 ? "cr-lurker" : "cr-watcher") : "cr-shade"];
+}
+function crFall(k, gave) {
+  var C = G.cr,
+    n = crCap(k);
+  if (C.fallen.indexOf(k) >= 0) return;
+  C.fallen.push(k);
+  var add = [];
+  G.units.forEach(function (u) {
+    if (u.dead || u.owner !== k) return;
+    if (crBld(u)) {
+      u.owner = 9;
+      return;
+    }
+    crTurned(def(u.def)).forEach(function (d) {
+      add.push([d, u.at]);
+    });
+    u.lrz = 1;
+    u.dead = true;
+  });
+  /* units a Watcher holds stay with it for good */
+  G.units.forEach(function (u) {
+    if (u.pso === k) delete u.pso;
+  });
+  purge();
+  add.forEach(function (a) {
+    if (!cells[a[1]].dungeon) crSpawn(a[0], a[1], 1);
+  });
+  cells.forEach(function (c, i) {
+    if (c.owner === k || i === n) crTaint(i, true);
+    if (c.own2 === k) {
+      c.own2 = 0;
+      c.shp = null;
+    }
+  });
+  log("💀 " + F[k].name + (gave ? " gives up" : "’s capital falls") + ". Their land is corrupted and their units join the god’s side.");
+  C.hold = {};
+  CRFALL++;
+  try {
+    seatOut(k, { kind: "cr", by: 9, nm: CRNAME });
+  } finally {
+    CRFALL--;
+  }
+  G.gold[k] = 0;
+  crSpreadPlan();
+}
+function crEndCheck() {
+  if (!crOn() || !G.win || G.win.over || !G.ph) return;
+  var C = G.cr,
+    busy = (G.battles || []).some(function (b) {
+      return !b.done;
+    });
+  if (C.god.st === "dead" && !busy) {
+    winEnd(0, "The god is dead and the corruption withers.", "cr");
+  } else if (C.fallen.length * 2 > C.n) {
+    winEnd(0, C.n === 1 ? "The capital has fallen." : C.fallen.length + " of " + C.n + " capitals have fallen.", "cr");
+  }
+}

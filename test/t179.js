@@ -7,7 +7,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const $=i=>w.document.getElementById(i);
 setTimeout(async()=>{try{
 w.__LOBFAST=false;
-$('m-local').click();await sleep(20);
+$('m-local').click();await sleep(20);w.document.querySelector('.crpb.classic').click();await sleep(20);
 const D=()=>w.RealmDebug(),L=()=>D().NET.lobby,st=$('l-start'),sw=$('l-sw');
 const on=[...Array(8).keys()].map(i=>i+1).filter(k=>!L().cfg[k].off);
 ok(st.textContent.indexOf('Lock in')>=0&&!st.hidden&&!st.disabled,'button reads Lock in: '+st.textContent);

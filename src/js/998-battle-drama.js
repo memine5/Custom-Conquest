@@ -63,7 +63,9 @@ function drBanners(at) {
             ? (def(top.d) || {}).name
             : top && top.d === "guardian"
               ? "Guardians"
-              : "Neutral guards"
+              : crOn()
+                ? F[9].name
+                : "Neutral guards"
           : s
               .map(function (k) {
                 return F[k].name;

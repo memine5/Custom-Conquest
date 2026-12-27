@@ -1669,7 +1669,7 @@ function render() {
         c.inc,
     );
   });
-  var FO = fogOn() || smkAny(),
+  var FO = fogOn() || smkAny() || crVeilOn(),
     FR = FO ? fogRevealMap() : null;
   cells.forEach(function (c, n) {
     var fg = FO && !FR[n],
@@ -2045,8 +2045,8 @@ function incomeBase(k) {
   var n = 0,
     b = 0,
     v;
-  cells.forEach(function (c) {
-    if (ownC(c, k)) n++;
+  cells.forEach(function (c, i) {
+    if (ownC(c, k) && !crCor(i)) n++;
   });
   regs.forEach(function (g, r) {
     if (g.cells.length && holdsR(r, k)) b += g.bonus + (tHas(k, "regp") ? 2 : 0);
@@ -2307,7 +2307,7 @@ function xDone(b) {
 }
 function inFight(u) {
   return G.units.some(function (x) {
-    return x.at === u.at && !x.dead && !x.cd && foe(x.owner, u.owner);
+    return x.at === u.at && !x.dead && !x.cd && x.def !== "cr-heart" && foe(x.owner, u.owner);
   });
 }
 /* a secret betrayal is queued until Combat: both sides' units in that space are held in place until then */
@@ -3211,11 +3211,14 @@ function conquest() {
       })
     )
       return;
+    if (crKeep(c, n)) return;
     var o = {};
     G.units.forEach(function (u) {
       if (u.at === n && !u.ag && !u.dead && u.owner !== 9) o[u.owner] = 1;
     });
     var k = Object.keys(o).map(Number);
+    /* Corruption: three or more teammates on free land, the first of them gets it */
+    if (k.length > 2 && crOn()) k = [k[0]];
     if (k.length === 2 && allied(k[0], k[1]) && !c.dungeon && !(c.sea ? 0 : fatedAt(n))) {
       var was = c.own2 && ownC(c, k[0]) && ownC(c, k[1]);
       shareCell(c, k[0], k[1]);
@@ -3252,7 +3255,7 @@ function conquest() {
     }
     var d = def(u.def);
     /* a boss keeps its HP: it grows and heals in bossNewTurn */
-    if ((typeof isBoss === "function" && isBoss(u)) || u.def === "firstguardian") return;
+    if ((typeof isBoss === "function" && isBoss(u)) || u.def === "firstguardian" || u.def === "cr-heart" || u.def === "cr-god") return;
     if (d && !hasSt(u,"Blighted") && !kw(u, "unstable"))
       u.hp = hasSt(u,"Frail")
         ? 1
@@ -3392,6 +3395,10 @@ function placeCheck(d, k, z) {
     sea = hasKw(d, "seaborne"),
     cs = castlesOf(k),
     r = { err: "", src: null, board: false };
+  if (crCor(z)) {
+    r.err = "Nobody can recruit on corrupted land. Clean it first.";
+    return r;
+  }
   if (d.id === "castle") {
     if (G.castleBought[k] >= 1 + (tHas(k, "castle2") ? 1 : 0))
       r.err =

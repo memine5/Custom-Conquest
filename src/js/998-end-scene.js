@@ -27,16 +27,17 @@ function endAt(w) {
 function endStart() {
   var O = G.win.over,
     w = O.w,
-    all = O.kind === "ally",
+    cr = O.kind === "cr",
+    all = O.kind === "ally" || O.cr === 1,
     last = function () {
       polWin(O.w, O.why);
     },
-    ats = (all ? actSeats() : [w])
+    ats = (cr ? G.cr.all : all ? actSeats() : [w])
       .filter(function (k) {
         return k && F[k];
       })
       .map(function (k) {
-        return { k: k, at: endAt(k) };
+        return { k: k, at: cr ? crCap(k) : endAt(k) };
       })
       .filter(function (q) {
         return q.at >= 0;
@@ -50,7 +51,7 @@ function endStart() {
     pri: 3,
     catch: "all",
     box: function () {
-      if (all) return [0, 0, W, H];
+      if (all || cr) return [0, 0, W, H];
       var b = camBoxAt(ats[0].at),
         f = Math.max(1, Math.min(1.7, (W * 0.62) / b[2]));
       return zClamp([b[0] - (b[2] * (f - 1)) / 2, b[1] - (b[3] * (f - 1)) / 2, b[2] * f, b[3] * f]);
@@ -106,6 +107,7 @@ function endBurst(S, x, y, r, col, dl, k) {
   }
 }
 function endScene(M, ats, all, w) {
+  if (G.win.over.kind === "cr") return crEndScene(M, ats, all);
   var end = M.still ? 2200 : 6100,
     lv = fxLevel(),
     S = momSvg(),

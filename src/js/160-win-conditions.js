@@ -406,7 +406,7 @@ function renderWin() {
     );
   }
   if (m.turn) p.push("Turn " + Math.min(G.turn, m.turn) + "/" + m.turn);
-  bar.textContent = "Win: " + p.join(" · ");
+  bar.textContent = crOn() ? "Goal: kill the god" : "Win: " + p.join(" · ");
 }
 
 function isOff(k) {
@@ -427,7 +427,7 @@ function winRank() {
   var W = G && G.win,
     m = (W && W.m) || {},
     over = (W && W.over) || {},
-    ks = actSeats(),
+    ks = crOn() ? G.cr.all.slice() : actSeats(),
     caps = cells.filter(function (c) {
       return c.cap;
     }),
@@ -485,7 +485,7 @@ function winRank() {
     caps: caps.length,
     m: m,
     rows: rows.map(function (k, i) {
-      return { k: k, rank: over.kind === "ally" ? 1 : i + 1, s: st[k] };
+      return { k: k, rank: over.kind === "ally" ? 1 : over.kind === "cr" ? "" : i + 1, s: st[k] };
     }),
   };
 }

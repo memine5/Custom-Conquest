@@ -206,8 +206,9 @@ function polWin(w, why) {
   cr.textContent = "👑";
   box.appendChild(cr);
   var h = document.createElement("h2");
-  var mut = G && G.win && G.win.over && G.win.over.kind === "ally";
-  h.textContent = mut ? "Mutual victory!" : w && F[w] ? F[w].name + " wins!" : "The war is over";
+  var ov9 = (G && G.win && G.win.over) || {},
+    mut = ov9.kind === "ally";
+  h.textContent = ov9.kind === "cr" ? (ov9.cr ? "The god is dead!" : "The corruption wins") : mut ? "Mutual victory!" : w && F[w] ? F[w].name + " wins!" : "The war is over";
   h.style.color = col;
   box.appendChild(h);
   var p = document.createElement("p");
@@ -225,7 +226,7 @@ function polWin(w, why) {
       tb = document.createElement("table");
     tb.className = "pwrank";
     var hr = document.createElement("tr");
-    ["#", "Kingdom"].concat(
+    [crOn() ? "" : "#", "Kingdom"].concat(
       rk.cols.length ? rk.cols.map(function (q) {
         return { cap: "Capitals", dom: "Land", koth: "Hill turns", turn: "Spaces \u00b7 gold" }[q];
       }) : ["Spaces", "Gold"],
@@ -306,7 +307,7 @@ function polWin(w, why) {
   box.appendChild(br);
   o.appendChild(box);
   var cols = [col, "#ffd877", "#fff3c4", "#e8c06a", col];
-  for (var i = 0; i < (reduceMo() ? 0 : 90); i++) {
+  for (var i = 0; i < (reduceMo() || ov9.cr === 0 ? 0 : 90); i++) {
     var c = document.createElement("i");
     c.className = "pwc";
     c.style.left = Math.random() * 100 + "%";

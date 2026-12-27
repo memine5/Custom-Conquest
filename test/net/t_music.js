@@ -12,7 +12,7 @@ const wait=(p,f,a,ms)=>p.waitForFunction(f,a,{timeout:ms||6000}).then(()=>true).
 const loud=p=>wait(p,()=>__pk()>0.0015,null,9000);
 const game=async(b)=>{const p=await open(b,{fast:true});
  ok(!(await S(p)).on,'no music before the first click');await p.mouse.click(5,400);ok(await wait(p,()=>RealmMusic.st.on),'the first click starts it');ok((await S(p)).stage==='menu'&&await loud(p),'the menu song is heard');
- await p.evaluate(()=>{window.__LOBFAST=false;document.querySelector('#m-local').click();const L=RealmDebug().NET.lobby;L.set.bosses=L.set.bigboss=false;for(let k=1;k<=8;k++)L.cfg[k].off=k>3;L.cfg[1].dk='stone'});await p.waitForTimeout(500);
+ await p.evaluate(()=>{window.__LOBFAST=false;document.querySelector('#m-local').click();document.querySelector('.crpb.classic').click();const L=RealmDebug().NET.lobby;L.set.bosses=L.set.bigboss=false;for(let k=1;k<=8;k++)L.cfg[k].off=k>3;L.cfg[1].dk='stone'});await p.waitForTimeout(500);
  let s=await S(p);ok(s.stage==='lobby'&&s.sit.ready===0&&s.sit.deck==='stone','lobby, nobody locked, the picked deck plays: '+s.stage+s.sit.ready+s.sit.deck);
  await p.evaluate(()=>{const L=RealmDebug().NET.lobby;L.cfg[1].rd=true});await p.waitForTimeout(400);ok(Math.abs((await S(p)).sit.ready-1/3)<.01,'one of three locked in: a third');
  await p.click('#l-start');ok(await wait(p,()=>RealmMusic.st.mu.stage==='countdown',null,2000),'all locked: the countdown');await p.waitForTimeout(1500);await p.click('#l-start');ok(await wait(p,()=>RealmMusic.st.mu.stage==='lobby',null,1500),'unlocking takes it back');
