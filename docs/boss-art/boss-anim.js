@@ -27,10 +27,10 @@ function btaper(c, p, w, col, grow) {
   for (var i = 1; i < p.length; i++) { c.strokeStyle = col; c.lineWidth = Math.max(1, w * (1 - (i / p.length) * 0.72) + (grow || 0)); c.beginPath(); c.moveTo(p[i - 1][0], p[i - 1][1]); c.lineTo(p[i][0], p[i][1]); c.stroke(); }
 }
 /* a tentacle with suckers; s = the side with the suckers */
-function btent(c, a, b, d, w, s) {
+function btent(c, a, b, d, w, s, col) {
   var p = bcurve(a, b, d, 14), i;
   btaper(c, p, w, BA.o, 4);
-  btaper(c, p, w, "#3d6f7a");
+  btaper(c, p, w, col || "#3d6f7a");
   c.fillStyle = "#a9e2d6";
   for (i = 2; i < 12; i += 2) { var x = p[i + 1][0] - p[i - 1][0], y = p[i + 1][1] - p[i - 1][1], L = Math.hypot(x, y) || 1, r = w * 0.17 * (1 - i / 20); c.beginPath(); c.arc(p[i][0] - (y / L) * w * 0.2 * s, p[i][1] + (x / L) * w * 0.2 * s, r, 0, 6.283); c.fill(); }
 }

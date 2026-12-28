@@ -44,8 +44,8 @@ var BA = {
 var BOSSART = {};
 (function () {
   var o = BA.o, p = BA.p, l = BA.l, c = BA.c, e = BA.e, g = BA.g, m = BA.m, at = BA.at, eye = BA.eye;
-  /* the eye of the awakening effect (fxAwaken in 938): almond, green iris, tall slit, a turning ring of runes. Used by the last
-     Faceless One stages and the Drowned Choir. w, h = half width and height, r = iris, gone = runes that are missing */
+  /* the eye of the awakening effect (fxAwaken in 938): almond, green iris, tall slit, a turning ring of runes. Used by the
+     Drowned Choir. w, h = half width and height, r = iris, gone = runes that are missing */
   /* the same part on both sides, each with a name of its own (r = on the right, k = its mirror image) */
   var two = function (r, k, s) {
     return g(r, s) + '<g transform="scale(-1,1)">' + g(k, s) + "</g>";
@@ -562,74 +562,111 @@ var BOSSART = {};
       at(p("M-7-9H7V9C2 6-2 12-7 9Z", "#f6ecd0", o, 1.4) + l("M-4-4H4M-4 0H4", "#7a6a48", 1.1) + c(3, 5, 2.4, "#d8344e", o, 0.9), [[-58, -34, 1, -16], [60, -30, 1, 14], [56, 26, 0.9, 24]], "a-fo") + at(shroom, [[-52, 44, 1.1], [52, 44, 1.2], [18, 45, 0.8]]),
   };
 
-  /* ===== the four stages of the Faceless One: a follower, a torn body, a half-made thing, a god ===== */
+  /* ===== the four stages of the Faceless One: one robe that grows over something, and one mask that breaks more each time =====
+     Parts: k-hold (tentacles of the beard that hold pieces), k-p1 to k-p7 (pieces of the mask), k-grip (tips closed over the
+     pieces), k-ey (slit eyes in the hood), k-glow (light of the great eye through the cloth), k-eye (the great eye itself,
+     hidden at rest: its own transform makes it tiny), k-cl / k-cr (the two halves of the robe), k-crown (tentacles round it) */
+  var RB = "#22594a", RH = "#2b7060", RD = "#0f372d", RM = "#6fd8b4", TE = "#2a6a52", MI = "#8ff0d0", GO = "#ffd27a", SA = "#6f3fa0", SAD = "#4a2670", BO = "#e8dfc8", BOD = "#b9ad92", SK = "#93ae9f", NI = "#04100e";
+  /* tentacle with a row of glowing dots */
+  var arm = function (d, w) { return l(d, o, w + 3) + l(d, TE, w) + '<path d="' + d + '" fill="none" stroke="' + MI + '" stroke-width="' + (w * 0.36).toFixed(1) + '" stroke-linecap="round" stroke-dasharray="0 ' + (w * 0.95).toFixed(1) + '"/>'; };
+  /* eye with a slit: w = half its width */
+  var slit = function (x, y, w, r, col) { return g("", p(lid(w, w * 0.62), col || MI, NI, 0.7) + e(0, 0, w * 0.16, w * 0.5, NI), "translate(" + x + "," + y + ") rotate(" + (r || 0) + ")"); };
+  var great = function (w, h) {
+    var i, a, v = "";
+    for (i = 0; i < 14; i++) { a = (i / 14) * 6.283 + 0.2; v += "M" + (Math.cos(a) * h * 0.42).toFixed(1) + " " + (Math.sin(a) * h * 0.42).toFixed(1) + "L" + (Math.cos(a) * h * 0.82).toFixed(1) + " " + (Math.sin(a) * h * 0.82).toFixed(1); }
+    return p(lid(w + 6, h + 5), NI, o, 1.6) + p(lid(w, h), "#cfeadd", MI, 1.8) + l("M" + -w * 0.86 + " 0L" + -w * 0.55 + " -2M" + -w * 0.8 + " 1.5L" + -w * 0.56 + " 3M" + w * 0.86 + " 0L" + w * 0.55 + " -2M" + w * 0.8 + " 1.5L" + w * 0.56 + " 3", "#4f9484", 0.9) + c(0, 0, h * 0.92, "#0a3a2c") + c(0, 0, h * 0.82, "#3fd0a0") + l(v, "#c8ffe8", 1) + e(0, 0, h * 0.2, h * 0.82, "#010504") + c(-h * 0.34, -h * 0.36, h * 0.14, "#fff");
+  };
+  /* the same eye behind the cloth: soft light, a slit, folds in front */
+  var glow = function (w, h) { return '<g opacity=".16">' + e(0, 0, w * 1.55, h * 2, MI) + '</g><g opacity=".22">' + e(0, 0, w * 1.25, h * 1.5, MI) + '</g><g opacity=".5">' + p(lid(w * 1.1, h * 1.12), MI) + '</g><g opacity=".75">' + p(lid(w * 0.86, h * 0.8), "#d8fff0") + "</g>" + e(0, 0, h * 0.2, h * 0.8, "#0c3a2e") + l("M" + -w * 0.55 + " " + -h * 1.4 + "Q" + -w * 0.42 + " 0 " + -w * 0.6 + " " + h * 1.6 + "M" + w * 0.5 + " " + -h * 1.4 + "Q" + w * 0.66 + " 0 " + w * 0.48 + " " + h * 1.6, RD, 1.8); };
+  var tiny = function (k, x, y, s, zy) { return '<g class="' + k + '" transform="translate(' + x + "," + y + ") scale(" + (zy ? "1,.001" : ".001") + ')">' + s + "</g>"; };
+  /* the mask, 20 wide and 25 high, and its seven pieces: [outline, middle x, middle y, what is painted on it] */
+  var MASK = "M-9.8-5C-9.5-11-6-15 0-15C7-15 10-10 9.9-6C10-1 7 6.4 5 8C3.5 9.5 1.5 10 0 10C-5 10-10.6 3-9.8-5Z";
+  var LID = l("M-7.6-3Q-5-.6-2.6-3", "#2c211c", 1.3), LIDR = l("M2.6-3Q5-.6 7.6-3", "#2c211c", 1.3), MOU = l("M-2.6 5.2Q.2 7 3 4.8", "#2c211c", 1.3);
+  var PC = [["M-9.8-5C-9.5-11-6-15 0-15H1L-.5-10L-3-6Z", -5, -9, ""], ["M1-15C7-14.5 10-9.5 9.9-6L3-7L-.5-10Z", 5, -10, ""], ["M-9.8-5L-3-6L-.5-10L-1 1L-4 5L-9 1C-9.7-1-10-3-9.8-5Z", -5.4, -2, LID], ["M-.5-10L3-7L9.9-6C10-3 9.8-1 9 1L4 2L-1 1Z", 5, -3, LIDR], ["M-1 1L4 2L5 8C3.5 9.5 1.5 10 0 10L-2.6 9.4L-4 5Z", 0.4, 5.6, MOU], ["M4 2L9 1C8.3 4 7 6.4 5 8Z", 6.4, 3.6, ""], ["M-9 1L-4 5L-2.6 9.4C-5.6 8-8 5-9 1Z", -5.6, 5, ""]];
+  var piece = function (i, x, y, r, s) { var q = PC[i]; return g("k-p" + (i + 1), g("", p(q[0], BO, o, 1.5) + q[3], "translate(" + x + "," + y + ") rotate(" + (r || 0) + ") scale(" + (s || 1) + ") translate(" + -q[1] + "," + -q[2] + ")")); };
+  var hood = "M-15-12C-20-30-9-46 0-51C9-46 20-30 15-12C6-5-6-5-15-12Z", hoodD = "M0-51C9-46 20-30 15-12C12-9.6 9-8.2 5-7.4C12-22 11-39 0-51Z", hoodI = "M-10-14C-13-28-6-38 0-41C6-38 13-28 10-14C5-9-5-9-10-14Z";
   BOSSART.abherald = {
-    n: "Abyssal Herald", c: "#5fc4b8", st: "Stage 1, from the start",
+    n: "Abyssal Herald", c: "#2fbf8f", st: "Stage 1, from the start",
     m:
       g("k-body", g("a-br",
-        p("M-10-12C-20 0-24 22-24 42H24C24 22 20 0 10-12Z", "#46506a", o, 2) + p("M4-12H10C20 0 24 22 24 42H12C16 22 12 2 4-12Z", "#2f3750") + l("M-12 12C-14 22-15 32-15 40M-2 14V40", "#2f3750", 1.8) + p("M-4 2H4L5 42H-5Z", "#6a4a8c", o, 1.1) + e(0, 14, 3.6, 2.4, "#ffe27a", o, 0.9) + e(0, 14, 0.9, 2, o) + l("M-3 24H3M-3 30H3", "#ffe27a", 1.2)
+        p("M-10-12C-20 0-24 22-24 42H24C24 22 20 0 10-12Z", RB, o, 2) + p("M4-12H10C20 0 24 22 24 42H12C16 22 12 2 4-12Z", RD) + l("M-13 12C-15 22-16 32-16 40M-20 22C-21 29-22 35-22 40", RD, 1.8) + l("M-12-8C-19 3-22 18-22.6 34", RM, 1.3) + p("M-4.5 2H4.5L5.5 42H-5.5Z", SA, o, 1.1) + l("M-4.8 27H4.8M-5 33H5", GO, 1.5) + slit(0, 14, 4.4, 0, GO)
       )) +
-      g("k-head", p("M-14-12C-20-30-8-46 0-50C8-46 20-30 14-12C6-6-6-6-14-12Z", "#566180", o, 2) + p("M0-50C8-46 20-30 14-12C11-10 8-9 5-8C12-22 10-38 0-50Z", "#38425e") +
-      p("M-9-16C-12-28-5-37 0-39C5-37 12-28 9-16C5-11-5-11-9-16Z", "#121826", o, 1.2) + g("a-eye", g("k-ey", c(-3.6, -26, 1.8, "#8ff5e0") + c(3.6, -26, 1.8, "#8ff5e0"))) +
-      g("k-bd", g("a-sw", tent("M-4-15C-7-8-2-4-6 3M0-14C1-6-3-2 1 6M4-15C7-9 3-3 7 2", 2.8)))) +
-      g("k-ar", g("a-sx", g("k-sl", l("M12-4C22-2 24 4 30 2", o, 8.4) + l("M12-4C22-2 24 4 30 2", "#38425e", 5.2)) + l("M31 42V-32C31-42 45-42 45-32", o, 4.6) + l("M31 42V-32C31-42 45-42 45-32", "#7a5c3a", 2.3) + g("k-sl", c(31, 2, 3.4, "#cfc0a8", o, 1.2)) + g("k-lamp", l("M45-32V-26", o, 1.6) + p("M39-26H51L53-14L45-8L37-14Z", "#1c4a55", o, 1.6) + g("a-fl", e(45, -17, 5, 3.6, "#8ff5e0", o, 0.8) + e(45, -17, 1.1, 3, o))))) +
-      g("k-al", l("M-12-4C-20 2-22 10-14 14", o, 8.4) + l("M-12-4C-20 2-22 10-14 14", "#46506a", 5.2) + c(-13, 14, 3.4, "#cfc0a8", o, 1.2)),
+      g("k-head", p(hood, RH, o, 2) + p(hoodD, RD) + l("M-13-16C-16-30-8-42-1-47", RM, 1.3) + p(hoodI, NI, o, 1.2) +
+      g("k-bd", g("a-sw", arm("M-4-13C-7-7-2-3-7 3M0-12C1-5-3-1 1 6M4-13C8-8 3-2 8 2", 2.8))) +
+      g("", p(MASK, BO, o, 1.5) + p("M4-14.4C8.6-12.6 10-9 9.9-6C10-1 7 6.4 5 8C3.8 9.2 2.4 9.8 1 10C7 3 8-7 4-14.4Z", BOD) + LID + MOU + e(5, -3.6, 3.9, 3, NI, o, 0.8) + l("M6.4-14L4-10.4L6-6.6", "#2c211c", 1), "translate(0,-25)") + g("a-eye", g("k-ey", slit(5, -28.6, 3.5, -14)))) +
+      g("k-ar", g("a-sx", g("k-sl", l("M12-4C22-2 24 4 30 2", o, 8.4) + l("M12-4C22-2 24 4 30 2", RD, 5.2)) + l("M31 42V-32C31-42 45-42 45-32", o, 4.6) + l("M31 42V-32C31-42 45-42 45-32", "#4f9a80", 2.3) + g("k-sl", c(31, 2, 3.4, SK, o, 1.2)) + g("k-lamp", l("M45-32V-26", o, 1.6) + p("M39-26H51L53-14L45-8L37-14Z", "#0f4a44", o, 1.6) + l("M39.6-24.6L38-14.6M50.4-24.6L52-14.6", GO, 1) + g("a-fl", slit(45, -17, 5.4, 0))))) +
+      g("k-al", l("M-12-4C-20 2-22 10-14 14", o, 8.4) + l("M-12-4C-20 2-22 10-14 14", RB, 5.2) + c(-13, 14, 3.4, SK, o, 1.2)),
   };
   BOSSART.abvessel = {
-    n: "Abyssal Vessel", c: "#5fc4b8", st: "Stage 2, from 5 Worshippers",
+    n: "Abyssal Vessel", c: "#2fbf8f", st: "Stage 2, from 5 Worshippers",
     m:
-      g("k-tl", g("a-sw", tent("M-10-6C-28-18-30 0-44-10C-54-18-50-32-42-30M-10 4C-28 4-32 20-50 16", 6) + suck([[-24, -9], [-35, -7], [-46, -13], [-28, 8], [-40, 16]]))) +
-      g("k-tr", g("a-sx", tent("M10-6C26-24 34-10 42-24C48-36 38-44 32-38M10 6C28 2 36 14 52 6", 6) + suck([[22, -14], [32, -16], [43, -28], [26, 6], [40, 10]]))) +
+      g("k-tl", g("a-sw", arm("M-10-6C-28-18-30 0-44-10C-54-18-50-32-42-30M-10 4C-28 4-32 20-50 16", 6))) +
+      g("k-tr", g("a-sx", arm("M10-6C26-24 34-10 42-24C48-36 38-44 32-38M10 6C28 2 36 14 52 6", 6))) +
       g("k-body", g("a-br",
-        p("M-14-14C-26-2-28 22-30 42C-22 36-16 44-8 39C-2 44 6 43 10 38C18 43 24 36 30 42C28 22 26-2 14-14Z", "#46506a", o, 2) + p("M6-14H14C26-2 28 22 30 42C24 38 18 41 13 39C18 20 14 2 6-14Z", "#2f3750") +
-          g("k-gash", p("M-6-13L6-12L11 2L7 16L10 30L0 38L-9 28L-6 14L-11 2Z", "#10222e", o, 1.5) + g("a-fl", p("M-2-6L4 0L1 10L5 20L0 32L-5 20L-2 10L-6 2Z", "#2f9c94")) + eye(-3, 4, 4.4, "#ffe27a") + eye(4, 16, 3.4, "#8ff5e0") + eye(-3, 25, 2.6, "#ffe27a"))
+        p("M-14-14C-26-2-28 22-30 42C-22 36-16 44-8 39C-2 44 6 43 10 38C18 43 24 36 30 42C28 22 26-2 14-14Z", RB, o, 2) + p("M6-14H14C26-2 28 22 30 42C24 38 18 41 13 39C18 20 14 2 6-14Z", RD) + l("M-15-9C-24 3-26 20-27.6 35", RM, 1.3) + p("M-13-11L-8-13L-13 30L-19 31Z", SA, o, 1.1) + l("M-17 20L-12 21M-18 25L-12.6 26", GO, 1.4) +
+          g("k-gash", p("M-6-13L6-12L11 2L7 16L10 30L0 38L-9 28L-6 14L-11 2Z", NI, o, 1.5) + g("a-fl", p("M-2-6L4 0L1 10L5 20L0 32L-5 20L-2 10L-6 2Z", "#1d6a54")) + slit(-1, 3, 6, -6, GO) + slit(1.6, 15, 5, 8) + slit(-1, 26, 4.2, -10, GO))
       )) +
-      g("k-ft", tent("M-6 34C-10 42-20 40-24 46M6 34C10 42 18 40 24 45", 4.4)) +
-      g("k-head", p("M-14-14C-20-32-10-46-2-50L2-42L8-46C18-36 18-24 14-14C6-8-6-8-14-14Z", "#566180", o, 2) + p("M8-46C18-36 18-24 14-14C11-12 8-10 5-10C12-22 12-36 8-46Z", "#38425e") +
-      p("M-9-17C-12-28-5-36 0-38C6-36 12-28 9-17C5-12-5-12-9-17Z", "#cfc0a8", o, 1.4) + p("M1-38C6-36 12-28 9-17C6-13 2-12 0-13L4-20L-1-25L4-31Z", "#10222e") + l("M-7-26L-2-25M-6-18Q-4-16-2-18", "#3a2f28", 1.4) + g("a-eye", c(5, -26, 2.4, "#8ff5e0")) +
-      g("k-top", g("a-sx", tent("M2-44C0-54 8-56 6-66M6-42C12-50 18-48 20-58", 3.6)))),
+      g("k-ft", arm("M-6 34C-10 42-20 40-24 46M6 34C10 42 18 40 24 45", 4.4)) +
+      g("k-head", p(hood, RH, o, 2) + p(hoodD, RD) + l("M-13-16C-16-30-8-42-1-47", RM, 1.3) + p(hoodI, NI, o, 1.2) +
+      /* the left half of the mask is still in its place */
+      g("k-half", g("", p("M-9.8-5C-9.5-11-6-15 0-15H1L-1.4-10L1.6-4L-1.6 1L1 5.4L-1 10C-5.6 9.6-10.6 3-9.8-5Z", BO, o, 1.5) + LID + l("M-3.4 5.4Q-1.6 6.6 .6 6", "#2c211c", 1.3) + l("M-6-13L-4.6-8.6", "#2c211c", 1), "translate(0,-25)")) +
+      g("a-eye", g("k-ey", slit(5.4, -31, 3.7, 24) + slit(4.6, -21.6, 3, -20))) +
+      g("k-hold", g("a-sx", arm("M4-13C10-6 16-6 20-13M1-11C1-3 6 0 11 0", 3))) + piece(3, 21, -18, 22) + piece(4, 13, -1, -16) + g("k-grip", arm("M17.6-9.4C22-8 26-11 25-15M8.8 3.6C12 6 17 4.6 17 1", 2.4)) +
+      g("k-top", g("a-sx", arm("M2-46C0-55 8-57 6-67M6-44C12-51 18-49 20-59", 3.6)))),
   };
-  /* Stages 3 and 4 are tall, thin people without a face, and the great eye sits in their chest. Parts: k-void (darkness behind),
-     k-tl / k-tr (tentacles out of the back), k-ll / k-lr, k-tail, k-body, k-eye (turns flat to close), k-head, k-al / k-ar */
-  var PAL = "#e6ece2", PAD = "#b3c4ba", SU = "#33424f", SD = "#1d2833", SH = "#55707a";
   var limb2 = function (d, w, col, hi) { return l(d, o, w + 3.8) + l(d, col, w) + (hi ? l(d, hi, w * 0.24) : ""); };
-  var hand = function (x, y, s, r) { return g("", l("M0 0L-7 10L-6 19M0 0L-2.4 13L-1 23M0 0L2.6 13L4 22M0 0L7 9L8 17M0 0L8 1L11 8", o, 5) + l("M0 0L-7 10L-6 19M0 0L-2.4 13L-1 23M0 0L2.6 13L4 22M0 0L7 9L8 17M0 0L8 1L11 8", PAL, 2.4) + c(0, 0, 4.4, PAL, o, 1.7), "translate(" + x + "," + y + ") rotate(" + (r || 0) + ") scale(" + (s || 1) + ")"); };
-  /* stage 3: hunched over and not finished: one arm and one leg are still tentacles, flesh hangs over the blank head, and strands still hold the lids of the eye together */
+  /* a bony hand, fingers down */
+  var hand = function (x, y, s, r, col) { var d = "M-3 2L-10 10L-9 21M-1.6 3L-4 14L-3 26M1 3L2 15L3 26M3 2L8 12L8 22M4 0L12 4L14 11"; return g("", l(d, o, 5.2) + l(d, col || SK, 2.6) + p("M-5-3H5L6 4C3 7-3 7-6 4Z", col || SK, o, 1.6), "translate(" + x + "," + y + ") rotate(" + (r || 0) + ") scale(" + (s || 1) + ")"); };
+  var lamp = function (x, y, s) { return g("k-lamp", l("M" + x + " " + y + "V" + (y + 5 * s), o, 1.7) + g("", p("M-6 0H6L8 11L0 17L-8 11Z", "#0f4a44", o, 1.7) + l("M-5.4 1.4L-7 10.4M5.4 1.4L7 10.4", GO, 1) + g("a-fl", slit(0, 8.4, 5.2, 0)), "translate(" + x + "," + (y + 5 * s) + ") scale(" + s + ")")); };
+  /* stage 3: lopsided. Something as big as a house grows out of the back of the host, whose arm and leg are still human */
   BOSSART.abmanif = {
     n: "Incomplete Manifestation", c: "#2fbf8f", st: "Stage 3, from 10 Worshippers",
     m:
-      g("k-tl", g("a-sw", tent("M-10-24C-30-44-34-22-48-38C-58-50-50-62-40-58", 6.4) + suck([[-26, -34], [-39, -31], [-51, -45]]))) +
-      g("k-tr", g("a-sx", tent("M14-26C30-42 40-24 50-40C56-52 48-60 40-55", 5.4) + suck([[28, -35], [41, -32], [51, -46]]))) +
-      g("k-ll", tent("M-7 6C-20 14-10 24-20 30C-28 34-30 40-38 41M-5 8C-14 20-4 28-12 36C-15 40-18 42-22 43", 6.6) + suck([[-14, 15], [-17, 28], [-28, 36], [-9, 27]])) +
-      g("k-lr", limb2("M7 4L15 21L11 39", 7, "#1f4a43", "#3f7f70") + p("M6 37H16L23 42H6Z", "#173a35", o, 1.9)) +
+      g("k-tl", g("a-sw", arm("M-18-46C-30-58-46-46-48-60C-49-72-36-76-33-67M-22-26C-40-28-42-40-54-38C-64-35-62-24-55-25", 6.4))) +
+      g("k-tr", g("a-sx", arm("M-2-54C-6-66 10-66 8-76C5-84-4-80-2-75", 6) + arm("M34-20C44-8 54-10 55-19C55-26 48-27 47-22", 4.6))) +
+      g("k-ll", arm("M-20 28C-22 40-14 44-4 43C2 42 1 36-3 37M-4 30C-4 40 4 45 13 43C18 41 16 36 12 37", 6.6)) +
+      g("k-lr", limb2("M20 22L22 36", 7, "#26463e") + p("M16 33H27L36 42H16Z", "#6b4430", o, 1.8) + l("M17 35.4H26", "#a06c4c", 1.4)) +
       g("k-body", g("a-br",
-        p("M-25-27C-22-38-6-41 4-40C18-40 27-33 26-24C25-10 16-2 13 11C6 16-6 16-12 10C-13-2-24-12-25-27Z", "#235048", o, 2.2) + p("M4-40C18-40 27-33 26-24C25-10 16-2 13 11C10 14 5 14.6 1 14.6C8 2 20-8 19-22C18-31 12-37 4-40Z", "#173a35") + l("M-20-33C-14-37-8-38-2-38M-9 7L-3 3M-10 1L-5-2M10 6L5 3", "#4f9484", 2) +
-        /* the chest has torn open */
-        p("M-23-20L-15-27L-10-34L-2-31L5-35L11-29L19-27L23-19L17-11L12-3L4-6L-3-1L-10-7L-18-10Z", "#0a1a18", o, 1.7) +
-        g("", g("a-eye", g("k-eye", bigEye(18.5, 10.5, 9.4, [1, 2, 5, 8, 9]))), "translate(0,-18.5)") +
-        g("k-st", p("M-21-20C-13-32 11-34 21-20C14-28 9-25 5-28C1-24-4-27-8-25C-12-27-16-23-21-20Z", "#2f6a5e", o, 1.5) + p("M-20-17C-12-4 12-4 20-17C14-10 8-11 5-9C0-12-4-8-8-11C-12-9-15-12-20-17Z", "#1f4a43", o, 1.5) + l("M-10-27C-9-21-11-16-9-10M12-27C10-22 13-16 11-10", o, 4.6) + l("M-10-27C-9-21-11-16-9-10M12-27C10-22 13-16 11-10", "#4f9484", 2.4)))) +
-      g("k-head", limb2("M3-38C6-42 9-45 11-50", 5.6, "#235048") + p("M3-55C1-67 9-73 16-72C24-71 27-63 24-54C22-47 17-43 12-44C7-45 4-49 3-55Z", PAL, o, 2) + p("M16-72C24-71 27-63 24-54C22-47 17-43 12-44C19-50 21-63 16-72Z", PAD) + e(10, -59, 2.4, 1.7, PAD) + e(18.6, -58, 2, 1.6, "#93a89c") +
-        /* flesh that has not let go yet */
-        p("M3-55C1-67 9-73 16-72C20-71.6 22-70 23.6-67C19-69 17-63 14-65C11-67 11-60 8.6-61C6-62 6.4-52 4.6-50C3.6-51.6 3.2-53 3-55Z", "#2f6a5e", o, 1.7) + l("M7-45L4-37M12-44L10-36", "#4f9484", 2)) +
-      g("k-al", tent("M-20-28C-40-24-28-8-42-2C-54 4-44 18-56 22", 8.4) + suck([[-31, -23], [-34, -10], [-46, 2], [-49, 13]])) +
-      g("k-ar", limb2("M21-28C32-22 34-14 36-6", 6.6, "#235048", "#3f7f70") + limb2("M36-6L40 14", 5.4, "#1f4a43") + hand(40, 16, 0.98, -8)),
+        p("M-31 33C-28 14-32-4-29-24C-27-46-16-59-3-59C10-59 15-44 20-32L34-20C37-2 33 16 36 30L29 25L23 34L15 28L8 38L0 29L-8 38L-16 29L-23 37Z", RB, o, 2.2) + p("M3-58C12-55 16-43 20-32L34-20C37-2 33 16 36 30L29 25L23 34L18 30C22 6 17-34 3-58Z", RD) + l("M-28-20C-26-42-16-55-5-56.6M-29 28C-27 14-29.6 4-29-6", RM, 1.5) + l("M-20 10C-19 18-20 24-21 30M-6 12C-7 22-7 28-8 33M9 12C9 20 9 26 8 33", RD, 1.9) +
+        /* small splits with eyes in them */
+        p("M-16-47Q-5-55 8-51Q-3-44-16-47Z", NI, o, 1.3) + slit(-5, -49.4, 4, -8) + p("M-27-14Q-24-24-20-25Q-19-15-24-7Z", NI, o, 1.3) + slit(-23.4, -16, 3.6, -68) + slit(-5, 17, 3.4, 0) + slit(9, 23, 3.4, 0, GO)
+      ) + g("a-fl", g("k-glow", g("", glow(14, 7.4), "translate(-3,-20) rotate(-14)"))) + g("k-sash", p("M31-16C22-4 6 6-18 1L-19 7C5 13 27 3 36-9Z", SA, o, 1.4) + l("M12 1.6L15 8M19-2.4L23 3.4", GO, 1.6) + p("M-18 1L-10 3L-9 21L-13 17L-18 21L-20 6Z", SAD, o, 1.4) + l("M-19 14L-9.6 14.6", GO, 1.6))) +
+      tiny("k-rip", -3, -20, g("", p("M-4-23L3-14L20-12L25-1L17 8L8 9L3 22L-4 11L-18 12L-26 2L-19-9L-8-11Z", NI, MI, 1.6) + arm("M-12-9C-20-13-20-20-27-19M14-9C20-16 26-12 29-19M-13 9C-18 16-24 12-28 17M11 9C15 16 22 14 25 20", 3.6), "") + g("k-eye", great(17, 9)), 1) +
+      g("k-head", g("", p(hood, RH, o, 2) + p(hoodD, RD) + l("M-13-16C-16-30-8-42-1-47", RM, 1.3) + p(hoodI, NI, o, 1.2) + g("a-eye", g("k-ey", slit(-4.6, -31, 3.5, -22) + slit(5, -33.4, 3, 62) + slit(4.4, -24, 3.8, 28) + slit(-1.4, -37, 2.2, 8))) +
+        g("k-half", g("", p("M-9.8-5L-3-6L-.5-10L-1 1L-4 5L-9 1C-9.7-1-10-3-9.8-5Z", BO, o, 1.5) + LID, "translate(-3,-20) rotate(-12)")) +
+        g("k-hold", g("a-sw", arm("M4-13C10-8 14-10 18-16M1-11C2-3 6-1 10-2M-5-11C-9-4-11-2-10 3", 3))) + piece(1, 18, -23, 30) + piece(4, -9, 4, 14) + piece(3, 12, -3, -20) + g("k-grip", arm("M15.6-14.6C21-13 25-18 22-22M7.6 1.6C12 4 18 2 17-3M-13 6.6C-9 10-4 8-4.6 4", 2.4)), "translate(28,-15) rotate(8) scale(.88)")) +
+      g("k-ar", limb2("M32-17C40-14 41-6 40 0", 7, RD) + limb2("M40 2L41 10", 4, "#b58d6c") + hand(41, 12, 0.5, 0, "#d0a886") + lamp(41, 18, 0.95)) +
+      g("k-al", limb2("M-44-15C-51-2-48 6-45 13", 9, SK, "#c8dccf") + p("M-14-47C-26-48-38-42-46-32L-54-17L-37-9L-30-24C-24-30-18-32-10-32C-3-36-6-46-14-47Z", RB, o, 2.2) + l("M-16-44C-27-44-37-39-43-31L-50-18", RM, 1.4) + p("M-37-9L-30-24C-24-30-18-32-10-32C-12-27-24-27-28-20L-33-8Z", RD) + hand(-45, 16, 1.06, 0)),
   };
-  /* stage 4: very tall, very thin, a smooth white head without a face. The coat stands open around the great eye */
+  /* stage 4: the robe covers something far too big for it. At rest only the light of the eye comes through; k-cl / k-cr fly open for a moment */
+  var maw = function (x, y, w, h, r) { var i, u, q, d = "", n = Math.round(w / 1.7); for (i = 1; i < n; i++) { u = (i / n) * 2 - 1; q = (1 - u * u) * h; d += "M" + (u * w - 1.1).toFixed(1) + " " + -q.toFixed(1) + "l1.1 " + (q * 0.9 + 0.5).toFixed(1) + "l1.1 " + -(q * 0.9 + 0.5).toFixed(1) + "ZM" + (u * w - 1.1).toFixed(1) + " " + q.toFixed(1) + "l1.1 " + -(q * 0.7 + 0.4).toFixed(1) + "l1.1 " + (q * 0.7 + 0.4).toFixed(1) + "Z"; } return g("", p(lid(w, h), "#010403", "#3f9c80", 1.5) + p(d, "#e6f5e6"), "translate(" + x + "," + y + ") rotate(" + r + ")"); };
+  var drape = p("M-.6-45H10C24-43 33-28 37-8C40 10 41 24 43 35L35 29L30 38L22 30L15 39L7 31L-.6 38Z", RB) + p("M21-39C30-31 34-20 37-8C40 10 41 24 43 35L35 29L30 38L22 30C30 8 30-18 21-39Z", RD) + l("M8 22C8 25 7 28 7 30M21 19C22 23 22 26 22 28", RD, 1.9) + p("M20-41L27-37C32-18 27 6-.6 14V7.6C18 1 24-20 20-41Z", SA, o, 1.4) + l("M25.4-10L19.6-13.4M20.4-2.6L15.6-7", GO, 1.6) + p("M-.6 13C14 14 27 12 38.4 6L39.6 12.6C28 19 13 20-.6 19.4Z", SAD, o, 1.4) + l("M15 13.4L16 19.6M22 12.4L24 18", GO, 1.6) + l("M-.6 38L7 31L15 39L22 30L30 38L35 29L43 35C41 24 40 10 37-8C33-28 24-43 10-45", o, 2.2);
+  var ring12 = "", ri; for (ri = 0; ri < 12; ri++) ring12 += g("", p(RUNES[ri % 6], "none", ri % 3 ? MI : GO, 1.1), "rotate(" + ri * 30 + ") translate(0,-23.4)");
+  /* an arm of the dead host: it hangs from the shoulder and never lifts, it only swings along; the hand is a part of its own */
+  var dead = function (a, b, r) {
+    var F = "M-3 2L-5 12L-4.4 22M-1 3L-1.6 15L-1 26M1.6 3L2 15L1.8 25M4 2L5.2 12L4.8 20M-4 0L-8 7L-7.4 13";
+    return g(a, g("", l("M40-8L41 9", o, 9.6) + g(b, l(F, o, 5) + l(F, SK, 2.5) + p("M-4.6-3H4.6L5.4 4C3 6.6-3 6.6-5.4 4Z", SK, o, 1.6), "translate(41,11)") + l("M40-8L41 8", SK, 5.8) + l("M38.6-6L39.4 7", "#c8dccf", 1.3) + p("M15-45C30-46 42-36 46-20L48-5L43-7L40-2L36-7L32-3C32-18 27-27 14-31C10-35 10-44 15-45Z", RB, o, 2.1) + p("M32-3C32-18 27-27 14-31C27-31 37-21 40-2L36-7Z", RD), "rotate(" + r + " 18 -40)"));
+  };
   BOSSART.faceless = {
     n: "The Faceless One", c: "#2fbf8f", st: "Stage 4, from 15 Worshippers",
+    /* it floats: the whole figure is a little smaller and higher, and only its shadow is on the ground */
     m:
-      g("k-void", p("M-52 10L-46-4L-58-12L-46-24L-55-38L-39-41L-38-58L-24-56L-15-72L0-64L15-72L24-56L38-58L39-41L55-38L46-24L58-12L46-4L52 10L36 14L22 34H-22L-36 14Z", "#04100e")) +
-      g("k-tl", g("a-sw", tent("M-9-36C-26-60-34-44-44-58C-50-68-44-76-36-73M-10-30C-32-42-38-26-54-34C-66-40-66-52-58-54M-10-22C-30-24-36-8-52-12C-64-14-68-4-62 2", 5.6) + suck([[-22, -49], [-36, -50], [-46, -63], [-28, -35], [-43, -31], [-60, -42], [-26, -20], [-39, -11], [-56, -11]]))) +
-      g("k-tr", g("a-sx", tent("M9-36C26-60 34-44 44-58C50-68 44-76 36-73M10-30C32-42 38-26 54-34C66-40 66-52 58-54M10-22C30-24 36-8 52-12C64-14 68-4 62 2", 5.6) + suck([[22, -49], [36, -50], [46, -63], [28, -35], [43, -31], [60, -42], [26, -20], [39, -11], [56, -11]]))) +
-      g("k-ll", limb2("M-5 4L-8 22L-7 39", 6, SU, SH) + p("M-15 42L-9 37H-3V42Z", SD, o, 1.9)) + g("k-lr", limb2("M5 4L8 22L7 39", 6, SD) + p("M15 42L9 37H3V42Z", SD, o, 1.9)) +
-      g("k-tail", p("M-10-2C-14 10-17 20-22 32C-17 28-15 31-13 26C-10 28-7 24-6 18L0 6L6 18C7 24 10 28 13 26C15 31 17 28 22 32C17 20 14 10 10-2Z", SU, o, 2) + p("M4-2H10C14 10 17 20 22 32C17 28 15 31 13 26C11 27 9 26 7.6 23C9 14 7 6 4-2Z", SD)) +
-      g("k-body", g("a-br", p("M-20-38C-14-43-6-44 0-44C6-44 14-43 20-38C22-26 13-12 11 3C5 7-5 7-11 3C-13-12-22-26-20-38Z", SU, o, 2.2) + p("M5-44C12-43.6 16-41 20-38C22-26 13-12 11 3C8 5 5 5.8 2 6C5-10 14-24 5-44Z", SD) + l("M-17-36C-12-40-8-41-4-41M-10-6L-8 1", SH, 1.8) +
-        /* the coat is pulled apart by the eye; the ribs hold it like teeth */
-        p("M-23-23C-14-38 14-38 23-23C14-7 6 0 0 3C-6 0-14-7-23-23Z", "#04100e", o, 1.8) + at(p("M-2.4 0L0 7L2.4 0Z", PAL, o, 1), [[-14, -30.4, 1, -34], [-5, -34, 1, -10], [5, -34, 1, 10], [14, -30.4, 1, 34], [-13, -11.4, 1, 222], [-6, -5, 1, 208], [6, -5, 1, 152], [13, -11.4, 1, 138]]) +
-        g("", g("a-eye", g("k-eye", bigEye(20.5, 12.4, 11))), "translate(0,-21)"))) +
-      g("k-head", limb2("M0-42V-52", 4.6, PAD) + p("M-9-45L0-40L9-45L6-39L0-37L-6-39Z", SD, o, 1.6) + p("M-9.6-62C-9.6-71-5-75 0-75C5-75 9.6-71 9.6-62C9.6-54 5-48.6 0-48.6C-5-48.6-9.6-54-9.6-62Z", PAL, o, 2) + p("M3-74.6C7-73.6 9.6-70 9.6-62C9.6-54 5-48.6 0-48.6C5-54 7-66 3-74.6Z", PAD) + e(-4, -62.6, 2.5, 1.8, "#cbd8cd") + e(4, -62.6, 2.5, 1.8, "#a3b7ac")) +
-      g("k-al", limb2("M-17-37C-25-30-28-20-30-9", 5.8, SU, SH) + limb2("M-30-9L-33 11", 4.8, SU) + hand(-33.4, 13, 1, 8)) +
-      g("k-ar", limb2("M17-37C25-30 28-20 30-9", 5.8, SD) + limb2("M30-9L33 11", 4.8, SD) + hand(33.4, 13, 1, -8)),
+      g("k-shade", '<g opacity=".34">' + e(0, 42, 30, 6, NI) + '</g><g opacity=".3">' + e(0, 42, 20, 3.8, NI) + "</g>") + g("", g("k-float", g("a-fo",
+      g("k-halo", g("", c(0, 0, 27, "none", o, 4) + c(0, 0, 27, "none", MI, 2) + c(0, 0, 20, "none", o, 3.4) + c(0, 0, 20, "none", MI, 1.6) + g("a-sp", ring12), "translate(0,-50)")) +
+      two("k-tr", "k-tl", g("a-sx", arm("M20-26C34-30 38-44 50-48C62-50 62-36 53-37M26-4C42-2 44-16 56-14C66-11 63 1 56-1", 6.2))) +
+      g("k-ft", g("a-sw", arm("M-25 28C-31 36-22 42-29 50C-33 54-38 50-35 46M-9 30C-14 40-5 44-9 53C-12 58-18 55-16 51M25 28C31 36 22 42 29 50C33 54 38 50 35 46M9 30C14 40 5 44 9 53C12 58 18 55 16 51", 5.4))) +
+      /* what is under the cloth */
+      g("k-in", p("M-14-44H14C26-30 32 0 32 34L23 38L12 34L0 40L-12 34L-23 38L-32 34C-32 0-26-30-14-44Z", NI, o, 2) + maw(-17, 14, 8.4, 4.4, 26) + maw(17, 15, 8, 4.2, -28) + maw(0, 19, 11, 6, 3) + maw(-15, 28, 6.8, 3.6, -14) + maw(15, 29, 7, 3.8, 18) + slit(-8, 11, 3, 28, GO) + slit(9, 11, 3, -24) + slit(-25, 22, 3.4, 60) + slit(25, 22, 3.4, -58, GO) + slit(0, 30, 3.4, 0) + slit(-6, 35, 2.6, 14, GO) + slit(8, 35, 2.4, -20) + slit(-9, -30, 2.6, -40, GO) + slit(9, -31, 2.6, 44)) +
+      two("k-cr", "k-cl", drape) +
+      g("k-deco", l("M-30-26C-36-10-38 14-40 27", RM, 1.5) + slit(-17, 26, 4, 0) + slit(16, 27, 4.2, 0, GO)) +
+      g("a-fl", g("k-glow", g("", glow(17, 8.4), "translate(0,-7)"))) +
+      tiny("k-crown", 0, -7, arm("M10-7C22-22 32-12 42-24M14-2C28-6 34 4 46-4M13 5C24 12 34 8 42 18M6 9C10 20 20 18 22 27M-10-7C-22-22-32-12-42-24M-14-2C-28-6-34 4-46-4M-13 5C-24 12-34 8-42 18M-6 9C-10 20-20 18-22 27M4-10C10-22 18-20 17-29M-4-10C-10-22-18-20-17-29", 4.6)) +
+      tiny("k-eye", 0, -7, great(20, 11)) +
+      dead("k-ar", "k-hr", 3) + '<g transform="scale(-1,1)">' + dead("k-al", "k-hl", -4) + "</g>" +
+      g("k-head", g("", g("k-hood", p(hood, RH, o, 2) + p(hoodD, RD) + l("M-13-16C-16-30-8-42-1-47", RM, 1.3) + p(hoodI, NI, o, 1.2) + g("a-eye", g("k-ey", slit(-4.4, -29, 3.4, -24) + slit(4, -26, 3.7, 12) + slit(3.6, -34, 2.8, 40) + slit(-1.6, -37, 2, 78) + slit(-5.6, -22, 2.4, 50) + slit(0, -20, 2.3, -10) + slit(7.4, -21, 2, -60)))) +
+        g("k-hold", g("a-sw", arm("M-7-14C-13-10-17-14-20-20M7-14C13-10 17-14 20-20M-5-12C-9-4-14-4-16-9M5-12C9-4 14-4 16-9M-3-11C-3-4-6 0-7 3M3-11C3-4 6 0 7 3M0-11V-4", 2.8))) +
+        piece(0, -21, -23, -24, 0.95) + piece(1, 21, -23, 26, 0.95) + piece(2, -14.6, -10, -16) + piece(3, 14.6, -10, 18) + piece(6, -8.4, 1.6, -20, 1.1) + piece(5, 9, 1, 24, 1.1) + piece(4, 0, 1, 4) +
+        g("k-grip", arm("M-23-17C-27-20-27-25-23-26M23-17C27-20 27-25 23-26M-17-6C-21-8-20-13-17-14M17-6C21-8 20-13 17-14M-1 5C-4 3-4-1-1-2", 2.2)), "translate(0,-25) scale(.95)")))), "translate(0,-10) scale(.93)"),
   };
 })();
 /* the figure as SVG content; big = the Worldbound version */
