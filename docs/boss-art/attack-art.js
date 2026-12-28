@@ -676,7 +676,7 @@ function atkScene(svg, cv, o) {
   var A = ATK[o.a].vs ? ATK[o.a].vs[o.va || 0] : ATK[o.a], D = DEFN[o.d], kill = o.res === "kill", DB = D0.bs || D0.ct, X = kill && (A.slain && !DB ? A.slain : DIE[o.d]), sink = kill && X.split, end = (kill && X.t) || 1.2, c = cv.getContext("2d"), miss = o.res === "miss", dcol = D0.gu ? gcol(o.d, o.cd) : D0.ct ? o.cd : 0;
   /* a boss hits everyone in one go: xs = where they stand, one after another in time (A.lag) */
   var xs = A0.bs && o.n === 3 ? (o.va ? [252, 322, 392] : [232, 302, 372]) : [A0.bs && o.va ? 298 : ART], lag = A.lag === undefined ? 0.16 : A.lag, HT = xs.map(function (x, i) { return A.hit + i * lag; });
-  var S = { ca: o.ca, x: miss ? ART - 38 : ART, y: ARG - 40 * zd + (o.a === "priest" && miss ? -58 : 0), miss: miss, z: za, zd: zd, col: A0.gu && gcol(o.a, o.ca), big: o.va, xs: xs, ht: HT, tb: DB, kill: kill };
+  var S = { ca: o.ca, x: miss ? ART - 38 : ART, y: ARG - 40 * zd + (o.a === "priest" && miss ? -58 : 0), miss: miss, z: za, zd: zd, col: A0.gu && gcol(o.a, o.ca), big: o.va, xs: xs, ht: HT, tb: DB, kill: kill, night: o.nt };
   /* when something rolling over the ground from x0 (at t0) gets to x: it meets every target at its hit */
   S.tx = function (x, x0, t0) { return x <= xs[0] ? t0 + ((HT[0] - t0) * (x - x0)) / (xs[0] - x0) : HT[0] + ((x - xs[0]) / 70) * lag; };
   /* the beam stops on a block, and hits the empty ground when the target steps away */
@@ -1049,7 +1049,7 @@ function moveScene(svg, cv, W, o) {
     for (var i = 1; i < F.length; i++) v = akf(t, [F[i][0] - 0.05, v, F[i][0] + 0.07, F[i][1]]);
     return Math.abs(v) < 0.12 ? (v < 0 ? -0.12 : 0.12) : v;
   };
-  svg.innerHTML = '<polyline points="' + P.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 11"/><g' + (UNITART[o.id].bs ? ' display="none"' : "") + '><ellipse rx="44" ry="8" cy="-1" fill="' + o.c + '" fill-opacity=".3" stroke="' + BA.o + '" stroke-width="5"/><ellipse rx="44" ry="8" cy="-1" fill="none" stroke="' + o.c + '" stroke-width="2.8"/></g><g>' + unitArt(o.id, o.c, o.wb ? "tre" : "ram") + "</g>";
+  svg.innerHTML = '<polyline points="' + P.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 11"/><g' + (UNITART[o.id].bs && !UNITART[o.id].fg ? ' display="none"' : "") + '><ellipse rx="44" ry="8" cy="-1" fill="' + o.c + '" fill-opacity=".3" stroke="' + BA.o + '" stroke-width="5"/><ellipse rx="44" ry="8" cy="-1" fill="none" stroke="' + o.c + '" stroke-width="2.8"/></g><g>' + unitArt(o.id, o.c, o.wb ? "tre" : "ram") + "</g>";
   var g = svg.children;
   var draw = function (t) {
     var p = at(t), m = { t: t, T: T, z: z, col: UNITART[o.id].gu && gcol(o.id, o.c), p: p, f: face(t), d: dist(t) / z / 10, g: Math.min(KIT.seg(t, 0, A), 1 - KIT.seg(t, T - A * 0.7, T)), o: abump(t, 0, A * 0.6, A, A * 2.2), b: abump(t, T - 0.02, T + 0.09, T + 0.14, T + 0.42), h: Math.min(KIT.ez(KIT.seg(t, 0, Math.min(0.3, T * 0.45))), 1 - KIT.ez(KIT.seg(t, T - Math.min(0.3, T * 0.45), T))) }, k = cv.width / W.box[2], e = M.at(m), s = m.f < 0 ? -1 : 1;

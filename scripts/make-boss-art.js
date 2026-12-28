@@ -16,6 +16,6 @@ const KIT = "var KIT=(function(){" + kit.map((k) => k.s).join("\n") + "\nreturn 
 const html = rd("page.tpl.html", "utf8")
   .replace("%MAP%", () => "data:image/webp;base64," + rd("map.webp").toString("base64"))
   .replace("%ART%", () => rd("boss-art.js", "utf8"))
-  .replace("%UNITS%", () => rd("unit-art.js", "utf8") + rd("castle-art.js", "utf8") + KIT + rd("attack-art.js", "utf8") + rd("guard-art.js", "utf8") + rd("elite-art.js", "utf8") + rd("come-art.js", "utf8") + rd("boss-anim.js", "utf8") + rd("boss-anim2.js", "utf8") + rd("castle-anim.js", "utf8"));
+  .replace("%UNITS%", () => rd("unit-art.js", "utf8") + rd("castle-art.js", "utf8") + KIT + rd("attack-art.js", "utf8") + rd("guard-art.js", "utf8") + rd("elite-art.js", "utf8") + rd("come-art.js", "utf8") + rd("boss-anim.js", "utf8") + rd("boss-anim2.js", "utf8") + rd("boss-anim3.js", "utf8") + rd("first-guardian.js", "utf8") + rd("castle-anim.js", "utf8"));
 fs.writeFileSync(D + "../boss-art.html", html);
 console.log("docs/boss-art.html", html.length);
