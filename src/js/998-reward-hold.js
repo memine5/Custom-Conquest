@@ -37,7 +37,8 @@ function dfxTrophyMark() {
   return { pw: bs && bs.pw ? Object.assign({}, bs.pw) : {}, tfn: (bs && bs.tfn) || 0 };
 }
 function dfxTrophyGet(m) {
-  var bs = G.bs,
+  /* no bosses in this game: no Trophy cards either */
+  var bs = G.bs || {},
     out = { pw: {}, tf: m.tfn };
   /* 0 = nobody held it (a missing key would not survive the trip to a guest) */
   Object.keys(bs.pw || {})

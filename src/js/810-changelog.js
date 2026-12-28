@@ -120,6 +120,7 @@ var CHANGELOG = [
         ],
       ],
       ["fixes", [
+          "Dungeon depths pays its reward again in games without any boss.",
         "A player who joins a kingdom that was switched off in the lobby gets a homeland on the map.",
         "A bonus card from a Pact Boon no longer blocks the bonus cards of the other players.",
         "Watching a game or coming back to it while it runs no longer shows a half-drawn map now and then.",
