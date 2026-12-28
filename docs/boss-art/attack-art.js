@@ -644,25 +644,37 @@ var DIE = {
   },
 };
 /* the target when the hit lands: knocked back and lit up, or its own death */
-function ahurt(id, t, h, kill) {
-  var v = t - h;
-  if (v < 0) return {};
+function ahurt(id, t, h, kill, A) {
+  var v = t - h, P;
+  A = A || {};
+  if (v < 0) {
+    /* elites: the target is dragged about, or takes smaller hits first */
+    P = A.grab ? A.grab(t) : {};
+    (A.pre || []).forEach(function (q) {
+      P.x = (P.x || 0) - 9 * abump(t, q, q + 0.05, q + 0.06, q + 0.17);
+      P.w = Math.max(P.w || 0, t > q ? 0.6 * afade(t, q, q + 0.12) : 0);
+    });
+    return P;
+  }
   if (kill) return DIE[id].at(v);
+  if (A.hurt) return A.hurt(v);
   return { x: -20 * akf(v, [0, 0, 0.09, 1, 0.5, 0]), r: -13 * akf(v, [0, 0, 0.1, 1, 0.5, 0]) };
 }
-/* One battle scene. svg = figures, cv = canvas on top; o = {a, d: units, ca, cd: colours, za, zd: sizes (1 when left out), res: "hit" | "kill" | "miss"} */
+/* One battle scene. svg = figures, cv = canvas on top; o = {a, d: units, ca, cd: colours, za, zd: sizes (1 when left out), va, vd: school of the Archmage or shape of the Juggernaut, res: "hit" | "kill" | "miss"} */
 function atkScene(svg, cv, o) {
-  var za = o.za || 1, zd = o.zd || 1;
+  /* elites need more room: the picture shows a little more to the sides and at the top */
+  var za = o.za || 1, zd = o.zd || 1, wd = UNITART[o.a].e || UNITART[o.d].e ? 20 : 0;
+  svg.setAttribute("viewBox", -wd + " " + -wd + " " + (ARW + 2 * wd) + " " + (ARH + wd));
   var ring = function (c, x, z) {
       return '<ellipse cx="' + x + '" cy="' + (ARG - 1) + '" rx="' + 42 * z + '" ry="' + 8 * z + '" fill="' + c + '" fill-opacity=".3" stroke="' + c + '" stroke-width="2.6"/>';
-    }, art = function (id, c) { return unitArt(id, c); };
-  var body = art(o.d, o.cd), kill = o.res === "kill", sink = kill && DIE[o.d].split;
+    }, art = function (id, c, v) { return unitArt(id, c, v ? "tre" : "ram"); };
+  var body = art(o.d, o.cd, o.vd), kill = o.res === "kill", sink = kill && DIE[o.d].split;
   /* the ship is there twice, each time only one half shows; the water hides what has sunk */
   if (sink) body = [["L", "M-90-90H4L-5-40L6-10L-6 12L5 28L-3 60H-90Z"], ["R", "M90-90H3L-6-40L5-10L-7 12L4 28L-4 60H90Z"]].map(function (q) {
     return '<g class="k-half"><clipPath id="atk' + q[0] + '"><path d="' + q[1] + '"/></clipPath><g clip-path="url(#atk' + q[0] + ')">' + art(o.d, o.cd) + "</g></g>";
   }).join("");
-  svg.innerHTML = "<g>" + ring(o.ca, ARA, za) + "</g><g>" + ring(o.cd, ART, zd) + (sink ? '</g><clipPath id="atkW"><path d="M0 0H' + ARW + "V" + (ARG + 5) + 'H0Z"/></clipPath><g clip-path="url(#atkW)"><g>' + body + "</g></g><g opacity=\"0\">" : "</g><g>" + body + '</g><g opacity="0">') + art(o.d, o.cd).replace(/fill="(?!none)[^"]*"/g, 'fill="#fff"').replace(/stroke="[^"]*"/g, 'stroke="#fff"') + "</g><g>" + art(o.a, o.ca) + "</g>";
-  var g = [].filter.call(svg.children, function (e) { return e.tagName === "g"; }), A = ATK[o.a], D = DEFN[o.d], c = cv.getContext("2d"), miss = o.res === "miss", S = { x: miss ? ART - 38 : ART, y: ARG - 40 * zd + (o.a === "priest" && miss ? -58 : 0), miss: miss, z: za, zd: zd, col: UNITART[o.a].gu && gcol(o.a, o.ca) };
+  svg.innerHTML = "<g>" + ring(o.ca, ARA, za) + "</g><g>" + ring(o.cd, ART, zd) + (sink ? '</g><clipPath id="atkW"><path d="M0 0H' + ARW + "V" + (ARG + 5) + 'H0Z"/></clipPath><g clip-path="url(#atkW)"><g>' + body + "</g></g><g opacity=\"0\">" : "</g><g>" + body + '</g><g opacity="0">') + art(o.d, o.cd, o.vd).replace(/fill="(?!none)[^"]*"/g, 'fill="#fff"').replace(/stroke="[^"]*"/g, 'stroke="#fff"') + "</g><g>" + art(o.a, o.ca, o.va) + "</g>";
+  var g = [].filter.call(svg.children, function (e) { return e.tagName === "g"; }), A = ATK[o.a].vs ? ATK[o.a].vs[o.va || 0] : ATK[o.a], D = DEFN[o.d], end = (kill && DIE[o.d].t) || 1.2, c = cv.getContext("2d"), miss = o.res === "miss", S = { ca: o.ca, x: miss ? ART - 38 : ART, y: ARG - 40 * zd + (o.a === "priest" && miss ? -58 : 0), miss: miss, z: za, zd: zd, col: UNITART[o.a].gu && gcol(o.a, o.ca) };
   /* the beam stops on a block, and hits the empty ground when the target steps away */
   if (miss && o.a === "priest") {
     var away = /^(fighter|rogue|warship|siege|storm)$/.test(o.d) || D.away;
@@ -671,10 +683,11 @@ function atkScene(svg, cv, o) {
   }
   if (sink) g[2] = g[2].firstChild;
   var draw = function (t) {
-    var P = A.at(t), h = A.hit, u = miss ? abump(t, h - 0.3, h - 0.04, h + 0.3, h + 0.75) : 0, T = miss ? D.at(u, t) : ahurt(o.d, t, h, kill);
+    var P = A.at(t), h = A.hit, u = miss ? abump(t, h - 0.3, h - 0.04, h + 0.3, h + 0.75) : 0, T = miss ? D.at(u, t) : ahurt(o.d, t, h, kill, A);
+    if (miss && A.grab && t < h) { var G = A.grab(t, 1); T.x = (T.x || 0) + G.x; T.r = (T.r || 0) + G.r; }
     ARZ = za;
     /* bigger figures stop earlier; what goes through its target is stopped by a block */
-    if (A.over) { if (miss && P.x > 118 && !D.away) P.x = 118; }
+    if (A.over) { if (A.over < 2 && miss && P.x > 118 && !D.away) P.x = 118; }
     else if (P.x > 0) P.x -= (za + zd - 2) * 34 * Math.min(1, P.x / 60);
     if (miss && P.x > 60 && !A.over) P.x -= 16 * abump(t, h - 0.4, h, h + 0.3, h + 0.7);
     apose(g[4], P, [ARA, ARG, ARF * za]);
@@ -682,17 +695,17 @@ function atkScene(svg, cv, o) {
     apose(g[3], T, [ART, ARG, ARF * zd], 1);
     g[3].setAttribute("opacity", Math.max((T.w || 0) * (T.o === undefined ? 1 : T.o), !miss && t > h && t < h + 0.14 ? 0.85 * (1 - (t - h) / 0.14) : 0));
     g[0].setAttribute("transform", "translate(" + (P.x || 0).toFixed(1) + ",0)");
-    g[1].setAttribute("opacity", kill ? 1 - KIT.seg(t, h + 0.75, h + 1.2) : 1);
-    var k = cv.width / ARW;
-    c.setTransform(k, 0, 0, k, 0, 0);
-    c.clearRect(0, 0, ARW, ARH);
+    g[1].setAttribute("opacity", kill ? 1 - KIT.seg(t, h + end - 0.45, h + end) : 1);
+    var k = cv.width / (ARW + 2 * wd);
+    c.setTransform(k, 0, 0, k, wd * k, wd * k);
+    c.clearRect(-wd, -wd, ARW + 2 * wd, ARH + wd);
     c.lineCap = c.lineJoin = "round";
     if (miss && D.fx) D.fx(c, u, t, h, zd, UNITART[o.d].gu && gcol(o.d, o.cd));
     A.fx(c, t, S);
     if (kill && t > h) DIE[o.d].fx(c, t - h, zd, UNITART[o.d].gu && gcol(o.d, o.cd));
     c.globalAlpha = 1;
   };
-  return { draw: draw, hit: A.hit, len: Math.max(2.7, A.hit + 1.45), rest: function () { draw(0); if (kill) { [1, 2, 3].forEach(function (i) { g[i].setAttribute("opacity", 0); }); } } };
+  return { draw: draw, hit: A.hit, len: Math.max(2.7, A.hit + end + 0.25, A.end || 0), rest: function () { draw(0); if (kill) { [1, 2, 3].forEach(function (i) { g[i].setAttribute("opacity", 0); }); } } };
 }
 /* ----- Moves over the map -----
    MOVE[id] = {n, at(m), fx(c, m, at)}: m = {t, T: how long the way takes (as in the game: 0.24 s a space and 0.13 s between two),

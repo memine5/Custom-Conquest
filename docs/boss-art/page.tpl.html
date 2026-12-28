@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Boss and unit art</title>
-<meta name="claude:search" content="Review page for the new figures of the board game Custom Conquest: 10 units with their attack animations, five dungeon guardians in a neutral, a friendly and a corrupted version, 11 elites and the Abomination in the colour of their owner, a Storm surge on land and at sea, 19 world bosses with their Worldbound versions and the four stages of the Faceless One. The Juggernaut switches between a ram and a trebuchet. The figures also stand on a picture of the game map, next to the emoji tokens.">
+<meta name="claude:search" content="Review page for the new figures of the board game Custom Conquest: 10 units and 11 elites with their attack, block, death and move animations, five dungeon guardians in a neutral, a friendly and a corrupted version, 11 elites and the Abomination in the colour of their owner, a Storm surge on land and at sea, 19 world bosses with their Worldbound versions and the four stages of the Faceless One. The Juggernaut switches between a ram and a trebuchet. The figures also stand on a picture of the game map, next to the emoji tokens.">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--sea:#123543;--deep:#0c2530;--ink:#f4ecd8;--soft:#bcd0d2;--sand:#e0bd72;--red:#d8574d}
@@ -38,6 +38,7 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 @media(max-width:820px){.top,.list{grid-template-columns:minmax(0,1fr)}.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .scene{position:relative;overflow:hidden;border-radius:10px;background:#1b4a5b}.scene>svg,.scene>canvas{position:absolute;inset:0;width:100%;height:100%}
 .fight{aspect-ratio:2/1;background:linear-gradient(#274a58 0 76%,#3d5a4c 76%)}.fight.wet{background:linear-gradient(#274a58 0 76%,#1f6f8c 76%)}
+@media(min-width:821px){.stage{position:sticky;top:16px;align-self:start}}
 @media(max-width:820px){.stage{order:-1;position:sticky;top:0;z-index:2;background:var(--deep);padding-block:8px;gap:8px}}
 .s2{background:var(--band,#123543)}#mscene{aspect-ratio:4/3}#msay{min-height:3em}
 #sg-land,#sg-sea{aspect-ratio:25/21}.scene>img{position:absolute;display:block;max-width:none}#fsay{min-height:3em}
@@ -93,11 +94,13 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 </div></section>
 <section class="band deep"><div class="in">
  <h2>The attacks</h2>
- <p>Choose who attacks, who is the target and how the roll ends. One figure attacks for its whole stack.</p>
+ <p>Choose who attacks, who is the target and how the roll ends. One figure attacks for its whole stack. Elites take about half a second longer than units and hit harder.</p>
  <div class="top">
   <div class="tools">
-   <div class="row" id="f-a"><b>Attacker</b></div>
-   <div class="row" id="f-d"><b>Target</b></div>
+   <h3>Attacker</h3><div class="row names" id="f-a"></div>
+   <div class="row" id="f-c"><b>School of the Archmage</b></div>
+   <div class="row" id="f-j"><b>Shape of the Juggernaut</b></div>
+   <h3>Target</h3><div class="row names" id="f-d"></div>
    <div class="row" id="f-g"><b>The guardian is</b></div>
    <div class="row" id="f-z"><b>Its highest die</b></div>
    <div class="row" id="f-r"><b>The roll</b></div>
@@ -112,10 +115,10 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 </div></section>
 <section class="band"><div class="in">
  <h2>The moves</h2>
- <p>Each unit crosses the map in its own way. One space takes 0.7 seconds, two take 1.7 and four take 3.9. That is about three times as long as in the game today, and the second speed button shows today's pace. The little stop at the end plays when the unit has already arrived.</p>
+ <p>Each unit crosses the map in its own way. One space takes 0.7 seconds, two take 1.7 and four take 3.9. That is about three times as long as in the game today, and the second speed button shows today's pace. The little stop at the end plays when the unit has already arrived. The Citadel is a castle and never moves, and the Juggernaut only moves in its ram shape.</p>
  <div class="top">
   <div class="tools">
-   <div class="row" id="m-u"><b>Unit</b></div>
+   <div class="row names" id="m-u"></div>
    <div class="row" id="m-g"><b>The guardian is</b></div>
    <div class="row" id="m-z"><b>Its highest die</b></div>
    <div class="row" id="m-n"><b>How far</b></div>
@@ -260,11 +263,14 @@ paint();
 /* ---- attacks and Storm surge: one player for all three scenes, nothing runs while they rest ---- */
 const still=matchMedia("(prefers-reduced-motion:reduce)"),fit=(cv,mx)=>{const r=cv.getBoundingClientRect(),d=Math.min(mx||2,devicePixelRatio||1),w=Math.round(r.width*d);if(cv.width!==w){cv.width=w;cv.height=Math.round(r.height*d)}};
 const RUN=new Map(),play=(cv,sc,sp)=>{if(cv.id)fit(cv);cancelAnimationFrame(RUN.get(cv)||0);if(still.matches){sc.draw(sc.hit+.08);return}let t0;const f=now=>{t0=t0||now;const t=(now-t0)/1000*sp;if(t>=sc.len){RUN.delete(cv);sc.rest();return}sc.draw(t);RUN.set(cv,requestAnimationFrame(f))};RUN.set(cv,requestAnimationFrame(f))};
-const FS={a:"foot",d:"monster",r:"hit",s:1,g:"n",z:12},isG=i=>!!UNITART[i].gu,AL=NU.concat(GUARD),RR=[["Hit","hit"],["Deadly hit","kill"],["Miss","miss"]];
-const scene=()=>atkScene($("fsvg"),$("fcv"),{a:FS.a,d:FS.d,ca:isG(FS.a)?gc(FS.g,"#3f8fe0"):"#3f8fe0",cd:isG(FS.d)?gc(FS.g,"#d8574d"):"#d8574d",za:isG(FS.a)?GSIZE[FS.z]:1,zd:isG(FS.d)?GSIZE[FS.z]:1,res:FS.r});
-const fsay=()=>{const A=UNITART[FS.a].n,D=UNITART[FS.d].n;$("fsay").textContent=`The ${A} ${ATK[FS.a].n}. The ${D} ${FS.r==="miss"?DEFN[FS.d].n:FS.r==="hit"?"is knocked back":DIE[FS.d].n}.`};
-const fight=p=>{$("f-g").style.display=$("f-z").style.display=isG(FS.a)||isG(FS.d)?"":"none";for(const k of "adrsgz")for(const b of $("f-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(FS[k])));fsay();document.querySelector(".fight").classList.toggle("wet",FS.a==="warship"||FS.d==="warship");const sc=scene();if(p)play($("fcv"),sc,FS.s);else{fit($("fcv"));sc.draw(0)}};
-[["a",AL.map(i=>[UNITART[i].n,i])],["d",AL.map(i=>[UNITART[i].n,i])],["g",SIDE],["z",DICE],["r",RR],["s",[["Normal",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{FS[k]=v;fight(1)};$("f-"+k).append(b)}));
+const FS={a:"general",d:"monster",r:"hit",s:1,g:"n",z:12,c:0,j:0},isG=i=>!!UNITART[i].gu,isE=i=>!!UNITART[i].e,nm=i=>UNITART[i].n.replace(/^The /,""),SCH=[["Evocation",0],["Abjuration",1],["Enchantment",2],["Divination",3]],JSH=[["Ram",0],["Trebuchet",1]],zz=(i,z)=>isG(i)?GSIZE[z]:isE(i)?ELZ:1,RR=[["Hit","hit"],["Deadly hit","kill"],["Miss","miss"]];
+const va=()=>FS.a==="archmage"?FS.c:FS.a==="juggernaut"?FS.j:0,scene=()=>atkScene($("fsvg"),$("fcv"),{a:FS.a,d:FS.d,ca:isG(FS.a)?gc(FS.g,"#3f8fe0"):"#3f8fe0",cd:isG(FS.d)?gc(FS.g,"#d8574d"):"#d8574d",za:zz(FS.a,FS.z),zd:zz(FS.d,FS.z),va:va(),vd:FS.d==="juggernaut"?FS.j:0,res:FS.r});
+const fsay=()=>{const A=nm(FS.a),D=nm(FS.d),K=ATK[FS.a];$("fsay").textContent=`The ${A} ${(K.vs?K.vs[va()]:K).n}. The ${D} ${FS.r==="miss"?DEFN[FS.d].n:FS.r==="hit"?"is knocked back":DIE[FS.d].n}.`};
+const fight=p=>{$("f-g").style.display=$("f-z").style.display=isG(FS.a)||isG(FS.d)?"":"none";$("f-c").style.display=FS.a==="archmage"?"":"none";$("f-j").style.display=FS.a==="juggernaut"||FS.d==="juggernaut"?"":"none";for(const k of "adrsgzcj")for(const b of $("f-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(FS[k])));fsay();document.querySelector(".fight").classList.toggle("wet",["warship","maelstrom"].some(i=>i===FS.a||i===FS.d));const sc=scene();if(p)play($("fcv"),sc,FS.s);else{fit($("fcv"));sc.draw(0)}};
+/* a long list of figures in three groups */
+const names=(k,on,el)=>[["Units",NU],["Elites",el],["Guardians",GUARD]].forEach(([t,l])=>{const h=document.createElement("b");h.textContent=t;$(k).append(h);l.forEach(i=>{const b=document.createElement("button");b.textContent=nm(i);b.dataset.v=i;b.onclick=()=>on(i);$(k).append(b)})});
+for(const k of "ad")names("f-"+k,i=>{FS[k]=i;fight(1)},EL);
+[["g",SIDE],["z",DICE],["c",SCH],["j",JSH],["r",RR],["s",[["Normal",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{FS[k]=v;fight(1)};$("f-"+k).append(b)}));
 $("fgo").onclick=()=>fight(1);fight(0);
 /* the map picture is 1160 x 1050; the spaces are traced from it */
 const MW=1160,SG={land:{box:[360,214,500,420],from:[612,468],enter:[395,560],at:[512,574],to:5,out:[[498,212],[525,212],[585,268],[655,242],[690,252],[705,358],[778,358],[825,415],[815,470],[780,494],[776,562],[696,584],[688,602],[583,632],[562,616],[478,620],[446,585],[460,482],[422,468],[408,385],[437,335],[443,255]],sp:[[[498,212],[525,212],[585,268],[575,357],[555,362],[437,320],[443,255]],[[590,268],[655,242],[690,252],[705,358],[682,383],[576,355]],[[707,362],[778,358],[825,415],[815,470],[780,492],[684,465],[680,388]],[[684,470],[780,494],[776,562],[696,584],[650,502]],[[586,515],[648,502],[692,586],[688,600],[583,632],[562,612]],[[460,482],[533,467],[582,515],[560,618],[478,620],[446,585]],[[437,335],[553,362],[530,465],[460,480],[422,468],[408,385]]]},
@@ -275,11 +281,12 @@ const SC={};for(const k in SG){const W=SG[k],E=$("sg-"+k),im=E.querySelector("im
  document.querySelector(`[data-sg=${k}]`).onclick=()=>play(cv,sc,1);document.querySelector(`[data-rg=${k}]`).onclick=()=>play(cr,sc.range,1)}
 /* moves over the map: one way on land, one at sea, both turn round once */
 const MV={land:{box:[180,410,480,360],pts:[[262,560],[395,640],[518,705],[515,560],[395,545]]},sea:{box:[690,0,480,360],pts:[[1096,322],[1040,190],[846,200],[772,90],[985,82]]}},
-MS={u:"foot",n:4,s:MVSPD,g:"o",z:12},mscene=()=>{const W=MV[MOVE[MS.u].sea?"sea":"land"],[x,y,w,h]=W.box,im=document.querySelector("#mscene img");
+MS={u:"general",n:4,s:MVSPD,g:"o",z:12},mscene=()=>{const W=MV[MOVE[MS.u].sea?"sea":"land"],[x,y,w,h]=W.box,im=document.querySelector("#mscene img");
  im.src=document.querySelector(".map img").src;im.style.cssText=`width:${MW/w*100}%;left:${-x/w*100}%;top:${-y/h*100}%`;$("msvg").setAttribute("viewBox",W.box.join(" "));
- return moveScene($("msvg"),$("mcv"),W,{id:MS.u,c:isG(MS.u)?gc(MS.g,"#3f8fe0"):"#3f8fe0",n:MS.n,big:MS.u in MED,z:isG(MS.u)?GSIZE[MS.z]:0})};
-const move=p=>{$("m-g").style.display=$("m-z").style.display=isG(MS.u)?"":"none";for(const k of "unsgz")for(const b of $("m-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(MS[k])));$("msay").textContent=`The ${UNITART[MS.u].n} ${MOVE[MS.u].n}.`;const sc=mscene();fit($("mcv"));if(p)play($("mcv"),sc,MS.s);else sc.draw(0);return sc};
-[["u",AL.map(i=>[UNITART[i].n,i])],["g",SIDE],["z",DICE],["n",[["1 space",1],["2 spaces",2],["4 spaces",4]]],["s",[["Normal",MVSPD],["As in the game today",1]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{MS[k]=v;move(1)};$("m-"+k).append(b)}));
+ return moveScene($("msvg"),$("mcv"),W,{id:MS.u,c:isG(MS.u)?gc(MS.g,"#3f8fe0"):"#3f8fe0",n:MS.n,big:MS.u in MED,z:isG(MS.u)?GSIZE[MS.z]:isE(MS.u)?.387/.27:0})};
+const move=p=>{$("m-g").style.display=$("m-z").style.display=isG(MS.u)?"":"none";for(const k of "unsgz")for(const b of $("m-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(MS[k])));$("msay").textContent=`The ${nm(MS.u)} ${MOVE[MS.u].n}.`;const sc=mscene();fit($("mcv"));if(p)play($("mcv"),sc,MS.s);else sc.draw(0);return sc};
+names("m-u",i=>{MS.u=i;move(1)},EL.filter(i=>MOVE[i]));
+[["g",SIDE],["z",DICE],["n",[["1 space",1],["2 spaces",2],["4 spaces",4]]],["s",[["Normal",MVSPD],["As in the game today",1]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{MS[k]=v;move(1)};$("m-"+k).append(b)}));
 $("mgo").onclick=()=>move(1);move(0);
 /* tests look at single moments */
 window.ArtTest={move:(o,t)=>{Object.assign(MS,o);const s=move(0);s.draw(t<0?s.T-t:t*s.T);return s.T},scene:(o,t)=>{Object.assign(FS,o);fight(0);const s=scene();s.draw(t);return s.hit},surge:(k,t)=>SC[k].draw(t),range:(k,t)=>SC[k].range.draw(t),running:()=>RUN.size};
