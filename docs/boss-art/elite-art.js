@@ -576,13 +576,13 @@ var HBR = [["#ff4a1a", "#ff8a1e", "#ffc23a", "#fff0b0"], ["#6ac0ff", "#bfe9ff", 
 ATK.hydra = {
   n: "breathes fire, ice and poison out of its three mouths at once", hit: 1.32, end: 2.9,
   at: function (t) {
-    var u = abump(t, 0.12, 0.6, 1.95, 2.6), b = abump(t, 0.88, 1, 1.85, 2.05), w = Math.sin(t * 10) * u, back = 1 - 2 * akf(t, [0.15, 0, 0.6, 1, 2.05, 1, 2.6, 0]), j = Math.sin(t * 44) * 1.2 * b;
+    var u = abump(t, 0.12, 0.6, 1.95, 2.6), b = abump(t, 0.88, 1, 1.85, 2.05), w = Math.sin(t * 10) * u, j = Math.sin(t * 44) * 1.2 * b;
     return { x: -10 * abump(t, 0.4, 0.82, 0.9, 1.05) + 8 * b + j, y: -5 * u, r: akf(t, [0.4, 0, 0.85, -7, 1, 5, 1.9, 4, 2.5, 0]), k: {
-      "k-h0": [akf(t, [0.3, 0, 0.82, -20, 1, 8, 1.9, 5, 2.5, 0]) + 2.5 * w, 0, 2], "k-h1": [akf(t, [0.3, 0, 0.82, -14, 1, -3, 1.9, -5, 2.5, 0]) - 2.5 * w, -6, 6, 15 * u, -5 * u, 1, Math.abs(back) < 0.1 ? 0.1 : back], "k-h2": [akf(t, [0.3, 0, 0.82, -8, 1, 38, 1.9, 35, 2.5, 0]) + 2 * w, 6, 6, 5 * u, 3 * u],
-      "k-jaw": [26 * b, -2, 6], "k-fire": [0, 0, 0, 0, 0, Math.max(0.001, 1 - KIT.seg(t, 0.3, 0.5) + KIT.seg(t, 2.4, 2.7))], "k-w": [-16 * u - 10 * w, 8, 0], "k-tail": [8 * w, -32, 20] } };
+      "k-h0": [akf(t, [0.3, 0, 0.82, -20, 1, 12, 1.9, 9, 2.5, 0]) + 2.5 * w, 4, 4], "k-h1": [akf(t, [0.3, 0, 0.82, -24, 1, 7, 1.9, 4, 2.5, 0]) - 2.5 * w, 12, 8], "k-h2": [akf(t, [0.3, 0, 0.82, -20, 1, -4, 1.9, -7, 2.5, 0]) + 2 * w, 12, 16],
+      "k-jaw": [26 * b, -2, 6], "k-fire": [0, 0, 0, 0, 0, Math.max(0.001, 1 - KIT.seg(t, 0.3, 0.5) + KIT.seg(t, 2.4, 2.7))], "k-w": [-16 * u - 10 * w, 8, 0], "k-tail": [8 * w, -36, 20] } };
   },
   fx: function (c, t, S) {
-    var P = this.at(t), q = [apt(P, "k-h0", 33, -48), apt(P, "k-h1", 44, -26), apt(P, "k-h2", 56, -26)], y = [-26, 0, 24], i;
+    var P = this.at(t), q = [apt(P, "k-h0", 36, -48), apt(P, "k-h1", 68, -20), apt(P, "k-h2", 70, 11)], y = [-26, 0, 24], i;
     for (i = 0; i < 3; i++) {
       if (t > 0.45 && t < 0.98) KIT.orb(c, q[i][0], q[i][1], 1 + 5 * KIT.seg(t, 0.45, 0.98), HBR[i][1]);
       ebreath(c, t, 0.98 + i * 0.05, 1.98, q[i], S.x, S.y + y[i], HBR[i], i * 31, 24, 34);
@@ -592,14 +592,14 @@ ATK.hydra = {
     if (!S.miss) apuff(c, t, 1.9, S.x, ARG - 20, 8, 28, "#8f98a5", 0.7);
   },
 };
-DEFN.hydra = { n: "folds its wings, and all three heads snap at it", at: function (u, t) { var s = Math.sin(t * 30) * u; return { x: -6 * u, r: -3 * u, k: { "k-w": [70 * u, 8, 0, -8 * u, 10 * u], "k-h0": [-14 * u + 6 * s, 0, 2], "k-h1": [-10 * u - 6 * s, -6, 6], "k-h2": [-16 * u + 5 * s, 6, 6], "k-jaw": [20 * Math.max(0, s), -2, 6] } }; } };
+DEFN.hydra = { n: "folds its wings, and all three heads snap at it", at: function (u, t) { var s = Math.sin(t * 30) * u; return { x: -6 * u, r: -3 * u, k: { "k-w": [42 * u, 8, 4], "k-h0": [-14 * u + 6 * s, 4, 4], "k-h1": [-10 * u - 6 * s, 12, 8], "k-h2": [-16 * u + 5 * s, 12, 16], "k-jaw": [20 * Math.max(0, s), -2, 6] } }; } };
 DIE.hydra = {
   n: "loses one head after another, then its whole body gives way", t: 1.65,
   at: function (v) {
     var d = function (a) { var u = KIT.seg(v, a, a + 0.34); return u * u; }, f = KIT.ez(KIT.seg(v, 0.72, 1.12));
-    return { sy: 1 - 0.34 * f + 0.05 * abump(v, 1.12, 1.18, 1.2, 1.3), sx: 1 + 0.1 * f, r: 2.5 * Math.sin(v * 22) * afade(v, 0.3, 0.8), o: afade(v, 1.4, 1.65), k: { "k-h1": [-80 * d(0.02), -6, 6, 0, 5 * d(0.02)], "k-h2": [82 * d(0.24), 6, 6, 0, 5 * d(0.24)], "k-h0": [-8 * abump(v, 0.3, 0.42, 0.46, 0.6) + 112 * d(0.48), 0, 0, 0, 8 * d(0.48)], "k-jaw": [22, -2, 6], "k-fire": [0, 0, 0, 0, 0, Math.max(0.001, 1 - KIT.seg(v, 0, 0.2))], "k-w": [80 * f, 8, 0, 0, 8 * f], "k-tail": [-22 * f, -32, 20] } };
+    return { sy: 1 - 0.34 * f + 0.05 * abump(v, 1.12, 1.18, 1.2, 1.3), sx: 1 + 0.1 * f, r: 2.5 * Math.sin(v * 22) * afade(v, 0.3, 0.8), o: afade(v, 1.4, 1.65), k: { "k-h1": [58 * d(0.02), 12, 8, 4 * d(0.02), 0], "k-h2": [30 * d(0.24), 12, 16, 4 * d(0.24), 0], "k-h0": [-8 * abump(v, 0.3, 0.42, 0.46, 0.6) + 96 * d(0.48), 4, 4, 0, 8 * d(0.48)], "k-jaw": [22, -2, 6], "k-fire": [0, 0, 0, 0, 0, Math.max(0.001, 1 - KIT.seg(v, 0, 0.2))], "k-w": [48 * f, 8, 4], "k-tail": [-22 * f, -36, 20] } };
   },
-  fx: function (c, v, z) { apuff(c, v, 0.33, ART + 46, ARG, 5, 16 * z, DUST, 0.4); apuff(c, v, 0.55, ART - 46, ARG, 5, 16 * z, DUST, 0.4); apuff(c, v, 0.8, ART - 36, ARG, 6, 20 * z, DUST, 0.45); apuff(c, v, 1.05, ART, ARG, 14, 48 * z, DUST, 0.6); KIT.ring(c, v, 1.05, ART, ARG, 66 * z, DUST, 0.45, 4); if (v > 0.95) for (var i = 0; i < 3; i++) apuff(c, v, 0.98 + i * 0.07, ART + (i - 1) * 40, ARG - 10, 4, 14, HBR[i][1], 0.5); },
+  fx: function (c, v, z) { apuff(c, v, 0.33, ART + 46, ARG, 5, 16 * z, DUST, 0.4); apuff(c, v, 0.55, ART + 60, ARG, 5, 16 * z, DUST, 0.4); apuff(c, v, 0.8, ART + 50, ARG, 6, 20 * z, DUST, 0.45); apuff(c, v, 1.05, ART, ARG, 14, 48 * z, DUST, 0.6); KIT.ring(c, v, 1.05, ART, ARG, 66 * z, DUST, 0.45, 4); if (v > 0.95) for (var i = 0; i < 3; i++) apuff(c, v, 0.98 + i * 0.07, ART + (i - 1) * 40, ARG - 10, 4, 14, HBR[i][1], 0.5); },
 };
 MOVE.hydra = {
   n: "jumps into the air, flies low with slow, heavy wing beats and lands with a thud",
@@ -609,8 +609,8 @@ MOVE.hydra = {
     return {
       y: -27 * m.h - 8 * q + 4 * m.o, r: 9 * m.g * m.h - 5 * m.b, sx: 1 + 0.05 * m.b, sy: 1 - 0.13 * m.o - 0.15 * m.b,
       k: {
-        "k-w": [30 * f + 12 * m.o - 8 * m.h + 24 * m.b, 8, 4, 2 * m.h, -7 * m.h, 1 + 0.32 * m.h], "k-tail": [-24 * m.h + 9 * r, -32, 20], "k-l1": [L + 5 * r, -29, 20, 0, -3 * m.h], "k-l2": [L + 5 * q, 29, 20, 0, -3 * m.h], "k-l3": [L + 5 * q, -20, 20], "k-l4": [L + 5 * r, 20, 20],
-        "k-h0": [-13 * m.g + 5 * q + 14 * m.b, 0, 2], "k-h1": [-17 * m.g + 7 * r + 10 * m.b, -6, 6], "k-h2": [-10 * m.g + 7 * f + 14 * m.b, 6, 6], "k-jaw": [18 * m.b, -2, 6], "k-fire": [0, 0, 0, -10 * m.g, 0],
+        "k-w": [30 * f + 12 * m.o - 8 * m.h + 24 * m.b, 8, 4, 2 * m.h, -7 * m.h, 1 + 0.32 * m.h], "k-tail": [-24 * m.h + 9 * r, -36, 20], "k-l1": [L + 5 * r, -33, 20, 0, -3 * m.h], "k-l2": [L + 5 * q, 9, 20, 0, -3 * m.h], "k-l3": [L + 5 * q, -20, 20], "k-l4": [L + 5 * r, 20, 20],
+        "k-h0": [-13 * m.g + 5 * q + 14 * m.b, 4, 4], "k-h1": [-17 * m.g + 7 * r + 10 * m.b, 12, 8], "k-h2": [-10 * m.g + 7 * f + 14 * m.b, 12, 16], "k-jaw": [18 * m.b, -2, 6],
       },
     };
   },

@@ -256,16 +256,20 @@ var UNITART = {};
   var hleg = function (x, y, f, k) {
     return g(k, l("M" + x + " 20V" + (y - 11), o, 16.6) + l("M" + x + " 20V" + (y - 11), f, 12.2) + p("M" + (x - 8) + " " + y + "C" + (x - 9) + " " + (y - 8) + " " + (x + 9) + " " + (y - 9) + " " + (x + 12) + " " + y + "Z", f, o, 2) + BA.p("M" + (x + 2) + " " + y + "l2-4l2 4zM" + (x + 7) + " " + y + "l2-4l3 4z", "#f3e6c0", o, 0.9));
   };
+  /* seen from the side: tail and wings behind on the left, all three necks out of the chest on the right */
   UNITART.hydra = {
     n: "The Hydra", e: 1,
     m:
-      m(g("k-w", hwing)) +
-      g("k-tail", g("a-sx", l("M-30 20C-48 34-58 24-62 8", o, 15) + l("M-30 20C-48 34-58 24-62 8", HY, 10.4) + p("M-70 12C-76-2-66-10-65-24C-56-14-50-4-54 9Z", "#2a2030", o, 2))) +
+      g("", g("k-w", hwing), "translate(6,-2) scale(-.8,.8) rotate(-24)") +
+      g("k-tail", g("a-sx", l("M-36 20C-50 38-68 34-68 14", o, 15) + l("M-36 20C-50 38-68 34-68 14", HY, 10.4) + p("M-75 17C-79 4-70-3-70-16C-61-7-58 3-61 15Z", "#2a2030", o, 2))) +
       hleg(-20, 39, HYD, "k-l3") + hleg(20, 39, HYD, "k-l4") +
-      g("k-h1", hneck("M-8 10C-34 8-40-14-24-28", "#5a93c4") + g("", hhead("ice", "#a8dcf5", "#5a93c4"), "translate(-29,-31) scale(-.86,.86)")) + g("k-h2", hneck("M8 10C34 8 40-14 24-28", "#3f7d2a") + g("", hhead("poison", "#86cb4f", "#3f7d2a", "#d9ec8a"), "translate(29,-31) scale(.86)")) +
-      g("k-body", g("a-br", p("M-38 18C-40 0-22-6 0-6C22-6 41 1 41 18C40 34 24 35 0 35C-22 35-37 33-38 18Z", HY) + q("M-37 22C-16 31 18 30 40 15C41 31 24 35 0 35C-20 35-35 33-37 22Z", HYD) + l("M-28 6L-23 0L-18 6M-30 16L-25 10L-20 16M22 7L27 1L32 7", HYL, 2.4))) +
-      hleg(-29, 42, "#7058b3", "k-l1") + hleg(29, 42, "#7058b3", "k-l2") +
-      g("k-h0", hneck("M0 0C-13-10 9-24-2-46", "#8f2420", 18) + g("a-br", hhead("fire", "#e2513f", "#8f2420"), "translate(-3,-51)")) + g("k-col", p("M-20-5C-8 2 8 2 20-5L22 6C8 13-8 13-22 6Z", K, o, 2) + l("M-20 3C-8 9 8 9 20 3", "#f5ead0", 1.8) + c(0, 4, 4.6, GO, o, 1.7)) + g("k-fire", BA.p(BA.fl, "#ff9a3a", o, 1.6), "translate(42,-54) rotate(80) scale(.9)"),
+      g("k-h1", hneck("M12 8C34 6 14-18 36-20", "#5a93c4") + g("", hhead("ice", "#a8dcf5", "#5a93c4"), "translate(43,-23) scale(.74)")) +
+      g("k-h0", hneck("M4 4C-10-14 20-26 6-46", "#8f2420", 18) + g("a-br", hhead("fire", "#e2513f", "#8f2420"), "translate(7,-51) scale(.86)") + g("", g("k-fire", BA.p(BA.fl, "#ff9a3a", o, 1.6)), "translate(43,-53) rotate(80) scale(.75)")) +
+      g("k-body", g("a-br", p("M-46 18C-46 0-30-6-12-5C4-6 24-6 26 12C27 28 12 34-10 34C-32 36-45 34-46 18Z", HY) + q("M-45 22C-28 29 6 30 26 12C27 28 12 34-10 34C-32 36-44 34-45 22Z", HYD) + l("M-34 2L-29-4L-24 2M-20 0L-15-6L-10 0M-6 1L-1-5L4 1", HYL, 2.4))) +
+      hleg(-33, 42, "#7058b3", "k-l1") + hleg(9, 42, "#7058b3", "k-l2") +
+      g("", g("k-w", hwing), "translate(-2,2) scale(-.92,.92)") +
+      g("k-h2", hneck("M19 14C30 22 28 3 40 9", "#3f7d2a", 26) + g("", hhead("poison", "#86cb4f", "#3f7d2a", "#d9ec8a"), "translate(45,8) scale(.74)")) +
+      g("k-col", g("", p("M-20-5C-8 2 8 2 20-5L22 6C8 13-8 13-22 6Z", K, o, 2) + l("M-20 3C-8 9 8 9 20 3", "#f5ead0", 1.8) + c(0, 4, 4.6, GO, o, 1.7), "translate(12,8) rotate(-108) scale(.9)")),
   };
   UNITART.chimera = {
     n: "The Chimera", e: 1,

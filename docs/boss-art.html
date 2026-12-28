@@ -1089,16 +1089,20 @@ var UNITART = {};
   var hleg = function (x, y, f, k) {
     return g(k, l("M" + x + " 20V" + (y - 11), o, 16.6) + l("M" + x + " 20V" + (y - 11), f, 12.2) + p("M" + (x - 8) + " " + y + "C" + (x - 9) + " " + (y - 8) + " " + (x + 9) + " " + (y - 9) + " " + (x + 12) + " " + y + "Z", f, o, 2) + BA.p("M" + (x + 2) + " " + y + "l2-4l2 4zM" + (x + 7) + " " + y + "l2-4l3 4z", "#f3e6c0", o, 0.9));
   };
+  /* seen from the side: tail and wings behind on the left, all three necks out of the chest on the right */
   UNITART.hydra = {
     n: "The Hydra", e: 1,
     m:
-      m(g("k-w", hwing)) +
-      g("k-tail", g("a-sx", l("M-30 20C-48 34-58 24-62 8", o, 15) + l("M-30 20C-48 34-58 24-62 8", HY, 10.4) + p("M-70 12C-76-2-66-10-65-24C-56-14-50-4-54 9Z", "#2a2030", o, 2))) +
+      g("", g("k-w", hwing), "translate(6,-2) scale(-.8,.8) rotate(-24)") +
+      g("k-tail", g("a-sx", l("M-36 20C-50 38-68 34-68 14", o, 15) + l("M-36 20C-50 38-68 34-68 14", HY, 10.4) + p("M-75 17C-79 4-70-3-70-16C-61-7-58 3-61 15Z", "#2a2030", o, 2))) +
       hleg(-20, 39, HYD, "k-l3") + hleg(20, 39, HYD, "k-l4") +
-      g("k-h1", hneck("M-8 10C-34 8-40-14-24-28", "#5a93c4") + g("", hhead("ice", "#a8dcf5", "#5a93c4"), "translate(-29,-31) scale(-.86,.86)")) + g("k-h2", hneck("M8 10C34 8 40-14 24-28", "#3f7d2a") + g("", hhead("poison", "#86cb4f", "#3f7d2a", "#d9ec8a"), "translate(29,-31) scale(.86)")) +
-      g("k-body", g("a-br", p("M-38 18C-40 0-22-6 0-6C22-6 41 1 41 18C40 34 24 35 0 35C-22 35-37 33-38 18Z", HY) + q("M-37 22C-16 31 18 30 40 15C41 31 24 35 0 35C-20 35-35 33-37 22Z", HYD) + l("M-28 6L-23 0L-18 6M-30 16L-25 10L-20 16M22 7L27 1L32 7", HYL, 2.4))) +
-      hleg(-29, 42, "#7058b3", "k-l1") + hleg(29, 42, "#7058b3", "k-l2") +
-      g("k-h0", hneck("M0 0C-13-10 9-24-2-46", "#8f2420", 18) + g("a-br", hhead("fire", "#e2513f", "#8f2420"), "translate(-3,-51)")) + g("k-col", p("M-20-5C-8 2 8 2 20-5L22 6C8 13-8 13-22 6Z", K, o, 2) + l("M-20 3C-8 9 8 9 20 3", "#f5ead0", 1.8) + c(0, 4, 4.6, GO, o, 1.7)) + g("k-fire", BA.p(BA.fl, "#ff9a3a", o, 1.6), "translate(42,-54) rotate(80) scale(.9)"),
+      g("k-h1", hneck("M12 8C34 6 14-18 36-20", "#5a93c4") + g("", hhead("ice", "#a8dcf5", "#5a93c4"), "translate(43,-23) scale(.74)")) +
+      g("k-h0", hneck("M4 4C-10-14 20-26 6-46", "#8f2420", 18) + g("a-br", hhead("fire", "#e2513f", "#8f2420"), "translate(7,-51) scale(.86)") + g("", g("k-fire", BA.p(BA.fl, "#ff9a3a", o, 1.6)), "translate(43,-53) rotate(80) scale(.75)")) +
+      g("k-body", g("a-br", p("M-46 18C-46 0-30-6-12-5C4-6 24-6 26 12C27 28 12 34-10 34C-32 36-45 34-46 18Z", HY) + q("M-45 22C-28 29 6 30 26 12C27 28 12 34-10 34C-32 36-44 34-45 22Z", HYD) + l("M-34 2L-29-4L-24 2M-20 0L-15-6L-10 0M-6 1L-1-5L4 1", HYL, 2.4))) +
+      hleg(-33, 42, "#7058b3", "k-l1") + hleg(9, 42, "#7058b3", "k-l2") +
+      g("", g("k-w", hwing), "translate(-2,2) scale(-.92,.92)") +
+      g("k-h2", hneck("M19 14C30 22 28 3 40 9", "#3f7d2a", 26) + g("", hhead("poison", "#86cb4f", "#3f7d2a", "#d9ec8a"), "translate(45,8) scale(.74)")) +
+      g("k-col", g("", p("M-20-5C-8 2 8 2 20-5L22 6C8 13-8 13-22 6Z", K, o, 2) + l("M-20 3C-8 9 8 9 20 3", "#f5ead0", 1.8) + c(0, 4, 4.6, GO, o, 1.7), "translate(12,8) rotate(-108) scale(.9)")),
   };
   UNITART.chimera = {
     n: "The Chimera", e: 1,
@@ -3485,13 +3489,13 @@ var HBR = [["#ff4a1a", "#ff8a1e", "#ffc23a", "#fff0b0"], ["#6ac0ff", "#bfe9ff", 
 ATK.hydra = {
   n: "breathes fire, ice and poison out of its three mouths at once", hit: 1.32, end: 2.9,
   at: function (t) {
-    var u = abump(t, 0.12, 0.6, 1.95, 2.6), b = abump(t, 0.88, 1, 1.85, 2.05), w = Math.sin(t * 10) * u, back = 1 - 2 * akf(t, [0.15, 0, 0.6, 1, 2.05, 1, 2.6, 0]), j = Math.sin(t * 44) * 1.2 * b;
+    var u = abump(t, 0.12, 0.6, 1.95, 2.6), b = abump(t, 0.88, 1, 1.85, 2.05), w = Math.sin(t * 10) * u, j = Math.sin(t * 44) * 1.2 * b;
     return { x: -10 * abump(t, 0.4, 0.82, 0.9, 1.05) + 8 * b + j, y: -5 * u, r: akf(t, [0.4, 0, 0.85, -7, 1, 5, 1.9, 4, 2.5, 0]), k: {
-      "k-h0": [akf(t, [0.3, 0, 0.82, -20, 1, 8, 1.9, 5, 2.5, 0]) + 2.5 * w, 0, 2], "k-h1": [akf(t, [0.3, 0, 0.82, -14, 1, -3, 1.9, -5, 2.5, 0]) - 2.5 * w, -6, 6, 15 * u, -5 * u, 1, Math.abs(back) < 0.1 ? 0.1 : back], "k-h2": [akf(t, [0.3, 0, 0.82, -8, 1, 38, 1.9, 35, 2.5, 0]) + 2 * w, 6, 6, 5 * u, 3 * u],
-      "k-jaw": [26 * b, -2, 6], "k-fire": [0, 0, 0, 0, 0, Math.max(0.001, 1 - KIT.seg(t, 0.3, 0.5) + KIT.seg(t, 2.4, 2.7))], "k-w": [-16 * u - 10 * w, 8, 0], "k-tail": [8 * w, -32, 20] } };
+      "k-h0": [akf(t, [0.3, 0, 0.82, -20, 1, 12, 1.9, 9, 2.5, 0]) + 2.5 * w, 4, 4], "k-h1": [akf(t, [0.3, 0, 0.82, -24, 1, 7, 1.9, 4, 2.5, 0]) - 2.5 * w, 12, 8], "k-h2": [akf(t, [0.3, 0, 0.82, -20, 1, -4, 1.9, -7, 2.5, 0]) + 2 * w, 12, 16],
+      "k-jaw": [26 * b, -2, 6], "k-fire": [0, 0, 0, 0, 0, Math.max(0.001, 1 - KIT.seg(t, 0.3, 0.5) + KIT.seg(t, 2.4, 2.7))], "k-w": [-16 * u - 10 * w, 8, 0], "k-tail": [8 * w, -36, 20] } };
   },
   fx: function (c, t, S) {
-    var P = this.at(t), q = [apt(P, "k-h0", 33, -48), apt(P, "k-h1", 44, -26), apt(P, "k-h2", 56, -26)], y = [-26, 0, 24], i;
+    var P = this.at(t), q = [apt(P, "k-h0", 36, -48), apt(P, "k-h1", 68, -20), apt(P, "k-h2", 70, 11)], y = [-26, 0, 24], i;
     for (i = 0; i < 3; i++) {
       if (t > 0.45 && t < 0.98) KIT.orb(c, q[i][0], q[i][1], 1 + 5 * KIT.seg(t, 0.45, 0.98), HBR[i][1]);
       ebreath(c, t, 0.98 + i * 0.05, 1.98, q[i], S.x, S.y + y[i], HBR[i], i * 31, 24, 34);
@@ -3501,14 +3505,14 @@ ATK.hydra = {
     if (!S.miss) apuff(c, t, 1.9, S.x, ARG - 20, 8, 28, "#8f98a5", 0.7);
   },
 };
-DEFN.hydra = { n: "folds its wings, and all three heads snap at it", at: function (u, t) { var s = Math.sin(t * 30) * u; return { x: -6 * u, r: -3 * u, k: { "k-w": [70 * u, 8, 0, -8 * u, 10 * u], "k-h0": [-14 * u + 6 * s, 0, 2], "k-h1": [-10 * u - 6 * s, -6, 6], "k-h2": [-16 * u + 5 * s, 6, 6], "k-jaw": [20 * Math.max(0, s), -2, 6] } }; } };
+DEFN.hydra = { n: "folds its wings, and all three heads snap at it", at: function (u, t) { var s = Math.sin(t * 30) * u; return { x: -6 * u, r: -3 * u, k: { "k-w": [42 * u, 8, 4], "k-h0": [-14 * u + 6 * s, 4, 4], "k-h1": [-10 * u - 6 * s, 12, 8], "k-h2": [-16 * u + 5 * s, 12, 16], "k-jaw": [20 * Math.max(0, s), -2, 6] } }; } };
 DIE.hydra = {
   n: "loses one head after another, then its whole body gives way", t: 1.65,
   at: function (v) {
     var d = function (a) { var u = KIT.seg(v, a, a + 0.34); return u * u; }, f = KIT.ez(KIT.seg(v, 0.72, 1.12));
-    return { sy: 1 - 0.34 * f + 0.05 * abump(v, 1.12, 1.18, 1.2, 1.3), sx: 1 + 0.1 * f, r: 2.5 * Math.sin(v * 22) * afade(v, 0.3, 0.8), o: afade(v, 1.4, 1.65), k: { "k-h1": [-80 * d(0.02), -6, 6, 0, 5 * d(0.02)], "k-h2": [82 * d(0.24), 6, 6, 0, 5 * d(0.24)], "k-h0": [-8 * abump(v, 0.3, 0.42, 0.46, 0.6) + 112 * d(0.48), 0, 0, 0, 8 * d(0.48)], "k-jaw": [22, -2, 6], "k-fire": [0, 0, 0, 0, 0, Math.max(0.001, 1 - KIT.seg(v, 0, 0.2))], "k-w": [80 * f, 8, 0, 0, 8 * f], "k-tail": [-22 * f, -32, 20] } };
+    return { sy: 1 - 0.34 * f + 0.05 * abump(v, 1.12, 1.18, 1.2, 1.3), sx: 1 + 0.1 * f, r: 2.5 * Math.sin(v * 22) * afade(v, 0.3, 0.8), o: afade(v, 1.4, 1.65), k: { "k-h1": [58 * d(0.02), 12, 8, 4 * d(0.02), 0], "k-h2": [30 * d(0.24), 12, 16, 4 * d(0.24), 0], "k-h0": [-8 * abump(v, 0.3, 0.42, 0.46, 0.6) + 96 * d(0.48), 4, 4, 0, 8 * d(0.48)], "k-jaw": [22, -2, 6], "k-fire": [0, 0, 0, 0, 0, Math.max(0.001, 1 - KIT.seg(v, 0, 0.2))], "k-w": [48 * f, 8, 4], "k-tail": [-22 * f, -36, 20] } };
   },
-  fx: function (c, v, z) { apuff(c, v, 0.33, ART + 46, ARG, 5, 16 * z, DUST, 0.4); apuff(c, v, 0.55, ART - 46, ARG, 5, 16 * z, DUST, 0.4); apuff(c, v, 0.8, ART - 36, ARG, 6, 20 * z, DUST, 0.45); apuff(c, v, 1.05, ART, ARG, 14, 48 * z, DUST, 0.6); KIT.ring(c, v, 1.05, ART, ARG, 66 * z, DUST, 0.45, 4); if (v > 0.95) for (var i = 0; i < 3; i++) apuff(c, v, 0.98 + i * 0.07, ART + (i - 1) * 40, ARG - 10, 4, 14, HBR[i][1], 0.5); },
+  fx: function (c, v, z) { apuff(c, v, 0.33, ART + 46, ARG, 5, 16 * z, DUST, 0.4); apuff(c, v, 0.55, ART + 60, ARG, 5, 16 * z, DUST, 0.4); apuff(c, v, 0.8, ART + 50, ARG, 6, 20 * z, DUST, 0.45); apuff(c, v, 1.05, ART, ARG, 14, 48 * z, DUST, 0.6); KIT.ring(c, v, 1.05, ART, ARG, 66 * z, DUST, 0.45, 4); if (v > 0.95) for (var i = 0; i < 3; i++) apuff(c, v, 0.98 + i * 0.07, ART + (i - 1) * 40, ARG - 10, 4, 14, HBR[i][1], 0.5); },
 };
 MOVE.hydra = {
   n: "jumps into the air, flies low with slow, heavy wing beats and lands with a thud",
@@ -3518,8 +3522,8 @@ MOVE.hydra = {
     return {
       y: -27 * m.h - 8 * q + 4 * m.o, r: 9 * m.g * m.h - 5 * m.b, sx: 1 + 0.05 * m.b, sy: 1 - 0.13 * m.o - 0.15 * m.b,
       k: {
-        "k-w": [30 * f + 12 * m.o - 8 * m.h + 24 * m.b, 8, 4, 2 * m.h, -7 * m.h, 1 + 0.32 * m.h], "k-tail": [-24 * m.h + 9 * r, -32, 20], "k-l1": [L + 5 * r, -29, 20, 0, -3 * m.h], "k-l2": [L + 5 * q, 29, 20, 0, -3 * m.h], "k-l3": [L + 5 * q, -20, 20], "k-l4": [L + 5 * r, 20, 20],
-        "k-h0": [-13 * m.g + 5 * q + 14 * m.b, 0, 2], "k-h1": [-17 * m.g + 7 * r + 10 * m.b, -6, 6], "k-h2": [-10 * m.g + 7 * f + 14 * m.b, 6, 6], "k-jaw": [18 * m.b, -2, 6], "k-fire": [0, 0, 0, -10 * m.g, 0],
+        "k-w": [30 * f + 12 * m.o - 8 * m.h + 24 * m.b, 8, 4, 2 * m.h, -7 * m.h, 1 + 0.32 * m.h], "k-tail": [-24 * m.h + 9 * r, -36, 20], "k-l1": [L + 5 * r, -33, 20, 0, -3 * m.h], "k-l2": [L + 5 * q, 9, 20, 0, -3 * m.h], "k-l3": [L + 5 * q, -20, 20], "k-l4": [L + 5 * r, 20, 20],
+        "k-h0": [-13 * m.g + 5 * q + 14 * m.b, 4, 4], "k-h1": [-17 * m.g + 7 * r + 10 * m.b, 12, 8], "k-h2": [-10 * m.g + 7 * f + 14 * m.b, 12, 16], "k-jaw": [18 * m.b, -2, 6],
       },
     };
   },
@@ -3952,7 +3956,7 @@ var COME = {
   hydra: {
     n: "hatches from a huge egg, one head after another", t: 2, clip: 1,
     at: function (t) {
-      var b = t > 1.16, z = b ? akf(t, [1.16, 0.74, 1.36, 1.1, 1.5, 1]) : 0.74, w = Math.sin(t * 40) * abump(t, 0.12, 0.2, 0.36, 0.46), q = abump(t, 1.42, 1.54, 1.76, 1.94), o = b ? 1 : 0, h = function (t0, x) { var u = KIT.seg(t, t0, t0 + 0.16); return [akf(t, [t0, 0, t0 + 0.18, x, t0 + 0.32, -x * 0.6, t0 + 0.46, 0]) - 7 * q, 0, 6, x === 10 ? 0 : -x * 1.7 * (1 - KIT.seg(t, t0 + 0.05, t0 + 0.2)), 46 * (1 - KIT.ez(u)), 1, 1, t > t0 ? 1 : 0]; }, k = { "k-h1": h(0.46, -14), "k-h2": h(0.66, 14), "k-h0": h(0.86, 10), "k-jaw": [24 * q + 14 * abump(t, 0.94, 1, 1.04, 1.12), -2, 6], "k-w": [akf(t, [1.16, 96, 1.42, -14, 1.6, 0]) + 8 * Math.sin(t * 20) * q, 8, 4, 0, 0, 1, 1, o], "k-tail": [akf(t, [1.16, 60, 1.4, -16, 1.56, 0]), -32, 20, 0, 0, 1, 1, o], "k-body": [0, 0, 0, 0, 0, 1, 1, o], "k-col": [0, 0, 0, 0, 0, 1, 1, o], "k-fire": [0, 0, 0, 0, 0, Math.max(0.001, KIT.seg(t, 1.86, 1.98))] }, i;
+      var b = t > 1.16, z = b ? akf(t, [1.16, 0.74, 1.36, 1.1, 1.5, 1]) : 0.74, w = Math.sin(t * 40) * abump(t, 0.12, 0.2, 0.36, 0.46), q = abump(t, 1.42, 1.54, 1.76, 1.94), o = b ? 1 : 0, e = 1 - KIT.ez(KIT.seg(t, 1.14, 1.36)), h = function (t0, x, px, py, dx, dy) { var u = KIT.ez(KIT.seg(t, t0, t0 + 0.16)); return [akf(t, [t0, 0, t0 + 0.18, x, t0 + 0.32, -x * 0.6, t0 + 0.46, 0]) - 7 * q, px, py, dx * e, dy * e + 46 * (1 - u), 1, 1, t > t0 ? 1 : 0]; }, k = { "k-h1": h(0.46, -14, 12, 8, -44, -10), "k-h2": h(0.66, 14, 12, 16, -18, -36), "k-h0": h(0.86, 10, 4, 4, -8, -8), "k-jaw": [24 * q + 14 * abump(t, 0.94, 1, 1.04, 1.12), -2, 6], "k-w": [akf(t, [1.16, 96, 1.42, -14, 1.6, 0]) + 8 * Math.sin(t * 20) * q, 8, 4, 0, 0, 1, 1, o], "k-tail": [akf(t, [1.16, 60, 1.4, -16, 1.56, 0]), -36, 20, 0, 0, 1, 1, o], "k-body": [0, 0, 0, 0, 0, 1, 1, o], "k-col": [0, 0, 0, 0, 0, 1, 1, o], "k-fire": [0, 0, 0, 0, 0, Math.max(0.001, KIT.seg(t, 1.86, 1.98))] }, i;
       for (i = 1; i < 5; i++) k["k-l" + i] = [0, 0, 0, 0, 0, 1, 1, o];
       return { sx: z, sy: z * (1 - 0.1 * abump(t, 1.3, 1.36, 1.38, 1.5)), r: 6 * w, y: b ? -14 * abump(t, 1.16, 1.26, 1.27, 1.36) : 0, k: k };
     },
@@ -3973,7 +3977,7 @@ var COME = {
       cdust(c, t, 0.1, 0, 0, 7, 32, 0.4); cbit(c, t, 0.45, 0, -72, 7, 60, 0.8, shell); cbit(c, t, 1.15, 0, -34, 13, 104, 0.8, shell);
       KIT.flash(c, t, 1.15, 0, -44, 82, "#e6dcff", 0.3); cdust(c, t, 1.34, 0, 0, 13, 52, 0.5); KIT.ring(c, t, 1.34, 0, 0, 74, DUST, 0.42, 4);
       /* a first try at its three breaths */
-      [[36, -94, 74, -128], [-58, -72, -100, -88], [58, -72, 100, -88]].forEach(function (q, i) { ebreath(c, t, 1.5, 1.86, [q[0], q[1]], q[2], q[3], HBR[i], i * 20, 9, 18); });
+      [[36, -90, 84, -118], [68, -62, 116, -72], [70, -31, 116, -30]].forEach(function (q, i) { ebreath(c, t, 1.5, 1.86, [q[0], q[1]], q[2], q[3], HBR[i], i * 20, 9, 18); });
     },
   },
   chimera: {
