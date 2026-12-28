@@ -62,6 +62,31 @@ function apt(P, part, x, y) {
   R(P.r || 0, 0, 42);
   return [ARA + (P.x || 0) + x * ARF, ARG + (P.y || 0) + (y - 42) * ARF];
 }
+/* the round stone that lies in the arm of the Siege Engine (same drawing as k-rock in unit-art.js) */
+var ASTONE = null;
+function astone(c, x, y, r, rot) {
+  ASTONE = ASTONE || new Path2D("M3-10.6A11 11 0 0 1 5 9.6A15 15 0 0 0 3-10.6Z");
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+  c.scale(r / 11, r / 11);
+  c.beginPath();
+  c.arc(0, 0, 11, 0, 6.283);
+  c.fillStyle = "#9aa1a8";
+  c.fill();
+  c.fillStyle = "#6d747c";
+  c.fill(ASTONE);
+  c.lineWidth = 2.3;
+  c.strokeStyle = BA.o;
+  c.stroke();
+  c.beginPath();
+  c.moveTo(-6, -2);
+  c.lineTo(-3, 2);
+  c.lineWidth = 2;
+  c.strokeStyle = "#d5dade";
+  c.stroke();
+  c.restore();
+}
 var ATK = {
   foot: {
     n: "charges, levels its spear and thrusts", hit: 1.05,
@@ -153,18 +178,14 @@ var ATK = {
     },
   },
   priest: {
-    n: "lifts its sun staff and calls down a beam of light", hit: 1.25,
+    n: "lifts its sun staff and calls down a beam of light", hit: 0.95,
     at: function (t) {
       var up = abump(t, 0.2, 0.7, 1.6, 2.1);
       return { y: -4 * up, k: { "k-staff": [0, 0, 0, 0, -12 * up], "k-sun": [t > 0.3 && t < 2 ? (t - 0.3) * 160 * (1 - KIT.seg(t, 1.6, 2)) : 0, 31, -39, 0, 0, 1 + 0.4 * up], "k-hand": [34 * up, -14, -1, 0, -4 * up] } };
     },
     fx: function (c, t, S) {
-      var q = apt(this.at(t), "k-staff", 31, -39), g = abump(t, 0.4, 0.8, 1.5, 2), w = abump(t, 1.19, 1.27, 1.6, 1.95), i, top = S.miss ? S.y : ARG + 4;
+      var q = apt(this.at(t), "k-staff", 31, -39), g = abump(t, 0.4, 0.8, 1.5, 2), w = abump(t, 0.86, 0.97, 1.35, 1.7), i, top = S.miss ? S.y : ARG + 4;
       if (g > 0) KIT.flash(c, 0.35, 0, q[0], q[1], 34 * g, "#ffe07a", 1);
-      if (t > 0.7 && t < 1.2) {
-        var u = KIT.seg(t, 0.7, 1.15), p = KIT.arcPos(u, q[0], q[1] - 8, S.x, 6, 30);
-        KIT.orb(c, p[0], p[1], 5, "#ffe07a");
-      }
       if (w > 0) {
         var W = 26 * w, G = c.createLinearGradient(S.x - W, 0, S.x + W, 0);
         G.addColorStop(0, "rgba(255,224,122,0)");
@@ -183,8 +204,8 @@ var ATK = {
         }
         c.globalAlpha = 1;
       }
-      KIT.burst(c, t, 1.25, S.x, S.y, ["#fff6d0", "#ffe9a8", "#fff"], S.miss ? 8 : 16, 52, 0.6, 4);
-      if (!S.miss) KIT.ring(c, t, 1.25, S.x, ARG, 46, "#ffe07a", 0.6);
+      KIT.burst(c, t, 0.95, S.x, S.y, ["#fff6d0", "#ffe9a8", "#fff"], S.miss ? 8 : 16, 52, 0.6, 4);
+      if (!S.miss) KIT.ring(c, t, 0.95, S.x, ARG, 46, "#ffe07a", 0.6);
     },
   },
   warship: {
@@ -258,14 +279,14 @@ var ATK = {
         c.ellipse(p[0], ARG + 2, 14, 4, 0, 0, 6.283);
         c.fill();
         c.globalAlpha = 1;
-        KIT.rock(c, p[0], p[1], 12, u * 8);
+        astone(c, p[0], p[1], 11, 1.1 + u * 8);
       }
       if (t > 1.55) {
         var v = t - 1.55, i;
         if (v < 0.7) for (i = 0; i < 7; i++) {
           var a = -2.7 + i * 0.4, d = 78 * v;
           c.globalAlpha = 1 - v / 0.7;
-          KIT.rock(c, S.x + Math.cos(a) * d, ty + Math.sin(a) * d + v * v * 190, 4.6 - (i % 3), v * 12 + i);
+          astone(c, S.x + Math.cos(a) * d, ty + Math.sin(a) * d + v * v * 190, 4.6 - (i % 3), v * 12 + i);
         }
         c.globalAlpha = 1;
       }
@@ -665,6 +686,328 @@ function atkScene(svg, cv, o) {
     c.globalAlpha = 1;
   };
   return { draw: draw, hit: A.hit, len: Math.max(2.7, A.hit + 1.45), rest: function () { draw(0); if (kill) { [1, 2, 3].forEach(function (i) { g[i].setAttribute("opacity", 0); }); } } };
+}
+/* ----- Moves over the map -----
+   MOVE[id] = {n, at(m), fx(c, m, at)}: m = {t, T: how long the way takes (as in the game: 0.24 s a space and 0.13 s between two),
+   g: 0 to 1 = how much it is moving, o: 0 to 1 to 0 = setting off, b: 0 to 1 to 0 = coming to a stop, d: how far in units of the figure}.
+   The stop plays when the unit has already arrived, so it costs no time. at(t) = where it was at that moment.
+   Effects are drawn on a canvas under the figure, in units of the figure around the spot on the ground. */
+var MVEND = 0.5;
+function mvTrail(c, m, at, dt, life, fn) {
+  for (var i = Math.max(0, Math.ceil((m.t - life) / dt)); i * dt <= Math.min(m.t, m.T); i++) {
+    var u = (m.t - i * dt) / life, p;
+    if (u <= 0 || u >= 1) continue;
+    p = at(i * dt);
+    c.save();
+    c.translate(p[0], p[1]);
+    c.scale(m.z, m.z);
+    fn(u, i, p);
+    c.restore();
+  }
+}
+/* a puff of dust or foam */
+function mvPuff(c, u, x, y, r, col, al) {
+  /* a darker edge, so it can be seen on pale ground too */
+  r *= 0.65 + u * 0.9;
+  c.globalAlpha = (1 - u) * 0.34;
+  c.fillStyle = "#4a3826";
+  c.beginPath();
+  c.arc(x, y - u * 7, r * 1.22, 0, 6.283);
+  c.fill();
+  c.globalAlpha = Math.min(1, (1 - u) * (al || 0.6) * 1.45);
+  c.fillStyle = col;
+  c.beginPath();
+  c.arc(x, y - u * 7, r, 0, 6.283);
+  c.fill();
+}
+/* dust or spray to both sides on arrival, in the place of the unit */
+function mvStop(c, m, n, r, col) {
+  c.save();
+  c.translate(m.p[0], m.p[1]);
+  c.scale(m.z, m.z);
+  apuff(c, m.t, m.T - 0.03, 0, 0, n, r, col, 0.45);
+  c.restore();
+}
+var DUST = "#d8caa8", FOAM = "#e2fbff";
+var MOVE = {
+  foot: {
+    n: "marches with its spear forward and stamps to a halt",
+    at: function (m) {
+      var s = Math.sin(m.t * 27) * m.g;
+      return { y: -Math.abs(s) * 6, r: 7 * m.g - 5 * m.b, k: { "k-ll": [s * 36, -7, 24], "k-lr": [-s * 36, 8, 24], "k-spear": [22 * m.g, 28, 6, 0, -9 * m.b], "k-shield": [0, 0, 0, s * 2, -Math.abs(s) * 2] } };
+    },
+    fx: function (c, m, at) {
+      mvTrail(c, m, at, 0.115, 0.42, function (u, i) { mvPuff(c, u, i % 2 ? 7 : -7, 0, 7, DUST, 0.55); });
+      mvStop(c, m, 6, 20, DUST);
+    },
+  },
+  fighter: {
+    n: "rears up, gallops off and brakes in a cloud of dust",
+    at: function (m) {
+      var a = m.t * 24, s = Math.sin(a), q = Math.sin(a + 0.7);
+      return { y: -Math.max(0, Math.sin(a - 0.6)) * 11 * m.g, r: -16 * m.o + 6 * Math.sin(a + 1.4) * m.g - 9 * m.b, x: 4 * m.b, k: { "k-l1": [q * 44 * m.g - 14 * m.b, -26, 12], "k-l3": [s * 44 * m.g - 14 * m.b, -18, 14], "k-l2": [-s * 44 * m.g - 40 * m.o - 20 * m.b, 12, 12], "k-l4": [-q * 44 * m.g - 50 * m.o - 20 * m.b, 20, 10], "k-lance": [26 * m.g, -26, 0] } };
+    },
+    fx: function (c, m, at) {
+      mvTrail(c, m, at, 0.055, 0.5, function (u, i) { mvPuff(c, u, (KIT.rnd(i) - 0.5) * 34, -2 - KIT.rnd(i + 7) * 5, 10, DUST, 0.55); });
+      mvStop(c, m, 11, 36, DUST);
+    },
+  },
+  wizard: {
+    n: "glides over the ground on a swirl of magic",
+    at: function (m) {
+      return { y: -10 * m.g + 2 * Math.sin(m.t * 12) * m.g, r: 9 * m.g - 3 * m.b, k: { "k-staff": [10 * m.g, 13, 0, 0, -5 * m.o + 4 * m.b], "k-hand": [-30 * m.g, -13, 0], "k-hat": [-7 * m.g + 6 * m.b, 0, -30] } };
+    },
+    fx: function (c, m, at) {
+      mvTrail(c, m, at, 0.03, 0.55, function (u, i) {
+        var x = (KIT.rnd(i) - 0.5) * 40, y = -4 - KIT.rnd(i + 5) * 22 - u * 10, z = 5 * (1 - u);
+        c.globalAlpha = 1 - u;
+        KIT.trail(c, [[x - z, y], [x + z, y]], i % 2 ? "#7de8ff" : "#d8c2ff", 2.2);
+        KIT.trail(c, [[x, y - z], [x, y + z]], "#fff", 2.2);
+      });
+      if (m.g + m.b > 0) {
+        c.save();
+        c.translate(m.p[0], m.p[1]);
+        c.scale(m.z, m.z);
+        for (var i = 0; i < 3; i++) {
+          c.globalAlpha = 0.85 * Math.max(m.g, m.b * 0.8);
+          c.strokeStyle = ["#7de8ff", "#fff", "#c8a8ff"][i];
+          c.lineWidth = 3;
+          c.beginPath();
+          c.ellipse(0, -1 - i * 3, 34 - i * 8 + 14 * m.b, 9 - i * 2, 0, m.t * 13 + i * 2.1, m.t * 13 + i * 2.1 + 3.4);
+          c.stroke();
+        }
+        c.restore();
+      }
+    },
+  },
+  rogue: {
+    n: "ducks and dashes, half hidden in smoke",
+    at: function (m) {
+      var s = Math.sin(m.t * 34) * m.g, h = m.g * m.g;
+      return { y: 3 * m.o, sy: 1 - 0.16 * m.g - 0.08 * m.o - 0.1 * m.b, sx: 1 + 0.05 * m.g, r: 20 * m.g, o: 1 - 0.42 * h, k: { "k-ll": [s * 42, -8, 22], "k-lr": [-s * 42, 8, 22], "k-dl": [54 * m.g, -15, -2], "k-dr": [84 * m.g - 24 * m.b, 15, -2] } };
+    },
+    fx: function (c, m, at) {
+      /* its own shadow stays behind for a moment */
+      mvTrail(c, m, at, 0.05, 0.34, function (u) {
+        c.globalAlpha = 0.4 * (1 - u);
+        c.fillStyle = "#23252f";
+        c.beginPath();
+        c.moveTo(-24, 0);
+        c.quadraticCurveTo(-16, -40, 6, -72);
+        c.quadraticCurveTo(26, -56, 24, -30);
+        c.lineTo(20, 0);
+        c.fill();
+      });
+      mvTrail(c, m, at, 0.045, 0.5, function (u, i) { mvPuff(c, u, (KIT.rnd(i) - 0.5) * 24, -6 - KIT.rnd(i + 3) * 26, 10, i % 2 ? "#5d6274" : "#878ca0", 0.6); });
+      mvStop(c, m, 7, 24, "#6d7285");
+    },
+  },
+  priest: {
+    n: "walks with its staff, and small lights follow",
+    at: function (m) {
+      var s = Math.sin(m.t * 20) * m.g, k = Math.max(0, Math.sin(m.t * 20 + 0.8)) * m.g;
+      return { y: -Math.abs(s) * 4.5, r: 3 * m.g + 5 * s, k: { "k-staff": [8 * m.g - 13 * k, 14, -1, 5 * k, -9 * k + 3 * m.b], "k-sun": [m.d * 0.5, 31, -39, 0, 0, 1 + 0.25 * Math.max(m.g * 0.5, m.b)], "k-hand": [12 * s, -14, -1] } };
+    },
+    fx: function (c, m, at) {
+      mvTrail(c, m, at, 0.06, 0.7, function (u, i) {
+        var x = (KIT.rnd(i) - 0.5) * 34, y = -6 - KIT.rnd(i + 4) * 34 - u * 16;
+        c.globalAlpha = 0.3 * (1 - u);
+        c.fillStyle = "#ffe07a";
+        c.beginPath();
+        c.arc(x, y, 8 * (1 - u * 0.5), 0, 6.283);
+        c.fill();
+        c.globalAlpha = 1 - u;
+        c.fillStyle = "#fff6d0";
+        c.beginPath();
+        c.arc(x, y, 3.4 * (1 - u * 0.6), 0, 6.283);
+        c.fill();
+      });
+      if (m.b > 0) { c.save(); c.translate(m.p[0], m.p[1]); c.scale(m.z, m.z); KIT.ring(c, m.t, m.T, 0, 0, 40, "#ffe07a", 0.4, 3); c.restore(); }
+    },
+  },
+  warship: {
+    n: "rides over the waves with a foaming wake", sea: 1,
+    at: function (m) {
+      var a = m.t * 13;
+      return { y: Math.sin(a) * 5 * m.g, r: -9 * m.o - 5 * m.g + 6 * Math.cos(a) * m.g + 9 * m.b, k: {} };
+    },
+    fx: function (c, m, at) {
+      /* the wake: two lines that spread, foam between them */
+      [-1, 1].forEach(function (s) {
+        for (var i = 0; i < 14; i++) {
+          var t0 = m.t - i * 0.045, t1 = t0 - 0.045;
+          if (t1 < 0 || t0 > m.T + 0.02) continue;
+          var a = at(t0), b = at(t1), dx = a[0] - b[0], dy = a[1] - b[1], L = Math.hypot(dx, dy);
+          if (L < 0.05) continue;
+          var w0 = (4 + i * 1.5) * s, w1 = (5.5 + i * 1.5) * s;
+          c.globalAlpha = 0.85 * (1 - i / 14);
+          KIT.trail(c, [[a[0] - (dy / L) * w0, a[1] + (dx / L) * w0], [b[0] - (dy / L) * w1, b[1] + (dx / L) * w1]], FOAM, 2.6);
+        }
+      });
+      mvTrail(c, m, at, 0.04, 0.55, function (u, i) { mvPuff(c, u, (KIT.rnd(i) - 0.5) * 30, 3 + (KIT.rnd(i + 2) - 0.5) * 9, 6.5, FOAM, 0.6); });
+      if (m.g > 0) {
+        c.save();
+        c.translate(m.p[0], m.p[1]);
+        c.scale(m.z * m.f, m.z);
+        for (var i = 0; i < 7; i++) {
+          var u = (m.t * 3 + i / 7) % 1;
+          c.globalAlpha = m.g * (1 - u);
+          c.fillStyle = "#f4feff";
+          c.beginPath();
+          c.arc(52 + u * 16, -4 - 34 * u * (1 - u) * (1 + KIT.rnd(i)), 4 * (1 - u * 0.5), 0, 6.283);
+          c.fill();
+        }
+        c.restore();
+      }
+      if (m.b > 0) { c.save(); c.translate(m.p[0], m.p[1]); c.scale(m.z, m.z); KIT.ring(c, m.t, m.T, 0, 2, 70, FOAM, 0.48, 3); c.restore(); }
+    },
+  },
+  monster: {
+    n: "stomps along so the ground shakes",
+    at: function (m) {
+      var s = Math.sin(m.t * 17), a = s * m.g;
+      return { y: -Math.abs(a) * 9 + 3 * m.o, r: 9 * a + 5 * m.g, sy: 1 - 0.09 * m.b - 0.06 * m.o, k: { "k-ll": [a * 40, -11, 24], "k-lr": [-a * 40, 12, 24], "k-club": [-16 * a + 22 * m.g + 14 * m.b, 23, -3], "k-fist": [30 * a, -23, -3] } };
+    },
+    fx: function (c, m, at) {
+      mvTrail(c, m, at, 0.185, 0.46, function (u, i) {
+        c.globalAlpha = 0.6 * (1 - u);
+        c.strokeStyle = DUST;
+        c.lineWidth = 4 * (1 - u) + 1;
+        c.beginPath();
+        c.ellipse(i % 2 ? 11 : -11, 1, 10 + 30 * u, 3 + 9 * u, 0, 0, 6.283);
+        c.stroke();
+        for (var j = 0; j < 5; j++) mvPuff(c, u, (i % 2 ? 11 : -11) + Math.cos(j * 1.26) * 30 * Math.sqrt(u), Math.sin(j * 1.26) * 9 * u, 9, DUST, 0.65);
+      });
+      mvStop(c, m, 12, 38, DUST);
+    },
+  },
+  siege: {
+    n: "rolls on turning wheels and leaves tracks",
+    at: function (m) {
+      var j = Math.sin(m.t * 46) * m.g, w = m.d * 4.4;
+      return { x: 5 * m.b, y: -Math.abs(j) * 2.4, r: -4 * m.o + 1.6 * Math.sin(m.t * 31) * m.g + 5 * m.b, k: { "k-wheel": [w, 0, 0], "k-arm": [2.4 * j - 6 * m.o + 9 * m.b, 28, 12], "k-rock": [0, 0, 0, 0, -3 * m.b], "k-flag": [-8 * m.g + 7 * m.b, 36, 16] } };
+    },
+    fx: function (c, m, at) {
+      /* wheel tracks: short dark dashes that fade */
+      mvTrail(c, m, at, 0.02, 0.9, function (u, i) {
+        c.globalAlpha = 0.34 * (1 - u);
+        c.fillStyle = "#2a1c10";
+        c.fillRect(-32, 0, 9, 3);
+        c.fillRect(24, 0, 9, 3);
+      });
+      mvTrail(c, m, at, 0.05, 0.45, function (u, i) { mvPuff(c, u, (i % 2 ? 28 : -28) + (KIT.rnd(i) - 0.5) * 10, -2, 8, DUST, 0.5); });
+      mvStop(c, m, 8, 34, DUST);
+    },
+  },
+  storm: {
+    n: "spins along in its own wind",
+    at: function (m) {
+      var a = m.t * 24;
+      return { x: Math.sin(a * 0.5) * 3 * m.g, y: -5 * m.g, r: 13 * m.g + 5 * Math.sin(a) * m.g - 7 * m.b, sx: 1 + 0.1 * Math.sin(a) * m.g - 0.1 * m.o + 0.12 * m.b, sy: 1 + 0.08 * m.o - 0.06 * m.b, k: { "k-bl": [30 * Math.sin(a * 1.3) * m.g, -39, 0], "k-br": [-30 * Math.sin(a * 1.3) * m.g, 40, 0] } };
+    },
+    fx: function (c, m, at) {
+      mvTrail(c, m, at, 0.05, 0.5, function (u, i) {
+        c.globalAlpha = 0.8 * (1 - u);
+        c.strokeStyle = i % 2 ? "#fff" : "#cfe8f8";
+        c.lineWidth = 3.4 * (1 - u) + 0.8;
+        c.beginPath();
+        c.ellipse(0, -8 - (i % 3) * 17, 16 + u * 24 + (i % 3) * 8, 5 + u * 7, 0, i * 2.2 + u * 6, i * 2.2 + u * 6 + 2.6);
+        c.stroke();
+      });
+      mvTrail(c, m, at, 0.09, 0.6, function (u, i) { sgLeaf(c, Math.cos(i * 2 + u * 7) * (14 + 26 * u), -10 - 22 * u + Math.sin(i * 2 + u * 7) * 9, i + u * 9, 1 - u, i); });
+      if (m.b > 0) { c.save(); c.translate(m.p[0], m.p[1]); c.scale(m.z, m.z); KIT.ring(c, m.t, m.T, 0, 0, 60, "#e6f6ff", 0.45, 4); c.restore(); }
+    },
+  },
+  dragon: {
+    n: "takes off, flies there and lands",
+    at: function (m) {
+      var a = m.t * 19, f = Math.sin(a) * m.g;
+      return { y: -46 * m.h - 5 * f, r: 16 * m.g * m.h - 6 * m.b, sy: 1 - 0.12 * m.o - 0.1 * m.b, k: { "k-wr": [-34 * f + 10 * m.g + 26 * m.o - 22 * m.b, 13, -6], "k-wl": [34 * f - 10 * m.g - 26 * m.o + 22 * m.b, -13, -6], "k-head": [16 * m.g - 6 * m.b, 0, 0] } };
+    },
+    fx: function (c, m, at) {
+      c.save();
+      c.translate(m.p[0], m.p[1]);
+      c.scale(m.z, m.z);
+      c.globalAlpha = 0.34 * m.h;
+      c.fillStyle = "#000";
+      c.beginPath();
+      c.ellipse(0, 0, 40 - 10 * m.h, 8, 0, 0, 6.283);
+      c.fill();
+      c.restore();
+      c.save();
+      c.translate(at(0)[0], at(0)[1]);
+      c.scale(m.z, m.z);
+      apuff(c, m.t, 0.02, 0, 0, 9, 42, DUST, 0.5);
+      c.restore();
+      /* air that streams off the wings */
+      mvTrail(c, m, at, 0.06, 0.32, function (u, i) {
+        if (m.T < 0.3 && i < 1) return;
+        c.globalAlpha = 0.55 * (1 - u) * m.g;
+        c.strokeStyle = "#f2fbff";
+        c.lineWidth = 2.4;
+        c.beginPath();
+        c.arc(i % 2 ? 30 : -30, -66 - (i % 3) * 8, 7 + u * 9, 0.4, 2.7);
+        c.stroke();
+      });
+      mvStop(c, m, 10, 44, DUST);
+    },
+  },
+};
+/* W = {box, pts: the way over the map}; o = {id, c: colour, n: spaces}. svg holds the figure, cv lies under it. */
+function moveScene(svg, cv, W, o) {
+  var M = MOVE[o.id], z = (o.big ? 0.31 : 0.25) * (1160 / 540), pts = W.pts.slice(0, o.n + 1), n = pts.length - 1, T = 0.24 * n + 0.13 * (n - 1), c = cv.getContext("2d"), A = Math.min(0.12, T * 0.3), P = [], i, j;
+  /* a soft bend in every space instead of a corner */
+  for (i = 0; i < n; i++) for (j = 0; j <= 12; j++) {
+    if (i && !j) continue;
+    var u = j / 12, p = pts[Math.max(0, i - 1)], q = pts[i], r = pts[i + 1], s = pts[Math.min(n, i + 2)], k = 0.28;
+    var h = [2 * u * u * u - 3 * u * u + 1, u * u * u - 2 * u * u + u, -2 * u * u * u + 3 * u * u, u * u * u - u * u];
+    P.push([0, 1].map(function (d) { return h[0] * q[d] + h[1] * k * (i ? r[d] - p[d] : 2 * (r[d] - q[d])) + h[2] * r[d] + h[3] * k * (i + 2 <= n ? s[d] - q[d] : 2 * (r[d] - q[d])); }));
+  }
+  var L = [0];
+  for (i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  var all = L[L.length - 1], dist = function (t) {
+    /* speeds up, runs evenly, slows down */
+    t = Math.max(0, Math.min(T, t));
+    var v = all / (T - A);
+    return t < A ? (v * t * t) / (2 * A) : t > T - A ? all - (v * (T - t) * (T - t)) / (2 * A) : v * (t - A / 2);
+  }, at = function (t) {
+    var d = dist(t), i = 1;
+    while (i < L.length - 1 && L[i] < d) i++;
+    var u = (d - L[i - 1]) / (L[i] - L[i - 1] || 1), a = P[i - 1], b = P[i];
+    return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+  };
+  /* which way it looks: turns only when the way really goes left or right */
+  var F = [[0, 1]], f = 1;
+  for (i = 0; i < n; i++) {
+    var dx = pts[i + 1][0] - pts[i][0], w = Math.abs(dx) < 30 ? f : dx > 0 ? 1 : -1;
+    if (!i) { f = w; F[0][1] = w; }
+    else if (w !== f) {
+      f = w;
+      for (j = 0; j < 200 && dist((T * j) / 200) < L[i * 12]; j++);
+      F.push([(T * j) / 200, w]);
+    }
+  }
+  var face = function (t) {
+    var v = F[0][1];
+    for (var i = 1; i < F.length; i++) v = akf(t, [F[i][0] - 0.05, v, F[i][0] + 0.07, F[i][1]]);
+    return Math.abs(v) < 0.12 ? (v < 0 ? -0.12 : 0.12) : v;
+  };
+  svg.innerHTML = '<polyline points="' + P.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 11"/><g><ellipse rx="44" ry="8" cy="-1" fill="' + o.c + '" fill-opacity=".3" stroke="' + BA.o + '" stroke-width="5"/><ellipse rx="44" ry="8" cy="-1" fill="none" stroke="' + o.c + '" stroke-width="2.8"/></g><g>' + unitArt(o.id, o.c) + "</g>";
+  var g = svg.children;
+  var draw = function (t) {
+    var p = at(t), m = { t: t, T: T, z: z, p: p, f: face(t), d: dist(t) / z / 10, g: Math.min(KIT.seg(t, 0, A), 1 - KIT.seg(t, T - A * 0.7, T)), o: abump(t, 0, A * 0.6, A, A * 2.2), b: abump(t, T - 0.02, T + 0.09, T + 0.14, T + 0.42), h: Math.min(KIT.ez(KIT.seg(t, 0, Math.min(0.3, T * 0.45))), 1 - KIT.ez(KIT.seg(t, T - Math.min(0.3, T * 0.45), T))) }, k = cv.width / W.box[2], e = M.at(m), s = m.f < 0 ? -1 : 1;
+    e.x = (e.x || 0) * s;
+    e.sx = (e.sx || 1) * m.f;
+    apose(g[2], e, [p[0], p[1], z, z]);
+    g[1].setAttribute("transform", "translate(" + p[0].toFixed(1) + "," + p[1].toFixed(1) + ") scale(" + z.toFixed(3) + ")");
+    c.setTransform(k, 0, 0, k, -W.box[0] * k, -W.box[1] * k);
+    c.clearRect(W.box[0], W.box[1], W.box[2], W.box[3]);
+    if (t <= 0 || t >= T + MVEND) return;
+    c.lineCap = c.lineJoin = "round";
+    M.fx(c, m, at);
+    c.globalAlpha = 1;
+  };
+  return { draw: draw, hit: T + MVEND, len: T + MVEND, T: T, rest: function () { draw(T + MVEND); } };
 }
 /* ----- Storm surge -----
    W = {box: part of the map, sea, from: [x, y] of the surging unit, own: its space, to: index of the space that is hit, enter: [x, y] the enemy

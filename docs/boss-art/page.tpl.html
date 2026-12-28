@@ -39,6 +39,7 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 .scene{position:relative;overflow:hidden;border-radius:10px;background:#1b4a5b}.scene>svg,.scene>canvas{position:absolute;inset:0;width:100%;height:100%}
 .fight{aspect-ratio:2/1;background:linear-gradient(#274a58 0 76%,#3d5a4c 76%)}.fight.wet{background:linear-gradient(#274a58 0 76%,#1f6f8c 76%)}
 @media(max-width:820px){.stage{order:-1;position:sticky;top:0;z-index:2;background:var(--deep);padding-block:8px;gap:8px}}
+.s2{background:var(--band,#123543)}#mscene{aspect-ratio:4/3}#msay{min-height:3em}
 #sg-land,#sg-sea{aspect-ratio:25/21}.scene>img{position:absolute;display:block;max-width:none}#fsay{min-height:3em}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
 /* a short move, then still */
@@ -103,6 +104,22 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
    <div class="scene fight"><svg id="fsvg" viewBox="0 0 360 180" role="img" aria-label="The two units in battle"></svg><canvas id="fcv" aria-hidden="true"></canvas></div>
    <p id="fsay" aria-live="polite"></p>
    <div class="row"><button class="go" id="fgo">Play the attack</button></div>
+  </div>
+ </div>
+</div></section>
+<section class="band"><div class="in">
+ <h2>The moves</h2>
+ <p>Each unit crosses the map in its own way. A move takes exactly as long as in the game today: about a quarter of a second for one space, 1.4 seconds for four. The little stop at the end plays when the unit has already arrived.</p>
+ <div class="top">
+  <div class="tools">
+   <div class="row" id="m-u"><b>Unit</b></div>
+   <div class="row" id="m-n"><b>How far</b></div>
+   <div class="row" id="m-s"><b>Speed</b></div>
+  </div>
+  <div class="tools stage s2">
+   <div class="scene" id="mscene"><img alt="Part of the map with the way of the unit"><canvas id="mcv" aria-hidden="true"></canvas><svg id="msvg" aria-hidden="true"></svg></div>
+   <p id="msay" aria-live="polite"></p>
+   <div class="row"><button class="go" id="mgo">Play the move</button></div>
   </div>
  </div>
 </div></section>
@@ -234,8 +251,16 @@ const SC={};for(const k in SG){const W=SG[k],E=$("sg-"+k),im=E.querySelector("im
  im.src=document.querySelector(".map img").src;im.style.cssText=`width:${MW/w*100}%;left:${-x/w*100}%;top:${-y/h*100}%`;v.setAttribute("viewBox",W.box.join(" "));
  const sc=surgeScene(v,cv,cb,cr,W,{cs:"#3f8fe0",ce:"#d8574d"});SC[k]=sc;fit(cv,1.5);sc.draw(0);sc.range.draw(9);
  document.querySelector(`[data-sg=${k}]`).onclick=()=>play(cv,sc,1);document.querySelector(`[data-rg=${k}]`).onclick=()=>play(cr,sc.range,1)}
+/* moves over the map: one way on land, one at sea, both turn round once */
+const MV={land:{box:[180,410,480,360],pts:[[262,560],[395,640],[518,705],[515,560],[395,545]]},sea:{box:[690,0,480,360],pts:[[1096,322],[1040,190],[846,200],[772,90],[985,82]]}},
+MS={u:"foot",n:4,s:1},mscene=()=>{const W=MV[MOVE[MS.u].sea?"sea":"land"],[x,y,w,h]=W.box,im=document.querySelector("#mscene img");
+ im.src=document.querySelector(".map img").src;im.style.cssText=`width:${MW/w*100}%;left:${-x/w*100}%;top:${-y/h*100}%`;$("msvg").setAttribute("viewBox",W.box.join(" "));
+ return moveScene($("msvg"),$("mcv"),W,{id:MS.u,c:"#3f8fe0",n:MS.n,big:MS.u in MED})};
+const move=p=>{for(const k of "uns")for(const b of $("m-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(MS[k])));$("msay").textContent=`The ${UNITART[MS.u].n} ${MOVE[MS.u].n}.`;const sc=mscene();fit($("mcv"));if(p)play($("mcv"),sc,MS.s);else sc.draw(0);return sc};
+[["u",NU.map(i=>[UNITART[i].n,i])],["n",[["1 space",1],["2 spaces",2],["4 spaces",4]]],["s",[["Normal",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{MS[k]=v;move(1)};$("m-"+k).append(b)}));
+$("mgo").onclick=()=>move(1);move(0);
 /* tests look at single moments */
-window.ArtTest={scene:(o,t)=>{Object.assign(FS,o);fight(0);const s=scene();s.draw(t);return s.hit},surge:(k,t)=>SC[k].draw(t),range:(k,t)=>SC[k].range.draw(t),running:()=>RUN.size};
+window.ArtTest={move:(o,t)=>{Object.assign(MS,o);const s=move(0);s.draw(t<0?s.T-t:t*s.T);return s.T},scene:(o,t)=>{Object.assign(FS,o);fight(0);const s=scene();s.draw(t);return s.hit},surge:(k,t)=>SC[k].draw(t),range:(k,t)=>SC[k].range.draw(t),running:()=>RUN.size};
 $("play").onclick=()=>go($("mp"));
 document.addEventListener("click",e=>{if(e.target.closest("#jsw"))return jug(S.jug?0:1);const f=e.target.closest(".fig");if(f)go(f)});
 map();
