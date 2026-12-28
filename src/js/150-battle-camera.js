@@ -36,7 +36,7 @@ function camTo(t, ms) {
   }
   var t0 = performance.now();
   function step(now) {
-    var k = Math.min(1, (now - t0) / ms),
+    var k = Math.max(0, Math.min(1, (now - t0) / ms)),
       e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     camSet(
       f.map(function (v, i) {
@@ -1625,7 +1625,7 @@ function drawTokens() {
     if (!u.ghost && autoHid(u)) e.hd++;
     if (moveSel[u.id]) e.sl++;
   });
-  Object.keys(by).forEach(function (at) {
+  crHeartsLow(Object.keys(by)).forEach(function (at) {
     var c = cells[at],
       list = Object.keys(by[at])
         .map(function (k) {
@@ -1831,6 +1831,9 @@ function drawTokens() {
         TOKHD = 0;
         TOKMOD = null;
       });
+      if (CRDEFS[e.d] || (e.o === CRS && e.d === "guardian")) crTok(gi, e, x, y, 9.5 * sc * (e.el ? 1 : es), +at);
+      else if (e.o === CRS && crChAt(+at, e.d)) crChTok(gi, e, x, y, 9.5 * sc * es, crChAt(+at, e.d));
+      else {
       el(
         "circle",
         {
@@ -1858,6 +1861,7 @@ function drawTokens() {
         gi,
       );
       t.textContent = e.ic;
+      }
       if (e.n > 1) {
         var n = el(
           "text",
@@ -2018,7 +2022,7 @@ function strandFix() {
   if (!G || !G.units) return;
   var lost = 0;
   G.units.forEach(function (u) {
-    if (u.dead || u.on || u.owner === 9 || u.dice) return;
+    if (u.dead || u.on || noSeat(u.owner) || u.dice) return;
     var c = cells[u.at];
     if (!c || !c.sea || kw(u, "flying") || kw(u, "amphibious") || isSeaU(u) || walkSea(u.at, u.owner)) return;
     var t = G.units.filter(function (x) {
@@ -2270,7 +2274,7 @@ function rollSet(b, us) {
       }).length;
       for (i = 0; i < ne; i++) push(6);
     }
-    if (u.bd && typeof isBoss === "function" && isBoss(u)) {
+    if (u.bd && (isBoss(u) || u.def === "cr-god")) {
       /* every boss rolls one extra d6 for each enemy unit in the fight (counted every combat round) */
       var bne = inB(b).filter(function (x) {
         return !x.dead && x.owner !== u.owner && foe(x.owner, u.owner) && !x.stow;
@@ -2348,6 +2352,13 @@ function okT(b, src, only, l1, v) {
     });
   }
   if (!en.length) return [];
+  /* Dread Hulk (Corruption): castles are hit first, whatever their level */
+  if (!l1 && src.def === "cr-hulk") {
+    var cst = en.filter(function (u) {
+      return u.def === "castle" || u.def === "citadel";
+    });
+    if (cst.length) return cst;
+  }
   /* Cutthroat: in the first combat round the hits go to the highest level units */
   if (!l1 && (b.round === 0 || kw(src, "the infiltrator")) && kw(src, "cutthroat")) {
     /* castles are skipped; with nothing else there, the normal priority applies */
@@ -2431,7 +2442,7 @@ function dealHit(x, t, res, amt) {
   var wasO = t.owner,
     wasD = !!(t.dead || t.cd),
     /* what made this unit special, noted before it dies (attachments leave with it) for the battle summary */
-    bpre = !wasD && !t.dice && t.owner !== 9 ? unitBadges(t, t.owner) : [],
+    bpre = !wasD && !t.dice && !noSeat(t.owner) ? unitBadges(t, t.owner) : [],
     rv = dealHit0(x, t, res, amt);
   if (hr && (t.dead || t.cd)) hr.k = 1;
   if (!wasD && (t.dead || t.cd) && CTX && (G.battles || []).indexOf(CTX) >= 0) {
@@ -2461,7 +2472,7 @@ function rgSteal(x, t) {
   if (!x.u || tType(x.u) !== "rogue" || !tU(x.u, "rthief")) return;
   var me = x.u.owner;
   G.gold[me]++;
-  if (t.owner !== 9 && G.gold[t.owner] > 0) G.gold[t.owner]--;
+  if (!noSeat(t.owner) && G.gold[t.owner] > 0) G.gold[t.owner]--;
   log(F[me].name + "’s Rogue steals 1g.");
 }
 function dealHit0(x, t, res, amt) {
@@ -2476,7 +2487,7 @@ function dealHit0(x, t, res, amt) {
     (res.dice = res.dice || []).push("d" + lo);
     if (!t.dice.length) {
       t.dead = true;
-      res.kill.push("a Guardian");
+      res.kill.push("a " + guardName(t.owner));
       rgSteal(x, t);
     }
     return;
@@ -2906,7 +2917,7 @@ function qRun(b) {
         continue;
       }
       var gr = okGroups(ok);
-      if (!S.auto && x.u.owner !== 9 && gr.length > 1 && !isOff(x.u.owner) && !isBot(x.u.owner)) {
+      if (!S.auto && !noSeat(x.u.owner) && gr.length > 1 && !isOff(x.u.owner) && !isBot(x.u.owner)) {
         b.pk = { o: x.u.owner, ad: x.u.def, opts: gr };
         return false;
       }
@@ -3779,7 +3790,7 @@ function defaultLobby() {
     cfg: c,
     mt: "random",
     ms: "m",
-    set: { elites: true, milestone: true, bigboss: true, depths: true, cu1: true, cu4: true, fog: false, fogu: false, nocards: false, expand: false, w_cap: true, army: { fighter: 2 } },
+    set: { elites: true, milestone: true, bigboss: false, depths: true, cu1: true, cu4: true, fog: false, fogu: false, nocards: false, expand: false, w_cap: true, army: { fighter: 2 } },
   };
 }
 function myName() {
@@ -3831,11 +3842,12 @@ function setCfg(seat, p) {
   if (p.off !== undefined) {
     if (seat < 2 || seatTaken(seat) || NET.role === "guest") return "Only open seats can be removed.";
     var nv = !!p.off;
+    if (!nv && crMapOn() && lobOn() >= lobCap()) return CRFULL;
     if (!nv && lobOn() >= lobCap()) return "This map size allows up to " + lobCap() + " players. Pick a bigger map to add more.";
     if (nv) {
       var left = 0;
       for (var q2 = 1; q2 <= MAXP; q2++) if (q2 !== seat && !L.cfg[q2].off) left++;
-      if (left < 2) return "At least two kingdoms must play.";
+      if (left < 2 && !(L.set && L.set.cr)) return "At least two kingdoms must play.";
     }
     c.off = nv;
     if (!nv) {
@@ -4147,7 +4159,7 @@ function renderLobby() {
     w.ol.hidden = !(NET.role !== "guest" && k >= 2 && !guestSeat);
     w.oc.checked = !!c.off;
     w.oc.disabled = !!c.off && lobOn() >= lobCap();
-    w.oc.title = w.oc.disabled ? "This map size allows up to " + lobCap() + " players." : "";
+    w.oc.title = w.oc.disabled ? crMapOn() ? CRFULL : "This map size allows up to " + lobCap() + " players." : "";
     w.d.style.opacity = c.off ? ".5" : "";
     w.rd.hidden = !!c.off;
     if (!c.off) {
@@ -4356,6 +4368,7 @@ function loadMap(code) {
   if (NET.lobby) {
     NET.lobby.mt = t;
     NET.lobby.ms = zz;
+    NET.lobby.pz = false;
   }
   fresh(sd, t, zz);
   return "";
@@ -4393,6 +4406,15 @@ var LSET = [
     def: false,
   },
   {
+    k: "nodun",
+    t: "No dungeons",
+    d: "The map has no dungeons and no guardians. Those spaces are normal land. Dungeon depths and Dungeon treasure have no effect.",
+    def: false,
+    chg: function () {
+      fresh(S, MT, MSZ);
+    },
+  },
+  {
     k: "bosses",
     t: "World bosses",
     d: "Dungeons become normal land. Each kingdom gets a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. Beating one pays 50g (scaled by the boss\u2019s strength), 1 artifact and its Trophy card, and it returns 5 turns later.",
@@ -4408,7 +4430,7 @@ var LSET = [
     k: "bigboss",
     t: "Worldbound boss",
     d: "One extra boss sits in the middle of the map with double HP and 50% more dice. Beating it pays 100g (scaled by its strength), 1 artifact and the Trophy card of your own deck (taken from the player who held it), and the winner picks a player. The Worldbound boss then marches on that player\u2019s closest unit until someone beats it (a boss beaten while chasing pays only the gold and the artifact) or it destroys that player\u2019s capital, then walks back to the middle.",
-    def: true,
+    def: false,
   },
   {
     k: "biomefx",
@@ -4421,6 +4443,13 @@ var LSET = [
     t: "Map events",
     d: "Great events reshape the map for 5 turns at a time, for example frozen coasts, rising water, vines, walls of rock, portals or a falling star. The game opens with The Calm Before, which does nothing. From turn 5 a new event starts every 5 turns. Each is marked on the map 1 turn early, and the Events tab of the Codex lists them all.",
     def: false,
+  },
+  {
+    k: "evfast",
+    t: "Fast Map events",
+    d: "Turns 1 and 2 are calm. From turn 3 a new event starts every 3 turns and lasts 3 turns. Each is still marked on the map 1 turn early.",
+    def: false,
+    sub: "events",
   },
   {
     k: "milestone",
@@ -4463,12 +4492,14 @@ function renderSettings() {
       cb.addEventListener("change", function () {
         if (NET.role === "guest" || !NET.lobby) return;
         NET.lobby.set[o.k] = cb.checked;
+        if (o.chg) o.chg(cb.checked);
         render();
         broadcast();
       });
     });
   LSET.forEach(function (o) {
     var cb = $g("ls-" + o.k);
+    if (o.sub) cb.parentNode.hidden = !$g("ls-" + o.sub).checked;
     cb.checked = L.set[o.k] !== undefined ? !!L.set[o.k] : o.def;
     cb.disabled = NET.role === "guest";
   });

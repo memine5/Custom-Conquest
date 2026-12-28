@@ -46,16 +46,24 @@ function eliteBuyErr(d, k) {
 /* The Raider: hidden units and traps within 2 spaces are shown to its owner and allies */
 function raiderSees(s, at) {
   if (!G || !cells[at]) return false;
+  /* asked for every unit on the map: the cheap question (a Raider at all) comes first, once per unit type */
+  var is = {},
+    near = null;
   return G.units.some(function (u) {
-    if (u.dead || u.cd || !cells[u.at] || !(u.owner === s || allied(u.owner, s)) || !kw(u, "the raider")) return false;
-    if (u.at === at) return true;
-    var n1 = cells[u.at].nb;
-    return (
-      n1.indexOf(at) >= 0 ||
-      n1.some(function (w) {
-        return cells[w].nb.indexOf(at) >= 0;
-      })
-    );
+    var r = is[u.def];
+    if (r === undefined) r = is[u.def] = hasKw(def(u.def), "the raider");
+    if (!r || u.dead || u.cd || !(u.owner === s || allied(u.owner, s)) || !kw(u, "the raider")) return false;
+    if (!near) {
+      near = {};
+      near[at] = 1;
+      cells[at].nb.forEach(function (w) {
+        near[w] = 1;
+        cells[w].nb.forEach(function (x) {
+          near[x] = 1;
+        });
+      });
+    }
+    return !!near[u.at];
   });
 }
 (function () {

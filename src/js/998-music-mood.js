@@ -91,6 +91,7 @@ function mjNear(B, k, caps) {
   if (m.cap && own >= 2 && own >= t - 1) return true;
   if (m.dom && B.all && (B.land[k] * 100) / B.all >= domGoal() * 0.85) return true;
   if (m.koth && W.hold && W.hold.t && W.hold.t[k] >= Math.max(1, m.koth * 0.7)) return true;
+  if (m.race && G.turn >= m.race - 2 && raceLead() === k) return true;
   if (m.turn && G.turn >= m.turn - 1 && !B.dark) {
     var s = spaceScore(k);
     return B.ks.every(function (q) {
@@ -136,11 +137,17 @@ function mjTake(k, caps) {
 }
 function musJudge(k) {
   var r = { win: 0, danger: 0, why: [] };
+  /* the god's side feels the opposite of the team */
+  if (k === CRS && crOn() && crMe()) {
+    var tm = crJudge(actSeats()[0] || 1, r);
+    return { win: tm.danger, danger: tm.win, why: tm.why };
+  }
   if (!G || !G.units || !isSeat(k)) return r;
   var B = mjBoard(),
     caps = mjCaps(),
     free = sbFree();
   if (B.ks.indexOf(k) < 0) return r;
+  if (crOn()) return crJudge(k, r);
   function up(w, v, why) {
     if (v > r[w]) r[w] = v;
     r.why.push(why);

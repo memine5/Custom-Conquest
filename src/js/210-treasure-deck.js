@@ -121,7 +121,7 @@ function trow(id) {
 function tText(e) {
   var c = e.k && tdef(e.k),
     r = trow(e.row);
-  if (c) return c.t;
+  if (c) return crTx(c.t);
   return r ? "A: " + r.a.t + " B: " + r.b.t + " C: " + r.c.t : "";
 }
 function tName(e) {
@@ -154,7 +154,7 @@ function tHas(k, key) {
 }
 /* does a picked option of this unit's owner give the unit a keyword / take it away */
 function tU(u, key) {
-  if (!u || u.owner === 9) return false;
+  if (!u || noSeat(u.owner)) return false;
   return !!tHas(u.owner, key) || !!(u.tmp && u.tmp.indexOf(key) >= 0);
 }
 function tGrant(u, k) {
@@ -164,7 +164,7 @@ function tGrant(u, k) {
   });
 }
 function tLose(u, k) {
-  if (!G || u.owner === 9) return false;
+  if (!G || noSeat(u.owner)) return false;
   return TMOD.some(function (m) {
     return m[1] === tType(u) && m[2].indexOf(k) >= 0 && tU(u, m[0]);
   });
@@ -236,7 +236,7 @@ function autoHid(u) {
   var c = cells[u.at],
     near = !kw(u, "the infiltrator");
   return !G.units.some(function (x) {
-    return !x.dead && !x.cd && x.owner !== 9 && foe(x.owner, u.owner) && (x.at === u.at || (near && c.nb.indexOf(x.at) >= 0));
+    return !x.dead && !x.cd && !neut(x) && foe(x.owner, u.owner) && (x.at === u.at || (near && c.nb.indexOf(x.at) >= 0));
   });
 }
 function footNeg() {

@@ -104,7 +104,8 @@ function baiPick(gs, c, how) {
 }
 /* fly over a group: light its space and stop next to it, so the attack comes next move */
 function baiFly(u, g) {
-  baiLight(g.at);
+  /* once per move */
+  if (cwFirst(u)) baiLight(g.at);
   var fd = bossHops(u.at, null, true),
     near = cells[g.at].nb
       .filter(function (n) {
@@ -312,7 +313,9 @@ var BAI = {
         .filter(function (n) {
           return n !== u.at;
         });
-      u.rg = rs.length ? rs[Math.floor(Math.random() * rs.length)] : u.at;
+      /* one random space per move, chosen when Plan starts */
+      if (u.rgT !== G.turn || u.rg === u.at || c.dist[u.rg] === undefined) u.rg = rs.length ? rs[Math.floor(Math.random() * rs.length)] : u.at;
+      u.rgT = G.turn;
       return { goal: u.rg };
     },
     chase: function (L, u, q, goal) {
@@ -531,6 +534,7 @@ function baiMinionMove(L, chasing, q) {
     if (!t || t.at === m.at) return;
     var dg = bossHops(t.at, chasing ? null : inb, false),
       route = [m.at];
+    mv = cwMv(m, mv);
     for (var s = 0; s < mv && m.at !== t.at; s++) {
       var nx = cells[m.at].nb
         .filter(function (w) {
@@ -544,7 +548,10 @@ function baiMinionMove(L, chasing, q) {
       route.push(nx);
       if (gs.some(function (g) {
         return g.at === nx;
-      })) break;
+      })) {
+        cwStop(m);
+        break;
+      }
     }
     if (route.length > 1) bossGlide(m, route);
   });
@@ -786,7 +793,7 @@ CHCRUN.bbpath = function (k, o) {
     gl.apply(this, arguments);
     try {
       /* Veiled Stalker: covers every space it moves through and the spaces next to them with smoke */
-      if (typeof wbBig === "function" && wbBig(u) && baiDeck(u) === "smoke")
+      if (!(CW && CW.dry) && typeof wbBig === "function" && wbBig(u) && baiDeck(u) === "smoke")
         route.forEach(function (n) {
           smCover(bossSide(u), n);
           cells[n].nb.forEach(function (w) {

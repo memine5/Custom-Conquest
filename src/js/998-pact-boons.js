@@ -86,7 +86,7 @@ function paCapital(k) {
 function paFoeSpaces(k) {
   var out = [];
   G.units.forEach(function (u) {
-    if (!u.dead && !u.cd && u.owner !== 9 && u.owner !== k && foe(k, u.owner) && u.def !== "castle" && u.def !== "fort" && out.indexOf(u.at) < 0 && cells[u.at] && !cells[u.at].dungeon) out.push(u.at);
+    if (!u.dead && !u.cd && !neut(u) && u.owner !== k && foe(k, u.owner) && u.def !== "castle" && u.def !== "fort" && out.indexOf(u.at) < 0 && cells[u.at] && !cells[u.at].dungeon) out.push(u.at);
   });
   return out;
 }
@@ -111,7 +111,7 @@ function paAsk(k, eff, title, hint, opts, data) {
 function paBonus(k, cid, why) {
   var C = ensureCards();
   if (!cardById(cid)) return false;
-  if (!C.th) C.th = [];
+  C.th = C.th || seatArr(newList);
   if (!C.th[k]) C.th[k] = [];
   C.th[k].push(cid);
   log("🌹 " + F[k].name + " gains a bonus " + cardById(cid).name + (why ? " (" + why + ")" : "") + ".");
@@ -165,7 +165,7 @@ function paWallAround(k, n, owner, own) {
 }
 function paRichest(k, hi) {
   var o = seatKs().filter(function (x) {
-    return x !== k && x !== 9 && G.units.some(function (u) { return u.owner === x && !u.dead; });
+    return x !== k && !noSeat(x) && G.units.some(function (u) { return u.owner === x && !u.dead; });
   });
   o.sort(function (a, b) {
     return hi ? G.gold[b] - G.gold[a] : G.gold[a] - G.gold[b];
@@ -314,7 +314,7 @@ PAEFF.gift = {
   boon: function (k) {
     var ids = [];
     LIB.cards.forEach(function (c) {
-      if (c.deck && c.deck !== "pact" && c.deck !== "chaos" && FX[c.id] && c.phase && ids.indexOf(c.id) < 0) ids.push(c.id);
+      if (c.deck && c.deck !== "pact" && c.deck !== "chaos" && !crLeft(c.id) && FX[c.id] && c.phase && ids.indexOf(c.id) < 0) ids.push(c.id);
     });
     ids = paShuffle(ids).slice(0, 5);
     paAsk(
@@ -330,7 +330,7 @@ PAEFF.gift = {
   },
   bane: function (k) {
     seatKs().forEach(function (o) {
-      if (o !== k && o !== 9 && !isOff(o)) drawFor(o, 1);
+      if (o !== k && !noSeat(o) && !isOff(o)) drawFor(o, 1);
     });
     log("🌹 Every other player draws an Event card.");
   },
@@ -355,6 +355,11 @@ PAEFF.horror = {
 };
 PAEFF.tithe = {
   boon: function (k) {
+    if (crOn()) {
+      G.gold[k] += 10;
+      log("🌹 " + F[k].name + " takes 10g from the bank.");
+      return;
+    }
     var o = paRichest(k, true);
     if (o === undefined) return;
     var t = Math.min(10, G.gold[o]);
@@ -363,6 +368,7 @@ PAEFF.tithe = {
     log("🌹 " + F[k].name + " takes " + t + "g from " + F[o].name + ".");
   },
   bane: function (k) {
+    if (crOn()) return PAEFF.gold.bane(k);
     var o = paRichest(k, false);
     if (o === undefined) return;
     var t = Math.min(10, G.gold[k]);
@@ -379,7 +385,7 @@ PAEFF.hedge = {
     var n = paCapital(k);
     if (n < 0) return;
     var foes = seatKs().filter(function (o) {
-      return o !== k && o !== 9 && foe(k, o);
+      return o !== k && !noSeat(o) && foe(k, o);
     });
     var o = foes.length ? paRand(foes) : 9;
     cells[n].nb.forEach(function (w) {
@@ -397,7 +403,10 @@ PAPICK.hedge = function (k, it, v) {
 };
 PAEFF.turn = {
   boon: function (k) {
-    paAsk(k, "turn", "🌹 Pick an enemy group", "Turned Cloak: it becomes neutral.", paSpaceOpts(paFoeSpaces(k), "Enemy", "Its units become neutral."));
+    var sp = paFoeSpaces(k).filter(function (n) {
+      return chFoes(k, n).some(function (u) { return !crStrong(u); });
+    });
+    paAsk(k, "turn", "🌹 Pick an enemy group", "Turned Cloak: it becomes neutral.", paSpaceOpts(sp, "Enemy", "Its units become neutral."));
   },
   bane: function (k) {
     var g = paGroups(k).filter(function (n) {
@@ -416,6 +425,9 @@ PAEFF.turn = {
 PAPICK.turn = function (k, it, v) {
   var n = +v,
     us = chFoes(k, n);
+  us = us.filter(function (u) {
+    return !crStrong(u);
+  });
   us.forEach(function (u) {
     u.owner = 9;
   });
@@ -655,7 +667,7 @@ PAEFF.mask = {
     var out = r0.apply(this, arguments);
     try {
       out.forEach(function (x) {
-        if (!x.u || x.o === 9) return;
+        if (!x.u || neut(x.u)) return;
         var d = paSum("atk", x.o);
         if (paAct("skip1", x.o).length && b.round === 0 && !priClean(x.u)) {
           x.v = 0;
@@ -704,7 +716,7 @@ PAEFF.mask = {
   kw = function (u, key) {
     var h = k0.apply(this, arguments);
     try {
-      if (u && u.owner !== 9 && G.fx && G.fx.pae && G.fx.pae.length) {
+      if (u && !noSeat(u.owner) && G.fx && G.fx.pae && G.fx.pae.length) {
         if (key === "first strike" && !h && paAct("fs", u.owner).length) return true;
         if (key === "flying") {
           if (h && paAct("nofly", u.owner).length) return false;
@@ -718,7 +730,7 @@ PAEFF.mask = {
   mvOf = function (u) {
     var r = v0.apply(this, arguments);
     try {
-      if (u && u.owner !== 9 && r > 0 && G.fx && G.fx.pae && G.fx.pae.length) r = Math.max(0, r + (priClean(u) ? Math.max(0, paSum("mv", u.owner)) : paSum("mv", u.owner)));
+      if (u && !noSeat(u.owner) && r > 0 && G.fx && G.fx.pae && G.fx.pae.length) r = Math.max(0, r + (priClean(u) ? Math.max(0, paSum("mv", u.owner)) : paSum("mv", u.owner)));
     } catch (e) {}
     return r;
   };

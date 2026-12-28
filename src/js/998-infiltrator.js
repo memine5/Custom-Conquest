@@ -11,7 +11,7 @@ function ifMine(o, k) {
 function ifRecord() {
   if (!G || !G.units) return;
   G.units.forEach(function (u) {
-    if (u.def !== "infiltrator" || !u.mv || u.mv.s <= (u.tms || 0)) return;
+    if (u.def !== "infiltrator" || noSeat(u.owner) || !u.mv || u.mv.s <= (u.tms || 0)) return;
     u.tms = u.mv.s;
     if (u.mv.tp || !u.mv.r || u.mv.r.length < 2 || !ifUnit(u)) return;
     var f = ensureFx();

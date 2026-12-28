@@ -95,6 +95,7 @@ function renderWSet() {
       cb.addEventListener("change", function () {
         if (NET.role === "guest" || !NET.lobby) return;
         NET.lobby.set[o.k] = cb.checked;
+        if (o.chg) o.chg(cb.checked);
         render();
         broadcast();
       });
@@ -320,6 +321,7 @@ function winCheck(stage) {
       }
     }
   }
+  if (stage === "end" && m.race && G.turn >= m.race) return raceEnd(ks);
   if (stage === "end" && m.turn && G.turn >= m.turn) {
     var sc = ks
       .map(function (k) {
@@ -405,8 +407,9 @@ function renderWin() {
         (hh ? ", held by " + F[hh].name : ", unclaimed"),
     );
   }
+  if (m.race) p.push(raceBar(k));
   if (m.turn) p.push("Turn " + Math.min(G.turn, m.turn) + "/" + m.turn);
-  bar.textContent = "Win: " + p.join(" · ");
+  bar.textContent = crOn() ? "Goal: kill the god" : "Win: " + p.join(" · ");
 }
 
 function isOff(k) {
@@ -427,7 +430,7 @@ function winRank() {
   var W = G && G.win,
     m = (W && W.m) || {},
     over = (W && W.over) || {},
-    ks = actSeats(),
+    ks = crOn() ? G.cr.all.slice() : actSeats(),
     caps = cells.filter(function (c) {
       return c.cap;
     }),
@@ -441,6 +444,7 @@ function winRank() {
       dom: ld.o,
       domT: ld.t,
       koth: (W && W.hold && W.hold.t && W.hold.t[k]) || 0,
+      race: racePts(k),
       sp: spaceScore(k),
       gold: G.gold[k],
     };
@@ -455,6 +459,9 @@ function winRank() {
     koth: function (s) {
       return s.koth;
     },
+    race: function (s) {
+      return s.race * 1e6 + s.gold;
+    },
     turn: function (s) {
       return s.sp * 1e6 + s.gold;
     },
@@ -463,7 +470,7 @@ function winRank() {
   if (over.kind && m[over.kind]) order.push(over.kind);
   /* capitals only lead the standings when they are the only win condition (or ended the game); with others on, the
      other conditions rank first and capitals only break ties */
-  ["dom", "koth", "turn", "cap"].forEach(function (q) {
+  ["race", "dom", "koth", "turn", "cap"].forEach(function (q) {
     if (m[q] && order.indexOf(q) < 0) order.push(q);
   });
   var rows = ks.slice().sort(function (a, b) {
@@ -478,14 +485,14 @@ function winRank() {
     return st[b].sp - st[a].sp || st[b].gold - st[a].gold;
   });
   var cols = Object.keys(m).filter(function (q) {
-    return ["cap", "dom", "koth", "turn"].indexOf(q) >= 0;
+    return ["cap", "dom", "koth", "race", "turn"].indexOf(q) >= 0;
   });
   return {
     cols: cols,
     caps: caps.length,
     m: m,
     rows: rows.map(function (k, i) {
-      return { k: k, rank: over.kind === "ally" ? 1 : i + 1, s: st[k] };
+      return { k: k, rank: over.kind === "ally" ? 1 : over.kind === "cr" ? "" : i + 1, s: st[k] };
     }),
   };
 }

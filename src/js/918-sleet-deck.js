@@ -445,7 +445,7 @@ function slBreak(dm, self, idm, n, seat, sl, from, steps, hitAt, bl) {
       if (G && G.fx && t && !t.dice && CTX && (G.battles || []).indexOf(CTX) < 0 && slDomes().length) {
         var so = x && x.u ? x.u.owner : x ? x.o : 0,
           d = slDomes().filter(function (z) {
-            return z.hp > 0 && z.cells.indexOf(t.at) >= 0 && (foe(z.o, so) || so === 9);
+            return z.hp > 0 && z.cells.indexOf(t.at) >= 0 && (foe(z.o, so) || noSeat(so));
           })[0];
         if (d && so !== undefined) {
           d.hp -= 1;
@@ -477,7 +477,7 @@ function slBreak(dm, self, idm, n, seat, sl, from, steps, hitAt, bl) {
         domes.forEach(function (d) {
           rolls.forEach(function (x) {
             var so = x.u ? x.u.owner : x.o;
-            if (!x.hit || d.hp <= 0 || !(foe(d.o, so) || so === 9)) return;
+            if (!x.hit || d.hp <= 0 || !(foe(d.o, so) || noSeat(so))) return;
             x.hit = false;
             d.hp -= 1;
             absorbed++;
@@ -518,7 +518,7 @@ function slSnare(t, n, moved) {
 function slIceberg(t, n, moved) {
   var hit = 0;
   (moved || []).forEach(function (u) {
-    if (u.dead || !foe(t.o, u.owner) || u.owner === 9) return;
+    if (u.dead || !foe(t.o, u.owner) || neut(u)) return;
     u.left = 0;
     setSt(u, "Frozen", G.turn);
     hit++;
@@ -562,6 +562,8 @@ function slHuntRun() {
         ow = +ow;
         var dc = rndDice();
         G.units.push({ id: G.nid++, def: "guardian", owner: 9, at: sp, hp: dc.length, left: 0, dice: dc, full: dc.slice(), moved: true, hunt: G.turn });
+        /* against minions the guardian fights for the player who set the Trap */
+        if (ow === CRS) Object.assign(G.units[G.units.length - 1], { owner: h.o, ag: 1 });
         log("🐺 A dungeon guardian hunts " + F[ow].name + "’s units at " + cells[sp].name + ". They fight in the Combat phase.");
       });
     });
@@ -812,7 +814,7 @@ FX["sleet-tsunami"] = function (k, p) {
     cells[s].nb.forEach(function (w) {
       if (done[w] || cells[w].dungeon) return;
       var en = G.units.filter(function (u) {
-        return u.at === w && !u.dead && !u.cd && u.owner !== k && u.owner !== 9;
+        return u.at === w && !u.dead && !u.cd && u.owner !== k && !neut(u);
       });
       if (!en.length) return;
       done[w] = 1;

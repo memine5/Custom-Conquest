@@ -350,8 +350,9 @@ function startLobby() {
   for (var k2 = 1; k2 <= MAXP; k2++) a.push({ n: L.cfg[k2].kn || DEFN[k2], ci: L.cfg[k2].col });
   applyFac(a);
   G.off = seatArr(false);
-  for (var ok2 = 2; ok2 <= MAXP; ok2++)
-    if (L.cfg[ok2].off && !seatTaken(ok2)) {
+  for (var ok2 = 1; ok2 <= MAXP; ok2++)
+    /* gd = this seat plays the god: no kingdom (998-cr-godseat) */
+    if (L.cfg[ok2].off && (!seatTaken(ok2) || L.cfg[ok2].gd)) {
       G.off[ok2] = true;
       (function (o2) {
         G.units = G.units.filter(function (u) {
@@ -458,7 +459,7 @@ function fixChaos() {
 var HOWTO = [
   [
     "The goal",
-    "<p class='hwlead'>Rule a kingdom and win the map before your rivals do.</p><ul><li>Two to eight kingdoms share one map.</li><li>You win by meeting a <b>win condition</b> chosen in the lobby. The default is <b>Capital capture</b>: hold every capital on the map at once.</li><li><b>Knocked out</b> is also on by default: a player with no castle or Citadel left is out at once. Their units stay behind as neutral guards. The last kingdom standing wins.</li><li><b>Domination</b>: hold a set share of all land.</li><li><b>King of the hill</b>: hold the flag space (⚑) for a set number of turns in total.</li><li><b>Turn limit</b>: whoever has the most points when the last turn ends. A land space is worth 1 point and a sea space 0.25.</li><li>When the war is over, the <b>Chronicle</b> tells its story and gives every player an award.</li></ul>",
+    "<p class='hwlead'>Rule a kingdom and win the map before your rivals do.</p><ul><li>Two to eight kingdoms share one map.</li><li>You win by meeting a <b>win condition</b> chosen in the lobby. The lobby’s <b>Game mode</b> menu has ready-made rule sets, from a short Arcade game to a Boss rush. In <b>Classic</b> you win by <b>Capital capture</b>: hold every capital on the map at once.</li><li><b>Knocked out</b> is also on by default: a player with no castle or Citadel left is out at once. Their units stay behind as neutral guards. The last kingdom standing wins.</li><li><b>Domination</b>: hold a set share of all land.</li><li><b>King of the hill</b>: hold the flag space (⚑) for a set number of turns in total.</li><li><b>Turn limit</b>: whoever has the most points when the last turn ends. A land space is worth 1 point and a sea space 0.25.</li><li>When the war is over, the <b>Chronicle</b> tells its story and gives every player an award.</li></ul>",
     "🏆",
   ],
   [
@@ -468,7 +469,7 @@ var HOWTO = [
   ],
   [
     "Moving",
-    "<p class='hwlead'>Select a stack, then drag it to a highlighted space.</p><ul><li>A label over the space says what would happen there, or why the units can’t go there.</li><li>Click a space, then pick how many units go: all, half, or a stack of one type.</li><li><b>Conquer</b>: sends the selected units to every neutral or empty enemy space they can reach, nearest first.</li><li><b>Spread</b>: pick several reachable spaces, then press Go to deal the units out evenly between them.</li><li><b>Unmoved stacks</b>: in the Go step, a gold dot marks each of your stacks that hasn’t moved yet. Click the number on the Next phase button to go to the next one, or press <b>Stay</b> to leave a stack where it is this turn.</li><li>Drag land units onto your own <b>Warship</b> to board it. Units with <b>Flying</b> pass over enemies.</li><li>Moving into an enemy space stops your units there and starts a battle. Moving into an allied space is free.</li><li>In the Plan step, switch on <b>Run my plans when Go starts</b> to send your planned moves out by themselves. All plans advance one space at a time, and a group that meets enemy units stops there for a battle.</li><li>Think a space hides a trap or units? Hold Alt and click it, or press <b>Mark</b> and then the space, to leave a <b>mark</b> only you see. On a phone, press and hold the space, or use Mark in the Menu.</li></ul>",
+    "<p class='hwlead'>Select a stack, then drag it to a highlighted space.</p><ul><li>A label over the space says what would happen there, or why the units can’t go there.</li><li>Click a space, then pick how many units go: all, half, or a stack of one type.</li><li><b>Conquer</b>: sends the selected units to every neutral or empty enemy space they can reach, nearest first.</li><li><b>Spread</b>: pick several reachable spaces, then press Go to deal the units out evenly between them.</li><li><b>Unmoved stacks</b>: in the Go step, a gold dot marks each of your stacks that hasn’t moved yet. Click the number on the Next phase button to go to the next one, or press <b>Stay</b> to leave a stack where it is this turn.</li><li>Drag land units onto your own <b>Warship</b> to board it. Units with <b>Flying</b> pass over enemies.</li><li>Moving into an enemy space stops your units there and starts a battle. Moving into an allied space is free.</li><li>In the Plan step, switch on <b>Run my plans when Go starts</b> to send your planned moves out by themselves. All plans advance one space at a time, and a group that meets enemy units stops there for a battle.</li><li><b>Creatures</b> that move by themselves (bosses, allied guardians, minions and others) wait during Plan and walk when Go starts, together with the plans. A faint arrow shows where each one will probably go.</li><li>Think a space hides a trap or units? Hold Alt and click it, or press <b>Mark</b> and then the space, to leave a <b>mark</b> only you see. On a phone, press and hold the space, or use Mark in the Menu.</li></ul>",
     "🧭",
   ],
   [
@@ -518,11 +519,11 @@ var GTERMS = [
   ],
   [
     "World bosses",
-    "A lobby modifier that replaces dungeons. Each kingdom has a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. The kingdom that beats one gets 50g (scaled by the boss\u2019s strength), 1 artifact and its Trophy card. It returns 5 turns later.",
+    "A lobby modifier that replaces dungeons. Each kingdom has a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. The kingdom that beats one gets 50g (scaled by the boss\u2019s strength), 1 artifact and its Trophy card. It returns 5 turns later, or 3 in a Boss race.",
   ],
   [
     "Boss kingdoms",
-    "A win condition. Each player starts with the boss of their deck in their homeland and with that deck\u2019s Trophy card. The homeland is the boss\u2019s lair. The boss moves by itself, grows stronger every 5 turns and takes no damage from cards. Pick its behaviour in the Move phase by clicking it: Roam homeland, Guard, Chase another player or Hold position. A new behaviour starts next turn. A player whose boss is destroyed is out and gets no reward for it. The last player with a living boss wins.",
+    "A win condition. Each player starts with the boss of their deck in their homeland and with that deck\u2019s Trophy card. The homeland is the boss\u2019s lair. The boss moves by itself when Go starts, grows stronger every 5 turns and takes no damage from cards. Pick its behaviour in the Move phase by clicking it: Roam homeland, Guard, Chase another player or Hold position. A behaviour picked in the Plan step counts for this turn. A player whose boss is destroyed is out and gets no reward for it. The last player with a living boss wins.",
   ],
   [
     "Turn timer",
@@ -779,7 +780,7 @@ function codexDraw(B) {
       sm.appendChild(dot);
       sm.appendChild(mk("b", d.name));
       var n = cs.reduce(function (a, c) {
-        return a + (c.amount || 1);
+        return a + (crOutOf(c.id) ? 0 : c.amount || 1);
       }, 0);
       sm.appendChild(
         mk(
@@ -807,7 +808,9 @@ function codexDraw(B) {
           /* Lasting cards first, then by phase and name */
           var la = SEALIDS.lasting.indexOf(a.id) >= 0 ? 0 : 1,
             lb = SEALIDS.lasting.indexOf(b.id) >= 0 ? 0 : 1;
-          return la - lb || ph.indexOf(a.phase) - ph.indexOf(b.phase) || a.name.localeCompare(b.name);
+          var oa = crOutOf(a.id) ? 1 : 0,
+            ob = crOutOf(b.id) ? 1 : 0;
+          return oa - ob || la - lb || ph.indexOf(a.phase) - ph.indexOf(b.phase) || a.name.localeCompare(b.name);
         })
         .forEach(function (c) {
           var r = mk("div", null, "cxcard");
@@ -818,6 +821,11 @@ function codexDraw(B) {
           var sr2 = sealRow(c.id, "lib");
           if (sr2) r.appendChild(sr2);
           r.appendChild(mk("p", c.text || ""));
+          var why = crOutOf(c.id);
+          if (why) {
+            r.classList.add("cxout");
+            r.appendChild(mk("p", "Not in Corruption. " + why, "cxwhy"));
+          }
           if (cardFlav(c)) r.appendChild(mk("p", cardFlav(c), "cxflv"));
           try {
             var pvw = cardPreview(c.id);
@@ -832,7 +840,7 @@ function codexDraw(B) {
   body.appendChild(
     mk(
       "p",
-      "There are 15 Treasure cards, and every player has their own deck of them. A card that names a unit also affects its elite, except the Chimera. During the Draw phase, if your Event card hand is already full you draw a Treasure card instead (or win them from dungeons with the Dungeon treasure modifier). When you gain one, you pick one of its two options and the card becomes that option. It works for as long as you hold it, and can be sold for 5g to go back into your deck. The host sets how many you can hold (3 by default; with No deck, half of the Treasure and Event hand sizes added together).",
+      "There are 15 Treasure cards, and every player has their own deck of them. A card that names a unit also affects its elite, except the Chimera. During the Draw phase, if your Event card hand is already full you draw a Treasure card instead (or win them from dungeons with the Dungeon treasure modifier). When you gain one, you pick one of its three options and the card becomes that option. It works for as long as you hold it, and can be sold for 5g to go back into your deck. The host sets how many you can hold (3 by default; with No deck, half of the Treasure and Event hand sizes added together).",
       "hint",
     ),
   );
@@ -859,7 +867,7 @@ function helpOpen(which) {
     ov.setAttribute("aria-modal", "true");
     ov.setAttribute("aria-labelledby", "help-h");
     ov.innerHTML =
-      '<div class="hpnl"><div class="hphd"><h2 id="help-h" class="cxtitle">📜 Codex</h2><button type="button" id="hp-x" aria-label="Close">✕</button></div><div class="hptabs" role="tablist" aria-label="Codex sections"><button type="button" role="tab" data-cx="how">📖 How to play</button><button type="button" role="tab" data-cx="gl">📚 Glossary</button><button type="button" role="tab" data-cx="units">⚔️ Units</button><button type="button" role="tab" data-cx="decks">🃏 Decks</button><button type="button" role="tab" data-cx="treasure">💰 Treasure</button><button type="button" role="tab" data-cx="trophy">👑 Bosses</button><button type="button" role="tab" data-cx="regions">🌍 Regions</button><button type="button" role="tab" data-cx="events">🗺️ Events</button><button type="button" role="tab" data-cx="log">🆕 Changelog</button><button type="button" role="tab" data-cx="settings">⚙ Settings</button></div><div id="hp-body"></div></div>';
+      '<div class="hpnl"><div class="hphd"><h2 id="help-h" class="cxtitle">📜 Codex</h2><button type="button" id="hp-x" aria-label="Close">✕</button></div><div class="hptabs" role="tablist" aria-label="Codex sections"><button type="button" role="tab" data-cx="how">📖 How to play</button><button type="button" role="tab" data-cx="gl">📚 Glossary</button><button type="button" role="tab" data-cx="units">⚔️ Units</button><button type="button" role="tab" data-cx="decks">🃏 Decks</button><button type="button" role="tab" data-cx="treasure">💰 Treasure</button><button type="button" role="tab" data-cx="trophy">👑 Bosses</button><button type="button" role="tab" data-cx="regions">🌍 Regions</button><button type="button" role="tab" data-cx="events">🗺️ Events</button><button type="button" role="tab" data-cx="corr">🕸️ Corruption</button><button type="button" role="tab" data-cx="log">🆕 Changelog</button><button type="button" role="tab" data-cx="settings">⚙ Settings</button></div><div id="hp-body"></div></div>';
     document.body.appendChild(ov);
     document.getElementById("hp-x").addEventListener("click", helpClose);
     Array.prototype.forEach.call(ov.querySelectorAll("[data-cx]"), function (b) {
@@ -916,6 +924,10 @@ function helpShow(which) {
   }
   if (which === "events") {
     mevTab(B);
+    return;
+  }
+  if (which === "corr") {
+    crTab(B);
     return;
   }
   if (which === "regions") {
@@ -1550,6 +1562,7 @@ function initMenu() {
       return;
     }
     NET.lobby.ms = e.target.value;
+    NET.lobby.pz = false;
     perform({ a: "newmap" });
   });
   $g("l-map").addEventListener("click", function () {
@@ -1621,7 +1634,7 @@ function nextLabel() {
   var nb0 = 0,
     nx = PH[G.ph + 1 >= PH.length ? 1 : G.ph + 1];
   var btl = btCur();
-  if (btl && (!multi() || (NET.role === "guest" ? NET.seat : 1) === btl.k)) {
+  if (btl && !msOn() && (!multi() || (NET.role === "guest" ? NET.seat : 1) === btl.k)) {
     b.textContent = "\u23f1 End Bullet time";
     return;
   }
@@ -1747,7 +1760,7 @@ function sandboxTick() {
           c.own2 = 0;
           c.shp = null;
         }
-      } else if (!c.dungeon && k.length === 1 && k[0] !== 9 && (c.owner !== k[0] || c.own2)) {
+      } else if (!c.dungeon && k.length === 1 && !noSeat(k[0]) && (c.owner !== k[0] || c.own2)) {
         if (c.owner !== k[0]) log(F[k[0]].name + " captures " + c.name + ".");
         c.owner = k[0];
         c.own2 = 0;
@@ -1896,7 +1909,7 @@ function applyIntent0(from, it) {
       G.ready = G.ready || {};
       var rk = from || 1;
       var btc2 = btCur();
-      if (btc2 && btc2.k === rk) {
+      if (btc2 && btc2.k === rk && !msOn()) {
         btEnd();
         return "";
       }
@@ -2082,7 +2095,7 @@ function hidSweep() {
           !x.dead &&
           !x.cd &&
           !x.ph &&
-          x.owner !== 9 &&
+          !noSeat(x.owner) &&
           x.owner !== u.owner &&
           foe(x.owner, u.owner) &&
           (x.at === u.at || nb.indexOf(x.at) >= 0)
@@ -2230,10 +2243,10 @@ function exportMap(quick) {
       mt: MT,
       ms: MSZ,
       cells: cells.map(function (c) {
-        return Object.assign({}, c, { g: undefined, border: undefined });
+        return Object.assign({}, c, { g: undefined, border: undefined, ring: undefined, b2: undefined, b2p: undefined });
       }),
       regs: regs.map(function (r) {
-        return Object.assign({}, r, { tx: undefined });
+        return Object.assign({}, r, { tx: undefined, tx2: undefined });
       }),
     };
   return {
@@ -2242,12 +2255,12 @@ function exportMap(quick) {
     ms: MSZ,
     cells: JSON.parse(
       JSON.stringify(cells, function (k, v) {
-        return k === "g" || k === "border" ? undefined : v;
+        return k === "g" || k === "border" || k === "ring" || k === "b2" || k === "b2p" ? undefined : v;
       }),
     ),
     regs: JSON.parse(
       JSON.stringify(regs, function (k, v) {
-        return k === "tx" ? undefined : v;
+        return k === "tx" || k === "tx2" ? undefined : v;
       }),
     ),
   };
@@ -2258,6 +2271,15 @@ function importMap(m) {
   setSize(m.ms);
   cells = m.cells;
   regs = m.regs;
+  /* pieces of the sender's own drawing are made again here */
+  cells.forEach(function (c) {
+    delete c.ring;
+    delete c.b2;
+    delete c.b2p;
+  });
+  regs.forEach(function (r) {
+    delete r.tx2;
+  });
   mainLand = [];
   sel = -1;
   moveSel = {};
@@ -2508,6 +2530,8 @@ function hostSeat(c, hello) {
       for (k = 2; k <= MAXP; k++)
         if (!NET.seats[k] && NET.lobby.cfg[k] && NET.lobby.cfg[k].off && lobOn() < lobCap()) {
           NET.lobby.cfg[k].off = false;
+          /* the map needs a homeland for them */
+          if (ACT.indexOf(k) < 0) fresh(S, MT);
           seat = k;
           break;
         }
@@ -2629,7 +2653,7 @@ function hostGame(opts) {
       if (m.t === "hello") return;
       else if (m.t === "cfg") {
         if (NET.lobby && m.p && typeof m.p === "object") {
-          var ce = setCfg(seat, { kn: m.p.kn, col: m.p.col, dk: m.p.dk, rd: m.p.rd });
+          var ce = setCfg(seat, { kn: m.p.kn, col: m.p.col, dk: m.p.dk, rd: m.p.rd, vg: m.p.vg });
           if (ce) c.send({ t: "reject", msg: ce });
         }
       } else if (m.t === "act") {
@@ -2670,10 +2694,12 @@ function hostGame(opts) {
             }, hold),
           };
           log(
-            F[sd].name +
-              " lost their connection. Their kingdom is held for " +
-              Math.round(hold / 1000) +
-              " seconds; they can rejoin at any time.",
+            crGpSeat(sd)
+              ? crGpName() + " lost their connection. They can come back as the god at any time."
+              : F[sd].name +
+                  " lost their connection. Their kingdom is held for " +
+                  Math.round(hold / 1000) +
+                  " seconds; they can rejoin at any time.",
           );
           seatsChanged();
         } else {
@@ -2748,6 +2774,8 @@ function guestMsg(m) {
     if (m.m) chatGot(m.m);
   } else if (m.t === "ping") {
     if (m.p) pingShow(m.p);
+  } else if (m.t === "crcast") {
+    crHeard(m);
   } else if (m.t === "marks") {
     mrkGot(m.v);
   } else if (m.t === "map") {
@@ -2925,15 +2953,21 @@ function applyRoleUI() {
   var A = document.getElementById("actsel"),
     opts = [],
     k;
+  /* 100 + k = the champion of the fallen kingdom k (998-cr-champ) */
   if (NET.role === "guest") opts = [NET.seat];
-  else for (k = 1; k <= MAXP; k++) if (localOK(k)) opts.push(k);
-  if (opts.length && opts.indexOf(acting) < 0) acting = opts[0];
+  else {
+    for (k = 1; k <= MAXP; k++) if (localOK(k)) opts.push(k);
+    crLocals().forEach(function (q) {
+      opts.push(100 + q);
+    });
+  }
+  if (opts.length && opts.indexOf(acting) < 0 && acting !== CRS) acting = opts[0];
   var sig =
     opts.join(",") +
     "|" +
     opts
       .map(function (x) {
-        return F[x].name;
+        return x > 100 ? crChName(x - 100) : F[x].name;
       })
       .join(",");
   if (A.getAttribute("data-sig") !== sig) {
@@ -2941,12 +2975,12 @@ function applyRoleUI() {
     opts.forEach(function (x) {
       var o = document.createElement("option");
       o.value = x;
-      o.textContent = F[x].name;
+      o.textContent = x > 100 ? crChName(x - 100) : F[x].name;
       A.appendChild(o);
     });
     A.setAttribute("data-sig", sig);
   }
-  A.value = String(acting);
+  A.value = String(acting === CRS ? 100 + crMe() : acting);
   A.disabled = opts.length < 2;
   if (A.parentNode) A.parentNode.style.display = opts.length < 2 ? "none" : "";
   var h = NET.role !== "guest";

@@ -714,7 +714,8 @@ FX["forge-replica"] = function (k, p) {
 FXSPEC["forge-replica"] = ["fo_att", "fuid"];
 function foGuards(n) {
   return G.units.filter(function (u) {
-    return u.at === n && u.owner === 9 && !u.dead;
+    /* only units with guardian dice: a minion of the god can stand in a dungeon too */
+    return u.at === n && u.owner === 9 && !u.dead && !!u.dice;
   });
 }
 function foReveal(k, gs) {

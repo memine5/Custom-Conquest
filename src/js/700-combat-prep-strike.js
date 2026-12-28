@@ -3,7 +3,7 @@ function csOn() {
   return !!(G && !sbFree() && PH[G.ph] === "Combat" && (G.cs === "prep" || G.cs === "strike"));
 }
 function rwSeat(o) {
-  if (o === 9 || !F[o]) return false;
+  if (noSeat(o) || !F[o]) return false;
   if (multi()) return !!NET.seats[o];
   return localOK(o);
 }
@@ -182,6 +182,8 @@ function rwSideBtns(row, b, o, withRetreat) {
     rb.title = rtWhy(b, o, withRetreat);
   } else rb.title = "Retreating does not use up moves.";
   row.appendChild(rb);
+  /* a champion fights alone */
+  if (crChSeat(o)) return;
   var rf = rwBtn("➕ Reinforce", "", function () {
     RWOPEN = null;
     rfStart(b, o);
@@ -328,7 +330,7 @@ function rwOpened(bar, b) {
   var prep = csOn() && G.cs === "prep",
     any = false;
   b.sides.forEach(function (o) {
-    if (o === 9 || !ctl(o)) return;
+    if (noSeat(o) || !ctl(o)) return;
     var row = mk("div", null, "rwr");
     if (b.sides.filter(ctl).length > 1 || !multi()) row.appendChild(mk("span", F[o].name + ": ", "rwk"));
     rwSideBtns(row, b, o, !!(b.round || prep));

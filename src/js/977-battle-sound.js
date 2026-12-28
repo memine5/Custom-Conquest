@@ -8,6 +8,7 @@ var SNDBTFAM = {
   siege: "siege", juggernaut: "siege", castle: "siege", fort: "siege", citadel: "siege",
   monster: "beast", chimera: "beast", abomination: "beast", hydra: "beast",
   dragon: "dragon",
+  "cr-shade": "beast", "cr-lurker": "blade", "cr-watcher": "magic", "cr-hulk": "beast", "cr-wyrm": "dragon", "cr-god": "vault",
   firstguardian: "vault",
   storm: "storm", maelstrom: "storm",
   warship: "ship",

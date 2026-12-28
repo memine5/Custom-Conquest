@@ -8,6 +8,7 @@ var SNDKINDS = [
   ["chime", "Chimes and fanfares (ready, artifact found, chat)"],
   ["turn", "Turn, phase and gold sounds"],
   ["event", "Map event sounds"],
+  ["corr", "Corruption sounds"],
   ["battle", "Battle and dice sounds"],
   ["move", "Move and unit sounds"],
   ["ui", "Menu and interface sounds"],

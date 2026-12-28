@@ -25,9 +25,16 @@ var MEVL = [
   ["hoard", "\uD83D\uDCB0", "The Drowned Hoard", "Treasure lies on the marked sea space. When the event ends, the player with units there gains 1 artifact and 1 Treasure card."],
 ];
 var MEVLEN = 5,
+  MEVFAST = 3,
   MEVSIZE = 10,
   MEVSPAWN = false; /* true while this module itself spawns guardians */
+/* how many turns an event lasts in this game */
+function mevLen() {
+  return (G && G.mev && G.mev.len) || MEVLEN;
+}
 function mevDef(id) {
+  /* with Fast Map events the first event is marked on turn 2 */
+  if (id === "calm" && mevLen() !== MEVLEN) return MEVL[0].slice(0, 3).concat(MEVL[0][3].replace("turn 4", "turn " + (mevLen() - 1)));
   for (var i = 0; i < MEVL.length; i++) if (MEVL[i][0] === id) return MEVL[i];
   return null;
 }
@@ -72,7 +79,7 @@ function mevUnitsAt(n) {
 function mevOwnersAt(n) {
   var o = {};
   mevUnitsAt(n).forEach(function (u) {
-    if (u.owner !== 9) o[u.owner] = 1;
+    if (!noSeat(u.owner)) o[u.owner] = 1;
   });
   return Object.keys(o).map(Number);
 }
@@ -416,8 +423,9 @@ function mevFill() {
   }
 }
 /* switch the modifier on for this game */
-function mevInit() {
-  G.mev = { bag: [], q: [], cur: { id: "calm", from: 1, to: 4 }, nx: null, d: {}, fx: [], seq: 1, n: 0 };
+function mevInit(fast) {
+  var len = fast ? MEVFAST : MEVLEN;
+  G.mev = { bag: [], q: [], cur: { id: "calm", from: 1, to: len - 1 }, len: len, nx: null, d: {}, fx: [], seq: 1, n: 0 };
   mevFill();
   mevLog("Map events are on. " + mevName("calm") + ": " + mevDef("calm")[3]);
   mevAnim("calm", "start", {});
@@ -544,12 +552,14 @@ function mevUnit(tag) {
 }
 /* the neutral creature walks mv steps over land; score(cell) lower is better */
 function mevWalk(u, mv, score, ok) {
-  var route = [u.at];
+  var route = [u.at],
+    been = CW ? cwRec(u).r : route;
+  mv = cwMv(u, mv);
   for (var i = 0; i < mv; i++) {
     var at = u.at,
       here = score(at),
       nx = cells[at].nb.filter(function (w) {
-        return mevLandCell(w) && !cells[w].cap && !mevWall(at, w) && (!ok || ok(w)) && route.indexOf(w) < 0;
+        return mevLandCell(w) && !cells[w].cap && !mevWall(at, w) && (!ok || ok(w)) && been.indexOf(w) < 0;
       });
     nx.sort(function (a, b) {
       return score(a) - score(b) || a - b;
@@ -662,7 +672,7 @@ function mevGuardsHome() {
 function mevPayout(u, k) {
   if (u.mvpaid) return;
   u.mvpaid = 1;
-  if (!k || k === 9 || !G.gold.length) return;
+  if (!k || noSeat(k) || !G.gold.length) return;
   if (u.mvk === "goblin") {
     G.gold[k] += 20;
     var t = mevTreasure(k, 3);
@@ -681,7 +691,7 @@ function mevSkyMark() {
   var d = G.mev.d,
     ns = {};
   G.units.forEach(function (u) {
-    if (mevLive(u) && u.owner !== 9 && !u.on && mevLandCell(u.at) && !cells[u.at].cap) ns[u.at] = 1;
+    if (mevLive(u) && !noSeat(u.owner) && !u.on && mevLandCell(u.at) && !cells[u.at].cap) ns[u.at] = 1;
   });
   var l = Object.keys(ns).map(Number);
   d.mark = l.length ? mevRand(l) : mevRand(cells.map(function (c, n) { return n; }).filter(mevLandCell));
@@ -904,9 +914,9 @@ function mevTurn() {
     mevRun(MEVSTART, M.cur.id, M.cur);
   } else {
     if (mevOn(M.cur.id)) mevRun(MEVTURN, M.cur.id, M.cur);
-    if (!M.nx && M.q.length && G.turn >= M.cur.to && G.turn % MEVLEN === MEVLEN - 1) {
+    if (!M.nx && M.q.length && G.turn >= M.cur.to && G.turn % mevLen() === mevLen() - 1) {
       var id = M.q[0],
-        nx = { id: id, from: G.turn + 1, to: G.turn + MEVLEN };
+        nx = { id: id, from: G.turn + 1, to: G.turn + mevLen() };
       if (MEVMARK[id]) {
         try {
           var m = MEVMARK[id]();
@@ -945,18 +955,20 @@ function mevFlee(u, mv) {
   if (best === u.at) return;
   var route = [best];
   while (route[0] !== u.at) route.unshift(par[route[0]]);
-  u.at = best;
+  /* one step now, and a new look around before the next one */
+  if (CW) route = route.slice(0, 2);
+  u.at = route[route.length - 1];
   u.moved = true;
   try {
     bossGlide(u, route, route[0]);
   } catch (e) {}
 }
-/* creatures move at the start of the Move phase */
+/* creatures move when Go starts */
 function mevMovePhase() {
   if (mevOn("vaults")) mevRoamGuards();
   if (mevOn("goblin")) {
     var g = mevUnit("goblin");
-    if (g && !mevOwnersAt(g.at).length) mevFlee(g, 4);
+    if (g && !mevOwnersAt(g.at).length && cwMv(g, 4)) mevFlee(g, CW ? 4 - cwRec(g).used : 4);
   }
 }
 /* ---------- the blood moon ---------- */
@@ -1122,7 +1134,7 @@ function mevSync() {
   var td0 = trackDead;
   trackDead = function (t) {
     td0.apply(this, arguments);
-    if (!t || !mevOn("blood") || !t.owner || t.owner === 9 || isCastle(t)) return;
+    if (!t || !mevOn("blood") || !t.owner || noSeat(t.owner) || isCastle(t)) return;
     var d = def(t.def);
     if (!d || d.elite || cells[t.at].dungeon) return;
     (G.mev.blood = G.mev.blood || []).push({ def: t.def, at: t.at, t: G.turn });
@@ -1150,13 +1162,9 @@ function mevSync() {
   var np0 = nextPhase;
   nextPhase = function () {
     var t0 = G && G.turn,
-      p0 = G && G.ph,
       r = np0.apply(this, arguments);
     try {
-      if (G && G.mev && (G.turn !== t0 || G.ph !== p0)) {
-        if (G.turn !== t0) mevTurn();
-        if (PH[G.ph] === "Move") mevMovePhase();
-      }
+      if (G && G.mev && G.turn !== t0) mevTurn();
     } catch (e) {
       try {
         console.error(e);
@@ -1167,10 +1175,11 @@ function mevSync() {
   var sl0 = startLobby;
   startLobby = function () {
     var L = NET.lobby,
-      on = !!(L && L.set && L.set.events);
+      on = !!(L && L.set && L.set.events),
+      fast = !!(on && L.set.evfast);
     sl0.apply(this, arguments);
     if (on && !NET.lobby && G && !G.mev && NET.role !== "guest") {
-      mevInit();
+      mevInit(fast);
       commit();
     }
   };

@@ -22,7 +22,7 @@ G().ph=PH.indexOf('Combat');G().cs='prep';ok(/^Plan: Next Strike$/.test(lbl()),'
 G().cs='strike';ok(/^Strike: Next Conquest$/.test(lbl()),'solo Combat Strike: '+lbl());
 G().cs=null;G().ph=PH.indexOf('Draw');ok(/^Next: /.test(lbl()),'other phases unchanged: '+lbl());
 // 3 bigboss default
-ok(JSON.parse(w.__def).bigboss===true,'Worldbound boss is on in the default lobby settings');
+ok(JSON.parse(w.__def).bigboss===false,'Worldbound boss is off in the default lobby settings');
 // 2 hoard keeper: capped at 20g
 {const R=w.RealmTreasure,X=w.RealmTreasureC;G().units=G().units.filter(u=>u.owner===9||u.def==='castle');
  const lnd=C.findIndex((c,n)=>!c.sea&&!c.dungeon&&c.owner===1);

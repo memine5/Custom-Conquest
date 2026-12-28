@@ -134,7 +134,7 @@ CHCRUN.trophy = function (k, o) {
         G.gold[t.owner] += 1;
         log("🏆 Crimson Dagger: " + F[t.owner].name + " gains 1g.");
       }
-      if (G && G.bs && !wasD && t && t.dead && !t.dice && t.owner !== 9 && trophyHas(t.owner, "spark") && !cells[t.at].sea) {
+      if (G && G.bs && !wasD && t && t.dead && !t.dice && !noSeat(t.owner) && trophyHas(t.owner, "spark") && !cells[t.at].sea) {
         log("🏆 Tyrant’s Spark: " + F[t.owner].name + "’s fallen unit sets its space alight.");
         spIgnite(t.at, t.owner, 1);
       }
@@ -201,7 +201,7 @@ CHCRUN.trophy = function (k, o) {
     try {
       if (G && G.bs && b && u && b.at !== undefined && !priClean(u)) {
         var hit = inB(b).some(function (x) {
-          return !x.dead && x.owner !== 9 && trophyHas(x.owner, "undead") && foe(x.owner, u.owner);
+          return !x.dead && !noSeat(x.owner) && trophyHas(x.owner, "undead") && foe(x.owner, u.owner);
         });
         if (hit) {
           var i = MADTIERS.indexOf(f);
@@ -221,7 +221,7 @@ function tpHeartSync() {
   if (!G || !G.bs || !G.fx) return;
   [G.fx.iwall, G.fx.dome].forEach(function (L) {
     (L || []).forEach(function (x) {
-      var want = x.o && x.o !== 9 && trophyHas(x.o, "stone") ? 5 : 0,
+      var want = x.o && !noSeat(x.o) && trophyHas(x.o, "stone") ? 5 : 0,
         have = x.hb || 0;
       if (want !== have) {
         x.hp = Math.max(1, x.hp + want - have);
@@ -250,7 +250,7 @@ function tpWingsAny() {
   tbOf = function (u) {
     var v = tb0.apply(this, arguments);
     try {
-      if (G && G.bs && !u.dice && u.owner !== 9 && trophyHas(u.owner, "stone")) v += tpBuilt(u) ? 5 : 0;
+      if (G && G.bs && !u.dice && !noSeat(u.owner) && trophyHas(u.owner, "stone")) v += tpBuilt(u) ? 5 : 0;
     } catch (e) {}
     return v;
   };
@@ -258,12 +258,12 @@ function tpWingsAny() {
   var kw0 = kw;
   kw = function (u, k) {
     var h = kw0.apply(this, arguments);
-    if (!h && k === "amphibious" && G && G.bs && u && !u.dead && u.owner !== 9) {
+    if (!h && k === "amphibious" && G && G.bs && u && !u.dead && !noSeat(u.owner)) {
       try {
         if (trophyHas(u.owner, "sleet") && !hasSt(u, "Silenced")) return true;
       } catch (e) {}
     }
-    if (!h && k === "tough" && G && G.bs && u && !u.dead && !u.dice && u.def !== "guardian" && u.owner !== 9) {
+    if (!h && k === "tough" && G && G.bs && u && !u.dead && !u.dice && u.def !== "guardian" && !noSeat(u.owner)) {
       try {
         if (trophyHas(u.owner, "stone") && !hasSt(u, "Silenced")) return true;
       } catch (e) {}
@@ -273,7 +273,7 @@ function tpWingsAny() {
   var ah0 = autoHid;
   autoHid = function (u) {
     var h = ah0.apply(this, arguments);
-    if (h || !G || !G.bs || !u || u.dead || u.def === "guardian" || u.owner === 9) return h;
+    if (h || !G || !G.bs || !u || u.dead || u.def === "guardian" || noSeat(u.owner)) return h;
     try {
       if (
         trophyHas(u.owner, "sleet") &&
@@ -329,7 +329,7 @@ function tpWingsAny() {
     try {
       if (G && G.bs)
         G.units.forEach(function (u) {
-          if (u.dead || u.owner === 9 || !trophyHas(u.owner, "momentum")) return;
+          if (u.dead || noSeat(u.owner) || !trophyHas(u.owner, "momentum")) return;
           u.left = Math.max(0, mvOf(u) - (hasSt(u, "Slowed") && !priClean(u) ? 1 : 0) - stormPen(u));
           u.wg = G.turn;
         });

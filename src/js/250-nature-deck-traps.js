@@ -45,7 +45,7 @@ function trapOK(k, n, type) {
         return ownC(cells[w], k);
       })) &&
     !G.units.some(function (u) {
-      return u.at === n && !u.dead && u.owner !== k;
+      return u.at === n && !u.dead && u.owner !== k && !crMate(u, k);
     })
   );
 }
@@ -322,7 +322,7 @@ function fxNatOpts(k, kind, id, P, o) {
   if (kind === "eat2") {
     var sn = {};
     G.units.forEach(function (u) {
-      if (u.dead || u.cd || u.owner === k || u.owner === 9 || hidU(u) || sn[u.at]) return;
+      if (u.dead || u.cd || u.owner === k || offT(u, k) || hidU(u) || sn[u.at]) return;
       sn[u.at] = 1;
       o.push([u.at, cells[u.at].name]);
     });
@@ -332,7 +332,7 @@ function fxNatOpts(k, kind, id, P, o) {
     var sz = {},
       f = ensureFx();
     (f.dead || []).forEach(function (x) {
-      if (x.t !== G.turn || x.o === k || sz[x.at]) return;
+      if (x.t !== G.turn || x.o === k || sz[x.at] || (crOn() && x.o !== CRS)) return;
       var c = cells[x.at];
       if (!c || c.sea || c.dungeon) return;
       sz[x.at] = 1;
@@ -342,7 +342,7 @@ function fxNatOpts(k, kind, id, P, o) {
   }
   if (kind === "xuid") {
     G.units.forEach(function (u) {
-      if (u.dead || u.cd || u.dice || u.owner === k || u.owner === 9 || hidU(u)) return;
+      if (u.dead || u.cd || u.dice || u.owner === k || offT(u, k) || hidU(u)) return;
       var d = def(u.def);
       if (d && !d.elite && u.def !== "castle" && u.def !== "fort")
         o.push([u.id, F[u.owner].name + " " + d.name + " at " + cells[u.at].name]);
@@ -391,7 +391,7 @@ function fxNatOpts(k, kind, id, P, o) {
     var b = battleAt(+P.bbat);
     if (b)
       b.sides.forEach(function (q) {
-        if (q !== k && q !== 9) o.push([q, F[q].name]);
+        if (q !== k && foeSide(q, k, +P.bbat)) o.push([q, F[q].name]);
       });
     return true;
   }
@@ -402,7 +402,7 @@ function fxNatOpts(k, kind, id, P, o) {
   }
   if (kind === "auid") {
     G.units.forEach(function (u) {
-      if (u.dead || u.cd || u.dice || u.owner === 9 || hidU(u)) return;
+      if (u.dead || u.cd || u.dice || neut(u) || hidU(u) || crMate(u, k) || !crSetOK(u, id)) return;
       var d = def(u.def);
       if (d && u.def !== "castle" && u.def !== "fort" && !(id === "undead-silence" && d.elite))
         o.push([u.id, F[u.owner].name + " " + d.name + " at " + cells[u.at].name]);
@@ -567,7 +567,7 @@ FX["sleet-tsunami"] = function (k, p) {
     cells[s].nb.forEach(function (w) {
       if (done[w] || cells[w].dungeon) return;
       var en = G.units.filter(function (u) {
-        return u.at === w && !u.dead && !u.cd && u.owner !== k && u.owner !== 9;
+        return u.at === w && !u.dead && !u.cd && u.owner !== k && !offT(u, k);
       });
       if (!en.length) return;
       done[w] = 1;

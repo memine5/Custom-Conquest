@@ -20,7 +20,7 @@ function capFell(at, o, n) {
 function capText(at, o, n) {
   var h = cells[at].cap;
   if (n === h) return [F[h].name + " takes back their capital", "From " + F[o].name];
-  return ["The capital of " + F[h].name + " falls", n && isSeat(n) ? "Taken by " + F[n].name : n ? "Taken by the guardians" : "The castle is destroyed"];
+  return ["The capital of " + F[h].name + " falls", n && isSeat(n) ? "Taken by " + F[n].name : n ? (crOn() ? "The corruption takes it" : "Taken by the guardians") : "The castle is destroyed"];
 }
 function capScene(M, at, o, n) {
   var t = capText(at, o, n),

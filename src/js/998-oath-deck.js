@@ -192,7 +192,7 @@ function oaEachOn(fn) {
         b.oad = 1;
         var sm = b.sum;
         (sm.all || []).forEach(function (o) {
-          if (o === 9 || !oaOn(o)) return;
+          if (noSeat(o) || !oaOn(o)) return;
           var c = oaCount(o),
             lost = sm.lost && sm.lost[o];
           if ((sm.wins || []).indexOf(o) >= 0) c.bw++;
@@ -268,7 +268,7 @@ function oaEachOn(fn) {
   trackDead = function (u) {
     var r = td.apply(this, arguments);
     try {
-      if (u && u.owner !== 9 && oaOn(u.owner) && !u.dice) {
+      if (u && !noSeat(u.owner) && oaOn(u.owner) && !u.dice) {
         var f = oaFx();
         f.oad = (f.oad || []).filter(function (x) { return x.t === G.turn; });
         f.oad.push({ i: G.nid++, t: G.turn, o: u.owner, def: u.def, at: u.at });
@@ -802,9 +802,9 @@ CHCRUN.oapen = function (k, o) {
       f = G && G.fx;
     try {
       out.forEach(function (x) {
-        if (!x.u || x.o === 9) return;
+        if (!x.u || neut(x.u)) return;
         var d = 0;
-        if (oaFaith(x.o) >= 4 && b.round === 0) d += 1;
+        if (!noSeat(x.o) && oaFaith(x.o) >= 4 && b.round === 0) d += 1;
         if (f && f.oam)
           f.oam.forEach(function (m) {
             if (m.at !== b.at) return;
@@ -858,7 +858,7 @@ CHCRUN.oapen = function (k, o) {
 })();
 /* Radiant Aura: the first hit each turn against each space it covers (its unit's space and the ones next to it) is negated */
 function oaAuraBlock(t) {
-  if (!G.foA || !G.foA.length || t.owner === 9) return false;
+  if (!G.foA || !G.foA.length || noSeat(t.owner)) return false;
   var cov = G.foA.some(function (a) {
     if (a.c !== oaId("Radiant Aura")) return false;
     var c = G.units.filter(function (y) {
@@ -980,7 +980,7 @@ function oaAuraBlock(t) {
         pl.className = "oathpill" + (ok ? " ok" : "");
         pl.title = "Keep your Oath this turn to gain " + cur[2] + " Faith. Break it and you lose 1 Faith.";
         pl.innerHTML =
-          "<b>Oath of " + cur[1] + ".</b> " + cur[3] + " <i>Gain " + cur[2] + " Faith.</i>";
+          "<b>Oath of " + cur[1] + ".</b> " + crTx(cur[3]) + " <i>Gain " + cur[2] + " Faith.</i>";
         H.appendChild(pl);
       }
     } catch (e) {}

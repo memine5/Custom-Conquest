@@ -753,11 +753,12 @@ FX["stone-watchtowers"] = function (k, p) {
   var nu = 0,
     nt = 0;
   G.units.forEach(function (u) {
-    if (!u.dead && u.owner !== k && area[u.at] && u.hid) {
+    if (!u.dead && u.owner !== k && area[u.at] && u.hid && !crMate(u, k)) {
       u.hid = false;
       nu++;
     }
   });
+  nu += crExpose(area);
   G.units.forEach(function (u) {
     if (!u.dead && u.owner === 9 && u.def === "guardian" && area[u.at]) {
       u.seen = u.seen || [];
@@ -766,7 +767,7 @@ FX["stone-watchtowers"] = function (k, p) {
   });
   var before = (G.traps || []).length;
   G.traps = (G.traps || []).filter(function (t) {
-    return !(t.o !== k && area[t.at]);
+    return !(t.o !== k && area[t.at] && !(crOn() && allied(t.o, k)));
   });
   nt = before - G.traps.length;
   sX("stone-watchtowers", { at: cs.slice(0, 8) });

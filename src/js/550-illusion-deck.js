@@ -474,7 +474,7 @@ function ilSmoke(v) {
   return false;
 }
 function ilLook(u, v) {
-  if (!u || !G || u.owner === 9 || u.dice || rvAll(v)) return null;
+  if (!u || !G || neut(u) || u.dice || rvAll(v)) return null;
   if (ilSmoke(v) && !isCastle(u) && u.def !== "fort" && u.def !== "guardian") return ilRandDef(u);
   if (u.owner === v) return null;
   if (u.gl && def(u.gl)) return u.gl;
@@ -769,9 +769,10 @@ function capDecor() {
       G.units.forEach(function (u) {
         if (
           u.owner === k ||
-          u.owner === 9 ||
+          neut(u) ||
           !ilMobile(u) ||
           hidU(u) ||
+          crStrong(u) ||
           u.def === "foot" ||
           u.ilo ||
           cells[u.at].sea ||
@@ -788,13 +789,13 @@ function capDecor() {
       /* any group you can see: yours or an enemy's */
       var seen = {};
       G.units.forEach(function (u) {
-        if (u.dead || u.cd || u.owner === 9 || u.ph || !ilMobile(u)) return;
+        if (u.dead || u.cd || offT(u, k) || u.ph || !ilMobile(u)) return;
         if (u.owner !== k && hidU(u)) return;
         var key = u.at + "|" + u.owner;
         if (seen[key]) return;
         seen[key] = 1;
         var n2 = ilGrp(u.owner, u.at).filter(function (x) {
-          return x.owner === k || !hidU(x);
+          return x.owner === k || (!hidU(x) && !crStrong(x));
         }).length;
         if (n2) o.push([key, (u.owner === k ? "Your" : F[u.owner].name + "\u2019s") + " group at " + cells[u.at].name + " (" + n2 + " unit" + (n2 === 1 ? "" : "s") + ")"]);
       });
@@ -822,6 +823,8 @@ function capDecor() {
           d.lvl === 4 ||
           d.id === "fort" ||
           d.id === "guardian" ||
+          isAscForm(d) ||
+          isFusedForm(d) ||
           (d.cost || 0) > (ud.cost || 0) ||
           hasKw(d, "seaborne") !== isSeaU(u)
         )
@@ -835,7 +838,7 @@ function capDecor() {
         if (b.done) return;
         var os = {};
         inB(b).forEach(function (u) {
-          if (u.owner !== k && u.owner !== 9 && foe(k, u.owner)) os[u.owner] = 1;
+          if (u.owner !== k && !neut(u) && foe(k, u.owner)) os[u.owner] = 1;
         });
         Object.keys(os).forEach(function (q) {
           o.push([b.at + "|" + q, F[q].name + " at " + cells[b.at].name]);
@@ -1150,13 +1153,14 @@ FX["illusion-banish"] = function (k, p) {
   var pr = String(p.il_bg !== undefined ? p.il_bg : p.il_grp + "|" + k).split("|"),
     n = +pr[0],
     q = pr[1] === undefined ? k : +pr[1];
-  if (!cells[n] || !isSeat(q)) return "Pick a group to banish.";
+  if (!cells[n] || !(isSeat(q) || q === CRS)) return "Pick a group to banish.";
+  if (crOn() && isSeat(q) && q !== k) return "Pick your own group or an enemy group.";
   var sv = acting;
   acting = k;
   var g;
   try {
     g = ilGrp(q, n).filter(function (u) {
-      return q === k || !hidU(u);
+      return q === k || (!hidU(u) && !crStrong(u));
     });
   } finally {
     acting = sv;
@@ -1210,7 +1214,7 @@ FX["illusion-misdirection"] = function (k, p) {
   var s = String(p.il_eg || "").split("|"),
     at = +s[0],
     o = +s[1];
-  if (!battleAt(at) || !isSeat(o) || !foe(k, o)) return "Pick an enemy group in a battle.";
+  if (!battleAt(at) || !foeSide(o, k, at)) return "Pick an enemy group in a battle.";
   var f = ensureFx();
   f.ilhalf = (f.ilhalf || []).filter(function (h) {
     return h.t === G.turn;
@@ -1239,6 +1243,8 @@ FX["illusion-masquerade"] = function (k, p) {
     d.elite ||
     d.lvl === 4 ||
     d.id === "fort" ||
+    isAscForm(d) ||
+    isFusedForm(d) ||
     (d.cost || 0) > (ud.cost || 0) ||
     hasKw(d, "seaborne") !== isSeaU(u)
   )
@@ -1260,7 +1266,8 @@ FX["illusion-polymorph"] = function (k, p) {
   if (
     !u ||
     u.owner === k ||
-    u.owner === 9 ||
+    neut(u) ||
+    crStrong(u) ||
     !ilMobile(u) ||
     u.def === "foot" ||
     u.ilo ||

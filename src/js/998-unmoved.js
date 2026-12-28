@@ -37,7 +37,7 @@ function umList() {
       if (p.o === acting) p.ids.forEach(function (id) { plan[id] = 1; });
     });
   G.units.forEach(function (u) {
-    if (u.dead || u.cd || u.on || u.owner !== acting || u.def === "castle" || u.def === "guardian" || plan[u.id] || !(u.left > 0) || umMoved(u) || umStayed(u)) return;
+    if (u.dead || u.cd || u.on || !crOwn(u) || u.def === "castle" || u.def === "guardian" || plan[u.id] || !(u.left > 0) || umMoved(u) || umStayed(u)) return;
     var k = u.at + "|" + u.def,
       e = by[k];
     if (!e) {
@@ -103,7 +103,7 @@ function umNext() {
 /* the units Stay is about: the selected ones, else every own unit in the chosen space */
 function umPick() {
   if (!umOn()) return [];
-  var own = G.units.filter(function (u) { return !u.dead && u.owner === acting && !u.on && u.left > 0 && u.def !== "castle"; }),
+  var own = G.units.filter(function (u) { return !u.dead && crOwn(u) && !u.on && u.left > 0 && u.def !== "castle"; }),
     s = own.filter(function (u) { return moveSel[u.id]; });
   return s.length ? s : own.filter(function (u) { return u.at === sel; });
 }

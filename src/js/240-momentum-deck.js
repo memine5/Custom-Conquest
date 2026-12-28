@@ -363,7 +363,8 @@ function btOn(o) {
 }
 function btEnd(why) {
   var b = btCur();
-  if (!b) return false;
+  /* it is about who moves first in Go: locking in the Plan does not end it */
+  if (!b || msOn()) return false;
   b.done = 1;
   log(F[b.k].name + "\u2019s Bullet time ends" + (why ? " (" + why + ")" : "") + ": everyone else may now move.");
   return true;

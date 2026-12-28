@@ -55,9 +55,10 @@ function bgCastles(k) {
     if (c.sea || c.dungeon || !ownC(c, k)) return;
     var enemyAt = function (w) {
       var z = cells[w];
-      if (z.owner && z.owner !== 9 && foe(z.owner, k)) return true;
+      if (crCor(w)) return true;
+      if (z.owner && !noSeat(z.owner) && foe(z.owner, k)) return true;
       return G.units.some(function (u) {
-        return u.at === w && !u.dead && !u.cd && u.owner !== 9 && foe(u.owner, k);
+        return u.at === w && !u.dead && !u.cd && !neut(u) && foe(u.owner, k);
       });
     };
     if (enemyAt(n) || c.nb.some(enemyAt)) return;

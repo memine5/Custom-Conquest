@@ -112,7 +112,7 @@ function statusInfo(u) {
       f();
     } catch (e) {}
   }
-  if (u.def !== "castle" && !u.dice && u.owner !== 9) {
+  if (u.def !== "castle" && !u.dice && !noSeat(u.owner)) {
     var d = def(u.def);
     tryA(function () {
       if (d && d.move > 0 && (mvOf(u) > d.move || sprintOn(u.owner))) A("Nimble", 1);

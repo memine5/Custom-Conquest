@@ -59,7 +59,7 @@
           return c.deck === d.id;
         })
         .reduce(function (a, c) {
-          return a + (c.amount || 1);
+          return a + (crOutOf(c.id) ? 0 : c.amount || 1);
         }, 0);
       var b = document.createElement("button");
       b.type = "button";

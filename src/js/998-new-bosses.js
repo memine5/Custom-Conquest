@@ -181,7 +181,7 @@ function gfGuardian(owner, at, extra) {
     if (r || k !== "first strike" || !u || !G || !G.bs) return r;
     try {
       if (gfNight() && isBoss(u) && bwk(u, "long night")) return true;
-      if (gfNight() && u.owner !== 9 && trophyHas(u.owner, "eclipse")) return true;
+      if (gfNight() && !noSeat(u.owner) && trophyHas(u.owner, "eclipse")) return true;
     } catch (e) {}
     return r;
   };
@@ -199,7 +199,7 @@ function gfGuardian(owner, at, extra) {
   var kw1 = kw;
   kw = function (u, k) {
     var r = kw1.apply(this, arguments);
-    if (r || k !== "tough" || !u || !G || !G.bs || u.owner === 9) return r;
+    if (r || k !== "tough" || !u || !G || !G.bs || noSeat(u.owner)) return r;
     try {
       return !gfNight() && trophyHas(u.owner, "eclipse");
     } catch (e) {}

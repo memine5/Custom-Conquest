@@ -1,6 +1,6 @@
 /* ===== The Priest (Mend, Cleanse) and the guardian keyword Scary ===== */
 function priAlly(a, b) {
-  return a === b || (a !== 9 && b !== 9 && allied(a, b));
+  return a === b || (allied(a, b));
 }
 function priHas(x, k) {
   return !x.dead && !x.cd && kw(x, k);
@@ -15,7 +15,7 @@ function priClean(u) {
 /* Mend: one d6 per side and combat round (five on a d10 with the Lich, one more with Field medics), on the first other allied units that would die */
 function priMend(t) {
   var b = CTX;
-  if (!b || (G.battles || []).indexOf(b) < 0 || t.owner === 9) return false;
+  if (!b || (G.battles || []).indexOf(b) < 0 || noSeat(t.owner)) return false;
   var ps = inB(b).filter(function (p) {
     return p !== t && !p.dice && p.hp > 0 && priAlly(p.owner, t.owner) && priHas(p, "mend");
   });

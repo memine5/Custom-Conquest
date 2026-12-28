@@ -24,8 +24,8 @@ function incParts(k) {
   if (isOff(k)) return { total: 0, parts: [], open: open };
   add("Base", RULES.base);
   if (see) {
-    cells.forEach(function (c) {
-      if (ownC(c, k)) own++;
+    cells.forEach(function (c, n) {
+      if (ownC(c, k) && !(crOn() && crCor(n))) own++;
     });
     add(own + " spaces", own * RULES.perSpace);
     if (!(f.locust && f.locust.t === G.turn && f.locust.q === k))
@@ -60,6 +60,11 @@ function incParts(k) {
       add("Wither", -((f.wither && f.wither[k]) || 0));
       add("Expenses", -((f.expd && f.expd[k]) || 0));
     }
+    if (crOn() && crLives("hunger")) {
+      var hv = (total - (crBroke("hunger") ? 10 : 0)) / 0.9;
+      add("Heart of Hunger", Math.floor(hv * 0.9) - Math.ceil(hv));
+    }
+    add("Heart of Hunger broken", crOn() && crBroke("hunger") ? 10 : 0);
     add("Citadel income", 10 * citadels(k).length);
     add("Nebula stars", f.nb ? nbIncome(k) : 0);
   }

@@ -112,12 +112,12 @@ function tcSwapOut(b, o, u) {
         if (was[u.id] === undefined || u.dead || u.at === was[u.id] || !tU(u, "monloot")) return;
         var seen = {};
         G.units.forEach(function (x) {
-          if (x.at !== u.at || x.dead || x.owner === 9 || !foe(x.owner, u.owner) || seen[x.owner]) return;
+          if (x.at !== u.at || x.dead || neut(x) || !foe(x.owner, u.owner) || seen[x.owner]) return;
           seen[x.owner] = 1;
           var key = u.owner + "|" + x.owner + "|" + u.at;
-          if (done[key] || G.gold[x.owner] < 1) return;
+          if (done[key] || (!noSeat(x.owner) && G.gold[x.owner] < 1)) return;
           done[key] = 1;
-          G.gold[x.owner]--;
+          if (!noSeat(x.owner)) G.gold[x.owner]--;
           G.gold[u.owner]++;
           log(F[u.owner].name + "’s Monster steals 1g from " + F[x.owner].name + ".");
         });
@@ -143,7 +143,7 @@ function tcSwapOut(b, o, u) {
         if (ships.length)
           G.units.forEach(function (e) {
             if (
-              e.owner === mo || e.owner === 9 || allied(e.owner, mo) || e.dead || tType(e) !== "storm" ||
+              e.owner === mo || neut(e) || allied(e.owner, mo) || e.dead || tType(e) !== "storm" ||
               !tU(e, "stship") || !kw(e, "storm surge") || cells[e.at].nb.indexOf(n) < 0 || cells[e.at].sea !== cells[n].sea
             )
               return;
@@ -200,7 +200,7 @@ function tcSwapOut(b, o, u) {
     try {
       if (G.tr)
         G.units.slice().forEach(function (u) {
-          if (u.dead || u.cd || u.owner === 9 || !isCastle(u) || !tcOn(u.owner, "cslev")) return;
+          if (u.dead || u.cd || noSeat(u.owner) || !isCastle(u) || !tcOn(u.owner, "cslev")) return;
           for (var i = 0; i < 5; i++) addUnit("foot", u.owner, u.at);
           log(F[u.owner].name + "’s Garrison adds 5 Foot Soldiers at " + cells[u.at].name + ".");
         });
@@ -231,7 +231,7 @@ function tcSwapOut(b, o, u) {
   var k0 = kw;
   kw = function (u, k) {
     var h = k0.apply(this, arguments);
-    if (h || k !== "rampage" || !CTX || !G.tr || u.owner === 9) return h;
+    if (h || k !== "rampage" || !CTX || !G.tr || noSeat(u.owner)) return h;
     try {
       if (CTX.round === 0 && CTX.att && CTX.att[u.owner] && cells[CTX.at] && cells[CTX.at].dungeon && tHas(u.owner, "dramp") && k0(u, "hero"))
         return true;

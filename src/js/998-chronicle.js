@@ -47,7 +47,7 @@ function chrSt(k) {
   return (C.st[k] = C.st[k] || {});
 }
 function chAdd(k, key, n) {
-  if (!k || k === 9 || !isSeat(k)) return;
+  if (!k || noSeat(k) || !isSeat(k)) return;
   var s = chrSt(k);
   s[key] = (s[key] || 0) + (n === undefined ? 1 : n);
 }
@@ -71,7 +71,7 @@ function chFight(at) {
   if (f) return f;
   f = C.fight[at] = { n: {}, lost: {}, att: {}, castle: chCastleAt(at) ? 1 : 0 };
   G.units.forEach(function (u) {
-    if (u.at === at && !u.dead && u.owner !== 9 && u.owner) f.n[u.owner] = (f.n[u.owner] || 0) + 1;
+    if (u.at === at && !u.dead && !noSeat(u.owner) && u.owner) f.n[u.owner] = (f.n[u.owner] || 0) + 1;
   });
   return f;
 }
@@ -159,7 +159,7 @@ function chFinish(at, b) {
         chAdd(o, "lost");
         var d = def(t.def);
         if (d && d.elite && !(typeof isBoss === "function" && isBoss(t)) && k !== o) chAdd(k, "giants");
-        if (f && o && o !== 9) f.lost[o] = (f.lost[o] || 0) + 1;
+        if (f && o && !noSeat(o)) f.lost[o] = (f.lost[o] || 0) + 1;
       }
     } catch (e) {}
     return r;
@@ -309,7 +309,7 @@ function chLook() {
     if (u.dead) return;
     if (isCastle(u)) p.castle[u.id] = [u.owner, u.at];
     var d = def(u.def);
-    if (d && d.elite && u.owner !== 9 && !(typeof isBoss === "function" && isBoss(u))) p.elite[u.id] = [u.owner, u.def, u.at];
+    if (d && d.elite && !noSeat(u.owner) && !(typeof isBoss === "function" && isBoss(u))) p.elite[u.id] = [u.owner, u.def, u.at];
   });
   actSeats().forEach(function (k) {
     p.gold[k] = G.gold[k] || 0;
@@ -338,7 +338,7 @@ function chScan() {
   Object.keys(p.castle).forEach(function (id) {
     var was = o.castle[id],
       now = p.castle[id];
-    if (!was || was[0] === now[0] || !isSeat(now[0]) || was[0] === 9) return;
+    if (!was || was[0] === now[0] || !isSeat(now[0]) || noSeat(was[0])) return;
     chAdd(now[0], "castles");
     chEv("castle", "The Taking of " + cells[now[1]].name, now[1]);
   });

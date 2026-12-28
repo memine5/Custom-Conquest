@@ -110,7 +110,7 @@ function mobUndo() {
 /* ---- picking units: select all, long-press split sheet ---- */
 function mobStack(at) {
   var all = G.units.filter(function (u) {
-    return u.at === at && u.owner === acting && u.left > 0 && !u.dead && bzOk(u);
+    return u.at === at && crOwn(u) && u.left > 0 && !u.dead && bzOk(u);
   });
   var free = all.filter(function (u) {
     return !u.on && !planLocked(u);

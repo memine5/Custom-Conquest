@@ -276,9 +276,11 @@ function renderPend() {
   var rem = csRem(),
     pd = G.pend,
     me = csSeat(),
-    live = !!pd && rem > 0 && pd.k !== me;
+    cw = crCtrWin(),
+    live = cw ? crCtrCards(me).length > 0 : !!pd && rem > 0 && pd.k !== me;
+  if (cw) rem = cw.rem;
   var hbar = document.getElementById("handbar");
-  if (hbar) hbar.classList.toggle("hcs", live && !!hbar.querySelector(".hcard.arcs"));
+  if (hbar) hbar.classList.toggle("hcs", live && (!!cw || !!hbar.querySelector(".hcard.arcs")));
   Array.prototype.forEach.call(document.querySelectorAll('#handbar .hcard[data-cs="1"]'), function (d) {
     if (d.classList.contains("arcs") && !live) {
       d.remove();
@@ -289,15 +291,15 @@ function renderPend() {
     if (b) {
       b.disabled = !live;
       b.textContent = live ? "\u26a1 Counter " + Math.ceil(rem / 1000) + "s" : "Counter";
-      b.title = live ? "Cancel " + F[pd.k].name + "\u2019s " + pd.name : "Lights up when another player plays an Event card";
+      b.title = live ? (cw ? "Stop " + CRSPELL[cw.id].n : "Cancel " + F[pd.k].name + "\u2019s " + pd.name) : crOn() ? "Lights up when the god casts a surprise spell" : "Lights up when another player plays an Event card";
     }
   });
 }
 setInterval(function () {
   try {
     /* the countdown on Counter cards: only while a card can be countered, and once more to clear it */
-    if (perfGame() && (G.pend || PENDON)) {
-      PENDON = !!G.pend;
+    if (perfGame() && (G.pend || CRCW || PENDON)) {
+      PENDON = !!(G.pend || crCtrWin());
       renderPend();
     }
   } catch (e) {}

@@ -334,7 +334,7 @@ function ascUnmask(u) {
         if (!fk.length) return;
         var n = 0;
         us.forEach(function (e) {
-          if (e.dice || e.owner === 9 || e.dead || e.def === "castle" || e.def === "fort") return;
+          if (e.dice || neut(e) || e.dead || e.def === "castle" || e.def === "fort") return;
           if (
             !fk.some(function (f) {
               return foe(f.owner, e.owner);

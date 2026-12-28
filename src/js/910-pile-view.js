@@ -60,7 +60,7 @@ function pileUI() {
   if (!list.length) H.appendChild(mk("span", PILEV === "disc" ? "No cards discarded yet." : "No cards left in the deck.", "hint"));
   list.forEach(function (c) {
     var d = mk("div", null, "hcard pilec");
-    d.title = c.text;
+    d.title = crTx(c.text);
     d.appendChild(mk("b", c.name));
     d.appendChild(mk("span", (c.phase || "Any") + " phase", "hph"));
     d.appendChild(mk("span", cardBlurb(c.id, c.text), "ht"));

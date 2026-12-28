@@ -25,9 +25,9 @@ for(const turn of [1,10,30])for(const big of [0,1]){const L=Ls().find(L=>!!L.big
  if(turn===1){ok(big?/of your deck/.test(tr)&&t.rwd.some(x=>/Crimson Dagger/.test(x.d)):!!t.rwd.find(x=>x.n===K.pw[Object.keys(K.pw).find(d=>K.defOf('boss-'+d).bi===L.bi)][0]),'Trophy card in the Reward part')}
  L.resp=0;L.boss=0;G().bs.bt={};G().cards.chc={};G().bs.tq={};if(!bu(L)){w.RealmBosses.spawn(L)}}
 /* live values */
-const L=Ls().find(L=>L.big),u=bu(L);u.sv=2;u.bfx=4;u.mhp+=4;u.rf=['alert'];let t=T.tip(u);
+const L=Ls().find(L=>L.big),u=bu(L),had=T.tip(u).kw.some(k=>/alert/i.test(k.n));u.sv=2;u.bfx=4;u.mhp+=4;u.rf=['alert'];let t=T.tip(u);
 ok(/\+4 max HP/.test(JSON.stringify(t.wb))&&/\+2 dice on its next/.test(JSON.stringify(t.wb))&&/Alert/.test(t.wb.find(x=>x.n==='Gained so far').d)&&t.hp===u.mhp,'gains: '+t.wb.find(x=>x.n==='Gained so far').d);
-ok(t.kw.some(k=>/alert/i.test(k.n)&&k.src==='Reforge'),'a Reforge keyword is in the list with its rule');
+ok(t.kw.some(k=>/alert/i.test(k.n)&&(had||k.src==='Reforge')),'a Reforge keyword is in the list with its rule');
 u.ch=2;L.chs=2;L.css=3;t=T.tip(u);const fn=k=>D().api.F?D().api.F[k].name:'';ok(/^Chases .+, sent by .+\. It doesn/.test(t.wb.find(x=>x.n==='Now').d)&&t.rwd.some(x=>x.n==='No Trophy card'),'chase: '+t.wb.find(x=>x.n==='Now').d);
 const real=JSON.stringify([t.wb,t.rwd]);const c=Object.assign({},u,{id:G().nid++,ph:1,ch:0,sv:0,bfx:0,rf:undefined});G().units.push(c);const tc=T.tip(c);ok(JSON.stringify([tc.wb,tc.rwd])===real&&tc.hp===t.hp,'a copy shows the same');c.dead=true;
 L.chs=0;u.ch=0;u.home=1;ok(/Walks back/.test(T.tip(u).wb.find(x=>x.n==='Now').d),'on its way back');u.home=0;

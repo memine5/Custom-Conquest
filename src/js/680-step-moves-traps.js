@@ -5,7 +5,7 @@ function surgeNear(spaces, seat) {
     return (
       !e.dead &&
       e.owner !== seat &&
-      e.owner !== 9 &&
+      !noSeat(e.owner) &&
       !allied(e.owner, seat) &&
       (kw(e, "storm surge") || hasSt(e,"Granted: Storm surge")) &&
       spaces.some(function (c) {

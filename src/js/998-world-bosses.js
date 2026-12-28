@@ -345,6 +345,10 @@ function bossGlide(u, route, from) {
   try {
     if (!G || route.length < 2) return;
     var tp = kw(u, "blink") ? 1 : 0;
+    if (CW) {
+      cwRec(u).used += route.length - 1;
+      return cwAdd(u, route, tp);
+    }
     u.mv = { s: (G.mvseq = (G.mvseq || 0) + 1), r: tp ? [route[0], route[route.length - 1]] : route.slice(), tp: tp };
   } catch (e) {}
 }
@@ -392,6 +396,7 @@ function bossMoveOne(L) {
     goal = u.rg;
   }
   if (goal === u.at) return;
+  mv = cwMv(u, mv);
   var dg = bossHops(goal, walk, !!L.sea || !!(ai && ai.free)),
     steps = 0,
     from = u.at,
@@ -410,6 +415,7 @@ function bossMoveOne(L) {
     steps++;
     if (ai && ai.pass) ai.pass(nx);
   }
+  if (u.at === goal) cwStop(u);
   if (steps) {
     u.moved = true;
     bossGlide(u, route, from);
@@ -429,7 +435,7 @@ function bossRewards() {
     var uid = L.boss,
       k = G.bs.lk[uid];
     L.boss = 0;
-    L.resp = G.turn + (L.big ? 10 : 5);
+    L.resp = G.turn + (L.big ? 10 : raceOn() ? RACERET : 5);
     var chs = L.chs;
     L.chs = 0;
     delete G.bs.lk[uid];
@@ -475,8 +481,9 @@ function bossRewards() {
         "g" +
         (art ? ", +1 artifact" : "") +
         (msc ? ", and draws " + msc : "") +
-        (L.big ? "." : ". It returns in 5 turns."),
+        (L.big ? "." : ". It returns in " + (raceOn() ? RACERET : 5) + " turns."),
     );
+    racePoint(k, L, chs);
     if (L.big && !chs && typeof bbOffer === "function") bbOffer(k, L);
   });
 }
@@ -484,12 +491,10 @@ function bossRewards() {
 (function () {
   var np = nextPhase;
   nextPhase = function () {
-    var t0 = G && G.turn,
-      p0 = G && G.ph;
+    var t0 = G && G.turn;
     var r = np.apply(this, arguments);
     try {
       if (G && G.bs && G.turn !== t0) bossNewTurn();
-      if (G && G.bs && PH[G.ph] === "Move" && (G.ph !== p0 || G.turn !== t0)) bossMoveAll();
     } catch (e) {}
     return r;
   };

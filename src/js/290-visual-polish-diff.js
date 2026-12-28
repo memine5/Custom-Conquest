@@ -206,8 +206,10 @@ function polWin(w, why) {
   cr.textContent = "👑";
   box.appendChild(cr);
   var h = document.createElement("h2");
-  var mut = G && G.win && G.win.over && G.win.over.kind === "ally";
-  h.textContent = mut ? "Mutual victory!" : w && F[w] ? F[w].name + " wins!" : "The war is over";
+  var ov9 = (G && G.win && G.win.over) || {},
+    mut = ov9.kind === "ally";
+  var gx9 = ov9.kind === "cr" && crGodEnd(!!ov9.cr);
+  h.textContent = gx9 ? gx9.t : ov9.kind === "cr" ? (ov9.cr ? "The god is dead!" : "The corruption wins") : mut ? "Mutual victory!" : w && F[w] ? F[w].name + " wins!" : "The war is over";
   h.style.color = col;
   box.appendChild(h);
   var p = document.createElement("p");
@@ -220,14 +222,15 @@ function polWin(w, why) {
     box.appendChild(fin);
   }
   /* the final standings */
-  try {
+  if (crOn()) crTable(box);
+  else try {
     var rk = winRank(),
       tb = document.createElement("table");
     tb.className = "pwrank";
     var hr = document.createElement("tr");
-    ["#", "Kingdom"].concat(
+    [crOn() ? "" : "#", "Kingdom"].concat(
       rk.cols.length ? rk.cols.map(function (q) {
-        return { cap: "Capitals", dom: "Land", koth: "Hill turns", turn: "Spaces \u00b7 gold" }[q];
+        return { cap: "Capitals", dom: "Land", koth: "Hill turns", race: "Boss points", turn: "Spaces \u00b7 gold" }[q];
       }) : ["Spaces", "Gold"],
     ).forEach(function (t) {
       var th = document.createElement("th");
@@ -247,6 +250,8 @@ function polWin(w, why) {
                 ? r.s.dom + "/" + r.s.domT + " (" + Math.floor((r.s.dom * 100) / Math.max(1, r.s.domT)) + "%)"
                 : q === "koth"
                   ? r.s.koth + "/" + rk.m.koth
+                  : q === "race"
+                  ? String(r.s.race)
                   : pts(r.s.sp) + " \u00b7 " + r.s.gold + "g",
           );
         });
@@ -306,7 +311,7 @@ function polWin(w, why) {
   box.appendChild(br);
   o.appendChild(box);
   var cols = [col, "#ffd877", "#fff3c4", "#e8c06a", col];
-  for (var i = 0; i < (reduceMo() ? 0 : 90); i++) {
+  for (var i = 0; i < (reduceMo() || ov9.cr === 0 ? 0 : 90); i++) {
     var c = document.createElement("i");
     c.className = "pwc";
     c.style.left = Math.random() * 100 + "%";

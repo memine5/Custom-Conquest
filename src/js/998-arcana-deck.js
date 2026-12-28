@@ -12,7 +12,7 @@ var ARC = "#3d35c8";
 BDECKS.push(["arcana", "Arcana", "Spend mana to cast spells from a spellbook.", ARC]);
 /* name, phase, mana cost, text, reference card (its effect and its picks), picks (when there is no reference) */
 var ARSPELLS = [
-  ["Silence", "Draw", 10, "Pick a player. They cannot play Event cards or use their Treasure cards this turn.", "stars-silence"],
+  ["Silence", "Draw", 10, "Pick a player. They cannot play Event cards or use their Treasure cards this turn. You can cast it once each turn.", "stars-silence"],
   ["Time Stop", "Draw", 20, "Take your next Move phase before everyone else. Other kingdoms cannot move until you end your move.", "momentum-bullet-time"],
   [
     "Wall of Fire",
@@ -344,7 +344,7 @@ function arWhy(k, id) {
   if (arLock(k, id)) return "That spell was countered. You cannot cast it again this turn.";
   if (!sbFree() && sp.ph !== "Any" && sp.ph !== PH[G.ph]) return "Cast it in the " + sp.ph + " phase.";
   if (arMana(k) < sp.cost) return "You need " + sp.cost + " mana.";
-  if (id === arId("Counterspell")) return G.pend && G.pend.k !== k ? "" : "Cast it when another player plays a card.";
+  if (id === arId("Counterspell")) return crOn() ? (crCtrWin() ? "" : "Cast it when the god casts a surprise spell.") : G.pend && G.pend.k !== k ? "" : "Cast it when another player plays a card.";
   return "";
 }
 function arRef(id) {
@@ -385,7 +385,7 @@ ARIDS.forEach(function (id) {
   var sp = ARSP[id];
   if (sp.ref && FX[sp.ref]) {
     FX[id] = function (k, p) {
-      var r = FX[sp.ref](k, p);
+      var r = FX[sp.ref](k, p, id);
       if (!r && id === arId("Silence")) {
         var f = arFx();
         f.arsil[+p.pl] = G.turn;
@@ -693,7 +693,7 @@ function arBookOpen() {
     t.innerHTML = '<span class="arc">' + sp.cost + "</span><b></b><i></i><p></p><em></em>";
     t.querySelector("b").textContent = sp.name;
     t.querySelector("i").textContent = sp.ph + " phase";
-    t.querySelector("p").textContent = sp.text;
+    t.querySelector("p").textContent = crTx(sp.text);
     t.querySelector("em").textContent = why || nt;
     t.disabled = !!(why || nt);
     t.addEventListener("click", function () {
@@ -735,7 +735,7 @@ document.addEventListener("keydown", function (ev) {
         pc = Math.max(0, Math.min(100, (100 * s.mana) / mx));
       var b = document.createElement("div");
       b.id = "manabar";
-      b.className = "manabar" + (G.pend && G.pend.k !== k && arCanCounter(k) ? " cs" : "");
+      b.className = "manabar" + (((G.pend && G.pend.k !== k) || crCtrWin()) && arCanCounter(k) ? " cs" : "");
       b.title =
         "Your mana. Every Event card you would draw gives 10 mana, up to " + mx + " (20 for each Event card your hand can hold). Spend it on spells from your spellbook.";
       b.innerHTML =
@@ -759,7 +759,7 @@ document.addEventListener("keydown", function (ev) {
         tabs.insertBefore(tb, tabs.firstChild);
       }
       /* a Counterspell card shows in the hand while another player's card can still be countered */
-      if (G.pend && G.pend.k !== k && arCanCounter(k) && csRem() > 0) {
+      if (crOn() ? crCtrWin() && arCanCounter(k) : G.pend && G.pend.k !== k && arCanCounter(k) && csRem() > 0) {
         var cs = document.createElement("div");
         cs.className = "hcard arcs";
         cs.dataset.cs = "1";
@@ -772,7 +772,7 @@ document.addEventListener("keydown", function (ev) {
         cs.appendChild(csp);
         var cst = document.createElement("span");
         cst.className = "ht";
-        cst.textContent = ARSP[arId("Counterspell")].text;
+        cst.textContent = crTx(ARSP[arId("Counterspell")].text);
         cs.appendChild(cst);
         var csr = document.createElement("div");
         csr.className = "hb";

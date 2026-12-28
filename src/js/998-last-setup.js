@@ -43,6 +43,7 @@ function lsApply(x) {
   if (lobCap(x.ms) >= on) L.ms = x.ms;
   else L.ms = "l";
   if (x.set) L.set = JSON.parse(JSON.stringify(x.set));
+  L.pz = false;
   var free = [];
   for (var q = 2; q <= MAXP; q++) if (!seatTaken(q)) free.push(q);
   free.forEach(function (k) {
@@ -78,6 +79,7 @@ function lsApply(x) {
     if (s.dk !== undefined && (!s.dk || deckById(s.dk))) c.dk = s.dk;
     c.rd = false;
   });
+  L.pz = psOwnSize(L);
   return perform({ a: "newmap" }) || "";
 }
 function lsButton() {

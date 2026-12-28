@@ -424,14 +424,14 @@ function wbReveal(i, at) {
     var m = G.bs.mim[G.bs.lairs.indexOf(L)];
     return m && m.u && L.boss === m.u.id && !m.u.dead ? m.u : null;
   };
-  /* hiding: from the lair at the start of Move, from a chase in bbMove */
+  /* hiding: from the lair when Go starts, from a chase in bbMove */
   var mo = bossMoveOne;
   bossMoveOne = function (L) {
     try {
       var i = G.bs.lairs.indexOf(L);
       if (wbMim(i)) return;
       var u = bossUnit(L);
-      if (u && L.big && bwk(u, "perfect reflection") && !u.ch && !u.home && !u.wr && (u.mc || 0) <= G.turn && L.cells.indexOf(u.at) >= 0) {
+      if (cwFirst(u) && u && L.big && bwk(u, "perfect reflection") && !u.ch && !u.home && !u.wr && (u.mc || 0) <= G.turn && L.cells.indexOf(u.at) >= 0) {
         var spots = [];
         L.cells.forEach(function (n) {
           if (n === u.at) return;
@@ -454,7 +454,7 @@ function wbReveal(i, at) {
   var bm = bbMove;
   bbMove = function (L, u) {
     try {
-      if (u && u.ch && bwk(u, "perfect reflection") && (u.mc || 0) <= G.turn && Math.random() < 0.25) {
+      if (u && u.ch && cwFirst(u) && bwk(u, "perfect reflection") && (u.mc || 0) <= G.turn && Math.random() < 0.25) {
         var spots = [];
         cells[u.at].nb.forEach(function (n) {
           G.units.forEach(function (x) {

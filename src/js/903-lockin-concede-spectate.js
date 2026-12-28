@@ -9,6 +9,7 @@ function autoReadyNow() {
     if (
       G.autoLock[k] &&
       !G.ready[k] &&
+      !(crGpSeat(k) && crPartOwed()) &&
       !(G.battles || []).some(function (b) {
         return !b.done && b.pk;
       })
@@ -78,22 +79,10 @@ function doConcede(k) {
       } catch (e) {}
   });
   log(F[k].name + " concedes. Their units stay behind as neutral guards.");
-  if (k === 1) {
+  if (!crChKeeps(k)) {
     /* the host keeps hosting (the game runs on their computer) and watches like any spectator */
-    NET.spec = true;
-  } else {
-    var c = NET.conns && NET.conns[k],
-      nm = (NET.seats[k] && NET.seats[k].n) || "";
-    NET.conns[k] = null;
-    NET.seats[k] = null;
-    if (NET.away && NET.away[k]) {
-      clearTimeout(NET.away[k].t);
-      delete NET.away[k];
-    }
-    if (c) {
-      c.__seat = 0;
-      hostSpec(c, nm);
-    }
+    if (k === 1) NET.spec = true;
+    else seatToSpec(k);
   }
   var left = actSeats();
   if (left.length === 1) {
@@ -105,6 +94,21 @@ function doConcede(k) {
   } catch (e) {}
   checkReady();
   return "";
+}
+/* the player of kingdom k has no kingdom any more and watches */
+function seatToSpec(k) {
+  var c = NET.conns && NET.conns[k],
+    nm = (NET.seats[k] && NET.seats[k].n) || "";
+  NET.conns[k] = null;
+  NET.seats[k] = null;
+  if (NET.away && NET.away[k]) {
+    clearTimeout(NET.away[k].t);
+    delete NET.away[k];
+  }
+  if (c) {
+    c.__seat = 0;
+    hostSpec(c, nm);
+  }
 }
 /* ---- vote to end the game early: every kingdom still playing (human) has to agree; the leader on spaces then gold is the winner ---- */
 function voters() {
@@ -382,7 +386,9 @@ function lockUI() {
       var host = NET.role === "host";
       if (
         window.confirm(
-          "Concede? Your kingdom leaves the game, its units stay behind as neutral guards, and you keep watching." +
+          (crOn()
+            ? "Concede? Your capital falls, your units join the god’s side, and you keep watching."
+            : "Concede? Your kingdom leaves the game, its units stay behind as neutral guards, and you keep watching.") +
             (host ? " The game keeps running on this computer, so closing this page ends it for everyone." : ""),
         )
       )
@@ -390,6 +396,7 @@ function lockUI() {
     });
     box.appendChild(cc);
   }
+  if (cc) cc.title = "Leave the game: " + (crOn() ? "your units join the god’s side" : "your units stay behind as neutral guards") + " and you keep watching.";
   if (cc) cc.hidden = !(G && multi() && !NET.spec && !isOff(me) && !(G.win && G.win.over));
   var ev = document.getElementById("endvotebtn");
   if (!ev && box) {

@@ -1,6 +1,6 @@
 /* ===== Plague deck effects ===== */
 function trackDead(t) {
-  if (!G || t.owner === 9 || !t.owner) return;
+  if (!G || neut(t) || !t.owner) return;
   var f = ensureFx();
   f.dead = (f.dead || []).filter(function (x) {
     return x.t >= G.turn - 1;
@@ -23,17 +23,16 @@ FX["undead-wither"] = function (k, p) {
   f.wk = f.wk || seatArr(0);
   var n = f.decay && f.decay[k] ? 2 : 1;
   if (n === 2) f.decay[k] = false;
-  seatKs().forEach(function (q) {
-    if (q !== k) f.wither[q] += n;
-  });
+  if (!crOn())
+    seatKs().forEach(function (q) {
+      if (q !== k) f.wither[q] += n;
+    });
   f.wk[k] += n;
   log(
     F[k].name +
       " casts Wither" +
       (n === 2 ? " twice (Decay)" : "") +
-      ": all other players permanently lose " +
-      n +
-      "g income.",
+      (crOn() ? ": the god gains " + crWither() + " less mana each turn (3 at most)." : ": all other players permanently lose " + n + "g income."),
   );
   return "";
 };
@@ -51,7 +50,7 @@ FX["undead-enfeeble"] = function (k, p) {
   var at = +p.eat2,
     n = 0;
   G.units.forEach(function (u) {
-    if (!u.dead && u.at === at && u.owner !== k && u.owner !== 9 && !hidU(u)) {
+    if (!u.dead && u.at === at && u.owner !== k && !offT(u, k) && !hidU(u)) {
       setSt(u, "Slowed", G.turn);
       n++;
     }
@@ -72,7 +71,7 @@ FX["undead-enfeeble"] = function (k, p) {
 FXSPEC["undead-enfeeble"] = ["eat2"];
 FX["undead-silence"] = function (k, p) {
   var u = unitById(p.auid);
-  if (!u || u.dead || u.dice || hidU(u)) return "Pick a unit.";
+  if (!u || u.dead || u.dice || hidU(u) || crMate(u, k)) return "Pick a unit.";
   var d = def(u.def);
   if (!d || d.elite || u.def === "castle" || u.def === "fort") return "Pick a non-elite unit.";
   setSt(u, "Silenced", 0);
@@ -84,7 +83,7 @@ FX["undead-blight"] = function (k, p) {
   var at = +p.eat2,
     n = 0;
   G.units.forEach(function (u) {
-    if (!u.dead && u.at === at && u.owner !== k && u.owner !== 9 && !hidU(u)) {
+    if (!u.dead && u.at === at && u.owner !== k && !offT(u, k) && !hidU(u)) {
       setSt(u, "Blighted", G.turn);
       n++;
     }
@@ -209,7 +208,7 @@ FX["undead-mounting-dread"] = function (k, p) {
 FXSPEC["undead-mounting-dread"] = [];
 FX["undead-touch-of-death"] = function (k, p) {
   var u = unitById(p.xuid);
-  if (!u || u.dead || u.dice || u.owner === k || u.owner === 9 || hidU(u)) return "Pick an enemy unit.";
+  if (!u || u.dead || u.dice || u.owner === k || offT(u, k) || hidU(u)) return "Pick an enemy unit.";
   var d = def(u.def);
   if (!d || d.elite || u.def === "castle" || u.def === "fort") return "Pick a non-elite enemy unit.";
   if (lichClean(u)) return "The Lich protects that unit.";
@@ -232,7 +231,7 @@ FX["undead-pandemic"] = function (k, p) {
       if (cells[w].dungeon) return;
       G.units
         .filter(function (u) {
-          return u.at === w && !u.dead && !u.cd && u.owner !== k && u.owner !== 9;
+          return u.at === w && !u.dead && !u.cd && u.owner !== k && !offT(u, k);
         })
         .map(function (u) {
           return u.owner;
@@ -324,7 +323,7 @@ function doPlayFx(k, i, p, src) {
           if (cells[w].dungeon || cells[w].sea) return;
           if (
             G.units.some(function (u) {
-              return u.at === w && !u.dead && !u.cd && u.owner !== k && u.owner !== 9;
+              return u.at === w && !u.dead && !u.cd && u.owner !== k && !offT(u, k);
             }) &&
             !fxx.some(function (z) {
               return z[1] === w;
@@ -1499,6 +1498,7 @@ function renderPlayers() {
     T = G.tr || { hand: seatArr(newList) },
     me = document.getElementById("cd-mine");
   if (me) me.hidden = !!G.noCards;
+  if (crOn()) crPtRows(A);
   actSeats().forEach(function (q) {
     if (q === acting && actSeats().length > 1 && !(NET.role === "solo" || !multi()) && false) return;
     if (q === acting) return;
@@ -1512,6 +1512,7 @@ function renderPlayers() {
     hd.appendChild(dt);
     hd.appendChild(mk("b", F[q].name));
     hd.appendChild(cuTag(q));
+    if (crOn()) hd.appendChild(crPtTag(q));
     box.appendChild(hd);
     var sp = cells.filter(function (c) {
         return ownC(c, q) && !c.sea;
@@ -1602,7 +1603,8 @@ function renderPlayers() {
           ar.appendChild(b);
           return b;
         };
-      if (allied(me, q)) {
+      if (crOn()) crGoldRow(box, me, q);
+      else if (allied(me, q)) {
         (function () {
           var hu = G.units.filter(function (u) {
               return u.owner === me && !u.dead && autoHid(u);
@@ -1776,7 +1778,7 @@ function renderHandBar() {
               }
             },
             false,
-            "Lights up when another player plays an Event card",
+            crOn() ? "Lights up when the god casts a surprise spell" : "Lights up when another player plays an Event card",
             "h:" + i,
           )
         : card(
@@ -1811,7 +1813,7 @@ function renderHandBar() {
     try {
       cdr.parentNode.dataset.deck = dd ? (dd.kind ? "" : dd.id) : "";
       if (dd && dd.color) cdr.parentNode.style.setProperty("--dc", dd.color);
-      if (cardFlav(c)) cdr.parentNode.title = c.text + "\n\n\u201c" + cardFlav(c) + "\u201d";
+      if (cardFlav(c)) cdr.parentNode.title = crTx(c.text) + "\n\n\u201c" + cardFlav(c) + "\u201d";
     } catch (e) {}
     var cpm = !!(C.cp && C.cp[k]),
       dok = cpm || !!G.ph || sbFree(),
@@ -2101,7 +2103,7 @@ function chatOn() {
 function chatPeers() {
   var me = chatMe();
   return seatKs().filter(function (k) {
-    return k !== me && NET.seats && NET.seats[k] && !isOff(k);
+    return k !== me && NET.seats && NET.seats[k] && (!isOff(k) || crNine(k)) && crPals(me, k);
   });
 }
 function chatRoute(from, to, tx) {
@@ -2111,6 +2113,7 @@ function chatRoute(from, to, tx) {
     .slice(0, 300);
   if (!tx) return "Write a message first.";
   if (!isSeat(to) || to === from || !NET.seats[to]) return "That kingdom isn’t in this game.";
+  if (!crPals(from, to)) return "The god’s side and the team can’t write to each other.";
   var m = { f: from, to: to, tx: tx, ts: Date.now() },
     send = function (k) {
       if (k === 1) chatGot(m);
@@ -2152,7 +2155,7 @@ function chatGot(m) {
   renderChat();
 }
 function chatToast(m) {
-  notifyToast(m.f, F[m.f].name + " messaged you", m.tx.length > 70 ? m.tx.slice(0, 70) + "\u2026" : m.tx, function () {
+  notifyToast(m.f, (crGpSeat(m.f) ? crGpName() : F[m.f].name) + " messaged you", m.tx.length > 70 ? m.tx.slice(0, 70) + "\u2026" : m.tx, function () {
     CHAT.to = m.f;
     showTab("cards");
     renderChat();
@@ -2258,7 +2261,7 @@ function renderChat() {
     dt.style.borderColor = F[k].c;
     dt.style.background = F[k].c;
     b.appendChild(dt);
-    b.appendChild(document.createTextNode(F[k].name));
+    b.appendChild(document.createTextNode(crGpSeat(k) ? crGpName() : F[k].name));
     if (CHAT.unread[k]) {
       var u = mk("span", String(CHAT.unread[k]), "badge");
       b.appendChild(u);
@@ -2334,7 +2337,8 @@ function badge(n) {
 function initTurnUI() {
   var A = document.getElementById("actsel");
   A.addEventListener("change", function () {
-    acting = +A.value;
+    CRLOC = +A.value > 100 ? +A.value - 100 : 0;
+    acting = CRLOC ? CRS : +A.value;
     moveSel = {};
     bmsg = "";
     render();
@@ -2616,6 +2620,9 @@ function pickType() {
   return all[Math.floor(q * all.length)];
 }
 function pickSize() {
+  /* against the Waking God the number of kingdoms decides */
+  if (crMapOn()) return lobOn() > 2 ? "l" : "m";
+  if (NET.lobby && NET.lobby.pz) NET.lobby.ms = psSize(NET.lobby);
   var z = NET.lobby && NET.lobby.ms;
   return z === "s" || z === "l" ? z : "m";
 }

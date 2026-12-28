@@ -166,7 +166,7 @@ function cuTag(q) {
     if (S.gap[q] >= 0.1) {
       s.textContent = "Behind";
       s.className = "cutag";
-    } else if (-S.gap[q] >= 0.1) {
+    } else if (-S.gap[q] >= 0.1 && !crOn()) {
       s.textContent = "Leader";
       s.className = "cutag culdr";
     }

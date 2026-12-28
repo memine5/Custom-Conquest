@@ -170,7 +170,7 @@ function nbRemove(k, n) {
 function nbPrune() {
   if (!G || !G.fx || !G.fx.nb) return;
   G.fx.nb.forEach(function (s, k) {
-    if (!s || !s.st || k === 9) return;
+    if (!s || !s.st || noSeat(k)) return;
     Object.keys(s.st).forEach(function (n) {
       if (!ownC(cells[n], k)) {
         delete s.st[n];
@@ -371,7 +371,7 @@ function nbText(kd) {
     try {
       if (!G || !G.fx || !G.fx.nb) return o;
       G.fx.nb.forEach(function (s, k) {
-        if (!s || !s.st || k === 9 || !F[k]) return;
+        if (!s || !s.st || noSeat(k) || !F[k]) return;
         var grp = nbGroups(k).filter(function (g) {
           return g.cover.indexOf(n) >= 0;
         })[0];

@@ -191,7 +191,7 @@ function chLand(n) {
 }
 function chFoes(k, n) {
   return G.units.filter(function (u) {
-    return u.at === n && !u.dead && !u.cd && u.owner !== 9 && u.owner !== k && foe(k, u.owner) && u.def !== "castle" && u.def !== "fort";
+    return u.at === n && !u.dead && !u.cd && !neut(u) && u.owner !== k && foe(k, u.owner) && u.def !== "castle" && u.def !== "fort";
   });
 }
 function chGrp(k, n) {
@@ -226,7 +226,7 @@ function chKeySpaces(k, at, far) {
         if (seen[w]) return;
         seen[w] = 1;
         nx.push(w);
-        if (!cells[w].dungeon && ownC(cells[w], k) && !chFoes(k, w).length && !G.units.some(function (u) { return u.at === w && !u.dead && !u.cd && u.owner === 9; }))
+        if (!cells[w].dungeon && ownC(cells[w], k) && !chFoes(k, w).length && !G.units.some(function (u) { return u.at === w && !u.dead && !u.cd && noSeat(u.owner); }))
           out.push(w);
       });
     });

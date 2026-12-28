@@ -138,7 +138,7 @@ function spIgnAll() {
 function spFoeOwners(k, n) {
   var c = {};
   G.units.forEach(function (u) {
-    if (u.at === n && !u.dead && !u.cd && u.owner !== 9 && foe(k, u.owner)) c[u.owner] = (c[u.owner] || 0) + 1;
+    if (u.at === n && !u.dead && !u.cd && !neut(u) && foe(k, u.owner)) c[u.owner] = (c[u.owner] || 0) + 1;
   });
   return Object.keys(c).map(Number);
 }
@@ -334,6 +334,7 @@ function spStep(n, mo, sl, from) {
     spHit(w.o, n, mo, h, "sp-wall", mu.map(function (u) { return u.id; }));
   });
   (f.fstorm || []).forEach(function (s) {
+    if (crOn() && mo !== s.o && allied(mo, s.o)) return;
     if (G.turn > s.u || spRegionOf(n) !== s.r || from === undefined || spRegionOf(from) !== s.r) return;
     var mu = spMoved(sl, n, mo),
       h = spDice(mu.length, 6);
@@ -343,11 +344,11 @@ function spStep(n, mo, sl, from) {
   (f.scorch || []).forEach(function (s) {
     if (G.turn > s.u || spRegionOf(n) !== s.r || !foe(s.o, mo) || mo === 9) return;
     s.pd = s.pd || {};
-    var pay = Math.min(1, G.gold[mo] || 0, 10 - (s.g || 0), 10 - (s.pd[mo] || 0));
+    var pay = Math.min(1, noSeat(mo) ? 1 : G.gold[mo] || 0, 10 - (s.g || 0), 10 - (s.pd[mo] || 0));
     if (pay <= 0) return;
     s.g = (s.g || 0) + pay;
     s.pd[mo] = (s.pd[mo] || 0) + pay;
-    G.gold[mo] -= pay;
+    if (!noSeat(mo)) G.gold[mo] -= pay;
     G.gold[s.o] += pay;
     log(F[mo].name + " pays " + F[s.o].name + " 1g to cross scorched earth at " + cells[n].name + ".");
   });
@@ -367,7 +368,7 @@ function spStorm2(n, mo, from) {
   var f = G.fx;
   if (!f || !f.rheat) return;
   var es = G.units.filter(function (e) {
-    if (e.owner === mo || e.owner === 9 || allied(e.owner, mo) || e.dead || f.rheat[e.owner] !== G.turn) return false;
+    if (e.owner === mo || neut(e) || allied(e.owner, mo) || e.dead || f.rheat[e.owner] !== G.turn) return false;
     if (!(kw(e, "storm surge") || hasSt(e,"Granted: Storm surge"))) return false;
     var ec = cells[e.at];
     if (ec.sea !== cells[n].sea || ec.nb.indexOf(n) >= 0 || e.at === n) return false;
@@ -417,9 +418,9 @@ function spStorm2(n, mo, from) {
   };
 })();
 /* Blaze of Glory: 5 hits on its own space and 2 on each adjacent one, each on a random unit there (any player's, neutral guards excepted); returns the hits per seat */
-function spBlastSplit(n, hits) {
+function spBlastSplit(n, hits, k) {
   var us = G.units.filter(function (u) {
-      return u.at === n && !u.dead && !u.cd && u.owner !== 9;
+      return u.at === n && !u.dead && !u.cd && !neut(u) && !crMate(u, k);
     }),
     by = {};
   if (!us.length) return by;
@@ -438,6 +439,7 @@ function spBlaze() {
       var n = u.at,
         k = u.owner,
         on0 = G.oa ? G.oa.n : 0;
+      crCardTok("b");
       log("💥 " + F[k].name + "’s Wizard explodes at " + cells[n].name + "!");
       u.dead = true;
       purge();
@@ -447,12 +449,13 @@ function spBlaze() {
       var hitSp = 0;
       [n].concat(cells[n].nb).forEach(function (sp) {
         if (cells[sp].dungeon) return;
-        var by = spBlastSplit(sp, sp === n ? 5 : 2);
+        var by = spBlastSplit(sp, sp === n ? 5 : 2, k);
         Object.keys(by).forEach(function (o) {
           hitSp++;
           spHitAll(k, sp, +o, by[o]);
         });
       });
+      crCardTok();
       spMerge(on0, "Blaze of Glory");
       log("💥 The blast reaches " + hitSp + (hitSp === 1 ? " group." : " groups."));
       /* the star plays first: the damage and deaths are shown with the BOOM */
