@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Boss art review</title>
-<meta name="claude:search" content="Review page for the new figures of the board game Custom Conquest: 19 world bosses, their stronger Worldbound versions and the four stages of the Faceless One. Shows each drawing large, plays its short movement, and places the figures on a picture of the game map at three sizes.">
+<title>Boss and unit art</title>
+<meta name="claude:search" content="Review page for the new figures of the board game Custom Conquest: 10 units, 11 elites and the Abomination in the colour of their owner, 19 world bosses with their Worldbound versions and the four stages of the Faceless One. Normal units are shown in a round token and as free figures. The figures also stand on a picture of the game map at three sizes.">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--sea:#123543;--deep:#0c2530;--ink:#f4ecd8;--soft:#bcd0d2;--sand:#e0bd72;--red:#d8574d}
@@ -24,7 +24,10 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 .map{position:relative;border-radius:10px;overflow:hidden;background:#1b4a5b}
 .map img{display:block;width:100%}.map svg{position:absolute;inset:0;width:100%;height:100%}
 .map text{font:700 9px "Alegreya Sans",sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#17121c;stroke-width:2.6px;stroke-linejoin:round}
-.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;scroll-margin-top:20px}
+.units{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.ab{display:grid;grid-template-columns:3fr 4fr;gap:8px;align-items:end}
+.dot{width:44px;padding:0;border:3px solid #17323d}.dot[aria-pressed=true]{border-color:#fff}
+@media(max-width:1000px){.units{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:620px){.units{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .card{border-radius:12px;padding:16px 18px 18px;background:color-mix(in srgb,var(--c) 26%,#17323d);display:grid;gap:6px;align-content:start}
 .pair{display:grid;grid-template-columns:5fr 6fr;gap:6px;align-items:end}
@@ -50,15 +53,28 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 <main>
 <section class="band"><div class="in top">
  <div class="tools">
-  <h1>Boss art review</h1>
-  <p>19 world bosses, each with a Worldbound version, and the four stages of the Faceless One. None of this is in the game yet.</p>
+  <h1>Boss and unit art</h1>
+  <p>Units, elites, the Faceless One and the 19 world bosses. None of this is in the game yet.</p>
   <div class="row" id="who"><b>On the map</b></div>
   <div class="row" id="size"><b>Size on the map</b></div>
   <div class="row" id="big"><b>Version</b></div>
+  <div class="row" id="look"><b>Look of normal units</b></div>
   <div class="row"><button class="go" id="play">Play the movement</button></div>
   <p class="dk">The map is a picture from the game with normal unit tokens on it. The HP numbers are examples.</p>
  </div>
  <div class="map"><img alt="A piece of the game map with unit tokens" src="%MAP%"><svg id="mp" viewBox="0 0 540 488.8" aria-label="Figures on the map"></svg></div>
+</div></section>
+<section class="band deep"><div class="in">
+ <h2>The 10 normal units</h2>
+ <p>Look A keeps the round token and puts the drawing inside. Look B is a free figure with a ring in the owner's colour. Click a figure to see it move.</p>
+ <div class="row cols"></div>
+ <div class="units" id="units"></div>
+</div></section>
+<section class="band"><div class="in">
+ <h2>The elites</h2>
+ <p>Free figures, smaller than a boss. Each one keeps something of the unit it comes from.</p>
+ <div class="row cols"></div>
+ <div class="stages" id="elites"></div>
 </div></section>
 <section class="band deep"><div class="in">
  <h2>The Faceless One takes shape</h2>
@@ -73,6 +89,7 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 </main>
 <script>
 %ART%
+%UNITS%
 </script>
 <script>
 {
@@ -99,25 +116,51 @@ pact:["Pact","A smiling fey noble with butterfly wings and a contract for you.",
 $=i=>document.getElementById(i),ids=Object.keys(INFO),ST=["abherald","abvessel","abmanif","faceless"];
 /* spaces without units on the picture */
 const P=[[76,340],[283,204],[125,254],[390,254],[292,362]],
-groups=[0,1,2,3].map(i=>ids.slice(i*5,i*5+5)).concat([ST]),
-S={who:0,size:.62,big:0},SZ=[["Small",.5],["Medium",.62],["Large",.76]];
+groups=[0,1,2,3].map(i=>ids.slice(i*5,i*5+5)).concat([ST]),UN=Object.keys(UNITART),NU=UN.filter(i=>!UNITART[i].e),EL=UN.filter(i=>UNITART[i].e),
+COL=[["Red","#d8574d"],["Yellow","#dcae30"],["Blue","#3f8fe0"],["Violet","#9a5fd8"],["Green","#3f9e5a"]],
+FROM={general:"Foot Soldier",raider:"Fighter",infiltrator:"Rogue",lich:"Priest",archmage:"Wizard",airship:"Warship",maelstrom:"Storm Elemental",hydra:"Dragon",chimera:"Monster",juggernaut:"Siege Engine",citadel:"Castle"},
+/* stacks on the map: [unit, how many, colour] */
+STK=[[[230,318],[["foot",6,2],["fighter",3,2],["wizard",2,2]]],[[283,204],[["rogue",4,1],["priest",2,1]]],[[125,254],[["monster",2,0],["siege",3,0]]],[[390,254],[["dragon",1,2],["storm",2,2],["foot",5,2]]],[[470,400],[["warship",3,1]]]],
+ELP=[[[240,386],[283,204],[125,254],[390,254],[292,362],[76,340]],[[240,386],[283,204],[125,254],[390,254],[292,362],[76,340]]],
+S={who:5,size:.62,big:0,look:0,col:2},SZ=[["Small",.5],["Medium",.62],["Large",.76]];
 const box=(b)=>b?"-86 -84 172 142":"-72 -78 144 130";
 const ring=(c,y)=>`<ellipse cx="0" cy="41" rx="44" ry="8" fill="${c}" fill-opacity=".3" stroke="#17121c" stroke-width="5"/><ellipse cx="0" cy="41" rx="44" ry="8" fill="none" stroke="${c}" stroke-width="2.8"/>`;
+/* a round token, radius 10 as in the game */
+const tok=(id,c,k)=>{const z=UNITART[id].z,s=9.6/z[2];return `<circle r="10" fill="${c}"/><circle r="8.6" fill="#fff" fill-opacity=".5"/><g clip-path="url(#${k})"><g transform="scale(${s.toFixed(4)}) translate(${-z[0]},${-z[1]})">${unitArt(id,c)}</g></g><circle r="9.4" fill="none" stroke="${c}" stroke-width="1.5"/><circle r="10.3" fill="none" stroke="#17121c" stroke-width="1"/>`};
+const clip=k=>`<defs><clipPath id="${k}"><circle r="8.9"/></clipPath></defs>`;
+const free=(id,c)=>ring(c)+unitArt(id,c);
 const btn=(id,b,lab)=>`<button class="fig" data-f="${id}" data-l="${lab}" aria-label="Play the movement of ${lab}"><svg viewBox="${box(b)}" aria-hidden="true">${ST.includes(id)?ring("#4aa3ff"):""}${bossArt(id,b)}</svg>${ST.includes(id)?"":b?"Worldbound":"Normal"}</button>`;
 $("stages").innerHTML=ST.map(i=>{const A=BOSSART[i];return `<div class="card" style="--c:${A.c}">${btn(i,0,A.n)}<h3>${A.n}</h3><p class="dk">${A.st}</p></div>`}).join("");
 $("list").innerHTML=ids.map(i=>{const A=BOSSART[i],[d,t,w]=INFO[i];return `<article class="card" id="b-${i}" style="--c:${A.c}"><h3>${A.n}</h3><span class="dk">${d} deck</span><div class="pair">${btn(i,0,A.n)}${btn(i,1,A.n+", Worldbound")}</div><p>${t} Worldbound adds ${w}.</p></article>`}).join("");
+const ub=(id,a,w)=>{const c=COL[S.col][1],n=UNITART[id].n;return `<button class="fig" aria-label="Play the movement of ${n}">${a?`<svg viewBox="-12 -12 24 24" aria-hidden="true">${clip("k-"+id)}${tok(id,c,"k-"+id)}</svg>A`:`<svg viewBox="-78 -78 156 130" aria-hidden="true">${free(id,c)}</svg>${w||""}`}</button>`};
+const paint=()=>{const c=COL[S.col][1];
+ $("units").innerHTML=NU.map(i=>`<div class="card" style="--c:#8fa3a8"><h3>${UNITART[i].n}</h3><div class="ab">${ub(i,1)}${ub(i,0,"B")}</div></div>`).join("");
+ $("elites").innerHTML=EL.map(i=>`<div class="card" style="--c:#c9a24a">${ub(i,0)}<h3>${UNITART[i].n}</h3><p class="dk">${FROM[i]?"Comes from the "+FROM[i]:"Made by the Blood card Create Abomination"}</p></div>`).join("");
+ for(const b of document.querySelectorAll(".dot"))b.setAttribute("aria-pressed",String(+b.dataset.v===S.col))};
 const go=e=>{e.classList.remove("go");void e.getBoundingClientRect();e.classList.add("go");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("go"),2600)};
 const HP=[30,22,18,24,26];
+const lab=(y,t,w)=>`<g transform="translate(0,${y.toFixed(1)})"><rect x="-19" y="0" width="38" height="5" rx="2.5" fill="#0b0612" stroke="#fff" stroke-opacity=".75" stroke-width=".7"/><rect x="-18" y="1" width="${w}" height="3" rx="1.5" fill="#ff4d6a"/><text y="-2.5">${t}</text></g>`;
+const EHP={general:5,raider:5,infiltrator:5,lich:5,archmage:5,airship:6,maelstrom:5,hydra:7,chimera:8,juggernaut:5,citadel:7,abomination:6};
+function army(){
+ const f=S.size/.62;
+ if(S.who===5)return clip("k-map")+STK.map(([p,a])=>a.map(([id,n,c],i)=>{const k=S.look?27*f:22,x=p[0]+(i-(a.length-1)/2)*k,s=.31*f,C=COL[c][1];
+  return S.look?`<g transform="translate(${x.toFixed(1)},${p[1]+8})"><g transform="scale(${s})">${free(id,C)}</g><text x="${(9*f).toFixed(1)}" y="${(-15*f).toFixed(1)}">${n}×</text></g>`:`<g transform="translate(${x.toFixed(1)},${p[1]+8})">${tok(id,C,"k-map")}<text x="8" y="-7">${n}×</text></g>`}).join("")).join("");
+ const w=S.who-6;return EL.slice(w*6,w*6+6).map((id,i)=>[id,ELP[w][i],i]).sort((a,b)=>a[1][1]-b[1][1]).map(([id,p,i])=>{const s=.48*f;return `<g transform="translate(${p[0]},${(p[1]+17-42*s).toFixed(1)})"><g transform="scale(${s.toFixed(3)})">${free(id,COL[i%4][1])}</g>${lab(-76*s-6,EHP[id],36)}</g>`}).join("")}
 function map(){
+ if(S.who>4)$("mp").innerHTML=army();else boss();
+ for(const k of ["who","size","big","look"])for(const b of $(k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(+b.dataset.v===S[k]));
+ $("big").style.display=S.who<4?"":"none";$("look").style.display=S.who===5?"":"none";
+ $("size").style.display=S.who===5&&!S.look?"none":"";
+ go($("mp"))}
+function boss(){
  const g=groups[S.who],st=S.who===4,big=S.big&&!st;
  $("mp").innerHTML=g.map((id,i)=>[id,P[i],i]).sort((a,b)=>a[1][1]-b[1][1]).map(([id,p,i])=>{const s=S.size*(big?1.3:1),top=(big?-80:id==="faceless"?-78:-68);
   return `<g transform="translate(${p[0].toFixed(1)},${(p[1]+20-42*s).toFixed(1)})"><g transform="scale(${s})">${st?ring("#4aa3ff"):""}${bossArt(id,big)}</g><g transform="translate(0,${(top*s-7).toFixed(1)})"><rect x="-19" y="0" width="38" height="5" rx="2.5" fill="#0b0612" stroke="#fff" stroke-opacity=".75" stroke-width=".7"/><rect x="-18" y="1" width="${st?36:28}" height="3" rx="1.5" fill="#ff4d6a"/><text y="-2.5">${st?4+i*6:HP[i]*(big?2:1)}</text></g></g>`}).join("");
- for(const [k,v] of [["who",S.who],["size",S.size],["big",S.big]])for(const b of $(k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(+b.dataset.v===v));
- $("big").style.display=st?"none":"";
- go($("mp"));
 }
 const opt=(k,a)=>a.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.id=k+"-"+String(v).replace(".","");b.onclick=()=>{S[k]=v;map()};$(k).append(b)});
-opt("who",[["Bosses 1 to 5",0],["6 to 10",1],["11 to 15",2],["16 to 19",3],["Faceless One",4]]);opt("size",SZ);opt("big",[["Normal",0],["Worldbound",1]]);
+opt("who",[["Units",5],["Elites 1 to 6",6],["Elites 7 to 12",7],["Bosses 1 to 5",0],["6 to 10",1],["11 to 15",2],["16 to 19",3],["Faceless One",4]]);opt("look",[["A: in the circle",0],["B: free figure",1]]);opt("size",SZ);opt("big",[["Normal",0],["Worldbound",1]]);
+for(const r of document.querySelectorAll(".band>.in>.cols"))COL.forEach(([n,c],v)=>{const b=document.createElement("button");b.className="dot";b.dataset.v=v;b.style.background=c;b.setAttribute("aria-label",n);b.onclick=()=>{S.col=v;paint()};r.append(b)});
+paint();
 $("play").onclick=()=>go($("mp"));
 document.addEventListener("click",e=>{const f=e.target.closest(".fig");if(f)go(f)});
 map();
