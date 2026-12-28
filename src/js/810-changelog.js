@@ -20,6 +20,7 @@ var CHANGELOG = [
       [
         "rules",
         [
+          "The General gives all other allied units in its space +1 to their attack rolls for every 5 allied Foot Soldiers there (max +3).",
           "New game mode, Corruption (early version): one to four players fight together against the Waking God. Host a game and Local play now ask for Classic or Corruption.",
           "Corruption spreads from the Corrupted Hearts. Clean it with your groups, break the Hearts for gifts to the team, and kill the god before more than half of your capitals fall.",
           "The Hearts of Corruption lie far from every homeland, as if each one were a kingdom of its own. There is one for each player, and at least two. The number of players decides the map size.",

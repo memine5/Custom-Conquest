@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boss art review</title>
+<meta name="claude:search" content="Review page for the new figures of the board game Custom Conquest: 19 world bosses, their stronger Worldbound versions and the four stages of the Faceless One. Shows each drawing large, plays its short movement, and places the figures on a picture of the game map at three sizes.">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sea:#123543;--deep:#0c2530;--ink:#f4ecd8;--soft:#bcd0d2;--sand:#e0bd72;--red:#d8574d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sea);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:22px}
+p{margin:0;max-width:66ch}
+.band{padding-block:clamp(26px,4vw,52px);padding-inline:max(4vw,16px)}
+.in{max-width:1240px;margin:auto;display:grid;gap:20px}
+.deep{background:var(--deep)}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:center}
+.tools{display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>b{flex:0 0 100%;font-weight:700}
+button{font:500 16px "Alegreya Sans",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:0;border-radius:8px;background:#24566a;color:var(--ink);cursor:pointer}
+button:hover{background:#2f6b82}button[aria-pressed=true]{background:var(--sand);color:#23180a;font-weight:700}
+button.go{background:var(--red);color:#fff;font-weight:700}button.go:hover{background:#e56a5f}
+button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.map{position:relative;border-radius:10px;overflow:hidden;background:#1b4a5b}
+.map img{display:block;width:100%}.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map text{font:700 9px "Alegreya Sans",sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#17121c;stroke-width:2.6px;stroke-linejoin:round}
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{border-radius:12px;padding:16px 18px 18px;background:color-mix(in srgb,var(--c) 26%,#17323d);display:grid;gap:6px;align-content:start}
+.pair{display:grid;grid-template-columns:5fr 6fr;gap:6px;align-items:end}
+.fig{border:0;background:none;padding:0;min-height:0;display:block;width:100%;border-radius:10px;font-size:15px;color:var(--ink)}
+.fig:hover{background:#ffffff14}.fig svg{display:block;width:100%;height:auto;pointer-events:none}
+.card p{color:#e6e4d8;font-size:16px}.dk{color:var(--soft);font-weight:500}
+.fig svg{overflow:visible}.a-eye,.a-br,.a-sw,.a-sx,.a-fl,.a-fo,.a-sp{transform-box:fill-box}
+@media(max-width:820px){.top,.list{grid-template-columns:minmax(0,1fr)}.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* a short move, then still */
+.a-sw{transform-origin:100% 50%}.a-sx{transform-origin:0 50%}.a-br{transform-origin:50% 100%}.a-eye,.a-fl,.a-fo,.a-sp{transform-origin:50% 50%}
+@media(prefers-reduced-motion:no-preference){
+.go .a-eye{animation:eye .32s ease-in-out .5s 2}.go .a-br{animation:br 1.1s ease-in-out 2}
+.go .a-sw{animation:sw 1.1s ease-in-out 2}.go .a-sx{animation:sx 1.1s ease-in-out 2}
+.go .a-fl{animation:fl .55s ease-in-out 4}.go .a-fo{animation:fo 1.1s ease-in-out 2}.go .a-sp{animation:sp 2.2s ease-in-out}}
+@keyframes eye{50%{transform:scaleY(.08)}}
+@keyframes br{50%{transform:scale(1.015,1.03)}}
+@keyframes sw{30%{transform:rotate(4deg)}70%{transform:rotate(-3deg)}}
+@keyframes sx{30%{transform:rotate(-4deg)}70%{transform:rotate(3deg)}}
+@keyframes fl{50%{transform:scale(1.07);opacity:.72}}
+@keyframes fo{50%{transform:translateY(-4px)}}
+@keyframes sp{to{transform:rotate(180deg)}}
+</style></head><body>
+<main>
+<section class="band"><div class="in top">
+ <div class="tools">
+  <h1>Boss art review</h1>
+  <p>19 world bosses, each with a Worldbound version, and the four stages of the Faceless One. None of this is in the game yet.</p>
+  <div class="row" id="who"><b>On the map</b></div>
+  <div class="row" id="size"><b>Size on the map</b></div>
+  <div class="row" id="big"><b>Version</b></div>
+  <div class="row"><button class="go" id="play">Play the movement</button></div>
+  <p class="dk">The map is a picture from the game with normal unit tokens on it. The HP numbers are examples.</p>
+ </div>
+ <div class="map"><img alt="A piece of the game map with unit tokens" src="%MAP%"><svg id="mp" viewBox="0 0 540 488.8" aria-label="Figures on the map"></svg></div>
+</div></section>
+<section class="band deep"><div class="in">
+ <h2>The Faceless One takes shape</h2>
+ <p>A robed follower, a body torn open from inside, a half-made thing, then the god. Look for the blank white head: it breaks through at stage 3. The ring on the ground is the colour of the owner. Click a figure to see it move.</p>
+ <div class="stages" id="stages"></div>
+</div></section>
+<section class="band"><div class="in">
+ <h2>The 19 world bosses</h2>
+ <p>Left is the normal boss, right its Worldbound version. Click a figure to see it move.</p>
+ <div class="list" id="list"></div>
+</div></section>
+</main>
+<script>
+%ART%
+</script>
+<script>
+{
+const INFO={
+stone:["Stone","A mountain that got up and walked, with pines and moss on its shoulders.","a mountain range on its back, glowing cracks and floating rocks"],
+sleet:["Salt","Drowned singers rising out of one wave, all weeping.","two more singers, a giant shell and a coral crown"],
+smoke:["Smoke","A hooded hunter with two curved knives. Below the cloak there is only smoke.","three shadows of itself and four more knives in the air"],
+spark:["Spark","A tyrant of coal with a burning heart and wings of fire.","a second pair of wings, broken chains and a crown"],
+nature:["Nature","A rose for a head, thorny vines for arms and roots for feet.","an arch of thorns, antlers in bloom and seed pods that watch you"],
+arcana:["Arcana","A magus with stars where the face should be, holding a comet.","two great circles of magic, a crown and four open spellbooks"],
+forge:["Forge","A rusty machine with a furnace belly, a hammer and a saw blade.","two cannons, more chimneys, spikes and a burning crown"],
+illusion:["Illusion","A wraith climbing out of its own mirror, with half a smile.","two more mirrors with copies inside and a crown of glass"],
+fate:["Fate","Paper and ink with nothing written on its face. It flickers like a broken picture.","a broken clock behind it, dice and a crown"],
+momentum:["Momentum","A war horse made of wind, always in full gallop.","a horn, a wing of storm, lightning and golden armour"],
+blood:["Blood","A vampire monarch in a high collar, standing in blood, with a full cup.","four bat wings, a red halo and drops of blood in the air"],
+greed:["Greed","A fat golden toad-dragon sitting on its coins.","a mountain of treasure, horns and a jewelled collar"],
+undead:["Plague","A dead monarch in front of their own gravestone, with a staff of green fire.","arms of bone, a spiked throne and burning skulls"],
+stars:["Nebula","A spider with a night sky inside it.","a web of constellations, a crown, two planets and one more eye"],
+beast:["Beast","The biggest wolf of all, with war paint and a necklace of teeth.","two more heads and a skull with antlers"],
+chord:["Chord","A bony conductor with organ pipes growing out of the shoulders.","a whole organ and a second pair of arms with batons"],
+eclipse:["Eclipse","Half day, half night, with a black sun for a head.","a huge eclipse behind it, a crown of sun and moon and a third eye"],
+oath:["Oath","A knight in white and gold with a shield, a sword and a halo.","four wings of light, a crown and four floating swords"],
+pact:["Pact","A smiling fey noble with butterfly wings and a contract for you.","bigger wings, a crown of thorns, brambles and more contracts"]},
+$=i=>document.getElementById(i),ids=Object.keys(INFO),ST=["abherald","abvessel","abmanif","faceless"];
+/* spaces without units on the picture */
+const P=[[76,340],[283,204],[125,254],[390,254],[292,362]],
+groups=[0,1,2,3].map(i=>ids.slice(i*5,i*5+5)).concat([ST]),
+S={who:0,size:.62,big:0},SZ=[["Small",.5],["Medium",.62],["Large",.76]];
+const box=(b)=>b?"-86 -84 172 142":"-72 -78 144 130";
+const ring=(c,y)=>`<ellipse cx="0" cy="41" rx="44" ry="8" fill="${c}" fill-opacity=".3" stroke="#17121c" stroke-width="5"/><ellipse cx="0" cy="41" rx="44" ry="8" fill="none" stroke="${c}" stroke-width="2.8"/>`;
+const btn=(id,b,lab)=>`<button class="fig" data-f="${id}" data-l="${lab}" aria-label="Play the movement of ${lab}"><svg viewBox="${box(b)}" aria-hidden="true">${ST.includes(id)?ring("#4aa3ff"):""}${bossArt(id,b)}</svg>${ST.includes(id)?"":b?"Worldbound":"Normal"}</button>`;
+$("stages").innerHTML=ST.map(i=>{const A=BOSSART[i];return `<div class="card" style="--c:${A.c}">${btn(i,0,A.n)}<h3>${A.n}</h3><p class="dk">${A.st}</p></div>`}).join("");
+$("list").innerHTML=ids.map(i=>{const A=BOSSART[i],[d,t,w]=INFO[i];return `<article class="card" id="b-${i}" style="--c:${A.c}"><h3>${A.n}</h3><span class="dk">${d} deck</span><div class="pair">${btn(i,0,A.n)}${btn(i,1,A.n+", Worldbound")}</div><p>${t} Worldbound adds ${w}.</p></article>`}).join("");
+const go=e=>{e.classList.remove("go");void e.getBoundingClientRect();e.classList.add("go");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("go"),2600)};
+const HP=[30,22,18,24,26];
+function map(){
+ const g=groups[S.who],st=S.who===4,big=S.big&&!st;
+ $("mp").innerHTML=g.map((id,i)=>[id,P[i],i]).sort((a,b)=>a[1][1]-b[1][1]).map(([id,p,i])=>{const s=S.size*(big?1.3:1),top=(big?-80:id==="faceless"?-78:-68);
+  return `<g transform="translate(${p[0].toFixed(1)},${(p[1]+20-42*s).toFixed(1)})"><g transform="scale(${s})">${st?ring("#4aa3ff"):""}${bossArt(id,big)}</g><g transform="translate(0,${(top*s-7).toFixed(1)})"><rect x="-19" y="0" width="38" height="5" rx="2.5" fill="#0b0612" stroke="#fff" stroke-opacity=".75" stroke-width=".7"/><rect x="-18" y="1" width="${st?36:28}" height="3" rx="1.5" fill="#ff4d6a"/><text y="-2.5">${st?4+i*6:HP[i]*(big?2:1)}</text></g></g>`}).join("");
+ for(const [k,v] of [["who",S.who],["size",S.size],["big",S.big]])for(const b of $(k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(+b.dataset.v===v));
+ $("big").style.display=st?"none":"";
+ go($("mp"));
+}
+const opt=(k,a)=>a.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.id=k+"-"+String(v).replace(".","");b.onclick=()=>{S[k]=v;map()};$(k).append(b)});
+opt("who",[["Bosses 1 to 5",0],["6 to 10",1],["11 to 15",2],["16 to 19",3],["Faceless One",4]]);opt("size",SZ);opt("big",[["Normal",0],["Worldbound",1]]);
+$("play").onclick=()=>go($("mp"));
+document.addEventListener("click",e=>{const f=e.target.closest(".fig");if(f)go(f)});
+map();
+}
+</script></body></html>
