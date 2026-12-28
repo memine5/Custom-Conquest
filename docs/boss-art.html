@@ -109,7 +109,7 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 </div></section>
 <section class="band"><div class="in">
  <h2>The moves</h2>
- <p>Each unit crosses the map in its own way. A move takes exactly as long as in the game today: about a quarter of a second for one space, 1.4 seconds for four. The little stop at the end plays when the unit has already arrived.</p>
+ <p>Each unit crosses the map in its own way. One space takes 0.7 seconds, two take 1.7 and four take 3.9. That is about three times as long as in the game today, and the second speed button shows today's pace. The little stop at the end plays when the unit has already arrived.</p>
  <div class="top">
   <div class="tools">
    <div class="row" id="m-u"><b>Unit</b></div>
@@ -1821,7 +1821,8 @@ function atkScene(svg, cv, o) {
    g: 0 to 1 = how much it is moving, o: 0 to 1 to 0 = setting off, b: 0 to 1 to 0 = coming to a stop, d: how far in units of the figure}.
    The stop plays when the unit has already arrived, so it costs no time. at(t) = where it was at that moment.
    Effects are drawn on a canvas under the figure, in units of the figure around the spot on the ground. */
-var MVEND = 0.5;
+/* the normal speed of a move: Mitch chose the slow one, so 1 space takes 0.7 s, 2 spaces 1.7 s, 4 spaces 3.9 s */
+var MVEND = 0.5, MVSPD = 0.35;
 function mvTrail(c, m, at, dt, life, fn) {
   for (var i = Math.max(0, Math.ceil((m.t - life) / dt)); i * dt <= Math.min(m.t, m.T); i++) {
     var u = (m.t - i * dt) / life, p;
@@ -2519,11 +2520,11 @@ const SC={};for(const k in SG){const W=SG[k],E=$("sg-"+k),im=E.querySelector("im
  document.querySelector(`[data-sg=${k}]`).onclick=()=>play(cv,sc,1);document.querySelector(`[data-rg=${k}]`).onclick=()=>play(cr,sc.range,1)}
 /* moves over the map: one way on land, one at sea, both turn round once */
 const MV={land:{box:[180,410,480,360],pts:[[262,560],[395,640],[518,705],[515,560],[395,545]]},sea:{box:[690,0,480,360],pts:[[1096,322],[1040,190],[846,200],[772,90],[985,82]]}},
-MS={u:"foot",n:4,s:1},mscene=()=>{const W=MV[MOVE[MS.u].sea?"sea":"land"],[x,y,w,h]=W.box,im=document.querySelector("#mscene img");
+MS={u:"foot",n:4,s:MVSPD},mscene=()=>{const W=MV[MOVE[MS.u].sea?"sea":"land"],[x,y,w,h]=W.box,im=document.querySelector("#mscene img");
  im.src=document.querySelector(".map img").src;im.style.cssText=`width:${MW/w*100}%;left:${-x/w*100}%;top:${-y/h*100}%`;$("msvg").setAttribute("viewBox",W.box.join(" "));
  return moveScene($("msvg"),$("mcv"),W,{id:MS.u,c:"#3f8fe0",n:MS.n,big:MS.u in MED})};
 const move=p=>{for(const k of "uns")for(const b of $("m-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(MS[k])));$("msay").textContent=`The ${UNITART[MS.u].n} ${MOVE[MS.u].n}.`;const sc=mscene();fit($("mcv"));if(p)play($("mcv"),sc,MS.s);else sc.draw(0);return sc};
-[["u",NU.map(i=>[UNITART[i].n,i])],["n",[["1 space",1],["2 spaces",2],["4 spaces",4]]],["s",[["Normal",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{MS[k]=v;move(1)};$("m-"+k).append(b)}));
+[["u",NU.map(i=>[UNITART[i].n,i])],["n",[["1 space",1],["2 spaces",2],["4 spaces",4]]],["s",[["Normal",MVSPD],["As in the game today",1]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{MS[k]=v;move(1)};$("m-"+k).append(b)}));
 $("mgo").onclick=()=>move(1);move(0);
 /* tests look at single moments */
 window.ArtTest={move:(o,t)=>{Object.assign(MS,o);const s=move(0);s.draw(t<0?s.T-t:t*s.T);return s.T},scene:(o,t)=>{Object.assign(FS,o);fight(0);const s=scene();s.draw(t);return s.hit},surge:(k,t)=>SC[k].draw(t),range:(k,t)=>SC[k].range.draw(t),running:()=>RUN.size};

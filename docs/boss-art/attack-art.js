@@ -692,7 +692,8 @@ function atkScene(svg, cv, o) {
    g: 0 to 1 = how much it is moving, o: 0 to 1 to 0 = setting off, b: 0 to 1 to 0 = coming to a stop, d: how far in units of the figure}.
    The stop plays when the unit has already arrived, so it costs no time. at(t) = where it was at that moment.
    Effects are drawn on a canvas under the figure, in units of the figure around the spot on the ground. */
-var MVEND = 0.5;
+/* the normal speed of a move: Mitch chose the slow one, so 1 space takes 0.7 s, 2 spaces 1.7 s, 4 spaces 3.9 s */
+var MVEND = 0.5, MVSPD = 0.35;
 function mvTrail(c, m, at, dt, life, fn) {
   for (var i = Math.max(0, Math.ceil((m.t - life) / dt)); i * dt <= Math.min(m.t, m.T); i++) {
     var u = (m.t - i * dt) / life, p;
