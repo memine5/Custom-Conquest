@@ -254,15 +254,26 @@ var UNITART = {};
       g("a-sw", dneck("M-6-8C-10-18-10-24-8-30", "#e9e4da", "#b3aca0") + p("M-14-40C-22-46-26-58-16-64C-18-54-12-48-4-46ZM-2-46C2-56 10-62 18-60C10-56 8-48 2-42Z", "#8a7a68", o, 2) + p("M-16-32C-18-44 0-48 6-40L12-32C12-26 6-24 0-26L-2-16L-8-24C-14-24-16-28-16-32Z", "#f4efe4") + g("a-eye", BA.e(-2, -37, 3, 2.4, "#ffe27a", o, 1.2)) + c(9, -32, 1.3, o)) +
       g("a-br", p("M24-34L31-24L43-26L42-14L52-7L43 1L46 13L34 13L28 23L19 15L8 18L8 6L-2-1L7-8L5-20L17-21Z", "#b5552a") + q("M31-24L43-26L42-14L52-7L43 1L46 13L34 13L28 23C40 6 42-10 31-24Z", "#86391a") + p("M12-8C10-24 38-24 38-8C42 4 34 12 25 12C16 12 8 4 12-8Z", "#f0b25e", o, 2) + q("M30-19C36-17 38-13 38-8C42 4 34 12 27 12C36 2 36-10 30-19Z", "#c9853a") + l("M14-13L22-9M37-13L29-9", o, 2.6) + eye(18.6, -6, 3.2, "#fff3b0", 0) + eye(31.6, -6, 3.2, "#fff3b0", 0) + g("a-eye", c(19, -6, 1.3, o) + c(31, -6, 1.3, o)) + BA.p("M21-1H29L25 3Z", o) + BA.p("M17 4H33C32 10 18 10 17 4Z", "#7a1c28", o, 1.5) + BA.p("M19 4L20.6 8L22.4 4ZM31 4L29.4 8L27.6 4Z", "#fff")),
   };
+  /* The Juggernaut has two shapes on the same wheels: "ram" to move, "tre" to shoot. Both halves are drawn once;
+     the class of .jug says which one is up, and changing the class plays the switch (parts j-ram, j-top, j-fr, j-arm, j-st). */
+  var jWheels = at(c(0, 0, 13, "#5a6270", o, W) + at(BA.p("M-3-11L0-18L3-11Z", "#dfe6ee", o, 1.4), [0, 60, 120, 180, 240, 300].map(function (a) { return [0, 0, 1, a]; })) + c(0, 0, 8, "#8f98a5", o, 1.8) + c(0, 0, 3, GO, o, 1.5), [[-32, 29, 0.92], [0, 31, 0.92], [32, 29, 0.92]]);
+  var jRam = g("a-sw", limb("M28 12H48", WOD, 9) + p("M40-14C54-22 66-14 70 0C74 8 72 18 64 20C52 24 42 18 38 8Z", "#a3acb8") + q("M42 13C54 16 66 12 71 3C73 11 71 18 64 20C54 23 46 20 42 13Z", "#5a6270") + l("M52-12C36-24 26-2 38 8C50 16 60 2 51-3C46-5 43 0 46 2", o, 9.4) + l("M52-12C36-24 26-2 38 8C50 16 60 2 51-3C46-5 43 0 46 2", GO, 5) + g("a-eye", c(62, -4, 2.8, "#ff5a3a", o, 1.4)) + l("M67 12L63 14", o, 2));
+  var jDeck = p("M-47 6H43V25H-47Z", "#a4703f") + q("M12 7H42V24H12Z", "#74492a") + BA.p("M-47 6H43V13H-47Z", "#8f98a5", o, 2) + at(c(0, 0, 1.7, "#dfe6ee", o, 0.9), [[-40, 9.5], [-24, 9.5], [-8, 9.5], [8, 9.5], [22, 9.5], [36, 9.5]]);
+  var jTop =
+    at(p("M-6 0V-18H-8V-24H8V-18H6V0Z", "#5a5f6a", o, 2) + g("a-fo", c(0, -30, 5, "#a5a1a8", o, 1.4) + c(5, -39, 6.4, "#c2bec6", o, 1.4)), [[-34, -20, 0.95], [-20, -24, 0.95]]) +
+    limb("M4-26V-56", WO, 3) + g("a-sx", p("M4-60H40L31-49L40-38H4Z", K) + sh("M4-49H31L40-38H4Z") + BA.p(BA.star, "#fff3b8", o, 1).replace("<path", '<path transform="translate(17,-49) scale(1.3)"')) +
+    p("M-45 8L-42-14L-26-26H16L36-6L40 8Z", "#a4703f") + q("M16-26L36-6L40 8H24C25-6 20-18 8-26Z", "#74492a") + BA.p("M-28-26.6L-31 8H-23L-20-26.6ZM6-26.6L9 8H17L14-26.6Z", "#8f98a5", o, 1.8) + p("M-18-18H4V-6H-18Z", o, o, 1.5) + g("a-eye", BA.p("M-16-14H-9V-10H-16ZM-5-14H2V-10H-5Z", "#ffb52e")) + p("M-46-10L-60-14L-46-2ZM-47 4L-62 2L-47 12Z", "#dfe6ee", o, 1.9);
+  var jFrame =
+    limb("M4-46V-72", WOD, 3) + g("a-sw", p("M4-74H-30L-22-65L-30-56H4Z", K) + sh("M4-65H-22L-30-56H4Z") + BA.p(BA.star, "#fff3b8", o, 1).replace("<path", '<path transform="translate(-9,-65) scale(1.1)"')) +
+    limb("M-12 6L4-44M28 6L4-44M-6-10H20M0-26H12", WOD, 5) + limb("M-22 6L4-44L36 6", WO, 5.6) + BA.p("M-28 2H-14V9H-28ZM29 2H43V9H29Z", "#8f98a5", o, 1.8);
+  var jArm =
+    limb("M28-61L-46 4", WO, 6.4) + l("M8-50L14-54M-16-28L-10-24M-30-16L-24-12", "#8f98a5", 4) +
+    p("M14-62L42-62L46-34L32-26L12-34Z", "#5a6270") + p("M17-58H39L41-44H15Z", K, o, 1.8) + l("M22-51H34", "#f5ead0", 2.4) + l("M46-46C58-50 58-34 48-36C42-38 46-44 50-42", o, 7) + l("M46-46C58-50 58-34 48-36C42-38 46-44 50-42", GO, 3.6) + l("M12-46C2-50 2-34 10-36C16-38 12-44 8-42", o, 7) + l("M12-46C2-50 2-34 10-36C16-38 12-44 8-42", GO, 3.6);
+  var jShot = g("a-fl", BA.p(BA.fl, "#ff9a3a", o, 1.7), "translate(-52,-14) scale(1.5)") + c(-52, -2, 11, "#6d747c", o, W) + l("M-58-6L-52-3L-54 3M-48-8L-46-2", "#ffb52e", 2.2);
+  var jStakes = p("M-52 10H-44V38L-48 46L-52 38ZM40 10H48V38L44 46L40 38Z", "#8f98a5", o, 2);
   UNITART.juggernaut = {
     n: "The Juggernaut", e: 1,
-    m:
-      at(p("M-6 0V-18H-8V-24H8V-18H6V0Z", "#5a5f6a", o, 2) + g("a-fo", c(0, -30, 5, "#a5a1a8", o, 1.4) + c(5, -39, 6.4, "#c2bec6", o, 1.4)), [[-34, -20, 0.95], [-20, -24, 0.95]]) +
-      limb("M4-26V-56", WOD, 3) + g("a-sx", p("M4-60H40L31-49L40-38H4Z", K) + sh("M4-49H31L40-38H4Z") + BA.p(BA.star, "#fff3b8", o, 1).replace("<path", '<path transform="translate(17,-49) scale(1.3)"')) +
-      g("a-br", p("M-46 24L-42-14L-26-26H16L36-6L42 24Z", "#a4703f") + q("M16-26L36-6L42 24H24C26 4 24-12 8-26Z", "#74492a") + BA.p("M-45 10L-43.6-3H37L39.6 10Z", "#8f98a5", o, 2) + BA.p("M-28-26.6L-32 24H-24L-20-26.6ZM6-26.6L10 24H18L14-26.6Z", "#8f98a5", o, 1.8) + at(c(0, 0, 1.7, "#dfe6ee", o, 0.9), [[-39, 3], [-28, 3], [-8, 3], [13, 3], [31, 3], [-27, -14], [11, -14], [-29, 17], [14, 17]]) + p("M-18-18H4V-6H-18Z", o, o, 1.5) + g("a-eye", BA.p("M-16-14H-9V-10H-16ZM-5-14H2V-10H-5Z", "#ffb52e"))) +
-      p("M-46-10L-60-14L-46-2ZM-47 4L-62 2L-47 12Z", "#dfe6ee", o, 1.9) + p("M-16 12H4V32L-6 26L-16 32Z", K, o, 2) + l("M-12 17H0", "#f5ead0", 2.2) +
-      g("a-sw", limb("M28 12H48", WOD, 9) + p("M40-14C54-22 66-14 70 0C74 8 72 18 64 20C52 24 42 18 38 8Z", "#a3acb8") + q("M42 13C54 16 66 12 71 3C73 11 71 18 64 20C54 23 46 20 42 13Z", "#5a6270") + l("M52-12C36-24 26-2 38 8C50 16 60 2 51-3C46-5 43 0 46 2", o, 9.4) + l("M52-12C36-24 26-2 38 8C50 16 60 2 51-3C46-5 43 0 46 2", GO, 5) + g("a-eye", c(62, -4, 2.8, "#ff5a3a", o, 1.4)) + l("M67 12L63 14", o, 2)) +
-      at(c(0, 0, 13, "#5a6270", o, W) + at(BA.p("M-3-11L0-18L3-11Z", "#dfe6ee", o, 1.4), [0, 60, 120, 180, 240, 300].map(function (a) { return [0, 0, 1, a]; })) + c(0, 0, 8, "#8f98a5", o, 1.8) + c(0, 0, 3, GO, o, 1.5), [[-32, 29, 0.92], [0, 31, 0.92], [32, 29, 0.92]]),
+    m: '<g class="jug ram">' + g("j-fr", jFrame) + g("j-arm", g("a-tr", jArm + g("a-shot", jShot)) + c(4, -44, 4.6, GO, o, 1.8)) + g("j-ram", jRam) + g("j-top", jTop) + g("j-st", jStakes) + jDeck + jWheels + "</g>",
   };
   var tower = function (h, w, roof) {
     return p("M" + -w + " 0V" + -h + "H" + w + "V0Z", "#cfc8bb") + q("M" + w * 0.25 + " 0V" + -h + "H" + (w - 1) + "V0Z", "#9d9486") + p("M" + (-w - 3) + " " + -h + "V" + (-h - 7) + "H" + (-w + 1) + "V" + (-h - 3) + "H-2V" + (-h - 7) + "H2V" + (-h - 3) + "H" + (w - 1) + "V" + (-h - 7) + "H" + (w + 3) + "V" + -h + "Z", "#cfc8bb", o, 2) + (roof ? p("M" + -w + " " + (-h - 4) + "L0 " + (-h - 27) + "L" + w + " " + (-h - 4) + "Z", K) + sh("M0 " + (-h - 27) + "L" + w + " " + (-h - 4) + "H2Z") : "") + BA.p("M-2.6 " + (-h + 16) + "V" + (-h + 9) + "C-2.6 " + (-h + 5) + " 2.6 " + (-h + 5) + " 2.6 " + (-h + 9) + "V" + (-h + 16) + "Z", "#ffd76a", o, 1.4);
@@ -287,8 +298,8 @@ var UNITART = {};
       p("M4-20C2-34 20-38 24-26C26-14 20-10 14-10C8-10 5-14 4-20Z", "#c98a7a") + q("M17-33C22-31 24-28 24-26C26-14 20-10 16-10C22-18 22-26 17-33Z", "#9a5c52") + l("M8-22C10-20 12-20 13-22M16-22C18-20 20-20 21-22", o, 2) + BA.e(14, -15, 2.8, 2.2, "#5a1a1c", o, 1.3) + p("M18-32L26-44L27-28Z", "#f3ead0", o, 1.9),
   };
 })();
-/* the figure as SVG content in the owner's colour */
-function unitArt(id, col) {
-  return UNITART[id].m.replace(/"@"/g, '"' + col + '"');
+/* the figure as SVG content in the owner's colour; shape = "ram" or "tre" for the Juggernaut */
+function unitArt(id, col, shape) {
+  return UNITART[id].m.replace(/"@"/g, '"' + col + '"').replace('class="jug ram"', 'class="jug ' + (shape || "ram") + '"');
 }
 if (typeof module !== "undefined") module.exports = { UNITART: UNITART, unitArt: unitArt };

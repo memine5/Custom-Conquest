@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Boss and unit art</title>
-<meta name="claude:search" content="Review page for the new figures of the board game Custom Conquest: 10 units, 11 elites and the Abomination in the colour of their owner, 19 world bosses with their Worldbound versions and the four stages of the Faceless One. Normal units are shown in a round token and as free figures. The figures also stand on a picture of the game map at three sizes.">
+<meta name="claude:search" content="Review page for the new figures of the board game Custom Conquest: 10 units, 11 elites and the Abomination in the colour of their owner, 19 world bosses with their Worldbound versions and the four stages of the Faceless One. The Juggernaut switches between a ram and a trebuchet. The figures also stand on a picture of the game map, next to the emoji tokens.">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--sea:#123543;--deep:#0c2530;--ink:#f4ecd8;--soft:#bcd0d2;--sand:#e0bd72;--red:#d8574d}
@@ -19,7 +19,7 @@ p{margin:0;max-width:66ch}
 .row>b{flex:0 0 100%;font-weight:700}
 button{font:500 16px "Alegreya Sans",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:0;border-radius:8px;background:#24566a;color:var(--ink);cursor:pointer}
 button:hover{background:#2f6b82}button[aria-pressed=true]{background:var(--sand);color:#23180a;font-weight:700}
-button.go{background:var(--red);color:#fff;font-weight:700}button.go:hover{background:#e56a5f}
+button.go:not(.fig){background:var(--red);color:#fff;font-weight:700}button.go:not(.fig):hover{background:#e56a5f}
 button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .map{position:relative;border-radius:10px;overflow:hidden;background:#1b4a5b}
 .map img{display:block;width:100%}.map svg{position:absolute;inset:0;width:100%;height:100%}
@@ -38,7 +38,25 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 @media(max-width:820px){.top,.list{grid-template-columns:minmax(0,1fr)}.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* a short move, then still */
 .a-sw{transform-origin:100% 50%}.a-sx{transform-origin:0 50%}.a-br{transform-origin:50% 100%}.a-eye,.a-fl,.a-fo,.a-sp{transform-origin:50% 50%}
+/* the Juggernaut: both shapes are there, the class of .jug says which one is up */
+.jug>g{transform-box:view-box;transform-origin:0 0}
+.j-fr,.j-arm,.j-st,.j-top,.j-ram{transition:none}
+.ram>.j-fr{transform:translateY(8px) scaleY(.02);opacity:0}.ram>.j-arm{transform:translate(4px,8px) rotate(41deg) scale(.5) translate(-4px,44px);opacity:0}.ram>.j-st{transform:translateY(-20px);opacity:0}
+.tre>.j-top{transform:translateY(8px) scaleY(.02);opacity:0}.tre>.j-ram{transform:translate(-40px,2px) scale(.7);opacity:0}
+.a-tr{transform-box:view-box;transform-origin:4px -44px}
 @media(prefers-reduced-motion:no-preference){
+.sw .tre>.j-ram{transition:transform .5s ease-in,opacity .1s .45s}
+.sw .tre>.j-top{transition:transform .55s ease-in .3s,opacity .1s .8s}
+.sw .tre>.j-st{transition:transform .25s cubic-bezier(.5,0,.8,.4) .7s,opacity .05s .7s}
+.sw .tre>.j-fr{transition:transform .6s cubic-bezier(.2,1.5,.5,1) .9s,opacity .05s .9s}
+.sw .tre>.j-arm{transition:transform .8s cubic-bezier(.3,1.4,.5,1) 1.25s,opacity .1s 1.25s}
+.sw .ram>.j-arm{transition:transform .5s ease-in,opacity .1s .45s}
+.sw .ram>.j-fr{transition:transform .45s ease-in .4s,opacity .1s .8s}
+.sw .ram>.j-st{transition:transform .25s ease-out .75s,opacity .1s .95s}
+.sw .ram>.j-top{transition:transform .55s cubic-bezier(.2,1.5,.5,1) .95s,opacity .05s .95s}
+.sw .ram>.j-ram{transition:transform .5s cubic-bezier(.2,1.6,.5,1) 1.35s,opacity .05s 1.35s}
+.go .tre .a-tr{animation:tr 2.2s}.go .tre .a-shot{animation:shot 2.2s}
+
 .go .a-eye{animation:eye .32s ease-in-out .5s 2}.go .a-br{animation:br 1.1s ease-in-out 2}
 .go .a-sw{animation:sw 1.1s ease-in-out 2}.go .a-sx{animation:sx 1.1s ease-in-out 2}
 .go .a-fl{animation:fl .55s ease-in-out 4}.go .a-fo{animation:fo 1.1s ease-in-out 2}.go .a-sp{animation:sp 2.2s ease-in-out}}
@@ -48,6 +66,8 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 @keyframes sx{30%{transform:rotate(-4deg)}70%{transform:rotate(3deg)}}
 @keyframes fl{50%{transform:scale(1.07);opacity:.72}}
 @keyframes fo{50%{transform:translateY(-4px)}}
+@keyframes tr{0%{transform:none}12%{transform:rotate(-7deg)}34%{transform:rotate(128deg)}46%{transform:rotate(112deg)}60%{transform:rotate(118deg)}100%{transform:none}}
+@keyframes shot{0%,28%{opacity:1}29%,88%{opacity:0}100%{opacity:1}}
 @keyframes sp{to{transform:rotate(180deg)}}
 </style></head><body>
 <main>
@@ -56,9 +76,9 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
   <h1>Boss and unit art</h1>
   <p>Units, elites, the Faceless One and the 19 world bosses. None of this is in the game yet.</p>
   <div class="row" id="who"><b>On the map</b></div>
-  <div class="row" id="size"><b>Size on the map</b></div>
   <div class="row" id="big"><b>Version</b></div>
-  <div class="row" id="look"><b>Look of normal units</b></div>
+  <div class="row" id="look"><b>Unit look (the new option)</b></div>
+  <div class="row" id="jug"><b>Juggernaut</b></div>
   <div class="row"><button class="go" id="play">Play the movement</button></div>
   <p class="dk">The map is a picture from the game with normal unit tokens on it. The HP numbers are examples.</p>
  </div>
@@ -66,19 +86,19 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 </div></section>
 <section class="band deep"><div class="in">
  <h2>The 10 normal units</h2>
- <p>Look A keeps the round token and puts the drawing inside. Look B is a free figure with a ring in the owner's colour. Click a figure to see it move.</p>
+ <p>Free figures with a ring in the owner's colour. Dragon, Monster, Storm Elemental, Warship and Siege Engine stand medium size on the map, the others small. Click a figure to see it move.</p>
  <div class="row cols"></div>
  <div class="units" id="units"></div>
 </div></section>
 <section class="band"><div class="in">
  <h2>The elites</h2>
- <p>Free figures, smaller than a boss. Each one keeps something of the unit it comes from.</p>
+ <p>Free figures, smaller than a boss. Each one keeps something of the unit it comes from. The Juggernaut has two shapes: press its button to see the switch.</p>
  <div class="row cols"></div>
  <div class="stages" id="elites"></div>
 </div></section>
 <section class="band deep"><div class="in">
  <h2>The Faceless One takes shape</h2>
- <p>A robed follower, a body torn open from inside, a half-made thing, then the god. Look for the blank white head: it breaks through at stage 3. The ring on the ground is the colour of the owner. Click a figure to see it move.</p>
+ <p>A robed follower, a body torn open from inside, a half-made thing, then something that was never a person. The white shell that breaks through at stage 3 has opened at stage 4, and there is no face inside. The ring on the ground is the colour of the owner. Click a figure to see it move.</p>
  <div class="stages" id="stages"></div>
 </div></section>
 <section class="band"><div class="in">
@@ -243,7 +263,11 @@ var BOSSART = {};
       p("M-14-46L-17-58L-8-52L0-66L8-52L17-58L14-46Z", "#ffce3a", o, 1.6) + c(0, -53, 2.4, "#e0321e"),
   };
   /* ---- Nature: a mother of thorns with a rose for a head ---- */
-  var rose = p("M0-20C10-26 20-18 19-8C26 0 20 12 10 12C4 19-6 19-11 12C-21 11-25 0-18-8C-20-19-9-26 0-20Z", "#d23f68", o, 2) + p("M4-21C14-24 20-17 19-8C26 0 20 12 10 12C7 16 3 17 0 17C14 8 16-8 4-21Z", "#a32850") + p("M0-13C8-16 13-9 11-3C14 4 7 9 1 7C-6 11-14 4-11-3C-13-11-6-16 0-13Z", "#ee6e90", o, 1.2);
+  /* her head: a big open rose, two rings of petals around a curled heart, no face */
+  var petal = p("M0 2C-13-1-15-15-8-21C-4-24 4-24 8-21C15-15 13-1 0 2Z", "#d23f68", o, 1.9) + p("M3-23C5-23 7-22 8-21C15-15 13-1 0 2C8-5 9-15 3-23Z", "#a32850") + l("M-7-18C-4-20.5 1-21 4-20", "#f08aa8", 1.6);
+  var rose =
+    at(petal, [[0, 0, 1.08, 180], [0, 0, 1.08, 120], [0, 0, 1.08, 240], [0, 0, 1.08, 60], [0, 0, 1.08, 300], [0, 0, 1.08, 0]]) + at(petal, [[0, 0, 0.72, 150], [0, 0, 0.72, 210], [0, 0, 0.72, 90], [0, 0, 0.72, 270], [0, 0, 0.72, 30], [0, 0, 0.72, 330]]) +
+    c(0, 0, 8.4, "#ee6e90", o, 1.7) + p("M2-8C8-7 9-1 8 2C6 7 1 9-2 8C5 5 6-3 2-8Z", "#c23a62") + l("M-5 2C-6-5 3-7 5-1C6 4-1 5-2 1C-2-1 0-2 1-1", "#7a1c3e", 1.8);
   var bloom = at(p("M0 0C-5-3-5-10 0-12C5-10 5-3 0 0Z", "#f7b3c8", o, 0.9), [[0, 0, 0.9, 0], [0, 0, 0.9, 72], [0, 0, 0.9, 144], [0, 0, 0.9, 216], [0, 0, 0.9, 288]]) + c(0, 0, 2.6, "#ffd65a", o, 0.8);
   var vine = function (d, w) {
     return l(d, o, w + 3.2) + l(d, "#4e8a3f", w) + l(d, "#86bf5e", w * 0.28);
@@ -262,9 +286,7 @@ var BOSSART = {};
           p("M-9-2C-4 3 4 3 9-2L7 6H-7Z", "#7a4d2c", o, 1.2)
       ) +
       at(p("M0 0C-10-3-15-11-17-19C-6-17 0-10 0 0Z", "#6fae4e", o, 1.4), [[-9, -22, 0.9, -34], [9, -22, 0.9, 122], [-3, -20, 0.8, -4], [3, -20, 0.8, 95]]) +
-      g("a-br", rose, "translate(0,-36)") +
-      p("M-9-42C-9-48 9-48 9-42C9-32 4-27 0-27C-4-27-9-32-9-42Z", "#f0d9b8", o, 1.3) +
-      eye(-4, -39, 2.9, "#8ff06a") + eye(4, -39, 2.9, "#8ff06a") + l("M-3.4-31Q0-33 3.4-31", "#7a2a3c", 1.5) + l("M-8-44L-2-41M8-44L2-41", "#3a2418", 1.7),
+      g("a-br", rose, "translate(0,-37) scale(1.08)"),
     b:
       vine("M-60 42C-72-10-44-66 0-66C44-66 72-10 60 42", 7) +
       at(thorn, [[-65, 14, 1.5, -88], [-64, -14, 1.5, -75], [-52, -42, 1.5, -48], [-28, -62, 1.5, -20], [28, -62, 1.5, 20], [52, -42, 1.5, 48], [64, -14, 1.5, 75], [65, 14, 1.5, 88]]) +
@@ -659,19 +681,28 @@ var BOSSART = {};
       p("M-9 6C-2 0 12 0 17 7C14 20-4 22-9 6Z", "#6a1830", o, 1.6) + p("M-6 5L-3 10L0 3.4L3 9L6 2.6L9 9L12 4.4L14 9M-5 12L-2 9.6L1 16L4 12L8 16L10 11", "none", "#f4efdc", 1.9) +
       l("M-24 40V47M-4 42V49M12 41V48", "#5fc4b8", 2.6),
   };
+  /* no head, no shoulders, no robe: a shell that opened, an emptiness inside, and far too many limbs */
+  var husk = function (inner) {
+    return (
+      p("M-5-10C-18-20-17-38-3-52C2-46 5-50 7-55C16-38 17-20 6-10Z", "#dfe8dc", o, 2.1) + p("M7-55C16-38 17-20 6-10H1C9-22 10-38 5-51Z", "#9fb5ac") +
+      p("M-4-11C-12-20-11-34-1-45C8-34 11-20 5-11Z", inner, o, 1.5) + p("M-10.6-20L-3-19L-10.8-25ZM-9.6-31L-2-28L-7-36ZM10-20L3-19L10-26ZM8.4-31L2-28L5.4-36Z", "#fff8e4", o, 0.9)
+    );
+  };
+  var stalk = function (d, x, y, r, col) {
+    return l(d, o, 5.4) + l(d, "#5a3f7c", 2.8) + c(x, y, r + 1.4, "#5a3f7c", o, 1.6) + eye(x, y, r, col);
+  };
   BOSSART.faceless = {
     n: "The Faceless One", c: "#7fe8d8", st: "Stage 4, from 15 Worshippers",
     m:
-      g("a-sw", tent("M-14-20C-34-44-40-18-56-34C-66-46-54-60-46-52M-16-6C-40-14-44 8-66-4M-16 14C-38 12-42 34-64 30", 7.5) + suck([[-28, -31], [-42, -29], [-56, -36], [-60, -47], [-32, -7], [-48, 0], [-34, 18], [-50, 28]])) +
-      g("a-sx", tent("M14-20C34-44 40-18 56-34C66-46 54-60 46-52M16-6C40-14 44 8 66-4M16 14C38 12 42 34 64 30", 7.5) + suck([[28, -31], [42, -29], [56, -36], [60, -47], [32, -7], [48, 0], [34, 18], [50, 28]])) +
-      g("a-br",
-        p("M-15-24C-30-8-32 20-38 42C-28 37-22 46-13 40C-6 46 6 46 13 40C22 46 28 37 38 42C32 20 30-8 15-24Z", "#1f3b4a", o, 2.2) + p("M6-24H15C30-8 32 20 38 42C30 38 24 43 17 41C24 18 18-6 6-24Z", "#132733") +
-          l("M-22 10C-24 22-27 32-29 38M22 10C24 22 27 32 29 38M-9 26L-11 39M9 26L11 39", "#3d6f7a", 1.8) + p("M-17-22C-8-12 8-12 17-22L22-10C10 0-10 0-22-10Z", "#6a4a8c", o, 1.6) + l("M-18-12C-8-5 8-5 18-12", "#c9a4ff", 1.4)
-      ) +
-      e(0, 11, 14, 10.4, "#f7f0d8", o, 1.9) + g("a-eye", c(0, 11, 7.4, "#7fe8d8", o, 1.1) + e(0, 11, 2, 6.6, o)) + l("M-14 11L-19 11M14 11L19 11M-9 3L-12-1M9 3L12-1M-9 19L-12 23M9 19L12 23", "#7fe8d8", 1.7) +
-      g("a-sx", tent("M-9-52C-14-62-6-66-10-73M-3-55C-4-64 4-66 1-74M4-55C8-62 12-62 11-71M10-51C18-56 18-64 24-66M-13-49C-20-52-22-60-28-60", 3.8)) +
-      p("M-14-40C-14-56 14-56 14-40C14-26 7-15 0-15C-7-15-14-26-14-40Z", "#e4efe8", o, 2.1) + p("M4-52C12-50 14-45 14-40C14-26 7-15 0-15C9-26 10-42 4-52Z", "#9fbdb8") + p("M-9-43C-8-48-5-50-2-50C-5-48-7-45-7.4-41Z", "#fff") + l("M3-52L1-45L5-40L2-34", "#6f938f", 1.3) +
-      at(eye(0, 0, 3.2, "#ffe27a"), [[-24, 24], [24, 24], [-28, 34, 0.7], [28, 34, 0.7], [0, 32, 0.9]]),
+      g("a-sw", tent("M-10-4C-30-10-34-34-56-28C-70-22-68-44-56-46M-12 4C-36 2-42 22-68 12", 7.5) + suck([[-28, -17], [-42, -30], [-57, -28], [-65, -37], [-32, 7], [-48, 15]]) + l("M-6-20C-26-38-20-54-34-62L-30-70", o, 6.4) + l("M-6-20C-26-38-20-54-34-62L-30-70", "#5a3f7c", 3.6)) +
+      g("a-sx", tent("M10-2C26-4 30-22 46-18C64-12 62 8 50 4M12 6C34 6 40 28 66 24", 7.5) + suck([[24, -7], [36, -18], [52, -16], [58, -3], [32, 11], [48, 22]]) + l("M8-18C24-30 34-34 40-52L52-56L54-68", o, 6.4) + l("M8-18C24-30 34-34 40-52L52-56L54-68", "#5a3f7c", 3.6)) +
+      g("a-br", tent("M-10 8C-22 18-20 34-40 40M-4 10C-8 24-16 30-20 44M4 10C6 24 0 32 6 46M10 8C20 18 18 34 28 42M14 4C32 14 32 30 50 40", 8.5) + suck([[-20, 24], [-32, 37], [-10, 25], [4, 26], [18, 24], [32, 22], [42, 35]])) +
+      p("M-18-2C-26 10-10 24 2 20C18 24 28 8 19-2Z", "#28505e", o, 2) + eye(-11, 10, 4.2, "#ffe27a") + eye(3, 13, 3, "#ff7ad0") + eye(13, 7, 3.8, "#8ff5e0") +
+      at(husk("#8a2f5c"), [[-3, -22, 0.86, -118], [3, -20, 0.8, 104], [-4, -26, 0.98, -58], [5, -26, 0.9, 50], [0, -27, 0.94, -4]]) +
+      p("M-16-18C-20-32-9-44 1-43C14-43 20-30 17-19C14-6 5-3-2-4C-10-5-14-10-16-18Z", "#0c0718", "#8a2f5c", 2.4) + at(p(BA.star, "#cfe8ff"), [[-11, -31, 0.32], [11, -34, 0.3], [-9, -10, 0.3], [12, -13, 0.34]]) +
+      g("a-eye", p("M-13-23C-6-35 8-35 14-23C8-12-6-12-13-23Z", "#f7f0d8", o, 1.4) + c(0.5, -23.5, 8, "#7fe8d8", o, 1.1) + p("M-3-30C0-26 0-21-3-17C-6-21-6-26-3-30ZM4-30C7-26 7-21 4-17C1-21 1-26 4-30Z", o)) +
+      stalk("M-12-4C-22-2-26 6-30 0", -32, -3, 3.6, "#ffe27a") + stalk("M14-10C24-10 24-2 30-6", 33, -7, 3.2, "#ff7ad0") +
+      g("a-fo", at(p("M-5 4L-3-6L4-5L6 3L0 6Z", "#dfe8dc", o, 1.5), [[-52, -62, 0.9, 20], [18, -72, 0.8, -30], [66, -40, 0.9, 50]]) + eye(-10, -72, 3.4, "#8ff5e0")),
   };
 })();
 /* the figure as SVG content; big = the Worldbound version */
@@ -937,15 +968,26 @@ var UNITART = {};
       g("a-sw", dneck("M-6-8C-10-18-10-24-8-30", "#e9e4da", "#b3aca0") + p("M-14-40C-22-46-26-58-16-64C-18-54-12-48-4-46ZM-2-46C2-56 10-62 18-60C10-56 8-48 2-42Z", "#8a7a68", o, 2) + p("M-16-32C-18-44 0-48 6-40L12-32C12-26 6-24 0-26L-2-16L-8-24C-14-24-16-28-16-32Z", "#f4efe4") + g("a-eye", BA.e(-2, -37, 3, 2.4, "#ffe27a", o, 1.2)) + c(9, -32, 1.3, o)) +
       g("a-br", p("M24-34L31-24L43-26L42-14L52-7L43 1L46 13L34 13L28 23L19 15L8 18L8 6L-2-1L7-8L5-20L17-21Z", "#b5552a") + q("M31-24L43-26L42-14L52-7L43 1L46 13L34 13L28 23C40 6 42-10 31-24Z", "#86391a") + p("M12-8C10-24 38-24 38-8C42 4 34 12 25 12C16 12 8 4 12-8Z", "#f0b25e", o, 2) + q("M30-19C36-17 38-13 38-8C42 4 34 12 27 12C36 2 36-10 30-19Z", "#c9853a") + l("M14-13L22-9M37-13L29-9", o, 2.6) + eye(18.6, -6, 3.2, "#fff3b0", 0) + eye(31.6, -6, 3.2, "#fff3b0", 0) + g("a-eye", c(19, -6, 1.3, o) + c(31, -6, 1.3, o)) + BA.p("M21-1H29L25 3Z", o) + BA.p("M17 4H33C32 10 18 10 17 4Z", "#7a1c28", o, 1.5) + BA.p("M19 4L20.6 8L22.4 4ZM31 4L29.4 8L27.6 4Z", "#fff")),
   };
+  /* The Juggernaut has two shapes on the same wheels: "ram" to move, "tre" to shoot. Both halves are drawn once;
+     the class of .jug says which one is up, and changing the class plays the switch (parts j-ram, j-top, j-fr, j-arm, j-st). */
+  var jWheels = at(c(0, 0, 13, "#5a6270", o, W) + at(BA.p("M-3-11L0-18L3-11Z", "#dfe6ee", o, 1.4), [0, 60, 120, 180, 240, 300].map(function (a) { return [0, 0, 1, a]; })) + c(0, 0, 8, "#8f98a5", o, 1.8) + c(0, 0, 3, GO, o, 1.5), [[-32, 29, 0.92], [0, 31, 0.92], [32, 29, 0.92]]);
+  var jRam = g("a-sw", limb("M28 12H48", WOD, 9) + p("M40-14C54-22 66-14 70 0C74 8 72 18 64 20C52 24 42 18 38 8Z", "#a3acb8") + q("M42 13C54 16 66 12 71 3C73 11 71 18 64 20C54 23 46 20 42 13Z", "#5a6270") + l("M52-12C36-24 26-2 38 8C50 16 60 2 51-3C46-5 43 0 46 2", o, 9.4) + l("M52-12C36-24 26-2 38 8C50 16 60 2 51-3C46-5 43 0 46 2", GO, 5) + g("a-eye", c(62, -4, 2.8, "#ff5a3a", o, 1.4)) + l("M67 12L63 14", o, 2));
+  var jDeck = p("M-47 6H43V25H-47Z", "#a4703f") + q("M12 7H42V24H12Z", "#74492a") + BA.p("M-47 6H43V13H-47Z", "#8f98a5", o, 2) + at(c(0, 0, 1.7, "#dfe6ee", o, 0.9), [[-40, 9.5], [-24, 9.5], [-8, 9.5], [8, 9.5], [22, 9.5], [36, 9.5]]);
+  var jTop =
+    at(p("M-6 0V-18H-8V-24H8V-18H6V0Z", "#5a5f6a", o, 2) + g("a-fo", c(0, -30, 5, "#a5a1a8", o, 1.4) + c(5, -39, 6.4, "#c2bec6", o, 1.4)), [[-34, -20, 0.95], [-20, -24, 0.95]]) +
+    limb("M4-26V-56", WO, 3) + g("a-sx", p("M4-60H40L31-49L40-38H4Z", K) + sh("M4-49H31L40-38H4Z") + BA.p(BA.star, "#fff3b8", o, 1).replace("<path", '<path transform="translate(17,-49) scale(1.3)"')) +
+    p("M-45 8L-42-14L-26-26H16L36-6L40 8Z", "#a4703f") + q("M16-26L36-6L40 8H24C25-6 20-18 8-26Z", "#74492a") + BA.p("M-28-26.6L-31 8H-23L-20-26.6ZM6-26.6L9 8H17L14-26.6Z", "#8f98a5", o, 1.8) + p("M-18-18H4V-6H-18Z", o, o, 1.5) + g("a-eye", BA.p("M-16-14H-9V-10H-16ZM-5-14H2V-10H-5Z", "#ffb52e")) + p("M-46-10L-60-14L-46-2ZM-47 4L-62 2L-47 12Z", "#dfe6ee", o, 1.9);
+  var jFrame =
+    limb("M4-46V-72", WOD, 3) + g("a-sw", p("M4-74H-30L-22-65L-30-56H4Z", K) + sh("M4-65H-22L-30-56H4Z") + BA.p(BA.star, "#fff3b8", o, 1).replace("<path", '<path transform="translate(-9,-65) scale(1.1)"')) +
+    limb("M-12 6L4-44M28 6L4-44M-6-10H20M0-26H12", WOD, 5) + limb("M-22 6L4-44L36 6", WO, 5.6) + BA.p("M-28 2H-14V9H-28ZM29 2H43V9H29Z", "#8f98a5", o, 1.8);
+  var jArm =
+    limb("M28-61L-46 4", WO, 6.4) + l("M8-50L14-54M-16-28L-10-24M-30-16L-24-12", "#8f98a5", 4) +
+    p("M14-62L42-62L46-34L32-26L12-34Z", "#5a6270") + p("M17-58H39L41-44H15Z", K, o, 1.8) + l("M22-51H34", "#f5ead0", 2.4) + l("M46-46C58-50 58-34 48-36C42-38 46-44 50-42", o, 7) + l("M46-46C58-50 58-34 48-36C42-38 46-44 50-42", GO, 3.6) + l("M12-46C2-50 2-34 10-36C16-38 12-44 8-42", o, 7) + l("M12-46C2-50 2-34 10-36C16-38 12-44 8-42", GO, 3.6);
+  var jShot = g("a-fl", BA.p(BA.fl, "#ff9a3a", o, 1.7), "translate(-52,-14) scale(1.5)") + c(-52, -2, 11, "#6d747c", o, W) + l("M-58-6L-52-3L-54 3M-48-8L-46-2", "#ffb52e", 2.2);
+  var jStakes = p("M-52 10H-44V38L-48 46L-52 38ZM40 10H48V38L44 46L40 38Z", "#8f98a5", o, 2);
   UNITART.juggernaut = {
     n: "The Juggernaut", e: 1,
-    m:
-      at(p("M-6 0V-18H-8V-24H8V-18H6V0Z", "#5a5f6a", o, 2) + g("a-fo", c(0, -30, 5, "#a5a1a8", o, 1.4) + c(5, -39, 6.4, "#c2bec6", o, 1.4)), [[-34, -20, 0.95], [-20, -24, 0.95]]) +
-      limb("M4-26V-56", WOD, 3) + g("a-sx", p("M4-60H40L31-49L40-38H4Z", K) + sh("M4-49H31L40-38H4Z") + BA.p(BA.star, "#fff3b8", o, 1).replace("<path", '<path transform="translate(17,-49) scale(1.3)"')) +
-      g("a-br", p("M-46 24L-42-14L-26-26H16L36-6L42 24Z", "#a4703f") + q("M16-26L36-6L42 24H24C26 4 24-12 8-26Z", "#74492a") + BA.p("M-45 10L-43.6-3H37L39.6 10Z", "#8f98a5", o, 2) + BA.p("M-28-26.6L-32 24H-24L-20-26.6ZM6-26.6L10 24H18L14-26.6Z", "#8f98a5", o, 1.8) + at(c(0, 0, 1.7, "#dfe6ee", o, 0.9), [[-39, 3], [-28, 3], [-8, 3], [13, 3], [31, 3], [-27, -14], [11, -14], [-29, 17], [14, 17]]) + p("M-18-18H4V-6H-18Z", o, o, 1.5) + g("a-eye", BA.p("M-16-14H-9V-10H-16ZM-5-14H2V-10H-5Z", "#ffb52e"))) +
-      p("M-46-10L-60-14L-46-2ZM-47 4L-62 2L-47 12Z", "#dfe6ee", o, 1.9) + p("M-16 12H4V32L-6 26L-16 32Z", K, o, 2) + l("M-12 17H0", "#f5ead0", 2.2) +
-      g("a-sw", limb("M28 12H48", WOD, 9) + p("M40-14C54-22 66-14 70 0C74 8 72 18 64 20C52 24 42 18 38 8Z", "#a3acb8") + q("M42 13C54 16 66 12 71 3C73 11 71 18 64 20C54 23 46 20 42 13Z", "#5a6270") + l("M52-12C36-24 26-2 38 8C50 16 60 2 51-3C46-5 43 0 46 2", o, 9.4) + l("M52-12C36-24 26-2 38 8C50 16 60 2 51-3C46-5 43 0 46 2", GO, 5) + g("a-eye", c(62, -4, 2.8, "#ff5a3a", o, 1.4)) + l("M67 12L63 14", o, 2)) +
-      at(c(0, 0, 13, "#5a6270", o, W) + at(BA.p("M-3-11L0-18L3-11Z", "#dfe6ee", o, 1.4), [0, 60, 120, 180, 240, 300].map(function (a) { return [0, 0, 1, a]; })) + c(0, 0, 8, "#8f98a5", o, 1.8) + c(0, 0, 3, GO, o, 1.5), [[-32, 29, 0.92], [0, 31, 0.92], [32, 29, 0.92]]),
+    m: '<g class="jug ram">' + g("j-fr", jFrame) + g("j-arm", g("a-tr", jArm + g("a-shot", jShot)) + c(4, -44, 4.6, GO, o, 1.8)) + g("j-ram", jRam) + g("j-top", jTop) + g("j-st", jStakes) + jDeck + jWheels + "</g>",
   };
   var tower = function (h, w, roof) {
     return p("M" + -w + " 0V" + -h + "H" + w + "V0Z", "#cfc8bb") + q("M" + w * 0.25 + " 0V" + -h + "H" + (w - 1) + "V0Z", "#9d9486") + p("M" + (-w - 3) + " " + -h + "V" + (-h - 7) + "H" + (-w + 1) + "V" + (-h - 3) + "H-2V" + (-h - 7) + "H2V" + (-h - 3) + "H" + (w - 1) + "V" + (-h - 7) + "H" + (w + 3) + "V" + -h + "Z", "#cfc8bb", o, 2) + (roof ? p("M" + -w + " " + (-h - 4) + "L0 " + (-h - 27) + "L" + w + " " + (-h - 4) + "Z", K) + sh("M0 " + (-h - 27) + "L" + w + " " + (-h - 4) + "H2Z") : "") + BA.p("M-2.6 " + (-h + 16) + "V" + (-h + 9) + "C-2.6 " + (-h + 5) + " 2.6 " + (-h + 5) + " 2.6 " + (-h + 9) + "V" + (-h + 16) + "Z", "#ffd76a", o, 1.4);
@@ -970,9 +1012,9 @@ var UNITART = {};
       p("M4-20C2-34 20-38 24-26C26-14 20-10 14-10C8-10 5-14 4-20Z", "#c98a7a") + q("M17-33C22-31 24-28 24-26C26-14 20-10 16-10C22-18 22-26 17-33Z", "#9a5c52") + l("M8-22C10-20 12-20 13-22M16-22C18-20 20-20 21-22", o, 2) + BA.e(14, -15, 2.8, 2.2, "#5a1a1c", o, 1.3) + p("M18-32L26-44L27-28Z", "#f3ead0", o, 1.9),
   };
 })();
-/* the figure as SVG content in the owner's colour */
-function unitArt(id, col) {
-  return UNITART[id].m.replace(/"@"/g, '"' + col + '"');
+/* the figure as SVG content in the owner's colour; shape = "ram" or "tre" for the Juggernaut */
+function unitArt(id, col, shape) {
+  return UNITART[id].m.replace(/"@"/g, '"' + col + '"').replace('class="jug ram"', 'class="jug ' + (shape || "ram") + '"');
 }
 if (typeof module !== "undefined") module.exports = { UNITART: UNITART, unitArt: unitArt };
 
@@ -984,7 +1026,7 @@ stone:["Stone","A mountain that got up and walked, with pines and moss on its sh
 sleet:["Salt","Drowned singers rising out of one wave, all weeping.","two more singers, a giant shell and a coral crown"],
 smoke:["Smoke","A hooded hunter with two curved knives. Below the cloak there is only smoke.","three shadows of itself and four more knives in the air"],
 spark:["Spark","A tyrant of coal with a burning heart and wings of fire.","a second pair of wings, broken chains and a crown"],
-nature:["Nature","A rose for a head, thorny vines for arms and roots for feet.","an arch of thorns, antlers in bloom and seed pods that watch you"],
+nature:["Nature","A great open rose instead of a head, thorny vines for arms and roots for feet.","an arch of thorns, antlers in bloom and seed pods that watch you"],
 arcana:["Arcana","A magus with stars where the face should be, holding a comet.","two great circles of magic, a crown and four open spellbooks"],
 forge:["Forge","A rusty machine with a furnace belly, a hammer and a saw blade.","two cannons, more chimneys, spikes and a burning crown"],
 illusion:["Illusion","A wraith climbing out of its own mirror, with half a smile.","two more mirrors with copies inside and a crown of glass"],
@@ -1008,47 +1050,53 @@ FROM={general:"Foot Soldier",raider:"Fighter",infiltrator:"Rogue",lich:"Priest",
 /* stacks on the map: [unit, how many, colour] */
 STK=[[[230,318],[["foot",6,2],["fighter",3,2],["wizard",2,2]]],[[283,204],[["rogue",4,1],["priest",2,1]]],[[125,254],[["monster",2,0],["siege",3,0]]],[[390,254],[["dragon",1,2],["storm",2,2],["foot",5,2]]],[[470,400],[["warship",3,1]]]],
 ELP=[[[240,386],[283,204],[125,254],[390,254],[292,362],[76,340]],[[240,386],[283,204],[125,254],[390,254],[292,362],[76,340]]],
-S={who:5,size:.62,big:0,look:0,col:2},SZ=[["Small",.5],["Medium",.62],["Large",.76]];
+S={who:5,big:0,look:0,jug:0,col:2};
+/* small for all, medium for these */
+const MED={storm:44,dragon:46,monster:34,warship:40,siege:40},SH=()=>S.jug?"tre":"ram";
 const box=(b)=>b?"-86 -84 172 142":"-72 -78 144 130";
 const ring=(c,y)=>`<ellipse cx="0" cy="41" rx="44" ry="8" fill="${c}" fill-opacity=".3" stroke="#17121c" stroke-width="5"/><ellipse cx="0" cy="41" rx="44" ry="8" fill="none" stroke="${c}" stroke-width="2.8"/>`;
-/* a round token, radius 10 as in the game */
-const tok=(id,c,k)=>{const z=UNITART[id].z,s=9.6/z[2];return `<circle r="10" fill="${c}"/><circle r="8.6" fill="#fff" fill-opacity=".5"/><g clip-path="url(#${k})"><g transform="scale(${s.toFixed(4)}) translate(${-z[0]},${-z[1]})">${unitArt(id,c)}</g></g><circle r="9.4" fill="none" stroke="${c}" stroke-width="1.5"/><circle r="10.3" fill="none" stroke="#17121c" stroke-width="1"/>`};
-const clip=k=>`<defs><clipPath id="${k}"><circle r="8.9"/></clipPath></defs>`;
-const free=(id,c)=>ring(c)+unitArt(id,c);
+/* today's token: a circle with the emoji; gold rim for elites and bosses */
+const IC={foot:"🗡️",fighter:"🐴",wizard:"🧙",rogue:"🥷",priest:"📿",warship:"⛵",monster:"👹",siege:"💣",storm:"🌪️",dragon:"🐉",general:"🎖️",raider:"🏴‍☠️",infiltrator:"🥷",lich:"💀",archmage:"🧙",airship:"🎈",maelstrom:"🌀",hydra:"🐍",chimera:"👹",juggernaut:"💣",citadel:"🏯",abomination:"🧟",abherald:"🐙",abvessel:"🦑",abmanif:"🦠",faceless:"👁",stone:"🗿",sleet:"🧜",smoke:"👤",spark:"🔥",nature:"🌿",arcana:"🔮",forge:"⚙️",illusion:"🪞",fate:"📜",momentum:"🐎",blood:"🧛",greed:"💰",undead:"☠️",stars:"🌌",beast:"🐺",chord:"🎼",eclipse:"🌘",oath:"🛡️",pact:"🧚"};
+const tok=(id,c,gold)=>`<circle r="10" fill="${c}" stroke="#000" stroke-width="1.2"/>${gold?'<circle r="11.4" fill="none" stroke="#ffd84a" stroke-width="1.6"/>':""}<text y="4" style="font-size:11px;stroke:none">${IC[id]}</text>`;
+const free=(id,c)=>ring(c)+unitArt(id,c,SH());
 const btn=(id,b,lab)=>`<button class="fig" data-f="${id}" data-l="${lab}" aria-label="Play the movement of ${lab}"><svg viewBox="${box(b)}" aria-hidden="true">${ST.includes(id)?ring("#4aa3ff"):""}${bossArt(id,b)}</svg>${ST.includes(id)?"":b?"Worldbound":"Normal"}</button>`;
 $("stages").innerHTML=ST.map(i=>{const A=BOSSART[i];return `<div class="card" style="--c:${A.c}">${btn(i,0,A.n)}<h3>${A.n}</h3><p class="dk">${A.st}</p></div>`}).join("");
 $("list").innerHTML=ids.map(i=>{const A=BOSSART[i],[d,t,w]=INFO[i];return `<article class="card" id="b-${i}" style="--c:${A.c}"><h3>${A.n}</h3><span class="dk">${d} deck</span><div class="pair">${btn(i,0,A.n)}${btn(i,1,A.n+", Worldbound")}</div><p>${t} Worldbound adds ${w}.</p></article>`}).join("");
-const ub=(id,a,w)=>{const c=COL[S.col][1],n=UNITART[id].n;return `<button class="fig" aria-label="Play the movement of ${n}">${a?`<svg viewBox="-12 -12 24 24" aria-hidden="true">${clip("k-"+id)}${tok(id,c,"k-"+id)}</svg>A`:`<svg viewBox="-78 -78 156 130" aria-hidden="true">${free(id,c)}</svg>${w||""}`}</button>`};
+const ub=id=>{const c=COL[S.col][1],n=UNITART[id].n;return `<button class="fig" aria-label="Play the movement of ${n}"><svg viewBox="-78 -78 156 130" aria-hidden="true">${free(id,c)}</svg></button>`};
+const JT=()=>S.jug?"Switch to moving":"Switch to ranged";
+/* both pictures of the Juggernaut change shape with the switch */
+const jug=v=>{S.jug=v;$("jsw").textContent=JT();for(const j of document.querySelectorAll(".jug")){const e=j.closest("svg");e.classList.remove("go");e.classList.add("sw");void e.getBoundingClientRect();j.classList.toggle("ram",!v);j.classList.toggle("tre",!!v);clearTimeout(e._w);e._w=setTimeout(()=>e.classList.remove("sw"),2300)}press()};
+const press=()=>{for(const k of ["who","big","look","jug"])for(const b of $(k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(+b.dataset.v===S[k]))};
 const paint=()=>{const c=COL[S.col][1];
- $("units").innerHTML=NU.map(i=>`<div class="card" style="--c:#8fa3a8"><h3>${UNITART[i].n}</h3><div class="ab">${ub(i,1)}${ub(i,0,"B")}</div></div>`).join("");
- $("elites").innerHTML=EL.map(i=>`<div class="card" style="--c:#c9a24a">${ub(i,0)}<h3>${UNITART[i].n}</h3><p class="dk">${FROM[i]?"Comes from the "+FROM[i]:"Made by the Blood card Create Abomination"}</p></div>`).join("");
+ $("units").innerHTML=NU.map(i=>`<div class="card" style="--c:#8fa3a8">${ub(i)}<h3>${UNITART[i].n}</h3></div>`).join("");
+ $("elites").innerHTML=EL.map(i=>`<div class="card" style="--c:#c9a24a">${ub(i)}<h3>${UNITART[i].n}</h3><p class="dk">${FROM[i]?"Comes from the "+FROM[i]:"Made by the Blood card Create Abomination"}</p>${i==="juggernaut"?`<button class="go" id="jsw">${JT()}</button>`:""}</div>`).join("");
  for(const b of document.querySelectorAll(".dot"))b.setAttribute("aria-pressed",String(+b.dataset.v===S.col))};
 const go=e=>{e.classList.remove("go");void e.getBoundingClientRect();e.classList.add("go");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("go"),2600)};
 const HP=[30,22,18,24,26];
 const lab=(y,t,w)=>`<g transform="translate(0,${y.toFixed(1)})"><rect x="-19" y="0" width="38" height="5" rx="2.5" fill="#0b0612" stroke="#fff" stroke-opacity=".75" stroke-width=".7"/><rect x="-18" y="1" width="${w}" height="3" rx="1.5" fill="#ff4d6a"/><text y="-2.5">${t}</text></g>`;
 const EHP={general:5,raider:5,infiltrator:5,lich:5,archmage:5,airship:6,maelstrom:5,hydra:7,chimera:8,juggernaut:5,citadel:7,abomination:6};
+/* one figure or token at a place on the map */
+const put=(id,x,y,c,s,top,hp,fill,gold,art)=>S.look?`<g transform="translate(${x},${y+2})">${tok(id,c,gold)}${lab(-20,hp,fill)}</g>`:`<g transform="translate(${x},${(y+17-42*s).toFixed(1)})"><g transform="scale(${s.toFixed(3)})">${art}</g>${lab(top*s-6,hp,fill)}</g>`;
 function army(){
- const f=S.size/.62;
- if(S.who===5)return clip("k-map")+STK.map(([p,a])=>a.map(([id,n,c],i)=>{const k=S.look?27*f:22,x=p[0]+(i-(a.length-1)/2)*k,s=.31*f,C=COL[c][1];
-  return S.look?`<g transform="translate(${x.toFixed(1)},${p[1]+8})"><g transform="scale(${s})">${free(id,C)}</g><text x="${(9*f).toFixed(1)}" y="${(-15*f).toFixed(1)}">${n}×</text></g>`:`<g transform="translate(${x.toFixed(1)},${p[1]+8})">${tok(id,C,"k-map")}<text x="8" y="-7">${n}×</text></g>`}).join("")).join("");
- const w=S.who-6;return EL.slice(w*6,w*6+6).map((id,i)=>[id,ELP[w][i],i]).sort((a,b)=>a[1][1]-b[1][1]).map(([id,p,i])=>{const s=.48*f;return `<g transform="translate(${p[0]},${(p[1]+17-42*s).toFixed(1)})"><g transform="scale(${s.toFixed(3)})">${free(id,COL[i%4][1])}</g>${lab(-76*s-6,EHP[id],36)}</g>`}).join("")}
+ if(S.who===5)return STK.map(([p,a])=>{const wd=a.map(([id])=>S.look?22:MED[id]||23);let x=p[0]-wd.reduce((q,w)=>q+w,0)/2;
+  return a.map(([id,n,c],i)=>{const X=x+wd[i]/2,C=COL[c][1],s=id in MED?.31:.25;x+=wd[i];
+  return S.look?`<g transform="translate(${X},${p[1]+8})">${tok(id,C)}<text x="8" y="-7">${n}×</text></g>`:`<g transform="translate(${X},${p[1]+8})"><g transform="scale(${s})">${free(id,C)}</g><text x="${wd[i]*.3}" y="${-54*s}">${n}×</text></g>`}).join("")}).join("");
+ const w=S.who-6;return EL.slice(w*6,w*6+6).map((id,i)=>[id,ELP[w][i],i]).sort((a,b)=>a[1][1]-b[1][1]).map(([id,p,i])=>put(id,p[0],p[1],COL[i%4][1],.387,-76,EHP[id],36,1,free(id,COL[i%4][1]))).join("")}
 function map(){
  if(S.who>4)$("mp").innerHTML=army();else boss();
- for(const k of ["who","size","big","look"])for(const b of $(k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(+b.dataset.v===S[k]));
- $("big").style.display=S.who<4?"":"none";$("look").style.display=S.who===5?"":"none";
- $("size").style.display=S.who===5&&!S.look?"none":"";
+ press();
+ $("big").style.display=S.who<4?"":"none";$("jug").style.display=S.who===7&&!S.look?"":"none";
  go($("mp"))}
 function boss(){
  const g=groups[S.who],st=S.who===4,big=S.big&&!st;
- $("mp").innerHTML=g.map((id,i)=>[id,P[i],i]).sort((a,b)=>a[1][1]-b[1][1]).map(([id,p,i])=>{const s=S.size*(big?1.3:1),top=(big?-80:id==="faceless"?-78:-68);
-  return `<g transform="translate(${p[0].toFixed(1)},${(p[1]+20-42*s).toFixed(1)})"><g transform="scale(${s})">${st?ring("#4aa3ff"):""}${bossArt(id,big)}</g><g transform="translate(0,${(top*s-7).toFixed(1)})"><rect x="-19" y="0" width="38" height="5" rx="2.5" fill="#0b0612" stroke="#fff" stroke-opacity=".75" stroke-width=".7"/><rect x="-18" y="1" width="${st?36:28}" height="3" rx="1.5" fill="#ff4d6a"/><text y="-2.5">${st?4+i*6:HP[i]*(big?2:1)}</text></g></g>`}).join("");
-}
+ $("mp").innerHTML=g.map((id,i)=>[id,P[i],i]).sort((a,b)=>a[1][1]-b[1][1]).map(([id,p,i])=>put(id,p[0],p[1],st?"#4aa3ff":"#8b8478",st?.62:.5*(big?1.3:1),big?-80:id==="faceless"?-80:-70,st?[2,5,8,12][i]:HP[i]*(big?2:1),st?36:28,1,(st?ring("#4aa3ff"):"")+bossArt(id,big))).join("")}
+
 const opt=(k,a)=>a.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.id=k+"-"+String(v).replace(".","");b.onclick=()=>{S[k]=v;map()};$(k).append(b)});
-opt("who",[["Units",5],["Elites 1 to 6",6],["Elites 7 to 12",7],["Bosses 1 to 5",0],["6 to 10",1],["11 to 15",2],["16 to 19",3],["Faceless One",4]]);opt("look",[["A: in the circle",0],["B: free figure",1]]);opt("size",SZ);opt("big",[["Normal",0],["Worldbound",1]]);
+opt("who",[["Units",5],["Elites 1 to 6",6],["Elites 7 to 12",7],["Bosses 1 to 5",0],["6 to 10",1],["11 to 15",2],["16 to 19",3],["Faceless One",4]]);opt("look",[["Detailed units",0],["Emoji tokens",1]]);{for(const [t,v] of [["Moving",0],["Ranged",1]]){const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.id="jug-"+v;b.onclick=()=>S.jug!==v&&jug(v);$("jug").append(b)}}opt("big",[["Normal",0],["Worldbound",1]]);
 for(const r of document.querySelectorAll(".band>.in>.cols"))COL.forEach(([n,c],v)=>{const b=document.createElement("button");b.className="dot";b.dataset.v=v;b.style.background=c;b.setAttribute("aria-label",n);b.onclick=()=>{S.col=v;paint()};r.append(b)});
 paint();
 $("play").onclick=()=>go($("mp"));
-document.addEventListener("click",e=>{const f=e.target.closest(".fig");if(f)go(f)});
+document.addEventListener("click",e=>{if(e.target.closest("#jsw"))return jug(S.jug?0:1);const f=e.target.closest(".fig");if(f)go(f)});
 map();
 }
 </script></body></html>
