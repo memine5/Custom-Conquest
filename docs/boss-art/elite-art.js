@@ -749,13 +749,13 @@ ATK.citadel = {
   fx: function (c, t, S) {
     var i, u, p, q, T = [[-26, -22], [0, -38], [26, -22]];
     for (i = 0; i < 15; i++) {
-      var w = i % 3, t0 = 0.38 + Math.floor(i / 3) * 0.1 + w * 0.05, t1 = t0 + 0.62, a = apt({}, "", T[w][0] + 8, T[w][1]), x1 = S.x + (KIT.rnd(i) - 0.5) * 50, y1 = S.miss ? S.y - 30 + KIT.rnd(i + 9) * 60 : ARG - 6 - KIT.rnd(i + 9) * 66;
+      var w = i % 3, t0 = 0.38 + Math.floor(i / 3) * 0.1 + w * 0.05, t1 = t0 + 0.62, a = apt({}, "", T[w][0] + 8, T[w][1] + 18), x1 = S.x + (KIT.rnd(i) - 0.5) * 50, y1 = S.miss ? S.y - 30 + KIT.rnd(i + 9) * 60 : ARG - 6 - KIT.rnd(i + 9) * 66;
       u = KIT.seg(t, t0, t1);
       if (u > 0 && u < 1) { p = KIT.arcPos(u, a[0], a[1], x1, y1, 46); q = KIT.arcPos(Math.min(1, u + 0.03), a[0], a[1], x1, y1, 46); earrow(c, p[0], p[1], Math.atan2(q[1] - p[1], q[0] - p[0])); }
       else if (t >= t1 && t < t1 + 0.55) { if (S.miss) earrow(c, x1 - (t - t1) * 70, y1 + (t - t1) * (t - t1) * 260, 2 + (t - t1) * 9, afade(t, t1 + 0.2, t1 + 0.5)); else earrow(c, x1, y1, 0.75, afade(t, t1 + 0.3, t1 + 0.55)); }
     }
     for (i = 0; i < 3; i++) {
-      var f = 1.05 + i * 0.13, h = f + 0.37, m = apt({}, "", 46, 20 - i * 3), ty = S.miss ? S.y - 10 + i * 12 : S.y + [14, 0, -14][i];
+      var f = 1.05 + i * 0.13, h = f + 0.37, m = apt({}, "", 66, 31), ty = S.miss ? S.y - 10 + i * 12 : S.y + [14, 0, -14][i];
       KIT.flash(c, t, f, m[0] + 6, m[1], 26, "#ffd27a", 0.18); apuff(c, t, f, m[0] + 12, m[1] - 2, 7, 20, "#d8dbe0", 0.75);
       u = KIT.seg(t, f, h);
       if (u > 0 && u < 1) { p = KIT.arcPos(u, m[0], m[1], S.x, ty, 20); eball(c, p[0], p[1], 7); }

@@ -40,7 +40,7 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 .fight{aspect-ratio:2/1;background:linear-gradient(#274a58 0 76%,#3d5a4c 76%)}.fight.wet{background:linear-gradient(#274a58 0 76%,#1f6f8c 76%)}
 @media(min-width:821px){.stage{position:sticky;top:16px;align-self:start}}
 @media(max-width:820px){.stage{order:-1;position:sticky;top:0;z-index:2;background:var(--deep);padding-block:8px;gap:8px}}
-.s2{background:var(--band,#123543)}#mscene,#cscene{aspect-ratio:4/3}#msay,#csay{min-height:3em}
+.s2{background:var(--band,#123543)}#mscene,#cscene,#kscene{aspect-ratio:4/3}#kscene{background:linear-gradient(#274a58 0 90%,#3d5a4c 90%)}#msay,#csay,#ksay{min-height:3em}
 #sg-land,#sg-sea{aspect-ratio:25/21}.scene>img{position:absolute;display:block;max-width:none}#fsay{min-height:3em}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
 /* a short move, then still */
@@ -81,7 +81,7 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 <section class="band"><div class="in top">
  <div class="tools">
   <h1>Boss and unit art</h1>
-  <p>Units, dungeon guardians, elites, the Faceless One and the 19 world bosses. None of this is in the game yet.</p>
+  <p>Units, castles, dungeon guardians, elites, the Faceless One and the 19 world bosses. None of this is in the game yet.</p>
   <div class="row" id="who"><b>On the map</b></div>
   <div class="row" id="big"><b>Version</b></div>
   <div class="row" id="look"><b>Unit look (the new option)</b></div>
@@ -93,6 +93,24 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
  <div class="map"><img alt="A piece of the game map with unit tokens" src="%MAP%"><svg id="mp" viewBox="0 0 540 488.8" aria-label="Figures on the map"></svg></div>
 </div></section>
 <section class="band deep"><div class="in">
+ <h2>Castles, capitals and the Citadel</h2>
+ <p>Every kingdom colour has its own capital style, and the castle you buy and the Citadel are built in the same style. These are the first five of 20. Roofs, flags and the ring show the owner. The style you choose here is also used by the castles in the arrivals and attacks below.</p>
+ <div class="top">
+  <div class="tools">
+   <div class="row" data-sty><b>Style</b></div>
+   <div class="row" id="k-id"><b>Building</b></div>
+   <div class="row cols"></div>
+   <div class="row" id="k-s"><b>Speed</b></div>
+  </div>
+  <div class="tools stage">
+   <div class="scene" id="kscene"><svg id="ksvg" role="img" aria-label="The building"></svg><canvas id="kcv" aria-hidden="true"></canvas></div>
+   <p id="ksay" aria-live="polite"></p>
+   <div class="row"><button class="go" id="ktake">An enemy takes it</button><button class="go" id="kgrow">The capital grows</button></div>
+  </div>
+ </div>
+ <div class="units" id="castles"></div>
+</div></section>
+<section class="band"><div class="in">
  <h2>The recruits</h2>
  <p>How a unit arrives when you buy it. Units take about one and a half seconds, elites three, guardians two and world bosses almost four. If you buy several of one type, one figure arrives and then the number pops up.</p>
  <div class="top">
@@ -101,11 +119,12 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
    <div class="row" id="c-g"><b>The guardian is</b></div>
    <div class="row" id="c-z"><b>Its highest die</b></div>
    <div class="row" id="c-b"><b>Version of the boss</b></div>
+   <div class="row" id="c-y" data-sty><b>Style of the castle</b></div>
    <div class="row" id="c-n"><b>How many</b></div>
    <div class="row" id="c-v"><b>View</b></div>
    <div class="row" id="c-s"><b>Speed</b></div>
   </div>
-  <div class="tools stage">
+  <div class="tools stage s2">
    <div class="scene" id="cscene"><img alt="The space where the unit arrives"><canvas id="cbk" aria-hidden="true"></canvas><svg id="csvg" aria-hidden="true"></svg><canvas id="cfr" aria-hidden="true"></canvas></div>
    <p id="csay" aria-live="polite"></p>
    <div class="row"><button class="go" id="cgo">Play the arrival</button></div>
@@ -124,6 +143,7 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
    <div class="row" id="f-g"><b>The guardian is</b></div>
    <div class="row" id="f-z"><b>Its highest die</b></div>
    <div class="row" id="f-b"><b>Version of the boss</b></div>
+   <div class="row" id="f-y" data-sty><b>Style of the castles</b></div>
    <div class="row" id="f-n"><b>Targets of the boss</b></div>
    <div class="row" id="f-r"><b>The roll</b></div>
    <div class="row" id="f-s"><b>Speed</b></div>
@@ -154,7 +174,7 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
   </div>
  </div>
 </div></section>
-<section class="band"><div class="in">
+<section class="band deep"><div class="in">
  <h2>Storm surge</h2>
  <p>An enemy moves in next to a Storm Elemental. A light breeze passes over every space it can reach, then the storm breaks over the space with the enemy: leaves and dust on land, waves and spray at sea. The lightning lands together with the damage.</p>
  <p>The range has a new look too: a wind line in the colour of the owner around all spaces it reaches and its own space. It blows in once and then holds still.</p>
@@ -163,13 +183,13 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
   <div class="tools"><div class="scene" id="sg-sea"><img alt="Part of the map around a sea space"><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><svg viewBox="0 0 1 1" aria-hidden="true"></svg><canvas aria-hidden="true"></canvas></div><div class="row"><button class="go" data-sg="sea">Play at sea</button><button data-rg="sea">Show the range</button></div></div>
  </div>
 </div></section>
-<section class="band deep"><div class="in">
+<section class="band"><div class="in">
  <h2>The 10 normal units</h2>
  <p>Free figures with a ring in the owner's colour. Dragon, Monster, Storm Elemental, Warship and Siege Engine stand medium size on the map, the others small. Click a figure to see it move.</p>
  <div class="row cols"></div>
  <div class="units" id="units"></div>
 </div></section>
-<section class="band"><div class="in">
+<section class="band deep"><div class="in">
  <h2>The dungeon guardians</h2>
  <p>Five looks. Each guardian gets one at random when it appears and keeps it, whatever its dice are. The stronger its highest die, the bigger it is. A guardian in its dungeon is neutral and wears nothing of a kingdom. A friendly one from the Beast deck wears a piece in the colour of its owner. A corrupted one belongs to the god. They are also in the lists of attacks and moves above.</p>
  <div class="row" id="g-g"><b>The guardians are</b></div>
@@ -177,18 +197,18 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
  <div class="row cols"></div>
  <div class="units" id="guards"></div>
 </div></section>
-<section class="band deep"><div class="in">
+<section class="band"><div class="in">
  <h2>The elites</h2>
  <p>Free figures, smaller than a boss. Each one keeps something of the unit it comes from. The Juggernaut has two shapes: press its button to see the switch.</p>
  <div class="row cols"></div>
  <div class="stages" id="elites"></div>
 </div></section>
-<section class="band"><div class="in">
+<section class="band deep"><div class="in">
  <h2>The Faceless One takes shape</h2>
  <p>A robed follower, a body torn open from inside, then a lump of flesh with the great eye forcing its way out, then the eye itself: the one that opens over the whole map when the Faceless One awakens. The ring on the ground is the colour of the owner. Click a figure to see it move.</p>
  <div class="stages" id="stages"></div>
 </div></section>
-<section class="band deep"><div class="in">
+<section class="band"><div class="in">
  <h2>The 19 world bosses</h2>
  <p>Left is the normal boss, right its Worldbound version. Click a figure to see it move.</p>
  <div class="list" id="list"></div>
@@ -223,7 +243,7 @@ pact:["Pact","A smiling fey noble with butterfly wings and a contract for you.",
 $=i=>document.getElementById(i),ids=Object.keys(INFO),ST=["abherald","abvessel","abmanif","faceless"];
 /* spaces without units on the picture */
 const P=[[76,340],[283,204],[125,254],[390,254],[292,362]],
-groups=[0,1,2,3].map(i=>ids.slice(i*5,i*5+5)).concat([ST]),UN=Object.keys(UNITART),NU=UN.filter(i=>!UNITART[i].e&&!UNITART[i].gu&&!UNITART[i].bs),EL=UN.filter(i=>UNITART[i].e),
+groups=[0,1,2,3].map(i=>ids.slice(i*5,i*5+5)).concat([ST]),UN=Object.keys(UNITART),NU=UN.filter(i=>!UNITART[i].e&&!UNITART[i].gu&&!UNITART[i].bs&&!UNITART[i].ct),EL=UN.filter(i=>UNITART[i].e),
 COL=[["Red","#d8574d"],["Yellow","#dcae30"],["Blue","#3f8fe0"],["Violet","#9a5fd8"],["Green","#3f9e5a"]],
 FROM={general:"Foot Soldier",raider:"Fighter",infiltrator:"Rogue",lich:"Priest",archmage:"Wizard",airship:"Warship",maelstrom:"Storm Elemental",hydra:"Dragon",chimera:"Monster",juggernaut:"Siege Engine",citadel:"Castle"},
 /* stacks on the map: [unit, how many, colour] */
@@ -231,17 +251,17 @@ STK=[[[230,318],[["foot",6,2],["fighter",3,2],["wizard",2,2]]],[[283,204],[["rog
 ELP=[[[240,386],[283,204],[125,254],[390,254],[292,362],[76,340]],[[240,386],[283,204],[125,254],[390,254],[292,362],[76,340]]],
 S={who:5,big:0,look:0,jug:0,col:2,g:"o",z:12},SIDE=[["Neutral","n"],["Friendly","o"],["Corrupted","c"]],DICE=[6,8,10,12,20].map(d=>["d"+d,d]),gc=(g,c)=>g==="n"?GNEU:g==="c"?GCOR:c;
 /* small for all, medium for these */
-const MED={storm:44,dragon:46,monster:34,warship:40,siege:40},SH=()=>S.jug?"tre":"ram";
+const MED={castle:50,storm:44,dragon:46,monster:34,warship:40,siege:40},SH=()=>S.jug?"tre":"ram";
 const box=(b)=>b?"-86 -84 172 142":"-72 -78 144 130";
 const ring=(c,y)=>`<ellipse cx="0" cy="41" rx="44" ry="8" fill="${c}" fill-opacity=".3" stroke="#17121c" stroke-width="5"/><ellipse cx="0" cy="41" rx="44" ry="8" fill="none" stroke="${c}" stroke-width="2.8"/>`;
 /* today's token: a circle with the emoji; gold rim for elites and bosses */
-const IC={foot:"🗡️",fighter:"🐴",wizard:"🧙",rogue:"🥷",priest:"📿",warship:"⛵",monster:"👹",siege:"💣",storm:"🌪️",dragon:"🐉",general:"🎖️",raider:"🏴‍☠️",infiltrator:"🥷",lich:"💀",archmage:"🧙",airship:"🎈",maelstrom:"🌀",hydra:"🐍",chimera:"👹",juggernaut:"💣",citadel:"🏯",abomination:"🧟",abherald:"🐙",abvessel:"🦑",abmanif:"🦠",faceless:"👁",stone:"🗿",sleet:"🧜",smoke:"👤",spark:"🔥",nature:"🌿",arcana:"🔮",forge:"⚙️",illusion:"🪞",fate:"📜",momentum:"🐎",blood:"🧛",greed:"💰",undead:"☠️",stars:"🌌",beast:"🐺",chord:"🎼",eclipse:"🌘",oath:"🛡️",pact:"🧚"};
+const IC={foot:"🗡️",fighter:"🐴",wizard:"🧙",rogue:"🥷",priest:"📿",warship:"⛵",monster:"👹",siege:"💣",storm:"🌪️",dragon:"🐉",general:"🎖️",raider:"🏴‍☠️",infiltrator:"🥷",lich:"💀",archmage:"🧙",airship:"🎈",maelstrom:"🌀",hydra:"🐍",chimera:"👹",juggernaut:"💣",citadel:"🏯",castle:"🏰",cap1:"🏰",cap2:"🏰",cap3:"🏰",abomination:"🧟",abherald:"🐙",abvessel:"🦑",abmanif:"🦠",faceless:"👁",stone:"🗿",sleet:"🧜",smoke:"👤",spark:"🔥",nature:"🌿",arcana:"🔮",forge:"⚙️",illusion:"🪞",fate:"📜",momentum:"🐎",blood:"🧛",greed:"💰",undead:"☠️",stars:"🌌",beast:"🐺",chord:"🎼",eclipse:"🌘",oath:"🛡️",pact:"🧚"};
 const tok=(id,c,gold)=>`<circle r="10" fill="${c}" stroke="#000" stroke-width="1.2"/>${gold?'<circle r="11.4" fill="none" stroke="#ffd84a" stroke-width="1.6"/>':""}<text y="4" style="font-size:11px;stroke:none">${IC[id]}</text>`;
-const free=(id,c)=>ring(c)+unitArt(id,c,SH());
+const free=(id,c)=>(UNITART[id].rx?ring(c).replace(/rx="44" ry="8"/g,`rx="${UNITART[id].rx}" ry="10"`):ring(c))+unitArt(id,c,SH());
 const btn=(id,b,lab)=>`<button class="fig" data-f="${id}" data-l="${lab}" aria-label="Play the movement of ${lab}"><svg viewBox="${box(b)}" aria-hidden="true">${ST.includes(id)?ring("#4aa3ff"):""}${bossArt(id,b)}</svg>${ST.includes(id)?"":b?"Worldbound":"Normal"}</button>`;
 $("stages").innerHTML=ST.map(i=>{const A=BOSSART[i];return `<div class="card" style="--c:${A.c}">${btn(i,0,A.n)}<h3>${A.n}</h3><p class="dk">${A.st}</p></div>`}).join("");
 $("list").innerHTML=ids.map(i=>{const A=BOSSART[i],[d,t,w]=INFO[i];return `<article class="card" id="b-${i}" style="--c:${A.c}"><h3>${A.n}</h3><span class="dk">${d} deck</span><div class="pair">${btn(i,0,A.n)}${btn(i,1,A.n+", Worldbound")}</div><p>${t} Worldbound adds ${w}.</p></article>`}).join("");
-const ub=id=>{const c=COL[S.col][1],n=UNITART[id].n;return `<button class="fig" aria-label="Play the movement of ${n}"><svg viewBox="-78 -78 156 130" aria-hidden="true">${free(id,c)}</svg></button>`};
+const ub=id=>{const c=COL[S.col][1],n=UNITART[id].n;return `<button class="fig" aria-label="Play the movement of ${n}"><svg viewBox="${UNITART[id].ct?id==="citadel"?"-94 -104 188 156.7":"-106 -124.7 212 176.7":"-78 -78 156 130"}" aria-hidden="true">${free(id,c)}</svg></button>`};
 const JT=()=>S.jug?"Switch to moving":"Switch to ranged";
 /* both pictures of the Juggernaut change shape with the switch */
 const jug=v=>{S.jug=v;$("jsw").textContent=JT();for(const j of document.querySelectorAll(".jug")){const e=j.closest("svg");e.classList.remove("go");e.classList.add("sw");void e.getBoundingClientRect();j.classList.toggle("ram",!v);j.classList.toggle("tre",!!v);clearTimeout(e._w);e._w=setTimeout(()=>e.classList.remove("sw"),2300)}press()};
@@ -268,8 +288,10 @@ let GROLL=[];const roll=()=>{const r=a=>a[Math.floor(Math.random()*a.length)],mk
 const GD=[[106,344],[398,154],[283,196],[125,258]];roll();
 function guards(){return GROLL.map(([p,sd,a])=>{const c=gc(sd,COL[2][1]),wd=a.map(([,d])=>S.look?21:20*GSIZE[d]);let x=p[0]-wd.reduce((q,w)=>q+w,0)/2;
  return a.map(([id,d],i)=>{const X=x+wd[i]/2;x+=wd[i];return S.look?`<g transform="translate(${X},${p[1]+8})"><circle r="10" fill="${c}" stroke="#000" stroke-width="1.2"/><text y="4" style="font-size:11px;stroke:none">👹</text></g>`:`<g transform="translate(${X},${p[1]+8+(i%2)*5})"><g transform="scale(${.27*GSIZE[d]}) translate(0,-20)">${free(id,c)}</g></g>`}).join("")}).join("")}
+/* one capital, castle or Citadel in each style */
+function forts(){return [["cap3","dead",292,372],["cap2","gold",283,204],["castle","mist",125,254],["citadel","forge",390,254],["cap1","frost",70,306]].sort((a,b)=>a[3]-b[3]).map(([f,y,X,Y],i)=>{const c=COL[i][1];return S.look?`<g transform="translate(${X},${Y+4})">${tok(f,c,f==="citadel")}</g>`:`<g transform="translate(${X},${Y+4})"><g transform="scale(.36)">${ring(c).replace(/rx="44" ry="8"/g,`rx="${UNITART[f].rx}" ry="10"`)}${castleArt(f,y,c)}</g></g>`}).join("")}
 function map(){
- if(S.who===8)$("mp").innerHTML=guards();else if(S.who>4)$("mp").innerHTML=army();else boss();
+ if(S.who===8)$("mp").innerHTML=guards();else if(S.who===9)$("mp").innerHTML=forts();else if(S.who>4)$("mp").innerHTML=army();else boss();
  press();
  $("roll").style.display=S.who===8?"":"none";$("big").style.display=S.who<4?"":"none";$("jug").style.display=S.who===7&&!S.look?"":"none";
  go($("mp"))}
@@ -278,8 +300,8 @@ function boss(){
  $("mp").innerHTML=g.map((id,i)=>[id,P[i],i]).sort((a,b)=>a[1][1]-b[1][1]).map(([id,p,i])=>put(id,p[0],p[1],st?"#4aa3ff":"#8b8478",st?.62:.5*(big?1.3:1),big?-80:id==="faceless"?-80:-70,st?[2,5,8,12][i]:HP[i]*(big?2:1),st?36:28,1,(st?ring("#4aa3ff"):"")+bossArt(id,big))).join("")}
 
 const opt=(k,a)=>a.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.id=k+"-"+String(v).replace(".","");b.onclick=()=>{S[k]=v;map()};$(k).append(b)});
-opt("who",[["Units",5],["Guardians",8],["Elites 1 to 6",6],["Elites 7 to 12",7],["Bosses 1 to 5",0],["6 to 10",1],["11 to 15",2],["16 to 19",3],["Faceless One",4]]);opt("look",[["Detailed units",0],["Emoji tokens",1]]);{for(const [t,v] of [["Moving",0],["Ranged",1]]){const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.id="jug-"+v;b.onclick=()=>S.jug!==v&&jug(v);$("jug").append(b)}}opt("big",[["Normal",0],["Worldbound",1]]);
-for(const r of document.querySelectorAll(".band>.in>.cols"))COL.forEach(([n,c],v)=>{const b=document.createElement("button");b.className="dot";b.dataset.v=v;b.style.background=c;b.setAttribute("aria-label",n);b.onclick=()=>{S.col=v;paint()};r.append(b)});
+opt("who",[["Units",5],["Castles",9],["Guardians",8],["Elites 1 to 6",6],["Elites 7 to 12",7],["Bosses 1 to 5",0],["6 to 10",1],["11 to 15",2],["16 to 19",3],["Faceless One",4]]);opt("look",[["Detailed units",0],["Emoji tokens",1]]);{for(const [t,v] of [["Moving",0],["Ranged",1]]){const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.id="jug-"+v;b.onclick=()=>S.jug!==v&&jug(v);$("jug").append(b)}}opt("big",[["Normal",0],["Worldbound",1]]);
+for(const r of document.querySelectorAll(".band>.in>.cols"))COL.forEach(([n,c],v)=>{const b=document.createElement("button");b.className="dot";b.dataset.v=v;b.style.background=c;b.setAttribute("aria-label",n);b.onclick=()=>{S.col=v;paint();keep()};r.append(b)});
 [["g",SIDE],["z",DICE]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{S[k]=v;paint()};$("g-"+k).append(b)}));
 $("roll").querySelector("button").onclick=()=>{roll();map()};
 paint();
@@ -288,10 +310,11 @@ const still=matchMedia("(prefers-reduced-motion:reduce)"),fit=(cv,mx)=>{const r=
 const RUN=new Map(),play=(cv,sc,sp)=>{if(cv.id)fit(cv);cancelAnimationFrame(RUN.get(cv)||0);if(still.matches){sc.draw(sc.hit+.08);return}let t0;const f=now=>{t0=t0||now;const t=(now-t0)/1000*sp;if(t>=sc.len){RUN.delete(cv);sc.rest();return}sc.draw(t);RUN.set(cv,requestAnimationFrame(f))};RUN.set(cv,requestAnimationFrame(f))};
 const isB=i=>!!UNITART[i].bs,VER=[["Normal",0],["Worldbound",1]],FS={a:"stone",d:"monster",r:"hit",b:0,n:1,s:1,g:"n",z:12,c:0,j:0},isG=i=>!!UNITART[i].gu,isE=i=>!!UNITART[i].e,nm=i=>UNITART[i].n.replace(/^The /,""),SCH=[["Evocation",0],["Abjuration",1],["Enchantment",2],["Divination",3]],JSH=[["Ram",0],["Trebuchet",1]],zz=(i,z)=>isB(i)?FS.b?BZW:BZ:isG(i)?GSIZE[z]:isE(i)?ELZ:1,RR=[["Hit","hit"],["Deadly hit","kill"],["Miss","miss"]];
 const va=()=>isB(FS.a)?FS.b:FS.a==="archmage"?FS.c:FS.a==="juggernaut"?FS.j:0,scene=()=>atkScene($("fsvg"),$("fcv"),{a:FS.a,d:FS.d,n:FS.n,ca:isB(FS.a)?"none":isG(FS.a)?gc(FS.g,"#3f8fe0"):"#3f8fe0",cd:isB(FS.d)?"none":isG(FS.d)?gc(FS.g,"#d8574d"):"#d8574d",za:zz(FS.a,FS.z),zd:zz(FS.d,FS.z),va:va(),vd:isB(FS.d)?FS.b:FS.d==="juggernaut"?FS.j:0,res:FS.r});
-const fsay=()=>{const A=nm(FS.a),D=nm(FS.d),K=ATK[FS.a];$("fsay").textContent=`The ${A} ${(K.vs?K.vs[va()]:K).n}. The ${D} ${FS.r==="miss"?DEFN[FS.d].n:FS.r==="hit"?isB(FS.d)?"only sways":K.hn||"is knocked back":(K.slain&&!isB(FS.d)?K.slain:DIE[FS.d]).n}.`};
-const fight=p=>{$("f-g").style.display=$("f-z").style.display=isG(FS.a)||isG(FS.d)?"":"none";$("f-c").style.display=FS.a==="archmage"?"":"none";$("f-j").style.display=FS.a==="juggernaut"||FS.d==="juggernaut"?"":"none";$("f-b").style.display=isB(FS.a)||isB(FS.d)?"":"none";$("f-n").style.display=isB(FS.a)?"":"none";for(const k of "adrsgzcjbn")for(const b of $("f-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(FS[k])));fsay();document.querySelector(".fight").classList.toggle("wet",["warship","maelstrom"].some(i=>i===FS.a||i===FS.d));const sc=scene();if(p)play($("fcv"),sc,FS.s);else{fit($("fcv"));sc.draw(0)}};
-/* a long list of figures in three groups */
-const names=(k,on,el)=>[["Units",NU],["Elites",el],["Guardians",GUARD],["World bosses",BOSSES]].forEach(([t,l])=>{const h=document.createElement("b");h.textContent=t;$(k).append(h);l.forEach(i=>{const b=document.createElement("button");b.textContent=nm(i);b.dataset.v=i;b.onclick=()=>on(i);$(k).append(b)})});
+const fsay=()=>{const A=nm(FS.a),D=nm(FS.d),K=ATK[FS.a];$("fsay").textContent=`The ${A} ${(K.vs?K.vs[va()]:K).n}. The ${D} ${FS.r==="miss"?DEFN[FS.d].n:FS.r==="hit"?isB(FS.d)?"only sways":isC(FS.d)?"shakes but holds":K.hn||"is knocked back":(K.slain&&!isB(FS.d)&&!isC(FS.d)?K.slain:DIE[FS.d]).n}.`};
+const fight=p=>{$("f-g").style.display=$("f-z").style.display=isG(FS.a)||isG(FS.d)?"":"none";$("f-c").style.display=FS.a==="archmage"?"":"none";$("f-j").style.display=FS.a==="juggernaut"||FS.d==="juggernaut"?"":"none";$("f-b").style.display=isB(FS.a)||isB(FS.d)?"":"none";$("f-n").style.display=isB(FS.a)?"":"none";$("f-y").style.display=isC(FS.a)||isC(FS.d)?"":"none";for(const k of "adrsgzcjbn")for(const b of $("f-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(FS[k])));fsay();document.querySelector(".fight").classList.toggle("wet",["warship","maelstrom"].some(i=>i===FS.a||i===FS.d));const sc=scene();if(p)play($("fcv"),sc,FS.s);else{fit($("fcv"));sc.draw(0)}};
+const isC=i=>!!UNITART[i].ct;
+/* a long list of figures in groups */
+const names=(k,on,el)=>[["Units",NU],["Castles",k==="m-u"?[]:UN.filter(i=>UNITART[i].ct&&!UNITART[i].e&&(k!=="c-u"||COME[i]))],["Elites",el],["Guardians",GUARD],["World bosses",BOSSES]].forEach(([t,l])=>{if(!l.length)return;const h=document.createElement("b");h.textContent=t;$(k).append(h);l.forEach(i=>{const b=document.createElement("button");b.textContent=nm(i);b.dataset.v=i;b.onclick=()=>on(i);$(k).append(b)})});
 for(const k of "ad")names("f-"+k,i=>{FS[k]=i;fight(1)},EL);
 [["g",SIDE],["z",DICE],["c",SCH],["j",JSH],["b",VER],["n",[["1",1],["3",3]]],["r",RR],["s",[["Normal",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{FS[k]=v;fight(1)};$("f-"+k).append(b)}));
 $("fgo").onclick=()=>fight(1);fight(0);
@@ -312,15 +335,26 @@ names("m-u",i=>{MS.u=i;move(1)},EL.filter(i=>MOVE[i]));
 [["g",SIDE],["z",DICE],["b",VER],["n",[["1 space",1],["2 spaces",2],["4 spaces",4]]],["s",[["Normal",MVSPD],["As in the game today",1]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{MS[k]=v;move(1)};$("m-"+k).append(b)}));
 $("mgo").onclick=()=>move(1);move(0);
 /* arrivals: one space on land, one at sea; the closer view shows half as much of the map */
-const CP={land:[395,640],sea:[1040,190]},CS={u:"stone",n:1,b:0,v:1,s:CMSPD,g:"o",z:12},cscene=()=>{const C=COME[CS.u],at=CP[C.sea?"sea":"land"],w=CS.v===1?480:isB(CS.u)?320:230,h=w*.75,B=[Math.min(at[0]-w/2,MW-w),Math.max(0,at[1]-h*(CS.v===1?.62:.8)),w,h],im=document.querySelector("#cscene img");
+const CP={land:[395,640],sea:[1040,190]},CS={u:"stone",n:1,b:0,v:1,s:CMSPD,g:"o",z:12},cscene=()=>{const C=COME[CS.u],at=CP[C.sea?"sea":"land"],w=CS.v===1?480:isB(CS.u)||isC(CS.u)?320:230,h=w*.75,B=[Math.min(at[0]-w/2,MW-w),Math.max(0,at[1]-h*(CS.v===1?.62:.8)),w,h],im=document.querySelector("#cscene img");
  im.src=document.querySelector(".map img").src;im.style.cssText=`width:${MW/w*100}%;left:${-B[0]/w*100}%;top:${-B[1]/h*100}%`;$("csvg").setAttribute("viewBox",B.join(" "));fit($("cbk"));fit($("cfr"));
- return comeScene($("csvg"),$("cbk"),$("cfr"),{box:B,at},{id:CS.u,c:isG(CS.u)?gc(CS.g,"#3f8fe0"):"#3f8fe0",n:isB(CS.u)?1:CS.n,wb:CS.b,big:CS.u in MED,z:isB(CS.u)?.5/.27*(CS.b?1.3:1):isG(CS.u)?GSIZE[CS.z]:isE(CS.u)?.387/.27:0})};
-const come=p=>{$("c-b").style.display=isB(CS.u)?"":"none";$("c-n").style.display=isB(CS.u)?"none":"";$("c-g").style.display=$("c-z").style.display=isG(CS.u)?"":"none";for(const k of "unvsgzb")for(const b of $("c-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(CS[k])));$("csay").textContent=`The ${nm(CS.u)} ${COME[CS.u].n}.`;const sc=cscene();if(p)play($("cfr"),sc,CS.s);else sc.rest();return sc};
+ return comeScene($("csvg"),$("cbk"),$("cfr"),{box:B,at},{id:CS.u,c:isG(CS.u)?gc(CS.g,"#3f8fe0"):"#3f8fe0",n:isB(CS.u)||isC(CS.u)?1:CS.n,wb:CS.b,big:CS.u in MED,z:isB(CS.u)?.5/.27*(CS.b?1.3:1):isG(CS.u)?GSIZE[CS.z]:isE(CS.u)?.387/.27:0})};
+const come=p=>{$("c-b").style.display=isB(CS.u)?"":"none";$("c-n").style.display=isB(CS.u)||isC(CS.u)?"none":"";$("c-y").style.display=isC(CS.u)?"":"none";$("c-g").style.display=$("c-z").style.display=isG(CS.u)?"":"none";for(const k of "unvsgzb")for(const b of $("c-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(CS[k])));$("csay").textContent=`The ${nm(CS.u)} ${COME[CS.u].n}.`;const sc=cscene();if(p)play($("cfr"),sc,CS.s);else sc.rest();return sc};
 names("c-u",i=>{CS.u=i;come(1)},EL);
 [["g",SIDE],["z",DICE],["b",VER],["n",[["1",1],["5",5],["20",20]]],["v",[["Size in the game",1],["Closer",2]]],["s",[["Normal",CMSPD],["Fast",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{CS[k]=v;come(1)};$("c-"+k).append(b)}));
 $("cgo").onclick=()=>come(1);come(0);
+/* castles: one style for the whole page */
+const CA=UN.filter(isC),KS={id:"cap1",act:"take",s:CMSPD},CN={castle:"The castle you buy",cap1:"Your capital at the start",cap2:"Your capital when it has grown",cap3:"Your capital at its greatest",citadel:"The elite castle, with shield and cannons"},GROW={cap1:"cap2",cap2:"cap3"};
+const kscene=()=>{fit($("kcv"));return castScene($("ksvg"),$("kcv"),{id:KS.id,act:KS.act,c:COL[S.col][1],c2:COL[S.col===2?0:2][1]})};
+const keep=(act)=>{if(act)KS.act=act;for(const k of ["id","s"])for(const b of $("k-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(KS[k])));$("kgrow").style.display=GROW[KS.id]?"":"none";
+ $("ksay").textContent=act==="grow"?`The ${nm(KS.id)} grows: new towers come out of the ground and it becomes the ${nm(GROW[KS.id])}.`:act?`The ${nm(KS.id)} ${DIE[KS.id].n}.`:`${CN[KS.id]}, in the ${CSTY[CASTLE.s].n} style.`;const sc=kscene();if(act)play($("kcv"),sc,KS.s);else sc.draw(0)};
+const crds=()=>{$("castles").innerHTML=CA.map(i=>`<div class="card" style="--c:#8fa3a8">${ub(i)}<h3>${UNITART[i].n}</h3><p class="dk">${CN[i]}</p></div>`).join("")};
+for(const r of document.querySelectorAll("[data-sty]"))Object.keys(CSTY).forEach(k=>{const b=document.createElement("button");b.textContent=CSTY[k].n;b.dataset.v=k;b.onclick=()=>{CASTLE.s=k;sty();if(r.id==="f-y")fight(1);else if(r.id==="c-y")come(1)};r.append(b)});
+const sty=()=>{for(const b of document.querySelectorAll("[data-sty] button"))b.setAttribute("aria-pressed",String(b.dataset.v===CASTLE.s));paint();keep();fight(0);come(0)};
+CA.forEach(i=>{const b=document.createElement("button");b.textContent=nm(i);b.dataset.v=i;b.onclick=()=>{KS.id=i;keep()};$("k-id").append(b)});[["Normal",CMSPD],["Slow",.35]].forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{KS.s=v;keep(KS.act)};$("k-s").append(b)});
+$("ktake").onclick=()=>keep("take");$("kgrow").onclick=()=>keep("grow");
+sty();
 /* tests look at single moments */
-window.ArtTest={come:(o,t)=>{Object.assign(CS,o);const s=come(0);s.draw(t<0?s.T-t:t*s.T);return s.T},move:(o,t)=>{Object.assign(MS,o);const s=move(0);s.draw(t<0?s.T-t:t*s.T);return s.T},scene:(o,t)=>{Object.assign(FS,o);fight(0);const s=scene();s.draw(t);return s.hit},surge:(k,t)=>SC[k].draw(t),range:(k,t)=>SC[k].range.draw(t),running:()=>RUN.size};
+window.ArtTest={keep:(o,t,s)=>{Object.assign(KS,o);if(s){CASTLE.s=s;sty()}keep();const x=kscene();x.draw(t);return x.t},sty:s=>{CASTLE.s=s;sty()},come:(o,t)=>{Object.assign(CS,o);const s=come(0);s.draw(t<0?s.T-t:t*s.T);return s.T},move:(o,t)=>{Object.assign(MS,o);const s=move(0);s.draw(t<0?s.T-t:t*s.T);return s.T},scene:(o,t)=>{Object.assign(FS,o);fight(0);const s=scene();s.draw(t);return s.hit},surge:(k,t)=>SC[k].draw(t),range:(k,t)=>SC[k].range.draw(t),running:()=>RUN.size};
 $("play").onclick=()=>go($("mp"));
 document.addEventListener("click",e=>{if(e.target.closest("#jsw"))return jug(S.jug?0:1);const f=e.target.closest(".fig");if(f)go(f)});
 map();
