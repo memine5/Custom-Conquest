@@ -435,6 +435,199 @@ ABIL.evo4 = {
   },
 };
 
+/* ---------- the normal units ---------- */
+/* thrown through the air: dx = how far, h = how high; lies there, then fades */
+function abtoss(v, dx, h) {
+  if (v < 0) return {};
+  if (v > 1.2) return { o: 0 };
+  var u = KIT.seg(v, 0, 0.6), w = KIT.seg(v, 0.6, 0.8), f = KIT.ez(v / 0.3), s = dx < 0 ? -1 : 1;
+  return { x: dx * u + 0.12 * dx * w, y: -4 * h * u * (1 - u) - 14 * 4 * w * (1 - w), r: s * 444 * u, o: afade(v, 0.9, 1.18), k: { "k-ll": [36 * f, -7, 24], "k-lr": [-30 * f, 8, 24], "k-spear": [-40 * f, 28, 6], "k-shield": [40 * f, -20, 11, 0, 6 * f] } };
+}
+(function () {
+  var PX = 334, PY = 652, FX = 446, FY = 652;
+  ABIL.mend = {
+    g: "Units", b: "Priest: Mend", vs: ["Saved", "Roll fails"], n: ["A unit falls. The Priest calls down a beam of light that lifts it off the ground and puts it back on its feet, weak but alive.", "The Priest calls for light, but the beam flickers and goes out. The unit stays down."], T: 2.4, hit: 1.32, box: ABC,
+    cast: [["foot", "o", "s"], ["priest", "o", "s"]],
+    un: function (t, v) {
+      if (v) { var P = t < 0.15 ? {} : t > 2.3 ? { o: 0 } : DIE.foot.at(Math.min(t - 0.15, 0.72)); if (t > 0.15 && t < 2.3) { P.y = -9 * abump(t, 1, 1.16, 1.18, 1.32); P.o = 1 - KIT.seg(t, 1.85, 2.28); } return abf(FX, FY, 1, P, { r: 1 - KIT.seg(t, 1.8, 2.25) }); }
+      var b = akf(t, [0.15, 0, 0.72, 0.57, 1.02, 0.57, 1.5, 0]), Q = b > 0 ? DIE.foot.at(b) : { k: {} }, k = abump(t, 1.74, 1.84, 1.92, 2.3), w = Math.sin(t * 13) * k;
+      Q.y = (Q.y || 0) - 40 * abump(t, 0.98, 1.38, 1.46, 1.76) + 3 * k; Q.r = (Q.r || 0) + 5 * w; Q.sy = 1 - 0.09 * k; if (k > 0) Q.k = { "k-spear": [10 * k, 28, 6], "k-helm": [9 * w, 0, -20], "k-shield": [12 * k, -20, 11, 0, 3 * k] };
+      return abf(FX, FY, 1, Q);
+    },
+    at: function (t, v) {
+      var u = v ? abump(t, 0.45, 0.8, 1.28, 1.5) : abump(t, 0.45, 0.8, 1.6, 2), s = v ? abump(t, 1.4, 1.6, 1.9, 2.3) : 0;
+      return [this.un(t, v), abf(PX, PY, 1, { y: -5 * u, r: 3 * s, k: { "k-staff": [5 * u, 31, 42, 0, -13 * u], "k-sun": [t > 0.45 && t < 2 ? 200 * u : 0, 31, -39, 0, 0, 1 + 0.45 * u - 0.12 * s], "k-hand": [36 * u - 26 * s, -14, -1, 0, -4 * u] } })];
+    },
+    bk: function (c, t, v) { var a = (v ? 0.35 : 0.6) * abump(t, 0.82, 1, v ? 1.2 : 1.6, v ? 1.3 : 1.95); if (a > 0) { c.globalAlpha = a; eoval(c, FX - 8, FY, 40, 9, "#ffe58a"); c.globalAlpha = a * 0.8; eoval(c, FX - 8, FY, 26, 5.6, "#fff8dc"); c.globalAlpha = 1; } },
+    fx: function (c, t, v) {
+      var F = this.at(t, v)[1], q = abp(F, AZ.s, "k-staff", 31, -39), g = abump(t, 0.5, 0.8, 1.2, v ? 1.45 : 1.9), x = FX - 8, i;
+      KIT.slash(c, t, 0.13, FX + 3, FY - 32, "#fff", 0.7, 46, 0.24); KIT.spark(c, t, 0.17, FX + 3, FY - 32, 7, "#ffd25a"); cdust(c, t, 0.6, FX - 20, FY, 7, 20, 0.45);
+      if (g > 0) KIT.flash(c, 0.35, 0, q[0], q[1], 30 * g, "#ffe07a", 1);
+      var w = v ? (t > 0.84 && t < 1.32 ? [1, 0.25, 0.9, 0.1, 0.7, 0.05, 0.4, 0.12][Math.min(7, Math.floor((t - 0.84) / 0.06))] * 0.7 : 0) : abump(t, 0.82, 0.98, 1.6, 1.95);
+      if (w > 0) {
+        var W = (v ? 20 : 34) * (0.5 + 0.5 * w), top = ABC[1], G = c.createLinearGradient(x - W, 0, x + W, 0);
+        [[0, "255,224,122,0"], [0.28, "255,224,122,.42"], [0.5, "255,255,240,.62"], [0.72, "255,224,122,.42"], [1, "255,224,122,0"]].forEach(function (s) { G.addColorStop(s[0], "rgba(" + s[1] + ")"); });
+        c.globalAlpha = w; c.fillStyle = G; c.fillRect(x - W, top, W * 2, FY + 3 - top);
+        if (!v) { c.fillStyle = "#fffbe6"; for (i = 0; i < 14; i++) { var u = (t * 0.9 + i / 14) % 1; c.globalAlpha = w * (1 - u); c.beginPath(); c.arc(x + (KIT.rnd(i) - 0.5) * 50, FY - u * 120, 1.9, 0, 6.283); c.fill(); }
+          /* rings of light that climb round it */
+          for (i = 0; i < 3; i++) { var h = (t * 1.1 + i / 3) % 1; c.globalAlpha = w * (1 - h) * 0.9; eoval(c, x, FY - 6 - 74 * h, 25 - 6 * h, 6 - h, "#ffe58a", 2); } }
+        c.globalAlpha = 1;
+      }
+      if (!v) { KIT.ring(c, t, 1.74, FX, FY, 40, "#ffe07a", 0.45, 3); KIT.burst(c, t, 1.74, FX, FY - 8, ["#fff6d0", "#ffe9a8", "#fff"], 12, 34, 0.55, 3); cdust(c, t, 1.74, FX, FY, 6, 18, 0.4); }
+      else KIT.burst(c, t, 1.3, q[0], q[1], ["#ffe9a8", "#b9a66a"], 7, 20, 0.4, 2.4);
+    },
+  };
+
+  /* Cleanse: what would slow the group down burns up in the light */
+  var S = [[-48, -12], [46, -14], [-56, 20], [54, 20]], CX = 400, CY = 640;
+  ABIL.cleanse = {
+    g: "Units", b: "Priest: Cleanse", n: "A curse creeps towards the group. The Priest sets down its staff, and a circle of light burns the curse away before it can touch anyone.", T: 1.7, hit: 0.84, box: ABC,
+    cast: [["foot", "o", "s"], ["foot", "o", "s"], ["priest", "o", "s"], ["foot", "o", "s"], ["foot", "o", "s"]],
+    at: function (t) {
+      var d = abump(t, 0.3, 0.52, 0.54, 0.62), h = abump(t, 0.6, 0.72, 1.1, 1.45), fear = abump(t, 0.12, 0.3, 0.5, 0.7);
+      var A = S.map(function (s, i) { var j = abump(t, 0.95 + i * 0.05, 1.08 + i * 0.05, 1.12 + i * 0.05, 1.3 + i * 0.05); return abf(CX + s[0], CY + s[1], s[0] < 0 ? -1 : 1, { x: -5 * fear, r: -7 * fear, y: -7 * j, k: { "k-spear": [0, 28, 6, 0, -14 * j], "k-shield": [0, -20, 11, 12 * fear, -5 * fear] } }); });
+      return [A[0], A[1], abf(CX, CY, 1, { y: -7 * d, k: { "k-staff": [0, 0, 0, 0, -20 * d], "k-sun": [180 * h, 31, -39, 0, 0, 1 + 0.5 * h], "k-hand": [30 * h, -14, -1, 0, -3 * h] } }), A[2], A[3]];
+    },
+    bk: function (c, t) {
+      var i, j;
+      /* the curse: dark tongues along the ground, from all sides */
+      for (i = 0; i < 8; i++) {
+        var r = i * 0.785 + 0.3, k = KIT.ez(KIT.seg(t, 0.02, 0.6)), b = KIT.seg(t, 0.78 + (i % 3) * 0.04, 1.08 + (i % 3) * 0.04); if (b >= 1 || t <= 0) continue;
+        var ps = [];
+        for (j = 0; j < 10; j++) { var d = 1.95 - 0.92 * k * (j / 9), w = r + 0.075 * Math.sin(t * 7 + j * 1.05 + i) * (1 - j / 14); ps.push([CX + Math.cos(w) * 104 * d, CY + 4 + Math.sin(w) * 34 * d - 5 * b]); }
+        c.globalAlpha = (1 - b) * KIT.seg(t, 0, 0.16) * 0.85; KIT.trail(c, ps, "#1c1029", 10); KIT.trail(c, ps, "#7a45ad", 5); eoval(c, ps[9][0], ps[9][1], 4.4, 3.6, "#1c1029"); eoval(c, ps[9][0], ps[9][1] - 0.6, 1.8, 1.5, "#d9a8ff");
+      }
+      c.globalAlpha = 1;
+      var u = KIT.ez(KIT.seg(t, 0.6, 0.98)), a = u * (1 - KIT.seg(t, 1.25, 1.65)); if (a <= 0) return;
+      c.globalAlpha = 0.34 * a; eoval(c, CX, CY + 6, 100 * u, 27 * u, "#ffe58a"); c.globalAlpha = a; eoval(c, CX, CY + 6, 100 * u, 27 * u, "#fff3b8", 3);
+      for (i = 0; i < 12; i++) { var r = i * 0.5236 + t * 0.5, x = CX + Math.cos(r) * 88 * u, y = CY + 6 + Math.sin(r) * 22 * u; eoval(c, x, y, 2.6, 1.7, "#fff"); } c.globalAlpha = 1;
+    },
+    fx: function (c, t) {
+      var F = this.at(t)[2], q = abp(F, AZ.s, "k-staff", 31, -39), i;
+      for (i = 0; i < 8; i++) {
+        var r = i * 0.785 + 0.3;
+        c.globalAlpha = 1; var ex = CX + Math.cos(r) * 108, ey = CY + 6 + Math.sin(r) * 28; KIT.spark(c, t, 0.82 + (i % 3) * 0.04, ex, ey, 6, "#ffe58a"); KIT.flash(c, t, 0.8 + (i % 3) * 0.04, ex, ey, 17, "#fff3b8", 0.24);
+      }
+      KIT.flash(c, t, 0.58, q[0], q[1], 46, "#ffe07a", 0.36); KIT.ring(c, t, 0.6, CX, CY + 6, 112, "#ffe07a", 0.42, 5); cdust(c, t, 0.6, CX + 17, CY, 6, 16, 0.35);
+      for (i = 0; i < 16; i++) { var m = KIT.seg(t, 0.75 + KIT.rnd(i) * 0.3, 1.35 + KIT.rnd(i) * 0.3); if (m > 0 && m < 1) { c.globalAlpha = 1 - m; eoval(c, CX + (KIT.rnd(i + 20) - 0.5) * 180, CY + 20 + (KIT.rnd(i + 50) - 0.5) * 40 - 46 * m, 1.9, 1.9, "#fffbe6"); } } c.globalAlpha = 1;
+    },
+  };
+})();
+(function () {
+  var X = 400, Y = 640, FX = 474;
+  var shade = function (c, x, y, w, a) { if (a <= 0 || w <= 0) return; c.globalAlpha = 0.5 * a; eoval(c, x, y, w + 4, w * 0.24 + 2, "#1a1826"); c.globalAlpha = 0.9 * a; eoval(c, x, y, w, w * 0.22, "#0b0a13"); c.globalAlpha = 1; };
+  ABIL.stealth = {
+    g: "Units", b: "Rogue: Stealth", vs: ["Hides", "Is found"], n: ["The Rogue crosses its daggers and sinks into its own shadow. The shadow shrinks to a thin line and is gone.", "An enemy comes too close. A shadow stretches out towards it, and the Rogue leaps out with both daggers drawn."], T: 1.6, hit: 0.72, box: ABC,
+    cast: [["foot", "e", "s"], ["rogue", "o", "s", { clip: 1 }]],
+    at: function (t, v) {
+      if (!v) {
+        var a = abump(t, 0.05, 0.28, 0.9, 1), u = KIT.seg(t, 0.36, 1.02); u = u * u * (3 - 2 * u);
+        return [abf(FX, Y, -1, {}, { h: 1 }), t > 1.04 ? abf(X, Y, 1, { o: 0 }, { r: 0 }) : abf(X, Y, 1, { y: 5 * a + 112 * u, sx: 1 - 0.14 * u, sy: 1 - 0.07 * a, k: { "k-dl": [-92 * a, -15, -2], "k-dr": [92 * a, 15, -2] } }, { r: 1 - KIT.seg(t, 0.7, 1) })];
+      }
+      var g = 1 - KIT.seg(t, 0.4, 0.5), st = abump(t, 0.6, 0.7, 0.8, 1.15), E = abrun(t, t > 0 && t < 0.5 ? g : 0, 0); E.x = -64 * (1 - KIT.seg(t, 0, 0.48)); E.x = E.x || 0;
+      if (st > 0) E = { x: -20 * st, y: -24 * abump(t, 0.6, 0.7, 0.72, 0.88), r: -16 * st, k: { "k-spear": [-26 * st, 28, 6, 0, -8 * st], "k-helm": [0, 0, -30, 0, -13 * abump(t, 0.62, 0.74, 0.76, 0.94)], "k-shield": [0, -20, 11, 8 * st, -6 * st] } };
+      var up = KIT.seg(t, 0.5, 0.74), h = 40 * abump(t, 0.6, 0.76, 0.8, 1.0), sp = abump(t, 0.6, 0.76, 0.86, 1.04), l = abump(t, 0.98, 1.04, 1.08, 1.3), s = akf(t, [1.0, 0, 1.12, 1, 1.32, 1, 1.56, 0]);
+      return [abf(FX, Y, -1, E), t < 0.48 ? abf(X, Y, 1, { o: 0 }, { r: 0 }) : abf(X, Y, 1, { x: -10 * (1 - KIT.ez(up)), y: 112 * (1 - KIT.ez(up)) - h, r: 7 * sp, sy: 1 - 0.13 * l, k: { "k-dl": [100 * sp - 34 * s, -15, -2], "k-dr": [-112 * sp - 62 * s, 15, -2], "k-ll": [44 * sp + 14 * s, -8, 22], "k-lr": [-38 * sp - 14 * s, 8, 22] } }, { r: KIT.seg(t, 0.7, 1) })];
+    },
+    bk: function (c, t, v) {
+      if (!v) {
+        var w = akf(t, [0.05, 0, 0.36, 29, 0.95, 26, 1.38, 34]), f = 1 - KIT.seg(t, 1, 1.5), a = KIT.seg(t, 0.05, 0.2) * f; if (a <= 0) return;
+        if (t < 1) shade(c, X, Y, w, a); else { c.globalAlpha = 0.85 * a; eoval(c, X, Y, w, 5.5 * f + 0.4, "#0b0a13"); c.globalAlpha = 1; } return;
+      }
+      /* the shadow runs over the ground and stops in front of the enemy */
+      var q = KIT.ez(KIT.seg(t, 0.1, 0.5)), b = KIT.seg(t, 0.08, 0.2) * (1 - KIT.seg(t, 0.85, 1.25)), i; if (b <= 0) return;
+      for (i = 5; i > 0; i--) { c.globalAlpha = 0.34 * b * (1 - i / 6) * (1 - KIT.seg(t, 0.5, 0.75)); eoval(c, 300 + (X - 300) * q - i * 11 * (1 - 0.5 * q), Y, 15, 3.6, "#0b0a13"); }
+      shade(c, 300 + (X - 300) * q, Y, 14 + 15 * KIT.seg(t, 0.4, 0.58), b);
+    },
+    fx: function (c, t, v) {
+      var e = v ? abump(t, 0.2, 0.28, 0.42, 0.5) : abump(t, 1.0, 1.1, 1.18, 1.32), x = v ? 300 + (X - 300) * KIT.ez(KIT.seg(t, 0.1, 0.5)) : X;
+      /* two eyes look out of the shadow */
+      if (e > 0) [-1, 1].forEach(function (s) { c.globalAlpha = 0.4 * e; eoval(c, x + s * 5.5, Y - 0.5, 5, 3.4 * e, "#8fd0ff"); c.globalAlpha = e; eoval(c, x + s * 5.5, Y - 0.5, 2.8, 1.9 * e, "#e8f6ff"); }); c.globalAlpha = 1;
+      if (!v) { for (var i = 0; i < 12; i++) { var u = KIT.seg(t, 0.4 + i * 0.045, 0.85 + i * 0.045); if (u > 0 && u < 1) { c.globalAlpha = 0.75 * (1 - u); var r = i * 2.4; eoval(c, X + Math.cos(r) * (30 + 9 * u), Y - 2 - 22 * u, 5 * (1 - u) + 1.4, 6 * (1 - u) + 1.4, i % 2 ? "#23212f" : "#4a4660"); } } c.globalAlpha = 1; return; }
+      KIT.burst(c, t, 0.52, X, Y - 2, ["#0b0a13", "#2b2838", "#5d5878"], 18, 46, 0.6, 5); abl(c, X, Y, AZ.s, function (c) { bsmoke(c, t, 0.54, 0, -4, 9, 40, 0.55); });
+      var F = this.at(t, 1)[1], a = abp(F, AZ.s, "k-dl", -37, 24), b = abp(F, AZ.s, "k-dr", 37, 24); KIT.spark(c, t, 0.76, a[0], a[1], 7, "#e8eefc"); KIT.spark(c, t, 0.78, b[0], b[1], 7, "#e8eefc"); KIT.flash(c, t, 0.76, a[0], a[1], 14, "#fff", 0.2); KIT.flash(c, t, 0.78, b[0], b[1], 14, "#fff", 0.2);
+      cdust(c, t, 1.0, X, Y, 8, 22, 0.42);
+    },
+  };
+})();
+(function () {
+  /* Warship: broadside at the land. Its side is towards us and the coast, the guns are along the hull */
+  var SX = 892, SY = 148, PT = [-30, -14, 2, 18, 34], T0 = [1.06, 1.18, 1.3, 1.42, 1.54], FL = 0.5, G = [[-44, -6], [-24, 12], [0, -9], [22, 12], [42, -6]], BX = 754, BY = 292, KO = { 1: 1, 3: 1 };
+  AZ.t = 0.25;
+  ABIL.broadside = {
+    g: "Units", b: "Warship: Manned guns", n: "Five Foot Soldiers climb on deck and man the cannons. The Warship swings its side to the coast and fires them one after another at an army on land.", T: 3.2, hit: 1.62, box: [684, 68, 340, 255],
+    cast: G.map(function () { return ["foot", "e", "s"]; }).concat([["warship", "o", "m"]], PT.map(function () { return ["foot", "o", "t", { clip: 1 }]; })),
+    sh: function (t) {
+      var k = 0, tu = abump(t, 0.08, 0.26, 0.3, 0.56), b = abump(t, 0, 0.3, 2.4, 2.95); T0.forEach(function (a) { k += abump(t, a, a + 0.04, a + 0.06, a + 0.24); });
+      return abf(SX, SY, 1, { x: 10 * tu, y: -7 * k + 2.2 * Math.sin(t * 5) * b, r: 1.7 * Math.sin(t * 3.7) * b + 4 * tu, sx: 1 - 0.36 * tu });
+    },
+    at: function (t) {
+      var F = this.sh(t);
+      return G.map(function (s, i) { var v = t - T0[i] - FL, up = t < T0[i] + FL ? 0.6 * abump(t, 1.12, 1.3, 1.9, 2) : 0, P = KO[i] ? abfall(v) : abhurt(v); if (up) P = { y: -7 * Math.abs(Math.sin(t * 19 + i)) * up, r: -8 * up }; return abf(BX + s[0], BY + s[1], 1, P, { r: KO[i] ? 1 - KIT.seg(v, 0.7, 1.1) : 1 }); })
+        .concat([F], PT.map(function (x, i) { var a = 0.42 + i * 0.05, h = KIT.ez(KIT.seg(t, a, a + 0.26)) * (1 - KIT.ez(KIT.seg(t, 2.4 + i * 0.04, 2.64 + i * 0.04))), d = abump(t, T0[i] - 0.12, T0[i] - 0.02, T0[i] + 0.06, T0[i] + 0.24), q = abp(F, AZ.m, "", x, 9); return abf(q[0], q[1], 1, h > 0 ? { y: 116 - 92 * h + 17 * d, r: 5 * d, o: 1, k: { "k-helm": [0, 0, -30, 0, 5 * d], "k-spear": [0, 28, 6, 0, 0, 0.001] } } : { o: 0 }, { r: 0 }); }));
+    },
+    bk: function (c, t) {
+      abl(c, SX, SY, AZ.m, function (c) { var a = abump(t, 0.06, 0.24, 0.42, 0.72), i, u; if (a > 0) { c.globalAlpha = a; for (i = 0; i < 3; i++) eoval(c, 0, 0, 66 + i * 13, 12 + i * 4, FOAM, 3.4 - i); } for (i = 0; i < 5; i++) { u = KIT.seg(t, T0[i], T0[i] + 0.7); if (u > 0 && u < 1) { c.globalAlpha = 0.7 * (1 - u); eoval(c, 0, 0, 58 + 38 * u, 11 + 9 * u, FOAM, 2.6); } } c.globalAlpha = 1; });
+      G.forEach(function (s, i) { var a = t > T0[i] + FL ? 1 - KIT.seg(t, 2.6, 2.95) : 0; if (a > 0) { c.globalAlpha = a; eoval(c, BX + s[0], BY + s[1] + 3, 14, 4.6, "#6b5236"); eoval(c, BX + s[0], BY + s[1] + 3.6, 10.5, 3.2, "#2a1d14"); c.globalAlpha = 1; } });
+    },
+    fx: function (c, t) {
+      var F = this.sh(t), z = AZ.m, i;
+      for (i = 0; i < 5; i++) {
+        var o = KIT.ez(KIT.seg(t, 0.72 + i * 0.05, 0.92 + i * 0.05)) * (1 - KIT.ez(KIT.seg(t, 2.2 + i * 0.04, 2.42 + i * 0.04))), k = abump(t, T0[i], T0[i] + 0.03, T0[i] + 0.06, T0[i] + 0.26), q = abp(F, z, "", PT[i], 24), L = 11 * o * (1 - 0.6 * k), mx = q[0] - 0.42 * L, my = q[1] + L;
+        /* the barrel points at us and down to the coast */
+        if (o > 0) { c.globalAlpha = Math.min(1, o * 4); eline(c, [[q[0], q[1]], [mx, my]], "#17121c", 9.6); eline(c, [[q[0], q[1]], [mx, my]], "#59616b", 6.6); eoval(c, mx, my, 4.9, 4.4, "#17121c"); eoval(c, mx, my, 4, 3.5, "#89919b"); eoval(c, mx, my, 2.3, 2, "#0d0a10"); c.globalAlpha = 1; }
+        /* the fuse */
+        var f = KIT.seg(t, T0[i] - 0.16, T0[i]); if (f > 0 && f < 1) { eoval(c, q[0] + 2, q[1] - 7 + 4 * f, 2 + 1.6 * Math.sin(t * 90), 2, "#ffe58a"); KIT.flash(c, 0.35, 0, q[0] + 2, q[1] - 6, 7, "#ffb03a", 1); }
+        var F0 = this.sh(T0[i]), p0 = abp(F0, z, "", PT[i], 24), x0 = p0[0] - 5, y0 = p0[1] + 12, tx = BX + G[i][0], ty = BY + G[i][1] - 6, u = KIT.seg(t, T0[i], T0[i] + FL), th = T0[i] + FL;
+        KIT.flash(c, t, T0[i], x0, y0 + 4, 30, "#ffd27a", 0.17); apuff(c, t, T0[i], x0 - 5, y0 + 8, 8, 25, "#e2e4ea", 0.8);
+        if (u > 0 && u < 1) { var ps = [], j; for (j = 6; j >= 0; j--) ps.push(KIT.arcPos(Math.max(0, u - j * 0.035), x0, y0, tx, ty, 30)); c.globalAlpha = 0.45; KIT.trail(c, ps, "#f0ead8", 5); c.globalAlpha = 1; var b = ps[6], r = 4.6 + 1.6 * Math.sin(u * 3.14); eoval(c, b[0], b[1], r, r, "#15161b"); eoval(c, b[0] - 1.5, b[1] - 1.7, 1.5, 1.4, "#8a919b"); }
+        KIT.flash(c, t, th, tx, ty, 32, "#ffcf7a", 0.22); KIT.burst(c, t, th, tx, ty, ["#ffc23a", "#d8c49a", "#6b4a32", "#a98d62"], 13, 42, 0.6, 3.8); cdust(c, t, th + 0.02, tx, ty + 6, 8, 27, 0.55); KIT.ring(c, t, th, tx, ty + 6, 32, "#ffe0a8", 0.36, 3);
+      }
+    },
+  };
+})();
+(function () {
+  /* Monster: Run amok. M = its way over the border, S = who stands there */
+  var M0 = [258, 570], M1 = [408, 642], TC = 0.98, TB = 1.3, S = [[-52, -8, 1.24, -52, 74], [-28, 22, 1.36, -34, 60], [4, -16, 1.42, 26, 96], [34, 20, 1.66, 56, 70], [48, -10, 1.5, 84, 82], [76, 12, 0, 0, 0]];
+  ABIL.amok = {
+    g: "Units", b: "Monster: Run amok", n: "The Monster's eyes glow red. It beats its chest, roars and smashes through the border into the next space, where it throws everyone about with its club.", T: 2.9, hit: 1.46, box: [205, 462, 340, 255],
+    cast: [["foot", "e", "s"], ["foot", "e", "s"], ["foot", "e", "s"], ["monster", "o", "m"], ["foot", "e", "s"], ["foot", "e", "s"], ["foot", "e", "s"]],
+    mo: function (t) {
+      var u = KIT.seg(t, TC, 1.44), e = u * u * 0.4 + u * 0.6, run = t > TC && t < 1.46 ? 1 : 0, s = Math.sin((t - TC) * 27) * run, q = abump(t, 0.06, 0.16, 0.5, 0.58), bt = Math.sin((t - 0.1) * 28) * q, ro = abump(t, 0.52, 0.64, 0.84, 0.96), cr = abump(t, 0.9, 0.97, 0.99, 1.06), sw = KIT.ez(KIT.seg(t, 1.42, 1.86)), fin = abump(t, 1.84, 1.98, 2.0, 2.1), pant = Math.sin(t * 11) * abump(t, 2.12, 2.25, 2.5, 2.85);
+      var club = akf(t, [0.06, 0, 0.16, -20, 0.5, -20, 0.64, -96, 0.84, -96, 0.98, -40, 1.24, -64, 1.32, 74, 1.42, 40, 1.52, 96, 1.84, 96, 1.98, -84, 2.1, 66, 2.3, 58, 2.7, 0]);
+      return abf(M0[0] + (M1[0] - M0[0]) * e, M0[1] + (M1[1] - M0[1]) * e, sw > 0 && sw < 1 && Math.floor(sw * 4 + 0.5) % 2 ? -1 : 1, {
+        y: -Math.abs(s) * 9 - 16 * ro * Math.abs(Math.sin(t * 34)) * 0.2 + 5 * cr - 22 * fin + 1.5 * pant, r: 3 * bt - 9 * ro + 14 * run + 5 * s + 7 * abump(t, 2.06, 2.12, 2.2, 2.4), sx: (1 + 0.05 * ro) * (sw > 0 && sw < 1 ? 0.35 + 0.65 * Math.abs(Math.cos(sw * 12.566)) : 1), sy: 1 - 0.1 * cr + 0.06 * ro + 0.02 * pant,
+        k: { "k-club": [club + 14 * bt * (q > 0 ? 1 : 0), 23, -3, 0, -5 * ro], "k-fist": [akf(t, [0.06, 0, 0.16, -74, 0.5, -74, 0.64, 96, 0.84, 96, 1.0, 20, 1.9, 40, 2.4, 0]) - 26 * bt, -23, -3, 0, -5 * ro], "k-ll": [44 * s + 12 * ro, -11, 24], "k-lr": [-44 * s - 12 * ro, 12, 24] },
+      });
+    },
+    at: function (t) {
+      var A = S.map(function (s, i) { var v = t - s[2], P = {}, f = -1, o = {}; if (s[2] && v > 0) { P = abtoss(v, -s[3], s[4]); o.r = 1 - KIT.seg(v, 0.05, 0.4); } else if (!s[2]) { var j = abump(t, 1.12, 1.24, 2.3, 2.75), h = abump(t, 2.06, 2.16, 2.2, 2.42); P = { x: -20 * j, r: -10 * j, y: -22 * h - 3 * Math.abs(Math.sin(t * 21)) * j, k: { "k-shield": [0, -20, 11, 12 * j, -6 * j] } }; } else { var w = abump(t, 0.62, 0.78, 1.2, 1.3); P = { x: -5 * w, r: -7 * w + 2 * Math.sin(t * 40) * w }; } return abf(ABB[0] + s[0], ABB[1] + s[1], f, P, o); });
+      return [A[0], A[2], A[4], this.mo(t), A[1], A[3], A[5]];
+    },
+    bk: function (c, t) {
+      var a = 1 - KIT.seg(t, 2.4, 2.85), i; if (a <= 0) return;
+      /* its feet break the ground, and the ground breaks at the border */
+      for (i = 0; i < 5; i++) { var t0 = 1.0 + i * 0.09; if (t > t0) { var F = this.mo(t0); c.globalAlpha = 0.6 * a; eoval(c, F.x + (i % 2 ? 9 : -9), F.y, 11, 4, "#3a2a1c"); } } c.globalAlpha = 1;
+      c.globalAlpha = a; abl(c, 326, 602, 0.6, function (c) { ecrack(c, t, 1.18, 0, 80); }); if (t > 2.1) abl(c, M1[0] + 26, M1[1], 0.6, function (c) { ecrack(c, t, 2.1, 0, 90); }); c.globalAlpha = 1;
+    },
+    fx: function (c, t) {
+      var me = this, F = this.mo(t), z = AZ.m, g = abump(t, 0.02, 0.2, 2.2, 2.7), i;
+      if (g > 0) [-8, 8].forEach(function (x) { var q = abp(F, z, "", x, -26); KIT.flash(c, 0.35, 0, q[0], q[1], 13 * g, "#ff2a1a", 1); c.globalAlpha = g; eoval(c, q[0], q[1], 2.9, 2.9, "#ff3a24"); eoval(c, q[0], q[1], 1.2, 1.2, "#ffe9a8"); c.globalAlpha = 1; });
+      /* fists on its chest, then the roar */
+      for (i = 0; i < 4; i++) { var h0 = 0.18 + i * 0.1, q = abp(F, z, "", i % 2 ? 9 : -9, 4); KIT.flash(c, t, h0, q[0], q[1], 13, "#ffe0b0", 0.13); KIT.ring(c, t, h0, q[0], q[1], 24, "#ffd9a0", 0.26, 2.4); }
+      var m = abp(this.mo(0.7), z, "", 0, -14); bhowl(c, t, 0.58, m[0], m[1], 92, "#ff9a6a", 0.35); bhowl(c, t, 0.58, m[0], m[1], 70, "#ff9a6a", 3.6);
+      cdust(c, t, TC, M0[0], M0[1], 10, 34, 0.45);
+      for (i = 0; i < 6; i++) { var t0 = 1.0 + i * 0.075, b = this.mo(t0); cdust(c, t, t0, b.x - 8, b.y, 6, 20, 0.42); }
+      /* the border bursts */
+      KIT.ring(c, t, 1.18, 326, 602, 58, "#f6ead0", 0.4, 5); ebits(c, t, 1.18, 326, 598, 9, 74, 0.75, function (i) { astone(c, 0, 0, 6 - (i % 3), 0); });
+      S.forEach(function (s) { if (!s[2]) return; var x = ABB[0] + s[0], y = ABB[1] + s[1] - 26; KIT.flash(c, t, s[2], x, y, 28, "#ffe0b0", 0.2); KIT.spark(c, t, s[2], x, y, 8, "#ffd25a"); KIT.burst(c, t, s[2], x, y, ["#fff3d8", "#ffb06a"], 6, 32, 0.35, 3); cdust(c, t, s[2] + 0.6, x + s[3] * AZ.s, y + 26, 6, 18, 0.4); });
+      /* the club goes round and round */
+      var w = KIT.seg(t, 1.42, 1.86); if (w > 0 && w < 1) { var a0 = KIT.ez(w) * 12.566; for (i = 0; i < 10; i++) { c.globalAlpha = 0.6 * (1 - i / 10) * Math.min(1, (1 - w) * 5); c.lineWidth = 9 * (1 - i / 11); c.strokeStyle = i < 3 ? "#fff6e0" : "#e9c79a"; c.beginPath(); c.ellipse(F.x, F.y - 26, 54, 19, 0, a0 - (i + 1) * 0.17, a0 - i * 0.17); c.stroke(); } c.globalAlpha = 1; }
+      var X = M1[0] + 26; KIT.flash(c, t, 2.1, X, M1[1] - 4, 36, "#ffe0b0", 0.22); KIT.ring(c, t, 2.1, X, M1[1], 82, "#f6ead0", 0.5, 6); cdust(c, t, 2.1, X, M1[1], 9, 34, 0.45); ebits(c, t, 2.1, X, M1[1] - 4, 8, 60, 0.7, function (i) { astone(c, 0, 0, 5 - (i % 3), 0); });
+    },
+  };
+})();
+
 /* plays one ability: svg = figures, bk / fr = canvases behind and in front, v = version */
 function abilScene(svg, bk, fr, id, v) {
   var A = ABIL[id], B = A.box, cs = [bk.getContext("2d"), fr.getContext("2d")];
