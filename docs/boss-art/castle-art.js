@@ -1,10 +1,10 @@
 /* ===== Castles, capitals and the Citadel in the style of a kingdom (for review, not in the game yet). Needs boss-art.js and unit-art.js =====
-   CSTY[style] = one style; the ids are those of CITYTH in src/js/570-capital-art-v2.js (dead = Undead deck, frost = Salt, forge, mist = Illusion, gold = Greed).
+   CSTY[style] = one style; the ids are those of CITYTH in src/js/570-capital-art-v2.js (dead = Undead deck, frost = Salt, forge, mist = Illusion, gold = Greed; the other 15 are in castle-styles.js).
    Each style draws its own pieces around 0,0 = the middle of the foot: tower(w, h, d) (d = -1 left, 1 right), keep(w, h) gives [picture, top of the roof, x of the top],
    wall(W, H) with the dark doorway, gate(), hut(d), deco(d, big). "@" = the owner's colour, used for roofs, flags and the ring.
    castleArt(form, style, colour): form = castle, cap1, cap2, cap3 (the capital in three sizes) or citadel.
    Parts: k-dl / k-dr things beside it, k-tl / k-tr towers, k-ul / k-ur and k-vl / k-vr outer towers, k-tm keep with k-fl flag, k-wall with k-gate, k-hl / k-hr houses, k-dome. */
-var CSTY = {}, CASTLE = { s: "dead" };
+var CSTY = {}, CASTLE = { s: "dead" }, CASTKIT;
 (function () {
   var o = BA.o, l = BA.l, c = BA.c, e = BA.e, g = BA.g, K = "@", W = 2.2;
   var p = function (d, f, w) { return BA.p(d, f, o, w || W); }, q = function (d, f) { return BA.p(d, f); };
@@ -13,6 +13,8 @@ var CSTY = {}, CASTLE = { s: "dead" };
   /* a plain body with a shadow side */
   var body = function (w, h, f, d) { return p("M" + -w + " 0V" + -h + "H" + w + "V0Z", f) + q("M" + w * 0.3 + " -1V" + (-h + 1) + "H" + (w - 1.1) + "V-1Z", d); };
   var door = function (w, h, f) { return "M" + -w + " 0V" + -h * 0.55 + "C" + -w + " " + -h * 1.15 + " " + w + " " + -h * 1.15 + " " + w + " " + -h * 0.55 + "V0Z"; };
+
+  CASTKIT = { p: p, q: q, sh: sh, n: n, mv: mv, body: body, door: door };
 
   /* ---------- Undead: a crooked crypt with a skull for a keep ---------- */
   var DA = "#7d8a78", DB = "#46523f", DL = "#a8b59c", GL = "#9dff8a", BO = "#e9e2cf";
@@ -71,7 +73,7 @@ var CSTY = {}, CASTLE = { s: "dead" };
   var riv = function (a) { return a.map(function (v) { return c(n(v[0]), n(v[1]), 1.2, "#c9cdd3"); }).join(""); };
   var cog = function (r, f) { var d = "", i; for (i = 0; i < 20; i++) { var a = i * 0.31416, R = r * (i % 2 ? 1 : 0.76); d += (i ? "L" : "M") + n(Math.cos(a - 0.08) * R) + " " + n(Math.sin(a - 0.08) * R) + "L" + n(Math.cos(a + 0.14) * R) + " " + n(Math.sin(a + 0.14) * R); } return p(d + "Z", f, 1.9) + c(0, 0, n(r * 0.4), FD, o, 1.6); };
   CSTY.forge = {
-    n: "Forge", bit: ["#c9cdd3", "#7b7f86", "#ff9a2e"], fx: "#ffb04a",
+    n: "Forge", pole: 14, bit: ["#c9cdd3", "#7b7f86", "#ff9a2e"], fx: "#ffb04a",
     tower: function (w, h, d) { return p("M" + (d * 2 - 3.6) + " " + (-h - 4) + "V" + (-h - 19) + "H" + (d * 2 + 3.6) + "V" + (-h - 4) + "Z", FB) + p("M" + (d * 2 - 5) + " " + (-h - 17) + "H" + (d * 2 + 5) + "V" + (-h - 21) + "H" + (d * 2 - 5) + "Z", FD, 1.8) + body(w, h, FA, FB) + p("M" + (-w - 1.6) + " " + -h * 0.4 + "H" + (w + 1.6) + "V" + (-h * 0.4 - 4) + "H" + (-w - 1.6) + "Z", FD, 1.7) + riv([[-w + 2.6, -3], [w - 2.6, -3], [-w + 2.6, -h * 0.4 - 7], [w - 2.6, -h * 0.4 - 7]]) + BA.p("M-4 " + n(-h * 0.7) + "H4V" + n(-h * 0.7 - 4) + "H-4Z", FO, o, 1.5) + p("M" + (-w - 4) + " " + (-h + 1) + "L" + (-w + 1.6) + " " + (-h - 9) + "H" + (w - 1.6) + "L" + (w + 4) + " " + (-h + 1) + "Z", K) + sh("M2 " + (-h + 1) + "V" + (-h - 9) + "H" + (w - 1.6) + "L" + (w + 4) + " " + (-h + 1) + "Z"); },
     keep: function (w, h) {
       var pipe = function (x, t) { return p("M" + (x - 4) + " " + (-h - 6) + "V" + (-h - t) + "H" + (x + 4) + "V" + (-h - 6) + "Z", FB) + p("M" + (x - 5.6) + " " + (-h - t) + "H" + (x + 5.6) + "V" + (-h - t - 5) + "H" + (x - 5.6) + "Z", FD, 1.8) + l("M" + (x - 3) + " " + (-h - t + 7) + "H" + (x + 3), FO, 1.8); };
@@ -94,7 +96,7 @@ var CSTY = {}, CASTLE = { s: "dead" };
   /* a jester's point that rolls over, with a bell */
   var horn = function (w, r, d) { return p("M" + (-w - 3) + " 0C" + -w * 0.6 + " " + -r * 0.6 + " " + d * -3 + " " + -r * 0.9 + " " + d * 5 + " " + -r + "C" + d * 13 + " " + -r * 1.02 + " " + d * 14 + " " + -r * 0.72 + " " + d * 11 + " " + -r * 0.62 + "C" + d * 8 + " " + -r * 0.78 + " " + (w * 0.8) + " " + -r * 0.5 + " " + (w + 3) + " 0Z", K) + sh("M1 0C2 " + -r * 0.6 + " " + d * 3 + " " + -r * 0.9 + " " + d * 6 + " " + -r + "C" + d * 13 + " " + -r * 1.02 + " " + d * 14 + " " + -r * 0.72 + " " + d * 11 + " " + -r * 0.62 + "C" + d * 8 + " " + -r * 0.78 + " " + w * 0.8 + " " + -r * 0.5 + " " + (w + 3) + " 0Z") + c(d * 11, n(-r * 0.62 + 2.6), 2.8, GO, o, 1.6); };
   CSTY.mist = {
-    n: "Illusion", bit: ["#bfe9f5", "#e6b8f7", "#9a86c4"], fx: "#e6b8f7",
+    n: "Illusion", pole: 14, bit: ["#bfe9f5", "#e6b8f7", "#9a86c4"], fx: "#e6b8f7",
     tower: function (w, h, d) { return p("M" + -w + " 0V" + -h * 0.36 + "L" + -w * 0.3 + " " + (-h * 0.36 - 4) + "L" + w * 0.2 + " " + (-h * 0.36 + 2) + "L" + w + " " + (-h * 0.36 - 3) + "V0Z", MA) + q("M" + w * 0.3 + " -1V" + -h * 0.36 + "L" + (w - 1.2) + " " + (-h * 0.36 - 1) + "V-1Z", MB) + g("a-fo", p("M" + -w + " " + -h * 0.54 + "L" + -w * 0.3 + " " + (-h * 0.54 - 4) + "L" + w * 0.2 + " " + (-h * 0.54 + 2) + "L" + w + " " + (-h * 0.54 - 3) + "V" + -h + "H" + -w + "Z", MA) + q("M" + w * 0.3 + " " + -h * 0.54 + "L" + (w - 1.2) + " " + (-h * 0.54 - 3) + "V" + (-h + 1) + "H" + w * 0.3 + "Z", MB) + e(0, n(-h * 0.78), 3, 4.6, "#ffe9a8", o, 1.6) + mv(horn(w, h * 0.36 + 15, d), 0, -h)) + q("M" + (d * 3 - 2) + " " + -h * 0.45 + "l2-3l2 3l-2 3z", "#fff"); },
     keep: function (w, h) {
       var ry = h * 0.4, y = -h * 0.56, z = w / 14;
@@ -155,7 +157,7 @@ var CSTY = {}, CASTLE = { s: "dead" };
       if (L.hut) s += g("k-hl", T.hut(-1), "translate(" + -L.hut + ",42)") + g("k-hr", T.hut(1), "translate(" + L.hut + ",42)");
       if (L.dome) s = g("k-dome", '<path d="M-68 42C-78-44-44-88 0-88C44-88 78-44 68 42Z" fill="#9fe0ff" fill-opacity=".2" stroke="#cdf1ff" stroke-width="2.4"/>' + g("a-fl", l("M-60-8C-56-42-40-65-20-75", "#fff", 3)));
       s += L.t.map(function (a) { return g(a[0], T.tower(a[4], a[5], a[1]), "translate(" + a[2] + "," + a[3] + ")"); }).join("");
-      s += g("k-tm", g("k-fl", l("M" + tx + " " + (top + (/forge|mist/.test(style) ? 14 : 3) + (L.gold ? 10 : 0)) + "V" + (top - 13), o, 4) + l("M" + tx + " " + (top + (/forge|mist/.test(style) ? 14 : 3) + (L.gold ? 10 : 0)) + "V" + (top - 13), "#c9b08a", 1.8) + g("a-sx", BA.p("M" + (tx + 1) + " " + (top - 14) + "C" + (tx + 8) + " " + (top - 17) + " " + (tx + 10) + " " + (top - 10) + " " + (tx + 19) + " " + (top - 13) + "L" + (tx + 15) + " " + (top - 8) + "L" + (tx + 19) + " " + (top - 3) + "C" + (tx + 10) + " " + top + " " + (tx + 8) + " " + (top - 6) + " " + (tx + 1) + " " + (top - 4) + "Z", K, o, 1.9))) + k[0] +
+      s += g("k-tm", g("k-fl", l("M" + tx + " " + (top + (T.pole || 3) + (L.gold ? 10 : 0)) + "V" + (top - 13), o, 4) + l("M" + tx + " " + (top + (T.pole || 3) + (L.gold ? 10 : 0)) + "V" + (top - 13), "#c9b08a", 1.8) + g("a-sx", BA.p("M" + (tx + 1) + " " + (top - 14) + "C" + (tx + 8) + " " + (top - 17) + " " + (tx + 10) + " " + (top - 10) + " " + (tx + 19) + " " + (top - 13) + "L" + (tx + 15) + " " + (top - 8) + "L" + (tx + 19) + " " + (top - 3) + "C" + (tx + 10) + " " + top + " " + (tx + 8) + " " + (top - 6) + " " + (tx + 1) + " " + (top - 4) + "Z", K, o, 1.9))) + k[0] +
         /* the grand capital wears a crown */
         (L.gold ? g("", BA.p("M-11 0L-13-10L-6-5L0-13L6-5L13-10L11 0Z", "#ffd24a", o, 1.9) + c(0, -3.4, 1.9, "#e0324e"), "translate(" + tx + "," + (top + 14) + ")") : ""), "translate(" + L.k[0] + "," + L.k[1] + ")");
       s += g("k-wall", (L.gun ? [-1, 1].map(function (d) { return p("M" + d * 40 + " -6H" + d * 65 + "V-17H" + d * 40 + "Z", "#5b6270") + p("M" + d * 62 + " -4H" + d * 67 + "V-19H" + d * 62 + "Z", "#8b94a3", 1.8); }).join("") : "") + T.wall(L.w, L.h) + g("k-gate", T.gate()) + (L.star ? g("k-star", c(0, 0, 7.4, K, o, 2) + c(0, 0, 5.6, "none", "#ffd24a", 1.5) + BA.p(BA.star, "#fff3b8"), "translate(0," + (-L.h - 4) + ")") : ""), "translate(0,42)");

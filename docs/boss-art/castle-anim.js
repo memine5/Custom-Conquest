@@ -2,6 +2,9 @@
    Same tables as attack-art.js and come-art.js. The attack is the same for every style; what flies about while they are built is the style's own.
    DIE[id].nw = {id: what stands there afterwards, at(v)}: the castle in the colour of the new owner, drawn over the old one. */
 var CNEU = "#a39c8d";
+/* paths of the bits, made once */
+var CBP = {};
+function castBit(c, d, f) { var p = CBP[d] || (CBP[d] = new Path2D(d)); c.fillStyle = f; c.fill(p); c.lineWidth = 1.5; c.strokeStyle = BA.o; c.stroke(p); }
 /* pieces of the style that fly to all sides: bones, ice, sparks and bolts, glass, coins */
 function castBits(c, t, t0, x, y, n, sp, dur) {
   var s = CASTLE.s, B = CSTY[s].bit;
@@ -9,6 +12,9 @@ function castBits(c, t, t0, x, y, n, sp, dur) {
   if (s === "mist") apuff(c, t, t0, x, y, 6, 30, "#b48ad0", dur * 0.9);
   if (s === "frost") KIT.burst(c, t, t0, x, y, ["#8ff0d0", "#dff6ff"], n, sp * 0.8, dur * 0.8, 3.4);
   if (s === "dead") KIT.burst(c, t, t0, x, y, ["#9dff8a", "#3f8c3a"], n, sp * 0.6, dur, 3);
+  if (CSTY[s].burn) KIT.burst(c, t, t0, x, y, FIRE, n + 4, sp * 0.8, dur * 0.8, 3.6);
+  if (CSTY[s].smoke) apuff(c, t, t0, x, y, 7, 32, CSTY[s].smoke, dur);
+  if (CSTY[s].fly) return bbits(c, t, t0, x, y, n, sp, dur, function (i) { CSTY[s].fly(c, i, castBit); });
   bbits(c, t, t0, x, y, n, sp, dur, function (i) {
     if (s === "dead") { eline(c, [[-5, 0], [5, 0]], B[0], 3); [-6, 6].forEach(function (q) { eoval(c, q, -1.4, 1.9, 1.9, B[0]); eoval(c, q, 1.4, 1.9, 1.9, B[0]); }); }
     else if (s === "gold") bflat(c, 5.2);
