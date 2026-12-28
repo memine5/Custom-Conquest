@@ -5,7 +5,7 @@
    window (KIT: burst, ring, flash, orb, trail, slash, rock from 913-bash-fx.js).
    ATK[id] = {n: what it does, hit: when it lands, at(t) = pose, fx(c, t, S) = effects}; DEFN[id] = {n, at(u, S)} = block or dodge
    (u = 0 to 1 to 0). A pose is {x, y, r, sx, sy, o, k: {part: [turn, pivot x, pivot y, move x, move y, scale,
-   flip (-1), see-through]}}; "k-wheel:1" = the second part of that name. DIE[id] = {n, at(v), fx(c, v)} = how it dies, v = seconds after the hit.
+   x-scale, see-through, y-scale]}}; "k-wheel:1" = the second part of that name. DIE[id] = {n, at(v), fx(c, v)} = how it dies, v = seconds after the hit.
    In the scene the attacker stands left and looks right, the target is mirrored. */
 var ARW = 360, ARH = 180, ARG = 152, ARA = 72, ART = 274, ARF = 1;
 /* size of the attacker in the scene that is being drawn (guardians: GSIZE in guard-art.js) */
@@ -408,7 +408,7 @@ function apose(b, P, base, flip) {
       return e[2] ? e[0].setAttribute("transform", e[2]) : e[0].removeAttribute("transform");
     }
     var z = k[5] === undefined ? 1 : k[5], x = k[1] || 0, y = k[2] || 0;
-    e[0].setAttribute("transform", "translate(" + ((k[3] || 0) + x).toFixed(1) + "," + ((k[4] || 0) + y).toFixed(1) + ") rotate(" + (k[0] || 0).toFixed(1) + ") scale(" + (z * (k[6] || 1)).toFixed(3) + "," + z.toFixed(3) + ") translate(" + -x + "," + -y + ")");
+    e[0].setAttribute("transform", "translate(" + ((k[3] || 0) + x).toFixed(1) + "," + ((k[4] || 0) + y).toFixed(1) + ") rotate(" + (k[0] || 0).toFixed(1) + ") scale(" + (z * (k[6] || 1)).toFixed(3) + "," + (k[8] === undefined ? z : z * k[8]).toFixed(3) + ") translate(" + -x + "," + -y + ")");
     if (k[7] === undefined) e[0].removeAttribute("opacity");
     else e[0].setAttribute("opacity", k[7].toFixed(2));
   });
@@ -668,7 +668,7 @@ function ahurt(id, t, h, kill, A) {
 /* One battle scene. svg = figures, cv = canvas on top; o = {a, d: units, ca, cd: colours, za, zd: sizes (1 when left out), va, vd: school of the Archmage or shape of the Juggernaut, res: "hit" | "kill" | "miss"} */
 function atkScene(svg, cv, o) {
   /* elites need more room: the picture shows a little more to the sides and at the top; bosses need much more */
-  var A0 = UNITART[o.a], D0 = UNITART[o.d], za = o.za || 1, zd = o.zd || 1, big = (A0.bs && o.va) || (D0.bs && o.vd), wd = A0.bs || D0.bs || A0.wd > 20 || D0.wd > 20 ? (big || (A0.bs && o.n === 3) ? 80 : 56) : A0.e || D0.e ? 20 : 0;
+  var A0 = UNITART[o.a], D0 = UNITART[o.d], za = o.za || 1, zd = o.zd || 1, big = (A0.bs && o.va) || (D0.bs && o.vd), wd = A0.bs || D0.bs || A0.wd > 20 || D0.wd > 20 ? (big || (A0.bs && o.n === 3) ? 80 : 56) : A0.e || D0.e || A0.st === 3 || D0.st === 3 ? 20 : 0;
   svg.setAttribute("viewBox", -wd + " " + -wd + " " + (ARW + 2 * wd) + " " + (ARH + wd));
   var ring = function (c, x, z) {
       return '<ellipse cx="' + x + '" cy="' + (ARG - 1) + '" rx="' + 42 * z + '" ry="' + 8 * z + '" fill="' + c + '" fill-opacity=".3" stroke="' + c + '" stroke-width="2.6"/>';
