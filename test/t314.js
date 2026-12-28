@@ -12,7 +12,7 @@ const N0=P.norm(L().set);ok(!N0.bigboss&&N0.depths&&N0.milestone&&N0.elites&&N0.
 ok(!P.changed(L())&&$('lm-diff').hidden&&$('lm-back').hidden,'Classic has nothing to list');
 // every preset: exactly the rules of the table on top of Classic
 const A={army:'6x Foot Soldier, 4x Fighter, 1x Rogue, 1x Wizard',spread:true};
-const T={arcade:['s',{w_turn:8,...A,gold:30,art:1,so:4,ed:2,events:true,evfast:true,depths:false,timer:true,tmr:{move:60,recruit:30,other:15}}],
+const T={arcade:['s',{w_turn:8,...A,gold:30,art:1,so:4,ed:2,events:true,evfast:true,depths:false,timer:true,tmr:{move:30,recruit:30,other:15}}],
  skill:['m',{nocards:true,elites:false,nodun:true,depths:false,milestone:false,cu1:false,cu4:false,noally:true}],
  siege:['l',{xcombat:true,...A,gold:40}],bossrush:['m',{bosses:true,bigboss:true,w_cap:false,w_race:12,...A,gold:40,art:1}],
  living:['m',{events:true,biomefx:true,bosses:true}],cardchaos:['m',{eh:8,ed:3,so:5}],classic:['m',{}]};

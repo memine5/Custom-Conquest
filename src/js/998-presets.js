@@ -12,7 +12,7 @@ MODES.push(
     d: "A short and wild game. Everyone starts with an army that fills the homeland, and fast Map events shake the map. The most points after turn 8 wins.",
     mt: "random",
     ms: "s",
-    set: { w_turn: true, w_turn_n: 8, army: PSARMY, spread: true, gold: 30, art: 1, so: 4, ed: 2, events: true, evfast: true, depths: false, timer: true, tmr: { move: 60, recruit: 30, other: 15 } },
+    set: { w_turn: true, w_turn_n: 8, army: PSARMY, spread: true, gold: 30, art: 1, so: 4, ed: 2, events: true, evfast: true, depths: false, timer: true, tmr: { move: 30, recruit: 30, other: 15 } },
   },
   {
     k: "skill",
