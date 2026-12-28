@@ -2174,10 +2174,25 @@ function bastion(b, o) {
     return u.owner === o && kw(u, "bastion");
   });
 }
-function tactics(b, u) {
-  return pres(b).some(function (x) {
-    return x.owner === u.owner && x !== u && (kw(x, "tactics") || kw(x, "the general"));
-  });
+/* The General: +1 for every 5 Foot Soldiers of its side in the battle, at most +3. `n` keeps the count per side for one roll */
+function tactics(b, u, n) {
+  var o = u.owner,
+    ps = pres(b),
+    has = function (k) {
+      return ps.some(function (x) {
+        return x.owner === o && x !== u && kw(x, k);
+      });
+    };
+  if (n[o] === undefined)
+    n[o] = Math.min(
+      3,
+      Math.floor(
+        inB(b).filter(function (x) {
+          return x.owner === o && x.def === "foot";
+        }).length / 5,
+      ),
+    );
+  return Math.max(n[o] && has("the general") ? n[o] : 0, has("tactics") ? 1 : 0);
 }
 
 function maelPen(b, o) {
@@ -2205,7 +2220,8 @@ function rollSet(b, us) {
   CTX = b;
   var out = [],
     sn = {},
-    pen = {};
+    pen = {},
+    gen = {};
   us.forEach(function (u) {
     if (u.dice) {
       u.dice.forEach(function (f) {
@@ -2240,7 +2256,7 @@ function rollSet(b, us) {
     if (pen[u.owner] === undefined) pen[u.owner] = maelPen(b, u.owner) ? 1 : 0;
     var bn =
         (kw(u, "training") || fortress(b, u.owner) || bastion(b, u.owner) ? 1 : 0) +
-        (tactics(b, u) ? 1 : 0) -
+        tactics(b, u, gen) -
         pen[u.owner] +
         (priClean(u) ? Math.max(0, cardMod(b, u.owner)) : cardMod(b, u.owner)),
       mi = hasSt(u, "Blinded") && !priClean(u) ? 1 : 0;

@@ -254,7 +254,7 @@
         ["Strength in numbers", "+1d6 for every 5 allied Foot Soldiers in a battle (max 10 dice)"],
         [
           "The General",
-          "Summons 5 Foot Soldiers in its space at the start of every turn. All other allied units in the same space get +1 to their attack rolls.",
+          "Summons 5 Foot Soldiers in its space at the start of every turn. All other allied units in the same space get +1 to their attack rolls for every 5 allied Foot Soldiers there (max +3).",
         ],
       ],
     ],
@@ -591,7 +591,7 @@
     ["Shape shift", "Can only be hit on 7+. It can look like any other land unit to other players until it deals or takes damage or starts a battle."],
     ["Horrifying", "Enemy units in its battles get -1 to attack rolls (d6 rolls excepted) and cannot be reinforced."],
     ["Forbidden knowledge", "When a battle with this unit begins, each enemy unit has a 20% chance to become neutral until the battle ends."],
-    ["The General", "Summons 5 Foot Soldiers in its space at the start of every turn. All other allied units in the same space get +1 to their attack rolls."],
+    ["The General", "Summons 5 Foot Soldiers in its space at the start of every turn. All other allied units in the same space get +1 to their attack rolls for every 5 allied Foot Soldiers there (max +3)."],
     ["The Raider", "Reveals all hidden units and traps within 2 spaces and gets +5 to its retreat rolls."],
     ["Attune (Archmage)", "Choose a school at the start of each Draw phase. It lasts until your next Draw phase."],
     ["🌀 Enchantment", "The Archmage gets +1 move, Flying and Storm surge (1d10)."],
