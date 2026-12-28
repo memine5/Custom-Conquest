@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Boss and unit art</title>
-<meta name="claude:search" content="Review page for the new figures of the board game Custom Conquest: 10 units with their attack animations, 11 elites and the Abomination in the colour of their owner, a Storm surge on land and at sea, 19 world bosses with their Worldbound versions and the four stages of the Faceless One. The Juggernaut switches between a ram and a trebuchet. The figures also stand on a picture of the game map, next to the emoji tokens.">
+<meta name="claude:search" content="Review page for the new figures of the board game Custom Conquest: 10 units with their attack animations, five dungeon guardians in a neutral, a friendly and a corrupted version, 11 elites and the Abomination in the colour of their owner, a Storm surge on land and at sea, 19 world bosses with their Worldbound versions and the four stages of the Faceless One. The Juggernaut switches between a ram and a trebuchet. The figures also stand on a picture of the game map, next to the emoji tokens.">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--sea:#123543;--deep:#0c2530;--ink:#f4ecd8;--soft:#bcd0d2;--sand:#e0bd72;--red:#d8574d}
@@ -80,11 +80,12 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 <section class="band"><div class="in top">
  <div class="tools">
   <h1>Boss and unit art</h1>
-  <p>Units, elites, the Faceless One and the 19 world bosses. None of this is in the game yet.</p>
+  <p>Units, dungeon guardians, elites, the Faceless One and the 19 world bosses. None of this is in the game yet.</p>
   <div class="row" id="who"><b>On the map</b></div>
   <div class="row" id="big"><b>Version</b></div>
   <div class="row" id="look"><b>Unit look (the new option)</b></div>
   <div class="row" id="jug"><b>Juggernaut</b></div>
+  <div class="row" id="roll"><button>New random guardians</button></div>
   <div class="row"><button class="go" id="play">Play the movement</button></div>
   <p class="dk">The map is a picture from the game with normal unit tokens on it. The HP numbers are examples.</p>
  </div>
@@ -97,6 +98,8 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
   <div class="tools">
    <div class="row" id="f-a"><b>Attacker</b></div>
    <div class="row" id="f-d"><b>Target</b></div>
+   <div class="row" id="f-g"><b>The guardian is</b></div>
+   <div class="row" id="f-z"><b>Its highest die</b></div>
    <div class="row" id="f-r"><b>The roll</b></div>
    <div class="row" id="f-s"><b>Speed</b></div>
   </div>
@@ -113,6 +116,8 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
  <div class="top">
   <div class="tools">
    <div class="row" id="m-u"><b>Unit</b></div>
+   <div class="row" id="m-g"><b>The guardian is</b></div>
+   <div class="row" id="m-z"><b>Its highest die</b></div>
    <div class="row" id="m-n"><b>How far</b></div>
    <div class="row" id="m-s"><b>Speed</b></div>
   </div>
@@ -139,17 +144,25 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
  <div class="units" id="units"></div>
 </div></section>
 <section class="band"><div class="in">
+ <h2>The dungeon guardians</h2>
+ <p>Five looks. Each guardian gets one at random when it appears and keeps it, whatever its dice are. The stronger its highest die, the bigger it is. A guardian in its dungeon is neutral and wears nothing of a kingdom. A friendly one from the Beast deck wears a piece in the colour of its owner. A corrupted one belongs to the god. They are also in the lists of attacks and moves above.</p>
+ <div class="row" id="g-g"><b>The guardians are</b></div>
+ <div class="row" id="g-z"><b>Their highest die</b></div>
+ <div class="row cols"></div>
+ <div class="units" id="guards"></div>
+</div></section>
+<section class="band deep"><div class="in">
  <h2>The elites</h2>
  <p>Free figures, smaller than a boss. Each one keeps something of the unit it comes from. The Juggernaut has two shapes: press its button to see the switch.</p>
  <div class="row cols"></div>
  <div class="stages" id="elites"></div>
 </div></section>
-<section class="band deep"><div class="in">
+<section class="band"><div class="in">
  <h2>The Faceless One takes shape</h2>
  <p>A robed follower, a body torn open from inside, then a lump of flesh with the great eye forcing its way out, then the eye itself: the one that opens over the whole map when the Faceless One awakens. The ring on the ground is the colour of the owner. Click a figure to see it move.</p>
  <div class="stages" id="stages"></div>
 </div></section>
-<section class="band"><div class="in">
+<section class="band deep"><div class="in">
  <h2>The 19 world bosses</h2>
  <p>Left is the normal boss, right its Worldbound version. Click a figure to see it move.</p>
  <div class="list" id="list"></div>
@@ -1100,6 +1113,7 @@ var UNITART = {};
 })();
 /* the figure as SVG content in the owner's colour; shape = "ram" or "tre" for the Juggernaut */
 function unitArt(id, col, shape) {
+  if (UNITART[id].mk) return UNITART[id].mk(col);
   return UNITART[id].m.replace(/"@"/g, '"' + col + '"').replace('class="jug ram"', 'class="jug ' + (shape || "ram") + '"');
 }
 if (typeof module !== "undefined") module.exports = { UNITART: UNITART, unitArt: unitArt };
@@ -1137,6 +1151,8 @@ return {cl:cl,ez:ez,rnd:rnd,seg:seg,burst:burst,ring:ring,flash:flash,arcPos:arc
    flip (-1), see-through]}}; "k-wheel:1" = the second part of that name. DIE[id] = {n, at(v), fx(c, v)} = how it dies, v = seconds after the hit.
    In the scene the attacker stands left and looks right, the target is mirrored. */
 var ARW = 360, ARH = 180, ARG = 152, ARA = 72, ART = 274, ARF = 1;
+/* size of the attacker in the scene that is being drawn (guardians: GSIZE in guard-art.js) */
+var ARZ = 1;
 /* values over time: [time, value, time, value ...], soft in between */
 function akf(t, a) {
   if (t <= a[0]) return a[1];
@@ -1189,7 +1205,7 @@ function apt(P, part, x, y) {
     y += k[4] || 0;
   }
   R(P.r || 0, 0, 42);
-  return [ARA + (P.x || 0) + x * ARF, ARG + (P.y || 0) + (y - 42) * ARF];
+  return [ARA + (P.x || 0) + x * ARF * ARZ, ARG + (P.y || 0) + (y - 42) * ARF * ARZ];
 }
 /* the round stone that lies in the arm of the Siege Engine (same drawing as k-rock in unit-art.js) */
 var ASTONE = null;
@@ -1777,31 +1793,36 @@ function ahurt(id, t, h, kill) {
   if (kill) return DIE[id].at(v);
   return { x: -20 * akf(v, [0, 0, 0.09, 1, 0.5, 0]), r: -13 * akf(v, [0, 0, 0.1, 1, 0.5, 0]) };
 }
-/* One battle scene. svg = figures, cv = canvas on top; o = {a, d: units, ca, cd: colours, res: "hit" | "kill" | "miss"} */
+/* One battle scene. svg = figures, cv = canvas on top; o = {a, d: units, ca, cd: colours, za, zd: sizes (1 when left out), res: "hit" | "kill" | "miss"} */
 function atkScene(svg, cv, o) {
-  var ring = function (c, x) {
-      return '<ellipse cx="' + x + '" cy="' + (ARG - 1) + '" rx="42" ry="8" fill="' + c + '" fill-opacity=".3" stroke="' + c + '" stroke-width="2.6"/>';
+  var za = o.za || 1, zd = o.zd || 1;
+  var ring = function (c, x, z) {
+      return '<ellipse cx="' + x + '" cy="' + (ARG - 1) + '" rx="' + 42 * z + '" ry="' + 8 * z + '" fill="' + c + '" fill-opacity=".3" stroke="' + c + '" stroke-width="2.6"/>';
     }, art = function (id, c) { return unitArt(id, c); };
   var body = art(o.d, o.cd), kill = o.res === "kill", sink = kill && DIE[o.d].split;
   /* the ship is there twice, each time only one half shows; the water hides what has sunk */
   if (sink) body = [["L", "M-90-90H4L-5-40L6-10L-6 12L5 28L-3 60H-90Z"], ["R", "M90-90H3L-6-40L5-10L-7 12L4 28L-4 60H90Z"]].map(function (q) {
     return '<g class="k-half"><clipPath id="atk' + q[0] + '"><path d="' + q[1] + '"/></clipPath><g clip-path="url(#atk' + q[0] + ')">' + art(o.d, o.cd) + "</g></g>";
   }).join("");
-  svg.innerHTML = "<g>" + ring(o.ca, ARA) + "</g><g>" + ring(o.cd, ART) + (sink ? '</g><clipPath id="atkW"><path d="M0 0H' + ARW + "V" + (ARG + 5) + 'H0Z"/></clipPath><g clip-path="url(#atkW)"><g>' + body + "</g></g><g opacity=\"0\">" : "</g><g>" + body + '</g><g opacity="0">') + art(o.d, o.cd).replace(/fill="(?!none)[^"]*"/g, 'fill="#fff"').replace(/stroke="[^"]*"/g, 'stroke="#fff"') + "</g><g>" + art(o.a, o.ca) + "</g>";
-  var g = [].filter.call(svg.children, function (e) { return e.tagName === "g"; }), A = ATK[o.a], D = DEFN[o.d], c = cv.getContext("2d"), miss = o.res === "miss", S = { x: miss ? ART - 38 : ART, y: ARG - 40 + (o.a === "priest" && miss ? -58 : 0), miss: miss };
+  svg.innerHTML = "<g>" + ring(o.ca, ARA, za) + "</g><g>" + ring(o.cd, ART, zd) + (sink ? '</g><clipPath id="atkW"><path d="M0 0H' + ARW + "V" + (ARG + 5) + 'H0Z"/></clipPath><g clip-path="url(#atkW)"><g>' + body + "</g></g><g opacity=\"0\">" : "</g><g>" + body + '</g><g opacity="0">') + art(o.d, o.cd).replace(/fill="(?!none)[^"]*"/g, 'fill="#fff"').replace(/stroke="[^"]*"/g, 'stroke="#fff"') + "</g><g>" + art(o.a, o.ca) + "</g>";
+  var g = [].filter.call(svg.children, function (e) { return e.tagName === "g"; }), A = ATK[o.a], D = DEFN[o.d], c = cv.getContext("2d"), miss = o.res === "miss", S = { x: miss ? ART - 38 : ART, y: ARG - 40 * zd + (o.a === "priest" && miss ? -58 : 0), miss: miss, z: za, zd: zd, col: UNITART[o.a].gu && gcol(o.a, o.ca) };
   /* the beam stops on a block, and hits the empty ground when the target steps away */
   if (miss && o.a === "priest") {
-    var away = /^(fighter|rogue|warship|siege|storm)$/.test(o.d);
+    var away = /^(fighter|rogue|warship|siege|storm)$/.test(o.d) || D.away;
     S.x = ART - (away ? 26 : 0);
     if (away) S.y = ARG;
   }
   if (sink) g[2] = g[2].firstChild;
   var draw = function (t) {
     var P = A.at(t), h = A.hit, u = miss ? abump(t, h - 0.3, h - 0.04, h + 0.3, h + 0.75) : 0, T = miss ? D.at(u, t) : ahurt(o.d, t, h, kill);
-    if (miss && P.x > 60) P.x -= 16 * abump(t, h - 0.4, h, h + 0.3, h + 0.7);
-    apose(g[4], P, [ARA, ARG, ARF]);
-    apose(g[2], T, [ART, ARG, ARF], 1);
-    apose(g[3], T, [ART, ARG, ARF], 1);
+    ARZ = za;
+    /* bigger figures stop earlier; what goes through its target is stopped by a block */
+    if (A.over) { if (miss && P.x > 118 && !D.away) P.x = 118; }
+    else if (P.x > 0) P.x -= (za + zd - 2) * 34 * Math.min(1, P.x / 60);
+    if (miss && P.x > 60 && !A.over) P.x -= 16 * abump(t, h - 0.4, h, h + 0.3, h + 0.7);
+    apose(g[4], P, [ARA, ARG, ARF * za]);
+    apose(g[2], T, [ART, ARG, ARF * zd], 1);
+    apose(g[3], T, [ART, ARG, ARF * zd], 1);
     g[3].setAttribute("opacity", Math.max((T.w || 0) * (T.o === undefined ? 1 : T.o), !miss && t > h && t < h + 0.14 ? 0.85 * (1 - (t - h) / 0.14) : 0));
     g[0].setAttribute("transform", "translate(" + (P.x || 0).toFixed(1) + ",0)");
     g[1].setAttribute("opacity", kill ? 1 - KIT.seg(t, h + 0.75, h + 1.2) : 1);
@@ -1809,9 +1830,9 @@ function atkScene(svg, cv, o) {
     c.setTransform(k, 0, 0, k, 0, 0);
     c.clearRect(0, 0, ARW, ARH);
     c.lineCap = c.lineJoin = "round";
-    if (miss && D.fx) D.fx(c, u, t, h);
+    if (miss && D.fx) D.fx(c, u, t, h, zd, UNITART[o.d].gu && gcol(o.d, o.cd));
     A.fx(c, t, S);
-    if (kill && t > h) DIE[o.d].fx(c, t - h);
+    if (kill && t > h) DIE[o.d].fx(c, t - h, zd, UNITART[o.d].gu && gcol(o.d, o.cd));
     c.globalAlpha = 1;
   };
   return { draw: draw, hit: A.hit, len: Math.max(2.7, A.hit + 1.45), rest: function () { draw(0); if (kill) { [1, 2, 3].forEach(function (i) { g[i].setAttribute("opacity", 0); }); } } };
@@ -2083,9 +2104,9 @@ var MOVE = {
     },
   },
 };
-/* W = {box, pts: the way over the map}; o = {id, c: colour, n: spaces}. svg holds the figure, cv lies under it. */
+/* W = {box, pts: the way over the map}; o = {id, c: colour, n: spaces, z: size of a guardian}. svg holds the figure, cv lies under it. */
 function moveScene(svg, cv, W, o) {
-  var M = MOVE[o.id], z = (o.big ? 0.31 : 0.25) * (1160 / 540), pts = W.pts.slice(0, o.n + 1), n = pts.length - 1, T = 0.24 * n + 0.13 * (n - 1), c = cv.getContext("2d"), A = Math.min(0.12, T * 0.3), P = [], i, j;
+  var M = MOVE[o.id], z = (o.z ? 0.27 * o.z : o.big ? 0.31 : 0.25) * (1160 / 540), pts = W.pts.slice(0, o.n + 1), n = pts.length - 1, T = 0.24 * n + 0.13 * (n - 1), c = cv.getContext("2d"), A = Math.min(0.12, T * 0.3), P = [], i, j;
   /* a soft bend in every space instead of a corner */
   for (i = 0; i < n; i++) for (j = 0; j <= 12; j++) {
     if (i && !j) continue;
@@ -2125,7 +2146,7 @@ function moveScene(svg, cv, W, o) {
   svg.innerHTML = '<polyline points="' + P.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 11"/><g><ellipse rx="44" ry="8" cy="-1" fill="' + o.c + '" fill-opacity=".3" stroke="' + BA.o + '" stroke-width="5"/><ellipse rx="44" ry="8" cy="-1" fill="none" stroke="' + o.c + '" stroke-width="2.8"/></g><g>' + unitArt(o.id, o.c) + "</g>";
   var g = svg.children;
   var draw = function (t) {
-    var p = at(t), m = { t: t, T: T, z: z, p: p, f: face(t), d: dist(t) / z / 10, g: Math.min(KIT.seg(t, 0, A), 1 - KIT.seg(t, T - A * 0.7, T)), o: abump(t, 0, A * 0.6, A, A * 2.2), b: abump(t, T - 0.02, T + 0.09, T + 0.14, T + 0.42), h: Math.min(KIT.ez(KIT.seg(t, 0, Math.min(0.3, T * 0.45))), 1 - KIT.ez(KIT.seg(t, T - Math.min(0.3, T * 0.45), T))) }, k = cv.width / W.box[2], e = M.at(m), s = m.f < 0 ? -1 : 1;
+    var p = at(t), m = { t: t, T: T, z: z, col: UNITART[o.id].gu && gcol(o.id, o.c), p: p, f: face(t), d: dist(t) / z / 10, g: Math.min(KIT.seg(t, 0, A), 1 - KIT.seg(t, T - A * 0.7, T)), o: abump(t, 0, A * 0.6, A, A * 2.2), b: abump(t, T - 0.02, T + 0.09, T + 0.14, T + 0.42), h: Math.min(KIT.ez(KIT.seg(t, 0, Math.min(0.3, T * 0.45))), 1 - KIT.ez(KIT.seg(t, T - Math.min(0.3, T * 0.45), T))) }, k = cv.width / W.box[2], e = M.at(m), s = m.f < 0 ? -1 : 1;
     e.x = (e.x || 0) * s;
     e.sx = (e.sx || 1) * m.f;
     apose(g[2], e, [p[0], p[1], z, z]);
@@ -2403,6 +2424,429 @@ function surgeScene(svg, cv, cb, cr, W, o) {
     range: { draw: function (t) { range(t / 1.5); }, hit: 9, len: 1.5, rest: function () { range(1); } },
   };
 }
+/* ===== The five dungeon guardians (for review, not in the game yet). Needs unit-art.js and attack-art.js =====
+   Every guardian gets one of the five looks at random when it appears and keeps it; its highest die only sets the size (GSIZE).
+   UNITART[id] = {n, gu: 1, mk(col)}: the figure depends on whose it is. GNEU = neutral (no kingdom piece), GCOR = corrupted
+   (dark, violet cracks and eyes), any other colour = a friendly guardian (Beast deck) with its kingdom piece in that colour.
+   Attack, block, death and move stand in the same tables as those of the units. */
+var GNEU = "#8b8478", GCOR = "#a640ff";
+var GSIZE = { 6: 0.82, 8: 0.92, 10: 1.04, 12: 1.18, 20: 1.36 }, GUARD = ["gskel", "ggolem", "gspider", "gslime", "gghost"];
+(function () {
+  var o = BA.o, l = BA.l, c = BA.c, e = BA.e, g = BA.g, W = 2.3, GO = "#edbf45", V = "#c77bff";
+  var p = function (d, f, w) { return BA.p(d, f, o, w || W); };
+  var q = function (d, f, a) { return '<path d="' + d + '" fill="' + f + '"' + (a ? ' fill-opacity="' + a + '"' : "") + "/>"; };
+  var limb = function (d, f, w) { return l(d, o, w + 4.4) + l(d, f, w); };
+  var sh = function (d) { return q(d, "#1a0f28", 0.34); };
+  /* cracks that glow: a wide dark line, violet, a light core */
+  var crack = function (d) { return l(d, "#4b1580", 4.6) + l(d, V, 2.6) + l(d, "#f3e2ff", 0.9); };
+  /* v = {n: neutral, c: corrupted, k: kingdom colour, own(s): only for a friendly one, cor(s): only for a corrupted one, eye: glow of the eyes} */
+  var mode = function (col, f) {
+    var n = col === GNEU, x = col === GCOR;
+    return f({ c: x, n: n, k: col, own: function (s) { return n || x ? "" : s; }, cor: function (s) { return x ? s : ""; }, eye: x ? "#e2b0ff" : "#ffcf5a" });
+  };
+  var glow = function (x, y, r, v) { return c(x, y, r * 1.9, v.c ? "#8a2be2" : "#c26a1e") + c(x, y, r, v.eye) + c(x - r * 0.25, y - r * 0.25, r * 0.4, "#fff"); };
+
+  /* ---- Skeleton Knight ---- */
+  UNITART.gskel = { n: "Skeleton Knight", gu: 1, own: "cape, plume and shield", mk: function (col) { return mode(col, function (v) {
+    var B = v.c ? "#978dab" : "#ece5d2", BD = v.c ? "#62587a" : "#b9ad92", A = v.c ? "#534b66" : "#93989e", AD = v.c ? "#363047" : "#62676f", SH = v.c ? "#3f3654" : v.n ? "#80603f" : v.k;
+    return v.own(g("k-cape", g("a-sw", p("M-12-15C-28-2-32 18-38 36C-31 33-27 41-20 36C-14 41-8 36-3 39L8-14Z", v.k) + sh("M-3-14L8-14L-3 39C-8 36-12 39-16 38C-10 22-8 4-3-14Z")))) +
+      g("k-ll", limb("M-7 20V35", B, 5) + c(-7, 27, 4.4, B, o, 1.8) + p("M-13 35H3V42H-13Z", A)) + g("k-lr", limb("M8 20V35", B, 5) + c(8, 27, 4.4, B, o, 1.8) + p("M2 35H18V42H2Z", A)) +
+      g("k-body", p("M-13 12H13L10 23H-10Z", AD) + g("a-br", p("M-16-14C-19 0-14 12-8 14H8C14 12 19 0 16-14Z", "#33272e") + l("M0-13V13", B, 4) + l("M-14-8C-8-4 8-4 14-8M-14-1C-8 3 8 3 14-1M-11 6C-6 9 6 9 11 6", B, 3.6) + v.cor(crack("M-9-10L-3-2L-8 5"))) + p("M-25-5C-25-18-12-20-9-12L-13-5Z", A) + p("M25-5C25-18 12-20 9-12L13-5Z", AD)) +
+      g("k-head", v.own(g("a-sw", p("M-1-51C-14-70-34-62-38-42C-28-50-16-48-6-46Z", v.k) + sh("M-1-51C-14-56-30-52-38-42C-28-50-16-48-6-46Z"))) +
+        g("k-jaw", p("M-6-19H10L8-11H-4Z", B) + l("M-1-18V-14M3-18V-14M7-18V-14", o, 1.4)) + p("M-13-31C-15-50 17-50 16-31C16-25 12-25 11-18H-5C-6-24-12-25-13-31Z", B) + q("M7-44C13-41 15-37 15-31C15-25 11-25 10-19H5C10-26 11-36 7-44Z", BD) +
+        g("a-eye", c(-3, -30, 4.8, "#241a20") + c(9, -30, 4.8, "#241a20") + glow(-2.6, -30, 1.7, v) + glow(9.4, -30, 1.7, v)) + BA.p("M3.4-26L1.6-22.4H5.4Z", "#241a20") + l("M-2-20V-17.6M2-20V-17.6M6-20V-17.6", o, 1.4) +
+        g("k-helm", p("M-16-34C-17-57 19-57 19-34L16-31L12-37H-9L-13-31Z", A) + q("M8-51C16-48 18-41 18-34L15.6-32L12-37H9C11-42 11-47 8-51Z", AD) + l("M-15-38H18", v.n ? "#a0683c" : v.c ? "#7a4bb0" : GO, 3) + BA.p("M-10-52L-5-45L-8-42", "none", o, 1.6)) + v.cor(crack("M12-47L8-40L13-35"))) +
+      g("k-arm", limb("M18-9L29 5", B, 5) + g("k-sword", p("M25 0L24.4-22L27-24L24-28L24-48L29.5-59L35-48V0Z", v.c ? "#7d7494" : "#d5dbe2") + q("M29.5-57L34-47.6V-1H29.5Z", v.c ? "#544b69" : "#9ea9b6") + v.cor(crack("M29-44L31-34L28-25L31-14")) + l("M20 0H39", o, 8) + l("M20 0H39", v.n ? "#a0683c" : v.c ? "#6d43a0" : GO, 4) + limb("M29.5 4V11", "#74492a", 3.4)) + c(29.5, 6, 4.6, B, o, 1.8)) +
+      g("k-shield", limb("M-18-9L-24 5", B, 5) + p("M-40-9C-32-7-22-9-15-14C-10 2-14 22-26 31C-38 23-43 7-40-9Z", SH) + sh("M-15-14C-10 2-14 22-26 31L-27-9C-22-10-18-12-15-14Z") + l("M-36-4C-30-3-23-4.4-18-8C-15 4-18 18-26 25C-34 18-38 6-36-4Z", v.n ? "#5d432a" : v.c ? "#6b5a88" : "#f5ead0", 1.8) + c(-26, 7, 4.6, v.n ? AD : v.c ? AD : GO, o, 1.8) + l("M-17-1L-22 3L-19 7", o, 1.8) + v.cor(crack("M-35 1L-30 8L-33 14")));
+  }); } };
+
+  /* ---- Stone Golem ---- */
+  UNITART.ggolem = { n: "Stone Golem", gu: 1, own: "painted band and glowing runes", mk: function (col) { return mode(col, function (v) {
+    var S = v.c ? "#625b74" : "#a3a498", D = v.c ? "#403950" : "#75766c", H = v.c ? "#837a99" : "#c9cabd", M = v.c ? "#3a2c52" : "#73954c";
+    var rune = function (d) { return v.own(l(d, o, 6) + l(d, v.k, 4) + l(d, "#fff", 1.4)); };
+    return g("k-ll", p("M-26 18L-5 16L-3 42H-29Z", S) + q("M-11 17L-6 17L-4 41H-13Z", D) + l("M-24 32L-17 30", D, 2)) + g("k-lr", p("M6 16L26 18L29 42H4Z", S) + q("M19 18L25 19L28 41H18Z", D)) +
+      g("k-al", p("M-41-22L-24-20L-26 6L-45 4Z", D) + p("M-52 4L-44-1L-27 3L-24 23L-35 32L-52 27L-56 14Z", S) + q("M-34 2L-27 3L-24 23L-35 32L-39 29L-31 20Z", D) + l("M-50 13L-42 15M-48 21L-41 22", D, 2) + rune("M-45 7L-40 14L-46 20") + v.cor(crack("M-50 10L-42 14L-45 23"))) +
+      g("k-body", g("a-br", p("M-29-28L-8-37L23-33L36-13L25 21L-21 24L-37-5Z", S) + q("M9-35L23-33L36-13L25 21L6 22L18 2L20-17Z", D) + q("M-29-28L-8-37L4-35L-10-26L-27-20Z", H) + l("M-13-12L-6-3L-12 7M2 6L9 13L5 20", D, 2.4) +
+        v.own(p("M-35.6-9L34-18L35.4-13L32.6-4.6L-34.8 3L-37-5Z", v.k) + sh("M18-16L34-18L35.4-13L32.6-4.6L15-2.6Z") + l("M-34-7L34-15.6M-33.6 .8L32.4-6.4", "#f5ead0", 1.6)) +
+        p("M-37-14C-38-30-22-36-12-34C-14-28-20-29-21-23C-26-25-27-17-30-18C-32-14-35-15-37-14Z", M, 1.9) + v.cor(crack("M-22-20L-12-11L-16-2L-6 7L-9 18") + crack("M10-29L16-18L11-9L19 0")))) +
+      g("k-head", p("M-7-36L-11-52L3-61L21-57L25-42L17-32L2-31Z", S) + q("M14-58L21-57L25-42L17-32L8-31L17-43Z", D) + q("M-11-52L3-61L9-60L-3-51L-9-46Z", H) + p("M-3-49L22-50L21-45L-3-43Z", "#241c20", 1.6) + g("a-eye", glow(3, -46.4, 2.3, v) + glow(15, -47, 2.3, v)) + l("M4-37L16-38", o, 2.2) + rune("M1-53.6L6-58L11-54.6") + v.cor(crack("M-6-54L-2-48L-6-40"))) +
+      g("k-ar", p("M26-23L43-18L47 6L30 8Z", S) + q("M37-20L43-18L47 6L40 7Z", D) + p("M29 5L47 1L58 9L60 23L47 33L30 27Z", S) + q("M47 1L58 9L60 23L47 33L42 30L51 20Z", D) + l("M33 14L41 15M33 21L41 22", D, 2) + rune("M36 9L42 15L36 22") + v.cor(crack("M33 9L41 15L37 25")));
+  }); } };
+
+  /* ---- Giant Spider: walks to the right, near legs k-s*, far legs k-f* ---- */
+  UNITART.gspider = { n: "Giant Spider", gu: 1, own: "saddle cloth", mk: function (col) { return mode(col, function (v) {
+    var B = v.c ? "#4a3d63" : "#7b5a47", D = v.c ? "#2e2544" : "#523a2e", H = v.c ? "#6a5b88" : "#a37d62", X = v.c ? "#8a55c8" : "#e08a3c";
+    var leg = function (d, f, w) { return limb(d, f, w) + ""; };
+    var far = [["k-f1", "M19 5L42-20L60 38"], ["k-f2", "M14 5L30-20L40 38"], ["k-f3", "M6 5L-2-20L-10 38"], ["k-f4", "M2 5L-20-30L-38 38"]], near = [["k-s1", "M14 9L33-17L50 41"], ["k-s2", "M9 11L20-10L25 41"], ["k-s3", "M2 11L-9-8L-21 41"], ["k-s4", "M-3 9L-27-20L-53 41"]];
+    return far.map(function (f) { return g(f[0], leg(f[1], D, 3.4)); }).join("") +
+      g("k-ab", g("a-br", BA.p("M-55-12C-54-36-20-40-8-20C-2-8-6 8-20 14C-38 20-56 8-55-12Z", B, o, W) + q("M-15-27C-6-20-2-8-7 2C-10 10-18 14-26 15C-14 4-9-10-15-27Z", D) + q("M-49-14C-47-26-37-31-29-31C-39-26-43-20-44-11Z", H) + BA.p("M-41-14L-33-20L-26-13L-19-19L-14-12L-20-5L-27-10L-34-4Z", X, o, 1.6) + BA.p("M-35 5L-29 0L-23 5L-29 9Z", X, o, 1.6) + l("M-54-5L-60-3M-51 4L-57 8", o, 2.4)) +
+        v.own(p("M-47-25C-38-37-18-36-9-22L-4-5L-11 2L-17-3L-24 4L-31-1L-38 5L-45-3L-53-3C-54-12-52-19-47-25Z", v.k) + sh("M-17-32C-14-30-11-26-9-22L-4-5L-11 2L-15-1C-11-12-12-24-17-32Z") + l("M-51-6L-45-7L-38 .6L-31-5L-24 0L-17-7L-11-2L-6-7", GO, 2.2) + BA.p("M-31-29L-25-21L-31-13L-37-21Z", "#f5ead0", o, 1.6)) + v.cor(crack("M-46 2L-38 5L-33 13") + crack("M-20-32L-14-24L-19-18"))) +
+      near.map(function (f) { return g(f[0], leg(f[1], B, 4.2)); }).join("") +
+      g("k-head", e(8, 6, 17, 12.5, B, o, W) + q("M12-5C22-2 27 6 22 13C17 18 8 19 2 18C14 13 17 4 12-5Z", D) + g("k-fa", p("M33 14C39 18 39 25 34 30C35 24 31 22 28 18Z", "#f0e6cc", 1.8) + p("M24 16C28 21 27 27 22 31C23 25 20 23 18 20Z", "#f0e6cc", 1.8)) +
+        c(28, 7, 12, B, o, W) + q("M33-3C39 1 41 8 38 13C35 18 29 19 25 19C33 14 36 6 33-3Z", D) + g("a-eye", glow(26, 5, 3, v) + glow(35, 4, 2.6, v) + glow(21, -1, 1.7, v) + glow(30, -2.4, 1.7, v)) + v.cor(crack("M2-4L7 3L3 10")));
+  }); } };
+
+  /* ---- Slime: see-through, with the remains of its last meals ---- */
+  UNITART.gslime = { n: "Slime", gu: 1, own: "a flag stuck in it", mk: function (col) { return mode(col, function (v) {
+    var B = v.c ? "#6d49a8" : "#7fcf57", D = v.c ? "#3f2870" : "#3f8c3a", H = v.c ? "#b48be8" : "#d3f5a6", bone = "#efe8d4";
+    var body = "M-42 42C-50 24-42-8-22-22C-6-34 18-33 31-18C44-2 50 24 43 42Z";
+    return v.own(g("k-flag", limb("M-13-18L-20-65", "#a4703f", 3) + g("a-sw", p("M-20-64C-30-68-38-58-50-61L-46-51L-50-41C-38-40-30-48-17-45Z", v.k) + sh("M-18.6-54C-30-56-38-48-48-50L-50-41C-38-40-30-48-17-45Z")))) +
+      g("k-blob", g("a-br", BA.p(body, D) +
+        g("k-bits", BA.p("M-30 26L-12-10L-7-7L-25 29Z", "#c3ccd6", o, 1.6) + l("M-33 20L-21 26", o, 5.4) + l("M-33 20L-21 26", GO, 2.6) + BA.p("M-8 20C-10 8 10 8 9 20C9 24 6 24 6 28H-4C-4 24-8 24-8 20Z", bone, o, 1.8) + c(-2.6, 19, 2.5, o) + c(4, 19, 2.5, o) + l("M20 32L33 26", o, 6.4) + l("M20 32L33 26", bone, 3.2)) +
+        q(body, B, 0.62) + l(body, o, W) + q("M20-25C36-14 46 14 41 40H26C38 18 34-8 20-25Z", D, 0.5) + q("M-34 8C-32-8-22-18-10-22C-20-12-26-4-27 10C-28 15-34 15-34 8Z", H, 0.85) + c(-27, 20, 3, H) + c(-6, -23, 2.4, H) + c(-16, 34, 3.4, "none", H, 1.8) + c(29, 8, 2.8, "none", H, 1.6) + v.cor(crack("M-24-6L-15 0L-19 9L-10 14") + crack("M32 12L25 20L31 30"))) +
+        g("a-eye", c(6, -8, 7.4, "#fbfff0", o, 2) + c(24, -7, 6.6, "#fbfff0", o, 2) + c(8.6, -7, 3.6, v.c ? "#7a1fd0" : o) + c(26, -6, 3.3, v.c ? "#7a1fd0" : o) + c(7.6, -8.6, 1.2, "#fff") + c(25, -7.4, 1.1, "#fff")) + l("M-1-18L11-15M31-15L20-14.4", o, 2.8) +
+        g("k-mouth", BA.p("M4 5C11 8 21 8 29 4C29 15 6 17 4 5Z", "#1f3317", o, 2) + BA.p("M8 6.6L11 11L14 7.4ZM19 7.2L22 11L25 6Z", "#fbfff0"))) +
+      g("k-drip", BA.p("M-42 42C-52 43-54 37-46 36ZM43 42C53 43 55 37 47 36Z", B, o, 1.8));
+  }); } };
+
+  /* ---- Ghost ---- */
+  UNITART.gghost = { n: "Ghost", gu: 1, own: "scarf", mk: function (col) { return mode(col, function (v) {
+    var B = v.c ? "#8a78b4" : "#e3eef5", D = v.c ? "#574783" : "#a3bbd0", ST = v.c ? "#4a4458" : "#7d858e";
+    return g("k-al", p("M-15-14C-28-14-38-6-42 6C-44 9-41 12-38 9L-38 15C-36 18-33 16-33 12L-30 15C-27 16-26 12-28 8C-26 2-20 0-13-1Z", D) + g("k-chain", c(-37, 7, 5.6, "none", o, 5) + c(-37, 7, 5.6, "none", ST, 2.4) + [[-39, 17], [-37, 25], [-40, 33]].map(function (a) { return e(a[0], a[1], 3, 4.6, "none", o, 4) + e(a[0], a[1], 3, 4.6, "none", ST, 1.8); }).join(""))) +
+      g("k-tail", g("a-br", '<g opacity=".93">' + p("M-17-34C-10-54 17-54 22-34C28-16 25 2 28 18C23 14 20 24 14 19C11 28 4 22 0 29C-8 24-14 36-28 34C-20 28-24 8-22-8C-21-18-20-26-17-34Z", B) + "</g>" + q("M12-48C22-42 22-32 24-20C26-4 24 6 26 15C22 13 19 21 14 18C16 0 18-30 12-48Z", D, 0.8) + l("M-14 6C-13 14-14 20-17 26M-2 8C-1 14-2 20-4 24M10 8V16", D, 2.2) + v.cor(crack("M-15-20L-8-12L-13-3L-6 5")))) +
+      g("k-face", g("a-eye", e(-1, -31, 5.6, 7.4, "#1d2436") + e(14, -31, 5, 7, "#1d2436") + glow(.4, -30, 2, v) + glow(15, -30, 1.9, v)) + l("M-9-42L2-39M22-41L13-39", o, 2.4)) + g("k-mouth", BA.e(8, -15, 5.4, 6.4, "#1d2436", o, 1.6)) +
+      v.own(g("k-scarf", g("a-sw", p("M-17-7C-32-13-40 0-56-7C-54 0-56 4-51 8C-40 12-30 6-15 2Z", v.k) + sh("M-16-2C-30-6-40 6-54 1L-51 8C-40 12-30 6-15 2Z")) + p("M-23-11C-10-1 14-1 25-10L26-1C14 8-11 8-23-1Z", v.k) + l("M-20-5C-8 4 13 4 23-4", "#f5ead0", 1.6))) +
+      g("k-ar", p("M18-14C32-16 42-10 48 0C51 2 49 6 45 4L47 10C46 13 42 12 41 8L39 12C36 13 34 10 35 6C31 2 24 1 17 0Z", B) + q("M30-4C34-2 38 2 40 7L39 11C36 12 35 9 35.6 6C31 2 24 1 18 0L18-3Z", D, 0.8) + g("k-ch2", c(39, 0, 5.4, "none", o, 5) + c(39, 0, 5.4, "none", ST, 2.4)));
+  }); } };
+})();
+
+/* ----- attacks. S.z = size of the attacker, S.zd = size of the target; over = it goes right through or over the target ----- */
+ATK.gskel = {
+  n: "rattles up and brings its sword down", hit: 1.12,
+  at: function (t) {
+    var run = t > 0.2 && t < 0.85 ? 1 : t > 1.6 && t < 2.3 ? -1 : 0, s = Math.sin(t * 21) * run, r = Math.sin(t * 46) * run;
+    return {
+      x: akf(t, [0.2, 0, 0.85, 104, 1, 100, 1.12, 120, 1.6, 116, 2.3, 0]), y: -Math.abs(s) * 5, r: akf(t, [0.2, 0, 0.4, 6, 0.85, 2, 1, -11, 1.12, 13, 1.6, 4, 1.9, 0]),
+      k: { "k-ll": [s * 32, -7, 20], "k-lr": [-s * 32, 8, 20], "k-head": [r * 4, 2, -16, 0, -Math.abs(r)], "k-jaw": [abump(t, 0.75, 0.95, 1.15, 1.5) * 16 + Math.abs(r) * 8, -5, -19], "k-body": [r * 1.6, 0, 20], "k-arm": [akf(t, [0.6, 0, 1, -64, 1.12, 48, 1.55, 44, 2, 0]), 18, -9], "k-sword": [akf(t, [0.6, 0, 1, -34, 1.12, 44, 1.55, 40, 2, 0]), 29, 6], "k-shield": [0, 0, 0, akf(t, [0.6, 0, 1, 7, 1.12, -6, 1.8, 0]), r * 2], "k-cape": [16 * Math.abs(run) + 6 * s, -2, -14] },
+    };
+  },
+  fx: function (c, t, S) {
+    apuff(c, t, 0.35, ARA + 10, ARG, 5, 14 * S.z, "#cdbfa4", 0.5);
+    apuff(c, t, 0.62, ARA + 55, ARG, 5, 14 * S.z, "#cdbfa4", 0.5);
+    KIT.slash(c, t, 1.05, S.x - 6, S.y - 2, "#fff", 1.15, 92 * S.z, 0.32);
+    KIT.spark(c, t, 1.12, S.x - 4, S.y, Math.round(8 * S.z));
+    if (S.z > 1.1 && !S.miss) KIT.ring(c, t, 1.12, S.x, ARG, 40 * S.z, "#cdbfa4", 0.45, 3);
+  },
+};
+ATK.ggolem = {
+  n: "stomps up and hammers down with both fists", hit: 1.3,
+  at: function (t) {
+    var run = t > 0.1 && t < 0.85 ? 1 : t > 1.85 && t < 2.65 ? -1 : 0, s = Math.sin(t * 13) * run, a = akf(t, [0.7, 0, 1.12, 1, 1.18, 1.04, 1.3, -0.36, 1.75, -0.3, 2.2, 0]);
+    return {
+      x: akf(t, [0.1, 0, 0.85, 98, 1.12, 94, 1.3, 116, 1.85, 112, 2.65, 0]), y: -Math.abs(s) * 6, r: s * 4 + akf(t, [0.8, 0, 1.14, -10, 1.3, 11, 1.75, 7, 2.1, 0]),
+      k: { "k-ll": [s * 20, -14, 18], "k-lr": [-s * 20, 16, 18], "k-ar": [-150 * a + s * 14, 34, -16, -4 * Math.max(0, a), -6 * Math.max(0, a)], "k-al": [-205 * Math.max(0, a) + 30 * Math.min(0, a) - s * 14, -32, -16, 14 * Math.max(0, a), -8 * Math.max(0, a)], "k-head": [akf(t, [0.8, 0, 1.14, -9, 1.3, 9, 1.9, 0]), 5, -34] },
+    };
+  },
+  fx: function (c, t, S) {
+    var Z = S.z, X = S.miss ? S.x : ART;
+    apuff(c, t, 0.36, ARA + 22, ARG, 6, 17 * Z, "#cdbfa4", 0.45);
+    apuff(c, t, 0.62, ARA + 60, ARG, 6, 17 * Z, "#cdbfa4", 0.45);
+    KIT.flash(c, t, 1.3, S.x, S.y, 46 * Z, "#ffe9c8", 0.24);
+    KIT.burst(c, t, 1.3, S.x, S.miss ? S.y : ARG - 6, ["#c2c3b8", "#8d8e84", "#6a6b62"], Math.round(15 * Z), 60 * Z, 0.6, 4.6);
+    KIT.ring(c, t, 1.3, X, ARG, 56 * Z, "#d9cdb2", 0.5, 4);
+    if (Z > 1.1) KIT.ring(c, t, 1.38, X, ARG, 76 * Z, "#d9cdb2", 0.55, 3);
+    var u = KIT.seg(t, 1.3, 2.2);
+    if (u > 0 && u < 1 && !S.miss) {
+      c.globalAlpha = 1 - u;
+      for (var i = 0; i < 6; i++) {
+        var a = 0.1 + i * 0.58, L = 42 * Z * Math.min(1, u * 6);
+        KIT.trail(c, [[ART, ARG], [ART + Math.cos(a) * L * 0.5 + (i % 2 ? 5 : -5), ARG + Math.sin(a) * L * 0.18], [ART + Math.cos(a) * L, ARG + Math.sin(a) * L * 0.34]], "#1d1512", 2.6);
+      }
+      c.globalAlpha = 1;
+    }
+  },
+};
+ATK.gspider = {
+  n: "crouches, leaps at its target and sinks its fangs in", hit: 0.98,
+  at: function (t) {
+    var cr = abump(t, 0.1, 0.4, 0.46, 0.56), u = KIT.seg(t, 0.5, 0.98), w = KIT.seg(t, 1.5, 2.05), air = Math.max(Math.sin(u * 3.1416), Math.sin(w * 3.1416)), b = abump(t, 0.9, 0.98, 1.35, 1.55), j = b * Math.sin(t * 48) * 1.6, tw = Math.sin(t * 30) * cr;
+    return {
+      x: 134 * u - 134 * KIT.ez(w) + j, y: 7 * cr - 62 * Math.sin(u * 3.1416) - 44 * Math.sin(w * 3.1416) - 22 * b, r: -24 * Math.sin(Math.min(1, u * 1.6) * 3.1416) * (u < 1 ? 1 : 0) + 19 * b,
+      k: { "k-s1": [-38 * air - 34 * b + tw * 4, 14, 9], "k-f1": [-34 * air - 30 * b, 19, 5], "k-s2": [-22 * air - 14 * b, 9, 11], "k-f2": [-22 * air - 12 * b, 14, 5], "k-s3": [22 * air + tw * 3, 2, 11], "k-f3": [22 * air, 6, 5], "k-s4": [30 * air + 8 * b, -3, 9], "k-f4": [28 * air + 8 * b, 2, 5], "k-fa": [-30 * abump(t, 0.6, 0.85, 0.92, 1.02) + 12 * b, 27, 16], "k-ab": [-9 * cr + 6 * air, 0, 5] },
+    };
+  },
+  fx: function (c, t, S) {
+    apuff(c, t, 0.5, ARA - 8, ARG, 6, 20 * S.z, "#cdbfa4", 0.5);
+    KIT.slash(c, t, 0.95, S.x - 10, S.y - 8, "#fff", 1.2, 44 * S.z, 0.25);
+    KIT.slash(c, t, 1.0, S.x + 4, S.y - 6, "#fff", 1.2, 44 * S.z, 0.25);
+    KIT.burst(c, t, 0.98, S.x, S.y - 4, ["#a6e04a", "#d8f58a", "#5f9a2a"], Math.round(13 * S.z), 48 * S.z, 0.6, 4);
+    /* venom drips */
+    if (!S.miss) for (var i = 0; i < 7; i++) {
+      var u = (t - 1.05 - i * 0.07) / 0.5;
+      if (u <= 0 || u >= 1) continue;
+      c.globalAlpha = 1 - u * 0.6;
+      c.fillStyle = "#a6e04a";
+      c.beginPath();
+      c.arc(S.x + (KIT.rnd(i) - 0.5) * 34, S.y + u * u * (ARG - S.y), 3.2, 0, 6.283);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+    apuff(c, t, 2.03, ARA, ARG, 6, 20 * S.z, "#cdbfa4", 0.5);
+  },
+};
+ATK.gslime = {
+  n: "leaps, swallows its target whole and spits it out again", hit: 1.2, over: 1,
+  at: function (t) {
+    var cr = abump(t, 0.1, 0.42, 0.48, 0.58), u = KIT.seg(t, 0.52, 0.95), w = KIT.seg(t, 1.75, 2.25), up = Math.sin(u * 3.1416) + Math.sin(w * 3.1416), inn = abump(t, 0.88, 0.98, 1.62, 1.78), j = Math.sin(t * 27) * inn * akf(t, [0.95, 1, 1.65, 0.4]), bk = abump(t, 1.62, 1.72, 1.74, 1.85), ld = abump(t, 2.2, 2.27, 2.3, 2.5);
+    return {
+      x: 202 * u - 202 * KIT.ez(w), y: -52 * up, r: 10 * Math.sin(u * 6.283) * (u < 1 ? 1 : 0), o: 1 - 0.3 * inn, sx: 1 + 0.2 * cr - 0.13 * up + inn * 0.2 + 0.09 * j + 0.2 * bk + 0.2 * ld, sy: 1 - 0.28 * cr + 0.2 * up + inn * 0.24 - 0.09 * j - 0.3 * bk - 0.24 * ld,
+      k: { "k-mouth": [0, 16, 6, 0, 0, 1 + 1.5 * abump(t, 0.5, 0.75, 0.9, 1.02) + 0.4 * bk], "k-flag": [14 * Math.sin(t * 24) * Math.max(inn, up), -13, -18], "k-bits": [j * 8, 0, 20] },
+    };
+  },
+  fx: function (c, t, S) {
+    var col = S.col, i, Z = S.z;
+    KIT.burst(c, t, 0.93, S.x, ARG - 8, col, Math.round(12 * Z), 54 * Z, 0.55, 4.4);
+    if (!S.miss) [1.2, 1.42].forEach(function (h) { KIT.ring(c, t, h, S.x, S.y, 52 * Z, col[1], 0.35, 4); });
+    /* bubbles while the target is inside */
+    if (!S.miss) for (i = 0; i < 10; i++) {
+      var u = (t - 1 - i * 0.06) / 0.4;
+      if (u <= 0 || u >= 1) continue;
+      c.globalAlpha = 0.9 * Math.sin(u * 3.14);
+      c.strokeStyle = "#f4ffe0";
+      c.lineWidth = 1.8;
+      c.beginPath();
+      c.arc(S.x + (KIT.rnd(i) - 0.5) * 56 * Z, ARG - 12 - u * 50 * Z, 2.4 + KIT.rnd(i + 5) * 3, 0, 6.283);
+      c.stroke();
+    }
+    c.globalAlpha = 1;
+    KIT.burst(c, t, 1.74, S.x, S.y, col, 12, 50 * Z, 0.5, 4);
+    KIT.burst(c, t, 2.24, ARA, ARG - 4, col, 7, 34 * Z, 0.45, 3.4);
+  },
+};
+ATK.gghost = {
+  n: "wails and rushes right through its target", hit: 0.98, over: 1,
+  at: function (t) {
+    var w = abump(t, 0.1, 0.38, 0.55, 0.75), u = KIT.seg(t, 0.62, 1.22), out = t > 1.4, f = Math.sin(t * 7) * 2;
+    return {
+      x: out ? 0 : akf(t, [0.2, 0, 0.55, -14, 0.62, -14]) + 262 * Math.pow(u, 1.25), y: -8 * abump(t, 0.1, 0.4, 2.4, 2.8) + f * abump(t, 0, 0.3, 2.3, 2.7), r: out ? 0 : 20 * abump(t, 0.55, 0.72, 1.2, 1.3), sx: 1 + 0.18 * abump(t, 0.6, 0.8, 1.1, 1.3),
+      o: out ? akf(t, [1.75, 0, 2.25, 1]) : akf(t, [0.62, 1, 0.8, 0.8, 1.12, 0.75, 1.36, 0]),
+      k: { "k-mouth": [0, 8, -15, 0, 0, 1 + 1 * Math.max(w, abump(t, 0.6, 0.7, 1.2, 1.3))], "k-ar": [-46 * w - 26 * abump(t, 0.6, 0.8, 1.2, 1.3), 18, -8], "k-al": [64 * w - 20 * abump(t, 0.6, 0.8, 1.2, 1.3), -14, -8], "k-chain": [Math.sin(t * 16) * 14 * w, -37, 7], "k-scarf": [6 * Math.sin(t * 14), 0, -6] },
+    };
+  },
+  fx: function (c, t, S) {
+    var Z = S.z, i, u, P = this.at(t), col = S.col, x = ARA + P.x, y = ARG - 48 * Z;
+    /* the wail */
+    for (i = 0; i < 3; i++) {
+      u = (t - 0.22 - i * 0.11) / 0.4;
+      if (u <= 0 || u >= 1) continue;
+      c.globalAlpha = 0.8 * (1 - u);
+      c.strokeStyle = col[1];
+      c.lineWidth = 3 * (1 - u) + 1;
+      c.beginPath();
+      c.arc(ARA + 8 * Z, ARG - 58 * Z, (12 + 46 * u) * Z, -0.75, 0.75);
+      c.stroke();
+    }
+    /* streaks it pulls behind it */
+    var s = abump(t, 0.62, 0.78, 1.15, 1.38);
+    if (s > 0) for (i = 0; i < 6; i++) {
+      c.globalAlpha = 0.6 * s;
+      KIT.trail(c, [[x - 18, y + (i - 2.5) * 13 * Z], [x - 50 - KIT.rnd(i) * 26, y + (i - 2.5) * 14 * Z + Math.sin(t * 20 + i) * 4], [x - 84 - KIT.rnd(i + 4) * 40, y + (i - 2.5) * 12 * Z]], i % 2 ? "#fff" : col[1], 3);
+    }
+    c.globalAlpha = 1;
+    KIT.flash(c, t, 0.98, S.x, S.y, 50 * Z, col[1], 0.4);
+    KIT.burst(c, t, 0.98, S.x, S.y, col, Math.round(12 * Z), 52 * Z, 0.65, 3.6);
+    if (!S.miss) KIT.ring(c, t, 0.98, S.x, ARG, 46 * Z, col[1], 0.55, 3);
+    if (t > 1.7) apuff(c, t, 1.75, ARA, ARG - 40 * Z, 9, 30 * Z, col[1], 0.6);
+  },
+};
+/* ----- on a miss; away = it isn't there any more, so a beam hits the ground ----- */
+DEFN.gskel = { n: "hides behind its shield, bones rattling", at: function (u, t) { return { x: -5 * u, r: -4 * u, k: { "k-shield": [0, 0, 0, 44 * u, -4 * u + Math.sin(t * 50) * 1.4 * u, 1 + 0.2 * u], "k-head": [0, 0, 0, -3 * u, 5 * u], "k-jaw": [Math.abs(Math.sin(t * 40)) * 14 * u, -5, -19] } }; } };
+DEFN.ggolem = { n: "crosses its arms and doesn't even feel it", at: function (u) { return { r: 3 * u, k: { "k-ar": [-72 * u, 34, -16, -10 * u, 2 * u], "k-al": [-118 * u, -32, -16, 26 * u, 0], "k-head": [0, 0, 0, 0, 5 * u] } }; }, fx: function (c, u, t, h) { KIT.burst(c, t, h, ART - 36, ARG - 44, ["#c2c3b8", "#8d8e84"], 8, 34, 0.45, 3); } };
+DEFN.gspider = {
+  n: "shoots up on a thread", away: 1,
+  at: function (u) { return { x: -34 * u, y: -74 * u, k: { "k-s1": [-26 * u, 14, 9], "k-f1": [-26 * u, 19, 5], "k-s2": [-24 * u, 9, 11], "k-s3": [24 * u, 2, 11], "k-s4": [24 * u, -3, 9], "k-f4": [24 * u, 2, 5] } }; },
+  fx: function (c, u) { if (u > 0.02) { c.globalAlpha = Math.min(1, u * 3); KIT.trail(c, [[ART + 10 + 34 * u, 0], [ART + 14 + 34 * u, ARG - 50 - 74 * u]], "#f2f6fa", 1.8); c.globalAlpha = 1; } },
+};
+DEFN.gslime = { n: "melts flat and lets it pass over", away: 1, at: function (u) { return { sx: 1 + 0.42 * u, sy: 1 - 0.66 * u, k: { "k-flag": [40 * u, -13, -18] } }; } };
+DEFN.gghost = { n: "turns to mist and lets it pass through", away: 1, at: function (u, t) { return { o: 1 - 0.8 * u, x: Math.sin(t * 9) * 5 * u, k: { "k-mouth": [0, 8, -15, 0, 0, 1 - 0.5 * u] } }; }, fx: function (c, u, t, h, z, col) { apuff(c, t, h - 0.2, ART, ARG - 44, 9, 34, col[1], 0.7); } };
+/* ----- how each one falls: about a second. z = its size, col = colours of its effects ----- */
+DIE.gskel = {
+  n: "falls apart into a heap of bones",
+  at: function (v) {
+    var o = afade(v, 0.9, 1.2), f = function (a, b) { var u = KIT.seg(v, a, b); return u * u; }, a = f(0.02, 0.36), b = f(0.08, 0.4), h = f(0.1, 0.46), hb = atoss(v, 0.1, 0.36, 5), roll = KIT.seg(v, 0.44, 0.9);
+    return { k: {
+      "k-ll": [-78 * a, -7, 40, -6 * a, 0, 1, 1, o], "k-lr": [80 * a, 8, 40, 6 * a, 0, 1, 1, o], "k-body": [-14 * b, 0, 20, 0, 23 * b, 1, 1, o], "k-head": [-30 * h - 150 * roll, 2, -32, -8 * h - 26 * roll, 58 * h + hb - 9 * abump(v, 0.46, 0.56, 0.58, 0.7), 1, 1, o], "k-jaw": [26 * h, -5, -19],
+      "k-arm": [74 * b, 18, -9, 10 * b, 42 * b, 1, 1, o], "k-sword": [30 * b, 29, 6], "k-shield": [-66 * b, -26, 7, -10 * b, 27 * b, 1, 1, o], "k-cape": [-10 * b, 0, 36, 0, 2 * b, 1, 1, o * (1 - 0.3 * b)],
+    } };
+  },
+  fx: function (c, v, z) {
+    KIT.burst(c, v, 0.04, ART, ARG - 40 * z, ["#ece5d2", "#b9ad92"], 10, 42 * z, 0.5, 3.4);
+    apuff(c, v, 0.34, ART, ARG, 9, 30 * z, "#cdbfa4", 0.55);
+  },
+};
+DIE.ggolem = {
+  n: "cracks open and crumbles into rubble",
+  at: function (v) {
+    var o = afade(v, 0.95, 1.25), f = function (a, b) { var u = KIT.seg(v, a, b); return u * u; }, sh = Math.sin(v * 70) * 2 * abump(v, 0, 0.04, 0.2, 0.3), a = f(0.2, 0.52), b = f(0.28, 0.6), d = f(0.32, 0.66);
+    return { x: sh, k: {
+      "k-al": [-50 * a, -40, 16, -8 * a, 16 * a, 1, 1, o], "k-ar": [44 * a, 46, 16, 8 * a, 14 * a, 1, 1, o], "k-head": [120 * d, 6, -46, 22 * d, 68 * d - 9 * abump(v, 0.66, 0.73, 0.75, 0.86), 1, 1, o],
+      "k-body": [13 * b, 0, 20, -3 * b, 20 * b, 1, 1, o], "k-ll": [-34 * b, -16, 40, -8 * b, 0, 1, 1, o], "k-lr": [36 * b, 17, 40, 8 * b, 0, 1, 1, o],
+    } };
+  },
+  fx: function (c, v, z) {
+    /* light out of the cracks, then stones and dust */
+    var g = abump(v, 0, 0.08, 0.2, 0.34), i;
+    if (g > 0) for (i = 0; i < 5; i++) { var a = -2.6 + i * 0.55; c.globalAlpha = g; KIT.trail(c, [[ART + Math.cos(a) * 8, ARG - 42 * z + Math.sin(a) * 8], [ART + Math.cos(a) * 40 * z * g, ARG - 42 * z + Math.sin(a) * 40 * z * g]], "#ffe9b0", 3.4); }
+    c.globalAlpha = 1;
+    if (v > 0.28 && v < 1.05) for (i = 0; i < 9; i++) {
+      var w = v - 0.28, b = -2.9 + i * 0.34, d = (46 + KIT.rnd(i) * 50) * w * z, sx = (KIT.rnd(i + 11) - 0.5) * 52 * z, y = Math.min(ARG - 2 - (i % 3) * 3, ARG - (24 + KIT.rnd(i + 17) * 46) * z + Math.sin(b) * d + w * w * 260);
+      c.globalAlpha = 1 - KIT.seg(v, 0.8, 1.05);
+      astone(c, ART + sx + Math.cos(b) * d * 0.8, y, (3 + KIT.rnd(i + 3) * 4) * z, w * 9 + i);
+    }
+    c.globalAlpha = 1;
+    apuff(c, v, 0.5, ART, ARG, 13, 46 * z, "#c4bda8", 0.65);
+    KIT.ring(c, v, 0.55, ART, ARG, 66 * z, "#d9cdb2", 0.45, 4);
+  },
+};
+DIE.gspider = {
+  n: "tips onto its back and curls up its legs",
+  at: function (v) {
+    var u = KIT.ez(KIT.seg(v, 0.02, 0.42)), k = KIT.ez(KIT.seg(v, 0.4, 0.72)), t = Math.sin(v * 46) * 5 * abump(v, 0.32, 0.42, 0.6, 0.78);
+    return { r: -180 * u, y: -56 * u - 26 * Math.sin(u * 3.1416) - 5 * abump(v, 0.42, 0.48, 0.5, 0.58), x: -6 * u, o: afade(v, 0.88, 1.15), k: { "k-s1": [34 * k + t, 14, 9], "k-f1": [42 * k - t, 19, 5], "k-s2": [20 * k - t, 9, 11], "k-f2": [24 * k + t, 14, 5], "k-s3": [-20 * k + t, 2, 11], "k-f3": [-16 * k - t, 6, 5], "k-s4": [-40 * k - t, -3, 9], "k-f4": [-36 * k + t, 2, 5] } };
+  },
+  fx: function (c, v, z) {
+    KIT.burst(c, v, 0.03, ART, ARG - 34 * z, ["#a6e04a", "#5f9a2a"], 10, 40 * z, 0.5, 3.6);
+    apuff(c, v, 0.4, ART, ARG, 8, 30 * z, "#cdbfa4", 0.5);
+  },
+};
+DIE.gslime = {
+  n: "swells up, bursts and leaves only its last meals",
+  at: function (v) {
+    var s = KIT.seg(v, 0, 0.2), b = v > 0.2, d = KIT.seg(v, 0.2, 0.42), o = afade(v, 0.85, 1.15), f = d * d;
+    return { sx: b ? 1 + 0.35 * d : 1 + 0.26 * s + 0.05 * Math.sin(v * 60) * s, sy: b ? 1.2 - 1.03 * d : 1 + 0.2 * s, o: o * (b ? 0.95 : 1), k: { "k-flag": [-96 * f, -13, -18, -12 * f, 0], "k-mouth": [0, 16, 6, 0, 0, 1 + 0.7 * s] } };
+  },
+  fx: function (c, v, z, col) {
+    KIT.burst(c, v, 0.2, ART, ARG - 34 * z, col, 22, 84 * z, 0.7, 6);
+    KIT.flash(c, v, 0.2, ART, ARG - 34 * z, 54 * z, col[1], 0.22);
+    var w = v - 0.2, i, a = 1 - KIT.seg(v, 0.9, 1.15);
+    if (w <= 0) return;
+    /* a skull and two bones fly out and land */
+    for (i = 0; i < 3; i++) {
+      var x = ART + [-46, 14, 52][i] * Math.min(1, w * 2.2) * z, y = Math.min(ARG - 5, ARG - 30 * z - 170 * w + 520 * w * w);
+      c.save(); c.translate(x, y); c.rotate(y < ARG - 5 ? w * 11 : [0.3, 0, -0.4][i]); c.globalAlpha = a; c.lineWidth = 1.8; c.strokeStyle = BA.o; c.fillStyle = "#efe8d4"; c.beginPath();
+      if (i === 1) { c.arc(0, -2, 7, 0, 6.283); c.fill(); c.stroke(); c.fillStyle = BA.o; c.beginPath(); c.arc(-2.6, -2, 1.9, 0, 6.283); c.arc(2.8, -2, 1.9, 0, 6.283); c.fill(); }
+      else { KIT.trail(c, [[-8, 0], [8, 0]], BA.o, 6.4); KIT.trail(c, [[-8, 0], [8, 0]], "#efe8d4", 3.2); }
+      c.restore();
+    }
+    c.globalAlpha = 1;
+  },
+};
+DIE.gghost = {
+  n: "is torn to wisps, and its chains drop to the ground",
+  at: function (v) {
+    var u = KIT.seg(v, 0.04, 0.75), o = afade(v, 0.12, 0.7), f = KIT.seg(v, 0.12, 0.5), d = f * f, q = afade(v, 0.85, 1.15);
+    return { k: { "k-tail": [16 * Math.sin(v * 16) * (1 - u), 0, 0, 0, -34 * u, 1 + 0.35 * u, 1 - 0.6 * u, o], "k-face": [0, 0, 0, 0, -34 * u, 1 + 0.2 * u, 1, o], "k-mouth": [0, 8, -15, 0, -30 * u, 1 + 1.2 * u, 1, o], "k-ar": [-90 * u, 18, -8, 12 * u, -18 * u, 1, 1, o], "k-chain": [40 * d, -37, 7, 0, 22 * d, 1, 1, 1], "k-ch2": [0, 39, 0, 0, 0, 1, 1, 1], "k-scarf": [-14 * d, 0, 0, -4 * d, 37 * d, 1, 1, 1] }, o: v < 0.5 ? 1 : q };
+  },
+  fx: function (c, v, z, col) {
+    for (var i = 0; i < 12; i++) {
+      var u = (v - 0.05 - KIT.rnd(i) * 0.3) / 0.7;
+      if (u <= 0 || u >= 1) continue;
+      var x = ART + (KIT.rnd(i + 20) - 0.5) * 60 * z, y = ARG - 24 * z - KIT.rnd(i + 40) * 56 * z - u * 46;
+      c.globalAlpha = 0.85 * (1 - u);
+      KIT.trail(c, [[x, y], [x + Math.sin(u * 7 + i) * 9, y - 13], [x + Math.sin(u * 7 + i + 1.4) * 9, y - 25]], i % 3 ? col[1] : "#fff", 5 * (1 - u) + 1);
+    }
+    c.globalAlpha = 1;
+  },
+};
+/* ----- moves over the map ----- */
+MOVE.gskel = {
+  n: "marches off with rattling bones",
+  at: function (m) {
+    var s = Math.sin(m.t * 25) * m.g, r = Math.sin(m.t * 57) * m.g;
+    return { y: -Math.abs(s) * 6, r: 6 * m.g - 5 * m.b, k: { "k-ll": [s * 38, -7, 20], "k-lr": [-s * 38, 8, 20], "k-head": [r * 5 + 8 * m.b, 2, -16, 0, -Math.abs(r) * 2], "k-jaw": [Math.abs(r) * 14 + 16 * m.b, -5, -19], "k-body": [r * 2, 0, 20], "k-arm": [14 * m.g + 10 * s, 18, -9], "k-shield": [0, 0, 0, s * 3, -Math.abs(s) * 3], "k-cape": [16 * m.g + 6 * s, -2, -14] } };
+  },
+  fx: function (c, m, at) {
+    mvTrail(c, m, at, 0.125, 0.42, function (u, i) { mvPuff(c, u, i % 2 ? 8 : -8, 0, 7, DUST, 0.55); });
+    mvStop(c, m, 6, 20, DUST);
+  },
+};
+MOVE.ggolem = {
+  n: "trudges along, and every step shakes the ground",
+  at: function (m) {
+    var a = Math.sin(m.t * 15) * m.g;
+    return { y: -Math.abs(a) * 7 + 2 * m.o, r: 8 * a + 4 * m.g, sy: 1 - 0.05 * m.b, k: { "k-ll": [a * 32, -14, 18], "k-lr": [-a * 32, 16, 18], "k-ar": [-a * 26, 34, -16], "k-al": [a * 26, -32, -16], "k-head": [-6 * a + 6 * m.b, 5, -34] } };
+  },
+  fx: function (c, m, at) {
+    mvTrail(c, m, at, 0.21, 0.5, function (u, i) {
+      var x = i % 2 ? 15 : -15, j;
+      c.globalAlpha = 0.65 * (1 - u);
+      c.strokeStyle = DUST;
+      c.lineWidth = 4 * (1 - u) + 1;
+      c.beginPath();
+      c.ellipse(x, 1, 12 + 32 * u, 3 + 10 * u, 0, 0, 6.283);
+      c.stroke();
+      for (j = 0; j < 4; j++) { c.globalAlpha = 1 - u; astone(c, x + Math.cos(j * 1.7 + i) * 34 * u, Math.sin(j * 1.7 + i) * 9 * u - 34 * u * (1 - u), 3.6, u * 6 + j); }
+      for (j = 0; j < 4; j++) mvPuff(c, u, x + Math.cos(j * 1.57) * 30 * Math.sqrt(u), Math.sin(j * 1.57) * 9 * u, 9, DUST, 0.6);
+    });
+    mvStop(c, m, 12, 42, DUST);
+  },
+};
+MOVE.gspider = {
+  n: "scuttles along on eight quick legs",
+  at: function (m) {
+    var a = m.t * 40, L = function (i) { return Math.sin(a + i * 2.1) * 17 * m.g; };
+    return { y: 5 * m.o + 5 * m.b - 2 * Math.abs(Math.sin(a)) * m.g, r: 3 * m.g, k: { "k-s1": [L(0) - 10 * m.b, 14, 9], "k-s2": [L(1), 9, 11], "k-s3": [L(2), 2, 11], "k-s4": [L(3) + 8 * m.b, -3, 9], "k-f1": [L(1.5) - 10 * m.b, 19, 5], "k-f2": [L(2.5), 14, 5], "k-f3": [L(3.5), 6, 5], "k-f4": [L(4.5), 2, 5], "k-ab": [4 * Math.sin(a * 0.5) * m.g - 6 * m.b, 0, 5], "k-fa": [-22 * m.b, 27, 16] } };
+  },
+  fx: function (c, m, at) {
+    /* a thread of silk stays behind for a moment, small dust under the feet */
+    for (var i = 0; i < 22; i++) {
+      var a = m.t - i * 0.045, b = a - 0.045;
+      if (b < 0 || a > m.T + 0.02) continue;
+      c.globalAlpha = 0.85 * (1 - i / 22);
+      var p = at(a), q = at(b);
+      KIT.trail(c, [[p[0], p[1] - 3], [q[0], q[1] - 3]], "#fff", 1.6);
+    }
+    mvTrail(c, m, at, 0.05, 0.34, function (u, i) { mvPuff(c, u, (i % 4) * 26 - 40, 0, 5, DUST, 0.55); });
+    mvStop(c, m, 6, 26, DUST);
+  },
+};
+MOVE.gslime = {
+  n: "hops along and leaves puddles of slime",
+  at: function (m) {
+    var n = Math.max(1, Math.round(m.T / 0.3)), u = ((m.t / m.T) * n) % 1, on = m.t < m.T ? 1 : 0, h = Math.sin(u * 3.1416) * on, q = on * (KIT.seg(1 - u, 0.8, 1) + KIT.seg(u, 0.84, 1)) * 0.8;
+    return { y: -30 * h, sx: 1 - 0.13 * h + 0.2 * q + 0.24 * m.b, sy: 1 + 0.17 * h - 0.24 * q - 0.26 * m.b, r: 7 * Math.cos(u * 3.1416) * -h, k: { "k-flag": [16 * Math.sin(m.t * 20) * m.g + 12 * m.b, -13, -18], "k-bits": [8 * Math.sin(m.t * 18) * m.g, 0, 20], "k-mouth": [0, 16, 6, 0, 0, 1 + 0.5 * h] } };
+  },
+  fx: function (c, m, at) {
+    var n = Math.max(1, Math.round(m.T / 0.3)), col = m.col, i;
+    for (i = 0; i <= n; i++) {
+      var t0 = (m.T * i) / n, u = (m.t - t0) / 0.95, p;
+      if (u <= 0 || u >= 1) continue;
+      p = at(t0);
+      c.save(); c.translate(p[0], p[1]); c.scale(m.z, m.z);
+      c.globalAlpha = 0.75 * (1 - u);
+      c.fillStyle = col[2];
+      c.beginPath(); c.ellipse(0, 1, 34, 8, 0, 0, 6.283); c.fill();
+      c.fillStyle = col[0];
+      c.beginPath(); c.ellipse(-3, 0, 25, 5, 0, 0, 6.283); c.fill();
+      KIT.burst(c, m.t, t0, 0, -4, col, 9, 42, 0.42, 5);
+      c.restore();
+    }
+  },
+};
+MOVE.gghost = {
+  n: "drifts along, half gone, and trails cold mist",
+  at: function (m) {
+    var a = m.t * 11;
+    return { y: -8 * m.g + 4 * Math.sin(a) * m.g, r: 15 * m.g - 6 * m.b, o: 1 - 0.3 * m.g, k: { "k-ar": [-30 * m.g + 7 * Math.sin(a) + 12 * m.b, 18, -8], "k-al": [34 * m.g + 7 * Math.sin(a + 1), -14, -8], "k-chain": [30 * m.g - 16 * m.b, -37, 7], "k-tail": [5 * Math.sin(a + 2) * m.g, 0, -30], "k-scarf": [6 * Math.sin(m.t * 19) * m.g, 0, -6], "k-mouth": [0, 8, -15, 0, 0, 1 + 0.5 * m.b] } };
+  },
+  fx: function (c, m, at) {
+    var col = m.col;
+    mvTrail(c, m, at, 0.06, 0.55, function (u, i) {
+      /* wisps of its robe */
+      c.globalAlpha = 0.5 * (1 - u);
+      c.fillStyle = i % 2 ? col[0] : col[1];
+      c.beginPath();
+      c.ellipse(Math.sin(i * 1.9) * 9, -30 + Math.cos(i * 2.3) * 14 - u * 8, 17 * (1 - u * 0.5), 23 * (1 - u * 0.6), 0, 0, 6.283);
+      c.fill();
+    });
+    mvTrail(c, m, at, 0.05, 0.6, function (u, i) { mvPuff(c, u, (KIT.rnd(i) - 0.5) * 44, -3, 7, col[1], 0.45); });
+    mvStop(c, m, 8, 32, col[1]);
+  },
+};
+/* colours of the effects: main, light, dark */
+function gcol(id, col) {
+  return col === GCOR ? ["#a05be8", "#d9b0ff", "#4a2a80"] : id === "gslime" ? ["#7fcf57", "#d3f5a6", "#3f8c3a"] : ["#e3eef5", "#cfe4f5", "#a3bbd0"];
+}
 
 </script>
 <script>
@@ -2430,13 +2874,13 @@ pact:["Pact","A smiling fey noble with butterfly wings and a contract for you.",
 $=i=>document.getElementById(i),ids=Object.keys(INFO),ST=["abherald","abvessel","abmanif","faceless"];
 /* spaces without units on the picture */
 const P=[[76,340],[283,204],[125,254],[390,254],[292,362]],
-groups=[0,1,2,3].map(i=>ids.slice(i*5,i*5+5)).concat([ST]),UN=Object.keys(UNITART),NU=UN.filter(i=>!UNITART[i].e),EL=UN.filter(i=>UNITART[i].e),
+groups=[0,1,2,3].map(i=>ids.slice(i*5,i*5+5)).concat([ST]),UN=Object.keys(UNITART),NU=UN.filter(i=>!UNITART[i].e&&!UNITART[i].gu),EL=UN.filter(i=>UNITART[i].e),
 COL=[["Red","#d8574d"],["Yellow","#dcae30"],["Blue","#3f8fe0"],["Violet","#9a5fd8"],["Green","#3f9e5a"]],
 FROM={general:"Foot Soldier",raider:"Fighter",infiltrator:"Rogue",lich:"Priest",archmage:"Wizard",airship:"Warship",maelstrom:"Storm Elemental",hydra:"Dragon",chimera:"Monster",juggernaut:"Siege Engine",citadel:"Castle"},
 /* stacks on the map: [unit, how many, colour] */
 STK=[[[230,318],[["foot",6,2],["fighter",3,2],["wizard",2,2]]],[[283,204],[["rogue",4,1],["priest",2,1]]],[[125,254],[["monster",2,0],["siege",3,0]]],[[390,254],[["dragon",1,2],["storm",2,2],["foot",5,2]]],[[470,400],[["warship",3,1]]]],
 ELP=[[[240,386],[283,204],[125,254],[390,254],[292,362],[76,340]],[[240,386],[283,204],[125,254],[390,254],[292,362],[76,340]]],
-S={who:5,big:0,look:0,jug:0,col:2};
+S={who:5,big:0,look:0,jug:0,col:2,g:"o",z:12},SIDE=[["Neutral","n"],["Friendly","o"],["Corrupted","c"]],DICE=[6,8,10,12,20].map(d=>["d"+d,d]),gc=(g,c)=>g==="n"?GNEU:g==="c"?GCOR:c;
 /* small for all, medium for these */
 const MED={storm:44,dragon:46,monster:34,warship:40,siege:40},SH=()=>S.jug?"tre":"ram";
 const box=(b)=>b?"-86 -84 172 142":"-72 -78 144 130";
@@ -2456,6 +2900,8 @@ const press=()=>{for(const k of ["who","big","look","jug"])for(const b of $(k).q
 const paint=()=>{const c=COL[S.col][1];
  $("units").innerHTML=NU.map(i=>`<div class="card" style="--c:#8fa3a8">${ub(i)}<h3>${UNITART[i].n}</h3></div>`).join("");
  $("elites").innerHTML=EL.map(i=>`<div class="card" style="--c:#c9a24a">${ub(i)}<h3>${UNITART[i].n}</h3><p class="dk">${FROM[i]?"Comes from the "+FROM[i]:"Made by the Blood card Create Abomination"}</p>${i==="juggernaut"?`<button class="go" id="jsw">${JT()}</button>`:""}</div>`).join("");
+ $("guards").innerHTML=GUARD.map(i=>{const n=UNITART[i].n,c2=gc(S.g,c),z=GSIZE[S.z]*.82;return `<div class="card" style="--c:#7d6f8f"><button class="fig" aria-label="Play the movement of ${n}"><svg viewBox="-88 -96 176 148" aria-hidden="true"><g transform="translate(0,42) scale(${z}) translate(0,-42)">${free(i,c2)}</g></svg></button><h3>${n}</h3><p class="dk">Kingdom piece: ${UNITART[i].own}</p></div>`}).join("");
+ for(const k of "gz")for(const b of $("g-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(S[k])));
  for(const b of document.querySelectorAll(".dot"))b.setAttribute("aria-pressed",String(+b.dataset.v===S.col))};
 const go=e=>{e.classList.remove("go");void e.getBoundingClientRect();e.classList.add("go");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("go"),2600)};
 const HP=[30,22,18,24,26];
@@ -2468,27 +2914,34 @@ function army(){
   return a.map(([id,n,c],i)=>{const X=x+wd[i]/2,C=COL[c][1],s=id in MED?.31:.25;x+=wd[i];
   return S.look?`<g transform="translate(${X},${p[1]+8})">${tok(id,C)}<text x="8" y="-7">${n}×</text></g>`:`<g transform="translate(${X},${p[1]+8})"><g transform="scale(${s})">${free(id,C)}</g><text x="${wd[i]*.3}" y="${-54*s}">${n}×</text></g>`}).join("")}).join("");
  const w=S.who-6;return EL.slice(w*6,w*6+6).map((id,i)=>[id,ELP[w][i],i]).sort((a,b)=>a[1][1]-b[1][1]).map(([id,p,i])=>put(id,p[0],p[1],COL[i%4][1],.387,-76,EHP[id],36,1,free(id,COL[i%4][1]))).join("")}
+/* two dungeons with neutral guardians, a pack of friendly ones and a corrupted group; every one with a random look and die */
+let GROLL=[];const roll=()=>{const r=a=>a[Math.floor(Math.random()*a.length)],mk=n=>Array.from({length:n},()=>[r(GUARD),r([6,8,10,12,20])]);GROLL=[[GD[0],"n",mk(2)],[GD[1],"n",mk(3)],[GD[2],"o",mk(3)],[GD[3],"c",mk(2)]]};
+const GD=[[106,344],[398,154],[283,196],[125,258]];roll();
+function guards(){return GROLL.map(([p,sd,a])=>{const c=gc(sd,COL[2][1]),wd=a.map(([,d])=>S.look?21:20*GSIZE[d]);let x=p[0]-wd.reduce((q,w)=>q+w,0)/2;
+ return a.map(([id,d],i)=>{const X=x+wd[i]/2;x+=wd[i];return S.look?`<g transform="translate(${X},${p[1]+8})"><circle r="10" fill="${c}" stroke="#000" stroke-width="1.2"/><text y="4" style="font-size:11px;stroke:none">👹</text></g>`:`<g transform="translate(${X},${p[1]+8+(i%2)*5})"><g transform="scale(${.27*GSIZE[d]}) translate(0,-20)">${free(id,c)}</g></g>`}).join("")}).join("")}
 function map(){
- if(S.who>4)$("mp").innerHTML=army();else boss();
+ if(S.who===8)$("mp").innerHTML=guards();else if(S.who>4)$("mp").innerHTML=army();else boss();
  press();
- $("big").style.display=S.who<4?"":"none";$("jug").style.display=S.who===7&&!S.look?"":"none";
+ $("roll").style.display=S.who===8?"":"none";$("big").style.display=S.who<4?"":"none";$("jug").style.display=S.who===7&&!S.look?"":"none";
  go($("mp"))}
 function boss(){
  const g=groups[S.who],st=S.who===4,big=S.big&&!st;
  $("mp").innerHTML=g.map((id,i)=>[id,P[i],i]).sort((a,b)=>a[1][1]-b[1][1]).map(([id,p,i])=>put(id,p[0],p[1],st?"#4aa3ff":"#8b8478",st?.62:.5*(big?1.3:1),big?-80:id==="faceless"?-80:-70,st?[2,5,8,12][i]:HP[i]*(big?2:1),st?36:28,1,(st?ring("#4aa3ff"):"")+bossArt(id,big))).join("")}
 
 const opt=(k,a)=>a.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.id=k+"-"+String(v).replace(".","");b.onclick=()=>{S[k]=v;map()};$(k).append(b)});
-opt("who",[["Units",5],["Elites 1 to 6",6],["Elites 7 to 12",7],["Bosses 1 to 5",0],["6 to 10",1],["11 to 15",2],["16 to 19",3],["Faceless One",4]]);opt("look",[["Detailed units",0],["Emoji tokens",1]]);{for(const [t,v] of [["Moving",0],["Ranged",1]]){const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.id="jug-"+v;b.onclick=()=>S.jug!==v&&jug(v);$("jug").append(b)}}opt("big",[["Normal",0],["Worldbound",1]]);
+opt("who",[["Units",5],["Guardians",8],["Elites 1 to 6",6],["Elites 7 to 12",7],["Bosses 1 to 5",0],["6 to 10",1],["11 to 15",2],["16 to 19",3],["Faceless One",4]]);opt("look",[["Detailed units",0],["Emoji tokens",1]]);{for(const [t,v] of [["Moving",0],["Ranged",1]]){const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.id="jug-"+v;b.onclick=()=>S.jug!==v&&jug(v);$("jug").append(b)}}opt("big",[["Normal",0],["Worldbound",1]]);
 for(const r of document.querySelectorAll(".band>.in>.cols"))COL.forEach(([n,c],v)=>{const b=document.createElement("button");b.className="dot";b.dataset.v=v;b.style.background=c;b.setAttribute("aria-label",n);b.onclick=()=>{S.col=v;paint()};r.append(b)});
+[["g",SIDE],["z",DICE]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{S[k]=v;paint()};$("g-"+k).append(b)}));
+$("roll").querySelector("button").onclick=()=>{roll();map()};
 paint();
 /* ---- attacks and Storm surge: one player for all three scenes, nothing runs while they rest ---- */
 const still=matchMedia("(prefers-reduced-motion:reduce)"),fit=(cv,mx)=>{const r=cv.getBoundingClientRect(),d=Math.min(mx||2,devicePixelRatio||1),w=Math.round(r.width*d);if(cv.width!==w){cv.width=w;cv.height=Math.round(r.height*d)}};
 const RUN=new Map(),play=(cv,sc,sp)=>{if(cv.id)fit(cv);cancelAnimationFrame(RUN.get(cv)||0);if(still.matches){sc.draw(sc.hit+.08);return}let t0;const f=now=>{t0=t0||now;const t=(now-t0)/1000*sp;if(t>=sc.len){RUN.delete(cv);sc.rest();return}sc.draw(t);RUN.set(cv,requestAnimationFrame(f))};RUN.set(cv,requestAnimationFrame(f))};
-const FS={a:"foot",d:"monster",r:"hit",s:1},RR=[["Hit","hit"],["Deadly hit","kill"],["Miss","miss"]];
-const scene=()=>atkScene($("fsvg"),$("fcv"),{a:FS.a,d:FS.d,ca:"#3f8fe0",cd:"#d8574d",res:FS.r});
+const FS={a:"foot",d:"monster",r:"hit",s:1,g:"n",z:12},isG=i=>!!UNITART[i].gu,AL=NU.concat(GUARD),RR=[["Hit","hit"],["Deadly hit","kill"],["Miss","miss"]];
+const scene=()=>atkScene($("fsvg"),$("fcv"),{a:FS.a,d:FS.d,ca:isG(FS.a)?gc(FS.g,"#3f8fe0"):"#3f8fe0",cd:isG(FS.d)?gc(FS.g,"#d8574d"):"#d8574d",za:isG(FS.a)?GSIZE[FS.z]:1,zd:isG(FS.d)?GSIZE[FS.z]:1,res:FS.r});
 const fsay=()=>{const A=UNITART[FS.a].n,D=UNITART[FS.d].n;$("fsay").textContent=`The ${A} ${ATK[FS.a].n}. The ${D} ${FS.r==="miss"?DEFN[FS.d].n:FS.r==="hit"?"is knocked back":DIE[FS.d].n}.`};
-const fight=p=>{for(const k of "adrs")for(const b of $("f-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(FS[k])));fsay();document.querySelector(".fight").classList.toggle("wet",FS.a==="warship"||FS.d==="warship");const sc=scene();if(p)play($("fcv"),sc,FS.s);else{fit($("fcv"));sc.draw(0)}};
-[["a",NU.map(i=>[UNITART[i].n,i])],["d",NU.map(i=>[UNITART[i].n,i])],["r",RR],["s",[["Normal",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{FS[k]=v;fight(1)};$("f-"+k).append(b)}));
+const fight=p=>{$("f-g").style.display=$("f-z").style.display=isG(FS.a)||isG(FS.d)?"":"none";for(const k of "adrsgz")for(const b of $("f-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(FS[k])));fsay();document.querySelector(".fight").classList.toggle("wet",FS.a==="warship"||FS.d==="warship");const sc=scene();if(p)play($("fcv"),sc,FS.s);else{fit($("fcv"));sc.draw(0)}};
+[["a",AL.map(i=>[UNITART[i].n,i])],["d",AL.map(i=>[UNITART[i].n,i])],["g",SIDE],["z",DICE],["r",RR],["s",[["Normal",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{FS[k]=v;fight(1)};$("f-"+k).append(b)}));
 $("fgo").onclick=()=>fight(1);fight(0);
 /* the map picture is 1160 x 1050; the spaces are traced from it */
 const MW=1160,SG={land:{box:[360,214,500,420],from:[612,468],enter:[395,560],at:[512,574],to:5,out:[[498,212],[525,212],[585,268],[655,242],[690,252],[705,358],[778,358],[825,415],[815,470],[780,494],[776,562],[696,584],[688,602],[583,632],[562,616],[478,620],[446,585],[460,482],[422,468],[408,385],[437,335],[443,255]],sp:[[[498,212],[525,212],[585,268],[575,357],[555,362],[437,320],[443,255]],[[590,268],[655,242],[690,252],[705,358],[682,383],[576,355]],[[707,362],[778,358],[825,415],[815,470],[780,492],[684,465],[680,388]],[[684,470],[780,494],[776,562],[696,584],[650,502]],[[586,515],[648,502],[692,586],[688,600],[583,632],[562,612]],[[460,482],[533,467],[582,515],[560,618],[478,620],[446,585]],[[437,335],[553,362],[530,465],[460,480],[422,468],[408,385]]]},
@@ -2499,11 +2952,11 @@ const SC={};for(const k in SG){const W=SG[k],E=$("sg-"+k),im=E.querySelector("im
  document.querySelector(`[data-sg=${k}]`).onclick=()=>play(cv,sc,1);document.querySelector(`[data-rg=${k}]`).onclick=()=>play(cr,sc.range,1)}
 /* moves over the map: one way on land, one at sea, both turn round once */
 const MV={land:{box:[180,410,480,360],pts:[[262,560],[395,640],[518,705],[515,560],[395,545]]},sea:{box:[690,0,480,360],pts:[[1096,322],[1040,190],[846,200],[772,90],[985,82]]}},
-MS={u:"foot",n:4,s:MVSPD},mscene=()=>{const W=MV[MOVE[MS.u].sea?"sea":"land"],[x,y,w,h]=W.box,im=document.querySelector("#mscene img");
+MS={u:"foot",n:4,s:MVSPD,g:"o",z:12},mscene=()=>{const W=MV[MOVE[MS.u].sea?"sea":"land"],[x,y,w,h]=W.box,im=document.querySelector("#mscene img");
  im.src=document.querySelector(".map img").src;im.style.cssText=`width:${MW/w*100}%;left:${-x/w*100}%;top:${-y/h*100}%`;$("msvg").setAttribute("viewBox",W.box.join(" "));
- return moveScene($("msvg"),$("mcv"),W,{id:MS.u,c:"#3f8fe0",n:MS.n,big:MS.u in MED})};
-const move=p=>{for(const k of "uns")for(const b of $("m-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(MS[k])));$("msay").textContent=`The ${UNITART[MS.u].n} ${MOVE[MS.u].n}.`;const sc=mscene();fit($("mcv"));if(p)play($("mcv"),sc,MS.s);else sc.draw(0);return sc};
-[["u",NU.map(i=>[UNITART[i].n,i])],["n",[["1 space",1],["2 spaces",2],["4 spaces",4]]],["s",[["Normal",MVSPD],["As in the game today",1]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{MS[k]=v;move(1)};$("m-"+k).append(b)}));
+ return moveScene($("msvg"),$("mcv"),W,{id:MS.u,c:isG(MS.u)?gc(MS.g,"#3f8fe0"):"#3f8fe0",n:MS.n,big:MS.u in MED,z:isG(MS.u)?GSIZE[MS.z]:0})};
+const move=p=>{$("m-g").style.display=$("m-z").style.display=isG(MS.u)?"":"none";for(const k of "unsgz")for(const b of $("m-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(MS[k])));$("msay").textContent=`The ${UNITART[MS.u].n} ${MOVE[MS.u].n}.`;const sc=mscene();fit($("mcv"));if(p)play($("mcv"),sc,MS.s);else sc.draw(0);return sc};
+[["u",AL.map(i=>[UNITART[i].n,i])],["g",SIDE],["z",DICE],["n",[["1 space",1],["2 spaces",2],["4 spaces",4]]],["s",[["Normal",MVSPD],["As in the game today",1]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{MS[k]=v;move(1)};$("m-"+k).append(b)}));
 $("mgo").onclick=()=>move(1);move(0);
 /* tests look at single moments */
 window.ArtTest={move:(o,t)=>{Object.assign(MS,o);const s=move(0);s.draw(t<0?s.T-t:t*s.T);return s.T},scene:(o,t)=>{Object.assign(FS,o);fight(0);const s=scene();s.draw(t);return s.hit},surge:(k,t)=>SC[k].draw(t),range:(k,t)=>SC[k].range.draw(t),running:()=>RUN.size};
