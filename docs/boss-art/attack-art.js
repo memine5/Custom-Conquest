@@ -4,7 +4,8 @@
    Dice hits, fire, sparks, wind and water are drawn on a canvas on top, with the drawing helpers of the game's own battle
    window (KIT: burst, ring, flash, orb, trail, slash, rock from 913-bash-fx.js).
    ATK[id] = {n: what it does, hit: when it lands, at(t) = pose, fx(c, t, S) = effects}; DEFN[id] = {n, at(u, S)} = block or dodge
-   (u = 0 to 1 to 0). A pose is {x, y, r, sx, sy, o, k: {part: [turn, pivot x, pivot y, move x, move y, scale]}}.
+   (u = 0 to 1 to 0). A pose is {x, y, r, sx, sy, o, k: {part: [turn, pivot x, pivot y, move x, move y, scale,
+   flip (-1), see-through]}}; "k-wheel:1" = the second part of that name. DIE[id] = {n, at(v), fx(c, v)} = how it dies, v = seconds after the hit.
    In the scene the attacker stands left and looks right, the target is mirrored. */
 var ARW = 360, ARH = 180, ARG = 152, ARA = 72, ART = 274, ARF = 1;
 /* values over time: [time, value, time, value ...], soft in between */
@@ -370,55 +371,300 @@ function apose(b, P, base, flip) {
   P = P || {};
   b.setAttribute("transform", "translate(" + (base[0] + (flip ? -1 : 1) * (P.x || 0) * (base[3] || 1)).toFixed(1) + "," + (base[1] + (P.y || 0) * (base[3] || 1)).toFixed(1) + ") scale(" + ((flip ? -1 : 1) * base[2] * (P.sx || 1)).toFixed(3) + "," + (base[2] * (P.sy || 1)).toFixed(3) + ") rotate(" + (P.r || 0).toFixed(1) + ") translate(0,-42)");
   b.setAttribute("opacity", P.o === undefined ? 1 : P.o.toFixed(2));
-  var ps = b.__k || (b.__k = [].slice.call(b.querySelectorAll('[class^="k-"]')).map(function (e) { return [e, e.getAttribute("class"), e.getAttribute("transform")]; }));
+  var ps = b.__k, n = {};
+  if (!ps)
+    ps = b.__k = [].slice.call(b.querySelectorAll('[class^="k-"]')).map(function (e) {
+      var c = e.getAttribute("class");
+      n[c] = (n[c] || 0) + 1;
+      return [e, n[c] > 1 ? c + ":" + (n[c] - 1) : c, e.getAttribute("transform"), c];
+    });
   ps.forEach(function (e) {
-    var k = P.k && P.k[e[1]];
-    if (!k) return e[2] ? e[0].setAttribute("transform", e[2]) : e[0].removeAttribute("transform");
-    var s = k[5] === undefined ? 1 : k[5], x = k[1] || 0, y = k[2] || 0;
-    e[0].setAttribute("transform", "translate(" + ((k[3] || 0) + x).toFixed(1) + "," + ((k[4] || 0) + y).toFixed(1) + ") rotate(" + (k[0] || 0).toFixed(1) + ") scale(" + s.toFixed(3) + ") translate(" + -x + "," + -y + ")");
+    var k = P.k && (P.k[e[1]] || P.k[e[3]]);
+    if (!k) {
+      e[0].removeAttribute("opacity");
+      return e[2] ? e[0].setAttribute("transform", e[2]) : e[0].removeAttribute("transform");
+    }
+    var z = k[5] === undefined ? 1 : k[5], x = k[1] || 0, y = k[2] || 0;
+    e[0].setAttribute("transform", "translate(" + ((k[3] || 0) + x).toFixed(1) + "," + ((k[4] || 0) + y).toFixed(1) + ") rotate(" + (k[0] || 0).toFixed(1) + ") scale(" + (z * (k[6] || 1)).toFixed(3) + "," + z.toFixed(3) + ") translate(" + -x + "," + -y + ")");
+    if (k[7] === undefined) e[0].removeAttribute("opacity");
+    else e[0].setAttribute("opacity", k[7].toFixed(2));
   });
 }
-/* the target when the hit lands: knocked back and lit up; a deadly hit makes it fall. The Warship sinks, the Storm Elemental blows apart */
+/* ----- how each unit dies: about one second. x runs towards the attacker in the pose, so minus = away ----- */
+function afade(v, a, b) {
+  return 1 - KIT.seg(v, a, b);
+}
+/* thrown up and landing: height over time, one small bounce */
+function atoss(v, t0, dur, h) {
+  var u = KIT.seg(v, t0, t0 + dur), w = KIT.seg(v, t0 + dur, t0 + dur * 1.45);
+  return -h * 4 * u * (1 - u) - h * 0.7 * w * (1 - w);
+}
+var DIE = {
+  foot: {
+    n: "drops its spear and falls, and its helmet spins away",
+    at: function (v) {
+      var f = KIT.ez(v / 0.5), u = KIT.seg(v, 0.02, 0.62);
+      return { x: 10 * f, r: -84 * f + 5 * abump(v, 0.5, 0.58, 0.6, 0.7), o: afade(v, 0.85, 1.15), k: { "k-ll": [30 * f, -7, 24], "k-lr": [-22 * f, 8, 24], "k-shield": [60 * f, -20, 11, 0, 6 * f], "k-spear": [-14 * f, 28, 6, 4 * f, 0], "k-helm": [-420 * u, 0, -30, -18 * u, 26 * Math.sin(u * 3.14)] } };
+    },
+    fx: function (c, v) { apuff(c, v, 0.45, ART + 36, ARG, 7, 22, "#cdbfa4", 0.5); },
+  },
+  fighter: {
+    n: "is thrown from the saddle, and the horse bolts",
+    at: function (v) {
+      var u = KIT.seg(v, 0, 0.5), go = v > 0.3 ? 1 : 0, s = Math.sin(v * 26) * go, x = -190 * Math.pow(KIT.seg(v, 0.3, 1.15), 1.5), fl = akf(v, [0.14, 1, 0.34, -1]), h = [s * 4 - 24 * abump(v, 0, 0.12, 0.18, 0.32), 0, 42, x, -Math.abs(s) * 8, 1, Math.abs(fl) < 0.08 ? 0.08 : fl];
+      return {
+        k: {
+          "k-horse": h, "k-saddle": h, "k-l1": [s * 32, -26, 12], "k-l3": [s * 26, -18, 14], "k-l2": [-s * 30, 12, 12], "k-l4": [-s * 34, 20, 10],
+          "k-rider": [96 * KIT.ez(u), -4, -20, 26 * u, 48 * KIT.ez(KIT.seg(v, 0.12, 0.5)) + atoss(v, 0, 0.5, 14), 1, 1, afade(v, 0.8, 1.1)],
+          "k-lance": [-120 * u, -26, -8, -8 * u, 44 * KIT.ez(u) + atoss(v, 0, 0.45, 16), 1, 1, afade(v, 0.75, 1.05)],
+        },
+      };
+    },
+    fx: function (c, v) {
+      apuff(c, v, 0.45, ART - 26, ARG, 7, 20, "#cdbfa4", 0.5);
+      for (var i = 0; i < 3; i++) apuff(c, v, 0.45 + i * 0.12, ART + 10 + i * 24, ARG, 4, 13, "#cdbfa4", 0.45);
+    },
+  },
+  wizard: {
+    n: "bursts into sparks, and only the hat floats down",
+    at: function (v) {
+      var u = KIT.seg(v, 0.16, 0.92);
+      return { w: 0.9 * KIT.seg(v, 0.02, 0.2) * afade(v, 0.2, 0.3), k: { "k-rest": [0, 0, 0, 0, 0, 1 + 0.25 * KIT.seg(v, 0.05, 0.28), 1, afade(v, 0.16, 0.3)], "k-hat": [Math.sin(u * 9.4) * 17 * (1 - u * 0.7), 0, -30, Math.sin(u * 9.4) * 14 * (1 - u), 66 * u * u * (3 - 2 * u) - 9 * abump(v, 0, 0.14, 0.18, 0.4), 1, 1, afade(v, 1, 1.25)] } };
+    },
+    fx: function (c, v) {
+      KIT.flash(c, v, 0.12, ART, ARG - 44, 54, "#c9f1ff", 0.35);
+      KIT.burst(c, v, 0.16, ART, ARG - 40, ["#7de8ff", "#fff3b8", "#c8a8ff", "#fff"], 26, 66, 0.75, 4);
+      for (var i = 0; i < 9; i++) {
+        var u = (v - 0.2 - i * 0.04) / 0.7;
+        if (u <= 0 || u >= 1) continue;
+        c.globalAlpha = 1 - u;
+        var x = ART + (KIT.rnd(i * 3 + 1) - 0.5) * 70, y = ARG - 14 - KIT.rnd(i * 7 + 2) * 46 - u * 40, z = 4.4 * (1 - u * 0.6);
+        KIT.trail(c, [[x, y - z], [x, y + z]], "#fff", 1.8);
+        KIT.trail(c, [[x - z, y], [x + z, y]], "#7de8ff", 1.8);
+      }
+      c.globalAlpha = 1;
+    },
+  },
+  rogue: {
+    n: "goes up in smoke, and two daggers drop to the ground",
+    at: function (v) { return { y: 4 * KIT.seg(v, 0, 0.3), sx: 1 + 0.25 * KIT.seg(v, 0.05, 0.4), sy: 1 - 0.3 * KIT.seg(v, 0.05, 0.4), o: afade(v, 0.08, 0.32) }; },
+    fx: function (c, v) {
+      apuff(c, v, 0, ART, ARG - 34, 14, 42, "#5d6274", 0.95);
+      apuff(c, v, 0.12, ART, ARG - 56, 9, 32, "#878ca0", 0.85);
+      [-1, 1].forEach(function (s) {
+        var u = KIT.seg(v, 0.1, 0.55), a = afade(v, 0.95, 1.2);
+        if (u <= 0 || a <= 0) return;
+        c.save();
+        c.globalAlpha = a;
+        c.translate(ART + s * (28 - 6 * u), ARG - 36 + 17 * u * u + atoss(v, 0.1, 0.45, 9));
+        c.rotate(s * (0.5 + u * 2.4 + (u < 1 ? 0 : 0.05 * Math.sin(v * 50) * KIT.cl(1 - (v - 0.55) * 4))));
+        [["M", "#17121c", 1.6], ["m", "#e6edf4", 0]].forEach(function (q) {
+          c.fillStyle = q[1];
+          c.beginPath();
+          c.moveTo(-3 - q[2], 2 + q[2]);
+          c.lineTo(-3 - q[2], -16);
+          c.lineTo(0, -24 - q[2] * 1.6);
+          c.lineTo(3 + q[2], -16);
+          c.lineTo(3 + q[2], 2 + q[2]);
+          c.fill();
+        });
+        c.fillStyle = "#edbf45";
+        c.fillRect(-6, 0, 12, 3.4);
+        c.fillStyle = "#5a3b28";
+        c.fillRect(-2, 3.4, 4, 8);
+        c.restore();
+      });
+    },
+  },
+  priest: {
+    n: "turns into light and rises to the sky",
+    at: function (v) {
+      var u = KIT.seg(v, 0.15, 1);
+      return { w: KIT.seg(v, 0.05, 0.4), y: -62 * u * u, sx: 1 - 0.45 * u, sy: 1 + 0.25 * u, o: afade(v, 0.55, 1), k: { "k-hand": [40 * KIT.seg(v, 0, 0.3), -14, -1] } };
+    },
+    fx: function (c, v) {
+      var a = abump(v, 0.05, 0.35, 0.7, 1.1), i, G;
+      if (a > 0) {
+        G = c.createLinearGradient(ART - 26, 0, ART + 26, 0);
+        G.addColorStop(0, "rgba(255,240,190,0)");
+        G.addColorStop(0.5, "rgba(255,246,214,.6)");
+        G.addColorStop(1, "rgba(255,240,190,0)");
+        c.globalAlpha = a;
+        c.fillStyle = G;
+        c.fillRect(ART - 26, 0, 52, ARG);
+      }
+      for (i = 0; i < 14; i++) {
+        var u = (v - 0.1 - i * 0.045) / 0.65;
+        if (u <= 0 || u >= 1) continue;
+        c.globalAlpha = 1 - u;
+        c.fillStyle = i % 2 ? "#ffe07a" : "#fff";
+        c.beginPath();
+        c.arc(ART + (KIT.rnd(i) - 0.5) * 50, ARG - 8 - u * 96, 2.6, 0, 6.283);
+        c.fill();
+      }
+      c.globalAlpha = 1;
+    },
+  },
+  warship: {
+    n: "breaks in two and sinks", split: 1,
+    at: function (v) {
+      var u = KIT.ez(KIT.seg(v, 0.05, 0.65)), d = 74 * Math.pow(KIT.seg(v, 0.2, 1.15), 1.5);
+      return { k: { "k-half": [-26 * u, -30, 34, -5 * u, d], "k-half:1": [30 * u, 30, 34, 5 * u, d * 1.1] } };
+    },
+    fx: function (c, v) {
+      KIT.burst(c, v, 0.03, ART, ARG - 18, ["#a4703f", "#74492a", "#f6efdc"], 14, 58, 0.7, 4.4);
+      for (var i = 0; i < 12; i++) {
+        var u = (v - 0.3 - i * 0.055) / 0.42;
+        if (u <= 0 || u >= 1) continue;
+        c.globalAlpha = 1 - u;
+        c.strokeStyle = "#e2fbff";
+        c.lineWidth = 1.8;
+        c.beginPath();
+        c.arc(ART + (KIT.rnd(i) - 0.5) * 84, ARG + 4 - u * 10, 2 + 3.5 * u, 0, 6.283);
+        c.stroke();
+      }
+      c.globalAlpha = 1;
+      KIT.ring(c, v, 0.55, ART, ARG + 2, 58, "#e2fbff", 0.7, 3);
+      KIT.ring(c, v, 0.75, ART, ARG + 2, 40, "#e2fbff", 0.55, 2);
+    },
+  },
+  monster: {
+    n: "staggers, drops its club and crashes down",
+    at: function (v) {
+      var u = KIT.seg(v, 0.05, 0.5), f = KIT.seg(v, 0.28, 0.62), st = Math.sin(v * 17) * afade(v, 0.1, 0.34);
+      return { x: 12 * f, r: 9 * st - 88 * f * f + 7 * abump(v, 0.62, 0.7, 0.72, 0.82), o: afade(v, 0.95, 1.25), k: { "k-club": [120 * u, 23, -3, 4 * u, 10 * u], "k-fist": [70 * u, -23, -3], "k-ll": [14 * st, -11, 24], "k-lr": [-14 * st, 12, 24] } };
+    },
+    fx: function (c, v) {
+      apuff(c, v, 0.6, ART + 30, ARG, 12, 38, "#cdbfa4", 0.65);
+      KIT.ring(c, v, 0.6, ART + 26, ARG, 74, "#d9cdb2", 0.5, 4);
+      KIT.burst(c, v, 0.6, ART + 26, ARG - 2, ["#8d8674", "#bdb7a6"], 10, 46, 0.5, 3.6);
+    },
+  },
+  siege: {
+    n: "falls to pieces and its wheels roll off",
+    at: function (v) {
+      var u = KIT.seg(v, 0.02, 0.42), d = u * u, b = 4 * abump(v, 0.42, 0.48, 0.5, 0.58), r = KIT.seg(v, 0.08, 1.15), o = afade(v, 0.85, 1.15);
+      return {
+        k: {
+          "k-deck": [-9 * d, 0, 22, 0, 14 * d - b, 1, 1, o], "k-frame": [-64 * d, -6, 20, -4 * d, 16 * d, 1, 1, o], "k-beam": [220 * u, 11, -27, 30 * u, 62 * d + atoss(v, 0, 0.42, 12), 1, 1, o],
+          "k-arm": [-34 * d, 28, 12, -6 * d, 22 * d, 1, 1, o], "k-rock": [0, 0, 0, -22 * d, 20 * d, 1, 1, o], "k-flag": [70 * d, 36, 16, 6 * d, 16 * d, 1, 1, o],
+          "k-wheel": [-420 * r, 0, 0, -62 * r, 0, 1, 1, o], "k-wheel:1": [380 * r, 0, 0, 56 * r, 0, 1, 1, o],
+        },
+      };
+    },
+    fx: function (c, v) {
+      KIT.burst(c, v, 0.03, ART, ARG - 30, ["#a4703f", "#74492a", "#c3ccd6"], 16, 60, 0.6, 4);
+      apuff(c, v, 0.36, ART, ARG, 11, 36, "#cdbfa4", 0.6);
+    },
+  },
+  storm: {
+    n: "is blown apart into rags of cloud and a last bit of rain",
+    at: function (v) {
+      var u = KIT.seg(v, 0.04, 0.6);
+      return { r: 20 * Math.sin(v * 30) * (1 - u), y: -10 * u, sx: 1 + 0.9 * u, sy: 1 - 0.55 * u, o: afade(v, 0.15, 0.55), k: { "k-bl": [-200 * u, -39, 0, -30 * u, 44 * u * u], "k-br": [200 * u, 40, 0, 30 * u, 44 * u * u] } };
+    },
+    fx: function (c, v) {
+      var i, u, a;
+      for (i = 0; i < 5; i++) {
+        u = (v - 0.05 - i * 0.05) / 0.6;
+        if (u <= 0 || u >= 1) continue;
+        a = i * 1.3 + v * 9;
+        c.globalAlpha = (1 - u) * 0.9;
+        c.strokeStyle = "#e6f6ff";
+        c.lineWidth = 3.4 * (1 - u) + 0.6;
+        c.beginPath();
+        c.ellipse(ART, ARG - 18 - i * 13, 22 + u * 62, 6 + u * 15, 0, a, a + 2.4);
+        c.stroke();
+      }
+      for (i = 0; i < 6; i++) {
+        u = KIT.seg(v, 0.12, 1.1);
+        if (u <= 0 || u >= 1) continue;
+        var s = i % 2 ? 1 : -1, x = ART + s * (8 + i * 5 + u * (26 + i * 9)), y = ARG - 66 + (i % 3) * 13 - u * 8;
+        c.globalAlpha = (1 - u) * 0.95;
+        c.fillStyle = i % 3 ? "#8fa6c4" : "#b9d3ea";
+        c.beginPath();
+        [[0, 0, 8], [8, 2, 6], [-8, 2, 6], [2, -5, 6]].forEach(function (q) { c.moveTo(x + q[0] + q[2], y + q[1]); c.arc(x + q[0], y + q[1], q[2] * (1 - u * 0.4), 0, 6.283); });
+        c.fill();
+      }
+      for (i = 0; i < 16; i++) {
+        u = (v - 0.3 - KIT.rnd(i) * 0.4) / 0.4;
+        if (u <= 0 || u >= 1) continue;
+        c.globalAlpha = 0.9 * (1 - u * 0.5);
+        x = ART + (KIT.rnd(i + 30) - 0.5) * 96;
+        y = ARG - 56 + u * 54;
+        KIT.trail(c, [[x, y], [x - 1.5, y + 7]], "#9fd4f5", 1.8);
+      }
+      c.globalAlpha = 1;
+      if (v > 0.3 && v < 0.42) abolt(c, ART - 16, ARG - 56, ART + 14, ARG - 8, 7, 1.6);
+    },
+  },
+  dragon: {
+    n: "folds its wings, crashes down and burns out to embers",
+    at: function (v) {
+      var u = KIT.seg(v, 0.05, 0.3), f = KIT.seg(v, 0.26, 0.6), d = f * f;
+      return { y: 3 * d, sx: 1 + 0.1 * d, sy: 1 - 0.2 * d + 0.05 * abump(v, 0.6, 0.68, 0.7, 0.8), r: -6 * u + 8 * d, o: afade(v, 0.72, 1.08), k: { "k-head": [-26 * u + 118 * d, 0, 0, 2 * d, 6 * d], "k-jaw": [24 * u * (1 - 0.6 * d), -2, 6], "k-wr": [-26 * u + 86 * d, 13, -6], "k-wl": [26 * u - 86 * d, -13, -6] } };
+    },
+    fx: function (c, v) {
+      apuff(c, v, 0.56, ART, ARG, 12, 42, "#cdbfa4", 0.6);
+      KIT.ring(c, v, 0.56, ART, ARG, 66, "#d9cdb2", 0.45, 4);
+      for (var i = 0; i < 22; i++) {
+        var u = (v - 0.55 - KIT.rnd(i) * 0.3) / 0.6;
+        if (u <= 0 || u >= 1) continue;
+        c.globalAlpha = 1 - u;
+        c.fillStyle = ["#ff7a1a", "#ffc23a", "#ff4a1a"][i % 3];
+        c.beginPath();
+        c.arc(ART + (KIT.rnd(i + 40) - 0.5) * 84 + Math.sin(u * 6 + i) * 5, ARG - 4 - KIT.rnd(i + 80) * 26 - u * 52, 3.2 * (1 - u) + 0.6, 0, 6.283);
+        c.fill();
+      }
+      c.globalAlpha = 1;
+    },
+  },
+};
+/* the target when the hit lands: knocked back and lit up, or its own death */
 function ahurt(id, t, h, kill) {
   var v = t - h;
   if (v < 0) return {};
-  if (!kill) return { x: -20 * akf(v, [0, 0, 0.09, 1, 0.5, 0]), r: -13 * akf(v, [0, 0, 0.1, 1, 0.5, 0]) };
-  var f = KIT.ez(v / 0.5), o = 1 - KIT.seg(v, 0.75, 1.2);
-  if (id === "warship") return { x: -8 * f, y: 34 * KIT.seg(v, 0.1, 1.2), r: -26 * f, o: o };
-  if (id === "storm") return { y: 6 * f, sx: 1 + 0.9 * KIT.seg(v, 0, 0.8), sy: 1 - 0.7 * KIT.seg(v, 0.05, 0.8), o: 1 - KIT.seg(v, 0.3, 0.9) };
-  return { x: 14 * f, r: -86 * f + (v > 0.5 ? 6 * abump(v, 0.5, 0.58, 0.6, 0.7) : 0), y: -4 * f, o: o };
+  if (kill) return DIE[id].at(v);
+  return { x: -20 * akf(v, [0, 0, 0.09, 1, 0.5, 0]), r: -13 * akf(v, [0, 0, 0.1, 1, 0.5, 0]) };
 }
 /* One battle scene. svg = figures, cv = canvas on top; o = {a, d: units, ca, cd: colours, res: "hit" | "kill" | "miss"} */
 function atkScene(svg, cv, o) {
   var ring = function (c, x) {
       return '<ellipse cx="' + x + '" cy="' + (ARG - 1) + '" rx="42" ry="8" fill="' + c + '" fill-opacity=".3" stroke="' + c + '" stroke-width="2.6"/>';
     }, art = function (id, c) { return unitArt(id, c); };
-  svg.innerHTML = "<g>" + ring(o.ca, ARA) + "</g><g>" + ring(o.cd, ART) + "</g><g>" + art(o.d, o.cd) + '</g><g opacity="0">' + art(o.d, o.cd).replace(/fill="(?!none)[^"]*"/g, 'fill="#fff"').replace(/stroke="[^"]*"/g, 'stroke="#fff"') + "</g><g>" + art(o.a, o.ca) + "</g>";
-  var g = svg.children, A = ATK[o.a], D = DEFN[o.d], c = cv.getContext("2d"), miss = o.res === "miss", S = { x: miss ? ART - 38 : ART, y: ARG - 40 + (o.a === "priest" && miss ? -58 : 0), miss: miss };
+  var body = art(o.d, o.cd), kill = o.res === "kill", sink = kill && DIE[o.d].split;
+  /* the ship is there twice, each time only one half shows; the water hides what has sunk */
+  if (sink) body = [["L", "M-90-90H4L-5-40L6-10L-6 12L5 28L-3 60H-90Z"], ["R", "M90-90H3L-6-40L5-10L-7 12L4 28L-4 60H90Z"]].map(function (q) {
+    return '<g class="k-half"><clipPath id="atk' + q[0] + '"><path d="' + q[1] + '"/></clipPath><g clip-path="url(#atk' + q[0] + ')">' + art(o.d, o.cd) + "</g></g>";
+  }).join("");
+  svg.innerHTML = "<g>" + ring(o.ca, ARA) + "</g><g>" + ring(o.cd, ART) + (sink ? '</g><clipPath id="atkW"><path d="M0 0H' + ARW + "V" + (ARG + 5) + 'H0Z"/></clipPath><g clip-path="url(#atkW)"><g>' + body + "</g></g><g opacity=\"0\">" : "</g><g>" + body + '</g><g opacity="0">') + art(o.d, o.cd).replace(/fill="(?!none)[^"]*"/g, 'fill="#fff"').replace(/stroke="[^"]*"/g, 'stroke="#fff"') + "</g><g>" + art(o.a, o.ca) + "</g>";
+  var g = [].filter.call(svg.children, function (e) { return e.tagName === "g"; }), A = ATK[o.a], D = DEFN[o.d], c = cv.getContext("2d"), miss = o.res === "miss", S = { x: miss ? ART - 38 : ART, y: ARG - 40 + (o.a === "priest" && miss ? -58 : 0), miss: miss };
   /* the beam stops on a block, and hits the empty ground when the target steps away */
   if (miss && o.a === "priest") {
     var away = /^(fighter|rogue|warship|siege|storm)$/.test(o.d);
     S.x = ART - (away ? 26 : 0);
     if (away) S.y = ARG;
   }
+  if (sink) g[2] = g[2].firstChild;
   var draw = function (t) {
-    var P = A.at(t), h = A.hit, u = miss ? abump(t, h - 0.3, h - 0.04, h + 0.3, h + 0.75) : 0, T = miss ? D.at(u, t) : ahurt(o.d, t, h, o.res === "kill");
+    var P = A.at(t), h = A.hit, u = miss ? abump(t, h - 0.3, h - 0.04, h + 0.3, h + 0.75) : 0, T = miss ? D.at(u, t) : ahurt(o.d, t, h, kill);
     if (miss && P.x > 60) P.x -= 16 * abump(t, h - 0.4, h, h + 0.3, h + 0.7);
     apose(g[4], P, [ARA, ARG, ARF]);
     apose(g[2], T, [ART, ARG, ARF], 1);
     apose(g[3], T, [ART, ARG, ARF], 1);
-    g[3].setAttribute("opacity", !miss && t > h && t < h + 0.14 ? 0.85 * (1 - (t - h) / 0.14) : 0);
+    g[3].setAttribute("opacity", Math.max((T.w || 0) * (T.o === undefined ? 1 : T.o), !miss && t > h && t < h + 0.14 ? 0.85 * (1 - (t - h) / 0.14) : 0));
     g[0].setAttribute("transform", "translate(" + (P.x || 0).toFixed(1) + ",0)");
-    g[1].setAttribute("opacity", o.res === "kill" ? 1 - KIT.seg(t, h + 0.75, h + 1.2) : 1);
+    g[1].setAttribute("opacity", kill ? 1 - KIT.seg(t, h + 0.75, h + 1.2) : 1);
     var k = cv.width / ARW;
     c.setTransform(k, 0, 0, k, 0, 0);
     c.clearRect(0, 0, ARW, ARH);
     c.lineCap = c.lineJoin = "round";
     if (miss && D.fx) D.fx(c, u, t, h);
     A.fx(c, t, S);
+    if (kill && t > h) DIE[o.d].fx(c, t - h);
     c.globalAlpha = 1;
   };
-  return { draw: draw, hit: A.hit, len: Math.max(2.7, A.hit + 1.35), rest: function () { draw(0); if (o.res === "kill") { [1, 2, 3].forEach(function (i) { g[i].setAttribute("opacity", 0); }); } } };
+  return { draw: draw, hit: A.hit, len: Math.max(2.7, A.hit + 1.45), rest: function () { draw(0); if (kill) { [1, 2, 3].forEach(function (i) { g[i].setAttribute("opacity", 0); }); } } };
 }
 /* ----- Storm surge -----
    W = {box: part of the map, sea, from: [x, y] of the surging unit, own: its space, to: index of the space that is hit, enter: [x, y] the enemy
@@ -489,11 +735,13 @@ function surgeWeather(c, t, W, back) {
     }
     if (hot) (W.sea ? sgSea : sgLand)(c, t, W, m, F[0] > W.at[0] ? -1 : 1, 0);
     c.restore();
-    c.globalAlpha = al * 0.85;
-    c.strokeStyle = hot ? "#fff" : "#cfeeff";
-    c.lineWidth = hot ? 4 : 2;
-    sgPath(c, p);
-    c.stroke();
+    if (hot) {
+      c.globalAlpha = al * 0.85;
+      c.strokeStyle = "#fff";
+      c.lineWidth = 4;
+      sgPath(c, p);
+      c.stroke();
+    }
     c.globalAlpha = 1;
   });
   /* lightning lands with the damage and again right after */
@@ -600,8 +848,74 @@ function sgSea(c, t, W, m, s, back) {
   }
   if (!back) for (i = 0; i < 7; i++) sgWind(c, m[0] - s * (m[2] + 10), y0 + 14 + i * 28, s > 0 ? 0 : Math.PI, m[2] * 2, (t * 1.2 + i * 0.37) % 1, 3, al * 0.9, i % 2);
 }
-/* the whole scene; svg shows the map part with the figures, cv the weather on top, cb the weather behind the figures */
-function surgeScene(svg, cv, cb, W, o) {
+/* ----- the range on the map: a wind line in the owner's colour around the whole range, faint swirls (land) or little waves (sea)
+   inside. u = 0 to 1: it blows in once, then it is a still picture. W.out = the outline of all spaces together. ----- */
+function sgRange(c, W, col, u) {
+  var P = [], O = W.out, i, j, k, L = 0, st = 6;
+  /* corners rounded, then points at even steps */
+  var S = [], n = O.length;
+  for (i = 0; i < n; i++) {
+    var a = O[i], b = O[(i + 1) % n], z = O[(i + n - 1) % n], q = function (w) { var d = Math.hypot(w[0] - a[0], w[1] - a[1]), m = Math.min(0.5, 22 / d); return [a[0] + (w[0] - a[0]) * m, a[1] + (w[1] - a[1]) * m]; }, s = q(z), e = q(b);
+    for (j = 0; j <= 5; j++) { var v = j / 5; S.push([(1 - v) * (1 - v) * s[0] + 2 * v * (1 - v) * a[0] + v * v * e[0], (1 - v) * (1 - v) * s[1] + 2 * v * (1 - v) * a[1] + v * v * e[1]]); }
+  }
+  S.push(S[0]);
+  var rest = 0;
+  for (i = 1; i < S.length; i++) {
+    var dx = S[i][0] - S[i - 1][0], dy = S[i][1] - S[i - 1][1], d = Math.hypot(dx, dy);
+    for (k = rest; k < d; k += st) P.push([S[i - 1][0] + (dx * k) / d, S[i - 1][1] + (dy * k) / d, dy / d, -dx / d]);
+    rest = k - d;
+    L += d;
+  }
+  var N = P.length, at = function (i, off) { var p = P[((Math.round(i) % N) + N) % N]; return [p[0] + p[2] * off, p[1] + p[3] * off]; };
+  if (u <= 0) return;
+  /* a breath of colour in the spaces, so the range still reads at a glance */
+  W.sp.forEach(function (p, k) {
+    var m = sgMid(p), al = KIT.seg(u, 0.1 + 0.08 * k, 0.5 + 0.08 * k), z;
+    c.save();
+    sgPath(c, p);
+    c.clip();
+    c.globalAlpha = 0.17 * al;
+    c.fillStyle = col;
+    c.fill();
+    for (z = 0; z < 4; z++) {
+      var x = m[0] + (KIT.rnd(k * 9 + z) - 0.5) * m[2] * 0.5 + (z % 2 ? 0.46 : -0.46) * m[2], y = m[1] + (z < 2 ? -0.5 : 0.5) * m[3] + (KIT.rnd(k * 5 + z + 3) - 0.5) * 12, r = W.sea ? 10 : 9;
+      var line = [];
+      for (j = 0; j <= 16; j++) {
+        var w = j / 16;
+        if (W.sea) line.push([x - 20 + w * 40, y - Math.abs(Math.sin(w * 6.283)) * 6]);
+        else if (w < 0.45) line.push([x - 26 + (w / 0.45) * 26, y + r + Math.sin(w * 9) * 2]);
+        else { var h = ((w - 0.45) / 0.55) * 5.2, rr = r * (1 - (h / 5.2) * 0.45); line.push([x + Math.sin(h) * rr, y + Math.cos(h) * rr]); }
+      }
+      var cut = line.slice(0, Math.max(2, Math.round(17 * al)));
+      c.globalAlpha = 0.28 * al;
+      KIT.trail(c, cut, "#123543", 4.6);
+      c.globalAlpha = 0.62 * al;
+      KIT.trail(c, cut, "#f2fbff", 2.2);
+    }
+    c.restore();
+  });
+  /* the wind line: long gusts that overlap, weave a little and end in a curl */
+  var gust = Math.max(6, Math.round(L / 118)), len = (N / gust) * 1.22, sh = (1 - KIT.ez(u)) * N * 0.4;
+  [["#0f2530", 9, 0.5], [col, 6, 1], ["#ffffff", 2, 0.95]].forEach(function (lay) {
+    for (i = 0; i < gust; i++) {
+      var al = KIT.seg(u, (i / gust) * 0.55, (i / gust) * 0.55 + 0.35);
+      if (al <= 0) continue;
+      var s0 = (i * N) / gust + sh, pts = [], m = Math.round(len * al), side = i % 2 ? 1 : -1, last;
+      for (j = 0; j <= m; j++) pts.push(at(s0 + j, side * (3 - 7 * (j / len)) + Math.sin(j * 0.42 + i) * 1.6));
+      if (m > 4) {
+        last = pts[pts.length - 1];
+        var p2 = pts[pts.length - 4], ang = Math.atan2(last[1] - p2[1], last[0] - p2[0]);
+        /* the curl turns outward */
+        for (j = 1; j <= 9; j++) { ang -= 0.56; last = [last[0] + Math.cos(ang) * (6.4 - j * 0.42), last[1] + Math.sin(ang) * (6.4 - j * 0.42)]; pts.push(last); }
+      }
+      c.globalAlpha = lay[2] * Math.min(1, al * 2);
+      KIT.trail(c, pts, lay[0], lay[1]);
+    }
+  });
+  c.globalAlpha = 1;
+}
+/* the whole scene; svg shows the map part with the figures, cv the weather on top, cb the weather behind the figures, cr the range (drawn only when it blows in) */
+function surgeScene(svg, cv, cb, cr, W, o) {
   var ring = function (c) { return '<ellipse cy="-1" rx="30" ry="6.4" fill="' + c + '" fill-opacity=".35" stroke="#17121c" stroke-width="4"/><ellipse cy="-1" rx="30" ry="6.4" fill="none" stroke="' + c + '" stroke-width="2.2"/>'; };
   var id = W.sea ? "warship" : "foot", fz = W.sea ? 0.72 : 0.6;
   svg.innerHTML = "<g>" + ring(o.cs) + "</g><g>" + unitArt("storm", o.cs) + "</g><g>" + ring(o.ce) + "</g><g>" + unitArt(id, o.ce) + "</g>";
@@ -624,5 +938,16 @@ function surgeScene(svg, cv, cb, W, o) {
       surgeWeather(c, t, W, !i);
     });
   };
-  return { draw: draw, hit: SURGE_HIT, len: SURGE_LEN, rest: function () { draw(SURGE_LEN); } };
+  var range = function (u) {
+    if (cr.width !== cv.width) { cr.width = cv.width; cr.height = cv.height; }
+    var x = cr.getContext("2d"), k = cr.width / W.box[2];
+    x.setTransform(k, 0, 0, k, -W.box[0] * k, -W.box[1] * k);
+    x.clearRect(W.box[0], W.box[1], W.box[2], W.box[3]);
+    x.lineCap = x.lineJoin = "round";
+    sgRange(x, W, o.cs, u);
+  };
+  return {
+    draw: draw, hit: SURGE_HIT, len: SURGE_LEN, rest: function () { draw(SURGE_LEN); },
+    range: { draw: function (t) { range(t / 1.5); }, hit: 9, len: 1.5, rest: function () { range(1); } },
+  };
 }

@@ -109,9 +109,10 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 <section class="band"><div class="in">
  <h2>Storm surge</h2>
  <p>An enemy moves in next to a Storm Elemental. A light breeze passes over every space it can reach, then the storm breaks over the space with the enemy: leaves and dust on land, waves and spray at sea. The lightning lands together with the damage.</p>
+ <p>The range has a new look too: a wind line in the colour of the owner around all spaces it reaches, with faint swirls on land and small waves at sea. It blows in once and then holds still.</p>
  <div class="two">
-  <div class="tools"><div class="scene" id="sg-land"><img alt="Part of the map around a land space"><canvas aria-hidden="true"></canvas><svg viewBox="0 0 1 1" aria-hidden="true"></svg><canvas aria-hidden="true"></canvas></div><button class="go" data-sg="land">Play on land</button></div>
-  <div class="tools"><div class="scene" id="sg-sea"><img alt="Part of the map around a sea space"><canvas aria-hidden="true"></canvas><svg viewBox="0 0 1 1" aria-hidden="true"></svg><canvas aria-hidden="true"></canvas></div><button class="go" data-sg="sea">Play at sea</button></div>
+  <div class="tools"><div class="scene" id="sg-land"><img alt="Part of the map around a land space"><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><svg viewBox="0 0 1 1" aria-hidden="true"></svg><canvas aria-hidden="true"></canvas></div><div class="row"><button class="go" data-sg="land">Play on land</button><button data-rg="land">Show the range</button></div></div>
+  <div class="tools"><div class="scene" id="sg-sea"><img alt="Part of the map around a sea space"><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><svg viewBox="0 0 1 1" aria-hidden="true"></svg><canvas aria-hidden="true"></canvas></div><div class="row"><button class="go" data-sg="sea">Play at sea</button><button data-rg="sea">Show the range</button></div></div>
  </div>
 </div></section>
 <section class="band deep"><div class="in">
@@ -218,22 +219,23 @@ opt("who",[["Units",5],["Elites 1 to 6",6],["Elites 7 to 12",7],["Bosses 1 to 5"
 for(const r of document.querySelectorAll(".band>.in>.cols"))COL.forEach(([n,c],v)=>{const b=document.createElement("button");b.className="dot";b.dataset.v=v;b.style.background=c;b.setAttribute("aria-label",n);b.onclick=()=>{S.col=v;paint()};r.append(b)});
 paint();
 /* ---- attacks and Storm surge: one player for all three scenes, nothing runs while they rest ---- */
-const still=matchMedia("(prefers-reduced-motion:reduce)"),fit=cv=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d);if(cv.width!==w){cv.width=w;cv.height=Math.round(r.height*d)}};
-const RUN=new Map(),play=(cv,sc,sp)=>{fit(cv);cancelAnimationFrame(RUN.get(cv)||0);if(still.matches){sc.draw(sc.hit+.08);return}let t0;const f=now=>{t0=t0||now;const t=(now-t0)/1000*sp;if(t>=sc.len){RUN.delete(cv);sc.rest();return}sc.draw(t);RUN.set(cv,requestAnimationFrame(f))};RUN.set(cv,requestAnimationFrame(f))};
+const still=matchMedia("(prefers-reduced-motion:reduce)"),fit=(cv,mx)=>{const r=cv.getBoundingClientRect(),d=Math.min(mx||2,devicePixelRatio||1),w=Math.round(r.width*d);if(cv.width!==w){cv.width=w;cv.height=Math.round(r.height*d)}};
+const RUN=new Map(),play=(cv,sc,sp)=>{if(cv.id)fit(cv);cancelAnimationFrame(RUN.get(cv)||0);if(still.matches){sc.draw(sc.hit+.08);return}let t0;const f=now=>{t0=t0||now;const t=(now-t0)/1000*sp;if(t>=sc.len){RUN.delete(cv);sc.rest();return}sc.draw(t);RUN.set(cv,requestAnimationFrame(f))};RUN.set(cv,requestAnimationFrame(f))};
 const FS={a:"foot",d:"monster",r:"hit",s:1},RR=[["Hit","hit"],["Deadly hit","kill"],["Miss","miss"]];
 const scene=()=>atkScene($("fsvg"),$("fcv"),{a:FS.a,d:FS.d,ca:"#3f8fe0",cd:"#d8574d",res:FS.r});
-const fsay=()=>{const A=UNITART[FS.a].n,D=UNITART[FS.d].n;$("fsay").textContent=`The ${A} ${ATK[FS.a].n}. The ${D} ${FS.r==="miss"?DEFN[FS.d].n:FS.r==="hit"?"is knocked back":FS.d==="warship"?"sinks":FS.d==="storm"?"is blown apart":"falls"}.`};
+const fsay=()=>{const A=UNITART[FS.a].n,D=UNITART[FS.d].n;$("fsay").textContent=`The ${A} ${ATK[FS.a].n}. The ${D} ${FS.r==="miss"?DEFN[FS.d].n:FS.r==="hit"?"is knocked back":DIE[FS.d].n}.`};
 const fight=p=>{for(const k of "adrs")for(const b of $("f-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(FS[k])));fsay();document.querySelector(".fight").classList.toggle("wet",FS.a==="warship"||FS.d==="warship");const sc=scene();if(p)play($("fcv"),sc,FS.s);else{fit($("fcv"));sc.draw(0)}};
 [["a",NU.map(i=>[UNITART[i].n,i])],["d",NU.map(i=>[UNITART[i].n,i])],["r",RR],["s",[["Normal",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{FS[k]=v;fight(1)};$("f-"+k).append(b)}));
 $("fgo").onclick=()=>fight(1);fight(0);
 /* the map picture is 1160 x 1050; the spaces are traced from it */
-const MW=1160,SG={land:{box:[360,214,500,420],from:[612,468],enter:[395,560],at:[512,574],to:5,sp:[[[498,212],[525,212],[585,268],[575,357],[555,362],[437,320],[443,255]],[[590,268],[655,242],[690,252],[705,358],[682,383],[576,355]],[[707,362],[778,358],[825,415],[815,470],[780,492],[684,465],[680,388]],[[684,470],[780,494],[776,562],[696,584],[650,502]],[[586,515],[648,502],[692,586],[688,600],[583,632],[562,612]],[[460,482],[533,467],[582,515],[560,618],[478,620],[446,585]],[[437,335],[553,362],[530,465],[460,480],[422,468],[408,385]]]},
-sea:{sea:1,box:[660,0,500,420],from:[1040,190],enter:[735,105],at:[846,192],to:0,sp:[[[775,145],[808,121],[875,124],[921,230],[1002,223],[1031,246],[1039,333],[945,340],[912,245],[828,240],[771,192]],[[672,31],[715,0],[882,0],[910,86],[875,124],[808,121],[775,145],[673,101]],[[882,0],[1135,0],[1146,14],[1132,94],[1027,105],[997,76],[910,86]],[[1031,246],[1138,225],[1160,250],[1160,390],[1132,365],[1040,356]]]}};
-for(const k in SG){const W=SG[k],E=$("sg-"+k),im=E.querySelector("img"),v=E.querySelector("svg"),[cb,cv]=E.querySelectorAll("canvas"),[x,y,w,h]=W.box;
+const MW=1160,SG={land:{box:[360,214,500,420],from:[612,468],enter:[395,560],at:[512,574],to:5,out:[[498,212],[525,212],[585,268],[655,242],[690,252],[705,358],[778,358],[825,415],[815,470],[780,494],[776,562],[696,584],[688,602],[583,632],[562,616],[478,620],[446,585],[460,482],[422,468],[408,385],[437,335],[443,255]],sp:[[[498,212],[525,212],[585,268],[575,357],[555,362],[437,320],[443,255]],[[590,268],[655,242],[690,252],[705,358],[682,383],[576,355]],[[707,362],[778,358],[825,415],[815,470],[780,492],[684,465],[680,388]],[[684,470],[780,494],[776,562],[696,584],[650,502]],[[586,515],[648,502],[692,586],[688,600],[583,632],[562,612]],[[460,482],[533,467],[582,515],[560,618],[478,620],[446,585]],[[437,335],[553,362],[530,465],[460,480],[422,468],[408,385]]]},
+sea:{sea:1,box:[660,0,500,420],from:[1040,190],enter:[735,105],at:[846,192],to:0,out:[[673,101],[672,31],[715,0],[720,-30],[1190,-30],[1190,410],[1132,365],[1040,356],[1039,334],[945,340],[912,245],[828,240],[771,192],[775,145]],sp:[[[775,145],[808,121],[875,124],[921,230],[1002,223],[1031,246],[1039,333],[945,340],[912,245],[828,240],[771,192]],[[672,31],[715,0],[882,0],[910,86],[875,124],[808,121],[775,145],[673,101]],[[882,0],[1135,0],[1146,14],[1132,94],[1027,105],[997,76],[910,86]],[[1031,246],[1138,225],[1160,250],[1160,390],[1132,365],[1040,356]]]}};
+const SC={};for(const k in SG){const W=SG[k],E=$("sg-"+k),im=E.querySelector("img"),v=E.querySelector("svg"),[cr,cb,cv]=E.querySelectorAll("canvas"),[x,y,w,h]=W.box;
  im.src=document.querySelector(".map img").src;im.style.cssText=`width:${MW/w*100}%;left:${-x/w*100}%;top:${-y/h*100}%`;v.setAttribute("viewBox",W.box.join(" "));
- const sc=surgeScene(v,cv,cb,W,{cs:"#3f8fe0",ce:"#d8574d"});fit(cv);sc.draw(0);document.querySelector(`[data-sg=${k}]`).onclick=()=>play(cv,sc,1)}
+ const sc=surgeScene(v,cv,cb,cr,W,{cs:"#3f8fe0",ce:"#d8574d"});SC[k]=sc;fit(cv,1.5);sc.draw(0);sc.range.draw(9);
+ document.querySelector(`[data-sg=${k}]`).onclick=()=>play(cv,sc,1);document.querySelector(`[data-rg=${k}]`).onclick=()=>play(cr,sc.range,1)}
 /* tests look at single moments */
-window.ArtTest={scene:(o,t)=>{Object.assign(FS,o);fight(0);const s=scene();s.draw(t);return s.hit},surge:(k,t)=>{const E=$("sg-"+k),s=surgeScene(E.querySelector("svg"),E.querySelectorAll("canvas")[1],E.querySelector("canvas"),SG[k],{cs:"#3f8fe0",ce:"#d8574d"});s.draw(t)},running:()=>RUN.size};
+window.ArtTest={scene:(o,t)=>{Object.assign(FS,o);fight(0);const s=scene();s.draw(t);return s.hit},surge:(k,t)=>SC[k].draw(t),range:(k,t)=>SC[k].range.draw(t),running:()=>RUN.size};
 $("play").onclick=()=>go($("mp"));
 document.addEventListener("click",e=>{if(e.target.closest("#jsw"))return jug(S.jug?0:1);const f=e.target.closest(".fig");if(f)go(f)});
 map();
