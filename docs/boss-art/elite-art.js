@@ -579,7 +579,7 @@ ATK.hydra = {
     var u = abump(t, 0.12, 0.6, 1.95, 2.6), b = abump(t, 0.88, 1, 1.85, 2.05), w = Math.sin(t * 10) * u, back = 1 - 2 * akf(t, [0.15, 0, 0.6, 1, 2.05, 1, 2.6, 0]), j = Math.sin(t * 44) * 1.2 * b;
     return { x: -10 * abump(t, 0.4, 0.82, 0.9, 1.05) + 8 * b + j, y: -5 * u, r: akf(t, [0.4, 0, 0.85, -7, 1, 5, 1.9, 4, 2.5, 0]), k: {
       "k-h0": [akf(t, [0.3, 0, 0.82, -20, 1, 8, 1.9, 5, 2.5, 0]) + 2.5 * w, 0, 2], "k-h1": [akf(t, [0.3, 0, 0.82, -14, 1, -3, 1.9, -5, 2.5, 0]) - 2.5 * w, -6, 6, 15 * u, -5 * u, 1, Math.abs(back) < 0.1 ? 0.1 : back], "k-h2": [akf(t, [0.3, 0, 0.82, -8, 1, 38, 1.9, 35, 2.5, 0]) + 2 * w, 6, 6, 5 * u, 3 * u],
-      "k-jaw": [26 * b, -2, 6], "k-fire": [0, 0, 0, 0, 0, Math.max(0.001, 1 - KIT.seg(t, 0.3, 0.5) + KIT.seg(t, 2.4, 2.7))], "k-w": [-16 * u - 10 * w, 8, 0], "k-tail": [10 * w, 12, 34] } };
+      "k-jaw": [26 * b, -2, 6], "k-fire": [0, 0, 0, 0, 0, Math.max(0.001, 1 - KIT.seg(t, 0.3, 0.5) + KIT.seg(t, 2.4, 2.7))], "k-w": [-16 * u - 10 * w, 8, 0], "k-tail": [8 * w, -32, 20] } };
   },
   fx: function (c, t, S) {
     var P = this.at(t), q = [apt(P, "k-h0", 33, -48), apt(P, "k-h1", 44, -26), apt(P, "k-h2", 56, -26)], y = [-26, 0, 24], i;
@@ -597,16 +597,30 @@ DIE.hydra = {
   n: "loses one head after another, then its whole body gives way", t: 1.65,
   at: function (v) {
     var d = function (a) { var u = KIT.seg(v, a, a + 0.34); return u * u; }, f = KIT.ez(KIT.seg(v, 0.72, 1.12));
-    return { sy: 1 - 0.34 * f + 0.05 * abump(v, 1.12, 1.18, 1.2, 1.3), sx: 1 + 0.1 * f, r: 2.5 * Math.sin(v * 22) * afade(v, 0.3, 0.8), o: afade(v, 1.4, 1.65), k: { "k-h1": [-80 * d(0.02), -6, 6, 0, 5 * d(0.02)], "k-h2": [82 * d(0.24), 6, 6, 0, 5 * d(0.24)], "k-h0": [-8 * abump(v, 0.3, 0.42, 0.46, 0.6) + 112 * d(0.48), 0, 0, 0, 8 * d(0.48)], "k-jaw": [22, -2, 6], "k-fire": [0, 0, 0, 0, 0, Math.max(0.001, 1 - KIT.seg(v, 0, 0.2))], "k-w": [80 * f, 8, 0, 0, 8 * f], "k-tail": [26 * f, 12, 34] } };
+    return { sy: 1 - 0.34 * f + 0.05 * abump(v, 1.12, 1.18, 1.2, 1.3), sx: 1 + 0.1 * f, r: 2.5 * Math.sin(v * 22) * afade(v, 0.3, 0.8), o: afade(v, 1.4, 1.65), k: { "k-h1": [-80 * d(0.02), -6, 6, 0, 5 * d(0.02)], "k-h2": [82 * d(0.24), 6, 6, 0, 5 * d(0.24)], "k-h0": [-8 * abump(v, 0.3, 0.42, 0.46, 0.6) + 112 * d(0.48), 0, 0, 0, 8 * d(0.48)], "k-jaw": [22, -2, 6], "k-fire": [0, 0, 0, 0, 0, Math.max(0.001, 1 - KIT.seg(v, 0, 0.2))], "k-w": [80 * f, 8, 0, 0, 8 * f], "k-tail": [-22 * f, -32, 20] } };
   },
   fx: function (c, v, z) { apuff(c, v, 0.33, ART + 46, ARG, 5, 16 * z, DUST, 0.4); apuff(c, v, 0.55, ART - 46, ARG, 5, 16 * z, DUST, 0.4); apuff(c, v, 0.8, ART - 36, ARG, 6, 20 * z, DUST, 0.45); apuff(c, v, 1.05, ART, ARG, 14, 48 * z, DUST, 0.6); KIT.ring(c, v, 1.05, ART, ARG, 66 * z, DUST, 0.45, 4); if (v > 0.95) for (var i = 0; i < 3; i++) apuff(c, v, 0.98 + i * 0.07, ART + (i - 1) * 40, ARG - 10, 4, 14, HBR[i][1], 0.5); },
 };
 MOVE.hydra = {
-  n: "stamps ahead with its heads weaving and its wings half open",
-  at: function (m) { var s = Math.sin(m.t * 16) * m.g, q = Math.sin(m.t * 16 + 1.6) * m.g; return { y: -Math.abs(s) * 7, r: 4 * s + 4 * m.g - 4 * m.b, sy: 1 - 0.07 * m.b - 0.05 * m.o, k: { "k-h0": [9 * q + 6 * m.g - 9 * m.b, 0, 2], "k-h1": [-13 * s, -6, 6], "k-h2": [13 * q + 8 * m.g, 6, 6], "k-w": [-20 * m.g - 14 * s, 8, 0], "k-tail": [-16 * q, 12, 34], "k-jaw": [14 * m.b, -2, 6], "k-fire": [0, 0, 0, -8 * m.g, 0] } }; },
+  n: "jumps into the air, flies low with slow, heavy wing beats and lands with a thud",
+  at: function (m) {
+    /* a heavy beat a second at normal speed: a quick stroke down, a slow one up; the body drops between them */
+    var a = m.t * 21, f = Math.sin(a + 0.5 * Math.sin(a)) * m.h, q = Math.sin(a - 1.1) * m.h, r = Math.sin(a - 1.9) * m.h, L = 26 * m.h;
+    return {
+      y: -27 * m.h - 8 * q + 4 * m.o, r: 9 * m.g * m.h - 5 * m.b, sx: 1 + 0.05 * m.b, sy: 1 - 0.13 * m.o - 0.15 * m.b,
+      k: {
+        "k-w": [30 * f + 12 * m.o - 8 * m.h + 24 * m.b, 8, 4, 2 * m.h, -7 * m.h, 1 + 0.32 * m.h], "k-tail": [-24 * m.h + 9 * r, -32, 20], "k-l1": [L + 5 * r, -29, 20, 0, -3 * m.h], "k-l2": [L + 5 * q, 29, 20, 0, -3 * m.h], "k-l3": [L + 5 * q, -20, 20], "k-l4": [L + 5 * r, 20, 20],
+        "k-h0": [-13 * m.g + 5 * q + 14 * m.b, 0, 2], "k-h1": [-17 * m.g + 7 * r + 10 * m.b, -6, 6], "k-h2": [-10 * m.g + 7 * f + 14 * m.b, 6, 6], "k-jaw": [18 * m.b, -2, 6], "k-fire": [0, 0, 0, -10 * m.g, 0],
+      },
+    };
+  },
   fx: function (c, m, at) {
-    mvTrail(c, m, at, 0.19, 0.5, function (u, i) { c.globalAlpha = 0.65 * (1 - u); eoval(c, i % 2 ? 15 : -15, 1, 12 + 32 * u, 4 + 10 * u, DUST, 4 * (1 - u) + 1); for (var j = 0; j < 5; j++) mvPuff(c, u, (i % 2 ? 15 : -15) + Math.cos(j * 1.26) * 32 * Math.sqrt(u), Math.sin(j * 1.26) * 9 * u, 9, DUST, 0.65); });
-    mvStop(c, m, 13, 44, DUST);
+    c.save(); c.translate(m.p[0], m.p[1]); c.scale(m.z, m.z); c.globalAlpha = 0.4 * m.h; eoval(c, 0, 1, 54 - 5 * m.h, 10, "#0a0a14"); c.restore();
+    /* the set-off, and wind that the wings press onto the ground */
+    c.save(); c.translate(at(0)[0], at(0)[1]); c.scale(m.z, m.z); apuff(c, m.t, 0.02, 0, 0, 12, 50, DUST, 0.5); c.restore();
+    mvTrail(c, m, at, 0.15, 0.4, function (u, i) { if (m.g <= 0 && u < 0.3) return; c.globalAlpha = 0.6 * (1 - u); eoval(c, 0, 2, 30 + 34 * u, 7 + 9 * u, "#f6ead0", 3.4 * (1 - u) + 0.8); for (var j = 0; j < 6; j++) mvPuff(c, u, Math.cos(j * 1.05) * (26 + 30 * u), Math.sin(j * 1.05) * (6 + 8 * u), 7, DUST, 0.5); });
+    mvStop(c, m, 17, 60, DUST);
+    if (m.b > 0) { c.save(); c.translate(m.p[0], m.p[1]); c.scale(m.z, m.z); KIT.ring(c, m.t, m.T, 0, 2, 92, "#f6ead0", 0.45, 5); c.restore(); }
   },
 };
 

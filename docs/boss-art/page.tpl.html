@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Boss and unit art</title>
-<meta name="claude:search" content="Review page for the new figures of the board game Custom Conquest: 10 units and 11 elites with their attack, block, death and move animations, five dungeon guardians in a neutral, a friendly and a corrupted version, 11 elites and the Abomination in the colour of their owner, a Storm surge on land and at sea, 19 world bosses with their Worldbound versions and the four stages of the Faceless One. The Juggernaut switches between a ram and a trebuchet. The figures also stand on a picture of the game map, next to the emoji tokens.">
+<meta name="claude:search" content="Review page for the new figures of the board game Custom Conquest: 10 units and 11 elites with their attack, block, death, move and recruit animations, five dungeon guardians in a neutral, a friendly and a corrupted version, 11 elites and the Abomination in the colour of their owner, a Storm surge on land and at sea, 19 world bosses with their Worldbound versions and the four stages of the Faceless One. The Juggernaut switches between a ram and a trebuchet. The figures also stand on a picture of the game map, next to the emoji tokens.">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--sea:#123543;--deep:#0c2530;--ink:#f4ecd8;--soft:#bcd0d2;--sand:#e0bd72;--red:#d8574d}
@@ -40,7 +40,7 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 .fight{aspect-ratio:2/1;background:linear-gradient(#274a58 0 76%,#3d5a4c 76%)}.fight.wet{background:linear-gradient(#274a58 0 76%,#1f6f8c 76%)}
 @media(min-width:821px){.stage{position:sticky;top:16px;align-self:start}}
 @media(max-width:820px){.stage{order:-1;position:sticky;top:0;z-index:2;background:var(--deep);padding-block:8px;gap:8px}}
-.s2{background:var(--band,#123543)}#mscene{aspect-ratio:4/3}#msay{min-height:3em}
+.s2{background:var(--band,#123543)}#mscene,#cscene{aspect-ratio:4/3}#msay,#csay{min-height:3em}
 #sg-land,#sg-sea{aspect-ratio:25/21}.scene>img{position:absolute;display:block;max-width:none}#fsay{min-height:3em}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
 /* a short move, then still */
@@ -91,6 +91,25 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
   <p class="dk">The map is a picture from the game with normal unit tokens on it. The HP numbers are examples.</p>
  </div>
  <div class="map"><img alt="A piece of the game map with unit tokens" src="%MAP%"><svg id="mp" viewBox="0 0 540 488.8" aria-label="Figures on the map"></svg></div>
+</div></section>
+<section class="band deep"><div class="in">
+ <h2>The recruits</h2>
+ <p>How a unit arrives when you buy it. Units take one second, elites two, and guardians a little over one. If you buy several of one type, one figure arrives and then the number pops up.</p>
+ <div class="top">
+  <div class="tools">
+   <div class="row names" id="c-u"></div>
+   <div class="row" id="c-g"><b>The guardian is</b></div>
+   <div class="row" id="c-z"><b>Its highest die</b></div>
+   <div class="row" id="c-n"><b>How many</b></div>
+   <div class="row" id="c-v"><b>View</b></div>
+   <div class="row" id="c-s"><b>Speed</b></div>
+  </div>
+  <div class="tools stage">
+   <div class="scene" id="cscene"><img alt="The space where the unit arrives"><canvas id="cbk" aria-hidden="true"></canvas><svg id="csvg" aria-hidden="true"></svg><canvas id="cfr" aria-hidden="true"></canvas></div>
+   <p id="csay" aria-live="polite"></p>
+   <div class="row"><button class="go" id="cgo">Play the arrival</button></div>
+  </div>
+ </div>
 </div></section>
 <section class="band deep"><div class="in">
  <h2>The attacks</h2>
@@ -288,8 +307,16 @@ const move=p=>{$("m-g").style.display=$("m-z").style.display=isG(MS.u)?"":"none"
 names("m-u",i=>{MS.u=i;move(1)},EL.filter(i=>MOVE[i]));
 [["g",SIDE],["z",DICE],["n",[["1 space",1],["2 spaces",2],["4 spaces",4]]],["s",[["Normal",MVSPD],["As in the game today",1]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{MS[k]=v;move(1)};$("m-"+k).append(b)}));
 $("mgo").onclick=()=>move(1);move(0);
+/* arrivals: one space on land, one at sea; the closer view shows half as much of the map */
+const CP={land:[395,640],sea:[1040,190]},CS={u:"hydra",n:1,v:1,s:1,g:"o",z:12},cscene=()=>{const C=COME[CS.u],at=CP[C.sea?"sea":"land"],w=CS.v===1?480:230,h=w*.75,B=[Math.min(at[0]-w/2,MW-w),Math.max(0,at[1]-h*(CS.v===1?.62:.8)),w,h],im=document.querySelector("#cscene img");
+ im.src=document.querySelector(".map img").src;im.style.cssText=`width:${MW/w*100}%;left:${-B[0]/w*100}%;top:${-B[1]/h*100}%`;$("csvg").setAttribute("viewBox",B.join(" "));fit($("cbk"));fit($("cfr"));
+ return comeScene($("csvg"),$("cbk"),$("cfr"),{box:B,at},{id:CS.u,c:isG(CS.u)?gc(CS.g,"#3f8fe0"):"#3f8fe0",n:CS.n,big:CS.u in MED,z:isG(CS.u)?GSIZE[CS.z]:isE(CS.u)?.387/.27:0})};
+const come=p=>{$("c-g").style.display=$("c-z").style.display=isG(CS.u)?"":"none";for(const k of "unvsgz")for(const b of $("c-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(CS[k])));$("csay").textContent=`The ${nm(CS.u)} ${COME[CS.u].n}.`;const sc=cscene();if(p)play($("cfr"),sc,CS.s);else sc.rest();return sc};
+names("c-u",i=>{CS.u=i;come(1)},EL);
+[["g",SIDE],["z",DICE],["n",[["1",1],["5",5],["20",20]]],["v",[["Size in the game",1],["Closer",2]]],["s",[["Normal",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{CS[k]=v;come(1)};$("c-"+k).append(b)}));
+$("cgo").onclick=()=>come(1);come(0);
 /* tests look at single moments */
-window.ArtTest={move:(o,t)=>{Object.assign(MS,o);const s=move(0);s.draw(t<0?s.T-t:t*s.T);return s.T},scene:(o,t)=>{Object.assign(FS,o);fight(0);const s=scene();s.draw(t);return s.hit},surge:(k,t)=>SC[k].draw(t),range:(k,t)=>SC[k].range.draw(t),running:()=>RUN.size};
+window.ArtTest={come:(o,t)=>{Object.assign(CS,o);const s=come(0);s.draw(t<0?s.T-t:t*s.T);return s.T},move:(o,t)=>{Object.assign(MS,o);const s=move(0);s.draw(t<0?s.T-t:t*s.T);return s.T},scene:(o,t)=>{Object.assign(FS,o);fight(0);const s=scene();s.draw(t);return s.hit},surge:(k,t)=>SC[k].draw(t),range:(k,t)=>SC[k].range.draw(t),running:()=>RUN.size};
 $("play").onclick=()=>go($("mp"));
 document.addEventListener("click",e=>{if(e.target.closest("#jsw"))return jug(S.jug?0:1);const f=e.target.closest(".fig");if(f)go(f)});
 map();
