@@ -44,6 +44,8 @@ function csplash(c, t, t0, x, w, h, n) {
   for (var i = 0; i < n; i++) { var a = (i / (n - 1) - 0.5) * 2, s = 0.6 + 0.6 * KIT.rnd(i); c.globalAlpha = 1 - u * u; eoval(c, x + a * w * u * s, -h * s * 4 * u * (1 - u) * (1 - 0.5 * Math.abs(a)) - 2, 4.4 * (1 - u * 0.5), 5.4 * (1 - u * 0.5), i % 3 ? FOAM : "#9fd4f5"); }
   c.globalAlpha = 1;
 }
+/* the normal speed of the arrivals (Mitch: between the old normal, 1, and slow, .35) */
+var CMSPD = 0.65;
 var COME = {
   /* ---------- units: one second ---------- */
   foot: {

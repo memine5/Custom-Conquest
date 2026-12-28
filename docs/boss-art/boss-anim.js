@@ -423,11 +423,11 @@ MOVE.sleet = {
   },
 };
 MOVE.smoke = {
-  n: "melts into smoke and takes shape again on every space",
-  at: function (m) { var q = Math.abs(Math.cos((m.t / 0.37) * 3.1416)), a = 1 - (1 - q * q) * 0.95 * Math.min(1, m.h * 1.6); return { o: a, y: -4 * (1 - a), r: 9 * m.g, sx: 1 + 0.3 * (1 - a), k: { "k-scarf": [(-14 + 9 * Math.sin(m.t * 26)) * m.g, 15, -14, 0, 0, 1, m.g > 0.3 ? -1 : 1], "k-al": [30 * m.g - 40 * m.b, -18, -4], "k-ar": [26 * m.g - 40 * m.b, 20, -2] } }; },
+  n: "melts into smoke and stays out of sight until it arrives",
+  at: function (m) { var a = 1 - Math.min(1, m.h * 1.6); return { o: a, y: -4 * (1 - a), r: 9 * m.g, sx: 1 + 0.3 * (1 - a), k: { "k-scarf": [(-14 + 9 * Math.sin(m.t * 26)) * m.g, 15, -14, 0, 0, 1, m.g > 0.3 ? -1 : 1], "k-al": [30 * m.g - 40 * m.b, -18, -4], "k-ar": [26 * m.g - 40 * m.b, 20, -2] } }; },
   fx: function (c, m, at) {
     mvTrail(c, m, at, 0.028, 0.62, function (u, i) { c.globalAlpha = 0.62 * (1 - u); eoval(c, (KIT.rnd(i) - 0.5) * 30, -8 - 46 * KIT.rnd(i + 5) - 8 * u, 12 + 13 * u, 10 + 11 * u, i % 3 ? "#34304a" : "#8f8aa3"); });
-    c.save(); c.translate(m.p[0], m.p[1]); c.scale(m.z, m.z); var q = Math.abs(Math.cos((m.t / 0.37) * 3.1416)); bstalk(c, 0, -63, 1.1, (1 - q * q) * Math.min(1, m.h * 1.6)); c.restore(); mvStop(c, m, 11, 46, "#6d6880");
+    c.save(); c.translate(m.p[0], m.p[1]); c.scale(m.z, m.z); bstalk(c, 0, -63, 1.1, 0.75 * Math.min(1, m.h * 1.6)); c.restore(); mvStop(c, m, 11, 46, "#6d6880");
   },
 };
 MOVE.spark = {

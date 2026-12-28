@@ -657,7 +657,7 @@ function ahurt(id, t, h, kill, A) {
     });
     return P;
   }
-  if (kill) return DIE[id].at(v);
+  if (kill) return (A.slain && !bs ? A.slain : DIE[id]).at(v);
   /* a boss only sways */
   if (bs) return { x: -8 * akf(v, [0, 0, 0.09, 1, 0.55, 0]), r: -5 * akf(v, [0, 0, 0.1, 1, 0.55, 0]) };
   if (A.hurt) return A.hurt(v);
@@ -671,10 +671,10 @@ function atkScene(svg, cv, o) {
   var ring = function (c, x, z) {
       return '<ellipse cx="' + x + '" cy="' + (ARG - 1) + '" rx="' + 42 * z + '" ry="' + 8 * z + '" fill="' + c + '" fill-opacity=".3" stroke="' + c + '" stroke-width="2.6"/>';
     }, art = function (id, c, v) { return unitArt(id, c, v ? "tre" : "ram"); };
-  var A = ATK[o.a].vs ? ATK[o.a].vs[o.va || 0] : ATK[o.a], D = DEFN[o.d], kill = o.res === "kill", sink = kill && DIE[o.d].split, end = (kill && DIE[o.d].t) || 1.2, c = cv.getContext("2d"), miss = o.res === "miss", dcol = D0.gu && gcol(o.d, o.cd);
+  var A = ATK[o.a].vs ? ATK[o.a].vs[o.va || 0] : ATK[o.a], D = DEFN[o.d], kill = o.res === "kill", X = kill && (A.slain && !D0.bs ? A.slain : DIE[o.d]), sink = kill && X.split, end = (kill && X.t) || 1.2, c = cv.getContext("2d"), miss = o.res === "miss", dcol = D0.gu && gcol(o.d, o.cd);
   /* a boss hits everyone in one go: xs = where they stand, one after another in time (A.lag) */
   var xs = A0.bs && o.n === 3 ? (o.va ? [252, 322, 392] : [232, 302, 372]) : [A0.bs && o.va ? 298 : ART], lag = A.lag === undefined ? 0.16 : A.lag, HT = xs.map(function (x, i) { return A.hit + i * lag; });
-  var S = { ca: o.ca, x: miss ? ART - 38 : ART, y: ARG - 40 * zd + (o.a === "priest" && miss ? -58 : 0), miss: miss, z: za, zd: zd, col: A0.gu && gcol(o.a, o.ca), big: o.va, xs: xs, ht: HT };
+  var S = { ca: o.ca, x: miss ? ART - 38 : ART, y: ARG - 40 * zd + (o.a === "priest" && miss ? -58 : 0), miss: miss, z: za, zd: zd, col: A0.gu && gcol(o.a, o.ca), big: o.va, xs: xs, ht: HT, tb: D0.bs, kill: kill };
   /* when something rolling over the ground from x0 (at t0) gets to x: it meets every target at its hit */
   S.tx = function (x, x0, t0) { return x <= xs[0] ? t0 + ((HT[0] - t0) * (x - x0)) / (xs[0] - x0) : HT[0] + ((x - xs[0]) / 70) * lag; };
   /* the beam stops on a block, and hits the empty ground when the target steps away */
@@ -688,16 +688,20 @@ function atkScene(svg, cv, o) {
   if (sink) body = [["L", "M-90-90H4L-5-40L6-10L-6 12L5 28L-3 60H-90Z"], ["R", "M90-90H3L-6-40L5-10L-7 12L4 28L-4 60H90Z"]].map(function (q) {
     return '<g class="k-half"><clipPath id="atk' + q[0] + '"><path d="' + q[1] + '"/></clipPath><g clip-path="url(#atk' + q[0] + ')">' + art(o.d, o.cd) + "</g></g>";
   }).join("");
-  svg.innerHTML = "<g>" + ring(o.ca, ARA, za) + "</g>" + xs.map(function (x) {
-    return '<g data-t="r">' + ring(o.cd, x, zd) + "</g>" + (sink ? '<clipPath id="atkW"><path d="M-60 0H' + (ARW + 60) + "V" + (ARG + 5) + 'H-60Z"/></clipPath><g data-t="s" clip-path="url(#atkW)"><g>' + body + "</g></g>" : '<g data-t="b">' + body + "</g>") + '<g data-t="w" opacity="0">' + white + "</g>";
+  /* a boss that slices: the target lies in five slanted strips over a blue and a pink shadow of itself. A boss that copies itself: one more figure for each target */
+  var cut = A.cut && !miss && !D0.bs, twin = A.twin ? art(o.a, o.ca, o.va) : "";
+  var strips = cut ? ["#3fe0ff", "#ff3f9a"].map(function (q) { return "<g>" + white.replace(/"#fff"/g, '"' + q + '"') + "</g>"; }).join("") + [0, 1, 2, 3, 4].map(function (q) { var y = -96 + q * 30; return '<g><clipPath id="atkC' + q + '"><path d="M-110 ' + (y + 12) + "L110 " + (y - 12) + "V" + (y + 18) + "L-110 " + (y + 42) + 'Z"/></clipPath><g clip-path="url(#atkC' + q + ')">' + body + "</g></g>"; }).join("") : "";
+  svg.innerHTML = "<g>" + ring(o.ca, ARA, za) + "</g>" + (twin ? xs.map(function () { return '<g data-t="z" opacity="0">' + twin + "</g>"; }).join("") : "") + xs.map(function (x) {
+    return '<g data-t="r">' + ring(o.cd, x, zd) + "</g>" + (sink ? '<clipPath id="atkW"><path d="M-60 0H' + (ARW + 60) + "V" + (ARG + 5) + 'H-60Z"/></clipPath><g data-t="s" clip-path="url(#atkW)"><g>' + body + "</g></g>" : '<g data-t="b">' + body + "</g>") + '<g data-t="w" opacity="0">' + white + "</g>" + (cut ? '<g data-t="c" opacity="0">' + strips + "</g>" : "");
   }).join("") + '<g data-t="a">' + art(o.a, o.ca, o.va) + "</g>";
-  var all = function (k) { return [].slice.call(svg.querySelectorAll('[data-t="' + k + '"]')); }, ra = svg.firstChild, fa = all("a")[0], R = all("r"), B = sink ? all("s").map(function (e) { return e.firstChild; }) : all("b"), W = all("w");
+  var all = function (k) { return [].slice.call(svg.querySelectorAll('[data-t="' + k + '"]')); }, ra = svg.firstChild, fa = all("a")[0], R = all("r"), B = sink ? all("s").map(function (e) { return e.firstChild; }) : all("b"), W = all("w"), C = all("c"), Z = all("z");
   var draw = function (t) {
     var P = A.at(t, S);
     ARZ = za;
     /* bigger figures stop earlier; what goes through its target is stopped by a block */
     if (A.over) { if (A.over < 2 && miss && P.x > 118 && !D.away) P.x = 118; }
     else if (P.x > 0) P.x -= (za + zd - 2) * 34 * Math.min(1, P.x / 60);
+    if (A.over === 1 && miss && !D.away) P.x = Math.min(P.x, xs[0] - 72 - 84);
     if (miss && P.x > 60 && !A.over) P.x -= 16 * abump(t, A.hit - 0.4, A.hit, A.hit + 0.3, A.hit + 0.7);
     apose(fa, P, [ARA, ARG, ARF * za]);
     ra.setAttribute("transform", "translate(" + (P.x || 0).toFixed(1) + ",0)");
@@ -712,16 +716,26 @@ function atkScene(svg, cv, o) {
       apose(W[i], T, [x, ARG, ARF * zd], 1);
       W[i].setAttribute("opacity", Math.max((T.w || 0) * (T.o === undefined ? 1 : T.o), !miss && t > h && t < h + 0.14 ? 0.85 * (1 - (t - h) / 0.14) : 0));
       R[i].setAttribute("opacity", kill ? 1 - KIT.seg(t, h + end - 0.45, h + end) : 1);
+      if (cut) {
+        var on = v > A.hit && (kill || v < A.hit + A.cut.t);
+        C[i].setAttribute("opacity", on ? 1 : 0);
+        if (on) {
+          B[i].setAttribute("opacity", 0);
+          C[i].setAttribute("transform", "translate(" + x + "," + ARG + ") scale(" + -ARF * zd + "," + ARF * zd + ") translate(0,-42)");
+          [].forEach.call(C[i].children, function (e, j) { var q = A.cut.at(v - A.hit, j - 2, kill); e.setAttribute("transform", "translate(" + q[0].toFixed(1) + "," + q[1].toFixed(1) + ")"); e.setAttribute("opacity", q[2].toFixed(2)); });
+        }
+      }
+      if (Z[i]) { G = A.twin(v, miss, xs.length > 1, za); apose(Z[i], G, [miss ? x - (za + zd) * 32 : x + 26 + za * 25, ARG, ARF * za * (xs.length > 1 ? 0.8 : 0.92)], !miss); }
       return u;
     });
     var each = function (fn) { xs.forEach(function (x, i) { c.save(); c.translate(x - ART, 0); fn(i); c.restore(); }); };
     if (miss && D.fx) each(function (i) { D.fx(c, U[i], t, HT[i], zd, dcol); });
     A.fx(c, t, S);
     c.globalAlpha = 1;
-    if (kill) each(function (i) { if (t > HT[i]) DIE[o.d].fx(c, t - HT[i], zd, dcol); });
+    if (kill) each(function (i) { if (t > HT[i]) X.fx(c, t - HT[i], zd, dcol, S); });
     c.globalAlpha = 1;
   };
-  return { draw: draw, hit: A.hit, len: Math.max(2.7, HT[HT.length - 1] + end + 0.25, A.end || 0), rest: function () { draw(0); if (kill) R.concat(B, W).forEach(function (e) { e.setAttribute("opacity", 0); }); } };
+  return { draw: draw, hit: A.hit, len: Math.max(2.7, HT[HT.length - 1] + Math.max(end, A.back || 0) + 0.25, A.end || 0), rest: function () { draw(0); if (kill) R.concat(B, W, C).forEach(function (e) { e.setAttribute("opacity", 0); }); } };
 }
 /* ----- Moves over the map -----
    MOVE[id] = {n, at(m), fx(c, m, at)}: m = {t, T: how long the way takes (as in the game: 0.24 s a space and 0.13 s between two),
