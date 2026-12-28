@@ -331,6 +331,7 @@ var UNITART = {};
 })();
 /* the figure as SVG content in the owner's colour; shape = "ram" or "tre" for the Juggernaut */
 function unitArt(id, col, shape) {
+  if (UNITART[id].bs) return bossArt(id, shape === "tre");
   if (UNITART[id].mk) return UNITART[id].mk(col);
   return UNITART[id].m.replace(/"@"/g, '"' + col + '"').replace('class="jug ram"', 'class="jug ' + (shape || "ram") + '"');
 }

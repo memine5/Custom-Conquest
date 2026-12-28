@@ -94,12 +94,13 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 </div></section>
 <section class="band deep"><div class="in">
  <h2>The recruits</h2>
- <p>How a unit arrives when you buy it. Units take one second, elites two, and guardians a little over one. If you buy several of one type, one figure arrives and then the number pops up.</p>
+ <p>How a unit arrives when you buy it. Units take one second, elites two, guardians a little over one, and world bosses two and a half. If you buy several of one type, one figure arrives and then the number pops up.</p>
  <div class="top">
   <div class="tools">
    <div class="row names" id="c-u"></div>
    <div class="row" id="c-g"><b>The guardian is</b></div>
    <div class="row" id="c-z"><b>Its highest die</b></div>
+   <div class="row" id="c-b"><b>Version of the boss</b></div>
    <div class="row" id="c-n"><b>How many</b></div>
    <div class="row" id="c-v"><b>View</b></div>
    <div class="row" id="c-s"><b>Speed</b></div>
@@ -113,7 +114,7 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 </div></section>
 <section class="band deep"><div class="in">
  <h2>The attacks</h2>
- <p>Choose who attacks, who is the target and how the roll ends. One figure attacks for its whole stack. Elites take about half a second longer than units and hit harder.</p>
+ <p>Choose who attacks, who is the target and how the roll ends. One figure attacks for its whole stack. Elites take about half a second longer than units and hit harder. World bosses take longer still and hit everyone in front of them at once. The first six bosses are ready.</p>
  <div class="top">
   <div class="tools">
    <h3>Attacker</h3><div class="row names" id="f-a"></div>
@@ -122,6 +123,8 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
    <h3>Target</h3><div class="row names" id="f-d"></div>
    <div class="row" id="f-g"><b>The guardian is</b></div>
    <div class="row" id="f-z"><b>Its highest die</b></div>
+   <div class="row" id="f-b"><b>Version of the boss</b></div>
+   <div class="row" id="f-n"><b>Targets of the boss</b></div>
    <div class="row" id="f-r"><b>The roll</b></div>
    <div class="row" id="f-s"><b>Speed</b></div>
   </div>
@@ -140,6 +143,7 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
    <div class="row names" id="m-u"></div>
    <div class="row" id="m-g"><b>The guardian is</b></div>
    <div class="row" id="m-z"><b>Its highest die</b></div>
+   <div class="row" id="m-b"><b>Version of the boss</b></div>
    <div class="row" id="m-n"><b>How far</b></div>
    <div class="row" id="m-s"><b>Speed</b></div>
   </div>
@@ -239,6 +243,10 @@ var BOSSART = {};
   var o = BA.o, p = BA.p, l = BA.l, c = BA.c, e = BA.e, g = BA.g, m = BA.m, at = BA.at, eye = BA.eye;
   /* the eye of the awakening effect (fxAwaken in 938): almond, green iris, tall slit, a turning ring of runes. Used by the last
      Faceless One stages and the Drowned Choir. w, h = half width and height, r = iris, gone = runes that are missing */
+  /* the same part on both sides, each with a name of its own (r = on the right, k = its mirror image) */
+  var two = function (r, k, s) {
+    return g(r, s) + '<g transform="scale(-1,1)">' + g(k, s) + "</g>";
+  };
   var RUNES = ["M-1.6 2V-2L1.4 0", "M0 2.2V-2.2M-1.7-.8L1.7 .8", "M-1.5 2V-2H1.5V2", "M0 2.2V-2.2M-1.7-1.2L0 .4L1.7-1.2", "M-1.6-2L1.6 2M1.6-2L-1.6 2", "M-1.4 2V-2L1.5-.9L-1.4 .3"];
   var lid = function (w, h) {
     return "M" + -w + " 0Q0 " + -2 * h + " " + w + " 0Q0 " + 2 * h + " " + -w + " 0Z";
@@ -274,9 +282,8 @@ var BOSSART = {};
   BOSSART.stone = {
     n: "Mountain Warden", c: "#9aa0a6",
     m:
-      m(p("M34 10L46-6L60 0L62 18L50 26L38 22Z", "#858b92", o, 2) + p("M46-6L60 0L62 18L50 26L52 8Z", "#666b73")) +
-      m(p("M42 22L58 18L66 30L60 42H42L36 32Z", "#747a81", o, 2) + p("M58 18L66 30L60 42H50L54 30Z", "#565b63")) +
-      g("a-br",
+      two("k-ar", "k-al", p("M34 10L46-6L60 0L62 18L50 26L38 22Z", "#858b92", o, 2) + p("M46-6L60 0L62 18L50 26L52 8Z", "#666b73") + p("M42 22L58 18L66 30L60 42H42L36 32Z", "#747a81", o, 2) + p("M58 18L66 30L60 42H50L54 30Z", "#565b63")) +
+      g("k-body", g("a-br",
         p("M-32 42L-42 8L-32-14L-19-19L-12-42L0-56L12-42L19-20L33-14L42 8L32 42Z", "#8b9198", o, 2.2) +
           p("M0-56L12-42L19-20L33-14L42 8L32 42H8L15 12L6-10L9-30Z", "#686e76") +
           p("M-32-14L-19-19L-14-8L-26 4L-38-1Z", "#a6acb2") +
@@ -285,17 +292,17 @@ var BOSSART = {};
           p("M-15-25L15-25L12-10L4-7L0-10L-4-7L-12-10Z", "#23262b", o, 1) +
           p("M-16-26L-3-21L0-24L3-21L16-26L14-30H-14Z", "#a6acb2", o, 1.2)
       ) +
-      eye(-7, -16, 4, "#ffc04a", 0) + eye(7, -16, 4, "#ffc04a", 0) +
-      g("a-fl", l("M-10 6L0 0L10 6L6 17H-6ZM0 0V10M-16 24L-8 28M16 24L8 28M0 22V32", "#ffc04a", 2.2)) +
+      g("k-eye", eye(-7, -16, 4, "#ffc04a", 0) + eye(7, -16, 4, "#ffc04a", 0)) +
+      g("k-core", g("a-fl", l("M-10 6L0 0L10 6L6 17H-6ZM0 0V10M-16 24L-8 28M16 24L8 28M0 22V32", "#ffc04a", 2.2))) +
       l("M-26 12L-20 20L-24 30M27 14L22 24L26 32M-12-4L-17 3", "#4b5057", 1.5) +
-      at(pine, [[-30, -19, 0.8], [-39, -8, 0.6]]),
+      at(pine, [[-30, -19, 0.8], [-39, -8, 0.6]])),
     b:
       p("M-66 40L-56-22L-46-36L-38-14L-26-60L-14-30L0-72L14-32L28-62L38-14L47-38L58-22L66 40Z", "#555b64", o, 2.2) +
       p("M-46-36L-42-25L-50-27ZM-26-60L-20-46L-30-44ZM0-72L6-54L-6-54ZM28-62L33-44L22-47ZM47-38L52-29L43-27Z", "#f4f8fb") +
       l("M-54 20L-48 0L-52-14M54 22L49 4L53-12M-24-34L-20-22M26-38L22-24", "#ff8a3c", 2.2),
     f:
       g("a-fl", l("M-34 32L-28 22L-32 12M34 34L29 24L33 10M-50 10L-44 14M52 8L46 14", "#ff8a3c", 2.4)) +
-      at(p("M-6 3L-3-6L5-5L7 2L1 6Z", "#8b9198", o, 1.4), [[-58, -34, 1, 10], [60, -40, 1.2, 40], [-46, -56, 0.7, 70]], "a-fo"),
+      at(p("M-6 3L-3-6L5-5L7 2L1 6Z", "#8b9198", o, 1.4), [[-58, -34, 1, 10], [60, -40, 1.2, 40], [-46, -56, 0.7, 70]], "k-fr"),
   };
   /* ---- Salt: a choir that tried to call the Faceless One and grew together ---- */
   /* a head that sings: closed or empty eyes, a wide open mouth, wet hair */
@@ -312,77 +319,77 @@ var BOSSART = {};
   BOSSART.sleet = {
     n: "The Drowned Choir", c: "#4fd3e0",
     m:
-      g("a-sw", tent("M-28 6C-46-6-44-28-60-30C-70-28-66-14-59-18M-26 24C-44 20-48 38-66 32", 7.4) + suck([[-38, -2], [-47, -18], [-58, -30], [-40, 24], [-54, 34]]) + reach("M-24-8C-36-18-34-30-42-40", [-42, -40], -20)) +
-      g("a-sx", tent("M30 4C46-6 44-24 60-26C70-24 66-10 59-14M28 24C44 22 48 36 66 30", 7.4) + suck([[40, -4], [47, -16], [58, -26], [42, 24], [55, 33]]) + reach("M20-16C32-26 28-38 38-48", [38, -48], 24)) +
+      g("k-tl", g("a-sw", tent("M-28 6C-46-6-44-28-60-30C-70-28-66-14-59-18M-26 24C-44 20-48 38-66 32", 7.4) + suck([[-38, -2], [-47, -18], [-58, -30], [-40, 24], [-54, 34]]) + reach("M-24-8C-36-18-34-30-42-40", [-42, -40], -20))) +
+      g("k-tr", g("a-sx", tent("M30 4C46-6 44-24 60-26C70-24 66-10 59-14M28 24C44 22 48 36 66 30", 7.4) + suck([[40, -4], [47, -16], [58, -26], [42, 24], [55, 33]]) + reach("M20-16C32-26 28-38 38-48", [38, -48], 24))) +
       g("a-br",
         /* the outline of the heads lies under the mass, so everything reads as one body */
         at(p("M-13 6C-18-10-8-19 1-18C13-18 17-7 13 7L8 16H-8Z", "#23524d", o, 4), [[-27, -9, 1, -28], [27, -8, 1, 24], [0, -29, 1.3], [-29, 30, 0.86, -64], [31, 28, 0.84, 58]]) +
         p("M-38 41C-48 28-42 14-36 8C-40-8-28-20-20-20C-16-36 14-38 18-22C32-22 40-8 36 6C46 14 46 32 38 41C28 46 20 40 12 43C2 48-8 41-16 44C-24 46-32 44-38 41Z", "#23524d", o, 2.2) +
           p("M18-22C32-22 40-8 36 6C46 14 46 32 38 41C32 44 26 42 22 41C36 26 30 12 24 8C30-4 28-16 18-22Z", "#173c3a") +
           p("M-30 14C-18 6-8 12-4 22C-10 34-26 34-32 28ZM6 26C14 16 28 18 33 27C28 38 14 40 6 36Z", "#8fb5a8", o, 1.7) + l("M-25 17L-22 28M-19 14L-15 29M-12 15L-9 26M13 24L15 36M20 21L22 36M27 23L28 33", "#5a8379", 1.7) +
-          g("", drowned("#a9cbbd", "#7ea396"), "translate(-27,-9) rotate(-28)") + g("", drowned("#9cc0b4", "#729a8d"), "translate(27,-8) rotate(24)") +
-          g("", drowned("#b6d6c8", "#89ad9f", 1), "translate(0,-29) scale(1.3)") + g("", drowned("#a9cbbd", "#7ea396", 1), "translate(3,8) rotate(12) scale(1.02)") +
+          g("k-hd", drowned("#a9cbbd", "#7ea396"), "translate(-27,-9) rotate(-28)") + g("k-hd", drowned("#9cc0b4", "#729a8d"), "translate(27,-8) rotate(24)") +
+          g("k-hd", drowned("#b6d6c8", "#89ad9f", 1), "translate(0,-29) scale(1.3)") + g("k-hd", drowned("#a9cbbd", "#7ea396", 1), "translate(3,8) rotate(12) scale(1.02)") +
           g("", drowned("#9cc0b4", "#729a8d"), "translate(-29,30) rotate(-64) scale(.86)") + g("", drowned("#a9cbbd", "#7ea396"), "translate(31,28) rotate(58) scale(.84)") +
           l("M-15-22C-8-12-10-4-6 0M16-20C8-12 12-4 13 1M-16 8C-10 6-8 4-6 6", "#4f9484", 3)
       ) +
-      eye(-14, -6, 3.6, "#8ff0d0") + eye(16, -4, 3.2, "#ffe27a") + eye(-12, 33, 4.2, "#8ff0d0") + eye(11, 32, 3.4, "#ffe27a") + eye(-38, 14, 2.8, "#ffe27a") + eye(38, 12, 3, "#8ff0d0") +
+      g("k-eye", eye(-14, -6, 3.6, "#8ff0d0") + eye(16, -4, 3.2, "#ffe27a") + eye(-12, 33, 4.2, "#8ff0d0") + eye(11, 32, 3.4, "#ffe27a") + eye(-38, 14, 2.8, "#ffe27a") + eye(38, 12, 3, "#8ff0d0")) +
       g("a-br", tent("M-20 40C-24 44-34 40-40 46M-2 42C-4 48 4 46 8 49M20 40C26 46 34 40 42 46", 5.4)),
     b:
       '<circle cy="-14" r="58" fill="#04100e" stroke="#17121c" stroke-width="6" stroke-dasharray="60 10 34 16"/><circle cy="-14" r="58" fill="none" stroke="#8ff0d0" stroke-width="3" stroke-dasharray="60 10 34 16"/><circle cy="-14" r="47" fill="none" stroke="#2fbf8f" stroke-width="1.6"/>' +
       at(p(RUNES[1] + RUNES[3], "none", "#8ff0d0", 1), [[-52.4, -14, 2, -90], [-37, -51, 2, -45], [37, -51, 2, 45], [52.4, -14, 2, 90]], "a-fl") +
-      g("a-sw", tent("M-30 0C-54-4-44-40-62-52M-20-30C-34-44-26-58-36-68", 7.4) + suck([[-46, -8], [-52, -32], [-29, -46]])) + g("a-sx", tent("M30 0C54-4 44-40 62-52M20-30C34-44 26-58 36-68", 7.4) + suck([[46, -8], [52, -32], [29, -46]])),
+      g("k-tl", tent("M-30 0C-54-4-44-40-62-52M-20-30C-34-44-26-58-36-68", 7.4) + suck([[-46, -8], [-52, -32], [-29, -46]])) + g("k-tr", tent("M30 0C54-4 44-40 62-52M20-30C34-44 26-58 36-68", 7.4) + suck([[46, -8], [52, -32], [29, -46]])),
     f:
-      g("", p("M-25 0Q0-29 25 0Q0 28-25 0Z", "#235048", o, 2) + g("a-eye", bigEye(21, 11, 10, [2, 7, 8])), "translate(0,-57)") +
+      g("k-big", p("M-25 0Q0-29 25 0Q0 28-25 0Z", "#235048", o, 2) + g("a-eye", bigEye(21, 11, 10, [2, 7, 8])), "translate(0,-57)") +
       at(p("M-3.4 0V12H3.4V0Z", "#e4efe8", o, 1.4) + g("a-fl", p("M0-9C4-4 3 0 0 0C-3 0-4-4 0-9Z", "#8ff0d0", o, 1.1)), [[-55, 34, 1], [-45, 38, 0.8], [54, 35, 1], [45, 39, 0.75]]),
   };  /* ---- Smoke: a hooded hunter that comes apart into smoke ---- */
   var knife = p("M-2 0H2L3 9H-3Z", "#4a3a2e", o, 1) + p("M-6-2H6V1H-6Z", "#8f8a99", o, 1) + p("M-3.5-2C-6-14-1-23 7-29C5-18 5-10 3.5-2Z", "#dfe6ee", o, 1.3) + p("M3.5-2C5-10 5-18 7-29C2-20 0-10 .5-2Z", "#9aa5b5");
   BOSSART.smoke = {
     n: "Veiled Stalker", c: "#a9a4bd",
     m:
-      g("a-fl", p("M-60 40C-66 28-52 24-48 30C-46 18-30 20-30 30C-22 20-8 24-6 34C4 24 20 24 24 32C30 20 46 20 48 30C56 26 66 32 60 42H-58Z", "#6d6880") + p("M-46 42C-48 32-34 32-30 38C-22 30-10 34-6 42ZM8 42C10 32 24 32 28 38C36 32 48 34 50 42Z", "#8f8aa3")) +
-      p("M14-22C32-32 44-20 62-32C58-14 44-6 30-10L16-8Z", "#a33a4d", o, 1.7) + p("M30-10C44-6 58-14 62-32C54-20 42-18 28-16Z", "#742435") +
-      g("a-br",
+      g("k-sm", g("a-fl", p("M-60 40C-66 28-52 24-48 30C-46 18-30 20-30 30C-22 20-8 24-6 34C4 24 20 24 24 32C30 20 46 20 48 30C56 26 66 32 60 42H-58Z", "#6d6880") + p("M-46 42C-48 32-34 32-30 38C-22 30-10 34-6 42ZM8 42C10 32 24 32 28 38C36 32 48 34 50 42Z", "#8f8aa3"))) +
+      g("k-scarf", p("M14-22C32-32 44-20 62-32C58-14 44-6 30-10L16-8Z", "#a33a4d", o, 1.7) + p("M30-10C44-6 58-14 62-32C54-20 42-18 28-16Z", "#742435")) +
+      g("k-body", g("a-br",
         p("M-22 34C-30 10-26-8-18-20C-14-38-4-48 6-52C6-46 10-44 14-38C20-30 20-20 20-14C28 0 30 18 24 34C18 28 14 36 8 30C2 38-4 28-10 34C-14 30-18 32-22 34Z", "#34304a", o, 2) +
           p("M6-52C6-46 10-44 14-38C20-30 20-20 20-14C28 0 30 18 24 34C18 28 14 36 10 31C16 10 12-6 6-12C14-24 10-40 6-52Z", "#221f33") +
           p("M-13-20C-13-32-4-38 3-38C11-36 14-28 13-18C6-10-6-10-13-20Z", "#0d0b14", o, 1.2) +
           p("M-16-16C-6-6 8-6 17-15L16-6C6 2-8 1-17-7Z", "#a33a4d", o, 1.4)
-      ) +
-      g("a-eye", p("M-9-23L-1-20.5L-8-19ZM10-24L3-20.5L10-19.5Z", "#f5f2ff")) +
-      l("M-16 2L10 20M-19 10L4 26", "#5b5578", 2.4) +
-      g("a-sw", l("M-18-4C-28-2-36 2-42 8", o, 8) + l("M-18-4C-28-2-36 2-42 8", "#46415f", 5) + g("", knife, "translate(-44,8) rotate(-38) scale(1.05)")) +
-      g("a-sx", l("M20-2C30 4 36 8 42 14", o, 8) + l("M20-2C30 4 36 8 42 14", "#2c2840", 5) + g("", knife, "translate(43,14) rotate(24) scale(1.05)")),
+      )) +
+      g("k-eye", p("M-9-23L-1-20.5L-8-19ZM10-24L3-20.5L10-19.5Z", "#f5f2ff")) +
+      g("k-bnd", l("M-16 2L10 20M-19 10L4 26", "#5b5578", 2.4)) +
+      g("k-al", l("M-18-4C-28-2-36 2-42 8", o, 8) + l("M-18-4C-28-2-36 2-42 8", "#46415f", 5) + g("", knife, "translate(-44,8) rotate(-38) scale(1.05)")) +
+      g("k-ar", l("M20-2C30 4 36 8 42 14", o, 8) + l("M20-2C30 4 36 8 42 14", "#2c2840", 5) + g("", knife, "translate(43,14) rotate(24) scale(1.05)")),
     b:
       [[-38, -14, 0.9], [38, -18, 0.9], [0, -28, 1]].map(function (q) {
-        return g("a-fo", p("M-20 40C-28 8-20-18-12-28C-6-40 0-44 4-46C8-40 14-30 15-20C24 0 24 24 20 40Z", "#4b4664", "#8f8aa3", 1.4) + p("M-9-22L-1-19L-8-17ZM10-22L3-19L10-17Z", "#ff8da0"), "translate(" + q[0] + "," + q[1] + ") scale(" + q[2] + ")");
+        return g("k-sh", p("M-20 40C-28 8-20-18-12-28C-6-40 0-44 4-46C8-40 14-30 15-20C24 0 24 24 20 40Z", "#4b4664", "#8f8aa3", 1.4) + p("M-9-22L-1-19L-8-17ZM10-22L3-19L10-17Z", "#ff8da0"), "translate(" + q[0] + "," + q[1] + ") scale(" + q[2] + ")");
       }).join(""),
-    f: at(knife, [[-30, 26, 0.85, -75], [34, 34, 0.85, 72], [-34, -26, 0.85, -20], [36, -34, 0.85, 12]], "a-fo"),
+    f: at(knife, [[-30, 26, 0.85, -75], [34, 34, 0.85, 72], [-34, -26, 0.85, -20], [36, -34, 0.85, 12]], "k-kn"),
   };
   /* ---- Spark: a flying tyrant of coal and fire ---- */
   var fwing = p("M10-10C22-40 44-52 66-48C60-42 60-38 64-30C56-30 52-26 54-16C46-18 42-14 42-4C34-8 28-4 26 6Z", "#f0641e", o, 2) + p("M14-6C26-30 42-40 56-42C50-36 50-30 52-26C44-26 42-20 42-14C36-14 32-10 30-2C24-6 18-4 14-6Z", "#ffb52e");
   BOSSART.spark = {
     n: "Cinder Tyrant", c: "#ff7a2e",
     m:
-      g("a-sx", fwing) + g("a-sw", fwing.replace(/^/, "").replace(/<path/g, '<path transform="scale(-1,1)"')) +
-      p("M-8 24C-10 34-2 38-6 48C4 44 12 36 9 24Z", "#f0641e", o, 1.8) + p("M-3 24C-4 32 1 34 0 41C5 36 6 30 4 24Z", "#ffd35a") +
+      two("k-wr", "k-wl", g("a-sx", fwing)) +
+      g("k-tail", p("M-8 24C-10 34-2 38-6 48C4 44 12 36 9 24Z", "#f0641e", o, 1.8) + p("M-3 24C-4 32 1 34 0 41C5 36 6 30 4 24Z", "#ffd35a")) +
       g("a-br",
         p("M-20 0C-24-14-14-22 0-22C14-22 24-14 20 0L12 26C6 31-6 31-12 26Z", "#3a2a2c", o, 2) +
           p("M4-22C16-21 23-13 20 0L12 26C9 29 5 30 2 30C10 14 12-6 4-22Z", "#251a1e") +
-          g("a-fl", p("M0-8L7 2L3 8L8 16L0 24L-8 16L-3 8L-7 2Z", "#ffb52e", "#f0641e", 1.6)) +
+          g("k-heart", p("M0-8L7 2L3 8L8 16L0 24L-8 16L-3 8L-7 2Z", "#ffb52e", "#f0641e", 1.6)) +
           l("M-15-8L-9-2L-12 6M15-8L10-1L13 7M-11 16L-6 20", "#ff8a2e", 2)
       ) +
-      m(l("M20-10C30-8 32 2 28 12", o, 9) + l("M20-10C30-8 32 2 28 12", "#4a3538", 5.6) + p("M23 10L33 9L36 18L31 16L30 22L26 17L22 21Z", "#ff8a2e", o, 1.4)) +
-      p("M-13-24C-16-38-10-46 0-46C10-46 16-38 13-24L6-17H-6Z", "#4a3538", o, 2) + p("M2-46C11-45 16-37 13-24L6-17H1C8-26 8-38 2-46Z", "#30222a") +
+      two("k-ar", "k-al", l("M20-10C30-8 32 2 28 12", o, 9) + l("M20-10C30-8 32 2 28 12", "#4a3538", 5.6) + p("M23 10L33 9L36 18L31 16L30 22L26 17L22 21Z", "#ff8a2e", o, 1.4)) +
+      g("k-head", p("M-13-24C-16-38-10-46 0-46C10-46 16-38 13-24L6-17H-6Z", "#4a3538", o, 2) + p("M2-46C11-45 16-37 13-24L6-17H1C8-26 8-38 2-46Z", "#30222a") +
       m(p("M8-42C14-48 22-48 24-62C32-50 28-38 14-33Z", "#2a1d20", o, 1.7) + l("M23-56C24-48 20-43 15-40", "#8a5a48", 1.6)) +
       g("a-fl", at(p(BA.fl, "#ffb52e", "#f0641e", 1.4), [[0, -52, 0.85], [-8, -48, 0.6, -14], [8, -48, 0.6, 14]])) +
       eye(-6, -33, 4, "#ffe27a", 0) + eye(6, -33, 4, "#ffe27a", 0) +
       l("M-11-39L-2-35M11-39L2-35", "#1c1216", 2.4) +
-      p("M-7-24L-4-27L-2-24L0-27L2-24L4-27L7-24L4-20H-4Z", "#ffb52e", "#1c1216", 1),
+      p("M-7-24L-4-27L-2-24L0-27L2-24L4-27L7-24L4-20H-4Z", "#ffb52e", "#1c1216", 1)),
     b:
-      g("", fwing, "translate(4,-2) rotate(34) scale(1.02)") + g("", fwing, "scale(-1,1) translate(4,-2) rotate(34) scale(1.02)") +
-      g("a-fl", c(0, -14, 46, "none", "#ffb52e", 2.6) + at(p(BA.fl, "#f0641e", o, 1.2), [[0, -64, 0.9], [-38, -40, 0.7, -40], [38, -40, 0.7, 40]])),
+      two("k-wr", "k-wl", g("", fwing, "translate(4,-2) rotate(34) scale(1.02)")) +
+      g("k-halo", c(0, -14, 46, "none", "#ffb52e", 2.6) + at(p(BA.fl, "#f0641e", o, 1.2), [[0, -64, 0.9], [-38, -40, 0.7, -40], [38, -40, 0.7, 40]])),
     f:
       m(l("M10-14C20-6 18 6 24 16", "#cfc4b8", 0) + at(e(0, 0, 3.2, 2.2, "none", "#ffce7a", 1.8), [[12, -12, 1, 50], [15, -6, 1, 70], [16, 0, 1, 90], [18, 7, 1, 70]])) +
-      p("M-14-46L-17-58L-8-52L0-66L8-52L17-58L14-46Z", "#ffce3a", o, 1.6) + c(0, -53, 2.4, "#e0321e"),
+      g("k-crown", p("M-14-46L-17-58L-8-52L0-66L8-52L17-58L14-46Z", "#ffce3a", o, 1.6) + c(0, -53, 2.4, "#e0321e")),
   };
   /* ---- Nature: a mother of thorns with a rose for a head ---- */
   /* her head: a big open rose, two rings of petals around a curled heart, no face */
@@ -398,25 +405,26 @@ var BOSSART = {};
   BOSSART.nature = {
     n: "Briar Mother", c: "#6fbf57",
     m:
-      vine("M-10 26C-26 24-30 40-48 38M10 26C26 24 30 40 48 38M-4 30C-8 40-18 40-22 43M5 30C8 40 18 40 22 43", 6) +
-      g("a-sw", vine("M-14-6C-32-14-40 2-50-8C-58-17-52-30-44-26", 5.5) + at(thorn, [[-26, -9, 1, -10], [-38, -5, 1, 170], [-52, -12, 1, -60], [-54, -21, 1, -80]]) + g("", bloom, "translate(-43,-26)")) +
-      g("a-sx", vine("M14-6C32-14 40 2 50-8C58-17 52-30 44-26", 5.5) + at(thorn, [[26, -9, 1, 10], [38, -5, 1, 190], [52, -12, 1, 60], [54, -21, 1, 80]]) + g("", bloom, "translate(43,-26)")) +
-      g("a-br",
+      g("k-root", vine("M-10 26C-26 24-30 40-48 38M10 26C26 24 30 40 48 38M-4 30C-8 40-18 40-22 43M5 30C8 40 18 40 22 43", 6)) +
+      g("k-vl", vine("M-14-6C-32-14-40 2-50-8C-58-17-52-30-44-26", 5.5) + at(thorn, [[-26, -9, 1, -10], [-38, -5, 1, 170], [-52, -12, 1, -60], [-54, -21, 1, -80]]) + g("", bloom, "translate(-43,-26)")) +
+      g("k-vr", vine("M14-6C32-14 40 2 50-8C58-17 52-30 44-26", 5.5) + at(thorn, [[26, -9, 1, 10], [38, -5, 1, 190], [52, -12, 1, 60], [54, -21, 1, 80]]) + g("", bloom, "translate(43,-26)")) +
+      g("k-body", g("a-br",
         p("M0-20C10-18 13-8 10 0C24 10 30 26 26 38C18 34 12 40 6 36C2 42-4 40-7 36C-13 40-20 34-26 38C-30 26-24 10-10 0C-13-8-10-18 0-20Z", "#4c7d3c", o, 2) +
           p("M3-19C11-16 13-8 10 0C24 10 30 26 26 38C18 34 14 39 9 37C16 22 8 8 4 0C7-8 6-14 3-19Z", "#33592c") +
           p("M-16 12C-10 16-8 26-14 34M0 6C3 16 0 28 2 36M14 12C10 18 12 28 16 34", "none", "#86bf5e", 1.8) +
           p("M-9-2C-4 3 4 3 9-2L7 6H-7Z", "#7a4d2c", o, 1.2)
-      ) +
+      )) +
+      g("k-rose",
       at(p("M0 0C-10-3-15-11-17-19C-6-17 0-10 0 0Z", "#6fae4e", o, 1.4), [[-9, -22, 0.9, -34], [9, -22, 0.9, 122], [-3, -20, 0.8, -4], [3, -20, 0.8, 95]]) +
-      g("a-br", rose, "translate(0,-37) scale(1.08)"),
+      g("", rose, "translate(0,-37) scale(1.08)")),
     b:
       vine("M-60 42C-72-10-44-66 0-66C44-66 72-10 60 42", 7) +
       at(thorn, [[-65, 14, 1.5, -88], [-64, -14, 1.5, -75], [-52, -42, 1.5, -48], [-28, -62, 1.5, -20], [28, -62, 1.5, 20], [52, -42, 1.5, 48], [64, -14, 1.5, 75], [65, 14, 1.5, 88]]) +
       at(bloom, [[-58, -28, 1.2], [58, -28, 1.2], [0, -66, 1.3], [-40, -54, 0.8], [40, -54, 0.8]]),
     f:
-      m(l("M10-54C14-62 12-68 18-73M13-61C19-61 22-66 28-65", o, 4.6) + l("M10-54C14-62 12-68 18-73M13-61C19-61 22-66 28-65", "#8a6238", 2.4)) +
-      at(bloom, [[18, -72, 0.55], [-18, -72, 0.55], [28, -65, 0.5], [-28, -65, 0.5]]) +
-      at(p("M0 4C-7 3-8-6 0-12C8-6 7 3 0 4Z", "#9ed46a", o, 1.4) + eye(0, -3, 2.6, "#ffe27a"), [[-36, 34, 1.1, -10], [37, 34, 1.1, 10], [-14, 40, 0.8], [15, 40, 0.8]], "a-fo"),
+      g("k-crown", m(l("M10-54C14-62 12-68 18-73M13-61C19-61 22-66 28-65", o, 4.6) + l("M10-54C14-62 12-68 18-73M13-61C19-61 22-66 28-65", "#8a6238", 2.4)) +
+      at(bloom, [[18, -72, 0.55], [-18, -72, 0.55], [28, -65, 0.5], [-28, -65, 0.5]])) +
+      at(p("M0 4C-7 3-8-6 0-12C8-6 7 3 0 4Z", "#9ed46a", o, 1.4) + eye(0, -3, 2.6, "#ffe27a"), [[-36, 34, 1.1, -10], [37, 34, 1.1, 10], [-14, 40, 0.8], [15, 40, 0.8]], "k-pod"),
   };
   /* ---- Arcana: a magus whose hood is full of stars ---- */
   var ring = function (r, s) {
@@ -425,26 +433,26 @@ var BOSSART = {};
   BOSSART.arcana = {
     n: "The Astral Magus", c: "#6f6bff",
     m:
-      g("a-fl", ring(26, "#8f8bff"), "translate(-1,-26)") +
-      g("a-br",
+      g("k-ring", g("a-fl", ring(26, "#8f8bff")), "translate(-1,-26)") +
+      g("k-body", g("a-br",
         p("M-13-16C-24-8-30 12-28 34C-20 28-18 40-10 34C-6 44 4 42 7 34C14 41 20 30 28 34C30 12 24-8 13-16Z", "#3b37a8", o, 2) +
           p("M4-16H13C24-8 30 12 28 34C20 30 15 40 9 35C16 18 12-2 4-16Z", "#28246f") +
           p("M-4-14H4L7 36C4 41-4 41-7 36Z", "#ece4cf", o, 1.2) + l("M-4-6H4M-5 4H5M-5.5 14H5.5M-6 24H6", "#d9a83a", 1.7) +
           p("M-15-14C-8-6 8-6 15-14L18-6C8 2-8 2-18-6Z", "#e8b93f", o, 1.4)
-      ) +
-      p("M-15-16C-20-36-10-52 0-58C10-52 20-36 15-16C8-10-8-10-15-16Z", "#4a45c4", o, 2) + p("M0-58C10-52 20-36 15-16C12-13 8-12 5-11C12-26 10-44 0-58Z", "#2e2a86") +
+      )) +
+      g("k-head", p("M-15-16C-20-36-10-52 0-58C10-52 20-36 15-16C8-10-8-10-15-16Z", "#4a45c4", o, 2) + p("M0-58C10-52 20-36 15-16C12-13 8-12 5-11C12-26 10-44 0-58Z", "#2e2a86") +
       p("M-9-18C-13-32-6-42 0-45C6-42 13-32 9-18C5-14-5-14-9-18Z", "#0c0a26", "#e8b93f", 1.5) +
       at(p(BA.star, "#fff"), [[-3, -37, 0.4], [5, -33, 0.3], [-5, -21, 0.35], [3, -19, 0.45], [0, -40, 0.25]]) +
-      g("a-eye", at(p(BA.star, "#9ff0ff"), [[-4, -28, 0.8], [4, -28, 0.8]])) +
-      g("a-sw", l("M-20-6C-30-4-34-10-38-14", o, 9) + l("M-20-6C-30-4-34-10-38-14", "#3b37a8", 5.6) + l("M-40 40V-36", o, 4.8) + l("M-40 40V-36", "#a9783c", 2.4) + p("M-40-60C-32-56-30-46-35-38H-45C-50-46-48-56-40-60Z", "#7de8ff", o, 1.6) + p("M-40-60C-32-56-30-46-35-38H-39C-36-46-37-54-40-60Z", "#3fb4e8") + c(-40, -14, 4, "#ece4cf", o, 1.2)) +
-      l("M20-6C30-4 36-8 40-12", o, 9) + l("M20-6C30-4 36-8 40-12", "#28246f", 5.6) + c(42, -13, 4, "#ece4cf", o, 1.2) +
-      g("a-fo", g("a-fl", p("M46-24C56-34 62-40 66-52C54-48 46-42 38-32Z", "#8fd8ff")) + c(42, -26, 7, "#fff3b8", "#e8b93f", 1.8)),
+      g("a-eye", at(p(BA.star, "#9ff0ff"), [[-4, -28, 0.8], [4, -28, 0.8]]))) +
+      g("k-al", l("M-20-6C-30-4-34-10-38-14", o, 9) + l("M-20-6C-30-4-34-10-38-14", "#3b37a8", 5.6) + l("M-40 40V-36", o, 4.8) + l("M-40 40V-36", "#a9783c", 2.4) + p("M-40-60C-32-56-30-46-35-38H-45C-50-46-48-56-40-60Z", "#7de8ff", o, 1.6) + p("M-40-60C-32-56-30-46-35-38H-39C-36-46-37-54-40-60Z", "#3fb4e8") + c(-40, -14, 4, "#ece4cf", o, 1.2)) +
+      g("k-ar", l("M20-6C30-4 36-8 40-12", o, 9) + l("M20-6C30-4 36-8 40-12", "#28246f", 5.6) + c(42, -13, 4, "#ece4cf", o, 1.2) +
+      g("k-comet", g("a-fl", p("M46-24C56-34 62-40 66-52C54-48 46-42 38-32Z", "#8fd8ff")) + c(42, -26, 7, "#fff3b8", "#e8b93f", 1.8))),
     b:
-      g("a-fl", ring(56, "#e8b93f"), "translate(0,-14)") + g("", ring(38, "#7de8ff"), "translate(0,-14) rotate(30)") +
+      g("k-c1", ring(56, "#e8b93f"), "translate(0,-14)") + g("k-c2", ring(38, "#7de8ff"), "translate(0,-14) rotate(30)") +
       at(p(BA.star, "#fff3b8", o, 0.6), [[0, -70, 1.4], [-49, -42, 1.3], [49, -42, 1.3], [-49, 14, 1.3], [49, 14, 1.3]]),
     f:
-      at(p("M-9-5C-5-8-2-7 0-5C2-7 5-8 9-5V6C5 3 2 4 0 6C-2 4-5 3-9 6Z", "#ece4cf", o, 1.4) + l("M0-5V6M-6-2H-3M-6 1H-3M3-2H6M3 1H6", "#3b37a8", 1.1), [[-22, -62, 1, -14], [22, -64, 1, 12], [58, 14, 1, 16], [-58, 20, 1, -12]], "a-fo") +
-      p("M-10-54L-13-65L-5-60L0-71L5-60L13-65L10-54Z", "#e8b93f", o, 1.4),
+      at(p("M-9-5C-5-8-2-7 0-5C2-7 5-8 9-5V6C5 3 2 4 0 6C-2 4-5 3-9 6Z", "#ece4cf", o, 1.4) + l("M0-5V6M-6-2H-3M-6 1H-3M3-2H6M3 1H6", "#3b37a8", 1.1), [[-22, -62, 1, -14], [22, -64, 1, 12], [58, 14, 1, 16], [-58, 20, 1, -12]], "k-bk") +
+      g("k-crown", p("M-10-54L-13-65L-5-60L0-71L5-60L13-65L10-54Z", "#e8b93f", o, 1.4)),
   };
   /* ---- Forge: a rusting machine with a furnace belly ---- */
   var cog = (function () {
@@ -827,7 +835,7 @@ var BOSSART = {};
 /* the figure as SVG content; big = the Worldbound version */
 function bossArt(id, big) {
   var A = BOSSART[id];
-  return big && A.b ? BA.g("wb-b", A.b) + A.m + BA.g("wb-f", A.f) : A.m;
+  return big && A.b ? BA.g("k-xb", A.b) + A.m + BA.g("k-xf", A.f) : A.m;
 }
 if (typeof module !== "undefined") module.exports = { BOSSART: BOSSART, bossArt: bossArt };
 
@@ -1164,6 +1172,7 @@ var UNITART = {};
 })();
 /* the figure as SVG content in the owner's colour; shape = "ram" or "tre" for the Juggernaut */
 function unitArt(id, col, shape) {
+  if (UNITART[id].bs) return bossArt(id, shape === "tre");
   if (UNITART[id].mk) return UNITART[id].mk(col);
   return UNITART[id].m.replace(/"@"/g, '"' + col + '"').replace('class="jug ram"', 'class="jug ' + (shape || "ram") + '"');
 }
@@ -1839,11 +1848,12 @@ var DIE = {
 };
 /* the target when the hit lands: knocked back and lit up, or its own death */
 function ahurt(id, t, h, kill, A) {
-  var v = t - h, P;
+  var v = t - h, P, bs = UNITART[id].bs;
   A = A || {};
   if (v < 0) {
     /* elites: the target is dragged about, or takes smaller hits first */
     P = A.grab ? A.grab(t) : {};
+    if (bs) P = { x: (P.x || 0) * 0.2, r: (P.r || 0) * 0.15 };
     (A.pre || []).forEach(function (q) {
       P.x = (P.x || 0) - 9 * abump(t, q, q + 0.05, q + 0.06, q + 0.17);
       P.w = Math.max(P.w || 0, t > q ? 0.6 * afade(t, q, q + 0.12) : 0);
@@ -1851,55 +1861,70 @@ function ahurt(id, t, h, kill, A) {
     return P;
   }
   if (kill) return DIE[id].at(v);
+  /* a boss only sways */
+  if (bs) return { x: -8 * akf(v, [0, 0, 0.09, 1, 0.55, 0]), r: -5 * akf(v, [0, 0, 0.1, 1, 0.55, 0]) };
   if (A.hurt) return A.hurt(v);
   return { x: -20 * akf(v, [0, 0, 0.09, 1, 0.5, 0]), r: -13 * akf(v, [0, 0, 0.1, 1, 0.5, 0]) };
 }
 /* One battle scene. svg = figures, cv = canvas on top; o = {a, d: units, ca, cd: colours, za, zd: sizes (1 when left out), va, vd: school of the Archmage or shape of the Juggernaut, res: "hit" | "kill" | "miss"} */
 function atkScene(svg, cv, o) {
-  /* elites need more room: the picture shows a little more to the sides and at the top */
-  var za = o.za || 1, zd = o.zd || 1, wd = UNITART[o.a].e || UNITART[o.d].e ? 20 : 0;
+  /* elites need more room: the picture shows a little more to the sides and at the top; bosses need much more */
+  var A0 = UNITART[o.a], D0 = UNITART[o.d], za = o.za || 1, zd = o.zd || 1, big = (A0.bs && o.va) || (D0.bs && o.vd), wd = A0.bs || D0.bs ? (big || (A0.bs && o.n === 3) ? 80 : 56) : A0.e || D0.e ? 20 : 0;
   svg.setAttribute("viewBox", -wd + " " + -wd + " " + (ARW + 2 * wd) + " " + (ARH + wd));
   var ring = function (c, x, z) {
       return '<ellipse cx="' + x + '" cy="' + (ARG - 1) + '" rx="' + 42 * z + '" ry="' + 8 * z + '" fill="' + c + '" fill-opacity=".3" stroke="' + c + '" stroke-width="2.6"/>';
     }, art = function (id, c, v) { return unitArt(id, c, v ? "tre" : "ram"); };
-  var body = art(o.d, o.cd, o.vd), kill = o.res === "kill", sink = kill && DIE[o.d].split;
-  /* the ship is there twice, each time only one half shows; the water hides what has sunk */
-  if (sink) body = [["L", "M-90-90H4L-5-40L6-10L-6 12L5 28L-3 60H-90Z"], ["R", "M90-90H3L-6-40L5-10L-7 12L4 28L-4 60H90Z"]].map(function (q) {
-    return '<g class="k-half"><clipPath id="atk' + q[0] + '"><path d="' + q[1] + '"/></clipPath><g clip-path="url(#atk' + q[0] + ')">' + art(o.d, o.cd) + "</g></g>";
-  }).join("");
-  svg.innerHTML = "<g>" + ring(o.ca, ARA, za) + "</g><g>" + ring(o.cd, ART, zd) + (sink ? '</g><clipPath id="atkW"><path d="M0 0H' + ARW + "V" + (ARG + 5) + 'H0Z"/></clipPath><g clip-path="url(#atkW)"><g>' + body + "</g></g><g opacity=\"0\">" : "</g><g>" + body + '</g><g opacity="0">') + art(o.d, o.cd, o.vd).replace(/fill="(?!none)[^"]*"/g, 'fill="#fff"').replace(/stroke="[^"]*"/g, 'stroke="#fff"') + "</g><g>" + art(o.a, o.ca, o.va) + "</g>";
-  var g = [].filter.call(svg.children, function (e) { return e.tagName === "g"; }), A = ATK[o.a].vs ? ATK[o.a].vs[o.va || 0] : ATK[o.a], D = DEFN[o.d], end = (kill && DIE[o.d].t) || 1.2, c = cv.getContext("2d"), miss = o.res === "miss", S = { ca: o.ca, x: miss ? ART - 38 : ART, y: ARG - 40 * zd + (o.a === "priest" && miss ? -58 : 0), miss: miss, z: za, zd: zd, col: UNITART[o.a].gu && gcol(o.a, o.ca) };
+  var A = ATK[o.a].vs ? ATK[o.a].vs[o.va || 0] : ATK[o.a], D = DEFN[o.d], kill = o.res === "kill", sink = kill && DIE[o.d].split, end = (kill && DIE[o.d].t) || 1.2, c = cv.getContext("2d"), miss = o.res === "miss", dcol = D0.gu && gcol(o.d, o.cd);
+  /* a boss hits everyone in one go: xs = where they stand, one after another in time (A.lag) */
+  var xs = A0.bs && o.n === 3 ? (o.va ? [252, 322, 392] : [232, 302, 372]) : [A0.bs && o.va ? 298 : ART], lag = A.lag === undefined ? 0.16 : A.lag, HT = xs.map(function (x, i) { return A.hit + i * lag; });
+  var S = { ca: o.ca, x: miss ? ART - 38 : ART, y: ARG - 40 * zd + (o.a === "priest" && miss ? -58 : 0), miss: miss, z: za, zd: zd, col: A0.gu && gcol(o.a, o.ca), big: o.va, xs: xs, ht: HT };
+  /* when something rolling over the ground from x0 (at t0) gets to x: it meets every target at its hit */
+  S.tx = function (x, x0, t0) { return x <= xs[0] ? t0 + ((HT[0] - t0) * (x - x0)) / (xs[0] - x0) : HT[0] + ((x - xs[0]) / 70) * lag; };
   /* the beam stops on a block, and hits the empty ground when the target steps away */
   if (miss && o.a === "priest") {
     var away = /^(fighter|rogue|warship|siege|storm)$/.test(o.d) || D.away;
     S.x = ART - (away ? 26 : 0);
     if (away) S.y = ARG;
   }
-  if (sink) g[2] = g[2].firstChild;
+  var body = art(o.d, o.cd, o.vd), white = art(o.d, o.cd, o.vd).replace(/fill="(?!none)[^"]*"/g, 'fill="#fff"').replace(/stroke="[^"]*"/g, 'stroke="#fff"');
+  /* the ship is there twice, each time only one half shows; the water hides what has sunk */
+  if (sink) body = [["L", "M-90-90H4L-5-40L6-10L-6 12L5 28L-3 60H-90Z"], ["R", "M90-90H3L-6-40L5-10L-7 12L4 28L-4 60H90Z"]].map(function (q) {
+    return '<g class="k-half"><clipPath id="atk' + q[0] + '"><path d="' + q[1] + '"/></clipPath><g clip-path="url(#atk' + q[0] + ')">' + art(o.d, o.cd) + "</g></g>";
+  }).join("");
+  svg.innerHTML = "<g>" + ring(o.ca, ARA, za) + "</g>" + xs.map(function (x) {
+    return '<g data-t="r">' + ring(o.cd, x, zd) + "</g>" + (sink ? '<clipPath id="atkW"><path d="M-60 0H' + (ARW + 60) + "V" + (ARG + 5) + 'H-60Z"/></clipPath><g data-t="s" clip-path="url(#atkW)"><g>' + body + "</g></g>" : '<g data-t="b">' + body + "</g>") + '<g data-t="w" opacity="0">' + white + "</g>";
+  }).join("") + '<g data-t="a">' + art(o.a, o.ca, o.va) + "</g>";
+  var all = function (k) { return [].slice.call(svg.querySelectorAll('[data-t="' + k + '"]')); }, ra = svg.firstChild, fa = all("a")[0], R = all("r"), B = sink ? all("s").map(function (e) { return e.firstChild; }) : all("b"), W = all("w");
   var draw = function (t) {
-    var P = A.at(t), h = A.hit, u = miss ? abump(t, h - 0.3, h - 0.04, h + 0.3, h + 0.75) : 0, T = miss ? D.at(u, t) : ahurt(o.d, t, h, kill, A);
-    if (miss && A.grab && t < h) { var G = A.grab(t, 1); T.x = (T.x || 0) + G.x; T.r = (T.r || 0) + G.r; }
+    var P = A.at(t, S);
     ARZ = za;
     /* bigger figures stop earlier; what goes through its target is stopped by a block */
     if (A.over) { if (A.over < 2 && miss && P.x > 118 && !D.away) P.x = 118; }
     else if (P.x > 0) P.x -= (za + zd - 2) * 34 * Math.min(1, P.x / 60);
-    if (miss && P.x > 60 && !A.over) P.x -= 16 * abump(t, h - 0.4, h, h + 0.3, h + 0.7);
-    apose(g[4], P, [ARA, ARG, ARF * za]);
-    apose(g[2], T, [ART, ARG, ARF * zd], 1);
-    apose(g[3], T, [ART, ARG, ARF * zd], 1);
-    g[3].setAttribute("opacity", Math.max((T.w || 0) * (T.o === undefined ? 1 : T.o), !miss && t > h && t < h + 0.14 ? 0.85 * (1 - (t - h) / 0.14) : 0));
-    g[0].setAttribute("transform", "translate(" + (P.x || 0).toFixed(1) + ",0)");
-    g[1].setAttribute("opacity", kill ? 1 - KIT.seg(t, h + end - 0.45, h + end) : 1);
+    if (miss && P.x > 60 && !A.over) P.x -= 16 * abump(t, A.hit - 0.4, A.hit, A.hit + 0.3, A.hit + 0.7);
+    apose(fa, P, [ARA, ARG, ARF * za]);
+    ra.setAttribute("transform", "translate(" + (P.x || 0).toFixed(1) + ",0)");
     var k = cv.width / (ARW + 2 * wd);
     c.setTransform(k, 0, 0, k, wd * k, wd * k);
     c.clearRect(-wd, -wd, ARW + 2 * wd, ARH + wd);
     c.lineCap = c.lineJoin = "round";
-    if (miss && D.fx) D.fx(c, u, t, h, zd, UNITART[o.d].gu && gcol(o.d, o.cd));
+    var U = xs.map(function (x, i) {
+      var h = HT[i], v = t - i * lag, u = miss ? abump(t, h - 0.3, h - 0.04, h + 0.3, h + 0.75) : 0, T = miss ? D.at(u, t) : ahurt(o.d, v, A.hit, kill, A), G;
+      if (miss && A.grab && t < h) { G = A.grab(v, 1); T.x = (T.x || 0) + (G.x || 0); T.r = (T.r || 0) + (G.r || 0); }
+      apose(B[i], T, [x, ARG, ARF * zd], 1);
+      apose(W[i], T, [x, ARG, ARF * zd], 1);
+      W[i].setAttribute("opacity", Math.max((T.w || 0) * (T.o === undefined ? 1 : T.o), !miss && t > h && t < h + 0.14 ? 0.85 * (1 - (t - h) / 0.14) : 0));
+      R[i].setAttribute("opacity", kill ? 1 - KIT.seg(t, h + end - 0.45, h + end) : 1);
+      return u;
+    });
+    var each = function (fn) { xs.forEach(function (x, i) { c.save(); c.translate(x - ART, 0); fn(i); c.restore(); }); };
+    if (miss && D.fx) each(function (i) { D.fx(c, U[i], t, HT[i], zd, dcol); });
     A.fx(c, t, S);
-    if (kill && t > h) DIE[o.d].fx(c, t - h, zd, UNITART[o.d].gu && gcol(o.d, o.cd));
+    c.globalAlpha = 1;
+    if (kill) each(function (i) { if (t > HT[i]) DIE[o.d].fx(c, t - HT[i], zd, dcol); });
     c.globalAlpha = 1;
   };
-  return { draw: draw, hit: A.hit, len: Math.max(2.7, A.hit + end + 0.25, A.end || 0), rest: function () { draw(0); if (kill) { [1, 2, 3].forEach(function (i) { g[i].setAttribute("opacity", 0); }); } } };
+  return { draw: draw, hit: A.hit, len: Math.max(2.7, HT[HT.length - 1] + end + 0.25, A.end || 0), rest: function () { draw(0); if (kill) R.concat(B, W).forEach(function (e) { e.setAttribute("opacity", 0); }); } };
 }
 /* ----- Moves over the map -----
    MOVE[id] = {n, at(m), fx(c, m, at)}: m = {t, T: how long the way takes (as in the game: 0.24 s a space and 0.13 s between two),
@@ -2207,7 +2232,7 @@ function moveScene(svg, cv, W, o) {
     for (var i = 1; i < F.length; i++) v = akf(t, [F[i][0] - 0.05, v, F[i][0] + 0.07, F[i][1]]);
     return Math.abs(v) < 0.12 ? (v < 0 ? -0.12 : 0.12) : v;
   };
-  svg.innerHTML = '<polyline points="' + P.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 11"/><g><ellipse rx="44" ry="8" cy="-1" fill="' + o.c + '" fill-opacity=".3" stroke="' + BA.o + '" stroke-width="5"/><ellipse rx="44" ry="8" cy="-1" fill="none" stroke="' + o.c + '" stroke-width="2.8"/></g><g>' + unitArt(o.id, o.c) + "</g>";
+  svg.innerHTML = '<polyline points="' + P.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 11"/><g' + (UNITART[o.id].bs ? ' display="none"' : "") + '><ellipse rx="44" ry="8" cy="-1" fill="' + o.c + '" fill-opacity=".3" stroke="' + BA.o + '" stroke-width="5"/><ellipse rx="44" ry="8" cy="-1" fill="none" stroke="' + o.c + '" stroke-width="2.8"/></g><g>' + unitArt(o.id, o.c, o.wb ? "tre" : "ram") + "</g>";
   var g = svg.children;
   var draw = function (t) {
     var p = at(t), m = { t: t, T: T, z: z, col: UNITART[o.id].gu && gcol(o.id, o.c), p: p, f: face(t), d: dist(t) / z / 10, g: Math.min(KIT.seg(t, 0, A), 1 - KIT.seg(t, T - A * 0.7, T)), o: abump(t, 0, A * 0.6, A, A * 2.2), b: abump(t, T - 0.02, T + 0.09, T + 0.14, T + 0.42), h: Math.min(KIT.ez(KIT.seg(t, 0, Math.min(0.3, T * 0.45))), 1 - KIT.ez(KIT.seg(t, T - Math.min(0.3, T * 0.45), T))) }, k = cv.width / W.box[2], e = M.at(m), s = m.f < 0 ? -1 : 1;
@@ -4055,7 +4080,7 @@ function mvPuffAt(c, t, t0, x, y, r, col, dur) { var u = (t - t0) / dur; if (u >
    svg holds the figure, bk lies under it, fr over it. */
 function comeScene(svg, bk, fr, W, o) {
   var C = COME[o.id], z = (o.z ? 0.27 * o.z : o.big ? 0.31 : 0.25) * (1160 / 540), p = W.at, B = W.box, q = B[2] / 480, cs = [bk.getContext("2d"), fr.getContext("2d")], col = UNITART[o.id].gu ? gcol(o.id, o.c) : o.c, T = C.t, end = T + (o.n > 1 ? 0.95 : 0.4);
-  svg.innerHTML = '<clipPath id="comecl"><rect x="' + B[0] + '" y="' + (B[1] - 200) + '" width="' + B[2] + '" height="' + (p[1] + 3.5 * z - B[1] + 200) + '"/></clipPath><g><ellipse rx="44" ry="8" cy="-1" fill="' + o.c + '" fill-opacity=".3" stroke="' + BA.o + '" stroke-width="5"/><ellipse rx="44" ry="8" cy="-1" fill="none" stroke="' + o.c + '" stroke-width="2.8"/></g><g><g>' + unitArt(o.id, o.c) + '</g></g><text text-anchor="middle" font-family="Alegreya Sans,system-ui,sans-serif" font-weight="800" font-size="' + 40 * q + '" fill="#fff" stroke="' + BA.o + '" stroke-width="' + 8 * q + '" stroke-linejoin="round" paint-order="stroke">+' + o.n + "</text>";
+  svg.innerHTML = '<clipPath id="comecl"><rect x="' + B[0] + '" y="' + (B[1] - 200) + '" width="' + B[2] + '" height="' + (p[1] + 3.5 * z - B[1] + 200) + '"/></clipPath><g' + (UNITART[o.id].bs ? ' display="none"' : "") + '><ellipse rx="44" ry="8" cy="-1" fill="' + o.c + '" fill-opacity=".3" stroke="' + BA.o + '" stroke-width="5"/><ellipse rx="44" ry="8" cy="-1" fill="none" stroke="' + o.c + '" stroke-width="2.8"/></g><g><g>' + unitArt(o.id, o.c, o.wb ? "tre" : "ram") + '</g></g><text text-anchor="middle" font-family="Alegreya Sans,system-ui,sans-serif" font-weight="800" font-size="' + 40 * q + '" fill="#fff" stroke="' + BA.o + '" stroke-width="' + 8 * q + '" stroke-linejoin="round" paint-order="stroke">+' + o.n + "</text>";
   var g = svg.children, wrap = g[2], fig = wrap.firstChild, txt = g[3], cl = null;
   var draw = function (t) {
     t = Math.max(0, t);
@@ -4078,6 +4103,555 @@ function comeScene(svg, bk, fr, W, o) {
   };
   return { draw: draw, hit: end, len: end, T: T, rest: function () { draw(end + 1); } };
 }
+/* ===== Attacks, blocks, deaths, moves and arrivals of the world bosses (for review, not in the game yet) =====
+   Same tables as attack-art.js, elite-art.js and come-art.js, under the boss id (= deck id). Every boss is in UNITART too (bs: 1), so that all
+   scenes know it; shape "tre" = the Worldbound version (S.big in an attack). k-xb and k-xf = all extra parts of the Worldbound version
+   behind and in front. An attack hits everyone at once: S.xs = where the targets stand, S.ht = when each one is hit, S.tx(x, x0, t0) =
+   when something that rolls over the ground gets to x. 1.8 s until the hit, 2.5 s for a death, 2.5 s for an arrival.
+   BZ / BZW = size in the battle scene, normal and Worldbound. */
+var BZ = 1.35, BZW = 1.62, BOSSES = ["stone", "sleet", "smoke", "spark", "nature", "arcana"];
+BOSSES.forEach(function (id) { UNITART[id] = { n: BOSSART[id].n, bs: 1, m: "" }; });
+/* ----- things to draw ----- */
+/* a slab of rock that sticks out of the ground, x, y = its foot */
+function bslab(c, x, y, w, h, lean, hot) {
+  if (h < 1) return;
+  var q = [[-w, 3], [-w * 0.8 + lean * 0.4, -h * 0.55], [-w * 0.2 + lean, -h], [w * 0.45 + lean, -h * 0.8], [w * 0.85 + lean * 0.4, -h * 0.4], [w, 3]];
+  var go = function (l) { c.beginPath(); l.forEach(function (p, i) { c[i ? "lineTo" : "moveTo"](x + p[0], y + p[1]); }); c.closePath(); };
+  go(q); c.fillStyle = "#9aa1a8"; c.fill();
+  go([q[2], q[3], q[4], q[5], [w * 0.2, 3], [w * 0.1 + lean * 0.5, -h * 0.5]]); c.fillStyle = "#666b73"; c.fill();
+  go(q); c.lineWidth = 2.4; c.strokeStyle = BA.o; c.stroke();
+  if (hot) KIT.trail(c, [[x - w * 0.3 + lean * 0.7, y - h * 0.7], [x - w * 0.05, y - h * 0.42], [x - w * 0.3, y - h * 0.12]], "#ff8a3c", 2.6);
+}
+/* points on a bent line from a over b to d */
+function bcurve(a, b, d, n, to) {
+  for (var p = [], i = 0; i <= n; i++) { var u = (i / n) * (to === undefined ? 1 : to), v = 1 - u; p.push([v * v * a[0] + 2 * u * v * b[0] + u * u * d[0], v * v * a[1] + 2 * u * v * b[1] + u * u * d[1]]); }
+  return p;
+}
+/* a line that gets thin to its end */
+function btaper(c, p, w, col, grow) {
+  for (var i = 1; i < p.length; i++) { c.strokeStyle = col; c.lineWidth = Math.max(1, w * (1 - (i / p.length) * 0.72) + (grow || 0)); c.beginPath(); c.moveTo(p[i - 1][0], p[i - 1][1]); c.lineTo(p[i][0], p[i][1]); c.stroke(); }
+}
+/* a tentacle with suckers; s = the side with the suckers */
+function btent(c, a, b, d, w, s) {
+  var p = bcurve(a, b, d, 14), i;
+  btaper(c, p, w, BA.o, 4);
+  btaper(c, p, w, "#3d6f7a");
+  c.fillStyle = "#a9e2d6";
+  for (i = 2; i < 12; i += 2) { var x = p[i + 1][0] - p[i - 1][0], y = p[i + 1][1] - p[i - 1][1], L = Math.hypot(x, y) || 1, r = w * 0.17 * (1 - i / 20); c.beginPath(); c.arc(p[i][0] - (y / L) * w * 0.2 * s, p[i][1] + (x / L) * w * 0.2 * s, r, 0, 6.283); c.fill(); }
+}
+/* an almond eye with a green iris, op = how far it is open */
+function beye(c, x, y, w, op, look) {
+  if (op <= 0.02) return;
+  c.save(); c.translate(x, y); c.beginPath(); c.moveTo(-w, 0); c.quadraticCurveTo(0, -w * 1.05 * op, w, 0); c.quadraticCurveTo(0, w * 1.05 * op, -w, 0); c.closePath();
+  c.fillStyle = "#dff5ea"; c.fill(); c.save(); c.clip(); eoval(c, (look || 0) * w * 0.2, 0, w * 0.45, w * 0.45, "#2fbf8f"); eoval(c, (look || 0) * w * 0.2, 0, w * 0.1, w * 0.42, "#04100e"); c.restore();
+  c.lineWidth = Math.max(1.6, w * 0.1); c.strokeStyle = BA.o; c.stroke(); c.restore();
+}
+/* a vine with thorns, u = how far it has grown */
+function bvine(c, a, b, d, w, u) {
+  if (u <= 0) return;
+  var p = bcurve(a, b, d, 16, u), i;
+  for (i = 2; i < p.length - 1; i += 2) { var x = p[i + 1][0] - p[i - 1][0], y = p[i + 1][1] - p[i - 1][1], L = Math.hypot(x, y) || 1, s = i % 4 ? 1 : -1, nx = (-y / L) * s, ny = (x / L) * s, h = w * (1.35 - i * 0.045); c.beginPath(); c.moveTo(p[i][0] - (x / L) * w * 0.35, p[i][1] - (y / L) * w * 0.35); c.lineTo(p[i][0] + nx * h, p[i][1] + ny * h); c.lineTo(p[i][0] + (x / L) * w * 0.35, p[i][1] + (y / L) * w * 0.35); c.closePath(); c.fillStyle = "#e9dcae"; c.fill(); c.lineWidth = 1.4; c.strokeStyle = BA.o; c.stroke(); }
+  btaper(c, p, w, BA.o, 4);
+  btaper(c, p, w, "#4c7d3c");
+  c.save(); c.translate(-w * 0.12, -w * 0.12); btaper(c, p, w * 0.3, "#86bf5e"); c.restore();
+}
+function bflower(c, x, y, r, rot) {
+  if (r < 0.5) return;
+  for (var i = 0; i < 5; i++) { var a = rot + i * 1.2566; eoval(c, x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, r * 0.46 + 1.2, r * 0.46 + 1.2, BA.o); }
+  for (i = 0; i < 5; i++) { a = rot + i * 1.2566; eoval(c, x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, r * 0.46, r * 0.46, "#f7b3c8"); }
+  eoval(c, x, y, r * 0.3, r * 0.3, "#ffd65a");
+}
+/* petals that sail down: from x, y over dur */
+function bpetals(c, t, t0, x, y, n, sp, fall, dur) {
+  for (var i = 0; i < n; i++) {
+    var u = KIT.seg(t, t0 + KIT.rnd(i) * dur * 0.4, t0 + dur * (0.6 + 0.4 * KIT.rnd(i + 3)));
+    if (u <= 0 || u >= 1) continue;
+    c.save(); c.globalAlpha = 1 - KIT.seg(u, 0.75, 1);
+    c.translate(x + (KIT.rnd(i + 7) - 0.5) * 2 * sp * Math.sqrt(u) + Math.sin(u * 9 + i) * 5, y - 20 * Math.sin(Math.min(1, u * 2.4) * 3.14) + fall * u * u); c.rotate(u * 7 + i);
+    eoval(c, 0, 0, 6.6, 4.2, BA.o); eoval(c, 0, 0, 5.4, 3, i % 3 ? "#e8577e" : "#f7b3c8"); c.restore();
+  }
+}
+/* a flame that stands on the ground */
+function bfire(c, x, y, h, w, sway) {
+  if (h < 1) return;
+  [["#e0321e", 1], ["#ff8a1e", 0.72], ["#ffe08a", 0.4]].forEach(function (q) { var H = h * q[1], V = w * q[1]; c.beginPath(); c.moveTo(x - V, y); c.quadraticCurveTo(x - V * 1.1, y - H * 0.5, x + sway * q[1], y - H); c.quadraticCurveTo(x + V * 1.1, y - H * 0.45, x + V, y); c.closePath(); c.fillStyle = q[0]; c.fill(); });
+}
+/* a light with a tail; f(u) = its place, u = 0 to 1 */
+function bmote(c, f, u, col, r) {
+  if (u <= 0 || u >= 1) return;
+  for (var p = [], i = 9; i >= 0; i--) p.push(f(Math.max(0, u - i * 0.035)));
+  c.globalAlpha = 0.45; KIT.trail(c, p, col, r * 1.7); c.globalAlpha = 0.9; KIT.trail(c, p.slice(4), "#fff", r * 0.8); c.globalAlpha = 1;
+  KIT.orb(c, p[9][0], p[9][1], r, col); estar(c, p[9][0], p[9][1], r * 2, "#fff");
+}
+/* a circle of magic that lies on the ground */
+function bcircle(c, x, y, r, a, turn, col) {
+  if (a <= 0) return;
+  c.globalAlpha = 0.22 * a; eoval(c, x, y, r, r * 0.27, col); c.globalAlpha = a; eoval(c, x, y, r, r * 0.27, col, 3.4); eoval(c, x, y, r * 0.72, r * 0.195, "#fff", 1.8);
+  for (var i = 0; i < 6; i++) { var p = turn + i * 1.047; estar(c, x + Math.cos(p) * r * 0.86, y + Math.sin(p) * r * 0.23, r * 0.11, "#fff3b8"); }
+  c.globalAlpha = 1;
+}
+/* smoke of the Stalker: dark with a lighter core */
+function bsmoke(c, t, t0, x, y, n, r, dur) { apuff(c, t, t0, x, y, n, r, "#34304a", dur); apuff(c, t, t0 + 0.04, x + 3, y - 4, Math.ceil(n * 0.7), r * 0.72, "#8f8aa3", dur * 0.9); }
+/* two slanted eyes in the dark */
+function bstalk(c, x, y, z, a, col) {
+  if (a <= 0) return;
+  c.globalAlpha = a;
+  [-1, 1].forEach(function (s) { c.beginPath(); c.moveTo(x + s * 3 * z, y); c.lineTo(x + s * 11 * z, y - 4.6 * z); c.lineTo(x + s * 10 * z, y + 1.6 * z); c.closePath(); c.fillStyle = col || "#f5f2ff"; c.fill(); });
+  c.globalAlpha = 1;
+}
+/* a pale face that sings */
+function bsoul(c, x, y, z, a) {
+  if (a <= 0) return;
+  c.save(); c.translate(x, y); c.scale(z, z); c.globalAlpha = a * 0.85;
+  c.beginPath(); c.moveTo(-10, -2); c.bezierCurveTo(-11, -20, 11, -20, 10, -2); c.bezierCurveTo(9, 10, 5, 12, 2, 24); c.bezierCurveTo(-2, 14, -9, 12, -10, -2); c.closePath(); c.fillStyle = "#c9f5e6"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#3f8f74"; c.stroke();
+  eoval(c, -4, -6, 2.2, 3, "#0a2a20"); eoval(c, 4, -6, 2.2, 3, "#0a2a20"); eoval(c, 0, 3, 2.6, 4, "#0a2a20"); c.restore(); c.globalAlpha = 1;
+}
+/* a cut that crosses a point */
+function bcut(c, t, t0, x, y, ang, L, col) {
+  var u = KIT.seg(t, t0, t0 + 0.07), v = 1 - KIT.seg(t, t0 + 0.14, t0 + 0.42);
+  if (u <= 0 || v <= 0) return;
+  c.save(); c.translate(x, y); c.rotate(ang); [[col || "#a33a4d", 9], ["#fff", 5]].forEach(function (q) { var w = q[1] * v; c.beginPath(); c.moveTo(-L, 0); c.quadraticCurveTo(0, -w, -L + 2 * L * u, 0); c.quadraticCurveTo(0, w, -L, 0); c.fillStyle = q[0]; c.fill(); }); c.restore();
+}
+/* pieces that fly to both sides and stay on the ground for a moment */
+function bbits(c, t, t0, x, y, n, sp, dur, fn) {
+  var u = (t - t0) / dur, i, w = Math.min(1, u * 1.7);
+  if (u <= 0 || u >= 1) return;
+  for (i = 0; i < n; i++) {
+    var s = ((i + 0.5) / n - 0.5) * 2 + 0.24 * (KIT.rnd(i + 3) - 0.5), h = 30 + 60 * KIT.rnd(i * 3 + 8);
+    c.save(); c.globalAlpha = 1 - KIT.seg(u, 0.6, 1); c.translate(x + s * sp * w, y - 4 * h * w * (1 - w) + (3 - y) * w * w); c.rotate(w * (i % 2 ? 7 : -8)); fn(i); c.restore();
+  }
+}
+/* all extra parts of the Worldbound version see-through */
+function bextra(k, a) { k["k-xb"] = [0, 0, 0, 0, 0, 1, 1, a]; k["k-xf"] = [0, 0, 0, 0, 0, 1, 1, a]; return k; }
+
+/* ---------------------------------------------------------------- attacks ---------------------------------------------------------------- */
+ATK.stone = {
+  n: "slams both fists into the ground, and a wave of rock rolls through everyone in front of it", hit: 1.8, end: 3.1, lag: 0.17,
+  at: function (t, S) {
+    var a = akf(t, [0.15, 0, 0.95, 1, 1.2, 1.06, 1.36, -0.12, 2.2, -0.06, 2.8, 0]), q = abump(t, 1.3, 1.37, 1.42, 1.75), u = abump(t, 0.4, 0.95, 1.2, 1.36), b = S && S.big ? 1 : 0;
+    return { x: 16 * abump(t, 1.2, 1.36, 2, 2.7), y: -12 * u, r: akf(t, [0.2, 0, 0.95, -9, 1.2, -10, 1.36, 8, 2, 5, 2.7, 0]), sy: 1 - 0.13 * q, sx: 1 + 0.07 * q, k: { "k-ar": [-122 * a, 38, 2], "k-al": [-122 * a, 38, 2], "k-core": [0, 0, 8, 0, 0, 1 + 0.35 * abump(t, 0.8, 1.2, 1.5, 2.2)], "k-xb": [0, 0, 0, 0, 7 * u + 8 * q], "k-fr": [240 * KIT.ez(KIT.seg(t, 0.3, 2.6)) * b, 0, 0, 0, -16 * u] } };
+  },
+  fx: function (c, t, S) {
+    var x0 = ARA + 60 * S.z, end = S.xs[S.xs.length - 1] + 46, i, x, T, u;
+    cdust(c, t, 0.2, ARA, ARG, 8, 50 * S.z, 0.5); cdust(c, t, 1.36, ARA + 16, ARG, 14, 78 * S.z, 0.6);
+    KIT.ring(c, t, 1.36, ARA + 30, ARG, 96 * S.z, "#fff3d0", 0.5, 5);
+    if (S.big) for (i = 0; i < 4; i++) { u = abump(t, 1.38 + i * 0.05, 1.5 + i * 0.05, 2.1, 2.5); c.globalAlpha = u; KIT.trail(c, [[ARA + 20 + i * 14, ARG - 4], [ARA + 50 + i * 26, ARG + 5 - i * 3], [ARA + 74 + i * 34, ARG - 2 + (i % 2) * 6]], "#ff8a3c", 4); c.globalAlpha = 1; }
+    /* back row first, then the front row; highest where it meets a target */
+    [0, 1].forEach(function (row) {
+      for (x = x0 + row * 8, i = 0; x < end; x += 17, i++) {
+        T = S.tx(x, x0, 1.38); u = abump(t, T - 0.05, T + 0.05, T + 0.17, T + 0.5);
+        if (u <= 0) continue;
+        var near = Math.min.apply(null, S.xs.map(function (q) { return Math.abs(q - x); })), h = (30 + 14 * KIT.rnd(i + row * 9) + 40 * Math.max(0, 1 - near / 36)) * (row ? 0.62 : 1) * (S.big ? 1.25 : 1) * (S.miss && near < 36 ? 0.6 : 1);
+        bslab(c, x, ARG + row * 7 - 2, 12.5, h * u, 12 * u, S.big && i % 2);
+      }
+    });
+    S.xs.forEach(function (x, i) { var h = S.ht[i]; cdust(c, t, h - 0.04, x, ARG, 11, 52, 0.6); c.save(); c.translate(0, ARG); bbits(c, t, h - 0.02, x, -26, S.big ? 13 : 9, 78, 0.8, function (j) { cstone(c, 4 + (j % 3) * 2, "#9aa1a8"); }); c.restore(); if (!S.miss) KIT.flash(c, t, h, x, ARG - 34, 58, "#fff3d0", 0.2); if (S.big) KIT.burst(c, t, h, x, ARG - 24, FIRE, 12, 78, 0.6, 4); });
+  },
+};
+ATK.sleet = {
+  n: "sings, and in the dark water under its enemies eyes open and tentacles strike", hit: 1.8, end: 3.2, lag: 0.1,
+  grab: function (t) { var a = abump(t, 1.05, 1.4, 1.74, 1.8); return { x: Math.sin(t * 46) * 2.4 * a, r: Math.sin(t * 31) * 4 * a }; },
+  at: function (t, S) {
+    var a = akf(t, [0.15, 0, 0.75, 1, 2.1, 1, 2.8, 0]), s = Math.sin(t * 19) * abump(t, 0.3, 0.6, 1.6, 2), k = { "k-tl": [-74 * a, -28, 4, 0, 6 * a], "k-tr": [74 * a, 30, 4, 0, 6 * a], "k-big": [0, 0, 0, 0, -8 * a, 1 + 0.5 * a] }, i;
+    for (i = 0; i < 4; i++) k["k-hd" + (i ? ":" + i : "")] = [6 * s * (i % 2 ? 1 : -1), 0, 6, 0, -4 * a, 1 + (0.13 + 0.05 * (i % 2)) * a * (0.6 + 0.4 * Math.sin(t * 15 + i * 2))];
+    return { y: 4 * a, sy: 1 - 0.07 * a + 0.03 * s, sx: 1 + 0.05 * a, r: 4 * abump(t, 1.62, 1.8, 2, 2.5), k: k };
+  },
+  fx: function (c, t, S) {
+    var i, u;
+    /* the song */
+    for (i = 0; i < 5; i++) { u = KIT.seg(t, 0.4 + i * 0.2, 1.05 + i * 0.2); if (u > 0 && u < 1) { c.globalAlpha = 0.9 * (1 - u); eoval(c, ARA, ARG - 74 * S.z, (26 + 70 * u) * S.z, (20 + 52 * u) * S.z, i % 2 ? "#ffe27a" : "#8ff0d0", 3.4, -0.75, 0.75); } }
+    c.globalAlpha = 1;
+    S.xs.forEach(function (x, j) {
+      var d = S.ht[j] - 1.8, v = t - d, p = akf(v, [0.65, 0, 1.15, 1, 2.35, 1, 2.8, 0]), m = S.big ? 6 : 4, w = S.big ? 13 : 11, hit = KIT.ez(KIT.seg(v, 1.66, 1.8)), up = akf(v, [1.18, 0, 1.55, 1, 2.2, 1, 2.65, 0]);
+      if (S.big) { u = akf(v, [0.9, 0, 1.3, 1, 1.42, 1, 1.48, 0.1, 1.55, 1, 2.2, 1, 2.45, 0]); beye(c, x, ARG - 138, 34, u, 0); }
+      if (p > 0) { c.globalAlpha = p; eoval(c, x, ARG + 1, 54 * p, 14 * p, "#8ff0d0"); eoval(c, x, ARG + 1, 50 * p, 12.4 * p, "#0a2a20"); c.globalAlpha = 1; eoval(c, x, ARG + 1, 34 * p, 8 * p, "#2f7f68", 1.6, v * 5, v * 5 + 4); }
+      [[-34, 0, 8], [31, -4, 9], [4, 6, 10], [-10, -6, 6]].forEach(function (e, i) { beye(c, x + e[0] * p, ARG + 1 + e[1] * p, e[2], abump(v, 0.95 + i * 0.09, 1.08 + i * 0.09, 2.1, 2.3) * 0.85, 0.6); });
+      if (up <= 0) return;
+      for (i = 0; i < m; i++) {
+        var s = i % 2 ? 1 : -1, r = Math.floor(i / 2), bx = x + s * (24 + r * 11), wv = Math.sin(v * 17 + i * 2) * 5 * (1 - hit), H = (108 - r * 22) * up, g = S.miss ? 26 : 4;
+        btent(c, [bx, ARG + 3 - r * 2], [bx + s * (34 + 10 * hit), ARG - H * 0.72], [x + s * (30 + wv) * (1 - hit) + s * g * hit, ARG - H * (1 - hit) - (54 - r * 20) * up * hit], w - r * 1.6, s);
+      }
+      csplashAt(c, t, S.ht[j] - 0.5, x, 48, 20, 11); csplashAt(c, t, S.ht[j], x, 62, 30, 15);
+      if (!S.miss) { KIT.flash(c, t, S.ht[j], x, ARG - 44, 62, "#8ff0d0", 0.24); KIT.ring(c, t, S.ht[j], x, ARG, 72, "#8ff0d0", 0.5, 4); }
+    });
+  },
+};
+function csplashAt(c, t, t0, x, w, h, n) { c.save(); c.translate(x, ARG); csplash(c, t, t0, 0, w, h, n); c.restore(); }
+ATK.smoke = {
+  n: "melts into smoke, creeps up and cuts through everyone in half a second", hit: 1.8, end: 3.25, over: 2, lag: 0.06,
+  at: function (t, S) {
+    var xs = (S && S.xs) || [ART], a = xs[0] - ARA - 92, b = xs[xs.length - 1] - ARA + (xs.length > 1 ? 32 : 66), d = KIT.seg(t, 1.66, 1.8 + 0.06 * (xs.length - 1) + 0.06), q = abump(t, 1.66, 1.71, 1.82, 1.96), r = KIT.ez(KIT.seg(t, 1.9, 2.1)), gone = t < 0.8 || t > 2.62;
+    return {
+      x: gone ? 0 : a + (b - a) * d, o: t < 0.8 ? 1 - KIT.seg(t, 0.3, 0.72) : t < 2.62 ? akf(t, [1.4, 0, 1.56, 1, 2.25, 1, 2.55, 0]) : KIT.seg(t, 2.66, 3), sx: (1 + 0.55 * q) * (1 + 0.25 * abump(t, 0.2, 0.7, 0.75, 0.9)), sy: 1 - 0.16 * q - 0.12 * abump(t, 1.45, 1.6, 1.64, 1.7), r: 9 * q,
+      k: { "k-al": [-62 * abump(t, 1.42, 1.58, 1.66, 1.78) + 70 * abump(t, 1.66, 1.8, 2.1, 2.3), -18, -4], "k-ar": [-70 * abump(t, 1.42, 1.58, 1.64, 1.74) + 40 * abump(t, 1.68, 1.8, 2.1, 2.3), 20, -2], "k-scarf": [-24 * q - 8 * r * (1 - KIT.seg(t, 2.1, 2.3)), 15, -14, 0, 0, 1, t > 1.66 && t < 2.5 ? -1 : 1], "k-sh": [0, 0, 0, 0, 0, 1, 1, S && S.big && t > 1.4 && t < 2.62 ? 0 : 1] },
+    };
+  },
+  fx: function (c, t, S) {
+    var x0 = S.xs[0] - 92, i, u;
+    bsmoke(c, t, 0.25, ARA, ARG - 34 * S.z, 15, 66 * S.z, 0.85); bsmoke(c, t, 0.4, ARA, ARG - 8, 12, 62 * S.z, 0.8);
+    /* only a trail and a pair of eyes on the way */
+    for (i = 0; i < 9; i++) bsmoke(c, t, 0.72 + i * 0.08, ARA + (x0 - ARA) * (i / 8), ARG - 10 - 10 * KIT.rnd(i), 6, 24 * S.z, 0.55);
+    u = KIT.seg(t, 0.75, 1.42); bstalk(c, ARA + (x0 - ARA) * u, ARG - 54 * S.z + Math.sin(u * 16) * 5, S.z * 1.15, abump(t, 0.72, 0.84, 1.4, 1.52));
+    bsmoke(c, t, 1.38, x0, ARG - 30, 11, 48 * S.z, 0.5);
+    var end = S.xs[S.xs.length - 1] + (S.xs.length > 1 ? 32 : 66), v = KIT.seg(t, 1.66, 1.86), w = 1 - KIT.seg(t, 1.84, 2.15);
+    if (v > 0 && w > 0) [[-54, 20], [-34, 32], [-16, 18]].forEach(function (q) { c.globalAlpha = 0.6 * w; KIT.trail(c, [[x0 + (end - x0) * Math.max(0, v - 0.6), ARG + q[0] * S.z], [x0 + (end - x0) * v, ARG + q[0] * S.z]], "#34304a", q[1] * w * 0.7); });
+    c.globalAlpha = 1;
+    S.xs.forEach(function (x, i) {
+      var h = S.ht[i], y = ARG - 42;
+      /* its three shadows cut too */
+      if (S.big) [[-0.12, -90, -40, 0.5], [0.1, 96, -30, -0.6], [0.18, 0, -120, 1.5]].forEach(function (q, j) { var T = h + q[0], u = KIT.seg(t, T - 0.14, T + 0.1), a = abump(t, T - 0.2, T - 0.1, T + 0.04, T + 0.22), X = x + q[1] * (1 - 2 * u), Y = y + q[2] * (1 - 2 * u); if (a > 0) { c.globalAlpha = a * 0.7; eoval(c, X, Y, 20, 26, "#4b4664"); bstalk(c, X, Y - 5, 1, a, "#ff8da0"); } bcut(c, t, T, x, y, q[3], 60, "#ff8da0"); });
+      if (S.miss) { KIT.spark(c, t, h - 0.03, x - 24, y, 12, "#fff"); bcut(c, t, h - 0.04, x - 22, y, -0.7, 34, "#8f8aa3"); return; }
+      bcut(c, t, h - 0.05, x, y, -0.72, 62); bcut(c, t, h + 0.03, x, y, 0.66, 62); KIT.flash(c, t, h, x, y, 52, "#ffd5dd", 0.18); KIT.burst(c, t, h, x, y, ["#a33a4d", "#fff", "#8f8aa3"], 11, 64, 0.5, 3.6);
+    });
+    bsmoke(c, t, 2.24, end, ARG - 30, 13, 56 * S.z, 0.7); bsmoke(c, t, 2.6, ARA, ARG - 30 * S.z, 14, 60 * S.z, 0.7);
+  },
+};
+ATK.spark = {
+  n: "pounces with both claws and then breathes a storm of fire over everyone", hit: 1.8, end: 3.2, lag: 0.08, pre: [1.12, 1.34],
+  at: function (t, S) {
+    var xs = (S && S.xs) || [ART], X = xs[0] - ARA - 66, fly = abump(t, 0.2, 0.55, 0.85, 1.04), back = abump(t, 2.36, 2.55, 2.75, 3), f = Math.sin(t * 24) * Math.max(fly, back, 0.25 * abump(t, 1.5, 1.7, 2.2, 2.4)), a = abump(t, 0.95, 1.05, 1.12, 1.26), b = abump(t, 1.18, 1.27, 1.34, 1.46), br = abump(t, 1.62, 1.72, 2.2, 2.38), inh = abump(t, 1.4, 1.54, 1.6, 1.7), up = abump(t, 0.2, 0.6, 0.8, 1.02);
+    return {
+      x: X * akf(t, [0.3, 0, 1.02, 1, 2.36, 1, 2.92, 0]) - 12 * inh, y: -42 * up - 30 * back, r: 12 * fly + 9 * a + 9 * b - 13 * inh + 9 * br - 9 * back, sx: 1 + 0.06 * inh, sy: 1 + 0.05 * inh,
+      k: { "k-wr": [-26 * f - 16 * up + 18 * br, 8, -4], "k-wl": [-26 * f - 16 * up + 18 * br, 8, -4], "k-ar": [-118 * abump(t, 0.72, 0.95, 1.04, 1.14) + 30 * a, 20, -8], "k-al": [-118 * abump(t, 1.0, 1.18, 1.26, 1.36) + 30 * b, 20, -8], "k-head": [9 * a - 9 * b, 0, -17, 8 * br, -5 * inh, 1 + 0.12 * br + 0.06 * inh], "k-heart": [0, 0, 8, 0, 0, 1 + 0.45 * Math.max(inh, br)], "k-tail": [18 * f, 0, 24], "k-halo": [0, 0, -14, 0, 0, 1 + 0.25 * br + 0.04 * f] },
+    };
+  },
+  fx: function (c, t, S) {
+    var P = this.at(t, S), z = S.z, i, u; P.x -= (S.z + S.zd - 2) * 34;
+    var q = apt(P, "k-head", 7, -21), L = S.xs[S.xs.length - 1];
+    for (i = 0; i < 10; i++) { u = 0.3 + i * 0.07; var B = this.at(u, S); apuff(c, t, u, ARA + B.x - 14, ARG + B.y - 26 * z, 4, 24, i % 2 ? "#ff8a1e" : "#e0321e", 0.4); }
+    cdust(c, t, 1.02, ARA + P.x, ARG, 11, 52, 0.45);
+    [[1.12, -0.75], [1.34, 0.75]].forEach(function (k) { [-15, 0, 15].forEach(function (d) { bcut(c, t, k[0] - 0.03, S.xs[0] - (S.miss ? 22 : 0) + d * 0.9, ARG - 44 + d * 0.5 * (k[1] < 0 ? 1 : -1), k[1], 36, "#ff8a1e"); }); KIT.burst(c, t, k[0], S.xs[0] - 8, ARG - 44, FIRE, 8, 48, 0.4, 3.4); });
+    KIT.flash(c, t, 1.44, ARA + P.x, ARG - 46 * z, 60 * z, "#ffb52e", 0.3);
+    /* the fire opens like a fan and reaches the last one */
+    ebreath(c, t, 1.64, 2.4, q, L + (S.miss && S.xs.length < 2 ? -18 : 34), ARG - 34, ["#ff4a1a", "#ff8a1e", "#ffc23a", "#fff0b0"], 3, 62, S.big ? 116 : 92);
+    S.xs.forEach(function (x, i) {
+      var h = S.ht[i]; if (!S.miss) eboom(c, t, h, x, ARG - 38, S.big ? 58 : 46);
+      for (var j = 0; j < 5; j++) { var a = abump(t, h + 0.05 + j * 0.03, h + 0.2, h + 0.6, h + 0.95 - j * 0.04); bfire(c, x - 34 + j * 17, ARG + 2 - (j % 2) * 4, (S.miss ? 18 : 30 + (j % 3) * 9) * a * (S.big ? 1.3 : 1), 9, Math.sin(t * 21 + j * 2) * 5); }
+      if (S.big && !S.miss) { a = abump(t, h, h + 0.12, h + 0.3, h + 0.6); bfire(c, x, ARG + 2, 150 * a, 24 * a, Math.sin(t * 24) * 9); }
+    });
+  },
+};
+ATK.nature = {
+  n: "drives its arms into the soil, and thorny vines burst up under everyone, lift them and strike", hit: 1.8, end: 3.2, lag: 0.1,
+  grab: function (t, stop) { var a = abump(t, 1.36, 1.54, 1.68, 1.8); return { x: Math.sin(t * 40) * 1.6 * a, y: stop ? 0 : -34 * a, r: 9 * a }; },
+  at: function (t, S) {
+    var a = akf(t, [0.15, 0, 0.55, 1, 2.05, 1, 2.75, 0]), p = Math.sin(t * 22) * 0.5 * abump(t, 0.6, 0.8, 1.2, 1.4), h = abump(t, 1.62, 1.78, 2, 2.4), r = abump(t, 1.2, 1.5, 1.6, 1.72);
+    return { y: 4 * a, r: 7 * a * (1 - h) - 9 * r + 9 * h, sy: 1 - 0.06 * a, k: { "k-vl": [-64 * a - 6 * p, -14, -4, 0, 12 * a], "k-vr": [64 * a + 6 * p, 14, -4, 0, 12 * a], "k-rose": [16 * a - 34 * r + 14 * h, 0, -20, 0, 0, 1 + 0.16 * h], "k-root": [0, 0, 34, 0, 0, 1 + 0.12 * a], "k-crown": [16 * a - 34 * r + 14 * h, 0, -20], "k-xb": [2.5 * p, 0, 42], "k-pod": [0, 0, 0, 0, -5 * h] } };
+  },
+  fx: function (c, t, S) {
+    var x0 = ARA + 46 * S.z, L = S.xs[S.xs.length - 1], i, x, T, u;
+    [-1, 1].forEach(function (s) { cdust(c, t, 0.46, ARA + s * 44 * S.z, ARG, 7, 28, 0.5); });
+    /* something crawls under the ground */
+    for (x = x0, i = 0; x < L - 20; x += 11, i++) { T = 0.62 + ((x - x0) / (L - x0)) * 0.72; u = abump(t, T, T + 0.08, T + 0.14, T + 0.42); if (u > 0) { eoval(c, x, ARG + 4, 13, 10 * u + 1, "#3b2a1c"); eoval(c, x, ARG + 4, 11, 8 * u, "#7a5a3a"); KIT.trail(c, [[x - 4, ARG - 8 * u + 3], [x, ARG - 11 * u], [x + 5, ARG - 7 * u + 3]], "#4c7d3c", 3); } }
+    S.xs.forEach(function (x, j) {
+      var d = S.ht[j] - 1.8, v = t - d, hole = akf(v, [1.28, 0, 1.42, 1, 2.5, 1, 2.9, 0]);
+      if (hole > 0) { eoval(c, x, ARG + 1, 42 * hole, 9 * hole, "#5f4a34"); eoval(c, x, ARG + 1, 34 * hole, 6 * hole, "#1c1210"); }
+      cdust(c, v, 1.36, x, ARG, 11, 46, 0.55);
+      var g = akf(v, [1.34, 0, 1.56, 1, 2.3, 1, 2.75, 0]), w = KIT.ez(KIT.seg(v, 1.66, 1.8)), tip = S.miss ? 24 : 0;
+      if (g > 0) {
+        /* small ones hold the target, the big one swings down */
+        [-1, 1].forEach(function (s) { bvine(c, [x + s * 26, ARG + 3], [x + s * 44, ARG - 44], [x + s * (S.miss ? 26 : 8), ARG - (S.miss ? 30 : 48) + 14 * w], 7, g); });
+        (S.big ? [1, -1] : [1]).forEach(function (s) {
+          var X = x + s * (34 - (40 - tip) * w), Y = ARG - 158 + 118 * w;
+          bvine(c, [x + s * 30, ARG + 3], [x + s * (72 + 8 * w), ARG - 96 - 44 * w], [X, Y], 13, g);
+          if (g > 0.9) bflower(c, X, Y, 11, v * 3 * s);
+        });
+        if (S.big) for (i = 0; i < 7; i++) { u = abump(v, 1.74 + i * 0.02, 1.84 + i * 0.02, 2.2, 2.5); c.beginPath(); c.moveTo(x - 48 + i * 16 - 5, ARG + 4); c.lineTo(x - 48 + i * 16 + (i - 3) * 3, ARG - (22 + (i % 2) * 13) * u + 4); c.lineTo(x - 48 + i * 16 + 5, ARG + 4); c.closePath(); c.fillStyle = "#e9dcae"; c.fill(); c.lineWidth = 2; c.strokeStyle = BA.o; if (u > 0.05) c.stroke(); }
+      }
+      if (!S.miss) { KIT.flash(c, v, 1.8, x, ARG - 40, 56, "#d9f5a0", 0.2); KIT.ring(c, v, 1.8, x, ARG, 70, "#fff", 0.45, 4); }
+      bpetals(c, v, 1.8, x, ARG - 52, S.big ? 16 : 10, 74, 48, 1.1);
+    });
+  },
+};
+var ORBC = ["#9f7bff", "#7de8ff", "#ffb8f0", "#8fa8ff", "#c9ff9a", "#ffe08a"];
+ATK.arcana = {
+  n: "calls its stars together and fires them all, then drops a comet on every enemy", hit: 1.8, end: 3.15, lag: 0.09, pre: [1.22, 1.34, 1.46, 1.58],
+  at: function (t, S) {
+    var a = akf(t, [0.15, 0, 0.6, 1, 2, 1, 2.6, 0]), q = abump(t, 1.42, 1.6, 1.68, 1.8), h = abump(t, 1.68, 1.8, 2, 2.4), s = Math.sin(t * 6) * a, b = S && S.big;
+    return { y: -20 * a + 2.5 * s, r: -5 * q + 7 * h, k: { "k-al": [-10 * a + 20 * h, -20, -6, 0, -11 * a + 8 * h], "k-ar": [-46 * q + 14 * h, 20, -6], "k-comet": [0, 42, -26, 0, 0, Math.max(0.001, akf(t, [1.3, 1, 1.46, 1.5, 1.54, 0.001, 2.4, 0.001, 2.75, 1]))], "k-ring": [200 * KIT.ez(KIT.seg(t, 0.2, 2.4)), 0, 0, 0, 0, 1 + 0.45 * a], "k-body": [0, 0, 0, 0, 0, 1, 1 + 0.04 * s], "k-c1": [b ? 120 * KIT.ez(KIT.seg(t, 0.2, 2.6)) : 0, 0, 0], "k-c2": [b ? -180 * KIT.ez(KIT.seg(t, 0.2, 2.6)) : 0, 0, 0], "k-bk": [10 * s, 0, 0, 0, -7 * a] } };
+  },
+  fx: function (c, t, S) {
+    var P = this.at(t, S), z = S.z, m = apt(P, 0, 0, -18), n = S.big ? 12 : 7, i, u, M = S.xs.length;
+    bcircle(c, ARA, ARG, 60 * z, abump(t, 0.15, 0.5, 2, 2.5), t * 2, "#6f6bff");
+    S.xs.forEach(function (x, i) { bcircle(c, x, ARG, 52, abump(t, 0.6 + i * 0.1, 1, S.ht[i] + 0.1, S.ht[i] + 0.6), -t * 2.4, "#9f7bff"); });
+    for (i = 0; i < n; i++) {
+      var t0 = 0.88 + (i * 0.48) / (n - 1), a = i * (6.283 / n) + Math.min(t, t0) * 3.4, r = 66 * z * KIT.ez(KIT.seg(t, 0.25 + i * 0.03, 0.6 + i * 0.03)), x1 = S.xs[i % M] + (S.miss ? -24 : 0), y1 = ARG - 30 - 26 * KIT.rnd(i), col = ORBC[i % 6], sx = m[0] + Math.cos(a) * r, sy = m[1] + Math.sin(a) * r * 0.72;
+      if (t < t0) { if (t > 0.25 + i * 0.03) KIT.orb(c, sx, sy, 6, col); continue; }
+      u = KIT.seg(t, t0, t0 + 0.34);
+      bmote(c, (function (sx, sy, x1, y1, h) { return function (u) { var e = u * u * (2 - u); return [sx + (x1 - sx) * e, sy + (y1 - sy) * e - Math.sin(e * 3.14) * h]; }; })(sx, sy, x1, y1, 30 + 46 * KIT.rnd(i + 5)), u, col, 6);
+      KIT.burst(c, t, t0 + 0.34, x1, y1, [col, "#fff"], 8, 42, 0.4, 3.6); KIT.flash(c, t, t0 + 0.34, x1, y1, 26, col, 0.2);
+    }
+    S.xs.forEach(function (x, i) {
+      var h = S.ht[i], e = KIT.seg(t, h - 0.34, h), X = x - 150 * (1 - e), Y = ARG - 40 - 210 * (1 - e), r = S.big ? 17 : 13;
+      if (e > 0 && e < 1) { for (var j = 14; j > 0; j--) { c.globalAlpha = 0.65 * (1 - j / 15); eoval(c, X - j * 7, Y - j * 9.8, r * (1 - j / 18), r * (1 - j / 18), j % 2 ? "#8fd8ff" : "#6f6bff"); } c.globalAlpha = 1; eoval(c, X, Y, r + 2, r + 2, BA.o); eoval(c, X, Y, r, r, "#fff3b8"); estar(c, X, Y, r * 1.5, "#fff"); }
+      KIT.flash(c, t, h, x, ARG - 40, S.big ? 110 : 84, "#cfe0ff", 0.34); KIT.ring(c, t, h, x, ARG, S.big ? 100 : 78, "#8fd8ff", 0.55, 5);
+      KIT.burst(c, t, h, x, ARG - 38, ["#fff3b8", "#8fd8ff", "#9f7bff", "#fff"], S.big ? 24 : 16, 92, 0.75, 4.6); apuff(c, t, h, x, ARG - 14, 10, 50, "#6f6bff", 0.7);
+    });
+  },
+};
+
+/* ---------------------------------------------------------------- blocks ---------------------------------------------------------------- */
+DEFN.stone = {
+  n: "crosses its arms of rock and does not move an inch",
+  at: function (u) { return { sy: 1 - 0.04 * u, k: { "k-ar": [66 * u, 38, 2, -24 * u, -6 * u], "k-al": [66 * u, 38, 2, -24 * u, -6 * u] } }; },
+  fx: function (c, u, t, h, z) { KIT.spark(c, t, h - 0.02, ART - 46 * z, ARG - 36 * z, 12, "#ffe9a0"); c.save(); c.translate(ART - 40 * z, ARG); bbits(c, t, h, 0, -40, 6, 34, 0.6, function () { cstone(c, 4, "#9aa1a8"); }); c.restore(); },
+};
+DEFN.sleet = {
+  n: "folds its tentacles in front of its faces like a wall",
+  at: function (u, t) { return { x: -3 * u, sx: 1 - 0.05 * u, sy: 1 + 0.03 * u, k: { "k-tl": [68 * u + 3 * Math.sin(t * 24) * u, -28, 4], "k-tr": [-68 * u, 30, 4], "k-eye": [0, 0, 0, 0, 0, 1, 1, 1] } }; },
+  fx: function (c, u, t, h, z) { var x = ART - 44 * z; [0, 1].forEach(function (i) { if (u > 0.05) btent(c, [x - 6 + i * 16, ARG + 3], [x - 26 + i * 14, ARG - 60 * z * u], [x + 12 + i * 12, ARG - (92 - i * 16) * z * u], 12, 1); }); csplashAt(c, t, h, x, 34, 16, 9); },
+};
+DEFN.smoke = {
+  n: "turns to smoke, and the blow goes right through", away: 1,
+  at: function (u, t) { return { o: 1 - 0.82 * u, x: 5 * Math.sin(t * 20) * u, sx: 1 + 0.24 * u, sy: 1 - 0.05 * u }; },
+  fx: function (c, u, t, h, z) { bsmoke(c, t, h - 0.28, ART, ARG - 34 * z, 14, 58 * z, 0.9); bstalk(c, ART - 4, ARG - 66 * z, z * 1.1, u); },
+};
+DEFN.spark = {
+  n: "wraps itself in its burning wings",
+  at: function (u, t) { var f = Math.sin(t * 28) * u; return { x: -3 * u, k: { "k-wr": [84 * u + 3 * f, 10, -6, -16 * u, 0], "k-wl": [84 * u - 3 * f, 10, -6, -16 * u, 0], "k-head": [8 * u, 0, -17, 0, 6 * u] } }; },
+  fx: function (c, u, t, h, z) { for (var i = 0; i < 5; i++) bfire(c, ART - (62 - i * 9) * z, ARG + 1 - (i % 2) * 4, (34 + (i % 3) * 12) * u * z, 9, Math.sin(t * 22 + i) * 6); KIT.burst(c, t, h, ART - 48 * z, ARG - 44 * z, FIRE, 12, 48, 0.5, 3.6); },
+};
+DEFN.nature = {
+  n: "pulls up a hedge of thorns and closes its rose",
+  at: function (u) { return { x: -3 * u, k: { "k-vl": [-26 * u, -14, -4, 18 * u, 0], "k-vr": [-20 * u, 14, -4], "k-rose": [-12 * u, 0, -20, 0, 8 * u, 1 - 0.3 * u], "k-crown": [-12 * u, 0, -20, 0, 14 * u] } }; },
+  fx: function (c, u, t, h, z) { var x = ART - 50 * z; [[-10, 8, 74], [4, -14, 92], [16, 6, 66]].forEach(function (q) { bvine(c, [x + q[0], ARG + 3], [x + q[0] * 2 - 14, ARG - q[2] * 0.6 * z], [x + q[1], ARG - q[2] * z], 9, u); }); bpetals(c, t, h, x, ARG - 50 * z, 7, 36, 44, 0.9); },
+};
+DEFN.arcana = {
+  n: "raises a shield of starlight",
+  at: function (u, t) { return { y: -8 * u, k: { "k-al": [8 * u, -20, -6, 0, -9 * u], "k-ring": [90 * u, 0, 0, 0, 0, 1 + 0.5 * u], "k-comet": [0, 42, -26, 0, 0, 1 + 0.3 * u + 0.1 * Math.sin(t * 26) * u] } }; },
+  fx: function (c, u, t, h, z) { if (u <= 0) return; var x = ART, y = ARG - 44 * z; c.globalAlpha = 0.2 * u; eoval(c, x, y, 66 * z, 66 * z, "#8fa8ff"); c.globalAlpha = u; eoval(c, x, y, 66 * z, 66 * z, "#cfe0ff", 4); for (var i = 0; i < 9; i++) estar(c, x + Math.cos(i * 0.698 + t * 1.6) * 66 * z, y + Math.sin(i * 0.698 + t * 1.6) * 66 * z, 7, "#fff"); c.globalAlpha = 1; KIT.flash(c, t, h, x - 62 * z, y, 44, "#fff", 0.24); KIT.spark(c, t, h, x - 62 * z, y, 12, "#cfe0ff"); },
+};
+
+/* ---------------------------------------------------------------- deaths ---------------------------------------------------------------- */
+DIE.stone = {
+  n: "cracks, loses both arms and crumbles into a heap of rock", t: 2.5,
+  at: function (v) {
+    var q = abump(v, 0, 0.1, 1, 1.35), fall = function (a) { var u = KIT.seg(v, a, a + 0.34); return u * u; }, a = fall(0.45), b = fall(0.75), f = KIT.seg(v, 1.15, 1.6), g = f * f;
+    return { x: Math.sin(v * 58) * 2.4 * q, r: 5 * abump(v, 0.7, 0.95, 1.1, 1.3) * -1, sy: 1 - 0.78 * g, sx: 1 + 0.2 * g, o: afade(v, 1.52, 1.66), k: bextra({ "k-al": [38 * a, 50, 30, 9 * a, 6 * a, 1, 1, afade(v, 1.1, 1.4)], "k-ar": [38 * b, 50, 30, 9 * b, 6 * b, 1, 1, afade(v, 1.2, 1.5)], "k-core": [0, 0, 8, 0, 0, 1 + 0.5 * abump(v, 0, 0.5, 1, 1.4)], "k-eye": [0, 0, 0, 0, 0, 1, 1, v > 0.9 && v < 0.98 ? 0.9 : afade(v, 0.82, 1.1)] }, afade(v, 0.6, 1.2)) };
+  },
+  fx: function (c, v, z) {
+    [[0.78, 48], [1.08, -48]].forEach(function (q) { cdust(c, v, q[0], ART + q[1] * z, ARG, 9, 34 * z, 0.5); });
+    var u = KIT.seg(v, 1.28, 1.5) * afade(v, 2.15, 2.5), i;
+    c.globalAlpha = afade(v, 2.15, 2.5);
+    [[-52, 14, 20], [44, 15, 23], [-26, 17, 36], [22, 18, 40], [0, 20, 50], [-40, 11, 14], [36, 12, 15], [8, 14, 22]].forEach(function (q, i) { if (u > 0) bslab(c, ART + q[0] * z, ARG + (i > 4 ? 5 : 0), q[1] * z, q[2] * z * Math.min(1, u * 1.5), (i % 2 ? 5 : -5) * z, 0); });
+    c.globalAlpha = 1;
+    c.save(); c.translate(ART, ARG); bbits(c, v, 0.3, 0, -70 * z, 6, 50, 0.7, function () { cstone(c, 5, "#9aa1a8"); }); bbits(c, v, 1.24, 0, -60 * z, 16, 104 * z, 0.9, function (i) { cstone(c, 5 + (i % 3) * 3, "#8b9198"); }); c.restore();
+    for (i = 0; i < 3; i++) cdust(c, v, 1.3 + i * 0.09, ART + (i - 1) * 34 * z, ARG - 6, 12, 52 * z, 0.75); KIT.ring(c, v, 1.44, ART, ARG, 100 * z, DUST, 0.5, 5);
+  },
+};
+DIE.sleet = {
+  n: "falls silent voice by voice and melts, and the singers are free", t: 2.5,
+  at: function (v) {
+    var m = KIT.ez(KIT.seg(v, 0.85, 1.85)), k = bextra({ "k-tl": [-88 * KIT.ez(KIT.seg(v, 0.1, 0.7)), -28, 4, 0, 6], "k-tr": [88 * KIT.ez(KIT.seg(v, 0.3, 0.95)), 30, 4, 0, 6], "k-eye": [0, 0, 0, 0, 0, 1, 1, afade(v, 0.5, 0.95)] }, afade(v, 0.3, 1)), i;
+    for (i = 0; i < 4; i++) k["k-hd" + (i ? ":" + i : "")] = [(i % 2 ? 24 : -24) * KIT.seg(v, i * 0.18, i * 0.18 + 0.3), 0, 6, 0, 3 * KIT.seg(v, i * 0.18, i * 0.18 + 0.3), 1 - 0.14 * KIT.seg(v, i * 0.18, i * 0.18 + 0.3)];
+    return { r: 3 * Math.sin(v * 16) * afade(v, 0.4, 0.9), sy: 1 - 0.88 * m, sx: 1 + 0.34 * m, o: afade(v, 1.7, 2), k: k };
+  },
+  fx: function (c, v, z) {
+    var p = akf(v, [0.7, 0, 1.7, 1, 2, 1, 2.45, 0.2]), a = afade(v, 2.05, 2.45), i;
+    if (p > 0) { c.globalCompositeOperation = "destination-over"; c.globalAlpha = a; eoval(c, ART, ARG + 1, 84 * z * p, 14 * z * p, "#2f7f68", 3); eoval(c, ART, ARG + 1, 84 * z * p, 14 * z * p, "#173c3a"); c.globalAlpha = 1; c.globalCompositeOperation = "source-over"; }
+    for (i = 0; i < 12; i++) { var u = KIT.seg(v, 0.8 + i * 0.07, 1.3 + i * 0.07); if (u > 0 && u < 1) eoval(c, ART + (KIT.rnd(i) - 0.5) * 96 * z, ARG - 60 * z * (1 - u * u) * KIT.rnd(i + 4), 4, 6, "#4f9484"); }
+    for (i = 0; i < 6; i++) { u = KIT.seg(v, 0.75 + i * 0.13, 1.8 + i * 0.13); if (u > 0 && u < 1) bsoul(c, ART + [-34, 34, 0, 8, -40, 42][i] * z * (1 + 0.5 * u) + Math.sin(u * 7 + i) * 7, ARG - [50, 48, 76, 34, 16, 16][i] * z - 96 * KIT.ez(u), z * (0.8 + 0.25 * u), Math.sin(u * 3.14)); }
+    csplashAt(c, v, 1.62, ART, 70 * z, 14, 13);
+  },
+};
+DIE.smoke = {
+  n: "drops its knives, and the wind carries away what was under the cloak", t: 2.5,
+  at: function (v) {
+    var d = function (a) { var u = KIT.seg(v, a, a + 0.35); return u * u; }, u = KIT.seg(v, 0.95, 1.7), w = Math.sin(v * 13) * KIT.seg(v, 0.4, 1);
+    return { y: -8 * KIT.ez(u), k: bextra({ "k-al": [-50 * d(0.12), -40, 30, 4 * d(0.12), 20 * d(0.12), 1, 1, afade(v, 1.3, 1.7)], "k-ar": [50 * d(0.34), 40, 34, -2 * d(0.34), 14 * d(0.34), 1, 1, afade(v, 1.4, 1.8)], "k-scarf": [-30 * u + 9 * w, 15, -14, 60 * u, -70 * u, 1, 1, afade(v, 1.3, 1.8)], "k-body": [4 * w, 0, 34, 0, 0, 1 + 0.2 * u, 1 - 0.4 * u, 1 - u], "k-bnd": [0, 0, 0, 0, 0, 1, 1, afade(v, 0.9, 1.3)], "k-sm": [0, 0, 40, 0, 0, 1 + 0.3 * KIT.seg(v, 0.8, 2), 1, afade(v, 1.4, 2)], "k-eye": [0, 0, 0, 0, 0, 1, 1, v > 1.9 ? 0 : v > 1.62 && v < 1.72 ? 0 : 1] }, afade(v, 0.2, 0.8)) };
+  },
+  fx: function (c, v, z) { for (var i = 0; i < 9; i++) bsmoke(c, v, 0.7 + i * 0.13, ART + (KIT.rnd(i) - 0.5) * 50 * z - 12 * i * 0.4, ARG - (14 + 60 * KIT.rnd(i + 3)) * z, 8, 44 * z, 0.75); KIT.spark(c, v, 0.46, ART + 42 * z, ARG - 2, 6, "#fff"); KIT.spark(c, v, 0.68, ART - 42 * z, ARG - 2, 6, "#fff"); bstalk(c, ART - 1 * z, ARG - 64 * z, z, abump(v, 1.96, 2.02, 2.14, 2.24)); bsmoke(c, v, 2.1, ART, ARG - 60 * z, 7, 26 * z, 0.4); },
+};
+DIE.spark = {
+  n: "burns up its own wings, bursts and goes out like a coal", t: 2.5,
+  at: function (v) {
+    var w = KIT.seg(v, 0.15, 0.95), q = abump(v, 0.3, 1.1, 1.2, 1.3), h = Math.sin(v * 30);
+    return { x: 2 * h * q, y: -10 * q, r: 5 * Math.sin(v * 9) * afade(v, 0.5, 1), o: v < 1.28 ? 1 : 0, w: 0.8 * KIT.seg(v, 1.12, 1.28), k: bextra({ "k-wr": [40 * w, 10, -6, 0, 0, Math.max(0.05, 1 - 0.85 * w), 1, afade(v, 0.7, 0.95)], "k-wl": [30 * w, 10, -6, 0, 0, Math.max(0.05, 1 - 0.85 * w), 1, afade(v, 0.6, 0.9)], "k-heart": [0, 0, 8, 0, 0, 1 + 0.7 * q + 0.15 * h * q], "k-head": [-16 * q, 0, -17], "k-ar": [-90 * q, 20, -8], "k-al": [-90 * q, 20, -8], "k-tail": [0, 0, 24, 0, 0, 1 - 0.8 * w] }, afade(v, 0.6, 1.1)) };
+  },
+  fx: function (c, v, z) {
+    var i, u = KIT.seg(v, 1.3, 1.45), a = afade(v, 2.25, 2.5);
+    for (i = 0; i < 9; i++) apuff(c, v, 0.15 + i * 0.09, ART + (i % 2 ? 1 : -1) * (54 - i * 3) * z, ARG - (66 - i * 3) * z, 4, 24 * z, i % 3 ? "#ff8a1e" : "#8a4a3a", 0.45);
+    if (u > 0) { c.globalAlpha = a; [[-28, 9], [24, 10], [0, 17], [-12, 13], [13, 14]].forEach(function (q, i) { eoval(c, ART + q[0] * z, ARG - 2, 19 * z, q[1] * u * z + 2, BA.o); eoval(c, ART + q[0] * z, ARG - 2, 17 * z, q[1] * u * z, i % 2 ? "#4a3a3e" : "#38292e"); }); for (i = 0; i < 6; i++) { c.globalAlpha = a * afade(v, 1.6 + i * 0.1, 2 + i * 0.07); eoval(c, ART + (i * 12 - 30) * z, ARG - (4 + 8 * KIT.rnd(i)) * z, 4 * z, 2.6 * z, "#ff8a1e"); } c.globalAlpha = 1; bfire(c, ART, ARG - 14 * z, 24 * z * abump(v, 1.5, 1.65, 1.85, 2.05), 7 * z, 4 * Math.sin(v * 20)); }
+    eboom(c, v, 1.27, ART, ARG - 48 * z, 88 * z); KIT.ring(c, v, 1.27, ART, ARG, 120 * z, "#ffb52e", 0.55, 6); KIT.burst(c, v, 1.27, ART, ARG - 48 * z, FIRE, 24, 130 * z, 0.9, 5);
+    for (i = 0; i < 4; i++) apuff(c, v, 2 + i * 0.05, ART, ARG - (20 + i * 9) * z, 3, 12 * z, SMOKE, 0.5);
+  },
+};
+DIE.nature = {
+  n: "drops its petals and withers, and a new sprout comes up where it stood", t: 2.5,
+  at: function (v) {
+    var a = KIT.ez(KIT.seg(v, 0.2, 0.95)), b = KIT.ez(KIT.seg(v, 0.95, 1.65));
+    return { r: 3 * Math.sin(v * 11) * afade(v, 0.5, 1), sx: 1 - 0.22 * b, sy: 1 - 0.72 * b, o: afade(v, 1.5, 1.85), k: bextra({ "k-rose": [48 * a, 0, -20, 0, 8 * a, 1 - 0.42 * a], "k-crown": [48 * a, 0, -20], "k-vl": [-88 * a, -14, -4, 2, 8 * a], "k-vr": [88 * a, 14, -4, -2, 8 * a], "k-root": [0, 0, 38, 0, 0, 1 + 0.15 * b] }, afade(v, 0.5, 1.3)) };
+  },
+  fx: function (c, v, z) {
+    bpetals(c, v, 0.05, ART, ARG - 82 * z, 20, 76 * z, 78 * z, 1.7); cdust(c, v, 1.5, ART, ARG, 10, 50 * z, 0.6);
+    var u = KIT.ez(KIT.seg(v, 1.6, 2)), a = afade(v, 2.3, 2.5);
+    if (u > 0) { c.globalAlpha = a; eoval(c, ART, ARG + 1, 18 * u, 4 * u, "#5f4a34"); eline(c, bcurve([ART, ARG], [ART + 7, ARG - 14], [ART, ARG - 28 * u], 6), "#6fae4e", 4); [-1, 1].forEach(function (s) { c.save(); c.translate(ART + 2, ARG - 15 * u); c.rotate(s * 0.6); eoval(c, s * 8 * u, 0, 8 * u + 1.4, 4.6 * u + 1.4, BA.o); eoval(c, s * 8 * u, 0, 8 * u, 4.6 * u, "#8fd05e"); c.restore(); }); bflower(c, ART, ARG - 31 * u, 9 * KIT.seg(v, 1.9, 2.1), 0.3); c.globalAlpha = 1; }
+  },
+};
+DIE.arcana = {
+  n: "lets its stars go, and its robe falls down empty", t: 2.5,
+  at: function (v) {
+    var f = KIT.seg(v, 1, 1.42), g = f * f, h = KIT.seg(v, 1.05, 1.5), s = KIT.seg(v, 0.55, 1.15);
+    return { y: -16 * abump(v, 0, 0.35, 0.95, 1.3), o: afade(v, 2, 2.4), k: bextra({ "k-body": [0, 0, 36, 0, 0, 1 - 0.72 * g, 1 + 1.6 * g], "k-head": [-16 * h, 0, -16, 0, 40 * h * h, 1 - 0.2 * h], "k-al": [-80 * s * s, -38, 40, 0, 4 * s], "k-ar": [70 * g, 20, -6, -4 * g, 30 * g, 1, 1, afade(v, 1.2, 1.4)], "k-ring": [160 * v, 0, 0, 0, 0, 1 + v * 0.7, 1, afade(v, 0.5, 1)], "k-comet": [0, 42, -26, 0, 0, Math.max(0.001, afade(v, 0.3, 0.42))] }, afade(v, 0.4, 1)) };
+  },
+  fx: function (c, v, z) {
+    var i, u;
+    for (i = 0; i < 16; i++) { u = KIT.seg(v, 0.1 + i * 0.07, 0.95 + i * 0.075); if (u > 0 && u < 1) { var a = i * 2.4 + u * 3, r = (8 + 58 * u) * z; c.globalAlpha = Math.min(1, (1 - u) * 2.4); estar(c, ART + Math.cos(a) * r, ARG - 70 * z - 78 * u * z + Math.sin(a) * r * 0.36, (5 + 4 * KIT.rnd(i)) * (1 - 0.3 * u), i % 3 ? "#fff" : "#9ff0ff"); } }
+    c.globalAlpha = 1;
+    bmote(c, function (u) { return [ART - 42 * z - 50 * u, ARG - 68 * z - 190 * u * u]; }, KIT.seg(v, 0.34, 1), "#ffe08a", 8);
+    cdust(c, v, 1.4, ART, ARG, 9, 46 * z, 0.5); cdust(c, v, 1.12, ART + 60 * z, ARG, 5, 20 * z, 0.4);
+    /* they stay in the sky as a new constellation for a moment */
+    var P = [[-46, -96], [-20, -122], [4, -104], [30, -128], [52, -100]], w = abump(v, 1.35, 1.7, 2.1, 2.45);
+    if (w > 0) { c.globalAlpha = 0.6 * w; KIT.trail(c, P.map(function (q) { return [ART + q[0] * z, ARG + q[1] * z]; }), "#9ff0ff", 1.6); c.globalAlpha = w; P.forEach(function (q, i) { estar(c, ART + q[0] * z, ARG + q[1] * z, 8 + 2 * Math.sin(v * 14 + i), "#fff"); }); c.globalAlpha = 1; }
+  },
+};
+
+/* ---------------------------------------------------------------- moves ---------------------------------------------------------------- */
+/* a step every 0.185 s (half a space with its pause), the feet touch the ground at every full beat */
+function bbeat(m) { return m.t / 0.185; }
+MOVE.stone = {
+  n: "stomps along with swinging fists, and the ground jumps under every step",
+  at: function (m) { var a = bbeat(m) * 3.1416, h = Math.abs(Math.sin(a)) * m.g, s = Math.cos(a) * m.g, q = Math.max(0, 1 - h * 3.4) * m.g; return { y: -11 * h, r: 8 * s, sy: 1 - 0.07 * q - 0.12 * m.b, sx: 1 + 0.05 * m.b, k: { "k-ar": [-34 * s + 12 * m.b, 38, 2, 0, 3 * q], "k-al": [34 * s + 12 * m.b, 38, 2, 0, 3 * q], "k-xb": [-2.5 * s, 0, 42], "k-fr": [20 * s, 0, 0, 0, -6 * h] } }; },
+  fx: function (c, m, at) {
+    mvTrail(c, m, at, 0.185, 0.5, function (u, i) { var s = i % 2 ? 1 : -1; c.globalAlpha = 0.5 * (1 - u); eoval(c, s * 18, 2, 22, 5, "#3b2f26"); c.globalAlpha = 1 - u; KIT.trail(c, [[s * 18 - 20, 1], [s * 18 - 6, 5], [s * 18 + 4, 0], [s * 18 + 20, 5]], "#3b2f26", 2.4); for (var j = 0; j < 5; j++) mvPuff(c, u, s * 18 + (j - 2) * 15 * (0.6 + u), 1, 9, DUST, 0.6); });
+    mvStop(c, m, 14, 66, DUST); c.save(); c.translate(m.p[0], m.p[1]); c.scale(m.z, m.z); KIT.ring(c, m.t, m.T - 0.02, 0, 0, 90, DUST, 0.42, 5); c.restore();
+  },
+};
+MOVE.sleet = {
+  n: "glides along on a wave that it brings with it, singing",
+  at: function (m) { var w = Math.sin(m.t * 15), k = { "k-tl": [(-24 + 12 * w) * m.g, -28, 4], "k-tr": [(26 + 12 * Math.sin(m.t * 15 + 2)) * m.g, 30, 4], "k-big": [0, 0, 0, 0, 2 * w * m.g] }, i; for (i = 0; i < 4; i++) k["k-hd" + (i ? ":" + i : "")] = [5 * Math.sin(m.t * 15 + i * 2) * m.g, 0, 6]; return { y: -15 * m.h - 3 * w * m.g, r: 5 * w * m.g + 4 * m.g, sy: 1 - 0.1 * m.b, sx: 1 + 0.07 * m.b, k: k }; },
+  fx: function (c, m, at) {
+    mvTrail(c, m, at, 0.05, 0.85, function (u, i) { c.globalAlpha = 0.6 * (1 - u); eoval(c, 0, 1, 40 * (1 - 0.3 * u), 8 * (1 - 0.3 * u), "#2f7f8c"); if (i % 2) mvPuff(c, u, (KIT.rnd(i) - 0.5) * 66, 1, 7, FOAM, 0.6); });
+    c.save(); c.translate(m.p[0], m.p[1]); c.scale(m.z * (m.f < 0 ? -1 : 1), m.z); var h = m.h, w = Math.sin(m.t * 19) * 3;
+    if (h > 0) { [[62, 26, "#17121c", 3], [59, 23, "#2f7f8c", 0], [54, 15, "#6fd3dc", 0]].forEach(function (q) { c.beginPath(); c.moveTo(-q[0], 7); c.quadraticCurveTo(-q[0] * 0.4, -q[1] * 0.4 * h, q[0] * 0.5, (-q[1] - w) * h); c.quadraticCurveTo(q[0] * 1.25, (-q[1] * 1.1 - w) * h, q[0] * 1.2, (-q[1] * 0.3) * h); c.quadraticCurveTo(q[0] * 0.95, -q[1] * 0.5 * h, q[0] * 1.05, 7); c.closePath(); c.fillStyle = q[2]; c.fill(); }); for (var i = 0; i < 6; i++) eoval(c, 46 + i * 5, (-24 - w) * h + i * i * 0.8, 5, 4.4, FOAM); }
+    c.restore(); mvStop(c, m, 13, 58, FOAM);
+  },
+};
+MOVE.smoke = {
+  n: "melts into smoke and takes shape again on every space",
+  at: function (m) { var q = Math.abs(Math.cos((m.t / 0.37) * 3.1416)), a = 1 - (1 - q * q) * 0.95 * Math.min(1, m.h * 1.6); return { o: a, y: -4 * (1 - a), r: 9 * m.g, sx: 1 + 0.3 * (1 - a), k: { "k-scarf": [(-14 + 9 * Math.sin(m.t * 26)) * m.g, 15, -14, 0, 0, 1, m.g > 0.3 ? -1 : 1], "k-al": [30 * m.g - 40 * m.b, -18, -4], "k-ar": [26 * m.g - 40 * m.b, 20, -2] } }; },
+  fx: function (c, m, at) {
+    mvTrail(c, m, at, 0.028, 0.62, function (u, i) { c.globalAlpha = 0.62 * (1 - u); eoval(c, (KIT.rnd(i) - 0.5) * 30, -8 - 46 * KIT.rnd(i + 5) - 8 * u, 12 + 13 * u, 10 + 11 * u, i % 3 ? "#34304a" : "#8f8aa3"); });
+    c.save(); c.translate(m.p[0], m.p[1]); c.scale(m.z, m.z); var q = Math.abs(Math.cos((m.t / 0.37) * 3.1416)); bstalk(c, 0, -63, 1.1, (1 - q * q) * Math.min(1, m.h * 1.6)); c.restore(); mvStop(c, m, 11, 46, "#6d6880");
+  },
+};
+MOVE.spark = {
+  n: "flies low over the land with its wings of fire and leaves a burning trail",
+  at: function (m) { var a = m.t * 23, f = Math.sin(a + 0.5 * Math.sin(a)) * m.h, q = Math.sin(a - 1.1) * m.h; return { y: -26 * m.h - 7 * q + 4 * m.o, r: 15 * m.g * m.h - 7 * m.b, sy: 1 - 0.1 * m.o - 0.13 * m.b, sx: 1 + 0.05 * m.b, k: { "k-wr": [-26 * f + 20 * m.b, 8, -4], "k-wl": [-26 * f + 20 * m.b, 8, -4], "k-tail": [28 * m.h + 8 * q, 0, 24, 0, 0, 1 + 0.4 * m.h], "k-ar": [34 * m.h, 20, -8], "k-al": [-20 * m.h, 20, -8], "k-head": [-9 * m.g, 0, -17], "k-halo": [0, 0, -14, 0, 0, 1 + 0.05 * f] } }; },
+  fx: function (c, m, at) {
+    mvTrail(c, m, at, 0.075, 0.95, function (u, i) { c.globalAlpha = 0.4 * (1 - u); eoval(c, 0, 1, 22, 5, "#2a1a16"); c.globalAlpha = 1; bfire(c, (KIT.rnd(i) - 0.5) * 24, 1, 30 * Math.min(1, u * 9) * (1 - u) * (0.7 + 0.6 * KIT.rnd(i + 2)), 9 * (1 - u * 0.5), 6 * Math.sin(m.t * 22 + i)); });
+    c.save(); c.translate(m.p[0], m.p[1]); c.scale(m.z, m.z); c.globalAlpha = 0.36 * m.h; eoval(c, 0, 1, 42, 8, "#0a0a14"); c.globalAlpha = 1; KIT.burst(c, m.t, m.T, 0, -6, FIRE, 14, 72, 0.45, 5); KIT.ring(c, m.t, m.T, 0, 0, 74, "#ffb52e", 0.4, 4); c.restore(); mvStop(c, m, 9, 46, SMOKE);
+  },
+};
+MOVE.nature = {
+  n: "creeps over the ground on its roots, and flowers open and wither behind it",
+  at: function (m) { var a = m.t * 17, s = Math.sin(a) * m.g, q = Math.cos(a) * m.g; return { y: -3 * Math.abs(s), r: 5 * s, sx: 1 + 0.05 * q, sy: 1 - 0.05 * q - 0.09 * m.b, k: { "k-root": [6 * s, 0, 30, 5 * q, 0, 1 + 0.12 * q], "k-vl": [-46 * m.g + 34 * s, -14, -4], "k-vr": [40 * m.g + 34 * s, 14, -4], "k-rose": [9 * m.g - 9 * s - 12 * m.b, 0, -20], "k-crown": [9 * m.g - 9 * s - 12 * m.b, 0, -20], "k-xb": [-4 * s, 0, 42], "k-pod": [0, 0, 0, 0, -3 * Math.abs(q)] } }; },
+  fx: function (c, m, at) {
+    mvTrail(c, m, at, 0.06, 1.15, function (u, i) { var x = (i % 2 ? 1 : -1) * (12 + 24 * KIT.rnd(i)), y = 5 * (KIT.rnd(i + 4) - 0.4), g = Math.min(1, u * 5) * (1 - KIT.seg(u, 0.65, 1)); c.globalAlpha = 1 - KIT.seg(u, 0.8, 1); if (i % 3) [-1, 0, 1].forEach(function (s) { KIT.trail(c, [[x, y], [x + s * 6 * g, y - 12 * g]], "#2f5228", 4); KIT.trail(c, [[x, y], [x + s * 6 * g, y - 12 * g]], u > 0.6 ? "#a8954a" : "#6fae4e", 2.2); }); else { KIT.trail(c, [[x, y], [x, y - 13 * g]], "#4c7d3c", 2.4); bflower(c, x, y - 15 * g, 8 * g, i); } });
+    mvStop(c, m, 9, 48, DUST); c.save(); c.translate(m.p[0], m.p[1]); c.scale(m.z, m.z); bpetals(c, m.t, m.T, 0, -60, 7, 50, 44, 0.48); c.restore();
+  },
+};
+MOVE.arcana = {
+  n: "floats over the ground on a circle of magic and trails stars",
+  at: function (m) { var s = Math.sin(m.t * 11); return { y: -20 * m.h - 3 * s * m.h, r: 9 * m.g - 6 * m.b, k: { "k-body": [0, 0, 0, 0, 0, 1, 1 + 0.05 * s * m.h], "k-al": [-9 * m.g + 6 * m.b, -20, -6, 0, -5 * m.h], "k-ar": [-12 * m.g, 20, -6], "k-comet": [0, 0, 0, 4 * m.g, -5 * m.g, 1], "k-ring": [m.t * 90 * m.h, 0, 0, 0, 0, 1 + 0.2 * m.h], "k-c1": [m.t * 60 * m.h, 0, 0], "k-c2": [-m.t * 90 * m.h, 0, 0], "k-bk": [8 * s * m.h, 0, 0, 0, -4 * m.h] } }; },
+  fx: function (c, m, at) {
+    mvTrail(c, m, at, 0.035, 0.9, function (u, i) { c.globalAlpha = 1 - u; estar(c, (KIT.rnd(i) - 0.5) * 48, -4 - 52 * KIT.rnd(i + 6) + 10 * u, (5 + 5 * KIT.rnd(i + 2)) * (1 - u), i % 3 ? "#fff" : "#9ff0ff"); });
+    c.save(); c.translate(m.p[0], m.p[1]); c.scale(m.z, m.z); bcircle(c, 0, 1, 50, m.h, m.t * 5, "#6f6bff"); KIT.ring(c, m.t, m.T - 0.02, 0, 0, 74, "#8fd8ff", 0.45, 4); KIT.burst(c, m.t, m.T, 0, -10, ["#fff", "#9ff0ff", "#9f7bff"], 11, 56, 0.45, 3.6); c.restore();
+  },
+};
+
+/* ---------------------------------------------------------------- arrivals: 2.5 seconds ---------------------------------------------------------------- */
+/* the extra parts of the Worldbound version come last */
+function blate(k, t) { var a = KIT.seg(t, 2, 2.3), z = akf(t, [2, 0.6, 2.24, 1.06, 2.38, 1]); k["k-xb"] = [0, 0, 0, 0, 0, z, 1, a]; k["k-xf"] = [0, 0, 0, 0, 0, z, 1, a]; return k; }
+COME.stone = {
+  n: "was only a hill with pines on it, until the hill opened its eyes and stood up", t: 2.5, clip: 1,
+  at: function (t) {
+    var u = KIT.seg(t, 1.05, 1.55), e = KIT.ez(u), j = abump(t, 0.95, 1.05, 1.45, 1.6), h = abump(t, 1.98, 2.06, 2.08, 2.24), r = abump(t, 1.72, 1.92, 1.96, 2.06), a = KIT.ez(KIT.seg(t, 1.42, 1.72));
+    return { y: 33 * (1 - e) + 60 * (1 - KIT.ez(KIT.seg(t, 0, 0.34))), x: Math.sin(t * 64) * 1.8 * j, sy: 1 - 0.09 * h, sx: 1 + 0.05 * h, k: blate({ "k-ar": [100 * (1 - a) - 96 * r, 38, 2, -14 * (1 - a), 24 * (1 - a), 1, 1, KIT.seg(t, 1.36, 1.44)], "k-al": [100 * (1 - a) - 96 * r, 38, 2, -14 * (1 - a), 24 * (1 - a), 1, 1, KIT.seg(t, 1.36, 1.44)], "k-eye": [0, 0, 0, 0, 0, 1, 1, akf(t, [0.62, 0, 0.7, 1, 0.8, 1, 0.84, 0.1, 0.88, 1])], "k-core": [0, 0, 8, 0, 0, 1 + 0.4 * abump(t, 1, 1.3, 1.7, 2.3), 1, KIT.seg(t, 0.85, 1.15)] }, t) };
+  },
+  fx: function (c, t) {
+    cdust(c, t, 0.02, 0, 0, 12, 52, 0.6);
+    var a = 1 - KIT.seg(t, 1.02, 1.3), g = KIT.seg(t, 0.08, 0.36);
+    /* grass around the foot of the hill */
+    if (a > 0) { c.globalAlpha = a * g; [[-40, 26, 12], [40, 26, 11], [-14, 24, 8], [17, 24, 9]].forEach(function (q, i) { c.beginPath(); c.ellipse(q[0], 3, q[1], q[2] * g, 0, Math.PI, 0); c.closePath(); c.fillStyle = i % 2 ? "#5f9148" : "#6da052"; c.fill(); c.lineWidth = 2.2; c.strokeStyle = BA.o; c.stroke(); }); c.globalAlpha = a * g; [-52, -38, -26, 26, 40, 54].forEach(function (x, i) { [-1, 0, 1].forEach(function (s) { KIT.trail(c, [[x, 1], [x + s * 5, -12 - (i % 2) * 4]], "#4c7d3c", 3); }); }); c.globalAlpha = 1; }
+    for (var i = 0; i < 4; i++) cdust(c, t, 1.02 + i * 0.14, (i - 1.5) * 24, 0, 9, 42, 0.55);
+    bbits(c, t, 1.1, 0, -30, 11, 92, 0.85, function (i) { cstone(c, 4 + (i % 3) * 2, i % 2 ? "#8b9198" : "#7a6248"); }); bbits(c, t, 1.42, 0, -20, 9, 96, 0.8, function () { cstone(c, 6, "#8b9198"); });
+    cdust(c, t, 2.05, 0, 0, 15, 74, 0.5); KIT.ring(c, t, 2.05, 0, 0, 100, DUST, 0.42, 6);
+  },
+};
+COME.sleet = {
+  n: "rises singing out of a black pool, tentacles first", t: 2.5, clip: 1,
+  at: function (t) {
+    var u = KIT.ez(KIT.seg(t, 0.95, 1.55)), w = Math.sin(t * 13) * (1 - KIT.seg(t, 1.5, 2)), s = abump(t, 1.72, 1.85, 2.2, 2.42), T = function (a) { return KIT.ez(KIT.seg(t, a, a + 0.42)); }, k = { "k-tl": [10 * w, -28, 24, 0, 84 * (1 - T(0.42)) - 112 * (1 - u) * T(0.42), 1, 1, KIT.seg(t, 0.4, 0.44)], "k-tr": [-10 * w, 30, 24, 0, 84 * (1 - T(0.6)) - 112 * (1 - u) * T(0.6), 1, 1, KIT.seg(t, 0.58, 0.62)], "k-big": [0, 0, 0, 0, 0, 1 + 0.3 * s] }, i;
+    for (i = 0; i < 4; i++) k["k-hd" + (i ? ":" + i : "")] = [7 * Math.sin(t * 17 + i * 2) * s, 0, 6, 0, -3 * s, 1 + 0.14 * s];
+    return { y: 116 * (1 - u), sy: 1 + 0.05 * abump(t, 1.4, 1.55, 1.6, 1.8), k: blate(k, t) };
+  },
+  bk: function (c, t) { var p = akf(t, [0, 0, 0.42, 1, 1.9, 1, 2.45, 0]), a = 1 - KIT.seg(t, 2.1, 2.45); if (p <= 0) return; c.globalAlpha = a; eoval(c, 0, 0, 74 * p, 17 * p, "#8ff0d0"); eoval(c, 0, 0, 70 * p, 15 * p, "#0a2a20"); eoval(c, 0, 0, 48 * p, 10 * p, "#2f7f68", 2, t * 4, t * 4 + 4); c.globalAlpha = 1; },
+  fx: function (c, t) {
+    [[-40, 3, 8, 0.24], [36, -3, 9, 0.32], [0, 7, 9, 0.4]].forEach(function (e) { beye(c, e[0], e[1], e[2], 0.85 * abump(t, e[3], e[3] + 0.1, 0.9, 1), 0); });
+    csplash(c, t, 0.44, -26, 34, 16, 9); csplash(c, t, 0.62, 28, 34, 16, 9); csplash(c, t, 0.98, 0, 74, 30, 17);
+    for (var i = 0; i < 12; i++) { var u = KIT.seg(t, 1.1 + i * 0.05, 1.6 + i * 0.05); if (u > 0 && u < 1) eoval(c, (KIT.rnd(i) - 0.5) * 82, -90 * KIT.rnd(i + 3) * (1 - u * u), 3, 5.4, "#9fe6e0"); }
+    for (i = 0; i < 4; i++) { u = KIT.seg(t, 1.74 + i * 0.13, 2.2 + i * 0.1); if (u > 0 && u < 1) { c.globalAlpha = 1 - u; [[-0.7, 0.7], [2.44, 3.84]].forEach(function (q) { eoval(c, 0, -62, 32 + 62 * u, 24 + 46 * u, i % 2 ? "#ffe27a" : "#8ff0d0", 3.6, q[0], q[1]); }); } } c.globalAlpha = 1;
+  },
+};
+COME.smoke = {
+  n: "is only smoke with two eyes, then two knives cut it open from inside", t: 2.5,
+  at: function (t) {
+    var o = KIT.seg(t, 1.42, 1.72), q = abump(t, 1.42, 1.5, 1.6, 1.95), e = Math.sin(t * 9) * (1 - KIT.seg(t, 1.8, 2.4));
+    var P = { "k-body": [0, 0, 0, 0, 0, 1, 1, o], "k-bnd": [0, 0, 0, 0, 0, 1, 1, o], "k-scarf": [-20 * (1 - KIT.ez(KIT.seg(t, 1.6, 2.1))) + 8 * e, 15, -14, 0, 0, Math.max(0.05, KIT.ez(KIT.seg(t, 1.6, 1.95))), 1, KIT.seg(t, 1.6, 1.7)], "k-al": [-110 * q, -18, -4, 0, 0, 1, 1, KIT.seg(t, 1.36, 1.44)], "k-ar": [110 * q, 20, -2, 0, 0, 1, 1, KIT.seg(t, 1.36, 1.44)], "k-sm": [0, 0, 40, 0, 0, Math.max(0.05, KIT.ez(KIT.seg(t, 0.1, 0.8))), 1, KIT.seg(t, 0.05, 0.4)], "k-eye": [0, 0, 0, 3 * Math.sin(t * 5) * (1 - KIT.seg(t, 1, 1.3)), 0, 1, 1, akf(t, [0.62, 0, 0.7, 1, 0.98, 1, 1.02, 0, 1.06, 1])] };
+    return { k: blate(P, t) };
+  },
+  bk: function (c, t) { var a = abump(t, 0.35, 0.85, 1.4, 1.8), w = Math.sin(t * 8) * 3; c.globalAlpha = 0.86 * a; [[0, -30, 34, 34], [w, -58, 27, 26], [-15, -14, 26, 18], [17, -14, 26, 18]].forEach(function (q) { eoval(c, q[0], q[1], q[2] * (0.6 + 0.4 * a), q[3] * (0.6 + 0.4 * a), "#26223a"); }); c.globalAlpha = 1; },
+  fx: function (c, t) {
+    for (var i = 0; i < 9; i++) { var u = KIT.seg(t, i * 0.05, 0.55 + i * 0.05); if (u > 0 && u < 1) { var a = i * 0.7; c.globalAlpha = Math.sin(u * 3.14) * 0.8; eoval(c, Math.cos(a) * 112 * (1 - u), -10 + Math.sin(a) * 26 * (1 - u), 13, 10, i % 2 ? "#4b4664" : "#8f8aa3"); } } c.globalAlpha = 1;
+    bcut(c, t, 1.4, 0, -44, -0.7, 66); bcut(c, t, 1.5, 0, -44, 0.7, 66); KIT.flash(c, t, 1.42, 0, -44, 74, "#e6dcff", 0.24); bsmoke(c, t, 1.46, 0, -38, 18, 88, 0.85); KIT.spark(c, t, 1.94, -46, -40, 8, "#fff"); KIT.spark(c, t, 1.94, 46, -32, 8, "#fff");
+  },
+};
+COME.spark = {
+  n: "climbs out of a crack full of lava and spreads its wings", t: 2.5, clip: 1,
+  at: function (t) {
+    var u = KIT.ez(KIT.seg(t, 0.62, 1.25)), w = akf(t, [1.35, 0, 1.62, 1.12, 1.8, 1]), h = abump(t, 1.72, 1.86, 2.1, 2.36), f = Math.sin(t * 22) * abump(t, 1.6, 1.7, 2, 2.3);
+    return { y: 122 * (1 - u) - 14 * abump(t, 1.35, 1.6, 1.75, 1.95), x: Math.sin(t * 60) * 1.5 * abump(t, 0.62, 0.7, 1.1, 1.25), sy: 1 - 0.1 * abump(t, 1.9, 1.96, 1.98, 2.1), k: { "k-wr": [70 * (1 - Math.min(1, w)) - 11 * f, 10, -6, 0, 0, Math.max(0.12, w), 1, KIT.seg(t, 1.3, 1.36)], "k-wl": [70 * (1 - Math.min(1, w)) - 11 * f, 10, -6, 0, 0, Math.max(0.12, w), 1, KIT.seg(t, 1.3, 1.36)], "k-head": [-13 * h, 0, -17, 0, -2 * h, 1 + 0.09 * h], "k-ar": [-86 * h, 20, -8], "k-al": [-86 * h, 20, -8], "k-heart": [0, 0, 8, 0, 0, 1 + 0.35 * Math.abs(Math.sin(t * 9)) * (1 - KIT.seg(t, 1.8, 2.3))], "k-halo": [0, 0, -14, 0, 0, Math.max(0.05, KIT.ez(KIT.seg(t, 1.95, 2.35)))], "k-crown": [0, 0, 0, 0, -60 * (1 - KIT.seg(t, 2, 2.3)), 1, 1, KIT.seg(t, 2, 2.08)], "k-xf": [0, 0, 0, 0, 0, 1, 1, KIT.seg(t, 1.95, 2.1)] } };
+  },
+  bk: function (c, t) { var a = akf(t, [0, 0, 0.35, 1, 1.6, 1, 2.35, 0]); if (a <= 0) return; c.globalAlpha = Math.min(1, a * 1.5); var p = [[-66, 2], [-44, -4], [-28, 4], [-8, -3], [12, 5], [30, -3], [48, 3], [68, -2]].map(function (q) { return [q[0] * a, q[1]]; }); KIT.trail(c, p, BA.o, 20 * a); KIT.trail(c, p, "#e0321e", 14 * a); KIT.trail(c, p, "#ffb52e", 7 * a); c.globalAlpha = 1; },
+  fx: function (c, t) {
+    for (var i = 0; i < 9; i++) bfire(c, -56 + i * 14, 3 - (i % 2) * 4, (22 + 24 * KIT.rnd(i)) * abump(t, 0.2 + KIT.rnd(i + 2) * 0.2, 0.55, 1.2, 1.7), 8, 5 * Math.sin(t * 20 + i * 2));
+    KIT.burst(c, t, 0.3, 0, -4, FIRE, 12, 70, 0.6, 4); KIT.burst(c, t, 0.64, 0, -10, FIRE, 18, 110, 0.8, 5); bbits(c, t, 0.62, 0, -6, 9, 86, 0.8, function (i) { cstone(c, 5 + (i % 2) * 2, "#4a3538"); });
+    KIT.flash(c, t, 1.44, 0, -58, 120, "#ffb52e", 0.4); KIT.burst(c, t, 1.5, 0, -58, FIRE, 20, 130, 0.7, 5); KIT.ring(c, t, 1.92, 0, 0, 96, "#ffb52e", 0.5, 6); apuff(c, t, 1.92, 0, 0, 10, 56, SMOKE, 0.55);
+  },
+};
+COME.nature = {
+  n: "grows out of a single seed and opens its rose", t: 2.5,
+  at: function (t) {
+    var u = akf(t, [0.78, 0.04, 1.4, 1.08, 1.56, 1]), b = akf(t, [1.5, 0.42, 1.82, 1.2, 2, 1]), a = KIT.ez(KIT.seg(t, 1.2, 1.7)), s = Math.sin(t * 20) * abump(t, 0.8, 1, 1.4, 1.8);
+    return { sx: u, sy: u, r: 3 * s, o: t > 0.78 ? 1 : 0, k: blate({ "k-vl": [-80 * (1 - a) + 4 * s, -14, -4, 0, 6 * (1 - a), 0.5 + 0.5 * a], "k-vr": [80 * (1 - a) + 4 * s, 14, -4, 0, 6 * (1 - a), 0.5 + 0.5 * a], "k-rose": [40 * (1 - KIT.ez(KIT.seg(t, 1.45, 1.85))), 0, -20, 0, 0, b], "k-root": [0, 0, 36, 0, 0, 0.6 + 0.4 * KIT.ez(KIT.seg(t, 0.95, 1.5))] }, t) };
+  },
+  fx: function (c, t) {
+    var u = KIT.seg(t, 0, 0.26), g = KIT.ez(KIT.seg(t, 0.36, 0.78)), a = 1 - KIT.seg(t, 0.82, 0.98), i;
+    if (t < 0.36) { c.save(); c.translate(0, -150 * (1 - u * u) - 3); c.rotate(u * 5); eoval(c, 0, 0, 8, 11, BA.o); eoval(c, 0, 0, 6, 9, "#8a5a34"); eoval(c, -2, -3, 2, 3.4, "#c9925a"); c.restore(); }
+    cdust(c, t, 0.25, 0, 0, 6, 22, 0.4);
+    if (g > 0 && a > 0) { c.globalAlpha = a; eoval(c, 0, 1, 26 * g, 5 * g, "#5f4a34"); eline(c, bcurve([0, 0], [12, -20 * g], [0, -48 * g], 8), "#6fae4e", 5); [[-1, 16], [1, 28]].forEach(function (q) { c.save(); c.translate(4, -q[1] * g); c.rotate(q[0] * 0.5); eoval(c, q[0] * 11 * g, 0, 11 * g + 1.5, 5.6 * g + 1.5, BA.o); eoval(c, q[0] * 11 * g, 0, 11 * g, 5.6 * g, "#8fd05e"); c.restore(); }); eoval(c, 0, -50 * g, 7 * g + 1.6, 9 * g + 1.6, BA.o); eoval(c, 0, -50 * g, 7 * g, 9 * g, "#e8577e"); c.globalAlpha = 1; }
+    KIT.flash(c, t, 0.8, 0, -36, 64, "#d9f5a0", 0.34); for (i = 0; i < 3; i++) cdust(c, t, 0.86 + i * 0.14, (i - 1) * 30, 0, 7, 32, 0.45);
+    [-46, -30, 32, 48].forEach(function (x, i) { var q = abump(t, 1.3 + i * 0.07, 1.46 + i * 0.07, 2.2, 2.46); KIT.trail(c, [[x, 2], [x, 2 - 13 * q]], "#4c7d3c", 2.8 * q + 0.01); bflower(c, x, 2 - 15 * q, 9 * q, i); });
+    KIT.flash(c, t, 1.72, 0, -80, 60, "#ffd0de", 0.32); bpetals(c, t, 1.7, 0, -82, 14, 78, 74, 0.78);
+  },
+};
+COME.arcana = {
+  n: "falls to the ground as a comet and puts itself together from stars", t: 2.5,
+  at: function (t) {
+    var u = akf(t, [0.78, 0.04, 1.18, 1.05, 1.3, 1]), s = KIT.ez(KIT.seg(t, 1.5, 1.82)), h = abump(t, 1.8, 1.98, 2.1, 2.42), y = -26 * akf(t, [0.8, 0, 1.2, 1, 1.7, 1, 2.3, 0]);
+    return { y: y, sx: cspin(t, 0.76, 1.3, 2) * Math.min(1, u + 0.2), sy: u, o: t > 0.78 ? 1 : 0, k: blate({ "k-al": [70 * (1 - s) - 7 * h, -20, -6, -70 * (1 - s), -60 * (1 - s) - 7 * h, 1, 1, KIT.seg(t, 1.5, 1.6)], "k-ring": [240 * (1 - KIT.ez(KIT.seg(t, 1.2, 2.3))), 0, 0, 0, 0, Math.max(0.05, KIT.ez(KIT.seg(t, 1.25, 1.6)))], "k-comet": [0, 42, -26, 0, 0, Math.max(0.001, akf(t, [1.8, 0.001, 2.02, 1.5, 2.2, 1]))], "k-c1": [120 * (1 - KIT.ez(KIT.seg(t, 1.9, 2.42))), 0, 0], "k-c2": [-160 * (1 - KIT.ez(KIT.seg(t, 1.9, 2.42))), 0, 0] }, t) };
+  },
+  bk: function (c, t) { bcircle(c, 0, 0, 66, akf(t, [0.56, 0, 0.85, 1, 2, 1, 2.45, 0]), t * 2.4, "#6f6bff"); },
+  fx: function (c, t) {
+    var e = KIT.seg(t, 0.05, 0.55), X = -170 * (1 - e), Y = -8 - 240 * (1 - e), i, u;
+    if (e > 0 && e < 1) { for (i = 14; i > 0; i--) { c.globalAlpha = 0.7 * (1 - i / 15); eoval(c, X - i * 7, Y - i * 9.9, 13 * (1 - i / 18), 13 * (1 - i / 18), i % 2 ? "#8fd8ff" : "#6f6bff"); } c.globalAlpha = 1; eoval(c, X, Y, 14, 14, BA.o); eoval(c, X, Y, 12, 12, "#fff3b8"); estar(c, X, Y, 19, "#fff"); }
+    KIT.flash(c, t, 0.55, 0, -14, 120, "#cfe0ff", 0.4); KIT.ring(c, t, 0.55, 0, 0, 104, "#8fd8ff", 0.55, 6); KIT.burst(c, t, 0.55, 0, -10, ["#fff3b8", "#8fd8ff", "#9f7bff"], 22, 110, 0.8, 5); cdust(c, t, 0.55, 0, 0, 10, 50, 0.5);
+    /* stars fly in and become the face under the hood */
+    for (i = 0; i < 15; i++) { u = KIT.seg(t, 0.95 + i * 0.045, 1.42 + i * 0.045); if (u > 0 && u < 1) { var a = i * 2.4 + u * 4, r = 104 * (1 - u) + 4; c.globalAlpha = Math.min(1, u * 3); estar(c, Math.cos(a) * r, -92 + Math.sin(a) * r * 0.6, 8 - 3 * u, i % 3 ? "#fff" : "#9ff0ff"); } } c.globalAlpha = 1;
+    KIT.flash(c, t, 1.82, -40, -124, 46, "#7de8ff", 0.3); KIT.spark(c, t, 1.82, -40, -124, 10, "#fff"); KIT.burst(c, t, 2, 42, -92, ["#ffe08a", "#fff"], 9, 40, 0.4, 3.4);
+  },
+};
 
 </script>
 <script>
@@ -4105,7 +4679,7 @@ pact:["Pact","A smiling fey noble with butterfly wings and a contract for you.",
 $=i=>document.getElementById(i),ids=Object.keys(INFO),ST=["abherald","abvessel","abmanif","faceless"];
 /* spaces without units on the picture */
 const P=[[76,340],[283,204],[125,254],[390,254],[292,362]],
-groups=[0,1,2,3].map(i=>ids.slice(i*5,i*5+5)).concat([ST]),UN=Object.keys(UNITART),NU=UN.filter(i=>!UNITART[i].e&&!UNITART[i].gu),EL=UN.filter(i=>UNITART[i].e),
+groups=[0,1,2,3].map(i=>ids.slice(i*5,i*5+5)).concat([ST]),UN=Object.keys(UNITART),NU=UN.filter(i=>!UNITART[i].e&&!UNITART[i].gu&&!UNITART[i].bs),EL=UN.filter(i=>UNITART[i].e),
 COL=[["Red","#d8574d"],["Yellow","#dcae30"],["Blue","#3f8fe0"],["Violet","#9a5fd8"],["Green","#3f9e5a"]],
 FROM={general:"Foot Soldier",raider:"Fighter",infiltrator:"Rogue",lich:"Priest",archmage:"Wizard",airship:"Warship",maelstrom:"Storm Elemental",hydra:"Dragon",chimera:"Monster",juggernaut:"Siege Engine",citadel:"Castle"},
 /* stacks on the map: [unit, how many, colour] */
@@ -4168,14 +4742,14 @@ paint();
 /* ---- attacks and Storm surge: one player for all three scenes, nothing runs while they rest ---- */
 const still=matchMedia("(prefers-reduced-motion:reduce)"),fit=(cv,mx)=>{const r=cv.getBoundingClientRect(),d=Math.min(mx||2,devicePixelRatio||1),w=Math.round(r.width*d);if(cv.width!==w){cv.width=w;cv.height=Math.round(r.height*d)}};
 const RUN=new Map(),play=(cv,sc,sp)=>{if(cv.id)fit(cv);cancelAnimationFrame(RUN.get(cv)||0);if(still.matches){sc.draw(sc.hit+.08);return}let t0;const f=now=>{t0=t0||now;const t=(now-t0)/1000*sp;if(t>=sc.len){RUN.delete(cv);sc.rest();return}sc.draw(t);RUN.set(cv,requestAnimationFrame(f))};RUN.set(cv,requestAnimationFrame(f))};
-const FS={a:"general",d:"monster",r:"hit",s:1,g:"n",z:12,c:0,j:0},isG=i=>!!UNITART[i].gu,isE=i=>!!UNITART[i].e,nm=i=>UNITART[i].n.replace(/^The /,""),SCH=[["Evocation",0],["Abjuration",1],["Enchantment",2],["Divination",3]],JSH=[["Ram",0],["Trebuchet",1]],zz=(i,z)=>isG(i)?GSIZE[z]:isE(i)?ELZ:1,RR=[["Hit","hit"],["Deadly hit","kill"],["Miss","miss"]];
-const va=()=>FS.a==="archmage"?FS.c:FS.a==="juggernaut"?FS.j:0,scene=()=>atkScene($("fsvg"),$("fcv"),{a:FS.a,d:FS.d,ca:isG(FS.a)?gc(FS.g,"#3f8fe0"):"#3f8fe0",cd:isG(FS.d)?gc(FS.g,"#d8574d"):"#d8574d",za:zz(FS.a,FS.z),zd:zz(FS.d,FS.z),va:va(),vd:FS.d==="juggernaut"?FS.j:0,res:FS.r});
-const fsay=()=>{const A=nm(FS.a),D=nm(FS.d),K=ATK[FS.a];$("fsay").textContent=`The ${A} ${(K.vs?K.vs[va()]:K).n}. The ${D} ${FS.r==="miss"?DEFN[FS.d].n:FS.r==="hit"?"is knocked back":DIE[FS.d].n}.`};
-const fight=p=>{$("f-g").style.display=$("f-z").style.display=isG(FS.a)||isG(FS.d)?"":"none";$("f-c").style.display=FS.a==="archmage"?"":"none";$("f-j").style.display=FS.a==="juggernaut"||FS.d==="juggernaut"?"":"none";for(const k of "adrsgzcj")for(const b of $("f-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(FS[k])));fsay();document.querySelector(".fight").classList.toggle("wet",["warship","maelstrom"].some(i=>i===FS.a||i===FS.d));const sc=scene();if(p)play($("fcv"),sc,FS.s);else{fit($("fcv"));sc.draw(0)}};
+const isB=i=>!!UNITART[i].bs,VER=[["Normal",0],["Worldbound",1]],FS={a:"stone",d:"monster",r:"hit",b:0,n:1,s:1,g:"n",z:12,c:0,j:0},isG=i=>!!UNITART[i].gu,isE=i=>!!UNITART[i].e,nm=i=>UNITART[i].n.replace(/^The /,""),SCH=[["Evocation",0],["Abjuration",1],["Enchantment",2],["Divination",3]],JSH=[["Ram",0],["Trebuchet",1]],zz=(i,z)=>isB(i)?FS.b?BZW:BZ:isG(i)?GSIZE[z]:isE(i)?ELZ:1,RR=[["Hit","hit"],["Deadly hit","kill"],["Miss","miss"]];
+const va=()=>isB(FS.a)?FS.b:FS.a==="archmage"?FS.c:FS.a==="juggernaut"?FS.j:0,scene=()=>atkScene($("fsvg"),$("fcv"),{a:FS.a,d:FS.d,n:FS.n,ca:isB(FS.a)?"none":isG(FS.a)?gc(FS.g,"#3f8fe0"):"#3f8fe0",cd:isB(FS.d)?"none":isG(FS.d)?gc(FS.g,"#d8574d"):"#d8574d",za:zz(FS.a,FS.z),zd:zz(FS.d,FS.z),va:va(),vd:isB(FS.d)?FS.b:FS.d==="juggernaut"?FS.j:0,res:FS.r});
+const fsay=()=>{const A=nm(FS.a),D=nm(FS.d),K=ATK[FS.a];$("fsay").textContent=`The ${A} ${(K.vs?K.vs[va()]:K).n}. The ${D} ${FS.r==="miss"?DEFN[FS.d].n:FS.r==="hit"?isB(FS.d)?"only sways":"is knocked back":DIE[FS.d].n}.`};
+const fight=p=>{$("f-g").style.display=$("f-z").style.display=isG(FS.a)||isG(FS.d)?"":"none";$("f-c").style.display=FS.a==="archmage"?"":"none";$("f-j").style.display=FS.a==="juggernaut"||FS.d==="juggernaut"?"":"none";$("f-b").style.display=isB(FS.a)||isB(FS.d)?"":"none";$("f-n").style.display=isB(FS.a)?"":"none";for(const k of "adrsgzcjbn")for(const b of $("f-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(FS[k])));fsay();document.querySelector(".fight").classList.toggle("wet",["warship","maelstrom"].some(i=>i===FS.a||i===FS.d));const sc=scene();if(p)play($("fcv"),sc,FS.s);else{fit($("fcv"));sc.draw(0)}};
 /* a long list of figures in three groups */
-const names=(k,on,el)=>[["Units",NU],["Elites",el],["Guardians",GUARD]].forEach(([t,l])=>{const h=document.createElement("b");h.textContent=t;$(k).append(h);l.forEach(i=>{const b=document.createElement("button");b.textContent=nm(i);b.dataset.v=i;b.onclick=()=>on(i);$(k).append(b)})});
+const names=(k,on,el)=>[["Units",NU],["Elites",el],["Guardians",GUARD],["World bosses",BOSSES]].forEach(([t,l])=>{const h=document.createElement("b");h.textContent=t;$(k).append(h);l.forEach(i=>{const b=document.createElement("button");b.textContent=nm(i);b.dataset.v=i;b.onclick=()=>on(i);$(k).append(b)})});
 for(const k of "ad")names("f-"+k,i=>{FS[k]=i;fight(1)},EL);
-[["g",SIDE],["z",DICE],["c",SCH],["j",JSH],["r",RR],["s",[["Normal",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{FS[k]=v;fight(1)};$("f-"+k).append(b)}));
+[["g",SIDE],["z",DICE],["c",SCH],["j",JSH],["b",VER],["n",[["1",1],["3",3]]],["r",RR],["s",[["Normal",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{FS[k]=v;fight(1)};$("f-"+k).append(b)}));
 $("fgo").onclick=()=>fight(1);fight(0);
 /* the map picture is 1160 x 1050; the spaces are traced from it */
 const MW=1160,SG={land:{box:[360,214,500,420],from:[612,468],enter:[395,560],at:[512,574],to:5,out:[[498,212],[525,212],[585,268],[655,242],[690,252],[705,358],[778,358],[825,415],[815,470],[780,494],[776,562],[696,584],[688,602],[583,632],[562,616],[478,620],[446,585],[460,482],[422,468],[408,385],[437,335],[443,255]],sp:[[[498,212],[525,212],[585,268],[575,357],[555,362],[437,320],[443,255]],[[590,268],[655,242],[690,252],[705,358],[682,383],[576,355]],[[707,362],[778,358],[825,415],[815,470],[780,492],[684,465],[680,388]],[[684,470],[780,494],[776,562],[696,584],[650,502]],[[586,515],[648,502],[692,586],[688,600],[583,632],[562,612]],[[460,482],[533,467],[582,515],[560,618],[478,620],[446,585]],[[437,335],[553,362],[530,465],[460,480],[422,468],[408,385]]]},
@@ -4186,20 +4760,20 @@ const SC={};for(const k in SG){const W=SG[k],E=$("sg-"+k),im=E.querySelector("im
  document.querySelector(`[data-sg=${k}]`).onclick=()=>play(cv,sc,1);document.querySelector(`[data-rg=${k}]`).onclick=()=>play(cr,sc.range,1)}
 /* moves over the map: one way on land, one at sea, both turn round once */
 const MV={land:{box:[180,410,480,360],pts:[[262,560],[395,640],[518,705],[515,560],[395,545]]},sea:{box:[690,0,480,360],pts:[[1096,322],[1040,190],[846,200],[772,90],[985,82]]}},
-MS={u:"general",n:4,s:MVSPD,g:"o",z:12},mscene=()=>{const W=MV[MOVE[MS.u].sea?"sea":"land"],[x,y,w,h]=W.box,im=document.querySelector("#mscene img");
+MS={u:"stone",n:4,b:0,s:MVSPD,g:"o",z:12},mscene=()=>{const V=MV[MOVE[MS.u].sea?"sea":"land"],W=isB(MS.u)?{box:[V.box[0]-(MS.b?45:20),V.box[1]-(MS.b?92:50),MS.b?560:510,MS.b?420:382.5],pts:V.pts}:V,[x,y,w,h]=W.box,im=document.querySelector("#mscene img");
  im.src=document.querySelector(".map img").src;im.style.cssText=`width:${MW/w*100}%;left:${-x/w*100}%;top:${-y/h*100}%`;$("msvg").setAttribute("viewBox",W.box.join(" "));
- return moveScene($("msvg"),$("mcv"),W,{id:MS.u,c:isG(MS.u)?gc(MS.g,"#3f8fe0"):"#3f8fe0",n:MS.n,big:MS.u in MED,z:isG(MS.u)?GSIZE[MS.z]:isE(MS.u)?.387/.27:0})};
-const move=p=>{$("m-g").style.display=$("m-z").style.display=isG(MS.u)?"":"none";for(const k of "unsgz")for(const b of $("m-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(MS[k])));$("msay").textContent=`The ${nm(MS.u)} ${MOVE[MS.u].n}.`;const sc=mscene();fit($("mcv"));if(p)play($("mcv"),sc,MS.s);else sc.draw(0);return sc};
+ return moveScene($("msvg"),$("mcv"),W,{id:MS.u,c:isG(MS.u)?gc(MS.g,"#3f8fe0"):"#3f8fe0",n:MS.n,wb:MS.b,big:MS.u in MED,z:isB(MS.u)?.5/.27*(MS.b?1.3:1):isG(MS.u)?GSIZE[MS.z]:isE(MS.u)?.387/.27:0})};
+const move=p=>{$("m-b").style.display=isB(MS.u)?"":"none";$("m-g").style.display=$("m-z").style.display=isG(MS.u)?"":"none";for(const k of "unsgzb")for(const b of $("m-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(MS[k])));$("msay").textContent=`The ${nm(MS.u)} ${MOVE[MS.u].n}.`;const sc=mscene();fit($("mcv"));if(p)play($("mcv"),sc,MS.s);else sc.draw(0);return sc};
 names("m-u",i=>{MS.u=i;move(1)},EL.filter(i=>MOVE[i]));
-[["g",SIDE],["z",DICE],["n",[["1 space",1],["2 spaces",2],["4 spaces",4]]],["s",[["Normal",MVSPD],["As in the game today",1]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{MS[k]=v;move(1)};$("m-"+k).append(b)}));
+[["g",SIDE],["z",DICE],["b",VER],["n",[["1 space",1],["2 spaces",2],["4 spaces",4]]],["s",[["Normal",MVSPD],["As in the game today",1]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{MS[k]=v;move(1)};$("m-"+k).append(b)}));
 $("mgo").onclick=()=>move(1);move(0);
 /* arrivals: one space on land, one at sea; the closer view shows half as much of the map */
-const CP={land:[395,640],sea:[1040,190]},CS={u:"hydra",n:1,v:1,s:1,g:"o",z:12},cscene=()=>{const C=COME[CS.u],at=CP[C.sea?"sea":"land"],w=CS.v===1?480:230,h=w*.75,B=[Math.min(at[0]-w/2,MW-w),Math.max(0,at[1]-h*(CS.v===1?.62:.8)),w,h],im=document.querySelector("#cscene img");
+const CP={land:[395,640],sea:[1040,190]},CS={u:"stone",n:1,b:0,v:1,s:1,g:"o",z:12},cscene=()=>{const C=COME[CS.u],at=CP[C.sea?"sea":"land"],w=CS.v===1?480:isB(CS.u)?320:230,h=w*.75,B=[Math.min(at[0]-w/2,MW-w),Math.max(0,at[1]-h*(CS.v===1?.62:.8)),w,h],im=document.querySelector("#cscene img");
  im.src=document.querySelector(".map img").src;im.style.cssText=`width:${MW/w*100}%;left:${-B[0]/w*100}%;top:${-B[1]/h*100}%`;$("csvg").setAttribute("viewBox",B.join(" "));fit($("cbk"));fit($("cfr"));
- return comeScene($("csvg"),$("cbk"),$("cfr"),{box:B,at},{id:CS.u,c:isG(CS.u)?gc(CS.g,"#3f8fe0"):"#3f8fe0",n:CS.n,big:CS.u in MED,z:isG(CS.u)?GSIZE[CS.z]:isE(CS.u)?.387/.27:0})};
-const come=p=>{$("c-g").style.display=$("c-z").style.display=isG(CS.u)?"":"none";for(const k of "unvsgz")for(const b of $("c-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(CS[k])));$("csay").textContent=`The ${nm(CS.u)} ${COME[CS.u].n}.`;const sc=cscene();if(p)play($("cfr"),sc,CS.s);else sc.rest();return sc};
+ return comeScene($("csvg"),$("cbk"),$("cfr"),{box:B,at},{id:CS.u,c:isG(CS.u)?gc(CS.g,"#3f8fe0"):"#3f8fe0",n:isB(CS.u)?1:CS.n,wb:CS.b,big:CS.u in MED,z:isB(CS.u)?.5/.27*(CS.b?1.3:1):isG(CS.u)?GSIZE[CS.z]:isE(CS.u)?.387/.27:0})};
+const come=p=>{$("c-b").style.display=isB(CS.u)?"":"none";$("c-n").style.display=isB(CS.u)?"none":"";$("c-g").style.display=$("c-z").style.display=isG(CS.u)?"":"none";for(const k of "unvsgzb")for(const b of $("c-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(CS[k])));$("csay").textContent=`The ${nm(CS.u)} ${COME[CS.u].n}.`;const sc=cscene();if(p)play($("cfr"),sc,CS.s);else sc.rest();return sc};
 names("c-u",i=>{CS.u=i;come(1)},EL);
-[["g",SIDE],["z",DICE],["n",[["1",1],["5",5],["20",20]]],["v",[["Size in the game",1],["Closer",2]]],["s",[["Normal",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{CS[k]=v;come(1)};$("c-"+k).append(b)}));
+[["g",SIDE],["z",DICE],["b",VER],["n",[["1",1],["5",5],["20",20]]],["v",[["Size in the game",1],["Closer",2]]],["s",[["Normal",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{CS[k]=v;come(1)};$("c-"+k).append(b)}));
 $("cgo").onclick=()=>come(1);come(0);
 /* tests look at single moments */
 window.ArtTest={come:(o,t)=>{Object.assign(CS,o);const s=come(0);s.draw(t<0?s.T-t:t*s.T);return s.T},move:(o,t)=>{Object.assign(MS,o);const s=move(0);s.draw(t<0?s.T-t:t*s.T);return s.T},scene:(o,t)=>{Object.assign(FS,o);fight(0);const s=scene();s.draw(t);return s.hit},surge:(k,t)=>SC[k].draw(t),range:(k,t)=>SC[k].range.draw(t),running:()=>RUN.size};

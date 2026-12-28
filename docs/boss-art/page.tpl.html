@@ -94,12 +94,13 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 </div></section>
 <section class="band deep"><div class="in">
  <h2>The recruits</h2>
- <p>How a unit arrives when you buy it. Units take one second, elites two, and guardians a little over one. If you buy several of one type, one figure arrives and then the number pops up.</p>
+ <p>How a unit arrives when you buy it. Units take one second, elites two, guardians a little over one, and world bosses two and a half. If you buy several of one type, one figure arrives and then the number pops up.</p>
  <div class="top">
   <div class="tools">
    <div class="row names" id="c-u"></div>
    <div class="row" id="c-g"><b>The guardian is</b></div>
    <div class="row" id="c-z"><b>Its highest die</b></div>
+   <div class="row" id="c-b"><b>Version of the boss</b></div>
    <div class="row" id="c-n"><b>How many</b></div>
    <div class="row" id="c-v"><b>View</b></div>
    <div class="row" id="c-s"><b>Speed</b></div>
@@ -113,7 +114,7 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 </div></section>
 <section class="band deep"><div class="in">
  <h2>The attacks</h2>
- <p>Choose who attacks, who is the target and how the roll ends. One figure attacks for its whole stack. Elites take about half a second longer than units and hit harder.</p>
+ <p>Choose who attacks, who is the target and how the roll ends. One figure attacks for its whole stack. Elites take about half a second longer than units and hit harder. World bosses take longer still and hit everyone in front of them at once. The first six bosses are ready.</p>
  <div class="top">
   <div class="tools">
    <h3>Attacker</h3><div class="row names" id="f-a"></div>
@@ -122,6 +123,8 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
    <h3>Target</h3><div class="row names" id="f-d"></div>
    <div class="row" id="f-g"><b>The guardian is</b></div>
    <div class="row" id="f-z"><b>Its highest die</b></div>
+   <div class="row" id="f-b"><b>Version of the boss</b></div>
+   <div class="row" id="f-n"><b>Targets of the boss</b></div>
    <div class="row" id="f-r"><b>The roll</b></div>
    <div class="row" id="f-s"><b>Speed</b></div>
   </div>
@@ -140,6 +143,7 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
    <div class="row names" id="m-u"></div>
    <div class="row" id="m-g"><b>The guardian is</b></div>
    <div class="row" id="m-z"><b>Its highest die</b></div>
+   <div class="row" id="m-b"><b>Version of the boss</b></div>
    <div class="row" id="m-n"><b>How far</b></div>
    <div class="row" id="m-s"><b>Speed</b></div>
   </div>
@@ -219,7 +223,7 @@ pact:["Pact","A smiling fey noble with butterfly wings and a contract for you.",
 $=i=>document.getElementById(i),ids=Object.keys(INFO),ST=["abherald","abvessel","abmanif","faceless"];
 /* spaces without units on the picture */
 const P=[[76,340],[283,204],[125,254],[390,254],[292,362]],
-groups=[0,1,2,3].map(i=>ids.slice(i*5,i*5+5)).concat([ST]),UN=Object.keys(UNITART),NU=UN.filter(i=>!UNITART[i].e&&!UNITART[i].gu),EL=UN.filter(i=>UNITART[i].e),
+groups=[0,1,2,3].map(i=>ids.slice(i*5,i*5+5)).concat([ST]),UN=Object.keys(UNITART),NU=UN.filter(i=>!UNITART[i].e&&!UNITART[i].gu&&!UNITART[i].bs),EL=UN.filter(i=>UNITART[i].e),
 COL=[["Red","#d8574d"],["Yellow","#dcae30"],["Blue","#3f8fe0"],["Violet","#9a5fd8"],["Green","#3f9e5a"]],
 FROM={general:"Foot Soldier",raider:"Fighter",infiltrator:"Rogue",lich:"Priest",archmage:"Wizard",airship:"Warship",maelstrom:"Storm Elemental",hydra:"Dragon",chimera:"Monster",juggernaut:"Siege Engine",citadel:"Castle"},
 /* stacks on the map: [unit, how many, colour] */
@@ -282,14 +286,14 @@ paint();
 /* ---- attacks and Storm surge: one player for all three scenes, nothing runs while they rest ---- */
 const still=matchMedia("(prefers-reduced-motion:reduce)"),fit=(cv,mx)=>{const r=cv.getBoundingClientRect(),d=Math.min(mx||2,devicePixelRatio||1),w=Math.round(r.width*d);if(cv.width!==w){cv.width=w;cv.height=Math.round(r.height*d)}};
 const RUN=new Map(),play=(cv,sc,sp)=>{if(cv.id)fit(cv);cancelAnimationFrame(RUN.get(cv)||0);if(still.matches){sc.draw(sc.hit+.08);return}let t0;const f=now=>{t0=t0||now;const t=(now-t0)/1000*sp;if(t>=sc.len){RUN.delete(cv);sc.rest();return}sc.draw(t);RUN.set(cv,requestAnimationFrame(f))};RUN.set(cv,requestAnimationFrame(f))};
-const FS={a:"general",d:"monster",r:"hit",s:1,g:"n",z:12,c:0,j:0},isG=i=>!!UNITART[i].gu,isE=i=>!!UNITART[i].e,nm=i=>UNITART[i].n.replace(/^The /,""),SCH=[["Evocation",0],["Abjuration",1],["Enchantment",2],["Divination",3]],JSH=[["Ram",0],["Trebuchet",1]],zz=(i,z)=>isG(i)?GSIZE[z]:isE(i)?ELZ:1,RR=[["Hit","hit"],["Deadly hit","kill"],["Miss","miss"]];
-const va=()=>FS.a==="archmage"?FS.c:FS.a==="juggernaut"?FS.j:0,scene=()=>atkScene($("fsvg"),$("fcv"),{a:FS.a,d:FS.d,ca:isG(FS.a)?gc(FS.g,"#3f8fe0"):"#3f8fe0",cd:isG(FS.d)?gc(FS.g,"#d8574d"):"#d8574d",za:zz(FS.a,FS.z),zd:zz(FS.d,FS.z),va:va(),vd:FS.d==="juggernaut"?FS.j:0,res:FS.r});
-const fsay=()=>{const A=nm(FS.a),D=nm(FS.d),K=ATK[FS.a];$("fsay").textContent=`The ${A} ${(K.vs?K.vs[va()]:K).n}. The ${D} ${FS.r==="miss"?DEFN[FS.d].n:FS.r==="hit"?"is knocked back":DIE[FS.d].n}.`};
-const fight=p=>{$("f-g").style.display=$("f-z").style.display=isG(FS.a)||isG(FS.d)?"":"none";$("f-c").style.display=FS.a==="archmage"?"":"none";$("f-j").style.display=FS.a==="juggernaut"||FS.d==="juggernaut"?"":"none";for(const k of "adrsgzcj")for(const b of $("f-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(FS[k])));fsay();document.querySelector(".fight").classList.toggle("wet",["warship","maelstrom"].some(i=>i===FS.a||i===FS.d));const sc=scene();if(p)play($("fcv"),sc,FS.s);else{fit($("fcv"));sc.draw(0)}};
+const isB=i=>!!UNITART[i].bs,VER=[["Normal",0],["Worldbound",1]],FS={a:"stone",d:"monster",r:"hit",b:0,n:1,s:1,g:"n",z:12,c:0,j:0},isG=i=>!!UNITART[i].gu,isE=i=>!!UNITART[i].e,nm=i=>UNITART[i].n.replace(/^The /,""),SCH=[["Evocation",0],["Abjuration",1],["Enchantment",2],["Divination",3]],JSH=[["Ram",0],["Trebuchet",1]],zz=(i,z)=>isB(i)?FS.b?BZW:BZ:isG(i)?GSIZE[z]:isE(i)?ELZ:1,RR=[["Hit","hit"],["Deadly hit","kill"],["Miss","miss"]];
+const va=()=>isB(FS.a)?FS.b:FS.a==="archmage"?FS.c:FS.a==="juggernaut"?FS.j:0,scene=()=>atkScene($("fsvg"),$("fcv"),{a:FS.a,d:FS.d,n:FS.n,ca:isB(FS.a)?"none":isG(FS.a)?gc(FS.g,"#3f8fe0"):"#3f8fe0",cd:isB(FS.d)?"none":isG(FS.d)?gc(FS.g,"#d8574d"):"#d8574d",za:zz(FS.a,FS.z),zd:zz(FS.d,FS.z),va:va(),vd:isB(FS.d)?FS.b:FS.d==="juggernaut"?FS.j:0,res:FS.r});
+const fsay=()=>{const A=nm(FS.a),D=nm(FS.d),K=ATK[FS.a];$("fsay").textContent=`The ${A} ${(K.vs?K.vs[va()]:K).n}. The ${D} ${FS.r==="miss"?DEFN[FS.d].n:FS.r==="hit"?isB(FS.d)?"only sways":"is knocked back":DIE[FS.d].n}.`};
+const fight=p=>{$("f-g").style.display=$("f-z").style.display=isG(FS.a)||isG(FS.d)?"":"none";$("f-c").style.display=FS.a==="archmage"?"":"none";$("f-j").style.display=FS.a==="juggernaut"||FS.d==="juggernaut"?"":"none";$("f-b").style.display=isB(FS.a)||isB(FS.d)?"":"none";$("f-n").style.display=isB(FS.a)?"":"none";for(const k of "adrsgzcjbn")for(const b of $("f-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(FS[k])));fsay();document.querySelector(".fight").classList.toggle("wet",["warship","maelstrom"].some(i=>i===FS.a||i===FS.d));const sc=scene();if(p)play($("fcv"),sc,FS.s);else{fit($("fcv"));sc.draw(0)}};
 /* a long list of figures in three groups */
-const names=(k,on,el)=>[["Units",NU],["Elites",el],["Guardians",GUARD]].forEach(([t,l])=>{const h=document.createElement("b");h.textContent=t;$(k).append(h);l.forEach(i=>{const b=document.createElement("button");b.textContent=nm(i);b.dataset.v=i;b.onclick=()=>on(i);$(k).append(b)})});
+const names=(k,on,el)=>[["Units",NU],["Elites",el],["Guardians",GUARD],["World bosses",BOSSES]].forEach(([t,l])=>{const h=document.createElement("b");h.textContent=t;$(k).append(h);l.forEach(i=>{const b=document.createElement("button");b.textContent=nm(i);b.dataset.v=i;b.onclick=()=>on(i);$(k).append(b)})});
 for(const k of "ad")names("f-"+k,i=>{FS[k]=i;fight(1)},EL);
-[["g",SIDE],["z",DICE],["c",SCH],["j",JSH],["r",RR],["s",[["Normal",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{FS[k]=v;fight(1)};$("f-"+k).append(b)}));
+[["g",SIDE],["z",DICE],["c",SCH],["j",JSH],["b",VER],["n",[["1",1],["3",3]]],["r",RR],["s",[["Normal",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{FS[k]=v;fight(1)};$("f-"+k).append(b)}));
 $("fgo").onclick=()=>fight(1);fight(0);
 /* the map picture is 1160 x 1050; the spaces are traced from it */
 const MW=1160,SG={land:{box:[360,214,500,420],from:[612,468],enter:[395,560],at:[512,574],to:5,out:[[498,212],[525,212],[585,268],[655,242],[690,252],[705,358],[778,358],[825,415],[815,470],[780,494],[776,562],[696,584],[688,602],[583,632],[562,616],[478,620],[446,585],[460,482],[422,468],[408,385],[437,335],[443,255]],sp:[[[498,212],[525,212],[585,268],[575,357],[555,362],[437,320],[443,255]],[[590,268],[655,242],[690,252],[705,358],[682,383],[576,355]],[[707,362],[778,358],[825,415],[815,470],[780,492],[684,465],[680,388]],[[684,470],[780,494],[776,562],[696,584],[650,502]],[[586,515],[648,502],[692,586],[688,600],[583,632],[562,612]],[[460,482],[533,467],[582,515],[560,618],[478,620],[446,585]],[[437,335],[553,362],[530,465],[460,480],[422,468],[408,385]]]},
@@ -300,20 +304,20 @@ const SC={};for(const k in SG){const W=SG[k],E=$("sg-"+k),im=E.querySelector("im
  document.querySelector(`[data-sg=${k}]`).onclick=()=>play(cv,sc,1);document.querySelector(`[data-rg=${k}]`).onclick=()=>play(cr,sc.range,1)}
 /* moves over the map: one way on land, one at sea, both turn round once */
 const MV={land:{box:[180,410,480,360],pts:[[262,560],[395,640],[518,705],[515,560],[395,545]]},sea:{box:[690,0,480,360],pts:[[1096,322],[1040,190],[846,200],[772,90],[985,82]]}},
-MS={u:"general",n:4,s:MVSPD,g:"o",z:12},mscene=()=>{const W=MV[MOVE[MS.u].sea?"sea":"land"],[x,y,w,h]=W.box,im=document.querySelector("#mscene img");
+MS={u:"stone",n:4,b:0,s:MVSPD,g:"o",z:12},mscene=()=>{const V=MV[MOVE[MS.u].sea?"sea":"land"],W=isB(MS.u)?{box:[V.box[0]-(MS.b?45:20),V.box[1]-(MS.b?92:50),MS.b?560:510,MS.b?420:382.5],pts:V.pts}:V,[x,y,w,h]=W.box,im=document.querySelector("#mscene img");
  im.src=document.querySelector(".map img").src;im.style.cssText=`width:${MW/w*100}%;left:${-x/w*100}%;top:${-y/h*100}%`;$("msvg").setAttribute("viewBox",W.box.join(" "));
- return moveScene($("msvg"),$("mcv"),W,{id:MS.u,c:isG(MS.u)?gc(MS.g,"#3f8fe0"):"#3f8fe0",n:MS.n,big:MS.u in MED,z:isG(MS.u)?GSIZE[MS.z]:isE(MS.u)?.387/.27:0})};
-const move=p=>{$("m-g").style.display=$("m-z").style.display=isG(MS.u)?"":"none";for(const k of "unsgz")for(const b of $("m-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(MS[k])));$("msay").textContent=`The ${nm(MS.u)} ${MOVE[MS.u].n}.`;const sc=mscene();fit($("mcv"));if(p)play($("mcv"),sc,MS.s);else sc.draw(0);return sc};
+ return moveScene($("msvg"),$("mcv"),W,{id:MS.u,c:isG(MS.u)?gc(MS.g,"#3f8fe0"):"#3f8fe0",n:MS.n,wb:MS.b,big:MS.u in MED,z:isB(MS.u)?.5/.27*(MS.b?1.3:1):isG(MS.u)?GSIZE[MS.z]:isE(MS.u)?.387/.27:0})};
+const move=p=>{$("m-b").style.display=isB(MS.u)?"":"none";$("m-g").style.display=$("m-z").style.display=isG(MS.u)?"":"none";for(const k of "unsgzb")for(const b of $("m-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(MS[k])));$("msay").textContent=`The ${nm(MS.u)} ${MOVE[MS.u].n}.`;const sc=mscene();fit($("mcv"));if(p)play($("mcv"),sc,MS.s);else sc.draw(0);return sc};
 names("m-u",i=>{MS.u=i;move(1)},EL.filter(i=>MOVE[i]));
-[["g",SIDE],["z",DICE],["n",[["1 space",1],["2 spaces",2],["4 spaces",4]]],["s",[["Normal",MVSPD],["As in the game today",1]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{MS[k]=v;move(1)};$("m-"+k).append(b)}));
+[["g",SIDE],["z",DICE],["b",VER],["n",[["1 space",1],["2 spaces",2],["4 spaces",4]]],["s",[["Normal",MVSPD],["As in the game today",1]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{MS[k]=v;move(1)};$("m-"+k).append(b)}));
 $("mgo").onclick=()=>move(1);move(0);
 /* arrivals: one space on land, one at sea; the closer view shows half as much of the map */
-const CP={land:[395,640],sea:[1040,190]},CS={u:"hydra",n:1,v:1,s:1,g:"o",z:12},cscene=()=>{const C=COME[CS.u],at=CP[C.sea?"sea":"land"],w=CS.v===1?480:230,h=w*.75,B=[Math.min(at[0]-w/2,MW-w),Math.max(0,at[1]-h*(CS.v===1?.62:.8)),w,h],im=document.querySelector("#cscene img");
+const CP={land:[395,640],sea:[1040,190]},CS={u:"stone",n:1,b:0,v:1,s:1,g:"o",z:12},cscene=()=>{const C=COME[CS.u],at=CP[C.sea?"sea":"land"],w=CS.v===1?480:isB(CS.u)?320:230,h=w*.75,B=[Math.min(at[0]-w/2,MW-w),Math.max(0,at[1]-h*(CS.v===1?.62:.8)),w,h],im=document.querySelector("#cscene img");
  im.src=document.querySelector(".map img").src;im.style.cssText=`width:${MW/w*100}%;left:${-B[0]/w*100}%;top:${-B[1]/h*100}%`;$("csvg").setAttribute("viewBox",B.join(" "));fit($("cbk"));fit($("cfr"));
- return comeScene($("csvg"),$("cbk"),$("cfr"),{box:B,at},{id:CS.u,c:isG(CS.u)?gc(CS.g,"#3f8fe0"):"#3f8fe0",n:CS.n,big:CS.u in MED,z:isG(CS.u)?GSIZE[CS.z]:isE(CS.u)?.387/.27:0})};
-const come=p=>{$("c-g").style.display=$("c-z").style.display=isG(CS.u)?"":"none";for(const k of "unvsgz")for(const b of $("c-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(CS[k])));$("csay").textContent=`The ${nm(CS.u)} ${COME[CS.u].n}.`;const sc=cscene();if(p)play($("cfr"),sc,CS.s);else sc.rest();return sc};
+ return comeScene($("csvg"),$("cbk"),$("cfr"),{box:B,at},{id:CS.u,c:isG(CS.u)?gc(CS.g,"#3f8fe0"):"#3f8fe0",n:isB(CS.u)?1:CS.n,wb:CS.b,big:CS.u in MED,z:isB(CS.u)?.5/.27*(CS.b?1.3:1):isG(CS.u)?GSIZE[CS.z]:isE(CS.u)?.387/.27:0})};
+const come=p=>{$("c-b").style.display=isB(CS.u)?"":"none";$("c-n").style.display=isB(CS.u)?"none":"";$("c-g").style.display=$("c-z").style.display=isG(CS.u)?"":"none";for(const k of "unvsgzb")for(const b of $("c-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(CS[k])));$("csay").textContent=`The ${nm(CS.u)} ${COME[CS.u].n}.`;const sc=cscene();if(p)play($("cfr"),sc,CS.s);else sc.rest();return sc};
 names("c-u",i=>{CS.u=i;come(1)},EL);
-[["g",SIDE],["z",DICE],["n",[["1",1],["5",5],["20",20]]],["v",[["Size in the game",1],["Closer",2]]],["s",[["Normal",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{CS[k]=v;come(1)};$("c-"+k).append(b)}));
+[["g",SIDE],["z",DICE],["b",VER],["n",[["1",1],["5",5],["20",20]]],["v",[["Size in the game",1],["Closer",2]]],["s",[["Normal",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{CS[k]=v;come(1)};$("c-"+k).append(b)}));
 $("cgo").onclick=()=>come(1);come(0);
 /* tests look at single moments */
 window.ArtTest={come:(o,t)=>{Object.assign(CS,o);const s=come(0);s.draw(t<0?s.T-t:t*s.T);return s.T},move:(o,t)=>{Object.assign(MS,o);const s=move(0);s.draw(t<0?s.T-t:t*s.T);return s.T},scene:(o,t)=>{Object.assign(FS,o);fight(0);const s=scene();s.draw(t);return s.hit},surge:(k,t)=>SC[k].draw(t),range:(k,t)=>SC[k].range.draw(t),running:()=>RUN.size};
