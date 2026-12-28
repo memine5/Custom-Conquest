@@ -77,6 +77,7 @@ var CHANGELOG = [
       [
         "map",
         [
+          "The marked range of Storm surge and of the Maelstrom includes the space the unit stands in. Nothing happens to enemy units there.",
           "Settings has a new menu, Unit look, for how units are drawn on your own screen. Emoji tokens are the only look for now. Detailed units come later.",
           "When a capital falls, everyone’s view flies there to see the towers crumble and the new banner rise, then flies back. Click to skip it.",
           "When a kingdom goes out, its colour drains from the map and a line says who beat it.",

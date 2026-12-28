@@ -3955,6 +3955,7 @@ function aoeSrc() {
         src: u,
         ic: "🌪️",
         n: "Storm surge range",
+        mid: u.at /* only drawn: nothing happens in the unit's own space */,
         cells: cells[u.at].nb.filter(function (w) {
           return cells[w] && !!cells[w].sea === !!cells[u.at].sea && !cells[w].dungeon;
         }),
@@ -3972,6 +3973,7 @@ function aoeSrc() {
           src: u,
           ic: "🌀",
           n: "Maelstrom range",
+          mid: a,
           cells: cells[a].nb.filter(function (w) {
             return cells[w] && !!cells[w].sea === !!cells[a].sea && !cells[w].dungeon;
           }),
@@ -3993,7 +3995,7 @@ function drawAoe(ov) {
   var seen = {},
     want = [];
   aoeSrc().forEach(function (a) {
-    a.cells.forEach(function (n) {
+    a.cells.concat(a.mid).forEach(function (n) {
       if (fogged(n)) return;
       var key = n + "|" + a.o;
       if (seen[key]) return;
