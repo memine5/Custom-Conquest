@@ -668,7 +668,7 @@ function ahurt(id, t, h, kill, A) {
 /* One battle scene. svg = figures, cv = canvas on top; o = {a, d: units, ca, cd: colours, za, zd: sizes (1 when left out), va, vd: school of the Archmage or shape of the Juggernaut, res: "hit" | "kill" | "miss"} */
 function atkScene(svg, cv, o) {
   /* elites need more room: the picture shows a little more to the sides and at the top; bosses need much more */
-  var A0 = UNITART[o.a], D0 = UNITART[o.d], za = o.za || 1, zd = o.zd || 1, big = (A0.bs && o.va) || (D0.bs && o.vd), wd = A0.bs || D0.bs || A0.wd > 20 || D0.wd > 20 ? (big || (A0.bs && o.n === 3) ? 80 : 56) : A0.e || D0.e || A0.st === 3 || D0.st === 3 ? 20 : 0;
+  var A0 = UNITART[o.a], D0 = UNITART[o.d], za = o.za || 1, zd = o.zd || 1, big = (A0.bs && o.va) || (D0.bs && o.vd), wd = A0.bs || D0.bs || A0.wd > 20 || D0.wd > 20 ? (big || (A0.bs && o.n === 3) ? 80 : 56) : A0.st === 3 ? (zd > 1.05 || /^(dragon|warship|siege|monster|storm)$/.test(o.d) ? 88 : 60) : A0.e || D0.e || D0.st === 3 ? 20 : 0;
   svg.setAttribute("viewBox", -wd + " " + -wd + " " + (ARW + 2 * wd) + " " + (ARH + wd));
   var ring = function (c, x, z) {
       return '<ellipse cx="' + x + '" cy="' + (ARG - 1) + '" rx="' + 42 * z + '" ry="' + 8 * z + '" fill="' + c + '" fill-opacity=".3" stroke="' + c + '" stroke-width="2.6"/>';
@@ -708,6 +708,7 @@ function atkScene(svg, cv, o) {
     if (P.x > 0 && (A0.wd || D0.wd)) P.x -= ((A0.wd || 0) + (D0.wd || 0)) * (zd || 1) * Math.min(1, P.x / 60);
     if (A.over === 1 && miss && !D.away) P.x = Math.min(P.x, xs[0] - 72 - 84);
     if (miss && P.x > 60 && !A.over) P.x -= 16 * abump(t, A.hit - 0.4, A.hit, A.hit + 0.3, A.hit + 0.7);
+    S.px = P.x;
     apose(fa, P, [ARA, ARG, ARF * za]);
     ra.setAttribute("transform", "translate(" + (P.x || 0).toFixed(1) + ",0)");
     var k = cv.width / (ARW + 2 * wd);
