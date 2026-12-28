@@ -102,6 +102,7 @@ var CHANGELOG = [
           "In the Go step, the Next phase button counts your stacks that haven’t moved, and each one has a small gold dot. Click the number, or press E, to go to the next one.",
           "New button, Stay: leaves a stack where it is this turn, so it no longer counts as unmoved. A new setting can go to the next unmoved stack after each move.",
           "The top of the Log shows the cards of the last 3 turns: Event cards, spells, Traps that went off and countered cards. Point at one to see who played it and what it did, or click it to go to its space.",
+          "The sparks of the main menu pass behind the menu box and no longer shine through it.",
           "Corruption sounds have their own switch in Settings.",
           "Background music that follows your game: calm, victorious when you\u2019re ahead, desperate when you\u2019re in danger or far behind. Phases and battles change how full it sounds, and your deck adds its own part. It only reacts to what you can see.",
           "The menu and lobby have their own song. It grows as players lock in and builds up during the countdown.",
