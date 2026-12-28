@@ -1,7 +1,7 @@
 /* ===== Corruption, step 1: choosing the mode, its lobby, the bar on the map, gold for teammates ===== */
 var CRUI = { pick: "", pass: false, open: false, gv: {} };
 /* settings of the lobby that have no place in this mode */
-var CROFF = ["bosses", "bigboss", "depths", "biomefx", "events", "milestone", "noally", "expand"];
+var CROFF = ["bosses", "bigboss", "depths", "biomefx", "events", "evfast", "nodun", "milestone", "noally", "expand"];
 function crForce(L) {
   L.set = L.set || {};
   L.set.cr = true;
@@ -133,7 +133,7 @@ document.addEventListener("keydown", function (e) {
         (NET.role === "host" ? " Share the room code: friends who join take the next seat." : "");
     CROFF.forEach(function (k) {
       var c = $g("ls-" + k);
-      if (c && c.parentNode) c.parentNode.hidden = on;
+      if (c && c.parentNode) c.parentNode.hidden = on || (k === "evfast" && !$g("ls-events").checked);
     });
     var tab = document.querySelector('#rulesov [data-rp="win"]');
     if (tab) tab.hidden = on;

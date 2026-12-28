@@ -3790,7 +3790,7 @@ function defaultLobby() {
     cfg: c,
     mt: "random",
     ms: "m",
-    set: { elites: true, milestone: true, bigboss: true, depths: true, cu1: true, cu4: true, fog: false, fogu: false, nocards: false, expand: false, w_cap: true, army: { fighter: 2 } },
+    set: { elites: true, milestone: true, bigboss: false, depths: true, cu1: true, cu4: true, fog: false, fogu: false, nocards: false, expand: false, w_cap: true, army: { fighter: 2 } },
   };
 }
 function myName() {
@@ -4368,6 +4368,7 @@ function loadMap(code) {
   if (NET.lobby) {
     NET.lobby.mt = t;
     NET.lobby.ms = zz;
+    NET.lobby.pz = false;
   }
   fresh(sd, t, zz);
   return "";
@@ -4405,6 +4406,15 @@ var LSET = [
     def: false,
   },
   {
+    k: "nodun",
+    t: "No dungeons",
+    d: "The map has no dungeons and no guardians. Those spaces are normal land. Dungeon depths and Dungeon treasure have no effect.",
+    def: false,
+    chg: function () {
+      fresh(S, MT, MSZ);
+    },
+  },
+  {
     k: "bosses",
     t: "World bosses",
     d: "Dungeons become normal land. Each kingdom gets a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. Beating one pays 50g (scaled by the boss\u2019s strength), 1 artifact and its Trophy card, and it returns 5 turns later.",
@@ -4420,7 +4430,7 @@ var LSET = [
     k: "bigboss",
     t: "Worldbound boss",
     d: "One extra boss sits in the middle of the map with double HP and 50% more dice. Beating it pays 100g (scaled by its strength), 1 artifact and the Trophy card of your own deck (taken from the player who held it), and the winner picks a player. The Worldbound boss then marches on that player\u2019s closest unit until someone beats it (a boss beaten while chasing pays only the gold and the artifact) or it destroys that player\u2019s capital, then walks back to the middle.",
-    def: true,
+    def: false,
   },
   {
     k: "biomefx",
@@ -4433,6 +4443,13 @@ var LSET = [
     t: "Map events",
     d: "Great events reshape the map for 5 turns at a time, for example frozen coasts, rising water, vines, walls of rock, portals or a falling star. The game opens with The Calm Before, which does nothing. From turn 5 a new event starts every 5 turns. Each is marked on the map 1 turn early, and the Events tab of the Codex lists them all.",
     def: false,
+  },
+  {
+    k: "evfast",
+    t: "Fast Map events",
+    d: "Turns 1 and 2 are calm. From turn 3 a new event starts every 3 turns and lasts 3 turns. Each is still marked on the map 1 turn early.",
+    def: false,
+    sub: "events",
   },
   {
     k: "milestone",
@@ -4475,12 +4492,14 @@ function renderSettings() {
       cb.addEventListener("change", function () {
         if (NET.role === "guest" || !NET.lobby) return;
         NET.lobby.set[o.k] = cb.checked;
+        if (o.chg) o.chg(cb.checked);
         render();
         broadcast();
       });
     });
   LSET.forEach(function (o) {
     var cb = $g("ls-" + o.k);
+    if (o.sub) cb.parentNode.hidden = !$g("ls-" + o.sub).checked;
     cb.checked = L.set[o.k] !== undefined ? !!L.set[o.k] : o.def;
     cb.disabled = NET.role === "guest";
   });

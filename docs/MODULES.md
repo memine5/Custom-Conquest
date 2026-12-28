@@ -8,16 +8,16 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 
 | Module | Lines | What it is | Wraps |
 |---|---|---|---|
-| `110-core.js` | 4478 | Core: map generation, units, combat, phases, networking, render, menus |  |
+| `110-core.js` | 4480 | Core: map generation, units, combat, phases, networking, render, menus |  |
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 225 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 314 | Movement glide | glideFor |
-| `150-battle-camera.js` | 4493 | Battle camera + hit animations |  |
-| `160-win-conditions.js` | 491 | Win conditions | allyIntent |
+| `150-battle-camera.js` | 4512 | Battle camera + hit animations |  |
+| `160-win-conditions.js` | 498 | Win conditions | allyIntent |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
-| `180-game-modes.js` | 166 | Game modes |  |
+| `180-game-modes.js` | 165 | Game modes |  |
 | `190-starting-army.js` | 238 | Starting army |  |
-| `200-sandbox.js` | 4252 | Testing sandbox | render |
+| `200-sandbox.js` | 4253 | Testing sandbox | render |
 | `210-treasure-deck.js` | 565 | Treasure deck |  |
 | `220-blood-deck.js` | 430 | Blood deck effects |  |
 | `230-greed-deck.js` | 642 | Greed deck effects |  |
@@ -25,8 +25,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `250-nature-deck-traps.js` | 630 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 485 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 306 | Premonition window |  |
-| `280-plague-deck.js` | 2627 | Plague deck effects |  |
-| `290-visual-polish-diff.js` | 676 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
+| `280-plague-deck.js` | 2628 | Plague deck effects |  |
+| `290-visual-polish-diff.js` | 678 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
 | `320-opening-overview.js` | 210 | Opening overview: kingdoms, decks and rules |  |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 406 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 199 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 972 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 977 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -212,7 +212,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-nebula-sound.js` | 112 | Nebula sounds (request FM): the Stars voice. Twinkling chimes, airy shimmer, soft whooshes, a deep pulse for the big ones. one(t, n, B): t |  |
 | `998-juggernaut-citadel.js` | 514 | Elite stage 3 (Request DA): the Juggernaut and the Citadel. | applyIntent, mvOf, kw, startBattles, fightRound0, fightRound, expireSummons, income, doBuy, render, tokDown, drawTrapIcons, phaseIdle |
 | `998-multi-select.js` | 113 | Ctrl-click selects units on several spaces (Request DP) | reachCore, moveTo, render |
-| `998-world-bosses.js` | 642 | World bosses (lobby modifier, Request DR) | def, nextPhase, dungeons, dealHit, startBattles, startLobby, render |
+| `998-world-bosses.js` | 643 | World bosses (lobby modifier, Request DR) | def, nextPhase, dungeons, dealHit, startBattles, startLobby, render |
 | `998-boss-keywords.js` | 629 | World bosses part 2 (Request DS): boss keywords, boss powers text and hover text | dealHit, bossRewards, madTier, rollSet, commit, nextPhase, bossMoveOne, bossSetup, bossSpawn, dealHit0, doMove, reachCore, bossNewTurn, trigTraps, fightRound0, fightRound, drawTokens |
 | `998-trophy-cards.js` | 572 | Trophy cards (Request DW): the boss powers as cards | applyIntent, dealHit, income, holder, smRegionMine, rw, madTier, tbOf, kw, autoHid, commit, nextPhase, drawPhase, runAmok, ilBattlePoof, phaseIdle, renderHandBar, render |
 | `998-big-boss.js` | 403 | Worldbound boss (Request DY) | kw, bossMoveOne, bossNewTurn, commit, applyIntent, startLobby, fogged, hidU, bossLairText, allied, shownTo, drawTokens |
@@ -228,15 +228,17 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-treasure-c.js` | 255 | Treasure option C: the third option of each Treasure card (Quick march, Shield wall, Lucky charm, Marine deck, Plunderer, Squall, Hoard keeper, Garrison, Land tax, Recycler, Reckless raid). Quick march, Iron plating, Gilded chest live in 210 (mvOf, tbOf, sellPay); Land tax also changes holdsR there. | joinFrom, rollSet, pres, runAmok, stormSurge, incomeBase, expireSummons, doDiscard, kw |
 | `998-lockin-step.js` | 23 | Lock-in button shows the current step and the next one (Move: Plan, Go; Combat: Plan, Strike) | nextLabel |
 | `998-biome-effects.js` | 394 | Biome effects (Request GL): a lobby modifier. Every biome has one rule (text in BFXTXT, doc "Region effects"). G.bfx | mvOf, incomeBase, cardMod, autoHid, hidU, okT, dealHit, doMove, nextPhase, startLobby |
-| `998-map-events.js` | 1227 | Map events (Request IK): a lobby modifier. A great event reshapes the map for 5 turns, then passes. Every game opens with The Calm Before (turns 1-4, no effect). The next event is marked on the map a turn early (turns 4, 9, 14...) and starts on turns 5, 10, 15... Everyone sees the current event and the two after it. G.mev | def, mvOf, blzCost, incomeBase, retreatOptions, sWorms, fogVisFor, losVisFor, hidU, snapshot, TRAPT_NAME, dungeons, spawnGuardians, dealHit, trackDead, fightRound0, nextPhase, startLobby, render |
+| `998-map-events.js` | 1236 | Map events (Request IK): a lobby modifier. A great event reshapes the map for 5 turns, then passes. Every game opens with The Calm Before (turns 1-4, no effect). The next event is marked on the map a turn early (turns 4, 9, 14...) and starts on turns 5, 10, 15... Everyone sees the current event and the two after it. G.mev | def, mvOf, blzCost, incomeBase, retreatOptions, sWorms, fogVisFor, losVisFor, hidU, snapshot, TRAPT_NAME, dungeons, spawnGuardians, dealHit, trackDead, fightRound0, nextPhase, startLobby, render |
 | `998-map-events-fx.js` | 329 | Map events: one Big map animation per event (Request IK) |  |
 | `998-map-events-sound.js` | 237 | Map events: one Big sound per event (Request IK) |  |
-| `998-map-events-ui.js` | 331 | Map events: what is on screen (Request IK) | render |
+| `998-map-events-ui.js` | 339 | Map events: what is on screen (Request IK) | render |
 | `998-chronicle.js` | 548 | Chronicle (Request IL) | dealHit, startBattles, settle, bossRewards, runBetray, doMove, doBuy, doPlayFx, doRetreat, nextPhase, commit, winEnd, render, snapshot |
 | `998-chronicle-ui.js` | 238 | Chronicle page (Request IL) | polWin, showScreen |
 | `998-reduce-motion.js` | 42 | Reduce motion (Request IL) |  |
 | `998-boss-kingdoms.js` | 486 | Boss kingdoms (Request GO) | startLobby, bossMoveOne, bossRewards, mvOf, okT, dealHit, applyIntent, commit, tokClick, render |
 | `998-more-settings.js` | 278 | More settings (Request GQ) | renderSettings, startLobby, allyIntent, nextPhase, render, reduceMo, mapFx, drawTokens |
+| `998-boss-race.js` | 80 | Boss race (Request JT) | startLobby |
+| `998-presets.js` | 244 | Rule presets (Request JT) | renderMode |
 | `998-mobile.js` | 243 | Mobile mode, stage 1 (Request GR) | render |
 | `998-mobile-cards.js` | 319 | Mobile mode, stage 2 (Request GS) | render, mobApply |
 | `998-mobile-fit.js` | 213 | Mobile layout fit (Request GY) | mobApply, render |
@@ -275,7 +277,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-waiting.js` | 80 | Who we are waiting for (Request IZ) | nextLabel, render |
 | `998-enemy-reach.js` | 197 | Enemy reach (Request IZ): click an enemy stack to see where it could go | canStep, tokClick, select, render |
 | `998-log-view.js` | 200 | Log grouped by turn, with filters (Request IZ) | showTab |
-| `998-last-setup.js` | 126 | Use my last setup (Request IZ) | startLobby, renderLobby |
+| `998-last-setup.js` | 128 | Use my last setup (Request IZ) | startLobby, renderLobby |
 | `998-first-tips.js` | 126 | First game tips (Request IZ) | render |
 | `998-fort-art.js` | 80 | Fortifications on the map (request JF) | render |
 | `998-auto-pick.js` | 88 | Only one possible target (Request JF) | renderFx |
@@ -299,7 +301,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-unmoved.js` | 257 | Unmoved stacks (Request JD) | nextPhase, perform, nextLabel, render |
 | `998-shortcuts.js` | 512 | Keyboard shortcuts (Request JD) | actSeats, renderHandBar, nextLabel, render, setDraw |
 | `998-card-history.js` | 213 | Card history (Request JD) | log, wrapPlay, annCard, trigTraps, doCounter, logDraw |
-| `998-music-mood.js` | 247 | Who is ahead, who is in danger: the mood of the music |  |
+| `998-music-mood.js` | 248 | Who is ahead, who is in danger: the mood of the music |  |
 | `998-music.js` | 320 | Background music | showScreen, lobSound, endScene, polWin, koScene, uiSound, momSound |
 | `998-boss-tips.js` | 119 | Boss popups (Request JI): what a Worldbound or home boss has, does and gives | bossTipDef |
 | `998-cr-core.js` | 871 | Corruption (the mode against the Waking God), step 1: rules | nextPhase, startBattles, startLobby, winEnd, allyWinCheck, allyIntent, dungeons, holdsR, income, mvOf, rollSet, dealHit, commit, doConcede, applyIntent |

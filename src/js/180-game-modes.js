@@ -90,18 +90,17 @@ function renderMode() {
         st.mode = m.k;
         st.modeInfo = { t: m.t, d: m.d };
         NET.lobby.set = st;
+        NET.lobby.pz = false;
+        psDecks(NET.lobby, false);
         if (m.lob) {
           var eb = lsApply(m.lob);
           $g("lm-msg").textContent = eb || "Map type, size and seats are set too.";
           return;
         }
       } else {
-        NET.lobby.set.mode = m.k;
-        delete NET.lobby.set.modeInfo;
-        if (m.set)
-          Object.keys(m.set).forEach(function (x) {
-            NET.lobby.set[x] = m.set[x];
-          });
+        $g("lm-msg").textContent = "";
+        psApply(m.k);
+        return;
       }
       $g("lm-msg").textContent = "";
       render();

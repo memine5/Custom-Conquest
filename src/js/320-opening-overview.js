@@ -11,7 +11,7 @@ function introData(L) {
   var m = modeById(L.set && L.set.mode) || {};
   return {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-    mode: { t: crMapOn() ? "Corruption" : m.t || "Classic", d: crMapOn() ? "" : m.d || "" },
+    mode: { t: crMapOn() ? "Corruption" : psName() || "Classic", d: crMapOn() ? "" : m.d || "" },
     set: JSON.parse(JSON.stringify(L.set || {})),
     mt: L.mt || "random",
     ms: crMapOn() ? (ACT.length > 2 ? "l" : "m") : L.ms || "m",

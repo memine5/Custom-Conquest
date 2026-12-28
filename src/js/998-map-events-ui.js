@@ -308,7 +308,15 @@ function mevTab(B) {
     mk(
       "p",
       (M ? "Map events are on in this game. " : "Only active when Map events is switched on in the lobby. ") +
-        "Every game opens with The Calm Before. From turn 5 a new event starts every 5 turns and lasts 5 turns. Each is marked on the map 1 turn early, and none repeats until all have happened.",
+        "Every game opens with The Calm Before. From turn " +
+        mevLen() +
+        " a new event starts every " +
+        mevLen() +
+        " turns and lasts " +
+        mevLen() +
+        " turns. " +
+        (M ? "" : "With Fast Map events it is every 3 turns, from turn 3. ") +
+        "Each is marked on the map 1 turn early, and none repeats until all have happened.",
       "hint",
     ),
   );
@@ -321,7 +329,7 @@ function mevTab(B) {
       var tag = M.cur.id === e[0] ? "Active now" : M.q[0] === e[0] ? "Next" : M.q[1] === e[0] ? "After that" : "";
       if (tag) c.appendChild(mk("div", tag, "rgshort"));
     }
-    c.appendChild(mk("p", e[3]));
+    c.appendChild(mk("p", mevDef(e[0])[3]));
     w.appendChild(c);
   });
   B.appendChild(w);

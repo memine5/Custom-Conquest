@@ -435,7 +435,7 @@ function bossRewards() {
     var uid = L.boss,
       k = G.bs.lk[uid];
     L.boss = 0;
-    L.resp = G.turn + (L.big ? 10 : 5);
+    L.resp = G.turn + (L.big ? 10 : raceOn() ? RACERET : 5);
     var chs = L.chs;
     L.chs = 0;
     delete G.bs.lk[uid];
@@ -481,8 +481,9 @@ function bossRewards() {
         "g" +
         (art ? ", +1 artifact" : "") +
         (msc ? ", and draws " + msc : "") +
-        (L.big ? "." : ". It returns in 5 turns."),
+        (L.big ? "." : ". It returns in " + (raceOn() ? RACERET : 5) + " turns."),
     );
+    racePoint(k, L, chs);
     if (L.big && !chs && typeof bbOffer === "function") bbOffer(k, L);
   });
 }

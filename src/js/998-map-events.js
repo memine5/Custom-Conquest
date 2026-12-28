@@ -25,9 +25,16 @@ var MEVL = [
   ["hoard", "\uD83D\uDCB0", "The Drowned Hoard", "Treasure lies on the marked sea space. When the event ends, the player with units there gains 1 artifact and 1 Treasure card."],
 ];
 var MEVLEN = 5,
+  MEVFAST = 3,
   MEVSIZE = 10,
   MEVSPAWN = false; /* true while this module itself spawns guardians */
+/* how many turns an event lasts in this game */
+function mevLen() {
+  return (G && G.mev && G.mev.len) || MEVLEN;
+}
 function mevDef(id) {
+  /* with Fast Map events the first event is marked on turn 2 */
+  if (id === "calm" && mevLen() !== MEVLEN) return MEVL[0].slice(0, 3).concat(MEVL[0][3].replace("turn 4", "turn " + (mevLen() - 1)));
   for (var i = 0; i < MEVL.length; i++) if (MEVL[i][0] === id) return MEVL[i];
   return null;
 }
@@ -416,8 +423,9 @@ function mevFill() {
   }
 }
 /* switch the modifier on for this game */
-function mevInit() {
-  G.mev = { bag: [], q: [], cur: { id: "calm", from: 1, to: 4 }, nx: null, d: {}, fx: [], seq: 1, n: 0 };
+function mevInit(fast) {
+  var len = fast ? MEVFAST : MEVLEN;
+  G.mev = { bag: [], q: [], cur: { id: "calm", from: 1, to: len - 1 }, len: len, nx: null, d: {}, fx: [], seq: 1, n: 0 };
   mevFill();
   mevLog("Map events are on. " + mevName("calm") + ": " + mevDef("calm")[3]);
   mevAnim("calm", "start", {});
@@ -906,9 +914,9 @@ function mevTurn() {
     mevRun(MEVSTART, M.cur.id, M.cur);
   } else {
     if (mevOn(M.cur.id)) mevRun(MEVTURN, M.cur.id, M.cur);
-    if (!M.nx && M.q.length && G.turn >= M.cur.to && G.turn % MEVLEN === MEVLEN - 1) {
+    if (!M.nx && M.q.length && G.turn >= M.cur.to && G.turn % mevLen() === mevLen() - 1) {
       var id = M.q[0],
-        nx = { id: id, from: G.turn + 1, to: G.turn + MEVLEN };
+        nx = { id: id, from: G.turn + 1, to: G.turn + mevLen() };
       if (MEVMARK[id]) {
         try {
           var m = MEVMARK[id]();
@@ -1167,10 +1175,11 @@ function mevSync() {
   var sl0 = startLobby;
   startLobby = function () {
     var L = NET.lobby,
-      on = !!(L && L.set && L.set.events);
+      on = !!(L && L.set && L.set.events),
+      fast = !!(on && L.set.evfast);
     sl0.apply(this, arguments);
     if (on && !NET.lobby && G && !G.mev && NET.role !== "guest") {
-      mevInit();
+      mevInit(fast);
       commit();
     }
   };

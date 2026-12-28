@@ -2622,6 +2622,7 @@ function pickType() {
 function pickSize() {
   /* against the Waking God the number of kingdoms decides */
   if (crMapOn()) return lobOn() > 2 ? "l" : "m";
+  if (NET.lobby && NET.lobby.pz) NET.lobby.ms = psSize(NET.lobby);
   var z = NET.lobby && NET.lobby.ms;
   return z === "s" || z === "l" ? z : "m";
 }

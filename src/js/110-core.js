@@ -22,6 +22,8 @@ function seatKs() {
 function lobCap(z) {
   /* against the Waking God: four kingdoms, and one player who can be the god */
   if (crMapOn()) return CRMOST + 1;
+  /* a mode that picks the map size lets it grow with the players (998-presets.js) */
+  if (!z && NET.lobby && NET.lobby.pz) return SEATMAX.l;
   return SEATMAX[z || (NET.lobby && NET.lobby.ms) || MSZ] || 4;
 }
 function lobOn() {
@@ -907,7 +909,7 @@ function addDungeons() {
       best = pk;
     }
   }
-  if (!best) return;
+  if (!best || (NET.lobby && NET.lobby.set && NET.lobby.set.nodun && !crMapOn())) return;
   best.forEach(function (q) {
     var c = cells[q],
       g = regs[c.reg];

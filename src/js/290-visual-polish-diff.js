@@ -230,7 +230,7 @@ function polWin(w, why) {
     var hr = document.createElement("tr");
     [crOn() ? "" : "#", "Kingdom"].concat(
       rk.cols.length ? rk.cols.map(function (q) {
-        return { cap: "Capitals", dom: "Land", koth: "Hill turns", turn: "Spaces \u00b7 gold" }[q];
+        return { cap: "Capitals", dom: "Land", koth: "Hill turns", race: "Boss points", turn: "Spaces \u00b7 gold" }[q];
       }) : ["Spaces", "Gold"],
     ).forEach(function (t) {
       var th = document.createElement("th");
@@ -250,6 +250,8 @@ function polWin(w, why) {
                 ? r.s.dom + "/" + r.s.domT + " (" + Math.floor((r.s.dom * 100) / Math.max(1, r.s.domT)) + "%)"
                 : q === "koth"
                   ? r.s.koth + "/" + rk.m.koth
+                  : q === "race"
+                  ? String(r.s.race)
                   : pts(r.s.sp) + " \u00b7 " + r.s.gold + "g",
           );
         });

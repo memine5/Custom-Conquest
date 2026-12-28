@@ -459,7 +459,7 @@ function fixChaos() {
 var HOWTO = [
   [
     "The goal",
-    "<p class='hwlead'>Rule a kingdom and win the map before your rivals do.</p><ul><li>Two to eight kingdoms share one map.</li><li>You win by meeting a <b>win condition</b> chosen in the lobby. The default is <b>Capital capture</b>: hold every capital on the map at once.</li><li><b>Knocked out</b> is also on by default: a player with no castle or Citadel left is out at once. Their units stay behind as neutral guards. The last kingdom standing wins.</li><li><b>Domination</b>: hold a set share of all land.</li><li><b>King of the hill</b>: hold the flag space (⚑) for a set number of turns in total.</li><li><b>Turn limit</b>: whoever has the most points when the last turn ends. A land space is worth 1 point and a sea space 0.25.</li><li>When the war is over, the <b>Chronicle</b> tells its story and gives every player an award.</li></ul>",
+    "<p class='hwlead'>Rule a kingdom and win the map before your rivals do.</p><ul><li>Two to eight kingdoms share one map.</li><li>You win by meeting a <b>win condition</b> chosen in the lobby. The lobby’s <b>Game mode</b> menu has ready-made rule sets, from a short Arcade game to a Boss rush. In <b>Classic</b> you win by <b>Capital capture</b>: hold every capital on the map at once.</li><li><b>Knocked out</b> is also on by default: a player with no castle or Citadel left is out at once. Their units stay behind as neutral guards. The last kingdom standing wins.</li><li><b>Domination</b>: hold a set share of all land.</li><li><b>King of the hill</b>: hold the flag space (⚑) for a set number of turns in total.</li><li><b>Turn limit</b>: whoever has the most points when the last turn ends. A land space is worth 1 point and a sea space 0.25.</li><li>When the war is over, the <b>Chronicle</b> tells its story and gives every player an award.</li></ul>",
     "🏆",
   ],
   [
@@ -519,7 +519,7 @@ var GTERMS = [
   ],
   [
     "World bosses",
-    "A lobby modifier that replaces dungeons. Each kingdom has a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. The kingdom that beats one gets 50g (scaled by the boss\u2019s strength), 1 artifact and its Trophy card. It returns 5 turns later.",
+    "A lobby modifier that replaces dungeons. Each kingdom has a lair of 10 spaces with a boss that roams it and attacks any units it can beat. Bosses grow stronger every 5 turns and heal 10% of their max HP after a turn without combat. The kingdom that beats one gets 50g (scaled by the boss\u2019s strength), 1 artifact and its Trophy card. It returns 5 turns later, or 3 in a Boss race.",
   ],
   [
     "Boss kingdoms",
@@ -1562,6 +1562,7 @@ function initMenu() {
       return;
     }
     NET.lobby.ms = e.target.value;
+    NET.lobby.pz = false;
     perform({ a: "newmap" });
   });
   $g("l-map").addEventListener("click", function () {

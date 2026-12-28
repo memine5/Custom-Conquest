@@ -91,6 +91,7 @@ function mjNear(B, k, caps) {
   if (m.cap && own >= 2 && own >= t - 1) return true;
   if (m.dom && B.all && (B.land[k] * 100) / B.all >= domGoal() * 0.85) return true;
   if (m.koth && W.hold && W.hold.t && W.hold.t[k] >= Math.max(1, m.koth * 0.7)) return true;
+  if (m.race && G.turn >= m.race - 2 && raceLead() === k) return true;
   if (m.turn && G.turn >= m.turn - 1 && !B.dark) {
     var s = spaceScore(k);
     return B.ks.every(function (q) {

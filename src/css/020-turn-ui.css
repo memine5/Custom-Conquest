@@ -1370,3 +1370,9 @@ body.mob #polwin .crrank{min-width:0;font-size:.8rem}body.mob #polwin .crrank th
 body.mob.mobport #polwin .crrank{font-size:.62rem;width:100%}body.mob.mobport #polwin .crrank th,body.mob.mobport #polwin .crrank td{padding:3px 2px}body.mob.mobport #polwin h2{font-size:1.6rem}
 body.mob.mobport #polwin .pwbtns{flex-wrap:wrap}
 #polwin .pwbox>*{margin-left:auto;margin-right:auto}
+
+/* Game mode: what differs from Classic (Request JT) */
+#lm-diff{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}#lm-diff[hidden],#lm-back[hidden]{display:none}
+#lm-diff span{font-size:.82rem;line-height:1.3;padding:3px 9px;border:1px solid var(--line);border-radius:11px;background:#17130b;color:var(--text)}
+#lm-back{display:block;width:100%;margin-top:8px}
+.crlob #lm-diff,.crlob #lm-back{display:none}
