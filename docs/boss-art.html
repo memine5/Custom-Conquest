@@ -958,7 +958,7 @@ if (typeof module !== "undefined") module.exports = { BOSSART: BOSSART, bossArt:
 
 /* ===== Art of the units and elites (for review, not in the game yet). Needs boss-art.js (BA helpers).
    UNITART[id] = {n: name, e: 1 for an elite, m: the figure, z: [x, y, r] = the part shown inside a round token}.
-   Classes k-* = parts that move in an attack (attack-art.js turns them). "@" = the owner's colour; its shadow side is a dark see-through shape on top, so any colour works. */
+   Classes k-* = parts that move in an attack (attack-art.js turns them); k-crew = empty here, the game puts the units aboard there. "@" = the owner's colour; its shadow side is a dark see-through shape on top, so any colour works. */
 var UNITART = {};
 (function () {
   var o = BA.o, l = BA.l, c = BA.c, e = BA.e, g = BA.g, m = BA.m, at = BA.at, eye = BA.eye, K = "@";
@@ -1060,7 +1060,7 @@ var UNITART = {};
       limb("M2 14V-58", WOD, 3.6) + limb("M36 12L56-8", WOD, 2.8) +
       g("a-sw", p("M2-58L-20-64L-14-57L-22-51L2-50Z", K, o, 2)) +
       g("a-br", p("M-26-44H30C36-28 36-12 28 2H-24C-14-12-16-30-26-44Z", "#f6efdc") + q("M-24.6-41C-20-34-17-28-16.4-21H33.6C33.4-28 32-36 29-43H16C-4-43-14-43-24.6-41Z", K) + sh("M18-44H30C36-28 36-12 28 2H16C24-12 24-30 18-44Z") + p("M-28-47H33V-42H-28Z", WO, o, 2) + g("", BA.p("M0-11L3-4L11-3L5 2L7 10L0 6L-7 10L-5 2L-11-3L-3-4Z", GO, o, 1.6), "translate(8,-19) scale(.9)")) +
-      hull() + p("M-56 42C-50 32-40 34-36 38C-28 32-18 32-12 38C-4 32 8 32 14 38C22 32 32 32 38 38C44 34 52 34 58 42C40 48-40 48-56 42Z", "#3aa0c0", o, 2) + l("M-46 40C-42 37-38 40-36 42M-8 40C-2 36 4 38 8 42M42 41C46 38 50 39 52 41", "#e2fbff", 2),
+      g("k-crew", "") + hull() + p("M-56 42C-50 32-40 34-36 38C-28 32-18 32-12 38C-4 32 8 32 14 38C22 32 32 32 38 38C44 34 52 34 58 42C40 48-40 48-56 42Z", "#3aa0c0", o, 2) + l("M-46 40C-42 37-38 40-36 42M-8 40C-2 36 4 38 8 42M42 41C46 38 50 39 52 41", "#e2fbff", 2),
   };
   /* ---- Monster: a horned ogre ---- */
   var ogre = function (a, d) {
@@ -1182,7 +1182,7 @@ var UNITART = {};
       g("k-ropes", l("M-34-20L-28 16M34-20L30 16M-12-14V14M14-14V14", o, 4) + l("M-34-20L-28 16M34-20L30 16M-12-14V14M14-14V14", "#e9d9b0", 1.8)) +
       g("k-bal", g("a-sw", p("M-50-40L-70-56L-66-38L-72-22L-50-32Z", K)) +
       g("a-br", p("M-58-36C-56-62-26-72 0-72C30-72 60-60 62-38C60-16 30-8 2-8C-28-8-56-14-58-36Z", K) + BA.p("M-22-69.4C-34-54-34-24-20-10.4L-8-8.6C-18-24-18-56-8-71.6ZM18-70.8C28-56 28-24 20-9.4L32-12C42-24 42-54 34-67Z", "#f6efdc", o, 1.7) + sh("M-57-30C-30-22 34-22 61-32C56-14 28-8 2-8C-26-8-52-14-57-30Z") + li("M-40-58C-22-68 18-70 38-62C20-64-18-62-40-58Z") + g("", BA.p("M0-11L3-4L11-3L5 2L7 10L0 6L-7 10L-5 2L-11-3L-3-4Z", GO, o, 1.6), "translate(5,-38) scale(1.1)"))) +
-      g("k-hull", g("", hull(GO), "translate(-1,8) scale(.8)") + g("k-prop", BA.p("M0-3C5-12 4-18 0-20C-4-18-5-12 0-3ZM0 3C5 12 4 18 0 20C-4 18-5 12 0 3Z", ST, o, 1.8) + c(0, 0, 3.6, GO, o, 1.6), "translate(-46,24)") + g("k-gun", limb("M44 12L58 6", GOD, 3))),
+      g("k-hull", g("k-crew", "") + g("", hull(GO), "translate(-1,8) scale(.8)") + g("k-prop", BA.p("M0-3C5-12 4-18 0-20C-4-18-5-12 0-3ZM0 3C5 12 4 18 0 20C-4 18-5 12 0 3Z", ST, o, 1.8) + c(0, 0, 3.6, GO, o, 1.6), "translate(-46,24)") + g("k-gun", limb("M44 12L58 6", GOD, 3))),
   };
   UNITART.maelstrom = {
     n: "The Maelstrom", e: 1,
@@ -2904,33 +2904,44 @@ function surgeWeather(c, t, W, back) {
     c.ellipse(F[0], F[1] - 8 - i * 12, 26 + i * 8, 7 + i * 2, 0, t * 9 + i * 1.6, t * 9 + i * 1.6 + 2.2);
     c.stroke();
   }
-  /* a light breeze runs outward over every space in range */
-  W.sp.forEach(function (p, k) {
-    var m = sgMid(p), a = Math.atan2(m[1] - F[1], m[0] - F[0]), hot = k === W.to, al = abump(t, 1.0, 1.35, 1.7, 2.1);
-    if (t < 0.95 || t > (hot ? 3.7 : 2.4)) return;
+  /* a light breeze runs outward over every space in range: one cut-out for all of them, seven of them cost too much on a phone */
+  var al = abump(t, 1.0, 1.35, 1.7, 2.1), D = W.dir || (W.dir = W.sp.map(function (p) { var m = sgMid(p); return [m, Math.atan2(m[1] - F[1], m[0] - F[0])]; }));
+  if (t > 0.95 && t < 2.4) {
     c.save();
-    sgPath(c, p);
+    c.beginPath();
+    W.sp.forEach(function (p) { p.forEach(function (q, i) { i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.closePath(); });
+    if (al > 0) {
+      c.globalAlpha = al * 0.16;
+      c.fillStyle = "#dff4ff";
+      c.fill();
+    }
     c.clip();
-    c.globalAlpha = al * 0.16;
-    c.fillStyle = "#dff4ff";
-    c.fill();
-    for (i = 0; i < 5; i++) {
-      var o = (KIT.rnd(i + k * 7) - 0.5) * 2, L = m[2] + m[3];
-      sgWind(c, m[0] - Math.cos(a) * L * 0.62 - Math.sin(a) * o * m[3] * 0.8, m[1] - Math.sin(a) * L * 0.62 + Math.cos(a) * o * m[3] * 0.8, a, L * 1.2, KIT.seg(t, 1.0 + i * 0.1, 1.95 + i * 0.1), 2.6, 0.8, i % 2);
-      var lu = KIT.seg(t, 1.05 + i * 0.09, 2.05 + i * 0.07);
-      if (!W.sea && lu > 0 && lu < 1 && !hot) sgLeaf(c, m[0] + Math.cos(a) * (lu - 0.5) * L * 1.1 - Math.sin(a) * o * 24, m[1] + Math.sin(a) * (lu - 0.5) * L * 1.1 + Math.cos(a) * o * 24 + Math.sin(lu * 9) * 6, lu * 9 + i, Math.sin(lu * 3.14), i);
-    }
-    if (hot) (W.sea ? sgSea : sgLand)(c, t, W, m, F[0] > W.at[0] ? -1 : 1, 0);
+    D.forEach(function (d, k) {
+      var m = d[0], a = d[1], hot = k === W.to, L = m[2] + m[3];
+      for (i = 0; i < 5; i++) {
+        var o = (KIT.rnd(i + k * 7) - 0.5) * 2;
+        sgWind(c, m[0] - Math.cos(a) * L * 0.62 - Math.sin(a) * o * m[3] * 0.8, m[1] - Math.sin(a) * L * 0.62 + Math.cos(a) * o * m[3] * 0.8, a, L * 1.2, KIT.seg(t, 1.0 + i * 0.1, 1.95 + i * 0.1), 2.6, 0.8, i % 2);
+        var lu = KIT.seg(t, 1.05 + i * 0.09, 2.05 + i * 0.07);
+        if (!W.sea && lu > 0 && lu < 1 && !hot) sgLeaf(c, m[0] + Math.cos(a) * (lu - 0.5) * L * 1.1 - Math.sin(a) * o * 24, m[1] + Math.sin(a) * (lu - 0.5) * L * 1.1 + Math.cos(a) * o * 24 + Math.sin(lu * 9) * 6, lu * 9 + i, Math.sin(lu * 3.14), i);
+      }
+    });
     c.restore();
-    if (hot) {
-      c.globalAlpha = al * 0.85;
-      c.strokeStyle = "#fff";
-      c.lineWidth = 4;
-      sgPath(c, p);
-      c.stroke();
-    }
-    c.globalAlpha = 1;
-  });
+  }
+  if (t > 1.4 && t < 3.7) {
+    c.save();
+    sgPath(c, W.sp[W.to]);
+    c.clip();
+    (W.sea ? sgSea : sgLand)(c, t, W, D[W.to][0], F[0] > W.at[0] ? -1 : 1, 0);
+    c.restore();
+  }
+  if (al > 0) {
+    c.globalAlpha = al * 0.85;
+    c.strokeStyle = "#fff";
+    c.lineWidth = 4;
+    sgPath(c, W.sp[W.to]);
+    c.stroke();
+  }
+  c.globalAlpha = 1;
   /* lightning lands with the damage and again right after; when the roll misses there is none */
   if (W.miss) { c.globalAlpha = 1; return; }
   [[0, 0.2, 5], [0.34, 0.14, 3.6]].forEach(function (q, k) {
@@ -3063,7 +3074,7 @@ function sgRange(c, W, col, u) {
   c.fill();
   /* the wind line: long gusts that overlap, weave a little and end in a curl */
   var gust = Math.max(6, Math.round(L / 118)), len = (N / gust) * 1.22, sh = (1 - KIT.ez(u)) * N * 0.4;
-  [["#0f2530", 9, 0.5], [col, 6, 1], ["#ffffff", 2, 0.95]].forEach(function (lay) {
+  [["#0f2530", 9, 0.5], [col, 6, 1], ["#ffffff", W.game ? 1 : 2, W.game ? 0.8 : 0.95]].forEach(function (lay) {
     for (i = 0; i < gust; i++) {
       var al = KIT.seg(u, (i / gust) * 0.55, (i / gust) * 0.55 + 0.35);
       if (al <= 0) continue;
@@ -7227,11 +7238,12 @@ function castScene(svg, cv, o) {
   };
   return { draw: draw, hit: T, len: T + 0.05, rest: function () { draw(T + 1); }, t: T };
 }
-/* ===== Abilities outside normal attacks, and the evolutions of the Faceless One (review page only) =====
+/* ===== Abilities outside normal attacks, and the evolutions of the Faceless One =====
    ABIL[id] = {g group, b button, n what happens, T length, hit moment for still pictures, box part of the map (picture coordinates),
      vs: names of versions (they get v = 0, 1 ..), cast: [[figure, side o / e, size, {clip: 1 = hidden below its feet}] ...] in drawing order,
      at(t, v) = for each figure {x, y feet on the map, f 1 / -1 way it looks, P pose, h 1 = not there, r = how much of its ring shows},
      bk / fx(c, t, v) = canvas behind / in front, in map coordinates, post(t, v, figures) = more to do with the drawings}.
+   The game plays the same tables on real spaces and units (src/js/998-ability-play.js).
    abl(c, x, y, z, fn) = draw in figure units, 0,0 = the feet. Everything is worked out from t, nothing runs at rest, and at T the poses are the resting figures. */
 var ABIL = {}, ABART = {}, AZ = { s: 0.537, m: 0.666, e: 0.831, b: 1.074 }, ABO = "#3f8fe0", ABE = "#d8574d";
 function abl(c, x, y, z, fn) {
@@ -7248,8 +7260,9 @@ function abp(F, z, part, x, y) {
 function abf(x, y, f, P, o) { return Object.assign({ x: x, y: y, f: f || 1, P: P || {} }, o); }
 /* a Foot Soldier that runs (g = how much), gets hit (v = seconds after it), falls */
 function abrun(t, g, i) { var s = Math.sin(t * 25 + (i || 0)) * g; return { y: -Math.abs(s) * 6, r: 7 * g, k: { "k-ll": [s * 36, -7, 24], "k-lr": [-s * 36, 8, 24], "k-spear": [22 * g, 28, 6] } }; }
-function abhurt(v) { return v < 0 ? {} : { x: -16 * akf(v, [0, 0, 0.1, 1, 0.6, 0]), y: -26 * abump(v, 0, 0.1, 0.12, 0.3), r: -20 * akf(v, [0, 0, 0.1, 1, 0.55, 0]) }; }
-function abfall(v) { return v < 0 ? {} : v > 1.15 ? { o: 0 } : DIE.foot.at(v); }
+function abhurt(v) { return v < 0 ? {} : { hu: v, x: -16 * akf(v, [0, 0, 0.1, 1, 0.6, 0]), y: -26 * abump(v, 0, 0.1, 0.12, 0.3), r: -20 * akf(v, [0, 0, 0.1, 1, 0.55, 0]) }; }
+/* hu, ko = how long ago it was hit or fell: the game puts the real unit there, and it only falls when it was really destroyed */
+function abfall(v) { return v < 0 ? {} : v > 1.15 ? { ko: v, o: 0 } : Object.assign({ ko: v }, DIE.foot.at(v)); }
 function abflame(c, x, y, h, a, i, t, cols) { if (a <= 0) return; for (var j = 0; j < 5; j++) { var u = (t * 1.9 + KIT.rnd(i * 5 + j)) % 1; c.globalAlpha = a * (1 - u); eoval(c, x + (KIT.rnd(i * 5 + j + 40) - 0.5) * 12, y - u * h, 4.6 * (1 - u) + 0.8, 5.6 * (1 - u) + 0.8, cols[j % 3]); } c.globalAlpha = 1; }
 /* a number that floats up */
 function abnum(c, t, t0, x, y, s) { var u = KIT.seg(t, t0, t0 + 0.9); if (u <= 0 || u >= 1) return; c.save(); c.translate(x, y - 20 * KIT.ez(u)); c.scale(Math.min(1, u * 9), Math.min(1, u * 9)); c.globalAlpha = 1 - KIT.seg(u, 0.65, 1); c.font = "800 25px Alegreya Sans,system-ui,sans-serif"; c.textAlign = "center"; c.lineWidth = 5; c.strokeStyle = BA.o; c.strokeText(s, 0, 0); c.fillStyle = "#fff"; c.fillText(s, 0, 0); c.restore(); c.globalAlpha = 1; }
@@ -7668,9 +7681,9 @@ ABIL.evo4 = {
 /* thrown through the air: dx = how far, h = how high; lies there, then fades */
 function abtoss(v, dx, h) {
   if (v < 0) return {};
-  if (v > 1.2) return { o: 0 };
+  if (v > 1.2) return { o: 0, to: v };
   var u = KIT.seg(v, 0, 0.6), w = KIT.seg(v, 0.6, 0.8), f = KIT.ez(v / 0.3), s = dx < 0 ? -1 : 1;
-  return { x: dx * u + 0.12 * dx * w, y: -4 * h * u * (1 - u) - 14 * 4 * w * (1 - w), r: s * 444 * u, o: afade(v, 0.9, 1.18), k: { "k-ll": [36 * f, -7, 24], "k-lr": [-30 * f, 8, 24], "k-spear": [-40 * f, 28, 6], "k-shield": [40 * f, -20, 11, 0, 6 * f] } };
+  return { to: v, x: dx * u + 0.12 * dx * w, y: -4 * h * u * (1 - u) - 14 * 4 * w * (1 - w), r: s * 444 * u, o: afade(v, 0.9, 1.18), k: { "k-ll": [36 * f, -7, 24], "k-lr": [-30 * f, 8, 24], "k-spear": [-40 * f, 28, 6], "k-shield": [40 * f, -20, 11, 0, 6 * f] } };
 }
 (function () {
   var PX = 334, PY = 652, FX = 446, FY = 652;
@@ -8257,7 +8270,7 @@ function abchain(c, p, u, z, a) {
   c.globalAlpha = 1;
 }
 /* falls when v = 0 and stays there; x of the push */
-function abdead(v) { return v < 0 ? {} : DIE.foot.at(Math.min(v, 0.6)); }
+function abdead(v) { return v < 0 ? {} : Object.assign({ ko: v }, DIE.foot.at(Math.min(v, 0.6))); }
 
 /* ---------- Rust Colossus (Forge) ---------- */
 (function () {
@@ -8805,7 +8818,7 @@ function abthorn(c, x, y, z, u, a) {
       var F = this.at(t), g = KIT.ez(KIT.seg(t, IN, 1.3)), a = 1 - KIT.seg(t, 2.7, 3.35), i, m = abp(F[0], AZ.w, "", 0, -36), gl = abump(t, 1.3, 1.55, 2.62, 2.82), u = KIT.seg(t, 1.7, 2.04), e = u * u * (3 - 2 * u);
       F.slice(1).forEach(function (M, i) { var on = KIT.seg(t, 0.12 + i * 0.04, 0.22 + i * 0.04), T = eat(i) + 0.12, v = KIT.seg(t, T - 0.1, T + 0.12); if (v < 1) abvoice(c, GX + V[i][0] + 6 * v, GY + V[i][1] - 74 + 26 * v, 0.85 * on * (1 - v), 1, i); });
       /* the ink runs over the lair */
-      if (g > 0 && a > 0) { c.save(); c.beginPath(); c.rect(ABM[0], ABM[1], ABM[2], ABM[3]); c.clip(); c.globalAlpha = 0.78 * a; c.fillStyle = "#0b0d24"; c.beginPath(); for (i = 0; i <= 44; i++) { var q = (i / 44) * 6.2832, R = g * (430 + 34 * Math.sin(q * 7 + 1) + 22 * Math.sin(q * 11 + t * 3)); c[i ? "lineTo" : "moveTo"](X0 + 26 + Math.cos(q) * R, Y0 - 30 + Math.sin(q) * R * 0.66); } c.fill(); c.lineWidth = 5; c.strokeStyle = "#5a48a8"; c.stroke(); for (i = 0; i < 18; i++) { var x = ABM[0] + 470 * bgold(i), y = ABM[1] + 350 * bgold(i, 1); if (Math.hypot(x - X0, (y - Y0 + 30) * 1.5) < 400 * g) { c.globalAlpha = 0.8 * a * (0.5 + 0.5 * Math.sin(t * 6 + i)); eoval(c, x, y, 1.8, 1.8, "#dfe7ff"); } } c.restore(); c.globalAlpha = 1; }
+      if (g > 0 && a > 0) { c.save(); c.beginPath(); c.rect(ABM[0], ABM[1], ABM[2], ABM[3]); c.clip(); c.globalAlpha = 0.78 * a; c.fillStyle = "#0b0d24"; c.beginPath(); for (i = 0; i <= 44; i++) { var q = (i / 44) * 6.2832, R = g * (c.game ? 0.62 : 1) * (430 + 34 * Math.sin(q * 7 + 1) + 22 * Math.sin(q * 11 + t * 3)); c[i ? "lineTo" : "moveTo"](X0 + 26 + Math.cos(q) * R, Y0 - 30 + Math.sin(q) * R * 0.66); } c.fill(); c.lineWidth = 5; c.strokeStyle = "#5a48a8"; c.stroke(); for (i = 0; i < 18; i++) { var x = ABM[0] + 470 * bgold(i), y = ABM[1] + 350 * bgold(i, 1); if (Math.hypot(x - X0, (y - Y0 + 30) * 1.5) < (c.game ? 240 : 400) * g) { c.globalAlpha = 0.8 * a * (0.5 + 0.5 * Math.sin(t * 6 + i)); eoval(c, x, y, 1.8, 1.8, "#dfe7ff"); } } c.restore(); c.globalAlpha = 1; }
       F.slice(1).forEach(function (M, i) { var k = KIT.seg(t, 1.45 + i * 0.05, 1.55 + i * 0.05); abvoice(c, GX + V[i][0], GY + V[i][1] - 74, 0.8 * k, Math.min(1, a * 1.4) * (t < HIT ? 1 : 1 - KIT.seg(t, HIT, HIT + 0.2)), i, 1); });
       /* only its eyes */
       if (gl > 0) { var ex = m[0] + (GX - 4 - m[0]) * e, ey = m[1] + (GY - 92 - m[1]) * e - 24 * Math.sin(e * 3.14), z = 1 + 0.55 * e, bl = t > 1.6 && t < 1.67 ? 0.14 : 1; if (t > 2.5) { ex = m[0]; ey = m[1]; z = 1; gl *= KIT.seg(t, 2.56, 2.68); } else gl *= 1 - KIT.seg(t, 2.38, 2.48); if (u > 0 && u < 1) for (i = 5; i > 0; i--) { c.globalAlpha = 0.13 * gl; eoval(c, ex - 13 * i, ey + 1, 22, 7, "#b9a0ff"); } [[-9, "#ffcf5a", 0.3], [9, "#cfd9ff", -0.3]].forEach(function (q) { c.save(); c.translate(ex + q[0] * z, ey); c.rotate(q[2]); c.globalAlpha = 0.4 * gl; eoval(c, 0, 0, 12 * z, 8 * z * bl, q[1]); c.globalAlpha = gl; eoval(c, 0, 0, 7 * z, 3.8 * z * bl, q[1]); eoval(c, 0, 0, 3 * z, 2.2 * z * bl, "#fff"); c.restore(); }); c.globalAlpha = 1; }
