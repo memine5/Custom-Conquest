@@ -102,7 +102,7 @@ cells=D().cells;
   const ws=mk('warship',pick.X,1,{hp:2,left:3});
   const e=I().doMove({[ws.id]:true},pick.Z,1,[pick.Y]);
   ok(!e,'the warship moves X to Z through Y: '+e+' [ph '+G().ph+' ms '+G().ms+' turn '+G().turn+' left '+ws.left+' moved '+ws.moved+' at '+ws.at+']');
-  ok(G().oa&&G().oa.ev&&G().oa.ev.some(ev=>ev.ss&&ev.at===pick.Y),'storm surge fired on the space it passed (Y), not only the last one: events '+JSON.stringify((G().oa&&G().oa.ev||[]).map(ev=>[ev.at,ev.ss,ev.dl])));
+  ok(G().oa&&G().oa.ev&&G().oa.ev.some(ev=>ev.q==='surge'&&ev.at===pick.Y),'storm surge fired on the space it passed (Y), not only the last one: events '+JSON.stringify((G().oa&&G().oa.ev||[]).map(ev=>[ev.at,ev.q,ev.dl])));
   ok((G().oa&&G().oa.ev||[]).every(ev=>ev.dl===undefined||ev.dl>=240),'its hits are timed to when the unit arrives');
  }
 }

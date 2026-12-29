@@ -13,7 +13,7 @@ img{display:block;width:100%;height:auto;border:1px solid #5b4524;border-radius:
 <p>Painted cartoon land with the borders the game has now: straight lines around every space, dark for neutral spaces and in the owner's colour, with a light line inside, for owned ones.</p>
 <img alt="A whole map for four kingdoms in the painted style, with units, castles and two bosses on it" src="@@map@@">
 <h2>Closer</h2><div class="z"><img alt="The red Forge kingdom and a swamp with units, zoomed in" src="@@z1@@"><img alt="Desert, meadow and shrubland with units, zoomed in" src="@@z2@@"></div>
-<h2>Income banners</h2><p>Every region has one banner with its gold, at the back of its middle space, or of the space beside it when units stand there. Plain linen means nobody holds the whole region yet. When one kingdom holds all of it, the cloth takes that kingdom's colour.</p><div class="ban"><canvas width="700" height="500" data-o=""></canvas><canvas width="700" height="500" data-o="#d9483f"></canvas></div>
+<h2>Income banners</h2><p>Every region has one banner with its gold, at the back of its middle space, or of the space beside it when units stand there. Plain linen means nobody holds the whole region yet. When one kingdom holds all of it, the cloth takes that kingdom's colour.</p><div class="ban"><canvas width="700" height="500" data-o=""></canvas><canvas width="700" height="500" data-o="blood"></canvas></div>
 <h2>Roads and other ways</h2><div class="z"><figure><img alt="A Stone Road of big cobbles with red edge stones" src="@@road@@"><figcaption>Stone Road, big cobbles with edge stones in the owner's colour</figcaption></figure><figure><img alt="A plank bridge on barrels over the sea with a road on it" src="@@pon@@"><figcaption>Pontoon, here with a road on it</figcaption></figure><figure><img alt="Purple footprints across the land" src="@@trail@@"><figcaption>Infiltrator's trail, big footprints in the owner's colour</figcaption></figure><figure><img alt="White gusts of wind with big curls" src="@@wind@@"><figcaption>Wind tunnel</figcaption></figure><figure><img alt="A bright current in the sea" src="@@slip@@"><figcaption>Slipstream</figcaption></figure></div>
 <p>The whole map from turn 15 with Milestone effects:</p><img alt="The map with wind tunnels between the capitals and slipstreams around the coast" src="@@late@@">
 <h2>Homelands by deck</h2><p>Each deck has its own ground, houses and things from its cards. Roofs and borders keep the owner's colour. Each picture shows the capital and two spaces next to it.</p><div id="homes">@@homes@@</div>
@@ -24,7 +24,7 @@ img{display:block;width:100%;height:auto;border:1px solid #5b4524;border-radius:
 </main><script>
 /*@@art@@*/
 var NAMES = { plains: "Plains", forest: "Forest", desert: "Desert", mountain: "Mountains", marsh: "Swamp", tundra: "Tundra", volcanic: "Volcano", jungle: "Jungle", badlands: "Badlands", moor: "Flower fields", crimson: "Red woods", steppe: "Grassland", saltflat: "Salt flats", obsidian: "Wasteland", spore: "Mushroom grove", mire: "Bog", savanna: "Savanna", heath: "Shrubland", cliffs: "Cliffs", canyon: "Canyon", orchard: "Orchard", glow: "Caves", twilight: "Valley", ironwood: "Dark forest", barrens: "Frozen lake", dell: "Meadow", dungeon: "Dungeon" };
-var box = document.getElementById("ter"), COL = ["#d9483f", "#3f8fe0", "#4fae55", "#9a5ed0"], owned = false;
+var box = document.getElementById("ter"), COL = [DCOL.frost, DCOL.forge, DCOL.thorn, DCOL.arcana], owned = false;
 function terDraw() {
   box.querySelectorAll("canvas").forEach(function (cv, n) {
     var v = [], i, X = n * 100 + 7;
@@ -33,7 +33,7 @@ function terDraw() {
   });
 }
 Object.keys(NAMES).forEach(function (t) { var f = document.createElement("figure"), cv = document.createElement("canvas"), k = document.createElement("figcaption"); cv.width = 468; cv.height = 438; cv.dataset.t = t; k.textContent = NAMES[t]; f.append(cv, k); box.append(f); });
-document.querySelectorAll(".ban canvas").forEach(function (cv) { var o = cv.dataset.o || 0; mapArt(cv, { box: [-49, -36, 98, 70], cells: [{ d: "M-38 -14L-4 -31L36 -20L40 12L4 30L-35 18Z", p: [0, 0], t: "forest", s: 0, r: 1, o: o, inc: 5, pay: o }] }); });
+document.querySelectorAll(".ban canvas").forEach(function (cv) { var o = DCOL[cv.dataset.o] || 0; mapArt(cv, { box: [-49, -36, 98, 70], cells: [{ d: "M-38 -14L-4 -31L36 -20L40 12L4 30L-35 18Z", p: [0, 0], t: "forest", s: 0, r: 1, o: o, inc: 5, pay: o }] }); });
 /*@@towns@@*/
 (function () {
   var sel = document.getElementById("twst"), box = document.getElementById("towns"), PO = function (d) { return d.replace(/[MZ]/g, "").split("L").map(function (v) { return v.trim().split(/[ ,]+/).map(Number); }); };
@@ -41,7 +41,7 @@ document.querySelectorAll(".ban canvas").forEach(function (cv) { var o = cv.data
   sel.value = "field";
   function draw() {
     box.textContent = "";
-    var col = COL[sel.selectedIndex % 4];
+    var col = DCOL[sel.value] || "#d9b44a";
     [[3, 2, "Steps 3 to 5"], [6, 4, "Step 6"], [7, 7, "Step 7"]].forEach(function (q) {
       var sp = TOWNCELLS.slice(1, 1 + q[1]), C = TOWNCELLS[0], T = townArt({ st: sel.value, lv: q[0], col: col, x: C.p[0], y: C.p[1], cap: PO(C.d), sp: sp.map(function (s) { return { poly: PO(s.d), c: s.p }; }) }), f = document.createElement("figure"), k = document.createElement("figcaption"), b = T.box;
       var u = function (s) { return s.replace(/#t(\d)/g, "#t$1-" + q[0]).replace(/id="t(\d)/g, 'id="t$1-' + q[0]); };

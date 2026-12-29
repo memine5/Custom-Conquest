@@ -329,17 +329,21 @@ function spStep(n, mo, sl, from) {
   (f.wall || []).forEach(function (w) {
     if (G.turn > w.u || (w.a !== n && w.b !== n) || !foe(w.o, mo) || mo === 9) return;
     var mu = spMoved(sl, n, mo),
+      on0 = qkMark(),
       h = spDice(mu.length, 10);
     log("🔥 The wall of fire at " + cells[n].name + " attacks " + F[mo].name + "’s units that moved in: " + h + (h === 1 ? " hit." : " hits."));
     spHit(w.o, n, mo, h, "sp-wall", mu.map(function (u) { return u.id; }));
+    qkMark(on0, n, "fire");
   });
   (f.fstorm || []).forEach(function (s) {
     if (crOn() && mo !== s.o && allied(mo, s.o)) return;
     if (G.turn > s.u || spRegionOf(n) !== s.r || from === undefined || spRegionOf(from) !== s.r) return;
     var mu = spMoved(sl, n, mo),
+      on0 = qkMark(),
       h = spDice(mu.length, 6);
     log("🔥 The firestorm attacks " + F[mo].name + "’s units that moved to " + cells[n].name + ": " + h + (h === 1 ? " hit." : " hits."));
     spHit(s.o, n, mo, h, "sp-firestorm", mu.map(function (u) { return u.id; }));
+    qkMark(on0, n, "fire");
   });
   (f.scorch || []).forEach(function (s) {
     if (G.turn > s.u || spRegionOf(n) !== s.r || !foe(s.o, mo) || mo === 9) return;
@@ -388,6 +392,7 @@ function spStorm2(n, mo, from) {
   if (!es.length || !G.units.some(function (u) { return u.at === n && u.owner === mo && !u.dead; })) return;
   var fb = { at: n, att: {}, round: 0, log: [], remote: {}, assist: {}, ss: 1 },
     r = rollSet(fb, es),
+    on0 = qkMark(),
     res;
   oocRun(n, "Storm surge at " + cells[n].name, es[0], null, function (cx) {
     fb.hx = cx.hx;
@@ -397,6 +402,7 @@ function spStorm2(n, mo, from) {
       if (r[i] && r[i].u && r[i].u.at !== n) x.fa = r[i].u.at;
     });
   });
+  qkMark(on0, n, "surge", es);
   rep(fb, "Storm surge at " + cells[n].name, r, res);
   purge();
   fb.log

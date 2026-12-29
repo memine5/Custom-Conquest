@@ -15,7 +15,7 @@ function sumUnits(m) {
 function showSum(b, sm, cb) {
   var w = document.querySelector(".mapwrap");
   if (!w) {
-    cb();
+    if (cb) cb();
     return;
   }
   var o0 = document.getElementById("bsum");
@@ -128,12 +128,12 @@ function showSum(b, sm, cb) {
     setTimeout(
       function () {
         ov.remove();
-        cb();
+        if (cb) cb();
       },
       reduceMo() ? 0 : 320,
     );
   }
-  /* the same 2 seconds for everyone (fade included), no skipping, so online clients stay in step */
+  /* 3 seconds, fade included; nothing waits for it and a newer result takes its place */
   var tm = setTimeout(close, reduceMo() ? ms : ms - 320);
 }
 function rtPop(a) {

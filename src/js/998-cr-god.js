@@ -409,7 +409,7 @@ function crGodMove() {
         g.at = n;
         C.god.at = n;
         trigTraps(n, CRS, [g]);
-        stormSurge(n, CRS, true, was);
+        stormSurge(n, CRS, [g], was);
         was = n;
       });
       crFx({ k: "step", at: [to], from: from, a: a && a.k === "crush" ? "crush" : "" });

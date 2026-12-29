@@ -805,10 +805,6 @@ function runAnims() {
     if (x.fa !== undefined && x.fa !== null) BX[x.fa] = 1;
   });
   clearRolls();
-  if (A.ss && !reduceMo())
-    try {
-      ssPulse(A.sf || [], b.at);
-    } catch (er) {}
   if (!A.ooc) {
     document.body.classList.add("inbattle");
     if (upOpen) {
@@ -875,9 +871,9 @@ function runAnims() {
                 return;
               }
               var sp = spd();
-              /* attacks outside a battle (storm surge, traps, cards): show the first few hits one by one,
+              /* attacks outside a battle (traps, cards): show the first few hits one by one,
                  then land the rest together, so a big one doesn't hold the game up for minutes */
-              if (A.ooc && (bi >= 6 || (A.ss && !reduceMo()))) {
+              if (A.ooc && bi >= 6) {
                 while (bi < hs.length) {
                   try {
                     hitOnly(BA, hs[bi], 3);
@@ -905,7 +901,7 @@ function runAnims() {
         );
       })();
     },
-    (reduceMo() ? 0 : cont || arCont ? 150 : lhold ? 1150 + ilWait(b.at) : 680) + zwait + ent + CH + (A.ss && !reduceMo() ? 900 : 0) + (A.dl && !reduceMo() ? A.dl : 0),
+    (reduceMo() ? 0 : cont || arCont ? 150 : lhold ? 1150 + ilWait(b.at) : 680) + zwait + ent + CH + (A.dl && !reduceMo() ? A.dl : 0),
   );
   function fin() {
     insetClose();
@@ -970,12 +966,12 @@ function runAnims() {
     var after = function () {
       if (sm && !SUMSEEN[sm.t] && UI && UI.screen === "game") {
         SUMSEEN[sm.t] = 1;
+        /* the result bar runs by itself: the next battle doesn't wait for it */
         try {
-          showSum(b, sm, go2);
-        } catch (e) {
-          go2();
-        }
-      } else go2();
+          showSum(b, sm);
+        } catch (e) {}
+      }
+      go2();
     };
     /* a dungeon reward earned in this fight is paid out straight away, before the battle summary */
     var di = -1;
@@ -1410,8 +1406,9 @@ function watchBattles() {
   else if (oa.n > OASEEN) {
     var addo = false;
     oa.ev.forEach(function (e) {
-      if (e.n <= OASEEN) return;
-      AQ.push({ at: e.at, anim: { ooc: 1, lab: e.lab, h: e.h, r: e.r, g: e.g, n: e.n, ss: e.ss, sf: e.sf, dl: e.dl, nocam: e.nocam } });
+      /* quick hits play by themselves (998-quick-hits) */
+      if (e.n <= OASEEN || e.q) return;
+      AQ.push({ at: e.at, anim: { ooc: 1, lab: e.lab, h: e.h, r: e.r, g: e.g, n: e.n, dl: e.dl, nocam: e.nocam } });
       if (e.g && e.g.length && !reduceMo()) {
         e.g.forEach(function (g) {
           var gs = g.sp !== undefined ? g.sp : e.at;
@@ -1524,55 +1521,6 @@ function liveBat(at) {
   return (G.battles || []).some(function (b) {
     return b.at === at && !b.done;
   });
-}
-/* storm surge: one pulse of water rolls out from the surging units and sweeps over the target space; the damage lands as it hits */
-function ssPulse(srcs, at) {
-  var L = pfxTop(),
-    c = cells[at] && cells[at].p;
-  if (!L || !c) return;
-  var g = mfx(L, "g", {});
-  var ring = function (x, y, r0, r1, dl, dur, w, op) {
-    var e = mfx(g, "ellipse", {
-      cx: x,
-      cy: y,
-      rx: r0,
-      ry: r0 * 0.7,
-      fill: "rgba(120,200,255,.18)",
-      stroke: "#bfe9ff",
-      "stroke-width": w,
-    });
-    sAn(
-      e,
-      [
-        { transform: "scale(1)", opacity: 0 },
-        { transform: "scale(" + (r1 / r0) * 0.5 + ")", opacity: op, offset: 0.3 },
-        { transform: "scale(" + r1 / r0 + ")", opacity: 0 },
-      ],
-      { duration: dur, delay: dl, easing: "ease-out" },
-    );
-  };
-  (srcs.length ? srcs : [at]).forEach(function (s) {
-    var p = cells[s] && cells[s].p;
-    if (!p) return;
-    if (s === at) return;
-    ring(p[0], p[1], 6, 26, 0, 600, 2, 0.9);
-    var b = mfx(g, "circle", { cx: p[0], cy: p[1], r: 7, fill: "rgba(150,215,255,.55)", stroke: "#e8f8ff", "stroke-width": 1.5 });
-    sAn(
-      b,
-      [
-        { transform: "translate(0,0) scale(.6)", opacity: 0 },
-        { transform: "translate(0,0) scale(1)", opacity: 1, offset: 0.1 },
-        { transform: "translate(" + (c[0] - p[0]) + "px," + (c[1] - p[1]) + "px) scale(1.3)", opacity: 1, offset: 0.9 },
-        { transform: "translate(" + (c[0] - p[0]) + "px," + (c[1] - p[1]) + "px) scale(1.6)", opacity: 0 },
-      ],
-      { duration: 800, delay: 150, easing: "ease-in-out" },
-    );
-  });
-  /* the swell passes over the units, all hit at once */
-  ring(c[0], c[1], 8, 62, 900, 750, 3, 0.95);
-  ring(c[0], c[1], 8, 44, 1000, 650, 1.6, 0.8);
-  sAn(g, [{ opacity: 1 }, { opacity: 1 }], { duration: 2000 });
-  sRm(g, 2100);
 }
 function lineGlide(gi, at, e, x, y) {
   var k = at + "|" + e.o + "|" + e.d,

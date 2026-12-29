@@ -92,7 +92,7 @@ function paFoeSpaces(k) {
 }
 function paSpaceOpts(list, tag, text) {
   return list.map(function (n) {
-    return { v: String(n), name: cells[n].name, tag: tag, text: text };
+    return { v: String(n), name: cells[n].name, tag: tag, text: text, sp: 1 };
   });
 }
 /* ask the player to pick (bots take the first option) */
@@ -398,7 +398,7 @@ PAPICK.hedge = function (k, it, v) {
   var n = +v;
   if (cells[n] && ownC(cells[n], k) && paWallAround(k, n, k, true)) log("🌹 " + F[k].name + " raises a Wall at " + cells[n].name + ".");
   var left = (it.d.left || 1) - 1;
-  if (left > 0) paAsk(k, "hedge", "🌹 Pick a space for a second Wall", "Briar Hedge: or close this and skip it.", paSpaceOpts(paOwnLand(k).filter(function (x) { return x !== n; }), "Wall", "It blocks the borders with spaces that you and your allies do not control, or up to 3 inside your land."), { left: left });
+  if (n >= 0 && left > 0) paAsk(k, "hedge", "🌹 Pick a space for a second Wall", "Briar Hedge: or skip it.", paSpaceOpts(paOwnLand(k).filter(function (x) { return x !== n; }), "Wall", "It blocks the borders with spaces that you and your allies do not control, or up to 3 inside your land.").concat({ v: "-1", name: "Skip", tag: "", text: "", sp: 1, skip: 1 }), { left: left });
   return "";
 };
 PAEFF.turn = {

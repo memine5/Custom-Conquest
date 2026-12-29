@@ -22,11 +22,11 @@ var CHANGELOG = [
         [
           "The General gives all other allied units in its space +1 to their attack rolls for every 5 allied Foot Soldiers there (max +3).",
           "New game mode, Corruption (early version): one to four players fight together against the Waking God. Host a game and Local play now ask for Classic or Corruption.",
-          "Corruption spreads from the Corrupted Hearts. Clean it with your groups, break the Hearts for gifts to the team, and kill the god before more than half of your capitals fall.",
+          "Corruption spreads from the Corrupted Hearts. Clean a space by holding it with a group in one Conquest phase, break the Hearts for gifts to the team, and kill the god before more than half of your capitals fall.",
           "The Hearts of Corruption lie far from every homeland, as if each one were a kingdom of its own. There is one for each player, and at least two. The number of players decides the map size.",
           "In Corruption, minions appear only on a living Heart or on the god, and units of your team that stand there block them. Until turn 4 they stay on corrupted land, so there is time to prepare.",
           "Corruption is for up to 4 kingdoms. A fifth player can join as a volunteer for the god.",
-          "Five minions fight for the god in Corruption: Shades, Lurkers, Watchers, Dread Hulks and Nightmare Wyrms. Shades walk 3 spaces, a Dread Hulk only 1. Each wears the emoji of the unit it is most like, on a black token with a violet ring.",
+          "Five minions fight for the god in Corruption: Shades, Lurkers, Watchers, Dread Hulks and Nightmare Wyrms. Shades walk 3 spaces, a Dread Hulk only 1. They go over land whenever there is a land way to their target, however long. Each wears the emoji of the unit it is most like, on a black token with a violet ring.",
           "In Corruption, the god has a side of its own, The Corruption. Its army also fights neutral units it meets, like dungeon guardians. When its minions win a dungeon, the dungeon is corrupted and nobody gets the reward.",
           "The god of Corruption casts 20 spells with the mana that also buys its minions. A black card shows everyone what it casts. All spells are in the Corruption tab of the Codex.",
           "Three spells in Corruption are Omens, shown a turn ahead: Black Tide, Falling Star and Judgement. The last two follow a group wherever it goes.",
@@ -62,6 +62,8 @@ var CHANGELOG = [
           "A step with only one possible choice is filled in for you. If nothing is left to choose, the card plays at once.",
           "Arcana’s Silence can be cast once each turn.",
           "Beast’s Command: guardians sent to a space hunt again as soon as they arrive.",
+          "Neutron Star works for its whole constellation: a group that enters it from outside takes a 1d6 attack from every Neutron Star in it. Moving on inside is safe.",
+          "Pact Boons that need a space, like Briar Hedge or Hush, let you click it on the map.",
         ],
       ],
       [
@@ -71,7 +73,8 @@ var CHANGELOG = [
           "Big battles open with each side’s banner. A battle is big with 50 units on both sides together, a castle, a boss or an elite.",
           "The last kill of a big battle, and the death of any elite or boss, plays in slow motion.",
           "Big battles and captured castles leave a battlefield behind: scorched ground, broken weapons and the loser’s torn banner. It fades over 3 turns.",
-          "The battle result bar rides up with your hand when it opens.",
+          "The next battle opens at once. The result of the last one stays in a bar at the bottom for 3 seconds, and the bar rides up with your hand when it opens.",
+          "Storm surge, Neutron Star, Wall of Fire and Firestorm show only their hits on units that move, many at the same time, and battles don’t wait for them. The rolls are in the Log.",
         ],
       ],
       [
@@ -126,6 +129,9 @@ var CHANGELOG = [
         ],
       ],
       ["fixes", [
+          "The Castle button works when a space is already selected: the castle is built there at once.",
+          "Grand Design links two stars or more, however far apart they are.",
+          "Honeyed Terms and Whispering Glass ask with tiles: gold or cards, and which player.",
           "Dungeon depths pays its reward again in games without any boss.",
         "A player who joins a kingdom that was switched off in the lobby gets a homeland on the map.",
         "A bonus card from a Pact Boon no longer blocks the bonus cards of the other players.",

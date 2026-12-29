@@ -306,8 +306,8 @@ SEALIDS.lasting.push("stone-master-builder");
       if (old) old.remove();
       if (olt) olt.remove();
       var k = acting,
-        buy = document.getElementById("buy");
-      if (!G || !buy) return r;
+        bx = document.getElementById("buy");
+      if (!G || !bx) return r;
       var has = !!(G.fx && G.fx.build && G.fx.build[k]),
         rec = PH[G.ph] === "Recruit",
         cost = bldCost(k),
@@ -366,7 +366,7 @@ SEALIDS.lasting.push("stone-master-builder");
       });
       var ttl = mk("div", "🧱 Build", "buildhd");
       ttl.id = "buildrow-t";
-      buy.parentNode.insertBefore(ttl, buy.nextSibling);
+      bx.parentNode.insertBefore(ttl, bx.nextSibling);
       ttl.parentNode.insertBefore(row, ttl.nextSibling);
       if (CASPK || CAMSG) {
         var ch = mk("p", CAMSG || "Click a land space you own to place the Castle. Esc cancels.", "hint");

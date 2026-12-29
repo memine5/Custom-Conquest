@@ -1,7 +1,7 @@
 /* ===== Homelands by deck and the dungeon as the First Guardian's vault (for review, not in the game yet) =====
    Terrain "h-<style>" = the homeland of a deck, style = the ids of CITYTH (570) and of the castles (castle-art.js). HOMES = the names of the decks.
    Every homeland has its own ground, its own houses (roofs in the owner's colour) and two or three things from the deck's cards. */
-var HOMES = { dead: "Undead", thorn: "Nature", blood: "Blood", gold: "Greed", wind: "Momentum", fate: "Fate", star: "Nebula", rock: "Stone", forge: "Forge", mist: "Illusion", ember: "Spark", frost: "Salt", haze: "Smoke", beast: "Beast", chord: "Chord", eclipse: "Eclipse", arcana: "Arcana", oath: "Oath", pact: "Pact" };
+var HOMES = { dead: "Plague", thorn: "Nature", blood: "Blood", gold: "Greed", wind: "Momentum", fate: "Fate", star: "Nebula", rock: "Stone", forge: "Forge", mist: "Illusion", ember: "Spark", frost: "Salt", haze: "Smoke", beast: "Beast", chord: "Chord", eclipse: "Eclipse", arcana: "Arcana", oath: "Oath", pact: "Pact" };
 (function () {
   var RF = "#b5563f", SH = "rgba(20,14,30,.3)";
   var gl = function (c, x, y, r, col) { c.fillStyle = col; [1, 0.62].forEach(function (k) { c.beginPath(); c.arc(x, y, r * k, 0, 6.283); c.fill(); }); };

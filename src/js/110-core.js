@@ -2631,7 +2631,54 @@ function oocRun(at, lab, src, ic, fn) {
     r: ph ? [] : ctx.rx.slice(0, 40),
     g: gone.slice(0, 60),
   });
-  if (G.oa.ev.length > 12) G.oa.ev.shift();
+  oaTrim();
+}
+/* the last 12 attacks outside battles, and up to 40 quick ones: many surges can happen in one step */
+function oaTrim() {
+  var q = 0,
+    o = 0;
+  G.oa.ev = G.oa.ev
+    .reverse()
+    .filter(function (e) {
+      return e.q ? ++q <= 40 : ++o <= 12;
+    })
+    .reverse();
+}
+/* quick hits: attacks on units that move (Storm surge, Neutron Star, Wall of Fire, Firestorm) show only their hits, many at once
+   (998-quick-hits). on0 = qkMark() before the attack; qkMark(on0, n, kind, attackers) after it marks what it did, or notes a miss */
+function qkMark(on0, n, kind, es) {
+  if (on0 === undefined) return G.oa ? G.oa.n : 0;
+  var oa = (G.oa = G.oa || { n: 0, ev: [] }),
+    ev = oa.ev.filter(function (e) {
+      return e.n > on0;
+    });
+  if (!ev.length) {
+    ev = [{ n: ++oa.n, at: n, lab: "", h: [], g: [] }];
+    oa.ev.push(ev[0]);
+  }
+  ev.forEach(function (e) {
+    var by = {};
+    e.q = kind;
+    /* the dice are not drawn, so they are not sent either; the hits of one stack are one number */
+    e.r = [];
+    e.h.forEach(function (h) {
+      var k = h.to + "|" + h.td;
+      if (by[k]) by[k].a += h.a || 1;
+      else by[k] = { to: h.to, td: h.td, a: h.a || 1 };
+    });
+    e.h = Object.keys(by).map(function (k) {
+      return by[k];
+    });
+    if (es)
+      e.sf = es
+        .map(function (u) {
+          return u.at;
+        })
+        .filter(function (a, i, L) {
+          return a !== e.at && L.indexOf(a) === i;
+        });
+  });
+  oaTrim();
 }
 function attackSpace(src, n, faces, count, label, only) {
   var fb = { at: n, att: {}, round: 0, log: [], remote: {}, assist: {} },
@@ -2682,6 +2729,7 @@ function stormSurge(n, mo, moved, from) {
   /* every surging unit rolls in ONE burst (one set of dice, one animation), like a combat round */
   var fb = { at: n, att: {}, round: 0, log: [], remote: {}, assist: {}, ss: 1 },
     r = rollSet(fb, es),
+    on0 = qkMark(),
     res;
   oocRun(n, "Storm surge at " + cells[n].name, es[0], null, function (cx) {
     fb.hx = cx.hx;
@@ -2692,16 +2740,7 @@ function stormSurge(n, mo, moved, from) {
       if (r[i] && r[i].u && r[i].u.at !== n) x.fa = r[i].u.at;
     });
   });
-  try {
-    var sev = G.oa && G.oa.ev[G.oa.ev.length - 1];
-    if (sev && sev.lab === "Storm surge at " + cells[n].name) {
-      sev.ss = 1;
-      sev.sf = [];
-      es.forEach(function (e) {
-        if (sev.sf.indexOf(e.at) < 0) sev.sf.push(e.at);
-      });
-    }
-  } catch (e) {}
+  qkMark(on0, n, "surge", es);
   rep(fb, "Storm surge at " + cells[n].name, r, res);
   purge();
   fb.log

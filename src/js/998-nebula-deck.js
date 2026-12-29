@@ -4,7 +4,7 @@
      on  Constellation Lore was played (without it stars only work on their own space)
      st  the stars, kind = red | white | brown | neutron | nebula | hole
      gd  turn Grand Design was played (all stars link this turn)
-   A constellation = 3 or more stars on touching spaces (or all stars with Grand Design). Its spaces are the star spaces and the
+   A constellation = 3 or more stars on touching spaces (or all stars, from 2 on, with Grand Design). Its spaces are the star spaces and the
    spaces they surround. A star's effect works on its own space and, once it is in a constellation, on every space of that
    constellation. Effects never stack: nbAt(k, n) lists each kind once, 1 = own star only, 2 = through a constellation. ===== */
 var NBKINDS = ["red", "white", "brown", "neutron", "nebula", "hole"],
@@ -69,7 +69,7 @@ function nbGroups(k) {
   var stars = nbStarsOf(k),
     seen = {},
     comps = [];
-  if (s.gd === G.turn && stars.length >= 3) comps.push(stars.slice());
+  if (s.gd === G.turn && stars.length >= 2) comps.push(stars.slice());
   else
     stars.forEach(function (n) {
       if (seen[n]) return;
@@ -305,7 +305,7 @@ SEALIDS.lasting.push(nbId("Constellation Lore"));
   stormSurge = function (n, mo, moved, from) {
     ss.apply(this, arguments);
     try {
-      nbEnter(n, mo, moved);
+      nbEnter(n, mo, moved, from);
     } catch (e) {}
   };
 })();
@@ -325,19 +325,39 @@ function nbIncome(k) {
   });
   return g;
 }
-function nbEnter(n, mo, moved) {
+/* like Storm surge, for the whole constellation: a group that comes in from outside is attacked once by every Neutron Star in it;
+   a star outside a constellation does it for its own space. How many stars of seat k attack a group that goes from -> n */
+function nbNeutrons(k, n, from) {
+  var s = nbRaw(k),
+    c = 0,
+    inC = false;
+  if (!s) return 0;
+  nbGroups(k).forEach(function (g) {
+    if (g.stars.indexOf(n) >= 0) inC = true;
+    if (g.cover.indexOf(n) < 0 || g.cover.indexOf(from) >= 0) return;
+    g.stars.forEach(function (w) {
+      if (s.st[w] === "neutron") c++;
+    });
+  });
+  if (!inC && s.st[n] === "neutron" && from !== n) c++;
+  return c;
+}
+function nbEnter(n, mo, moved, from) {
   if (!G || !G.fx || !G.fx.nb || mo === 9) return;
   var mu = (moved || []).filter(function (u) {
     return u && !u.dead && u.at === n && u.owner === mo;
   });
   if (!mu.length) return;
-  var nu = nbFoe(mo, n, "neutron");
-  if (nu.l) {
-    var die = nu.l === 2 ? 10 : 6,
-      h = spDice(mu.length, die);
-    log("💫 A Neutron Star at " + cells[n].name + " attacks " + F[mo].name + "’s units that moved in: " + h + (h === 1 ? " hit." : " hits."));
-    spHit(nu.k, n, mo, h, "nb-neutron", mu.map(function (u) { return u.id; }));
-  }
+  G.fx.nb.forEach(function (s, k) {
+    if (!s || k === mo || !foe(k, mo)) return;
+    var c = nbNeutrons(k, n, from);
+    if (!c) return;
+    var h = spDice(c, 6),
+      on0 = qkMark();
+    log("💫 " + (c === 1 ? "A Neutron Star attacks " : c + " Neutron Stars attack ") + F[mo].name + "’s units that moved to " + cells[n].name + ": " + h + (h === 1 ? " hit." : " hits."));
+    spHit(k, n, mo, h, "nb-neutron", mu.map(function (u) { return u.id; }));
+    qkMark(on0, n, "star");
+  });
   if (nbFoe(mo, n, "hole").l)
     mu.forEach(function (u) {
       if (u.left > 0) u.left--;
@@ -426,7 +446,7 @@ FXSPEC[nbId("Star Chart")] = ["nb_kind", "nb_sp"];
 FX[nbId("Grand Design")] = function (k) {
   var e = nbNeedLore(k);
   if (e) return e;
-  if (nbStarsOf(k).length < 3) return "You need at least 3 stars.";
+  if (nbStarsOf(k).length < 2) return "You need at least 2 stars.";
   nbSt(k).gd = G.turn;
   nbTouch();
   log("🌌 " + F[k].name + "’s Grand Design links all " + nbStarsOf(k).length + " stars into one constellation this turn.");

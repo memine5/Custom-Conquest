@@ -1,16 +1,20 @@
 // Builds the page docs/map-art.html: pictures of docs/map-art/map-art.js with units on it (taken from docs/boss-art.html) and every terrain drawn live.
 // node scripts/make-map-art.js   (PW_CHROMIUM = path of the browser)
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path");
+/* the colour of every deck, read from the game (npm run build first): HOMES has the deck names */
+const deckColours = async () => { const { JSDOM } = require("jsdom"), w = new JSDOM(require("../test/lib").html(), { runScripts: "dangerously", url: "http://localhost/", pretendToBeVisual: true }).window; await new Promise((r) => setTimeout(r, 300)); const o = {}; w.RealmCards.get().decks.forEach((d) => (o[d.name] = d.color)); w.close(); return o; };
 const D = path.resolve(__dirname, "../docs") + "/", art = ["map-art", "home-art", "route-art"].map((f) => fs.readFileSync(D + "map-art/" + f + ".js", "utf8")).join("\n"), M = JSON.parse(fs.readFileSync(D + "map-art/sample.json", "utf8"));
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || undefined }), p = await b.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1.7 });
+  const DC = await deckColours(), KD = ["Salt", "Forge", "Nature", "Arcana"];
   p.on("pageerror", (e) => console.log("ERR", e.message));
   await p.goto("file://" + D + "boss-art.html");
   await p.addScriptTag({ content: art });
   /* smaller pictures for phones */
   const small = (buf, w) => q0.evaluate(async ([d, w]) => { const i = new Image(); i.src = "data:image/png;base64," + d; await i.decode(); const c = document.createElement("canvas"), k = Math.min(1, w / i.width); c.width = i.width * k; c.height = i.height * k; const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(i, 0, 0, c.width, c.height); return c.toDataURL("image/webp", 0.82); }, [buf.toString("base64"), w]);
   const q0 = await b.newPage(), pics = {};
-  /* the four kingdoms of the sample play Salt, Forge, Nature and Arcana */
+  /* the four kingdoms of the sample play Salt, Forge, Nature and Arcana, in the colours of these decks */
+  const OC = [0, 74, 3, 79].map((n) => M.cells[n].o); M.cells.forEach((q) => { const i = OC.indexOf(q.o); if (i >= 0) q.o = DC[KD[i]]; });
   M.cells.forEach((q) => { const h = { 0: "frost", 1: "forge", 2: "thorn", 3: "arcana" }[q.r]; if (q.t === "plains" && h) q.t = "h-" + h; });
   /* neighbours, shortest ways, incomes and what lies on the sample map */
   const NB = M.cells.map(() => []), ED = {};
@@ -46,7 +50,7 @@ const D = path.resolve(__dirname, "../docs") + "/", art = ["map-art", "home-art"
     pics[name] = await small(await p.locator("#w").screenshot(), box[2] > 500 ? 2000 : 1100);
   }
   /* every deck: its capital with two spaces of its homeland; then the vault */
-  const home = {}, HN = await p.evaluate(() => HOMES), HC = ["#d9483f", "#3f8fe0", "#4fae55", "#9a5ed0", "#e0a030", "#2fb5ad", "#e06a9c"];
+  const home = {}, HN = await p.evaluate(() => HOMES);
   const shot = (cells, box, put, W) => p.evaluate(([cells, box, put, W]) => {
     const H = Math.round((W * box[3]) / box[2]);
     document.body.innerHTML = '<div id=w style="position:absolute;left:0;top:0;width:' + W + "px;height:" + H + 'px"><canvas id=c width=' + W * 1.7 + " height=" + H * 1.7 + ' style="display:block;width:' + W + "px;height:" + H + 'px"></canvas></div>';
@@ -55,14 +59,13 @@ const D = path.resolve(__dirname, "../docs") + "/", art = ["map-art", "home-art"
   }, [cells, box, put, W]);
   const snap = async (w) => { await p.waitForTimeout(60); return small(await p.locator("#w").screenshot(), w); };
   const TRI = [["M-31-20L2-33L34-18L31 16L-2 31L-33 15Z", 0, 0], ["M34-18L66-31L95-14L93 18L62 32L31 16Z", 63, 0], ["M31 16L62 32L63 62L33 78L0 63L-2 31Z", 31, 47]];
-  let hi = 0;
-  for (const k in HN) { const o = HC[hi % 7]; hi++; await shot(TRI.map((q, i) => ({ d: q[0].replace(/(\d)-/g, "$1 -"), p: [q[1], q[2]], t: "h-" + k, s: 0, r: 1, o, cap: i ? 0 : 1 })), [-42, -44, 146, 131], [["castle", k, 0, 0, 0.4, o], ["fighter", "", 63, 3, 0.27, o], ["foot", "", 31, 50, 0.27, o]], 440); home[HN[k]] = await snap(560); }
+  for (const k in HN) { const o = DC[HN[k]] || "#8a8f98"; if (!DC[HN[k]]) console.log("no colour for", HN[k]); await shot(TRI.map((q, i) => ({ d: q[0].replace(/(\d)-/g, "$1 -"), p: [q[1], q[2]], t: "h-" + k, s: 0, r: 1, o, cap: i ? 0 : 1 })), [-42, -44, 146, 131], [["castle", k, 0, 0, 0.4, o], ["fighter", "", 63, 3, 0.27, o], ["foot", "", 31, 50, 0.27, o]], 440); home[HN[k]] = await snap(560); }
   await shot([{ d: "M-36 -24L4 -38L40 -20L37 18L-2 36L-39 18Z", p: [0, 0], t: "dungeon", s: 0, r: 1, o: 0 }], [-56, -45, 112, 88], [["gsentry", "", 0, 8, 0.3]], 760); pics.vault = await snap(1100);
   await b.close();
   let h = fs.readFileSync(D + "map-art/page.tpl.html", "utf8");
   h = h.replace("@@homes@@", () => Object.keys(home).map((k) => '<figure><img alt="Homeland and capital of the ' + k + ' deck" src="' + home[k] + '"><figcaption>' + k + "</figcaption></figure>").join(""));
   for (const k in pics) h = h.replace("@@" + k + "@@", () => pics[k]);
-  h = h.replace("/*@@art@@*/", () => art);
+  h = h.replace("/*@@art@@*/", () => art + "\nvar DCOL = " + JSON.stringify(Object.fromEntries(Object.keys(HN).map((k) => [k, DC[HN[k]]]))) + ";");
   /* castles and towns are drawn live: the same files as in the game */
   const rd = (f) => fs.readFileSync(D + "boss-art/" + f, "utf8"), SM = JSON.parse(fs.readFileSync(D + "map-art/sample.json", "utf8"));
   h = h.replace("/*@@towns@@*/", () => rd("boss-art.js").split("var BOSSART")[0] + rd("castle-art.js") + rd("castle-styles.js") + rd("town-art.js") + "\nvar TOWNCELLS = " + JSON.stringify([74, 64, 75, 65, 51, 50, 49, 63].map((n) => ({ d: SM.cells[n].d, p: SM.cells[n].p }))) + ";");

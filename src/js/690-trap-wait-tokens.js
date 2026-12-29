@@ -24,7 +24,7 @@ function glideArrive(n) {
           } catch (e) {}
           var w = 0;
           oa.ev.forEach(function (e) {
-            if (e.n > OASEEN) w = Math.max(w, glideArrive(e.at));
+            if (e.n > OASEEN && !e.q) w = Math.max(w, glideArrive(e.at));
           });
           if (w > 40) {
             if (!pend) {

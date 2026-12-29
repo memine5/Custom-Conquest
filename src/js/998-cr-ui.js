@@ -329,7 +329,7 @@ function crBar() {
       });
     }
   });
-  line("🕸️", crCount() + " corrupted spaces", "They give no income and nobody can recruit there. Hold one with a group for 2 Conquest phases in a row to clean it.");
+  line("🕸️", crCount() + " corrupted spaces", "They give no income and nobody can recruit there. Hold one with a group in a Conquest phase, without enemies on it, to clean it.");
   line("🔮", C.mana + " mana left", "It gets 1 for each corrupted space at the start of a turn, at most " + crManaMax() + ", and spends it on spells and minions. It also gets 1 free Shade for every " + crShN() + " corrupted spaces." + (C.fed ? " Feed the God gave it " + C.fed + " HP so far." : ""));
   line("🏰", C.n - C.fallen.length + " of " + C.n + (C.n === 1 ? " capital stands" : " capitals stand"), C.n === 1 ? "The game is lost when it falls." : "The game is lost when more than half have fallen.");
   b.appendChild(p);
@@ -423,6 +423,7 @@ window.RealmCr = {
   fog: function (n) {
     return fogged(n);
   },
+  way: crWay,
   hold: crHoldFast,
   manaMax: crManaMax,
   table: crTable,

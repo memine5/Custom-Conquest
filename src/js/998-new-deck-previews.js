@@ -70,7 +70,7 @@
     "stars-red-supergiant": ["bbr", { B: [FOOT] }, "B", {}, "A Red Supergiant gives your units there Tough."],
     "stars-white-dwarf": ["bbr", { B: [FOOT] }, "B", {}, "A White Dwarf gives your units there +1 to their rolls."],
     "stars-brown-dwarf": ["bbr", { B: [FOOT] }, "B", {}, "A Brown Dwarf gives enemy units there -1 to their rolls (d6 rolls excepted)."],
-    "stars-neutron-star": ["bbr", { B: [FOOT] }, "B", {}, "A Neutron Star attacks each enemy group that enters its space."],
+    "stars-neutron-star": ["bbr", { B: [FOOT] }, "B", {}, "A Neutron Star attacks each enemy group that enters its space or its constellation."],
     "stars-nebula": ["bbr", { B: [FOOT] }, "B", {}, "A Nebula star pays 2g each Income phase."],
     "stars-nb-black-hole": ["bbr", { B: [FOOT] }, "B", {}, "A Black Hole slows the enemy units on its space."],
     "stars-star-chart": ["bbr", { B: [FOOT] }, "B", {}, "Draw an Event card, then place any star on a space you control."],
