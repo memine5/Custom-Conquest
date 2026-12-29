@@ -51,49 +51,37 @@ function capScene(M, at, o, n) {
   S.insertBefore(wash, R);
   el("ellipse", { cx: 0, cy: 2, rx: 74, ry: 11, fill: "#4a4132", stroke: "#231c12", "stroke-width": 2 }, R);
   if (!M.still && lv > 0) {
+    /* the capital as it stands on the map (998-castle-look), in the colour of the old owner: each part cracks away on its own beat */
     var C = el("g", { "clip-path": "url(#momcp)" }, R),
-      A = { fill: "#968b76", stroke: "#2a2217", "stroke-width": 2, "stroke-linejoin": "round" },
-      B = { fill: "#83795f", stroke: "#2a2217", "stroke-width": 2, "stroke-linejoin": "round" },
-      tower = function (x, w, h, col, a) {
-        var g = el("g", {}, C),
-          q = w / 5,
-          d = "M" + (x - w / 2) + " 4V" + -h;
-        for (var i = 0; i < 5; i++) d += (i % 2 ? "v5h" : i ? "v-5h" : "h") + q;
-        el("path", Object.assign({ d: d + "V4z" }, a), g);
-        el("path", { d: "M" + (x - 2.5) + " " + (-h + 26) + "v-8a2.5 2.5 0 0 1 5 0v8z", fill: "#1c150c" }, g);
-        el("path", { d: "M" + (x - w / 2 + 2) + " " + (-h + 9) + "h" + (w - 4), stroke: col, "stroke-width": 4, "stroke-opacity": 0.85 }, g);
-        return g;
-      },
-      wall = el("g", {}, C),
-      keep = tower(0, 40, 82, oc, A),
-      lf = tower(-46, 26, 58, oc, B),
-      rt = tower(46, 26, 58, oc, B);
-    el("path", Object.assign({ d: "M-50 4V-34h8v5h8v-5h8v5h8v-5h8v5h20v-5h8v5h8v-5h8v5h8v-5h8V4z" }, B), wall);
-    C.insertBefore(wall, keep.nextSibling);
-    el("path", { d: "M-9 4v-14a9 9 0 0 1 18 0v14z", fill: "#1c150c" }, wall);
-    var fl = el("g", {}, keep),
-      f2 = momFlag(fl, oc, 40);
-    fl.setAttribute("transform", "translate(0,-84)");
-    /* cracks, then each part sinks on its own beat */
+      cz = 0.74,
+      cl = cityLv(cells[at].cap),
+      cf = cl >= 7 ? "cap3" : cl >= 4 ? "cap2" : "cap1",
+      cs = el("g", { transform: "translate(0," + (3 - 42 * cz) + ") scale(" + cz + ")" }, C);
+    cs.innerHTML = clKit().castleArt(cf, clStyle(cells[at].cap), clCol(o), true);
     [
-      [keep, "M-12 -80l7 13l-6 10l9 14l-5 12l8 13", 0, 82, 1, 1150],
-      [lf, "M-52 -56l5 12l-5 9l6 12", 0, 58, -5, 850],
-      [rt, "M50 -56l-6 11l5 11l-5 12", 0, 58, 6, 980],
-    ].forEach(function (q, i) {
-      var cr = el("path", { d: q[1], fill: "none", stroke: "#17110a", "stroke-width": 2.6, "stroke-linejoin": "bevel" }, q[0]);
-      momAnim(cr, [{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 250 + i * 130 });
+      [".k-vl", -7, 640],
+      [".k-vr", 8, 720],
+      [".k-ul", -6, 700],
+      [".k-ur", 7, 800],
+      [".k-tl", -5, 780],
+      [".k-tr", 6, 880],
+      [".k-tm", 2, 1040],
+      [".k-wall", 0, 960],
+    ].forEach(function (q) {
+      var e = cs.querySelector(q[0]);
+      if (!e) return;
       momAnim(
-        q[0],
+        e,
         [
-          { transform: "translate(0,0) rotate(0)" },
-          { transform: "translate(0," + q[3] * 0.18 + "px) rotate(" + q[4] * 0.5 + "deg)", offset: 0.3 },
-          { transform: "translate(0," + (q[3] + 46) + "px) rotate(" + q[4] + "deg)" },
+          { transform: "translate(0px,0px) rotate(0deg)" },
+          { transform: "translate(0px,14px) rotate(" + q[1] * 0.5 + "deg)", offset: 0.3 },
+          { transform: "translate(0px,170px) rotate(" + q[1] + "deg)" },
         ],
-        { duration: 720, delay: q[5] - 150, easing: "cubic-bezier(.5,0,.9,.6)" },
+        { duration: 720, delay: q[2], easing: "cubic-bezier(.5,0,.9,.6)" },
       );
     });
-    momAnim(f2, [{ transform: "rotate(0)" }, { transform: "rotate(70deg)" }], { duration: 500, delay: 800, easing: "ease-in" });
-    momAnim(wall, [{ transform: "translate(0,0)" }, { transform: "translate(0,46px)" }], { duration: 620, delay: 1050, easing: "ease-in" });
+    var fl = cs.querySelector(".k-fl");
+    if (fl) momAnim(fl, [{ transform: "translate(0px,0px)" }, { transform: "translate(0px,60px)" }], { duration: 420, delay: 760, easing: "ease-in" });
     for (var i = 0, N = lv > 1 ? 12 : 6; i < N; i++) {
       var x = -62 + (124 * i) / (N - 1),
         du = el("circle", { cx: x, cy: -4 - (i % 3) * 6, r: 19, fill: "url(#momdu)", opacity: 0 }, R);

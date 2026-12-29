@@ -79,6 +79,9 @@ var CHANGELOG = [
         [
           "The marked range of Storm surge and of the Maelstrom includes the space the unit stands in. Nothing happens to enemy units there.",
           "Settings has a new switch, Enhanced visuals, for new graphics of units, castles, the map, cards and menus on your own screen. It can be turned on once the graphics are ready.",
+          "Capitals and castles have new drawings, one style for each deck, like a skull crypt for Plague or a tree house for Nature. Roofs and flags take the owner’s colour, and a captured castle keeps its style.",
+          "The town around a capital matches its castle: bigger houses, wide paths, and walls of the same material. When a town or castle grows, new towers and walls drop into place.",
+          "A castle you build stands on its space like a capital, with its HP beside it when it is damaged. Its round token shows when you select the space or when there is a battle.",
           "When a capital falls, everyone’s view flies there to see the towers crumble and the new banner rise, then flies back. Click to skip it.",
           "When a kingdom goes out, its colour drains from the map and a line says who beat it.",
           "The game ends with banners and fireworks over the winner’s land, with shapes from their deck, before the final standings. Click to skip it.",

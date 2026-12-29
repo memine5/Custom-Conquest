@@ -40,7 +40,7 @@ WAYS.pontoon = [
       wayLine(c, K, 11.5, "rgba(225,250,252,.55)", 1.2, a + 5, b - 5); wayLine(c, K, -11.5, "rgba(225,250,252,.55)", 1.2, a + 5, b - 5);
       /* barrels hold it up */
       for (n = a + 7; n < b - 6; n += 9) [-1, 1].forEach(function (s) { var p = K[n], x = p[0] - p[3] * 8.4 * s, y = p[1] + p[2] * 8.4 * s, r = Math.atan2(p[3], p[2]); wayStone(c, x, y, r, 5.4, 5.6, "#8a5a33", 1.2); c.save(); c.translate(x, y); c.rotate(r); ML(c, "M-1-2.4V2.4M1.4-2.4V2.4", "#c9c2b4", 0.7); c.restore(); });
-      for (n = a; n < b; n += 3) { var p = K[n]; wayStone(c, p[0], p[1], Math.atan2(p[3], p[2]) + (mapRnd(n + p[0]) - 0.5) * 0.12, 3, 14.6 + 1.6 * mapRnd(n * 3), ["#c79358", "#b78049", "#d6a56a"][Math.floor(mapRnd(n + 9) * 3)], 0.8); }
+      for (n = a + 1; n < b; n += 5) { var p = K[n]; wayStone(c, p[0], p[1], Math.atan2(p[3], p[2]) + (mapRnd(n + p[0]) - 0.5) * 0.12, 5, 14.6 + 1.6 * mapRnd(n * 3), ["#c79358", "#b78049", "#d6a56a"][Math.floor(mapRnd(n + 9) * 3)], 0.8); }
       /* ropes and posts, the posts with caps in the owner's colour */
       [-6.6, 6.6].forEach(function (z) { wayLine(c, K, z, MAPINK, 2, a, b); wayLine(c, K, z, "#f0ddae", 0.9, a, b); for (n = a + 1; n < b; n += 11) { var p = K[n]; MP(c, "M" + (p[0] - p[3] * z - 1.6) + " " + (p[1] + p[2] * z) + "a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0Z", o, 0.9); } });
     }

@@ -1294,11 +1294,11 @@ function unitArt(id, col, shape) {
   return UNITART[id].m.replace(/"@"/g, '"' + col + '"').replace('class="jug ram"', 'class="jug ' + (shape || "ram") + '"');
 }
 if (typeof module !== "undefined") module.exports = { UNITART: UNITART, unitArt: unitArt };
-/* ===== Castles, capitals and the Citadel in the style of a kingdom (for review, not in the game yet). Needs boss-art.js and unit-art.js =====
-   CSTY[style] = one style; the ids are those of CITYTH in src/js/570-capital-art-v2.js (dead = Undead deck, frost = Salt, forge, mist = Illusion, gold = Greed; the other 15 are in castle-styles.js).
+/* ===== Castles, capitals and the Citadel in the style of a kingdom. Only needs the drawing helpers BA at the start of boss-art.js. In the game through src/manifest.json (998-castle-look.js) =====
+   CSTY[style] = one style; the ids are those of MADT in src/js/560-map-art.js (dead = Undead deck, frost = Salt, forge, mist = Illusion, gold = Greed; the other 15 are in castle-styles.js).
    Each style draws its own pieces around 0,0 = the middle of the foot: tower(w, h, d) (d = -1 left, 1 right), keep(w, h) gives [picture, top of the roof, x of the top],
    wall(W, H) with the dark doorway, gate(), hut(d), deco(d, big). "@" = the owner's colour, used for roofs, flags and the ring.
-   castleArt(form, style, colour): form = castle, cap1, cap2, cap3 (the capital in three sizes) or citadel.
+   castleArt(form, style, colour, bare): bare = without the houses and things beside it (in a town), form = castle, cap1, cap2, cap3 (the capital in three sizes) or citadel.
    Parts: k-dl / k-dr things beside it, k-tl / k-tr towers, k-ul / k-ur and k-vl / k-vr outer towers, k-tm keep with k-fl flag, k-wall with k-gate, k-hl / k-hr houses, k-dome. */
 var CSTY = {}, CASTLE = { s: "dead" }, CASTKIT;
 (function () {
@@ -1445,12 +1445,12 @@ var CSTY = {}, CASTLE = { s: "dead" }, CASTKIT;
     citadel: { w: 108, h: 25, t: [["k-ul", -1, -45, 36, 8.6, 25], ["k-ur", 1, 45, 36, 8.6, 25], ["k-tl", -1, -25, 32, 9.6, 38], ["k-tr", 1, 25, 32, 9.6, 38]], k: [0, 28, 13, 46], d: 0, dome: 1, gun: 1 },
   };
   var MEMO = {};
-  castleArt = function (form, style, col) {
-    var id = form + style, T = CSTY[style], L = LAY[form], s = MEMO[id];
+  castleArt = function (form, style, col, bare) {
+    var id = form + style + (bare ? "-" : ""), T = CSTY[style], L = LAY[form], s = MEMO[id];
     if (!s) {
       var k = T.keep(L.k[2], L.k[3]), top = k[1] - (L.gold ? 11 : 0), tx = k[2] || 0;
-      s = L.d ? g("k-dl", T.deco(-1, form !== "castle"), "translate(" + -L.d + ",42)") + g("k-dr", T.deco(1, form !== "castle"), "translate(" + L.d + ",42)") : "";
-      if (L.hut) s += g("k-hl", T.hut(-1), "translate(" + -L.hut + ",42)") + g("k-hr", T.hut(1), "translate(" + L.hut + ",42)");
+      s = L.d && !bare ? g("k-dl", T.deco(-1, form !== "castle"), "translate(" + -L.d + ",42)") + g("k-dr", T.deco(1, form !== "castle"), "translate(" + L.d + ",42)") : "";
+      if (L.hut && !bare) s += g("k-hl", T.hut(-1), "translate(" + -L.hut + ",42)") + g("k-hr", T.hut(1), "translate(" + L.hut + ",42)");
       if (L.dome) s = g("k-dome", '<path d="M-68 42C-78-44-44-88 0-88C44-88 78-44 68 42Z" fill="#9fe0ff" fill-opacity=".2" stroke="#cdf1ff" stroke-width="2.4"/>' + g("a-fl", l("M-60-8C-56-42-40-65-20-75", "#fff", 3)));
       s += L.t.map(function (a) { return g(a[0], T.tower(a[4], a[5], a[1]), "translate(" + a[2] + "," + a[3] + ")"); }).join("");
       s += g("k-tm", g("k-fl", l("M" + tx + " " + (top + (T.pole || 3) + (L.gold ? 10 : 0)) + "V" + (top - 13), o, 4) + l("M" + tx + " " + (top + (T.pole || 3) + (L.gold ? 10 : 0)) + "V" + (top - 13), "#c9b08a", 1.8) + g("a-sx", BA.p("M" + (tx + 1) + " " + (top - 14) + "C" + (tx + 8) + " " + (top - 17) + " " + (tx + 10) + " " + (top - 10) + " " + (tx + 19) + " " + (top - 13) + "L" + (tx + 15) + " " + (top - 8) + "L" + (tx + 19) + " " + (top - 3) + "C" + (tx + 10) + " " + top + " " + (tx + 8) + " " + (top - 6) + " " + (tx + 1) + " " + (top - 4) + "Z", K, o, 1.9))) + k[0] +
@@ -1462,12 +1462,9 @@ var CSTY = {}, CASTLE = { s: "dead" }, CASTKIT;
     return s.replace(/"@"/g, '"' + col + '"');
   };
   castleArt.lay = LAY;
-  /* rx = how wide its ring is, wd = how much earlier an attacker stops */
-  [["castle", "Castle", 58, 10], ["cap1", "Small capital", 84, 12], ["cap2", "Big capital", 92, 24], ["cap3", "Grand capital", 104, 38]].forEach(function (a) { UNITART[a[0]] = { n: a[1], ct: 1, rx: a[2], wd: a[3], mk: function (col) { return castleArt(a[0], CASTLE.s, col); } }; });
-  UNITART.citadel = { n: "The Citadel", e: 1, ct: 1, rx: 74, wd: 28, mk: function (col) { return castleArt("citadel", CASTLE.s, col); } };
 })();
 var castleArt;
-/* ===== The other 15 castle styles (for review, not in the game yet). Needs castle-art.js, which has the rules every style follows =====
+/* ===== The other 15 castle styles. Needs castle-art.js, which has the rules every style follows =====
    Towers are drawn for a half width of 9 and keeps for 14, then scaled to the form (tw, kp). fly = the bits that fly about when it is built or taken, pole = how much deeper the flagpole starts. d`...` rounds the numbers of a path. */
 (function () {
   var A = CASTKIT, o = BA.o, l = BA.l, c = BA.c, e = BA.e, g = BA.g, K = "@", p = A.p, q = A.q, sh = A.sh, n = A.n, mv = A.mv, body = A.body, door = A.door;
@@ -7080,6 +7077,9 @@ COME.faceless = {
 /* ===== Castles, capitals and the Citadel: attack, block, being taken, being built, the capital that grows =====
    Same tables as attack-art.js and come-art.js. The attack is the same for every style; what flies about while they are built is the style's own.
    DIE[id].nw = {id: what stands there afterwards, at(v)}: the castle in the colour of the new owner, drawn over the old one. */
+/* rx = how wide its ring is, wd = how much earlier an attacker stops */
+[["castle", "Castle", 58, 10], ["cap1", "Small capital", 84, 12], ["cap2", "Big capital", 92, 24], ["cap3", "Grand capital", 104, 38]].forEach(function (a) { UNITART[a[0]] = { n: a[1], ct: 1, rx: a[2], wd: a[3], mk: function (col) { return castleArt(a[0], CASTLE.s, col); } }; });
+UNITART.citadel = { n: "The Citadel", e: 1, ct: 1, rx: 74, wd: 28, mk: function (col) { return castleArt("citadel", CASTLE.s, col); } };
 var CNEU = "#a39c8d";
 /* paths of the bits, made once */
 var CBP = {};

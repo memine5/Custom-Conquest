@@ -63,6 +63,9 @@ const D = path.resolve(__dirname, "../docs") + "/", art = ["map-art", "home-art"
   h = h.replace("@@homes@@", () => Object.keys(home).map((k) => '<figure><img alt="Homeland and capital of the ' + k + ' deck" src="' + home[k] + '"><figcaption>' + k + "</figcaption></figure>").join(""));
   for (const k in pics) h = h.replace("@@" + k + "@@", () => pics[k]);
   h = h.replace("/*@@art@@*/", () => art);
+  /* castles and towns are drawn live: the same files as in the game */
+  const rd = (f) => fs.readFileSync(D + "boss-art/" + f, "utf8"), SM = JSON.parse(fs.readFileSync(D + "map-art/sample.json", "utf8"));
+  h = h.replace("/*@@towns@@*/", () => rd("boss-art.js").split("var BOSSART")[0] + rd("castle-art.js") + rd("castle-styles.js") + rd("town-art.js") + "\nvar TOWNCELLS = " + JSON.stringify([74, 64, 75, 65, 51, 50, 49, 63].map((n) => ({ d: SM.cells[n].d, p: SM.cells[n].p }))) + ";");
   fs.writeFileSync(D + "map-art.html", h);
   console.log("docs/map-art.html", h.length);
 })();

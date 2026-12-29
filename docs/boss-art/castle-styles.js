@@ -1,4 +1,4 @@
-/* ===== The other 15 castle styles (for review, not in the game yet). Needs castle-art.js, which has the rules every style follows =====
+/* ===== The other 15 castle styles. Needs castle-art.js, which has the rules every style follows =====
    Towers are drawn for a half width of 9 and keeps for 14, then scaled to the form (tw, kp). fly = the bits that fly about when it is built or taken, pole = how much deeper the flagpole starts. d`...` rounds the numbers of a path. */
 (function () {
   var A = CASTKIT, o = BA.o, l = BA.l, c = BA.c, e = BA.e, g = BA.g, K = "@", p = A.p, q = A.q, sh = A.sh, n = A.n, mv = A.mv, body = A.body, door = A.door;

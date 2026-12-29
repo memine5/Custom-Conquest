@@ -1,6 +1,9 @@
 /* ===== Castles, capitals and the Citadel: attack, block, being taken, being built, the capital that grows =====
    Same tables as attack-art.js and come-art.js. The attack is the same for every style; what flies about while they are built is the style's own.
    DIE[id].nw = {id: what stands there afterwards, at(v)}: the castle in the colour of the new owner, drawn over the old one. */
+/* rx = how wide its ring is, wd = how much earlier an attacker stops */
+[["castle", "Castle", 58, 10], ["cap1", "Small capital", 84, 12], ["cap2", "Big capital", 92, 24], ["cap3", "Grand capital", 104, 38]].forEach(function (a) { UNITART[a[0]] = { n: a[1], ct: 1, rx: a[2], wd: a[3], mk: function (col) { return castleArt(a[0], CASTLE.s, col); } }; });
+UNITART.citadel = { n: "The Citadel", e: 1, ct: 1, rx: 74, wd: 28, mk: function (col) { return castleArt("citadel", CASTLE.s, col); } };
 var CNEU = "#a39c8d";
 /* paths of the bits, made once */
 var CBP = {};

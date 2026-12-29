@@ -14,8 +14,10 @@ for (const part of manifest) {
     continue;
   }
   if (part.engine) {
-    // the music engine is shared with the listening page (docs/music); its short names stay inside a function that the game calls once
-    out += `<${part.wrap}>\nwindow.${part.name} = function () {\n${fs.readFileSync(path.join(root, part.engine), 'utf8')}\nreturn { ${part.gives} };\n};\n</${part.wrap}>\n`;
+    // drawings and music that the review pages use too (docs/): one copy, their short names stay inside a function that the game calls once.
+    // "file|text" = only the part of the file before that text
+    const src = [].concat(part.engine).map(f => { const [file, end] = f.split('|'), t = fs.readFileSync(path.join(root, file), 'utf8'); return end ? t.slice(0, t.indexOf(end)) : t; }).join('\n');
+    out += `<${part.wrap}>\nwindow.${part.name} = function () {\n${src}\nreturn { ${part.gives} };\n};\n</${part.wrap}>\n`;
     continue;
   }
   const files = part.files || [part.file];

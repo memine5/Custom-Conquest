@@ -1,7 +1,7 @@
 /* ===== Homeland scenery taken from each deck's cards (Request GE) =====
    maGlyph (570) draws the small scenery on a kingdom's land, keyed by MADT (560). These glyphs replace the older ones
    for the decks below; Fate (fate), Salt (frost), Spark (ember) and Smoke (haze) keep theirs. All shapes carry their own colours
-   (D.x) so they read the same on any land colour. Castle extras (the `x` entries of CITYTH) are drawn in cityCastle (570). */
+   (D.x) so they read the same on any land colour. */
 var HLG = {};
 (function () {
   function f(v) {

@@ -8,6 +8,7 @@ img{display:block;width:100%;height:auto;border:1px solid #5b4524;border-radius:
 #ter{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}#ter figure{margin:0;text-align:center}#ter canvas{display:block;width:100%;aspect-ratio:78/73;border-radius:8px}figcaption{margin-top:4px}
 #homes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}#homes figure{margin:0;text-align:center}.one{max-width:760px}
 .z figure{margin:0;text-align:center}.ban{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:640px;margin-bottom:12px}.ban canvas{display:block;width:100%;aspect-ratio:7/5;border-radius:8px}
+#twst{min-height:44px;font:inherit;padding:0 12px;margin:0 0 12px 6px;color:#f0e4cf;background:#2a1f16;border:1px solid #a97b32;border-radius:6px}#towns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}#towns figure{margin:0;text-align:center}#towns svg{display:block;width:100%;height:auto;background:#2c5566;border-radius:8px}
 </style></head><body><main><h1>The new map</h1>
 <p>Painted cartoon land with the borders the game has now: straight lines around every space, dark for neutral spaces and in the owner's colour, with a light line inside, for owned ones.</p>
 <img alt="A whole map for four kingdoms in the painted style, with units, castles and two bosses on it" src="@@map@@">
@@ -16,6 +17,7 @@ img{display:block;width:100%;height:auto;border:1px solid #5b4524;border-radius:
 <h2>Roads and other ways</h2><div class="z"><figure><img alt="A Stone Road of big cobbles with red edge stones" src="@@road@@"><figcaption>Stone Road, big cobbles with edge stones in the owner's colour</figcaption></figure><figure><img alt="A plank bridge on barrels over the sea with a road on it" src="@@pon@@"><figcaption>Pontoon, here with a road on it</figcaption></figure><figure><img alt="Purple footprints across the land" src="@@trail@@"><figcaption>Infiltrator's trail, big footprints in the owner's colour</figcaption></figure><figure><img alt="White gusts of wind with big curls" src="@@wind@@"><figcaption>Wind tunnel</figcaption></figure><figure><img alt="A bright current in the sea" src="@@slip@@"><figcaption>Slipstream</figcaption></figure></div>
 <p>The whole map from turn 15 with Milestone effects:</p><img alt="The map with wind tunnels between the capitals and slipstreams around the coast" src="@@late@@">
 <h2>Homelands by deck</h2><p>Each deck has its own ground, houses and things from its cards. Roofs and borders keep the owner's colour. Each picture shows the capital and two spaces next to it.</p><div id="homes">@@homes@@</div>
+<h2>Castles and towns in the game</h2><p>These are in the game now, also with the emoji units. Each deck has its own houses, path and wall, built like its castle. The three stages are: the town spreads with a fence around it, the stronger wall with towers, and the grand capital.</p><label>Deck <select id="twst"></select></label><div id="towns"></div>
 <h2>Dungeons</h2><p>A dungeon is the First Guardian's vault: his stone and golden battlements, his gate with the lock, and the ring of the lock in the floor where the guardians stand.</p><img class="one" alt="A dungeon drawn as a vault, with a Vault Sentry in front of the gate" src="@@vault@@">
 <h2>Every kind of region</h2><p>Scenery stands along the edges and stays inside its own space, so the middle is free for units.</p>
 <button id="own" type="button" aria-pressed="false">Show as owned</button><div id="ter"></div>
@@ -32,6 +34,23 @@ function terDraw() {
 }
 Object.keys(NAMES).forEach(function (t) { var f = document.createElement("figure"), cv = document.createElement("canvas"), k = document.createElement("figcaption"); cv.width = 468; cv.height = 438; cv.dataset.t = t; k.textContent = NAMES[t]; f.append(cv, k); box.append(f); });
 document.querySelectorAll(".ban canvas").forEach(function (cv) { var o = cv.dataset.o || 0; mapArt(cv, { box: [-49, -36, 98, 70], cells: [{ d: "M-38 -14L-4 -31L36 -20L40 12L4 30L-35 18Z", p: [0, 0], t: "forest", s: 0, r: 1, o: o, inc: 5, pay: o }] }); });
+/*@@towns@@*/
+(function () {
+  var sel = document.getElementById("twst"), box = document.getElementById("towns"), PO = function (d) { return d.replace(/[MZ]/g, "").split("L").map(function (v) { return v.trim().split(/[ ,]+/).map(Number); }); };
+  Object.keys(CSTY).forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = CSTY[k].n; sel.append(o); });
+  sel.value = "field";
+  function draw() {
+    box.textContent = "";
+    var col = COL[sel.selectedIndex % 4];
+    [[3, 2, "Steps 3 to 5"], [6, 4, "Step 6"], [7, 7, "Step 7"]].forEach(function (q) {
+      var sp = TOWNCELLS.slice(1, 1 + q[1]), C = TOWNCELLS[0], T = townArt({ st: sel.value, lv: q[0], col: col, x: C.p[0], y: C.p[1], cap: PO(C.d), sp: sp.map(function (s) { return { poly: PO(s.d), c: s.p }; }) }), f = document.createElement("figure"), k = document.createElement("figcaption"), b = T.box;
+      var u = function (s) { return s.replace(/#t(\d)/g, "#t$1-" + q[0]).replace(/id="t(\d)/g, 'id="t$1-' + q[0]); };
+      f.innerHTML = '<svg viewBox="' + b.join(" ") + '" role="img" aria-label="Capital and town">' + [C].concat(sp).map(function (s) { return '<path d="' + s.d + '" fill="' + col + '" stroke="#17121c" stroke-width="2.4"/><path d="' + s.d + '" fill="#8b7a55" fill-opacity=".55"/>'; }).join("") + "<defs>" + u(T.defs) + "</defs>" + u(T.back) + '<g transform="translate(' + T.fx + "," + (T.fy - 42 * T.z) + ") scale(" + T.z + ')">' + castleArt(T.form, sel.value, col, true) + "</g>" + u(T.front) + "</svg>";
+      k.textContent = q[2]; f.append(k); box.append(f);
+    });
+  }
+  sel.onchange = draw; draw();
+})();
 terDraw();
 document.getElementById("own").onclick = function () { owned = !owned; this.setAttribute("aria-pressed", owned); this.textContent = owned ? "Show as neutral" : "Show as owned"; terDraw(); };
 </script></body></html>

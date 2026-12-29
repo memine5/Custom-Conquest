@@ -20,7 +20,7 @@ try { ast = acorn.parse(code, { ecmaVersion: 'latest', locations: false }); }
 catch (e) { const l = locate(e.pos); console.error(`lint: syntax error in src/${l.file}:${l.line}: ${e.message.replace(/ \(\d+:\d+\)$/, '')}`); process.exit(1); }
 
 for (const p of manifest.filter(p => p.engine)) {
-  try { acorn.parse(`(function () {\n${fs.readFileSync(path.join(root, p.engine), 'utf8')}\nreturn { ${p.gives} };\n})`, { ecmaVersion: 'latest' }); }
+  try { acorn.parse(`(function () {\n${[].concat(p.engine).map(f => { const [file, end] = f.split('|'), t = fs.readFileSync(path.join(root, file), 'utf8'); return end ? t.slice(0, t.indexOf(end)) : t; }).join('\n')}\nreturn { ${p.gives} };\n})`, { ecmaVersion: 'latest' }); }
   catch (e) { console.error(`lint: syntax error in ${p.engine}:${e.loc.line - 1}: ${e.message}`); process.exit(1); }
 }
 const iife = ast.body[0].expression.callee.body.body;   // statements inside (function(){ ... })()
