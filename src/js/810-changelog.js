@@ -78,7 +78,7 @@ var CHANGELOG = [
         "map",
         [
           "The marked range of Storm surge and of the Maelstrom includes the space the unit stands in. Nothing happens to enemy units there.",
-          "Settings has a new menu, Unit look, for how units are drawn on your own screen. Emoji tokens are the only look for now. Detailed units come later.",
+          "Settings has a new switch, Enhanced visuals, for new graphics of units, castles, the map, cards and menus on your own screen. It can be turned on once the graphics are ready.",
           "When a capital falls, everyone’s view flies there to see the towers crumble and the new banner rise, then flies back. Click to skip it.",
           "When a kingdom goes out, its colour drains from the map and a line says who beat it.",
           "The game ends with banners and fireworks over the winner’s land, with shapes from their deck, before the final standings. Click to skip it.",

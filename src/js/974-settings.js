@@ -13,7 +13,7 @@ var SNDKINDS = [
   ["move", "Move and unit sounds"],
   ["ui", "Menu and interface sounds"],
 ];
-var SETST = { on: true, vol: 0.6, kinds: {}, gest: false, deckAt: -9999, mob: "auto", mobsz: "normal", anim: "normal", skipfx: false, confirm: false, cb: false, mobfast: true, reduce: false, mus: "auto", musv: 0.5, musdk: true, tips: true, tipd: {}, fxl: "auto", fxn: "auto", umnext: false, keys: {}, look: "" };
+var SETST = { on: true, vol: 0.6, kinds: {}, gest: false, deckAt: -9999, mob: "auto", mobsz: "normal", anim: "normal", skipfx: false, confirm: false, cb: false, mobfast: true, reduce: false, mus: "auto", musv: 0.5, musdk: true, tips: true, tipd: {}, fxl: "auto", fxn: "auto", umnext: false, keys: {}, enh: null };
 var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
 (function () {
   try {
@@ -31,7 +31,7 @@ var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
       SETST.confirm = !!s.confirm;
       SETST.cb = !!s.cb;
       SETST.umnext = !!s.umnext;
-      if (s.look === "emoji" || s.look === "detail") SETST.look = s.look;
+      if (typeof s.enh === "boolean") SETST.enh = s.enh;
       if (s.keys && typeof s.keys === "object") SETST.keys = s.keys;
       SETST.reduce = !!s.reduce;
       if (s.mus === "on" || s.mus === "off") SETST.mus = s.mus;
@@ -48,7 +48,7 @@ var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
 })();
 function setSave() {
   try {
-    localStorage.setItem("realm-settings", JSON.stringify({ on: SETST.on, vol: SETST.vol, kinds: SETST.kinds, mob: SETST.mob, mobsz: SETST.mobsz, anim: SETST.anim, skipfx: SETST.skipfx, confirm: SETST.confirm, cb: SETST.cb, mobfast: SETST.mobfast, reduce: SETST.reduce, mus: SETST.mus, musv: SETST.musv, musdk: SETST.musdk, tips: SETST.tips, tipd: SETST.tipd, fxl: SETST.fxl, fxn: SETST.fxn, umnext: SETST.umnext, keys: SETST.keys, look: SETST.look }));
+    localStorage.setItem("realm-settings", JSON.stringify({ on: SETST.on, vol: SETST.vol, kinds: SETST.kinds, mob: SETST.mob, mobsz: SETST.mobsz, anim: SETST.anim, skipfx: SETST.skipfx, confirm: SETST.confirm, cb: SETST.cb, mobfast: SETST.mobfast, reduce: SETST.reduce, mus: SETST.mus, musv: SETST.musv, musdk: SETST.musdk, tips: SETST.tips, tipd: SETST.tipd, fxl: SETST.fxl, fxn: SETST.fxn, umnext: SETST.umnext, keys: SETST.keys, enh: SETST.enh }));
   } catch (e) {}
 }
 /* true when a sound of this kind may play now */
@@ -183,8 +183,8 @@ function setDraw(B) {
     '<h3>🎮 Gameplay</h3><label class="setrow">Mobile mode <select id="set-mob" aria-label="Mobile mode"><option value="auto">Auto</option><option value="on">On</option><option value="off">Off</option></select></label><label class="setrow">Text size in Mobile mode <select id="set-mobsz" aria-label="Text size in Mobile mode"><option value="small">Small</option><option value="normal">Normal</option><option value="large">Large</option><option value="xlarge">Extra large</option></select></label>' +
     '<label class="setrow"><input type="checkbox" id="set-mobfast"> Faster map in Mobile mode (rougher map edges)</label>' +
     '<p class="hint2">Mobile mode gives phones a bigger map, a side drawer, a big Next phase button and touch zoom. Auto turns it on for small touch screens.</p>' +
-    '<label class="setrow">Unit look <select id="set-look" aria-label="Unit look"><option value="emoji">Emoji tokens</option><option value="detail">Detailed units</option></select></label>' +
-    '<p class="hint2">How units, elites and bosses are drawn on your own screen.</p>' +
+    '<label class="setrow"><input type="checkbox" id="set-enh"> Enhanced visuals<span id="set-enhl"></span></label>' +
+    '<p class="hint2">New graphics for units, castles, the map, cards and menus. Off keeps the classic look with emoji tokens. This only changes your own screen.</p>' +
     '<label class="setrow">Animation speed <select id="set-anim" aria-label="Animation speed"><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>' +
     '<label class="setrow">Effects <select id="set-fxl" aria-label="Effects"><option value="auto">Auto</option><option value="full">Full</option><option value="light">Light</option><option value="min">Minimal</option></select></label>' +
     '<p class="hint2">Light keeps card pictures but leaves out sparks, screen dimming, speed trails and recruit scenes. Minimal shows only small pops and rings. Auto is Light in Mobile mode and Full otherwise.</p>' +
@@ -238,7 +238,7 @@ function setDraw(B) {
       if ((p[1] === "mob" || p[1] === "mobsz" || p[1] === "mobfast") && typeof mobApply === "function") mobApply();
     });
   });
-  lookSettings();
+  enhSettings();
   document.getElementById("set-on").checked = SETST.on;
   document.getElementById("set-vol").value = Math.round(SETST.vol * 100);
   document.getElementById("set-volv").textContent = Math.round(SETST.vol * 100) + "%";
