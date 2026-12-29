@@ -52,7 +52,8 @@ function buildItems(M, E, all) {
     if (big && b.hp) all.push([big[0], big[1] + 5.6, "hpsign", 0.86, b.o, b.hp]);
   });
 }
-/* a Shield: posts with a big gem stand at the corners of all its spaces, panes of glass between them; the spaces under it have a light shine in the owner's colour */
+/* a Shield is a magic projection: posts with a big gem stand at the corners of all its spaces, a curtain of light with big runes rises from the border between them,
+   the spaces inside have a light tint in the owner's colour, their middle stays free */
 function domePaint(c, M, E, RM) {
   var C = M.cells;
   (M.builds || []).forEach(function (b) {
@@ -62,14 +63,22 @@ function domePaint(c, M, E, RM) {
     var out = E.filter(function (e) { return (b.c.indexOf(e.c[0]) >= 0) !== (b.c.indexOf(e.c[1]) >= 0); }), S = {}; out.forEach(function (e) { [[e.a, e.b], [e.b, e.a]].forEach(function (z) { var k = z[0].join(); (S[k] = S[k] || []).push(z[1]); }); });
     var P = [], k = out[0].a, pr = null; do { P.push(k); var nx = S[k.join()].filter(function (z) { return !pr || z.join() !== pr.join(); })[0]; pr = k; k = nx; } while (k.join() !== P[0].join() && P.length < 99);
     var X = P.map(function (p) { return p[0]; }), Y = P.map(function (p) { return p[1]; }), x0 = Math.min.apply(0, X), x1 = Math.max.apply(0, X), y0 = Math.min.apply(0, Y) - h, y1 = Math.max.apply(0, Y), line = function (dy) { c.beginPath(); P.forEach(function (p, i) { c[i ? "lineTo" : "moveTo"](p[0], p[1] + dy); }); c.closePath(); };
-    P.forEach(function (p, i) { var q = P[(i + 1) % P.length]; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.lineTo(q[0], q[1] - h); c.lineTo(p[0], p[1] - h); c.closePath(); c.fillStyle = mapA(b.o, 0.4); c.fill(); });
-    /* the shine: stronger at the edge, and three broad gleams across the glass */
-    c.save(); line(-h); c.clip(); var g = c.createRadialGradient((x0 + x1) / 2, (y0 + y1) / 2, 12, (x0 + x1) / 2, (y0 + y1) / 2, Math.max(x1 - x0, y1 - y0) * 0.56); g.addColorStop(0, mapA(L, 0.1)); g.addColorStop(0.6, mapA(L, 0.16)); g.addColorStop(1, mapA(L, 0.42)); c.fillStyle = g; c.fillRect(x0, y0, x1 - x0, y1 - y0);
-    [[0.1, 17], [0.27, 7], [0.72, 12]].forEach(function (z) { var a = x0 + (x1 - x0) * (z[0] + 0.25), d = (y1 - y0) * 0.6; c.beginPath(); c.moveTo(a, y0); c.lineTo(a + z[1], y0); c.lineTo(a + z[1] - d, y1); c.lineTo(a - d, y1); c.closePath(); c.fillStyle = "rgba(255,255,255,.17)"; c.fill(); }); c.restore();
-    line(-h); st(MAPINK, 3.6); st(L, 1.9);
-    var last = []; P.slice().sort(function (a, b) { return a[1] - b[1]; }).filter(function (p) { return last.every(function (q) { return Math.hypot(q[0] - p[0], q[1] - p[1]) > 26; }) && last.push(p); }).forEach(function (p) { towerDraw(c, p[0], p[1] + 1, 3.8, 11, b.o, 0); c.save(); c.translate(p[0], p[1] - 10); MP(c, "M0 0L-4.2-5.4L0-11L4.2-5.4Z", b.o, 1.3); MP(c, "M0-9.4L-2.8-5.4L0-5.4Z", L, 0); c.restore(); });
-    if (b.hp) { var bm = null; P.forEach(function (p, i) { var q = P[(i + 1) % P.length], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[1] + q[1]) / 2 + Math.hypot(p[0] - q[0], p[1] - q[1]) * 0.8]; if (!bm || m[2] > bm[2]) bm = m; }); c.save(); c.translate(bm[0], bm[1] + 1.4); c.scale(0.95, 0.95); IT.hpsign.f(c, b.o, b.hp); c.restore(); }
+    var cx = (x0 + x1) / 2, cy = (y0 + y1 + h) / 2, W2 = mapMix(b.o, "#ffffff", 0.82);
+    /* light on the ground: a soft tint, stronger towards the border */
+    c.save(); line(0); c.clip(); var g = c.createRadialGradient(cx, cy, 12, cx, cy, Math.max(x1 - x0, y1 - y0) * 0.56); g.addColorStop(0, mapA(L, 0.06)); g.addColorStop(0.6, mapA(L, 0.12)); g.addColorStop(1, mapA(L, 0.42)); c.fillStyle = g; c.fillRect(x0, y0, x1 - x0, y1 - y0 + h);
+    c.restore();
+    /* curtains of light rise from the border and fade upwards */
+    var T = 24, bm = null; P.forEach(function (p, i) { var q = P[(i + 1) % P.length], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[1] + q[1]) / 2 + Math.hypot(p[0] - q[0], p[1] - q[1]) * 0.8, i]; if (!bm || m[2] > bm[2]) bm = m; });
+    P.forEach(function (p, i) { var q = P[(i + 1) % P.length], n, m = Math.max(2, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 7)), pt = function (t, up) { return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t - up]; };
+      for (n = 0; n < m; n++) { var A = pt(n / m, 0), B2 = pt((n + 1) / m, 0), up = T * (0.7 + 0.3 * mapRnd(i * 9 + n)), G = c.createLinearGradient(0, Math.max(A[1], B2[1]), 0, Math.min(A[1], B2[1]) - up); G.addColorStop(0, mapA(b.o, 0.75)); G.addColorStop(0.35, mapA(L, 0.42)); G.addColorStop(1, mapA(L, 0)); c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B2[0], B2[1]); c.lineTo(B2[0], B2[1] - up); c.lineTo(A[0], A[1] - up); c.closePath(); c.fillStyle = G; c.fill(); }
+      if (!(b.hp && i === bm[3]) && Math.hypot(q[0] - p[0], q[1] - p[1]) > 15) { var M2 = pt(0.5, 11); domeRune(c, M2[0], M2[1], i, 1.25, b.o, W2); } });
+    line(0); st(mapA(b.o, 0.9), 5); st(W2, 2);
+    var last = []; P.slice().sort(function (a, b) { return a[1] - b[1]; }).filter(function (p) { return last.every(function (q) { return Math.hypot(q[0] - p[0], q[1] - p[1]) > 26; }) && last.push(p); }).forEach(function (p) { towerDraw(c, p[0], p[1] + 1, 3.8, 11, b.o, 0); c.save(); c.translate(p[0], p[1] - 12); var gl = c.createRadialGradient(0, -5, 2, 0, -5, 12); gl.addColorStop(0, mapA(W2, 0.85)); gl.addColorStop(1, mapA(L, 0)); c.fillStyle = gl; c.fillRect(-12, -17, 24, 24); MP(c, "M0 0L-4.2-5.4L0-11L4.2-5.4Z", b.o, 1.3); MP(c, "M0-9.4L-2.8-5.4L0-5.4Z", L, 0); c.restore(); });
+    if (b.hp) { c.save(); c.translate(bm[0], bm[1] + 1.4); c.scale(0.95, 0.95); IT.hpsign.f(c, b.o, b.hp); c.restore(); }
     c.restore();
   });
 }
+/* a big glowing rune */
+var DRUNE = ["M0-5V5M0-4L4-1L0 2", "M-3-5V5M3-5V5M-3-2L3 2", "M-3 5L0-5L3 5M-2 1H2", "M0-5L4 0L0 5L-4 0Z", "M-3-5L3 0L-3 5", "M0-5V5M-4-2L0-5L4-2", "M-3-5V5M-3-5L3-1L-3 1", "M-3-4L3 4M3-4L-3 4"];
+function domeRune(c, x, y, i, s, o, w) { c.save(); c.translate(x, y); c.scale(s, s); c.lineCap = c.lineJoin = "round"; ML(c, DRUNE[i % 8], mapA(o, 0.8), 4); ML(c, DRUNE[i % 8], w, 1.7); c.restore(); }
 function mapA(h, a) { var n = parseInt(h.slice(1), 16); return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")"; }
