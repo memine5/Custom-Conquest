@@ -644,7 +644,7 @@ var DIE = {
   },
 };
 /* the target when the hit lands: knocked back and lit up, or its own death */
-function ahurt(id, t, h, kill, A) {
+function ahurt(id, t, h, kill, A, x) {
   var v = t - h, P, bs = UNITART[id].bs;
   A = A || {};
   if (v < 0) {
@@ -657,7 +657,7 @@ function ahurt(id, t, h, kill, A) {
     });
     return P;
   }
-  if (kill) return (A.slain && !bs && !UNITART[id].ct ? A.slain : DIE[id]).at(v);
+  if (kill) return (A.slain && !bs && !UNITART[id].ct ? A.slain : DIE[id]).at(v, x);
   /* a castle only shakes */
   if (UNITART[id].ct) return { x: (-3 + 3 * Math.sin(v * 60)) * akf(v, [0, 0, 0.05, 1, 0.45, 0]) };
   /* a boss only sways */
@@ -716,7 +716,7 @@ function atkScene(svg, cv, o) {
     c.clearRect(-wd, -wd, ARW + 2 * wd, ARH + wd);
     c.lineCap = c.lineJoin = "round";
     var U = xs.map(function (x, i) {
-      var h = HT[i], v = t - i * lag, u = miss ? abump(t, h - 0.3, h - 0.04, h + 0.3, h + 0.75) : 0, T = miss ? D.at(u, t) : ahurt(o.d, v, A.hit, kill, A), G;
+      var h = HT[i], v = t - i * lag, u = miss ? abump(t, h - 0.3, h - 0.04, h + 0.3, h + 0.75) : 0, T = miss ? D.at(u, t) : ahurt(o.d, v, A.hit, kill, A, x), G;
       if (miss && A.grab && t < h) { G = A.grab(v, 1); T.x = (T.x || 0) + (G.x || 0); T.r = (T.r || 0) + (G.r || 0); }
       apose(B[i], T, [x, ARG, ARF * zd], 1);
       apose(W[i], T, [x, ARG, ARF * zd], 1);

@@ -1,4 +1,4 @@
-/* ===== World bosses, second batch: Rust Colossus, Mirror Wraith, The Unwritten, Gale Charger, The Crimson Sovereign, Gilded Hoarder =====
+/* ===== World bosses, second batch: Rust Colossus, Mirror Wraith, The Unwritten, Gale Charger, The Crimson Mass, Gilded Hoarder =====
    Same tables and helpers as boss-anim.js. New here: A.twin(v, miss, many, z) = pose of a copy of the boss behind each target (v = time
    as the target sees it), A.cut = {t, at(v, j, kill)} = the target in five strips (j = -2 to 2: x, y, see-through) after the hit,
    A.slain = the boss's own way to finish a target (instead of DIE of the target; a boss as target still dies its own death),
@@ -17,14 +17,21 @@ function bcoin(c, x, y, r, turn, a) {
 }
 /* a coin that lies flat */
 function bflat(c, r) { eoval(c, 0, 0, r + 1.2, r * 0.66 + 1.2, BA.o); eoval(c, 0, 0, r, r * 0.66, "#ffd24a"); eoval(c, 0, -0.5, r * 0.56, r * 0.33, "#b98a1e", 1); }
-function bbat(c, x, y, z, flap, a) {
-  if (a <= 0) return;
-  c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(z, z); var f = -7 * flap; c.beginPath(); c.moveTo(0, -4); c.quadraticCurveTo(8, -6 + f, 17, -4 + f); c.quadraticCurveTo(14, 0 + f * 0.6, 13, 4 + f * 0.6); c.quadraticCurveTo(9, 1, 6, 5); c.lineTo(0, 8); c.lineTo(-6, 5); c.quadraticCurveTo(-9, 1, -13, 4 + f * 0.6); c.quadraticCurveTo(-14, f * 0.6, -17, -4 + f); c.quadraticCurveTo(-8, -6 + f, 0, -4); c.closePath(); c.fillStyle = "#4a0d1c"; c.fill(); c.lineWidth = 1.6; c.strokeStyle = BA.o; c.stroke(); eoval(c, -2, -0.5, 1.1, 1.1, "#ff5a70"); eoval(c, 2, -0.5, 1.1, 1.1, "#ff5a70"); c.restore();
+/* a red tentacle of the Crimson Mass from a over b to d, u = how far it is out; g = lumps that run back along it (0 to 1, or -1 = none) */
+function bflesh(c, a, b, d, w, u, g) {
+  if (u <= 0.02) return;
+  var p = bcurve(a, b, d, 16, Math.min(1, u)), i;
+  btaper(c, p, w, BA.o, 4); btaper(c, p, w, "#8e1a2c"); btaper(c, p, w * 0.3, "#d2455a");
+  if (g >= 0) for (i = 0; i < 3; i++) { var v = 1 - ((g * 2.4 + i / 3) % 1), q = p[Math.round(v * 16)], r = w * (0.86 - 0.3 * v); eoval(c, q[0], q[1], r + 2, r + 2, BA.o); eoval(c, q[0], q[1], r, r, "#e0324e"); eoval(c, q[0] - r * 0.3, q[1] - r * 0.3, r * 0.3, r * 0.3, "#ff9aa8"); }
 }
-/* bats that fly off from x, y */
-function bbats(c, t, t0, x, y, n, sp, dur) {
-  for (var i = 0; i < n; i++) { var u = KIT.seg(t, t0 + i * 0.03, t0 + dur + i * 0.03), a = i * 2.4; if (u > 0 && u < 1) bbat(c, x + Math.cos(a) * sp * u + Math.sin(u * 9 + i) * 7, y + Math.sin(a) * sp * 0.45 * u - sp * 0.6 * u * u, 0.8 + 0.3 * KIT.rnd(i), Math.sin(t * 34 + i * 2), Math.min(1, (1 - u) * 3)); }
+/* a scrap of flesh, a bone or a tooth */
+function bscrap(c, i) {
+  if (i % 3 === 1) { KIT.trail(c, [[-8, 0], [8, 0]], BA.o, 7); [[-8, -2], [-8, 2], [8, -2], [8, 2]].forEach(function (q) { eoval(c, q[0], q[1], 4, 4, BA.o); }); KIT.trail(c, [[-8, 0], [8, 0]], "#f0e4c6", 4); [[-8, -2], [-8, 2], [8, -2], [8, 2]].forEach(function (q) { eoval(c, q[0], q[1], 2.6, 2.6, "#f0e4c6"); }); return; }
+  var r = 8 + 5 * KIT.rnd(i); eoval(c, 0, 0, r + 2, r * 0.8 + 2, BA.o); eoval(c, 0, 0, r, r * 0.8, i % 2 ? "#a3203a" : "#6b1024"); eoval(c, -r * 0.3, -r * 0.25, r * 0.34, r * 0.2, "#d8596a");
 }
+/* its mouths, o = how far open, b = chewing */
+function bmaws(k, o, b) { [["k-m1", 0.34], ["k-m2", 0.4], ["k-m3", 0.4], ["k-m4", 0.4]].forEach(function (q, i) { var v = 1 + q[1] * o - 0.5 * Math.max(0, b || 0) * (i ? 0.6 : 1); k[q[0]] = [0, 0, 0, 0, 0, 1 + q[1] * 0.6 * o, v / (1 + q[1] * 0.6 * o)]; }); return k; }
+/* where the mouth in the middle is, in units of the figure; feet are 0 */
 function bshard(c, r, i) { c.beginPath(); c.moveTo(-r * 0.7, r * 0.6); c.lineTo(-r * 0.9, -r * 0.4); c.lineTo(r * 0.15, -r); c.lineTo(r * 0.9, -r * 0.2); c.lineTo(r * 0.3, r * 0.8); c.closePath(); c.fillStyle = i % 3 ? "#bfe9f5" : "#e6b8f7"; c.fill(); c.lineWidth = 1.7; c.strokeStyle = BA.o; c.stroke(); }
 /* blue and pink bars: a picture that is broken. They jump 20 times a second */
 function bglitch(c, t, x, y, w, h, n, a) {
@@ -182,25 +189,36 @@ ATK.momentum = {
   },
 };
 ATK.blood = {
-  n: "raises its goblet, and the blood of everyone streams into it", hit: 1.8, end: 3.3, lag: 0.1,
-  grab: function (t, stop) { var a = abump(t, 1.0, 1.35, 1.72, 1.8); return { y: stop ? 0 : -12 * a, x: Math.sin(t * 52) * 1.8 * a, r: 5 * a }; },
+  n: "shoots out its tentacles, grabs everyone, lifts them up and slams them into the ground", hit: 1.8, end: 3.5, lag: 0.1, back: 1.35,
+  grab: function (t, stop) { var a = abump(t, 1.05, 1.4, 1.6, 1.8), s = stop ? 0.1 : 1; return { y: -58 * a * s, x: 10 * a * s + Math.sin(t * 48) * 1.6 * a, r: (26 * a + 5 * Math.sin(t * 34) * a) * s }; },
+  hurt: function (v) { return { x: 9 * abump(v, 0.05, 0.2, 0.4, 0.8), r: -74 * akf(v, [0, 0.4, 0.05, 1, 0.45, 1, 0.8, 0]), y: -3 * abump(v, 0, 0.05, 0.45, 0.8) }; },
+  slain: {
+    n: "is dragged over the ground and vanishes in the biggest mouth", t: 1.3,
+    at: function (v, x) { var z = ARZ || 1, D = (x || ART) - ARA - 6 * z, u = KIT.seg(v, 0.32, 0.86), e = u * u * (3 - 2 * u), h = KIT.seg(v, 0.72, 0.92); return { x: D * e, y: -3 - 40 * z * h * h, r: -76 - 40 * h + Math.sin(v * 50) * 4 * u, sx: 1 - 0.62 * h, sy: 1 - 0.62 * h, o: 1 - KIT.seg(v, 0.88, 0.94) }; },
+    fx: function (c, v, z) { var i; for (i = 0; i < 7; i++) { var u = KIT.seg(v, 0.34 + i * 0.06, 0.84 + i * 0.06); if (u > 0 && u < 1) { c.globalAlpha = 1 - u; eoval(c, ART - 26 * i, ARG + 2, 11, 3, "#7a0f22"); } } c.globalAlpha = 1; },
+  },
   at: function (t, S) {
-    var a = akf(t, [0.15, 0, 0.7, 1, 2.45, 1, 2.95, 0]), d = abump(t, 2.5, 2.68, 2.86, 3.1), s = Math.sin(t * 7) * a, g = abump(t, 1.62, 1.82, 2.4, 2.8), w = Math.sin(t * 12) * a;
-    return { y: -13 * a + 2 * s, r: -3 * a + 4 * g, k: { "k-ar": [-34 * a * (1 - d) - 6 * d, 14, -10], "k-al": [58 * a, -14, -10], "k-cape": [0, 0, -18, 0, 0, 1 + 0.05 * a, 1 + 0.16 * a + 0.03 * s], "k-head": [-7 * d + 4 * g, 0, -16, 0, -2 * a], "k-pool": [0, 0, 40, 0, 13 * a / 1.35, 1 + 0.22 * a], "k-w1r": [-9 * w - 9 * a, 0, -10], "k-w1l": [-9 * w - 9 * a, 0, -10], "k-w2r": [7 * w, 0, 0], "k-w2l": [7 * w, 0, 0], "k-dr": [0, 0, 0, 0, -9 * a] } };
+    var n = S ? 0.1 * (S.xs.length - 1) : 0, w = abump(t, 0.15, 0.55, 0.68, 0.84), g = abump(t, 0.7, 0.86, 2.25 + n, 2.6 + n), l = abump(t, 1.1, 1.45, 1.6, 1.78), h = abump(t, 1.72, 1.82, 1.95, 2.3), eat = S && S.kill && !S.tb, o = eat ? abump(t, 2.1, 2.35, 2.66 + n, 2.74 + n) : 0.6 * abump(t, 1.86, 2, 2.2, 2.5), b = eat ? Math.max(abump(t, 2.72 + n, 2.8 + n, 2.82 + n, 2.94 + n), abump(t, 2.98 + n, 3.06 + n, 3.08 + n, 3.24 + n)) : 0, s = Math.sin(t * 22) * g, r = 1 - 0.8 * g;
+    return { x: -14 * w + 8 * g + 5 * h, y: 0, r: -6 * w - 5 * l + 6 * h, sx: 1 + 0.08 * w - 0.06 * l + 0.08 * h + 0.06 * b, sy: 1 - 0.1 * w + 0.1 * l - 0.1 * h - 0.05 * b, k: bmaws({ "k-t1": [-30 * w + 3 * s, 18, -14, 0, 0, r], "k-t3": [0, 26, 30, 0, 0, r], "k-t2": [30 * w - 12 * l + 14 * h, -20, -12], "k-t4": [4 * s, -28, 32], "k-al": [24 * w - 30 * l + 26 * h, -24, -4], "k-ar": [-28 * l + 22 * h, 32, 8], "k-rib": [-4 * w + 4 * h, 0, -26, 0, -4 * l], "k-vic": [8 * s, 30, -38], "k-body": [0, 0, 40, 0, 0, 1 + 0.02 * s] }, Math.max(0.7 * w, 0.35 * g, o), b) };
   },
   fx: function (c, t, S) {
-    var P = this.at(t, S), m = apt(P, "k-ar", 39, -28), i, n = S.xs.length > 1 ? 12 : 20;
-    KIT.ring(c, t, 0.62, m[0], m[1], 34, "#ff5a70", 0.5, 3); KIT.ring(c, t, 1.02, m[0], m[1], 50, "#ff5a70", 0.5, 3); KIT.ring(c, t, 1.42, m[0], m[1], 66, "#ff5a70", 0.5, 4);
+    var P = this.at(t, S), z = S.z, n = S.xs.length, i, self = this;
     S.xs.forEach(function (x, j) {
-      var h = S.ht[j], a = abump(t, h - 0.8, h - 0.4, h + 0.4, h + 0.9), y = ARG - 40;
-      bpool(c, x, ARG + 1, 44 * a, a);
-      if (S.big) for (i = 0; i < 6; i++) { var u = abump(t, h - 0.12 + i * 0.02, h + i * 0.02, h + 0.36, h + 0.7), X = x - 40 + i * 16; if (u > 0) { c.beginPath(); c.moveTo(X - 7, ARG + 3); c.lineTo(X + (i - 2.5) * 5, ARG - (46 + (i % 2) * 22) * u); c.lineTo(X + 7, ARG + 3); c.closePath(); c.fillStyle = "#c22340"; c.fill(); c.lineWidth = 2; c.strokeStyle = BA.o; c.stroke(); } }
-      if (S.miss) { for (i = 0; i < 4; i++) bdrop(c, function (u) { return [x - 26 + (m[0] - x + 26) * u, y - 20 * i + 24 + (m[1] - y) * u - Math.sin(u * 3.14) * 24]; }, KIT.seg(t, h + i * 0.05, h + 0.5 + i * 0.05), 2.6); KIT.spark(c, t, h, x - 24, y, 10, "#ff9aa8"); return; }
-      for (i = 0; i < n; i++) { var T = h - 0.5 + i * (1.25 / n); bdrop(c, (function (i) { var sx = x + (KIT.rnd(i) - 0.5) * 36, sy = ARG - 14 - 56 * KIT.rnd(i + 4), k = 16 + 58 * KIT.rnd(i + 9); return function (u) { var e = u * u * (3 - 2 * u); return [sx + (m[0] - sx) * e, sy + (m[1] - sy) * e - Math.sin(e * 3.14) * k + 5 * Math.sin(u * 13 + i)]; }; })(i), KIT.seg(t, T, T + 0.44), 3.4 + 2 * KIT.rnd(i + 2)); }
-      KIT.burst(c, t, h, x, y, ["#e0324e", "#ff9aa8", "#7a0f22"], 16, 70, 0.55, 5); KIT.flash(c, t, h, x, y, 58, "#ff9aa8", 0.22);
+      var lag = 0.1 * j, h = S.ht[j], v = t - lag, u = KIT.ez(KIT.seg(t, 0.74 + lag, 1.02 + lag)), G = v < 1.8 ? self.grab(v, S.miss || S.tb) : S.kill && !S.tb ? self.slain.at(v - 1.8, x) : S.tb || S.miss ? { x: 0, y: 0 } : self.hurt(v - 1.8), eat = S.kill && !S.tb && !S.miss, off = eat ? KIT.seg(v, 2.62, 2.74) : KIT.ez(KIT.seg(v, 2.22, 2.6));
+      if (S.miss) { G = { x: 34, y: 0 }; off = KIT.ez(KIT.seg(v, 1.86, 2.3)); }
+      var X = x - (G.x || 0) - 4, Y = ARG - 36 * S.zd + (G.y || 0) + (v > 1.84 && !S.miss && !S.tb ? 22 * S.zd * KIT.seg(v, 1.84, 1.9) : 0), k = 1 - off;
+      [["", 20, -12, -72, 11], ["", 30, 26, 22, 9]].concat(S.big ? [["", 6, -34, -118, 10]] : []).forEach(function (q, m) {
+        var a = apt(P, q[0], q[1], q[2]), e = u * k; if (e <= 0.02) return;
+        var sx = Math.sin(t * 17 + m * 2) * 9 * (1 - 0.6 * abump(t, 1.4, 1.7, 1.85, 2)), d = [a[0] + (X - a[0]) * e, a[1] + (Y + (m - 0.5) * 12 - a[1]) * e];
+        bflesh(c, a, [(a[0] + d[0]) / 2 - 10, (a[1] + d[1]) / 2 + (q[3] + sx) * e], d, q[4] * Math.min(1.25, z), 1, -1);
+        /* the end winds round the target */
+        if (u > 0.96 && k > 0.9 && !S.miss) for (i = 0; i < 2; i++) { eoval(c, X, Y + (m - 0.5) * 15 + i * 5, 23 * S.zd, 7, BA.o, 9, -0.4, 3.4); eoval(c, X, Y + (m - 0.5) * 15 + i * 5, 23 * S.zd, 7, i ? "#8e1a2c" : "#a3203a", 5.4, -0.4, 3.4); }
+      });
+      KIT.flash(c, t, 1.02 + lag, X, Y, 30, "#ff9aa8", 0.18);
+      if (S.miss) { KIT.spark(c, t, h - 0.02, x - 26, ARG - 38, 13, "#ff9aa8"); return; }
+      KIT.flash(c, t, h, x, ARG - 14, 62, "#ffd0d6", 0.2); KIT.ring(c, t, h, x, ARG, S.big ? 86 : 64, "#fff", 0.42, 5); cdust(c, t, h, x, ARG, S.big ? 13 : 10, 54, 0.55); KIT.burst(c, t, h, x, ARG - 14, ["#e0324e", "#ff9aa8", "#7a0f22"], 14, 70, 0.55, 4.6);
     });
-    KIT.flash(c, t, 2.66, ARA, ARG - 54 * S.z, 84 * S.z, "#ff5a70", 0.42); KIT.ring(c, t, 2.66, ARA, ARG, 78 * S.z, "#e0324e", 0.5, 5);
-    if (S.big) bbats(c, t, 1.7, ARA, ARG - 60 * S.z, 9, 170, 0.95);
+    if (S.kill && !S.tb && !S.miss) S.xs.forEach(function (x, j) { [0.92, 1.18].forEach(function (q, i) { var T = S.ht[j] + q; KIT.burst(c, t, T, ARA + 2, ARG - 40 * z, ["#e0324e", "#7a0f22", "#ff9aa8"], i ? 7 : 13, 62 * z, 0.45, 4.6); }); c.save(); c.translate(ARA, ARG - 46 * z); bbits(c, t, S.ht[j] + 1.0, 0, 0, 4, 62, 0.6, function (i) { bscrap(c, 1); }); c.restore(); });
   },
 };
 /* the coin that a target turns into: v = time since the hit */
@@ -257,9 +275,9 @@ DEFN.momentum = {
   fx: function (c, u, t, h, z) { if (u <= 0) return; var x = ART - 40 * z; c.globalAlpha = u; for (var i = 0; i < 5; i++) { var p = [], j; for (j = 0; j <= 8; j++) { var a = t * 13 + i * 1.3 + j * 0.36; p.push([x + Math.cos(a) * (9 + i * 4) * z, ARG - (6 + i * 18) * z + Math.sin(a) * 4 * z]); } KIT.trail(c, p, i % 2 ? "#d5fffb" : "#5fd6d0", 4.4); } c.globalAlpha = 1; KIT.spark(c, t, h, x - 8, ARG - 40 * z, 12, "#fff"); },
 };
 DEFN.blood = {
-  n: "falls apart into bats, and the blow meets nothing", away: 1,
-  at: function (u) { return { o: 1 - 0.94 * Math.min(1, u * 1.6), sx: 1 + 0.2 * u, sy: 1 - 0.12 * u }; },
-  fx: function (c, u, t, h, z) { if (u <= 0) return; for (var i = 0; i < 11; i++) { var a = i * 2.4 + t * 3.4, r = (12 + 40 * KIT.rnd(i)) * z * u; bbat(c, ART + Math.cos(a) * r, ARG - 44 * z + Math.sin(a) * r * 0.9, 0.9 + 0.3 * KIT.rnd(i + 3), Math.sin(t * 34 + i * 2), Math.min(1, u * 2.4)); } },
+  n: "opens its biggest mouth right there and catches the blow between its teeth",
+  at: function (u, t) { var k = bmaws({ "k-ar": [-34 * u, 32, 8], "k-t1": [26 * u, 18, -14], "k-t3": [-18 * u, 26, 30] }, u); k["k-m1"] = [0, 0, 0, 24 * u, -10 * u, 1 + 0.62 * u + 0.05 * Math.sin(t * 40) * u]; return { x: -2 * u, sx: 1 + 0.05 * u, k: k }; },
+  fx: function (c, u, t, h, z) { KIT.spark(c, t, h, ART - 40 * z, ARG - 50 * z, 13, "#f6ecd2"); KIT.burst(c, t, h, ART - 38 * z, ARG - 50 * z, ["#e0324e", "#ff9aa8"], 10, 50, 0.5, 4); KIT.ring(c, t, h, ART - 38 * z, ARG - 50 * z, 40, "#ff9aa8", 0.35, 4); },
 };
 DEFN.greed = {
   n: "ducks behind a wall of its own gold",
@@ -328,16 +346,19 @@ DIE.momentum = {
   },
 };
 DIE.blood = {
-  n: "sinks to its knees and bursts into bats, and its crown falls into the last of its blood", t: 2.5,
+  n: "swells up with a scream from every mouth and bursts into scraps, bones and teeth", t: 2.5,
   at: function (v) {
-    var a = KIT.ez(KIT.seg(v, 0.1, 0.8)), q = abump(v, 0.7, 0.95, 1.05, 1.1), o = v < 1.1 ? 1 : 0;
-    return { x: Math.sin(v * 56) * 1.8 * q, w: 0, k: bextra({ "k-cape": [0, 0, 38, 0, 0, 1 - 0.2 * a, 1 + 0.4 * a, o], "k-body": [0, 0, 38, 0, 0, 1 - 0.24 * a, 1.1, o], "k-head": [15 * a, 0, -16, 0, 15 * a, 1, 1, o], "k-ar": [58 * a, 14, -10, 0, 14 * a, 1, 1, o], "k-al": [-36 * a, -14, -10, 0, 14 * a, 1, 1, o], "k-pool": [0, 0, 40, 0, 0, 1 + 0.4 * KIT.seg(v, 0.6, 1.2), 1, afade(v, 2.2, 2.5)] }, afade(v, 0.3, 0.9)) };
+    var a = KIT.seg(v, 0.1, 1.16), j = Math.sin(v * 62) * 3 * a, l = Math.sin(v * 15) * a, o = v < 1.18 ? 1 : 0;
+    var k = bextra(bmaws({ "k-pool": [0, 0, 41, 0, 0, 1 + 0.5 * KIT.seg(v, 1.1, 1.4), 1, afade(v, 2.15, 2.5)] }, 1.5 * a), o);
+    [["k-t1", 18, -14, -34], ["k-t2", -20, -12, 34], ["k-t3", 26, 30, -22], ["k-t4", -28, 32, 22], ["k-al", -24, -4, 30], ["k-ar", 32, 8, -34], ["k-rib", 0, -26, 0], ["k-lg", 26, 22, -14]].forEach(function (q, i) { k[q[0]] = [q[3] * a + 9 * Math.sin(v * 26 + i) * a, q[1], q[2], 0, 0, 1 + 0.12 * a, 1, o]; });
+    k["k-body"] = [0, 0, 40, 0, 0, 1 + 0.26 * a * a + 0.05 * l, 1 - 0.1 * l, o]; return { x: v < 1.18 ? j : 0, k: k };
   },
   fx: function (c, v, z) {
-    bbats(c, v, 1.06, ART, ARG - 44 * z, 20, 150 * z, 1.05); KIT.burst(c, v, 1.08, ART, ARG - 44 * z, ["#e0324e", "#7a0f22", "#ff9aa8"], 24, 104 * z, 0.75, 6); KIT.flash(c, v, 1.08, ART, ARG - 44 * z, 84 * z, "#ff5a70", 0.28);
-    for (var i = 0; i < 9; i++) { var u = KIT.seg(v, 0.2 + i * 0.09, 0.7 + i * 0.09); if (u > 0 && u < 1) eoval(c, ART + (KIT.rnd(i) - 0.5) * 60 * z, ARG - 70 * z * (1 - u * u) * KIT.rnd(i + 5), 3.4, 5.4, "#c22340"); }
-    var d = KIT.seg(v, 1.08, 1.5), y = ARG - 84 * z * (1 - d * d) - 9 * z - 14 * z * abump(v, 1.5, 1.62, 1.63, 1.76), a = afade(v, 2.2, 2.5); if (v > 1.08 && a > 0) { c.save(); c.globalAlpha = a; c.translate(ART, y); c.rotate(0.4 * d + 0.12 * Math.sin(v * 22) * afade(v, 1.76, 2.1)); c.scale(z, z); c.beginPath(); [[-11, 7], [-13, -6], [-6, 0], [0, -11], [6, 0], [13, -6], [11, 7]].forEach(function (p, i) { c[i ? "lineTo" : "moveTo"](p[0], p[1]); }); c.closePath(); c.fillStyle = "#e2b64a"; c.fill(); c.lineWidth = 1.7; c.strokeStyle = BA.o; c.stroke(); eoval(c, 0, 1, 2.6, 2.6, "#e0324e"); c.restore(); }
-    KIT.ring(c, v, 1.5, ART, ARG, 40 * z, "#ff5a70", 0.4, 3); KIT.ring(c, v, 1.76, ART, ARG, 26 * z, "#ff5a70", 0.35, 3);
+    var y = ARG - 40 * z, i; for (i = 0; i < 6; i++) KIT.burst(c, v, 0.36 + i * 0.13, ART + (KIT.rnd(i) - 0.5) * 70 * z, y - 30 * z * KIT.rnd(i + 5), ["#e0324e", "#ff9aa8"], 7, 40 * z, 0.4, 4);
+    KIT.flash(c, v, 1.17, ART, y, 104 * z, "#ffd0d6", 0.26); KIT.burst(c, v, 1.18, ART, y, ["#e0324e", "#7a0f22", "#ff9aa8"], 30, 130 * z, 0.8, 7); KIT.ring(c, v, 1.18, ART, ARG, 110 * z, "#ff5a70", 0.5, 6);
+    /* the scraps fly, fall down and lie there for a moment */
+    for (i = 0; i < 17; i++) { var u = KIT.seg(v, 1.17, 1.72 + 0.12 * KIT.rnd(i)), a = afade(v, 2.1, 2.45), s = (i / 16) * 2 - 1; if (v < 1.17 || a <= 0) continue; c.save(); c.globalAlpha = a; c.translate(ART + s * (30 + (24 + 34 * bgold(i)) * u) * z, y + (bgold(i, 1) - 0.5) * 44 * z * (1 - u) + (ARG - y + 12 * bgold(i, 1) - 5) * u * u - (26 + 80 * bgold(i)) * z * 2.8 * u * (1 - u)); c.rotate(u * (5 + i % 4) * (s < 0 ? -1 : 1)); c.scale(z, z); bscrap(c, i); c.restore(); }
+    c.globalAlpha = 1; for (i = 0; i < 5; i++) KIT.burst(c, v, 1.66 + i * 0.03, ART + (i - 2) * 44 * z, ARG, ["#c22340", "#7a0f22"], 6, 28 * z, 0.4, 4);
   },
 };
 DIE.greed = {
@@ -395,11 +416,18 @@ MOVE.momentum = {
   },
 };
 MOVE.blood = {
-  n: "glides upright on its pool of blood, with bats around its cape",
-  at: function (m) { var s = Math.sin(m.t * 14); return { y: -5 * m.h, r: 6 * m.g - 5 * m.b, k: { "k-cape": [-5 * m.g + 2 * s * m.g, 0, -18, -5 * m.g, 0, 1, 1 + 0.13 * m.g + 0.04 * s * m.g], "k-pool": [0, 0, 40, 0, 4 * m.h, 1, 1 + 0.16 * m.g + 0.08 * s * m.g], "k-ar": [-8 * m.g + 3 * s * m.g, 14, -10], "k-al": [28 * m.g, -14, -10], "k-w1r": [-13 * s * m.h, 0, -10], "k-w1l": [-13 * s * m.h, 0, -10], "k-w2r": [10 * s * m.h, 0, 0], "k-w2l": [10 * s * m.h, 0, 0] } }; },
+  n: "throws its tentacles ahead and pulls itself after them, leaving a wet red trail",
+  at: function (m) {
+    var a = (m.t / 0.16) * 3.1416, p = (0.5 - 0.5 * Math.cos(a)) * m.g, s = Math.sin(a) * m.g;
+    return { y: -7 * p, r: 5 * s + 4 * m.g - 6 * m.b, sx: 1 + 0.2 * p - 0.04 * m.g + 0.08 * m.b, sy: 1 - 0.13 * p + 0.05 * m.g - 0.1 * m.b, k: bmaws({ "k-t1": [38 * m.g + 14 * s, 18, -14, 0, 0, 1 - 0.55 * m.g], "k-t3": [-10 * m.g, 26, 30, 0, 0, 1 - 0.55 * m.g], "k-t2": [-34 * m.g + 16 * s, -20, -12], "k-t4": [10 * s, -28, 32, 0, 0, 1 + 0.25 * m.g], "k-al": [-46 * m.g + 20 * s, -24, -4], "k-ar": [-14 * m.g - 26 * s, 32, 8], "k-lg": [-24 * s, 26, 22], "k-rib": [-6 * m.g, 0, -26], "k-vic": [-20 * m.g + 14 * s, 30, -38], "k-pool": [0, 0, 41, 0, 0, 1, 1, 1 - 0.7 * m.g] }, 0.8 * m.g + 0.5 * m.b, 0) };
+  },
   fx: function (c, m, at) {
-    mvTrail(c, m, at, 0.028, 0.85, function (u) { c.globalAlpha = 0.85 * (1 - KIT.seg(u, 0.3, 1)); eoval(c, 0, 1, 24 * (1 - u), 6 * (1 - u), "#7a0f22"); eoval(c, 0, 0, 14 * (1 - u), 3 * (1 - u), "#c22340"); });
-    c.save(); c.translate(m.p[0], m.p[1]); c.scale(m.z, m.z); if (m.h > 0) for (var i = 0; i < 5; i++) { var a = m.t * 6 + i * 1.257; bbat(c, Math.cos(a) * 52 - 12 * (m.f < 0 ? -1 : 1), -54 + Math.sin(a) * 26, 0.85, Math.sin(m.t * 36 + i), m.h); } KIT.burst(c, m.t, m.T, 0, -2, ["#e0324e", "#7a0f22"], 11, 56, 0.45, 5); c.restore(); mvStop(c, m, 8, 44, "#c22340");
+    mvTrail(c, m, at, 0.014, 0.95, function (u, i) { c.globalAlpha = 0.3 * (1 - KIT.seg(u, 0.35, 1)); eoval(c, 0, 1, (25 + 12 * KIT.rnd(i)) * (1 - 0.4 * u), 8 * (1 - 0.4 * u), i % 5 ? "#7a0f22" : "#a81f36"); });
+    if (m.g <= 0) { mvStop(c, m, 9, 50, "#a81f36"); return; }
+    /* each tentacle holds on to a spot ahead until the body has passed it */
+    var st = 0.16, n = Math.floor(m.t / st), j;
+    for (j = n - 1; j <= n + 1; j++) { if (j < 0) continue; var p = at(j * st + 0.3), s = j % 2 ? 1 : -1, u = KIT.ez(KIT.seg(m.t, j * st - 0.08, j * st + 0.06)) * (1 - KIT.seg(m.t, j * st + 0.22, j * st + 0.34)) * Math.min(1, m.g * 2), d = [p[0] + 26 * m.z * (m.f < 0 ? -1 : 1), p[1] + s * 17 * m.z], a = [m.p[0], m.p[1] - 34 * m.z]; if (u > 0.02) { d = [a[0] + (d[0] - a[0]) * u, a[1] + (d[1] - a[1]) * u]; bflesh(c, a, [(a[0] + d[0]) / 2, Math.min(a[1], d[1]) - (22 - 8 * s) * m.z], d, 10 * m.z, 1, -1); if (u > 0.9) { c.globalAlpha = 0.8; eoval(c, d[0], d[1] + 2, 9 * m.z, 3 * m.z, "#7a0f22"); c.globalAlpha = 1; } } }
+    mvStop(c, m, 9, 50, "#a81f36");
   },
 };
 MOVE.greed = {
@@ -462,27 +490,25 @@ COME.momentum = {
   },
 };
 COME.blood = {
-  n: "wakes up in a coffin that rises out of a pool of blood", t: 2.5,
+  n: "pushes its tentacles through a crack in the ground and squeezes its whole body out", t: 2.5, clip: 1,
   at: function (t) {
-    var o = KIT.ez(KIT.seg(t, 1.1, 1.38)), s = KIT.ez(KIT.seg(t, 1.4, 1.75)), f = 1 - s, h = abump(t, 1.72, 1.92, 2.08, 2.36);
-    return { y: -7 * f, sx: 1, o: t > 1.08 ? 1 : 0, k: blate({ "k-pool": [0, 0, 40, 0, 0, 1, 1, KIT.seg(t, 1.6, 1.9)], "k-cape": [0, 0, -18, 0, 0, 1, 0.5 + 0.5 * s + 0.2 * h, 1], "k-ar": [70 * f - 26 * h, 14, -10, -14 * f, 0, 1, 1, KIT.seg(t, 1.36, 1.46)], "k-al": [-70 * f + 40 * h, -14, -10, 14 * f, 0, 1, 1, KIT.seg(t, 1.36, 1.46)], "k-head": [-5 * h, 0, -16, 0, 6 * f, 1, 0.66 + 0.34 * s], "k-body": [0, 0, 36, 0, 0, 1, 1, o] }, t) };
+    var u = KIT.seg(t, 0.95, 1.55), h = akf(u, [0, 0, 0.3, 0.42, 0.45, 0.42, 0.85, 1.06, 1, 1]), q = abump(t, 1.5, 1.6, 1.62, 1.8), j = u > 0 && u < 1 ? Math.sin(t * 54) * 2.4 : 0, r = abump(t, 1.78, 1.96, 2.12, 2.36), f = akf(t, [1.4, 0.001, 1.72, 1.12, 1.86, 1]), s = Math.sin(t * 30) * r;
+    var k = blate(bmaws({ "k-pool": [0, 0, 41, 0, 0, 1, 1, KIT.seg(t, 1.6, 1.9)], "k-t1": [-14 * r + 4 * s, 18, -14, 0, 0, f], "k-t2": [14 * r - 4 * s, -20, -12, 0, 0, f], "k-t3": [0, 26, 30, 0, 0, f], "k-t4": [0, -28, 32, 0, 0, f], "k-al": [28 * r, -24, -4, 0, 0, f], "k-ar": [-28 * r, 32, 8, 0, 0, f], "k-lg": [0, 26, 22, 0, 0, f], "k-rib": [0, 0, -26, 0, 0, f] }, 1.25 * r + 0.4 * (u < 1 ? u : 0)), t);
+    return { x: j, y: 132 * (1 - h), sx: 0.56 + 0.44 * KIT.ez(KIT.seg(t, 1.25, 1.6)) + 0.12 * q, sy: 1.16 - 0.16 * KIT.ez(KIT.seg(t, 1.3, 1.6)) - 0.12 * q + 0.05 * r, o: t > 0.94 ? 1 : 0, k: k };
   },
   bk: function (c, t) {
-    bpool(c, 0, 1, 62 * akf(t, [0, 0, 0.35, 1, 1.9, 1, 2.45, 0.6]), afade(t, 2.15, 2.45));
-    /* the coffin: comes up, opens, goes down again */
-    var u = KIT.ez(KIT.seg(t, 0.3, 0.8)) * (1 - KIT.seg(t, 1.6, 2)), g = KIT.ez(KIT.seg(t, 1.02, 1.32)); if (u <= 0) return;
-    c.save(); c.beginPath(); c.rect(-130, -200, 260, 202); c.clip(); c.translate(1.5 * Math.sin(t * 60) * abump(t, 0.82, 0.9, 1, 1.1), 116 * (1 - u));
-    var L = [[-20, 2], [-30, -68], [-17, -104], [17, -104], [30, -68], [20, 2]], go = function (k) { c.beginPath(); L.forEach(function (q, i) { c[i ? "lineTo" : "moveTo"](q[0] * k, -51 + (q[1] + 51) * k); }); c.closePath(); };
-    go(1); c.fillStyle = "#5a2a1e"; c.fill(); c.lineWidth = 3; c.strokeStyle = BA.o; c.stroke(); go(0.84); c.fillStyle = "#7c1730"; c.fill();
-    c.restore();
+    ecrackAt0(c, t);
+    var a = akf(t, [0.1, 0, 0.4, 0.55, 0.95, 0.6, 1.3, 1, 1.7, 1, 2.3, 0]); if (a > 0) { chole(c, a, 60); c.globalAlpha = 0.85 * Math.min(1, a * 2); eoval(c, 0, 1, 42 * a, 7 * a, "#5e0c1c"); c.globalAlpha = 1; }
   },
   fx: function (c, t) {
-    var u = KIT.ez(KIT.seg(t, 0.3, 0.8)), g = KIT.seg(t, 1.02, 1.34), a = afade(t, 1.42, 1.7), i;
-    /* the lid lies in front until it swings open */
-    if (u > 0 && a > 0) { c.save(); c.beginPath(); c.rect(-170, -200, 340, 203); c.clip(); c.globalAlpha = a; c.translate(-30 * g + 1.5 * Math.sin(t * 60) * abump(t, 0.82, 0.9, 1, 1.1), 116 * (1 - u)); c.scale(Math.cos(g * 2.35), 1); c.translate(30 * g, 0); c.beginPath(); [[-20, 2], [-30, -68], [-17, -104], [17, -104], [30, -68], [20, 2]].forEach(function (q, i) { c[i ? "lineTo" : "moveTo"](q[0], q[1]); }); c.closePath(); c.fillStyle = "#7a3a28"; c.fill(); c.lineWidth = 3; c.strokeStyle = BA.o; c.stroke(); KIT.trail(c, [[0, -94], [0, -40]], "#e2b64a", 5); KIT.trail(c, [[-13, -76], [13, -76]], "#e2b64a", 5); c.restore(); }
-    KIT.burst(c, t, 0.36, 0, -2, ["#c22340", "#7a0f22"], 14, 66, 0.55, 5); cdust(c, t, 0.4, 0, 0, 7, 50, 0.5); KIT.flash(c, t, 1.06, 0, -56, 56, "#ff5a70", 0.4); bbats(c, t, 1.08, 0, -60, 12, 130, 0.95); KIT.ring(c, t, 1.9, 0, 0, 78, "#e0324e", 0.48, 5); KIT.burst(c, t, 1.9, 0, -4, ["#e0324e", "#ff9aa8"], 11, 70, 0.5, 5);
+    /* the tentacles feel their way out, hook in and pull */
+    [[-1, 92, 0.36, 96], [1, 88, 0.46, 88], [-1, 58, 0.58, 128], [1, 52, 0.66, 134]].forEach(function (q, i) { var u = KIT.ez(KIT.seg(t, q[2], q[2] + 0.34)) * (1 - KIT.seg(t, 1.5, 1.78)), w = Math.sin(t * 13 + i * 2) * 8 * (1 - KIT.seg(t, 0.85, 1)); if (u > 0) bflesh(c, [q[0] * 10, 2], [q[0] * q[1] * 0.55 + w, -q[3] * (1 - 0.35 * KIT.seg(t, 0.95, 1.5))], [q[0] * q[1] + w, 1], 11, u, -1); if (t > q[2]) cdust(c, t, q[2] + 0.32, q[0] * q[1], 0, 5, 20, 0.4); });
+    cdust(c, t, 0.3, 0, 0, 10, 56, 0.5); KIT.burst(c, t, 0.34, 0, -2, ["#c22340", "#7a0f22"], 11, 52, 0.5, 5); KIT.burst(c, t, 1.12, 0, -4, ["#e0324e", "#7a0f22", "#ff9aa8"], 18, 92, 0.6, 6); KIT.burst(c, t, 1.56, 0, -10, ["#e0324e", "#7a0f22"], 14, 88, 0.5, 5); cdust(c, t, 1.57, 0, 0, 11, 62, 0.5); KIT.ring(c, t, 1.57, 0, 0, 84, "#ff5a70", 0.45, 5);
+    bhowl(c, t, 1.86, 14, -44, 96, "#ff5a70", 0); bhowl(c, t, 1.86, -14, -44, 96, "#ff5a70", 3.1416);
   },
 };
+/* cracks around the place where it comes up */
+function ecrackAt0(c, t) { var a = KIT.ez(KIT.seg(t, 0.04, 0.3)) * afade(t, 1.6, 2.1); if (a <= 0) return; c.globalAlpha = afade(t, 1.6, 2.1); [[-70, 5], [-44, -9], [-30, 13], [36, 13], [50, -8], [74, 6]].forEach(function (q) { var g = KIT.seg(t, 0.04, 0.3); KIT.trail(c, [[0, 0], [q[0] * 0.4 * g, q[1] * 0.9 * g], [q[0] * 0.65 * g, q[1] * 0.4 * g], [q[0] * g, q[1] * g]], "#2a1112", 3.4); }); c.globalAlpha = 1; }
 COME.greed = {
   n: "hides under a rain of coins, looks out of the heap and jumps up", t: 2.5, clip: 1,
   at: function (t) {
