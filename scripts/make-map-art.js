@@ -1,16 +1,33 @@
 // Builds the page docs/map-art.html: pictures of docs/map-art/map-art.js with units on it (taken from docs/boss-art.html) and every terrain drawn live.
 // node scripts/make-map-art.js   (PW_CHROMIUM = path of the browser)
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path");
-const D = path.resolve(__dirname, "../docs") + "/", art = ["map-art", "home-art"].map((f) => fs.readFileSync(D + "map-art/" + f + ".js", "utf8")).join("\n"), M = JSON.parse(fs.readFileSync(D + "map-art/sample.json", "utf8"));
+const D = path.resolve(__dirname, "../docs") + "/", art = ["map-art", "home-art", "route-art"].map((f) => fs.readFileSync(D + "map-art/" + f + ".js", "utf8")).join("\n"), M = JSON.parse(fs.readFileSync(D + "map-art/sample.json", "utf8"));
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || undefined }), p = await b.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1.7 });
   p.on("pageerror", (e) => console.log("ERR", e.message));
   await p.goto("file://" + D + "boss-art.html");
   await p.addScriptTag({ content: art });
-  const pics = {};
+  /* smaller pictures for phones */
+  const small = (buf, w) => q0.evaluate(async ([d, w]) => { const i = new Image(); i.src = "data:image/png;base64," + d; await i.decode(); const c = document.createElement("canvas"), k = Math.min(1, w / i.width); c.width = i.width * k; c.height = i.height * k; const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(i, 0, 0, c.width, c.height); return c.toDataURL("image/webp", 0.82); }, [buf.toString("base64"), w]);
+  const q0 = await b.newPage(), pics = {};
   /* the four kingdoms of the sample play Salt, Forge, Nature and Arcana */
   M.cells.forEach((q) => { const h = { 0: "frost", 1: "forge", 2: "thorn", 3: "arcana" }[q.r]; if (q.t === "plains" && h) q.t = "h-" + h; });
-  for (const [name, box] of [["map", [40, 20, 920, 600]], ["z1", [78, 252, 300, 180]], ["z2", [404, 60, 300, 180]]]) {
+  /* neighbours, shortest ways, incomes and what lies on the sample map */
+  const NB = M.cells.map(() => []), ED = {};
+  M.cells.forEach((q, n) => { const v = q.d.replace(/[MZ]/g, "").split("L").map((z) => z.trim()); v.forEach((a, i) => { const b = v[(i + 1) % v.length]; if (a !== b) { const k = [a, b].sort().join("|"); (ED[k] = ED[k] || []).push(n); } }); });
+  Object.values(ED).forEach((e) => { if (e.length === 2) { NB[e[0]].push(e[1]); NB[e[1]].push(e[0]); } });
+  const way = (a, b, sea) => { const from = { [a]: -1 }, Q = [a]; for (let i = 0; i < Q.length; i++) NB[Q[i]].forEach((m) => { if (!(m in from) && !!M.cells[m].s === !!sea && M.cells[m].t !== "dungeon") { from[m] = Q[i]; Q.push(m); } }); const o = []; for (let n = b; n !== -1 && n !== undefined; n = from[n]) o.unshift(n); return o; };
+  /* many ways as chains that end where they meet, as stRoadChains does in the game */
+  const chains = (L) => { const A = {}, done = {}, out = []; L.forEach((w) => w.forEach((n, i) => { if (i) [[n, w[i - 1]], [w[i - 1], n]].forEach(([x, y]) => (A[x] = A[x] || new Set()).add(y)); })); const key = (x, y) => [x, y].sort().join(); Object.keys(A).map(Number).filter((n) => A[n].size !== 2).forEach((n) => A[n].forEach((m) => { if (done[key(n, m)]) return; const o = [n]; let x = n, y = m; for (;;) { done[key(x, y)] = 1; o.push(y); if (A[y].size !== 2) break; const z = [...A[y]].find((q) => q !== x); x = y; y = z; } out.push(o); })); return out; };
+  /* spaces with units on them: the banner takes the next space of its region */
+  const busy = [38, 24, 63, 39, 27, 16, 5, 12, 46, 33, 9, 57, 69, 84, 29, 61];
+  const R = {}; M.cells.forEach((q, n) => { if (!q.s && q.t !== "dungeon") (R[q.r] = R[q.r] || []).push(n); });
+  Object.values(R).forEach((L) => { const X = [0, 1].map((k) => L.reduce((a, n) => a + M.cells[n].p[k], 0) / L.length), f = (n) => Math.hypot(M.cells[n].p[0] - X[0], M.cells[n].p[1] - X[1]), b = L.filter((n) => !M.cells[n].cap && !busy.includes(n)).sort((x, y) => f(x) - f(y))[0], o = M.cells[L[0]].o; M.cells[b].inc = /^h-/.test(M.cells[b].t) ? 5 : Math.max(3, L.length); M.cells[b].pay = o && L.every((n) => M.cells[n].o === o) ? o : 0; });
+  const col = (i) => M.cells[i].o, CP = [0, 74, 3, 79], pairs = CP.flatMap((a, i) => CP.slice(i + 1).map((b) => [a, b]));
+  const ways = [{ k: "road", c: [74, 64, 65, 138, 139, 66], o: col(74) }, { k: "pontoon", c: [65, 138, 139, 66], o: col(74) }, { k: "road", c: way(0, 27), o: col(0) }, { k: "pontoon", c: [71, 135, 72], o: col(71) }, { k: "trail", c: way(70, 41), o: col(70) }];
+  const late = chains(pairs.map(([a, b]) => way(a, b))).map((c) => ({ k: "wind", c })).concat(chains(pairs.map(([a, b]) => [a, b].map((n) => NB[n].filter((m) => M.cells[m].s)[0])).map(([a, b]) => way(a, b, true))).map((c) => ({ k: "slip", c })));
+  for (const [name, box, W2] of [["map", [40, 20, 920, 600], ways], ["z1", [78, 252, 300, 180], ways], ["z2", [404, 60, 300, 180], ways], ["road", [70, 400, 250, 150], ways], ["pon", [214, 400, 210, 126], ways], ["trail", [400, 250, 250, 150], ways], ["late", [40, 20, 920, 600], late], ["wind", [230, 170, 250, 150], late], ["slip", [560, 420, 250, 150], late]]) {
+    M.ways = W2;
     await p.evaluate(([M, box]) => {
       const W = 1200, H = Math.round((W * box[3]) / box[2]), col = (i) => M.cells[i].o || "#8a8f98", L = [];
       document.body.innerHTML = '<div id=w style="position:absolute;left:0;top:0;width:' + W + "px;height:" + H + 'px"><canvas id=c width=' + W * 1.7 + " height=" + H * 1.7 + ' style="display:block;width:' + W + "px;height:" + H + 'px"></canvas></div>';
@@ -26,7 +43,7 @@ const D = path.resolve(__dirname, "../docs") + "/", art = ["map-art", "home-art"
       document.getElementById("w").insertAdjacentHTML("beforeend", '<svg viewBox="' + box.join(" ") + '" width=' + W + " height=" + H + ' style="position:absolute;left:0;top:0;overflow:hidden">' + L.sort((a, b) => a[0] - b[0]).map((q) => q[1]).join("") + "</svg>");
     }, [M, box]);
     await p.waitForTimeout(300);
-    pics[name] = "data:image/jpeg;base64," + (await p.locator("#w").screenshot({ type: "jpeg", quality: 86 })).toString("base64");
+    pics[name] = await small(await p.locator("#w").screenshot(), box[2] > 500 ? 2000 : 1100);
   }
   /* every deck: its capital with two spaces of its homeland; then the vault */
   const home = {}, HN = await p.evaluate(() => HOMES), HC = ["#d9483f", "#3f8fe0", "#4fae55", "#9a5ed0", "#e0a030", "#2fb5ad", "#e06a9c"];
@@ -36,11 +53,11 @@ const D = path.resolve(__dirname, "../docs") + "/", art = ["map-art", "home-art"
     mapArt(document.getElementById("c"), { box, cells });
     document.getElementById("w").insertAdjacentHTML("beforeend", '<svg viewBox="' + box.join(" ") + '" width=' + W + " height=" + H + ' style="position:absolute;left:0;top:0;overflow:hidden">' + put.map((q) => '<g transform="translate(' + q[2] + " " + q[3] + ") scale(" + q[4] + ')">' + (q[0] === "castle" ? castleArt("cap2", q[1], q[5]) : unitArt(q[0], q[5] || GNEU)) + "</g>").join("") + "</svg>");
   }, [cells, box, put, W]);
-  const snap = async () => { await p.waitForTimeout(60); return "data:image/jpeg;base64," + (await p.locator("#w").screenshot({ type: "jpeg", quality: 84 })).toString("base64"); };
+  const snap = async (w) => { await p.waitForTimeout(60); return small(await p.locator("#w").screenshot(), w); };
   const TRI = [["M-31-20L2-33L34-18L31 16L-2 31L-33 15Z", 0, 0], ["M34-18L66-31L95-14L93 18L62 32L31 16Z", 63, 0], ["M31 16L62 32L63 62L33 78L0 63L-2 31Z", 31, 47]];
   let hi = 0;
-  for (const k in HN) { const o = HC[hi % 7]; hi++; await shot(TRI.map((q, i) => ({ d: q[0].replace(/(\d)-/g, "$1 -"), p: [q[1], q[2]], t: "h-" + k, s: 0, r: 1, o, cap: i ? 0 : 1 })), [-42, -44, 146, 131], [["castle", k, 0, 0, 0.4, o], ["fighter", "", 63, 3, 0.27, o], ["foot", "", 31, 50, 0.27, o]], 440); home[HN[k]] = await snap(); }
-  await shot([{ d: "M-36 -24L4 -38L40 -20L37 18L-2 36L-39 18Z", p: [0, 0], t: "dungeon", s: 0, r: 1, o: 0 }], [-56, -45, 112, 88], [["gsentry", "", 0, 8, 0.3]], 760); pics.vault = await snap();
+  for (const k in HN) { const o = HC[hi % 7]; hi++; await shot(TRI.map((q, i) => ({ d: q[0].replace(/(\d)-/g, "$1 -"), p: [q[1], q[2]], t: "h-" + k, s: 0, r: 1, o, cap: i ? 0 : 1 })), [-42, -44, 146, 131], [["castle", k, 0, 0, 0.4, o], ["fighter", "", 63, 3, 0.27, o], ["foot", "", 31, 50, 0.27, o]], 440); home[HN[k]] = await snap(560); }
+  await shot([{ d: "M-36 -24L4 -38L40 -20L37 18L-2 36L-39 18Z", p: [0, 0], t: "dungeon", s: 0, r: 1, o: 0 }], [-56, -45, 112, 88], [["gsentry", "", 0, 8, 0.3]], 760); pics.vault = await snap(1100);
   await b.close();
   let h = fs.readFileSync(D + "map-art/page.tpl.html", "utf8");
   h = h.replace("@@homes@@", () => Object.keys(home).map((k) => '<figure><img alt="Homeland and capital of the ' + k + ' deck" src="' + home[k] + '"><figcaption>' + k + "</figcaption></figure>").join(""));
