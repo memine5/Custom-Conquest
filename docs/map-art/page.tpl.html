@@ -4,11 +4,12 @@
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#14100f;color:#f0e4cf;font:17px/1.5 Georgia,"Times New Roman",serif}
 main{max-width:1240px;margin:0 auto;padding:24px 16px 56px}h1{font-size:30px;margin:0 0 4px;color:#e9b44c}h2{font-size:22px;margin:40px 0 4px;color:#e9b44c}p{margin:0 0 12px;max-width:68ch}
 img{display:block;width:100%;height:auto;border:1px solid #5b4524;border-radius:8px}.z{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(max-width:620px){.z{grid-template-columns:1fr}}
-#own{min-height:44px;padding:0 18px;margin:0 0 14px;font:inherit;color:#f0e4cf;background:#2a1f16;border:1px solid #a97b32;border-radius:6px;cursor:pointer}#own:focus-visible{outline:3px solid #ffd877;outline-offset:2px}
+#own,#see{min-height:44px;padding:0 18px;margin:0 0 14px;font:inherit;color:#f0e4cf;background:#2a1f16;border:1px solid #a97b32;border-radius:6px;cursor:pointer}#own:focus-visible,#see:focus-visible{outline:3px solid #ffd877;outline-offset:2px}
 #ter{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}#ter figure{margin:0;text-align:center}#ter canvas{display:block;width:100%;aspect-ratio:78/73;border-radius:8px}figcaption{margin-top:4px}
 #homes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}#homes figure{margin:0;text-align:center}.one{max-width:760px}
 .z figure{margin:0;text-align:center}.ban{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:640px;margin-bottom:12px}.ban canvas{display:block;width:100%;aspect-ratio:7/5;border-radius:8px}
 #twst{min-height:44px;font:inherit;padding:0 12px;margin:0 0 12px 6px;color:#f0e4cf;background:#2a1f16;border:1px solid #a97b32;border-radius:6px}#towns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}#towns figure{margin:0;text-align:center}#towns svg{display:block;width:100%;height:auto;background:#2c5566;border-radius:8px}
+#fogbox{position:relative;max-width:760px}#fogbox canvas{display:block;width:100%;height:auto;border-radius:8px}#fogtop{position:absolute;left:0;top:0}
 </style></head><body><main><h1>The new map</h1>
 <p>Painted cartoon land with the borders the game has now: straight lines around every space, dark for neutral spaces and in the owner's colour, with a light line inside, for owned ones.</p>
 <img alt="A whole map for four kingdoms in the painted style, with units, castles and two bosses on it" src="@@map@@">
@@ -16,6 +17,10 @@ img{display:block;width:100%;height:auto;border:1px solid #5b4524;border-radius:
 <h2>Income banners</h2><p>Every region has one banner with its gold, at the back of its middle space, or of the space beside it when units stand there. Plain linen means nobody holds the whole region yet. When one kingdom holds all of it, the cloth takes that kingdom's colour.</p><div class="ban"><canvas width="700" height="500" data-o=""></canvas><canvas width="700" height="500" data-o="blood"></canvas></div>
 <h2>Roads and other ways</h2><div class="z"><figure><img alt="A Stone Road of big cobbles with red edge stones" src="@@road@@"><figcaption>Stone Road, big cobbles with edge stones in the owner's colour</figcaption></figure><figure><img alt="A plank bridge on barrels over the sea with a road on it" src="@@pon@@"><figcaption>Pontoon, here with a road on it</figcaption></figure><figure><img alt="Purple footprints across the land" src="@@trail@@"><figcaption>Infiltrator's trail, big footprints in the owner's colour</figcaption></figure><figure><img alt="White gusts of wind with big curls" src="@@wind@@"><figcaption>Wind tunnel</figcaption></figure><figure><img alt="A bright current in the sea" src="@@slip@@"><figcaption>Slipstream</figcaption></figure></div>
 <p>The whole map from turn 15 with Milestone effects:</p><img alt="The map with wind tunnels between the capitals and slipstreams around the coast" src="@@late@@">
+<h2>Fog</h2><p>Spaces you haven't seen lie under one blanket of big clouds. The borders show through, and land is warm white while sea is blue. The edge bulges a little over the border, and the middle of the seen space stays free. Units, income and owners under the fog are hidden.</p><img alt="The map as one kingdom sees it: its own land in the corner, everything else under clouds" src="@@fog@@"><p></p><div class="z"><img alt="The edge of the fog, close" src="@@fogz@@"></div>
+<p>The clouds stay still. When you see a space for the first time, its clouds part once, in half a second:</p><button id="see" type="button">See a new space</button><div id="fogbox"><canvas id="fogmap" width="1200" height="800"></canvas><canvas id="fogtop" width="1200" height="800"></canvas></div>
+<h2>Smoke</h2><p>The Smoke deck has its own dark smoke with an edge in the owner's colour, so you can tell it from the fog.</p><div class="z"><figure><img alt="Dark purple smoke with a blue edge hides several spaces" src="@@smk1@@"><figcaption>What the other players see</figcaption></figure><figure><img alt="The same smoke, open in the middle of every space, with units inside" src="@@smk2@@"><figcaption>What its owner sees</figcaption></figure></div>
+<h2>Captured sea</h2><p>One border in the owner's colour goes around all sea spaces that touch and runs into the border of their own coast. Every captured space has a big buoy, so you can count them. It is the same for every deck.</p><div class="z"><img alt="Captured sea in turquoise with buoys and a Warship" src="@@sea1@@"><img alt="Captured sea in blue with buoys and a Warship" src="@@sea2@@"></div>
 <h2>Homelands by deck</h2><p>Each deck has its own ground, houses and things from its cards. Roofs and borders keep the owner's colour. Each picture shows the capital and two spaces next to it.</p><div id="homes">@@homes@@</div>
 <h2>Castles and towns in the game</h2><p>These are in the game now, also with the emoji units. Each deck has its own houses, path and wall, built like its castle. The three stages are: the town spreads with a fence around it, the stronger wall with towers, and the grand capital.</p><label>Deck <select id="twst"></select></label><div id="towns"></div>
 <h2>Dungeons</h2><p>A dungeon is the First Guardian's vault: his stone and golden battlements, his gate with the lock, and the ring of the lock in the floor where the guardians stand.</p><img class="one" alt="A dungeon drawn as a vault, with a Vault Sentry in front of the gate" src="@@vault@@">
@@ -34,6 +39,24 @@ function terDraw() {
 }
 Object.keys(NAMES).forEach(function (t) { var f = document.createElement("figure"), cv = document.createElement("canvas"), k = document.createElement("figcaption"); cv.width = 468; cv.height = 438; cv.dataset.t = t; k.textContent = NAMES[t]; f.append(cv, k); box.append(f); });
 document.querySelectorAll(".ban canvas").forEach(function (cv) { var o = DCOL[cv.dataset.o] || 0; mapArt(cv, { box: [-49, -36, 98, 70], cells: [{ d: "M-38 -14L-4 -31L36 -20L40 12L4 30L-35 18Z", p: [0, 0], t: "forest", s: 0, r: 1, o: o, inc: 5, pay: o }] }); });
+/*@@fogdata@@*/
+(function () {
+  var a = document.getElementById("fogmap"), b = document.getElementById("fogtop"), x = b.getContext("2d"), C = FOGMAP.cells, k = a.width / FOGMAP.box[2], own = C.find(function (q) { return q.o === DCOL.frost; }).o, E = mapEdges(C), NB = C.map(function () { return []; }), run = 0;
+  E.forEach(function (e) { if (e.c.length > 1) { NB[e.c[0]].push(e.c[1]); NB[e.c[1]].push(e.c[0]); } });
+  mapArt(a, FOGMAP);
+  var view = function (g) { g.setTransform(k, 0, 0, k, -FOGMAP.box[0] * k, -FOGMAP.box[1] * k); }, still = function (g) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, b.width, b.height); view(g); coverPaint(g, FOGMAP, E); };
+  var reset = function () { C.forEach(function (q, n) { q.fog = q.o === own || NB[n].some(function (m) { return C[m].o === own; }) ? 0 : 1; }); still(x); };
+  var mid = function (q) { return Math.hypot(q.p[0] - FOGMAP.box[0] - FOGMAP.box[2] / 2, q.p[1] - FOGMAP.box[1] - FOGMAP.box[3] / 2); };
+  reset();
+  document.getElementById("see").onclick = function () {
+    var L = C.filter(function (q, n) { return q.fog && mid(q) < 118 && NB[n].some(function (m) { return !C[m].fog; }); }).sort(function (p, q) { return mid(p) - mid(q); }), q = L[0], me = ++run;
+    if (!q) return reset();
+    q.fog = 0;
+    var s = document.createElement("canvas"); s.width = b.width; s.height = b.height; still(s.getContext("2d"));
+    var t0 = performance.now(), slow = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    (function go() { var u = slow ? 1 : Math.min(1, (performance.now() - t0) / 500); if (me !== run) return; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, b.width, b.height); x.drawImage(s, 0, 0); if (u < 1) { view(x); fogPart(x, q, u); requestAnimationFrame(go); } })();
+  };
+})();
 /*@@towns@@*/
 (function () {
   var sel = document.getElementById("twst"), box = document.getElementById("towns"), PO = function (d) { return d.replace(/[MZ]/g, "").split("L").map(function (v) { return v.trim().split(/[ ,]+/).map(Number); }); };

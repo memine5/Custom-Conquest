@@ -1,6 +1,6 @@
 /* ===== Art of the map (for review, not in the game yet). mapArt(canvas, M) paints a piece of map once onto a canvas; nothing moves.
    M = {box: [x, y, w, h], cells: [{d: outline, p: middle, t: terrain, s: 1 = sea, r: region, o: owner colour or 0, cap: 1 = a castle stands here,
-   inc: income of its region, only on the space with the banner, pay: colour of the kingdom that gets it or 0}], ways: see route-art.js}.
+   inc: income of its region, only on the space with the banner, pay: colour of the kingdom that gets it or 0}], ways: see route-art.js}. Fog, smoke and captured sea: see cover-art.js.
    All sizes are map units (a space is about 55 wide). The borders are those of the game: straight, around every single space, dark when
    neutral, the owner's colour with a light line inside when owned.
    GROUND = colours of a terrain and its little strokes, SCEN = what stands along the edges of a space, IT = the drawings. The middle stays free. */
@@ -71,17 +71,11 @@ var SCEN = {
 };
 
 function mapArt(cv, M) {
-  var c = cv.getContext("2d"), B = M.box, k = cv.width / B[2], C = M.cells, E = {}, i, x, y;
+  var c = cv.getContext("2d"), B = M.box, k = cv.width / B[2], C = M.cells, E = mapEdges(C), i, x, y;
   c.setTransform(k, 0, 0, k, -B[0] * k, -B[1] * k); c.lineJoin = c.lineCap = "round";
-  C.forEach(function (q, n) {
-    var p = q.d.replace(/[MZ]/g, "").split("L").map(function (s) { return s.trim().split(" ").map(Number); }), i, l = p[p.length - 1];
-    if (Math.abs(l[0] - p[0][0]) + Math.abs(l[1] - p[0][1]) < 0.3) p.pop();
-    q.v = p; q.dir = 0;
-    for (i = 0; i < p.length; i++) { var a = p[i], b = p[(i + 1) % p.length], f = a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]), key = f ? a + "|" + b : b + "|" + a; q.dir += a[0] * b[1] - b[0] * a[1]; (E[key] = E[key] || { a: a, b: b, c: [] }).c.push(n); }
-  });
   var poly = function (q) { q.v.forEach(function (z, i) { i ? c.lineTo(z[0], z[1]) : c.moveTo(z[0], z[1]); }); c.closePath(); };
   var one = function (q) { c.beginPath(); poly(q); }, land = function () { c.beginPath(); C.forEach(function (q) { if (!q.s) poly(q); }); };
-  var edges = function (fn) { c.beginPath(); Object.keys(E).forEach(function (z) { var e = E[z], a = C[e.c[0]], b = C[e.c[1]]; if (b && fn(a, b)) { c.moveTo(e.a[0], e.a[1]); c.lineTo(e.b[0], e.b[1]); } }); };
+  var edges = function (fn) { c.beginPath(); E.forEach(function (e) { var a = C[e.c[0]], b = C[e.c[1]]; if (b && fn(a, b)) { c.moveTo(e.a[0], e.a[1]); c.lineTo(e.b[0], e.b[1]); } }); };
   var coast = function (a, b) { return a.s !== b.s; };
   var stroke = function (col, w, dash) { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.stroke(); };
   var blob = function (x, y, r, col, s) { var p = [], i, m; for (i = 0; i < 8; i++) { var a = (i / 8) * 6.283, R = r * (0.72 + 0.5 * mapRnd(s + i)); p.push([x + Math.cos(a) * R * 1.35, y + Math.sin(a) * R * 0.8]); } c.beginPath(); for (i = 0; i <= 8; i++) { var u = p[i % 8], w = p[(i + 1) % 8]; m = [(u[0] + w[0]) / 2, (u[1] + w[1]) / 2]; i ? c.quadraticCurveTo(u[0], u[1], m[0], m[1]) : c.moveTo(m[0], m[1]); } c.fillStyle = col; c.fill(); };
@@ -124,6 +118,7 @@ function mapArt(cv, M) {
   /* the thin line between two spaces of one owner */
   edges(function (a, b) { return !a.s && !b.s; }); stroke("rgba(29,21,32,.75)", 0.9); edges(coast); stroke("#1d1520", 1.2);
 
+  seaPaint(c, M, E, k);
   var inside = function (q, x, y, d) { for (var i = 0, v = q.v, s = q.dir > 0 ? 1 : -1; i < v.length; i++) { var a = v[i], b = v[(i + 1) % v.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 0.01 && (s * ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]))) / L < d) return false; } return true; };
   /* ---- roads and the other ways, see route-art.js ---- */
   var ways = (M.ways || []).map(function (w) { return { k: w.k, o: w.o, K: wayCurve(w.c.map(function (i) { return C[i].p; }), { road: 3.5, trail: 3, pontoon: 3.5, wind: 6, slip: 5 }[w.k]) }; }), clear = [];
@@ -134,7 +129,7 @@ function mapArt(cv, M) {
     ways.forEach(function (w) { if (w.k === "road" || w.k === "trail") w.K.forEach(function (p, i) { if (i % 4 === 0) clear.push([p[0], p[1], w.k === "road" ? 7.5 : 7]); }); });
   }
   /* ---- scenery: along the edges, whole inside its space, never in the middle, low things in front ---- */
-  var all = [];
+  var all = seaBuoys(C, inside);
   C.forEach(function (q, n) {
     if (q.s) return;
     if (q.cap) return;
@@ -164,4 +159,5 @@ function mapArt(cv, M) {
   /* the wind blows over the land, the banners stay readable in front of it */
   var put2 = function (L) { L.sort(function (a, b) { return a[1] - b[1]; }).forEach(function (q) { c.save(); c.translate(q[0], q[1]); c.scale(q[3], q[3]); IT[q[2]].f(c, q[4], q[5]); c.restore(); }); }, wind = ways.filter(function (w) { return w.k === "wind"; });
   put2(all.filter(function (q) { return q[2] !== "banner"; })); if (wind.length) wayPaint(c, wind); put2(all.filter(function (q) { return q[2] === "banner"; }));
+  coverPaint(c, M, E);
 }

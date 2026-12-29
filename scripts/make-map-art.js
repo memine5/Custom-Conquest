@@ -3,7 +3,7 @@
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path");
 /* the colour of every deck, read from the game (npm run build first): HOMES has the deck names */
 const deckColours = async () => { const { JSDOM } = require("jsdom"), w = new JSDOM(require("../test/lib").html(), { runScripts: "dangerously", url: "http://localhost/", pretendToBeVisual: true }).window; await new Promise((r) => setTimeout(r, 300)); const o = {}; w.RealmCards.get().decks.forEach((d) => (o[d.name] = d.color)); w.close(); return o; };
-const D = path.resolve(__dirname, "../docs") + "/", art = ["map-art", "home-art", "route-art"].map((f) => fs.readFileSync(D + "map-art/" + f + ".js", "utf8")).join("\n"), M = JSON.parse(fs.readFileSync(D + "map-art/sample.json", "utf8"));
+const D = path.resolve(__dirname, "../docs") + "/", art = ["map-art", "home-art", "route-art", "cover-art"].map((f) => fs.readFileSync(D + "map-art/" + f + ".js", "utf8")).join("\n"), M = JSON.parse(fs.readFileSync(D + "map-art/sample.json", "utf8"));
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || undefined }), p = await b.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1.7 });
   const DC = await deckColours(), KD = ["Salt", "Forge", "Nature", "Arcana"];
@@ -30,19 +30,27 @@ const D = path.resolve(__dirname, "../docs") + "/", art = ["map-art", "home-art"
   const col = (i) => M.cells[i].o, CP = [0, 74, 3, 79], pairs = CP.flatMap((a, i) => CP.slice(i + 1).map((b) => [a, b]));
   const ways = [{ k: "road", c: [74, 64, 65, 138, 139, 66], o: col(74) }, { k: "pontoon", c: [65, 138, 139, 66], o: col(74) }, { k: "road", c: way(0, 27), o: col(0) }, { k: "pontoon", c: [71, 135, 72], o: col(71) }, { k: "trail", c: way(70, 41), o: col(70) }];
   const late = chains(pairs.map(([a, b]) => way(a, b))).map((c) => ({ k: "wind", c })).concat(chains(pairs.map(([a, b]) => [a, b].map((n) => NB[n].filter((m) => M.cells[m].s)[0])).map(([a, b]) => way(a, b, true))).map((c) => ({ k: "slip", c })));
-  for (const [name, box, W2] of [["map", [40, 20, 920, 600], ways], ["z1", [78, 252, 300, 180], ways], ["z2", [404, 60, 300, 180], ways], ["road", [70, 400, 250, 150], ways], ["pon", [214, 400, 210, 126], ways], ["trail", [400, 250, 250, 150], ways], ["late", [40, 20, 920, 600], late], ["wind", [230, 170, 250, 150], late], ["slip", [560, 420, 250, 150], late]]) {
+  for (const [name, box, W2] of [["map", [40, 20, 920, 600], ways], ["z1", [78, 252, 300, 180], ways], ["z2", [404, 60, 300, 180], ways], ["road", [70, 400, 250, 150], ways], ["pon", [214, 400, 210, 126], ways], ["trail", [400, 250, 250, 150], ways], ["late", [40, 20, 920, 600], late], ["wind", [230, 170, 250, 150], late], ["slip", [560, 420, 250, 150], late], ["fog", [40, 20, 920, 600], ways], ["fogz", [340, 200, 250, 150], ways], ["sea1", [180, 20, 250, 150], []], ["sea2", [590, 395, 250, 150], []], ["smk1", [480, 220, 250, 150], []], ["smk2", [480, 220, 250, 150], []]]) {
     M.ways = W2;
+    /* what covers the map in this picture: fog as Salt sees it, captured sea, smoke of Arcana for others and for themselves */
+    M.cells.forEach((q) => { delete q.fog; delete q.smk; delete q.see; if (q.s) q.o = 0; });
+    const salt = col(0), seen = new Set(M.cells.flatMap((q, n) => (q.o === salt ? [n, ...NB[n]] : [])));
+    if (/fog|sea/.test(name)) [[[111, 93, 110], 0], [[117, 135], 79], [[137], 74]].forEach(([L, k]) => L.forEach((n) => (M.cells[n].o = col(k))));
+    if (/fog/.test(name)) M.cells.forEach((q, n) => { if (!seen.has(n)) q.fog = 1; });
+    if (/smk/.test(name)) [56, 57, 70, 69, 43, 30, 31].forEach((n) => { M.cells[n].smk = col(79); if (name === "smk2") M.cells[n].see = 1; });
     await p.evaluate(([M, box]) => {
       const W = 1200, H = Math.round((W * box[3]) / box[2]), col = (i) => M.cells[i].o || "#8a8f98", L = [];
       document.body.innerHTML = '<div id=w style="position:absolute;left:0;top:0;width:' + W + "px;height:" + H + 'px"><canvas id=c width=' + W * 1.7 + " height=" + H * 1.7 + ' style="display:block;width:' + W + "px;height:" + H + 'px"></canvas></div>';
       mapArt(document.getElementById("c"), Object.assign({}, M, { box }));
-      const put = (i, svg, z, x, y) => { const a = M.cells[i].p; L.push([a[1] + y + (z > 0.3 ? -3 : 0), '<g transform="translate(' + (a[0] + x) + " " + (a[1] + y - 8 * (z > 0.3 ? 0 : 0.5)) + ") scale(" + z + ')">' + svg + "</g>"]); };
+      const put = (i, svg, z, x, y) => { if (M.cells[i].fog || (M.cells[i].smk && !M.cells[i].see)) return; const a = M.cells[i].p; L.push([a[1] + y + (z > 0.3 ? -3 : 0), '<g transform="translate(' + (a[0] + x) + " " + (a[1] + y - 8 * (z > 0.3 ? 0 : 0.5)) + ") scale(" + z + ')">' + svg + "</g>"]); };
       const U = (i, id, x, y, z) => put(i, unitArt(id, col(i)), z || 0.25, x || 0, y || 0);
       ["frost:0", "forge:74", "thorn:3", "arcana:79"].forEach((q) => { const [st, i] = q.split(":"); put(+i, castleArt(+i === 74 ? "cap2" : "cap1", st, col(+i)), 0.36, 0, 0); });
       put(8, unitArt("gskel", GNEU), 0.28, 0, 9); put(45, unitArt("ggolem", GNEU), 0.3, 0, 9); put(52, unitArt("gslime", GNEU), 0.28, 0, 9); put(54, unitArt("gwolf", GNEU), 0.28, 0, 9);
       U(38, "foot", -9, 2); U(38, "foot", 0, 5); U(38, "siege", 10, -2, 0.28); U(24, "fighter"); U(63, "wizard", -5, 1); U(63, "priest", 6, 4);
       U(39, "dragon", 0, 0, 0.31); U(27, "fighter", -6, 0); U(27, "foot", 6, 4); U(16, "rogue"); U(5, "wizard"); U(12, "foot", -6, 0); U(12, "foot", 5, 3);
       U(46, "monster", 0, 0, 0.31); U(33, "foot"); U(9, "general", 0, 0, 0.387); U(57, "fighter"); U(69, "foot", -6, 0); U(69, "priest", 6, 3); U(84, "storm", 0, 0, 0.31);
+      if (M.cells[111].o) { U(111, "warship", 0, 4, 0.31); U(135, "warship", 0, 6, 0.31); }
+      if (M.cells[43].see || M.cells[43].smk) U(43, "rogue", 0, 2);
       put(29, bossArt("stone", true), 0.36, 0, 0); put(61, bossArt("stars", false), 0.36, 0, 0);
       document.getElementById("w").insertAdjacentHTML("beforeend", '<svg viewBox="' + box.join(" ") + '" width=' + W + " height=" + H + ' style="position:absolute;left:0;top:0;overflow:hidden">' + L.sort((a, b) => a[0] - b[0]).map((q) => q[1]).join("") + "</svg>");
     }, [M, box]);
@@ -68,6 +76,9 @@ const D = path.resolve(__dirname, "../docs") + "/", art = ["map-art", "home-art"
   h = h.replace("/*@@art@@*/", () => art + "\nvar DCOL = " + JSON.stringify(Object.fromEntries(Object.keys(HN).map((k) => [k, DC[HN[k]]]))) + ";");
   /* castles and towns are drawn live: the same files as in the game */
   const rd = (f) => fs.readFileSync(D + "boss-art/" + f, "utf8"), SM = JSON.parse(fs.readFileSync(D + "map-art/sample.json", "utf8"));
+  /* the piece of map on which the fog can be cleared */
+  const FB = [300, 170, 240, 160], near = (q) => { const v = q.d.replace(/[MZ]/g, "").split("L").map((z) => z.trim().split(" ").map(Number)), X = v.map((z) => z[0]), Y = v.map((z) => z[1]); return Math.max(...X) > FB[0] - 5 && Math.min(...X) < FB[0] + FB[2] + 5 && Math.max(...Y) > FB[1] - 5 && Math.min(...Y) < FB[1] + FB[3] + 5; };
+  h = h.replace("/*@@fogdata@@*/", () => "var FOGMAP = " + JSON.stringify({ box: FB, cells: M.cells.filter(near).map((q) => ({ d: q.d, p: q.p, t: q.t, s: q.s, r: q.r, o: q.s ? 0 : q.o, cap: q.cap })) }) + ";");
   h = h.replace("/*@@towns@@*/", () => rd("boss-art.js").split("var BOSSART")[0] + rd("castle-art.js") + rd("castle-styles.js") + rd("town-art.js") + "\nvar TOWNCELLS = " + JSON.stringify([74, 64, 75, 65, 51, 50, 49, 63].map((n) => ({ d: SM.cells[n].d, p: SM.cells[n].p }))) + ";");
   fs.writeFileSync(D + "map-art.html", h);
   console.log("docs/map-art.html", h.length);
