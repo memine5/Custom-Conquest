@@ -184,7 +184,7 @@ function setDraw(B) {
     '<label class="setrow"><input type="checkbox" id="set-mobfast"> Faster map in Mobile mode (rougher map edges)</label>' +
     '<p class="hint2">Mobile mode gives phones a bigger map, a side drawer, a big Next phase button and touch zoom. Auto turns it on for small touch screens.</p>' +
     '<label class="setrow"><input type="checkbox" id="set-enh"> Enhanced visuals</label>' +
-    '<p class="hint2">New graphics for units, castles, the map, cards and menus. Off keeps the classic look with emoji tokens. This only changes your own screen.</p>' +
+    '<p class="hint2">New graphics for units and castles, with animations for their moves, attacks and abilities. Off keeps the classic look with emoji tokens. This only changes your own screen.</p>' +
     '<label class="setrow">Animation speed <select id="set-anim" aria-label="Animation speed"><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>' +
     '<label class="setrow">Effects <select id="set-fxl" aria-label="Effects"><option value="auto">Auto</option><option value="full">Full</option><option value="light">Light</option><option value="min">Minimal</option></select></label>' +
     '<p class="hint2">Light keeps card pictures but leaves out sparks, screen dimming, speed trails and recruit scenes. Minimal shows only small pops and rings. Auto is Light in Mobile mode and Full otherwise.</p>' +
