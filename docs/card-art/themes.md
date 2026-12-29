@@ -68,3 +68,12 @@ cloak of shadows: smoke winds around each unit and becomes a hooded cloak with p
 shadow leap: units crouch, turn into a flock of shadows, jump in ONE big arc and land as themselves
 thieves' cut: in each smoke space a quick shadow hand pops up with a stolen coin and flicks it to the capital
 twin shadows: a card floats up, its shadow on the ground stands up and becomes the second card
+
+## Spark cards (his choices so far, the rest is still being asked)
+Who: fire that takes shape for a moment (wings, claws, angry faces), another shape per card, then normal fire again. Mood: furious and proud, a short breath in, then full force.
+- Ignite: one bright spark floats down, touches the ground, everything goes up at once
+- Hurl Torch: a real throw: the unit lights a torch, runs and throws, it spins, bounces once, sets the space alight
+- Wildfire: a ring of fire, the fire swells, bursts and rolls outward as one burning wave
+- Scorched Earth: giant wings of fire fly over the region and rain flames, behind them black ground with glowing cracks
+- Wall of Fire: pillars of fire shoot up one after another from one space to the other and join
+- Fireball: the sky glows, the ball falls straight down like a meteor
