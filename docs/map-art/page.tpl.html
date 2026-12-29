@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Map styles</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#14100f;color:#f0e4cf;font:17px/1.5 Georgia,"Times New Roman",serif}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 56px}h1{font-size:30px;margin:0 0 4px;color:#e9b44c}h2{font-size:22px;margin:40px 0 4px;color:#e9b44c}p{margin:0 0 12px;max-width:68ch}
+img{display:block;width:100%;height:auto;border:1px solid #5b4524;border-radius:8px}.z{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(max-width:620px){.z{grid-template-columns:1fr}}
+#own{min-height:44px;padding:0 18px;margin:0 0 14px;font:inherit;color:#f0e4cf;background:#2a1f16;border:1px solid #a97b32;border-radius:6px;cursor:pointer}#own:focus-visible{outline:3px solid #ffd877;outline-offset:2px}
+#ter{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}#ter figure{margin:0;text-align:center}#ter canvas{display:block;width:100%;aspect-ratio:78/73;border-radius:8px}figcaption{margin-top:4px}
+</style></head><body><main><h1>The new map</h1>
+<p>Painted cartoon land with the borders the game has now: straight lines around every space, dark for neutral spaces and in the owner's colour, with a light line inside, for owned ones.</p>
+<img alt="A whole map for four kingdoms in the painted style, with units, castles and two bosses on it" src="@@map@@">
+<h2>Closer</h2><div class="z"><img alt="The red kingdom and a swamp with units, zoomed in" src="@@z1@@"><img alt="Desert, meadow and shrubland with units, zoomed in" src="@@z2@@"></div>
+<h2>Every kind of region</h2><p>Scenery stands along the edges and stays inside its own space, so the middle is free for units.</p>
+<button id="own" type="button" aria-pressed="false">Show as owned</button><div id="ter"></div>
+</main><script>
+/*@@art@@*/
+var NAMES = { plains: "Plains", forest: "Forest", desert: "Desert", mountain: "Mountains", marsh: "Swamp", tundra: "Tundra", volcanic: "Volcano", jungle: "Jungle", badlands: "Badlands", moor: "Flower fields", crimson: "Red woods", steppe: "Grassland", saltflat: "Salt flats", obsidian: "Wasteland", spore: "Mushroom grove", mire: "Bog", savanna: "Savanna", heath: "Shrubland", cliffs: "Cliffs", canyon: "Canyon", orchard: "Orchard", glow: "Caves", twilight: "Valley", ironwood: "Dark forest", barrens: "Frozen lake", dell: "Meadow", dungeon: "Dungeon" };
+var box = document.getElementById("ter"), COL = ["#d9483f", "#3f8fe0", "#4fae55", "#9a5ed0"], owned = false;
+function terDraw() {
+  box.querySelectorAll("canvas").forEach(function (cv, n) {
+    var v = [], i, X = n * 100 + 7;
+    for (i = 0; i < 6; i++) { var a = (i / 6) * 6.283 + 0.3; v.push((X + 36 * Math.cos(a)).toFixed(1) + " " + (33 * Math.sin(a)).toFixed(1)); }
+    mapArt(cv, { box: [X - 39, -36.5, 78, 73], cells: [{ d: "M" + v.join("L") + "Z", p: [X, 0], t: cv.dataset.t, s: 0, r: 1, o: owned ? COL[n % 4] : 0 }] });
+  });
+}
+Object.keys(NAMES).forEach(function (t) { var f = document.createElement("figure"), cv = document.createElement("canvas"), k = document.createElement("figcaption"); cv.width = 468; cv.height = 438; cv.dataset.t = t; k.textContent = NAMES[t]; f.append(cv, k); box.append(f); });
+terDraw();
+document.getElementById("own").onclick = function () { owned = !owned; this.setAttribute("aria-pressed", owned); this.textContent = owned ? "Show as neutral" : "Show as owned"; terDraw(); };
+</script></body></html>
