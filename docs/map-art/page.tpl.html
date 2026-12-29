@@ -6,10 +6,13 @@ main{max-width:1240px;margin:0 auto;padding:24px 16px 56px}h1{font-size:30px;mar
 img{display:block;width:100%;height:auto;border:1px solid #5b4524;border-radius:8px}.z{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(max-width:620px){.z{grid-template-columns:1fr}}
 #own{min-height:44px;padding:0 18px;margin:0 0 14px;font:inherit;color:#f0e4cf;background:#2a1f16;border:1px solid #a97b32;border-radius:6px;cursor:pointer}#own:focus-visible{outline:3px solid #ffd877;outline-offset:2px}
 #ter{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}#ter figure{margin:0;text-align:center}#ter canvas{display:block;width:100%;aspect-ratio:78/73;border-radius:8px}figcaption{margin-top:4px}
+#homes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}#homes figure{margin:0;text-align:center}.one{max-width:760px}
 </style></head><body><main><h1>The new map</h1>
 <p>Painted cartoon land with the borders the game has now: straight lines around every space, dark for neutral spaces and in the owner's colour, with a light line inside, for owned ones.</p>
 <img alt="A whole map for four kingdoms in the painted style, with units, castles and two bosses on it" src="@@map@@">
-<h2>Closer</h2><div class="z"><img alt="The red kingdom and a swamp with units, zoomed in" src="@@z1@@"><img alt="Desert, meadow and shrubland with units, zoomed in" src="@@z2@@"></div>
+<h2>Closer</h2><div class="z"><img alt="The red Forge kingdom and a swamp with units, zoomed in" src="@@z1@@"><img alt="Desert, meadow and shrubland with units, zoomed in" src="@@z2@@"></div>
+<h2>Homelands by deck</h2><p>Each deck has its own ground, houses and things from its cards. Roofs and borders keep the owner's colour. Each picture shows the capital and two spaces next to it.</p><div id="homes">@@homes@@</div>
+<h2>Dungeons</h2><p>A dungeon is the First Guardian's vault: his stone and golden battlements, his gate with the lock, and the ring of the lock in the floor where the guardians stand.</p><img class="one" alt="A dungeon drawn as a vault, with a Vault Sentry in front of the gate" src="@@vault@@">
 <h2>Every kind of region</h2><p>Scenery stands along the edges and stays inside its own space, so the middle is free for units.</p>
 <button id="own" type="button" aria-pressed="false">Show as owned</button><div id="ter"></div>
 </main><script>

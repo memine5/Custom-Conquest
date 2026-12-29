@@ -4,14 +4,14 @@
    neutral, the owner's colour with a light line inside when owned.
    GROUND = colours of a terrain and its little strokes, SCEN = what stands along the edges of a space, IT = the drawings. The middle stays free. */
 var GROUND = {
-  /* main, light patches, dark patches, strokes: g grass, s sand, c cracks, w water, n none, v veins */
+  /* main, light patches, dark patches, strokes: g grass, s sand, c cracks, w water, n none, v veins, f slabs, d dots in the fifth colour */
   plains: ["#8fb457", "#a5c76a", "#7aa048", "g"], forest: ["#4f8a48", "#62a056", "#3d7139", "g"], desert: ["#e6c57e", "#f2d99b", "#d3aa60", "s"], mountain: ["#9c9a8c", "#b3b1a2", "#838174", "c"],
   marsh: ["#5f8a6c", "#76a07c", "#4a7059", "w"], tundra: ["#dfeaf0", "#f6fbfd", "#c3d5e0", "s"], volcanic: ["#54403e", "#6b524d", "#3f2f2f", "v"], jungle: ["#2f9a56", "#48b56a", "#217a43", "g"],
   badlands: ["#c06a40", "#d68456", "#a15332", "c"], moor: ["#8f9f6a", "#a9b67e", "#77885a", "g"], crimson: ["#8f4a44", "#a86052", "#743836", "g"], steppe: ["#d2bb52", "#e5d06c", "#b69d3e", "g"],
   saltflat: ["#ece6d8", "#faf7ee", "#d3cbb9", "c"], obsidian: ["#4d4b58", "#605e6c", "#3a3844", "c"], spore: ["#a8689c", "#c07fb2", "#8b5282", "g"], mire: ["#66702f", "#7d8840", "#4f5824", "w"],
   savanna: ["#e0a24c", "#eeb865", "#c5863a", "g"], heath: ["#b59a78", "#c9b08d", "#9a8163", "g"], cliffs: ["#a9b9a2", "#bfcdb8", "#8c9d87", "c"], canyon: ["#a87a45", "#c0935c", "#8b6136", "c"],
   orchard: ["#a9c94c", "#bedb65", "#90ae3a", "g"], glow: ["#3d6f78", "#4e8890", "#2d565f", "c"], twilight: ["#7a6f9e", "#9185b4", "#645a86", "g"], ironwood: ["#75694f", "#897c5e", "#5f553f", "g"],
-  barrens: ["#d3dcd9", "#e6edea", "#b8c6c4", "n"], dell: ["#83bb6a", "#9bd07e", "#6da457", "g"], dungeon: ["#6d6259", "#81756a", "#564c45", "c"],
+  barrens: ["#d3dcd9", "#e6edea", "#b8c6c4", "n"], dell: ["#83bb6a", "#9bd07e", "#6da457", "g"],
 };
 var MAPINK = "#231a26";
 function mapRnd(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
@@ -59,7 +59,6 @@ var IT = {
   icecrack: { w: 13, h: 7, f: function (c) { MP(c, "M-14 0C-13-6-4-7 1-6C8-7 14-4 14 0C11 4-10 4-14 0Z", "#d8eef8", 1.1); ML(c, "M-9-1L-3-3L1 0L7-3.4M-3-3L-1.6-5M1 0L0 2.4", "#7ea7c0", 1.2); } }, icespike: { w: 7, h: 15, f: function (c) { MS(c, 7); MP(c, "M-7 0L-5-8L-2-4L1-16L4-6L6-8L8 0Z", "#e6f6fd", 1.3); MP(c, "M1-16L4-6L6-8L8 0H2Z", "#a4c8dc", 0); } },
   house: { w: 9, h: 15, f: function (c, own) { MS(c, 9); MP(c, "M-7 0V-8H7V0Z", "#ecdcbc"); MP(c, "M2 0V-8H7V0Z", "#c7b18a", 0); MP(c, "M-9-7L-5-15H5L9-7Z", own || "#b5563f"); MP(c, "M1-15H5L9-7H3Z", "rgba(20,14,30,.3)", 0); MP(c, "M-2 0V-5H1.6V0Z", "#5f3f2a", 1.1); } },
   field: { w: 12, h: 7, f: function (c) { MP(c, "M-12 2L-8-7L11-8L13 1Z", "#9c6b3d", 1.1); ML(c, "M-7 1L-4.6-6.6M-1.6 1L0-7M4-0.4L4.8-7.4M9 0L8.6-7.4", "#6f4526", 1.4); } }, wheat: { w: 12, h: 7, f: function (c) { MP(c, "M-12 2L-8-7L11-8L13 1Z", "#e4bf4e", 1.1); ML(c, "M-7 1L-4.6-6.6M-1.6 1L0-7M4-0.4L4.8-7.4M9 0L8.6-7.4", "#b98a2a", 1.4); } },
-  arch: { w: 13, h: 22, f: function (c) { MS(c, 14); MP(c, "M-13 0V-13C-13-25 13-25 13-13V0Z", "#8f8678", 1.9); MP(c, "M4-21.6C10-20 13-17 13-13V0H7V-12C7-16 6-19 4-21.6Z", "#655d52", 0); MP(c, "M-7 0V-11C-7-18 7-18 7-11V0Z", "#17111c", 1.4); ML(c, "M-13-7H-7M-12-15L-6-13M0-22V-16M12-15L6-13M13-7H7", MAPINK, 1); MP(c, "M-10 3L-8 0H8L10 3Z", "#b0a695", 1.2); } },
 };
 /* terrain -> things for the back of a space, things low enough for the front */
 var SCEN = {
@@ -100,10 +99,15 @@ function mapArt(cv, M) {
     var g = GROUND[q.t] || GROUND.plains, j, a, R;
     c.save(); one(q); c.fillStyle = g[0]; c.fill(); c.clip();
     c.globalAlpha = 0.5;
-    for (j = 0; j < 17; j++) { a = mapRnd(n * 31 + j) * 6.283; R = 34 * Math.sqrt(mapRnd(n * 17 + j)); blob(q.p[0] + Math.cos(a) * R, q.p[1] + Math.sin(a) * R, 4 + 7 * mapRnd(n + j * 3), g[1 + (j % 2)], n * 7 + j); }
+    for (j = 0; j < 17; j++) { a = mapRnd(n * 31 + j) * 6.283; R = 34 * Math.sqrt(mapRnd(n * 17 + j + 333)); blob(q.p[0] + Math.cos(a) * R, q.p[1] + Math.sin(a) * R, 4 + 7 * mapRnd(n + j * 3), g[1 + (j % 2)], n * 7 + j); }
     c.globalAlpha = 1;
-    for (j = 0; j < (g[3] === "n" ? 0 : 22); j++) {
-      x = q.p[0] + (mapRnd(n * 13 + j) - 0.5) * 64; y = q.p[1] + (mapRnd(n * 19 + j) - 0.5) * 60; c.beginPath();
+    /* slabs of stone */
+    if (g[3] === "f") for (j = 0; j < 9; j++) { y = q.p[1] - 42 + j * 9.4; c.beginPath(); c.moveTo(q.p[0] - 44, y); c.lineTo(q.p[0] + 44, y); for (i = 0; i < 8; i++) { x = q.p[0] - 44 + i * 12.4 + (j % 2) * 6 + 3 * mapRnd(n + j * 9 + i); c.moveTo(x, y); c.lineTo(x, y + 9.4); } stroke(g[2], 1.1); }
+    /* in front of the vault: the ring of the lock, let into the floor */
+    if (q.t === "dungeon") { x = q.p[0]; y = q.p[1] + 11; [["#2c2521", 3.8], ["#b98d30", 2]].forEach(function (z) { c.beginPath(); c.ellipse(x, y, 13, 6.6, 0, 0, 6.283); for (i = 0; i < 8; i++) { var A = (i + 0.5) * 0.7854; c.moveTo(x + 13 * Math.cos(A), y + 6.6 * Math.sin(A)); c.lineTo(x + 16 * Math.cos(A), y + 8.4 * Math.sin(A)); } stroke(z[0], z[1]); }); }
+    for (j = 0; j < (g[3] === "n" || g[3] === "f" ? 0 : 22); j++) {
+      x = q.p[0] + (mapRnd(n * 13 + j) - 0.5) * 64; y = q.p[1] + (mapRnd(n * 19 + j + 777) - 0.5) * 60; c.beginPath();
+      if (g[3] === "d") { c.arc(x, y, j % 4 ? 0.7 : 1.2, 0, 6.283); c.globalAlpha = 0.8; c.fillStyle = g[4]; c.fill(); c.globalAlpha = 1; continue; }
       if (g[3] === "s") { c.moveTo(x - 5, y); c.quadraticCurveTo(x, y - 2.4, x + 6, y - 0.4); }
       else if (g[3] === "c" || g[3] === "v") { c.moveTo(x, y); c.lineTo(x + 2.6, y + 1.2); c.lineTo(x + 4, y + 3.4); }
       else if (g[3] === "w") { c.moveTo(x - 3.4, y); c.lineTo(x + 3.4, y); }
@@ -124,22 +128,21 @@ function mapArt(cv, M) {
   var all = [];
   C.forEach(function (q, n) {
     if (q.s) return;
-    if (q.t === "dungeon") { all.push([q.p[0], q.p[1] + 10, "arch", 0.95]); return; }
     if (q.cap) return;
-    var S = (SCEN[q.t] || SCEN.plains).map(function (z) { return z.split(" "); }), put = [], j, r, pad = q.o ? 6 : 4;
+    var S = (SCEN[q.t] || SCEN.plains).map(function (z) { return z.split(" "); }), put = [], j, r, pad = q.o ? 6 : 4, hm = /^(h-|dun)/.test(q.t), use = {}, gap = hm ? 13 : 9;
     /* first the thing the terrain is known for, at the back and as big as it fits; then smaller things all around */
-    var free = function (x, y, w) { return !put.some(function (o) { return Math.abs(o[0] - x) < (o[2] + w) * 0.9 && Math.abs(o[1] - y) < 9; }); };
+    var free = function (x, y, w) { return !put.some(function (o) { return Math.abs(o[0] - x) < (o[2] + w) * 0.9 && Math.abs(o[1] - y) < gap; }); };
     var big = S[0][0], bt = IT[big], bs = 0, bx, by;
-    for (r = 0.86; r > 0.44 && !bs; r -= 0.06) for (j = 0; j < 27 && !bs; j++) { bx = q.p[0] + (j % 9 - 4) * 4 * (mapRnd(n) < 0.5 ? -1 : 1); by = q.p[1] - 6 - 3 * Math.floor(j / 9); if (inside(q, bx - bt.w * r, by, pad) && inside(q, bx + bt.w * r, by, pad) && inside(q, bx, by - bt.h * r, pad - 1)) bs = r; }
-    if (bs) { put.push([bx, by, bt.w * bs]); all.push([bx, by, big, bs, 0]); }
+    for (r = big === "vault" ? 1.4 : 0.86; r > 0.44 && !bs; r -= 0.06) for (j = 0; j < 27 && !bs; j++) { bx = q.p[0] + (j % 9 - 4) * 4 * (mapRnd(n) < 0.5 ? -1 : 1); by = q.p[1] - (big === "vault" ? 1 : 6) - 3 * Math.floor(j / 9); if (inside(q, bx - bt.w * r, by, pad) && inside(q, bx + bt.w * r, by, pad) && inside(q, bx, by - bt.h * r, pad - 1)) bs = r; }
+    if (bs) { put.push([bx, by, bt.w * bs]); all.push([bx, by, big, bs, q.o]); use[big] = 2; }
     for (j = 0; j < 16; j++) {
-      var a = (j * 5 % 16) / 16 * 6.283 + mapRnd(n) * 2, dx = Math.cos(a), dy = Math.sin(a), T = S[dy > 0.3 ? 1 : 0], id = T[Math.floor(mapRnd(n * 5 + j * 3) * T.length)], t = IT[id], z = 0.62 + 0.14 * mapRnd(n * 3 + j), w = t.w * z, h = t.h * z, ok = false;
+      var a = (j * 5 % 16) / 16 * 6.283 + mapRnd(n) * 2, dx = Math.cos(a), dy = Math.sin(a), T = S[dy > 0.3 ? 1 : 0], id = hm ? T.slice().sort(function (a, b) { return (use[a] || 0) - (use[b] || 0); })[0] : T[Math.floor(mapRnd(n * 5 + j * 3) * T.length)], t = IT[id], z = 0.62 + 0.14 * mapRnd(n * 3 + j), w = t.w * z, h = t.h * z, ok = false;
       for (r = 38; r > 13 && !ok; r -= 1) { x = q.p[0] + dx * r; y = q.p[1] + dy * r + h * 0.35; ok = inside(q, x - w, y, pad) && inside(q, x + w, y, pad) && inside(q, x, y - h, pad - 1) && inside(q, x, y + 1, pad); }
       if (!ok) continue;
       /* the units stand in the middle */
       if (Math.abs(x - q.p[0]) < 9 + w && y > q.p[1] - 9 && y - h < q.p[1] + 13) continue;
       if (!free(x, y, w)) continue;
-      put.push([x, y, w]); all.push([x, y, id, z, id === "house" ? q.o : 0]);
+      use[id] = (use[id] || 0) + 1; put.push([x, y, w]); all.push([x, y, id, z, q.o]);
       if (put.length > 6) break;
     }
   });
