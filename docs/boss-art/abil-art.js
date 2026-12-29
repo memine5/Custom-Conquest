@@ -633,7 +633,7 @@ function abilScene(svg, bk, fr, id, v) {
   var A = ABIL[id], B = A.box, cs = [bk.getContext("2d"), fr.getContext("2d")];
   svg.setAttribute("viewBox", B.join(" "));
   svg.innerHTML = A.cast.map(function (a, i) {
-    var o = a[3] || {}, c = a[1] === "o" ? ABO : ABE, z = AZ[a[2]], rx = ((UNITART[a[0]] || {}).rx || 44) * z, m = ABART[a[0]] ? ABART[a[0]](c) : unitArt(a[0], c, o.shape || "ram");
+    var o = a[3] || {}, c = a[1] === "o" ? ABO : a[1] === "e" ? ABE : a[1], z = AZ[a[2]], rx = ((UNITART[a[0]] || {}).rx || 44) * z, m = ABART[a[0]] ? ABART[a[0]](c) : unitArt(a[0], c, o.shape || "ram");
     return '<g><ellipse rx="' + rx + '" ry="' + 8 * z + '" cy="' + -z + '" fill="' + c + '" fill-opacity=".3" stroke="' + BA.o + '" stroke-width="' + 5 * z + '"/><ellipse rx="' + rx + '" ry="' + 8 * z + '" cy="' + -z + '" fill="none" stroke="' + c + '" stroke-width="' + 2.8 * z + '"/></g>' + (o.clip ? '<clipPath id="abcl' + i + '"><rect x="' + B[0] + '" y="' + (B[1] - 200) + '" width="' + B[2] + '" height="10"/></clipPath><g clip-path="url(#abcl' + i + ')"><g>' + m + "</g></g>" : "<g>" + m + "</g>");
   }).join("");
   var ring = [], fig = [], cl = [], n = 0;

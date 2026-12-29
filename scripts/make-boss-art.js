@@ -1,4 +1,4 @@
-/* Builds docs/boss-art.html, the review page of the boss figures: docs/boss-art/page.tpl.html + boss-art.js, unit-art.js, castle-art.js, castle-styles.js, attack-art.js, guard-art.js, elite-art.js, come-art.js, boss-anim.js and abil-art.js (the drawings and attacks) + map.webp */
+/* Builds docs/boss-art.html, the review page of the boss figures: docs/boss-art/page.tpl.html + boss-art.js, unit-art.js, castle-art.js, castle-styles.js, attack-art.js, guard-art.js, elite-art.js, come-art.js, boss-anim.js, abil-art.js and abil-boss.js (the drawings and attacks) + map.webp */
 const fs = require("fs"),
   path = require("path"),
   D = path.join(__dirname, "../docs/boss-art/");
@@ -16,6 +16,6 @@ const KIT = "var KIT=(function(){" + kit.map((k) => k.s).join("\n") + "\nreturn 
 const html = rd("page.tpl.html", "utf8")
   .replace("%MAP%", () => "data:image/webp;base64," + rd("map.webp").toString("base64"))
   .replace("%ART%", () => rd("boss-art.js", "utf8"))
-  .replace("%UNITS%", () => rd("unit-art.js", "utf8") + rd("castle-art.js", "utf8") + rd("castle-styles.js", "utf8") + KIT + rd("attack-art.js", "utf8") + rd("guard-art.js", "utf8") + rd("elite-art.js", "utf8") + rd("come-art.js", "utf8") + rd("boss-anim.js", "utf8") + rd("boss-anim2.js", "utf8") + rd("boss-anim3.js", "utf8") + rd("first-guardian.js", "utf8") + rd("ascend-anim.js", "utf8") + rd("castle-anim.js", "utf8") + rd("abil-art.js", "utf8"));
+  .replace("%UNITS%", () => rd("unit-art.js", "utf8") + rd("castle-art.js", "utf8") + rd("castle-styles.js", "utf8") + KIT + rd("attack-art.js", "utf8") + rd("guard-art.js", "utf8") + rd("elite-art.js", "utf8") + rd("come-art.js", "utf8") + rd("boss-anim.js", "utf8") + rd("boss-anim2.js", "utf8") + rd("boss-anim3.js", "utf8") + rd("first-guardian.js", "utf8") + rd("ascend-anim.js", "utf8") + rd("castle-anim.js", "utf8") + rd("abil-art.js", "utf8") + rd("abil-boss.js", "utf8"));
 fs.writeFileSync(D + "../boss-art.html", html);
 console.log("docs/boss-art.html", html.length);
