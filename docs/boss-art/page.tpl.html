@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Boss and unit art</title>
-<meta name="claude:search" content="Review page for the new figures of the board game Custom Conquest: 10 units and 11 elites with their attack, block, death, move and recruit animations, five dungeon guardians in a neutral, a friendly and a corrupted version, 11 elites and the Abomination in the colour of their owner, a Storm surge on land and at sea, 19 world bosses with their Worldbound versions and the four stages of the Faceless One. The Juggernaut switches between a ram and a trebuchet. The figures also stand on a picture of the game map, next to the emoji tokens.">
+<meta name="claude:search" content="Review page for the new figures of the board game Custom Conquest: 10 units and 11 elites with their attack, block, death, move and recruit animations, nine dungeon guardians in a neutral, a friendly and a corrupted version, 11 elites and the Abomination in the colour of their owner, a Storm surge on land and at sea, 19 world bosses with their Worldbound versions and the four stages of the Faceless One. The Juggernaut switches between a ram and a trebuchet. The figures also stand on a picture of the game map, next to the emoji tokens.">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--sea:#123543;--deep:#0c2530;--ink:#f4ecd8;--soft:#bcd0d2;--sand:#e0bd72;--red:#d8574d}
@@ -196,11 +196,11 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 </div></section>
 <section class="band"><div class="in">
  <h2>Storm surge</h2>
- <p>An enemy moves in next to a Storm Elemental. A light breeze passes over every space it can reach, then the storm breaks over the space with the enemy: leaves and dust on land, waves and spray at sea. The lightning lands together with the damage.</p>
+ <p>An enemy moves in next to a Storm Elemental. A light breeze passes over every space it can reach, then the storm breaks over the space with the enemy: leaves and dust on land, waves and spray at sea. The lightning lands together with the damage. When the roll misses, only the storm over the space plays, without lightning.</p>
  <p>The range has a new look too: a wind line in the colour of the owner around all spaces it reaches and its own space. It blows in once and then holds still.</p>
  <div class="two">
-  <div class="tools"><div class="scene" id="sg-land"><img alt="Part of the map around a land space"><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><svg viewBox="0 0 1 1" aria-hidden="true"></svg><canvas aria-hidden="true"></canvas></div><div class="row"><button class="go" data-sg="land">Play on land</button><button data-rg="land">Show the range</button></div></div>
-  <div class="tools"><div class="scene" id="sg-sea"><img alt="Part of the map around a sea space"><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><svg viewBox="0 0 1 1" aria-hidden="true"></svg><canvas aria-hidden="true"></canvas></div><div class="row"><button class="go" data-sg="sea">Play at sea</button><button data-rg="sea">Show the range</button></div></div>
+  <div class="tools"><div class="scene" id="sg-land"><img alt="Part of the map around a land space"><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><svg viewBox="0 0 1 1" aria-hidden="true"></svg><canvas aria-hidden="true"></canvas></div><div class="row"><button class="go" data-sg="land">Play a hit</button><button data-sm="land">Play a miss</button><button data-rg="land">Show the range</button></div></div>
+  <div class="tools"><div class="scene" id="sg-sea"><img alt="Part of the map around a sea space"><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><svg viewBox="0 0 1 1" aria-hidden="true"></svg><canvas aria-hidden="true"></canvas></div><div class="row"><button class="go" data-sg="sea">Play a hit</button><button data-sm="sea">Play a miss</button><button data-rg="sea">Show the range</button></div></div>
  </div>
 </div></section>
 <section class="band deep"><div class="in">
@@ -211,7 +211,7 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 </div></section>
 <section class="band"><div class="in">
  <h2>The dungeon guardians</h2>
- <p>Five looks. Each guardian gets one at random when it appears and keeps it, whatever its dice are. The stronger its highest die, the bigger it is. A guardian in its dungeon is neutral and wears nothing of a kingdom. A friendly one from the Beast deck wears a piece in the colour of its owner. A corrupted one belongs to the god. They are also in the lists of attacks and moves above.</p>
+ <p>Nine looks. Each guardian gets one at random when it appears and keeps it, whatever its dice are. The stronger its highest die, the bigger it is. A guardian in its dungeon is neutral and wears nothing of a kingdom. A friendly one from the Beast deck wears a piece in the colour of its owner. A corrupted one belongs to the god. The Beast boss only calls Dire Wolves. They are also in the lists of attacks and moves above.</p>
  <div class="row" id="g-g"><b>The guardians are</b></div>
  <div class="row" id="g-z"><b>Their highest die</b></div>
  <div class="row cols"></div>
@@ -248,7 +248,7 @@ spark:["Spark","A tyrant of coal with a burning heart and wings of fire.","a sec
 nature:["Nature","A great open rose instead of a head, thorny vines for arms and roots for feet.","an arch of thorns, antlers in bloom and seed pods that watch you"],
 arcana:["Arcana","A magus with stars where the face should be, holding a comet.","two great circles of magic, a crown and four open spellbooks"],
 forge:["Forge","A rusty machine with a furnace belly, a hammer and a saw blade.","two cannons, more chimneys, spikes and a burning crown"],
-illusion:["Illusion","A wraith climbing out of its own mirror, with half a smile.","two more mirrors with copies inside and a crown of glass"],
+illusion:["Illusion","A crooked magician in a suit and top hat, far too tall and without a face, in front of his own mirror.","two more mirrors with copies of him inside and a crown of glass around his hat"],
 fate:["Fate","Paper and ink with nothing written on its face. It flickers like a broken picture.","a broken clock behind it, dice and a crown"],
 momentum:["Momentum","A war horse made of wind, always in full gallop.","a horn, a wing of storm, lightning and golden armour"],
 blood:["Blood","A mass of flesh, limbs and bones with many mouths. It holds on to the ground with thin tentacles.","what it has eaten: spears, helmets, a shield, a horse skull and a soldier who still reaches out of it"],
@@ -344,7 +344,7 @@ sea:{sea:1,box:[660,0,500,420],from:[1040,190],enter:[735,105],at:[846,192],to:0
 const SC={};for(const k in SG){const W=SG[k],E=$("sg-"+k),im=E.querySelector("img"),v=E.querySelector("svg"),[cr,cb,cv]=E.querySelectorAll("canvas"),[x,y,w,h]=W.box;
  im.src=document.querySelector(".map img").src;im.style.cssText=`width:${MW/w*100}%;left:${-x/w*100}%;top:${-y/h*100}%`;v.setAttribute("viewBox",W.box.join(" "));
  const sc=surgeScene(v,cv,cb,cr,W,{cs:"#3f8fe0",ce:"#d8574d"});SC[k]=sc;fit(cv,1.5);sc.draw(0);sc.range.draw(9);
- document.querySelector(`[data-sg=${k}]`).onclick=()=>play(cv,sc,1);document.querySelector(`[data-rg=${k}]`).onclick=()=>play(cr,sc.range,1)}
+ document.querySelector(`[data-sg=${k}]`).onclick=()=>{W.miss=0;play(cv,sc,1)};document.querySelector(`[data-sm=${k}]`).onclick=()=>{W.miss=1;play(cv,sc,1)};document.querySelector(`[data-rg=${k}]`).onclick=()=>play(cr,sc.range,1)}
 /* moves over the map: one way on land, one at sea, both turn round once */
 const MV={land:{box:[180,410,480,360],pts:[[262,560],[395,640],[518,705],[515,560],[395,545]]},sea:{box:[690,0,480,360],pts:[[1096,322],[1040,190],[846,200],[772,90],[985,82]]}},
 MS={u:"stone",n:4,b:0,s:MVSPD,g:"o",z:12},mscene=()=>{const V=MV[MOVE[MS.u].sea?"sea":"land"],W=isB(MS.u)?{box:[V.box[0]-(MS.b?45:20),V.box[1]-(MS.b?92:50),MS.b?560:510,MS.b?420:382.5],pts:V.pts}:V,[x,y,w,h]=W.box,im=document.querySelector("#mscene img");
@@ -383,7 +383,7 @@ CA.forEach(i=>{const b=document.createElement("button");b.textContent=nm(i);b.da
 $("ktake").onclick=()=>keep("take");$("kgrow").onclick=()=>keep("grow");
 sty();
 /* tests look at single moments */
-window.ArtTest={abil:(o,t)=>{Object.assign(AS,o);const s=abil(0);s.draw(t);return s.T},keep:(o,t,s)=>{Object.assign(KS,o);if(s){CASTLE.s=s;sty()}keep();const x=kscene();x.draw(t);return x.t},sty:s=>{CASTLE.s=s;sty()},come:(o,t)=>{Object.assign(CS,o);const s=come(0);s.draw(t<0?s.T-t:t*s.T);return s.T},move:(o,t)=>{Object.assign(MS,o);const s=move(0);s.draw(t<0?s.T-t:t*s.T);return s.T},scene:(o,t)=>{Object.assign(FS,o);fight(0);const s=scene();s.draw(t);return s.hit},surge:(k,t)=>SC[k].draw(t),range:(k,t)=>SC[k].range.draw(t),running:()=>RUN.size};
+window.ArtTest={abil:(o,t)=>{Object.assign(AS,o);const s=abil(0);s.draw(t);return s.T},keep:(o,t,s)=>{Object.assign(KS,o);if(s){CASTLE.s=s;sty()}keep();const x=kscene();x.draw(t);return x.t},sty:s=>{CASTLE.s=s;sty()},come:(o,t)=>{Object.assign(CS,o);const s=come(0);s.draw(t<0?s.T-t:t*s.T);return s.T},move:(o,t)=>{Object.assign(MS,o);const s=move(0);s.draw(t<0?s.T-t:t*s.T);return s.T},scene:(o,t)=>{Object.assign(FS,o);fight(0);const s=scene();s.draw(t);return s.hit},surge:(k,t,m)=>{SG[k].miss=m||0;SC[k].draw(t)},range:(k,t)=>SC[k].range.draw(t),running:()=>RUN.size};
 $("play").onclick=()=>go($("mp"));
 document.addEventListener("click",e=>{if(e.target.closest("#jsw"))return jug(S.jug?0:1);const f=e.target.closest(".fig");if(f)go(f)});
 map();

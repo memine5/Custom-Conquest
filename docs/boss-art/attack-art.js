@@ -680,7 +680,7 @@ function atkScene(svg, cv, o) {
   /* when something rolling over the ground from x0 (at t0) gets to x: it meets every target at its hit */
   S.tx = function (x, x0, t0) { return x <= xs[0] ? t0 + ((HT[0] - t0) * (x - x0)) / (xs[0] - x0) : HT[0] + ((x - xs[0]) / 70) * lag; };
   /* the beam stops on a block, and hits the empty ground when the target steps away */
-  if (miss && o.a === "priest") {
+  if (miss && (o.a === "priest" || o.a === "gsentry")) {
     var away = /^(fighter|rogue|warship|siege|storm)$/.test(o.d) || D.away;
     S.x = ART - (away ? 26 : 0);
     if (away) S.y = ARG;
@@ -1145,7 +1145,8 @@ function surgeWeather(c, t, W, back) {
     }
     c.globalAlpha = 1;
   });
-  /* lightning lands with the damage and again right after */
+  /* lightning lands with the damage and again right after; when the roll misses there is none */
+  if (W.miss) { c.globalAlpha = 1; return; }
   [[0, 0.2, 5], [0.34, 0.14, 3.6]].forEach(function (q, k) {
     var h = SURGE_HIT + q[0];
     if (t > h - 0.05 && t < h + q[1]) abolt(c, W.at[0] + (k ? 34 : -26), Math.max(W.box[1] - 8, W.at[1] - 190), W.at[0], W.at[1] - 16, Math.floor(t * 22) + k * 30, q[2]);
@@ -1301,9 +1302,9 @@ function surgeScene(svg, cv, cb, cr, W, o) {
   svg.innerHTML = "<g>" + ring(o.cs) + "</g><g>" + unitArt("storm", o.cs) + "</g><g>" + ring(o.ce) + "</g><g>" + unitArt(id, o.ce) + "</g>";
   var g = svg.children, on = [cb.getContext("2d"), cv.getContext("2d")];
   var draw = function (t) {
-    var F = W.from, m = akf(t, [0.05, 0, 0.8, 1]), x = W.enter[0] + (W.at[0] - W.enter[0]) * m, y = W.enter[1] + (W.at[1] - W.enter[1]) * m, h = ahurt(id, t, SURGE_HIT, 0), run = m > 0 && m < 1 ? Math.sin(t * 22) : 0;
+    var F = W.from, m = akf(t, [0.05, 0, 0.8, 1]), x = W.enter[0] + (W.at[0] - W.enter[0]) * m, y = W.enter[1] + (W.at[1] - W.enter[1]) * m, h = W.miss ? {} : ahurt(id, t, SURGE_HIT, 0), run = m > 0 && m < 1 ? Math.sin(t * 22) : 0;
     /* the wind shakes it, the lightning throws it back */
-    var sw = abump(t, 1.6, 2, 2.6, 3.3) * Math.sin(t * 13), P = { x: h.x, r: (h.r || 0) + sw * (W.sea ? 9 : 5), y: -Math.abs(run) * 5 + (W.sea ? sw * 4 : 0), k: { "k-ll": [run * 28, -7, 24], "k-lr": [-run * 28, 8, 24] } }, flip = W.at[0] > W.enter[0] ? 0 : 1;
+    var sw = abump(t, 1.6, 2, 2.6, 3.3) * Math.sin(t * 13), P = { x: h.x || 0, r: (h.r || 0) + sw * (W.sea ? 9 : 5), y: -Math.abs(run) * 5 + (W.sea ? sw * 4 : 0), k: { "k-ll": [run * 28, -7, 24], "k-lr": [-run * 28, 8, 24] } }, flip = W.at[0] > W.enter[0] ? 0 : 1;
     var q = ATK.storm.at(akf(t, [0.7, 0, 1.0, 0.68, 1.75, 0.94, 2.05, 1.12, 2.5, 1.5, 3.2, 2.3])), fl = W.at[0] < F[0];
     apose(g[1], q, [F[0], F[1], 0.62, 0.62], fl);
     g[0].setAttribute("transform", "translate(" + F[0] + "," + F[1] + ")");

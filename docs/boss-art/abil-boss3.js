@@ -137,8 +137,8 @@ function abthorn(c, x, y, z, u, a) {
   var BX = 404, BY = 636, HD = [[-130, 8, -104, 34, 1, 1.32], [134, 8, 108, 36, -1, 1.46]];
   var bush = function (c, x, y, u, t, sh) { if (u <= 0) return; c.save(); c.translate(x + sh, y); c.scale(u, u); var i, B = [[-26, -10, 17], [26, -10, 17], [-13, -24, 19], [13, -25, 19], [0, -11, 21]]; B.forEach(function (b) { eoval(c, b[0], b[1], b[2] + 2.4, b[2] * 0.86 + 2.4, BA.o); }); B.forEach(function (b, i) { eoval(c, b[0], b[1], b[2], b[2] * 0.86, i % 2 ? "#3f6e34" : "#4f8540"); }); for (i = 0; i < 7; i++) { c.save(); c.translate(-28 + i * 9.4, -14 - 13 * bgold(i)); c.rotate(i); bleaf(c, 6, 0); c.restore(); } c.restore(); };
   ABIL.packcall = {
-    g: "World bosses", b: "Packlord Gnarl: Pack call", n: "Packlord Gnarl throws back his head and howls. Eyes light up in the bushes, and two guardians leap out to fight for him.", T: 2.8, hit: 1.4, box: ABL,
-    cast: [["beast", "o", "b"], ["gskel", "o", "m"], ["gspider", "o", "m"]],
+    g: "World bosses", b: "Packlord Gnarl: Pack call", n: "Packlord Gnarl throws back his head and howls. Eyes light up in the bushes, and two Dire Wolves leap out to fight for him.", T: 2.8, hit: 1.4, box: ABL,
+    cast: [["beast", "o", "b"], ["gwolf", "o", "m"], ["gwolf", "o", "m"]],
     at: function (t) {
       var w = abump(t, 0.06, 0.24, 0.3, 0.42), h = abump(t, 0.32, 0.5, 1.12, 1.4), s = Math.sin(t * 42) * h, b = abump(t, 1.86, 1.98, 2.1, 2.4);
       return [abf(BX, BY, 1, { sy: 1 - 0.09 * w + 0.05 * h, sx: 1 + 0.05 * w, k: { "k-head": [8 * w - 24 * h + 8 * b, 0, 8, -3 * h, 4 * w - 7 * h], "k-jaw": [0, 0, 13, 0, 0, 1 + 0.6 * h + 0.05 * s + 0.35 * b], "k-mane": [-5 * h, 0, 8, 0, 0, 1 + 0.09 * h + 0.01 * s], "k-nk": [6 * h, 0, 14] } }, { r: 1 })]

@@ -3,7 +3,7 @@
    UNITART[id] = {n, gu: 1, mk(col)}: the figure depends on whose it is. GNEU = neutral (no kingdom piece), GCOR = corrupted
    (dark, violet cracks and eyes), any other colour = a friendly guardian (Beast deck) with its kingdom piece in that colour.
    Attack, block, death and move stand in the same tables as those of the units. */
-var GNEU = "#8b8478", GCOR = "#a640ff";
+var GKIT, GNEU = "#8b8478", GCOR = "#a640ff";
 var GSIZE = { 6: 0.82, 8: 0.92, 10: 1.04, 12: 1.18, 20: 1.36 }, GUARD = ["gskel", "ggolem", "gspider", "gslime", "gghost"];
 (function () {
   var o = BA.o, l = BA.l, c = BA.c, e = BA.e, g = BA.g, W = 2.3, GO = "#edbf45", V = "#c77bff";
@@ -19,6 +19,8 @@ var GSIZE = { 6: 0.82, 8: 0.92, 10: 1.04, 12: 1.18, 20: 1.36 }, GUARD = ["gskel"
     return f({ c: x, n: n, k: col, own: function (s) { return n || x ? "" : s; }, cor: function (s) { return x ? s : ""; }, eye: x ? "#e2b0ff" : "#ffcf5a" });
   };
   var glow = function (x, y, r, v) { return c(x, y, r * 1.9, v.c ? "#8a2be2" : "#c26a1e") + c(x, y, r, v.eye) + c(x - r * 0.25, y - r * 0.25, r * 0.4, "#fff"); };
+
+  GKIT = { p: p, q: q, limb: limb, sh: sh, crack: crack, mode: mode, glow: glow };
 
   /* ---- Skeleton Knight ---- */
   UNITART.gskel = { n: "Skeleton Knight", gu: 1, own: "cape, plume and shield", mk: function (col) { return mode(col, function (v) {
@@ -419,5 +421,5 @@ MOVE.gghost = {
 };
 /* colours of the effects: main, light, dark */
 function gcol(id, col) {
-  return col === GCOR ? ["#a05be8", "#d9b0ff", "#4a2a80"] : id === "gslime" ? ["#7fcf57", "#d3f5a6", "#3f8c3a"] : ["#e3eef5", "#cfe4f5", "#a3bbd0"];
+  return col === GCOR ? ["#a05be8", "#d9b0ff", "#4a2a80"] : id === "gslime" ? ["#7fcf57", "#d3f5a6", "#3f8c3a"] : id === "gsentry" ? ["#ffc93c", "#ffe79a", "#c2831e"] : ["#e3eef5", "#cfe4f5", "#a3bbd0"];
 }
