@@ -1,8 +1,8 @@
 /* ===== Art of the map (for review, not in the game yet). mapArt(canvas, M) paints a piece of map once onto a canvas; nothing moves.
    M = {box: [x, y, w, h], cells: [{d: outline, p: middle, t: terrain, s: 1 = sea, r: region, o: owner colour or 0, cap: 1 = a castle stands here,
    inc: income of its region, only on the space with the banner, pay: colour of the kingdom that gets it or 0}], ways: see route-art.js}. Fog, smoke and captured sea: see cover-art.js.
-   All sizes are map units (a space is about 55 wide). The borders are those of the game: straight, around every single space, dark when
-   neutral, the owner's colour with a light line inside when owned.
+   All sizes are map units (a space is about 55 wide). Every region is one raised board tile with a band in the
+   owner's colour around touching spaces of one kingdom, see rim-art.js.
    GROUND = colours of a terrain and its little strokes, SCEN = what stands along the edges of a space, IT = the drawings. The middle stays free. */
 var GROUND = {
   /* main, light patches, dark patches, strokes: g grass, s sand, c cracks, w water, n none, v veins, f slabs, d dots in the fifth colour */
@@ -71,7 +71,7 @@ var SCEN = {
 };
 
 function mapArt(cv, M) {
-  var c = cv.getContext("2d"), B = M.box, k = cv.width / B[2], C = M.cells, E = mapEdges(C), i, x, y;
+  var c = cv.getContext("2d"), B = M.box, k = cv.width / B[2], C = M.cells, RM, E = mapEdges(C), i, x, y;
   c.setTransform(k, 0, 0, k, -B[0] * k, -B[1] * k); c.lineJoin = c.lineCap = "round";
   var poly = function (q) { q.v.forEach(function (z, i) { i ? c.lineTo(z[0], z[1]) : c.moveTo(z[0], z[1]); }); c.closePath(); };
   var one = function (q) { c.beginPath(); poly(q); }, land = function () { c.beginPath(); C.forEach(function (q) { if (!q.s) poly(q); }); };
@@ -86,13 +86,13 @@ function mapArt(cv, M) {
   for (i = 0; i < (B[2] * B[3]) / 500; i++) { x = B[0] + mapRnd(i) * B[2]; y = B[1] + mapRnd(i + 5000) * B[3]; c.beginPath(); c.moveTo(x - 5, y); c.quadraticCurveTo(x - 2.5, y - 2.6, x, y); c.quadraticCurveTo(x + 2.5, y - 2.6, x + 5, y); stroke("rgba(190,232,240,.2)", 0.8); }
   edges(function (a, b) { return a.s && b.s; }); stroke("rgba(6,30,48,.42)", 1.1);
   c.save(); c.translate(1.4, 3.4); land(); c.fillStyle = "rgba(10,26,44,.4)"; c.fill(); c.restore();
-  land(); stroke("#8fd3d6", 9); land(); stroke("#effcfb", 5.6);
 
-  /* ---- ground of every space, then its border as in the game ---- */
-  C.forEach(function (q, n) {
-    if (q.s) return;
+  /* ---- every region is one raised board tile (rim-art.js); on it the ground of every space ---- */
+  RM = mapRims(c, C, E, poly, stroke);
+  RM.each(function (n) {
+    var q = C[n];
     var g = GROUND[q.t] || GROUND.plains, j, a, R;
-    c.save(); one(q); c.fillStyle = g[0]; c.fill(); c.clip();
+    c.save(); one(q); c.fillStyle = g[0]; c.fill(); stroke(g[0], 0.8); one(q); c.clip();
     c.globalAlpha = 0.5;
     for (j = 0; j < 17; j++) { a = mapRnd(n * 31 + j) * 6.283; R = 34 * Math.sqrt(mapRnd(n * 17 + j + 333)); blob(q.p[0] + Math.cos(a) * R, q.p[1] + Math.sin(a) * R, 4 + 7 * mapRnd(n + j * 3), g[1 + (j % 2)], n * 7 + j); }
     c.globalAlpha = 1;
@@ -111,12 +111,10 @@ function mapArt(cv, M) {
     }
     /* the lake of a frozen lake lies under the units */
     if (g[3] === "n") { var X = q.p[0], Y = q.p[1] + 1; blob(X, Y, 20.5, "#231a26", n); blob(X, Y, 19.4, "#f4fbfd", n); blob(X, Y + 0.6, 17.6, "#8cc3dc", n); blob(X - 4, Y - 3, 9, "#a9d8ea", n + 3); [[-14, -3, -3, 1, 4, -2, 13, 2], [-3, 1, -6, 9, -4, 12, -4, 12], [4, -2, 6, -9, 9, -11, 9, -11]].forEach(function (z) { c.beginPath(); c.moveTo(X + z[0], Y + z[1]); c.lineTo(X + z[2], Y + z[3]); c.lineTo(X + z[4], Y + z[5]); c.lineTo(X + z[6], Y + z[7]); stroke("#e9f8fd", 1); }); }
-    if (q.o) { c.globalAlpha = 0.07; one(q); c.fillStyle = q.o; c.fill(); c.globalAlpha = 1; one(q); stroke("rgba(20,14,30,.3)", 12.6); one(q); stroke(mapMix(q.o, "#ffffff", 0.62), 11.2); one(q); stroke(q.o, 8.4); }
-    else { one(q); stroke("rgba(20,14,30,.2)", 8.6); one(q); stroke("#1d1520", 5); }
+    if (q.o) { c.globalAlpha = 0.07; one(q); c.fillStyle = q.o; c.fill(); c.globalAlpha = 1; }
     c.restore();
   });
-  /* the thin line between two spaces of one owner */
-  edges(function (a, b) { return !a.s && !b.s; }); stroke("rgba(29,21,32,.75)", 0.9); edges(coast); stroke("#1d1520", 1.2);
+  RM.done();
 
   seaPaint(c, M, E, k);
   var inside = function (q, x, y, d) { for (var i = 0, v = q.v, s = q.dir > 0 ? 1 : -1; i < v.length; i++) { var a = v[i], b = v[(i + 1) % v.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 0.01 && (s * ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]))) / L < d) return false; } return true; };

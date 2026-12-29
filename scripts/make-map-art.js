@@ -3,7 +3,7 @@
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path");
 /* the colour of every deck, read from the game (npm run build first): HOMES has the deck names */
 const deckColours = async () => { const { JSDOM } = require("jsdom"), w = new JSDOM(require("../test/lib").html(), { runScripts: "dangerously", url: "http://localhost/", pretendToBeVisual: true }).window; await new Promise((r) => setTimeout(r, 300)); const o = {}; w.RealmCards.get().decks.forEach((d) => (o[d.name] = d.color)); w.close(); return o; };
-const D = path.resolve(__dirname, "../docs") + "/", art = ["map-art", "home-art", "route-art", "cover-art"].map((f) => fs.readFileSync(D + "map-art/" + f + ".js", "utf8")).join("\n"), M = JSON.parse(fs.readFileSync(D + "map-art/sample.json", "utf8"));
+const D = path.resolve(__dirname, "../docs") + "/", art = ["map-art", "rim-art", "home-art", "route-art", "cover-art"].map((f) => fs.readFileSync(D + "map-art/" + f + ".js", "utf8")).join("\n"), M = JSON.parse(fs.readFileSync(D + "map-art/sample.json", "utf8"));
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || undefined }), p = await b.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1.7 });
   const DC = await deckColours(), KD = ["Salt", "Forge", "Nature", "Arcana"];

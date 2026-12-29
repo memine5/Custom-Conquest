@@ -5,13 +5,13 @@
 main{max-width:1240px;margin:0 auto;padding:24px 16px 56px}h1{font-size:30px;margin:0 0 4px;color:#e9b44c}h2{font-size:22px;margin:40px 0 4px;color:#e9b44c}p{margin:0 0 12px;max-width:68ch}
 img{display:block;width:100%;height:auto;border:1px solid #5b4524;border-radius:8px}.z{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(max-width:620px){.z{grid-template-columns:1fr}}
 #own,#see{min-height:44px;padding:0 18px;margin:0 0 14px;font:inherit;color:#f0e4cf;background:#2a1f16;border:1px solid #a97b32;border-radius:6px;cursor:pointer}#own:focus-visible,#see:focus-visible{outline:3px solid #ffd877;outline-offset:2px}
-#ter{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}#ter figure{margin:0;text-align:center}#ter canvas{display:block;width:100%;aspect-ratio:78/73;border-radius:8px}figcaption{margin-top:4px}
+#ter{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}#ter figure{margin:0;text-align:center}#ter canvas{display:block;width:100%;aspect-ratio:86/82;border-radius:8px}figcaption{margin-top:4px}
 #homes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}#homes figure{margin:0;text-align:center}.one{max-width:760px}
 .z figure{margin:0;text-align:center}.ban{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:640px;margin-bottom:12px}.ban canvas{display:block;width:100%;aspect-ratio:7/5;border-radius:8px}
 #twst{min-height:44px;font:inherit;padding:0 12px;margin:0 0 12px 6px;color:#f0e4cf;background:#2a1f16;border:1px solid #a97b32;border-radius:6px}#towns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}#towns figure{margin:0;text-align:center}#towns svg{display:block;width:100%;height:auto;background:#2c5566;border-radius:8px}
 #fogbox{position:relative;max-width:760px}#fogbox canvas{display:block;width:100%;height:auto;border-radius:8px}#fogtop{position:absolute;left:0;top:0}
 </style></head><body><main><h1>The new map</h1>
-<p>Painted cartoon land with the borders the game has now: straight lines around every space, dark for neutral spaces and in the owner's colour, with a light line inside, for owned ones.</p>
+<p>Painted cartoon land where every region is one raised board tile with rounded corners. Thin dark lines divide the spaces on it, and one band in the owner's colour runs around all touching spaces of a kingdom. The side of the tile takes the kingdom's colour when one kingdom holds the whole region.</p>
 <img alt="A whole map for four kingdoms in the painted style, with units, castles and two bosses on it" src="@@map@@">
 <h2>Closer</h2><div class="z"><img alt="The red Forge kingdom and a swamp with units, zoomed in" src="@@z1@@"><img alt="Desert, meadow and shrubland with units, zoomed in" src="@@z2@@"></div>
 <h2>Income banners</h2><p>Every region has one banner with its gold, at the back of its middle space, or of the space beside it when units stand there. Plain linen means nobody holds the whole region yet. When one kingdom holds all of it, the cloth takes that kingdom's colour.</p><div class="ban"><canvas width="700" height="500" data-o=""></canvas><canvas width="700" height="500" data-o="blood"></canvas></div>
@@ -34,10 +34,10 @@ function terDraw() {
   box.querySelectorAll("canvas").forEach(function (cv, n) {
     var v = [], i, X = n * 100 + 7;
     for (i = 0; i < 6; i++) { var a = (i / 6) * 6.283 + 0.3; v.push((X + 36 * Math.cos(a)).toFixed(1) + " " + (33 * Math.sin(a)).toFixed(1)); }
-    mapArt(cv, { box: [X - 39, -36.5, 78, 73], cells: [{ d: "M" + v.join("L") + "Z", p: [X, 0], t: cv.dataset.t, s: 0, r: 1, o: owned ? COL[n % 4] : 0 }] });
+    mapArt(cv, { box: [X - 43, -40, 86, 82], cells: [{ d: "M" + v.join("L") + "Z", p: [X, 0], t: cv.dataset.t, s: 0, r: 1, o: owned ? COL[n % 4] : 0 }] });
   });
 }
-Object.keys(NAMES).forEach(function (t) { var f = document.createElement("figure"), cv = document.createElement("canvas"), k = document.createElement("figcaption"); cv.width = 468; cv.height = 438; cv.dataset.t = t; k.textContent = NAMES[t]; f.append(cv, k); box.append(f); });
+Object.keys(NAMES).forEach(function (t) { var f = document.createElement("figure"), cv = document.createElement("canvas"), k = document.createElement("figcaption"); cv.width = 468; cv.height = 446; cv.dataset.t = t; k.textContent = NAMES[t]; f.append(cv, k); box.append(f); });
 document.querySelectorAll(".ban canvas").forEach(function (cv) { var o = DCOL[cv.dataset.o] || 0; mapArt(cv, { box: [-49, -36, 98, 70], cells: [{ d: "M-38 -14L-4 -31L36 -20L40 12L4 30L-35 18Z", p: [0, 0], t: "forest", s: 0, r: 1, o: o, inc: 5, pay: o }] }); });
 /*@@fogdata@@*/
 (function () {
