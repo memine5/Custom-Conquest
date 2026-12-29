@@ -86,16 +86,19 @@ function abdead(v) { return v < 0 ? {} : DIE.foot.at(Math.min(v, 0.6)); }
 
 /* ---------- Mirror Wraith (Illusion) ---------- */
 (function () {
-  var BX = 400, BY = 650, CP = [[-124, 10], [124, 10]], IN = 0.42, OUT = [0.98, 1.08], SH = 1.62;
+  var BX = 400, BY = 650, CP = [[-124, 10], [124, 10]], IN = 0.42, OUT = [0.98, 1.08];
   ABIL.reflect = {
-    g: "World bosses", b: "Mirror Wraith: Reflect", n: "Two mirrors rise out of the ground beside the Mirror Wraith. His reflections step out of them into the world, and the mirrors shatter behind them.", T: 2.7, hit: 1.2, box: ABL,
+    g: "World bosses", b: "Mirror Wraith: Reflect", n: "Two more mirrors rise out of the ground beside the Mirror Wraith. A copy of him appears deep in the glass of each, comes closer and steps out in front of its own mirror.", T: 2.7, hit: 1.2, box: ABL,
     cast: [["illusion", "o", "b"], ["illusion", "o", "b"], ["illusion", "o", "b"]],
     at: function (t) {
       var a = abump(t, 0.1, 0.36, 1.5, 1.95), s = Math.sin(t * 9) * a, F = [abf(BX, BY - 8, 1, { y: -5 * a, k: { "k-wr": [0, 0, 30, 0, -3 * a + s], "k-al": [44 * a + 5 * s, -8, -26], "k-ar": [-44 * a - 5 * s, 10, -26], "k-shd": [180 * KIT.ez(KIT.seg(t, 0.1, 2)) * 2, 0, 0] } }, { r: 1 })];
-      return F.concat(CP.map(function (p, i) { var o = KIT.seg(t, 0.66, 0.86), u = KIT.ez(KIT.seg(t, OUT[i], OUT[i] + 0.4)), z = 0.52 + 0.48 * u, l = abump(t, OUT[i] + 0.34, OUT[i] + 0.44, OUT[i] + 0.46, OUT[i] + 0.64), w = Math.sin(t * 9 + 2) * (1 - KIT.seg(t, 2.1, 2.5)) * (o > 0 ? 1 : 0); return abf(BX + p[0], BY + p[1], 1, { y: -22 * (1 - u) - 26 * Math.sin(u * 3.14) * 0.5, sx: z * (1 + 0.05 * l), sy: z * (1 - 0.07 * l), o: o, k: { "k-al": [30 * w * u, -8, -26], "k-ar": [-30 * w * u, 10, -26], "k-shd": [0, 0, 0, 0, 0, Math.max(0.001, u)] } }, { r: u }); }));
+      return F.concat(CP.map(function (p, i) {
+        var t0 = IN + i * 0.08, m = akf(t, [t0, 0, t0 + 0.26, 1.1, t0 + 0.38, 1]), O = OUT[i] + 0.1, z = akf(t, [t0 + 0.3, 0.2, O, 0.46, O + 0.1, 0.44, O + 0.36, 1.08, O + 0.48, 1]), u = KIT.seg(t, O + 0.1, O + 0.36), h = Math.sin(u * 3.1416), l = abump(t, O + 0.34, O + 0.42, O + 0.46, O + 0.66), b = abump(t, O + 0.5, O + 0.68, O + 0.86, O + 1.1);
+        /* the feet stand on the lower rim of the glass, then on the ground in front of it */
+        return abf(BX + p[0], BY + p[1], 1, { sy: 1 - 0.05 * l, k: { "k-mir": [3 * Math.sin(t * 40) * abump(t, O, O + 0.08, O + 0.2, O + 0.4), 0, 40, 0, 0, Math.max(0.001, m)], "k-wr": [9 * b, 0, 42, 0, -9 * (1 - u) - 11 * h, z, 1, KIT.seg(t, t0 + 0.34, O - 0.02)], "k-al": [40 * h + 22 * b, -8, -26], "k-ar": [-40 * h - 46 * b, 10, -26], "k-cane": [360 * KIT.ez(KIT.seg(t, O + 0.45, O + 1.05)), 34, 3], "k-shd": [-150 * (1 - KIT.ez(KIT.seg(t, O + 0.1, O + 0.9))), 0, 0, 0, 0, Math.max(0.001, KIT.ez(KIT.seg(t, O + 0.1, O + 0.5)))] } }, { r: KIT.seg(t, t0, t0 + 0.2) });
+      }));
     },
-    bk: function (c, t) { CP.forEach(function (p, i) { if (t < SH + i * 0.06) { var u = KIT.ez(KIT.seg(t, IN + i * 0.08, IN + 0.36 + i * 0.08)); abmirror(c, BX + p[0], BY + p[1] - 6, 1.28, u, 0.9 * abump(t, OUT[i] - 0.12, OUT[i] + 0.02, OUT[i] + 0.08, OUT[i] + 0.36), KIT.seg(t, OUT[i] + 0.3, OUT[i] + 0.42)); } }); },
-    fx: function (c, t) { CP.forEach(function (p, i) { var x = BX + p[0], y = BY + p[1]; cdust(c, t, IN + i * 0.08, x, y - 4, 9, 44, 0.45); KIT.flash(c, t, OUT[i], x, y - 70, 60, "#f3dcff", 0.3); KIT.ring(c, t, OUT[i] + 0.38, x, y, 46, "#d58bf0", 0.4, 4); var T = SH + i * 0.06; KIT.flash(c, t, T, x, y - 80, 66, "#e8f6ff", 0.2); abshards(c, t, T, x, y - 76, 17, 96); }); },
+    fx: function (c, t) { CP.forEach(function (p, i) { var x = BX + p[0], y = BY + p[1], O = OUT[i] + 0.1; cdust(c, t, IN + i * 0.08, x, y - 2, 9, 44, 0.45); estar(c, x - 14, y - 96, 13 * abump(t, IN + 0.34 + i * 0.08, IN + 0.44 + i * 0.08, IN + 0.46 + i * 0.08, IN + 0.6 + i * 0.08), "#fff"); KIT.flash(c, t, O + 0.12, x, y - 50, 54, "#f3dcff", 0.26); [0, 0.1].forEach(function (q) { var u = KIT.seg(t, O + q, O + 0.4 + q); if (u > 0 && u < 1) { c.globalAlpha = 1 - u; eoval(c, x, y - 46, 8 + 26 * u, 14 + 42 * u, "#dff4ff", 3); c.globalAlpha = 1; } }); KIT.ring(c, t, O + 0.36, x, y, 46, "#d58bf0", 0.4, 4); cdust(c, t, O + 0.36, x, y, 5, 28, 0.35); }); },
   };
   var X0 = 278, Y0 = 652, GX = 488, GY = 652, G = [[-30, -16], [8, -20], [-12, 16], [34, 12]], ME = 2, C2 = [[-46, -48], [62, 34]], BR = 0.78, BURST = 2.2, HIT = 2.52, BACK = 3.02;
   ABIL.perfect = {
