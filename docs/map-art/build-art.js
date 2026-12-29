@@ -15,7 +15,7 @@ function towerDraw(c, x, y, r, h, o, roof, S) {
   var f = 0.55; S = S || "#a39d93"; c.lineJoin = "round"; c.strokeStyle = MAPINK; c.lineWidth = 1.3;
   c.beginPath(); c.moveTo(x - r, y); c.ellipse(x, y, r, r * f, 0, Math.PI, 0, true); c.lineTo(x + r, y - h); c.lineTo(x - r, y - h); c.closePath(); c.fillStyle = S; c.fill(); c.save(); c.clip(); c.fillStyle = "rgba(23,18,28,.28)"; c.fillRect(x + r * 0.25, y - h - 2, r, h + r + 2); c.restore(); c.stroke();
   c.beginPath(); c.ellipse(x, y - h, r + 0.9, (r + 0.9) * f, 0, 0, 6.283); c.fillStyle = roof < 0 ? o : mapMix(S, "#ffffff", 0.25); c.fill(); c.stroke(); if (!roof) { c.beginPath(); c.ellipse(x, y - h, r * 0.62, r * 0.62 * f, 0, 0, 6.283); c.fillStyle = o; c.fill(); c.stroke(); }
-  if (roof > 0) { c.beginPath(); c.moveTo(x - r - 1.6, y - h); c.ellipse(x, y - h, r + 1.6, (r + 1.6) * f, 0, Math.PI, 0, true); c.lineTo(x, y - h - roof); c.closePath(); c.fillStyle = o; c.fill(); c.save(); c.clip(); c.fillStyle = "rgba(23,18,28,.25)"; c.beginPath(); c.moveTo(x, y - h - roof); c.lineTo(x + r + 4, y - h + r); c.lineTo(x + r * 0.2, y - h + r); c.fill(); c.restore(); c.stroke(); }
+  if (roof > 0) { c.beginPath(); c.moveTo(x - r - 1.6, y - h); c.ellipse(x, y - h, r + 1.6, (r + 1.6) * f, 0, Math.PI, 0, true); c.lineTo(x, y - h - roof); c.closePath(); c.fillStyle = o; c.fill(); c.stroke(); c.save(); c.clip(); c.fillStyle = "rgba(23,18,28,.25)"; c.beginPath(); c.moveTo(x, y - h - roof); c.lineTo(x + r + 4, y - h + r); c.lineTo(x + r * 0.2, y - h + r); c.fill(); c.restore(); }
 }
 var STONE = ["#c4beb3", "#a39d93"];
 /* one straight piece of a wall, from (-x, -y) to (x, y) around its middle: the walk on top has the owner's colour, big battlements */
@@ -74,6 +74,7 @@ function domePaint(c, M, E, RM) {
       if (!(b.hp && i === bm[3]) && Math.hypot(q[0] - p[0], q[1] - p[1]) > 15) { var M2 = pt(0.5, 11); domeRune(c, M2[0], M2[1], i, 1.25, b.o, W2); } });
     line(0); st(mapA(b.o, 0.9), 5); st(W2, 2);
     var last = []; P.slice().sort(function (a, b) { return a[1] - b[1]; }).filter(function (p) { return last.every(function (q) { return Math.hypot(q[0] - p[0], q[1] - p[1]) > 26; }) && last.push(p); }).forEach(function (p) { towerDraw(c, p[0], p[1] + 1, 3.8, 11, b.o, 0); c.save(); c.translate(p[0], p[1] - 12); var gl = c.createRadialGradient(0, -5, 2, 0, -5, 12); gl.addColorStop(0, mapA(W2, 0.85)); gl.addColorStop(1, mapA(L, 0)); c.fillStyle = gl; c.fillRect(-12, -17, 24, 24); MP(c, "M0 0L-4.2-5.4L0-11L4.2-5.4Z", b.o, 1.3); MP(c, "M0-9.4L-2.8-5.4L0-5.4Z", L, 0); c.restore(); });
+    b.posts = last; b.rim = P;
     if (b.hp) { c.save(); c.translate(bm[0], bm[1] + 1.4); c.scale(0.95, 0.95); IT.hpsign.f(c, b.o, b.hp); c.restore(); }
     c.restore();
   });

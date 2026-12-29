@@ -83,7 +83,7 @@ function corCracks(c, q, n, w) {
 /* everything that lies flat or raised on the ground */
 function effectGround(c, M, E, RM) {
   var C = M.cells, B = M.builds, st = function (f, w) { c.strokeStyle = f; c.lineWidth = w; c.stroke(); };
-  C.forEach(function (q) { q.bare = 0; });
+  C.forEach(function (q) { q.bare = q.clean || 0; });
   c.save(); c.lineJoin = c.lineCap = "round";
   B.forEach(function (b) {
     if (b.k === "burnt") { c.save(); RM.area(b.c, 2, -1, 5); c.clip(); c.fillStyle = "rgba(38,24,24,.62)"; c.fill(); b.c.forEach(function (n) { C[n].bare = 1; var q = C[n]; c.save(); c.beginPath(); q.v.forEach(function (p, i) { c[i ? "lineTo" : "moveTo"](p[0], p[1]); }); c.closePath(); st("rgba(16,10,12,.8)", 1.8); c.restore(); var v = q.v[Math.floor(mapRnd(n * 3) * q.v.length)], x = q.p[0], y = q.p[1], X = x + (v[0] - x) * 0.82, Y = y + (v[1] - y) * 0.82, d = "M" + (2 * x - X) + " " + (2 * y - Y) + "L" + (x + (y - Y) * 0.2) + " " + (y + (X - x) * 0.2) + "L" + X + " " + Y; ML(c, d, "#8c2c10", 4); ML(c, d, "#ff8a2a", 1.8); }); c.restore(); RM.area(b.c, 3, -1, 5); st(MAPINK, 5); st(b.o, 2.6); }

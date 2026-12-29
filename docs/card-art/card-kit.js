@@ -1,7 +1,7 @@
 /* ===== Card effects with the new figures (review page only) =====
    CARDS[deck] = {n name, vibe, own / foe colours, style of the castles, list: [{id, n name, x card text, w what happens, vs versions, k 1 Small 2 Medium 3 Big, T length, hit moment for still pictures,
      b [x, y, w, h] part of the sample map (map units), own [cells drawn as captured by the player], after [cells captured by the card],
-     cast [[figure, colour "o" own / "e" enemy / raw, size s m e c(astle), {clip: 1 = hidden below its feet, nr: 1 = no ring}] ...], at(t, v) = frames as in abil-art.js,
+     cast [[figure, colour "o" own / "e" enemy / raw, size s m e c(astle), {clip: 1 = hidden below its feet, nr: 1 = no ring}] ...], at(t, v) = frames as in abil-art.js, bare [spaces without scenery], clear [[x, y, radius] in map units kept free of scenery],
      bk(c, t, v) behind the figures, fx(c, t, v) in front of them, st(c, t, v) = in front too and also drawn at the end: the still sign that stays}]}.
    Everything is worked out from t. Coordinates are map units x CK, so the figures have the size they have on the map. */
 var CK = 2.147, CMAP, CARDS = {}; AZ.c = 0.773; AZ.t = 0.6;
@@ -26,6 +26,7 @@ function cardScene(el, C, v, D) {
   }).join(""); CASTLE.s = old;
   C.cast.forEach(function (a, i) { ring[i] = svg.children[n++]; if ((a[3] || {}).clip) { cl[i] = svg.children[n++].firstChild; fig[i] = svg.children[n++].firstChild; } else fig[i] = svg.children[n++]; });
   ring.slice().reverse().forEach(function (r) { svg.insertBefore(r, svg.firstChild); });
+  C.gr = el.gr; C.B = B;
   var draw = function (t) {
     t = Math.max(0, Math.min(C.T, t)); var end = t >= C.T, k = el.bk.width / B[2];
     C.at(t, v).forEach(function (F, i) {
