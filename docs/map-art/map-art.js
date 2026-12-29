@@ -115,24 +115,30 @@ function mapArt(cv, M) {
     c.restore();
   });
   RM.done();
+  var BM = { cells: C, builds: M.builds || [] };
+  effectGround(c, BM, E, RM);
 
   seaPaint(c, M, E, k);
   var inside = function (q, x, y, d) { for (var i = 0, v = q.v, s = q.dir > 0 ? 1 : -1; i < v.length; i++) { var a = v[i], b = v[(i + 1) % v.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 0.01 && (s * ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]))) / L < d) return false; } return true; };
   /* ---- roads and the other ways, see route-art.js ---- */
-  var ways = (M.ways || []).map(function (w) { return { k: w.k, o: w.o, K: wayCurve(w.c.map(function (i) { return C[i].p; }), { road: 3.5, trail: 3, pontoon: 3.5, wind: 6, slip: 5 }[w.k]) }; }), clear = [];
+  var ways = (M.ways || []).map(function (w) { return { k: w.k, o: w.o, last: w.last, K: wayCurve(w.c.map(function (i) { return C[i].p; }), { road: 3.5, trail: 3, pontoon: 3.5, roots: 3, wind: 6, slip: 5 }[w.k]) }; }), clear = [];
   if (ways.length) {
     var W = { sea: function (x, y) { return !C.some(function (q) { return !q.s && inside(q, x, y, 0); }); } };
+    /* a Root Bridge holds on to the edge of the land, the middle of the space stays free */
+    ways.forEach(function (w) { if (w.k !== "roots") return; var a = -1, b = 0; w.K.forEach(function (p, i) { if (W.sea(p[0], p[1])) { if (a < 0) a = i; b = i; } }); if (a >= 0) w.K = w.K.slice(Math.max(0, a - 11), b + 12); });
     c.save(); c.beginPath(); C.forEach(function (q) { if (q.s) poly(q); }); c.clip(); wayPaint(c, ways.filter(function (w) { return w.k === "slip"; }), W); c.restore();
     wayPaint(c, ways.filter(function (w) { return w.k !== "wind" && w.k !== "slip"; }), W);
-    ways.forEach(function (w) { if (w.k === "road" || w.k === "trail") w.K.forEach(function (p, i) { if (i % 4 === 0) clear.push([p[0], p[1], w.k === "road" ? 7.5 : 7]); }); });
+    ways.forEach(function (w) { if (w.k === "road" || w.k === "trail" || w.k === "roots") w.K.forEach(function (p, i) { if (i % 4 === 0) clear.push([p[0], p[1], w.k === "road" ? 7.5 : w.k === "roots" ? 10 : 7]); }); });
   }
+  BM.builds.forEach(function (b) { if (b.k === "firewall") for (var j = 0, a = C[b.a].p, z = C[b.b].p; j <= 12; j++) clear.push([a[0] + ((z[0] - a[0]) * j) / 12, a[1] + ((z[1] - a[1]) * j) / 12, 9]); });
   /* ---- scenery: along the edges, whole inside its space, never in the middle, low things in front ---- */
   var all = seaBuoys(C, inside);
   C.forEach(function (q, n) {
     if (q.s) return;
-    if (q.cap) return;
+    if (q.cap || q.bare) return;
     var near = clear.filter(function (z) { return Math.abs(z[0] - q.p[0]) < 40 && Math.abs(z[1] - q.p[1]) < 40; }), kept = function (x, y, w, h) { return near.some(function (z) { return Math.abs(z[0] - x) < w * 0.8 + z[2] && z[1] > y - h * 0.45 - z[2] && z[1] < y + z[2]; }); };
     var S = (SCEN[q.t] || SCEN.plains).map(function (z) { return z.split(" "); }), put = [], j, r, pad = q.o ? 6 : 4, hm = /^(h-|dun)/.test(q.t), use = {}, gap = hm ? 13 : 9;
+    BM.builds.forEach(function (b) { if (b.c === n && b.k === "fort") put.push([q.p[0] + (b.x || 0), q.p[1] + (b.y || 0) - 4, 17], [q.p[0] + (b.x || 0), q.p[1] + (b.y || 0) - 16, 15]); if (b.c === n && (b.k === "star" || b.k === "worm")) put.push([q.p[0] - 14, q.p[1] - 8, 13], [q.p[0] - 14, q.p[1] + 2, 13], [q.p[0] - 14, q.p[1] - 18, 11]); });
     /* the banner of the region stands at the back, away from the middle */
     if (q.inc !== undefined) {
       var bw = null, sc = 0.86; for (r = 0; r < 40; r++) for (j = 0; j < 17; j++) { var a0 = -1.5708 + (j % 2 ? 1 : -1) * Math.ceil(j / 2) * 0.12, X0 = q.p[0] + Math.cos(a0) * r, Y0 = q.p[1] + Math.sin(a0) * r + 8; if (inside(q, X0 - 11 * sc, Y0 - 19 * sc, 1) && inside(q, X0 + 11 * sc, Y0 - 19 * sc, 1) && (!bw || Y0 < bw[1] - 0.5 || (Y0 < bw[1] + 0.5 && Math.abs(X0 - q.p[0]) < Math.abs(bw[0] - q.p[0])))) bw = [X0, Y0]; }
@@ -156,6 +162,7 @@ function mapArt(cv, M) {
   });
   /* the wind blows over the land, the banners stay readable in front of it */
   var put2 = function (L) { L.sort(function (a, b) { return a[1] - b[1]; }).forEach(function (q) { c.save(); c.translate(q[0], q[1]); c.scale(q[3], q[3]); IT[q[2]].f(c, q[4], q[5]); c.restore(); }); }, wind = ways.filter(function (w) { return w.k === "wind"; });
-  put2(all.filter(function (q) { return q[2] !== "banner"; })); if (wind.length) wayPaint(c, wind); put2(all.filter(function (q) { return q[2] === "banner"; }));
+  buildItems(BM, E, all); effectItems(BM, all, ways);
+  put2(all.filter(function (q) { return q[2] !== "banner"; })); domePaint(c, BM, E, RM); if (wind.length) wayPaint(c, wind); put2(all.filter(function (q) { return q[2] === "banner"; }));
   coverPaint(c, M, E);
 }

@@ -34,6 +34,8 @@ function mapRims(c, C, E, poly, stroke) {
   Object.keys(R).forEach(function (k) { shape(k, D0, UP + H, 6); stroke(INK, 2.4); });
   Object.keys(R).forEach(function (k) { var g = col(k); for (var j = 0; j <= 5; j++) { shape(k, D0, UP + H - (j * H) / 5, 6); c.fillStyle = mapMix(g, "#17121c", 0.52 - j * 0.03); c.fill(); } });
   return {
+    /* the outline of any set of spaces as a path: d = further in, dy = lower, r = roundness */
+    area: function (L, d, dy, r) { c.beginPath(); loops(L).forEach(function (P) { path(P, d, dy, r || 6); }); },
     each: function (f) { Object.keys(R).forEach(function (k) { c.save(); shape(k, D0, UP, 6); c.clip(); R[k].forEach(f); c.restore(); }); },
     done: function () {
       Object.keys(R).forEach(function (k) {

@@ -3,7 +3,7 @@
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path");
 /* the colour of every deck, read from the game (npm run build first): HOMES has the deck names */
 const deckColours = async () => { const { JSDOM } = require("jsdom"), w = new JSDOM(require("../test/lib").html(), { runScripts: "dangerously", url: "http://localhost/", pretendToBeVisual: true }).window; await new Promise((r) => setTimeout(r, 300)); const o = {}; w.RealmCards.get().decks.forEach((d) => (o[d.name] = d.color)); w.close(); return o; };
-const D = path.resolve(__dirname, "../docs") + "/", art = ["map-art", "rim-art", "home-art", "route-art", "cover-art"].map((f) => fs.readFileSync(D + "map-art/" + f + ".js", "utf8")).join("\n"), M = JSON.parse(fs.readFileSync(D + "map-art/sample.json", "utf8"));
+const D = path.resolve(__dirname, "../docs") + "/", art = ["map-art", "rim-art", "home-art", "route-art", "build-art", "effect-art", "cover-art"].map((f) => fs.readFileSync(D + "map-art/" + f + ".js", "utf8")).join("\n"), M = JSON.parse(fs.readFileSync(D + "map-art/sample.json", "utf8"));
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || undefined }), p = await b.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1.7 });
   const DC = await deckColours(), KD = ["Salt", "Forge", "Nature", "Arcana"];
@@ -29,11 +29,24 @@ const D = path.resolve(__dirname, "../docs") + "/", art = ["map-art", "rim-art",
   Object.values(R).forEach((L) => { const X = [0, 1].map((k) => L.reduce((a, n) => a + M.cells[n].p[k], 0) / L.length), f = (n) => Math.hypot(M.cells[n].p[0] - X[0], M.cells[n].p[1] - X[1]), b = L.filter((n) => !M.cells[n].cap && !busy.includes(n)).sort((x, y) => f(x) - f(y))[0], o = M.cells[L[0]].o; M.cells[b].inc = /^h-/.test(M.cells[b].t) ? 5 : Math.max(3, L.length); M.cells[b].pay = o && L.every((n) => M.cells[n].o === o) ? o : 0; });
   const col = (i) => M.cells[i].o, CP = [0, 74, 3, 79], pairs = CP.flatMap((a, i) => CP.slice(i + 1).map((b) => [a, b]));
   const ways = [{ k: "road", c: [74, 64, 65, 138, 139, 66], o: col(74) }, { k: "pontoon", c: [65, 138, 139, 66], o: col(74) }, { k: "road", c: way(0, 27), o: col(0) }, { k: "pontoon", c: [71, 135, 72], o: col(71) }, { k: "trail", c: way(70, 41), o: col(70) }];
+  /* constructions and effects that stay for a while, one list for each picture; own = spaces a kingdom holds in that picture only */
+  const wall = (n, hp) => ({ k: "wall", c: n, n: NB[n].filter((m) => !M.cells[m].s && M.cells[m].o !== col(n)), o: col(n), hp }), PINK = DC.Nebula, MAPB = [{ k: "fort", c: 75, o: col(75), y: 6, hp: 6 }];
+  const BU = {
+    bwall: { b: [wall(57, 10)] }, bfort: { b: MAPB }, bdome: { b: [{ k: "dome", c: [33, ...NB[33]], o: col(33), hp: 15 }] },
+    root: { w: [{ k: "roots", c: [65, 137, 66], o: DC.Nature }] }, root2: { w: [{ k: "roots", c: [65, 137, 66], o: DC.Nature, last: 1 }] },
+    star: { own: [[30, 31, 43, 42], PINK], b: [{ k: "link", c: [30, 31, 43], s: [30, 31, 43], o: PINK }, { k: "star", c: 30, o: PINK, kind: "red" }, { k: "star", c: 31, o: PINK, kind: "neutron" }, { k: "star", c: 43, o: PINK, kind: "nebula" }, { k: "star", c: 42, o: PINK, kind: "hole" }] },
+    worm: { own: [[30, 42], PINK], b: [{ k: "worm", c: 30, o: PINK }, { k: "worm", c: 42, o: PINK }] },
+    fire: { b: [{ k: "burn", c: 30 }, { k: "firewall", a: 42, b: 43, o: DC.Spark }] }, burnt: { b: [{ k: "burnt", c: R[7].slice(), o: DC.Spark }] },
+    corr: { b: [{ k: "corrupt", c: [44, 31, 32, 46, 57] }, { k: "soon", c: [58] }, { k: "heart", c: 44, hp: 20 }] },
+  };
   const late = chains(pairs.map(([a, b]) => way(a, b))).map((c) => ({ k: "wind", c })).concat(chains(pairs.map(([a, b]) => [a, b].map((n) => NB[n].filter((m) => M.cells[m].s)[0])).map(([a, b]) => way(a, b, true))).map((c) => ({ k: "slip", c })));
-  for (const [name, box, W2] of [["map", [40, 20, 920, 600], ways], ["z1", [78, 252, 300, 180], ways], ["z2", [404, 60, 300, 180], ways], ["road", [70, 400, 250, 150], ways], ["pon", [214, 400, 210, 126], ways], ["trail", [400, 250, 250, 150], ways], ["late", [40, 20, 920, 600], late], ["wind", [230, 170, 250, 150], late], ["slip", [560, 420, 250, 150], late], ["fog", [40, 20, 920, 600], ways], ["fogz", [340, 200, 250, 150], ways], ["sea1", [180, 20, 250, 150], []], ["sea2", [590, 395, 250, 150], []], ["smk1", [480, 220, 250, 150], []], ["smk2", [480, 220, 250, 150], []]]) {
-    M.ways = W2;
+  for (const [name, box, W2] of [["map", [40, 20, 920, 600], ways], ["z1", [78, 252, 300, 180], ways], ["z2", [404, 60, 300, 180], ways], ["road", [70, 400, 250, 150], ways], ["pon", [214, 400, 210, 126], ways], ["trail", [400, 250, 250, 150], ways], ["bwall", [485, 290, 215, 129], ways], ["bfort", [70, 420, 215, 129], ways], ["bdome", [565, 140, 275, 200], []], ["root", [205, 345, 215, 129], []], ["root2", [205, 345, 215, 129], []], ["star", [450, 225, 235, 141], []], ["worm", [430, 235, 215, 129], []], ["fire", [450, 235, 215, 129], []], ["burnt", [270, 290, 250, 150], []], ["corr", [535, 235, 265, 175], []], ["late", [40, 20, 920, 600], late], ["wind", [230, 170, 250, 150], late], ["slip", [560, 420, 250, 150], late], ["fog", [40, 20, 920, 600], ways], ["fogz", [340, 200, 250, 150], ways], ["sea1", [180, 20, 250, 150], []], ["sea2", [590, 395, 250, 150], []], ["smk1", [480, 220, 250, 150], []], ["smk2", [480, 220, 250, 150], []]]) {
+    const bu = BU[name] || {}, OLD = M.cells.map((q) => q.o);
+    M.ways = bu.w || W2;
+    M.builds = bu.b || (W2 === ways ? MAPB : []);
     /* what covers the map in this picture: fog as Salt sees it, captured sea, smoke of Arcana for others and for themselves */
     M.cells.forEach((q) => { delete q.fog; delete q.smk; delete q.see; if (q.s) q.o = 0; });
+    if (bu.own) bu.own[0].forEach((n) => (M.cells[n].o = bu.own[1]));
     const salt = col(0), seen = new Set(M.cells.flatMap((q, n) => (q.o === salt ? [n, ...NB[n]] : [])));
     if (/fog|sea/.test(name)) [[[111, 93, 110], 0], [[117, 135], 79], [[137], 74]].forEach(([L, k]) => L.forEach((n) => (M.cells[n].o = col(k))));
     if (/fog/.test(name)) M.cells.forEach((q, n) => { if (!seen.has(n)) q.fog = 1; });
@@ -55,6 +68,7 @@ const D = path.resolve(__dirname, "../docs") + "/", art = ["map-art", "rim-art",
       document.getElementById("w").insertAdjacentHTML("beforeend", '<svg viewBox="' + box.join(" ") + '" width=' + W + " height=" + H + ' style="position:absolute;left:0;top:0;overflow:hidden">' + L.sort((a, b) => a[0] - b[0]).map((q) => q[1]).join("") + "</svg>");
     }, [M, box]);
     await p.waitForTimeout(300);
+    OLD.forEach((o, n) => (M.cells[n].o = o));
     pics[name] = await small(await p.locator("#w").screenshot(), box[2] > 500 ? 2000 : 1100);
   }
   /* every deck: its capital with two spaces of its homeland; then the vault */
