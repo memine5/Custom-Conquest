@@ -49,3 +49,22 @@ quarry: golems split a big rock with wedges, a card is inside; a ready block on 
 razorwire: SPIKES - big iron spikes shoot out of the walls all around and stay
 stonemasons: golems lift the whole Wall on their shoulders, run across the map, set it down, knock it straight
 entrench: a ring of low stone walls with battlements around the group, stays until it moves, then falls apart
+## Smoke cards (Stone was approved)
+who = your units' own SHADOWS come loose, stand up with pale slit eyes, do the work and slide back; look: solid dark violet, smoking edge, pale glowing slit eyes; mood: sneaky and creepy, quiet then sudden, small wink in Thieves' Cut
+shroud of night: shadows of houses, trees and units grow longer until they join, then rise as smoke
+shadow walk: HALF SHADOW - legs turn into drifting smoke, they float like ghosts (stays this turn)
+night wind: a wide ribbon of dark wind with bats lifts the flying units, a small swirl stays under them
+vanish: their shadows reach up, wrap them and pull them flat into the ground; you and allies see dark outlines with pale eyes, others an empty space
+backstab: units sink into the ground, come up right behind the enemy and strike all at once
+choking smoke: shadows swing big smoking burners on chains around the capital, smoke thickens, enemies cough
+shadow step: units turn dark and flat with pale eyes; when they move the shadow races over the ground, stands up at the new space and turns into the unit
+smoke bomb: a shadow throws a big round bomb, it bounces once and bursts; a glowing fuse shows it will spread; next turn it bursts outward
+watching eyes: dark around the group, big pale eyes open one after another in a ring; units huddle back to back and tremble; a few eyes stay
+jumpscare: five shadows leap out of the smoke with claws raised, land and take the shape of units
+assassinate: dark for a moment, only pale eyes, ONE crossed white slash, light again: units stand behind the enemy, who falls a beat later
+smoke trail: a shadow runs along the path of the captures, dragging a tail of smoke that fills space after space
+creeping shadow: a dark puddle flows over the border, smoke boils up from it
+cloak of shadows: smoke winds around each unit and becomes a hooded cloak with pale eyes, weapons get a dark shine (stays this turn)
+shadow leap: units crouch, turn into a flock of shadows, jump in ONE big arc and land as themselves
+thieves' cut: in each smoke space a quick shadow hand pops up with a stolen coin and flicks it to the capital
+twin shadows: a card floats up, its shadow on the ground stands up and becomes the second card

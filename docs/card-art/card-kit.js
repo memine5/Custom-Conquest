@@ -1,7 +1,7 @@
 /* ===== Card effects with the new figures (review page only) =====
    CARDS[deck] = {n name, vibe, own / foe colours, style of the castles, list: [{id, n name, x card text, w what happens, vs versions, k 1 Small 2 Medium 3 Big, T length, hit moment for still pictures,
      b [x, y, w, h] part of the sample map (map units), own [cells drawn as captured by the player], after [cells captured by the card],
-     cast [[figure, colour "o" own / "e" enemy / raw, size s m e c(astle), {clip: 1 = hidden below its feet, nr: 1 = no ring}] ...], at(t, v) = frames as in abil-art.js, bare [spaces without scenery], clear [[x, y, radius] in map units kept free of scenery],
+     cast [[figure, colour "o" own / "e" enemy / raw, size s m e c(astle), {clip: 1 = hidden below its feet, nr: 1 = no ring, sil: [fill, line] = a shadow of the figure}] ...], at(t, v) = frames as in abil-art.js, bare [spaces without scenery], clear [[x, y, radius] in map units kept free of scenery],
      bk(c, t, v) behind the figures, fx(c, t, v) in front of them, st(c, t, v) = in front too and also drawn at the end: the still sign that stays}]}.
    Everything is worked out from t. Coordinates are map units x CK, so the figures have the size they have on the map. */
 var CK = 2.147, CMAP, CARDS = {}; AZ.c = 0.773; AZ.t = 0.6;
@@ -25,6 +25,8 @@ function cardScene(el, C, v, D) {
     return "<g" + (o.nr ? ' visibility="hidden"' : "") + '><ellipse rx="' + rx + '" ry="' + 8 * z + '" cy="' + -z + '" fill="' + c + '" fill-opacity=".3" stroke="' + BA.o + '" stroke-width="' + 5 * z + '"/><ellipse rx="' + rx + '" ry="' + 8 * z + '" cy="' + -z + '" fill="none" stroke="' + c + '" stroke-width="' + 2.8 * z + '"/></g>' + (o.clip ? '<clipPath id="ccl' + i + '"><rect x="' + B[0] + '" y="' + (B[1] - 200) + '" width="' + B[2] + '" height="10"/></clipPath><g clip-path="url(#ccl' + i + ')"><g>' + m + "</g></g>" : "<g>" + m + "</g>");
   }).join(""); CASTLE.s = old;
   C.cast.forEach(function (a, i) { ring[i] = svg.children[n++]; if ((a[3] || {}).clip) { cl[i] = svg.children[n++].firstChild; fig[i] = svg.children[n++].firstChild; } else fig[i] = svg.children[n++]; });
+  /* sil: the figure as a dark shadow of itself */
+  C.cast.forEach(function (a, i) { if ((a[3] || {}).sil) fig[i].querySelectorAll("*").forEach(function (e) { ["fill", "stroke"].forEach(function (k) { if (e.getAttribute(k) && e.getAttribute(k) !== "none") e.setAttribute(k, a[3].sil[k === "fill" ? 0 : 1]); if (e.style[k] && e.style[k] !== "none") e.style[k] = a[3].sil[k === "fill" ? 0 : 1]; }); }); });
   ring.slice().reverse().forEach(function (r) { svg.insertBefore(r, svg.firstChild); });
   C.gr = el.gr; C.B = B;
   var draw = function (t) {
