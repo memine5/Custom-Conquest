@@ -13,7 +13,7 @@ ok(await H.evaluate(()=>RealmAbil.st.n)-n0===2,'the host sees both scenes');
 const g=await Gp.evaluate(()=>({n:RealmAbil.st.n,q:(RealmDebug().G.fx.abq||[]).map(e=>e.a)}));ok(g.n===0,'no scene on the emoji screen');ok(g.q.includes('lich')&&!g.q.includes('infiltrator'),'the guest is never told about the slip: '+g.q);
 await H.waitForTimeout(3500);ok(await H.evaluate(()=>!document.querySelector('.fgmv,.fgact')),'every figure is back in its place');
 // a battle
-await H.evaluate(()=>{const D=RealmDebug(),G=D.G;G.units=G.units.filter(u=>u.def==='castle');const add=(def,owner,n,hp)=>{for(let i=0;i<n;i++)G.units.push({id:G.nid++,def,owner,at:__J.f,hp,left:1})};add('hydra',1,1,7);add('priest',1,2,1);add('foot',1,10,1);add('fighter',2,9,1);add('wizard',2,3,1);D.perform({a:'give',zone:__J.a,owner:1})});
+await H.evaluate(()=>{const D=RealmDebug(),G=D.G;G.units=G.units.filter(u=>u.def==='castle');const add=(def,owner,n,hp)=>{for(let i=0;i<n;i++)G.units.push({id:G.nid++,def,owner,at:__J.f,hp,left:1})};add('hydra',1,1,7);add('priest',1,2,1);add('foot',1,10,1);add('fighter',2,14,1);D.perform({a:'give',zone:__J.a,owner:1})});
 for(const p of [H,Gp])await p.evaluate(()=>{setInterval(()=>{const f=document.querySelector('#rwbar:not([hidden]) .ftgo');if(f&&!f.disabled)f.click()},60)});
 await toPh(S,'Combat');const T=Date.now();let done=false;while(Date.now()-T<70000&&!done){await H.waitForTimeout(150);for(const p of [H,Gp])await p.evaluate(()=>{if(RealmDebug().G.cs==='prep'){const x=document.getElementById('nextph');x&&!x.hidden&&!x.__c&&(x.__c=1,x.click())}});
  done=await H.evaluate(()=>RealmDebug().G.battles.length>0&&RealmDebug().G.battles.every(b=>b.done)&&!RealmAnim().state().ABUSY&&!document.getElementById('bsum'))}
