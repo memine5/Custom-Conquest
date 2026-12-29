@@ -528,7 +528,7 @@ var ASCMIN = { t: -1, open: false };
         });
         if (!us.length || !us[0].wor) continue;
         var ci = g.querySelector("circle"),
-          rr = ci ? +ci.getAttribute("r") || 9.5 : 9.5,
+          rr = g.hasAttribute("data-tp") ? +g.getAttribute("data-y") - g.getAttribute("data-tp") - 2 : ci ? +ci.getAttribute("r") || 9.5 : 9.5,
           x = +g.getAttribute("data-x"),
           y = +g.getAttribute("data-y"),
           t = el(

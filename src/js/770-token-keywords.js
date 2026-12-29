@@ -96,7 +96,8 @@ function drawTokenKw() {
     var ci = g.querySelector("circle"),
       x = +g.getAttribute("data-x"),
       y = +g.getAttribute("data-y"),
-      r = ci ? +ci.getAttribute("r") || 9.5 : 9.5,
+      /* figures have them above the head */
+      r = g.hasAttribute("data-tp") ? +g.getAttribute("data-tp") - y - 10 : ci ? +ci.getAttribute("r") || 9.5 : 9.5,
       shown = ic.slice(0, TOKICMAX),
       more = ic.length - shown.length,
       cells0 = shown.length + (more ? 1 : 0),

@@ -83,6 +83,8 @@ function mwLand(list) {
       x = +tk.getAttribute("data-x") || cells[at].p[0],
       y = +tk.getAttribute("data-y") || cells[at].p[1],
       s = [0.07, 0.13, 0.2][t - 1];
+    /* a figure comes to a stop by itself */
+    if (tk.__fig) return;
     /* squashed towards its feet, 12 below the middle */
     tk.animate(
       [

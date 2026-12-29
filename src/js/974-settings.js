@@ -183,7 +183,7 @@ function setDraw(B) {
     '<h3>🎮 Gameplay</h3><label class="setrow">Mobile mode <select id="set-mob" aria-label="Mobile mode"><option value="auto">Auto</option><option value="on">On</option><option value="off">Off</option></select></label><label class="setrow">Text size in Mobile mode <select id="set-mobsz" aria-label="Text size in Mobile mode"><option value="small">Small</option><option value="normal">Normal</option><option value="large">Large</option><option value="xlarge">Extra large</option></select></label>' +
     '<label class="setrow"><input type="checkbox" id="set-mobfast"> Faster map in Mobile mode (rougher map edges)</label>' +
     '<p class="hint2">Mobile mode gives phones a bigger map, a side drawer, a big Next phase button and touch zoom. Auto turns it on for small touch screens.</p>' +
-    '<label class="setrow"><input type="checkbox" id="set-enh"> Enhanced visuals<span id="set-enhl"></span></label>' +
+    '<label class="setrow"><input type="checkbox" id="set-enh"> Enhanced visuals</label>' +
     '<p class="hint2">New graphics for units, castles, the map, cards and menus. Off keeps the classic look with emoji tokens. This only changes your own screen.</p>' +
     '<label class="setrow">Animation speed <select id="set-anim" aria-label="Animation speed"><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>' +
     '<label class="setrow">Effects <select id="set-fxl" aria-label="Effects"><option value="auto">Auto</option><option value="full">Full</option><option value="light">Light</option><option value="min">Minimal</option></select></label>' +

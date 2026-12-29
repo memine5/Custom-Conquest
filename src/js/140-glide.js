@@ -14,7 +14,7 @@ function rtRelease(src, quiet) {
     GLIDES = GLIDES.filter(function (g) {
       return g.key !== key;
     });
-    var rdur = Math.min(1600, 240 * Math.max(1, q.r.length - 1) + 300);
+    var rdur = figWalks({ def: key.split("|")[2], owner: +key.split("|")[1], at: +key.split("|")[0] }) ? fmDur(Math.max(1, q.r.length - 1)) : Math.min(1600, 240 * Math.max(1, q.r.length - 1) + 300);
     GLIDES.push({ key: key, r: q.r, tp: 0, t0: now, dur: rdur });
     if (q.spd) {
       try {
@@ -82,7 +82,7 @@ function startGlides() {
             ? 1000
             : m.rf
               ? 1700
-              : Math.min(cbz ? 2000 : 2600, (cbz ? 320 : 240) * steps + (cbz ? 0 : 130 * (steps - 1)));
+              : figWalks(u) ? fmDur(steps) : Math.min(cbz ? 2000 : 2600, (cbz ? 320 : 240) * steps + (cbz ? 0 : 130 * (steps - 1)));
     GLIDES = GLIDES.filter(function (g) {
       return g.key !== key;
     });
@@ -134,6 +134,8 @@ function applyGlide(gi, at, o, d, x, y) {
   if (!g || !gi.animate) return;
   var el2 = performance.now() - g.t0;
   if (el2 >= g.dur * gqK()) return;
+  /* a figure walks, rides, sails or flies by itself (998-figure-move) */
+  if (!gi.__clone && fmGlide(gi, g, at, o, d, x, y)) return;
   var fr;
   if (g.mp)
     fr = [

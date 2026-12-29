@@ -1390,3 +1390,15 @@ body.inarena #bsum .bsl{flex:0 1 auto;flex-wrap:nowrap;min-width:0;overflow:hidd
 body.inarena #bsum .bsrow{display:flex;gap:8px;align-items:center;flex:0 1 auto;min-width:0;overflow:hidden;padding:1px 7px}
 body.inarena #bsum .bsx{margin:0;overflow:hidden;text-overflow:ellipsis}
 body.inarena #bsum .bsbar{position:absolute;left:0;right:0;bottom:0;height:2px}
+/* figures instead of tokens (998-figures) */
+.figtok .fgemo{display:none}.figtok>.fghit{fill-opacity:0!important;stroke:none!important;animation:none!important;pointer-events:all}
+.figtok .fgring{pointer-events:none}.figtok.pkopt .fgring ellipse,.figtok.pkatk .fgring ellipse{stroke:#fff;stroke-width:3px}.figtok.rfopt .fgring ellipse{stroke:#7dffa0;stroke-width:3px}.figtok.rfsel .fgring ellipse{stroke:#38e06a;stroke-width:4px}
+.fgup{animation:fgup .2s ease-out}@keyframes fgup{0%{translate:0 2.5px}55%{translate:0 -3px}100%{translate:0 0}}
+[data-tok].figtok.spent>*:not(.spentb){filter:none}[data-tok].figtok.spent>.fgimg{filter:grayscale(.7) brightness(1.12);opacity:.72}
+body.mob [data-tok].figtok{scale:1}
+/* the canvas for figures that act (998-figure-move): their token shows only what the canvas does not */
+#figcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.figtok.fgact>.fgimg,.figtok.fgmv>*:not(.fghit){visibility:hidden}
+.figtok.hitflash circle{animation:none}
+#arena .figtok.arpkopt .fgring ellipse{stroke:#ffd84a;stroke-width:4px}#arena .figtok.arpkatk .fgring ellipse{stroke:#fff;stroke-width:4px}#arena .figtok.arfx .fgring ellipse{stroke:#7fd1ff;stroke-width:4px}
+#arena .figtok .arlbl{font-family:"Crimson Pro",serif}

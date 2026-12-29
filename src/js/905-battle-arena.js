@@ -43,7 +43,7 @@ function arGroups(at, RT, A) {
       if (!e) {
         var df = def(d),
           uu = u || { owner: o, def: d };
-        e = by[k] = { k: k, o: o, d: d, uid: d === "guardian" ? gid : 0, ic: icon(uu), el: !!(df && df.elite), lv: lvlOf(uu), n: 0, h: 0, m: 0, c: 0, pm: 0 };
+        e = by[k] = { k: k, o: o, d: d, uid: d === "guardian" ? gid : 0, ic: icon(uu), el: !!(df && df.elite), u: u && u.id ? u : null, lv: lvlOf(uu), n: 0, h: 0, m: 0, c: 0, pm: 0 };
       }
       return e;
     };
@@ -228,6 +228,8 @@ function arLabel(T) {
   T.lbl.textContent = T.e.n > 1 ? T.e.n + "×" : "";
   T.hv.c = T.e.n;
   T.hpl.textContent = T.e.dd ? "\ud83c\udfb2" + T.hv.h + (T.e.dm ? "/" + T.e.dm : "") : hpLabel(T.hv);
+  /* a figure has one number; the plain count is already beside it */
+  if (T.fig && !T.e.dd) T.hpl.textContent = T.hpl.textContent.replace(/ ?👥\d+/, "");
 }
 function arBuild(glide) {
   var at = ARN.at,
@@ -243,6 +245,7 @@ function arBuild(glide) {
   ARN.bg2.innerHTML = "";
   ARN.tok = {};
   ARN.side = {};
+  var figs = fbBuild(list, S, glide, prevTok);
   sides.forEach(function (s, si) {
     var x0 = 20 + si * bw;
     s.forEach(function (o) {
@@ -256,6 +259,7 @@ function arBuild(glide) {
           return F[o].name;
         })
         .join(" + ") + (S.att[s[0]] ? " ⚔️" : " 🛡️");
+    if (figs) return;
     var ents = list.filter(function (e) {
         return s.indexOf(e.o) >= 0;
       }),
@@ -326,11 +330,14 @@ function arIcons() {
     if (!isFinite(mx) || !isFinite(my)) return;
     var kids = Array.prototype.filter.call(m.children, function (c, i) {
       var cl = c.getAttribute("class") || "";
-      return i > 1 && !/\blbl\b|\bhpl\b/.test(cl);
+      return i > 1 && !/\blbl\b|\bhpl\b|\bfg\w+/.test(cl);
     });
     if (!kids.length) return;
-    var kk = (16 / 9.5) * T.sc * T.es,
-      g = arEl("g", { class: "aricons", "pointer-events": "none", transform: "translate(" + T.x + "," + T.y + ") scale(" + kk + ") translate(" + -mx + "," + -my + ")" }, T.g);
+    var kk = T.fig ? 1.5 : (16 / 9.5) * T.sc * T.es,
+      mtp = m.getAttribute("data-tp");
+    /* icons stand above the head of a figure */
+    if (T.fig && mtp) my = +mtp;
+    var g = arEl("g", { class: "aricons", "pointer-events": "none", transform: "translate(" + T.x + "," + (T.fig && mtp ? T.tp : T.y) + ") scale(" + kk + ") translate(" + -mx + "," + -my + ")" }, T.g);
     kids.forEach(function (c) {
       g.appendChild(c.cloneNode(true));
     });
@@ -536,7 +543,9 @@ function arVisitor(o, d) {
     }, 1)),
     bw = (ARW - 40) / nS,
     e = { k: k, o: o, d: d, ic: icon({ owner: o, def: d }), el: false, lv: 0, n: 1, h: 0, m: 0, c: 0, pm: 0 },
-    T = arTok(e, 20 + si * bw + bw / 2, 270, 0.8);
+    fv = fbOn() ? (e.fig = fbFig(e)) : null,
+    vd = 20 + si * bw + bw / 2 > ARW / 2 ? -1 : 1,
+    T = fv ? fbTok(e, vd > 0 ? 24 + si * bw : si * bw + bw - 4, 296, vd, ARN.fz * 0.9) : arTok(e, 20 + si * bw + bw / 2, 270, 0.8);
   T.hpl.textContent = "";
   T.lbl.textContent = "";
   T.visitor = true;
@@ -600,13 +609,15 @@ function arHit(h, sp) {
   setTimeout(
     function () {
       if (!ARN || ARN.tok[T.e.k] !== T) return;
-      var fl = arEl("circle", { cx: T.x, cy: T.y, r: 18 * T.sc * T.es, fill: "#ff3b3b", opacity: 0.7 }, ARN.fx);
-      if (fl.animate)
+      if (h.miss) return arOut(ak);
+      if (T.fig && !BF && !reduceMo()) fbHurt(T, false, sp);
+      if (!T.fig) var fl = arEl("circle", { cx: T.x, cy: T.y, r: 18 * T.sc * T.es, fill: "#ff3b3b", opacity: 0.7 }, ARN.fx);
+      if (fl && fl.animate)
         try {
           fl.animate([{ opacity: 0.8 }, { opacity: 0 }], { duration: 420 / sp });
         } catch (e) {}
       setTimeout(function () {
-        if (fl.parentNode) fl.parentNode.removeChild(fl);
+        if (fl && fl.parentNode) fl.parentNode.removeChild(fl);
       }, 440 / sp);
       arFloat(T.x, T.y - 10, "-" + (h.a || 1), "arboom", sp);
       T.hv.h = Math.max(0, T.hv.h - (h.a || 1));

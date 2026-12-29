@@ -1,6 +1,6 @@
 /* ===== Art of the units and elites (for review, not in the game yet). Needs boss-art.js (BA helpers).
    UNITART[id] = {n: name, e: 1 for an elite, m: the figure, z: [x, y, r] = the part shown inside a round token}.
-   Classes k-* = parts that move in an attack (attack-art.js turns them). "@" = the owner's colour; its shadow side is a dark see-through shape on top, so any colour works. */
+   Classes k-* = parts that move in an attack (attack-art.js turns them); k-crew = empty here, the game puts the units aboard there. "@" = the owner's colour; its shadow side is a dark see-through shape on top, so any colour works. */
 var UNITART = {};
 (function () {
   var o = BA.o, l = BA.l, c = BA.c, e = BA.e, g = BA.g, m = BA.m, at = BA.at, eye = BA.eye, K = "@";
@@ -102,7 +102,7 @@ var UNITART = {};
       limb("M2 14V-58", WOD, 3.6) + limb("M36 12L56-8", WOD, 2.8) +
       g("a-sw", p("M2-58L-20-64L-14-57L-22-51L2-50Z", K, o, 2)) +
       g("a-br", p("M-26-44H30C36-28 36-12 28 2H-24C-14-12-16-30-26-44Z", "#f6efdc") + q("M-24.6-41C-20-34-17-28-16.4-21H33.6C33.4-28 32-36 29-43H16C-4-43-14-43-24.6-41Z", K) + sh("M18-44H30C36-28 36-12 28 2H16C24-12 24-30 18-44Z") + p("M-28-47H33V-42H-28Z", WO, o, 2) + g("", BA.p("M0-11L3-4L11-3L5 2L7 10L0 6L-7 10L-5 2L-11-3L-3-4Z", GO, o, 1.6), "translate(8,-19) scale(.9)")) +
-      hull() + p("M-56 42C-50 32-40 34-36 38C-28 32-18 32-12 38C-4 32 8 32 14 38C22 32 32 32 38 38C44 34 52 34 58 42C40 48-40 48-56 42Z", "#3aa0c0", o, 2) + l("M-46 40C-42 37-38 40-36 42M-8 40C-2 36 4 38 8 42M42 41C46 38 50 39 52 41", "#e2fbff", 2),
+      g("k-crew", "") + hull() + p("M-56 42C-50 32-40 34-36 38C-28 32-18 32-12 38C-4 32 8 32 14 38C22 32 32 32 38 38C44 34 52 34 58 42C40 48-40 48-56 42Z", "#3aa0c0", o, 2) + l("M-46 40C-42 37-38 40-36 42M-8 40C-2 36 4 38 8 42M42 41C46 38 50 39 52 41", "#e2fbff", 2),
   };
   /* ---- Monster: a horned ogre ---- */
   var ogre = function (a, d) {
@@ -224,7 +224,7 @@ var UNITART = {};
       g("k-ropes", l("M-34-20L-28 16M34-20L30 16M-12-14V14M14-14V14", o, 4) + l("M-34-20L-28 16M34-20L30 16M-12-14V14M14-14V14", "#e9d9b0", 1.8)) +
       g("k-bal", g("a-sw", p("M-50-40L-70-56L-66-38L-72-22L-50-32Z", K)) +
       g("a-br", p("M-58-36C-56-62-26-72 0-72C30-72 60-60 62-38C60-16 30-8 2-8C-28-8-56-14-58-36Z", K) + BA.p("M-22-69.4C-34-54-34-24-20-10.4L-8-8.6C-18-24-18-56-8-71.6ZM18-70.8C28-56 28-24 20-9.4L32-12C42-24 42-54 34-67Z", "#f6efdc", o, 1.7) + sh("M-57-30C-30-22 34-22 61-32C56-14 28-8 2-8C-26-8-52-14-57-30Z") + li("M-40-58C-22-68 18-70 38-62C20-64-18-62-40-58Z") + g("", BA.p("M0-11L3-4L11-3L5 2L7 10L0 6L-7 10L-5 2L-11-3L-3-4Z", GO, o, 1.6), "translate(5,-38) scale(1.1)"))) +
-      g("k-hull", g("", hull(GO), "translate(-1,8) scale(.8)") + g("k-prop", BA.p("M0-3C5-12 4-18 0-20C-4-18-5-12 0-3ZM0 3C5 12 4 18 0 20C-4 18-5 12 0 3Z", ST, o, 1.8) + c(0, 0, 3.6, GO, o, 1.6), "translate(-46,24)") + g("k-gun", limb("M44 12L58 6", GOD, 3))),
+      g("k-hull", g("k-crew", "") + g("", hull(GO), "translate(-1,8) scale(.8)") + g("k-prop", BA.p("M0-3C5-12 4-18 0-20C-4-18-5-12 0-3ZM0 3C5 12 4 18 0 20C-4 18-5 12 0 3Z", ST, o, 1.8) + c(0, 0, 3.6, GO, o, 1.6), "translate(-46,24)") + g("k-gun", limb("M44 12L58 6", GOD, 3))),
   };
   UNITART.maelstrom = {
     n: "The Maelstrom", e: 1,

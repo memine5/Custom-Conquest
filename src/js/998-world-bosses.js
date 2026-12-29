@@ -13,7 +13,7 @@ var BOSSPOOL = [
   { dk: "illusion", id: "boss-illusion", name: "Mirror Wraith", hp: 20, n: 3, d: 10, mv: 3, icon: "🪞" },
   { dk: "fate", id: "boss-fate", name: "The Unwritten", hp: 22, n: 3, d: 12, mv: 2, icon: "📜" },
   { dk: "momentum", id: "boss-momentum", name: "Gale Charger", hp: 18, n: 5, d: 8, mv: 1, icon: "🐎" },
-  { dk: "blood", id: "boss-blood", name: "The Crimson Sovereign", hp: 24, n: 4, d: 10, mv: 2, icon: "🧛" },
+  { dk: "blood", id: "boss-blood", name: "The Crimson Mass", hp: 24, n: 4, d: 10, mv: 2, icon: "🧛" },
   { dk: "greed", id: "boss-greed", name: "Gilded Hoarder", hp: 22, n: 3, d: 10, mv: 2, icon: "💰" },
   { dk: "undead", id: "boss-undead", name: "Crypt Sovereign", hp: 20, n: 3, d: 10, mv: 2, icon: "☠️" },
   { dk: "stars", id: "boss-stars", name: "The Void Weaver", hp: 22, n: 3, d: 10, mv: 2, icon: "🌌" },

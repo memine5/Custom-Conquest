@@ -272,6 +272,7 @@ function bash(at, hit, sp) {
         }
       } catch (e) {}
       if (hit.k) bashKill(at, hit, tg);
+      if (tg && !tg.classList.contains("fgdie")) fmHit(tg, false);
     } catch (e) {}
     outDone(ak);
   }, BD * 0.5);
@@ -338,6 +339,7 @@ function hitOnly(at, hit, sp) {
       }
     } catch (e) {}
     if (hit.k) killGhost(at, hit.to, hit.td, tg);
+    if (tg && !tg.classList.contains("fgdie")) fmHit(tg, false);
   } catch (e) {}
 }
 function killGhost(at, o, d, tg) {
@@ -361,6 +363,13 @@ function killGhost(at, o, d, tg) {
       return g.o === o && g.d === d;
     }).length;
   if (left <= 0) {
+    if (fmHit(tg, true)) {
+      tg.classList.add("fgmv", "fgdie");
+      setTimeout(function () {
+        tg.remove();
+      }, 1400);
+      return;
+    }
     tg.style.transition = "opacity .25s, transform .25s";
     tg.style.transformBox = "view-box";
     tg.style.transformOrigin = tg.getAttribute("data-x") + "px " + tg.getAttribute("data-y") + "px";
@@ -847,7 +856,7 @@ function runAnims() {
         }
         var S = stg[si++],
           hs = S.h || [];
-        if (arOn && !A.ooc && typeof bfxMerge === "function") hs = bfxMerge(hs);
+        if (arOn && !A.ooc && typeof bfxMerge === "function") hs = fbStage(S, bfxMerge(hs), b.at, S.rnd || A.rnd);
         bashFlushAll();
         OUTLEFT = {};
         if (!A.ooc)
@@ -1563,11 +1572,13 @@ function drawTokens() {
     var bz = !u.ghost && hasSt(u,"Primed") ? 1 : 0,
       a = (by[u.at] = by[u.at] || {}),
       hz = !u.ghost && autoHid(u) ? 1 : 0,
-      k = u.owner + "|" + u.def + (bz ? "|bz" : "") + (hz ? "|hd" : ""),
+      /* guardians of different looks or sizes stand apart (998-figures) */
+      gk = u.def === "guardian" && enhanced() ? figOf(u, u.owner, "guardian") : null,
+      k = u.owner + "|" + u.def + (bz ? "|bz" : "") + (hz ? "|hd" : "") + (gk ? "|" + gk.id + gk.z : ""),
       e = a[k];
     if (!e) {
       var d = def(u.def);
-      e = a[k] = { o: u.owner, d: u.def, ic: icon(u), el: !!(d && d.elite), lv: lvlOf(u), n: 0, sl: 0, hd: 0, bz: bz, hz: hz };
+      e = a[k] = { o: u.owner, d: u.def, ic: icon(u), el: !!(d && d.elite), lv: lvlOf(u), n: 0, sl: 0, hd: 0, bz: bz, hz: hz, u: u };
     }
     e.n++;
     if (!u.ghost && autoHid(u)) e.hd++;
@@ -1666,6 +1677,7 @@ function drawTokens() {
         } catch (_e) {}
       }
     }
+    figPlace(+at, list, byRow);
     list.forEach(function (e, i) {
       var es = e.el ? 1.5 : 1,
         r = Math.floor(i / cols),
@@ -1743,6 +1755,7 @@ function drawTokens() {
           }
         } else if (e.o !== pb.pk.o) gi.classList.add("pkno");
       })();
+      if (e.fig) figTok(gi, e, x, y, +at);
       applyGlide(gi, +at, e.o, e.d, x, y);
       lineGlide(gi, at, e, x, y);
       if (e.o === acting && (moveOn() || (e.d === "juggernaut" && PH[G.ph] === "Combat"))) {
@@ -1779,7 +1792,8 @@ function drawTokens() {
         TOKHD = 0;
         TOKMOD = null;
       });
-      if (CRDEFS[e.d] || (e.o === CRS && e.d === "guardian")) crTok(gi, e, x, y, 9.5 * sc * (e.el ? 1 : es), +at);
+      if (e.fig);
+      else if (CRDEFS[e.d] || (e.o === CRS && e.d === "guardian")) crTok(gi, e, x, y, 9.5 * sc * (e.el ? 1 : es), +at);
       else if (e.o === CRS && crChAt(+at, e.d)) crChTok(gi, e, x, y, 9.5 * sc * es, crChAt(+at, e.d));
       else {
       el(
@@ -1810,7 +1824,7 @@ function drawTokens() {
       );
       t.textContent = e.ic;
       }
-      if (e.n > 1) {
+      if (e.n > 1 && !e.fig) {
         var n = el(
           "text",
           {

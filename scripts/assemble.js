@@ -15,9 +15,11 @@ for (const part of manifest) {
   }
   if (part.engine) {
     // drawings and music that the review pages use too (docs/): one copy, their short names stay inside a function that the game calls once.
-    // "file|text" = only the part of the file before that text
+    // "file|text" = only the part of the file before that text (in "later": from that text on)
     const src = [].concat(part.engine).map(f => { const [file, end] = f.split('|'), t = fs.readFileSync(path.join(root, file), 'utf8'); return end ? t.slice(0, t.indexOf(end)) : t; }).join('\n');
-    out += `<${part.wrap}>\nwindow.${part.name} = function () {\n${src}\nreturn { ${part.gives} };\n};\n</${part.wrap}>\n`;
+    // "later" = more files that need the ones above; they only run when the game calls this second function (args = what it hands over)
+    const L = part.later, more = L ? `, ${L.name}: function (${L.args}) {\n${L.files.map(f => { const [file, start] = f.split('|'), t = fs.readFileSync(path.join(root, file), 'utf8'); return start ? t.slice(t.indexOf(start)) : t; }).join('\n')}\nreturn { ${L.gives} };\n}` : '';
+    out += `<${part.wrap}>\nwindow.${part.name} = function () {\n${src}\nreturn { ${part.gives}${more} };\n};\n</${part.wrap}>\n`;
     continue;
   }
   const files = part.files || [part.file];

@@ -37,7 +37,27 @@
    "docs/boss-art/town-art.js"
   ],
   "name": "RealmCastleKit",
-  "gives": "castleArt, townArt, CSTY, TOWNW, LAY: castleArt.lay"
+  "gives": "castleArt, townArt, CSTY, TOWNW, LAY: castleArt.lay",
+  "later": {
+   "name": "units",
+   "args": "KIT",
+   "files": [
+    "docs/boss-art/boss-art.js|var BOSSART",
+    "docs/boss-art/unit-art.js",
+    "docs/boss-art/attack-art.js",
+    "docs/boss-art/guard-art.js",
+    "docs/boss-art/elite-art.js",
+    "docs/boss-art/come-art.js",
+    "docs/boss-art/guard-more.js",
+    "docs/boss-art/boss-anim.js",
+    "docs/boss-art/boss-anim2.js",
+    "docs/boss-art/boss-anim3.js",
+    "docs/boss-art/first-guardian.js",
+    "docs/boss-art/ascend-anim.js",
+    "docs/boss-art/castle-anim.js"
+   ],
+   "gives": "UNITART, unitArt, ATK, DEFN, DIE, MOVE, COME, GSIZE, GNEU, GCOR, CNEU, CASTLE, BA, KIT, ELZ, BZ, BZW, MVEND, MVSPD, CMSPD, akf, abump, afade, ahurt, gcol, z: function (a) { ARZ = a; }"
+  }
  },
  {
   "wrap": "script",
@@ -324,6 +344,9 @@
     "js/998-creature-walk.js",
     "js/998-d6-floor.js",
     "js/998-enhanced-visuals.js",
+    "js/998-figures.js",
+    "js/998-figure-move.js",
+    "js/998-figure-battle.js",
     "js/998-depths-gate.js",
     "js/999-boot.js"
   ]

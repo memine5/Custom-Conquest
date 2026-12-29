@@ -688,14 +688,30 @@ function rcCheck() {
     return;
   }
   var n = 0,
-    now = Date.now();
+    now = Date.now(),
+    fk = {},
+    came = {};
+  q.forEach(function (e) {
+    if (e.id > RC979.last) fk[e.at + "|" + e.o + "|" + e.def] = (fk[e.at + "|" + e.o + "|" + e.def] || 0) + 1;
+  });
   q.slice().sort(function (a, b) {
     return rcTier(b.def) - rcTier(a.def);
   }).forEach(function (e) {
     if (e.id <= RC979.last || !cells[e.at]) return;
     if (!ctl(e.o) && fogged(e.at)) return;
+    var fkey = e.at + "|" + e.o + "|" + e.def;
+    if (came[fkey]) return;
     var d = 120 * n++;
     try {
+      /* a figure arrives with its own scene: one for all that were bought together */
+      var ftk = fmCan() && tokG && tokG.querySelector('[data-tok="' + fkey + '"]');
+      if (ftk && ftk.__fig && fmCome(ftk, fk[fkey], ftk.__fgn || 1, d)) {
+        came[fkey] = 1;
+        setTimeout(function () {
+          rcSound(e.def);
+        }, d);
+        return;
+      }
       /* one full scene per kingdom and space while it plays, for the most expensive unit; the others pop */
       var k = e.o + "|" + e.at,
         T = rcTier(e.def),
