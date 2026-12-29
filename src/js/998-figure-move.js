@@ -511,6 +511,27 @@ function fmHit(tk, kill, sp) {
   });
   return true;
 }
+/* the number of a hit: rises a little and fades */
+function fmNum(x, y, txt, ms) {
+  if (!fmCan()) return false;
+  fmStart({
+    y: 1e6,
+    dur: ms,
+    hold: 1,
+    draw: function (c, v) {
+      var u = v / ms,
+        e = 1 - (1 - u) * (1 - u);
+      c.globalAlpha = u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4;
+      c.font = "800 13px system-ui,sans-serif";
+      c.lineWidth = 3;
+      c.strokeStyle = "#1a0a05";
+      c.fillStyle = "#ff5a4a";
+      c.strokeText(txt, x + 6 * e, y - 8 * e);
+      c.fillText(txt, x + 6 * e, y - 8 * e);
+    },
+  });
+  return true;
+}
 /* figures that stand on the map get their parts ready while nothing else happens, so the first move does not stutter */
 var FMPREP = { q: [], on: 0 };
 function fmPrep() {

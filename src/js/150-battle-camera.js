@@ -293,7 +293,9 @@ function hitOnly(at, hit, sp) {
   }
   var side = 1;
   try {
-    if (tg) {
+    /* a figure shows its hit on the canvas, and the number goes there too: moving a text on the map paints the whole map again */
+    var fg = !!(tg && tg.__fig && fmNum(tx + side * 19, ty + 8, "-" + (hit.a || 1), Math.max(450, 1100 / sp)));
+    if (tg && !fg) {
       tg.classList.add("hitflash");
       setTimeout(
         function () {
@@ -302,6 +304,7 @@ function hitOnly(at, hit, sp) {
         Math.max(200, 520 / sp),
       );
     }
+    if (!fg) {
     var bz = el(
       "text",
       {
@@ -330,6 +333,7 @@ function hitOnly(at, hit, sp) {
       },
       Math.max(450, 1100 / sp),
     );
+    }
     try {
       var hk = hit.to + "|" + hit.td;
       if (HPV[at] && HPV[at][hk]) {

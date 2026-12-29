@@ -198,7 +198,7 @@ function abSurge(n, b, hit) {
         }));
     if (t && src.length < 3) src.push(t);
   });
-  if (abBusy() >= fmCap()) {
+  if (abBusy() >= abCap()) {
     abFlash(c.p[0], c.p[1] + 10, "#bfe9ff");
     return QKHIT;
   }

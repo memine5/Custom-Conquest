@@ -570,6 +570,10 @@ function abBusy() {
   });
   return n;
 }
+/* how many scenes play at the same time: two on a phone */
+function abCap() {
+  return document.body.classList.contains("mob") && SETST.fxn === "auto" ? 2 : fmCap();
+}
 /* over the limit, or Effects on Minimal: a small flash */
 function abFlash(x, y, col, dl) {
   ABP.flash++;
@@ -592,7 +596,7 @@ function abMap(o) {
   var K = figKit();
   if (!K.ABIL[o.id]) return 0;
   var col = o.me.f.ring;
-  if (!fxLevel() || (!o.must && abBusy() >= fmCap())) {
+  if (!fxLevel() || (!o.must && abBusy() >= abCap())) {
     abFlash(o.me.x, o.me.y, col, o.dl);
     return 0;
   }

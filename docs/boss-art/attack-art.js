@@ -1118,33 +1118,44 @@ function surgeWeather(c, t, W, back) {
     c.ellipse(F[0], F[1] - 8 - i * 12, 26 + i * 8, 7 + i * 2, 0, t * 9 + i * 1.6, t * 9 + i * 1.6 + 2.2);
     c.stroke();
   }
-  /* a light breeze runs outward over every space in range */
-  W.sp.forEach(function (p, k) {
-    var m = sgMid(p), a = Math.atan2(m[1] - F[1], m[0] - F[0]), hot = k === W.to, al = abump(t, 1.0, 1.35, 1.7, 2.1);
-    if (t < 0.95 || t > (hot ? 3.7 : 2.4)) return;
+  /* a light breeze runs outward over every space in range: one cut-out for all of them, seven of them cost too much on a phone */
+  var al = abump(t, 1.0, 1.35, 1.7, 2.1), D = W.dir || (W.dir = W.sp.map(function (p) { var m = sgMid(p); return [m, Math.atan2(m[1] - F[1], m[0] - F[0])]; }));
+  if (t > 0.95 && t < 2.4) {
     c.save();
-    sgPath(c, p);
+    c.beginPath();
+    W.sp.forEach(function (p) { p.forEach(function (q, i) { i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.closePath(); });
+    if (al > 0) {
+      c.globalAlpha = al * 0.16;
+      c.fillStyle = "#dff4ff";
+      c.fill();
+    }
     c.clip();
-    c.globalAlpha = al * 0.16;
-    c.fillStyle = "#dff4ff";
-    c.fill();
-    for (i = 0; i < 5; i++) {
-      var o = (KIT.rnd(i + k * 7) - 0.5) * 2, L = m[2] + m[3];
-      sgWind(c, m[0] - Math.cos(a) * L * 0.62 - Math.sin(a) * o * m[3] * 0.8, m[1] - Math.sin(a) * L * 0.62 + Math.cos(a) * o * m[3] * 0.8, a, L * 1.2, KIT.seg(t, 1.0 + i * 0.1, 1.95 + i * 0.1), 2.6, 0.8, i % 2);
-      var lu = KIT.seg(t, 1.05 + i * 0.09, 2.05 + i * 0.07);
-      if (!W.sea && lu > 0 && lu < 1 && !hot) sgLeaf(c, m[0] + Math.cos(a) * (lu - 0.5) * L * 1.1 - Math.sin(a) * o * 24, m[1] + Math.sin(a) * (lu - 0.5) * L * 1.1 + Math.cos(a) * o * 24 + Math.sin(lu * 9) * 6, lu * 9 + i, Math.sin(lu * 3.14), i);
-    }
-    if (hot) (W.sea ? sgSea : sgLand)(c, t, W, m, F[0] > W.at[0] ? -1 : 1, 0);
+    D.forEach(function (d, k) {
+      var m = d[0], a = d[1], hot = k === W.to, L = m[2] + m[3];
+      for (i = 0; i < 5; i++) {
+        var o = (KIT.rnd(i + k * 7) - 0.5) * 2;
+        sgWind(c, m[0] - Math.cos(a) * L * 0.62 - Math.sin(a) * o * m[3] * 0.8, m[1] - Math.sin(a) * L * 0.62 + Math.cos(a) * o * m[3] * 0.8, a, L * 1.2, KIT.seg(t, 1.0 + i * 0.1, 1.95 + i * 0.1), 2.6, 0.8, i % 2);
+        var lu = KIT.seg(t, 1.05 + i * 0.09, 2.05 + i * 0.07);
+        if (!W.sea && lu > 0 && lu < 1 && !hot) sgLeaf(c, m[0] + Math.cos(a) * (lu - 0.5) * L * 1.1 - Math.sin(a) * o * 24, m[1] + Math.sin(a) * (lu - 0.5) * L * 1.1 + Math.cos(a) * o * 24 + Math.sin(lu * 9) * 6, lu * 9 + i, Math.sin(lu * 3.14), i);
+      }
+    });
     c.restore();
-    if (hot) {
-      c.globalAlpha = al * 0.85;
-      c.strokeStyle = "#fff";
-      c.lineWidth = 4;
-      sgPath(c, p);
-      c.stroke();
-    }
-    c.globalAlpha = 1;
-  });
+  }
+  if (t > 1.4 && t < 3.7) {
+    c.save();
+    sgPath(c, W.sp[W.to]);
+    c.clip();
+    (W.sea ? sgSea : sgLand)(c, t, W, D[W.to][0], F[0] > W.at[0] ? -1 : 1, 0);
+    c.restore();
+  }
+  if (al > 0) {
+    c.globalAlpha = al * 0.85;
+    c.strokeStyle = "#fff";
+    c.lineWidth = 4;
+    sgPath(c, W.sp[W.to]);
+    c.stroke();
+  }
+  c.globalAlpha = 1;
   /* lightning lands with the damage and again right after; when the roll misses there is none */
   if (W.miss) { c.globalAlpha = 1; return; }
   [[0, 0.2, 5], [0.34, 0.14, 3.6]].forEach(function (q, k) {
