@@ -128,7 +128,7 @@ function mapArt(cv, M) {
   /* ---- roads and the other ways, see route-art.js ---- */
   var ways = (M.ways || []).map(function (w) { return { k: w.k, o: w.o, K: wayCurve(w.c.map(function (i) { return C[i].p; }), { road: 3.5, trail: 3, pontoon: 3.5, wind: 6, slip: 5 }[w.k]) }; }), clear = [];
   if (ways.length) {
-    var W = { sea: function (x, y) { return !C.some(function (q) { return !q.s && inside(q, x, y, 0); }); }, road: function (p) { return ways.some(function (w) { return w.k === "road" && w.K.some(function (z) { return Math.abs(z[0] - p[0]) + Math.abs(z[1] - p[1]) < 10; }); }); } };
+    var W = { sea: function (x, y) { return !C.some(function (q) { return !q.s && inside(q, x, y, 0); }); } };
     c.save(); c.beginPath(); C.forEach(function (q) { if (q.s) poly(q); }); c.clip(); wayPaint(c, ways.filter(function (w) { return w.k === "slip"; }), W); c.restore();
     wayPaint(c, ways.filter(function (w) { return w.k !== "wind" && w.k !== "slip"; }), W);
     ways.forEach(function (w) { if (w.k === "road" || w.k === "trail") w.K.forEach(function (p, i) { if (i % 4 === 0) clear.push([p[0], p[1], w.k === "road" ? 7.5 : 7]); }); });

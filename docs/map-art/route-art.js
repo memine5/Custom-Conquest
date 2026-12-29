@@ -21,25 +21,28 @@ function wayLine(c, K, off, col, w, a, b) { c.beginPath(); for (var i = a || 0, 
 /* a rounded piece, turned with the way */
 function wayStone(c, x, y, r, w, h, f, ink) { c.save(); c.translate(x, y); c.rotate(r); c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, Math.min(w, h) * 0.42); c.fillStyle = f; c.fill(); if (ink) { c.strokeStyle = MAPINK; c.lineWidth = ink; c.stroke(); } c.restore(); }
 
-/* Mitch's rule: no tiny shapes, they look odd when the map is zoomed out. Few big pieces, solid lines, nothing thinner than about 1.5 units.
-   Pieces of a band one after another, l long, with a dark joint of g between them */
-function waySlabs(c, K, a, b, l, g, w, cols) { var L = b - a, n = Math.max(1, Math.round(L / l)), i; c.save(); c.lineCap = "butt"; for (i = 0; i < n; i++) wayLine(c, K, 0, cols[Math.floor(mapRnd(i * 5 + K[a][0]) * cols.length)], w, Math.round(a + (i * L) / n), Math.round(a + ((i + 1) * L) / n - (i < n - 1 ? g : 0)) + 1); c.restore(); }
-/* roads in three passes over all of them, so that they join where they meet: outline, line of the owner on both sides, big slabs */
+/* Mitch's rule: no tiny shapes, they look odd when the map is zoomed out. Few big pieces, solid lines, nothing thinner than about 1.5 units. */
+/* roads in three passes over all of them, so that they join where they meet: outline, a few big stones of the owner at the edges, two rows of big round cobbles */
 WAYS.road = [
-  function (c, K) { c.save(); c.translate(1, 2.4); wayLine(c, K, 0, "rgba(20,14,30,.25)", 15); c.restore(); wayLine(c, K, 0, MAPINK, 14); },
-  function (c, K, o) { wayLine(c, K, 0, o, 11.4); },
-  function (c, K) { wayLine(c, K, 0, MAPINK, 7.8); waySlabs(c, K, 0, K.length, 13, 2, 7.2, ["#aaa59d", "#bdb7ad", "#9a958f"]); },
+  function (c, K) { c.save(); c.translate(1, 2.4); wayLine(c, K, 0, "rgba(20,14,30,.25)", 15); c.restore(); wayLine(c, K, 0, MAPINK, 13); },
+  function (c, K, o) { for (var i = 3, s; i < K.length; i += 11) for (s = -1; s < 2; s += 2) { var p = K[Math.min(K.length - 1, i + (s > 0 ? 5 : 0))]; wayStone(c, p[0] - p[3] * 6.2 * s, p[1] + p[2] * 6.2 * s, Math.atan2(p[3], p[2]), 8.4, 4.6, mapMix(o, "#ffffff", mapRnd(i + s) * 0.14), 1.4); } },
+  function (c, K) {
+    wayLine(c, K, 0, "#4b454f", 10);
+    [-2.45, 2.45].forEach(function (z, j) { for (var i = j ? 6 : 3; i < K.length; i += 6) { var p = K[i], k = mapRnd(i * 7 + j + p[0]); wayStone(c, p[0] - p[3] * z, p[1] + p[2] * z, Math.atan2(p[3], p[2]), 5.3, 4.4, ["#aaa59d", "#c2bcb1", "#96918b"][Math.floor(k * 3)]); } });
+  },
 ];
 WAYS.pontoon = [
   function (c, K, o, W) {
     /* only over the water, with its ends on the beach */
     var S = [], i, j; K.forEach(function (p, i) { S[i] = W.sea(p[0], p[1]); });
-    for (i = 0; i < K.length; i++) { if (!S[i]) continue; for (j = i; j < K.length && S[j]; j++); var a = Math.max(0, i - 6), b = Math.min(K.length, j + 6), n, q, N; i = j;
-      c.lineCap = "butt"; c.save(); c.translate(1.5, 4); wayLine(c, K, 0, "rgba(8,30,50,.4)", 22, a + 6, b - 6); c.restore();
-      /* a few big barrels hold it up */
-      for (N = Math.max(1, Math.round((b - a - 20) / 24)), q = 0; q <= N; q++) { n = Math.round(a + 10 + (q * (b - a - 20)) / N); [-1, 1].forEach(function (s) { var p = K[n]; wayStone(c, p[0] - p[3] * 10.5 * s, p[1] + p[2] * 10.5 * s, Math.atan2(p[3], p[2]), 10, 9, "#8a5a33", 1.6); }); }
-      /* broad planks between two solid rails: wood under a road, which shows the owner itself, else the owner's colour */
-      c.lineCap = "butt"; wayLine(c, K, 0, MAPINK, 21, a, b); wayLine(c, K, 0, W.road(K[(a + b) >> 1]) ? "#a87442" : o, 18.4, a + 1, b - 1); wayLine(c, K, 0, MAPINK, 12.6, a, b); waySlabs(c, K, a + 1, b - 1, 9, 1.6, 11, ["#c79358", "#b78049", "#d6a56a"]);
+    for (i = 0; i < K.length; i++) { if (!S[i]) continue; for (j = i; j < K.length && S[j]; j++); var a = Math.max(0, i - 6), b = Math.min(K.length, j + 6), n; i = j;
+      c.save(); c.translate(1.5, 4); wayLine(c, K, 0, "rgba(8,30,50,.4)", 17, a, b); c.restore();
+      wayLine(c, K, 11.5, "rgba(225,250,252,.55)", 1.2, a + 5, b - 5); wayLine(c, K, -11.5, "rgba(225,250,252,.55)", 1.2, a + 5, b - 5);
+      /* barrels hold it up */
+      for (n = a + 7; n < b - 6; n += 9) [-1, 1].forEach(function (s) { var p = K[n], x = p[0] - p[3] * 8.4 * s, y = p[1] + p[2] * 8.4 * s, r = Math.atan2(p[3], p[2]); wayStone(c, x, y, r, 5.4, 5.6, "#8a5a33", 1.2); c.save(); c.translate(x, y); c.rotate(r); ML(c, "M-1-2.4V2.4M1.4-2.4V2.4", "#c9c2b4", 0.7); c.restore(); });
+      for (n = a; n < b; n += 3) { var p = K[n]; wayStone(c, p[0], p[1], Math.atan2(p[3], p[2]) + (mapRnd(n + p[0]) - 0.5) * 0.12, 3, 14.6 + 1.6 * mapRnd(n * 3), ["#c79358", "#b78049", "#d6a56a"][Math.floor(mapRnd(n + 9) * 3)], 0.8); }
+      /* ropes and posts, the posts with caps in the owner's colour */
+      [-6.6, 6.6].forEach(function (z) { wayLine(c, K, z, MAPINK, 2, a, b); wayLine(c, K, z, "#f0ddae", 0.9, a, b); for (n = a + 1; n < b; n += 11) { var p = K[n]; MP(c, "M" + (p[0] - p[3] * z - 1.6) + " " + (p[1] + p[2] * z) + "a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0Z", o, 0.9); } });
     }
   },
 ];
@@ -62,8 +65,10 @@ WAYS.wind = [
       [["rgba(40,60,90,.6)", 4.8], ["#ffffff", 2.8]].forEach(function (q) { wayLine(c, K, wv, q[0], q[1], i, e); c.save(); c.translate(p[0] - p[3] * o, p[1] + p[2] * o); c.rotate(Math.atan2(p[3], p[2])); ML(c, d, q[0], q[1]); c.restore(); }); } });
   },
 ];
+/* wind and currents are see-through, so that the land, the borders and the sea show behind them */
+var WAYA = { wind: 0.6, slip: 0.6 };
 /* ways = those of one layer; W.sea(x, y) = is this point water */
-function wayPaint(c, ways, W) { ["slip", "pontoon", "road", "trail", "wind"].forEach(function (k) { WAYS[k].forEach(function (f) { ways.forEach(function (w) { if (w.k === k) { c.save(); c.lineJoin = c.lineCap = "round"; f(c, w.K, w.o || "#d8d2c4", W); c.restore(); } }); }); }); }
+function wayPaint(c, ways, W) { ["slip", "pontoon", "road", "trail", "wind"].forEach(function (k) { WAYS[k].forEach(function (f) { ways.forEach(function (w) { if (w.k === k) { c.save(); if (WAYA[k]) c.globalAlpha = WAYA[k]; c.lineJoin = c.lineCap = "round"; f(c, w.K, w.o || "#d8d2c4", W); c.restore(); } }); }); }); }
 
 /* ---- the income of a region: a cloth banner at the back of its middle space. o = colour of the kingdom that gets the gold, or 0: plain linen ---- */
 IT.banner = { w: 13, h: 30, f: function (c, o, n) {
