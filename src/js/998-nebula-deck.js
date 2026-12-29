@@ -644,7 +644,7 @@ var NBSIG = "";
         .map(function (s, k) {
           return s && s.st ? k + ":" + s.on + ":" + s.gd + ":" + JSON.stringify(s.st) : "";
         })
-        .join("|") + "@" + G.turn;
+        .join("|") + "@" + G.turn + abMarksOn();
       if (old && old.isConnected && sig === NBSIG) return;
       if (old) old.remove();
       NBSIG = sig;
@@ -653,7 +653,8 @@ var NBSIG = "";
       var g = el("g", { id: "starlayer", "pointer-events": "none" });
       ref.parentNode.insertBefore(g, ref);
       G.fx.nb.forEach(function (s, k) {
-        if (!s || !s.st) return;
+        /* the stars of the Void Weaver have their own picture (998-ability-marks) */
+        if (!s || !s.st || (noSeat(k) && abMarksOn())) return;
         var col = (F[k] && F[k].c) || "#ec5fa6";
         nbGroups(k).forEach(function (grp) {
           var set = {};

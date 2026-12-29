@@ -347,7 +347,7 @@ function fmGlide(gi, g, at, o, d, x, y) {
     });
     return ok;
   }
-  if (FMV.acts.length >= fmCap()) {
+  if (abBusy() >= fmCap()) {
     FMV.fall++;
     return false;
   }
@@ -382,7 +382,7 @@ function fmCome(tk, n, all, dl) {
     }
     return true;
   }
-  if (FMV.acts.length >= fmCap()) return false;
+  if (abBusy() >= fmCap()) return false;
   var x = +tk.getAttribute("data-x"),
     y = +tk.getAttribute("data-ft"),
     z = f.z,
@@ -480,7 +480,7 @@ function fmHit(tk, kill, sp) {
     X = K.DIE[f.id];
   /* it is on its way or still arriving: no second picture of it */
   if (old && (old.move || old.come) && !kill) return false;
-  if (FMV.acts.length >= fmCap()) return false;
+  if (abBusy() >= fmCap()) return false;
   var x = +tk.getAttribute("data-x"),
     y = +tk.getAttribute("data-ft"),
     zd = figZd(f),

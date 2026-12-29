@@ -1394,6 +1394,7 @@ body.inarena #bsum .bsbar{position:absolute;left:0;right:0;bottom:0;height:2px}
 .figtok .fgemo{display:none}.figtok>.fghit{fill-opacity:0!important;stroke:none!important;animation:none!important;pointer-events:all}
 .figtok .fgring{pointer-events:none}.figtok.pkopt .fgring ellipse,.figtok.pkatk .fgring ellipse{stroke:#fff;stroke-width:3px}.figtok.rfopt .fgring ellipse{stroke:#7dffa0;stroke-width:3px}.figtok.rfsel .fgring ellipse{stroke:#38e06a;stroke-width:4px}
 .fgup{animation:fgup .2s ease-out}@keyframes fgup{0%{translate:0 2.5px}55%{translate:0 -3px}100%{translate:0 0}}
+.fgar{pointer-events:none}.fgarin{animation:fgarin .34s ease-out}@keyframes fgarin{0%{translate:0 -16px;opacity:0}55%{translate:0 0;opacity:1}76%{translate:0 -4px}100%{translate:0 0}}
 [data-tok].figtok.spent>*:not(.spentb){filter:none}[data-tok].figtok.spent>.fgimg{filter:grayscale(.7) brightness(1.12);opacity:.72}
 body.mob [data-tok].figtok{scale:1}
 /* the canvas for figures that act (998-figure-move): their token shows only what the canvas does not */

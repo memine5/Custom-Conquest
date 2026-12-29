@@ -33,7 +33,7 @@ function abchain(c, p, u, z, a) {
   c.globalAlpha = 1;
 }
 /* falls when v = 0 and stays there; x of the push */
-function abdead(v) { return v < 0 ? {} : DIE.foot.at(Math.min(v, 0.6)); }
+function abdead(v) { return v < 0 ? {} : Object.assign({ ko: v }, DIE.foot.at(Math.min(v, 0.6))); }
 
 /* ---------- Rust Colossus (Forge) ---------- */
 (function () {

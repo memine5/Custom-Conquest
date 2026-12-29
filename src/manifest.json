@@ -54,9 +54,13 @@
     "docs/boss-art/boss-anim3.js",
     "docs/boss-art/first-guardian.js",
     "docs/boss-art/ascend-anim.js",
-    "docs/boss-art/castle-anim.js"
+    "docs/boss-art/castle-anim.js",
+    "docs/boss-art/abil-art.js",
+    "docs/boss-art/abil-boss.js",
+    "docs/boss-art/abil-boss2.js",
+    "docs/boss-art/abil-boss3.js"
    ],
-   "gives": "UNITART, unitArt, ATK, DEFN, DIE, MOVE, COME, GSIZE, GNEU, GCOR, CNEU, CASTLE, BA, KIT, ELZ, BZ, BZW, MVEND, MVSPD, CMSPD, akf, abump, afade, ahurt, gcol, z: function (a) { ARZ = a; }"
+   "gives": "UNITART, unitArt, ATK, DEFN, DIE, MOVE, COME, GSIZE, GNEU, GCOR, CNEU, CASTLE, BA, KIT, ELZ, BZ, BZW, MVEND, MVSPD, CMSPD, akf, abump, afade, ahurt, gcol, z: function (a) { ARZ = a; }, ABIL, ABART, AZ, abside: function (o, e) { ABO = o; ABE = e; }, surgeWeather, sgRange, SURGE_HIT, SURGE_LEN, ART: { slab: bslab, burn: abburn, seal: abseal, star: estar, oval: eoval }"
   }
  },
  {
@@ -347,6 +351,9 @@
     "js/998-figures.js",
     "js/998-figure-move.js",
     "js/998-figure-battle.js",
+   "js/998-ability-play.js",
+   "js/998-ability-hooks.js",
+   "js/998-ability-marks.js",
     "js/998-depths-gate.js",
     "js/999-boot.js"
   ]

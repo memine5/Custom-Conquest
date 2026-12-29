@@ -595,6 +595,8 @@ function baiRetreat(b) {
 }
 /* ---- Comet Seer as the Worldbound boss: two casts at the start of Combat on enemy units within 2 spaces ---- */
 function baiSeerCast(L, u) {
+  /* with figures all its meteors and stars of this moment are one scene (998-ability-hooks) */
+  var ab = (ABSKY = abNote("fallingsky", { at: u.at, o: u.owner, d: u.def, to: [] }));
   var fd = bossHops(u.at, null, true),
     tg = function (dur) {
       var ns = [];
@@ -615,14 +617,16 @@ function baiSeerCast(L, u) {
         h = 1 + Math.floor(Math.random() * 4);
       log("☄️ " + L.nm + " calls a meteor shower down on " + cells[n].name + " for " + h + ".");
       try {
-        fxQueue("stars-meteor-shower", [n], undefined, { q: { s_hit: n }, x: { h: h, hf: 0, spl: [] } });
+        fxQueue("stars-meteor-shower", [n], undefined, { q: { s_hit: n }, x: { h: h, hf: 0, spl: [] }, ab: ab });
       } catch (e) {}
       var os = [];
       p[1].forEach(function (x) {
         if (os.indexOf(x.owner) < 0) os.push(x.owner);
       });
-      os.forEach(function (o) {
-        trapHit({ o: bossSide(u), t: "s-meteor" }, n, o, h);
+      abHits(ab, n, function () {
+        os.forEach(function (o) {
+          trapHit({ o: bossSide(u), t: "s-meteor" }, n, o, h);
+        });
       });
     },
     star = function () {
@@ -632,7 +636,7 @@ function baiSeerCast(L, u) {
         h = 1 + Math.floor(Math.random() * 4);
       log("🌠 " + L.nm + " calls a shooting star down on " + cells[n].name + " for " + h + ".");
       try {
-        fxQueue("stars-shooting-star", [n], undefined, { q: { s_hit: n }, x: { h: h } });
+        fxQueue("stars-shooting-star", [n], undefined, { q: { s_hit: n }, x: { h: h }, ab: ab });
       } catch (e) {}
       var ids = p[1].filter(function (x) {
           return x.hp > 1;
@@ -641,12 +645,14 @@ function baiSeerCast(L, u) {
       ids.forEach(function (x) {
         if (os.indexOf(x.owner) < 0) os.push(x.owner);
       });
-      os.forEach(function (o) {
-        trapHit({ o: bossSide(u), t: "s-star" }, n, o, h, 2, false, ids.filter(function (x) {
-          return x.owner === o;
-        }).map(function (x) {
-          return x.id;
-        }));
+      abHits(ab, n, function () {
+        os.forEach(function (o) {
+          trapHit({ o: bossSide(u), t: "s-star" }, n, o, h, 2, false, ids.filter(function (x) {
+            return x.owner === o;
+          }).map(function (x) {
+            return x.id;
+          }));
+        });
       });
       return true;
     };

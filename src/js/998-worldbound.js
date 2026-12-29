@@ -51,6 +51,8 @@ function wbInferno(L) {
     if (ex) ex.u = Math.max(ex.u, G.turn + 1);
     else f.ign.push({ at: n, o: sd, u: G.turn + 1 });
   });
+  var u = bossUnit(L);
+  if (u) abNote("inferno", { at: u.at, o: u.owner, d: u.def, to: L.cells.slice() });
 }
 (function () {
   /* Preordained */
@@ -135,6 +137,8 @@ function wbInferno(L) {
       var cs = G.bs.lairs[u.lair].cells.slice(),
         pick = [];
       while (pick.length < 3 && cs.length) pick.push(cs.splice(Math.floor(Math.random() * cs.length), 1)[0]);
+      var ab = ABSKY || abNote("fallingsky", { at: u.at, o: u.owner, d: u.def, to: [] });
+      ABSKY = 0;
       pick.forEach(function (n) {
         var os = [];
         G.units.forEach(function (x) {
@@ -144,10 +148,12 @@ function wbInferno(L) {
         var h = 1 + Math.floor(Math.random() * 4);
         log("🌠 Falling sky: a star strikes " + cells[n].name + " with " + h + " hit" + (h === 1 ? "" : "s") + " of 2 damage.");
         try {
-          fxQueue("stars-shooting-star", [n], undefined, { q: { s_hit: n }, x: { h: h } });
+          fxQueue("stars-shooting-star", [n], undefined, { q: { s_hit: n }, x: { h: h }, ab: ab });
         } catch (e) {}
-        os.forEach(function (o) {
-          trapHit({ o: bossSide(u), t: "s-star" }, n, o, h, 2);
+        abHits(ab, n, function () {
+          os.forEach(function (o) {
+            trapHit({ o: bossSide(u), t: "s-star" }, n, o, h, 2);
+          });
         });
       });
     } catch (e) {}
@@ -161,7 +167,10 @@ function wbInferno(L) {
     try {
       if (u && bwk(u, "stampede") && u.at !== from) {
         var d = bossHops(from, null, true)[u.at];
-        if (d) u.sv = (u.sv || 0) + d;
+        if (d) {
+          u.sv = (u.sv || 0) + d;
+          abNote("stampede", { at: u.at, from: from, o: u.owner, d: u.def });
+        }
       }
     } catch (e) {}
     return r;
@@ -200,12 +209,16 @@ function wbBoss(b) {
     var r = nt.apply(this, arguments);
     try {
       var u = wbUnit("immovable");
-      if (u && u.sh > 0 && u.shm) u.sh = Math.min(u.shm, u.sh + 5);
+      if (u && u.sh > 0 && u.shm) {
+        if (u.sh < u.shm) abNote("immovable", { at: u.at, o: u.owner, d: u.def });
+        u.sh = Math.min(u.shm, u.sh + 5);
+      }
       /* Wild growth: two hidden traps a turn */
       var w = wbUnit("wild growth");
       if (w) {
         var L = G.bs.lairs[w.lair],
           sd = bossSide(w);
+        abNote("wildgrowth", { at: w.at, o: w.owner, d: w.def });
         for (var i = 0; i < 2; i++) {
           var free = L.cells.filter(function (n) {
             return (
@@ -333,13 +346,16 @@ function wbCopies(i) {
   var spots = [];
   if (m) spots = L.cells.filter(function (n) { return !cells[n].sea; });
   else if (u.ch) spots = cells[u.at].nb.filter(function (n) { return !cells[n].sea && !cells[n].dungeon; });
-  for (var ci = 0; ci < 2 && spots.length; ci++) {
+  /* it breaks into copies; which one is real, or that none is, nobody is told */
+  for (var ci = 0, cs = []; ci < 2 && spots.length; ci++) {
     var c = ilPhantom(u, spots.splice(Math.floor(Math.random() * spots.length), 1)[0]);
     c.mhp = u.mhp;
     c.bd = { n: u.bd.n, d: u.bd.d };
     c.lair = u.lair;
     c.pc = i;
+    cs.push(c.at);
   }
+  if (cs.length) abNote("reflect", { at: cs[0], o: u.owner, d: u.def, to: cs.slice(1) });
 }
 /* the boss sends the stowaway home: back to the middle of its lair, chase over */
 function wbHome(u) {
@@ -411,6 +427,7 @@ function wbReveal(i, at) {
   u.moved = true;
   u.wr = 1;
   setSt(u, "Granted: First strike", G.turn);
+  abNote("perfect", { at: at, o: u.owner, d: u.def });
   log("🪞 Perfect reflection: one of " + F[m.w].name + "’s units at " + cells[at].name + " was the " + BOSSPOOL[L.bi].name + " all along!");
   try {
     saSides();

@@ -153,9 +153,11 @@ function figRing(par, f, x, y, on) {
   var z = f.z,
     rx = (figKit().UNITART[f.id].rx || 42) * z,
     g = el("g", { class: "fgring" }, par);
+  /* selected: a thick ring in the colour of the kingdom with a white edge (its arrow: figArrow) */
   if (on) {
-    el("ellipse", { cx: x, cy: y, rx: rx + 1, ry: 9 * z + 1.4, fill: "#7fd1ff", "fill-opacity": 0.35, stroke: "#fff", "stroke-width": 4.6 }, g);
-    el("ellipse", { cx: x, cy: y, rx: rx + 1, ry: 9 * z + 1.4, fill: "none", stroke: "#37b4ff", "stroke-width": 2.8 }, g);
+    el("ellipse", { cx: x, cy: y, rx: rx + 3.4, ry: 9 * z + 3.6, fill: "#fff" }, g);
+    el("ellipse", { class: "fgon", cx: x, cy: y, rx: rx + 1.8, ry: 9 * z + 2, fill: f.ring || "#fff" }, g);
+    el("ellipse", { cx: x, cy: y, rx: Math.max(2, rx - 2.4), ry: Math.max(1, 9 * z - 1), fill: "#000", "fill-opacity": 0.32 }, g);
     return g;
   }
   if (!f.ring) {
@@ -164,6 +166,16 @@ function figRing(par, f, x, y, on) {
   }
   el("ellipse", { class: "fgr", cx: x, cy: y, rx: rx, ry: 8.4 * z, fill: f.ring, "fill-opacity": 0.35, stroke: "#17121c", "stroke-width": Math.max(2, 6.4 * z) }, g);
   el("ellipse", { cx: x, cy: y, rx: rx, ry: 8.4 * z, fill: "none", stroke: f.ring, "stroke-width": Math.max(1.1, 3.6 * z) }, g);
+  return g;
+}
+/* the arrow over a selected stack, above its status icons (770 lifts it when there are some) */
+function figArrow(gi, col, x, top, fresh) {
+  var g = el("g", { class: "fgar", transform: "translate(" + x + " " + (top - 5).toFixed(1) + ")" }, gi),
+    i = el("g", fresh ? { class: "fgarin" } : {}, g),
+    d = "M-7.5 -13.5H7.5L0 -1.5Z";
+  el("path", { d: d, fill: "none", stroke: "#17121c", "stroke-width": 7.4, "stroke-linejoin": "round", "stroke-opacity": 0.5 }, i);
+  el("path", { d: d, fill: "#fff", stroke: "#fff", "stroke-width": 5, "stroke-linejoin": "round" }, i);
+  el("path", { d: d, fill: col, stroke: col, "stroke-width": 1.2, "stroke-linejoin": "round" }, i);
   return g;
 }
 /* does this unit move as a figure? (its slide then takes longer) */
@@ -306,6 +318,7 @@ function figTok(gi, e, x, y, at) {
   var im = figStill(gi, f, x, ft - up, e.fdir);
   if (up && !FIG.sel[k]) im.classList.add("fgup");
   FIG.selN[k] = up ? 1 : 0;
+  if (up) figArrow(gi, f.ring || F[e.o].c, x, top - up, !FIG.sel[k]);
   if (e.n > 1) el("text", { class: "lbl fgn", x: x + r * 0.98, y: ft + 2.5, style: "font-size:10.5px;font-weight:700" }, gi).textContent = e.n + "\u00d7";
   /* elites and bosses show their HP only when they are hurt */
   if (f.big && e.u.id) {
@@ -355,7 +368,7 @@ function figParse(s) {
     });
     if (t === "g") {
       n = { k: [], tf: A.transform ? figTf(A.transform) : null, o: A.opacity === undefined ? 1 : +A.opacity };
-      if (/^k-/.test(A.class || "")) {
+      if (/^[kj]-/.test(A.class || "")) {
         cnt[A.class] = (cnt[A.class] || 0) + 1;
         n.c = A.class;
         n.c1 = cnt[A.class] > 1 ? A.class + ":" + (cnt[A.class] - 1) : A.class;

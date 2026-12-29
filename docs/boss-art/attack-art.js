@@ -1277,7 +1277,7 @@ function sgRange(c, W, col, u) {
   c.fill();
   /* the wind line: long gusts that overlap, weave a little and end in a curl */
   var gust = Math.max(6, Math.round(L / 118)), len = (N / gust) * 1.22, sh = (1 - KIT.ez(u)) * N * 0.4;
-  [["#0f2530", 9, 0.5], [col, 6, 1], ["#ffffff", 2, 0.95]].forEach(function (lay) {
+  [["#0f2530", 9, 0.5], [col, 6, 1], ["#ffffff", W.game ? 1 : 2, W.game ? 0.8 : 0.95]].forEach(function (lay) {
     for (i = 0; i < gust; i++) {
       var al = KIT.seg(u, (i / gust) * 0.55, (i / gust) * 0.55 + 0.35);
       if (al <= 0) continue;

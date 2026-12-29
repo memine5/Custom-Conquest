@@ -57,19 +57,38 @@ function gfGuardian(owner, at, extra) {
             });
           });
         if (nextTo.length) free = nextTo;
-        if (free.length) gfPlaceStar(L, free[Math.floor(Math.random() * free.length)]);
+        if (free.length) {
+          var sn = free[Math.floor(Math.random() * free.length)];
+          gfPlaceStar(L, sn);
+          abNote("weaving", {
+            at: e[1].at,
+            o: e[1].owner,
+            d: e[1].def,
+            to: Object.keys(G.bs.sto)
+              .map(Number)
+              .filter(function (n) {
+                return n !== sn && G.bs.sto[n] === li;
+              })
+              .sort(function (a, b) {
+                return Math.hypot(cells[a].p[0] - cells[sn].p[0], cells[a].p[1] - cells[sn].p[1]) - Math.hypot(cells[b].p[0] - cells[sn].p[0], cells[b].p[1] - cells[sn].p[1]);
+              })
+              .slice(0, 2)
+              .concat([sn]),
+          });
+        }
       });
       bossLiving("pack call").forEach(function (e) {
         var L = e[0],
           u = e[1],
           i = G.bs.lairs.indexOf(L);
         if (gfPack(L).length > 24) return;
-        for (var g = 0; g < 2; g++) {
+        for (var g = 0, gt = []; g < 2; g++) {
           var at = L.cells.filter(function (n) {
             return !cells[n].sea;
           });
-          gfGuardian(bossSide(u), g ? u.at : at[Math.floor(Math.random() * at.length)] || u.at, { pk: i });
+          gt.push(gfGuardian(bossSide(u), g ? u.at : at[Math.floor(Math.random() * at.length)] || u.at, { pk: i }).at);
         }
+        abNote("packcall", { at: u.at, o: u.owner, d: u.def, to: gt });
         log("🐺 " + L.nm + " calls two guardians to its lair.");
       });
       bossLiving("dusk and dawn").forEach(function (e) {
@@ -77,6 +96,7 @@ function gfGuardian(owner, at, extra) {
         if (!gfNight() && u.hp < u.mhp) {
           u.hp = Math.min(u.mhp, u.hp + Math.ceil(u.mhp * 0.2));
           log("🌘 " + e[0].nm + " heals in the daylight.");
+          abNote("dusk", { at: u.at, o: u.owner, d: u.def });
         }
       });
     } catch (e) {}

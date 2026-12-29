@@ -37,7 +37,7 @@ function eliteBuyErr(d, k) {
         for (var i = 0; i < 5; i++) addUnit("foot", u.owner, u.at);
         log(F[u.owner].name + "’s General summons 5 Foot Soldiers at " + cells[u.at].name + ".");
         G.fx = G.fx || {};
-        G.fx.rcq = (G.fx.rcq || []).concat([{ id: G.nid++, at: u.at, def: "foot", o: u.owner }]).slice(-8);
+        G.fx.rcq = (G.fx.rcq || []).concat([{ id: G.nid++, at: u.at, def: "foot", o: u.owner, ab: abNote("general", { at: u.at, o: u.owner, d: u.def }) }]).slice(-8);
       });
     } catch (e) {}
     return r;
@@ -195,6 +195,7 @@ function airSecond(idm) {
     try {
       err = dm0.apply(this, arguments);
     } finally {
+      if (!err) abDrop(bump, seat);
       bump.forEach(function (x) {
         if (!err && cells[x.at] && cells[x.at].nb.indexOf(x.u.at) >= 0) x.u.left = x.left;
         else if (!err) x.u.left = Math.max(0, Math.min(x.left, x.u.left));

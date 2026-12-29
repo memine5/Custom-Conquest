@@ -700,7 +700,7 @@ function rcCheck() {
     if (e.id <= RC979.last || !cells[e.at]) return;
     if (!ctl(e.o) && fogged(e.at)) return;
     var fkey = e.at + "|" + e.o + "|" + e.def;
-    if (came[fkey]) return;
+    if (came[fkey] || abTook(e, "rcq")) return;
     var d = 120 * n++;
     try {
       /* a figure arrives with its own scene: one for all that were bought together */

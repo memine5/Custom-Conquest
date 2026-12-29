@@ -27,6 +27,7 @@ function opSeatsIn(L, side) {
         }
         u.vw = q;
         if (q) log("🛡️ " + L.nm + " vows to fight " + F[q].name + ".");
+        if (q) abNote("vow", { at: u.at, o: u.owner, d: u.def, q: q });
       });
       opDemands();
     } catch (e) {}
@@ -133,10 +134,12 @@ function opDemands() {
     var L = e[0],
       u = e[1];
     if (u.ch && G.turn % 2 === 0) opPost(u.ch, "chase");
-    if (bwk(u, "patron's demand"))
-      opSeatsIn(L, bossSide(u)).forEach(function (q) {
-        opPost(q, "lair");
+    if (bwk(u, "patron's demand")) {
+      var qs = opSeatsIn(L, bossSide(u)).filter(function (q) {
+        return opPost(q, "lair");
       });
+      if (qs.length) abNote("demand", { at: u.at, o: u.owner, d: u.def, qs: qs });
+    }
   });
 }
 (function () {

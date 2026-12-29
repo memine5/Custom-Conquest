@@ -1416,8 +1416,8 @@ function watchBattles() {
     var addo = false;
     oa.ev.forEach(function (e) {
       /* quick hits play by themselves (998-quick-hits) */
-      if (e.n <= OASEEN || e.q) return;
-      AQ.push({ at: e.at, anim: { ooc: 1, lab: e.lab, h: e.h, r: e.r, g: e.g, n: e.n, dl: e.dl, nocam: e.nocam } });
+      if (e.n <= OASEEN || e.q || abTook(e, "oa")) return;
+      AQ.push({ at: e.at, anim: { ooc: 1, ab: e.abb, lab: e.lab, h: e.h, r: e.r, g: e.g, n: e.n, dl: e.dl, nocam: e.nocam } });
       if (e.g && e.g.length && !reduceMo()) {
         e.g.forEach(function (g) {
           var gs = g.sp !== undefined ? g.sp : e.at;

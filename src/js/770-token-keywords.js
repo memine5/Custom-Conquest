@@ -102,7 +102,9 @@ function drawTokenKw() {
       more = ic.length - shown.length,
       cells0 = shown.length + (more ? 1 : 0),
       step = 8.5,
-      x0 = x - ((cells0 - 1) * step) / 2;
+      x0 = x - ((cells0 - 1) * step) / 2,
+      ar = g.querySelector(".fgar");
+    if (ar) ar.setAttribute("transform", "translate(" + x + " " + (+g.getAttribute("data-tp") - 14) + ")");
     shown.forEach(function (e, j) {
       var t = el(
         "text",

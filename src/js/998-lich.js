@@ -96,7 +96,7 @@ function lichSweep() {
       var d = def(u.def);
       log("💀 The Lich raises " + F[u.owner].name + "’s " + (d ? d.name : "unit") + " as a Foot Soldier at " + cells[at].name + ".");
       G.fx = G.fx || {};
-      G.fx.rcq = (G.fx.rcq || []).concat([{ id: G.nid++, at: at, def: "foot", o: u.owner }]).slice(-8);
+      G.fx.rcq = (G.fx.rcq || []).concat([{ id: G.nid++, at: at, def: "foot", o: u.owner, ab: abNote("lich", { at: l.at, o: l.owner, d: l.def, to: [at] }) }]).slice(-8);
     });
   } finally {
     LCH.busy = false;

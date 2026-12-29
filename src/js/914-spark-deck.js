@@ -784,7 +784,9 @@ FXSPEC["spark-napalm"] = ["sp_bat"];
           g = el("g", { class: "spark-ign" }, tokG),
           left = ig ? ig.u - G.turn + 1 : 1;
         tokG.insertBefore(g, tokG.firstChild); /* drawn under the units */
-        sparkMark(g, c.p[0], c.p[1]);
+        /* spaces a boss has set on fire have their own picture (998-ability-marks) */
+        if (!(abMarksOn() && abBurns(n))) sparkMark(g, c.p[0], c.p[1]);
+        else el("path", { d: c.d, fill: "transparent" }, g);
         var tt = el("title", {}, g);
         tt.textContent = "Ignited (" + left + (left === 1 ? " turn" : " turns") + " left): enemy units that start the Conquest phase here are attacked.";
       });

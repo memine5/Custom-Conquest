@@ -69,6 +69,7 @@ function ifSlip(b, o, dest) {
     u.rev = false;
   });
   b.log.push(F[o].name + "’s Infiltrator slips out of the battle.");
+  abNote("infiltrator", { at: dest, from: b.at, o: o, d: "infiltrator", own: 1 });
   log(F[o].name + "’s Infiltrator slips out of the battle at " + cells[b.at].name + ".");
   settle(b);
   return "";

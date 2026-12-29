@@ -1,8 +1,9 @@
-/* ===== Abilities outside normal attacks, and the evolutions of the Faceless One (review page only) =====
+/* ===== Abilities outside normal attacks, and the evolutions of the Faceless One =====
    ABIL[id] = {g group, b button, n what happens, T length, hit moment for still pictures, box part of the map (picture coordinates),
      vs: names of versions (they get v = 0, 1 ..), cast: [[figure, side o / e, size, {clip: 1 = hidden below its feet}] ...] in drawing order,
      at(t, v) = for each figure {x, y feet on the map, f 1 / -1 way it looks, P pose, h 1 = not there, r = how much of its ring shows},
      bk / fx(c, t, v) = canvas behind / in front, in map coordinates, post(t, v, figures) = more to do with the drawings}.
+   The game plays the same tables on real spaces and units (src/js/998-ability-play.js).
    abl(c, x, y, z, fn) = draw in figure units, 0,0 = the feet. Everything is worked out from t, nothing runs at rest, and at T the poses are the resting figures. */
 var ABIL = {}, ABART = {}, AZ = { s: 0.537, m: 0.666, e: 0.831, b: 1.074 }, ABO = "#3f8fe0", ABE = "#d8574d";
 function abl(c, x, y, z, fn) {
@@ -19,8 +20,9 @@ function abp(F, z, part, x, y) {
 function abf(x, y, f, P, o) { return Object.assign({ x: x, y: y, f: f || 1, P: P || {} }, o); }
 /* a Foot Soldier that runs (g = how much), gets hit (v = seconds after it), falls */
 function abrun(t, g, i) { var s = Math.sin(t * 25 + (i || 0)) * g; return { y: -Math.abs(s) * 6, r: 7 * g, k: { "k-ll": [s * 36, -7, 24], "k-lr": [-s * 36, 8, 24], "k-spear": [22 * g, 28, 6] } }; }
-function abhurt(v) { return v < 0 ? {} : { x: -16 * akf(v, [0, 0, 0.1, 1, 0.6, 0]), y: -26 * abump(v, 0, 0.1, 0.12, 0.3), r: -20 * akf(v, [0, 0, 0.1, 1, 0.55, 0]) }; }
-function abfall(v) { return v < 0 ? {} : v > 1.15 ? { o: 0 } : DIE.foot.at(v); }
+function abhurt(v) { return v < 0 ? {} : { hu: v, x: -16 * akf(v, [0, 0, 0.1, 1, 0.6, 0]), y: -26 * abump(v, 0, 0.1, 0.12, 0.3), r: -20 * akf(v, [0, 0, 0.1, 1, 0.55, 0]) }; }
+/* hu, ko = how long ago it was hit or fell: the game puts the real unit there, and it only falls when it was really destroyed */
+function abfall(v) { return v < 0 ? {} : v > 1.15 ? { ko: v, o: 0 } : Object.assign({ ko: v }, DIE.foot.at(v)); }
 function abflame(c, x, y, h, a, i, t, cols) { if (a <= 0) return; for (var j = 0; j < 5; j++) { var u = (t * 1.9 + KIT.rnd(i * 5 + j)) % 1; c.globalAlpha = a * (1 - u); eoval(c, x + (KIT.rnd(i * 5 + j + 40) - 0.5) * 12, y - u * h, 4.6 * (1 - u) + 0.8, 5.6 * (1 - u) + 0.8, cols[j % 3]); } c.globalAlpha = 1; }
 /* a number that floats up */
 function abnum(c, t, t0, x, y, s) { var u = KIT.seg(t, t0, t0 + 0.9); if (u <= 0 || u >= 1) return; c.save(); c.translate(x, y - 20 * KIT.ez(u)); c.scale(Math.min(1, u * 9), Math.min(1, u * 9)); c.globalAlpha = 1 - KIT.seg(u, 0.65, 1); c.font = "800 25px Alegreya Sans,system-ui,sans-serif"; c.textAlign = "center"; c.lineWidth = 5; c.strokeStyle = BA.o; c.strokeText(s, 0, 0); c.fillStyle = "#fff"; c.fillText(s, 0, 0); c.restore(); c.globalAlpha = 1; }

@@ -37,17 +37,18 @@ function qkPlay() {
     var e = x.e;
     (e.h.length ? e.h : [null]).forEach(function (h) {
       var at = h && h.sp !== undefined ? h.sp : e.at,
-        b = (by[at] = by[at] || { h: {}, sf: [], q: e.q });
+        b = (by[at] = by[at] || { h: {}, sf: [], q: e.q || "abil" });
       (e.sf || []).forEach(function (s) {
         if (b.sf.indexOf(s) < 0) b.sf.push(s);
       });
       if (!h) return;
-      b.q = e.q;
+      b.q = e.q || "abil";
       var k = h.to + "|" + h.td;
       if (b.h[k]) b.h[k].a += h.a;
       else b.h[k] = { to: h.to, td: h.td, a: h.a };
     });
-    if (!calm)
+    if (x.gh) gone = gone.concat(x.gh);
+    else if (!calm)
       (e.g || []).forEach(function (g) {
         var o = { o: g.o, d: g.d, u: g.u },
           s = g.sp !== undefined ? g.sp : e.at;
@@ -56,11 +57,19 @@ function qkPlay() {
       });
   });
   if (gone.length) drawTokens();
+  /* every space has its own moment: the scene of a Storm surge with figures says when it hits */
+  var tm = {};
   Object.keys(by).forEach(function (n) {
-    qkDraw(+n, by[n], Object.keys(by[n].h).length > 0);
+    var w = calm ? 0 : qkDraw(+n, by[n], Object.keys(by[n].h).length > 0) || QKHIT;
+    (tm[w] = tm[w] || []).push(+n);
   });
-  setTimeout(
-    function () {
+  Object.keys(tm).forEach(function (w, i) {
+    setTimeout(qkLand, +w, by, tm[w], gone.filter(function (x) {
+      return tm[w].indexOf(+x[0]) >= 0 || (!i && !by[x[0]]);
+    }));
+  });
+}
+function qkLand(by, ns, gone) {
       gone.forEach(function (x) {
         var L = GHOST[x[0]],
           i = L ? L.indexOf(x[1]) : -1;
@@ -69,19 +78,20 @@ function qkPlay() {
       });
       if (!G || !UI || UI.screen !== "game") return;
       if (gone.length) drawTokens();
-      Object.keys(by).forEach(function (n) {
+      ns.forEach(function (n) {
         if (cells[n])
           Object.keys(by[n].h).forEach(function (k) {
             hitOnly(+n, by[n].h[k], 1);
           });
       });
-    },
-    calm ? 0 : QKHIT,
-  );
 }
 /* the picture: a bolt of lightning, a falling star or a burst of flames; a miss is only a gust */
 function qkDraw(n, b, hit) {
-  if (reduceMo() || !cells[n] || fogged(n)) return;
+  if (reduceMo() || !cells[n] || fogged(n) || b.q === "abil") return 0;
+  if (b.q === "surge") {
+    var ab = abSurge(n, b, hit);
+    if (ab) return ab;
+  }
   var L = pfxTop();
   if (!L) return;
   var x = cells[n].p[0],

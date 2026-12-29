@@ -111,6 +111,7 @@ function doChimera(k, it) {
   else u.left = Math.min(u.left || 0, mvOf(u));
   log(F[k].name + "’s Chimera is " + (u.cbn === "new" ? "built" : "rebuilt") + ": " + b.dice + "d20, " + b.mv + " move, " + b.hp + " HP" + (b.kws.length ? ", " + b.kws.join(", ") : "") + ".");
   delete u.cbn;
+  abNote("chimera", { at: u.at, o: u.owner, d: u.def });
   return "";
 }
 (function () {
