@@ -167,6 +167,8 @@ function gfGuardian(owner, at, extra) {
       us.forEach(function (u) {
         if (!u.bd || !isBoss(u)) return;
         if (bkw(u, "crescendo")) u.sv = (u.sv || 0) + (u.cres || 0);
+        if (u.cres && bkw(u, "crescendo")) abB("crescendo", u);
+        if (bkw(u, "dusk and dawn") && gfNight()) abB("dusk", u);
         if (bkw(u, "dusk and dawn") && gfNight()) u.sv = (u.sv || 0) + 2;
         if (bwk(u, "savage charge") && b.round === 0) u.sv = (u.sv || 0) + 2;
       });
@@ -188,6 +190,7 @@ function gfGuardian(owner, at, extra) {
     var r = mt.apply(this, arguments);
     try {
       if (u && b && b.round > 0 && G.bs && !priClean(u) && wbUnit("resonance") && bossFoe(bossSide(wbUnit("resonance")), u.owner)) {
+        abB("resonance", wbUnit("resonance"), u);
         var i = MADTIERS.indexOf(r);
         if (i >= 0) return MADTIERS[Math.min(MADTIERS.length - 1, i + b.round)];
       }
@@ -239,7 +242,9 @@ function gfGuardian(owner, at, extra) {
             if (w.at === n && !w.dead && !w.cd && bossFoe(bossSide(t), w.owner)) by[w.owner] = (by[w.owner] || 0) + 1;
           });
           Object.keys(by).forEach(function (o) {
-            trapHit({ o: bossSide(t), t: "s-star" }, n, +o, by[o]);
+            abOoc(n === t.at && { a: "supernova", w: 1, o: t.owner, d: t.def }, function () {
+              trapHit({ o: bossSide(t), t: "s-star" }, n, +o, by[o]);
+            });
           });
         });
       }

@@ -8,9 +8,15 @@ function priHas(x, k) {
 /* Cleanse: an allied unit with Cleanse in the unit's space keeps its move and rolls from being lowered */
 function priClean(u) {
   if (!u || u.at === undefined || !G) return false;
-  return G.units.some(function (p) {
-    return p.at === u.at && !p.dice && priAlly(p.owner, u.owner) && priHas(p, "cleanse");
-  });
+  for (var i = 0; i < G.units.length; i++) {
+    var p = G.units[i];
+    if (p.at === u.at && !p.dice && priAlly(p.owner, u.owner) && priHas(p, "cleanse")) {
+      /* asked during a roll only when something would lower it: the ability works (998-ability-battle) */
+      if (ABROLL) abB("cleanse", p, u);
+      return true;
+    }
+  }
+  return false;
 }
 /* Mend: one d6 per side and combat round (five on a d10 with the Lich, one more with Field medics), on the first other allied units that would die */
 function priMend(t) {
@@ -49,6 +55,7 @@ function priMend(t) {
     (ok ? ". It survives." : ". It dies.");
   (b.log = b.log || []).push(msg);
   log("✨ " + msg);
+  abB("mend", ps[0], t, 2, ok ? 0 : 1);
   return ok;
 }
 /* Warding prayer: all hits of the first damage from outside a battle on a Priest's group each turn are stopped.
@@ -100,11 +107,11 @@ function priWard(t) {
       });
       if (sc.length)
         out.forEach(function (x) {
-          if (!x.u || priClean(x.u)) return;
+          if (!x.u) return;
           var hit = sc.some(function (g) {
             return g !== x.u && foe(g.owner, x.u.owner);
           });
-          if (hit) {
+          if (hit && !priClean(x.u)) {
             x.v -= 1;
             x.hit = x.v >= RULES.hit;
           }

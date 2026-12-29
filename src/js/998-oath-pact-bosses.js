@@ -60,6 +60,7 @@ function opSeatsIn(L, side) {
     var q = +ks[Math.floor(Math.random() * ks.length)];
     by[q].forEach(function (x) {
       setSt(x, "Hexed", G.turn);
+      abB("glamour", u, x, 0, 0, b);
     });
     log("🧚 " + BOSSPOOL[BOSSDEFS[u.def].bi].name + " hexes " + F[q].name + "’s group at " + cells[b.at].name + ".");
   }
@@ -91,7 +92,9 @@ function opSeatsIn(L, side) {
             log("🛡️ Dawn’s judgement falls on " + cells[b.at].name + ".");
             var each = Math.ceil(20 / ss.length);
             ss.forEach(function (q) {
-              trapHit({ o: bossSide(u), t: "s-star" }, b.at, q, each);
+              abOoc({ a: "judgement", w: 1, o: u.owner, d: u.def }, function () {
+                trapHit({ o: bossSide(u), t: "s-star" }, b.at, q, each);
+              });
             });
           }
         }

@@ -353,6 +353,7 @@
     "js/998-figure-battle.js",
    "js/998-ability-play.js",
    "js/998-ability-hooks.js",
+   "js/998-ability-battle.js",
    "js/998-ability-marks.js",
     "js/998-depths-gate.js",
     "js/999-boot.js"

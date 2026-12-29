@@ -199,11 +199,11 @@ CHCRUN.trophy = function (k, o) {
   madTier = function (b, u, f) {
     f = mt.apply(this, arguments);
     try {
-      if (G && G.bs && b && u && b.at !== undefined && !priClean(u)) {
+      if (G && G.bs && b && u && b.at !== undefined) {
         var hit = inB(b).some(function (x) {
           return !x.dead && !noSeat(x.owner) && trophyHas(x.owner, "undead") && foe(x.owner, u.owner);
         });
-        if (hit) {
+        if (hit && !priClean(u)) {
           var i = MADTIERS.indexOf(f);
           if (i >= 0) return MADTIERS[Math.min(MADTIERS.length - 1, i + 1)];
         }

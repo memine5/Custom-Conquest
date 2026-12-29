@@ -596,7 +596,7 @@ function arHit(h, sp) {
   var Atk = h.ic || h.ph ? null : ARN.tok[h.ao + "|" + h.ad + (h.au ? "#" + h.au : "")] || ARN.tok[h.ao + "|" + h.ad] || arVisitor(h.ao, h.ad);
   if (h.ic) arFloat(T.x, T.y - 34, h.ic, "arboom", sp);
   /* each unit type has its own attack animation (913-bash-fx.js); it moves the attacker and lands the hit after its lead time */
-  var BF = Atk && Atk !== T && !h.ic && !h.ph && !reduceMo() && typeof bfxPlay === "function" ? bfxPlay(h, Atk, T, sp) : null;
+  var BF = Atk && Atk !== T && !h.ic && !h.ph && !reduceMo() && typeof bfxPlay === "function" ? bfxPlay(h, Atk, T, sp) : ABAR;
   if (!BF && Atk && Atk !== T && Atk.g.animate && !reduceMo())
     try {
       var dx = (T.x - Atk.x) * 0.45,

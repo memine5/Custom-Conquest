@@ -873,13 +873,14 @@ CHCRUN.bbpath = function (k, o) {
   madTier = function (b, u, f) {
     var r = mt.apply(this, arguments);
     try {
-      if (u && isSeat(u.owner) && b && r === f && G && G.bs && !priClean(u)) {
+      if (u && isSeat(u.owner) && b && r === f && G && G.bs) {
         var bu = G.bs.lairs.map(function (L) {
           return bossUnit(L);
         }).filter(function (x) {
           return x && wbBig(x) && baiDeck(x) === "undead" && bossFoe(bossSide(x), u.owner) && !hasSt(x, "Silenced") && (x.at === b.at || cells[x.at].nb.indexOf(b.at) >= 0);
         })[0];
-        if (bu) {
+        if (bu && !priClean(u)) {
+          abB("rot", bu, u);
           var i = MADTIERS.indexOf(f);
           if (i >= 0) return MADTIERS[Math.min(MADTIERS.length - 1, i + 1)];
         }

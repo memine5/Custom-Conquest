@@ -701,12 +701,12 @@ PAEFF.mask = {
     var r = m0.apply(this, arguments);
     try {
       var es = G.fx && G.fx.pae;
-      if (es && u && !priClean(u))
+      if (es && u)
         es.forEach(function (x) {
           if (x.e !== "tier" || x.t !== G.turn || x.at !== u.at) return;
           if ((x.of === "own" && u.owner === x.k) || (x.of === "foe" && u.owner !== x.k && foe(x.k, u.owner))) {
             var i = MADTIERS.indexOf(r);
-            if (i >= 0) r = MADTIERS[Math.min(MADTIERS.length - 1, i + 1)];
+            if (i >= 0 && !priClean(u)) r = MADTIERS[Math.min(MADTIERS.length - 1, i + 1)];
           }
         });
     } catch (e) {}

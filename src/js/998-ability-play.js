@@ -383,7 +383,12 @@ function abScene(o) {
       r.f = { id: r.a[0], col: o.ccol || me.f.col, sh: "ram", ring: me.f.ring };
       r.cl = 1;
     }
-    /* another colour in the scene = the unit that changed sides */
+    /* a figure of its own that is not one of the stacks here: one unit out of a stack */
+    if (o.extra && o.extra[r.i]) {
+      r.f = o.extra[r.i];
+      r.cl = 1;
+      r.z = r.f.z / S;
+    }
     r.w = W(r.x, r.y);
     if (!r.cl && r.f) {
       var tk = r.me ? me : r.t;
@@ -399,10 +404,18 @@ function abScene(o) {
     var fr = A.at(win[0] + ((win[1] - win[0]) * i) / 14, v);
     role.forEach(function (r) {
       var q = fr[r.i];
+      if (q.P && (q.P.ko !== undefined || q.P.to !== undefined || (o.id === "mend" && r.m !== undefined && q.P.o < 0.5))) r.ko = true;
       if (r.tk && !q.h && Math.hypot(q.x - r.x, q.y - r.y) > 14) r.tk.goes = true;
     });
   }
   function fig(c, r, F, t) {
+    /* it falls in the scene, but the real stack is still there */
+    if (F.P && F.P.to > 0.8 && r.t && !r.t.kill) {
+      /* thrown into the air: it gets up again and goes back to its place */
+      var gu = 1 - K.KIT.ez(K.KIT.seg(F.P.to, 0.8, 1.15)),
+        T0 = F.P.to < 1.15 ? A.at(t, v)[r.i].P : {};
+      F = { x: F.x, y: F.y, f: F.f, r: 1 - gu, P: { x: (T0.x || 0) * gu, y: (T0.y || 0) * gu, r: ((T0.r || 0) % 360) * gu, k: gu > 0.5 ? T0.k : {} } };
+    } else if (r.ko && r.t && !r.t.kill && (F.h || (F.P && F.P.o !== undefined && F.P.o < 1 && F.P.ko === undefined))) F = { x: r.x, y: r.y, f: F.f, P: {}, r: 1 };
     if (F.h || !r.f) return;
     var P = Object.assign({}, F.P),
       f = r.f,
@@ -446,8 +459,11 @@ function abScene(o) {
     figDraw(c, f, P, [p[0], p[1], r.z, m], false, P.w || 0, al);
     if (cut) c.restore();
   }
-  var hid = o.hide || 0;
+  var hid = o.hide || 0,
+    last = A.at(win[1], v)[mi],
+    lp = W(last.x, last.y);
   return {
+    end: last.h ? null : [me.x + s * S * (lp[0] - R.x), me.y + S * (lp[1] - R.y)],
     A: A,
     T: win[1] - win[0],
     hit: Math.max(0, A.hit - win[0]),
@@ -612,6 +628,7 @@ function abMap(o) {
     t0: now,
     dur: T.ms / k,
     ab: o.id,
+    sh: o.short ? 1 : 0,
     draw: function (c, ms) {
       if (first) {
         first = false;
@@ -646,6 +663,10 @@ function abArena(o, sp) {
   if (!fbOn() || !figCan() || !o.me || !o.me.f) return 0;
   var K = figKit();
   if (!K.ABIL[o.id]) return 0;
+  /* a stack that has fallen another way is not drawn by the scene any more */
+  o.hide = function (r) {
+    return !!(r.t && r.t.T && r.t.T.gone && r.t.T.dies !== act);
+  };
   var S = abScene(o),
     T = abTime(S, o.short || !ARN.ffx),
     k = sp || 1,
@@ -661,6 +682,16 @@ function abArena(o, sp) {
   });
   act = {
     ab: o.id,
+    sh: o.short ? 1 : 0,
+    end: S.end,
+    hitMs: (T.hit * gqK()) / k,
+    ko: S.role
+      .filter(function (r) {
+        return r.ko && r.t && r.t.T;
+      })
+      .map(function (r) {
+        return r.t.T;
+      }),
     draw: function (c, ms) {
       ms = (ms * k) / gqK();
       if (ms > T.ms || act.off) return false;
@@ -674,6 +705,7 @@ function abArena(o, sp) {
     },
   };
   if (!fbAdd(act)) return 0;
+  ABP.last = act;
   ABP.n++;
   if (o.short) ABP.short++;
   ABP.log.push("b:" + o.id + (o.v ? "#" + o.v : "") + (o.short ? "*" : ""));

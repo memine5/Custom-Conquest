@@ -441,9 +441,9 @@ ABIL.evo4 = {
 /* thrown through the air: dx = how far, h = how high; lies there, then fades */
 function abtoss(v, dx, h) {
   if (v < 0) return {};
-  if (v > 1.2) return { o: 0 };
+  if (v > 1.2) return { o: 0, to: v };
   var u = KIT.seg(v, 0, 0.6), w = KIT.seg(v, 0.6, 0.8), f = KIT.ez(v / 0.3), s = dx < 0 ? -1 : 1;
-  return { x: dx * u + 0.12 * dx * w, y: -4 * h * u * (1 - u) - 14 * 4 * w * (1 - w), r: s * 444 * u, o: afade(v, 0.9, 1.18), k: { "k-ll": [36 * f, -7, 24], "k-lr": [-30 * f, 8, 24], "k-spear": [-40 * f, 28, 6], "k-shield": [40 * f, -20, 11, 0, 6 * f] } };
+  return { to: v, x: dx * u + 0.12 * dx * w, y: -4 * h * u * (1 - u) - 14 * 4 * w * (1 - w), r: s * 444 * u, o: afade(v, 0.9, 1.18), k: { "k-ll": [36 * f, -7, 24], "k-lr": [-30 * f, 8, 24], "k-spear": [-40 * f, 28, 6], "k-shield": [40 * f, -20, 11, 0, 6 * f] } };
 }
 (function () {
   var PX = 334, PY = 652, FX = 446, FY = 652;

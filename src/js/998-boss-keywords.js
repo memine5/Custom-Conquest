@@ -175,6 +175,7 @@ function bossLairText(n) {
     f = mt.apply(this, arguments);
     try {
       if (u && b && bossAliveAt(b.at, "rot") && bossFoe(bossSideAt(b.at), u.owner) && !priClean(u)) {
+        abB("rot", bossAliveAt(b.at, "rot"), u);
         var i = MADTIERS.indexOf(f);
         if (i >= 0) return MADTIERS[Math.min(MADTIERS.length - 1, i + 1)];
       }
@@ -194,7 +195,12 @@ function bossLairText(n) {
           });
           b.ufR = b.round;
           b.ufO = os.length ? os[Math.floor(Math.random() * os.length)] : 0;
-          if (b.ufO) log("🎲 The Unwritten rewrites " + F[b.ufO].name + "’s rolls.");
+          if (b.ufO) {
+            log("🎲 The Unwritten rewrites " + F[b.ufO].name + "’s rolls.");
+            inB(b).forEach(function (x) {
+              if (x.owner === b.ufO) abB("unwritten", bossAliveAt(b.at, "unwritten fate"), x);
+            });
+          }
         }
         if (b.ufO && !(b.unl && b.unl[b.ufO])) {
           b.unl = b.unl || {};

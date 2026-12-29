@@ -767,6 +767,7 @@ function runAnims() {
     }
     return;
   }
+  if (A.ab && A.g) GHOST[b.at] = A.g.slice();
   var cont = !!A.nf || !!BLAY[b.at],
     RT = A.rt !== undefined && A.rt !== null && cells[A.rt] ? A.rt : null,
     BA = RT !== null ? RT : b.at,
@@ -859,13 +860,25 @@ function runAnims() {
         if (arOn && !A.ooc && typeof bfxMerge === "function") hs = fbStage(S, bfxMerge(hs), b.at, S.rnd || A.rnd);
         bashFlushAll();
         OUTLEFT = {};
+        /* abilities that play in this stage (998-ability-battle) */
+        OUTADD = [];
+        var AX = arOn ? abStage(A.ooc ? A.ab && [A.ab] : S.ab, hs, A.ooc) : null;
+        if (AX) hs = AX.hs;
         if (!A.ooc)
-          hs.forEach(function (h) {
+          hs.concat.apply([], hs.map(function (h) {
+            return h.abl ? h.hs : h;
+          })).forEach(function (h) {
             var k = h.ao + "|" + h.ad;
             OUTLEFT[k] = (OUTLEFT[k] || 0) + 1;
           });
+        OUTADD.forEach(function (k) {
+          OUTLEFT[k] = (OUTLEFT[k] || 0) + 1;
+        });
         rndBar(stLab(S, A));
         if (si > 1 || !S.nf) clearRolls();
+        if (AX && AX.pre.length) abSeq(AX.pre, spd(), rolls);
+        else rolls();
+        function rolls() {
         var rd = 0;
         try {
           rd = showRolls(b.at, S.r, S.nf);
@@ -874,6 +887,11 @@ function runAnims() {
           function () {
             var bi = 0;
             (function nx() {
+              if (bi >= hs.length && AX && AX.post.length) {
+                var ps = AX.post;
+                AX.post = [];
+                return abSeq(ps, spd(), nx);
+              }
               if (bi >= hs.length) {
                 bashFlushAll();
                 setTimeout(stage, si < stg.length && !reduceMo() ? Math.max(150, 500 / spd()) : 0);
@@ -895,6 +913,10 @@ function runAnims() {
               var took;
               try {
                 var hh = hs[bi];
+                if (hh.abl) {
+                  bi++;
+                  return setTimeout(nx, abFight(hh, sp));
+                }
                 if (RT !== null && (hh.fa === undefined || hh.fa === null)) {
                   hh = JSON.parse(JSON.stringify(hh));
                   hh.fa = b.at;
@@ -908,6 +930,7 @@ function runAnims() {
           },
           rd + (reduceMo() || S.nf || !(S.r && S.r.length) ? 0 : 300),
         );
+        }
       })();
     },
     (reduceMo() ? 0 : cont || arCont ? 150 : lhold ? 1150 + ilWait(b.at) : 680) + zwait + ent + CH + (A.dl && !reduceMo() ? A.dl : 0),
@@ -1410,15 +1433,18 @@ function watchBattles() {
   if (!G || !UI || UI.screen !== "game") {
     return;
   }
-  var oa = G.oa || { n: 0, ev: [] };
+  var oa = G.oa || { n: 0, ev: [] },
+    /* a blow that belongs to a battle and has its own scene comes after the round that caused it */
+    late = [],
+    fig = enhanced() && figCan();
   if (OASEEN < 0 || OASEEN > oa.n) OASEEN = oa.n;
   else if (oa.n > OASEEN) {
     var addo = false;
     oa.ev.forEach(function (e) {
       /* quick hits play by themselves (998-quick-hits) */
       if (e.n <= OASEEN || e.q || abTook(e, "oa")) return;
-      AQ.push({ at: e.at, anim: { ooc: 1, ab: e.abb, lab: e.lab, h: e.h, r: e.r, g: e.g, n: e.n, dl: e.dl, nocam: e.nocam } });
-      if (e.g && e.g.length && !reduceMo()) {
+      (e.abb && fig ? late : AQ).push({ at: e.at, anim: { ooc: 1, ab: e.abb, lab: e.lab, h: e.h, r: e.r, g: e.g, n: e.n, dl: e.dl, nocam: e.nocam } });
+      if (e.g && e.g.length && !reduceMo() && !(e.abb && fig)) {
         e.g.forEach(function (g) {
           var gs = g.sp !== undefined ? g.sp : e.at;
           GHOST[gs] = (GHOST[gs] || []).concat([{ o: g.o, d: g.d, u: g.u }]);
@@ -1455,6 +1481,15 @@ function watchBattles() {
       );
       add = true;
     }
+  });
+  late.forEach(function (q) {
+    /* those it kills are still there in the round before */
+    (q.anim.g || []).forEach(function (g) {
+      var L = (GHOST[q.at] = GHOST[q.at] || []);
+      if (!L.some(function (x) { return x.u === g.u; })) L.push({ o: g.o, d: g.d, u: g.u, h: 0 });
+      add = true;
+    });
+    AQ.push(q);
   });
   if (add) drawTokens();
   runAnims();
@@ -2220,7 +2255,7 @@ function rollSet(b, us) {
         (kw(u, "training") || fortress(b, u.owner) || bastion(b, u.owner) ? 1 : 0) +
         tactics(b, u, gen) -
         pen[u.owner] +
-        (priClean(u) ? Math.max(0, cardMod(b, u.owner)) : cardMod(b, u.owner)),
+        (cardMod(b, u.owner) < 0 && priClean(u) ? 0 : cardMod(b, u.owner)),
       mi = hasSt(u, "Blinded") && !priClean(u) ? 1 : 0;
     function push(faces) {
       var bb = bn - mi;
@@ -2676,10 +2711,10 @@ function bSeg(b, fn) {
     });
   fn();
   var nf = 0,
-    stg = (b.stg || []).filter(function (x) {
-      return x.h.length || x.r.length;
-    }),
+    stg,
     allh = [];
+  abFlush(b, b.stg[b.stg.length - 1]);
+  stg = abKeep(b.stg);
   stg.forEach(function (x) {
     allh = allh.concat(x.h);
   });
@@ -2778,6 +2813,7 @@ function mkQ(b, label, rolls, only) {
   if (b.rx) b.rx = b.rx.concat(qrx);
   if (b.stg) {
     var st = { lab: label, rnd: b.round + 1, r: qrx, h: [] };
+    abFlush(b, st);
     b.stg.push(st);
     b.hx = st.h;
   }

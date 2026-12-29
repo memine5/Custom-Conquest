@@ -99,7 +99,9 @@ function abMine(o) {
 function abShows(e) {
   if (AB.dec[e.n] !== undefined) return AB.dec[e.n];
   var ok = false;
-  if (fmCan() && fxLevel() > 0 && cells[e.at] && !fogged(e.at) && (!e.own || abMine(e.o))) {
+  /* it goes on in the place where this player saw it last */
+  if (e.last) ok = fmCan() && fxLevel() > 0;
+  else if (fmCan() && fxLevel() > 0 && cells[e.at] && !fogged(e.at) && (!e.own || abMine(e.o))) {
     var tk = abTok(abKey(e));
     ok = !!(tk && tk.f);
   }
@@ -150,7 +152,7 @@ function abPins(me, L) {
 }
 /* what the player (abMap) needs for a note, or null */
 function abSetup(e) {
-  var me = abTok(abKey(e)),
+  var me = e.last || abTok(abKey(e)),
     o,
     foe1 = function (w) {
       return foe(e.o, w);
@@ -442,6 +444,18 @@ function abWatch() {
         done = 1;
         nn({ a: "raider", at: r.at, o: r.owner, d: r.def, to: [at], tk: found[k][1] });
       });
+  }
+  /* the Veiled Stalker was in sight and its smoke rolls over it: shown where it was seen, not where it is */
+  if (has["boss-smoke"]) {
+    m.sm = {};
+    G.units.forEach(function (u) {
+      if (u.dead || u.cd || u.def !== "boss-smoke") return;
+      var w = m0 && m0.sm && m0.sm[u.id];
+      if (!hidU(u) && !fogged(u.at)) {
+        var t = abTok(u.at + "|" + u.owner + "|" + u.def);
+        if (t && t.f) m.sm[u.id] = { key: "", el: null, f: t.f, x: t.x, y: t.y, dir: t.dir, at: u.at };
+      } else if (!fresh && w && smkHid(w.at)) nn({ a: "vanishing", at: w.at, o: u.owner, d: u.def, last: w });
+    });
   }
   /* new enemies in the range of a Maelstrom, or in the lair of the Crypt Sovereign */
   var wb = G.bs ? wbUnit("withering") : null,
