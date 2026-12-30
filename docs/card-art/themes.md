@@ -14,10 +14,11 @@ arcana: archmage with a spellbook | oath: heaven answers your vow (giant golden 
 ALL: only the STYLE of the boss, no boss body parts (exceptions for salt/blood/pact asked) ; sizes = his S/M/B tiers 1.5 / 2.2 / 3 s
 Exceptions: salt = your own UNITS carry the god's power for a moment (glowing eyes, mask pieces, tentacles out of their shadow), the god never shows; blood = mouths + thin flesh tentacles out of the pentagram, never the mass; pact = elegant gloved hands + a floating smile in fairy dust
 ## Salt cards
-gaze: mask piece forms on your nearest unit, green eyes stare, enemies turn to it, shiver, dark ice up the legs (stays)
-abyssal aid: your units on shore raise arms, tentacles from their shadows pull a dripping Warship out of the deep
-landing: eyes under water, helmets+spears rise, wade ashore with mask piece that crumbles
-tsunami: the wave ALONE (silence, sea pulls back, strikes); focus on wave and units
+- HIS LATER CHANGE: no masks in any Salt card (only the evolutions keep theirs)
+gaze: a great eye opens above the group, stares down, dark ice up the legs (stays), the eye closes (his change)
+abyssal aid: one huge tentacle wrapped around the hull heaves the ship out of the deep; your units do nothing (his change)
+landing: green eyes under water, soldiers with seaweed LEAP out of the sea, shake it off (his change)
+tsunami: the wave ALONE, the sea does not pull back, eyes in the sea beneath it (his change)
 snare: THROWN - one big tentacle bursts out, wraps the whole group and throws it to the other space
 whispering tide: shallow black water seeps over the whole region, units ankle-deep, lift feet with difficulty; water stays along the border
 sunken spire: tentacles wrap the ship from below and TURN TO STONE, holding it like a claw (stays)
@@ -25,9 +26,9 @@ gift: each sea space glows, small tentacle holds up a wet coin and tosses it to 
 trawl: two tentacles rise, each holds a card, or both lift a chest together (2 versions)
 madness: one enemy's eyes glow, it grabs its neighbour, madness passes on like fire (chain)
 siren song: green ribbons of sound float from the sea, eyes glow, weapons sink, sleepwalk to the shore one after another
-delirium: a mask piece closes over every face, colour drains, arms drop, still like puppets; masks stay
+delirium: eyes glow green (stays), colour drains, arms drop, no masks (his change)
 dominion: dark water spreads from the coast, in each sea space a tentacle holds up a buoy in the owner's colour and plants it, border closes
-sea monster: drowned Monster (seaweed, barnacles, mask piece on half its face, green eyes) leaps in a huge arc, club in the middle of the group
+sea monster: drowned Monster (seaweed, barnacles, green eyes) leaps in a huge arc, club in the middle of the group
 ascension: it gets dark, ALL own units lift their heads with glowing eyes, rune ring at the capital, Herald rises, eyes go out. Crossing the sea: UNDER the water, only a trail of green light until they walk out on the other side
 ## Stone cards (Salt was approved: "Good, keep that style")
 builders = little stone GOLEMS that carry the blocks (some become part of the building); mood: proud craft with weight and dust, a little humour

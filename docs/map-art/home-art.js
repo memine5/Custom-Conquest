@@ -89,8 +89,8 @@ var HOMES = { dead: "Plague", thorn: "Nature", blood: "Blood", gold: "Greed", wi
   SCEN["h-ember"] = ["firetree emberhouse brazier", "campfire lava"];
   /* ---- Salt: tentacles, eyes, sunken stone ---- */
   GROUND["h-frost"] = ["#4f8f8d", "#68a9a4", "#397270", "w"];
-  add("salthouse", 7, 26, function (c, o) { spire(c, o, "#cfe5e4", "#7fa5a6", "#8ff0d0"); ML(c, "M-7 0C-9-4-5-6-6-10", MAPINK, 3); ML(c, "M-7 0C-9-4-5-6-6-10", "#5b3f86", 1.4); });
-  add("tentacle", 9, 23, function (c) { MP(c, disc(0, 0, 9, 3), "#1f4a4c", 1.2); MP(c, "M-5 0C-7-9 1-12-1-17C-2-20-6-19-6-16.6C-8-21-3-24 1-22C8-18 2-10 5 0Z", "#6a4a9c", 1.6); MP(c, "M1-22C8-18 2-10 5 0H1.6C0-9 5-15 1-22Z", "#493070", 0); MB(c, [[-2.4, -3], [-1.8, -7], [0.4, -11]], 1.3, ["#d3b2f0"], 0.7); });
+  add("salthouse", 7, 26, function (c, o) { spire(c, o, "#cfe5e4", "#7fa5a6", "#8ff0d0"); ML(c, "M-7 0C-9-4-5-6-6-10", MAPINK, 3); ML(c, "M-7 0C-9-4-5-6-6-10", "#2a6a52", 1.4); });
+  add("tentacle", 9, 23, function (c) { MP(c, disc(0, 0, 9, 3), "#1f4a4c", 1.2); MP(c, "M-5 0C-7-9 1-12-1-17C-2-20-6-19-6-16.6C-8-21-3-24 1-22C8-18 2-10 5 0Z", "#33805f", 1.6); MP(c, "M1-22C8-18 2-10 5 0H1.6C0-9 5-15 1-22Z", "#1f5a45", 0); MB(c, [[-2.4, -3], [-1.8, -7], [0.4, -11]], 1.3, ["#8ff0d0"], 0.7); });
   add("eyeit", 10, 9, function (c) { gl(c, 0, -3.4, 12, "rgba(120,255,215,.13)"); MP(c, "M-11-3C-6-10 6-10 11-3C6 3-6 3-11-3Z", "#d8f3e4", 1.5); MP(c, disc(0, -3.6, 4, 4), "#3fcf9e", 1.1); MP(c, "M0-7C1.4-5 1.4-2 0-0.2C-1.4-2-1.4-5 0-7Z", "#10151d", 0); MB(c, [[-1.6, -4.6]], 0.9, ["#ffffff"], 0.01); });
   SCEN["h-frost"] = ["tentacle salthouse icespike", "eyeit pool"];
   /* ---- Smoke: incense, lantern, half-buried dagger ---- */
