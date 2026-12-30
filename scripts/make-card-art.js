@@ -1,7 +1,7 @@
 /* Builds docs/card-art.html, the review page of the card effects with the new figures: docs/card-art/page.tpl.html + the figures (docs/boss-art), the map (docs/map-art) and docs/card-art/*.js.
    node scripts/make-card-art.js (npm run build first: card texts and deck colours are read from the game) */
 const fs = require("fs"), path = require("path"), D = path.join(__dirname, "../docs/"), rd = (f) => fs.readFileSync(D + f, "utf8");
-const DECKS = ["salt-cards", "stone-kit", "stone-cards", "smoke-cards", "spark-kit", "spark-cards", "nature-kit", "nature-cards", "beast-kit", "beast-cards", "chord-kit", "chord-cards", "eclipse-kit", "eclipse-cards", "arcana-kit", "arcana-cards", "oath-kit", "oath-cards", "pact-kit", "pact-cards", "blood-kit", "blood-cards", "greed-kit", "greed-cards", "momentum-kit", "momentum-cards", "fate-kit", "fate-cards", "undead-kit", "undead-cards", "stars-kit", "stars-cards"];
+const DECKS = ["salt-cards", "stone-kit", "stone-cards", "smoke-cards", "spark-kit", "spark-cards", "nature-kit", "nature-cards", "beast-kit", "beast-cards", "chord-kit", "chord-cards", "eclipse-kit", "eclipse-cards", "arcana-kit", "arcana-cards", "oath-kit", "oath-cards", "pact-kit", "pact-cards", "blood-kit", "blood-cards", "greed-kit", "greed-cards", "momentum-kit", "momentum-cards", "fate-kit", "fate-cards", "undead-kit", "undead-cards", "stars-kit", "stars-cards", "forge-kit", "forge-cards"];
 (async () => {
   const { JSDOM } = require("jsdom"), w = new JSDOM(require("../test/lib").html(), { runScripts: "dangerously", url: "http://localhost/", pretendToBeVisual: true }).window;
   await new Promise((r) => setTimeout(r, 300));

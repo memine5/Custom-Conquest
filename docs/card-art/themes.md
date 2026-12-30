@@ -273,3 +273,21 @@ Look: ONLY THE WEB - no spider at all, glowing threads run between the stars by 
 - Stellar Gift: pick two from the sky - all six kinds circle in the sky beside the capital, two come out and become cards that fly to you.
 - Starfall Sky: three stars fall at once - night, three shooting stars with long tails, hit one after another, a different star rises in each crater, threads join them.
 Change after his review: all threads (constellations, Frozen Sky, Echo Star, Twin Stars, also on the map) are in the colour of the kingdom.
+## Forge cards (deck id forge; his answers)
+Look: A MACHINE does the work (gears, chains, pistons, in the style of the Rust Colossus; no smith, no arms of a person). Usual start: THE ANVIL RISES (the ground cracks open, glowing metal shines out, the anvil rises slowly out of the heat, here with the machine round it). Mood: "Industrial (but still fantasy)", heavy and mighty, hot and dirty (embers, smoke, soot, steam). Still sign for lasting effects: THE SMITH'S MARK, glowing (a big hammer over an anvil stamped into the ground in front of the group, orange like hot iron). Equipment is really worn on the unit.
+- The machine: a great press around the anvil - heavy iron frame round the glowing anvil, gears at its sides, chains over it, a huge hammer head on a piston crashing down, two smoking chimneys.
+- Masterwork Plate: built around the unit - glowing plates come down on chains and lock round it one by one (breast, shoulders, helmet), rivets, steam, thick shining armour.
+- Berserker Greaves: boots with pistons - red-hot iron boots lock round the legs, stamp by themselves, steam at the back, the unit snorts and can hardly be held.
+- War Standard: an iron banner - tall iron pole with a big metal badge pressed and lifted out glowing, cloth in your colour drops down, the unit takes it on its back, the others raise their weapons.
+- Champion's Crown: cast in gold - liquid gold into a mould under the press, one blow, the mould breaks open, a chain lowers the crown onto the unit's head, it stands taller.
+- Tempering: the card is pressed into them - Treasure card on the anvil, crushed into glowing sparks that fly into the group's weapons and armour, hiss, smith's mark stays.
+- Salvage: out of the scrap - broken swords, helmets, wheels tumble into the machine, it chews, shakes, smokes, one shining Treasure card slides out.
+- Commission: made to order - blueprint card into a slot, gears speed up, three hammer blows, the Equip card comes out glowing on the other side.
+- Refit: over on chains - hooks loosen the armour piece by piece and swing it over to the other unit, bolted on with short hard blows.
+- Replica: pressed from a mould - the press closes gently round the armoured unit, takes a mould, metal runs in, one blow, a second, coppery armour for the unit next to it.
+- Reclaim: unscrewed and pressed flat - hooks lift the armour onto the anvil, one blow, a glowing card that flies to the capital; the unit stands there in normal clothes.
+- Master's Order: fire shows them - gold thrown into the furnace, three cards appear in the flames, one is pulled out with tongs, the others fade.
+- Blunted Blades: big grindstone - rolls through the dungeon, sparks fly, grinds every tip and claw round.
+- Corrode: their marks rust off - above each guardian hangs an iron sign with its skill; the signs rust, crack and fall.
+- Delver's Anvil: takes root at the capital - the machine rises beside the capital, loot from a dungeon falls on the anvil, one blow, an Equip card; the machine sinks, the glowing smith's mark stays.
+- Prospector's Claim: gold seams light up - a hammer blow on the ground, gold veins light up under the dungeon, twice as thick as before, a stake marks them.
