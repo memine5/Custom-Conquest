@@ -1,7 +1,7 @@
 /* ===== Effects that stay on the map for a while, with height (for review, not in the game yet) =====
    More kinds of M.builds (see build-art.js), each with c = its space and o = colour of its owner:
    star {kind} = a star of the Nebula deck floating over a round plate; link {c: [spaces of a constellation], s: [spaces with its stars]};
-   worm = one end of a Wormhole; burn = a burning space; firewall {a, b} = Wall of Fire from space a to space b; burnt {c: [spaces]} = Scorched Earth;
+   worm = one end of a Wormhole; burn = a burning space (nf = without the flames, for scenes that draw them alive); firewall {a, b} = Wall of Fire from space a to space b; burnt {c: [spaces]} = Scorched Earth;
    corrupt {c: [spaces]}, soon {c: [spaces that follow next turn]}, heart {hp, dead} = the god's corruption. The Root Bridge is a way: {k: "roots", c, last: 1 in its last turn}.
    effectGround paints what lies on the ground, effectItems adds what stands on it. Mitch's rule: few big pieces, solid lines. */
 /* a round limb (root, tentacle) along points [x, y, radius]: outline, body, light from the upper left */
@@ -115,9 +115,9 @@ function effectItems(M, all, ways) {
     var p = C[b.c] && C[b.c].p;
     if (b.k === "star") all.push([p[0] - 15, p[1] - 6, "star", 0.82, b.o, b.kind]);
     if (b.k === "worm") all.push([p[0] - 13, p[1] - 9, "worm", 0.86, b.o]);
-    if (b.k === "burn") [[-17, -4, 0.95], [16, -7, 1.05], [-1, -14, 0.8], [-13, 15, 0.7], [14, 14, 0.75]].forEach(function (f) { all.push([p[0] + f[0], p[1] + f[1], "fire", f[2]]); });
+    if (b.k === "burn" && !b.nf) [[-17, -4, 0.95], [16, -7, 1.05], [-1, -14, 0.8], [-13, 15, 0.7], [14, 14, 0.75]].forEach(function (f) { all.push([p[0] + f[0], p[1] + f[1], "fire", f[2]]); });
     if (b.k === "firewall") { var a = C[b.a].p, z = C[b.b].p, L = Math.hypot(z[0] - a[0], z[1] - a[1]), n = Math.max(3, Math.round(L / 11)), i; for (i = 0; i <= n; i++) { var x = a[0] + ((z[0] - a[0]) * i) / n, y = a[1] + ((z[1] - a[1]) * i) / n; all.push([x, y, "firestone", 1, b.o]); all.push([x, y + 0.1, "fire", i % 2 ? 0.72 : 0.92]); } }
-    if (b.k === "burnt") b.c.forEach(function (n) { var s = mapRnd(n) < 0.5 ? -1 : 1; all.push([C[n].p[0] + 15 * s, C[n].p[1] - 8, "ruin", 0.95]); var x = C[n].p[0] - 17 * s, y = C[n].p[1] + 12; if (!(ways || []).some(function (w) { return w.k !== "wind" && w.K.some(function (z) { return Math.abs(z[0] - x) < 11 && Math.abs(z[1] - y) < 13; }); })) all.push([x, y, "fire", 0.5]); });
+    if (b.k === "burnt") b.c.forEach(function (n) { var s = mapRnd(n) < 0.5 ? -1 : 1; all.push([C[n].p[0] + 15 * s, C[n].p[1] - 8, "ruin", 0.95]); var x = C[n].p[0] - 17 * s, y = C[n].p[1] + 12; if (!b.nf && !(ways || []).some(function (w) { return w.k !== "wind" && w.K.some(function (z) { return Math.abs(z[0] - x) < 11 && Math.abs(z[1] - y) < 13; }); })) all.push([x, y, "fire", 0.5]); });
     if (b.k === "corrupt") b.c.forEach(function (n) { if (M.builds.some(function (h) { return h.k === "heart" && h.c === n; })) return; var s = mapRnd(n * 5) < 0.5 ? -1 : 1; all.push([C[n].p[0] + 17 * s, C[n].p[1] - 9, "corthorn", 1, 0, mapRnd(n)]); all.push([C[n].p[0] - 18 * s, C[n].p[1] + 10, "corthorn", 0.7, 0, mapRnd(n + 3)]); });
     if (b.k === "heart") { all.push([p[0], p[1] + 9, "corheart", 1, 0, b.dead]); if (b.hp) all.push([p[0], p[1] + 13, "hpsign", 0.95, CORC.glow, b.hp]); }
     /* light from star to star */

@@ -69,7 +69,7 @@ shadow leap: units crouch, turn into a flock of shadows, jump in ONE big arc and
 thieves' cut: in each smoke space a quick shadow hand pops up with a stolen coin and flicks it to the capital
 twin shadows: a card floats up, its shadow on the ground stands up and becomes the second card
 
-## Spark cards (his choices so far, the rest is still being asked)
+## Spark cards
 Who: fire that takes shape for a moment (wings, claws, angry faces), another shape per card, then normal fire again. Mood: furious and proud, a short breath in, then full force.
 - Ignite: one bright spark floats down, touches the ground, everything goes up at once
 - Hurl Torch: a real throw: the unit lights a torch, runs and throws, it spins, bounces once, sets the space alight
@@ -77,3 +77,12 @@ Who: fire that takes shape for a moment (wings, claws, angry faces), another sha
 - Scorched Earth: giant wings of fire fly over the region and rain flames, behind them black ground with glowing cracks
 - Wall of Fire: pillars of fire shoot up one after another from one space to the other and join
 - Fireball: the sky glows, the ball falls straight down like a meteor
+- Firestorm: a whirl of fire WITHOUT the wings that circles through the region; small whirls and glowing ash stay, one lashes out at a unit that moves
+- Ember Trap: glowing chains whip out of the ground and wrap around them
+- Rising Heat: the Storm Elemental swallows a flame, swells up, glows and lets the heat burst outward
+- Kindle: the fires turn golden, sparks from all of them fly together and become coins and two cards
+- Blaze of Glory: cracks of light run over the Wizard, brighter and brighter, they float up with glowing eyes, no wings (stays); explosion: small white star, silence, BOOM like a nuclear explosion (mushroom cloud, shock wave)
+- Volcanic Fumes: yellow fumes out of cracks, a spark jumps over and runs along the gas like a fuse, both spaces blow up one after the other
+- Smouldering Ruins: units ram a burning banner into the ground, fire runs from it over the space, houses fall in and smoulder, the next space follows
+- Backflash: every fire ducks, then a whip of flames cracks at each enemy space beside it
+- Napalm: fire pours over the ground, rises as two rows of burning teeth and snaps shut on them twice
