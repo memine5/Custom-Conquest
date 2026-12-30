@@ -72,3 +72,10 @@ function tatrap(c, x, y, z, a) { if (a <= 0) return; c.save(); c.globalAlpha *= 
 /* a round ring in the sky (KIT.ring lies flat on the ground) */
 function taring(c, t, T, x, y, r, col, d, w) { var u = (t - T) / d; if (u <= 0 || u >= 1) return; c.save(); c.globalAlpha *= 1 - u; eoval(c, x, y, r * KIT.ez(u), r * KIT.ez(u), col, w * (1 - 0.6 * u)); c.restore(); }
 function tatear(c, x, y, z) { if (z <= 0.03) return; c.save(); c.translate(x, y); c.scale(z, z); fglow(c, 0, 0, 22, TA[1].g, 0.9); sfil(c, "M0-13C5-5 8 0 8 4C8 9 4 12 0 12C-4 12-8 9-8 4C-8 0-5-5 0-13Z", "#dfe6ff", 2.8); eoval(c, -2.6, 5, 2, 3.2, "#ffffff"); c.restore(); }
+/* right half of the sun's round face as the moon, x - 0.7 is the split */
+function tahalf(c, x, y, R) {
+  var s = R / 26, ln = "#3a4384"; c.save(); c.translate(x, y); c.scale(s, s); c.save(); c.beginPath(); c.rect(-0.7 / s, -40, 60, 80); c.clip();
+  eoval(c, 0, 0, 28.2, 28.2, BA.o); eoval(c, 0, 0, 25.6, 25.6, "#aab6e2"); eoval(c, -4.5, 0, 24, 24, "#e3e9fb"); [[17, -15, 3.4], [21.4, 1, 2.8], [15, 16.4, 3.4]].forEach(function (q) { eoval(c, q[0], q[1], q[2], q[2], "#8a97cf"); });
+  c.beginPath(); c.moveTo(3.6, -8.6); c.quadraticCurveTo(8, -13.6, 16.4, -9.4); c.lineWidth = 2.6; c.strokeStyle = ln; c.stroke(); taeye(c, 9, -3.4, 0.86, 0.4, [0, 0], ln, "#ffffff"); eoval(c, 13, 6, 3.8, 3, "rgba(120,140,214,.6)"); c.beginPath(); c.moveTo(-8.4, 9.6); c.quadraticCurveTo(0, 16.6, 8.4, 9.6); c.lineWidth = 2.8; c.strokeStyle = ln; c.stroke(); c.restore();
+  KIT.trail(c, [[1.4, -6], [-1.6, 4.6], [2.6, 5.2]], "#5a3040", 2); c.restore();
+}
