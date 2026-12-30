@@ -118,3 +118,24 @@ Who: animal SPIRITS (wolf, bear, jaguar, eagle, fox, magpie): see-through body i
 - Trophy Pelts: a magpie spirit flies from guardian to guardian, collects coins, drops them at the capital
 - Tribal Drums: ring of war drums, one per beaten dungeon, beaten one after another by bones of light; each beat calls a guardian that runs in from another side; the drums end as glowing paint lines and vanish (replaced the totem of heads)
 - Command: an eagle spirit cries over the guardians, a war paint sign for each order lights up (paw go, claws hunt, gate dungeon, shield defend, spread arrows scatter), they roar
+
+## Chord cards (theme travelling bard; his answers)
+- Who: big magic instruments that play by themselves, no person. Real, wooden and painted, bold outlines, gold fittings, a bow or cloth in the kingdom's colour, soft glow
+- Music: a flowing ribbon of five glowing lines with big notes on it that wraps, carries, pushes, hits
+- Colours: March BLUE, Strike RED, Mend GREEN (his own choice)
+- Empowered (Song going): the same scene, just bigger (more notes, more targets), shown as a second version
+- Mood: cheerful folk festival, bouncy, everything on the beat, a bit funny
+- Take the Stage (big): a wooden stage folds up before the capital, spotlights, lute, drum, flute and fiddle fly in, a blue, red and green ribbon start one after another and twist into one
+- Tuning Fork: giant silver fork drops into the ground, is struck, trembles, clean rings, a card forms out of the ring
+- War Drums (March): a war drum bounces ahead onto the empty space, each beat a blue wave, the ground takes your colour, a flag pops up (Song: 3 spaces)
+- Busker's Purse (Mend): fiddle plays before the capital, open hat, coins rain in on the beat, the hat hops and pours them over the capital
+- Crescendo (Strike, medium): giant horn takes aim, each blast bigger than the last, the final one throws the group off its feet
+- Scout's Ballad (March): lullaby, a flute, the ribbon winds softly around the group, they sway and dream (Song: a last loud note knocks them down)
+- Bardic Inspiration (Strike, medium): lute over them, glowing dice turn above their heads and grow into the next bigger die at the last chord, weapons up
+- Verse (Mend): songbook opens, a quill writes line after line, each finished line lifts off and turns into a card
+- March (March): drum and flute in front, the blue ribbon rolls out like a road, units march in step, footprints light up on the beat
+- Harmony (Strike): glowing strings from unit to unit, a pluck and all strike in the air at once
+- Call to Arms (Mend): three big notes march out of the lute and turn into soldiers
+- Key Change (March): the units turn into notes, ride the ribbon over and turn back (Song: 2 spaces)
+- Dissonance (Strike): broken fiddle screeches, jagged ribbon, enemies hold their ears, weapons wobble
+- Tune (Mend): a flute whistles, a small songbird answers and brings two cards in its claws (Song: a purse)
