@@ -236,3 +236,21 @@ Look: nobody does it, time itself breaks, no clock, no helper. Usual start: the 
 - Dimension hop: the same fight elsewhere - clash, the picture jumps through snow, lava, night; back home the blows end differently.
 - Recall: strip by strip - the group breaks into strips top to bottom, flickers out and is put together at the capital.
 - Glitch look "A+B": bold wide strips with thick pink and blue edges AND wild (many jumps, the whole piece of map takes part).
+## Plague cards (deck id undead; theme sickness and rot; his answers)
+Look: THE SICKNESS ITSELF - green mist, black rot, flies creep over the land as if alive, nobody leads them. Usual start: THE GROUND GOES ROTTEN (dark stain spreads, grass and flowers wilt, bubbles burst, out of it comes the effect). Mood: creeping and patient + sad and quiet (no gross-out, no jokes). Still sign: SKULL OF MIST = a big skull of green mist floats still behind the group.
+- Wither (biggest): their land dies - rot creeps over a whole enemy homeland, slowly, space by space, trees lose leaves, houses go grey, colours fade; at the capital the last coin crumbles to dust.
+- Enfeeble: their strength leaves them - mist climbs up the legs, they walk slower, shoulders drop, lean on their spears.
+- Atrophy: its skills drift away - bright signs of what it can do float out, wilt like flowers and fall to dust.
+- Blight: the wound goes black - a wounded unit glows warm and starts to heal, black rot creeps over the wound, the light goes out.
+- Noxious gas (Trap): swollen mushrooms - rot hides in the ground, toadstools swell up around the enemies and burst, heavy YELLOW gas fills the space and stays; they cough and stagger.
+- Miasma (Trap): swamp with faces - dark green bog, pale faces of mist rise, circle and breathe on their weapons, which go dull and crooked.
+- Zombie horde: out of the earth - hands break through the rotten ground, five figures pull themselves out slowly.
+- Reanimate: the graveyard opens - graves push up beside your castle, stones tip over, different units climb out, pale and see-through at the edges.
+- Poisoned wells: the bucket - comes up from the well full of green light, tips over, mist flows out and puts the new units to sleep.
+- Famine: locusts of rot - a dark cloud rises from the ground, sweeps over the map, leaves bare grey land behind it.
+- Cannibalise: the ground takes them - rot closes over your fallen, a pale mushroom grows where each lay, opens and holds a coin that floats to your capital.
+- Restoring Decay: the rot feeds your roots - dark veins pump something golden from the dead enemy land to you, a dead tree in front of your capital comes back to life and bears coins.
+- Mounting dread: something pushes up - the ground bulges, a black card with a withered tree pushes out, higher than the others, lies down on top of your pile; two cards slide off to you.
+- Decay: the rot splits in two - a black seed beats like a heart, splits, two beat side by side and stay with a skull of mist above them.
+- Touch of death: the skull kisses it - a skull of mist sinks over the unit, breathes in its life and floats away.
+- Pandemic: it passes on - one enemy goes green and coughs, then the next, mist jumps from group to group, in each of them one falls.
