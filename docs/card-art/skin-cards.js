@@ -1,0 +1,102 @@
+/* ===== The cards of the decks, part 1: Blood, Spark, Pact, Salt, Stone, Smoke, Nature (his answers: themes.md, last part) ===== */
+(function () {
+var S = KIT.seg, up = fseg, rnd = KIT.rnd, L = {};
+
+/* ---------- Blood: flesh with eyes ---------- */
+function fleye(c, x, y, r, o, l, r0) {
+  eoval(c, x, y, r + 4.6, r + 3.6, BA.o); eoval(c, x, y, r + 2.6, r + 1.8, "#a3303a"); eoval(c, x - r * 0.3, y - r * 0.5, r * 0.8, r * 0.4, "#cf5a5c");
+  if (o < 0.08) { c.beginPath(); c.moveTo(x - r, y); c.quadraticCurveTo(x, y + r * 0.8, x + r, y); c.lineWidth = 2.4; c.strokeStyle = "#4a0a14"; c.stroke(); return; }
+  c.save(); c.beginPath(); c.moveTo(x - r - 1, y); c.quadraticCurveTo(x, y - r * 1.9 * o, x + r + 1, y); c.quadraticCurveTo(x, y + r * 1.9 * o, x - r - 1, y); c.closePath(); c.fillStyle = "#fbe9d2"; c.fill(); c.save(); c.clip(); var X = x + l[0] * r * 0.42, Y = y + l[1] * r * 0.3; eoval(c, X, Y, r * 0.62, r * 0.62, "#d9a521"); eoval(c, X, Y, r * 0.3, r * 0.5, "#1c0508"); eoval(c, X - r * 0.2, Y - r * 0.24, r * 0.15, r * 0.15, "#fff"); c.restore(); c.lineWidth = 2.2; c.strokeStyle = "#4a0a14"; c.stroke(); c.restore();
+}
+L.blood = { f: "Creepster", fs: 19, n: "#5a0712", p: "#8b3f36", t: "#380a0e", bt: "#ffd9cc", pad: [20, 17, 19, 15], w: "A lump of living flesh. In your hand its eyes are shut. Point at it and it squirms, and all its eyes open and look at you.",
+  bg: function (c, w, h, a, t) {
+    var P = skrim(w, h, 21, 3.4, 3, { cut: 9, wob: function (i) { return (i % 2 ? 3 : -1) + a * 2.6 * Math.sin(t * 5.4 + i * 1.7); } }), g = skgrad(c, h, ["#b93440", "#8c1f2d", "#64101f"]); skfill(c, P, 1, g, 3.4);
+    c.save(); skpath(c, P, 1); c.clip(); P.forEach(function (p, i) { var x = p[0] + (w / 2 - p[0]) * 0.06, y = p[1] + (h / 2 - p[1]) * 0.05; if (i % 2) { eoval(c, x, y, 10, 8, "#d1545a"); eoval(c, x - 2, y - 3, 5, 3, "#ee8f88"); } else eoval(c, x, y, 7, 9, "#6b1220"); }); c.restore();
+    var Q = skrim(w, h, 24, 3.6, 9, { in: 12, cut: 9, wob: function (i) { return a * 1.3 * Math.sin(t * 5.4 + i * 1.7 + 1); } }); Q.forEach(function (p, i) { if (i % 2) return; var x = p[0] - w / 2, y = p[1] - h / 2, l = Math.hypot(x, y); skline(c, [[p[0] - (x / l) * 5, p[1] - (y / l) * 5], [p[0] + (x / l) * 7, p[1] + (y / l) * 7]], "#4a0a14", 4.6); }); skfill(c, Q, 1, skgrad(c, h, ["#f0b8a0", "#dd947e"]), 2.4, "#6b1220");
+    c.save(); skpath(c, Q, 1); c.clip(); c.globalAlpha = 0.34; skline(c, dline([[w - 12, h * 0.34], [w - 30, h * 0.42], [w - 26, h * 0.56], [w - 52, h * 0.64]], 6), "#a3303a", 2.4); skline(c, dline([[w - 26, h * 0.56], [w - 14, h * 0.66]], 4), "#a3303a", 1.8); skline(c, dline([[12, h * 0.72], [30, h * 0.66], [38, h * 0.74]], 6), "#a3303a", 2); c.restore();
+  },
+  bn: function (c, x, y, w, h, i) { skfill(c, skrim(w, h, 11, 1.4, 5 + i * 9, { cut: 4 }).map(function (p) { return [p[0] + x, p[1] + y]; }), 1, "#8c1f2d", 2.2, "#3a0710"); c.beginPath(); c.moveTo(x + 6, y + 4); c.lineTo(x + w - 8, y + 3.6); c.lineWidth = 2; c.strokeStyle = "#c9505a"; c.stroke(); },
+  top: function (c, w, h, a, t, X) { [[0.2, 0.0, 7.5], [0.8, 0.005, 9], [1.0, 0.38, 7], [0.0, 0.52, 8.5], [0.99, 0.8, 8.5], [0.3, 1.0, 7]].forEach(function (e, i) { var o = Math.max(0, Math.min(1, a * 1.9 - 0.14 * i)) * (Math.sin(t * 1.9 + i * 2.1) > 0.975 ? 0.1 : 1); fleye(c, e[0] * w, e[1] * h, e[2], o, X.l || [0, 0]); }); },
+};
+
+/* ---------- Spark: almost burned up ---------- */
+L.spark = { f: "'New Rocker'", fs: 18, n: "#ff9a35", sh: "rgba(255,90,10,.35)", p: "#c8713a", t: "#ffd9a0", bt: "#ffc27a", pad: [14, 13, 13, 12], w: "Paper that is almost burned up: black, crumbled at the edge, with embers in its cracks. Point at it and the cracks flare up and embers rise.",
+  bg: function (c, w, h, a, t) {
+    var P = skrim(w, h, 8, 3.2, 21, { cut: 4 }), f = 0.5 + 0.5 * Math.sin(t * 7), G = a * (0.7 + 0.3 * f), n; P = P.filter(function (p) { return p[0] + (h - p[1]) > 20 && w - p[0] + p[1] > 17; });
+    if (a > 0 && !SKQ) { c.save(); c.globalAlpha = G * 0.5; skfill(c, P, 0, null, 15, "#ff6a1e"); c.globalAlpha = G * 0.6; skfill(c, P, 0, null, 9, "#ff8a2e"); c.restore(); }
+    skfill(c, P, 0, skgrad(c, h, ["#33241b", "#1f1512", "#120c0b"]), 5, "#0c0707"); skfill(c, P, 0, null, 2 + 0.8 * G, mapMix("#d9541a", "#ffc45a", G));
+    c.save(); skpath(c, P, 0); c.clip(); [[0.3, 0.45, 0.42, 0.3], [0.72, 0.6, 0.34, 0.24], [0.5, 0.2, 0.36, 0.14]].forEach(function (q) { sksoft(c, q[0] * w, q[1] * h, q[2] * w, "96,68,48", 0.55); });
+    [[[0, 0.3], [0.06, 0.34], [0.045, 0.42], [0.09, 0.47]], [[1, 0.2], [0.93, 0.26], [0.955, 0.34], [0.91, 0.4]], [[1, 0.7], [0.92, 0.66], [0.87, 0.73], [0.77, 0.71]], [[0.42, 0], [0.45, 0.055], [0.55, 0.06], [0.58, 0.1]], [[0, 0.74], [0.08, 0.7], [0.13, 0.76]], [[0.62, 1], [0.6, 0.95], [0.68, 0.92]]].forEach(function (q) { var R = q.map(function (p) { return [p[0] * w, p[1] * h]; }), j = function (k, col) { for (n = 1; n < R.length; n++) skline(c, [R[n - 1], R[n]], col, k * (1 - 0.22 * n)); }; if (a > 0) { c.globalAlpha = G * 0.45; j(15, "#ff6a1e"); c.globalAlpha = 1; } j(6, "#090505"); j(3 + G, mapMix("#c7430f", "#ff8a2e", G)); j(1 + 0.8 * G, mapMix("#ff8a2e", "#fff0b0", G)); }); c.restore(); if (a > 0) femb(c, t, w * 0.5, h * 0.98, w * 0.96, h * 1.06, 11, a);
+  },
+  bn: function (c, x, y, w, h, i, a) { skfill(c, skrim(w, h, 7, 1.3, 31 + i * 7, { cut: 3 }).map(function (p) { return [p[0] + x, p[1] + y]; }), 0, "#2b1c16", 1.7, mapMix("#a33c12", "#ff9a3a", a)); },
+};
+
+/* ---------- Pact: the fae contract ---------- */
+function proll(c, w, y, H) { sfil(c, "M-2 " + (y - H / 2) + "H" + (w + 2) + "V" + (y + H / 2) + "H-2Z", "#efdfba", 2.8); sfil(c, "M-2 " + (y + 1) + "H" + (w + 2) + "V" + (y + H / 2 - 1.2) + "H-2Z", "#cfb283", 0); [-2, w + 2].forEach(function (x) { eoval(c, x, y, 5.2, H / 2 + 1.4, BA.o); eoval(c, x, y, 3.4, H / 2 - 0.8, "#b9925c"); eoval(c, x, y, 1.5, H / 5, "#5e3a20"); }); }
+var PTK = { c: "#5b2f7c", h: "#a877cf", th: 2.6 }, SIGN = [[0, 0], [4, -8], [7, -3], [5, 3], [10, -2], [14, -7], [16, 1], [21, -3], [24, 1], [29, -5], [31, 2], [38, -1], [46, -3], [55, 0]];
+L.pact = { f: "'Berkshire Swash'", fs: 16, n: "#5b2380", p: "#8d6a9c", t: "#3a2440", bt: "#fff0ff", pad: [18, 17, 18, 16], foot: 13, w: "A contract of the Fae with a thorny edge, signed and sealed. Point at it: the seal glows, the signature writes itself anew and a butterfly comes to sit on it.",
+  bg: function (c, w, h, a, t) {
+    sfil(c, "M3 6H" + (w - 3) + "V" + (h - 6) + "H3Z", skgrad(c, h, ["#fdf3d8", "#f6e6c2", "#ead3a4"]), 2.6); c.save(); c.beginPath(); c.rect(3, 6, w - 6, h - 12); c.clip(); c.globalAlpha = 0.5; sksoft(c, w * 0.8, h * 0.3, 40, "214,178,120", 0.5); sksoft(c, w * 0.2, h * 0.7, 36, "214,178,120", 0.5); c.restore();
+    [7, w - 7].forEach(function (x, j) { var P = [], i, n = Math.round(h / 9); for (i = 0; i <= n; i++) P.push([x + 2 * Math.sin(i * 1.15 + j * 2), 14 + ((h - 28) * i) / n]); nvine(c, P, 3.2, PTK, 1); });
+    var y = h - 46, u = a > 0.02 ? up(t, 0.25, 1.15) : 1; skline(c, [[w * 0.36, y + 5], [w - 18, y + 5]], "#b79a6e", 1.2); var k = (w - 24 - w * 0.36) / 57, Q = dline(SIGN.map(function (p) { return [w * 0.36 + 2 + p[0] * k, y + p[1]]; }), 5); if (u > 0.02) skline(c, dpre(Q, u), "#6a2a94", 1.9); if (u > 0.02 && u < 1) sksoft(c, dpre(Q, u).pop()[0], dpre(Q, u).pop()[1], 9, "232,150,255", 0.9);
+    c.fillStyle = "#8d6a9c"; c.font = "italic 700 9px Alegreya, Georgia, serif"; c.fillText("signed", 17, y + 5);
+    proll(c, w, 6, 13); proll(c, w, h - 6, 13); [[6, 21, 0], [w - 6, 21, 1], [6, h - 19, 3], [w - 6, h - 19, 0]].forEach(function (q, i) { ptflow(c, q[0], q[1], 0.46 + 0.05 * a * Math.sin(t * 3 + i), i, 1, PTF[q[2]]); });
+  },
+  bn: function (c, x, y, w, h, i, a) { [[2, "#3b1650"], [0, "#b153c9"]].forEach(function (q) { skfill(c, skrim(w + 2 * q[0], h + 2 * q[0], 10, 1.1, 60 + i * 5, { cut: 6 }).map(function (p) { return [p[0] + x - q[0], p[1] + y - q[0]]; }), 1, q[1]); }); c.lineWidth = 1.4; c.strokeStyle = "rgba(70,20,95,.55)"; drr(c, x + 3.5, y + 3.5, w - 7, h - 7, 6); c.stroke(); skline(c, [[x + 7, y + 3], [x + w * 0.45, y + 2.6]], "#e8a8f4", 1.8); },
+  top: function (c, w, h, a, t) { var x = w / 2; if (a > 0) sksoft(c, x, 5, 34, "232,140,255", a * (0.75 + 0.25 * Math.sin(t * 5))); ptwax(c, x, 5, 11, mapMix("#b153c9", "#ee8cff", a * 0.6)); if (a > 0.05) { var u = up(t, 0.1, 1.1), X = w - 12 + 60 * (1 - u) * Math.cos(t * 5), Y = 3 - 46 * (1 - u) + 8 * Math.sin(t * 9) * (1 - u); c.save(); c.globalAlpha *= Math.min(1, a * 1.5); ptfly(c, X, Y, 0.66, 0.35, u < 1 ? Math.abs(Math.cos(t * 16)) : 0.55 + 0.45 * Math.cos(t * 3.2)); c.restore(); } },
+};
+
+/* ---------- Salt: a drowned tablet ---------- */
+function crust(c, x, y, z, f) { c.save(); c.translate(x, y); c.scale(z * f, z); sfil(c, "M-4 5L-3-6L4-13L9-5L15-12L20-3L28-6L33 5Z", "#dff3ec", 2.2); sfil(c, "M4-13L9-5L7 4H1Z", "#a9d5c9", 0); sfil(c, "M20-3L28-6L33 5H22Z", "#a9d5c9", 0); c.restore(); }
+L.sleet = { f: "Metamorphous", fs: 14.5, n: "#a9f5dc", sh: "#071d1a", p: "#7fbfae", t: "#e2f6ee", bt: "#c9f6e6", pad: [15, 20, 17, 13], outd: 20, w: "A stone tablet from the bottom of the sea, wet and crusted with salt. Point at it: the eye of the Faceless One opens and its tentacle moves.",
+  bg: function (c, w, h, a, t) {
+    var tp = dline([[w - 44, h - 26], [w - 30, h + 9], [w - 6, h + 9], [w + 5, h * 0.84], [w - 2, h * 0.6], [w + 6, h * 0.4], [w + 1, h * 0.2], [w - 10, h * 0.085], [w - 24, h * 0.09], [w - 26, h * 0.15]], 5), n = tp.length, R; L.sleet.tp = tp.map(function (p, i) { var k = i / n; return [p[0] + a * 5 * k * Math.sin(t * 4.4 - i * 0.24), p[1] + a * 3.4 * k * Math.cos(t * 3.6 - i * 0.2)]; });
+    DEALH.tent(c, L.sleet.tp, 15, 7, [[0, 11]]); R = skrim(w, h, 17, 2.4, 77, { cut: 11 }); skfill(c, R, 0, skgrad(c, h, ["#3c7363", "#24503f", "#153a31"]), 3.4); c.save(); skpath(c, R, 0); c.clip(); c.lineWidth = 5; c.strokeStyle = "rgba(143,220,196,.35)"; c.translate(1.6, 1.8); skpath(c, R, 0); c.stroke(); c.restore();
+    skfill(c, skrim(w, h, 20, 1, 5, { in: 9, cut: 9 }), 0, "rgba(6,28,26,.42)", 1.6, "#0d2b26"); [[[0.16, 0.62], [0.24, 0.7], [0.21, 0.8]], [[0.86, 0.3], [0.78, 0.36], [0.8, 0.43]]].forEach(function (q) { skline(c, q.map(function (p) { return [p[0] * w, p[1] * h]; }), "#0c2a25", 2.2); });
+    crust(c, 5, h + 1, 0.8, 1); crust(c, 3, 12, 0.62, 1);
+  },
+  bn: function (c, x, y, w, h, i) { skfill(c, skrim(w, h, 13, 1, 15 + i * 4, { cut: 4 }).map(function (p) { return [p[0] + x, p[1] + y]; }), 0, "#1d5a4a", 2.2, "#071d1a"); skline(c, [[x + 5, y + 3], [x + w - 7, y + 3]], "#5cae94", 1.6); },
+  top: function (c, w, h, a, t, X) {
+    var x = w * 0.46, y = 6; if (a > 0) sksoft(c, x, y, 30, "120,245,205", 0.75 * a); eoval(c, x, y, 20, 12.4, BA.o); eoval(c, x, y, 17.6, 10, "#2f6656"); eoval(c, x, y + 1, 14.6, 7.6, "#0b2621"); if (a > 0.1) beye(c, x, y + 0.6, 13.6, a * (Math.sin(t * 1.7) > 0.98 ? 0.1 : 0.92), (X.l || [0])[0]); else { c.beginPath(); c.moveTo(x - 13, y); c.quadraticCurveTo(x, y + 9, x + 13, y); c.quadraticCurveTo(x, y - 9, x - 13, y); c.fillStyle = "#3f7f6b"; c.fill(); c.beginPath(); c.moveTo(x - 13, y); c.quadraticCurveTo(x, y + 8, x + 13, y); c.lineWidth = 2.6; c.strokeStyle = "#071d1a"; c.stroke(); }
+    DEALH.tent(c, L.sleet.tp, 15, 7, [[9, 99]]);
+  },
+};
+
+/* ---------- Stone: the back of a golem ---------- */
+L.stone = { f: "Cinzel", fw: "900", fs: 15, n: "#2f2a27", sh: "#e9e4d6", p: "#6a635a", t: "#2d2926", bt: "#f4efe2", pad: [20, 22, 20, 14], w: "The back of a little stone golem that carries its words cut into it. Point at it and it flexes its muscles.",
+  bg: function (c, w, h, a, t) {
+    var u = a * (0.72 + 0.28 * Math.sin(t * 6)), M = function (p, q) { return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]; }, y0 = Math.min(38, h * 0.2);
+    [-1, 1].forEach(function (s) { var x = function (d) { return s < 0 ? -d + 13 : w - 13 + d; }, sh = [x(-4), y0], e = M([x(11), y0 + 38], [x(25), y0 + 6]), f = M([x(9), y0 + 74], [x(16), y0 - 30]), A = [sh, e], B = [e, f], sw = 18 + 6 * u; c.lineCap = "round"; [[BA.o, 5], [s < 0 ? STO : STD2, 0]].forEach(function (q) { skline(c, A, q[0], sw + q[1]); skline(c, B, q[0], 15 + q[1]); }); skline(c, [[A[0][0], A[0][1] - 4], [e[0], e[1] - 4]], s < 0 ? STH : "#96917f", 3); c.save(); c.translate(f[0], f[1]); sfil(c, "M-10-7L6-10L11 3L4 11L-9 8Z", s < 0 ? STO : STD2, 3); c.restore(); });
+    [w * 0.27, w * 0.73].forEach(function (x, i) { sfil(c, "M" + (x - 15) + " " + (h - 12) + "H" + (x + 15) + "V" + (h + 11) + "H" + (x - 17) + "Z", i ? STD2 : STO, 3.2); });
+    var hw = Math.min(25, w * 0.19), hy = -2 * u; sfil(c, "M" + (w / 2 - hw) + " " + (16 + hy) + "L" + (w / 2 - hw + 2) + " " + (-12 + hy) + "L" + (w / 2 - hw * 0.4) + " " + (-15 + hy) + "L" + (w / 2 + hw - 3) + " " + (-13 + hy) + "L" + (w / 2 + hw) + " " + (16 + hy) + "Z", STO, 3.2); sfil(c, "M" + (w / 2 - hw - 2) + " " + (-6 + hy) + "C" + (w / 2 - hw) + " " + (-20 + hy) + " " + (w / 2 + hw) + " " + (-20 + hy) + " " + (w / 2 + hw + 1) + " " + (-8 + hy) + "Q" + (w / 2 + hw * 0.6) + " " + (-2 + hy) + " " + (w / 2 + hw * 0.2) + " " + (-8 + hy) + "Q" + (w / 2 - hw * 0.4) + " " + (1 + hy) + " " + (w / 2 - hw - 2) + " " + (-6 + hy) + "Z", "#6d9a45", 2.6);
+    var P = [[18, 6], [w * 0.3, 2], [w * 0.7, 3], [w - 18, 6], [w - 6, 22], [w - 9, h * 0.55], [w - 12, h - 6], [w - 20, h], [20, h], [12, h - 7], [9, h * 0.55], [6, 21]], b = 2.4 * u; P = P.map(function (p, i) { return i > 3 && i < 6 ? [p[0] + b, p[1]] : i > 9 ? [p[0] - b, p[1]] : p; }); skfill(c, P, 0, skgrad(c, h, ["#cbc5b6", "#b3ad9f", "#989184"]), 3.4);
+    c.save(); skpath(c, P, 0); c.clip(); sfil(c, "M0 0H" + w + "V9H15L14 " + h + "H0Z", "rgba(240,234,218,.55)", 0); sfil(c, "M" + (w - 13) + " 14V" + h + "H" + w + "V0Z", "rgba(70,62,56,.28)", 0); [[[w * 0.9, 12], [w * 0.84, 20], [w * 0.88, 27]], [[8, h * 0.71], [19, h * 0.75], [16, h * 0.8]]].forEach(function (q) { skline(c, q, "#7a7368", 2.4); }); sfil(c, "M" + w + " " + (h * 0.86) + "C" + (w - 14) + " " + (h * 0.87) + " " + (w - 15) + " " + h + " " + (w - 34) + " " + h + "H" + w + "Z", "#6d9a45", 2); c.restore();
+  },
+  bn: function (c, x, y, w, h, i) { skfill(c, skrim(w, h, 14, 0.9, 8 + i * 5, { cut: 3.5 }).map(function (p) { return [p[0] + x, p[1] + y]; }), 0, "#6f685f", 2.4); skline(c, [[x + 4, y + 3], [x + w - 5, y + 3]], "#a29a8d", 1.8); },
+};
+/* ---------- Smoke: solid smoke ---------- */
+function peek(c, x, y, z, a, f) { if (a <= 0.03 || SKQ) return; sksoft(c, x, y, 17 * z, "214,190,255", 0.5 * a); [-1, 1].forEach(function (s) { c.save(); c.translate(x + (s * 5.6 + f) * z, y); c.rotate(s * 0.32); c.scale(z, z * a); c.beginPath(); c.moveTo(-4.6, 0); c.quadraticCurveTo(0, -4.6, 4.6, 0); c.quadraticCurveTo(0, 3, -4.6, 0); c.fillStyle = "#f6f0ff"; c.fill(); c.restore(); }); }
+L.smoke = { f: "'IM Fell English SC'", fs: 18, n: "#e6d8ff", sh: "#0d0716", p: "#a792cf", t: "#e9e0fb", bt: "#e6d8ff", pad: [14, 14, 14, 13], w: "Smoke that has gone solid, for now. It has no hard edge. Point at it: the smoke rolls and somebody looks out of it.",
+  bg: function (c, w, h, a, t) {
+    var P = skrim(w, h, 24, 2, 12, { cut: 9, even: 1, in: 5 }), v = t * a; if (SKQ) skfill(c, skrim(w, h, 24, 2, 12, { cut: 14, in: -2 }), 1, "#1a1028"); else { P.forEach(function (p, i) { sksoft(c, p[0] + 5 * Math.sin(i * 2 + v * 1.8), p[1] + 5 * Math.cos(i * 1.4 + v * 1.8), 21 + 5 * rnd(i) + 3 * a, "34,20,54", 0.95); }); skfill(c, skrim(w, h, 26, 1, 5, { in: 5, cut: 13 }), 1, "rgba(27,16,42,.93)"); P.forEach(function (p, i) { if (i % 2) return; var q = 14 + 6 * rnd(i + 5), x = p[0] + (3 + 5 * a) * Math.sin(i * 1.3 + v * 1.6), y = p[1] + (3 + 5 * a) * Math.cos(i + v * 1.6); sksoft(c, x, y, q * 1.6, "111,92,151", 0.5); sksoft(c, x - q * 0.3, y - q * 0.4, q * 1.05, "160,140,200", 0.26); }); }
+    c.save(); c.globalAlpha = 0.5; c.lineCap = "round"; [[0.62, 0.1, 13], [0.2, 0.9, 10], [0.9, 0.62, 11]].forEach(function (q, i) { c.beginPath(); for (var n = 0; n <= 18; n++) { var A = n * 0.36 + v * 1.1 + i, R = q[2] * (1 - n / 22); c[n ? "lineTo" : "moveTo"](q[0] * w + Math.cos(A) * R * 1.3, q[1] * h + Math.sin(A) * R); } c.lineWidth = 2.6; c.strokeStyle = "rgba(150,128,190,.42)"; c.stroke(); }); c.restore();
+    if (a > 0) peek(c, w * 0.73, h * 0.7 - 4 * a, 1.9, a * (Math.sin(t * 2.1) > 0.97 ? 0.1 : 1), Math.sin(t * 1.4) * 1.4);
+  },
+  bn: function (c, x, y, w, h, i) { sksoft(c, x + 7, y + h / 2, 14, "111,92,151", 0.6); sksoft(c, x + w - 7, y + h / 2, 14, "111,92,151", 0.6); drr(c, x, y, w, h, 9); c.fillStyle = "#3a2a56"; c.fill(); c.lineWidth = 1.6; c.strokeStyle = "rgba(160,136,206,.6)"; c.stroke(); },
+};
+
+/* ---------- Nature: bark and vines ---------- */
+L.nature = { f: "Almendra", fw: "700", fs: 18, n: "#3b2207", p: "#8a6636", t: "#38220c", bt: "#fff0cf", pad: [17, 15, 16, 14], w: "A slice of wood with the bark still on it, and it is not dead at all: vines hold on to it. Point at it: they grow on and the bud opens.",
+  bg: function (c, w, h, a, t) {
+    var P = skrim(w, h, 13, 2.6, 41, { cut: 10 }); skfill(c, P, 1, skgrad(c, h, ["#805631", "#5f3c20"]), 3.4); c.save(); skpath(c, P, 1); c.clip(); P.forEach(function (p, i) { var x = p[0] + (w / 2 - p[0]) * 0.1, y = p[1] + (h / 2 - p[1]) * 0.08; if (i % 2) skline(c, [p, [x, y]], "#3d2412", 2.6); }); c.restore();
+    var Q = skrim(w, h, 22, 1.8, 14, { in: 9, cut: 11 }); skfill(c, Q, 1, skgrad(c, h, ["#efd5a4", "#dcb87c"]), 2.4, "#4a2c14"); c.save(); skpath(c, Q, 1); c.clip(); for (var i = 1; i < 7; i++) { c.beginPath(); c.ellipse(w * 0.66, h * 0.7, i * w * 0.115, i * h * 0.108, 0.1, 0, 6.283); c.lineWidth = 1.7; c.strokeStyle = "rgba(160,108,54,.34)"; c.stroke(); } c.restore();
+  },
+  bn: function (c, x, y, w, h, i) { skfill(c, skrim(w, h, 12, 1.1, 71 + i * 4, { cut: 6 }).map(function (p) { return [p[0] + x, p[1] + y]; }), 1, "#4f7f35", 2.4); skline(c, [[x + 7, y + h - 5], [x + w - 8, y + h - 6]], "#335a22", 1.6); skline(c, [[x + 6, y + 4], [x + w * 0.5, y + 3.6]], "#86bf5e", 1.7); },
+  top: function (c, w, h, a, t) {
+    var g = 0.74 + 0.26 * a, sw = function (P, s) { return P.map(function (p, i) { return [p[0] + a * 1.6 * Math.sin(t * 3 + i * 0.3 + s), p[1]]; }); }, K = { c: NV.c, h: NV.h, lf: 6.6 };
+    nvine(c, sw(dpre(dline([[w * 0.42, h + 3], [w * 0.2, h - 2], [2, h - 7], [-2, h * 0.8], [3, h * 0.66], [-3, h * 0.52], [2, h * 0.38], [-2, h * 0.26], [3, h * 0.16]], 4), g), 0), 5.4, K); nvine(c, sw(dpre(dline([[w * 0.5, 1], [w * 0.72, 5], [w - 10, 3], [w + 1, h * 0.1], [w - 2, h * 0.22], [w + 3, h * 0.36], [w - 1, h * 0.48], [w + 2, h * 0.6]], 4), g), 2), 5.4, K);
+    nbud(c, w - 8, 12, 0.62 + 0.24 * a, a * 0.96); if (a > 0) KIT.trail && [0, 1, 2].forEach(function (i) { var v = (t * 0.45 + i / 3) % 1; c.save(); c.globalAlpha *= a * Math.sin(v * 3.14); eoval(c, w - 10 - 46 * v + 6 * Math.sin(v * 9 + i), -2 - 12 * Math.sin(v * 3 + i), 2.4, 2.4, "#ffe88a"); c.restore(); });
+  },
+};
+skadd(L);
+})();

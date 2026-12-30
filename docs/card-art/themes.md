@@ -335,3 +335,26 @@ All about 1.5 s. Several cards drawn at once = ONE scene that brings them all. T
 - Forge: draw = the press rises, glowing sheets on the anvil, one blow for all, they cool into cards | discard = two big gears pull it through from below, sparks and scraps
 - Illusion: draw = top hat upside down, the cane taps twice, a glove pulls the cards out as a fan and lets them glide into place | discard = a painted cut-out: tips over flat, purple smoke
 - Treasure: draw = iron-bound chest drops, lock springs off, golden light, cards rise with coins and gems | discard = the chest under it grows teeth (Mimic), snaps it, burps out one coin, hops off
+
+## The look of the cards themselves (page first, then the game; with Enhanced visuals only)
+The whole card is made of the material, own outline, a calm area for the text; no picture per card. Still in the hand, comes alive only when pointed at (or held). Everywhere: hand, played card, piles, Codex. The name is lettered per deck, the rules text has one clear font. Play and Discard are made of the card's material, same place and words. Not playable = grey and still. All drawn at once.
+- Blood: flesh with eyes round the edge that open and look at you; it squirms
+- Spark: almost burned up, nearly black paper with glowing cracks and writing; the cracks flare
+- Pact: cream fae contract, curled scroll, purple border of thorns and blossoms, signature, lilac wax seal; the seal glows, the signature writes itself, a butterfly lands
+- Salt: drowned stone tablet, dark green, salt crusts, tentacle round the edge, one closed eye at the top; the eye opens, the tentacle moves
+- Stone: a small golem's body (its back), arms at the sides; it flexes
+- Smoke: solid smoke, edges dissolve; the smoke rolls, eyes look out
+- Nature: bark and vines, leaves, a bud; vines grow, the bud blooms
+- Beast: carved, painted totem with an animal head on top; the head snarls
+- Chord: old sheet of music; the notes dance
+- Eclipse: tarot card, gold by Day, silver blue by Night; sun or moon opens its eyes
+- Arcana: page torn from the spellbook, lilac paper, indigo metal corners, runes; they light up one by one
+- Oath: illuminated scripture, white page, golden painted border, big first letter; the gold shines
+- Greed: old banknote, gold coin seal, price in the corners; the coin spins
+- Momentum: flag in the wind, long pennant with a swallow tail; it snaps
+- Fate: broken picture in strips, pink and blue edges, die in the corner; strips jump, the text stays still
+- Plague: mouldy, rotten paper, skull in the stains; mist, bubbles, a fly
+- Nebula: window into the night, big stars at the corners, threads as the frame; stars twinkle, one shoots past
+- Forge: riveted steel plate, gold edges, gear in a corner; the gear turns, edges glow hot
+- Illusion: theatre stage, red curtains, gold frame; the curtains swing, a white glove peeks in
+- Treasure: chest lid, dark wood, iron bands, gold lock, gems; gold light from the gap. Trophy cards: the look of their boss's deck with a gold rim

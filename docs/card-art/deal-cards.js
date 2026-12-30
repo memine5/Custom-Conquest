@@ -165,5 +165,5 @@ DL.nature = {
 function add(L) { Object.keys(L).forEach(function (d) { var D = CARDS[d], M = function (q, n, k) { return Object.assign({ id: "deal-" + k + "-" + d, n: n, deal: k, k: 1, T: 1.5, b: [250, 112, 240, 180], x: k === "draw" ? "How cards of this deck come into your hand." : "How a card of this deck leaves your hand." }, q); }; DEAL[d] = L[d]; D.list.unshift(M(Object.assign({ vs: ["Three cards", "One card"] }, L[d].draw), "Draw", "draw"), M(L[d].disc, "Discard", "disc")); }); }
 add(DL); /* a soft flash without a hard edge */
 var glow = function (c, t, T, x, y, r, col, d) { var u = (t - T) / d; if (u > 0 && u < 1) fglow(c, x, y, r * (0.75 + 0.55 * u), col, 0.95 * (1 - u) * (1 - u)); };
-DEALH = { pool: pool, drops: drops, splash: splash, wind: wind, box: box, add: add, glow: glow };
+DEALH = { pool: pool, drops: drops, splash: splash, wind: wind, box: box, add: add, glow: glow, tent: tent };
 })();

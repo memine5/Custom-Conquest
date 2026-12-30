@@ -109,6 +109,6 @@ DL.treasure = {
       var u = S(t, 0.99, 1.4); if (u > 0 && u < 1) { var p = KIT.arcPos(u, k.x, G.B - 6 - 40 * z, k.x - 120, G.B - 16, 120); gdroll(c, p[0], p[1], 14, -u * 9); } cdust(c, t, 0.98, k.x + 6, G.B - 6 - 46 * z, 3, 34, 0.3); cdust(c, t, 0.66, k.x, G.B - 6, 6, 80, 0.35);
     } },
 };
-CARDS.treasure = { n: "Treasure", style: "gold", home: "gold", own: "#c98a2b", vibe: "Treasure cards have their own way into and out of your hand, whatever deck you play. Trophy cards use the scenes of their boss's deck.", list: [], hand: [{ n: "Banner dice", x: "Strength in numbers rolls d8s." }, { n: "Lucky charm", x: "Once per battle, a Wizard rerolls one missed die." }, { n: "Swift sails", x: "Warships lose Manned guns and get +1 move." }] };
+CARDS.treasure = { n: "Treasure", style: "gold", home: "gold", own: "#c98a2b", b: ["Sell 5g"], vibe: "Treasure cards have their own way into and out of your hand, whatever deck you play. Trophy cards use the scenes of their boss's deck.", list: [], hand: [{ n: "Banner dice", x: "Strength in numbers rolls d8s." }, { n: "Lucky charm", x: "Once per battle, a Wizard rerolls one missed die." }, { n: "Swift sails", x: "Warships lose Manned guns and get +1 move." }] };
 DEALH.add(DL); CARDS.treasure.list[0].x = "How Treasure cards come into your hand."; CARDS.treasure.list[1].x = "How a Treasure card leaves your hand.";
 })();
