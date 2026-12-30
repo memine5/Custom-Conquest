@@ -328,7 +328,7 @@ All about 1.5 s. Several cards drawn at once = ONE scene that brings them all. T
 - Pact: draw = the pale hand snaps, cards pop out of lilac glitter, the smile shows and fades | discard = the hand takes the card between two fingers, looks at it, flicks it off, butterflies
 - Blood: draw = a pool of blood spreads, the cards climb out, the red runs off | discard = a toothy mouth opens below, the tongue wraps it and pulls it in
 - Greed: draw = the stall folds out, cards hang there with price tags, coins on the counter, tags snap off | discard = golden stamp SOLD, snapped into a strongbox, lid slams, box drops away
-- Momentum: draw = one clean white line across the hand, silence, the cards stand there, then the wind follows | discard = leans back, shoots off, pale copies fade one after another
+- Momentum: the cards are flags, so are the scenes (wind ribbons only, no white line, no pale copies): draw = bare poles shoot in like spears and quiver, a gust snaps the flags open one after another, one wave runs out through the tail, then still | discard = the wind grows, the flag flaps harder until it rips off its pole and whirls away, the bare pole quivers and drops
 - Fate: draw = each place flickers through wrong cards, sticks, jumps back, stops at the real one | discard = strips with pink and blue edges slide apart in jumps and switch off one by one
 - Plague: draw = low green mist with flies creeps in, a skull shows, where it draws away the cards stand | discard = black rot from the edges, colours go, sags, crumbles, a wisp of green mist
 - Nebula: draw = night sky, stars at the corners of each card, threads between them, the shape fills in | discard = a small black hole bends and swallows it, a ring of light last

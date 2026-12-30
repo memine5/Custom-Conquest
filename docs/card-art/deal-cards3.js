@@ -61,22 +61,47 @@ DL.greed = {
 };
 
 /* ---------- Momentum ---------- */
+/* everything in the frame of the card, turned by r degrees round the foot of its pole */
+function mast(c, k, r, x, y, fn) { c.save(); c.translate(k.x - k.w / 2 + (x || 0), k.y + k.h / 2 + 11 + (y || 0)); c.rotate((r * Math.PI) / 180); c.translate(0, -k.h - 11); fn(); c.restore(); }
+/* a ribbon of wind that blows from x0 to x1 */
+function blow(c, t, T, D, x0, x1, y, w, m) { var h = S(t, T, T + D), l = S(t, T + D * 0.34, T + D * 1.3), P = [], n, v; if (h - l < 0.05) return; for (n = 0; n <= 20; n++) { v = l + ((h - l) * n) / 20; P.push([x0 + (x1 - x0) * v, y + 13 * Math.sin(v * 9 + m * 2)]); } vlband(c, P, w); }
 DL.momentum = {
-  draw: { hit: 0.3, w: "One clean white line cuts across your hand. A moment of silence, and the cards simply stand there. Only then does the wind catch up with them.",
+  draw: { hit: 0.82, w: "Bare flag poles shoot in like spears and stick in their places, quivering. A gust sweeps through, and one flag after another snaps open. The wave runs out through its tail, and it hangs still.",
     fx: function (c, t, G) {
-      var b = box(G, G.N), y = G.k[0].y, hd = Math.pow(S(t, 0.04, 0.2), 0.7), tl = up(t, 0.14, 0.34), a = 1 - S(t, 0.3, 0.46), X0 = b[0] - 150, X1 = b[1] + 150, L = X1 - X0, W = S(t, 0.62, 1.4), n;
-      if (hd > 0 && a > 0) { c.save(); c.globalAlpha *= a; fglow(c, X0 + L * hd, y, 60, VL.c, 0.9); vlzip(c, X0 + L * tl, y, X0 + L * hd, y, 17, VL.g); vlzip(c, X0 + L * tl, y, X0 + L * hd, y, 9, VL.w); c.restore(); }
-      if (t > 0.34) G.N.forEach(function (i, j) { var k = G.k[i], T = 0.68 + ((k.x - b[0]) / L) * 0.3, s = Math.sin((t - T) * 17) * Math.exp(-Math.max(0, t - T) * 6) * S(t, T, T + 0.05) * (1 - S(t, 1.3, 1.46)); dput(c, G, i, { x: k.x + 9 * s, r: 5 * s, tint: ["#ffffff", 0.95 * (1 - S(t, 0.36, 0.56))] }); });
-      if (W > 0 && W < 1) [[-74, 24, 0], [-20, 34, 0.1], [52, 26, 0.05], [84, 16, 0.16]].forEach(function (q, m) { var h = S(W, q[2], q[2] + 0.66), l = S(W, q[2] + 0.2, q[2] + 0.84), P = [], v; if (h - l < 0.03) return; for (n = 0; n <= 20; n++) { v = l + ((h - l) * n) / 20; P.push([X0 + L * v, y + q[0] + 13 * Math.sin(v * 8 + m * 2)]); } vlband(c, P, q[1]); });
-      if (W > 0) G.N.forEach(function (i, j) { cdust(c, t, 0.76 + 0.1 * j, G.k[i].x + 30, G.B - 8, 5, 70, 0.4); });
+      var b = box(G, G.N), X0 = b[0] - 190, X1 = b[1] + 190, y = G.k[0].y;
+      [[-66, 25, 0.44], [58, 22, 0.52]].forEach(function (q, m) { blow(c, t, q[2], 0.44, X0, X1, y + q[0], q[1], m); });
+      G.N.forEach(function (i, j) {
+        var k = G.k[i], A = 0.05 + 0.08 * j, H = A + 0.15, T = 0.58 + 0.12 * j, f = S(t, A, H), v = t - H, o = t - T, q = 0, fly = 1 - f; if (t < A) return;
+        if (v > 0) q = 7 * Math.sin(v * 46) * Math.exp(-v * 8); if (o > 0) q += 5 * Math.sin(o * 15) * Math.exp(-o * 7); q *= 1 - S(t, 1.3, 1.45);
+        mast(c, k, fly > 0 ? 24 : q, -150 * fly, -330 * fly, function () {
+          if (fly > 0) { [-7, 6].forEach(function (s, n) { vlzip(c, s, -190 + 40 * n, s, 40, 5, n ? VL.g : VL.w); }); }
+          if (o > 0) { var on = o / 0.2, out = S(o, 0.22, 0.62), am = 15 * Math.exp(-o * 2.2) * (1 - S(t, 1.26, 1.44));
+            vlcloth(c, G, i, { e: function (u) { var w = up(on, 0.55 * u, 0.55 * u + 0.45); return w + 0.09 * abump(o, 0.12 + 0.08 * u, 0.2 + 0.08 * u, 0.22 + 0.08 * u, 0.36 + 0.08 * u); }, y: function (u) { var g = Math.max(0, Math.min(1, (u - out * 1.25) / 0.25 + 1)); return am * u * g * Math.sin(u * 8.5 - o * 24); } }); }
+          vlpole(c, k.h);
+        });
+        if (t > H) vlskid(c, t, H, k.x - k.w / 2 + 4, G.B - 4, -1, 0.85);
+      });
+      [[-14, 30, 0.5], [92, 18, 0.62]].forEach(function (q, m) { blow(c, t, q[2], 0.4, X0, X1, y + q[0], q[1], m + 3); });
     } },
-  disc: { hit: 0.42, w: "The card leans back, gathers strength, and shoots off. Pale copies of it hang in the air and fade one after another.",
+  disc: { hit: 0.6, w: "The wind picks up and the flag flaps harder and harder, until it rips off its pole and whirls away. The bare pole quivers for a moment, then tips over and drops.",
     fx: function (c, t, G) {
-      var i = G.d, k = G.k[i], l = up(t, 0, 0.3), T = 0.38, u = S(t, T, T + 0.16), x = k.x - 26 * l, n, at = function (v) { return [x + 640 * v * v, k.y - 90 * v * v]; };
-      for (n = 0; n < 6; n++) { var v = n / 6.5, a = 0.5 * (1 - S(t, 0.62 + 0.11 * n, 0.8 + 0.11 * n)); if (u > v && a > 0) dput(c, G, i, { x: at(v)[0], y: at(v)[1], r: -13 + 30 * Math.min(1, v * 2.4), sx: 1 + 0.2 * v, o: a, tint: [VL.l, 0.72] }); }
-      if (u < 1) { var p = at(u); dput(c, G, i, { x: p[0], y: p[1], r: -13 * l + 30 * Math.min(1, u * 2.4), sx: 1 - 0.1 * l + 0.4 * u, sy: 1 + 0.03 * l - 0.12 * u }); }
-      if (t > T) [[-50, 26, 0], [0, 38, 0.05], [48, 24, 0.09]].forEach(function (q, m) { var h = S(t, T + q[2], T + q[2] + 0.2), e = up(t, T + 0.16 + q[2], T + 0.66 + q[2]), P = [], w; if (h - e < 0.04) return; for (n = 0; n <= 18; n++) { w = e + ((h - e) * n) / 18; P.push([x - 50 + 620 * w, k.y + q[0] - 90 * w * w + 9 * Math.sin(w * 9 + m)]); } vlband(c, P, q[1]); });
-      if (t > T) vlskid(c, t, T, k.x - 10, G.B - 10, -1, 1.5);
+      var i = G.d, k = G.k[i], R = 0.6, o = t - R, g = S(t, 0, R), fall = S(t, 1.06, 1.46), l = k.x - k.w / 2, lean = 9 * g * g + 1.6 * g * Math.sin(t * 40), am = 13 * g * g, ph = 15 * t + 14 * t * t;
+      if (o > 0) lean = 9 * Math.cos(o * 34) * Math.exp(-o * 6);
+      blow(c, t, 0.04, 0.5, l - 170, l + 420, k.y - 52, 17, 0); blow(c, t, 0.3, 0.42, l - 190, l + 520, k.y + 46, 26, 1);
+      mast(c, k, lean + 62 * fall * fall, 0, 190 * fall * fall, function () {
+        if (o <= 0) vlcloth(c, G, i, { e: function (u) { return 1 - 0.07 * g * u; }, y: function (u) { return am * Math.pow(u, 0.7) * Math.sin(u * 7.5 - ph) - 7 * g * u; } });
+        else [16, k.h - 18].forEach(function (y, n) { var w = 4 * Math.sin(t * 30 + n); skfill(c, [[3, y - 5], [15, y - 7 + w * 0.4], [13, y - 1 + w * 0.6], [22, y + 2 + w], [12, y + 6 + w * 0.5], [14, y + 12 + w * 0.6], [3, y + 11]], 0, "#2e8fd6", 2.6); });
+        vlpole(c, k.h);
+      });
+      if (o > 0 && o < 0.62) {
+        var n;
+        for (n = 0; n < 5; n++) { var q = S(o, 0, 0.3 + 0.05 * n), a = -0.9 + 0.4 * n; if (q >= 1) continue; c.save(); c.translate(l + 14 + (70 + 26 * n) * q, k.y - 70 + 34 * n + 60 * Math.sin(a) * q); c.rotate(q * 9 + n); c.scale(1 - 0.5 * q, 1 - 0.5 * q); skfill(c, [[-8, -5], [7, -7], [3, 1], [9, 6], [-6, 7]], 0, n % 2 ? "#ffd257" : "#3aa0e6", 2.4); c.restore(); }
+        var u = o / 0.62, x = 30 * S(o, 0, 0.1) + 620 * u * u, y = -34 * u - 210 * u * u; c.save(); c.translate(k.x + x, k.y + y); c.rotate(0.16 + 1.1 * u + 1.9 * u * u); c.scale(1 - 0.2 * u, (1 - 0.2 * u) * Math.cos(2.2 * u * u)); c.translate(-k.w / 2, -k.h / 2);
+        var yy = function (v) { return (13 + 9 * u) * Math.sin(v * 6.4 - ph) * (0.45 + 0.55 * v); };
+        vlcloth(c, G, i, { x0: 10, sh: 0.6, e: function (v) { return 0.93 - 0.24 * u * (0.5 + 0.5 * Math.sin(v * 8 - t * 20)); }, y: yy });
+        /* the torn edge */ var P = []; for (n = 0; n <= 10; n++) P.push([(n % 2 ? 2 : 11) + 3 * rnd(n + 4), 2 + ((k.h - 6) * n) / 10 + yy(0)]); P = P.concat([[14, k.h - 4 + yy(0)], [14, 2 + yy(0)]]); c.beginPath(); P.forEach(function (p, m) { c[m ? "lineTo" : "moveTo"](p[0], p[1]); }); c.closePath(); c.fillStyle = "#2378b8"; c.fill(); skline(c, P.slice(0, 11), BA.o, 3); c.restore();
+      }
+      blow(c, t, 0.44, 0.4, l - 190, l + 620, k.y - 4, 34, 2); if (t > R) DEALH.glow(c, t, R, l + 20, k.y, 90, "214,251,241", 0.18);
     } },
 };
 

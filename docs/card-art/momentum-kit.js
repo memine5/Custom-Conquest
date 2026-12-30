@@ -64,3 +64,13 @@ ABART.vlpost = function (col) {
     g("k-head", e(0, -20, 13, "#f0c9a0", 2.3) + e(4, -20, 1.9, o) + e(11, -20, 1.9, o) + p("M-1-12C3-17 7-16 8-14C9-16 14-16 17-11C13-9 10-10 8-12C6-9 2-8-1-12Z", "#6b4a32", 1.8) + g("k-helm", p("M-15-25C-19-42 14-44 15-27Z", col) + p("M-15-25C-15-30 15-31 15-26V-23H-15Z", "#22304a", 2) + p("M10-26C18-27 24-24 25-20C20-21 14-22 9-22Z", "#22304a", 2.2) + p("M1-38L9-36L8-29L1-30Z", "#edbf45", 1.8))) +
     g("k-arm", limb("M13-2L25 8", col, 7) + e(27, 9, 4.6, "#f0c9a0", 2));
 };
+/* the flag pole of a Momentum card, its corner at 0, 0; h = height of the card */
+function vlpole(c, h) { drr(c, -5, -9, 9, h + 20, 4); c.fillStyle = "#a4703f"; c.fill(); c.lineWidth = 3; c.strokeStyle = BA.o; c.stroke(); sfil(c, "M-3-6H-0.6V" + (h + 8) + "H-3Z", "#d9a066", 0); eoval(c, -0.5, -11, 8, 8, BA.o); eoval(c, -0.5, -11, 5.8, 5.8, "#ffd257"); eoval(c, -2.4, -13, 2, 1.7, "#fff6d0"); [16, h - 18].forEach(function (y) { drr(c, -7, y, 15, 7, 2); c.fillStyle = "#e8eef2"; c.fill(); c.lineWidth = 2.2; c.stroke(); }); }
+/* the cloth of such a card (deal-kit.js) in upright strips, words and all, drawn in the frame of the card. e(u) = how far a strip is unfolded, y(u) = how far it is lifted, u = 0 at the pole to 1 at the tail, x0 = where the cloth begins, sh = strength of its folds. At e = 1 and y = 0 it is exactly the still card */
+function vlcloth(c, G, i, q) {
+  var k = G.k[i], M = SKM, p = dpic(k, G.K), z = p.width / (k.w + 2 * M), x0 = q.x0 || 4, W = k.w + 20 - x0, n = 18, d = W / n, x = x0, y = q.y(0), j, X, Y, H = k.h + 2 * M;
+  for (j = 0; j < n; j++) {
+    var u = (j + 1) / n, e = q.e(u), f = (Y = q.y(u)) - y, r = d * e; X = x + r; if (r > 0.3) { var L = Math.min(d + 0.7, k.w + M - x0 - d * j), sx = (x0 + d * j + M) * z, a = Math.max(-0.5, Math.min(0.5, (f / d) * (q.sh || 0.5))); c.save(); c.transform(r / d, f / d, 0, 1, x, y);
+      c.drawImage(p, sx, 0, L * z, p.height, 0, -M, L, H); if (a < 0) a *= 0.4; if (Math.abs(a) > 0.03) { c.globalAlpha *= Math.abs(a); c.drawImage(dtint(k, G.K, a > 0 ? "#06263f" : "#e8f7ff"), sx, 0, L * z, p.height, 0, -M, L, H); } c.restore(); } x = X; y = Y;
+  }
+}

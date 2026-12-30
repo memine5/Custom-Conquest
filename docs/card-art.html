@@ -13628,6 +13628,16 @@ ABART.vlpost = function (col) {
     g("k-head", e(0, -20, 13, "#f0c9a0", 2.3) + e(4, -20, 1.9, o) + e(11, -20, 1.9, o) + p("M-1-12C3-17 7-16 8-14C9-16 14-16 17-11C13-9 10-10 8-12C6-9 2-8-1-12Z", "#6b4a32", 1.8) + g("k-helm", p("M-15-25C-19-42 14-44 15-27Z", col) + p("M-15-25C-15-30 15-31 15-26V-23H-15Z", "#22304a", 2) + p("M10-26C18-27 24-24 25-20C20-21 14-22 9-22Z", "#22304a", 2.2) + p("M1-38L9-36L8-29L1-30Z", "#edbf45", 1.8))) +
     g("k-arm", limb("M13-2L25 8", col, 7) + e(27, 9, 4.6, "#f0c9a0", 2));
 };
+/* the flag pole of a Momentum card, its corner at 0, 0; h = height of the card */
+function vlpole(c, h) { drr(c, -5, -9, 9, h + 20, 4); c.fillStyle = "#a4703f"; c.fill(); c.lineWidth = 3; c.strokeStyle = BA.o; c.stroke(); sfil(c, "M-3-6H-0.6V" + (h + 8) + "H-3Z", "#d9a066", 0); eoval(c, -0.5, -11, 8, 8, BA.o); eoval(c, -0.5, -11, 5.8, 5.8, "#ffd257"); eoval(c, -2.4, -13, 2, 1.7, "#fff6d0"); [16, h - 18].forEach(function (y) { drr(c, -7, y, 15, 7, 2); c.fillStyle = "#e8eef2"; c.fill(); c.lineWidth = 2.2; c.stroke(); }); }
+/* the cloth of such a card (deal-kit.js) in upright strips, words and all, drawn in the frame of the card. e(u) = how far a strip is unfolded, y(u) = how far it is lifted, u = 0 at the pole to 1 at the tail, x0 = where the cloth begins, sh = strength of its folds. At e = 1 and y = 0 it is exactly the still card */
+function vlcloth(c, G, i, q) {
+  var k = G.k[i], M = SKM, p = dpic(k, G.K), z = p.width / (k.w + 2 * M), x0 = q.x0 || 4, W = k.w + 20 - x0, n = 18, d = W / n, x = x0, y = q.y(0), j, X, Y, H = k.h + 2 * M;
+  for (j = 0; j < n; j++) {
+    var u = (j + 1) / n, e = q.e(u), f = (Y = q.y(u)) - y, r = d * e; X = x + r; if (r > 0.3) { var L = Math.min(d + 0.7, k.w + M - x0 - d * j), sx = (x0 + d * j + M) * z, a = Math.max(-0.5, Math.min(0.5, (f / d) * (q.sh || 0.5))); c.save(); c.transform(r / d, f / d, 0, 1, x, y);
+      c.drawImage(p, sx, 0, L * z, p.height, 0, -M, L, H); if (a < 0) a *= 0.4; if (Math.abs(a) > 0.03) { c.globalAlpha *= Math.abs(a); c.drawImage(dtint(k, G.K, a > 0 ? "#06263f" : "#e8f7ff"), sx, 0, L * z, p.height, 0, -M, L, H); } c.restore(); } x = X; y = Y;
+  }
+}
 
 /* ===== Momentum: a gust of wind races in and your own units become impossibly fast. One clean move, a short silence, then you see what happened ===== */
 (function () {
@@ -15812,22 +15822,47 @@ DL.greed = {
 };
 
 /* ---------- Momentum ---------- */
+/* everything in the frame of the card, turned by r degrees round the foot of its pole */
+function mast(c, k, r, x, y, fn) { c.save(); c.translate(k.x - k.w / 2 + (x || 0), k.y + k.h / 2 + 11 + (y || 0)); c.rotate((r * Math.PI) / 180); c.translate(0, -k.h - 11); fn(); c.restore(); }
+/* a ribbon of wind that blows from x0 to x1 */
+function blow(c, t, T, D, x0, x1, y, w, m) { var h = S(t, T, T + D), l = S(t, T + D * 0.34, T + D * 1.3), P = [], n, v; if (h - l < 0.05) return; for (n = 0; n <= 20; n++) { v = l + ((h - l) * n) / 20; P.push([x0 + (x1 - x0) * v, y + 13 * Math.sin(v * 9 + m * 2)]); } vlband(c, P, w); }
 DL.momentum = {
-  draw: { hit: 0.3, w: "One clean white line cuts across your hand. A moment of silence, and the cards simply stand there. Only then does the wind catch up with them.",
+  draw: { hit: 0.82, w: "Bare flag poles shoot in like spears and stick in their places, quivering. A gust sweeps through, and one flag after another snaps open. The wave runs out through its tail, and it hangs still.",
     fx: function (c, t, G) {
-      var b = box(G, G.N), y = G.k[0].y, hd = Math.pow(S(t, 0.04, 0.2), 0.7), tl = up(t, 0.14, 0.34), a = 1 - S(t, 0.3, 0.46), X0 = b[0] - 150, X1 = b[1] + 150, L = X1 - X0, W = S(t, 0.62, 1.4), n;
-      if (hd > 0 && a > 0) { c.save(); c.globalAlpha *= a; fglow(c, X0 + L * hd, y, 60, VL.c, 0.9); vlzip(c, X0 + L * tl, y, X0 + L * hd, y, 17, VL.g); vlzip(c, X0 + L * tl, y, X0 + L * hd, y, 9, VL.w); c.restore(); }
-      if (t > 0.34) G.N.forEach(function (i, j) { var k = G.k[i], T = 0.68 + ((k.x - b[0]) / L) * 0.3, s = Math.sin((t - T) * 17) * Math.exp(-Math.max(0, t - T) * 6) * S(t, T, T + 0.05) * (1 - S(t, 1.3, 1.46)); dput(c, G, i, { x: k.x + 9 * s, r: 5 * s, tint: ["#ffffff", 0.95 * (1 - S(t, 0.36, 0.56))] }); });
-      if (W > 0 && W < 1) [[-74, 24, 0], [-20, 34, 0.1], [52, 26, 0.05], [84, 16, 0.16]].forEach(function (q, m) { var h = S(W, q[2], q[2] + 0.66), l = S(W, q[2] + 0.2, q[2] + 0.84), P = [], v; if (h - l < 0.03) return; for (n = 0; n <= 20; n++) { v = l + ((h - l) * n) / 20; P.push([X0 + L * v, y + q[0] + 13 * Math.sin(v * 8 + m * 2)]); } vlband(c, P, q[1]); });
-      if (W > 0) G.N.forEach(function (i, j) { cdust(c, t, 0.76 + 0.1 * j, G.k[i].x + 30, G.B - 8, 5, 70, 0.4); });
+      var b = box(G, G.N), X0 = b[0] - 190, X1 = b[1] + 190, y = G.k[0].y;
+      [[-66, 25, 0.44], [58, 22, 0.52]].forEach(function (q, m) { blow(c, t, q[2], 0.44, X0, X1, y + q[0], q[1], m); });
+      G.N.forEach(function (i, j) {
+        var k = G.k[i], A = 0.05 + 0.08 * j, H = A + 0.15, T = 0.58 + 0.12 * j, f = S(t, A, H), v = t - H, o = t - T, q = 0, fly = 1 - f; if (t < A) return;
+        if (v > 0) q = 7 * Math.sin(v * 46) * Math.exp(-v * 8); if (o > 0) q += 5 * Math.sin(o * 15) * Math.exp(-o * 7); q *= 1 - S(t, 1.3, 1.45);
+        mast(c, k, fly > 0 ? 24 : q, -150 * fly, -330 * fly, function () {
+          if (fly > 0) { [-7, 6].forEach(function (s, n) { vlzip(c, s, -190 + 40 * n, s, 40, 5, n ? VL.g : VL.w); }); }
+          if (o > 0) { var on = o / 0.2, out = S(o, 0.22, 0.62), am = 15 * Math.exp(-o * 2.2) * (1 - S(t, 1.26, 1.44));
+            vlcloth(c, G, i, { e: function (u) { var w = up(on, 0.55 * u, 0.55 * u + 0.45); return w + 0.09 * abump(o, 0.12 + 0.08 * u, 0.2 + 0.08 * u, 0.22 + 0.08 * u, 0.36 + 0.08 * u); }, y: function (u) { var g = Math.max(0, Math.min(1, (u - out * 1.25) / 0.25 + 1)); return am * u * g * Math.sin(u * 8.5 - o * 24); } }); }
+          vlpole(c, k.h);
+        });
+        if (t > H) vlskid(c, t, H, k.x - k.w / 2 + 4, G.B - 4, -1, 0.85);
+      });
+      [[-14, 30, 0.5], [92, 18, 0.62]].forEach(function (q, m) { blow(c, t, q[2], 0.4, X0, X1, y + q[0], q[1], m + 3); });
     } },
-  disc: { hit: 0.42, w: "The card leans back, gathers strength, and shoots off. Pale copies of it hang in the air and fade one after another.",
+  disc: { hit: 0.6, w: "The wind picks up and the flag flaps harder and harder, until it rips off its pole and whirls away. The bare pole quivers for a moment, then tips over and drops.",
     fx: function (c, t, G) {
-      var i = G.d, k = G.k[i], l = up(t, 0, 0.3), T = 0.38, u = S(t, T, T + 0.16), x = k.x - 26 * l, n, at = function (v) { return [x + 640 * v * v, k.y - 90 * v * v]; };
-      for (n = 0; n < 6; n++) { var v = n / 6.5, a = 0.5 * (1 - S(t, 0.62 + 0.11 * n, 0.8 + 0.11 * n)); if (u > v && a > 0) dput(c, G, i, { x: at(v)[0], y: at(v)[1], r: -13 + 30 * Math.min(1, v * 2.4), sx: 1 + 0.2 * v, o: a, tint: [VL.l, 0.72] }); }
-      if (u < 1) { var p = at(u); dput(c, G, i, { x: p[0], y: p[1], r: -13 * l + 30 * Math.min(1, u * 2.4), sx: 1 - 0.1 * l + 0.4 * u, sy: 1 + 0.03 * l - 0.12 * u }); }
-      if (t > T) [[-50, 26, 0], [0, 38, 0.05], [48, 24, 0.09]].forEach(function (q, m) { var h = S(t, T + q[2], T + q[2] + 0.2), e = up(t, T + 0.16 + q[2], T + 0.66 + q[2]), P = [], w; if (h - e < 0.04) return; for (n = 0; n <= 18; n++) { w = e + ((h - e) * n) / 18; P.push([x - 50 + 620 * w, k.y + q[0] - 90 * w * w + 9 * Math.sin(w * 9 + m)]); } vlband(c, P, q[1]); });
-      if (t > T) vlskid(c, t, T, k.x - 10, G.B - 10, -1, 1.5);
+      var i = G.d, k = G.k[i], R = 0.6, o = t - R, g = S(t, 0, R), fall = S(t, 1.06, 1.46), l = k.x - k.w / 2, lean = 9 * g * g + 1.6 * g * Math.sin(t * 40), am = 13 * g * g, ph = 15 * t + 14 * t * t;
+      if (o > 0) lean = 9 * Math.cos(o * 34) * Math.exp(-o * 6);
+      blow(c, t, 0.04, 0.5, l - 170, l + 420, k.y - 52, 17, 0); blow(c, t, 0.3, 0.42, l - 190, l + 520, k.y + 46, 26, 1);
+      mast(c, k, lean + 62 * fall * fall, 0, 190 * fall * fall, function () {
+        if (o <= 0) vlcloth(c, G, i, { e: function (u) { return 1 - 0.07 * g * u; }, y: function (u) { return am * Math.pow(u, 0.7) * Math.sin(u * 7.5 - ph) - 7 * g * u; } });
+        else [16, k.h - 18].forEach(function (y, n) { var w = 4 * Math.sin(t * 30 + n); skfill(c, [[3, y - 5], [15, y - 7 + w * 0.4], [13, y - 1 + w * 0.6], [22, y + 2 + w], [12, y + 6 + w * 0.5], [14, y + 12 + w * 0.6], [3, y + 11]], 0, "#2e8fd6", 2.6); });
+        vlpole(c, k.h);
+      });
+      if (o > 0 && o < 0.62) {
+        var n;
+        for (n = 0; n < 5; n++) { var q = S(o, 0, 0.3 + 0.05 * n), a = -0.9 + 0.4 * n; if (q >= 1) continue; c.save(); c.translate(l + 14 + (70 + 26 * n) * q, k.y - 70 + 34 * n + 60 * Math.sin(a) * q); c.rotate(q * 9 + n); c.scale(1 - 0.5 * q, 1 - 0.5 * q); skfill(c, [[-8, -5], [7, -7], [3, 1], [9, 6], [-6, 7]], 0, n % 2 ? "#ffd257" : "#3aa0e6", 2.4); c.restore(); }
+        var u = o / 0.62, x = 30 * S(o, 0, 0.1) + 620 * u * u, y = -34 * u - 210 * u * u; c.save(); c.translate(k.x + x, k.y + y); c.rotate(0.16 + 1.1 * u + 1.9 * u * u); c.scale(1 - 0.2 * u, (1 - 0.2 * u) * Math.cos(2.2 * u * u)); c.translate(-k.w / 2, -k.h / 2);
+        var yy = function (v) { return (13 + 9 * u) * Math.sin(v * 6.4 - ph) * (0.45 + 0.55 * v); };
+        vlcloth(c, G, i, { x0: 10, sh: 0.6, e: function (v) { return 0.93 - 0.24 * u * (0.5 + 0.5 * Math.sin(v * 8 - t * 20)); }, y: yy });
+        /* the torn edge */ var P = []; for (n = 0; n <= 10; n++) P.push([(n % 2 ? 2 : 11) + 3 * rnd(n + 4), 2 + ((k.h - 6) * n) / 10 + yy(0)]); P = P.concat([[14, k.h - 4 + yy(0)], [14, 2 + yy(0)]]); c.beginPath(); P.forEach(function (p, m) { c[m ? "lineTo" : "moveTo"](p[0], p[1]); }); c.closePath(); c.fillStyle = "#2378b8"; c.fill(); skline(c, P.slice(0, 11), BA.o, 3); c.restore();
+      }
+      blow(c, t, 0.44, 0.4, l - 190, l + 620, k.y - 4, 34, 2); if (t > R) DEALH.glow(c, t, R, l + 20, k.y, 90, "214,251,241", 0.18);
     } },
 };
 
@@ -16193,7 +16228,7 @@ L.momentum = { f: "'Racing Sans One'", fs: 18, n: "#ffffff", sh: "#0d3a5c", p: "
     var n = 15, i, T = [], B = [], F = function (u) { return (2.4 + 2.6 * a) * (0.25 + 0.75 * u) * Math.sin(u * 7.6 - (a > 0 ? t * 9 * a : 0) - 0.8); }, tail = w + 13 + 2 * a * Math.sin(t * 11), P; for (i = 0; i <= n; i++) { var u = i / n; T.push([4 + (tail - 4) * u, 4 + F(u)]); B.push([4 + (tail - 4) * u, h - 5 + F(u + 0.12)]); } P = T.concat([[w - 3, h * 0.5 + F(0.9)]], B.reverse());
     if (a > 0 && !SKQ) [0.12, 0.4, 0.66, 0.9].forEach(function (y, i) { var v = (t * 1.5 + i * 0.37) % 1; c.save(); c.globalAlpha *= a * Math.sin(v * 3.14); vlzip(c, -20 + (w - 20) * v, h * y - 4 + (i % 2 ? -8 : 8), 40 + (w - 20) * v, h * y - 4 + (i % 2 ? -8 : 8), 3, "#d6fbf1"); c.restore(); });
     skfill(c, P, 0, null, 7); c.save(); skpath(c, P, 0); var g = c.createLinearGradient(0, 0, w + 14, 0); [0, 0.2, 0.42, 0.62, 0.82, 1].forEach(function (q, i) { g.addColorStop(q, ["#1f6fae", "#2e8fd6", "#2378b8", "#2f93da", "#2378b8", "#3aa0e6"][i]); }); c.fillStyle = g; c.fill(); c.clip(); [0, 1].forEach(function (j) { c.beginPath(); for (i = 0; i <= n; i++) { var u = i / n, y = (j ? h - 9 : 8) + F(u + (j ? 0.12 : 0)); c[i ? "lineTo" : "moveTo"](4 + (tail - 4) * u, y); } c.lineWidth = 4; c.strokeStyle = "#ffd257"; c.stroke(); }); sfil(c, "M" + (w - 2) + " " + h * 0.24 + "L" + (w + 13) + " " + h * 0.1 + "V" + h * 0.36 + "Z", "rgba(255,255,255,.28)", 0); c.restore();
-    drr(c, -5, -9, 9, h + 20, 4); c.fillStyle = "#a4703f"; c.fill(); c.lineWidth = 3; c.strokeStyle = BA.o; c.stroke(); sfil(c, "M-3-6H-0.6V" + (h + 8) + "H-3Z", "#d9a066", 0); eoval(c, -0.5, -11, 8, 8, BA.o); eoval(c, -0.5, -11, 5.8, 5.8, "#ffd257"); eoval(c, -2.4, -13, 2, 1.7, "#fff6d0"); [16, h - 18].forEach(function (y) { drr(c, -7, y, 15, 7, 2); c.fillStyle = "#e8eef2"; c.fill(); c.lineWidth = 2.2; c.stroke(); });
+    vlpole(c, h);
   },
   bn: function (c, x, y, w, h, i) { sfil(c, "M" + x + " " + y + "H" + (x + w) + "L" + (x + w - 3.6) + " " + (y + h / 2) + "L" + (x + w) + " " + (y + h) + "H" + x + "Z", i ? "#bfe6ff" : "#ffd257", 2.4); },
 };
