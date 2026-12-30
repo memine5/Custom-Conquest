@@ -1,7 +1,7 @@
 /* ===== Beast: animal spirits in glowing war paint. Helpers for beast-cards.js =====
    A spirit is worked out as a set of closed outlines plus paint lines (YQ = on four legs: wolf, jaguar, fox; YBEAR standing; YBIRD: eagle, magpie), feet at 0,0, looks to the right, about 100 units long.
    yspirit(c, G, x, y, z, f, a, col) draws it: see-through body in the colour of the kingdom, cream outline, orange and cream paint. One small canvas (YCV) is used again and again for that.
-   ypose = how a guardian walks (its own moves), ypaint / yhand / ysign = war paint, ydrum, ygate = a dungeon gate that opens, ybeat = ring of a drum beat, ybrush = bushes. */
+   ypose = how a guardian walks (its own moves), ypl / ysign = war paint, ydrum, ygate = a dungeon gate that opens, ybeat = ring of a drum beat, ybrush = bushes. */
 var YC = "#fff0cf", YO = "#ff9a2e", YD = "#4a2412", YCV = null, YGL = "255,170,70";
 /* a closed soft line through points, as many points */
 function yblob(P, m) { var o = [], n = P.length, i, j; m = m || 5; for (i = 0; i < n; i++) { var a = P[(i + n - 1) % n], b = P[i], c = P[(i + 1) % n], d = P[(i + 2) % n]; for (j = 0; j < m; j++) { var t = j / m, q = t * t, r = q * t; o.push([0, 1].map(function (k) { return 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * q + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * r); })); } } return o; }
@@ -65,8 +65,6 @@ function ypose(id, t, t0, t1, a, b, hop) {
 function ypl(c, P, w, col, u) { if (u <= 0.01 || P.length < 2) return; var n = (P.length - 1) * Math.min(1, u), Q = P.slice(0, Math.floor(n) + 1), k = n - Math.floor(n); if (k > 0.01 && Q.length < P.length) Q.push(mix2(P[Q.length - 1], P[Q.length], k)); if (Q.length < 2) return; KIT.trail(c, Q, YD, w + 2.6); KIT.trail(c, Q, col || YO, w); }
 /* one drum beat: a painted ring runs over the ground */
 function ybeat(c, t, t0, x, y, r, dur) { var u = (t - t0) / (dur || 0.5); if (u <= 0 || u >= 1) return; var R = r * (0.15 + 0.85 * KIT.ez(u)), i; c.save(); c.globalAlpha *= 1 - u * u; [[YD, 9], [YO, 5.4]].forEach(function (q) { c.beginPath(); c.ellipse(x, y, R, R * 0.5, 0, 0, 6.283); c.lineWidth = q[1] * (1 - 0.5 * u); c.strokeStyle = q[0]; c.stroke(); }); for (i = 0; i < 12; i++) { var a = i * 0.5236; KIT.trail(c, [[x + Math.cos(a) * R * 0.8, y + Math.sin(a) * R * 0.4], [x + Math.cos(a) * R * 0.9, y + Math.sin(a) * R * 0.45]], YC, 4 * (1 - 0.5 * u)); } c.restore(); }
-/* a hand print in the colour of the kingdom */
-function yhand(c, x, y, z, a, col) { if (a <= 0 || z <= 0.02) return; c.save(); c.globalAlpha *= a; c.translate(x, y); c.scale(z, z); [[YD, 7], [YC, 4.4], [col, 0]].forEach(function (q) { eoval(c, 0, 4, 9 + q[1] / 2, 9 + q[1] / 2, q[0]); [[-9, -9, -8, 0], [-3.4, -17, -3, -2], [2.6, -18, 2.4, -2], [8.6, -14, 7, 0], [15, -1, 8, 6]].forEach(function (f) { KIT.trail(c, [[f[2], f[3]], [f[0], f[1]]], q[0], 5 + q[1]); }); }); c.restore(); }
 /* the signs of the five orders: go, hunt, dungeon, defend, scatter */
 var YSIGN = [
   [[[-7, 12], [-10, 5], [-4, -1], [4, -1], [10, 5], [7, 12], [0, 9], [-7, 12]], [[-14, -4], [-14, -9]], [[-6, -10], [-6, -16]], [[6, -10], [6, -16]], [[14, -4], [14, -9]]],

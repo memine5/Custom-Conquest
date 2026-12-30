@@ -105,7 +105,7 @@ Who: the forest itself (roots, vines, leaves, trees; no people, no faces). Mood:
 - Placing traps (only the owner): each its own sign: paw print, fine crack, thorn tip, bush
 ## Beast cards
 Who: animal SPIRITS (wolf, bear, jaguar, eagle, fox, magpie): see-through body in the kingdom's colour, thick glowing cream and orange war paint lines, patterns with a touch of Aztec. Mood: ritual, then wild (drum beats build up, then the beast breaks loose).
-- Pack Instinct (BOTH): the wolf spirit rises behind the capital and howls, rings run over the map; a beaten guardian gets up again, a glowing hand print in your colour lands on it, it shakes itself and stands beside your units
+- Pack Instinct (BOTH): the wolf spirit rises behind the capital and howls, rings run over the map; a beaten guardian gets up again, a glowing hand print in your colour lands on it, it shakes itself and stands beside your units (hand print removed on his wish: it just lights up)
 - Call of the Wild: undergrowth shakes on all sides, three guardians break through at once
 - Prowl: a spirit slinks low around each enemy group, then the guardian leaps at them out of it
 - Trapper's Cache: a fox spirit digs in front of the capital, two cards pop out of the hole
