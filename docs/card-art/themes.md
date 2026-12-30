@@ -139,3 +139,17 @@ Who: animal SPIRITS (wolf, bear, jaguar, eagle, fox, magpie): see-through body i
 - Key Change (March): the units turn into notes, ride the ribbon over and turn back (Song: 2 spaces)
 - Dissonance (Strike): broken fiddle screeches, jagged ribbon, enemies hold their ears, weapons wobble
 - Tune (Mend): a flute whistles, a small songbird answers and brings two cards in its claws (Song: a purse)
+
+## Eclipse cards (his answers)
+Look: a big old tarot card turns over above the space, its picture steps out and does the work. The sun (gold) and the moon (silver) have carved faces; the sun acts by day, the moon by night. The light around the scene changes: warm gold with rays by day, dark blue with stars by night, then normal again. Two moods: day proud and bright, night eerie and quiet. Small painted seals (sun or moon) stay over units only when the effect lasts (First Light, Fickle Fate, no buying after Watchfire).
+- Twilight Pact: the first eclipse. Sun and moon rise from both sides, meet over the capital, the light goes out, a ring of fire, then a gold and silver tarot card is sealed and sinks into the capital.
+- Turning Sky: the Wheel of Fortune, sun and moon on its rim, turns half round; day falls into night or back.
+- Watchfire: the Hermit lifts his lantern. Day: its beam finds what is hidden. Night: gold falls out of it, then he blows it out.
+- Harvest Moon: the sun holds a fan of three cards and gives one; the moon fishes an old card out of the dark with its crescent.
+- Rally at Dusk: one soldier steps out of a tarot card; by night ten cards are laid out and all turn into soldiers.
+- Tithe of Light: coins slide down the rays of the sun; the moon looks at the graves, from each a light rises and becomes a coin.
+- Tide of Time: big hourglass; golden sand piles up into two cards, silver sand turns into coins.
+- Fickle Fate: dull dice of the misses; the sun flicks them once, the moon keeps rolling them in its crescent, they circle and stay.
+- Solar Flare: the sun opens its mouth, one golden beam; by night a black sun with a burning ring, arcs leap to all groups next to it.
+- Stand at First Light: the sun rises behind the units, light runs along their weapons; by night silver crescents close in front of them like shields.
+- Long Shadow: a path of light, a sunbeam to the enemy by day, a moonlit path home by night.
