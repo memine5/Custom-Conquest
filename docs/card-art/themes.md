@@ -342,7 +342,7 @@ The whole card is made of the material, own outline, a calm area for the text; n
 - Spark: almost burned up, nearly black paper with glowing cracks and writing; the cracks flare
 - Pact: cream fae contract, curled scroll, purple border of thorns and blossoms, signature, lilac wax seal; the seal glows, the signature writes itself, a butterfly lands
 - Salt: drowned stone tablet, dark green, salt crusts, tentacle round the edge, one closed eye at the top; the eye opens, the tentacle moves
-- Stone: a golem too fat to move, seen from the front, words on its huge belly, tiny sleepy head, short arms, little feet; tapped it is startled awake (eyes wide, arms and feet up), looks left and right, nods off again, about 3 s, once per tap; the body stays put; it wears a blueprint as an apron (blue with pale grid only, white name in architect's lettering, rules text in the normal font), whose lower edge flutters with the jolt
+- Stone: a golem too fat to move, seen from the front, words on its huge belly, tiny sleepy head, short arms, little feet; tapped it is startled awake (eyes wide, arms and feet up), looks left and right, nods off again, about 3 s, once per tap; the body stays put; it wears a blueprint as an apron (blue with pale grid only, white name in straight technical stencil letters, rules text in the normal font), whose lower edge flutters with the jolt
 - Smoke: solid smoke, edges dissolve; the smoke rolls, eyes look out
 - Nature: bark and vines, leaves, a bud; vines grow, the bud blooms
 - Beast: carved, painted totem with an animal head on top; the head snarls
