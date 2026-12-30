@@ -40,6 +40,14 @@ function vbcard(c, x, y, z, r, k, X) {
   else if (typeof k === "number") vbnum(c, 0, 1, 34, k, VB.r); else { sfil(c, "M0-16L4.6-5.4L16-4.6L7.4 3L10.2 14L0 8L-10.2 14L-7.4 3L-16-4.6L-4.6-5.4Z", "#8a5fd0", 2.4); sfil(c, "M0-10L2.6-3L0 4L-9 9L-5 1L-10-3L-3-3.6Z", "#c4a4ff", 0); } c.restore();
 }
 function vbnum(c, x, y, h, n, col) { c.save(); c.font = "bold " + h + "px Georgia, serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round"; c.strokeStyle = BA.o; c.lineWidth = h * 0.16; c.strokeText(n, x, y); c.fillStyle = col; c.fillText(n, x, y); c.restore(); }
+/* a torn piece of a card, around its own middle: sx / sy = which side (0 = not torn that way) */
+function vbpiece(c, x, y, z, r, k, sx, sy) {
+  var V = [[0, -30], [3, -19], [-3, -9], [3, 1], [-3, 11], [2, 20], [0, 30]], H = [[-22, 0], [-13, 3], [-5, -3], [4, 3], [12, -3], [22, 0]], e = [], P, b = 40;
+  if (sx && sy) { P = [[sx * b, sy * b], [0, sy * b]].concat(V.filter(function (q) { return q[1] * sy > 4; }).sort(function (m, n) { return (n[1] - m[1]) * sy; }), [[0, 0]], H.filter(function (q) { return q[0] * sx > 4; }).sort(function (m, n) { return (m[0] - n[0]) * sx; }), [[sx * b, 0]]); e = P.slice(2, -1); }
+  else if (sx) { P = [[sx * b, b], [sx * b, -b], [0, -b]].concat(V, [[0, b]]); e = V; }
+  c.save(); c.translate(x, y); c.rotate(r / 57.3); c.scale(z, z); c.translate(-10 * sx, -14 * sy); c.save(); c.beginPath(); P.forEach(function (q, i) { c[i ? "lineTo" : "moveTo"](q[0], q[1]); }); c.closePath(); c.clip(); vbcard(c, 0, 0, 1, 0, k);
+  c.beginPath(); c.moveTo(-18, -26); c.lineTo(18, -26); c.lineTo(18, 26); c.lineTo(-18, 26); c.closePath(); c.clip(); KIT.trail(c, e, BA.o, 7); KIT.trail(c, e, "#ffffff", 3.6); c.restore(); c.restore();
+}
 /* puppet strings from the points P up into nothing; u = how far they are let down, h = length */
 function vbstr(c, P, t, u, h, i0) { if (u <= 0.02) return; P.forEach(function (p, i) { var L = (h || 92) * u, n = 7, k, w = 3 * Math.sin(t * 1.7 + i * 2 + (i0 || 0)); for (k = 0; k < n; k++) { var a = k / n, b = (k + 1) / n, X = function (q) { return p[0] + w * q * q + (i - (P.length - 1) / 2) * 3 * q; }; c.save(); c.globalAlpha *= (1 - a) * u; KIT.trail(c, [[X(a), p[1] - L * a], [X(b), p[1] - L * b]], BA.o, 4.6); KIT.trail(c, [[X(a), p[1] - L * a], [X(b), p[1] - L * b]], "#f3dfb0", 2.3); c.restore(); } eoval(c, p[0], p[1], 4 * u, 4 * u, BA.o); eoval(c, p[0], p[1], 2.4 * u, 2.4 * u, VB.gl); }); }
 /* the three places on a Foot Soldier where strings are tied */
