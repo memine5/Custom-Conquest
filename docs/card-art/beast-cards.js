@@ -126,13 +126,13 @@ L.push({
   },
 });
 /* ---------- Tribal Drums ---------- */
-var TD = [["ggoblin", -17, 12, 0.98], ["gspider", 20, 10, 1.26], ["gslime", 0, 14, 1.54]];
+var TD = [["ggoblin", -66, 24, -20, 12, 0.72], ["gspider", 70, 20, 21, 9, 1.02], ["gslime", 10, 52, 1, 15, 1.32]], TR = [[-34, -9], [35, -9], [0, -27]];
 L.push({
-  id: "beast-tribal-drums", n: "Tribal Drums", k: 1, T: 2.6, hit: 1.36, b: [260, 184, 160, 120], bare: [26], clear: [[337, 236, 18]],
-  w: "A carved totem grows out of the ground behind your guardian, one head for every dungeon you have defeated. Its eyes light up. With each drum beat one mouth opens, and out jumps another guardian.",
-  cast: [G("gwolf")].concat(TD.map(function (g) { return G(g[0]); })), at: function (t) { return [F(26, -26, -4, 1, roar(t, 2.02))].concat(TD.map(function (g, i) { var p = cp(26, 0, -14), a = [p[0], p[1] - 14 - 50 * i * 1.02], F = ypose(g[0], t, g[3], g[3] + 0.36, a, cp(26, g[1], g[2]), 34), s = 0.3 + 0.7 * S(t, g[3], g[3] + 0.3); F.P.sx = (F.P.sx || 1) * s; F.P.sy = (F.P.sy || 1) * s; if (t > g[3] + 0.6) F.P = Object.assign(F.P, roar(t, 2.02 + i * 0.05)); F = vis(F, S(t, g[3], g[3] + 0.05)); F.r = S(t, g[3] + 0.28, g[3] + 0.38); return F; })); },
-  bk: function (c, t) { var p = cp(26, 0, -14), e = up(t, 2.2, 2.5), u = [0, 1, 2].map(function (i) { return akf(t, [0.08 + i * 0.2, 0, 0.26 + i * 0.2, 1.1, 0.36 + i * 0.2, 1]) * (1 - e); }), o = TD.map(function (g) { return abump(t, g[3] - 0.1, g[3] - 0.01, g[3] + 0.16, g[3] + 0.3); }); TD.forEach(function (g) { ybeat(c, t, g[3] - 0.06, p[0], p[1] + 22, 118, 0.5); }); ytotem(c, p[0], p[1], 1.2, u, o, O()); cdust(c, t, 0.08, p[0], p[1], 9, 40, 0.45); cdust(c, t, 2.22, p[0], p[1], 8, 36, 0.3); },
-  fx: function (c, t) { TD.forEach(function (g, i) { var p = cp(26, 0, -14), q = cp(26, g[1], g[2]); fflash(c, t, g[3], p[0], p[1] - 14 - 50 * i, 44, 0.3); cdust(c, t, g[3] + 0.34, q[0], q[1], 7, 30, 0.4); }); },
+  id: "beast-tribal-drums", n: "Tribal Drums", k: 1, T: 2.8, hit: 1.32, b: [255, 192, 164, 123], bare: [26], clear: [[337, 236, 18]],
+  w: "War drums rise around your guardian, one for every dungeon you have defeated, and bones made of light beat them one after another. Each drum calls a guardian, and it comes running from another side. One last beat on all drums, everyone roars, then the drums turn into glowing paint lines and vanish.",
+  cast: [G("gwolf")].concat(TD.map(function (g) { return G(g[0]); })), at: function (t) { return [F(26, -9, -7, 1, roar(t, 2.02))].concat(TD.map(function (g, i) { var F = W(g[0], t, g[5], g[5] + 0.62, [26, g[1], g[2]], [26, g[3], g[4]]); if (t > g[5] + 0.66) F.P = Object.assign(F.P, roar(t, 2.02 + i * 0.04)); return vis(F, S(t, g[5], g[5] + 0.12)); })); },
+  bk: function (c, t) { [2, 0, 1].forEach(function (i) { var p = cp(26, TR[i][0], TR[i][1]), T = TD[i][5], up = akf(t, [0.06 + i * 0.12, 0, 0.24 + i * 0.12, 1.14, 0.34 + i * 0.12, 1]), H = [T, T + 0.15, 2.02]; H.forEach(function (h, k) { ybeat(c, t, h, p[0], p[1], k === 1 ? 62 : 104, 0.5); }); cdust(c, t, 0.08 + i * 0.12, p[0], p[1], 7, 30, 0.4); ydrum(c, t, p[0], p[1] - 16 * S(t, 2.4, 2.75), 1, up, H, S(t, 2.24, 2.42), 1 - S(t, 2.48, 2.76), O()); }); },
+  fx: function (c, t) { TD.forEach(function (g) { var q = cp(26, g[3], g[4]); cdust(c, t, g[5] + 0.58, q[0], q[1], 6, 28, 0.35); }); },
 });
 /* ---------- Command ---------- */
 var CG = [["gwolf", -13, -5], ["ggoblin", 13, -6], ["gspider", 1, 9]], CT = [[[39, 9, -7], [39, 25, 2], [39, 8, 13]], [[40, -20, 2], [40, 18, -2], [40, 2, 13]], [[54, -13, -1], [54, 9, 0], [54, -3, 9]], [[39, -17, -7], [39, 21, -8], [39, 4, 14]], [[39, 12, 9], [40, 12, 6], [41, -4, 3]]];

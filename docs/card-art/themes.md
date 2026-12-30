@@ -116,5 +116,5 @@ Who: animal SPIRITS (wolf, bear, jaguar, eagle, fox, magpie): see-through body i
 - Scent Trail: a wolf spirit sniffs, runs ahead to the dungeon, a glowing ribbon stays behind it, units run along it
 - Hidden Nest: a glowing spirit steps out of each guardian and turns into a second one
 - Trophy Pelts: a magpie spirit flies from guardian to guardian, collects coins, drops them at the capital
-- Tribal Drums: a totem grows, one carved head per beaten dungeon, each head lets out a guardian
+- Tribal Drums: ring of war drums, one per beaten dungeon, beaten one after another by bones of light; each beat calls a guardian that runs in from another side; the drums end as glowing paint lines and vanish (replaced the totem of heads)
 - Command: an eagle spirit cries over the guardians, a war paint sign for each order lights up (paw go, claws hunt, gate dungeon, shield defend, spread arrows scatter), they roar
