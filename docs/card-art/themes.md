@@ -338,11 +338,11 @@ All about 1.5 s. Several cards drawn at once = ONE scene that brings them all. T
 
 ## The look of the cards themselves (page first, then the game; with Enhanced visuals only)
 The whole card is made of the material, own outline, a calm area for the text; no picture per card. Still in the hand, comes alive only when pointed at (or held). Everywhere: hand, played card, piles, Codex. The name is lettered per deck, the rules text has one clear font. Play and Discard are made of the card's material, same place and words. Not playable = grey and still. All drawn at once.
-- Blood: flesh with eyes round the edge that open and look at you; it squirms
+- Blood: flesh with eyes round the edge that open and look at you; it squirms; ten small tendrils round the edge, curled up, that uncurl, reach out and wriggle
 - Spark: almost burned up, nearly black paper with glowing cracks and writing; the cracks flare
 - Pact: cream fae contract, curled scroll, purple border of thorns and blossoms, signature, lilac wax seal; the seal glows, the signature writes itself, a butterfly lands
 - Salt: drowned stone tablet, dark green, salt crusts, tentacle round the edge, one closed eye at the top; the eye opens, the tentacle moves
-- Stone: a small golem's body (its back), arms at the sides; it flexes
+- Stone: a golem too fat to move, seen from the front, words on its huge belly, tiny sleepy head, short arms, little feet; it wakes and waves arms and feet, the body stays put
 - Smoke: solid smoke, edges dissolve; the smoke rolls, eyes look out
 - Nature: bark and vines, leaves, a bud; vines grow, the bud blooms
 - Beast: carved, painted totem with an animal head on top; the head snarls
