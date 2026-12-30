@@ -272,3 +272,4 @@ Look: ONLY THE WEB - no spider at all, glowing threads run between the stars by 
 - Twin Stars: they dance around each other - rise on the border of two spaces, circle closer and faster joined by a thread, swing apart onto their spaces.
 - Stellar Gift: pick two from the sky - all six kinds circle in the sky beside the capital, two come out and become cards that fly to you.
 - Starfall Sky: three stars fall at once - night, three shooting stars with long tails, hit one after another, a different star rises in each crater, threads join them.
+Change after his review: all threads (constellations, Frozen Sky, Echo Star, Twin Stars, also on the map) are in the colour of the kingdom.
