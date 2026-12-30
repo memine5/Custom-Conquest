@@ -72,9 +72,10 @@ L.sleet = { f: "Metamorphous", fs: 14.5, n: "#a9f5dc", sh: "#071d1a", p: "#7fbfa
 /* its body: a big round lump, widest low down */
 function gbelly(w, h) { var P = [], i, n = 20; for (i = 0; i < n; i++) { var b = ((i + 0.5) / n) * 6.2832, S = Math.sin(b), C = Math.cos(b), e = 0.56, y = h * 0.51 + (S < 0 ? -1 : 1) * Math.pow(Math.abs(S), e) * (h * 0.5), f = Math.max(0, 1 - Math.pow((y / h - 0.64) / 0.5, 2)), j = (KIT.rnd(i + 3) - 0.5) * 4; P.push([w / 2 + (C < 0 ? -1 : 1) * Math.pow(Math.abs(C), e) * (w / 2 - 3 + 9 * f + j), y + j * 0.4]); } return P; }
 L.stone = { f: "Cinzel", fw: "900", fs: 15, n: "#2f2a27", sh: "#e9e4d6", p: "#6a635a", t: "#2d2926", bt: "#f4efe2", pad: [18, 22, 18, 17], w: "A stone golem that is much too fat to move, with its words on its huge belly. In your hand it dozes. Point at it and it wakes up and waves its short arms and little feet, but its body stays where it is.",
-  bg: function (c, w, h, a, t) {
+  bg: function (c, w, h, a, t, X) {
+    /* X.hold = carried away: one arm and the feet are held, the other arm waves goodbye */
     /* arms: short and thick, from behind the belly */
-    [-1, 1].forEach(function (s) { var y = h * 0.35, b = 0.72 - a * (1.2 + 0.6 * Math.sin(t * 8.5 + (s > 0 ? 1.7 : 0))); c.save(); c.translate(s < 0 ? -4 : w + 4, y); c.scale(s, 1); c.rotate(b); sfil(c, "M-6 -10L13 -9L15 8L-6 11Z", s < 0 ? STO : STD2, 3.2); sfil(c, "M11 -10L20 -11L26 -3L24 7L15 11L10 5Z", s < 0 ? STO : STD2, 3.2); skline(c, [[14, -7], [20, -7.6]], s < 0 ? STH : "#96917f", 2.6); skline(c, [[24, 1], [18, 1.6]], "#5f5850", 2); c.restore(); });
+    [-1, 1].forEach(function (s) { var y = h * 0.35, b = 0.72 - a * (1.2 + 0.6 * Math.sin(t * 8.5 + (s > 0 ? 1.7 : 0))); if (X.hold && s > 0) b = 0.72 - 2.1 * X.hold; c.save(); c.translate(s < 0 ? -4 : w + 4, y); c.scale(s, 1); c.rotate(b); sfil(c, "M-6 -10L13 -9L15 8L-6 11Z", s < 0 ? STO : STD2, 3.2); sfil(c, "M11 -10L20 -11L26 -3L24 7L15 11L10 5Z", s < 0 ? STO : STD2, 3.2); skline(c, [[14, -7], [20, -7.6]], s < 0 ? STH : "#96917f", 2.6); skline(c, [[24, 1], [18, 1.6]], "#5f5850", 2); c.restore(); });
     /* a tiny head that sinks into its chins */
     c.save(); c.translate(w / 2, 0); c.rotate(a * 0.07 * Math.sin(t * 6)); c.translate(0, 1 - a); c.scale(0.9, 0.9); sfil(c, "M-23 14L-24 -11L-15 -26L13 -27L23 -14L22 14Z", STO, 3.2); sfil(c, "M12 -26L22 -14L21 12L13 12Z", "rgba(70,62,56,.28)", 0); sfil(c, "M-20 -13L-13 -24L-2 -24.6L-12 -14Z", "rgba(246,241,226,.6)", 0);
     sfil(c, "M0 -29C10 -31 22 -28 25 -15C27 -8 22 -5 19 -11Q14 -15 11 -20Q3 -20 0 -29Z", "#6d9a45", 2.6); var o = a * (Math.sin(t * 2.3 + 1) > 0.96 ? 0 : 1);
@@ -89,7 +90,7 @@ L.stone = { f: "Cinzel", fw: "900", fs: 15, n: "#2f2a27", sh: "#e9e4d6", p: "#6a
   },
   bn: function (c, x, y, w, h, i) { skfill(c, skrim(w, h, 14, 0.9, 8 + i * 5, { cut: 3.5 }).map(function (p) { return [p[0] + x, p[1] + y]; }), 0, "#6f685f", 2.4); skline(c, [[x + 4, y + 3], [x + w - 5, y + 3]], "#a29a8d", 1.8); },
   /* the soles of its little feet, in front of the belly */
-  top: function (c, w, h, a, t) { [-1, 1].forEach(function (s) { c.save(); c.translate(w * (s < 0 ? 0.25 : 0.75), h + 4); c.rotate(s * (0.12 + a * (0.12 + 0.34 * Math.sin(t * 9 + (s > 0 ? 2.2 : 0))))); c.translate(0, -1.6 * a * Math.abs(Math.sin(t * 9 + (s > 0 ? 2.2 : 0)))); sfil(c, "M-15 5L-14 -5L-6 -9H7L14 -5L15 6L8 10H-9Z", s < 0 ? STO : "#a39c8e", 3.2); eoval(c, 0, 1.6, 7.4, 4.4, "#8b8478"); [-8, -0.4, 7.4].forEach(function (x) { skline(c, [[x, -6.2], [x, -4.6]], "#5f5850", 2); }); c.restore(); }); },
+  top: function (c, w, h, a, t, X) { if (X.hold) a = 0; [-1, 1].forEach(function (s) { c.save(); c.translate(w * (s < 0 ? 0.25 : 0.75), h + 4); c.rotate(s * (0.12 + a * (0.12 + 0.34 * Math.sin(t * 9 + (s > 0 ? 2.2 : 0))))); c.translate(0, -1.6 * a * Math.abs(Math.sin(t * 9 + (s > 0 ? 2.2 : 0)))); sfil(c, "M-15 5L-14 -5L-6 -9H7L14 -5L15 6L8 10H-9Z", s < 0 ? STO : "#a39c8e", 3.2); eoval(c, 0, 1.6, 7.4, 4.4, "#8b8478"); [-8, -0.4, 7.4].forEach(function (x) { skline(c, [[x, -6.2], [x, -4.6]], "#5f5850", 2); }); c.restore(); }); },
 };
 
 /* ---------- Smoke: solid smoke ---------- */

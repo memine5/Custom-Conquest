@@ -58,13 +58,17 @@ DL.stone = {
         sgol(c, x, G.B - 4 + 100 * out, G.own, { s: s, g: g, t: t, i: j, a: [dn < 1 ? 176 - 70 * dn : 20, a], face: dn < 1 ? "wide" : "", y: 0, sit: 0.35 * abump(t, 0.82, 0.96, 1, 1.1) }); cdust(c, t, 0.98, k.x - 40, G.B - 8, 7, 34, 0.42); cdust(c, t, 0.98, k.x + 40, G.B - 8, 7, 34, 0.42);
       });
     } },
-  disc: { hit: 0.62, w: "One of the little stone golems pops up beside the card, leaps, swings its hammer once, and the card bursts into big chunks of stone and dust.",
+  disc: { hit: 0.6, w: "Two of the little stone golems run up to their fat friend. One takes his arm, the other his feet, they tip him over, heave him up and lug him off to the side. He wakes up and waves goodbye.",
     fx: function (c, t, G) {
-      var i = G.d, k = G.k[i], T = 0.6, s = 1.75, hop = akf(t, [0.26, 0, 0.44, -56, 0.52, -58, T, -40, 0.74, 0]), gx = k.x - k.w / 2 - 34 + 26 * up(t, 0.28, T), up1 = akf(t, [0, 0, 0.2, 1.1, 0.28, 1]) * (1 - up(t, 1.22, 1.46)), A = t < 0.3 ? 20 + 150 * up(t, 0.14, 0.32) : t < 0.48 ? 178 : 178 - 116 * Math.pow(S(t, 0.48, T), 2), n, g;
-      if (t < T) dput(c, G, i, { r: 1.4 * Math.sin(t * 40) * S(t, 0.3, 0.5) });
-      else for (n = 0; n < 9; n++) { var b = DBRK[n], v = t - T, dx = (b.m[0] * 330 + 130) * v, dy = (b.m[1] * 210 - 190 - 60 * rnd(n)) * v + 620 * v * v; dpiece(c, G, i, n, dx, dy, (n % 2 ? 1 : -1) * 240 * v, { tint: ["#a19b8d", Math.min(0.86, v * 9)], o: 1 - S(t, 1.3, 1.48) }); }
-      sgol(c, gx, G.B - 4 + 100 * (1 - up1), G.own, { s: s, t: t, y: hop, a: [t > 0.3 && t < 0.7 ? A - 14 : 24, A], tool: "hammer", r: -14 * abump(t, 0.2, 0.36, 0.46, 0.56) + 16 * abump(t, 0.5, T, 0.7, 0.8), face: t < 0.8 ? "wide" : "", sit: 0.4 * abump(t, 0.16, 0.24, 0.24, 0.3) + 0.35 * abump(t, 0.7, 0.76, 0.76, 0.86) }); cdust(c, t, 0.74, gx, G.B - 8, 7, 30, 0.35);
-      g = S(t, T, T + 0.16); if (g > 0 && g < 1) { c.save(); c.globalAlpha = 1 - g; fstar(c, k.x - 6, k.y - 20, 60 + 60 * g, 10, "#fff3cf", 0, 1); c.restore(); } cdust(c, t, T, k.x, k.y + 30, 11, 92, 0.62); cdust(c, t, T + 0.04, k.x, G.B - 14, 9, 80, 0.6);
+      var i = G.d, k = G.k[i], s = 1.75, y0 = G.B - 4, tip = akf(t, [0.36, 0, 0.44, -6, 0.6, 97, 0.68, 90]), v = S(t, 0.68, 1.46), go = (G.W - k.x + 185) * Math.pow(v, 1.45), g = Math.min(1, S(t, 0.66, 0.74)), st = Math.abs(Math.sin(t * 21)), hv = abump(t, 0.32, 0.4, 0.44, 0.54), aw = S(t, 0.42, 0.62), x = k.x + go, y = k.y - 16 * abump(t, 0.46, 0.58, 0.6, 0.7) - 5 * st * g;
+      dput(c, G, i, { x: x, y: y, r: tip + (t < 0.36 ? 1.2 * Math.sin(t * 60) * S(t, 0.3, 0.34) : 2.4 * Math.sin(t * 21) * g), live: { a: aw, t: t, hold: S(t, 0.36, 0.6) } });
+      /* the one at his feet comes from the left, the one at his arm from the right */
+      var inn = S(t, 0, 0.32), r0 = Math.min(1, (1 - S(t, 0.27, 0.33)) * 1.2), up1 = up(t, 0.42, 0.6);
+      [[-1, k.x - 108, -60], [1, k.x + 74, G.W + 60]].forEach(function (q, n) {
+        var X = q[2] + (q[1] - q[2]) * inn + go, run = Math.max(r0, g), back = q[0] > 0 && t < 0.6;
+        sgol(c, X, y0, G.own, { s: s, g: run, t: t, i: n, f: back ? -1 : 1, a: t < 0.3 ? undefined : q[0] < 0 ? [88 + 62 * up1, 72 + 56 * up1] : back ? [88 + 40 * up1, 70 + 60 * up1] : [-128, -96], face: t > 0.3 && t < 0.72 ? "grump" : "wide", r: q[0] < 0 || !back ? 7 * g : 0, sit: 0.42 * hv });
+      });
+      [[0.34, -108], [0.34, 74], [0.72, -108], [0.72, 74]].forEach(function (q) { cdust(c, t, q[0], k.x + q[1], G.B - 8, 7, 34, 0.4); }); [0.86, 1.0, 1.14].forEach(function (q) { cdust(c, t, q, k.x + (G.W - k.x + 185) * Math.pow(S(q, 0.68, 1.46), 1.45) - 108, G.B - 8, 6, 30, 0.35); });
     } },
 };
 

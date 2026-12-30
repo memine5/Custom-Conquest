@@ -316,7 +316,7 @@ Disguised units (his wish; Glamor, the Abyssal forms of Salt, Smoke and Mirrors;
 ## Drawing and discarding, all decks (page first, then the game; with Enhanced visuals only)
 All about 1.5 s. Several cards drawn at once = ONE scene that brings them all. Treasure cards get their own; Trophy cards follow the deck of their boss. Built in steps.
 - Salt: draw = tentacles exactly like those of the Faceless One (deep green, blunt tip, mint dots down the middle) rise out of black water and hand the cards up, dripping | discard = a tentacle wraps the card, squeezes it and drags it under, bubbles
-- Stone: draw = little golems march in with the cards on their heads, set them down, wipe their brows | discard = one of the same little golems (same size, no moustache) leaps and swings its hammer once, big chunks and dust
+- Stone: draw = little golems march in with the cards on their heads, set them down, wipe their brows | discard = two of the same little golems tip their fat friend (the card) over and carry him off to the side by arm and feet, he wakes up and waves goodbye
 - Smoke: draw = each card flies in as a rolling ball of smoke that billows out and takes shape as the card | discard = a shadow dagger pins the card, it turns to smoke from the hole outward and the dagger goes with it
 - Spark: draw = each card falls from the sky as a fireball, slams into its place with a small blast, the flames burn away and leave the card | discard = a spark lands on a corner, the fire eats through with a glowing edge, black ash falls
 - Nature: draw = thick vines grow up, a bud opens at the end of each with a card inside, vines sink back | discard = thorny vines grow over it from both sides, pull tight, crush it, drag it into the ground
