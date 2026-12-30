@@ -1,5 +1,5 @@
 /* ===== Drawing and discarding cards (with Enhanced visuals): one canvas over the hand. Page first, later the same code in the game =====
-   DEAL[deck] = {draw: {T, w, fx(c, t, G)}, disc: {T, w, fx(c, t, G)}}, everything is worked out from t.
+   DEAL[deck] = {draw: {T, w, fx(c, t, G), warm() = painted ahead when the scene opens}, disc: {T, w, fx(c, t, G)}}, everything is worked out from t.
    G = {k: [{x, y middle, w, h, C = what the card says}] the hand, N = numbers of the cards that are drawn (one scene brings all of them), d = the card that is discarded, B = bottom edge of the screen, W = width, own = colour of the deck, bar = where the bar of the deck is (mana, Faith), v = version (Eclipse: 1 = Night), page = only on the page: the bar is drawn too}.
    dput = a card (or a part of it) at its place; at the end of a draw every card stands exactly at its place, so that the real one can take over. */
 var DEAL = {}, DEALH, DW = 640, DH = 480;
@@ -43,6 +43,7 @@ function dealScene(el, C, v, D) {
     t = Math.max(0, Math.min(C.T, t)); var K = el.fr.width / DW, dr = C.deal === "draw"; G.K = K; c.setTransform(K, 0, 0, K, 0, 0); c.clearRect(0, 0, DW, DH); c.lineCap = c.lineJoin = "round"; c.globalAlpha = 1;
     G.k.forEach(function (k, i) { if (dr ? G.N.indexOf(i) < 0 || t >= C.T : i !== G.d || t <= 0) dput(c, G, i); }); if (t <= 0 || t >= C.T) return; C.fx(c, t, G);
   };
+  if (C.warm) C.warm(G);
   var at = 0, d0 = draw; draw = function (t) { d0((at = t)); };
   return { draw: draw, hit: C.hit, len: C.T, rest: function () { draw(C.T); }, /* the letters of the names have arrived */ fresh: function () { G.k.forEach(function (k) { k.pic = null; }); draw(at); } };
 }

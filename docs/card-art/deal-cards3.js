@@ -107,14 +107,26 @@ DL.momentum = {
 
 /* ---------- Fate ---------- */
 /* the card in strips that stand out of line by jumps; q.on(n) = is this strip still there, q.e = coloured edges */
-function strips(c, G, i, f, amp, q) { var k = G.k[i], L = ftstrips([0, -k.h / 2, 0, k.h], f, amp, q.n || 8), z = q.z || 1; L.forEach(function (s, n) { if (q.on && !q.on(n)) return; dput(c, G, i, { x: k.x + (q.x || 0) + s[2] * (q.k ? q.k(n) : 1) * (Math.abs(s[2]) < 1 && q.k ? 0 : 1) + (q.k ? (n % 2 ? 1 : -1) * 16 * q.k(n) : 0), z: z, clip: function (c, w) { c.rect(-w / 2 - 9, s[0], w + 18, s[1] - s[0] + 0.6); }, in: function (c, w) { if (!q.e) return; c.save(); c.globalAlpha *= q.e; c.fillStyle = FT.p; c.fillRect(-w / 2 - 8, s[0], 8, s[1] - s[0]); c.fillStyle = FT.b; c.fillRect(w / 2, s[0], 8, s[1] - s[0]); c.restore(); } }); }); }
+function strips(c, G, i, f, amp, q) { var k = G.k[i], L = ftstrips([0, -k.h / 2, 0, k.h], f, amp, q.n || 8), z = q.z || 1; L.forEach(function (s, n) { if (q.on && !q.on(n)) return; dput(c, G, i, { x: k.x + (q.x || 0) + s[2] * (q.k ? q.k(n) : 1) * (Math.abs(s[2]) < 1 && q.k ? 0 : 1) + (q.k ? (n % 2 ? 1 : -1) * 16 * q.k(n) : 0), z: z, clip: function (c, w) { var m = q.m || 0, y0 = s[0] - (n ? 0 : m); c.rect(-w / 2 - 9 - m, y0, w + 18 + 2 * m, s[1] - y0 + (n === L.length - 1 ? m : 0.6)); }, in: function (c, w) { if (!q.e) return; c.save(); c.globalAlpha *= q.e; c.fillStyle = FT.p; c.fillRect(-w / 2 - 8, s[0], 8, s[1] - s[0]); c.fillStyle = FT.b; c.fillRect(w / 2, s[0], 8, s[1] - s[0]); c.restore(); } }); }); }
+/* the wrong cards of the draw: the card of every other deck and a Treasure card, without words (his wish), each a small still picture that is painted once and kept (about half a MB each).
+   They are painted one by one when the scene opens (warm), so that nothing has to be painted while they flip by. */
+var FQ = [], FQZ = 1.6;
+function fqlist() { if (!FQ.length) Object.keys(SKIN).forEach(function (d) { if (d !== "fate" && CARDS[d]) FQ.push({ dk: d, w: 134, h: 182, x: 0, y: 0, C: { n: "", p: "", t: "", col: CARDS[d].own, b: CARDS[d].b ? [""] : ["", ""] } }); }); return FQ; }
+function fqwarm() { var L = fqlist().filter(function (k) { return !k.pic; }), go = function () { var k = L.shift(); if (!k) return; dpic(k, FQZ); setTimeout(go, 30); }; go(); }
 DL.fate = {
-  draw: { hit: 0.95, w: "In each place wrong cards flicker by, faster than you can read. One sticks, time jumps back, and it runs again until it stops at the right card.",
+  draw: { hit: 0.95, w: "In each place the cards of all the other decks and a Treasure card flicker by, without words and broken into strips. One sticks as if you had drawn it, time jumps back through the cards before it, and it runs again until it stops at your Fate card.",
+    warm: fqwarm,
     fx: function (c, t, G) {
-      var f = Math.floor(t * 14);
+      var f = Math.floor(t * 14), L = fqlist(), n = L.length, one = 0;
+      /* a new order for every draw */ if (!G.fo || t < G.ft) G.fo = L.map(function (q, i) { return [Math.random(), i]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (q) { return q[1]; }); G.ft = t;
       G.N.forEach(function (i, j) {
         var k = G.k[i], E = 0.92 + 0.12 * j, st = t > 0.44 + 0.03 * j && t < 0.62 + 0.03 * j, bk = t > 0.62 + 0.03 * j && t < 0.72 + 0.03 * j, a = S(t, 0.02 * j, 0.06 + 0.02 * j); if (t < 0.02 * j) return;
-        if (t < E) { var K = st ? 3 + j : bk ? f * 5 + j + 2 : f * 7 + j * 3; c.save(); c.translate(k.x, k.y); c.scale(k.w / 45, k.h / 57); ftface(c, bk ? (f % 2 ? 2 : -2) : 0, 0, 1, 0, Math.abs(K), { a: a, g: st ? 0.12 + 0.5 * S(t, 0.56 + 0.03 * j, 0.62 + 0.03 * j) : bk ? 0.5 : 0.22, f: f + i * 3 }); c.restore(); if (bk) { c.save(); c.globalAlpha *= 0.85; [-1, 1].forEach(function (s) { sfil(c, "M" + (k.x + 4 + s * 17 + 14) + " " + (k.y - 20) + "L" + (k.x + 4 + s * 17 - 16) + " " + k.y + "L" + (k.x + 4 + s * 17 + 14) + " " + (k.y + 20) + "Z", FT.w, 4); }); c.restore(); } }
+        if (t < E) {
+          var b0 = 0.44 + 0.03 * j, b1 = b0 + 0.18, f0 = Math.floor(b0 * 14), m = t < b0 ? f : st ? f0 : bk ? f0 - 1 - Math.floor((t - b1) * 28) : f, q = L[G.fo[(m + j * 6 + n) % n]];
+          /* at most one picture is painted in a frame; until its own is there a place shows one that is ready */ if (!q.pic && one++) q = L.filter(function (z) { return z.pic; })[j] || q;
+          q.x = k.x; q.y = k.y; c.save(); c.globalAlpha *= a; if (Math.abs(k.w - q.w) > 1 || Math.abs(k.h - q.h) > 1) { c.translate(k.x, k.y); c.scale(k.w / q.w, k.h / q.h); c.translate(-k.x, -k.y); }
+          strips(c, { k: [q], K: FQZ }, 0, f + i * 3, st ? 0.12 + 0.5 * S(t, b1 - 0.06, b1) : bk ? 0.5 : 0.22, { n: 5, e: st ? 0.5 : 0.9, m: SKM }); c.restore();
+          if (bk) { c.save(); c.globalAlpha *= 0.85; [-1, 1].forEach(function (s) { sfil(c, "M" + (k.x + 4 + s * 17 + 14) + " " + (k.y - 20) + "L" + (k.x + 4 + s * 17 - 16) + " " + k.y + "L" + (k.x + 4 + s * 17 + 14) + " " + (k.y + 20) + "Z", FT.w, 4); }); c.restore(); } }
         else { var v = S(t, E, E + 0.3); if (v < 1) strips(c, G, i, f + i * 4, 0.8 * (1 - v), { e: 1 - v }); else dput(c, G, i); DEALH.glow(c, t, E, k.x, k.y, 130, "255,208,234", 0.22); }
       });
     } },
