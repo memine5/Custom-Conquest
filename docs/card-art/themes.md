@@ -2,7 +2,7 @@
 - All cards, deck by deck; first themes of ALL decks, then card questions, then build in steps.
 - Every card in the deck (also gold/draw), units act it out, still sign on the figure while an effect lasts. Bosses are reference points.
 - First deck: Salt = "feel like you are borrowing the Faceless One's power".
-- Equipment look: not asked yet (Forge, Oath).
+- Equipment look: really worn on the unit (his answer, Oath).
 ## Themes (his picks)
 blood: feeding the Crimson Mass, but summoned by a dark ritual (pentagram, candles, daggers + mouths, flesh)
 greed: crooked merchant | nature: the forest fights for you | momentum: pure speed (after-images, dust, time slows)
@@ -164,3 +164,15 @@ Look: a big old spellbook (about one space) opens over the space, its pages turn
 - Conjure Treasure: the page is a window into a vault, the chest opens, the card floats out. | Dispel: fire, smoke and Shield turn into writing, the letters fly back into the book.
 - Disintegrate: thin blinding ray, the dead crumble into violet dust; grows with the roll. | Meteor Shower: magic circle in the sky, violet burning rocks; grows with the roll.
 - Counterspell: your quill circles the enemy card and strikes it through, it cracks and is thrown back. | Gravity Well: drop of ink becomes a black sphere, the units slide in from all sides, it bursts. | Truesight: a great ink eye opens, rings run out, hidden things get an outline and show.
+
+## Oath cards (theme heaven answers your vow; his answers)
+Look: NO vow first, the sky opens at once: a round hole of golden light in the clouds above the space, the effect comes down out of it. Everything from heaven is solid gold and white (gold edges, white faces, bold outlines, soft glow). Mood majestic and just: a quiet moment, then something huge and heavy; protection warm, punishment final. While an effect lasts: a big golden halo stands still above the group. Equipment is really WORN on the unit (that also answers the open equipment question, Forge too).
+- Sworn Oath: a giant golden sword lands before the capital, soldiers kneel around it, the vow lights up along the blade, it sinks into the capital as light.
+- Lay on Hands: two great white wings close around the wounded unit, more Faith = a pair for each unit. | Smite: a giant sword falls point first and sticks; more Faith = bigger and one more sword per unit.
+- Blade Ward: winged shields stand in front of the group, a blow breaks one; more Faith = more shields. | Consecrate: a big golden sun seal burns into the ground and stays.
+- Blessing of Might: golden swords lay themselves over the weapons, which grow and shine; 3 Faith = golden wings as well, stays. | Sanctuary: a cage of golden glass with white columns comes down over the group, enemies lower their weapons.
+- Martyr's Stand: the fallen rises as a giant golden knight and stays standing behind the group. | Revivify: a ray falls where it died, the body lifts, turns upright, opens its eyes.
+- Divine Intervention, the biggest scene, the whole sky opens, three versions: sword as big as a castle and a rain of small ones / the fallen come down on wings in a wide stream of light / a golden treasury pours coins and cards.
+- Pilgrimage: a golden road unrolls, a star over the goal, quick steps. | Radiant Aura: a pair of golden wings settles on its back, spreads once over the neighbours, stays folded.
+- Penance: a broken golden sword before the capital, a card burns in white fire and the heat mends it. | Booming Blade: a giant sword sweeps flat through the group like a scythe, thunder behind it; more Faith = more sweeps.
+- Shield of Faith: a huge shield floats flat over the group like a roof, spells slide off. | Remove Curse: one giant white feather strokes over the group, everything dark crumbles into golden dust.
