@@ -15479,7 +15479,7 @@ DL.stone = {
       var inn = S(t, 0, 0.32), r0 = Math.min(1, (1 - S(t, 0.27, 0.33)) * 1.2), up1 = up(t, 0.42, 0.6);
       [[-1, k.x - 108, -60], [1, k.x + 74, G.W + 60]].forEach(function (q, n) {
         var X = q[2] + (q[1] - q[2]) * inn + go, run = Math.max(r0, g), back = q[0] > 0 && t < 0.6;
-        sgol(c, X, y0, G.own, { s: s, g: run, t: t, i: n, f: back ? -1 : 1, a: t < 0.3 ? undefined : q[0] < 0 ? [88 + 62 * up1, 72 + 56 * up1] : back ? [88 + 40 * up1, 70 + 60 * up1] : [-128, -96], face: t > 0.3 && t < 0.72 ? "grump" : "wide", r: q[0] < 0 || !back ? 7 * g : 0, sit: 0.42 * hv });
+        sgol(c, X, y0, G.own, { s: s, g: run, t: t, i: n, f: back ? -1 : 1, a: t < 0.3 ? undefined : q[0] < 0 ? [88 + 62 * up1, 72 + 56 * up1] : back ? [88 + 40 * up1, 70 + 60 * up1] : [-128, -96], face: "wide", r: q[0] < 0 || !back ? 7 * g : 0, sit: 0.42 * hv });
       });
       [[0.34, -108], [0.34, 74], [0.72, -108], [0.72, 74]].forEach(function (q) { cdust(c, t, q[0], k.x + q[1], G.B - 8, 7, 34, 0.4); }); [0.86, 1.0, 1.14].forEach(function (q) { cdust(c, t, q, k.x + (G.W - k.x + 185) * Math.pow(S(q, 0.68, 1.46), 1.45) - 108, G.B - 8, 6, 30, 0.35); });
     } },
