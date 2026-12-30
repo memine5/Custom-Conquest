@@ -1,9 +1,9 @@
 /* ===== Eclipse: tarot of the sun and the moon. Helpers for eclipse-cards.js =====
    v = 0 Day (gold, sun), 1 Night (silver, moon). TA = colours of both.
    tasun(c, x, y, R, P) a sun with a carved face, R = its face, P = {t, e eyes open 0 to 1, m mouth open 0 to 1, l [x, y] where it looks, a opacity, ray length of the rays, dk black sun 0 to 1}; tamoon the same as a crescent in profile that looks to the right (f -1 = left);
-   tacard(c, x, y, z, u, kind, P) an old card 60 x 96 around its middle, u = 0 its back, 1 its face, kind sun, moon, wheel, hermit or none (its picture has left), P = {r turn, a, sy};
+   tacard(c, x, y, z, u, kind, P) an old card 60 x 96 around its middle, u = 0 its back, 1 its face, kind sun, moon, wheel, plain (no picture) or none (its picture has left), P = {r turn, a, sy};
    tadeal = the start of most scenes: the card comes, turns over and its picture leaves it; tagrow = how far the picture is out, tahead = sun or moon on its way from the card to its place;
-   talight = the light around the scene, taseal = the small painted sign that stays, tastar, tabeam, taway (path of light), tawheel, tahermit, taglass, tagrave, tatrap. */
+   talight = the light around the scene, taseal = the small painted sign that stays, tastar, tabeam, taway (path of light), tawheel, taglass, tatear, tagrave, tatrap. */
 var TA = [{ hi: "#ffe9a8", c: "#f6c24a", d: "#c9812a", bg: "#7c1a34", bg2: "#4a0d22", g: "255,214,110" }, { hi: "#ffffff", c: "#cfd8f4", d: "#8a97cf", bg: "#27307a", bg2: "#131743", g: "190,208,255" }];
 function tastar(c, x, y, r, col) { if (r <= 0.4) return; var q = r * 0.26; c.beginPath(); c.moveTo(x, y - r); c.quadraticCurveTo(x + q * 0.6, y - q * 0.6, x + r, y); c.quadraticCurveTo(x + q * 0.6, y + q * 0.6, x, y + r); c.quadraticCurveTo(x - q * 0.6, y + q * 0.6, x - r, y); c.quadraticCurveTo(x - q * 0.6, y - q * 0.6, x, y - r); c.fillStyle = col; c.fill(); }
 /* carved eye: lid, pupil that looks somewhere, brow */
@@ -26,13 +26,13 @@ function tamoon(c, x, y, R, P) {
   c.beginPath(); c.moveTo(-16.5, -11.4); c.quadraticCurveTo(-9, -17, -2.4, -11.6); c.lineWidth = 2.4; c.strokeStyle = "#3a4384"; c.stroke(); taeye(c, -9, -5, 0.86, e, L, "#3a4384", "#ffffff"); c.beginPath(); c.moveTo(-9, 14); c.quadraticCurveTo(-5, 14.4, -1.6, 12); c.lineWidth = 2.6; c.stroke(); eoval(c, -10, 8, 4, 2.8, "rgba(120,140,214,.6)"); c.restore();
 }
 function tahd(c, v, x, y, R, P) { v ? tamoon(c, x, y, R * 1.42, P) : tasun(c, x, y, R, P); }
-var TACK = { sun: 0, moon: 1, wheel: 0, hermit: 1, none: 0, back: 0 };
+var TACK = { sun: 0, moon: 1, wheel: 0, plain: 0, none: 0, back: 0 };
 function tacard(c, x, y, z, u, kind, P) {
   P = P || {}; if (z <= 0.03 || P.a <= 0) return; var k = Math.cos(u * Math.PI), f = k < 0, w = Math.max(0.05, Math.abs(k)), v = P.v === undefined ? TACK[kind] : P.v, C = TA[v], i;
   c.save(); if (P.a !== undefined) c.globalAlpha *= P.a; c.translate(x, y); fglow(c, 0, 0, 82 * z, C.g, P.g === undefined ? 0.5 : P.g); c.rotate(((P.r || 0) * Math.PI) / 180); c.scale(z * w, z * (P.sy || 1));
   sfil(c, "M-26-48H26C29-48 31-46 31-43V43C31 46 29 48 26 48H-26C-29 48-31 46-31 43V-43C-31-46-29-48-26-48Z", "#f3e4c0", 3.4); sfil(c, "M-25-42H25V42H-25Z", f ? C.bg : "#33143c", 2); c.strokeStyle = C.c; c.lineWidth = 2; c.strokeRect(-21.6, -38.6, 43.2, 77.2);
   if (!f) { c.save(); c.beginPath(); c.moveTo(0, -30); c.lineTo(15, 0); c.lineTo(0, 30); c.lineTo(-15, 0); c.closePath(); c.lineWidth = 2.6; c.strokeStyle = "#f6c24a"; c.stroke(); eoval(c, 0, 0, 7, 7, "#f6c24a"); eoval(c, 3, -1.4, 6, 6, "#33143c"); [[-14, -28], [14, -28], [-14, 28], [14, 28]].forEach(function (q) { tastar(c, q[0], q[1], 5.4, "#cfd8f4"); }); c.restore(); }
-  else { if (kind === "none") { fglow(c, 0, 0, 44, C.g, 0.95); for (i = 0; i < 8; i++) KIT.trail(c, [[Math.cos(i * 0.785) * 9, Math.sin(i * 0.785) * 9], [Math.cos(i * 0.785) * 19, Math.sin(i * 0.785) * (i % 4 === 2 ? 32 : 24)]], C.hi, 2.4); } else if (kind === "sun") tasun(c, 0, -4, 12, { t: 0, e: 0.4 }); else if (kind === "moon") tamoon(c, 0, -4, 18, { e: 0 }); else if (kind === "wheel") tawheel(c, 0, -2, 17, 0, 0); else if (kind === "hermit") { c.save(); c.scale(1, 1); tahermit(c, 0, 33, 0.52, { t: 0, li: 1 }); c.restore(); }
+  else { if (kind === "none") { fglow(c, 0, 0, 44, C.g, 0.95); for (i = 0; i < 8; i++) KIT.trail(c, [[Math.cos(i * 0.785) * 9, Math.sin(i * 0.785) * 9], [Math.cos(i * 0.785) * 19, Math.sin(i * 0.785) * (i % 4 === 2 ? 32 : 24)]], C.hi, 2.4); } else if (kind === "sun") tasun(c, 0, -4, 12, { t: 0, e: 0.4 }); else if (kind === "moon") tamoon(c, 0, -4, 18, { e: 0 }); else if (kind === "wheel") tawheel(c, 0, -2, 17, 0, 0);
     [[-15, 31], [15, 31], [-15, -32], [15, -32]].forEach(function (q) { v ? tastar(c, q[0], q[1], 4.6, C.c) : eoval(c, q[0], q[1], 2.6, 2.6, C.c); }); }
   c.restore();
 }
@@ -61,17 +61,6 @@ function tawheel(c, x, y, R, r, t, a) {
   for (i = 0; i < 8; i++) { c.save(); c.rotate((i * Math.PI) / 4); sfil(c, "M-4-14L-3-51H3L4-14Z", "#f6c24a", 2.8); if (i % 2) { c.translate(0, -60); tastar(c, 0, 0, 7, "#ffe9a8"); } c.restore(); } eoval(c, 0, 0, 18, 18, BA.o); eoval(c, 0, 0, 15, 15, "#f6c24a"); eoval(c, 0, 0, 9, 9, "#7c1a34"); tastar(c, 0, 0, 8, "#ffe9a8");
   [[0, -60, 0], [0, 60, 1]].forEach(function (q) { c.save(); c.translate(q[0], q[1]); c.rotate(-r); q[2] ? tamoon(c, 0, 0, 30, { e: 0.6 }) : tasun(c, 0, 0, 19, { t: t }); c.restore(); }); c.restore(); c.restore();
 }
-/* the Hermit, feet at 0,0, about 100 high, looks to the right; li = lamp lit, up = lamp lifted, sh = shakes it, blow; the lamp is at talamp() */
-function talamp(x, y, z, P) { return [x + z * (P.f || 1) * (36 + 3 * (P.up || 0)), y + z * (-46 - 26 * (P.up || 0) + 3 * (P.sh || 0))]; }
-function tahermit(c, x, y, z, P) {
-  if (z <= 0.03 || P.a <= 0) return; c.save(); if (P.a !== undefined) c.globalAlpha *= P.a; c.translate(x, y); c.scale(z * (P.f || 1), z); var u = P.up || 0, w = 1.4 * Math.sin((P.t || 0) * 4), v = P.v ? 1 : 0; eoval(c, 0, 1, 27, 7, "rgba(20,20,40,.35)");
-  KIT.trail(c, [[-24, 0], [-21, -76]], BA.o, 7.4); KIT.trail(c, [[-24, 0], [-21, -76]], "#8a5a30", 3.6); eoval(c, -21, -78, 5, 5, BA.o); eoval(c, -21, -78, 3, 3, "#f6c24a");
-  sfil(c, "M-10-72C-24-52-26-20-27 0C-14 4 14 4 25 0C24-22 20-50 8-72Z", "#5c6486", 3.4); sfil(c, "M2-68C14-50 18-22 19 1.4L25 0C24-22 20-50 8-72Z", "rgba(18,20,60,.4)", 0); KIT.trail(c, [[-10, -4], [-9, -40]], "#434a6c", 2.6); KIT.trail(c, [[6, -3], [4, -36]], "#434a6c", 2.6); KIT.trail(c, [[-19, -34], [0, -30], [17, -35]], "#f6c24a", 4);
-  sfil(c, "M-16-70C-19-92-6-104 6-101C17-98 19-84 14-72C8-66-8-64-16-70Z", "#6d76a0", 3.4); sfil(c, "M-3-72C-6-86 2-94 9-92C16-89 16-78 13-72Z", "#2a2238", 0); sfil(c, "M0-80C3-86 12-86 14-80L17-76L13-73C10-70 2-72 0-80Z", "#e9c39a", 0); eoval(c, 9.4, -79.6, 1.7, 1.9, BA.o); KIT.trail(c, [[4, -84], [12, -84.6]], "#ffffff", 3);
-  sfil(c, "M0-76C-4-60 " + (2 + w) + "-46 " + (8 + w) + "-40C15-50 18-62 15-74C10-70 5-71 0-76Z", "#f4f1e8", 2.8); if (P.blow > 0.05) eoval(c, 15, -73, 2.6, 2.6, BA.o);
-  var L = [36 + 3 * u, -46 - 26 * u + 3 * (P.sh || 0)]; sfil(c, "M6-60C16-60 " + (L[0] - 12) + " " + (L[1] - 20) + " " + (L[0] - 4) + " " + (L[1] - 20) + "L" + (L[0] - 2) + " " + (L[1] - 12) + "C" + (L[0] - 12) + " " + (L[1] - 4) + " 18-38 8-42Z", "#6d76a0", 3); eoval(c, L[0], L[1] - 17, 5.4, 5.4, BA.o); eoval(c, L[0], L[1] - 17, 3.4, 3.4, "#e9c39a");
-  c.save(); c.translate(L[0], L[1]); c.rotate(0.24 * (P.sh || 0)); if (P.li > 0.02) fglow(c, 0, 0, 56, TA[v].g, P.li); KIT.trail(c, [[0, -16], [0, -10]], BA.o, 4); sfil(c, "M-8-7L0-14L8-7Z", "#c98a34", 2.6); sfil(c, "M-9-7H9L7.6 11H-7.6Z", P.li > 0.3 ? (v ? "#dfe6ff" : "#fff0b0") : "#4a4a62", 2.8); if (P.li > 0.3) tastar(c, 0, 2, 8 * P.li, v ? "#8fa2f0" : "#f08a2a"); KIT.trail(c, [[-9, 11], [9, 11]], BA.o, 6); KIT.trail(c, [[-9, 11], [9, 11]], "#c98a34", 3); c.restore(); c.restore();
-}
 /* hourglass around its middle, 100 high: s = 0 sand all at the top, 1 all at the bottom (sr = which way the sand falls, seen from the glass), r turn */
 function taglass(c, x, y, z, r, s, v, run, sr) {
   if (z <= 0.03) return; c.save(); c.translate(x, y); fglow(c, 0, 0, 84 * z, TA[v].g, 0.6); c.rotate(r); c.scale(z, z); var C = v ? ["#dfe6ff", "#9aa8e0"] : ["#ffd65a", "#d8912a"], h; sfil(c, "M-24-42C-24-18-4-10-4 0C-4 10-24 18-24 42H24C24 18 4 10 4 0C4-10 24-18 24-42Z", "rgba(220,240,250,.55)", 3.2);
@@ -82,3 +71,4 @@ function tagrave(c, x, y, z, g) { c.save(); c.translate(x, y); c.scale(z, z); eo
 function tatrap(c, x, y, z, a) { if (a <= 0) return; c.save(); c.globalAlpha *= a; c.translate(x, y); c.scale(z, z); eoval(c, 0, 0, 24, 10, BA.o); eoval(c, 0, 0, 21, 7.6, "#3a2a34"); [-1, 1].forEach(function (s) { for (var i = -2; i <= 2; i++) { var X = i * 8, Y = s * 7 * Math.sqrt(1 - (X * X) / 480); sfil(c, "M" + (X - 4) + " " + Y + "L" + X * 0.8 + " " + (Y - 13) + "L" + (X + 4) + " " + Y + "Z", "#d5dae8", 2); } }); eoval(c, 0, 0, 5, 3, "#c23a3a"); c.restore(); }
 /* a round ring in the sky (KIT.ring lies flat on the ground) */
 function taring(c, t, T, x, y, r, col, d, w) { var u = (t - T) / d; if (u <= 0 || u >= 1) return; c.save(); c.globalAlpha *= 1 - u; eoval(c, x, y, r * KIT.ez(u), r * KIT.ez(u), col, w * (1 - 0.6 * u)); c.restore(); }
+function tatear(c, x, y, z) { if (z <= 0.03) return; c.save(); c.translate(x, y); c.scale(z, z); fglow(c, 0, 0, 22, TA[1].g, 0.9); sfil(c, "M0-13C5-5 8 0 8 4C8 9 4 12 0 12C-4 12-8 9-8 4C-8 0-5-5 0-13Z", "#dfe6ff", 2.8); eoval(c, -2.6, 5, 2, 3.2, "#ffffff"); c.restore(); }

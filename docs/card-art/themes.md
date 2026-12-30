@@ -144,7 +144,7 @@ Who: animal SPIRITS (wolf, bear, jaguar, eagle, fox, magpie): see-through body i
 Look: a big old tarot card turns over above the space, its picture steps out and does the work. The sun (gold) and the moon (silver) have carved faces; the sun acts by day, the moon by night. The light around the scene changes: warm gold with rays by day, dark blue with stars by night, then normal again. Two moods: day proud and bright, night eerie and quiet. Small painted seals (sun or moon) stay over units only when the effect lasts (First Light, Fickle Fate, no buying after Watchfire).
 - Twilight Pact: the first eclipse. Sun and moon rise from both sides, meet over the capital, the light goes out, a ring of fire, then a gold and silver tarot card is sealed and sinks into the capital.
 - Turning Sky: the Wheel of Fortune, sun and moon on its rim, turns half round; day falls into night or back.
-- Watchfire: the Hermit lifts his lantern. Day: its beam finds what is hidden. Night: gold falls out of it, then he blows it out.
+- Watchfire: the eyes (not the Hermit, he took him out). Day: the sun opens its eyes wide and its look sweeps over the land and finds what is hidden. Night: the moon closes its eyes and weeps silver tears that become coins.
 - Harvest Moon: the sun holds a fan of three cards and gives one; the moon fishes an old card out of the dark with its crescent.
 - Rally at Dusk: one soldier steps out of a tarot card; by night ten cards are laid out and all turn into soldiers.
 - Tithe of Light: coins slide down the rays of the sun; the moon looks at the graves, from each a light rises and becomes a coin.
