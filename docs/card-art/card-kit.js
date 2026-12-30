@@ -1,6 +1,6 @@
 /* ===== Card effects with the new figures (review page only) =====
    CARDS[deck] = {n name, vibe, own / foe colours, style of the castles, list: [{id, n name, x card text, w what happens, vs versions, k 1 Small 2 Medium 3 Big, T length, hit moment for still pictures,
-     b [x, y, w, h] part of the sample map (map units), own [cells drawn as captured by the player], after [cells captured by the card],
+     b [x, y, w, h] part of the sample map (map units), own [cells drawn as captured by the player], foes [cells of the enemy], afoes = spaces that go to the enemy with after, after [cells captured by the card],
      cast [[figure, colour "o" own / "e" enemy / raw, size s m e c(astle), {clip: 1 = hidden below its feet (F.c 0 = not) and above F.ct, nr: 1 = no ring, sil: [fill, line] = a shadow of the figure}] ...], at(t, v) = frames as in abil-art.js, bare [spaces without scenery], fire [burning spaces], sco [Scorched Earth], aft {burn, burnt, own: spaces} = a second ground that the card shows piece by piece (this.fa), clear [[x, y, radius] in map units kept free of scenery],
      bk(c, t, v) behind the figures, fx(c, t, v) in front of them, st(c, t, v) = in front too and also drawn at the end: the still sign that stays}]}.
    Everything is worked out from t. Coordinates are map units x CK, so the figures have the size they have on the map. */
@@ -49,7 +49,7 @@ function cardScene(el, C, v, D) {
 }
 /* spaces the card captures: their new look opens like a stain, one after another */
 function cafter(c, C, t, af, B) {
-  C.after.forEach(function (n, i) {
+  C.after.concat(C.afoes || []).forEach(function (n, i) {
     var u = KIT.ez(KIT.seg(t, C.ta + i * C.td, C.ta + i * C.td + 0.5)); if (u <= 0) return; var p = CMAP.cells[n].p;
     c.save(); cpath(c, [n]); c.clip(); if (u < 1) { c.beginPath(); c.ellipse(p[0] * CK, p[1] * CK, 150 * u, 110 * u, 0, 0, 6.283); c.clip(); }
     c.drawImage(af, B[0], B[1], B[2], B[3]); c.restore();
