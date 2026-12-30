@@ -153,3 +153,14 @@ Look: a big old tarot card turns over above the space, its picture steps out and
 - Solar Flare: the sun opens its mouth, one golden beam; by night a black sun with a burning ring, arcs leap to all groups next to it.
 - Stand at First Light: the sun rises behind the units, light runs along their weapons; by night silver crescents close in front of them like shields.
 - Long Shadow: a path of light, a sunbeam to the enemy by day, a moonlit path home by night.
+## Arcana cards (theme archmage with a spellbook; his answers)
+Look: a big old spellbook (about one space) opens over the space, its pages turn by themselves, one page tears loose, glows and becomes the spell; the book steps back as soon as the spell works. Runes and circles are glowing ink, as if a quill writes them in the air, bright edges, a few drops. Everything is indigo and violet, also fire, rays and meteors. Mood old and powerful: calm and sure, then it hits hard. While an effect lasts: one big ink rune over the group, bright = good, dark and dripping = bad.
+- Arcane Pact: the huge book lands before the capital, its lock springs open, a quill signs with the crest, the book rises, shrinks and moves into the castle.
+- Silence: the quill crosses out the words over the enemy capital, the stroke tightens into a band around the castle. | Time Stop: the page with a clock is torn out, everything but your units stands still until the page has burnt up.
+- Wall of Fire: runes written along the border, violet flames shoot up out of them. | Arcane Gate: two standing ink circles that open like a night sky, both stay.
+- Misty Step: a glowing page sweeps over the group from top to bottom and lays it down on the other space. | Blessing: a rune on every weapon. | Ray of Sickness: crooked dark violet ray, they bend over and hold their stomachs.
+- Magic Missile: Wizards raise their staffs, darts curve wildly and strike from all sides. | Siphon Mana: each captured space gives a stream of light into the book. | Soul Harvest: pale souls are pulled between the pages, the book snaps shut.
+- Shield (own words): a streak of ink is drawn around the border of the shield, then the curtain of light rises. | Conjure Army: the quill draws a unit, it fills with colour and steps out. | Alchemy: ink drops turn into coins in the air.
+- Conjure Treasure: the page is a window into a vault, the chest opens, the card floats out. | Dispel: fire, smoke and Shield turn into writing, the letters fly back into the book.
+- Disintegrate: thin blinding ray, the dead crumble into violet dust; grows with the roll. | Meteor Shower: magic circle in the sky, violet burning rocks; grows with the roll.
+- Counterspell: your quill circles the enemy card and strikes it through, it cracks and is thrown back. | Gravity Well: drop of ink becomes a black sphere, the units slide in from all sides, it bursts. | Truesight: a great ink eye opens, rings run out, hidden things get an outline and show.

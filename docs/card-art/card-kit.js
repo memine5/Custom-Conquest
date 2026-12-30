@@ -1,7 +1,7 @@
 /* ===== Card effects with the new figures (review page only) =====
    CARDS[deck] = {n name, vibe, own / foe colours, style of the castles, list: [{id, n name, x card text, w what happens, vs versions, k 1 Small 2 Medium 3 Big, T length, hit moment for still pictures,
      b [x, y, w, h] part of the sample map (map units), own [cells drawn as captured by the player], after [cells captured by the card],
-     cast [[figure, colour "o" own / "e" enemy / raw, size s m e c(astle), {clip: 1 = hidden below its feet, nr: 1 = no ring, sil: [fill, line] = a shadow of the figure}] ...], at(t, v) = frames as in abil-art.js, bare [spaces without scenery], fire [burning spaces], sco [Scorched Earth], aft {burn, burnt, own: spaces} = a second ground that the card shows piece by piece (this.fa), clear [[x, y, radius] in map units kept free of scenery],
+     cast [[figure, colour "o" own / "e" enemy / raw, size s m e c(astle), {clip: 1 = hidden below its feet (F.c 0 = not) and above F.ct, nr: 1 = no ring, sil: [fill, line] = a shadow of the figure}] ...], at(t, v) = frames as in abil-art.js, bare [spaces without scenery], fire [burning spaces], sco [Scorched Earth], aft {burn, burnt, own: spaces} = a second ground that the card shows piece by piece (this.fa), clear [[x, y, radius] in map units kept free of scenery],
      bk(c, t, v) behind the figures, fx(c, t, v) in front of them, st(c, t, v) = in front too and also drawn at the end: the still sign that stays}]}.
    Everything is worked out from t. Coordinates are map units x CK, so the figures have the size they have on the map. */
 var CK = 2.147, CMAP, CARDS = {}; AZ.c = 0.773; AZ.t = 0.6;
@@ -36,7 +36,7 @@ function cardScene(el, C, v, D) {
       fig[i].style.display = F.h ? "none" : ""; if (F.h) { ring[i].setAttribute("opacity", 0); return; }
       apose(fig[i], Object.assign({}, P, { x: F.f * (P.x || 0), sx: F.f * (P.sx || 1), r: P.r || 0 }), [F.x, F.y, z, z]);
       ring[i].setAttribute("transform", "translate(" + F.x.toFixed(1) + "," + F.y.toFixed(1) + ")"); ring[i].setAttribute("opacity", (F.r === undefined ? 1 : Math.max(0, F.r)).toFixed(2));
-      if (cl[i]) cl[i].setAttribute("height", (F.c === 0 ? B[3] + 400 : F.y + 3 * z - B[1] + 200).toFixed(1));
+      if (cl[i]) { var top = F.ct === undefined ? B[1] - 200 : F.ct; cl[i].setAttribute("y", top.toFixed(1)); cl[i].setAttribute("height", Math.max(0, (F.c === 0 ? B[1] + B[3] + 200 : F.y + 3 * z) - top).toFixed(1)); }
     });
     cs.forEach(function (c, i) {
       c.setTransform(k, 0, 0, k, -B[0] * k, -B[1] * k); c.clearRect(B[0], B[1], B[2], B[3]); if (t <= 0) return; c.lineCap = c.lineJoin = "round";
