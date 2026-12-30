@@ -254,3 +254,21 @@ Look: THE SICKNESS ITSELF - green mist, black rot, flies creep over the land as 
 - Decay: the rot splits in two - a black seed beats like a heart, splits, two beat side by side and stay with a skull of mist above them.
 - Touch of death: the skull kisses it - a skull of mist sinks over the unit, breathes in its life and floats away.
 - Pandemic: it passes on - one enemy goes green and coughs, then the next, mist jumps from group to group, in each of them one falls.
+## Nebula cards (deck id stars; theme sky and web; his answers)
+Look: ONLY THE WEB - no spider at all, glowing threads run between the stars by themselves. Usual start: THE GROUND BECOMES SKY (the land there turns see-through like deep water, you look down into a night sky full of stars). Mood: wonder + precise (beautiful, vast, calm; lines, circles and orbits like an old star map being drawn). Still sign on units: A PIECE OF NIGHT SKY = a dark cloud of night with bright stars in it stays behind the group. The stars themselves stay on their spaces (looks from docs/map-art/effect-art.js).
+- Constellation Lore (big): the sky draws itself - the homeland turns into night sky, lines and circles of an old star map draw themselves, three stars light up, threads run between them, the spaces inside glow.
+- Red Supergiant: a giant rises - red glow deep in the sky, a huge red star rises, fills the space, shrinks onto its plate; the units' skin glows like embers and hardens.
+- White Dwarf: a white spark jumps - shoots out of the sky below and jumps from weapon to weapon, sharpening each one.
+- Brown Dwarf: a star that never caught fire - a heavy brown ball rises, glows for a moment, fails to light; it swallows the light around it, enemies turn dull, weapons sink.
+- Neutron Star: a spinning lighthouse - small blue star spins madly, beams at top and bottom; enemies step in, the beam sweeps across them once, one falls.
+- Nebula: new stars are born, of gold - pink and violet cloud blooms, lights turn in circles, grow and become gold coins that float to the capital.
+- Black Hole: pulls everything in - whirl with a black ball and a glowing ring; enemies lean against the pull, feet slide back, grass and leaves fly in.
+- Star Chart: a map draws itself - a compass of light draws circles and lines beside the capital, one point shines, a card rises from it, a star climbs up to a space.
+- Grand Design (big): the sky lies on the land - the whole map becomes night sky, huge circles and lines draw themselves over everything and click into place like clockwork, the stars at the crossings.
+- Frozen Sky: held by threads - the threads tighten, wrap around the enemies like flies in a web, covered in star frost.
+- Supernova: the stars fall in, then burst - threads pull tight, stars shrink, silent and dark for a moment, then all burst in rings of white, gold, violet; a faint coloured cloud is left.
+- Echo Star: it splits - the star trembles, stretches, splits in two, the second flies along a thread to its new space.
+- Stellar Drift: follows its orbit - a thin exact line with marks draws itself from space to space, the star glides along it and clicks into place.
+- Twin Stars: they dance around each other - rise on the border of two spaces, circle closer and faster joined by a thread, swing apart onto their spaces.
+- Stellar Gift: pick two from the sky - all six kinds circle in the sky beside the capital, two come out and become cards that fly to you.
+- Starfall Sky: three stars fall at once - night, three shooting stars with long tails, hit one after another, a different star rises in each crater, threads join them.
