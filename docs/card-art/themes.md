@@ -218,3 +218,21 @@ Look: no helpers, your own UNITS are the speed: they blur, leave copies behind, 
 - Rapid deployment: the gust throws the gate open, soldiers shoot out like arrows into the spaces of the homeland and stop with a skid. | Taxes: one rider races through the captured spaces, a coin jumps up at each and is pulled along, hard stop at the capital, the coins shoot past into the gate.
 - Onslaught: storm behind them, faster and faster, the ground breaks up, they smash through one enemy group and race on towards the next. | Forced march: bent over and out of breath, the gust hits from behind, it breathes in, straightens up, shoots off with a bang, ring of dust.
 - Evasive maneuvers: enemies strike again and again, only fading copies are hit. | Change of plans: a runner who looks like a POSTMAN (cap, bag) skids to a stop, hands over two cards, takes one back and is gone.
+## Fate cards (theme broken time; his answers)
+Look: nobody does it, time itself breaks, no clock, no helper. Usual start: the picture TEARS (flicker in pink and blue, slips apart into strips, something else shows through the gap). Mood: glitchy and broken only. Still sign: BROKEN PICTURE = the group stays slightly cut into strips with pink and blue edges, without moving.
+- Reroll: the hand glitches over - cards in a fan above the capital, the tear runs through, they slip into strips, flicker through pictures and snap together as different cards.
+- Favoured: the dice glitch - big dice show low numbers, flicker, break into strips, snap together on high ones, then your units strike.
+- Unlucky: the dice glitch - the enemies' high dice flicker, break into strips, snap together on low numbers.
+- Scry: two places overlap - your capital and theirs flicker into one another, their cards hang between both.
+- Premonition: seen, then prevented - the enemy card opens, its effect strikes your units, everything tears and runs backwards into the card, which breaks into strips and is gone.
+- Omen: five futures in strips - five upright strips above the capital, each shows a card, one pushes forward and becomes a real card, the others close again in order.
+- Unravel: rewound like a film - the group walks its way backwards in jerky jumps, dust goes back into the ground, at the start it freezes as a broken picture (stays).
+- Rewrite: the die is broken - a big die spins above the unit, flickers, glitches, every side shows the same number, highest or lowest (two versions).
+- Fated Ground: the space jumps back - enemies walk in, the border turns their colour, tear, jump back, yours again; broken edges stay along the border.
+- Reversal of fortune: a tear sweeps the map, behind it hidden Rogues and guardians stand with pink and blue edges.
+- Dowsing: the next minute shows through - tear above the capital with three flickering cards, one becomes real; pale doubles of the enemies walk ahead along their planned ways.
+- Future sight (biggest): the whole map rewinds - tear from edge to edge, all groups run backwards, colours washed out, stutter and jolt, then sharp again and ready.
+- Expedite Profit: grab it from the future - a tear shows your capital next turn with a heap of gold, half of the coins jump through, the heap there shrinks.
+- Dimension hop: the same fight elsewhere - clash, the picture jumps through snow, lava, night; back home the blows end differently.
+- Recall: strip by strip - the group breaks into strips top to bottom, flickers out and is put together at the capital.
+- Glitch look "A+B": bold wide strips with thick pink and blue edges AND wild (many jumps, the whole piece of map takes part).
