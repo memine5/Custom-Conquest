@@ -1,6 +1,6 @@
 /* ===== Illusion: a stage show without a showman. A crooked little theatre pops out of the ground, white gloves do the trick, a hat and a cane help ===== */
 (function () {
-var S = KIT.seg, up = fseg, L = [], CAP = ["cap1", "o", "c", { nr: 1 }], NR = { nr: 1 }, ZM = AZ.m, FT = ["foot", "o", "m"], EN = ["foot", "e", "m"];
+var S = KIT.seg, up = fseg, L = [], CAP = ["cap1", "o", "c", { nr: 1 }], NR = { nr: 1 }, ZM = AZ.m, FT = ["foot", "o", "m"], CT = ["vbcut", "o", "m"], EN = ["foot", "e", "m"];
 var F = function (n, x, y, f, Q, X) { var p = cp(n, x, y); return abf(p[0], p[1], f, Q || {}, X); }, dim = function (c, C, t, A, B, a) { aqdim(c, C.B, a * up(t, A, A + 0.6) * (1 - up(t, B, B + 0.5)), "22,10,30"); };
 var mrg = function (a, b) { return Object.assign({}, a, b, { k: Object.assign({}, a.k || {}, b.k || {}) }); }, idle = function (t, i) { return { y: -0.8 * Math.sin(t * 2.4 + i * 2) }; }, sq = function (t, T) { var v = t - T; return v < 0 || v > 0.35 ? {} : { sy: 1 - 0.14 * Math.sin((v / 0.35) * 3.14), sx: 1 + 0.08 * Math.sin((v / 0.35) * 3.14) }; };
 var ties = function (f) { return vbtie(f, ZM); }, ES = function (t, a, b) { return KIT.ez(S(t, a, b)); };
@@ -11,31 +11,28 @@ var home = function (c, t, A, B, p, z, k, X) { var u = up(t, A, B), h = cp(0, 0,
 var B1 = [258, 86, 124, 93], BW = [242, 64, 152, 114], BR = [4, 5, 6, 13, 14, 15], Y0 = 10, ON = 12;
 var bow = function (t, T) { return 24 * Math.sin(S(t, T, T + 0.8) * 3.14); };
 /* ---------- Stunt Double ---------- */
-var SU = [-0.5, 4.4];
 L.push({
   id: "illusion-stunt-double", n: "Stunt Double", k: 1, T: 5.4, hit: 3, b: B1, own: [5], bare: BR,
-  w: "A crooked little theatre pops up out of the ground round your unit. A white glove pulls a lever, and the unit drops through a trapdoor. In the same spot a flat painted copy of it flips up. The glove taps it, and it looks quite real. Only you see its top hat and strings, and the pale shadow of the real unit beside it.",
-  cast: [["foot", "o", "m", { clip: 1 }], ["foot", "o", "m", { sil: ["#f4ead2", "#f4ead2"], nr: 1 }], FT, ["foot", "o", "m", { sil: ["#8a7ab0", "#e9dcff"], nr: 1 }]],
-  at: function (t) { var f = ES(t, 1.75, 2.15), y = 118 * f * f, g = vbbo(S(t, 2.3, 2.65)), w = 1 - up(t, 3.05, 3.3), k = 5 * Math.sin((t - 2.6) * 16) * (1 - S(t, 2.6, 3.1)) * (t > 2.6 ? 1 : 0), P = { sy: Math.max(0.03, g), r: k }, st = Math.max(0, SU[1] - 0), e = up(t, 4.7, 5.2); return [F(5, 0, Y0 - 6, 1, mrg(idle(t, 0), { y: y, r: 0, k: t > 1.7 ? { "k-spear": [-26 * f, 28, 6], "k-shield": [-30 * f, -20, 11] } : {} }), { r: 1 - S(t, 1.7, 1.9), h: t >= 2.2 ? 1 : 0, c: 1 }), F(5, 0, Y0 - 5.4, 1, { sx: 1.13, sy: 1.07 * P.sy, r: k, o: w }, { h: t < 2.3 || w <= 0 ? 1 : 0 }), F(5, 0, Y0 - 6, 1, mrg(P, t > 3.05 ? mrg(sq(t, 3.05), idle(t - 3.4, 0)) : {}), { h: t < 2.3 ? 1 : 0, r: S(t, 3.1, 3.4) }), F(5, -17, Y0 - 9, 1, mrg(idle(t, 1), { o: 0.5 * e, x: 8 * (1 - e) }), { h: e <= 0 ? 1 : 0 })]; },
-  bk: function (c, t) { var p = cp(5, 0, Y0), u = vbu(t, 0.1, 4.2), tr = S(t, 1.66, 1.76) * (1 - S(t, 2.22, 2.32)); dim(c, this, t, 0, 4.3, 0.26); vbback(c, p[0], p[1], 1, u, t, { trap: tr }); if (t > 2.3 && t < 3.3) { c.save(); c.globalAlpha *= S(t, 2.45, 2.6) * (1 - S(t, 3.05, 3.25)); vbprop(c, p[0] + 9, p[1] - 14, 0.7); c.restore(); } },
+  w: "A crooked little theatre pops up out of the ground round your unit. A white glove pulls a lever, and the unit drops through a trapdoor. In the same spot a flat painted copy of it flips up. The glove taps it, and it looks quite real. When the theatre is gone, only you still see that it is cardboard, and the pale shadow of the real unit beside it.",
+  cast: [["foot", "o", "m", { clip: 1 }], CT, FT, ["foot", "o", "m", { sil: ["#8a7ab0", "#e9dcff"], nr: 1 }]],
+  at: function (t) { var f = ES(t, 1.75, 2.15), y = 118 * f * f, g = vbbo(S(t, 2.3, 2.65)), k = 5 * Math.sin((t - 2.6) * 16) * (1 - S(t, 2.6, 3.1)) * (t > 2.6 ? 1 : 0), P = { sy: Math.max(0.03, g), r: k }, tn = vbturn(t, 4.55), e = up(t, 4.7, 5.2); return [F(5, 0, Y0 - 6, 1, mrg(idle(t, 0), { y: y, r: 0, k: t > 1.7 ? { "k-spear": [-26 * f, 28, 6], "k-shield": [-30 * f, -20, 11] } : {} }), { r: 1 - S(t, 1.7, 1.9), h: t >= 2.2 ? 1 : 0, c: 1 }), F(5, 0, Y0 - 6, 1, t < 3.5 ? P : { sx: tn.w }, { h: t < 2.3 || (t > 3.05 && !tn.k) ? 1 : 0, r: S(t, 3.4, 3.6) }), F(5, 0, Y0 - 6, 1, mrg(mrg(sq(t, 3.05), idle(t - 3.4, 0)), t > 4.5 ? { sx: tn.w } : {}), { h: t <= 3.05 || tn.k ? 1 : 0, r: S(t, 3.1, 3.4) }), F(5, -17, Y0 - 9, 1, mrg(idle(t, 1), { o: 0.5 * e, x: 8 * (1 - e) }), { h: e <= 0 ? 1 : 0 })]; },
+  bk: function (c, t) { var p = cp(5, 0, Y0), u = vbu(t, 0.1, 4.2), tr = S(t, 1.66, 1.76) * (1 - S(t, 2.22, 2.32)); dim(c, this, t, 0, 4.3, 0.26); vbback(c, p[0], p[1], 1, u, t, { trap: tr }); },
   fx: function (c, t) {
     var p = cp(5, 0, Y0), l = up(t, 1.45, 1.66), lx = p[0] + 56, u = S(t, 0.95, 1.15) * (1 - S(t, 2.6, 2.8)), r = -0.6 + 1.2 * l, h = [lx + Math.sin(r) * 30, p[1] - 8 - Math.cos(r) * 30]; if (u > 0) { c.save(); c.globalAlpha *= u; KIT.trail(c, [[lx, p[1] - 6], h], BA.o, 9); KIT.trail(c, [[lx, p[1] - 6], h], VB.g, 4.6); sfil(c, "M" + (lx - 12) + " " + (p[1] - 1) + "L" + (lx - 8) + " " + (p[1] - 11) + "H" + (lx + 8) + "L" + (lx + 12) + " " + (p[1] - 1) + "Z", VB.wd, 3); eoval(c, h[0], h[1], 7.4, 7.4, BA.o); eoval(c, h[0], h[1], 5, 5, VB.r); c.restore(); }
     vbfront(c, p[0], p[1], 1, vbu(t, 0.1, 4.2), t); vbcoin(c, t, 1.05, 2.25, h[0] + 20, h[1] - 4, 0.62, -78, 1, PTP.hold); var a = S(t, 2.75, 3), y = p[1] - 66 - 26 * (1 - a) + 20 * abump(t, 2.92, 3.05, 3.08, 3.25); vbcoin(c, t, 2.6, 3.6, p[0] + 26, y - 26, 0.62, 206, 1, PTP.point); vbtwink(c, t, 3.05, p[0] + 6, p[1] - 52, 34); vbpuff(c, t, 2.26, p[0], p[1] - 18, 40);
   },
-  st: function (c, t) { vbcopy(c, this.at(t)[2], ZM, t, up(t, 4.6, 5.2)); },
 });
 /* ---------- Doppelgangers ---------- */
 L.push({
   id: "illusion-doppelgangers", n: "Doppelgangers", k: 1, T: 5.2, hit: 2.6, b: BW, own: [5], bare: BR,
-  w: "The little theatre pops up. Two gloves let a giant top hat drop over your unit. It wobbles, something bumps inside, and when the gloves lift it, three of them stand there and look at one another in surprise. Only you see that the two false ones wear a top hat and hang on strings.",
-  cast: [FT, FT, FT],
-  at: function (t) { var s = vbbo(S(t, 2.55, 3)), l = t > 2.95 && t < 4.2; return [0, -1, 1].map(function (q, i) { var j = i ? 7 * abump(t, 2.95 + i * 0.12, 3.05 + i * 0.12, 3.08 + i * 0.12, 3.2 + i * 0.12) : 6 * abump(t, 3.35, 3.45, 3.48, 3.6), f = i ? (l && t < 3.7 ? -q : 1) : l && t > 3.3 && t < 3.75 ? -1 : 1; return F(5, 21 * q * s, Y0 - 6 + (i ? 0 : 2) * s, f || 1, mrg(idle(t, i), { y: -j * 1.6, k: l ? { "k-spear": [-12 * (i ? 1 : 0.4), 28, 6] } : {} }), { h: (i && t < 2.5) || (t > 1.6 && t < 2.45) ? 1 : 0 }); }); },
+  w: "The little theatre pops up. Two gloves let a giant top hat drop over your unit. It wobbles, something bumps inside, and when the gloves lift it, three of them stand there and look at one another in surprise. Then two of them turn, and only you see it: they are painted cardboard.",
+  cast: [FT, FT, FT, CT, CT],
+  at: function (t) { var tn = vbturn(t, 4.35), s = vbbo(S(t, 2.55, 3)), l = t > 2.95 && t < 4.2; return [0, -1, 1, -1, 1].map(function (q, i) { var cut = i > 2; if (cut) return F(5, 21 * q * s, Y0 - 6, 1, { sx: tn.w }, { h: tn.k ? 0 : 1 }); var j = i ? 7 * abump(t, 2.95 + i * 0.12, 3.05 + i * 0.12, 3.08 + i * 0.12, 3.2 + i * 0.12) : 6 * abump(t, 3.35, 3.45, 3.48, 3.6), f = i ? (l && t < 3.7 ? -q : 1) : l && t > 3.3 && t < 3.75 ? -1 : 1; return F(5, 21 * q * s, Y0 - 6 + (i ? 0 : 2) * s, f || 1, mrg(idle(t, i), { y: -j * 1.6, k: l ? { "k-spear": [-12 * (i ? 1 : 0.4), 28, 6] } : {} }, i && t > 4.3 ? { sx: tn.w } : {}), { h: (i && (t < 2.5 || tn.k)) || (t > 1.6 && t < 2.45) ? 1 : 0 }); }); },
   bk: function (c, t) { var p = cp(5, 0, Y0); dim(c, this, t, 0, 4, 0.26); vbback(c, p[0], p[1], 1.2, vbu(t, 0.1, 4), t); },
   fx: function (c, t) {
     var p = cp(5, 0, Y0), d = S(t, 1.25, 1.55), g = up(t, 2.45, 2.95), y = p[1] - 11 - 130 * (1 - d * d) - 140 * g, w = 8 * Math.sin(t * 22) * abump(t, 1.6, 1.75, 2.2, 2.45), a = S(t, 1.0, 1.2) * (1 - S(t, 3.05, 3.3)); if (a > 0) { vbhat(c, p[0], y - 4 * Math.abs(Math.sin(t * 22)) * abump(t, 1.6, 1.75, 2.2, 2.4), 1.72, w, 1, { a: a }); [-1, 1].forEach(function (s) { vbglove(c, p[0] + s * 72, y - 6, 0.6, s * -62, -s, PTP.hold, { a: a * (1 - 0) }); }); }
     vbpuff(c, t, 1.52, p[0], p[1] - 8, 58); vbpuff(c, t, 2.48, p[0], p[1] - 34, 74); vbfront(c, p[0], p[1], 1.2, vbu(t, 0.1, 4), t); [-1, 1].forEach(function (s) { vbtwink(c, t, 2.75 + (s > 0 ? 0.12 : 0), p[0] + s * 48, p[1] - 70, 26); });
   },
-  st: function (c, t) { var A = this.at(t), u = up(t, 4.4, 4.9); vbcopy(c, A[1], ZM, t, u); vbcopy(c, A[2], ZM, t, u, 92, 3); },
 });
 /* ---------- Glamor ---------- */
 var BC = [234, 62, 168, 126], GW = [["wizard", 1.35, 1.95], ["fighter", 2.0, 2.6], ["dragon", 2.65, 9]], GX = [-52, -20, 0];
@@ -66,16 +63,15 @@ L.push({
 /* ---------- Sleight of Hand ---------- */
 L.push({
   id: "illusion-sleight-of-hand", n: "Sleight of Hand", k: 1, T: 5.4, hit: 2.4, b: BC, own: [0, 4, 5, 13, 14], bare: BR,
-  w: "Beside your capital the theatre pops up. One glove fans out five cards with little soldiers on them. The other glove passes over them, and one after another they slip up its cuff. The fan still shows five soldiers, but they are only painted. One of them winks. The top hat reminds you that your copies are not real.",
-  cast: [CAP], at: function () { return [F(0, 0, 0, 1)]; },
+  w: "Beside your capital the theatre pops up. One glove fans out five cards with little soldiers on them. The other glove passes over them, and one after another they slip up its cuff. The fan still shows five soldiers, but they are only painted. One of them winks. Then a cardboard soldier pops up beside your capital: only you see that it is not real.",
+  cast: [CAP, CT], at: function (t) { return [F(0, 0, 0, 1), F(4, 6, 0, 1, { sy: Math.max(0.03, vbbo(S(t, 4.65, 5))) }, { h: t < 4.65 ? 1 : 0 })]; },
   bk: function (c, t) { var p = cp(5, 17, Y0 + 5); dim(c, this, t, 0, 4.4, 0.26); vbback(c, p[0], p[1], 1.28, vbu(t, 0.05, 4.4), t); },
   fx: function (c, t) {
-    var p = cp(5, 17, Y0 + 5), f = up(t, 1.0, 1.4) * (1 - up(t, 4.05, 4.35)), g = [p[0] - 2, p[1] - 30], m = S(t, 1.65, 3.1), hx = p[0] + 92 - 184 * m, hy = p[1] - 104 - 14 * Math.sin(m * 3.14), i; vbfront(c, p[0], p[1], 1.28, vbu(t, 0.05, 4.4), t);
+    var p = cp(5, 17, Y0 + 5), f = up(t, 1.0, 1.4) * (1 - up(t, 4.05, 4.35)), g = [p[0] - 2, p[1] - 30], m = S(t, 1.65, 3.1), hx = p[0] + 92 - 184 * m, hy = p[1] - 104 - 14 * Math.sin(m * 3.14), i; vbfront(c, p[0], p[1], 1.28, vbu(t, 0.05, 4.4), t); var k = cp(4, 6, 0); vbpuff(c, t, 4.6, k[0], k[1] - 8, 34);
     if (f > 0) { for (i = 0; i < 5; i++) { var a = (i - 2) * 27 * f, r = a / 57.3, x = g[0] + Math.sin(r) * 62, y = g[1] - Math.cos(r) * 54, d = hx < x + 4; vbcard(c, x, y, 0.92 * (0.4 + 0.6 * f), a, d ? "flat" : "soldier", { wink: i === 1 && t > 3.3 ? (abump(t, 3.45, 3.55, 3.85, 3.95) > 0.4 ? 1 : 0.1) : 0 }); } vbglove(c, g[0], g[1] + 8, 0.74, 4, 1, ptmix(PTP.hold, PTP.hold, 0), { a: Math.min(1, f * 1.5) }); }
     var h = S(t, 1.35, 1.6) * (1 - S(t, 3.25, 3.5)); if (h > 0) vbglove(c, hx, hy, 0.78, 158, 1, VBP.paper, { a: h });
     for (i = 0; i < 5; i++) { var a2 = (i - 2) * 27 / 57.3, x2 = g[0] + Math.sin(a2) * 62, y2 = g[1] - Math.cos(a2) * 54, T = 1.65 + 1.45 * (p[0] + 88 - x2) / 184, u = S(t, T, T + 0.4); if (u > 0 && u < 1) vbcard(c, x2 + (hx - 16 - x2) * u, y2 + (hy - 44 - y2) * u, 0.9 * (1 - 0.62 * u), a2 * 57.3 * (1 - u) - 30 * u, "soldier", { glow: 0.6 }); }
   },
-  st: function (c, t) { var h = cp(4, 4, 6), u = up(t, 4.6, 5.1), i; for (i = 0; i < 1; i++) if (u > 0) { var x = h[0], y = h[1] - 28 + 2 * Math.sin(t * 2); vbstr(c, [[x - 14, y - 20], [x + 14, y - 20]], t, u, 80); c.save(); c.globalAlpha *= u; vbcard(c, x, y, 0.72, 4 * Math.sin(t * 1.7), "soldier"); vbhat(c, x, y - 25, 0.52, 6 + 4 * Math.sin(t * 1.7), 1); c.restore(); } },
 });
 /* ---------- Levitation ---------- */
 var LG = [[-20, 0], [20, 0], [0, 3]];
@@ -111,10 +107,10 @@ var MU2 = [[-14, -8], [-16, 9]], ME = [[-16, -9, 0], [-14, 10, 0], [5, -5, 1], [
 L.push({
   id: "illusion-misdirection", n: "Misdirection", k: 2, T: 5.2, hit: 2.7, b: [382, 192, 176, 132], own: [27], foes: [28], bare: [27, 28, 29, 40, 41],
   w: "Behind the enemy's back the little theatre pops up, and on it stands your group: painted on cardboard. A glove rings a bell. Half of the enemies turn round, roar and charge at it, straight through the cardboard, and end up in a heap. They won't be hitting anyone this time.",
-  cast: [FT, FT].concat(ME.map(function () { return EN; }), [["foot", "o", "m", { sil: ["#f4ead2", "#f4ead2"], nr: 1 }], ["foot", "o", "m", NR], ["foot", "o", "m", { sil: ["#f4ead2", "#f4ead2"], nr: 1 }], ["foot", "o", "m", NR]]),
+  cast: [FT, FT].concat(ME.map(function () { return EN; }), [["vbcut", "o", "m", NR], ["vbcut", "o", "m", NR]]),
   at: function (t) {
     var o = MU2.map(function (q, i) { return F(27, q[0], q[1], 1, idle(t, i)); }); ME.forEach(function (q, i) { if (!q[2]) return o.push(F(28, q[0], q[1], t > 3 && t < 4 ? 1 : -1, idle(t, i))); var T = MS[i - 2], u = S(t, T, T + 0.75), e = u * u * (3 - 2 * u), d = up(t, T + 0.75, T + 0.95), b = up(t, 4.15 + i * 0.1, 4.45 + i * 0.1), w = t > 1.5; o.push(F(28, q[0] + 57 * e, q[1] + 3 * e, w ? 1 : -1, mrg(mrg(idle(t, i), u > 0 && u < 1 ? abrun(t, 1, i) : {}), { y: u > 0 && u < 1 ? abrun(t, 1, i).y : -8 * abump(t, 1.5, 1.6, 1.62, 1.75) + 9 * d * (1 - b), r: 78 * d * (1 - b) + (u > 0 && u < 1 ? 7 : 0) + 5 * Math.sin(t * 9) * b * (1 - S(t, 4.6, 5)) }))); });
-    [[-8, -1], [12, 2]].forEach(function (q, i) { var T = MS[i] + 0.5, g = vbbo(S(t, 0.95 + i * 0.1, 1.25 + i * 0.1)), k = S(t, T, T + 0.45), w = 4 * Math.sin(t * 9 + i) * (k > 0 ? 0 : 1) * abump(t, 1.2, 1.3, 1.5, 2), P = { r: w + 88 * k * (i ? 1 : 1), o: 1 - S(k, 0.75, 1), y: -14 * Math.sin(k * 3.14), x: 26 * k }, h = g <= 0 || k >= 1 ? 1 : 0; o.push(F(29, q[0], q[1] + 0.6, -1, mrg(P, { sx: 1.13, sy: 1.07 * Math.max(0.03, g), x: -P.x }), { h: h })); o.push(F(29, q[0], q[1], -1, mrg(P, { sy: Math.max(0.03, g), x: -P.x }), { h: h })); }); return o;
+    [[-8, -1], [12, 2]].forEach(function (q, i) { var T = MS[i] + 0.5, g = vbbo(S(t, 0.95 + i * 0.1, 1.25 + i * 0.1)), k = S(t, T, T + 0.45), w = 4 * Math.sin(t * 9 + i) * (k > 0 ? 0 : 1) * abump(t, 1.2, 1.3, 1.5, 2), P = { r: w + 88 * k * (i ? 1 : 1), o: 1 - S(k, 0.75, 1), y: -14 * Math.sin(k * 3.14), x: 26 * k }, h = g <= 0 || k >= 1 ? 1 : 0; o.push(F(29, q[0], q[1], -1, mrg(P, { sy: Math.max(0.03, g), x: -P.x }), { h: h })); }); return o;
   },
   bk: function (c, t) { var p = cp(29, 2, 7); dim(c, this, t, 0, 4, 0.22); vbback(c, p[0], p[1], 0.92, vbu(t, 0.05, 2.75), t); },
   fx: function (c, t) {
@@ -210,16 +206,15 @@ var HC = [[5, 0, 2], [13, -1, 2], [14, 3, 4]], HW2 = [[1.55, 1.95, 1, 2], [1.98,
 var cupAt = function (t, i) { var at = [0, 1, 2], P = HC.map(function (q) { return cp(q[0], q[1], q[2]); }), r = P[i]; HW2.some(function (w) { var a = at.indexOf(w[2]), b = at.indexOf(w[3]), u = S(t, w[0], w[1]); if (u < 1) { if (u > 0 && (i === a || i === b)) { var s = i === a ? 1 : -1, x = P[i === a ? w[2] : w[3]], y = P[i === a ? w[3] : w[2]], e = u * u * (3 - 2 * u), h = Math.sin(u * 3.14), m = Math.hypot(y[0] - x[0], y[1] - x[1]); r = [x[0] + (y[0] - x[0]) * e - ((y[1] - x[1]) / m) * 26 * h * s, x[1] + (y[1] - x[1]) * e + ((y[0] - x[0]) / m) * 26 * h * s]; } else r = P[at[i]]; return true; } at[a] = w[3]; at[b] = w[2]; r = P[at[i]]; }); return r; };
 L.push({
   id: "illusion-hall-of-mirrors", n: "Hall of Mirrors", k: 2, T: 5.9, hit: 3.7, b: [238, 104, 176, 132], own: [5, 13, 14], bare: [4, 5, 6, 13, 14, 15, 24, 25, 26, 27],
-  w: "The gloves drop a giant cup over your group, and two empty ones on the spaces next to it. Now watch closely! The cups change places, faster and faster, until nobody knows where the group is. Up they go, and there it stands: under every one of the three. Only you see the top hats and strings on the copies.",
-  cast: [].concat.apply([], HC.map(function () { return [FT, FT]; })),
-  at: function (t) { var o = []; HC.forEach(function (q, i) { H2.forEach(function (d, j) { var on = t < 1.12 ? i === 2 : t > 3.55, l = t > 3.7 && t < 4.6; o.push(F(q[0], q[1] + d[0], q[2] + d[1], l && Math.sin((t - 3.7) * 7 + i * 2 + j) > 0.3 ? -1 : 1, mrg(idle(t, i + j), t > 3.55 ? sq(t, 3.6 + i * 0.08) : { r: t > 0.6 && t < 1.1 ? 4 * Math.sin(t * 9) : 0 }), { h: on ? 0 : 1 })); }); }); return o; },
+  w: "The gloves drop a giant cup over your group, and two empty ones on the spaces next to it. Now watch closely! The cups change places, faster and faster, until nobody knows where the group is. Up they go, and there it stands: under every one of the three. Two of the groups turn, and only you see it: they are painted cardboard.",
+  cast: [].concat.apply([], HC.map(function () { return [FT, FT, CT, CT]; })),
+  at: function (t) { var o = [], tn = vbturn(t, 4.85); HC.forEach(function (q, i) { var cp2 = i !== 1; H2.forEach(function (d, j) { var on = t < 1.12 ? i === 2 : t > 3.55, l = t > 3.7 && t < 4.6; o.push(F(q[0], q[1] + d[0], q[2] + d[1], l && Math.sin((t - 3.7) * 7 + i * 2 + j) > 0.3 ? -1 : 1, mrg(idle(t, i + j), t > 3.55 ? sq(t, 3.6 + i * 0.08) : { r: t > 0.6 && t < 1.1 ? 4 * Math.sin(t * 9) : 0 }, cp2 && t > 4.8 ? { sx: tn.w } : {}), { h: on && !(cp2 && tn.k) ? 0 : 1 })); }); H2.forEach(function (d) { o.push(F(q[0], q[1] + d[0], q[2] + d[1], 1, { sx: tn.w }, { h: cp2 && tn.k ? 0 : 1 })); }); }); return o; },
   bk: function (c, t) { dim(c, this, t, 0, 4.5, 0.26); },
   fx: function (c, t) {
     var Q = [0, 1, 2].map(function (i) { var p = cupAt(t, i), d = S(t, 0.75 + (2 - i) * 0.12, 1.08 + (2 - i) * 0.12), g = up(t, 3.55 + i * 0.08, 4.0 + i * 0.08); return { i: i, x: p[0], y: p[1] + 4, h: 150 * (1 - d * d) + 150 * g, a: S(t, 0.7 + (2 - i) * 0.12, 0.85 + (2 - i) * 0.12) * (1 - S(g, 0.65, 1)) }; }).sort(function (a, b) { return a.y - b.y; }), w = HW2.filter(function (q) { return t >= q[0] - 0.05 && t < q[1]; })[0], mv = w ? S(t, w[0], w[1]) : 0; Q.forEach(function (q) { if (q.a <= 0) return; c.save(); c.globalAlpha *= q.a; vbcup(c, q.x, q.y - q.h, 0.98, 0); c.restore(); });
     [0, 1, 2].forEach(function (i) { var p = cp(HC[i][0], HC[i][1], HC[i][2]); vbpuff(c, t, 1.06 + (2 - i) * 0.12, p[0], p[1], 52); vbpuff(c, t, 3.55 + i * 0.08, p[0], p[1] - 20, 62); }); var a = S(t, 1.3, 1.5) * (1 - S(t, 4.0, 4.25)), at = [0, 1, 2], me = [0, 1]; HW2.forEach(function (q) { if (t >= q[1]) { var x = at.indexOf(q[2]), y = at.indexOf(q[3]); at[x] = q[3]; at[y] = q[2]; } else if (q === w) me = [at.indexOf(q[2]), at.indexOf(q[3])]; });
     if (a > 0) { if (!w) me = t < 2 ? [1, 2] : [1, 0]; me.map(function (i) { return Q.filter(function (q) { return q.i === i; })[0]; }).sort(function (a, b) { return a.x - b.x; }).forEach(function (q, j) { var s = j ? 1 : -1; vbglove(c, q.x + s * 8, q.y - q.h - 104, 0.7, 180 - s * 14, s, PTP.hold, { a: a }); }); }
   },
-  st: function (c, t) { var A = this.at(t), u = up(t, 4.9, 5.4); [0, 1, 4, 5].forEach(function (i) { vbcopy(c, A[i], ZM, t, u, 74, i); }); },
 });
-CARDS.illusion = { n: "Illusion", style: "mist", home: "mist", vibe: "A stage show without a showman. A crooked little theatre pops out of the ground, and white gloves with nobody in them do the trick, with a top hat and a cane. It is playful, and a little bit wrong. When an effect lasts, only you see the puppet strings.", list: L };
+CARDS.illusion = { n: "Illusion", style: "mist", home: "mist", vibe: "A stage show without a showman. A crooked little theatre pops out of the ground, and white gloves with nobody in them do the trick, with a top hat and a cane. It is playful, and a little bit wrong. Your illusory copies are painted cardboard, and puppet strings show every other effect that lasts. Only you see that.", list: L };
 })();

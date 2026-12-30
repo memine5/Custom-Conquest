@@ -310,4 +310,4 @@ Look: ONLY GLOVES, HAT AND CANE run the show (two white gloves float in the air 
 - Mind Reader: hat and crystal ball - your glove hides a number under the hat, the other glove circles over a crystal ball, a number lights up, the hat is lifted; right: coins for both, wrong: the hat overflows with coins for you. Two versions.
 - Hall of Mirrors: HIS OWN IDEA: "Cup game with the groups swapping around then revealed that there is three more" (three big cups over three spaces, wild swapping, lifted: three groups).
 
-Illusory copies keep their top hat (his wish): every copy wears a top hat besides the strings, seen only by its owner, as in the game (Stunt Double, Doppelgangers, Hall of Mirrors, Sleight of Hand).
+Illusory copies are painted cardboard cut-outs (his wish, instead of a hat): the unit in its own colours with a thick cream edge and a small wooden stand, seen only by the owner; no strings on copies (strings = every other lasting effect). When a copy is hit or vanishes it tips over flat and is gone in a small puff of purple smoke. The same in the game with Enhanced visuals on; the emoji look keeps the top hat.
