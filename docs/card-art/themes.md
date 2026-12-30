@@ -316,8 +316,8 @@ Disguised units (his wish; Glamor, the Abyssal forms of Salt, Smoke and Mirrors;
 ## Drawing and discarding, all decks (page first, then the game; with Enhanced visuals only)
 All about 1.5 s. Several cards drawn at once = ONE scene that brings them all. Treasure cards get their own; Trophy cards follow the deck of their boss. Built in steps.
 - Salt: draw = tentacles rise out of black water and hand the cards up, dripping | discard = a tentacle wraps the card, squeezes it and drags it under, bubbles
-- Stone: draw = little golems march in with the cards on their heads, set them down, wipe their brows | discard = a golem swings its hammer once, big chunks and dust
-- Smoke: draw = shadows with pale slit eyes rise, pull the cards out of their cloaks, slide back | discard = the card's own shadow comes loose, opens its eyes, wraps it, pulls it flat into the ground
+- Stone: draw = little golems march in with the cards on their heads, set them down, wipe their brows | discard = one of the same little golems (same size, no moustache) leaps and swings its hammer once, big chunks and dust
+- Smoke: draw = each card flies in as a rolling ball of smoke that billows out and takes shape as the card | discard = a shadow dagger pins the card, it turns to smoke from the hole outward, the dagger fades
 - Spark: draw = a heap of ash glows and bursts, the cards shoot up burning backwards until whole | discard = a spark lands on a corner, the fire eats through with a glowing edge, black ash falls
 - Nature: draw = thick vines grow up, a bud opens at the end of each with a card inside, vines sink back | discard = thorny vines grow over it from both sides, pull tight, crush it, drag it into the ground
 - Beast: draw = one drum beat, a wolf spirit leaps through the hand and drops the cards | discard = a jaguar spirit leaps past, one swipe, four strips, glowing claw marks for a moment

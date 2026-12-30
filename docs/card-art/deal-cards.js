@@ -12,25 +12,40 @@ var DL = {};
 
 /* ---------- Salt ---------- */
 var WA = ["#0b2c30", "#174a4f"];
+/* a fat smooth tentacle along P: thick at its root w0, w1 at the tip, s = side of the pale belly with the suckers, R = [[from, to]] only these parts of it (by point), so that a part can be drawn again in front of a card without a seam */
+function tent(c, P, w0, w1, s, R) {
+  var N = P.length - 1, n, i, J = [], d = 0; if (N < 2) return;
+  for (i = 0; i <= N; i++) { var a = P[Math.max(0, i - 2)], b = P[Math.min(N, i + 2)], x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1, k = i / N; if (i) d += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); J.push({ x: P[i][0], y: P[i][1], nx: (-y / l) * s, ny: (x / l) * s, w: w1 + (w0 - w1) * Math.pow(1 - k, 0.8), d: d, r: Math.atan2(y, x) }); }
+  (R || [[0, N]]).forEach(function (q) {
+    var A = Math.max(0, q[0]), B = Math.min(N, q[1]), strip = function (f, g, col, ex) { ex = ex || 0; c.beginPath(); for (n = A; n <= B; n++) { i = J[n]; c[n === A ? "moveTo" : "lineTo"](i.x + i.nx * (i.w * f - ex), i.y + i.ny * (i.w * f - ex)); } for (n = B; n >= A; n--) { i = J[n]; c.lineTo(i.x + i.nx * (i.w * g + ex), i.y + i.ny * (i.w * g + ex)); } c.closePath(); c.fillStyle = col; c.fill(); }, tip = J[N]; if (B - A < 1) return;
+    if (B === N) eoval(c, tip.x, tip.y, tip.w / 2 + 2.6, tip.w / 2 + 2.6, BA.o); strip(-0.5, 0.5, BA.o, 2.6); if (B === N) eoval(c, tip.x, tip.y, tip.w / 2, tip.w / 2, "#23614c"); strip(-0.5, 0.5, "#23614c"); strip(-0.5, -0.08, "#32805f"); strip(-0.36, -0.2, "#5fb48a"); strip(0.12, 0.5, "#a9dcbc"); strip(0.09, 0.15, "#17463a");
+    var nx = 10; for (n = 0; n <= B; n++) { i = J[n]; if (i.d < nx) continue; nx = i.d + i.w * 0.56 + 2.5; if (n < A || i.w < 7) continue; c.save(); c.translate(i.x + i.nx * i.w * 0.33, i.y + i.ny * i.w * 0.33); c.rotate(i.r); eoval(c, 0, 0, i.w * 0.2 + 1, i.w * 0.145 + 1, "#17463a"); eoval(c, 0, 0, i.w * 0.2, i.w * 0.145, "#f0fbef"); eoval(c, 0, 0, i.w * 0.095, i.w * 0.065, "#3f8a74"); c.restore(); }
+  });
+}
+/* the curled end of a tentacle: points of a spiral that starts at x, y in the direction a (degrees) */
+function curl(x, y, a, r, dir) { var o = [], i, q = (a * Math.PI) / 180; for (i = 0; i < 6; i++) { q += dir * 0.95; r *= 0.84; x += Math.cos(q) * r; y += Math.sin(q) * r; o.push([x, y]); } return o; }
+function wrig(P, t, a, i0) { var N = P.length - 1; return P.map(function (p, i) { var k = Math.max(0, (i - (i0 || 0)) / N), w = Math.sin(t * 9 - i * 0.22) * a * k; return [p[0] + w * 0.6, p[1] + w]; }); }
 DL.sleet = {
-  draw: { hit: 0.85, w: "Black water seeps along the edge of the screen. A wet green tentacle rises for each card, holds it up dripping, sets it down in your hand and slides back into the deep.",
+  draw: { hit: 0.85, w: "Black water seeps along the edge of the screen. For each card two wet tentacles rise out of it, hold the card up by its sides, dripping, set it down in your hand, let go and slide back into the deep.",
     fx: function (c, t, G) {
-      var b = box(G, G.N), wu = up(t, 0, 0.25) * (1 - up(t, 1.25, 1.5)); pool(c, G, b[0] - 40, b[1] + 40, wu, t, WA);
-      G.N.forEach(function (i, j) {
-        var k = G.k[i], T = t - 0.06 * j, y = akf(T, [0.1, G.B + k.h * 0.6, 0.62, k.y - 62, 0.78, k.y - 54, 0.96, k.y]), r = 5 * Math.sin(T * 7) * (1 - S(T, 0.7, 0.95)), s = i % 2 ? 1 : -1, hold = 1 - 0.55 * up(T, 0.96, 1.1), dn = 230 * up(T, 1.04, 1.36), X = k.x, W = k.w / 2, H = k.h / 2;
-        if (T <= 0.1) return; dput(c, G, i, { y: y, r: r * s }); if (dn >= 229) return;
-        var P = dline([[X - s * W * 0.3, G.B + 40], [X - s * (W + 10), y + H + 14 + dn * 0.5], [X - s * (W + 17), y + H * 0.42 + dn], [X - s * W * 0.55, y + H * 0.2 + dn], [X + s * W * 0.1, y + H * 0.36 + dn], [X + s * W * 0.62, y + H * 0.24 + dn], [X + s * W * 0.7, y - H * 0.06 + dn], [X + s * W * 0.4, y - H * 0.1 + dn]], 5); slimb(c, dpre(P, hold), 25, 8, s);
-        drops(c, T, 0.5, X, y + H, k.w * 0.8, 6, "#4fb3a8");
-      });
-      splash(c, t, 0.14, (b[0] + b[1]) / 2, G.B, 130, 9, "#4fb3a8");
+      var b = box(G, G.N), wu = up(t, 0, 0.25) * (1 - up(t, 1.25, 1.5));
+      var one = function (i, j, front) {
+        var k = G.k[i], T = t - 0.06 * j, y = akf(T, [0.08, G.B + k.h * 0.62, 0.58, k.y - 60, 0.76, k.y - 52, 0.96, k.y]), r = 4 * Math.sin(T * 7) * (1 - S(T, 0.7, 0.95)) * (j % 2 ? 1 : -1), off = up(T, 0.98, 1.12), dn = 260 * Math.pow(S(T, 1.06, 1.4), 1.6), X = k.x, W = k.w / 2, H = k.h / 2; if (T <= 0.08) return;
+        [-1, 1].forEach(function (s) {
+          if (dn >= 258) return; var o = 26 * off, yy = y + dn + (s > 0 ? -16 : 10), e = X + s * (W + 9 + o), f = X + s * (W - 26 + o * 1.6), P = dline([[X + s * 14, G.B + 60 + dn], [X + s * 20, y + H * 0.9 + dn * 0.6 + 20], [X + s * W * 0.72, yy + H * 0.42], [e, yy + H * 0.04], [X + s * (W + 1 + o), yy - H * 0.22], [f, yy - H * 0.16]].concat(curl(f, yy - H * 0.16, s > 0 ? 170 : 10, 15, -s)), 5); P = wrig(P, T + s, 3, 22);
+          tent(c, P, 30, 6, -s, front ? [[15, 99]] : [[0, 16]]);
+        });
+        if (!front) dput(c, G, i, { y: y, r: r }); else drops(c, T, 0.45, X, y + H, k.w * 0.8, 7, "#4fb3a8");
+      };
+      G.N.forEach(function (i, j) { one(i, j, 0); one(i, j, 1); }); pool(c, G, b[0] - 50, b[1] + 50, wu, t, WA); G.N.forEach(function (i, j) { splash(c, t, 0.14 + 0.06 * j, G.k[i].x, G.B, 80, 7, "#4fb3a8"); splash(c, t, 1.18 + 0.05 * j, G.k[i].x, G.B, 46, 5, "#4fb3a8"); });
     } },
-  disc: { hit: 0.62, w: "A tentacle shoots up, winds round the card and squeezes until it bends. Then it drags the card down into the black water. A few bubbles, gone.",
+  disc: { hit: 0.62, w: "A thick tentacle shoots up, winds round the card twice and squeezes until it bends. Then it drags the card down into the black water. A few bubbles, gone.",
     fx: function (c, t, G) {
-      var i = G.d, k = G.k[i], sq = up(t, 0.42, 0.62), dn = 300 * Math.pow(S(t, 0.72, 1.12), 2), y = k.y - 16 * up(t, 0.2, 0.45) + dn, x = k.x + 3 * Math.sin(t * 60) * abump(t, 0.42, 0.5, 0.66, 0.74), W = (k.w / 2) * (1 - 0.26 * sq), H = k.h / 2, u = up(t, 0.03, 0.42), r = -7 * sq, wu = up(t, 0, 0.2) * (1 - up(t, 1.25, 1.5));
-      var L = [[0, dline([[x - W * 0.2, G.B + 40], [x - W - 16, y + H + 6], [x - W - 15, y + H * 0.62]], 7)], [1, dline([[x - W - 15, y + H * 0.62], [x - W * 0.6, y + H * 0.36], [x + W * 0.4, y + H * 0.42], [x + W + 13, y + H * 0.16]], 7)], [0, dline([[x + W + 13, y + H * 0.16], [x + W * 0.4, y - H * 0.1], [x - W * 0.5, y - H * 0.04], [x - W - 12, y - H * 0.22]], 6)], [1, dline([[x - W - 12, y - H * 0.22], [x - W * 0.4, y - H * 0.46], [x + W * 0.35, y - H * 0.34], [x + W * 0.72, y - H * 0.6], [x + W * 0.3, y - H * 0.74]], 6)]], fn = function (P, a, b) { slimb(c, P, 27 - 18 * a, 27 - 18 * b, 1); };
-      if (dn < 290) { wind(L, u, 0, fn); dput(c, G, i, { x: x, y: y, sx: 1 - 0.26 * sq, r: r, sy: 1 + 0.04 * sq, tint: ["#0b2c30", 0.35 * sq] }); wind(L, u, 1, fn); }
-      pool(c, G, k.x - 120, k.x + 120, wu, t, WA); splash(c, t, 0.05, k.x - 20, G.B, 70, 7, "#4fb3a8"); splash(c, t, 1, k.x, G.B, 100, 9, "#4fb3a8");
-      for (var n = 0; n < 5; n++) { var v = S(t, 1.02 + n * 0.05, 1.32 + n * 0.04), q = [k.x + (n - 2) * 22, G.B - 10 - 60 * v], R = (6 + 3 * rnd(n)) * Math.sin(v * 3.1); if (v > 0 && v < 1) { eoval(c, q[0], q[1], R + 1.8, R + 1.8, BA.o); eoval(c, q[0], q[1], R, R, "#a9e2d6"); eoval(c, q[0] - R * 0.3, q[1] - R * 0.3, R * 0.3, R * 0.3, "#fff"); } }
+      var i = G.d, k = G.k[i], sq = up(t, 0.44, 0.64), dn = 330 * Math.pow(S(t, 0.74, 1.14), 2), y = k.y - 16 * up(t, 0.2, 0.45) + dn, x = k.x + 3 * Math.sin(t * 60) * abump(t, 0.44, 0.52, 0.68, 0.76), W = (k.w / 2) * (1 - 0.3 * sq), H = k.h / 2, u = up(t, 0.03, 0.46), r = -7 * sq, wu = up(t, 0, 0.2) * (1 - up(t, 1.25, 1.5)), n = 6;
+      var P = dline([[x - W * 0.1, G.B + 70], [x - W * 0.75, y + H + 16], [x - W - 15, y + H * 0.72], [x - W * 0.5, y + H * 0.5], [x + W * 0.45, y + H * 0.42], [x + W + 14, y + H * 0.2], [x + W * 0.4, y - H * 0.02], [x - W * 0.5, y - H * 0.02], [x - W - 11, y - H * 0.18], [x - W * 0.45, y - H * 0.36], [x + W * 0.3, y - H * 0.42]].concat(curl(x + W * 0.3, y - H * 0.42, -4, 21, -1)), n), g = Math.max(3, Math.round(u * P.length)); P = wrig(dpre(P, u), t, 4 * (1 - sq), 9 * n);
+      if (dn < 325) { tent(c, P, 40, 7, -1); dput(c, G, i, { x: x, y: y, sx: 1 - 0.3 * sq, r: r, sy: 1 + 0.05 * sq, tint: ["#0b2c30", 0.35 * sq] }); tent(c, P, 40, 7, -1, [[2 * n, 5 * n], [8 * n, 99 * n]]); }
+      pool(c, G, k.x - 130, k.x + 130, wu, t, WA); splash(c, t, 0.05, k.x - 20, G.B, 70, 7, "#4fb3a8"); splash(c, t, 1, k.x, G.B, 100, 9, "#4fb3a8");
+      for (var m = 0; m < 5; m++) { var v = S(t, 1.02 + m * 0.05, 1.32 + m * 0.04), q = [k.x + (m - 2) * 22, G.B - 10 - 60 * v], R = (6 + 3 * rnd(m)) * Math.sin(v * 3.1); if (v > 0 && v < 1) { eoval(c, q[0], q[1], R + 1.8, R + 1.8, BA.o); eoval(c, q[0], q[1], R, R, "#a9e2d6"); eoval(c, q[0] - R * 0.3, q[1] - R * 0.3, R * 0.3, R * 0.3, "#fff"); } }
     } },
 };
 
@@ -55,24 +70,35 @@ DL.stone = {
 };
 
 /* ---------- Smoke ---------- */
+/* a cloud from puffs [x, y, r]: one dark edge round all of it, one lighter side, few highlights, all melted together */
+function puffs(c, Q, a) { Q = Q.filter(function (q) { return q[2] > 1.2; }); if (!Q.length || a <= 0) return; c.save(); c.globalAlpha *= a === undefined ? 1 : a; [["#1c1428", 0, 0, 1, 2.6], ["#4a3c5e", 0, 0, 1, 0], ["#66577f", -0.1, -0.18, 0.76, 0], ["#8676a3", -0.2, -0.36, 0.4, 0]].forEach(function (k, n) { Q.forEach(function (q, i) { if (n === 3 && i % 3) return; eoval(c, q[0] + q[2] * k[1], q[1] + q[2] * k[2], q[2] * k[3] + k[4], q[2] * k[3] * 0.92 + k[4], k[0]); }); }); c.restore(); }
+/* a ball of smoke that rolls, with two dark swirls in it */
+function sball(c, x, y, r, t, a) { if (r < 2) return; var Q = [[x, y, r * 0.86]], i; for (i = 0; i < 6; i++) { var q = i * 1.047 + t * 8; Q.push([x + Math.cos(q) * r * 0.6, y + Math.sin(q) * r * 0.54, r * (0.46 + 0.1 * (i % 2))]); } puffs(c, Q, a); c.save(); c.globalAlpha *= a; [0, 3.14].forEach(function (o) { var P = [], n; for (n = 0; n < 9; n++) { var w = o + t * 8 + n * 0.42, R = r * (0.12 + 0.085 * n); P.push([x + Math.cos(w) * R, y + Math.sin(w) * R * 0.92]); } KIT.trail(c, P, "#2c2140", r * 0.1); }); c.restore(); }
+/* place n of N in a round heap: no rows */
+function heap(n, N) { var q = n * 2.4, R = Math.sqrt((n + 0.5) / N); return [Math.cos(q) * R, Math.sin(q) * R]; }
+/* the shadow dagger, its tip at 0, 0, pointing down; cut = how deep it sticks */
+function dagger(c, cut) {
+  c.save(); c.beginPath(); c.rect(-60, -200, 120, 200 - cut); c.clip(); sfil(c, "M0 0L-11-24L-9-76H9L11-24Z", "#4b3870", 3); sfil(c, "M0-3L0-75H7.6L9.4-25Z", "#2c1e42", 0); KIT.trail(c, [[-7.6, -27], [-6, -72]], "#d6beff", 2.6); c.restore();
+  sfil(c, "M-6-90H6L5-122H-5Z", "#36264f", 3); [-97, -106, -115].forEach(function (y) { KIT.trail(c, [[-5, y], [5, y - 3]], "#6f5c97", 2.6); }); sfil(c, "M-28-86C-20-78-12-76 0-76C12-76 20-78 28-86C22-92 12-90 0-90C-12-90-22-92-28-86Z", "#5a4584", 3); eoval(c, 0, -129, 10, 10, BA.o); eoval(c, 0, -129, 7.4, 7.4, "#d6beff");
+}
 DL.smoke = {
-  draw: { hit: 0.62, w: "Tall shadows with pale slit eyes rise from the edge of the screen. Each pulls a card out of its cloak, sets it down before you, and slides back into the dark.",
+  draw: { hit: 0.6, w: "Each card flies in as a rolling ball of smoke with a trail behind it. It comes to a stop over its place, billows out, and the card takes shape inside as the smoke drifts away.",
     fx: function (c, t, G) {
       G.N.forEach(function (i, j) {
-        var k = G.k[i], T = t - 0.05 * j, u = up(T, 0, 0.32) * (1 - up(T, 1.12, 1.42)), o = up(T, 0.36, 0.86), z = 0.14 + 0.86 * o, y = G.B - 140 + (k.y - G.B + 140) * o - 24 * Math.sin(o * 3.14), a = akf(T, [0.2, 22, 0.36, -52, 0.5, -44, 0.85, -14, 1.1, 20]), s = 4.4;
-        KSM.mshad(c, k.x, G.B + 4, { u: u, s: s, t: T, i: i, a: [-14 - 6 * u, a], eye: S(T, 0.26, 0.36) * (1 - S(T, 1.1, 1.2)), r: 3 * Math.sin(T * 5 + i) });
-        if (o > 0) dput(c, G, i, { y: y, z: z, r: 14 * (1 - o) * (j % 2 ? 1 : -1), tint: ["#241636", 1 - o] }); KSM.mburst(c, T, 0.02, k.x, G.B - 6, 74, 8, 0.5); KSM.mburst(c, T, 1.2, k.x, G.B - 4, 70, 8, 0.3);
+        var k = G.k[i], T = t - 0.06 * j, s = G.N.length > 1 && j === 0 ? -1 : 1, at = function (v) { v = Math.max(0, Math.min(1, v)); var e = 1 - Math.pow(1 - v, 1.7), a = [k.x + s * 330, -50], m = [k.x + s * 210, k.y - 20], d = [k.x, k.y]; return mix2(mix2(a, m, e), mix2(m, d, e), e); }, fl = T / 0.55, n, gr = up(T, 0.5, 0.74), out = S(T, 0.74, 1.4), W = k.w / 2, H = k.h / 2, Q = []; if (T <= 0) return;
+        for (n = 7; n > 0; n--) { var v = fl - n * 0.085, age = n * 0.085 + Math.max(0, fl - 1); if (v <= 0 || v >= 1) continue; var p = at(v), R = 25 * (1 - age * 0.95); if (R > 2) puffs(c, [[p[0] + 5 * Math.sin(n * 2), p[1] - 14 * age, R], [p[0] + 9, p[1] + 7 - 14 * age, R * 0.6]], 0.92); }
+        if (T > 0.7) dput(c, G, i, { z: 0.9 + 0.1 * up(T, 0.7, 1), o: S(T, 0.7, 0.86), tint: ["#36264f", 1 - up(T, 0.72, 1.12)] });
+        if (gr < 0.02) { var q = at(fl); sball(c, q[0], q[1], 36, T, 1); return; }
+        if (out >= 1) return; var e = KIT.ez(out), N = 20; for (n = 0; n < N; n++) { var z = heap(n, N), w = e * 1.1 * (1.2 - Math.hypot(z[0], z[1])), X = z[0] * Math.cos(w) - z[1] * Math.sin(w), Y = z[0] * Math.sin(w) + z[1] * Math.cos(w), far = Math.hypot(z[0], z[1]), push = 0.2 + e * (1.1 - 0.45 * far); Q.push([k.x + X * (W + 10) * (gr * 0.98 + push * e / Math.max(0.35, far)), k.y + Y * (H + 8) * (gr * 0.98 + push * e * 0.7 / Math.max(0.35, far)) - 26 * e * e, (24 + 16 * gr + 7 * rnd(n)) * (1 - Math.pow(S(out, 0.25 * rnd(n + 9), 0.7 + 0.3 * rnd(n)), 1.4))]); } puffs(c, Q, 1 - 0.5 * S(out, 0.5, 1));
       });
     } },
-  disc: { hit: 0.6, w: "The card’s own shadow comes loose behind it and opens its eyes. It wraps itself round the card, pulls it flat into the ground, and only smoke is left.",
+  disc: { hit: 0.24, w: "A shadow dagger flies in and pins the card. From the hole outward the card turns to smoke, and in the end the dagger fades too.",
     fx: function (c, t, G) {
-      var i = G.d, k = G.k[i], W = k.w / 2, H = k.h / 2, r = up(t, 0, 0.32), cv = up(t, 0.4, 0.68), fl = up(t, 0.82, 1.1), y0 = G.B - 8, sy = 1 - 0.97 * fl, sx = 1 + 0.25 * fl;
-      var shape = function (g) { var w = W + 16 * r + 6, h = 2 * H + 46 * r, q = function (n) { return 5 * Math.sin(t * 9 + n * 2); }; return "M" + -w + " 6C" + (-w - 6 + q(1)) + " " + -h * 0.4 + " " + (-w + 2) + " " + -h * 0.7 + " " + (-w * 0.72 + q(2)) + " " + -h + "C" + -w * 0.5 + " " + (-h - 26 - q(3)) + " " + -w * 0.2 + " " + (-h - 10) + " " + (q(4)) + " " + (-h - 34 * r) + "C" + w * 0.26 + " " + (-h - 8) + " " + w * 0.52 + " " + (-h - 24 + q(5)) + " " + (w * 0.74 + q(1)) + " " + -h + "C" + (w + 3) + " " + -h * 0.7 + " " + (w + 6 - q(2)) + " " + -h * 0.4 + " " + w + " 6Z"; };
-      if (fl < 1) { c.save(); c.translate(k.x + 10 * r * (1 - cv), y0); c.scale(sx, sy); sfil(c, shape(), "#36264f", 3); c.restore();
-        if (cv < 1) dput(c, G, i, { r: 2 * Math.sin(t * 30) * S(t, 0.36, 0.5) });
-        if (cv > 0) { c.save(); c.translate(k.x, y0); c.scale(sx, sy); c.beginPath(); [-1, 1].forEach(function (s) { var e = (W + 40) * (1 - cv); c.moveTo(s * (W + 60), 30); c.lineTo(s * (W + 60), -400); c.lineTo(s * e, -400); for (var n = 0; n <= 8; n++) c.lineTo(s * (e + (n % 2 ? 14 : 0)), -400 + n * 54); c.closePath(); }); c.clip("nonzero"); sfil(c, shape(), "#2c1e42", 3); KIT.trail(c, [[-W * 0.7, -40], [-W * 0.62, -120], [-W * 0.7, -180]], "#6f5c97", 5); c.restore(); }
-        c.save(); c.translate(k.x, y0); c.scale(sx, sy); KSM.meyes(c, [-2, -2 * H - 18 * r + 70 * cv], 3.3, S(t, 0.2, 0.32) * (1 - fl), 1, 6); c.restore(); }
-      if (fl > 0) { c.save(); KSM.mpool(c, k.x, y0, W * 1.5 * (1 - up(t, 1.2, 1.46)), fl); c.restore(); } KSM.mburst(c, t, 0.98, k.x, y0 - 6, 96, 9, 0.5);
+      var i = G.d, k = G.k[i], T = 0.22, X = k.x + 4, Y = k.y - 8, u = Math.pow(S(t, 0.42, 1.06), 1.15), R = u * Math.hypot(k.w, k.h) * 0.6, hit = S(t, T, T + 0.3), sh = t > T ? Math.sin((t - T) * 55) * 5 * Math.pow(1 - hit, 2) : 0, n, Q = [], E = function (a) { return R * (1 + 0.13 * Math.sin(a * 3 + 1 + t * 3) + 0.07 * Math.sin(a * 7)); };
+      if (u < 1) dput(c, G, i, { r: sh * 0.7, y: k.y + 7 * abump(t, T, T + 0.05, T + 0.06, T + 0.2), rule: "evenodd", tint: ["#36264f", 0.75 * S(t, 0.4, 0.95)], clip: function (c, w, h) { c.rect(-w, -h, 2 * w, 2 * h); if (R < 1) return; for (var a = 0; a <= 24; a++) { var q = (a / 24) * 6.283; c[a ? "lineTo" : "moveTo"](4 + Math.cos(q) * E(q), -8 + Math.sin(q) * E(q)); } c.closePath(); } });
+      if (t > 0.42) { var a = S(t, 1.04, 1.42); for (n = 0; n < 18; n++) { var q = (n / 18) * 6.283 + 0.4 * t, x = Math.cos(q) * E(q), y = Math.sin(q) * E(q), ov = Math.max(0, Math.abs(x) - k.w / 2 + 4, Math.abs(y) - k.h / 2 + 4); Q.push([X + x, Y + y - 20 * u, (16 + 11 * rnd(n)) * Math.min(1, u * 6) * Math.max(0, 1 - ov / 26) * (1 - a)]); } for (n = 0; n < 11; n++) { var v = (t * 1.25 + n * 0.618) % 1, z = heap(n, 11); Q.push([X + z[0] * k.w * 0.42 * Math.min(1, u * 1.4) + 9 * Math.sin(t * 6 + n), Y + z[1] * k.h * 0.34 * Math.min(1, u * 1.4) - 70 * v, (15 + 12 * rnd(n + 3)) * Math.sin(v * 3.1) * Math.min(1, u * 2.4) * (1 - S(t, 1.08 + 0.1 * rnd(n), 1.45))]); } puffs(c, Q, 0.94); }
+      var fo = 1 - S(t, 1.02, 1.34); if (fo > 0) { var f = Math.pow(S(t, 0.02, T), 1.4), z = 1.15; c.save(); c.globalAlpha = fo; if (f < 1) [0.5, 0.25].forEach(function (g) { c.save(); c.globalAlpha = 0.55 - 0.6 * g; c.translate(X + 250 * (1 - f + g * 0.5), Y - 330 * (1 - f + g * 0.5)); c.rotate(0.65); c.scale(z, z); if (f > g * 0.6) dagger(c, 0); c.restore(); }); c.translate(X + 250 * (1 - f), Y - 330 * (1 - f) - 26 * S(t, 1.02, 1.34)); c.rotate(0.65 + sh * 0.022); c.scale(z, z); dagger(c, f < 1 ? 0 : 20); c.restore(); }
+      var g = S(t, T, T + 0.14); if (g > 0 && g < 1) { c.save(); c.globalAlpha = 1 - g; fstar(c, X, Y, 26 + 34 * g, 8, "#e9dcff", 0, 0.4); c.restore(); } if (t > 1.02) for (n = 0; n < 4; n++) { var w = S(t, 1.02 + n * 0.05, 1.42); sball(c, X + 14 + n * 20, Y - 22 - n * 27 - 30 * w, 15 * Math.sin(w * 3.1), t + n, 0.9); }
     } },
 };
 
