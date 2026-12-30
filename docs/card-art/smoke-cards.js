@@ -1,4 +1,5 @@
 /* ===== Smoke: living darkness. The shadows of your units come loose, stand up with pale slit eyes and do the work; quiet, then sudden ===== */
+var KSM;
 (function () {
 var SM = "#36264f", SM2 = "#241636", SML = "#6f5c97", SMP = "#f1e8ff", SIL = { nr: 1, sil: ["#3a2a54", "#1a1026"] }, SILC = { nr: 1, clip: 1, sil: ["#3a2a54", "#1a1026"] };
 var OW = ["foot", "o", "s"], FO = ["foot", "e", "s"], CAP = ["cap1", "o", "c", { nr: 1 }], O = function () { return CARDS.smoke.own || "#7b6a9c"; };
@@ -161,7 +162,7 @@ L.push({
   dark: function (t) { return S(t, 0.12, 0.45) * (1 - 0.62 * S(t, 2.05, 2.5)); },
   bk: function (c, t) { var p = cp(26, 0, -4), a = this.dark(t); if (a <= 0) return; var G = c.createRadialGradient(p[0], p[1], 40, p[0], p[1], 150); G.addColorStop(0, "rgba(24,14,38,.12)"); G.addColorStop(0.45, "rgba(24,14,38,.86)"); G.addColorStop(0.75, "rgba(24,14,38,.7)"); G.addColorStop(1, "rgba(24,14,38,0)"); c.save(); c.globalAlpha = a; c.fillStyle = G; c.fillRect(p[0] - 160, p[1] - 160, 320, 320); c.restore(); },
   st: function (c, t) { var me = this, C = cp(26, 0, -4); this.O.forEach(function (k, i) { var y = me.Y[k], T = 0.42 + i * 0.09, stay = k === 0 || k === 1 || k === 4 || k === 7, a = akf(t, [T, 0, T + 0.1, 1.15, T + 0.17, 1]) * (stay ? 1 - 0.2 * S(t, 2.1, 2.4) : 1 - S(t, 1.95, 2.15)) * (1 - abump(t, 1.5 + i * 0.05, 1.55 + i * 0.05, 1.57 + i * 0.05, 1.63 + i * 0.05)); var l = Math.hypot(y[0], y[1]) || 1; me.eye(c, C[0] + y[0] * CK, C[1] + y[1] * CK, y[2], a, [-y[0] / l, -y[1] / l]); }); },
-  v1: { T: 1.6, hit: 0.8, cast: [], at: function () { return []; }, fx: function (c, t) { var p = cp(26, 0, 2), a = akf(t, [0.2, 0, 0.4, 1.15, 0.5, 1, 1.15, 1, 1.35, 0]); mpool(c, p[0], p[1], 52, up(t, 0.05, 0.3) * (1 - up(t, 1.3, 1.6))); L[8].eye(c, p[0], p[1], 1.25, a, [akf(t, [0.5, 0, 0.62, -1, 0.82, -1, 0.95, 1, 1.12, 1]), 0]); } },
+  v1: { T: 1.6, hit: 0.8, cast: [], at: function () { return []; }, fx: function (c, t) { var p = cp(26, 0, 2), a = akf(t, [0.2, 0, 0.4, 1.15, 0.5, 1, 1.15, 1, 1.35, 0]); mpool(c, p[0], p[1], 52, up(t, 0.05, 0.3) * (1 - up(t, 1.3, 1.6))); L.find(function (q) { return q.eye; }).eye(c, p[0], p[1], 1.25, a, [akf(t, [0.5, 0, 0.62, -1, 0.82, -1, 0.95, 1, 1.12, 1]), 0]); } },
 });
 /* ---------- Jumpscare ---------- */
 var JN = ["foot", "rogue", "foot", "wizard", "fighter"];
@@ -272,4 +273,5 @@ L.push({
   },
 });
 CARDS.smoke = { n: "Smoke", style: "haze", home: "haze", vibe: "Living darkness: the shadows of your own units come loose, stand up with pale eyes and do the work. Sneaky and creepy, quiet and then sudden. The smoke is the smoke of the new map, as you see it when it is yours.", list: L };
+KSM = { mshad: mshad, mcloud: mcloud, mburst: mburst, meyes: meyes, mpool: mpool };
 })();

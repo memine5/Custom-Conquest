@@ -16,7 +16,7 @@ button:hover{background:#2f6b82}button[aria-pressed=true]{background:var(--sand)
 @media(max-width:820px){.top{grid-template-columns:minmax(0,1fr);gap:14px}.stage{order:-1;top:0;z-index:2;background:var(--deep);padding-block:8px}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}#cards button{font-size:15px;padding:6px 10px}#cards small{display:none}#say{font-size:15px}.stage h2{font-size:21px}}
 </style></head><body><main>
 <h1>Card animations</h1>
-<p>Every card with the new figures on the new map, deck by deck. The figures act it out, and what lasts leaves a still sign. Nothing moves once a scene is over.</p>
+<p>Every card with the new figures on the new map, deck by deck. The figures act it out, and what lasts leaves a still sign. Nothing moves once a scene is over. Each deck starts with how its cards are drawn and discarded.</p>
 <div class="row" id="decks"></div>
 <p id="vibe"></p>
 <div class="top"><div class="left"><div id="cards"></div></div>
@@ -34,13 +34,13 @@ const card=()=>{const C=CARDS[S.d].list[S.i],k="v"+S.v;return S.v&&C[k]?Object.a
 const ground=(cv,C,extra,aft)=>{const A=aft||{},builds=(C.fire||[]).concat(A.burn||[]).map(c=>({k:'burn',c,nf:1}));if(C.sco||A.burnt)builds.push({k:'burnt',c:C.sco||A.burnt,o:CARDS[S.d].own,nf:1});const D=CARDS[S.d],own=new Set((C.own||[]).concat(extra||[])),cells=CMAP.cells.map((q,n)=>{const h=q.t==='h-frost',r=own.has(n)||h?Object.assign({},q,{o:D.own},h?{t:'h-'+D.home}:{}):D!==CARDS.sleet&&q.o===CARDS.sleet.own?Object.assign({},q,{o:0}):Object.assign({},q);if((A.eat||[]).includes(n))r.t='eaten';const Te=A.ter||C.ter||{};for(const k in Te)if(Te[k].includes(n)&&!r.s&&r.t!=='dungeon')r.t=k;if((A.foes||C.foes||[]).includes(n))r.o=D.foe;if((C.bare||[]).includes(n))r.clean=1;return r});const f=seaBuoys;if(extra)seaBuoys=(a,b)=>{const o=f(a,b);CMAP.buoys=extra.map(n=>o.find(z=>b(cells[n],z[0],z[1]+2,1)));return o};mapArt(cv,{box:C.b,cells,clear:C.clear||[],builds});seaBuoys=f};
 let sc,raf=0,last="";
 const size=()=>{const r=$("scene").getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);let ch=0;for(const c of [$("map"),$("bk"),$("fr")])if(c.width!==w||c.height!==h){c.width=w;c.height=h;ch=1}return ch};
-const load=()=>{const C=card(),ch=size(),key=S.d+S.i+"|"+S.v;if(ch||key!==last){last=key;ground($("map"),C);el.af=null;if(C.after){const a=document.createElement("canvas");a.width=$("map").width;a.height=$("map").height;ground(a,C,C.after,C.afoes&&{foes:C.afoes});el.af=a}el.fa=null;if(C.aft){const a=document.createElement('canvas');a.width=$('map').width;a.height=$('map').height;ground(a,C,C.aft.own,C.aft);el.fa=a}}el.gr=$('map');sc=cardScene(el,C,S.v,CARDS[S.d])};
+const load=()=>{const C=card(),ch=size(),key=S.d+S.i+"|"+S.v;if(ch||key!==last){last=key;ground($("map"),C);el.af=null;if(C.after){const a=document.createElement("canvas");a.width=$("map").width;a.height=$("map").height;ground(a,C,C.after,C.afoes&&{foes:C.afoes});el.af=a}el.fa=null;if(C.aft){const a=document.createElement('canvas');a.width=$('map').width;a.height=$('map').height;ground(a,C,C.aft.own,C.aft);el.fa=a}}el.gr=$('map');if(C.deal){if(ch||S.dk!==key){dealGround($('map'));S.dk=key}sc=dealScene(el,C,S.v,CARDS[S.d])}else{S.dk='';sc=cardScene(el,C,S.v,CARDS[S.d])}};
 const play=()=>{cancelAnimationFrame(raf);load();if(still.matches){sc.draw(sc.hit+.1);return}let t0;const f=n=>{t0=t0||n;const t=(n-t0)/1000*S.s;if(t>=sc.len)return sc.rest();sc.draw(t);raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
 const btn=(box,t,on,fn)=>{const b=document.createElement("button");b.textContent=t;b.setAttribute("aria-pressed",String(on));b.onclick=fn;box.append(b);return b};
 const show=p=>{const D=CARDS[S.d],C=D.list[S.i];$("vibe").textContent=D.vibe;$("nm").textContent=C.n;$("txt").textContent=C.x;$("say").textContent=Array.isArray(C.w)?C.w[S.v]:C.w;
  $("decks").replaceChildren();if(Object.keys(CARDS).length>1)Object.keys(CARDS).forEach(d=>btn($("decks"),CARDS[d].n,d===S.d,()=>{S.d=d;S.i=S.v=0;show(1)}));
  $("vs").replaceChildren();(C.vs||[]).forEach((t,v)=>btn($("vs"),t,v===S.v,()=>{S.v=v;show(1)}));$("vs").style.display=C.vs?"":"none";
- $("cards").replaceChildren();D.list.forEach((q,i)=>{const b=btn($("cards"),q.n,i===S.i,()=>{S.i=i;S.v=0;show(1)}),s=document.createElement("small");s.textContent=SZ[q.k];b.append(s)});
+ $("cards").replaceChildren();D.list.forEach((q,i)=>{const b=btn($("cards"),q.n,i===S.i,()=>{S.i=i;S.v=0;show(1)}),s=document.createElement("small");s.textContent=q.deal?q.T+' s':SZ[q.k];b.append(s)});
  $("sp").replaceChildren();[["Normal",1],["Slow",.35]].forEach(([t,v])=>btn($("sp"),t,v===S.s,()=>{S.s=v;show(1)}));
  if(p)play();else{load();sc.draw(0)}};
 $("go").onclick=play;$("next").onclick=()=>{S.i=(S.i+1)%CARDS[S.d].list.length;S.v=0;show(1)};

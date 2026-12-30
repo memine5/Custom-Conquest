@@ -312,3 +312,26 @@ Look: ONLY GLOVES, HAT AND CANE run the show (two white gloves float in the air 
 
 Illusory copies are painted cardboard cut-outs (his wish, instead of a hat): the unit in its own colours with a thick cream edge and a small wooden stand, seen only by the owner; no strings on copies (strings = every other lasting effect). When a copy is hit or vanishes it tips over flat and is gone in a small puff of purple smoke. The same in the game with Enhanced visuals on; the emoji look keeps the top hat.
 Disguised units (his wish; Glamor, the Abyssal forms of Salt, Smoke and Mirrors; not Masquerade, that unit really changes): their owner sees the real unit with a big cardboard face mask of the unit the others see, tied over its face; ships and machines wear it on the bow or front. Smoke and Mirrors: masks only on your own units, enemies as they really are. When a disguise ends everyone sees the unit with the mask for a moment, the mask falls off and is gone in a small puff of purple smoke.
+
+## Drawing and discarding, all decks (page first, then the game; with Enhanced visuals only)
+All about 1.5 s. Several cards drawn at once = ONE scene that brings them all. Treasure cards get their own; Trophy cards follow the deck of their boss. Built in steps.
+- Salt: draw = tentacles rise out of black water and hand the cards up, dripping | discard = a tentacle wraps the card, squeezes it and drags it under, bubbles
+- Stone: draw = little golems march in with the cards on their heads, set them down, wipe their brows | discard = a golem swings its hammer once, big chunks and dust
+- Smoke: draw = shadows with pale slit eyes rise, pull the cards out of their cloaks, slide back | discard = the card's own shadow comes loose, opens its eyes, wraps it, pulls it flat into the ground
+- Spark: draw = a heap of ash glows and bursts, the cards shoot up burning backwards until whole | discard = a spark lands on a corner, the fire eats through with a glowing edge, black ash falls
+- Nature: draw = thick vines grow up, a bud opens at the end of each with a card inside, vines sink back | discard = thorny vines grow over it from both sides, pull tight, crush it, drag it into the ground
+- Beast: draw = one drum beat, a wolf spirit leaps through the hand and drops the cards | discard = a jaguar spirit leaps past, one swipe, four strips, glowing claw marks for a moment
+- Chord: draw = a lute plays by itself, the five-line ribbon flows out with the cards riding on it, they hop off | discard = the fiddle bow strokes over the card, it becomes big notes that dance off
+- Eclipse: draw = tarot backs dealt in a row, light (gold by Day, silver by Night), they turn over one after another | discard = turns to its tarot back, sun or moon seal pressed on, fades into light or darkness
+- Arcana: draw = the spellbook opens, one page per card tears loose and becomes it | discard = the writing melts to ink that flows in a curve into the mana bar, the empty page crumbles
+- Oath: draw = hole of golden light above, cards sink down on small golden wings that fold away | discard = two wings close round the card, lift it into the light, one feather floats to the Faith bar
+- Pact: draw = the pale hand snaps, cards pop out of lilac glitter, the smile shows and fades | discard = the hand takes the card between two fingers, looks at it, flicks it off, butterflies
+- Blood: draw = a pool of blood spreads, the cards climb out, the red runs off | discard = a toothy mouth opens below, the tongue wraps it and pulls it in
+- Greed: draw = the stall folds out, cards hang there with price tags, coins on the counter, tags snap off | discard = golden stamp SOLD, snapped into a strongbox, lid slams, box drops away
+- Momentum: draw = one clean white line across the hand, silence, the cards stand there, then the wind follows | discard = leans back, shoots off, pale copies fade one after another
+- Fate: draw = each place flickers through wrong cards, sticks, jumps back, stops at the real one | discard = strips with pink and blue edges slide apart in jumps and switch off one by one
+- Plague: draw = low green mist with flies creeps in, a skull shows, where it draws away the cards stand | discard = black rot from the edges, colours go, sags, crumbles, a wisp of green mist
+- Nebula: draw = night sky, stars at the corners of each card, threads between them, the shape fills in | discard = a small black hole bends and swallows it, a ring of light last
+- Forge: draw = the press rises, glowing sheets on the anvil, one blow for all, they cool into cards | discard = two big gears pull it through from below, sparks and scraps
+- Illusion: draw = top hat upside down, the cane taps twice, a glove pulls the cards out as a fan and lets them glide into place | discard = a painted cut-out: tips over flat, purple smoke
+- Treasure: draw = iron-bound chest drops, lock springs off, golden light, cards rise with coins and gems | discard = the chest under it grows teeth (Mimic), snaps it, burps out one coin, hops off
