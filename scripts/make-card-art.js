@@ -1,7 +1,7 @@
 /* Builds docs/card-art.html, the review page of the card effects with the new figures: docs/card-art/page.tpl.html + the figures (docs/boss-art), the map (docs/map-art) and docs/card-art/*.js.
    node scripts/make-card-art.js (npm run build first: card texts and deck colours are read from the game) */
 const fs = require("fs"), path = require("path"), D = path.join(__dirname, "../docs/"), rd = (f) => fs.readFileSync(D + f, "utf8");
-const DECKS = ["salt-cards", "stone-kit", "stone-cards", "smoke-cards", "spark-kit", "spark-cards"];
+const DECKS = ["salt-cards", "stone-kit", "stone-cards", "smoke-cards", "spark-kit", "spark-cards", "nature-kit", "nature-cards"];
 (async () => {
   const { JSDOM } = require("jsdom"), w = new JSDOM(require("../test/lib").html(), { runScripts: "dangerously", url: "http://localhost/", pretendToBeVisual: true }).window;
   await new Promise((r) => setTimeout(r, 300));

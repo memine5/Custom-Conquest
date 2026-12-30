@@ -87,3 +87,19 @@ Who: fire that takes shape for a moment (wings, claws, angry faces), another sha
 - Smouldering Ruins: units ram a burning banner into the ground, fire runs from it over the space, houses fall in and smoulder, the next space follows
 - Backflash: every fire ducks, then a ring of wild fire bursts out of it (his change)
 - Napalm: units throw clay pots of burning oil, twice, sticky fire (his change)
+## Nature cards (Spark and Salt were approved after changes: "Both good")
+Who: the forest itself (roots, vines, leaves, trees; no people, no faces). Mood: wild and old, deep greens, moss, thorns, heavy roots; calm, then sudden and strong.
+- Verdant Growth: roots under the ground; the soil glows green, thick roots run from space to space, a bud opens and closes at each end
+- Strangling Vines: vines grow tall and lash across the group from both sides
+- Hunted: bushes grow around the group, amber eyes open pair after pair, units huddle; a claw mark stays until the guardian comes
+- Sinkhole: cracks, the ground falls in, units tumble into a dark hole, roots push it shut
+- Brambles: thick thorn branches burst out around and between the units; a low thorn ring stays while Frozen
+- Ambush: trees rustle, your soldiers slide down on vines on all sides
+- Summon Storm: leaves spin into a whirlwind, clouds gather, lightning, the Storm Elemental stands there
+- Root Bridge: roots burst out of both coasts, meet and twist together in the middle, grow leaves
+- Whirlpool: water spins around every Warship, wind in the sails, small lightning; a turning ring stays this turn
+- Locust Swarm: a dark cloud of insects rolls over the regions, bare trees behind it, income banner full of holes this turn
+- Bountiful Harvest: in each region a small tree with golden fruit, fruit drops, becomes coins, rolls to the capital
+- Scavenge: three big buds open with a card in each; one is taken, the others close
+- Forage: a berry bush rustles, two branches hold out the cards like fruit
+- Placing traps (only the owner): each its own sign: paw print, fine crack, thorn tip, bush
