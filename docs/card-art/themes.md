@@ -309,3 +309,5 @@ Look: ONLY GLOVES, HAT AND CANE run the show (two white gloves float in the air 
 - Pick a Card: the fan - a glove in the other player's colour holds a fan, your glove runs along it, pulls one, it slips up your cuff; the same one: both hold on, it tears, coins fall out. Two versions.
 - Mind Reader: hat and crystal ball - your glove hides a number under the hat, the other glove circles over a crystal ball, a number lights up, the hat is lifted; right: coins for both, wrong: the hat overflows with coins for you. Two versions.
 - Hall of Mirrors: HIS OWN IDEA: "Cup game with the groups swapping around then revealed that there is three more" (three big cups over three spaces, wild swapping, lifted: three groups).
+
+Illusory copies keep their top hat (his wish): every copy wears a top hat besides the strings, seen only by its owner, as in the game (Stunt Double, Doppelgangers, Hall of Mirrors, Sleight of Hand).
