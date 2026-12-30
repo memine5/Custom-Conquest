@@ -176,3 +176,14 @@ Look: NO vow first, the sky opens at once: a round hole of golden light in the c
 - Pilgrimage: a golden road unrolls, a star over the goal, quick steps. | Radiant Aura: a pair of golden wings settles on its back, spreads once over the neighbours, stays folded.
 - Penance: a broken golden sword before the capital, a card burns in white fire and the heat mends it. | Booming Blade: a giant sword sweeps flat through the group like a scythe, thunder behind it; more Faith = more sweeps.
 - Shield of Faith: a huge shield floats flat over the group like a roof, spells slide off. | Remove Curse: one giant white feather strokes over the group, everything dark crumbles into golden dust.
+
+## Pact cards (theme bargain with the Patron + enchanted forest; his answers)
+Look: fairy dust swirls, two elegant gloved hands float out of it and a smile lights up between them; the hands do the magic (snap, point, pull), the smile fades last. Lilac glitter with big sparkles, petals and mushrooms; kind effects bloom, nasty ones grow thorns. Mood charming with a sting: playful and polite, at the last moment the smile gets too wide. While an effect lasts: a big wreath above the group, blooming = good, bare thorns = bad.
+- Seal the Bargain: contract unrolls before the capital, thorny quill, crest signed, wax stamped, armoured hand and glove shake, thorns wind round both. | Eldritch Blast: finger pistol, wild lilac bolt, blows on the finger; versions 1, 5, 10 hits up to a beam from both hands.
+- Hex: enemies as puppets on lilac threads, thorn wreath stays. | Honeyed Terms: two closed fists, one opens (coins or cards), thorns grow between the fingers of the other.
+- Wicked Reflection: the ground becomes a still pool, the reflections of the enemies climb out and hit them. | Gift Unbidden: a present with a bow, light and flowers, then a dark thorny tail curls out and waits.
+- Three Wishes: three rolled contracts fanned out, one is pulled and unrolls. | Fairy Toll: the open palm taps, coins fly in, fingers close, the other hand stamps the contract.
+- Unseelie Muster: rings of mushrooms, a clap, the caps flip up into helmets with soldiers under them. | Bottled Moonlight: the hands pluck the moon from the sky, press it into a bottle and shake a card out.
+- Fey Surge: flowers on the helmets, antlers of light, glowing eyes, restless; blooming wreath stays. | Second Dance: ashes are swept up, a breath, the contract unburns.
+- Echoing Bolt: a bolt pulled apart like taffy into two. | Unweave: pull one thread, the enemy card unravels, behind it your own contract tears.
+- Fae Gold: autumn leaves thrown over the capital turn into coins, the last one back into a leaf, the smile giggles. | Whispering Glass: crystal ball over the enemy capital shows their cards; with an open Demand a finger flicks one out.
