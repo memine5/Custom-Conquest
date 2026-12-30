@@ -15411,6 +15411,53 @@ L.push({
 CARDS.illusion = { n: "Illusion", style: "mist", home: "mist", vibe: "A stage show without a showman. A crooked little theatre pops out of the ground, and white gloves with nobody in them do the trick, with a top hat and a cane. It is playful, and a little bit wrong. Your illusory copies are painted cardboard, your disguised units wear a cardboard mask, and puppet strings show every other effect that lasts. Only you see that.", list: L };
 })();
 
+/* ===== The vault of the First Guardian, for Treasure cards: the same stone, gold, lock and runes as the figure (docs/boss-art/first-guardian.js).
+   vtlock = the round lock (turn = degrees, lit = light in the keyhole), vtrune = one bold rune, vtgate = the gate with two doors that swing open, vtkey = his key, vthand = his stone hand, vthatch = the vault in the floor ===== */
+var VT = { g: "#edbf45", gd: "#a87a1f", s: "#94897a", d: "#5f564a", h: "#c0b6a2", l: "#ffe79a", k: "#2e2620" };
+function vtlock(c, x, y, r, turn, lit) {
+  c.save(); c.translate(x, y); c.scale(r / 19, r / 19); c.save(); c.rotate((turn * Math.PI) / 180); for (var i = 0; i < 8; i++) { sfil(c, "M-3-25H3V-17H-3Z", VT.h, 2); c.rotate(Math.PI / 4); } c.restore();
+  eoval(c, 0, 0, 20.2, 20.2, BA.o); eoval(c, 0, 0, 18, 18, VT.gd); eoval(c, 0, 0, 15.6, 15.6, BA.o); eoval(c, 0, 0, 14.4, 14.4, VT.g); eoval(c, 0, 0, 11.4, 11.4, BA.o); eoval(c, 0, 0, 10, 10, "#3a3128");
+  if (lit > 0) sksoft(c, 0, 0, 10 + 34 * lit, "255,214,100", 0.85 * lit); var L = mapMix("#c08a2c", "#fff6cf", lit); eoval(c, 0, -3, 4.4, 4.4, L); sfil(c, "M-2.6-1H2.6L4.6 7.6H-4.6Z", L, 0); c.restore();
+}
+/* k: 0 arrow, 1 cross, 2 ring, 3 bolt */
+function vtrune(c, x, y, z, k, lit, f) { var P = [[[-3, -6], [3, 0], [-3, 6]], [[0, -6], [0, 6]], null, [[2, -7], [-3, 0], [3, 0], [-2, 7]]][k]; c.save(); c.translate(x, y); c.scale(z * (f || 1), z); if (lit > 0) sksoft(c, 0, 0, 14, "255,214,100", 0.6 * lit); [["#4a3510", 5], [mapMix("#c9a050", "#fff0b0", lit), 2.4]].forEach(function (q) { if (P) skline(c, P, q[0], q[1]); if (k === 1) skline(c, [[-4, 0], [4, 0]], q[0], q[1]); if (k === 2) { c.beginPath(); c.arc(0, 0, 4, 0, 7); c.lineWidth = q[1]; c.strokeStyle = q[0]; c.stroke(); } }); c.restore(); }
+/* the arch: half width w, height h, middle of the ground at 0, 0 */
+function vtarch(w, h) { var r = Math.min(w * 0.8, h * 0.4); return "M" + -w + " 0V" + (r - h) + "C" + -w + " " + (r * 0.35 - h) + " " + -w * 0.5 + " " + -h + " 0 " + -h + "C" + w * 0.5 + " " + -h + " " + w + " " + (r * 0.35 - h) + " " + w + " " + (r - h) + "V0Z"; }
+/* X = {op 0 shut to 1 wide open, turn, lit} */
+function vtgate(c, x, y, w, h, X) {
+  var F = 17, a = X.op * 1.95, f = Math.cos(a), i; c.save(); c.translate(x, y);
+  sfil(c, vtarch(w + F, h + F), skgrad(c, 1, [VT.s]), 3.4); [[-1, 0.2], [-1, 0.52], [1, 0.34], [1, 0.62]].forEach(function (q) { skline(c, [[q[0] * w, -h * q[1]], [q[0] * (w + F - 2), -h * q[1]]], VT.d, 2.6); });
+  /* battlements of gold */
+  c.save(); c.translate(0, -h - F + 4); sfil(c, "M-36 2V-20H-22V-11H-9V-26H9V-11H22V-20H36V2Z", VT.g, 3); sfil(c, "M23-19H34.6V.6H20Z", VT.gd, 0); eoval(c, 0, -10, 5.4, 5.4, BA.o); eoval(c, 0, -10, 3.6, 3.6, "#d8344e"); c.restore();
+  if (X.op > 0) {
+    c.save(); c.clip(new Path2D(vtarch(w, h))); c.fillStyle = "#2a1c10"; c.fillRect(-w, -h, 2 * w, h); sksoft(c, 0, -h * 0.34, h * 0.95, "255,200,80", 0.95); sfil(c, "M" + -w + " 4V-26C" + -w * 0.6 + "-62 " + -w * 0.3 + "-44 0-70C" + w * 0.3 + "-46 " + w * 0.6 + "-60 " + w + "-24V4Z", VT.g, 3); for (i = 0; i < 9; i++) { var X0 = (((i * 0.37) % 1) * 2 - 1) * w * 0.86, Y0 = -8 - 34 * ((i * 0.61) % 1) * (1.2 - Math.abs(X0 / w)); eoval(c, X0, Y0, 10, 6.4, VT.gd); eoval(c, X0, Y0 - 2, 8.6, 5, "#fff0b0"); } c.restore();
+  }
+  sfil(c, vtarch(w, h), "rgba(0,0,0,0)", 3.4);
+  [-1, 1].forEach(function (s) {
+    if (Math.abs(f) < 0.03) return; c.save(); c.translate(s * w, 0); c.scale(-s * f, 1); c.beginPath(); c.rect(-4, -h - 4, w + 4, h + 8); c.clip(); c.translate(w, 0);
+    sfil(c, vtarch(w, h), f > 0 ? "#7a7062" : "#4f463b", 3.4); if (f > 0) { sfil(c, "M" + (-w + 5) + " 0V" + -h * 0.55 + "L" + -w * 0.78 + " " + -h * 0.76 + "L" + -w * 0.82 + " 0Z", VT.s, 0); }
+    [0.16, 0.74].forEach(function (q) { sfil(c, "M" + -w + " " + -h * q + "H4V" + (-h * q - 17) + "H" + -w + "Z", f > 0 ? VT.g : VT.gd, 3); [0.86, 0.5].forEach(function (m) { eoval(c, -w * m, -h * q - 8.5, 3, 3, BA.o); }); });
+    if (f > 0) { vtrune(c, -w * 0.72, -h * 0.5, 1.9, s < 0 ? 0 : 3, X.lit, s < 0 ? 1 : 1); vtlock(c, 0, -h * 0.46, Math.min(38, w * 0.4), s * -X.turn * (s < 0 ? 1 : -1), X.lit); }
+    skline(c, [[0, 0], [0, -h]], BA.o, 5); c.restore();
+  }); c.restore();
+}
+/* his key, its tip at x, y; len = how much of it is seen (it points away from us when short) */
+function vtkey(c, x, y, z, r, len) { c.save(); c.translate(x, y); c.rotate((r * Math.PI) / 180); c.scale(z, z); var H = -62 * len; skline(c, [[0, 0], [0, H]], BA.o, 10); skline(c, [[0, 0], [0, H]], VT.g, 5.4); if (len > 0.4) sfil(c, "M2 " + H * 0.02 + "H16V" + H * 0.12 + "H10V" + H * 0.2 + "H16V" + H * 0.32 + "H2Z", VT.g, 2.2); sfil(c, "M-9 " + (H + 2) + "H9V" + (H - 5) + "H-9Z", VT.g, 2.2); eoval(c, 0, H - 18, 16.4, 16.4, BA.o); eoval(c, 0, H - 18, 14.2, 14.2, VT.g); eoval(c, 0, H - 18, 9, 9, BA.o); eoval(c, 0, H - 18, 7, 7, "#2a2530"); eoval(c, 0, H - 18, 3.4, 3.4, "#d8344e"); c.restore(); }
+/* his hand from below: x, y = middle of the knuckles, g = 0 open to 1 closed over the edge of a card. n 0 = arm and palm, 1 = fingers in front */
+function vthand(c, x, y, g, n) {
+  /* a finger = two hewn blocks, the front one with a gold ring on one of them */
+  var seg = function (a, b, w, col, tip) { var L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 2) return; c.save(); c.translate(a[0], a[1]); c.rotate(Math.atan2(b[1] - a[1], b[0] - a[0])); var e = tip ? 6 : 2; sfil(c, "M-4 " + -w + "H" + (L - e) + "L" + L + " " + (-w + e) + "V" + (w - e) + "L" + (L - e) + " " + w + "H-4Z", col, 2.8); c.restore(); };
+  c.save(); c.translate(x, y); c.scale(1.16, 1.16); var fin = function () { [-35, -12, 12, 35].forEach(function (X, i) { var a = Math.PI * g, L = 42 - 4 * Math.abs(i - 1.4), sp = (i - 1.5) * 9 * (1 - g), T = [X + sp, -L * Math.cos(a) + 4], m = [X + sp * 0.5, 3 - 16 * Math.sin(a) - L * 0.45 * Math.cos(a)], q = i % 2 ? VT.s : "#a39884"; seg([X, 8], m, 10.6, VT.h); seg(m, T, 10, q, 1); if (g > 0.6) { skline(c, [[X - 6, m[1] + 5], [X + 4, m[1] + 5]], VT.h, 3); if (i === 1) sfil(c, "M" + (X - 11.5) + " " + (m[1] + 15) + "h23v9h-23Z", VT.g, 2.4); } }); };
+  if (!n) { skline(c, [[0, 70], [0, 330]], BA.o, 62); skline(c, [[0, 70], [0, 330]], VT.s, 56); skline(c, [[16, 80], [16, 330]], VT.d, 18); if (g < 0.55) { seg([-34, 46], [-58, 22], 10.6, VT.h); seg([-58, 22], [-65, -6], 10, VT.s, 1); } sfil(c, "M-46 2L-40-6H42L47 4L38 66H-36Z", VT.s, 3); sfil(c, "M24-5H42L46 4L37 64H18Z", VT.d, 0); sfil(c, "M-39 62H40V84H-39Z", VT.g, 3); sfil(c, "M22 63.4H38.6V82.6H22Z", VT.gd, 0); vtrune(c, -2, 30, 1.8, 2, 0.6); if (g < 0.5) fin(); } else if (g >= 0.5) fin(); c.restore();
+}
+/* the vault in the floor, seen from the side: y = its upper edge, w = half width, op 0 shut to 1 open. n 0 = the two doors, 1 = the wall in front with the lock */
+function vthatch(c, x, y, w, H, op, n, X) {
+  c.save(); c.translate(x, y);
+  if (!n) [-1, 1].forEach(function (s) { c.save(); c.translate(s * w, 0); c.scale(-s, 1); c.rotate(-1.85 * op); sfil(c, "M-4 0V-17H" + w + "V0Z", "#7a7062", 3); sfil(c, "M-2-10V-15.6H" + (w - 2) + "V-10Z", VT.h, 0); [0.2, 0.7].forEach(function (q) { sfil(c, "M" + w * q + " 1V-18.5H" + (w * q + 15) + "V1Z", VT.g, 2.6); }); c.restore(); });
+  else { sfil(c, "M" + (-w - 14) + " " + (H + 6) + "V-4H" + (w + 14) + "V" + (H + 6) + "Z", VT.s, 3.4); sfil(c, "M" + w * 0.55 + " " + (H + 4) + "L" + w * 0.7 + " 8H" + (w + 12) + "V" + (H + 4) + "Z", VT.d, 0); sfil(c, "M" + (-w - 18) + " 8V-7H" + (w + 18) + "V8Z", VT.g, 3); skline(c, [[-w - 14, -3], [w + 14, -3]], "#fff0b0", 2); [-0.62, 0.62].forEach(function (q, i) { vtrune(c, w * q, H * 0.56, 1.5, i ? 3 : 0, X.lit); }); vtlock(c, 0, H * 0.42, 25, X.turn, X.lit); }
+  c.restore();
+}
+
 /* ===== How the cards of every deck are drawn and discarded (his answers: themes.md, last part). Helpers: deal-kit.js ===== */
 (function () {
 var S = KIT.seg, up = fseg, rnd = KIT.rnd;
@@ -15887,35 +15934,28 @@ DL.illusion = {
 };
 
 /* ---------- Treasure ---------- */
-/* the iron-bound chest: x, y = middle of its bottom edge, o = open; X.m = 1 it is a Mimic (the lid lifts like a jaw), X.lock 0 to 1 = the lock has sprung off */
-function chest(c, x, y, z, o, X) {
-  X = X || {}; c.save(); c.translate(x, y); c.rotate((X.r || 0) / 57.3); c.scale(z * (X.sx || 1), z * (X.sy || 1)); var W = "#9a6236", D = "#6b3f22", M = "#b9bfca", MD = "#7c8494", i;
-  var lid = function () { sfil(c, "M-37-29V-42C-37-58-24-63 0-63C24-63 37-58 37-42V-29Z", W, 3.2); sfil(c, "M12-62C28-61 37-56 37-42V-29H22C24-42 22-54 12-62Z", D, 0); KIT.trail(c, [[-35, -42], [35, -42]], D, 2.4); [-29, 21].forEach(function (s) { sfil(c, "M" + s + "-" + (s < 0 ? 59 : 61) + "L" + (s + 8) + "-" + (s < 0 ? 61 : 59) + "V-29H" + s + "Z", M, 2.6); }); sfil(c, "M-37-35H37V-29H-37Z", M, 2.6); };
-  if (X.m && o > 0.02) { var h = 34 * o; sfil(c, "M-34-26V" + (-30 - h) + "H34V-26Z", "#4a0c18", 3); fglow(c, 0, -30 - h / 2, 30, "255,90,60", 0.5); c.save(); c.translate(0, -h); c.rotate(-0.1 * o); for (i = 0; i < 6; i++) sfil(c, "M" + (-31 + i * 10.4) + "-30h9.6l-4.8 " + (i % 2 ? 12 : 16) + "Z", "#f6ecd2", 2.2); lid(); [-13, 13].forEach(function (s) { eoval(c, s, -45, 7.4, 6.4, BA.o); eoval(c, s, -45, 5, 4.4, "#ffd24a"); eoval(c, s + 1, -44, 1.9, 3.4, BA.o); }); c.restore(); for (i = 0; i < 6; i++) sfil(c, "M" + (-31 + i * 10.4) + "-27h9.6l-4.8-" + (i % 2 ? 15 : 11) + "Z", "#f6ecd2", 2.2); }
-  else if (o > 0.02) { var L = 34 * o; sfil(c, "M-37-29L-34 " + (-33 - L) + "C-20 " + (-42 - L) + " 20 " + (-42 - L) + " 34 " + (-33 - L) + "L37-29Z", D, 3.2); [-28, 20].forEach(function (s) { sfil(c, "M" + s + " " + (-37 - L) + "H" + (s + 8) + "V-29H" + s + "Z", MD, 2.4); }); fglow(c, 0, -36, 78, "255,214,100", 0.95 * o); sfil(c, "M-33-28C-28-42-14-40-8-44C2-48 10-40 18-42C28-42 32-36 33-28Z", GD.g, 2.8); [[-18, -35], [4, -38], [20, -34]].forEach(function (p) { eoval(c, p[0], p[1], 5, 3, GD.l); }); }
-  else { lid(); if (X.e) [-13, 13].forEach(function (s) { eoval(c, s, -45, 7.4 * X.e, 6.4 * X.e, BA.o); eoval(c, s, -45, 5 * X.e, 4.4 * X.e, "#ffd24a"); eoval(c, s + 1, -44, 1.9 * X.e, 3.4 * X.e, BA.o); }); }
-  sfil(c, "M-37-29H37L35 0H-35Z", W, 3.2); sfil(c, "M20-28H36L34.4-1H18Z", D, 0); KIT.trail(c, [[-34, -15], [34, -15]], D, 2.4); [-29, 21].forEach(function (s) { sfil(c, "M" + s + "-29H" + (s + 8) + "L" + (s + (s < 0 ? 8.6 : 7)) + " 0H" + (s + (s < 0 ? 1.4 : -0.6)) + "Z", M, 2.6); }); sfil(c, "M-38-31H38V-24H-38Z", M, 2.6);
-  if (!X.lock) { sfil(c, "M-8-31H8V-17C8-12-8-12-8-17Z", GD.g, 2.8); eoval(c, 0, -23, 2.6, 2.6, BA.o); KIT.trail(c, [[0, -22], [0, -17]], BA.o, 3); } c.restore();
-}
 function gem(c, x, y, z, r, i) { var C = [["#e0364a", "#ff9aa2"], ["#2f9be8", "#a8dcff"], ["#2fb566", "#a4f0c0"]][i % 3]; c.save(); c.translate(x, y); c.rotate(r); c.scale(z, z); sfil(c, "M-6-8H6L11-2L0 11L-11-2Z", C[0], 2.8); sfil(c, "M-5-6H1L-2-1H-8Z", C[1], 0); c.restore(); }
 function loot(c, t, T, x, y, n, w, h) { for (var i = 0; i < n; i++) { var v = (t - T - 0.018 * i) / 0.62; if (v <= 0 || v >= 1) continue; var X = x + (i % 2 ? 1 : -1) * (0.15 + 0.85 * rnd(i + 3)) * w * v, Y = y - h * (0.7 + 0.6 * rnd(i + 8)) * 4 * v * (1 - v * 0.86), a = 1 - S(v, 0.8, 1); c.save(); c.globalAlpha *= a; if (i % 3 === 2) gem(c, X, Y, 1.25, v * 7 + i, (i - 2) / 3); else gdroll(c, X, Y, 11, v * 9 + i); c.restore(); } }
 DL.treasure = {
-  draw: { hit: 0.42, w: "An iron-bound chest drops down and lands hard. Its lock springs off, the lid flies open in golden light, and the cards rise out of it with coins and gems.",
+  draw: { hit: 0.52, w: "The gate of the First Guardian's vault rises behind your hand. His key turns in the lock, the two doors swing open in golden light, and the cards come out with coins and gems.",
     fx: function (c, t, G) {
-      var b = box(G, G.N), cx = (b[0] + b[1]) / 2, z = 2.35, f = S(t, 0, 0.18), dn = 200 * Math.pow(S(t, 1.04, 1.36), 2), sq = abump(t, 0.18, 0.2, 0.23, 0.33), y = G.B - 10 - 420 * (1 - f * f) + dn, lk = S(t, 0.32, 0.64), o = akf(t, [0.38, 0, 0.5, 1.12, 0.58, 1]), rim = y - 30 * z, N = G.N.length;
-      if (dn < 195) chest(c, cx, y, z, o, { lock: t > 0.32, sx: 1 + 0.1 * sq, sy: 1 - 0.14 * sq }); if (o > 0 && dn < 100) { c.save(); c.globalAlpha *= Math.min(1, o) * (1 - S(t, 0.9, 1.1)); for (var n = 0; n < 5; n++) { var A = -2.4 + n * 0.415 + 0.05 * Math.sin(t * 4 + n), g = c.createLinearGradient(cx, rim, cx + Math.cos(A) * 260, rim + Math.sin(A) * 260); g.addColorStop(0, "rgba(255,226,130,.7)"); g.addColorStop(1, "rgba(255,226,130,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(cx - 20, rim - 14); c.lineTo(cx + Math.cos(A - 0.1) * 260, rim + Math.sin(A - 0.1) * 260); c.lineTo(cx + Math.cos(A + 0.1) * 260, rim + Math.sin(A + 0.1) * 260); c.lineTo(cx + 20, rim - 14); c.fill(); } c.restore(); }
-      if (lk > 0 && lk < 1) { c.save(); c.globalAlpha *= 1 - S(lk, 0.75, 1); c.translate(cx + 150 * lk, y - 22 * z - 150 * lk + 320 * lk * lk); c.rotate(lk * 9); c.scale(z, z); sfil(c, "M-8-8H8V6C8 11-8 11-8 6Z", GD.g, 2.8); eoval(c, 0, -1, 2.6, 2.6, BA.o); c.restore(); }
-      loot(c, t, 0.44, cx, rim - 10, 13, 210, 130);
-      G.N.forEach(function (i, j) { var k = G.k[i], T = 0.46 + 0.05 * j, u = up(t, T, T + 0.24), v = up(t, T + 0.18, T + 0.52); if (t < T) return; var x = cx + (j - (N - 1) / 2) * 46 * u, Y = rim + 60 - 176 * u; c.save(); if (u < 1 && v <= 0) { c.beginPath(); c.rect(0, 0, G.W, G.B - 10 - 30 * z); c.clip(); } dput(c, G, i, { x: x + (k.x - x) * v, y: Y + (k.y - Y) * v, z: 0.42 + 0.58 * v, r: (j - (N - 1) / 2) * 13 * u * (1 - v), tint: ["#ffe9a0", 0.7 * (1 - S(t, T + 0.3, T + 0.66))] }); c.restore(); gdspark(c, t, T + 0.52, k.x + 44, k.y - 66, 30, 0.32); });
-      cdust(c, t, 0.17, cx, G.B - 8, 9, 120, 0.45);
+      var b = box(G, G.N), cx = (b[0] + b[1]) / 2, N = G.N.length, w = N > 1 ? 118 : 84, h = 196, r = up(t, 0, 0.22), dn = Math.pow(S(t, 1.1, 1.42), 2), y = G.B + 6 + 275 * (1 - r) + 275 * dn - 7 * abump(t, 0.2, 0.23, 0.23, 0.29), ky = y - h * 0.46, op = akf(t, [0.52, 0, 0.7, 1.06, 0.78, 1]), tu = 90 * KIT.ez(S(t, 0.38, 0.5)), lit = S(t, 0.42, 0.52), lt = Math.min(1, op) * (1 - S(t, 1.02, 1.3));
+      if (dn < 1) vtgate(c, cx, y, w, h, { op: Math.max(0, op), turn: tu, lit: lit });
+      if (lt > 0) { c.save(); c.globalAlpha *= lt; for (var n = 0; n < 5; n++) { var A = -2.5 + n * 0.46 + 0.05 * Math.sin(t * 4 + n), g = c.createLinearGradient(cx, ky, cx + Math.cos(A) * 270, ky + Math.sin(A) * 270); g.addColorStop(0, "rgba(255,226,130,.62)"); g.addColorStop(1, "rgba(255,226,130,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(cx - 16, ky); c.lineTo(cx + Math.cos(A - 0.1) * 270, ky + Math.sin(A - 0.1) * 270); c.lineTo(cx + Math.cos(A + 0.1) * 270, ky + Math.sin(A + 0.1) * 270); c.lineTo(cx + 16, ky); c.fill(); } c.restore(); }
+      /* the cards that are in the hand already stay in front of the gate */
+      G.k.forEach(function (k, i) { if (G.N.indexOf(i) < 0) dput(c, G, i); });
+      var kf = up(t, 0.14, 0.34); if (t > 0.14 && t < 0.56) { c.save(); c.globalAlpha *= 1 - S(t, 0.51, 0.56); vtkey(c, cx + 150 * (1 - kf), ky + 3 - 190 * (1 - kf), 1.25, 45 * (1 - kf) + tu, 1 - 0.8 * S(t, 0.28, 0.38)); c.restore(); }
+      gdspark(c, t, 0.5, cx, ky, 60, 0.3); loot(c, t, 0.62, cx, G.B - 70, 13, 210, 90);
+      G.N.forEach(function (i, j) { var k = G.k[i], T = 0.62 + 0.05 * j, v = up(t, T, T + 0.4); if (t < T) return; dput(c, G, i, { x: cx + (k.x - cx) * v, y: ky + 24 + (k.y - ky - 24) * v - 46 * Math.sin(Math.min(1, v) * 3.14), z: 0.3 + 0.7 * v, r: (j - (N - 1) / 2) * 9 * Math.sin(Math.min(1, v) * 3.14), o: S(t, T, T + 0.06), tint: ["#ffe9a0", 0.8 * (1 - S(t, T + 0.16, T + 0.5))] }); gdspark(c, t, T + 0.4, k.x + 44, k.y - 66, 30, 0.32); });
+      [-1, 1].forEach(function (s) { cdust(c, t, 0.2, cx + s * w, G.B - 8, 8, 60, 0.42); });
     } },
-  disc: { hit: 0.52, w: "A chest slides in under the card, opens its eyes and has teeth: it is a Mimic. It snaps the card, chews, burps out a single coin and hops away.",
+  disc: { hit: 0.98, w: "A vault opens in the floor under the card. The big stone hand of the First Guardian reaches up, takes the card and pulls it down. The doors slam shut and the lock turns.",
     fx: function (c, t, G) {
-      var i = G.d, k = G.k[i], z = 2.25, T = 0.5, ri = up(t, 0, 0.18), o = t < T ? akf(t, [0.24, 0, 0.36, 1.15, 0.42, 1.05]) : 0, jp = 96 * abump(t, 0.38, T - 0.02, T, 0.66), ch = 0.14 * (abump(t, 0.68, 0.72, 0.74, 0.79) + abump(t, 0.8, 0.84, 0.86, 0.91)), bp = 0.5 * abump(t, 0.95, 0.99, 1.02, 1.1), ex = S(t, 1.12, 1.48), hop = 74 * Math.abs(Math.sin(ex * 6.283)), x = k.x + 560 * ex, y = G.B - 6 + 130 * (1 - ri) - jp - hop, op = Math.max(o, bp), sy = 1 + ch - 0.12 * abump(t, 0.3, 0.36, 0.38, 0.44) + 0.05 * Math.sin(ex * 12.6), rim = y - 46 * z;
-      if (t < T) { c.save(); var cl = S(t, 0.38, T); dput(c, G, i, { y: k.y - 80 * up(t, 0.06, 0.26) + 24 * cl, z: 1 - 0.36 * up(t, 0.1, 0.4), r: 4 * Math.sin(t * 40) * S(t, 0.26, 0.3) }); c.restore(); }
-      chest(c, x, y, z, op, { m: 1, e: up(t, 0.18, 0.24), lock: 1, sy: sy, sx: 1 - ch * 0.5, r: 8 * Math.sin(ex * 12.6) });
-      if (t > T && t < T + 0.12) { KIT.burst(c, t, T, x, rim, ["#f6ecd2", "#ffe08a", "#fff"], 10, 90, 0.3, 5); } if (t > T) for (var n = 0; n < 5; n++) { var v = t - T - 0.02 * n; if (v <= 0 || v > 0.42) continue; var s = n % 2 ? 1 : -1; c.save(); c.globalAlpha *= 1 - S(v, 0.3, 0.42); c.translate(k.x + s * (30 + 260 * v * (0.5 + rnd(n))), G.B - 170 - 180 * v + 800 * v * v); c.rotate(v * 14 * s); sfil(c, "M-10-7L8-9L10 6L-6 8Z", mapMix("#1c120e", G.own, 0.5), 2.8); c.restore(); }
-      var u = S(t, 0.99, 1.4); if (u > 0 && u < 1) { var p = KIT.arcPos(u, k.x, G.B - 6 - 40 * z, k.x - 120, G.B - 16, 120); gdroll(c, p[0], p[1], 14, -u * 9); } cdust(c, t, 0.98, k.x + 6, G.B - 6 - 46 * z, 3, 34, 0.3); cdust(c, t, 0.66, k.x, G.B - 6, 6, 80, 0.35);
+      var i = G.d, k = G.k[i], w = 104, H = 46, r = up(t, 0, 0.16), out = 90 * Math.pow(S(t, 1.26, 1.47), 2), sh = t > 0.98 && t < 1.12 ? 4 * Math.sin(t * 90) * (1 - (t - 0.98) / 0.14) : 0, y = G.B - H + 80 * (1 - r) + out + sh, op = t < 0.6 ? akf(t, [0.1, 0, 0.28, 1.08, 0.36, 1]) : akf(t, [0.84, 1, 0.98, 0, 1.03, 0.07, 1.08, 0]), top = k.y - k.h / 2, pl = Math.pow(S(t, 0.6, 0.86), 1.8), d = -13 * abump(t, 0.48, 0.58, 0.6, 0.68) + 255 * pl, hu = up(t, 0.18, 0.42), g = KIT.ez(S(t, 0.42, 0.52)), hy = top - 12 + 260 * (1 - hu) + d, lt = Math.min(1, op) * (1 - S(t, 0.84, 0.96)), sk = 2.2 * Math.sin(t * 50) * S(t, 0.5, 0.54) * (1 - pl);
+      vthatch(c, k.x, y, w, H, op, 0); if (lt > 0) { var L = c.createLinearGradient(0, y, 0, y - 150); L.addColorStop(0, "rgba(255,214,100," + 0.8 * lt + ")"); L.addColorStop(1, "rgba(255,214,100,0)"); c.fillStyle = L; c.beginPath(); c.moveTo(k.x - w + 14, y); c.lineTo(k.x + w - 14, y); c.lineTo(k.x + w + 16, y - 150); c.lineTo(k.x - w - 16, y - 150); c.fill(); }
+      c.save(); c.beginPath(); c.rect(0, 0, G.W, t < 0.16 ? G.B : y); c.clip(); if (t < 0.88) { if (t > 0.18) vthand(c, k.x, hy, g, 0); dput(c, G, i, { y: k.y + d, r: sk + 1.4 * Math.sin(t * 60) * S(t, 0.08, 0.1) * (1 - S(t, 0.2, 0.26)) }); if (t > 0.18) vthand(c, k.x, hy, g, 1); } c.restore();
+      vthatch(c, k.x, y, w, H, op, 1, { turn: 90 * KIT.ez(S(t, 1.06, 1.18)), lit: Math.max(lt * 0.6, abump(t, 1.06, 1.16, 1.2, 1.36)) });
+      [-1, 1].forEach(function (s) { cdust(c, t, 0.14, k.x + s * w, G.B - 6, 6, 40, 0.35); cdust(c, t, 0.98, k.x + s * 84, y - 20, 5, 34, 0.3); }); loot(c, t, 0.98, k.x, y - 10, 5, 110, 50);
     } },
 };
 CARDS.treasure = { n: "Treasure", style: "gold", home: "gold", own: "#c98a2b", b: ["Sell 5g"], vibe: "Treasure cards have their own way into and out of your hand, whatever deck you play. Trophy cards use the scenes of their boss's deck.", list: [], hand: [{ n: "Banner dice", x: "Strength in numbers rolls d8s." }, { n: "Lucky charm", x: "Once per battle, a Wizard rerolls one missed die." }, { n: "Swift sails", x: "Warships lose Manned guns and get +1 move." }] };
@@ -16232,15 +16272,20 @@ L.illusion = { f: "Limelight", fs: 14.5, n: "#6b1420", p: "#8f6a86", t: "#2a1f33
 };
 
 /* ---------- Treasure: the lid of a chest ---------- */
-function gemT(c, x, y, k, a, t, i) { var C = [["#e0364a", "#ff9aa2"], ["#2f9be8", "#a8dcff"], ["#2fb566", "#a4f0c0"], ["#b64ae0", "#ecc0ff"]][k]; if (a > 0) sksoft(c, x, y, 17, "255,240,200", 0.5 * a * (0.5 + 0.5 * Math.sin(t * 4 + i * 1.6))); eoval(c, x, y, 9.4, 9.4, BA.o); eoval(c, x, y, 7.6, 7.6, GD.g); sfil(c, "M" + (x - 3) + " " + (y - 5) + "H" + (x + 3) + "L" + (x + 5.4) + " " + y + "L" + (x + 3) + " " + (y + 5) + "H" + (x - 3) + "L" + (x - 5.4) + " " + y + "Z", C[0], 1.8); sfil(c, "M" + (x - 3) + " " + (y - 4) + "H" + (x + 1) + "L" + (x - 1) + " " + (y - 0.6) + "H" + (x - 4.4) + "Z", C[1], 0); }
-L.treasure = { f: "'Pirata One'", fs: 20, n: "#ffd76a", sh: "#2a1408", p: "#d9a468", t: "#fff0d2", bt: "#3a1d08", pad: [22, 16, 22, 18], w: "The lid of a treasure chest: dark wood, iron bands, a golden lock and gems in the corners. Point at it: the lid lifts a little and golden light shines out.",
+L.treasure = { f: "Cinzel", fw: "900", fs: 15, n: "#ffd97a", sh: "#1a120c", p: "#c9a050", t: "#f7ecd4", bt: "#3a1d08", pad: [21, 27, 21, 18], w: "The vault door of the First Guardian: heavy stone, bands of gold, his runes, and his round lock at the top. Point at it: the lock turns, and golden light shines out of the keyhole and the runes.",
   bg: function (c, w, h, a, t) {
-    var u = 7 * a; if (a > 0) { sfil(c, "M4 " + (h - 6) + "H" + (w - 4) + "V" + (h + 8) + "H4Z", "#3a1d0c", 3); c.fillStyle = "#ffe08a"; c.fillRect(6, h - 6, w - 12, 12); if (!SKQ) { var G = c.createLinearGradient(0, h + 6, 0, h + 32); G.addColorStop(0, "rgba(255,224,130," + 0.8 * a + ")"); G.addColorStop(1, "rgba(255,224,130,0)"); c.fillStyle = G; c.beginPath(); c.moveTo(6, h + 6); c.lineTo(w - 6, h + 6); c.lineTo(w + 14, h + 32); c.lineTo(-14, h + 32); c.closePath(); c.fill(); } [0.12, 0.3, 0.5, 0.7, 0.88].forEach(function (q, i) { sksoft(c, q * w, h + 2, 26 + 4 * Math.sin(t * 5 + i * 2), "255,206,90", 0.4 * a); }); }
-    c.save(); c.translate(0, -u); sfil(c, "M0 14C2 3 10 0 18 0H" + (w - 18) + "C" + (w - 10) + " 0 " + (w - 2) + " 3 " + w + " 14V" + h + "H0Z", skgrad(c, h, ["#7d4a26", "#663a1c", "#4e2a13"]), 3.4); c.save(); c.beginPath(); c.rect(1.6, 1.6, w - 3.2, h - 3.2); c.clip(); var n = Math.max(4, Math.round(h / 34)), i; for (i = 1; i < n; i++) { var y = (h * i) / n; skline(c, [[0, y], [w, y]], "rgba(40,18,6,.42)", 1.8); skline(c, [[20, y + 1.8], [w - 20, y + 1.8]], "rgba(214,150,88,.16)", 1.2); } c.restore();
-    [2.5, w - 16.5].forEach(function (x) { sfil(c, "M" + x + " 1H" + (x + 14) + "V" + (h - 1) + "H" + x + "Z", "#6b7484", 2.8); sfil(c, "M" + (x + 1.4) + " 3H" + (x + 5) + "V" + (h - 3) + "H" + (x + 1.4) + "Z", "#a3adbd", 0); for (var y = 34, k = Math.max(2, Math.round((h - 68) / 32)), j = 0; j <= k; j++) eoval(c, x + 8, y + ((h - 68) * j) / k, 2.3, 2.3, "#2c3340"); }); sfil(c, "M-2 " + (h - 11) + "H" + (w + 2) + "V" + (h + 1) + "H-2Z", "#6b7484", 3); skline(c, [[1, h - 7.6], [w - 1, h - 7.6]], "#a3adbd", 2);
-    gemT(c, 9.5, 11, 0, a, t, 0); gemT(c, w - 9.5, 11, 1, a, t, 1); gemT(c, 9.5, h - 14, 2, a, t, 2); gemT(c, w - 9.5, h - 14, 3, a, t, 3); sfil(c, "M" + (w / 2 - 9) + " " + (h - 10) + "H" + (w / 2 + 9) + "V" + (h + 6) + "C" + (w / 2 + 9) + " " + (h + 13) + " " + (w / 2 - 9) + " " + (h + 13) + " " + (w / 2 - 9) + " " + (h + 6) + "Z", GD.g, 3); eoval(c, w / 2, h - 1, 2.6, 2.6, BA.o); skline(c, [[w / 2, h], [w / 2, h + 5]], BA.o, 2.8); c.restore();
+    var e = a * (0.8 + 0.2 * Math.sin(t * 4)), i;
+    /* hinges */
+    [0.3, 0.72].forEach(function (q) { [-1, 1].forEach(function (s) { c.save(); c.translate(s < 0 ? 0 : w, h * q); c.scale(-s, 1); sfil(c, "M-7-12H9V12H-7Z", VT.gd, 2.8); sfil(c, "M-7-12H9V-4H-7Z", VT.g, 0); c.restore(); }); });
+    sfil(c, "M0 " + h + "V24C0 9 11 1 28 0H" + (w - 28) + "C" + (w - 11) + " 1 " + w + " 9 " + w + " 24V" + h + "Z", VT.s, 3.4); sfil(c, "M1.6 " + (h - 2) + "V24C2 11 12 3 28 1.8H" + w * 0.45 + "C18 6 8 14 7 27V" + (h - 2) + "Z", VT.h, 0); sfil(c, "M" + (w - 1.6) + " " + (h - 2) + "V24C" + (w - 2) + " 11 " + (w - 12) + " 3 " + (w - 28) + " 1.8C" + (w - 14) + " 8 " + (w - 9) + " 16 " + (w - 9) + " 27V" + (h - 2) + "Z", VT.d, 0);
+    [0.2, 0.42, 0.6, 0.84].forEach(function (q, i) { skline(c, i % 2 ? [[1, h * q], [14, h * q]] : [[w - 14, h * q], [w - 1, h * q]], i % 2 ? VT.d : "#443c33", 2); });
+    /* the dark plate with the words, bands of gold above and below */
+    [[17, 13], [h - 15, 13]].forEach(function (q) { sfil(c, "M-3 " + q[0] + "H" + (w + 3) + "V" + (q[0] + q[1]) + "H-3Z", VT.g, 2.8); sfil(c, "M-1.6 " + (q[0] + q[1] * 0.6) + "H" + (w + 1.6) + "V" + (q[0] + q[1] - 1.2) + "H-1.6Z", VT.gd, 0); [5, w - 5].forEach(function (x) { eoval(c, x, q[0] + q[1] / 2, 2.4, 2.4, BA.o); }); });
+    drr(c, 14, 12, w - 28, h - 24, 7); c.fillStyle = skgrad(c, h, ["#3b3129", "#2a221c"]); c.fill(); c.lineWidth = 3; c.strokeStyle = BA.o; c.stroke(); drr(c, 16.6, 14.6, w - 33.2, h - 29.2, 5); c.lineWidth = 1.5; c.strokeStyle = VT.gd; c.stroke();
+    [[7, 0.52, 0, 1], [w - 7, 0.52, 3, 1], [7, 0.86, 3, 1], [w - 7, 0.86, 0, -1]].forEach(function (q) { vtrune(c, q[0], h * q[1] - (q[1] > 0.8 ? 5 : 0), 1, q[2], e, q[3]); });
+    vtlock(c, w / 2, 4, 18.5, 45 * a + (t < 0.7 ? 9 * Math.sin(t * 16) * Math.pow(1 - t / 0.7, 2) * a : 0), e);
   },
-  bn: function (c, x, y, w, h, i, a) { y -= 7 * a; drr(c, x, y, w, h, 3); c.fillStyle = "#e3b04a"; c.fill(); c.lineWidth = 2.5; c.strokeStyle = BA.o; c.stroke(); skline(c, [[x + 4, y + 3.2], [x + w - 4, y + 3.2]], "#fff0b0", 1.8); }, lift: 7,
+  bn: function (c, x, y, w, h, i) { drr(c, x, y, w, h, 3); c.fillStyle = "#e3b04a"; c.fill(); c.lineWidth = 2.5; c.strokeStyle = BA.o; c.stroke(); skline(c, [[x + 4, y + 3.2], [x + w - 4, y + 3.2]], "#fff0b0", 1.8); },
 };
 skadd(L);
 })();
