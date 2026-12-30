@@ -1,4 +1,4 @@
-/* ===== Spark: living fire, furious and proud. A short breath in, then full force; the fire takes shapes (bird, jaw, whip, whirl) and is fire again ===== */
+/* ===== Spark: living fire, furious and proud. A short breath in, then full force; the fire takes shapes (face, wave, ring, whirl, chain) and is fire again ===== */
 (function () {
 var OW = ["foot", "o", "s"], FO = ["foot", "e", "s"], CAP = ["cap1", "o", "c", { nr: 1 }], O = function () { return CARDS.spark.own || "#e2571f"; }, S = KIT.seg, up = fseg, L = [];
 var F = function (n, x, y, f, P, X) { var p = cp(n, x, y); return abf(p[0], p[1], f, P || {}, X); }, hop = function (t, a) { return { y: -13 * abump(t, a, a + 0.09, a + 0.12, a + 0.26) }; };
@@ -40,8 +40,7 @@ L.push({
   bk: function (c, t) { var me = this; fshow(this, c, t, WN.map(function (n) { return [[n], me.D(n), 0.25]; })); fburn(c, 14, t, -1, 0, this.Q(t)); WN.forEach(function (n) { fburn(c, n, t, me.D(n) + 0.05); }); },
   fx: function (c, t) {
     var p = cp(14, 0, -9), i, v = S(t, 0.2, 0.68), R = this.R(t), k = S(t, 0.72, 1.4); if (v > 0 && v < 1) for (i = 0; i < 12; i++) { var a = i * 0.524, d = 76 * (1 - ((v * 1.6 + i * 0.13) % 1)); fline(c, [[p[0] + Math.cos(a) * d, p[1] + Math.sin(a) * d * 0.7], [p[0] + Math.cos(a) * (d + 15), p[1] + Math.sin(a) * (d + 15) * 0.7]], 5); }
-    fflash(c, t, 0.7, p[0], p[1], 150, 0.35); fspk(c, t, 0.72, p[0], p[1], 150, 14, 0.8); if (k <= 0 || k >= 1) return; c.save(); c.globalAlpha = 1 - S(k, 0.8, 1); [[BA.o, 30], [FF.r, 25], [FF.o, 16], [FF.y, 7]].forEach(function (q) { c.beginPath(); c.ellipse(p[0], p[1], R, R * 0.78, 0, 0, 6.283); c.strokeStyle = q[0]; c.lineWidth = q[1] * (1 - 0.5 * k); c.stroke(); });
-    var T1 = []; for (i = 0; i < 26; i++) { var a2 = i * 0.2417; T1.push([p[0] + Math.cos(a2) * R, p[1] + Math.sin(a2) * R * 0.78, i]); } T1.sort(function (a, b) { return a[1] - b[1]; }).forEach(function (q) { fflame(c, q[0], q[1] + 8, 1.05, t * 1.4, q[2], 1.25 * Math.min(1, k * 5)); }); c.restore();
+    fflash(c, t, 0.7, p[0], p[1], 150, 0.35); fspk(c, t, 0.72, p[0], p[1], 150, 14, 0.8); fring(c, p[0], p[1], R, k, t, 26);
   },
   st: function (c, t) { var me = this; fburn(c, 14, t, -1, 1, this.Q(t)); WN.forEach(function (n) { fburn(c, n, t, me.D(n) + 0.05, 1); }); },
 });
@@ -50,15 +49,19 @@ var RG = [17, 27, 28, 29, 30, 31, 40, 41, 43];
 function scorch(c, t, fr, t0) { RG.forEach(function (n, i) { var p = CMAP.cells[n].p, s = mapRnd(n) < 0.5 ? -1 : 1; fflame(c, (p[0] - 17 * s) * CK, (p[1] + 12) * CK, 0.5, t, i, t0 === undefined ? 1 : akf(t, [t0(p[0]), 0, t0(p[0]) + 0.14, 2, t0(p[0]) + 0.35, 1])); }); }
 L.push({
   id: "spark-scorched-earth", n: "Scorched Earth", k: 2, T: 2.7, hit: 1.15, b: [368, 200, 188, 141], aft: { burnt: RG }, vs: ["When you play it", "An enemy moves through"],
-  w: ["A giant bird of fire sweeps over the region and rains flames from its wings. Behind it nothing is left but burnt ground, glowing cracks and ruins.", "An enemy sets foot on the burnt ground. The cracks flare up, and the embers tear a coin from it and throw it to you."],
-  cast: [], at: function () { return []; }, X: function (t) { return 340 + 260 * S(t, 0.35, 1.75); }, H: function (x) { return 0.35 + (1.4 * (x + 22 - 340)) / 260; },
-  bk: function (c, t) { var x = this.X(t) - 22, B = this.B; if (t > 0.35 && this.fa) { c.save(); cpath(c, RG); c.clip(); if (t < 1.75) { c.beginPath(); c.moveTo(B[0] - 9, B[1]); for (var i = 0; i <= 12; i++) c.lineTo(x * CK + 13 * Math.sin(i * 1.9 + t * 8), B[1] + (B[3] * i) / 12); c.lineTo(B[0] - 9, B[1] + B[3]); c.closePath(); c.clip(); } c.drawImage(this.fa, B[0], B[1], B[2], B[3]); c.restore(); } },
+  w: ["A high wave of fire rises at one side and rolls over the whole region. Behind it nothing is left but burnt ground, glowing cracks and ruins.", "An enemy sets foot on the burnt ground. The cracks flare up, and the embers tear a coin from it and throw it to you."],
+  cast: [], at: function () { return []; }, X: function (t, y) { return 352 + 250 * S(t, 0.4, 1.85) + 11 * Math.sin(y * 0.085 + 1) + 0.12 * (y - 270); }, H: function (x) { return 0.4 + (1.45 * (x - 352)) / 250; },
+  bk: function (c, t) { var B = this.B, i, y; if (t > 0.35 && this.fa) { c.save(); cpath(c, RG); c.clip(); if (t < 1.95) { c.beginPath(); c.moveTo(B[0] - 9, B[1]); for (i = 0; i <= 14; i++) { y = 200 + 10.1 * i; c.lineTo(this.X(t, y) * CK, y * CK); } c.lineTo(B[0] - 9, B[1] + B[3]); c.closePath(); c.clip(); } c.drawImage(this.fa, B[0], B[1], B[2], B[3]); c.restore(); } },
   fx: function (c, t) {
-    var B = this.B, x = this.X(t) * CK, i, j, w = Math.sin(t * 8.4), y = (252 - 5 * w) * CK; fsky(c, B, 0.7 * abump(t, 0.1, 0.5, 1.5, 2)); if (t > 0.35 && t < 1.95) { eoval(c, x + 10, y + 105, 100, 18, "rgba(30,8,8,.35)"); }
-    for (i = 0; i < 26; i++) { var X = 366 + 8 * i, T0 = 0.35 + (1.4 * (X + 4 - 340)) / 260, v = S(t, T0, T0 + 0.3), Y = 212 + 120 * KIT.rnd(i * 5 + 1); if (v > 0 && v < 1) { var q = [X * CK, Y * CK - 70 * (1 - v * v)]; fline(c, [q, [q[0] + 3, q[1] - 15], [q[0] + 9, q[1] - 30]], 9); } if (Y > 218 && Y < 325) fblast(c, t, T0 + 0.3, X * CK, Y * CK, 23, 0.42); }
-    if (t > 0.3 && t < 1.95) fbird(c, x, y - 12, 1.75, w, 0.16);
+    var me = this, B = this.B, C = CMAP.cells, i, y, Q, up1 = S(t, 0.2, 0.5), P = []; fsky(c, B, 0.75 * abump(t, 0.1, 0.5, 1.6, 2.1)); if (up1 <= 0 || t > 2) return;
+    /* the front stands only on the spaces of the region */
+    for (y = 196; y < 352; y += 6.5) { var x = this.X(t, y), n = -1, m = 1e9; C.forEach(function (q, k) { var d = (q.p[0] - x) * (q.p[0] - x) + (q.p[1] - y) * (q.p[1] - y); if (d < m) { m = d; n = k; } }); P.push([x * CK, y * CK, RG.indexOf(n) >= 0]); }
+    /* smoke and low flames behind it */
+    Q = []; P.forEach(function (p, i) { if (p[2] && i % 2) Q.push([p[0] - 58 - 9 * KIT.rnd(i), p[1] - 24 - 10 * Math.sin(t * 5 + i), 15 * up1]); }); fmass(c, Q, 0.12, 0.72); P.forEach(function (p, i) { if (p[2]) fflame(c, p[0] - 27 - 9 * KIT.rnd(i + 3), p[1], 0.95, t, i + 5, 0.95 * up1); });
+    /* the wave: high flames that lean forward */
+    P.forEach(function (p) { if (p[2]) fglow(c, p[0] + 14, p[1], 40, "255,150,50", 0.35 * up1); }); [1, 2, 3].forEach(function (o) { P.forEach(function (p, i) { if (!p[2] || (o === 3 && i % 2)) return; c.save(); c.translate(p[0], p[1]); c.transform(1, 0, -0.26 - 0.1 * Math.sin(t * 9 + i), 1, 0, 0); fflame(c, 0, 0, 1.4, t * 1.3, i, (1.75 + 0.4 * Math.sin(t * 7 + i * 1.3)) * up1, 0, o); c.restore(); }); }); P.forEach(function (p, i) { if (p[2] && i % 2) { var v = (t * 2.2 + KIT.rnd(i)) % 1; eoval(c, p[0] + 16 + 38 * v, p[1] - 46 - 24 * v + 50 * v * v, 3.6 * (1 - v), 3.6 * (1 - v), i % 4 > 1 ? FF.y : FF.o); } });
   },
-  st: function (c, t) { var me = this; scorch(c, t, 1, function (x) { return me.H(x) + 0.25; }); },
+  st: function (c, t) { var me = this; scorch(c, t, 1, function (x) { return me.H(x) + 0.3; }); },
   v1: {
     T: 2.1, hit: 1.15, b: [400, 214, 128, 96], sco: RG, cast: [["fighter", "e", "s"]], at: function (t) { var u = S(t, 0.1, 0.72), w = Math.sin(u * 18) * (u < 1 ? 1 : 0), h = abump(t, 0.82, 0.88, 1.1, 1.4); return [F(28, 44 - 40 * u, -6 + 4 * u, -1, { y: -4 * Math.abs(w) - 12 * h, r: 3 * w + 13 * h })]; }, bk: function (c, t) { var p = cp(28, 4, 0), a = abump(t, 0.68, 0.8, 1.2, 1.6); if (a > 0) for (var i = 0; i < 6; i++) { var g = i * 1.047 + 0.4, A = [p, [p[0] + Math.cos(g + 0.2) * 26, p[1] + Math.sin(g + 0.2) * 17], [p[0] + Math.cos(g) * 50 * a, p[1] + Math.sin(g) * 34 * a]]; c.globalAlpha = a; KIT.trail(c, A, "#8c2c10", 9); KIT.trail(c, A, "#ff8a2a", 4.6); KIT.trail(c, A, FF.y, 1.8); } c.globalAlpha = 1; },
     fx: function (c, t) { var p = cp(28, 4, 0), v = S(t, 1.02, 1.7), a = abump(t, 0.76, 0.88, 1.02, 1.2); [-1, 1].forEach(function (s) { fflame(c, p[0] + s * 24, p[1] + 5, 0.9, t, s + 2, 1.7 * a); }); if (a > 0) { var h = [p[0] + 8, p[1] + 16 - 58 * a]; fline(c, fbend([p[0] + 20, p[1] + 14], [p[0] + 46, p[1] - 30 * a], h), 12); [-0.7, 0, 0.7].forEach(function (d) { fline(c, [h, [h[0] - 13 * Math.cos(d), h[1] + 13 * Math.sin(d)]], 5); }); } if (t > 0.92 && v < 1) { var q = v > 0 ? KIT.arcPos(v, p[0], p[1] - 44, p[0] - 175, p[1] - 90, 40) : [p[0], p[1] - 44 - 0 * a]; for (var i = 5; i > 0 && v > 0; i--) { var k = KIT.arcPos(Math.max(0, v - i * 0.04), p[0], p[1] - 44, p[0] - 175, p[1] - 90, 40); eoval(c, k[0], k[1], 7 - i, 7 - i, i % 2 ? FF.o : FF.r); } scoin(c, q[0], q[1], 10, Math.cos(v * 16)); } abnum(c, t, 1.02, p[0] + 44, p[1] - 40, "-1g"); },
@@ -204,26 +207,36 @@ L.push({
 });
 /* ---------- Backflash ---------- */
 L.push({
-  id: "spark-backflash", n: "Backflash", k: 1, T: 2.2, hit: 0.86, b: [236, 214, 200, 150], fire: [26, 27],
-  w: "Your fires duck low for a moment. Then a whip of flames cracks out of each of them at every enemy space beside it.",
-  V: [[26, 25, 2, -2, 0.66], [26, 39, 0, -2, 0.76], [27, 40, 4, -2, 0.86]], cast: [FO, ["wizard", "e", "s"], FO, FO, FO], at: function (t) { var g = function (a) { return t - a - 0.14; }; return [F(25, -8, 0, 1, abhurt(g(0.66))), F(25, 10, -4, 1, {}), F(39, -8, -1, 1, abfall(g(0.76)), { r: 1 - S(g(0.76), 0.5, 0.9) }), F(39, 11, 3, -1, {}), F(40, 4, -1, 1, abfall(g(0.86)), { r: 1 - S(g(0.86), 0.5, 0.9) })]; },
-  Q: function (t) { return { h: akf(t, [0.1, 1, 0.42, 0.35, 0.6, 0.3, 0.7, 2.1, 1.1, 1]) }; },
-  bk: function (c, t) { var q = this.Q(t); fburn(c, 27, t, -1, 0, q); fburn(c, 26, t, -1, 0, q); },
+  id: "spark-backflash", n: "Backflash", k: 1, T: 2.4, hit: 0.98, b: [230, 196, 224, 168], fire: [26, 27],
+  w: "Your fires duck low for a moment. Then a ring of wild fire bursts out of each of them and rolls over the enemies in the spaces beside it. Who stands beside two fires is hit twice.",
+  Z: [[26, 0.62], [27, 0.92]], R: function (t, i) { return 142 * Math.pow(S(t, this.Z[i][1], this.Z[i][1] + 0.55), 0.8); }, D: function (i, x, y) { var p = cp(this.Z[i][0], 0, -9), d = Math.hypot(x - p[0], (y - p[1]) / 0.78) / 142; return this.Z[i][1] + 0.55 * Math.pow(Math.min(1, d), 1.25); },
+  E: [[25, -8, 0, 1, 0], [25, 10, -4, 1, 1], [39, -8, -1, 1, 1], [39, 11, 3, -1, 0], [40, -4, 2, 1, 0]], cast: [FO, ["wizard", "e", "s"], FO, FO, FO],
+  at: function (t) { var me = this; return this.E.map(function (e, k) { var p = cp(e[0], e[1], e[2]), a = t - me.D(0, p[0], p[1]), b = k === 4 ? t - me.D(1, p[0], p[1]) : -1; if (b > 0) return F(e[0], e[1], e[2], e[3], abfall(b), { r: 1 - S(b, 0.6, 1) }); return F(e[0], e[1], e[2], e[3], a <= 0 ? { r: -5 * e[3] * S(t, 0.45, 0.6) } : e[4] ? abfall(a) : abhurt(a), { r: e[4] ? 1 - S(a, 0.6, 1) : 1 }); }); },
+  Q: function (t, i) { var a = this.Z[i][1]; return { h: akf(t, [0.1, 1, a - 0.2, 0.35, a - 0.04, 0.28, a + 0.08, 2.4, a + 0.45, 1]) }; },
+  bk: function (c, t) { fburn(c, 27, t, -1, 0, this.Q(t, 1)); fburn(c, 26, t, -1, 0, this.Q(t, 0)); },
   fx: function (c, t) {
-    this.V.forEach(function (q, k) { var a = cp(q[0], 0, -2), z = cp(q[1], q[2] - 6, q[3] - 9), T0 = q[4], u = S(t, T0, T0 + 0.13), o = S(t, T0 + 0.24, T0 + 0.5), P = [], j; if (u > 0 && o < 1) { var h = 92 * (1 - u) + 14, e = mix2(a, z, 0.35 + 0.65 * u); for (j = 0; j <= 16; j++) { var v = o + (j / 16) * (1 - o), w = KIT.arcPos(v, a[0], a[1], e[0], e[1], h); P.push([w[0] + 9 * Math.sin(v * 8 + t * 24) * (1 - u + 0.35) * v, w[1]]); } fline(c, P, 17 * (1 - 0.6 * o), 1); } fflash(c, t, T0 + 0.13, z[0], z[1], 46, 0.2); fblast(c, t, T0 + 0.13, z[0], z[1] + 8, 27, 0.42); abnum(c, t, T0 + 0.18, z[0], z[1] - 26, "1"); });
+    var me = this; [1, 0].forEach(function (i) { var p = cp(me.Z[i][0], 0, -9), a = me.Z[i][1], k = S(t, a, a + 0.55); fflash(c, t, a, p[0], p[1], 120, 0.3); fspk(c, t, a, p[0], p[1], 130, 11, 0.7); fring(c, p[0], p[1], me.R(t, i), k, t, 22); });
+    [[25, 1, -2, 0], [39, 1, 1, 0], [40, -4, 2, 0], [40, -4, 2, 1]].forEach(function (q) { var p = cp(q[0], q[1], q[2]), a = me.D(q[3], p[0], p[1]); fblast(c, t, a, p[0], p[1] - 10, 27, 0.45); abnum(c, t, a + 0.05, p[0] + 9 * q[3], p[1] - 46, "1"); });
   },
-  st: function (c, t) { var q = this.Q(t); fburn(c, 27, t, -1, 1, q); fburn(c, 26, t, -1, 1, q); },
+  st: function (c, t) { fburn(c, 27, t, -1, 1, this.Q(t, 1)); fburn(c, 26, t, -1, 1, this.Q(t, 0)); },
 });
 /* ---------- Napalm ---------- */
 L.push({
-  id: "spark-napalm", n: "Napalm", k: 1, T: 2.4, hit: 0.86, b: [270, 242, 140, 105], aft: { burn: [39] }, bare: [39],
-  w: "In the middle of the battle, fire pours over the ground under the enemies. Two rows of burning teeth rise out of it and snap shut on them. And once more.",
-  cast: [OW, OW, FO, ["wizard", "e", "s"], FO], X: function () { return cp(39, 11, 2); }, S1: 0.82, S2: 1.28,
-  b2: function (t) { return akf(t, [0.6, -0.5, 0.74, -0.7, 0.83, 1, 0.96, 1, 1.14, -0.7, 1.2, -0.7, 1.29, 1, 1.42, 1]); },
-  at: function (t) { var a = t - this.S1, b = t - this.S2, j = abump(t, 0.4, 0.48, 0.5, 0.62); return [F(39, -27, -7, 1, { x: -7 * S(t, 0.35, 0.6), r: -5 * S(t, 0.35, 0.6) * (1 - S(t, 1.7, 2)) }), F(39, -22, 5, 1, { x: -8 * S(t, 0.4, 0.65), r: -5 * S(t, 0.4, 0.65) * (1 - S(t, 1.7, 2)) }), F(39, 2, 0, -1, a > 0 ? abfall(a) : { y: -11 * j }, { r: 1 - S(a, 0.4, 0.7) }), F(39, 13, -5, -1, b > 0 ? abhurt(b) : a > 0 ? abhurt(a) : { y: -11 * j }), F(39, 23, 4, -1, b > 0 ? abfall(b) : { y: -11 * j }, { r: 1 - S(b, 0.4, 0.7) })]; },
-  bk: function (c, t) { var p = this.X(), u = up(t, 0.1, 0.5), a = 1 - S(t, 1.5, 1.8), i, r = up(t, 0.42, 0.66) * (1 - up(t, 1.4, 1.65)); fshow(this, c, t, [[[39], 1.3, 0.3]]); if (u > 0 && a > 0) { c.save(); c.globalAlpha = a; [[BA.o, 3.4], [FF.r, 0], [FF.o, -8], [FF.y, -20]].forEach(function (q, k) { c.beginPath(); for (i = 0; i <= 24; i++) { var g = i * 0.2618, R = Math.max(1, (56 + 6 * Math.sin(g * 5 + t * 6) + q[1])) * u; c[i ? "lineTo" : "moveTo"](p[0] + Math.cos(g) * R, p[1] + Math.sin(g) * R * 0.46); } c.closePath(); c.fillStyle = q[0]; c.fill(); }); c.restore(); } fjaw(c, p[0], p[1] - 6, -1, 46, r * 1.25, this.b2(t) * 0.7, t); fburn(c, 39, t, 1.42); },
-  fx: function (c, t) { var p = this.X(), me = this, r = up(t, 0.42, 0.66) * (1 - up(t, 1.4, 1.65)), b = this.b2(t); fjaw(c, p[0], p[1] + 6, 1, 48, r * (1 + 0.45 * Math.max(0, b)), b, t); for (var i = 0; i < 6; i++) { var v = S(t, 0.08 + i * 0.03, 0.34 + i * 0.03), q = cp(39, -30, 4); if (v > 0 && v < 1) { var w = KIT.arcPos(v, q[0], q[1] - 26, p[0] - 18 + i * 8, p[1], 26); eoval(c, w[0], w[1], 8, 7, "#a32a10"); eoval(c, w[0], w[1], 6, 5, FF.o); } } [this.S1, this.S2].forEach(function (T0, k) { fflash(c, t, T0, p[0], p[1] - 16, 82, 0.2); fspk(c, t, T0, p[0], p[1] - 22, 76, 11, 0.5); abnum(c, t, T0 + 0.05, p[0] + (k ? 20 : -14), p[1] - 58, "1"); }); fblast(c, t, 1.42, p[0], p[1], 34, 0.5); },
-  st: function (c, t) { fburn(c, 39, t, 1.42, 1); },
+  id: "spark-napalm", n: "Napalm", k: 1, T: 2.5, hit: 0.94, b: [270, 234, 140, 105], aft: { burn: [39] }, bare: [39],
+  w: "In the middle of the battle, your units throw clay pots of burning oil at the enemies. The first one breaks, sticky fire splashes everywhere and clings to them. Then the second one.",
+  cast: [OW, OW, FO, ["wizard", "e", "s"], FO], U: [[-27, -9, 0.42, 0.86, 7, -4], [-23, 4, 0.92, 1.36, 19, 2]],
+  at: function (t) {
+    var a = t - 0.88, b = t - 1.38; return this.U.map(function (u) { var w = abump(t, u[2] - 0.3, u[2] - 0.08, u[2] - 0.05, u[2] + 0.03), h = abump(t, u[2] - 0.02, u[2] + 0.06, u[2] + 0.18, u[2] + 0.45); return F(39, u[0], u[1], 1, { r: -17 * w + 21 * h, y: 5 * w, k: { "k-spear": [0, 28, 6, 0, 0, 0.001] } }); }).concat([F(39, 4, -1, -1, a > 0 ? abfall(a) : {}, { r: 1 - S(a, 0.5, 0.9) }), F(39, 15, -7, -1, b > 0 ? abhurt(b) : a > 0 ? abhurt(a) : {}), F(39, 24, 4, -1, b > 0 ? abfall(b) : a > 0 ? abhurt(a) : {}, { r: b > 0 ? 1 - S(b, 0.5, 0.9) : 1 })]);
+  },
+  bk: function (c, t) { fshow(this, c, t, [[[39], 1.5, 0.35]]); fburn(c, 39, t, 1.55); var a = 1 - S(t, 1.75, 2.1); this.U.forEach(function (u, k) { var p = cp(39, u[4], u[5]), g = up(t, u[3], u[3] + 0.18); if (g <= 0 || a <= 0) return; c.save(); c.globalAlpha = a; [[BA.o, 3], [FF.r, 0], [FF.o, -8], [FF.y, -18]].forEach(function (q) { c.beginPath(); for (var i = 0; i <= 28; i++) { var w = i * 0.2244, R = Math.max(1, 40 + 11 * Math.sin(w * 6 + k * 2) + 3 * Math.sin(t * 9 + i) + q[1]) * g; c[i ? "lineTo" : "moveTo"](p[0] + Math.cos(w) * R, p[1] + Math.sin(w) * R * 0.48); } c.closePath(); c.fillStyle = q[0]; c.fill(); }); c.restore(); }); },
+  /* the pots, the splash, and the fire that clings to the enemies */
+  fx: function (c, t) {
+    var A = this.at(t), me = this; this.U.forEach(function (u, k) { var o = cp(39, u[0], u[1]), h = [o[0] + 21, o[1] - 21], e = cp(39, u[4], u[5] - 5), w = abump(t, u[2] - 0.3, u[2] - 0.08, u[2] - 0.05, u[2] + 0.03), v = S(t, u[2], u[3]), i; if (t < u[2]) fpot(c, h[0] - 30 * w, h[1] - 20 * w, -0.6 * w, 0.82 * S(t, 0.02, 0.12), t); else if (v < 1) { var q = KIT.arcPos(v, h[0], h[1] - 14, e[0], e[1], 52); fpot(c, q[0], q[1], v * 8, 0.85, t); }
+      fblast(c, t, u[3], e[0], e[1] + 8, 36, 0.55); for (i = 0; i < 6; i++) { var g = S(t, u[3], u[3] + 0.45), a = i * 1.047 + k; if (g > 0 && g < 1) { c.save(); c.translate(e[0] + Math.cos(a) * 46 * g, e[1] - 8 + Math.sin(a) * 30 * g + 46 * g * g - 24 * g); c.rotate(a + g * 9); c.scale(1 - 0.5 * g, 1 - 0.5 * g); sfil(c, "M-7-4L5-6L7 4L-4 6Z", "#b5673a", 2.2); c.restore(); } }
+      [[0, 0], [20, -11], [-19, 4], [10, 12]].forEach(function (d, i) { var s = akf(t, [u[3] + 0.03 * i, 0, u[3] + 0.12 + 0.03 * i, 1.5, u[3] + 0.5, 1, 1.75, 1, 2.05, 0]); fflame(c, e[0] + d[0], e[1] + 10 + d[1], 0.8, t, i + k * 4, s); }); abnum(c, t, u[3] + 0.06, e[0] + 4, e[1] - 48, "1"); });
+    [2, 3, 4].forEach(function (i) { var a = i === 4 ? 1.38 : 0.88, f = A[i], g = abump(t, a + 0.05, a + 0.15, 1.8, 2.15); if (f.P.o !== undefined && f.P.o < 0.4) return; [[-7, 4], [6, -8]].forEach(function (d, j) { var q = abp(f, AZ.s, "", d[0], d[1] + 8); fflame(c, q[0], q[1], 0.5, t, i + j, 1.1 * g); }); });
+  },
+  st: function (c, t) { fburn(c, 39, t, 1.55, 1); },
 });
-CARDS.spark = { n: "Spark", style: "ember", home: "ember", vibe: "Living fire, furious and proud: a short breath in, then full force. For a moment the flames take a shape (a bird, a jaw, a whip, a whirl), then they are fire again.", list: L };
+CARDS.spark = { n: "Spark", style: "ember", home: "ember", vibe: "Living fire, furious and proud: a short breath in, then full force. For a moment the flames take a shape (a face, a wave, a ring, a whirl, a chain), then they are fire again.", list: L };
 })();

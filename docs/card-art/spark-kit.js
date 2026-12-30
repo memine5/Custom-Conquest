@@ -1,13 +1,13 @@
 /* ===== Spark: living fire. Helpers for spark-cards.js, all in scene units (map units x CK) =====
-   fflame = one flame of the map, alive (same shape as IT.fire); fburn = the five flames of a burning space, fr = 1 those in front of the units;
+   fflame = one flame of the map, alive (same shape as IT.fire); only = 1 outline, 2 body, 3 inside, so that many flames can melt into one; fburn = the five flames of a burning space, fr = 1 those in front of the units;
    fmass = a cloud of fire that cools to smoke (h 1 to 0); fblast = an explosion of it; fglow = a soft glow, fflash = one that fades; fshow = opens the second ground (this.fa) piece by piece;
-   fbird = a bird of fire; ftorch, fchain, fwhip, ftwist (whirl of fire), fjaw (row of burning teeth), fsky (red light), feyes. */
+   fring = a ring of flames that rolls outward; ftorch, fpot, fchain, ftwist (whirl of fire), fsky (red light), feyes. */
 var FF = { d: "#7a1c10", r: "#e8541c", o: "#ff9d2a", y: "#ffe48a", G: ["#c98a14", "#f6c22e", "#fff0b0"] };
 function fseg(t, a, b) { return KIT.ez(KIT.seg(t, a, b)); }
-function fflame(c, x, y, z, t, i, h, gold) {
+function fflame(c, x, y, z, t, i, h, gold, only) {
   if (z <= 0.03 || h <= 0.03) return; h = h === undefined ? 1 : h; var w = Math.sin(t * 11 + i * 2) * 1.5, u = Math.sin(t * 15 + i * 3.3) * 1.2, C = gold > 0 ? [mapMix(FF.r, FF.G[0], gold), mapMix(FF.o, FF.G[1], gold), mapMix(FF.y, FF.G[2], gold)] : [FF.r, FF.o, FF.y], n = function (v) { return " " + v.toFixed(2) + " "; };
-  c.save(); c.translate(x, y); c.scale(z * CK, z * CK * h); c.fillStyle = "rgba(255,150,40,.28)"; c.beginPath(); c.ellipse(0, 0, 11, 4.4, 0, 0, 6.283); c.fill();
-  sfil(c, "M-7-3C-9-9-4-11" + n(-4.4 + w) + n(-17 - u) + "C-1-15.6 1-13 1.4-10.4C3-12 3.4-14.4" + n(2.8 + w) + n(-17.4 + u) + "C8-13 9-6.6 6.6-2.4C4 1.8-4.6 1.6-7-3Z", C[0], 1.5); sfil(c, "M-4.4-2.6C-5.4-6-2-8" + n(-2 + w * 0.7) + n(-11.4 - u * 0.6) + "C1-9.6 1.6-7.6 2.4-6.6C3.2-7.4 3.6-8.6" + n(3.6 + w * 0.6) + "-9.6C6-6.6 5.6-3.4 4-1.6C1.8.4-3 .2-4.4-2.6Z", C[1], 0); sfil(c, "M-2-1.8C-2.4-4 0-5 .2-7C2.4-5 3-3 1.8-1.4C.8-.2-1.2-.4-2-1.8Z", C[2], 0); c.restore();
+  c.save(); c.translate(x, y); c.scale(z * CK, z * CK * h); if (!only) { c.fillStyle = "rgba(255,150,40,.28)"; c.beginPath(); c.ellipse(0, 0, 11, 4.4, 0, 0, 6.283); c.fill(); }
+  if (only !== 3) sfil(c, "M-7-3C-9-9-4-11" + n(-4.4 + w) + n(-17 - u) + "C-1-15.6 1-13 1.4-10.4C3-12 3.4-14.4" + n(2.8 + w) + n(-17.4 + u) + "C8-13 9-6.6 6.6-2.4C4 1.8-4.6 1.6-7-3Z", C[0], only === 2 ? 0 : 1.7); if (only === 1 || only === 2) { c.restore(); return; } sfil(c, "M-4.4-2.6C-5.4-6-2-8" + n(-2 + w * 0.7) + n(-11.4 - u * 0.6) + "C1-9.6 1.6-7.6 2.4-6.6C3.2-7.4 3.6-8.6" + n(3.6 + w * 0.6) + "-9.6C6-6.6 5.6-3.4 4-1.6C1.8.4-3 .2-4.4-2.6Z", C[1], 0); sfil(c, "M-2-1.8C-2.4-4 0-5 .2-7C2.4-5 3-3 1.8-1.4C.8-.2-1.2-.4-2-1.8Z", C[2], 0); c.restore();
 }
 var FSPOT = [[-17, -4, 0.95], [16, -7, 1.05], [-1, -14, 0.8], [-13, 15, 0.7], [14, 14, 0.75]];
 /* Q = {h: height of the flames, g: gold 0 to 1} */
@@ -55,14 +55,12 @@ function ftwist(c, x, y, h, w, t, a) {
   eoval(c, x, y + 1, w * 0.3, w * 0.12, "rgba(40,16,12,.5)"); S.forEach(function (q) { eoval(c, q[0], q[1], q[2] + 2.4, q[2] * 0.42 + 4.6, BA.o); }); S.forEach(function (q) { eoval(c, q[0], q[1], q[2], q[2] * 0.42 + 2.6, FF.r); }); S.forEach(function (q, i) { if (i % 2) return; var a0 = t * 13 + i * 1.7; [[FF.o, 6], [FF.y, 2.6]].forEach(function (k) { c.beginPath(); c.ellipse(q[0], q[1], q[2] * 0.86, q[2] * 0.36 + 1, 0, a0 % 6.283, (a0 % 6.283) + 2.5); c.strokeStyle = k[0]; c.lineWidth = k[1] * Math.min(1, h / 90 + 0.35); c.stroke(); }); });
   var q = S[n]; eoval(c, q[0], q[1], q[2] * 0.72, q[2] * 0.27, "#8c2410"); c.restore();
 }
-/* a bird of fire seen from the front, w = beat of the wings -1 to 1 */
-function fbird(c, x, y, z, w, r) {
-  c.save(); c.translate(x, y); c.rotate(r || 0); c.scale(z, z); var n = function (v) { return v.toFixed(1) + " "; }, W = function (k) { return "M2-6C" + n(20 * k) + n(-20 - 14 * w) + n(44 * k) + n(-26 - 26 * w) + n(76 * k) + n(-14 - 34 * w) + "C" + n(66 * k) + n(-8 - 22 * w) + n(64 * k) + n(2 - 18 * w) + n(70 * k) + n(8 - 20 * w) + "C" + n(56 * k) + n(6 - 12 * w) + n(52 * k) + n(14 - 10 * w) + n(54 * k) + n(24 - 10 * w) + "C" + n(42 * k) + n(14 - 6 * w) + n(36 * k) + n(20 - 4 * w) + n(36 * k) + n(32 - 4 * w) + "C" + n(26 * k) + "18 16 16 4 18Z"; };
-  sfil(c, "M-7 8C-10 24-18 30-16 46C-8 40-8 34-4 30C-4 42 0 50 2 58C6 48 8 40 6 30C10 34 12 40 18 44C18 30 10 22 7 8Z", FF.r, 3);
-  [-1, 1].forEach(function (s) { c.save(); c.scale(s, 1); sfil(c, W(1), FF.r, 3.4); c.save(); c.translate(3, 0); c.scale(0.8, 0.74); sfil(c, W(1), FF.o, 0); c.restore(); c.save(); c.translate(3, 1); c.scale(0.52, 0.44); sfil(c, W(1), FF.y, 0); c.restore(); c.restore(); });
-  sfil(c, "M0 16C-13 12-13-8-8-14C-10-22-6-27-3-34C0-28 2-28 3-36C8-28 10-22 8-14C13-8 13 12 0 16Z", FF.o, 3); eoval(c, 0, 0, 5, 9, FF.y); sfil(c, "M-3.4-13L0-4L3.4-13Z", "#ffe48a", 1.8); feyes(c, 0, -17, 0.78, 1); c.restore();
+/* a ring of flames that rolls outward: R = how far, k = 0 to 1 */
+function fring(c, x, y, R, k, t, n) {
+  if (k <= 0 || k >= 1) return; var i, L = []; c.save(); c.globalAlpha = 1 - KIT.seg(k, 0.8, 1); [[BA.o, 30], [FF.r, 25], [FF.o, 16], [FF.y, 7]].forEach(function (q) { c.beginPath(); c.ellipse(x, y, R, R * 0.78, 0, 0, 6.283); c.strokeStyle = q[0]; c.lineWidth = q[1] * (1 - 0.5 * k); c.stroke(); });
+  for (i = 0; i < n; i++) { var a = (i * 6.283) / n; L.push([x + Math.cos(a) * R, y + Math.sin(a) * R * 0.78, i]); } L.sort(function (a, b) { return a[1] - b[1]; }).forEach(function (q) { fflame(c, q[0], q[1] + 8, 1.05, t * 1.4, q[2], 1.25 * Math.min(1, k * 5)); }); c.restore();
 }
-/* a row of burning teeth along the ground: s = side, u = risen, b = closed 0 to 1 */
-function fjaw(c, x, y, s, w, u, b, t) { if (u <= 0.02) return; for (var i = 0; i < 5; i++) { var k = (i - 2) / 2, X = x + k * w, Y = y + s * 13 - s * 7 * k * k, h = (30 + 9 * (1 - k * k)) * u, l = -s * 11 * b + 8 * k * b * -1; c.save(); c.translate(X, Y - (s > 0 ? 0 : 0)); c.scale(1, 1); var q = function (m, f, lw) { sfil(c, "M" + (-9 * m) + " 2C" + (-9 * m) + " " + -h * 0.5 * m + " " + (l - 3) + " " + -h * 0.8 * m + " " + (l + Math.sin(t * 14 + i) * 1.6) + " " + -h * m + "C" + (l + 4 * m) + " " + -h * 0.7 * m + " " + 9 * m + " " + -h * 0.45 * m + " " + 9 * m + " 2C5 5-5 5 " + -9 * m + " 2Z", f, lw); }; q(1, FF.r, 2.6); q(0.68, FF.o, 0); q(0.36, FF.y, 0); c.restore(); } }
+/* a clay pot of oil with a burning rag */
+function fpot(c, x, y, r, z, t) { c.save(); c.translate(x, y); c.rotate(r); c.scale(z, z); sfil(c, "M-5-9C-15-5-14 11 0 12C14 11 15-5 5-9Z", "#b5673a", 2.8); sfil(c, "M-9-4C-12 2-9 8-4 9C-6 4-6-1-4-6Z", "#dc9460", 0); KIT.trail(c, [[-9, 3], [0, 5.5], [9, 3]], "#7c3f20", 2.4); sfil(c, "M-7-13H7V-8H-7Z", "#8e4c28", 2.4); c.restore(); var q = [x + Math.sin(r) * 13 * z, y - Math.cos(r) * 13 * z]; fglow(c, q[0], q[1], 24 * z, "255,170,60", 0.6); fflame(c, q[0], q[1] + 2, 0.46 * z, t, 2); }
 /* the outline of a set of spaces as one line of points */
 function fout(L) { var E = mapEdges(CMAP.cells).filter(function (e) { return L.indexOf(e.c[0]) >= 0 !== L.indexOf(e.c[1]) >= 0; }).map(function (e) { return [e.a, e.b]; }), P = [E[0][0], E[0][1]], q = 1; E[0] = null; while (q) { q = 0; for (var i = 0; i < E.length; i++) { var e = E[i], z = P[P.length - 1]; if (!e) continue; var A = Math.hypot(e[0][0] - z[0], e[0][1] - z[1]) < 0.6, B = Math.hypot(e[1][0] - z[0], e[1][1] - z[1]) < 0.6; if (A || B) { P.push(A ? e[1] : e[0]); E[i] = null; q = 1; } } } P.pop(); return P.map(function (p) { return [p[0] * CK, p[1] * CK]; }); }
