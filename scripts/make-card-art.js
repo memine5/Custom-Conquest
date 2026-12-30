@@ -10,7 +10,7 @@ const DECKS = ["salt-cards", "stone-kit", "stone-cards", "smoke-cards", "spark-k
   const h = rd("boss-art.html"), a = h.indexOf("<script>") + 8, art = h.slice(a, h.indexOf("</script>", a));
   const M = JSON.parse(rd("map-art/sample.json")), KD = { 0: "sleet", 74: "blood", 3: "nature", 79: "arcana" }, OC = Object.keys(KD).map((n) => M.cells[n].o);
   M.cells.forEach((q) => { const i = OC.indexOf(q.o); if (i >= 0) q.o = col[KD[Object.keys(KD)[i]]]; if (q.s) q.o = 0; const s = { 0: "frost", 1: "blood", 2: "thorn", 3: "arcana" }[q.r]; if (q.t === "plains" && s) q.t = "h-" + s; });
-  const js = art + ["map-art", "rim-art", "home-art", "route-art", "build-art", "effect-art", "cover-art"].map((f) => rd("map-art/" + f + ".js")).join("\n") + rd("card-art/card-kit.js") + DECKS.map((f) => rd("card-art/" + f + ".js")).join("\n") +
+  const js = art + rd("boss-art/disguise-art.js") + ["map-art", "rim-art", "home-art", "route-art", "build-art", "effect-art", "cover-art"].map((f) => rd("map-art/" + f + ".js")).join("\n") + rd("card-art/card-kit.js") + DECKS.map((f) => rd("card-art/" + f + ".js")).join("\n") +
     "\nCMAP=" + JSON.stringify({ cells: M.cells }) + ";(function(){var X=" + JSON.stringify(Object.fromEntries(DECKS.flatMap((f) => [...rd("card-art/" + f + ".js").matchAll(/id: "([^"]+)"/g)].map((m) => [m[1], tx[m[1]]])))) + ",C=" + JSON.stringify(col) + ";Object.keys(CARDS).forEach(function(d){CARDS[d].own=C[d];CARDS[d].foe=d==='blood'?'#3f8fe0':C.blood;CARDS[d].list.forEach(function(c){c.x=X[c.id]||c.x||''})})})();";
   const out = rd("card-art/page.tpl.html").replace("%ART%", () => js); fs.writeFileSync(D + "card-art.html", out); console.log("docs/card-art.html", out.length, tx["sleet-frozen-gaze"]); process.exit(0);
 })();

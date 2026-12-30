@@ -12,7 +12,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 225 | Wheel zoom + drag pan |  |
 | `140-glide.js` | 316 | Movement glide | glideFor |
-| `150-battle-camera.js` | 4530 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 4532 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 498 | Win conditions | allyIntent |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 165 | Game modes |  |
@@ -51,7 +51,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `520-stone-deck.js` | 2843 | Stone deck (construction, defences and stone) | loadLib, revertTransforms, maxHp, secretCard, annCard, kw, reachCore, doMove, doPlayFx, fxOpts2, render |
 | `530-blood-pentagrams.js` | 141 | Blood pentagrams: a blood-red summoning circle with a pentagram is drawn under every Blood effect (map + codex previews) | mapFx |
 | `540-forge-deck.js` | 2123 | Forge deck (smithing, equipment, treasure and dungeons) | loadLib, purge, drawFor, nextPhase, maxHp, kw, mvOf, cardMod, incomeBase, isUK, fxOpts, doPlayFx, fxOpts2, hidU, renderFx |
-| `550-illusion-deck.js` | 3634 | Illusion deck (stage magic: phantoms, disguises and mind games) | loadLib, secretCard, annCard, isUK, dealHit0, dealHit, fightRound0, fightRound, applyHits, sacUnits, kw, mvOf, rollSet, revertTransforms, foSweep, def, drawTokens, perform, snapshot, doBuy, fxOpts2, specOf, fxOpts, doPlayFx, applyIntent0, render, showDeckCards, renderLobby, showScreen |
+| `550-illusion-deck.js` | 3658 | Illusion deck (stage magic: phantoms, disguises and mind games) | loadLib, secretCard, annCard, isUK, dealHit0, dealHit, fightRound0, fightRound, applyHits, sacUnits, kw, mvOf, rollSet, revertTransforms, foSweep, def, drawTokens, perform, snapshot, doBuy, fxOpts2, specOf, fxOpts, doPlayFx, applyIntent0, render, showDeckCards, renderLobby, showScreen |
 | `560-map-art.js` | 540 | map art: terrain detail, coast rings, waves, paper texture, compass, frame | renderLobby, render |
 | `570-capital-art-v2.js` | 1667 | Capitals: how a town grows, the ships in its harbour, scenery of the homelands. Castles, houses and walls are drawn in 998-castle-look.js | drawTokens, render, commit |
 | `580-pings.js` | 105 | pings: double-click the map to drop a marker everyone sees |  |
@@ -96,7 +96,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `902-damage-inset.js` | 107 | Damage inset: damage outside combat (cards, Storm surge, traps) plays in a small cut-out camera in the top right corner, with a title and a line about what happened. The main camera stays where it is. It sits over the map, not the side tab. | viewBox4 |
 | `903-lockin-concede-spectate.js` | 452 | Auto lock-in, conceding, and spectators | humanSeats, fogged, applyIntent, nextPhase, snapshot, broadcast, netMapAll, perform, guestMsg, render |
 | `904-card-space-pick.js` | 209 | Picking spaces for cards: map picks for groups, banner, dim/pulse, reasons, confirm popup at the space | fxWhyNot, renderFx |
-| `905-battle-arena.js` | 1224 | Battle arena: battles play in a themed box in the middle of the screen instead of zooming the map | showRolls, bash, hitOnly, bashFlushAll, clearRolls, rndBar, blay, rtStart, rfStart, camBattle, rtPop, castleCapAnim, dfxShow, animForget, rwUI, pfxTop, polLayer, drawTokens, pkBar, render, watchBattles |
+| `905-battle-arena.js` | 1225 | Battle arena: battles play in a themed box in the middle of the screen instead of zooming the map | showRolls, bash, hitOnly, bashFlushAll, clearRolls, rndBar, blay, rtStart, rfStart, camBattle, rtPop, castleCapAnim, dfxShow, animForget, rwUI, pfxTop, polLayer, drawTokens, pkBar, render, watchBattles |
 | `906-card-popup.js` | 169 | Card choices as a popup next to the space: the unit / option rows of a card move out of the bottom box into a small popup at the space they belong to. Unit cards: click a space with an eligible unit first, then pick from that space's list. Cards without a space (a player, a number) keep the small bottom box. Phones get a bottom sheet. | renderFx |
 | `907-bottom-bars.js` | 47 | Bottom bar: the battle summary slides up from the top edge of the hand, over the map. It is an overlay, so the map never changes size. The summary and the bet box ride up and down with the hand's top edge (request JF): the observer only runs while one of them is open and the hand really changes its height. |  |
 | `909-misdirect-tag.js` | 30 | Misdirection: the misdirected enemy group is tagged in the arena so everyone can see who is affected | arTok |
@@ -125,7 +125,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `934-build-bar.js` | 527 | Master Builder: the Build bar in the Recruit phase (Fortification, Wall, Shield, Pontoon) | applyIntent, phaseIdle, select, render, renderBuy, fxOpts2 |
 | `935-stone-build-fx.js` | 266 | Stone build effects: Fortification, Wall, Shield, Pontoon and Demolish (map effects; the drawing helpers are shared with the Codex previews) | stoneSpecial |
 | `936-salt-cards.js` | 436 | Salt deck, new cards: Siren Song, Delirium, Drowned Dominion, Sea Monster (+ the Spreading Madness dice tier) | commit, fxOpts2, fxWhyNot, drawTrapIcons |
-| `937-abyssal-ascension.js` | 627 | Salt: Abyssal Ascension (a Herald that grows with its Worshippers, sea crossing, keyword picks) | drawPhase, nextPhase, phaseIdle, applyIntent, kw, reachCore, routeViaTry, walkSea, seaNoStop, wardedSpace, dealHit, startBattles, commit, rollSet, reinfOptions, pickBar, drawTokenKw, unitFxList |
+| `937-abyssal-ascension.js` | 630 | Salt: Abyssal Ascension (a Herald that grows with its Worshippers, sea crossing, keyword picks) | drawPhase, nextPhase, phaseIdle, applyIntent, kw, reachCore, routeViaTry, walkSea, seaNoStop, wardedSpace, dealHit, startBattles, commit, rollSet, reinfOptions, pickBar, drawTokenKw, unitFxList |
 | `938-salt-fx.js` | 251 | Salt effects: bigger map effects for the six new cards, Herald evolution effects and the Faceless One's eye | drawTrapIcons |
 | `939-salt-theme.js` | 108 | Salt theme pass: the older Salt cards get the eyes-and-tentacles look (later FXKIT entries replace the 929 ones) |  |
 | `940-statuses.js` | 286 | statuses: negative and positive keywords derived from the flags units already carry | unitBadges, unitFxList, statusRow, badgeEls, canStep, movers, rollSet, reinfOptions |
@@ -336,12 +336,13 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-creature-walk.js` | 321 | Everything that walks by itself moves when Go starts, together with the players' plans | nextPhase, commit, log, render |
 | `998-d6-floor.js` | 26 | -1 effects never make a d6 roll worse (Request JG) | rollSet |
 | `998-enhanced-visuals.js` | 19 | Enhanced visuals: one switch for all new graphics |  |
-| `998-figures.js` | 653 | Figures on the map (Request KA, Enhanced visuals) | drawTokens |
+| `998-figures.js` | 681 | Figures on the map (Request KA, Enhanced visuals) | drawTokens |
 | `998-figure-move.js` | 604 | Figures that move, arrive and are hit on the map (Request KA, Enhanced visuals) | drawTokens, startGlides |
 | `998-figure-battle.js` | 738 | Figures in the battle window (Request KA, Enhanced visuals) | bfxPlay, arDie, arRunOff, arCastle |
 | `998-ability-play.js` | 719 | Abilities played with figures: the player (Request KB, Enhanced visuals) |  |
 | `998-ability-hooks.js` | 540 | Abilities played with figures: when they play on the map (Request KB) | snapshot, nextPhase, render, runAnims |
 | `998-ability-battle.js` | 371 | Abilities played with figures: in the battle window (Request KB) | rollSet, dealHit, bfxPlay |
 | `998-ability-marks.js` | 704 | Abilities with figures: Storm surge, the evolutions, and what stays on the map (Request KB) | sfxPlay, drawAoe, render |
+| `998-disguise-play.js` | 353 | Cardboard copies and masks (Request KC, Enhanced visuals) | render |
 | `998-depths-gate.js` | 12 | Dungeon depths: the turn waits for the Leave / Go deeper choice (Request IN) | nextPhase |
 | `999-boot.js` | 71 | Boot: init + load saved game (must stay LAST) |  |

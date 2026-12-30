@@ -60,11 +60,34 @@ function figOf(u, o, d) {
   } else if (d === DDFG) f = { id: A, col: nt ? K.GNEU : col, sh: "ram", z: 0.5, big: true, ring: nt ? "#9a9388" : col };
   else if (U[A]) f = { id: A, col: col, sh: d === "juggernaut" && u.jm === "art" ? "tre" : "ram", z: A === "faceless" ? 0.62 : U[A].e ? 0.387 : FIGMED[A] ? 0.31 : 0.25, big: !!U[A].e || A === "faceless", ring: col };
   if (f && f.id === "archmage") f.sch = u.el;
+  if (f && o === acting) disFlags(f, u, d);
   return f;
+}
+/* how far the drawing reaches: a mask and the edge of cardboard stick out */
+function figEdge(f) {
+  var b = FIGBOX[f.id],
+    h;
+  if (!b || !(f.cut || f.mask)) return b;
+  b = b.slice();
+  if (f.mask) {
+    h = figKit().VBHEAD[f.id] || [0, -28, 0.9];
+    b = [Math.min(b[0], h[0] - 46 * h[2]), Math.min(b[1], h[1] - 56 * h[2]), Math.max(b[2], h[0] + 46 * h[2])];
+  }
+  return f.cut ? [Math.min(b[0] - 8, -33), b[1] - 8, Math.max(b[2] + 8, 33)] : b;
+}
+/* cardboard and mask over a drawing */
+function figDress(f, s) {
+  var K = figKit();
+  if (f.only) return K.vbon(f.id, f.mask, f.col);
+  if (f.mask) s = K.vbwear(s, f.id, f.mask, f.col);
+  return f.cut ? K.vbcut(s) : s;
+}
+function figTag(f) {
+  return (f.cut ? "|cut" : "") + (f.mask ? "|m" + f.mask + (f.only ? "!" : "") : "");
 }
 /* a boss that is its owner's friend (chasing for a player) has that player's ring */
 function figBox(f) {
-  var b = FIGBOX[f.id];
+  var b = figEdge(f);
   if (b) return [b[0] - 4, b[1] - 4, b[2] - b[0] + 8, 56 - b[1]];
   if (figKit().UNITART[f.id].ct) return [-112, -100, 224, 152];
   return f.sh === "tre" ? [-92, -92, 184, 146] : [-78, -100, 156, 154];
@@ -99,17 +122,17 @@ function figCrewArt(f) {
     var b = FIGBOX[q.id],
       z = Math.min(s, 46 / (b[2] - b[0])),
       x = L.length > 1 ? x0 + ((x1 - x0) * i) / (L.length - 1) : (x0 + x1) / 2;
-    return '<g transform="translate(' + x.toFixed(1) + "," + (y - 42 * z).toFixed(1) + ") scale(" + z.toFixed(3) + ')">' + figKit().unitArt(q.id, q.col, q.sh).replace(/ class="[^"]*"/g, "") + "</g>";
+    return '<g transform="translate(' + x.toFixed(1) + "," + (y - 42 * z).toFixed(1) + ") scale(" + z.toFixed(3) + ')">' + figDress(q, figKit().unitArt(q.id, q.col, q.sh)).replace(/ class="[^"]*"/g, "") + "</g>";
   }).join("");
 }
 function figKey(f) {
   return (
-    "f|" + f.id + "|" + f.sh + "|" + f.col + (f.st ? "|" + f.st : "") +
+    "f|" + f.id + "|" + f.sh + "|" + f.col + figTag(f) + (f.st ? "|" + f.st : "") +
     (f.crew && f.crew.length
       ? "|" +
         f.crew
           .map(function (q) {
-            return q.id + q.sh[0];
+            return q.id + q.sh[0] + figTag(q);
           })
           .join(",")
       : "")
@@ -132,7 +155,7 @@ function figArt(f) {
     Object.keys(FIGJUG[f.sh]).forEach(function (k) {
       s = s.replace('<g class="' + k + '"', '<g opacity="0" class="' + k + '"');
     });
-  return s;
+  return f.cut || f.mask ? figDress(f, s) : s;
 }
 /* ---- a still figure in the map or the battle window: foot at x, y ---- */
 function figStill(par, f, x, y, dir) {
@@ -298,7 +321,7 @@ function figTok(gi, e, x, y, at) {
   var f = e.fig,
     z = f.z,
     ft = y + 42 * z,
-    b = FIGBOX[f.id],
+    b = figEdge(f),
     top = ft - (42 - (b ? b[1] : -72)) * z,
     r = 42 * z,
     k = at + "|" + e.o + "|" + e.d,
@@ -586,6 +609,11 @@ function figPaint(c, n, P, px) {
 var FIGSCR = null;
 function figDraw(c, f, P, b, flip, w, al) {
   P = P || {};
+  if (f.mask && !f.cut && !f.only && P.k) {
+    /* the mask stays on its face */
+    var tie = P.k[figKit().VBTIE[f.id]];
+    if (tie) P.k["k-mask"] = tie;
+  }
   var o = (P.o === undefined ? 1 : P.o) * (al === undefined ? 1 : al),
     s = flip ? -1 : 1,
     n = figNode(f),

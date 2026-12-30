@@ -832,8 +832,10 @@ function runAnims() {
     if (!A.nocam) insetOpen(b.at, A);
   }
   else if (!arOn) camBattle(b.at);
+  /* illusory copies in the window tip over before the first dice: those wait a second for them */
+  var hold = arOn && disPend(b.at).length ? (cont || arCont ? 1250 : 1000) : 0;
   try {
-    ilStartPop(b.at);
+    ilStartPop(b.at, hold ? zwait + ent + CH + 480 - (cont || arCont ? 280 : 0) : 0);
   } catch (er) {}
   if (lhold)
     setTimeout(function () {
@@ -937,7 +939,7 @@ function runAnims() {
         }
       })();
     },
-    (reduceMo() ? 0 : cont || arCont ? 150 : lhold ? 1150 + ilWait(b.at) : 680) + zwait + ent + CH + (A.dl && !reduceMo() ? A.dl : 0),
+    (reduceMo() ? 0 : cont || arCont ? 150 : lhold ? 1150 + ilWait(b.at) : 680) + hold + zwait + ent + CH + (A.dl && !reduceMo() ? A.dl : 0),
   );
   function fin() {
     insetClose();

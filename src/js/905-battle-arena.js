@@ -101,6 +101,7 @@ function arGroups(at, RT, A) {
     var e = by[h.to + "|" + h.td + (h.tu ? "#" + h.tu : "")];
     if (e) e.h = Math.min(e.m, e.h + (h.a || 1));
   });
+  disGroups(at, by, mk2);
   return Object.keys(by).map(function (k) {
     return by[k];
   });
@@ -330,7 +331,7 @@ function arIcons() {
     if (!isFinite(mx) || !isFinite(my)) return;
     var kids = Array.prototype.filter.call(m.children, function (c, i) {
       var cl = c.getAttribute("class") || "";
-      return i > 1 && !/\blbl\b|\bhpl\b|\bfg\w+/.test(cl);
+      return i > 1 && !/\blbl\b|\bhpl\b|\bfg\w+/.test(cl) && !(T.fig && /\bil(hat|dis)\b/.test(cl));
     });
     if (!kids.length) return;
     var kk = T.fig ? 1.5 : (16 / 9.5) * T.sc * T.es,

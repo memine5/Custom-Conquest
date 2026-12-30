@@ -261,6 +261,7 @@ function doAscDisguise(k, uid, d) {
   })[0];
   if (!u || !kw(u, "shape shift")) return "That unit cannot shape shift.";
   if (!d) {
+    disNote(u);
     delete u.gl;
     log("🐙 " + F[k].name + "’s " + def(u.def).name + " drops its disguise.");
     return "";
@@ -272,7 +273,9 @@ function doAscDisguise(k, uid, d) {
   return "";
 }
 function ascUnmask(u) {
-  if (u && ASCI[u.def] && u.gl) delete u.gl;
+  if (!u || !ASCI[u.def] || !u.gl) return;
+  disNote(u);
+  delete u.gl;
 }
 (function () {
   var dh = dealHit;

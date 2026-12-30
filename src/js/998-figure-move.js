@@ -199,7 +199,7 @@ function fmText(c, s, x, y, px, a) {
 function fmMove(key, f, pts, dur, o) {
   var K = figKit(),
     KT = K.KIT,
-    M = K.MOVE[f.id];
+    M = f.cut ? DISMOVE : K.MOVE[f.id];
   if (!M) return null;
   var n = pts.length - 1,
     T = Math.min(0.24 * n + 0.13 * (n - 1), 0.24 * n + 0.13 * (n - 1)),

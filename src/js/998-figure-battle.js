@@ -18,7 +18,7 @@ function fbCap(lv) {
 }
 /* the figure of a group in the window: a castle in the look it has on the map, everything else as on the map */
 function fbFig(e) {
-  var u = e.u || { def: e.d, owner: e.o, id: e.uid || 0, at: ARN.at, dice: null },
+  var u = e.dis || e.u || { def: e.d, owner: e.o, id: e.uid || 0, at: ARN.at, dice: null },
     f,
     c = cells[ARN.at];
   if (e.d === "fort") return null;
@@ -100,7 +100,7 @@ function fbTok(e, x, ft, dir, B) {
     K = f && figKit(),
     zd = f ? figZd(f) : 1,
     z = zd * B,
-    b = f && FIGBOX[f.id],
+    b = f && figEdge(f),
     top = f ? ft - (42 - (b ? b[1] : -78)) * z : ft - 32,
     y = f ? ft - 36 * z : ft - 16,
     r = f ? ((K.UNITART[f.id].rx || 42) * 0.8 + 6) * z : 16,
@@ -245,7 +245,7 @@ function fbFrame(A) {
 /* the pose of a figure on its way */
 function fbWalkPose(f, t, T, dist) {
   var K = figKit(),
-    M = K.MOVE[f.id];
+    M = f.cut ? DISMOVE : K.MOVE[f.id];
   if (!M) return {};
   return M.at({
     t: t,
