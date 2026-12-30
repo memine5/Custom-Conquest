@@ -12,18 +12,17 @@ var DL = {};
 
 /* ---------- Salt ---------- */
 var WA = ["#0b2c30", "#174a4f"];
-/* a fat smooth tentacle along P: thick at its root w0, w1 at the tip, s = side of the pale belly with the suckers, R = [[from, to]] only these parts of it (by point), so that a part can be drawn again in front of a card without a seam */
-function tent(c, P, w0, w1, s, R) {
-  var N = P.length - 1, n, i, J = [], d = 0; if (N < 2) return;
-  for (i = 0; i <= N; i++) { var a = P[Math.max(0, i - 2)], b = P[Math.min(N, i + 2)], x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1, k = i / N; if (i) d += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); J.push({ x: P[i][0], y: P[i][1], nx: (-y / l) * s, ny: (x / l) * s, w: w1 + (w0 - w1) * Math.pow(1 - k, 0.8), d: d, r: Math.atan2(y, x) }); }
+/* a tentacle like those of the Faceless One: deep green, thick up to its blunt round tip, one row of glowing mint dots down its middle. w0 = root, w1 = tip, R = [[from, to]] only these parts of it (by point), so that a part can be drawn again in front of a card without a seam */
+function tent(c, P, w0, w1, R) {
+  var N = P.length - 1, n, i, J = [], d = 0, o = 3.4; if (N < 2) return;
+  for (i = 0; i <= N; i++) { var a = P[Math.max(0, i - 2)], b = P[Math.min(N, i + 2)], x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; if (i) d += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); J.push({ x: P[i][0], y: P[i][1], nx: -y / l, ny: x / l, w: w1 + (w0 - w1) * (1 - i / N), d: d }); }
   (R || [[0, N]]).forEach(function (q) {
-    var A = Math.max(0, q[0]), B = Math.min(N, q[1]), strip = function (f, g, col, ex) { ex = ex || 0; c.beginPath(); for (n = A; n <= B; n++) { i = J[n]; c[n === A ? "moveTo" : "lineTo"](i.x + i.nx * (i.w * f - ex), i.y + i.ny * (i.w * f - ex)); } for (n = B; n >= A; n--) { i = J[n]; c.lineTo(i.x + i.nx * (i.w * g + ex), i.y + i.ny * (i.w * g + ex)); } c.closePath(); c.fillStyle = col; c.fill(); }, tip = J[N]; if (B - A < 1) return;
-    if (B === N) eoval(c, tip.x, tip.y, tip.w / 2 + 2.6, tip.w / 2 + 2.6, BA.o); strip(-0.5, 0.5, BA.o, 2.6); if (B === N) eoval(c, tip.x, tip.y, tip.w / 2, tip.w / 2, "#10292f"); strip(-0.5, 0.5, "#10292f"); strip(-0.5, -0.08, "#1d434a"); strip(-0.36, -0.2, "#3a7379"); strip(0.12, 0.5, "#5fb3b3"); strip(0.09, 0.15, "#0a1c21");
-    var nx = 10; for (n = 0; n <= B; n++) { i = J[n]; if (i.d < nx) continue; nx = i.d + i.w * 0.56 + 2.5; if (n < A || i.w < 7) continue; c.save(); c.translate(i.x + i.nx * i.w * 0.33, i.y + i.ny * i.w * 0.33); c.rotate(i.r); eoval(c, 0, 0, i.w * 0.2 + 1, i.w * 0.145 + 1, "#0a1c21"); eoval(c, 0, 0, i.w * 0.2, i.w * 0.145, "#e2f8f6"); eoval(c, 0, 0, i.w * 0.095, i.w * 0.065, "#1d4a50"); c.restore(); }
+    var A = Math.max(0, q[0]), B = Math.min(N, q[1]), tip = J[N], strip = function (col, ex) { c.beginPath(); for (n = A; n <= B; n++) { i = J[n]; c[n === A ? "moveTo" : "lineTo"](i.x + i.nx * (i.w / 2 + ex), i.y + i.ny * (i.w / 2 + ex)); } for (n = B; n >= A; n--) { i = J[n]; c.lineTo(i.x - i.nx * (i.w / 2 + ex), i.y - i.ny * (i.w / 2 + ex)); } c.closePath(); c.fillStyle = col; c.fill(); if (B === N) eoval(c, tip.x, tip.y, tip.w / 2 + ex, tip.w / 2 + ex, col); };
+    if (B - A < 1) return; strip(BA.o, o); strip("#2a6a52", 0); var nx = 6; for (n = 0; n <= B; n++) { i = J[n]; if (i.d < nx) continue; nx = i.d + i.w * 0.5 + 6; if (n >= A) eoval(c, i.x, i.y, i.w * 0.14 + 0.7, i.w * 0.14 + 0.7, SG); }
   });
 }
-/* the curled end of a tentacle: points of a spiral that starts at x, y in the direction a (degrees) */
-function curl(x, y, a, r, dir) { var o = [], i, q = (a * Math.PI) / 180; for (i = 0; i < 6; i++) { q += dir * 0.95; r *= 0.84; x += Math.cos(q) * r; y += Math.sin(q) * r; o.push([x, y]); } return o; }
+/* the hook at the end of a tentacle: points that turn away from x, y in the direction a (degrees) */
+function curl(x, y, a, r, dir) { var o = [], i, q = (a * Math.PI) / 180; for (i = 0; i < 4; i++) { q += dir * 0.92; x += Math.cos(q) * r; y += Math.sin(q) * r; o.push([x, y]); r *= 0.92; } return o; }
 function wrig(P, t, a, i0) { var N = P.length - 1; return P.map(function (p, i) { var k = Math.max(0, (i - (i0 || 0)) / N), w = Math.sin(t * 9 - i * 0.22) * a * k; return [p[0] + w * 0.6, p[1] + w]; }); }
 DL.sleet = {
   draw: { hit: 0.85, w: "Black water seeps along the edge of the screen. For each card two wet tentacles rise out of it, hold the card up by its sides, dripping, set it down in your hand, let go and slide back into the deep.",
@@ -32,8 +31,8 @@ DL.sleet = {
       var one = function (i, j, front) {
         var k = G.k[i], T = t - 0.06 * j, y = akf(T, [0.08, G.B + k.h * 0.62, 0.58, k.y - 60, 0.76, k.y - 52, 0.96, k.y]), r = 4 * Math.sin(T * 7) * (1 - S(T, 0.7, 0.95)) * (j % 2 ? 1 : -1), off = up(T, 0.98, 1.12), dn = 260 * Math.pow(S(T, 1.06, 1.4), 1.6), X = k.x, W = k.w / 2, H = k.h / 2; if (T <= 0.08) return;
         [-1, 1].forEach(function (s) {
-          if (dn >= 258) return; var o = 26 * off, yy = y + dn + (s > 0 ? -16 : 10), e = X + s * (W + 9 + o), f = X + s * (W - 26 + o * 1.6), P = dline([[X + s * 14, G.B + 60 + dn], [X + s * 20, y + H * 0.9 + dn * 0.6 + 20], [X + s * W * 0.72, yy + H * 0.42], [e, yy + H * 0.04], [X + s * (W + 1 + o), yy - H * 0.22], [f, yy - H * 0.16]].concat(curl(f, yy - H * 0.16, s > 0 ? 170 : 10, 15, -s)), 5); P = wrig(P, T + s, 3, 22);
-          tent(c, P, 30, 6, -s, front ? [[15, 99]] : [[0, 16]]);
+          if (dn >= 258) return; var o = 30 * off, yy = y + dn + (s > 0 ? -14 : 12), at = function (a, b) { return [X + s * (W + a + o), yy + b]; }, P = dline([[X + s * 14, G.B + 60 + dn], [X + s * 20, y + H * 0.9 + dn * 0.6 + 20], [X + s * W * 0.72, yy + H * 0.5], at(9, 14), at(10, -20), at(-12, -42), at(-38, -28), at(-38, 0), at(-20, 9)], 5); P = wrig(P, T + s, 3, 22);
+          tent(c, P, 25, 14, front ? [[15, 99]] : [[0, 16]]);
         });
         if (!front) dput(c, G, i, { y: y, r: r }); else drops(c, T, 0.45, X, y + H, k.w * 0.8, 7, "#4fb3a8");
       };
@@ -42,8 +41,8 @@ DL.sleet = {
   disc: { hit: 0.62, w: "A thick tentacle shoots up, winds round the card twice and squeezes until it bends. Then it drags the card down into the black water. A few bubbles, gone.",
     fx: function (c, t, G) {
       var i = G.d, k = G.k[i], sq = up(t, 0.44, 0.64), dn = 330 * Math.pow(S(t, 0.74, 1.14), 2), y = k.y - 16 * up(t, 0.2, 0.45) + dn, x = k.x + 3 * Math.sin(t * 60) * abump(t, 0.44, 0.52, 0.68, 0.76), W = (k.w / 2) * (1 - 0.3 * sq), H = k.h / 2, u = up(t, 0.03, 0.46), r = -7 * sq, wu = up(t, 0, 0.2) * (1 - up(t, 1.25, 1.5)), n = 6;
-      var P = dline([[x - W * 0.1, G.B + 70], [x - W * 0.75, y + H + 16], [x - W - 15, y + H * 0.72], [x - W * 0.5, y + H * 0.5], [x + W * 0.45, y + H * 0.42], [x + W + 14, y + H * 0.2], [x + W * 0.4, y - H * 0.02], [x - W * 0.5, y - H * 0.02], [x - W - 11, y - H * 0.18], [x - W * 0.45, y - H * 0.36], [x + W * 0.3, y - H * 0.42]].concat(curl(x + W * 0.3, y - H * 0.42, -4, 21, -1)), n), g = Math.max(3, Math.round(u * P.length)); P = wrig(dpre(P, u), t, 4 * (1 - sq), 9 * n);
-      if (dn < 325) { tent(c, P, 40, 7, -1); dput(c, G, i, { x: x, y: y, sx: 1 - 0.3 * sq, r: r, sy: 1 + 0.05 * sq, tint: ["#0b2c30", 0.35 * sq] }); tent(c, P, 40, 7, -1, [[2 * n, 5 * n], [8 * n, 99 * n]]); }
+      var P = dline([[x - W * 0.1, G.B + 70], [x - W * 0.75, y + H + 16], [x - W - 15, y + H * 0.72], [x - W * 0.5, y + H * 0.5], [x + W * 0.45, y + H * 0.42], [x + W + 14, y + H * 0.2], [x + W * 0.4, y - H * 0.02], [x - W * 0.5, y - H * 0.02], [x - W - 11, y - H * 0.18], [x - W * 0.45, y - H * 0.36], [x + W * 0.3, y - H * 0.42]].concat(curl(x + W * 0.3, y - H * 0.42, -4, 22, -1)), n), g = Math.max(3, Math.round(u * P.length)); P = wrig(dpre(P, u), t, 4 * (1 - sq), 9 * n);
+      if (dn < 325) { tent(c, P, 36, 18); dput(c, G, i, { x: x, y: y, sx: 1 - 0.3 * sq, r: r, sy: 1 + 0.05 * sq, tint: ["#0b2c30", 0.35 * sq] }); tent(c, P, 36, 18, [[2 * n, 5 * n], [8 * n, 99 * n]]); }
       pool(c, G, k.x - 130, k.x + 130, wu, t, WA); splash(c, t, 0.05, k.x - 20, G.B, 70, 7, "#4fb3a8"); splash(c, t, 1, k.x, G.B, 100, 9, "#4fb3a8");
       for (var m = 0; m < 5; m++) { var v = S(t, 1.02 + m * 0.05, 1.32 + m * 0.04), q = [k.x + (m - 2) * 22, G.B - 10 - 60 * v], R = (6 + 3 * rnd(m)) * Math.sin(v * 3.1); if (v > 0 && v < 1) { eoval(c, q[0], q[1], R + 1.8, R + 1.8, BA.o); eoval(c, q[0], q[1], R, R, "#a9e2d6"); eoval(c, q[0] - R * 0.3, q[1] - R * 0.3, R * 0.3, R * 0.3, "#fff"); } }
     } },
