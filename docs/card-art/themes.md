@@ -291,3 +291,21 @@ Look: A MACHINE does the work (gears, chains, pistons, in the style of the Rust 
 - Corrode: their marks rust off - above each guardian hangs an iron sign with its skill; the signs rust, crack and fall.
 - Delver's Anvil: takes root at the capital - the machine rises beside the capital, loot from a dungeon falls on the anvil, one blow, an Equip card; the machine sinks, the glowing smith's mark stays.
 - Prospector's Claim: gold seams light up - a hammer blow on the ground, gold veins light up under the dungeon, twice as thick as before, a stake marks them.
+## Illusion cards (deck id illusion; his answers)
+Look: ONLY GLOVES, HAT AND CANE run the show (two white gloves float in the air and do the tricks, a top hat and a cane beside them, nobody inside; matches the Mirror Wraith without showing it). Usual start: A STAGE BOX POPS UP (a small crooked theatre unfolds out of the ground like a pop-up book, lamps along the front edge). Mood: quietly wrong (nearly normal, but a shadow moves too late, a mirror picture smiles by itself) and playful (a show-off with a wink). Still sign for lasting effects, seen only by its owner: PUPPET STRINGS (thin strings go up from the unit and fade out).
+- The stage: dark red and gold - a crooked little theatre, worn wood, gold arch, tattered dark red curtains, warm lamps along the front, the kingdom's colour on the arch.
+- Stunt Double: trapdoor and cut-out - on the stage, a glove pulls a lever, the unit drops through a trapdoor, a flat painted copy flips up in its place, the glove taps it and it looks real; the unit below as a faint shadow.
+- Doppelgangers: shell game - the hat goes over the unit, is lifted, three stand there and look at one another in surprise.
+- Glamor: the costume rack - a clothes rail beside the capital, costumes held in front of a Foot Soldier (Wizard, Dragon, Fighter), one snaps shut, a Dragon stands there with soldier's boots at the bottom for a moment.
+- Parlour Game: glove against glove - one in your colour, one in the other player's, shake three times, show signs, the winner takes the coins out of the hat; versions win, loss, draw.
+- Sleight of Hand: up the sleeve - five cards with little soldiers fanned in one glove, the other passes over them, they slip up its cuff one after another, the fan still shows five, only painted, one winks.
+- Levitation: on puppet strings - strings come down, hook onto the group, pull it up, they dangle, get used to it and fly.
+- Banish: the cabinet - a tall crooked cabinet closes round the group, the cane knocks three times, the door opens: empty; it folds up smaller and smaller, a faint outline stays on the ground.
+- Misdirection: a false you - a painted cut-out of your group pops up on the wrong side, half the enemies charge at it and run right through the cardboard.
+- Masquerade: quick change - a curtain ring drops round the unit and up again three times, very fast, each time it wears something else, the last one stays.
+- Encore!: once more, please - curtain falling, roses, applause; the gloves bow, pull the curtain open again, draw the same card out of the hat and hold it up, it shines.
+- Polymorph: under the cloth - gloves throw a star-covered cloth over a huge Dragon, the cane taps, the cloth sinks smaller and smaller, pulled away: a small confused Foot Soldier; its shadow is still a Dragon's for a moment.
+- Smoke and Mirrors (big card): broken mirror - the whole map is suddenly a mirror, a cane taps it, it shatters, and in every piece the units look different.
+- Pick a Card: the fan - a glove in the other player's colour holds a fan, your glove runs along it, pulls one, it slips up your cuff; the same one: both hold on, it tears, coins fall out. Two versions.
+- Mind Reader: hat and crystal ball - your glove hides a number under the hat, the other glove circles over a crystal ball, a number lights up, the hat is lifted; right: coins for both, wrong: the hat overflows with coins for you. Two versions.
+- Hall of Mirrors: HIS OWN IDEA: "Cup game with the groups swapping around then revealed that there is three more" (three big cups over three spaces, wild swapping, lifted: three groups).
