@@ -87,7 +87,7 @@ Who: fire that takes shape for a moment (wings, claws, angry faces), another sha
 - Smouldering Ruins: units ram a burning banner into the ground, fire runs from it over the space, houses fall in and smoulder, the next space follows
 - Backflash: every fire ducks, then a ring of wild fire bursts out of it (his change)
 - Napalm: units throw clay pots of burning oil, twice, sticky fire (his change)
-## Nature cards (Spark and Salt were approved after changes: "Both good")
+## Nature cards (approved)
 Who: the forest itself (roots, vines, leaves, trees; no people, no faces). Mood: wild and old, deep greens, moss, thorns, heavy roots; calm, then sudden and strong.
 - Verdant Growth: roots under the ground; the soil glows green, thick roots run from space to space, a bud opens and closes at each end
 - Strangling Vines: vines grow tall and lash across the group from both sides
@@ -103,3 +103,18 @@ Who: the forest itself (roots, vines, leaves, trees; no people, no faces). Mood:
 - Scavenge: three big buds open with a card in each; one is taken, the others close
 - Forage: a berry bush rustles, two branches hold out the cards like fruit
 - Placing traps (only the owner): each its own sign: paw print, fine crack, thorn tip, bush
+## Beast cards
+Who: animal SPIRITS (wolf, bear, jaguar, eagle, fox, magpie): see-through body in the kingdom's colour, thick glowing cream and orange war paint lines, patterns with a touch of Aztec. Mood: ritual, then wild (drum beats build up, then the beast breaks loose).
+- Pack Instinct (BOTH): the wolf spirit rises behind the capital and howls, rings run over the map; a beaten guardian gets up again, a glowing hand print in your colour lands on it, it shakes itself and stands beside your units
+- Call of the Wild: undergrowth shakes on all sides, three guardians break through at once
+- Prowl: a spirit slinks low around each enemy group, then the guardian leaps at them out of it
+- Trapper's Cache: a fox spirit digs in front of the capital, two cards pop out of the hole
+- Tame the Brood: war paint lines draw themselves over the guardians, glow up, a small paint mark stays
+- Monster Hunter's Creed: drum beats, on each beat a stripe of paint lands on every unit, they raise weapons and shout; paint stays this turn
+- Unleash the Pack: drums, a giant wolf spirit runs over the map, gates burst open where it passes, guardians storm out after it, gates slam shut
+- Beastbreaker: a giant BEAR spirit stands up over the dungeon and smashes it with both paws
+- Scent Trail: a wolf spirit sniffs, runs ahead to the dungeon, a glowing ribbon stays behind it, units run along it
+- Hidden Nest: a glowing spirit steps out of each guardian and turns into a second one
+- Trophy Pelts: a magpie spirit flies from guardian to guardian, collects coins, drops them at the capital
+- Tribal Drums: a totem grows, one carved head per beaten dungeon, each head lets out a guardian
+- Command: an eagle spirit cries over the guardians, a war paint sign for each order lights up (paw go, claws hunt, gate dungeon, shield defend, spread arrows scatter), they roar
