@@ -22,6 +22,7 @@ function skdent(c, x, y, w, h, r) { drr(c, x + 0.9, y + 1.1, w, h, r); c.lineWid
 function skwrap(c, s, w) { var L = [], q = ""; s.split(" ").forEach(function (k) { var n = q ? q + " " + k : k; if (q && c.measureText(n).width > w) { L.push(q); q = k; } else q = n; }); if (q) L.push(q); return L; }
 /* one card, its corner at 0, 0. k = {w, h, C: {n name, p phase, t text}}, D = deck */
 function skcard(c, D, k, a, t, X) {
+  if (k.btn) return skreal(c, D, k, a, t, X);
   var K = SKIN[D], w = k.w, h = k.h, C = k.C, P = K.pad, x = P[0], W = w - P[0] - P[2], y = P[1] + 13, s, L, i, N = C.b || ["Play", "Discard"], bw = (W - (K.br || 0) - 6 * (N.length - 1)) / N.length, by = h - P[3] - 20, end = (N.length || K.br ? by - 6 : h - P[3]) - (K.foot || 0); X = Object.assign({ x: C.t, nm: C.n }, X); K = K.of ? K.of(X) : K;
   c.save(); c.lineCap = c.lineJoin = "round"; c.textAlign = "left"; K.bg(c, w, h, a, t, X); c.textBaseline = "alphabetic"; c.textAlign = "left";
   y -= (K.lift || 0) * a; end -= (K.lift || 0) * a; var nx = x + (K.ind || 0), nw = W - (K.ind || 0) - (K.outd || 0), nm = K.name ? K.name(C.n) : C.n; for (s = K.fs || 17; s > 11; s -= 0.5) { c.font = (K.fw || "400") + " " + s + "px " + K.f + ", Alegreya, Georgia, serif"; if (c.measureText(nm).width <= nw) break; }
@@ -33,12 +34,21 @@ function skcard(c, D, k, a, t, X) {
   N.forEach(function (s, i) { var bx = x + i * (bw + 6); c.save(); K.bn(c, bx, by, bw, 20, i, a, t); c.restore(); c.fillStyle = K.bt; c.font = "700 11.5px " + SKP; c.textAlign = "center"; say(s, bx + bw / 2, by + 14 + (K.by || 0) - (K.lift || 0) * a, bw - 4); c.textAlign = "left"; });
   if (K.top) K.top(c, w, h, a, t, X); c.restore();
 }
+/* the same for a real card of the game (998-deck-cards.js): its words stand on the page, k.btn = [{x, y, w, h}] where its buttons are, k.say(c, K) = paints the words (only the draw and discard scenes need them),
+   X.part = 1 only what lies under the words, 2 only what lies over them */
+function skreal(c, D, k, a, t, X) {
+  var K = SKIN[D], C = k.C; X = Object.assign({ x: C.t, nm: C.n }, X); if (K.of) K = K.of(X); c.save(); c.lineCap = c.lineJoin = "round"; c.textAlign = "left";
+  if (X.part !== 2) { K.bg(c, k.w, k.h, a, t, X); k.btn.forEach(function (b, i) { c.save(); K.bn(c, b.x, b.y, b.w, b.h, i, a, t); c.restore(); }); }
+  if (!X.part && k.say) { c.save(); k.say(c, K); c.restore(); } if (X.part !== 1 && K.top) K.top(c, k.w, k.h, a, t, X); c.restore();
+}
 /* SKQ = 1: no glow, no light, only the solid shape (for the gold rim) */
 /* pictures of a card, painted once: X.nop = grey, X.gold = the rim of a Trophy card. The card lies SKM inside the picture */
 function skpic(D, k, z, X) {
   X = X || {}; var M = SKM, mk = function () { var v = document.createElement("canvas"); v.width = Math.ceil((k.w + 2 * M) * z); v.height = Math.ceil((k.h + 2 * M) * z); return v; }, v = mk(), c = v.getContext("2d"), q; c.scale(z, z); c.translate(M, M); skcard(c, D, k, 0, 0, X);
-  if (X.gold) { q = mk(); c = q.getContext("2d"); c.scale(z, z); c.translate(M, M); SKQ = 1; skcard(c, D, k, 0, 0, X); SKQ = 0; v = skgold(q, z, v); } if (X.nop) { q = mk(); c = q.getContext("2d"); c.drawImage(v, 0, 0); c.globalCompositeOperation = "saturation"; c.fillStyle = "#777"; c.fillRect(0, 0, v.width, v.height); c.globalCompositeOperation = "multiply"; c.fillStyle = "#a5a5a5"; c.fillRect(0, 0, v.width, v.height); c.globalCompositeOperation = "destination-in"; c.drawImage(v, 0, 0); v = q; } return v;
+  if (X.gold) { q = mk(); c = q.getContext("2d"); c.scale(z, z); c.translate(M, M); SKQ = 1; skcard(c, D, k, 0, 0, X); SKQ = 0; v = skgold(q, z, v); } if (X.nop) v = skgrey(v); return v;
 }
+/* the grey of a card that can't be played now */
+function skgrey(v) { var q = document.createElement("canvas"), c; q.width = v.width; q.height = v.height; c = q.getContext("2d"); c.drawImage(v, 0, 0); c.globalCompositeOperation = "saturation"; c.fillStyle = "#777"; c.fillRect(0, 0, v.width, v.height); c.globalCompositeOperation = "multiply"; c.fillStyle = "#a5a5a5"; c.fillRect(0, 0, v.width, v.height); c.globalCompositeOperation = "destination-in"; c.drawImage(v, 0, 0); return q; }
 /* a gold rim round the solid shape v, pic = the card itself on top */
 function skgold(v, z, pic, live) {
   var mk = function (k) { var q = live && SKGB[k] ? SKGB[k] : document.createElement("canvas"); if (live) SKGB[k] = q; q.width = v.width; q.height = v.height; return q; }, N = live ? 10 : 16, ring = function (k, R, col) { var q = mk(k), c = q.getContext("2d"), i, b; for (i = 0; i < N; i++) { b = (i * 6.2832) / N; c.drawImage(v, Math.cos(b) * R * z, Math.sin(b) * R * z); } c.globalCompositeOperation = "source-in"; c.fillStyle = col; c.fillRect(0, 0, q.width, q.height); return q; };

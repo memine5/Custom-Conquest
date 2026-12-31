@@ -91,6 +91,8 @@ var CHANGELOG = [
           "With Enhanced visuals, the range of Storm surge and of the Maelstrom is a line of wind in the colour of its kingdom.",
           "With Enhanced visuals, you see your illusory copies as painted cardboard. A copy that is found out tips over and is gone in a white cloud with sparkles, before the first dice in a battle. Until then everyone else sees a normal unit.",
           "With Enhanced visuals, your disguised units wear a cardboard mask of the unit everyone else sees. The mask falls off when the disguise ends.",
+          "Every card is made of the material of its deck, with its own shape, letters and buttons, in your hand, the piles, the card pop-ups and the Treasure choices. A card comes alive while you point at it or tap it. Switch: New cards, in Settings.",
+          "Every deck and Treasure has its own scene for drawing and for discarding, over your hand and part of the map. Cards that come together share one scene. Switch: New drawing and discarding, in Settings.",
           "A space with 9 or more stacks shows the round tokens, also with Enhanced visuals.",
           "With Enhanced visuals, the map is a painted board: every region is one raised tile with its own scenery, homelands match their deck, and the sea runs out into the dark at the edge.",
           "With Enhanced visuals, a band in the colour of a kingdom runs around its land, and the new colour runs around a captured space. A space shared by allies shows both colours.",

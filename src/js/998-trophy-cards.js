@@ -418,14 +418,15 @@ function trophyCardEl(dk) {
       was = null;
     try {
       was = document.querySelector("#handbar .hcard.tro");
-      if (was && typeof dcSnap === "function") sn = dcSnap(was);
+      /* only when the card is going: a picture of it on every redraw would cost too much */
+      if (was && was.dataset.deck !== trophyOf(acting) && typeof dcSnap === "function") sn = dcSnap(was);
     } catch (e) {}
     var r = rh.apply(this, arguments);
     try {
       var H = document.getElementById("handbar");
       if (H && !H.hidden && G && G.bs) {
         var dk = trophyOf(acting);
-        if (dk) H.appendChild(trophyCardEl(dk));
+        if (dk && PILEV === "hand") H.appendChild(trophyCardEl(dk));
       }
       var now = H && H.querySelector(".hcard.tro");
       if (sn && was && !(now && now.dataset.deck === was.dataset.deck) && TPLAST && TPLAST.k === acting && typeof dcPlay === "function") {

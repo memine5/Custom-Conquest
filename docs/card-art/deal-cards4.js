@@ -88,7 +88,7 @@ DL.illusion = {
 function gem(c, x, y, z, r, i) { var C = [["#e0364a", "#ff9aa2"], ["#2f9be8", "#a8dcff"], ["#2fb566", "#a4f0c0"]][i % 3]; c.save(); c.translate(x, y); c.rotate(r); c.scale(z, z); sfil(c, "M-6-8H6L11-2L0 11L-11-2Z", C[0], 2.8); sfil(c, "M-5-6H1L-2-1H-8Z", C[1], 0); c.restore(); }
 function loot(c, t, T, x, y, n, w, h) { for (var i = 0; i < n; i++) { var v = (t - T - 0.018 * i) / 0.62; if (v <= 0 || v >= 1) continue; var X = x + (i % 2 ? 1 : -1) * (0.15 + 0.85 * rnd(i + 3)) * w * v, Y = y - h * (0.7 + 0.6 * rnd(i + 8)) * 4 * v * (1 - v * 0.86), a = 1 - S(v, 0.8, 1); c.save(); c.globalAlpha *= a; if (i % 3 === 2) gem(c, X, Y, 1.25, v * 7 + i, (i - 2) / 3); else gdroll(c, X, Y, 11, v * 9 + i); c.restore(); } }
 DL.treasure = {
-  draw: { hit: 0.52, w: "The gate of the First Guardian's vault rises behind your hand. His key turns in the lock, the two doors swing open in golden light, and the cards come out with coins and gems.",
+  draw: { all: 1, hit: 0.52, w: "The gate of the First Guardian's vault rises behind your hand. His key turns in the lock, the two doors swing open in golden light, and the cards come out with coins and gems.",
     fx: function (c, t, G) {
       var b = box(G, G.N), cx = (b[0] + b[1]) / 2, N = G.N.length, w = N > 1 ? 118 : 84, h = 196, r = up(t, 0, 0.22), dn = Math.pow(S(t, 1.1, 1.42), 2), y = G.B + 6 + 275 * (1 - r) + 275 * dn - 7 * abump(t, 0.2, 0.23, 0.23, 0.29), ky = y - h * 0.46, op = akf(t, [0.52, 0, 0.7, 1.06, 0.78, 1]), tu = 90 * KIT.ez(S(t, 0.38, 0.5)), lit = S(t, 0.42, 0.52), lt = Math.min(1, op) * (1 - S(t, 1.02, 1.3));
       if (dn < 1) vtgate(c, cx, y, w, h, { op: Math.max(0, op), turn: tu, lit: lit });

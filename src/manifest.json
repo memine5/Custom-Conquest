@@ -62,7 +62,43 @@
     "docs/boss-art/abil-boss3.js",
     "docs/boss-art/disguise-art.js"
    ],
-   "gives": "UNITART, SPIRITS, unitArt, ATK, DEFN, DIE, MOVE, COME, GSIZE, GNEU, GCOR, CNEU, CASTLE, BA, KIT, ELZ, BZ, BZW, MVEND, MVSPD, CMSPD, akf, abump, afade, ahurt, gcol, z: function (a) { ARZ = a; }, ABIL, ABART, vbcut, vbwear, vbon, vbsmoke, VBHEAD, VBTIE, AZ, abside: function (o, e) { ABO = o; ABE = e; }, surgeWeather, sgRange, SURGE_HIT, SURGE_LEN, ART: { slab: bslab, burn: abburn, seal: abseal, star: estar, oval: eoval }"
+   "gives": "UNITART, SPIRITS, unitArt, ATK, DEFN, DIE, MOVE, COME, GSIZE, GNEU, GCOR, CNEU, CASTLE, BA, KIT, ELZ, BZ, BZW, MVEND, MVSPD, CMSPD, akf, abump, afade, ahurt, gcol, z: function (a) { ARZ = a; }, ABIL, ABART, vbcut, vbwear, vbon, vbsmoke, VBHEAD, VBTIE, AZ, abside: function (o, e) { ABO = o; ABE = e; }, surgeWeather, sgRange, SURGE_HIT, SURGE_LEN, ART: { slab: bslab, burn: abburn, seal: abseal, star: estar, oval: eoval }",
+      "later": {
+        "name": "cards",
+        "args": "MAPS, OWN",
+        "files": [
+          "docs/card-art/game-env.js",
+          "docs/card-art/skin-kit.js",
+          "docs/card-art/deal-kit.js",
+          "docs/card-art/salt-kit.js",
+          "docs/card-art/stone-kit.js",
+          "docs/card-art/spark-kit.js",
+          "docs/card-art/nature-kit.js",
+          "docs/card-art/beast-kit.js",
+          "docs/card-art/chord-kit.js",
+          "docs/card-art/eclipse-kit.js",
+          "docs/card-art/arcana-kit.js",
+          "docs/card-art/oath-kit.js",
+          "docs/card-art/pact-kit.js",
+          "docs/card-art/blood-kit.js",
+          "docs/card-art/greed-kit.js",
+          "docs/card-art/momentum-kit.js",
+          "docs/card-art/fate-kit.js",
+          "docs/card-art/undead-kit.js",
+          "docs/card-art/stars-kit.js",
+          "docs/card-art/forge-kit.js",
+          "docs/card-art/illusion-kit.js",
+          "docs/card-art/vault-kit.js",
+          "docs/card-art/skin-cards.js",
+          "docs/card-art/skin-cards2.js",
+          "docs/card-art/skin-cards3.js",
+          "docs/card-art/deal-cards.js",
+          "docs/card-art/deal-cards2.js",
+          "docs/card-art/deal-cards3.js",
+          "docs/card-art/deal-cards4.js"
+        ],
+        "gives": "SKIN, SKM, skcard, skpic, skgold, skgrey, DEAL, dpic, warm: function () { DEAL.fate.draw.warm(); }, solid: function (v) { SKQ = v; }, KIT"
+      }
   }
  },
  {
@@ -79,7 +115,7 @@
    "docs/map-art/cover-art.js"
   ],
   "name": "RealmMapKit",
-  "gives": "mapArt, mapPlan, mapEdges, coverPaint, overPaint, fogPart, cvPoly, buildList, itemPaint, itemsPaint, trapSpot, GROUND, SCEN, HOMES, CSTYLE: lairScen, TRAPIT, DAGGER, IT, tools: rimTools, mapRnd, limbDraw, limbCurve, chalkPaint"
+  "gives": "mapArt, mapPlan, mapEdges, coverPaint, overPaint, fogPart, cvPoly, buildList, itemPaint, itemsPaint, trapSpot, GROUND, SCEN, HOMES, CSTYLE: lairScen, TRAPIT, DAGGER, IT, tools: rimTools, mapRnd, limbDraw, limbCurve, chalkPaint, forCards: { mapMix: mapMix, boxDraw: boxDraw, STONE: STONE, IT: IT, MS: MS, towerDraw: towerDraw, MAPINK: MAPINK, MP: MP, wayCurve: wayCurve, wayPaint: wayPaint, mapEdges: mapEdges, ML: ML, domePaint: domePaint, GROUND: GROUND, SCEN: SCEN, STARK: STARK, starBall: starBall }"
  },
  {
   "wrap": "script",
@@ -374,6 +410,8 @@
    "js/998-ability-battle.js",
    "js/998-ability-marks.js",
     "js/998-disguise-play.js",
+    "js/998-deck-cards.js",
+    "js/998-deck-deals.js",
     "js/998-map-dim.js",
     "js/998-map-things.js",
     "js/998-map-look-move.js",

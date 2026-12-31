@@ -18,7 +18,9 @@ function dpic(k, K) {
 /* its shape in one colour, for tints */
 function dtint(k, K, col) { var p = dpic(k, K); if (!k.tc || k.tc.p !== p) k.tc = { p: p }; return k.tc[col] || (k.tc[col] = sktint(p, col)); }
 /* q = {x, y, r turn in degrees, z size, sx, sy, o see-through, clip(c, w, h) = path of the part that is shown, tint [colour, strength], in(c, w, h) = drawn on the card, pic = another picture of the same size, live {a, t, ...} = drawn fresh, as awake as a (skcard) instead of its still picture} */
-function dput(c, G, i, q) {
+/* a card so far beside the view that nothing of it shows (a hand on a phone is longer than the screen) */
+function dfar(G, i, q) { var k = G.k[i], x = q && q.x !== undefined ? q.x : k.x; return k.off || G.W && (x < -k.w || x > G.W + k.w); }
+function dput(c, G, i, q) { /* off = in the game: a card of the hand that another scene is bringing in */ if (dfar(G, i, q)) return;
   q = q || {}; var k = G.k[i], o = q.o === undefined ? 1 : q.o, z = q.z === undefined ? 1 : q.z, sx = z * (q.sx === undefined ? 1 : q.sx), sy = z * (q.sy === undefined ? 1 : q.sy); if (o <= 0.01 || Math.abs(sx) < 0.01 || Math.abs(sy) < 0.01) return;
   c.save(); c.globalAlpha *= Math.min(1, o); c.translate(q.x === undefined ? k.x : q.x, q.y === undefined ? k.y : q.y); c.rotate(((q.r || 0) * Math.PI) / 180); c.scale(sx, sy); if (q.clip) { c.beginPath(); q.clip(c, k.w, k.h); c.clip(q.rule || "nonzero"); } if (q.live && k.dk) { c.save(); c.translate(-k.w / 2, -k.h / 2); skcard(c, k.dk, k, q.live.a, q.live.t, Object.assign({ v: k.v }, q.live)); c.restore(); } else c.drawImage(q.pic || dpic(k, G.K), -k.w / 2 - SKM, -k.h / 2 - SKM, k.w + 2 * SKM, k.h + 2 * SKM);
   if (q.tint && q.tint[1] > 0) { c.save(); c.globalAlpha *= q.tint[1]; c.drawImage(dtint(k, G.K, q.tint[0]), -k.w / 2 - SKM, -k.h / 2 - SKM, k.w + 2 * SKM, k.h + 2 * SKM); c.restore(); } if (q.in) q.in(c, k.w, k.h); c.restore();

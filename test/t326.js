@@ -1,0 +1,44 @@
+// New cards: every deck has a skin, scenes and an animal or playing card where it needs one; the right look per card; switches; the old cards stay as they were
+const {JSDOM}=require('jsdom');const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};const errs=[];
+const ctx=()=>new Proxy({},{get:(o,k)=>k in o?o[k]:k==='measureText'?(s=>({width:String(s).length*7,fontBoundingBoxAscent:9,fontBoundingBoxDescent:3})):/Gradient|Pattern/.test(k)?(()=>({addColorStop(){}})):k==='canvas'?{width:10,height:10}:()=>{},set:(o,k,v)=>{o[k]=v;return true}});
+const page=async(opt)=>{const w=new JSDOM(require('./lib').html(process.argv[2],opt),{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true,beforeParse(w){w.matchMedia=q=>({matches:false,media:q,addEventListener(){},addListener(){},removeEventListener(){}});w.console.error=(...a)=>errs.push(a.join(' '));w.addEventListener('error',e=>errs.push(e.message));w.HTMLCanvasElement.prototype.getContext=ctx;w.Path2D=function(){return ctx()}}}).window;await sleep(200);w.document.getElementById('m-sand').click();await sleep(20);return w};
+(async()=>{try{
+const w=await page({deck:true}),D=()=>w.RealmDebug(),G=()=>D().G,R=w.RealmDeckCards,L=w.RealmCards.get(),K=R.kit(),q=s=>[...w.document.querySelectorAll(s)];
+ok(R.on()&&w.RealmDeckDeals.on(),'both switches are on at the start');
+const DK=L.decks.filter(d=>!d.kind).map(d=>d.id);
+DK.concat('treasure').forEach(id=>{let s=K.SKIN[id];const e=K.DEAL[id];if(s.of)s=s.of({v:0,nm:''});ok(s&&s.f&&s.bg&&s.bn&&s.pad.length===4&&s.n&&s.t&&s.bt,id+' has a look');ok(e&&e.draw&&e.draw.fx&&e.disc&&e.disc.fx,id+' has a drawing and a discarding scene')});
+// the hand
+P=it=>D().perform(it);P({a:'deck',deck:'eclipse'});const C=D().api.ensureCards?D().api.ensureCards():G().cards,seat=1;
+const hand=(ids,tr)=>{G().cards.hand[seat]=ids;G().tr.hand[seat]=tr||[];D().api.render()};
+const one=DK.map(d=>L.cards.find(c=>c.deck===d).id);
+hand(one.slice(0,10),[{row:'foot',k:'sn8'},{row:'wizard'}]);
+ok(q('#handbar .hcard').length===12&&q('#handbar .hcard.dlc').length===12,'every card in the hand is dressed: '+q('#handbar .hcard.dlc').length);
+one.slice(0,10).forEach((id,i)=>{const e=q('#handbar .hcard')[i];if(!e.classList.contains('dlk-'+DK[i]))ok(false,id+' looks like '+e.className)});ok(q('#handbar .dlk-treasure').length===2,'Treasure cards too');
+ok(q('#handbar .hcard .hb button').some(b=>b.textContent==='Play')&&q('#handbar .hcard .hb button').some(b=>b.textContent==='Discard'),'the buttons are still real buttons');
+// each player sees Day or Night of their own
+G().fx.ec=G().fx.ec||{};G().fx.ec[seat]={on:1,v:-2};hand([L.cards.find(c=>c.deck==='eclipse').id]);ok(q('#handbar .dlk-eclipse.dln').length===1,'Night: the Eclipse card turns silver');
+G().fx.ec[seat].v=1;D().api.render();ok(q('#handbar .dlk-eclipse').length===1&&!q('#handbar .dln').length,'Day: gold again');
+// the style of each deck once
+hand(one.slice(0,3));D().api.render();const css=[...w.document.head.querySelectorAll('style')].filter(s=>s.textContent.includes('.hcard.dlc.dlk-'+DK[0]+'{'));ok(css.length===1,'letters and colours of a deck are written once');
+// piles
+G().cards.disc=G().cards.disc||{};G().cards.disc[seat]=one.slice(3,8);D().api.render();const n0=w.RealmDeckDeals.st.n;q('.pvtab[data-pile=disc]')[0].click();await sleep(30);
+ok(q('#handbar .pilec').length===5&&q('#handbar .pilec.dlc').length===5,'the discard pile is dressed');ok(w.RealmDeckDeals.st.n===n0,'and looking at it plays no scene');q('.pvtab[data-pile=hand]')[0].click();
+// tiles and names
+const mk=(n,p,x)=>{const d=w.document.createElement('div');d.className='hcard pkcard';d.innerHTML='<b></b><span class="hph"></span><span class="ht">x</span><button>Choose</button>';d.querySelector('b').textContent=n;d.querySelector('.hph').textContent=p;w.document.body.appendChild(d);return d};
+let t=mk(L.cards.find(c=>c.deck==='greed').name,'Trap card');ok(R.dress(t)&&t.classList.contains('dlk-greed')&&t.querySelector('.cd1'),'a pick tile finds its deck by the name');
+t=mk('A: Last spell','Treasure card');ok(R.dress(t)&&t.classList.contains('dlk-treasure'),'a Treasure option too');
+t=mk('Strike an enemy space','6 Faith');ok(!R.dress(t)&&!t.classList.contains('dlc'),'a tile that is no card stays as it is');
+t=mk('Last spell','Wizard');ok(!R.dress(t),'a name like a Treasure option alone is not enough');
+// off and on in the middle
+const set=(id)=>{D().api.helpOpen('settings');w.document.getElementById(id).click()};
+set('set-dcard');await sleep(20);ok(!R.on()&&!q('#handbar .dlc').length&&q('#handbar .hcard').length===3,'off: the old cards');ok(JSON.parse(w.localStorage.getItem('realm-settings')).dcard===false,'and remembered');
+set('set-dcard');await sleep(20);ok(R.on()&&q('#handbar .dlc').length===3,'on again');
+set('set-ddeal');ok(!w.RealmDeckDeals.on()&&R.on(),'the scenes have a switch of their own');
+// every card is drawn once without an error
+let bad=[];L.cards.forEach(c=>{if(!K.SKIN[c.deck])return;try{K.skcard(ctx(),c.deck,{w:138,h:180,C:{n:c.name,p:'',t:c.text,b:[],col:'#888'},btn:[{x:9,y:150,w:50,h:21}]},0.5,1,{l:[0,0],v:0})}catch(e){bad.push(c.name+' '+e.message)}});ok(!bad.length,'every card can be painted '+bad.slice(0,3));
+const o=await page();ok(!o.RealmDeckCards.on()&&!o.RealmDeckDeals.on(),'the other tests keep the old cards');
+ok(!errs.filter(e=>!/Not impl/.test(e)).length,'no errors '+errs.filter(e=>!/Not impl/.test(e)).slice(0,2));
+}catch(e){fails++;console.log('FAIL',e.stack)}
+console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0)})();
+var P;

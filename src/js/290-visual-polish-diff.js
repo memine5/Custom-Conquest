@@ -516,6 +516,8 @@ function polRender() {
   POL.log = lg;
   if (on && sel >= 0 && sel !== POL.sel) polPing(sel);
   POL.sel = sel;
+  /* looking through the discards or the deck draws nothing */
+  if (PILEV !== "hand") return;
   var seen = POL.cards[acting],
     now = {},
     cnt = {},

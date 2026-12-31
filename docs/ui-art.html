@@ -10338,6 +10338,7 @@ function skdent(c, x, y, w, h, r) { drr(c, x + 0.9, y + 1.1, w, h, r); c.lineWid
 function skwrap(c, s, w) { var L = [], q = ""; s.split(" ").forEach(function (k) { var n = q ? q + " " + k : k; if (q && c.measureText(n).width > w) { L.push(q); q = k; } else q = n; }); if (q) L.push(q); return L; }
 /* one card, its corner at 0, 0. k = {w, h, C: {n name, p phase, t text}}, D = deck */
 function skcard(c, D, k, a, t, X) {
+  if (k.btn) return skreal(c, D, k, a, t, X);
   var K = SKIN[D], w = k.w, h = k.h, C = k.C, P = K.pad, x = P[0], W = w - P[0] - P[2], y = P[1] + 13, s, L, i, N = C.b || ["Play", "Discard"], bw = (W - (K.br || 0) - 6 * (N.length - 1)) / N.length, by = h - P[3] - 20, end = (N.length || K.br ? by - 6 : h - P[3]) - (K.foot || 0); X = Object.assign({ x: C.t, nm: C.n }, X); K = K.of ? K.of(X) : K;
   c.save(); c.lineCap = c.lineJoin = "round"; c.textAlign = "left"; K.bg(c, w, h, a, t, X); c.textBaseline = "alphabetic"; c.textAlign = "left";
   y -= (K.lift || 0) * a; end -= (K.lift || 0) * a; var nx = x + (K.ind || 0), nw = W - (K.ind || 0) - (K.outd || 0), nm = K.name ? K.name(C.n) : C.n; for (s = K.fs || 17; s > 11; s -= 0.5) { c.font = (K.fw || "400") + " " + s + "px " + K.f + ", Alegreya, Georgia, serif"; if (c.measureText(nm).width <= nw) break; }
@@ -10349,12 +10350,21 @@ function skcard(c, D, k, a, t, X) {
   N.forEach(function (s, i) { var bx = x + i * (bw + 6); c.save(); K.bn(c, bx, by, bw, 20, i, a, t); c.restore(); c.fillStyle = K.bt; c.font = "700 11.5px " + SKP; c.textAlign = "center"; say(s, bx + bw / 2, by + 14 + (K.by || 0) - (K.lift || 0) * a, bw - 4); c.textAlign = "left"; });
   if (K.top) K.top(c, w, h, a, t, X); c.restore();
 }
+/* the same for a real card of the game (998-deck-cards.js): its words stand on the page, k.btn = [{x, y, w, h}] where its buttons are, k.say(c, K) = paints the words (only the draw and discard scenes need them),
+   X.part = 1 only what lies under the words, 2 only what lies over them */
+function skreal(c, D, k, a, t, X) {
+  var K = SKIN[D], C = k.C; X = Object.assign({ x: C.t, nm: C.n }, X); if (K.of) K = K.of(X); c.save(); c.lineCap = c.lineJoin = "round"; c.textAlign = "left";
+  if (X.part !== 2) { K.bg(c, k.w, k.h, a, t, X); k.btn.forEach(function (b, i) { c.save(); K.bn(c, b.x, b.y, b.w, b.h, i, a, t); c.restore(); }); }
+  if (!X.part && k.say) { c.save(); k.say(c, K); c.restore(); } if (X.part !== 1 && K.top) K.top(c, k.w, k.h, a, t, X); c.restore();
+}
 /* SKQ = 1: no glow, no light, only the solid shape (for the gold rim) */
 /* pictures of a card, painted once: X.nop = grey, X.gold = the rim of a Trophy card. The card lies SKM inside the picture */
 function skpic(D, k, z, X) {
   X = X || {}; var M = SKM, mk = function () { var v = document.createElement("canvas"); v.width = Math.ceil((k.w + 2 * M) * z); v.height = Math.ceil((k.h + 2 * M) * z); return v; }, v = mk(), c = v.getContext("2d"), q; c.scale(z, z); c.translate(M, M); skcard(c, D, k, 0, 0, X);
-  if (X.gold) { q = mk(); c = q.getContext("2d"); c.scale(z, z); c.translate(M, M); SKQ = 1; skcard(c, D, k, 0, 0, X); SKQ = 0; v = skgold(q, z, v); } if (X.nop) { q = mk(); c = q.getContext("2d"); c.drawImage(v, 0, 0); c.globalCompositeOperation = "saturation"; c.fillStyle = "#777"; c.fillRect(0, 0, v.width, v.height); c.globalCompositeOperation = "multiply"; c.fillStyle = "#a5a5a5"; c.fillRect(0, 0, v.width, v.height); c.globalCompositeOperation = "destination-in"; c.drawImage(v, 0, 0); v = q; } return v;
+  if (X.gold) { q = mk(); c = q.getContext("2d"); c.scale(z, z); c.translate(M, M); SKQ = 1; skcard(c, D, k, 0, 0, X); SKQ = 0; v = skgold(q, z, v); } if (X.nop) v = skgrey(v); return v;
 }
+/* the grey of a card that can't be played now */
+function skgrey(v) { var q = document.createElement("canvas"), c; q.width = v.width; q.height = v.height; c = q.getContext("2d"); c.drawImage(v, 0, 0); c.globalCompositeOperation = "saturation"; c.fillStyle = "#777"; c.fillRect(0, 0, v.width, v.height); c.globalCompositeOperation = "multiply"; c.fillStyle = "#a5a5a5"; c.fillRect(0, 0, v.width, v.height); c.globalCompositeOperation = "destination-in"; c.drawImage(v, 0, 0); return q; }
 /* a gold rim round the solid shape v, pic = the card itself on top */
 function skgold(v, z, pic, live) {
   var mk = function (k) { var q = live && SKGB[k] ? SKGB[k] : document.createElement("canvas"); if (live) SKGB[k] = q; q.width = v.width; q.height = v.height; return q; }, N = live ? 10 : 16, ring = function (k, R, col) { var q = mk(k), c = q.getContext("2d"), i, b; for (i = 0; i < N; i++) { b = (i * 6.2832) / N; c.drawImage(v, Math.cos(b) * R * z, Math.sin(b) * R * z); } c.globalCompositeOperation = "source-in"; c.fillStyle = col; c.fillRect(0, 0, q.width, q.height); return q; };
@@ -10402,7 +10412,9 @@ function dpic(k, K) {
 /* its shape in one colour, for tints */
 function dtint(k, K, col) { var p = dpic(k, K); if (!k.tc || k.tc.p !== p) k.tc = { p: p }; return k.tc[col] || (k.tc[col] = sktint(p, col)); }
 /* q = {x, y, r turn in degrees, z size, sx, sy, o see-through, clip(c, w, h) = path of the part that is shown, tint [colour, strength], in(c, w, h) = drawn on the card, pic = another picture of the same size, live {a, t, ...} = drawn fresh, as awake as a (skcard) instead of its still picture} */
-function dput(c, G, i, q) {
+/* a card so far beside the view that nothing of it shows (a hand on a phone is longer than the screen) */
+function dfar(G, i, q) { var k = G.k[i], x = q && q.x !== undefined ? q.x : k.x; return k.off || G.W && (x < -k.w || x > G.W + k.w); }
+function dput(c, G, i, q) { /* off = in the game: a card of the hand that another scene is bringing in */ if (dfar(G, i, q)) return;
   q = q || {}; var k = G.k[i], o = q.o === undefined ? 1 : q.o, z = q.z === undefined ? 1 : q.z, sx = z * (q.sx === undefined ? 1 : q.sx), sy = z * (q.sy === undefined ? 1 : q.sy); if (o <= 0.01 || Math.abs(sx) < 0.01 || Math.abs(sy) < 0.01) return;
   c.save(); c.globalAlpha *= Math.min(1, o); c.translate(q.x === undefined ? k.x : q.x, q.y === undefined ? k.y : q.y); c.rotate(((q.r || 0) * Math.PI) / 180); c.scale(sx, sy); if (q.clip) { c.beginPath(); q.clip(c, k.w, k.h); c.clip(q.rule || "nonzero"); } if (q.live && k.dk) { c.save(); c.translate(-k.w / 2, -k.h / 2); skcard(c, k.dk, k, q.live.a, q.live.t, Object.assign({ v: k.v }, q.live)); c.restore(); } else c.drawImage(q.pic || dpic(k, G.K), -k.w / 2 - SKM, -k.h / 2 - SKM, k.w + 2 * SKM, k.h + 2 * SKM);
   if (q.tint && q.tint[1] > 0) { c.save(); c.globalAlpha *= q.tint[1]; c.drawImage(dtint(k, G.K, q.tint[0]), -k.w / 2 - SKM, -k.h / 2 - SKM, k.w + 2 * SKM, k.h + 2 * SKM); c.restore(); } if (q.in) q.in(c, k.w, k.h); c.restore();
@@ -10435,7 +10447,7 @@ function dealScene(el, C, v, D) {
 /* the hand area over the ground of the page */
 function dealGround(cv) { var c = cv.getContext("2d"), K = cv.width / DW, y = DH - 224, g; c.setTransform(K, 0, 0, K, 0, 0); g = c.createLinearGradient(0, y, 0, DH); g.addColorStop(0, "#2a1613"); g.addColorStop(1, "#120a09"); c.fillStyle = g; c.fillRect(0, y, DW, DH - y); c.fillStyle = "#c9a24a"; c.fillRect(0, y, DW, 2.4); c.setTransform(1, 0, 0, 1, 0, 0); }
 
-/* ===== Salt: the power of the Faceless One helps you (its eyes, its tentacles, the deep sea), without its mask, and the god itself never shows ===== */
+/* ===== Salt and shared helpers: the eye, tentacles, water, bubbles, a coin, a card, a chest (used by other decks too, on the page and in the game) ===== */
 var SG = "#8ff0d0", SDK = "#143a34", SW1 = "#0b2c30", SW2 = "#174a4f";
 /* a great eye that opens in the air: w = half its width, u = how far it is open, ly = how far it looks down */
 function sgaze(c, x, y, w, u, ly, a) {
@@ -10478,6 +10490,12 @@ function sdrop(u) { return { "k-spear": [34 * u, 28, 30, 4 * u, 3 * u], "k-shiel
 function sbub(c, t, x, y, w, h, a, n) { if (a <= 0) return; for (var i = 0; i < n; i++) { var u = (t * 0.9 + i / n) % 1; c.globalAlpha = a * (1 - u); eoval(c, x + (KIT.rnd(i + 2) - 0.5) * w * 2, y - h * u, 3.6 - 1.6 * u, 3.6 - 1.6 * u, i % 3 ? SG : "#eafff6"); } c.globalAlpha = 1; }
 var SFO = ["foot", "e", "s"], SOW = ["foot", "o", "s"], SDEEP = [111, 93, 110];
 
+/* a big coin, sx = how it turns */
+function scoin(c, x, y, r, sx) { c.save(); c.translate(x, y); c.scale(Math.max(0.16, Math.abs(sx)), 1); eoval(c, 0, 0, r + 1.6, r + 1.6, BA.o); eoval(c, 0, 0, r, r, "#f2bf3e"); eoval(c, 0, 0, r * 0.62, r * 0.62, "#c88a1e", 2.2); eoval(c, -r * 0.35, -r * 0.4, r * 0.22, r * 0.2, "#fff3b8"); c.restore(); }
+function scard(c, x, y, z, r, col, a) { if (a <= 0) return; c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate((r * Math.PI) / 180); c.scale(z, z); var R = function (x, y, w, h, q) { c.beginPath(); c.moveTo(x + q, y); c.arcTo(x + w, y, x + w, y + h, q); c.arcTo(x + w, y + h, x, y + h, q); c.arcTo(x, y + h, x, y, q); c.arcTo(x, y, x + w, y, q); c.closePath(); }; R(-13, -18, 26, 36, 4); c.fillStyle = BA.o; c.fill(); R(-11, -16, 22, 32, 3); c.fillStyle = "#f4ead6"; c.fill(); c.fillStyle = col; c.fillRect(-8.5, -13, 17, 15); KIT.trail(c, [[-7, 7], [7, 7]], "#7d6a4c", 2.2); KIT.trail(c, [[-7, 12], [3, 12]], "#7d6a4c", 2.2); c.restore(); c.globalAlpha = 1; }
+function schest(c, x, y, z, u, a) { c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(z, z); var P = function (d, f) { var p = new Path2D(d); c.fillStyle = f; c.fill(p); c.lineWidth = 2.6; c.strokeStyle = BA.o; c.stroke(p); }; c.save(); c.translate(-18, -4); c.rotate(-1.15 * u); c.translate(18, 4); P("M-19-4C-19-18 19-18 19-4Z", "#8a5a30"); P("M-4-14H4V-4H-4Z", "#e0a83a"); c.restore(); if (u > 0.2) { eoval(c, 0, -5, 15, 5, "#ffdf6b"); } P("M-19-4H19V14H-19Z", "#74492a"); P("M-19-4H19V1H-19Z", "#e0a83a"); P("M-4-5H4V6H-4Z", "#ffdf6b"); c.restore(); c.globalAlpha = 1; }
+
+/* ===== Salt: the power of the Faceless One helps you (its eyes, its tentacles, the deep sea), without its mask, and the god itself never shows ===== */
 CARDS.sleet = { n: "Salt", style: "frost", home: "frost", vibe: "The power of the Faceless One helps you for a moment: watching eyes, tentacles and the deep sea. The god itself never shows.", list: [
   {
     id: "sleet-frozen-gaze", n: "Gaze of the Deep", k: 1, T: 1.7, hit: 1.05, b: [234, 208, 140, 105],
@@ -10793,10 +10811,6 @@ CARDS.sleet = { n: "Salt", style: "frost", home: "frost", vibe: "The power of th
     },
   },
 ] };
-/* a big coin, sx = how it turns */
-function scoin(c, x, y, r, sx) { c.save(); c.translate(x, y); c.scale(Math.max(0.16, Math.abs(sx)), 1); eoval(c, 0, 0, r + 1.6, r + 1.6, BA.o); eoval(c, 0, 0, r, r, "#f2bf3e"); eoval(c, 0, 0, r * 0.62, r * 0.62, "#c88a1e", 2.2); eoval(c, -r * 0.35, -r * 0.4, r * 0.22, r * 0.2, "#fff3b8"); c.restore(); }
-function scard(c, x, y, z, r, col, a) { if (a <= 0) return; c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate((r * Math.PI) / 180); c.scale(z, z); var R = function (x, y, w, h, q) { c.beginPath(); c.moveTo(x + q, y); c.arcTo(x + w, y, x + w, y + h, q); c.arcTo(x + w, y + h, x, y + h, q); c.arcTo(x, y + h, x, y, q); c.arcTo(x, y, x + w, y, q); c.closePath(); }; R(-13, -18, 26, 36, 4); c.fillStyle = BA.o; c.fill(); R(-11, -16, 22, 32, 3); c.fillStyle = "#f4ead6"; c.fill(); c.fillStyle = col; c.fillRect(-8.5, -13, 17, 15); KIT.trail(c, [[-7, 7], [7, 7]], "#7d6a4c", 2.2); KIT.trail(c, [[-7, 12], [3, 12]], "#7d6a4c", 2.2); c.restore(); c.globalAlpha = 1; }
-function schest(c, x, y, z, u, a) { c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(z, z); var P = function (d, f) { var p = new Path2D(d); c.fillStyle = f; c.fill(p); c.lineWidth = 2.6; c.strokeStyle = BA.o; c.stroke(p); }; c.save(); c.translate(-18, -4); c.rotate(-1.15 * u); c.translate(18, 4); P("M-19-4C-19-18 19-18 19-4Z", "#8a5a30"); P("M-4-14H4V-4H-4Z", "#e0a83a"); c.restore(); if (u > 0.2) { eoval(c, 0, -5, 15, 5, "#ffdf6b"); } P("M-19-4H19V14H-19Z", "#74492a"); P("M-19-4H19V1H-19Z", "#e0a83a"); P("M-4-5H4V6H-4Z", "#ffdf6b"); c.restore(); c.globalAlpha = 1; }
 
 /* ===== Stone: little stone golems and what they build with. Coordinates are map units x CK, like all card scenes ===== */
 var STO = "#aaa598", STD2 = "#7d786f", STH = "#d3cec2", SWO = "#a4703f", SWD = "#74492a", SIR = "#8e98a4";
@@ -16423,10 +16437,10 @@ DL.pact = {
 function red(u, t, s) { return function (c, w, h) { if (u >= 1) return; var n = 7, i, P = [], y = -h / 2 - 8 + (h + 30) * u; for (i = 0; i <= n; i++) P.push([-w / 2 + (w * i) / n, y + (i % 2 ? 1 : -1) * (3 + 7 * rnd(i + s)) + 3 * Math.sin(t * 9 + i)]); P = dline(P, 5); drr(c, -w / 2, -h / 2, w, h, 8); c.save(); c.clip(); c.beginPath(); c.moveTo(-w, h); P.forEach(function (p) { c.lineTo(p[0], p[1]); }); c.lineTo(w, h); c.closePath(); var g = c.createLinearGradient(-w / 2, 0, w / 2, 0); g.addColorStop(0, "rgba(232,40,46,.94)"); g.addColorStop(0.45, "rgba(200,20,31,.9)"); g.addColorStop(1, "rgba(120,8,18,.96)"); c.fillStyle = g; c.fill(); for (i = 0; i < 3; i++) { var X = -w * 0.3 + i * w * 0.27, Y = y + 26 + 34 * rnd(i + s + 3); KIT.trail(c, [[X, Y], [X, Y + 34 + 26 * rnd(i + s)]], i % 2 ? BD.d : BD.l, 5); } c.lineWidth = 5; c.strokeStyle = BD.d; c.lineWidth = 2; c.strokeStyle = BD.l; c.beginPath(); P.forEach(function (p, i) { c[i ? "lineTo" : "moveTo"](p[0], p[1] + 7); }); c.stroke(); c.restore(); drr(c, -w / 2 + 1, -h / 2 + 1, w - 2, h - 2, 8); c.save(); c.globalAlpha *= 1 - u; c.lineWidth = 4; c.strokeStyle = BA.o; c.stroke(); c.restore(); }; }
 /* an arm of flesh along points, u = how far it is out */
 function farm(c, P, u, w) { if (u <= 0.03) return; var Q = dpre(dline(P, 5), u), e = Q[Q.length - 1]; [[BA.o, w + 5.4], ["#a82a38", w]].forEach(function (q, n) { KIT.trail(c, Q, q[0], q[1]); eoval(c, e[0], e[1], w * 0.62 + (n ? 0 : 2.7), w * 0.62 + (n ? 0 : 2.7), q[0]); }); KIT.trail(c, Q.map(function (p) { return [p[0], p[1] - w * 0.2]; }), "#e06a68", w * 0.22); }
-/* one card, awake by a; asleep it is its still picture. Its squirming is painted 12 times a second, the cards take turns (so a phone has one card to paint in a frame); where it is moves with every frame */
+/* one card, awake by a; asleep it is its still picture. Its squirming is painted 12 times a second, never more than one card in a frame; where it is moves with every frame */
 function flput(c, G, i, a, t, l, q) {
-  if (a <= 0.01) return dput(c, G, i, q); var k = G.k[i], z = Math.max(1, Math.min(3, G.K)), n = Math.floor(t * 12 + i / 3), L = k.lv || (k.lv = { v: document.createElement("canvas") }), old = k.pic;
-  if (L.n !== n || L.z !== z || L.p !== old) { var W = Math.ceil((k.w + 2 * SKM) * z), H = Math.ceil((k.h + 2 * SKM) * z), x; if (L.v.width !== W || L.v.height !== H) { L.v.width = W; L.v.height = H; } x = L.v.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); x.setTransform(z, 0, 0, z, SKM * z, SKM * z); skcard(x, k.dk, k, a, t, { l: l }); L.n = n; L.z = z; L.p = old; }
+  if (a <= 0.01 || !G.k[i].dk) return dput(c, G, i, q); if (dfar(G, i, q)) return; var k = G.k[i], z = Math.max(1, Math.min(3, G.K)), n = Math.floor(t * 12 + i / 3), L = k.lv || (k.lv = { v: document.createElement("canvas") }), old = k.pic;
+  if ((L.n !== n || L.z !== z || L.p !== old) && !(L.n !== undefined && L.p === old && L.z === z && G.lb === t)) { G.lb = t; var W = Math.ceil((k.w + 2 * SKM) * z), H = Math.ceil((k.h + 2 * SKM) * z), x; if (L.v.width !== W || L.v.height !== H) { L.v.width = W; L.v.height = H; } x = L.v.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); x.setTransform(z, 0, 0, z, SKM * z, SKM * z); skcard(x, k.dk, k, a, t, { l: l }); L.n = n; L.z = z; L.p = old; }
   dput(c, G, i, Object.assign({}, q, { pic: L.v }));
 }
 DL.blood = {
@@ -16677,7 +16691,7 @@ DL.illusion = {
 function gem(c, x, y, z, r, i) { var C = [["#e0364a", "#ff9aa2"], ["#2f9be8", "#a8dcff"], ["#2fb566", "#a4f0c0"]][i % 3]; c.save(); c.translate(x, y); c.rotate(r); c.scale(z, z); sfil(c, "M-6-8H6L11-2L0 11L-11-2Z", C[0], 2.8); sfil(c, "M-5-6H1L-2-1H-8Z", C[1], 0); c.restore(); }
 function loot(c, t, T, x, y, n, w, h) { for (var i = 0; i < n; i++) { var v = (t - T - 0.018 * i) / 0.62; if (v <= 0 || v >= 1) continue; var X = x + (i % 2 ? 1 : -1) * (0.15 + 0.85 * rnd(i + 3)) * w * v, Y = y - h * (0.7 + 0.6 * rnd(i + 8)) * 4 * v * (1 - v * 0.86), a = 1 - S(v, 0.8, 1); c.save(); c.globalAlpha *= a; if (i % 3 === 2) gem(c, X, Y, 1.25, v * 7 + i, (i - 2) / 3); else gdroll(c, X, Y, 11, v * 9 + i); c.restore(); } }
 DL.treasure = {
-  draw: { hit: 0.52, w: "The gate of the First Guardian's vault rises behind your hand. His key turns in the lock, the two doors swing open in golden light, and the cards come out with coins and gems.",
+  draw: { all: 1, hit: 0.52, w: "The gate of the First Guardian's vault rises behind your hand. His key turns in the lock, the two doors swing open in golden light, and the cards come out with coins and gems.",
     fx: function (c, t, G) {
       var b = box(G, G.N), cx = (b[0] + b[1]) / 2, N = G.N.length, w = N > 1 ? 118 : 84, h = 196, r = up(t, 0, 0.22), dn = Math.pow(S(t, 1.1, 1.42), 2), y = G.B + 6 + 275 * (1 - r) + 275 * dn - 7 * abump(t, 0.2, 0.23, 0.23, 0.29), ky = y - h * 0.46, op = akf(t, [0.52, 0, 0.7, 1.06, 0.78, 1]), tu = 90 * KIT.ez(S(t, 0.38, 0.5)), lit = S(t, 0.42, 0.52), lt = Math.min(1, op) * (1 - S(t, 1.02, 1.3));
       if (dn < 1) vtgate(c, cx, y, w, h, { op: Math.max(0, op), turn: tu, lit: lit });

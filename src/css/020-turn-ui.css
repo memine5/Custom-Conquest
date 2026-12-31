@@ -1419,3 +1419,34 @@ body.newmap.panning #map .cell:hover .f,body.newmap.camslide #map .cell:hover .f
 body.newmap #map #erlayer{display:none}
 body.newmap .mapwrap:has(>#map.glitch) #nmwrap{animation:mapGlitch .7s steps(1,end)}
 body.mob.inarena #nmwrap{visibility:hidden}
+/* ===== New cards (998-deck-cards.js): the card is a picture (canvas dcb behind, dct in front), its words and buttons stay on the page ===== */
+.hcard.dlc{position:relative;isolation:isolate;background:none!important;border:0!important;border-radius:6px;overflow:visible!important;padding:var(--dpad)!important;gap:3px!important;color:var(--dt);cursor:default}
+.hcard.dlc:not(.cslive,.chcont,.archon){box-shadow:none!important}
+.hcard.dlc:not(.chcont)::before,.hcard.dlc::after{content:none!important}
+.hcard.dlc>canvas{position:absolute;pointer-events:none;max-width:none}
+.hcard.dlc>.dcb{z-index:-1}.hcard.dlc>.dct{z-index:2}
+.hcard.dlc>b{display:block;font-family:var(--df);font-weight:var(--dw);font-size:var(--ds);line-height:1.05;letter-spacing:0;color:var(--dn);text-shadow:var(--dsh);margin:0;padding:0 var(--dou) 0 var(--din)!important}
+.hcard.dlc .hph{color:var(--dp);font:700 8px/1.2 ui-monospace,monospace;letter-spacing:0;padding:0 var(--dou) 0 var(--din)}
+.hcard.dlc .ht{color:var(--dt);font:500 12.4px/1.17 "Alegreya Sans",sans-serif}
+.hcard.dlc .ht .ctab{border-color:color-mix(in srgb,var(--dt) 35%,transparent)}
+.hcard.dlc .ht .ctab>b{display:inline;margin-right:5px;font:700 12px/1.1 "Alegreya Sans",sans-serif;color:var(--dn);text-shadow:none;padding:0!important}
+.hcard.dlc .ht b:not(.ctab>b){padding:0!important;margin:0;font:inherit;font-weight:700}
+.hcard.dlc .seals>*{background:#1c1712!important;opacity:1}
+.hcard.dlc .ht .ctab{color:color-mix(in srgb,var(--dt) 78%,transparent)}.hcard.dlc .ht .ctab.lit{color:var(--dt);font-weight:700;text-shadow:none}.hcard.dlc .ht .ctab.lit>b{color:var(--dn)}
+.hcard.dlc .hb button{text-align:center;justify-content:center}
+.hcard.dlc .hq{color:var(--dp);font-family:"Alegreya Sans",sans-serif;border-top-color:color-mix(in srgb,var(--dt) 25%,transparent)}
+.hcard.dlc .hval,.hcard.dlc .hbonus{color:var(--dt);font-family:"Alegreya Sans",sans-serif}
+.hcard.dlc .hval{background:color-mix(in srgb,var(--dt) 14%,transparent);border-color:color-mix(in srgb,var(--dt) 45%,transparent)}
+.hcard.dlc .hb{padding-right:var(--dbr);gap:6px;margin-top:auto;padding-top:calc(5px + var(--dft))}
+.hcard.dlc :is(.hb button,button.cd1){background:none!important;border:0!important;box-shadow:none!important;color:var(--db)!important;font:700 11.5px/1 "Alegreya Sans",sans-serif;min-height:21px!important;padding:0 3px var(--dby)!important;text-shadow:none;border-radius:5px;margin:0}
+.hcard.dlc :is(.hb button,button.cd1):disabled{opacity:.5}
+.hcard.dlc :is(.hb button,button.cd1):not(:disabled):hover{background:rgba(255,255,255,.2)!important}
+.hcard.dlc.dlk-oath>b::first-letter{font-size:0;color:transparent}
+.hcard.dlc.dlk-stone>b{text-transform:uppercase}
+.hcard.dlc.nop:not(:hover,:focus-within,.hdraw,.cslive),.hcard.dlc.hsil{filter:grayscale(1) brightness(.72)!important}
+.handbar:not(:hover):not(:focus-within):not(.hdo):not(.hcs) .hcard.dlc{translate:0 0}
+.hcard.dlhid{visibility:hidden!important}
+.dealcv{position:fixed;pointer-events:none;z-index:97}
+:is(#pickbar,#fxtiles,#chbar,#jbar,#bkbar) :has(>.hcard.dlc){padding:18px 8px 14px;gap:14px}
+body.mob.moblan.mobhcol #handbar{overflow-x:hidden!important}
+.hcard.dlc .hph{text-transform:uppercase}
