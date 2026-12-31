@@ -381,7 +381,7 @@ FX[ecId("Rally at Dusk")] = function (k, p) {
   for (var i = 0; i < 10; i++) {
     var u = addUnit("foot", k, n);
     u.left = 0;
-    setSt(u, "Frozen", G.turn);
+    setSt(u, "Frozen", G.turn, { ec: 1 });
   }
   G.fx.rcq = (G.fx.rcq || []).concat([{ id: G.nid++, at: n, def: "foot", o: k }]).slice(-8);
   log("🌅 " + F[k].name + "’s Rally at Dusk raises 10 Foot Soldiers at " + cells[n].name + ".");
@@ -491,7 +491,7 @@ FX[ecId("Stand at First Light")] = function (k, p) {
   var n = 0;
   G.units.forEach(function (u) {
     if (u.owner === k && u.at === b.at && !u.dead && !u.cd && u.def !== "castle" && u.def !== "fort") {
-      setSt(u, day ? "Granted: First strike" : "Granted: Tough", G.turn);
+      setSt(u, day ? "Granted: First strike" : "Granted: Tough", G.turn, { ec: 1 });
       n++;
     }
   });
@@ -588,7 +588,7 @@ FXSPEC[ecId("Long Shadow")] = ["gat"];
         r = f.apply(this, arguments);
       try {
         if (r === "" && G.cfxNext && G.cfxNext.cid === id) {
-          G.cfxNext.x = Object.assign({}, G.cfxNext.x || {}, { n: night ? 1 : 0 });
+          G.cfxNext.x = Object.assign({}, G.cfxNext.x || {}, { n: night ? 1 : 0, l: lv });
           if (id === ecId("Solar Flare")) G.cfxNext.tier = lv >= 4 ? 3 : lv >= 2 ? 2 : 1;
         }
       } catch (e) {}

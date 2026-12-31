@@ -92,6 +92,8 @@ function csFacts(a) {
     now[u.id] = 1;
     var w = a.u[u.id];
     if (!w) put(o.n, { at: u.at, o: u.owner, d: u.def }, csHidFrom(u));
+    /* one that became another kind of unit is a new one */
+    else if (w[2] !== u.def) put(o.n, { at: u.at, o: u.owner, d: u.def, was: w[2] }, csHidFrom(u));
     else if (w[0] !== u.at) put(o.m, { from: w[0], at: u.at, o: u.owner, d: u.def }, csHidFrom(u).concat(w[3] || []));
   });
   Object.keys(a.u).forEach(function (id) {
@@ -535,7 +537,7 @@ function csScene(fx, C0, row, X, m, taken) {
       return n;
     });
   C1.B = C.B;
-  S.map = { cells: smp };
+  S.map = { cells: smp, smp: 1 };
   csWith(S, function () {
     for (i = 0; i <= N; i++) F0.push(C1.at((C1.T * i) / N, v));
   });
@@ -551,6 +553,17 @@ function csScene(fx, C0, row, X, m, taken) {
       });
       by[r].forEach(function (t) {
         t.own = X.mine(t.o);
+        /* a stack that is there only since the card */
+        t.fresh =
+          X.cs.n.some(function (e) {
+            return e.at === t.at && e.o === t.o && (e.d === t.d || e.d === t.f.id);
+          }) &&
+          G.units.filter(function (u) {
+            return u.at === t.at && u.owner === t.o && u.def === t.d && !u.dead && !u.cd;
+          }).length <=
+            X.cs.n.filter(function (e) {
+              return e.at === t.at && e.o === t.o && e.d === t.d;
+            }).length;
         t.kill = !X.ar && !G.units.some(function (u) {
           return u.at === t.at && u.owner === t.o && !u.dead && !u.cd && (u.def === t.d || ilLook(u, acting) === t.d);
         });
@@ -560,6 +573,12 @@ function csScene(fx, C0, row, X, m, taken) {
       });
     });
   });
+  /* new units of the card in this space: one who only comes in the scene is one of them, not somebody who was there before */
+  function brought(t) {
+    return X.cs.n.some(function (e) {
+      return e.at === t.at && X.mine(e.o) === t.own;
+    });
+  }
   /* a sign for one stack: the place of one figure, each stack another one */
   var took = [],
     lone = X.only && Math.max(1, C.cast.filter(function (a) { return a[2] !== "c" && !(a[3] && a[3].sil); }).length);
@@ -568,6 +587,8 @@ function csScene(fx, C0, row, X, m, taken) {
       h = csHome(F0, C1.T, i),
       r = { i: i, a: a, o: o, side: a[1] === "o" ? 1 : a[1] === "e" ? 0 : -1, h: h },
       at = null,
+      who = (X.who || row.who || {})[i],
+      kind = X.d && X.d[i],
       pick = function (q) {
         if (!q) return null;
         var z = csNear(q.x, q.y, all, smp, CK);
@@ -575,7 +596,7 @@ function csScene(fx, C0, row, X, m, taken) {
         r.sn = z[0];
         if (a[2] === "c") return X.ar ? null : csCastle(m[z[0]]);
         var L = (by[m[z[0]]] || []).filter(function (t) {
-          return t.own === (r.side === 1) && took.indexOf(t) < 0;
+          return t.own === (r.side === 1) && took.indexOf(t) < 0 && (!kind || t.d === kind) && (h.a ? !t.fresh : t.fresh || !brought(t));
         });
         /* the same kind of unit first */
         return (
@@ -584,8 +605,15 @@ function csScene(fx, C0, row, X, m, taken) {
           })[0] || L[0]
         );
       };
+    /* one who lies there first and gets up is new all the same */
+    if (row.fresh && row.fresh[i]) h.a = null;
+    /* only when this screen really sees such a unit there */
+    if (row.must && row.must[i]) r.must = 1;
+    /* the other side plays it, or the one with a colour of its own */
+    if (who === "e") r.side = 0;
+    if (who === "o") r.side = 1;
     if (r.side >= 0) {
-      if (row.who && row.who[i] === 0) r.side = -1;
+      if (who === 0) r.side = -1;
       else if (lone && i !== X.only.i % lone) at = null;
       else at = pick(h.z) || pick(h.a);
     }
@@ -606,11 +634,27 @@ function csScene(fx, C0, row, X, m, taken) {
         }
       }
     }
+    /* new, but others of its kind stood there before: it only looks like them */
+    if (!at && r.side >= 0 && !h.a && a[2] !== "c" && r.sn !== undefined) {
+      var ne = X.cs.n.filter(function (e) {
+          return e.at === m[r.sn] && X.mine(e.o) === (r.side === 1);
+        }),
+        nu = ne.length && G.units.filter(function (u) { return u.at === m[r.sn] && u.def === ne[i % ne.length].d && u.owner === ne[i % ne.length].o && !u.dead && !hidU(u); })[0];
+      if (nu) r.f = figOf(nu, nu.owner, nu.def);
+      if (r.f) r.nw = 1;
+    }
     if (at) {
       r.t = at;
       at.sn = r.sn;
       took.push(at);
     }
+    /* it looks like the one who plays another part */
+    if (row.as && row.as[i] !== undefined && !r.t) {
+      var af = S.role[row.as[i]];
+      if (af && af.t) r.f = Object.assign({}, af.t.f, { sil: o.sil });
+      else if (af) r.no = 1;
+    }
+    if (r.must && !r.t) r.no = 1;
     S.role.push(r);
   });
   /* mirrored: when the spaces, or the unit, face the other way */
@@ -625,10 +669,19 @@ function csScene(fx, C0, row, X, m, taken) {
       return r.t && !r.t.ct;
     })[0];
     tr = one ? one.t.dir * ((one.h.a || one.h.z).f || 1) : 1;
+    if (!X.ar && !lone && sk.length < 2) tr = csSide(sk[0], m) || tr;
   }
   var s = (S.s = row.mir === 0 || tr >= 0 ? 1 : -1),
     q = csCells(m, X.more, s, X.ar);
   S.map = { cells: q.cells, more: q.more, id: "s" + S.id, W: X.set && X.set.W };
+  /* is this member of the cast on the stage? (chas in card-help.js) */
+  S.map.has = function (i) {
+    var r = S.role[i];
+    return !!r && !r.no && (lone ? !!r.t : !!(r.t ? !r.t.lost : r.keep || r.side < 0 || r.o.sil || r.h.a === null || (row.keep && row.keep[i])));
+  };
+  S.map.look = function (i) {
+    return S.role[i] && S.role[i].t ? S.role[i].t.f.id : null;
+  };
   if (row.buoy)
     S.map.buoys = (C.after || []).map(function (n) {
       var b = q.real[n] === undefined ? null : mlKit().buoyAt(ML.C, q.real[n]);
@@ -738,7 +791,7 @@ function csScene(fx, C0, row, X, m, taken) {
       for (i = 0; i <= N && !r.ft; i++) {
         var g = F1[i][r.i],
           p = g.P || {};
-        if (g.h || p.ko !== undefined || (p.o !== undefined && p.o < 0.95) || Math.abs(p.r || 0) > 24) r.ft = (C.T * i) / N;
+        if (g.h || g.ct !== undefined || p.ko !== undefined || (p.o !== undefined && p.o < 0.95) || Math.abs(p.r || 0) > 24) r.ft = (C.T * i) / N;
       }
     r.t.goes = r.goes || r.t.kill;
   });
@@ -768,6 +821,26 @@ function csScene(fx, C0, row, X, m, taken) {
     : y1;
   return S;
 }
+/* a scene around one space may be mirrored: so that what stands beside it on land doesn't stand on the sea. 0 = no difference */
+function csSide(a, m) {
+  var M = csKit().SMAP,
+    n = [0, 0],
+    r = cells[m[a]];
+  if (a === undefined || !r) return 0;
+  M.forEach(function (q, b) {
+    var x = q[0] - M[a][0],
+      y = q[1] - M[a][1],
+      d = Math.hypot(x, y);
+    if (b === a || q[2] || d > 95) return;
+    [1, -1].forEach(function (s, i) {
+      var c = cells.slice().sort(function (u, v) {
+        return Math.hypot(u.p[0] - r.p[0] - s * x, u.p[1] - r.p[1] - y) - Math.hypot(v.p[0] - r.p[0] - s * x, v.p[1] - r.p[1] - y);
+      })[0];
+      if (!c.sea && Math.hypot(c.p[0] - r.p[0] - s * x, c.p[1] - r.p[1] - y) < 34) n[i] += 60 / d;
+    });
+  });
+  return Math.abs(n[0] - n[1]) < 0.4 ? 0 : n[0] - n[1];
+}
 /* the pose of one figure at t */
 function csPose(S, r, F, t) {
   var P = Object.assign({}, F.P),
@@ -786,6 +859,7 @@ function csPose(S, r, F, t) {
         out.x = r.lx === undefined ? out.x : r.lx;
         out.y = r.ly === undefined ? out.y : r.ly;
         out.h = 0;
+        out.ct = undefined;
         out.m = K.AZ.s;
         out.dead = 1;
         out.r = Math.max(0, 1 - (t - th) * 1.4);
@@ -797,12 +871,19 @@ function csPose(S, r, F, t) {
       out.x = r.lx === undefined ? out.x : r.lx;
       out.y = r.ly === undefined ? out.y : r.ly;
       out.h = 0;
+      out.ct = undefined;
       out.r = 1;
       out.m = K.AZ.s;
       return out;
     }
     r.lx = out.x;
     r.ly = out.y;
+    /* one that only runs along in the scene is back in its place at the end */
+    var hm = r.end ? 0 : figKit().KIT.ez(figKit().KIT.seg(t, S.C.T - 0.4, S.C.T));
+    if (hm > 0) {
+      out.x += (S.s * r.t.x * csKit().CK - out.x) * hm;
+      out.y += (r.t.y * csKit().CK - out.y) * hm;
+    }
   }
   if (!same && P.k) delete P.k;
   return out;
@@ -852,9 +933,11 @@ function csDraw(S, c, t) {
         L = [];
       S.role.forEach(function (r) {
         if (r.t && r.t.lost) return;
+        if (r.idle && r.t.fresh && t < C.hit) return;
         if (r.idle) return void L.push([r, { x: S.s * r.t.x * CK, y: r.t.y * CK, f: r.t.dir * S.s, P: {}, r: r.t.goes ? 1 : 0 }, r.t.y]);
+        if (r.no) return;
         if (r.side >= 0 && !r.t && !(r.o.sil || r.h.a === null) && !r.keep && !(S.row.keep && S.row.keep[r.i])) return;
-        var q = csPose(S, r, F[r.i], t);
+        var q = r.t && r.t.fresh && r.cp && t < C.hit ? null : csPose(S, r, F[r.i], t);
         if (q && !q.h) L.push([r, q, r.a[2] === "c" ? -1e4 : q.y / CK]);
       });
       if (!S.row.order)
@@ -885,7 +968,7 @@ function csFig(S, c, r, q, t) {
     FK = figKit(),
     f = csFigOf(S, r),
     P = Object.assign({}, q.P),
-    z = r.t || r.keep ? f.z * CK : FK.AZ[r.a[2]],
+    z = r.t || r.keep || r.nw ? f.z * CK : FK.AZ[r.a[2]],
     m = q.m || z,
     g = q.f,
     cut = (r.o.clip || q.ct !== undefined) && !q.dead,
@@ -988,7 +1071,8 @@ function csVeil(c, B) {
 }
 /* ---------- the old ground over what the card has changed ---------- */
 /* called before the map paints the new state. rs = real spaces */
-function csHoldNew(rs) {
+/* up = something of the card stands up this far over the edge of its spaces */
+function csHoldNew(rs, up) {
   if (!newMapOn() || !ML.land || !ML.land.isConnected || !rs.length) return null;
   var B = ML.box,
     k = ML.k,
@@ -997,6 +1081,11 @@ function csHoldNew(rs) {
   rs.forEach(function (n) {
     X.push(cells[n].p[0]);
     Y.push(cells[n].p[1]);
+    /* a wide space at the edge of the map reaches further */
+    if (up)
+      (cells[n].d.match(/-?[\d.]+/g) || []).forEach(function (v, i) {
+        (i % 2 ? Y : X).push(+v);
+      });
   });
   var x = Math.max(B[0], Math.min.apply(null, X) - 60),
     y = Math.max(B[1], Math.min.apply(null, Y) - 80),
@@ -1015,12 +1104,12 @@ function csHoldNew(rs) {
   });
   /* only these spaces, with what stands up out of them */
   c.globalCompositeOperation = "destination-in";
-  c.lineWidth = 16;
   c.beginPath();
   var Q = new Path2D();
   rs.forEach(function (n) {
     Q.addPath(new Path2D(cells[n].d));
     Q.rect(cells[n].p[0] - 24, cells[n].p[1] - 44, 48, 50);
+    if (up) Q.addPath(new Path2D(cells[n].d), new DOMMatrix([1, 0, 0, 1, 0, -up]));
   });
   var one = document.createElement("canvas"),
     o = one.getContext("2d");
@@ -1028,7 +1117,7 @@ function csHoldNew(rs) {
   one.height = cv.height;
   o.setTransform(k, 0, 0, k, -x * k, -y * k);
   o.lineJoin = "round";
-  o.lineWidth = 16;
+  o.lineWidth = up ? 40 : 16;
   o.fill(Q);
   o.stroke(Q);
   c.drawImage(one, x, y, w, h);
@@ -1154,6 +1243,8 @@ function csWant(fx) {
   if (!csCan()) return null;
   var row = CSROW[fx.cid];
   if (!row) return null;
+  /* its scenes come one by one with the next choices */
+  if (fx.x && fx.x.later) return { fx: fx, X: { ar: 1 }, L: [], mute: 1 };
   if (typeof row === "function") row = { m: row };
   var C = csCard(fx.cid);
   if (!C) return null;
@@ -1215,7 +1306,7 @@ function csEach(W, fn) {
 function csPlay(fx) {
   var W = csShows(fx);
   if (!W) return false;
-  if (W.on) return true;
+  if (W.on || W.mute) return true;
   W.on = 1;
   if (!W.L.length) {
     W.L = [
@@ -1252,7 +1343,7 @@ function csPlay(fx) {
   W.col = (deckById((cardById(fx.cid) || {}).deck) || {}).color;
   if (W.row.land !== 0)
     try {
-      W.hold = csHoldNew(rs);
+      W.hold = csHoldNew(rs, W.row.up);
     } catch (e) {
       CS.err = e;
     }
@@ -1265,6 +1356,14 @@ function csPlay(fx) {
     (GHOST[d.at] = GHOST[d.at] || []).push(o);
     W.gh.push([d.at, o]);
   });
+  /* new ones are counted when they come */
+  W.late = [];
+  if (W.C.hit > 0.3)
+    W.X.cs.n.forEach(function (e) {
+      var k = e.at + "|" + e.o + "|" + e.d;
+      CSLATE[k] = (CSLATE[k] || 0) + 1;
+      W.late.push(k);
+    });
   csGold(W);
   CS.run.push(W);
   csAside(W);
@@ -1352,7 +1451,7 @@ function csFlash(W) {
 }
 function csStart(W) {
   if (W.over) return;
-  if (W.gh.length) drawTokens();
+  if (W.gh.length || W.late.length) drawTokens();
   W.X.px = fmPx();
   var now = performance.now(),
     ms = 0,
@@ -1453,7 +1552,11 @@ function csLoose(W) {
   });
 }
 function csUnghost(W) {
-  var any = false;
+  var any = (W.late || []).length > 0;
+  (W.late || []).forEach(function (k) {
+    if (!--CSLATE[k]) delete CSLATE[k];
+  });
+  W.late = [];
   W.gh.forEach(function (x) {
     var L = GHOST[x[0]],
       i = L ? L.indexOf(x[1]) : -1;

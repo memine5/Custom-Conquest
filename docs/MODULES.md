@@ -198,12 +198,12 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-abomination.js` | 165 | The Abomination (Request EV): the Blood card Create Abomination fuses up to 10 units into one. | mvOf, kw |
 | `998-card-tabs.js` | 83 | Card tabs (Request FE): a second section under a card's description, used for "empowered" text. CTAB[cardId] | mk |
 | `998-beast-deck.js` | 807 | Beast deck (Request EX): tame the dungeon guardians. | loadLib, dealHit, dungeons, mvOf, kw, autoHid, doMove, fxOpts2, fxWhyNot |
-| `998-chord-deck.js` | 598 | Chord deck (Request FC): a bard's combo deck built on the Song. | cardSeals, loadLib, doPlayFx, fxOpts2, fxWhyNot, rollSet, madTier, priceFor, usePrice, renderHandBar, render |
+| `998-chord-deck.js` | 600 | Chord deck (Request FC): a bard's combo deck built on the Song. | cardSeals, loadLib, doPlayFx, fxOpts2, fxWhyNot, rollSet, madTier, priceFor, usePrice, renderHandBar, render |
 | `998-eclipse-deck.js` | 599 | Eclipse deck (Request FG): Day and Night, swung by your battles. | loadLib, settle, nextPhase, doBuy, fxOpts2, fxWhyNot, kw, reachCore, renderHandBar |
 | `998-eclipse-anims.js` | 236 | Eclipse animations (requests FH, FT): tarot cards. Draw |  |
 | `998-eclipse-fx.js` | 326 | Eclipse card effects on the map (request FH): sun and moon themed |  |
 | `998-eclipse-sound.js` | 192 | Eclipse sounds (request FH): warm brass and bells for Day, low cold pads for Night, a slow swell for the sky turning. one(t, n, B): t |  |
-| `998-arcana-deck.js` | 842 | Arcana deck (Request FI): mana and a spellbook. | loadLib, drawFor, drawPhase, buildPile, commit, conquest, settle, tHas, tU, fxOptsBase, fxNoTgt, fxWhyNot, priceFor, usePrice, placeCheck, applyIntent, counterNeeded, doCounter, renderHandBar, mk |
+| `998-arcana-deck.js` | 859 | Arcana deck (Request FI): mana and a spellbook. | loadLib, drawFor, drawPhase, buildPile, commit, conquest, settle, tHas, tU, fxOptsBase, fxNoTgt, fxWhyNot, priceFor, usePrice, placeCheck, applyIntent, counterNeeded, doCounter, renderHandBar, mk |
 | `998-arcana-anims.js` | 169 | Arcana animations (request FJ): draw |  |
 | `998-arcana-fx.js` | 367 | Arcana card effects on the map (request FJ): indigo arcane pictures | fxPlays |
 | `998-arcana-sound.js` | 173 | Arcana sounds (request FJ): airy chimes, whooshes, a quill scratch and wet ink. one(t, n, B): t |  |
@@ -249,13 +249,13 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-unit-tips.js` | 56 | Unit popups show what the unit really has: Treasure options, Forge equipment, Trophy cards, tempering |  |
 | `998-mobile-pick.js` | 230 | Mobile mode: panel under the map upright, map tools sideways, map-only card picks (Requests HB, HC, HF) | renderFx, render, mobDrawer |
 | `998-deck-defaults.js` | 110 | Lobby defaults follow the deck order (Request HE) | rebuildPal, defaultLobby |
-| `998-oath-deck.js` | 1019 | Oath deck (Request HK): swear Oaths, keep them to gain Faith, spend Faith on the cards. | loadLib, fxOpts2, fxWhyNot, settle, startBattles, doMove, doBuy, doPlayFx, doRetreat, trackDead, commit, drawPhase, nextPhase, contested, rollSet, dealHit0, TRAPT_NAME, trapIcon, renderHandBar |
+| `998-oath-deck.js` | 1027 | Oath deck (Request HK): swear Oaths, keep them to gain Faith, spend Faith on the cards. | loadLib, fxOpts2, fxWhyNot, settle, startBattles, doMove, doBuy, doPlayFx, doRetreat, trackDead, commit, drawPhase, nextPhase, contested, rollSet, dealHit0, TRAPT_NAME, trapIcon, renderHandBar |
 | `998-oath-anims.js` | 121 | Oath animations (request HN): draw |  |
 | `998-oath-sound.js` | 233 | Oath sounds (request HO): a soft choir, struck bells and high chimes. Smite and the Divine Intervention strike are hits of power instead: cracks, zaps, thumps and rumbles. one(t, n, B): t |  |
 | `998-oath-fx.js` | 398 | Oath card effects on the map (request HP): gold light, halos, bells and candles |  |
 | `998-pact-deck.js` | 1021 | Pact deck (Request HU): a fae Patron posts Demands, you pick a Boon to go with each one. | loadLib, secretCard, settle, fightRound0, startBattles, doMove, doBuy, doPlayFx, doRetreat, doDiscard, doTSell, commit, drawPhase, nextPhase, snapshot, renderHandBar, render |
 | `998-pact-boons.js` | 817 | Pact deck (Request HU), part 2: the 27 Boon and Bane pairs. PABOONS | rollSet, madTier, kw, mvOf, okT, autoHid, doPlayFx, doBuy |
-| `998-pact-cards.js` | 442 | Pact deck (Request HU), part 3: the 16 card effects. | fxOpts2, fxWhyNot, rollSet, dealHit0, fightRound0, paStartTurn, counterNeeded, doCounter |
+| `998-pact-cards.js` | 450 | Pact deck (Request HU), part 3: the 16 card effects. | fxOpts2, fxWhyNot, rollSet, dealHit0, fightRound0, paStartTurn, counterNeeded, doCounter |
 | `998-pact-anims.js` | 132 | Pact animations (request HW): draw |  |
 | `998-pact-fx.js` | 302 | Pact card effects on the map (request HW): lilac fae magic, thorns, moths, glass and gold |  |
 | `998-pact-sound.js` | 220 | Pact sounds (request HW): fae glass chimes, whispers, tinkling coins and a few wicked low stings. Eldritch Blast and Unseelie Muster grow with their size. one(t, n, B): t |  |
@@ -336,7 +336,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-creature-walk.js` | 321 | Everything that walks by itself moves when Go starts, together with the players' plans | nextPhase, commit, log, render |
 | `998-d6-floor.js` | 26 | -1 effects never make a d6 roll worse (Request JG) | rollSet |
 | `998-enhanced-visuals.js` | 21 | Enhanced visuals: one switch for all new graphics |  |
-| `998-figures.js` | 693 | Figures on the map (Request KA, Enhanced visuals) | drawTokens |
+| `998-figures.js` | 697 | Figures on the map (Request KA, Enhanced visuals) | drawTokens |
 | `998-figure-move.js` | 605 | Figures that move, arrive and are hit on the map (Request KA, Enhanced visuals) | drawTokens, startGlides |
 | `998-figure-battle.js` | 738 | Figures in the battle window (Request KA, Enhanced visuals) | bfxPlay, arDie, arRunOff, arCastle |
 | `998-ability-play.js` | 719 | Abilities played with figures: the player (Request KB, Enhanced visuals) |  |
@@ -348,12 +348,13 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-deck-deals.js` | 323 | New drawing and discarding: one scene per deck over the real hand | drawCardAnim, dcSnap, dcPlay, renderHandBar |
 | `998-deck-screen.js` | 700 | Deck screen: the hand area, bars, top bar and side panel in the material of the player's deck | render, renderHandBar |
 | `998-deck-popups.js` | 507 | Deck screen, part 2: pop-ups, battle window, Codex, lobby and menus (same switch as 998-deck-screen.js: SETST.dscr) | render, showScreen, dskStop, renderLobby, helpShow, arBookOpen |
-| `998-card-scenes.js` | 1855 | New card effects: the scenes of the cards on the real map (Request KJ) | doPlayFx, annCard, snapshot, mapFx, abTook, dfxHeld, fxQueue, polRipple, rgnCaptured, drawTokens, fxSmokeFill, mtPlaced, trigTraps, mfsTrap, mtSnap, mtTrapWait, startGlides |
-| `998-card-scene-map.js` | 601 | New card effects: which real space plays which part (Request KJ) |  |
+| `998-card-scenes.js` | 1958 | New card effects: the scenes of the cards on the real map (Request KJ) | doPlayFx, annCard, snapshot, mapFx, abTook, dfxHeld, fxQueue, polRipple, rgnCaptured, drawTokens, fxSmokeFill, mtPlaced, trigTraps, mfsTrap, mtSnap, mtTrapWait, startGlides |
+| `998-card-scene-map.js` | 605 | New card effects: which real space plays which part (Request KJ) |  |
 | `998-card-cam.js` | 123 | New card effects outside the view (Request KJ) |  |
 | `998-card-arena.js` | 163 | New card effects in the battle window (Request KJ) | runAnims |
-| `998-card-later.js` | 204 | New card effects that come later than the card (Request KJ) | spBlaze, bzPlay, smkTick, doMove, snapshot, drawTokens, qkDraw, fxTeleport |
-| `998-card-signs.js` | 342 | Signs of new card effects that stay (Request KJ) | stonePers, render, csOver |
+| `998-card-later.js` | 256 | New card effects that come later than the card (Request KJ) | spBlaze, bzPlay, smkTick, doMove, snapshot, drawTokens, qkDraw, fxTeleport |
+| `998-card-signs.js` | 346 | Signs of new card effects that stay (Request KJ) | stonePers, render, csOver |
+| `998-card-scene-rows.js` | 998 | New card effects, part 2: who plays what in Beast, Chord, Eclipse, Arcana, Oath, Pact and Blood, and their signs that stay (Request KK) |  |
 | `998-map-dim.js` | 75 | Bright means possible (Request KD, only on the painted map) | fxHl |
 | `998-map-things.js` | 424 | The painted map, step 2: everything that stands or lies on the land (Request KE) |  |
 | `998-map-look-move.js` | 113 | What moves on the painted map (Request KD): the colour of a captured space, clouds that part |  |

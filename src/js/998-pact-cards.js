@@ -52,7 +52,7 @@ function paSize(id, tier, at, x) {
 }
 /* the secret Wicked Reflection is shown when it deals its hits back: one picture and sound on the battle's space */
 function paReveal(k, rb) {
-  G.cfxNext = { cid: paFxId("Wicked Reflection"), at: [rb.at], aff: [], sac: [], q: {}, grp: null, x: { h: rb.n }, tier: 0 };
+  G.cfxNext = { cid: paFxId("Wicked Reflection"), at: [rb.at], aff: [], sac: [], q: {}, grp: null, x: { h: rb.n, later: 1 }, tier: 0 };
   annCard(k, paFxId("Wicked Reflection"), true);
 }
 function paBlastHits(k, s) {
@@ -82,9 +82,12 @@ FX[paFxId("Eldritch Blast")] = function (k, p) {
     each = n2 >= 0 ? Math.max(1, Math.ceil(h / 2)) : h;
   s.pbank = 0;
   if (n2 >= 0) s.split = 0;
+  var lk = csLook();
   chHits(k, n, each, "pa-blast");
   if (n2 >= 0) chHits(k, n2, each, "pa-blast");
-  paSize(paFxId("Eldritch Blast"), each >= 6 ? 3 : each >= 3 ? 2 : 1, n2 >= 0 ? [n, n2] : [n], { h: each });
+  paSize(paFxId("Eldritch Blast"), each >= 6 ? 3 : each >= 3 ? 2 : 1, n2 >= 0 ? [n, n2] : [n], { h: each, later: n2 >= 0 ? 1 : 0 });
+  /* the new scene of two bolts at once is that of the Echoing Bolt */
+  if (n2 >= 0) csNoteHits(csNote(paFxId("Echoing Bolt"), k, n, { to: n2, x: { h: each } }), lk);
   log("🌹 " + F[k].name + "’s Eldritch Blast hits " + cells[n].name + (n2 >= 0 ? " and " + cells[n2].name : "") + " " + each + " time" + (each === 1 ? "" : "s") + (n2 >= 0 ? " each" : "") + ".");
   return "";
 };
@@ -212,7 +215,8 @@ FX[paFxId("Fey Surge")] = function (k, p) {
     v = Math.min(5, paSt(k).met);
   if (!cells[n] || !chGrp(k, n).length) return "Pick a space with your units.";
   if (!v) return "You have not met a Demand yet.";
-  paFx().pae.push({ k: k, e: "atkgrp", v: v, who: "none", t: G.turn, at: n });
+  paFx().pae.push({ k: k, e: "atkgrp", v: v, who: "none", t: G.turn, at: n, c: 1 });
+  if (G.cfxNext) G.cfxNext.x = { v: v };
   log("🌹 " + F[k].name + "’s group at " + cells[n].name + " rolls with +" + v + " this turn.");
   return "";
 };
@@ -264,6 +268,7 @@ FX[paFxId("Whispering Glass")] = function (k, p) {
     var j = Math.floor(Math.random() * C.hand[o].length),
       id = C.hand[o].splice(j, 1)[0];
     C.disc[o].push(id);
+    if (G.cfxNext) G.cfxNext.x = { d: 1 };
     log("🌹 The Patron’s whispers make " + F[o].name + " discard a card.");
   } else log("🌹 " + F[k].name + " listens to the whispers about " + F[o].name + "’s hand.");
   return "";
@@ -317,7 +322,9 @@ FXSPEC[paFxId("Whispering Glass")] = ["pa_pl"];
             rb.done = 1;
             if (rb.n > 0 && chFoes(k, rb.at).length) {
               paReveal(k, rb);
+              var lk = csLook();
               chHits(k, rb.at, rb.n, "pa-rebuke");
+              csNoteHits(csNote(paFxId("Wicked Reflection"), k, rb.at, { af: 1, x: { h: rb.n } }), lk);
               log("🌹 Wicked Reflection deals " + rb.n + " hit" + (rb.n === 1 ? "" : "s") + " back at " + cells[rb.at].name + ".");
             }
           });
@@ -387,7 +394,8 @@ function paCounter(k) {
   var pk = pd.k,
     cid = pd.cid,
     src = pd.src,
-    nm = pd.name;
+    nm = pd.name,
+    was = ctrAt(cid, pk);
   G = JSON.parse(u.g);
   u.o.forEach(function (o, n) {
     cells[n].owner = o;
@@ -402,7 +410,7 @@ function paCounter(k) {
     C.disc[k].push(id);
   }
   G.pend = null;
-  G.cfxNext = { cid: id, at: [], sac: [], q: { vic: cid, pk: pk } };
+  G.cfxNext = { cid: id, at: was, sac: [], q: { vic: cid, pk: pk } };
   annCard(k, id);
   var s = paSt(k),
     d = s.dems.filter(function (x) {

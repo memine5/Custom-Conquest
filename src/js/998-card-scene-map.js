@@ -5,9 +5,11 @@
    (c captured, n new units, d destroyed, m moved, g gold), trig = a trap or a later part of the card, X.v = version, X.set = values of the scene
    that are different here, X.cover = the card lays smoke, X.dur = seconds.
    Other fields: mir 0 = never mirrored, land 0 = the ground isn't held back, a number = uncovered at that second, buoy, gr = picture of the ground,
-   keep {cast number: 1} = drawn although no real stack plays it, who {cast number: 0} = never a real stack, order = drawn in the order of the cast,
+   who {cast number: "e" / "o"} = an enemy's / an own stack plays it, as {cast number: other one} = looks like the one of that number, keep {cast number: 1} = drawn although no real stack plays it, who {cast number: 0} = never a real stack, order = drawn in the order of the cast,
    snd = second of the hit in the older sound. */
-var CSROW = {};
+var CSROW = {},
+  /* the small tools of this file for the rows in 998-card-scene-rows.js */
+  CSRT = null;
 (function () {
   var A = function (X) {
       return X.at[0];
@@ -102,6 +104,7 @@ var CSROW = {};
       return m;
     };
   }
+  CSRT = { A: A, one: one, cap: cap, land: land, q: q, holds: holds, castles: castles, mine: mine, uniq: uniq, trap: trap };
   /* ---------- Salt ---------- */
   CSROW["sleet-frozen-gaze"] = function (X) {
     return { 25: A(X), 26: X.by(A(X), 25, 26) };
@@ -243,6 +246,7 @@ var CSROW = {};
   };
   CSROW["stone-build-shield"] = {
     mir: 0,
+    up: 26,
     m: function (X) {
       var n = A(X);
 var m = { 14: n },

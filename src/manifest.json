@@ -112,7 +112,14 @@
             "stone": "docs/card-art/stone-cards.js",
             "smoke": "docs/card-art/smoke-cards.js",
             "spark": "docs/card-art/spark-cards.js",
-            "nature": "docs/card-art/nature-cards.js"
+            "nature": "docs/card-art/nature-cards.js",
+            "beast": "docs/card-art/beast-cards.js",
+            "chord": "docs/card-art/chord-cards.js",
+            "eclipse": "docs/card-art/eclipse-cards.js",
+            "arcana": "docs/card-art/arcana-cards.js",
+            "oath": "docs/card-art/oath-cards.js",
+            "pact": "docs/card-art/pact-cards.js",
+            "blood": "docs/card-art/blood-cards.js"
           },
           "gives": "CARDS, SMAP, setMap: function (m) { CMAP = m; }, cp, AZ, CK"
         }
@@ -438,6 +445,7 @@
     "js/998-card-arena.js",
     "js/998-card-later.js",
     "js/998-card-signs.js",
+    "js/998-card-scene-rows.js",
     "js/998-map-dim.js",
     "js/998-map-things.js",
     "js/998-map-look-move.js",

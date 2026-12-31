@@ -704,10 +704,12 @@ WAYS.roots = [
 ];
 
 /* ---- fire ---- */
-IT.fire = { w: 7, h: 21, f: function (c) {
-  c.fillStyle = "rgba(255,150,40,.28)"; c.beginPath(); c.ellipse(0, 0, 11, 4.4, 0, 0, 6.283); c.fill();
-  MP(c, "M-7-3C-9-9-4-11-4.4-17C-1-15.6 1-13 1.4-10.4C3-12 3.4-14.4 2.8-17.4C8-13 9-6.6 6.6-2.4C4 1.8-4.6 1.6-7-3Z", "#e8541c", 1.5); MP(c, "M-4.4-2.6C-5.4-6-2-8-2-11.4C1-9.6 1.6-7.6 2.4-6.6C3.2-7.4 3.6-8.6 3.6-9.6C6-6.6 5.6-3.4 4-1.6C1.8.4-3 .2-4.4-2.6Z", "#ff9d2a", 0); MP(c, "M-2-1.8C-2.4-4 0-5 .2-7C2.4-5 3-3 1.8-1.4C.8-.2-1.2-.4-2-1.8Z", "#ffe48a", 0);
+IT.fire = { w: 7, h: 21, f: function (c, o, d, two) {
+  c.fillStyle = two ? "rgba(150,110,255,.32)" : "rgba(255,150,40,.28)"; c.beginPath(); c.ellipse(0, 0, 11, 4.4, 0, 0, 6.283); c.fill();
+  MP(c, "M-7-3C-9-9-4-11-4.4-17C-1-15.6 1-13 1.4-10.4C3-12 3.4-14.4 2.8-17.4C8-13 9-6.6 6.6-2.4C4 1.8-4.6 1.6-7-3Z", two ? "#4a30c4" : "#e8541c", 1.5); MP(c, "M-4.4-2.6C-5.4-6-2-8-2-11.4C1-9.6 1.6-7.6 2.4-6.6C3.2-7.4 3.6-8.6 3.6-9.6C6-6.6 5.6-3.4 4-1.6C1.8.4-3 .2-4.4-2.6Z", two ? "#9468ff" : "#ff9d2a", 0); MP(c, "M-2-1.8C-2.4-4 0-5 .2-7C2.4-5 3-3 1.8-1.4C.8-.2-1.2-.4-2-1.8Z", two ? "#f1e6ff" : "#ffe48a", 0);
 } };
+/* the violet fire of an Arcana wall */
+IT.vfire = { w: 7, h: 21, f: function (c, o, d) { IT.fire.f(c, o, d, 1); } };
 /* a piece of scorched stone at the foot of a Wall of Fire */
 IT.firestone = { w: 7, h: 6, f: function (c, o, d) { boxDraw(c, [[-6, -3], [5, -3.6], [6.4, 2.4], [-5, 3]], 0, 3.6, o, "#4a4048"); } };
 /* a burnt ruin: two broken walls with thickness, a charred beam, embers in the door */
@@ -844,7 +846,7 @@ function effectItems(M, all, ways) {
     if (b.k === "star") all.push([p[0] - 15, p[1] - 6, "star", 0.82, b.o, b.kind]);
     if (b.k === "worm") { var w = wormSpot(C[b.c]); all.push([w[0], w[1], "worm", 0.86, b.o]); }
     if (b.k === "burn" && !b.nf) [[-17, -4, 0.95], [16, -7, 1.05], [-1, -14, 0.8], [-13, 15, 0.7], [14, 14, 0.75]].forEach(function (f) { all.push([p[0] + f[0], p[1] + f[1], "fire", f[2]]); });
-    if (b.k === "firewall") { var a = C[b.a].p, z = C[b.b].p, L = Math.hypot(z[0] - a[0], z[1] - a[1]), n = Math.max(3, Math.round(L / 11)), i; for (i = 0; i <= n; i++) { var x = a[0] + ((z[0] - a[0]) * i) / n, y = a[1] + ((z[1] - a[1]) * i) / n; all.push([x, y, "firestone", 1, b.o]); all.push([x, y + 0.1, "fire", i % 2 ? 0.72 : 0.92]); } }
+    if (b.k === "firewall") { var a = C[b.a].p, z = C[b.b].p, L = Math.hypot(z[0] - a[0], z[1] - a[1]), n = Math.max(3, Math.round(L / 11)), i; for (i = 0; i <= n; i++) { var x = a[0] + ((z[0] - a[0]) * i) / n, y = a[1] + ((z[1] - a[1]) * i) / n; all.push([x, y, "firestone", 1, b.o]); all.push([x, y + 0.1, b.q ? "vfire" : "fire", i % 2 ? 0.72 : 0.92]); } }
     if (b.k === "gas" || b.k === "rot") gasSpots(C[b.c], b.k).forEach(function (z) { all.push([z[0], z[1], "gascloud", 0.92, b.o, z[2]]); });
     if (b.k === "fstorm") b.c.forEach(function (n) { var s = mapRnd(n * 11) < 0.5 ? -1 : 1; all.push([C[n].p[0] + 15 * s, C[n].p[1] - 6, "firetwist", 0.95]); all.push([C[n].p[0] - 16 * s, C[n].p[1] + 13, "fire", 0.7]); });
     if (b.k === "whisper") b.c.forEach(function (n) { var s = mapRnd(n * 11) < 0.5 ? -1 : 1; all.push([C[n].p[0] + 14 * s, C[n].p[1] - 7, "deepeyes", 0.85, 0, mapRnd(n)]); all.push([C[n].p[0] - 15 * s, C[n].p[1] - 5, "wettip", 1, 0, mapRnd(n + 1)]); all.push([C[n].p[0] - 12 * s, C[n].p[1] + 18, "wettip", 0.75, 0, mapRnd(n + 2)]); });

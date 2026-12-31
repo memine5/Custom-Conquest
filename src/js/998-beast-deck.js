@@ -4,7 +4,7 @@
    (u.tg = {ids}), or follows a Command order (u.ord = {t: go|dun|def, at}). They enter a dungeon only through a "dun" order, and then the dungeon reward goes to their owner.
    Extra permanent keywords from Tame the Brood sit in u.gx[] (lowercase). State in G.fx:
      pk [1 per seat]  Pack Instinct is on       hero [turn per seat]  Monster Hunter's Creed
-     trail [last turn per seat]  Scent Trail     bd [count per seat]  dungeons defeated      pkq [{k,at,dice,gk}]  guardians waiting to join */
+     scent [last turn per seat]  Scent Trail     bd [count per seat]  dungeons defeated      pkq [{k,at,dice,gk}]  guardians waiting to join */
 var BSC = "#8b5a2b";
 BDECKS.push(["beast", "Beast", "Tame the wild: dungeon guardians join your side and hunt down your enemies.", BSC]);
 BC.beast = [
@@ -88,7 +88,7 @@ function bsFx() {
   var f = ensureFx();
   if (!f.pk) f.pk = seatArr(0);
   if (!f.hero) f.hero = seatArr(0);
-  if (!f.trail) f.trail = seatArr(0);
+  if (!f.scent) f.scent = seatArr(0);
   if (!f.bd) f.bd = seatArr(0);
   if (!f.pkq) f.pkq = [];
   return f;
@@ -376,7 +376,7 @@ function bsFlush() {
   var dm = doMove;
   doMove = function (idm, n, seat) {
     var f = G && G.fx,
-      on = !!(f && f.trail && f.trail[seat] >= G.turn),
+      on = !!(f && f.scent && f.scent[seat] >= G.turn),
       us = [],
       before = {};
     if (on) {
@@ -672,7 +672,7 @@ FX[bsId("Beastbreaker")] = function (k, p) {
 };
 FXSPEC[bsId("Beastbreaker")] = ["bt_dna"];
 FX[bsId("Scent Trail")] = function (k) {
-  bsFx().trail[k] = G.turn + 2;
+  bsFx().scent[k] = G.turn + 2;
   log("🐺 " + F[k].name + " picks up a scent: their units move faster towards dungeons for 3 turns.");
   return "";
 };

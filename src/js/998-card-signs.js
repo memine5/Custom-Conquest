@@ -1,11 +1,12 @@
 /* ===== Signs of new card effects that stay (Request KJ) =====
    While a card keeps working on a group or a construction, the sign its scene ended with stays there as a still picture: ice on the feet, stakes, a red
-   eye, a flame. CSSIGN[cid] = {s: the space of the sample map it is drawn in, L(put)} calls put(space, owner of the card, owner of the units) for every
+   eye, a flame. CSSIGN[cid] = {s: the space of the sample map it is drawn in, L(put)} calls put(space, owner of the card, owner of the units, version) for every
    place this screen may know. The pictures lie in the layer #cssigns over the tokens; each is painted once (three per frame) and only again when the
    stacks in its space change. per = each stack gets the sign of one figure of the scene, low = it lies under the figures (layer #cssigns0). What lies on the ground itself (fire, smoke, walls, vines, traps) is drawn by 998-map-things. */
 var CSSG = { sig: {}, want: {}, q: [], made: 0, on: 0, c: null },
   CSSMAX = 40,
-  CSSIGN = {};
+  CSSIGN = {},
+  CSSL = null;
 (function () {
   function units(ok, put, of) {
     G.units.forEach(function (u) {
@@ -49,7 +50,7 @@ var CSSG = { sig: {}, want: {}, q: [], made: 0, on: 0, c: null },
       units(
         function (u) {
           var e = getSt(u, n);
-          return e && !!e.ch === !!ch;
+          return e && !e.ec && !!e.ch === !!ch;
         },
         put,
         other,
@@ -59,6 +60,8 @@ var CSSG = { sig: {}, want: {}, q: [], made: 0, on: 0, c: null },
   function smoky(u) {
     return smkMine(u.owner, u.at);
   }
+  /* for the signs in 998-card-scene-rows.js */
+  CSSL = { units: units, seats: seats, mine: mine, castles: castles, other: other, status: status };
   CSSIGN["sleet-frozen-gaze"] = { low: 1, per: 1, s: 25, L: status("Frozen") };
   /* the same status, but held by burning chains */
   CSSIGN["spark-ember-trap"] = { s: 26, L: status("Frozen", 1) };
@@ -138,12 +141,11 @@ var CSSG = { sig: {}, want: {}, q: [], made: 0, on: 0, c: null },
 function csSignBusy(cid, n) {
   return CS.run.some(function (W) {
     return (
-      W.S &&
       W.fx.cid === cid &&
       !W.X.ar &&
-      W.S.some(function (S) {
-        return Object.keys(S.m).some(function (s) {
-          return S.m[s] === n;
+      W.L.some(function (p) {
+        return Object.keys(p.m).some(function (s) {
+          return p.m[s] === n;
         });
       })
     );
@@ -171,10 +173,10 @@ function csSigns() {
   if (on)
     Object.keys(CSSIGN).forEach(function (cid) {
       var D = CSSIGN[cid];
-      D.L(function (n, k, o) {
-        var key = cid + ":" + n + ":" + o;
+      D.L(function (n, k, o, v) {
+        var key = cid + ":" + n + ":" + o + (v ? ":" + v : "");
         if (want[key] || N >= CSSMAX || csSignBusy(cid, n)) return;
-        want[key] = { cid: cid, n: n, k: k, o: o, s: D.s };
+        want[key] = { cid: cid, n: n, k: k, o: o, s: D.s, v: v || 0 };
         N++;
       });
     });
@@ -234,7 +236,7 @@ function csSignMake(key) {
     row = CSROW[w.cid],
     m = {},
     p = cells[w.n].p,
-    R = 46,
+    R = D.big ? 62 : 46,
     Z = Math.min(3, Math.max(1.5, fmPx())),
     cv,
     c,
@@ -248,7 +250,8 @@ function csSignMake(key) {
   cv.width = cv.height = Math.round(2 * R * Z);
   c = cv.getContext("2d");
   /* only this space: a scene may lay the same sign on others too */
-  c.arc(R * Z, (R + 12) * Z, 37 * Z, 0, 7);
+  if (D.big) c.rect(0, 0, 2 * R * Z, 2 * R * Z);
+  else c.arc(R * Z, (R + 12) * Z, 37 * Z, 0, 7);
   c.clip();
   m[w.s] = w.n;
   (D.per
@@ -259,12 +262,13 @@ function csSignMake(key) {
   ).forEach(function (t, i) {
     X = csX({ t: "s", cid: w.cid, k: w.k, at: [w.n], q: {}, x: {} });
     X.px = Z;
+    X.v = w.v;
     X.only = t && { key: t.key, i: i };
     S = csScene(X.fx, C, row.m ? { mir: row.mir } : {}, X, m, {});
     c.setTransform(Z, 0, 0, Z, (R - p[0]) * Z, (R + 12 - p[1]) * Z);
     csWith(S, function () {
       c.scale(S.s / csKit().CK, 1 / csKit().CK);
-      S.C.st(c, S.C.T, 0);
+      (S.C.sg || S.C.st).call(S.C, c, S.C.T, w.v);
     });
   });
   /* the numbers of the stacks stay readable */

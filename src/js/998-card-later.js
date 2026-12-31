@@ -11,10 +11,17 @@ function csNote(cid, k, at, x) {
   f.csl.push(e);
   return e;
 }
+/* the hits since then wait for the scene of this entry */
+function csNoteHits(e, a) {
+  ((G.oa && G.oa.ev) || []).forEach(function (x) {
+    if (x.n > a.n && !x.cf) x.cf = "l" + e.id;
+  });
+  return e;
+}
 /* an entry as a play of its card */
 function csLaterFx(e) {
   if (!e || (e.h && e.h.indexOf(acting) >= 0)) return null;
-  return { t: "l" + e.id, cid: e.cid, k: e.k, at: [e.at], q: {}, x: { to: e.to }, cs: e.cs || csNone(), trig: 1 };
+  return { t: "l" + e.id, cid: e.cid, k: e.k, at: [e.at], q: {}, x: Object.assign({ to: e.to }, e.x), cs: e.cs || csNone(), trig: 1 };
 }
 function csLaterOf(t) {
   return ((G.fx && G.fx.csl) || []).filter(function (e) {
@@ -34,15 +41,41 @@ function csLater() {
     if (e.id <= CSLSEEN) return;
     CSLSEEN = e.id;
     if (first || !cardScenes()) return;
+    if (e.af && arBusy() && ARN) return void csAfter(e, 0);
     var f = csLaterFx(e);
     if (f) csPlay(f);
   });
+}
+/* a card that waited in secret works now, in the middle of a round */
+function csOathDone(cid, k, at) {
+  if (NET.role !== "guest" && !SIMQUIET && !(CW && CW.dry)) csNote(cid, k, at, { af: 1 });
+}
+/* one that belongs to a blow of the battle comes when the window has shown that blow */
+function csAfter(e, i) {
+  setTimeout(
+    function () {
+      if (!G || !csLaterOf("l" + e.id)) return;
+      if (i < 60 && (ABUSY || AQ.length)) return csAfter(e, i + 1);
+      try {
+        csPlay(csLaterFx(e));
+      } catch (x) {
+        CS.err = x;
+      }
+    },
+    i ? 200 : 700,
+  );
 }
 /* smoke that the scene of a Smoke Bomb brings right now */
 function csBombed(n) {
   return ((G && G.fx && G.fx.csl) || []).some(function (e) {
     return e.cid === "smoke-smoke-bomb" && e.tn === G.turn && cells[e.at].nb.indexOf(n) >= 0 && csShows(csLaterFx(e));
   });
+}
+/* where a card that is countered was played (nothing for a secret one): the counter happens there */
+function ctrAt(cid, pk) {
+  var c = G.cfx && G.cfx.cid === cid && G.cfx.k === pk && !secretCard(cid) ? G.cfx.at || [] : [],
+    h = homeIdx(pk);
+  return c.length ? c.slice(0, 1) : h >= 0 ? [h] : [];
 }
 /* the picture of a quick fire: only the flames of the scene, its hit on the hit of the units */
 function csFire(n) {
@@ -99,6 +132,25 @@ function csFire(n) {
     host = function () {
       return NET.role !== "guest" && !SIMQUIET && !(CW && CW.dry);
     };
+  /* Lay on Hands, Smite, Revivify: a scene for every unit that is picked */
+  ["oalay", "oasmite", "oarev"].forEach(function (kd) {
+    var c0 = CHCRUN[kd],
+      cid = { oalay: "oath-lay-on-hands", oasmite: "oath-smite", oarev: "oath-revivify" }[kd];
+    CHCRUN[kd] = function (k, o) {
+      if (!host()) return c0.apply(this, arguments);
+      var pk = oaSt(k).pk,
+        u = o && unitById(o.v),
+        d = kd === "oarev" && oaDead(k).filter(function (x) { return x.i === o.v; })[0],
+        a = csLook(),
+        z = d || u,
+        p = pk && pk.x,
+        r;
+      z = z && { at: z.at, d: z.def };
+      r = c0.apply(this, arguments);
+      if (z && pk) csNoteHits(csNote(cid, k, z.at, { cs: csFacts(a), x: { d: z.d, p: p } }), a);
+      return r;
+    };
+  });
   spBlaze = function () {
     if (!host()) return b0.apply(this, arguments);
     var a = csLook(),

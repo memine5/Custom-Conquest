@@ -320,6 +320,8 @@ function figPlace(at, list, byRow) {
   for (var i = 0; i < all.length; i++) list[i] = all[i];
   return true;
 }
+/* new units that a card scene still has to bring: not counted yet (998-card-scenes) */
+var CSLATE = {};
 /* ---- the figure inside its token (called from drawTokens) ---- */
 function figTok(gi, e, x, y, at) {
   var f = e.fig,
@@ -346,7 +348,9 @@ function figTok(gi, e, x, y, at) {
   if (up && !FIG.sel[k]) im.classList.add("fgup");
   FIG.selN[k] = up ? 1 : 0;
   if (up) figArrow(gi, f.ring || F[e.o].c, x, top - up, !FIG.sel[k]);
-  if (e.n > 1) el("text", { class: "lbl fgn", x: x + r * 0.98, y: ft + 2.5, style: "font-size:10.5px;font-weight:700" }, gi).textContent = e.n + "\u00d7";
+  var en = e.n - (CSLATE[k] || 0);
+  if (en < 1) en = e.n;
+  if (en > 1) el("text", { class: "lbl fgn", x: x + r * 0.98, y: ft + 2.5, style: "font-size:10.5px;font-weight:700" }, gi).textContent = en + "\u00d7";
   /* elites and bosses show their HP only when they are hurt */
   if (f.big && e.u.id) {
     var hp = 0,

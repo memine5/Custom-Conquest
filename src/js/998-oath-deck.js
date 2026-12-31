@@ -767,6 +767,7 @@ FX[oaId("Penance")] = function (k) {
     n = Math.min(2, s.brk),
     g = oaGain(k, n);
   s.brk = 0;
+  s.pen = g;
   log("✨ " + F[k].name + "’s Penance gains " + g + " Faith.");
   var C = ensureCards(),
     hand = C.hand[k] || [];
@@ -847,6 +848,7 @@ CHCRUN.oapen = function (k, o) {
         f2.oams.forEach(function (m) {
           if (m.done || m.t !== G.turn || m.k !== t.owner || m.at !== t.at) return;
           m.done = 1;
+          if (!t.ph) csOathDone("oath-martyr-s-stand", m.k, m.at);
           G.units.forEach(function (u) {
             if (u.owner === m.k && u.at === m.at && !u.dead && !u.cd && u.def !== "castle" && u.def !== "fort") setSt(u, "Granted: Tough", G.turn);
           });
@@ -885,6 +887,9 @@ function oaAuraBlock(t) {
       if (r === "" && G.cfxNext && G.cfxNext.cid === id) {
         var t = fxTier(id, {}, "play");
         G.cfxNext.tier = x >= 3 ? 3 : x >= 1 ? Math.min(3, t + 1) : t;
+        G.cfxNext.x = Object.assign({}, G.cfxNext.x, { f: x });
+        /* its units are picked now, one after another: the new scene comes with each (998-card-later.js) */
+        if (oaSt(k).pk) G.cfxNext.x.later = 1;
       }
     } catch (e) {}
     return r;
@@ -926,7 +931,10 @@ function oaAuraBlock(t) {
     var all = oaFaith(k) >= 3,
       r = f0.apply(this, arguments);
     try {
-      if (r === "" && all && G.cfxNext && G.cfxNext.cid === id) G.cfxNext.tier = 2;
+      if (r === "" && all && G.cfxNext && G.cfxNext.cid === id) {
+        G.cfxNext.tier = 2;
+        G.cfxNext.x = Object.assign({}, G.cfxNext.x, { f: 3 });
+      }
     } catch (e) {}
     return r;
   };

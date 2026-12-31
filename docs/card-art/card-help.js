@@ -14,3 +14,10 @@ var CGREY = "#8b8d92";
 function cflat(b, col) { b.querySelectorAll("*").forEach(function (e) { ["fill", "stroke"].forEach(function (k) { if (e.getAttribute(k) && e.getAttribute(k) !== "none") e.setAttribute(k, col); if (e.style[k] && e.style[k] !== "none") e.style[k] = col; }); }); }
 /* a place given as x, y of the sample map (the game moves it along with the nearest space of the scene) */
 function cabs(x, y) { return CMAP && CMAP.abs ? CMAP.abs(x, y) : [x * CK, y * CK]; }
+/* is this member of the cast there? In the game some places stay empty */
+function chas(i) { return !(CMAP && CMAP.has) || CMAP.has(i); }
+/* in the game: real units keep standing in their space where the page lets them walk off */
+function cgame() { return !!(CMAP && (CMAP.abs || CMAP.smp)); }
+/* a plain number is damage: in the game the real numbers rise there */
+var cnum0 = abnum;
+abnum = function (c, t, t0, x, y, s) { if (!(cgame() && /^[1-9]\d*$/.test(s))) cnum0(c, t, t0, x, y, s); };

@@ -157,7 +157,7 @@ function mtThings(C) {
   });
   (f.wall || []).forEach(function (w) {
     if (T > w.u || !see(w.a) || !see(w.b)) return;
-    add("firewall", w.a + "-" + w.b, [w.a, w.b], 16, { a: w.a, b: w.b, o: clCol(w.o) });
+    add("firewall", w.a + "-" + w.b, [w.a, w.b], 16, { a: w.a, b: w.b, o: clCol(w.o), q: w.aq });
     [w.a, w.b].forEach(function (n) {
       tip(n, "Wall of fire (" + who(w.o) + "): units entering either space take an attack.");
     });
