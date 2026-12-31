@@ -53,20 +53,37 @@ L.forge = { f: "'Stardos Stencil'", fw: "700", fs: 17, n: "#23303f", sh: "#fffff
   bn: function (c, x, y, w, h, i, a) { drr(c, x, y, w, h, 3); c.fillStyle = i ? "#6b3a2a" : "#3f536b"; c.fill(); c.lineWidth = 2.4; c.strokeStyle = BA.o; c.stroke(); skline(c, [[x + 4, y + 3.2], [x + w - 4, y + 3.2]], i ? "#b5713c" : "#8aa3c0", 1.7); [x + 4.4, x + w - 4.4].forEach(function (q) { eoval(c, q, y + h / 2 + 1, 1.7, 1.7, "#e6edf4"); }); },
 };
 
-/* ---------- Illusion: a theatre stage ---------- */
-function drape(c, w, h, s, a, t) { var x = function (d) { return s < 0 ? d : w - d; }, sw = 2.6 * a * Math.sin(t * 4.2 + s), b = 13.5 + sw; sfil(c, "M" + x(-1) + " 8H" + x(17) + "C" + x(14) + " " + h * 0.3 + " " + x(9 + sw * 0.4) + " " + h * 0.44 + " " + x(8) + " " + h * 0.56 + "C" + x(10) + " " + h * 0.7 + " " + x(b) + " " + h * 0.84 + " " + x(b) + " " + (h - 7) + "H" + x(-1) + "Z", VB.r, 2.8); [4, 8.6].forEach(function (d, i) { skline(c, dline([[x(d + 1), 12], [x(d), h * 0.34], [x(d * 0.6), h * 0.56], [x(d + sw * 0.5), h * 0.78], [x(d + sw), h - 9]], 4), i ? VB.d : VB.l, 2); }); skline(c, [[x(-1), h * 0.56], [x(8.6), h * 0.56]], VB.g, 4); }
-L.illusion = { f: "Limelight", fs: 14.5, n: "#6b1420", p: "#8f6a86", t: "#2a1f33", bt: "#ffe9b0", pad: [20, 23, 20, 15], w: "A little theatre with red curtains, and the words are painted on its backdrop. Point at it: the curtains swing and a white glove looks in.",
-  bg: function (c, w, h, a, t) {
-    if (a > 0) { var u = up(t, 0.25, 0.65) * a, wv = 14 * Math.sin(t * 7) * S(t, 0.8, 1.1); L.illusion.gl = [w + 13 - 5 * u, h * 0.42, u, wv]; } drr(c, 0, 0, w, h, 5); c.fillStyle = VB.w; c.fill(); c.lineWidth = 3.4; c.strokeStyle = BA.o; c.stroke();
-    c.beginPath(); c.rect(5, 5, w - 10, h - 11); c.fillStyle = skgrad(c, h, ["#fff3d8", "#f6dfc6", "#e2c3c6"]); c.fill(); c.lineWidth = 2; c.strokeStyle = BA.o; c.stroke(); if (!SKQ) { c.save(); c.clip(); var X = w / 2 + (a > 0 ? 18 * a * Math.sin(t * 1.7) : 0); c.beginPath(); c.moveTo(X - 8, 4); c.lineTo(X + 8, 4); c.lineTo(X + w * 0.42, h); c.lineTo(X - w * 0.42, h); c.closePath(); c.fillStyle = "rgba(255,255,240," + (0.34 + 0.25 * a) + ")"; c.fill(); c.restore(); }
-    drape(c, w, h, -1, a, t); drape(c, w, h, 1, a, t); sfil(c, "M-3 " + (h - 8) + "H" + (w + 3) + "V" + (h + 3) + "H-3Z", VB.w, 3); skline(c, [[0, h - 5], [w, h - 5]], VB.wl, 2);
+/* ---------- Illusion: a playing card ---------- */
+/* which playing card each card is: value and suit (s spades, h hearts, d diamonds, c clubs). A new Illusion card needs one here; the Trophy card is the Joker */
+var PCARD = { "Pick a Card": "As", "Stunt Double": "2s", Doppelgangers: "2h", "Parlour Game": "3c", "Hall of Mirrors": "4d", "Sleight of Hand": "5s", Banish: "6c", Misdirection: "7c", Polymorph: "8d", "Mind Reader": "9h", Levitation: "10d", Masquerade: "Jh", "Encore!": "Qh", Glamor: "Qd", "Smoke and Mirrors": "Ks", "Cracked Mirror": "*j" };
+var PCR = "#b3202c", PCK = "#2a1f33", PCF = {};
+function pcof(n) { var q = PCARD[n] || "As"; return { v: q.slice(0, -1), s: q.slice(-1), c: /[hd]$/.test(q) ? PCR : q === "*j" ? "#7a3aa8" : PCK }; }
+/* one suit, r = half its height */
+function pcsuit(c, s, x, y, r, col) {
+  c.save(); c.translate(x, y); c.scale(r / 10, r / 10); c.fillStyle = col; c.beginPath();
+  if (s === "h") { c.moveTo(0, 10); c.bezierCurveTo(-4, 5, -10, 1, -10, -4.5); c.bezierCurveTo(-10, -11, -2, -11.5, 0, -5); c.bezierCurveTo(2, -11.5, 10, -11, 10, -4.5); c.bezierCurveTo(10, 1, 4, 5, 0, 10); }
+  else if (s === "d") { c.moveTo(0, -10.5); c.quadraticCurveTo(3, -4, 8, 0); c.quadraticCurveTo(3, 4, 0, 10.5); c.quadraticCurveTo(-3, 4, -8, 0); c.quadraticCurveTo(-3, -4, 0, -10.5); }
+  else if (s === "s") { c.moveTo(0, -10.5); c.bezierCurveTo(3, -5, 10, -2, 10, 3); c.bezierCurveTo(10, 8, 3.5, 8.4, 1.4, 4.4); c.quadraticCurveTo(1.6, 8, 4.4, 10); c.lineTo(-4.4, 10); c.quadraticCurveTo(-1.6, 8, -1.4, 4.4); c.bezierCurveTo(-3.5, 8.4, -10, 8, -10, 3); c.bezierCurveTo(-10, -2, -3, -5, 0, -10.5); }
+  else if (s === "c") { [[0, -5.4], [-5.2, 2.2], [5.2, 2.2]].forEach(function (p) { c.moveTo(p[0] + 4.9, p[1]); c.arc(p[0], p[1], 4.9, 0, 6.3); }); c.moveTo(-1.6, -2); c.lineTo(1.6, -2); c.quadraticCurveTo(1.6, 7.6, 4.4, 10); c.lineTo(-4.4, 10); c.quadraticCurveTo(-1.6, 7.6, -1.6, -2); }
+  else { c.moveTo(-6, 7); c.quadraticCurveTo(-7, -2, -11, -1); c.quadraticCurveTo(-8, -9, -3, -2.4); c.quadraticCurveTo(-3, -8, 0, -11); c.quadraticCurveTo(3, -8, 3, -2.4); c.quadraticCurveTo(8, -9, 11, -1); c.quadraticCurveTo(7, -2, 6, 7); c.closePath(); [[-11, 1], [0, -11.6], [11, 1]].forEach(function (p) { c.moveTo(p[0] + 2, p[1]); c.arc(p[0], p[1], 2, 0, 6.3); }); c.rect(-6.4, 7.8, 12.8, 2.6); }
+  c.fill(); c.restore();
+}
+/* the mark in a corner, x y = its middle and its top; up = 1: upside down (y = its bottom) */
+function pcmark(c, q, x, y, up) {
+  c.save(); c.translate(x, y); if (up) c.rotate(Math.PI); c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillStyle = q.c;
+  if (q.s === "j") { c.font = "700 7.4px " + SKP; "JOKER".split("").forEach(function (l, i) { c.fillText(l, 0, 6 + i * 6.3); }); } else { c.font = "17px Limelight, Georgia, serif"; c.fillText(q.v, 0, 13, 15); pcsuit(c, q.s, 0, 22.4, 6.2, q.c); } c.restore();
+}
+/* the empty card; lower edge a little darker, so that it looks like stiff paper */
+function pcface(c, w, h, g, lw) { drr(c, 0, 0, w, h, 11); c.fillStyle = "#d8c7a2"; c.fill(); c.lineWidth = lw || 3.4; c.strokeStyle = BA.o; c.stroke(); drr(c, 1.7, 1.7, w - 3.4, h - 6, 9.5); c.fillStyle = g; c.fill(); }
+L.illusion = { f: "Limelight", fs: 14.5, n: PCK, p: "#8a7463", t: "#2a1f33", bt: "#ffe9b0", pad: [11, 9, 10, 10], ind: 16, br: 18, w: "A playing card. Every Illusion card is always the same one: Encore! is the Queen of Hearts and Pick a Card is the Ace of Spades, and the Trophy card is the Joker. Point at it: more cards fan out from behind it.",
+  of: function (X) { var q = pcof(X.nm); return PCF[q.c] || (PCF[q.c] = Object.assign({}, L.illusion, { n: q.c })); },
+  bg: function (c, w, h, a, t, X) {
+    var q = pcof(X.nm), A = Object.keys(PCARD), n = A.indexOf(X.nm) + 1, u, i, g;
+    if (a > 0.01) [[-2, 5], [2, 9], [-1, 11], [1, 4]].forEach(function (e, i) { var o = pcof(A[(n + e[1]) % 15]), s = e[0] < 0 ? -1 : 1, d = Math.abs(e[0]); u = KIT.ez(Math.min(1, Math.max(0, (t - (2 - d) * 0.1) / 0.45))) * a; c.save(); c.translate(w / 2, h + 34); c.rotate(((s * (d * 3.7 + 0.35 * Math.sin(t * 2.6 + d)) * Math.PI) / 180) * u); c.translate(-w / 2, -h - 34 - d * 5 * u); pcface(c, w, h, "#efe2c4", 2.4); pcmark(c, o, s < 0 ? 11 : w - 11, 8); c.restore(); });
+    g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#fffaf0"); g.addColorStop(1, "#f7ead0"); pcface(c, w, h, g); if (SKQ) return; c.save(); c.globalAlpha *= 0.13; var y = h * 0.55; if (/[JQK]/.test(q.v)) { y += 9; sfil(c, "M" + (w / 2 - 22) + " " + (y - 42) + "l-4 -20l14 9l12 -16l12 16l14 -9l-4 20Z", q.c, 0); } pcsuit(c, q.s, w / 2, y, 38, q.c); c.restore();
+    pcmark(c, q, 12, 8); pcmark(c, q, w - 12, h - 10, 1);
   },
-  bn: function (c, x, y, w, h, i) { y -= 1; drr(c, x, y, w, h, 3); c.fillStyle = i ? VB.k : VB.r; c.fill(); c.lineWidth = 2.6; c.strokeStyle = BA.o; c.stroke(); drr(c, x + 2.4, y + 2.4, w - 4.8, h - 4.8, 2); c.lineWidth = 1.3; c.strokeStyle = VB.g; c.stroke(); }, by: -1,
-  top: function (c, w, h, a, t) {
-    var n = Math.max(4, Math.round(w / 24)), k = w / n, i, d; for (i = 0; i < n; i++) { d = 1.6 * a * Math.sin(t * 4.2 + i * 0.8); sfil(c, "M" + i * k + " 4H" + (i + 1) * k + "C" + ((i + 1) * k - 1) + " " + (19 + d) + " " + (i * k + 1) + " " + (19 + d) + " " + i * k + " 4Z", i % 2 ? VB.l : VB.r, 2.4); skline(c, dline([[i * k + 2, 12 + d * 0.6], [(i + 0.5) * k, 15.4 + d], [(i + 1) * k - 2, 12 + d * 0.6]], 4), VB.g, 2); }
-    sfil(c, "M-5 6V-3H" + w * 0.26 + "C" + w * 0.32 + " -3 " + w * 0.36 + " -14 " + w * 0.5 + " -14C" + w * 0.64 + " -14 " + w * 0.68 + " -3 " + w * 0.74 + " -3H" + (w + 5) + "V6Z", VB.g, 3.2); skline(c, [[-1, 2.4], [w + 1, 2.4]], VB.gl, 1.9); eoval(c, w / 2, -5, 5.6, 5.6, BA.o); eoval(c, w / 2, -5, 3.8, 3.8, VB.r); [-1, 1].forEach(function (s) { eoval(c, w / 2 + s * w * 0.38, 1.6, 2.4, 2.4, "#fff6d0"); });
-    if (a > 0) { var G = L.illusion.gl, f = fglow; fglow = function () {}; try { c.save(); c.globalAlpha *= Math.min(1, G[2] * 2); vbglove(c, w + 20 - 9 * G[2], G[1], 0.46, -62 + G[3], 1, VBP.paper); c.restore(); } finally { fglow = f; } }
-  },
+  bn: function (c, x, y, w, h, i) { drr(c, x, y, w, h, 5); c.fillStyle = i ? VB.k : VB.r; c.fill(); c.lineWidth = 2.4; c.strokeStyle = BA.o; c.stroke(); drr(c, x + 2.3, y + 2.3, w - 4.6, h - 4.6, 3.4); c.lineWidth = 1.2; c.strokeStyle = VB.g; c.stroke(); },
 };
 
 /* ---------- Treasure: the lid of a chest ---------- */

@@ -356,5 +356,5 @@ The whole card is made of the material, own outline, a calm area for the text; n
 - Plague: mouldy, rotten paper, skull in the stains; mist, bubbles, a fly
 - Nebula: window into the night, big stars at the corners, threads as the frame; stars twinkle, one shoots past
 - Forge: riveted steel plate, gold edges, gear in a corner; the gear turns, edges glow hot
-- Illusion: theatre stage, red curtains, gold frame; the curtains swing, a white glove peeks in
+- Illusion: a playing card (his wish): cream, value and suit in two corners, big pale suit behind the text, own value for every card (`PCARD`), Trophy = Joker; awake: more cards fan out from behind it
 - Treasure: the vault door of the First Guardian (stone, gold bands, runes, round lock at the top; he himself is not on it); the lock turns, light from the keyhole and the runes. Trophy cards: the look of their boss's deck with a gold rim
