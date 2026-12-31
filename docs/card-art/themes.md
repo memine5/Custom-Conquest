@@ -369,3 +369,4 @@ The whole card is made of the material, own outline, a calm area for the text; n
 - Deck letters for titles, turn and Next; Alegreya Sans for small buttons, tabs, numbers and text. Warnings red, allowed green, not possible grey in every deck.
 - Long cards (Master Builder, Watchtowers, Lightning rod, Dungeon Deed) get a wider card in the game. Setting "Deck look" (Gameplay), apart from Enhanced visuals, on for PC and phones. Button sounds per deck: later.
 - Salt = sunken altar plus things of the deep; Smoke cards and screen = bold outlined smoke like the ball of the draw scene.
+- A closed hand still shows the names of the cards (height = row + upper edge + name of the deck's cards).
