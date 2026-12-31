@@ -707,11 +707,13 @@ function rcCheck() {
       var ftk = fmCan() && tokG && tokG.querySelector('[data-tok="' + fkey + '"]');
       if (ftk && ftk.__fig && fmCome(ftk, fk[fkey], ftk.__fgn || 1, d)) {
         came[fkey] = 1;
-        setTimeout(function () {
-          rcSound(e.def);
-        }, d);
+        if (!e.fig)
+          setTimeout(function () {
+            rcSound(e.def);
+          }, d);
         return;
       }
+      if (e.fig) return;
       /* one full scene per kingdom and space while it plays, for the most expensive unit; the others pop */
       var k = e.o + "|" + e.at,
         T = rcTier(e.def),

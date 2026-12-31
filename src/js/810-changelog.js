@@ -85,6 +85,7 @@ var CHANGELOG = [
           "New Enhanced visuals switch in Settings: units, elites, bosses, guardians and castles are drawn figures that walk, arrive, fight, block and fall. It is on for PCs and off for phones, and each player picks their own.",
           "With Enhanced visuals, the two sides of a battle face each other as figures, and elites, bosses and castles stand behind the normal units. The more attacks there are in a combat round, the faster they play.",
           "With Enhanced visuals, up to five units aboard a Warship or an Airship stand on its deck, and every dungeon guardian has one of nine looks.",
+          "With Enhanced visuals, the allied guardians of the Beast deck are animal spirits in the colour of their kingdom: a wolf, a bear, a jaguar or an eagle, picked at random. Each has its own arrival, walk, attack, block and death.",
           "With Enhanced visuals, unit, elite and boss abilities play as scenes on the map and in battles, with the real units in them: Storm surge, Run amok, Mend, the elites’ abilities, the evolutions of the Faceless One and everything the World bosses do. In a battle each scene plays in full the first time and short after that.",
           "With Enhanced visuals, a selected stack has an arrow above it and a thick ring, both in the colour of its kingdom.",
           "With Enhanced visuals, the range of Storm surge and of the Maelstrom is a line of wind in the colour of its kingdom.",

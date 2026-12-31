@@ -140,11 +140,13 @@ function bsAnnounce(k, at) {
 }
 function bsSpawn(k, at, from) {
   var dc = from && from.dice ? (from.odice || from.dice).slice() : rndDice(),
-    g = { id: G.nid++, def: "guardian", owner: k, at: at, hp: dc.length, left: 0, dice: dc, full: dc.slice(), ag: 1 };
+    g = { id: G.nid++, def: "guardian", owner: k, at: at, hp: dc.length, left: 0, dice: dc, full: dc.slice(), ag: 1, spir: 1 };
   if (from) {
     if (from.gk || from.ogk) g.gk = from.ogk || from.gk;
   } else if (Math.random() < GKCH) g.gk = GKW[Math.floor(Math.random() * GKW.length)];
   G.units.push(g);
+  /* it arrives with its own scene where figures are on (rcCheck); nothing else plays for it */
+  bsFx().rcq = (G.fx.rcq || []).concat([{ id: G.nid++, at: at, def: "guardian", o: k, fig: 1 }]).slice(-30);
   if (G.tr) tSync();
   bsAnnounce(k, at);
   return g;

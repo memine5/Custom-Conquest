@@ -15,6 +15,7 @@ var FIG = { kit: null, node: {}, n: 0, dir: {}, look: {}, sel: {} },
     siege: [-47, -51, 64], storm: [-50, -49, 52], dragon: [-64, -71, 64], general: [-70, -74, 58], raider: [-70, -72, 58], infiltrator: [-62, -62, 72], lich: [-52, -69, 52],
     archmage: [-56, -67, 58], airship: [-72, -72, 62], maelstrom: [-68, -77, 69], hydra: [-76, -87, 70], chimera: [-73, -64, 52], juggernaut: [-64, -74, 72], abomination: [-47, -61, 51],
     gskel: [-41, -62, 39], ggolem: [-56, -61, 60], gspider: [-60, -33, 60], gslime: [-51, -65, 52], gghost: [-56, -49, 49], gmimic: [-37, -37, 37], ggoblin: [-43, -51, 48], goblin: [-102, -72, 48],
+    swolf: [-70, -41, 72], sbear: [-59, -42, 75], sjaguar: [-77, -35, 63], seagle: [-57, -63, 56],
     gwolf: [-70, -68, 72], gsentry: [-53, -76, 54], firstguardian: [-66, -76, 62], abherald: [-24, -51, 53], abvessel: [-50, -67, 52], abmanif: [-61, -81, 56], faceless: [-58, -82, 58],
   },
   FIGLOOKS = ["gskel", "ggolem", "gspider", "gslime", "gghost", "gmimic", "ggoblin", "gwolf", "gsentry"];
@@ -27,11 +28,13 @@ function figKit() {
   }
   return FIG.kit;
 }
-/* the look of a guardian: worked out from its number, so it is the same on every screen and stays. What the Beast boss calls is a Dire Wolf */
+/* the look of a guardian: worked out from its number, so it is the same on every screen and stays. What the Beast boss calls is a Dire Wolf,
+   what the Beast deck brings (u.spir, set by bsSpawn) is one of the four animal spirits */
 function figGuard(u) {
   if (u.pk) return "gwolf";
-  var h = Math.imul((u.id || 0) + 7 * (G.seed || 1), 2654435761) >>> 0;
-  return FIGLOOKS[((h >>> 7) ^ (h >>> 19)) % FIGLOOKS.length];
+  var h = Math.imul((u.id || 0) + 7 * (G.seed || 1), 2654435761) >>> 0,
+    L = u.spir ? figKit().SPIRITS : FIGLOOKS;
+  return L[((h >>> 7) ^ (h >>> 19)) % L.length];
 }
 /* which figure this unit has: {id, col, sh: shape, z: size on the map, big: stands behind, ring: colour or ""}, or null for a token.
    o = whose it looks like, d = what it looks like */
@@ -424,6 +427,13 @@ function figNode(f) {
       FIG.n = 1;
     }
     n = FIG.node[k] = figParse(figArt(f));
+    /* a see-through figure (animal spirits) is drawn whole first (figDraw), or its layers would show through each other */
+    if (figKit().UNITART[f.id].sp)
+      for (var q = n; q && q.k; q = q.k.length === 1 ? q.k[0] : null)
+        if (q.o < 1) {
+          n.al = q.o;
+          q.o = 1;
+        }
   }
   return n;
 }
@@ -620,6 +630,7 @@ function figDraw(c, f, P, b, flip, w, al) {
     n = figNode(f),
     z = b[2],
     m = b[3] || 1;
+  if (n.al) o *= n.al;
   if (o <= 0.01) return;
   var put = function (t) {
     t.translate(b[0] + s * (P.x || 0) * m, b[1] + (P.y || 0) * m);

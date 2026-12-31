@@ -52,6 +52,7 @@
     "docs/boss-art/boss-anim.js",
     "docs/boss-art/boss-anim2.js",
     "docs/boss-art/boss-anim3.js",
+    "docs/boss-art/spirit-art.js",
     "docs/boss-art/first-guardian.js",
     "docs/boss-art/ascend-anim.js",
     "docs/boss-art/castle-anim.js",
@@ -61,7 +62,7 @@
     "docs/boss-art/abil-boss3.js",
     "docs/boss-art/disguise-art.js"
    ],
-   "gives": "UNITART, unitArt, ATK, DEFN, DIE, MOVE, COME, GSIZE, GNEU, GCOR, CNEU, CASTLE, BA, KIT, ELZ, BZ, BZW, MVEND, MVSPD, CMSPD, akf, abump, afade, ahurt, gcol, z: function (a) { ARZ = a; }, ABIL, ABART, vbcut, vbwear, vbon, vbsmoke, VBHEAD, VBTIE, AZ, abside: function (o, e) { ABO = o; ABE = e; }, surgeWeather, sgRange, SURGE_HIT, SURGE_LEN, ART: { slab: bslab, burn: abburn, seal: abseal, star: estar, oval: eoval }"
+   "gives": "UNITART, SPIRITS, unitArt, ATK, DEFN, DIE, MOVE, COME, GSIZE, GNEU, GCOR, CNEU, CASTLE, BA, KIT, ELZ, BZ, BZW, MVEND, MVSPD, CMSPD, akf, abump, afade, ahurt, gcol, z: function (a) { ARZ = a; }, ABIL, ABART, vbcut, vbwear, vbon, vbsmoke, VBHEAD, VBTIE, AZ, abside: function (o, e) { ABO = o; ABE = e; }, surgeWeather, sgRange, SURGE_HIT, SURGE_LEN, ART: { slab: bslab, burn: abburn, seal: abseal, star: estar, oval: eoval }"
   }
  },
  {
