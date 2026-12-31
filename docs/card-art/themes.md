@@ -345,7 +345,7 @@ The whole card is made of the material, own outline, a calm area for the text; n
 - Stone: a golem too fat to move, seen from the front, words on its huge belly, tiny sleepy head, short arms, little feet; tapped it is startled awake (eyes wide, arms and feet up), looks left and right, nods off again, about 3 s, once per tap; the body stays put; it wears a blueprint as an apron (blue with pale grid only, white name in straight technical stencil letters, rules text in the normal font), whose lower edge flutters with the jolt
 - Smoke: solid smoke, edges dissolve; the smoke rolls, eyes look out
 - Nature: bark and vines, leaves, a bud; vines grow, the bud blooms
-- Beast: carved, painted totem with an animal head on top; the head snarls
+- Beast: a see-through animal spirit leans over the card and holds it with its paws (birds: wings and claws), dark panel with war paint; the animal is the one of the card's animation; it bares its teeth
 - Chord: old sheet of music; the notes dance
 - Eclipse: tarot card, gold by Day, silver blue by Night; sun or moon opens its eyes
 - Arcana: page torn from the spellbook, lilac paper, indigo metal corners, runes; they light up one by one
@@ -372,3 +372,10 @@ The whole card is made of the material, own outline, a calm area for the text; n
 - A closed hand still shows the names of the cards, and is no higher for it (96): one low row, the cards tucked behind it.
 - Settings leaves the Codex: its own button next to Codex and its own window (on a phone in the Menu). In the game with part 2.
 - Stone screen = castle wall with battlements (hand, tabs, boxes), no blueprints (they are on the cards), no golem: a builder's crane that lifts a block. Smoke cards fade towards the middle like the smoke on the map. Beast = wood grain with knots on every empty space. Blood = small mouths and tendrils.
+
+## Beast: animal spirits (his answers)
+- Cards: spirit holds the card. Wolf = Pack Instinct, Call of the Wild, Unleash the Pack, Scent Trail and the Trophy card; bear = Beastbreaker, Tame the Brood, Monster Hunter's Creed; jaguar = Prowl, Tribal Drums; fox = Trapper's Cache, Hidden Nest; magpie = Trophy Pelts; eagle = Command. The carved mask stays on the Beast screen only.
+- Every allied guardian of the Beast deck, summoned or tamed, is one of six spirits (wolf, bear, jaguar, fox, eagle, magpie), at random, kept for good; the highest die only sets the size. Mostly solid, in the kingdom's colour, dark outline, war paint. Dungeon guardians keep their looks; a tamed one falls as usual, then the spirit appears next to the dungeon.
+- The Beast boss still calls Dire Wolves.
+- Arrival = drum beat, painted sign on the ground, the animal leaps out, 1.3 s. Each animal has its own attack, block, death and way of moving.
+- Page first, then the game after his comments. Command has a long text and needs a wider or higher card in the game.

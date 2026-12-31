@@ -2,7 +2,7 @@
 (function () {
 var S = KIT.seg, up = fseg, rnd = KIT.rnd, L = {}, at = function (P, x, y) { return P.map(function (p) { return [p[0] + x, p[1] + y]; }); };
 
-/* ---------- Beast: a carved totem ---------- */
+/* ---------- Beast: animal spirits (tothead = the carved mask of the Beast screen) ---------- */
 function tothead(c, x, y, z, o, a, t) {
   c.save(); c.translate(x, y); c.scale(z, z); var j = 9 * o;
   [-1, 1].forEach(function (s) { sfil(c, "M" + s * 16 + "-18L" + s * 30 + "-32L" + s * 33 + "-8Z", "#a5662f", 3); sfil(c, "M" + s * 21 + "-17L" + s * 28 + "-25L" + s * 29 + "-11Z", "#d8443a", 1.6); });
@@ -13,14 +13,64 @@ function tothead(c, x, y, z, o, a, t) {
   c.restore();
 }
 function zig(c, x, y0, y1, w, col) { var n = Math.max(3, Math.round((y1 - y0) / 11)), P = [], i; for (i = 0; i <= n; i++) P.push([x + (i % 2 ? w : -w), y0 + ((y1 - y0) * i) / n]); skline(c, P, BA.o, 5); skline(c, P, col, 2.6); }
-L.beast = { f: "'Caesar Dressing'", fs: 18, n: "#5e1f0e", p: "#8a5a30", t: "#3a2110", bt: "#ffeccb", pad: [20, 30, 20, 15], w: "A carved and painted totem with the head of a jaguar. Point at it: its eyes light up and it snarls.",
-  bg: function (c, w, h, a, t) {
-    var P = [[7, 14], [w * 0.5, 10], [w - 7, 14], [w - 3, h * 0.3], [w - 5, h * 0.7], [w - 2, h - 13], [2, h - 13], [5, h * 0.66], [3, h * 0.32]]; skfill(c, P, 0, skgrad(c, h, ["#a5662f", "#84481f", "#6d3917"]), 3.4); c.save(); skpath(c, P, 0); c.clip(); [0.09, 0.94].forEach(function (k, i) { skline(c, dline([[k * w, 14], [k * w + 3, h * 0.4], [k * w - 2, h * 0.7], [k * w, h]], 4), "rgba(50,22,8,.4)", 2); }); c.restore();
-    var Q = skrim(w - 32, h - 30, 26, 1.4, 5, { cut: 6 }).map(function (p) { return [p[0] + 16, p[1] + 14]; }); zig(c, 9, 34, h - 24, 3, "#f3e3c2"); zig(c, w - 9, 34, h - 24, 3, "#f3e3c2"); skfill(c, Q, 0, skgrad(c, h, ["#efd2a0", "#dcb476"]), 2.4);
-    sfil(c, "M-3 " + (h - 13) + "H" + (w + 3) + "L" + (w - 1) + " " + (h + 2) + "H1Z", "#b87236", 3.2); for (var i = 0, n = Math.round(w / 19), k = (w - 8) / n; i < n; i++) sfil(c, "M" + (4 + i * k) + " " + (h - 0.5) + "L" + (4 + (i + 0.5) * k) + " " + (h - 10.5) + "L" + (4 + (i + 1) * k) + " " + (h - 0.5) + "Z", ["#d8443a", "#2f9e92", "#f3e3c2"][i % 3], 1.7);
+/* Beast cards: an animal spirit leans over the card and holds it. BSAN = the animal of a card, the same as in its animation on the map. The carved head above (tothead) is only the mask of the Beast screen */
+var BSAN = { "Pack Instinct": "wolf", "Call of the Wild": "wolf", Prowl: "jaguar", "Trapper’s Cache": "fox", "Tame the Brood": "bear", "Monster Hunter’s Creed": "bear", "Unleash the Pack": "wolf", Beastbreaker: "bear", "Scent Trail": "wolf", "Hidden Nest": "fox", "Trophy Pelts": "magpie", "Tribal Drums": "jaguar", Command: "eagle" }, BSB = ["#f09a45", "#a94e1c"];
+/* half outlines (right side) of the heads seen from the front, e = ear, m = muzzle, p = paint */
+var BSF = {
+  wolf: { h: [[0, -20], [12, -21], [24, -13], [33, 1], [25, 5], [22, 13], [11, 20], [6, 27], [0, 28]], e: [[7, -17], [21, -32], [28, -9]], m: [[0, 0], [7, 4], [13, 13], [7, 24], [0, 26]], eye: [13, -4], nose: 13 },
+  fox: { h: [[0, -17], [12, -18], [23, -10], [37, 3], [24, 9], [12, 18], [5, 27], [0, 28]], e: [[6, -14], [22, -34], [30, -5]], m: [[0, 12], [9, 13], [24, 7], [12, 18], [5, 26], [0, 27]], eye: [13, -2], nose: 18 },
+  bear: { h: [[0, -22], [14, -22], [27, -13], [31, 1], [27, 14], [15, 24], [0, 27]], r: [23, -20, 10], m: [[0, 0], [10, 2], [15, 11], [10, 21], [0, 24]], eye: [13, -6], nose: 7 },
+  jaguar: { h: [[0, -20], [13, -20], [27, -12], [32, 2], [27, 14], [14, 24], [0, 26]], r: [23, -19, 8], m: [[0, 3], [9, 5], [17, 12], [11, 21], [0, 23]], eye: [14, -4], nose: 8 },
+  eagle: { h: [[0, -25], [13, -23], [23, -13], [24, 1], [18, 12], [27, 20], [13, 18], [0, 22]], eye: [12, -6], beak: [[0, -4], [8, -2], [9, 8], [4, 15], [0, 25]] },
+  magpie: { h: [[0, -24], [12, -22], [21, -12], [21, 1], [13, 12], [0, 17]], eye: [11, -6], beak: [[0, -2], [6, 1], [4, 14], [0, 27]] },
+};
+function bsm(P) { return P.concat(P.slice(1, -1).reverse().map(function (p) { return [-p[0], p[1]]; })); }
+/* shapes with one outline together: dark, cream, then their own colour [points, colour] */
+function bsgrp(g, L) { [[BA.o, 8.4], [YC, 4.6]].forEach(function (k) { L.forEach(function (q) { g.lineWidth = k[1]; g.strokeStyle = k[0]; skpath(g, q[0]); g.stroke(); }); }); L.forEach(function (q) { skpath(g, q[0]); g.fillStyle = q[1]; g.fill(); }); }
+function bspt(g, P, col, w) { skline(g, P, YD, w + 2.4); skline(g, P, col, w); }
+/* a see-through part that sticks out behind the card: the outline only lies outside of it. No extra canvas: copying one cost ten times as much as the drawing */
+function bsgho(g, P, f) { if (SKQ) return bsgrp(g, [[P, f]]); var i; g.save(); skpath(g, P); g.rect(-90, -90, 700, 900); g.clip("evenodd"); [[BA.o, 8.4], [YC, 4.6]].forEach(function (k) { skpath(g, P); g.lineWidth = k[1]; g.strokeStyle = k[0]; g.stroke(); }); g.restore(); g.save(); g.globalAlpha *= 0.76; skpath(g, P); g.fillStyle = f; g.fill(); g.restore(); }
+function bshead(g, k, x, y, a, t, X) {
+  var F = BSF[k], bird = !!F.beak, j = a * (0.6 + 0.4 * Math.sin(t * 7)), l = X.l || [0, 0], f = k === "eagle" ? "#f3d7ae" : k === "magpie" ? "#a94e1c" : BSB[0], d = "#a94e1c", tw = a * 5 * Math.max(0, Math.sin(t * 5.2) - 0.55) * 2; g.save(); g.translate(x, y); g.scale(0.9, 0.9); g.rotate(a * (0.07 * l[0] + 0.03 * Math.sin(t * 2.4)));
+  var ear = [], fl = function (P, s) { return P.map(function (p) { return [p[0] * s, p[1]]; }); }; if (F.e) [-1, 1].forEach(function (s) { ear.push([yrot(fl(F.e, s), s * tw, 0, 0), f]); }); if (F.r) [-1, 1].forEach(function (s) { var P = []; for (var i = 0; i < 12; i++) P.push([s * F.r[0] + Math.cos(i * 0.5236) * F.r[2], F.r[1] - tw * 0.4 + Math.sin(i * 0.5236) * F.r[2]]); ear.push([P, f]); });
+  if (!bird && a > 0.05) { bsgrp(g, [[bsm([[0, 12], [11, 12], [9, 25 + 3 * j], [0, 28 + 4 * j]]), "#5a1a12"]]); }
+  bsgrp(g, ear.concat([[yblob(bsm(F.h), k === "wolf" || k === "fox" || k === "eagle" ? 2 : 4), f]]));
+  if (F.e) [-1, 1].forEach(function (s) { var P = F.e, m = [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3 + 1]; skpath(g, yrot(fl(P.map(function (p) { return [m[0] + (p[0] - m[0]) * 0.45, m[1] + (p[1] - m[1]) * 0.45]; }), s), s * tw, 0, 0)); g.fillStyle = d; g.fill(); }); if (F.r) [-1, 1].forEach(function (s) { eoval(g, s * F.r[0], F.r[1] - tw * 0.4, F.r[2] * 0.48, F.r[2] * 0.48, d); });
+  /* war paint */
+  if (k === "wolf") { bspt(g, [[0, -17], [0, -6]], YC, 3.4); [-1, 1].forEach(function (s) { bspt(g, [[s * 6, -16], [s * 9, -11]], "#ffd24a", 3); bspt(g, [[s * 19, 5], [s * 27, 1]], YC, 3); }); }
+  if (k === "fox") { bspt(g, [[-6, -14], [0, -7], [6, -14]], YC, 3.2); }
+  if (k === "bear") { bspt(g, [[-9, -17], [-4.5, -11], [0, -17], [4.5, -11], [9, -17]], YC, 3.2); [-1, 1].forEach(function (s) { bspt(g, [[s * 20, 6], [s * 26, 4]], "#ffd24a", 3.4); }); }
+  if (k === "jaguar") [[0, -14], [-8, -13], [8, -13], [-24, 4], [24, 4], [-21, 11], [21, 11]].forEach(function (p) { eoval(g, p[0], p[1], 3.4, 2.7, "#5a2410"); });
+  if (k === "eagle") { bspt(g, [[-8, -19], [0, -14], [8, -19]], "#e8762a", 3.4); [-1, 1].forEach(function (s) { bspt(g, [[s * 14, 4], [s * 18, 10]], "#e8762a", 3); }); }
+  if (k === "magpie") { bspt(g, [[0, -19], [0, -11]], YC, 3.2); [-1, 1].forEach(function (s) { bspt(g, [[s * 12, 4], [s * 16, 0]], "#ffd24a", 3); }); }
+  if (F.m) { skpath(g, yblob(bsm(F.m), 3)); g.fillStyle = "#fbe6c0"; g.fill(); }
+  [-1, 1].forEach(function (s) { var e = F.eye, big = 1 + 0.16 * a; if (a > 0) sksoft(g, s * e[0], e[1], 15, "255,226,120", a); g.save(); g.translate(s * e[0], e[1]); g.scale(s * big, big); skfill(g, k === "magpie" ? yblob([[-5, 0], [0, -5], [5, 0], [0, 4.6]], 4) : [[-7, 2.4], [7.6, -4], [5, 3.4], [-2, 5]], 0, a > 0.05 ? mapMix("#ffe9ad", "#ffffff", a) : "#ffe9ad", 2.6); eoval(g, (k === "magpie" ? 0 : 0.6) + s * l[0] * a * 1.6, 0.8, 1.5, 2.1, BA.o); g.restore(); });
+  if (F.beak) { var B = F.beak, o = 5 * j; if (o > 0.4) skfill(g, bsm([[0, 5], [6, 6], [0, 19 + o]]), 0, "#5a1a12", 3); skfill(g, bsm(B.map(function (p) { return [p[0], p[1] - (o > 0.4 ? 1.5 * a : 0)]; })), 0, "#ffb030", 3); [-1, 1].forEach(function (s) { eoval(g, s * 3, 4, 1.1, 1.6, BA.o); }); }
+  else { sfil(g, "M-6 " + F.nose + "H6L3 " + (F.nose + 5) + "L0 " + (F.nose + 7) + "L-3 " + (F.nose + 5) + "Z", BA.o, 2); if (a > 0.05) [-1, 1].forEach(function (s) { sfil(g, "M" + s * 4.4 + " 19H" + s * 9.4 + "L" + s * 6.6 + " " + (23 + 5 * j) + "Z", "#fffbe6", 1.8); }); else skline(g, [[-7, F.nose + 9.4], [-3, F.nose + 11], [0, F.nose + 7], [3, F.nose + 11], [7, F.nose + 9.4]], BA.o, 2.4); }
+  g.restore();
+}
+/* a paw that hangs over the edge: s = -1 left, 1 right, up = from below */
+function bspaw(g, x, y, s, a, small) { var z = small ? 0.8 : 1; g.save(); g.translate(x, y); g.scale(s * z, z); var P = yblob([[-8, -17], [7, -17], [10, -3], [13, 6], [8, 15], [0, 16], [-8, 15], [-13, 6], [-10, -3]], 3); [-7, 0, 7].forEach(function (q) { sfil(g, "M" + (q - 3) + " 11H" + (q + 3) + "L" + q + " " + (22 + 2 * a) + "Z", "#fffbe6", 2.2); }); bsgrp(g, [[P, BSB[0]]]); skline(g, [[-3.6, 8], [-3.6, 14]], BA.o, 2.2); skline(g, [[3.6, 8], [3.6, 14]], BA.o, 2.2); bspt(g, [[-8, -6], [8, -8]], YC, 3); if (!small) bspt(g, [[-9, 0], [9, -2]], "#ffd24a", 3); g.restore(); }
+function bstalon(g, x, y) { [-7, 0, 7].forEach(function (q) { var P = [[x + q * 0.3, y - 3], [x + q, y + 8]]; skline(g, P, BA.o, 9); skline(g, P, "#ffb030", 5); sfil(g, "M" + (x + q - 3) + " " + (y + 8) + "H" + (x + q + 3) + "L" + (x + q) + " " + (y + 17) + "Z", "#3a2016", 1.8); }); }
+function bsback(g, k, w, h, a, t) {
+  var sw = a * Math.sin(t * 4.2), f = skgrad(g, 40, [BSB[0], BSB[1]]), L = [], i;
+  if (BSF[k].beak) {
+    var fl = 3.5 * a * (0.5 + 0.5 * Math.sin(t * 9)), E = k === "eagle"; for (i = -2; i <= 2; i++) L.push([[[w / 2 + i * 9 - 7, h - 14], [w / 2 + i * 9 + 7, h - 14], [w / 2 + i * 15 + 6 + 3 * sw, h + (E ? 20 : 26) - Math.abs(i) * (E ? 2 : 6)], [w / 2 + i * 15 + 3 * sw, h + (E ? 25 : 31) - Math.abs(i) * (E ? 2 : 6)], [w / 2 + i * 15 - 6 + 3 * sw, h + (E ? 20 : 26) - Math.abs(i) * (E ? 2 : 6)]], E && i % 2 ? "#f3d7ae" : i % 2 ? "#a94e1c" : BSB[0]]); bsgrp(g, L);
+    [-1, 1].forEach(function (s) { var X = function (x) { return s < 0 ? x : w - x; }, P = [[X(w / 2 - 6), -12], [X(20), -17], [X(-6 - fl), -9], [X(-15 - fl), 10]]; for (i = 0; i < 5; i++) { var y = 24 + i * 19; P.push([X(-17 - fl + i * 2.4), y], [X(-6 - fl * 0.6 + i * 2), y + 4]); } P.push([X(14), 112], [X(24), 8]); bsgho(g, P, BSB[0]); for (i = 0; i < 4; i++) bspt(g, [[X(-9 - fl + i * 2.2), 22 + i * 19], [X(2), 12 + i * 19]], i % 2 ? "#ffd24a" : YC, 3); bspt(g, [[X(w / 2 - 20), -9], [X(20), -11], [X(0), -4]], YC, 3.4); }); return;
+  }
+  var q = w * 0.72, T = { wolf: [[q, h - 16], [q + 5, h + 6], [q + 20, h + 14 + 3 * sw], [q + 36, h + 6 + 7 * sw]], fox: [[q - 10, h - 16], [q - 8, h + 6], [q + 12, h + 13 + 3 * sw], [q + 34, h + 3 + 8 * sw]], jaguar: [[q - 12, h - 16], [q - 10, h + 8], [q + 8, h + 16], [q + 30, h + 14 + 4 * sw], [q + 42, h - 4 + 6 * sw]], bear: [[w / 2, h - 10], [w / 2 + sw, h + 2], [w / 2 + 2 * sw, h + 8]] }[k], W = { wolf: [12, 17, 19, 7], fox: [12, 21, 25, 9], jaguar: [11, 11, 11, 11, 11], bear: [24, 22, 16] }[k], P = ycurve(T, 6), n = P.length - 1, ws = P.map(function (p, i) { var m = (i / n) * (W.length - 1), z = Math.min(W.length - 2, Math.floor(m)); return W[z] + (W[z + 1] - W[z]) * (m - z); });
+  bsgho(g, ylimb(P, ws), BSB[0]); if (k === "fox") { i = Math.round(n * 0.66); skpath(g, ylimb(P.slice(i), ws.slice(i))); g.fillStyle = "#fbe6c0"; g.fill(); bspt(g, P.slice(7, i - 2), "#ffd24a", 3.4); } else if (k === "jaguar") [0.5, 0.68, 0.86].forEach(function (u) { var p = P[Math.round(n * u)]; eoval(g, p[0], p[1], 3.4, 3, "#5a2410"); }); else if (k === "wolf") bspt(g, P.slice(8, 15), YC, 3.6);
+  /* the back of the animal behind the upper edge */
+  bsgho(g, yblob([[-2, 22], [3, -6], [20, -15], [w / 2, -19 - 1.5 * a], [w - 20, -15], [w - 3, -6], [w + 2, 22], [w / 2, 30]], 5), f); [-1, 1].forEach(function (s) { bspt(g, [[w / 2 + s * 38, -10], [w / 2 + s * 44, -4], [w / 2 + s * 50, -9]], YC, 3); });
+}
+L.beast = { f: "'Caesar Dressing'", fs: 18, n: "#ffc25a", p: "#e0a264", t: "#fbeace", bt: "#fff3d8", pad: [17, 32, 17, 16], w: "An animal spirit in glowing war paint leans over the card and holds it with its paws. Every card has the animal of its animation: wolf, bear, jaguar, fox, eagle or magpie. Point at it: its eyes light up, it bares its teeth or opens its beak, and its tail or wings move.",
+  bg: function (c, w, h, a, t, X) {
+    var k = BSAN[X.nm] || "wolf"; if (a > 0) { sksoft(c, w / 2, 0, 74, "255,170,70", 0.55 * a); sksoft(c, w * 0.8, h, 50, "255,170,70", 0.4 * a); } bsback(c, k, w, h, a, t);
+    var P = skrim(w, h, 24, 1.3, 5, { cut: 7 }); skfill(c, P, 0, skgrad(c, h, ["#4a2917", "#331a10", "#26120c"]), 3.4); var Q = [[7, 13], [13, 7], [w - 13, 7], [w - 7, 13], [w - 7, h - 13], [w - 13, h - 7], [13, h - 7], [7, h - 13]]; skpath(c, Q); c.lineWidth = 2.6; c.strokeStyle = a > 0 ? mapMix("#e07f2c", "#ffc04a", a) : "#e07f2c"; c.stroke();
+    var tr = [], n = Math.round((w - 40) / 13), i; for (i = 0; i <= n; i++) tr.push([20 + ((w - 40) * i) / n, h - (i % 2 ? 14 : 8.6)]); skline(c, tr, YC, 2.4);
   },
-  bn: function (c, x, y, w, h, i) { y -= 3; sfil(c, "M" + (x + 4) + " " + y + "H" + (x + w - 4) + "L" + (x + w) + " " + (y + h / 2) + "L" + (x + w - 4) + " " + (y + h) + "H" + (x + 4) + "L" + x + " " + (y + h / 2) + "Z", i ? "#8c3a20" : "#23776e", 2.4); }, by: -3,
-  top: function (c, w, h, a, t) { var o = a * (0.75 + 0.25 * Math.sin(t * 11)); if (a > 0) sksoft(c, w / 2, 6, 48, "255,190,70", 0.6 * a); tothead(c, w / 2 + a * 0.9 * Math.sin(t * 34), 5 - 1.5 * a, 0.78, o, a, t); },
+  bn: function (c, x, y, w, h, i) { y -= 3; var P = [[x + 4, y], [x + w - 5, y + 0.6], [x + w, y + h / 2], [x + w - 4, y + h], [x + 5, y + h - 0.6], [x, y + h / 2]]; skfill(c, P, 0, i ? "#6b2a1c" : "#a8481a", 4.6); skpath(c, P); c.lineWidth = 1.8; c.strokeStyle = i ? "#d99a5a" : "#ffc04a"; c.stroke(); }, by: -3,
+  top: function (c, w, h, a, t, X) { var k = BSAN[X.nm] || "wolf", b = !!BSF[k].beak; (function (g) { if (b) { bstalon(g, 21, h - 1); bstalon(g, w - 21, h - 1); } else { bspaw(g, 15, 1 - 1.5 * a, -1, a); bspaw(g, w - 15, 1 - 1.5 * a, 1, a); bspaw(g, 14, h - 2, -1, 0, 1); bspaw(g, w - 14, h - 2, 1, 0, 1); } bshead(g, k, w / 2, 1 - 2 * a, a, t, X); })(c); },
 };
 
 /* ---------- Chord: an old sheet of music ---------- */

@@ -5,8 +5,8 @@ var F = function (n, x, y, f, P, X) { var p = cp(n, x, y); return abf(p[0], p[1]
 /* ---------- Pack Instinct ---------- */
 L.push({
   id: "beast-pack-instinct", n: "Pack Instinct", k: 2, T: 3, hit: 0.95, b: [226, 20, 308, 231], own: [16], bare: [8, 16],
-  w: "The spirit of a great wolf rises behind your capital and howls, painted rings run over the whole map. In a dungeon the bones of a beaten guardian jump back together. It lights up, shakes itself, wears your colours and walks over to your units.",
-  cast: [CAP, OW, ["gskel", GNEU, "t"], G("gskel")], at: function (t) { var v = 0.86 * (1 - S(t, 1.05, 1.5)), sw = t >= 1.72, sh = 5 * Math.sin(t * 60) * abump(t, 1.72, 1.78, 1.95, 2.08), a = [8, 0, -2], w = W("gskel", t, 2.1, 2.75, a, [16, 9, 2]); if (t < 2.1) w.f = -1; w.P.r = (w.P.r || 0) + sh; return [F(0, 0, 0), F(16, -9, -2, 1, hop(t, 2.8)), sw ? F(8, 0, -2, 1, {}, { h: 1 }) : F(8, 0, -2, -1, DIE.gskel.at(v), { r: 0.3 + 0.7 * S(t, 1.2, 1.5) }), sw ? w : F(8, 0, -2, 1, {}, { h: 1 })]; },
+  w: "The spirit of a great wolf rises behind your capital and howls, painted rings run over the whole map. In a dungeon the bones of a beaten guardian jump back together. They light up, and out of them leaps an animal spirit in your colours, which runs over to your units.",
+  cast: [CAP, OW, ["gskel", GNEU, "t"], G("swolf")], at: function (t) { var v = 0.86 * (1 - S(t, 1.05, 1.5)), sw = t >= 1.72, sh = 5 * Math.sin(t * 60) * abump(t, 1.72, 1.78, 1.95, 2.08), a = [8, 0, -2], w = W("swolf", t, 2.1, 2.75, a, [16, 9, 2]); if (t < 2.1) w.f = -1; w.P.r = (w.P.r || 0) + sh; return [F(0, 0, 0), F(16, -9, -2, 1, hop(t, 2.8)), sw ? F(8, 0, -2, 1, {}, { h: 1 }) : F(8, 0, -2, -1, DIE.gskel.at(v), { r: 0.3 + 0.7 * S(t, 1.2, 1.5) }), sw ? w : F(8, 0, -2, 1, {}, { h: 1 })]; },
   bk: function (c, t) { ygate(c, 8, 0.0); var p = cp(0, 18, -2), u = up(t, 0.08, 0.42), a = u * (1 - up(t, 1.5, 1.85)), h = up(t, 0.42, 0.6), y = p[1] + 40 * (1 - u); yspirit(c, YQ("wolf", { sit: 1, nk: -50 - 22 * h, hd: -6 - 50 * h, jaw: 24 * h * (1 - up(t, 1.25, 1.4)), tail: 8 * Math.sin(t * 5) }), p[0], y, 1.24, 1, a, O()); },
   fx: function (c, t) { var p = cp(0, 40, -58); [0.6, 0.82, 1.04].forEach(function (T) { var u = (t - T) / 0.95; if (u <= 0 || u >= 1) return; c.save(); c.globalAlpha = 1 - u * u; [[YD, 9], [YC, 5]].forEach(function (q) { c.beginPath(); c.ellipse(p[0], p[1], 30 + 560 * u, 20 + 400 * u, 0, 0, 6.283); c.strokeStyle = q[0]; c.lineWidth = q[1] * (1 - 0.4 * u); c.stroke(); }); c.restore(); }); var g = cp(8, 0, -18); fglow(c, g[0], g[1], 58, YGL, 0.9 * abump(t, 1.4, 1.7, 1.75, 2.1)); fflash(c, t, 1.7, g[0], g[1], 60, 0.35); KIT.ring(c, t, 1.7, g[0], g[1], 60, YC, 0.4, 5); ybeat(c, t, 0.06, cp(0, 0, 0)[0], cp(0, 0, 0)[1], 90); cdust(c, t, 1.06, cp(8, 0, 0)[0], cp(8, 0, 0)[1], 6, 26, 0.4); },
 });
@@ -15,16 +15,16 @@ var CB = [[-37, -8, 1.25], [-14, -25, 1.05], [16, -25, 1.1], [38, -9, 1.2], [-36
 L.push({
   id: "beast-call-of-the-wild", n: "Call of the Wild", k: 1, T: 2.1, hit: 1.05, b: [268, 206, 140, 105], bare: [26],
   w: "Three drum beats. The undergrowth all around your space begins to shake, harder with every beat, and then three guardians break through the bushes at the same moment and land in the middle.",
-  cast: [G("gwolf"), G("ggoblin"), G("gspider")], at: function (t) { return [["gwolf", [26, -36, 2], [26, -12, -7]], ["ggoblin", [26, 37, 0], [26, 14, -8]], ["gspider", [26, -20, 27], [26, 3, 8]]].map(function (q, i) { var F = W(q[0], t, 0.86, 1.2, q[1], q[2], 70); if (i === 1) F.f = -1; Object.assign(F.P, t > 1.4 ? roar(t, 1.42 + i * 0.05) : {}); return vis(F, S(t, 0.88, 0.96)); }); },
+  cast: [G("swolf"), G("sfox"), G("sjaguar")], at: function (t) { return [["swolf", [26, -36, 2], [26, -21, -7]], ["sfox", [26, 37, 0], [26, 22, -8]], ["sjaguar", [26, -20, 27], [26, 3, 8]]].map(function (q, i) { var F = W(q[0], t, 0.86, 1.2, q[1], q[2], 70); if (i === 1) F.f = -1; Object.assign(F.P, t > 1.4 ? roar(t, 1.42 + i * 0.05) : {}); return vis(F, S(t, 0.88, 0.96)); }); },
   U: function (c, t, back) { CB.forEach(function (q, i) { if (q[1] < 0 !== back) return; var p = cp(26, q[0], q[1]), s = 0.4 * abump(t, 0.12, 0.16, 0.26, 0.36) + 0.8 * abump(t, 0.38, 0.42, 0.54, 0.62) + 1.5 * abump(t, 0.64, 0.68, 0.98, 1.1); nbush(c, p[0], p[1], q[2] * 1.2, akf(t, [0.02, 0, 0.14, 1.12, 0.24, 1]) * (1 - up(t, 1.5, 1.8)), t, i, s); }); },
   bk: function (c, t) { this.U(c, t, true); }, fx: function (c, t) { var p = cp(26, 0, 0); [0.12, 0.38, 0.64].forEach(function (T, i) { ybeat(c, t, T, p[0], p[1], 90 + 16 * i, 0.42); }); this.U(c, t, false); [[-36, 2], [37, 0], [-20, 24]].forEach(function (q) { var a = cp(26, q[0], q[1]); nbits(c, t, 0.88, a[0], a[1] - 26, 9, 80, 0.7); }); cdust(c, t, 1.18, p[0], p[1] + 16, 9, 74, 0.32); },
 });
 /* ---------- Prowl ---------- */
-var PG = [[39, 0, "gwolf"], [40, 0.16, "gsentry"]];
+var PG = [[39, 0, "sjaguar"], [40, 0.16, "sjaguar"]];
 L.push({
   id: "beast-prowl", n: "Prowl", k: 2, T: 2.8, hit: 1.62, b: [276, 224, 200, 150], bare: [39, 40],
-  w: "A jaguar spirit slinks low around every enemy group next to your land, only its painted back and its eyes glow. The units turn round and round. Then the spirit jumps, and out of it leaps the guardian, right into the group.",
-  cast: [FO, FO, FO, FO, G("gwolf"), G("ggoblin")], J: function (t, k) { var g = PG[k], T = 1.3 + g[1], q = cp(g[0], 34, 3), e = cp(g[0], 13, 3), id = k ? "ggoblin" : "gwolf", F = ypose(id, t, T, T + 0.34, q, e, 62); F.f = -1; if (t > T + 0.34) F.P = Object.assign(F.P, roar(t, T + 0.62)); return vis(F, S(t, T + 0.06, T + 0.16)); },
+  w: "A jaguar spirit slinks low around every enemy group next to your land, only its painted back and its eyes glow. The units turn round and round. Then the spirit jumps, and out of it leaps a guardian, right into the group.",
+  cast: [FO, FO, FO, FO, G("sjaguar"), G("sjaguar")], J: function (t, k) { var g = PG[k], T = 1.3 + g[1], q = cp(g[0], 34, 3), e = cp(g[0], 13, 3), id = "sjaguar", F = ypose(id, t, T, T + 0.34, q, e, 62); F.f = -1; if (t > T + 0.34) F.P = Object.assign(F.P, roar(t, T + 0.62)); return vis(F, S(t, T + 0.06, T + 0.16)); },
   at: function (t) { var h = function (T) { return abhurt(t - T); }, R = []; PG.forEach(function (g, k) { var T = 1.62 + g[1], f = t < 0.7 ? 1 : t < 1.05 ? -1 : 1, s = { x: Math.sin(t * 56) * 1.2 * abump(t, 0.6, 0.8, T - 0.2, T) }; R.push(F(g[0], -12, -6, f, t < T ? s : h(T)), F(g[0], -7, 7, -f, t < T ? s : h(T + 0.03))); }); return R.concat([this.J(t, 0), this.J(t, 1)]); },
   Z: function (c, t, back) { PG.forEach(function (g, k) { var s = t - g[1], T = 1.3, u = S(s, 0.08, T), a = Math.min(1, u * 6) * (1 - S(s, T + 0.08, T + 0.22)), A = -3.5 + 9.75 * u, p = cp(g[0], 0, -1), x = p[0] + Math.cos(A) * 72, y = p[1] + Math.sin(A) * 33 + 5, j = S(s, T, T + 0.22); if (a <= 0 || Math.sin(A) < 0 !== back) return; yspirit(c, YQ("jaguar", { low: 1 - j, run: 0.55 + 0.45 * j, g: s * 11, nk: -6 - 20 * j, hd: 6, jaw: 20 * j }), x - 40 * j, y - 50 * j, 0.72, Math.sin(A) > 0 ? -1 : 1, a, O()); }); },
   bk: function (c, t) { this.Z(c, t, true); }, fx: function (c, t) { this.Z(c, t, false); PG.forEach(function (g) { var T = 1.62 + g[1], p = cp(g[0], -4, -6); KIT.spark(c, t, T, p[0], p[1] - 10, 34, YC); fflash(c, t, T, p[0], p[1] - 10, 54, 0.25); cdust(c, t, T, p[0], p[1] + 10, 8, 40, 0.4); [-1, 0, 1].forEach(function (i) { ypl(c, bcurve([p[0] + 20 + i * 13, p[1] - 38], [p[0] + 10 + i * 13, p[1] - 14], [p[0] - 14 + i * 13, p[1] + 10], 10, 1), 5 * (1 - S(t, T + 0.12, T + 0.4)) + 0.01, YO, t < T + 0.4 ? S(t, T - 0.04, T + 0.08) : 0); }); }); },
@@ -44,15 +44,15 @@ L.push({
 /* ---------- Tame the Brood ---------- */
 /* paint on a guardian, in its own units: [lines while it is painted], small mark that stays */
 var TP = {
-  gwolf: { l: [[[-30, -8], [-18, -14], [-6, -8], [6, -14], [16, -8]], [[24, -36], [36, -30], [46, -30]], [[-34, 16], [-24, 18]], [[14, 16], [26, 18]]], m: [[[-8, 8], [0, 0], [8, 8]]], at: [-8, -2] },
-  ggolem: { l: [[[-22, -14], [-10, -6], [2, -14], [14, -6], [26, -14]], [[-8, -44], [14, -44]], [[-44, 14], [-30, 18]], [[32, 14], [46, 18]]], m: [[[-8, 8], [0, 0], [8, 8]]], at: [2, 14] },
-  gslime: { l: [[[-34, 10], [-22, 0], [-10, 10], [2, 0]], [[8, -18], [22, -26]], [[-28, 26], [-8, 30], [14, 26], [34, 30]]], m: [[[-8, 8], [0, 0], [8, 8]]], at: [-14, 4] },
+  swolf: { l: [[[-32, 6], [-22, -8], [-8, -10], [6, -10], [18, -18]], [[-26, 12], [-14, 6], [-2, 12], [10, 6]], [[28, -26], [40, -22]]], m: [[[-8, 8], [0, 0], [8, 8]]], at: [-8, -6] },
+  sbear: { l: [[[-34, 4], [-24, -14], [-8, -14], [8, -14], [22, -24]], [[-28, 12], [-14, 5], [0, 12], [14, 5]], [[32, -30], [44, -26]]], m: [[[-8, 8], [0, 0], [8, 8]]], at: [-6, -8] },
+  sjaguar: { l: [[[-32, 6], [-22, -8], [-8, -10], [6, -10], [18, -18]], [[-26, 12], [-14, 6], [-2, 12], [10, 6]], [[28, -26], [40, -22]]], m: [[[-8, 8], [0, 0], [8, 8]]], at: [-8, -6] },
 };
-var TB = ["gwolf", "ggolem", "gslime"], tpl = function (F, id, P) { return P.map(function (q) { return abp(F, AZ.t, "", q[0], q[1]); }); };
+var TB = ["swolf", "sbear", "sjaguar"], tpl = function (F, id, P) { return P.map(function (q) { return abp(F, AZ.t, "", q[0], q[1]); }); };
 L.push({
   id: "beast-tame-the-brood", n: "Tame the Brood", k: 1, T: 2.1, hit: 1, b: [268, 206, 140, 105], bare: [26],
   w: "On three drum beats, lines of glowing war paint draw themselves over your guardians as if an invisible paw were painting them. The paint flares up, they stretch and roar. A small paint mark stays on each of them for the rest of the game.",
-  cast: [G("gwolf"), G("ggolem"), G("gslime")], at: function (t) { return [F(26, -21, -6, 1, roar(t, 1.12)), F(26, 19, -9, -1, roar(t, 1.18)), F(26, 2, 10, 1, roar(t, 1.24))]; },
+  cast: [G("swolf"), G("sbear"), G("sjaguar")], at: function (t) { return [F(26, -21, -6, 1, roar(t, 1.12)), F(26, 19, -9, -1, roar(t, 1.18)), F(26, 2, 10, 1, roar(t, 1.24))]; },
   bk: function (c, t) { var p = cp(26, 0, 0); [0.1, 0.38, 0.66].forEach(function (T, i) { ybeat(c, t, T, p[0], p[1], 92 + 10 * i, 0.45); }); },
   MK: function (c, t, end) { var A = this.at(t); TB.forEach(function (id, i) { var T = TP[id], u = end ? 1 : S(t, 1.3 + i * 0.05, 1.5 + i * 0.05); T.m.forEach(function (P) { ypl(c, tpl(A[i], id, P.map(function (q) { return [q[0] + T.at[0], q[1] + T.at[1]]; })), 4.2, YO, u); ypl(c, tpl(A[i], id, P.map(function (q) { return [q[0] + T.at[0], q[1] + T.at[1] + 8]; })), 3.2, YC, u); }); }); },
   fx: function (c, t) { var A = this.at(t), a = 1 - up(t, 1.4, 1.75); if (a > 0) TB.forEach(function (id, i) { c.save(); c.globalAlpha = a; TP[id].l.forEach(function (P, j) { var u = S(t, 0.14 + j * 0.2 + i * 0.05, 0.36 + j * 0.2 + i * 0.05), Q = tpl(A[i], id, P); ypl(c, Q, 5, j % 2 ? YC : YO, u); if (u > 0 && u < 1) { var n = Q.length - 1, k = Math.min(n - 1, Math.floor(u * n)), e = mix2(Q[k], Q[k + 1], u * n - k); fglow(c, e[0], e[1], 20, "255,240,190", 1); } }); c.restore(); var p = abp(A[i], AZ.t, "", 0, 0); fglow(c, p[0], p[1], 62, YGL, 0.85 * abump(t, 0.92, 1.05, 1.2, 1.5)); }); this.MK(c, t); },
@@ -70,10 +70,10 @@ L.push({
   st: function (c, t) { if (t >= 2.6) this.PT(c, t); },
 });
 /* ---------- Unleash the Pack ---------- */
-var UD = [[52, 0.92, 38, [["gwolf", -8, -3], ["ggoblin", 11, 5]]], [54, 1.42, 53, [["ggolem", -8, -4], ["gskel", 10, 6]]], [8, 1.98, 17, [["gspider", -8, -2], ["gslime", 11, 6]]]], UR = null, uroute = function () { return UR || (UR = ycurve([[196, 392], [262, 384], [360, 340], [440, 376], [520, 300], [500, 196], [578, 120]].map(function (p) { return [p[0] * CK, p[1] * CK]; }), 14)); };
+var UD = [[52, 0.92, 38, [["swolf", -8, -3], ["sfox", 11, 5]]], [54, 1.42, 53, [["sbear", -8, -4], ["sjaguar", 10, 6]]], [8, 1.98, 17, [["seagle", -8, -2], ["smagpie", 11, 6]]]], UR = null, uroute = function () { return UR || (UR = ycurve([[196, 392], [262, 384], [360, 340], [440, 376], [520, 300], [500, 196], [578, 120]].map(function (p) { return [p[0] * CK, p[1] * CK]; }), 14)); };
 L.push({
   id: "beast-unleash-the-pack", n: "Unleash the Pack", k: 3, T: 3.4, hit: 1.62, b: [204, 128, 370, 277.5], own: [38, 53, 17, 28, 27, 40, 39], bare: [52, 54, 8, 38, 53, 17],
-  w: "The drums start. The spirit of a giant wolf storms across the whole map. Wherever it passes a dungeon, the gates burst open and all of its guardians rush out after it, now in your colours, and stop on the space next door. Behind them the gates slam shut again.",
+  w: "The drums start. The spirit of a giant wolf storms across the whole map. Wherever it passes a dungeon, the gates burst open and the spirits of its guardians rush out after it, in your colours, and stop on the space next door. Behind them the gates slam shut again.",
   cast: [].concat.apply([], UD.map(function (d) { return d[3].map(function (g) { return G(g[0]); }); })), at: function (t) { var R = []; UD.forEach(function (d) { d[3].forEach(function (g, i) { var T = d[1] + 0.12 + i * 0.12, F = W(g[0], t, T, T + 0.62, [d[0], 0, -6], [d[2], g[1], g[2]]); if (t > T + 0.7) F.P = Object.assign(F.P, roar(t, 2.75 + i * 0.05)); R.push(vis(F, S(t, T, T + 0.08))); }); }); return R; },
   bk: function (c, t) { UD.forEach(function (d) { var T = d[1], u = akf(t, [T - 0.06, 0, T + 0.06, 1.15, T + 0.16, 1, T + 0.95, 1, T + 1.05, 0]); ygate(c, d[0], u, Math.sin(t * 70) * 3 * abump(t, T - 0.4, T - 0.2, T, T + 0.1)); var p = cp(d[0], 0, -13); cdust(c, t, T - 0.04, p[0], p[1], 9, 46, 0.45); KIT.ring(c, t, T + 1.05, p[0], p[1] - 20, 44, "#ffe08a", 0.35, 5); }); },
   fx: function (c, t) {
@@ -113,7 +113,7 @@ L.push({
   fx: function (c, t) { HN.forEach(function (g, i) { var T = 1.42 + i * 0.12, p = cp(54, g[1] + (g[3] - g[1]) * 0.8, g[4]); fflash(c, t, T, p[0], p[1] - 26, 58, 0.4); KIT.ring(c, t, T, p[0], p[1] - 24, 50, YC, 0.4, 5); cdust(c, t, T + 0.08, p[0], p[1], 6, 26, 0.4); }); },
 });
 /* ---------- Trophy Pelts ---------- */
-var TPG = [["gwolf", 1, -2, 2, -1, 0.42], ["ggoblin", 6, -6, -4, -1, 0.72], ["ggolem", 5, 0, 0, -1, 1.02]];
+var TPG = [["swolf", 1, -2, 2, -1, 0.42], ["sfox", 6, -6, -4, -1, 0.72], ["sbear", 5, 0, 0, -1, 1.02]];
 L.push({
   id: "beast-trophy-pelts", n: "Trophy Pelts", k: 1, T: 2.5, hit: 1.1, b: [200, 28, 236, 177], bare: [1, 5, 6],
   w: "A magpie spirit flits from one allied guardian to the next. Each guardian shakes itself, a shiny coin drops off, and the bird snatches it. With all the coins it dives over your capital and lets them rain down.",
@@ -126,16 +126,16 @@ L.push({
   },
 });
 /* ---------- Tribal Drums ---------- */
-var TD = [["ggoblin", -66, 24, -20, 12, 0.72], ["gspider", 70, 20, 21, 9, 1.02], ["gslime", 10, 52, 1, 15, 1.32]], TR = [[-34, -9], [35, -9], [0, -27]];
+var TD = [["sfox", -66, 24, -20, 12, 0.72], ["sjaguar", 70, 20, 21, 9, 1.02], ["sbear", 10, 52, 1, 15, 1.32]], TR = [[-34, -9], [35, -9], [0, -27]];
 L.push({
   id: "beast-tribal-drums", n: "Tribal Drums", k: 1, T: 2.8, hit: 1.32, b: [255, 192, 164, 123], bare: [26], clear: [[337, 236, 18]],
   w: "War drums rise around your guardian, one for every dungeon you have defeated, and bones made of light beat them one after another. Each drum calls a guardian, and it comes running from another side. One last beat on all drums, everyone roars, then the drums turn into glowing paint lines and vanish.",
-  cast: [G("gwolf")].concat(TD.map(function (g) { return G(g[0]); })), at: function (t) { return [F(26, -9, -7, 1, roar(t, 2.02))].concat(TD.map(function (g, i) { var F = W(g[0], t, g[5], g[5] + 0.62, [26, g[1], g[2]], [26, g[3], g[4]]); if (t > g[5] + 0.66) F.P = Object.assign(F.P, roar(t, 2.02 + i * 0.04)); return vis(F, S(t, g[5], g[5] + 0.12)); })); },
+  cast: [G("swolf")].concat(TD.map(function (g) { return G(g[0]); })), at: function (t) { return [F(26, -9, -7, 1, roar(t, 2.02))].concat(TD.map(function (g, i) { var F = W(g[0], t, g[5], g[5] + 0.62, [26, g[1], g[2]], [26, g[3], g[4]]); if (t > g[5] + 0.66) F.P = Object.assign(F.P, roar(t, 2.02 + i * 0.04)); return vis(F, S(t, g[5], g[5] + 0.12)); })); },
   bk: function (c, t) { [2, 0, 1].forEach(function (i) { var p = cp(26, TR[i][0], TR[i][1]), T = TD[i][5], up = akf(t, [0.06 + i * 0.12, 0, 0.24 + i * 0.12, 1.14, 0.34 + i * 0.12, 1]), H = [T, T + 0.15, 2.02]; H.forEach(function (h, k) { ybeat(c, t, h, p[0], p[1], k === 1 ? 62 : 104, 0.5); }); cdust(c, t, 0.08 + i * 0.12, p[0], p[1], 7, 30, 0.4); ydrum(c, t, p[0], p[1] - 16 * S(t, 2.4, 2.75), 1, up, H, S(t, 2.24, 2.42), 1 - S(t, 2.48, 2.76), O()); }); },
   fx: function (c, t) { TD.forEach(function (g) { var q = cp(26, g[3], g[4]); cdust(c, t, g[5] + 0.58, q[0], q[1], 6, 28, 0.35); }); },
 });
 /* ---------- Command ---------- */
-var CG = [["gwolf", -13, -5], ["ggoblin", 13, -6], ["gspider", 1, 9]], CT = [[[39, 9, -7], [39, 25, 2], [39, 8, 13]], [[40, -20, 2], [40, 18, -2], [40, 2, 13]], [[54, -13, -1], [54, 9, 0], [54, -3, 9]], [[39, -17, -7], [39, 21, -8], [39, 4, 14]], [[39, 12, 9], [40, 12, 6], [41, -4, 3]]];
+var CG = [["swolf", -21, -6], ["sfox", 21, -7], ["sjaguar", 1, 9]], CT = [[[39, 9, -7], [39, 25, 2], [39, 8, 13]], [[40, -20, 2], [40, 18, -2], [40, 2, 13]], [[54, -13, -1], [54, 9, 0], [54, -3, 9]], [[39, -17, -7], [39, 21, -8], [39, 4, 14]], [[39, 12, 9], [40, 12, 6], [41, -4, 3]]];
 L.push({
   id: "beast-command", n: "Command", k: 2, T: 2.6, hit: 1, b: [288, 250, 192, 144], own: [39, 53], bare: [39, 40, 53, 54, 41], vs: ["Go to a space", "Hunt a group", "Attack a dungeon", "Defend a space", "Scatter"],
   w: ["An eagle spirit circles over your guardians and cries. A paw of war paint lights up above them: go there. They roar and run to the space you picked.", "The eagle cries, three claws of war paint light up: hunt. The guardians throw themselves at the enemy group.", "The eagle cries, a gate of war paint lights up: raid. The guardians storm the dungeon.", "The eagle cries, a shield of war paint lights up: guard. The guardians take their place around the space.", "The eagle cries, spread arrows of war paint light up: scatter. Every guardian runs off to another place."],
