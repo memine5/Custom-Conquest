@@ -1,6 +1,7 @@
 /* ===== The look of the game screen per deck (one copy for the page docs/ui-art.html and, later, the game). Needs docs/card-art/skin-kit.js and the kits before it =====
    UI[look] = {n name, w what it is, d = deck of its cards, f / fw / up letters of the titles, c = colours of the words {a titles, tx text, btn, tab, on tab that is open, st words on the strip, nx words on Next phase}, b / bd = rim and its shadow, g = calm ground of panels [top, bottom], dk = shade over the material for the top bar,
      mat(c, w, h) = the material fills a rectangle (the kit cuts it to shape), strip(c, w, h, a, t, X) = the hand area, tab(c, w, h, X, a, t), btn(c, w, h, X, a, t, i),
+     gd(c, w, h) = faint pattern on the calm grounds, back(c, w, h, e, a, t) = what looks out from behind a frame (both only if the look has them),
      orn(c, w, h, a, t, X) = ornament of 92 x 52, or bar(c, w, h, a, t, X) = the deck's own bar with X.v = its value, bw = its width}.
    uipaint(c, look, kind, w, h, a, t, X) draws one piece, its corner at 0, 0; a = how awake it is (0 still, 1 pointed at), t = seconds. It may stick out by UIM.
    kinds: strip, tab, btn, orn, bar, next (the same plate for every look), step (phase track, X.st 0 done, 1 now, 2 next), gold (X.col = kingdom), head (top bar), panel, pop, seat, half (battle window, X.s -1 left, 1 right), ground.
@@ -49,11 +50,11 @@ var UIP = {
     var x = X.me ? r - 1 : h / 2, y = h / 2, R = X.me ? r - 3.4 : h / 2 - 4; eoval(c, x, y, R + 4.6, R + 4.6, BA.o); eoval(c, x, y, R + 2.8, R + 2.8, X.col); eoval(c, x, y, R - 0.6, R - 0.6, BA.o); eoval(c, x, y, R - 2, R - 2, "#f2bf3e"); eoval(c, x, y, R * 0.56, R * 0.56, "#c88a1e", X.me ? 2.4 : 1.8); eoval(c, x - R * 0.36, y - R * 0.38, R * 0.18, R * 0.15, "#fff3b8");
   },
   head: function (c, K, w, h) { c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip(); K.mat(c, w, h); c.fillStyle = K.dk; c.fillRect(0, 0, w, h); var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(0,0,0,.28)"); g.addColorStop(0.5, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.35)"); c.fillStyle = g; c.fillRect(0, 0, w, h); c.restore(); c.fillStyle = BA.o; c.fillRect(0, h - 5, w, 7); c.fillStyle = K.bd; c.fillRect(0, h - 3.6, w, 4.2); c.fillStyle = K.b; c.fillRect(0, h - 3.6, w, 2.2); },
-  ground: function (c, K, w, h) { c.fillStyle = skgrad(c, h, [K.g[1], mapMix(K.g[1], "#000000", 0.35)]); c.fillRect(0, 0, w, h); c.fillStyle = BA.o; c.fillRect(0, 0, 4, h); c.fillStyle = K.bd; c.fillRect(1.4, 0, 2.4, h); },
+  ground: function (c, K, w, h) { c.fillStyle = skgrad(c, h, [K.g[1], mapMix(K.g[1], "#000000", 0.35)]); c.fillRect(0, 0, w, h); if (K.gd) { c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip(); K.gd(c, w, h); c.restore(); } c.fillStyle = BA.o; c.fillRect(0, 0, 4, h); c.fillStyle = K.bd; c.fillRect(1.4, 0, 2.4, h); },
   /* a frame of the material round a calm ground, e = how thick */
   panel: function (c, K, w, h, a, t, X) {
-    var e = X.e || 7, P = uicut(w, h, 8), Q = uiat(uicut(w - 2 * e, h - 2 * e, 5), e, e); skfill(c, P, 0, K.b, 3.4, BA.o); c.save(); c.beginPath(); [P, Q.slice().reverse()].forEach(function (L) { L.forEach(function (p, i) { c[i ? "lineTo" : "moveTo"](p[0], p[1]); }); c.closePath(); }); c.clip("evenodd"); K.mat(c, w, h, 1); c.restore();
-    skfill(c, Q, 0, skgrad(c, h, K.g), 2.6, BA.o); skfill(c, uiat(uicut(w - 2 * e - 5, h - 2 * e - 5, 4), e + 2.5, e + 2.5), 0, null, 1.3, K.bd); skfill(c, uicut(w, h, 8, 1.8), 0, null, 1.2, "rgba(255,255,255,.28)");
+    var e = X.e || 7, P = uicut(w, h, 8), Q = uiat(uicut(w - 2 * e, h - 2 * e, 5), e, e); if (K.back) K.back(c, w, h, e, a, t); skfill(c, P, 0, K.b, 3.4, BA.o); c.save(); c.beginPath(); [P, Q.slice().reverse()].forEach(function (L) { L.forEach(function (p, i) { c[i ? "lineTo" : "moveTo"](p[0], p[1]); }); c.closePath(); }); c.clip("evenodd"); K.mat(c, w, h, 1); c.restore();
+    skfill(c, Q, 0, skgrad(c, h, K.g), 2.6, BA.o); if (K.gd) { uiclip(c, Q, 0, function () { K.gd(c, w, h); }); skfill(c, Q, 0, null, 2.6, BA.o); } skfill(c, uiat(uicut(w - 2 * e - 5, h - 2 * e - 5, 4), e + 2.5, e + 2.5), 0, null, 1.3, K.bd); skfill(c, uicut(w, h, 8, 1.8), 0, null, 1.2, "rgba(255,255,255,.28)");
     if (X.hot) uiclip(c, Q, 0, function () { c.fillStyle = "rgba(255,255,255," + 0.07 * a + ")"; c.fillRect(0, 0, w, h); });
     [[e / 2 + 1, e / 2 + 1], [w - e / 2 - 1, e / 2 + 1], [e / 2 + 1, h - e / 2 - 1], [w - e / 2 - 1, h - e / 2 - 1]].forEach(function (p, i) { if (K.cor) { c.save(); c.translate(p[0], p[1]); K.cor(c, i); c.restore(); } else uirivet(c, p[0], p[1], 3, K.b); });
   },

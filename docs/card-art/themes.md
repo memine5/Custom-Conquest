@@ -370,3 +370,5 @@ The whole card is made of the material, own outline, a calm area for the text; n
 - Long cards (Master Builder, Watchtowers, Lightning rod, Dungeon Deed) get a wider card in the game. Setting "Deck look" (Gameplay), apart from Enhanced visuals, on for PC and phones. Button sounds per deck: later.
 - Salt = sunken altar plus things of the deep; Smoke cards and screen = bold outlined smoke like the ball of the draw scene.
 - A closed hand still shows the names of the cards, and is no higher for it (96): one low row, the cards tucked behind it.
+- Settings leaves the Codex: its own button next to Codex and its own window (on a phone in the Menu). In the game with part 2.
+- Stone screen = castle wall with battlements (hand, tabs, boxes), no blueprints (they are on the cards), no golem: a builder's crane that lifts a block. Smoke cards fade towards the middle like the smoke on the map. Beast = wood grain with knots on every empty space. Blood = small mouths and tendrils.
