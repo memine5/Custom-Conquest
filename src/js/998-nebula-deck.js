@@ -635,7 +635,7 @@ var NBSIG = "";
     r0.apply(this, arguments);
     try {
       var old = document.getElementById("starlayer");
-      if (!G || !G.fx || !G.fx.nb || !G.fx.nb.some(function (s) { return s && s.st && Object.keys(s.st).length; })) {
+      if (!G || !G.fx || !G.fx.nb || mtOn() || !G.fx.nb.some(function (s) { return s && s.st && Object.keys(s.st).length; })) {
         if (old) old.remove();
         NBSIG = "";
         return;

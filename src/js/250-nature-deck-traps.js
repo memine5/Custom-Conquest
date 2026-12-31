@@ -60,7 +60,9 @@ function expireSummons() {
 }
 function drawTrapIcons() {
   if (!tokG || !G) return;
-  if (G.win && G.win.m.koth && G.win.hill >= 0 && !fogged(G.win.hill)) {
+  /* on the painted map the flag, clouds and Traps are part of the picture (998-map-things) */
+  var mt = mtOn();
+  if (!mt && G.win && G.win.m.koth && G.win.hill >= 0 && !fogged(G.win.hill)) {
     var hc = cells[G.win.hill],
       ht = el(
         "text",
@@ -118,7 +120,7 @@ function drawTrapIcons() {
     ["rot", "🦠", "Miasma", "#4a2e5a", "have -1 to their next attack roll"],
   ].forEach(function (mk2) {
     ((G.fx && G.fx[mk2[0]]) || []).forEach(function (m) {
-      if (G.turn < m.t || G.turn > m.t + 2 || fogged(m.at)) return;
+      if (mt || G.turn < m.t || G.turn > m.t + 2 || fogged(m.at)) return;
       var c = cells[m.at];
       if (!c) return;
       var gx = c.p[0] + 16,
@@ -159,7 +161,7 @@ function drawTrapIcons() {
   G.traps.forEach(function (t) {
     if (t.hid && t.o !== acting && !shownTo(t, acting)) return;
     var c = cells[t.at];
-    if (!c || fogged(t.at)) return;
+    if (!c || fogged(t.at) || (mt && mlKit().TRAPIT[t.t])) return;
     var ti = (tcnt[t.at] = (tcnt[t.at] || 0) + 1);
     ti--;
     var x = c.p[0] - 16 - Math.floor(ti / 3) * 11,

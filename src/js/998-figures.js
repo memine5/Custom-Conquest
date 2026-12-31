@@ -14,7 +14,7 @@ var FIG = { kit: null, node: {}, n: 0, dir: {}, look: {}, sel: {} },
     foot: [-36, -66, 35], fighter: [-54, -68, 58], wizard: [-24, -68, 38], rogue: [-51, -54, 51], priest: [-38, -54, 46], warship: [-56, -64, 67], monster: [-37, -58, 66],
     siege: [-47, -51, 64], storm: [-50, -49, 52], dragon: [-64, -71, 64], general: [-70, -74, 58], raider: [-70, -72, 58], infiltrator: [-62, -62, 72], lich: [-52, -69, 52],
     archmage: [-56, -67, 58], airship: [-72, -72, 62], maelstrom: [-68, -77, 69], hydra: [-76, -87, 70], chimera: [-73, -64, 52], juggernaut: [-64, -74, 72], abomination: [-47, -61, 51],
-    gskel: [-41, -62, 39], ggolem: [-56, -61, 60], gspider: [-60, -33, 60], gslime: [-51, -65, 52], gghost: [-56, -49, 49], gmimic: [-37, -37, 37], ggoblin: [-43, -51, 48],
+    gskel: [-41, -62, 39], ggolem: [-56, -61, 60], gspider: [-60, -33, 60], gslime: [-51, -65, 52], gghost: [-56, -49, 49], gmimic: [-37, -37, 37], ggoblin: [-43, -51, 48], goblin: [-102, -72, 48],
     gwolf: [-70, -68, 72], gsentry: [-53, -76, 54], firstguardian: [-66, -76, 62], abherald: [-24, -51, 53], abvessel: [-50, -67, 52], abmanif: [-61, -81, 56], faceless: [-58, -82, 58],
   },
   FIGLOOKS = ["gskel", "ggolem", "gspider", "gslime", "gghost", "gmimic", "ggoblin", "gwolf", "gsentry"];
@@ -51,6 +51,7 @@ function figOf(u, o, d) {
     });
     return { id: gl, col: c, sh: "ram", z: 0.27 * (K.GSIZE[top] || 1), big: false, ring: isSeat(o) ? c : o === CRS ? K.GCOR : "#9a9388" };
   }
+  if (d === "goblin") return { id: d, col: nt ? K.GNEU : col, sh: "ram", z: 0.31, big: false, ring: nt ? "" : col };
   if (isCastle({ def: d }) || CRDEFS[d]) return null;
   if (BOSSDEFS[d]) {
     A = d.slice(5);

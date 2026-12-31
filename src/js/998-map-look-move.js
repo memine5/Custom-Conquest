@@ -69,12 +69,13 @@ function mlRunSoon(C, was, ch) {
 function mlPartSoon(C, was) {
   var L = [];
   C.forEach(function (q, n) {
-    if (was[n] && was[n].fog && !q.fog && !q.smk) L.push(n);
+    if (was[n] && was[n].fog && !q.fog && !q.smk && !q.veil) L.push(n);
   });
   if (!L.length || L.length > MLRMAX || !mlMoveOk()) return;
   L.forEach(function (n) {
     var a = mlSheet(n, 24);
     a.k = "fog";
+    if (was[n].veil) a.q = Object.assign({}, a.q, { veil: 1 });
     mlKit().fogPart(a.c, a.q, 0);
     mlGo(a, 0);
   });

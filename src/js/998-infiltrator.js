@@ -225,7 +225,7 @@ function ifDraw() {
     return ifMine(e.o, acting);
   });
   var ref = document.getElementById("roadlayer") || (typeof tokG !== "undefined" && tokG);
-  if (!T.length || !ref || !ref.parentNode) return;
+  if (!T.length || !ref || !ref.parentNode || mtOn()) return;
   var g = el("g", { id: "traillayer", "pointer-events": "none" });
   ref.parentNode.insertBefore(g, ref);
   T.forEach(function (e) {

@@ -885,6 +885,10 @@ window.RealmSmoke = {
         z = +z;
         if (z === from || !cells[z] || !smkBsHit(from, z, acting)) return;
         var g = el("g", { class: "bs-mark" }, tokG);
+        if (mtOn()) {
+          mtDagger(g, z);
+          return;
+        }
         el("path", { d: cells[z].d, fill: "rgba(255,90,40,.14)", stroke: "#ff5a28", "stroke-width": 4, "stroke-dasharray": "8 5", "pointer-events": "none" }, g);
         var t = el("text", { x: cells[z].p[0], y: cells[z].p[1] - 18, "text-anchor": "middle", "font-size": 16, "pointer-events": "none" }, g);
         t.textContent = "🗡️";

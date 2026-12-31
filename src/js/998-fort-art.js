@@ -27,6 +27,7 @@ function fortPic(g, x, y, col) {
 function fortDraw() {
   if (!G || !tokG || !tokG.parentNode) return;
   var by = {},
+    mt = mtOn(),
     cb = typeof SETST !== "undefined" && SETST && SETST.cb ? 1 : 0;
   G.units.forEach(function (u) {
     if (u.dead || u.def !== "fort" || !cells[u.at] || fogged(u.at) || hidU(u)) return;
@@ -49,20 +50,20 @@ function fortDraw() {
           return "," + e.o + F[e.o].c + (e.hp < e.mx ? "h" + e.hp : "");
         }).join("");
       })
-      .join("|") + (cb ? "#" : "");
+      .join("|") + (cb ? "#" : "") + (mt ? "m" : "");
   var L = document.getElementById("fortlayer");
   if (sig === FORTSIG && ((L && L.isConnected) || !Object.keys(by).length)) return;
   FORTSIG = sig;
   if (L) L.remove();
-  if (!Object.keys(by).length) return;
+  if (!Object.keys(by).length || (mt && !cb)) return;
   L = el("g", { id: "fortlayer", "pointer-events": "none" });
   tokG.parentNode.insertBefore(L, tokG);
   Object.keys(by).forEach(function (n) {
     by[n].forEach(function (e, i) {
       var p = fortPos(+n, i),
         g = el("g", { class: "fortart", "data-fort": n + "|" + e.o }, L);
-      fortPic(g, p[0], p[1], F[e.o].c);
-      if (e.hp < e.mx) el("text", { class: "lbl", x: p[0], y: p[1] + 17, style: "font-size:9px;font-weight:700" }, g).textContent = "\u2665" + e.hp;
+      if (!mt) fortPic(g, p[0], p[1], F[e.o].c);
+      if (!mt && e.hp < e.mx) el("text", { class: "lbl", x: p[0], y: p[1] + 17, style: "font-size:9px;font-weight:700" }, g).textContent = "\u2665" + e.hp;
       if (cb) el("text", { class: "cbnum", x: p[0] + 12, y: p[1] + 10 }, g).textContent = String(e.o);
     });
   });

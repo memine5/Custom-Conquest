@@ -553,7 +553,7 @@ var BSSIG = "";
     r0.apply(this, arguments);
     try {
       var old = document.getElementById("lairlayer");
-      if (!G || !G.bs) {
+      if (!G || !G.bs || mtOn()) {
         if (old) old.remove();
         BSSIG = "";
         return;

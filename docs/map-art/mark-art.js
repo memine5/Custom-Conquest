@@ -18,12 +18,19 @@ IT.tornbanner = { w: 8, h: 29, f: function (c, o, d) {
   MP(c, "M-6-24.6L8-25.8L7.4-9L4.6-13L3-6L.4-11L-2-4L-4-10L-6.6-8Z", o, 1.6); MP(c, "M4-25.4L8-25.8L7.4-9L4.6-13Z", D, 0); MP(c, "M-3.4-20L-1-20.4L-1.6-15.4L-4-16Z", D, 0.9);
   MP(c, "M1-30.6L-1.8-27H4Z", "#efe6cf", 1.1);
 } };
+/* the lair while its boss is away: the banner lies on the ground */
+IT.fallenbanner = { w: 15, h: 9, f: function (c, o) { c.fillStyle = "rgba(20,14,30,.26)"; c.beginPath(); c.ellipse(1, 2, 15, 5, 0, 0, 6.283); c.fill(); MT(c, "M-15 3L13-6", "#5d4530", 2.3); MP(c, "M-9-1L7-6.4L12-1L8.6 1.4L10 5L4 4L1 7L-3 4L-7 5Z", o, 1.6); MP(c, "M7-6.4L12-1L8.6 1.4L10 5L4 4L5-1Z", mapMix(o, "#140e1e", 0.32), 0); } };
 /* the name on a slab of stone */
-IT.nameplate = { w: 24, h: 14, f: function (c, o, t) {
-  c.font = "700 8.6px Georgia,'Times New Roman',serif"; var w = Math.max(16, c.measureText(t).width / 2 + 6), m = "M" + -w;
+IT.nameplate = { w: 24, h: 14, f: function (c, o, d) {
+  /* back = turns until the boss is back: an hourglass and the number at the end of the slab */
+  var t = d.n || d, back = d.back > 0 ? d.back : 0;
+  c.font = "700 8.6px Georgia,'Times New Roman',serif"; var w = Math.max(16, c.measureText(t).width / 2 + 6 + (back ? 11 : 0)), m = "M" + -w, x = back ? -11 : 0;
   MS(c, w); MP(c, m + " 0L" + (-w + 1.6) + "-13L" + (-w + 7) + "-14.6H" + (w - 5) + "L" + (w - 0.6) + "-12L" + w + " 0Z", "#8f8992", 1.8); MP(c, m + " 0L" + (-w + 0.4) + "-3H" + (w - 0.2) + "L" + w + " 0Z", "#5f5a66", 0); ML(c, "M" + (-w + 3) + "-12L" + (-w + 7) + "-13H" + (w - 6), "#c9c4cc", 1.2);
-  MB(c, [[-w, -7], [w, -7]], 2.6, [o], 1.3); c.textAlign = "center"; c.lineJoin = "round"; c.strokeStyle = MAPINK; c.lineWidth = 2.6; c.strokeText(t, 0, -5.2); c.fillStyle = "#fff6e0"; c.fillText(t, 0, -5.2);
+  MB(c, [[-w, -7], [w, -7]], 2.6, [o], 1.3); c.textAlign = "center"; c.lineJoin = "round"; c.strokeStyle = MAPINK; c.lineWidth = 2.6; c.strokeText(t, x, -5.2); c.fillStyle = "#fff6e0"; c.fillText(t, x, -5.2);
+  if (back) { c.save(); c.translate(w - 12, -4); MP(c, "M-9.6-13H11.4V3H-9.6Z", "#efe6cf", 1.8); MP(c, "M-7.8-11H-1.4L-4.2-5L-1.4 1H-7.8L-5-5Z", "#d18a2e", 1.2); MT(c, "M-8.4-11.2H-.8M-8.4 1.2H-.8", "#7c5434", 1); c.font = "700 12.5px Georgia,'Times New Roman',serif"; c.fillStyle = "#2a1d16"; c.fillText(back, 5, -0.6, 11); c.restore(); }
 } };
+/* wreckage on the water */
+IT.warplanks = { w: 14, h: 9, f: function (c, o) { ML(c, "M-15 5Q-11 2-7 5T1 5T9 5T15 4", "#dff7fb", 1.8); MP(c, "M-14 1L3-6L6-2L-11 5Z", "#8a5f36", 1.6); MP(c, "M0 3L13-1L14 3L2 7Z", "#6f4a29", 1.6); MP(c, "M-6-3L5-7L8-3L4-1L6 2L0 0L-3 2Z", o, 1.5); } };
 /* a battlefield: a broken shield of the loser, a bent sword, a torn flag; blocks of the wall if a castle was in it */
 IT.warshield = { w: 10, h: 15, f: function (c, o) {
   MS(c, 9); c.save(); c.rotate(-0.22); MP(c, "M-8-13Q0-16.4 8-13V-5L5-2.6L3.4 1L.6-1.6L-2.6 1.6L-4-1.4Q-7.6-3-8-6Z", "#e4dcc8", 1.7); MP(c, "M-5.8-11.2Q0-13.6 5.8-11.2V-5.6L3-4L1.6-1.8L-.6-3.6L-2.6-1.6Q-5.4-3-5.8-6Z", o, 0.9); MP(c, "M8-13L3-9.6L5-7L1.4-4.6L5-2.6L8-5Z", "#2a2028", 0.8); c.restore();
@@ -62,21 +69,24 @@ IT.ribbon = { w: 17, h: 10, f: function (c, o, t) {
   MP(c, "M" + -w + "-8Q0-6.4 " + w + "-8V.6Q0 2.2 " + -w + " .6Z", A, 1.5); c.textAlign = "center"; c.lineJoin = "round"; if (o) { c.strokeStyle = MAPINK; c.lineWidth = 2.6; c.strokeText(t, 0, -0.9); } c.fillStyle = o ? "#fff6d8" : "#33261c"; c.fillText(t, 0, -0.9);
 } };
 
-/* the outline of a lair: one bold line in the deck colour around all its spaces */
+function lairPale(o) { return mapMix(mapMix(o, "#8f8992", 0.55), "#ffffff", 0.18); }
+/* the outline of a lair (b.away = its boss is not there: pale; b.away > 0 = turns until it is back): one bold line in the deck colour around all its spaces */
 function markGround(c, M, RM) {
-  M.builds.forEach(function (b) { if (b.k !== "lair") return; c.save(); c.lineJoin = "round"; [[MAPINK, 8.4], [b.o, 5.4], [mapMix(b.o, "#ffffff", 0.5), 1.4]].forEach(function (z) { RM.area(b.c, 3.2, -1, 6); c.strokeStyle = z[0]; c.lineWidth = z[1]; c.stroke(); }); c.restore(); });
+  M.builds.forEach(function (b) { if (b.k !== "lair") return; c.save(); c.lineJoin = "round"; (b.away === undefined ? [[MAPINK, 8.4], [b.o, 5.4], [mapMix(b.o, "#ffffff", 0.5), 1.4]] : [["rgba(35,26,38,.75)", 6.4], [lairPale(b.o), 3.8]]).forEach(function (z) { RM.area(b.c, 3.2, -1, 6); c.strokeStyle = z[0]; c.lineWidth = z[1]; c.stroke(); }); c.restore(); });
 }
+/* where a trap lies; b.i = the how manieth of its space */
+function trapSpot(b) { return [[-14, 14], [15, 15], [-17, -5], [17, -5]][(b.i || 0) % 4]; }
 /* places that scenery keeps away from: [x, y, radius] */
 function markClear(M) {
   var C = M.cells, out = [];
-  M.builds.forEach(function (b) { var p = C[b.c] && C[b.c].p; if (b.k === "war") out.push([p[0] - 13, p[1] - 10, 9], [p[0] + 14, p[1] - 9, 9], [p[0] + 13, p[1] + 14, 8]); if (b.k === "trap") out.push([p[0] - 14, p[1] + 13, 11]); if (b.k === "lair") lairRim(M, b).forEach(function (q) { out.push([q[0], q[1] - 6, 9]); }); });
+  M.builds.forEach(function (b) { var p = C[b.c] && C[b.c].p; if (b.k === "war") out.push([p[0] - 13, p[1] - 10, 9], [p[0] + 14, p[1] - 9, 9], [p[0] + 13, p[1] + 14, 8]); if (b.k === "trap") { var z = trapSpot(b); out.push([p[0] + z[0], p[1] + z[1] - 1, 11]); } if (b.k === "lair") lairRim(M, b).forEach(function (q) { out.push([q[0], q[1] - 6, 9]); }); });
   return out;
 }
 /* bones and banners along the outer edge of a lair, well apart from each other */
 function lairRim(M, b) {
   if (b.rim) return b.rim;
   var C = M.cells, out = [], low = null, k = 0;
-  mapEdges(C).forEach(function (e, i) {
+  (M.edges || mapEdges(C)).forEach(function (e, i) {
     var a = b.c.indexOf(e.c[0]) >= 0, z = e.c[1] !== undefined && b.c.indexOf(e.c[1]) >= 0; if (a === z || Math.hypot(e.a[0] - e.b[0], e.a[1] - e.b[1]) < 15) return;
     var q = C[a ? e.c[0] : e.c[1]], m = [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2], L = Math.hypot(q.p[0] - m[0], q.p[1] - m[1]) || 1, x = m[0] + ((q.p[0] - m[0]) / L) * 8, y = m[1] + ((q.p[1] - m[1]) / L) * 6 + 3;
     if (!low || m[1] > low[1]) low = [m[0], m[1] + 3]; if (out.some(function (o) { return Math.hypot(o[0] - x, o[1] - y) < 27; })) return;
@@ -89,8 +99,10 @@ function markItems(M, all) {
   var C = M.cells;
   M.builds.forEach(function (b) {
     var p = C[b.c] && C[b.c].p;
-    if (b.k === "lair") lairRim(M, b).forEach(function (q) { all.push([q[0], q[1], q[2], q[2] === "nameplate" ? 1 : 0.86, b.o, b.n]); });
-    if (b.k === "war") { all.push([p[0] - 14, p[1] - 5, "warflag", 0.9, b.o], [p[0] + 15, p[1] - 6, b.cas ? "wallrubble" : "warsword", b.cas ? 0.85 : 0.95, b.o], [p[0] + 13, p[1] + 17, "warshield", 0.9, b.o]); if (b.cas) all.push([p[0] - 14, p[1] + 14, "warsword", 0.85, b.o]); }
-    if (b.k === "trap") all.push([p[0] - 14, p[1] + 14, "trap", 0.84, b.o, b.t]);
+    if (b.k === "lair") lairRim(M, b).forEach(function (q) { var A = b.away !== undefined, o = A ? lairPale(b.o) : b.o; all.push([q[0], q[1] + (A && q[2] === "tornbanner" ? -2 : 0), A && q[2] === "tornbanner" ? "fallenbanner" : q[2], q[2] === "nameplate" ? 1 : 0.86, o, { n: b.n, back: b.away }]); });
+    /* b.age = turns since then: there is less and less left of it */
+    if (b.k === "war" && (b.sea || b.age)) { all.push([p[0] + 13, p[1] + 16, b.sea ? "warplanks" : "warshield", 0.9, b.o]); if (b.age < 2 || !b.age) all.push(b.sea ? [p[0] - 15, p[1] - 2, "warplanks", 0.75, b.o] : [p[0] + 15, p[1] - 6, b.cas ? "wallrubble" : "warsword", 0.85, b.o]); }
+    else if (b.k === "war") { all.push([p[0] - 14, p[1] - 5, "warflag", 0.9, b.o], [p[0] + 15, p[1] - 6, b.cas ? "wallrubble" : "warsword", b.cas ? 0.85 : 0.95, b.o], [p[0] + 13, p[1] + 17, "warshield", 0.9, b.o]); if (b.cas) all.push([p[0] - 14, p[1] + 14, "warsword", 0.85, b.o]); }
+    if (b.k === "trap") { var z = trapSpot(b); all.push([p[0] + z[0], p[1] + z[1], "trap", 0.84, b.o, b.t]); }
   });
 }

@@ -8885,6 +8885,7 @@ function mapArt(cv, M) {
   var stroke = function (col, w, dash) { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.stroke(); };
   var blob = function (x, y, r, col, s) { var p = [], i, m; for (i = 0; i < 8; i++) { var a = (i / 8) * 6.283, R = r * (0.72 + 0.5 * mapRnd(s + i)); p.push([x + Math.cos(a) * R * 1.35, y + Math.sin(a) * R * 0.8]); } c.beginPath(); for (i = 0; i <= 8; i++) { var u = p[i % 8], w = p[(i + 1) % 8]; m = [(u[0] + w[0]) / 2, (u[1] + w[1]) / 2]; i ? c.quadraticCurveTo(u[0], u[1], m[0], m[1]) : c.moveTo(m[0], m[1]); } c.fillStyle = col; c.fill(); };
 
+  var PL = M.plan || mapPlan(M);
   /* ---- sea: shallow at the coast, deep further out ---- */
   c.fillStyle = "#17496b"; c.fillRect(B[0], B[1], B[2], B[3]);
   [[86, "#1a5478"], [64, "#1f6388"], [46, "#287699"], [30, "#378fab"], [17, "#56afbd"]].forEach(function (q) { edges(coast); stroke(q[1], q[0]); });
@@ -8923,47 +8924,66 @@ function mapArt(cv, M) {
     c.restore();
   });
   RM.done();
-  var BM = { cells: C, builds: M.builds || [] };
+  var BM = { cells: C, edges: E, part: P, builds: PL.BM.builds.filter(function (b) { return !P || !b.k || buildNear(C, b, P); }) }, ways = PL.ways;
   effectGround(c, BM, E, RM); eventGround(c, BM, RM); markGround(c, BM, RM);
 
   seaPaint(c, M, E, k);
-  /* spaces at sea are often bent: there a point counts when it is inside the line and far enough from it */
-  var bent = function (q, x, y, d) { var v = q.v, on = false, i, j; for (i = 0, j = v.length - 1; i < v.length; j = i++) { var a = v[i], b = v[j], X = b[0] - a[0], Y = b[1] - a[1], L = X * X + Y * Y; if (a[1] > y !== b[1] > y && x < (X * (y - a[1])) / Y + a[0]) on = !on; if (L > 0.01) { var u = Math.max(0, Math.min(1, ((x - a[0]) * X + (y - a[1]) * Y) / L)); if (Math.hypot(a[0] + X * u - x, a[1] + Y * u - y) < d) return false; } } return on; };
-  var turns = function (q) { var v = q.v, s = q.dir > 0 ? 1 : -1; return v.some(function (a, i) { var b = v[(i + 1) % v.length], e = v[(i + 2) % v.length]; return s * ((b[0] - a[0]) * (e[1] - b[1]) - (b[1] - a[1]) * (e[0] - b[0])) < -1; }); };
-  var inside = function (q, x, y, d) { if (q.bent === undefined) q.bent = turns(q); if (q.bent) return bent(q, x, y, d); for (var i = 0, v = q.v, s = q.dir > 0 ? 1 : -1; i < v.length; i++) { var a = v[i], b = v[(i + 1) % v.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 0.01 && (s * ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]))) / L < d) return false; } return true; };
-  /* ---- roads and the other ways, see route-art.js ---- */
-  var ways = (M.ways || []).map(function (w) { return { k: w.k, o: w.o, last: w.last, K: wayCurve(w.c.map(function (i) { return C[i].p; }), { road: 3.5, trail: 3, pontoon: 3.5, roots: 3, wind: 6, slip: 5 }[w.k]) }; }), clear = (M.clear || []).concat(markClear(BM), eventClear(BM));
   if (ways.length) {
-    var W = { sea: function (x, y) { return !C.some(function (q) { return !q.s && inside(q, x, y, 0); }); } };
+    c.save(); c.beginPath(); C.forEach(function (q) { if (q.s) poly(q); }); c.clip(); wayPaint(c, ways.filter(function (w) { return w.k === "slip"; }), PL.W); c.restore();
+    wayPaint(c, ways.filter(function (w) { return w.k !== "wind" && w.k !== "slip"; }), PL.W);
+  }
+  var all = []; C.forEach(function (q) { if (q.sl && cvNear(q, P, 80)) all = all.concat(q.sl); });
+  /* the wind blows over the land, the banners stay readable in front of it */
+  var put2 = function (L) { itemsPaint(c, L, P); }, wind = ways.filter(function (w) { return w.k === "wind"; });
+  buildItems(BM, E, all); effectItems(BM, all, ways); markItems(BM, all); eventItems(BM, E, all);
+  put2(all.filter(function (q) { return q[2] !== "banner" && q[2] !== "ribbon"; })); domePaint(c, BM, E, RM); if (wind.length) wayPaint(c, wind); put2(all.filter(function (q) { return q[2] === "banner" || q[2] === "ribbon"; }));
+  if (!M.nocover) coverPaint(c, M, E); chalkPaint(c, BM, RM); c.restore();
+}
+/* spaces at sea are often bent: there a point counts when it is inside the line and far enough from it */
+var mapBent = function (q, x, y, d) { var v = q.v, on = false, i, j; for (i = 0, j = v.length - 1; i < v.length; j = i++) { var a = v[i], b = v[j], X = b[0] - a[0], Y = b[1] - a[1], L = X * X + Y * Y; if (a[1] > y !== b[1] > y && x < (X * (y - a[1])) / Y + a[0]) on = !on; if (L > 0.01) { var u = Math.max(0, Math.min(1, ((x - a[0]) * X + (y - a[1]) * Y) / L)); if (Math.hypot(a[0] + X * u - x, a[1] + Y * u - y) < d) return false; } } return on; };
+var mapTurns = function (q) { var v = q.v, s = q.dir > 0 ? 1 : -1; return v.some(function (a, i) { var b = v[(i + 1) % v.length], e = v[(i + 2) % v.length]; return s * ((b[0] - a[0]) * (e[1] - b[1]) - (b[1] - a[1]) * (e[0] - b[0])) < -1; }); };
+var mapInside = function (q, x, y, d) { if (q.bent === undefined) q.bent = mapTurns(q); if (q.bent) return mapBent(q, x, y, d); for (var i = 0, v = q.v, s = q.dir > 0 ? 1 : -1; i < v.length; i++) { var a = v[i], b = v[(i + 1) % v.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 0.01 && (s * ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]))) / L < d) return false; } return true; };
+/* everything that has to be known before painting: the curves of the ways, which spaces are bare, and the scenery of every space, which keeps clear of ways and things.
+   What was worked out stays on the spaces (q.sk, q.sl) and in M.memo; ch = the spaces whose scenery is not the same as before, they have to be painted again as a whole. */
+function mapPlan(M) {
+  var C = M.cells, E = M.edges || mapEdges(C), BM = { cells: C, builds: M.builds || [], edges: E }, memo = M.memo || {}, ch = [], x, y;
+  var W = { sea: function (x, y) { return !C.some(function (q) { return !q.s && Math.abs(q.p[0] - x) < 60 && Math.abs(q.p[1] - y) < 60 && mapInside(q, x, y, 0); }); } };
+  var curve = function (w) { var k = w.k + w.c.join(); return memo[k] || (memo[k] = wayCurve(w.c.map(function (i) { return C[i].p; }), WAYBEND[w.k])); };
+  C.forEach(function (q) { q.bare = q.clean || 0; });
+  BM.builds.forEach(function (b) { if (/^(burn|burnt|corrupt|growth|cinder|crater)$/.test(b.k)) [].concat(b.c).forEach(function (n) { C[n].bare = 1; }); });
+  /* ---- roads and the other ways, see route-art.js ---- */
+  var ways = (M.ways || []).map(function (w) { return { k: w.k, o: w.o, last: w.last, c: w.c, K: curve(w) }; }), clear = (M.clear || []).concat(markClear(BM), eventClear(BM), effectClear(BM));
+  if (ways.length) {
     /* a Root Bridge holds on to the edge of the land, the middle of the space stays free */
     ways.forEach(function (w) { if (w.k !== "roots") return; var a = -1, b = 0; w.K.forEach(function (p, i) { if (W.sea(p[0], p[1])) { if (a < 0) a = i; b = i; } }); if (a >= 0) w.K = w.K.slice(Math.max(0, a - 11), b + 12); });
-    c.save(); c.beginPath(); C.forEach(function (q) { if (q.s) poly(q); }); c.clip(); wayPaint(c, ways.filter(function (w) { return w.k === "slip"; }), W); c.restore();
-    wayPaint(c, ways.filter(function (w) { return w.k !== "wind" && w.k !== "slip"; }), W);
     ways.forEach(function (w) { if (w.k === "road" || w.k === "trail" || w.k === "roots") w.K.forEach(function (p, i) { if (i % 4 === 0) clear.push([p[0], p[1], w.k === "road" ? 7.5 : w.k === "roots" ? 10 : 7]); }); });
   }
   BM.builds.forEach(function (b) { if (b.k === "firewall") for (var j = 0, a = C[b.a].p, z = C[b.b].p; j <= 12; j++) clear.push([a[0] + ((z[0] - a[0]) * j) / 12, a[1] + ((z[1] - a[1]) * j) / 12, 9]); });
   /* ---- scenery: along the edges, whole inside its space, never in the middle, low things in front ---- */
-  var all = seaBuoys(C, inside);
   C.forEach(function (q, n) {
-    if (q.s || !cvNear(q, P, 70)) return;
+    var all = [], near = clear.filter(function (z) { return Math.abs(z[0] - q.p[0]) < 40 && Math.abs(z[1] - q.p[1]) < 40; }), own = BM.builds.filter(function (b) { return b.c === n && /^(fort|worm|star)$/.test(b.k); }), lair = BM.builds.filter(function (b) { return b.k === "lair" && b.st && b.c.indexOf(n) >= 0; })[0];
+    /* the same surroundings give the same scenery: it is only worked out again when something here has changed */
+    var key = q.s ? "s" + (q.o || 0) : q.cap || q.bare ? "-" : [q.t, q.o || 0, q.inc, q.pay, q.bfx, q.open, lair ? lair.st : "", near.map(function (z) { return Math.round(z[0]) + "," + Math.round(z[1]) + "," + z[2]; }).join(";"), own.map(function (b) { return b.k + (b.x || 0) + "," + (b.y || 0); }).join()].join("|");
+    if (key === q.sk) return;
+    q.sk = key; q.sl = all; ch.push(n);
+    if (q.s) { seaBuoys([q], mapInside, n).forEach(function (z) { all.push(z); }); return; }
     if (q.cap || q.bare) return;
-    var near = clear.filter(function (z) { return Math.abs(z[0] - q.p[0]) < 40 && Math.abs(z[1] - q.p[1]) < 40; }), kept = function (x, y, w, h) { return near.some(function (z) { return Math.abs(z[0] - x) < w * 0.8 + z[2] && z[1] > y - h * 0.45 - z[2] && z[1] < y + z[2]; }); };
-    var lair = BM.builds.filter(function (b) { return b.k === "lair" && b.c.indexOf(n) >= 0; })[0];
+    var kept = function (x, y, w, h) { return near.some(function (z) { return Math.abs(z[0] - x) < w * 0.8 + z[2] && z[1] > y - h * 0.45 - z[2] && z[1] < y + z[2]; }); };
     var S = (lair ? lairScen(lair.st) : SCEN[q.t] || SCEN.plains).map(function (z) { return z.split(" "); }), put = [], j, r, pad = q.o ? 6 : 4, hm = !!lair || /^(h-|dun)/.test(q.t), use = {}, gap = hm ? 13 : 9;
     BM.builds.forEach(function (b) { if (b.c === n && b.k === "fort") put.push([q.p[0] + (b.x || 0), q.p[1] + (b.y || 0) - 4, 17], [q.p[0] + (b.x || 0), q.p[1] + (b.y || 0) - 16, 15]); if (b.c === n && b.k === "worm") { var w = wormSpot(q); put.push([w[0], w[1], 14], [w[0], w[1] + 8, 13]); } if (b.c === n && b.k === "star") put.push([q.p[0] - 14, q.p[1] - 8, 13], [q.p[0] - 14, q.p[1] + 2, 13], [q.p[0] - 14, q.p[1] - 18, 11]); });
     /* the banner of the region stands at the back, away from the middle */
     if (q.inc !== undefined) {
-      var bw = null, sc = 0.86; for (r = 0; r < 40; r++) for (j = 0; j < 17; j++) { var a0 = -1.5708 + (j % 2 ? 1 : -1) * Math.ceil(j / 2) * 0.12, X0 = q.p[0] + Math.cos(a0) * r, Y0 = q.p[1] + Math.sin(a0) * r + 8; if (inside(q, X0 - 11 * sc, Y0 - 19 * sc, 1) && inside(q, X0 + 11 * sc, Y0 - 19 * sc, 1) && (!bw || Y0 < bw[1] - 0.5 || (Y0 < bw[1] + 0.5 && Math.abs(X0 - q.p[0]) < Math.abs(bw[0] - q.p[0])))) bw = [X0, Y0]; }
+      var bw = null, sc = 0.86; for (r = 0; r < 40; r++) for (j = 0; j < 17; j++) { var a0 = -1.5708 + (j % 2 ? 1 : -1) * Math.ceil(j / 2) * 0.12, X0 = q.p[0] + Math.cos(a0) * r, Y0 = q.p[1] + Math.sin(a0) * r + 8; if (mapInside(q, X0 - 11 * sc, Y0 - 19 * sc, 1) && mapInside(q, X0 + 11 * sc, Y0 - 19 * sc, 1) && (!bw || Y0 < bw[1] - 0.5 || (Y0 < bw[1] + 0.5 && Math.abs(X0 - q.p[0]) < Math.abs(bw[0] - q.p[0])))) bw = [X0, Y0]; }
       bw = bw || [q.p[0], q.p[1]]; put.push([bw[0], bw[1] - 6, 16]); put.push([bw[0], bw[1] + 6, 12]); all.push([bw[0], bw[1], "banner", sc, q.pay || 0, q.inc]); if (q.bfx) { all.push([bw[0], bw[1] + 3, "ribbon", sc, q.pay || 0, q.bfx]); put.push([bw[0] - 9, bw[1] + 6, 12], [bw[0] + 9, bw[1] + 6, 12]); }
     }
     /* first the thing the terrain is known for, at the back and as big as it fits; then smaller things all around */
     var free = function (x, y, w) { return !put.some(function (o) { return Math.abs(o[0] - x) < (o[2] + w) * 0.9 && Math.abs(o[1] - y) < gap; }); };
     var big = S[0][0], bt = IT[big], bs = 0, bx, by;
-    for (r = big === "vault" ? 1.4 : 0.86; r > 0.44 && !bs; r -= 0.06) for (j = 0; j < 27 && !bs; j++) { bx = q.p[0] + (j % 9 - 4) * 4 * (mapRnd(n) < 0.5 ? -1 : 1); by = q.p[1] - (big === "vault" ? 1 : 6) - 3 * Math.floor(j / 9); if (inside(q, bx - bt.w * r, by, pad) && inside(q, bx + bt.w * r, by, pad) && inside(q, bx, by - bt.h * r, pad - 1) && !kept(bx, by, bt.w * r, bt.h * r) && free(bx, by, bt.w * r)) bs = r; }
+    for (r = big === "vault" ? 1.4 : 0.86; r > 0.44 && !bs; r -= 0.06) for (j = 0; j < 27 && !bs; j++) { bx = q.p[0] + (j % 9 - 4) * 4 * (mapRnd(n) < 0.5 ? -1 : 1); by = q.p[1] - (big === "vault" ? 1 : 6) - 3 * Math.floor(j / 9); if (mapInside(q, bx - bt.w * r, by, pad) && mapInside(q, bx + bt.w * r, by, pad) && mapInside(q, bx, by - bt.h * r, pad - 1) && !kept(bx, by, bt.w * r, bt.h * r) && free(bx, by, bt.w * r)) bs = r; }
     if (bs) { put.push([bx, by, bt.w * bs]); all.push([bx, by, big === "vault" && q.open ? "openvault" : big, bs, q.o]); use[big] = 2; }
     for (j = 0; j < 16; j++) {
       var a = (j * 5 % 16) / 16 * 6.283 + mapRnd(n) * 2, dx = Math.cos(a), dy = Math.sin(a), T = S[dy > 0.3 ? 1 : 0], id = hm ? T.slice().sort(function (a, b) { return (use[a] || 0) - (use[b] || 0); })[0] : T[Math.floor(mapRnd(n * 5 + j * 3) * T.length)], t = IT[id], z = 0.62 + 0.14 * mapRnd(n * 3 + j), w = t.w * z, h = t.h * z, ok = false;
-      for (r = 38; r > 13 && !ok; r -= 1) { x = q.p[0] + dx * r; y = q.p[1] + dy * r + h * 0.35; ok = inside(q, x - w, y, pad) && inside(q, x + w, y, pad) && inside(q, x, y - h, pad - 1) && inside(q, x, y + 1, pad); }
+      for (r = 38; r > 13 && !ok; r -= 1) { x = q.p[0] + dx * r; y = q.p[1] + dy * r + h * 0.35; ok = mapInside(q, x - w, y, pad) && mapInside(q, x + w, y, pad) && mapInside(q, x, y - h, pad - 1) && mapInside(q, x, y + 1, pad); }
       if (!ok) continue;
       /* the units stand in the middle */
       if (Math.abs(x - q.p[0]) < 9 + w && y > q.p[1] - 9 && y - h < q.p[1] + 13) continue;
@@ -8972,12 +8992,16 @@ function mapArt(cv, M) {
       if (put.length > 6) break;
     }
   });
-  /* the wind blows over the land, the banners stay readable in front of it */
-  var put2 = function (L) { L.sort(function (a, b) { return a[1] - b[1]; }).forEach(function (q) { c.save(); c.translate(q[0], q[1]); c.scale(q[3], q[3]); IT[q[2]].f(c, q[4], q[5]); c.restore(); }); }, wind = ways.filter(function (w) { return w.k === "wind"; });
-  buildItems(BM, E, all); effectItems(BM, all, ways); markItems(BM, all); eventItems(BM, E, all);
-  put2(all.filter(function (q) { return q[2] !== "banner" && q[2] !== "ribbon"; })); domePaint(c, BM, E, RM); if (wind.length) wayPaint(c, wind); put2(all.filter(function (q) { return q[2] === "banner" || q[2] === "ribbon"; }));
-  if (!M.nocover) coverPaint(c, M, E); chalkPaint(c, BM, RM); c.restore();
+  return { BM: BM, ways: ways, W: W, ch: ch };
 }
+/* does a thing reach into the part that is painted */
+function buildNear(C, b, P) { if (b.e) return true; return [].concat(b.c === undefined ? [] : b.c, b.a === undefined ? [] : b.a, b.b === undefined ? [] : b.b).some(function (n) { return C[n] && cvNear(C[n], P, 110); }); }
+/* things of a list [x, y, name, size, colour, data], from back to front */
+function itemPaint(c, q) { c.save(); c.translate(q[0], q[1]); c.scale(q[3], q[3]); IT[q[2]].f(c, q[4], q[5]); c.restore(); }
+function itemsPaint(c, L, P) { L.sort(function (a, b) { return a[1] - b[1]; }).forEach(function (q) { if (!P || q[2] === "starlink" || (q[0] > P[0] - 40 && q[0] < P[0] + P[2] + 40 && q[1] > P[1] - 30 && q[1] < P[1] + P[3] + 80)) itemPaint(c, q); }); }
+/* everything that stands because of these builds, without painting it: for the moments when something new grows (998-map-things-move) */
+function buildList(C, B, E) { var all = [], D = { cells: C, builds: B, edges: E }; buildItems(D, E, all); effectItems(D, all, []); markItems(D, all); eventItems(D, E, all); return all; }
+var WAYBEND = { road: 3.5, trail: 3, pontoon: 3.5, roots: 3, wind: 6, slip: 5 };
 var MAPDEEP = "#0a2236";
 function seaEdge(c, A, B) {
   var x0 = A[0], y0 = A[1], x1 = A[0] + A[2], y1 = A[1] + A[3], d = 46, m = Math.max(1, x0 - B[0]);
@@ -8992,7 +9016,7 @@ function seaEdge(c, A, B) {
    the shape of its tile (for the ground), done() = lines between spaces, one band in the owner's colour around touching spaces, outline}. The side wall has the colour of
    the kingdom that holds the whole region, else a dark version of the ground. A dungeon joins the region it shares the longest border with. */
 function mapRims(c, C, E, poly, stroke, P0) {
-  var R = {}, INK = "#231a26", of = [], K = function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); };
+  var R = {}, INK = "#231a26", of = [], TL = rimTools(c, C), loops = TL.loops, path = TL.path;
   C.forEach(function (q, n) { if (!q.s && q.t !== "dungeon") of[n] = "r" + q.r; });
   /* dungeons, again and again until those behind another dungeon have found their region too */
   for (var t = 0; t < 4; t++) {
@@ -9000,20 +9024,6 @@ function mapRims(c, C, E, poly, stroke, P0) {
     Object.keys(near).forEach(function (n) { of[n] = Object.keys(near[n]).sort(function (a, b) { return near[n][b] - near[n][a]; })[0]; });
   }
   C.forEach(function (q, n) { if (q.s) return; var k = (of[n] = of[n] || "d" + n); (R[k] = R[k] || []).push(n); });
-  var fwd = function (q) { return q.dir > 0 ? q.v : q.v.slice().reverse(); };
-  var loops = function (L) {
-    var D = {}, st = {}, out = []; L.forEach(function (n) { var v = fwd(C[n]); v.forEach(function (a, i) { var b = v[(i + 1) % v.length]; if (K(a) !== K(b)) D[K(a) + "|" + K(b)] = [a, b]; }); });
-    Object.keys(D).forEach(function (k) { var z = k.split("|"); if (!D[z[1] + "|" + z[0]]) (st[z[0]] = st[z[0]] || []).push(D[k]); });
-    Object.keys(st).forEach(function (k) { while (st[k].length) { var p = [], e = st[k].pop(), g = 0; while (e && g++ < 999) { p.push(e[0]); var nx = st[K(e[1])]; e = nx && nx.pop(); } if (p.length > 2) out.push(p); } });
-    return out;
-  };
-  var path = function (P, d, dy, r) {
-    var n = P.length, N = P.map(function (a, i) { var b = P[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; });
-    var V = P.map(function (a, i) { var u = N[(i + n - 1) % n], w = N[i], s = Math.max(0.45, 1 + u[0] * w[0] + u[1] * w[1]); return [a[0] + (d * (u[0] + w[0])) / s, a[1] + (d * (u[1] + w[1])) / s + (dy || 0)]; });
-    var m = function (i) { var a = V[i % n], b = V[(i + 1) % n]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }, z = m(0); c.moveTo(z[0], z[1]);
-    for (var i = 1; i <= n; i++) { var b = V[i % n], e = m(i % n), q = m(i - 1); c.arcTo(b[0], b[1], e[0], e[1], Math.min(r, 0.8 * Math.hypot(b[0] - q[0], b[1] - q[1]), 0.8 * Math.hypot(b[0] - e[0], b[1] - e[1]))); c.lineTo(e[0], e[1]); }
-    c.closePath();
-  };
   /* only the tiles that reach into the part that is painted */
   var KS = Object.keys(R).filter(function (k) { return R[k].some(function (n) { return cvNear(C[n], P0, 74); }); });
   var LP = {}; KS.forEach(function (k) { LP[k] = loops(R[k]); });
@@ -9026,7 +9036,7 @@ function mapRims(c, C, E, poly, stroke, P0) {
   KS.forEach(function (k) { var g = col(k); for (var j = 0; j <= 5; j++) { shape(k, D0, UP + H - (j * H) / 5, 6); c.fillStyle = mapMix(g, "#17121c", 0.52 - j * 0.03); c.fill(); } });
   return {
     /* the outline of any set of spaces as a path: d = further in, dy = lower, r = roundness */
-    area: function (L, d, dy, r) { c.beginPath(); loops(L).forEach(function (P) { path(P, d, dy, r || 6); }); },
+    area: TL.area,
     each: function (f) { KS.forEach(function (k) { c.save(); shape(k, D0, UP, 6); c.clip(); R[k].forEach(f); c.restore(); }); },
     done: function () {
       KS.forEach(function (k) {
@@ -9045,6 +9055,25 @@ function mapRims(c, C, E, poly, stroke, P0) {
       });
     },
   };
+}
+/* outlines of sets of spaces, for this canvas: loops(list) = closed lines, path(line, d, dy, r) = one of them with round corners, area(list, d, dy, r) = the whole set */
+function rimTools(c, C) {
+  var K = function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); };
+  var fwd = function (q) { return q.dir > 0 ? q.v : q.v.slice().reverse(); };
+  var loops = function (L) {
+    var D = {}, st = {}, out = []; L.forEach(function (n) { var v = fwd(C[n]); v.forEach(function (a, i) { var b = v[(i + 1) % v.length]; if (K(a) !== K(b)) D[K(a) + "|" + K(b)] = [a, b]; }); });
+    Object.keys(D).forEach(function (k) { var z = k.split("|"); if (!D[z[1] + "|" + z[0]]) (st[z[0]] = st[z[0]] || []).push(D[k]); });
+    Object.keys(st).forEach(function (k) { while (st[k].length) { var p = [], e = st[k].pop(), g = 0; while (e && g++ < 999) { p.push(e[0]); var nx = st[K(e[1])]; e = nx && nx.pop(); } if (p.length > 2) out.push(p); } });
+    return out;
+  };
+  var path = function (P, d, dy, r) {
+    var n = P.length, N = P.map(function (a, i) { var b = P[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; });
+    var V = P.map(function (a, i) { var u = N[(i + n - 1) % n], w = N[i], s = Math.max(0.45, 1 + u[0] * w[0] + u[1] * w[1]); return [a[0] + (d * (u[0] + w[0])) / s, a[1] + (d * (u[1] + w[1])) / s + (dy || 0)]; });
+    var m = function (i) { var a = V[i % n], b = V[(i + 1) % n]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }, z = m(0); c.moveTo(z[0], z[1]);
+    for (var i = 1; i <= n; i++) { var b = V[i % n], e = m(i % n), q = m(i - 1); c.arcTo(b[0], b[1], e[0], e[1], Math.min(r, 0.8 * Math.hypot(b[0] - q[0], b[1] - q[1]), 0.8 * Math.hypot(b[0] - e[0], b[1] - e[1]))); c.lineTo(e[0], e[1]); }
+    c.closePath();
+  };
+  return { loops: loops, path: path, area: function (L, d, dy, r) { c.beginPath(); loops(L).forEach(function (P) { path(P, d, dy, r || 6); }); } };
 }
 
 /* ===== Homelands by deck and the dungeon as the First Guardian's vault (one copy for the review page and the game, see src/js/998-map-look.js) =====
@@ -9255,7 +9284,7 @@ WAYS.road = [
   },
 ];
 WAYS.pontoon = [
-  function (c, K, o, W) {
+  function (c, K, o, W, w) {
     /* only over the water, with its ends on the beach */
     var S = [], i, j; K.forEach(function (p, i) { S[i] = W.sea(p[0], p[1]); });
     for (i = 0; i < K.length; i++) { if (!S[i]) continue; for (j = i; j < K.length && S[j]; j++); var a = Math.max(0, i - 6), b = Math.min(K.length, j + 6), n; i = j;
@@ -9264,7 +9293,7 @@ WAYS.pontoon = [
       /* barrels hold it up */
       for (n = a + 7; n < b - 6; n += 9) [-1, 1].forEach(function (s) { var p = K[n], x = p[0] - p[3] * 8.4 * s, y = p[1] + p[2] * 8.4 * s, r = Math.atan2(p[3], p[2]); wayStone(c, x, y, r, 5.4, 5.6, "#8a5a33", 1.2); c.save(); c.translate(x, y); c.rotate(r); ML(c, "M-1-2.4V2.4M1.4-2.4V2.4", "#c9c2b4", 0.7); c.restore(); });
       for (n = a + 1; n < b; n += 5) { var p = K[n], r5 = Math.atan2(p[3], p[2]), h5 = 14.6 + 1.6 * mapRnd(n * 3); [3, 1.6].forEach(function (y) { wayStone(c, p[0], p[1] + y, r5, 5.4, h5, "#7a4e2a", 1.4); }); }
-      for (n = a + 1; n < b; n += 5) { var p = K[n]; wayStone(c, p[0], p[1], Math.atan2(p[3], p[2]) + (mapRnd(n + p[0]) - 0.5) * 0.12, 5, 14.6 + 1.6 * mapRnd(n * 3), ["#c79358", "#b78049", "#d6a56a"][Math.floor(mapRnd(n + 9) * 3)], 0.8); }
+      for (n = a + 1; n < b; n += 5) { var p = K[n]; wayStone(c, p[0], p[1], Math.atan2(p[3], p[2]) + (mapRnd(n + p[0]) - 0.5) * 0.12, 5, 14.6 + 1.6 * mapRnd(n * 3), (w && w.last ? ["#b9543a", "#a34430", "#cf6a48"] : ["#c79358", "#b78049", "#d6a56a"])[Math.floor(mapRnd(n + 9) * 3)], 0.8); }
       /* ropes and posts, the posts with caps in the owner's colour */
       [-6.6, 6.6].forEach(function (z) { wayLine(c, K, z, MAPINK, 2, a, b); wayLine(c, K, z, "#f0ddae", 0.9, a, b); for (n = a + 1; n < b; n += 11) { var p = K[n]; MP(c, "M" + (p[0] - p[3] * z - 1.6) + " " + (p[1] + p[2] * z) + "a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0Z", o, 0.9); } });
     }
@@ -9327,35 +9356,49 @@ function towerDraw(c, x, y, r, h, o, roof, S) {
 var STONE = ["#c4beb3", "#a39d93"];
 /* one straight piece of a wall, from (-x, -y) to (x, y) around its middle: the walk on top has the owner's colour, big battlements */
 IT.wallpiece = { w: 14, h: 14, f: function (c, o, d) {
-  var x = d[0], y = d[1], L = Math.hypot(x, y) * 2, ux = (x * 2) / L, uy = (y * 2) / L, at = function (u, v) { return [-x + ux * u - uy * v, -y + uy * u + ux * v]; }, bar = function (a, b, v0, v1) { return [at(a, v0), at(b, v0), at(b, v1), at(a, v1)]; }, t = 3.1, h = 4, n = Math.max(1, Math.round((L - 7) / 10)), i, m = [];
+  var x = d[0], y = d[1], dm = d[2] || 0, L = Math.hypot(x, y) * 2, ux = (x * 2) / L, uy = (y * 2) / L, at = function (u, v) { return [-x + ux * u - uy * v, -y + uy * u + ux * v]; }, bar = function (a, b, v0, v1) { return [at(a, v0), at(b, v0), at(b, v1), at(a, v1)]; }, t = 3.1, h = 4, n = Math.max(1, Math.round((L - 7) / 10)), i, m = [], S = dm ? mapMix(STONE[1], "#5a4c46", 0.25 * dm) : STONE[1], g0 = L * 0.34, g1 = L * 0.7;
   c.fillStyle = "rgba(20,14,30,.28)"; c.beginPath(); bar(0, L, -t - 1, t + 1).forEach(function (p, i) { c[i ? "lineTo" : "moveTo"](p[0] + 1.6, p[1] + 2.4); }); c.fill();
-  boxDraw(c, bar(0, L, -t, t), 0, h, o, STONE[1]);
+  /* below a third of its HP a wall has a gap full of rubble */
+  var P = dm > 1 && L > 13 ? [[0, g0], [g1, L]] : [[0, L]]; if (uy < 0) P.reverse(); P.forEach(function (q) { boxDraw(c, bar(q[0], q[1], -t, t), 0, h, o, S); });
   for (i = 0; i < n; i++) m.push(L / 2 + (i - (n - 1) / 2) * 10);
-  if (uy < 0) m.reverse(); m.forEach(function (u) { boxDraw(c, bar(u - 2.9, u + 2.9, -t, t), h, 2.8, STONE[0], STONE[1]); });
+  if (uy < 0) m.reverse(); m.forEach(function (u, i) { if (dm > 1 && (u + 2.9 > g0 && u - 2.9 < g1)) return; boxDraw(c, bar(u - 2.9, u + 2.9, -t, t), h, dm && i % 2 === 0 ? 0.9 : 2.8, STONE[0], S); });
+  if (P.length > 1) [[0.42, -1.2, 3.4], [0.62, 1, 3], [0.51, 1.8, 2.2]].forEach(function (q) { var p = at(L * q[0], q[1] * 1.4), r = q[2]; boxDraw(c, [[p[0] - r, p[1] - r * 0.5], [p[0] + r * 0.8, p[1] - r * 0.7], [p[0] + r, p[1] + r * 0.6], [p[0] - r * 0.7, p[1] + r * 0.7]], 0, r * 0.8, STONE[0], S); });
+  /* from two thirds on a big crack runs over the walk and down its side */
+  if (dm) { var a = at(L * (dm > 1 ? 0.16 : 0.34), -t), z = at(L * (dm > 1 ? 0.2 : 0.44), 0), e = at(L * (dm > 1 ? 0.14 : 0.36), t), s = e[1] > a[1] ? e : a, w = s === e ? a : e; crackLine(c, [[w[0], w[1] - h], [z[0], z[1] - h], [s[0], s[1] - h], [s[0] + 1.6, s[1] - h * 0.4], [s[0] - 0.4, s[1]]]); }
 } };
-IT.walltower = { w: 5, h: 15, f: function (c, o, roof) { c.fillStyle = "rgba(20,14,30,.28)"; c.beginPath(); c.ellipse(1.4, 1.8, 6.4, 3.8, 0, 0, 6.283); c.fill(); towerDraw(c, 0, 0, 4.8, roof ? 8.4 : 7.4, o, roof ? 7 : 0); } };
+function crackLine(c, P) { c.save(); c.lineJoin = c.lineCap = "round"; c.beginPath(); P.forEach(function (p, i) { c[i ? "lineTo" : "moveTo"](p[0], p[1]); }); c.strokeStyle = "#1a1016"; c.lineWidth = 1.9; c.stroke(); c.restore(); }
+/* a tower with its top broken off */
+function stumpDraw(c, x, y, r, h, S) { towerDraw(c, x, y, r, h, "#2b2118", 0, S); MP(c, "M" + (x - r) + " " + (y - h) + "L" + (x - r) + " " + (y - h - 4) + "L" + (x - r * 0.4) + " " + (y - h - 2) + "L" + x + " " + (y - h - 4.6) + "L" + (x + r * 0.2) + " " + (y - h + 1) + "Z", mapMix(S || STONE[1], "#ffffff", 0.12), 1.3); }
+/* roof = pointed roof, else a flat top; dm = damage 0 to 2 */
+IT.walltower = { w: 5, h: 15, f: function (c, o, d) { var roof = d && d.r !== undefined ? d.r : d, dm = (d && d.dm) || 0; c.fillStyle = "rgba(20,14,30,.28)"; c.beginPath(); c.ellipse(1.4, 1.8, 6.4, 3.8, 0, 0, 6.283); c.fill(); if (dm > 1 && roof) return stumpDraw(c, 0, 0, 4.8, 5, mapMix(STONE[1], "#5a4c46", 0.4)); towerDraw(c, 0, 0, 4.8, roof ? 8.4 : 7.4, o, roof ? 7 : 0); if (dm) crackLine(c, [[-0.6, roof ? -8 : -5], [1.2, -4.6], [-1, -2.4], [0.4, 1.4]]); } };
 /* the HP: one big number on a shield of wood with a rim in the owner's colour */
 IT.hpsign = { w: 8, h: 15, f: function (c, o, n) {
   MP(c, "M-7.4-14.5Q0-17 7.4-14.5V-6.5Q6.4-1.6 0 1Q-6.4-1.6-7.4-6.5Z", o, 1.5); MP(c, "M-5.2-12.6Q0-14.4 5.2-12.6V-6.8Q4.4-3.4 0-1.4Q-4.4-3.4-5.2-6.8Z", "#fff3d6", 0);
   c.font = "700 " + (n > 9 ? 8.6 : 10) + "px Georgia,'Times New Roman',serif"; c.textAlign = "center"; c.fillStyle = "#2a1d16"; c.fillText(n, 0, n > 9 ? -5.2 : -4.8, 10);
 } };
 /* a Fortification: a square keep with four towers, a gate and a flag */
-IT.fort = { w: 14, h: 27, f: function (c, o) {
+IT.fort = { w: 14, h: 27, f: function (c, o, dm) {
+  dm = dm || 0; var S = dm ? mapMix(STONE[1], "#5a4c46", 0.2 * dm) : STONE[1];
   MS(c, 14.5);
-  [[-9, -6.5], [9, -6.5]].forEach(function (p) { towerDraw(c, p[0], p[1], 3.8, 11, o, 6.5); });
-  boxDraw(c, [[-9, -7], [9, -7], [9, 0], [-9, 0]], 0, 8.6, "#8d877e", STONE[1]);
-  c.beginPath(); c.moveTo(0, -8.4); c.lineTo(0, -25); c.strokeStyle = MAPINK; c.lineWidth = 1.7; c.stroke(); MP(c, "M.4-25L10-21.8L.4-18.4Z", o, 1.3);
+  [[-9, -6.5], [9, -6.5]].forEach(function (p, i) { if (dm > 1 && i) stumpDraw(c, p[0], p[1], 3.8, 5, S); else towerDraw(c, p[0], p[1], 3.8, 11, o, 6.5, S); });
+  boxDraw(c, [[-9, -7], [9, -7], [9, 0], [-9, 0]], 0, 8.6, "#8d877e", S);
+  c.beginPath(); c.moveTo(0, -8.4); c.lineTo(dm > 1 ? -2 : 0, dm > 1 ? -20 : -25); c.strokeStyle = MAPINK; c.lineWidth = 1.7; c.stroke(); if (dm > 1) MP(c, "M-1.8-20L6-16.6L3.4-15L5-12.4L-.8-13.6Z", o, 1.3); else MP(c, dm ? "M.4-25L10-21.8L6-20.6L7.6-18.6L.4-18.4Z" : "M.4-25L10-21.8L.4-18.4Z", o, 1.3);
   MP(c, "M-3.1-.2V-3.6A3.1 3.1 0 0 1 3.1-3.6V-.2Z", "#2b2118", 1.2);
-  [-6, 6].forEach(function (x) { MP(c, "M" + (x - 1.4) + "-7.2h2.8v4.4l-1.4-1.3l-1.4 1.3Z", o, 1); });
-  [[-9, 0.6], [9, 0.6]].forEach(function (p) { towerDraw(c, p[0], p[1], 3.8, 11, o, 6.5); });
+  [-6, 6].forEach(function (x, i) { if (dm > 1 && i) return; MP(c, "M" + (x - 1.4) + "-7.2h2.8v4.4l-1.4-1.3l-1.4 1.3Z", o, 1); });
+  if (dm > 1) MP(c, "M3.4-8.8L10-8.8V-1.2L7.6-4L6.2-1.4L5-5.4L3.8-6Z", "#241a20", 1.3);
+  [[-9, 0.6], [9, 0.6]].forEach(function (p, i) { if (dm > 1 && !i) stumpDraw(c, p[0], p[1], 3.8, 6, S); else towerDraw(c, p[0], p[1], 3.8, 11, o, 6.5, S); });
+  if (dm) { crackLine(c, [[-5, -8.4], [-3.6, -6], [-5.4, -4], [-4, -0.4]]); crackLine(c, [[9.6, -9.6], [8, -6.6], [10.4, -4], [8.8, 0.4]]); }
+  if (dm > 1) { boxDraw(c, [[3, 2], [7, 1], [8.4, 4.4], [4, 5]], 0, 2.6, STONE[0], S); boxDraw(c, [[-15, 2.6], [-11.4, 2], [-10.6, 5], [-14, 5.4]], 0, 2.2, STONE[0], S); }
 } };
+/* damage of a construction with b.hp of b.mx: 0 whole, 1 cracked (below two thirds), 2 broken (below a third) */
+function buildDm(b) { var s = b.mx ? b.hp / b.mx : 1; return s < 1 / 3 ? 2 : s < 2 / 3 ? 1 : 0; }
 function buildItems(M, E, all) {
   var C = M.cells, K = function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); };
   (M.builds || []).forEach(function (b) {
-    if (b.k === "fort") { all.push([C[b.c].p[0] + (b.x || 0), C[b.c].p[1] + (b.y || 0), "fort", b.z || 1, b.o]); if (b.hp) all.push([C[b.c].p[0] + (b.x || 0) + 13, C[b.c].p[1] + (b.y || 0) + 5.4, "hpsign", 0.8, b.o, b.hp]); return; }
+    if (b.k === "fort") { all.push([C[b.c].p[0] + (b.x || 0), C[b.c].p[1] + (b.y || 0), "fort", b.z || 1, b.o, buildDm(b)]); if (b.hp) all.push([C[b.c].p[0] + (b.x || 0) + 13, C[b.c].p[1] + (b.y || 0) + 5.4, "hpsign", 0.8, b.o, b.hp]); return; }
     if (b.k !== "wall") return;
-    var J = {}, big = null; E.forEach(function (e) { var i = e.c.indexOf(b.c), x; if (i < 0 || b.n.indexOf(e.c[1 - i]) < 0) return; x = [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2]; all.push([x[0], x[1], "wallpiece", 1, b.o, [e.b[0] - x[0], e.b[1] - x[1]]]); [e.a, e.b].forEach(function (p) { (J[K(p)] = J[K(p)] || [p, 0])[1]++; }); });
-    Object.keys(J).forEach(function (k) { var p = J[k][0]; all.push([p[0], p[1] + 0.4, "walltower", 1, b.o, J[k][1] < 2]); if (!big || p[1] > big[1]) big = p; });
+    var J = {}, big = null, dm = buildDm(b); E.forEach(function (e) { var i = e.c.indexOf(b.c), x; if (i < 0 || b.n.indexOf(e.c[1 - i]) < 0) return; x = [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2]; all.push([x[0], x[1], "wallpiece", 1, b.o, [e.b[0] - x[0], e.b[1] - x[1], dm]]); [e.a, e.b].forEach(function (p) { (J[K(p)] = J[K(p)] || [p, 0])[1]++; }); });
+    Object.keys(J).forEach(function (k) { var p = J[k][0]; all.push([p[0], p[1] + 0.4, "walltower", 1, b.o, { r: J[k][1] < 2, dm: dm }]); if (!big || p[1] > big[1]) big = p; });
     if (big && b.hp) all.push([big[0], big[1] + 5.6, "hpsign", 0.86, b.o, b.hp]);
   });
 }
@@ -9365,7 +9408,7 @@ function domePaint(c, M, E, RM) {
   var C = M.cells;
   (M.builds || []).forEach(function (b) {
     if (b.k !== "dome") return;
-    var L = mapMix(b.o, "#ffffff", 0.6), h = 13, st = function (f, w) { c.strokeStyle = f; c.lineWidth = w; c.stroke(); };
+    var L = mapMix(b.o, "#ffffff", 0.6), h = 13, dm = buildDm(b), nr = 0, ru = [], st = function (f, w) { c.strokeStyle = f; c.lineWidth = w; c.stroke(); };
     c.save(); c.lineJoin = c.lineCap = "round";
     var out = E.filter(function (e) { return (b.c.indexOf(e.c[0]) >= 0) !== (b.c.indexOf(e.c[1]) >= 0); }), S = {}; out.forEach(function (e) { [[e.a, e.b], [e.b, e.a]].forEach(function (z) { var k = z[0].join(); (S[k] = S[k] || []).push(z[1]); }); });
     var P = [], k = out[0].a, pr = null; do { P.push(k); var nx = S[k.join()].filter(function (z) { return !pr || z.join() !== pr.join(); })[0]; pr = k; k = nx; } while (k.join() !== P[0].join() && P.length < 99);
@@ -9377,10 +9420,12 @@ function domePaint(c, M, E, RM) {
     /* curtains of light rise from the border and fade upwards */
     var T = 24, bm = null; P.forEach(function (p, i) { var q = P[(i + 1) % P.length], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[1] + q[1]) / 2 + Math.hypot(p[0] - q[0], p[1] - q[1]) * 0.8, i]; if (!bm || m[2] > bm[2]) bm = m; });
     P.forEach(function (p, i) { var q = P[(i + 1) % P.length], n, m = Math.max(2, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 7)), pt = function (t, up) { return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t - up]; };
-      for (n = 0; n < m; n++) { var A = pt(n / m, 0), B2 = pt((n + 1) / m, 0), up = T * (0.7 + 0.3 * mapRnd(i * 9 + n)), G = c.createLinearGradient(0, Math.max(A[1], B2[1]), 0, Math.min(A[1], B2[1]) - up); G.addColorStop(0, mapA(b.o, 0.75)); G.addColorStop(0.35, mapA(L, 0.42)); G.addColorStop(1, mapA(L, 0)); c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B2[0], B2[1]); c.lineTo(B2[0], B2[1] - up); c.lineTo(A[0], A[1] - up); c.closePath(); c.fillStyle = G; c.fill(); }
-      if (!(b.hp && i === bm[3]) && Math.hypot(q[0] - p[0], q[1] - p[1]) > 15) { var M2 = pt(0.5, 11); domeRune(c, M2[0], M2[1], i, 1.25, b.o, W2); } });
+      for (n = 0; n < m; n++) { if (dm > 1 && mapRnd(i * 5 + n) < 0.45) continue; var A = pt(n / m, 0), B2 = pt((n + 1) / m, 0), up = T * (0.7 + 0.3 * mapRnd(i * 9 + n)), G = c.createLinearGradient(0, Math.max(A[1], B2[1]), 0, Math.min(A[1], B2[1]) - up); G.addColorStop(0, mapA(b.o, 0.75)); G.addColorStop(0.35, mapA(L, 0.42)); G.addColorStop(1, mapA(L, 0)); c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B2[0], B2[1]); c.lineTo(B2[0], B2[1] - up); c.lineTo(A[0], A[1] - up); c.closePath(); c.fillStyle = G; c.fill(); }
+      if (!(b.hp && i === bm[3]) && Math.hypot(q[0] - p[0], q[1] - p[1]) > 15) { ru.push([pt(0.5, 11), i]); } });
+    /* the runes go out one after the other */
+    nr = Math.ceil(ru.length * (b.mx ? Math.min(1, b.hp / b.mx) : 1)); ru.forEach(function (z, i) { if (i < nr) domeRune(c, z[0][0], z[0][1], z[1], 1.25, b.o, W2); });
     line(0); st(mapA(b.o, 0.9), 5); st(W2, 2);
-    var last = []; P.slice().sort(function (a, b) { return a[1] - b[1]; }).filter(function (p) { return last.every(function (q) { return Math.hypot(q[0] - p[0], q[1] - p[1]) > 26; }) && last.push(p); }).forEach(function (p) { towerDraw(c, p[0], p[1] + 1, 3.8, 11, b.o, 0); c.save(); c.translate(p[0], p[1] - 12); var gl = c.createRadialGradient(0, -5, 2, 0, -5, 12); gl.addColorStop(0, mapA(W2, 0.85)); gl.addColorStop(1, mapA(L, 0)); c.fillStyle = gl; c.fillRect(-12, -17, 24, 24); MP(c, "M0 0L-4.2-5.4L0-11L4.2-5.4Z", b.o, 1.3); MP(c, "M0-9.4L-2.8-5.4L0-5.4Z", L, 0); c.restore(); });
+    var last = []; P.slice().sort(function (a, b) { return a[1] - b[1]; }).filter(function (p) { return last.every(function (q) { return Math.hypot(q[0] - p[0], q[1] - p[1]) > 26; }) && last.push(p); }).forEach(function (p, i) { if (dm > 1 && i % 2) return stumpDraw(c, p[0], p[1] + 1, 3.8, 5); towerDraw(c, p[0], p[1] + 1, 3.8, 11, b.o, 0); if (dm) crackLine(c, [[p[0] - 1, p[1] - 9], [p[0] + 1, p[1] - 6], [p[0] - 1, p[1] - 3], [p[0] + 0.6, p[1] + 2]]); c.save(); c.translate(p[0], p[1] - 12); var gl = c.createRadialGradient(0, -5, 2, 0, -5, 12); gl.addColorStop(0, mapA(W2, 0.85)); gl.addColorStop(1, mapA(L, 0)); c.fillStyle = gl; c.fillRect(-12, -17, 24, 24); MP(c, "M0 0L-4.2-5.4L0-11L4.2-5.4Z", b.o, 1.3); MP(c, "M0-9.4L-2.8-5.4L0-5.4Z", L, 0); c.restore(); });
     b.posts = last; b.rim = P;
     if (b.hp) { c.save(); c.translate(bm[0], bm[1] + 1.4); c.scale(0.95, 0.95); IT.hpsign.f(c, b.o, b.hp); c.restore(); }
     c.restore();
@@ -9399,7 +9444,7 @@ function mapA(h, a) { var n = parseInt(h.slice(1), 16); return "rgba(" + (n >> 1
    effectGround paints what lies on the ground, effectItems adds what stands on it. Mitch's rule: few big pieces, solid lines. */
 /* a round limb (root, tentacle) along points [x, y, radius]: outline, body, light from the upper left */
 function limbDraw(c, P, col) {
-  var pass = function (f, d, m, x) { c.fillStyle = f; P.forEach(function (p) { c.beginPath(); c.arc(p[0] + x * p[2], p[1] + x * p[2], Math.max(0.2, p[2] * m + d), 0, 6.283); c.fill(); }); };
+  var pass = function (f, d, m, x) { c.fillStyle = f; c.beginPath(); P.forEach(function (p) { var r = Math.max(0.2, p[2] * m + d), X = p[0] + x * p[2]; c.moveTo(X + r, p[1] + x * p[2]); c.arc(X, p[1] + x * p[2], r, 0, 6.283); }); c.fill(); };
   pass(MAPINK, 1.3, 1, 0); pass(mapMix(col, "#17121c", 0.3), 0, 1, 0); pass(col, 0, 0.72, -0.24); pass(mapMix(col, "#ffffff", 0.22), 0, 0.26, -0.46);
 }
 /* from a to b with a bend, thick to thin */
@@ -9478,13 +9523,46 @@ function corCracks(c, q, n, w) {
   var V = q.v, i0 = Math.floor(mapRnd(n * 7) * V.length), d = "", G = [i0, i0 + Math.floor(V.length / 2)]; G.forEach(function (i, j) { var v = V[i % V.length], x = q.p[0], y = q.p[1], X = x + (v[0] - x) * 0.86, Y = y + (v[1] - y) * 0.86, b = 5 * (mapRnd(n + j) < 0.5 ? -1 : 1), L = Math.hypot(X - x, Y - y) || 1, nx = -(Y - y) / L, ny = (X - x) / L; d += "M" + x + " " + y; [0.3, 0.58, 1].forEach(function (t, k) { var o = k === 2 ? 0 : k ? -b : b; d += "L" + (x + (X - x) * t + nx * o) + " " + (y + (Y - y) * t + ny * o); }); });
   c.lineJoin = c.lineCap = "round"; ML(c, d, "#5a25a6", 4.4 * w); ML(c, d, CORC.glow, 2.4 * w); ML(c, d, CORC.hot, 1 * w);
 }
+/* ---- small effects of a turn or two: gas {c, o}, rot {c, o} (Miasma), fstorm {c: [spaces], o} (Firestorm), whisper {c: [spaces]} (Whispering Tide), hill {c} (King of the hill) ---- */
+/* low clouds that creep around the units; the skull floats in the Miasma */
+var GASC = { gas: ["#dcef86", "#a9c944", "#7d9a2a", "#33431a"], rot: ["#cdaedd", "#9068aa", "#634380", "#2a183c"] };
+IT.gascloud = { w: 22, h: 18, f: function (c, o, d) {
+  var K = GASC[d.k], B = d.b; [[MAPINK, 1.5, 0, 0], [K[2], 0, 0, 0], [K[1], -0.6, -0.6, -1.4]].forEach(function (z) { c.fillStyle = z[0]; c.beginPath(); B.forEach(function (b) { c.moveTo(b[0] + b[2], b[1]); c.arc(b[0] + z[2], b[1] + z[3], b[2] + z[1], 0, 6.283); }); c.fill(); });
+  c.fillStyle = K[0]; c.beginPath(); B.forEach(function (b) { var r = b[2] * 0.42; c.moveTo(b[0], b[1]); c.arc(b[0] - b[2] * 0.3, b[1] - b[2] * 0.42, r, 0, 6.283); }); c.fill();
+  if (d.k === "gas") [[-6, -13, 2.6], [5, -16, 3.4]].forEach(function (b) { if (d.s) MB(c, [[b[0], b[1]]], b[2], [K[1]], 1.3); }); else if (d.s) { c.save(); c.translate(0, -4); c.scale(0.85, 0.85); MP(c, "M-7.4-5C-9-16 9-16 7.4-5C7.4-2.6 5-2.4 4.6.6H-4.6C-5-2.4-7.4-2.6-7.4-5Z", "#f0e6f6", 1.6); MP(c, "M-5-6.4L-1-5L-2.6-2.4C-4.4-2-5.4-4.4-5-6.4ZM5-6.4L1-5L2.6-2.4C4.4-2 5.4-4.4 5-6.4Z", "#3a1f52", 0); ML(c, "M-1.6 0V-1.8M1.6 0V-1.8", MAPINK, 1.2); c.restore(); }
+} };
+/* a whirl of fire */
+IT.firetwist = { w: 11, h: 29, f: function (c) {
+  c.fillStyle = "rgba(255,150,40,.3)"; c.beginPath(); c.ellipse(0, 0, 13, 5, 0, 0, 6.283); c.fill();
+  MP(c, "M-3 1C-9-2-7-7-4-8C-11-11-11-17-7-19C-13-22-11-28-4-27C2-31 13-28 10-21C14-19 11-13 6-12C10-9 7-4 4-3C5-1 3 2-3 1Z", "#e8541c", 1.7); MP(c, "M-2-1C-5-3-3-6 0-7C-6-10-6-14-3-16C-8-19-6-24-1-23C5-26 9-22 6-19C9-17 6-13 2-11C5-9 4-5 1.6-3.6C2-2 0-.4-2-1Z", "#ff9d2a", 0); ML(c, "M-4-20Q2-17 7-20M-3-13Q1-11 4-13M-1-7Q1-6 2.4-7", "#ffe48a", 2);
+} };
+/* dark eyes and wet tips of tentacles that come out of the ground */
+IT.deepeyes = { w: 15, h: 13, f: function (c, o, k) {
+  var e = function (x, y, r) { MP(c, "M" + (x - r) + " " + y + "Q" + x + " " + (y - r * 1.3) + " " + (x + r) + " " + y + "Q" + x + " " + (y + r * 1.3) + " " + (x - r) + " " + y + "Z", "#7ef0c4", 1.6); MP(c, "M" + x + " " + (y - r * 0.62) + "l" + r * 0.24 + " " + r * 0.62 + "l" + -r * 0.24 + " " + r * 0.62 + "l" + -r * 0.24 + " " + -r * 0.62 + "Z", "#06211c", 1); };
+  c.save(); if (k > 0.5) c.scale(-1, 1); MP(c, "M-15 0C-15-9-7-13 0-11C8-14 16-9 15-1C11 5-10 6-15 0Z", "#0b2a26", 1.6); e(-5.6, -4, 5.4); e(6.6, -5.4, 4.4); c.restore();
+} };
+IT.wettip = { w: 9, h: 21, f: function (c, o, k) { c.save(); if (k > 0.5) c.scale(-1, 1); c.beginPath(); c.ellipse(0, 1, 10, 3.6, 0, 0, 6.283); c.fillStyle = "#0b2a26"; c.fill(); c.strokeStyle = MAPINK; c.lineWidth = 1.5; c.stroke(); var P = limbCurve([-2, 0], [1, -15], 5, 4.2, 2.4).concat(limbCurve([1, -15], [7, -18], 2.6, 2.4, 1.1)); limbDraw(c, P, "#1f7f6c"); [0.18, 0.4, 0.62].forEach(function (t) { var p = P[Math.floor(P.length * t)]; c.beginPath(); c.arc(p[0] + p[2] * 0.5, p[1], 1.25, 0, 6.283); c.fillStyle = "#b9f5dc"; c.fill(); }); c.restore(); } };
+/* King of the hill: a crowned golden flag on a small mound */
+IT.hillflag = { w: 14, h: 36, f: function (c) {
+  MS(c, 13); MP(c, "M-13 1C-10-6-4-8 0-8C5-8 10-6 13 1Q0 4-13 1Z", "#a08b6a", 1.7); MP(c, "M0-8C5-8 10-6 13 1Q7 3 3 3C6-1 4-6 0-8Z", "#79664c", 0);
+  MT(c, "M0-6V-34", "#8a5f36", 2.6); MP(c, "M1.4-32L17-29L13-23.6L17-18L1.4-15Z", "#ffcf3e", 1.8); MP(c, "M10-30.4L17-29L13-23.6L17-18L10-16.6Z", "#d99a1c", 0); MP(c, "M4-20.6V-27L6.4-24.4L8.4-28L10.4-24.4L12.6-27V-20.6Z", "#8f2f3c", 1.1); MB(c, [[0, -35.4]], 2.6, ["#fff0a8"], 1.4);
+} };
+/* "can be backstabbed": a curved dagger that points down, pieces [path, colour, line]; the game draws the same pieces over the map */
+var DAGGER = [["M-4.4-20C-7-10-5 2 1.6 11C6.4 1 7-10 4-20Z", "#dfe6ec", 1.9], ["M.4-20C2-10 2-1 1.6 11C6.4 1 7-10 4-20Z", "#96a4b2", 0], ["M-10.4-23.4L10-24.6L10.4-20.4L-10-19Z", "#d99a1c", 1.7], ["M-3-23.8L-2.6-34H2.8L3-24.2Z", "#8f2f3c", 1.7], ["M-3.8-37A3.8 3.8 0 1 1 3.8-37A3.8 3.8 0 1 1-3.8-37Z", "#ffcf3e", 1.7]];
+IT.dagger = { w: 11, h: 42, f: function (c) { DAGGER.forEach(function (z) { MP(c, z[0], z[1], z[2]); }); } };
+/* where the clouds of a space lie: low, left and right of the units */
+function gasSpots(q, k) { var p = q.p; return [[p[0] - 17, p[1] - 4, { k: k, b: [[-5, -2, 6], [4, -4, 7.4], [11, 0, 4.6]], s: 0 }], [p[0] + 15, p[1] - 8, { k: k, b: [[-9, 0, 5.4], [0, -4, 8], [9, -1, 6.4]], s: 1 }], [p[0] - 8, p[1] + 21, { k: k, b: [[-12, -2, 5], [-3, -4, 6.8], [7, -2, 6]], s: 0 }]]; }
 /* everything that lies flat or raised on the ground */
 function effectGround(c, M, E, RM) {
   var C = M.cells, B = M.builds, st = function (f, w) { c.strokeStyle = f; c.lineWidth = w; c.stroke(); };
-  C.forEach(function (q) { q.bare = q.clean || 0; });
   c.save(); c.lineJoin = c.lineCap = "round";
+  var near = function (n) { return cvNear(C[n], M.part, 60); };
   B.forEach(function (b) {
     if (b.k === "burnt") { c.save(); RM.area(b.c, 2, -1, 5); c.clip(); c.fillStyle = "rgba(38,24,24,.62)"; c.fill(); b.c.forEach(function (n) { C[n].bare = 1; var q = C[n]; c.save(); c.beginPath(); q.v.forEach(function (p, i) { c[i ? "lineTo" : "moveTo"](p[0], p[1]); }); c.closePath(); st("rgba(16,10,12,.8)", 1.8); c.restore(); var v = q.v[Math.floor(mapRnd(n * 3) * q.v.length)], x = q.p[0], y = q.p[1], X = x + (v[0] - x) * 0.82, Y = y + (v[1] - y) * 0.82, d = "M" + (2 * x - X) + " " + (2 * y - Y) + "L" + (x + (y - Y) * 0.2) + " " + (y + (X - x) * 0.2) + "L" + X + " " + Y; ML(c, d, "#8c2c10", 4); ML(c, d, "#ff8a2a", 1.8); }); c.restore(); RM.area(b.c, 3, -1, 5); st(MAPINK, 5); st(b.o, 2.6); }
+    if (b.k === "stab") { RM.area([b.c], 3, -1, 6); c.fillStyle = "rgba(255,90,40,.16)"; c.fill(); st(MAPINK, 6); st("#ff5a28", 3.6); }
+    if (b.k === "gas" || b.k === "rot") { var g = C[b.c].p; c.beginPath(); c.ellipse(g[0], g[1] + 4, 25, 17, 0, 0, 6.283); c.fillStyle = mapA(GASC[b.k][1], 0.4); c.fill(); st(MAPINK, 4); st(b.o, 2.2); }
+    if (b.k === "fstorm") { c.save(); RM.area(b.c, 2, -1, 5); c.clip(); c.fillStyle = "rgba(255,120,30,.16)"; c.fill(); c.restore(); RM.area(b.c, 3, -1, 5); st(MAPINK, 6); st("#ff7a22", 3.8); st("#ffe08a", 1.2); }
+    if (b.k === "whisper") { c.save(); RM.area(b.c, 1, -1, 6); c.clip(); c.fillStyle = "rgba(6,38,36,.5)"; c.fill(); b.c.forEach(function (n) { var q = C[n].p; [[-14, 12, 15], [13, -10, 13]].forEach(function (z) { c.beginPath(); c.ellipse(q[0] + z[0], q[1] + z[1], z[2], z[2] * 0.46, 0, 0, 6.283); c.fillStyle = "rgba(8,54,50,.75)"; c.fill(); st("rgba(126,240,196,.5)", 1.5); }); }); c.restore(); RM.area(b.c, 2.4, -1, 6); st(MAPINK, 5.4); st("#2aa58a", 3); }
     if (b.k === "burn") { var q = C[b.c]; c.save(); c.beginPath(); for (var i = 0; i < 16; i++) { var a = i * 0.3927, r = (i % 2 ? 22 : 26) + 4 * mapRnd(b.c + i); c[i ? "lineTo" : "moveTo"](q.p[0] + Math.cos(a) * r, q.p[1] + 2 + Math.sin(a) * r * 0.74); } c.closePath(); st(MAPINK, 2.6); c.fillStyle = "#3a2a2a"; c.fill(); st("#ff7a22", 1.4); c.restore(); q.bare = 1; }
     if (b.k === "link") {
       c.save(); RM.area(b.c, 0, 0, 6); c.fillStyle = mapA(mapMix(b.o, "#ffffff", 0.35), 0.2); c.fill(); c.translate(0, 2.6); RM.area(b.c, 2.4, 0, 6); st("rgba(12,8,24,.55)", 6.4); c.restore();
@@ -9494,17 +9572,29 @@ function effectGround(c, M, E, RM) {
       /* a slab of its own that lies on the land */
       RM.area(b.c, 0.6, 1.4, 6); st("rgba(12,8,24,.5)", 5); for (var j = 0; j < 4; j++) { RM.area(b.c, 1.6, -j * 1.4 + 0.6, 6); if (!j) st(MAPINK, 2.6); c.fillStyle = CORC.side; c.fill(); }
       c.save(); c.translate(0, -4.4); RM.area(b.c, 1.6, 0, 6); c.fillStyle = CORC.top; c.fill(); c.save(); c.clip();
-      b.c.forEach(function (n) { C[n].bare = 1; c.beginPath(); C[n].v.forEach(function (p, i) { c[i ? "lineTo" : "moveTo"](p[0], p[1]); }); c.closePath(); st("#09050e", 2.4); });
-      b.c.forEach(function (n) { corCracks(c, C[n], n, 1); }); c.restore();
+      b.c.filter(near).forEach(function (n) { c.beginPath(); C[n].v.forEach(function (p, i) { c[i ? "lineTo" : "moveTo"](p[0], p[1]); }); c.closePath(); st("#09050e", 2.4); });
+      b.c.filter(near).forEach(function (n) { corCracks(c, C[n], n, 1); }); c.restore();
       /* the kingdom the land belongs to underneath */
       var own = {}; b.c.forEach(function (n) { if (C[n].o) (own[C[n].o] = own[C[n].o] || []).push(n); }); Object.keys(own).forEach(function (o) { c.save(); RM.area(b.c, 1.6, 0, 6); c.clip(); RM.area(own[o], 4.4, 0, 6); st(o, 2.4); c.restore(); });
       RM.area(b.c, 1.6, 0, 6); st(MAPINK, 3.4); st(CORC.glow, 1.7); c.restore();
       /* roots creep over the edge into the land next to it */
-      E.forEach(function (e, i) { var a = b.c.indexOf(e.c[0]) >= 0, z = b.c.indexOf(e.c[1]) >= 0; if (a === z || e.c[1] === undefined || Math.hypot(e.a[0] - e.b[0], e.a[1] - e.b[1]) < 18) return; var q = C[a ? e.c[0] : e.c[1]], m = [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2], L = Math.hypot(m[0] - q.p[0], m[1] - q.p[1]) || 1, ux = (m[0] - q.p[0]) / L, uy = (m[1] - q.p[1]) / L; limbDraw(c, limbCurve([m[0] - ux * 13, m[1] - uy * 13 - 3], [m[0] + ux * 11, m[1] + uy * 11 + 1], (mapRnd(i) < 0.5 ? -1 : 1) * 4, 3.2, 0.8), CORC.root); });
+      E.forEach(function (e, i) { var a = b.c.indexOf(e.c[0]) >= 0, z = b.c.indexOf(e.c[1]) >= 0; if (a === z || e.c[1] === undefined || !near(e.c[0]) || Math.hypot(e.a[0] - e.b[0], e.a[1] - e.b[1]) < 18) return; var q = C[a ? e.c[0] : e.c[1]], m = [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2], L = Math.hypot(m[0] - q.p[0], m[1] - q.p[1]) || 1, ux = (m[0] - q.p[0]) / L, uy = (m[1] - q.p[1]) / L; limbDraw(c, limbCurve([m[0] - ux * 13, m[1] - uy * 13 - 3], [m[0] + ux * 11, m[1] + uy * 11 + 1], (mapRnd(i) < 0.5 ? -1 : 1) * 4, 3.2, 0.8), CORC.root); });
     }
-    if (b.k === "soon") b.c.forEach(function (n) { RM.area([n], 5, -1, 6); c.fillStyle = "rgba(120,60,200,.25)"; c.fill(); st(MAPINK, 3.6); st(CORC.glow, 1.8); corCracks(c, C[n], n, 0.6); });
+    if (b.k === "soon") b.c.filter(near).forEach(function (n) { RM.area([n], 5, -1, 6); c.fillStyle = "rgba(120,60,200,.25)"; c.fill(); st(MAPINK, 3.6); st(CORC.glow, 1.8); corCracks(c, C[n], n, 0.6); });
   });
   c.restore();
+}
+/* places that scenery keeps away from: [x, y, radius] */
+function effectClear(M) {
+  var C = M.cells, out = [], side = function (n) { return mapRnd(n * 11) < 0.5 ? -1 : 1; };
+  M.builds.forEach(function (b) {
+    var p = C[b.c] && C[b.c].p;
+    if (b.k === "hill") out.push([p[0], p[1] - 14, 12], [p[0] + 6, p[1] - 30, 12]);
+    if (b.k === "gas" || b.k === "rot") out.push([p[0] - 17, p[1] - 6, 11], [p[0] + 15, p[1] - 10, 13], [p[0] - 8, p[1] + 18, 13]);
+    if (b.k === "fstorm") b.c.forEach(function (n) { var q = C[n].p, s = side(n); out.push([q[0] + 15 * s, q[1] - 14, 13], [q[0] - 16 * s, q[1] + 7, 7]); });
+    if (b.k === "whisper") b.c.forEach(function (n) { var q = C[n].p, s = side(n); out.push([q[0] + 14 * s, q[1] - 11, 13], [q[0] - 15 * s, q[1] - 13, 9], [q[0] - 12 * s, q[1] + 12, 8]); });
+  });
+  return out;
 }
 /* what stands on the map, painted with the scenery from back to front */
 function effectItems(M, all, ways) {
@@ -9515,8 +9605,13 @@ function effectItems(M, all, ways) {
     if (b.k === "worm") { var w = wormSpot(C[b.c]); all.push([w[0], w[1], "worm", 0.86, b.o]); }
     if (b.k === "burn" && !b.nf) [[-17, -4, 0.95], [16, -7, 1.05], [-1, -14, 0.8], [-13, 15, 0.7], [14, 14, 0.75]].forEach(function (f) { all.push([p[0] + f[0], p[1] + f[1], "fire", f[2]]); });
     if (b.k === "firewall") { var a = C[b.a].p, z = C[b.b].p, L = Math.hypot(z[0] - a[0], z[1] - a[1]), n = Math.max(3, Math.round(L / 11)), i; for (i = 0; i <= n; i++) { var x = a[0] + ((z[0] - a[0]) * i) / n, y = a[1] + ((z[1] - a[1]) * i) / n; all.push([x, y, "firestone", 1, b.o]); all.push([x, y + 0.1, "fire", i % 2 ? 0.72 : 0.92]); } }
+    if (b.k === "gas" || b.k === "rot") gasSpots(C[b.c], b.k).forEach(function (z) { all.push([z[0], z[1], "gascloud", 0.92, b.o, z[2]]); });
+    if (b.k === "fstorm") b.c.forEach(function (n) { var s = mapRnd(n * 11) < 0.5 ? -1 : 1; all.push([C[n].p[0] + 15 * s, C[n].p[1] - 6, "firetwist", 0.95]); all.push([C[n].p[0] - 16 * s, C[n].p[1] + 13, "fire", 0.7]); });
+    if (b.k === "whisper") b.c.forEach(function (n) { var s = mapRnd(n * 11) < 0.5 ? -1 : 1; all.push([C[n].p[0] + 14 * s, C[n].p[1] - 7, "deepeyes", 0.85, 0, mapRnd(n)]); all.push([C[n].p[0] - 15 * s, C[n].p[1] - 5, "wettip", 1, 0, mapRnd(n + 1)]); all.push([C[n].p[0] - 12 * s, C[n].p[1] + 18, "wettip", 0.75, 0, mapRnd(n + 2)]); });
+    if (b.k === "stab") all.push([p[0], p[1] - 14, "dagger", 0.62]);
+    if (b.k === "hill") all.push([p[0], p[1] - 7, "hillflag", 0.95]);
     if (b.k === "burnt") b.c.forEach(function (n) { var s = mapRnd(n) < 0.5 ? -1 : 1; all.push([C[n].p[0] + 15 * s, C[n].p[1] - 8, "ruin", 0.95]); var x = C[n].p[0] - 17 * s, y = C[n].p[1] + 12; if (!b.nf && !(ways || []).some(function (w) { return w.k !== "wind" && w.K.some(function (z) { return Math.abs(z[0] - x) < 11 && Math.abs(z[1] - y) < 13; }); })) all.push([x, y, "fire", 0.5]); });
-    if (b.k === "corrupt") b.c.forEach(function (n) { if (M.builds.some(function (h) { return h.k === "heart" && h.c === n; })) return; var s = mapRnd(n * 5) < 0.5 ? -1 : 1; all.push([C[n].p[0] + 17 * s, C[n].p[1] - 9, "corthorn", 1, 0, mapRnd(n)]); all.push([C[n].p[0] - 18 * s, C[n].p[1] + 10, "corthorn", 0.7, 0, mapRnd(n + 3)]); });
+    if (b.k === "corrupt") b.c.forEach(function (n) { if (C[n].cap || M.builds.some(function (h) { return h.k === "heart" && h.c === n; })) return; var s = mapRnd(n * 5) < 0.5 ? -1 : 1; all.push([C[n].p[0] + 17 * s, C[n].p[1] - 9, "corthorn", 1, 0, mapRnd(n)]); all.push([C[n].p[0] - 18 * s, C[n].p[1] + 10, "corthorn", 0.7, 0, mapRnd(n + 3)]); });
     if (b.k === "heart") { all.push([p[0], p[1] + 9, "corheart", 1, 0, b.dead]); if (b.hp) all.push([p[0], p[1] + 13, "hpsign", 0.95, CORC.glow, b.hp]); }
     /* light from star to star */
     if (b.k === "link") { var D = [b.s[0]], R = b.s.slice(1); while (R.length) { var m = null; R.forEach(function (x) { D.forEach(function (y) { var l = Math.hypot(C[x].p[0] - C[y].p[0], C[x].p[1] - C[y].p[1]); if (!m || l < m[0]) m = [l, x, y]; }); }); all.push([0, Math.min(C[m[1]].p[1], C[m[2]].p[1]) - 7, "starlink", 1, b.o, [C[m[1]].p, C[m[2]].p]]); D.push(m[1]); R.splice(R.indexOf(m[1]), 1); } }
@@ -9544,12 +9639,19 @@ IT.tornbanner = { w: 8, h: 29, f: function (c, o, d) {
   MP(c, "M-6-24.6L8-25.8L7.4-9L4.6-13L3-6L.4-11L-2-4L-4-10L-6.6-8Z", o, 1.6); MP(c, "M4-25.4L8-25.8L7.4-9L4.6-13Z", D, 0); MP(c, "M-3.4-20L-1-20.4L-1.6-15.4L-4-16Z", D, 0.9);
   MP(c, "M1-30.6L-1.8-27H4Z", "#efe6cf", 1.1);
 } };
+/* the lair while its boss is away: the banner lies on the ground */
+IT.fallenbanner = { w: 15, h: 9, f: function (c, o) { c.fillStyle = "rgba(20,14,30,.26)"; c.beginPath(); c.ellipse(1, 2, 15, 5, 0, 0, 6.283); c.fill(); MT(c, "M-15 3L13-6", "#5d4530", 2.3); MP(c, "M-9-1L7-6.4L12-1L8.6 1.4L10 5L4 4L1 7L-3 4L-7 5Z", o, 1.6); MP(c, "M7-6.4L12-1L8.6 1.4L10 5L4 4L5-1Z", mapMix(o, "#140e1e", 0.32), 0); } };
 /* the name on a slab of stone */
-IT.nameplate = { w: 24, h: 14, f: function (c, o, t) {
-  c.font = "700 8.6px Georgia,'Times New Roman',serif"; var w = Math.max(16, c.measureText(t).width / 2 + 6), m = "M" + -w;
+IT.nameplate = { w: 24, h: 14, f: function (c, o, d) {
+  /* back = turns until the boss is back: an hourglass and the number at the end of the slab */
+  var t = d.n || d, back = d.back > 0 ? d.back : 0;
+  c.font = "700 8.6px Georgia,'Times New Roman',serif"; var w = Math.max(16, c.measureText(t).width / 2 + 6 + (back ? 11 : 0)), m = "M" + -w, x = back ? -11 : 0;
   MS(c, w); MP(c, m + " 0L" + (-w + 1.6) + "-13L" + (-w + 7) + "-14.6H" + (w - 5) + "L" + (w - 0.6) + "-12L" + w + " 0Z", "#8f8992", 1.8); MP(c, m + " 0L" + (-w + 0.4) + "-3H" + (w - 0.2) + "L" + w + " 0Z", "#5f5a66", 0); ML(c, "M" + (-w + 3) + "-12L" + (-w + 7) + "-13H" + (w - 6), "#c9c4cc", 1.2);
-  MB(c, [[-w, -7], [w, -7]], 2.6, [o], 1.3); c.textAlign = "center"; c.lineJoin = "round"; c.strokeStyle = MAPINK; c.lineWidth = 2.6; c.strokeText(t, 0, -5.2); c.fillStyle = "#fff6e0"; c.fillText(t, 0, -5.2);
+  MB(c, [[-w, -7], [w, -7]], 2.6, [o], 1.3); c.textAlign = "center"; c.lineJoin = "round"; c.strokeStyle = MAPINK; c.lineWidth = 2.6; c.strokeText(t, x, -5.2); c.fillStyle = "#fff6e0"; c.fillText(t, x, -5.2);
+  if (back) { c.save(); c.translate(w - 12, -4); MP(c, "M-9.6-13H11.4V3H-9.6Z", "#efe6cf", 1.8); MP(c, "M-7.8-11H-1.4L-4.2-5L-1.4 1H-7.8L-5-5Z", "#d18a2e", 1.2); MT(c, "M-8.4-11.2H-.8M-8.4 1.2H-.8", "#7c5434", 1); c.font = "700 12.5px Georgia,'Times New Roman',serif"; c.fillStyle = "#2a1d16"; c.fillText(back, 5, -0.6, 11); c.restore(); }
 } };
+/* wreckage on the water */
+IT.warplanks = { w: 14, h: 9, f: function (c, o) { ML(c, "M-15 5Q-11 2-7 5T1 5T9 5T15 4", "#dff7fb", 1.8); MP(c, "M-14 1L3-6L6-2L-11 5Z", "#8a5f36", 1.6); MP(c, "M0 3L13-1L14 3L2 7Z", "#6f4a29", 1.6); MP(c, "M-6-3L5-7L8-3L4-1L6 2L0 0L-3 2Z", o, 1.5); } };
 /* a battlefield: a broken shield of the loser, a bent sword, a torn flag; blocks of the wall if a castle was in it */
 IT.warshield = { w: 10, h: 15, f: function (c, o) {
   MS(c, 9); c.save(); c.rotate(-0.22); MP(c, "M-8-13Q0-16.4 8-13V-5L5-2.6L3.4 1L.6-1.6L-2.6 1.6L-4-1.4Q-7.6-3-8-6Z", "#e4dcc8", 1.7); MP(c, "M-5.8-11.2Q0-13.6 5.8-11.2V-5.6L3-4L1.6-1.8L-.6-3.6L-2.6-1.6Q-5.4-3-5.8-6Z", o, 0.9); MP(c, "M8-13L3-9.6L5-7L1.4-4.6L5-2.6L8-5Z", "#2a2028", 0.8); c.restore();
@@ -9588,21 +9690,24 @@ IT.ribbon = { w: 17, h: 10, f: function (c, o, t) {
   MP(c, "M" + -w + "-8Q0-6.4 " + w + "-8V.6Q0 2.2 " + -w + " .6Z", A, 1.5); c.textAlign = "center"; c.lineJoin = "round"; if (o) { c.strokeStyle = MAPINK; c.lineWidth = 2.6; c.strokeText(t, 0, -0.9); } c.fillStyle = o ? "#fff6d8" : "#33261c"; c.fillText(t, 0, -0.9);
 } };
 
-/* the outline of a lair: one bold line in the deck colour around all its spaces */
+function lairPale(o) { return mapMix(mapMix(o, "#8f8992", 0.55), "#ffffff", 0.18); }
+/* the outline of a lair (b.away = its boss is not there: pale; b.away > 0 = turns until it is back): one bold line in the deck colour around all its spaces */
 function markGround(c, M, RM) {
-  M.builds.forEach(function (b) { if (b.k !== "lair") return; c.save(); c.lineJoin = "round"; [[MAPINK, 8.4], [b.o, 5.4], [mapMix(b.o, "#ffffff", 0.5), 1.4]].forEach(function (z) { RM.area(b.c, 3.2, -1, 6); c.strokeStyle = z[0]; c.lineWidth = z[1]; c.stroke(); }); c.restore(); });
+  M.builds.forEach(function (b) { if (b.k !== "lair") return; c.save(); c.lineJoin = "round"; (b.away === undefined ? [[MAPINK, 8.4], [b.o, 5.4], [mapMix(b.o, "#ffffff", 0.5), 1.4]] : [["rgba(35,26,38,.75)", 6.4], [lairPale(b.o), 3.8]]).forEach(function (z) { RM.area(b.c, 3.2, -1, 6); c.strokeStyle = z[0]; c.lineWidth = z[1]; c.stroke(); }); c.restore(); });
 }
+/* where a trap lies; b.i = the how manieth of its space */
+function trapSpot(b) { return [[-14, 14], [15, 15], [-17, -5], [17, -5]][(b.i || 0) % 4]; }
 /* places that scenery keeps away from: [x, y, radius] */
 function markClear(M) {
   var C = M.cells, out = [];
-  M.builds.forEach(function (b) { var p = C[b.c] && C[b.c].p; if (b.k === "war") out.push([p[0] - 13, p[1] - 10, 9], [p[0] + 14, p[1] - 9, 9], [p[0] + 13, p[1] + 14, 8]); if (b.k === "trap") out.push([p[0] - 14, p[1] + 13, 11]); if (b.k === "lair") lairRim(M, b).forEach(function (q) { out.push([q[0], q[1] - 6, 9]); }); });
+  M.builds.forEach(function (b) { var p = C[b.c] && C[b.c].p; if (b.k === "war") out.push([p[0] - 13, p[1] - 10, 9], [p[0] + 14, p[1] - 9, 9], [p[0] + 13, p[1] + 14, 8]); if (b.k === "trap") { var z = trapSpot(b); out.push([p[0] + z[0], p[1] + z[1] - 1, 11]); } if (b.k === "lair") lairRim(M, b).forEach(function (q) { out.push([q[0], q[1] - 6, 9]); }); });
   return out;
 }
 /* bones and banners along the outer edge of a lair, well apart from each other */
 function lairRim(M, b) {
   if (b.rim) return b.rim;
   var C = M.cells, out = [], low = null, k = 0;
-  mapEdges(C).forEach(function (e, i) {
+  (M.edges || mapEdges(C)).forEach(function (e, i) {
     var a = b.c.indexOf(e.c[0]) >= 0, z = e.c[1] !== undefined && b.c.indexOf(e.c[1]) >= 0; if (a === z || Math.hypot(e.a[0] - e.b[0], e.a[1] - e.b[1]) < 15) return;
     var q = C[a ? e.c[0] : e.c[1]], m = [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2], L = Math.hypot(q.p[0] - m[0], q.p[1] - m[1]) || 1, x = m[0] + ((q.p[0] - m[0]) / L) * 8, y = m[1] + ((q.p[1] - m[1]) / L) * 6 + 3;
     if (!low || m[1] > low[1]) low = [m[0], m[1] + 3]; if (out.some(function (o) { return Math.hypot(o[0] - x, o[1] - y) < 27; })) return;
@@ -9615,9 +9720,11 @@ function markItems(M, all) {
   var C = M.cells;
   M.builds.forEach(function (b) {
     var p = C[b.c] && C[b.c].p;
-    if (b.k === "lair") lairRim(M, b).forEach(function (q) { all.push([q[0], q[1], q[2], q[2] === "nameplate" ? 1 : 0.86, b.o, b.n]); });
-    if (b.k === "war") { all.push([p[0] - 14, p[1] - 5, "warflag", 0.9, b.o], [p[0] + 15, p[1] - 6, b.cas ? "wallrubble" : "warsword", b.cas ? 0.85 : 0.95, b.o], [p[0] + 13, p[1] + 17, "warshield", 0.9, b.o]); if (b.cas) all.push([p[0] - 14, p[1] + 14, "warsword", 0.85, b.o]); }
-    if (b.k === "trap") all.push([p[0] - 14, p[1] + 14, "trap", 0.84, b.o, b.t]);
+    if (b.k === "lair") lairRim(M, b).forEach(function (q) { var A = b.away !== undefined, o = A ? lairPale(b.o) : b.o; all.push([q[0], q[1] + (A && q[2] === "tornbanner" ? -2 : 0), A && q[2] === "tornbanner" ? "fallenbanner" : q[2], q[2] === "nameplate" ? 1 : 0.86, o, { n: b.n, back: b.away }]); });
+    /* b.age = turns since then: there is less and less left of it */
+    if (b.k === "war" && (b.sea || b.age)) { all.push([p[0] + 13, p[1] + 16, b.sea ? "warplanks" : "warshield", 0.9, b.o]); if (b.age < 2 || !b.age) all.push(b.sea ? [p[0] - 15, p[1] - 2, "warplanks", 0.75, b.o] : [p[0] + 15, p[1] - 6, b.cas ? "wallrubble" : "warsword", 0.85, b.o]); }
+    else if (b.k === "war") { all.push([p[0] - 14, p[1] - 5, "warflag", 0.9, b.o], [p[0] + 15, p[1] - 6, b.cas ? "wallrubble" : "warsword", b.cas ? 0.85 : 0.95, b.o], [p[0] + 13, p[1] + 17, "warshield", 0.9, b.o]); if (b.cas) all.push([p[0] - 14, p[1] + 14, "warsword", 0.85, b.o]); }
+    if (b.k === "trap") { var z = trapSpot(b); all.push([p[0] + z[0], p[1] + z[1], "trap", 0.84, b.o, b.t]); }
   });
 }
 
@@ -9629,6 +9736,7 @@ function markItems(M, all) {
    Mitch's rule: few big pieces, solid lines. */
 /* ---- signs in chalk ---- */
 var CHALKS = {
+  vaults: "M-9-4A5 5 0 1 1 1-4A5 5 0 1 1-9-4M1-4H15V3M9-4V2M-14 13H14V-15H-14Z",
   frost: "M0-14V14M-12-7L12 7M12-7L-12 7M-4-12L0-8L4-12M-4 12L0 8L4 12M-13-1L-8-4.6L-8.6-10.4M13 1L8 4.6L8.6 10.4M13-1L8-4.6L8.6-10.4M-13 1L-8 4.6L-8.6 10.4",
   tide: "M-16 6C-10 6-10-8 0-8C7-8 8 1 2 1C-1 1-1.6-2 .4-3M-16 12C-11 7-7 7-3 11C1 15 6 7 10 10C12 11.4 14 12 16 11", growth: "M0 15C-3 6 4 1 0-6M0-6C-9-6-10-14-4-16C-1-12 0-10 0-6C4-9 9-9 11-15C14-7 7-2 0-6M1 5C-4 6-9 4-11-1C-6-2-1 0 1 5M1 3C6 4 11 2 12-3",
   cinder: "M-9 13C-16 4-7-1-7-9C-2-6 0-3 0 0C3-4 4-10 1-15C10-10 14 5 8 13C4 16-5 16-9 13M-3 12C-6 7 0 6 0 2C4 6 5 9 3 12", sunder: "M-17 11L-9-7L-5 0L1-14L7-1L11-7L17 11M-7 11L-4 5M4 11L6 4",
@@ -9642,7 +9750,7 @@ function chalkPaint(c, M, RM) {
     if (b.k !== "chalk") return;
     var line = function (P, w) { c.lineJoin = c.lineCap = "round"; c.strokeStyle = "rgba(20,14,30,.55)"; c.lineWidth = w + 2.6; c.stroke(P); c.strokeStyle = "rgba(255,252,240,.95)"; c.lineWidth = w; c.stroke(P); c.save(); c.translate(0.7, 0.8); c.setLineDash([1.2, 3.1, 4, 2.2]); c.strokeStyle = "rgba(150,146,150,.28)"; c.lineWidth = w * 0.45; c.stroke(P); c.restore(); };
     var mid = [0, 0], pts = [];
-    if (b.e) { var P = new Path2D(); mapEdges(C).forEach(function (e) { if (e.c[1] === undefined || !b.e.some(function (q) { return (q[0] === e.c[0] && q[1] === e.c[1]) || (q[1] === e.c[0] && q[0] === e.c[1]); })) return; P.moveTo(e.a[0], e.a[1]); P.lineTo(e.b[0], e.b[1]); pts.push([(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2]); }); line(P, 3.4); }
+    if (b.e) { var P = new Path2D(); (M.edges || mapEdges(C)).forEach(function (e) { if (e.c[1] === undefined || !b.e.some(function (q) { return (q[0] === e.c[0] && q[1] === e.c[1]) || (q[1] === e.c[0] && q[0] === e.c[1]); })) return; P.moveTo(e.a[0], e.a[1]); P.lineTo(e.b[0], e.b[1]); pts.push([(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2]); }); line(P, 3.4); }
     else if (b.c.length > 1) { [[0, "rgba(20,14,30,.55)", 6], [0, "rgba(255,252,240,.95)", 3.4]].forEach(function (z) { RM.area(b.c, 3.4, 0, 7); c.strokeStyle = z[1]; c.lineWidth = z[2]; c.stroke(); }); RM.area(b.c, 4.4, 0.8, 7); c.setLineDash([1.4, 3.4, 5, 2.4]); c.strokeStyle = "rgba(150,146,150,.28)"; c.lineWidth = 1.4; c.stroke(); c.setLineDash([]); pts = b.c.map(function (i) { return C[i].p; }); }
     else pts = [C[b.c[0]].p];
     pts.forEach(function (p) { mid[0] += p[0] / pts.length; mid[1] += p[1] / pts.length; });
@@ -9735,7 +9843,7 @@ function eventGround(c, M, RM) {
   c.restore();
 }
 function eventClear(M) {
-  var C = M.cells, out = [], E = null;
+  var C = M.cells, out = [], E = M.edges;
   M.builds.forEach(function (b) { if (b.k === "sunder") { E = E || mapEdges(C); ridgeSpots(b, E).forEach(function (q) { out.push([q[0], q[1] - 7, 9]); }); } var p = C[b.c] && C[b.c].p; if (b.k === "storm") out.push([p[0], p[1] - 22, 22]); if (b.k === "gate") out.push([p[0] - 14, p[1] - 14, 12]); if (b.k === "meteor") out.push([p[0], p[1], 20]); });
   return out;
 }
@@ -9769,14 +9877,6 @@ function moonPaint(c, M) {
   /* bands of dark water cut through it */
   c.fillStyle = "rgba(74,16,34,.85)"; [[0.42, 0.045], [0.66, 0.06], [0.88, 0.09]].forEach(function (q) { c.fillRect(x - r, y + q[0] * r, 2 * r, q[1] * r); }); c.restore();
 }
-/* the Treasure Goblin: the Goblin of the dungeons under a huge sack of gold that bursts at its seams, a cup in its hand */
-function lootGoblin() {
-  var s = UNITART.ggoblin.mk(GNEU), i0 = s.indexOf('<g class="k-sack"'), i1 = s.indexOf('<g class="k-ll"'), r0 = s.indexOf('<g class="k-rock"'), I = MAPINK, O = "#ffcf3e", D = "#c98a17";
-  var p = function (d, f, w) { return '<path d="' + d + '" fill="' + f + '"' + (w === 0 ? "" : ' stroke="' + I + '" stroke-width="' + (w || 2.4) + '" stroke-linejoin="round"') + "/>"; }, coin = function (x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + O + '" stroke="' + I + '" stroke-width="2"/><circle cx="' + x + '" cy="' + y + '" r="' + r * 0.5 + '" fill="' + D + '"/>'; };
-  var sack = '<g class="k-sack">' + coin(-58, -40, 7) + coin(-20, -62, 7) + p("M-72-30L-60-58L-50-46L-38-66L-28-50L-14-60L-10-36Z", O) + p("M-38-66L-28-50L-14-60L-10-36H-34Z", D, 0) + p("M-40-48L-32-58L-24-48L-32-38Z", "#e0394e") + p("M-70-34C-92-14-90 22-62 34C-42 40-14 34-8 12C-6-8-10-24-12-38C-24-30-56-28-70-34Z", "#b08a58", 2.6) + p("M-30-31C-22-32-16-35-12-38C-10-24-6-8-8 12C-14 34-42 40-62 34C-34 26-24-4-30-31Z", "#83623a", 0) + '<path d="M-73-28C-56-20-28-22-11-32" fill="none" stroke="#6b4526" stroke-width="5"/>' + p("M-70 6L-56 0L-58 14Z", "#6b4526", 1.8) + p("M-64 2L-48-6L-44 10L-58 16Z", "#cba36c", 2) + '<path d="M-64 2L-60 5M-54-3L-52 1M-44 10L-48 8M-55 15L-54 11" stroke="' + I + '" stroke-width="2"/>' + p("M-34 14L-24 10L-20 22L-28 26Z", O, 2) + "</g>" + coin(-74, 38, 6) + coin(-94, 40, 5);
-  if (r0 > 0) { var r1 = s.indexOf("</g>", r0) + 4; s = s.slice(0, r0) + '<g class="k-rock">' + p("M22-34H44C44-22 40-18 35-17V-9H42V-5H24V-9H31V-17C26-18 22-22 22-34Z", O) + p("M35-34H44C44-22 40-18 35-17V-9H42V-5H34Z", D, 0) + "</g>" + s.slice(r1); }
-  return s.slice(0, i0) + sack + s.slice(i1);
-}
 
 /* ===== What lies over the map: fog, smoke of the Smoke deck, and captured sea (one copy for the review page and the game, see src/js/998-map-look.js) =====
    Marks on a space of M.cells: fog 1 = not seen yet, smk = colour of the player whose smoke covers it, see 1 = this player may look through that smoke
@@ -9803,7 +9903,7 @@ var cvPoly = function (c, q) { var one = function (v) { v.forEach(function (z, i
 /* is a space near the part that is painted (P = [x, y, w, h], nothing = the whole piece of map) */
 var cvNear = function (q, P, d) { return !P || (q.p[0] > P[0] - d && q.p[0] < P[0] + P[2] + d && q.p[1] > P[1] - d && q.p[1] < P[1] + P[3] + d); };
 /* light, ground, shade, line */
-var CLOUD = { land: ["#fbf7f0", "#e9e2db", "#cfc5c1", "#857d8a"], sea: ["#dcebf3", "#bfd5e2", "#9db9cb", "#5f7f97"], smoke: ["#7b6d92", "#50435f", "#3a3049", "#1c1428"] };
+var CLOUD = { land: ["#fbf7f0", "#e9e2db", "#cfc5c1", "#857d8a"], sea: ["#dcebf3", "#bfd5e2", "#9db9cb", "#5f7f97"], veil: ["#a49db4", "#8a839d", "#6b6580", "#39334a"], smoke: ["#7b6d92", "#50435f", "#3a3049", "#1c1428"] };
 
 /* a cloud: three or four big bumps on a flat foot; s = size, k = which one */
 function cloudBumps(k, s) { var m = mapRnd(k) < 0.5 ? -1 : 1; return [[-13 * m, 1, 7], [-3 * m, -4, 10.5], [9 * m, -1, 8.6], [17 * m, 3, 5]].map(function (b) { return [b[0] * s, b[1] * s, b[2] * s]; }); }
@@ -9862,6 +9962,12 @@ function coverPaint(c, M, E) {
     L.forEach(function (q) { t.save(); t.beginPath(); cvPoly(t, q); t.clip(); var G = t.createRadialGradient(q.p[0], q.p[1], 9, q.p[0], q.p[1], 31); G.addColorStop(0, "rgba(0,0,0,.94)"); G.addColorStop(0.55, "rgba(0,0,0,.8)"); G.addColorStop(1, "rgba(0,0,0,.12)"); t.fillStyle = G; t.fillRect(q.p[0] - 60, q.p[1] - 60, 120, 120); t.restore(); });
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 0.9; c.drawImage(cv, 0, 0); c.restore();
   });
+  /* the grey mist of the Heart of Veils: thin enough to see the ground, no one can see who stands in it */
+  if (C.some(function (q) { return q.veil && !q.fog; })) {
+    var vl = function (q) { return !!q.veil && !q.fog; }, T2 = c.getTransform(), v2 = document.createElement("canvas"), u = v2.getContext("2d"); v2.width = c.canvas.width; v2.height = c.canvas.height; u.setTransform(T2);
+    coverBlanket(u, C, E, vl, function () { return CLOUD.veil; }); C.filter(vl).forEach(function (q) { var n = Math.round(q.p[0] * 3 + q.p[1] * 5), s = mapRnd(n) < 0.5 ? -1 : 1; [[-9 * s, -7, 1.25], [10 * s, 11, 1.05]].forEach(function (z, i) { cloudDraw(u, q.p[0] + z[0], q.p[1] + z[1], n + i, z[2], CLOUD.veil); }); });
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 0.66; c.drawImage(v2, 0, 0); c.restore();
+  }
   if (C.some(fog)) {
   coverBlanket(c, C, E, fog, kind);
   C.forEach(function (q) { if (q.fog) cloudSpots(q).forEach(function (z) { cloudDraw(c, z[0], z[1], z[2], z[3], kind(q)); }); });
@@ -9869,9 +9975,17 @@ function coverPaint(c, M, E) {
   }
   if (M.open) { c.save(); c.globalCompositeOperation = "source-atop"; seaEdge(c, M.open, M.box); c.restore(); }
 }
+/* what everybody knows stays readable above the clouds: M.over = those of M.builds that are lairs and map events, only on the spaces that are covered.
+   Afterwards the other painters may go on: nothing in M is changed for good. */
+function overPaint(c, M, E) {
+  var C = M.cells, B = M.over || [], H = C.filter(function (q) { return q.fog || (q.smk && !q.see) || q.veil; }); if (!B.length || !H.length) return;
+  var D = { cells: C.map(function (q) { return Object.assign({}, q, { o: 0, inc: undefined }); }), builds: B, edges: E }, RM = rimTools(c, D.cells), all = [];
+  c.save(); c.lineJoin = c.lineCap = "round"; c.beginPath(); H.forEach(function (q) { cvPoly(c, q); }); c.clip();
+  eventGround(c, D, RM); markGround(c, D, RM); effectGround(c, D, E, RM); markItems(D, all); eventItems(D, E, all); effectItems(D, all, []); itemsPaint(c, all); chalkPaint(c, D, RM); c.restore();
+}
 /* the clouds of a space drift apart, grow a little thinner and are gone */
 function fogPart(c, q, u) {
-  var k = CLOUD[q.s ? "sea" : "land"], e = 1 - (1 - u) * (1 - u), i;
+  var k = CLOUD[q.veil ? "veil" : q.s ? "sea" : "land"], e = 1 - (1 - u) * (1 - u), i;
   c.save();
   if (u < 0.5) { c.globalAlpha = 1 - u * 2; c.beginPath(); cvPoly(c, q); c.fillStyle = k[1]; c.fill(); }
   c.globalAlpha = Math.min(1, 1.9 * (1 - u));
@@ -9905,10 +10019,10 @@ function seaPaint(c, M, E, k) {
   });
 }
 /* one buoy on every space, so that they can be counted */
-function seaBuoys(C, inside) {
+function seaBuoys(C, inside, n0) {
   var out = [];
   C.forEach(function (q, n) {
-    if (!q.s || !q.o) return;
+    if (!q.s || !q.o) return; if (n0 !== undefined) n = n0;
     var m = mapRnd(n * 3 + 1) < 0.5 ? -1 : 1;
     [[-m, -1]].forEach(function (d) {
       /* beside the ship in the middle if there is room for it, on one side or the other */

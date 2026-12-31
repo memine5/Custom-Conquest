@@ -776,7 +776,7 @@ FXSPEC["spark-napalm"] = ["sp_bat"];
   drawTrapIcons = function () {
     d0.apply(this, arguments);
     try {
-      if (!tokG || !G || !G.fx) return;
+      if (!tokG || !G || !G.fx || mtOn()) return;
       spIgnAll().forEach(function (n) {
         if (fogged(n)) return;
         var c = cells[n],

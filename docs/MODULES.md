@@ -22,7 +22,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `220-blood-deck.js` | 430 | Blood deck effects |  |
 | `230-greed-deck.js` | 642 | Greed deck effects |  |
 | `240-momentum-deck.js` | 546 | Momentum deck effects |  |
-| `250-nature-deck-traps.js` | 630 | Nature deck effects and trap system |  |
+| `250-nature-deck-traps.js` | 632 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 485 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 306 | Premonition window |  |
 | `280-plague-deck.js` | 2628 | Plague deck effects |  |
@@ -45,10 +45,10 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `460-map-anims-draw-style.js` | 503 | card-draw style map animations: change of plans, reroll, mounting dread |  |
 | `470-hover-effects.js` | 196 | hover: show temporary effects on units and kingdoms |  |
 | `480-card-cut-in-camera.js` | 1201 | card "cut-in" camera: split-screen close-ups of the affected spaces | pfxTop, polLayer |
-| `490-discard-anims.js` | 1476 | discard animations (per deck) | renderHandBar |
+| `490-discard-anims.js` | 1484 | discard animations (per deck) | renderHandBar |
 | `500-draw-anims.js` | 1008 | Per-deck draw animations |  |
 | `510-stars-deck.js` | 3201 | Stars deck (celestial magic: utility and ranged attacks) | loadLib, fxOpts2, doPlayFx, doPlay, hmax, counterNeeded, doCounter, adj, shownTo, kw, TRAPT_NAME, trapIcon |
-| `520-stone-deck.js` | 2843 | Stone deck (construction, defences and stone) | loadLib, revertTransforms, maxHp, secretCard, annCard, kw, reachCore, doMove, doPlayFx, fxOpts2, render |
+| `520-stone-deck.js` | 2855 | Stone deck (construction, defences and stone) | loadLib, revertTransforms, maxHp, secretCard, annCard, kw, reachCore, doMove, doPlayFx, fxOpts2, render |
 | `530-blood-pentagrams.js` | 141 | Blood pentagrams: a blood-red summoning circle with a pentagram is drawn under every Blood effect (map + codex previews) | mapFx |
 | `540-forge-deck.js` | 2123 | Forge deck (smithing, equipment, treasure and dungeons) | loadLib, purge, drawFor, nextPhase, maxHp, kw, mvOf, cardMod, incomeBase, isUK, fxOpts, doPlayFx, fxOpts2, hidU, renderFx |
 | `550-illusion-deck.js` | 3658 | Illusion deck (stage magic: phantoms, disguises and mind games) | loadLib, secretCard, annCard, isUK, dealHit0, dealHit, fightRound0, fightRound, applyHits, sacUnits, kw, mvOf, rollSet, revertTransforms, foSweep, def, drawTokens, perform, snapshot, doBuy, fxOpts2, specOf, fxOpts, doPlayFx, applyIntent0, render, showDeckCards, renderLobby, showScreen |
@@ -84,7 +84,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 408 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 199 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 1004 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 1009 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -107,7 +107,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `916-root-bridge.js` | 318 | Walkable sea (Root Bridge now, Frozen Sea later) | fxOpts2, fxWhyNot, calcReach, doMove, strandFix, drawTrapIcons |
 | `917-spark-anims.js` | 269 | Spark animations: Kindling (draw), Flash fire (discard), fire burst on the map, flame marks, fire wall |  |
 | `918-sleet-deck.js` | 1267 | Sleet deck (ice, drowned cities and things beneath the waves) | loadLib, doMove, dealHit0, applyHits, nextPhase, fxOpts2, fxWhyNot, drawTrapIcons, render |
-| `919-smoke-deck.js` | 897 | Smoke deck (smoke, shadows and blades from the dark) | loadLib, commit, fogged, hidU, snapshot, kw, rollSet, doMove, fxOpts2, fxWhyNot, startBattles, drawTrapIcons |
+| `919-smoke-deck.js` | 901 | Smoke deck (smoke, shadows and blades from the dark) | loadLib, commit, fogged, hidU, snapshot, kw, rollSet, doMove, fxOpts2, fxWhyNot, startBattles, drawTrapIcons |
 | `920-smoke-anims.js` | 89 | Smoke animations: "Shade and form" (draw) and "Shredded by wind" (discard) |  |
 | `921-sleet-anims.js` | 114 | Salt animations: "Rising from the deep" (draw) and "Dragged under" (discard) |  |
 | `922-smoke-card-fx.js` | 357 | Smoke card effects: map burst when a Smoke card is played + Codex preview clips for every Smoke card |  |
@@ -279,7 +279,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-log-view.js` | 200 | Log grouped by turn, with filters (Request IZ) | showTab |
 | `998-last-setup.js` | 128 | Use my last setup (Request IZ) | startLobby, renderLobby |
 | `998-first-tips.js` | 126 | First game tips (Request IZ) | render |
-| `998-fort-art.js` | 80 | Fortifications on the map (request JF) | render |
+| `998-fort-art.js` | 81 | Fortifications on the map (request JF) | render |
 | `998-castle-look.js` | 425 | Castles and towns on the map (Request JY) | addUnit, rcEnter, rcPop, castleCapAnim, capScene |
 | `998-quick-hits.js` | 184 | Quick hits (Request JZ): attacks on units while they move show only their hits, on the map, many at the same moment | watchBattles |
 | `998-map-choice.js` | 104 | Choices made on the map (Request JZ): a choice bar question whose answers are spaces (every option has sp: 1) | select, tokClick, render |
@@ -312,7 +312,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-cr-minions.js` | 950 | Corruption, step 1: the minions | def, kw, autoHid, settle |
 | `998-cr-god.js` | 435 | Corruption, step 1: the Hearts' protection and the god | setSt |
 | `998-cr-sight.js` | 153 | Corruption, step 1: what everyone sees | pcClear, shownTo, fogged, hidU, losVisFor, updateFog, snapshot |
-| `998-cr-map.js` | 295 | Corruption, step 1: what lies on the map | render, ownerTxt, dungeonText, markTxt |
+| `998-cr-map.js` | 305 | Corruption, step 1: what lies on the map | render, ownerTxt, dungeonText, markTxt |
 | `998-cr-fx.js` | 717 | Corruption, step 1: pictures, sounds and scenes | render |
 | `998-cr-ui.js` | 444 | Corruption, step 1: choosing the mode, its lobby, the bar on the map, gold for teammates | enterLobby, setCfg, renderLobby, lsRead, rpCounts, render |
 | `998-cr-text.js` | 261 | Corruption, step 1: what players can read about it | tipKey |
@@ -336,7 +336,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-creature-walk.js` | 321 | Everything that walks by itself moves when Go starts, together with the players' plans | nextPhase, commit, log, render |
 | `998-d6-floor.js` | 26 | -1 effects never make a d6 roll worse (Request JG) | rollSet |
 | `998-enhanced-visuals.js` | 21 | Enhanced visuals: one switch for all new graphics |  |
-| `998-figures.js` | 681 | Figures on the map (Request KA, Enhanced visuals) | drawTokens |
+| `998-figures.js` | 682 | Figures on the map (Request KA, Enhanced visuals) | drawTokens |
 | `998-figure-move.js` | 604 | Figures that move, arrive and are hit on the map (Request KA, Enhanced visuals) | drawTokens, startGlides |
 | `998-figure-battle.js` | 738 | Figures in the battle window (Request KA, Enhanced visuals) | bfxPlay, arDie, arRunOff, arCastle |
 | `998-ability-play.js` | 719 | Abilities played with figures: the player (Request KB, Enhanced visuals) |  |
@@ -345,7 +345,9 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-ability-marks.js` | 704 | Abilities with figures: Storm surge, the evolutions, and what stays on the map (Request KB) | sfxPlay, drawAoe, render |
 | `998-disguise-play.js` | 353 | Cardboard copies and masks (Request KC, Enhanced visuals) | render |
 | `998-map-dim.js` | 75 | Bright means possible (Request KD, only on the painted map) | fxHl |
-| `998-map-look-move.js` | 112 | What moves on the painted map (Request KD): the colour of a captured space, clouds that part |  |
-| `998-map-look.js` | 422 | The painted map (Request KD, Enhanced visuals) | render, showScreen |
+| `998-map-things.js` | 424 | The painted map, step 2: everything that stands or lies on the land (Request KE) |  |
+| `998-map-look-move.js` | 113 | What moves on the painted map (Request KD): the colour of a captured space, clouds that part |  |
+| `998-map-things-move.js` | 503 | How things arrive on the painted map and leave it (Request KE) | mapFx |
+| `998-map-look.js` | 505 | The painted map (Request KD, Enhanced visuals) | render, showScreen |
 | `998-depths-gate.js` | 12 | Dungeon depths: the turn waits for the Leave / Go deeper choice (Request IN) | nextPhase |
 | `999-boot.js` | 71 | Boot: init + load saved game (must stay LAST) |  |

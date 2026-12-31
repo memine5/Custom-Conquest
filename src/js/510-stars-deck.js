@@ -2580,7 +2580,7 @@ function starPers(L, W, f) {
   });
   sWorms().forEach(function (e) {
     [e.a, e.b].forEach(function (n, i) {
-      if (!cells[n] || fogged(n)) return;
+      if (!cells[n] || fogged(n) || mtOn()) return;
       W("swh|" + e.k + "|" + e.a + "|" + e.b + "|" + i, function () {
         var p = cells[n].p,
           g = mfx(L, "g", { class: "pstar" });

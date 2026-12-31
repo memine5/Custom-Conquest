@@ -26,8 +26,20 @@ if(q){await H.mouse.click(q[0],q[1]);await H.waitForTimeout(400);const d=await H
  ok(await H.evaluate(()=>{const s=RealmDebug().api;const S=RealmMapDim.st.set;return document.querySelectorAll('#dimlayer').length===1&&S.length<RealmDebug().cells.length}),'and the others are dark');
  await H.keyboard.press('Escape')}
 // a click on a space hits that space
+await H.mouse.move(3,3);await H.waitForTimeout(300);
 const hit=await H.evaluate(n=>{const r=RealmDebug().cells[n].g.querySelector('.f').getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height*.35);const g=e&&e.closest('.cell');return g===RealmDebug().cells[n].g||!!(e&&e.closest('#map'))},at);ok(hit,'clicks go to the spaces, not to the picture');
 // off and on in the middle of the game
 const sw=async()=>{await H.evaluate(()=>RealmDebug().api.helpOpen('settings'));await H.waitForTimeout(300);await H.evaluate(()=>document.getElementById('set-enh').click());await H.waitForTimeout(400)};
 await sw();ok(await H.evaluate(()=>!document.body.classList.contains('newmap')&&!document.getElementById('nmwrap')),'switched off in the middle of the game');await sw();o=await off(H);ok(o<1.5,'and on again: '+o.toFixed(2));
+// the things on the map (Request KE): each screen only its own secrets, build-ups once
+{const T=p=>p.evaluate(()=>RealmMapThings.st.L.ways.concat(RealmMapThings.st.L.builds).map(x=>x.id));
+ await Gp.evaluate(()=>{window.__fresh={};const f=RealmMapThings.st;let l=null;setInterval(()=>{if(f.L&&f.L!==l){l=f.L;l.ways.concat(l.builds).forEach(x=>{if(x.fresh)window.__fresh[x.id]=(window.__fresh[x.id]||0)+1})}},15)});
+ const sp=await H.evaluate(()=>{const D=RealmDebug(),G=D.G,c=D.cells,f=G.fx=G.fx||{};G.fogOn=false;const L=c.map((x,n)=>n).filter(n=>!c[n].sea&&!c[n].dungeon&&!c[n].cap&&!G.units.some(u=>u.at===n));G.traps=G.traps||[];
+  G.traps.push({id:7001,t:'ambush',o:1,at:L[0],hid:true},{id:7002,t:'ambush',o:2,at:L[1],hid:true});f.trail=[{o:1,r:[L[2],c[L[2]].nb[0]],t:G.turn}];f.iwall=[{id:7003,a:L[3],ns:c[L[3]].nb.slice(0,2),hp:10,o:1}];f.ign=[{at:L[4],o:1,u:G.turn+2}];D.perform({a:'give',zone:0,owner:c[0].owner});return L.slice(0,5)});
+ await H.waitForTimeout(1500);
+ const h=await T(H),g=await T(Gp),has=(l,x)=>l.some(z=>z.startsWith(x));
+ ok(has(h,'trap:7001')&&!has(h,'trap:7002')&&has(h,'trail'),'host: own trap and trail only '+h.join());
+ ok(has(g,'wall:'+sp[3])&&has(g,'burn:'+sp[4]),'guest sees the Wall and the fire '+g.join());ok(has(g,'trap:7002')&&!has(g,'trap:7001')&&!has(g,'trail'),'guest: own trap only');
+ const fr=await Gp.evaluate(()=>window.__fresh);await H.waitForTimeout(500);ok(fr['wall:'+sp[3]+'-1']===1&&fr['burn:'+sp[4]]===1,'build-ups play once '+JSON.stringify(fr));
+ for(const [n,p] of [['host',H],['guest',Gp]])ok(!await p.evaluate(()=>['#roadlayer *','#starlayer *','#warlayer *','#fortlayer path','#ponlayer *','#mevlayer path'].filter(s=>document.querySelector('#map '+s)).join()),n+': nothing old is drawn')}
 const E=errs.filter(e=>!/Failed to load resource/.test(e));ok(!E.length,'no page errors '+E.slice(0,3));await b.close();console.log(bad?'FAILS '+bad:'PASS');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.stack);process.exit(1)});

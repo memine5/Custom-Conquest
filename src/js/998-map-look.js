@@ -6,13 +6,14 @@
    and the rules at the end of 020); the spaces stay as see-through shapes, so clicks, picks and effects work as before.
    mlCells() = what THIS screen may know, one entry per space (never put anything hidden in there: it is painted). Every entry has a signature
    (mlSig); only the parts of the picture around changed spaces are painted again. The picture is never painted again for sharpness. */
-var ML = { on: false, kit: null, C: null, E: null, cells: null, sig: null, csig: "", k: 0, box: null, land: null, cloud: null, at: [1, 0, 0], b: null, ban: {}, view: 0, full: 0, part: 0, ms: 0, clouds: 0 },
+var ML = { todo: [], later: 0, on: false, kit: null, C: null, E: null, cells: null, sig: null, csig: "", k: 0, box: null, land: null, cloud: null, at: [1, 0, 0], b: null, ban: {}, view: 0, full: 0, part: 0, ms: 0, clouds: 0 },
   MLPAD = 70;
 function mlKit() {
   return ML.kit || (ML.kit = window.RealmMapKit());
 }
 function mlWant() {
-  return !!(G && enhanced() && UI && UI.screen === "game" && typeof Path2D !== "undefined" && cells.length && cells[0].g);
+  /* ML.bad = the game in which painting went wrong: the old map stays */
+  return !!(G && ML.bad !== G && enhanced() && UI && UI.screen === "game" && typeof Path2D !== "undefined" && cells.length && cells[0].g);
 }
 /* true while the painted map is shown */
 function newMapOn() {
@@ -35,6 +36,7 @@ function mlGeo() {
   });
   ML.sig = null;
   ML.ban = {};
+  ML.memo = {};
   return true;
 }
 /* the ally's half of a shared space lies on the side of the ally's capital */
@@ -95,6 +97,15 @@ function mlCells() {
       town[w] = town[w] || 1;
     });
   });
+  /* what a map event has put on a space needs its middle too */
+  var ev = G.mev && mevOn(G.mev.cur.id) ? G.mev.cur : null,
+    vault = {};
+  if (ev && /^(star|hoard)$/.test(ev.id)) busy[ev.at] = 1;
+  if (ev && ev.id === "storm") busy[G.mev.d.at] = 1;
+  if (ev && ev.id === "vaults")
+    (ev.cells || []).forEach(function (n) {
+      vault[n] = 1;
+    });
   cells.forEach(function (c, n) {
     var q = C[n],
       see = open(n),
@@ -106,13 +117,17 @@ function mlCells() {
     q.o2 = see && c.own2 && F[c.own2] && c.owner ? co(c.own2) : 0;
     q.side = q.o2 ? mlSide(c) : 0;
     q.cap = see && town[n] === 2 ? 1 : 0;
-    q.bare = see && town[n] === 1 ? 1 : 0;
+    q.clean = see && town[n] === 1 ? 1 : 0;
+    q.open = vault[n] && c.dungeon ? 1 : 0;
     q.inc = undefined;
     q.pay = q.bfx = 0;
     /* smoke counts only where the player would otherwise see the space */
     var hid = !!e && smkHid(n),
       base = fogged(n) || crVeiled(n);
     q.fog = !see && (base || !hid) ? 1 : 0;
+    /* grey mist of the Heart of Veils: the corrupted ground shows through it, who stands there stays unknown (and its owner is not painted) */
+    q.veil = q.fog && crVeiled(n) ? 1 : 0;
+    if (q.veil) q.fog = 0;
     q.smk = e && !q.fog ? co(e.o) || "#7b6d92" : 0;
     q.see = q.smk && !hid ? 1 : 0;
     q.wall = "";
@@ -136,7 +151,7 @@ function mlCells() {
   return C;
 }
 function mlSig(q) {
-  return [q.t, q.s, q.r, q.o, q.o2, q.side ? q.side[0].toFixed(2) + q.side[1].toFixed(2) : "", q.cap, q.bare, q.inc === undefined ? "" : q.inc, q.pay, q.bfx, q.wall].join("|");
+  return [q.t, q.s, q.r, q.o, q.o2, q.side ? q.side[0].toFixed(2) + q.side[1].toFixed(2) : "", q.cap, q.clean, q.open, q.inc === undefined ? "" : q.inc, q.pay, q.bfx, q.wall].join("|");
 }
 /* ---- the pictures ---- */
 function mlCanvas(id) {
@@ -177,10 +192,44 @@ function mlMake() {
   ML.sig = null;
   ML.csig = "";
 }
+/* what the art kit gets; plan = curves and scenery, worked out once per change */
+function mlArt(part) {
+  return { box: ML.box, cells: ML.C, edges: ML.E, part: part, open: [0, 0, W, H], nocover: 1, ways: MTH.L.ways, builds: MTH.L.builds, memo: ML.memo, plan: ML.plan, moon: ML.moon ? 1 : 0 };
+}
+/* much has changed at once (an event, much Corruption): one piece per frame, so that a phone never stops for long. Until then the old picture stays */
+function mlLater(R) {
+  var k = ML.land.width / ML.box[2],
+    max = 0.1 * W * H,
+    cut = function (r) {
+      if (r[2] * r[3] < max) return void ML.todo.push(r);
+      var i = r[2] > r[3] ? 2 : 3,
+        h = Math.floor((r[i] / 2) * k) / k,
+        a = r.slice(),
+        b = r.slice();
+      a[i] = h;
+      b[i - 2] += h;
+      b[i] -= h;
+      cut(a);
+      cut(b);
+    };
+  R.forEach(cut);
+  if (!ML.later) ML.later = requestAnimationFrame(mlNext);
+}
+function mlNext() {
+  ML.later = 0;
+  if (!ML.on || !ML.land || !ML.todo.length) return void (ML.todo = []);
+  try {
+    mlPaint(ML.todo.shift());
+  } catch (e) {
+    ML.todo = [];
+  }
+  if (ML.todo.length) ML.later = requestAnimationFrame(mlNext);
+}
 function mlPaint(part) {
+  if (!part) ML.todo = [];
   var t = performance.now(),
     C = ML.C;
-  mlKit().mapArt(ML.land, { box: ML.box, cells: C, edges: ML.E, part: part, open: [0, 0, W, H], nocover: 1 });
+  mlKit().mapArt(ML.land, mlArt(part));
   part ? ML.part++ : ML.full++;
   ML.ms = performance.now() - t;
 }
@@ -206,9 +255,9 @@ function mlRects(L) {
     R.push(r);
   });
   return R.map(function (r) {
-    /* whole points of the picture, else the edge of the part would show as a fine line */
-    var k = ML.k,
-      B = ML.box,
+    /* whole points of the picture, else the edge of the part would show as a fine line (the canvas is a hair wider than its box, so its own scale counts) */
+    var B = ML.box,
+      k = ML.land.width / B[2],
       x = Math.floor((r[0] - B[0]) * k) / k + B[0],
       y = Math.floor((r[1] - B[1]) * k) / k + B[1];
     return [x, y, Math.ceil((r[2] - x) * k) / k, Math.ceil((r[3] - y) * k) / k];
@@ -217,11 +266,18 @@ function mlRects(L) {
 function mlClouds() {
   var C = ML.C,
     s = C.map(function (q) {
-      return q.fog || q.smk ? q.fog + q.smk + q.see + q.s : "";
+      return q.fog || q.smk || q.veil ? q.fog + q.smk + q.see + q.s + (q.veil ? "v" : "") : "";
+    }).join(),
+    over = MTH.L.builds.filter(function (b) {
+      return b.over && b.cs.some(function (n) { return C[n].fog || C[n].veil || (C[n].smk && !C[n].see); });
+    });
+  if (over.length)
+    s += over.map(function (b) {
+      return b.sg;
     }).join();
   if (s === ML.csig) return;
   ML.csig = s;
-  if (!/[^,]/.test(s)) {
+  if (!C.some(function (q) { return q.fog || q.smk || q.veil; })) {
     mlFree(ML.cloud);
     ML.cloud = null;
     return;
@@ -241,6 +297,7 @@ function mlClouds() {
   c.setTransform(z, 0, 0, z, -ML.box[0] * z, -ML.box[1] * z);
   c.lineJoin = c.lineCap = "round";
   mlKit().coverPaint(c, { cells: C, open: [0, 0, W, H], box: ML.box }, ML.E);
+  mlKit().overPaint(c, { cells: C, over: over }, ML.E);
   ML.clouds++;
 }
 /* ---- the camera: the pictures get the same place and size as the shapes of the map ---- */
@@ -294,9 +351,13 @@ function mlOff() {
   if (!ML.on) return;
   ML.on = false;
   mlMoveStop();
+  mtStop();
   mlFree(ML.land);
   mlFree(ML.cloud);
-  ML.land = ML.cloud = ML.sig = ML.C = ML.cells = null;
+  ML.land = ML.cloud = ML.sig = ML.C = ML.cells = ML.plan = MTH.L = null;
+  MTH.sig = "";
+  MTH.tips = {};
+  mtTips();
   var o = document.getElementById("nmwrap");
   if (o) o.remove();
   document.body.classList.remove("newmap");
@@ -311,6 +372,7 @@ function mlSync() {
     document.body.classList.add("newmap");
     mlCss(true);
     mlMoveStop();
+    mtStop();
     mlMake();
     mlMeasure();
     mlPlace();
@@ -319,13 +381,15 @@ function mlSync() {
     was = ML.was || [],
     C = mlCells(),
     now = C.map(mlSig),
+    th = mtThings(C),
+    tsig = th.ways.concat(th.builds).map(function (x) { return x.id + x.sg + (x.own || ""); }).join("~"),
+    moon = mtMoon(),
     ch = [],
     /* another player looks at this screen now: nothing has happened, only the view is a different one */
     calm = first || geo || !old || ML.view !== acting || ML.g !== G;
   ML.view = acting;
   ML.g = G;
-  if (!old) mlPaint();
-  else {
+  if (old)
     now.forEach(function (s, n) {
       if (s === old[n]) return;
       var a = s.split("|"),
@@ -333,29 +397,62 @@ function mlSync() {
       /* a space that sinks or rises changes the shallow water around it */
       ch.push([n, a[1] !== b[1] ? 50 : 14]);
     });
-    if (ch.length) {
+  if (!old || ch.length || tsig !== MTH.sig || moon !== ML.moon) {
+    var df = old && MTH.L ? mtDiff(MTH.L, th) : { D: [], gone: [] },
+      full = !old || moon !== ML.moon;
+    MTM.old = MTH.L ? MTH.L.ways : [];
+    MTH.L = th;
+    MTH.sig = tsig;
+    ML.moon = moon;
+    ML.plan = null;
+    ML.plan = mlKit().mapPlan(mlArt());
+    if (full) mlPaint();
+    else {
       if (!calm) mlRunSoon(C, was, ch);
-      var R = mlRects(ch),
+      ML.plan.ch.forEach(function (n) {
+        ch.push([n, 14]);
+      });
+      if (!calm) mtMoveSoon(C, was, df, th);
+      var R = mlRects(ch.concat(df.D)),
         ar = R.reduce(function (z, r) {
           return z + r[2] * r[3];
         }, 0);
       if (ar > 0.6 * W * H) mlPaint();
-      else R.forEach(mlPaint);
+      else if (calm || ar < 0.1 * W * H || !mlMoveOk()) R.forEach(mlPaint);
+      else mlLater(R);
     }
+    mtTips();
   }
   if (!calm) mlPartSoon(C, was);
   ML.sig = now;
   ML.was = C.map(function (q) {
-    return { o: q.o, o2: q.o2, fog: q.fog };
+    return { o: q.o, o2: q.o2, fog: q.fog || q.veil, veil: q.veil };
   });
   mlClouds();
   dimDraw();
 }
 (function () {
   var r0 = render,
-    ss0 = showScreen;
+    ss0 = showScreen,
+    dt0 = drawTokens,
+    busy = false;
+  /* some things change without a redraw of everything, like the end of a fight on the map */
+  drawTokens = function () {
+    var r = dt0.apply(this, arguments);
+    if (!busy && ML.on && !SIMQUIET)
+      try {
+        mlSync();
+      } catch (e) {}
+    return r;
+  };
   render = function () {
-    var r = r0.apply(this, arguments);
+    busy = true;
+    var r;
+    try {
+      r = r0.apply(this, arguments);
+    } finally {
+      busy = false;
+    }
     if (!SIMQUIET)
       try {
         mlSync();
@@ -364,7 +461,9 @@ function mlSync() {
         try {
           console.error(e);
         } catch (e2) {}
+        ML.bad = G;
         mlOff();
+        r = r0.apply(this, arguments);
       }
     return r;
   };
@@ -419,4 +518,5 @@ window.RealmMapLook = {
   place: mlPlace,
   rects: mlRects,
   crop: mlCrop,
+  paint: mlPaint,
 };

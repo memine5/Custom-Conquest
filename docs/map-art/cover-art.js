@@ -23,7 +23,7 @@ var cvPoly = function (c, q) { var one = function (v) { v.forEach(function (z, i
 /* is a space near the part that is painted (P = [x, y, w, h], nothing = the whole piece of map) */
 var cvNear = function (q, P, d) { return !P || (q.p[0] > P[0] - d && q.p[0] < P[0] + P[2] + d && q.p[1] > P[1] - d && q.p[1] < P[1] + P[3] + d); };
 /* light, ground, shade, line */
-var CLOUD = { land: ["#fbf7f0", "#e9e2db", "#cfc5c1", "#857d8a"], sea: ["#dcebf3", "#bfd5e2", "#9db9cb", "#5f7f97"], smoke: ["#7b6d92", "#50435f", "#3a3049", "#1c1428"] };
+var CLOUD = { land: ["#fbf7f0", "#e9e2db", "#cfc5c1", "#857d8a"], sea: ["#dcebf3", "#bfd5e2", "#9db9cb", "#5f7f97"], veil: ["#a49db4", "#8a839d", "#6b6580", "#39334a"], smoke: ["#7b6d92", "#50435f", "#3a3049", "#1c1428"] };
 
 /* a cloud: three or four big bumps on a flat foot; s = size, k = which one */
 function cloudBumps(k, s) { var m = mapRnd(k) < 0.5 ? -1 : 1; return [[-13 * m, 1, 7], [-3 * m, -4, 10.5], [9 * m, -1, 8.6], [17 * m, 3, 5]].map(function (b) { return [b[0] * s, b[1] * s, b[2] * s]; }); }
@@ -82,6 +82,12 @@ function coverPaint(c, M, E) {
     L.forEach(function (q) { t.save(); t.beginPath(); cvPoly(t, q); t.clip(); var G = t.createRadialGradient(q.p[0], q.p[1], 9, q.p[0], q.p[1], 31); G.addColorStop(0, "rgba(0,0,0,.94)"); G.addColorStop(0.55, "rgba(0,0,0,.8)"); G.addColorStop(1, "rgba(0,0,0,.12)"); t.fillStyle = G; t.fillRect(q.p[0] - 60, q.p[1] - 60, 120, 120); t.restore(); });
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 0.9; c.drawImage(cv, 0, 0); c.restore();
   });
+  /* the grey mist of the Heart of Veils: thin enough to see the ground, no one can see who stands in it */
+  if (C.some(function (q) { return q.veil && !q.fog; })) {
+    var vl = function (q) { return !!q.veil && !q.fog; }, T2 = c.getTransform(), v2 = document.createElement("canvas"), u = v2.getContext("2d"); v2.width = c.canvas.width; v2.height = c.canvas.height; u.setTransform(T2);
+    coverBlanket(u, C, E, vl, function () { return CLOUD.veil; }); C.filter(vl).forEach(function (q) { var n = Math.round(q.p[0] * 3 + q.p[1] * 5), s = mapRnd(n) < 0.5 ? -1 : 1; [[-9 * s, -7, 1.25], [10 * s, 11, 1.05]].forEach(function (z, i) { cloudDraw(u, q.p[0] + z[0], q.p[1] + z[1], n + i, z[2], CLOUD.veil); }); });
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 0.66; c.drawImage(v2, 0, 0); c.restore();
+  }
   if (C.some(fog)) {
   coverBlanket(c, C, E, fog, kind);
   C.forEach(function (q) { if (q.fog) cloudSpots(q).forEach(function (z) { cloudDraw(c, z[0], z[1], z[2], z[3], kind(q)); }); });
@@ -89,9 +95,17 @@ function coverPaint(c, M, E) {
   }
   if (M.open) { c.save(); c.globalCompositeOperation = "source-atop"; seaEdge(c, M.open, M.box); c.restore(); }
 }
+/* what everybody knows stays readable above the clouds: M.over = those of M.builds that are lairs and map events, only on the spaces that are covered.
+   Afterwards the other painters may go on: nothing in M is changed for good. */
+function overPaint(c, M, E) {
+  var C = M.cells, B = M.over || [], H = C.filter(function (q) { return q.fog || (q.smk && !q.see) || q.veil; }); if (!B.length || !H.length) return;
+  var D = { cells: C.map(function (q) { return Object.assign({}, q, { o: 0, inc: undefined }); }), builds: B, edges: E }, RM = rimTools(c, D.cells), all = [];
+  c.save(); c.lineJoin = c.lineCap = "round"; c.beginPath(); H.forEach(function (q) { cvPoly(c, q); }); c.clip();
+  eventGround(c, D, RM); markGround(c, D, RM); effectGround(c, D, E, RM); markItems(D, all); eventItems(D, E, all); effectItems(D, all, []); itemsPaint(c, all); chalkPaint(c, D, RM); c.restore();
+}
 /* the clouds of a space drift apart, grow a little thinner and are gone */
 function fogPart(c, q, u) {
-  var k = CLOUD[q.s ? "sea" : "land"], e = 1 - (1 - u) * (1 - u), i;
+  var k = CLOUD[q.veil ? "veil" : q.s ? "sea" : "land"], e = 1 - (1 - u) * (1 - u), i;
   c.save();
   if (u < 0.5) { c.globalAlpha = 1 - u * 2; c.beginPath(); cvPoly(c, q); c.fillStyle = k[1]; c.fill(); }
   c.globalAlpha = Math.min(1, 1.9 * (1 - u));
@@ -125,10 +139,10 @@ function seaPaint(c, M, E, k) {
   });
 }
 /* one buoy on every space, so that they can be counted */
-function seaBuoys(C, inside) {
+function seaBuoys(C, inside, n0) {
   var out = [];
   C.forEach(function (q, n) {
-    if (!q.s || !q.o) return;
+    if (!q.s || !q.o) return; if (n0 !== undefined) n = n0;
     var m = mapRnd(n * 3 + 1) < 0.5 ? -1 : 1;
     [[-m, -1]].forEach(function (d) {
       /* beside the ship in the middle if there is room for it, on one side or the other */

@@ -6,6 +6,7 @@
    Mitch's rule: few big pieces, solid lines. */
 /* ---- signs in chalk ---- */
 var CHALKS = {
+  vaults: "M-9-4A5 5 0 1 1 1-4A5 5 0 1 1-9-4M1-4H15V3M9-4V2M-14 13H14V-15H-14Z",
   frost: "M0-14V14M-12-7L12 7M12-7L-12 7M-4-12L0-8L4-12M-4 12L0 8L4 12M-13-1L-8-4.6L-8.6-10.4M13 1L8 4.6L8.6 10.4M13-1L8-4.6L8.6-10.4M-13 1L-8 4.6L-8.6 10.4",
   tide: "M-16 6C-10 6-10-8 0-8C7-8 8 1 2 1C-1 1-1.6-2 .4-3M-16 12C-11 7-7 7-3 11C1 15 6 7 10 10C12 11.4 14 12 16 11", growth: "M0 15C-3 6 4 1 0-6M0-6C-9-6-10-14-4-16C-1-12 0-10 0-6C4-9 9-9 11-15C14-7 7-2 0-6M1 5C-4 6-9 4-11-1C-6-2-1 0 1 5M1 3C6 4 11 2 12-3",
   cinder: "M-9 13C-16 4-7-1-7-9C-2-6 0-3 0 0C3-4 4-10 1-15C10-10 14 5 8 13C4 16-5 16-9 13M-3 12C-6 7 0 6 0 2C4 6 5 9 3 12", sunder: "M-17 11L-9-7L-5 0L1-14L7-1L11-7L17 11M-7 11L-4 5M4 11L6 4",
@@ -19,7 +20,7 @@ function chalkPaint(c, M, RM) {
     if (b.k !== "chalk") return;
     var line = function (P, w) { c.lineJoin = c.lineCap = "round"; c.strokeStyle = "rgba(20,14,30,.55)"; c.lineWidth = w + 2.6; c.stroke(P); c.strokeStyle = "rgba(255,252,240,.95)"; c.lineWidth = w; c.stroke(P); c.save(); c.translate(0.7, 0.8); c.setLineDash([1.2, 3.1, 4, 2.2]); c.strokeStyle = "rgba(150,146,150,.28)"; c.lineWidth = w * 0.45; c.stroke(P); c.restore(); };
     var mid = [0, 0], pts = [];
-    if (b.e) { var P = new Path2D(); mapEdges(C).forEach(function (e) { if (e.c[1] === undefined || !b.e.some(function (q) { return (q[0] === e.c[0] && q[1] === e.c[1]) || (q[1] === e.c[0] && q[0] === e.c[1]); })) return; P.moveTo(e.a[0], e.a[1]); P.lineTo(e.b[0], e.b[1]); pts.push([(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2]); }); line(P, 3.4); }
+    if (b.e) { var P = new Path2D(); (M.edges || mapEdges(C)).forEach(function (e) { if (e.c[1] === undefined || !b.e.some(function (q) { return (q[0] === e.c[0] && q[1] === e.c[1]) || (q[1] === e.c[0] && q[0] === e.c[1]); })) return; P.moveTo(e.a[0], e.a[1]); P.lineTo(e.b[0], e.b[1]); pts.push([(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2]); }); line(P, 3.4); }
     else if (b.c.length > 1) { [[0, "rgba(20,14,30,.55)", 6], [0, "rgba(255,252,240,.95)", 3.4]].forEach(function (z) { RM.area(b.c, 3.4, 0, 7); c.strokeStyle = z[1]; c.lineWidth = z[2]; c.stroke(); }); RM.area(b.c, 4.4, 0.8, 7); c.setLineDash([1.4, 3.4, 5, 2.4]); c.strokeStyle = "rgba(150,146,150,.28)"; c.lineWidth = 1.4; c.stroke(); c.setLineDash([]); pts = b.c.map(function (i) { return C[i].p; }); }
     else pts = [C[b.c[0]].p];
     pts.forEach(function (p) { mid[0] += p[0] / pts.length; mid[1] += p[1] / pts.length; });
@@ -112,7 +113,7 @@ function eventGround(c, M, RM) {
   c.restore();
 }
 function eventClear(M) {
-  var C = M.cells, out = [], E = null;
+  var C = M.cells, out = [], E = M.edges;
   M.builds.forEach(function (b) { if (b.k === "sunder") { E = E || mapEdges(C); ridgeSpots(b, E).forEach(function (q) { out.push([q[0], q[1] - 7, 9]); }); } var p = C[b.c] && C[b.c].p; if (b.k === "storm") out.push([p[0], p[1] - 22, 22]); if (b.k === "gate") out.push([p[0] - 14, p[1] - 14, 12]); if (b.k === "meteor") out.push([p[0], p[1], 20]); });
   return out;
 }
@@ -145,12 +146,4 @@ function moonPaint(c, M) {
   c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fillStyle = "#e8604e"; c.fill(); c.clip(); [[-0.35, -0.2, 0.26], [0.32, 0.12, 0.2], [-0.05, 0.45, 0.17], [0.25, -0.5, 0.14]].forEach(function (q) { c.beginPath(); c.arc(x + q[0] * r, y + q[1] * r, q[2] * r, 0, 6.283); c.fillStyle = "#bf3f3c"; c.fill(); });
   /* bands of dark water cut through it */
   c.fillStyle = "rgba(74,16,34,.85)"; [[0.42, 0.045], [0.66, 0.06], [0.88, 0.09]].forEach(function (q) { c.fillRect(x - r, y + q[0] * r, 2 * r, q[1] * r); }); c.restore();
-}
-/* the Treasure Goblin: the Goblin of the dungeons under a huge sack of gold that bursts at its seams, a cup in its hand */
-function lootGoblin() {
-  var s = UNITART.ggoblin.mk(GNEU), i0 = s.indexOf('<g class="k-sack"'), i1 = s.indexOf('<g class="k-ll"'), r0 = s.indexOf('<g class="k-rock"'), I = MAPINK, O = "#ffcf3e", D = "#c98a17";
-  var p = function (d, f, w) { return '<path d="' + d + '" fill="' + f + '"' + (w === 0 ? "" : ' stroke="' + I + '" stroke-width="' + (w || 2.4) + '" stroke-linejoin="round"') + "/>"; }, coin = function (x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + O + '" stroke="' + I + '" stroke-width="2"/><circle cx="' + x + '" cy="' + y + '" r="' + r * 0.5 + '" fill="' + D + '"/>'; };
-  var sack = '<g class="k-sack">' + coin(-58, -40, 7) + coin(-20, -62, 7) + p("M-72-30L-60-58L-50-46L-38-66L-28-50L-14-60L-10-36Z", O) + p("M-38-66L-28-50L-14-60L-10-36H-34Z", D, 0) + p("M-40-48L-32-58L-24-48L-32-38Z", "#e0394e") + p("M-70-34C-92-14-90 22-62 34C-42 40-14 34-8 12C-6-8-10-24-12-38C-24-30-56-28-70-34Z", "#b08a58", 2.6) + p("M-30-31C-22-32-16-35-12-38C-10-24-6-8-8 12C-14 34-42 40-62 34C-34 26-24-4-30-31Z", "#83623a", 0) + '<path d="M-73-28C-56-20-28-22-11-32" fill="none" stroke="#6b4526" stroke-width="5"/>' + p("M-70 6L-56 0L-58 14Z", "#6b4526", 1.8) + p("M-64 2L-48-6L-44 10L-58 16Z", "#cba36c", 2) + '<path d="M-64 2L-60 5M-54-3L-52 1M-44 10L-48 8M-55 15L-54 11" stroke="' + I + '" stroke-width="2"/>' + p("M-34 14L-24 10L-20 22L-28 26Z", O, 2) + "</g>" + coin(-74, 38, 6) + coin(-94, 40, 5);
-  if (r0 > 0) { var r1 = s.indexOf("</g>", r0) + 4; s = s.slice(0, r0) + '<g class="k-rock">' + p("M22-34H44C44-22 40-18 35-17V-9H42V-5H24V-9H31V-17C26-18 22-22 22-34Z", O) + p("M35-34H44C44-22 40-18 35-17V-9H42V-5H34Z", D, 0) + "</g>" + s.slice(r1); }
-  return s.slice(0, i0) + sack + s.slice(i1);
 }

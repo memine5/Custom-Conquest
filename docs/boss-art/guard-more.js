@@ -216,3 +216,14 @@ COME.gsentry = {
   bk: function (c, t, col) { var a = akf(t, [0, 0, 0.14, 1, 0.6, 1, 0.95, 0]); if (a > 0) { c.globalAlpha = 0.9 * a; eoval(c, 0, 0, 50, 10, "#2a2530"); eoval(c, 0, 0, 50, 10, col[0], 3); c.globalAlpha = 0.26 * a; c.fillStyle = col[1]; c.fillRect(-42, -110, 84, 110); c.globalAlpha = 1; } },
   fx: function (c, t, col) { for (var i = 0; i < 5; i++) cdust(c, t, 0.06 + i * 0.11, i % 2 ? 42 : -42, 0, 4, 22, 0.4); cdust(c, t, 0.62, 0, 0, 9, 46, 0.42); KIT.flash(c, t, 1.02, 9, -84, 34, col[1], 0.24); KIT.ring(c, t, 1.02, 9, -84, 34, col[0], 0.26, 3); },
 };
+/* the Treasure Goblin: the Goblin of the dungeons under a huge sack of gold that bursts at its seams, a cup in its hand */
+function lootGoblin() {
+  var s = UNITART.ggoblin.mk(GNEU), i0 = s.indexOf('<g class="k-sack"'), i1 = s.indexOf('<g class="k-ll"'), r0 = s.indexOf('<g class="k-rock"'), I = "#17121c", O = "#ffcf3e", D = "#c98a17";
+  var p = function (d, f, w) { return '<path d="' + d + '" fill="' + f + '"' + (w === 0 ? "" : ' stroke="' + I + '" stroke-width="' + (w || 2.4) + '" stroke-linejoin="round"') + "/>"; }, coin = function (x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + O + '" stroke="' + I + '" stroke-width="2"/><circle cx="' + x + '" cy="' + y + '" r="' + r * 0.5 + '" fill="' + D + '"/>'; };
+  var sack = '<g class="k-sack">' + coin(-58, -40, 7) + coin(-20, -62, 7) + p("M-72-30L-60-58L-50-46L-38-66L-28-50L-14-60L-10-36Z", O) + p("M-38-66L-28-50L-14-60L-10-36H-34Z", D, 0) + p("M-40-48L-32-58L-24-48L-32-38Z", "#e0394e") + p("M-70-34C-92-14-90 22-62 34C-42 40-14 34-8 12C-6-8-10-24-12-38C-24-30-56-28-70-34Z", "#b08a58", 2.6) + p("M-30-31C-22-32-16-35-12-38C-10-24-6-8-8 12C-14 34-42 40-62 34C-34 26-24-4-30-31Z", "#83623a", 0) + '<path d="M-73-28C-56-20-28-22-11-32" fill="none" stroke="#6b4526" stroke-width="5"/>' + p("M-70 6L-56 0L-58 14Z", "#6b4526", 1.8) + p("M-64 2L-48-6L-44 10L-58 16Z", "#cba36c", 2) + '<path d="M-64 2L-60 5M-54-3L-52 1M-44 10L-48 8M-55 15L-54 11" stroke="' + I + '" stroke-width="2"/>' + p("M-34 14L-24 10L-20 22L-28 26Z", O, 2) + "</g>" + coin(-74, 38, 6) + coin(-94, 40, 5);
+  if (r0 > 0) { var r1 = s.indexOf("</g>", r0) + 4; s = s.slice(0, r0) + '<g class="k-rock">' + p("M22-34H44C44-22 40-18 35-17V-9H42V-5H24V-9H31V-17C26-18 22-22 22-34Z", O) + p("M35-34H44C44-22 40-18 35-17V-9H42V-5H34Z", D, 0) + "</g>" + s.slice(r1); }
+  return s.slice(0, i0) + sack + s.slice(i1);
+}
+/* it walks, dodges, hits and falls like the Goblin of the dungeons */
+UNITART.goblin = { n: "Treasure Goblin", gu: 1, loot: 1, mk: lootGoblin };
+[ATK, DEFN, DIE, MOVE, COME].forEach(function (T) { T.goblin = T.ggoblin; });

@@ -78,7 +78,7 @@
    "docs/map-art/cover-art.js"
   ],
   "name": "RealmMapKit",
-  "gives": "mapArt, mapEdges, coverPaint, fogPart, cvPoly, GROUND, SCEN, HOMES"
+  "gives": "mapArt, mapPlan, mapEdges, coverPaint, overPaint, fogPart, cvPoly, buildList, itemPaint, itemsPaint, trapSpot, GROUND, SCEN, HOMES, CSTYLE: lairScen, TRAPIT, DAGGER, IT, tools: rimTools, mapRnd, limbDraw, limbCurve, chalkPaint"
  },
  {
   "wrap": "script",
@@ -374,7 +374,9 @@
    "js/998-ability-marks.js",
     "js/998-disguise-play.js",
     "js/998-map-dim.js",
+    "js/998-map-things.js",
     "js/998-map-look-move.js",
+    "js/998-map-things-move.js",
     "js/998-map-look.js",
     "js/998-depths-gate.js",
     "js/999-boot.js"

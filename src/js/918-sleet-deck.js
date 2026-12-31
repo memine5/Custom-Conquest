@@ -1038,7 +1038,7 @@ function slIceDraw(e) {
   drawTrapIcons = function () {
     d0.apply(this, arguments);
     try {
-      if (!tokG || !G || !G.fx) return;
+      if (!tokG || !G || !G.fx || mtOn()) return;
       /* walls of one kingdom that touch are drawn as one long wall: the border segments are joined into chains */
       var byO = {};
       slWalls().forEach(function (w) {
@@ -1217,7 +1217,7 @@ function slHitFx(e) {
   drawTrapIcons = function () {
     d0.apply(this, arguments);
     try {
-      if (!tokG || !G || !G.fx || !G.fx.blz) return;
+      if (!tokG || !G || !G.fx || !G.fx.blz || mtOn()) return;
       G.fx.blz.forEach(function (x) {
         if (G.turn > x.u || !regs[x.r]) return;
         regs[x.r].cells.forEach(function (n) {
