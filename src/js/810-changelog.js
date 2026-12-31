@@ -88,7 +88,7 @@ var CHANGELOG = [
           "With Enhanced visuals, unit, elite and boss abilities play as scenes on the map and in battles, with the real units in them: Storm surge, Run amok, Mend, the elites’ abilities, the evolutions of the Faceless One and everything the World bosses do. In a battle each scene plays in full the first time and short after that.",
           "With Enhanced visuals, a selected stack has an arrow above it and a thick ring, both in the colour of its kingdom.",
           "With Enhanced visuals, the range of Storm surge and of the Maelstrom is a line of wind in the colour of its kingdom.",
-          "With Enhanced visuals, you see your illusory copies as painted cardboard. A copy that is found out tips over and is gone in purple smoke, before the first dice in a battle. Until then everyone else sees a normal unit.",
+          "With Enhanced visuals, you see your illusory copies as painted cardboard. A copy that is found out tips over and is gone in a white cloud with sparkles, before the first dice in a battle. Until then everyone else sees a normal unit.",
           "With Enhanced visuals, your disguised units wear a cardboard mask of the unit everyone else sees. The mask falls off when the disguise ends.",
           "A space with 9 or more stacks shows the round tokens, also with Enhanced visuals.",
           "The boss of the Blood deck is now The Crimson Mass.",

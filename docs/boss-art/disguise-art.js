@@ -43,26 +43,42 @@ function vbmask(id, col) { return VBMASK[id] ? vbedge(VBMASK[id](col), 12, 8) : 
 function vbon(id, as, col) { var h = VBHEAD[id] || [0, -28, 0.9, 0], L = function (w, q) { return '<path d="M-22-2L-34-8M22-2L34-8" fill="none" stroke="' + q + '" stroke-width="' + w + '" stroke-linecap="round"/>'; }; return '<g class="k-mask"><g transform="translate(' + h[0] + "," + h[1] + ") rotate(" + h[3] + ") scale(" + h[2] + ')">' + L(6, BA.o) + L(3, "#a3242f") + vbmask(as, col) + "</g></g>"; }
 function vbwear(svg, id, as, col) { return svg + vbon(id, as, col); }
 function vbworn(id, as, col) { return vbwear(unitArt(id, col), id, as, col); }
-/* a small cloud of purple smoke: t = seconds since it began, about 0.6 s; r = its size */
-function vbsmoke(c, t, x, y, r) {
-  var u = t / 0.6, i, k, Q = [], e;
+/* the cloud of the Illusion deck, like in the base game: white puffs, then sparkles in white, lilac and gold. t = seconds since it began, all over after 0.6 s; r = its size; k = how many times slower; h = how tall (1 = wider than high) */
+function vbsmoke(c, t, x, y, r, k, h) {
+  var u = t / 0.6 / (k || 1), i, j, a, Q = [], e, f;
   if (u <= 0 || u >= 1) return;
-  e = 1 - (1 - u) * (1 - u) * (1 - u);
-  for (i = 0; i < 9; i++) {
-    var a = i * 2.4 + 0.3, q = i < 6 ? 1 : i < 8 ? 0.45 : 0;
-    Q.push([x + Math.cos(a) * r * q * (0.35 + 0.65 * e), y + Math.sin(a) * r * 0.6 * q * (0.35 + 0.65 * e) - r * 0.25 * u, r * (0.34 + 0.09 * (i % 3)) * (0.7 + 0.4 * e)]);
+  h = h || 1;
+  f = Math.max(0, (u - 0.36) / 0.64); /* the puffs shrink away and stay white */
+  e = 1 - (1 - u) * (1 - u) * (1 - u) * (1 - u);
+  for (i = 0; i < 12; i++) {
+    a = i * 2.4 + 0.3;
+    var q = i < 8 ? 1 : i < 11 ? 0.5 : 0;
+    Q.push([x + Math.cos(a) * r * q * (0.3 + 0.7 * e), y + Math.sin(a) * r * 0.6 * h * q * (0.3 + 0.7 * e) - r * 0.22 * u, r * (0.32 + 0.09 * (i % 3)) * (0.7 + 0.4 * e) * (1 - 0.8 * f)]);
   }
   c.save();
-  c.globalAlpha *= 0.92 * Math.pow(1 - u, 0.8);
-  [["#3f2a66", 1, r * 0.09, 0], ["#8a5fd0", 1, 0, 0], ["#b795f0", 0.72, 0, 0.16], ["#e6d8ff", 0.34, 0, 0.34]].forEach(function (g) {
+  c.globalAlpha *= 0.97 * (1 - f * f * f);
+  [["#7d739c", 1, Math.min(4, r * 0.07), 0], ["#d9d2e6", 1, 0, 0], ["#f3f0f9", 0.84, 0, 0.1], ["#ffffff", 0.5, 0, 0.26]].forEach(function (g) {
     c.beginPath();
-    for (k = 0; k < Q.length; k++) {
-      var z = Q[k], R = z[2] * g[1] + g[2];
+    for (j = 0; j < Q.length; j++) {
+      var z = Q[j], R = z[2] * g[1] + g[2];
       c.moveTo(z[0] + R - z[2] * g[3], z[1] - z[2] * g[3]);
       c.arc(z[0] - z[2] * g[3], z[1] - z[2] * g[3], R, 0, 6.2832);
     }
     c.fillStyle = g[0];
     c.fill();
   });
+  c.restore();
+  c.save();
+  c.lineJoin = "round";
+  for (i = 0; i < 7; i++) {
+    var w = (u - 0.14 - 0.065 * i) / 0.46;
+    if (w <= 0 || w >= 1) continue;
+    a = i * 2.4 + 1;
+    var R = Math.max(7, r * 0.2) * Math.sin(w * 3.1416) * (0.8 + 0.12 * (i % 3)), n = R * 0.24, X = x + Math.cos(a) * r * (0.8 + 0.13 * (i % 4)), Y = y + Math.sin(a) * r * h * (0.6 + 0.1 * (i % 3)) - r * (0.12 + 0.25 * w);
+    c.beginPath();
+    c.moveTo(X, Y - R); c.lineTo(X + n, Y - n); c.lineTo(X + R, Y); c.lineTo(X + n, Y + n); c.lineTo(X, Y + R); c.lineTo(X - n, Y + n); c.lineTo(X - R, Y); c.lineTo(X - n, Y - n); c.closePath();
+    c.strokeStyle = BA.o; c.lineWidth = Math.min(4, R * 0.35); c.stroke();
+    c.fillStyle = ["#ffffff", "#ffe08a", "#d3bdff"][i % 3]; c.fill();
+  }
   c.restore();
 }

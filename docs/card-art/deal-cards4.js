@@ -65,7 +65,7 @@ function pback(c, k, x, y, z, r, sx) { sx = sx === undefined ? 1 : sx; if (Math.
 DL.illusion = {
   draw: { hit: 0.44, w: "Two white gloves riffle a deck of cards together. Then your cards are flicked out one after another: they spin face down through the air and turn over as they land.",
     fx: function (c, t, G) {
-      var b = box(G, G.N), cx = (b[0] + b[1]) / 2, K = G.k[0], Y = 128, Z = 0.5, N = G.N.length, i, ga = S(t, 0, 0.1) * (1 - S(t, 0.94, 1.06)), sq = up(t, 0.34, 0.42), out = 1 - S(t, 0.92, 0.98), H = 14;
+      var b = box(G, G.N), cx = (b[0] + b[1]) / 2, K = G.k[0], Y = 128, Z = 0.5, N = G.N.length, i, ga = S(t, 0, 0.1) * (1 - S(t, 0.88, 0.98)), sq = up(t, 0.34, 0.42), out = 1 - S(t, 0.88, 0.94), H = 14;
       var fk = 0; G.N.forEach(function (i, j) { fk = Math.max(fk, abump(t, 0.4 + 0.12 * j, 0.45 + 0.12 * j, 0.46 + 0.12 * j, 0.52 + 0.12 * j)); });
       var gx = 74 - 26 * sq, lift = 60 * (1 - up(t, 0, 0.12)); if (out > 0) { fglow(c, cx, Y, 130, "183,149,240", 0.5 * ga);
         for (i = 0; i < H; i++) { var s = i % 2 ? 1 : -1, u = up(t, 0.13 + 0.013 * i, 0.22 + 0.013 * i), a = u, hx = cx + s * (60 - i * 0.3), hy = Y + 10 - i * 1.3 + lift, ex = cx + s * 5 * (1 - sq), ey = Y + 9 - i * 1.3; if (t < 0.02) continue; pback(c, K, hx + (ex - hx) * a, hy + (ey - hy) * a - 34 * Math.sin(u * 3.1416), Z, s * 16 * (1 - u) + s * 4 * u * (1 - sq), 1); } }
@@ -74,16 +74,13 @@ DL.illusion = {
         var k = G.k[i], T0 = 0.44 + 0.12 * j, u = S(t, T0, T0 + 0.46); if (t < T0) return; var e = 1 - Math.pow(1 - u, 1.7), x = cx + (k.x - cx) * e, y = Y + (k.y - Y) * Math.pow(u, 1.5) - 46 * Math.sin(u * 3.1416), z = Z + (1 - Z) * u, r = (1 - e) * (k.x < cx - 5 ? -500 : 500), f = S(u, 0.62, 0.98), q = Math.cos(KIT.ez(f) * 3.1416), sh = u >= 1 ? abump(t, T0 + 0.46, T0 + 0.49, T0 + 0.5, T0 + 0.58) : 0;
         if (u < 0.85) { c.save(); c.globalAlpha *= 0.3 * (1 - u); [0.05, 0.1].forEach(function (d) { var U = Math.max(0, u - d), E = 1 - Math.pow(1 - U, 1.7); pback(c, K, cx + (k.x - cx) * E, Y + (k.y - Y) * Math.pow(U, 1.5) - 46 * Math.sin(U * 3.1416), Z + (1 - Z) * U, (1 - E) * (k.x < cx - 5 ? -500 : 500), 1); }); c.restore(); }
         if (q > 0) pback(c, k, x, y, z, r, q); else dput(c, G, i, { x: x, y: y + 5 * sh, z: z, sx: -q, sy: 1 - 0.03 * sh, r: r }); vbtwink(c, t, T0 + 0.36, k.x + 44, k.y - 66, 40);
-      }); vbpuff(c, t, 0.92, cx, Y + 6, 74);
+      }); vbpuff(c, t, 0.84, cx, Y + 6, 80);
     } },
-  disc: { hit: 0.64, w: "A white glove snatches the card, swings back and flicks it away like a dagger. It whirls through the air, sticks in the golden edge above your hand, quivers, and is gone in a puff of purple smoke.",
+  disc: { hit: 0.4, w: "The card rises a little and turns once round itself. Then it is gone in a puff of white smoke, and only a few sparkles are left.",
     fx: function (c, t, G) {
-      var i = G.d, k = G.k[i], s = k.x > G.W / 2 + 20 ? -1 : 1, T1 = 0.38, T2 = 0.64, gr = up(t, 0, 0.13), wd = up(t, 0.15, 0.34), fl = S(t, T1, T2), z = 1 - 0.46 * up(t, 0.14, 0.36), px = k.x - s * 74 * wd, py = k.y - 66 * wd, A = -s * 32 * wd, D = [k.x + s * 178, G.E + 9], an = -s * 24, zz = 0.54, H = k.h * zz * 0.5, W = k.w * zz * 0.5, ca = 1 - S(t, 1.02, 1.09), F = function (u, a) { var q = [[px, py], [k.x + s * 40, 70], [D[0], G.E - H + 4]], e = 1 - u; c.save(); c.globalAlpha *= a; dput(c, G, i, { x: e * e * q[0][0] + 2 * e * u * q[1][0] + u * u * q[2][0], y: e * e * q[0][1] + 2 * e * u * q[1][1] + u * u * q[2][1], z: zz, r: A + (s * 1080 + an - A) * u }); c.restore(); };
-      if (t < T1) dput(c, G, i, { x: px, y: py, z: z, r: A }); else if (t < T2) { [0.2, 0.13, 0.06].forEach(function (d, n) { if (fl > d) F(fl - d, 0.16 + 0.1 * n); }); F(fl, 1); }
-      else if (ca > 0) { var v = t - T2, R = an + 13 * Math.exp(-v * 9) * Math.sin(v * 70), g = (R * Math.PI) / 180, qx = -s * W, qy = H, X = D[0] - (qx * Math.cos(g) - qy * Math.sin(g)), Q = D[1] - (qx * Math.sin(g) + qy * Math.cos(g)); c.save(); c.globalAlpha *= ca; c.beginPath(); c.rect(0, 0, G.W, G.E + 1.2); c.clip(); dput(c, G, i, { x: X, y: Q, z: zz, r: R }); c.restore(); [[-13, -4], [10, -5]].forEach(function (q) { c.save(); c.globalAlpha *= ca; KIT.trail(c, [[D[0], G.E + 1], [D[0] + q[0], G.E + 1 + q[1] * 0.4]], BA.o, 5); KIT.trail(c, [[D[0], G.E + 1], [D[0] + q[0], G.E + 1 + q[1] * 0.4]], VB.gl, 2.2); c.restore(); });
-        for (var n = 0; n < 6; n++) { var w = v / 0.42; if (w < 1) { var a = -2.6 + n * 0.42, d = 62 * KIT.ez(w); c.save(); c.globalAlpha *= 1 - w; c.translate(D[0] + Math.cos(a) * d, G.E + Math.sin(a) * d + 60 * w * w); c.rotate(w * 8 + n); sfil(c, "M-9-5L10 0L-9 5Z", VB.gl, 2.4); c.restore(); } } }
-      DEALH.glow(c, t, T2, D[0], G.E, 60, "255,236,170", 0.22); vbpuff(c, t, 1.0, D[0] + s * 14, G.E - 42, 66);
-      var ho = t < T1 ? 0 : 1, sw = up(t, T1 - 0.03, T1 + 0.09), hx = k.x + 26 * s + (px - k.x) + s * 112 * sw, hy = k.y - k.h / 2 * z + 4 + (py - k.y) - 40 * Math.sin(sw * 3.14) - 170 * (1 - gr) - 190 * S(t, 0.62, 0.84), ha = S(t, 0, 0.06) * (1 - S(t, 0.7, 0.82)); vbglove(c, hx, hy, 1.45, 180 + A * 1.2 - s * (86 * sw), s, ptmix(ho ? PTP.hold : PTP.open, ho ? PTP.open : PTP.hold, ho ? sw : up(t, 0.09, 0.15)), { a: ha });
+      var i = G.d, k = G.k[i], T = 0.36, f = up(t, 0.04, 0.36), q = Math.cos(f * 6.2832), up1 = up(t, 0.02, 0.3), y = k.y - 20 * up1, z = 1 + 0.05 * up1 - 0.34 * S(t, 0.36, 0.48);
+      if (t < 0.49) { c.save(); c.globalAlpha *= 1 - S(t, 0.44, 0.49); if (q > 0) dput(c, G, i, { y: y, z: z, sx: Math.max(0.04, q), r: 4 * Math.sin(f * 6.2832) }); else pback(c, k, k.x, y, z, 4 * Math.sin(f * 6.2832), q); c.restore(); }
+      DEALH.glow(c, t, T, k.x, y, 150, "255,250,240", 0.26); vbpuff(c, t, T, k.x, y + 8, 74, 1.7, 1.45);
     } },
 };
 
