@@ -1,6 +1,7 @@
 /* ===== Drawing and discarding cards (with Enhanced visuals): one canvas over the hand. Page first, later the same code in the game =====
    DEAL[deck] = {draw: {T, w, fx(c, t, G), warm() = painted ahead when the scene opens}, disc: {T, w, fx(c, t, G)}}, everything is worked out from t.
    G = {k: [{x, y middle, w, h, C = what the card says}] the hand, N = numbers of the cards that are drawn (one scene brings all of them), d = the card that is discarded, B = bottom edge of the screen, W = width, own = colour of the deck, bar = where the bar of the deck is (mana, Faith), v = version (Eclipse: 1 = Night), page = only on the page: the bar is drawn too}.
+   A scene with all: 1 draws every card of the hand itself; solo = the version in which the discarded card is the only one; G.E = upper edge of the hand area.
    dput = a card (or a part of it) at its place; at the end of a draw every card stands exactly at its place, so that the real one can take over. */
 var DEAL = {}, DEALH, DW = 640, DH = 480;
 function drr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -16,10 +17,10 @@ function dpic(k, K) {
 }
 /* its shape in one colour, for tints */
 function dtint(k, K, col) { var p = dpic(k, K); if (!k.tc || k.tc.p !== p) k.tc = { p: p }; return k.tc[col] || (k.tc[col] = sktint(p, col)); }
-/* q = {x, y, r turn in degrees, z size, sx, sy, o see-through, clip(c, w, h) = path of the part that is shown, tint [colour, strength], in(c, w, h) = drawn on the card, live {a, t, ...} = drawn fresh, as awake as a (skcard) instead of its still picture} */
+/* q = {x, y, r turn in degrees, z size, sx, sy, o see-through, clip(c, w, h) = path of the part that is shown, tint [colour, strength], in(c, w, h) = drawn on the card, pic = another picture of the same size, live {a, t, ...} = drawn fresh, as awake as a (skcard) instead of its still picture} */
 function dput(c, G, i, q) {
   q = q || {}; var k = G.k[i], o = q.o === undefined ? 1 : q.o, z = q.z === undefined ? 1 : q.z, sx = z * (q.sx === undefined ? 1 : q.sx), sy = z * (q.sy === undefined ? 1 : q.sy); if (o <= 0.01 || Math.abs(sx) < 0.01 || Math.abs(sy) < 0.01) return;
-  c.save(); c.globalAlpha *= Math.min(1, o); c.translate(q.x === undefined ? k.x : q.x, q.y === undefined ? k.y : q.y); c.rotate(((q.r || 0) * Math.PI) / 180); c.scale(sx, sy); if (q.clip) { c.beginPath(); q.clip(c, k.w, k.h); c.clip(q.rule || "nonzero"); } if (q.live && k.dk) { c.save(); c.translate(-k.w / 2, -k.h / 2); skcard(c, k.dk, k, q.live.a, q.live.t, Object.assign({ v: k.v }, q.live)); c.restore(); } else c.drawImage(dpic(k, G.K), -k.w / 2 - SKM, -k.h / 2 - SKM, k.w + 2 * SKM, k.h + 2 * SKM);
+  c.save(); c.globalAlpha *= Math.min(1, o); c.translate(q.x === undefined ? k.x : q.x, q.y === undefined ? k.y : q.y); c.rotate(((q.r || 0) * Math.PI) / 180); c.scale(sx, sy); if (q.clip) { c.beginPath(); q.clip(c, k.w, k.h); c.clip(q.rule || "nonzero"); } if (q.live && k.dk) { c.save(); c.translate(-k.w / 2, -k.h / 2); skcard(c, k.dk, k, q.live.a, q.live.t, Object.assign({ v: k.v }, q.live)); c.restore(); } else c.drawImage(q.pic || dpic(k, G.K), -k.w / 2 - SKM, -k.h / 2 - SKM, k.w + 2 * SKM, k.h + 2 * SKM);
   if (q.tint && q.tint[1] > 0) { c.save(); c.globalAlpha *= q.tint[1]; c.drawImage(dtint(k, G.K, q.tint[0]), -k.w / 2 - SKM, -k.h / 2 - SKM, k.w + 2 * SKM, k.h + 2 * SKM); c.restore(); } if (q.in) q.in(c, k.w, k.h); c.restore();
 }
 /* a soft line through points; dpre = only the first part of it, u = 0 to 1 */
@@ -35,13 +36,13 @@ function dpiece(c, G, i, n, dx, dy, r, q) {
 /* the scenes of the page: the hand with three cards; version 0 = all three are drawn, 1 = the last one only */
 function dhand(D, L, v, T) {
   var dk = Object.keys(CARDS).filter(function (d) { return CARDS[d] === D; })[0]; L = L.slice().sort(function (a, b) { return a.x.length - b.x.length; });
-  var w = 134, h = 182, gap = 18, x0 = (DW - 3 * w - 2 * gap) / 2; return { k: L.slice(0, 3).map(function (q, i) { return { x: x0 + w / 2 + i * (w + gap), y: DH - 14 - h / 2, w: w, h: h, dk: SKIN[dk] ? dk : null, v: dk === "eclipse" && v === 1 ? 1 : 0, C: { n: q.n, p: D.n, t: q.x, col: D.own, b: D.b } }; }), N: v ? [2] : [0, 1, 2], d: 1, B: DH, W: DW, own: D.own, v: v || 0, page: 1, bar: [DW - 96, DH - 236], T: T };
+  var w = 134, h = 182, gap = 18, x0 = (DW - 3 * w - 2 * gap) / 2; return { k: L.slice(0, 3).map(function (q, i) { return { x: x0 + w / 2 + i * (w + gap), y: DH - 14 - h / 2, w: w, h: h, dk: SKIN[dk] ? dk : null, v: dk === "eclipse" && v === 1 ? 1 : 0, C: { n: q.n, p: D.n, t: q.x, col: D.own, b: D.b } }; }), N: v ? [2] : [0, 1, 2], d: 1, B: DH, E: DH - 224, W: DW, own: D.own, v: v || 0, page: 1, bar: [DW - 96, DH - 236], T: T };
 }
 function dealScene(el, C, v, D) {
-  var G = dhand(D, D.hand || D.list.filter(function (q) { return !q.deal && !q.skin && !/^What you see/.test(q.x); }), v, C.T), c = el.fr.getContext("2d"), b = el.bk.getContext("2d"); el.svg.innerHTML = ""; b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, el.bk.width, el.bk.height);
+  var all = C.all, G = dhand(D, D.hand || D.list.filter(function (q) { return !q.deal && !q.skin && !/^What you see/.test(q.x); }), v, C.T), c = el.fr.getContext("2d"), b = el.bk.getContext("2d"); if (C.solo && C.solo === v) { G.k = [G.k[1]]; G.d = 0; } el.svg.innerHTML = ""; b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, el.bk.width, el.bk.height);
   var draw = function (t) {
     t = Math.max(0, Math.min(C.T, t)); var K = el.fr.width / DW, dr = C.deal === "draw"; G.K = K; c.setTransform(K, 0, 0, K, 0, 0); c.clearRect(0, 0, DW, DH); c.lineCap = c.lineJoin = "round"; c.globalAlpha = 1;
-    G.k.forEach(function (k, i) { if (dr ? G.N.indexOf(i) < 0 || t >= C.T : i !== G.d || t <= 0) dput(c, G, i); }); if (t <= 0 || t >= C.T) return; C.fx(c, t, G);
+    if (!all || t <= 0 || t >= C.T) G.k.forEach(function (k, i) { if (dr ? G.N.indexOf(i) < 0 || t >= C.T : i !== G.d || t <= 0) dput(c, G, i); }); if (t <= 0 || t >= C.T) return; C.fx(c, t, G);
   };
   if (C.warm) C.warm(G);
   var at = 0, d0 = draw; draw = function (t) { d0((at = t)); };

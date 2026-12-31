@@ -44,11 +44,11 @@ L.eclipse = { f: "'Cinzel Decorative'", fw: "900", fs: 14.5, pad: [17, 27, 17, 1
     [[0.1, 0.045], [0.9, 0.045], [0.055, 0.5], [0.945, 0.5]].forEach(function (q, i) { tastar(c, q[0] * w, i < 2 ? 12 : q[1] * h, 5.4 + a * Math.sin(t * 4 + i), A.hi); });
   },
   bn: function (c, x, y, w, h, i) { drr(c, x, y, w, h, 4); c.fillStyle = "rgba(20,8,24,.5)"; c.fill(); c.lineWidth = 2; c.strokeStyle = L.eclipse.cur; c.stroke(); tastar(c, x + 1, y + h / 2, 4, L.eclipse.cur); tastar(c, x + w - 1, y + h / 2, 4, L.eclipse.cur); },
-  top: function (c, w, h, a, t, X) { var n = X.v, l = X.l || [0, 0]; if (!SKQ) { sksoft(c, w / 2, n ? h - 2 : 2, 34, TA[n ? 1 : 0].g, 0.25 + 0.45 * a); } tasun0(c, w / 2, 2, n ? 9 : 13, { e: n ? 0 : a, l: l, t: a * t, ray: n ? 0.9 : 1 + 0.12 * a, dk: 0 }); tamoon0(c, w / 2, h - 1, n ? 17 : 12, { e: n ? a : 0, l: l }); },
+  top: function (c, w, h, a, t, X) { if (X.nh) return; var n = X.v, l = X.l || [0, 0]; if (!SKQ) { sksoft(c, w / 2, n ? h - 2 : 2, 34, TA[n ? 1 : 0].g, 0.25 + 0.45 * a); } tasun0(c, w / 2, 2, n ? 9 : 13, { e: n ? 0 : a, l: l, t: a * t, ray: n ? 0.9 : 1 + 0.12 * a, dk: 0 }); tamoon0(c, w / 2, h - 1, n ? 17 : 12, { e: n ? a : 0, l: l }); },
 };
 /* the heads without their light, so that nothing hides the words */
 function dark(f) { return function () { var g = fglow; fglow = function () {}; try { f.apply(null, arguments); } finally { fglow = g; } }; }
-var tasun0 = dark(tasun), tamoon0 = dark(tamoon);
+var tasun0 = dark(tasun), tamoon0 = dark(tamoon); SKH.sun = tasun0; SKH.moon = tamoon0; /* X.nh = the card without its two heads */
 (function () { var f = L.eclipse.bg; L.eclipse.bg = function (c, w, h, a, t, X) { L.eclipse.cur = TA[X.v ? 1 : 0].c; f(c, w, h, a, t, X); }; })();
 
 /* ---------- Arcana: a page of the spellbook ---------- */

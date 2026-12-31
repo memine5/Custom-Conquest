@@ -4,6 +4,7 @@
    a = how awake the card is (0 = lying in the hand, 1 = pointed at), t = seconds since then, doze = seconds: the card does its thing once per tap or visit of the pointer (a stays 1), then it is still again, X = {v: 1 = Night (Eclipse), l: [x, y] where it looks, x: the card's text}.
    br = room to the right of the buttons, of(X) = other colours for some cards.
    Everything works for any width and height; the drawing may stick out of the card by SKM. */
+var SKH = {}; /* drawings of the skins that the draw and discard scenes use too */
 var SKIN = {}, SKM = 34, SKQ = 0, SKP = "'Alegreya Sans', sans-serif";
 /* points round a card: s = distance, m = how far they jump in and out, k = number for chance, wob(i) = push outwards, cut = corners cut off by */
 function skrim(w, h, s, m, k, o) {

@@ -75,6 +75,9 @@ function pcmark(c, q, x, y, up) {
 }
 /* the empty card; lower edge a little darker, so that it looks like stiff paper */
 function pcface(c, w, h, g, lw) { drr(c, 0, 0, w, h, 11); c.fillStyle = "#d8c7a2"; c.fill(); c.lineWidth = lw || 3.4; c.strokeStyle = BA.o; c.stroke(); drr(c, 1.7, 1.7, w - 3.4, h - 6, 9.5); c.fillStyle = g; c.fill(); }
+/* the back of the cards, all alike: red with a golden lattice and a mask of light in the middle */
+function pcback(c, w, h) { pcface(c, w, h, "#fbf1da"); drr(c, 8, 8, w - 16, h - 18, 6); c.fillStyle = VB.r; c.fill(); c.lineWidth = 2.6; c.strokeStyle = VB.d; c.stroke(); c.save(); c.clip(); var i; c.lineWidth = 3; c.strokeStyle = VB.g; for (i = -5; i < 9; i++) { c.beginPath(); c.moveTo(i * 26, 0); c.lineTo(i * 26 + h * 0.72, h); c.moveTo(i * 26 + 4, 0); c.lineTo(i * 26 + 4 - h * 0.72, h); c.stroke(); } c.restore(); eoval(c, w / 2, h / 2 - 1, 31, 37, BA.o); eoval(c, w / 2, h / 2 - 1, 28, 34, VB.g); eoval(c, w / 2, h / 2 - 1, 23, 29, VB.d); pcsuit(c, "s", w / 2, h / 2 - 1, 17, VB.gl); }
+SKH.pcback = pcback;
 L.illusion = { f: "Limelight", fs: 14.5, n: PCK, p: "#8a7463", t: "#2a1f33", bt: "#ffe9b0", pad: [11, 9, 10, 10], ind: 16, br: 18, w: "A playing card. Every Illusion card is always the same one: Encore! is the Queen of Hearts and Pick a Card is the Ace of Spades, and the Trophy card is the Joker. Point at it: more cards fan out from behind it.",
   of: function (X) { var q = pcof(X.nm); return PCF[q.c] || (PCF[q.c] = Object.assign({}, L.illusion, { n: q.c })); },
   bg: function (c, w, h, a, t, X) {
