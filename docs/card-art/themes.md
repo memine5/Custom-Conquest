@@ -104,18 +104,18 @@ Who: the forest itself (roots, vines, leaves, trees; no people, no faces). Mood:
 - Forage: a berry bush rustles, two branches hold out the cards like fruit
 - Placing traps (only the owner): each its own sign: paw print, fine crack, thorn tip, bush
 ## Beast cards
-Who: animal SPIRITS (wolf, bear, jaguar, eagle, fox, magpie): see-through body in the kingdom's colour, thick glowing cream and orange war paint lines, patterns with a touch of Aztec. Mood: ritual, then wild (drum beats build up, then the beast breaks loose).
+Who: animal SPIRITS (wolf, bear, jaguar, eagle): see-through body in the kingdom's colour, thick glowing cream and orange war paint lines, patterns with a touch of Aztec. Mood: ritual, then wild (drum beats build up, then the beast breaks loose).
 - Pack Instinct (BOTH): the wolf spirit rises behind the capital and howls, rings run over the map; a beaten guardian gets up again, a glowing hand print in your colour lands on it, it shakes itself and stands beside your units (hand print removed on his wish: it just lights up)
-- Call of the Wild: undergrowth shakes on all sides, three guardians break through at once
+- Call of the Wild: undergrowth shakes on all sides, a wolf, a bear and a jaguar break through at once
 - Prowl: a spirit slinks low around each enemy group, then the guardian leaps at them out of it
-- Trapper's Cache: a fox spirit digs in front of the capital, two cards pop out of the hole
+- Trapper's Cache: a wolf spirit digs in front of the capital, two cards pop out of the hole
 - Tame the Brood: war paint lines draw themselves over the guardians, glow up, a small paint mark stays
-- Monster Hunter's Creed: drum beats, on each beat a stripe of paint lands on every unit, they raise weapons and shout; paint stays this turn
-- Unleash the Pack: drums, a giant wolf spirit runs over the map, gates burst open where it passes, guardians storm out after it, gates slam shut
+- Monster Hunter's Creed: a giant bear spirit claps the drum beats behind the units and roars at the end; on each beat a stripe of paint lands on every unit, they raise weapons and shout; paint stays this turn
+- Unleash the Pack: drums, a giant wolf spirit runs over the map with a jaguar and a bear behind it, gates burst open where it passes, guardians storm out after it, gates slam shut
 - Beastbreaker: a giant BEAR spirit stands up over the dungeon and smashes it with both paws
 - Scent Trail: a wolf spirit sniffs, runs ahead to the dungeon, a glowing ribbon stays behind it, units run along it
-- Hidden Nest: a glowing spirit steps out of each guardian and turns into a second one
-- Trophy Pelts: a magpie spirit flies from guardian to guardian, collects coins, drops them at the capital
+- Hidden Nest: a great bear spirit rises behind the dungeon and lays its arms around it; a glowing spirit steps out of each guardian and turns into a second one
+- Trophy Pelts: an eagle spirit flies from guardian to guardian, collects coins, drops them at the capital
 - Tribal Drums: ring of war drums, one per beaten dungeon, beaten one after another by bones of light; each beat calls a guardian that runs in from another side; the drums end as glowing paint lines and vanish (replaced the totem of heads)
 - Command: an eagle spirit cries over the guardians, a war paint sign for each order lights up (paw go, claws hunt, gate dungeon, shield defend, spread arrows scatter), they roar
 
@@ -374,8 +374,8 @@ The whole card is made of the material, own outline, a calm area for the text; n
 - Stone screen = castle wall with battlements (hand, tabs, boxes), no blueprints (they are on the cards), no golem: a builder's crane that lifts a block. Smoke cards fade towards the middle like the smoke on the map. Beast = wood grain with knots on every empty space. Blood = small mouths and tendrils.
 
 ## Beast: animal spirits (his answers)
-- Cards: spirit holds the card. Wolf = Pack Instinct, Call of the Wild, Unleash the Pack, Scent Trail and the Trophy card; bear = Beastbreaker, Tame the Brood, Monster Hunter's Creed; jaguar = Prowl, Tribal Drums; fox = Trapper's Cache, Hidden Nest; magpie = Trophy Pelts; eagle = Command. The carved mask stays on the Beast screen only.
-- Every allied guardian of the Beast deck, summoned or tamed, is one of six spirits (wolf, bear, jaguar, fox, eagle, magpie), at random, kept for good; the highest die only sets the size. Mostly solid, in the kingdom's colour, dark outline, war paint. Dungeon guardians keep their looks; a tamed one falls as usual, then the spirit appears next to the dungeon.
+- Cards: spirit holds the card. Wolf = Pack Instinct, Call of the Wild, Unleash the Pack, Scent Trail and the Trophy card; bear = Beastbreaker, Tame the Brood, Monster Hunter's Creed, Hidden Nest; jaguar = Prowl, Tribal Drums; eagle = Command, Trophy Pelts. Trapper's Cache = wolf. No fox and no magpie (his wish). The carved mask stays on the Beast screen only.
+- Every allied guardian of the Beast deck, summoned or tamed, is one of four spirits (wolf, bear, jaguar, eagle), at random, kept for good; the highest die only sets the size. Mostly solid, in the kingdom's colour, dark outline, war paint. Dungeon guardians keep their looks; a tamed one falls as usual, then the spirit appears next to the dungeon.
 - The Beast boss still calls Dire Wolves.
 - Arrival = drum beat, painted sign on the ground, the animal leaps out, 1.3 s. Each animal has its own attack, block, death and way of moving.
 - Page first, then the game after his comments. Command has a long text and needs a wider or higher card in the game.

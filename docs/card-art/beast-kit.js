@@ -1,5 +1,5 @@
 /* ===== Beast: animal spirits in glowing war paint. Helpers for beast-cards.js =====
-   A spirit is worked out as a set of closed outlines plus paint lines (YQ = on four legs: wolf, jaguar, fox; YBEAR standing; YBIRD: eagle, magpie), feet at 0,0, looks to the right, about 100 units long.
+   A spirit is worked out as a set of closed outlines plus paint lines (YQ = on four legs: wolf, jaguar; YBEAR standing; YBIRD: eagle), feet at 0,0, looks to the right, about 100 units long.
    yspirit(c, G, x, y, z, f, a, col) draws it: see-through body in the colour of the kingdom, cream outline, orange and cream paint. One small canvas (YCV) is used again and again for that.
    ypose = how a guardian walks (its own moves), ypl / ysign = war paint, ydrum, ygate = a dungeon gate that opens, ybeat = ring of a drum beat, ybrush = bushes. */
 /* the outlines themselves (yblob, ylimb, YKIND, YQ, YBEAR, YBIRD) and the paint colours YC, YO, YD are in docs/boss-art/spirit-art.js, because the guardians on the map use them too */
