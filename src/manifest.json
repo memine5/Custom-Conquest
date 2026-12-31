@@ -66,6 +66,22 @@
  },
  {
   "wrap": "script",
+  "engine": [
+   "docs/map-art/map-art.js",
+   "docs/map-art/rim-art.js",
+   "docs/map-art/home-art.js",
+   "docs/map-art/route-art.js",
+   "docs/map-art/build-art.js",
+   "docs/map-art/effect-art.js",
+   "docs/map-art/mark-art.js",
+   "docs/map-art/event-art.js",
+   "docs/map-art/cover-art.js"
+  ],
+  "name": "RealmMapKit",
+  "gives": "mapArt, mapEdges, coverPaint, fogPart, cvPoly, GROUND, SCEN, HOMES"
+ },
+ {
+  "wrap": "script",
   "files": [
    "js/110-core.js",
    "js/120-drag-units.js",
@@ -357,6 +373,9 @@
    "js/998-ability-battle.js",
    "js/998-ability-marks.js",
     "js/998-disguise-play.js",
+    "js/998-map-dim.js",
+    "js/998-map-look-move.js",
+    "js/998-map-look.js",
     "js/998-depths-gate.js",
     "js/999-boot.js"
   ]

@@ -21,6 +21,8 @@ function clCol(o) {
   return c;
 }
 function clStyle(k) {
+  /* on the painted map a kingdom with No deck or Chaos lives on simple farmland */
+  if (isSeat(k) && mlWant() && G.intro && G.intro.dk && /^(|none|chaos)$/.test(G.intro.dk[k] || "")) return "field";
   return (isSeat(k) && MADT[maKDeck(k)]) || "field";
 }
 /* ---- one still picture per look ---- */
@@ -139,7 +141,7 @@ function cityDraw() {
     first = CL.seen === null || CL.cells !== cells,
     old = CL.seen || {},
     now = {},
-    plan = clPlan();
+    plan = (CL.plan = clPlan());
   if (fresh) {
     CL.sig = {};
     while (MACITYG.firstChild) MACITYG.removeChild(MACITYG.firstChild);

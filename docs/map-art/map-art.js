@@ -1,5 +1,5 @@
-/* ===== Art of the map (for review, not in the game yet). mapArt(canvas, M) paints a piece of map once onto a canvas; nothing moves.
-   M = {box: [x, y, w, h], cells: [{d: outline, p: middle, t: terrain, s: 1 = sea, r: region, o: owner colour or 0, cap: 1 = a castle stands here,
+/* ===== Art of the map (one copy for the review page and the game, see src/js/998-map-look.js). mapArt(canvas, M) paints a piece of map once onto a canvas; nothing moves.
+   M = {box: [x, y, w, h], cells: [{d: outline, p: middle, t: terrain, s: 1 = sea, r: region, o: owner colour or 0, o2: colour of an ally who holds the space too, side: [x, y] = where the ally's half lies, cap: 1 = a castle stands here,
    inc: income of its region, only on the space with the banner, pay: colour of the kingdom that gets it or 0}], ways: see route-art.js}. Fog, smoke and captured sea: see cover-art.js.
    All sizes are map units (a space is about 55 wide). Every region is one raised board tile with a band in the
    owner's colour around touching spaces of one kingdom, see rim-art.js.
@@ -12,6 +12,8 @@ var GROUND = {
   saltflat: ["#ece6d8", "#faf7ee", "#d3cbb9", "c"], obsidian: ["#4d4b58", "#605e6c", "#3a3844", "c"], spore: ["#a8689c", "#c07fb2", "#8b5282", "g"], mire: ["#66702f", "#7d8840", "#4f5824", "w"],
   savanna: ["#e0a24c", "#eeb865", "#c5863a", "g"], heath: ["#b59a78", "#c9b08d", "#9a8163", "g"], cliffs: ["#a9b9a2", "#bfcdb8", "#8c9d87", "c"], canyon: ["#a87a45", "#c0935c", "#8b6136", "c"],
   orchard: ["#a9c94c", "#bedb65", "#90ae3a", "g"], glow: ["#3d6f78", "#4e8890", "#2d565f", "c"], twilight: ["#7a6f9e", "#9185b4", "#645a86", "g"], ironwood: ["#75694f", "#897c5e", "#5f553f", "g"],
+  /* land that belongs to no region */
+  barren: ["#8f8671", "#a29a84", "#776f5c", "c"],
   barrens: ["#d3dcd9", "#e6edea", "#b8c6c4", "n"], dell: ["#83bb6a", "#9bd07e", "#6da457", "g"],
 };
 var MAPINK = "#231a26";
@@ -67,15 +69,18 @@ var SCEN = {
   volcanic: ["volcano darkrock dead", "lava darkrock"], jungle: ["palm fern tree palm", "fern"], badlands: ["mesa arch2 rock", "rock drybush"], moor: ["tulips tulips2 tulips", "tulips tulips2"], crimson: ["redtree orangetree redtree", "redtree rock"], steppe: ["grass grass tree2", "grass"],
   saltflat: ["salt saltpile salt", "saltpile salt"], obsidian: ["shard dead bones", "bones darkrock"], spore: ["shroom shroom2 shroom", "shroom3 shroom2"], mire: ["dead reed mud", "mud"], savanna: ["acacia grass acacia", "grass drybush"], heath: ["bush bush2 drybush", "bush2 bush"],
   cliffs: ["cliff cliff mossrock", "mossrock"], canyon: ["step step rock", "crack rock"], orchard: ["fruittree blossom fruittree", "fruittree"], glow: ["crystal hole crystal", "crystal darkrock"], twilight: ["hill bluetree hill", "bloom2 bluetree"], ironwood: ["darkpine darkpine dead", "darkpine darkrock"],
+  barren: ["dead rock drybush", "rock drybush"],
   barrens: ["snowpine icespike snowpine", "icespike rock"], dell: ["tree2 bloom bloom2", "bloom bloom2"],
 };
 
 function mapArt(cv, M) {
-  var c = cv.getContext("2d"), B = M.box, k = cv.width / B[2], C = M.cells, RM, E = mapEdges(C), i, x, y;
-  c.setTransform(k, 0, 0, k, -B[0] * k, -B[1] * k); c.lineJoin = c.lineCap = "round";
-  var poly = function (q) { q.v.forEach(function (z, i) { i ? c.lineTo(z[0], z[1]) : c.moveTo(z[0], z[1]); }); c.closePath(); };
+  var c = cv.getContext("2d"), B = M.box, k = cv.width / B[2], C = M.cells, RM, E = M.edges || mapEdges(C), P = M.part, i, x, y;
+  c.save(); c.setTransform(k, 0, 0, k, -B[0] * k, -B[1] * k); c.lineJoin = c.lineCap = "round";
+  /* M.part = [x, y, w, h]: only this part is painted again, M.edges = mapEdges of these spaces, kept from before */
+  if (P) { c.beginPath(); c.rect(P[0], P[1], P[2], P[3]); c.clip(); }
+  var poly = function (q) { cvPoly(c, q); };
   var one = function (q) { c.beginPath(); poly(q); }, land = function () { c.beginPath(); C.forEach(function (q) { if (!q.s) poly(q); }); };
-  var edges = function (fn) { c.beginPath(); E.forEach(function (e) { var a = C[e.c[0]], b = C[e.c[1]]; if (b && fn(a, b)) { c.moveTo(e.a[0], e.a[1]); c.lineTo(e.b[0], e.b[1]); } }); };
+  var edges = function (fn) { c.beginPath(); E.forEach(function (e) { var a = C[e.c[0]], b = C[e.c[1]]; if (b && fn(a, b) && (!P || (Math.max(e.a[0], e.b[0]) > P[0] - 50 && Math.min(e.a[0], e.b[0]) < P[0] + P[2] + 50 && Math.max(e.a[1], e.b[1]) > P[1] - 50 && Math.min(e.a[1], e.b[1]) < P[1] + P[3] + 50))) { c.moveTo(e.a[0], e.a[1]); c.lineTo(e.b[0], e.b[1]); } }); };
   var coast = function (a, b) { return a.s !== b.s; };
   var stroke = function (col, w, dash) { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.stroke(); };
   var blob = function (x, y, r, col, s) { var p = [], i, m; for (i = 0; i < 8; i++) { var a = (i / 8) * 6.283, R = r * (0.72 + 0.5 * mapRnd(s + i)); p.push([x + Math.cos(a) * R * 1.35, y + Math.sin(a) * R * 0.8]); } c.beginPath(); for (i = 0; i <= 8; i++) { var u = p[i % 8], w = p[(i + 1) % 8]; m = [(u[0] + w[0]) / 2, (u[1] + w[1]) / 2]; i ? c.quadraticCurveTo(u[0], u[1], m[0], m[1]) : c.moveTo(m[0], m[1]); } c.fillStyle = col; c.fill(); };
@@ -83,15 +88,17 @@ function mapArt(cv, M) {
   /* ---- sea: shallow at the coast, deep further out ---- */
   c.fillStyle = "#17496b"; c.fillRect(B[0], B[1], B[2], B[3]);
   [[86, "#1a5478"], [64, "#1f6388"], [46, "#287699"], [30, "#378fab"], [17, "#56afbd"]].forEach(function (q) { edges(coast); stroke(q[1], q[0]); });
-  for (i = 0; i < (B[2] * B[3]) / 500; i++) { x = B[0] + mapRnd(i) * B[2]; y = B[1] + mapRnd(i + 5000) * B[3]; c.beginPath(); c.moveTo(x - 5, y); c.quadraticCurveTo(x - 2.5, y - 2.6, x, y); c.quadraticCurveTo(x + 2.5, y - 2.6, x + 5, y); stroke("rgba(190,232,240,.2)", 0.8); }
+  for (i = 0; i < (B[2] * B[3]) / 500; i++) { x = B[0] + mapRnd(i) * B[2]; y = B[1] + mapRnd(i + 5000) * B[3]; if (P && (x < P[0] - 6 || x > P[0] + P[2] + 6 || y < P[1] - 6 || y > P[1] + P[3] + 6)) continue; c.beginPath(); c.moveTo(x - 5, y); c.quadraticCurveTo(x - 2.5, y - 2.6, x, y); c.quadraticCurveTo(x + 2.5, y - 2.6, x + 5, y); stroke("rgba(190,232,240,.2)", 0.8); }
   edges(function (a, b) { return a.s && b.s; }); stroke("rgba(6,30,48,.42)", 1.1);
   if (M.moon) moonPaint(c, M);
+  /* open sea: from the edge of the map outwards it gets darker until it has the colour of the page around it (M.open = the map, MAPDEEP) */
+  if (M.open) seaEdge(c, M.open, B);
   c.save(); c.translate(1.4, 3.4); land(); c.fillStyle = "rgba(10,26,44,.4)"; c.fill(); c.restore();
 
   /* ---- every region is one raised board tile (rim-art.js); on it the ground of every space ---- */
-  RM = mapRims(c, C, E, poly, stroke);
+  RM = mapRims(c, C, E, poly, stroke, P);
   RM.each(function (n) {
-    var q = C[n];
+    var q = C[n]; if (!cvNear(q, P, 70)) return;
     var g = GROUND[q.t] || GROUND.plains, j, a, R;
     c.save(); one(q); c.fillStyle = g[0]; c.fill(); stroke(g[0], 0.8); one(q); c.clip();
     c.globalAlpha = 0.5;
@@ -120,7 +127,10 @@ function mapArt(cv, M) {
   effectGround(c, BM, E, RM); eventGround(c, BM, RM); markGround(c, BM, RM);
 
   seaPaint(c, M, E, k);
-  var inside = function (q, x, y, d) { for (var i = 0, v = q.v, s = q.dir > 0 ? 1 : -1; i < v.length; i++) { var a = v[i], b = v[(i + 1) % v.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 0.01 && (s * ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]))) / L < d) return false; } return true; };
+  /* spaces at sea are often bent: there a point counts when it is inside the line and far enough from it */
+  var bent = function (q, x, y, d) { var v = q.v, on = false, i, j; for (i = 0, j = v.length - 1; i < v.length; j = i++) { var a = v[i], b = v[j], X = b[0] - a[0], Y = b[1] - a[1], L = X * X + Y * Y; if (a[1] > y !== b[1] > y && x < (X * (y - a[1])) / Y + a[0]) on = !on; if (L > 0.01) { var u = Math.max(0, Math.min(1, ((x - a[0]) * X + (y - a[1]) * Y) / L)); if (Math.hypot(a[0] + X * u - x, a[1] + Y * u - y) < d) return false; } } return on; };
+  var turns = function (q) { var v = q.v, s = q.dir > 0 ? 1 : -1; return v.some(function (a, i) { var b = v[(i + 1) % v.length], e = v[(i + 2) % v.length]; return s * ((b[0] - a[0]) * (e[1] - b[1]) - (b[1] - a[1]) * (e[0] - b[0])) < -1; }); };
+  var inside = function (q, x, y, d) { if (q.bent === undefined) q.bent = turns(q); if (q.bent) return bent(q, x, y, d); for (var i = 0, v = q.v, s = q.dir > 0 ? 1 : -1; i < v.length; i++) { var a = v[i], b = v[(i + 1) % v.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 0.01 && (s * ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]))) / L < d) return false; } return true; };
   /* ---- roads and the other ways, see route-art.js ---- */
   var ways = (M.ways || []).map(function (w) { return { k: w.k, o: w.o, last: w.last, K: wayCurve(w.c.map(function (i) { return C[i].p; }), { road: 3.5, trail: 3, pontoon: 3.5, roots: 3, wind: 6, slip: 5 }[w.k]) }; }), clear = (M.clear || []).concat(markClear(BM), eventClear(BM));
   if (ways.length) {
@@ -135,7 +145,7 @@ function mapArt(cv, M) {
   /* ---- scenery: along the edges, whole inside its space, never in the middle, low things in front ---- */
   var all = seaBuoys(C, inside);
   C.forEach(function (q, n) {
-    if (q.s) return;
+    if (q.s || !cvNear(q, P, 70)) return;
     if (q.cap || q.bare) return;
     var near = clear.filter(function (z) { return Math.abs(z[0] - q.p[0]) < 40 && Math.abs(z[1] - q.p[1]) < 40; }), kept = function (x, y, w, h) { return near.some(function (z) { return Math.abs(z[0] - x) < w * 0.8 + z[2] && z[1] > y - h * 0.45 - z[2] && z[1] < y + z[2]; }); };
     var lair = BM.builds.filter(function (b) { return b.k === "lair" && b.c.indexOf(n) >= 0; })[0];
@@ -166,5 +176,13 @@ function mapArt(cv, M) {
   var put2 = function (L) { L.sort(function (a, b) { return a[1] - b[1]; }).forEach(function (q) { c.save(); c.translate(q[0], q[1]); c.scale(q[3], q[3]); IT[q[2]].f(c, q[4], q[5]); c.restore(); }); }, wind = ways.filter(function (w) { return w.k === "wind"; });
   buildItems(BM, E, all); effectItems(BM, all, ways); markItems(BM, all); eventItems(BM, E, all);
   put2(all.filter(function (q) { return q[2] !== "banner" && q[2] !== "ribbon"; })); domePaint(c, BM, E, RM); if (wind.length) wayPaint(c, wind); put2(all.filter(function (q) { return q[2] === "banner" || q[2] === "ribbon"; }));
-  coverPaint(c, M, E); chalkPaint(c, BM, RM);
+  if (!M.nocover) coverPaint(c, M, E); chalkPaint(c, BM, RM); c.restore();
+}
+var MAPDEEP = "#0a2236";
+function seaEdge(c, A, B) {
+  var x0 = A[0], y0 = A[1], x1 = A[0] + A[2], y1 = A[1] + A[3], d = 46, m = Math.max(1, x0 - B[0]);
+  /* four sides, each a strip from inside the map to the end of the picture; the corners get both, which only makes them darker */
+  [[x0 + d, 0, x0 - m, 0, B[0], B[1], x0 + d - B[0], B[3]], [x1 - d, 0, x1 + m, 0, x1 - d, B[1], B[0] + B[2] - x1 + d, B[3]], [0, y0 + d, 0, y0 - m, B[0], B[1], B[2], y0 + d - B[1]], [0, y1 - d, 0, y1 + m, B[0], y1 - d, B[2], B[1] + B[3] - y1 + d]].forEach(function (z) {
+    var g = c.createLinearGradient(z[0], z[1], z[2], z[3]); g.addColorStop(0, "rgba(10,34,54,0)"); g.addColorStop(0.24, "rgba(10,34,54,.28)"); g.addColorStop(0.4, "rgba(10,34,54,.8)"); g.addColorStop(0.75, MAPDEEP); g.addColorStop(1, MAPDEEP); c.fillStyle = g; c.fillRect(z[4], z[5], z[6], z[7]);
+  });
 }

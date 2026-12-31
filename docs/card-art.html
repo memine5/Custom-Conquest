@@ -8798,8 +8798,8 @@ function vbsmoke(c, t, x, y, r, k, h) {
   }
   c.restore();
 }
-/* ===== Art of the map (for review, not in the game yet). mapArt(canvas, M) paints a piece of map once onto a canvas; nothing moves.
-   M = {box: [x, y, w, h], cells: [{d: outline, p: middle, t: terrain, s: 1 = sea, r: region, o: owner colour or 0, cap: 1 = a castle stands here,
+/* ===== Art of the map (one copy for the review page and the game, see src/js/998-map-look.js). mapArt(canvas, M) paints a piece of map once onto a canvas; nothing moves.
+   M = {box: [x, y, w, h], cells: [{d: outline, p: middle, t: terrain, s: 1 = sea, r: region, o: owner colour or 0, o2: colour of an ally who holds the space too, side: [x, y] = where the ally's half lies, cap: 1 = a castle stands here,
    inc: income of its region, only on the space with the banner, pay: colour of the kingdom that gets it or 0}], ways: see route-art.js}. Fog, smoke and captured sea: see cover-art.js.
    All sizes are map units (a space is about 55 wide). Every region is one raised board tile with a band in the
    owner's colour around touching spaces of one kingdom, see rim-art.js.
@@ -8812,6 +8812,8 @@ var GROUND = {
   saltflat: ["#ece6d8", "#faf7ee", "#d3cbb9", "c"], obsidian: ["#4d4b58", "#605e6c", "#3a3844", "c"], spore: ["#a8689c", "#c07fb2", "#8b5282", "g"], mire: ["#66702f", "#7d8840", "#4f5824", "w"],
   savanna: ["#e0a24c", "#eeb865", "#c5863a", "g"], heath: ["#b59a78", "#c9b08d", "#9a8163", "g"], cliffs: ["#a9b9a2", "#bfcdb8", "#8c9d87", "c"], canyon: ["#a87a45", "#c0935c", "#8b6136", "c"],
   orchard: ["#a9c94c", "#bedb65", "#90ae3a", "g"], glow: ["#3d6f78", "#4e8890", "#2d565f", "c"], twilight: ["#7a6f9e", "#9185b4", "#645a86", "g"], ironwood: ["#75694f", "#897c5e", "#5f553f", "g"],
+  /* land that belongs to no region */
+  barren: ["#8f8671", "#a29a84", "#776f5c", "c"],
   barrens: ["#d3dcd9", "#e6edea", "#b8c6c4", "n"], dell: ["#83bb6a", "#9bd07e", "#6da457", "g"],
 };
 var MAPINK = "#231a26";
@@ -8867,15 +8869,18 @@ var SCEN = {
   volcanic: ["volcano darkrock dead", "lava darkrock"], jungle: ["palm fern tree palm", "fern"], badlands: ["mesa arch2 rock", "rock drybush"], moor: ["tulips tulips2 tulips", "tulips tulips2"], crimson: ["redtree orangetree redtree", "redtree rock"], steppe: ["grass grass tree2", "grass"],
   saltflat: ["salt saltpile salt", "saltpile salt"], obsidian: ["shard dead bones", "bones darkrock"], spore: ["shroom shroom2 shroom", "shroom3 shroom2"], mire: ["dead reed mud", "mud"], savanna: ["acacia grass acacia", "grass drybush"], heath: ["bush bush2 drybush", "bush2 bush"],
   cliffs: ["cliff cliff mossrock", "mossrock"], canyon: ["step step rock", "crack rock"], orchard: ["fruittree blossom fruittree", "fruittree"], glow: ["crystal hole crystal", "crystal darkrock"], twilight: ["hill bluetree hill", "bloom2 bluetree"], ironwood: ["darkpine darkpine dead", "darkpine darkrock"],
+  barren: ["dead rock drybush", "rock drybush"],
   barrens: ["snowpine icespike snowpine", "icespike rock"], dell: ["tree2 bloom bloom2", "bloom bloom2"],
 };
 
 function mapArt(cv, M) {
-  var c = cv.getContext("2d"), B = M.box, k = cv.width / B[2], C = M.cells, RM, E = mapEdges(C), i, x, y;
-  c.setTransform(k, 0, 0, k, -B[0] * k, -B[1] * k); c.lineJoin = c.lineCap = "round";
-  var poly = function (q) { q.v.forEach(function (z, i) { i ? c.lineTo(z[0], z[1]) : c.moveTo(z[0], z[1]); }); c.closePath(); };
+  var c = cv.getContext("2d"), B = M.box, k = cv.width / B[2], C = M.cells, RM, E = M.edges || mapEdges(C), P = M.part, i, x, y;
+  c.save(); c.setTransform(k, 0, 0, k, -B[0] * k, -B[1] * k); c.lineJoin = c.lineCap = "round";
+  /* M.part = [x, y, w, h]: only this part is painted again, M.edges = mapEdges of these spaces, kept from before */
+  if (P) { c.beginPath(); c.rect(P[0], P[1], P[2], P[3]); c.clip(); }
+  var poly = function (q) { cvPoly(c, q); };
   var one = function (q) { c.beginPath(); poly(q); }, land = function () { c.beginPath(); C.forEach(function (q) { if (!q.s) poly(q); }); };
-  var edges = function (fn) { c.beginPath(); E.forEach(function (e) { var a = C[e.c[0]], b = C[e.c[1]]; if (b && fn(a, b)) { c.moveTo(e.a[0], e.a[1]); c.lineTo(e.b[0], e.b[1]); } }); };
+  var edges = function (fn) { c.beginPath(); E.forEach(function (e) { var a = C[e.c[0]], b = C[e.c[1]]; if (b && fn(a, b) && (!P || (Math.max(e.a[0], e.b[0]) > P[0] - 50 && Math.min(e.a[0], e.b[0]) < P[0] + P[2] + 50 && Math.max(e.a[1], e.b[1]) > P[1] - 50 && Math.min(e.a[1], e.b[1]) < P[1] + P[3] + 50))) { c.moveTo(e.a[0], e.a[1]); c.lineTo(e.b[0], e.b[1]); } }); };
   var coast = function (a, b) { return a.s !== b.s; };
   var stroke = function (col, w, dash) { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.stroke(); };
   var blob = function (x, y, r, col, s) { var p = [], i, m; for (i = 0; i < 8; i++) { var a = (i / 8) * 6.283, R = r * (0.72 + 0.5 * mapRnd(s + i)); p.push([x + Math.cos(a) * R * 1.35, y + Math.sin(a) * R * 0.8]); } c.beginPath(); for (i = 0; i <= 8; i++) { var u = p[i % 8], w = p[(i + 1) % 8]; m = [(u[0] + w[0]) / 2, (u[1] + w[1]) / 2]; i ? c.quadraticCurveTo(u[0], u[1], m[0], m[1]) : c.moveTo(m[0], m[1]); } c.fillStyle = col; c.fill(); };
@@ -8883,15 +8888,17 @@ function mapArt(cv, M) {
   /* ---- sea: shallow at the coast, deep further out ---- */
   c.fillStyle = "#17496b"; c.fillRect(B[0], B[1], B[2], B[3]);
   [[86, "#1a5478"], [64, "#1f6388"], [46, "#287699"], [30, "#378fab"], [17, "#56afbd"]].forEach(function (q) { edges(coast); stroke(q[1], q[0]); });
-  for (i = 0; i < (B[2] * B[3]) / 500; i++) { x = B[0] + mapRnd(i) * B[2]; y = B[1] + mapRnd(i + 5000) * B[3]; c.beginPath(); c.moveTo(x - 5, y); c.quadraticCurveTo(x - 2.5, y - 2.6, x, y); c.quadraticCurveTo(x + 2.5, y - 2.6, x + 5, y); stroke("rgba(190,232,240,.2)", 0.8); }
+  for (i = 0; i < (B[2] * B[3]) / 500; i++) { x = B[0] + mapRnd(i) * B[2]; y = B[1] + mapRnd(i + 5000) * B[3]; if (P && (x < P[0] - 6 || x > P[0] + P[2] + 6 || y < P[1] - 6 || y > P[1] + P[3] + 6)) continue; c.beginPath(); c.moveTo(x - 5, y); c.quadraticCurveTo(x - 2.5, y - 2.6, x, y); c.quadraticCurveTo(x + 2.5, y - 2.6, x + 5, y); stroke("rgba(190,232,240,.2)", 0.8); }
   edges(function (a, b) { return a.s && b.s; }); stroke("rgba(6,30,48,.42)", 1.1);
   if (M.moon) moonPaint(c, M);
+  /* open sea: from the edge of the map outwards it gets darker until it has the colour of the page around it (M.open = the map, MAPDEEP) */
+  if (M.open) seaEdge(c, M.open, B);
   c.save(); c.translate(1.4, 3.4); land(); c.fillStyle = "rgba(10,26,44,.4)"; c.fill(); c.restore();
 
   /* ---- every region is one raised board tile (rim-art.js); on it the ground of every space ---- */
-  RM = mapRims(c, C, E, poly, stroke);
+  RM = mapRims(c, C, E, poly, stroke, P);
   RM.each(function (n) {
-    var q = C[n];
+    var q = C[n]; if (!cvNear(q, P, 70)) return;
     var g = GROUND[q.t] || GROUND.plains, j, a, R;
     c.save(); one(q); c.fillStyle = g[0]; c.fill(); stroke(g[0], 0.8); one(q); c.clip();
     c.globalAlpha = 0.5;
@@ -8920,7 +8927,10 @@ function mapArt(cv, M) {
   effectGround(c, BM, E, RM); eventGround(c, BM, RM); markGround(c, BM, RM);
 
   seaPaint(c, M, E, k);
-  var inside = function (q, x, y, d) { for (var i = 0, v = q.v, s = q.dir > 0 ? 1 : -1; i < v.length; i++) { var a = v[i], b = v[(i + 1) % v.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 0.01 && (s * ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]))) / L < d) return false; } return true; };
+  /* spaces at sea are often bent: there a point counts when it is inside the line and far enough from it */
+  var bent = function (q, x, y, d) { var v = q.v, on = false, i, j; for (i = 0, j = v.length - 1; i < v.length; j = i++) { var a = v[i], b = v[j], X = b[0] - a[0], Y = b[1] - a[1], L = X * X + Y * Y; if (a[1] > y !== b[1] > y && x < (X * (y - a[1])) / Y + a[0]) on = !on; if (L > 0.01) { var u = Math.max(0, Math.min(1, ((x - a[0]) * X + (y - a[1]) * Y) / L)); if (Math.hypot(a[0] + X * u - x, a[1] + Y * u - y) < d) return false; } } return on; };
+  var turns = function (q) { var v = q.v, s = q.dir > 0 ? 1 : -1; return v.some(function (a, i) { var b = v[(i + 1) % v.length], e = v[(i + 2) % v.length]; return s * ((b[0] - a[0]) * (e[1] - b[1]) - (b[1] - a[1]) * (e[0] - b[0])) < -1; }); };
+  var inside = function (q, x, y, d) { if (q.bent === undefined) q.bent = turns(q); if (q.bent) return bent(q, x, y, d); for (var i = 0, v = q.v, s = q.dir > 0 ? 1 : -1; i < v.length; i++) { var a = v[i], b = v[(i + 1) % v.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 0.01 && (s * ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]))) / L < d) return false; } return true; };
   /* ---- roads and the other ways, see route-art.js ---- */
   var ways = (M.ways || []).map(function (w) { return { k: w.k, o: w.o, last: w.last, K: wayCurve(w.c.map(function (i) { return C[i].p; }), { road: 3.5, trail: 3, pontoon: 3.5, roots: 3, wind: 6, slip: 5 }[w.k]) }; }), clear = (M.clear || []).concat(markClear(BM), eventClear(BM));
   if (ways.length) {
@@ -8935,7 +8945,7 @@ function mapArt(cv, M) {
   /* ---- scenery: along the edges, whole inside its space, never in the middle, low things in front ---- */
   var all = seaBuoys(C, inside);
   C.forEach(function (q, n) {
-    if (q.s) return;
+    if (q.s || !cvNear(q, P, 70)) return;
     if (q.cap || q.bare) return;
     var near = clear.filter(function (z) { return Math.abs(z[0] - q.p[0]) < 40 && Math.abs(z[1] - q.p[1]) < 40; }), kept = function (x, y, w, h) { return near.some(function (z) { return Math.abs(z[0] - x) < w * 0.8 + z[2] && z[1] > y - h * 0.45 - z[2] && z[1] < y + z[2]; }); };
     var lair = BM.builds.filter(function (b) { return b.k === "lair" && b.c.indexOf(n) >= 0; })[0];
@@ -8966,14 +8976,22 @@ function mapArt(cv, M) {
   var put2 = function (L) { L.sort(function (a, b) { return a[1] - b[1]; }).forEach(function (q) { c.save(); c.translate(q[0], q[1]); c.scale(q[3], q[3]); IT[q[2]].f(c, q[4], q[5]); c.restore(); }); }, wind = ways.filter(function (w) { return w.k === "wind"; });
   buildItems(BM, E, all); effectItems(BM, all, ways); markItems(BM, all); eventItems(BM, E, all);
   put2(all.filter(function (q) { return q[2] !== "banner" && q[2] !== "ribbon"; })); domePaint(c, BM, E, RM); if (wind.length) wayPaint(c, wind); put2(all.filter(function (q) { return q[2] === "banner" || q[2] === "ribbon"; }));
-  coverPaint(c, M, E); chalkPaint(c, BM, RM);
+  if (!M.nocover) coverPaint(c, M, E); chalkPaint(c, BM, RM); c.restore();
+}
+var MAPDEEP = "#0a2236";
+function seaEdge(c, A, B) {
+  var x0 = A[0], y0 = A[1], x1 = A[0] + A[2], y1 = A[1] + A[3], d = 46, m = Math.max(1, x0 - B[0]);
+  /* four sides, each a strip from inside the map to the end of the picture; the corners get both, which only makes them darker */
+  [[x0 + d, 0, x0 - m, 0, B[0], B[1], x0 + d - B[0], B[3]], [x1 - d, 0, x1 + m, 0, x1 - d, B[1], B[0] + B[2] - x1 + d, B[3]], [0, y0 + d, 0, y0 - m, B[0], B[1], B[2], y0 + d - B[1]], [0, y1 - d, 0, y1 + m, B[0], y1 - d, B[2], B[1] + B[3] - y1 + d]].forEach(function (z) {
+    var g = c.createLinearGradient(z[0], z[1], z[2], z[3]); g.addColorStop(0, "rgba(10,34,54,0)"); g.addColorStop(0.24, "rgba(10,34,54,.28)"); g.addColorStop(0.4, "rgba(10,34,54,.8)"); g.addColorStop(0.75, MAPDEEP); g.addColorStop(1, MAPDEEP); c.fillStyle = g; c.fillRect(z[4], z[5], z[6], z[7]);
+  });
 }
 
 /* Every region of the map as one raised board tile: rounded corners, a side wall, a dark outline and a light edge; the sea stays open.
    mapRims(c, C, E, poly, stroke) draws foam, shadow and side walls at once and gives {each(f) = f(number) for every space, cut out to
    the shape of its tile (for the ground), done() = lines between spaces, one band in the owner's colour around touching spaces, outline}. The side wall has the colour of
    the kingdom that holds the whole region, else a dark version of the ground. A dungeon joins the region it shares the longest border with. */
-function mapRims(c, C, E, poly, stroke) {
+function mapRims(c, C, E, poly, stroke, P0) {
   var R = {}, INK = "#231a26", of = [], K = function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); };
   C.forEach(function (q, n) { if (!q.s && q.t !== "dungeon") of[n] = "r" + q.r; });
   /* dungeons, again and again until those behind another dungeon have found their region too */
@@ -8996,25 +9014,30 @@ function mapRims(c, C, E, poly, stroke) {
     for (var i = 1; i <= n; i++) { var b = V[i % n], e = m(i % n), q = m(i - 1); c.arcTo(b[0], b[1], e[0], e[1], Math.min(r, 0.8 * Math.hypot(b[0] - q[0], b[1] - q[1]), 0.8 * Math.hypot(b[0] - e[0], b[1] - e[1]))); c.lineTo(e[0], e[1]); }
     c.closePath();
   };
-  var LP = {}; Object.keys(R).forEach(function (k) { LP[k] = loops(R[k]); });
+  /* only the tiles that reach into the part that is painted */
+  var KS = Object.keys(R).filter(function (k) { return R[k].some(function (n) { return cvNear(C[n], P0, 74); }); });
+  var LP = {}; KS.forEach(function (k) { LP[k] = loops(R[k]); });
   var shape = function (k, d, dy, r) { c.beginPath(); LP[k].forEach(function (P) { path(P, d, dy, r || 6); }); };
   var D0 = 1.7, UP = -1.4, H = 6, col = function (k) { var L = R[k].filter(function (n) { return C[n].t !== "dungeon"; }), f = L.length && C[L[0]].o; return f && L.every(function (n) { return C[n].o === f; }) ? f : (GROUND[C[L.length ? L[0] : R[k][0]].t] || GROUND.plains)[2]; };
   /* foam, shadow, side wall */
-  Object.keys(R).forEach(function (k) { shape(k, -4.4, 1.6, 9); c.fillStyle = "#8fd3d6"; c.fill(); }); Object.keys(R).forEach(function (k) { shape(k, -2.6, 1.2, 8); c.fillStyle = "#effcfb"; c.fill(); });
-  Object.keys(R).forEach(function (k) { shape(k, 0, H + 1.6, 7); c.fillStyle = "rgba(12,10,24,.5)"; c.fill(); });
-  Object.keys(R).forEach(function (k) { shape(k, D0, UP + H, 6); stroke(INK, 2.4); });
-  Object.keys(R).forEach(function (k) { var g = col(k); for (var j = 0; j <= 5; j++) { shape(k, D0, UP + H - (j * H) / 5, 6); c.fillStyle = mapMix(g, "#17121c", 0.52 - j * 0.03); c.fill(); } });
+  KS.forEach(function (k) { shape(k, -4.4, 1.6, 9); c.fillStyle = "#8fd3d6"; c.fill(); }); KS.forEach(function (k) { shape(k, -2.6, 1.2, 8); c.fillStyle = "#effcfb"; c.fill(); });
+  KS.forEach(function (k) { shape(k, 0, H + 1.6, 7); c.fillStyle = "rgba(12,10,24,.5)"; c.fill(); });
+  KS.forEach(function (k) { shape(k, D0, UP + H, 6); stroke(INK, 2.4); });
+  KS.forEach(function (k) { var g = col(k); for (var j = 0; j <= 5; j++) { shape(k, D0, UP + H - (j * H) / 5, 6); c.fillStyle = mapMix(g, "#17121c", 0.52 - j * 0.03); c.fill(); } });
   return {
     /* the outline of any set of spaces as a path: d = further in, dy = lower, r = roundness */
     area: function (L, d, dy, r) { c.beginPath(); loops(L).forEach(function (P) { path(P, d, dy, r || 6); }); },
-    each: function (f) { Object.keys(R).forEach(function (k) { c.save(); shape(k, D0, UP, 6); c.clip(); R[k].forEach(f); c.restore(); }); },
+    each: function (f) { KS.forEach(function (k) { c.save(); shape(k, D0, UP, 6); c.clip(); R[k].forEach(f); c.restore(); }); },
     done: function () {
-      Object.keys(R).forEach(function (k) {
+      KS.forEach(function (k) {
         c.save(); shape(k, D0, UP, 6); c.clip();
-        var own = {}; R[k].forEach(function (n) { (own[C[n].o || 0] = own[C[n].o || 0] || []).push(n); });
+        var own = {}; R[k].forEach(function (n) { if (!cvNear(C[n], P0, 100)) return; var o = C[n].o ? C[n].o + (C[n].o2 ? "|" + C[n].o2 : "") : 0; (own[o] = own[o] || []).push(n); });
         /* thin line between spaces */
         R[k].forEach(function (n) { c.beginPath(); poly(C[n]); stroke("rgba(29,21,32,.6)", 1.3); });
-        Object.keys(own).forEach(function (o) { if (o === "0") return; c.save(); c.beginPath(); own[o].forEach(function (n) { poly(C[n]); }); c.clip(); var l = loops(own[o]), ln = function () { c.beginPath(); l.forEach(function (P) { path(P, 0, 0, 5); }); LP[k].forEach(function (P) { path(P, D0, UP, 6); }); }; ln(); stroke("rgba(20,14,30,.32)", 13); ln(); stroke(o, 11); c.restore(); });
+        Object.keys(own).forEach(function (o) { if (o === "0") return; c.save(); c.beginPath(); own[o].forEach(function (n) { poly(C[n]); }); c.clip(); var l = loops(own[o]), ln = function () { c.beginPath(); l.forEach(function (P) { path(P, 0, 0, 5); }); LP[k].forEach(function (P) { path(P, D0, UP, 6); }); }; ln(); stroke("rgba(20,14,30,.32)", 13); ln(); stroke(o.split("|")[0], 11);
+          /* shared by two allies: the second colour on the ally's half of every space */
+          if (o.indexOf("|") > 0) { c.beginPath(); own[o].forEach(function (n) { var p = C[n].p, z = C[n].side || [1, 0], x = z[0], y = z[1], r = 60; c.moveTo(p[0] - y * r, p[1] + x * r); c.lineTo(p[0] - y * r + x * r, p[1] + x * r + y * r); c.lineTo(p[0] + y * r + x * r, p[1] - x * r + y * r); c.lineTo(p[0] + y * r, p[1] - x * r); c.closePath(); }); c.clip(); ln(); stroke(o.split("|")[1], 11); }
+          c.restore(); });
         Object.keys(own).forEach(function (o) { if (o === "0") return; c.beginPath(); loops(own[o]).forEach(function (P) { path(P, 0, 0, 5); }); stroke(INK, 1.6); });
         c.restore();
         c.save(); shape(k, D0 + 0.9, UP, 5); c.clip(); shape(k, D0 + 0.9, UP + 0.4, 5); stroke("rgba(255,255,255,.5)", 2); c.restore();
@@ -9024,10 +9047,10 @@ function mapRims(c, C, E, poly, stroke) {
   };
 }
 
-/* ===== Homelands by deck and the dungeon as the First Guardian's vault (for review, not in the game yet) =====
+/* ===== Homelands by deck and the dungeon as the First Guardian's vault (one copy for the review page and the game, see src/js/998-map-look.js) =====
    Terrain "h-<style>" = the homeland of a deck, style = the ids of CITYTH (570) and of the castles (castle-art.js). HOMES = the names of the decks.
    Every homeland has its own ground, its own houses (roofs in the owner's colour) and two or three things from the deck's cards. */
-var HOMES = { dead: "Plague", thorn: "Nature", blood: "Blood", gold: "Greed", wind: "Momentum", fate: "Fate", star: "Nebula", rock: "Stone", forge: "Forge", mist: "Illusion", ember: "Spark", frost: "Salt", haze: "Smoke", beast: "Beast", chord: "Chord", eclipse: "Eclipse", arcana: "Arcana", oath: "Oath", pact: "Pact" };
+var HOMES = { dead: "Plague", thorn: "Nature", blood: "Blood", gold: "Greed", wind: "Momentum", fate: "Fate", star: "Nebula", rock: "Stone", forge: "Forge", mist: "Illusion", ember: "Spark", frost: "Salt", haze: "Smoke", beast: "Beast", chord: "Chord", eclipse: "Eclipse", arcana: "Arcana", oath: "Oath", pact: "Pact", field: "No deck" };
 (function () {
   var RF = "#b5563f", SH = "rgba(20,14,30,.3)";
   var gl = function (c, x, y, r, col) { c.fillStyle = col; [1, 0.62].forEach(function (k) { c.beginPath(); c.arc(x, y, r * k, 0, 6.283); c.fill(); }); };
@@ -9169,6 +9192,12 @@ var HOMES = { dead: "Plague", thorn: "Nature", blood: "Blood", gold: "Greed", wi
   add("contract", 8, 17, function (c) { MS(c, 8); MP(c, "M-7 0L-6-6H6L7 0Z", "#7a4f35", 1.4); MP(c, disc(0, -6, 6, 2), "#c79a68", 1.1); MP(c, "M-4-6L-5-16H4L6-6.6C3-5.4-2-5-4-6Z", "#fbf0cf", 1.2); ML(c, "M-3-13.4H2.6M-2.6-11H3M-2.4-8.8H1", "#8a6a4a", 0.9); MB(c, [[3.4, -7.4]], 1.7, ["#d8344e"], 0.9); });
   SCEN["h-pact"] = ["toadhouse feythorn contract", "fairyring contract"];
 
+  /* ---- No deck and Chaos: farmland ---- */
+  GROUND["h-field"] = ["#9cbf5c", "#b3d272", "#83a749", "g"];
+  add("farmhouse", 12, 20, function (c, o) { MS(c, 12); MP(c, "M-11 0V-8H4V0Z", "#efe0bf", 1.5); MP(c, "M4 0V-9L7.6-13L11-9V0Z", "#c9b48a", 1.5); MP(c, "M-13-7L-9-16H7.6L3.4-7Z", o || RF, 1.5); MP(c, "M3.4-7L7.6-16L13-8L11-6.6L7.6-12L4.6-6.8Z", o || RF, 1.3); MP(c, "M3.4-7L7.6-16L13-8L11-6.6L7.6-12L4.6-6.8Z", SH, 0); MP(c, "M-6-15V-20H-2.6V-15Z", "#a08a78", 1.2); MP(c, "M-5.6 0V-5H-2V0Z", "#5f3f2a", 1.1); MP(c, "M6-3V-7H9V-3Z", "#ffe08a", 1); });
+  add("haystack", 8, 11, function (c) { MS(c, 8); MP(c, "M-8 0C-9-7-4-11 0-11C5-11 9-7 8 0Z", "#edc659", 1.4); MP(c, "M0-11C5-11 9-7 8 0H2.6C5-4 4-8 0-11Z", "#c4932f", 0); ML(c, "M-5-2.4L-3.6-6M-1-2L-0.4-7", "#a87a24", 1.2); });
+  SCEN["h-field"] = ["mill farmhouse tree2", "wheat field haystack"];
+
   /* ---- the dungeon = the vault of the First Guardian: his stone, his golden battlements, his gate with the lock and the light in the keyhole ---- */
   var S = "#94897a", D = "#5f564a", H = "#c0b6a2", GO = "#edbf45", GD = "#a87a1f", L = "#ffe79a";
   GROUND.dungeon = ["#6b6257", "#7c7265", "#544c42", "f"];
@@ -9191,7 +9220,7 @@ var HOMES = { dead: "Plague", thorn: "Nature", blood: "Blood", gold: "Greed", wi
   SCEN.dungeon = ["vault runepost keystand", "rubble runepost"];
 })();
 
-/* ===== Ways over the map and the income banner (for review, not in the game yet) =====
+/* ===== Ways over the map and the income banner (one copy for the review page and the game, see src/js/998-map-look.js) =====
    M.ways = [{k: kind, c: [numbers of the spaces], o: colour of the kingdom}], kinds: pontoon (planks over the sea spaces of the list), road (Stone Road),
    trail (Infiltrator), wind (wind tunnel), slip (slipstream). Everything is painted once and stays still.
    Under the scenery: slip, pontoon, road, trail; over it: wind, which blows above the land. Scenery keeps clear of roads and trails. */
@@ -9495,7 +9524,7 @@ function effectItems(M, all, ways) {
 }
 IT.starlink = { w: 1, h: 1, f: function (c, o, d) { var y0 = Math.min(d[0][1], d[1][1]) - 7, h = 6 + (STARH + 3) * 0.82, a = [d[0][0] - 15, d[0][1] - h - y0], z = [d[1][0] - 15, d[1][1] - h - y0], m = "M" + a[0] + " " + a[1] + "Q" + (a[0] + z[0]) / 2 + " " + ((a[1] + z[1]) / 2 - 10) + " " + z[0] + " " + z[1]; ML(c, m, MAPINK, 5.6); ML(c, m, o, 3.8); ML(c, m, mapMix(o, "#ffffff", 0.72), 1.3); } };
 
-/* ===== Marks on the map: lairs of the bosses, battlefields, traps, the ribbon of Biome effects (for review, not in the game yet) =====
+/* ===== Marks on the map: lairs of the bosses, battlefields, traps, the ribbon of Biome effects (for review; only the ribbon is in the game yet) =====
    More kinds of M.builds (see build-art.js), each with c = its space and o = colour:
    lair {c: [spaces], st: style of the boss's deck, o: colour of that deck, n: name} = the ground stays, only the scenery changes, a bold outline in that colour, big bones and torn banners stand around the edge;
    war {c, o: colour of the loser, cas: a castle was in it} = broken gear; trap {c, t: kind, o: its owner} = only its owner sees it.
@@ -9749,7 +9778,7 @@ function lootGoblin() {
   return s.slice(0, i0) + sack + s.slice(i1);
 }
 
-/* ===== What lies over the map: fog, smoke of the Smoke deck, and captured sea (for review, not in the game yet) =====
+/* ===== What lies over the map: fog, smoke of the Smoke deck, and captured sea (one copy for the review page and the game, see src/js/998-map-look.js) =====
    Marks on a space of M.cells: fog 1 = not seen yet, smk = colour of the player whose smoke covers it, see 1 = this player may look through that smoke
    (their own), o on a sea space = who captured it.
    seaPaint = captured sea: one border around all touching sea spaces of a kingdom, a big buoy on every space. mapArt calls it before the scenery.
@@ -9759,14 +9788,20 @@ function lootGoblin() {
 function mapEdges(C) {
   var E = {};
   C.forEach(function (q, n) {
-    var p = q.d.replace(/[MZ]/g, "").split("L").map(function (s) { return s.trim().split(" ").map(Number); }), i, l = p[p.length - 1];
-    if (Math.abs(l[0] - p[0][0]) + Math.abs(l[1] - p[0][1]) < 0.3) p.pop();
-    q.v = p; q.dir = 0;
-    for (i = 0; i < p.length; i++) { var a = p[i], b = p[(i + 1) % p.length], f = a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]), key = f ? a + "|" + b : b + "|" + a; q.dir += a[0] * b[1] - b[0] * a[1]; (E[key] = E[key] || { a: a, b: b, c: [] }).c.push(n); }
+    /* a sea space can have an island in it: its longest line is the outside (q.v), the others are holes (q.hs) */
+    var L = q.d.split("M").filter(function (s) { return s.trim(); }).map(function (d) {
+      var p = d.replace(/Z/g, "").split("L").map(function (s) { return s.trim().split(" ").map(Number); }), i, l = p[p.length - 1], A = 0;
+      if (Math.abs(l[0] - p[0][0]) + Math.abs(l[1] - p[0][1]) < 0.3) p.pop();
+      for (i = 0; i < p.length; i++) { var a = p[i], b = p[(i + 1) % p.length], f = a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]), key = f ? a + "|" + b : b + "|" + a; A += a[0] * b[1] - b[0] * a[1]; (E[key] = E[key] || { a: a, b: b, c: [] }).c.push(n); }
+      return [p, A];
+    }).sort(function (a, b) { return Math.abs(b[1]) - Math.abs(a[1]); });
+    q.v = L[0][0]; q.dir = L[0][1]; q.hs = L.length > 1 ? L.slice(1).map(function (z) { return z[0]; }) : null;
   });
   return Object.keys(E).map(function (k) { return E[k]; });
 }
-var cvPoly = function (c, q) { q.v.forEach(function (z, i) { i ? c.lineTo(z[0], z[1]) : c.moveTo(z[0], z[1]); }); c.closePath(); };
+var cvPoly = function (c, q) { var one = function (v) { v.forEach(function (z, i) { i ? c.lineTo(z[0], z[1]) : c.moveTo(z[0], z[1]); }); c.closePath(); }; one(q.v); if (q.hs) q.hs.forEach(one); };
+/* is a space near the part that is painted (P = [x, y, w, h], nothing = the whole piece of map) */
+var cvNear = function (q, P, d) { return !P || (q.p[0] > P[0] - d && q.p[0] < P[0] + P[2] + d && q.p[1] > P[1] - d && q.p[1] < P[1] + P[3] + d); };
 /* light, ground, shade, line */
 var CLOUD = { land: ["#fbf7f0", "#e9e2db", "#cfc5c1", "#857d8a"], sea: ["#dcebf3", "#bfd5e2", "#9db9cb", "#5f7f97"], smoke: ["#7b6d92", "#50435f", "#3a3049", "#1c1428"] };
 
@@ -9809,6 +9844,11 @@ function cloudSpots(q) { var n = Math.round(q.p[0] * 7 + q.p[1] * 13); if (mapRn
 
 function coverPaint(c, M, E) {
   var C = M.cells; E = E || mapEdges(C);
+  /* M.open = the map, M.box = the picture: at the edge of the map the clouds go on over the open sea and get dark with it */
+  if (M.open) {
+    var A = M.open, B = M.box, X0 = A[0] + 0.5, Y0 = A[1] + 0.5, X1 = A[0] + A[2] - 0.5, Y1 = A[1] + A[3] - 0.5;
+    C = C.map(function (q) { return Object.assign({}, q, { v: q.v.map(function (z) { return [z[0] < X0 ? B[0] : z[0] > X1 ? B[0] + B[2] : z[0], z[1] < Y0 ? B[1] : z[1] > Y1 ? B[1] + B[3] : z[1]]; }) }); });
+  }
   var fog = function (q) { return !!q.fog; }, kind = function (q) { return CLOUD[q.s ? "sea" : "land"]; }, lines = function (is, col, w) { c.beginPath(); E.forEach(function (e) { if (e.c.length > 1 && is(C[e.c[0]]) && is(C[e.c[1]])) { c.moveTo(e.a[0], e.a[1]); c.lineTo(e.b[0], e.b[1]); } }); c.strokeStyle = col; c.lineWidth = w; c.stroke(); };
   /* smoke lies on the ground, fog above it */
   var K = {}; C.forEach(function (q) { if (q.smk && !q.fog) K[q.smk + (q.see ? "|" : "")] = 1; });
@@ -9822,10 +9862,12 @@ function coverPaint(c, M, E) {
     L.forEach(function (q) { t.save(); t.beginPath(); cvPoly(t, q); t.clip(); var G = t.createRadialGradient(q.p[0], q.p[1], 9, q.p[0], q.p[1], 31); G.addColorStop(0, "rgba(0,0,0,.94)"); G.addColorStop(0.55, "rgba(0,0,0,.8)"); G.addColorStop(1, "rgba(0,0,0,.12)"); t.fillStyle = G; t.fillRect(q.p[0] - 60, q.p[1] - 60, 120, 120); t.restore(); });
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 0.9; c.drawImage(cv, 0, 0); c.restore();
   });
-  if (!C.some(fog)) return;
+  if (C.some(fog)) {
   coverBlanket(c, C, E, fog, kind);
   C.forEach(function (q) { if (q.fog) cloudSpots(q).forEach(function (z) { cloudDraw(c, z[0], z[1], z[2], z[3], kind(q)); }); });
   lines(fog, "rgba(62,66,92,.42)", 1.5);
+  }
+  if (M.open) { c.save(); c.globalCompositeOperation = "source-atop"; seaEdge(c, M.open, M.box); c.restore(); }
 }
 /* the clouds of a space drift apart, grow a little thinner and are gone */
 function fogPart(c, q, u) {
@@ -9847,15 +9889,19 @@ IT.buoy = { w: 9, h: 25, f: function (c, o) {
   ML(c, "M-13 1.8C-10 0-8 3.6-5 2.6M5 3C8 4 10 0.4 13 2", "#dff7fb", 1.8);
 } };
 function seaPaint(c, M, E, k) {
-  var C = M.cells, O = {}, B = M.box; C.forEach(function (q) { if (q.s && q.o) O[q.o] = 1; });
+  var C = M.cells, O = {}; C.forEach(function (q) { if (q.s && q.o) O[q.o] = 1; });
   Object.keys(O).forEach(function (o) {
     var is = function (n) { return n !== undefined && C[n].s && C[n].o === o; };
     /* the border runs into the border of the own land. Painted solid on a sheet of its own, then laid over the water a little see-through, so that corners do not get darker */
-    var cv = document.createElement("canvas"), s = cv.getContext("2d"); cv.width = Math.ceil(B[2] * k); cv.height = Math.ceil(B[3] * k); s.setTransform(k, 0, 0, k, -B[0] * k, -B[1] * k); s.lineJoin = s.lineCap = "round";
+    var cv = document.createElement("canvas"), s = cv.getContext("2d"), X = [1e9, 1e9, -1e9, -1e9], P0 = M.part, B = M.box;
+    /* the sheet is only as big as the captured water in the part that is painted */
+    C.forEach(function (q, n) { if (is(n)) q.v.forEach(function (z) { X = [Math.min(X[0], z[0]), Math.min(X[1], z[1]), Math.max(X[2], z[0]), Math.max(X[3], z[1])]; }); });
+    X = [Math.max(X[0] - 1, B[0], P0 ? P0[0] : -1e9), Math.max(X[1] - 1, B[1], P0 ? P0[1] : -1e9), Math.min(X[2] + 1, B[0] + B[2], P0 ? P0[0] + P0[2] : 1e9), Math.min(X[3] + 1, B[1] + B[3], P0 ? P0[1] + P0[3] : 1e9)]; if (X[2] <= X[0] || X[3] <= X[1]) return;
+    var ox = Math.floor((X[0] - B[0]) * k), oy = Math.floor((X[1] - B[1]) * k); cv.width = Math.ceil((X[2] - X[0]) * k) + 1; cv.height = Math.ceil((X[3] - X[1]) * k) + 1; s.setTransform(k, 0, 0, k, -B[0] * k - ox, -B[1] * k - oy); s.lineJoin = s.lineCap = "round";
     s.beginPath(); C.forEach(function (q, n) { if (is(n)) cvPoly(s, q); }); s.clip();
     var P = new Path2D(); E.forEach(function (e) { if (is(e.c[0]) !== is(e.c[1]) && !e.c.some(function (n) { return !C[n].s && C[n].o === o; })) { P.moveTo(e.a[0], e.a[1]); P.lineTo(e.b[0], e.b[1]); } });
     [["#1d1520", 13], [mapMix(o, "#ffffff", 0.62), 11.2], [o, 8.4]].forEach(function (z) { s.strokeStyle = z[0]; s.lineWidth = z[1]; s.stroke(P); });
-    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 0.68; c.drawImage(cv, 0, 0); c.restore();
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 0.68; c.drawImage(cv, ox, oy); c.restore();
   });
 }
 /* one buoy on every space, so that they can be counted */

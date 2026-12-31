@@ -297,7 +297,7 @@ function cutIn(fx) {
   cutClose(true);
   var src = [];
   Array.prototype.forEach.call(map.children, function (c, i) {
-    if (c.tagName === "defs" || c.id === "pfx" || c.id === "pfxt" || c.classList.contains("rolls")) return;
+    if (c.tagName === "defs" || mlHides(c) || c.id === "pfx" || c.id === "pfxt" || c.classList.contains("rolls")) return;
     if (!c.id) c.id = "cmap" + i;
     src.push(c.id);
   });
@@ -354,6 +354,7 @@ function cutIn(fx) {
       sv.appendChild(u);
     });
     if (!LB) LB = el("g", {}, sv);
+    mlCrop(sv, [g.x - vw, g.y - vh, 2 * vw, 2 * vh]);
     LT = el("g", {}, sv);
     var lab = cutLabel(g);
     g.m.forEach(function (m) {

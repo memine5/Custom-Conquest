@@ -1403,3 +1403,19 @@ body.mob [data-tok].figtok{scale:1}
 .figtok.hitflash circle{animation:none}
 #arena .figtok.arpkopt .fgring ellipse{stroke:#ffd84a;stroke-width:4px}#arena .figtok.arpkatk .fgring ellipse{stroke:#fff;stroke-width:4px}#arena .figtok.arfx .fgring ellipse{stroke:#7fd1ff;stroke-width:4px}
 #arena .figtok .arlbl{font-family:"Crimson Pro",serif}
+
+/* the painted map (998-map-look): pictures under #map, the old ground is hidden, the spaces stay as see-through shapes for clicks */
+#nmwrap{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#nmin{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
+#nmin canvas{position:absolute;display:block;max-width:none}
+body.newmap .mapwrap{background:#0a2236}
+body.newmap #map{position:relative}
+body.newmap #map .oldmap,body.newmap #map .madet,body.newmap #map .maframe,body.newmap #map .cell>:not(.f){display:none!important}
+body.newmap #map .malandw{clip-path:none}
+body.newmap #map .cell .f{fill-opacity:0;stroke:none!important;filter:none!important;animation:none!important}
+body.newmap #map .cell:hover .f{stroke:#fff3cf!important;stroke-width:2.4px!important;stroke-opacity:.9}
+body.newmap.fxpick #map .cell:not(.fxok):hover .f{stroke-opacity:.3}
+body.newmap.panning #map .cell:hover .f,body.newmap.camslide #map .cell:hover .f{stroke:none!important}
+body.newmap #map #erlayer{display:none}
+body.newmap .mapwrap:has(>#map.glitch) #nmwrap{animation:mapGlitch .7s steps(1,end)}
+body.mob.inarena #nmwrap{visibility:hidden}

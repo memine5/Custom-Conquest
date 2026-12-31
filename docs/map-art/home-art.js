@@ -1,7 +1,7 @@
-/* ===== Homelands by deck and the dungeon as the First Guardian's vault (for review, not in the game yet) =====
+/* ===== Homelands by deck and the dungeon as the First Guardian's vault (one copy for the review page and the game, see src/js/998-map-look.js) =====
    Terrain "h-<style>" = the homeland of a deck, style = the ids of CITYTH (570) and of the castles (castle-art.js). HOMES = the names of the decks.
    Every homeland has its own ground, its own houses (roofs in the owner's colour) and two or three things from the deck's cards. */
-var HOMES = { dead: "Plague", thorn: "Nature", blood: "Blood", gold: "Greed", wind: "Momentum", fate: "Fate", star: "Nebula", rock: "Stone", forge: "Forge", mist: "Illusion", ember: "Spark", frost: "Salt", haze: "Smoke", beast: "Beast", chord: "Chord", eclipse: "Eclipse", arcana: "Arcana", oath: "Oath", pact: "Pact" };
+var HOMES = { dead: "Plague", thorn: "Nature", blood: "Blood", gold: "Greed", wind: "Momentum", fate: "Fate", star: "Nebula", rock: "Stone", forge: "Forge", mist: "Illusion", ember: "Spark", frost: "Salt", haze: "Smoke", beast: "Beast", chord: "Chord", eclipse: "Eclipse", arcana: "Arcana", oath: "Oath", pact: "Pact", field: "No deck" };
 (function () {
   var RF = "#b5563f", SH = "rgba(20,14,30,.3)";
   var gl = function (c, x, y, r, col) { c.fillStyle = col; [1, 0.62].forEach(function (k) { c.beginPath(); c.arc(x, y, r * k, 0, 6.283); c.fill(); }); };
@@ -142,6 +142,12 @@ var HOMES = { dead: "Plague", thorn: "Nature", blood: "Blood", gold: "Greed", wi
   add("feythorn", 9, 21, function (c) { MS(c, 7); MT(c, "M-2 0C-8-7 6-9 0-16C-2-19-6-18-6-15M0-8C5-8 8-11 7-14M-3-5L-7-7M2-11L-2-12", "#3d2446", 2); MB(c, [[-6, -13.6], [7, -13.4], [0, -16]], 2.7, ["#e8a0ff", "#ffd0f2"], 1); });
   add("contract", 8, 17, function (c) { MS(c, 8); MP(c, "M-7 0L-6-6H6L7 0Z", "#7a4f35", 1.4); MP(c, disc(0, -6, 6, 2), "#c79a68", 1.1); MP(c, "M-4-6L-5-16H4L6-6.6C3-5.4-2-5-4-6Z", "#fbf0cf", 1.2); ML(c, "M-3-13.4H2.6M-2.6-11H3M-2.4-8.8H1", "#8a6a4a", 0.9); MB(c, [[3.4, -7.4]], 1.7, ["#d8344e"], 0.9); });
   SCEN["h-pact"] = ["toadhouse feythorn contract", "fairyring contract"];
+
+  /* ---- No deck and Chaos: farmland ---- */
+  GROUND["h-field"] = ["#9cbf5c", "#b3d272", "#83a749", "g"];
+  add("farmhouse", 12, 20, function (c, o) { MS(c, 12); MP(c, "M-11 0V-8H4V0Z", "#efe0bf", 1.5); MP(c, "M4 0V-9L7.6-13L11-9V0Z", "#c9b48a", 1.5); MP(c, "M-13-7L-9-16H7.6L3.4-7Z", o || RF, 1.5); MP(c, "M3.4-7L7.6-16L13-8L11-6.6L7.6-12L4.6-6.8Z", o || RF, 1.3); MP(c, "M3.4-7L7.6-16L13-8L11-6.6L7.6-12L4.6-6.8Z", SH, 0); MP(c, "M-6-15V-20H-2.6V-15Z", "#a08a78", 1.2); MP(c, "M-5.6 0V-5H-2V0Z", "#5f3f2a", 1.1); MP(c, "M6-3V-7H9V-3Z", "#ffe08a", 1); });
+  add("haystack", 8, 11, function (c) { MS(c, 8); MP(c, "M-8 0C-9-7-4-11 0-11C5-11 9-7 8 0Z", "#edc659", 1.4); MP(c, "M0-11C5-11 9-7 8 0H2.6C5-4 4-8 0-11Z", "#c4932f", 0); ML(c, "M-5-2.4L-3.6-6M-1-2L-0.4-7", "#a87a24", 1.2); });
+  SCEN["h-field"] = ["mill farmhouse tree2", "wheat field haystack"];
 
   /* ---- the dungeon = the vault of the First Guardian: his stone, his golden battlements, his gate with the lock and the light in the keyhole ---- */
   var S = "#94897a", D = "#5f564a", H = "#c0b6a2", GO = "#edbf45", GD = "#a87a1f", L = "#ffe79a";

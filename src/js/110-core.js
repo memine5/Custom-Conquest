@@ -1425,7 +1425,7 @@ function draw() {
   var rg = el("radialGradient", { id: "sea", cx: "50%", cy: "50%", r: "75%" }, defs);
   el("stop", { offset: "0", "stop-color": "#12384a" }, rg);
   el("stop", { offset: "1", "stop-color": "#061018" }, rg);
-  el("rect", { width: W, height: H, fill: "url(#sea)" }, svg);
+  el("rect", { width: W, height: H, fill: "url(#sea)", class: "oldmap" }, svg);
   var land = el("g", {}, svg),
     over = el("g", { "pointer-events": "none", id: "over" }, svg),
     lab = el("g", { "pointer-events": "none" }, svg);
@@ -1471,6 +1471,7 @@ function draw() {
         "path",
         {
           d: "M-7 7V-1A7 7 0 0 1 7 -1V7Z",
+          class: "olddg",
           transform: "translate(" + c.p[0].toFixed(1) + " " + (c.p[1] - 3).toFixed(1) + ")",
           fill: "#1b0f06",
           stroke: "#e0b27a",
@@ -1769,17 +1770,18 @@ function render() {
       el("path", { d: cells[z].d, fill: "none", stroke: F[h.k] ? F[h.k].c : "#fff", "stroke-width": 1.5 }, ov);
     });
   });
-  if (reach)
+  /* on the painted map everything out of reach is dark instead (998-map-dim) */
+  if (reach && !newMapOn())
     Object.keys(reach).forEach(function (z) {
       if (+z !== sel) el("path", { d: cells[z].d, fill: "rgba(120,200,255,.3)" }, ov);
     });
   if (sel >= 0) {
     var s = cells[sel];
-    if (s.reg >= 0 && !(FO && !FR[sel]))
+    if (s.reg >= 0 && !(FO && !FR[sel]) && !newMapOn())
       regs[s.reg].cells.forEach(function (q) {
         el("path", { d: cells[q].d, fill: "rgba(255,235,170,.2)" }, ov);
       });
-    s.nb.forEach(function (q) {
+    if (!newMapOn()) s.nb.forEach(function (q) {
       el(
         "path",
         { d: cells[q].bd, fill: "none", stroke: "rgba(255,235,170,.6)", "stroke-width": 2, "stroke-dasharray": "3 3" },

@@ -1,4 +1,4 @@
-/* ===== Marks on the map: lairs of the bosses, battlefields, traps, the ribbon of Biome effects (for review, not in the game yet) =====
+/* ===== Marks on the map: lairs of the bosses, battlefields, traps, the ribbon of Biome effects (for review; only the ribbon is in the game yet) =====
    More kinds of M.builds (see build-art.js), each with c = its space and o = colour:
    lair {c: [spaces], st: style of the boss's deck, o: colour of that deck, n: name} = the ground stays, only the scenery changes, a bold outline in that colour, big bones and torn banners stand around the edge;
    war {c, o: colour of the loser, cas: a castle was in it} = broken gear; trap {c, t: kind, o: its owner} = only its owner sees it.

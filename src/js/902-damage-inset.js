@@ -24,10 +24,10 @@ function insetSync() {
   var sv = INSET.sv;
   /* only the mirrored copies are replaced: the cam's own effect layer (INSET.fxl) keeps playing its animations */
   Array.prototype.slice.call(sv.children).forEach(function (n) {
-    if (n !== INSET.fxl) sv.removeChild(n);
+    if (n !== INSET.fxl && n !== INSET.land) sv.removeChild(n);
   });
   Array.prototype.forEach.call(map.children, function (c, i) {
-    if (c.tagName === "defs") return;
+    if (c.tagName === "defs" || mlHides(c)) return;
     if (!c.id) c.id = "dmap" + i;
     var u = document.createElementNS(NS, "use");
     u.setAttribute("href", "#" + c.id);
@@ -57,6 +57,7 @@ function insetOpen(at, A) {
   fxl.setAttribute("pointer-events", "none");
   sv.appendChild(fxl);
   INSET = { el: w, sv: sv, vb: box, fxl: fxl, t0: Date.now(), tm: setInterval(insetSync, 120) };
+  INSET.land = mlCrop(sv, [box[0] - box[2] * 0.3, box[1] - box[3] * 0.3, box[2] * 1.6, box[3] * 1.6]);
   insetSync();
 }
 var CAMMIN = 4000;

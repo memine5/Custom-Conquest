@@ -1,4 +1,4 @@
-/* ===== Ways over the map and the income banner (for review, not in the game yet) =====
+/* ===== Ways over the map and the income banner (one copy for the review page and the game, see src/js/998-map-look.js) =====
    M.ways = [{k: kind, c: [numbers of the spaces], o: colour of the kingdom}], kinds: pontoon (planks over the sea spaces of the list), road (Stone Road),
    trail (Infiltrator), wind (wind tunnel), slip (slipstream). Everything is painted once and stays still.
    Under the scenery: slip, pontoon, road, trail; over it: wind, which blows above the land. Scenery keeps clear of roads and trails. */
