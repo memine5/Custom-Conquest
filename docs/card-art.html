@@ -9193,7 +9193,7 @@ var HOMES = { dead: "Plague", thorn: "Nature", blood: "Blood", gold: "Greed", wi
    M.ways = [{k: kind, c: [numbers of the spaces], o: colour of the kingdom}], kinds: pontoon (planks over the sea spaces of the list), road (Stone Road),
    trail (Infiltrator), wind (wind tunnel), slip (slipstream). Everything is painted once and stays still.
    Under the scenery: slip, pontoon, road, trail; over it: wind, which blows above the land. Scenery keeps clear of roads and trails. */
-var WAYS = {}, WAYH = 4.5;
+var WAYS = {};
 /* a soft curve through the middles of the spaces, one point per unit: [x, y, direction x, direction y] */
 function wayCurve(P, bend) {
   var out = [], n = P.length, i, t, Q = [];
@@ -9215,12 +9215,11 @@ function wayStone(c, x, y, r, w, h, f, ink) { c.save(); c.translate(x, y); c.rot
 /* Mitch's rule: no tiny shapes, they look odd when the map is zoomed out. Few big pieces, solid lines, nothing thinner than about 1.5 units. */
 /* roads in three passes over all of them, so that they join where they meet: outline, a few big stones of the owner at the edges, two rows of big round cobbles */
 WAYS.road = [
-  /* a raised dam: shadow, then its side (WAYH high) in dark stone; in the end the top, lifted */
-  function (c, K) { c.save(); c.translate(1.4, 3.4); wayLine(c, K, 0, "rgba(20,14,30,.3)", 15.5); c.restore(); c.save(); c.translate(0, 0.6); wayLine(c, K, 0, MAPINK, 17.4); c.restore(); },
-  function (c, K, o) { for (var j = 0; j < 4; j++) { c.save(); c.translate(0, -j * WAYH / 4); wayLine(c, K, 0, j ? "#6d6672" : "#57505c", 15); c.restore(); } },
-  function (c, K, o) { c.translate(0, -WAYH); wayLine(c, K, 0, MAPINK, 14.6); for (var i = 3, s; i < K.length; i += 11) for (s = -1; s < 2; s += 2) { var p = K[Math.min(K.length - 1, i + (s > 0 ? 5 : 0))]; wayStone(c, p[0] - p[3] * 6.2 * s, p[1] + p[2] * 6.2 * s, Math.atan2(p[3], p[2]), 8.4, 4.6, mapMix(o, "#ffffff", mapRnd(i + s) * 0.14), 1.4); } },
+  /* flat on the ground, no side and no shadow (his wish) */
+  function (c, K) { wayLine(c, K, 0, MAPINK, 13); },
+  function (c, K, o) { for (var i = 3, s; i < K.length; i += 11) for (s = -1; s < 2; s += 2) { var p = K[Math.min(K.length - 1, i + (s > 0 ? 5 : 0))]; wayStone(c, p[0] - p[3] * 6.2 * s, p[1] + p[2] * 6.2 * s, Math.atan2(p[3], p[2]), 8.4, 4.6, mapMix(o, "#ffffff", mapRnd(i + s) * 0.14), 1.4); } },
   function (c, K) {
-    c.translate(0, -WAYH); wayLine(c, K, 0, "#4b454f", 10);
+    wayLine(c, K, 0, "#4b454f", 10);
     [-2.45, 2.45].forEach(function (z, j) { for (var i = j ? 6 : 3; i < K.length; i += 6) { var p = K[i], k = mapRnd(i * 7 + j + p[0]); wayStone(c, p[0] - p[3] * z, p[1] + p[2] * z, Math.atan2(p[3], p[2]), 5.3, 4.4, ["#aaa59d", "#c2bcb1", "#96918b"][Math.floor(k * 3)]); } });
   },
 ];
