@@ -6440,7 +6440,7 @@ COME.pact = {
    Four looks (SPIRITS): wolf, bear, jaguar, eagle. Every guardian a Beast player gets is one of them, at random, and keeps it; its highest die only sets the size (GSIZE).
    UNITART[id] = {gu: 1, sp: animal, mk(col)}: always in the colour of its owner, slightly see-through (SPOP), cream rim, dark outline, orange war paint. Attack, block, death, move and arrival are in the same tables as those of the guardians.
    The first part (yblob to YBIRD) = the outlines as points, feet at 0, 0: the spirits of the cards (card-art/beast-kit.js) are drawn from them, the figures here are cut into moving parts (k-l1 / k-f1 hind legs, k-l2 / k-f2 fore legs, k-head, k-jaw, k-tail; birds k-w1 near wing, k-w2 far wing, k-claw). */
-var YC = "#fff0cf", YO = "#ff9a2e", YD = "#4a2412", SPOP = 0.93, SPIRITS = ["swolf", "sbear", "sjaguar", "seagle"], SPV = {};
+var YC = "#fff0cf", YO = "#ff9a2e", YD = "#4a2412", SPOP = 0.8, SPIRITS = ["swolf", "sbear", "sjaguar", "seagle"], SPV = {};
 function ymix(a, b, u) { return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
 function ytint(a, b, u) { var A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16), r = "#"; [16, 8, 0].forEach(function (s) { var v = Math.round(((A >> s) & 255) * (1 - u) + ((B >> s) & 255) * u); r += (v < 16 ? "0" : "") + v.toString(16); }); return r; }
 /* a closed soft line through points, as many points */
@@ -6504,6 +6504,8 @@ function spglow(col) { var A = parseInt(col.slice(1), 16), L = (0.3 * (A >> 16) 
   /* an animal on four legs, z = size */
   function four(kind, z) {
     var K = YKIND[kind], G = YQ(kind, { nk: kind === "bear" ? -14 : -40, hd: kind === "bear" ? 6 : 4 }), p = G.parts, H = [-32, -46], A = [28, -50], N = [34, -55], at = function (q) { return [q[0] * z, 42 + q[1] * z]; }, hd = p.length - 4, B = G.head;
+    /* the bear unit has a thicker body than the running bear of the card effects */
+    var fat = function (q) { return at([-2 + (q[0] + 2) * 1.07, -47 + (q[1] + 47) * 1.2]); };
     var pv = { l1: at([H[0] - 3, H[1] + 6]), f1: at([H[0] + 6, H[1] + 6]), l2: at([A[0] - 2, A[1] + 6]), f2: at([A[0] + 8, A[1] + 6]), head: at(N), jaw: at([B[0] - 2, B[1] + 4]), tail: at([H[0] - 12, H[1] - 4]) };
     var sd = 1.75 * K.d * (kind === "bear" ? 0.86 : 1), neck = p[10], extra = kind === "wolf" ? [[p[11], Math.ceil(p[11].length / 2)]] : [], ears = p.slice(-2).map(function (e) { return [K.re || kind === "bear" ? yblob(e, 4) : e, 0]; }), hr = 4;
     var nose = [B[0] + K.head[4][0] - 1, B[1] + K.head[4][1] + 1], eye = G.eye[0][0], tl = G.lines.length;
@@ -6512,7 +6514,7 @@ function spglow(col) { var A = parseInt(col.slice(1), 16), L = (0.3 * (A >> 16) 
       G.lines.forEach(function (l, i) { if (i < 4) stripes[i < 2 ? 1 : 3].push(l); else base.push(l); });
       var leg = function (i, near) { var X = i < 2 ? H[0] + (i ? 9 : 0) - 3 : A[0] + (i === 3 ? 5 : -5) + 3, bands = [-19, -28].map(function (y) { return [[[X - (i < 2 ? 9 : 3), y - 1], [X + (i < 2 ? 1 : 6), y + 1]], YC, 3]; }), sp = near && i < 2 ? [[yspir(H[0] - 1, H[1] + 1, sd * 0.92, -1), YO, 4]] : []; return part(at, [[p[1 + i * 2], near ? 4 : 0], [p[2 + i * 2], 0]], near ? f : dk, bands.concat(sp)); };
       var k = base.length, mid = base.slice(2, k - 3), nx = (N[0] + B[0]) / 2, ny = (N[1] + B[1]) / 2, face = [base[k - 2]].concat([0, 1].map(function (j) { return [[[nx - 13 - j * 9, ny - 2 + j * 7], [nx - 1 - j * 9, ny + 11 + j * 7]], j ? YC : YO, 3.6]; })), tip = [base[k - 1]], fang = function (x, y) { var q = at([B[0] + x, B[1] + y]); return BA.p("M" + (q[0] - 3) + " " + q[1] + "L" + (q[0] + 0.6) + " " + (q[1] + 8) + "L" + (q[0] + 3.6) + " " + q[1] + "Z", "#fffbe6", BA.o, 1.7); }, e = at(eye), ns = at(nose);
-      return '<g opacity="' + SPOP + '">' + BA.g("k-tail", BA.g("a-sw", part(at, [[p[9], 2]], f, tip))) + BA.g("k-f1", leg(1)) + BA.g("k-f2", leg(3)) + BA.g("k-body", part(at, [[p[0], 0]], f, mid)) + BA.g("k-l1", leg(0, 1)) + BA.g("k-l2", leg(2, 1)) +
+      return '<g opacity="' + SPOP + '">' + BA.g("k-tail", BA.g("a-sw", part(at, [[p[9], 2]], f, tip))) + BA.g("k-f1", leg(1)) + BA.g("k-f2", leg(3)) + BA.g("k-body", part(kind === "bear" ? fat : at, [[p[0], 0]], f, mid)) + BA.g("k-l1", leg(0, 1)) + BA.g("k-l2", leg(2, 1)) +
         BA.g("k-head", BA.g("k-jaw", part(at, [[p[hd + 1], 0]], dk)) + (fang(18, 7) + fang(9, 9)) + part(at, extra.concat([[neck, 1], [p[hd], 0]], ears), f, face) + BA.e(ns[0], ns[1], 4.6, 3.8, BA.o) +
           BA.g("a-eye", BA.p("M" + (e[0] - 10) + " " + (e[1] - 7) + "L" + (e[0] + 8) + " " + (e[1] + 0.5) + "Q" + (e[0] + 3) + " " + (e[1] + 8.5) + " " + (e[0] - 6) + " " + (e[1] + 5) + "Z", "#fffbe6", BA.o, 2.4) + BA.l("M" + (e[0] - 10.5) + " " + (e[1] - 7.6) + "L" + (e[0] + 8.6) + " " + (e[1] + 0.2), BA.o, 3))) + "</g>";
     } };

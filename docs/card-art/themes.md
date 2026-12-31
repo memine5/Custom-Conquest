@@ -375,7 +375,7 @@ The whole card is made of the material, own outline, a calm area for the text; n
 
 ## Beast: animal spirits (his answers)
 - Cards: spirit holds the card. The whole animal is slightly see-through, head and paws too (`BSA` in skin-cards2.js); eyes, paint lines and claws stay solid. Wolf = Pack Instinct, Call of the Wild, Unleash the Pack, Scent Trail and the Trophy card; bear = Beastbreaker, Tame the Brood, Monster Hunter's Creed, Hidden Nest; jaguar = Prowl, Tribal Drums; eagle = Command, Trophy Pelts. Trapper's Cache = wolf. No fox and no magpie (his wish). The carved mask stays on the Beast screen only.
-- Every allied guardian of the Beast deck, summoned or tamed, is one of four spirits (wolf, bear, jaguar, eagle), at random, kept for good; the highest die only sets the size. Mostly solid, in the kingdom's colour, dark outline, war paint. Dungeon guardians keep their looks; a tamed one falls as usual, then the spirit appears next to the dungeon.
+- Every allied guardian of the Beast deck, summoned or tamed, is one of four spirits (wolf, bear, jaguar, eagle), at random, kept for good; the highest die only sets the size. In the kingdom's colour, slightly see-through (`SPOP` 0.8), dark outline, war paint; the bear unit has a thicker body than the bear of the card effects. Dungeon guardians keep their looks; a tamed one falls as usual, then the spirit appears next to the dungeon.
 - The Beast boss still calls Dire Wolves.
 - Arrival = drum beat, painted sign on the ground, the animal leaps out, 1.3 s. Each animal has its own attack, block, death and way of moving.
 - Page first, then the game after his comments. Command has a long text and needs a wider or higher card in the game.
