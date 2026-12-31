@@ -120,24 +120,19 @@ function bsGuards(n) {
     return u.at === n && u.owner === 9 && u.def === "guardian" && !u.dead && !u.cd;
   });
 }
-/* a new allied guardian (a copy of `from` when given: same dice and keyword) */
-/* one banner per batch of allied guardians that appear (several spawns in the same moment give one note) */
-var bsAnn = null;
-function bsAnnounce(k, at) {
-  if (!bsAnn) {
-    bsAnn = { n: 0, at: at };
-    setTimeout(function () {
-      var a = bsAnn;
-      bsAnn = null;
-      try {
-        if (a && a.n && window.bsHowl) window.bsHowl();
-        if (a && a.n && typeof polBanner === "function" && cells[a.at])
-          polBanner("🐺  " + a.n + " allied guardian" + (a.n === 1 ? "" : "s") + " appear", cells[a.at].name);
-      } catch (e) {}
-    }, 0);
-  }
-  bsAnn.n++;
+/* one howl per batch of allied guardians that appear (several spawns in the same moment); no banner, Mitch's wish */
+var bsAnn = 0;
+function bsAnnounce() {
+  if (bsAnn) return;
+  bsAnn = 1;
+  setTimeout(function () {
+    bsAnn = 0;
+    try {
+      if (window.bsHowl) window.bsHowl();
+    } catch (e) {}
+  }, 0);
 }
+/* a new allied guardian (a copy of `from` when given: same dice and keyword) */
 function bsSpawn(k, at, from) {
   var dc = from && from.dice ? (from.odice || from.dice).slice() : rndDice(),
     g = { id: G.nid++, def: "guardian", owner: k, at: at, hp: dc.length, left: 0, dice: dc, full: dc.slice(), ag: 1, spir: 1 };
@@ -148,7 +143,7 @@ function bsSpawn(k, at, from) {
   /* it arrives with its own scene where figures are on (rcCheck); nothing else plays for it */
   bsFx().rcq = (G.fx.rcq || []).concat([{ id: G.nid++, at: at, def: "guardian", o: k, fig: 1 }]).slice(-30);
   if (G.tr) tSync();
-  bsAnnounce(k, at);
+  bsAnnounce();
   return g;
 }
 /* the space next to a dungeon where an allied guardian steps out: one with your units, then one you hold, then any free land space */
