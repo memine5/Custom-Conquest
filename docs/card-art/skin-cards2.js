@@ -76,14 +76,22 @@ L.oath = { f: "'Uncial Antiqua'", fs: 14.5, n: "#5e3804", p: "#b08a3c", t: "#3a2
 };
 
 /* ---------- Greed: an old banknote ---------- */
-L.greed = { f: "Rye", fs: 15, n: "#1f4a2c", p: "#6c8a5a", t: "#23381f", bt: "#fff3c4", pad: [19, 17, 19, 16], outd: 26, w: "An old banknote full of fine lines, sealed with a coin of real gold. The number in the corners is the gold named on the card. Point at it: the coin spins and flashes.",
+L.greed = { f: "Rye", fs: 15, n: "#6e420a", p: "#6e420a", t: "#5a3206", bt: "#5a3206", press: ["#fff6c4", "#2e1600"], pad: [19, 18, 19, 18], outd: 27, w: "A solid gold bar. Everything on it is pressed into the metal: the words, the crown of the mint and the buttons. The number under the crown is the gold named on the card. Point at it: light runs over the gold.",
   bg: function (c, w, h, a, t, X) {
-    var P = skrim(w, h, 34, 0.8, 12, { cut: 3 }), i, m = /(\d+)g\b/.exec(X.x || ""), s = m ? m[1] : "1"; skfill(c, P, 0, skgrad(c, h, ["#eef0cf", "#dbe4b5", "#c4d398"]), 3.2); drr(c, 5, 5, w - 10, h - 10, 4); c.lineWidth = 4.4; c.strokeStyle = "#4f8a55"; c.stroke(); drr(c, 10, 10, w - 20, h - 20, 3); c.lineWidth = 1.4; c.strokeStyle = "#4f8a55"; c.stroke();
-    c.save(); c.beginPath(); c.rect(11, 11, w - 22, h - 22); c.clip(); c.lineWidth = 1; c.strokeStyle = "rgba(79,138,85,.3)"; for (i = 0; i < 9; i++) { c.beginPath(); c.ellipse(w * 0.55, h * 0.56, w * 0.42, h * 0.15, (i * 3.1416) / 9, 0, 6.283); c.stroke(); } c.restore();
-    [[13, h - 8], [w - 13, h - 8], [13, 8], [w - 13, 8]].forEach(function (p, i) { if (i === 3) return; eoval(c, p[0], p[1], 12, 8.4, BA.o); eoval(c, p[0], p[1], 9.8, 6.4, "#4f8a55"); gdtx(c, s, p[0], p[1] + 0.5, s.length > 2 ? 8 : 9.5, "#fff3c4"); }); c.textAlign = "left";
+    var k = 4, P = [[k, 0], [w - k, 0], [w, k], [w, h - k], [w - k, h], [k, h], [0, h - k], [0, k]], e = 9, m = /(\d+)g\b/.exec(X.x || ""), g, i;
+    /* the four sloping sides, then the face */
+    skfill(c, P, 0, "#c98a1c", 3.6, BA.o); c.save(); skpath(c, P, 0); c.clip();
+    [["M0 0H" + w + "L" + (w - e) + " " + e + "H" + e + "Z", "#fff0a8"], ["M0 0L" + e + " " + e + "V" + (h - e) + "L0 " + h + "Z", "#f7cf55"], ["M" + w + " 0V" + h + "L" + (w - e) + " " + (h - e) + "V" + e + "Z", "#b87a16"], ["M0 " + h + "L" + e + " " + (h - e) + "H" + (w - e) + "L" + w + " " + h + "Z", "#8f5a0e"]].forEach(function (q) { sfil(c, q[0], q[1], 0); });
+    g = c.createLinearGradient(0, 0, w * 0.75, h); ["#ffdf70", "#f3bf3c", "#ffd95f", "#eab233", "#f6c84a"].forEach(function (q, i) { g.addColorStop(i / 4, q); }); drr(c, e, e, w - 2 * e, h - 2 * e, 3); c.fillStyle = g; c.fill(); c.lineWidth = 1.4; c.strokeStyle = "rgba(122,72,8,.65)"; c.stroke();
+    /* light that runs over the face */
+    if (a > 0 && !SKQ) { var u = ((t * 0.62) % 1) * 1.7 - 0.35, x = u * (w + 60) - 30; c.beginPath(); c.rect(0, 0, w, h); c.clip(); [[0, 22, 0.5], [30, 8, 0.38]].forEach(function (q) { sfil(c, "M" + (x + q[0] + 34) + " 0H" + (x + q[0] + q[1] + 34) + "L" + (x + q[0] + q[1] - 34) + " " + h + "H" + (x + q[0] - 34) + "Z", "rgba(255,255,235," + q[2] * a + ")", 0); }); }
+    c.restore();
+    /* the mint's mark, pressed in */
+    i = w - 25; skdent(c, i - 11, 14, 22, m ? 29 : 20, 5); c.save(); c.translate(i, 25); sfil(c, "M-6.6 5V-3.6L-3 0L0-6.4L3 0L6.6-3.6V5Z", "rgba(255,247,196,.9)", 0); c.translate(0, -1); sfil(c, "M-6.6 5V-3.6L-3 0L0-6.4L3 0L6.6-3.6V5Z", "#6b3f08", 0); c.restore();
+    if (m) { gdtx(c, m[1], i, 37.4, m[1].length > 2 ? 8.5 : 10, "rgba(255,247,196,.9)"); gdtx(c, m[1], i, 36.5, m[1].length > 2 ? 8.5 : 10, "#4a2703"); } c.textAlign = "left";
   },
-  bn: function (c, x, y, w, h, i) { drr(c, x, y, w, h, 5); c.fillStyle = "#2f6b3c"; c.fill(); c.lineWidth = 2.4; c.strokeStyle = BA.o; c.stroke(); drr(c, x + 3, y + 3, w - 6, h - 6, 3); c.lineWidth = 1.2; c.strokeStyle = "#a9cf8a"; c.stroke(); },
-  top: function (c, w, h, a, t) { var k = a > 0 ? Math.cos(t * 6.2 * Math.min(1, a)) : 1, q = Math.max(0.12, Math.abs(k)) * a + (1 - a), x = w - 14, y = 14; if (a > 0) sksoft(c, x, y, 34, "255,214,90", 0.75 * a); eoval(c, x, y, 17 * q + 1.6, 17.6, BA.o); eoval(c, x, y, 16 * q, 16, GD.g); eoval(c, x, y, 11.6 * q, 11.6, GD.d, 2.4); c.save(); c.translate(x, y); c.scale(q, 1); sfil(c, "M-7 5V-4L-3 0L0-7L3 0L7-4V5Z", "#fff3b8", 1.8); eoval(c, -8, -8.4, 3.4, 2.6, "#fff3b8"); c.restore(); if (a > 0) { var u = (t * 1.1) % 1; nqtw(c, x + 10, y - 9, 11 * Math.sin(u * 3.14) * a, "#fff"); } },
+  bn: function (c, x, y, w, h) { skdent(c, x, y, w, h, 4); },
+  top: function (c, w, h, a, t) { if (a > 0) { var u = (t * 0.62 + 0.35) % 1; nqtw(c, w - 8, 9, 13 * Math.sin(u * 3.14) * a, "#fff"); nqtw(c, 10, h - 12, 9 * Math.sin(((u + 0.5) % 1) * 3.14) * a, "#fff"); } },
 };
 
 /* ---------- Momentum: a flag in the wind ---------- */

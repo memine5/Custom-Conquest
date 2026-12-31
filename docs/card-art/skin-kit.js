@@ -2,7 +2,7 @@
    SKIN[deck] = {f name font, n / p / t colours of name, phase and text, bt colour of the button words, pad [left, top, right, bottom] around the words,
      bg(c, w, h, a, t, X) = everything under the words, bn(c, x, y, w, h, i) = one button (0 Play, 1 Discard) of the material, top(c, w, h, a, t, X) = in front of the words}.
    a = how awake the card is (0 = lying in the hand, 1 = pointed at), t = seconds since then, doze = seconds: the card does its thing once per tap or visit of the pointer (a stays 1), then it is still again, X = {v: 1 = Night (Eclipse), l: [x, y] where it looks, x: the card's text}.
-   br = room to the right of the buttons, of(X) = other colours for some cards.
+   press = light and shadow of words that are pressed in, skdent = a hollow pressed in. br = room to the right of the buttons, of(X) = other colours for some cards.
    Everything works for any width and height; the drawing may stick out of the card by SKM. */
 var SKH = {}; /* drawings of the skins that the draw and discard scenes use too */
 var SKIN = {}, SKM = 34, SKQ = 0, SKP = "'Alegreya Sans', sans-serif";
@@ -16,6 +16,8 @@ function skfill(c, P, soft, f, lw, st) { skpath(c, P, soft); if (f) { c.fillStyl
 function skgrad(c, h, L) { var g = c.createLinearGradient(0, 0, 0, h); L.forEach(function (q, i) { g.addColorStop(L.length > 1 ? i / (L.length - 1) : 0, q); }); return g; }
 function sksoft(c, x, y, r, col, a) { if (r < 1 || a <= 0 || SKQ) return; var g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, "rgba(" + col + "," + a + ")"); g.addColorStop(0.55, "rgba(" + col + "," + a * 0.55 + ")"); g.addColorStop(1, "rgba(" + col + ",0)"); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
 function skline(c, P, col, w) { c.beginPath(); P.forEach(function (p, i) { c[i ? "lineTo" : "moveTo"](p[0], p[1]); }); c.lineCap = c.lineJoin = "round"; c.lineWidth = w; c.strokeStyle = col; c.stroke(); }
+/* a hollow pressed into metal: dark along the top and left, light along the bottom and right */
+function skdent(c, x, y, w, h, r) { drr(c, x + 0.9, y + 1.1, w, h, r); c.lineWidth = 1.6; c.strokeStyle = "rgba(255,247,196,.95)"; c.stroke(); drr(c, x, y, w, h, r); c.fillStyle = "#dba52c"; c.fill(); c.save(); c.clip(); c.lineWidth = 3.4; c.strokeStyle = "rgba(122,72,8,.55)"; drr(c, x - 0.4, y - 0.4, w + 8, h + 8, r); c.stroke(); c.restore(); drr(c, x, y, w, h, r); c.lineWidth = 1; c.strokeStyle = "rgba(107,63,8,.7)"; c.stroke(); }
 /* the words of a line that fit into the width */
 function skwrap(c, s, w) { var L = [], q = ""; s.split(" ").forEach(function (k) { var n = q ? q + " " + k : k; if (q && c.measureText(n).width > w) { L.push(q); q = k; } else q = n; }); if (q) L.push(q); return L; }
 /* one card, its corner at 0, 0. k = {w, h, C: {n name, p phase, t text}}, D = deck */
@@ -23,10 +25,12 @@ function skcard(c, D, k, a, t, X) {
   var K = SKIN[D], w = k.w, h = k.h, C = k.C, P = K.pad, x = P[0], W = w - P[0] - P[2], y = P[1] + 13, s, L, i, N = C.b || ["Play", "Discard"], bw = (W - (K.br || 0) - 6 * (N.length - 1)) / N.length, by = h - P[3] - 20, end = (N.length || K.br ? by - 6 : h - P[3]) - (K.foot || 0); X = Object.assign({ x: C.t, nm: C.n }, X); K = K.of ? K.of(X) : K;
   c.save(); c.lineCap = c.lineJoin = "round"; c.textAlign = "left"; K.bg(c, w, h, a, t, X); c.textBaseline = "alphabetic"; c.textAlign = "left";
   y -= (K.lift || 0) * a; end -= (K.lift || 0) * a; var nx = x + (K.ind || 0), nw = W - (K.ind || 0) - (K.outd || 0), nm = K.name ? K.name(C.n) : C.n; for (s = K.fs || 17; s > 11; s -= 0.5) { c.font = (K.fw || "400") + " " + s + "px " + K.f + ", Alegreya, Georgia, serif"; if (c.measureText(nm).width <= nw) break; }
-  if (K.sh) { c.fillStyle = K.sh; c.fillText(nm, nx + (K.shx === undefined ? 0 : K.shx), y + (K.shy === undefined ? 1.3 : K.shy), nw); } if (K.ln) { c.lineWidth = 3; c.strokeStyle = K.ln; c.strokeText(nm, nx, y, nw); } c.fillStyle = K.n; c.fillText(nm, nx, y, nw);
-  c.fillStyle = K.p; c.font = "700 8px ui-monospace, monospace"; c.fillText(C.p.toUpperCase(), nx, y + 12, nw); y += 15;
-  for (s = 12.6; s >= 9; s -= 0.4) { c.font = "500 " + s + "px " + SKP; L = skwrap(c, C.t, W); if (y + L.length * s * 1.17 <= end) break; } c.fillStyle = K.t; for (i = 0; i < L.length; i++) c.fillText(L[i], x, y + (i + 1) * s * 1.17 - 1, W);
-  N.forEach(function (s, i) { var bx = x + i * (bw + 6); c.save(); K.bn(c, bx, by, bw, 20, i, a, t); c.restore(); c.fillStyle = K.bt; c.font = "700 11.5px " + SKP; c.textAlign = "center"; c.fillText(s, bx + bw / 2, by + 14 + (K.by || 0) - (K.lift || 0) * a, bw - 4); c.textAlign = "left"; });
+  /* press = [light on the lower edge, shadow on the upper edge] of letters that are pressed into the card */
+  var say = function (s, x, y, W) { if (K.press) { var f = c.fillStyle; c.fillStyle = K.press[0]; c.fillText(s, x + 0.5, y + 1.1, W); c.fillStyle = K.press[1]; c.fillText(s, x - 0.2, y - 0.35, W); c.fillStyle = f; } c.fillText(s, x, y, W); };
+  if (K.sh) { c.fillStyle = K.sh; c.fillText(nm, nx + (K.shx === undefined ? 0 : K.shx), y + (K.shy === undefined ? 1.3 : K.shy), nw); } if (K.ln) { c.lineWidth = 3; c.strokeStyle = K.ln; c.strokeText(nm, nx, y, nw); } c.fillStyle = K.n; say(nm, nx, y, nw);
+  c.fillStyle = K.p; c.font = "700 8px ui-monospace, monospace"; say(C.p.toUpperCase(), nx, y + 12, nw); y += 15;
+  for (s = 12.6; s >= 9; s -= 0.4) { c.font = "500 " + s + "px " + SKP; L = skwrap(c, C.t, W); if (y + L.length * s * 1.17 <= end) break; } c.fillStyle = K.t; for (i = 0; i < L.length; i++) say(L[i], x, y + (i + 1) * s * 1.17 - 1, W);
+  N.forEach(function (s, i) { var bx = x + i * (bw + 6); c.save(); K.bn(c, bx, by, bw, 20, i, a, t); c.restore(); c.fillStyle = K.bt; c.font = "700 11.5px " + SKP; c.textAlign = "center"; say(s, bx + bw / 2, by + 14 + (K.by || 0) - (K.lift || 0) * a, bw - 4); c.textAlign = "left"; });
   if (K.top) K.top(c, w, h, a, t, X); c.restore();
 }
 /* SKQ = 1: no glow, no light, only the solid shape (for the gold rim) */

@@ -350,7 +350,7 @@ The whole card is made of the material, own outline, a calm area for the text; n
 - Eclipse: tarot card, gold by Day, silver blue by Night; sun or moon opens its eyes
 - Arcana: page torn from the spellbook, lilac paper, indigo metal corners, runes; they light up one by one
 - Oath: illuminated scripture, white page, golden painted border, big first letter; the gold shines
-- Greed: old banknote, gold coin seal, price in the corners; the coin spins
+- Greed: a gold bar, everything pressed into the metal (words, crown of the mint with the price, buttons); light runs over it (his wish, in place of the old banknote)
 - Momentum: flag in the wind, long pennant with a swallow tail; it snaps
 - Fate: broken picture in strips, pink and blue edges, die in the corner; strips jump, the text stays still
 - Plague: mouldy, rotten paper, skull in the stains; mist, bubbles, a fly
