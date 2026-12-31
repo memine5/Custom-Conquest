@@ -16106,7 +16106,7 @@ DL.nature = {
 function add(L) { Object.keys(L).forEach(function (d) { var D = CARDS[d], M = function (q, n, k) { return Object.assign({ id: "deal-" + k + "-" + d, n: n, deal: k, k: 1, T: 1.5, b: [250, 112, 240, 180], x: k === "draw" ? "How cards of this deck come into your hand." : "How a card of this deck leaves your hand." }, q); }; DEAL[d] = L[d]; D.list.unshift(M(Object.assign({ vs: ["Three cards", "One card"] }, L[d].draw), "Draw", "draw"), M(L[d].disc, "Discard", "disc")); }); }
 add(DL); /* a soft flash without a hard edge */
 var glow = function (c, t, T, x, y, r, col, d) { var u = (t - T) / d; if (u > 0 && u < 1) fglow(c, x, y, r * (0.75 + 0.55 * u), col, 0.95 * (1 - u) * (1 - u)); };
-DEALH = { pool: pool, drops: drops, splash: splash, wind: wind, box: box, add: add, glow: glow, tent: tent };
+DEALH = { puffs: puffs, sball: sball, pool: pool, drops: drops, splash: splash, wind: wind, box: box, add: add, glow: glow, tent: tent };
 })();
 
 /* ===== Drawing and discarding, second part: Beast, Chord, Eclipse, Arcana, Oath. Helpers: deal-kit.js and DEALH of deal-cards.js ===== */
@@ -16667,11 +16667,12 @@ L.stone = { doze: 3.1, f: "Allerta Stencil", fw: "400", fs: 16, name: function (
 function peek(c, x, y, z, a, f) { if (a <= 0.03 || SKQ) return; sksoft(c, x, y, 17 * z, "214,190,255", 0.5 * a); [-1, 1].forEach(function (s) { c.save(); c.translate(x + (s * 5.6 + f) * z, y); c.rotate(s * 0.32); c.scale(z, z * a); c.beginPath(); c.moveTo(-4.6, 0); c.quadraticCurveTo(0, -4.6, 4.6, 0); c.quadraticCurveTo(0, 3, -4.6, 0); c.fillStyle = "#f6f0ff"; c.fill(); c.restore(); }); }
 L.smoke = { f: "'IM Fell English SC'", fs: 18, n: "#e6d8ff", sh: "#0d0716", p: "#a792cf", t: "#e9e0fb", bt: "#e6d8ff", pad: [14, 14, 14, 13], w: "Smoke that has gone solid, for now. It has no hard edge. Point at it: the smoke rolls and somebody looks out of it.",
   bg: function (c, w, h, a, t) {
-    var P = skrim(w, h, 24, 2, 12, { cut: 9, even: 1, in: 5 }), v = t * a; if (SKQ) skfill(c, skrim(w, h, 24, 2, 12, { cut: 14, in: -2 }), 1, "#1a1028"); else { P.forEach(function (p, i) { sksoft(c, p[0] + 5 * Math.sin(i * 2 + v * 1.8), p[1] + 5 * Math.cos(i * 1.4 + v * 1.8), 21 + 5 * rnd(i) + 3 * a, "34,20,54", 0.95); }); skfill(c, skrim(w, h, 26, 1, 5, { in: 5, cut: 13 }), 1, "rgba(27,16,42,.93)"); P.forEach(function (p, i) { if (i % 2) return; var q = 14 + 6 * rnd(i + 5), x = p[0] + (3 + 5 * a) * Math.sin(i * 1.3 + v * 1.6), y = p[1] + (3 + 5 * a) * Math.cos(i + v * 1.6); sksoft(c, x, y, q * 1.6, "111,92,151", 0.5); sksoft(c, x - q * 0.3, y - q * 0.4, q * 1.05, "160,140,200", 0.26); }); }
+    /* bold outlined smoke like the ball of the draw scene; the words stand on a calm dark ground */
+    var P = skrim(w, h, 21, 2, 12, { cut: 10, even: 1, in: 5 }), v = t * a; if (SKQ) skfill(c, skrim(w, h, 24, 2, 12, { cut: 14, in: -2 }), 1, "#1a1028"); else { DEALH.puffs(c, P.map(function (p, i) { return [p[0] + 3 * a * Math.sin(i * 1.7 + v * 2.4), p[1] + 3 * a * Math.cos(i * 1.3 + v * 2.4), 13 + 5 * rnd(i) + 1.6 * a]; }), 1); skfill(c, skrim(w, h, 26, 1, 5, { in: 7, cut: 13 }), 1, "#211532", 2.4, "#1c1428"); }
     c.save(); c.globalAlpha = 0.5; c.lineCap = "round"; [[0.62, 0.1, 13], [0.2, 0.9, 10], [0.9, 0.62, 11]].forEach(function (q, i) { c.beginPath(); for (var n = 0; n <= 18; n++) { var A = n * 0.36 + v * 1.1 + i, R = q[2] * (1 - n / 22); c[n ? "lineTo" : "moveTo"](q[0] * w + Math.cos(A) * R * 1.3, q[1] * h + Math.sin(A) * R); } c.lineWidth = 2.6; c.strokeStyle = "rgba(150,128,190,.42)"; c.stroke(); }); c.restore();
     if (a > 0) peek(c, w * 0.73, h * 0.7 - 4 * a, 1.9, a * (Math.sin(t * 2.1) > 0.97 ? 0.1 : 1), Math.sin(t * 1.4) * 1.4);
   },
-  bn: function (c, x, y, w, h, i) { sksoft(c, x + 7, y + h / 2, 14, "111,92,151", 0.6); sksoft(c, x + w - 7, y + h / 2, 14, "111,92,151", 0.6); drr(c, x, y, w, h, 9); c.fillStyle = "#3a2a56"; c.fill(); c.lineWidth = 1.6; c.strokeStyle = "rgba(160,136,206,.6)"; c.stroke(); },
+  bn: function (c, x, y, w, h, i) { DEALH.puffs(c, [0, 1, 2, 3].map(function (k) { return [x + 7 + ((w - 14) * k) / 3, y + h / 2 + (k % 2 ? 1.4 : -1.4), h * (0.5 + 0.06 * rnd(k + i))]; }), 1); drr(c, x + 6, y + 4, w - 12, h - 8, 6); c.fillStyle = "rgba(38,26,58,.7)"; c.fill(); },
 };
 
 /* ---------- Nature: bark and vines ---------- */
@@ -16687,6 +16688,8 @@ L.nature = { f: "Almendra", fw: "700", fs: 18, n: "#3b2207", p: "#8a6636", t: "#
     nbud(c, w - 8, 12, 0.62 + 0.24 * a, a * 0.96); if (a > 0) KIT.trail && [0, 1, 2].forEach(function (i) { var v = (t * 0.45 + i / 3) % 1; c.save(); c.globalAlpha *= a * Math.sin(v * 3.14); eoval(c, w - 10 - 46 * v + 6 * Math.sin(v * 9 + i), -2 - 12 * Math.sin(v * 3 + i), 2.4, 2.4, "#ffe88a"); c.restore(); });
   },
 };
+/* drawings that the deck screens (docs/ui-art) use too */
+Object.assign(SKH, { fleye: fleye, tendril: tendril, weed: weed, barna: barna, algae: algae, peek: peek, gstart: gstart });
 skadd(L);
 })();
 
@@ -16796,6 +16799,8 @@ L.momentum = { f: "'Racing Sans One'", fs: 18, n: "#ffffff", sh: "#0d3a5c", p: "
   },
   bn: function (c, x, y, w, h, i) { sfil(c, "M" + x + " " + y + "H" + (x + w) + "L" + (x + w - 3.6) + " " + (y + h / 2) + "L" + (x + w) + " " + (y + h) + "H" + x + "Z", i ? "#bfe6ff" : "#ffd257", 2.4); },
 };
+/* drawings that the deck screens (docs/ui-art) use too */
+Object.assign(SKH, { tothead: tothead, zig: zig, clef: clef });
 skadd(L);
 })();
 
@@ -16906,6 +16911,8 @@ L.treasure = { f: "Cinzel", fw: "900", fs: 15, n: "#ffd97a", sh: "#1a120c", p: "
   },
   bn: function (c, x, y, w, h, i) { drr(c, x, y, w, h, 3); c.fillStyle = "#e3b04a"; c.fill(); c.lineWidth = 2.5; c.strokeStyle = BA.o; c.stroke(); skline(c, [[x + 4, y + 3.2], [x + w - 4, y + 3.2]], "#fff0b0", 1.8); },
 };
+/* drawings that the deck screens (docs/ui-art) use too */
+Object.assign(SKH, { mould: mould, star4: star4, pcsuit: pcsuit, pcface: pcface });
 skadd(L);
 })();
 

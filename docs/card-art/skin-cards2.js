@@ -104,5 +104,7 @@ L.momentum = { f: "'Racing Sans One'", fs: 18, n: "#ffffff", sh: "#0d3a5c", p: "
   },
   bn: function (c, x, y, w, h, i) { sfil(c, "M" + x + " " + y + "H" + (x + w) + "L" + (x + w - 3.6) + " " + (y + h / 2) + "L" + (x + w) + " " + (y + h) + "H" + x + "Z", i ? "#bfe6ff" : "#ffd257", 2.4); },
 };
+/* drawings that the deck screens (docs/ui-art) use too */
+Object.assign(SKH, { tothead: tothead, zig: zig, clef: clef });
 skadd(L);
 })();

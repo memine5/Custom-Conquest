@@ -358,3 +358,14 @@ The whole card is made of the material, own outline, a calm area for the text; n
 - Forge: riveted steel plate, gold edges, gear in a corner; the gear turns, edges glow hot
 - Illusion: a playing card (his wish): cream, value and suit in two corners, big pale suit behind the text, own value for every card (`PCARD`), Trophy = Joker; awake: more cards fan out from behind it
 - Treasure: the vault door of the First Guardian (stone, gold bands, runes, round lock at the top; he himself is not on it); the lock turns, light from the keyhole and the runes. Trophy cards: the look of their boss's deck with a gold rim
+
+## The game screen per deck (page docs/ui-art.html, "Deck screens"; his answers)
+- Every deck changes the hand area, top bar, side panel, pop-ups and battle window. Near the cards everything is made of the deck's material; side panel, Log and big pop-ups only get its frame, title and colours on a calm dark ground.
+- Bars are objects of the deck (inkwell, halos and scroll, contract, staff, sky arc); decks without a bar only get an ornament that does nothing.
+- Still, awake when pointed at or tapped; a bar moves once when its value changes. Nothing under Reduce motion.
+- Your own deck's look; card pop-ups of others in the look of that card's deck; one shared screen changes with the kingdom; spectators, No deck, Chaos, main menu, lobby, Settings and the rest of the Codex = war camp. The god and fallen champions = corrupted look. Codex deck sections and lobby seats in the deck's look, a seat with one small card.
+- Battle window: each half of the frame in the deck of that side, calm middle, your buttons in your look.
+- Bigger Next button (same shape for all, dull and "Waiting for ..." when you are done), one tidy row over the hand, phase steps as a track, gold as one bold coin plate. Words and places stay.
+- Deck letters for titles, turn and Next; Alegreya Sans for small buttons, tabs, numbers and text. Warnings red, allowed green, not possible grey in every deck.
+- Long cards (Master Builder, Watchtowers, Lightning rod, Dungeon Deed) get a wider card in the game. Setting "Deck look" (Gameplay), apart from Enhanced visuals, on for PC and phones. Button sounds per deck: later.
+- Salt = sunken altar plus things of the deep; Smoke cards and screen = bold outlined smoke like the ball of the draw scene.

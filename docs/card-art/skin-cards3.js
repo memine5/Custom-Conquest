@@ -105,5 +105,7 @@ L.treasure = { f: "Cinzel", fw: "900", fs: 15, n: "#ffd97a", sh: "#1a120c", p: "
   },
   bn: function (c, x, y, w, h, i) { drr(c, x, y, w, h, 3); c.fillStyle = "#e3b04a"; c.fill(); c.lineWidth = 2.5; c.strokeStyle = BA.o; c.stroke(); skline(c, [[x + 4, y + 3.2], [x + w - 4, y + 3.2]], "#fff0b0", 1.8); },
 };
+/* drawings that the deck screens (docs/ui-art) use too */
+Object.assign(SKH, { mould: mould, star4: star4, pcsuit: pcsuit, pcface: pcface });
 skadd(L);
 })();
