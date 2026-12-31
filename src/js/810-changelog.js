@@ -93,6 +93,8 @@ var CHANGELOG = [
           "With Enhanced visuals, your disguised units wear a cardboard mask of the unit everyone else sees. The mask falls off when the disguise ends.",
           "Every card is made of the material of its deck, with its own shape, letters and buttons, in your hand, the piles, the card pop-ups and the Treasure choices. A card comes alive while you point at it or tap it. Switch: New cards, in Settings.",
           "Every deck and Treasure has its own scene for drawing and for discarding, over your hand and part of the map. Cards that come together share one scene. Switch: New drawing and discarding, in Settings.",
+          "The game screen wears the material of your deck: the top bar, the buttons and tabs, the side panel and the area behind your hand. Without a deck it is a war camp, for the god and champions it is dark flesh. Switch: Deck screen, in Settings.",
+          "The bars for mana, Faith, Demands, Song and Day or Night are bigger drawings, and all bars, counts and tabs of the hand sit in one row. The phases are one connected track, and your gold is a large coin.",
           "A space with 9 or more stacks shows the round tokens, also with Enhanced visuals.",
           "With Enhanced visuals, the map is a painted board: every region is one raised tile with its own scenery, homelands match their deck, and the sea runs out into the dark at the edge.",
           "With Enhanced visuals, a band in the colour of a kingdom runs around its land, and the new colour runs around a captured space. A space shared by allies shows both colours.",

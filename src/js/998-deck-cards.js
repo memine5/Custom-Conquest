@@ -65,8 +65,10 @@ function dcLook(d) {
 /* letters and colours of a deck, written once as a style sheet; the letters are only loaded for decks that are shown */
 var DCFONT = "https://fonts.googleapis.com/css2?display=swap&family=";
 function dcFont(dk) {
-  var K = dcKit().SKIN[dk],
-    f = K.f.replace(/['"]/g, "");
+  dcFontOf(dcKit().SKIN[dk]);
+}
+function dcFontOf(K) {
+  var f = K.f.replace(/['"]/g, "");
   if (DKC.font[f] || (window.__LOBFAST && !window.__FONTS)) return;
   DKC.font[f] = 1;
   [f + (K.fw && K.fw !== "400" ? ":wght@" + K.fw : ""), DKC.font["Alegreya Sans"] ? "" : "Alegreya Sans:wght@500;700"].forEach(function (q) {
@@ -512,6 +514,7 @@ function dcSettings() {
   [
     ["set-dcard", "dcard", deckCards],
     ["set-ddeal", "ddeal", deckDeals],
+    ["set-dscr", "dscr", deckScreen],
   ].forEach(function (q) {
     var s = document.getElementById(q[0]);
     s.checked = q[2]();

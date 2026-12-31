@@ -22,9 +22,26 @@ function camSet(v) {
         .join(" "),
     );
 }
+/* the answer to a question about the screen; asking the browser makes it work out the whole page again, so it is kept until the browser says it changed */
+var MQA = { f: null, a: {} };
+function mqIs(q) {
+  var f = window.matchMedia;
+  if (!f) return false;
+  if (MQA.f !== f) MQA = { f: f, a: {} };
+  if (q in MQA.a) return MQA.a[q];
+  var l = f.call(window, q),
+    A = MQA.a;
+  if (l.addEventListener) {
+    A[q] = l.matches;
+    l.addEventListener("change", function () {
+      delete A[q];
+    });
+  }
+  return l.matches;
+}
 function reduceMo() {
   if (typeof SETST !== "undefined" && SETST.reduce) return true;
-  return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  return !!mqIs("(prefers-reduced-motion: reduce)");
 }
 function camTo(t, ms) {
   cancelAnimationFrame(CAM.raf);

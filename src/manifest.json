@@ -95,9 +95,13 @@
           "docs/card-art/deal-cards.js",
           "docs/card-art/deal-cards2.js",
           "docs/card-art/deal-cards3.js",
-          "docs/card-art/deal-cards4.js"
+          "docs/card-art/deal-cards4.js",
+          "docs/ui-art/ui-kit.js",
+          "docs/ui-art/ui-looks.js",
+          "docs/ui-art/ui-looks2.js",
+          "docs/ui-art/ui-looks3.js"
         ],
-        "gives": "SKIN, SKM, skcard, skpic, skgold, skgrey, DEAL, dpic, warm: function () { DEAL.fate.draw.warm(); }, solid: function (v) { SKQ = v; }, KIT"
+        "gives": "SKIN, SKM, skcard, skpic, skgold, skgrey, UI, uipaint, uigrey, DEAL, dpic, warm: function () { DEAL.fate.draw.warm(); }, solid: function (v) { SKQ = v; }, KIT"
       }
   }
  },
@@ -412,6 +416,7 @@
     "js/998-disguise-play.js",
     "js/998-deck-cards.js",
     "js/998-deck-deals.js",
+    "js/998-deck-screen.js",
     "js/998-map-dim.js",
     "js/998-map-things.js",
     "js/998-map-look-move.js",

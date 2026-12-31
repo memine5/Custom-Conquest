@@ -1,4 +1,4 @@
-// New cards: every deck has a skin, scenes and an animal or playing card where it needs one; the right look per card; switches; the old cards stay as they were
+// New cards and deck screen: every deck has a skin, scenes and an animal or playing card where it needs one; the right look per card; switches; the old cards stay as they were
 const {JSDOM}=require('jsdom');const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};const errs=[];
 const ctx=()=>new Proxy({},{get:(o,k)=>k in o?o[k]:k==='measureText'?(s=>({width:String(s).length*7,fontBoundingBoxAscent:9,fontBoundingBoxDescent:3})):/Gradient|Pattern/.test(k)?(()=>({addColorStop(){}})):k==='canvas'?{width:10,height:10}:()=>{},set:(o,k,v)=>{o[k]=v;return true}});
@@ -35,9 +35,21 @@ const set=(id)=>{D().api.helpOpen('settings');w.document.getElementById(id).clic
 set('set-dcard');await sleep(20);ok(!R.on()&&!q('#handbar .dlc').length&&q('#handbar .hcard').length===3,'off: the old cards');ok(JSON.parse(w.localStorage.getItem('realm-settings')).dcard===false,'and remembered');
 set('set-dcard');await sleep(20);ok(R.on()&&q('#handbar .dlc').length===3,'on again');
 set('set-ddeal');ok(!w.RealmDeckDeals.on()&&R.on(),'the scenes have a switch of their own');
+// deck screen: whose look, the state of the pieces, off and on
+{const Z=w.RealmDeckScreen,B=w.document.body,rd=()=>D().api.render(),dk=d=>{G().cards.deck=G().cards.deck||{};G().cards.deck[seat]=d;rd()};dk('eclipse');
+ok(Z.on()&&B.classList.contains('dlook')&&B.dataset.look==='eclipse','the screen has the look of the own deck: '+B.dataset.look);
+const vars=()=>['--ka','--kb','--kf','--kst'].map(v=>B.style.getPropertyValue(v));ok(vars().every(x=>x),'its colours and letters are set '+vars());
+G().fx.ec[seat].v=-2;rd();ok(Z.st.v===1,'Night '+Z.look()+Z.st.v);G().fx.ec[seat].v=1;rd();ok(Z.st.v===0,'Day');
+ok(q('#handbar>.dskrow>.dskin').length===1&&q('.dskin .pvtabs').length===1&&q('.dskin #eclbar').length===1,'one row with bar and tabs');rd();rd();ok(q('.dskin .pvtabs').length===1&&q('.dskin .pvtab').length===3,'still one after more redraws '+q('.dskin .pvtab').length);
+const nx=w.document.getElementById('nextph');ok(nx&&nx.__dsk&&nx.__dsk.k==='next','Next phase has its plate');
+const seen=[];for(const d of DK.concat('none','chaos')){const e=DK.indexOf(d);dk(d);seen.push(Z.look()===(e<0?'neutral':d))}
+ok(seen.every(x=>x),'every deck has its look, No deck and Chaos the war camp '+DK.concat('none','chaos').filter((d,i)=>!seen[i]));
+B.classList.add('spec');ok(Z.look()==='neutral','spectators see the war camp');B.classList.remove('spec');
+set('set-dscr');ok(!Z.on()&&!B.classList.contains('dlook')&&!B.dataset.look&&!q('.dskb,.dskrow,#dskhand,.dskcv').length,'off: nothing of it is left');ok(q('#handbar .pvtab').length===3,'and the tabs are back');
+set('set-dscr');ok(B.classList.contains('dlook')&&q('.dskb').length>5,'on again')}
 // every card is drawn once without an error
 let bad=[];L.cards.forEach(c=>{if(!K.SKIN[c.deck])return;try{K.skcard(ctx(),c.deck,{w:138,h:180,C:{n:c.name,p:'',t:c.text,b:[],col:'#888'},btn:[{x:9,y:150,w:50,h:21}]},0.5,1,{l:[0,0],v:0})}catch(e){bad.push(c.name+' '+e.message)}});ok(!bad.length,'every card can be painted '+bad.slice(0,3));
-const o=await page();ok(!o.RealmDeckCards.on()&&!o.RealmDeckDeals.on(),'the other tests keep the old cards');
+const o=await page();ok(!o.RealmDeckCards.on()&&!o.RealmDeckDeals.on()&&!o.RealmDeckScreen.on()&&!o.document.querySelector('.dskb'),'the other tests keep the old cards');
 ok(!errs.filter(e=>!/Not impl/.test(e)).length,'no errors '+errs.filter(e=>!/Not impl/.test(e)).slice(0,2));
 }catch(e){fails++;console.log('FAIL',e.stack)}
 console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0)})();

@@ -1,6 +1,7 @@
 const {chromium}=require('playwright');
 const SCR=require('path').resolve(__dirname,'../..')+'/';
 async function setup(opts){opts=opts||{};const b=await chromium.launch(process.env.PW_CHROMIUM?{executablePath:process.env.PW_CHROMIUM}:{});const ctx=await b.newContext(Object.assign({viewport:{width:1400,height:900}},opts.ctx||{}));
+ if(process.env.DECKLOOK)await ctx.addInitScript(()=>{window.__DECK=1});
  if(process.env.ENH)await ctx.addInitScript(()=>{window.__ENH=1});
  await ctx.addInitScript(()=>{window.__LOBFAST=true;window.__LOGNOW=true;window.__NOKO=!window.__KO;window.__NOENH=!window.__ENH;window.__NODECK=!window.__DECK});
  await ctx.route('**/fonts.googleapis.com/**',r=>r.abort());
