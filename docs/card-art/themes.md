@@ -305,7 +305,7 @@ Look: ONLY GLOVES, HAT AND CANE run the show (two white gloves float in the air 
 - Masquerade: quick change - a curtain ring drops round the unit and up again three times, very fast, each time it wears something else, the last one stays.
 - Encore!: torn and restored - the gloves tear the played card in half, lay the halves together and tear again, squeeze the four pieces between them, light breaks out between the fingers, the card is whole again, turns once and flies home. No curtain fall, no roses (his choice).
 - Polymorph: under the cloth - gloves throw a star-covered cloth over a huge Dragon, the cane taps, the cloth sinks smaller and smaller, pulled away: a small confused Foot Soldier; its shadow is still a Dragon's for a moment.
-- Smoke and Mirrors (big card): broken mirror - the whole map is suddenly a mirror, a cane taps it, it shatters, and in every piece the units look different.
+- Smoke and Mirrors (big card): broken mirror - the whole map is suddenly a mirror, a cane taps it, it shatters, and at the crack every unit changes at once in a puff of white smoke (his wish).
 - Pick a Card: the fan - a glove in the other player's colour holds a fan, your glove runs along it, pulls one, it slips up your cuff; the same one: both hold on, it tears, coins fall out. Two versions.
 - Mind Reader: hat and crystal ball - your glove hides a number under the hat, the other glove circles over a crystal ball, a number lights up, the hat is lifted; right: coins for both, wrong: the hat overflows with coins for you. Two versions.
 - Hall of Mirrors: HIS OWN IDEA: "Cup game with the groups swapping around then revealed that there is three more" (three big cups over three spaces, wild swapping, lifted: three groups).
