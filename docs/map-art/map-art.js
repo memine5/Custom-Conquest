@@ -117,7 +117,7 @@ function mapArt(cv, M) {
   });
   RM.done();
   var BM = { cells: C, builds: M.builds || [] };
-  effectGround(c, BM, E, RM); eventGround(c, BM, RM);
+  effectGround(c, BM, E, RM); eventGround(c, BM, RM); markGround(c, BM, RM);
 
   seaPaint(c, M, E, k);
   var inside = function (q, x, y, d) { for (var i = 0, v = q.v, s = q.dir > 0 ? 1 : -1; i < v.length; i++) { var a = v[i], b = v[(i + 1) % v.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 0.01 && (s * ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]))) / L < d) return false; } return true; };
@@ -140,7 +140,7 @@ function mapArt(cv, M) {
     var near = clear.filter(function (z) { return Math.abs(z[0] - q.p[0]) < 40 && Math.abs(z[1] - q.p[1]) < 40; }), kept = function (x, y, w, h) { return near.some(function (z) { return Math.abs(z[0] - x) < w * 0.8 + z[2] && z[1] > y - h * 0.45 - z[2] && z[1] < y + z[2]; }); };
     var lair = BM.builds.filter(function (b) { return b.k === "lair" && b.c.indexOf(n) >= 0; })[0];
     var S = (lair ? lairScen(lair.st) : SCEN[q.t] || SCEN.plains).map(function (z) { return z.split(" "); }), put = [], j, r, pad = q.o ? 6 : 4, hm = !!lair || /^(h-|dun)/.test(q.t), use = {}, gap = hm ? 13 : 9;
-    BM.builds.forEach(function (b) { if (b.c === n && b.k === "fort") put.push([q.p[0] + (b.x || 0), q.p[1] + (b.y || 0) - 4, 17], [q.p[0] + (b.x || 0), q.p[1] + (b.y || 0) - 16, 15]); if (b.c === n && (b.k === "star" || b.k === "worm")) put.push([q.p[0] - 14, q.p[1] - 8, 13], [q.p[0] - 14, q.p[1] + 2, 13], [q.p[0] - 14, q.p[1] - 18, 11]); });
+    BM.builds.forEach(function (b) { if (b.c === n && b.k === "fort") put.push([q.p[0] + (b.x || 0), q.p[1] + (b.y || 0) - 4, 17], [q.p[0] + (b.x || 0), q.p[1] + (b.y || 0) - 16, 15]); if (b.c === n && b.k === "worm") { var w = wormSpot(q); put.push([w[0], w[1], 14], [w[0], w[1] + 8, 13]); } if (b.c === n && b.k === "star") put.push([q.p[0] - 14, q.p[1] - 8, 13], [q.p[0] - 14, q.p[1] + 2, 13], [q.p[0] - 14, q.p[1] - 18, 11]); });
     /* the banner of the region stands at the back, away from the middle */
     if (q.inc !== undefined) {
       var bw = null, sc = 0.86; for (r = 0; r < 40; r++) for (j = 0; j < 17; j++) { var a0 = -1.5708 + (j % 2 ? 1 : -1) * Math.ceil(j / 2) * 0.12, X0 = q.p[0] + Math.cos(a0) * r, Y0 = q.p[1] + Math.sin(a0) * r + 8; if (inside(q, X0 - 11 * sc, Y0 - 19 * sc, 1) && inside(q, X0 + 11 * sc, Y0 - 19 * sc, 1) && (!bw || Y0 < bw[1] - 0.5 || (Y0 < bw[1] + 0.5 && Math.abs(X0 - q.p[0]) < Math.abs(bw[0] - q.p[0])))) bw = [X0, Y0]; }

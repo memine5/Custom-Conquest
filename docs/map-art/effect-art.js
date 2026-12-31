@@ -56,12 +56,17 @@ IT.star = { w: 11, h: 32, f: function (c, o, kind) {
   c.beginPath(); c.ellipse(0, -2.6, 5, 2.6, 0, 0, 6.283); c.fillStyle = "#fff6d8"; c.fill(); c.beginPath(); c.moveTo(-5, -2.6); c.lineTo(5, -2.6); c.lineTo(8, -STARH); c.lineTo(-8, -STARH); c.closePath(); c.fillStyle = "rgba(255,246,216,.4)"; c.fill();
   c.translate(0, -STARH - 3); STARK[kind](c);
 } };
-/* a Wormhole: a deep hole with a raised ring of stone in the owner's colour, a spiral turns down into the dark */
-IT.worm = { w: 14, h: 12, f: function (c, o) {
-  c.fillStyle = "rgba(20,14,30,.28)"; c.beginPath(); c.ellipse(1.6, 3, 16, 9, 0, 0, 6.283); c.fill(); towerDraw(c, 0, 0, 13.6, 4.4, o, -1);
-  c.translate(0, -4.4); c.beginPath(); c.ellipse(0, 0, 10.6, 5.8, 0, 0, 6.283); c.fillStyle = "#1a0f33"; c.fill(); c.strokeStyle = MAPINK; c.lineWidth = 1.5; c.stroke(); c.save(); c.clip();
-  c.beginPath(); c.ellipse(0, 2.6, 9.6, 4.8, 0, 0, 6.283); c.fillStyle = "#3a1f73"; c.fill(); c.beginPath(); for (var i = 0; i < 46; i++) { var a = i * 0.24, r = 1 - i / 48; c[i ? "lineTo" : "moveTo"](Math.cos(a) * 9 * r, 2 + Math.sin(a) * 4.6 * r); } c.strokeStyle = "#c58cff"; c.lineWidth = 2; c.stroke(); c.fillStyle = "#fff6ff"; c.beginPath(); c.ellipse(0, 2.4, 1.8, 1.2, 0, 0, 6.283); c.fill(); c.restore();
+/* a Wormhole: a hole flat in the ground (no height, Mitch's wish), a ring in the owner's colour, a spiral turns down into the dark */
+IT.worm = { w: 14, h: 9, f: function (c, o) {
+  var e = function (x, y, f, w) { c.beginPath(); c.ellipse(0, 0, x, y, 0, 0, 6.283); c.fillStyle = f; c.fill(); if (w) { c.strokeStyle = MAPINK; c.lineWidth = w; c.stroke(); } };
+  e(14.4, 8.8, o, 1.6); e(10.8, 6.4, "#1a0f33", 1.5); c.save(); c.clip(); e(9, 5.2, "#3a1f73"); c.beginPath(); for (var i = 0; i < 46; i++) { var a = i * 0.24, r = 1 - i / 48; c[i ? "lineTo" : "moveTo"](Math.cos(a) * 9.4 * r, Math.sin(a) * 5.4 * r); } c.strokeStyle = "#c58cff"; c.lineWidth = 2; c.stroke(); e(1.8, 1.2, "#fff6ff"); c.restore();
 } };
+
+/* where it lies in its space: beside the units if there is room, always inside the band of its owner */
+function wormSpot(q) {
+  var v = q.v, s = q.dir > 0 ? 1 : -1, far = function (x, y) { return v.every(function (a, i) { var b = v[(i + 1) % v.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return L < 0.01 || (s * ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]))) / L > 7; }); };
+  return [[-13, -9], [13, -9], [-10, -7], [10, -7], [-10, 9], [10, 9], [-7, -5], [7, -5], [-4, -5], [4, -5]].map(function (o) { return [q.p[0] + o[0], q.p[1] + o[1]]; }).filter(function (o) { return far(o[0] - 12, o[1]) && far(o[0] + 12, o[1]) && far(o[0], o[1] - 7) && far(o[0], o[1] + 7); })[0] || [q.p[0], q.p[1] - 3];
+}
 
 /* ---- the god's corruption ---- */
 var CORC = { top: "#1d1129", side: "#0c0712", glow: "#a45cff", hot: "#e0c0ff", root: "#3f2560" };
@@ -114,7 +119,7 @@ function effectItems(M, all, ways) {
   M.builds.forEach(function (b) {
     var p = C[b.c] && C[b.c].p;
     if (b.k === "star") all.push([p[0] - 15, p[1] - 6, "star", 0.82, b.o, b.kind]);
-    if (b.k === "worm") all.push([p[0] - 13, p[1] - 9, "worm", 0.86, b.o]);
+    if (b.k === "worm") { var w = wormSpot(C[b.c]); all.push([w[0], w[1], "worm", 0.86, b.o]); }
     if (b.k === "burn" && !b.nf) [[-17, -4, 0.95], [16, -7, 1.05], [-1, -14, 0.8], [-13, 15, 0.7], [14, 14, 0.75]].forEach(function (f) { all.push([p[0] + f[0], p[1] + f[1], "fire", f[2]]); });
     if (b.k === "firewall") { var a = C[b.a].p, z = C[b.b].p, L = Math.hypot(z[0] - a[0], z[1] - a[1]), n = Math.max(3, Math.round(L / 11)), i; for (i = 0; i <= n; i++) { var x = a[0] + ((z[0] - a[0]) * i) / n, y = a[1] + ((z[1] - a[1]) * i) / n; all.push([x, y, "firestone", 1, b.o]); all.push([x, y + 0.1, "fire", i % 2 ? 0.72 : 0.92]); } }
     if (b.k === "burnt") b.c.forEach(function (n) { var s = mapRnd(n) < 0.5 ? -1 : 1; all.push([C[n].p[0] + 15 * s, C[n].p[1] - 8, "ruin", 0.95]); var x = C[n].p[0] - 17 * s, y = C[n].p[1] + 12; if (!b.nf && !(ways || []).some(function (w) { return w.k !== "wind" && w.K.some(function (z) { return Math.abs(z[0] - x) < 11 && Math.abs(z[1] - y) < 13; }); })) all.push([x, y, "fire", 0.5]); });

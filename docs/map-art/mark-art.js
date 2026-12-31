@@ -1,6 +1,6 @@
 /* ===== Marks on the map: lairs of the bosses, battlefields, traps, the ribbon of Biome effects (for review, not in the game yet) =====
    More kinds of M.builds (see build-art.js), each with c = its space and o = colour:
-   lair {c: [spaces], st: style of the boss's deck, o: colour of that deck, n: name} = the ground stays, only the scenery changes, big bones and torn banners stand around the edge;
+   lair {c: [spaces], st: style of the boss's deck, o: colour of that deck, n: name} = the ground stays, only the scenery changes, a bold outline in that colour, big bones and torn banners stand around the edge;
    war {c, o: colour of the loser, cas: a castle was in it} = broken gear; trap {c, t: kind, o: its owner} = only its owner sees it.
    A space with the banner of its region may have q.bfx = the short text of its Biome effect. Mitch's rule: few big pieces, solid lines. */
 /* the scenery of a lair = the things of the deck without its houses */
@@ -62,6 +62,10 @@ IT.ribbon = { w: 17, h: 10, f: function (c, o, t) {
   MP(c, "M" + -w + "-8Q0-6.4 " + w + "-8V.6Q0 2.2 " + -w + " .6Z", A, 1.5); c.textAlign = "center"; c.lineJoin = "round"; if (o) { c.strokeStyle = MAPINK; c.lineWidth = 2.6; c.strokeText(t, 0, -0.9); } c.fillStyle = o ? "#fff6d8" : "#33261c"; c.fillText(t, 0, -0.9);
 } };
 
+/* the outline of a lair: one bold line in the deck colour around all its spaces */
+function markGround(c, M, RM) {
+  M.builds.forEach(function (b) { if (b.k !== "lair") return; c.save(); c.lineJoin = "round"; [[MAPINK, 8.4], [b.o, 5.4], [mapMix(b.o, "#ffffff", 0.5), 1.4]].forEach(function (z) { RM.area(b.c, 3.2, -1, 6); c.strokeStyle = z[0]; c.lineWidth = z[1]; c.stroke(); }); c.restore(); });
+}
 /* places that scenery keeps away from: [x, y, radius] */
 function markClear(M) {
   var C = M.cells, out = [];
