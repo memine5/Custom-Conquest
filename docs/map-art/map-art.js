@@ -85,6 +85,7 @@ function mapArt(cv, M) {
   [[86, "#1a5478"], [64, "#1f6388"], [46, "#287699"], [30, "#378fab"], [17, "#56afbd"]].forEach(function (q) { edges(coast); stroke(q[1], q[0]); });
   for (i = 0; i < (B[2] * B[3]) / 500; i++) { x = B[0] + mapRnd(i) * B[2]; y = B[1] + mapRnd(i + 5000) * B[3]; c.beginPath(); c.moveTo(x - 5, y); c.quadraticCurveTo(x - 2.5, y - 2.6, x, y); c.quadraticCurveTo(x + 2.5, y - 2.6, x + 5, y); stroke("rgba(190,232,240,.2)", 0.8); }
   edges(function (a, b) { return a.s && b.s; }); stroke("rgba(6,30,48,.42)", 1.1);
+  if (M.moon) moonPaint(c, M);
   c.save(); c.translate(1.4, 3.4); land(); c.fillStyle = "rgba(10,26,44,.4)"; c.fill(); c.restore();
 
   /* ---- every region is one raised board tile (rim-art.js); on it the ground of every space ---- */
@@ -116,12 +117,12 @@ function mapArt(cv, M) {
   });
   RM.done();
   var BM = { cells: C, builds: M.builds || [] };
-  effectGround(c, BM, E, RM);
+  effectGround(c, BM, E, RM); eventGround(c, BM, RM);
 
   seaPaint(c, M, E, k);
   var inside = function (q, x, y, d) { for (var i = 0, v = q.v, s = q.dir > 0 ? 1 : -1; i < v.length; i++) { var a = v[i], b = v[(i + 1) % v.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 0.01 && (s * ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]))) / L < d) return false; } return true; };
   /* ---- roads and the other ways, see route-art.js ---- */
-  var ways = (M.ways || []).map(function (w) { return { k: w.k, o: w.o, last: w.last, K: wayCurve(w.c.map(function (i) { return C[i].p; }), { road: 3.5, trail: 3, pontoon: 3.5, roots: 3, wind: 6, slip: 5 }[w.k]) }; }), clear = (M.clear || []).slice();
+  var ways = (M.ways || []).map(function (w) { return { k: w.k, o: w.o, last: w.last, K: wayCurve(w.c.map(function (i) { return C[i].p; }), { road: 3.5, trail: 3, pontoon: 3.5, roots: 3, wind: 6, slip: 5 }[w.k]) }; }), clear = (M.clear || []).concat(markClear(BM), eventClear(BM));
   if (ways.length) {
     var W = { sea: function (x, y) { return !C.some(function (q) { return !q.s && inside(q, x, y, 0); }); } };
     /* a Root Bridge holds on to the edge of the land, the middle of the space stays free */
@@ -137,18 +138,19 @@ function mapArt(cv, M) {
     if (q.s) return;
     if (q.cap || q.bare) return;
     var near = clear.filter(function (z) { return Math.abs(z[0] - q.p[0]) < 40 && Math.abs(z[1] - q.p[1]) < 40; }), kept = function (x, y, w, h) { return near.some(function (z) { return Math.abs(z[0] - x) < w * 0.8 + z[2] && z[1] > y - h * 0.45 - z[2] && z[1] < y + z[2]; }); };
-    var S = (SCEN[q.t] || SCEN.plains).map(function (z) { return z.split(" "); }), put = [], j, r, pad = q.o ? 6 : 4, hm = /^(h-|dun)/.test(q.t), use = {}, gap = hm ? 13 : 9;
+    var lair = BM.builds.filter(function (b) { return b.k === "lair" && b.c.indexOf(n) >= 0; })[0];
+    var S = (lair ? lairScen(lair.st) : SCEN[q.t] || SCEN.plains).map(function (z) { return z.split(" "); }), put = [], j, r, pad = q.o ? 6 : 4, hm = !!lair || /^(h-|dun)/.test(q.t), use = {}, gap = hm ? 13 : 9;
     BM.builds.forEach(function (b) { if (b.c === n && b.k === "fort") put.push([q.p[0] + (b.x || 0), q.p[1] + (b.y || 0) - 4, 17], [q.p[0] + (b.x || 0), q.p[1] + (b.y || 0) - 16, 15]); if (b.c === n && (b.k === "star" || b.k === "worm")) put.push([q.p[0] - 14, q.p[1] - 8, 13], [q.p[0] - 14, q.p[1] + 2, 13], [q.p[0] - 14, q.p[1] - 18, 11]); });
     /* the banner of the region stands at the back, away from the middle */
     if (q.inc !== undefined) {
       var bw = null, sc = 0.86; for (r = 0; r < 40; r++) for (j = 0; j < 17; j++) { var a0 = -1.5708 + (j % 2 ? 1 : -1) * Math.ceil(j / 2) * 0.12, X0 = q.p[0] + Math.cos(a0) * r, Y0 = q.p[1] + Math.sin(a0) * r + 8; if (inside(q, X0 - 11 * sc, Y0 - 19 * sc, 1) && inside(q, X0 + 11 * sc, Y0 - 19 * sc, 1) && (!bw || Y0 < bw[1] - 0.5 || (Y0 < bw[1] + 0.5 && Math.abs(X0 - q.p[0]) < Math.abs(bw[0] - q.p[0])))) bw = [X0, Y0]; }
-      bw = bw || [q.p[0], q.p[1]]; put.push([bw[0], bw[1] - 6, 16]); put.push([bw[0], bw[1] + 6, 12]); all.push([bw[0], bw[1], "banner", sc, q.pay || 0, q.inc]);
+      bw = bw || [q.p[0], q.p[1]]; put.push([bw[0], bw[1] - 6, 16]); put.push([bw[0], bw[1] + 6, 12]); all.push([bw[0], bw[1], "banner", sc, q.pay || 0, q.inc]); if (q.bfx) { all.push([bw[0], bw[1] + 3, "ribbon", sc, q.pay || 0, q.bfx]); put.push([bw[0] - 9, bw[1] + 6, 12], [bw[0] + 9, bw[1] + 6, 12]); }
     }
     /* first the thing the terrain is known for, at the back and as big as it fits; then smaller things all around */
     var free = function (x, y, w) { return !put.some(function (o) { return Math.abs(o[0] - x) < (o[2] + w) * 0.9 && Math.abs(o[1] - y) < gap; }); };
     var big = S[0][0], bt = IT[big], bs = 0, bx, by;
     for (r = big === "vault" ? 1.4 : 0.86; r > 0.44 && !bs; r -= 0.06) for (j = 0; j < 27 && !bs; j++) { bx = q.p[0] + (j % 9 - 4) * 4 * (mapRnd(n) < 0.5 ? -1 : 1); by = q.p[1] - (big === "vault" ? 1 : 6) - 3 * Math.floor(j / 9); if (inside(q, bx - bt.w * r, by, pad) && inside(q, bx + bt.w * r, by, pad) && inside(q, bx, by - bt.h * r, pad - 1) && !kept(bx, by, bt.w * r, bt.h * r) && free(bx, by, bt.w * r)) bs = r; }
-    if (bs) { put.push([bx, by, bt.w * bs]); all.push([bx, by, big, bs, q.o]); use[big] = 2; }
+    if (bs) { put.push([bx, by, bt.w * bs]); all.push([bx, by, big === "vault" && q.open ? "openvault" : big, bs, q.o]); use[big] = 2; }
     for (j = 0; j < 16; j++) {
       var a = (j * 5 % 16) / 16 * 6.283 + mapRnd(n) * 2, dx = Math.cos(a), dy = Math.sin(a), T = S[dy > 0.3 ? 1 : 0], id = hm ? T.slice().sort(function (a, b) { return (use[a] || 0) - (use[b] || 0); })[0] : T[Math.floor(mapRnd(n * 5 + j * 3) * T.length)], t = IT[id], z = 0.62 + 0.14 * mapRnd(n * 3 + j), w = t.w * z, h = t.h * z, ok = false;
       for (r = 38; r > 13 && !ok; r -= 1) { x = q.p[0] + dx * r; y = q.p[1] + dy * r + h * 0.35; ok = inside(q, x - w, y, pad) && inside(q, x + w, y, pad) && inside(q, x, y - h, pad - 1) && inside(q, x, y + 1, pad); }
@@ -162,7 +164,7 @@ function mapArt(cv, M) {
   });
   /* the wind blows over the land, the banners stay readable in front of it */
   var put2 = function (L) { L.sort(function (a, b) { return a[1] - b[1]; }).forEach(function (q) { c.save(); c.translate(q[0], q[1]); c.scale(q[3], q[3]); IT[q[2]].f(c, q[4], q[5]); c.restore(); }); }, wind = ways.filter(function (w) { return w.k === "wind"; });
-  buildItems(BM, E, all); effectItems(BM, all, ways);
-  put2(all.filter(function (q) { return q[2] !== "banner"; })); domePaint(c, BM, E, RM); if (wind.length) wayPaint(c, wind); put2(all.filter(function (q) { return q[2] === "banner"; }));
-  coverPaint(c, M, E);
+  buildItems(BM, E, all); effectItems(BM, all, ways); markItems(BM, all); eventItems(BM, E, all);
+  put2(all.filter(function (q) { return q[2] !== "banner" && q[2] !== "ribbon"; })); domePaint(c, BM, E, RM); if (wind.length) wayPaint(c, wind); put2(all.filter(function (q) { return q[2] === "banner" || q[2] === "ribbon"; }));
+  coverPaint(c, M, E); chalkPaint(c, BM, RM);
 }
