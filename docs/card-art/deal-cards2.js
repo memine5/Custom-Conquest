@@ -50,16 +50,16 @@ DL.chord = {
 };
 
 /* ---------- Eclipse ---------- */
-function tback(c, k, x, y, sx, r, a, z) { z = z || 1; c.save(); c.translate(x, y); c.rotate((r * Math.PI) / 180); c.scale((k.w / 64) * z * sx, (k.h / 98) * z); tacard(c, 0, 0, 1, 0, "plain", { v: 0, a: a, g: 0 }); c.restore(); }
+function tback(c, k, x, y, sx, r, v, z) { z = z || 1; c.save(); c.translate(x, y); c.rotate((r * Math.PI) / 180); c.scale(z * sx, z); tabody(c, k.w, k.h, v, 1, 1); c.restore(); }
 DL.eclipse = {
-  draw: { hit: 0.85, vs: ["Three cards, by Day", "One card, by Night"], w: "Old tarot cards are dealt face down in a row. Light falls on them, gold from the sun by Day, silver from the moon by Night, and they turn over one after another.",
+  draw: { hit: 0.85, vs: ["Three cards, by Day", "One card, by Night"], w: ["Tarot cards are dealt face down in a row, a sleeping sun on every back. Golden light falls on them from the sun, and they turn over one after another.", "At Night the backs are silver and blue with a sleeping moon. Silver light falls on the card, and it turns over."],
     fx: function (c, t, G) {
       var v = G.v, b = box(G, G.N), cx = (b[0] + b[1]) / 2, sy = 84, g = up(t, 0.24, 0.52) * (1 - S(t, 1.2, 1.46)), R = 40 * akf(t, [0.2, 0, 0.42, 1.1, 0.52, 1, 1.22, 1, 1.44, 0.2]);
       if (g > 0) { c.save(); var L = c.createLinearGradient(0, sy, 0, G.B); L.addColorStop(0, "rgba(" + TA[v].g + "," + 0.62 * g + ")"); L.addColorStop(1, "rgba(" + TA[v].g + "," + 0.12 * g + ")"); c.fillStyle = L; c.beginPath(); c.moveTo(cx - 30, sy); c.lineTo(cx + 30, sy); c.lineTo(b[1] + 26, G.B); c.lineTo(b[0] - 26, G.B); c.closePath(); c.fill(); c.restore(); }
       if (R > 1) { fglow(c, cx, sy, R * 3, TA[v].g, 0.8 * g); if (v) tamoon(c, cx, sy, R * 1.15, { e: S(t, 0.5, 0.62) * (1 - S(t, 1.15, 1.25)), a: 1 - S(t, 1.36, 1.46) }); else tasun(c, cx, sy, R, { t: t, e: S(t, 0.5, 0.62) * (1 - S(t, 1.15, 1.25)), l: [0, 1], a: 1 - S(t, 1.36, 1.46) }); }
       G.N.forEach(function (i, j) {
         var k = G.k[i], u = up(t, 0.06 * j, 0.24 + 0.06 * j), f = S(t, 0.68 + 0.11 * j, 0.92 + 0.11 * j), q = Math.cos(KIT.ez(f) * Math.PI), lift = -20 * Math.sin(f * 3.1416), x = 760 * (1 - u) + k.x * u, y = (k.y - 190) * (1 - u) + k.y * u + lift, z = 1 + 0.05 * Math.sin(f * 3.1416); if (t < 0.06 * j) return;
-        if (q > 0) tback(c, k, x, y, q, 70 * (1 - u), 1, z); else dput(c, G, i, { x: x, y: y, sx: -q, z: z, tint: [TA[v].hi, 0.55 * (1 - S(t, 0.84 + 0.11 * j, 1.12 + 0.11 * j))] });
+        if (q > 0) tback(c, k, x, y, q, 70 * (1 - u), v, z); else dput(c, G, i, { x: x, y: y, sx: -q, z: z, tint: [TA[v].hi, 0.55 * (1 - S(t, 0.84 + 0.11 * j, 1.12 + 0.11 * j))] });
         var w = S(t, 0.84 + 0.11 * j, 1.22 + 0.11 * j); if (w > 0 && w < 1) for (var n = 0; n < 6; n++) { var A = n * 1.047 + 0.5; tastar(c, k.x + Math.cos(A) * (60 + 48 * w), k.y + Math.sin(A) * (84 + 40 * w), 10 * (1 - w), TA[v].hi); }
       });
     } },

@@ -1,7 +1,7 @@
 /* ===== Eclipse: tarot of the sun and the moon. Helpers for eclipse-cards.js =====
    v = 0 Day (gold, sun), 1 Night (silver, moon). TA = colours of both.
    tasun(c, x, y, R, P) a sun with a carved face, R = its face, P = {t, e eyes open 0 to 1, m mouth open 0 to 1, l [x, y] where it looks, a opacity, ray length of the rays, dk black sun 0 to 1}; tamoon the same as a crescent in profile that looks to the right (f -1 = left);
-   tacard(c, x, y, z, u, kind, P) an old card 60 x 96 around its middle, u = 0 its back, 1 its face, kind sun, moon, wheel, plain (no picture) or none (its picture has left), P = {r turn, a, sy};
+   tacard(c, x, y, z, u, kind, P) an old card 60 x 96 around its middle, u = 0 its back (sleeping sun by Day, moon at Night), 1 its face, its body = tabody, kind sun, moon, wheel, plain (no picture) or none (its picture has left), P = {r turn, a, sy};
    tadeal = the start of most scenes: the card comes, turns over and its picture leaves it; tagrow = how far the picture is out, tahead = sun or moon on its way from the card to its place;
    talight = the light around the scene, taseal = the small painted sign that stays, tastar, tabeam, taway (path of light), tawheel, taglass, tatear, tagrave, tatrap. */
 var TA = [{ hi: "#ffe9a8", c: "#f6c24a", d: "#c9812a", bg: "#7c1a34", bg2: "#4a0d22", g: "255,214,110" }, { hi: "#ffffff", c: "#cfd8f4", d: "#8a97cf", bg: "#27307a", bg2: "#131743", g: "190,208,255" }];
@@ -26,14 +26,21 @@ function tamoon(c, x, y, R, P) {
   c.beginPath(); c.moveTo(-16.5, -11.4); c.quadraticCurveTo(-9, -17, -2.4, -11.6); c.lineWidth = 2.4; c.strokeStyle = "#3a4384"; c.stroke(); taeye(c, -9, -5, 0.86, e, L, "#3a4384", "#ffffff"); c.beginPath(); c.moveTo(-9, 14); c.quadraticCurveTo(-5, 14.4, -1.6, 12); c.lineWidth = 2.6; c.stroke(); eoval(c, -10, 8, 4, 2.8, "rgba(120,140,214,.6)"); c.restore();
 }
 function tahd(c, v, x, y, R, P) { v ? tamoon(c, x, y, R * 1.42, P) : tasun(c, x, y, R, P); }
+/* the body of a card around its middle, like the cards in the hand: rim of gold (v 0, Day) or silver (v 1, Night), field with rays from its middle; q = thicker lines for small cards, back = with the sleeping sun or moon */
+function tabody(c, w, h, v, q, back) {
+  var A = TA[v], x = w / 2, y = h / 2, G = function (a, b) { var g = c.createLinearGradient(0, -y, 0, y); g.addColorStop(0, a); g.addColorStop(1, b); return g; }, rr = function (X, Y, r) { c.beginPath(); c.moveTo(-X + r, -Y); c.arcTo(X, -Y, X, Y, r); c.arcTo(X, Y, -X, Y, r); c.arcTo(-X, Y, -X, -Y, r); c.arcTo(-X, -Y, X, -Y, r); c.closePath(); }, i;
+  rr(x, y, 9); c.fillStyle = G(A.c, A.d); c.fill(); c.lineWidth = 3.4 * q; c.strokeStyle = BA.o; c.stroke(); rr(x - 3.4 * q, y - 3.4 * q, 7); c.lineWidth = 1.6 * q; c.strokeStyle = A.hi; c.stroke();
+  /* the arch of the front, once at the top and once at the bottom */
+  var m = 9 + 1.5 * (q - 1); c.beginPath(); c.moveTo(m - x, 32 - y); c.quadraticCurveTo(12 - x, 12 - y, 0, m - y); c.quadraticCurveTo(x - 12, 12 - y, x - m, 32 - y); c.lineTo(x - m, y - 32); c.quadraticCurveTo(x - 12, y - 12, 0, y - m); c.quadraticCurveTo(12 - x, y - 12, m - x, y - 32); c.closePath(); c.fillStyle = G(A.bg, A.bg2); c.fill(); c.lineWidth = 2.6 * q; c.strokeStyle = BA.o; c.stroke();
+  if (back) { c.save(); c.clip(); for (i = 0; i < 16; i++) { var b = (i * Math.PI) / 8 + 0.2; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(b - 0.09) * h, Math.sin(b - 0.09) * h); c.lineTo(Math.cos(b + 0.09) * h, Math.sin(b + 0.09) * h); c.closePath(); c.fillStyle = "rgba(" + A.g + ",.15)"; c.fill(); } v ? tamoon(c, 4, 0, 40, { e: 0 }) : tasun(c, 0, 0, 28, { t: 0, e: 0 }); [-1, 1].forEach(function (s) { tastar(c, 0, s * (y - 27), 9, A.hi); [-1, 1].forEach(function (r) { tastar(c, r * (x - 26), s * (y - 40), 6 * q, A.c); }); }); c.restore(); }
+  [[-0.4, -1], [0.4, -1], [-0.4, 1], [0.4, 1]].forEach(function (s) { tastar(c, s[0] * w, s[1] * (y - 12), 5.4 * q, A.hi); }); [-1, 1].forEach(function (s) { tastar(c, s * 0.445 * w, 0, 5.4 * q, A.hi); });
+}
 var TACK = { sun: 0, moon: 1, wheel: 0, plain: 0, none: 0, back: 0 };
 function tacard(c, x, y, z, u, kind, P) {
   P = P || {}; if (z <= 0.03 || P.a <= 0) return; var k = Math.cos(u * Math.PI), f = k < 0, w = Math.max(0.05, Math.abs(k)), v = P.v === undefined ? TACK[kind] : P.v, C = TA[v], i;
   c.save(); if (P.a !== undefined) c.globalAlpha *= P.a; c.translate(x, y); fglow(c, 0, 0, 82 * z, C.g, P.g === undefined ? 0.5 : P.g); c.rotate(((P.r || 0) * Math.PI) / 180); c.scale(z * w, z * (P.sy || 1));
-  sfil(c, "M-26-48H26C29-48 31-46 31-43V43C31 46 29 48 26 48H-26C-29 48-31 46-31 43V-43C-31-46-29-48-26-48Z", "#f3e4c0", 3.4); sfil(c, "M-25-42H25V42H-25Z", f ? C.bg : "#33143c", 2); c.strokeStyle = C.c; c.lineWidth = 2; c.strokeRect(-21.6, -38.6, 43.2, 77.2);
-  if (!f) { c.save(); c.beginPath(); c.moveTo(0, -30); c.lineTo(15, 0); c.lineTo(0, 30); c.lineTo(-15, 0); c.closePath(); c.lineWidth = 2.6; c.strokeStyle = "#f6c24a"; c.stroke(); eoval(c, 0, 0, 7, 7, "#f6c24a"); eoval(c, 3, -1.4, 6, 6, "#33143c"); [[-14, -28], [14, -28], [-14, 28], [14, 28]].forEach(function (q) { tastar(c, q[0], q[1], 5.4, "#cfd8f4"); }); c.restore(); }
-  else { if (kind === "none") { fglow(c, 0, 0, 44, C.g, 0.95); for (i = 0; i < 8; i++) KIT.trail(c, [[Math.cos(i * 0.785) * 9, Math.sin(i * 0.785) * 9], [Math.cos(i * 0.785) * 19, Math.sin(i * 0.785) * (i % 4 === 2 ? 32 : 24)]], C.hi, 2.4); } else if (kind === "sun") tasun(c, 0, -4, 12, { t: 0, e: 0.4 }); else if (kind === "moon") tamoon(c, 0, -4, 18, { e: 0 }); else if (kind === "wheel") tawheel(c, 0, -2, 17, 0, 0);
-    [[-15, 31], [15, 31], [-15, -32], [15, -32]].forEach(function (q) { v ? tastar(c, q[0], q[1], 4.6, C.c) : eoval(c, q[0], q[1], 2.6, 2.6, C.c); }); }
+  c.save(); c.scale(62 / 134, 62 / 134); tabody(c, 134, 207.5, v, 1.7, !f); c.restore();
+  if (f) { if (kind === "none") { fglow(c, 0, 0, 44, C.g, 0.95); for (i = 0; i < 8; i++) KIT.trail(c, [[Math.cos(i * 0.785) * 9, Math.sin(i * 0.785) * 9], [Math.cos(i * 0.785) * 19, Math.sin(i * 0.785) * (i % 4 === 2 ? 32 : 24)]], C.hi, 2.4); } else if (kind === "sun") tasun(c, 0, -4, 12, { t: 0, e: 0.4 }); else if (kind === "moon") tamoon(c, 0, -4, 18, { e: 0 }); else if (kind === "wheel") tawheel(c, 0, -2, 17, 0, 0); }
   c.restore();
 }
 /* the card comes from above, turns over (0.28 to 0.5), its picture leaves it (0.5) and the empty card floats away */
