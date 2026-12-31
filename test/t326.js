@@ -47,6 +47,18 @@ ok(seen.every(x=>x),'every deck has its look, No deck and Chaos the war camp '+D
 B.classList.add('spec');ok(Z.look()==='neutral','spectators see the war camp');B.classList.remove('spec');
 set('set-dscr');ok(!Z.on()&&!B.classList.contains('dlook')&&!B.dataset.look&&!q('.dskb,.dskrow,#dskhand,.dskcv').length,'off: nothing of it is left');ok(q('#handbar .pvtab').length===3,'and the tabs are back');
 set('set-dscr');ok(B.classList.contains('dlook')&&q('.dskb').length>5,'on again')}
+// pop-ups, menus, Codex, Settings and battle window (998-deck-popups.js)
+{const V=w.RealmDeckPopups,$=i=>w.document.getElementById(i),dk=d=>{G().cards.deck[seat]=d;D().api.render()},wait=()=>new Promise(r=>setTimeout(r,60));dk('stone');await wait();
+$('setbtn').click();await wait();ok(!$('setov').hidden&&$('set-dscr')&&!q('#helpov [data-cx="settings"]').length,'Settings is a window of its own, outside the Codex');
+ok(q('#setov .hpnl')[0].dataset.dlk==='neutral','and has the look of the war camp');$('set-x').click();ok($('setov').hidden,'its button closes it');
+D().api.helpOpen('decks');await wait();ok(q('#helpov .hpnl')[0].dataset.dlk==='neutral','the Codex too');ok(q('#helpov details.cxdeck').length>0&&q('#helpov details.cxdeck').every(e=>e.dataset.dlk===(DK.includes(e.dataset.dk)?e.dataset.dk:'neutral')),'each deck in it has its own look');
+ok(q('#helpov .hptabs button').every(b=>b.__dsk&&b.__dsk.k==='tab'),'its tabs are tabs of the war camp');$('helpov').hidden=true;
+const pop=w.document.createElement('div');pop.id='rtpop';pop.innerHTML='<b>x</b><button type="button">Go</button>';w.document.body.appendChild(pop);await wait();
+ok(pop.dataset.dlk==='stone'&&pop.lastChild.__dsk,'a new pop-up gets the look of the own deck, its button too '+pop.dataset.dlk);
+const nb=w.document.createElement('button');nb.textContent='new';pop.appendChild(nb);await wait();ok(!!nb.__dsk,'a button added later as well');
+dk('fate');await wait();ok(pop.dataset.dlk==='fate','it follows the own deck');w.document.body.classList.add('spec');V.sync();ok(pop.dataset.dlk==='neutral','spectators: war camp');w.document.body.classList.remove('spec');D().api.render();
+const L2=V.sides();ok(L2.length===2&&L2[0]==='neutral','no battle: nothing known about the sides');
+set('set-dscr');await wait();ok(!V.st.on&&!q('[data-dlk],.dlp,.dlpi,.dskb').length&&pop.lastChild.textContent==='new','off: nothing of it is left');set('set-dscr');await wait();ok(V.st.on&&pop.dataset.dlk==='fate','on again');pop.remove()}
 // every card is drawn once without an error
 let bad=[];L.cards.forEach(c=>{if(!K.SKIN[c.deck])return;try{K.skcard(ctx(),c.deck,{w:138,h:180,C:{n:c.name,p:'',t:c.text,b:[],col:'#888'},btn:[{x:9,y:150,w:50,h:21}]},0.5,1,{l:[0,0],v:0})}catch(e){bad.push(c.name+' '+e.message)}});ok(!bad.length,'every card can be painted '+bad.slice(0,3));
 const o=await page();ok(!o.RealmDeckCards.on()&&!o.RealmDeckDeals.on()&&!o.RealmDeckScreen.on()&&!o.document.querySelector('.dskb'),'the other tests keep the old cards');

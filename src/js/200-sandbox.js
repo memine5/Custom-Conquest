@@ -504,7 +504,7 @@ var HOWTO = [
   ],
   [
     "Settings and tips",
-    "<ul><li>The <b>Settings</b> tab of the Codex turns the music and the sound effects on or off, sets the volume of each and lets you switch each kind of sound off.</li><li>Click any space to see who owns it, its units and any traps you know about.</li><li>Click an enemy stack to see every space it could move to.</li><li>The <b>Log</b> tab lists everything that happened, turn by turn. Click a line to go to its space.</li><li>The top of the Log shows the Event cards of the last 3 turns. Point at a card to see who played it and what it did, or click it to go to its space.</li><li>On a PC, press <b>?</b> to see every keyboard shortcut. You can change the keys in Settings.</li><li><b>Enhanced visuals</b> in Settings draws units, bosses, guardians and castles as moving figures. Without it, they are round tokens. The choice is only for your own screen.</li><li>Turn on <b>First game tips</b> in Settings to see a short tip in each phase.</li><li>Hover a unit, keyword or card name for details.</li><li>Use the Testing sandbox to try units and cards before a real game.</li></ul>",
+    "<ul><li>The <b>Settings</b> window turns the music and the sound effects on or off, sets the volume of each and lets you switch each kind of sound off.</li><li>Click any space to see who owns it, its units and any traps you know about.</li><li>Click an enemy stack to see every space it could move to.</li><li>The <b>Log</b> tab lists everything that happened, turn by turn. Click a line to go to its space.</li><li>The top of the Log shows the Event cards of the last 3 turns. Point at a card to see who played it and what it did, or click it to go to its space.</li><li>On a PC, press <b>?</b> to see every keyboard shortcut. You can change the keys in Settings.</li><li><b>Enhanced visuals</b> in Settings draws units, bosses, guardians and castles as moving figures. Without it, they are round tokens. The choice is only for your own screen.</li><li>Turn on <b>First game tips</b> in Settings to see a short tip in each phase.</li><li>Hover a unit, keyword or card name for details.</li><li>Use the Testing sandbox to try units and cards before a real game.</li></ul>",
     "💡",
   ],
 ];
@@ -858,6 +858,8 @@ function codexDraw(B) {
 }
 
 function helpOpen(which) {
+  if (which === "settings") return setOpen();
+  setClose();
   var ov = document.getElementById("helpov");
   if (!ov) {
     ov = document.createElement("div");
@@ -867,7 +869,7 @@ function helpOpen(which) {
     ov.setAttribute("aria-modal", "true");
     ov.setAttribute("aria-labelledby", "help-h");
     ov.innerHTML =
-      '<div class="hpnl"><div class="hphd"><h2 id="help-h" class="cxtitle">📜 Codex</h2><button type="button" id="hp-x" aria-label="Close">✕</button></div><div class="hptabs" role="tablist" aria-label="Codex sections"><button type="button" role="tab" data-cx="how">📖 How to play</button><button type="button" role="tab" data-cx="gl">📚 Glossary</button><button type="button" role="tab" data-cx="units">⚔️ Units</button><button type="button" role="tab" data-cx="decks">🃏 Decks</button><button type="button" role="tab" data-cx="treasure">💰 Treasure</button><button type="button" role="tab" data-cx="trophy">👑 Bosses</button><button type="button" role="tab" data-cx="regions">🌍 Regions</button><button type="button" role="tab" data-cx="events">🗺️ Events</button><button type="button" role="tab" data-cx="corr">🕸️ Corruption</button><button type="button" role="tab" data-cx="log">🆕 Changelog</button><button type="button" role="tab" data-cx="settings">⚙ Settings</button></div><div id="hp-body"></div></div>';
+      '<div class="hpnl"><div class="hphd"><h2 id="help-h" class="cxtitle">📜 Codex</h2><button type="button" id="hp-x" aria-label="Close">✕</button></div><div class="hptabs" role="tablist" aria-label="Codex sections"><button type="button" role="tab" data-cx="how">📖 How to play</button><button type="button" role="tab" data-cx="gl">📚 Glossary</button><button type="button" role="tab" data-cx="units">⚔️ Units</button><button type="button" role="tab" data-cx="decks">🃏 Decks</button><button type="button" role="tab" data-cx="treasure">💰 Treasure</button><button type="button" role="tab" data-cx="trophy">👑 Bosses</button><button type="button" role="tab" data-cx="regions">🌍 Regions</button><button type="button" role="tab" data-cx="events">🗺️ Events</button><button type="button" role="tab" data-cx="corr">🕸️ Corruption</button><button type="button" role="tab" data-cx="log">🆕 Changelog</button></div><div id="hp-body"></div></div>';
     document.body.appendChild(ov);
     document.getElementById("hp-x").addEventListener("click", helpClose);
     Array.prototype.forEach.call(ov.querySelectorAll("[data-cx]"), function (b) {
@@ -932,10 +934,6 @@ function helpShow(which) {
   }
   if (which === "regions") {
     bfxTab(B);
-    return;
-  }
-  if (which === "settings") {
-    setDraw(B);
     return;
   }
   if (which === "how") {

@@ -3767,6 +3767,7 @@ function unitTip(d, anchor) {
   if (!t || !d) return;
   /* out of .app, so that the phone buttons (children of the body) never lie on top of it */
   if (t.parentNode !== document.body) document.body.appendChild(t);
+  if (DSP.on && !t.dataset.dlk) dspRoot(t);
   t.innerHTML = "";
   t.classList.remove("tall");
   t.classList.toggle("wide", !!d.rwd);

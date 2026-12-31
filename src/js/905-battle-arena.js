@@ -1129,11 +1129,14 @@ function arPickMark() {
         var r = ARN.root.getBoundingClientRect(),
           hd = ARN.root.querySelector(".arhd"),
           hh = hd ? hd.getBoundingClientRect().height : 32;
+        /* with a painted frame the bar stays inside it */
+        if (DSP.on && hd) r = hd.getBoundingClientRect();
         bar.classList.add("inarena");
         bar.style.left = r.left.toFixed(0) + "px";
         bar.style.width = r.width.toFixed(0) + "px";
         bar.style.maxWidth = "none";
-        bar.style.height = hh.toFixed(0) + "px";
+        /* on a phone at least as tall as its buttons (44) and its line */
+        bar.style.height = Math.max(hh, document.body.classList.contains("mob") ? 46 : 0).toFixed(0) + "px";
         bar.style.top = r.top.toFixed(0) + "px";
         /* the page can shift fixed boxes (a transformed ancestor): measure where it really landed and correct */
         var q = bar.getBoundingClientRect(),

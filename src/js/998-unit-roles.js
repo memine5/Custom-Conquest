@@ -79,6 +79,9 @@ var URHOLD = "#buybox button, .urow > span[tabindex]";
       if (done && Date.now() - done < 600 && e.target && e.target.closest && e.target.closest(URHOLD)) {
         e.preventDefault();
         e.stopImmediatePropagation();
+      } else if (!(done && Date.now() - done < 600) && e.target && e.target.closest && e.target.closest("#utip.tall") && !e.target.closest(".gterm")) {
+        /* a popup as tall as the screen leaves nothing beside it to tap */
+        hideTip();
       }
       done = 0;
     },

@@ -333,7 +333,7 @@ function scSettings(ov) {
 /* a new key is being chosen: returns true when the press was used up */
 function scCapture(e) {
   if (!SC.cap) return false;
-  var h = document.getElementById("helpov"),
+  var h = document.getElementById("setov"),
     k = scNorm(e);
   if (!document.getElementById("set-keys") || !h || h.hidden) {
     SC.cap = null;

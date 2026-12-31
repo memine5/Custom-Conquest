@@ -147,6 +147,7 @@ function planRunToggle() {
       cx.parentNode.insertBefore(col, ov || cx);
       if (ov) col.appendChild(ov);
       col.appendChild(cx);
+      if (document.getElementById("setbtn")) col.appendChild(document.getElementById("setbtn"));
     }
     if (col) col.appendChild(b);
     else document.body.appendChild(b);

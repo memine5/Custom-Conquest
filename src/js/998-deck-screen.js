@@ -132,7 +132,7 @@ function dskDraw(cv, D, kind, w, h, a, t, X) {
     z = kind === "bar" || kind === "orn" ? h / 52 : 1,
     v0 = A.UI.eclipse.v;
   if (!c) return;
-  A.UI.eclipse.v = DSK.v;
+  A.UI.eclipse.v = D === "eclipse" ? DSK.v : 0;
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.clearRect(0, 0, cv.width, cv.height);
   c.setTransform(d * z, 0, 0, d * z, DSKM * d, DSKM * d);
@@ -292,7 +292,8 @@ function dskPaint(el) {
   var q = el.__dsk;
   if (!q || !q.w || !q.h) return;
   var X = q.X,
-    key = [DSK.D, DSK.v, q.k, q.w, q.h, q.sig].join("|");
+    D = q.D || DSK.D,
+    key = [D, DSK.v, q.k, q.w, q.h, q.sig].join("|");
   if (q.cv && q.cv.__key === key) {
     if (q.cv.parentNode !== dskHost(el)) dskPut(el, q.cv);
     return;
@@ -310,7 +311,7 @@ function dskPaint(el) {
     }
   }
   var old = q.cv;
-  q.cv = dskTake(key, DSK.D, q.k, q.w, q.h, X);
+  q.cv = dskTake(key, D, q.k, q.w, q.h, X);
   if (old && old !== q.cv && old.parentNode === dskHost(el)) old.remove();
   dskPut(el, q.cv);
 }
@@ -358,7 +359,7 @@ function dskLive(el, dt) {
     X.mv = Math.sin(m.u * 3.14);
     if (m.u >= 1) q.mv = null;
   }
-  dskDraw(q.cv, DSK.D, q.k, q.w, q.h, q.a * q.a * (3 - 2 * q.a), q.t, X);
+  dskDraw(q.cv, q.D || DSK.D, q.k, q.w, q.h, q.a * q.a * (3 - 2 * q.a), q.t, X);
   return q.a > 0 || q.wake || q.mv;
 }
 function dskTick(n) {
@@ -367,7 +368,7 @@ function dskTick(n) {
   DSK.wake = DSK.wake.filter(function (el) {
     var q = el.__dsk;
     if (!q || !q.live) return false;
-    if (!el.isConnected || !DSK.on) {
+    if (!el.isConnected || !(DSK.on || DSP.on)) {
       q.live = q.wake = 0;
       return false;
     }
@@ -381,7 +382,7 @@ function dskTick(n) {
   DSK.raf = DSK.wake.length ? requestAnimationFrame(dskTick) : 0;
 }
 function dskPoint(e, on) {
-  if (!DSK.on || !e.target.closest) return;
+  if (!(DSK.on || DSP.on) || !e.target.closest) return;
   var el = e.target.closest(".dskb");
   while (el && el.__dsk && !/^(btn|tab|next|bar|orn)$/.test(el.__dsk.k)) el = el.parentNode && el.parentNode.closest(".dskb");
   if (!el || !el.__dsk) return;
@@ -405,7 +406,7 @@ function dskPoint(e, on) {
       q.live = 1;
       dskPut(el, q.cv);
     }
-    dskDraw(q.cv, DSK.D, q.k, q.w, q.h, 1, 0.6, q.X);
+    dskDraw(q.cv, q.D || DSK.D, q.k, q.w, q.h, 1, 0.6, q.X);
   } else {
     q.live = 0;
     q.cv.remove();
@@ -421,11 +422,16 @@ function dskSeat(el, k) {
 function dskScan() {
   if (!DSK.on) return;
   dskAll(function (el) {
-    var q = el.__dsk,
-      k = q ? q.k : dskKind(el);
-    if (!k) return;
+    var k = el.__dsk ? el.__dsk.k : dskKind(el);
+    if (k) dskOne(el, k, "");
+  });
+  if (DSK.mo) DSK.mo.takeRecords();
+}
+/* one element: k = which piece, D = its look ("" = the look of the screen) */
+function dskOne(el, k, D) {
+    var q = el.__dsk;
     if (!q) {
-      q = el.__dsk = { k: k, w: 0, h: 0, sk: dskSeat(el, k) };
+      q = el.__dsk = { k: k, D: D, a: 0, t: 0, w: 0, h: 0, sk: dskSeat(el, k) };
       /* a button that was made again is as big as the one before it: its picture is there at once, without a second layout */
       var z = DSK.sz[q.sk];
       if (z) {
@@ -433,8 +439,8 @@ function dskScan() {
         q.h = z[1];
       }
       el.classList.add("dskb", "dsk-" + k);
-      if (DSK.ro) DSK.ro.observe(el);
-    }
+      dskRo().observe(el);
+    } else if (q.D !== D) q.D = D;
     /* a copied label brings a copied (empty) picture along */
     if (el.id === "mobl-next")
       Array.prototype.forEach.call(el.querySelectorAll(".dskcv"), function (c) {
@@ -448,11 +454,14 @@ function dskScan() {
       if (q.live && q.cv.parentNode !== dskHost(el)) dskPut(el, q.cv);
       dskPaint(el);
     }
-  });
-  if (DSK.mo) DSK.mo.takeRecords();
+}
+/* tells how big a piece is, without measuring the page */
+function dskRo() {
+  if (!DSK.ro) DSK.ro = window.ResizeObserver ? new ResizeObserver(dskSize) : { observe: function () {}, disconnect: function () {} };
+  return DSK.ro;
 }
 function dskSize(E) {
-  if (!DSK.on) return;
+  if (!(DSK.on || DSP.on)) return;
   /* sizes come with the event: nothing makes the page lay itself out again */
   var hand = 0;
   E.forEach(function (e) {
@@ -583,9 +592,14 @@ function dskRow() {
 }
 /* ---------- on and off ---------- */
 function dskVars() {
-  var K = dcKit().UI[DSK.D],
+  dskVarsOn(document.body, DSK.D);
+  document.body.classList.toggle("dlup", !!dcKit().UI[DSK.D].up);
+}
+/* the colours and letters of a look as variables on an element: the screen has its own, a pop-up in another look too */
+function dskVarsOn(el, D, nofont) {
+  var K = dcKit().UI[D],
     c = K.c,
-    s = document.body.style,
+    s = el.style,
     dark = function (q) {
       return parseInt(q.slice(1, 3), 16) * 0.3 + parseInt(q.slice(3, 5), 16) * 0.59 + parseInt(q.slice(5, 7), 16) * 0.11 < 120;
     },
@@ -595,8 +609,7 @@ function dskVars() {
   Object.keys(V).forEach(function (k) {
     s.setProperty("--k" + k, V[k]);
   });
-  document.body.classList.toggle("dlup", !!K.up);
-  dcFontOf(K);
+  if (!nofont) dcFontOf(K);
 }
 function dskSync() {
   /* not before the game screen was opened: the decks are not all there yet */
@@ -619,7 +632,6 @@ function dskSync() {
 function dskStart() {
   DSK.on = true;
   document.body.classList.add("dlook");
-  if (!DSK.ro && window.ResizeObserver) DSK.ro = new ResizeObserver(dskSize);
   if (!DSK.mo && window.MutationObserver) DSK.mo = new MutationObserver(function () {
     try {
       dskRow();
@@ -632,12 +644,13 @@ function dskStart() {
     var e = document.querySelector(q);
     if (DSK.mo) DSK.mo.observe(e, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "aria-selected", "aria-disabled", "aria-pressed", "disabled"] });
   });
-  if (DSK.ro) DSK.ro.observe(document.getElementById("handbar"));
+  dskRo().observe(document.getElementById("handbar"));
 }
 function dskStop() {
   DSK.on = false;
   if (DSK.mo) DSK.mo.disconnect();
   if (DSK.ro) DSK.ro.disconnect();
+  DSK.ro = null;
   document.body.classList.remove("dlook", "dlup");
   delete document.body.dataset.look;
   if (DSK.hand) DSK.hand.remove();

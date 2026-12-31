@@ -417,6 +417,7 @@
     "js/998-deck-cards.js",
     "js/998-deck-deals.js",
     "js/998-deck-screen.js",
+    "js/998-deck-popups.js",
     "js/998-map-dim.js",
     "js/998-map-things.js",
     "js/998-map-look-move.js",

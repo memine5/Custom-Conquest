@@ -165,7 +165,7 @@ function sndDraw(dk, at) {
     return s0.apply(this, arguments);
   };
 })();
-/* ---------- Settings: a tab of the Codex ---------- */
+/* ---------- Settings: a window of its own (button next to Codex, main menu, Menu on phones) ---------- */
 function setDraw(B) {
   var kinds = SNDKINDS.map(function (k) {
     return '<label class="setrow"><input type="checkbox" data-sk="' + k[0] + '"> ' + k[1] + "</label>";
@@ -191,7 +191,7 @@ function setDraw(B) {
     '<label class="setrow"><input type="checkbox" id="set-dcard"> New cards</label>' +
     '<label class="setrow"><input type="checkbox" id="set-ddeal"> New drawing and discarding</label>' +
     '<label class="setrow"><input type="checkbox" id="set-dscr"> Deck screen</label>' +
-    '<p class="hint2">New cards gives the cards of every deck their own look. New drawing and discarding gives every deck its own scene when cards come into or leave your hand. Deck screen makes the hand area, the bars, the top bar and the side panel of the material of your deck. All three only change your own screen.</p>' +
+    '<p class="hint2">New cards gives the cards of every deck their own look. New drawing and discarding gives every deck its own scene when cards come into or leave your hand. Deck screen makes the hand area, the bars, the side panel, the pop-ups and your half of the battle window of the material of your deck, and gives the menus, the lobby and the Codex a new look. All three only change your own screen.</p>' +
     '<label class="setrow">Animation speed <select id="set-anim" aria-label="Animation speed"><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>' +
     '<label class="setrow">Effects <select id="set-fxl" aria-label="Effects"><option value="auto">Auto</option><option value="full">Full</option><option value="light">Light</option><option value="min">Minimal</option></select></label>' +
     '<p class="hint2">Light keeps card pictures but leaves out sparks, screen dimming, speed trails and recruit scenes. Minimal shows only small pops and rings. Auto is Light in Mobile mode and Full otherwise.</p>' +
@@ -255,15 +255,42 @@ function setDraw(B) {
   });
 }
 function setOpen() {
-  helpOpen("settings");
+  helpClose();
+  var ov = document.getElementById("setov");
+  if (!ov) {
+    ov = document.createElement("div");
+    ov.id = "setov";
+    ov.className = "ov";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.setAttribute("aria-labelledby", "set-h");
+    ov.innerHTML = '<div class="hpnl setp"><div class="hphd"><h2 id="set-h" class="cxtitle">⚙ Settings</h2><button type="button" id="set-x" aria-label="Close">✕</button></div><div id="set-scr"></div></div>';
+    document.body.appendChild(ov);
+    document.getElementById("set-x").addEventListener("click", setClose);
+    ov.addEventListener("click", function (e) {
+      if (e.target === ov) setClose();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !ov.hidden) setClose();
+    });
+  }
+  var B = document.getElementById("set-scr");
+  B.innerHTML = "";
+  setDraw(B);
+  ov.hidden = false;
+  B.scrollTop = 0;
+  document.getElementById("set-x").focus();
 }
 function setClose() {
-  helpClose();
+  var ov = document.getElementById("setov");
+  if (ov) ov.hidden = true;
 }
 (function () {
   function wire() {
-    var b = document.getElementById("m-settings");
-    if (b) b.addEventListener("click", setOpen);
+    ["m-settings", "setbtn"].forEach(function (i) {
+      var b = document.getElementById(i);
+      if (b) b.addEventListener("click", setOpen);
+    });
     var ml = document.getElementById("menulist");
     if (ml && !document.getElementById("menu-settings")) {
       var nb = document.createElement("button");

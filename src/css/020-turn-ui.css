@@ -1290,7 +1290,7 @@ body.mob #crwarn{padding:3px 10px;font-size:.76rem}body.mob #crbar:has(~.crcard)
 body.crplay #handbar,body.crplay:not(.crgodp) #buybox,body.crplay #sidehud,body.crplay #hud,body.crplay #tr-box,body.crplay #mobcards,body.crplay #mobrec,body.crplay #eliterow,body.crplay .crgift,body.crplay #tipline,body.crplay #mobtip{display:none!important}
 body.crplay .mapwrap{padding-bottom:0}
 body.inarena #crchb,body:has(#momov) #crchb,body:has(#momov) #crchp{visibility:hidden}
-body:has(#helpov:not([hidden])) #chbar{display:none!important}
+body:has(:is(#helpov,#setov):not([hidden])) #chbar{display:none!important}
 /* Corruption, step 5: a player as the god */
 .crvol{width:100%;min-height:34px;margin-top:6px;border-color:#6d38b8;background:#17101f;color:#d9c4f5;font-size:.84rem;justify-content:center;text-align:center}.crvol.on{background:#4a2380;border-color:#c79aff;color:#fff}.crvol:disabled{opacity:.75}
 #l-god{margin:4px 0 0;color:#cdb0ff}
@@ -1590,3 +1590,115 @@ body.dlook.mob.mobport #mobhx{font-size:.84rem;padding:4px 10px}
 body.dlook .app{overflow:clip}
 body.dlook :is(.dskb,.ph){transition:none}
 body.dlook.mob .dsk-next .umw{gap:4px;font-size:.8rem}
+/* ===== Pop-ups, menus, Codex and lobby in the look of a deck (998-deck-popups.js): .dlp = a box with its own colours, .dlpi = its frame is painted ===== */
+.dlp{--mt:color-mix(in srgb,var(--kt) 74%,transparent);color:var(--kt);font-family:"Alegreya Sans",system-ui,sans-serif}
+.dlp :is(.hint,.hint2,.muted,.role,.sub,small){color:var(--mt)}
+.dlp:is(.dlp-pop,.dlp-panel,.dlp-seat,.dlp-tile,.dlp-tip,.dlp-ground){background:linear-gradient(var(--kg0),var(--kg1));border:2px solid var(--krim);border-radius:8px;box-shadow:0 0 0 2px #120a10,0 10px 30px rgba(0,0,0,.55)}
+.dlp.dlpi{background:none!important;border-width:2px!important;border-style:solid!important;border-color:transparent!important;border-radius:0;box-shadow:none!important}
+.dlp :is(h1,h2,h3,h4,.cxtitle,.pkhd b,.uphead b,.gset>h2,.gset>summary){font-family:var(--kf);font-weight:var(--kw);color:var(--ka);letter-spacing:.01em}
+.dlp.dlup :is(h1,h2,h3,.cxtitle){text-transform:uppercase}
+.dlp :is(.dsk-btn,.dsk-tab,.dsk-next){background:none!important;border:0!important;box-shadow:none!important;outline-offset:3px;transition:none}
+.dlp .dsk-btn{color:var(--kb)!important;font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;text-shadow:none;justify-content:center;text-align:center;letter-spacing:0;text-transform:none}
+.dlp .dsk-btn :is(small,span,b){color:inherit}
+.dlp .dsk-btn.dskof{color:#d6d0c8!important;opacity:1;cursor:default}
+.dlp .dsk-tab{color:var(--ktab)!important;font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;text-shadow:none;letter-spacing:0;text-transform:none}
+.dlp .dsk-tab[aria-selected=true]{color:var(--kon)!important}
+.dlp .dsk-next{color:var(--knx)!important;font-family:var(--kf);font-weight:var(--kw);text-shadow:var(--knxs);justify-content:center}
+.dlp .dsk-next.dskof{color:#d6d0c8!important;text-shadow:none;opacity:1}
+.dlp .dsksel{outline:2.5px solid #ffe08a!important;outline-offset:2px;border-radius:6px}
+.dlp :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea,.dkbtn,.clbtn){background:rgba(0,0,0,.42);border:1.5px solid var(--krd);border-radius:6px;color:var(--kt);font-family:"Alegreya Sans",system-ui,sans-serif}
+.dlp :is(input,select,textarea,.dkbtn,.clbtn):hover:not(:disabled){border-color:var(--krim)}
+.dlp input[type=checkbox],.dlp input[type=range]{accent-color:var(--krim)}
+.dlp option{background:#17130b;color:#f0e6d0}
+/* room for the frame */
+.dlp-pop.dlp{padding:20px 22px}
+.dlp-panel.dlp.dlp{padding:15px 17px}
+.dlp-tile.dlp{padding:12px 16px}
+.dlp-seat.dlp{padding:18px 20px}
+.dlp-tip.dlp{border-width:2px}
+/* main menu */
+#menu .mp.dlp{padding:34px 40px 26px;gap:15px}
+#menu .mp h1{font-size:2rem}
+#menu .dsk-btn{min-height:46px}
+#menu .big.dsk-btn{font-size:1.15rem;min-height:52px}
+#menu .mhelp{gap:16px}
+#menu .mrow{gap:14px}
+.dlpop #menu .sandbtn{color:var(--ka);border:1.5px dashed var(--krim);background:var(--kg1);border-radius:8px}
+/* Codex, Settings and other big windows */
+.hpnl.dlp{padding:16px 14px 18px}
+.dlp .hphd{background:none;border:0;padding:8px 14px 6px}
+.dlp .hphd h2{font-size:1.45rem}
+.dlp .hptabs{border:0;gap:9px 8px;padding:8px 14px 12px}
+.dlp .hptabs .dsk-tab{padding:8px 11px 6px;min-height:36px;font-size:.94rem}
+.dlp :is(#hp-body,#set-scr,#io-body){scrollbar-color:var(--krd) transparent;border-top:1.5px solid var(--krd)}
+#set-scr{overflow-y:auto}
+.dlp #hp-body .hwnav{background:var(--kg1);border-color:var(--krd);gap:9px;padding:10px 2px 12px}
+.dlp .hpnav .dsk-btn{font-size:.86rem;min-height:32px;padding:3px 10px}
+.dlp #hp-body :is(.hwcard,.hwstart){background:rgba(0,0,0,.26);border:1px solid var(--krd);border-left:4px solid var(--krim);border-radius:6px}
+/* lobby */
+.lp .scrow{display:contents}
+.lp .scmini{display:none}
+.dlpop .lp .scrow{display:flex;gap:9px;align-items:flex-start}
+.dlpop .lp .sctx{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.dlpop .lp .scmini:not(:empty){display:block;flex:none;width:62px;height:88px;position:relative}
+.scmini .hcard{position:absolute!important;left:0;top:0;width:138px!important;height:196px;min-height:0;transform:scale(.45);transform-origin:0 0;margin:0;pointer-events:none;box-sizing:border-box}
+.lp .sc.dlp{border-top:2px solid transparent;padding:19px 20px 18px}
+.lp .sc.dlp .who{font-family:var(--kf);font-weight:var(--kw);color:var(--ka)}
+.lp .sc.dlp .who .dot{box-shadow:0 0 0 2px #120a10}
+.lp .sc.dlp.lk{box-shadow:0 0 18px 2px color-mix(in srgb,var(--krim) 55%,transparent)!important}
+#l-start.dsk-next{min-width:190px;min-height:52px;font-size:1.15rem;padding:4px 26px}
+.lp .lhr:has(.dsk-btn){gap:12px 16px}
+.cxdeck.dlp[open] summary b{font-family:var(--kf);font-weight:var(--kw);color:var(--ka);font-size:1.35rem}
+.dlp .cxdeck.dlp .hpth b,.dlp .cxcard .hpth b{color:var(--ka)}
+.cxdeck.dlp{margin:12px 0}
+.cxcard.cxtwo{display:flex;gap:18px;padding:14px 0}
+.cxshow{flex:none;width:138px;min-height:200px}
+.cxshow .hcard{width:138px;height:200px;margin:0;box-sizing:border-box}
+.cxbody{flex:1;min-width:0}
+body.mob .cxshow{width:104px;min-height:150px}
+body.mob .cxshow .hcard{transform:scale(.75);transform-origin:0 0}
+/* battle window: both halves of the frame around a calm middle */
+.arena.dlp{padding:13px 12px 12px;box-sizing:border-box;background:linear-gradient(var(--kg0),var(--kg1))}
+.arena.dlp .arhd{background:rgba(8,6,5,.78);border-bottom:1.5px solid var(--krd);color:var(--ka);font-family:var(--kf)}
+.arena.dlp .arhd b{font-weight:var(--kw)}
+.arena.dlp .arhd .art{color:var(--mt);font-family:"Alegreya Sans",system-ui,sans-serif}
+.arena.dlp .arhd .arr{color:var(--kt);font:700 .9rem "Alegreya Sans",system-ui,sans-serif}
+body.mob.inarena .arena.dlp{padding:12px 10px 10px}
+.upop .uphead b{font-variant:normal;text-transform:none}
+.cxcard.cxtwo{gap:30px;padding:26px 0 26px 14px}
+.cxshow .hcard{height:auto;min-height:200px}
+.trophylist.trophylist .bossrow{gap:26px 34px;padding:16px 0}
+.dlp-panel.dlp:not(.gset,.mprev){padding:15px 17px!important}
+.dlp.dlp .pkhd.pkhd b{font-family:var(--kf)!important;font-weight:var(--kw);color:var(--ka)!important;font-size:1.05rem}
+.dlp .pkhd span{color:var(--mt)!important}
+body.mob .dlp .hphd{background:var(--kg0)}
+body.mob.mobport.mobdock .dlp .pkrow .hcard.dlc{flex:0 0 auto;width:calc(50% - 14px)!important;min-width:0;margin:10px 3px}
+/* nothing lies over the Codex or Settings */
+body:has(:is(#helpov,#setov):not([hidden])) :is(#pickbar,#fxtiles,#jbar,#bkbar,#pkbar,.cpstack,#cpstack){visibility:hidden}
+@media(max-width:600px){
+#menu .mp.dlp{padding:26px 26px 20px;margin-bottom:62px}
+.cxcard.cxtwo{display:flow-root;padding:18px 0}
+.cxcard.cxtwo .cxshow{float:left;margin:8px 22px 6px 8px}
+.arena.dlp .arhd{padding:2px 8px;min-height:36px;gap:8px}
+.arena.dlp .arhd b{font-size:.95rem;white-space:nowrap}
+.arena.dlp .arhd .art{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arena.dlp .arhd .arr{white-space:nowrap;font-size:.8rem}
+}
+.dlp.dlpi.dlpt.dlpt{background:linear-gradient(var(--kg0),var(--kg1)) padding-box!important}
+.cxcard .cxprev{clear:both}
+#spellbook.arnew .argrid{gap:22px 20px;padding:16px 10px 20px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+#spellbook.arnew .artile.dlc{background:none!important;border:0!important;width:auto;margin:0;gap:3px;min-height:150px}
+#spellbook.arnew .artile.off{opacity:1;filter:grayscale(.75) brightness(.75)}
+#spellbook.arnew .artile .ht{font-size:.76rem;line-height:1.28;margin:2px 0}
+#spellbook.arnew .artile .hph{font-size:.62rem;color:inherit;opacity:.75}
+#spellbook.arnew .artile em{color:inherit;font-weight:700}
+#spellbook.arnew .arc{top:-9px;right:-7px;min-width:30px;padding:4px 7px;font:700 .9rem "Alegreya Sans",sans-serif;background:#2b1f9e;border:2px solid #d9c8ff;box-shadow:0 0 0 2px #120a2a;z-index:3}
+#spellbook .arbox.dlp{padding:18px 20px}
+#spellbook.arside:has(.dlp){background:#150b38;border-left:0}
+#spellbook .arbox.dlp .arhead b{font-family:var(--kf);font-weight:var(--kw);color:var(--ka);font-size:1.3rem}
+#spellbook .arbox.dlp .arhead span{color:var(--kt)}
+#rulesov .lp.dlp{background:none;border:0;padding:0;box-shadow:none}
+.dkpo.dlp-tile.dlp{padding:14px 18px;margin:0}
+.dkpo.dlp b,.dkpo.dlp strong{color:var(--ka)}
+.dkpo.dlp.on{box-shadow:0 0 0 2px #ffe08a!important}
+.dkpo.dlp:hover{filter:brightness(1.15)}
