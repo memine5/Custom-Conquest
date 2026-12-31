@@ -4,19 +4,10 @@
      cast [[figure, colour "o" own / "e" enemy / raw, size s m e c(astle), {clip: 1 = hidden below its feet (F.c 0 = not) and above F.ct, nr: 1 = no ring, sil: [fill, line] = a shadow of the figure, gray: 1 = the figure without colour, gl: 1 = it can be cut into strips: F.gl = up to 4 pieces [top, bottom, shift, see-through] in scene coordinates, with a pink and a blue copy behind it}] ...], at(t, v) = frames as in abil-art.js, bare [spaces without scenery], fire [burning spaces], sco [Scorched Earth], aft {burn, burnt, own: spaces} = a second ground that the card shows piece by piece (this.fa), pre: 1 = bk and st are also drawn at t = 0 (things that already stand there), clear [[x, y, radius] in map units kept free of scenery], ter {terrain: [spaces]} = other ground for these spaces (aft.ter = afterwards),
      bk(c, t, v) behind the figures, fx(c, t, v) in front of them, st(c, t, v) = in front too and also drawn at the end: the still sign that stays}]}.
    Everything is worked out from t. Coordinates are map units x CK, so the figures have the size they have on the map. */
-var CGN = 0, CK = 2.147, CMAP, CARDS = {}; AZ.c = 0.773; AZ.t = 0.6;
+var CGN = 0, CK = 2.147, CMAP, CARDS = {};
 /* a place on the map: cell n, moved by x, y map units; the feet of a figure in the middle of its space */
 function cp(n, x, y) { var p = CMAP.cells[n].p; return [(p[0] + (x || 0)) * CK, (p[1] + 9 + (y || 0)) * CK]; }
 function cpath(c, L) { c.beginPath(); L.forEach(function (n) { (CMAP.cells[n].d.match(/-?[\d.]+/g) || []).map(Number).forEach(function (v, i, a) { if (i % 2) return; i ? c.lineTo(v * CK, a[i + 1] * CK) : c.moveTo(v * CK, a[1] * CK); }); c.closePath(); }); }
-function mix2(a, b, u) { return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
-/* where the face of a figure is, in figure units, and how big it is */
-var CFACE = { foot: [8, -19, 1], fighter: [-3, -34, 0.95, "k-rider"], wizard: [3, -19, 0.95], priest: [2, -22, 1], rogue: [0, -23, 1], monster: [2, -21, 1.3], general: [0, -21, 1] };
-function cface(F, z, id) { var q = CFACE[id]; return abp(F, z, q[3] || "", q[0], q[1]); }
-/* a figure that sinks to its knees, raises an arm, lifts its head */
-function craise(id, u, t) { var w = Math.sin(t * 9) * 2 * u; return { y: -2 * u, r: -5 * u + w * 0.4, k: id === "wizard" ? { "k-staff": [-12 * u + w, 30, 5, 2 * u, -14 * u], "k-hand": [-60 * u, -12, 8, 0, -10 * u] } : id === "priest" ? { "k-staff": [-10 * u + w, 28, 5, 2 * u, -14 * u], "k-hand": [10 * u, -26, 0, 0, -9 * u] } : { "k-spear": [-14 * u + w, 28, 6, 2 * u, -16 * u], "k-shield": [16 * u, -20, 11, -3 * u, -13 * u] } }; }
-/* a piece that is wiped along: grey version of a figure = its colour drained away */
-var CGREY = "#8b8d92";
-function cflat(b, col) { b.querySelectorAll("*").forEach(function (e) { ["fill", "stroke"].forEach(function (k) { if (e.getAttribute(k) && e.getAttribute(k) !== "none") e.setAttribute(k, col); if (e.style[k] && e.style[k] !== "none") e.style[k] = col; }); }); }
 /* the scene player: map = canvas with the ground, af = canvas with the ground after the card */
 function cardScene(el, C, v, D) {
   var B = C.b.map(function (x) { return x * CK; }), svg = el.svg, cs = [el.bk.getContext("2d"), el.fr.getContext("2d")], gls = [], CG = ++CGN, ring = [], fig = [], cl = [], n = 0, old = CASTLE.s;

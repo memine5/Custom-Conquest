@@ -3,7 +3,7 @@ var KSM;
 (function () {
 var SM = "#36264f", SM2 = "#241636", SML = "#6f5c97", SMP = "#f1e8ff", SIL = { nr: 1, sil: ["#3a2a54", "#1a1026"] }, SILC = { nr: 1, clip: 1, sil: ["#3a2a54", "#1a1026"] };
 var OW = ["foot", "o", "s"], FO = ["foot", "e", "s"], CAP = ["cap1", "o", "c", { nr: 1 }], O = function () { return CARDS.smoke.own || "#7b6a9c"; };
-var mz = function (x, y) { return [x * CK, y * CK]; }, S = KIT.seg, EZ = KIT.ez, up = function (t, a, b) { return EZ(S(t, a, b)); };
+var mz = cabs, S = KIT.seg, EZ = KIT.ez, up = function (t, a, b) { return EZ(S(t, a, b)); };
 /* pale slit eyes that glow; a = how far they are open */
 function meyes(c, p, z, a, f, g) { if (a <= 0.03) return; var G = c.createRadialGradient(p[0], p[1], 1, p[0], p[1], 17 * z); G.addColorStop(0, "rgba(214,190,255," + 0.6 * a + ")"); G.addColorStop(1, "rgba(214,190,255,0)"); c.fillStyle = G; c.fillRect(p[0] - 18 * z, p[1] - 18 * z, 36 * z, 36 * z); g = g || 5; [-1, 1].forEach(function (s) { c.save(); c.translate(p[0] + (s * g + 1.5 * (f || 1)) * z, p[1]); c.rotate(s * 0.32); c.scale(z, z * a); c.beginPath(); c.moveTo(-4.4, 0); c.quadraticCurveTo(0, -4, 4.4, 0); c.quadraticCurveTo(0, 2.6, -4.4, 0); c.fillStyle = SMP; c.fill(); c.restore(); }); }
 /* a dark pool on the ground */
@@ -19,7 +19,7 @@ function mshad(c, x, y, p) {
 }
 /* smoke of the new map over spaces, as its owner sees it, painted once for each set of spaces */
 function mcov(C, c, L) {
-  var k = L.join() + "|" + c.canvas.width + "|" + C.B[2]; C.cv = C.cv || {}; if (C.cv[k]) return C.cv[k]; var cv = document.createElement("canvas"), z = c.canvas.width / C.B[2], x; cv.width = c.canvas.width; cv.height = c.canvas.height; x = cv.getContext("2d"); x.setTransform(z * CK, 0, 0, z * CK, -C.B[0] * z, -C.B[1] * z); x.lineCap = x.lineJoin = "round";
+  var k = L.join() + "|" + coffk(C, c); C.cv = C.cv || {}; if (C.cv[k]) return C.cv[k]; var x = coff(C, c), cv = x.canvas;
   coverPaint(x, { cells: CMAP.cells.map(function (q, n) { return Object.assign({}, q, L.indexOf(n) >= 0 ? { smk: O(), see: 1 } : {}); }) }); return (C.cv[k] = cv);
 }
 /* the smoke fills the spaces step by step. G = [[spaces, start, length, from x, y in map units]]; every step lies over the ones before */

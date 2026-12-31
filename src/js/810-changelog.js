@@ -93,6 +93,8 @@ var CHANGELOG = [
           "With Enhanced visuals, your disguised units wear a cardboard mask of the unit everyone else sees. The mask falls off when the disguise ends.",
           "Every card is made of the material of its deck, with its own shape, letters and buttons, in your hand, the piles, the card pop-ups and the Treasure choices. A card comes alive while you point at it or tap it. Switch: New cards, in Settings.",
           "Every deck and Treasure has its own scene for drawing and for discarding, over your hand and part of the map. Cards that come together share one scene. Switch: New drawing and discarding, in Settings.",
+          "Event cards of the Salt, Stone, Smoke, Spark and Nature decks play as full scenes on the map and in the battle window, acted out by your real units. What a card does shows at the moment of the hit. Switch: New card effects, in Settings, on for PC and off for phones.",
+          "A card played outside your view shows in a small window, and lasting effects leave a sign on the group for as long as they last.",
           "The game screen wears the material of your deck: the top bar, the buttons and tabs, the side panel and the area behind your hand. Without a deck it is a war camp, for the god and champions it is dark flesh. Switch: Deck screen, in Settings.",
           "Pop-ups, the unit list and the Spellbook wear the material of your deck too. In a battle, each half of the frame shows the deck of that side. In the lobby, every seat has the look of its deck and shows one of its cards. The menus and the Codex look like a war camp.",
           "The Codex shows every Event card and Treasure card next to its text, and each deck has its own look there.",

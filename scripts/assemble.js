@@ -18,7 +18,9 @@ for (const part of manifest) {
     // "file|text" = only the part of the file before that text (in "later": from that text on)
     const src = [].concat(part.engine).map(f => { const [file, end] = f.split('|'), t = fs.readFileSync(path.join(root, file), 'utf8'); return end ? t.slice(0, t.indexOf(end)) : t; }).join('\n');
     // "later" = more files that need the ones above; they only run when the game calls this second function (args = what it hands over). A later part can have a later part itself
-    const later = L => L ? `, ${L.name}: function (${L.args}) {\n${L.files.map(f => { const [file, start] = f.split('|'), t = fs.readFileSync(path.join(root, file), 'utf8'); return start ? t.slice(t.indexOf(start)) : t; }).join('\n')}\nreturn { ${L.gives}${later(L.later)} };\n}` : '', more = later(part.later);
+    // "each" = files that run one by one, only when they are needed (decks[name]())
+    const each = L => L.each ? `\nvar DECKRUN = {\n${Object.keys(L.each).map(k => `${k}: function () {\n${fs.readFileSync(path.join(root, L.each[k]), 'utf8')}\n}`).join(',\n')}\n};` : '';
+    const later = L => L ? `, ${L.name}: function (${L.args}) {\n${L.files.map(f => { const [file, start] = f.split('|'), t = fs.readFileSync(path.join(root, file), 'utf8'); return start ? t.slice(t.indexOf(start)) : t; }).join('\n')}${each(L)}\nreturn { ${L.gives}${L.each ? ', decks: DECKRUN' : ''}${later(L.later)} };\n}` : '', more = later(part.later);
     out += `<${part.wrap}>\nwindow.${part.name} = function () {\n${src}\nreturn { ${part.gives}${more} };\n};\n</${part.wrap}>\n`;
     continue;
   }

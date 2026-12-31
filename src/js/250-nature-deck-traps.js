@@ -251,7 +251,7 @@ function trigTraps(n, seat, moved) {
       (moved || []).forEach(function (u) {
         if (!u.dead) {
           u.left = 0;
-          setSt(u, "Frozen", G.turn);
+          setSt(u, "Frozen", G.turn, { ch: 1 });
         }
       });
       spIgnite(n, t.o, 3);

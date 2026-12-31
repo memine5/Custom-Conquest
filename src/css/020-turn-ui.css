@@ -1399,7 +1399,7 @@ body.inarena #bsum .bsbar{position:absolute;left:0;right:0;bottom:0;height:2px}
 body.mob [data-tok].figtok{scale:1}
 /* the canvas for figures that act (998-figure-move): their token shows only what the canvas does not */
 #figcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-.figtok.fgact>.fgimg,.figtok.fgmv>*:not(.fghit){visibility:hidden}
+.figtok.fgact>.fgimg,.figtok.fgmv>*:not(.fghit),[data-tok]:not(.figtok).fgact>*,[data-tok]:not(.figtok).fgmv>*{visibility:hidden}
 .figtok.hitflash circle{animation:none}
 #arena .figtok.arpkopt .fgring ellipse{stroke:#ffd84a;stroke-width:4px}#arena .figtok.arpkatk .fgring ellipse{stroke:#fff;stroke-width:4px}#arena .figtok.arfx .fgring ellipse{stroke:#7fd1ff;stroke-width:4px}
 #arena .figtok .arlbl{font-family:"Crimson Pro",serif}
@@ -1407,7 +1407,7 @@ body.mob [data-tok].figtok{scale:1}
 /* the painted map (998-map-look): pictures under #map, the old ground is hidden, the spaces stay as see-through shapes for clicks */
 #nmwrap{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #nmin{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
-#nmin canvas{position:absolute;display:block;max-width:none}
+#nmin canvas{position:absolute;display:block;max-width:none}#nmin .cshold{z-index:2}
 body.newmap .mapwrap{background:#0a2236}
 body.newmap #map{position:relative}
 body.newmap #map .oldmap,body.newmap #map .madet,body.newmap #map .maframe,body.newmap #map .cell>:not(.f){display:none!important}
@@ -1702,3 +1702,9 @@ body:has(:is(#helpov,#setov):not([hidden])) :is(#pickbar,#fxtiles,#jbar,#bkbar,#
 .dkpo.dlp b,.dkpo.dlp strong{color:var(--ka)}
 .dkpo.dlp.on{box-shadow:0 0 0 2px #ffe08a!important}
 .dkpo.dlp:hover{filter:brightness(1.15)}
+/* the small window for a card played outside the view (998-card-cam): ground, map and scene are three layers */
+#dmgcam .dcbox{position:relative;overflow:hidden;background:#0b0906}
+#dmgcam .dcbox svg{background:none;aspect-ratio:auto;height:100%;position:absolute;inset:0}
+#dmgcam .dcbox canvas{position:absolute;inset:0;width:100%;height:100%}
+#dmgcam.dccard{width:min(430px,56%)}
+[data-ar]:not(.figtok).fgact>*{visibility:hidden}

@@ -161,6 +161,7 @@ function fmFrame() {
       FMV.err = e;
     }
   }
+  if (INSET && INSET.card) csCamDraw(now);
   FMV.ms = FMV.ms * 0.9 + (performance.now() - t0) * 0.1;
   FMV.raf = requestAnimationFrame(fmFrame);
 }

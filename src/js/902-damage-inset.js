@@ -36,11 +36,12 @@ function insetSync() {
 }
 function insetOpen(at, A) {
   insetClose(true);
-  var box = camBoxAt(at);
+  var box = A.box || camBoxAt(at);
   if (!box || !document.getElementById("map")) return;
   var w = document.createElement("div");
   w.id = "dmgcam";
   w.setAttribute("role", "status");
+  if (A.card) w.className = "dccard";
   var hd = mk("div", null, "dchd");
   hd.appendChild(mk("b", A.lab || "Damage"));
   w.appendChild(hd);
@@ -48,7 +49,7 @@ function insetOpen(at, A) {
   sv.setAttribute("viewBox", box.map(function (n) { return n.toFixed(1); }).join(" "));
   sv.setAttribute("preserveAspectRatio", "xMidYMid slice");
   w.appendChild(sv);
-  w.appendChild(mk("div", insetText(A), "dcd"));
+  w.appendChild(mk("div", A.txt || insetText(A), "dcd"));
   (document.querySelector(".mapwrap") || document.body).appendChild(w);
   /* card and map effects play in this layer while the cam is open, so the cam shows them fully (the mirrored copies
      cannot carry script animations) */
@@ -57,7 +58,8 @@ function insetOpen(at, A) {
   fxl.setAttribute("pointer-events", "none");
   sv.appendChild(fxl);
   INSET = { el: w, sv: sv, vb: box, fxl: fxl, t0: Date.now(), tm: setInterval(insetSync, 120) };
-  INSET.land = mlCrop(sv, [box[0] - box[2] * 0.3, box[1] - box[3] * 0.3, box[2] * 1.6, box[3] * 1.6]);
+  if (A.card) INSET.card = A.card;
+  else INSET.land = mlCrop(sv, [box[0] - box[2] * 0.3, box[1] - box[3] * 0.3, box[2] * 1.6, box[3] * 1.6]);
   insetSync();
 }
 var CAMMIN = 4000;

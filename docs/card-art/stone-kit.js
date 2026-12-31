@@ -56,12 +56,14 @@ function sfort(c, x, y, z, o, d, g, b, fl) {
 /* Walls: a straight piece between two corners a and b (map units), lifted by h; towers at its ends */
 function sseg(c, a, b, o, h, t0, t1) { var x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, D = b[0] < a[0] ? [a, b] : [b, a]; h = h || 0; smap(c, x * CK, y * CK - h, 1, function (c) { IT.wallpiece.f(c, o, [D[0][0] - x, D[0][1] - y]); }); }
 function stow(c, a, o, h, roof) { smap(c, a[0] * CK, (a[1] + 0.4) * CK - (h || 0), 1, function (c) { IT.walltower.f(c, o, roof); }); }
+/* the three towers of the sample Wall; in the game the card hands over those of the real one (SW) */
 var SWALL = [[304.3, 246], [304.6, 292], [363, 289]];
-function swall(c, o, h) { h = h || [0, 0, 0, 0, 0]; if (h[0] < 200) stow(c, SWALL[0], o, h[0], 1); if (h[1] < 200) sseg(c, SWALL[0], SWALL[1], o, h[1]); if (h[3] < 200) sseg(c, SWALL[1], SWALL[2], o, h[3]); if (h[4] < 200) stow(c, SWALL[2], o, h[4], 1); if (h[2] < 200) stow(c, SWALL[1], o, h[2]); }
+var SW0 = SWALL;
+function swall(c, o, h, W) { var SWALL = W || SW0; h = h || [0, 0, 0, 0, 0]; if (h[0] < 200) stow(c, SWALL[0], o, h[0], 1); if (h[1] < 200) sseg(c, SWALL[0], SWALL[1], o, h[1]); if (h[3] < 200) sseg(c, SWALL[1], SWALL[2], o, h[3]); if (h[4] < 200) stow(c, SWALL[2], o, h[4], 1); if (h[2] < 200) stow(c, SWALL[1], o, h[2]); }
 /* a way of the map kit that grows: u = how much of it is there */
 var SWAY = {}, SSEA = {};
 function sway(c, k, L, o, u) {
-  var id = k + L.join(), K = SWAY[id] || (SWAY[id] = wayCurve(L.map(function (n) { return CMAP.cells[n].p; }), 3.5)), n = Math.round(K.length * u), W = { sea: function (x, y) { var i = x.toFixed(1) + "|" + y.toFixed(1); if (SSEA[i] === undefined) { var x2 = document.createElement("canvas").getContext("2d"); SSEA[i] = !CMAP.cells.some(function (q) { return !q.s && x2.isPointInPath(new Path2D(q.d), x, y); }); } return SSEA[i]; } };
+  var id = k + L.join() + (CMAP.id || ""), K = SWAY[id] || (SWAY[id] = wayCurve(L.map(function (n) { return CMAP.cells[n].p; }), 3.5)), n = Math.round(K.length * u), W = { sea: function (x, y) { var i = x.toFixed(1) + "|" + y.toFixed(1) + (CMAP.id || ""); if (SSEA[i] === undefined) { var x2 = document.createElement("canvas").getContext("2d"); SSEA[i] = !CMAP.cells.some(function (q) { return !q.s && x2.isPointInPath(new Path2D(q.d), x, y); }); } return SSEA[i]; } };
   if (n > 3) smap(c, 0, 0, 1, function (c) { wayPaint(c, [{ k: k, K: K.slice(0, n), o: o }], W); }); var q = K[Math.min(K.length - 1, n)]; return [q[0] * CK, q[1] * CK, q[2]];
 }
 /* eyes that light up */

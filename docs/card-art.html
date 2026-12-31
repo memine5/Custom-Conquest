@@ -10249,19 +10249,10 @@ function seaBuoys(C, inside, n0) {
      cast [[figure, colour "o" own / "e" enemy / raw, size s m e c(astle), {clip: 1 = hidden below its feet (F.c 0 = not) and above F.ct, nr: 1 = no ring, sil: [fill, line] = a shadow of the figure, gray: 1 = the figure without colour, gl: 1 = it can be cut into strips: F.gl = up to 4 pieces [top, bottom, shift, see-through] in scene coordinates, with a pink and a blue copy behind it}] ...], at(t, v) = frames as in abil-art.js, bare [spaces without scenery], fire [burning spaces], sco [Scorched Earth], aft {burn, burnt, own: spaces} = a second ground that the card shows piece by piece (this.fa), pre: 1 = bk and st are also drawn at t = 0 (things that already stand there), clear [[x, y, radius] in map units kept free of scenery], ter {terrain: [spaces]} = other ground for these spaces (aft.ter = afterwards),
      bk(c, t, v) behind the figures, fx(c, t, v) in front of them, st(c, t, v) = in front too and also drawn at the end: the still sign that stays}]}.
    Everything is worked out from t. Coordinates are map units x CK, so the figures have the size they have on the map. */
-var CGN = 0, CK = 2.147, CMAP, CARDS = {}; AZ.c = 0.773; AZ.t = 0.6;
+var CGN = 0, CK = 2.147, CMAP, CARDS = {};
 /* a place on the map: cell n, moved by x, y map units; the feet of a figure in the middle of its space */
 function cp(n, x, y) { var p = CMAP.cells[n].p; return [(p[0] + (x || 0)) * CK, (p[1] + 9 + (y || 0)) * CK]; }
 function cpath(c, L) { c.beginPath(); L.forEach(function (n) { (CMAP.cells[n].d.match(/-?[\d.]+/g) || []).map(Number).forEach(function (v, i, a) { if (i % 2) return; i ? c.lineTo(v * CK, a[i + 1] * CK) : c.moveTo(v * CK, a[1] * CK); }); c.closePath(); }); }
-function mix2(a, b, u) { return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
-/* where the face of a figure is, in figure units, and how big it is */
-var CFACE = { foot: [8, -19, 1], fighter: [-3, -34, 0.95, "k-rider"], wizard: [3, -19, 0.95], priest: [2, -22, 1], rogue: [0, -23, 1], monster: [2, -21, 1.3], general: [0, -21, 1] };
-function cface(F, z, id) { var q = CFACE[id]; return abp(F, z, q[3] || "", q[0], q[1]); }
-/* a figure that sinks to its knees, raises an arm, lifts its head */
-function craise(id, u, t) { var w = Math.sin(t * 9) * 2 * u; return { y: -2 * u, r: -5 * u + w * 0.4, k: id === "wizard" ? { "k-staff": [-12 * u + w, 30, 5, 2 * u, -14 * u], "k-hand": [-60 * u, -12, 8, 0, -10 * u] } : id === "priest" ? { "k-staff": [-10 * u + w, 28, 5, 2 * u, -14 * u], "k-hand": [10 * u, -26, 0, 0, -9 * u] } : { "k-spear": [-14 * u + w, 28, 6, 2 * u, -16 * u], "k-shield": [16 * u, -20, 11, -3 * u, -13 * u] } }; }
-/* a piece that is wiped along: grey version of a figure = its colour drained away */
-var CGREY = "#8b8d92";
-function cflat(b, col) { b.querySelectorAll("*").forEach(function (e) { ["fill", "stroke"].forEach(function (k) { if (e.getAttribute(k) && e.getAttribute(k) !== "none") e.setAttribute(k, col); if (e.style[k] && e.style[k] !== "none") e.style[k] = col; }); }); }
 /* the scene player: map = canvas with the ground, af = canvas with the ground after the card */
 function cardScene(el, C, v, D) {
   var B = C.b.map(function (x) { return x * CK; }), svg = el.svg, cs = [el.bk.getContext("2d"), el.fr.getContext("2d")], gls = [], CG = ++CGN, ring = [], fig = [], cl = [], n = 0, old = CASTLE.s;
@@ -10308,6 +10299,22 @@ function cafter(c, C, t, af, B) {
     c.drawImage(af, B[0], B[1], B[2], B[3]); c.restore();
   });
 }
+/* ===== Small helpers of all card scenes, for the review page and the game ===== */
+AZ.c = 0.773; AZ.t = 0.6;
+/* a canvas of its own for a picture that is painted once per scene (B = the part of the map it shows); CMAP.z = points per unit in the game */
+function coff(C, c) { var z = CMAP.z || c.canvas.width / C.B[2], cv = document.createElement("canvas"), x = cv.getContext("2d"); cv.width = Math.ceil(C.B[2] * z); cv.height = Math.ceil(C.B[3] * z); x.setTransform(z * CK, 0, 0, z * CK, -C.B[0] * z, -C.B[1] * z); x.lineCap = x.lineJoin = "round"; return x; }
+function coffk(C, c) { return (CMAP.z ? CMAP.z.toFixed(3) : c.canvas.width) + "|" + C.B[2]; }
+function mix2(a, b, u) { return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
+/* where the face of a figure is, in figure units, and how big it is */
+var CFACE = { foot: [8, -19, 1], fighter: [-3, -34, 0.95, "k-rider"], wizard: [3, -19, 0.95], priest: [2, -22, 1], rogue: [0, -23, 1], monster: [2, -21, 1.3], general: [0, -21, 1] };
+function cface(F, z, id) { var q = CFACE[id]; return abp(F, z, q[3] || "", q[0], q[1]); }
+/* a figure that sinks to its knees, raises an arm, lifts its head */
+function craise(id, u, t) { var w = Math.sin(t * 9) * 2 * u; return { y: -2 * u, r: -5 * u + w * 0.4, k: id === "wizard" ? { "k-staff": [-12 * u + w, 30, 5, 2 * u, -14 * u], "k-hand": [-60 * u, -12, 8, 0, -10 * u] } : id === "priest" ? { "k-staff": [-10 * u + w, 28, 5, 2 * u, -14 * u], "k-hand": [10 * u, -26, 0, 0, -9 * u] } : { "k-spear": [-14 * u + w, 28, 6, 2 * u, -16 * u], "k-shield": [16 * u, -20, 11, -3 * u, -13 * u] } }; }
+/* a piece that is wiped along: grey version of a figure = its colour drained away */
+var CGREY = "#8b8d92";
+function cflat(b, col) { b.querySelectorAll("*").forEach(function (e) { ["fill", "stroke"].forEach(function (k) { if (e.getAttribute(k) && e.getAttribute(k) !== "none") e.setAttribute(k, col); if (e.style[k] && e.style[k] !== "none") e.style[k] = col; }); }); }
+/* a place given as x, y of the sample map (the game moves it along with the nearest space of the scene) */
+function cabs(x, y) { return CMAP && CMAP.abs ? CMAP.abs(x, y) : [x * CK, y * CK]; }
 /* ===== The look of the cards themselves (with Enhanced visuals): the whole card is made of its deck's material. Page first, later the same code in the game =====
    SKIN[deck] = {f name font, n / p / t colours of name, phase and text, bt colour of the button words, pad [left, top, right, bottom] around the words,
      bg(c, w, h, a, t, X) = everything under the words, bn(c, x, y, w, h, i) = one button (0 Play, 1 Discard) of the material, top(c, w, h, a, t, X) = in front of the words}.
@@ -10864,12 +10871,14 @@ function sfort(c, x, y, z, o, d, g, b, fl) {
 /* Walls: a straight piece between two corners a and b (map units), lifted by h; towers at its ends */
 function sseg(c, a, b, o, h, t0, t1) { var x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, D = b[0] < a[0] ? [a, b] : [b, a]; h = h || 0; smap(c, x * CK, y * CK - h, 1, function (c) { IT.wallpiece.f(c, o, [D[0][0] - x, D[0][1] - y]); }); }
 function stow(c, a, o, h, roof) { smap(c, a[0] * CK, (a[1] + 0.4) * CK - (h || 0), 1, function (c) { IT.walltower.f(c, o, roof); }); }
+/* the three towers of the sample Wall; in the game the card hands over those of the real one (SW) */
 var SWALL = [[304.3, 246], [304.6, 292], [363, 289]];
-function swall(c, o, h) { h = h || [0, 0, 0, 0, 0]; if (h[0] < 200) stow(c, SWALL[0], o, h[0], 1); if (h[1] < 200) sseg(c, SWALL[0], SWALL[1], o, h[1]); if (h[3] < 200) sseg(c, SWALL[1], SWALL[2], o, h[3]); if (h[4] < 200) stow(c, SWALL[2], o, h[4], 1); if (h[2] < 200) stow(c, SWALL[1], o, h[2]); }
+var SW0 = SWALL;
+function swall(c, o, h, W) { var SWALL = W || SW0; h = h || [0, 0, 0, 0, 0]; if (h[0] < 200) stow(c, SWALL[0], o, h[0], 1); if (h[1] < 200) sseg(c, SWALL[0], SWALL[1], o, h[1]); if (h[3] < 200) sseg(c, SWALL[1], SWALL[2], o, h[3]); if (h[4] < 200) stow(c, SWALL[2], o, h[4], 1); if (h[2] < 200) stow(c, SWALL[1], o, h[2]); }
 /* a way of the map kit that grows: u = how much of it is there */
 var SWAY = {}, SSEA = {};
 function sway(c, k, L, o, u) {
-  var id = k + L.join(), K = SWAY[id] || (SWAY[id] = wayCurve(L.map(function (n) { return CMAP.cells[n].p; }), 3.5)), n = Math.round(K.length * u), W = { sea: function (x, y) { var i = x.toFixed(1) + "|" + y.toFixed(1); if (SSEA[i] === undefined) { var x2 = document.createElement("canvas").getContext("2d"); SSEA[i] = !CMAP.cells.some(function (q) { return !q.s && x2.isPointInPath(new Path2D(q.d), x, y); }); } return SSEA[i]; } };
+  var id = k + L.join() + (CMAP.id || ""), K = SWAY[id] || (SWAY[id] = wayCurve(L.map(function (n) { return CMAP.cells[n].p; }), 3.5)), n = Math.round(K.length * u), W = { sea: function (x, y) { var i = x.toFixed(1) + "|" + y.toFixed(1) + (CMAP.id || ""); if (SSEA[i] === undefined) { var x2 = document.createElement("canvas").getContext("2d"); SSEA[i] = !CMAP.cells.some(function (q) { return !q.s && x2.isPointInPath(new Path2D(q.d), x, y); }); } return SSEA[i]; } };
   if (n > 3) smap(c, 0, 0, 1, function (c) { wayPaint(c, [{ k: k, K: K.slice(0, n), o: o }], W); }); var q = K[Math.min(K.length - 1, n)]; return [q[0] * CK, q[1] * CK, q[2]];
 }
 /* eyes that light up */
@@ -10882,7 +10891,7 @@ function srocks(c, t, t0, x, y, n, sp, dur) { ebitsAt(c, t, t0, x, y, n, sp, dur
 /* ===== Stone: master builders. Little stone golems do the work; heavy things have weight and dust, with a little humour ===== */
 (function () {
 var CAP = ["cap1", "o", "c", { nr: 1 }], CAS = ["castle", "o", "c", { nr: 1 }], OW = ["foot", "o", "s"], FO = ["foot", "e", "s"], OK = "#e67e22";
-var O = function () { return CARDS.stone.own || OK; }, capf = function () { return abf.apply(null, cp(0, 0, 5).concat(1, {})); }, at2 = function (x, y) { return [x * CK, y * CK]; };
+var O = function () { return CARDS.stone.own || OK; }, capf = function () { return abf.apply(null, cp(0, 0, 5).concat(1, {})); }, at2 = cabs;
 var idle = function (n, x, y, f) { return abf.apply(null, cp(n, x, y).concat(f || 1, {})); };
 /* the ring of a ditch around a castle; h = 0 back half, 1 front half; u = how far it is dug */
 function ditch(c, p, rx, ry, u) { if (u <= 0.02) return; [[-1.5708, 1], [-1.5708, -1]].forEach(function (z) { [["#5b4630", 19, 3], [BA.o, 15.5, 0], ["#3a2a1e", 11.5, 0], ["#241a14", 6, -2]].forEach(function (q) { c.beginPath(); c.ellipse(p[0], p[1] + q[2], rx, ry, 0, z[0], z[0] + z[1] * 3.17 * u, z[1] < 0); c.strokeStyle = q[0]; c.lineWidth = q[1]; c.lineCap = "round"; c.stroke(); }); }); }
@@ -10928,14 +10937,14 @@ L.push({
   cast: [OW], at: function () { return [idle(26, 17, -10)]; },
   H: function (t) { return [0, 1, 2, 3, 4].map(function (i) { var a = 0.32 + i * 0.27; return t < a ? 999 : 84 * (1 - Math.pow(KIT.seg(t, a, a + 0.24), 1.6)); }); },
   PL: [SWALL[0], [304, 269], SWALL[1], [334, 290.5], SWALL[2]],
-  bk: function (c, t) { swall(c, O(), this.H(t)); },
+  bk: function (c, t) { swall(c, O(), this.H(t), this.SW); },
   fx: function (c, t) {
     var o = O(), H = this.H(t), i = Math.max(0, Math.min(4, Math.floor((t - 0.32) / 0.27))), a = this.PL[i], b = this.PL[Math.min(4, i + 1)], v = KIT.ez(KIT.seg(t, 0.32 + i * 0.27 + 0.2, 0.32 + i * 0.27 + 0.27)), q = mix2(a, b, v), h = H[i] > 90 ? 60 : H[i] * (1 - v) + 60 * v, z = sgup(t, 0.05, 1.95), K = cp(26, -6, -14);
     this.PL.forEach(function (p, j) { var T = 0.56 + j * 0.27, X = p[0] * CK, Y = p[1] * CK; cdust(c, t, T, X, Y, 8, 26, 0.4); });
     if (z > 0.02) { c.save(); c.translate(K[0], K[1]); c.scale(z, z); c.translate(-K[0], -K[1]); scrane(c, K[0], K[1], o, q[0] * CK, Math.min(q[1] * CK - h - 16, K[1] + 40), 1.05); c.restore(); }
     [[cp(26, -20, -2), 1, 0], [cp(26, 6, 6), 1, 1], [cp(26, -13, 9), -1, 2]].forEach(function (g, j) { var s = sgup(t, 0.1 + j * 0.05, 2.1 + j * 0.05); sgdust(c, t, g[0][0], g[0][1], 0.1, 2.1); var w = t > 0.7 && t < 2; sgol(c, g[0][0], g[0][1], o, { s: s, f: j === 1 ? 1 : -1, t: t, tool: "hammer", a: [w ? 50 : 20, w ? sham(t, 0.8 + j * 0.09, 0.33) : j === 2 ? akf(t, [2, 60, 2.1, 175]) : 30], y: t > 1.8 ? 0 : 0 }); if (w) for (var n = 0; n < 4; n++) KIT.spark(c, t, 0.8 + j * 0.09 + n * 0.33, g[0][0] + (j === 1 ? 20 : -20), g[0][1] - 14, 5); });
   },
-  st: function (c, t) { ssign(c, 304.6 * CK, 297.6 * CK, O(), 10, sgup(t, 1.75, 0)); },
+  st: function (c, t) { var w = (this.SW || SWALL)[1]; ssign(c, w[0] * CK, (w[1] + 5.6) * CK, O(), 10, sgup(t, 1.75, 0)); },
 });
 L.push({
   id: "stone-build-fort", n: "Building a Fortification", x: B, k: 2, T: 2.3, hit: 1, b: [282, 134, 140, 105], bare: [14],
@@ -10986,7 +10995,7 @@ L.push({
 });
 /* the finished Shield is painted once on a canvas of its own */
 function domeOf(C, c, cells) {
-  var k = c.canvas.width + "|" + C.B[2]; if (C.dk === k) return C.dc; var cv = document.createElement("canvas"), x, z = c.canvas.width / C.B[2]; cv.width = c.canvas.width; cv.height = c.canvas.height; x = cv.getContext("2d"); x.setTransform(z * CK, 0, 0, z * CK, -C.B[0] * z, -C.B[1] * z);
+  var k = coffk(C, c); if (C.dk === k) return C.dc; var x = coff(C, c), cv = x.canvas;
   var Q = CMAP.cells.map(function (q) { return Object.assign({}, q); }), E = mapEdges(Q), b = { k: "dome", c: cells, o: O(), hp: 15 }; domePaint(x, { cells: Q, builds: [b] }, E, null); C.dk = k; C.bd = b; return (C.dc = cv);
 }
 L.push({
@@ -10994,7 +11003,7 @@ L.push({
   w: "Stone posts push up out of the ground and golems set the gems on top. The last gem clicks in, light runs along the borders from post to post, and the curtain of runes stands. The golem that touched it learns not to.",
   cast: [["wizard", "o", "s"]], at: function () { return [idle(5, 0, 6)]; },
   fx: function (c, t) {
-    var o = O(), D = domeOf(this, c, [5, 13, 14]), b = this.bd, B = this.B, P = b.rim.map(function (p) { return at2(p[0], p[1]); }), S = b.posts.map(function (p) { return at2(p[0], p[1]); }), on = KIT.ez(KIT.seg(t, 1.32, 1.6)), i;
+    var o = O(), D = domeOf(this, c, this.DC || [5, 13, 14]), b = this.bd, B = this.B, P = b.rim.map(function (p) { return [p[0] * CK, p[1] * CK]; }), S = b.posts.map(function (p) { return [p[0] * CK, p[1] * CK]; }), on = KIT.ez(KIT.seg(t, 1.32, 1.6)), i;
     S.forEach(function (p, i) { var a = 0.1 + i * 0.045, u = KIT.ez(KIT.seg(t, a, a + 0.22)); if (u <= 0 || on >= 1) return; c.save(); c.beginPath(); c.rect(p[0] - 22, p[1] - 70, 44, 79); c.clip(); smap(c, p[0], p[1] + 32 * (1 - u), 1, function (c) { towerDraw(c, 0, 1, 3.8, 11, o, 0); }); c.restore();
       var g = 0.62 + i * 0.06, h = KIT.seg(t, g, g + 0.16); if (h > 0) { smap(c, p[0], p[1] - 24 * (1 - h), 1, function (c) { c.translate(0, -12); MP(c, "M0 0L-4.2-5.4L0-11L4.2-5.4Z", o, 1.3); MP(c, "M0-9.4L-2.8-5.4L0-5.4Z", "#fff0d8", 0); }); } KIT.flash(c, t, g + 0.16, p[0], p[1] - 38, 22, "#fff3d0", 0.25); cdust(c, t, a, p[0], p[1], 5, 16, 0.35); });
     if (on > 0 && on < 1) { c.globalAlpha = on; c.drawImage(D, B[0], B[1], B[2], B[3]); c.globalAlpha = 1; }
@@ -11006,7 +11015,7 @@ L.push({
     sgol(c, q[0], q[1], o, { s: z, f: -1, t: t, r: k > 0 ? 95 * k * (1 - KIT.ez(KIT.seg(t, 2.18, 2.32))) : 0, a: t < 1.2 ? [150, 165] : k > 0 ? [140, 60] : [20, akf(t, [1.62, 20, 1.84, 92])], face: k > 0 ? "wide" : "" }); KIT.flash(c, t, 1.85, F[0] + 8, F[1] - 18, 34, "#fff", 0.2); KIT.burst(c, t, 1.85, F[0] + 10, F[1] - 18, ["#fff", o], 10, 32, 0.4, 3.2);
     var G = S[S.length - 2]; sgol(c, G[0] - 26, G[1] + 6, o, { s: sgup(t, 0.26, 2.3), f: 1, t: t, a: t < 1.2 ? [150, 160] : [20, 24], r: t > 1.95 ? 6 * Math.sin(t * 30) : 0 });
   },
-  st: function (c, t) { if (t >= 1.6) { var D = domeOf(this, c, [5, 13, 14]), B = this.B; c.drawImage(D, B[0], B[1], B[2], B[3]); } },
+  st: function (c, t) { if (t >= 1.6) { var D = domeOf(this, c, this.DC || [5, 13, 14]), B = this.B; c.drawImage(D, B[0], B[1], B[2], B[3]); } },
 });
 /* ---------- Demolish ---------- */
 L.push({
@@ -11015,7 +11024,7 @@ L.push({
   E: [[25, 10, -5, 1.36], [25, -6, 3, 1.42], [39, -10, 1, 1.4], [39, 6, -5, 1.34], [39, 16, 5, 1.45]],
   cast: [FO, FO, FO, ["fighter", "e", "s"], FO], X: at2(311, 286),
   at: function (t) { var me = this; return this.E.map(function (e, i) { var p = cp(e[0], e[1], e[2]), v = t - e[3], P = i === 0 || i === 2 ? abfall(v) : abhurt(v), f = e[0] === 25 ? 1 : -1; return abf(p[0], p[1], f, P, { r: i === 0 || i === 2 ? 1 - KIT.seg(v, 0.6, 1) : 1 }); }); },
-  bk: function (c, t) { if (t < 1.13) { var s = t > 1.05 ? 2 * Math.sin(t * 90) : 0; c.save(); c.translate(s, 0); swall(c, O()); c.restore(); ssign(c, 304.6 * CK, 297.6 * CK, O(), 10, 1); } else { eoval(c, this.X[0], this.X[1], 60, 24, "rgba(30,20,18," + 0.5 * (1 - KIT.seg(t, 1.9, 2.4)) + ")"); } },
+  bk: function (c, t) { if (t < 1.13) { var s = t > 1.05 ? 2 * Math.sin(t * 90) : 0; c.save(); c.translate(s, 0); swall(c, O()); c.restore(); var w = (this.SW || SWALL)[1]; ssign(c, w[0] * CK, (w[1] + 5.6) * CK, O(), 10, 1); } else { eoval(c, this.X[0], this.X[1], 60, 24, "rgba(30,20,18," + 0.5 * (1 - KIT.seg(t, 1.9, 2.4)) + ")"); } },
   fx: function (c, t) {
     var o = O(), X = this.X, me = this, i;
     if (t < 1.13) [[-4, 10], [15, 13]].forEach(function (b, j) { var x = X[0] + b[0] + 8, y = X[1] + b[1] - 22, z = sgup(t, 0.04 + j * 0.05, 0); c.save(); c.translate(x, y); c.scale(z, z); sfil(c, "M-9-19H9C13-12 13-6 9 0H-9C-13-6-13-12-9-19Z", "#9a3f34"); KIT.trail(c, [[-11, -14], [11, -14]], BA.o, 3); KIT.trail(c, [[-11, -5], [11, -5]], BA.o, 3); c.restore(); });
@@ -11063,7 +11072,7 @@ L.push({
     var o = O(), R = this.R.map(function (q) { return at2(q[0], q[1]); }), r = KIT.seg(t, 0.9, 1.6) * (R.length - 1), a = 1 - KIT.seg(t, 1.8, 2.2), W, n = Math.floor(r);
     if (r > 0 && a > 0) { W = R.slice(0, n + 1); if (r % 1) W.push(mix2(R[n], R[n + 1], r % 1)); c.globalAlpha = a; KIT.trail(c, W, "rgba(255,190,110,.55)", 15); KIT.trail(c, W, "#fff3dc", 5); c.globalAlpha = 1; if (r < R.length - 1) KIT.orb(c, W[W.length - 1][0], W[W.length - 1][1], 9, "#ffe0a8"); }
     this.J.map(function (j, i) { return [R[j], i]; }).sort(function (a, b) { return a[0][1] - b[0][1]; }).forEach(function (z) {
-      var p = z[0], i = z[1], T = 0.36 + i * 0.075, u = KIT.seg(t, T, T + 0.14), k = KIT.ez(KIT.seg(t, 1.95 + i * 0.03, 2.2 + i * 0.03)), d = p[0] < 338 * CK ? 1 : -1, gx = p[0] + d * 31, s = sgup(t, 0.08 + i * 0.04, 1.6 + i * 0.05);
+      var p = z[0], i = z[1], T = 0.36 + i * 0.075, u = KIT.seg(t, T, T + 0.14), k = KIT.ez(KIT.seg(t, 1.95 + i * 0.03, 2.2 + i * 0.03)), d = p[0] < cp(26)[0] ? 1 : -1, gx = p[0] + d * 31, s = sgup(t, 0.08 + i * 0.04, 1.6 + i * 0.05);
       if (u > 0 && k < 1) { c.save(); c.beginPath(); c.rect(p[0] - 30, p[1] - 160, 60, 166); c.clip(); c.translate(p[0], p[1] - 60 * (1 - u * u) + 42 * k); c.scale(1.2, 1.2); sfil(c, "M-10 4L-11-24L-5-34L5-34L11-24L10 4Z", STO); sfil(c, "M4-34H5L11-24L10 4H2L5-22Z", STD2, 0); sfil(c, "M-10.6-20L10.8-20L10.6-9L-10.4-9Z", o, 1.8); c.restore(); }
       cdust(c, t, T + 0.14, p[0], p[1], 9, 28, 0.45); KIT.ring(c, t, T + 0.14, p[0], p[1], 30, "#f0e0b8", 0.3, 3.4);
       sgol(c, gx, p[1] + 3, o, { s: s, f: -d, t: t, a: t < T ? [165, 172] : t < T + 0.25 ? [70, 62] : [24, 30], r: t < T ? -6 : 8 * (1 - KIT.seg(t, T + 0.1, T + 0.3)) });
@@ -11204,13 +11213,13 @@ L.push({
     var h = this.H(t), B = this.B, s = 1.6 * Math.sin(t * 60) * abump(t, 0.1, 0.25, 0.5, 0.65), i; if (h < 0.5) return; c.save(); c.translate(s, 0); cpath(c, [14]); c.lineWidth = 8; c.lineJoin = "round"; c.strokeStyle = BA.o; c.stroke();
     for (i = 0; i < h; i += 3) { c.save(); c.translate(0, -i); cpath(c, [14]); c.fillStyle = i < h * 0.35 ? "#5f5a56" : "#77716a"; c.fill(); c.lineWidth = 1.6; c.strokeStyle = c.fillStyle; c.stroke(); c.restore(); }
     /* cracks down the side */
-    [[327, 228], [335, 229], [344, 230], [356, 215], [368, 200], [322, 208]].forEach(function (q) { KIT.trail(c, [at2(q[0], q[1]), [q[0] * CK + 2, q[1] * CK - h * 0.9]], "#4b4642", 2.4); });
+    [[327, 228], [335, 229], [344, 230], [356, 215], [368, 200], [322, 208]].forEach(function (q) { q = at2(q[0], q[1]); KIT.trail(c, [q, [q[0] + 2, q[1] - h * 0.9]], "#4b4642", 2.4); });
     c.translate(0, -h); c.save(); cpath(c, [14]); c.clip(); c.drawImage(this.gr, B[0], B[1], B[2], B[3]); c.fillStyle = "rgba(255,246,214,.16)"; c.fillRect(B[0], B[1], B[2], B[3]); c.restore(); cpath(c, [14]); c.lineWidth = 3; c.strokeStyle = BA.o; c.stroke(); c.restore();
   },
   fx: function (c, t) {
-    var F = this.at(t), me = this, a = abump(t, 0.75, 0.92, 1.45, 1.65); [[315, 183], [327, 228], [344, 230], [379, 187]].forEach(function (q, i) { cdust(c, t, 0.3 + i * 0.05, q[0] * CK, q[1] * CK, 8, 26, 0.5); srocks(c, t, 0.36 + i * 0.04, q[0] * CK, q[1] * CK - 6, 4, 30, 0.5); });
+    var F = this.at(t), me = this, a = abump(t, 0.75, 0.92, 1.45, 1.65); [[315, 183], [327, 228], [344, 230], [379, 187]].forEach(function (q, i) { q = at2(q[0], q[1]); cdust(c, t, 0.3 + i * 0.05, q[0], q[1], 8, 26, 0.5); srocks(c, t, 0.36 + i * 0.04, q[0], q[1] - 6, 4, 30, 0.5); });
     F.forEach(function (f, i) { var id = ["foot", "fighter", "wizard"][i], p = cface(f, AZ.s, id), d = f.f; if (a > 0) { var G = c.createLinearGradient(p[0], 0, p[0] + d * 120, 0); G.addColorStop(0, "rgba(255,236,150,.8)"); G.addColorStop(1, "rgba(255,236,150,0)"); c.globalAlpha = a; c.fillStyle = G; c.beginPath(); c.moveTo(p[0], p[1] - 2); c.lineTo(p[0] + d * 120, p[1] - 14 + 8 * Math.sin(t * 3)); c.lineTo(p[0] + d * 120, p[1] + 40); c.lineTo(p[0], p[1] + 2); c.closePath(); c.fill(); c.globalAlpha = 1; } seyes(c, p, 0.75, abump(t, 0.7, 0.85, 1.7, 1.95), d); });
-    [[327, 228], [344, 230]].forEach(function (q) { cdust(c, t, 1.9, q[0] * CK, q[1] * CK, 7, 24, 0.3); });
+    [[327, 228], [344, 230]].forEach(function (q) { q = at2(q[0], q[1]); cdust(c, t, 1.9, q[0], q[1], 7, 24, 0.3); });
   },
 });
 /* ---------- Quarry ---------- */
@@ -11264,7 +11273,7 @@ L.push({
     [[0.45, this.A], [1.95, this.Z]].forEach(function (z) { [0, 0.5, 1].forEach(function (u) { var q = mix2(z[1][0], z[1][1], u); cdust(c, t, z[0], q[0] * CK, q[1] * CK, 9, 32, 0.5); }); srocks(c, t, z[0], (z[1][0][0] + z[1][1][0]) / 2 * CK, (z[1][0][1] + z[1][1][1]) / 2 * CK, 7, 60, 0.5); });
     /* sweat, and one that comes last */
     if (run > 0.5) { var q = l[0]; for (var i = 0; i < 3; i++) { var v = (t * 3 + i / 3) % 1; c.globalAlpha = 1 - v; eoval(c, q[0] * CK - 12 - 14 * v, q[1] * CK - 44 - 8 * v + 14 * v * v, 2.6, 3.6, "#bfe9ff"); c.globalAlpha = 1; } for (i = 0; i < 4; i++) cdust(c, t, 0.95 + i * 0.18, me.L(0.95 + i * 0.18)[0][0] * CK, me.L(0.95 + i * 0.18)[0][1] * CK, 6, 20, 0.4); }
-    KIT.flash(c, t, 2.55, 391 * CK, 230 * CK, 60, "#fff3dc", 0.35);
+    KIT.flash(c, t, 2.55, ((this.Z[0][0] + this.Z[1][0]) / 2) * CK, ((this.Z[0][1] + this.Z[1][1]) / 2 - 5) * CK, 60, "#fff3dc", 0.35);
   },
   st: function (c, t) { var l = this.L(t); if (t < 0.36) ssign(c, l[0][0] * CK, (l[0][1] + 5.6) * CK, O(), 4, 1); else ssign(c, this.Z[0][0] * CK, (this.Z[0][1] + 5.6) * CK, O(), 10, sgup(t, 2.45, 0)); },
 });
@@ -11296,7 +11305,7 @@ var KSM;
 (function () {
 var SM = "#36264f", SM2 = "#241636", SML = "#6f5c97", SMP = "#f1e8ff", SIL = { nr: 1, sil: ["#3a2a54", "#1a1026"] }, SILC = { nr: 1, clip: 1, sil: ["#3a2a54", "#1a1026"] };
 var OW = ["foot", "o", "s"], FO = ["foot", "e", "s"], CAP = ["cap1", "o", "c", { nr: 1 }], O = function () { return CARDS.smoke.own || "#7b6a9c"; };
-var mz = function (x, y) { return [x * CK, y * CK]; }, S = KIT.seg, EZ = KIT.ez, up = function (t, a, b) { return EZ(S(t, a, b)); };
+var mz = cabs, S = KIT.seg, EZ = KIT.ez, up = function (t, a, b) { return EZ(S(t, a, b)); };
 /* pale slit eyes that glow; a = how far they are open */
 function meyes(c, p, z, a, f, g) { if (a <= 0.03) return; var G = c.createRadialGradient(p[0], p[1], 1, p[0], p[1], 17 * z); G.addColorStop(0, "rgba(214,190,255," + 0.6 * a + ")"); G.addColorStop(1, "rgba(214,190,255,0)"); c.fillStyle = G; c.fillRect(p[0] - 18 * z, p[1] - 18 * z, 36 * z, 36 * z); g = g || 5; [-1, 1].forEach(function (s) { c.save(); c.translate(p[0] + (s * g + 1.5 * (f || 1)) * z, p[1]); c.rotate(s * 0.32); c.scale(z, z * a); c.beginPath(); c.moveTo(-4.4, 0); c.quadraticCurveTo(0, -4, 4.4, 0); c.quadraticCurveTo(0, 2.6, -4.4, 0); c.fillStyle = SMP; c.fill(); c.restore(); }); }
 /* a dark pool on the ground */
@@ -11312,7 +11321,7 @@ function mshad(c, x, y, p) {
 }
 /* smoke of the new map over spaces, as its owner sees it, painted once for each set of spaces */
 function mcov(C, c, L) {
-  var k = L.join() + "|" + c.canvas.width + "|" + C.B[2]; C.cv = C.cv || {}; if (C.cv[k]) return C.cv[k]; var cv = document.createElement("canvas"), z = c.canvas.width / C.B[2], x; cv.width = c.canvas.width; cv.height = c.canvas.height; x = cv.getContext("2d"); x.setTransform(z * CK, 0, 0, z * CK, -C.B[0] * z, -C.B[1] * z); x.lineCap = x.lineJoin = "round";
+  var k = L.join() + "|" + coffk(C, c); C.cv = C.cv || {}; if (C.cv[k]) return C.cv[k]; var x = coff(C, c), cv = x.canvas;
   coverPaint(x, { cells: CMAP.cells.map(function (q, n) { return Object.assign({}, q, L.indexOf(n) >= 0 ? { smk: O(), see: 1 } : {}); }) }); return (C.cv[k] = cv);
 }
 /* the smoke fills the spaces step by step. G = [[spaces, start, length, from x, y in map units]]; every step lies over the ones before */
@@ -11586,7 +11595,7 @@ function fburn(c, n, t, t0, fr, Q) {
   Q = Q || {}; var p = CMAP.cells[n].p; FSPOT.map(function (f, i) { return [f, i]; }).filter(function (q) { return (q[0][1] > 9) === !!fr; }).sort(function (a, b) { return a[0][1] - b[0][1]; }).forEach(function (q) { var f = q[0], i = q[1], a = t0 + i * 0.045, h = t0 < 0 ? 1 : akf(t, [a, 0, a + 0.13, 1.75, a + 0.32, 1]); fflame(c, (p[0] + f[0]) * CK, (p[1] + f[1]) * CK, f[2] * Math.min(1, h * 1.4), t, i + n, h * (Q.h === undefined ? 1 : Q.h), Q.g || 0); });
 }
 /* L = [[spaces, start, length, from x, y in map units]] */
-function fshow(C, c, t, L) { if (!C.fa) return; var B = C.B; L.forEach(function (g) { var u = fseg(t, g[1], g[1] + g[2]), p = g[3] === undefined ? CMAP.cells[g[0][0]].p : [g[3], g[4]], R = g[0].length > 1 ? 480 : 120; if (u <= 0) return; c.save(); cpath(c, g[0]); c.clip(); if (u < 1) { c.beginPath(); c.ellipse(p[0] * CK, p[1] * CK, R * u, R * 0.8 * u, 0, 0, 6.283); c.clip(); } c.drawImage(C.fa, B[0], B[1], B[2], B[3]); c.restore(); }); }
+function fshow(C, c, t, L) { if (CMAP.show) return CMAP.show(L, t); if (!C.fa) return; var B = C.B; L.forEach(function (g) { var u = fseg(t, g[1], g[1] + g[2]), p = g[3] === undefined ? CMAP.cells[g[0][0]].p : [g[3], g[4]], R = g[0].length > 1 ? 480 : 120; if (u <= 0) return; c.save(); cpath(c, g[0]); c.clip(); if (u < 1) { c.beginPath(); c.ellipse(p[0] * CK, p[1] * CK, R * u, R * 0.8 * u, 0, 0, 6.283); c.clip(); } c.drawImage(C.fa, B[0], B[1], B[2], B[3]); c.restore(); }); }
 function fmass(c, Q, h, a) {
   Q = Q.filter(function (q) { return q[2] > 1; }); if (!Q.length || a <= 0) return; c.save(); c.globalAlpha *= a === undefined ? 1 : a; var k = Math.max(0, Math.min(1, h)), A = [BA.o, mapMix("#40343a", "#c93c16", Math.min(1, k * 1.5)), mapMix("#5b4c50", "#ff8a22", Math.min(1, k * 1.2)), "#ffe48a"];
   Q.forEach(function (q) { eoval(c, q[0], q[1], q[2] + 2, q[2] * 0.9 + 2, A[0]); }); Q.forEach(function (q) { eoval(c, q[0], q[1], q[2], q[2] * 0.9, A[1]); }); Q.forEach(function (q) { eoval(c, q[0] - q[2] * 0.1, q[1] - q[2] * 0.16, q[2] * 0.7, q[2] * 0.58, A[2]); }); if (k > 0.35) Q.forEach(function (q) { var r = q[2] * 0.6 * (k - 0.35) * 1.5; eoval(c, q[0], q[1] - q[2] * 0.1, r, r * 0.85, A[3]); }); c.restore();
@@ -11688,12 +11697,12 @@ function scorch(c, t, fr, t0) { RG.forEach(function (n, i) { var p = CMAP.cells[
 L.push({
   id: "spark-scorched-earth", n: "Scorched Earth", k: 2, T: 2.7, hit: 1.15, b: [368, 200, 188, 141], aft: { burnt: RG }, vs: ["When you play it", "An enemy moves through"],
   w: ["A high wave of fire rises at one side and rolls over the whole region. Behind it nothing is left but burnt ground, glowing cracks and ruins.", "An enemy sets foot on the burnt ground. The cracks flare up, and the embers tear a coin from it and throw it to you."],
-  cast: [], at: function () { return []; }, X: function (t, y) { return 352 + 250 * S(t, 0.4, 1.85) + 11 * Math.sin(y * 0.085 + 1) + 0.12 * (y - 270); }, H: function (x) { return 0.4 + (1.45 * (x - 352)) / 250; },
-  bk: function (c, t) { var B = this.B, i, y; if (t > 0.35 && this.fa) { c.save(); cpath(c, RG); c.clip(); if (t < 1.95) { c.beginPath(); c.moveTo(B[0] - 9, B[1]); for (i = 0; i <= 14; i++) { y = 200 + 10.1 * i; c.lineTo(this.X(t, y) * CK, y * CK); } c.lineTo(B[0] - 9, B[1] + B[3]); c.closePath(); c.clip(); } c.drawImage(this.fa, B[0], B[1], B[2], B[3]); c.restore(); } },
+  cast: [], at: function () { return []; }, /* the region: x from, to, y from, to (in the game the real one) */ BX: [352, 602, 196, 352], X: function (t, y) { var b = this.BX; return b[0] + (b[1] - b[0]) * S(t, 0.4, 1.85) + 11 * Math.sin(y * 0.085 + 1) + 0.12 * (y - (b[2] + b[3]) / 2); }, H: function (x) { return 0.4 + (1.45 * (x - this.BX[0])) / (this.BX[1] - this.BX[0]); },
+  bk: function (c, t) { var me = this, B = this.B, b = this.BX; if (t <= 0.35) return; var shape = function (c) { var i, y; c.beginPath(); c.moveTo((b[0] - 90) * CK, (b[2] - 20) * CK); for (i = 0; i <= 14; i++) { y = b[2] - 20 + ((b[3] - b[2] + 40) * i) / 14; c.lineTo(me.X(t, y) * CK, y * CK); } c.lineTo((b[0] - 90) * CK, (b[3] + 20) * CK); c.closePath(); }; if (CMAP.cut) return CMAP.cut(RG, t < 1.95 ? shape : 0); if (!this.fa) return; c.save(); cpath(c, RG); c.clip(); if (t < 1.95) { shape(c); c.clip(); } c.drawImage(this.fa, B[0], B[1], B[2], B[3]); c.restore(); },
   fx: function (c, t) {
     var me = this, B = this.B, C = CMAP.cells, i, y, Q, up1 = S(t, 0.2, 0.5), P = []; fsky(c, B, 0.75 * abump(t, 0.1, 0.5, 1.6, 2.1)); if (up1 <= 0 || t > 2) return;
     /* the front stands only on the spaces of the region */
-    for (y = 196; y < 352; y += 6.5) { var x = this.X(t, y), n = -1, m = 1e9; C.forEach(function (q, k) { var d = (q.p[0] - x) * (q.p[0] - x) + (q.p[1] - y) * (q.p[1] - y); if (d < m) { m = d; n = k; } }); P.push([x * CK, y * CK, RG.indexOf(n) >= 0]); }
+    for (y = this.BX[2]; y < this.BX[3]; y += 6.5) { var x = this.X(t, y), n = -1, m = 1e9; C.forEach(function (q, k) { var d = (q.p[0] - x) * (q.p[0] - x) + (q.p[1] - y) * (q.p[1] - y); if (d < m) { m = d; n = k; } }); P.push([x * CK, y * CK, RG.indexOf(n) >= 0]); }
     /* smoke and low flames behind it */
     Q = []; P.forEach(function (p, i) { if (p[2] && i % 2) Q.push([p[0] - 58 - 9 * KIT.rnd(i), p[1] - 24 - 10 * Math.sin(t * 5 + i), 15 * up1]); }); fmass(c, Q, 0.12, 0.72); P.forEach(function (p, i) { if (p[2]) fflame(c, p[0] - 27 - 9 * KIT.rnd(i + 3), p[1], 0.95, t, i + 5, 0.95 * up1); });
     /* the wave: high flames that lean forward */
@@ -11981,7 +11990,7 @@ L.push({
   },
 }); var Q;
 /* ---------- Root Bridge ---------- */
-var RBK, rk = function () { return RBK || (RBK = wayCurve([[287, 99], [320, 91], [353, 97]], 3)); }, RBH = function (i, n) { return 9 * Math.pow(Math.max(0, Math.sin((3.1416 * i) / (n - 1))), 0.6); };
+var RBK, rk = function () { if (CMAP.W) return CMAP.rk || (CMAP.rk = wayCurve(CMAP.W.map(function (n, i, L) { var p = CMAP.cells[n].p, q = CMAP.cells[L[i ? i - 1 : 1]].p, d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return i && i < L.length - 1 ? p : [p[0] + ((q[0] - p[0]) * 9) / d, p[1] + ((q[1] - p[1]) * 9) / d]; }), 3)); return RBK || (RBK = wayCurve([[287, 99], [320, 91], [353, 97]], 3)); }, RBH = function (i, n) { return 9 * Math.pow(Math.max(0, Math.sin((3.1416 * i) / (n - 1))), 0.6); };
 /* u = how far the roots reach from both ends (1 = they meet), l = leaves */
 var nbridge = function (c, u, l, t) {
   if (u <= 0) return; var K = rk(), n = K.length, A = ["#7d5532", "#96693d"], m = Math.min(1, u) * (n / 2), i, j, side = [[0, 1], [n - 1, -1]]; c.save(); c.scale(CK, CK); c.lineJoin = c.lineCap = "round";
@@ -11995,7 +12004,7 @@ L.push({
   w: "Thick roots burst out of both coasts and reach for each other over the water. They meet in the middle, twist together and grow leaves. Your units can walk across right away. The bridge stays for three turns.",
   cast: [CAP, OW], at: function (t) { var K = rk(), n = K.length, u = S(t, 1.5, 2.3), I = Math.round(u * (n - 1)), w = Math.sin(u * 22) * (u > 0 && u < 1), a = u <= 0 ? cp(0, 13, -2) : [K[I][0] * CK, (K[I][1] - RBH(I, n) - 1) * CK], b = cp(1, -6, -4), p = u < 0.12 ? mix2(cp(0, 13, -2), a, u / 0.12) : u > 0.9 ? mix2(a, b, (u - 0.9) / 0.1) : a; return [F(0, -8, 0), abf(p[0], p[1], 1, { y: -5 * Math.abs(w) - 13 * abump(t, 0.95, 1.04, 1.07, 1.2), r: 5 * (u > 0 && u < 1) })]; },
   bk: function (c, t) { var a = cp(0, 18, -13), b = cp(1, -15, -10); nbridge(c, KIT.ez(S(t, 0.2, 0.95)), up(t, 1, 1.5), t); [a, b].forEach(function (p) { cdust(c, t, 0.18, p[0], p[1], 8, 34, 0.45); ebitsAt(c, t, 0.18, p[0], p[1], 7, 50, 0.6, function (i) { cstone(c, 4 + (i % 3) * 2, "#6b4a2e"); }); }); },
-  fx: function (c, t) { var p = [320 * CK, 82 * CK]; KIT.ring(c, t, 0.94, p[0], p[1], 46, "#eaffd0", 0.35, 5); nbits(c, t, 0.94, p[0], p[1], 9, 60, 0.8); },
+  fx: function (c, t) { var K = rk(), k = K[K.length >> 1], p = [k[0] * CK, (k[1] - 8) * CK]; KIT.ring(c, t, 0.94, p[0], p[1], 46, "#eaffd0", 0.35, 5); nbits(c, t, 0.94, p[0], p[1], 9, 60, 0.8); },
 });
 /* ---------- Strangling Vines ---------- */
 var VG = [[13, "a"], [15, "b"]], VH = [1.02, 1.2, 1.62];
@@ -12071,7 +12080,7 @@ L.push({
   w: "In each of your regions a small tree shoots up, heavy with golden fruit. The fruit drops, turns into coins as it bounces and rolls home to your capital. 2g for every region.",
   cast: [CAP], at: function (t) { return [F(0, 0, 0, 1, { sy: 1 + 0.05 * abump(t, 2, 2.06, 2.1, 2.2), sx: 1 + 0.04 * abump(t, 2.05, 2.1, 2.15, 2.25) })]; },
   fx: function (c, t) {
-    var K = cp(0, 0, -4); BT.forEach(function (g) { var T = g[1], p = cp(g[0], 0, 2), u = sprout(t, 0.1 + T, 1.75 + T), i; fglow(c, p[0], p[1] - 60, 74 * u + 1, "255,214,90", 0.5 * abump(t, 0.4 + T, 0.62 + T, 0.95 + T, 1.2 + T)); ntree(c, p[0], p[1], 1.2, u, t, g[0], abump(t, 0.78 + T, 0.84 + T, 0.95 + T, 1.1 + T), t < 0.92 + T ? S(t, 0.42 + T, 0.72 + T) : 0); cdust(c, t, 0.1 + T, p[0], p[1], 6, 26, 0.4);
+    var K = cp(0, 0, -4); (this.BT || BT).forEach(function (g) { var T = g[1], p = cp(g[0], 0, 2), u = sprout(t, 0.1 + T, 1.75 + T), i; fglow(c, p[0], p[1] - 60, 74 * u + 1, "255,214,90", 0.5 * abump(t, 0.4 + T, 0.62 + T, 0.95 + T, 1.2 + T)); ntree(c, p[0], p[1], 1.2, u, t, g[0], abump(t, 0.78 + T, 0.84 + T, 0.95 + T, 1.1 + T), t < 0.92 + T ? S(t, 0.42 + T, 0.72 + T) : 0); cdust(c, t, 0.1 + T, p[0], p[1], 6, 26, 0.4);
       if (t >= 0.92 + T) for (i = 0; i < 4; i++) { var q = NFR[i], a = [p[0] + q[0] * 1.2, p[1] + q[1] * 1.2], b = [p[0] + (i - 1.5) * 20, p[1] + 6 + (i % 2) * 8], f = S(t, 0.92 + T, 1.1 + T), h = S(t, 1.1 + T, 1.26 + T), r = S(t, 1.3 + T + i * 0.04, 1.86 + T + i * 0.05); if (r >= 1) continue; if (f < 1) nfruit(c, a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f, 9); else { var e = r * r * (3 - 2 * r), m = r > 0 ? mix2(b, K, e) : b; scoin(c, m[0], m[1] - 13 * Math.sin(h * 3.1416) - 9 * Math.abs(Math.sin(r * 12)), 14 * (1 - 0.3 * e), r > 0 ? Math.cos(r * 20) : Math.cos(h * 6.28)); } } });
     fglow(c, K[0], K[1] - 24, 90, "255,214,90", 0.6 * abump(t, 1.86, 1.98, 2.1, 2.4)); KIT.burst(c, t, 1.9, K[0], K[1] - 20, ["#f2bf3e", "#fff3b8"], 10, 60, 0.5, 5); abnum(c, t, 1.92, K[0], K[1] - 62, "+8g");
   },
@@ -12082,12 +12091,14 @@ L.push({
   id: "nature-locust-swarm", n: "Locust swarm", k: 2, T: 2.7, hit: 1.15, b: [118, 212, 208, 156], own: [], aft: { eat: LC }, clear: [[262, 286, 15]],
   w: "A dark, humming cloud of locusts rolls over the region. Trees and flowers behind it are bare, only stripped branches are left. The income banner of the region is full of holes and pays nothing this turn.",
   cast: [FO], mx: function (t) { return akf(t, [0.05, 128, 0.45, 158, 1.75, 296, 2.25, 390]); }, at: function (t) { var a = abump(t, 1.05, 1.15, 1.5, 1.6); return [F(38, 8, 4, -1, { r: Math.sin(t * 30) * 7 * a, x: 4 * a, k: { "k-spear": [Math.sin(t * 26) * 30 * a, 28, 6] } })]; },
-  bk: function (c, t) { if (!this.fa) return; var B = this.B, x = (this.mx(t) - 14) * CK; c.save(); cpath(c, LC); c.clip(); c.beginPath(); c.rect(B[0] - 9, B[1] - 9, Math.max(0, x - B[0]), B[3] + 18); c.clip(); c.drawImage(this.fa, B[0], B[1], B[2], B[3]); c.restore(); },
-  N: function (c, t) { var p = [262 * CK, 289 * CK], h = S(this.mx(t), 250, 276); smap(c, p[0], p[1], 1.25, function (c) { IT.banner.f(c, 0, 2); }); if (h <= 0) return; [[-6, -20, 3.1], [5, -11, 3.5], [6.4, -21.6, 2.2], [-5.6, -11.4, 2.5], [0.6, -17, 2.7]].forEach(function (q, i) { var r = q[2] * Math.min(1, Math.max(0, h * 3 - i * 0.4)) * 1.25 * CK, x = p[0] + q[0] * 1.25 * CK, y = p[1] + q[1] * 1.25 * CK; if (r < 1) return; eoval(c, x, y, r + 1.6, r * 1.1 + 1.6, BA.o); c.save(); c.globalCompositeOperation = "destination-out"; eoval(c, x, y, r, r * 1.1, "#000"); c.restore(); }); },
+  /* in the game: the middle of the real region and how much wider it is, and the place of its banner (none = not seen) */ RX: [262, 285, 1], BN: [262, 289],
+  X: function (x) { return (this.RX[0] + (x - 262) * this.RX[2]) * CK; },
+  bk: function (c, t) { var B = this.B, x = this.X(this.mx(t) - 14); if (CMAP.cut) return CMAP.cut(LC, function (c) { c.beginPath(); c.rect(x - 4e3, B[1] - 400, 4e3, B[3] + 800); }); if (!this.fa) return; c.save(); cpath(c, LC); c.clip(); c.beginPath(); c.rect(B[0] - 9, B[1] - 9, Math.max(0, x - B[0]), B[3] + 18); c.clip(); c.drawImage(this.fa, B[0], B[1], B[2], B[3]); c.restore(); },
+  N: function (c, t) { if (!this.BN) return; var p = [this.BN[0] * CK, this.BN[1] * CK], h = S(this.mx(t), 250, 276); smap(c, p[0], p[1], 1.25, function (c) { IT.banner.f(c, 0, 2); }); if (h <= 0) return; [[-6, -20, 3.1], [5, -11, 3.5], [6.4, -21.6, 2.2], [-5.6, -11.4, 2.5], [0.6, -17, 2.7]].forEach(function (q, i) { var r = q[2] * Math.min(1, Math.max(0, h * 3 - i * 0.4)) * 1.25 * CK, x = p[0] + q[0] * 1.25 * CK, y = p[1] + q[1] * 1.25 * CK; if (r < 1) return; eoval(c, x, y, r + 1.6, r * 1.1 + 1.6, BA.o); c.save(); c.globalCompositeOperation = "destination-out"; eoval(c, x, y, r, r * 1.1, "#000"); c.restore(); }); },
   fx: function (c, t) {
-    this.N(c, t); var X = this.mx(t) * CK, y = 285 * CK, a = 1 - S(t, 2.1, 2.4), Q = [], i; for (i = 0; i < 22; i++) { var v = i / 21, q = (KIT.rnd(i + 4) - 0.5) * 2; Q.push([X + q * 62 + 12 * Math.sin(t * 5 + i), y - 128 + 226 * v + 10 * Math.cos(t * 6 + i * 2), 25 + 11 * KIT.rnd(i + 9)]); }
+    this.N(c, t); var X = this.X(this.mx(t)), y = this.RX[1] * CK, a = 1 - S(t, 2.1, 2.4), Q = [], i; for (i = 0; i < 22; i++) { var v = i / 21, q = (KIT.rnd(i + 4) - 0.5) * 2; Q.push([X + q * 62 + 12 * Math.sin(t * 5 + i), y - 128 + 226 * v + 10 * Math.cos(t * 6 + i * 2), 25 + 11 * KIT.rnd(i + 9)]); }
     [["#2c2a16", 0.5, 1.12, 0], ["#211f10", 0.55, 0.74, 3]].forEach(function (k) { if (a <= 0) return; c.save(); c.globalAlpha = k[1] * a; c.fillStyle = k[0]; c.beginPath(); Q.forEach(function (q) { var R = q[2] * k[2]; c.moveTo(q[0] + k[3] + R, q[1] + k[3]); c.ellipse(q[0] + k[3], q[1] + k[3], R, R * 0.86, 0, 0, 6.283); }); c.fill(); c.restore(); }); nbugs(c, t, X, y - 12, 84, 132, 96, a); nbugs(c, t * 1.2, X - 8, y - 12, 130, 140, 22, a);
-    LC.forEach(function (n) { var p = cp(n, 0, -8), k = (p[0] / CK - 128) / 180; ebitsAt(c, t, 0.35 + k * 1.3, p[0], p[1], 8, 80, 0.9, function (i) { nleaf(c, 0, 0, 0.8, 0, i % 2 ? "#5fae44" : "#8a9a3a"); }); });
+    var me = this; LC.forEach(function (n) { var p = cp(n, 0, -8), k = ((p[0] / CK - me.RX[0]) / me.RX[2] + 134) / 180; ebitsAt(c, t, 0.35 + k * 1.3, p[0], p[1], 8, 80, 0.9, function (i) { nleaf(c, 0, 0, 0.8, 0, i % 2 ? "#5fae44" : "#8a9a3a"); }); });
   },
   st: function (c, t) { if (t >= 2.7) this.N(c, t); },
 });
@@ -12106,6 +12117,8 @@ L.push({
   st: function (c, t) { if (t >= 2.4) this.R(c, t, 1); },
 });
 /* ---------- Verdant growth ---------- */
+/* the open flower stands still for a moment: painted once */
+var VBP = null; function VBUD(c, x, y, z) { if (!VBP) { VBP = document.createElement("canvas"); VBP.width = 360; VBP.height = 240; var g = VBP.getContext("2d"); g.lineCap = g.lineJoin = "round"; g.setTransform(4, 0, 0, 4, 180, 190); nbud(g, 0, 0, 1, 1, 0); KIT.orb(g, 0, -22, 7, "#b7f26a"); nbud(g, 0, 0, 1, 1, 1); } c.drawImage(VBP, x - 45 * z, y - 47.5 * z, 90 * z, 60 * z); }
 var VR = [[14, 5, 0.75, 8], [14, 6, 0.8, -8], [14, 13, 0.78, 10], [14, 15, 0.72, -6], [14, 26, 0.82, 8], [5, 0, 1.15, 10], [6, 1, 1.2, 10], [5, 4, 1.18, -10], [13, 12, 1.16, 8]], VB = [0, 1, 4, 5, 6, 12, 13, 14, 15, 26];
 L.push({
   id: "nature-verdant-growth", n: "Verdant growth", k: 3, T: 3.3, hit: 1.75, b: [186, 66, 304, 228], bare: [14],
@@ -12113,11 +12126,11 @@ L.push({
   cast: [CAP, OW], at: function (t) { return [F(0, 0, 0, 1, { sy: 1 + 0.02 * Math.sin(t * 50) * abump(t, 0.9, 1.2, 1.5, 1.7) }), F(6, 14, 0, -1, hop(t, 0.98))]; },
   T0: function (n) { var q = VR.find(function (r) { return r[1] === n; }); return n === 14 ? 0.15 : q[2] + 0.42; },
   bk: function (c, t) {
-    var me = this, out = 1 - S(t, 2.6, 3.2), i; if (out <= 0) return; VB.forEach(function (n) { var T = me.T0(n), a = S(t, T - 0.15, T + 0.3) * out, p = cp(n, 0, -9); if (a <= 0) return; c.save(); cpath(c, [n]); c.clip(); fglow(c, p[0], p[1], 90, "120,255,90", 0.85 * a); c.fillStyle = "rgba(120,235,90," + 0.22 * a + ")"; c.fillRect(p[0] - 110, p[1] - 100, 220, 200); c.restore(); });
+    var me = this, out = 1 - S(t, 2.6, 3.2), i; if (out <= 0) return; VB.forEach(function (n) { var T = me.T0(n), a = S(t, T - 0.15, T + 0.3) * out, p = cp(n, 0, -9); if (a <= 0) return; var G = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], 90); [[0, 0.85], [0.45, 0.425], [1, 0]].forEach(function (q) { G.addColorStop(q[0], "rgba(120,255,90," + q[1] * a + ")"); }); cpath(c, [n]); c.fillStyle = G; c.fill(); c.fillStyle = "rgba(120,235,90," + 0.22 * a + ")"; c.fill(); });
     VR.forEach(function (r) { var u = KIT.ez(S(t, r[2], r[2] + 0.5)), A = cp(r[0], 0, 0), Z = cp(r[1], 0, 0), m = mix2(A, Z, 0.5), d = [Z[1] - A[1], A[0] - Z[0]], l = Math.hypot(d[0], d[1]) || 1, P = bcurve(A, [m[0] + (d[0] / l) * r[3] * 3, m[1] + (d[1] / l) * r[3] * 3], Z, 18, u); if (P.length < 2 || u <= 0) return; c.save(); c.globalAlpha = out; [["rgba(40,30,18,.55)", 26, 4], ["#6f9a42", 21, 0], ["#5b4426", 13, 0], ["#8a6a3c", 6, -2.4]].forEach(function (q) { KIT.trail(c, P.map(function (p) { return [p[0], p[1] + q[2]]; }), q[0], q[1]); }); var e = P[P.length - 1]; if (u < 1) fglow(c, e[0], e[1], 44, "170,255,120", 0.95); c.restore(); });
   },
   fx: function (c, t) {
-    var me = this, o = cp(14, 0, 0); fflash(c, t, 0.4, o[0], o[1], 90, 0.4); KIT.ring(c, t, 0.62, o[0], o[1], 120, "#d8ffb0", 0.6, 7); VB.slice().sort(function (a, b) { return CMAP.cells[a].p[1] - CMAP.cells[b].p[1]; }).forEach(function (n) { var T = me.T0(n), p = cp(n, 0, n ? 0 : 15), big = n === 14 ? 1.5 : 1.12, z = big * sprout(t, T, 2.62), op = akf(t, [T + 0.22, 0, T + 0.4, 1.15, T + 0.5, 1, 2.3, 1, 2.52, 0]); if (z <= 0) return; fglow(c, p[0], p[1] - 18, 60 * op + 1, "210,255,130", 0.85 * op); [-1, 1].forEach(function (s) { c.save(); c.translate(p[0], p[1] + 2); c.scale(s, 1); nleaf(c, 4, 0, 1.3 * z, -0.25); c.restore(); }); nbud(c, p[0], p[1], z, op, 0); if (op > 0.2) KIT.orb(c, p[0], p[1] - 22 * z * Math.min(1, op), 7 * z * Math.min(1, op), "#b7f26a"); nbud(c, p[0], p[1], z, op, 1); cdust(c, t, T, p[0], p[1], 5, 20, 0.4); nbits(c, t, T + 0.3, p[0], p[1] - 26, 5, 44, 0.8); });
+    var me = this, o = cp(14, 0, 0); fflash(c, t, 0.4, o[0], o[1], 90, 0.4); KIT.ring(c, t, 0.62, o[0], o[1], 120, "#d8ffb0", 0.6, 7); VB.slice().sort(function (a, b) { return CMAP.cells[a].p[1] - CMAP.cells[b].p[1]; }).forEach(function (n) { var T = me.T0(n), p = cp(n, 0, n ? 0 : 15), big = n === 14 ? 1.5 : 1.12, z = big * sprout(t, T, 2.62), op = akf(t, [T + 0.22, 0, T + 0.4, 1.15, T + 0.5, 1, 2.3, 1, 2.52, 0]); if (z <= 0) return; fglow(c, p[0], p[1] - 18, 60 * op + 1, "210,255,130", 0.85 * op); [-1, 1].forEach(function (s) { c.save(); c.translate(p[0], p[1] + 2); c.scale(s, 1); nleaf(c, 4, 0, 1.3 * z, -0.25); c.restore(); }); if (op === 1) VBUD(c, p[0], p[1], z); else { nbud(c, p[0], p[1], z, op, 0); if (op > 0.2) KIT.orb(c, p[0], p[1] - 22 * z * Math.min(1, op), 7 * z * Math.min(1, op), "#b7f26a"); nbud(c, p[0], p[1], z, op, 1); } cdust(c, t, T, p[0], p[1], 5, 20, 0.4); nbits(c, t, T + 0.3, p[0], p[1] - 26, 5, 44, 0.8); });
   },
 });
 var ORD = ["nature-verdant-growth", "nature-strangling-vines", "nature-hunted", "nature-sinkhole", "nature-brambles", "nature-ambush", "nature-summon-storm", "nature-root-bridge", "nature-whirlpool", "nature-locust-swarm", "nature-bountiful-harvest", "nature-scavenge", "nature-forage"];

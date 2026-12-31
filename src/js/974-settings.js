@@ -13,7 +13,7 @@ var SNDKINDS = [
   ["move", "Move and unit sounds"],
   ["ui", "Menu and interface sounds"],
 ];
-var SETST = { on: true, vol: 0.6, kinds: {}, gest: false, deckAt: -9999, mob: "auto", mobsz: "normal", anim: "normal", skipfx: false, confirm: false, cb: false, mobfast: true, reduce: false, mus: "auto", musv: 0.5, musdk: true, tips: true, tipd: {}, fxl: "auto", fxn: "auto", umnext: false, keys: {}, enh: null, dcard: null, ddeal: null, dscr: null };
+var SETST = { on: true, vol: 0.6, kinds: {}, gest: false, deckAt: -9999, mob: "auto", mobsz: "normal", anim: "normal", skipfx: false, confirm: false, cb: false, mobfast: true, reduce: false, mus: "auto", musv: 0.5, musdk: true, tips: true, tipd: {}, fxl: "auto", fxn: "auto", umnext: false, keys: {}, enh: null, dcard: null, ddeal: null, dscr: null, cscn: null };
 var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
 (function () {
   try {
@@ -34,6 +34,7 @@ var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
       if (typeof s.enh === "boolean") SETST.enh = s.enh;
       if (typeof s.dcard === "boolean") SETST.dcard = s.dcard;
       if (typeof s.ddeal === "boolean") SETST.ddeal = s.ddeal;
+      if (typeof s.cscn === "boolean") SETST.cscn = s.cscn;
       if (typeof s.dscr === "boolean") SETST.dscr = s.dscr;
       if (s.keys && typeof s.keys === "object") SETST.keys = s.keys;
       SETST.reduce = !!s.reduce;
@@ -51,7 +52,7 @@ var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
 })();
 function setSave() {
   try {
-    localStorage.setItem("realm-settings", JSON.stringify({ on: SETST.on, vol: SETST.vol, kinds: SETST.kinds, mob: SETST.mob, mobsz: SETST.mobsz, anim: SETST.anim, skipfx: SETST.skipfx, confirm: SETST.confirm, cb: SETST.cb, mobfast: SETST.mobfast, reduce: SETST.reduce, mus: SETST.mus, musv: SETST.musv, musdk: SETST.musdk, tips: SETST.tips, tipd: SETST.tipd, fxl: SETST.fxl, fxn: SETST.fxn, umnext: SETST.umnext, keys: SETST.keys, enh: SETST.enh, dcard: SETST.dcard, ddeal: SETST.ddeal, dscr: SETST.dscr }));
+    localStorage.setItem("realm-settings", JSON.stringify({ on: SETST.on, vol: SETST.vol, kinds: SETST.kinds, mob: SETST.mob, mobsz: SETST.mobsz, anim: SETST.anim, skipfx: SETST.skipfx, confirm: SETST.confirm, cb: SETST.cb, mobfast: SETST.mobfast, reduce: SETST.reduce, mus: SETST.mus, musv: SETST.musv, musdk: SETST.musdk, tips: SETST.tips, tipd: SETST.tipd, fxl: SETST.fxl, fxn: SETST.fxn, umnext: SETST.umnext, keys: SETST.keys, enh: SETST.enh, dcard: SETST.dcard, ddeal: SETST.ddeal, dscr: SETST.dscr, cscn: SETST.cscn }));
   } catch (e) {}
 }
 /* true when a sound of this kind may play now */
@@ -189,6 +190,7 @@ function setDraw(B) {
     '<label class="setrow"><input type="checkbox" id="set-enh"> Enhanced visuals</label>' +
     '<p class="hint2">New graphics for units and castles, with animations for their moves, attacks and abilities. Off keeps the classic look with emoji tokens. This only changes your own screen.</p>' +
     '<label class="setrow"><input type="checkbox" id="set-dcard"> New cards</label>' +
+    '<label class="setrow"><input type="checkbox" id="set-cscn"> New card effects</label>' +
     '<label class="setrow"><input type="checkbox" id="set-ddeal"> New drawing and discarding</label>' +
     '<label class="setrow"><input type="checkbox" id="set-dscr"> Deck screen</label>' +
     '<p class="hint2">New cards gives the cards of every deck their own look. New drawing and discarding gives every deck its own scene when cards come into or leave your hand. Deck screen makes the hand area, the bars, the side panel, the pop-ups and your half of the battle window of the material of your deck, and gives the menus, the lobby and the Codex a new look. All three only change your own screen.</p>' +
@@ -247,6 +249,7 @@ function setDraw(B) {
   });
   enhSettings();
   dcSettings();
+  csSettings();
   document.getElementById("set-on").checked = SETST.on;
   document.getElementById("set-vol").value = Math.round(SETST.vol * 100);
   document.getElementById("set-volv").textContent = Math.round(SETST.vol * 100) + "%";
