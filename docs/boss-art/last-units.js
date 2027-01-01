@@ -42,11 +42,11 @@ function lmix(A, B, u) {
 function lbits(c, t, t0, x, y, n, sp, dur, w) { c.save(); c.translate(0, ARG); bbits(c, t, t0, x, y - ARG, n, sp, dur, function (i) { c.fillStyle = i % 2 ? "#74492a" : "#a4703f"; c.strokeStyle = BA.o; c.lineWidth = 1.8; c.beginPath(); c.rect(-w, -3, w * 2, 6); c.fill(); c.stroke(); }); c.restore(); }
 /* v = shape or version for an entry with vs (Juggernaut: ram, trebuchet). S = the scene (S.z = size of the attacker, S.x, S.y = where it hits) */
 function lastOf(id, v) {
-  var L = LAST[id].vs ? LAST[id].vs[v || 0] : LAST[id], D = DIE[id], F = L.fall, B = null, BS = 0, NOS = { x: ART, y: ARG - 40, z: 1, ca: "#3f8fe0", cd: "#d8574d" }, last = NOS, hide = L.hide || [];
+  var L = LAST[id].vs ? LAST[id].vs[v || 0] : LAST[id], D = DIE[id], F = L.fall, B = null, BS = 0, NOS = { x: ART, y: ARG - 40, z: 1, xs: [ART], ht: [L.hit], ca: "#3f8fe0", cd: "#d8574d" }, last = NOS, hide = L.hide || [];
   /* the pose at the moment of the fall */
   var bp = function (S) { if (!B || BS !== S) { BS = S; B = L.own ? {} : L.at(F, S); } return B; };
   var me = {
-    n: L.n, hit: L.hit, over: 2, pre: L.pre, grab: L.grab, hurt: L.hurt, L: L, end: L.end || F + (D.t || 1.2) + 0.2,
+    n: L.n, hit: L.hit, lag: L.lag, over: 2, pre: L.pre, grab: L.grab, hurt: L.hurt, L: L, end: L.end || F + (D.t || 1.2) + 0.2,
     at: function (t, S) {
       last = S = S || last;
       if (L.own || t < F) return L.at(t, S);

@@ -136,7 +136,7 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
 </div></section>
 <section class="band" id="last"><div class="in">
  <h2>Last attacks</h2>
- <p>What a unit does when it dies in a battle but still has its attack. It stays where it stands, badly hurt, gives everything it has once more and then falls. Ready: the ten normal units, the castles, the 11 elites and the Abomination, the nine dungeon guardians and the four animal spirits. The Juggernaut has one for each shape, the Archmage one for all schools. The world bosses, the First Guardian and the Faceless One come next. Nothing of this is in the game yet. Until you say so the game uses the normal attack with a wounded look.</p>
+ <p>What a unit does when it dies in a battle but still has its attack. It stays where it stands, badly hurt, gives everything it has once more and then falls. Ready: the ten normal units, the castles, the 11 elites and the Abomination, the nine dungeon guardians, the four animal spirits, all 19 world bosses, the First Guardian and the four stages of the Faceless One. The Juggernaut has one for each shape, the Archmage one for all schools, the Pale Eclipse the same one by day and by night. Worldbound bosses do the same thing, only bigger. Nothing of this is in the game yet. Until you say so the game uses the normal attack with a wounded look.</p>
  <div class="tools">
   <div class="row names" id="l-u"></div>
   <div class="two">
@@ -147,6 +147,8 @@ button:focus-visible,.fig:focus-visible{outline:3px solid #fff;outline-offset:2p
   <div class="row"><button class="go" id="lgo">Play both</button><button id="lall">Play all, one after another</button></div>
   <div class="row" id="l-g"><b>Guardian</b></div>
   <div class="row" id="l-z"><b>Highest die</b></div>
+  <div class="row" id="l-b"><b>Version</b></div>
+  <div class="row" id="l-n"><b>How many targets</b></div>
   <div class="row" id="l-d"><b>Target</b></div>
   <div class="row" id="l-r"><b>The roll</b></div>
   <div class="row" id="l-s"><b>Speed</b></div>
@@ -361,16 +363,16 @@ for(const k of "ad")names("f-"+k,i=>{FS[k]=i;fight(1)},EL);
 [["t",[["Day",0],["Night",1]]],["g",SIDE],["z",DICE],["c",SCH],["j",JSH],["b",VER],["n",[["1",1],["3",3]]],["r",RR],["s",[["Normal",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{FS[k]=v;fight(1)};$("f-"+k).append(b)}));
 $("fgo").onclick=()=>fight(1);fight(0);
 /* ---- last attacks beside the normal ones ---- */
-const LS={u:"foot",d:"monster",r:"hit",s:1,g:"n",z:12,all:0},LU=Object.keys(LAST).flatMap(i=>LAST[i].vs?LAST[i].vs.map((_,v)=>i+":"+v):[i]);let LT=0;
-const lastPlay=p=>{clearTimeout(LT);for(const k of "udrsgz")for(const b of $("l-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(LS[k])));
-const [u,w]=LS.u.split(":"),v=+w||0,L=LAST[u].vs?LAST[u].vs[v]:LAST[u],G=isG(u)&&!UNITART[u].sp;$("l-g").style.display=G?"":"none";$("l-z").style.display=isG(u)?"":"none";
+const LS={u:"foot",d:"monster",r:"hit",s:1,g:"n",z:12,b:0,n:1,all:0},LU=Object.keys(LAST).flatMap(i=>LAST[i].vs?LAST[i].vs.map((_,v)=>i+":"+v):[i]);let LT=0;
+const lastPlay=p=>{clearTimeout(LT);for(const k of "udrsgzbn")for(const b of $("l-"+k).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(LS[k])));
+const [u,w]=LS.u.split(":"),W=isW(u),F=isF(u),v=W?LS.b:+w||0,L=LAST[u].vs?LAST[u].vs[v]:LAST[u],G=isG(u)&&!UNITART[u].sp;$("l-b").style.display=W?"":"none";$("l-n").style.display=isB(u)?"":"none";$("l-g").style.display=G||F?"":"none";$("l-g").classList.toggle("noc",F);$("l-z").style.display=isG(u)?"":"none";
 $("lsay").textContent=`The ${nm(u)} ${L.n}. ${L.e||`Then it ${DIE[u].n}.`}`;
-const o={a:u,d:LS.d,ca:G?gc(LS.g,"#3f8fe0",u):"#3f8fe0",cd:"#d8574d",res:LS.r,va:v,za:zz(u,LS.z),zd:zz(LS.d,LS.z)},a=lastScene($("lsvg"),$("lcv"),o),b=atkScene($("nsvg"),$("ncv"),Object.assign({wd:26},o));
+const o={a:u,d:LS.d,n:LS.n,ca:F?fcol(LS.g,"#3f8fe0"):W?"none":G?gc(LS.g,"#3f8fe0",u):"#3f8fe0",cd:"#d8574d",res:LS.r,va:v,za:isB(u)?W&&LS.b?BZW:BZ:zz(u,LS.z),zd:isB(LS.d)?BZ:zz(LS.d,LS.z)},a=lastScene($("lsvg"),$("lcv"),o),b=atkScene($("nsvg"),$("ncv"),Object.assign({wd:26},o));
 for(const e of [$("lsc"),$("ncv").parentNode])e.classList.toggle("wet",[u,LS.d].some(i=>i==="warship"||i==="maelstrom"));
 if(p){play($("lcv"),a,LS.s);play($("ncv"),b,LS.s);if(LS.all)LT=setTimeout(()=>{const i=LU.indexOf(LS.u)+1;if(i>=LU.length){LS.all=0;return}LS.u=LU[i];lastPlay(1)},still.matches?2500:(a.len/LS.s+.5)*1000)}else{fit($("lcv"));fit($("ncv"));a.draw(0);b.draw(0)}};
 const lbtn=(k,t,v)=>{const b=document.createElement("button");b.textContent=t;b.dataset.v=v;b.onclick=()=>{LS[k]=v;LS.all=0;lastPlay(1)};$("l-"+k).append(b)};
-[["Units",i=>!UNITART[i].ct&&!isE(i)&&!isG(i)&&i!=="abomination"],["Castles",i=>UNITART[i].ct&&!isE(i)],["Elites",i=>isE(i)||i==="abomination"],["Guardians",i=>isG(i)&&!UNITART[i].sp],["Animal spirits",i=>UNITART[i].sp]].forEach(([t,f])=>{const h=document.createElement("b");h.textContent=t;$("l-u").append(h);LU.filter(i=>f(i.split(":")[0])).forEach(i=>{const [u,v]=i.split(":");lbtn("u",nm(u)+(v?", "+JSH[v][0].toLowerCase():""),i)})});
-[["g",SIDE],["z",DICE],["d",[["Foot Soldier","foot"],["Monster","monster"],["Warship","warship"],["Hydra","hydra"],["Castle","castle"]]],["r",RR],["s",[["Normal",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>lbtn(k,t,v)));
+[["Units",i=>!UNITART[i].ct&&!isE(i)&&!isG(i)&&!isB(i)&&!isT(i)&&i!=="abomination"],["Castles",i=>UNITART[i].ct&&!isE(i)],["Elites",i=>isE(i)&&!isT(i)||i==="abomination"],["Guardians",i=>isG(i)&&!UNITART[i].sp||isF(i)],["Animal spirits",i=>UNITART[i].sp],["The Faceless One",isT],["World bosses",isW]].forEach(([t,f])=>{const h=document.createElement("b");h.textContent=t;$("l-u").append(h);LU.filter(i=>f(i.split(":")[0])).forEach(i=>{const [u,v]=i.split(":");lbtn("u",nm(u)+(v?", "+JSH[v][0].toLowerCase():""),i)})});
+[["g",SIDE],["z",DICE],["d",[["Foot Soldier","foot"],["Monster","monster"],["Warship","warship"],["Hydra","hydra"],["Castle","castle"],["Mountain Warden","stone"]]],["b",VER],["n",[["1",1],["3",3]]],["r",RR],["s",[["Normal",1],["Slow",.35]]]].forEach(([k,l])=>l.forEach(([t,v])=>lbtn(k,t,v)));
 $("lgo").onclick=()=>{LS.all=0;lastPlay(1)};$("lall").onclick=()=>{LS.all=1;LS.u=LU[0];lastPlay(1)};lastPlay(0);
 /* the map picture is 1160 x 1050; the spaces are traced from it */
 const MW=1160,SG={land:{box:[360,214,500,420],from:[612,468],enter:[395,560],at:[512,574],to:5,out:[[498,212],[525,212],[585,268],[655,242],[690,252],[705,358],[778,358],[825,415],[815,470],[780,494],[776,562],[696,584],[688,602],[583,632],[562,616],[478,620],[446,585],[460,482],[422,468],[408,385],[437,335],[443,255]],sp:[[[498,212],[525,212],[585,268],[575,357],[555,362],[437,320],[443,255]],[[590,268],[655,242],[690,252],[705,358],[682,383],[576,355]],[[707,362],[778,358],[825,415],[815,470],[780,492],[684,465],[680,388]],[[684,470],[780,494],[776,562],[696,584],[650,502]],[[586,515],[648,502],[692,586],[688,600],[583,632],[562,612]],[[460,482],[533,467],[582,515],[560,618],[478,620],[446,585]],[[437,335],[553,362],[530,465],[460,480],[422,468],[408,385]]]},
