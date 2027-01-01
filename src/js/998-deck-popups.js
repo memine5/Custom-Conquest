@@ -118,7 +118,12 @@ function dspFrame(el) {
   try {
     dspPic(key, q.D, q.k, q.w, h, L, function (url, d) {
       if (el.__dsp !== q || q.key !== key || !DSP.on) return;
-      el.style.borderImage = "url(" + url + ") " + Math.round((DSKM + DSPE) * d) + (tall ? " / " : " fill / ") + (DSKM + DSPE) + "px / " + DSKM + "px" + (tall ? " stretch round" : "");
+      /* important: the shrunk copy of the game (scripts/build.js) joins the border rules of .dlpi to one "border: ... !important", and that one takes any weaker border image away */
+      el.style.setProperty(
+        "border-image",
+        "url(" + url + ") " + Math.round((DSKM + DSPE) * d) + (tall ? " / " : " fill / ") + (DSKM + DSPE) + "px / " + DSKM + "px" + (tall ? " stretch round" : ""),
+        "important",
+      );
       el.classList.add("dlpi");
       el.classList.toggle("dlpt", tall);
     });
@@ -274,7 +279,7 @@ function dspStop() {
     var q = el.__dsp;
     delete el.__dsp;
     delete el.dataset.dlk;
-    el.style.borderImage = "";
+    el.style.removeProperty("border-image");
     el.classList.remove("dlp", "dlpi", "dlpt", "dlup", "dlp-" + ((q && q.k) || "no"));
   });
   dspBox().forEach(function (b) {
