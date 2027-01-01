@@ -4045,9 +4045,7 @@ function spaceFx(n) {
   return out;
 }
 function renderBuy() {
-  var B = document.getElementById("buy"),
-    bh = document.getElementById("bhint");
-  B.innerHTML = "";
+  var bh = document.getElementById("bhint");
   var ph = PH[G.ph],
     can = ph === "Recruit" || ph === "Setup",
     bx = document.getElementById("buybox"),
@@ -4070,42 +4068,7 @@ function renderBuy() {
           : "Select a castle space, then buy.")
     : "Units can be bought in the Setup and Recruit phases." +
       (window.matchMedia && window.matchMedia("(hover:hover)").matches ? " Hover a unit to see what it does." : "");
-  roster()
-    .filter(function (d) {
-      return d.cost > 0 && !d.elite && d.id !== "castle";
-    })
-    .forEach(function (d) {
-      var b = document.createElement("button");
-      b.type = "button";
-      var bq = can && BATCH > 1 && d.id !== "castle" ? batchQuote(d, acting, BATCH) : null;
-      b.textContent =
-        (d.icon || "\u2694\ufe0f") +
-        " " +
-        d.name +
-        (bq && bq.n > 0 ? " \u00d7" + bq.n : "") +
-        " \u00b7 \u2764" +
-        d.hp +
-        " \u00b7 " +
-        (bq && bq.n > 0 ? bq.gold : priceFor(d, acting)) +
-        "g" +
-        (d.elite ? " + \u2728" : "");
-      if (d.elite) b.textContent = "\u2605 " + b.textContent;
-      var eerr = d.elite && can ? eliteBuyErr(d, acting) : "";
-      var off = !can || G.gold[acting] < priceFor(d, acting) || !!eerr;
-      b.setAttribute("aria-disabled", String(off));
-      if (off) b.className = "dis";
-      b.addEventListener("click", function () {
-        hideTip();
-        if (off) {
-          bmsg = can ? eerr || F[acting].name + " can\u2019t afford a " + d.name + "." : "";
-          render();
-          return;
-        }
-        buy(d.id);
-      });
-      tipOn(b, uTipBuy(d));
-      B.appendChild(b);
-    });
+  /* the pictures come from 998-shop */
 }
 function maxHp(u) {
   if (hasSt(u,"Frail")) return 1;

@@ -62,6 +62,6 @@ G().elites=true;G().art[1]=1;G().gold[1]=200;G().ph=5;
 D.perform({a:"sbspawn",def:"foot",o:2,n:1,at:A,as:2});
 {const rt=w.document.getElementById('eliterow');ok(rt&&rt.querySelectorAll('button').length>=8,'Elites section lists the elites when you hold an artifact');
 const mb=[...w.document.querySelectorAll('#buy button')].map(b=>b.textContent).join('|');ok(!/Juggernaut|Raider/.test(mb),'elites are not in the main unit list');
-G().art[1]=0;D.perform({a:"sbspawn",def:"foot",o:2,n:1,at:A,as:2});ok(!w.document.getElementById('eliterow'),'no Elites section without an artifact');}
+G().art[1]=0;delete G().rcp;D.perform({a:"sbspawn",def:"foot",o:2,n:1,at:A,as:2});ok(!w.document.getElementById('eliterow'),'no Elites section without an artifact');}
 ok(!errs.length,'no page errors '+errs.slice(0,2).join(';'));
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

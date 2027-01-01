@@ -19,12 +19,12 @@ var DSPQ = [
   ["#spellbook .arbox", "arcana", "panel"],
   ["#polwin .pwbox,#achoice .acbox,#evpop,.trophypop,#chrend", "own", "pop"],
   ["#upop,#cd-fx,#fxmenu,.fxconf,.incbox,.betbox,#ddbar,#chbar,#pickbar,#fxtiles,#jbar,#bkbar,#pabook,.papop,#cargopick,#artpop,#hidpop,#bsum:not(.betbar),#rtpop,#ilp,#awaypop>div,#amokbar,#rtbar,#rfbar,#pkbar", "own", "panel"],
-  ["#rwbar,#mobsheet,#mkbox", "own", ""],
+  ["#rwbar,#mobsheet,#mkbox,#rlbox", "own", ""],
   ["#utip,#fxtip,.fxtip,#mvtip,#fxbanner,#mpick,#chattoast,.menulist,#keymsg,#mkhint,#rndbar,.arwait,#dmgcam", "own", "tip"],
 ];
 var DSPTOP = ".ov,.dkv,.arena,.cpstack,#achoice,#seatpick,#crpop,#polwin,#awaypop,#chrov,#crbook,#intro";
 var DSPNO =
-  ".hcard button,.ust,.usl,.usx,.lcard button,.swr button,.botrow button,.dkbtn,.clbtn,.dkpo,.dktiles button,.glchips button,.hpchips button,.artile,.ftlk,.lnk,.crpcard,button.card,.chc,[role=switch],.stp,.lsw *,.mkw button,.sandbtn,#l-pvw *,.rdy,.tpl,.cxjump,.pkx";
+  ".hcard button,.sht,.shm,.ust,.usl,.usx,.lcard button,.swr button,.botrow button,.dkbtn,.clbtn,.dkpo,.dktiles button,.glchips button,.hpchips button,.artile,.ftlk,.lnk,.crpcard,button.card,.chc,[role=switch],.stp,.lsw *,.mkw button,.sandbtn,#l-pvw *,.rdy,.tpl,.cxjump,.pkx";
 var DSPSEL = "";
 function dspLook(el, w) {
   if (w === "own") return DSP.own;

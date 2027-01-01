@@ -73,9 +73,11 @@ function batchCtl() {
     var r = rb.apply(this, arguments);
     try {
       var h = document.getElementById("buybatch");
-      if (h) {
+      var ph = PH[G.ph],
+        key = BATCH + (ph === "Recruit" || ph === "Setup" ? "on" : "");
+      if (h && (h.__k !== key || !h.firstChild)) {
+        h.__k = key;
         h.innerHTML = "";
-        var ph = PH[G.ph];
         if (ph === "Recruit" || ph === "Setup") {
           var row = mk("div", null, "batchrow");
           row.appendChild(mk("span", "Buy", "hint2"));

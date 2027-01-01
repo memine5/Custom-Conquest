@@ -20,6 +20,7 @@ var SCUT = [
   ["chat", "t", "Chat"],
   ["b-ret", "a", "Retreat", "b"],
   ["b-rei", "d", "Reinforce", "b"],
+  ["b-line", "f", "Retreat line", "b"],
   ["b-end", "w", "Lock or unlock Fight on", "b"],
 ];
 var SC = { end: 0, rw: false, ask: 0, askT: 0, lift: null, kbf: false, pt: null, cap: null, msgT: 0 };
@@ -77,6 +78,7 @@ function scBattle() {
     var t = b.textContent;
     if (b.classList.contains("ftlk")) return;
     if (/Fight on/.test(t)) o.next = b;
+    else if (b.dataset.k === "b-line") o["b-line"] = b;
     else if (/Retreat/.test(t)) o["b-ret"] = b;
     else if (/Reinforce/.test(t)) o["b-rei"] = b;
   });
@@ -90,7 +92,7 @@ function scBlock(t) {
   if (document.querySelector(".ov:not([hidden])")) return 2;
   var ml = document.getElementById("menulist");
   if (ml && !ml.hidden) return 2;
-  if (fxSt || RTSEL || RSEL || NET.spec || (G.win && G.win.over)) return 1;
+  if (fxSt || RTSEL || RSEL || RLB || NET.spec || (G.win && G.win.over)) return 1;
   for (var i = 0, c = ["pickbar", "mpick", "chbar", "jbar", "bkbar", "ddbar", "spellbook", "trophypop"]; i < c.length; i++) if (scVis(c[i])) return 1;
   return 0;
 }
@@ -237,7 +239,7 @@ function scCard(i) {
   if (d.classList.contains("tre") || d.classList.contains("tro")) return;
   var b = d.querySelector(".hb button");
   if (!b) return;
-  if (b.disabled) {
+  if (b.disabled || b.classList.contains("hwhy")) {
     scLift(i);
     return scSay(b.title || "This card can’t be played now.");
   }

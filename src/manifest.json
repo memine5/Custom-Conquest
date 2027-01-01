@@ -469,6 +469,12 @@
     "js/998-map-look-move.js",
     "js/998-map-things-move.js",
     "js/998-map-look.js",
+    "js/998-buy-undo.js",
+    "js/998-shop.js",
+    "js/998-why-not.js",
+    "js/998-hand-order.js",
+    "js/998-forecast.js",
+    "js/998-retreat-line.js",
     "js/998-depths-gate.js",
     "js/999-boot.js"
   ]

@@ -1075,7 +1075,7 @@ body.mob #rwbar.inarena button{padding:1px 8px;font-size:.84rem;min-height:44px}
 .coinfly i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b8,#f0c24a 45%,#a87412);border:1px solid #6d4a08;box-sizing:border-box}
 .rgnnum{font:900 26px system-ui,sans-serif;fill:#ffe08a;stroke:#1a1206;stroke-width:5px;paint-order:stroke;transform-box:fill-box;transform-origin:50% 50%}
 .mwdust>*{transform-box:fill-box;transform-origin:50% 50%}
-#mvtip{position:fixed;left:0;top:0;z-index:57;pointer-events:none;max-width:min(260px,80vw);background:#120f08;color:#f3e6c4;border:1px solid var(--gold);border-radius:8px;padding:3px 9px;font-weight:700;font-size:.84rem;white-space:nowrap}
+#mvtip{position:fixed;left:0;top:0;z-index:57;pointer-events:none;max-width:min(260px,80vw);background:#120f08;color:#f3e6c4;border:1px solid var(--gold);border-radius:8px;padding:3px 9px;font-weight:700;font-size:.84rem;white-space:pre;text-align:center}
 #mvtip.bad{border-color:#e0523f;color:#ffb3a6}
 #mvtip.war{border-color:#e08a3f;color:#ffd0a0}
 #mvtip.gain{border-color:#8fce6a;color:#c9f0ae}
@@ -1788,3 +1788,61 @@ body.mob :is(.ust,.usl){-webkit-touch-callout:none;-webkit-user-select:none;user
 .ucl .ucc{opacity:1!important;animation:none!important}.ucl .ucc .fgring{display:none}
 .ucc.spent>.fgimg{filter:grayscale(.7) brightness(1.12)}
 svg [data-tok].ucf{opacity:.4!important;transition:none}
+/* ===== Request KQ: the picture shop (998-shop.js) ===== */
+.shg,#buy.shg{display:flex;flex-wrap:wrap;gap:5px;margin:0}
+.shline{margin-top:7px!important;padding-top:7px;border-top:1px solid rgba(255,255,255,.22)}
+.shw{position:relative;flex:none;width:66px}
+.sht,#buy .sht,#eliterow .sht,#buildrow .sht{position:relative;display:block;width:100%;height:82px;min-height:0;padding:0;overflow:hidden;border:2px solid #0b0b0c;border-radius:8px;background:linear-gradient(#55565e,#3c3d44);box-shadow:none;color:#fff;cursor:pointer;text-align:center;touch-action:manipulation}
+.sht.she{border-color:#b08a3c!important}
+.sht .uspic{position:absolute;left:6px;top:3px;width:50px;height:39px;object-fit:contain;pointer-events:none}
+.sht .uspic.ustk{left:13px;top:3px;width:36px;height:36px}
+.sht .shbd{display:flex;align-items:center;justify-content:center;font:30px/1 "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.sht .shn{position:absolute;left:0;right:0;bottom:17px;height:22px;display:flex;align-items:center;justify-content:center;font:700 11.5px/11px "Alegreya Sans",system-ui,sans-serif;text-shadow:0 0 2px #000,0 0 3px #000}
+.sht .shp{position:absolute;inset:auto 0 0;font:800 13.5px/17px "Alegreya Sans",system-ui,sans-serif;font-variant-numeric:lining-nums;background:#17181b;color:#ffe08a;white-space:nowrap}
+.sht .shl{position:absolute;left:3px;top:1px;display:flex;gap:4px;font:800 13px/15px "Alegreya Sans",system-ui,sans-serif;font-variant-numeric:lining-nums;text-shadow:0 0 2px #000,0 0 3px #000,0 0 3px #000}.sht .shh{color:#ff9d94}.sht .shc{color:#9dffb6}
+.sht .shn1{font-size:10.5px}.sht .shn2{font-size:9.6px;letter-spacing:-.02em}
+.sht .shy{position:absolute;left:0;right:0;top:18px;padding:1px 2px;font:700 11.5px/12px "Alegreya Sans",system-ui,sans-serif;font-variant-numeric:lining-nums;background:rgba(12,8,8,.86);color:#ffc4b8}
+.sht .shy:empty{display:none}
+.sht.dis{cursor:default!important;box-shadow:none!important;opacity:1!important;filter:none!important;background:#2b2b2f!important;color:#c9c4b8}
+.sht.dis .uspic{opacity:.4;filter:grayscale(1)}.sht.dis .shp{color:#c9b98a}
+.sht.on{outline:2px solid #f5d77a;outline-offset:-1px}
+@media (hover:hover){.sht:not(.dis):hover{filter:brightness(1.18)}}
+.shm{position:absolute;right:-3px;top:-4px;display:flex;align-items:center;justify-content:center;width:22px;min-width:0!important;height:22px;min-height:0!important;padding:0!important;border:1.5px solid #ffb0a6;border-radius:50%;background:#7c2018!important;color:#fff;font:800 17px/1 "Alegreya Sans",system-ui,sans-serif;z-index:1;touch-action:manipulation}
+.usx{display:flex;align-items:center;justify-content:center}
+.shm.dis{background:#3a3735!important;border-color:#8d8576;color:#b5ad9c;cursor:default}
+.shop{max-width:796px}
+.shhd{display:flex;align-items:center;gap:10px;min-height:28px;margin-bottom:6px;padding-right:30px}
+.shtabs{display:flex;gap:4px}
+.shtabs button{min-height:28px;padding:2px 12px;font-size:.88rem;font-weight:700;line-height:1.1}
+body:not(.dlpop) .shtabs button.on{background:linear-gradient(#ffe28a,#e0a92c);border-color:#fff0b8;color:#2a1906}
+body.dlpop .shtabs button.on{outline:2px solid #ffe28a;outline-offset:-1px}
+.shgold{font-weight:800;font-variant-numeric:lining-nums;white-space:nowrap}
+.shhd .batch{margin-left:auto}
+.shsay{margin:6px 0 0;font-weight:700;color:#ffc4b8}
+#ulistz:has(>.shop:not([hidden])){padding-right:0!important;justify-content:flex-start!important}
+#shpick{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:12px;background:rgba(10,8,5,.92);border:1px solid var(--gold);border-radius:8px;color:#f3ead6;font-weight:700;padding:6px 12px;max-width:calc(100% - 16px);box-sizing:border-box;width:max-content}
+#shpick button{min-height:30px;padding:2px 14px;flex:none}
+body.mob #shpick button{min-height:44px}
+body.mob .shw{width:72px}body.mob .sht{height:88px!important}body.mob .sht .uspic{width:56px;height:44px}body.mob .sht .uspic.ustk{left:15px;width:40px;height:40px}
+body.mob .shm{width:34px;height:34px;right:-5px;top:-6px;font-size:24px}
+body.mob .shtabs button{min-height:42px;padding:2px 16px}body.mob .shg{justify-content:center}body.mob .shop{max-width:none}
+body.mob .shhd{flex-wrap:wrap}
+/* why a card can't be played: one line in place of its button */
+.hcard .hb .hwhy.hwhy,body .hcard.dlc .hb .hwhy.hwhy{flex:0 1 auto;min-width:0;min-height:0!important;background:rgba(10,8,6,.72)!important;border:0!important;border-radius:5px!important;box-shadow:none!important;padding:5px 7px!important;color:#fff!important;font:700 11.5px/1.1 "Alegreya Sans",system-ui,sans-serif!important;text-align:left;white-space:normal;cursor:help;text-shadow:none!important}
+.wnlit{outline:2px solid #ffb59e!important;outline-offset:2px;border-radius:4px}
+/* the order of the hand: where a dragged card goes */
+.homark{position:fixed;z-index:99;pointer-events:none;border-radius:3px;background:#ffe7a8;box-shadow:0 0 0 1px #1a0a06}
+body.mob #handbar .hcard{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+body.mob.moblan .hosort span{display:none}
+
+/* ===== Retreat line (Request KQ) ===== */
+#rlbox{position:fixed;z-index:98;left:50%;top:84px;transform:translateX(-50%);width:min(380px,calc(100vw - 24px));box-sizing:border-box;padding:12px 16px 14px;background:#160f06;color:#f3e6c0;border:2px solid #ffd84a;border-radius:10px;font:500 14px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.55)}
+#rlbox h4{margin:0 0 4px;font-size:1.05rem}#rlbox p{margin:0 0 8px;opacity:.85;font-size:.86rem}
+#rlbox .rlr{display:flex;align-items:center;gap:8px;margin:7px 0}#rlbox .rlr label{display:flex;align-items:center;gap:8px;flex:1;cursor:pointer}
+#rlbox .rlr input{width:18px;height:18px;flex:none}#rlbox .rlr.off .rlst{opacity:.45}
+#rlbox .rlst{display:flex;align-items:center;gap:4px}#rlbox .rlst b{min-width:3.2em;text-align:center}#rlbox .rlst button{width:32px;min-height:32px;padding:0;font-size:1.1rem}
+#rlbox .rlto{margin:8px 0 10px}#rlbox .rlb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+body.mob #rlbox button{min-height:44px}body.mob #rlbox .rlst button{width:44px}
+body.mob.mobdock #rlbox{left:var(--dkl);top:var(--dkt);transform:none;width:var(--dkw);max-height:var(--dkh);overflow-y:auto;z-index:98}
+#rlbox .rlr .rlst button{flex:none}
+.rlpk{fill-opacity:.22;stroke:#fff6c8;stroke-width:2.5;stroke-dasharray:8 6;stroke-linejoin:round}.rlpk.on{fill-opacity:.45;stroke-width:4;stroke-dasharray:none}

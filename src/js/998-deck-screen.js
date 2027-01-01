@@ -19,7 +19,7 @@ var DSKQ = [
   ["panel", ".side .card"],
   ["btn", ".top button,.actas,.side button,#mobmenu,#mobcards,#mobrec,#mobundo,#mobl-undo,#mobhx,#mobdrw"],
 ];
-var DSKNO = "#tipline button,.tipoff,.tipx,.bstep button,#nextph button,.hcard button,.oldlook,.lnk,#mobtip button";
+var DSKNO = "#tipline button,.tipoff,.tipx,.bstep button,#nextph button,.hcard button,.oldlook,.lnk,#mobtip button,.sht,.shm";
 /* where to look: never through the whole page, the map alone has thousands of shapes */
 var DSKIN = [
   [".top", ".top,#phases>.ph,#nextph,button,.actas,#hud>.chip2"],

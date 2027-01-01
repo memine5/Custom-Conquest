@@ -182,6 +182,7 @@ function rwSideBtns(row, b, o, withRetreat) {
     rb.title = rtWhy(b, o, withRetreat);
   } else rb.title = "Retreating does not use up moves.";
   row.appendChild(rb);
+  rlButton(row, b, o);
   /* a champion fights alone */
   if (crChSeat(o)) return;
   var rf = rwBtn("➕ Reinforce", "", function () {
@@ -211,7 +212,7 @@ function rwUI() {
     if (bar) bar.hidden = true;
     return;
   }
-  if (ABUSY || AQ.length || RTSEL || RSEL) {
+  if (ABUSY || AQ.length || RTSEL || RSEL || RLB) {
     if (bar) bar.hidden = true;
     return;
   }
@@ -247,7 +248,7 @@ function rwUI() {
       "|" +
       mine
         .map(function (o) {
-          return Object.keys(reinfOptions(b, o)).length + "/" + retreatOptions(b, o).length;
+          return Object.keys(reinfOptions(b, o)).length + "/" + retreatOptions(b, o).length + "/" + rlText(o, b.at);
         })
         .join(",") +
       "|" +
@@ -333,7 +334,7 @@ function rwOpened(bar, b) {
     if (noSeat(o) || !ctl(o)) return;
     var row = mk("div", null, "rwr");
     if (b.sides.filter(ctl).length > 1 || !multi()) row.appendChild(mk("span", F[o].name + ": ", "rwk"));
-    rwSideBtns(row, b, o, !!(b.round || prep));
+    rwSideBtns(row, b, o, !!b.round);
     pres(b)
       .filter(function (u) {
         return u.owner === o && def(u.def) && /\sor\s/i.test(def(u.def).dmg || "");

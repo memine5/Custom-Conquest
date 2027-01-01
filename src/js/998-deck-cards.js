@@ -214,7 +214,7 @@ function dcK(d) {
     h = d.offsetHeight,
     q = d.querySelector(".ht"),
     B = [];
-  Array.prototype.forEach.call(d.querySelectorAll(".hb button,button.cd1"), function (b) {
+  Array.prototype.forEach.call(d.querySelectorAll(".hb button:not(.hwhy),button.cd1"), function (b) {
     var x = b.offsetLeft,
       y = b.offsetTop,
       p = b.offsetParent;

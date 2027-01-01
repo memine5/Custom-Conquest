@@ -35,25 +35,36 @@ function cdHov(n) {
     g,
   );
 }
+/* the card leaves its place: a copy follows the pointer */
+function cardLift(D) {
+  D.on = true;
+  var c = D.d.cloneNode(true);
+  /* a copied canvas is empty: bring the picture of the card along */
+  var a = D.d.querySelectorAll("canvas");
+  Array.prototype.forEach.call(c.querySelectorAll("canvas"), function (e, i) {
+    try {
+      if (a[i].width) e.getContext("2d").drawImage(a[i], 0, 0);
+    } catch (x) {}
+  });
+  c.classList.remove("polcard");
+  c.classList.add("hdrag");
+  c.removeAttribute("title");
+  c.style.width = D.r.width + "px";
+  c.style.height = D.r.height + "px";
+  document.body.appendChild(c);
+  D.c = c;
+  D.d.classList.add("hsrc");
+  document.body.classList.add("carddrag");
+  try {
+    window.getSelection().removeAllRanges();
+  } catch (x) {}
+}
 function cardMove(ev) {
   var D = CDRAG;
   if (!D) return;
   if (!D.on) {
     if (Math.abs(ev.clientX - D.sx) + Math.abs(ev.clientY - D.sy) < 7) return;
-    D.on = true;
-    var c = D.d.cloneNode(true);
-    c.classList.remove("polcard");
-    c.classList.add("hdrag");
-    c.removeAttribute("title");
-    c.style.width = D.r.width + "px";
-    c.style.height = D.r.height + "px";
-    document.body.appendChild(c);
-    D.c = c;
-    D.d.classList.add("hsrc");
-    document.body.classList.add("carddrag");
-    try {
-      window.getSelection().removeAllRanges();
-    } catch (x) {}
+    cardLift(D);
   }
   ev.preventDefault();
   var vx = ev.clientX - D.lx;
@@ -63,12 +74,13 @@ function cardMove(ev) {
     y = ev.clientY - D.oy;
   D.c.style.transform = "translate(" + x + "px," + y + "px) rotate(" + D.tilt.toFixed(1) + "deg) scale(1.05)";
   var e = document.elementFromPoint(ev.clientX, ev.clientY),
-    om = !!(e && e.closest && e.closest("#map")),
+    om = !D.hand && !!(e && e.closest && e.closest("#map")),
     mp = document.getElementById("map");
   D.over = om;
   if (mp) mp.classList.toggle("dropok", om);
   D.c.classList.toggle("over", om && D.ok);
   D.c.classList.toggle("bad", om && !D.ok);
+  hoOver(D, om ? null : e, ev); /* over the hand: a place in it (998-hand-order.js) */
   var n = om ? cellUnder(ev) : -1;
   if (n !== D.cell) {
     D.cell = n;
@@ -109,6 +121,8 @@ function cardUp(ev) {
     }
   };
   if (ev.type !== "pointerup" || !D.over) {
+    if (ev.type === "pointerup" && hoDrop(D)) return;
+    hoMark(null);
     back();
     return;
   }
