@@ -1,0 +1,198 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit menu preview</title>
+<meta name="claude:search" content="Playable preview of menus for picking units on a strategy board game map. Click a crowded space, pick stacks, set numbers and move them, and switch between a compact panel, a strip, a ring and the current menu. Painted cartoon map with unit figures.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Alegreya+Sans:wght@500;700;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:dark;--gold:#f0cf7a;--ink:#f3ead6;--dim:#c3b79c;--stone:#b9b2a3;--slate:#26272b}
+body{margin:0;background:#16130f;color:var(--ink);font:500 16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:lining-nums}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #7fd1ff;outline-offset:2px}
+header{background:#2b2118;padding:14px max(16px,3vw) 12px;border-bottom:3px solid #0c0a07}
+h1{font:700 clamp(24px,3.6vw,36px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;color:var(--gold)}
+.set{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:end}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;font-size:14px;color:var(--dim);margin-bottom:3px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{min-height:44px;padding:4px 13px;border:2px solid #0c0a07;border-radius:7px;background:#4a3a2a;font-weight:700}
+.seg button[aria-pressed=true]{background:linear-gradient(#fbf0d2,#dcc48c);color:#2a1d0e}
+#say{min-height:46px;padding:10px max(16px,3vw);background:#0f2c44;margin:0;font-size:16px}
+main{background:#0d2539;display:flex;justify-content:center}
+#frame{position:relative;width:100%;max-width:1240px;height:clamp(460px,76vh,800px);overflow:hidden}
+#frame.ph{width:min(390px,100%);border-inline:10px solid #050505;height:700px}
+#view{position:absolute;inset:0;overflow:auto;scrollbar-width:none}#view::-webkit-scrollbar{display:none}
+#world{position:relative;transform-origin:0 0}
+#world>img.bg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+#ov{position:absolute;inset:0;width:100%;height:100%}
+#ov path{fill:transparent;stroke:none}
+#ov path.sel{stroke:#fff3c4;stroke-width:3.5}
+#ov path.go{fill:#5cc4ff55;stroke:#a9e2ff;stroke-width:2}
+#ov path.go:hover,#ov path.drop{fill:#5cc4ffaa}
+.u{position:absolute;pointer-events:none;transition:opacity .12s,filter .12s}
+.u img{position:absolute;display:block}
+.u .ring{position:absolute;border:2px solid #d8433b;border-radius:50%}
+.u.foe .ring{border-color:#e2b93b}
+.u.on .ring{border-color:#fff;border-width:3px;background:#ffffff40}
+.u.on img{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff)}
+.u.hov{z-index:50!important}.u.hov .ring{border-color:#ffe07a;border-width:3px;background:#ffe07a66}
+.u.hov img{filter:drop-shadow(0 0 2px #ffe07a) drop-shadow(0 0 3px #ffe07a)}
+.u.fade{opacity:.35}.u.stay{filter:brightness(.62)}
+.u b{position:absolute;font-size:13px;line-height:1;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000;white-space:nowrap}
+#tag{position:absolute;z-index:60;pointer-events:none;transform:translate(-50%,-100%);background:#1b1410f0;border:1.5px solid var(--gold);border-radius:6px;padding:2px 9px;font-weight:700;white-space:nowrap;font-size:15px}
+/* menus */
+#menu{position:absolute;z-index:80;transition:opacity .12s}
+#menu.away{opacity:.12;pointer-events:none}
+.pan{background:var(--slate);border:4px solid var(--stone);outline:2px solid #0b0b0c;border-radius:9px;box-shadow:0 6px 18px #000a;padding:7px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 16px/1.1 Cinzel,serif;color:var(--gold);padding:0 2px 5px}
+.x{width:32px;height:32px;border:0;border-radius:6px;background:#3a3b41;font-size:20px;line-height:1}
+.tiles{display:grid;grid-template-columns:repeat(4,60px);gap:5px}
+.t{position:relative;width:60px;height:66px;border:2px solid #0b0b0c;border-radius:8px;background:linear-gradient(#55565e,#3c3d44);padding:0;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.t img{position:absolute;left:4px;top:2px;width:48px;height:42px;object-fit:contain;pointer-events:none}
+.t i{position:absolute;inset:auto 0 0;font:800 15px/19px "Alegreya Sans",sans-serif;text-align:center;background:#17181b}
+.t u{position:absolute;top:1px;font:800 13px/14px "Alegreya Sans",sans-serif;text-decoration:none;text-shadow:0 0 2px #000,0 0 3px #000}
+.t .mv{right:3px;color:#9fdcff}.t .hp{left:3px;color:#ff9d94}
+.t.some{border-color:var(--gold)}.t.all{border-color:#fff;background:linear-gradient(#b08a3c,#7c5d22)}
+.t.all i{background:linear-gradient(#fbf0d2,#dcc48c);color:#2a1d0e}.t.last::after{content:"";position:absolute;inset:0;border:2px dashed #fff8;border-radius:6px;pointer-events:none}
+.t.old{opacity:.5;filter:grayscale(.8)}
+.acts{display:flex;gap:4px;margin-top:6px}
+.a{flex:1;min-height:34px;border:2px solid #0b0b0c;border-radius:6px;background:linear-gradient(#efe9db,#bdb5a3);color:#221c12;font-weight:800;font-size:14.5px;padding:2px 7px;white-space:nowrap}
+.a:disabled{filter:brightness(.55);cursor:default}
+.a.main{background:linear-gradient(#fbe3a0,#d2a544)}
+.num{display:flex;align-items:center;gap:6px;margin-top:6px;background:#17181b;border-radius:7px;padding:3px 5px;font-weight:700}
+.num span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.num button{width:36px;height:34px;border:2px solid #0b0b0c;border-radius:6px;background:linear-gradient(#efe9db,#bdb5a3);color:#221c12;font:800 20px/1 "Alegreya Sans";touch-action:none}
+.num input{width:42px;height:32px;text-align:center;border:1px solid #77705f;border-radius:5px;background:#0f0f10;color:#fff;font:800 16px "Alegreya Sans"}
+.oth{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:14px}
+.oth span{display:flex;align-items:center;gap:3px;background:#17181b;border:1.5px solid #e2b93b;border-radius:14px;padding:1px 9px 1px 4px;font-weight:700}
+.oth img{width:22px;height:22px;object-fit:contain}.oth .tr{border-color:#8fbf6a;padding-left:9px}
+.ph .a{min-height:42px}.ph .num button{width:46px;height:42px}.ph .tiles{grid-template-columns:repeat(4,70px)}.ph .t{width:70px;height:74px}.ph .t img{width:58px;height:50px}.ph .x{width:42px;height:38px}
+/* strip */
+.strip{display:flex;align-items:stretch;gap:6px;padding:5px}
+.strip .tl{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}.strip .t{width:48px;height:58px;flex:none;touch-action:pan-x}.strip .t img{width:38px;height:36px;left:3px}
+.strip .sd{display:flex;flex-direction:column;gap:3px;flex:none}.strip .sd>div{display:flex;gap:3px;margin:0}.strip .a{min-height:27px;font-size:14px;padding:1px 7px}
+.ph .strip{flex-direction:column}.ph .strip .a{min-height:42px}.ph .strip .t{width:58px;height:66px}.ph .strip .t img{width:48px;height:44px}
+.strip .num{min-width:150px;padding:0 3px}.strip .num button{width:28px;height:26px}.strip .num input{height:24px}.ph .strip .num button{width:46px;height:42px}
+/* ring */
+.ringm{position:relative;pointer-events:none}.ringm>*{position:absolute;pointer-events:auto}
+.ringm .t{width:50px;height:54px;border-radius:12px;box-shadow:0 3px 8px #000a}.ringm .t img{width:38px;height:33px}.ringm .t i{line-height:17px}
+.ringm .low{width:248px;padding:5px}.ringm .low .acts:first-child{margin-top:0}
+/* today */
+.old0{width:240px;height:300px;display:flex;flex-direction:column}.old0 .ls{overflow:auto;flex:1}.old0 .a{min-height:28px;font-size:13px}
+.old0 .r{display:flex;align-items:center;gap:5px;padding:6px 0;font-size:16px;line-height:1.3}.old0 .r span{flex:1}.old0 .r button{width:27px;height:29px;border-radius:6px;border:2px solid #000;background:#cfc7b6;color:#221c12;font-weight:800}
+.old0 .r em{font-style:normal;background:#111;border-radius:5px;padding:3px 7px}
+#pop{position:absolute;z-index:90;width:230px;pointer-events:none;background:#1b1410f5;border:1.5px solid var(--gold);border-radius:8px;padding:7px 10px;font-size:15px;line-height:1.35}
+#pop b{display:block;font:700 16px Cinzel,serif;color:var(--gold)}
+#gh{position:fixed;z-index:99;pointer-events:none;width:60px;height:56px;object-fit:contain;transform:translate(-50%,-70%);filter:drop-shadow(0 4px 5px #000)}
+footer{padding:22px max(16px,3vw) 40px;background:#2b2118;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px 34px}
+h2{font:700 20px/1.2 Cinzel,serif;color:var(--gold);margin:0 0 5px}footer p,footer ul{margin:0;max-width:62ch}footer ul{padding-left:19px}
+[hidden]{display:none!important}
+</style></head><body>
+<header><h1>Unit menu preview</h1><div class="set" id="set"></div></header>
+<p id="say" aria-live="polite"></p>
+<main><div id="frame"><div id="view"><div id="world"><img class="bg" alt="" src="MAPJPG"><svg id="ov"></svg><div id="us"></div><div id="tag" hidden></div></div></div><div id="menu" hidden></div><div id="pop" hidden></div></div></main>
+<footer>
+<div><h2 id="nt"></h2><p id="nx"></p></div>
+<div><h2>With a mouse</h2><ul><li>Click a unit or its picture in the menu: the whole stack on or off</li><li>Right-click: one more</li><li>Shift + click: half</li><li>Drag onto a blue space, or click the space, to move</li><li>Point at a picture for its details</li></ul></div>
+<div><h2>On a phone</h2><ul><li>Tap a unit or its picture: the whole stack on or off</li><li>Hold a picture: its details</li><li>Minus and plus set the number, hold them to go faster</li><li>Tap a blue space to move</li></ul></div>
+<div><h2>Just for this preview</h2><p>The map and figures come from the game. In the game the menu also wears the look of your deck. Conquer and Spread are simplified here and only reach the next spaces.</p></div>
+</footer>
+<script>{
+const D=/*DATA*/null,$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const U={foot:['Foot Soldier',1,1,1],rogue:['Rogue',2,2,2],priest:['Priest',3,3,1],fighter:['Fighter',2,3,2],wizard:['Wizard',3,3,1],monster:['Monster',2,2,1],dragon:['Dragon',3,3,2],general:['The General',9,5,1],raider:['The Raider',9,5,3],hydra:['The Hydra',9,7,2],archmage:['The Archmage',9,5,1],lich:['The Lich',9,5,1]};
+const KW={foot:'Level 1',rogue:'Level 2. Hero, Sure footed, Stealth, Cutthroat',priest:'Level 3. Mend, Cleanse',fighter:'Level 2. Training',wizard:'Level 3. Hero',monster:'Level 2',dragon:'Level 3. Flying',general:'Elite',raider:'Elite',hydra:'Elite',archmage:'Elite',lich:'Elite'};
+const MED={monster:1,dragon:1},SETS={2:[['foot',6],['wizard',2]],4:[['foot',6],['wizard',2],['fighter',3],['dragon',1]],7:[['foot',12],['rogue',2],['fighter',3],['wizard',2],['monster',2],['dragon',1],['general',1]],10:[['foot',24],['rogue',2],['fighter',5],['priest',2],['wizard',3],['monster',2],['dragon',1],['general',1],['raider',1],['hydra',1]]};
+const NOTE={panel:['Compact panel','Every stack at a glance in rows of four, actions below. It covers the space or two under your units.'],strip:['One long strip','The least height, but wide. With many stacks on a phone you slide the pictures sideways.'],ring:['Ring around the space','The shortest way for your pointer. It covers the neighbouring spaces, so it turns see-through while you drag.'],old:['Today’s menu','For comparison: the list as it is in the game now. You scroll to reach the other stacks.']};
+const st={shape:'panel',n:7,hit:'new',scr:innerWidth<620?'ph':'pc'};
+const OPT=[['shape','Menu',[['panel','Compact panel'],['strip','Strip'],['ring','Ring'],['old','Today’s menu']]],['n','Unit types in the space',[[2,'2'],[4,'4'],[7,'7'],[10,'10']]],['hit','Clicking units on the map',[['new','New'],['old','As today']]],['scr','Screen',[['pc','PC'],['ph','Phone']]]];
+$('#set').innerHTML=OPT.map(([k,l,o])=>`<fieldset><legend>${l}</legend><div class="seg">${o.map(([v,t])=>`<button id="o-${k}-${v}" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div></fieldset>`).join('')+'<fieldset><div class="seg"><button id="reset">Start over</button></div></fieldset>';
+const C={};D.cells.forEach(c=>C[c.i]=c);const land=i=>C[i]&&!C[i].sea&&!C[i].dun,nbs=i=>C[i].nb.filter(land);
+const in0=c=>c.x>60&&c.y>90&&c.x<D.W-60&&c.y<D.H-90;
+const HOME=D.cells.filter(c=>land(c.i)&&in0(c)&&!(c.own>0)&&nbs(c.i).length>4).sort((a,b)=>Math.hypot(a.x-470,a.y-400)-Math.hypot(b.x-470,b.y-400))[0].i;
+const edge=D.cells.filter(c=>land(c.i)&&in0(c)).sort((a,b)=>b.y-a.y)[0].i,war=D.cells.filter(c=>land(c.i)&&in0(c)&&c.i!==HOME&&!nbs(HOME).includes(c.i)&&c.i!==edge).sort((a,b)=>b.x-a.x)[0].i;
+$('#ov').setAttribute('viewBox',`0 0 ${D.W} ${D.H}`);$('#ov').innerHTML=D.cells.filter(c=>land(c.i)).map(c=>`<path d="${c.d}" data-c="${c.i}"/>`).join('');
+/* pictures and where they are solid */
+const IMG={},SOL={};
+Object.keys(D.F).forEach(id=>{const f=D.F[id],b=f.b,w=b[2]-b[0]+8,h=52-b[1]+4,mk=(s,k)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b[0]-4} ${b[1]-4} ${w} ${h}" width="${w*k}" height="${h*k}">${s}</svg>`);
+ IMG[id]={a:mk(f.s,2),b:mk(f.s2,2),x:b[0]-4,y:b[1]-4,w,h};const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,w,h);try{SOL[id]={d:g.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height}}catch(e){}};im.src=mk(f.s,1)});
+let S,sel,last,hov=-1,P=[],scale=1,uid=0,lastPh;
+const stack=(id,n,at,o=1)=>({k:++uid,id,n,at,o,s:0,hp:U[id][2],mv:U[id][3],old:0});
+function reset(){S=SETS[st.n].map(([id,n])=>stack(id,n,HOME));if(S[2])S[2].hp-=1;S.push(stack('foot',4,edge),stack('rogue',1,edge),stack('fighter',3,war),stack('foot',5,war),stack('foot',7,war,2),stack('monster',2,war,2));sel=HOME;last=S[0].k;say('This space holds '+st.n+' unit types. Try to pick one of them, then move it.')}
+function say(t){$('#say').textContent=t}
+const mine=()=>S.filter(u=>u.at===sel&&u.o===1),pick=()=>mine().filter(u=>u.s);
+/* places as in the game: level 1 in front, elites behind */
+function place(at){const c=C[at],L=S.filter(u=>u.at===at),two=L.some(u=>u.o===2)&&L.some(u=>u.o===1),out=[],W=52,HW=two?W*.65:W;
+ (two?[1,2]:[L[0]&&L[0].o]).forEach((o,si)=>{const R={};let y=0,top=0;const q0=L.filter(u=>u.o===o).map(u=>{const e=U[u.id][1]===9,b=D.F[u.id].b,z=(e?.387*1.15:MED[u.id]?.31:.25);return{u,b,z,r:U[u.id][1],wd:Math.min(b[2]-b[0],96)*z,h:(42-b[1])*z,big:e}});q0.forEach(e=>(R[e.r]=R[e.r]||[]).push(e));const ks=Object.keys(R).sort();
+ ks.forEach((k,ri)=>{const q=R[k];let x=0,sum=0;const xs=[];q.forEach((e,i)=>{if(i)x+=(q[i-1].wd+e.wd)/2*.66;xs.push(x);sum=Math.max(sum,e.wd)});const room=Math.max(6,HW*(k==='9'?1.1:1)-sum*.55),s=x>room?room/x:1,zs=Math.max(.78,Math.min(1,.45+s*.6));if(ri)y-=q0.length>5?11:k==='9'?9:8.5;const off=ri&&k!=='9'&&q.length===R[ks[ri-1]].length?Math.min(7,room*.2)*(ri%2?1:-1):0;
+ q.forEach((e,i)=>{e.z*=zs;e.x=(two?(si-.5)*HW:0)+(xs[i]-x/2)*s+off;e.ft=y-(s<.8&&i%2?4:0);top=Math.min(top,e.ft-e.h*(e.big?.8:1))})});q0.forEach(e=>{e.ft-=top/2;out.push(e)})});
+ out.sort((a,b)=>b.big-a.big||a.ft-b.ft);return out.map(e=>({u:e.u,b:e.b,z:e.z*D.k,x:c.x+e.x*D.k,ft:c.y+e.ft*D.k}))}
+function units(){P=[];[...new Set(S.map(u=>u.at))].forEach(a=>P.push(...place(a)));P.sort((a,b)=>C[a.u.at].y-C[b.u.at].y||0);const ord=[...new Set(P.map(p=>p.u.at))];P=ord.flatMap(a=>P.filter(p=>p.u.at===a));
+ $('#us').innerHTML=P.map((p,i)=>{const m=IMG[p.u.id],z=p.z,r=30*z;return `<div class="u${p.u.o===2?' foe':''}${p.u.s?' on':''}${p.u.old?' stay':''}" data-i="${i}" style="left:${p.x}px;top:${p.ft}px;z-index:${i}"><span class="ring" style="left:${-r}px;top:${-r*.42}px;width:${2*r}px;height:${r*.8}px"></span><img alt="" src="${p.u.o===2?m.b:m.a}" style="left:${m.x*z}px;top:${(m.y-42)*z}px;width:${m.w*z}px;height:${m.h*z}px;max-width:none">${p.u.n>1?`<b style="left:${26*z}px;top:-7px">${p.u.s&&p.u.s<p.u.n?p.u.s+'/':''}${p.u.n}×</b>`:''}</div>`}).join('');hov=-1;$('#tag').hidden=true}
+function hit(x,y,touch){if(st.hit==='old'){for(let i=P.length-1;i>=0;i--){const p=P[i],r=42*p.z;if(Math.hypot(x-p.x,y-(p.ft-r))<r)return i}return -1}
+ for(let i=P.length-1;i>=0;i--){const p=P[i],s=SOL[p.u.id],m=IMG[p.u.id];if(!s)continue;const a=Math.floor((x-p.x)/p.z-m.x),b=Math.floor((y-p.ft)/p.z+42-m.y);if(a>=0&&b>=0&&a<s.w&&b<s.h&&s.d[(b*s.w+a)*4+3]>60)return i}
+ let bi=-1,bd=(touch?22:11)/scale;P.forEach((p,i)=>{const cy=p.ft-26*p.z,d=Math.max(0,Math.hypot(x-p.x,y-cy)-26*p.z);if(d<bd){bd=d;bi=i}});return bi}
+function hover(i){if(i===hov)return;hov=i;const es=[...document.querySelectorAll('.u')],p=P[i];es.forEach((e,j)=>{e.classList.toggle('hov',j===i&&st.hit==='new');let f=false;if(p&&st.hit==='new'&&j>i){const q=P[j];f=q.u.at===p.u.at&&Math.abs(q.x-p.x)<(30*(q.z+p.z))&&Math.abs(q.ft-p.ft)<60*Math.max(q.z,p.z)}e.classList.toggle('fade',f)});
+ const t=$('#tag');t.hidden=!p||st.hit!=='new';if(p){const b=D.F[p.u.id].b;t.textContent=(p.u.n>1?p.u.n+'× ':'')+U[p.u.id][0];t.style.left=p.x+'px';t.style.top=(p.ft-(44-b[1])*p.z-4)+'px';t.style.fontSize=15/scale+'px'}}
+/* choosing */
+function choose(u,e){if(u.o===2){say('An enemy stack: '+u.n+'× '+U[u.id][0]+'. In the game this shows where it can go.');return}if(u.at!==sel){S.forEach(x=>x.s=0);sel=u.at}last=u.k;const m=e||{};if(m.right)u.s=m.shift?(u.s===Math.max(1,u.n-1)?0:Math.max(1,u.n-1)):Math.min(u.n,u.s+1);else if(m.shift){const h=Math.ceil(u.n/2);u.s=u.s===h?0:h}else u.s=u.s===u.n?0:u.n;tell();draw()}
+function tell(){const p=pick();say(p.length?'Picked: '+p.map(u=>(u.n>1?u.s+(u.s<u.n?' of '+u.n:'')+'× ':'')+U[u.id][0]).join(', ')+'. Choose a blue space to move.':'Nothing picked.')}
+function put(u,n,at){if(!n)return;u.n-=n;u.s=0;const t=S.find(x=>x.at===at&&x.id===u.id&&x.o===1&&x.hp===u.hp);if(t&&t!==u)t.n+=n;else{const q=stack(u.id,n,at);q.hp=u.hp;S.push(q)}}
+function clean(){S=S.filter(u=>u.n>0)}
+function move(at){const p=pick(),t=p.reduce((a,u)=>a+u.s,0);p.forEach(u=>put(u,u.s,at));clean();say(t+(t>1?' units':' unit')+' moved to '+C[at].nm+'.');if(!mine().length){sel=at;last=mine()[0].k}draw()}
+const ACT={all(){mine().forEach(u=>u.s=u.n);tell()},half(){mine().forEach(u=>u.s=Math.ceil(u.n/2));tell()},clear(){S.forEach(u=>u.s=0);tell()},
+ conq(){const p=pick(),T=nbs(sel).filter(a=>!S.some(u=>u.at===a));let i=0;p.slice().reverse().forEach(u=>{while(u.s>0&&i<T.length){const s=u.s;put(u,1,T[i++]);u.s=s-1}});clean();say(i?'Conquer: one unit each took '+i+(i>1?' spaces.':' space.'):'No free space next to them.')},
+ spr(){const p=pick(),T=nbs(sel).filter(a=>!S.some(u=>u.at===a&&u.o===2));let c=0;p.forEach(u=>{let s=u.s;for(let i=0;s>0;i++,s--){put(u,1,T[i%T.length]);c++}});clean();say('Spread: '+c+(c>1?' units':' unit')+' divided over '+T.length+' spaces. In the game you choose the spaces.')},
+ stay(){mine().forEach(u=>{u.old=1;u.s=0});say('These units stay here this turn.')},x(){const e=pick();sel=-1;S.forEach(u=>u.s=0);say('Menu closed. Click a space with units to open it.')}};
+function act(a){ACT[a]();draw()}
+/* menu */
+const tile=u=>`<button class="t${u.s===u.n?' all':u.s?' some':''}${u.k===last&&st.n>1?' last':''}${u.old?' old':''}" data-t="${u.k}" aria-label="${esc(U[u.id][0])}, ${u.s} of ${u.n} picked"><img alt="" src="${IMG[u.id].a}">${u.hp<U[u.id][2]?`<u class="hp">♥${u.hp}</u>`:''}<u class="mv">${u.mv}➜</u><i>${u.s}/${u.n}</i></button>`;
+const A=(a,t,c='')=>`<button class="a ${c}" data-a="${a}"${(a==='conq'||a==='spr')&&!pick().length?' disabled':''}>${t}</button>`;
+const a1=()=>`<div class="acts">${A('all','All')}${A('half','50%')}${A('clear','Clear')}</div>`,a2=()=>`<div class="acts">${A('conq','Conquer','main')}${A('spr','Spread','main')}${A('stay','Stay')}</div>`;
+function num(){const u=mine().find(u=>u.k===last)||mine()[0];if(!u)return '';last=u.k;return `<div class="num"><span>${esc(U[u.id][0])}</span><button data-d="-1" aria-label="Fewer">−</button><input id="nin" inputmode="numeric" aria-label="How many" value="${u.s}"><button data-d="1" aria-label="More">+</button></div>`}
+function oth(){const f=S.filter(u=>u.at===sel&&u.o===2),t=sel===HOME?'<span class="tr">Brambles trap</span>':'';return f.length||t?`<div class="oth">${f.map(u=>`<span><img alt="" src="${IMG[u.id].b}">${u.n}× ${esc(U[u.id][0])}</span>`).join('')}${t}</div>`:''}
+function menu(){const M=$('#menu'),m=sel<0?[]:mine();M.hidden=!m.length;if(!m.length)return;const ph=st.scr==='ph',x='<button class="x" data-a="x" aria-label="Close">×</button>',hd=`<div class="hd"><span>${esc(C[sel].nm||'Your units')}</span>${x}</div>`,keep=M.querySelector('.tl,.ls'),sc=keep?[keep.scrollLeft,keep.scrollTop]:0;M.style.width='';
+ if(st.shape==='panel')M.innerHTML=`<div class="pan">${hd}<div class="tiles">${m.map(tile).join('')}</div>${num()}${a1()}${a2()}${oth()}</div>`;
+ if(st.shape==='strip'){M.innerHTML=`<div class="pan strip"><div class="tl">${m.map(tile).join('')}</div><div class="sd">${num()}<div>${A('all','All')}${A('half','50%')}${A('clear','Clear')}</div></div><div class="sd"><div>${A('conq','Conquer','main')}${A('spr','Spread','main')}</div><div>${A('stay','Stay')}${A('x','Close')}</div></div></div>${oth()}`}
+ if(st.shape==='ring'){const t=ph?56:50,R=Math.max(44*scale+t*.62,m.length*(t+5)/6.28),w=Math.max(2*R+t,252),cx=w/2,cy=R+t/2+2;M.innerHTML=`<div class="ringm" style="width:${w}px">${m.map((u,i)=>{const a=-Math.PI/2+(i+(m.length%2?0:.5))*6.2832/m.length;return tile(u).replace('data-t',`style="left:${cx+Math.cos(a)*R-t/2}px;top:${cy+Math.sin(a)*R-27}px" data-t`)}).join('')}<div class="pan low" style="left:${cx-124}px;top:${cy+R+t/2+6}px">${num()}${a1()}${a2()}${oth()}</div></div>`;const lo=M.querySelector('.low');M.firstChild.style.height=lo.offsetTop+lo.offsetHeight+4+'px';M._c=[cx,cy]}
+ if(st.shape==='old')M.innerHTML=`<div class="pan old0">${hd}<div class="ls">${a1()}${a2()}<div class="acts" style="align-items:center"><span style="font-size:15px;line-height:1.2">+ and − change by</span>${['1×','10×','100×'].map(t=>`<button class="a" disabled style="filter:none">${t}</button>`).join('')}</div>${S.filter(u=>u.at===sel).map(u=>`<div class="r"><span>${esc(U[u.id][0])}${u.n>1?' ×'+u.n:''} · ${u.hp>1?u.hp+'/'+U[u.id][2]+' HP · ':''}${u.mv} move left</span>${u.o===1?`<button data-o="${u.k}" data-d="-1">−</button><em>${u.s}/${u.n}</em><button data-o="${u.k}" data-d="1">+</button>`:''}</div>`).join('')}</div></div>`;
+ const k=M.querySelector('.tl,.ls');if(k&&sc){k.scrollLeft=sc[0];k.scrollTop=sc[1]}where()}
+function where(){const M=$('#menu');if(M.hidden||sel<0)return;const F=$('#frame'),v=$('#view'),w=F.clientWidth,h=F.clientHeight,x=C[sel].x*scale-v.scrollLeft+off.x,y=C[sel].y*scale-v.scrollTop+off.y;if(st.shape==='strip')M.style.maxWidth=w-8+'px';else M.style.maxWidth='';let mw=M.offsetWidth,mh=M.offsetHeight,r=46*scale,l=x-mw/2,t=y+r;
+ if(st.shape==='ring'){l=x-M._c[0];t=y-M._c[1]}else if(st.shape==='old'){l=x+30;t=y-40;if(l+mw>w-8)l=x-30-mw}else if(t+mh>h-4){if(y-r*1.45-mh>4)t=y-r*1.45-mh;else{l=x+r+mw<w-4?x+r:x-r-mw>4?x-r-mw:l;t=st.scr==='ph'?h-mh-4:y-mh/2}}
+ M.style.left=Math.max(4,Math.min(l,w-mw-4))+'px';M.style.top=Math.max(4,Math.min(t,h-mh-4))+'px'}
+const off={x:0,y:0};
+function draw(){const go=sel>=0&&pick().length?nbs(sel):[];document.querySelectorAll('#ov path').forEach(p=>{const c=+p.dataset.c;p.setAttribute('class',(c===sel?'sel':'')+(go.includes(c)?'go':''))});units();menu();$('#pop').hidden=true}
+function size(){const F=$('#frame');F.classList.toggle('ph',st.scr==='ph');const W=F.clientWidth,H=F.clientHeight;scale=st.scr==='ph'?1.15:Math.max(.95,Math.min(1.25,W/D.W));const w=$('#world');w.style.width=D.W+'px';w.style.height=D.H+'px';w.style.transform=`scale(${scale})`;w.style.marginRight=(scale-1)*D.W+'px';w.style.marginBottom=(scale-1)*D.H+'px';off.x=Math.max(0,(W-D.W*scale)/2);off.y=Math.max(0,(H-D.H*scale)/2);w.style.left=off.x+'px';w.style.top=off.y+'px'}
+function centre(){const v=$('#view'),c=C[sel<0?HOME:sel];v.scrollLeft=c.x*scale-v.clientWidth/2;v.scrollTop=c.y*scale-v.clientHeight*(st.scr==='ph'?.25:.42)}
+function opts(){document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(st[b.dataset.k])===b.dataset.v));$('#nt').textContent=NOTE[st.shape][0];$('#nx').textContent=NOTE[st.shape][1]}
+$('#set').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='reset'){reset();draw();centre();where();return}const k=b.dataset.k;st[k]=k==='n'?+b.dataset.v:b.dataset.v;opts();if(k==='n')reset();size();if(sel<0)sel=HOME;if(!mine().length)reset();draw();if(k==='scr'||k==='n')centre();where()};
+/* pointer on the map */
+const pt=e=>{const r=$('#world').getBoundingClientRect();return[(e.clientX-r.left)/scale,(e.clientY-r.top)/scale]};
+let dr=null;const ctx={capture:true};
+$('#view').addEventListener('pointermove',e=>{if(dr||e.pointerType==='touch')return;const i=hit(...pt(e));hover(i);$('#view').style.cursor=i>=0?'pointer':''});
+$('#view').addEventListener('pointerleave',()=>{if(!dr)hover(-1)});
+$('#view').addEventListener('pointerdown',e=>{lastPh=e.pointerType;if(e.pointerType==='touch'||e.button>1)return;const i=hit(...pt(e));if(i>=0&&P[i].u.o===1&&e.button===0)dr={u:P[i].u,x:e.clientX,y:e.clientY}});
+$('#view').addEventListener('click',e=>{if(Date.now()<nock)return;const q=pt(e),i=hit(...q,lastPh==='touch');const el=e.target.closest('path'),c=el?+el.dataset.c:-1;if(c>=0&&el.classList.contains('go')&&!(i>=0&&P[i].u.at===sel)){move(c);return}if(i>=0){choose(P[i].u,{shift:e.shiftKey});return}if(c>=0){S.forEach(u=>u.s=0);sel=c;if(mine()[0])last=mine()[0].k;say(mine().length?C[c].nm+'.':'No units of yours here.');draw()}else if(sel>=0)act('x')});
+$('#view').addEventListener('contextmenu',e=>{e.preventDefault();if(lastPh==='touch')return;const i=hit(...pt(e));if(i>=0)choose(P[i].u,{right:1,shift:e.shiftKey})});
+$('#view').addEventListener('scroll',where,{passive:true});
+/* dragging from the map or the menu */
+let nock=0,gh=null,hold=0,rep=0;
+addEventListener('pointermove',e=>{if(!dr)return;if(!gh){if(Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<7)return;clearTimeout(hold);$('#pop').hidden=true;const u=dr.u;if(u.at!==sel){S.forEach(x=>x.s=0);sel=u.at;last=u.k}if(!u.s)u.s=u.n;last=u.k;tell();draw();$('#menu').classList.add('away');gh=new Image();gh.id='gh';gh.src=IMG[u.id].a;document.body.append(gh)}
+ gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';const o=under(e);document.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'));if(o)o.classList.add('drop')});
+const under=e=>{const el=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.matches&&x.matches('#ov path'));return el&&el.classList.contains('go')?el:null};
+function end(e,ok){if(!dr)return;clearTimeout(hold);if(gh){gh.remove();gh=null;nock=Date.now()+80;$('#menu').classList.remove('away');const o=ok&&under(e);if(o)move(+o.dataset.c);else draw()}dr=null}
+addEventListener('pointerup',e=>{clearTimeout(rep);rep=0;end(e,1)});addEventListener('pointercancel',e=>{clearTimeout(rep);clearTimeout(hold);end(e,0)});
+/* pointer on the menu */
+const M=$('#menu'),by=k=>S.find(u=>u.k===+k);
+function pop(u,b){const p=$('#pop'),f=$('#frame').getBoundingClientRect(),r=b.getBoundingClientRect();p.innerHTML=`<b>${esc(U[u.id][0])}</b>${u.n} here, ${u.s} picked<br>HP ${u.hp} of ${U[u.id][2]} · ${u.mv} move left<br>${esc(KW[u.id])}`;p.hidden=false;let t=r.top-f.top-p.offsetHeight-8;if(t<4)t=r.bottom-f.top+8;p.style.left=Math.max(4,Math.min(r.left-f.left-60,f.width-236))+'px';p.style.top=t+'px'}
+function glow(u){hover(u?P.findIndex(p=>p.u===u):-1)}
+M.addEventListener('pointerover',e=>{if(e.pointerType==='touch'||dr)return;const b=e.target.closest('.t');if(b){pop(by(b.dataset.t),b);glow(by(b.dataset.t))}else{$('#pop').hidden=true;glow(null)}});
+M.addEventListener('pointerleave',()=>{if(!dr){$('#pop').hidden=true;glow(null)}});
+function step(d,k){const u=by(k||last);u.s=Math.max(0,Math.min(u.n,u.s+d));last=u.k;tell();draw()}
+M.addEventListener('pointerdown',e=>{lastPh=e.pointerType;const b=e.target.closest('.t'),d=e.target.closest('[data-d]');if(d&&e.button===0){e.preventDefault();const v=+d.dataset.d,o=d.dataset.o;let n=0;step(v,o);const f=()=>{n++;step(v,o);rep=setTimeout(f,n>8?35:110)};rep=setTimeout(f,420);return}
+ if(b&&e.button===0){const u=by(b.dataset.t);if(!(st.shape==='strip'&&e.pointerType==='touch')){dr={u,x:e.clientX,y:e.clientY};if(e.pointerType==='touch'&&b.hasPointerCapture&&b.hasPointerCapture(e.pointerId))b.releasePointerCapture(e.pointerId)}if(e.pointerType==='touch')hold=setTimeout(()=>{pop(u,b);nock=Date.now()+1e5;const q=()=>{nock=Date.now()+150;setTimeout(()=>$('#pop').hidden=true,1400);removeEventListener('pointerup',q)};addEventListener('pointerup',q)},450)}});
+M.addEventListener('click',e=>{if(Date.now()<nock)return;clearTimeout(hold);const b=e.target.closest('.t'),a=e.target.closest('[data-a]');if(b)choose(by(b.dataset.t),{shift:e.shiftKey});else if(a)act(a.dataset.a);else if(e.target.closest('[data-d]')&&e.detail===0){const d=e.target.closest('[data-d]');step(+d.dataset.d,d.dataset.o)}});
+M.addEventListener('contextmenu',e=>{e.preventDefault();if(lastPh==='touch')return;const b=e.target.closest('.t');if(b)choose(by(b.dataset.t),{right:1,shift:e.shiftKey})});
+M.addEventListener('change',e=>{if(e.target.id==='nin'){const u=by(last);u.s=Math.max(0,Math.min(u.n,parseInt(e.target.value)||0));tell();draw()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sel>=0)act('x')});
+const ro=new ResizeObserver(()=>{size();where()});
+opts();reset();size();draw();centre();where();ro.observe($('#frame'));
+window.T={hit,get P(){return P},get S(){return S},st,HOME};
+}</script></body></html>
