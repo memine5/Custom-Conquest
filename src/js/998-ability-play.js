@@ -673,7 +673,8 @@ function abArena(o, sp) {
   };
   var S = abScene(o),
     T = abTime(S, o.short || !ARN.ffx),
-    k = sp || 1,
+/* in a fight a scene takes 1 to 1.3 seconds (Mitch's choice); on the map it keeps its time */
+    k = (sp || 1) * Math.max(1, T.ms / Math.min(1300, 700 + T.ms * 0.3)),
     act;
   S.use.forEach(function (u) {
     if (u.T) {

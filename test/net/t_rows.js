@@ -1,0 +1,19 @@
+// Request KM online: a type that walks into a space makes the others step aside (arriving together), they close up when it leaves; over the limit or with Reduce motion they just stand there; frames a second
+// SHOTS=dir for pictures
+const {setup,toPh}=require('./harness');
+(async()=>{const S=await setup();const {H,Gp,b,errs}=S;let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log(c?'ok':'FAIL',m)};const shot=(p,n)=>process.env.SHOTS&&p.screenshot({path:process.env.SHOTS+'/'+n+'.png'});
+const set=p=>p.evaluate(()=>{RealmSettings.open();const s=document.getElementById('set-enh');if(!s.checked){s.checked=true;s.dispatchEvent(new Event('change'))}RealmSettings.close()});await set(H);await set(Gp);await toPh(S,'Move');
+const [a,m]=await H.evaluate(()=>{const D=RealmDebug(),G=D.G,C=D.cells;G.fogOn=false;G.hideUnits=false;G.units=G.units.filter(u=>u.def==='castle');const L=i=>!C[i].sea&&!C[i].dungeon&&!C[i].cap,a=C.findIndex((c,i)=>L(i)&&c.nb.some(x=>L(x))),m=C[a].nb.find(x=>L(x));
+ const add=(def,owner,at,n,x)=>{for(let i=0;i<n;i++)G.units.push(Object.assign({id:G.nid++,def,owner,at,hp:1,left:9},x))};add('foot',1,m,5);add('wizard',1,m,2);add('general',1,m,1,{hp:5});add('monster',1,a,2,{hp:2});add('fighter',1,a,3);D.perform({a:'give',zone:0,owner:C[0].owner});return [a,m]});
+for(const p of [H,Gp])await p.evaluate(()=>{window.__L=[];const f0=RealmFigMove;setInterval(()=>{const now=performance.now();for(const x of f0.st.acts)if(!x.__s){x.__s=1;__L.push({k:x.key,aside:!!x.aside,t0:x.t0,end:x.t0+x.arr,to:x.end})}},20)});
+await H.waitForTimeout(4500);
+const pos=(p,at)=>p.evaluate(at=>Object.fromEntries([...document.querySelectorAll('.figtok[data-tok^="'+at+'|"]')].map(e=>[e.dataset.tok.split('|')[2],[+e.dataset.x,+e.dataset.ft]])),at);
+const p0=await pos(H,m);for(const p of [H,Gp])await p.evaluate(()=>{__L.length=0});
+const mv=(from,to,d)=>H.evaluate(([f,t,d])=>{const D=RealmDebug(),G=D.G;D.applyIntent(1,{a:'move',ids:Object.fromEntries(G.units.filter(u=>u.at===f&&u.owner===1&&d.includes(u.def)).map(u=>[u.id,true])),to:t});D.perform({a:'give',zone:0,owner:D.cells[0].owner})},[from,to,d]);
+await mv(a,m,['monster','fighter']);await H.waitForTimeout(450);await shot(H,'aside1');await H.waitForTimeout(600);await shot(H,'aside2');await H.waitForTimeout(2500);await shot(H,'aside3');
+const p1=await pos(H,m);ok(Object.keys(p1).length===5&&p1.foot[0]!==p0.foot[0],'the soldiers stand somewhere else now');
+for(const [n,p] of [['host',H],['guest',Gp]]){const L=await p.evaluate(()=>__L),w=L.filter(x=>!x.aside&&/monster|fighter/.test(x.k)),s=L.filter(x=>x.aside);ok(w.length&&s.some(x=>/foot/.test(x.k))&&Math.abs(Math.max(...w.map(x=>x.end))-Math.max(...s.map(x=>x.end)))<200,n+': they step aside and arrive with the newcomers '+JSON.stringify(L.map(x=>[x.k,x.aside,Math.round(x.end-x.t0)])));ok(!await p.evaluate(()=>RealmFigMove.st.acts.length||document.querySelector('.figtok.fgmv,.figtok.fgact')),n+': then everything is still');await p.evaluate(()=>{__L.length=0})}
+await mv(m,a,['monster','fighter']);await H.waitForTimeout(300);await shot(H,'aside4');await H.waitForTimeout(3000);const p2=await pos(H,m);ok(Math.abs(p2.foot[0]-p0.foot[0])<.1&&await H.evaluate(()=>__L.some(x=>x.aside)),'they close up again when the others leave');
+/* reduced motion: no walking */
+await H.evaluate(()=>{RealmSettings.st.reduce=true;__L.length=0});await mv(a,m,['monster','fighter']);await H.waitForTimeout(700);ok(!await H.evaluate(()=>__L.length),'nobody walks with Reduce motion');
+const E=errs.filter(e=>!/Failed to load resource/.test(e)),er=await H.evaluate(()=>RealmFigMove.st.err&&RealmFigMove.st.err.stack);ok(!E.length&&!er,'no errors '+E.slice(0,3)+er);await b.close();console.log(bad?'FAILS '+bad:'PASS');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.stack);process.exit(1)});

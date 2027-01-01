@@ -83,7 +83,7 @@ var CHANGELOG = [
         [
           "The marked range of Storm surge and of the Maelstrom includes the space the unit stands in. Nothing happens to enemy units there.",
           "New Enhanced visuals switch in Settings: units, elites, bosses, guardians and castles are drawn figures that walk, arrive, fight, block and fall. It is on for PCs and off for phones, and each player picks their own.",
-          "With Enhanced visuals, the two sides of a battle face each other as figures, and elites, bosses and castles stand behind the normal units. The more attacks there are in a combat round, the faster they play.",
+          "With Enhanced visuals, the two sides of a battle face each other as figures, and elites, bosses and castles stand behind the normal units. An attack lands about 1 second after it starts, 1.2 for elites and 1.5 for bosses, and the next one follows at once. The more attacks there are in a combat round, the faster they play.",
           "With Enhanced visuals, up to five units aboard a Warship or an Airship stand on its deck, and every dungeon guardian has one of nine looks.",
           "With Enhanced visuals, the allied guardians of the Beast deck are animal spirits in the colour of their kingdom: a wolf, a bear, a jaguar or an eagle, picked at random. Each has its own arrival, walk, attack, block and death.",
           "With Enhanced visuals, unit, elite and boss abilities play as scenes on the map and in battles, with the real units in them: Storm surge, Run amok, Mend, the elites’ abilities, the evolutions of the Faceless One and everything the World bosses do. In a battle each scene plays in full the first time and short after that.",
@@ -101,7 +101,7 @@ var CHANGELOG = [
           "The Codex shows every Event card and Treasure card next to its text, and each deck has its own look there.",
           "Settings is a window of its own, with a button next to Codex. On a phone it is in the Menu.",
           "The bars for mana, Faith, Demands, Song and Day or Night are bigger drawings, and all bars, counts and tabs of the hand sit in one row. The phases are one connected track, and your gold is a large coin.",
-          "A space with 9 or more stacks shows the round tokens, also with Enhanced visuals.",
+          "With Enhanced visuals, units stand in the middle of their space in rows: level 1 in front, then level 2, then level 3, with elites and bosses towering behind them. They step aside when a new type walks in and close up when one leaves. Two enemies in a space each take one half.",
           "With Enhanced visuals, the map is a painted board: every region is one raised tile with its own scenery, homelands match their deck, and the sea runs out into the dark at the edge.",
           "With Enhanced visuals, a band in the colour of a kingdom runs around its land, and the new colour runs around a captured space. A space shared by allies shows both colours.",
           "With Enhanced visuals, fog is a blanket of clouds that parts when you discover a space, region income hangs on cloth banners, and every dungeon is a vault.",

@@ -272,8 +272,20 @@ function fmMove(key, f, pts, dur, o) {
     move: 1,
     end: pts[n],
     dur: wait + dur + K.MVEND / rate,
+    /* when it stands in its place (then it only comes to a stop) */
+    arr: wait + dur,
     draw: function (c, ms) {
-      if (ms < wait) return;
+      if (ms < wait) {
+        /* stepping aside: it stands in its old place until it is time */
+        if (o.aside) {
+          act.y = pts[0][1];
+          act.p = pts[0];
+          fmRing(c, f, pts[0][0], pts[0][1], f.z, 1);
+          figDraw(c, f, { sx: N[0][1] }, [pts[0][0], pts[0][1], f.z, f.z], false, 0);
+          if (o.n > 1) fmText(c, o.n + "×", pts[0][0] + 42 * f.z * 0.98, pts[0][1] + 2.5, 10.5);
+        }
+        return;
+      }
       var t = (ms - wait) * rate,
         z = f.z,
         p = at(t),
@@ -562,15 +574,62 @@ function fmPrepAll() {
   });
   if (FMPREP.q.length && !FMPREP.on) FMPREP.on = setTimeout(fmPrep, 400);
 }
+/* ---- making room: when a type comes into a space or leaves it, the others walk to their new places ----
+   A newcomer and the ones who step aside arrive together. Called at the end of drawTokens, while tokG is the copy that is not shown yet. */
+var FMASIDE = 420;
+function fmAside(was) {
+  if (!fmCan() || !was) return;
+  var now = performance.now();
+  Object.keys(FMV.posN).forEach(function (k) {
+    var a = FMV.key[k],
+      p = was[k] && FMV.pos[k],
+      q = FMV.posN[k];
+    if (!p) return;
+    /* on its way by a move or in another act: that one goes on */
+    if (a && !a.aside) return;
+    if (a) p = Math.hypot(a.end[0] - q[0], a.end[1] - q[1]) < 1 ? q : a.p || p;
+    var d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+    if (
+      d < 2 ||
+      d > 90 ||
+      GLIDES.some(function (g) {
+        return g.key === k;
+      })
+    )
+      return;
+    var gi = tokG.querySelector('[data-tok="' + k + '"]'),
+      f = gi && gi.__fig,
+      at = k.split("|")[0] + "|",
+      end = 0;
+    if (!f || (!a && abBusy() >= fmCap())) return;
+    GLIDES.forEach(function (g) {
+      if (g.key && g.key.indexOf(at) === 0 && g.t0) end = Math.max(end, g.t0 + g.dur);
+    });
+    var dur = Math.max(260, FMASIDE * Math.min(1, 0.5 + d / 40)) * gqK(),
+      b = fmMove(k, f, [[p[0], p[1]], [q[0], q[1]]], dur, { n: +gi.__fgn || 1, wait: a ? 0 : Math.max(0, Math.min(6000, end - now - dur)), dir: gi.__fdir, aside: 1 });
+    if (!b) return;
+    b.aside = 1;
+    b.fdir = gi.__fdir;
+    if (a) fmStop(a);
+    if (fmStart(b)) gi.classList.add("fgmv");
+  });
+}
 /* after every drawing: where each figure stands (a move starts from there), and acts of stacks that are gone */
 (function () {
   var d0 = drawTokens;
   drawTokens = function () {
     var r,
       now = performance.now(),
-      seen = {};
+      seen = {},
+      was = FMV.was;
     FMV.posN = {};
     r = d0.apply(this, arguments);
+    try {
+      fmAside(was);
+    } catch (e) {
+      FMV.err = e;
+    }
+    FMV.was = FMV.posN;
     Object.keys(FMV.posN).forEach(function (k) {
       seen[k] = 1;
       FMV.pos[k] = FMV.posN[k].concat(now);

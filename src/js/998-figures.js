@@ -5,9 +5,10 @@
    drawn on a canvas (figDraw): its drawing is read once into Path2D shapes, a pose moves its parts exactly as on the review page.
    Units of the art: middle of the figure 0,0, foot at y = 42; z = map units per art unit. A token keeps data-tok, data-x and data-y
    (the middle of the body), its first circle (see-through, takes the clicks) and its emoji (not shown), so effects, picks and marks
-   work as with round tokens. More than FIGMAX stacks in a space: that space shows round tokens. */
+   work as with round tokens. A crowded space draws its figures a little smaller and closer together, never as round tokens. */
 var FIG = { kit: null, node: {}, n: 0, dir: {}, look: {}, sel: {} },
-  FIGMAX = 8,
+  /* elites and bosses are this much bigger on the map, so that they tower over the rows */
+  FIGTOWER = 1.15,
   FIGMED = { storm: 1, dragon: 1, monster: 1, warship: 1, siege: 1, abherald: 1, abvessel: 1, abmanif: 1 },
   /* the boxes the drawings need: left, top, right (measured; the foot is at 42, some reach 50) */
   FIGBOX = {
@@ -212,30 +213,35 @@ function figWalks(u) {
   return !!(f && figKit().MOVE[f.id]);
 }
 /* ---- places in a space ----
-   Normal units in two overlapping rows, the bigger ones behind. Elites and bosses behind them in the middle, at the edges when there is
-   more than one. Hostile stacks in one space face each other. Changes the order of the list to back to front. */
+   Everybody stands in the middle of the space: level 1 in front, level 2 a row behind, level 3 and higher behind that, elites and bosses in
+   the background, towering over them. Hostile stacks share the space: each side has its half, with rows of its own, and looks at the other.
+   Changes the order of the list to back to front. */
+function figRow(f) {
+  var d = def(f.id),
+    l = d && !figGu(f) ? d.lvl || 1 : 1;
+  return f.big ? 9 : Math.min(3, l);
+}
+/* guardians and the Treasure Goblin always stand in front */
+function figGu(f) {
+  return !!(figKit().UNITART[f.id] || {}).gu;
+}
 function figPlace(at, list, byRow) {
   if (!enhanced()) return false;
   var c = cells[at],
     K = mobOn() ? 1.25 : 1,
+    own = [],
     fl = list.filter(function (e) {
       e.fig = e.fo || e.d === "fort" ? null : figOf(e.u, e.o, e.d);
       if (e.fig && (e.fig.id === "warship" || e.fig.id === "airship")) e.fig.crew = figCrew(at, e.o, e.d.split("~")[0]);
       if (e.fig) {
         e.fig.z0 = e.fig.z;
-        e.fig.z *= K;
+        e.fig.z *= K * (e.fig.big ? FIGTOWER : 1);
       }
       return e.fig;
-    }),
-    own = [];
-  if (fl.length > FIGMAX) {
-    list.forEach(function (e) {
-      e.fig = null;
     });
-    return false;
-  }
   if (!fl.length) return false;
-  fl.forEach(function (e) {
+  fl.forEach(function (e, i) {
+    e.i = i;
     if (own.indexOf(e.o) < 0) own.push(e.o);
   });
   var war = own.some(function (a) {
@@ -249,64 +255,77 @@ function figPlace(at, list, byRow) {
     });
     return true;
   }
-  var wid = function (e) {
+  /* the sides: allies stand together, the first one stands left */
+  var sides = [];
+  own.forEach(function (o) {
+    var q = sides.filter(function (t) {
+      return !foe(o, t[0]);
+    })[0];
+    if (q) q.push(o);
+    else sides.push([o]);
+  });
+  var W = 52 * K,
+    HW = war ? (W * 1.3) / sides.length : W,
+    wid = function (e) {
       var b = FIGBOX[e.fig.id];
       return (b ? Math.min(b[2] - b[0], 96) : 110) * e.fig.z;
     },
-    /* two sides: one stands left, the other right */
-    side = function (a, b) {
-      return (war ? own.indexOf(a.o) - own.indexOf(b.o) : 0) || a.i - b.i;
+    tall = function (e) {
+      var b = FIGBOX[e.fig.id];
+      return (42 - (b ? b[1] : -72)) * e.fig.z;
     },
-    big = [],
-    sm = [];
-  fl.forEach(function (e, i) {
-    e.i = i;
-    (e.fig.big ? big : sm).push(e);
+    all = [];
+  sides.forEach(function (S, si) {
+    var mid = c.p[0] + (si - (sides.length - 1) / 2) * HW,
+      R = {},
+      L = fl.filter(function (e) {
+        return S.indexOf(e.o) >= 0;
+      });
+    L.forEach(function (e) {
+      var r = figRow(e.fig);
+      (R[r] = R[r] || []).push(e);
+    });
+    var ks = Object.keys(R).sort(),
+      y = 0,
+      top = 0;
+    ks.forEach(function (k, ri) {
+      var q = R[k],
+        x = 0,
+        sum = 0,
+        xs = [];
+      q.forEach(function (e, i) {
+        if (i) x += ((wid(q[i - 1]) + wid(e)) / 2) * 0.66;
+        xs.push(x);
+        sum = Math.max(sum, wid(e));
+      });
+      /* too many for one row: closer together, and a little smaller */
+      var room = Math.max(6, HW * (k === "9" ? 1.1 : 1) - sum * 0.55),
+        s = x > room ? room / x : 1,
+        zs = Math.max(0.78, Math.min(1, 0.45 + s * 0.6));
+      if (ri) y -= (L.length > 5 ? 11 : k === "9" ? 9 : 8.5) * K;
+      /* rows behind stand in the gaps of the row in front */
+      var off = ri && k !== "9" && q.length === R[ks[ri - 1]].length ? Math.min(7 * K, room * 0.2) * (ri % 2 ? 1 : -1) : 0;
+      q.forEach(function (e, i) {
+        e.fig.z *= zs;
+        e.bx = mid + (xs[i] - x / 2) * s + off;
+        /* neighbours in a full row stand a step apart, so that numbers and faces stay free */
+        e.ft = y - (s < 0.8 && i % 2 ? 4 * K : 0);
+        e.back = ri;
+        top = Math.min(top, e.ft - tall(e) * (e.fig.big ? 0.8 : 1));
+      });
+    });
+    L.forEach(function (e) {
+      e.ft += c.p[1] - top / 2;
+      e.by = e.ft - 42 * e.fig.z;
+      e.fdir = war ? (si < (sides.length - 1) / 2 || (sides.length > 2 && si === 1) ? 1 : -1) : FIG.dir[at + "|" + e.o + "|" + e.d] || 1;
+    });
+    all = all.concat(L);
   });
-  var back = [],
-    front = sm;
-  if (sm.length > 3) {
-    back = sm
-      .slice()
-      .sort(function (a, b) {
-        return wid(b) - wid(a) || a.i - b.i;
-      })
-      .slice(0, Math.floor(sm.length / 2));
-    front = sm.filter(function (e) {
-      return back.indexOf(e) < 0;
-    });
-  }
-  function row(L, y) {
-    var x = 0,
-      xs = [];
-    L.sort(side).forEach(function (e, i) {
-      if (i) x += ((wid(L[i - 1]) + wid(e)) / 2) * 0.74;
-      xs.push(x);
-    });
-    var lim = 74 * K,
-      s = x > lim ? lim / x : 1;
-    L.forEach(function (e, i) {
-      e.bx = c.p[0] + (xs[i] - x / 2) * s;
-      e.ft = c.p[1] + y * K;
-    });
-  }
-  row(front, back.length ? 31 : 27);
-  row(back, 19);
-  if (big.length === 1) {
-    big[0].bx = c.p[0];
-    big[0].ft = c.p[1] + (sm.length ? (back.length ? 6 : 11) : 25) * K;
-  } else if (big.length) {
-    big.sort(side);
-    var sp = Math.min(big.length === 2 ? 56 : 74, 26 * big.length + 10) * K;
-    big.forEach(function (e, i) {
-      e.bx = c.p[0] + (i / (big.length - 1) - 0.5) * sp;
-      e.ft = c.p[1] + (sm.length ? 8 : 22) * K + (big.length > 2 && i % 2 ? -8 : 0);
-    });
-  }
-  fl.forEach(function (e) {
-    e.by = e.ft - 42 * e.fig.z;
-    e.fdir = war ? (e.bx <= c.p[0] ? 1 : -1) : FIG.dir[at + "|" + e.o + "|" + e.d] || 1;
+  all.sort(function (a, b) {
+    return (b.fig.big ? 1 : 0) - (a.fig.big ? 1 : 0) || a.ft - b.ft || a.i - b.i;
   });
+  /* in a crowd the numbers of those behind are written once more by the one in front, or other figures would cover them */
+  if (all.length > 4) all[all.length - 1].nums = all.slice(0, -1);
   /* tokens that stay round (castles) are drawn first, under the figures */
   var rest = list.filter(function (e) {
     return !e.fig;
@@ -316,7 +335,7 @@ function figPlace(at, list, byRow) {
     e.bx = c.p[0] + (i - (rest.length - 1) / 2) * 24;
     e.by = c.p[1] - 14;
   });
-  var all = rest.concat(big, back, front);
+  all = rest.concat(all);
   for (var i = 0; i < all.length; i++) list[i] = all[i];
   return true;
 }
@@ -351,6 +370,10 @@ function figTok(gi, e, x, y, at) {
   var en = e.n - (CSLATE[k] || 0);
   if (en < 1) en = e.n;
   if (en > 1) el("text", { class: "lbl fgn", x: x + r * 0.98, y: ft + 2.5, style: "font-size:10.5px;font-weight:700" }, gi).textContent = en + "\u00d7";
+  (e.nums || []).forEach(function (q) {
+    var m = q.n - (CSLATE[at + "|" + q.o + "|" + q.d] || 0) || q.n;
+    if (m > 1) el("text", { class: "lbl fgn fgn2", x: q.bx + 42 * q.fig.z * 0.98, y: q.ft + 2.5, style: "font-size:10.5px;font-weight:700;pointer-events:none" }, gi).textContent = m + "\u00d7";
+  });
   /* elites and bosses show their HP only when they are hurt */
   if (f.big && e.u.id) {
     var hp = 0,
