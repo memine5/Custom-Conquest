@@ -1,0 +1,4 @@
+Recordings in `clips/`, all CC0 (public domain, no credit needed), from OpenGameArt. Cut, set equally loud and saved as mono mp3.
+
+- rubberduck: 100 CC0 SFX (boom, gong, gong2, slam, page), 100 CC0 metal and wood SFX (metal, wood, ping, tap, knock, creak), 75 CC0 breaking / falling / hit SFX (rock1 to rock3, clang, clunk, scrap, crack, thud, thump, splint), 80 CC0 RPG SFX (roar, growl, beast, chain, chain2, latch, pebbles, slab, coin, coins, paper), 50 CC0 sci-fi SFX (rocket), 40 CC0 water / splash / slime SFX (splash, splash2, plip, drop, bubbles, water, slime, squelch), 25 CC0 mud SFX (dig, dirt), 30 CC0 SFX loops (gears, ratchet, boil)
+- misc SFX pack (flame, cloth, ghost), "Catching fire" by themightyglider (catch), ogazuhl sound effects (torch), Scrapes (grind, slide), Creepy incoherent chanting (whisper, chant), Undead moans (moan), Simple fuse sound (fuse), Sea and river wave sounds (surf), Superpowers assets (swish)
