@@ -1363,12 +1363,12 @@ body.mob.mobport #polwin .pwbtns{flex-wrap:wrap}
 #lm-back{display:block;width:100%;margin-top:8px}
 .crlob #lm-diff,.crlob #lm-back{display:none}
 /* a choice made on the map (998-map-choice) */
-#mpick{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:12px;background:rgba(10,8,5,.92);border:1px solid var(--gold);color:var(--text);padding:6px 12px;max-width:calc(100% - 16px);box-sizing:border-box;width:max-content;pointer-events:none}
-#mpick b{display:block}
-#mpick i{font-style:normal;font-size:.86em;opacity:.85}
-#mpick button{pointer-events:auto;min-height:30px;padding:2px 14px;flex:none}
-body.mob #mpick{padding:4px 10px;font-size:.88rem}
-body.mob #mpick button{min-height:44px;min-width:72px}
+#mpick,#mrpick{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:12px;background:rgba(10,8,5,.92);border:1px solid var(--gold);color:var(--text);padding:6px 12px;max-width:calc(100% - 16px);box-sizing:border-box;width:max-content;pointer-events:none}
+#mpick b,#mrpick b{display:block}
+#mpick i,#mrpick i{font-style:normal;font-size:.86em;opacity:.85}
+#mpick button,#mrpick button{pointer-events:auto;min-height:30px;padding:2px 14px;flex:none}
+body.mob #mpick,body.mob #mrpick{padding:4px 10px;font-size:.88rem}
+body.mob #mpick button,body.mob #mrpick button{min-height:44px;min-width:72px}
 /* the battle result while a battle is on screen: one narrow line */
 body.inarena #bsum{flex-wrap:nowrap;gap:12px;padding:3px 12px;pointer-events:none;white-space:nowrap;overflow:hidden}
 body.inarena #bsum>*{flex:none}
@@ -1838,11 +1838,33 @@ body.mob.moblan .hosort span{display:none}
 /* ===== Retreat line (Request KQ) ===== */
 #rlbox{position:fixed;z-index:98;left:50%;top:84px;transform:translateX(-50%);width:min(380px,calc(100vw - 24px));box-sizing:border-box;padding:12px 16px 14px;background:#160f06;color:#f3e6c0;border:2px solid #ffd84a;border-radius:10px;font:500 14px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.55)}
 #rlbox h4{margin:0 0 4px;font-size:1.05rem}#rlbox p{margin:0 0 8px;opacity:.85;font-size:.86rem}
-#rlbox .rlr{display:flex;align-items:center;gap:8px;margin:7px 0}#rlbox .rlr label{display:flex;align-items:center;gap:8px;flex:1;cursor:pointer}
-#rlbox .rlr input{width:18px;height:18px;flex:none}#rlbox .rlr.off .rlst{opacity:.45}
-#rlbox .rlst{display:flex;align-items:center;gap:4px}#rlbox .rlst b{min-width:3.2em;text-align:center}#rlbox .rlst button{width:32px;min-height:32px;padding:0;font-size:1.1rem}
+#rlbox .rlr{display:flex;align-items:center;gap:8px;margin:7px 0}#rlbox .rlr label{display:flex;flex-direction:row;font-size:.95rem;color:inherit;align-items:center;gap:8px;flex:1;cursor:pointer}
+#rlbox .rlr input{width:18px;height:18px;min-height:0;padding:0;flex:none}#rlbox .rlr.off .rlst{opacity:.45}
+#rlbox .rlst{display:flex;align-items:center;gap:4px}#rlbox .rlst b{min-width:3.2em;text-align:center}#rlbox .rlst button{justify-content:center;text-align:center;width:32px;min-height:32px;padding:0;font-size:1.1rem}
 #rlbox .rlto{margin:8px 0 10px}#rlbox .rlb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 body.mob #rlbox button{min-height:44px}body.mob #rlbox .rlst button{width:44px}
 body.mob.mobdock #rlbox{left:var(--dkl);top:var(--dkt);transform:none;width:var(--dkw);max-height:var(--dkh);overflow-y:auto;z-index:98}
 #rlbox .rlr .rlst button{flex:none}
 .rlpk{fill-opacity:.22;stroke:#fff6c8;stroke-width:2.5;stroke-dasharray:8 6;stroke-linejoin:round}.rlpk.on{fill-opacity:.45;stroke-width:4;stroke-dasharray:none}
+/* ===== March orders and auto-conquer (Request KQ) ===== */
+.mrnum{font:800 15px system-ui,sans-serif;fill:#fff;stroke:#1a1205;stroke-width:3.5px;paint-order:stroke}
+.mrl0{fill:none;stroke:rgba(0,0,0,.75);stroke-width:7.5;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1 10}
+.mrl1{fill:none;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1 10}
+.mrhit{fill:none;stroke:transparent;stroke-width:12;pointer-events:stroke}
+.mrarrow.off .mrl0,.mrarrow.off .mrl1{opacity:.4}.mrflag text{font:800 11px system-ui,sans-serif;fill:#fff}.mrarrow.off .mrflag{opacity:.8}
+.usb button.on{outline:2px solid #ffd84a;outline-offset:-2px}
+/* ===== Active effects (Request KQ) ===== */
+#efrow{position:absolute;left:8px;bottom:8px;z-index:6;display:flex;gap:4px;flex-wrap:wrap;max-width:46%;pointer-events:none}
+#efrow>*{pointer-events:auto}
+.efi{position:relative;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:15px;line-height:1;background:rgba(20,15,8,.88);border:2px solid #d9b45a;cursor:help}
+.efi.good{border-color:#58b56f}.efi.bad{border-color:#e0574b}
+.efi b{position:absolute;right:-5px;bottom:-5px;min-width:14px;padding:0 2px;border-radius:7px;background:#1a1205;color:#fff;font:800 10px/14px system-ui,sans-serif;text-align:center;border:1px solid currentColor}
+.efh{margin:10px 0 4px;padding-left:7px;border-left:4px solid #d9b45a;font-size:.9rem}
+.efr{display:flex;gap:8px;padding:4px;border-radius:6px;font-size:.84rem;line-height:1.35}
+.efr:hover,.efr:focus{background:rgba(255,226,122,.16)}
+.efr>i{font-style:normal;flex:0 0 20px;text-align:center}.efr b{display:block}.efr em{display:block;font-style:normal;font-weight:600;opacity:.8}
+#utip .efw{font-weight:700}
+.efbtn{min-height:44px;min-width:56px}.efpop button{width:100%;min-height:44px;margin-top:10px}
+.efpop{position:fixed;left:8px;right:8px;top:calc(var(--mobhdr,90px) + 6px);max-height:60vh;overflow:auto;z-index:60;background:#1d160c;color:#f6ecd6;border:2px solid #d9b45a;border-radius:10px;padding:6px 12px 12px}
+body:not(.mob):not(.inarena) .mapwrap:has(#handbar:not([hidden])) #efrow{bottom:calc(var(--hbc,0px) + 8px)}
+body.inarena #efrow{display:none}

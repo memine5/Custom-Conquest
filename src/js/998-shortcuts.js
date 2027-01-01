@@ -10,6 +10,8 @@ var SCUT = [
   ["all", "a", "All units of the space"],
   ["conq", "d", "Conquer"],
   ["spr", "x", "Spread"],
+  ["auto", "c", "Auto-conquer on or off"],
+  ["march", "v", "March, or stop the march"],
   ["undo", "z", "Undo your last move plan"],
   ["home", "w", "Whole map"],
   ["cap", "f", "Your capital"],
@@ -161,6 +163,11 @@ var SCDO = {
   all: function () { scPress(scBtn("#ulistz .ubrow button", /^All$/), SCNOU); },
   conq: function () { scPress(scBtn("#ulistz .cqrow button", /^Conquer$/), SCNOU); },
   spr: function () { scPress(scBtn("#ulistz .cqrow button", /^Spread$/), SCNOU); },
+  auto: function () { scPress(scBtn('#ulistz button[data-k="auto"]:not([hidden])'), SCNOU); },
+  march: function () {
+    if (MRP) mrPickEnd();
+    else scPress(scBtn('#ulistz button[data-k="march"]:not([hidden])'), SCNOU);
+  },
   undo: function () {
     if (mobPlans().length) mobUndo();
     else scSay(msOn() ? "You have no move plans to take back." : "Move plans can only be taken back in the Plan step.");
@@ -436,6 +443,8 @@ var SCSHOW = {
   all: ['#ulistz [data-k="all"]'],
   conq: ['#ulistz [data-k="conq"]'],
   spr: ['#ulistz [data-k="spr"]'],
+  auto: ['#ulistz [data-k="auto"]'],
+  march: ['#ulistz [data-k="march"]'],
   cx: ["#cxbtn"],
   log: ["#tab-log"],
   mark: ["#markbtn"],

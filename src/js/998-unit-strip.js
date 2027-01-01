@@ -66,6 +66,8 @@ function usKey(u, mv) {
     (u.fkw || []).join("+"),
     eq,
     mv ? u.left : 0,
+    u.owner === acting && G.march && mrOf(u) ? "m" + mrOf(u).id + mrOf(u).pa : "",
+    u.owner === acting && aqHas(u) ? "q" + mrQuiet(u) : "",
     unitBadges(u, acting)
       .map(function (x) {
         return x.t;
@@ -107,6 +109,8 @@ function usTip(id, look) {
   unitBadges(u, acting).forEach(function (b) {
     if (b.c !== "neg" && b.c !== "pos" && b.c !== "elite") t.push(badgeLabel(b));
   });
+  if (u.owner === acting && mrOf(u)) t.push(mrOf(u).pa ? "march waits" : mrLeft(mrOf(u)) + (mrLeft(mrOf(u)) === 1 ? " turn" : " turns") + " to march");
+  if (u.owner === acting && aqHas(u)) t.push(mrQuiet(u) ? "auto-conquer" : "auto-conquer waits");
   return Object.assign({}, d, { now: t.join(" \u00b7 "), sts: statusInfo(u) });
 }
 /* ---- picking ---- */
@@ -271,8 +275,13 @@ function usMake() {
   }, "", "Select no units");
   B.cq = btn(r2, "Conquer", function () { conquerMove(); }, "cqbar", "Spread the selected units out to fill every neutral or empty enemy space they can reach");
   B.cq.dataset.k = "conq";
+  B.aq = btn(r2, "Auto", aqPress, "cqbar", "These units take as much empty land as they can, every turn, until you switch it off. They never attack.");
+  B.aq.dataset.k = "auto";
   B.sp = btn(r2, "Spread", function () { spreadToggle(); }, "cqbar", "Pick spaces the selected units can reach and spread them evenly between them");
   B.sp.dataset.k = "spr";
+  B.mr = btn(r3, "March", mrPress, "mrbtn");
+  B.mr.dataset.k = "march";
+  B.mg = btn(r3, "March on", function () { var m = mrPickUnits().map(mrOf).filter(Boolean)[0]; if (m) mrSend({ a: "march", on: m.id }); }, "", "March on anyway this turn, even with an enemy unit next to it. It still doesn\u2019t attack.");
   B.st = btn(r3, "Stay", umStay, "umstay", "These units stay here this turn. The next stack that hasn\u2019t moved is selected.");
   btn(r3, "Close", closePop, "", "Close this menu");
   B.spr = box(L, "spreadrow");
@@ -321,6 +330,8 @@ function usTile(q) {
     if (b.c === "neg" || b.c === "pos") ic.push(b.s || "\u2726");
     else if (b.c !== "elite" && BADGEIC[b.c]) ic.push(BADGEIC[b.c]);
   });
+  if (q.side === "mine" && mrOf(u)) ic.push(mrOf(u).pa ? "\u275a\u275a" : "\u2691");
+  if (q.side === "mine" && aqHas(u)) ic.push("\u21bb");
   if (ic.length) t.appendChild(mk("span", ic.slice(0, 3).join("") + (ic.length > 3 ? "+" : ""), "usst"));
   t.appendChild(mk("span", "", "usn"));
   t.__nm = u.dice ? guardName(u.owner) : d ? d.name : u.def;
@@ -544,6 +555,7 @@ function _renderUnits() {
   B.sp.classList.toggle("on", SPREADON);
   B.sp.setAttribute("aria-pressed", String(SPREADON));
   if (SPREADON) usText(B.sprt, spreadLine());
+  mrButtons(B);
   var st = umOn() && umPick().length > 0;
   usShow(B.st, st);
   if (st) {

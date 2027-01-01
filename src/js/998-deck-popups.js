@@ -20,7 +20,7 @@ var DSPQ = [
   ["#polwin .pwbox,#achoice .acbox,#evpop,.trophypop,#chrend", "own", "pop"],
   ["#upop,#cd-fx,#fxmenu,.fxconf,.incbox,.betbox,#ddbar,#chbar,#pickbar,#fxtiles,#jbar,#bkbar,#pabook,.papop,#cargopick,#artpop,#hidpop,#bsum:not(.betbar),#rtpop,#ilp,#awaypop>div,#amokbar,#rtbar,#rfbar,#pkbar", "own", "panel"],
   ["#rwbar,#mobsheet,#mkbox,#rlbox", "own", ""],
-  ["#utip,#fxtip,.fxtip,#mvtip,#fxbanner,#mpick,#chattoast,.menulist,#keymsg,#mkhint,#rndbar,.arwait,#dmgcam", "own", "tip"],
+  ["#utip,#fxtip,.fxtip,#mvtip,#fxbanner,#mpick,#mrpick,#chattoast,.menulist,#keymsg,#mkhint,#rndbar,.arwait,#dmgcam", "own", "tip"],
 ];
 var DSPTOP = ".ov,.dkv,.arena,.cpstack,#achoice,#seatpick,#crpop,#polwin,#awaypop,#chrov,#crbook,#intro";
 var DSPNO =

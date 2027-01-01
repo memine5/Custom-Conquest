@@ -54,6 +54,11 @@ function planRunAll(only) {
         r.why = "battle";
         return;
       }
+      /* marches and auto-conquer never walk into a fight they can see */
+      if ((r.p.mr || r.p.aq) && mrWorld(r.p.o, function () { return mrFoes(r.steps[r.i], r.p.o); })) {
+        r.done = true;
+        return;
+      }
       var n = r.steps[r.i],
         err = doMove(idm, n, r.p.o, null);
       if (err) {

@@ -11,7 +11,7 @@ var TIPS = {
   "Combat-prep": "Battles are marked with swords. Click one to bring in reinforcements, or play a battle card.",
   "Combat-strike": "Battles play out one combat round at a time. After each round you can fight on, reinforce or retreat.",
   Conquest: "Units that hold a space take it. Full regions give extra gold.",
-  Recruit: "Click a space with your castle to buy units there. Stronger units cost more but hit harder.",
+  Recruit: "Click a space with your castle to buy units there. Right-click a picture to take it back until you lock in.",
   get Income() {
     return (
       "You are paid for the land you hold. Think a space hides a trap? " +

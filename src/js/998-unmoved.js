@@ -37,7 +37,7 @@ function umList() {
       if (p.o === acting) p.ids.forEach(function (id) { plan[id] = 1; });
     });
   G.units.forEach(function (u) {
-    if (u.dead || u.cd || u.on || !crOwn(u) || u.def === "castle" || u.def === "guardian" || plan[u.id] || !(u.left > 0) || umMoved(u) || umStayed(u)) return;
+    if (u.dead || u.cd || u.on || !crOwn(u) || u.def === "castle" || u.def === "guardian" || plan[u.id] || !(u.left > 0) || umMoved(u) || umStayed(u) || mrQuiet(u)) return;
     var k = u.at + "|" + u.def,
       e = by[k];
     if (!e) {

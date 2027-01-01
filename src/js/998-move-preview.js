@@ -148,6 +148,13 @@ function mvTipSay(n, t, bad, ms) {
     y = r.top + r.height / 2 - h - (mob ? 58 : 34);
   if (y < 6) y = r.top + r.height / 2 + (mob ? 58 : 38);
   T.style.transform = "translate(" + Math.round(Math.max(6, Math.min(VPS.w - w - 6, x))) + "px," + Math.round(y) + "px)";
+  /* the very first time it only gets the letters of the deck look a moment later: place it once more */
+  if (!MVW.ok) {
+    MVW.ok = 1;
+    setTimeout(function () {
+      if (!T.hidden && T.textContent === t) mvTipSay(n, t, bad, ms);
+    }, 60);
+  }
   if (ms) MVW.tm = setTimeout(mvTipHide, ms);
 }
 function mvTipFor(n, ids) {
