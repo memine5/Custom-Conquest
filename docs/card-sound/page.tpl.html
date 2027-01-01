@@ -10,7 +10,7 @@ body[data-d=forge]{--bg:#2b2a30;--deep:#18171b;--btn:#4a4851;--hov:#5d5a66;--ink
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
 main{max-width:1240px;margin:auto;padding:20px 16px 48px;display:grid;gap:16px}h1{font:400 clamp(32px,5vw,46px)/1.05 "Berkshire Swash",Georgia,serif;margin:0;color:var(--acc)}h2{font-size:20px;line-height:1.2;margin:0}p{margin:0;max-width:66ch}
 .two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:22px;align-items:start}.col{display:grid;gap:12px}.stick{position:sticky;top:12px}
-#scene{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:12px;background:#1b4a5b}#scene>*{position:absolute;inset:0;width:100%;height:100%}#wave{width:100%;height:78px;display:block;background:var(--deep);border-radius:10px;cursor:pointer}
+#scene{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:12px;background:#1b4a5b}#scene>*{position:absolute;inset:0;width:100%;height:100%}#wave{width:100%;height:78px;display:block;background:var(--deep);border-radius:10px;cursor:pointer}#wv{position:relative;overflow:hidden}#cur{position:absolute;left:0;top:0;width:2px;height:100%;background:#fff;opacity:0;will-change:transform}
 button{font:500 17px/1.25 "Alegreya Sans",system-ui,sans-serif;min-height:44px;padding:8px 13px;border:0;border-radius:9px;background:var(--btn);color:var(--ink);cursor:pointer;text-align:left}button:hover{background:var(--hov)}button[aria-pressed=true]{background:var(--acc);color:var(--on)}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#go{background:var(--acc);color:var(--on);font-weight:800;font-size:19px;padding-inline:26px}#decks button{font-size:19px;padding-inline:20px}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:7px}
@@ -21,12 +21,13 @@ label{display:flex;gap:10px;align-items:center}input{accent-color:var(--acc);wid
 <div id="decks" class="row"></div><p id="vibe" class="soft"></p>
 <div class="two"><div class="col stick">
 <div id="scene"><canvas id="map" aria-hidden="true"></canvas><canvas id="bk" aria-hidden="true"></canvas><svg id="fig" role="img" aria-label="The scene of the card"></svg><canvas id="fr" aria-hidden="true"></canvas></div>
-<canvas id="wave" aria-hidden="true"></canvas>
+<div id="wv"><canvas id="wave" aria-hidden="true"></canvas><i id="cur"></i></div>
 <div class="row"><button id="go">Play</button><button id="next">Next</button><button id="all">Play the whole deck</button><label>Volume <input id="vol" type="range" min="0" max="100" value="70"></label></div>
 </div><div class="col">
 <h2 id="nm"></h2><div id="vs" class="row"></div><p id="say" aria-live="polite">Getting the sounds ready…</p>
 <div id="md" class="row"></div><div id="pt" class="row"></div>
 <p class="soft">Turn parts off to hear the others alone. Each time you play a card, its sound is mixed a little differently. Headphones or speakers let you hear the deep part.</p>
+<p id="info" class="soft"></p>
 <h2>Cards</h2><div id="cards"></div>
 </div></div>
 </main><script>
@@ -41,10 +42,10 @@ const $=i=>document.getElementById(i),el={svg:$('fig'),bk:$('bk'),fr:$('fr'),af:
 /* what can be heard: every card, then draw, discard and picking the deck */
 const IT={};for(const d in SDECK){const L=CARDS[d].list,f=L.filter(c=>c.deal);IT[d]=[{id:'draw',n:'Draw',C:f[0]},{id:'disc',n:'Discard',C:f[1]},{id:'pick',n:'Picking the deck',C:null,w:'You choose this deck in the lobby. No picture, only the sound.'}].concat(L.filter(c=>SDECK[d].cards[c.id]).map(c=>({id:c.id,n:c.n,C:c})))}
 const S={d:'spark',i:3,v:0,m:'new'},on={in:1,act:1,hit:1,end:1};S.i=IT.spark.findIndex(q=>q.id==='spark-fireball');
-let ac,out,src=[],gains={},raf=0,sc,last='',B={},run=0,auto=0,tok=0;
+let Q=2;let ac,out,src=[],gains={},raf=0,sc,last='',B={},run=0,auto=0,tok=0;
 const it=()=>IT[S.d][S.i],card=()=>{const C=it().C,k='v'+S.v;return C&&S.v&&C[k]?Object.assign({},C,{after:null,bk:null,st:null,fire:null,sco:null,aft:null},C[k]):C};
 const ground=(cv,C,extra,aft)=>{const A=aft||{},builds=(C.fire||[]).concat(A.burn||[]).map(c=>({k:'burn',c,nf:1}));if(C.sco||A.burnt)builds.push({k:'burnt',c:C.sco||A.burnt,o:CARDS[S.d].own,nf:1});const D=CARDS[S.d],own=new Set((C.own||[]).concat(extra||[])),cells=CMAP.cells.map((q,n)=>{const h=q.t==='h-frost',r=own.has(n)||h?Object.assign({},q,{o:D.own},h?{t:'h-'+D.home}:{}):D!==CARDS.sleet&&q.o===CARDS.sleet.own?Object.assign({},q,{o:0}):Object.assign({},q);if((A.eat||[]).includes(n))r.t='eaten';if((A.foes||C.foes||[]).includes(n))r.o=D.foe;if((C.bare||[]).includes(n))r.clean=1;return r});const f=seaBuoys;if(extra)seaBuoys=(a,b)=>{const o=f(a,b);CMAP.buoys=extra.map(n=>o.find(z=>b(cells[n],z[0],z[1]+2,1)));return o};mapArt(cv,{box:C.b,cells,clear:C.clear||[],builds});seaBuoys=f};
-const size=()=>{const r=$('scene').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);let ch=0;for(const c of[$('map'),$('bk'),$('fr')])if(c.width!==w||c.height!==h){c.width=w;c.height=h;ch=1}return ch};
+const size=()=>{const r=$('scene').getBoundingClientRect(),d=Math.min(Q,2,Math.max(1,devicePixelRatio||1)),w=Math.round(r.width*d),h=Math.round(r.height*d);let ch=0;for(const c of[$('map'),$('bk'),$('fr')])if(c.width!==w||c.height!==h){c.width=w;c.height=h;ch=1}return ch};
 const got={},font=d=>{const K=SKIN[d];if(!K||got[d])return;document.fonts.load((K.fw||'400')+' 17px '+K.f).then(()=>{got[d]=1;if(S.d===d&&sc&&sc.fresh)sc.fresh()}).catch(()=>{got[d]=1})};
 const extra=(C,a,b)=>{const c=document.createElement('canvas');c.width=$('map').width;c.height=$('map').height;ground(c,C,a,b);return c};
 const load=()=>{const C=card(),ch=size(),key=S.d+S.i+'|'+S.v;if(!C){for(const c of[$('map'),$('bk'),$('fr')])c.getContext('2d').clearRect(0,0,c.width,c.height);el.svg.replaceChildren();last='';if(C0)dealGround($('map'));sc={draw(){},rest(){},len:1};return}
@@ -58,9 +59,13 @@ const today=async()=>{const E=sdEntry(S.d,it().id,S.v),C=card(),T=E.T+2,c=sdOff(
 const key=()=>[S.d,it().id,S.v,S.m].join('|');
 const make=async()=>{const k=key(),E=sdEntry(S.d,it().id,S.v),a=performance.now(),P=S.m==='new'?await sdMix(E,S.d):await today(),L=sdLoud(P);return{k,P,L,g:Math.min(.2/Math.max(.001,L.rms),1.4/L.pk),ms:performance.now()-a,len:Math.max(E.T+.3,...Object.values(P).map(b=>b.duration)),E}};
 let busy=null;const lone=async f=>{while(busy)await busy;const p=f();busy=p.catch(()=>{});try{return await p}finally{busy=null}};
-const get=async()=>{const k=key();if(B[k])return B[k];const b=await lone(()=>key()===k?make():Promise.resolve(null));if(!b)return null;const ks=Object.keys(B);if(ks.length>10)delete B[ks[0]];return B[k]=b};
+/* the online page: finished sounds, one small file per card and version, made by make-card-sound.js */
+const files={},file=n=>{const ks=Object.keys(files);if(ks.length>8)delete files[ks[0]];return files[n]||(files[n]=fetch('s/'+n+'.json').then(r=>{if(!r.ok)throw new Error('file '+r.status);return r.json()}).catch(e=>{delete files[n];throw e}))};
+const dec=b=>{const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<a.length;i++)a[i]=s.charCodeAt(i);return sdOff(1).decodeAudioData(a.buffer)};
+const packed=async k=>{const E=sdEntry(S.d,it().id,S.v),D=await file([S.d,S.i,S.v].join('-')),z=S.m==='new'?D.n[SD.v%D.n.length]:D.o,P={};await Promise.all(Object.keys(z.f).map(async p=>{P[p]=await dec(z.f[p])}));const n=(S.i+1)%IT[S.d].length;file([S.d,n,0].join('-')).catch(()=>{});return B[k]={k,P,g:z.g,len:z.len,E}};
+const get=async()=>{const k=key();if(B[k])return B[k];if(window.PACK){for(const q of Object.keys(B).slice(0,-8))delete B[q];return packed(k)}const b=await lone(()=>key()===k?make():Promise.resolve(null));if(!b)return null;const ks=Object.keys(B);if(ks.length>10)delete B[ks[0]];return B[k]=b};
 const wave=t=>{const c=$('wave'),d=Math.min(2,devicePixelRatio||1),W=c.width=c.clientWidth*d,H=c.height=(c.clientHeight||78)*d,g=c.getContext('2d'),q=B[key()],st=getComputedStyle(document.body),A=st.getPropertyValue('--acc');if(!q)return;const x=s=>s/q.len*W,n=Math.floor(W/(3*d));if(!q.w||q.w.n!==n||q.w.o!==JSON.stringify(on)){const a=[];for(let i=0;i<n;i++){const s=Math.floor(i/n*q.len*SD.SR),e=Math.floor((i+1)/n*q.len*SD.SR);let m=0;for(let j=s;j<e;j+=5){let v=0;for(const p in q.P)if(p==='all'||on[p])v+=q.P[p].getChannelData(0)[j]||0;m=Math.max(m,Math.abs(v))}a.push(m)}q.w={n,o:JSON.stringify(on),a}}
- g.fillStyle=A;q.w.a.forEach((m,i)=>{const h=Math.min(1,Math.sqrt(m*q.g))*H*.66;g.globalAlpha=i*3*d<x(t)?1:.5;g.fillRect(i*3*d,H*.62-h*.55,2*d,Math.max(d,h))});g.globalAlpha=1;g.font=`700 ${13*d}px "Alegreya Sans",sans-serif`;g.fillStyle=st.color;if(it().C){g.fillRect(x(q.E.h),0,d,H);g.fillText('Hit',x(q.E.h)+5*d,14*d)}g.fillStyle='#fff';if(t>0)g.fillRect(x(t),0,2*d,H)};
+ g.fillStyle=A;q.w.a.forEach((m,i)=>{const h=Math.min(1,Math.sqrt(m*q.g))*H*.66;g.fillRect(i*3*d,H*.62-h*.55,2*d,Math.max(d,h))});g.globalAlpha=1;g.font=`700 ${13*d}px "Alegreya Sans",sans-serif`;g.fillStyle=st.color;if(it().C){g.fillRect(x(q.E.h),0,d,H);g.fillText('Hit',x(q.E.h)+5*d,14*d)}cur(0)};
 const btn=(box,t,p,fn)=>{const b=document.createElement('button');b.textContent=t;if(p!==null)b.setAttribute('aria-pressed',String(!!p));b.onclick=fn;box.append(b);return b};
 const pick=(o,p)=>{auto=0;Object.assign(S,o);show(p)};
 const show=p=>{const q=it(),C=q.C,D=SDECK[S.d];document.body.dataset.d=S.d;$('vibe').textContent=D.says;$('nm').textContent=q.n;$('say').textContent=!C?q.w:Array.isArray(C.w)?C.w[S.v]:C.w;
@@ -71,18 +76,25 @@ const show=p=>{const q=it(),C=q.C,D=SDECK[S.d];document.body.dataset.d=S.d;$('vi
  $('all').textContent=auto?'Stop':'Play the whole deck';if(p)play();else{load();sc.draw(0);get().then(()=>wave(0)).catch(()=>{})}};
 const parts=()=>{$('pt').replaceChildren();SD.parts.forEach(p=>{const b=btn($('pt'),PN[p],S.m==='new'&&on[p],()=>{on[p]=on[p]?0:1;if(gains[p])gains[p].gain.value=on[p];parts();wave(0)});b.disabled=S.m!=='new'})};
 const stop=()=>{cancelAnimationFrame(raf);$('go').textContent='Play';src.forEach(s=>{try{s.stop()}catch(e){}});src=[];gains={};tok++};
-const play=async()=>{stop();const me=tok;
- if(!ac){ac=new AudioContext();out=ac.createGain();const k=ac.createDynamicsCompressor();k.threshold.value=-7;k.knee.value=5;k.ratio.value=12;k.attack.value=.002;k.release.value=.16;out.connect(k);k.connect(ac.destination);vol()}
- if(ac.state==='suspended')ac.resume();await window.CLIPS;load();sc.draw(0);$('go').textContent='Mixing…';let q=null;try{q=await get()}catch(e){if(me===tok){$('go').textContent='Play';$('say').textContent='This sound could not be made here: '+e.message}return}if(me!==tok||!q)return;$('go').textContent='Play';
- const t0=ac.currentTime+.06;for(const p in q.P){const s=ac.createBufferSource(),g=ac.createGain(),m=ac.createGain();s.buffer=q.P[p];g.gain.value=p==='all'?1:on[p];m.gain.value=q.g;s.connect(g);g.connect(m);m.connect(out);s.start(t0);src.push(s);gains[p]=g}
- const lag=ac.outputLatency||0;let rest=0;const w0=performance.now(),a0=ac.currentTime;const f=()=>{const w=(performance.now()-w0)/1000,dead=w>.5&&ac.currentTime===a0;if(dead)$('nm').textContent=it().n+' (sound is blocked, tap Play again)';const t=dead?w:ac.currentTime-t0-lag;if(t>=q.len){wave(0);if(!rest)sc.rest();fresh();if(auto){const n=(S.i+1)%IT[S.d].length;if(!n){auto=0;show(0)}else{S.i=n;S.v=0;show(1)}}return}if(!still.matches&&!rest){if(t>=(sc.len||q.E.T)){rest=1;sc.rest()}else sc.draw(Math.max(0,t))}wave(Math.max(0,t));raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+const play=async()=>{stop();const me=tok,a=performance.now();
+ if(!ac)try{ac=new AudioContext();out=ac.createGain();const k=ac.createDynamicsCompressor();k.threshold.value=-7;k.knee.value=5;k.ratio.value=12;k.attack.value=.002;k.release.value=.16;out.connect(k);k.connect(ac.destination);vol()}catch(e){ac=null}
+ if(ac&&ac.state!=='running')ac.resume();load();sc.draw(0);$('go').textContent='Loading…';let q=null,no='';
+ try{q=await Promise.race([get(),new Promise((_,r)=>setTimeout(()=>r(new Error('it takes too long to load')),6000))])}catch(e){no='No sound: '+e.message}
+ if(me!==tok)return;$('go').textContent='Play';const wait=performance.now()-a;
+ if(q&&ac){const t0=ac.currentTime+.03;for(const p in q.P){const s=ac.createBufferSource(),g=ac.createGain(),m=ac.createGain();s.buffer=q.P[p];g.gain.value=p==='all'?1:on[p];m.gain.value=q.g;s.connect(g);g.connect(m);m.connect(out);s.start(t0);src.push(s);gains[p]=g}}
+ wave(0);const C=it().C,len=q?q.len:C?C.T+1:2,w0=performance.now()+30+Math.min(.25,ac&&ac.outputLatency||0)*1e3;let rest=0,n=0,slow=0,last=0;
+ /* the picture runs on its own clock, so trouble with the sound can't stop it; when drawing is slow it is drawn smaller */
+ const f=()=>{const now=performance.now(),t=(now-w0)/1000;if(last&&!rest){n++;slow+=now-last;if(n%20===0&&slow/n>27&&Q>.6){Q=Q>1?1:.6;n=slow=0;load()}}last=now;
+  if(t>=len){cur(0);if(!rest)sc.rest();$('info').textContent=no||(n?'Picture '+Math.round(1000*n/slow)+' a second'+(Q<2?', drawn smaller':'')+', sound ready after '+(wait/1000).toFixed(1)+' s'+(ac&&ac.state==='running'?'':', sound blocked by the browser'):'');fresh();if(auto){const z=(S.i+1)%IT[S.d].length;if(!z){auto=0;show(0)}else{S.i=z;S.v=0;show(1)}}return}
+  if(!rest){if(t>=(sc.len||len)){rest=1;sc.rest()}else sc.draw(Math.max(0,t))}cur(Math.max(0,t)/len);raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+const cur=x=>{$('cur').style.transform=`translateX(${x*$('cur').parentNode.clientWidth}px)`;$('cur').style.opacity=x?1:0};
 /* the next time it sounds a little different */
-const fresh=()=>{if(S.m!=='new')return;const k=key();SD.v++;lone(()=>key()===k?make():Promise.resolve(null)).then(b=>{if(b&&b.k===k)B[k]=b}).catch(()=>{})};
+const fresh=()=>{if(S.m!=='new')return;if(window.PACK){SD.v++;const k=key();delete B[k];get().catch(()=>{});return}const k=key();SD.v++;lone(()=>key()===k?make():Promise.resolve(null)).then(b=>{if(b&&b.k===k)B[k]=b}).catch(()=>{})};
 const vol=()=>{if(out)out.gain.value=($('vol').value/100)**2*1.6};
 $('go').onclick=$('wave').onclick=()=>{auto=0;show(1)};$('next').onclick=()=>pick({i:(S.i+1)%IT[S.d].length,v:0},1);$('all').onclick=()=>{if(auto){auto=0;stop();show(0)}else{auto=1;S.i=0;S.v=0;show(1)}};$('vol').oninput=vol;
 let rs,rw=0,rh=0;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{const r=$('scene').getBoundingClientRect();if(Math.abs(r.width-rw)<2&&Math.abs(r.height-rh)<2)return;rw=r.width;rh=r.height;load();if(!src.length)sc.draw(0)},200)});{const r=$('scene').getBoundingClientRect();rw=r.width;rh=r.height}
-window.CLIPS=sdClips(SDCLIPS);
-window.READY=window.CLIPS.then(()=>show(0)).catch(e=>{$('say').textContent='The sounds could not be made in this browser.';throw e});
+window.CLIPS=window.PACK?Promise.resolve():sdClips(SDCLIPS);
+window.READY=window.CLIPS.then(()=>show(0)).catch(e=>{$('say').textContent='The page could not start: '+e.message;throw e});
 window.SDT={IT,S,B,make,set:o=>Object.assign(S,o),key,show};
 }
 </script></body></html>
