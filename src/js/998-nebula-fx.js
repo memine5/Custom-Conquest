@@ -242,7 +242,8 @@ Object.keys(FXNEBULA).forEach(function (cid) {
   }
   function grp(k, p) {
     var g = nbGroupAt(k, +p.nb_cn);
-    return g ? { stars: g.stars.slice(0, 24), cover: g.cover.slice(0, 40) } : null;
+    var s = nbRaw(k);
+    return g ? { stars: g.stars.slice(0, 24), cover: g.cover.slice(0, 40), sk: g.stars.slice(0, 24).map(function (n) { return s && s.st[n]; }) } : null;
   }
   function frm(k, p) {
     var s = nbRaw(k);

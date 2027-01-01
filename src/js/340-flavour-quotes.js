@@ -162,6 +162,8 @@ function popSpecial(box, cd, c, cpk) {
         csDust(cd.parentNode, cd, vic);
       } catch (e) {}
   }
+  /* the scene on the map draws its own */
+  if (c && G && G.cfx && G.cfx.cid === c.id && csShows(G.cfx)) return;
   if (c && (c.id === "greed-inflation" || c.id === "greed-market-crash"))
     centerGfx(function (w) {
       chartPop(w, { offsetLeft: 35, offsetTop: 110 }, c.id === "greed-inflation");

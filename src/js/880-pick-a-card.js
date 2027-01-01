@@ -10,7 +10,7 @@ FX["illusion-pick-a-card"] = function (k, p) {
   var C = ensureCards();
   C.ilpk = C.ilpk || seatArr(null);
   C.ilpk[k] = { q: q, ids: h.slice() };
-  sX("illusion-pick-a-card", { q: q });
+  sX("illusion-pick-a-card", { q: q, later: 1 });
   log(F[k].name + " looks through " + F[q].name + "’s hand: pick an Event card, any card…");
   return "";
 };

@@ -29,8 +29,22 @@ function pgskull(c, x, y, z, u, t, X) {
   [-1, 1].forEach(function (s) { sfil(c, "M" + s * 4 + "-13C" + s * 6 + "-23 " + s * 18 + "-22 " + s * 22 + "-10C" + s * 23 + "-2 " + s * 8 + " 0 " + s * 4 + "-13Z", "#1c2613", 2.4); eoval(c, s * 13, -9, 3, 3, X.eye || "#c9e88f"); });
   sfil(c, "M0-5L-4 4H4Z", "#1c2613", 2); c.lineWidth = 2.6; c.strokeStyle = "#33422a"; c.beginPath(); [-8, 0, 8].forEach(function (q) { c.moveTo(q, 10); c.lineTo(q, 17); c.moveTo(q, 13 + 11 * o); c.lineTo(q * 0.9, 20 + 11 * o); }); c.stroke(); c.restore();
 }
+/* what stands beside the capital: in the game on the land space beside it (5), wherever that lies */
+function pgb(x, y) { if (!cgame() || !chsp(5)) return [x, y]; var a = cp(0), b = cp(5); return [x + (b[0] - a[0]) / CK - 48.8, y + (b[1] - a[1]) / CK - 45.4]; }
+function pgcp(x, y) { var q = pgb(x, y); return cp(0, q[0], q[1]); }
+/* in the game the land itself stays as it is: the rot creeps over it and dries up again at the end */
+function pgstain(C, c, t, L) {
+  var z = 1 - KIT.seg(t, C.T - 0.9, C.T - 0.1); if (z <= 0) return;
+  L.forEach(function (g) {
+    if (!chsp(g[0])) return; var u = KIT.seg(t, g[1], g[1] + g[2]), p = cp(g[0]), i, Q = []; if (u <= 0) return; c.save(); cpath(c, [g[0]]); c.clip(); c.globalAlpha *= z;
+    if (u < 1) { c.beginPath(); for (i = 0; i < 24; i++) { var a = (i / 24) * 6.283, r = 125 * Math.pow(u, 0.8) * (0.88 + 0.16 * KIT.rnd(i + g[0])), x = p[0] + Math.cos(a) * r, y = p[1] + Math.sin(a) * r * 0.84; c[i ? "lineTo" : "moveTo"](x, y); if (i % 2) Q.push([x, y, (9 + 12 * u) * (0.8 + 0.5 * KIT.rnd(i))]); } c.closePath(); c.save(); c.clip(); }
+    c.fillStyle = C.ink || "rgba(52,46,24,.55)"; c.fillRect(p[0] - 160, p[1] - 150, 320, 300); for (i = 0; i < 5; i++) { a = i * 1.26 + g[0]; eoval(c, p[0] + Math.cos(a) * 52, p[1] + Math.sin(a) * 40, 24 + 6 * (i % 2), 9 + 2 * (i % 2), i % 2 ? "rgba(30,28,16,.4)" : "rgba(84,92,40,.4)"); }
+    if (u < 1) { c.restore(); pgmist(c, Q, 1 - KIT.seg(u, 0.75, 1), PGC.k); } c.restore();
+  });
+}
 /* the ground after the card (this.fa) comes space by space, with a dark living edge. L = [[space, start, length, from x, y (map units)]] */
 function pgland(C, c, t, L, col) {
+  if (cgame()) return pgstain(C, c, t, L);
   if (!C.fa) return; var B = C.B; L.forEach(function (g) {
     var u = KIT.seg(t, g[1], g[1] + g[2]), m = CMAP.cells[g[0]].p, p = g[3] === undefined ? m : [g[3], g[4]], R = g[3] === undefined ? 125 : 205, i, Q = []; if (u <= 0) return; c.save(); cpath(c, [g[0]]); c.clip();
     if (u < 1) { var P = []; for (i = 0; i < 32; i++) { var a = (i / 32) * 6.283, r = R * Math.pow(u, 0.8) * (0.88 + 0.16 * KIT.rnd(i + g[0])); P.push([p[0] * CK + Math.cos(a) * r, p[1] * CK + Math.sin(a) * r * 0.84]); Q.push([P[i][0], P[i][1], (col ? 24 : 9 + 12 * u) * (0.8 + 0.5 * KIT.rnd(i))]); } c.save(); c.beginPath(); P.forEach(function (q, i) { c[i ? "lineTo" : "moveTo"](q[0], q[1]); }); c.closePath(); c.clip(); c.drawImage(C.fa, B[0], B[1], B[2], B[3]); c.restore(); pgmist(c, Q, 1 - KIT.seg(u, 0.75, 1), col || PGC.k); } else c.drawImage(C.fa, B[0], B[1], B[2], B[3]);

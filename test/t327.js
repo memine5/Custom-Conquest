@@ -14,7 +14,7 @@ near.concat(r2,S).forEach(n=>C[n].owner=1);[T,T2].forEach(n=>{if(n!==undefined)C
 if(full){put('wizard',2,T);put('siege',2,T2);put('foot',2,T2,4);put('wizard',1,Q,2);put('fighter',1,Q);put('siege',1,Q);const o=near.filter(n=>n!==Q);put('storm',1,o[0]);put('dragon',1,o[0]);put('foot',1,o[1],8);put('castle',1,o[1]);put('fort',1,r2.find(n=>C[n].owner===1));S.slice(0,3).forEach(n=>put('warship',1,n));put('warship',2,S[4])}
 return{cap,Q,T,T2,S,near,r2}}
 // a map with room for that around the homeland
-function fits(w){const C=w.RealmDebug().cells,cap=C.findIndex(c=>c.cap===1),isl=n=>!C[n].sea&&!C[n].dungeon,near=C[cap].nb.filter(isl),r2=[...new Set(near.flatMap(n=>C[n].nb))].filter(n=>isl(n)&&n!==cap&&!near.includes(n)&&!C[n].cap);return near.length>2&&r2.some(T=>r2.some(n=>n!==T&&C[n].nb.includes(T)))}
+function fits(w){const C=w.RealmDebug().cells,cap=C.findIndex(c=>c.cap===1),isl=n=>!C[n].sea&&!C[n].dungeon,near=C[cap].nb.filter(isl),r2=[...new Set(near.flatMap(n=>C[n].nb))].filter(n=>isl(n)&&n!==cap&&!near.includes(n)&&!C[n].cap);return near.length>2&&C.some(c=>c.dungeon)&&r2.some(T=>r2.some(n=>n!==T&&C[n].nb.includes(T)))}
 // legal picks for a card
 function picks(w,id){const Z=w.RealmSim(),spec=Z.specOf(id,1)||[],out=[];const go=(i,p)=>{if(out.length>6)return;if(i>=spec.length)return void out.push(p);let o=[];try{o=Z.fxOpts(1,spec[i],id,p)||[]}catch(e){}if(!o.length)return go(i+1,p);o=o.map(x=>x[0]);[o[0],o[o.length>>1]].filter((v,j,a)=>a.indexOf(v)===j).forEach(v=>go(i+1,Object.assign({},p,{[spec[i]]:v})))};go(0,{});return EXTRA[id]?out.map(p=>Object.assign({},p,EXTRA[id])):out}
 // what the cards of the later decks need before they can be played
@@ -24,7 +24,15 @@ if(c.deck==='chord'){const s=w.RealmChord.st(1);s.on=/stage/.test(c.id)?0:1;s.li
 if(c.deck==='eclipse'){const s=w.RealmEclipse.st(1);s.on=/twilight/.test(c.id)?0:1;s.v=m?-3:3;s.wt=s.lt=g.turn;s.ul={t:g.turn,n:4};g.cards.disc[1]=['eclipse-rally-at-dusk','eclipse-turning-sky']}
 if(c.deck==='arcana'){const s=w.RealmArcana.st(1);s.on=/pact/.test(c.id)?0:1;s.mana=100;s.kil={t:g.turn,n:12,at:m?[]:[B.T]};s.cap={t:g.turn,n:3,at:m?[]:B.near.slice(0,3)};if(/dispel/.test(c.id)){f.ign=[{at:B.T,o:2,u:g.turn+3}];f.smoke={[B.T]:{o:2,ow:2,rv:{}}}}}
 if(c.deck==='oath'){const s=w.RealmOath.st(1);s.on=/sworn/.test(c.id)?0:1;s.faith=6;s.brk=2;g.units.filter(u=>u.at===B.Q&&u.owner===1).slice(0,2).forEach(u=>u.st={Slowed:{u:g.turn}});if(/lay-on/.test(c.id)){const u=g.units.find(u=>u.owner===1&&u.def==='foot');u.def='dragon';u.hp=1;u.at=B.near[1]}f.oad=[['fighter',B.Q],['foot',B.Q],['foot',B.cap]].map(z=>({i:g.nid++,t:g.turn,o:1,def:z[0],at:z[1]}))}
-if(c.deck==='pact'){const s=w.RealmPact.st(1);s.on=/seal/.test(c.id)?0:1;s.met=m?10:1;s.failed={id:'spend',x:1};if(!/wishes|seal/.test(c.id))s.dems=[{id:'spend',x:1,b:/gift/.test(c.id)?'gold':'?',n:0}];if(/blast/.test(c.id)&&!m)s.split=1}}
+if(c.deck==='pact'){const s=w.RealmPact.st(1);s.on=/seal/.test(c.id)?0:1;s.met=m?10:1;s.failed={id:'spend',x:1};if(!/wishes|seal/.test(c.id))s.dems=[{id:'spend',x:1,b:/gift/.test(c.id)?'gold':'?',n:0}];if(/blast/.test(c.id)&&!m)s.split=1}
+if(c.deck==='greed'){g.gold[2]=60;f.lost=[[1,2,g.turn]];f.kills={t:g.turn,m:{'1-2':6}};if(/tribute|plunder/.test(c.id))g.battles=[{at:B.Q,sides:[1,2],done:true,att:{1:1},sum:{wins:[1],all:[1,2],lost:{}}}];if(/swap/.test(c.id))g.units=g.units.filter(u=>u.at!==B.T2)}
+if(c.deck==='momentum')f.cap={t:g.turn,m:[0,3,0,0,0,0,0,0,0]};
+if(c.deck==='undead'){f.wk=[0,4];f.wither=[0,0,1];f.decay=[];f.dead=['fighter','foot','wizard','foot'].map(d=>({def:d,o:1,t:g.turn,at:B.Q}))}
+if(c.deck==='fate'){if(/rewind/.test(c.id)){g.mvsnap={t:g.turn,u:{}};g.units.forEach(u=>{if(u.owner===1)g.mvsnap.u[u.id]=[u.at,2,0,0]});g.units.filter(u=>u.at===B.Q&&u.owner===1).forEach(u=>{u.at=B.near.find(n=>n!==B.Q);u.moved=true})}if(/unravel/.test(c.id))g.units.filter(u=>u.at===B.T).forEach(u=>{u.moved=true;u.orgT=g.turn;u.org=C[B.T].nb.find(n=>!C[n].sea&&!C[n].dungeon&&n!==B.Q)})}
+if(c.deck==='stars'){const s=w.RealmNebula.st(1);s.on=/lore/.test(c.id)?0:1;s.st={};const own=B.near.concat(B.r2).filter(n=>C[n].owner===1);let T3=null;for(const a of own)for(const b of own)for(const d of own)if(!T3&&C[a].nb.includes(b)&&C[b].nb.includes(d)&&C[a].nb.includes(d))T3=[a,b,d];if(!/lore/.test(c.id))(T3||own.slice(0,3)).forEach((n,i)=>s.st[n]=['red','white','nebula'][i]);if(/frozen|supernova/.test(c.id)&&T3){g.units=g.units.filter(u=>u.at!==T3[0]);g.units.filter(u=>u.at===B.T).forEach(u=>u.at=T3[0])}}
+if(c.deck==='forge'){if(/refit|replica|reclaim/.test(c.id)){const u=g.units.find(u=>u.at===B.Q&&u.owner===1);g.foA=[{u:u.id,c:m?'forge-champion-s-crown':'forge-masterwork-plate',k:1,d:0}]}if(/tempering/.test(c.id))g.tr.hand[1]=[{row:'foot',k:'sn8'}]}
+if(c.deck==='illusion'){g.ilLast=[0,'greed-plunder'];if(/encore/.test(c.id))g.ilLast=[0,'illusion-levitation'];g.cards.hand[2]=['greed-plunder','greed-tribute','greed-inflation'];if(/masquerade/.test(c.id))EXTRA[c.id]={il_u:(g.units.find(u=>u.at===B.Q&&u.def==='fighter')||{}).id,il_to:'foot'}}
+}
 // picks a machine can't take from a list
 const EXTRA={'blood-transmutation':{mix:{fighter:1}},'blood-create-abomination':{fuse:{foot:2,wizard:1}},'blood-sacrificial-pact':{n:2}};
 (async()=>{try{
@@ -42,7 +50,10 @@ for(const p of picks(w,c.id)){g.cards.hand[1]=[c.id];try{r=D.perform(c.deck==='a
 if(r&&r[0]==='!'){ok(false,c.id+' '+r);continue}
 if(r){if(process.env.WHY)console.log(c.id,r);none[c.id]=1;continue}
 played[c.id]=1;ok(!R.st.err,'');if(R.st.err)console.log(c.id,R.st.err.stack.split('\n').slice(0,4).join(' '));if(tr){await wait(45);if(R.st.log.length<=log)ok(false,c.id+': its owner sees nothing when it is placed');continue}
-if(!g.cfx||g.cfx.cid!==c.id)continue;if(!look(R.shows(g.cfx),c.id,m?'few units':'many units')&&!m&&!/backstab|assassinate/.test(c.id))ok(false,c.id+' has no scene here')}
+if(/parlour|pick-a|mind-r/.test(c.id)){if(/pick-a/.test(c.id))D.perform({a:'ilpickcard',as:1,j:0});const e=(g.ilq||[])[0];if(e)D.applyIntent(e.q,{a:'ilans',id:e.id,v:e.kind==='rps'?({r:'s',s:'p',p:'r'})[e.a]:e.kind==='pick'?g.cards.hand[2].findIndex(x=>x!==e.a):e.a})}
+const note=(g.fx.csl||[]).filter(e=>e.cid===c.id||(e.own&&/encore/.test(c.id))).pop();if(note){if(note.own)ok(!D.snapshot(2).G.fx.csl.some(e=>e.id===note.id),'');ok(look(R.plan(R.later(note)),c.id,m?'few units':'many units'),'');continue}
+if(/land-swap/.test(c.id))D.applyIntent(2,{a:'swapans',yes:true})
+if(!g.cfx||g.cfx.cid!==c.id)continue;if(!look(R.shows(g.cfx),c.id,m?'few units':'many units')&&!m&&!/backstab|assassinate|scent-trail/.test(c.id))ok(false,c.id+' has no scene here')}
 // traps when they spring
 if(!m)for(const c of w.RealmCards.get().cards.filter(c=>DECKS.includes(c.deck)&&R.trap(c.id))){back();G().ph=PH.indexOf('Move');G().ms='go';const sea=/iceberg|monster/.test(c.id),at=sea?B.S[0]:B.near[0],us=G().units.filter(u=>u.owner===2&&(sea?u.def==='warship':u.at===B.T));if(!us.length)continue;G().units=G().units.filter(u=>u.at!==at);us.forEach(u=>{u.at=at;u.mv={s:++G().mvseq,r:[B.T,at]};u.moved=true});
 G().traps=[{id:G().nid++,t:R.trap(c.id),o:1,at,hid:true,dst:C[at].nb.find(n=>C[n].sea)}];let e='';try{if(c.id==='spark-volcanic-fumes')R.ignite(at,1,2);else R.trig(at,2,us)}catch(x){e=x.stack}ok(!e,'');if(e)console.log(c.id,e.split('\n').slice(0,3).join(' '));const n=R.st.log.length;D.api.render();await wait(45);ok(!R.st.err,'');if(R.st.err)console.log(c.id,R.st.err.stack);if(R.st.log.length<=n)ok(false,c.id+': no scene when it springs')}

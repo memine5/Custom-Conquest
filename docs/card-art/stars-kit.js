@@ -4,17 +4,17 @@
    nqset = a star standing on its plate, exactly as it stands on the map, nqplace = the way of a new star: out of the sky, big, then down onto its plate, nqspot = where a star hangs over its space, nqflash = flash and rays,
    nqglow = spaces shine softly, nqtw = a bright point with four tips, nqveil = the still sign: a piece of night sky behind a group, nqneb = coloured cloud, nqwrap = threads and star frost round a figure, nqcard = card with a star, nqcomp = compass of light, nqshoot = shooting star, nqpit = glowing crater.
    Figures: ABART.nqember = Foot Soldier with glowing skin, nqice = in star frost. ===== */
-var NQ = { d: "#150f36", n: "#221a55", m: "#3a2f86", l: "#cfe0ff", w: "#ffffff", g: "#ffeeb0", v: "#b76be8", p: "#ff8fd0", b: "#5aa8ff" }, NQM = { red: "#ff7a4a", white: "#dfe8ff", brown: "#b07a44", neutron: "#6fdcff", nebula: "#c58cff", hole: "#ffb86a" }, NQZ = CK * 0.82, NQS = {};
+var NQ = { d: "#150f36", n: "#221a55", m: "#3a2f86", l: "#cfe0ff", w: "#ffffff", g: "#ffeeb0", v: "#b76be8", p: "#ff8fd0", b: "#5aa8ff" }, NQM = { red: "#ff7a4a", white: "#dfe8ff", brown: "#b07a44", neutron: "#6fdcff", nebula: "#c58cff", hole: "#ffb86a" }, NQZ = CK * 0.82, NQS = [];
 function nqspot(n) { var p = CMAP.cells[n].p; return [(p[0] - 15) * CK, (p[1] - 6) * CK - 22 * NQZ]; }
 function nqfoot(n) { var p = CMAP.cells[n].p; return [(p[0] - 15) * CK, (p[1] - 6) * CK]; }
 function nqtw(c, x, y, r, col, a) { if (r <= 0.5) return; var k = r * 0.2; c.save(); c.globalAlpha *= a === undefined ? 1 : a; c.beginPath(); c.moveTo(x, y - r); c.quadraticCurveTo(x + k * 0.6, y - k * 0.6, x + r, y); c.quadraticCurveTo(x + k * 0.6, y + k * 0.6, x, y + r); c.quadraticCurveTo(x - k * 0.6, y + k * 0.6, x - r, y); c.quadraticCurveTo(x - k * 0.6, y - k * 0.6, x, y - r); c.fillStyle = col || NQ.w; c.fill(); c.restore(); }
 /* the picture of the sky, a little bigger than the view so that it can drift */
 function nqpaint(C, c) {
-  var w = c.canvas.width, B = C.B, key = w + "|" + B.join(); if (NQS.k === key) return NQS.v; var k = Math.min(1.2, w / B[2]), M = 60, v = document.createElement("canvas"), g, i; v.width = Math.ceil((B[2] + 2 * M) * k); v.height = Math.ceil((B[3] + 2 * M) * k);
+  var w = CMAP.z ? CMAP.z * C.B[2] : c.canvas.width, B = C.B, key = Math.round(w) + "|" + B.map(Math.round).join(), S0 = NQS.find(function (q) { return q.k === key; }); if (S0) return S0.v; var k = Math.min(1.2, w / B[2]), M = 60, v = document.createElement("canvas"), g, i; v.width = Math.ceil((B[2] + 2 * M) * k); v.height = Math.ceil((B[3] + 2 * M) * k);
   g = v.getContext("2d"); g.scale(k, k); var W = B[2] + 2 * M, H = B[3] + 2 * M, L = g.createLinearGradient(0, 0, W * 0.3, H); L.addColorStop(0, "#130d33"); L.addColorStop(0.55, "#241b5e"); L.addColorStop(1, "#171043"); g.fillStyle = L; g.fillRect(0, 0, W, H);
   for (i = 0; i < 16; i++) { var x = W * KIT.rnd(i * 3 + 1), y = H * KIT.rnd(i * 5 + 2), r = 60 + 90 * KIT.rnd(i + 7), q = ["150,80,220", "70,120,235", "225,95,180", "90,70,210"][i % 4], G = g.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, "rgba(" + q + ",.5)"); G.addColorStop(0.5, "rgba(" + q + ",.22)"); G.addColorStop(1, "rgba(" + q + ",0)"); g.fillStyle = G; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
   var N = Math.round((W * H) / 2600); for (i = 0; i < N; i++) { x = W * ((i * 0.618 + 0.2 * KIT.rnd(i)) % 1); y = H * ((i * 0.382 * 3.1 + 0.3 * KIT.rnd(i + 9)) % 1); r = KIT.rnd(i * 7); if (r > 0.72) nqtw(g, x, y, 8 + 8 * r, r > 0.86 ? NQ.g : NQ.w, 0.95); else eoval(g, x, y, 1.6 + 1.8 * r, 1.6 + 1.8 * r, r > 0.4 ? "#ffffff" : "#b9c6ff"); }
-  NQS = { k: key, v: v, M: M }; return v;
+  NQS = [{ k: key, v: v }].concat(NQS.slice(0, CMAP.z ? 2 : 0)); return v;
 }
 /* S = {x, y, r, f} a round hole, or {x, y, c: [spaces]} opening from x, y; u = open, X.a = opacity */
 function nqsky(C, c, t, S, u, X) {

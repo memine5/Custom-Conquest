@@ -219,7 +219,8 @@ function doCounter(k) {
   var pk = pd.k,
     cid = pd.cid,
     src = pd.src,
-    nm = pd.name;
+    nm = pd.name,
+    was = ctrAt(cid, pk);
   G = JSON.parse(u.g);
   u.o.forEach(function (o, n) {
     cells[n].owner = o;
@@ -236,7 +237,7 @@ function doCounter(k) {
     C.disc[k].push("fate-counterspell");
   }
   G.pend = null;
-  G.cfxNext = { cid: "fate-counterspell", at: [], sac: [], q: { vic: cid } };
+  G.cfxNext = { cid: "fate-counterspell", at: was, sac: [], q: { vic: cid } };
   annCard(k, "fate-counterspell");
   log(F[k].name + "’s Premonition cancels " + F[pk].name + "’s " + nm + " and undoes its effects.");
   var rl = PENDLOG;

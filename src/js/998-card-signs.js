@@ -2,7 +2,7 @@
    While a card keeps working on a group or a construction, the sign its scene ended with stays there as a still picture: ice on the feet, stakes, a red
    eye, a flame. CSSIGN[cid] = {s: the space of the sample map it is drawn in, L(put)} calls put(space, owner of the card, owner of the units, version) for every
    place this screen may know. The pictures lie in the layer #cssigns over the tokens; each is painted once (three per frame) and only again when the
-   stacks in its space change. per = each stack gets the sign of one figure of the scene, low = it lies under the figures (layer #cssigns0). What lies on the ground itself (fire, smoke, walls, vines, traps) is drawn by 998-map-things. */
+   stacks in its space change. big = a bigger picture (a number: half its width), per = each stack gets the sign of one figure of the scene, low = it lies under the figures (layer #cssigns0). What lies on the ground itself (fire, smoke, walls, vines, traps) is drawn by 998-map-things. */
 var CSSG = { sig: {}, want: {}, q: [], made: 0, on: 0, c: null },
   CSSMAX = 40,
   CSSIGN = {},
@@ -140,8 +140,9 @@ var CSSG = { sig: {}, want: {}, q: [], made: 0, on: 0, c: null },
 /* a scene that shows this sign itself right now */
 function csSignBusy(cid, n) {
   return CS.run.some(function (W) {
+    if (CSSIGN[cid].wait && W.fx.cid === cid) return true;
     return (
-      W.fx.cid === cid &&
+      (W.fx.cid === cid || (CSSIGN[cid].by || []).indexOf(W.fx.cid) >= 0) &&
       !W.X.ar &&
       W.L.some(function (p) {
         return Object.keys(p.m).some(function (s) {
@@ -227,6 +228,11 @@ function csSignSoon() {
     if (L.length > 3) csSignSoon();
   });
 }
+/* a kind of unit and its size on the map, for what is worn */
+function csSize(d) {
+  var e = def(d);
+  return [d, d === "castle" ? "c" : e && e.elite ? "e" : FIGMED[d] ? "m" : "s"];
+}
 function csSignMake(key) {
   var w = CSSG.want[key],
     o = CSSG.sig[key],
@@ -236,7 +242,7 @@ function csSignMake(key) {
     row = CSROW[w.cid],
     m = {},
     p = cells[w.n].p,
-    R = D.big ? 62 : 46,
+    R = D.big > 1 ? D.big : D.big ? 62 : 46,
     Z = Math.min(3, Math.max(1.5, fmPx())),
     cv,
     c,
@@ -265,10 +271,17 @@ function csSignMake(key) {
     X.v = w.v;
     X.only = t && { key: t.key, i: i };
     S = csScene(X.fx, C, row.m ? { mir: row.mir } : {}, X, m, {});
+    if (t) S.C.usz = csSize(t.d);
     c.setTransform(Z, 0, 0, Z, (R - p[0]) * Z, (R + 12 - p[1]) * Z);
     csWith(S, function () {
       c.scale(S.s / csKit().CK, 1 / csKit().CK);
+      if (S.s < 0) {
+        c.fillText = csText(c, c.fillText);
+        c.strokeText = csText(c, c.strokeText);
+      }
       (S.C.sg || S.C.st).call(S.C, c, S.C.T, w.v);
+      delete c.fillText;
+      delete c.strokeText;
     });
   });
   /* the numbers of the stacks stay readable */

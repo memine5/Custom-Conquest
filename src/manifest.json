@@ -119,9 +119,16 @@
             "arcana": "docs/card-art/arcana-cards.js",
             "oath": "docs/card-art/oath-cards.js",
             "pact": "docs/card-art/pact-cards.js",
-            "blood": "docs/card-art/blood-cards.js"
+            "blood": "docs/card-art/blood-cards.js",
+            "greed": "docs/card-art/greed-cards.js",
+            "momentum": "docs/card-art/momentum-cards.js",
+            "fate": "docs/card-art/fate-cards.js",
+            "undead": "docs/card-art/undead-cards.js",
+            "stars": "docs/card-art/stars-cards.js",
+            "forge": "docs/card-art/forge-cards.js",
+            "illusion": "docs/card-art/illusion-cards.js"
           },
-          "gives": "CARDS, SMAP, setMap: function (m) { CMAP = m; }, cp, AZ, CK"
+          "gives": "CARDS, SMAP, SMAPC, setMap: function (m) { CMAP = m; }, cp, AZ, CK"
         }
       }
   }
@@ -140,7 +147,7 @@
    "docs/map-art/cover-art.js"
   ],
   "name": "RealmMapKit",
-  "gives": "mapArt, mapPlan, mapEdges, coverPaint, overPaint, fogPart, cvPoly, buildList, itemPaint, itemsPaint, trapSpot, GROUND, SCEN, HOMES, CSTYLE: lairScen, TRAPIT, DAGGER, IT, tools: rimTools, mapRnd, limbDraw, limbCurve, chalkPaint, buoyAt: function (C, n) { return seaBuoys([Object.assign({}, C[n], { s: 1, o: 1 })], mapInside, n)[0]; }, forCards: { mapMix: mapMix, boxDraw: boxDraw, STONE: STONE, IT: IT, MS: MS, towerDraw: towerDraw, MAPINK: MAPINK, MP: MP, wayCurve: wayCurve, wayPaint: wayPaint, mapEdges: mapEdges, ML: ML, domePaint: domePaint, coverPaint: coverPaint, mapRnd: mapRnd, wayLine: wayLine, limbDraw: limbDraw, limbCurve: limbCurve, GROUND: GROUND, SCEN: SCEN, STARK: STARK, starBall: starBall }"
+  "gives": "mapArt, mapPlan, mapEdges, coverPaint, overPaint, fogPart, cvPoly, buildList, itemPaint, itemsPaint, trapSpot, GROUND, SCEN, HOMES, CSTYLE: lairScen, TRAPIT, DAGGER, IT, tools: rimTools, mapRnd, limbDraw, limbCurve, chalkPaint, withBuoys: function (f, go) { var o = seaBuoys; seaBuoys = f(o, mapInside); try { go(); } finally { seaBuoys = o; } }, buoyAt: function (C, n) { return seaBuoys([Object.assign({}, C[n], { s: 1, o: 1 })], mapInside, n)[0]; }, forCards: { mapMix: mapMix, boxDraw: boxDraw, STONE: STONE, IT: IT, MS: MS, towerDraw: towerDraw, MAPINK: MAPINK, MP: MP, wayCurve: wayCurve, wayPaint: wayPaint, mapEdges: mapEdges, ML: ML, domePaint: domePaint, coverPaint: coverPaint, mapRnd: mapRnd, wayLine: wayLine, limbDraw: limbDraw, limbCurve: limbCurve, GROUND: GROUND, SCEN: SCEN, STARK: STARK, starBall: starBall }"
  },
  {
   "wrap": "script",
@@ -445,7 +452,9 @@
     "js/998-card-arena.js",
     "js/998-card-later.js",
     "js/998-card-signs.js",
+    "js/998-card-previews.js",
     "js/998-card-scene-rows.js",
+   "js/998-card-scene-rows2.js",
     "js/998-map-dim.js",
     "js/998-map-things.js",
     "js/998-map-look-move.js",

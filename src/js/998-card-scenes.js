@@ -110,16 +110,21 @@ function csFacts(a) {
   var p0 = doPlayFx,
     a0 = annCard,
     s0 = snapshot;
-  doPlayFx = function (k, q) {
+  doPlayFx = function (k, i, q, src) {
     if (NET.role === "guest" || SIMQUIET || (CW && CW.dry)) return p0.apply(this, arguments);
-    var a = null;
+    var a = null,
+      C = G.cards || {},
+      id = ((src === "th" ? C.th && C.th[k] : C.hand && C.hand[k]) || [])[i];
     try {
       a = csLook();
     } catch (e) {}
     CSP = null;
     var r = p0.apply(this, arguments);
     try {
-      if (a && !r) CSP = { k: k, cs: csFacts(a), a: a.n, b: G.oa ? G.oa.n : 0 };
+      if (a && !r) {
+        CSP = { k: k, cs: csFacts(a), a: a.n, b: G.oa ? G.oa.n : 0 };
+        csSecret(k, id, q || {}, CSP.cs);
+      }
     } catch (e) {
       CS.err = e;
     }
@@ -210,10 +215,10 @@ function csX(fx) {
     var cap = csParts(),
       out = [];
     L = L.filter(function (n) {
-      return !X.fog(n);
+      return n && n.at !== undefined ? !X.fog(n.at) : !X.fog(n);
     });
     L.forEach(function (n) {
-      if (out.length >= cap) return void X.rest.push(n);
+      if (out.length >= cap) return void X.rest.push(n && n.at !== undefined ? n.at : n);
       var Y = csSub(X),
         m = fn(n, Y);
       if (m) out.push({ m: m, X: Y });
@@ -543,8 +548,9 @@ function csScene(fx, C0, row, X, m, taken) {
   });
   /* the stacks that are there */
   var by = {},
-    foes = 0,
+    foes = X.foe === undefined ? 0 : 1,
     T = [];
+  if (foes) S.foe = clCol(X.foe);
   ks.forEach(function (n) {
     [m[n]].concat(X.more[n] || []).forEach(function (r) {
       if (by[r] || X.fog(r)) return;
@@ -564,7 +570,7 @@ function csScene(fx, C0, row, X, m, taken) {
             X.cs.n.filter(function (e) {
               return e.at === t.at && e.o === t.o && e.d === t.d;
             }).length;
-        t.kill = !X.ar && !G.units.some(function (u) {
+        t.kill = !X.ar && !row.gone && !G.units.some(function (u) {
           return u.at === t.at && u.owner === t.o && !u.dead && !u.cd && (u.def === t.d || ilLook(u, acting) === t.d);
         });
         T.push(t);
@@ -615,7 +621,7 @@ function csScene(fx, C0, row, X, m, taken) {
     if (r.side >= 0) {
       if (who === 0) r.side = -1;
       else if (lone && i !== X.only.i % lone) at = null;
-      else at = pick(h.z) || pick(h.a);
+      else at = row.start ? pick(h.a) || pick(h.z) : pick(h.z) || pick(h.a);
     }
     /* one that walked away with the card and is not there any more: its own figure all the same */
     if (!at && r.side >= 0 && h.a && a[2] !== "c") {
@@ -657,6 +663,14 @@ function csScene(fx, C0, row, X, m, taken) {
     if (r.must && !r.t) r.no = 1;
     S.role.push(r);
   });
+  /* the pale copies of a fast unit stand before it in the cast: they look like it too */
+  if (row.as)
+    S.role.forEach(function (r) {
+      var o = S.role[row.as[r.i]];
+      if (!o || row.as[r.i] < r.i || r.t) return;
+      if (o.t || o.f) r.f = Object.assign({}, o.t ? o.t.f : o.f, { sil: r.o.sil });
+      else r.no = 1;
+    });
   /* mirrored: when the spaces, or the unit, face the other way */
   var tr = 0;
   sk.forEach(function (a) {
@@ -675,9 +689,33 @@ function csScene(fx, C0, row, X, m, taken) {
     q = csCells(m, X.more, s, X.ar);
   S.map = { cells: q.cells, more: q.more, id: "s" + S.id, W: X.set && X.set.W };
   /* is this member of the cast on the stage? (chas in card-help.js) */
+  S.map.cape = X.set && X.set.CAPE;
+  /* only the ground of spaces where nobody stands who has no part in the scene: a picture of the ground would hide them (Fate) */
+  S.map.spare = function (c) {
+    if (!S.sp) {
+      var Q = (S.sp = new Path2D()),
+        on = {},
+        b = S.B,
+        z = Object.keys(q.real).map(function (n) { return q.real[n]; });
+      G.units.forEach(function (u) {
+        if (!u.dead) on[u.at] = 1;
+      });
+      cells.forEach(function (e, n) {
+        var x = e.p[0] * s;
+        if (x < b[0] - 30 || x > b[0] + b[2] + 30 || e.p[1] < b[1] - 30 || e.p[1] > b[1] + b[3] + 30) return;
+        if (on[n] && z.indexOf(n) < 0) return;
+        Q.addPath(new Path2D(e.d), new DOMMatrix([s * CK, 0, 0, CK, 0, 0]));
+      });
+    }
+    c.clip(S.sp);
+  };
   S.map.has = function (i) {
     var r = S.role[i];
     return !!r && !r.no && (lone ? !!r.t : !!(r.t ? !r.t.lost : r.keep || r.side < 0 || r.o.sil || r.h.a === null || (row.keep && row.keep[i])));
+  };
+  /* is this space of the sample map a real one in this scene? (chsp in card-help.js) */
+  S.map.on = function (n) {
+    return q.real[n] !== undefined;
   };
   S.map.look = function (i) {
     return S.role[i] && S.role[i].t ? S.role[i].t.f.id : null;
@@ -795,13 +833,21 @@ function csScene(fx, C0, row, X, m, taken) {
       }
     r.t.goes = r.goes || r.t.kill;
   });
+  /* drained twins: the pale picture of a real unit stays where that unit is */
+  S.role.forEach(function (r) {
+    var o = (r.o.gray > 1 || r.o.tint) && row.as && S.role[row.as[r.i]];
+    if (!o || !o.t) return;
+    o.tw = r;
+    o.falls = 0;
+    r.no = 1;
+  });
   /* the other stacks in these spaces: they do what one of their side does there, or just stand (they are drawn too, the ground of the scene lies over their tokens) */
   T.forEach(function (t) {
     if (took.indexOf(t) >= 0) return;
     var sn = ks.filter(function (n) {
         return m[n] === t.at || (X.more[n] || []).indexOf(t.at) >= 0;
       })[0],
-      L = S.role.filter(function (r) {
+      L = row.alone ? [] : S.role.filter(function (r) {
         return r.t && !r.cp && !r.t.ct && r.side === (t.own ? 1 : 0) && r.t.sn === sn;
       }),
       r = L.length ? L[t.f.id.length % L.length] : null;
@@ -847,7 +893,13 @@ function csPose(S, r, F, t) {
     K = figKit(),
     id = r.t ? r.t.f.id : r.a[0],
     same = id === r.a[0],
-    out = { x: F.x + (r.dx || 0), y: F.y + (r.dy || 0), f: F.f || 1, P: P, r: F.r === undefined ? 1 : F.r, h: F.h, m: 0, c: F.c, ct: F.ct };
+    out = { x: F.x + (r.dx || 0), y: F.y + (r.dy || 0), f: F.f || 1, P: P, r: F.r === undefined ? 1 : F.r, h: F.h, m: 0, c: F.c, ct: F.ct, gl: F.gl, gh: F.gh };
+  /* the pieces go along with the real unit */
+  var gy = out.y - F.y;
+  if (out.gl && Math.abs(gy) > 0.5)
+    out.gl = out.gl.map(function (g) {
+      return [g[0] + gy, g[1] + gy].concat(g.slice(2));
+    });
   if (r.t && !r.t.ct && !r.o.sil) {
     var th = r.falls && r.ft ? Math.max(0.05, r.ft - S.C.T / 12) : S.C.hit;
     if (r.t.kill && !(r.falls && same)) {
@@ -890,12 +942,19 @@ function csPose(S, r, F, t) {
 }
 function csFigOf(S, r) {
   if (r.t) return r.t.f;
-  if (r.f) return r.f;
+  if (r.f) {
+    /* a painted copy, or a unit that wears a mask (Illusion) */
+    if ((r.o.cut || r.o.mask) && !r.dr) {
+      r.f = Object.assign({}, r.f, { cut: r.o.cut, mask: r.o.mask });
+      r.dr = 1;
+    }
+    return r.f;
+  }
   var a = r.a,
     K = figKit(),
     col = a[1] === "o" ? S.own : a[1] === "e" ? S.foe : a[1];
   if (K.ABART[a[0]] && !K.UNITART[a[0]]) K.UNITART[a[0]] = { mk: K.ABART[a[0]], rx: 26 };
-  return (r.f = { id: a[0], col: col, sh: r.o.shape || "ram", ring: col, st: K.UNITART[a[0]].ct ? clStyle(S.fx.k) : 0, sil: r.o.sil });
+  return (r.f = { id: a[0], col: col, cut: r.o.cut, mask: r.o.mask, sh: r.o.shape || "ram", ring: col, st: K.UNITART[a[0]].ct ? clStyle(S.fx.k) : 0, sil: r.o.sil });
 }
 /* t = seconds of the scene. c = a canvas in map units */
 function csDraw(S, c, t) {
@@ -933,12 +992,20 @@ function csDraw(S, c, t) {
         L = [];
       S.role.forEach(function (r) {
         if (r.t && r.t.lost) return;
+        if (r.idle && S.row.empty) {
+          /* the stage is for the players of the scene alone: everybody else steps aside until it is over */
+          var ea = Math.max(1 - FK.KIT.seg(t, 0.05, 0.4), FK.KIT.seg(t, C.T - 0.4, C.T - 0.05));
+          if (ea > 0.01) L.push([r, { x: S.s * r.t.x * CK, y: r.t.y * CK, f: r.t.dir * S.s, P: { o: ea }, r: ea }, r.t.y]);
+          return;
+        }
         if (r.idle && r.t.fresh && t < C.hit) return;
         if (r.idle) return void L.push([r, { x: S.s * r.t.x * CK, y: r.t.y * CK, f: r.t.dir * S.s, P: {}, r: r.t.goes ? 1 : 0 }, r.t.y]);
         if (r.no) return;
         if (r.side >= 0 && !r.t && !(r.o.sil || r.h.a === null) && !r.keep && !(S.row.keep && S.row.keep[r.i])) return;
         var q = r.t && r.t.fresh && r.cp && t < C.hit ? null : csPose(S, r, F[r.i], t);
         if (q && !q.h) L.push([r, q, r.a[2] === "c" ? -1e4 : q.y / CK]);
+        if (q && r.tw && !q.dead && !F[r.tw.i].h && q.P.o !== undefined && q.P.o < 1)
+          L.push([Object.assign({}, r, { o: { gray: 2, nr: 1 } }), Object.assign({}, q, { h: 0, r: 0, P: Object.assign({}, q.P, { o: F[r.tw.i].P.o }) }), (r.a[2] === "c" ? -1e4 : q.y / CK) - 0.01]);
       });
       if (!S.row.order)
         L.sort(function (a, b) {
@@ -983,6 +1050,7 @@ function csFig(S, c, r, q, t) {
   }
   P.x = (P.x || 0) * g;
   P.sx = (P.sx || 1) * g;
+  if (q.gl && !q.dead) return csPieces(c, f, P, [q.x, q.y, z, m], q, al, r.o);
   if (cut) {
     c.save();
     c.beginPath();
@@ -990,7 +1058,7 @@ function csFig(S, c, r, q, t) {
     c.rect(q.x - 400, top, 800, Math.max(0, (q.c === 0 ? q.y + 500 : q.y + 3 * z) - top));
     c.clip();
   }
-  if (r.o.sil || r.o.gray) csSil(c, f, P, [q.x, q.y, z, m], al, r.o);
+  if (r.o.sil || r.o.gray || r.o.tint) csSil(c, f, P, [q.x, q.y, z, m], al, r.o);
   else figDraw(c, f, P, [q.x, q.y, z, m], false, P.w || 0, al);
   if (cut) c.restore();
 }
@@ -1016,10 +1084,25 @@ function csSil(c, f, P, b, al, o) {
   figDraw(x, f, Q, [0, 0, b[2], b[3]], false, 0, 1);
   x.setTransform(1, 0, 0, 1, 0, 0);
   x.globalAlpha = 1;
-  if (o.gray) {
+  if (o.tint) {
+    /* the same figure in another light: glowing, frozen */
+    x.globalCompositeOperation = "source-over";
+    x.fillStyle = o.tint;
+    x.fillRect(0, 0, 2 * R, 2 * R);
+    x.globalCompositeOperation = "destination-in";
+    x.setTransform(px, 0, 0, px, R, R + 40 * b[2] * px);
+    figDraw(x, f, Q, [0, 0, b[2], b[3]], false, 0, 1);
+    x.setTransform(1, 0, 0, 1, 0, 0);
+  } else if (o.gray) {
     x.globalCompositeOperation = "saturation";
     x.fillStyle = "#808080";
     x.fillRect(0, 0, 2 * R, 2 * R);
+    /* drained of life: a sickly tint on top */
+    if (o.gray > 1) {
+      x.globalCompositeOperation = "source-over";
+      x.fillStyle = "rgba(74,84,44,.42)";
+      x.fillRect(0, 0, 2 * R, 2 * R);
+    }
     x.globalCompositeOperation = "destination-in";
     x.setTransform(px, 0, 0, px, R, R + 40 * b[2] * px);
     figDraw(x, f, Q, [0, 0, b[2], b[3]], false, 0, 1);
@@ -1033,6 +1116,31 @@ function csSil(c, f, P, b, al, o) {
   c.globalAlpha = al * al2;
   c.drawImage(cv, 0, 0, 2 * R, 2 * R, b[0] - R / px, b[1] - R / px - 40 * b[2], (2 * R) / px, (2 * R) / px);
   c.restore();
+}
+/* Fate: a figure in pieces that have slipped apart, gl = [top, bottom, shift, how see-through it is], gh = its flat pink and blue copies */
+function csPieces(c, f, P, b, q, al, o) {
+  var gh = q.gh === undefined ? 1 : q.gh,
+    o0 = P.o === undefined ? 1 : P.o,
+    far = q.gl.reduce(function (m, g) { return Math.max(m, Math.abs(g[2]) * (g[3] === undefined ? 1 : g[3])); }, 0),
+    draw = function (a, sil, dx) {
+      q.gl.forEach(function (g) {
+        var k = (g[3] === undefined ? 1 : g[3]) * a;
+        if (k <= 0.01) return;
+        c.save();
+        c.beginPath();
+        c.rect(b[0] - 600, g[0], 1200, g[1] - g[0]);
+        c.clip();
+        var w = [b[0] + g[2] + dx, b[1], b[2], b[3]];
+        if (sil || o.sil) csSil(c, f, P, w, al * k, { sil: sil || o.sil });
+        else figDraw(c, f, Object.assign({}, P, { o: o0 * k }), w, false, 0, al);
+        c.restore();
+      });
+    };
+  if (gh > 0 && far > 3 && !o.sil) {
+    draw(0.8 * gh, ["#ff3f9a"], -5);
+    draw(0.8 * gh, ["#3fe0ff"], 5);
+  }
+  draw(1, null, 0);
 }
 function csText(c, f) {
   return function (t, x, y) {
@@ -1241,6 +1349,12 @@ function csShows(fx) {
 }
 function csWant(fx) {
   if (!csCan()) return null;
+  /* Encore! plays the scene of the card it repeats; its own trick with the torn card plays at the capital when there is room for it */
+  if (fx.cid === "illusion-encore" && fx.x && fx.x.as) {
+    var E = csWant(Object.assign({}, fx, { cid: fx.x.as, x: Object.assign({}, fx.x, { as: "" }) }));
+    if (E) E.enc = { t: fx.t + "e", cid: fx.cid, k: fx.k, at: [homeIdx(fx.k)], q: {}, x: {}, cs: csNone() };
+    return E;
+  }
   var row = CSROW[fx.cid];
   if (!row) return null;
   /* its scenes come one by one with the next choices */
@@ -1321,6 +1435,15 @@ function csPlay(fx) {
     return true;
   }
   if (W.X.ar) return csArena(W);
+  /* never two theatres in front of each other */
+  if (W.enc && CS.run.length < csCap() - 1) {
+    var far = true,
+      h0 = cells[W.enc.at[0]];
+    csEach(W, function (r) {
+      if (!h0 || Math.hypot(cells[r].p[0] - h0.p[0], cells[r].p[1] - h0.p[1]) < 190) far = false;
+    });
+    if (far) csPlay(W.enc);
+  }
   var cap = csCap();
   if (CS.run.length >= cap) {
     var low = CS.run.slice().sort(function (a, b) {
@@ -1460,7 +1583,7 @@ function csStart(W) {
   W.S = W.L.map(function (p) {
     var S = csScene(W.fx, W.C, W.row, p.X, p.m, taken);
     S.hold = W.hold;
-    if (W.row.gr) S.C.gr = csGround(S, W.hold);
+    if (W.row.gr || S.C.tear) S.C.gr = csGround(S, W.hold);
     S.map.show = function (L, t) {
       if (W.hold) csOpen(S, L, t);
     };
@@ -1955,4 +2078,4 @@ function csTrapFx(e) {
   return id ? { t: e.id || f.t + "." + i, cid: id, k: e.o, at: [e.at], q: {}, x: { to: e.to }, cs: e.cs, trig: 1 } : null;
 }
 window.RealmCardScenes = { st: CS, old: function (f) { return mapFx(f); },
-  push: function () { return commit(); }, get signs() { return CSSG; }, on: cardScenes, card: csCard, kit: csKit, plan: csWant, scene: csScene, draw: csDraw, play: csPlay, shows: csShows, x: csX, stop: csStop, facts: csFor, trap: function (id) { return TRAPT[id] && TRAPT[id].t; }, trig: function (n, k, us) { return trigTraps(n, k, us); }, queue: function (id, L) { return fxQueue(id, L, 2); }, note: function (a, b, c, d) { return csNote(a, b, c, d); }, blaze: function () { return spBlaze(); }, ignite: function (n, k, t) { return spIgnite(n, k, t); } };
+  push: function () { return commit(); }, get signs() { return CSSG; }, on: cardScenes, card: csCard, kit: csKit, plan: csWant, scene: csScene, draw: csDraw, play: csPlay, shows: csShows, x: csX, stop: csStop, facts: csFor, later: csLaterFx, trap: function (id) { return TRAPT[id] && TRAPT[id].t; }, trig: function (n, k, us) { return trigTraps(n, k, us); }, queue: function (id, L) { return fxQueue(id, L, 2); }, note: function (a, b, c, d) { return csNote(a, b, c, d); }, blaze: function () { return spBlaze(); }, ignite: function (n, k, t) { return spIgnite(n, k, t); } };

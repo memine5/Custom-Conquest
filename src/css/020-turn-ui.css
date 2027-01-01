@@ -1708,3 +1708,7 @@ body:has(:is(#helpov,#setov):not([hidden])) :is(#pickbar,#fxtiles,#jbar,#bkbar,#
 #dmgcam .dcbox canvas{position:absolute;inset:0;width:100%;height:100%}
 #dmgcam.dccard{width:min(430px,56%)}
 [data-ar]:not(.figtok).fgact>*{visibility:hidden}
+/* Codex: the new scene of a card (Request KL) */
+.cxprev.cxnew{max-width:340px}
+.cxprev.cxnew canvas{display:block;width:100%;height:auto}
+.cxprev.cxnew .cxpc:empty{display:none}

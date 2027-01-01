@@ -16,6 +16,8 @@ function cflat(b, col) { b.querySelectorAll("*").forEach(function (e) { ["fill",
 function cabs(x, y) { return CMAP && CMAP.abs ? CMAP.abs(x, y) : [x * CK, y * CK]; }
 /* is this member of the cast there? In the game some places stay empty */
 function chas(i) { return !(CMAP && CMAP.has) || CMAP.has(i); }
+/* is this space of the sample map one of the scene? (in the game some have no real space) */
+function chsp(n) { return !(CMAP && CMAP.on) || CMAP.on(n); }
 /* in the game: real units keep standing in their space where the page lets them walk off */
 function cgame() { return !!(CMAP && (CMAP.abs || CMAP.smp)); }
 /* a plain number is damage: in the game the real numbers rise there */

@@ -377,8 +377,8 @@ function ilGone(t, quiet) {
   };
 })();
 /* temporary transformations, banished groups and mirror phantoms all end when the turn changes */
-function ilMorph(u, to) {
-  if (!u.ilo) u.ilo = { d: u.def, hp: u.hp, t: G.turn };
+function ilMorph(u, to, k) {
+  if (!u.ilo) u.ilo = { d: u.def, hp: u.hp, t: G.turn, k: k };
   var d = def(to);
   u.def = to;
   u.hp = d ? d.hp : 1;
@@ -987,6 +987,11 @@ function ilBeats(a, b) {
 var ILRPS = { r: "✊ Rock", p: "✋ Paper", s: "✌️ Scissors" };
 function ilRes(o) {
   G.ilres = Object.assign({ t: Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }, o);
+  /* the scene of the card comes now that the answer is known (998-card-later) */
+  var cid = { rps: "illusion-parlour-game", pick: "illusion-pick-a-card", guess: "illusion-mind-reader" }[o.kind],
+    h = homeIdx(o.k),
+    v = o.kind === "rps" ? (o.a === o.b ? 2 : ilBeats(o.a, o.b) ? 0 : 1) : o.kind === "pick" ? (o.same ? 1 : 0) : o.a === o.b ? 0 : 1;
+  if (h >= 0) G.ilres.cs = csNote(cid, o.k, h, { x: { q: o.q, v: v, a: o.a, b: o.b } }).id;
 }
 function ilAnswer(k, it) {
   var e = (G.ilq || []).filter(function (x) {
@@ -1142,7 +1147,7 @@ FX["illusion-parlour-game"] = function (k, p) {
   if (!isSeat(q) || q === k || isOff(q)) return "Pick another player.";
   if (!ILRPS[p.il_rps]) return "Pick rock, paper or scissors.";
   ilQ("rps", k, q, p.il_rps);
-  sX("illusion-parlour-game", { q: q });
+  sX("illusion-parlour-game", { q: q, later: 1 });
   log(F[k].name + " challenges " + F[q].name + " to rock, paper, scissors!");
   return "";
 };
@@ -1268,7 +1273,7 @@ FX["illusion-masquerade"] = function (k, p) {
     return "Pick a different unit type that costs the same or less.";
   if (carriedBy(u.id).length && !hasKw(d, "transportation")) return "Unload the units it carries first.";
   var nm = ud.name;
-  ilMorph(u, d.id);
+  ilMorph(u, d.id, k);
   sX("illusion-masquerade", { at: [u.at] });
   log(F[k].name + "’s " + nm + " at " + cells[u.at].name + " becomes a " + d.name + " this turn.");
   return "";
@@ -1294,7 +1299,7 @@ FX["illusion-polymorph"] = function (k, p) {
   )
     return "Pick an enemy unit on land (not a castle, Fortification or foot soldier).";
   var nm = def(u.def).name;
-  ilMorph(u, "foot");
+  ilMorph(u, "foot", k);
   sX("illusion-polymorph", { at: [u.at] });
   log(
     F[k].name +
@@ -1328,7 +1333,7 @@ FX["illusion-pick-a-card"] = function (k, p) {
   if (!h.length) return F[q].name + " has no Event cards in hand.";
   if (!(i >= 0 && i < h.length)) return "Pick one of their face-down Event cards.";
   ilQ("pick", k, q, h[i]);
-  sX("illusion-pick-a-card", { q: q });
+  sX("illusion-pick-a-card", { q: q, later: 1 });
   log(F[k].name + " fans out " + F[q].name + "’s Event cards: pick a card, any card…");
   return "";
 };
@@ -1339,7 +1344,7 @@ FX["illusion-mind-reader"] = function (k, p) {
   if (!isSeat(q) || q === k || isOff(q)) return "Pick another player.";
   if (!(n >= 1 && n <= 6)) return "Pick a number from 1 to 6.";
   ilQ("guess", k, q, n);
-  sX("illusion-mind-reader", { q: q });
+  sX("illusion-mind-reader", { q: q, later: 1 });
   log(F[k].name + " thinks of a number from 1 to 6. " + F[q].name + " must read their mind!");
   return "";
 };
@@ -2354,6 +2359,7 @@ function illusionPers(L, W, f) {
     if (!fogged(b.at)) ban[b.at] = 1;
   });
   Object.keys(ban).forEach(function (at) {
+    if (csCan()) return;
     W("ilbn|" + at, function () {
       var p = cells[at].p,
         b = emojiBadge(L, p[0], p[1] - 14, "🎩"),
@@ -2377,6 +2383,7 @@ function illusionPers(L, W, f) {
     if (u.ilo && !u.dead && !hidU(u) && !fogged(u.at)) mo[u.at + "|" + u.owner] = 1;
   });
   Object.keys(mo).forEach(function (key) {
+    if (csCan()) return;
     var pr = key.split("|");
     W("ilmo|" + key, function () {
       var c = grpCenter(+pr[0], +pr[1]);
@@ -2946,6 +2953,8 @@ var ILRS = null;
 function ilResFx() {
   if (!G || !G.ilres || G.ilres.t === ILRS) return;
   var first = ILRS === null;
+  /* the answer waits for the moment the scene shows it */
+  if (Date.now() - parseInt(G.ilres.t.slice(0, -3), 36) < 8000 && csIlWait(G.ilres)) return void setTimeout(ilResFx, 250);
   ILRS = G.ilres.t;
   if (first && Date.now() - parseInt(G.ilres.t.slice(0, -3), 36) > 8000) return;
   var r = G.ilres,

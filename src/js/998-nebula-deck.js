@@ -464,7 +464,7 @@ FX[nbId("Frozen Sky")] = function (k, p) {
   var n = 0;
   G.units.forEach(function (u) {
     if (u.dead || u.cd || u.owner === k || !foe(k, u.owner) || g.cover.indexOf(u.at) < 0 || isCastle(u)) return;
-    setSt(u, "Frozen", G.turn);
+    setSt(u, "Frozen", G.turn, { nq: 1 });
     n++;
   });
   log("🌌 " + F[k].name + "’s Frozen Sky freezes " + n + " enemy unit" + (n === 1 ? "" : "s") + " in their constellation.");

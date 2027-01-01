@@ -18,10 +18,28 @@ function csNoteHits(e, a) {
   });
   return e;
 }
+/* the answer of a game against another player (Illusion) is told when its scene shows it */
+function csIlWait(r) {
+  if (!r.cs || !csCan()) return false;
+  var W = CS.run.filter(function (w) {
+    return w.fx.t === "l" + r.cs;
+  })[0];
+  if (W) return !W.hitOn;
+  return CSLSEEN < r.cs && !!csLaterOf("l" + r.cs) && Date.now() - parseInt(r.t.slice(0, -3), 36) < 3000;
+}
+/* a card played in secret: only its player sees the scene, nobody else gets the entry (own) */
+var CSSECRET = ["illusion-stunt-double", "illusion-sleight-of-hand", "momentum-bullet-time", "smoke-jumpscare"];
+function csSecret(k, cid, q, cs) {
+  if (cid === "illusion-encore" && ilLastOf(k) && CSSECRET.indexOf(ilLastOf(k)) >= 0) cid = ilLastOf(k);
+  if (CSSECRET.indexOf(cid) < 0) return;
+  var u = unitById(q.il_u),
+    at = u ? u.at : q.sm_own !== undefined ? +q.sm_own : homeIdx(k);
+  if (cells[at]) csNote(cid, k, at, { own: k, q: Object.assign({}, q), cs: cs });
+}
 /* an entry as a play of its card */
 function csLaterFx(e) {
-  if (!e || (e.h && e.h.indexOf(acting) >= 0)) return null;
-  return { t: "l" + e.id, cid: e.cid, k: e.k, at: [e.at], q: {}, x: Object.assign({ to: e.to }, e.x), cs: e.cs || csNone(), trig: 1 };
+  if (!e || (e.h && e.h.indexOf(acting) >= 0) || (e.own && e.own !== acting)) return null;
+  return { t: "l" + e.id, cid: e.cid, k: e.k, at: [e.at], q: e.q || {}, x: Object.assign({ to: e.to }, e.x), cs: e.cs || csNone(), trig: 1 };
 }
 function csLaterOf(t) {
   return ((G.fx && G.fx.csl) || []).filter(function (e) {
@@ -216,7 +234,7 @@ function csFire(n) {
         o.G.fx = Object.assign({}, f, {
           csl: f.csl
             .filter(function (e) {
-              return !e.h || e.h.indexOf(k) < 0;
+              return (!e.h || e.h.indexOf(k) < 0) && (!e.own || e.own === k);
             })
             .map(function (e) {
               return Object.assign({}, e, { h: undefined, cs: e.cs && csFor(e.cs, k) });
