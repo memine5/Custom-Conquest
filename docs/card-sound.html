@@ -19415,6 +19415,6 @@ $('go').onclick=$('wave').onclick=()=>{auto=0;show(1)};$('next').onclick=()=>pic
 let rs,rw=0,rh=0;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{const r=$('scene').getBoundingClientRect();if(Math.abs(r.width-rw)<2&&Math.abs(r.height-rh)<2)return;rw=r.width;rh=r.height;load();if(!src.length)sc.draw(0)},200)});{const r=$('scene').getBoundingClientRect();rw=r.width;rh=r.height}
 window.CLIPS=window.PACK?Promise.resolve():sdClips(SDCLIPS);
 window.READY=window.CLIPS.then(()=>show(0)).catch(e=>{$('say').textContent='The page could not start: '+e.message;throw e});
-window.SDT={IT,S,B,make,set:o=>Object.assign(S,o),key,show};
+window.SDT={IT,S,B,make,open:()=>{load();sc.draw(0);return sc.len},step:t=>t>=sc.len?sc.rest():sc.draw(t),set:o=>Object.assign(S,o),key,show};
 }
 </script></body></html>
