@@ -20,11 +20,15 @@ function sdNoise(c, secs, seed, brown) {
 /* a line of [time, value] points for any dial */
 function sdLine(p, pts, exp) { pts.forEach(function (q, i) { if (!i) { p.setValueAtTime(q[1], 0); p.setValueAtTime(q[1], q[0]); } else if (exp) p.exponentialRampToValueAtTime(Math.max(1e-4, q[1]), q[0]); else p.linearRampToValueAtTime(q[1], q[0]); }); }
 function sdCurve(a) { var k = new Float32Array(1025); for (var i = 0; i < 1025; i++) k[i] = Math.tanh((i / 512 - 1) * a) / Math.tanh(a); return k; }
+/* the balance of everything (Mitch: less harsh): a little less boom, clearly less of the sharp range round 3200 hz, and a soft top.
+   SDBAL[card] = [more of the sharp range and the top taken away, more of the boom], both in dB, for cards that still stick out (measured) */
+var SDEQ = [["lowshelf", 120, 0.7, -2], ["peaking", 3200, 0.7, -4], ["highshelf", 5500, 0.7, -5]], SDBAL = {"spark/spark-volcanic-fumes1": [6, 0], "stone/stone-trench-line": [3, 0], "stone/stone-reinforced-walls": [3, 0], "stone/stone-dig-in": [6, 0], "stone/stone-boiling-oil": [3, 0], "forge/disc": [2, 0], "forge/forge-corrode": [1, 0], "smoke/smoke-assassinate": [1, 0], "nature/disc": [3, 0], "nature/nature-brambles": [1, 0], "beast/pick": [0, 3], "beast/beast-tribal-drums": [0, 2], "beast/beast-command": [0, 2], "beast/beast-command2": [0, 2], "beast/beast-command3": [0, 1], "beast/beast-command4": [0, 1], "beast/beast-beastbreaker": [0, 3], "beast/beast-monster-hunter-s-creed": [0, 5], "beast/beast-trophy-pelts": [1, 0], "blood/pick": [0, 1], "chord/chord-war-drums": [0, 1], "oath/draw": [1, 0], "illusion/illusion-parlour-game1": [2, 0], "illusion/illusion-masquerade": [1, 0], "illusion/illusion-pick-a-card1": [2, 0], "stars/stars-nb-black-hole": [0, 2], "undead/undead-decay": [0, 3]};
 /* the desk of one part: dry sound plus a room around it */
-function sdDesk(c, wet) {
+function sdDesk(c, wet, bal) {
   var m = c.createGain(), cv = c.createConvolver(), w = c.createGain(), n = Math.ceil(c.sampleRate * 1.7), b = sdDesk.b || (sdDesk.b = c.createBuffer(2, n, c.sampleRate)), r = sdRand(77);
   if (!sdDesk.d) for (var k = 0; k < 2; k++) { var d = b.getChannelData(k), l = 0; for (var i = 0; i < n; i++) { var u = i / n, a = 0.5 * (1 - u) + 0.04; l += a * (r() * 2 - 1 - l); d[i] = i < 500 ? 0 : l * Math.pow(1 - u, 3.2); } }
-  sdDesk.d = 1; cv.buffer = b; w.gain.value = wet; m.connect(c.destination); m.connect(cv); cv.connect(w); w.connect(c.destination); return m;
+  sdDesk.d = 1; cv.buffer = b; w.gain.value = wet; m.connect(cv); cv.connect(w); bal = bal || [0, 0];
+  var x = SDEQ.map(function (q, i) { var f = c.createBiquadFilter(); f.type = q[0]; f.frequency.value = q[1]; f.Q.value = q[2]; f.gain.value = q[3] - (i ? bal[0] : bal[1]); return f; }); m.connect(x[0]); w.connect(x[0]); x[0].connect(x[1]); x[1].connect(x[2]); x[2].connect(c.destination); return m;
 }
 function sdPan(c, x, to) { var p = c.createStereoPanner(); if (Array.isArray(x)) sdLine(p.pan, x); else p.pan.value = x; p.connect(to); return p; }
 /* o = {at, end, f: filter type, hz: points, q, g: points, pan, rate, off, hard} */
@@ -63,12 +67,19 @@ function sdString(c, f) {
   for (i = 0; i < N; i++) { l += 0.55 * (r() * 2 - 1 - l); d[i] = l; } for (i = N; i < n; i++) d[i] = k * 0.5 * (d[i - N] + d[i > N ? i - N - 1 : 0]);
   for (i = 0; i < n; i++) m = Math.max(m, Math.abs(d[i])); for (i = 0; i < n; i++) d[i] *= 0.9 / m; return b;
 }
+/* whooshes and wind stay in the background (Mitch): this much of their old loudness, and no hiss */
+var SDAIR = 0.5, SDAIRS = { swish: 4200, "~swish": 4200, "~wind": 3000, wind: 3000 };
+/* coins: only the strike of one, a shake of many, never how they roll out (Mitch) */
+function sdCoin(c, o, q, L) { L.forEach(function (e) { var t = q.at + e[0]; sdClip(c, o, [t, e[3] || "coins", q.g * e[1], { r: (Array.isArray(q.r) ? q.r[0] : q.r || 1) * e[2], p: Array.isArray(q.p) ? q.p[0] + ((q.p[1] || 0) - q.p[0]) * Math.min(1, e[0] / (q.l || 0.4)) : q.p, l: e[4] || 0.17, still: 1, pk: [3600, -7], lp: 7000 }], 0.5); }); }
 /* ---------- sounds made by the game ---------- o.at = when, o.g = how loud, o.l = how long, o.seed */
 var SB = {
+  coin: function (c, o, q) { sdCoin(c, o, q, [[0, 1, 1 + 0.08 * (sdVar(q.seed)() - 0.5), "coin", 0.2]]); },
+  coins: function (c, o, q) { var r = sdVar(q.seed); sdCoin(c, o, q, [[0, 1, 1], [0.085, 0.72, 1.07], [0.16, 0.85, 0.95], [0.25, 0.5, 1.1], [0.33, 0.34, 1]].map(function (e) { return [e[0] * (0.92 + 0.16 * r()), e[1], e[2] * (0.97 + 0.06 * r())]; })); },
+  "~coins": function (c, o, q) { var l = q.l || 0.8, k = q.k || 0.25, r = sdVar(q.seed), L = [], t = 0; while (t < l - 0.1) { var u = t / l; L.push([t, Math.max(0.15, Math.min(1, u / k, (1 - u) / (1 - Math.max(k + 0.05, q.x || 0.7)))), 0.94 + 0.14 * r()]); t += 0.075 + 0.04 * r(); } sdCoin(c, o, q, L); },
   /* a deep thump: a = first tone, b = last tone */
   sub: function (c, o, q) { var t = q.at, l = q.l || 0.6, a = q.a || 130, b = q.b || 38; sdTone(c, o, { at: t, end: t + l, hard: 1.8, hz: [[t, a * 1.5], [t + 0.05, a * 0.7], [t + l * 0.5, b * 1.1], [t + l, b]], g: [[t, 0], [t + 0.004, q.g], [t + l * 0.3, q.g * 0.55], [t + l - 0.01, 0]], pan: 0 }); },
   /* air that rushes by: a to b = its tone, k = where it is strongest (0 to 1), q = how narrow */
-  woosh: function (c, o, q) { var t = q.at, l = q.l || 0.4, k = q.k === undefined ? 0.6 : q.k, p = q.p || 0; sdPlay(c, o, sdNoise(c, Math.max(1, l + 0.1), q.seed), { at: t, end: t + l, f: [["bandpass", [[t, q.a || 500], [t + l * k, q.m || (q.a || 500) * 0.5 + (q.b || 1600) * 0.5], [t + l, q.b || 1600]], q.q || 1]], g: [[t, 0], [t + l * k, q.g * 2], [t + l, 0]], pan: Array.isArray(p) ? [[t, p[0]], [t + l, p[1]]] : p }); },
+  woosh: function (c, o, q) { q = Object.assign({}, q, { g: q.g * SDAIR }); var t = q.at, l = q.l || 0.4, k = q.k === undefined ? 0.6 : q.k, p = q.p || 0; sdPlay(c, o, sdNoise(c, Math.max(1, l + 0.1), q.seed), { at: t, end: t + l, f: [["bandpass", [[t, q.a || 500], [t + l * k, q.m || (q.a || 500) * 0.5 + (q.b || 1600) * 0.5], [t + l, q.b || 1600]], q.q || 1], ["lowpass", 3400]], g: [[t, 0], [t + l * k, q.g * 2], [t + l, 0]], pan: Array.isArray(p) ? [[t, p[0]], [t + l, p[1]]] : p }); },
   /* the ground rumbles */
   roll: function (c, o, q) { var t = q.at, l = q.l || 1, k = q.k || 0.5; sdPlay(c, o, sdNoise(c, Math.max(1, l + 0.1), q.seed, 1), { at: t, end: t + l, hard: 1.5, f: [["highpass", 38], ["lowpass", q.lp || 210]], g: sdFlicker([[t, 0], [t + l * k, q.g * 0.62], [t + l, 0]], q.seed, 0.045) }); },
   /* small glass bells: n = tones in hz, sp = time between them, l = how long each rings */
@@ -145,8 +156,8 @@ function sdFlat(L, o) { o = o || []; (L || []).forEach(function (e) { if (typeof
 function sdRev(c, n, b) { var K = sdRev.k || (sdRev.k = {}), h, i, x, d; if (K[n]) return K[n]; var r = (K[n] = c.createBuffer(b.numberOfChannels, b.length, b.sampleRate)); for (h = 0; h < b.numberOfChannels; h++) { x = b.getChannelData(h); d = r.getChannelData(h); for (i = 0; i < d.length; i++) d[i] = x[d.length - 1 - i]; } return r; }
 function sdClip(c, out, e, rnd) {
   var bed = e[1][0] === "~", n = bed ? e[1].slice(1) : e[1], b = SD.clips[n], o = e[3] || {}; if (!b) throw new Error("no clip " + n);
-  var j = o.still ? 1 : 1 + 0.08 * (rnd - 0.5), r = Array.isArray(o.r) ? o.r.map(function (x) { return x * j; }) : (o.r || 1) * j, r0 = Array.isArray(r) ? r[0] : r, t = e[0], g = e[2], f = [], off = o.off || 0, q;
-  if (o.hp) f.push(["highpass", o.hp]); if (o.pk) f.push(["peaking", o.pk[0], 0.8, o.pk[1]]); if (o.lo) f.push(["lowshelf", 180, 0, o.lo]);
+  var j = o.still ? 1 : 1 + 0.08 * (rnd - 0.5), r = Array.isArray(o.r) ? o.r.map(function (x) { return x * j; }) : (o.r || 1) * j, r0 = Array.isArray(r) ? r[0] : r, t = e[0], g = e[2] * (SDAIRS[e[1]] ? SDAIR : 1), f = [], off = o.off || 0, q;
+  if (SDAIRS[e[1]]) f.push(["lowpass", SDAIRS[e[1]]]); if (o.hp) f.push(["highpass", o.hp]); if (o.pk) f.push(["peaking", o.pk[0], 0.8, o.pk[1]]); if (o.lo) f.push(["lowshelf", 180, 0, o.lo]);
   if (bed) {
     var l = o.l || b.duration / r0, k = o.k || 0.25; if (o.lp) f.push(["lowpass", Array.isArray(o.lp) ? [[t, o.lp[0]], [t + l, o.lp[1]]] : o.lp]);
     q = { at: t, end: t + l, off: off || (rnd * b.duration) / 4, loop: 1, rate: Array.isArray(r) ? [[t, r[0]], [t + l, r[1]]] : r, f: f, g: [[t, 0], [t + l * k, g], [t + l * Math.max(k + 0.05, o.x || 0.7), g * 0.8], [t + l, 0]], pan: Array.isArray(o.p) ? [[t, o.p[0]], [t + l, o.p[1]]] : o.p };
@@ -164,14 +175,14 @@ function sdClip(c, out, e, rnd) {
 }
 function sdPart(c, out, L, seed) { var r = sdVar(seed); sdFlat(L).forEach(function (e, i) { var k = r(); if (SB[e[1]]) SB[e[1]](c, out, Object.assign({}, e[3], { at: e[0], g: e[2], seed: 1 + Math.floor(k * 9973) + i })); else sdClip(c, out, e, k); }); }
 /* when the last sound of a list is over */
-function sdEnd(L) { var m = 0; sdFlat(L).forEach(function (e) { var o = e[3] || {}, n = e[1].replace("~", ""), b = SD.clips[n], l = o.l || (b ? b.duration / (Array.isArray(o.r) ? o.r[0] : o.r || 1) : 1); if (e[1] === "bell") l += (o.n || [1, 1, 1, 1]).length * (o.sp === undefined ? 0.07 : o.sp); if (e[1] === "blast") l = 0.5 + 0.9 * (o.z || 0.6); if (e[1] === "stones") l += 0.5; m = Math.max(m, e[0] + l); }); return m; }
+function sdEnd(L) { var m = 0; sdFlat(L).forEach(function (e) { var o = e[3] || {}, n = e[1].replace("~", ""), b = SD.clips[n], l = o.l || (b ? b.duration / (Array.isArray(o.r) ? o.r[0] : o.r || 1) : 1); if (e[1] === "bell") l += (o.n || [1, 1, 1, 1]).length * (o.sp === undefined ? 0.07 : o.sp); if (/coins?$/.test(e[1])) l = e[1] === "~coins" ? o.l || 0.8 : e[1] === "coins" ? 0.6 : 0.25; if (e[1] === "blast") l = 0.5 + 0.9 * (o.z || 0.6); if (e[1] === "stones") l += 0.5; m = Math.max(m, e[0] + l); }); return m; }
 function sdOff(l) { return new OfflineAudioContext(2, Math.ceil((l || SD.LEN) * SD.SR), SD.SR); }
 var SDWET = { in: 0.25, act: 0.22, hit: 0.34, end: 0.22 };
 /* the four parts of an entry as sound buffers */
 function sdMix(E, deck) {
   var W = Object.assign({}, SDWET, (SDECK[deck] || {}).wet, E.wet), seed = 3; for (var i = 0, s = E.id || ""; i < s.length; i++) seed = (seed * 31 + s.charCodeAt(i)) % 99991;
   return Promise.all(SD.parts.map(function (p, i) {
-    var L = E[p]; if (!L || !L.length) return null; var fn = typeof L === "function", c = sdOff(fn ? SD.LEN : sdEnd(L) + 0.25 + 1.1 * Math.min(1, W[p] * 2)); if (fn) L(c, sdDesk(c, W[p])); else sdPart(c, sdDesk(c, W[p]), L, seed + i * 17);
+    var L = E[p]; if (!L || !L.length) return null; var fn = typeof L === "function", c = sdOff(fn ? SD.LEN : sdEnd(L) + 0.25 + 1.1 * Math.min(1, W[p] * 2)); if (fn) L(c, sdDesk(c, W[p], SDBAL[deck + "/" + E.id])); else sdPart(c, sdDesk(c, W[p], SDBAL[deck + "/" + E.id]), L, seed + i * 17);
     return c.startRendering();
   })).then(function (B) { var o = {}; B.forEach(function (b, i) { if (b) o[SD.parts[i]] = b; }); return o; });
 }
