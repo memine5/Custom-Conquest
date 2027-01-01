@@ -57,7 +57,7 @@ const today=async()=>{const E=sdEntry(S.d,it().id,S.v),C=card(),T=E.T+2,c=sdOff(
  try{const id=it().id;if(id==='pick')SNDLOCK[S.d]();else if(id==='draw'||id==='disc')(SNDDECK[S.d]||{draw(){},disc(){}})[id](0,C.T*1000);else{const z=S.v&&/place/i.test((C.vs||[])[1]||'')?1:C.k||2,q=SNDCUE[id+'|'+z];sndCardPlay(S.v&&SNDREG[id+'#n']?id+'#n':id,z,{at:Math.max(0,(C.hit||E.h)*1000-(q&&q.length?q[0][1]:550))})}}finally{SNDST.on=false}
  return{all:await c.startRendering()}};
 const key=()=>[S.d,it().id,S.v,S.m].join('|');
-const make=async()=>{const k=key(),E=sdEntry(S.d,it().id,S.v),a=performance.now(),P=S.m==='new'?await sdMix(E,S.d):await today(),L=sdLoud(P);return{k,P,L,g:Math.min(.2/Math.max(.001,L.rms),1.4/L.pk),ms:performance.now()-a,len:Math.max(E.T+.3,...Object.values(P).map(b=>b.duration)),E}};
+const make=async()=>{const k=key(),E=sdEntry(S.d,it().id,S.v),a=performance.now(),P=S.m==='new'?await sdMix(E,S.d):await today(),L=sdLoud(P);return{k,P,L,g:Math.min(.2/Math.max(.001,L.rms),1.4/L.pk)*(S.m==='new'?sdTrim(S.d,E):1),ms:performance.now()-a,len:Math.max(E.T+.3,...Object.values(P).map(b=>b.duration)),E}};
 let busy=null;const lone=async f=>{while(busy)await busy;const p=f();busy=p.catch(()=>{});try{return await p}finally{busy=null}};
 /* the online page: finished sounds, one small file per card and version, made by make-card-sound.js */
 const files={},file=n=>{const ks=Object.keys(files);if(ks.length>8)delete files[ks[0]];return files[n]||(files[n]=fetch('s/'+n+'.json').then(r=>{if(!r.ok)throw new Error('file '+r.status);return r.json()}).catch(e=>{delete files[n];throw e}))};

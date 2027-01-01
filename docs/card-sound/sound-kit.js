@@ -21,8 +21,8 @@ function sdNoise(c, secs, seed, brown) {
 function sdLine(p, pts, exp) { pts.forEach(function (q, i) { if (!i) { p.setValueAtTime(q[1], 0); p.setValueAtTime(q[1], q[0]); } else if (exp) p.exponentialRampToValueAtTime(Math.max(1e-4, q[1]), q[0]); else p.linearRampToValueAtTime(q[1], q[0]); }); }
 function sdCurve(a) { var k = new Float32Array(1025); for (var i = 0; i < 1025; i++) k[i] = Math.tanh((i / 512 - 1) * a) / Math.tanh(a); return k; }
 /* the balance of everything (Mitch: less harsh): a little less boom, clearly less of the sharp range round 3200 hz, and a soft top.
-   SDBAL[card] = [more of the sharp range and the top taken away, more of the boom], both in dB, for cards that still stick out (measured) */
-var SDEQ = [["lowshelf", 120, 0.7, -2], ["peaking", 3200, 0.7, -4], ["highshelf", 5500, 0.7, -5]], SDBAL = {"spark/spark-volcanic-fumes1": [6, 0], "stone/stone-trench-line": [3, 0], "stone/stone-reinforced-walls": [3, 0], "stone/stone-dig-in": [6, 0], "stone/stone-boiling-oil": [3, 0], "forge/disc": [2, 0], "forge/forge-corrode": [1, 0], "smoke/smoke-assassinate": [1, 0], "nature/disc": [3, 0], "nature/nature-brambles": [1, 0], "beast/pick": [0, 3], "beast/beast-tribal-drums": [0, 2], "beast/beast-command": [0, 2], "beast/beast-command2": [0, 2], "beast/beast-command3": [0, 1], "beast/beast-command4": [0, 1], "beast/beast-beastbreaker": [0, 3], "beast/beast-monster-hunter-s-creed": [0, 5], "beast/beast-trophy-pelts": [1, 0], "blood/pick": [0, 1], "chord/chord-war-drums": [0, 1], "oath/draw": [1, 0], "illusion/illusion-parlour-game1": [2, 0], "illusion/illusion-masquerade": [1, 0], "illusion/illusion-pick-a-card1": [2, 0], "stars/stars-nb-black-hole": [0, 2], "undead/undead-decay": [0, 3]};
+   SDBAL[card] = [more of the sharp range and the top taken away, more of the boom], both in dB, for cards that still stick out (measured); a third number = the whole card that much louder or quieter after sdLoud (sdTrim) */
+var SDEQ = [["lowshelf", 120, 0.7, -2], ["peaking", 3200, 0.7, -4], ["highshelf", 5500, 0.7, -5]], SDBAL = {"spark/spark-volcanic-fumes1": [6, 0], "stone/stone-trench-line": [3, 0], "stone/stone-reinforced-walls": [3, 0], "stone/stone-dig-in": [6, 0], "stone/stone-boiling-oil": [3, 0], "forge/disc": [2, 0], "forge/forge-corrode": [1, 0], "smoke/smoke-assassinate": [1, 0], "nature/disc": [3, 0], "nature/nature-brambles": [1, 0], "beast/pick": [0, 3], "beast/beast-tribal-drums": [0, 2], "beast/beast-command": [0, 2], "beast/beast-command2": [0, 2], "beast/beast-command3": [0, 1], "beast/beast-command4": [0, 1], "beast/beast-beastbreaker": [0, 3], "beast/beast-monster-hunter-s-creed": [0, 5], "beast/beast-trophy-pelts": [0, 0, -3.5], "blood/pick": [0, 1], "chord/chord-war-drums": [0, 1], "oath/draw": [1, 0], "illusion/illusion-parlour-game1": [2, 0], "illusion/illusion-masquerade": [1, 0], "illusion/illusion-pick-a-card1": [2, 0], "stars/stars-nb-black-hole": [0, 2], "undead/undead-decay": [0, 3]};
 /* the desk of one part: dry sound plus a room around it */
 function sdDesk(c, wet, bal) {
   var m = c.createGain(), cv = c.createConvolver(), w = c.createGain(), n = Math.ceil(c.sampleRate * 1.7), b = sdDesk.b || (sdDesk.b = c.createBuffer(2, n, c.sampleRate)), r = sdRand(77);
@@ -76,6 +76,8 @@ var SB = {
   coin: function (c, o, q) { sdCoin(c, o, q, [[0, 1, 1 + 0.08 * (sdVar(q.seed)() - 0.5), "coin", 0.2]]); },
   coins: function (c, o, q) { var r = sdVar(q.seed); sdCoin(c, o, q, [[0, 1, 1], [0.085, 0.72, 1.07], [0.16, 0.85, 0.95], [0.25, 0.5, 1.1], [0.33, 0.34, 1]].map(function (e) { return [e[0] * (0.92 + 0.16 * r()), e[1], e[2] * (0.97 + 0.06 * r())]; })); },
   "~coins": function (c, o, q) { var l = q.l || 0.8, k = q.k || 0.25, r = sdVar(q.seed), L = [], t = 0; while (t < l - 0.1) { var u = t / l; L.push([t, Math.max(0.15, Math.min(1, u / k, (1 - u) / (1 - Math.max(k + 0.05, q.x || 0.7)))), 0.94 + 0.14 * r()]); t += 0.075 + 0.04 * r(); } sdCoin(c, o, q, L); },
+  /* a gold coin that really rings: the strike of a recording, and its own three tones (1 : 1.65 : 2.3, as in a real coin) ringing on for o.l seconds */
+  gold: function (c, o, q) { var t = q.at, r = q.r || 0.86, l = q.l || 0.45, p = q.p || 0; sdClip(c, o, [t, "clink", q.g, { r: r, p: p, hp: 1500, still: 1 }], 0.5); [[3309, 0.2, 1], [3316, 0.1, 0.8], [5462, 0.09, 0.6], [7624, 0.03, 0.35]].forEach(function (m) { var e = l * m[2], f = m[0] * r; sdTone(c, o, { at: t, end: t + e, hz: [[t, f], [t + e, f]], g: [[t, 0], [t + 0.003, q.g * m[1]], [t + e * 0.3, q.g * m[1] * 0.42], [t + e * 0.6, q.g * m[1] * 0.14], [t + e, 0]], pan: p }); }); },
   /* a deep thump: a = first tone, b = last tone */
   sub: function (c, o, q) { var t = q.at, l = q.l || 0.6, a = q.a || 130, b = q.b || 38; sdTone(c, o, { at: t, end: t + l, hard: 1.8, hz: [[t, a * 1.5], [t + 0.05, a * 0.7], [t + l * 0.5, b * 1.1], [t + l, b]], g: [[t, 0], [t + 0.004, q.g], [t + l * 0.3, q.g * 0.55], [t + l - 0.01, 0]], pan: 0 }); },
   /* air that rushes by: a to b = its tone, k = where it is strongest (0 to 1), q = how narrow */
@@ -175,7 +177,7 @@ function sdClip(c, out, e, rnd) {
 }
 function sdPart(c, out, L, seed) { var r = sdVar(seed); sdFlat(L).forEach(function (e, i) { var k = r(); if (SB[e[1]]) SB[e[1]](c, out, Object.assign({}, e[3], { at: e[0], g: e[2], seed: 1 + Math.floor(k * 9973) + i })); else sdClip(c, out, e, k); }); }
 /* when the last sound of a list is over */
-function sdEnd(L) { var m = 0; sdFlat(L).forEach(function (e) { var o = e[3] || {}, n = e[1].replace("~", ""), b = SD.clips[n], l = o.l || (b ? b.duration / (Array.isArray(o.r) ? o.r[0] : o.r || 1) : 1); if (e[1] === "bell") l += (o.n || [1, 1, 1, 1]).length * (o.sp === undefined ? 0.07 : o.sp); if (/coins?$/.test(e[1])) l = e[1] === "~coins" ? o.l || 0.8 : e[1] === "coins" ? 0.6 : 0.25; if (e[1] === "blast") l = 0.5 + 0.9 * (o.z || 0.6); if (e[1] === "stones") l += 0.5; m = Math.max(m, e[0] + l); }); return m; }
+function sdEnd(L) { var m = 0; sdFlat(L).forEach(function (e) { var o = e[3] || {}, n = e[1].replace("~", ""), b = SD.clips[n], l = o.l || (b ? b.duration / (Array.isArray(o.r) ? o.r[0] : o.r || 1) : 1); if (e[1] === "bell") l += (o.n || [1, 1, 1, 1]).length * (o.sp === undefined ? 0.07 : o.sp); if (e[1] === "gold") l = o.l || 0.45; if (/coins?$/.test(e[1])) l = e[1] === "~coins" ? o.l || 0.8 : e[1] === "coins" ? 0.6 : 0.25; if (e[1] === "blast") l = 0.5 + 0.9 * (o.z || 0.6); if (e[1] === "stones") l += 0.5; m = Math.max(m, e[0] + l); }); return m; }
 function sdOff(l) { return new OfflineAudioContext(2, Math.ceil((l || SD.LEN) * SD.SR), SD.SR); }
 var SDWET = { in: 0.25, act: 0.22, hit: 0.34, end: 0.22 };
 /* the four parts of an entry as sound buffers */
@@ -186,6 +188,7 @@ function sdMix(E, deck) {
     return c.startRendering();
   })).then(function (B) { var o = {}; B.forEach(function (b, i) { if (b) o[SD.parts[i]] = b; }); return o; });
 }
+function sdTrim(d, E) { var b = SDBAL[d + "/" + E.id]; return Math.pow(10, ((b && b[2]) || 0) / 20); }
 /* the loudest 0.4 s, so that every card can be set equally loud */
 function sdLoud(P) {
   var k = Object.keys(P), n = Math.max.apply(null, k.map(function (q) { return P[q].length; })), w = Math.round(SD.SR * 0.4), e = new Float64Array(Math.ceil(n / 441) + 1), pk = 0;
