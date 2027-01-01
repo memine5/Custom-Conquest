@@ -1,6 +1,7 @@
 /* ===== Last attacks: what a unit does when it is already lost but still has its attack (for review, not in the game yet) =====
    LAST[id] = {n: what it does, hit, fall: when it goes down, at(t) = pose, fx(c, t, S), hide: parts that are gone after the attack (thrown, broken),
-   own: 1 = at() plays the fall too, e = the text for it, sm: burning places [part, x, y, size]}.
+   own: 1 = at() plays the fall too, e = the text for it, sm: burning places [part, x, y, size], gone: when the hidden parts fade [from, to],
+   wd: room around the picture, pre / grab / hurt as in elite-art.js, vs: one entry per shape}. at and fx get the scene S: S.z = its size, S.x, S.y = where it hits.
    The first half second is the same idea for all: badly hurt (bent, some on fire; no arrows in it and no dark tint, his wish), it pulls itself together.
    lastOf(id) = an entry like ATK[id]: the attack and then its own death (DIE) where it stands at that moment. The unit looks right. */
 var LAST = {};
@@ -39,28 +40,32 @@ function lmix(A, B, u) {
 }
 /* splinters: bbits counts its height from the ground */
 function lbits(c, t, t0, x, y, n, sp, dur, w) { c.save(); c.translate(0, ARG); bbits(c, t, t0, x, y - ARG, n, sp, dur, function (i) { c.fillStyle = i % 2 ? "#74492a" : "#a4703f"; c.strokeStyle = BA.o; c.lineWidth = 1.8; c.beginPath(); c.rect(-w, -3, w * 2, 6); c.fill(); c.stroke(); }); c.restore(); }
-function lastOf(id) {
-  var L = LAST[id], D = DIE[id], F = L.fall, B = L.own ? {} : L.at(F), gone = {};
-  (L.hide || []).forEach(function (k) { gone[k] = 1; });
-  return {
-    n: L.n, hit: L.hit, over: 2, L: L, end: L.end || F + (D.t || 1.2) + 0.2,
-    at: function (t) {
-      if (L.own || t < F) return L.at(t);
+/* v = shape or version for an entry with vs (Juggernaut: ram, trebuchet). S = the scene (S.z = size of the attacker, S.x, S.y = where it hits) */
+function lastOf(id, v) {
+  var L = LAST[id].vs ? LAST[id].vs[v || 0] : LAST[id], D = DIE[id], F = L.fall, B = null, BS = 0, NOS = { x: ART, y: ARG - 40, z: 1, ca: "#3f8fe0", cd: "#d8574d" }, last = NOS, hide = L.hide || [];
+  /* the pose at the moment of the fall */
+  var bp = function (S) { if (!B || BS !== S) { BS = S; B = L.own ? {} : L.at(F, S); } return B; };
+  var me = {
+    n: L.n, hit: L.hit, over: 2, pre: L.pre, grab: L.grab, hurt: L.hurt, L: L, end: L.end || F + (D.t || 1.2) + 0.2,
+    at: function (t, S) {
+      last = S = S || last;
+      if (L.own || t < F) return L.at(t, S);
       /* the last pose turns softly into the fall */
-      var P = lmix(B, D.at(t - F, ARA), KIT.ez((t - F) / 0.24)); P.x = (P.x || 0) + (B.x || 0);
-      Object.keys(gone).forEach(function (k) { var q = B.k[k], a = q[7] === undefined ? 1 : q[7]; P.k[k] = q.slice(0, 5).concat(q[5] === undefined ? 1 : q[5], q[6] === undefined ? 1 : q[6], a * afade(t, F, F + 0.25)); });
+      var B = bp(S), P = lmix(B, D.at(t - F, ARA), KIT.ez((t - F) / 0.24)), g = L.gone || [0, 0.25]; P.x = (P.x || 0) + (B.x || 0);
+      hide.forEach(function (k) { var q = B.k[k], a = q[7] === undefined ? 1 : q[7]; P.k[k] = q.slice(0, 5).concat(q[5] === undefined ? 1 : q[5], q[6] === undefined ? 1 : q[6], a * afade(t, F + g[0], F + g[1])); });
       return P;
     },
     fx: function (c, t, S) {
-      var P = this.at(t);
+      var P = me.at(t, S), z = S.z || 1;
       if (t < F + 0.12) {
-        (L.sm || []).forEach(function (m, i) { if (m[4] === undefined || t < m[4]) { var q = apt(P, m[0], m[1], m[2]); lburn(c, t + i * 0.37, q[0], q[1], m[3]); } });
+        (L.sm || []).forEach(function (m, i) { if (m[4] === undefined || t < m[4]) { var q = apt(P, m[0], m[1], m[2]); lburn(c, t + i * 0.37, q[0], q[1], m[3] * z); } });
         c.globalAlpha = 1;
       }
       L.fx(c, t, S); c.globalAlpha = 1;
-      if (!L.own && t > F) { c.save(); c.translate(ARA + (B.x || 0), 0); c.scale(-1, 1); c.translate(-ART, 0); D.fx(c, t - F, 1, S.ca, D.nw ? Object.assign({}, S, { ca: S.cd }) : S); c.restore(); c.globalAlpha = 1; }
+      if (!L.own && t > F) { c.save(); c.translate(ARA + (bp(S).x || 0), 0); c.scale(-1, 1); c.translate(-ART, 0); D.fx(c, t - F, z, S.col || S.ca, D.nw ? Object.assign({}, S, { ca: S.cd }) : S); c.restore(); c.globalAlpha = 1; }
     },
   };
+  return me;
 }
 
 LAST.foot = {
@@ -253,14 +258,13 @@ LAST.dragon = {
 });
 /* the scene: atkScene with this attack. A castle is taken in the end: the one of the enemy stands there */
 function lastScene(svg, cv, o) {
-  var L = LAST[o.a], A = lastOf(o.a), F = L.fall, D = DIE[o.a], nw = D.nw, s = atkScene(svg, cv, Object.assign({}, o, { A: A, wd: 26 })), f = svg.querySelector('[data-t="a"]'), m = unitArt(o.a, o.ca, "ram"), add = function (h) { f.insertAdjacentHTML("afterend", '<g opacity="0">' + h + "</g>"); return f.nextSibling; };
+  var A = lastOf(o.a, o.va), L = A.L, F = L.fall, D = DIE[o.a], nw = D.nw, z = o.za || 1, s = atkScene(svg, cv, Object.assign({}, o, { A: A, wd: L.wd || 26 })), f = svg.querySelector('[data-t="a"]'), m = unitArt(o.a, o.ca, o.va ? "tre" : "ram"), add = function (h) { f.insertAdjacentHTML("afterend", '<g opacity="0">' + h + "</g>"); return f.nextSibling; };
   var W = add(m.replace(/fill="(?!none)[^"]*"/g, 'fill="#fff"').replace(/stroke="[^"]*"/g, 'stroke="#fff"')), N = nw && add(unitArt(nw.id, o.cd)), ra = svg.firstChild;
- 
   var draw = function (t) {
     s.draw(t);
     var P = A.at(t), v = t - F;
-    W.setAttribute("opacity", 0); if (P.w) { apose(W, P, [ARA, ARG, 1]); W.setAttribute("opacity", (P.w * (P.o === undefined ? 1 : P.o)).toFixed(2)); }
-    ra.setAttribute("opacity", afade(v, 0.5, 1)); if (N) { apose(N, v < 0 ? { o: 0 } : v > D.t ? {} : nw.at(v), [ARA, ARG, 1]); if (v > D.t) f.setAttribute("opacity", 0); }
+    W.setAttribute("opacity", 0); if (P.w) { apose(W, P, [ARA, ARG, ARF * z]); W.setAttribute("opacity", (P.w * (P.o === undefined ? 1 : P.o)).toFixed(2)); }
+    ra.setAttribute("opacity", afade(v, 0.5, 1)); if (N) { apose(N, v < 0 ? { o: 0 } : v > D.t ? {} : nw.at(v), [ARA, ARG, ARF * z]); if (v > D.t) f.setAttribute("opacity", 0); }
   };
   return { draw: draw, hit: A.hit, fall: F, len: Math.max(A.end, L.hit + 1.3) + 0.3, rest: function () { draw(0); } };
 }
