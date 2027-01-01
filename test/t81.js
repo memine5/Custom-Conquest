@@ -70,11 +70,12 @@ const cp=add('foot',{ph:1});
 {const cn=[...d.querySelectorAll('#cd-fx button')].find(b=>b.textContent==='Cancel');if(cn)cn.click()}
 G().ph=0;w.RealmSim().render();
 d.querySelector('[data-tok="'+X+'|1|foot"]').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
-const rows=[...d.querySelectorAll('#ulistz .urow')].map(r=>r.textContent.replace(/\s+/g,' '));
+/* one picture per stack: its number and what its popup says */
+const rows=[...d.querySelectorAll('#ulistz .ust')].map(r=>'x'+r.lastChild.textContent+' '+((r.__tip()||{}).now||''));
 ok(rows.length>=4,'special units get their own rows instead of merging into one stack: '+JSON.stringify(rows));
-ok(rows.some(r=>/×3/.test(r)&&!/Copy|Plate/.test(r)),'the three plain foot soldiers still merge into one row');
+ok(rows.some(r=>/^x3 /.test(r)&&!/Copy|Plate/.test(r)),'the three plain foot soldiers still merge into one picture');
 ok(rows.some(r=>r.includes(fc.name)&&!/replica/.test(r)),'the attached unit shows its attachment');
-ok(rows.some(r=>/replica/.test(r)&&/🔥/.test(r)),'a Replica copy shows (replica) with the flame');
+ok(rows.some(r=>/replica/.test(r)),'a Replica copy shows (replica)');
 ok(rows.some(r=>/Copy of Foot/.test(r)),'a copy shows "Copy of Foot Soldier"');
 // hover tip data
 const fl=api.unitFxList(plated).map(x=>x[1]);ok(fl.includes(fc.name),'the hover list includes the attachment: '+fl);

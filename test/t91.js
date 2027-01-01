@@ -10,14 +10,14 @@ const land=cells.map((c,i)=>i).filter(n=>!cells[n].sea&&!cells[n].dungeon&&!cell
 const add=(def,at,o)=>{const u={id:G().nid++,def,owner:o,at,hp:3,left:3};G().units.push(u);return u};
 // ---- 1. type-in amount
 const X=land[0];for(let i=0;i<10;i++)add('foot',X,1);
-G().ph=2;G().ms='move';api.setMoveSel({},X);api.render();
+G().ph=2;G().ms='move';api.setMoveSel({},X);w.RealmReach.sel(X);api.render();
 let inp=d.querySelector('#ulistz .selnum, #units .selnum, .selnum');
 ok(!!inp,'the selection count is an input box');
 const typeIt=v=>{inp.value=v;inp.dispatchEvent(new w.Event('change'));inp=d.querySelector('.selnum')};
 typeIt('7');ok(api.moveSelIds().length===7,'typing 7 selects 7 of 10: '+api.moveSelIds().length);
 typeIt('99');ok(api.moveSelIds().length===10,'typing 99 clamps to the 10 there are');
 typeIt('0');ok(api.moveSelIds().length===0,'typing 0 selects none');
-ok(/\/10/.test(inp.parentNode.textContent),'the total stays shown as /10');
+ok([...d.querySelectorAll('#ulistz .usn')].some(e=>/\/10/.test(e.textContent)),'the total stays shown as /10');
 // ---- 2. artifact popup (only the finder, and only once the reward text plays after the fight)
 G().units.push({id:G().nid++,def:'foot',owner:1,at:X,hp:3,left:3});G().gold[1]=10;
 G().dfx=[{at:X,k:2,t:G().turn,s:900,g:4,a:1,tx:'+4g  ✨+1 artifact'}];G().dfxn=900;api.render();

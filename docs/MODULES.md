@@ -8,9 +8,10 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 
 | Module | Lines | What it is | Wraps |
 |---|---|---|---|
-| `110-core.js` | 4524 | Core: map generation, units, combat, phases, networking, render, menus |  |
+| `110-core.js` | 4187 | Core: map generation, units, combat, phases, networking, render, menus |  |
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 225 | Wheel zoom + drag pan |  |
+| `134-unit-click.js` | 400 | Click what you see (Request KP) |  |
 | `140-glide.js` | 316 | Movement glide | glideFor |
 | `150-battle-camera.js` | 4533 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 498 | Win conditions | allyIntent |
@@ -84,7 +85,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 408 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 199 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 1022 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 1025 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -211,7 +212,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-nebula-fx.js` | 273 | Nebula card effects on the map (request FM): the Stars look (pink and violet twinkles, light lines, rings) |  |
 | `998-nebula-sound.js` | 112 | Nebula sounds (request FM): the Stars voice. Twinkling chimes, airy shimmer, soft whooshes, a deep pulse for the big ones. one(t, n, B): t |  |
 | `998-juggernaut-citadel.js` | 515 | Elite stage 3 (Request DA): the Juggernaut and the Citadel. | applyIntent, mvOf, kw, startBattles, fightRound0, fightRound, expireSummons, income, doBuy, render, tokDown, drawTrapIcons, phaseIdle |
-| `998-multi-select.js` | 113 | Ctrl-click selects units on several spaces (Request DP) | reachCore, moveTo, render |
+| `998-multi-select.js` | 92 | Ctrl-click selects units on several spaces (Request DP) | reachCore, moveTo |
 | `998-world-bosses.js` | 643 | World bosses (lobby modifier, Request DR) | def, nextPhase, dungeons, dealHit, startBattles, startLobby, render |
 | `998-boss-keywords.js` | 649 | World bosses part 2 (Request DS): boss keywords, boss powers text and hover text | dealHit, bossRewards, madTier, rollSet, commit, nextPhase, bossMoveOne, bossSetup, bossSpawn, dealHit0, doMove, reachCore, bossNewTurn, trigTraps, fightRound0, fightRound, drawTokens |
 | `998-trophy-cards.js` | 573 | Trophy cards (Request DW): the boss powers as cards | applyIntent, dealHit, income, holder, smRegionMine, rw, madTier, tbOf, kw, autoHid, commit, nextPhase, drawPhase, runAmok, ilBattlePoof, phaseIdle, renderHandBar, render |
@@ -240,7 +241,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-boss-race.js` | 80 | Boss race (Request JT) | startLobby |
 | `998-presets.js` | 244 | Rule presets (Request JT) | renderMode |
 | `998-mobile.js` | 239 | Mobile mode, stage 1 (Request GR) | render |
-| `998-mobile-cards.js` | 319 | Mobile mode, stage 2 (Request GS) | render, mobApply |
+| `998-mobile-cards.js` | 195 | Mobile mode, stage 2 (Request GS) | render, mobApply |
 | `998-mobile-fit.js` | 213 | Mobile layout fit (Request GY) | mobApply, render |
 | `998-perf-cam.js` | 95 | Smooth camera (Request GW) | camSet |
 | `998-perf-anim.js` | 146 | Decorations rest (Request GW) | render, mapFx, renderHandBar, camSet, pcamCommit |
@@ -291,7 +292,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-move-preview.js` | 206 | Move preview and the reason for every "no" (Request JA) | mvPathDraw, dragEnd, render |
 | `998-card-targets.js` | 98 | Card targets on hover (Request JA) | cardMove, cardUp, render, renderFx |
 | `998-income-info.js` | 150 | Where your income comes from (Request JA) | render |
-| `998-unit-roles.js` | 98 | What a unit is for (Request JA) |  |
+| `998-unit-roles.js` | 99 | What a unit is for (Request JA) |  |
+| `998-unit-strip.js` | 779 | The unit strip (Request KP) | mobHandOpen, tokClick, pcamCommit, drawTokens, arBuild, runAnims |
 | `998-moments.js` | 318 | Big moments (Request JB) | render, guestMsg, runAnims, polBanner, showScreen |
 | `998-knocked-out.js` | 245 | Knocked out (Request JB) | doConcede, commit, log, fogged, hidU |
 | `998-capital-fall.js` | 114 | A capital falls (Request JB) |  |
@@ -301,7 +303,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-moments-sound.js` | 68 | Sounds of the big moments (Request JB) |  |
 | `998-map-marks.js` | 323 | Private marks on the map: the rules and the drawing (Request JC) | commit, trigTraps, render, markTxt, snapshot |
 | `998-mark-wheel.js` | 298 | The mark wheel (Request JC) | render, mrkDraw |
-| `998-unmoved.js` | 258 | Unmoved stacks (Request JD) | nextPhase, perform, nextLabel, render |
+| `998-unmoved.js` | 237 | Unmoved stacks (Request JD) | nextPhase, perform, nextLabel, render |
 | `998-shortcuts.js` | 512 | Keyboard shortcuts (Request JD) | actSeats, renderHandBar, nextLabel, render, setDraw |
 | `998-card-history.js` | 213 | Card history (Request JD) | log, wrapPlay, annCard, trigTraps, doCounter, logDraw |
 | `998-music-mood.js` | 248 | Who is ahead, who is in danger: the mood of the music |  |

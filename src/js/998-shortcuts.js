@@ -7,7 +7,7 @@ var SCUT = [
   ["next", " ", "Next phase, or Fight on in a battle"],
   ["unm", "e", "Next unmoved stack"],
   ["stay", "s", "Stay"],
-  ["all", "a", "Select all"],
+  ["all", "a", "All units of the space"],
   ["conq", "d", "Conquer"],
   ["spr", "x", "Spread"],
   ["undo", "z", "Undo your last move plan"],
@@ -91,7 +91,7 @@ function scBlock(t) {
   var ml = document.getElementById("menulist");
   if (ml && !ml.hidden) return 2;
   if (fxSt || RTSEL || RSEL || NET.spec || (G.win && G.win.over)) return 1;
-  for (var i = 0, c = ["pickbar", "mpick", "chbar", "jbar", "bkbar", "ddbar", "spellbook", "trophypop", "mobsplit"]; i < c.length; i++) if (scVis(c[i])) return 1;
+  for (var i = 0, c = ["pickbar", "mpick", "chbar", "jbar", "bkbar", "ddbar", "spellbook", "trophypop"]; i < c.length; i++) if (scVis(c[i])) return 1;
   return 0;
 }
 /* do the kingdoms this player plays still have something to do in this step (having cards to discard does not count) */
@@ -156,7 +156,7 @@ var SCDO = {
   stay: function () {
     if (!umStay()) scSay(umOn() ? SCNOU : "Stacks move in the Move phase.");
   },
-  all: function () { scPress(scBtn("#ulistz .ubrow button", /^Select all$/), SCNOU); },
+  all: function () { scPress(scBtn("#ulistz .ubrow button", /^All$/), SCNOU); },
   conq: function () { scPress(scBtn("#ulistz .cqrow button", /^Conquer$/), SCNOU); },
   spr: function () { scPress(scBtn("#ulistz .cqrow button", /^Spread$/), SCNOU); },
   undo: function () {

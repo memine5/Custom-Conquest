@@ -120,7 +120,7 @@ function kingFxList(k) {
       hide();
       return;
     }
-    var tk = tg.closest("[data-tok]"),
+    var tk = ucOver(tg),
       ce = tg.closest("[data-cell]"),
       secs = [],
       key = "";

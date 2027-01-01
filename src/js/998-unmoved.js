@@ -124,26 +124,6 @@ function umStay() {
   }
   return true;
 }
-function umPanel() {
-  var row = document.querySelector("#ulistz .cqrow"),
-    b = row && row.querySelector(".umstay"),
-    us = umOn() && row ? umPick() : [];
-  if (!row) return;
-  if (!us.length) {
-    if (b) b.remove();
-    return;
-  }
-  if (!b) {
-    b = mk("button", "Stay", "cqbar umstay");
-    b.type = "button";
-    b.title = "These units stay here this turn. The next stack that hasn’t moved is selected.";
-    b.addEventListener("click", umStay);
-    row.appendChild(b);
-  }
-  var on = us.every(umStayed);
-  b.classList.toggle("on", on);
-  b.setAttribute("aria-pressed", String(on));
-}
 function umLabel() {
   var b = document.getElementById("nextph");
   if (!b || !umGo() || !/^(Go\b|Next: )/.test(b.textContent)) return;
@@ -233,7 +213,6 @@ function umAfter() {
   render = function () {
     var r = r0.apply(this, arguments);
     try {
-      umPanel();
       umDots();
       /* the small button of a sideways phone shows the same count */
       var x = document.getElementById("nextph"),
