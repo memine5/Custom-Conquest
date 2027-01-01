@@ -12,7 +12,7 @@ var BLDHELP = {
   wall: "A wall on a space you or an ally control. It blocks the borders with spaces that you and your allies do not control. Inside your land it blocks up to 3 borders that face away from your nearest castle.",
   dome: "A dome over an allied space and the spaces next to it.",
   cause: "A walkable sea space next to one of your spaces. Enemy ships pay 1 extra move to enter it.",
-  road: "A road from one of your castles or constructions to your capital, along the shortest route. Your units moving along it get +1 move. Over sea spaces it lays pontoons that never sink.",
+  road: "A road from one of your castles or constructions to your capital. It joins your nearest Stone Road or your capital over land if that takes 3 moves or fewer. Otherwise it takes the shortest route, also over sea. Your units moving along it get +1 move. Over sea spaces it lays pontoons that never sink.",
 };
 var BLDKEYS = ["fort", "wall", "dome", "cause", "road"];
 function bldOn(k) {
@@ -507,6 +507,7 @@ window.RealmBuild = {
   },
   opts: bldOpts,
   build: doBuild,
+  road: stRoadPath,
   cost: bldCost,
   on: bldOn,
   state: function () {

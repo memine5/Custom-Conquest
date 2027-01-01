@@ -8,7 +8,7 @@
 var DSP = { on: false, R: [], pic: {}, px: 0, mo: null, top: null, ro: null, own: "", raf: 0, q: [], n: 0 };
 var DSPQ = [
   ["#arena", "own", "arena"],
-  [".lp .sc", "seat", "seat"],
+  [".lp .sc:not(.lcard)", "seat", "seat"],
   ["#helpov details.cxdeck", "deck", "seat"],
   [".dkpo.cxdeck", "deck", "tile"],
   [".dkp:not(.dkpm)", "deck", "pop"],
@@ -24,7 +24,7 @@ var DSPQ = [
 ];
 var DSPTOP = ".ov,.dkv,.arena,.cpstack,#achoice,#seatpick,#crpop,#polwin,#awaypop,#chrov,#crbook,#intro";
 var DSPNO =
-  ".hcard button,.swr button,.botrow button,.dkbtn,.clbtn,.dkpo,.dktiles button,.glchips button,.hpchips button,.artile,.ftlk,.lnk,.crpcard,button.card,.chc,[role=switch],.stp,.lsw *,.mkw button,.sandbtn,#l-pvw *,.rdy,.tpl,.cxjump,.pkx";
+  ".hcard button,.lcard button,.swr button,.botrow button,.dkbtn,.clbtn,.dkpo,.dktiles button,.glchips button,.hpchips button,.artile,.ftlk,.lnk,.crpcard,button.card,.chc,[role=switch],.stp,.lsw *,.mkw button,.sandbtn,#l-pvw *,.rdy,.tpl,.cxjump,.pkx";
 var DSPSEL = "";
 function dspLook(el, w) {
   if (w === "own") return DSP.own;
@@ -350,39 +350,7 @@ function dspSync() {
   };
 })();
 window.RealmDeckPopups = { st: DSP, sync: dspSync, sides: dspSides };
-/* ---------- lobby seats: which deck, and one small card of it ---------- */
-function dspMini(k, dk) {
-  var w = LOBW[k],
-    b = w.mini;
-  if (!b) {
-    var r = mk("div", null, "scrow"),
-      t = mk("div", null, "sctx");
-    b = w.mini = mk("div", null, "scmini");
-    b.setAttribute("aria-hidden", "true");
-    w.dd.parentNode.insertBefore(r, w.dd);
-    r.appendChild(b);
-    r.appendChild(t);
-    t.appendChild(w.dd);
-    t.appendChild(w.vb);
-  }
-  var c =
-    DSP.on && deckCards() && dk
-      ? LIB.cards.filter(function (q) {
-          return q.deck === dk;
-        })[0]
-      : null;
-  if (b.dataset.c === (c ? c.id : "")) return;
-  b.dataset.c = c ? c.id : "";
-  b.innerHTML = "";
-  if (!c) return;
-  var d = mk("div", null, "hcard");
-  d.dataset.look = dk;
-  d.appendChild(mk("b", c.name));
-  d.appendChild(mk("span", (c.phase || "Any") + " phase", "hph"));
-  d.appendChild(mk("span", cardBlurb(c.id, c.text), "ht"));
-  b.appendChild(d);
-  dcDress(d);
-}
+/* ---------- lobby seats: which deck (with the new cards a seat is a card itself, see 998-lobby-cards.js) ---------- */
 (function () {
   var r0 = renderLobby;
   renderLobby = function () {
@@ -395,7 +363,6 @@ function dspMini(k, dk) {
           d = deckById(c.dk || ""),
           dk = c.off || (L.set && L.set.nocards) || !d || d.kind ? "" : c.dk;
         if (LOBW[k].d.dataset.dk !== dk) LOBW[k].d.dataset.dk = dk;
-        dspMini(k, dk);
       }
       if (DSP.on) dspTop(document.getElementById("lobby"));
       dcSweep();

@@ -1636,12 +1636,6 @@ body.dlook.mob .dsk-next .umw{gap:4px;font-size:.8rem}
 .dlp .hpnav .dsk-btn{font-size:.86rem;min-height:32px;padding:3px 10px}
 .dlp #hp-body :is(.hwcard,.hwstart){background:rgba(0,0,0,.26);border:1px solid var(--krd);border-left:4px solid var(--krim);border-radius:6px}
 /* lobby */
-.lp .scrow{display:contents}
-.lp .scmini{display:none}
-.dlpop .lp .scrow{display:flex;gap:9px;align-items:flex-start}
-.dlpop .lp .sctx{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
-.dlpop .lp .scmini:not(:empty){display:block;flex:none;width:62px;height:88px;position:relative}
-.scmini .hcard{position:absolute!important;left:0;top:0;width:138px!important;height:196px;min-height:0;transform:scale(.45);transform-origin:0 0;margin:0;pointer-events:none;box-sizing:border-box}
 .lp .sc.dlp{border-top:2px solid transparent;padding:19px 20px 18px}
 .lp .sc.dlp .who{font-family:var(--kf);font-weight:var(--kw);color:var(--ka)}
 .lp .sc.dlp .who .dot{box-shadow:0 0 0 2px #120a10}
@@ -1712,3 +1706,39 @@ body:has(:is(#helpov,#setov):not([hidden])) :is(#pickbar,#fxtiles,#jbar,#bkbar,#
 .cxprev.cxnew{max-width:340px}
 .cxprev.cxnew canvas{display:block;width:100%;height:auto}
 .cxprev.cxnew .cxpc:empty{display:none}
+
+/* small still dice in texts about units (998-dice.js): the first picture of the painted strip */
+.dzi{display:inline-block;width:1.35em;height:1.35em;margin:-.35em .12em -.3em 0;vertical-align:baseline;background:0 0/auto 100% no-repeat}
+
+/* lobby seats as big cards (998-lobby-cards.js) */
+#l-seats:has(.lcard){gap:26px 24px;padding:10px 8px 14px}
+.lp .sc.lcard{position:relative;border:0;background:none;box-shadow:none!important;border-radius:0;padding:var(--lpad);gap:6px;color:var(--lt);min-width:0}
+.lcard>:is(.lcb,.lct){position:absolute;max-width:none;pointer-events:none}
+.lcard>:not(canvas,.lcseal){position:relative}
+.lcard .who{margin:0 var(--lout) 0 var(--lind);font-family:var(--lf);font-weight:var(--lw)!important;color:var(--ln);text-shadow:var(--lsh);font-size:1.32rem!important;line-height:1.1}
+.lcard .who .dot{box-shadow:0 0 0 2px #120a10;flex:none}
+.lcard :is(label,.hint2,.dt,.ddesc){color:var(--lt)!important;opacity:1}
+.lcard label,.lcard .hint2{font-weight:700}
+.lcard .ddesc{border:0;background:none;padding:0;line-height:1.25}
+.lp .lcard :is(input[type=text],select,.dkbtn,.clbtn),.lcard .botbtns button{background:var(--lg);border:1.5px solid var(--lr);color:var(--lt);border-radius:5px;box-shadow:none;font-weight:700}
+.lp .lcard .botbtns{gap:4px}.lp .lcard .botbtns button{padding:4px 2px!important;justify-content:center;text-align:center}
+.lp .lcard .botbtns button[aria-pressed=true]{background:var(--lt);color:#fff;border-color:var(--lt)}
+.lp .lcard:not(.lcdark) .botbtns button[aria-pressed=true]{color:#1a1116}
+.lcard :is(.dkbtn,.clbtn) .dkar{color:var(--lt)}
+.lcard .cpsw{box-shadow:0 0 0 1.5px #120a10}
+.lp .lcard :is(.vbtn,.crvol,.lcup){background:none!important;border:0!important;box-shadow:none;color:var(--lb)!important;font-weight:700;min-height:38px;padding:4px 14px;align-self:flex-start;text-shadow:none;cursor:pointer}
+.lp .lcard :is(.vbtn,.crvol,.lcup):is(:hover,:focus-visible){text-decoration:underline}
+.lp .lcard :is(.vbtn,.lcup):disabled{opacity:.5;cursor:default;text-decoration:none}
+.lcard .lcseal{position:absolute;right:-6px;top:-10px;width:62px;height:62px;pointer-events:none;transform:rotate(9deg)}
+.lcard.lk>.lcb{filter:drop-shadow(0 0 3px #ffd45e) drop-shadow(0 0 9px rgba(255,196,60,.75))}
+.lcard.lk :is(label,.hint2,.botrow,.clbtn,.dkbtn,input[type=text]){opacity:.72}
+.lcard.lk label :is(.dkbtn,input[type=text]){opacity:1}
+.lp .sc.lcard.lcoff{align-items:center;justify-content:flex-end;text-align:center;min-height:230px}
+.lcard.lcoff>:not(canvas,.who,.lckd,.lcup){display:none!important}
+.lcard.lcoff>canvas{filter:brightness(.62)}
+.lcard.lcoff .who{font-size:1rem!important;opacity:.8}
+.lcard.lcoff .who .dot,.lcard .lckd:empty{display:none}
+.lcard .lckd{font-family:var(--lf);color:var(--ln);font-size:1.3rem;line-height:1.15}
+.lp .lcard.lcoff .lcup{align-self:center;background:#6a4f38!important;border:2px solid #140c10!important;border-radius:6px}
+.ardying:not(.figtok){opacity:.5}
+@media (max-height:520px){.lp .lcard:first-child{margin-top:14px}}

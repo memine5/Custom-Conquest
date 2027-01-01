@@ -152,7 +152,7 @@ function mapPlan(M) {
   C.forEach(function (q) { q.bare = q.clean || 0; });
   BM.builds.forEach(function (b) { if (/^(burn|burnt|corrupt|growth|cinder|crater)$/.test(b.k)) [].concat(b.c).forEach(function (n) { C[n].bare = 1; }); });
   /* ---- roads and the other ways, see route-art.js ---- */
-  var ways = (M.ways || []).map(function (w) { return { k: w.k, o: w.o, last: w.last, c: w.c, K: curve(w) }; }), clear = (M.clear || []).concat(markClear(BM), eventClear(BM), effectClear(BM));
+  var PF = {}, ways = (M.ways || []).map(function (w) { return { k: w.k, o: w.o, last: w.last, c: w.c, K: curve(w), pf: (w.pf || []).map(function (i) { return PF[i] || (PF[i] = [C[i].p[0], C[i].p[1]]); }) }; }), clear = (M.clear || []).concat(markClear(BM), eventClear(BM), effectClear(BM));
   if (ways.length) {
     /* a Root Bridge holds on to the edge of the land, the middle of the space stays free */
     ways.forEach(function (w) { if (w.k !== "roots") return; var a = -1, b = 0; w.K.forEach(function (p, i) { if (W.sea(p[0], p[1])) { if (a < 0) a = i; b = i; } }); if (a >= 0) w.K = w.K.slice(Math.max(0, a - 11), b + 12); });

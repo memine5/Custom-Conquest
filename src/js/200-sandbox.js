@@ -578,7 +578,7 @@ var GTERMS = [
   ["The Lich", "Whenever one of your units dies, a Foot Soldier appears in the Lich’s space, or at your capital while the Lich is at sea. A Foot Soldier that dies does not bring one back."],
   ["The Infiltrator", "The spaces the Infiltrator walks, slips or retreats through become a hidden trail that gives other allied units +1 move. It can also slip out of a battle without a roll, after the first combat round or once allied units reinforce."],
   ["Pontoon", "A walkable sea space. A built Pontoon lasts 5 turns, and land units still on it when it ends drown. Pontoons under a Stone Road never sink. Entering a pontoon costs an enemy ship 1 extra move."],
-  ["Stone Road", "A construction for Master Builder that costs 20g. It links one of your castles or constructions to your capital along the shortest route, and your units moving along it get +1 move."],
+  ["Stone Road", "A construction for Master Builder that costs 20g. It links one of your castles or constructions to your capital, and your units moving along it get +1 move. It joins your nearest Stone Road or your capital over land if that takes 3 moves or fewer. Otherwise it takes the shortest route, also over sea."],
   [
     "Slipstreams",
     "Paths through open sea that link all capitals once Milestone effects reach turn 15, drawn as blue currents. Ships and Flying units that start on a slipstream get +1 move while moving along it. Land units cannot use it.",
@@ -687,7 +687,7 @@ function codexDraw(B) {
       ].forEach(function (x) {
         var e = mk("div");
         e.appendChild(mk("span", x[0]));
-        e.appendChild(mk("b", String(x[1])));
+        e.appendChild(x[0] === "Damage" ? dzIcons(mk("b"), x[1]) : mk("b", String(x[1])));
         st.appendChild(e);
       });
       c.appendChild(st);

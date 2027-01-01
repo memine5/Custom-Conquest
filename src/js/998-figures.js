@@ -164,8 +164,9 @@ function figArt(f) {
 }
 /* ---- a still figure in the map or the battle window: foot at x, y ---- */
 function figStill(par, f, x, y, dir) {
-  var p = clPic(figKey(f), figBox(f), function () {
-      return figArt(f);
+  var bx = figBox(f),
+    p = clPic((f.hurt ? "h" : "") + figKey(f), f.hurt ? [bx[0] - 16, bx[1] - 6, bx[2] + 32, bx[3] + 12] : bx, function () {
+      return f.hurt ? laArt(f, figArt(f)) : figArt(f);
     }),
     b = p.box,
     z = f.z,
@@ -665,7 +666,7 @@ function figDraw(c, f, P, b, flip, w, al) {
     if (P.r) t.rotate((P.r * Math.PI) / 180);
     t.translate(0, -42);
   };
-  if (o > 0.985 && !(w > 0.02)) {
+  if (o > 0.985 && !(w > 0.02) && !P.tn) {
     c.save();
     var t0 = c.getTransform();
     put(c);
@@ -696,6 +697,14 @@ function figDraw(c, f, P, b, flip, w, al) {
     t.globalCompositeOperation = "source-atop";
     t.globalAlpha = Math.min(1, w);
     t.fillStyle = "#fff";
+    t.fillRect(0, 0, 2 * R, 2 * R);
+  }
+  if (P.tn) {
+    /* badly hurt: darker and reddish */
+    t.setTransform(1, 0, 0, 1, 0, 0);
+    t.globalCompositeOperation = "source-atop";
+    t.globalAlpha = P.tn;
+    t.fillStyle = "#4a0f14";
     t.fillRect(0, 0, 2 * R, 2 * R);
   }
   c.save();

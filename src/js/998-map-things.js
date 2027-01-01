@@ -33,21 +33,22 @@ function mtThings(C) {
     tip = function (n, t) {
       if (see(n)) (tips[n] = tips[n] || []).push(t);
     },
-    way = function (k, c, o, id, last) {
+    way = function (k, c, o, id, last, pf) {
       /* only the pieces that touch a space this player sees; wind tunnels and slipstreams are known to everybody */
       if (k !== "wind" && k !== "slip" && !c.every(see)) {
         for (var i = 0, a = 0; i < c.length; i++) {
           if (i + 1 < c.length && (see(c[i]) || see(c[i + 1]))) continue;
-          if (i > a) one(k, c.slice(a, i + 1), o, id, last);
+          if (i > a) one(k, c.slice(a, i + 1), o, id, last, pf);
           a = i + 1;
         }
         return;
       }
-      one(k, c, o, id, last);
+      one(k, c, o, id, last, pf);
     },
-    one = function (k, c, o, id, last) {
+    one = function (k, c, o, id, last, pf) {
       if (c.length < 2) return;
-      W0.push({ k: k, c: c, o: o, last: last ? 1 : 0, id: id, cs: c, m: k === "wind" ? 26 : 18, sg: k + o + (last ? "!" : "") + c.join() });
+      pf = (pf || []).filter(function (n) { return c.indexOf(n) >= 0; });
+      W0.push({ k: k, c: c, o: o, last: last ? 1 : 0, id: id, cs: c, m: k === "wind" ? 26 : k === "pontoon" ? 31 : 18, pf: pf, sg: k + o + (last ? "!" : "") + c.join() + (pf.length ? "o" + pf.join() : "") });
     },
     add = function (k, id, cs, m, x, more) {
       x.k = k;
@@ -60,7 +61,9 @@ function mtThings(C) {
       B.push(x);
     };
   /* ---- roads, pontoons, roots, footprints, wind and currents ---- */
-  var br = {};
+  var br = {},
+    pon = {},
+    rd = [];
   if (f.roads)
     seatKs().forEach(function (k) {
       stRoadChains(f.roads[k] || []).forEach(function (ch) {
@@ -72,6 +75,7 @@ function mtThings(C) {
           if (!cells[ch[i]].sea) continue;
           a = Math.max(0, i - 1);
           while (i < ch.length && cells[ch[i]].sea) br[ch[i++]] = 1;
+          for (var j = a + 1; j < Math.min(ch.length, i + 1); j++) rd.push([ch[j - 1], ch[j]]);
           way("pontoon", ch.slice(a, Math.min(ch.length, i + 1)), o, "pr" + k);
         }
         way("road", ch, o, "road" + k);
@@ -91,10 +95,11 @@ function mtThings(C) {
     e.cells.forEach(function (n) {
       tip(n, "Pontoon (" + who(e.o) + ")" + (e.u < 999 ? ": " + left(e.u - T + 1) + (last ? ". It ends after this turn: land units still on it will drown." : ".") : "."));
       if (br[n] || !see(n)) return;
-      mtPlanks(n, see, land, br).forEach(function (c) {
-        way("pontoon", c, o, "pon" + n, last);
-      });
+      pon[n] = { o: o, l: last ? 1 : 0 };
     });
+  });
+  mtBridges(pon, br, rd, see, land).forEach(function (w) {
+    way("pontoon", w.c, w.o, "pon" + w.o, w.l, w.p);
   });
   (f.trail || []).forEach(function (e) {
     if (ifMine(e.o, acting)) way("trail", e.r, clCol(e.o), "trail" + e.o);
@@ -215,29 +220,127 @@ function mtThings(C) {
   MTH.tips = tips;
   return { ways: W0, builds: B };
 }
-/* a pontoon that was built: planks from beach to beach over its space, opposite sides joined, at most three ways */
-function mtPlanks(n, see, land, br) {
-  var p = cells[n].p,
-    L = cells[n].nb.filter(function (w) {
-      return see(w) && (land(w) || br[w] || walkSea(w));
-    }),
-    out = [];
-  while (L.length && out.length < 3) {
-    var a = L.shift(),
-      A = Math.atan2(cells[a].p[1] - p[1], cells[a].p[0] - p[0]),
-      best = -1,
-      bd = 1.5;
-    L.forEach(function (w, i) {
-      var d = Math.abs(((Math.atan2(cells[w].p[1] - p[1], cells[w].p[0] - p[0]) - A + 9.4248) % 6.2832) - 3.1416);
-      d = Math.PI - d;
-      if (d > bd) {
-        bd = d;
-        best = i;
-      }
+/* Pontoons as bridges: P = {space: {o colour, l it ends this turn}} of the built ones, br = sea spaces under roads, rd = the pieces of road over water [a, b].
+   Neighbouring pontoons are joined (no small triangles), and every bridge goes ashore once at each separate piece of coast, at its own ends if it can; where a road
+   lands there is a landing already. Gives the ways {c, o, l, p: spaces with a platform (a fork, a sharp turn, an open end)} */
+function mtBridges(P, br, rd, see, land) {
+  var N = {}, /* who is joined to whom */
+    E = [],
+    done = {},
+    out = [],
+    all = Object.keys(P).map(Number),
+    sea = function (n) {
+      return !!P[n] || !!br[n];
+    },
+    way = function (a, b) {
+      return Math.atan2(cells[b].p[1] - cells[a].p[1], cells[b].p[0] - cells[a].p[0]);
+    },
+    /* how straight b - n - a is: PI = straight on */
+    turn = function (n, a, b) {
+      var d = Math.abs(way(n, a) - way(n, b));
+      return d > Math.PI ? 2 * Math.PI - d : d;
+    },
+    join = function (a, b) {
+      (N[a] = N[a] || []).push(b);
+      (N[b] = N[b] || []).push(a);
+    },
+    add = function (a, b) {
+      join(a, b);
+      E.push([a, b]);
+    };
+  if (!all.length) return out;
+  rd.forEach(function (e) {
+    if ((N[e[0]] || []).indexOf(e[1]) < 0) join(e[0], e[1]);
+  });
+  var S = [];
+  all.forEach(function (n) {
+    cells[n].nb.forEach(function (w) {
+      if (sea(w) && see(w) && (n < w || !P[w]) && (N[n] || []).indexOf(w) < 0) S.push([n, w, Math.hypot(cells[w].p[0] - cells[n].p[0], cells[w].p[1] - cells[n].p[1])]);
     });
-    if (best >= 0) out.push([a, n, L.splice(best, 1)[0]]);
-    else out.push([a, n]);
-  }
+  });
+  S.sort(function (a, b) {
+    return a[2] - b[2] || a[0] - b[0] || a[1] - b[1];
+  }).forEach(function (e) {
+    var A = N[e[0]] || [],
+      B = N[e[1]] || [];
+    if (!A.some(function (x) { return sea(x) && B.indexOf(x) >= 0; })) add(e[0], e[1]);
+  });
+  all.forEach(function (s) {
+    if (done[s]) return;
+    /* one bridge: everything over water that hangs together */
+    var Q = [s],
+      i;
+    done[s] = 1;
+    for (i = 0; i < Q.length; i++)
+      (N[Q[i]] || []).forEach(function (w) {
+        if (sea(w) && !done[w]) {
+          done[w] = 1;
+          Q.push(w);
+        }
+      });
+    /* the pieces of coast it touches */
+    var near = {},
+      left;
+    Q.forEach(function (n) {
+      cells[n].nb.forEach(function (w) {
+        if (land(w) && see(w)) near[w] = 1;
+      });
+    });
+    left = Object.keys(near).map(Number);
+    while (left.length) {
+      var g = [left.pop()];
+      for (i = 0; i < g.length; i++)
+        left = left.filter(function (w) {
+          if (cells[g[i]].nb.indexOf(w) < 0) return true;
+          g.push(w);
+          return false;
+        });
+      if (g.some(function (w) { return (N[w] || []).some(function (n) { return Q.indexOf(n) >= 0; }); })) continue;
+      var best = null;
+      Q.forEach(function (n) {
+        if (!P[n]) return;
+        cells[n].nb.forEach(function (w) {
+          if (g.indexOf(w) < 0) return;
+          var L = N[n] || [],
+            d = Math.hypot(cells[w].p[0] - cells[n].p[0], cells[w].p[1] - cells[n].p[1]),
+            v =
+              (L.length > 1 ? 90 : 0) +
+              d +
+              L.reduce(function (m, x) {
+                return Math.max(m, (Math.PI - turn(n, x, w)) * 30);
+              }, 0);
+          if (!best || v < best.v) best = { v: v, n: n, w: w };
+        });
+      });
+      if (!best) continue;
+      add(best.n, best.w);
+      /* a single one in a strait with one long coast: across to the other side too */
+      if (Q.length === 1) {
+        var far = g.filter(function (w) { return cells[best.n].nb.indexOf(w) >= 0; }).sort(function (a, b) { return turn(best.n, b, best.w) - turn(best.n, a, best.w); })[0];
+        if (far !== undefined && turn(best.n, far, best.w) > 2.3 && !left.length) add(best.n, far);
+      }
+    }
+  });
+  /* ways of one look each */
+  var K = {};
+  E.forEach(function (e) {
+    var q = P[e[0]] || P[e[1]],
+      w = P[e[1]] || q,
+      l = q.l || w.l ? 1 : 0,
+      k = q.o + l;
+    (K[k] = K[k] || { o: q.o, l: l, e: [] }).e.push(e);
+  });
+  var plat = {};
+  all.forEach(function (n) {
+    var L = N[n] || [];
+    if (L.length !== 2 || turn(n, L[0], L[1]) < 1.75) plat[n] = 1;
+    if (!L.length) out.push({ c: [n, n], o: P[n].o, l: P[n].l, p: [n] });
+  });
+  Object.keys(K).forEach(function (k) {
+    stRoadChains(K[k].e).forEach(function (c) {
+      out.push({ c: c, o: K[k].o, l: K[k].l, p: c.filter(function (n) { return plat[n] && P[n].o === K[k].o; }) });
+    });
+  });
   return out;
 }
 /* stars and constellations; the groups are only worked out again when a star changed */
@@ -415,6 +518,7 @@ function mtDagger(g, z) {
   });
 }
 window.RealmMapThings = {
+  bridges: mtBridges,
   st: MTH,
   on: mtOn,
   list: function () {

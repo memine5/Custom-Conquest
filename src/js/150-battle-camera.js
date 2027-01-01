@@ -416,7 +416,7 @@ var LHOLD = -1,
 function blay(at) {
   return !!BLAY[at] && +at !== LHOLD;
 }
-/* each kind of die has its own box: shape, outline colour (the outline of a d12 is black with a white halo so it shows) */
+/* the plain outline of each kind of die, in the colours of the solid ones (998-dice.js), for the small count under rolls on the map */
 var DIEBOX = {
   4: { c: "#ff7ac8", n: 3 },
   6: { c: "#4fd45e", n: 4 },
@@ -500,7 +500,7 @@ function showRolls(at, rs, nf) {
     var kp = k.split("|"),
       tk = tokAt(+kp[2], kp[0], kp[1]);
     if (!tk) return;
-    var list = grp[k].slice(0, 6),
+    var list = dzSort(grp[k]).slice(0, 6),
       cols = list.length > 3 ? 2 : 1,
       nrows = Math.ceil(list.length / cols),
       rp = rollBoxPos(+tk.getAttribute("data-x"), +tk.getAttribute("data-y"), +tk.getAttribute("data-dir") || -1, nrows + 1),
@@ -565,20 +565,9 @@ function showRolls(at, rs, nf) {
         rr = Math.floor(i / cols),
         gx = x0 + (cc - (cols - 1) / 2) * w,
         y0 = yb + dir * rr * 15,
-        g = el("g", {}, layer);
-      var sh = dieShape(g, r.s, gx, y0 - 2, 7.4);
-      var t = el(
-        "text",
-        {
-          x: gx,
-          y: y0 + (r.s === 4 ? 3.2 : 1.8),
-          "text-anchor": "middle",
-          style: "font-size:" + (r.s >= 10 ? 7 : 8) + "px;font-weight:700;fill:#e8d6a0;font-family:system-ui,sans-serif",
-        },
-        g,
-      );
-      t.textContent = String(1 + Math.floor(Math.random() * r.s));
-      boxes.push({ g: g, t: t, r: r, sh: sh });
+        d = dzDie(layer, r.s, gx, y0 - 2, 7.4);
+      d.roll(flip, i % 2 ? 1 : -1, r.v);
+      boxes.push({ g: d.g, t: d.t, d: d, r: r });
     });
     /* a count label for the group's dice: "2" + a d10 icon with its 10 inside */
     var ord = q.ord,
@@ -602,7 +591,6 @@ function showRolls(at, rs, nf) {
     layer.parentNode.removeChild(layer);
     return 0;
   }
-  var t0 = performance.now();
   function land() {
     boxes.forEach(function (b) {
       if (b.r.rwf && !b.gl && !reduceMo()) {
@@ -636,25 +624,11 @@ function showRolls(at, rs, nf) {
             b.t.textContent = String(1 + Math.floor(Math.random() * b.r.s));
           }, 65);
       }
-      b.t.textContent = String(b.r.v);
-      var rc = b.sh;
-      rc.setAttribute("fill", b.r.hit ? "#2f6b1f" : "#2a2a2a");
-      b.g.style.opacity = b.r.hit ? "1" : "0.8";
-      b.t.style.fill = b.r.hit ? "#eaffd8" : "#aaa";
+      b.d.show(b.r.v, b.r.hit);
     });
   }
-  if (flip) {
-    var iv = setInterval(function () {
-      if (performance.now() - t0 >= flip) {
-        clearInterval(iv);
-        land();
-        return;
-      }
-      boxes.forEach(function (b) {
-        b.t.textContent = String(1 + Math.floor(Math.random() * b.r.s));
-      });
-    }, 60);
-  } else land();
+  if (flip) setTimeout(land, flip);
+  else land();
   ROLLLAYER = layer;
   attachPopRolls();
   return nf ? 0 : flip + 150;
@@ -883,6 +857,7 @@ function runAnims() {
         if (arOn && !A.ooc && typeof bfxMerge === "function") hs = fbStage(S, bfxMerge(hs), b.at, S.rnd || A.rnd);
         bashFlushAll();
         OUTLEFT = {};
+        LASTN = stg.slice(si);
         /* abilities that play in this stage (998-ability-battle) */
         OUTADD = [];
         var AX = arOn ? abStage(A.ooc ? A.ab && [A.ab] : S.ab, hs, A.ooc) : null;
@@ -893,6 +868,7 @@ function runAnims() {
           })).forEach(function (h) {
             var k = h.ao + "|" + h.ad;
             OUTLEFT[k] = (OUTLEFT[k] || 0) + 1;
+            if (h.au) OUTLEFT[k + "#" + h.au] = (OUTLEFT[k + "#" + h.au] || 0) + 1;
           });
         OUTADD.forEach(function (k) {
           OUTLEFT[k] = (OUTLEFT[k] || 0) + 1;
@@ -917,7 +893,8 @@ function runAnims() {
               }
               if (bi >= hs.length) {
                 bashFlushAll();
-                setTimeout(stage, si < stg.length && !reduceMo() ? Math.max(150, 500 / spd()) : 0);
+                var fell = arOn && !reduceMo() ? laSweep(spd()) : 0;
+                setTimeout(stage, (fell ? 700 / spd() : 0) + (si < stg.length && !reduceMo() ? Math.max(150, 500 / spd()) : 0));
                 return;
               }
               var sp = spd();
@@ -962,6 +939,8 @@ function runAnims() {
     insetClose();
     bashFlushAll();
     OUTLEFT = {};
+    LASTN = [];
+    laSweep(1);
     rtRelease(b.at);
     delete GHOST[b.at];
     delete HPV[b.at];

@@ -524,39 +524,61 @@ FX["stone-demolish"] = function (k, p) {
 };
 FXSPEC["stone-demolish"] = ["sl_brk"];
 /* Stone Road (a construction, built from the Build row): a road from one of your strongholds to your capital */
+var STLAND = 3; /* a way over land of this many moves or fewer always wins */
 function stRoadPath(k, n) {
   var cap = homeIdx(k);
   if (cap < 0 || n === cap) return null;
-  /* the shortest route; between equal ones the one with the most road that is already there, then the one with the most land */
-  var E = (G.fx && G.fx.roads && G.fx.roads[k]) || [],
-    par = {},
-    at = {},
-    has = {},
+  /* the capital and every space its roads already reach: back = the next space towards the capital, far = how many roads away */
+  var nb = {},
+    back = {},
+    far = {},
     q = [cap];
-  E.forEach(function (e) {
-    has[e[0] + "-" + e[1]] = has[e[1] + "-" + e[0]] = 1;
+  ((G.fx && G.fx.roads && G.fx.roads[k]) || []).forEach(function (e) {
+    (nb[e[0]] = nb[e[0]] || []).push(e[1]);
+    (nb[e[1]] = nb[e[1]] || []).push(e[0]);
   });
-  par[cap] = -1;
-  at[cap] = { d: 0, r: 0, l: 0 };
-  for (var i = 0; i < q.length; i++) {
-    var c = q[i],
-      A = at[c];
-    cells[c].nb.forEach(function (w) {
-      if (cells[w].dungeon) return;
-      var B = at[w];
-      if (B && B.d !== A.d + 1) return;
-      var r = A.r + (has[c + "-" + w] ? 1 : 0),
-        l = A.l + (cells[w].sea ? 0 : 1);
-      if (B && (r < B.r || (r === B.r && l <= B.l))) return;
-      par[w] = c;
-      if (!B) q.push(w);
-      at[w] = { d: A.d + 1, r: r, l: l };
+  far[cap] = 0;
+  for (var i = 0; i < q.length; i++)
+    (nb[q[i]] || []).forEach(function (w) {
+      if (far[w] !== undefined) return;
+      far[w] = far[q[i]] + 1;
+      back[w] = q[i];
+      q.push(w);
     });
+  /* from the stronghold to the nearest of them; equally near: the way with the most land, then the shortest road from there */
+  function way(land, max) {
+    var at = {},
+      par = {},
+      Q = [n],
+      best = -1;
+    at[n] = { d: 0, l: 0 };
+    for (var i = 0; i < Q.length; i++) {
+      var c = Q[i],
+        A = at[c];
+      if (best >= 0 && A.d > at[best].d) break;
+      if (far[c] !== undefined) {
+        var B = best < 0 ? null : at[best];
+        if (!B || A.l > B.l || (A.l === B.l && far[c] < far[best])) best = c;
+        continue;
+      }
+      if (A.d >= max) continue;
+      cells[c].nb.forEach(function (w) {
+        if (cells[w].dungeon || (land && cells[w].sea)) return;
+        var l = A.l + (cells[w].sea ? 0 : 1),
+          O = at[w];
+        if (O && (O.d !== A.d + 1 || l <= O.l)) return;
+        par[w] = c;
+        if (!O) Q.push(w);
+        at[w] = { d: A.d + 1, l: l };
+      });
+    }
+    if (best < 0) return null;
+    var P = [best];
+    while (P[0] !== n) P.unshift(par[P[0]]);
+    while (P[P.length - 1] !== cap) P.push(back[P[P.length - 1]]);
+    return P;
   }
-  if (par[n] === undefined) return null;
-  var path = [n];
-  while (par[path[path.length - 1]] !== -1) path.push(par[path[path.length - 1]]);
-  return path;
+  return way(true, STLAND) || way(false, 1e9);
 }
 function stRoadHas(E, a, b) {
   return E.some(function (e) {

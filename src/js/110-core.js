@@ -3785,7 +3785,7 @@ function unitTip(d, anchor) {
     ["Dmg", d.dmg],
   ].forEach(function (r) {
     var c = mk("div");
-    c.appendChild(mk("b", String(r[1])));
+    c.appendChild(r[0] === "Dmg" ? dzIcons(mk("b"), r[1]) : mk("b", String(r[1])));
     c.appendChild(mk("span", r[0]));
     st.appendChild(c);
   });
