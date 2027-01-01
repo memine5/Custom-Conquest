@@ -55,7 +55,7 @@ LAST.raider = {
   fx: function (c, t, S) {
     var z = S.z, i;
     lfly(c, t, 0.9, 1.08, [ARA + 26 * z, ARG - 74 * z], [S.x - 4, S.y], 10, function () { c.globalAlpha = 0.5; eoval(c, 0, 0, 42, 42, "#fff", 4, 0, 2.2); eoval(c, 0, 0, 42, 42, "#ffd25a", 4, 3.1, 5.3); c.globalAlpha = 1; lcutlass(c, z); }, 24);
-    lfly(c, t, 1.08, 1.62, [S.x - 4, S.y], [S.x + 96, ARG + 2], 60, function () { lcutlass(c, z); }, 15);
+    lfly(c, t, 1.08, 1.62, [S.x - 4, S.y], [S.x + 62, ARG - 40 * z], 84, function () { lcutlass(c, z); }, 15);
     KIT.slash(c, t, 1.03, S.x, S.y, "#fff", 0.5, 92, 0.28); KIT.slash(c, t, 1.06, S.x, S.y + 6, "#ffd25a", 0.5, 74, 0.28); KIT.spark(c, t, 1.06, S.x, S.y, 12);
     for (i = 0; i < 5; i++) apuff(c, t, 0.96 + i * 0.09, ARA - 20 + i * 17, ARG, 4, 15, DUST, 0.45);
     KIT.flash(c, t, 1.72, S.x - 10, S.y + 8, 66, "#ffe9c8", 0.26); KIT.burst(c, t, 1.72, S.x - 10, ARG - 10, ["#ffd25a", "#fff", "#bdb7a6"], 24, 84, 0.65, 5); KIT.ring(c, t, 1.72, S.x - 8, ARG, 80, "#ffe9a0", 0.5, 5); ecrack(c, t, 1.72, S.x - 10, 62); apuff(c, t, 1.72, S.x - 12, ARG, 12, 46, DUST, 0.6);
@@ -76,7 +76,7 @@ LAST.infiltrator = {
   n: "fades away, and its shadow strikes from five sides at once", hit: 1.62, pre: [1.06, 1.2, 1.34, 1.48], fall: 2.2,
   at: function (t, S) {
     var j = ltry(t, 0.6), out = KIT.seg(t, 0.55, 0.85), back = KIT.seg(t, 1.8, 2.05);
-    return { x: j * 1.3, y: 8 + j * 0.5, sy: 0.88, r: 12 - 8 * out + 10 * back, o: 1 - 0.93 * out * (1 - back), k: { "k-bow": [44, 13, -6, -2, 6], "k-cape": [6 * Math.sin(t * 7), 0, -10], "k-dag": [60 * KIT.seg(t, 0.3, 0.55), -13, -4], "k-tr": [0, 0, 0, 0, 0, 1, 1, out < 1 ? 1 : back] } };
+    return { x: j * 1.3, y: 8 + j * 0.5, sy: 0.88, r: 12 - 8 * out + 10 * back, o: 1 - out, k: { "k-bow": [44, 13, -6, -2, 6], "k-cape": [6 * Math.sin(t * 7), 0, -10], "k-dag": [60 * KIT.seg(t, 0.3, 0.55), -13, -4], "k-tr": [0, 0, 0, 0, 0, 1, 1, out < 1 ? 1 : back] } };
   },
   fx: function (c, t, S) {
     var i, z = S.z, D = [[-1, 0], [1, -6], [-1, -30], [1, -26], [-1, -74]];
@@ -86,7 +86,7 @@ LAST.infiltrator = {
       KIT.slash(c, t, h - 0.03, S.x, S.y + [10, -8, 4, -12, 0][i], "#eafff0", [0.3, 2.7, 0.9, 2.2, 1.57][i], i === 4 ? 128 : 96, 0.3); KIT.slash(c, t, h, S.x, S.y + [14, -4, 8, -8, 0][i], "#6dff9a", [0.3, 2.7, 0.9, 2.2, 1.57][i], i === 4 ? 104 : 76, 0.32);
       KIT.burst(c, t, h, S.x, S.y, ["#6dff9a", "#fff", "#1d3a2c"], i === 4 ? 22 : 8, i === 4 ? 82 : 46, 0.5, 3.8);
     }
-    apuff(c, t, 0.6, ARA, ARG - 36, 11, 38, "#31543f", 0.6); apuff(c, t, 1.82, ARA, ARG - 30, 9, 32, "#31543f", 0.5);
+    apuff(c, t, 0.6, ARA, ARG - 36, 11, 38, "#31543f", 0.6);
     KIT.flash(c, t, 1.62, S.x, S.y, 78, "#b9ffd0", 0.32); KIT.ring(c, t, 1.62, S.x, ARG, 72, "#6dff9a", 0.5, 5);
   },
 };
@@ -381,7 +381,7 @@ LAST.gghost = {
     return { x: j * 1.4 - 10 * w - 13 * p - 9 * h + Math.sin(t * 60) * 1.4 * p, y: -7 * KIT.seg(t, 0.4, 0.7) + f, r: -8 * w + 9 * abump(t, 0.86, 0.96, 1.02, 1.2) - 13 * p - 7 * h, o: 0.78 + 0.22 * Math.sin(t * 15), sx: 1 + 0.06 * h, k: { "k-mouth": [0, 8, -15, 0, 0, 1 + 0.6 * w + 0.7 * p + 0.6 * h], "k-ar": [akf(t, [0.5, 0, 0.8, -96, 0.94, 8, 1.2, 0]) - 10 * p, 18, -8, 6 * KIT.seg(t, 0.86, 0.96), 0], "k-al": [akf(t, [0.5, 0, 0.8, 60, 0.96, -40]) - 12 * p, -14, -8], "k-chain": [Math.sin(t * 14) * 16, -37, 7], "k-scarf": [6 * Math.sin(t * 14), 0, -6] } };
   },
   fx: function (c, t, S) {
-    var z = S.z, q = apt(this.at(t, S), "k-ar", 45, 2), u = KIT.seg(t, 0.9, 1.16), b = KIT.seg(t, 1.1, 1.34), sl = 1 - KIT.seg(t, 1.3, 1.64), a = afade(t, 1.9, 2.1), i, L, tx = S.x - 30, ty = S.y + 6, P = [];
+    var z = S.z, q = apt(this.at(t, S), "k-ar", 45, 2), u = KIT.seg(t, 0.9, 1.16), b = KIT.seg(t, 1.1, 1.34), sl = 1 - KIT.seg(t, 1.3, 1.64), a = afade(t, 1.74, 1.94), i, L, tx = S.x - 30, ty = S.y + 6, P = [];
     if (t > 0.9 && a > 0) {
       for (i = 0; i <= 10; i++) { L = i / 10; if (L > u) break; P.push([q[0] + (tx - q[0]) * L, q[1] + (ty - q[1]) * L + Math.sin(L * 3.14) * 26 * sl * (u < 1 ? -1 : 1) + Math.sin(L * 9 + t * 22) * 5 * sl]); }
       if (P.length > 1) lchain(c, P, a);
@@ -440,7 +440,7 @@ LAST.gwolf = {
     var z = S.z, x = ARA + this.at(t, S).x, i, k, on = (t > 0.66 && t < 0.97) || (t > 1 && t < 1.35) || (t > 1.36 && t < 1.73);
     if (on) for (i = 0; i < 7; i++) { var y = ARG - 8 - i * 12 * z, L = 90 + KIT.rnd(i + Math.floor(t * 30)) * 90; c.globalAlpha = 0.66; KIT.trail(c, [[x - 30 * z, y], [x - 30 * z - L, y]], ["#a9afb9", "#fff", "#6f7480"][i % 3], 7 - (i % 3) * 1.6); } c.globalAlpha = 1;
     for (i = 0; i < 3; i++) { var h = [0.86, 1.22, 1.58][i], big = i === 2 ? 1.35 : 1, d = i % 2 ? -1 : 1; for (k = -1; k < 2; k++) { KIT.slash(c, t, h - 0.03 + k * 0.02, S.x + k * 15 * big, S.y, BA.o, d * 1.1, 96 * big * z, 0.36); KIT.slash(c, t, h - 0.03 + k * 0.02, S.x + k * 15 * big - 2, S.y, "#fff", d * 1.1, 88 * big * z, 0.34); } KIT.flash(c, t, h, S.x, S.y, 46 * big * z, "#fff", 0.2); KIT.burst(c, t, h, S.x, S.y, ["#e0523f", "#ff9a8a", "#fff"], i === 2 ? 22 : 9, (i === 2 ? 78 : 46) * z, 0.5, 4.4); cdust(c, t, h - 0.1, S.x - 40, ARG, 6, 30 * z, 0.4); }
-    KIT.ring(c, t, 1.58, S.x, ARG, 68 * z, "#e6e9ef", 0.5, 5); for (i = 0; i < 4; i++) cdust(c, t, 1.84 + i * 0.07, ARA - 60 + i * 24, ARG, 5, 26 * z, 0.4);
+    KIT.ring(c, t, 1.58, S.x, ARG, 68 * z, "#e6e9ef", 0.5, 5);
   },
 };
 LAST.gsentry = {
@@ -501,7 +501,7 @@ LAST.sjaguar = {
   n: "turns into one burning line of war paint that runs back and forth through the enemy", hit: 1.62, pre: [1.12, 1.29, 1.46], fall: 2.25, wd: 34,
   at: function (t, S) { var j = ltry(t, 0.5), c0 = KIT.seg(t, 0.35, 0.7), out = KIT.seg(t, 0.72, 0.86), b = KIT.seg(t, 1.92, 2.1), o = t < 1.5 ? 1 - out : b; return spose("sjaguar", { x: j * 1.4 + 16 * out * (t < 1.5 ? 1 : 0), y: 5 * (1 - c0) + 3 * b, sy: 1 - 0.18 * c0 * (t < 1.5 ? 1 : 0.7), sx: 1 + 0.25 * out * (t < 1.5 ? 1 : 0), o: o, r: 3 * (1 - c0) }, { head: [18 * (1 - c0) + 12 * b], l1: [16 * c0], f1: [12 * c0], l2: [-20 * c0], f2: [-14 * c0], jaw: [18 * out], tail: [12 * Math.sin(t * 9)] }); },
   fx: function (c, t, S) {
-    var z = S.z, W = [[ARA, ARG - 44 * z], [S.x - 60, ARG - 70], [S.x + 66, S.y + 26], [S.x + 60, S.y - 44], [S.x - 66, S.y + 10], [S.x - 54, S.y + 40], [S.x + 66, S.y - 22], [S.x + 40, -8], [S.x - 6, -16], [S.x - 2, ARG - 4], [S.x - 70, ARG + 4], [ARA + 30, ARG - 6], [ARA, ARG - 40 * z]], C = ycurve(W, 7), T = [[0.78, 0], [1.02, 1], [1.16, 2], [1.22, 3], [1.34, 4], [1.38, 5], [1.5, 6], [1.55, 8], [1.66, 9], [1.76, 10], [1.92, 12]], hd = function (t) { for (var i = 1; i < T.length; i++) if (t < T[i][0]) return (T[i - 1][1] + (T[i][1] - T[i - 1][1]) * Math.max(0, (t - T[i - 1][0]) / (T[i][0] - T[i - 1][0]))) * 7; return 84; }, a = afade(t, 1.92, 2.08), i, A = Math.floor(hd(t - 0.2)), B = Math.floor(hd(t));
+    var z = S.z, W = [[ARA, ARG - 44 * z], [S.x - 60, ARG - 70], [S.x + 66, S.y + 26], [S.x + 60, S.y - 44], [S.x - 66, S.y + 10], [S.x - 54, S.y + 40], [S.x + 66, S.y - 22], [S.x + 40, -8], [S.x - 6, -16], [S.x - 2, ARG - 4], [S.x - 70, ARG + 4], [ARA + 30, ARG - 6], [ARA, ARG - 40 * z]], C = ycurve(W, 7), T = [[0.78, 0], [1.02, 1], [1.16, 2], [1.22, 3], [1.34, 4], [1.38, 5], [1.5, 6], [1.55, 8], [1.66, 9], [1.76, 10], [1.92, 12]], hd = function (t) { for (var i = 1; i < T.length; i++) if (t < T[i][0]) return (T[i - 1][1] + (T[i][1] - T[i - 1][1]) * Math.max(0, (t - T[i - 1][0]) / (T[i][0] - T[i - 1][0]))) * 7; return 84; }, a = afade(t, 1.72, 1.86), i, A = Math.floor(hd(t - 0.2)), B = Math.floor(hd(t));
     smote(c, t, 0.74, ARA, ARG - 36 * z, 9, 40 * z, 0.5, 50);
     if (t > 0.78 && a > 0) { var P = C.slice(A, B + 1), n = P.length; if (n > 1) { spaint(c, P, 6 * z, a); spaint(c, P.slice(Math.floor(n * 0.45)), 12 * z, a); var h = P[n - 1]; eoval(c, h[0], h[1], 14 * z, 14 * z, YD); eoval(c, h[0], h[1], 11 * z, 11 * z, YO); eoval(c, h[0], h[1], 6 * z, 6 * z, "#fffbe6"); } }
     [1.12, 1.29, 1.46, 1.62].forEach(function (h, k) { var big = k === 3; sclaw(c, t, h, S.x + (k - 1.5) * 5, S.y, (big ? 1.5 : 0.9) * z, 3, k % 2 ? -1 : 1); KIT.flash(c, t, h, S.x, S.y, (big ? 76 : 40) * z, YO, 0.22); smote(c, t, h + 0.02, S.x, S.y, big ? 13 : 4, (big ? 52 : 32) * z, 0.6, 74); });

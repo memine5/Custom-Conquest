@@ -4,7 +4,7 @@
    wd: room around the picture, pre / grab / hurt as in elite-art.js, vs: one entry per shape}. at and fx get the scene S: S.z = its size, S.x, S.y = where it hits.
    The first half second is the same idea for all: badly hurt (bent, some on fire; no arrows in it and no dark tint, his wish), it pulls itself together.
    lastOf(id) = an entry like ATK[id]: the attack and then its own death (DIE) where it stands at that moment. The unit looks right. */
-var LAST = {};
+var LAST = {}, LASTN = 0;
 /* a thrown thing turns along its way: fn draws it at 0,0 pointing to the right */
 function lfly(c, t, t0, t1, a, b, h, fn, spin) {
   var u = KIT.seg(t, t0, t1);
@@ -45,14 +45,17 @@ function lastOf(id, v) {
   var L = LAST[id].vs ? LAST[id].vs[v || 0] : LAST[id], D = DIE[id], F = L.fall, B = null, BS = 0, NOS = { x: ART, y: ARG - 40, z: 1, xs: [ART], ht: [L.hit], ca: "#3f8fe0", cd: "#d8574d" }, last = NOS, hide = L.hide || [];
   /* the pose at the moment of the fall */
   var bp = function (S) { if (!B || BS !== S) { BS = S; B = L.own ? {} : L.at(F, S); } return B; };
+  /* time in its own death: it may run during the attack (dt, see last-ends.js) */
+  var dv = function (t) { return L.dt ? akf(t, L.dt) : t - F; };
   var me = {
     n: L.n, hit: L.hit, lag: L.lag, over: 2, pre: L.pre, grab: L.grab, hurt: L.hurt, L: L, end: L.end || F + (D.t || 1.2) + 0.2,
     at: function (t, S) {
       last = S = S || last;
-      if (L.own || t < F) return L.at(t, S);
+      if (L.own || t < F) { var O = L.at(t, S); if (L.mod) { O.k = O.k || {}; L.mod(O, t, S); } return O; }
       /* the last pose turns softly into the fall */
-      var B = bp(S), P = lmix(B, D.at(t - F, ARA), KIT.ez((t - F) / 0.24)), g = L.gone || [0, 0.25]; P.x = (P.x || 0) + (B.x || 0);
-      hide.forEach(function (k) { var q = B.k[k], a = q[7] === undefined ? 1 : q[7]; P.k[k] = q.slice(0, 5).concat(q[5] === undefined ? 1 : q[5], q[6] === undefined ? 1 : q[6], a * afade(t, F + g[0], F + g[1])); });
+      var B = bp(S), P = lmix(B, D.at(dv(t), ARA), KIT.ez((t - F) / (L.mx || 0.24))), g = L.gone || [0, 0.25]; P.x = (P.x || 0) + (B.x || 0); if (L.op) P.o = (P.o === undefined ? 1 : P.o) * L.op(t);
+      var H = L.live ? L.at(t, S) : B;
+      hide.forEach(function (k) { var q = H.k[k], a = q[7] === undefined ? 1 : q[7]; P.k[k] = q.slice(0, 5).concat(q[5] === undefined ? 1 : q[5], q[6] === undefined ? 1 : q[6], a * afade(t, F + g[0], F + g[1])); });
       return P;
     },
     fx: function (c, t, S) {
@@ -62,7 +65,8 @@ function lastOf(id, v) {
         c.globalAlpha = 1;
       }
       L.fx(c, t, S); c.globalAlpha = 1;
-      if (!L.own && t > F) { c.save(); c.translate(ARA + (bp(S).x || 0), 0); c.scale(-1, 1); c.translate(-ART, 0); D.fx(c, t - F, z, S.col || S.ca, D.nw ? Object.assign({}, S, { ca: S.cd }) : S); c.restore(); c.globalAlpha = 1; }
+      if (L.more) { L.more(c, t, S, P); c.globalAlpha = 1; }
+      if (!L.own && !L.nf && t > F) { c.save(); c.translate(ARA + (bp(S).x || 0), 0); c.scale(-1, 1); c.translate(-ART, 0); D.fx(c, dv(t), z, S.col || S.ca, D.nw ? Object.assign({}, S, { ca: S.cd }) : S); c.restore(); c.globalAlpha = 1; }
     },
   };
   return me;
@@ -259,12 +263,16 @@ LAST.dragon = {
 /* the scene: atkScene with this attack. A castle is taken in the end: the one of the enemy stands there */
 function lastScene(svg, cv, o) {
   var A = lastOf(o.a, o.va), L = A.L, F = L.fall, D = DIE[o.a], nw = D.nw, z = o.za || 1, s = atkScene(svg, cv, Object.assign({}, o, { A: A, wd: L.wd || 26 })), f = svg.querySelector('[data-t="a"]'), m = unitArt(o.a, o.ca, o.va ? "tre" : "ram"), add = function (h) { f.insertAdjacentHTML("afterend", '<g opacity="0">' + h + "</g>"); return f.nextSibling; };
-  var W = add(m.replace(/fill="(?!none)[^"]*"/g, 'fill="#fff"').replace(/stroke="[^"]*"/g, 'stroke="#fff"')), N = nw && add(unitArt(nw.id, o.cd)), ra = svg.firstChild;
+  var W = add(m.replace(/fill="(?!none)[^"]*"/g, 'fill="#fff"').replace(/stroke="[^"]*"/g, 'stroke="#fff"')), N = nw && add(unitArt(nw.id, o.cd)), ra = svg.firstChild, cp = null;
   var draw = function (t) {
     s.draw(t);
     var P = A.at(t), v = t - F;
     W.setAttribute("opacity", 0); if (P.w) { apose(W, P, [ARA, ARG, ARF * z]); W.setAttribute("opacity", (P.w * (P.o === undefined ? 1 : P.o)).toFixed(2)); }
-    ra.setAttribute("opacity", afade(v, 0.5, 1)); if (N) { apose(N, v < 0 ? { o: 0 } : v > D.t ? {} : nw.at(v), [ARA, ARG, ARF * z]); if (v > D.t) f.setAttribute("opacity", 0); }
+    ra.setAttribute("opacity", (L.rg ? afade(t, L.rg, L.rg + 0.3) : afade(v, 0.5, 1)) * (P.o === undefined ? 1 : P.o));
+    /* only a part of the figure is left (P.cl) */
+    if (P.cl && !cp) { svg.insertAdjacentHTML("beforeend", '<clipPath id="lastC' + ++LASTN + '"><path/></clipPath>'); cp = svg.lastChild.firstChild; }
+    if (cp) { if (P.cl) cp.setAttribute("d", "M" + P.cl.map(function (q) { return q[0].toFixed(1) + " " + q[1].toFixed(1); }).join("L") + "Z"); [f, W].forEach(function (e) { P.cl ? e.setAttribute("clip-path", "url(#" + cp.parentNode.id + ")") : e.removeAttribute("clip-path"); }); }
+     if (N) { apose(N, v < 0 ? { o: 0 } : v > D.t ? {} : nw.at(v), [ARA, ARG, ARF * z]); if (v > D.t) f.setAttribute("opacity", 0); }
   };
   return { draw: draw, hit: A.hit, fall: F, len: Math.max(A.end, L.hit + 1.3) + 0.3, rest: function () { draw(0); } };
 }
