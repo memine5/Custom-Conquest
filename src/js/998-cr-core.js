@@ -1,6 +1,6 @@
 /* ===== Corruption (the mode against the Waking God), step 1: rules =====
    Everyone is one team against the god's side, which is the neutral side 9. All state is in G.cr and only the host changes it:
-   {n (players at the start), cor {space: turn}, next [spaces that turn next], hold {space: Conquest phases held}, dead [{n, c, t}],
+   {n (players at the start), cor {space: turn}, next [spaces that turn next], dead [{n, c, t}],
     hearts [{i, k (seat it was placed for), at, kd (kind), uid, hp, mhp, dead}], god {st: "sleep"|"walk"|"dead", uid, at, hp, mhp, atk},
     fallen [seats], gave {seat: turn}, step (last clock step), mvT (turn the minions moved), mana, omen, fxq (pictures to play)}.
    Spells (998-cr-spells): manT, cast, sp, fed, run ... are explained there.
@@ -136,6 +136,31 @@ function crDist(goals, ok) {
     });
   return d;
 }
+/* the way the god's minions walk: over land whenever there is a land way to a goal, however long (a sea space counts like CRSEA
+   steps on land). d = what the rest of the way costs, the space itself included */
+var CRSEA = 100;
+function crWay(goals, ok) {
+  var d = {},
+    q = [],
+    c = function (n) {
+      return cells[n].sea ? CRSEA : 1;
+    };
+  goals.forEach(function (n) {
+    if (d[n] === undefined) {
+      d[n] = c(n) - 1;
+      q.push(n);
+    }
+  });
+  for (var i = 0; i < q.length; i++)
+    cells[q[i]].nb.forEach(function (w) {
+      if (cells[w].dungeon || (ok && !ok(w))) return;
+      var x = d[q[i]] + c(w);
+      if (d[w] !== undefined && d[w] <= x) return;
+      d[w] = x;
+      q.push(w);
+    });
+  return d;
+}
 /* every space within r steps, dungeons too */
 function crNear(at, r) {
   var d = {},
@@ -201,7 +226,6 @@ function crMay(n) {
 function crTaint(n, quiet) {
   if (!crMay(n)) return false;
   G.cr.cor[n] = G.turn || 1;
-  delete G.cr.hold[n];
   if (cells[n].dungeon) crDunLeave(n);
   if (!quiet) crFx({ k: "crack", at: [n] });
   return true;
@@ -304,7 +328,6 @@ function crClean(n, by) {
     C.cl = { t: G.turn, at: [] };
   }
   C.cl.at.push(n);
-  delete C.hold[n];
   C.dead = C.dead.filter(function (x) {
     return x.n !== n;
   });
@@ -437,13 +460,8 @@ function crConquest() {
   });
   Object.keys(C.cor).forEach(function (n) {
     n = +n;
-    if (by[n] && !foes[n] && C.ncl === G.turn) return;
-    if (!by[n] || foes[n] || crRooted(n)) {
-      delete C.hold[n];
-      return;
-    }
-    C.hold[n] = (C.hold[n] || 0) + 1;
-    if (C.hold[n] >= 2) done.push(n);
+    if (C.ncl === G.turn) return;
+    if (by[n] && !foes[n] && !crRooted(n)) done.push(n);
   });
   var all = [];
   done.forEach(function (n) {
@@ -846,7 +864,6 @@ function crFall(k, gave) {
     }
   });
   log("💀 " + F[k].name + (gave ? " gives up" : "’s capital falls") + ". Their land is corrupted and their units join the god’s side.");
-  C.hold = {};
   crChFallen(k);
   CRFALL++;
   try {

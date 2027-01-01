@@ -156,7 +156,9 @@ function tcSwapOut(b, o, u) {
           });
           if (alive.length) {
             log(F[o].name + "’s Squall hits " + F[mo].name + "’s Warships.");
+            var on0 = qkMark();
             trapHit({ o: +o, t: "squall" }, n, mo, 2 * by[o], 0, false, alive.map(function (u) { return u.id; }));
+            qkMark(on0, n, "surge");
           }
         });
         return r0;

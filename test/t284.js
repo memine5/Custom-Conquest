@@ -51,7 +51,7 @@ ok(gp.s<0.2&&gp.e.every(v=>v===0)&&gp.b<0.2,'a slide starts, passes through and 
 EV('SETST.fxl="full"');const st=G().units.find(u=>u.owner===1&&!u.dead);const sid=G().nid++;G().units.push({id:sid,def:'storm',owner:1,at:own,hp:3,left:0});EV('render()');
 const k0=EV('AOEK.g');const n0=cnt('.aoe');EV('render()');ok(n0>0&&EV('AOEK.g')===k0&&cnt('.aoe')===n0,'the range outline stays the same piece while nothing changed ('+n0+')');
 const to=EV('cells['+own+'].nb.find(function(n){return !cells[n].sea&&!cells[n].dungeon})');G().units.find(u=>u.id===sid).at=to;EV('render()');
-ok(EV('AOEK.g')!==k0&&EV('aoeSrc()[0].cells.length')===cnt('.aoe'),'it follows the unit when it moves');G().units=G().units.filter(u=>u.id!==sid);EV('render()');ok(!cnt('.aoe'),'and goes with it');
+ok(EV('AOEK.g')!==k0&&EV('aoeSrc()[0].cells.length')+1===cnt('.aoe'),'it follows the unit when it moves');G().units=G().units.filter(u=>u.id!==sid);EV('render()');ok(!cnt('.aoe'),'and goes with it');
 /* --- remembered answers in a bot game with bosses and fog --- */
 G().fogOn=true;w.RealmSim().quiet(false);G().bot[1]='easy';B.reset();B.seed(77);PC.check=true;PC.hits=0;
 const t0=Date.now();for(let i=0;i<450&&G().turn<=4&&Date.now()-t0<20000;i++){PC.check=i%5===0;B.tick();EV('render()')}

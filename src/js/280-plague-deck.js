@@ -51,7 +51,7 @@ FX["undead-enfeeble"] = function (k, p) {
     n = 0;
   G.units.forEach(function (u) {
     if (!u.dead && u.at === at && u.owner !== k && !offT(u, k) && !hidU(u)) {
-      setSt(u, "Slowed", G.turn);
+      setSt(u, "Slowed", G.turn, { pg: 1 });
       n++;
     }
   });
@@ -74,7 +74,7 @@ FX["undead-silence"] = function (k, p) {
   if (!u || u.dead || u.dice || hidU(u) || crMate(u, k)) return "Pick a unit.";
   var d = def(u.def);
   if (!d || d.elite || u.def === "castle" || u.def === "fort") return "Pick a non-elite unit.";
-  setSt(u, "Silenced", 0);
+  setSt(u, "Silenced", 0, { pg: 1 });
   log(F[k].name + " inflicts Atrophy on " + F[u.owner].name + "’s " + d.name + ": its keywords wither away for good.");
   return "";
 };
@@ -84,7 +84,7 @@ FX["undead-blight"] = function (k, p) {
     n = 0;
   G.units.forEach(function (u) {
     if (!u.dead && u.at === at && u.owner !== k && !offT(u, k) && !hidU(u)) {
-      setSt(u, "Blighted", G.turn);
+      setSt(u, "Blighted", G.turn, { pg: 1 });
       n++;
     }
   });

@@ -1425,7 +1425,7 @@ function draw() {
   var rg = el("radialGradient", { id: "sea", cx: "50%", cy: "50%", r: "75%" }, defs);
   el("stop", { offset: "0", "stop-color": "#12384a" }, rg);
   el("stop", { offset: "1", "stop-color": "#061018" }, rg);
-  el("rect", { width: W, height: H, fill: "url(#sea)" }, svg);
+  el("rect", { width: W, height: H, fill: "url(#sea)", class: "oldmap" }, svg);
   var land = el("g", {}, svg),
     over = el("g", { "pointer-events": "none", id: "over" }, svg),
     lab = el("g", { "pointer-events": "none" }, svg);
@@ -1471,6 +1471,7 @@ function draw() {
         "path",
         {
           d: "M-7 7V-1A7 7 0 0 1 7 -1V7Z",
+          class: "olddg",
           transform: "translate(" + c.p[0].toFixed(1) + " " + (c.p[1] - 3).toFixed(1) + ")",
           fill: "#1b0f06",
           stroke: "#e0b27a",
@@ -1769,17 +1770,18 @@ function render() {
       el("path", { d: cells[z].d, fill: "none", stroke: F[h.k] ? F[h.k].c : "#fff", "stroke-width": 1.5 }, ov);
     });
   });
-  if (reach)
+  /* on the painted map everything out of reach is dark instead (998-map-dim) */
+  if (reach && !newMapOn())
     Object.keys(reach).forEach(function (z) {
       if (+z !== sel) el("path", { d: cells[z].d, fill: "rgba(120,200,255,.3)" }, ov);
     });
   if (sel >= 0) {
     var s = cells[sel];
-    if (s.reg >= 0 && !(FO && !FR[sel]))
+    if (s.reg >= 0 && !(FO && !FR[sel]) && !newMapOn())
       regs[s.reg].cells.forEach(function (q) {
         el("path", { d: cells[q].d, fill: "rgba(255,235,170,.2)" }, ov);
       });
-    s.nb.forEach(function (q) {
+    if (!newMapOn()) s.nb.forEach(function (q) {
       el(
         "path",
         { d: cells[q].bd, fill: "none", stroke: "rgba(255,235,170,.6)", "stroke-width": 2, "stroke-dasharray": "3 3" },
@@ -2607,7 +2609,7 @@ function oocRun(at, lab, src, ic, fn) {
       return !alive[p.id];
     })
     .map(function (p) {
-      return { o: p.o, d: p.d };
+      return { o: p.o, d: p.d, u: p.id };
     });
   if (!ctx.hx.length && !ctx.rx.length) return;
   var ph = !src || src.id < 0,
@@ -2631,7 +2633,54 @@ function oocRun(at, lab, src, ic, fn) {
     r: ph ? [] : ctx.rx.slice(0, 40),
     g: gone.slice(0, 60),
   });
-  if (G.oa.ev.length > 12) G.oa.ev.shift();
+  oaTrim();
+}
+/* the last 12 attacks outside battles, and up to 40 quick ones: many surges can happen in one step */
+function oaTrim() {
+  var q = 0,
+    o = 0;
+  G.oa.ev = G.oa.ev
+    .reverse()
+    .filter(function (e) {
+      return e.q ? ++q <= 40 : ++o <= 12;
+    })
+    .reverse();
+}
+/* quick hits: attacks on units that move (Storm surge, Neutron Star, Wall of Fire, Firestorm) show only their hits, many at once
+   (998-quick-hits). on0 = qkMark() before the attack; qkMark(on0, n, kind, attackers) after it marks what it did, or notes a miss */
+function qkMark(on0, n, kind, es) {
+  if (on0 === undefined) return G.oa ? G.oa.n : 0;
+  var oa = (G.oa = G.oa || { n: 0, ev: [] }),
+    ev = oa.ev.filter(function (e) {
+      return e.n > on0;
+    });
+  if (!ev.length) {
+    ev = [{ n: ++oa.n, at: n, lab: "", h: [], g: [] }];
+    oa.ev.push(ev[0]);
+  }
+  ev.forEach(function (e) {
+    var by = {};
+    e.q = kind;
+    /* the dice are not drawn, so they are not sent either; the hits of one stack are one number */
+    e.r = [];
+    e.h.forEach(function (h) {
+      var k = h.to + "|" + h.td;
+      if (by[k]) by[k].a += h.a || 1;
+      else by[k] = { to: h.to, td: h.td, a: h.a || 1 };
+    });
+    e.h = Object.keys(by).map(function (k) {
+      return by[k];
+    });
+    if (es)
+      e.sf = es
+        .map(function (u) {
+          return u.at;
+        })
+        .filter(function (a, i, L) {
+          return a !== e.at && L.indexOf(a) === i;
+        });
+  });
+  oaTrim();
 }
 function attackSpace(src, n, faces, count, label, only) {
   var fb = { at: n, att: {}, round: 0, log: [], remote: {}, assist: {} },
@@ -2682,6 +2731,7 @@ function stormSurge(n, mo, moved, from) {
   /* every surging unit rolls in ONE burst (one set of dice, one animation), like a combat round */
   var fb = { at: n, att: {}, round: 0, log: [], remote: {}, assist: {}, ss: 1 },
     r = rollSet(fb, es),
+    on0 = qkMark(),
     res;
   oocRun(n, "Storm surge at " + cells[n].name, es[0], null, function (cx) {
     fb.hx = cx.hx;
@@ -2692,16 +2742,7 @@ function stormSurge(n, mo, moved, from) {
       if (r[i] && r[i].u && r[i].u.at !== n) x.fa = r[i].u.at;
     });
   });
-  try {
-    var sev = G.oa && G.oa.ev[G.oa.ev.length - 1];
-    if (sev && sev.lab === "Storm surge at " + cells[n].name) {
-      sev.ss = 1;
-      sev.sf = [];
-      es.forEach(function (e) {
-        if (sev.sf.indexOf(e.at) < 0) sev.sf.push(e.at);
-      });
-    }
-  } catch (e) {}
+  qkMark(on0, n, "surge", es);
   rep(fb, "Storm surge at " + cells[n].name, r, res);
   purge();
   fb.log
@@ -3540,7 +3581,7 @@ function doBuy(id, k, z) {
   if (!r.amb) {
     /* the recruit animation and sound play once per entry (979) */
     G.fx = G.fx || {};
-    G.fx.rcq = (G.fx.rcq || []).concat([{ id: G.nid++, at: z, def: id, o: k }]).slice(-8);
+    G.fx.rcq = (G.fx.rcq || []).concat([{ id: G.nid++, at: z, def: id, o: k }]).slice(-30);
   }
   if (r.amb) {
     u.hid = true;
@@ -3726,6 +3767,7 @@ function unitTip(d, anchor) {
   if (!t || !d) return;
   /* out of .app, so that the phone buttons (children of the body) never lie on top of it */
   if (t.parentNode !== document.body) document.body.appendChild(t);
+  if (DSP.on && !t.dataset.dlk) dspRoot(t);
   t.innerHTML = "";
   t.classList.remove("tall");
   t.classList.toggle("wide", !!d.rwd);
@@ -3955,6 +3997,7 @@ function aoeSrc() {
         src: u,
         ic: "🌪️",
         n: "Storm surge range",
+        mid: u.at /* only drawn: nothing happens in the unit's own space */,
         cells: cells[u.at].nb.filter(function (w) {
           return cells[w] && !!cells[w].sea === !!cells[u.at].sea && !cells[w].dungeon;
         }),
@@ -3972,6 +4015,7 @@ function aoeSrc() {
           src: u,
           ic: "🌀",
           n: "Maelstrom range",
+          mid: a,
           cells: cells[a].nb.filter(function (w) {
             return cells[w] && !!cells[w].sea === !!cells[a].sea && !cells[w].dungeon;
           }),
@@ -3993,7 +4037,7 @@ function drawAoe(ov) {
   var seen = {},
     want = [];
   aoeSrc().forEach(function (a) {
-    a.cells.forEach(function (n) {
+    a.cells.concat(a.mid).forEach(function (n) {
       if (fogged(n)) return;
       var key = n + "|" + a.o;
       if (seen[key]) return;

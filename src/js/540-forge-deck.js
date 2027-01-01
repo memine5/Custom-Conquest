@@ -655,7 +655,7 @@ FX["forge-refit"] = function (k, p) {
   foApply(su, a.c, false);
   a.u = du.id;
   foApply(du, a.c, true);
-  sX("forge-refit", { at: [su.at, du.at], fr: su.at, to: du.at, ic: foIcon(a.c) });
+  sX("forge-refit", { at: [su.at, du.at], fr: su.at, to: du.at, ic: foIcon(a.c), c: a.c, sd: su.def, dd: du.def });
   var c = cardById(a.c);
   log(
     F[k].name +
@@ -706,7 +706,7 @@ FX["forge-replica"] = function (k, p) {
     return "Pick another of your units in the same space that can take it.";
   G.foA.push({ u: du.id, c: a.c, k: k, d: 1 });
   foApply(du, a.c, true);
-  sX("forge-replica", { at: [su.at], ic: foIcon(a.c) });
+  sX("forge-replica", { at: [su.at], ic: foIcon(a.c), c: a.c, sd: su.def, dd: du.def });
   var c = cardById(a.c);
   log(F[k].name + " forges a replica of " + (c ? c.name : "a piece of equipment") + " for their " + def(du.def).name + ".");
   return "";
@@ -830,7 +830,7 @@ FX["forge-reclaim"] = function (k, p) {
     C.th = C.th || seatArr(newList);
     C.th[k].push(a.c);
   } else C.hand[k].push(a.c);
-  sX("forge-reclaim", { at: [su.at], ic: foIcon(a.c) });
+  sX("forge-reclaim", { at: [su.at], ic: foIcon(a.c), c: a.c, sd: su.def });
   var c = cardById(a.c);
   log(
     F[k].name +

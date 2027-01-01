@@ -267,8 +267,9 @@ function gqConfirm(e) {
         y = +g.getAttribute("data-y"),
         t = document.createElementNS("http://www.w3.org/2000/svg", "text");
       t.setAttribute("class", "cbnum");
-      t.setAttribute("x", x + 8);
-      t.setAttribute("y", y + 10);
+      var fg = g.__fig;
+      t.setAttribute("x", fg ? x : x + 8);
+      t.setAttribute("y", fg ? +g.getAttribute("data-ft") + 4 : y + 10);
       t.setAttribute("pointer-events", "none");
       t.textContent = String(o);
       g.appendChild(t);

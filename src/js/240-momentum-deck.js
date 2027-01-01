@@ -389,7 +389,7 @@ FX["momentum-blink"] = function (k, p) {
   var n = 0;
   G.units.forEach(function (u) {
     if (u.owner === k && !u.dead && u.def !== "castle" && !hasSt(u, "Granted: Blink")) {
-      setSt(u, "Granted: Blink", G.turn);
+      setSt(u, "Granted: Blink", G.turn, { mo: 1 });
       n++;
     }
   });
@@ -445,7 +445,7 @@ FX["momentum-clean-break"] = function (k, p) {
   var g = needGrp(k, p.gat);
   if (!g) return "Pick a space with your units.";
   g.forEach(function (u) {
-    setSt(u, "Slippery", G.turn);
+    setSt(u, "Slippery", G.turn, { mo: 1 });
   });
   log(F[k].name + "’s group at " + cells[+p.gat].name + " can move through enemy-held spaces this turn.");
   return "";
@@ -464,7 +464,7 @@ function groupFlag(k, p, key, txt) {
   var g = needGrp(k, p.gat);
   if (!g) return "Pick a space with your units.";
   g.forEach(function (u) {
-    setSt(u, key, G.turn);
+    setSt(u, key, G.turn, { mo: 1 });
   });
   log(F[k].name + "’s group at " + cells[+p.gat].name + " " + txt);
   return "";
@@ -499,7 +499,7 @@ FX["momentum-momentum"] = function (k, p) {
   var g = needGrp(k, p.gat);
   if (!g) return "Pick a space with your units.";
   g.forEach(function (u) {
-    setSt(u, "Granted: Run amok", G.turn);
+    setSt(u, "Granted: Run amok", G.turn, { mo: 1 });
   });
   log(F[k].name + "’s group at " + cells[+p.gat].name + " gains Run amok this turn.");
   return "";
@@ -514,7 +514,7 @@ FX["momentum-forced-march"] = function (k, p) {
     return "Pick one of your units.";
   if (ph !== "Move" && inFight(u)) return "That unit is in a battle.";
   u.left = chMove(u);
-  setSt(u, "Driven", G.turn);
+  setSt(u, "Driven", G.turn, { mo: 1 });
   if (ph !== "Move") {
     u.fl = G.turn;
     u.flp = G.ph;

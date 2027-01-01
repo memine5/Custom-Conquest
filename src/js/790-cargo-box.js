@@ -106,9 +106,11 @@ function drawCargo() {
       rows = Math.ceil(g.ord.length / perRow),
       w = perRow * 17 + 14,
       h = rows * 17 + 6,
-      bx = x0 + 17,
+      /* a figure is wider than a round token */
+      off = tk && tk.__fig ? 66 * tk.__fig.z + 2 : 17,
+      bx = x0 + off,
       by0 = y0 - h / 2;
-    if (bx + w > W - 8) bx = x0 - 17 - w;
+    if (bx + w > W - 8) bx = x0 - off - w;
     var bg = el("g", { class: "cargobox", "pointer-events": "none" }, tokG);
     el(
       "rect",

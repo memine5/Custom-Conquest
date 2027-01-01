@@ -4,7 +4,7 @@
    (u.tg = {ids}), or follows a Command order (u.ord = {t: go|dun|def, at}). They enter a dungeon only through a "dun" order, and then the dungeon reward goes to their owner.
    Extra permanent keywords from Tame the Brood sit in u.gx[] (lowercase). State in G.fx:
      pk [1 per seat]  Pack Instinct is on       hero [turn per seat]  Monster Hunter's Creed
-     trail [last turn per seat]  Scent Trail     bd [count per seat]  dungeons defeated      pkq [{k,at,dice,gk}]  guardians waiting to join */
+     scent [last turn per seat]  Scent Trail     bd [count per seat]  dungeons defeated      pkq [{k,at,dice,gk}]  guardians waiting to join */
 var BSC = "#8b5a2b";
 BDECKS.push(["beast", "Beast", "Tame the wild: dungeon guardians join your side and hunt down your enemies.", BSC]);
 BC.beast = [
@@ -88,7 +88,7 @@ function bsFx() {
   var f = ensureFx();
   if (!f.pk) f.pk = seatArr(0);
   if (!f.hero) f.hero = seatArr(0);
-  if (!f.trail) f.trail = seatArr(0);
+  if (!f.scent) f.scent = seatArr(0);
   if (!f.bd) f.bd = seatArr(0);
   if (!f.pkq) f.pkq = [];
   return f;
@@ -120,33 +120,30 @@ function bsGuards(n) {
     return u.at === n && u.owner === 9 && u.def === "guardian" && !u.dead && !u.cd;
   });
 }
-/* a new allied guardian (a copy of `from` when given: same dice and keyword) */
-/* one banner per batch of allied guardians that appear (several spawns in the same moment give one note) */
-var bsAnn = null;
-function bsAnnounce(k, at) {
-  if (!bsAnn) {
-    bsAnn = { n: 0, at: at };
-    setTimeout(function () {
-      var a = bsAnn;
-      bsAnn = null;
-      try {
-        if (a && a.n && window.bsHowl) window.bsHowl();
-        if (a && a.n && typeof polBanner === "function" && cells[a.at])
-          polBanner("🐺  " + a.n + " allied guardian" + (a.n === 1 ? "" : "s") + " appear", cells[a.at].name);
-      } catch (e) {}
-    }, 0);
-  }
-  bsAnn.n++;
+/* one howl per batch of allied guardians that appear (several spawns in the same moment); no banner, Mitch's wish */
+var bsAnn = 0;
+function bsAnnounce() {
+  if (bsAnn) return;
+  bsAnn = 1;
+  setTimeout(function () {
+    bsAnn = 0;
+    try {
+      if (window.bsHowl) window.bsHowl();
+    } catch (e) {}
+  }, 0);
 }
+/* a new allied guardian (a copy of `from` when given: same dice and keyword) */
 function bsSpawn(k, at, from) {
   var dc = from && from.dice ? (from.odice || from.dice).slice() : rndDice(),
-    g = { id: G.nid++, def: "guardian", owner: k, at: at, hp: dc.length, left: 0, dice: dc, full: dc.slice(), ag: 1 };
+    g = { id: G.nid++, def: "guardian", owner: k, at: at, hp: dc.length, left: 0, dice: dc, full: dc.slice(), ag: 1, spir: 1 };
   if (from) {
     if (from.gk || from.ogk) g.gk = from.ogk || from.gk;
   } else if (Math.random() < GKCH) g.gk = GKW[Math.floor(Math.random() * GKW.length)];
   G.units.push(g);
+  /* it arrives with its own scene where figures are on (rcCheck); nothing else plays for it */
+  bsFx().rcq = (G.fx.rcq || []).concat([{ id: G.nid++, at: at, def: "guardian", o: k, fig: 1 }]).slice(-30);
   if (G.tr) tSync();
-  bsAnnounce(k, at);
+  bsAnnounce();
   return g;
 }
 /* the space next to a dungeon where an allied guardian steps out: one with your units, then one you hold, then any free land space */
@@ -379,7 +376,7 @@ function bsFlush() {
   var dm = doMove;
   doMove = function (idm, n, seat) {
     var f = G && G.fx,
-      on = !!(f && f.trail && f.trail[seat] >= G.turn),
+      on = !!(f && f.scent && f.scent[seat] >= G.turn),
       us = [],
       before = {};
     if (on) {
@@ -675,7 +672,7 @@ FX[bsId("Beastbreaker")] = function (k, p) {
 };
 FXSPEC[bsId("Beastbreaker")] = ["bt_dna"];
 FX[bsId("Scent Trail")] = function (k) {
-  bsFx().trail[k] = G.turn + 2;
+  bsFx().scent[k] = G.turn + 2;
   log("🐺 " + F[k].name + " picks up a scent: their units move faster towards dungeons for 3 turns.");
   return "";
 };

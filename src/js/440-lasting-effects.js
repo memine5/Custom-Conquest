@@ -293,14 +293,15 @@ function persTick(L, L0) {
   } catch (e) {}
   /* fate */
   var me = csSeat();
-  if (rvAll(me))
+  if (rvAll(me) && !csCan())
     G.units.forEach(function (u) {
       if (!u.dead && u.hid && u.owner !== me && cells[u.at] && !fogged(u.at)) C(u.at, u.owner, "tglt");
     });
   /* plague */
   if (T % 4 === 0)
     groupsWhere(function (u) {
-      return hasSt(u,"Slowed");
+      var e = getSt(u, "Slowed");
+      return e && !(e.pg && csCan());
     }).forEach(function (g) {
       grpToks(g[0], g[1])
         .slice(0, 3)
@@ -312,7 +313,7 @@ function persTick(L, L0) {
   if (T % 4 === 2)
     groupsWhere(function (u) {
       return (
-        hasSt(u,"Blighted") ||
+        (hasSt(u,"Blighted") && !csCan()) ||
         (u.def !== "castle" &&
           (f.wells || []).some(function (w) {
             return w.q === u.owner && u.bt === w.t && G.turn <= w.t + 1;
@@ -324,7 +325,7 @@ function persTick(L, L0) {
     });
   if (T % 4 === 1)
     actSeats().forEach(function (k) {
-      if (f.decay && f.decay[k]) {
+      if (f.decay && f.decay[k] && !csCan()) {
         var c = capPos(k);
         if (c && !fogged(capIdx(k))) fliesFx(L, c[0], c[1] - 4, 2900, 0, 12, 18);
       }

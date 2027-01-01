@@ -166,7 +166,8 @@ function umDots() {
     ps = [];
   l.forEach(function (e) {
     var t = tokG.querySelector('[data-tok="' + e.at + "|" + acting + "|" + e.def + '"]');
-    if (t) ps.push([+t.getAttribute("data-x"), +t.getAttribute("data-y")]);
+    /* over a round token's edge, or above the head of a figure */
+    if (t) ps.push([+t.getAttribute("data-x"), t.getAttribute("data-tp") ? +t.getAttribute("data-tp") - 4 : +t.getAttribute("data-y") - 13 * (document.body.classList.contains("mob") ? 1.3 : 1)]);
   });
   var mob = document.body.classList.contains("mob"),
     sig = (mob ? "m" : "") + ps.join(";");
@@ -182,7 +183,7 @@ function umDots() {
     s = mob ? 1.3 : 1;
   tokG.parentNode.insertBefore(g, tokG.nextSibling);
   ps.forEach(function (p) {
-    el("circle", { cx: p[0], cy: p[1] - 13 * s, r: 3.4 * s, fill: "#ffd84a", stroke: "#1a1205", "stroke-width": 1.4 }, g);
+    el("circle", { cx: p[0], cy: p[1], r: 3.4 * s, fill: "#ffd84a", stroke: "#1a1205", "stroke-width": 1.4 }, g);
   });
 }
 /* Setting "Go to the next unmoved stack after a move": once the moved units have no moves left */

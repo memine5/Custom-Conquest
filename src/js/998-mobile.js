@@ -14,11 +14,7 @@ function mobOn() {
   if (m === "on") return true;
   if (m === "off") return false;
   try {
-    return !!(
-      window.matchMedia &&
-      window.matchMedia("(pointer:coarse)").matches &&
-      Math.max(window.innerWidth, window.innerHeight) <= 950
-    );
+    return !!(mqIs("(pointer:coarse)") && Math.max(VPS.w || window.innerWidth, VPS.h || window.innerHeight) <= 950);
   } catch (e) {
     return false;
   }

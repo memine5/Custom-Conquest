@@ -69,6 +69,7 @@ function ifSlip(b, o, dest) {
     u.rev = false;
   });
   b.log.push(F[o].name + "’s Infiltrator slips out of the battle.");
+  abNote("infiltrator", { at: dest, from: b.at, o: o, d: "infiltrator", own: 1 });
   log(F[o].name + "’s Infiltrator slips out of the battle at " + cells[b.at].name + ".");
   settle(b);
   return "";
@@ -224,7 +225,7 @@ function ifDraw() {
     return ifMine(e.o, acting);
   });
   var ref = document.getElementById("roadlayer") || (typeof tokG !== "undefined" && tokG);
-  if (!T.length || !ref || !ref.parentNode) return;
+  if (!T.length || !ref || !ref.parentNode || mtOn()) return;
   var g = el("g", { id: "traillayer", "pointer-events": "none" });
   ref.parentNode.insertBefore(g, ref);
   T.forEach(function (e) {

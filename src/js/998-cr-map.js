@@ -89,7 +89,7 @@ function crDraw() {
     own = on.map(function (n) {
       return cells[n].owner;
     }),
-    sig = JSON.stringify([on, nx, dead, veil, own, C.hold, C.omen, crSpellSig(), g9 && [g9.at, g9.to, crAtkSeen()], crHidMe("kd"), applyFac.sig || 0, C.god.st, crParts()]);
+    sig = JSON.stringify([on, nx, dead, veil, own, C.omen, crSpellSig(), g9 && [g9.at, g9.to, crAtkSeen()], mtOn(), crHidMe("kd"), applyFac.sig || 0, C.god.st, crParts()]);
   if (old && old.isConnected && CRMAP.cells === cells && CRMAP.sig === sig) return;
   if (old) old.remove();
   var L = el("g", { id: "crlayer", "pointer-events": "none" }),
@@ -108,6 +108,12 @@ function crDraw() {
   CRMAP.sig = sig;
   CRMAP.draws++;
   crBody();
+  /* the ground is part of the painted map (998-map-things); signs and warnings stay here */
+  if (mtOn()) {
+    big = "";
+    by = {};
+    veil = nx = [];
+  }
   if (big) {
     el("path", { d: big, fill: CRICE.black, "fill-opacity": 0.87, stroke: "#2a1840", "stroke-width": 1.4 }, L);
     el("path", { d: root, fill: "none", stroke: CRICE.root, "stroke-width": 5, "stroke-linecap": "round" }, L);
@@ -130,9 +136,6 @@ function crDraw() {
   }
   dead.forEach(function (x) {
     sign(x.n, "🪦" + x.c * (crLives("graves") ? 2 : 1), -13, -12);
-  });
-  Object.keys(C.hold).forEach(function (n) {
-    if (C.cor[n] && crShownAt(+n)) sign(+n, "✨1/2", 13, -14);
   });
   if (C.omen) {
     var o = sign(C.omen.at, "🐉 next turn", 0, -34);
@@ -241,9 +244,13 @@ function crTok(gi, e, x, y, r, at) {
       return q.at === at && !q.dead;
     })[0];
     el("circle", { cx: x, cy: y, r: 13, fill: "#000", "fill-opacity": 0 }, gi);
-    crHeartArt(g, 1);
+    if (mtOn()) {
+      /* the Heart itself is painted in the middle of its space, with its HP: only the sign of its kind is left */
+      var p0 = cells[at].p;
+      g.setAttribute("transform", "translate(" + (p0[0] + 5) + "," + (p0[1] - 17) + ")");
+    } else crHeartArt(g, 1);
     if (hs) {
-      crHpLine(g, 34, -27, hs.hp / hs.mhp, "#c77dff");
+      if (!mtOn()) crHpLine(g, 34, -27, hs.hp / hs.mhp, "#c77dff");
       el("circle", { cx: 15, cy: 13, r: 7.5, fill: "#1b1028", stroke: "#a45cff", "stroke-width": 1.2 }, g);
       var k = el("text", { x: 15, y: 16.6, "text-anchor": "middle", class: "crkd" }, g);
       k.textContent = crKd(hs).ic;
@@ -282,7 +289,7 @@ function crTok(gi, e, x, y, r, at) {
       a = [];
     if (!crOn()) return s;
     var C = G.cr;
-    if (crCor(n)) a.push("🕸️ Corrupted: no income and no recruiting." + (C.hold[n] ? " Hold it for 1 more Conquest phase to clean it." : " A group cleans it by holding it for 2 Conquest phases in a row."));
+    if (crCor(n)) a.push("🕸️ Corrupted: no income and no recruiting. A group that holds it in a Conquest phase without enemies on it cleans it.");
     else if (crNextSeen().indexOf(n) >= 0 && crShownAt(n)) a.push("🕸️ Corruption spreads here next turn.");
     C.dead.forEach(function (x) {
       if (x.n === n) a.push("🪦 " + x.c * (crLives("graves") ? 2 : 1) + " dead rise here as Shades on turn " + (x.t + 2) + ", unless the space is cleaned.");

@@ -1038,7 +1038,7 @@ function slIceDraw(e) {
   drawTrapIcons = function () {
     d0.apply(this, arguments);
     try {
-      if (!tokG || !G || !G.fx) return;
+      if (!tokG || !G || !G.fx || mtOn()) return;
       /* walls of one kingdom that touch are drawn as one long wall: the border segments are joined into chains */
       var byO = {};
       slWalls().forEach(function (w) {
@@ -1051,6 +1051,8 @@ function slIceDraw(e) {
         ns.forEach(function (x) {
           var e = slEdge(w.a, x);
           if (!first) first = e[Math.floor(e.length / 2)];
+          /* walls of a boss are rock (998-ability-marks) */
+          if (w.bw !== undefined && abMarksOn()) return;
           e.forEach(function (sg) {
             var ka = sg[0][0].toFixed(1) + "," + sg[0][1].toFixed(1),
               kb = sg[1][0].toFixed(1) + "," + sg[1][1].toFixed(1);
@@ -1215,7 +1217,7 @@ function slHitFx(e) {
   drawTrapIcons = function () {
     d0.apply(this, arguments);
     try {
-      if (!tokG || !G || !G.fx || !G.fx.blz) return;
+      if (!tokG || !G || !G.fx || !G.fx.blz || mtOn()) return;
       G.fx.blz.forEach(function (x) {
         if (G.turn > x.u || !regs[x.r]) return;
         regs[x.r].cells.forEach(function (n) {

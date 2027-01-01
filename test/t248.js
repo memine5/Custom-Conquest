@@ -9,14 +9,14 @@ w.matchMedia=(q)=>({matches:/pointer:coarse/.test(q)?coarse:false,addListener(){
 const M=w.RealmMobile,S=w.RealmSettings.st,B=w.document.body;
 ok(S.mob==='auto','default is Auto');
 ok(M.on()===false&&!B.classList.contains('mob'),'desktop (mouse) = not mobile');
-coarse=true;Object.defineProperty(w,'innerWidth',{value:844,configurable:true});Object.defineProperty(w,'innerHeight',{value:390,configurable:true});
+coarse=true;w.matchMedia=w.matchMedia.bind(w);Object.defineProperty(w,'innerWidth',{value:844,configurable:true});Object.defineProperty(w,'innerHeight',{value:390,configurable:true});w.dispatchEvent(new w.Event('resize'));
 M.apply();ok(M.on()&&B.classList.contains('mob')&&B.classList.contains('moblan'),'Auto turns on for a small touch screen (landscape)');
-Object.defineProperty(w,'innerWidth',{value:390,configurable:true});Object.defineProperty(w,'innerHeight',{value:844,configurable:true});
+Object.defineProperty(w,'innerWidth',{value:390,configurable:true});Object.defineProperty(w,'innerHeight',{value:844,configurable:true});w.dispatchEvent(new w.Event('resize'));
 M.apply();ok(B.classList.contains('mob')&&!B.classList.contains('moblan')&&B.classList.contains('mobport'),'portrait: mob + mobport');
-Object.defineProperty(w,'innerWidth',{value:1400,configurable:true});Object.defineProperty(w,'innerHeight',{value:900,configurable:true});
+Object.defineProperty(w,'innerWidth',{value:1400,configurable:true});Object.defineProperty(w,'innerHeight',{value:900,configurable:true});w.dispatchEvent(new w.Event('resize'));
 M.apply();ok(!B.classList.contains('mob'),'Auto stays off on a big screen');
 S.mob='on';M.apply();ok(B.classList.contains('mob'),'On forces it');
-S.mob='off';coarse=true;Object.defineProperty(w,'innerWidth',{value:844,configurable:true});Object.defineProperty(w,'innerHeight',{value:390,configurable:true});M.apply();ok(!B.classList.contains('mob'),'Off forces it off');
+S.mob='off';coarse=true;w.matchMedia=w.matchMedia.bind(w);Object.defineProperty(w,'innerWidth',{value:844,configurable:true});Object.defineProperty(w,'innerHeight',{value:390,configurable:true});w.dispatchEvent(new w.Event('resize'));M.apply();ok(!B.classList.contains('mob'),'Off forces it off');
 S.mob='on';M.apply();
 ok(!!w.document.getElementById('mobmenu')&&!!w.document.getElementById('mobdrw')&&!!w.document.getElementById('mobinfo'),'menu, drawer button and info strip exist');
 // start a game

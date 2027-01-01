@@ -199,11 +199,11 @@ CHCRUN.trophy = function (k, o) {
   madTier = function (b, u, f) {
     f = mt.apply(this, arguments);
     try {
-      if (G && G.bs && b && u && b.at !== undefined && !priClean(u)) {
+      if (G && G.bs && b && u && b.at !== undefined) {
         var hit = inB(b).some(function (x) {
           return !x.dead && !noSeat(x.owner) && trophyHas(x.owner, "undead") && foe(x.owner, u.owner);
         });
-        if (hit) {
+        if (hit && !priClean(u)) {
           var i = MADTIERS.indexOf(f);
           if (i >= 0) return MADTIERS[Math.min(MADTIERS.length - 1, i + 1)];
         }
@@ -418,14 +418,15 @@ function trophyCardEl(dk) {
       was = null;
     try {
       was = document.querySelector("#handbar .hcard.tro");
-      if (was && typeof dcSnap === "function") sn = dcSnap(was);
+      /* only when the card is going: a picture of it on every redraw would cost too much */
+      if (was && was.dataset.deck !== trophyOf(acting) && typeof dcSnap === "function") sn = dcSnap(was);
     } catch (e) {}
     var r = rh.apply(this, arguments);
     try {
       var H = document.getElementById("handbar");
       if (H && !H.hidden && G && G.bs) {
         var dk = trophyOf(acting);
-        if (dk) H.appendChild(trophyCardEl(dk));
+        if (dk && PILEV === "hand") H.appendChild(trophyCardEl(dk));
       }
       var now = H && H.querySelector(".hcard.tro");
       if (sn && was && !(now && now.dataset.deck === was.dataset.deck) && TPLAST && TPLAST.k === acting && typeof dcPlay === "function") {

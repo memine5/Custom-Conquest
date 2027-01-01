@@ -390,10 +390,6 @@ var PADEMANDS = [
     },
   },
 ];
-/* cleaning a space takes two Conquest phases */
-function paTurns(df) {
-  return df.id === "capture" && crOn() ? 2 : df.turns;
-}
 function paDef(id) {
   return PADEMANDS.filter(function (d) {
     return d.id === id;
@@ -430,7 +426,7 @@ function paPostOne(k, forced) {
     r = paRollDemand(k, forced);
   if (!r) return null;
   var df = paDef(r.id),
-    d = { id: r.id, x: r.x, t0: G.turn, end: G.turn + paTurns(df) - 1, n: 0, b: null, fail: 0 };
+    d = { id: r.id, x: r.x, t0: G.turn, end: G.turn + df.turns - 1, n: 0, b: null, fail: 0 };
   s.dems.push(d);
   return d;
 }

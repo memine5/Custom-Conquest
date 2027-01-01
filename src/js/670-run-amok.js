@@ -42,6 +42,7 @@ function amokGo(ids, w) {
     u.moved = true;
     u.left = 0;
   });
+  abNote("amok", { at: w, from: from, o: o, d: us[0].def });
   var nm = us.length > 1 ? us.length + " " + def(us[0].def).name + "s" : def(us[0].def).name;
   log(F[o].name + "’s " + nm + " run" + (us.length > 1 ? "" : "s") + " amok into " + cells[w].name + "!");
   G.battles = G.battles || [];

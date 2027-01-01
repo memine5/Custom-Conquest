@@ -1006,6 +1006,14 @@ function watchTraps() {
         TFONE(e, i);
       });
       function TFONE(e, i) {
+        /* on the painted map the trap comes up and snaps shut first (998-map-things-move) */
+        var sn = i === undefined ? 0 : mtSnap(e);
+        if (sn) return void setTimeout(function () {
+          TFGO(e, i);
+        }, sn);
+        TFGO(e, i);
+      }
+      function TFGO(e, i) {
         L = L && L.isConnected ? L : pfxTop();
         try {
           mfsTrap(e);

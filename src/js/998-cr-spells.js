@@ -208,7 +208,7 @@ var CRSPELL = {
       var by = {};
       crCorGroups(L).forEach(function (g) {
         if (L.mins[g.n] || crRooted(g.n)) return;
-        by[g.n] = G.cr.hold[g.n] ? 2.7 : 1;
+        by[g.n] = 2.7;
       });
       return Object.keys(by).map(function (n) {
         var a = [+n].concat(cells[n].nb.filter(crCor));
@@ -226,7 +226,6 @@ var CRSPELL = {
       var r = (G.cr.root = G.cr.root || {});
       t.at.forEach(function (n) {
         r[n] = G.turn + 2;
-        delete G.cr.hold[n];
       });
       return t.at.length + (t.at.length === 1 ? " space" : " spaces") + " can’t be cleaned until turn " + (G.turn + 3) + ".";
     },
@@ -1000,7 +999,7 @@ function crObey() {
     us = us.filter(crCan);
     if (!us.length) return;
     if (at !== goal) {
-      var d = crDist([goal]);
+      var d = crWay([goal]);
       if (d[at] === undefined) return free();
       us = crWalk(us, d, crPace(us) + crFast(us), null, o.o === "dun" ? goal : -1);
       if (!us.length) return;

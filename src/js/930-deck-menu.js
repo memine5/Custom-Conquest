@@ -64,6 +64,7 @@
       var b = document.createElement("button");
       b.type = "button";
       b.className = "dkpo cxdeck" + (d.id === cur ? " on" : "");
+      b.dataset.dk = d.kind ? "" : d.id;
       b.style.borderColor = d.color || "";
       if (d.color) b.style.setProperty("--dc", d.color);
       if (deckGrad(d)) {

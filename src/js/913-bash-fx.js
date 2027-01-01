@@ -401,7 +401,7 @@ reg('fort',1.2,function(c,t){
     guardKind: guardKind,
     fn: FN,
     hit: HIT,
-    kit: { reg: reg, ELITE: ELITE, MELEE: MELEE, burst: burst, ring: ring, flash: flash, slash: slash, orb: orb, trail: trail, bolt: bolt, rock: rock, arcPos: arcPos, seg: seg, ez: ez, rnd: rnd, cl: cl, AX: AX, TX: TX, Y: Y },
+    kit: { reg: reg, ELITE: ELITE, MELEE: MELEE, burst: burst, ring: ring, flash: flash, slash: slash, orb: orb, trail: trail, bolt: bolt, rock: rock, arcPos: arcPos, seg: seg, ez: ez, rnd: rnd, cl: cl, spark: spark, AX: AX, TX: TX, Y: Y },
   };
 })();
 function bfxPlay(h, Atk, T, sp) {

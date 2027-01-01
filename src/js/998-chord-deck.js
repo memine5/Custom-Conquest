@@ -546,10 +546,12 @@ FXSPEC[chId("Tune")] = [];
     var f = FX[id];
     FX[id] = function (k) {
       var song = chSong(k),
+        n = chCount(k),
         r = f.apply(this, arguments);
       try {
         if (r === "" && G.cfxNext && G.cfxNext.cid === id) {
           var t = fxTier(id, G.cfxNext, "play");
+          G.cfxNext.x = Object.assign({ sg: song ? 1 : 0, c: n }, G.cfxNext.x); /* for the scene of the card */
           if (song) G.cfxNext.tier = t = Math.min(3, t + 1);
           CHMEM.dl = [0, 1200, 1900, 2700][t] || 1200; /* the chord note waits for the card's own effect sound */
         }

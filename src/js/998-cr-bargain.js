@@ -67,11 +67,16 @@ function crCleanSoon() {
   var m = PH.indexOf("Conquest"),
     C = G.cr;
   if (G.ph > m || (G.ph === m && C.step >= G.turn * 10 + m && !C.late && !(C.run && C.run.m === "conq"))) return 0;
-  var o = {};
+  var o = {},
+    foes = {};
   G.units.forEach(function (u) {
-    if (crTeam(u) && !crBld(u) && crCor(u.at) && C.hold[u.at]) o[u.at] = 1;
+    if (u.dead || u.cd) return;
+    if (noSeat(u.owner)) foes[u.at] = 1;
+    else if (crTeam(u) && !crBld(u) && !u.ag && !u.ph && crCor(u.at) && !crRooted(u.at)) o[u.at] = 1;
   });
-  return Object.keys(o).length;
+  return Object.keys(o).filter(function (n) {
+    return !foes[n];
+  }).length;
 }
 function crCleanLast() {
   var c = [G.cr.cl, G.cr.clp].filter(function (x) {

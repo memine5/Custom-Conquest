@@ -138,27 +138,30 @@ function handLock() {
 /* drawn cards stay up until their draw animation ends + 0.5s; height lock replaces the height tween */
 var HDRAW = {},
   HDRAWT = null;
+/* keeps the hand open and this card up for ms */
+function hdrawHold(d, ms) {
+  var key = d.dataset.key;
+  if (!key) return;
+  HDRAW[key + "|" + (d.getAttribute("data-card") || "")] = performance.now() + ms;
+  if (!d.classList.contains("hdraw")) {
+    var tr0 = d.style.transition;
+    d.style.transition = "none";
+    d.classList.add("hdraw");
+    void d.offsetWidth;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        d.style.transition = tr0;
+      });
+    });
+  }
+  hdrawSched();
+}
 (function () {
   var d0 = drawCardAnim;
   drawCardAnim = function (d, dk, dl, el2, first) {
     try {
       var key = d && d.dataset && d.dataset.key;
-      if (key) {
-        HDRAW[key + "|" + (d.getAttribute("data-card") || "")] =
-          performance.now() + Math.max(0, (+dl || 0) - (+el2 || 0)) + (DRAWDUR[dk] || 900) + 500;
-        if (!d.classList.contains("hdraw")) {
-          var tr0 = d.style.transition;
-          d.style.transition = "none";
-          d.classList.add("hdraw");
-          void d.offsetWidth;
-          requestAnimationFrame(function () {
-            requestAnimationFrame(function () {
-              d.style.transition = tr0;
-            });
-          });
-        }
-        hdrawSched();
-      }
+      if (key) hdrawHold(d, Math.max(0, (+dl || 0) - (+el2 || 0)) + (DRAWDUR[dk] || 900) + 500);
     } catch (e) {}
     return d0.apply(this, arguments);
   };

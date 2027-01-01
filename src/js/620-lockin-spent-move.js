@@ -27,7 +27,13 @@ function spentMark() {
     if (sp && !old) {
       var x = +t.getAttribute("data-x"),
         y = +t.getAttribute("data-y"),
-        g = el("g", { class: "spentb", "pointer-events": "none" }, t);
+        fg = t.classList.contains("figtok");
+      if (fg) {
+        /* a figure has its number at the bottom right: the badge goes to the left foot */
+        x -= 7.5 + 42 * t.__fig.z;
+        y = +t.getAttribute("data-ft") - 9;
+      }
+      var g = el("g", { class: "spentb", "pointer-events": "none" }, t);
       el("circle", { cx: x + 7.5, cy: y + 7.5, r: 4.6, fill: "#1d1a16", stroke: "#8d8576", "stroke-width": 0.8 }, g);
       var tx = el("text", { x: x + 7.5, y: y + 9.6, "text-anchor": "middle", style: "font-size:6px" }, g);
       tx.textContent = "⌛";

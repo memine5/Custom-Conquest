@@ -1,0 +1,6 @@
+/* Writes docs/card-art/sample-map.js from docs/map-art/sample.json: the small map the card scenes are drawn on, for the game (998-card-scenes.js needs the places, 998-card-previews.js also the land).
+   node scripts/make-sample-map.js */
+const fs = require("fs"), path = require("path"), D = path.join(__dirname, "../docs/"), M = JSON.parse(fs.readFileSync(D + "map-art/sample.json", "utf8"));
+const KD = { 0: "sleet", 74: "blood", 3: "nature", 79: "arcana" }, OC = Object.keys(KD).map((n) => M.cells[n].o), ST = { 0: "frost", 1: "blood", 2: "thorn", 3: "arcana" };
+const C = M.cells.map((q) => { const o = q.s ? 0 : OC.indexOf(q.o) >= 0 ? KD[Object.keys(KD)[OC.indexOf(q.o)]] : q.o || 0, r = Object.assign({}, q, { o, t: q.t === "plains" && ST[q.r] ? "h-" + ST[q.r] : q.t }); delete r.p; delete r.s; return r; });
+fs.writeFileSync(D + "card-art/sample-map.js", "/* Written by scripts/make-sample-map.js. SMAP = the middle of every space of the sample map: x, y, 1 = sea (998-card-scenes.js); SMAPC = its land for the Codex previews (998-card-previews.js), o = deck whose colour it has */\nvar SMAP = " + JSON.stringify(M.cells.map((q) => [q.p[0], q.p[1], q.s ? 1 : 0])) + ";\nvar SMAPC = " + JSON.stringify(C) + ";\n");

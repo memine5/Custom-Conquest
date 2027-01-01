@@ -112,7 +112,7 @@ function mevDrawOne(g, ev, strong) {
 function mevDrawMap() {
   var old = document.getElementById("mevlayer"),
     M = G && G.mev;
-  if (!M) {
+  if (!M || mtOn()) {
     if (old) old.remove();
     MEVSIG = "";
     return;

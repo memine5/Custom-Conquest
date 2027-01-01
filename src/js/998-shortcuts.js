@@ -91,7 +91,7 @@ function scBlock(t) {
   var ml = document.getElementById("menulist");
   if (ml && !ml.hidden) return 2;
   if (fxSt || RTSEL || RSEL || NET.spec || (G.win && G.win.over)) return 1;
-  for (var i = 0, c = ["pickbar", "chbar", "jbar", "bkbar", "ddbar", "spellbook", "trophypop", "mobsplit"]; i < c.length; i++) if (scVis(c[i])) return 1;
+  for (var i = 0, c = ["pickbar", "mpick", "chbar", "jbar", "bkbar", "ddbar", "spellbook", "trophypop", "mobsplit"]; i < c.length; i++) if (scVis(c[i])) return 1;
   return 0;
 }
 /* do the kingdoms this player plays still have something to do in this step (having cards to discard does not count) */
@@ -333,7 +333,7 @@ function scSettings(ov) {
 /* a new key is being chosen: returns true when the press was used up */
 function scCapture(e) {
   if (!SC.cap) return false;
-  var h = document.getElementById("helpov"),
+  var h = document.getElementById("setov"),
     k = scNorm(e);
   if (!document.getElementById("set-keys") || !h || h.hidden) {
     SC.cap = null;

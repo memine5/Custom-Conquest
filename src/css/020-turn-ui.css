@@ -1290,7 +1290,7 @@ body.mob #crwarn{padding:3px 10px;font-size:.76rem}body.mob #crbar:has(~.crcard)
 body.crplay #handbar,body.crplay:not(.crgodp) #buybox,body.crplay #sidehud,body.crplay #hud,body.crplay #tr-box,body.crplay #mobcards,body.crplay #mobrec,body.crplay #eliterow,body.crplay .crgift,body.crplay #tipline,body.crplay #mobtip{display:none!important}
 body.crplay .mapwrap{padding-bottom:0}
 body.inarena #crchb,body:has(#momov) #crchb,body:has(#momov) #crchp{visibility:hidden}
-body:has(#helpov:not([hidden])) #chbar{display:none!important}
+body:has(:is(#helpov,#setov):not([hidden])) #chbar{display:none!important}
 /* Corruption, step 5: a player as the god */
 .crvol{width:100%;min-height:34px;margin-top:6px;border-color:#6d38b8;background:#17101f;color:#d9c4f5;font-size:.84rem;justify-content:center;text-align:center}.crvol.on{background:#4a2380;border-color:#c79aff;color:#fff}.crvol:disabled{opacity:.75}
 #l-god{margin:4px 0 0;color:#cdb0ff}
@@ -1376,3 +1376,339 @@ body.mob.mobport #polwin .pwbtns{flex-wrap:wrap}
 #lm-diff span{font-size:.82rem;line-height:1.3;padding:3px 9px;border:1px solid var(--line);border-radius:11px;background:#17130b;color:var(--text)}
 #lm-back{display:block;width:100%;margin-top:8px}
 .crlob #lm-diff,.crlob #lm-back{display:none}
+/* a choice made on the map (998-map-choice) */
+#mpick{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:12px;background:rgba(10,8,5,.92);border:1px solid var(--gold);color:var(--text);padding:6px 12px;max-width:calc(100% - 16px);box-sizing:border-box;width:max-content;pointer-events:none}
+#mpick b{display:block}
+#mpick i{font-style:normal;font-size:.86em;opacity:.85}
+#mpick button{pointer-events:auto;min-height:30px;padding:2px 14px;flex:none}
+body.mob #mpick{padding:4px 10px;font-size:.88rem}
+body.mob #mpick button{min-height:44px;min-width:72px}
+/* the battle result while a battle is on screen: one narrow line */
+body.inarena #bsum{flex-wrap:nowrap;gap:12px;padding:3px 12px;pointer-events:none;white-space:nowrap;overflow:hidden}
+body.inarena #bsum>*{flex:none}
+body.inarena #bsum .bsl{flex:0 1 auto;flex-wrap:nowrap;min-width:0;overflow:hidden}
+body.inarena #bsum .bsrow{display:flex;gap:8px;align-items:center;flex:0 1 auto;min-width:0;overflow:hidden;padding:1px 7px}
+body.inarena #bsum .bsx{margin:0;overflow:hidden;text-overflow:ellipsis}
+body.inarena #bsum .bsbar{position:absolute;left:0;right:0;bottom:0;height:2px}
+/* figures instead of tokens (998-figures) */
+.figtok .fgemo{display:none}.figtok>.fghit{fill-opacity:0!important;stroke:none!important;animation:none!important;pointer-events:all}
+.figtok .fgring{pointer-events:none}.figtok.pkopt .fgring ellipse,.figtok.pkatk .fgring ellipse{stroke:#fff;stroke-width:3px}.figtok.rfopt .fgring ellipse{stroke:#7dffa0;stroke-width:3px}.figtok.rfsel .fgring ellipse{stroke:#38e06a;stroke-width:4px}
+.fgup{animation:fgup .2s ease-out}@keyframes fgup{0%{translate:0 2.5px}55%{translate:0 -3px}100%{translate:0 0}}
+.fgar{pointer-events:none}.fgarin{animation:fgarin .34s ease-out}@keyframes fgarin{0%{translate:0 -16px;opacity:0}55%{translate:0 0;opacity:1}76%{translate:0 -4px}100%{translate:0 0}}
+[data-tok].figtok.spent>*:not(.spentb){filter:none}[data-tok].figtok.spent>.fgimg{filter:grayscale(.7) brightness(1.12);opacity:.72}
+body.mob [data-tok].figtok{scale:1}
+/* the canvas for figures that act (998-figure-move): their token shows only what the canvas does not */
+#figcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.figtok.fgact>.fgimg,.figtok.fgmv>*:not(.fghit),[data-tok]:not(.figtok).fgact>*,[data-tok]:not(.figtok).fgmv>*{visibility:hidden}
+.figtok.hitflash circle{animation:none}
+#arena .figtok.arpkopt .fgring ellipse{stroke:#ffd84a;stroke-width:4px}#arena .figtok.arpkatk .fgring ellipse{stroke:#fff;stroke-width:4px}#arena .figtok.arfx .fgring ellipse{stroke:#7fd1ff;stroke-width:4px}
+#arena .figtok .arlbl{font-family:"Crimson Pro",serif}
+
+/* the painted map (998-map-look): pictures under #map, the old ground is hidden, the spaces stay as see-through shapes for clicks */
+#nmwrap{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#nmin{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
+#nmin canvas{position:absolute;display:block;max-width:none}#nmin .cshold{z-index:2}
+body.newmap .mapwrap{background:#0a2236}
+body.newmap #map{position:relative}
+body.newmap #map .oldmap,body.newmap #map .madet,body.newmap #map .maframe,body.newmap #map .cell>:not(.f){display:none!important}
+body.newmap #map .malandw{clip-path:none}
+body.newmap #map .cell .f{fill-opacity:0;stroke:none!important;filter:none!important;animation:none!important}
+body.newmap #map .cell:hover .f{stroke:#fff3cf!important;stroke-width:2.4px!important;stroke-opacity:.9}
+body.newmap.fxpick #map .cell:not(.fxok):hover .f{stroke-opacity:.3}
+body.newmap.panning #map .cell:hover .f,body.newmap.camslide #map .cell:hover .f{stroke:none!important}
+body.newmap #map #erlayer{display:none}
+body.newmap .mapwrap:has(>#map.glitch) #nmwrap{animation:mapGlitch .7s steps(1,end)}
+body.mob.inarena #nmwrap{visibility:hidden}
+/* ===== New cards (998-deck-cards.js): the card is a picture (canvas dcb behind, dct in front), its words and buttons stay on the page ===== */
+.hcard.dlc{position:relative;isolation:isolate;background:none!important;border:0!important;border-radius:6px;overflow:visible!important;padding:var(--dpad)!important;gap:3px!important;color:var(--dt);cursor:default}
+.hcard.dlc:not(.cslive,.chcont,.archon){box-shadow:none!important}
+.hcard.dlc:not(.chcont)::before,.hcard.dlc::after{content:none!important}
+.hcard.dlc>canvas{position:absolute;pointer-events:none;max-width:none}
+.hcard.dlc>.dcb{z-index:-1}.hcard.dlc>.dct{z-index:2}
+.hcard.dlc>b{display:block;font-family:var(--df);font-weight:var(--dw);font-size:var(--ds);line-height:1.05;letter-spacing:0;color:var(--dn);text-shadow:var(--dsh);margin:0;padding:0 var(--dou) 0 var(--din)!important}
+.hcard.dlc .hph{color:var(--dp);font:700 8px/1.2 ui-monospace,monospace;letter-spacing:0;padding:0 var(--dou) 0 var(--din)}
+.hcard.dlc .ht{color:var(--dt);font:500 12.4px/1.17 "Alegreya Sans",sans-serif}
+.hcard.dlc .ht .ctab{border-color:color-mix(in srgb,var(--dt) 35%,transparent)}
+.hcard.dlc .ht .ctab>b{display:inline;margin-right:5px;font:700 12px/1.1 "Alegreya Sans",sans-serif;color:var(--dn);text-shadow:none;padding:0!important}
+.hcard.dlc .ht b:not(.ctab>b){padding:0!important;margin:0;font:inherit;font-weight:700}
+.hcard.dlc .seals>*{background:#1c1712!important;opacity:1}
+.hcard.dlc .ht .ctab{color:color-mix(in srgb,var(--dt) 78%,transparent)}.hcard.dlc .ht .ctab.lit{color:var(--dt);font-weight:700;text-shadow:none}.hcard.dlc .ht .ctab.lit>b{color:var(--dn)}
+.hcard.dlc .hb button{text-align:center;justify-content:center}
+.hcard.dlc .hq{color:var(--dp);font-family:"Alegreya Sans",sans-serif;border-top-color:color-mix(in srgb,var(--dt) 25%,transparent)}
+.hcard.dlc .hval,.hcard.dlc .hbonus{color:var(--dt);font-family:"Alegreya Sans",sans-serif}
+.hcard.dlc .hval{background:color-mix(in srgb,var(--dt) 14%,transparent);border-color:color-mix(in srgb,var(--dt) 45%,transparent)}
+.hcard.dlc .hb{padding-right:var(--dbr);gap:6px;margin-top:auto;padding-top:calc(5px + var(--dft))}
+.hcard.dlc :is(.hb button,button.cd1){background:none!important;border:0!important;box-shadow:none!important;color:var(--db)!important;font:700 11.5px/1 "Alegreya Sans",sans-serif;min-height:21px!important;padding:0 3px var(--dby)!important;text-shadow:none;border-radius:5px;margin:0}
+.hcard.dlc :is(.hb button,button.cd1):disabled{opacity:.5}
+.hcard.dlc :is(.hb button,button.cd1):not(:disabled):hover{background:rgba(255,255,255,.2)!important}
+.hcard.dlc.dlk-oath>b::first-letter{font-size:0;color:transparent}
+.hcard.dlc.dlk-stone>b{text-transform:uppercase}
+.hcard.dlc.nop:not(:hover,:focus-within,.hdraw,.cslive),.hcard.dlc.hsil{filter:grayscale(1) brightness(.72)!important}
+.handbar:not(:hover):not(:focus-within):not(.hdo):not(.hcs) .hcard.dlc{translate:0 0}
+.hcard.dlhid{visibility:hidden!important}
+.dealcv{position:fixed;pointer-events:none;z-index:97}
+:is(#pickbar,#fxtiles,#chbar,#jbar,#bkbar) :has(>.hcard.dlc){padding:18px 8px 14px;gap:14px}
+body.mob.moblan.mobhcol #handbar{overflow-x:hidden!important}
+.hcard.dlc .hph{text-transform:uppercase}
+
+/* ===== Deck screen (998-deck-screen.js): body.dlook, colours --ka titles, --kt text, --kb buttons, --ktab / --kon tabs, --kst strip words, --knx Next ===== */
+:where(.dskb){position:relative}
+.dskb{isolation:isolate}
+.dskcv{position:absolute!important;left:-26px;top:-26px;z-index:-1;pointer-events:none;max-width:none!important;margin:0!important}
+#dskhand{overflow:hidden;pointer-events:none;top:0}
+#dskhand .dskcv{position:absolute!important;left:-26px;top:0;z-index:0}
+body.dlook{--mt:color-mix(in srgb,var(--kt) 74%,transparent)}
+body.dlook :is(.top,.side,#handbar){color:var(--kt);font-family:"Alegreya Sans",system-ui,sans-serif}
+body.dlook :is(.top,.side,#handbar) :is(.hint,.hint2,.phelp,.muted){color:var(--mt)}
+body.dlook :is(.dsk-btn,.dsk-tab,.dsk-next,.dsk-step,.dsk-gold,.dsk-panel,.dsk-head,.dsk-ground){background:none!important;border:0!important;box-shadow:none!important;outline-offset:3px}
+body.dlook .dsk-head{z-index:3}
+body.dlook :is(.top h1,.turnbar b,.side .card h2,.side .card h3,.side summary h2,.side summary b){font-family:var(--kf);font-weight:var(--kw);color:var(--ka);letter-spacing:.01em}
+body.dlook.dlup :is(.top h1,.turnbar b,.side .card h2,.side .card h3,.side summary h2,.dsk-next){text-transform:uppercase}
+body.dlook .top h1{text-shadow:0 2px 0 rgba(0,0,0,.5);font-size:1.4rem}
+body.dlook .turnbar b{font-size:1.18rem;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+body.dlook .dsk-btn{color:var(--kb)!important;font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;text-shadow:none;justify-content:center;text-align:center;border-radius:4px}
+body.dlook .dsk-btn :is(small,span,b){color:inherit}
+body.dlook .dsk-btn.dskof{color:#d6d0c8!important;opacity:1;cursor:default}
+body.dlook .dsk-btn.dskof :is(img,svg){opacity:.6}
+body.dlook .dsk-tab{color:var(--ktab)!important;font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;opacity:1;text-shadow:none;letter-spacing:0;text-transform:none}
+body.dlook .dsk-tab:is(.on,[aria-selected=true]){color:var(--kon)!important}
+body.dlook .dsk-next{color:var(--knx)!important;font-family:var(--kf);font-weight:var(--kw);text-shadow:var(--knxs);justify-content:center;text-align:center;line-height:1.1;letter-spacing:.01em}
+body.dlook .dsk-next.dskof{color:#d6d0c8!important;text-shadow:none;opacity:1}
+body.dlook .dsk-next :is(.wtx,.wtn,.wtc,.umn){font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;text-transform:none}
+body.dlook .phases{gap:0}
+body.dlook .dsk-step{height:32px;min-height:32px;padding:0 13px 0 22px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.94rem;color:#cfc4b4;white-space:nowrap}
+body.dlook .dsk-step.on{color:var(--knx);font-size:1rem}
+body.dlook .dsk-step.on~.dsk-step{color:#a79d92}
+body.dlook #phases .ph .phsub{display:none}
+body.dlook #hud{gap:8px;align-items:center}
+body.dlook .dsk-gold{height:27px;padding:0 11px 0 32px;font-size:.88rem;font-weight:800;color:#fff3cf;white-space:nowrap}
+body.dlook .dsk-gold.on{height:40px;padding:0 14px 0 50px;font-size:1.3rem}
+body.dlook .dsk-gold .dot{display:none}
+body.dlook .dsk-gold .inc{color:#9fe08a;font-weight:700;margin-left:0}
+body.dlook .sidehud{border:0;padding:12px 14px 6px}
+body.dlook .side>.tabs{border:0;gap:10px;padding:6px 16px 10px;overflow:visible}
+body.dlook .side>.tabs>button{min-height:36px;padding:7px 12px 6px;font-size:.98rem}
+body.dlook .panes{padding:8px 14px 16px}
+body.dlook .panes>div{gap:15px}
+body.dlook .dsk-panel{padding:17px 20px}
+body.dlook .dsksel{outline:2.5px solid #ffe08a!important;outline-offset:2px;border-radius:6px}
+body.dlook .actas{padding:2px 8px;min-height:36px}
+body.dlook .actas select{background:none;border:0;min-height:30px;padding:2px 2px;color:var(--kb);font:700 1rem "Alegreya Sans",system-ui,sans-serif}
+body.dlook .actas option{background:#17130b;color:#f0e6d0}
+body.dlook .actas .dot{border-width:3px}
+body.dlook .side .dsk-btn{padding-left:10px;padding-right:10px;font-size:.98rem}
+body.dlook .panes :is(input,select,textarea){background:rgba(0,0,0,.42);border:1.5px solid var(--krim);border-radius:6px;color:var(--kt);font-family:"Alegreya Sans",system-ui,sans-serif}
+body.dlook .panes option{background:#17130b;color:#f0e6d0}
+/* the hand area */
+body.dlook #handbar{background:none;border:0}
+body.dlook #handbar .hempty{color:var(--kst);text-shadow:var(--ksts);align-self:center;font-size:1rem}
+.dskin{color:var(--kst)}
+body.dlook .dskin :is(.pvtabs,.hfull,.hcnt,.hfull b,.manabar,.oathbar,.songbar,.eclbar,.patronbar){position:relative!important;inset:auto!important;max-width:none}
+body.dlook .dskin .pvtabs{display:flex;gap:9px;margin:0!important;padding:0!important;background:none!important}
+body.dlook .dskin .pvtab{font-size:.92rem;padding:7px 11px 6px;border-radius:0}
+body.dlook .dskin .hfull{display:flex!important;flex-direction:column;align-items:flex-start;gap:1px;width:auto;flex-wrap:nowrap}
+body.dlook .dskin .hcnt{color:var(--kst);text-shadow:var(--ksts);font-weight:700;font-size:.9rem;line-height:1.2;white-space:nowrap}
+body.dlook .dskin .hfull b{font-size:.78rem;line-height:1.2;padding:0 7px;border-radius:4px}
+body.dlook :is(.manabar,.oathbar,.songbar,.eclbar,#dskoff){width:var(--kbw);height:52px;flex:none;zoom:.84}
+body.dlook #dskorn{width:92px;height:52px;flex:none;zoom:.84;position:relative}
+body.dlook :is(.manabar,.oathbar,.songbar,.eclbar)>:not(.dskcv,.oathpill,.arn){position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+body.dlook .manabar .arm{left:20px;top:26px}
+body.dlook .manabar .arn{position:absolute;left:66px;top:19px;font:800 17px/1.1 "Alegreya Sans",sans-serif;color:#f4efff}
+body.dlook .oathbar .oathpill{position:absolute!important;left:200px!important;right:18px!important;top:4px!important;bottom:6px!important;display:flex;align-items:center;justify-content:center;text-align:center;padding:0;border:0;background:none;color:#4a2f08;font:700 13px/1.12 "Alegreya Sans",sans-serif;overflow:hidden}
+body.dlook .oathbar .oathpill :is(b,i){display:none}
+body.dlook .oathbar .oathpill.ok{color:#1e6b1c}
+@media(min-width:821px){
+body.dlook:not(.mob) #handbar{padding-top:56px}
+body.dlook:not(.mob) .dskrow{position:sticky;left:0;width:0;height:0;flex:none;align-self:flex-start;margin:0 4px 0 -12px;z-index:5}
+body.dlook:not(.mob) .dskin{position:absolute;left:0;top:-47px;width:var(--dskw,100%);box-sizing:border-box;padding:0 18px;height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+}
+@media(min-width:1000px){
+body.dlook:not(.mob) .top{min-height:96px;padding:9px calc(clamp(180px,19vw,264px) + 34px) 9px 20px;align-content:center;gap:6px 14px}
+body.dlook:not(.mob) .turnbar{flex:none;flex-wrap:nowrap}
+body.dlook:not(.mob) :is(#tipline:not([hidden]),.phelp:not([hidden])){flex:1 1 270px;min-width:0;font-size:.84rem;line-height:1.2}
+body.dlook:not(.mob) #tipline button{flex:none}
+body.dlook:not(.mob) #nxcol{position:absolute;right:18px;top:12px;bottom:14px;width:clamp(180px,19vw,264px);gap:8px}
+body.dlook:not(.mob) #nextph{flex:1;padding:0 18px;font-size:1.22rem;flex-wrap:wrap;align-content:center;gap:4px 8px}
+}
+body.dlook .batch{border:0;overflow:visible;gap:7px}
+body.dlook .batch button{border-radius:8px;font-size:.86rem;padding:3px 9px}
+body.dlook .dskin{gap:12px}
+body.dlook .dskin :is(.manabar,.oathbar,.songbar,.eclbar,.patronbar,#dskoff,#dskorn){order:0}
+body.dlook .dskin .hfull{order:1;min-width:76px}
+body.dlook .dskin .pvtabs{order:2;flex:none}
+body.dlook .dskin .pvtab{white-space:nowrap}
+body.dlook .patronbar{display:flex;gap:10px;flex-wrap:nowrap;align-items:center;min-width:0}
+body.dlook .patronbar>b{display:none}
+body.dlook .patronbar .pan{color:var(--kst);font-weight:700;white-space:nowrap}
+body.dlook .patronbar .pad{width:var(--kbw);height:52px;zoom:.84;flex:0 1 var(--kbw);min-width:190px;box-sizing:border-box;border:0;border-radius:0;background:none;opacity:1;color:#3c2450;font:700 14px/1.12 "Alegreya Sans",sans-serif;padding:3px 48px 7px 16px;display:block;overflow:visible;align-content:center}
+body.dlook .patronbar .pad i{opacity:.85}
+@media(max-width:1439px){body.dlook:not(.mob) .top h1{font-size:1.12rem}body.dlook:not(.mob) #nextph{font-size:1.12rem;padding:0 14px}}
+@media(max-width:1239px){
+body.dlook:not(.mob) :is(.dsk-btn,.dsk-tab,.dsk-next)::after{display:none!important}
+body.dlook:not(.mob) .dskin{padding:0 10px;gap:8px}
+body.dlook:not(.mob) .dskin :is(.manabar,.oathbar,.songbar,.eclbar,.pad,#dskoff,#dskorn){zoom:.7}
+body.dlook:not(.mob) .dskin .pvtabs{gap:5px}
+body.dlook:not(.mob) .dskin .pvtab{padding:7px 7px 6px;font-size:.86rem}
+body.dlook:not(.mob) .dskin .hcnt{white-space:normal}
+}
+/* phones: tabs, then bar, count and Close; the cards below */
+body.dlook.mob.mobhandopen #handbar,body.dlook.mob.moblan.mobhcol #handbar{background:none!important;border:0}
+body.dlook.mob.mobport.mobhandopen #handbar{padding-top:102px}
+body.dlook.mob.mobport.mobhandopen #handbar:has(.oathpill){padding-top:126px}
+body.dlook.mob.mobport .dskrow{position:sticky;left:0;width:0;height:0;flex:none;align-self:flex-start;margin:0 0 0 -8px;z-index:5}
+body.dlook.mob.mobport .dskin{position:absolute;left:0;top:-88px;width:var(--dskw,100%);box-sizing:border-box;padding:0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px}
+body.dlook.mob.mobport.mobhandopen #handbar:has(.oathpill) .dskin{top:-112px}
+body.dlook.mob .dskin .pvtabs{order:0;flex:1 1 100%;gap:6px}
+body.dlook.mob .dskin .pvtab{min-height:36px!important;font-size:.88rem;padding:6px 8px}
+body.dlook.mob .dskin :is(.manabar,.oathbar,.songbar,.eclbar,#dskoff){order:1;width:min(var(--kbw),222px);zoom:.8}
+body.dlook.mob #handbar .dskin .patronbar{order:1;gap:5px;flex:0 1 auto;font-size:.72rem}
+body.dlook.mob .dskin .patronbar .pad{width:210px;flex:0 1 210px;zoom:.8;font-size:13px}
+body.dlook.mob .dskin .hfull{order:2;min-width:0}
+body.dlook.mob .dskin .hcnt{white-space:normal;font-size:.8rem;max-width:84px}
+body.dlook.mob .dskin .hfull b{max-width:100px;white-space:normal;font-size:.68rem}
+body.dlook.mob .dskin .oathbar{margin-bottom:22px}
+body.dlook.mob .oathbar .oathpill{left:6px!important;right:auto!important;top:51px!important;bottom:auto!important;color:var(--kst);text-shadow:var(--ksts);white-space:nowrap;overflow:visible;font-size:15px}
+body.dlook.mob.mobport #mobhx{top:calc(var(--mobpan) + 54px);white-space:nowrap;padding:4px 12px;min-height:36px!important}
+body.dlook.mob.moblan.mobhcol .dskrow{position:sticky;top:0;z-index:5;margin:0 -6px;flex:none}
+body.dlook.mob.moblan.mobhcol .dskin{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;padding:14px 10px 6px;background:var(--kmid,#2a2016)}
+body.dlook.mob .hud{gap:6px}
+body.dlook.mob .hud .dsk-gold{height:26px;padding:0 9px 0 31px;font-size:.84rem}
+body.dlook.mob .hud .dsk-gold.on{height:34px;padding:0 11px 0 43px;font-size:1.08rem}
+body.dlook.mob.mobport .top #sidehud{flex:1 1 0;padding:0}
+body.dlook.mob .top .hud{padding:5px 4px}
+body.dlook.mob #mobl-next{padding:2px 24px!important}
+body.dlook.mob .side #buy .dsk-btn{font-size:.92rem;padding-left:7px;padding-right:7px}
+body.dlook[data-look=eclipse] :is(.batch,#ovcol,.ctrl){gap:14px}
+body.dlook.mob .dsk-step{height:32px;min-height:32px;padding:0 9px 0 17px;font-size:.84rem}
+body.dlook.mob.mobport.mobpan .side{border:0}
+body.dlook.mob .side>.tabs{background:none!important;padding:10px 14px 8px!important;gap:10px!important}
+body.dlook.mob .actas .dot{display:inline-block}
+body.dlook.mob .dskin .patronbar{position:relative!important}
+body.dlook.mob .dskin .patronbar .pan{position:absolute!important;left:84px;bottom:9px;font-size:.7rem;line-height:1;color:var(--kt);z-index:2;pointer-events:none}
+body.dlook.mob.mobport #mobhx{font-size:.84rem;padding:4px 10px}
+/* what sticks out of a piece (glow, vines, tendrils) never makes the page wider or longer than the window */
+body.dlook .app{overflow:clip}
+body.dlook :is(.dskb,.ph){transition:none}
+body.dlook.mob .dsk-next .umw{gap:4px;font-size:.8rem}
+/* ===== Pop-ups, menus, Codex and lobby in the look of a deck (998-deck-popups.js): .dlp = a box with its own colours, .dlpi = its frame is painted ===== */
+.dlp{--mt:color-mix(in srgb,var(--kt) 74%,transparent);color:var(--kt);font-family:"Alegreya Sans",system-ui,sans-serif}
+.dlp :is(.hint,.hint2,.muted,.role,.sub,small){color:var(--mt)}
+.dlp:is(.dlp-pop,.dlp-panel,.dlp-seat,.dlp-tile,.dlp-tip,.dlp-ground){background:linear-gradient(var(--kg0),var(--kg1));border:2px solid var(--krim);border-radius:8px;box-shadow:0 0 0 2px #120a10,0 10px 30px rgba(0,0,0,.55)}
+.dlp.dlpi{background:none!important;border-width:2px!important;border-style:solid!important;border-color:transparent!important;border-radius:0;box-shadow:none!important}
+.dlp :is(h1,h2,h3,h4,.cxtitle,.pkhd b,.uphead b,.gset>h2,.gset>summary){font-family:var(--kf);font-weight:var(--kw);color:var(--ka);letter-spacing:.01em}
+.dlp.dlup :is(h1,h2,h3,.cxtitle){text-transform:uppercase}
+.dlp :is(.dsk-btn,.dsk-tab,.dsk-next){background:none!important;border:0!important;box-shadow:none!important;outline-offset:3px;transition:none}
+.dlp .dsk-btn{color:var(--kb)!important;font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;text-shadow:none;justify-content:center;text-align:center;letter-spacing:0;text-transform:none}
+.dlp .dsk-btn :is(small,span,b){color:inherit}
+.dlp .dsk-btn.dskof{color:#d6d0c8!important;opacity:1;cursor:default}
+.dlp .dsk-tab{color:var(--ktab)!important;font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;text-shadow:none;letter-spacing:0;text-transform:none}
+.dlp .dsk-tab[aria-selected=true]{color:var(--kon)!important}
+.dlp .dsk-next{color:var(--knx)!important;font-family:var(--kf);font-weight:var(--kw);text-shadow:var(--knxs);justify-content:center}
+.dlp .dsk-next.dskof{color:#d6d0c8!important;text-shadow:none;opacity:1}
+.dlp .dsksel{outline:2.5px solid #ffe08a!important;outline-offset:2px;border-radius:6px}
+.dlp :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea,.dkbtn,.clbtn){background:rgba(0,0,0,.42);border:1.5px solid var(--krd);border-radius:6px;color:var(--kt);font-family:"Alegreya Sans",system-ui,sans-serif}
+.dlp :is(input,select,textarea,.dkbtn,.clbtn):hover:not(:disabled){border-color:var(--krim)}
+.dlp input[type=checkbox],.dlp input[type=range]{accent-color:var(--krim)}
+.dlp option{background:#17130b;color:#f0e6d0}
+/* room for the frame */
+.dlp-pop.dlp{padding:20px 22px}
+.dlp-panel.dlp.dlp{padding:15px 17px}
+.dlp-tile.dlp{padding:12px 16px}
+.dlp-seat.dlp{padding:18px 20px}
+.dlp-tip.dlp{border-width:2px}
+/* main menu */
+#menu .mp.dlp{padding:34px 40px 26px;gap:15px}
+#menu .mp h1{font-size:2rem}
+#menu .dsk-btn{min-height:46px}
+#menu .big.dsk-btn{font-size:1.15rem;min-height:52px}
+#menu .mhelp{gap:16px}
+#menu .mrow{gap:14px}
+.dlpop #menu .sandbtn{color:var(--ka);border:1.5px dashed var(--krim);background:var(--kg1);border-radius:8px}
+/* Codex, Settings and other big windows */
+.hpnl.dlp{padding:16px 14px 18px}
+.dlp .hphd{background:none;border:0;padding:8px 14px 6px}
+.dlp .hphd h2{font-size:1.45rem}
+.dlp .hptabs{border:0;gap:9px 8px;padding:8px 14px 12px}
+.dlp .hptabs .dsk-tab{padding:8px 11px 6px;min-height:36px;font-size:.94rem}
+.dlp :is(#hp-body,#set-scr,#io-body){scrollbar-color:var(--krd) transparent;border-top:1.5px solid var(--krd)}
+#set-scr{overflow-y:auto}
+.dlp #hp-body .hwnav{background:var(--kg1);border-color:var(--krd);gap:9px;padding:10px 2px 12px}
+.dlp .hpnav .dsk-btn{font-size:.86rem;min-height:32px;padding:3px 10px}
+.dlp #hp-body :is(.hwcard,.hwstart){background:rgba(0,0,0,.26);border:1px solid var(--krd);border-left:4px solid var(--krim);border-radius:6px}
+/* lobby */
+.lp .scrow{display:contents}
+.lp .scmini{display:none}
+.dlpop .lp .scrow{display:flex;gap:9px;align-items:flex-start}
+.dlpop .lp .sctx{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.dlpop .lp .scmini:not(:empty){display:block;flex:none;width:62px;height:88px;position:relative}
+.scmini .hcard{position:absolute!important;left:0;top:0;width:138px!important;height:196px;min-height:0;transform:scale(.45);transform-origin:0 0;margin:0;pointer-events:none;box-sizing:border-box}
+.lp .sc.dlp{border-top:2px solid transparent;padding:19px 20px 18px}
+.lp .sc.dlp .who{font-family:var(--kf);font-weight:var(--kw);color:var(--ka)}
+.lp .sc.dlp .who .dot{box-shadow:0 0 0 2px #120a10}
+.lp .sc.dlp.lk{box-shadow:0 0 18px 2px color-mix(in srgb,var(--krim) 55%,transparent)!important}
+#l-start.dsk-next{min-width:190px;min-height:52px;font-size:1.15rem;padding:4px 26px}
+.lp .lhr:has(.dsk-btn){gap:12px 16px}
+.cxdeck.dlp[open] summary b{font-family:var(--kf);font-weight:var(--kw);color:var(--ka);font-size:1.35rem}
+.dlp .cxdeck.dlp .hpth b,.dlp .cxcard .hpth b{color:var(--ka)}
+.cxdeck.dlp{margin:12px 0}
+.cxcard.cxtwo{display:flex;gap:18px;padding:14px 0}
+.cxshow{flex:none;width:138px;min-height:200px}
+.cxshow .hcard{width:138px;height:200px;margin:0;box-sizing:border-box}
+.cxbody{flex:1;min-width:0}
+body.mob .cxshow{width:104px;min-height:150px}
+body.mob .cxshow .hcard{transform:scale(.75);transform-origin:0 0}
+/* battle window: both halves of the frame around a calm middle */
+.arena.dlp{padding:13px 12px 12px;box-sizing:border-box;background:linear-gradient(var(--kg0),var(--kg1))}
+.arena.dlp .arhd{background:rgba(8,6,5,.78);border-bottom:1.5px solid var(--krd);color:var(--ka);font-family:var(--kf)}
+.arena.dlp .arhd b{font-weight:var(--kw)}
+.arena.dlp .arhd .art{color:var(--mt);font-family:"Alegreya Sans",system-ui,sans-serif}
+.arena.dlp .arhd .arr{color:var(--kt);font:700 .9rem "Alegreya Sans",system-ui,sans-serif}
+body.mob.inarena .arena.dlp{padding:12px 10px 10px}
+.upop .uphead b{font-variant:normal;text-transform:none}
+.cxcard.cxtwo{gap:30px;padding:26px 0 26px 14px}
+.cxshow .hcard{height:auto;min-height:200px}
+.trophylist.trophylist .bossrow{gap:26px 34px;padding:16px 0}
+.dlp-panel.dlp:not(.gset,.mprev){padding:15px 17px!important}
+.dlp.dlp .pkhd.pkhd b{font-family:var(--kf)!important;font-weight:var(--kw);color:var(--ka)!important;font-size:1.05rem}
+.dlp .pkhd span{color:var(--mt)!important}
+body.mob .dlp .hphd{background:var(--kg0)}
+body.mob.mobport.mobdock .dlp .pkrow .hcard.dlc{flex:0 0 auto;width:calc(50% - 14px)!important;min-width:0;margin:10px 3px}
+/* nothing lies over the Codex or Settings */
+body:has(:is(#helpov,#setov):not([hidden])) :is(#pickbar,#fxtiles,#jbar,#bkbar,#pkbar,.cpstack,#cpstack){visibility:hidden}
+@media(max-width:600px){
+#menu .mp.dlp{padding:26px 26px 20px;margin-bottom:62px}
+.cxcard.cxtwo{display:flow-root;padding:18px 0}
+.cxcard.cxtwo .cxshow{float:left;margin:8px 22px 6px 8px}
+.arena.dlp .arhd{padding:2px 8px;min-height:36px;gap:8px}
+.arena.dlp .arhd b{font-size:.95rem;white-space:nowrap}
+.arena.dlp .arhd .art{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arena.dlp .arhd .arr{white-space:nowrap;font-size:.8rem}
+}
+.dlp.dlpi.dlpt.dlpt{background:linear-gradient(var(--kg0),var(--kg1)) padding-box!important}
+.cxcard .cxprev{clear:both}
+#spellbook.arnew .argrid{gap:22px 20px;padding:16px 10px 20px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+#spellbook.arnew .artile.dlc{background:none!important;border:0!important;width:auto;margin:0;gap:3px;min-height:150px}
+#spellbook.arnew .artile.off{opacity:1;filter:grayscale(.75) brightness(.75)}
+#spellbook.arnew .artile .ht{font-size:.76rem;line-height:1.28;margin:2px 0}
+#spellbook.arnew .artile .hph{font-size:.62rem;color:inherit;opacity:.75}
+#spellbook.arnew .artile em{color:inherit;font-weight:700}
+#spellbook.arnew .arc{top:-9px;right:-7px;min-width:30px;padding:4px 7px;font:700 .9rem "Alegreya Sans",sans-serif;background:#2b1f9e;border:2px solid #d9c8ff;box-shadow:0 0 0 2px #120a2a;z-index:3}
+#spellbook .arbox.dlp{padding:18px 20px}
+#spellbook.arside:has(.dlp){background:#150b38;border-left:0}
+#spellbook .arbox.dlp .arhead b{font-family:var(--kf);font-weight:var(--kw);color:var(--ka);font-size:1.3rem}
+#spellbook .arbox.dlp .arhead span{color:var(--kt)}
+#rulesov .lp.dlp{background:none;border:0;padding:0;box-shadow:none}
+.dkpo.dlp-tile.dlp{padding:14px 18px;margin:0}
+.dkpo.dlp b,.dkpo.dlp strong{color:var(--ka)}
+.dkpo.dlp.on{box-shadow:0 0 0 2px #ffe08a!important}
+.dkpo.dlp:hover{filter:brightness(1.15)}
+/* the small window for a card played outside the view (998-card-cam): ground, map and scene are three layers */
+#dmgcam .dcbox{position:relative;overflow:hidden;background:#0b0906}
+#dmgcam .dcbox svg{background:none;aspect-ratio:auto;height:100%;position:absolute;inset:0}
+#dmgcam .dcbox canvas{position:absolute;inset:0;width:100%;height:100%}
+#dmgcam.dccard{width:min(430px,56%)}
+[data-ar]:not(.figtok).fgact>*{visibility:hidden}
+/* Codex: the new scene of a card (Request KL) */
+.cxprev.cxnew{max-width:340px}
+.cxprev.cxnew canvas{display:block;width:100%;height:auto}
+.cxprev.cxnew .cxpc:empty{display:none}

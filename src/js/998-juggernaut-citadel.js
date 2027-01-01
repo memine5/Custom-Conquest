@@ -60,6 +60,7 @@ function doJMode(k, it) {
   u.jsw = G.turn;
   u.left = mvOf(u);
   log(F[k].name + "’s Juggernaut switches to " + (u.jm === "art" ? "Artillery" : "Ram") + " mode.");
+  abNote("jswitch", { at: u.at, o: u.owner, d: u.def, v: u.jm === "art" ? 0 : 1 });
   return "";
 }
 /* Ram: destroy enemy constructions and castles in the space at the start of combat */

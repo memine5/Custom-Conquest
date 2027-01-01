@@ -13,7 +13,7 @@ for(const p of [H,B])await p.evaluate(()=>document.querySelectorAll('#lobby .rdy
 for(const p of [H,B])await p.evaluate(()=>{const k=document.querySelector('#intro .iskip');if(k)k.click()});await H.waitForTimeout(400);
 const g=(p,f,x)=>p.evaluate(f,x),w=n=>H.waitForTimeout(n||350),sync=async()=>{await g(H,()=>{RealmDebug().perform({a:'allyreq',to:2});RealmDebug().applyIntent(1,{a:'log'});const G=RealmDebug().G;G.gold[1]+=0;RealmCr.sync()});await w()};
 ok(await g(B,()=>!!RealmDebug().G.cr&&RealmDebug().G.cr.hearts.length===2&&RealmDebug().G.ally.length===1),'the guest has two Hearts and one ally');
-ok(await g(B,()=>!!document.querySelector('#crlayer path')&&!!document.getElementById('crbar')),'and sees the corruption and the bar');
+ok(await g(B,()=>(!!document.querySelector('#crlayer path')||RealmMapThings.on()&&RealmMapThings.st.L.builds.some(x=>x.k==='corrupt'))&&!!document.getElementById('crbar')),'and sees the corruption and the bar');
 const S={H,Gp:B};await toPh(S,'Move');
 // gold
 await g(H,()=>{RealmDebug().G.gold[1]=20;RealmDebug().G.gold[2]=15});await sync();

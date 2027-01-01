@@ -261,6 +261,7 @@ function doAscDisguise(k, uid, d) {
   })[0];
   if (!u || !kw(u, "shape shift")) return "That unit cannot shape shift.";
   if (!d) {
+    disNote(u);
     delete u.gl;
     log("🐙 " + F[k].name + "’s " + def(u.def).name + " drops its disguise.");
     return "";
@@ -272,7 +273,9 @@ function doAscDisguise(k, uid, d) {
   return "";
 }
 function ascUnmask(u) {
-  if (u && ASCI[u.def] && u.gl) delete u.gl;
+  if (!u || !ASCI[u.def] || !u.gl) return;
+  disNote(u);
+  delete u.gl;
 }
 (function () {
   var dh = dealHit;
@@ -528,7 +531,7 @@ var ASCMIN = { t: -1, open: false };
         });
         if (!us.length || !us[0].wor) continue;
         var ci = g.querySelector("circle"),
-          rr = ci ? +ci.getAttribute("r") || 9.5 : 9.5,
+          rr = g.hasAttribute("data-tp") ? +g.getAttribute("data-y") - g.getAttribute("data-tp") - 2 : ci ? +ci.getAttribute("r") || 9.5 : 9.5,
           x = +g.getAttribute("data-x"),
           y = +g.getAttribute("data-y"),
           t = el(

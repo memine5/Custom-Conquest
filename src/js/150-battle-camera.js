@@ -22,9 +22,26 @@ function camSet(v) {
         .join(" "),
     );
 }
+/* the answer to a question about the screen; asking the browser makes it work out the whole page again, so it is kept until the browser says it changed */
+var MQA = { f: null, a: {} };
+function mqIs(q) {
+  var f = window.matchMedia;
+  if (!f) return false;
+  if (MQA.f !== f) MQA = { f: f, a: {} };
+  if (q in MQA.a) return MQA.a[q];
+  var l = f.call(window, q),
+    A = MQA.a;
+  if (l.addEventListener) {
+    A[q] = l.matches;
+    l.addEventListener("change", function () {
+      delete A[q];
+    });
+  }
+  return l.matches;
+}
 function reduceMo() {
   if (typeof SETST !== "undefined" && SETST.reduce) return true;
-  return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  return !!mqIs("(prefers-reduced-motion: reduce)");
 }
 function camTo(t, ms) {
   cancelAnimationFrame(CAM.raf);
@@ -272,6 +289,7 @@ function bash(at, hit, sp) {
         }
       } catch (e) {}
       if (hit.k) bashKill(at, hit, tg);
+      if (tg && !tg.classList.contains("fgdie")) fmHit(tg, false);
     } catch (e) {}
     outDone(ak);
   }, BD * 0.5);
@@ -292,7 +310,9 @@ function hitOnly(at, hit, sp) {
   }
   var side = 1;
   try {
-    if (tg) {
+    /* a figure shows its hit on the canvas, and the number goes there too: moving a text on the map paints the whole map again */
+    var fg = !!(tg && tg.__fig && fmNum(tx + side * 19, ty + 8, "-" + (hit.a || 1), Math.max(450, 1100 / sp)));
+    if (tg && !fg) {
       tg.classList.add("hitflash");
       setTimeout(
         function () {
@@ -301,6 +321,7 @@ function hitOnly(at, hit, sp) {
         Math.max(200, 520 / sp),
       );
     }
+    if (!fg) {
     var bz = el(
       "text",
       {
@@ -329,6 +350,7 @@ function hitOnly(at, hit, sp) {
       },
       Math.max(450, 1100 / sp),
     );
+    }
     try {
       var hk = hit.to + "|" + hit.td;
       if (HPV[at] && HPV[at][hk]) {
@@ -338,6 +360,7 @@ function hitOnly(at, hit, sp) {
       }
     } catch (e) {}
     if (hit.k) killGhost(at, hit.to, hit.td, tg);
+    if (tg && !tg.classList.contains("fgdie")) fmHit(tg, false);
   } catch (e) {}
 }
 function killGhost(at, o, d, tg) {
@@ -361,6 +384,13 @@ function killGhost(at, o, d, tg) {
       return g.o === o && g.d === d;
     }).length;
   if (left <= 0) {
+    if (fmHit(tg, true)) {
+      tg.classList.add("fgmv", "fgdie");
+      setTimeout(function () {
+        tg.remove();
+      }, 1400);
+      return;
+    }
     tg.style.transition = "opacity .25s, transform .25s";
     tg.style.transformBox = "view-box";
     tg.style.transformOrigin = tg.getAttribute("data-x") + "px " + tg.getAttribute("data-y") + "px";
@@ -758,6 +788,7 @@ function runAnims() {
     }
     return;
   }
+  if (A.ab && A.g) GHOST[b.at] = A.g.slice();
   var cont = !!A.nf || !!BLAY[b.at],
     RT = A.rt !== undefined && A.rt !== null && cells[A.rt] ? A.rt : null,
     BA = RT !== null ? RT : b.at,
@@ -805,10 +836,6 @@ function runAnims() {
     if (x.fa !== undefined && x.fa !== null) BX[x.fa] = 1;
   });
   clearRolls();
-  if (A.ss && !reduceMo())
-    try {
-      ssPulse(A.sf || [], b.at);
-    } catch (er) {}
   if (!A.ooc) {
     document.body.classList.add("inbattle");
     if (upOpen) {
@@ -822,8 +849,10 @@ function runAnims() {
     if (!A.nocam) insetOpen(b.at, A);
   }
   else if (!arOn) camBattle(b.at);
+  /* illusory copies in the window tip over before the first dice: those wait a second for them */
+  var hold = arOn && disPend(b.at).length ? (cont || arCont ? 1250 : 1000) : 0;
   try {
-    ilStartPop(b.at);
+    ilStartPop(b.at, hold ? zwait + ent + CH + 480 - (cont || arCont ? 280 : 0) : 0);
   } catch (er) {}
   if (lhold)
     setTimeout(function () {
@@ -851,16 +880,28 @@ function runAnims() {
         }
         var S = stg[si++],
           hs = S.h || [];
-        if (arOn && !A.ooc && typeof bfxMerge === "function") hs = bfxMerge(hs);
+        if (arOn && !A.ooc && typeof bfxMerge === "function") hs = fbStage(S, bfxMerge(hs), b.at, S.rnd || A.rnd);
         bashFlushAll();
         OUTLEFT = {};
+        /* abilities that play in this stage (998-ability-battle) */
+        OUTADD = [];
+        var AX = arOn ? abStage(A.ooc ? A.ab && [A.ab] : S.ab, hs, A.ooc) : null;
+        if (AX) hs = AX.hs;
         if (!A.ooc)
-          hs.forEach(function (h) {
+          hs.concat.apply([], hs.map(function (h) {
+            return h.abl ? h.hs : h;
+          })).forEach(function (h) {
             var k = h.ao + "|" + h.ad;
             OUTLEFT[k] = (OUTLEFT[k] || 0) + 1;
           });
+        OUTADD.forEach(function (k) {
+          OUTLEFT[k] = (OUTLEFT[k] || 0) + 1;
+        });
         rndBar(stLab(S, A));
         if (si > 1 || !S.nf) clearRolls();
+        if (AX && AX.pre.length) abSeq(AX.pre, spd(), rolls);
+        else rolls();
+        function rolls() {
         var rd = 0;
         try {
           rd = showRolls(b.at, S.r, S.nf);
@@ -869,15 +910,20 @@ function runAnims() {
           function () {
             var bi = 0;
             (function nx() {
+              if (bi >= hs.length && AX && AX.post.length) {
+                var ps = AX.post;
+                AX.post = [];
+                return abSeq(ps, spd(), nx);
+              }
               if (bi >= hs.length) {
                 bashFlushAll();
                 setTimeout(stage, si < stg.length && !reduceMo() ? Math.max(150, 500 / spd()) : 0);
                 return;
               }
               var sp = spd();
-              /* attacks outside a battle (storm surge, traps, cards): show the first few hits one by one,
+              /* attacks outside a battle (traps, cards): show the first few hits one by one,
                  then land the rest together, so a big one doesn't hold the game up for minutes */
-              if (A.ooc && (bi >= 6 || (A.ss && !reduceMo()))) {
+              if (A.ooc && bi >= 6) {
                 while (bi < hs.length) {
                   try {
                     hitOnly(BA, hs[bi], 3);
@@ -890,6 +936,10 @@ function runAnims() {
               var took;
               try {
                 var hh = hs[bi];
+                if (hh.abl) {
+                  bi++;
+                  return setTimeout(nx, abFight(hh, sp));
+                }
                 if (RT !== null && (hh.fa === undefined || hh.fa === null)) {
                   hh = JSON.parse(JSON.stringify(hh));
                   hh.fa = b.at;
@@ -903,9 +953,10 @@ function runAnims() {
           },
           rd + (reduceMo() || S.nf || !(S.r && S.r.length) ? 0 : 300),
         );
+        }
       })();
     },
-    (reduceMo() ? 0 : cont || arCont ? 150 : lhold ? 1150 + ilWait(b.at) : 680) + zwait + ent + CH + (A.ss && !reduceMo() ? 900 : 0) + (A.dl && !reduceMo() ? A.dl : 0),
+    (reduceMo() ? 0 : cont || arCont ? 150 : lhold ? 1150 + ilWait(b.at) : 680) + hold + zwait + ent + CH + (A.dl && !reduceMo() ? A.dl : 0),
   );
   function fin() {
     insetClose();
@@ -970,12 +1021,12 @@ function runAnims() {
     var after = function () {
       if (sm && !SUMSEEN[sm.t] && UI && UI.screen === "game") {
         SUMSEEN[sm.t] = 1;
+        /* the result bar runs by itself: the next battle doesn't wait for it */
         try {
-          showSum(b, sm, go2);
-        } catch (e) {
-          go2();
-        }
-      } else go2();
+          showSum(b, sm);
+        } catch (e) {}
+      }
+      go2();
     };
     /* a dungeon reward earned in this fight is paid out straight away, before the battle summary */
     var di = -1;
@@ -1405,14 +1456,18 @@ function watchBattles() {
   if (!G || !UI || UI.screen !== "game") {
     return;
   }
-  var oa = G.oa || { n: 0, ev: [] };
+  var oa = G.oa || { n: 0, ev: [] },
+    /* a blow that belongs to a battle and has its own scene comes after the round that caused it */
+    late = [],
+    fig = enhanced() && figCan();
   if (OASEEN < 0 || OASEEN > oa.n) OASEEN = oa.n;
   else if (oa.n > OASEEN) {
     var addo = false;
     oa.ev.forEach(function (e) {
-      if (e.n <= OASEEN) return;
-      AQ.push({ at: e.at, anim: { ooc: 1, lab: e.lab, h: e.h, r: e.r, g: e.g, n: e.n, ss: e.ss, sf: e.sf, dl: e.dl, nocam: e.nocam } });
-      if (e.g && e.g.length && !reduceMo()) {
+      /* quick hits play by themselves (998-quick-hits) */
+      if (e.n <= OASEEN || e.q || abTook(e, "oa")) return;
+      (e.abb && fig ? late : AQ).push({ at: e.at, anim: { ooc: 1, ab: e.abb, lab: e.lab, h: e.h, r: e.r, g: e.g, n: e.n, dl: (e.dl || 0) + mtTrapWait(e.at), nocam: e.nocam } });
+      if (e.g && e.g.length && !reduceMo() && !(e.abb && fig)) {
         e.g.forEach(function (g) {
           var gs = g.sp !== undefined ? g.sp : e.at;
           GHOST[gs] = (GHOST[gs] || []).concat([{ o: g.o, d: g.d, u: g.u }]);
@@ -1449,6 +1504,15 @@ function watchBattles() {
       );
       add = true;
     }
+  });
+  late.forEach(function (q) {
+    /* those it kills are still there in the round before */
+    (q.anim.g || []).forEach(function (g) {
+      var L = (GHOST[q.at] = GHOST[q.at] || []);
+      if (!L.some(function (x) { return x.u === g.u; })) L.push({ o: g.o, d: g.d, u: g.u, h: 0 });
+      add = true;
+    });
+    AQ.push(q);
   });
   if (add) drawTokens();
   runAnims();
@@ -1525,55 +1589,6 @@ function liveBat(at) {
     return b.at === at && !b.done;
   });
 }
-/* storm surge: one pulse of water rolls out from the surging units and sweeps over the target space; the damage lands as it hits */
-function ssPulse(srcs, at) {
-  var L = pfxTop(),
-    c = cells[at] && cells[at].p;
-  if (!L || !c) return;
-  var g = mfx(L, "g", {});
-  var ring = function (x, y, r0, r1, dl, dur, w, op) {
-    var e = mfx(g, "ellipse", {
-      cx: x,
-      cy: y,
-      rx: r0,
-      ry: r0 * 0.7,
-      fill: "rgba(120,200,255,.18)",
-      stroke: "#bfe9ff",
-      "stroke-width": w,
-    });
-    sAn(
-      e,
-      [
-        { transform: "scale(1)", opacity: 0 },
-        { transform: "scale(" + (r1 / r0) * 0.5 + ")", opacity: op, offset: 0.3 },
-        { transform: "scale(" + r1 / r0 + ")", opacity: 0 },
-      ],
-      { duration: dur, delay: dl, easing: "ease-out" },
-    );
-  };
-  (srcs.length ? srcs : [at]).forEach(function (s) {
-    var p = cells[s] && cells[s].p;
-    if (!p) return;
-    if (s === at) return;
-    ring(p[0], p[1], 6, 26, 0, 600, 2, 0.9);
-    var b = mfx(g, "circle", { cx: p[0], cy: p[1], r: 7, fill: "rgba(150,215,255,.55)", stroke: "#e8f8ff", "stroke-width": 1.5 });
-    sAn(
-      b,
-      [
-        { transform: "translate(0,0) scale(.6)", opacity: 0 },
-        { transform: "translate(0,0) scale(1)", opacity: 1, offset: 0.1 },
-        { transform: "translate(" + (c[0] - p[0]) + "px," + (c[1] - p[1]) + "px) scale(1.3)", opacity: 1, offset: 0.9 },
-        { transform: "translate(" + (c[0] - p[0]) + "px," + (c[1] - p[1]) + "px) scale(1.6)", opacity: 0 },
-      ],
-      { duration: 800, delay: 150, easing: "ease-in-out" },
-    );
-  });
-  /* the swell passes over the units, all hit at once */
-  ring(c[0], c[1], 8, 62, 900, 750, 3, 0.95);
-  ring(c[0], c[1], 8, 44, 1000, 650, 1.6, 0.8);
-  sAn(g, [{ opacity: 1 }, { opacity: 1 }], { duration: 2000 });
-  sRm(g, 2100);
-}
 function lineGlide(gi, at, e, x, y) {
   var k = at + "|" + e.o + "|" + e.d,
     pv = LPOS[k];
@@ -1615,11 +1630,13 @@ function drawTokens() {
     var bz = !u.ghost && hasSt(u,"Primed") ? 1 : 0,
       a = (by[u.at] = by[u.at] || {}),
       hz = !u.ghost && autoHid(u) ? 1 : 0,
-      k = u.owner + "|" + u.def + (bz ? "|bz" : "") + (hz ? "|hd" : ""),
+      /* guardians of different looks or sizes stand apart (998-figures) */
+      gk = u.def === "guardian" && enhanced() ? figOf(u, u.owner, "guardian") : null,
+      k = u.owner + "|" + u.def + (bz ? "|bz" : "") + (hz ? "|hd" : "") + (gk ? "|" + gk.id + gk.z : ""),
       e = a[k];
     if (!e) {
       var d = def(u.def);
-      e = a[k] = { o: u.owner, d: u.def, ic: icon(u), el: !!(d && d.elite), lv: lvlOf(u), n: 0, sl: 0, hd: 0, bz: bz, hz: hz };
+      e = a[k] = { o: u.owner, d: u.def, ic: icon(u), el: !!(d && d.elite), lv: lvlOf(u), n: 0, sl: 0, hd: 0, bz: bz, hz: hz, u: u };
     }
     e.n++;
     if (!u.ghost && autoHid(u)) e.hd++;
@@ -1718,6 +1735,7 @@ function drawTokens() {
         } catch (_e) {}
       }
     }
+    figPlace(+at, list, byRow);
     list.forEach(function (e, i) {
       var es = e.el ? 1.5 : 1,
         r = Math.floor(i / cols),
@@ -1795,6 +1813,7 @@ function drawTokens() {
           }
         } else if (e.o !== pb.pk.o) gi.classList.add("pkno");
       })();
+      if (e.fig) figTok(gi, e, x, y, +at);
       applyGlide(gi, +at, e.o, e.d, x, y);
       lineGlide(gi, at, e, x, y);
       if (e.o === acting && (moveOn() || (e.d === "juggernaut" && PH[G.ph] === "Combat"))) {
@@ -1831,7 +1850,8 @@ function drawTokens() {
         TOKHD = 0;
         TOKMOD = null;
       });
-      if (CRDEFS[e.d] || (e.o === CRS && e.d === "guardian")) crTok(gi, e, x, y, 9.5 * sc * (e.el ? 1 : es), +at);
+      if (e.fig);
+      else if (CRDEFS[e.d] || (e.o === CRS && e.d === "guardian")) crTok(gi, e, x, y, 9.5 * sc * (e.el ? 1 : es), +at);
       else if (e.o === CRS && crChAt(+at, e.d)) crChTok(gi, e, x, y, 9.5 * sc * es, crChAt(+at, e.d));
       else {
       el(
@@ -1862,7 +1882,7 @@ function drawTokens() {
       );
       t.textContent = e.ic;
       }
-      if (e.n > 1) {
+      if (e.n > 1 && !e.fig) {
         var n = el(
           "text",
           {
@@ -2258,7 +2278,7 @@ function rollSet(b, us) {
         (kw(u, "training") || fortress(b, u.owner) || bastion(b, u.owner) ? 1 : 0) +
         tactics(b, u, gen) -
         pen[u.owner] +
-        (priClean(u) ? Math.max(0, cardMod(b, u.owner)) : cardMod(b, u.owner)),
+        (cardMod(b, u.owner) < 0 && priClean(u) ? 0 : cardMod(b, u.owner)),
       mi = hasSt(u, "Blinded") && !priClean(u) ? 1 : 0;
     function push(faces) {
       var bb = bn - mi;
@@ -2714,10 +2734,10 @@ function bSeg(b, fn) {
     });
   fn();
   var nf = 0,
-    stg = (b.stg || []).filter(function (x) {
-      return x.h.length || x.r.length;
-    }),
+    stg,
     allh = [];
+  abFlush(b, b.stg[b.stg.length - 1]);
+  stg = abKeep(b.stg);
   stg.forEach(function (x) {
     allh = allh.concat(x.h);
   });
@@ -2816,6 +2836,7 @@ function mkQ(b, label, rolls, only) {
   if (b.rx) b.rx = b.rx.concat(qrx);
   if (b.stg) {
     var st = { lab: label, rnd: b.round + 1, r: qrx, h: [] };
+    abFlush(b, st);
     b.stg.push(st);
     b.hx = st.h;
   }

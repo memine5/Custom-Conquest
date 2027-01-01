@@ -100,6 +100,7 @@ function mapArt(svg, land, lab, defs) {
     width: W + 4,
     height: H + 4,
     fill: "rgba(60,36,12,.55)",
+    class: "oldmap",
     filter: "url(#maShadow)",
     "pointer-events": "none",
   });
@@ -107,7 +108,7 @@ function mapArt(svg, land, lab, defs) {
   var MAI = 12,
     mcp = el("clipPath", { id: "maRect" }, defs);
   el("rect", { x: MAI, y: MAI, width: W - 2 * MAI, height: H - 2 * MAI }, mcp);
-  var lw = el("g", { "clip-path": "url(#maRect)" });
+  var lw = el("g", { "clip-path": "url(#maRect)", class: "malandw" });
   land.parentNode.insertBefore(lw, land);
   lw.appendChild(land);
 
@@ -123,7 +124,7 @@ function mapArt(svg, land, lab, defs) {
   });
   var cg = el("g", { "pointer-events": "none", class: "macoast" }),
     ci = el("g", { "clip-path": "url(#maSea)" }, cg);
-  var cgw = el("g", { "clip-path": "url(#maRect)" });
+  var cgw = el("g", { "clip-path": "url(#maRect)", class: "oldmap" });
   cgw.appendChild(cg);
   svg.insertBefore(cgw, lw.nextSibling);
   var landD = cells
@@ -190,6 +191,7 @@ function mapArt(svg, land, lab, defs) {
   if (MANOISE) {
     var im = el("image", {
       href: MANOISE,
+      class: "oldmap",
       x: 0,
       y: 0,
       width: W,

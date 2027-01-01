@@ -6,6 +6,16 @@ function chcOpen(k, kind, title, hint, opts) {
   C.chc = C.chc || seatArr(null);
   C.chc[k] = { kind: kind, title: title, hint: hint, opts: opts };
 }
+/* every answer is a space: picked on the map instead (998-map-choice) */
+function chcMap(m) {
+  return !!(
+    m &&
+    m.opts.length &&
+    m.opts.every(function (o) {
+      return o.sp;
+    })
+  );
+}
 function doChcPick(k, j) {
   var C = ensureCards(),
     m = C.chc && C.chc[k];
@@ -89,7 +99,7 @@ CHCRUN.scavenge = function (k, o) {
         m = C && C.chc && C.chc[k],
         on = UI && UI.screen === "game",
         bar = document.getElementById("pickbar");
-      if (!m || !on) {
+      if (!m || !on || chcMap(m)) {
         if (bar && bar.__chc) bar.remove();
         return r;
       }

@@ -229,7 +229,7 @@ var rbSeen = {};
   drawTrapIcons = function () {
     d0.apply(this, arguments);
     try {
-      if (!tokG || !G) return;
+      if (!tokG || !G || mtOn()) return;
       wsEntries().forEach(function (e) {
         if (G.turn > e.u) return;
         if (e.kind === "mevice") return; /* drawn by the map events layer */

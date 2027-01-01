@@ -40,7 +40,7 @@ say(await wait(()=>!document.querySelector('.drwrap'),null,2500),'and go');say(a
 const sl=await wait(()=>RealmDrama.st.slow>window.__lag,null,m==='calm'?6000:16000);if(m==='calm')say(!sl,'no slow-down with Reduce motion');else{say(sl,'the killing blow slows down');await p.waitForTimeout(150);await shot('blow')}
 await p.evaluate(()=>{const G=RealmDebug().G;for(let i=0;i<30&&G.battles.some(b=>!b.done);i++){RealmDebug().perform({a:'rwgo',as:1,at:window.__at});RealmDebug().perform({a:'rwgo',as:2,at:window.__at})}});
 if(!await wait(()=>!!RealmWarMarks.at(window.__at),null,2500))await p.evaluate(()=>{const G=RealmDebug().G;G.battles=[];RealmWarMarks.add({at:window.__at,lost:{2:{foot:60}},sum:{wins:[1]}},0);RealmDebug().api.render()});
-say(await wait(()=>!!document.querySelector('.wmark')&&!document.querySelector('.arena'),null,25000),'the field stays marked');
+say(await wait(()=>(!!document.querySelector('.wmark')||RealmMapThings.on()&&RealmMapThings.st.L.builds.some(x=>x.k==='war'))&&!document.querySelector('.arena'),null,25000),'the field stays marked');
 /* at rest: what the marks look like on land and at sea, beside units */
 await p.evaluate(()=>{const D=RealmDebug(),G=D.G,C=D.cells,cap=C.findIndex(c=>c.cap===1);G.battles=[];const N=C[cap].nb.filter(i=>!C[i].dungeon);N.slice(0,4).forEach((i,j)=>{RealmWarMarks.add({at:i,lost:{2:{foot:60}},sum:{wins:[1]}},j%2?2:0)});const s=C.map((c,i)=>i).filter(i=>C[i].sea).sort((a,b)=>Math.hypot(C[a].p[0]-C[cap].p[0],C[a].p[1]-C[cap].p[1])-Math.hypot(C[b].p[0]-C[cap].p[0],C[b].p[1]-C[cap].p[1]))[0];RealmWarMarks.add({at:s,lost:{1:{warship:60}},sum:{wins:[2]}},0);D.api.render()});await p.waitForTimeout(800);await shot('marks');
 say(!errs.length,'no page errors '+errs.slice(0,3));await x.close()};

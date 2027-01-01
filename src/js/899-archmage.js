@@ -42,6 +42,7 @@ function doSchool(k, uid, s) {
   if (!SCHOOLS[s]) return "Pick a school.";
   u.el = s;
   log(F[k].name + "’s Archmage attunes to " + SCHOOLS[s].n + ".");
+  abNote("archmage", { at: u.at, o: u.owner, d: u.def, v: ["evo", "abj", "enc", "div"].indexOf(s) });
   /* Divination draws its extra Event card when chosen, once per Archmage each turn */
   if (s === "div" && u.divT !== G.turn) {
     u.divT = G.turn;

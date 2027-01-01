@@ -246,13 +246,16 @@ function ilWait(at) {
   }
 }
 /* every illusory copy in a battle vanishes in a puff of smoke before the first attack */
+function ilWas(u) {
+  return { d: u.def, o: u.owner, gl: u.gl || "", hp: u.hp, i: u.id };
+}
 function ilBattlePoof(b) {
   var ps = G.units.filter(function (u) {
     return u.at === b.at && u.ph && !u.dead;
   });
   if (!ps.length) return;
   var us = ps.map(function (u) {
-    return { d: u.def, o: u.owner, gl: u.gl || "", hp: u.hp };
+    return ilWas(u);
   });
   ps.forEach(function (u) {
     u.dead = true;
@@ -298,7 +301,7 @@ function ilBattlePoof(b) {
 })();
 function ilGone(t, quiet) {
   if (!quiet) {
-    (G.ilpf = G.ilpf || []).push({ t: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: t.at });
+    (G.ilpf = G.ilpf || []).push({ t: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: t.at, us: [ilWas(t)] });
     if (G.ilpf.length > 8) G.ilpf.shift();
   }
 }
@@ -374,8 +377,8 @@ function ilGone(t, quiet) {
   };
 })();
 /* temporary transformations, banished groups and mirror phantoms all end when the turn changes */
-function ilMorph(u, to) {
-  if (!u.ilo) u.ilo = { d: u.def, hp: u.hp, t: G.turn };
+function ilMorph(u, to, k) {
+  if (!u.ilo) u.ilo = { d: u.def, hp: u.hp, t: G.turn, k: k };
   var d = def(to);
   u.def = to;
   u.hp = d ? d.hp : 1;
@@ -388,13 +391,20 @@ function ilUnmorph(u) {
   u.hp = Math.max(1, Math.min(o.hp, maxHp(u)));
 }
 function ilTurnTick() {
-  var n = 0;
+  var n = 0,
+    fade = {};
   G.units.forEach(function (u) {
     if (u.ilo && G.turn > u.ilo.t && !u.dead) ilUnmorph(u);
     if (u.ph && u.phx !== undefined && G.turn > u.phx && !u.dead) {
       u.dead = true;
       n++;
+      (fade[u.at] = fade[u.at] || []).push(ilWas(u));
     }
+  });
+  /* fd = fades away: only shown with figures */
+  Object.keys(fade).forEach(function (z) {
+    (G.ilpf = G.ilpf || []).push({ t: Date.now().toString(36) + (100 + (+z % 900)), at: +z, us: fade[z], fd: 1 });
+    if (G.ilpf.length > 8) G.ilpf.shift();
   });
   if (n) log(n + " mirror illusory cop" + (n === 1 ? "y fades" : "ies fade") + " away.");
   if (G.ilban && G.ilban.length) {
@@ -458,13 +468,13 @@ try {
   })();
 } catch (e) {}
 /* disguises: Glamor and Smoke and Mirrors change how units look to other players */
-function ilRandDef(u) {
+function ilRandDef(u, turn) {
   var sea = isSeaU(u),
     L = roster().filter(function (d) {
       return !d.elite && !isAscForm(d) && !isFusedForm(d) && d.lvl !== 4 && d.id !== "fort" && d.id !== "guardian" && hasKw(d, "seaborne") === sea;
     });
   if (!L.length) return null;
-  var h = Math.abs((u.id * 2654435761 + (G.turn || 1) * 97) | 0);
+  var h = Math.abs(((u.lid || u.id) * 2654435761 + (turn || G.turn || 1) * 97) | 0);
   return L[h % L.length].id;
 }
 function ilSmoke(v) {
@@ -517,7 +527,7 @@ function ilDecor() {
       y = +g.getAttribute("data-y"),
       ics = [];
     var gm = /~g([a-z]+)/.exec(d),
-      gd = gm && def(gm[1]);
+      gd = gm && !g.__fig && def(gm[1]);
     if (gd) {
       var gg = el("g", { class: "ildis" }, g);
       el(
@@ -544,7 +554,8 @@ function ilDecor() {
     }
     var m = /~a([a-z]+)/.exec(d);
     if (m) for (var i = 0; i < m[1].length; i += 3) ics.push(ILA[m[1].slice(i, i + 3)] || "⚒️");
-    if (d.indexOf("~ph") >= 0) {
+    /* a figure shows it itself: cardboard and mask (998-disguise-play) */
+    if (d.indexOf("~ph") >= 0 && !g.__fig) {
       var h = el(
         "text",
         { x: x, y: y - 7.5, "text-anchor": "middle", class: "ilhat", style: "font-size:10px;pointer-events:none" },
@@ -564,9 +575,13 @@ function ilDecor() {
     });
   });
 }
+var ILSWON = 0;
 function ilSwap(fn) {
   return function () {
+    /* called inside another one: the looks are set already */
+    if (ILSWON) return fn.apply(this, arguments);
     var sw = [];
+    ILSWON = 1;
     try {
       if (G && G.units) {
         var v = acting;
@@ -583,6 +598,7 @@ function ilSwap(fn) {
     try {
       return fn.apply(this, arguments);
     } finally {
+      ILSWON = 0;
       sw.forEach(function (s) {
         s[0].def = s[1];
         s[0].hp = s[2];
@@ -681,6 +697,7 @@ function capDecor() {
         delete u.sd;
         delete u.phx;
       });
+      disCut(g, forSeat);
       if (g.ilq)
         g.ilq = g.ilq
           .filter(function (e) {
@@ -970,6 +987,11 @@ function ilBeats(a, b) {
 var ILRPS = { r: "✊ Rock", p: "✋ Paper", s: "✌️ Scissors" };
 function ilRes(o) {
   G.ilres = Object.assign({ t: Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }, o);
+  /* the scene of the card comes now that the answer is known (998-card-later) */
+  var cid = { rps: "illusion-parlour-game", pick: "illusion-pick-a-card", guess: "illusion-mind-reader" }[o.kind],
+    h = homeIdx(o.k),
+    v = o.kind === "rps" ? (o.a === o.b ? 2 : ilBeats(o.a, o.b) ? 0 : 1) : o.kind === "pick" ? (o.same ? 1 : 0) : o.a === o.b ? 0 : 1;
+  if (h >= 0) G.ilres.cs = csNote(cid, o.k, h, { x: { q: o.q, v: v, a: o.a, b: o.b } }).id;
 }
 function ilAnswer(k, it) {
   var e = (G.ilq || []).filter(function (x) {
@@ -1125,7 +1147,7 @@ FX["illusion-parlour-game"] = function (k, p) {
   if (!isSeat(q) || q === k || isOff(q)) return "Pick another player.";
   if (!ILRPS[p.il_rps]) return "Pick rock, paper or scissors.";
   ilQ("rps", k, q, p.il_rps);
-  sX("illusion-parlour-game", { q: q });
+  sX("illusion-parlour-game", { q: q, later: 1 });
   log(F[k].name + " challenges " + F[q].name + " to rock, paper, scissors!");
   return "";
 };
@@ -1251,7 +1273,7 @@ FX["illusion-masquerade"] = function (k, p) {
     return "Pick a different unit type that costs the same or less.";
   if (carriedBy(u.id).length && !hasKw(d, "transportation")) return "Unload the units it carries first.";
   var nm = ud.name;
-  ilMorph(u, d.id);
+  ilMorph(u, d.id, k);
   sX("illusion-masquerade", { at: [u.at] });
   log(F[k].name + "’s " + nm + " at " + cells[u.at].name + " becomes a " + d.name + " this turn.");
   return "";
@@ -1277,7 +1299,7 @@ FX["illusion-polymorph"] = function (k, p) {
   )
     return "Pick an enemy unit on land (not a castle, Fortification or foot soldier).";
   var nm = def(u.def).name;
-  ilMorph(u, "foot");
+  ilMorph(u, "foot", k);
   sX("illusion-polymorph", { at: [u.at] });
   log(
     F[k].name +
@@ -1311,7 +1333,7 @@ FX["illusion-pick-a-card"] = function (k, p) {
   if (!h.length) return F[q].name + " has no Event cards in hand.";
   if (!(i >= 0 && i < h.length)) return "Pick one of their face-down Event cards.";
   ilQ("pick", k, q, h[i]);
-  sX("illusion-pick-a-card", { q: q });
+  sX("illusion-pick-a-card", { q: q, later: 1 });
   log(F[k].name + " fans out " + F[q].name + "’s Event cards: pick a card, any card…");
   return "";
 };
@@ -1322,7 +1344,7 @@ FX["illusion-mind-reader"] = function (k, p) {
   if (!isSeat(q) || q === k || isOff(q)) return "Pick another player.";
   if (!(n >= 1 && n <= 6)) return "Pick a number from 1 to 6.";
   ilQ("guess", k, q, n);
-  sX("illusion-mind-reader", { q: q });
+  sX("illusion-mind-reader", { q: q, later: 1 });
   log(F[k].name + " thinks of a number from 1 to 6. " + F[q].name + " must read their mind!");
   return "";
 };
@@ -2337,6 +2359,7 @@ function illusionPers(L, W, f) {
     if (!fogged(b.at)) ban[b.at] = 1;
   });
   Object.keys(ban).forEach(function (at) {
+    if (csCan()) return;
     W("ilbn|" + at, function () {
       var p = cells[at].p,
         b = emojiBadge(L, p[0], p[1] - 14, "🎩"),
@@ -2360,6 +2383,7 @@ function illusionPers(L, W, f) {
     if (u.ilo && !u.dead && !hidU(u) && !fogged(u.at)) mo[u.at + "|" + u.owner] = 1;
   });
   Object.keys(mo).forEach(function (key) {
+    if (csCan()) return;
     var pr = key.split("|");
     W("ilmo|" + key, function () {
       var c = grpCenter(+pr[0], +pr[1]);
@@ -2371,15 +2395,20 @@ function illusionPers(L, W, f) {
 var ILPF = {},
   ILTMP = {},
   ILPEND = {};
-function ilStartPop(at) {
+function ilStartPop(at, ms) {
+  /* the battle may start in the same moment as the copies are noted */
+  if (ms) ilPuffWatch();
   var l = ILPEND[at];
   if (!l || !l.length) return;
   delete ILPEND[at];
-  setTimeout(function () {
-    l.forEach(function (f) {
-      f();
-    });
-  }, 1300);
+  setTimeout(
+    function () {
+      l.forEach(function (f) {
+        f();
+      });
+    },
+    ms || 1300,
+  );
 }
 function ilPuffWatch() {
   if (!G || !G.ilpf) return;
@@ -2398,6 +2427,7 @@ function ilPuffWatch() {
         fire = function () {
           if (fired) return;
           fired = true;
+          if (disPop(p, key)) return;
           var pts = [];
           try {
             var os = {};
@@ -2430,7 +2460,8 @@ function ilPuffWatch() {
       setTimeout(fire, 12000);
       return;
     }
-    if (c && !reduceMo()) ilPuff(L, c[0], c[1], 0, 1.2);
+    if (p.us && disGone(p)) return;
+    if (c && !reduceMo() && !p.fd) ilPuff(L, c[0], c[1], 0, 1.2);
   });
   if (redraw)
     try {
@@ -2445,7 +2476,7 @@ function ilPuffWatch() {
       if (G && G.units)
         Object.keys(ILTMP).forEach(function (k) {
           ILTMP[k].us.forEach(function (x, i) {
-            var u = { id: -1 - tmp.length, def: x.d, owner: x.o, at: ILTMP[k].at, hp: x.hp, left: 0, ph: 1 };
+            var u = { id: -1 - tmp.length, def: x.d, owner: x.o, at: ILTMP[k].at, hp: x.hp, left: 0, ph: 1, lid: x.i };
             if (x.gl) u.gl = x.gl;
             tmp.push(u);
           });
@@ -2922,6 +2953,8 @@ var ILRS = null;
 function ilResFx() {
   if (!G || !G.ilres || G.ilres.t === ILRS) return;
   var first = ILRS === null;
+  /* the answer waits for the moment the scene shows it */
+  if (Date.now() - parseInt(G.ilres.t.slice(0, -3), 36) < 8000 && csIlWait(G.ilres)) return void setTimeout(ilResFx, 250);
   ILRS = G.ilres.t;
   if (first && Date.now() - parseInt(G.ilres.t.slice(0, -3), 36) > 8000) return;
   var r = G.ilres,

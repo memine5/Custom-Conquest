@@ -1026,7 +1026,7 @@ window.RealmFx = { swapG: function (g) { G = g; }, bzPlay: bzPlay, bzTrail: bzTr
   drawTrapIcons = function () {
     d0.apply(this, arguments);
     try {
-      if (!tokG || !G || !G.fx) return;
+      if (!tokG || !G || !G.fx || mtOn()) return;
       (G.fx.fstorm || []).forEach(function (e) {
         if (G.turn > e.u) return;
         (regs[e.r] ? regs[e.r].cells : []).forEach(function (n) {

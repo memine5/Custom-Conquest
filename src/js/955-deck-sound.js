@@ -230,10 +230,11 @@ var SNDDECK = {};
   };
 })();
 /* plays a deck's draw or discard sound (kind "draw" or "disc"); durations match the pictures (DRAWDUR, about 1.4 s for discards) */
-function sndDeckPlay(dk, kind, at) {
+function sndDeckPlay(dk, kind, at, len) {
   var r = SNDDECK[dk];
   if (!r || !r[kind]) return;
-  var D = kind === "draw" ? (typeof DRAWDUR !== "undefined" && DRAWDUR[dk]) || 1800 : dk === "illusion" ? 1900 : dk === "fate" ? 2200 : dk === "momentum" ? 390 : dk === "blood" ? 1500 : dk === "greed" ? 1800 : dk === "undead" ? 2300 : 1400;
+  /* len = the length of the new scenes (998-deck-deals) */
+  var D = len ? len : kind === "draw" ? (typeof DRAWDUR !== "undefined" && DRAWDUR[dk]) || 1800 : dk === "illusion" ? 1900 : dk === "fate" ? 2200 : dk === "momentum" ? 390 : dk === "blood" ? 1500 : dk === "greed" ? 1800 : dk === "undead" ? 2300 : 1400;
   sndPlay("deck-" + kind, at || 0, function () {
     r[kind](at || 0, D);
   });

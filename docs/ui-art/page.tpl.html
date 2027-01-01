@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deck screens</title>
+<link href="%FONTS%" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sea:#123543;--deep:#0c2530;--ink:#f4ecd8;--soft:#bcd0d2;--sand:#e0bd72}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Alegreya,Georgia,serif;line-height:1.08;margin:0}h1{font-size:clamp(28px,4vw,42px)}h2{font-size:clamp(21px,2.6vw,28px)}p{margin:0;max-width:70ch}
+main{max-width:1280px;margin:auto;padding:clamp(16px,2.4vw,30px) 16px 60px;display:grid;gap:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pg{font:500 16px "Alegreya Sans",system-ui,sans-serif;min-height:42px;padding:7px 13px;border:0;border-radius:8px;background:#24566a;color:var(--ink);cursor:pointer}
+.pg:hover{background:#2f6b82}.pg[aria-pressed=true]{background:var(--sand);color:#23180a;font-weight:700}.pg:focus-visible{outline:3px solid #fff;outline-offset:2px}.txt{color:var(--soft)}.lab{color:var(--soft);min-width:5em}
+.fit{position:relative;overflow:hidden;border-radius:8px}.fit>div{transform-origin:0 0;position:absolute;left:0;top:0;overflow:hidden}
+/* the game screen: G = everything that will be in the game too */
+.G{font:15px/1.35 "Alegreya Sans",system-ui,sans-serif;color:var(--tx);--mut:color-mix(in srgb,var(--tx) 72%,transparent)}
+.G button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:center;line-height:1.1}.G button:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:4px}
+.uisk{position:relative;isolation:isolate}.uicv{position:absolute;left:-26px;top:-26px;z-index:-1;pointer-events:none}
+.ab{position:absolute}.tt{font-family:var(--f);font-weight:var(--fw);color:var(--a);letter-spacing:.01em}.G .btn{color:var(--btn);font-weight:700;padding:9px 16px;text-shadow:none}.G .tab{color:var(--tab);font-weight:700;padding:7px 12px 6px}.G .tab.on{color:var(--on)}.G .btn[disabled],.G .next[disabled]{color:#d6d0c8;cursor:default}
+.G .next{font-family:var(--f);font-weight:var(--fw);color:var(--nx);font-size:20px;padding:0 22px;text-shadow:0 1.5px 0 rgba(0,0,0,.35)}.G .next small{display:block;font:600 12px "Alegreya Sans",sans-serif;opacity:.9;margin-top:2px}.lightnx .next{text-shadow:0 1px 0 rgba(255,255,255,.45)}.G:not(.lightst) .cnt{text-shadow:0 0 4px #120a10,0 0 4px #120a10,0 1px 2px #120a10}
+.stp{padding:0 13px 0 22px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#a79d92}.stp.s0{color:#cfc4b4}.stp.s1{color:var(--nx);font-size:16px}.G .gold{display:flex;align-items:center;font-weight:800;color:#fff3cf;white-space:nowrap}.gold i{font-style:normal;color:#9fe08a;font-weight:700;margin-left:6px}
+.sub{color:var(--mut)}.line{display:flex;justify-content:space-between;align-items:center;gap:10px}.cnt{color:var(--st);font-weight:700}.sw{display:inline-block;width:15px;height:15px;border:2.5px solid #1a1012;border-radius:3px;vertical-align:-2px;margin-right:7px}
+.cnt{font-size:14px;line-height:1.25}.barb{position:relative}.barb span{position:absolute;pointer-events:none}.hc{position:absolute}.hc canvas{position:absolute;left:-34px;top:-34px}
+.sec{display:grid;gap:12px}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:22px 26px;align-items:start}.board{background:#171219;border-radius:10px;padding:30px;overflow:hidden}
+.pnl{padding:20px 24px}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 14px}.G .tile{padding:16px 17px;text-align:left;display:grid;gap:4px;align-content:start;color:var(--tx)}.tile b{color:var(--a);font-size:16px}
+@media(max-width:700px){.board{padding:26px 14px}.tiles{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>Deck screens</h1>
+<p>The game screen in the look of every deck. Pick a deck, point at tabs, buttons and bars, or tap them, and they wake up. Nothing moves while you leave it alone.</p>
+<div class="row" id="decks"></div>
+<p id="say" class="txt"></p>
+<div class="row" id="ctl"></div>
+<div id="stage"></div>
+<div id="more" class="sec"></div>
+</main><script>
+%ART%
+</script><script>
+{
+const $=i=>document.getElementById(i),S={d:Object.keys(UI)[0],view:innerWidth<700?"up":"pc",open:1,lit:1,v:{},foe:"spark"},SK=[],COL=UICOL;
+const E=(tag,cls,kids,at)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(tag==="button")e.type="button";(Array.isArray(kids)?kids:kids===undefined?[]:[kids]).forEach(k=>k!==null&&e.append(k));if(at)for(const k in at)k==="style"?e.style.cssText=at[k]:k==="on"?e.addEventListener("click",at[k]):e.setAttribute(k,at[k]);return e};
+const px=(x,y,w,h)=>`left:${x}px;top:${y}px;${w?`width:${w}px;`:""}${h?`height:${h}px;`:""}`;
+/* k = the piece, X = what the kit needs to know */
+const sk=(e,k,X,D)=>{SK.push([e,k,X||{},D]);return e};
+const own=()=>COL[UI[S.d].d]||(S.d==="corrupt"?"#9a4fe0":"#4a8fe0");
+const vars=(e,D)=>{const K=UI[D||S.d],c=K.c;e.classList.add("G");const dark=q=>parseInt(q.slice(1,3),16)*.3+parseInt(q.slice(3,5),16)*.59+parseInt(q.slice(5,7),16)*.11<120;if(dark(c.nx))e.classList.add("lightnx");if(dark(c.st))e.classList.add("lightst");for(const k of ["a","tx","btn","tab","on","st","nx"])e.style.setProperty("--"+k,c[k]);e.style.setProperty("--f",K.f+", Alegreya, Georgia, serif");e.style.setProperty("--fw",K.fw||"400");return e};
+const T=s=>UI[S.d].up?s.toUpperCase():s;
+/* ---- the deck's own bar ---- */
+const BAR={arcana:{v:70,vals:[0,40,70,100],nm:"Mana"},oath:{v:4,vals:[0,2,4,6],nm:"Faith"},pact:{v:0,vals:[0,1,-1],nm:"Demand",lb:["Open","Met","Failed"]},chord:{v:3,vals:[0,1,3,5],nm:"Song"},eclipse:{v:2,vals:[4,2,0,-2,-4],nm:"Level"}};
+const NOTES=["b","r","b","g","r"];
+const barX=D=>{const v=S.v[D]===undefined?BAR[D].v:S.v[D];return D==="arcana"?{v,max:100}:D==="pact"?{met:v,v}:D==="chord"?{v,notes:NOTES.slice(0,Math.max(v,1)),full:v>=4}:{v}};
+const bar=(D,x,y,small)=>{const K=UI[D];if(!K.bar)return sk(E("div","ab",[],{style:px(x,y,92,52)}),"orn",{own:own()});const w=small&&K.bw>222?222:K.bw,b=E("div","ab barb",[],{style:px(x,y,w,52),id:small?"":"thebar"});
+ const X=barX(D),lab=(t,s)=>b.append(E("span","",t,{style:s}));if(D==="arcana")lab(X.v+" / 100","left:66px;top:18px;font-weight:800;font-size:17px;color:#f4efff");if(D==="oath"&&!small)lab("Win 2 battles this turn.","left:200px;right:18px;top:18px;font-weight:700;font-size:15px;color:#4a2f08;text-align:center");if(D==="pact")lab(["Lose 5 of your own units.","Demand met","Demand failed"][X.v<0?2:X.v],"left:16px;top:17px;font-weight:700;font-size:15px;color:#4a1d66");
+ return sk(b,"bar",X)};
+/* ---- cards ---- */
+const hand=(n,w,h)=>{const K=UI[S.d];let L;if(K.d){L=CARDS[K.d].list.filter(q=>!q.skin&&!q.deal&&q.x&&!/^What you see/.test(q.x)).sort((a,b)=>a.x.length-b.x.length).slice(0,n).map(q=>[K.d,q])}else L=["greed","smoke","nature","arcana","forge"].slice(0,n).map((d,i)=>[d,CARDS[d].list.filter(q=>!q.skin&&!q.deal).sort((a,b)=>a.x.length-b.x.length)[i]]);
+ return L.map(([d,q],i)=>({d,k:{w,h,C:{n:q.n,p:CARDS[d].n,t:q.x}},v:d==="eclipse"&&UI.eclipse.v?1:0,nop:i===3}))};
+const cardEl=(q,x,y,z)=>{const e=E("div","hc",[],{style:px(x,y,q.k.w,q.k.h)});e.__card=q;e.__z=z;return e};
+const paintCards=(root,z)=>root.querySelectorAll(".hc").forEach(e=>{const q=e.__card,d=Math.min(2,(devicePixelRatio||1)*z);const p=skpic(q.d,q.k,d,{v:q.v,nop:q.nop});p.style.width=q.k.w+68+"px";p.style.height=q.k.h+68+"px";e.replaceChildren(p)});
+/* ---- pieces ---- */
+const btn=(t,X,s)=>sk(E("button","btn",t,Object.assign({style:s||""},X&&X.off?{disabled:""}:{})),"btn",X),tab=(t,on,s,at)=>sk(E("button","tab"+(on?" on":""),t,Object.assign({style:s||""},at)),"tab",{on});
+const next=(x,y,w,h,big)=>{const K=UI[S.d];return sk(E("button","next ab",S.lit?[T("Plan: Next Strike")]:[T("Locked in"),E("small","","Waiting for Tidewatch League")],Object.assign({style:px(x,y,w,h)+(big?`font-size:${big}px`:""),id:"next"},S.lit?{}:{disabled:""})),"next",S.lit?{lit:1}:{off:1})};
+const PH=["Draw","Move","Combat","Conquest","Recruit","Income"];
+const track=(x,y,h,ws,small)=>{const e=E("div","ab",[],{style:px(x,y)+"display:flex"});PH.forEach((p,i)=>e.append(sk(E("div","stp s"+(i<2?0:i===2?1:2),i===2?"Combat: Plan":p,{style:`height:${h}px;width:${ws[i]}px;${small?"font-size:12px;padding:0 5px 0 13px;letter-spacing:-.01em":""}`}),"step",{st:i<2?0:i===2?1:2,first:!i,last:i===5})));return e};
+const gold=(t,inc,col,me,s)=>sk(E("div","gold",[t,E("i","","+"+inc)],{style:me?`height:40px;padding:0 14px 0 50px;font-size:21px;${s||""}`:`height:27px;padding:0 11px 0 32px;font-size:14px;${s||""}`}),"gold",{me,col});
+const panel=(kids,s,X)=>sk(E("div","pnl",kids,{style:s||""}),"panel",X||{});
+const ttl=(t,s)=>E("div","tt",T(t),{style:"font-size:19px;"+(s||"")});
+const side=(w)=>{const c=own();return [E("div","",[gold("42g",18,c,1),gold("30g",20,"#e0bd3a"),gold("25g",20,"#e8894a"),gold("20g",15,"#6fc0b8")],{style:"display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px"}),
+ E("div","",[tab("Game",1,"flex:1"),tab("Log",0,"flex:1")],{style:"display:flex;gap:10px;margin:0 4px 18px"}),
+ panel([E("div","line",[ttl("Grassland"),E("span","sub","Owned by you")]),E("div","",[E("b","","5 Foot Soldiers, 1 Knight"),E("div","sub","Bordering 4 spaces. Income of the region: 7g.")])],"margin-bottom:14px"),
+ panel([E("div","line",[ttl("Recruit"),E("span","sub","42g left")]),...[["Foot Soldier","1g"],["Knight","5g"],["Siege Engine","10g"]].map(([n,g],i)=>E("div","line",[E("span","",[E("b","",n)]),btn("Buy "+g,{i,off:i===2},"padding:7px 15px")],{style:"margin-top:11px"}))],"margin-bottom:14px"),
+ panel([ttl("Players"),E("div","",[E("i","sw","",{style:"background:#6fc0b8"}),E("b","","Tidewatch League"),E("div","sub","10 spaces. 3 Event cards in hand.")],{style:"margin:7px 0 10px"}),btn("Offer an alliance (10g)",{},"width:100%")],"")]};
+const handbar=(x,y,w,h,narrow)=>{const D=S.d,K=UI[D],b=sk(E("div","ab hand",[],{style:px(x,y,w,h)}),"strip",{});if(narrow){b.append(E("div","",[tab("Hand (4)",1,"font-size:14px;padding:6px 9px"),tab("Discard (2)",0,"font-size:14px;padding:6px 9px"),tab("Deck (11)",0,"font-size:14px;padding:6px 9px")],{style:"position:absolute;left:14px;top:22px;display:flex;gap:7px;white-space:nowrap"}),bar(D,14,62,1));return b}
+ const o=bar(D,0,0),tabs=E("div","",[],{style:"display:flex;gap:9px;white-space:nowrap;font-size:14px"});o.style.position="relative";o.style.flex="none";if(D==="arcana")tabs.append(tab("Spellbook",0));if(D==="pact")tabs.append(tab("Boons",0));["Hand (4)","Discard (2)","Deck (11)"].forEach((t,i)=>tabs.append(tab(t,!i)));
+ b.append(E("div","",[o,E("div","cnt",[E("div","","Events 4/5"),E("div","","Treasure 1/3")]),tabs],{style:"position:absolute;left:18px;right:18px;top:9px;display:flex;align-items:center;justify-content:space-between;z-index:2"}));
+ /* closed: only the upper edge and the name of each card, tucked behind the row */
+ const cy=q=>S.open?88:Math.min(56,h-23-Math.max(15,SKIN[q.d].pad[1]));o.style.zoom=.84;
+ hand(5,136,186).forEach((q,i)=>b.append(cardEl(q,26+i*156,cy(q))));return b};
+const sizes={pc:[1200,740],up:[390,820],side:[844,390]};
+const screen=()=>{const [W,H]=sizes[S.view],r=vars(E("div","",[],{style:`width:${W}px;height:${H}px;background:#0c0a10`})),mp=(x,y,w,h)=>E("canvas","ab",[],{style:px(x,y,w,h),"data-map":"1"});
+ if(S.view==="pc"){const hh=S.open?296:96;r.append(mp(0,96,830,644),handbar(0,H-hh,830,hh));
+  r.append(sk(E("div","ab",[],{style:px(0,0,W,96)}),"head"),E("div","ab tt",T("The Shattered Realm"),{style:px(20,14)+"font-size:23px;text-shadow:0 2px 0 rgba(0,0,0,.5)"}),E("div","ab",[btn("Overview"),btn("Codex"),btn("Settings"),btn("Mark")],{style:"right:300px;top:10px;display:flex;gap:12px"}),next(918,10,264,70),E("div","ab tt",T("Turn 4"),{style:px(20,55)+"font-size:19px"}),track(108,52,32,[72,78,142,104,92,92]));
+  const s=sk(E("div","ab",[],{style:px(830,96,370,644)}),"ground");s.append(E("div","ab",side(),{style:px(16,14,338)}));r.append(s)}
+ else if(S.view==="up"){r.append(mp(0,112,390,300),sk(E("div","ab",[],{style:px(0,0,390,112)}),"head"),btn("Menu",{},px(12,12)+"position:absolute"),E("div","ab tt",T("Turn 4"),{style:px(98,18)+"font-size:18px"}),E("div","ab",[gold("42g",18,own(),1)],{style:"right:12px;top:9px"}),track(10,64,32,[52,52,96,66,52,52],1));
+  if(S.open){const b=handbar(0,412,390,408,1);hand(3,136,186).forEach((q,i)=>b.append(cardEl(q,16+i*150,130)));r.append(b);r.append(next(180,752,198,54,15),btn("Close",{},px(14,754,110,48)+"position:absolute"))}
+  else{const s=sk(E("div","ab",[],{style:px(0,412,390,408)}),"ground");s.append(btn("Cards (4)",{},px(14,14,170,52)+"position:absolute;font-size:17px"),next(188,14,190,52,15));const L=side();L.shift();s.append(E("div","ab",L,{style:px(14,84,362)}));r.append(s)}}
+ else{r.append(mp(0,0,604,390));const b=handbar(604,0,240,390,1);b.firstChild.style.cssText+="left:10px;gap:4px;zoom:.8";b.children[1].style.top="54px";hand(2,204,150).forEach((q,i)=>b.append(cardEl(q,18,118+i*166)));r.append(b,E("div","ab",[btn("Turn 4: Combat")],{style:px(12,12)}),next(406,322,186,54,17))}
+ return r};
+const drawMap=cv=>{const r=cv.style,w=parseFloat(r.width),h=parseFloat(r.height),z=Math.min(2,(devicePixelRatio||1)*S.z);cv.width=w*z;cv.height=h*z;const o=own(),cells=CMAP.cells.map(q=>q.t==="h-frost"?Object.assign({},q,{o,t:UICAS[S.d]?"h-"+UICAS[S.d]:"plains"}):q),k=Math.max(430/w,330/h);mapArt(cv,{box:[UIBOX[0]-w*k/2,UIBOX[1]-h*k/2,w*k,h*k],cells,clear:[],builds:[]})};
+/* ---- the pieces below ---- */
+const states=()=>{const b=vars(E("div","board",[],{style:"display:grid;gap:20px"}));b.append(E("div","row",[btn("Play",{i:0}),btn("Discard",{i:1}),btn("Pressed",{dn:1,i:2}),btn("Not possible",{off:1,i:3}),btn("A longer button, 25g",{i:4})],{style:"gap:16px"}),E("div","row",[tab("Hand (4)",1),tab("Discard (2)"),tab("Deck (11)")],{style:"gap:12px"}),E("div","row",[gold("142g",35,own(),1),E("span","",[E("b","","Sinkhole is not possible here."),""],{style:"color:#ff8f7d;-webkit-text-stroke:3px #1a1012;paint-order:stroke fill;font-size:17px"}),E("span","",E("b","","Allowed"),{style:"color:#8fe08a;-webkit-text-stroke:3px #1a1012;paint-order:stroke fill;font-size:17px"})],{style:"gap:18px"}));return b};
+const popup=()=>{const n={arcana:["Pick a school",["Evocation","Hits every enemy."],["Abjuration","Protects your units."],["Divination","Draws a card."]]}[S.d]||["Pick a Treasure card",["Gilded chest","Sell cards for 25g."],["Quick march","+1 move for Knights."],["Iron plating","+1 HP for ships."]];const b=E("div","board");b.append(vars(sk(E("div","pnl",[ttl(n[0],"font-size:23px;text-align:center;margin-bottom:16px"),E("div","tiles",n.slice(1).map(([a,t])=>sk(E("button","tile",[E("b","",a),E("span","",t)]),"panel",{hot:1}))),E("div","row",[btn("Confirm"),btn("Cancel",{i:1})],{style:"justify-content:center;gap:16px;margin-top:20px"})],{style:"padding:26px 28px 24px"}),"pop")));return b};
+const battle=()=>{const b=E("div","board"),g=E("div","",[],{style:"display:grid;grid-template-columns:1fr 1fr;height:300px;position:relative"}),half=(D,s,nm,u)=>vars(sk(E("div","",[E("div","tt",UI[D].up?nm.toUpperCase():nm,{style:`font-size:19px;padding:26px 30px 6px;text-align:${s<0?"left":"right"}`}),E("div","",u,{style:`padding:0 30px;text-align:${s<0?"left":"right"}`})]),"half",{s},D),D);
+ g.append(half(S.d,-1,"Your side","24 units, 31 HP"),half(S.foe,1,"Defender","18 units, 26 HP"));const mid=vars(E("div","",[btn("Fight on"),btn("Retreat",{i:1}),btn("Reinforce",{off:1})],{style:"position:absolute;left:0;right:0;bottom:34px;display:flex;gap:14px;justify-content:center"}));g.append(mid);b.append(g);return b};
+const seat=()=>{const K=UI[S.d],b=E("div","board"),q=hand(1,136,186)[0];const e=vars(sk(E("div","pnl",[ttl("Mitch","font-size:22px"),E("div","sub",K.d?"Deck: "+K.n:"No deck"),E("div","row",[btn("Lock in"),btn("Change deck",{i:1})],{style:"gap:12px;margin-top:22px"})],{style:"padding:24px 170px 24px 28px;min-height:178px;position:relative"}),"seat"));if(K.d){const c=cardEl(q,0,0);c.style.cssText+="left:auto;right:26px;top:-6px;transform:rotate(5deg) scale(.86)";e.append(c)}b.append(e);return b};
+const codex=()=>{const K=UI[S.d],b=E("div","board"),L=hand(3,136,186);L.forEach(q=>q.nop=0);b.append(vars(sk(E("div","pnl",[E("div","line",[ttl(K.d?K.n+" deck":K.n,"font-size:23px"),btn("Close",{i:1})]),E("div","sub",K.d?CARDS[K.d].list.filter(q=>!q.skin&&!q.deal).length+" different cards":"",{style:"margin-bottom:32px"}),E("div","",L.map((q,i)=>cardEl(q,i*158,0)),{style:"position:relative;height:196px"})],{style:"padding:26px 28px 22px"}),"pop")));return b};
+const sec=(t,n)=>E("div","sec",[E("h2","",t),n]);
+/* ---- the menus: the look without a deck ---- */
+const menus=()=>{const o=S.d;S.d="neutral";const W=(kids,s)=>vars(sk(E("div","pnl",kids,{style:s}),"pop"));
+ const mm=E("div","board",W([E("div","tt","The Shattered Realm",{style:"font-size:34px;text-align:center;margin-bottom:22px"}),...["Play on this screen","Host an online game","Join a game","Codex","Settings"].map((t,i)=>btn(t,{i},"width:100%;font-size:18px;padding:14px;margin-bottom:14px"))],"padding:36px 40px 26px;max-width:460px;margin:auto"));
+ const cx=E("div","board",W([E("div","row",["How to play","Glossary","Units","Decks","Bosses"].map((t,i)=>tab(t,i===1)),{style:"gap:9px;margin-bottom:24px"}),ttl("Glossary","font-size:26px;margin-bottom:12px"),...[["Stealth","No enemy sees the unit while none of them stands in or next to its space."],["Storm surge","Hits enemy units that move within 2 spaces."],["Tough","Ignores a hit on a roll of 5 or higher."]].map(([a,t])=>panel([E("b","",a,{style:"color:var(--a);font-size:17px"}),E("div","",t)],"margin-bottom:13px;padding:14px 20px"))],"padding:30px 32px 20px"));
+ const st=E("div","board",W([E("div","line",[ttl("Settings","font-size:26px"),btn("Close",{i:3})],{style:"margin-bottom:18px"}),...[["Deck look","On"],["Enhanced visuals","On"],["Animation speed","Normal"]].map(([a,v],i)=>E("div","line",[E("b","",a),btn(v,{i},"min-width:110px")],{style:"margin-bottom:14px"}))],"padding:30px 32px 18px"));S.d=o;return [sec("Main menu",mm),sec("The Codex",cx),sec("Settings, in its own window",st)]};
+const fit=(n,W,H)=>{const f=E("div","fit",n),w=Math.min($("stage").clientWidth,S.view==="up"?430:S.view==="side"?1000:1280);S.z=w/W;f.style.cssText=`width:${w}px;height:${H*S.z}px`;n.style.transform=`scale(${S.z})`;return f};
+const B=(box,t,on,fn)=>box.append(E("button","pg",t,{"aria-pressed":String(!!on),on:fn}));
+const paint=(root,z)=>{for(const [e,k,X,D] of SK)if(root.contains(e)){const n=D||e.closest("[data-d]")?.dataset.d||S.d;uiskin(e,n,k,X,z)}paintCards(root,z)};
+const show=()=>{const m=S.d==="menus";SK.length=0;$("decks").replaceChildren();[...Object.keys(UI),"menus"].forEach(d=>B($("decks"),d==="menus"?"Menus":UI[d].n,d===S.d,()=>{S.d=d;show()}));$("stage").replaceChildren();$("more").replaceChildren();$("ctl").replaceChildren();
+ if(m){$("say").textContent="Settings is its own window now, opened by its own button next to Codex. Everything that belongs to no deck: main menu, lobby, Settings and the rest of the Codex use the war camp look.";const g=E("div","pair",menus());g.dataset.d="neutral";$("more").append(g);paint(g,1);fonts("neutral");return}
+ const K=UI[S.d];$("say").textContent=K.w;const c=$("ctl");c.append(E("span","lab","Screen"));[["pc","PC"],["up","Phone upright"],["side","Phone sideways"]].forEach(([v,t])=>B(c,t,S.view===v,()=>{S.view=v;show()}));if(S.view!=="side"){B(c,"Hand open",S.open,()=>{S.open=1;show()});B(c,"Hand closed",!S.open,()=>{S.open=0;show()})}B(c,"Your turn",S.lit,()=>{S.lit=1;show()});B(c,"Waiting",!S.lit,()=>{S.lit=0;show()});
+ if(K.vs){c.append(E("span","lab","Time"));K.vs.forEach((t,i)=>B(c,t,(K.v||0)===i,()=>{K.v=i;S.v.eclipse=i?-2:2;show()}))}if(BAR[S.d]){const b=BAR[S.d];c.append(E("span","lab",b.nm));b.vals.forEach((v,i)=>B(c,b.lb?b.lb[i]:String(v),(S.v[S.d]===undefined?b.v:S.v[S.d])===v,()=>{const o=S.v[S.d]===undefined?b.v:S.v[S.d];S.v[S.d]=v;if(S.d==="eclipse")K.v=v<0?1:v>0?0:K.v;show();const e=$("thebar");if(e&&e.__ui&&typeof o==="number"&&S.d!=="pact"&&o!==v){e.__ui.X.v=o;uival(e,v)}}))}
+ const n=screen(),[W,H]=sizes[S.view];$("stage").append(fit(n,W,H));n.querySelectorAll("[data-map]").forEach(drawMap);
+ $("more").append(E("div","pair",[sec("Buttons, tabs and gold",states()),sec("A pop-up",popup()),sec("A seat in the lobby",seat()),sec("The deck in the Codex",codex())]));const bs=sec("The battle window",battle()),r=E("div","row",E("span","lab","Against"));Object.keys(UI).filter(d=>d!==S.d).forEach(d=>B(r,UI[d].n,d===S.foe,()=>{S.foe=d;const y=scrollY;show();scrollTo(0,y)}));bs.append(r);$("more").append(bs);
+ paint(n,S.z);paint($("more"),1);fonts(S.d,S.foe)};
+/* the cards are painted again once the letters are there */
+const got={},fonts=(...L)=>{L.map(d=>UI[d]).concat(L.map(d=>SKIN[UI[d]&&UI[d].d])).forEach(K=>{if(!K||got[K.f])return;got[K.f]=1;document.fonts.load((K.fw||"400")+" 17px "+K.f).then(q=>{if(q.length)show()}).catch(()=>{})})};
+let rs,lw=innerWidth;addEventListener("resize",()=>{if(innerWidth===lw)return;lw=innerWidth;clearTimeout(rs);rs=setTimeout(show,200)});
+window.UITEST={S,show};if(S.foe===S.d)S.foe="oath";if(!UI[S.foe])S.foe=Object.keys(UI)[1];show();
+}
+</script></body></html>

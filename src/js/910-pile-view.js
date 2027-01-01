@@ -61,6 +61,8 @@ function pileUI() {
   list.forEach(function (c) {
     var d = mk("div", null, "hcard pilec");
     d.title = crTx(c.text);
+    /* not data-deck: that one plays the drawing scene */
+    d.dataset.look = c.deck;
     d.appendChild(mk("b", c.name));
     d.appendChild(mk("span", (c.phase || "Any") + " phase", "hph"));
     d.appendChild(mk("span", cardBlurb(c.id, c.text), "ht"));

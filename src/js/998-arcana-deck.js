@@ -273,12 +273,17 @@ function arClean() {
       if (G && G.fx && G.fx.ar)
         G.fx.ar.forEach(function (s, k) {
           if (!s) return;
-          var n = 0;
+          var n = 0,
+            L = [];
           cells.forEach(function (c, i) {
-            if (!c.sea && !c.dungeon && c.owner === k && before[i] !== k) n++;
+            if (!c.sea && !c.dungeon && c.owner === k && before[i] !== k) {
+              n++;
+              L.push(i);
+            }
           });
           if (s.cap.t !== G.turn) s.cap = { t: G.turn, n: 0 };
           s.cap.n += n;
+          s.cap.at = (s.cap.at || []).concat(L);
         });
     } catch (e) {}
     return r;
@@ -303,12 +308,17 @@ function arClean() {
           var s = G.fx.ar[o];
           if (s.kil.t !== G.turn) s.kil = { t: G.turn, n: 0 };
           s.kil.n += n;
+          s.kil.at = (s.kil.at || []).concat(b.at);
         });
       }
     } catch (e) {}
     return r;
   };
 })();
+/* what the scene of a spell needs to know */
+function arX(x) {
+  if (G.cfxNext) G.cfxNext.x = Object.assign(G.cfxNext.x || {}, x);
+}
 function arTurnN(o, t) {
   return o && o.t === G.turn ? o.n : 0;
 }
@@ -390,6 +400,8 @@ ARIDS.forEach(function (id) {
         var f = arFx();
         f.arsil[+p.pl] = G.turn;
       }
+      /* its wall burns violet */
+      if (!r && id === arId("Wall of Fire")) arFx().wall.slice(-1)[0].aq = 1;
       return r;
     };
   }
@@ -397,14 +409,14 @@ ARIDS.forEach(function (id) {
 FX[arId("Blessing")] = function (k, p) {
   var at = +p.gat;
   if (!cells[at] || !chGrp(k, at).length) return "Pick a space with your units.";
-  chFx().chm.push({ t: G.turn, k: k, at: at, v: 1, foe: 0 });
+  chFx().chm.push({ t: G.turn, k: k, at: at, v: 1, foe: 0, ar: 1 });
   log("🔮 " + F[k].name + "’s Blessing gives the group at " + cells[at].name + " +1 to attack rolls this turn.");
   return "";
 };
 FX[arId("Ray of Sickness")] = function (k, p) {
   var at = +p.ch_en;
   if (!cells[at] || !chFoes(k, at).length) return "Pick a space with enemy units.";
-  chFx().chm.push({ t: G.turn, k: k, at: at, v: -1, foe: 1 });
+  chFx().chm.push({ t: G.turn, k: k, at: at, v: -1, foe: 1, ar: 1 });
   log("🔮 " + F[k].name + "’s Ray of Sickness gives the enemy units at " + cells[at].name + " -1 to attack rolls this turn.");
   return "";
 };
@@ -414,6 +426,7 @@ FX[arId("Siphon Mana")] = function (k) {
     g = Math.min(20, 5 * n);
   if (!g) return "You have not captured any space this turn.";
   var got = arGain(k, g);
+  arX({ g: got, l: (arSt(k).cap.at || []).slice(0, 12) });
   log("🔮 " + F[k].name + " siphons " + got + " mana from " + n + " captured space" + (n === 1 ? "" : "s") + ".");
   return "";
 };
@@ -422,7 +435,7 @@ FX[arId("Soul Harvest")] = function (k) {
   var n = arTurnN(arSt(k).kil),
     g = Math.min(20, Math.floor(n / 5) * 5);
   if (!g) return "You need to have destroyed at least 5 enemy units this turn.";
-  arGain(k, g);
+  arX({ g: arGain(k, g), l: (arSt(k).kil.at || []).slice(-6) });
   log("🔮 " + F[k].name + " harvests " + g + " mana from " + n + " fallen enemy units.");
   return "";
 };
@@ -451,6 +464,7 @@ FX[arId("Dispel")] = function (k, p) {
   var n = +p.anyat;
   if (!cells[n] || cells[n].dungeon) return "Pick a space.";
   var f = ensureFx(),
+    dc,
     r = [];
   if (f.ign && f.ign.some(function (x) { return x.at === n; })) {
     f.ign = f.ign.filter(function (x) { return x.at !== n; });
@@ -465,10 +479,12 @@ FX[arId("Dispel")] = function (k, p) {
     r.push("a wall of fire");
   }
   if (f.dome && f.dome.some(function (d) { return d.cells.indexOf(n) >= 0; })) {
+    dc = f.dome.filter(function (d) { return d.cells.indexOf(n) >= 0; })[0].cells;
     f.dome = f.dome.filter(function (d) { return d.cells.indexOf(n) < 0; });
     r.push("a Shield");
   }
   if (!r.length) return "There are no ongoing card effects there.";
+  arX({ r: r.join(), d: dc });
   log("🔮 " + F[k].name + " dispels " + r.join(", ") + " at " + cells[n].name + ".");
   return "";
 };
@@ -578,7 +594,8 @@ function arCounter(k) {
   var pk = pd.k,
     cid = pd.cid,
     src = pd.src,
-    nm = pd.name;
+    nm = pd.name,
+    was = ctrAt(cid, pk);
   G = JSON.parse(u.g);
   u.o.forEach(function (o, n) {
     cells[n].owner = o;
@@ -589,7 +606,7 @@ function arCounter(k) {
   if (src !== "th") C.lock[pk] = { cid: cid, t: G.turn };
   arSt(k).mana -= 10;
   G.pend = null;
-  G.cfxNext = { cid: id, at: [], sac: [], q: { vic: cid, pk: pk } };
+  G.cfxNext = { cid: id, at: was, sac: [], q: { vic: cid, pk: pk } };
   annCard(k, id);
   log(
     "🔮 " +

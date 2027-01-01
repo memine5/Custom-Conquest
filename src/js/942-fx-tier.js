@@ -180,6 +180,7 @@ function fxQueue(cid, at, tier, ex) {
   if (ex) {
     if (ex.q) en.q = ex.q;
     if (ex.x) en.x = ex.x;
+    if (ex.ab) en.ab = ex.ab;
   }
   q.push(en);
   if (q.length > 8) q.shift();
@@ -199,7 +200,7 @@ var fxTqSeen = -1,
         var first = fxTqSeen < 0;
         q.forEach(function (e) {
           if (e.id > fxTqSeen) {
-            if (!first) mapFx({ cid: e.cid, at: e.at, k: 0, trig: 1, tier: e.tier, q: e.q, x: e.x });
+            if (!first && !abTook(e, "tq")) mapFx({ cid: e.cid, at: e.at, k: 0, trig: 1, tier: e.tier, q: e.q, x: e.x });
             fxTqSeen = Math.max(fxTqSeen, e.id);
           }
         });

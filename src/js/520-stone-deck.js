@@ -1126,7 +1126,14 @@ function roadLayer() {
 /* every pontoon on the map, built or under a Stone Road: drawn under the roads, so a road runs over it */
 var PONSIG = "";
 function ponDraw(ref) {
-  var L = document.getElementById("ponlayer"),
+  var L = document.getElementById("ponlayer");
+  /* on the painted map roads and pontoons are part of the picture (998-map-things) */
+  if (mtOn()) {
+    if (L) L.remove();
+    PONSIG = "";
+    return;
+  }
+  var
     br = stBridgeCells(),
     on = {};
   Object.keys(br).forEach(function (n) {
@@ -1170,6 +1177,11 @@ function drawRoads() {
   var g = roadLayer();
   if (!g || !G) return;
   ponDraw(g);
+  if (mtOn()) {
+    if (ROADSIG) g.innerHTML = "";
+    ROADSIG = "";
+    return;
+  }
   var f = G.fx,
     parts = [],
     work = [];

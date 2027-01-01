@@ -55,14 +55,14 @@ function camPopWait() {
   if (CAMWAIT) return;
   CAMWAIT = setTimeout(function () {
     CAMWAIT = 0;
-    if (INSET) camPopWait();
+    if (INSET && !INSET.card) camPopWait();
     else showCardPop();
   }, 200);
 }
 (function () {
   var sc0 = showCardPop;
   showCardPop = function () {
-    if (INSET && !CPBUSY && CPQ.length) {
+    if (INSET && !INSET.card && !CPBUSY && CPQ.length) {
       camPopWait();
       return;
     }
@@ -73,7 +73,7 @@ function camPopWait() {
     var r = io0.apply(this, arguments);
     try {
       var p = document.getElementById("cpstack");
-      if (p && INSET) {
+      if (p && INSET && !INSET.card) {
         p.style.visibility = "hidden";
         INSET.hidPop = p;
       }

@@ -105,7 +105,7 @@ function wmDraw(m) {
   drawTrapIcons = function () {
     d0.apply(this, arguments);
     try {
-      if (!tokG || !G || !G.fx || !G.fx.wmk) return;
+      if (!tokG || !G || !G.fx || !G.fx.wmk || mtOn()) return;
       G.fx.wmk.forEach(function (m) {
         /* it appears when the fight has been shown */
         if (!cells[m.at] || !wmAt(m.at) || fogged(m.at) || BLAY[m.at]) return;

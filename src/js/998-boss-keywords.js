@@ -175,6 +175,7 @@ function bossLairText(n) {
     f = mt.apply(this, arguments);
     try {
       if (u && b && bossAliveAt(b.at, "rot") && bossFoe(bossSideAt(b.at), u.owner) && !priClean(u)) {
+        abB("rot", bossAliveAt(b.at, "rot"), u);
         var i = MADTIERS.indexOf(f);
         if (i >= 0) return MADTIERS[Math.min(MADTIERS.length - 1, i + 1)];
       }
@@ -194,7 +195,12 @@ function bossLairText(n) {
           });
           b.ufR = b.round;
           b.ufO = os.length ? os[Math.floor(Math.random() * os.length)] : 0;
-          if (b.ufO) log("🎲 The Unwritten rewrites " + F[b.ufO].name + "’s rolls.");
+          if (b.ufO) {
+            log("🎲 The Unwritten rewrites " + F[b.ufO].name + "’s rolls.");
+            inB(b).forEach(function (x) {
+              if (x.owner === b.ufO) abB("unwritten", bossAliveAt(b.at, "unwritten fate"), x);
+            });
+          }
         }
         if (b.ufO && !(b.unl && b.unl[b.ufO])) {
           b.unl = b.unl || {};
@@ -226,6 +232,7 @@ function bossLairText(n) {
             setSt(u, "Delirious", G.turn, { o: u.owner });
             u.owner = bossSide(bu);
             u.left = 0;
+            abNote("melody", { at: bu.at, o: bu.owner, d: bu.def, to: [u.at], tk: [u.owner, u.def], was: getSt(u, "Delirious").o });
             log("🎶 " + L.nm + "’s song turns a " + def(u.def).name + " neutral for the turn.");
             try {
               saSides();
@@ -247,7 +254,10 @@ function bossLairText(n) {
         if (ph === "Draw" || ph === "Combat")
           G.bs.lairs.forEach(function (L) {
             var u = bossUnit(L);
-            if (u && bkw(u, "trample")) bossMoveOne(L);
+            if (!u || !bkw(u, "trample")) return;
+            var a0 = u.at;
+            bossMoveOne(L);
+            if (u.at !== a0 && !u.dead) abNote("trample", { at: u.at, from: a0, o: u.owner, d: u.def });
           });
         if (ph === "Combat") bossStarfall();
       }
@@ -269,6 +279,7 @@ function bossLairText(n) {
           [from, u.at].concat(cells[u.at].nb.filter(inb)).forEach(function (n) {
             spIgnite(n, bossSide(u), 3);
           });
+          abNote("scorch", { at: u.at, from: from, o: u.owner, d: u.def });
         });
     } catch (e) {}
   };
@@ -281,6 +292,7 @@ function bossStarfall() {
     var cs = L.cells.slice(),
       pick = [];
     while (pick.length < 2 && cs.length) pick.push(cs.splice(Math.floor(Math.random() * cs.length), 1)[0]);
+    var ab = abNote("starfall", { at: u.at, o: u.owner, d: u.def, to: [] });
     pick.forEach(function (n) {
       var os = [];
       G.units.forEach(function (x) {
@@ -290,10 +302,12 @@ function bossStarfall() {
       var h = 1 + Math.floor(Math.random() * 4);
       log("☄️ " + L.nm + " calls a meteor down on " + cells[n].name + " for " + h + ".");
       try {
-        fxQueue("stars-meteor-shower", [n], undefined, { q: { s_hit: n }, x: { h: h, hf: 0, spl: [] } });
+        fxQueue("stars-meteor-shower", [n], undefined, { q: { s_hit: n }, x: { h: h, hf: 0, spl: [] }, ab: ab });
       } catch (e) {}
-      os.forEach(function (o) {
-        trapHit({ o: bossSide(u), t: "s-meteor" }, n, o, h);
+      abHits(ab, n, function () {
+        os.forEach(function (o) {
+          trapHit({ o: bossSide(u), t: "s-meteor" }, n, o, h);
+        });
       });
     });
   });
@@ -354,6 +368,7 @@ function bossLiving(k) {
     if (bkw(u, "bulwark")) {
       u.shm = bossShield(G.turn);
       u.sh = u.shm;
+      abNote(bwk(u, "immovable") ? "immovable" : "bulwark", { at: u.at, o: u.owner, d: u.def });
     }
     return u;
   };
@@ -415,6 +430,7 @@ function bossLiving(k) {
         if (u.shm !== undefined && nm !== u.shm) {
           u.sh += nm - u.shm;
           u.shm = nm;
+          if (!bwk(u, "immovable")) abNote("bulwark", { at: u.at, o: u.owner, d: u.def });
         }
       });
       bossLiving("overgrowth").forEach(function (e) {
@@ -432,6 +448,8 @@ function bossLiving(k) {
             );
           });
         if (!free.length) return;
+        /* nobody is told where it lands */
+        if (!bwk(e[1], "wild growth")) abNote("overgrowth", { at: e[1].at, o: e[1].owner, d: e[1].def });
         G.traps = G.traps || [];
         G.traps.push({
           id: G.nid++,
@@ -508,7 +526,7 @@ function reflectSpread(L, u) {
       }
     }
   });
-  for (var ci = 0; ci < 2; ci++) {
+  for (var ci = 0, out = []; ci < 2; ci++) {
     var e = empty(),
       to = e.length ? e[Math.floor(Math.random() * e.length)] : L.cells[Math.floor(Math.random() * L.cells.length)],
       c = ilPhantom(u, u.at);
@@ -517,7 +535,9 @@ function reflectSpread(L, u) {
     c.lair = u.lair;
     go(c, to);
     held[to] = 1;
+    out.push(to);
   }
+  abNote("reflect", { at: u.at, o: u.owner, d: u.def, to: out });
 }
 /* Reflect: before the first attack of a battle where a copy stands, the real boss may reinforce it */
   function reinforce(b) {
@@ -615,9 +635,9 @@ function bossCleanUp() {
         var x = +g.getAttribute("data-x"),
           y = +g.getAttribute("data-y");
         if (isNaN(x) || isNaN(y)) return;
-        el("circle", { cx: x, cy: y, r: 22, class: "bwdome", "pointer-events": "none" }, tokG);
+        if (!abMarksOn()) el("circle", { cx: x, cy: y, r: 22, class: "bwdome", "pointer-events": "none" }, tokG);
         (cells[u.at].nb || []).forEach(function (w) {
-          if (!cells[w] || !cells[w].p || fogged(w)) return;
+          if (!cells[w] || !cells[w].p || fogged(w) || abMarksOn()) return;
           el("circle", { cx: cells[w].p[0], cy: cells[w].p[1], r: 22, class: "bwdome bwadj", "pointer-events": "none" }, tokG);
         });
         var t = el("text", { x: x, y: y - 24, class: "bwnum", "text-anchor": "middle", "pointer-events": "none" }, tokG);

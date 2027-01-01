@@ -245,7 +245,7 @@ function crWalk(us, d, steps, may, dun, called) {
     });
     if (!dry) {
       trigTraps(at, CRS, us);
-      stormSurge(at, CRS, true, prev);
+      stormSurge(at, CRS, us, prev);
     }
     var all = us;
     us = us.filter(function (u) {
@@ -298,7 +298,7 @@ function crJump(us, n) {
   crRoute(us, [from, n], 1);
   if (CW && CW.dry) return;
   trigTraps(n, CRS, us);
-  stormSurge(n, CRS, true, from);
+  stormSurge(n, CRS, us, from);
 }
 function crBreakWall(us, bl) {
   var fb = { at: us[0].at, att: {}, round: 0, log: [], remote: {}, assist: {} },
@@ -335,8 +335,9 @@ function crHeldSeen(n) {
 function crMinionsMove() {
   var seen = crSeen(),
     at = Object.keys(seen).map(Number),
-    grp = crDist(at),
-    caps = crDist(crCaps());
+    caps = crDist(crCaps()),
+    wgrp = crWay(at),
+    wcaps = crWay(crCaps());
   if (CW && !CW.brood) {
     /* the Shades that go with a Wyrm: those that stand with it when the walk begins */
     CW.brood = {};
@@ -362,7 +363,7 @@ function crMinionsMove() {
       brood[w[0].at] = 1;
     });
   each("cr-hulk", function (us) {
-    if (!crHeld(us[0].at)) crWalk(us, caps, crPace(us) + crFast(us));
+    if (!crHeld(us[0].at)) crWalk(us, wcaps, crPace(us) + crFast(us));
   });
   each("cr-shade", function (us) {
     if (crHeld(us[0].at)) return;
@@ -372,10 +373,10 @@ function crMinionsMove() {
       });
     if (!us.length) return;
     if (brood[us[0].at]) us = us.slice(10);
-    if (us.length) crWalk(us, grp, crPace(us) + crFast(us));
+    if (us.length) crWalk(us, wgrp, crPace(us) + crFast(us));
   });
   each("guardian", function (us) {
-    if (!crHeld(us[0].at)) crWalk(us, grp, crPace(us) + crFast(us));
+    if (!crHeld(us[0].at)) crWalk(us, wgrp, crPace(us) + crFast(us));
   });
   each("cr-lurker", function (us) {
     /* Atrophy: a Lurker without its powers walks like the others */
@@ -386,10 +387,10 @@ function crMinionsMove() {
       return pl.indexOf(u) < 0;
     });
     if (us.length) crLurk(us, seen, caps);
-    if (pl.length && !crHeld(pl[0].at)) crWalk(pl, caps, crPace(pl) + crFast(pl));
+    if (pl.length && !crHeld(pl[0].at)) crWalk(pl, wcaps, crPace(pl) + crFast(pl));
   });
   each("cr-watcher", function (us) {
-    crWatch(us, seen, caps);
+    crWatch(us, seen, wcaps);
   });
   if (!CW) purge();
 }
@@ -438,14 +439,14 @@ function crLurk(us, seen, caps) {
   if (!us.length) return;
   var goal = crWeakCap(seen, at);
   if (goal === undefined) return;
-  var dg = crDist([goal]),
+  var dg = crWay([goal]),
     best = near
       .filter(function (n) {
         return !crHeld(n);
       })
       .map(function (n) {
         var by = cells[n].nb.some(crHeld);
-        return { n: n, s: (dg[n] === undefined ? 99 : dg[n]) + (crCor(n) ? 0 : 1.6 + (by ? 2.5 : 0)) };
+        return { n: n, s: (dg[n] === undefined ? 9999 : dg[n]) + (crCor(n) ? 0 : 1.6 + (by ? 2.5 : 0)) };
       })
       .sort(function (a, b) {
         return a.s - b.s || a.n - b.n;
@@ -542,7 +543,7 @@ function crWatch(us, seen, caps) {
         });
         return {
           n: n,
-          s: prey * 6 + (crMay(n) ? 3 : 0) + (mates[n] ? 1.5 : 0) - risk * 2 - (caps[n] === undefined ? 20 : caps[n]) * 0.3 - d[n] * 0.1,
+          s: prey * 6 + (crMay(n) ? 3 : 0) + (mates[n] ? 1.5 : 0) - risk * 2 - (caps[n] === undefined ? 999 : caps[n]) * 0.3 - d[n] * 0.1,
         };
       })
       .sort(function (a, b) {
@@ -552,7 +553,7 @@ function crWatch(us, seen, caps) {
       var held = G.units.filter(function (u) {
         return u.pso && !u.dead && u.at === at;
       });
-      us = crWalk(us, crDist([best.n], function (w) { return d[w] !== undefined; }), pc);
+      us = crWalk(us, crWay([best.n], function (w) { return d[w] !== undefined; }), pc);
       if (!us.length) return;
       held.forEach(function (u) {
         if (CW) {

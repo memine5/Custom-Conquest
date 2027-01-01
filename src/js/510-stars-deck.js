@@ -22,7 +22,7 @@ BC.stars = [
     1,
     "Recruit",
     "Neutron Star",
-    "Place a Neutron Star on a space you control. Each enemy group that enters the space takes a 1d6 attack. In a constellation it is a 1d10 attack.",
+    "Place a Neutron Star on a space you control. Each enemy group that enters the space takes a 1d6 attack. In a constellation, each Neutron Star attacks groups that enter the constellation.",
   ],
   [
     1,
@@ -37,7 +37,7 @@ BC.stars = [
     "Place a Black Hole star on a space you control. Enemy units there have -1 move. In a constellation, they also cannot retreat or reinforce.",
   ],
   [2, "Draw", "Star Chart", "Draw an Event card. Then place any star on a space you control."],
-  [1, "Draw", "Grand Design", "All of your stars link into one giant constellation this turn, however far apart they are."],
+  [1, "Draw", "Grand Design", "All of your stars link into one giant constellation this turn, however far apart they are. You need at least 2 stars."],
   [1, "Move", "Frozen Sky", "Pick one of your constellations. Enemy groups on its spaces are Frozen this turn."],
   [
     1,
@@ -2580,7 +2580,7 @@ function starPers(L, W, f) {
   });
   sWorms().forEach(function (e) {
     [e.a, e.b].forEach(function (n, i) {
-      if (!cells[n] || fogged(n)) return;
+      if (!cells[n] || fogged(n) || mtOn()) return;
       W("swh|" + e.k + "|" + e.a + "|" + e.b + "|" + i, function () {
         var p = cells[n].p,
           g = mfx(L, "g", { class: "pstar" });

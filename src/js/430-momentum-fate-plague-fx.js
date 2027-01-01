@@ -515,6 +515,8 @@ function ambTick() {
     fc = {};
   (f.fated || []).forEach(function (m) {
     if (!(m.t === G.turn || m.t === G.turn - 1) || !cells[m.at] || fogged(m.at)) return;
+    /* the new border of broken pieces shows it (998-card-scene-rows2) */
+    if (csCan()) return;
     fc[m.at] = 1;
     var p = cells[m.at].p;
     flipNum(L, p[0] + rnd(-16, 16), p[1] + rnd(-8, 10));

@@ -106,7 +106,8 @@ function fxAscStage(g, x, y, stage, an) {
   return 3000;
 }
 /* ---------- the Faceless One awakes: a giant eye snaps open over the whole map ---------- */
-function fxAwaken(g, an) {
+/* quick = the body scene has already played (998-ability-marks): about four seconds instead of eight */
+function fxAwaken(g, an, quick) {
   /* centred on what the player sees (the map may be zoomed), so the eye covers the whole view */
   var vb = null;
   try {
@@ -119,10 +120,10 @@ function fxAwaken(g, an) {
     cy = (vb ? vb.y : 0) + h / 2,
     rx = w * 0.56,
     ry = h * 0.44,
-    AW = 3000,
-    DD = 8000;
+    AW = quick ? 200 : 3000,
+    DD = quick ? 4000 : 8000;
   var dim = mfx(g, "rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: "#020807", opacity: 0 });
-  an(dim, [{ opacity: 0 }, { opacity: 0.95, offset: 0.25 }, { opacity: 0.95, offset: 0.875 }, { opacity: 0 }], { duration: DD });
+  an(dim, [{ opacity: 0 }, { opacity: 0.95, offset: quick ? 0.1 : 0.25 }, { opacity: 0.95, offset: 0.875 }, { opacity: 0 }], { duration: DD });
   var eye = mfx(g, "g", { opacity: 0 });
   eye.style.transformBox = "fill-box";
   eye.style.transformOrigin = "50% 50%";
@@ -191,11 +192,11 @@ function fxAwaken(g, an) {
       { opacity: 1, transform: "scaleY(1)", offset: 0.905, easing: "ease-in" },
       { opacity: 1, transform: "scaleY(.02)", offset: 1 },
     ],
-    { duration: 4420, delay: AW },
+    { duration: quick ? 3560 : 4420, delay: AW },
   );
   fxFlash(g, cx, cy, Math.max(w, h) * 0.5, an, AW + 350, "#e6fff8", 650);
   var t = mfx(g, "text", { x: cx, y: cy + w * 0.014, "text-anchor": "middle", style: "font:900 " + Math.round(w * 0.042).toFixed(0) + "px system-ui,sans-serif;letter-spacing:" + (w * 0.002).toFixed(1) + "px;fill:#e6fff8;stroke:#04241a;stroke-width:" + (w * 0.006).toFixed(1) + "px;paint-order:stroke;filter:drop-shadow(0 0 22px #2fbf8f)", opacity: 0 }, "THE FACELESS ONE HAS AWOKEN");
-  an(t, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.08)", offset: 0.12 }, { opacity: 1, transform: "scale(1)", offset: 0.8 }, { opacity: 0, transform: "scale(1.04)" }], { duration: 3000, delay: AW + 350, easing: "ease-out" });
+  an(t, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.08)", offset: 0.12 }, { opacity: 1, transform: "scale(1)", offset: 0.8 }, { opacity: 0, transform: "scale(1.04)" }], { duration: quick ? 2800 : 3000, delay: AW + 350, easing: "ease-out" });
   t.style.transformBox = "fill-box";
   t.style.transformOrigin = "50% 50%";
   return DD;

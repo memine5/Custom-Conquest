@@ -410,7 +410,7 @@ function mlDraw() {
   var old = document.getElementById("windlayer");
   var E = mlTunnelEdges(),
     S = mlSlipEdges();
-  if (!E.length && !S.length) {
+  if (mtOn() || (!E.length && !S.length)) {
     if (old) old.remove();
     MLSIG = "";
     if (MLSEEN.g === G) MLSEEN = { g: null };
