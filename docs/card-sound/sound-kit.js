@@ -4,7 +4,8 @@
    One event = [time, what, loudness, options]; lists may sit inside lists. "what" is
      a name of SB (a sound made by the game), "name" of a clip (its bang falls exactly on the time), or "~name" = the clip as a bed
      that fades in and out over o.l seconds. Options: r = speed (number or [from, to]), p = left / right (number or [from, to]),
-     lp / hp / pk = filters (pk = [hz, dB]), l = length, hard = rougher.
+     lp / hp / pk = filters (pk = [hz, dB]), l = length, hard = rougher, rv = backwards (it stops on the time, l long),
+     ch = a bed that is chopped, so many times a second.
    The four parts (start, action, hit, end) are mixed apart: the page can switch them off, in the game cards of others play only their hit.
    Every mix uses SD.v: another number = other pitches, sparks and stones. */
 var SD = { HIT: 0.96, LEN: 4.2, SR: 44100, clips: {}, on: {}, v: 0, parts: ["in", "act", "hit", "end"] }, SDECK = {};
@@ -116,6 +117,12 @@ var SB = {
   cym: function (c, o, q) { var t = q.at, l = q.l || 1.1, b = sdNoise(c, 1.25, q.seed); [[5200, 1.2, 1], [8200, 1.5, 0.8], [3300, 3, 0.3]].forEach(function (f) { sdPlay(c, o, b, { at: t, end: t + l, loop: 1, f: [["bandpass", f[0], f[1]]], g: [[t, 0], [t + 0.003, q.g * f[2] * 1.5], [t + 0.09, q.g * f[2] * 0.7], [t + l * 0.5, q.g * f[2] * 0.2], [t + l, 0]], pan: q.p || 0 }); }); },
   /* a small songbird: n = its notes as [tone from, tone to], sp = time between them */
   chirp: function (c, o, q) { (q.n || [[2600, 3300], [3300, 2500], [2700, 3500]]).forEach(function (f, i) { var t = q.at + i * (q.sp || 0.1), d = q.l || 0.085; [[1, 1], [2, 0.12]].forEach(function (m) { sdTone(c, o, { at: t, end: t + d, vib: [34, f[0] * 0.03], hz: [[t, f[0] * m[0]], [t + d, f[1] * m[0]]], g: [[t, 0], [t + d * 0.3, q.g * m[1]], [t + d, 0]], pan: q.p || 0 }); }); }); },
+  /* a quill on paper: n = strokes in a second */
+  quill: function (c, o, q) { var l = q.l || 0.5, r = sdVar(q.seed), b = sdNoise(c, 1.25, q.seed), t = q.at, e = q.at + l, i = 0; while (t < e - 0.02) { var d = Math.min(e - t, (0.55 + 0.7 * r()) / (q.n || 9)), f = 2300 + 2200 * r(), u = i++ % 2; sdPlay(c, o, b, { at: t, end: t + d, off: r() * 0.2, f: [["bandpass", [[t, f * (u ? 1.25 : 0.8)], [t + d, f * (u ? 0.8 : 1.25)]], 1.6], ["highpass", 900]], g: sdFlicker([[t, 0], [t + d * 0.3, q.g * 1.5], [t + d * 0.9, 0]], q.seed + i, 0.008), pan: q.p || 0 }); t += d * (1.05 + 0.25 * r()); } },
+  /* a clock: n ticks with sp between them, n2 = tone of the tick */
+  tick: function (c, o, q) { var n = q.n || 1, sp = q.sp || 0.2, f = q.f || 1900, b = sdNoise(c, 0.3, q.seed), i; for (i = 0; i < n; i++) { var t = q.at + i * sp, m = i % 2 ? 0.78 : 1; sdPlay(c, o, b, { at: t, end: t + 0.03, f: [["bandpass", f * 1.6 * m, 3]], g: [[t, q.g * 2.4], [t + 0.025, 0]], pan: q.p || 0 }); sdTone(c, o, { at: t, end: t + 0.07, hz: [[t, f * m], [t + 0.06, f * 0.94 * m]], g: [[t, q.g * 0.8], [t + 0.06, 0]], pan: q.p || 0 }); sdTone(c, o, { at: t, end: t + 0.05, hz: [[t, 320 * m], [t + 0.04, 190 * m]], g: [[t, q.g * 0.7], [t + 0.045, 0]], pan: q.p || 0 }); } },
+  /* broken time: short pieces of tone, noise and silence, 28 a second; n = tone */
+  glit: function (c, o, q) { var l = q.l || 0.4, r = sdVar(q.seed), b = sdNoise(c, 1, q.seed), n = Math.round(l * 28), i; for (i = 0; i < n; i++) { var t = q.at + i / 28, k = r(), d = 0.0345, p = r() * 1.4 - 0.7, e = function (g) { return [[t, 0], [t + 0.002, g], [t + d - 0.003, g * 0.8], [t + d, 0]]; }; if (k < 0.34) continue; if (k < 0.66) sdPlay(c, o, b, { at: t, end: t + d, off: r() * 0.5, f: [["bandpass", 600 + 3600 * r(), 2.5]], g: e(q.g * 1.7), pan: p }); else { var f = (q.n || 220) * [1, 1, 2, 1.5, 3, 0.5][Math.floor(r() * 6)]; sdPlayTone(c, o, { at: t, end: t + d, type: "square", hz: [[t, f], [t + d, f]], lp: [[t, 2600], [t + d, 1800]], g: e(q.g * 0.5), pan: p }); } } },
   /* the made part of a blast, z = size */
   blast: function (c, o, q) {
     var t = q.at, z = q.z || 0.6, l = 0.5 + 0.9 * z, w = sdNoise(c, 2, q.seed), g = q.g;
@@ -134,6 +141,8 @@ function sdPlayTone(c, out, o) {
 }
 /* ---------- mixing one entry ---------- */
 function sdFlat(L, o) { o = o || []; (L || []).forEach(function (e) { if (typeof e[1] === "string") o.push(e); else if (Array.isArray(e)) sdFlat(e, o); }); return o; }
+/* a recording played backwards, kept */
+function sdRev(c, n, b) { var K = sdRev.k || (sdRev.k = {}), h, i, x, d; if (K[n]) return K[n]; var r = (K[n] = c.createBuffer(b.numberOfChannels, b.length, b.sampleRate)); for (h = 0; h < b.numberOfChannels; h++) { x = b.getChannelData(h); d = r.getChannelData(h); for (i = 0; i < d.length; i++) d[i] = x[d.length - 1 - i]; } return r; }
 function sdClip(c, out, e, rnd) {
   var bed = e[1][0] === "~", n = bed ? e[1].slice(1) : e[1], b = SD.clips[n], o = e[3] || {}; if (!b) throw new Error("no clip " + n);
   var j = o.still ? 1 : 1 + 0.08 * (rnd - 0.5), r = Array.isArray(o.r) ? o.r.map(function (x) { return x * j; }) : (o.r || 1) * j, r0 = Array.isArray(r) ? r[0] : r, t = e[0], g = e[2], f = [], off = o.off || 0, q;
@@ -141,6 +150,12 @@ function sdClip(c, out, e, rnd) {
   if (bed) {
     var l = o.l || b.duration / r0, k = o.k || 0.25; if (o.lp) f.push(["lowpass", Array.isArray(o.lp) ? [[t, o.lp[0]], [t + l, o.lp[1]]] : o.lp]);
     q = { at: t, end: t + l, off: off || (rnd * b.duration) / 4, loop: 1, rate: Array.isArray(r) ? [[t, r[0]], [t + l, r[1]]] : r, f: f, g: [[t, 0], [t + l * k, g], [t + l * Math.max(k + 0.05, o.x || 0.7), g * 0.8], [t + l, 0]], pan: Array.isArray(o.p) ? [[t, o.p[0]], [t + l, o.p[1]]] : o.p };
+    /* chopped: switched on and off ch times a second */
+    if (o.ch) { var G = [], z, m = Math.floor(l * o.ch); for (z = 0; z < m; z++) { var u = (z + 0.5) / m, v = g * Math.min(1, u / k, (1 - u) / (1 - Math.max(k + 0.05, o.x || 0.7))) * (z % 2 ? 0.05 : 1), a = t + z / o.ch; G.push([a, 0], [a + 0.004, v], [a + 0.9 / o.ch, v]); } G.push([t + l, 0]); q.g = G; }
+  } else if (o.rv) {
+    /* backwards: it swells and stops on the time, over the last o.l seconds */
+    if (o.lp) f.push(["lowpass", o.lp]); var R = sdRev(c, n, b), e1 = b.duration - SD.on[n], w = Math.min(e1, (o.l || 0.6) * r0, t * r0); q = { at: t - w / r0, off: e1 - w, rate: r0, f: f, g: [[t - w / r0, 0], [t - w / r0 + Math.min(0.1, (w / r0) * 0.4), g * 0.8], [t, g], [t + 0.03, 0]], end: t + 0.04, pan: Array.isArray(o.p) ? o.p[0] : o.p };
+    sdPlay(c, out, R, q); return;
   } else {
     if (o.lp) f.push(["lowpass", o.lp]); var lead = SD.on[n] - off, at = t - lead / r0; if (at < 0) { off += -at * r0; at = 0; }
     q = { at: at, off: off, rate: r0, f: f, g: o.l ? [[at, g], [Math.max(at + 0.01, t + o.l * 0.5), g], [t + o.l, 0]] : g, end: o.l ? t + o.l : 0, pan: Array.isArray(o.p) ? o.p[0] : o.p, hard: o.hard };

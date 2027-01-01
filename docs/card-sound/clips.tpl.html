@@ -36,7 +36,7 @@ const one=()=>!L[S.d].two,seek=()=>{v.currentTime=one()&&S.m==='o'&&v.duration?v
 const play=()=>{$('info').textContent='';seek();const p=v.play();if(p)p.catch(e=>{if(e.name!=='AbortError')$('info').textContent='The video did not start: '+e.message})};
 const show=go=>{const D=L[S.d],c=D.c[S.i];document.body.dataset.d=D.d;$('vibe').textContent=D.says;$('nm').textContent=c.n;$('say').textContent=Array.isArray(c.w)?c.w[S.v]:c.w;
  for(const i of['decks','vs','md','cards'])$(i).replaceChildren();
- L.forEach((q,d)=>btn($('decks'),q.n,d===S.d,()=>pick({d,i:3,v:0},1)));(c.vs||[]).forEach((t,n)=>btn($('vs'),t,n===S.v,()=>pick({v:n})));$('vs').style.display=c.vs?'':'none';
+ L.forEach((q,d)=>btn($('decks'),q.n,d===S.d,()=>pick({d,i:q.c[3]?3:0,v:0},1)));(c.vs||[]).forEach((t,n)=>btn($('vs'),t,n===S.v,()=>pick({v:n})));$('vs').style.display=c.vs?'':'none';
  btn($('md'),'New sound',S.m==='n',()=>pick({m:'n'}));btn($('md'),'Today\u2019s sound',S.m==='o',()=>pick({m:'o'}));D.c.forEach((q,i)=>{const b=document.createElement('div');b.className='card';btn(b,q.n,i===S.i,()=>pick({i,v:0},1));(q.vs||[]).forEach((t,n)=>btn(b,t,i===S.i&&n===S.v,()=>pick({i,v:n})));$('cards').append(b)});
  $('all').textContent=auto?'Stop':'Play the whole deck';if(v.getAttribute('src')!==src())v.src=src();if(go)play()};
 const pick=(o,all)=>{auto=0;seq=all||0;Object.assign(S,o);show(1)},step=()=>{S.i=(S.i+1)%L[S.d].c.length;S.v=0};

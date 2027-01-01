@@ -40,7 +40,7 @@ var SDCLIPS=%CLIPS%;
 {
 const $=i=>document.getElementById(i),el={svg:$('fig'),bk:$('bk'),fr:$('fr'),af:null},PN={in:'Start',act:'Action',hit:'Hit',end:'End'},still=matchMedia('(prefers-reduced-motion:reduce)');
 /* what can be heard: every card, then draw, discard and picking the deck */
-const IT={};for(const d in SDECK){const L=CARDS[d].list,f=L.filter(c=>c.deal);IT[d]=[{id:'draw',n:'Draw',C:f[0]},{id:'disc',n:'Discard',C:f[1]},{id:'pick',n:'Picking the deck',C:null,w:'You choose this deck in the lobby. No picture, only the sound.'}].concat(L.filter(c=>SDECK[d].cards[c.id]).map(c=>({id:c.id,n:c.n,C:c})))}
+const IT={};for(const d in SDECK){const L=CARDS[d].list,f=L.filter(c=>c.deal);IT[d]=[{id:'draw',n:'Draw',C:f[0]},{id:'disc',n:'Discard',C:f[1]}].concat(SDECK[d].pick?{id:'pick',n:'Picking the deck',C:null,w:'You choose this deck in the lobby. No picture, only the sound.'}:[],L.filter(c=>SDECK[d].cards[c.id]).map(c=>({id:c.id,n:c.n,C:c})))}
 const S={d:'spark',i:3,v:0,m:'new'},on={in:1,act:1,hit:1,end:1};S.i=IT.spark.findIndex(q=>q.id==='spark-fireball');
 let Q=2;let ac,out,src=[],gains={},raf=0,sc,last='',B={},run=0,auto=0,tok=0;
 const it=()=>IT[S.d][S.i],card=()=>{const C=it().C,k='v'+S.v;return C&&S.v&&C[k]?Object.assign({},C,{after:null,bk:null,st:null,fire:null,sco:null,aft:null},C[k]):C};
@@ -54,7 +54,7 @@ const load=()=>{const C=card(),ch=size(),key=S.d+S.i+'|'+S.v;if(!C){for(const c 
 const C0=1;
 /* the sounds: today = the game's own code played into a buffer, moved so that its hit falls on the scene's hit, as the game does it */
 const today=async()=>{const E=sdEntry(S.d,it().id,S.v),C=card(),T=E.T+2,c=sdOff(T),m=c.createGain(),k=c.createDynamicsCompressor();k.threshold.value=-18;k.knee.value=12;k.ratio.value=6;k.attack.value=.004;k.release.value=.25;m.connect(k);k.connect(c.destination);Object.assign(SNDST,{ctx:c,master:m,on:true,buses:{},voice:{},send:null,buf:null,cur:null});
- try{const id=it().id;if(id==='pick')SNDLOCK[S.d]();else if(id==='draw'||id==='disc')SNDDECK[S.d][id](0,C.T*1000);else{const z=S.v&&/place/i.test((C.vs||[])[1]||'')?1:C.k||2,q=SNDCUE[id+'|'+z];sndCardPlay(id,z,{at:Math.max(0,(C.hit||E.h)*1000-(q&&q.length?q[0][1]:550))})}}finally{SNDST.on=false}
+ try{const id=it().id;if(id==='pick')SNDLOCK[S.d]();else if(id==='draw'||id==='disc')(SNDDECK[S.d]||{draw(){},disc(){}})[id](0,C.T*1000);else{const z=S.v&&/place/i.test((C.vs||[])[1]||'')?1:C.k||2,q=SNDCUE[id+'|'+z];sndCardPlay(S.v&&SNDREG[id+'#n']?id+'#n':id,z,{at:Math.max(0,(C.hit||E.h)*1000-(q&&q.length?q[0][1]:550))})}}finally{SNDST.on=false}
  return{all:await c.startRendering()}};
 const key=()=>[S.d,it().id,S.v,S.m].join('|');
 const make=async()=>{const k=key(),E=sdEntry(S.d,it().id,S.v),a=performance.now(),P=S.m==='new'?await sdMix(E,S.d):await today(),L=sdLoud(P);return{k,P,L,g:Math.min(.2/Math.max(.001,L.rms),1.4/L.pk),ms:performance.now()-a,len:Math.max(E.T+.3,...Object.values(P).map(b=>b.duration)),E}};
@@ -69,7 +69,7 @@ const wave=t=>{const c=$('wave'),d=Math.min(2,devicePixelRatio||1),W=c.width=c.c
 const btn=(box,t,p,fn)=>{const b=document.createElement('button');b.textContent=t;if(p!==null)b.setAttribute('aria-pressed',String(!!p));b.onclick=fn;box.append(b);return b};
 const pick=(o,p)=>{auto=0;Object.assign(S,o);show(p)};
 const show=p=>{const q=it(),C=q.C,D=SDECK[S.d];document.body.dataset.d=S.d;$('vibe').textContent=D.says;$('nm').textContent=q.n;$('say').textContent=!C?q.w:Array.isArray(C.w)?C.w[S.v]:C.w;
- $('decks').replaceChildren();for(const d in IT)btn($('decks'),SDECK[d].n,d===S.d,()=>pick({d,i:3,v:0},1));
+ $('decks').replaceChildren();for(const d in IT)btn($('decks'),SDECK[d].n,d===S.d,()=>pick({d,i:IT[d][3]?3:0,v:0},1));
  $('vs').replaceChildren();const vs=C&&!C.deal&&C.vs||[];vs.forEach((t,v)=>btn($('vs'),t,v===S.v,()=>pick({v},1)));$('vs').style.display=vs.length?'':'none';
  $('md').replaceChildren();btn($('md'),'New sound',S.m==='new',()=>pick({m:'new'},1));btn($('md'),'Today’s sound',S.m!=='new',()=>pick({m:'old'},1));parts();
  $('cards').replaceChildren();IT[S.d].forEach((c,i)=>btn($('cards'),c.n,i===S.i,()=>pick({i,v:0},1)));
