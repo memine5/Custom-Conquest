@@ -1,6 +1,6 @@
 /* Builds docs/card-sound.html, the listening page of the card sounds: docs/card-sound/ (kit, decks, recordings, page.tpl.html) + the scenes of docs/card-art.html
    + the game's sounds of today for the comparison. node scripts/make-card-sound.js (after make-card-art.js)
-   docs/card-sound.html mixes the sounds itself and is for working on them. The page for the artifact: node scripts/make-card-sound.js OUTDIR [deck] = index.html
+   docs/card-sound.html mixes the sounds itself and is for working on them. The page for the artifact: node scripts/make-card-sound.js OUTDIR [deck] (CARDS=spark-3,spark-4 = just these) = index.html
    without mixer and recordings + s/<deck>-<number>-<version>.json with finished sounds (the four parts twice, and today's sound), so that nothing is mixed on the device */
 const fs = require("fs"), path = require("path"), R = path.join(__dirname, ".."), rd = (f) => fs.readFileSync(path.join(R, f), "utf8");
 const DECKS = ["spark", "salt", "stone", "forge", "smoke", "nature", "beast", "blood", "chord", "oath", "pact", "illusion", "eclipse", "arcana", "stars", "fate", "undead", "greed", "momentum", "treasure"], OLD = ["945-sound-kit", "946-spark-sound", "948-salt-sound", "952-stone-sound", "950-smoke-sound", "954-nature-sound", "967-blood-sound", "955-deck-sound", "959-forge-sound", "972-sound-cues", "973-sound-cue-table", "961-illusion-sound", "987-lock-sounds", "998-chord-sound", "998-oath-sound", "998-pact-sound", "998-eclipse-sound", "998-arcana-sound", "957-stars-sound", "998-nebula-sound", "963-fate-sound", "971-undead-sound", "969-greed-sound", "965-momentum-sound", "998-beast-sound"];
@@ -26,6 +26,7 @@ if (OUT) (async () => {
   for (const d of DECKS.map((x) => (x === "salt" ? "sleet" : x))) {
     if (ONE && ONE !== d && !(ONE === "salt" && d === "sleet")) continue;
     for (const [i, vs] of (await p.evaluate((d) => SDT.IT[d].map((q) => (q.C && !q.C.deal && q.C.vs ? q.C.vs.length : 1)), d)).entries()) for (let v = 0; v < vs; v++) {
+      if (process.env.CARDS && !process.env.CARDS.split(",").includes(d + "-" + i)) continue;
       const q = await p.evaluate(async ([d, i, v]) => {
         const one = async (m, x) => { SDT.set({ d, i, v, m }); SD.v = x; const q = await SDT.make(), f = {}; let g = q.g;
           const pk = Math.max(...Object.values(q.P).map((b) => { let t = 0; for (let c = 0; c < b.numberOfChannels; c++) for (const s of b.getChannelData(c)) t = Math.max(t, Math.abs(s)); return t; })), k = 0.89 / Math.max(1e-4, pk);
