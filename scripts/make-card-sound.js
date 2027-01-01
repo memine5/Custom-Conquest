@@ -3,7 +3,7 @@
    docs/card-sound.html mixes the sounds itself and is for working on them. The page for the artifact: node scripts/make-card-sound.js OUTDIR [deck] = index.html
    without mixer and recordings + s/<deck>-<number>-<version>.json with finished sounds (the four parts twice, and today's sound), so that nothing is mixed on the device */
 const fs = require("fs"), path = require("path"), R = path.join(__dirname, ".."), rd = (f) => fs.readFileSync(path.join(R, f), "utf8");
-const DECKS = ["spark", "salt", "stone", "forge"], OLD = ["945-sound-kit", "946-spark-sound", "948-salt-sound", "952-stone-sound", "955-deck-sound", "959-forge-sound", "972-sound-cues", "973-sound-cue-table", "987-lock-sounds"];
+const DECKS = ["spark", "salt", "stone", "forge", "smoke", "nature", "beast", "blood"], OLD = ["945-sound-kit", "946-spark-sound", "948-salt-sound", "952-stone-sound", "950-smoke-sound", "954-nature-sound", "967-blood-sound", "955-deck-sound", "959-forge-sound", "972-sound-cues", "973-sound-cue-table", "987-lock-sounds", "998-beast-sound"];
 const h = rd("docs/card-art.html"), a = h.indexOf("<script>") + 8, D = path.join(R, "docs/card-sound/clips"), C = {};
 fs.readdirSync(D).forEach((f) => (C[f.replace(".mp3", "")] = fs.readFileSync(path.join(D, f)).toString("base64")));
 const P = { ART: h.slice(a, h.indexOf("</script>", a)), KIT: "var SNDUI={};var uiSound=function(){};" + OLD.map((f) => rd("src/js/" + f + ".js")).join("\n"), ENGINE: ["sound-kit"].concat(DECKS.map((d) => d + "-sounds")).map((f) => rd("docs/card-sound/" + f + ".js")).join("\n"), CLIPS: JSON.stringify(C) };
