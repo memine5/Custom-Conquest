@@ -30,8 +30,10 @@ label{display:flex;gap:10px;align-items:center}input{accent-color:var(--acc);wid
 </main><script>
 {
 const L=%LIST%,$=i=>document.getElementById(i),v=$('vid'),S={d:0,i:8,v:0,m:'n'};let auto=0,seq=0; /* seq: play the other versions of the card after this one */
-const src=(o=S)=>'v/'+[L[o.d].d,o.i,o.v,o.m].join('-')+'.mp4',btn=(box,t,p,fn)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',String(!!p));b.onclick=fn;box.append(b)};
-const play=()=>{$('info').textContent='';v.currentTime=0;const p=v.play();if(p)p.catch(e=>{if(e.name!=='AbortError')$('info').textContent='The video did not start: '+e.message})};
+const src=(o=S)=>'v/'+[L[o.d].d,o.i,o.v].concat(L[o.d].two?o.m:[]).join('-')+'.mp4',btn=(box,t,p,fn)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',String(!!p));b.onclick=fn;box.append(b)};
+/* a file with both sounds: new in the first half, today's in the second */
+const one=()=>!L[S.d].two,seek=()=>{v.currentTime=one()&&S.m==='o'&&v.duration?v.duration/2:0};v.onloadedmetadata=()=>{if(one())seek()};v.ontimeupdate=()=>{if(one()&&S.m==='n'&&!v.paused&&v.currentTime>v.duration/2-.3){v.pause();v.onended()}};
+const play=()=>{$('info').textContent='';seek();const p=v.play();if(p)p.catch(e=>{if(e.name!=='AbortError')$('info').textContent='The video did not start: '+e.message})};
 const show=go=>{const D=L[S.d],c=D.c[S.i];document.body.dataset.d=D.d;$('vibe').textContent=D.says;$('nm').textContent=c.n;$('say').textContent=Array.isArray(c.w)?c.w[S.v]:c.w;
  for(const i of['decks','vs','md','cards'])$(i).replaceChildren();
  L.forEach((q,d)=>btn($('decks'),q.n,d===S.d,()=>pick({d,i:3,v:0},1)));(c.vs||[]).forEach((t,n)=>btn($('vs'),t,n===S.v,()=>pick({v:n})));$('vs').style.display=c.vs?'':'none';
