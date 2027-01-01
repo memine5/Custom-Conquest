@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fireball sound demo</title>
+<meta name="claude:search" content="A listening page for one card effect of a fantasy board game: a ball of fire falls on a painted map and explodes. Switch between four versions of its sound, from the current one to real recordings, and turn single parts on and off.">
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#3a100b;--deep:#260806;--ink:#ffeeda;--soft:#eebf9f;--fire:#ff8a2b;--sun:#ffd25e}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:auto;padding:20px 16px 48px;display:grid;gap:16px}h1{font:400 clamp(32px,5vw,48px)/1.05 "Berkshire Swash",Georgia,serif;margin:0;color:var(--sun)}h2{font-size:21px;line-height:1.2;margin:0}p{margin:0;max-width:66ch}
+.two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:22px;align-items:start}.col{display:grid;gap:12px}
+#scene{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:12px;background:#1b4a5b}#scene>*{position:absolute;inset:0;width:100%;height:100%}#wave{width:100%;height:92px;display:block;background:var(--deep);border-radius:10px;cursor:pointer}
+button{font:500 17px/1.3 "Alegreya Sans",system-ui,sans-serif;min-height:46px;padding:9px 14px;border:0;border-radius:9px;background:#65221a;color:var(--ink);cursor:pointer;text-align:left}button:hover{background:#7a2c21}button[aria-pressed=true]{background:var(--sun);color:#351002}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#vs{display:grid;gap:8px}#vs b{display:block;font-size:19px}#vs span{font-size:15px;opacity:.9}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#go{background:var(--fire);color:#2b0c02;font-weight:800;font-size:19px;padding-inline:26px}#go:hover{background:#ffa24f}
+label{display:flex;gap:10px;align-items:center}input{accent-color:var(--fire);width:150px;height:44px}.soft{color:var(--soft)}#say{min-height:1.5em}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main>
+<h1>Fireball sound demo</h1>
+<div class="two"><div class="col">
+<div id="scene"><canvas id="map" aria-hidden="true"></canvas><canvas id="bk" aria-hidden="true"></canvas><svg id="fig" role="img" aria-label="A ball of fire falls on a space and explodes"></svg><canvas id="fr" aria-hidden="true"></canvas></div>
+<canvas id="wave" aria-hidden="true"></canvas>
+<div class="row"><button id="go">Play</button><button id="all">Play all four in a row</button><label>Volume <input id="vol" type="range" min="0" max="100" value="70"></label></div>
+<p id="say" class="soft" aria-live="polite">Getting the sounds ready…</p>
+</div><div class="col">
+<h2>Pick a version, it plays at once</h2><div id="vs"></div>
+<h2>Parts of the sound</h2><p class="soft">Turn parts off to hear the others alone.</p><div id="pt" class="row"></div>
+<p class="soft">All four are set equally loud. Best with headphones or speakers: small phone speakers leave out the deep part of the blast.</p>
+</div></div>
+</main><script>
+%ART%
+</script><script>
+%KIT%
+%ENGINE%
+var SDCLIPS=%CLIPS%;
+</script><script>
+{
+const $=i=>document.getElementById(i),D=CARDS.spark,C=D.list.find(c=>c.id==='spark-fireball'),el={svg:$('fig'),bk:$('bk'),fr:$('fr'),af:null};
+const V=[['today','Today','The sound the game has now.'],['made','Made by the game','Worked out by the game itself, with many more layers, depth and space. No extra files.'],['real','Real recordings','Recorded fire, blasts, rocks and armour, cut and layered.'],['both','Both together','Recordings, plus a deep thump, a falling whistle and a touch of magic.']],PN={rise:'Sky glows',fall:'Fall',hit:'Blast',rubble:'Rubble',fire:'Fire'};
+let ac,out,cur='both',on={rise:1,fall:1,hit:1,rubble:1,fire:1},B={},src=[],raf=0,sc,queue=[],gains={};
+const box=()=>{const r=$('scene').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);for(const c of[$('map'),$('bk'),$('fr')]){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}};
+const ground=(cv,aft)=>{const b=((aft||{}).burn||[]).map(c=>({k:'burn',c,nf:1}));mapArt(cv,{box:C.b,clear:C.clear||[],builds:b,cells:CMAP.cells.map((q,n)=>{const r=Object.assign({},q,q.t==='h-frost'?{o:D.own,t:'h-'+D.home}:q.o===CARDS.sleet.own?{o:0}:{});if((C.bare||[]).includes(n))r.clean=1;return r})})};
+const load=()=>{box();ground($('map'));const a=document.createElement('canvas');a.width=$('map').width;a.height=$('map').height;ground(a,C.aft);el.fa=a;el.gr=$('map');sc=cardScene(el,C,0,D);sc.draw(0);wave(0)};
+const wave=t=>{const c=$('wave'),d=Math.min(2,devicePixelRatio||1),W=c.width=c.clientWidth*d,H=c.height=92*d,g=c.getContext('2d'),q=B[cur];const x=s=>s/SD.LEN*W;g.fillStyle='#ff8a2b';
+ if(q){const n=Math.floor(W/(3*d)),k=Object.keys(q.P).filter(p=>p==='all'||on[p]),A=k.map(p=>q.P[p].getChannelData(0)),st=Math.floor(q.P[Object.keys(q.P)[0]].length/n);for(let i=0;i<n;i++){let m=0;for(let j=i*st;j<(i+1)*st;j+=7){let v=0;for(const a of A)v+=a[j];m=Math.max(m,Math.abs(v))}const h=Math.min(1,Math.sqrt(m*q.g))*(H*.66);g.globalAlpha=i*3*d<x(t)?1:.5;g.fillRect(i*3*d,H*.62-h*.55,2*d,Math.max(d,h))}}
+ g.globalAlpha=1;g.font=`700 ${13*d}px "Alegreya Sans",sans-serif`;g.fillStyle='#ffeeda';for(const[s,w]of[[.05,'Glow'],[SD.HIT,'Blast'],[2.4,'Fire dies down']]){g.fillRect(x(s),0,d,H);g.fillText(w,x(s)+5*d,14*d)}g.fillStyle='#fff';if(t>0)g.fillRect(x(t),0,2*d,H)};
+const btn=()=>{$('vs').replaceChildren(...V.map(([id,n,x])=>{const b=document.createElement('button'),h=document.createElement('b'),s=document.createElement('span');h.textContent=n;s.textContent=x;b.append(h,s);b.setAttribute('aria-pressed',id===cur);b.onclick=()=>{queue=[];cur=id;play()};return b}));
+ $('pt').replaceChildren(...SD.parts.map(p=>{const b=document.createElement('button');b.textContent=PN[p];b.disabled=cur==='today';b.setAttribute('aria-pressed',cur!=='today'&&!!on[p]);b.onclick=()=>{on[p]=on[p]?0:1;if(gains[p])gains[p].gain.value=on[p];btn();wave(0)};return b}))};
+const stop=()=>{cancelAnimationFrame(raf);src.forEach(s=>{try{s.stop()}catch(e){}});src=[];gains={}};
+const play=()=>{stop();btn();if(!B[cur]){$('say').textContent='One moment, the sounds are still being mixed.';return}
+ if(!ac){ac=new AudioContext();out=ac.createGain();const k=ac.createDynamicsCompressor();k.threshold.value=-7;k.knee.value=5;k.ratio.value=12;k.attack.value=.002;k.release.value=.16;out.connect(k);k.connect(ac.destination);out.gain.value=($('vol').value/100)**2*1.6}
+ if(ac.state==='suspended')ac.resume();const q=B[cur],t0=ac.currentTime+.06;for(const p in q.P){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=q.P[p];g.gain.value=p==='all'?1:on[p];const m=ac.createGain();m.gain.value=q.g;s.connect(g);g.connect(m);m.connect(out);s.start(t0);src.push(s);gains[p]=g}
+ $('say').textContent='Playing: '+V.find(v=>v[0]===cur)[1];const lag=ac.outputLatency||0,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const f=()=>{const t=ac.currentTime-t0-lag;if(t>=SD.LEN){sc.rest();wave(0);if(queue.length){cur=queue.shift();play()}else $('say').textContent='Played: '+V.find(v=>v[0]===cur)[1]+'.';return}if(!still)sc.draw(Math.min(C.T,Math.max(0,t)));wave(Math.max(0,t));raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+$('go').onclick=()=>{queue=[];play()};$('all').onclick=()=>{queue=['made','real','both'];cur='today';play()};$('wave').onclick=$('go').onclick;$('vol').oninput=()=>{if(out)out.gain.value=($('vol').value/100)**2*1.6};
+let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{stop();load()},200)});
+btn();load();
+window.READY=sdClips(SDCLIPS).then(async()=>{for(const v of V){const a=performance.now();B[v[0]]=await sdMake(v[0]);B[v[0]].ms=performance.now()-a}wave(0);$('say').textContent='Ready. Press Play.'}).catch(e=>{$('say').textContent='The sounds could not be made in this browser.';throw e});
+window.SDB=B;
+}
+</script></body></html>
