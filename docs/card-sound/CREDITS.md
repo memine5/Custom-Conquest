@@ -5,4 +5,4 @@ Recordings in `clips/`, all CC0 (public domain, no credit needed), from OpenGame
 - From the CC0 packs on OpenGameArt: "Sound effect pack 10" / 58 random sound effects, 75 CC0 breaking / falling / hit SFX (glass, shards), voice clip packs, bright female (giggle), Beansjam mobile soundpack by m1chiboi, misc SFX pack, 150 combat sound effects, SFX pack "Warrior Nian"; cut from them: cackle, pop, clap, rip, shuffle, flick, zap, jolt, wing
 - 80 CC0 creature SFX 1 and 2 by rubberduck (awoo, bug, chirr, cough, cough2, eat, munch, breath), monster snarls (snarl), misc SFX pack (bones)
 - Single CC0 clips from Freesound, taken from the ESC-50 collection: 188287 by pepv (caw), 218304 by MentalSanityOff (leaf, leaves), 156993 by chrscrwfrd18 (thunder), 117773 by klangfabrik (wind)
-- SFX Kit by Wyzowl, CC0, from the package @fastmotion/sfx (clink)
+- SFX Kit by Wyzowl, CC0, from the package @fastmotion/sfx (clink, purse)
