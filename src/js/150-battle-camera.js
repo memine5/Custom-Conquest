@@ -866,6 +866,7 @@ function runAnims() {
           hs.concat.apply([], hs.map(function (h) {
             return h.abl ? h.hs : h;
           })).forEach(function (h) {
+            if (h.miss) return;
             var k = h.ao + "|" + h.ad;
             OUTLEFT[k] = (OUTLEFT[k] || 0) + 1;
             if (h.au) OUTLEFT[k + "#" + h.au] = (OUTLEFT[k + "#" + h.au] || 0) + 1;
@@ -913,6 +914,10 @@ function runAnims() {
               var took;
               try {
                 var hh = hs[bi];
+                if (hh.abl && laSkip(hh.abl)) {
+                  hs.splice.apply(hs, [bi, 1].concat(hh.hs));
+                  return nx();
+                }
                 if (hh.abl) {
                   bi++;
                   return setTimeout(nx, abFight(hh, sp));

@@ -9158,7 +9158,7 @@ function abthorn(c, x, y, z, u, a) {
     },
   };
 })();
-/* ===== Last attacks: what a unit does when it is already lost but still has its attack (for review, not in the game yet) =====
+/* ===== Last attacks: what a unit does when it is already lost but still has its attack (on the review page and in the game) =====
    LAST[id] = {n: what it does, hit, fall: when it goes down, at(t) = pose, fx(c, t, S), hide: parts that are gone after the attack (thrown, broken),
    own: 1 = at() plays the fall too, e = the text for it, sm: burning places [part, x, y, size], gone: when the hidden parts fade [from, to],
    wd: room around the picture, pre / grab / hurt as in elite-art.js, vs: one entry per shape}. at and fx get the scene S: S.z = its size, S.x, S.y = where it hits.
@@ -9208,7 +9208,7 @@ function lastOf(id, v) {
   /* time in its own death: it may run during the attack (dt, see last-ends.js) */
   var dv = function (t) { return L.dt ? akf(t, L.dt) : t - F; };
   var me = {
-    n: L.n, hit: L.hit, lag: L.lag, over: 2, pre: L.pre, grab: L.grab, hurt: L.hurt, L: L, end: L.end || F + (D.t || 1.2) + 0.2,
+    n: L.n, hit: L.hit, lag: L.lag, over: 2, pre: L.pre, grab: L.grab, hurt: L.hurt, L: L, dv: dv, end: L.end || F + (D.t || 1.2) + 0.2,
     at: function (t, S) {
       last = S = S || last;
       if (L.own || t < F) { var O = L.at(t, S); if (L.mod) { O.k = O.k || {}; L.mod(O, t, S); } return O; }

@@ -60,9 +60,13 @@
     "docs/boss-art/abil-boss.js",
     "docs/boss-art/abil-boss2.js",
     "docs/boss-art/abil-boss3.js",
-    "docs/boss-art/disguise-art.js"
+    "docs/boss-art/disguise-art.js",
+    "docs/boss-art/last-units.js",
+    "docs/boss-art/last-elites.js",
+    "docs/boss-art/last-bosses.js",
+    "docs/boss-art/last-ends.js"
    ],
-   "gives": "UNITART, SPIRITS, unitArt, ATK, DEFN, DIE, MOVE, COME, GSIZE, GNEU, GCOR, CNEU, CASTLE, BA, KIT, ELZ, BZ, BZW, MVEND, MVSPD, CMSPD, akf, abump, afade, ahurt, gcol, z: function (a) { ARZ = a; }, ABIL, ABART, vbcut, vbwear, vbon, vbsmoke, VBHEAD, VBTIE, AZ, abside: function (o, e) { ABO = o; ABE = e; }, surgeWeather, sgRange, SURGE_HIT, SURGE_LEN, ART: { slab: bslab, burn: abburn, seal: abseal, star: estar, oval: eoval }",
+   "gives": "UNITART, SPIRITS, unitArt, ATK, DEFN, DIE, MOVE, COME, GSIZE, GNEU, GCOR, CNEU, CASTLE, BA, KIT, ELZ, BZ, BZW, MVEND, MVSPD, CMSPD, akf, abump, afade, ahurt, gcol, z: function (a) { ARZ = a; }, ABIL, ABART, vbcut, vbwear, vbon, vbsmoke, LAST, lastOf, lmix, VBHEAD, VBTIE, AZ, abside: function (o, e) { ABO = o; ABE = e; }, surgeWeather, sgRange, SURGE_HIT, SURGE_LEN, ART: { slab: bslab, burn: abburn, seal: abseal, star: estar, oval: eoval }",
       "later": {
         "name": "cards",
         "args": "MAPS, OWN",

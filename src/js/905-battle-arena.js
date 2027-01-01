@@ -108,6 +108,11 @@ function arGroups(at, RT, A) {
     });
   gh.forEach(function (g) {
     if (g.o !== acting && G.hideUnits) return;
+    /* the castle that is about to change hands is already counted */
+    if (pcap && isCastle({ def: g.d }) && by[g.o + "|" + g.d]) {
+      by[g.o + "|" + g.d].h = g.h || 0;
+      return;
+    }
     var e = mk2(g.o, g.d, null, g.u),
       d = def(g.d);
     e.n++;
@@ -632,8 +637,13 @@ function arHit(h, sp) {
   sp = sp || 1;
   var T = ARN.tok[h.to + "|" + h.td + (h.tu ? "#" + h.tu : "")] || ARN.tok[h.to + "|" + h.td];
   if (!T) {
-    if (!h.ic && !h.ph) arOut(ak, h.au, sp);
+    if (!h.ic && !h.ph && !h.miss) arOut(ak, h.au, sp);
     return 0;
+  }
+  if (h.miss) {
+    /* a group that is lost and hit nothing just falls */
+    var Am = ARN.tok[ak + (h.au ? "#" + h.au : "")] || ARN.tok[ak];
+    if (!Am || Am.dying || Am.gone) return 0;
   }
   var Atk = h.ic || h.ph ? null : ARN.tok[h.ao + "|" + h.ad + (h.au ? "#" + h.au : "")] || ARN.tok[h.ao + "|" + h.ad] || arVisitor(h.ao, h.ad);
   if (h.ic) arFloat(T.x, T.y - 34, h.ic, "arboom", sp);
@@ -651,7 +661,7 @@ function arHit(h, sp) {
   setTimeout(
     function () {
       if (!ARN || ARN.tok[T.e.k] !== T) return;
-      if (h.miss) return arOut(ak, h.au, sp);
+      if (h.miss) return;
       if (T.fig && !BF && !reduceMo()) fbHurt(T, false, sp);
       if (!T.fig) var fl = arEl("circle", { cx: T.x, cy: T.y, r: 18 * T.sc * T.es, fill: "#ff3b3b", opacity: 0.7 }, ARN.fx);
       if (fl && fl.animate)

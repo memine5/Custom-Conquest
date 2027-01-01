@@ -106,7 +106,7 @@ var CHANGELOG = [
           "With Enhanced visuals, a band in the colour of a kingdom runs around its land, and the new colour runs around a captured space. A space shared by allies shows both colours.",
           "With Enhanced visuals, fog is a blanket of clouds that parts when you discover a space, region income hangs on cloth banners, and every dungeon is a vault.",
           "Dice are solid now: they tumble, land on their number and glow when they hit. In a battle, the highest roll of each unit type lies towards the middle.",
-          "In a battle, a unit that falls before its own attack stays where it stands, badly hurt. It makes one last attack and then falls.",
+          "In a battle, a unit that falls before its own attack stays where it stands and sways. With Enhanced visuals, every unit, elite, castle and boss then has its own last attack that uses it up: a Wizard leaps at the enemy and explodes, and a Foot Soldier leaves only its helmet.",
           "Pontoons are wooden bridges. Pontoons that touch are one bridge, with a raft on four barrels in the kingdom's colour where ways meet, and it only goes ashore once per coast.",
           "With Enhanced visuals, roads, pontoons, Root Bridges, Walls, Shields, Fortifications, stars, fires and traps are part of the painted board. New ones build up in half a second, damage shows as cracks and gaps, and a destroyed one crumbles.",
           "With Enhanced visuals, a trap that springs rises out of the ground for everyone and snaps shut before its effect plays.",

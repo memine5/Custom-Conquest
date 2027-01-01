@@ -665,8 +665,16 @@ function figDraw(c, f, P, b, flip, w, al) {
     t.scale(s * z * (P.sx || 1), z * (P.sy || 1));
     if (P.r) t.rotate((P.r * Math.PI) / 180);
     t.translate(0, -42);
+    if (P.cl) {
+      /* only what lies in this outline is left of it (last attacks) */
+      t.beginPath();
+      P.cl.forEach(function (q, i) {
+        t[i ? "lineTo" : "moveTo"](q[0], q[1]);
+      });
+      t.clip();
+    }
   };
-  if (o > 0.985 && !(w > 0.02) && !P.tn) {
+  if (o > 0.985 && !(w > 0.02)) {
     c.save();
     var t0 = c.getTransform();
     put(c);
@@ -689,6 +697,7 @@ function figDraw(c, f, P, b, flip, w, al) {
   t.globalCompositeOperation = "source-over";
   t.globalAlpha = 1;
   t.clearRect(0, 0, 2 * R, 2 * R);
+  if (P.cl) t.save();
   t.setTransform(T.a, T.b, T.c, T.d, T.e - x0 + R, T.f - y0 + R);
   put(t);
   figPaint(t, n, P.k, px);
@@ -699,14 +708,7 @@ function figDraw(c, f, P, b, flip, w, al) {
     t.fillStyle = "#fff";
     t.fillRect(0, 0, 2 * R, 2 * R);
   }
-  if (P.tn) {
-    /* badly hurt: darker and reddish */
-    t.setTransform(1, 0, 0, 1, 0, 0);
-    t.globalCompositeOperation = "source-atop";
-    t.globalAlpha = P.tn;
-    t.fillStyle = "#4a0f14";
-    t.fillRect(0, 0, 2 * R, 2 * R);
-  }
+  if (P.cl) t.restore();
   c.save();
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.globalAlpha = o;

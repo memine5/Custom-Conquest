@@ -321,13 +321,16 @@ function fbWant(id) {
 function fbQuick(id, A) {
   return Math.max(1, ((figKit().UNITART[id].ct ? 0 : FBIN) + A.hit) / fbWant(id));
 }
-/* last = the last attack of its stage: the next thing waits until it can be seen how it ends */
-function fbAttack(Atk, T, res, sp, last) {
+/* last = the last attack of its stage: the next thing waits until it can be seen how it ends.
+   lst = the last attack of a dying group (998-last-attack): the scene of LAST[id], which uses it up; no way home, nothing falls afterwards */
+var FBLAST = 0.5,
+  FBLMAX = 1.4;
+function fbAttack(Atk, T, res, sp, last, lst) {
   var K = figKit(),
     KT = K.KIT,
     fa = Atk.fig,
     fd = T.fig,
-    A = fbVs(fa.id, fa);
+    A = lst ? K.lastOf(fa.id, fa.sh === "tre" ? 1 : 0) : fbVs(fa.id, fa);
   if (!A) return null;
   var A0 = K.UNITART[fa.id],
     D0 = fd ? K.UNITART[fd.id] : {},
@@ -346,20 +349,22 @@ function fbAttack(Atk, T, res, sp, last) {
     s = Math.abs(T.x - Atk.x) < 4 ? Atk.dir : T.x > Atk.x ? 1 : -1,
     st = !!A0.ct,
     dcol = D0.gu ? K.gcol(fd.id, fd.col) : D0.ct ? fd.col : 0,
-    rate = (sp * fbQuick(fa.id, A)) / gqK(),
     wt = st ? 0 : FBIN,
-    /* a badly hurt one pulls itself together first (once): half a second */
-    dy = Atk.dying,
-    pre = dy && !Atk.heave ? 0.5 * fbQuick(fa.id, A) : 0,
+    rate = (sp * (lst ? Math.max(1, (wt + A.hit) / (fbWant(fa.id) + FBLAST)) : fbQuick(fa.id, A))) / gqK(),
+    /* a dying one leans and trembles in the attacks before its last one */
+    dy = Atk.dying && !lst,
     H = A.hit,
-    len = Math.max(H + (miss ? 0.8 : end), A.end || H + 0.9),
+    gon = A.end || H + 0.9,
+    len = Math.max(H + (miss ? 0.8 : end), lst ? Math.max(gon, H + 1.3) + 0.3 : gon),
+    /* a castle that made its last attack: until its gate is broken, the rest is shown when it is taken */
+    brk = lst && st ? A.L.fall + 1.1 : 0,
     /* where the attacker is now: at home, or still at the enemy after its last attack */
     from = Atk.cur ? Atk.cur.slice() : Atk.actD && Atk.fl ? [Atk.x + Atk.fl, Atk.ft] : [Atk.x, Atk.ft],
     /* what the target still does (it flinches, or walks home): that goes on until this attack reaches it */
     old = [T.actD, T.actA].filter(function (a) {
       return a && !a.fin;
     }),
-    S = { ca: fa.col, x: miss ? X0 - 38 : X0, y: FBG - 40 * zd + (fa.id === "priest" && miss ? -58 : 0), miss: miss, z: za, zd: zd, col: A0.gu && K.gcol(fa.id, fa.col), big: va, xs: [X0], ht: [H], tb: DB, kill: kill, night: fa.id === "eclipse" && gfNight() ? 1 : 0 };
+    S = { ca: fa.col, cd: fd ? fd.col : "#d8574d", x: miss ? X0 - 38 : X0, y: FBG - 40 * zd + (fa.id === "priest" && miss ? -58 : 0), miss: miss, z: za, zd: zd, col: A0.gu && K.gcol(fa.id, fa.col), big: va, xs: [X0], ht: [H], tb: DB, kill: kill, night: fa.id === "eclipse" && gfNight() ? 1 : 0 };
   S.tx = function (x, x0, t0) {
     return x <= X0 ? t0 + ((H - t0) * (x - x0)) / (X0 - x0) : H;
   };
@@ -370,7 +375,6 @@ function fbAttack(Atk, T, res, sp, last) {
   }
   Atk.face = s;
   Atk.rate = rate;
-  if (dy) Atk.heave = 1;
   if (Atk.actA) Atk.actA.noA = true;
   if (Atk.actD) {
     Atk.actD.noD = true;
@@ -389,14 +393,13 @@ function fbAttack(Atk, T, res, sp, last) {
     kx = st ? Math.max(0.5, Math.abs(T.x - Atk.x) / B / (X0 - FBA)) : 1,
     act = {
       draw: function (c, ms) {
-        var tr = (ms / 1000) * rate - pre,
-          t0 = Math.max(0, tr),
-          t = tr < 0 && !wt ? -0.001 : t0 - wt,
+        var t0 = (ms / 1000) * rate,
+          t = t0 - wt,
           P,
           u,
           p,
           w = 0;
-        if (t > len) return false;
+        if (t > (brk || len)) return false;
         if (old.length) {
           old = old.filter(function (a) {
             if (a.fin) return false;
@@ -414,18 +417,10 @@ function fbAttack(Atk, T, res, sp, last) {
           if (fd && !act.noD && !old.length) figDraw(c, fd, {}, [T.x, T.ft, B * zd, B], T.dir < 0);
           if (act.noA) return true;
           fmRing(c, fa, p[0], p[1], B * za, 1);
-          P = tr < 0 || !wt ? {} : fbWalkPose(fa, t0, wt, Math.hypot(p[0] - from[0], p[1] - from[1]) / B);
+          P = fbWalkPose(fa, t0, wt, Math.hypot(p[0] - from[0], p[1] - from[1]) / B);
+          if (lst) P = K.lmix(laPose(fa, P, ms / 1000), A.at(0, S), KT.ez(KT.seg(u, 0.35, 1)));
           P.x = 0;
-          if (dy) {
-            P = laPose(fa, P, ms / 1000);
-            if (tr < 0) {
-              u = 1 + tr / pre;
-              P.r = (P.r || 0) * (1 + 1.2 * Math.sin(u * 3.14));
-              P.y = (P.y || 0) + 3 * Math.sin(u * 3.14);
-              P.w = 0.7 * K.abump(u, 0.72, 0.86, 0.88, 1);
-              u = 0;
-            }
-          }
+          if (dy) P = laPose(fa, P, ms / 1000);
           figDraw(c, fa, P, [p[0], p[1], B * za, B], (st ? Atk.dir : s) < 0, P.w || 0);
           Atk.cur = p;
           return true;
@@ -441,7 +436,7 @@ function fbAttack(Atk, T, res, sp, last) {
         if (miss && P.x > 60 && !A.over) P.x -= 16 * K.abump(t, H - 0.4, H, H + 0.3, H + 0.7);
         S.px = P.x;
         /* on the way home: from the place in front of the target back to its own */
-        var g = st ? 0 : KT.ez(KT.seg(t, Math.max(H + 0.42, len - 0.5), len)),
+        var g = st || lst ? 0 : KT.ez(KT.seg(t, Math.max(H + 0.42, len - 0.5), len)),
           base = [spot[0] + (Atk.x - spot[0]) * g, spot[1] + (Atk.ft - spot[1]) * g],
           v = t - H,
           TP = {};
@@ -460,7 +455,9 @@ function fbAttack(Atk, T, res, sp, last) {
           cut = A.cut && !miss && !DB && v > 0 && (kill || v < A.cut.t),
           fade = kill ? 1 - KT.seg(v, end - 0.45, end) : 1;
         if (kill && T.gone && fig) fmRing(c, fd, T.x, T.ft, B * zd, fade);
-        if (!act.noA && !st) fmRing(c, fa, base[0] + s * B * (P.x || 0), base[1], B * za, 1);
+        if (lst && st && t > A.L.fall) P.o = (P.o === undefined ? 1 : P.o) * (1 - KT.seg(A.dv(t), 0.8, 1.1));
+        u = lst ? (P.o === undefined ? 1 : P.o) * (A.L.rg ? K.afade(t, A.L.rg, A.L.rg + 0.3) : K.afade(t, A.L.fall + 0.5, A.L.fall + 1)) : 1;
+        if (!act.noA && !st && u > 0) fmRing(c, fa, base[0] + s * B * (P.x || 0), base[1], B * za, u);
         c.save();
         c.translate(T.x, T.ft);
         c.scale(s * B, B);
@@ -513,7 +510,8 @@ function fbAttack(Atk, T, res, sp, last) {
         if (Atk.actA === act) {
           Atk.actA = null;
           Atk.cur = null;
-          if (!Atk.actD) fbShow(Atk, "");
+          if (lst) Atk.g.remove();
+          else if (!Atk.actD) fbShow(Atk, "");
         }
         if (T.actD === act) {
           T.actD = null;
@@ -526,9 +524,16 @@ function fbAttack(Atk, T, res, sp, last) {
   if (fd) T.actD = act;
   if (kill) T.dies = act;
   if (!fbAdd(act)) return null;
-  var lead = ((pre + wt + H) * 1000) / rate,
+  if (lst) {
+    Atk.dies = act;
+    Atk.spent = true;
+    FB.last = (FB.last || 0) + 1;
+  }
+  var lead = ((wt + H) * 1000) / rate,
     tail = ((kill ? end : 0.6) * 1000) / rate;
-  if (dy) tail = Math.max(tail, 380 / rate + ((K.DIE[fa.id].t || 1.2) * 1000 * gqK()) / 1.5);
+  /* until nothing of it is left, or until it has fallen */
+  if (lst) tail = Math.max(tail, (((brk || gon) - H) * 1000) / rate);
+  else if (dy) tail = Math.max(tail, 380 / rate + ((K.DIE[fa.id].t || 1.2) * 1000 * gqK()) / 1.5);
   return { lead: lead, dur: lead + Math.max((FBNEXT * 1000 * gqK()) / sp, last ? tail - 450 : 0), melee: true, fig: 1 };
 }
 /* a boss that slices: five slanted strips over a blue and a pink shadow */
@@ -591,7 +596,6 @@ function fbHurt(T, kill, sp) {
       var P = K.ahurt(f.id, v, 0, kill, null, FBT);
       T.fl = s * B * (P.x || 0);
       if (D0.ct && kill && v > 0.75) P = Object.assign({}, P, { o: 1 - K.KIT.seg(v, 0.8, end) });
-      if (T.dying) P = Object.assign({ tn: 0.34 }, P);
       figBody(c, f, P, FBT, f.zd, X, Math.max(P.w || 0, v < 0.14 ? 0.85 * (1 - v / 0.14) : 0));
       if (kill && X.fx && ARN.ffx && !(D0.ct && v > 0.9)) X.fx(c, v, f.zd, dcol, S);
       return true;
@@ -679,13 +683,23 @@ function fbStage(S, hs, at, rnd) {
       /* it still has its own attacks: it falls after them (arHit waits the same way) */
       wait = T !== Atk && laOwes(T.e.k),
       kill = !!h.k && left <= 0 && !wait,
-      r = null;
+      r = null,
+      lst = false;
     if (Atk.fig) {
       try {
-        r = fbAttack(Atk, T, h.miss ? "miss" : kill ? "kill" : "hit", sp, h.lst);
+        lst = laLast(Atk);
+        /* big battles speed it up as well, but never so much that it can't be seen */
+        if (lst) sp = Math.min(FBLMAX, sp);
       } catch (e) {
         FB.err = e;
       }
+      try {
+        r = fbAttack(Atk, T, h.miss ? "miss" : kill ? "kill" : "hit", sp, h.lst, lst);
+      } catch (e) {
+        FB.err = e;
+      }
+      LA.log.push([Atk.e.k, lst ? 1 : 0, T.e.k, Atk.dying ? 1 : 0, r ? r.lead : 0]);
+      if (LA.log.length > 60) LA.log.shift();
       if (r) return r;
     }
     /* a round token strikes: its own animation, and the figure reacts */
@@ -699,7 +713,7 @@ function fbStage(S, hs, at, rnd) {
   var d0 = arDie;
   arDie = function (T, sp) {
     if (!T.fig || !fbOn() || !figCan()) return d0.apply(this, arguments);
-    if (T.dying && T.actA && !T.late) {
+    if (T.dying && T.actA && !T.spent && !T.late) {
       /* its blow goes through first */
       T.late = 1;
       setTimeout(function () {

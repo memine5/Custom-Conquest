@@ -1,11 +1,13 @@
 /* ===== Last attacks (Request KN) =====
    Attacks of a combat round happen at the same time in the rules, one after another on the screen. So a group can lose its last unit
-   before its own attacks were shown. It then stays where it stood in the battle window, badly hurt (T.dying, ARN.dy), makes those
-   attacks and falls. ARN.was = where every group of this battle stood: whoever still attacks and isn't there any more comes back to
+   before its own attacks were shown. It then stays where it stood in the battle window, bent and swaying (T.dying, ARN.dy), and makes
+   those attacks. The very last one (laLast) is the unit's last attack (LAST in docs/boss-art/last-*.js, played by fbAttack), which uses it
+   up: T.spent, nothing falls over afterwards. Hits only: a group that hit nothing just falls. ARN.was = where every group of this battle stood: whoever still attacks and isn't there any more comes back to
    that place, never to the edge (only helpers from another space stand there, arVisitor in 905).
    LASTN = the stages of the running animation that are still to come (set by runAnims in 150). */
 var LASTN = [],
-  LA = { held: 0, fell: 0, back: 0, edge: 0 };
+  /* log = the latest attacks for tests: [who, was it the last one, whom, was it dying, ms until the hit] */
+  LA = { held: 0, fell: 0, back: 0, edge: 0, log: [] };
 function laHit(k, h) {
   return h.abl
     ? h.hs.some(function (x) {
@@ -50,6 +52,25 @@ function laOwes(k) {
     return false;
   }
 }
+/* is the attack it starts now the last one it owes? Then its last attack plays */
+function laLast(T) {
+  if (!T.dying || !T.fig || T.fig.cut || !(fxLevel() > 0) || !figKit().LAST[T.fig.id]) return false;
+  var k = T.e.k,
+    n = OUTLEFT[k];
+  OUTLEFT[k] = (n || 1) - 1;
+  try {
+    return !laOwes(k);
+  } finally {
+    OUTLEFT[k] = n;
+  }
+}
+/* an ability scene in place of the attacks of a dying group: it makes them one by one instead, so that its last attack can come */
+function laSkip(e) {
+  if (!fbOn() || !figCan()) return false;
+  var k = e.o + "|" + e.d + (e.u ? "#" + e.u : ""),
+    d = ARN.dy || {};
+  return !!(d[k] || d[e.o + "|" + e.d] || (!abKeyT(e.o, e.d, e.u) && (ARN.was || {})[k]));
+}
 /* its last unit is gone, its attacks are not */
 function laHold(T) {
   if (!ARN || T.dying) return;
@@ -65,8 +86,17 @@ function laLook(T) {
   var old = T.g.querySelector(".fgimg");
   T.fig.hurt = 1;
   if (old) {
-    T.g.insertBefore(figStill(T.g, T.fig, T.x, T.ft, T.dir), old);
+    var g = el("g", { class: "fgimg" }, T.g);
+    T.g.insertBefore(g, old);
+    figStill(g, T.fig, T.x, T.ft, T.dir);
     old.remove();
+    /* it sways on its feet (one picture that turns a little); a castle stands still */
+    if (!figKit().UNITART[T.fig.id].ct && !reduceMo() && g.animate) {
+      var to = function (a) {
+        return { transform: "translate(" + T.x + "px," + T.ft + "px) rotate(" + a + "deg) translate(" + -T.x + "px," + -T.ft + "px)" };
+      };
+      T.sway = g.animate([to(-2.2), to(2.2)], { duration: 900, direction: "alternate", iterations: 40, easing: "ease-in-out", delay: -450 });
+    }
   }
 }
 function laFall(k, sp) {
@@ -86,7 +116,7 @@ function laSweep(sp) {
     });
   return n;
 }
-/* how a badly hurt figure holds itself during its attack: P = the pose of the healthy one */
+/* how a dying figure holds itself during an attack that is not its last one: P = the pose of the healthy one */
 function laPose(f, P, t) {
   var U = figKit().UNITART[f.id],
     k = U.ct ? 0 : U.bs ? 0.45 : 1;
@@ -95,7 +125,6 @@ function laPose(f, P, t) {
     x: (P.x || 0) + k * 1.4 * Math.sin(t * 31),
     y: P.y || 0,
     sy: (P.sy || 1) * (1 - 0.05 * k),
-    tn: 0.34,
   });
 }
 /* the same on a still picture (figArt) */
@@ -103,8 +132,7 @@ function laArt(f, s) {
   var U = figKit().UNITART[f.id],
     r = U.ct ? 0 : U.bs ? -4 : -9;
   return (
-    '<filter id="lah" x="-.2" y="-.2" width="1.4" height="1.4"><feColorMatrix values=".62 .12 .06 0 .06 .08 .5 .06 0 0 .08 .1 .5 0 .01 0 0 0 1 0"/></filter><g filter="url(#lah)"><g transform="translate(0 42) rotate(' +
-    r + ") scale(1 " + (r ? 0.95 : 1) + ') translate(0 -42)">' + s + "</g></g>"
+    '<g transform="translate(0 42) rotate(' + r + ") scale(1 " + (r ? 0.95 : 1) + ') translate(0 -42)">' + s + "</g>"
   );
 }
-window.RealmLast = { st: LA, owes: laOwes, hold: laHold, fall: laFall, sweep: laSweep };
+window.RealmLast = { st: LA, owes: laOwes, last: laLast, hold: laHold, fall: laFall, sweep: laSweep };
