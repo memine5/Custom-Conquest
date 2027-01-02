@@ -1640,7 +1640,7 @@ body.mob .cxshow{width:104px;min-height:150px}
 body.mob .cxshow .hcard{transform:scale(.75);transform-origin:0 0}
 /* battle window: both halves of the frame around a calm middle */
 .arena.dlp{padding:13px 12px 12px;box-sizing:border-box;background:linear-gradient(var(--kg0),var(--kg1))}
-.arena.dlp .arhd{background:rgba(8,6,5,.78);border-bottom:1.5px solid var(--krd);color:var(--ka);font-family:var(--kf)}
+.arena.dlp .arhd{background:rgba(8,6,5,.88);border-bottom:1.5px solid var(--krd);color:var(--ka);font-family:var(--kf)}
 .arena.dlp .arhd b{font-weight:var(--kw)}
 .arena.dlp .arhd .art{color:var(--mt);font-family:"Alegreya Sans",system-ui,sans-serif}
 .arena.dlp .arhd .arr{color:var(--kt);font:700 .9rem "Alegreya Sans",system-ui,sans-serif}
@@ -1999,3 +1999,8 @@ html body.mob.pkon.pkon.pkon.pkon :is(#mobcards,#nextph,#mobundo,#mobinfo,#handb
 body.mob.pkon #pkgo{display:none}
 body.mob.pkon #pkview .pkn input{width:34px!important;padding:0}
 @media (prefers-reduced-motion:reduce){#pkview,#pkgo{animation:none}#handbar{transition:none}}
+
+/* the locked Fight on button as a button of your deck, lit (Request KZ) */
+button.ftlk.ftlk.dsk-btn.dsk-btn,#rwbar button.ftlk.dsk-btn.dsk-btn,.arena .arhd button.ftlk.dsk-btn.dsk-btn{background:none!important;border:0!important;color:var(--kb)!important;font:700 .9rem "Alegreya Sans",system-ui,sans-serif;padding:4px 14px;min-height:34px;filter:drop-shadow(0 0 2px #fff3b8) drop-shadow(0 0 7px rgba(255,206,84,.95))}
+.ftlk.dsk-btn .ftk{filter:none;font-size:.95em}
+.ftlk.dsk-btn.dsksel{outline:0!important}

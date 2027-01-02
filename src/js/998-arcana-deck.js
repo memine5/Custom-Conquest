@@ -1,5 +1,5 @@
 /* ===== Arcana deck (Request FI): mana and a spellbook. =====
-   The deck holds one real card, the Arcane Pact (Lasting, Draw). Once it is played the player draws no Event cards: every card they
+   The deck holds one real card, the Arcane Pact (Lasting, any phase). Once it is played the player draws no Event cards: every card they
    would draw gives 10 mana instead (max 20 x hand size) and the 20 spells of the spellbook can be cast with mana.
    G.fx.ar[seat] = {on, mana, bank, cap:{t,n}, kil:{t,n}}
      on    the Pact was played      bank  cards drawn before the Pact (turned into mana when it is played)
@@ -90,7 +90,7 @@ ARSPELLS.forEach(function (s) {
 });
 var ARPACTTEXT =
   "Open your spellbook. From now on every Event card you would draw gives you 10 mana instead, up to 20 mana for each Event card your hand can hold. Gain the mana for the Event cards you drew before playing this, including your starting hand. Cast the spells of your spellbook by paying mana.";
-BC.arcana = [[1, "Draw", "Arcane Pact", ARPACTTEXT]].concat(
+BC.arcana = [[1, "Any", "Arcane Pact", ARPACTTEXT]].concat(
   ARSPELLS.map(function (s) {
     return [1, s[1], s[0], "Pay " + s[2] + " mana. " + s[3]];
   }),

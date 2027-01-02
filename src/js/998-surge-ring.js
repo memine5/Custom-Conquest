@@ -4,7 +4,8 @@
    it asks srSrc() instead of aoeSrc(). SR.on = the rings on their way, by stack (space|owner|kind), each one act of 998-figure-move. The ring is one
    picture per colour and size (SR.pic), only its change of shape is drawn live. Without figures, under Reduce motion or with Effects on Minimal: none of this. */
 var SR = { on: {}, pic: {}, n: 0 },
-  SRMS = 420;
+  SRMS = 420,
+  SRP = ABGUST * 20;
 function srCan() {
   return fmCan() && fxLevel() > 0;
 }
@@ -50,78 +51,114 @@ function srAgain() {
   abWind(ov, 1);
   if (nx) ov.insertBefore(ABWL.g, nx);
 }
-/* how far the outline is from the middle p in every direction (72 steps), and which way round it runs */
-function srPolar(outs, p) {
-  var R = [],
-    i;
-  for (i = 0; i < 72; i++) {
-    var a = (i * Math.PI) / 36,
-      dx = Math.cos(a),
-      dy = Math.sin(a),
-      far = 0;
-    outs.forEach(function (O) {
-      O.forEach(function (v, j) {
-        var w = O[(j + 1) % O.length],
-          ex = w[0] - v[0],
-          ey = w[1] - v[1],
-          d = dx * ey - dy * ex;
-        if (Math.abs(d) < 1e-6) return;
-        var t = ((v[0] - p[0]) * ey - (v[1] - p[1]) * ex) / d,
-          s = ((v[0] - p[0]) * dy - (v[1] - p[1]) * dx) / d;
-        if (t > far && s >= 0 && s <= 1) far = t;
-      });
+/* the outline of a range as SRP even points, the way the still picture draws it */
+function srEven(O) {
+  return figKit()
+    .sgEven(
+      O.map(function (p) {
+        return [p[0] * 2, p[1] * 2];
+      }),
+      SRP,
+    )
+    .map(function (p) {
+      return [p[0] / 2, p[1] / 2];
     });
-    R.push(far);
-  }
-  var m =
-    R.reduce(function (s, r) {
-      return s + r;
-    }, 0) / 72;
+}
+/* a range on its way: its outlines, the biggest one (m = how far it is from the middle p on average) and which way round it runs */
+function srShape(ns, p) {
+  var outs = abOutline(ns),
+    area = function (O) {
+      return O.reduce(function (s, a, i) {
+        var b = O[(i + 1) % O.length];
+        return s + a[0] * b[1] - b[0] * a[1];
+      }, 0);
+    },
+    best = outs.slice().sort(function (a, b) {
+      return Math.abs(area(b)) - Math.abs(area(a));
+    })[0],
+    P = srEven(best);
   return {
-    r: R.map(function (r) {
-      return r || m;
+    P: P,
+    rest: outs.filter(function (O) {
+      return O !== best;
     }),
-    m: m || 100,
+    w: area(best) < 0 ? -1 : 1,
+    m:
+      P.reduce(function (s, v) {
+        return s + Math.hypot(v[0] - p[0], v[1] - p[1]);
+      }, 0) / P.length,
   };
 }
-/* a picture of the wind line around these outlines */
-function srPic(outs, col, pad) {
-  var x0 = 1e9,
-    y0 = 1e9,
-    x1 = -1e9,
-    y1 = -1e9;
-  outs.forEach(function (O) {
-    O.forEach(function (p) {
-      x0 = Math.min(x0, p[0]);
-      y0 = Math.min(y0, p[1]);
-      x1 = Math.max(x1, p[0]);
-      y1 = Math.max(y1, p[1]);
-    });
-  });
-  var cv = document.createElement("canvas"),
-    q = { cv: cv, x: x0 - 14, y: y0 - 14, w: x1 - x0 + 28, h: y1 - y0 + 28 };
-  cv.width = Math.ceil(q.w * 2);
-  cv.height = Math.ceil(q.h * 2);
-  var c = cv.getContext("2d");
-  c.scale(2, 2);
-  c.translate(-q.x, -q.y);
-  c.lineCap = c.lineJoin = "round";
-  abWindDraw(c, { out: outs, col: col }, 1);
-  return q;
+/* which point of the outline belongs to direction f. The line looks the same after every two gusts, so the nearest of those will do:
+   the ring then never has to twist by more than an eighth of a turn */
+function srTurn(S, p, f) {
+  var a = Math.atan2(S.P[0][1] - p[1], S.P[0][0] - p[0]),
+    st = (4 * Math.PI) / ABGUST,
+    n = Math.round(((f - a) * S.w) / st);
+  return ((((n * 2 * SRP) / ABGUST) % SRP) + SRP) % SRP;
 }
-function srPut(c, q, a) {
-  if (a <= 0) return;
-  c.globalAlpha = Math.min(1, a);
-  c.drawImage(q.cv, q.x, q.y, q.w, q.h);
-  c.globalAlpha = 1;
-}
-/* 36 points around 0, 0, the first in direction f: r(i) = how far */
-function srLoop(f, r) {
+/* the ring at c with radius R, turned by f, k = how far it has become the outline S (1 = all of it) */
+function srMix(c, R, f, w, S, o, k) {
   var P = [],
     i;
-  for (i = 0; i < 36; i++) P.push([Math.cos(f + (i * Math.PI) / 18) * r(f + (i * Math.PI) / 18), Math.sin(f + (i * Math.PI) / 18) * r(f + (i * Math.PI) / 18)]);
+  for (i = 0; i < SRP; i++) {
+    var t = f + (w * i * 2 * Math.PI) / SRP,
+      x = c[0] + Math.cos(t) * R,
+      y = c[1] + Math.sin(t) * R,
+      q = k > 0 ? S.P[(i + o) % SRP] : null;
+    P.push(q ? [x + (q[0] - x) * k, y + (q[1] - y) * k] : [x, y]);
+  }
   return P;
 }
+/* a picture of the wind line alone around 0, 0 */
+function srPic(R, w, col) {
+  var d = 2 * R + 40,
+    cv = document.createElement("canvas"),
+    q = { cv: cv, x: -d / 2, y: -d / 2, w: d, h: d };
+  cv.width = cv.height = Math.ceil(d * 2);
+  var c = cv.getContext("2d");
+  c.scale(2, 2);
+  c.translate(d / 2, d / 2);
+  c.lineCap = c.lineJoin = "round";
+  abWindDraw(c, { out: [srMix([0, 0], R, 0, w, null, 0, 0)], col: col, raw: 1, nf: 1 }, 1);
+  return q;
+}
+/* the colour inside: only once where it lies over a still range of the same kingdom or over another ring */
+function srFill(c, P, col, a) {
+  var n = FMV.now,
+    f = SR.fr && SR.fr.n === n ? SR.fr : (SR.fr = { n: n, L: [] }),
+    path = function (q, L) {
+      L.forEach(function (v, i) {
+        i ? q.lineTo(v[0], v[1]) : q.moveTo(v[0], v[1]);
+      });
+      q.closePath();
+    },
+    me = new Path2D();
+  path(me, P);
+  c.save();
+  /* each one is cut out by itself: two that overlap each other would cancel out */
+  Object.keys(ABWL.L).forEach(function (k) {
+    if (ABWL.L[k].col === col) cut(ABWL.L[k].out);
+  });
+  f.L.forEach(function (e) {
+    if (e[0] === col) cut([e[1]]);
+  });
+  c.globalAlpha = 0.17 * a;
+  c.fillStyle = col;
+  c.fill(me);
+  c.restore();
+  f.L.push([col, P]);
+  function cut(outs) {
+    var q = new Path2D();
+    q.rect(-1e4, -1e4, 3e4, 3e4);
+    outs.forEach(function (O) {
+      path(q, O);
+    });
+    c.clip(q, "evenodd");
+  }
+}
+/* how wide the ring is on its way: this part of its range */
+var SRHALF = 0.55;
 function srStart(u, g, key, old) {
   var K = figKit().KIT,
     a = g.r[0],
@@ -129,37 +166,30 @@ function srStart(u, g, key, old) {
     col = clCol(u.owner),
     A = cells[a].p,
     B = cells[b].p,
-    out0 = abOutline(srNs(a)),
-    out1 = abOutline(srNs(b)),
-    S0 = srPolar(out0, A),
-    S1 = srPolar(out1, B),
+    S0 = srShape(srNs(a), A),
+    S1 = srShape(srNs(b), B),
     /* the Maelstrom leaves its old range behind */
     stays = aoeSrc().some(function (x) {
       return x.src === u && x.mid === a;
     }),
-    q = { key: key, c: old ? old.c : A, f: old ? old.f : 0, R: old ? old.R : S0.m },
+    w = S1.w,
+    q = { key: key, c: old ? old.c : A, f: old ? old.f : Math.atan2(S0.P[0][1] - A[1], S0.P[0][0] - A[0]), R: old ? old.R : S0.m * SRHALF, k: 0 },
     f0 = q.f,
     c0 = q.c,
     R0 = q.R,
+    /* it set off again while it was still opening: from the shape it has now */
+    kk = old ? old.k : stays ? 0 : 1,
+    F = old && old.k > 0 ? { P: old.P } : S0,
+    of = old && old.k > 0 ? old.o : 0,
+    R1 = S1.m * SRHALF,
     d = g.dur,
-    m0 = old ? 0 : Math.min(SRMS, d * 0.5),
+    m0 = kk ? Math.min(SRMS, d * 0.6) : 0,
+    o1 = -1,
     off0 = null,
-    p0 = null,
-    p1 = null,
-    act;
-  /* one picture per colour and size (in steps of 10), so that the line stays as strong as that of the outline */
-  var base = Math.round((R0 + S1.m) / 20) * 10 || 10,
-    pk = col + base;
-  SR.pic[pk] =
-    SR.pic[pk] ||
-    srPic(
-      [
-        srLoop(0, function () {
-          return base;
-        }),
-      ],
-      col,
-    );
+    act,
+    base = Math.round((R0 + R1) / 20) * 10 || 10,
+    pk = col + base + w;
+  SR.pic[pk] = SR.pic[pk] || srPic(base, w, col);
   act = {
     y: -1e4,
     hold: 1,
@@ -170,44 +200,40 @@ function srStart(u, g, key, old) {
       var s = Math.min(1, ms / d),
         mv = FMV.key[key],
         o = s >= 1 ? [0, 0] : mv && mv.move && mv.p ? [mv.p[0] - mv.end[0], mv.p[1] - mv.end[1]] : mv && mv.move ? null : glidePos(g, performance.now()),
-        i0 = old ? 1 : K.ez(K.seg(ms, 0, m0)),
-        i1 = K.ez(K.seg(ms, d, d + SRMS));
+        k0 = m0 ? kk * (1 - K.ez(K.seg(ms, 0, m0))) : 0,
+        k1 = K.ez(K.seg(ms, d, d + SRMS));
       if (!o) o = off0 || [A[0] - B[0], A[1] - B[1]];
       off0 = off0 || o;
       q.c = [B[0] + o[0] + (c0[0] - B[0] - off0[0]) * (1 - s), B[1] + o[1] + (c0[1] - B[1] - off0[1]) * (1 - s)];
-      q.f = f0 + ms * 0.0011;
-      q.R = R0 + (S1.m - R0) * s;
-      if (!old && !stays && ms < 170) srPut(c, (p0 = p0 || srPic(out0, col)), 1 - ms / 170);
-      var al = (old ? 1 : K.seg(ms, 0, 170)) * (1 - K.seg(ms, d + SRMS - 170, d + SRMS));
-      c.save();
-      c.translate(q.c[0], q.c[1]);
-      if (i0 < 1 || i1 > 0) {
-        var S = i1 > 0 ? S1 : S0,
-          k = i1 > 0 ? i1 : 1 - i0;
-        abWindDraw(
-          c,
-          {
-            out: [
-              srLoop(q.f, function (t) {
-                var x = ((((t * 36) / Math.PI) % 72) + 72) % 72,
-                  n = Math.floor(x),
-                  r = S.r[n] + (S.r[(n + 1) % 72] - S.r[n]) * (x - n);
-                return q.R + (r - q.R) * k;
-              }),
-            ],
-            col: col,
-          },
-          1,
-          al,
-        );
-      } else {
+      q.f = f0 + w * ms * 0.0011;
+      q.R = R0 + (R1 - R0) * s;
+      q.k = k1 || k0;
+      if (k1 > 0 && o1 < 0) {
+        o1 = srTurn(S1, B, q.f);
+        /* the still picture that takes over is made ready now, so that there is no gap */
+        new Image().src = abWindPic({ k: "", out: abOutline(srNs(b)), col: col }).getAttribute("href");
+      }
+      q.o = k1 > 0 ? o1 : of;
+      q.P = k1 > 0 ? S1.P : F.P;
+      var al = stays && !old ? K.seg(ms, 0, 170) : 1,
+        L = srMix(q.c, q.R, q.f, w, { P: q.P }, q.o, q.k);
+      srFill(c, L, col, al);
+      c.globalAlpha = 1;
+      if (q.k > 0) abWindDraw(c, { out: [L], col: col, raw: 1, nf: 1 }, 1, al);
+      else {
+        var p = SR.pic[pk];
+        c.save();
+        c.translate(q.c[0], q.c[1]);
         c.rotate(q.f);
         c.scale(q.R / base, q.R / base);
-        srPut(c, SR.pic[pk], al);
+        c.globalAlpha = al;
+        c.drawImage(p.cv, p.x, p.y, p.w, p.h);
+        c.restore();
       }
-      c.restore();
+      /* small parts of a range cut off by the coast come and go by themselves */
+      if (!old && !stays && S0.rest.length && ms < 170) abWindDraw(c, { out: S0.rest, col: col }, 1, 1 - ms / 170);
+      if (S1.rest.length && ms > d + SRMS - 170) abWindDraw(c, { out: S1.rest, col: col }, 1, K.seg(ms, d + SRMS - 170, d + SRMS));
       c.globalAlpha = 1;
-      if (ms > d + SRMS - 170) srPut(c, (p1 = p1 || srPic(out1, col)), K.seg(ms, d + SRMS - 170, d + SRMS));
     },
     done: function () {
       if (SR.on[key] !== q) return;

@@ -10,7 +10,7 @@
 var CHC = "#8be04e";
 BDECKS.push(["chord", "Chord", "Song of chords: play March, Strike and Mend to start a Song, then keep it going to empower your cards.", CHC]);
 BC.chord = [
-  [1, "Draw", "Take the Stage", "Your Song starts tracking the chords you play. Play one March, one Strike and one Mend Event card to start it. Playing the same chord as either of your last two chords ends it."],
+  [1, "Any", "Take the Stage", "Your Song starts tracking the chords you play. Play one March, one Strike and one Mend Event card to start it. Playing the same chord as either of your last two chords ends it."],
   [1, "Any", "Tuning Fork", "Draw 1 Event card. The next Event card you play continues your Song, whatever its chord."],
   [1, "Conquest", "War Drums", "Conquer 1 empty land space next to your units."],
   [1, "Income", "Busker’s Purse", "Gain 5g for each chord in your Song."],

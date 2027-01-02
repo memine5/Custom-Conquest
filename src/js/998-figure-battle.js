@@ -215,7 +215,7 @@ function fbCanvas() {
 }
 function fbAdd(a) {
   if (!fbCanvas()) return null;
-  a.t0 = drNow();
+  a.t0 = performance.now();
   (ARN.fq = ARN.fq || []).push(a);
   FB.n++;
   if (!ARN.frun) {
@@ -235,7 +235,7 @@ function fbFrame(A) {
     if (ARN !== A || !A.root.isConnected) return;
     var V = A.fcv,
       c = V.c,
-      now = drNow();
+      now = performance.now();
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, V.cv.width, V.cv.height);
     A.fq.slice().forEach(function (a) {

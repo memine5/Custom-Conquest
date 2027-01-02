@@ -11,7 +11,7 @@ var BETCARD = "greed-open-the-books";
     if (c[2] === "Inflation") c[0] = 1;
   });
   var t = "For the rest of the game, you may bet on 1 battle each turn.";
-  rows.push([1, "Draw", "Open the Books", t]);
+  rows.push([1, "Any", "Open the Books", t]);
   CARDWORDS[BETCARD] = [t, t, t];
   function add(lib) {
     var src = builtinLib().cards.filter(function (c) {

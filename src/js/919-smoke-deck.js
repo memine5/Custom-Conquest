@@ -27,7 +27,7 @@ BC.smoke = [
   ],
   [
     1,
-    "Draw",
+    "Any",
     "Choking Smoke",
     "Cover your capital in smoke. It spreads to adjacent spaces once a turn, 2 times. Enemy units in any of your smoke get -1 to attack rolls (d6 rolls excepted).",
   ],

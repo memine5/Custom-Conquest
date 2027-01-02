@@ -316,6 +316,15 @@ function abSurge(n, b, hit) {
 }
 /* ---- the range as a wind line ---- */
 var ABWL = { k: null, c: null, L: {}, seen: {} };
+function abWindPic(q) {
+  return abImage(
+    "wind" + q.k,
+    q.out,
+    abSvg(function (c) {
+      abWindDraw(c, q, 1);
+    }),
+  );
+}
 function abWind(ov0, quiet) {
   var ov = (ABWL.g = el("g", {}, ov0));
   /* touching ranges of one kingdom are one range */
@@ -360,7 +369,7 @@ function abWind(ov0, quiet) {
       var k = o + ":" + grp.join(),
         q = ABWL.L[k];
       if (!q) {
-        q = { k: k, col: clCol(+o), out: abOutline(grp), y: cells[grp[0]].p[1] };
+        q = { k: k, col: clCol(+o), out: abOutline(grp), y: cells[grp[0]].p[1], big: grp.length > 9 };
         fresh.push(q);
       }
       keep[k] = q;
@@ -370,13 +379,7 @@ function abWind(ov0, quiet) {
   Object.keys(keep).forEach(function (k) {
     var q = keep[k];
     if (!q.g)
-      q.g = abImage(
-          "wind" + k,
-          q.out,
-          abSvg(function (c) {
-            abWindDraw(c, q, 1);
-          }),
-        );
+      q.g = abWindPic(q);
     ov.appendChild(q.g);
   });
   /* a few new ones blow in; at the start of a game and with a map full of them they are just there */
@@ -397,25 +400,21 @@ function abWind(ov0, quiet) {
     });
   ABWL.k = 1;
 }
+/* q = {out: outlines, col, raw: they are round already, nf: the line alone, big: more than one range together} */
 function abWindDraw(c, q, u, al) {
   q.out.forEach(function (O) {
+    var P = O.map(function (p) {
+        return [p[0] * 2, p[1] * 2];
+      }),
+      /* one range always has the same number of gusts, whatever its size, so that a ring on its way never jumps */
+      gn = q.big ? Math.max(8, 2 * Math.round(figKit().sgEven(P, 0, 1).L / 236)) : ABGUST;
     c.save();
     c.scale(0.5, 0.5);
-    figKit().sgRange(
-      c,
-      {
-        game: 1,
-        a: al,
-        out: O.map(function (p) {
-          return [p[0] * 2, p[1] * 2];
-        }),
-      },
-      q.col,
-      u,
-    );
+    figKit().sgRange(c, { game: 1, a: al, out: P, raw: q.raw, nf: q.nf, gn: gn, n: gn * 20 }, q.col, u);
     c.restore();
   });
 }
+var ABGUST = 8;
 /* a still picture on the map around these outlines */
 function abImage(key, outs, svg, pad) {
   var x0 = 1e9,

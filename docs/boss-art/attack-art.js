@@ -1264,38 +1264,44 @@ function sgSea(c, t, W, m, s, back) {
 }
 /* ----- the range on the map: a wind line in the owner's colour around the whole range,
    the space of the unit included. u = 0 to 1: it blows in once, then it is a still picture. W.out = the outline of all spaces together. ----- */
-function sgRange(c, W, col, u) {
-  var P = [], O = W.out, i, j, k, L = 0, st = 6;
-  /* corners rounded, then points at even steps */
-  var S = [], n = O.length;
-  for (i = 0; i < n; i++) {
+/* the outline O with round corners, as n points at even steps; n = 0: one point every 6 units. Each point = [x, y, how far outward is sideways x, y] */
+function sgEven(O, n0, raw) {
+  var P = [], i, j, k, L = 0, S = [], n = O.length;
+  if (raw) S = O.slice();
+  else for (i = 0; i < n; i++) {
     var a = O[i], b = O[(i + 1) % n], z = O[(i + n - 1) % n], q = function (w) { var d = Math.hypot(w[0] - a[0], w[1] - a[1]), m = Math.min(0.5, 22 / d); return [a[0] + (w[0] - a[0]) * m, a[1] + (w[1] - a[1]) * m]; }, s = q(z), e = q(b);
     for (j = 0; j <= 5; j++) { var v = j / 5; S.push([(1 - v) * (1 - v) * s[0] + 2 * v * (1 - v) * a[0] + v * v * e[0], (1 - v) * (1 - v) * s[1] + 2 * v * (1 - v) * a[1] + v * v * e[1]]); }
   }
   S.push(S[0]);
-  var rest = 0;
+  for (i = 1; i < S.length; i++) L += Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1]);
+  var rest = 0, st = n0 ? L / n0 : 6;
   for (i = 1; i < S.length; i++) {
     var dx = S[i][0] - S[i - 1][0], dy = S[i][1] - S[i - 1][1], d = Math.hypot(dx, dy);
-    for (k = rest; k < d; k += st) P.push([S[i - 1][0] + (dx * k) / d, S[i - 1][1] + (dy * k) / d, dy / d, -dx / d]);
+    for (k = rest; k < d && !(n0 && P.length >= n0); k += st) P.push([S[i - 1][0] + (dx * k) / d, S[i - 1][1] + (dy * k) / d, dy / d, -dx / d]);
     rest = k - d;
-    L += d;
   }
+  P.L = L;
+  return P;
+}
+/* W.n = this many points and W.gn gusts however long the line is (a ring that changes its size must not jump), W.raw = the outline is round already, W.nf = the line alone */
+function sgRange(c, W, col, u) {
+  var P = sgEven(W.out, W.n, W.raw), O = W.out, i, j, L = P.L;
   var N = P.length, at = function (i, off) { var p = P[((Math.round(i) % N) + N) % N]; return [p[0] + p[2] * off, p[1] + p[3] * off]; };
   if (u <= 0) return;
   /* a breath of colour over the whole range, the space of the unit itself too */
   var A = W.a === undefined ? 1 : W.a; /* see-through as a whole */
   c.globalAlpha = 0.17 * KIT.seg(u, 0.1, 0.8) * A;
   c.fillStyle = col;
-  sgPath(c, O);
-  c.fill();
+  sgPath(c, W.n ? P : O);
+  if (!W.nf) c.fill();
   /* the wind line: long gusts that overlap, weave a little and end in a curl */
-  var gust = Math.max(6, Math.round(L / 118)), len = (N / gust) * 1.22, sh = (1 - KIT.ez(u)) * N * 0.4;
+  var gust = W.gn || Math.max(6, Math.round(L / 118)), len = (N / gust) * 1.22, sh = (1 - KIT.ez(u)) * N * 0.4;
   [["#0f2530", 9, 0.5], [col, 6, 1], ["#ffffff", W.game ? 1 : 2, W.game ? 0.8 : 0.95]].forEach(function (lay) {
     for (i = 0; i < gust; i++) {
       var al = KIT.seg(u, (i / gust) * 0.55, (i / gust) * 0.55 + 0.35);
       if (al <= 0) continue;
       var s0 = (i * N) / gust + sh, pts = [], m = Math.round(len * al), side = i % 2 ? 1 : -1, last;
-      for (j = 0; j <= m; j++) pts.push(at(s0 + j, side * (3 - 7 * (j / len)) + Math.sin(j * 0.42 + i) * 1.6));
+      for (j = 0; j <= m; j++) pts.push(at(s0 + j, side * (3 - 7 * (j / len)) + Math.sin(j * 0.42 + (W.gn ? i % 2 : i)) * 1.6));
       if (m > 4) {
         last = pts[pts.length - 1];
         var p2 = pts[pts.length - 4], ang = Math.atan2(last[1] - p2[1], last[0] - p2[0]);

@@ -8,7 +8,7 @@
 var BSC = "#8b5a2b";
 BDECKS.push(["beast", "Beast", "Tame the wild: dungeon guardians join your side and hunt down your enemies.", BSC]);
 BC.beast = [
-  [1, "Any", "Pack Instinct", "When you defeat a dungeon guardian, it joins you as an allied guardian next to its dungeon. Allied guardians move 2 and hunt the closest enemy units. For the rest of the game."],
+  [1, "Any", "Pack Instinct", "When you defeat a dungeon guardian, it joins you in your next Recruit phase as an allied guardian next to its dungeon. Allied guardians move 2 and hunt the closest enemy units. For the rest of the game."],
   [2, "Recruit", "Call of the Wild", "Pick a land space you control with no enemy units. Summon 3 allied guardians there."],
   [1, "Combat", "Prowl", "Every enemy group on a land space next to one of your spaces is attacked by a hunting guardian this turn."],
   [3, "Any", "Trapper’s Cache", "Draw 1 Event card. Pick Blunted Blades, Corrode or Prospector’s Claim. Gain a bonus copy of that Event card."],
@@ -323,16 +323,16 @@ function bsMoveAll() {
     } catch (e) {}
   });
 }
-/* ---- Pack Instinct: guardians you defeat join you once the battle is over ---- */
+/* ---- Pack Instinct: guardians you defeat join you when the next Recruit phase begins ---- */
 function bsFlush() {
   var f = G && G.fx;
-  if (!f || !f.pkq || !f.pkq.length) return;
+  if (!f || !f.pkq || !f.pkq.length || PH[G.ph] !== "Recruit") return;
   f.pkq = f.pkq.filter(function (q) {
     if (battleAt(q.at)) return true;
     var w = bsNear(q.k, q.at);
     if (w >= 0) {
       bsSpawn(q.k, w, q);
-      log("🐺 " + F[q.k].name + "’s Pack Instinct: the defeated guardian joins them at " + cells[w].name + ".");
+      log("🐺 " + F[q.k].name + "’s Pack Instinct: a defeated guardian joins them at " + cells[w].name + ".");
     }
     return false;
   });
@@ -358,8 +358,23 @@ function bsFlush() {
         (G.dfx || []).forEach(function (e) {
           if (e.s > s0 && isSeat(e.k)) bsFx().bd[e.k]++;
         });
-        bsFlush();
       }
+    } catch (e) {}
+    return r;
+  };
+  /* before a Recruit phase in which nobody can buy anything is skipped */
+  var as0 = autoSkip;
+  autoSkip = function () {
+    try {
+      if (G && NET.role !== "guest") bsFlush();
+    } catch (e) {}
+    return as0.apply(this, arguments);
+  };
+  var np0 = nextPhase;
+  nextPhase = function () {
+    var r = np0.apply(this, arguments);
+    try {
+      if (G && NET.role !== "guest") bsFlush();
     } catch (e) {}
     return r;
   };
@@ -592,7 +607,7 @@ function bsGk(u) {
 /* ---- card effects ---- */
 FX[bsId("Pack Instinct")] = function (k) {
   bsFx().pk[k] = 1;
-  log("🐺 " + F[k].name + " plays Pack Instinct: dungeon guardians they defeat join them.");
+  log("🐺 " + F[k].name + " plays Pack Instinct: dungeon guardians they defeat join them in the Recruit phase.");
   return "";
 };
 FXSPEC[bsId("Pack Instinct")] = [];

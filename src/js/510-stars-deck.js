@@ -11,7 +11,7 @@ BDECKS.push([
 BC.stars = [
   [
     1,
-    "Draw",
+    "Any",
     "Constellation Lore",
     "Three or more of your stars on touching spaces form a constellation. Every star in a constellation shares its effect with all of its spaces and the spaces it surrounds. The same kind of star never adds up twice. Your constellations only work after you play this.",
   ],

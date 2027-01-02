@@ -25,7 +25,7 @@
   /* [cells (b = yours, r = enemy; A, B, C), tokens per space, spaces the picture is drawn on, extra fx data, caption] */
   var SPEC = {
     /* ---- Beast ---- */
-    "beast-pack-instinct": ["bbr", { B: [GUARD] }, "B", {}, "A defeated dungeon guardian joins you as an allied guardian."],
+    "beast-pack-instinct": ["bbr", { B: [GUARD] }, "B", {}, "In your next Recruit phase a defeated dungeon guardian joins you as an allied guardian."],
     "beast-call-of-the-wild": ["bbr", { A: [FOOT] }, "B", {}, "Three allied guardians appear on a land space you control."],
     "beast-prowl": ["bbr", { B: [GUARD], C: [FOE] }, "C", {}, "Hunting guardians attack every enemy group next to your spaces."],
     "beast-trapper-s-cache": ["bbr", { A: [FOOT] }, "B", {}, "Draw an Event card and gain a bonus copy of one of three Event cards."],

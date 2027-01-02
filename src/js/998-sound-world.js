@@ -197,7 +197,6 @@ function swDice(n) {
         if (key === "capital") h = swPlay("mom-capital", a === "old" ? 0 : a === "new" ? 1 : 2, { old: old });
         else if (key === "out") h = swPlay("mom-out", 0, { mid: 800, old: old });
         else if (key === "banner") h = swPlay("mom-clash", 0, { at: (a || 500) - 500, lead: 220, old: old });
-        else if (key === "blow") h = swPlay("mom-blow", 0, { mid: 150, old: old });
         else if (key === "fire") h = t - (SW.fire || -1e9) < 1300 ? { off: 1 } : (SW.fire = t) && swPlay("mom-fireworks", 0, { at: (a[0] || 0) * gqK() - 500, lead: 400, old: old });
         if (h && !h.off && /capital|out|banner/.test(key)) musDip(2);
       }
@@ -741,7 +740,7 @@ function swPhase() {
       return s(b) - s(a);
     });
     if (W.length || ARN) {
-      ["battle-open", "mom-clash", "battle-menu", "mom-blow"].forEach(function (k) {
+      ["battle-open", "mom-clash", "battle-menu"].forEach(function (k) {
         swAsk(L, k);
       });
       [6, 8, 10, 20].forEach(function (s) {

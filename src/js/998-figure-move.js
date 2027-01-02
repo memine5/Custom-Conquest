@@ -134,6 +134,7 @@ function fmFrame() {
     t0 = now,
     L = FMV.acts.slice(),
     show = UI && UI.screen === "game" && !document.hidden && !document.body.classList.contains("inarena");
+  FMV.now = now;
   L.forEach(function (a) {
     try {
       if (now >= a.t0 + a.dur * gqK()) fmStop(a);

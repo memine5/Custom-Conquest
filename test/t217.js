@@ -77,7 +77,7 @@ ok(/enemy|Pick/.test(play('Command',{bt_gr:B.allies(seat)[0].at,bt_od:'hunt',bt_
 const RF=w.RealmForge();
 const fill=(n,c)=>{G().units.forEach(u=>{if(u.at===n&&u.owner===9&&u.def==='guardian')u.dead=true});RF.purge();RF.spawnGuardians(n,c)};
 const dn=dun[0];fill(dn,2);
-// Pack Instinct: a guardian you defeat joins you after the battle
+// Pack Instinct: a guardian you defeat joins you when the next Recruit phase begins
 ok(play('Pack Instinct',{},'Any')==='','pack instinct');
 const hero=add('fighter',own);
 const tg=live(u=>u.at===dn&&u.owner===9)[0];tg.dice=[6];tg.full=[6,8];tg.hp=1;
@@ -85,8 +85,9 @@ const before=B.allies(seat).length;
 w.RealmDebug().api.applyHit({o:seat,u:hero},tg,{kill:[],cap:[],dice:[]},1);
 ok(tg.dead&&G().fx.pkq.length===1,'the defeated guardian is queued ('+G().fx.pkq.length+')');
 const g2=G().gold[seat];
-RF.dungeons(dn);
-ok(B.allies(seat).length===before+1,'it joined you as an allied guardian');
+RF.dungeons(dn);ok(B.allies(seat).length===before,'not yet, the battle is over but it is not the Recruit phase');
+{const D=w.RealmDebug(),PH=w.RealmSim().PH,ph0=G().ph;G().gold=G().gold.map(()=>0);G().autoSkip=true;for(let i=0;i<8&&G().fx.pkq.length;i++)D.api.nextPhase();G().ph=ph0;G().gold[seat]=g2}
+ok(B.allies(seat).length===before+1,'in the Recruit phase it joined you as an allied guardian, also when nobody can buy anything');
 const jn=B.allies(seat).slice(-1)[0];ok(jn.full.join()==='6,8'&&!cells[jn.at].dungeon,'same dice, next to the dungeon');
 ok(G().gold[seat]===g2,'no reward for the allied guardian (the dungeon still has other guardians)');
 // killing an allied guardian: no reward, no dungeon credit

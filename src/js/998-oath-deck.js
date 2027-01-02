@@ -8,7 +8,7 @@ var OAC = "#f3dc8a";
 BDECKS.push(["oath", "Oath", "Oaths and Faith: swear Oaths and keep them to gain Faith, then spend it on holy cards.", OAC]);
 /* name, copies, phase, text */
 var OADATA = [
-  [1, "Draw", "Sworn Oath", "Turn on Oath and Faith. At the start of each Draw phase you swear one of three Oaths. At the end of the turn, gain the Faith the Oath is worth if you kept it, or lose 1 Faith if you broke it. Maximum 6 Faith. While you hold 4 or more Faith, your units roll with +1 in the first combat round of every battle."],
+  [1, "Any", "Sworn Oath", "Turn on Oath and Faith. At the start of each Draw phase you swear one of three Oaths. At the end of the turn, gain the Faith the Oath is worth if you kept it, or lose 1 Faith if you broke it. Maximum 6 Faith. While you hold 4 or more Faith, your units roll with +1 in the first combat round of every battle."],
   [1, "Combat", "Lay on Hands", "Pick a space with your units. Fully heal one unit there that has more than 1 HP. You may spend Faith to heal 1 more unit there for each Faith spent."],
   [2, "Any", "Smite", "Pick a space with enemy units. Deal 1 hit to one enemy unit there. You may spend Faith to hit 1 more unit and deal 1 more damage per hit for each Faith spent."],
   [2, "Any", "Blade Ward", "Pick a group. The first hit against it this turn is negated. You may spend Faith to negate 1 more hit for each Faith spent."],

@@ -66,7 +66,7 @@
     "docs/boss-art/last-bosses.js",
     "docs/boss-art/last-ends.js"
    ],
-   "gives": "UNITART, SPIRITS, unitArt, ATK, DEFN, DIE, MOVE, COME, GSIZE, GNEU, GCOR, CNEU, CASTLE, BA, KIT, ELZ, BZ, BZW, MVEND, MVSPD, CMSPD, akf, abump, afade, ahurt, gcol, z: function (a) { ARZ = a; }, ABIL, ABART, vbcut, vbwear, vbon, vbsmoke, LAST, lastOf, lmix, VBHEAD, VBTIE, AZ, abside: function (o, e) { ABO = o; ABE = e; }, surgeWeather, sgRange, SURGE_HIT, SURGE_LEN, ART: { slab: bslab, burn: abburn, seal: abseal, star: estar, oval: eoval }",
+   "gives": "UNITART, SPIRITS, unitArt, ATK, DEFN, DIE, MOVE, COME, GSIZE, GNEU, GCOR, CNEU, CASTLE, BA, KIT, ELZ, BZ, BZW, MVEND, MVSPD, CMSPD, akf, abump, afade, ahurt, gcol, z: function (a) { ARZ = a; }, ABIL, ABART, vbcut, vbwear, vbon, vbsmoke, LAST, lastOf, lmix, VBHEAD, VBTIE, AZ, abside: function (o, e) { ABO = o; ABE = e; }, surgeWeather, sgRange, sgEven, SURGE_HIT, SURGE_LEN, ART: { slab: bslab, burn: abburn, seal: abseal, star: estar, oval: eoval }",
       "later": {
         "name": "cards",
         "args": "MAPS, OWN",
@@ -495,6 +495,7 @@
     "js/998-deck-deals.js",
     "js/998-deck-screen.js",
     "js/998-deck-popups.js",
+    "js/998-light-looks.js",
     "js/998-lobby-cards.js",
     "js/998-card-scenes.js",
     "js/998-card-scene-map.js",

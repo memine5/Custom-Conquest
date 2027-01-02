@@ -604,18 +604,25 @@ function dskRow() {
 }
 /* ---------- on and off ---------- */
 function dskVars() {
+  var K = dcKit().UI[DSK.D];
   dskVarsOn(document.body, DSK.D);
+  [".top", ".side", "#handbar"].forEach(function (q) {
+    klOn(document.querySelector(q), K.lt);
+  });
   document.body.classList.toggle("dlup", !!dcKit().UI[DSK.D].up);
 }
 /* the colours and letters of a look as variables on an element: the screen has its own, a pop-up in another look too */
 function dskVarsOn(el, D, nofont) {
   var K = dcKit().UI[D],
-    c = K.c,
+    /* the title of the battle window and the menu over it stay dark, also for a white look */
+    ar = K.lt && /^(arena|rwbar)$/.test(el.id),
+    c = ar ? Object.assign({}, K.c, K.dc) : K.c,
+    g = ar ? K.dc.g : K.g,
     s = el.style,
     dark = function (q) {
       return parseInt(q.slice(1, 3), 16) * 0.3 + parseInt(q.slice(3, 5), 16) * 0.59 + parseInt(q.slice(5, 7), 16) * 0.11 < 120;
     },
-    V = { a: c.a, t: c.tx, b: c.btn, tab: c.tab, on: c.on, st: c.st, nx: c.nx, rim: K.b, rd: K.bd, g0: K.g[0], g1: K.g[1], f: K.f + ",Alegreya,Georgia,serif", w: K.fw || "400", bw: (K.bw || 92) + "px" };
+    V = { a: c.a, t: c.tx, b: c.btn, tab: c.tab, on: c.on, st: c.st, nx: c.nx, rim: K.b, rd: K.bd, g0: g[0], g1: g[1], f: K.f + ",Alegreya,Georgia,serif", w: K.fw || "400", bw: (K.bw || 92) + "px" };
   V.nxs = dark(c.nx) ? "0 1px 0 rgba(255,255,255,.45)" : "0 1.5px 0 rgba(0,0,0,.35)";
   V.ts = K.ts || "none";
   V.sts = dark(c.st) ? "none" : "0 0 4px #120a10,0 0 4px #120a10,0 1px 2px #120a10";
@@ -665,6 +672,9 @@ function dskStop() {
   if (DSK.ro) DSK.ro.disconnect();
   DSK.ro = null;
   document.body.classList.remove("dlook", "dlup");
+  [".top", ".side", "#handbar"].forEach(function (q) {
+    document.querySelector(q).classList.remove("klight", "kdark");
+  });
   delete document.body.dataset.look;
   if (DSK.hand) DSK.hand.remove();
   DSK.hand = null;

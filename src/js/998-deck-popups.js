@@ -24,7 +24,7 @@ var DSPQ = [
 ];
 var DSPTOP = ".ov,.dkv,.arena,.cpstack,#achoice,#seatpick,#crpop,#polwin,#awaypop,#chrov,#crbook,#intro";
 var DSPNO =
-  ".hcard button,.sht,.shm,.ust,.usl,.usx,.lcard button,.swr button,.botrow button,.dkbtn,.clbtn,.dkpo,.dktiles button,.glchips button,.hpchips button,.artile,.ftlk,.lnk,.crpcard,button.card,.chc,[role=switch],.stp,.lsw *,.mkw button,.sandbtn,#l-pvw *,.rdy,.tpl,.cxjump,.pkx";
+  ".hcard button,.sht,.shm,.ust,.usl,.usx,.lcard button,.swr button,.botrow button,.dkbtn,.clbtn,.dkpo,.dktiles button,.glchips button,.hpchips button,.artile,.lnk,.crpcard,button.card,.chc,[role=switch],.stp,.lsw *,.mkw button,.sandbtn,#l-pvw *,.rdy,.tpl,.cxjump,.pkx";
 var DSPSEL = "";
 function dspLook(el, w) {
   if (w === "own") return DSP.own;
@@ -170,6 +170,7 @@ function dspRoot(el) {
     dskVarsOn(el, D, r[2] === "tile" || (el.tagName === "DETAILS" && !el.open));
     el.classList.toggle("dlup", !!dcKit().UI[D].up);
     el.dataset.dlk = D;
+    klOn(el, dcKit().UI[D].lt && !/^(arena|rwbar)$/.test(el.id));
     dspFrame(el);
   } else if (el.tagName === "DETAILS" && el.open) dcFontOf(dcKit().UI[D]);
   if (q.k === "arena") dspFrame(el);
@@ -280,7 +281,7 @@ function dspStop() {
     delete el.__dsp;
     delete el.dataset.dlk;
     el.style.removeProperty("border-image");
-    el.classList.remove("dlp", "dlpi", "dlpt", "dlup", "dlp-" + ((q && q.k) || "no"));
+    el.classList.remove("klight", "kdark", "dlp", "dlpi", "dlpt", "dlup", "dlp-" + ((q && q.k) || "no"));
   });
   dspBox().forEach(function (b) {
     if (b)

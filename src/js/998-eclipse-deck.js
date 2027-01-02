@@ -9,7 +9,7 @@ var ECC = "#8a1450";
 BDECKS.push(["eclipse", "Eclipse", "Day and Night: win battles to rise towards Day, lose them and Night falls.", ECC]);
 /* name, copies, phase, pre (a sentence both sides share), Day, Night */
 var ECDATA = [
-  [1, "Draw", "Twilight Pact", "", "", ""],
+  [1, "Any", "Twilight Pact", "", "", ""],
   [1, "Draw", "Turning Sky", "", "Play only at Eclipse +2 or higher. Set Eclipse to -2.", "Play only at Eclipse -2 or lower. Set Eclipse to +2."],
   [2, "Move", "Watchfire", "", "Reveal all hidden enemy units and Trap cards within 2 spaces of your units.", "Gain 25g. You cannot buy units this turn."],
   [
@@ -66,7 +66,7 @@ BC.eclipse = ECDATA.map(function (c) {
   if (c[2] === "Twilight Pact")
     return [
       1,
-      "Draw",
+      "Any",
       "Twilight Pact",
       "Your Eclipse track starts at 0. Win a battle for +1, lose a battle for -1, and each new turn it moves 1 towards 0. At 0 or higher it is Day, lower it is Night, and the Eclipse level is how far it is from 0. The other Eclipse Event cards only work after you play this.",
     ];

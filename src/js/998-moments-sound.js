@@ -41,12 +41,6 @@ var MOMSND = {
     sndTone({ at: at, dur: 420, type: "square", f0: 990, f1: 940, gain: 0.018, atk: 0.001, wet: 0.35 });
     sndTone({ at: at, dur: 420, type: "square", f0: 1490, f1: 1420, gain: 0.012, atk: 0.001, wet: 0.35 });
   },
-  /* the killing blow: a deep hit and the air going out */
-  blow: function (el) {
-    momDrum(0, el ? 38 : 46, 0.26, 800);
-    sndNoise({ at: 20, dur: 520, type: "lowpass", f0: 1400, f1: 110, q: 0.8, gain: 0.09, atk: 0.004 });
-    sndTone({ at: 30, dur: 640, type: "triangle", f0: 196, f1: 49, gain: 0.07, atk: 0.01, wet: 0.2 });
-  },
   /* fireworks: a whistle and a soft crackle for each */
   fire: function (ds) {
     ds.forEach(function (t, i) {
