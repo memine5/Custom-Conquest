@@ -754,6 +754,8 @@ function renderFx0() {
     bt_dn: "Dungeon",
     bt_dna: "Dungeon next to your spaces",
     bt_tg: "Target space",
+    bt_us: "Space with your units",
+    bt_td: "Dungeon",
     ch_c1: "Empty land space",
     ch_c2: "Second space (Song only)",
     ch_c3: "Third space (Song only)",

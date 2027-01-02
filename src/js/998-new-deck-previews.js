@@ -33,7 +33,7 @@
     "beast-monster-hunter-s-creed": ["bbr", { B: [FOOT] }, "B", {}, "All your units are Heroes this turn."],
     "beast-unleash-the-pack": ["rbr", { A: [DUN], C: [DUN] }, "AC", {}, "Every dungeon's guardians become your allied guardians."],
     "beast-beastbreaker": ["bbr", { C: [DUN] }, "C", {}, "Defeat a dungeon next to your spaces without a fight."],
-    "beast-scent-trail": ["bbr", { A: [FOOT] }, "A", {}, "Your units that move closer to the nearest dungeon get +1 move."],
+    "beast-scent-trail": ["bbr", { A: [FOOT] }, "A", {}, "A trail joins a space with your units and a dungeon for 3 turns. Your units get +1 move along it."],
     "beast-hidden-nest": ["bbr", { C: [DUN] }, "C", {}, "A dungeon has double its guardians until it is defeated."],
     "beast-trophy-pelts": ["bbb", { A: [GUARD], B: [GUARD] }, "B", {}, "Gain 2g for each allied guardian you have."],
     "beast-tribal-drums": ["bbb", { B: [GUARD] }, "B", {}, "A space with allied guardians gains one more for each dungeon you have defeated."],

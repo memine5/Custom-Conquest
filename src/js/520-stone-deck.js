@@ -288,7 +288,7 @@ function trenchStop(c, seat) {
 }
 function stRoadEdges(k) {
   var f = G && G.fx;
-  var own = (f && f.roads && f.roads[k]) || [],
+  var own = ((f && f.roads && f.roads[k]) || []).concat(scEdges(k)),
     wt = typeof mlTunnelEdges === "function" ? mlTunnelEdges() : [];
   return wt.length ? own.concat(wt) : own;
 }
@@ -350,12 +350,15 @@ function stRoadNb(c, k) {
           var c = q[i];
           if (rd[c] >= mv + 1) continue;
           if (c !== from) {
+            if (cells[c].dungeon) continue;
             if (!cb && (fly ? enemyFlyAt(c, 1) : enemyAt(c, 1))) continue;
             if (trenchStop(c, k)) continue;
           }
           stRoadNb(c, k).forEach(function (w) {
             if (rd[w] !== undefined) return;
-            if (cells[w].dungeon || (!fly && mevWall(c, w))) return;
+            /* only Heroes follow a Scent Trail into its dungeon */
+            if (!fly && mevWall(c, w)) return;
+            if (cells[w].dungeon && (dClosed(w) || !scStep(k, c, w) || !sl.every(function (u) { return kw(u, "hero"); }))) return;
             rd[w] = rd[c] + 1;
             q.push(w);
             if (r.dist[w] === undefined || r.dist[w] > rd[w]) {

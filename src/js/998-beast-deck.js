@@ -4,7 +4,7 @@
    (u.tg = {ids}), or follows a Command order (u.ord = {t: go|dun|def, at}). They enter a dungeon only through a "dun" order, and then the dungeon reward goes to their owner.
    Extra permanent keywords from Tame the Brood sit in u.gx[] (lowercase). State in G.fx:
      pk [1 per seat]  Pack Instinct is on       hero [turn per seat]  Monster Hunter's Creed
-     scent [last turn per seat]  Scent Trail     bd [count per seat]  dungeons defeated      pkq [{k,at,dice,gk}]  guardians waiting to join */
+     scents [{o, r, u}]  Scent Trail     bd [count per seat]  dungeons defeated      pkq [{k,at,dice,gk}]  guardians waiting to join */
 var BSC = "#8b5a2b";
 BDECKS.push(["beast", "Beast", "Tame the wild: dungeon guardians join your side and hunt down your enemies.", BSC]);
 BC.beast = [
@@ -16,7 +16,7 @@ BC.beast = [
   [1, "Draw", "Monster Hunter’s Creed", "All your units are Heroes this turn."],
   [1, "Move", "Unleash the Pack", "Every dungeon’s guardians become your allied guardians next to their dungeon. This does not defeat the dungeons. They are refilled and sealed for 1 turn."],
   [1, "Conquest", "Beastbreaker", "Pick a dungeon next to one of your spaces. Defeat it without a fight."],
-  [1, "Draw", "Scent Trail", "For the next 3 turns, the first time each of your units moves closer to the nearest dungeon each turn, it gets +1 move."],
+  [1, "Draw", "Scent Trail", "Pick a space with your units and a dungeon. A trail over land joins them for 3 turns. Your units and allied guardians get +1 move along it."],
   [1, "Any", "Hidden Nest", "Pick a dungeon. Double its guardians until it is defeated."],
   [1, "Income", "Trophy Pelts", "Gain 2g for each allied guardian you have (max 10g)."],
   [1, "Recruit", "Tribal Drums", "Pick a space with allied guardians. It gains 1 allied guardian for each dungeon you have defeated (max 4)."],
@@ -82,13 +82,12 @@ Object.assign(FLAV, {
 });
 SEALIDS.lasting.push(bsId("Pack Instinct"));
 SEALIDS.secret.push(bsId("Hidden Nest"));
-SPACEK.push("bt_sp", "bt_gr", "bt_dn", "bt_dna", "bt_tg");
+SPACEK.push("bt_sp", "bt_gr", "bt_dn", "bt_dna", "bt_tg", "bt_us", "bt_td");
 OPTPK.bt_tg = 1;
 function bsFx() {
   var f = ensureFx();
   if (!f.pk) f.pk = seatArr(0);
   if (!f.hero) f.hero = seatArr(0);
-  if (!f.scent) f.scent = seatArr(0);
   if (!f.bd) f.bd = seatArr(0);
   if (!f.pkq) f.pkq = [];
   return f;
@@ -231,14 +230,19 @@ function bsGoal(u) {
   return { goal: g, hold: false };
 }
 /* the steps from u to the nearest goal space (empty = no way there) */
-function bsWay(at, goal, dun) {
-  var dist = {},
+function bsWay(at, goal, dun, k) {
+  var tr = k ? scEdges(k) : [],
+    onT = function (a, b) {
+      return tr.some(function (e) { return (e[0] === a && e[1] === b) || (e[1] === a && e[0] === b); }) ? 1 : 0;
+    },
+    dist = {},
     par = {},
     q = [at],
     best = -1;
   dist[at] = 0;
   for (var i = 0; i < q.length && best < 0; i++)
-    cells[q[i]].nb.forEach(function (w) {
+    /* of two ways that are equally short it takes the one along a Scent Trail */
+    (tr.length ? cells[q[i]].nb.slice().sort(function (a, b) { return onT(q[i], b) - onT(q[i], a); }) : cells[q[i]].nb).forEach(function (w) {
       if (dist[w] !== undefined || !(bsLand(w) || w === dun)) return;
       dist[w] = dist[q[i]] + 1;
       par[w] = q[i];
@@ -251,7 +255,14 @@ function bsWay(at, goal, dun) {
   return path;
 }
 function bsMoveOne(u) {
-  var left = cwMv(u, 2),
+  /* a third step while every step of this walk runs along a Scent Trail of its owner */
+  var R = CW ? cwRec(u).r : [u.at],
+    tr = scTrails(u.owner).length > 0,
+    trail = function (L) {
+      return tr && L.every(function (n, i) { return !i || scStep(u.owner, L[i - 1], n); });
+    },
+    extra = trail(R) ? 1 : 0,
+    left = cwMv(u, 2 + extra),
     at = u.at,
     route = [at],
     stop = false;
@@ -272,9 +283,13 @@ function bsMoveOne(u) {
       }
       break;
     }
-    var path = bsWay(at, goal, gl.dun);
+    var path = bsWay(at, goal, gl.dun, u.owner);
     if (!path.length) break;
     for (var s = 0; left > 0 && s < path.length; s++) {
+      if (extra && R.length - 1 + route.length > 2 && !trail(R.concat(route.slice(1), path[s]))) {
+        left = 0;
+        break;
+      }
       at = path[s];
       route.push(at);
       left--;
@@ -372,56 +387,97 @@ function bsFlush() {
     }
     return ah.apply(this, arguments);
   };
-  /* Scent Trail: the first move each turn that ends closer to a dungeon gives the unit +1 move back */
-  var dm = doMove;
-  doMove = function (idm, n, seat) {
-    var f = G && G.fx,
-      on = !!(f && f.scent && f.scent[seat] >= G.turn),
-      us = [],
-      before = {};
-    if (on) {
-      us = G.units.filter(function (u) {
-        return idm[u.id] && u.owner === seat && !u.dead && !u.ag;
-      });
-      us.forEach(function (u) {
-        before[u.id] = u.at;
-      });
+})();
+/* ---- Scent Trail (Request KY): a trail over land from a space with your units to a dungeon, for 3 turns. G.fx.scents = [{o: owner, r: [spaces,
+   the dungeon last], u: last turn}]. It works like a Stone Road of its owner (stRoadEdges, 520), only its last step may lead into the dungeon. ---- */
+function scTrails(k) {
+  return ((G && G.fx && G.fx.scents) || []).filter(function (e) {
+    return e.u >= G.turn && (k === undefined || e.o === k);
+  });
+}
+function scEdges(k) {
+  var out = [];
+  scTrails(k).forEach(function (e) {
+    for (var i = 1; i < e.r.length; i++) {
+      var a = e.r[i - 1],
+        b = e.r[i];
+      if (cells[a] && cells[b] && !cells[a].sea && !cells[b].sea) out.push([a, b]);
     }
-    var r = dm.apply(this, arguments);
+  });
+  return out;
+}
+function scStep(k, c, w) {
+  return scEdges(k).some(function (e) {
+    return (e[0] === c && e[1] === w) || (e[1] === c && e[0] === w);
+  });
+}
+/* the ways over land from a space: par = the space before, dun = the open dungeons it reaches */
+function scWays(n) {
+  var par = {},
+    dun = [],
+    q = [n];
+  par[n] = -1;
+  for (var i = 0; i < q.length; i++) {
+    if (cells[q[i]].dungeon) continue;
+    cells[q[i]].nb.forEach(function (w) {
+      if (par[w] !== undefined || cells[w].sea || mevWall(q[i], w) || (cells[w].dungeon && dClosed(w))) return;
+      par[w] = q[i];
+      q.push(w);
+      if (cells[w].dungeon) dun.push(w);
+    });
+  }
+  return { par: par, dun: dun };
+}
+function scPath(n, d) {
+  if (!cells[n] || !bsLand(n) || !cells[d] || !cells[d].dungeon) return null;
+  var W = scWays(n),
+    P = [];
+  if (W.dun.indexOf(d) < 0) return null;
+  for (; d >= 0; d = W.par[d]) P.unshift(d);
+  return P;
+}
+/* spaces with your own units (castles and constructions don't count) */
+function scStarts(k) {
+  var at = {};
+  G.units.forEach(function (u) {
+    if (u.owner === k && !u.dead && !u.cd && !u.on && !isCastle(u) && u.def !== "fort" && u.def !== "citadel" && bsLand(u.at)) at[u.at] = 1;
+  });
+  return Object.keys(at)
+    .map(Number)
+    .filter(function (n) {
+      return scWays(n).dun.length;
+    });
+}
+/* the plain look of the map: a soft double line under the units */
+function scDraw() {
+  var old = document.getElementById("scentlayer");
+  if (old) old.remove();
+  var ref = document.getElementById("roadlayer") || (typeof tokG !== "undefined" && tokG),
+    T = scTrails();
+  if (!T.length || !ref || !ref.parentNode || mtOn()) return;
+  var g = el("g", { id: "scentlayer", "pointer-events": "none" });
+  ref.parentNode.insertBefore(g, ref);
+  T.forEach(function (e) {
+    var d = "";
+    for (var i = 1; i < e.r.length; i++) {
+      var a = e.r[i - 1],
+        b = e.r[i];
+      if (fogged(a) && fogged(b)) continue;
+      d += "M" + cells[a].p[0] + " " + cells[a].p[1] + "L" + cells[b].p[0] + " " + cells[b].p[1];
+    }
+    if (d) [["#4a2412", 6], ["#ffb552", 3.6]].forEach(function (q) { el("path", { d: d, style: "fill:none;stroke:" + q[0] + ";stroke-width:" + q[1] + ";stroke-linecap:round;opacity:.85" }, g); });
+  });
+}
+(function () {
+  var r0 = render;
+  render = function () {
+    var r = r0.apply(this, arguments);
     try {
-      if (!r && on) {
-        var dd = bsDunDist();
-        us.forEach(function (u) {
-          var a = before[u.id];
-          if (u.dead || u.at === a || u.stk === G.turn) return;
-          if (dd[u.at] !== undefined && dd[a] !== undefined && dd[u.at] < dd[a]) {
-            u.stk = G.turn;
-            u.left += 1;
-          }
-        });
-      }
+      scDraw();
     } catch (e) {}
     return r;
   };
 })();
-/* distance of every space to the nearest dungeon that can be entered and still has guardians */
-function bsDunDist() {
-  var dist = {},
-    q = [];
-  cells.forEach(function (c, n) {
-    if (c.dungeon && !dClosed(n) && bsGuards(n).length) {
-      dist[n] = 0;
-      q.push(n);
-    }
-  });
-  for (var i = 0; i < q.length; i++)
-    cells[q[i]].nb.forEach(function (w) {
-      if (dist[w] !== undefined || cells[w].sea) return;
-      dist[w] = dist[q[i]] + 1;
-      q.push(w);
-    });
-  return dist;
-}
 /* the keywords and dice of a guardian for its hover text */
 function bsGk(u) {
   var l = [];
@@ -447,6 +503,19 @@ function bsGk(u) {
           return u.at === n;
         });
         if (g.length) o.push([n, c.name + " (" + g.length + " guardian" + (g.length === 1 ? "" : "s") + ")"]);
+      });
+      return true;
+    }
+    if (kind === "bt_us") {
+      scStarts(k).forEach(function (n) {
+        o.push([n, cells[n].name]);
+      });
+      return true;
+    }
+    if (kind === "bt_td") {
+      var td = P.bt_us === undefined ? null : scWays(+P.bt_us).dun;
+      cells.forEach(function (c, n) {
+        if (c.dungeon && (td ? td.indexOf(n) >= 0 : !dClosed(n))) o.push([n, c.name]);
       });
       return true;
     }
@@ -514,6 +583,8 @@ function bsGk(u) {
       bt_dn: "Choice: a dungeon that has guardians.",
       bt_dna: "Choice: an open dungeon next to one of your spaces.",
       bt_tg: "Choice: a space that fits the order.",
+      bt_us: "Choice: a land space with your units and a way over land to an open dungeon.",
+      bt_td: "Choice: an open dungeon you can reach over land from the first space.",
     };
     return m[kind] || w0(kind, id, n);
   };
@@ -671,12 +742,19 @@ FX[bsId("Beastbreaker")] = function (k, p) {
   return "";
 };
 FXSPEC[bsId("Beastbreaker")] = ["bt_dna"];
-FX[bsId("Scent Trail")] = function (k) {
-  bsFx().scent[k] = G.turn + 2;
-  log("🐺 " + F[k].name + " picks up a scent: their units move faster towards dungeons for 3 turns.");
+FX[bsId("Scent Trail")] = function (k, p) {
+  var a = +p.bt_us,
+    d = +p.bt_td;
+  if (scStarts(k).indexOf(a) < 0) return "Pick a land space with your units and a way over land to an open dungeon.";
+  var P = scPath(a, d);
+  if (!P) return "Pick an open dungeon you can reach over land from there.";
+  var f = ensureFx();
+  (f.scents = (f.scents || []).filter(function (e) { return e.u >= G.turn; })).push({ o: k, r: P, u: G.turn + 2 });
+  bsX(bsId("Scent Trail"), P.slice(), { r: P.slice() });
+  log("🐺 " + F[k].name + " lays a Scent Trail from " + cells[a].name + " to " + cells[d].name + " for 3 turns.");
   return "";
 };
-FXSPEC[bsId("Scent Trail")] = [];
+FXSPEC[bsId("Scent Trail")] = ["bt_us", "bt_td"];
 FX[bsId("Hidden Nest")] = function (k, p) {
   var n = +p.bt_dn,
     gs = bsGuards(n);
@@ -804,4 +882,4 @@ FX[bsId("Command")] = function (k, p) {
   return "";
 };
 FXSPEC[bsId("Command")] = ["bt_gr", "bt_od", "bt_tg"];
-window.RealmBeast = { allies: bsAllies, spawn: bsSpawn, moveAll: bsMoveAll, flush: bsFlush, dunDist: bsDunDist, id: bsId };
+window.RealmBeast = { allies: bsAllies, spawn: bsSpawn, moveAll: bsMoveAll, flush: bsFlush, trails: scTrails, trailPath: scPath, trailStarts: scStarts, id: bsId };

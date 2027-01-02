@@ -1,6 +1,6 @@
 /* ===== Ways over the map and the income banner (one copy for the review page and the game, see src/js/998-map-look.js) =====
    M.ways = [{k: kind, c: [numbers of the spaces], o: colour of the kingdom}], kinds: pontoon (planks over the sea spaces of the list), road (Stone Road),
-   trail (Infiltrator), wind (wind tunnel), slip (slipstream). Everything is painted once and stays still.
+   trail (Infiltrator), scent (Scent Trail of the Beast deck), wind (wind tunnel), slip (slipstream). Everything is painted once and stays still.
    Under the scenery: slip, pontoon, road, trail; over it: wind, which blows above the land. Scenery keeps clear of roads and trails. */
 var WAYS = {};
 /* a soft curve through the middles of the spaces, one point per unit: [x, y, direction x, direction y] */
@@ -109,6 +109,8 @@ WAYS.trail = [
     for (var i = 6, s = 1; i < K.length - 3; i += 13, s = -s) { var p = K[i]; c.save(); c.translate(p[0] - p[3] * 3.8 * s, p[1] + p[2] * 3.8 * s); c.rotate(Math.atan2(p[2], -p[3])); [[MAPINK, 3], [o, 0]].forEach(function (z) { c.beginPath(); c.ellipse(0, -1.8, 3, 4.2, 0, 0, 6.283); c.ellipse(0, 4.6, 2.3, 2.2, 0, 0, 6.283); if (z[1]) { c.strokeStyle = z[0]; c.lineWidth = z[1]; c.stroke(); } else { c.fillStyle = mapMix(z[0], "#ffffff", 0.18); c.fill(); } }); c.restore(); }
   },
 ];
+/* Scent Trail: the glowing ribbon of its card, one soft wave, with a few broad light strokes; it ends in front of the gate */
+WAYS.scent = [["#4a2412", 7.6], ["#ffb552", 5.2], ["#ffe2ae", 1.9]].map(function (q, j) { return function (c, K) { wayLine(c, K, function (i) { return 3.4 * Math.sin(i / 7.5) - (j === 2 ? 1 : 0); }, q[0], q[1], 0, Math.max(8, K.length - 17)); }; });
 /* wind and currents run softly: every point moves a little towards the middle of its two neighbours; a ring starts in the middle of a step, so that it closes without a corner.
    J remembers where the main route runs, so that its branches (b) meet it exactly */
 function wayFlow(L, C, J, b) {
@@ -135,7 +137,7 @@ WAYS.wind = [
 /* wind and currents are see-through, so that the land, the borders and the sea show behind them */
 var WAYA = { wind: 0.6, slip: 0.6 };
 /* ways = those of one layer; W.sea(x, y) = is this point water */
-function wayPaint(c, ways, W) { ["slip", "pontoon", "road", "trail", "roots", "wind"].forEach(function (k) { WAYS[k].forEach(function (f) { ways.forEach(function (w) { if (w.k === k) { c.save(); if (WAYA[k]) c.globalAlpha = WAYA[k]; c.lineJoin = c.lineCap = "round"; f(c, w.K, w.o || "#d8d2c4", W, w); c.restore(); } }); }); }); }
+function wayPaint(c, ways, W) { ["slip", "pontoon", "road", "trail", "scent", "roots", "wind"].forEach(function (k) { WAYS[k].forEach(function (f) { ways.forEach(function (w) { if (w.k === k) { c.save(); if (WAYA[k]) c.globalAlpha = WAYA[k]; c.lineJoin = c.lineCap = "round"; f(c, w.K, w.o || "#d8d2c4", W, w); c.restore(); } }); }); }); }
 
 /* ---- the income of a region: a cloth banner at the back of its middle space. o = colour of the kingdom that gets the gold, or 0: plain linen ---- */
 IT.banner = { w: 13, h: 30, f: function (c, o, n) {

@@ -582,6 +582,7 @@ var GTERMS = [
   ["The Lich", "Whenever one of your units dies, a Foot Soldier appears in the Lich’s space, or at your capital while the Lich is at sea. A Foot Soldier that dies does not bring one back."],
   ["The Infiltrator", "The spaces the Infiltrator walks, slips or retreats through become a hidden trail that gives other allied units +1 move. It can also slip out of a battle without a roll, after the first combat round or once allied units reinforce."],
   ["Pontoon", "A walkable sea space. A built Pontoon lasts 5 turns, and land units still on it when it ends drown. Pontoons under a Stone Road never sink. Entering a pontoon costs an enemy ship 1 extra move."],
+  ["Scent Trail", "A Beast card. It lays a trail over land from a space with your units to a dungeon for 3 turns. Your units and allied guardians get +1 move along it, both ways. The last step into the dungeon counts for Heroes. It does not add up with Stone Roads."],
   ["Stone Road", "A construction for Master Builder that costs 20g. It links one of your castles or constructions to your capital, and your units moving along it get +1 move. It joins your nearest Stone Road or your capital over land if that takes 3 moves or fewer. Otherwise it takes the shortest route, also over sea."],
   [
     "Slipstreams",

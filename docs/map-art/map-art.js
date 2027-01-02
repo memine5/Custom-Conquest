@@ -156,7 +156,7 @@ function mapPlan(M) {
   if (ways.length) {
     /* a Root Bridge holds on to the edge of the land, the middle of the space stays free */
     ways.forEach(function (w) { if (w.k !== "roots") return; var a = -1, b = 0; w.K.forEach(function (p, i) { if (W.sea(p[0], p[1])) { if (a < 0) a = i; b = i; } }); if (a >= 0) w.K = w.K.slice(Math.max(0, a - 11), b + 12); });
-    ways.forEach(function (w) { if (w.k === "road" || w.k === "trail" || w.k === "roots") w.K.forEach(function (p, i) { if (i % 4 === 0) clear.push([p[0], p[1], w.k === "road" ? 7.5 : w.k === "roots" ? 10 : 7]); }); });
+    ways.forEach(function (w) { if (w.k === "road" || w.k === "trail" || w.k === "scent" || w.k === "roots") w.K.forEach(function (p, i) { if (i % 4 === 0 && !(w.k === "scent" && i > w.K.length - 34)) clear.push([p[0], p[1], w.k === "road" ? 7.5 : w.k === "roots" ? 10 : 7]); }); });
   }
   BM.builds.forEach(function (b) { if (b.k === "firewall") for (var j = 0, a = C[b.a].p, z = C[b.b].p; j <= 12; j++) clear.push([a[0] + ((z[0] - a[0]) * j) / 12, a[1] + ((z[1] - a[1]) * j) / 12, 9]); });
   /* ---- scenery: along the edges, whole inside its space, never in the middle, low things in front ---- */
@@ -201,7 +201,7 @@ function itemPaint(c, q) { c.save(); c.translate(q[0], q[1]); c.scale(q[3], q[3]
 function itemsPaint(c, L, P) { L.sort(function (a, b) { return a[1] - b[1]; }).forEach(function (q) { if (!P || q[2] === "starlink" || (q[0] > P[0] - 40 && q[0] < P[0] + P[2] + 40 && q[1] > P[1] - 30 && q[1] < P[1] + P[3] + 80)) itemPaint(c, q); }); }
 /* everything that stands because of these builds, without painting it: for the moments when something new grows (998-map-things-move) */
 function buildList(C, B, E) { var all = [], D = { cells: C, builds: B, edges: E }; buildItems(D, E, all); effectItems(D, all, []); markItems(D, all); eventItems(D, E, all); return all; }
-var WAYBEND = { road: 3.5, trail: 3, pontoon: 3.5, roots: 3, wind: 6, slip: 5 };
+var WAYBEND = { road: 3.5, scent: 4, trail: 3, pontoon: 3.5, roots: 3, wind: 6, slip: 5 };
 var MAPDEEP = "#0a2236";
 function seaEdge(c, A, B) {
   var x0 = A[0], y0 = A[1], x1 = A[0] + A[2], y1 = A[1] + A[3], d = 46, m = Math.max(1, x0 - B[0]);

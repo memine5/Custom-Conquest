@@ -104,6 +104,12 @@ function mtThings(C) {
   (f.trail || []).forEach(function (e) {
     if (ifMine(e.o, acting)) way("trail", e.r, clCol(e.o), "trail" + e.o);
   });
+  scTrails().forEach(function (e, i) {
+    way("scent", e.r, 0, "scent" + e.o + "-" + e.r[0] + "-" + e.r[e.r.length - 1]);
+    e.r.forEach(function (n) {
+      tip(n, "Scent Trail (" + who(e.o) + "): +1 move along it, " + left(e.u - T + 1) + ".");
+    });
+  });
   mlWays(mlSlipEdges()).forEach(function (q) {
     way("slip", q.c, 0, "slip", 0, 0, q.b);
   });
@@ -471,7 +477,7 @@ function mtDiff(old, now) {
       return;
     }
     put(x);
-    if (!/^(road|pontoon|slip|wind|trail)$/.test(x.k) && L.length) {
+    if (!/^(road|pontoon|slip|wind|trail|scent)$/.test(x.k) && L.length) {
       /* the same thing with a new look (HP, name): nothing to play */
       x.fresh = 0;
       put(L.shift());

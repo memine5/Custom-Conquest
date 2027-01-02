@@ -83,35 +83,10 @@
     },
   };
   /* the way of the nearest own group to a dungeon */
-  function trail(X, from) {
-    var best = null;
-    (from || mine(X)).filter(land).slice(0, 8).forEach(function (a) {
-      var par = {},
-        Q = [a],
-        i,
-        w,
-        P;
-      par[a] = -1;
-      for (i = 0; i < Q.length; i++) {
-        w = Q[i];
-        if (cells[w].dungeon) {
-          for (P = []; w >= 0; w = par[w]) P.unshift(w);
-          if (!best || P.length < best.length) best = P;
-          return;
-        }
-        cells[w].nb.forEach(function (n) {
-          if (par[n] !== undefined || cells[n].sea || X.fog(n)) return;
-          par[n] = w;
-          Q.push(n);
-        });
-      }
-    });
-    return best && best.length > 1 ? best : null;
-  }
   CSROW["beast-scent-trail"] = function (X) {
-    var P = trail(X),
+    var P = X.fx.x && X.fx.x.r,
       m = {};
-    if (!P) return null;
+    if (!P || P.length < 2) return null;
     m[26] = P[0];
     m[54] = P[P.length - 1];
     X.set = {
@@ -176,19 +151,6 @@
       units(function (u) {
         return !u.ag && u.def !== "guardian" && G.fx && G.fx.hero && G.fx.hero[u.owner] === G.turn ? u.owner : 0;
       }, put);
-    },
-  };
-  /* the trail lies at the nearest dungeon as long as the scent lasts */
-  CSSIGN["beast-scent-trail"] = {
-    s: 54,
-    low: 1,
-    L: function (put) {
-      var T = (G.fx && G.fx.scent) || [];
-      seatKs().forEach(function (k) {
-        if (!(T[k] >= G.turn)) return;
-        var P = trail(csX({ t: "s", cid: "beast-scent-trail", k: k, at: [], q: {}, x: {} }));
-        if (P) put(P[P.length - 1], k, k);
-      });
     },
   };
   CSSIGN["beast-tame-the-brood"] = {

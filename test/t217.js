@@ -122,9 +122,6 @@ const n0=B.allies(seat).length;
 const ownG=B.allies(seat)[0].at;
 ok(play('Tribal Drums',{bt_gr:ownG},'Recruit')==='','tribal drums');
 ok(B.allies(seat).length===n0+Math.min(4,G().fx.bd[seat]),'one guardian per defeated dungeon');
-// Scent Trail
-ok(play('Scent Trail',{},'Draw')==='','scent trail');
-ok(G().fx.scent[seat]===G().turn+2,'active for 3 turns');
 // Prowl
 G().ph=PH.indexOf('Combat');
 const foeAt=land.find(n=>cells[n].nb.some(w=>cells[w].owner===seat)&&n!==own&&!cells[n].cap);
@@ -149,9 +146,6 @@ ok(G().ms==='prep'&&gA.at===own&&gA.left===0,'in Plan the guardian still stands 
 G().ready={};w.RealmDebug().perform({a:'next',as:1});ok(gA.at!==own&&G().ms==='move','the guardian walked by itself when Go started ('+own+' -> '+gA.at+')');
 const idm={};idm[gA.id]=1;
 ok(w.RealmDebug().applyIntent(seat,{a:'move',ids:idm,to:cells[gA.at].nb.find(w=>!cells[w].sea)})!=='','it cannot be moved by hand');
-// Request KK: the scent is still there after the Move phase (the Infiltrator's trail used to sweep it away)
-const sc=G().fx.scent[seat];guard=0;while(PH[G().ph]==='Move'&&guard++<8){G().ready={};w.RealmDebug().perform({a:'next',as:1})}
-ok(sc>0&&G().fx.scent[seat]===sc,'the scent outlasts the Move phase');
 // healing at the end of Conquest
 // healing note
 w.RealmDebug().api.conquest&&0;

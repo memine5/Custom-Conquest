@@ -255,6 +255,7 @@ var WNKIND = {
   bt_sp: ["No space can be picked"],
   bt_gr: ["You have no allied guardians"],
   bt_cc: ["No cards to choose from"],
+  bt_us: ["No way to a dungeon", wnMine],
   bt_dna: ["No dungeon next to you", wnDun],
   bt_dn: ["No dungeon can be picked", wnDun],
   ch_en: ["No enemy group in reach", wnNear],

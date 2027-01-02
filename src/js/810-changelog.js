@@ -18,6 +18,12 @@ var CHANGELOG = [
     title: "Everything since the last merge",
     areas: [
       [
+        "cards",
+        [
+          "Scent Trail (Beast) lays a glowing trail over land from a space with your units to a dungeon for 3 turns. Your units and allied guardians get +1 move along it, both ways. The last step into the dungeon counts for Heroes.",
+        ],
+      ],
+      [
         "map",
         [
           "With Enhanced visuals, the painted castle on the map is the castle. Click it, point at it or pick it for a card like any other unit. It gets its own ring and shakes when it is hit.",

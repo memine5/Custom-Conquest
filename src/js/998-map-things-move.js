@@ -471,7 +471,7 @@ function mtSnap(e) {
 }
 /* ---- cards that put something on the map: the thing builds itself up, so their older picture is left out; sound, log and timing stay ---- */
 var MTPLACE = {};
-["stone-build-fort", "stone-build-wall", "stone-build-shield", "stone-build-pontoon", "stone-build-road", "stone-stonemasons", "nature-root-bridge", "stars-wormhole", "arcana-arcane-gate", "spark-ignite", "spark-wildfire", "spark-scorched-earth", "spark-wall-of-fire", "spark-firestorm", "sleet-whispering-blizzard"]
+["stone-build-fort", "stone-build-wall", "stone-build-shield", "stone-build-pontoon", "stone-build-road", "stone-stonemasons", "nature-root-bridge", "beast-scent-trail", "stars-wormhole", "arcana-arcane-gate", "spark-ignite", "spark-wildfire", "spark-scorched-earth", "spark-wall-of-fire", "spark-firestorm", "sleet-whispering-blizzard"]
   .concat(
     Object.keys(NBCARD).map(function (k) {
       return NBCARD[k];

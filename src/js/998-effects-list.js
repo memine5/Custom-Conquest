@@ -12,7 +12,7 @@ var EFCARD = {
   "stone-trench-line": ["\ud83d\udd73\ufe0f"], "stone-reinforced-walls": ["\ud83e\uddf1"], "stone-razorwire": ["\ud83e\ude9a"], "stone-unyielding": ["\ud83d\uddff"], "stone-dig-in": ["\u26cf\ufe0f"],
   "stone-boiling-oil": ["\ud83e\uded7"], "stone-entrench": ["\ud83e\udea8", "Until they move"],
   "smoke-shadow-walk": ["\ud83d\udc63"], "smoke-cloak-of-shadows": ["\ud83e\udde5"], "smoke-vanish": ["\ud83e\udee5"], "smoke-smoke-bomb": ["\ud83d\udca3", ""],
-  "spark-rising-heat": ["\ud83d\udd25"], "beast-monster-hunter-s-creed": ["\ud83c\udff9"], "beast-scent-trail": ["\ud83d\udc3e", function (k) { return G.fx.scent[k] - G.turn + 1; }], "beast-tame-the-brood": 0,
+  "spark-rising-heat": ["\ud83d\udd25"], "beast-monster-hunter-s-creed": ["\ud83c\udff9"], "beast-tame-the-brood": 0,
   "blood-blinding-blood": 0, "blood-boiling-blood": 0,
   "blood-monstrous-transmutation": ["\ud83d\udc79", efBack], "blood-draconic-transmutation": ["\ud83d\udc09", efBack],
   "chord-dissonance": ["\ud83c\udfbb"], "arcana-blessing": ["\u2728"], "arcana-ray-of-sickness": ["\ud83e\udd22"], "arcana-silence": ["\ud83e\udd2b"],
@@ -153,6 +153,7 @@ function efPlaces(see, put) {
     (f[z[0]] || []).forEach(function (e) { if (T <= e.u) reg(e.r).forEach(function (n) { if (z[1] === "blz" || !cells[n].sea) col(z[1], e.o, n, e.u - T + 1); }); });
   });
   (f.wsea || []).forEach(function (e) { if (T <= e.u && e.u < 1e8 && (e.kind === "root" || e.kind === "ice")) e.cells.forEach(function (n) { col(e.kind, e.o, n, e.u - T + 1); }); });
+  scTrails().forEach(function (e) { e.r.forEach(function (n) { col("scent", e.o, n, e.u - T + 1); }); });
   (f.ilhalf || []).forEach(function (e) { if (e.t === T) col("half", e.o, e.at, 1); });
   (f.worm || []).forEach(function (e) { if (!e.ev) [e.a, e.b].forEach(function (n) { col("worm", e.k, n, 0); }); });
   Object.keys(by).forEach(function (q) {
@@ -172,6 +173,7 @@ var EFPLACE = {
   blz: ["\ud83c\udf00", "Whispering Tide", "Entering or leaving this region costs 1 extra move."],
   root: ["\ud83c\udf3f", "Root Bridge", "Land units can walk over these sea spaces. Units still on them when it ends are lost."],
   ice: ["\ud83e\uddca", "Frozen sea", "Land units can walk over these sea spaces. Units still on them when it ends are lost."],
+  scent: ["\ud83d\udc3e", "Scent Trail", "The units and allied guardians of its owner get +1 move along this trail."],
   half: ["\ud83e\udd39", "Misdirection", "Only half of the units there (rounded up) roll in this combat round."],
   worm: ["\ud83d\udd73\ufe0f", "Wormhole", "These two spaces count as next to each other."],
 };
