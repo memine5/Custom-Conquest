@@ -1591,6 +1591,7 @@ function csGold(W) {
 function csFail(W) {
   if (W.bad) return;
   W.bad = 1;
+  hqStop(W.snd);
   CS.fail = (CS.fail || 0) + 1;
   CS.dec[W.fx.t + (W.fx.trig ? "!" : "")] = null;
   csHit(W);
@@ -1644,7 +1645,7 @@ function csFlash(W) {
     if (rs.indexOf(r) < 0 && !fogged(r)) rs.push(r);
   });
   try {
-    fxSound(W.fx);
+    if (!hqCard(W, 40, 1)) fxSound(W.fx);
   } catch (e) {}
   rs.slice(0, 6).forEach(function (r, i) {
     abFlash(cells[r].p[0], cells[r].p[1] + 9, col, i * 60);
@@ -1827,16 +1828,22 @@ function csOver(W) {
   if (W.done) W.done();
 }
 function csStop(W) {
+  hqStop(W.snd);
   if (W.main && !W.main.off) fmStop(W.main);
   else csOver(W);
 }
-/* the older sound of the card, moved so that its hit falls on the hit of the scene */
+/* the new sound of the card (998-sound-mix); the older one when it is not there, moved so that its hit falls on the hit of the scene */
 function csSound(W, hit) {
   var fx = W.fx,
     t = fxTier(fx.cid, fx, fx.trig ? "trig" : "play"),
     q = SNDCUE[fx.cid + "|" + (t || 2)],
     at = q && q.length ? q[0][1] : 550;
   if (String(fx.t).slice(0, 2) === "tp") return;
+  try {
+    if (hqCard(W, hit)) return;
+  } catch (e) {
+    HQ.err = e;
+  }
   if (W.row.snd !== undefined) at = W.row.snd * 1000;
   setTimeout(
     function () {

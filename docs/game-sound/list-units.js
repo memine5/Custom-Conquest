@@ -1,0 +1,15 @@
+/* what the page Unit sounds shows */
+GT.L = ["foot", "fighter", "wizard", "rogue", "priest", "warship", "monster", "siege", "storm", "dragon"].map((i) => unit(i, i === "warship" ? "warship" : "foot"));
+{ const u = UC, S = (d) => GT.L.find((g) => g.d === d);
+  /* Storm surge has no scene of its own here: the bolt is seen in the attack */
+  for (const [v, t] of [[0, "Storm surge hits"], [1, "Storm surge misses"]]) S("storm").c.push({ id: "surge" + v, n: t, w: v ? "The storm passes over a space and every roll misses. Only the sound." : "The storm passes next to a space and its lightning hits. Only the sound.", s: () => textS(t), p: () => [{ k: "storm-surge", v, at: 0 }], o: () => SNDBT.attack("storm", 1, 500, false) });
+}
+GT.L.push(...["general", "raider", "infiltrator", "lich", "archmage", "airship", "maelstrom", "hydra", "chimera", "juggernaut", "citadel", "abomination", "castle"].map((i) => unit(i, i === "maelstrom" ? "warship" : "monster")));
+GT.L.find((g) => g.d === "castle").c.push({ id: "taken", n: "Is captured", w: "The gate breaks and the new owner raises the flag.", s: castS, p: () => [{ k: "castle-taken", v: 0, at: 0 }], o: () => SNDBT.castle("take", 0) });
+{ const many = ["One die", "Two or three dice", "A handful of dice", "A whole box of dice"], n = [1, 3, 7, 13], c = [];
+  for (const s of [4, 6, 8, 10, 12, 20]) many.forEach((t, v) => c.push({ id: "d" + s + v, n: "d" + s + ": " + t.toLowerCase(), w: "Real dice on a wooden table. They lie still when the numbers show.", s: () => textS(t + ", d" + s), p: () => [{ k: "dice-" + s, v, at: 0 }], o: () => SNDBT.dice(n[v], s, 750, 0) }));
+  ["One hit", "Two hits", "Three hits", "Four hits or more"].forEach((t, v) => c.push({ id: "hit" + v, n: t, w: "The dice land, then a short bright ring for every hit.", s: () => textS(t), p: () => [{ k: "dice-20", v: 2, at: 0 }, { k: "dice-hit", v, at: 0.78 }], o: () => SNDBT.dice(7, 20, 750, v + 1) }));
+  c.push({ id: "miss", n: "No hit", w: "The dice land and nothing hits: a dull knock.", s: () => textS("No hit"), p: () => [{ k: "dice-6", v: 1, at: 0 }, { k: "dice-miss", v: 0, at: 0.78 }], o: () => SNDBT.dice(3, 6, 750, 0) });
+  const B = (k, t, w, o) => ({ id: k, n: t, w, s: () => textS(t), p: () => [{ k, v: 0, at: 0 }], o });
+  GT.L.push({ d: "dice", n: "Dice", c }, { d: "battle", n: "Battle", c: [B("battle-open", "Battle starts", "A battle window opens.", () => SNDBT.open()), B("battle-big", "Big battle starts", "50 units or more, an elite, a castle or a boss.", () => SNDBT.open()), B("battle-round", "Next combat round", "Two soft beats of the war drum.", null), B("battle-menu", "Choice: fight on or retreat", "The round menu appears for you.", () => SNDBT.menu()), B("battle-won", "You won the battle", "The result bar appears.", () => SNDBT.summary(true)), B("battle-lost", "You lost the battle", "The result bar appears.", () => SNDBT.summary(false)), B("battle-none", "Nobody is left", "Both sides are gone.", () => SNDBT.summary(false)), B("retreat-go", "Retreat works", "Your units run.", () => SNDBT.retreatWin()), B("retreat-no", "Retreat fails", "Your units are held back.", () => SNDBT.retreatFail())] });
+}

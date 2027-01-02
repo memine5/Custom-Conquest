@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%TITLE%</title>
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2c241b;--deep:#1a1510;--btn:#4d3f2f;--hov:#62513d;--ink:#fbf0dc;--soft:#d8c3a0;--acc:#f2b84b;--on:#2b1a02}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:20px 16px 48px;display:grid;gap:16px}h1{font:400 clamp(32px,5vw,46px)/1.05 "Berkshire Swash",Georgia,serif;margin:0;color:var(--acc)}h2{font-size:22px;line-height:1.2;margin:0}p{margin:0;max-width:66ch}
+.two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:22px;align-items:start}.col{display:grid;gap:12px}.stick{position:sticky;top:12px}
+video{width:100%;aspect-ratio:4/3;display:block;border-radius:12px;background:var(--deep);cursor:pointer}
+button{font:500 17px/1.25 "Alegreya Sans",system-ui,sans-serif;min-height:44px;padding:8px 13px;border:0;border-radius:9px;background:var(--btn);color:var(--ink);cursor:pointer;text-align:left}button:hover{background:var(--hov)}button[aria-pressed=true]{background:var(--acc);color:var(--on)}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#go{background:var(--acc);color:var(--on);font-weight:800;font-size:19px;padding-inline:26px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:7px}
+label{display:flex;gap:10px;align-items:center}input{accent-color:var(--acc);width:130px;height:44px}.soft{color:var(--soft)}#say{min-height:3em}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.stick{top:0;z-index:2;gap:8px;background:var(--bg);padding-block:8px}video{width:min(100%,46svh);margin:auto}.stick label{display:none}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}#decks{flex-wrap:nowrap;overflow-x:auto}#decks button{flex:none}}
+</style></head><body><main>
+<h1>%TITLE%</h1>
+<div id="decks" class="row"></div>
+<div class="two"><div class="col stick">
+<video id="vid" playsinline preload="auto" aria-label="The scene with its sound"></video>
+<div class="row"><button id="go">Play</button><button id="next">Next</button><button id="all"></button><label>Volume <input id="vol" type="range" min="0" max="100" value="80"></label></div>
+<div id="md" class="row"></div>
+</div><div class="col"><h2 id="nm"></h2><p id="say"></p><p id="info" class="soft" aria-live="polite"></p><div id="cards"></div></div></div>
+</main><script>
+{
+const L=%LIST%,$=i=>document.getElementById(i),v=$('vid'),S={d:0,i:0,m:'n'};let auto=0;
+const src=()=>'v/'+L[S.d].d+'-'+L[S.d].c[S.i].i+'.mp4',btn=(box,t,p,fn)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',String(!!p));b.onclick=fn;box.append(b)};
+/* one file: the new sound in the first half, today's in the second */
+const seek=()=>{v.currentTime=S.m==='o'&&v.duration?v.duration/2+.01:0};v.onloadedmetadata=seek;v.ontimeupdate=()=>{if(S.m==='n'&&!v.paused&&v.currentTime>v.duration/2-.25){v.pause();end()}};
+const play=()=>{$('info').textContent='';seek();const p=v.play();if(p)p.catch(e=>{if(e.name!=='AbortError')$('info').textContent='The video did not start: '+e.message})};
+const show=go=>{const D=L[S.d],c=D.c[S.i];$('nm').textContent=D.n+': '+c.n;$('say').textContent=c.w;for(const i of['decks','md','cards'])$(i).replaceChildren();
+ L.forEach((q,d)=>btn($('decks'),q.n,d===S.d,()=>pick({d,i:0})));
+ btn($('md'),'New sound',S.m==='n',()=>pick({m:'n'}));btn($('md'),c.x?'Today: silent':'Today\u2019s sound',S.m==='o',()=>pick({m:'o'}));D.c.forEach((q,i)=>btn($('cards'),q.n,i===S.i,()=>pick({i})));
+ $('all').textContent=auto?'Stop':'Play all of these';if(v.getAttribute('src')!==src())v.src=src();if(go)play()};
+const pick=o=>{auto=0;Object.assign(S,o);show(1)},step=()=>{S.i=(S.i+1)%L[S.d].c.length};
+$('go').onclick=v.onclick=()=>{auto=0;show(1)};$('next').onclick=()=>{auto=0;step();show(1)};$('all').onclick=()=>{if(auto){auto=0;v.pause();show(0)}else{auto=1;S.i=0;show(1)}};
+const end=()=>{if(!auto)return;step();if(!S.i)auto=0;show(auto)};v.onended=end;v.onerror=()=>{$('info').textContent='This video could not be loaded'+(v.error?' ('+(v.error.message||v.error.code)+')':'')};
+$('vol').oninput=()=>{v.volume=($('vol').value/100)**2};v.volume=.64;show(0);
+}
+</script></body></html>

@@ -23503,12 +23503,12 @@ function sdCurve(a) { var k = new Float32Array(1025); for (var i = 0; i < 1025; 
 /* the balance of everything (Mitch: less harsh): a little less boom, clearly less of the sharp range round 3200 hz, and a soft top.
    SDBAL[card] = [more of the sharp range and the top taken away, more of the boom], both in dB, for cards that still stick out (measured); a third number = the whole card that much louder or quieter after sdLoud (sdTrim) */
 var SDEQ = [["lowshelf", 120, 0.7, -2], ["peaking", 3200, 0.7, -4], ["highshelf", 5500, 0.7, -5]], SDBAL = {"spark/spark-volcanic-fumes1": [6, 0], "stone/stone-trench-line": [3, 0], "stone/stone-reinforced-walls": [3, 0], "stone/stone-dig-in": [6, 0], "stone/stone-boiling-oil": [3, 0], "forge/disc": [2, 0], "forge/forge-corrode": [1, 0], "smoke/smoke-assassinate": [1, 0], "nature/disc": [3, 0], "nature/nature-brambles": [1, 0], "beast/pick": [0, 3], "beast/beast-tribal-drums": [0, 2], "beast/beast-command": [0, 2], "beast/beast-command2": [0, 2], "beast/beast-command3": [0, 1], "beast/beast-command4": [0, 1], "beast/beast-beastbreaker": [0, 3], "beast/beast-monster-hunter-s-creed": [0, 5], "beast/beast-trophy-pelts": [0, 0, -1], "greed/pick": [0, 0, -1], "momentum/momentum-taxes": [0, 0, -1.8], "pact/pact-fairy-toll": [0, 0, -1.2], "smoke/smoke-thieves-cut": [0, 0, -1.8], "blood/pick": [0, 1], "chord/chord-war-drums": [0, 1], "oath/draw": [1, 0], "illusion/illusion-parlour-game1": [2, 0], "illusion/illusion-masquerade": [1, 0], "illusion/illusion-pick-a-card1": [2, 0], "stars/stars-nb-black-hole": [0, 2], "undead/undead-decay": [0, 3]};
-/* the desk of one part: dry sound plus a room around it */
-function sdDesk(c, wet, bal) {
+/* the desk of one part: dry sound plus a room around it (to = where it goes, the speaker when left out) */
+function sdDesk(c, wet, bal, to) {
   var m = c.createGain(), cv = c.createConvolver(), w = c.createGain(), n = Math.ceil(c.sampleRate * 1.7), b = sdDesk.b || (sdDesk.b = c.createBuffer(2, n, c.sampleRate)), r = sdRand(77);
   if (!sdDesk.d) for (var k = 0; k < 2; k++) { var d = b.getChannelData(k), l = 0; for (var i = 0; i < n; i++) { var u = i / n, a = 0.5 * (1 - u) + 0.04; l += a * (r() * 2 - 1 - l); d[i] = i < 500 ? 0 : l * Math.pow(1 - u, 3.2); } }
   sdDesk.d = 1; cv.buffer = b; w.gain.value = wet; m.connect(cv); cv.connect(w); bal = bal || [0, 0];
-  var x = SDEQ.map(function (q, i) { var f = c.createBiquadFilter(); f.type = q[0]; f.frequency.value = q[1]; f.Q.value = q[2]; f.gain.value = q[3] - (i ? bal[0] : bal[1]); return f; }); m.connect(x[0]); w.connect(x[0]); x[0].connect(x[1]); x[1].connect(x[2]); x[2].connect(c.destination); return m;
+  var x = SDEQ.map(function (q, i) { var f = c.createBiquadFilter(); f.type = q[0]; f.frequency.value = q[1]; f.Q.value = q[2]; f.gain.value = q[3] - (i ? bal[0] : bal[1]); return f; }); m.connect(x[0]); w.connect(x[0]); x[0].connect(x[1]); x[1].connect(x[2]); x[2].connect(to || c.destination); return m;
 }
 function sdPan(c, x, to) { var p = c.createStereoPanner(); if (Array.isArray(x)) sdLine(p.pan, x); else p.pan.value = x; p.connect(to); return p; }
 /* o = {at, end, f: filter type, hz: points, q, g: points, pan, rate, off, hard} */
@@ -23683,6 +23683,22 @@ function sdCut(b, q) {
   var r = b.sampleRate, A = Math.max(0, q[0]) * r, Z = q[1] * r, Y = Z + SDTAIL[0] * r, n = Math.max(1, Math.min(b.length, Math.ceil(Y))), o = new AudioBuffer({ length: n, numberOfChannels: b.numberOfChannels, sampleRate: r }), f = 0.34 * r, e = 0.07 * r;
   for (var h = 0; h < b.numberOfChannels; h++) { var s = b.getChannelData(h), d = o.getChannelData(h); for (var i = Math.floor(A); i < n; i++) { var u = Math.max(0, Math.min(1, (Z - i) / f)), v = (Y - i) / (Y - Z + f); d[i] = s[i] * Math.max(u * u, SDTAIL[1] * v * Math.sqrt(v)) * (A ? Math.min(1, (i - A) / e) : 1); } } return o;
 }
+/* the same cut as a curve for a loudness dial: 100 steps a second, n seconds long */
+function sdCutCurve(q, n) { var A = Math.max(0, q[0]), Z = q[1], Y = Z + SDTAIL[0], k = Math.max(2, Math.ceil(Math.min(n, Y) * 100)), L = new Float32Array(k + 1); for (var i = 0; i <= k; i++) { var t = i / 100, u = Math.max(0, Math.min(1, (Z - t) / 0.34)), v = Math.max(0, (Y - t) / (Y - Z + 0.34)); L[i] = t < A ? 0 : Math.max(u * u, SDTAIL[1] * v * Math.sqrt(v)) * (A ? Math.min(1, (t - A) / 0.07) : 1); } L[k] = 0; return L; }
+/* the recordings an entry needs; those hidden inside made sounds are found when one is missing (sdClip says which) */
+function sdNeeds(E) { var o = []; SD.parts.forEach(function (p) { if (typeof E[p] !== "function") sdFlat(E[p]).forEach(function (e) { var n = e[1].replace("~", ""); if (!SB[e[1]] && o.indexOf(n) < 0) o.push(n); }); }); return o; }
+/* how long it takes until everything of an entry is silent; only = one part */
+function sdLength(E, deck, only) { var W = Object.assign({}, SDWET, (SDECK[deck] || {}).wet, E.wet), m = 0; SD.parts.forEach(function (p) { var L = E[p]; if (!L || !L.length || (only && p !== only)) return; m = Math.max(m, typeof L === "function" ? SD.LEN : sdEnd(L) + 0.25 + 1.1 * Math.min(1, W[p] * 2)); }); return E.cut ? Math.min(m, E.cut[1] + SDTAIL[0]) : m; }
+/* one finished sound in one go (the game): all parts, or only one of them; h = 1 or 2 channels */
+function sdBounce(E, deck, only, h) {
+  var W = Object.assign({}, SDWET, (SDECK[deck] || {}).wet, E.wet), seed = 3, n = sdLength(E, deck, only), c, to; for (var i = 0, s = E.id || ""; i < s.length; i++) seed = (seed * 31 + s.charCodeAt(i)) % 99991; if (!n) return null; SD.deck = deck;
+  c = new OfflineAudioContext(h || 2, Math.ceil(n * SD.SR), SD.SR); to = c.destination;
+  if (E.cut) { to = c.createGain(); to.gain.value = 0; to.gain.setValueCurveAtTime(sdCutCurve(E.cut, n), 0, n); to.connect(c.destination); }
+  SD.parts.forEach(function (p, i) { var L = E[p]; if (!L || !L.length || (only && p !== only)) return; var m = sdDesk(c, W[p], SDBAL[deck + "/" + E.id], to); if (typeof L === "function") L(c, m); else sdPart(c, m, L, seed + i * 17); });
+  return c.startRendering();
+}
+/* throws the kept noise, strings and backwards recordings away (they are made again when needed) */
+function sdForget() { sdNoise.k = sdString.k = sdRev.k = null; }
 function sdTrim(d, E) { var b = SDBAL[d + "/" + E.id]; return Math.pow(10, ((b && b[2]) || 0) / 20); }
 /* the loudest 0.4 s, so that every card can be set equally loud */
 function sdLoud(P) {

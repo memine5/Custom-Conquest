@@ -138,6 +138,8 @@ function sndDraw(dk, at) {
   var now = Date.now();
   if (now - SETST.deckAt < 900) return;
   SETST.deckAt = now;
+  /* the new drawing brings its own sound when its scene begins */
+  if (hqDraws(dk)) return;
   sndDeckPlay(dk, "draw", at || 0, deckDeals() ? 1500 : 0);
 }
 (function () {

@@ -155,6 +155,36 @@
  },
  {
   "wrap": "script",
+  "engine": [
+   "docs/card-sound/sound-kit.js",
+   "docs/card-sound/spark-sounds.js",
+   "docs/card-sound/salt-sounds.js",
+   "docs/card-sound/stone-sounds.js",
+   "docs/card-sound/forge-sounds.js",
+   "docs/card-sound/smoke-sounds.js",
+   "docs/card-sound/nature-sounds.js",
+   "docs/card-sound/beast-sounds.js",
+   "docs/card-sound/blood-sounds.js",
+   "docs/card-sound/chord-sounds.js",
+   "docs/card-sound/oath-sounds.js",
+   "docs/card-sound/pact-sounds.js",
+   "docs/card-sound/illusion-sounds.js",
+   "docs/card-sound/eclipse-sounds.js",
+   "docs/card-sound/arcana-sounds.js",
+   "docs/card-sound/stars-sounds.js",
+   "docs/card-sound/fate-sounds.js",
+   "docs/card-sound/undead-sounds.js",
+   "docs/card-sound/greed-sounds.js",
+   "docs/card-sound/momentum-sounds.js",
+   "docs/card-sound/treasure-sounds.js",
+   "docs/card-sound/gains.js"
+  ],
+  "name": "RealmSoundKit",
+  "clips": "docs/card-sound/clips",
+  "gives": "SD, SDECK, SDGAIN, CLIPS, sdEntry, sdNeeds, sdBounce, sdLength, sdForget, sdFlat"
+ },
+ {
+  "wrap": "script",
   "files": [
    "js/110-core.js",
    "js/120-drag-units.js",
@@ -480,7 +510,8 @@
     "js/998-effects-list.js",
     "js/998-surge-ring.js",
     "js/998-wind-routes.js",
-    "js/998-depths-gate.js",
+    "js/998-sound-mix.js",
+   "js/998-depths-gate.js",
     "js/999-boot.js"
   ]
  },

@@ -103,7 +103,7 @@ var CHANGELOG = [
           "The game screen wears the material of your deck: the top bar, the buttons and tabs, the side panel and the area behind your hand. Without a deck it is a war camp, for the god and champions it is dark flesh. Switch: Deck screen, in Settings.",
           "The cards and the screen of the Forge deck are made of dark steel with dull brass, like its machine.",
           "The tabs of the Blood deck are eyes: half closed, wide open on the tab you are on. They look at your pointer and blink when clicked.",
-          "Spark cards sound short and sharp: a strike with a soft echo of less than a second. Blaze of Glory keeps its long blast.",
+          "Every Event card has a new, full sound that fits its scene, and every deck its own for drawing, discarding and being picked in the lobby. Treasure cards have sounds too. You hear your own cards in full, of other players only the hit, softer. The sounds belong to New card effects, New drawing and discarding and Deck screen in Settings: switched off, you hear the simple ones.",
           "Pop-ups, the unit strip and the Spellbook wear the material of your deck too. In a battle, each half of the frame shows the deck of that side. In the lobby, every seat is one large card of its deck. A locked seat gets a golden edge and a wax seal. The menus and the Codex look like a war camp.",
           "The Codex shows every Event card and Treasure card next to its text, and each deck has its own look there.",
           "Settings is a window of its own, with a button next to Codex. On a phone it is in the Menu.",
