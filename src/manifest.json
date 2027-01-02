@@ -478,6 +478,8 @@
     "js/998-march.js",
     "js/998-auto-conquer.js",
     "js/998-effects-list.js",
+    "js/998-surge-ring.js",
+    "js/998-wind-routes.js",
     "js/998-depths-gate.js",
     "js/999-boot.js"
   ]

@@ -1456,7 +1456,8 @@ body.dlook .dsk-btn{color:var(--kb)!important;font-family:"Alegreya Sans",system
 body.dlook .dsk-btn :is(small,span,b){color:inherit}
 body.dlook .dsk-btn.dskof{color:#d6d0c8!important;opacity:1;cursor:default}
 body.dlook .dsk-btn.dskof :is(img,svg){opacity:.6}
-body.dlook .dsk-tab{color:var(--ktab)!important;font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;opacity:1;text-shadow:none;letter-spacing:0;text-transform:none}
+body.dlook .dsk-tab{color:var(--ktab)!important;font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;opacity:1;text-shadow:var(--kts,none);letter-spacing:0;text-transform:none}
+body.dlook .dsk-tab :is(small,span,kbd){text-shadow:inherit}
 body.dlook .dsk-tab:is(.on,[aria-selected=true]){color:var(--kon)!important}
 body.dlook .dsk-next{color:var(--knx)!important;font-family:var(--kf);font-weight:var(--kw);text-shadow:var(--knxs);justify-content:center;text-align:center;line-height:1.1;letter-spacing:.01em}
 body.dlook .dsk-next.dskof{color:#d6d0c8!important;text-shadow:none;opacity:1}
@@ -1587,7 +1588,7 @@ body.dlook.mob .dsk-next .umw{gap:4px;font-size:.8rem}
 .dlp .dsk-btn{color:var(--kb)!important;font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;text-shadow:none;justify-content:center;text-align:center;letter-spacing:0;text-transform:none}
 .dlp .dsk-btn :is(small,span,b){color:inherit}
 .dlp .dsk-btn.dskof{color:#d6d0c8!important;opacity:1;cursor:default}
-.dlp .dsk-tab{color:var(--ktab)!important;font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;text-shadow:none;letter-spacing:0;text-transform:none}
+.dlp .dsk-tab{color:var(--ktab)!important;font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;text-shadow:var(--kts,none);letter-spacing:0;text-transform:none}
 .dlp .dsk-tab[aria-selected=true]{color:var(--kon)!important}
 .dlp .dsk-next{color:var(--knx)!important;font-family:var(--kf);font-weight:var(--kw);text-shadow:var(--knxs);justify-content:center}
 .dlp .dsk-next.dskof{color:#d6d0c8!important;text-shadow:none;opacity:1}

@@ -5,7 +5,7 @@
      (at least 6 animations starting together) more than 250 ms apart, the hit moves onto it (shifts over 700 ms are ignored);
    - end: a sound that ends over 900 ms before its picture is stretched to end 600 ms before it (at most 1.8 times as long);
      one that runs over 400 ms past it is squeezed to end 100 ms after it (at most 0.6 times as long).
-   Blaze of Glory is hand-timed (its boom is its own call) and skipped. usage: node scripts/make-sound-cues.js [audit.json] */
+   The Spark cards are hand-timed (972) and skipped. usage: node scripts/make-sound-cues.js [audit.json] */
 const fs = require("fs");
 const path = require("path");
 const root = path.join(__dirname, "..");
@@ -14,7 +14,7 @@ const rows = JSON.parse(fs.readFileSync(src, "utf8"));
 const out = {};
 let n = 0;
 rows.forEach((r) => {
-  if (r.stage || r.id === "spark-blaze-of-glory" || !r.nVoices || r.picStart == null) return;
+  if (r.stage || /^spark-/.test(r.id) || !r.nVoices || r.picStart == null) return;
   const an = [];
   const v0 = r.vStart;
   let shift = 0;

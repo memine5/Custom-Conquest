@@ -85,7 +85,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 408 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 199 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 1035 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 1039 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -135,7 +135,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `943-ui-motion.js` | 28 | Small interface motion: the step tag in the phase bar, token entrances (request BO) | render |
 | `944-spark-polish.js` | 208 | Spark effects, reworked per size (request BP): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
 | `945-sound-kit.js` | 237 | Sound kit (request BQ): effect sounds made in code with WebAudio, no files |  |
-| `946-spark-sound.js` | 217 | Spark sounds (request BQ): one recipe per card, read the size t (1 Small, 2 Medium, 3 Big) and n (spaces) |  |
+| `946-spark-sound.js` | 187 | Spark sounds (request BQ): one recipe per card, read the size t (1 Small, 2 Medium, 3 Big) and n (spaces) |  |
 | `947-salt-polish.js` | 85 | Salt effects, reworked per size (request BR): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
 | `948-salt-sound.js` | 306 | Salt sounds (request BR): deep and wet. Sub-bass swells, bubbling, sloshing water, distant whale drones, tentacle squelches and whispers. one(t, n, B): t |  |
 | `949-smoke-polish.js` | 104 | Smoke effects, reworked per size (request BS): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
@@ -161,8 +161,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `969-greed-sound.js` | 170 | Greed sounds (request BZ): coins and cash. Coin clinks and cascades, a cash register ding, paper rustle, bag thuds and a smug little jingle for the big deals. one(t, n, B): t |  |
 | `970-undead-polish.js` | 113 | Plague / Undead effects, reworked per size (request BZ) | mapFx |
 | `971-undead-sound.js` | 155 | Plague / Undead sounds (request BZ): wet and rotting. Bubbling sludge, buzzing flies, wet coughs, slow decay squelches and a low death-bell toll. one(t, n, B): t |  |
-| `972-sound-cues.js` | 52 | Sound cues (request CA): every card sound is re-timed to its picture | sndCardPlay |
-| `973-sound-cue-table.js` | 202 |  |  |
+| `972-sound-cues.js` | 60 | Sound cues (request CA): every card sound is re-timed to its picture | sndCardPlay |
+| `973-sound-cue-table.js` | 190 |  |  |
 | `974-settings.js` | 311 | Settings (request CB): Sound on/off, volume and kinds, and the sounds that now play in the game | dcPlay, bzPlay, sfxPlay |
 | `975-turn-sound.js` | 98 | Turn flow and gold sounds (request CC): recipes only, the hooks are in 976 |  |
 | `976-turn-hooks.js` | 86 | Turn flow and gold sounds (request CC): the hook | render |
@@ -178,7 +178,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `985-plan-run.js` | 166 | Run move plans when Go starts (request CH) | applyIntent, nextPhase, render |
 | `986-perf.js` | 5 |  |  |
 | `987-lock-sounds.js` | 155 | A lock-in sound for every deck (request CL) |  |
-| `988-milestones.js` | 473 |  | reachCore, room, render, nextPhase |
+| `988-milestones.js` | 350 |  | reachCore, room, render, nextPhase |
 | `989-bot-core.js` | 283 | Bots (Request CU): computer-controlled kingdoms, run by the host | localOK, nextPhase, startLobby, seatOpenFor |
 | `990-bot-eval.js` | 121 | Bots: strength and value maths (Request CU) |  |
 | `991-bot-brain.js` | 162 | Bots: what each level does in each phase (Request CU) |  |
@@ -346,11 +346,11 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-ability-play.js` | 720 | Abilities played with figures: the player (Request KB, Enhanced visuals) |  |
 | `998-ability-hooks.js` | 540 | Abilities played with figures: when they play on the map (Request KB) | snapshot, nextPhase, render, runAnims |
 | `998-ability-battle.js` | 371 | Abilities played with figures: in the battle window (Request KB) | rollSet, dealHit, bfxPlay |
-| `998-ability-marks.js` | 704 | Abilities with figures: Storm surge, the evolutions, and what stays on the map (Request KB) | sfxPlay, drawAoe, render |
+| `998-ability-marks.js` | 706 | Abilities with figures: Storm surge, the evolutions, and what stays on the map (Request KB) | sfxPlay, drawAoe, render |
 | `998-disguise-play.js` | 353 | Cardboard copies and masks (Request KC, Enhanced visuals) | render |
 | `998-deck-cards.js` | 528 | New cards: every card is made of its deck's material | handFit, renderHandBar, pbPlace |
 | `998-deck-deals.js` | 323 | New drawing and discarding: one scene per deck over the real hand | drawCardAnim, dcSnap, dcPlay, renderHandBar |
-| `998-deck-screen.js` | 700 | Deck screen: the hand area, bars, top bar and side panel in the material of the player's deck | render, renderHandBar |
+| `998-deck-screen.js` | 721 | Deck screen: the hand area, bars, top bar and side panel in the material of the player's deck | render, renderHandBar |
 | `998-deck-popups.js` | 479 | Deck screen, part 2: pop-ups, battle window, Codex, lobby and menus (same switch as 998-deck-screen.js: SETST.dscr) | render, showScreen, dskStop, renderLobby, helpShow, arBookOpen |
 | `998-lobby-cards.js` | 374 | Lobby: every seat is one big card of its deck (Request KN) | buildLobbyDom, renderLobby |
 | `998-card-scenes.js` | 2166 | New card effects: the scenes of the cards on the real map (Request KJ) | doPlayFx, annCard, snapshot, mapFx, abTook, dfxHeld, fxQueue, polRipple, rgnCaptured, drawTokens, fxSmokeFill, mtPlaced, trigTraps, mfsTrap, mtSnap, mtTrapWait, startGlides |
@@ -376,5 +376,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-march.js` | 490 | March orders (Request KQ) | enemyAt, enemyFlyAt, applyIntent, nextPhase, commit, snapshot, render, select, tokClick |
 | `998-auto-conquer.js` | 205 | Auto-conquer (Request KQ) |  |
 | `998-effects-list.js` | 350 | Active effects list (Request KQ) | render |
+| `998-surge-ring.js` | 270 | The range of Storm surge travels with its unit (Request KS) | drawTokens |
+| `998-wind-routes.js` | 449 |  |  |
 | `998-depths-gate.js` | 12 | Dungeon depths: the turn waits for the Leave / Go deeper choice (Request IN) | nextPhase |
 | `999-boot.js` | 71 | Boot: init + load saved game (must stay LAST) |  |

@@ -316,12 +316,13 @@ function abSurge(n, b, hit) {
 }
 /* ---- the range as a wind line ---- */
 var ABWL = { k: null, c: null, L: {}, seen: {} };
-function abWind(ov) {
+function abWind(ov0, quiet) {
+  var ov = (ABWL.g = el("g", {}, ov0));
   /* touching ranges of one kingdom are one range */
   var by = {},
     keep = {},
     fresh = [];
-  aoeSrc().forEach(function (a) {
+  srSrc().forEach(function (a) {
     if (!abToks(a.src.at).length && fogged(a.src.at)) return;
     a.cells.concat(a.mid).forEach(function (n) {
       if (!fogged(n)) (by[a.o] = by[a.o] || {})[n] = 1;
@@ -379,7 +380,7 @@ function abWind(ov) {
     ov.appendChild(q.g);
   });
   /* a few new ones blow in; at the start of a game and with a map full of them they are just there */
-  if (ABWL.k && fmCan() && fxLevel() > 0 && fresh.length <= fmCap())
+  if (ABWL.k && !quiet && fmCan() && fxLevel() > 0 && fresh.length <= fmCap())
     fresh.forEach(function (q) {
       q.g.style.opacity = 0;
       fmStart({
@@ -396,7 +397,7 @@ function abWind(ov) {
     });
   ABWL.k = 1;
 }
-function abWindDraw(c, q, u) {
+function abWindDraw(c, q, u, al) {
   q.out.forEach(function (O) {
     c.save();
     c.scale(0.5, 0.5);
@@ -404,6 +405,7 @@ function abWindDraw(c, q, u) {
       c,
       {
         game: 1,
+        a: al,
         out: O.map(function (p) {
           return [p[0] * 2, p[1] * 2];
         }),

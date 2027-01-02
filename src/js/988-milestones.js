@@ -24,142 +24,7 @@ function mlDungeonCard(k) {
   }
   return "";
 }
-/* shared tunnel network: shortest paths between every pair of capitals still in play, cached per turn */
-var MLTUN = { sig: "", edges: [] };
-function mlTunnelEdges() {
-  if (!mlLate() && !mevOn("winds")) return [];
-  var caps = [];
-  seatKs().forEach(function (k) {
-    if (isOff(k)) return;
-    var h = homeIdx(k);
-    if (h >= 0 && caps.indexOf(h) < 0) caps.push(h);
-  });
-  var sig = G.turn + ":" + caps.join(",");
-  if (MLTUN.sig === sig && MLTUN.g === G) return MLTUN.edges;
-  var E = [],
-    seen = {};
-  caps.forEach(function (a, i) {
-    var par = {},
-      q = [a];
-    par[a] = -1;
-    for (var x = 0; x < q.length; x++) {
-      var c = q[x];
-      cells[c].nb.forEach(function (w) {
-        if (par[w] !== undefined || cells[w].dungeon || cells[w].sea) return;
-        par[w] = c;
-        q.push(w);
-      });
-    }
-    caps.slice(i + 1).forEach(function (b) {
-      if (par[b] === undefined) return;
-      for (var z = b; par[z] !== -1; z = par[z]) {
-        var y = par[z],
-          key = Math.min(z, y) + "-" + Math.max(z, y);
-        if (!seen[key]) {
-          seen[key] = 1;
-          E.push([z, y]);
-        }
-      }
-    });
-  });
-  MLTUN = { sig: sig, edges: E, g: G };
-  return E;
-}
-/* what it costs a slipstream to cross each sea space: it keeps to open water, so the shore is dear and the deep is cheap */
-function mlSeaCost() {
-  var far = [],
-    q = [];
-  cells.forEach(function (c, n) {
-    if (
-      c.sea &&
-      c.nb.some(function (w) {
-        return !cells[w].sea;
-      })
-    ) {
-      far[n] = 1;
-      q.push(n);
-    }
-  });
-  for (var x = 0; x < q.length; x++)
-    cells[q[x]].nb.forEach(function (w) {
-      if (cells[w].sea && !far[w]) {
-        far[w] = far[q[x]] + 1;
-        q.push(w);
-      }
-    });
-  return cells.map(function (c, n) {
-    return far[n] === 1 ? 4 : far[n] === 2 ? 1.6 : 1;
-  });
-}
-/* slipstreams: the same idea over the sea. Each capital gets its nearest sea space, and an all-sea path through open water
-   links every pair */
-var MLSLIP = { sig: "", edges: [] };
-function mlSlipEdges() {
-  if (!mlLate() && !mevOn("winds")) return [];
-  var caps = [];
-  seatKs().forEach(function (k) {
-    if (isOff(k)) return;
-    var h = homeIdx(k);
-    if (h >= 0 && caps.indexOf(h) < 0) caps.push(h);
-  });
-  var sig = G.turn + ":" + caps.join(",");
-  if (MLSLIP.sig === sig && MLSLIP.g === G) return MLSLIP.edges;
-  var ports = caps.map(function (a) {
-    var seen = {},
-      q = [a];
-    seen[a] = 1;
-    for (var x = 0; x < q.length; x++) {
-      if (cells[q[x]].sea) return q[x];
-      cells[q[x]].nb.forEach(function (w) {
-        if (!seen[w]) {
-          seen[w] = 1;
-          q.push(w);
-        }
-      });
-    }
-    return -1;
-  });
-  var E = [],
-    seenE = {},
-    cost = mlSeaCost();
-  ports.forEach(function (a, i) {
-    if (a < 0) return;
-    var par = {},
-      best = {},
-      done = {},
-      q = [a];
-    par[a] = -1;
-    best[a] = 0;
-    while (q.length) {
-      var at = 0;
-      for (var x = 1; x < q.length; x++) if (best[q[x]] < best[q[at]]) at = x;
-      var c = q.splice(at, 1)[0];
-      if (done[c]) continue;
-      done[c] = 1;
-      cells[c].nb.forEach(function (w) {
-        if (!cells[w].sea || done[w]) return;
-        var d = best[c] + cost[w];
-        if (best[w] !== undefined && best[w] <= d) return;
-        best[w] = d;
-        par[w] = c;
-        q.push(w);
-      });
-    }
-    ports.slice(i + 1).forEach(function (b) {
-      if (b < 0 || par[b] === undefined) return;
-      for (var z = b; par[z] !== -1; z = par[z]) {
-        var y = par[z],
-          key = Math.min(z, y) + "-" + Math.max(z, y);
-        if (!seenE[key]) {
-          seenE[key] = 1;
-          E.push([z, y]);
-        }
-      }
-    });
-  });
-  MLSLIP = { sig: sig, edges: E, g: G };
-  return E;
-}
+/* the routes themselves: mlTunnelEdges and mlSlipEdges in 998-wind-routes.js */
 /* +1 move along a slipstream for ships and Flying units that start on it (land units cannot use it) */
 (function () {
   var rc = reachCore;
@@ -419,15 +284,17 @@ function mlDraw() {
   var ref = document.getElementById("roadlayer") || (typeof tokG !== "undefined" && tokG);
   if (!ref || !ref.parentNode) return;
   var chains = [E, S].map(function (L) {
-    return stRoadChains(L).filter(function (ch) {
-      return !ch.every(function (n) {
+    return mlWays(L).filter(function (w) {
+      return !w.c.every(function (n) {
         return fogged(n);
       });
     });
   });
   var sig = chains
     .map(function (L) {
-      return L.join(";");
+      return L.map(function (w) {
+        return w.b + "," + w.c.join();
+      }).join(";");
     })
     .join("|");
   if (old && old.isConnected && sig === MLSIG) return;
@@ -441,10 +308,15 @@ function mlDraw() {
     [chains[1], "windslip", mlCurrents],
     [chains[0], "windtun", mlGusts],
   ].forEach(function (a) {
+    /* the main route broad, its branches thinner */
+    [0, 1].forEach(function (b) {
     var curves = a[0]
-      .map(function (ch) {
+      .filter(function (w) {
+        return w.b === b;
+      })
+      .map(function (w) {
         return mlCurve(
-          ch.map(function (n) {
+          w.c.map(function (n) {
             return cells[n].p;
           }),
         );
@@ -455,7 +327,12 @@ function mlDraw() {
     if (!curves.length) return;
     var gg = el("g", { class: a[1] }, g);
     a[2](gg, curves);
+    if (b)
+      [].forEach.call(gg.childNodes, function (x) {
+        x.setAttribute("stroke-width", +x.getAttribute("stroke-width") * 0.55);
+      });
     if (fresh) mlSweep(gg, curves);
+    });
   });
 }
 window.RealmMS = {

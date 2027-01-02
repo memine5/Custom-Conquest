@@ -33,7 +33,7 @@ function mtThings(C) {
     tip = function (n, t) {
       if (see(n)) (tips[n] = tips[n] || []).push(t);
     },
-    way = function (k, c, o, id, last, pf) {
+    way = function (k, c, o, id, last, pf, thin) {
       /* only the pieces that touch a space this player sees; wind tunnels and slipstreams are known to everybody */
       if (k !== "wind" && k !== "slip" && !c.every(see)) {
         for (var i = 0, a = 0; i < c.length; i++) {
@@ -43,12 +43,12 @@ function mtThings(C) {
         }
         return;
       }
-      one(k, c, o, id, last, pf);
+      one(k, c, o, id, last, pf, thin);
     },
-    one = function (k, c, o, id, last, pf) {
+    one = function (k, c, o, id, last, pf, thin) {
       if (c.length < 2) return;
       pf = (pf || []).filter(function (n) { return c.indexOf(n) >= 0; });
-      W0.push({ k: k, c: c, o: o, last: last ? 1 : 0, id: id, cs: c, m: k === "wind" ? 26 : k === "pontoon" ? 31 : 18, pf: pf, sg: k + o + (last ? "!" : "") + c.join() + (pf.length ? "o" + pf.join() : "") });
+      W0.push({ k: k, c: c, o: o, b: thin ? 1 : 0, last: last ? 1 : 0, id: id, cs: c, m: k === "wind" ? 26 : k === "pontoon" ? 31 : 18, pf: pf, sg: k + o + (last ? "!" : "") + (thin ? "b" : "") + c.join() + (pf.length ? "o" + pf.join() : "") });
     },
     add = function (k, id, cs, m, x, more) {
       x.k = k;
@@ -104,11 +104,11 @@ function mtThings(C) {
   (f.trail || []).forEach(function (e) {
     if (ifMine(e.o, acting)) way("trail", e.r, clCol(e.o), "trail" + e.o);
   });
-  stRoadChains(mlSlipEdges()).forEach(function (c) {
-    way("slip", c, 0, "slip");
+  mlWays(mlSlipEdges()).forEach(function (q) {
+    way("slip", q.c, 0, "slip", 0, 0, q.b);
   });
-  stRoadChains(mlTunnelEdges()).forEach(function (c) {
-    way("wind", c, 0, "wind");
+  mlWays(mlTunnelEdges()).forEach(function (q) {
+    way("wind", q.c, 0, "wind", 0, 0, q.b);
   });
   /* ---- constructions ---- */
   slWalls().forEach(function (w) {

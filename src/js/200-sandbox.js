@@ -585,7 +585,7 @@ var GTERMS = [
   ["Stone Road", "A construction for Master Builder that costs 20g. It links one of your castles or constructions to your capital, and your units moving along it get +1 move. It joins your nearest Stone Road or your capital over land if that takes 3 moves or fewer. Otherwise it takes the shortest route, also over sea."],
   [
     "Slipstreams",
-    "Paths through open sea that link all capitals once Milestone effects reach turn 15, drawn as blue currents. Ships and Flying units that start on a slipstream get +1 move while moving along it. Land units cannot use it.",
+    "One ring through open sea with a branch to each capital, drawn as blue currents. It opens once Milestone effects reach turn 15. Ships and Flying units that start on a slipstream get +1 move while moving along it. Land units cannot use it.",
   ],
   [
     "Frozen",

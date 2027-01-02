@@ -2860,7 +2860,8 @@ function sgRange(c, W, col, u) {
   var N = P.length, at = function (i, off) { var p = P[((Math.round(i) % N) + N) % N]; return [p[0] + p[2] * off, p[1] + p[3] * off]; };
   if (u <= 0) return;
   /* a breath of colour over the whole range, the space of the unit itself too */
-  c.globalAlpha = 0.17 * KIT.seg(u, 0.1, 0.8);
+  var A = W.a === undefined ? 1 : W.a; /* see-through as a whole */
+  c.globalAlpha = 0.17 * KIT.seg(u, 0.1, 0.8) * A;
   c.fillStyle = col;
   sgPath(c, O);
   c.fill();
@@ -2878,7 +2879,7 @@ function sgRange(c, W, col, u) {
         /* the curl turns outward */
         for (j = 1; j <= 9; j++) { ang -= 0.56; last = [last[0] + Math.cos(ang) * (6.4 - j * 0.42), last[1] + Math.sin(ang) * (6.4 - j * 0.42)]; pts.push(last); }
       }
-      c.globalAlpha = lay[2] * Math.min(1, al * 2);
+      c.globalAlpha = lay[2] * Math.min(1, al * 2) * A;
       KIT.trail(c, pts, lay[0], lay[1]);
     }
   });
@@ -10921,11 +10922,11 @@ var mapInside = function (q, x, y, d) { if (q.bent === undefined) q.bent = mapTu
 function mapPlan(M) {
   var C = M.cells, E = M.edges || mapEdges(C), BM = { cells: C, builds: M.builds || [], edges: E }, memo = M.memo || {}, ch = [], x, y;
   var W = { sea: function (x, y) { return !C.some(function (q) { return !q.s && Math.abs(q.p[0] - x) < 60 && Math.abs(q.p[1] - y) < 60 && mapInside(q, x, y, 0); }); } };
-  var curve = function (w) { var k = w.k + w.c.join(); return memo[k] || (memo[k] = wayCurve(w.c.map(function (i) { return C[i].p; }), WAYBEND[w.k])); };
+  var FL = {}, curve = function (w) { var air = w.k === "wind" || w.k === "slip", P = air && wayFlow(w.c, C, FL[w.k] = FL[w.k] || {}, w.b), k = w.k + (air ? P.join() : w.c.join()); return memo[k] || (memo[k] = wayCurve(air ? P : w.c.map(function (i) { return C[i].p; }), WAYBEND[w.k])); };
   C.forEach(function (q) { q.bare = q.clean || 0; });
   BM.builds.forEach(function (b) { if (/^(burn|burnt|corrupt|growth|cinder|crater)$/.test(b.k)) [].concat(b.c).forEach(function (n) { C[n].bare = 1; }); });
   /* ---- roads and the other ways, see route-art.js ---- */
-  var PF = {}, ways = (M.ways || []).map(function (w) { return { k: w.k, o: w.o, last: w.last, c: w.c, K: curve(w), pf: (w.pf || []).map(function (i) { return PF[i] || (PF[i] = [C[i].p[0], C[i].p[1]]); }) }; }), clear = (M.clear || []).concat(markClear(BM), eventClear(BM), effectClear(BM));
+  var PF = {}, ways = (M.ways || []).map(function (w) { return { k: w.k, o: w.o, b: w.b, last: w.last, c: w.c, K: curve(w), pf: (w.pf || []).map(function (i) { return PF[i] || (PF[i] = [C[i].p[0], C[i].p[1]]); }) }; }), clear = (M.clear || []).concat(markClear(BM), eventClear(BM), effectClear(BM));
   if (ways.length) {
     /* a Root Bridge holds on to the edge of the land, the middle of the space stays free */
     ways.forEach(function (w) { if (w.k !== "roots") return; var a = -1, b = 0; w.K.forEach(function (p, i) { if (W.sea(p[0], p[1])) { if (a < 0) a = i; b = i; } }); if (a >= 0) w.K = w.K.slice(Math.max(0, a - 11), b + 12); });
@@ -11333,17 +11334,27 @@ WAYS.trail = [
     for (var i = 6, s = 1; i < K.length - 3; i += 13, s = -s) { var p = K[i]; c.save(); c.translate(p[0] - p[3] * 3.8 * s, p[1] + p[2] * 3.8 * s); c.rotate(Math.atan2(p[2], -p[3])); [[MAPINK, 3], [o, 0]].forEach(function (z) { c.beginPath(); c.ellipse(0, -1.8, 3, 4.2, 0, 0, 6.283); c.ellipse(0, 4.6, 2.3, 2.2, 0, 0, 6.283); if (z[1]) { c.strokeStyle = z[0]; c.lineWidth = z[1]; c.stroke(); } else { c.fillStyle = mapMix(z[0], "#ffffff", 0.18); c.fill(); } }); c.restore(); }
   },
 ];
-/* a current in the sea: a bright band with a few broad, long streaks */
+/* wind and currents run softly: every point moves a little towards the middle of its two neighbours; a ring starts in the middle of a step, so that it closes without a corner.
+   J remembers where the main route runs, so that its branches (b) meet it exactly */
+function wayFlow(L, C, J, b) {
+  var P = L.map(function (i) { return C[i].p; }), n = P.length, ring = n > 4 && L[0] === L[n - 1], i, Q = [];
+  if (ring) { P.pop(); n--; }
+  for (i = 0; i < n; i++) { var a = P[(i + n - 1) % n], b = P[i], d = P[(i + 1) % n]; Q.push(!ring && (!i || i === n - 1) ? b : [(a[0] + 2 * b[0] + d[0]) / 4, (a[1] + 2 * b[1] + d[1]) / 4]); }
+  if (b) [0, n - 1].forEach(function (i) { if (J[L[i]]) Q[i] = J[L[i]]; }); else Q.forEach(function (q, i) { J[L[i]] = q; });
+  if (ring) { var m = [(Q[0][0] + Q[n - 1][0]) / 2, (Q[0][1] + Q[n - 1][1]) / 2]; Q.unshift(m); Q.push(m); }
+  return Q;
+}
+/* a current in the sea: a bright band with a few broad, long streaks. w.b = a branch to a capital: thinner, one streak */
 WAYS.slip = [
-  function (c, K) { wayLine(c, K, 0, "rgba(120,225,240,.25)", 20); wayLine(c, K, 0, "rgba(140,235,248,.35)", 13); },
-  function (c, K) { [-3.6, 3.6].forEach(function (z, j) { for (var i = 6 + j * 28; i < K.length - 12; i += 56) wayLine(c, K, function (n) { return z + 1.6 * Math.sin(n / 11 + j * 2); }, "rgba(240,254,255,.92)", 2.8, i, i + 34); }); },
+  function (c, K, o, W, w) { var z = w.b ? 0.5 : 1.25; wayLine(c, K, 0, "rgba(120,225,240,.25)", 20 * z); wayLine(c, K, 0, "rgba(140,235,248,.4)", 13 * z); },
+  function (c, K, o, W, w) { (w.b ? [0] : [-4.8, 4.8]).forEach(function (z, j) { for (var i = w.b ? 0 : 6 + j * 28; i < K.length - 12; i += w.b ? 42 : 56) wayLine(c, K, function (n) { return z + 1.6 * Math.sin(n / 11 + j * 2); }, "rgba(240,254,255,.92)", w.b ? 2.3 : 3.4, i, i + 34); }); },
 ];
 /* a wind tunnel: two broad gusts beside each other that end in a big curl */
 WAYS.wind = [
-  function (c, K) { wayLine(c, K, 0, "rgba(255,255,255,.16)", 20); },
-  function (c, K) {
-    [-4.6, 4.6].forEach(function (z, j) { for (var i = 4 + j * 32; i < K.length - 14; i += 64) { var e = Math.min(K.length, i + 42), wv = function (n) { return z + 1.8 * Math.sin(n / 12 + j * 2); }, p = K[e - 1], o = wv(e - 1), d = j ? "M0 0C10 0 12 10 5 10C1 10 1 5.4 4.4 5.4" : "M0 0C10 0 12-10 5-10C1-10 1-5.4 4.4-5.4";
-      [["rgba(40,60,90,.6)", 4.8], ["#ffffff", 2.8]].forEach(function (q) { wayLine(c, K, wv, q[0], q[1], i, e); c.save(); c.translate(p[0] - p[3] * o, p[1] + p[2] * o); c.rotate(Math.atan2(p[3], p[2])); ML(c, d, q[0], q[1]); c.restore(); }); } });
+  function (c, K, o, W, w) { wayLine(c, K, 0, w.b ? "rgba(255,255,255,.16)" : "rgba(255,255,255,.26)", w.b ? 10 : 26); },
+  function (c, K, o, W, w) {
+    var g = w.b ? 0.8 : 1.25; (w.b ? [0] : [-6, 6]).forEach(function (z, j) { for (var i = w.b ? 0 : 4 + j * 32; i < K.length - 14; i += w.b ? 50 : 64) { var e = Math.min(K.length, i + 42), wv = function (n) { return z + 1.8 * Math.sin(n / 12 + j * 2); }, p = K[e - 1], o = wv(e - 1), d = j ? "M0 0C10 0 12 10 5 10C1 10 1 5.4 4.4 5.4" : "M0 0C10 0 12-10 5-10C1-10 1-5.4 4.4-5.4";
+      [["rgba(40,60,90,.6)", 4.8], ["#ffffff", 2.8]].forEach(function (q) { wayLine(c, K, wv, q[0], q[1] * g, i, e); c.save(); c.translate(p[0] - p[3] * o, p[1] + p[2] * o); c.rotate(Math.atan2(p[3], p[2])); c.scale(g, g); ML(c, d, q[0], q[1]); c.restore(); }); } });
   },
 ];
 /* wind and currents are see-through, so that the land, the borders and the sea show behind them */
@@ -19004,14 +19015,14 @@ L.stars = { f: "Philosopher", fw: "700", fs: 16.5, n: "#ffeeb0", sh: "#0b0726", 
 function star4(c, x, y, r, col) { c.beginPath(); for (var i = 0; i < 10; i++) { var R = i % 2 ? r * 0.52 : r, b = -1.571 + (i * 3.1416) / 5; c[i ? "lineTo" : "moveTo"](x + Math.cos(b) * R, y + Math.sin(b) * R); } c.closePath(); c.lineJoin = "round"; c.fillStyle = col; c.fill(); }
 
 /* ---------- Forge: a riveted plate ---------- */
-L.forge = { f: "'Stardos Stencil'", fw: "700", fs: 17, n: "#23303f", sh: "#ffffff", p: "#5d6f84", t: "#1f2a37", bt: "#fff3b8", pad: [18, 17, 18, 16], w: "A hammered steel plate with a golden edge and big rivets, and a gear that sticks out behind it. Point at it: the gear turns and the edge glows hot.",
+L.forge = { f: "'Stardos Stencil'", fw: "700", fs: 17, n: "#f0cf94", sh: "#17121c", p: "#dedae4", t: "#f4f0ea", bt: "#ffe9c4", pad: [18, 17, 18, 16], w: "A plate of the same dark steel as the great press, with a dull brass edge and big rivets, and a gear that sticks out behind it. Point at it: the gear turns and the edge glows hot.",
   bg: function (c, w, h, a, t) {
-    var r = a * t * 1.5; mfgear(c, w - 5, h - 6, 24, r, "#b9812a", 9); mfgear(c, 3, 10, 15, -r * 1.6 + 0.2, "#7f8da0", 7); var P = [[9, 0], [w - 9, 0], [w, 9], [w, h - 9], [w - 9, h], [9, h], [0, h - 9], [0, 9]], N = function (d) { return P.map(function (p) { return [p[0] + (p[0] < w / 2 ? d : -d), p[1] + (p[1] < h / 2 ? d : -d)]; }); };
+    var r = a * t * 1.5; mfgear(c, w - 5, h - 6, 24, r, MF.b, 9); mfgear(c, 3, 10, 15, -r * 1.6 + 0.2, MF.l, 7); var P = [[9, 0], [w - 9, 0], [w, 9], [w, h - 9], [w - 9, h], [9, h], [0, h - 9], [0, 9]], N = function (d) { return P.map(function (p) { return [p[0] + (p[0] < w / 2 ? d : -d), p[1] + (p[1] < h / 2 ? d : -d)]; }); };
     if (a > 0) { var k = a * (0.75 + 0.25 * Math.sin(t * 6)); P.forEach(function (p, i) { sksoft(c, p[0], p[1], 30, "255,120,40", 0.5 * k); }); [[w / 2, 0], [w / 2, h], [0, h * 0.35], [w, h * 0.35], [0, h * 0.7], [w, h * 0.7]].forEach(function (p) { sksoft(c, p[0], p[1], 34, "255,120,40", 0.45 * k); }); }
-    skfill(c, P, 0, mapMix("#f0b93a", "#ff8a2e", 0.85 * a), 3.4); skfill(c, N(2.4), 0, null, 1.7, mapMix("#ffe89a", "#fff0b0", a)); skfill(c, N(6.4), 0, skgrad(c, h, ["#e9f0f7", "#c2cedb", "#9fb0c3"]), 2.6); c.save(); skpath(c, N(6.4), 0); c.clip(); sfil(c, "M0 0H" + w * 0.52 + "L" + w * 0.12 + " " + h + "H0Z", "rgba(255,255,255,.3)", 0); [[0.76, 0.34], [0.24, 0.62], [0.68, 0.66], [0.5, 0.48], [0.86, 0.52]].forEach(function (q) { eoval(c, q[0] * w, q[1] * h, 9, 7, "rgba(110,130,152,.2)"); eoval(c, q[0] * w + 1.5, q[1] * h + 1.8, 7, 5, "rgba(255,255,255,.22)"); }); c.restore();
-    [[9.5, 9.5], [w - 9.5, 9.5], [9.5, h - 9.5], [w - 9.5, h - 9.5], [8, h / 2], [w - 8, h / 2]].forEach(function (p) { eoval(c, p[0], p[1], 6, 6, BA.o); eoval(c, p[0], p[1], 4, 4, mapMix("#8896a8", "#ff9a4a", 0.6 * a)); eoval(c, p[0] - 1.2, p[1] - 1.3, 1.5, 1.3, "#fff"); });
+    skfill(c, P, 0, mapMix(MF.b, MF.h, 0.85 * a), 3.4); skfill(c, N(2.4), 0, null, 1.7, mapMix(MF.bl, "#fff0b0", a)); skfill(c, N(6.4), 0, skgrad(c, h, ["#5b5a63", "#4a4952", "#3a3942"]), 2.6); c.save(); skpath(c, N(6.4), 0); c.clip(); sfil(c, "M0 0H" + w * 0.52 + "L" + w * 0.12 + " " + h + "H0Z", "rgba(255,255,255,.06)", 0); [[0.76, 0.34], [0.24, 0.62], [0.68, 0.66], [0.5, 0.48], [0.86, 0.52]].forEach(function (q) { eoval(c, q[0] * w, q[1] * h, 9, 7, "rgba(20,18,26,.2)"); eoval(c, q[0] * w + 1.5, q[1] * h + 1.8, 7, 5, "rgba(255,255,255,.05)"); }); c.restore();
+    [[9.5, 9.5], [w - 9.5, 9.5], [9.5, h - 9.5], [w - 9.5, h - 9.5], [8, h / 2], [w - 8, h / 2]].forEach(function (p) { eoval(c, p[0], p[1], 6, 6, BA.o); eoval(c, p[0], p[1], 4, 4, mapMix(MF.b, "#ff9a4a", 0.6 * a)); eoval(c, p[0] - 1.2, p[1] - 1.3, 1.5, 1.3, "#ffe2b0"); });
   },
-  bn: function (c, x, y, w, h, i, a) { drr(c, x, y, w, h, 3); c.fillStyle = i ? "#6b3a2a" : "#3f536b"; c.fill(); c.lineWidth = 2.4; c.strokeStyle = BA.o; c.stroke(); skline(c, [[x + 4, y + 3.2], [x + w - 4, y + 3.2]], i ? "#b5713c" : "#8aa3c0", 1.7); [x + 4.4, x + w - 4.4].forEach(function (q) { eoval(c, q, y + h / 2 + 1, 1.7, 1.7, "#e6edf4"); }); },
+  bn: function (c, x, y, w, h, i, a) { drr(c, x, y, w, h, 3); c.fillStyle = i ? "#6b3a2a" : "#2a2931"; c.fill(); c.lineWidth = 2.4; c.strokeStyle = BA.o; c.stroke(); skline(c, [[x + 4, y + 3.2], [x + w - 4, y + 3.2]], i ? "#b5713c" : "#8a8893", 1.7); [x + 4.4, x + w - 4.4].forEach(function (q) { eoval(c, q, y + h / 2 + 1, 1.7, 1.7, "#e0ad5e"); }); },
 };
 
 /* ---------- Illusion: a playing card ---------- */

@@ -7,6 +7,7 @@
      lp / hp / pk = filters (pk = [hz, dB]), l = length, hard = rougher, rv = backwards (it stops on the time, l long),
      ch = a bed that is chopped, so many times a second.
    The four parts (start, action, hit, end) are mixed apart: the page can switch them off, in the game cards of others play only their hit.
+   cut: [from, to] = nothing is heard outside these times.
    Every mix uses SD.v: another number = other pitches, sparks and stones. */
 var SD = { HIT: 0.96, LEN: 4.2, SR: 44100, clips: {}, on: {}, v: 0, parts: ["in", "act", "hit", "end"] }, SDECK = {};
 /* the same "chance" every time, so that a version always sounds the same */
@@ -194,7 +195,14 @@ function sdMix(E, deck) {
   return Promise.all(SD.parts.map(function (p, i) {
     var L = E[p]; if (!L || !L.length) return null; var fn = typeof L === "function", c = sdOff(fn ? SD.LEN : sdEnd(L) + 0.25 + 1.1 * Math.min(1, W[p] * 2)); if (fn) L(c, sdDesk(c, W[p], SDBAL[deck + "/" + E.id])); else sdPart(c, sdDesk(c, W[p], SDBAL[deck + "/" + E.id]), L, seed + i * 17);
     return c.startRendering();
-  })).then(function (B) { var o = {}; B.forEach(function (b, i) { if (b) o[SD.parts[i]] = b; }); return o; });
+  })).then(function (B) { if (E.cut) B = B.map(function (b) { return b && sdCut(b, E.cut); }); var o = {}; B.forEach(function (b, i) { if (b) o[SD.parts[i]] = b; }); return o; });
+}
+/* only what lies between two times: a quick start, the last third of a second fades out, then silence (also the room) */
+/* only the part from q[0] to q[1], then a soft echo: so many seconds more, this loud at its start (his wish) */
+var SDTAIL = [0.5, 0.3];
+function sdCut(b, q) {
+  var r = b.sampleRate, A = Math.max(0, q[0]) * r, Z = q[1] * r, Y = Z + SDTAIL[0] * r, n = Math.max(1, Math.min(b.length, Math.ceil(Y))), o = new AudioBuffer({ length: n, numberOfChannels: b.numberOfChannels, sampleRate: r }), f = 0.34 * r, e = 0.07 * r;
+  for (var h = 0; h < b.numberOfChannels; h++) { var s = b.getChannelData(h), d = o.getChannelData(h); for (var i = Math.floor(A); i < n; i++) { var u = Math.max(0, Math.min(1, (Z - i) / f)), v = (Y - i) / (Y - Z + f); d[i] = s[i] * Math.max(u * u, SDTAIL[1] * v * Math.sqrt(v)) * (A ? Math.min(1, (i - A) / e) : 1); } } return o;
 }
 function sdTrim(d, E) { var b = SDBAL[d + "/" + E.id]; return Math.pow(10, ((b && b[2]) || 0) / 20); }
 /* the loudest 0.4 s, so that every card can be set equally loud */

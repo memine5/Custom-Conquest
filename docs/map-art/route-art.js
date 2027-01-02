@@ -109,17 +109,27 @@ WAYS.trail = [
     for (var i = 6, s = 1; i < K.length - 3; i += 13, s = -s) { var p = K[i]; c.save(); c.translate(p[0] - p[3] * 3.8 * s, p[1] + p[2] * 3.8 * s); c.rotate(Math.atan2(p[2], -p[3])); [[MAPINK, 3], [o, 0]].forEach(function (z) { c.beginPath(); c.ellipse(0, -1.8, 3, 4.2, 0, 0, 6.283); c.ellipse(0, 4.6, 2.3, 2.2, 0, 0, 6.283); if (z[1]) { c.strokeStyle = z[0]; c.lineWidth = z[1]; c.stroke(); } else { c.fillStyle = mapMix(z[0], "#ffffff", 0.18); c.fill(); } }); c.restore(); }
   },
 ];
-/* a current in the sea: a bright band with a few broad, long streaks */
+/* wind and currents run softly: every point moves a little towards the middle of its two neighbours; a ring starts in the middle of a step, so that it closes without a corner.
+   J remembers where the main route runs, so that its branches (b) meet it exactly */
+function wayFlow(L, C, J, b) {
+  var P = L.map(function (i) { return C[i].p; }), n = P.length, ring = n > 4 && L[0] === L[n - 1], i, Q = [];
+  if (ring) { P.pop(); n--; }
+  for (i = 0; i < n; i++) { var a = P[(i + n - 1) % n], b = P[i], d = P[(i + 1) % n]; Q.push(!ring && (!i || i === n - 1) ? b : [(a[0] + 2 * b[0] + d[0]) / 4, (a[1] + 2 * b[1] + d[1]) / 4]); }
+  if (b) [0, n - 1].forEach(function (i) { if (J[L[i]]) Q[i] = J[L[i]]; }); else Q.forEach(function (q, i) { J[L[i]] = q; });
+  if (ring) { var m = [(Q[0][0] + Q[n - 1][0]) / 2, (Q[0][1] + Q[n - 1][1]) / 2]; Q.unshift(m); Q.push(m); }
+  return Q;
+}
+/* a current in the sea: a bright band with a few broad, long streaks. w.b = a branch to a capital: thinner, one streak */
 WAYS.slip = [
-  function (c, K) { wayLine(c, K, 0, "rgba(120,225,240,.25)", 20); wayLine(c, K, 0, "rgba(140,235,248,.35)", 13); },
-  function (c, K) { [-3.6, 3.6].forEach(function (z, j) { for (var i = 6 + j * 28; i < K.length - 12; i += 56) wayLine(c, K, function (n) { return z + 1.6 * Math.sin(n / 11 + j * 2); }, "rgba(240,254,255,.92)", 2.8, i, i + 34); }); },
+  function (c, K, o, W, w) { var z = w.b ? 0.5 : 1.25; wayLine(c, K, 0, "rgba(120,225,240,.25)", 20 * z); wayLine(c, K, 0, "rgba(140,235,248,.4)", 13 * z); },
+  function (c, K, o, W, w) { (w.b ? [0] : [-4.8, 4.8]).forEach(function (z, j) { for (var i = w.b ? 0 : 6 + j * 28; i < K.length - 12; i += w.b ? 42 : 56) wayLine(c, K, function (n) { return z + 1.6 * Math.sin(n / 11 + j * 2); }, "rgba(240,254,255,.92)", w.b ? 2.3 : 3.4, i, i + 34); }); },
 ];
 /* a wind tunnel: two broad gusts beside each other that end in a big curl */
 WAYS.wind = [
-  function (c, K) { wayLine(c, K, 0, "rgba(255,255,255,.16)", 20); },
-  function (c, K) {
-    [-4.6, 4.6].forEach(function (z, j) { for (var i = 4 + j * 32; i < K.length - 14; i += 64) { var e = Math.min(K.length, i + 42), wv = function (n) { return z + 1.8 * Math.sin(n / 12 + j * 2); }, p = K[e - 1], o = wv(e - 1), d = j ? "M0 0C10 0 12 10 5 10C1 10 1 5.4 4.4 5.4" : "M0 0C10 0 12-10 5-10C1-10 1-5.4 4.4-5.4";
-      [["rgba(40,60,90,.6)", 4.8], ["#ffffff", 2.8]].forEach(function (q) { wayLine(c, K, wv, q[0], q[1], i, e); c.save(); c.translate(p[0] - p[3] * o, p[1] + p[2] * o); c.rotate(Math.atan2(p[3], p[2])); ML(c, d, q[0], q[1]); c.restore(); }); } });
+  function (c, K, o, W, w) { wayLine(c, K, 0, w.b ? "rgba(255,255,255,.16)" : "rgba(255,255,255,.26)", w.b ? 10 : 26); },
+  function (c, K, o, W, w) {
+    var g = w.b ? 0.8 : 1.25; (w.b ? [0] : [-6, 6]).forEach(function (z, j) { for (var i = w.b ? 0 : 4 + j * 32; i < K.length - 14; i += w.b ? 50 : 64) { var e = Math.min(K.length, i + 42), wv = function (n) { return z + 1.8 * Math.sin(n / 12 + j * 2); }, p = K[e - 1], o = wv(e - 1), d = j ? "M0 0C10 0 12 10 5 10C1 10 1 5.4 4.4 5.4" : "M0 0C10 0 12-10 5-10C1-10 1-5.4 4.4-5.4";
+      [["rgba(40,60,90,.6)", 4.8], ["#ffffff", 2.8]].forEach(function (q) { wayLine(c, K, wv, q[0], q[1] * g, i, e); c.save(); c.translate(p[0] - p[3] * o, p[1] + p[2] * o); c.rotate(Math.atan2(p[3], p[2])); c.scale(g, g); ML(c, d, q[0], q[1]); c.restore(); }); } });
   },
 ];
 /* wind and currents are see-through, so that the land, the borders and the sea show behind them */

@@ -3092,7 +3092,8 @@ function sgRange(c, W, col, u) {
   var N = P.length, at = function (i, off) { var p = P[((Math.round(i) % N) + N) % N]; return [p[0] + p[2] * off, p[1] + p[3] * off]; };
   if (u <= 0) return;
   /* a breath of colour over the whole range, the space of the unit itself too */
-  c.globalAlpha = 0.17 * KIT.seg(u, 0.1, 0.8);
+  var A = W.a === undefined ? 1 : W.a; /* see-through as a whole */
+  c.globalAlpha = 0.17 * KIT.seg(u, 0.1, 0.8) * A;
   c.fillStyle = col;
   sgPath(c, O);
   c.fill();
@@ -3110,7 +3111,7 @@ function sgRange(c, W, col, u) {
         /* the curl turns outward */
         for (j = 1; j <= 9; j++) { ang -= 0.56; last = [last[0] + Math.cos(ang) * (6.4 - j * 0.42), last[1] + Math.sin(ang) * (6.4 - j * 0.42)]; pts.push(last); }
       }
-      c.globalAlpha = lay[2] * Math.min(1, al * 2);
+      c.globalAlpha = lay[2] * Math.min(1, al * 2) * A;
       KIT.trail(c, pts, lay[0], lay[1]);
     }
   });
