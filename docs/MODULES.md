@@ -13,7 +13,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `130-zoom-pan.js` | 225 | Wheel zoom + drag pan |  |
 | `134-unit-click.js` | 400 | Click what you see (Request KP) |  |
 | `140-glide.js` | 316 | Movement glide | glideFor |
-| `150-battle-camera.js` | 4533 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 4537 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 498 | Win conditions | allyIntent |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 165 | Game modes |  |
@@ -85,7 +85,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 408 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 199 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 1039 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 1042 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -344,7 +344,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-figure-battle.js` | 824 | Figures in the battle window (Request KA, Enhanced visuals) | bfxPlay, arDie, arRunOff, arCastle |
 | `998-last-attack.js` | 138 | Last attacks (Request KN) |  |
 | `998-ability-play.js` | 720 | Abilities played with figures: the player (Request KB, Enhanced visuals) |  |
-| `998-ability-hooks.js` | 540 | Abilities played with figures: when they play on the map (Request KB) | snapshot, nextPhase, render, runAnims |
+| `998-ability-hooks.js` | 541 | Abilities played with figures: when they play on the map (Request KB) | snapshot, nextPhase, render, runAnims |
 | `998-ability-battle.js` | 371 | Abilities played with figures: in the battle window (Request KB) | rollSet, dealHit, bfxPlay |
 | `998-ability-marks.js` | 706 | Abilities with figures: Storm surge, the evolutions, and what stays on the map (Request KB) | sfxPlay, drawAoe, render |
 | `998-disguise-play.js` | 353 | Cardboard copies and masks (Request KC, Enhanced visuals) | render |
@@ -379,6 +379,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-surge-ring.js` | 270 | The range of Storm surge travels with its unit (Request KS) | drawTokens |
 | `998-wind-routes.js` | 449 |  |  |
 | `998-deck-emblems.js` | 101 | The decorations of the decks' game screens as emblems (Request KU) |  |
-| `998-sound-mix.js` | 438 | High quality sounds |  |
+| `998-sound-mix.js` | 454 | High quality sounds |  |
+| `998-sound-world.js` | 793 | High quality sounds of the game itself (Request KX) | showSum, momSound, rgnSound, uiChime, trophyPop, sndTrapSet, fxSound, fbAttack, bfxPlay, fbHurt, fbStage, fmHit, rcSound, fmGlide, abMap, abArena, abSurge, mtMoveSoon, mlPartSoon, mtSnap, qkLand, mlRunSoon, render |
 | `998-depths-gate.js` | 12 | Dungeon depths: the turn waits for the Leave / Go deeper choice (Request IN) | nextPhase |
 | `999-boot.js` | 71 | Boot: init + load saved game (must stay LAST) |  |

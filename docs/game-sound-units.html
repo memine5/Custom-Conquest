@@ -11239,7 +11239,7 @@ function sdNoise(c, secs, seed, brown) {
   return b;
 }
 /* a line of [time, value] points for any dial */
-function sdLine(p, pts, exp) { pts.forEach(function (q, i) { if (!i) { p.setValueAtTime(q[1], 0); p.setValueAtTime(q[1], q[0]); } else if (exp) p.exponentialRampToValueAtTime(Math.max(1e-4, q[1]), q[0]); else p.linearRampToValueAtTime(q[1], q[0]); }); }
+function sdLine(p, pts, exp) { pts.forEach(function (q, i) { if (!i) { p.setValueAtTime(q[1], 0); p.setValueAtTime(q[1], Math.max(0, q[0])); } else if (exp) p.exponentialRampToValueAtTime(Math.max(1e-4, q[1]), Math.max(0, q[0])); else p.linearRampToValueAtTime(q[1], Math.max(0, q[0])); }); }
 function sdCurve(a) { var k = new Float32Array(1025); for (var i = 0; i < 1025; i++) k[i] = Math.tanh((i / 512 - 1) * a) / Math.tanh(a); return k; }
 /* the balance of everything (Mitch: less harsh): a little less boom, clearly less of the sharp range round 3200 hz, and a soft top.
    SDBAL[card] = [more of the sharp range and the top taken away, more of the boom], both in dB, for cards that still stick out (measured); a third number = the whole card that much louder or quieter after sdLoud (sdTrim) */
@@ -11265,13 +11265,13 @@ function sdPlay(c, out, buf, o) {
   (o.f || []).forEach(function (q) { var f = c.createBiquadFilter(); f.type = q[0]; f.Q.value = q[2] || 0.7; if (Array.isArray(q[1])) sdLine(f.frequency, q[1], 1); else f.frequency.value = q[1]; if (q[3]) f.gain.value = q[3]; x.connect(f); x = f; });
   if (o.hard) { var h = c.createWaveShaper(); h.curve = sdCurve(o.hard); h.oversample = "4x"; x.connect(h); x = h; }
   if (Array.isArray(o.g)) sdLine(g.gain, o.g); else g.gain.value = o.g; x.connect(g); g.connect(sdPan(c, o.pan || 0, out));
-  s.start(o.at, o.off || 0); if (o.end) s.stop(o.end);
+  s.start(Math.max(0, o.at), o.off || 0); if (o.end) s.stop(o.end);
 }
 function sdTone(c, out, o) {
   var s = c.createOscillator(), g = c.createGain(), x = s; s.type = o.type || "sine"; sdLine(s.frequency, o.hz, 1);
   if (o.vib) { var v = c.createOscillator(), a = c.createGain(); v.frequency.value = o.vib[0]; a.gain.value = o.vib[1]; v.connect(a); a.connect(s.frequency); v.start(o.at); v.stop(o.end); }
   if (o.hard) { var h = c.createWaveShaper(); h.curve = sdCurve(o.hard); h.oversample = "4x"; x.connect(h); x = h; }
-  sdLine(g.gain, o.g); x.connect(g); g.connect(sdPan(c, o.pan || 0, out)); s.start(o.at); s.stop(o.end);
+  sdLine(g.gain, o.g); x.connect(g); g.connect(sdPan(c, o.pan || 0, out)); s.start(Math.max(0, o.at)); s.stop(o.end);
 }
 /* fire: a deep roar whose strength flickers, plus sparks that snap */
 function sdFlicker(pts, seed, step) { var r = sdRand(seed), a = [], i, t, e = pts[pts.length - 1][0]; for (t = pts[0][0]; t < e; t += step * (0.5 + r())) { for (i = 1; i < pts.length - 1 && pts[i][0] < t; i++); var p = pts[i - 1], q = pts[i], u = Math.min(1, Math.max(0, (t - p[0]) / (q[0] - p[0]))); a.push([t, (p[1] + (q[1] - p[1]) * u) * (0.45 + 0.75 * r())]); } a.push([e, 0]); a[0][1] = 0; return a; }
@@ -11385,7 +11385,7 @@ function sdPlayTone(c, out, o) {
   if (o.vib) { var v = c.createOscillator(), a = c.createGain(); v.frequency.value = o.vib[0]; a.gain.value = o.vib[1]; v.connect(a); a.connect(s.frequency); v.start(o.at); v.stop(o.end); }
   if (o.fm) o.fm.forEach(function (m, i) { var f = c.createBiquadFilter(), k = c.createGain(); f.type = "bandpass"; f.frequency.value = m[0]; f.Q.value = m[1]; k.gain.value = 2.4 / (1 + i); s.connect(f); f.connect(k); k.connect(g); });
   else { var f = c.createBiquadFilter(); f.type = "lowpass"; f.Q.value = 0.8; sdLine(f.frequency, o.lp, 1); s.connect(f); f.connect(g); }
-  sdLine(g.gain, o.g); g.connect(sdPan(c, o.pan || 0, out)); s.start(o.at); s.stop(o.end);
+  sdLine(g.gain, o.g); g.connect(sdPan(c, o.pan || 0, out)); s.start(Math.max(0, o.at)); s.stop(o.end);
 }
 /* ---------- mixing one entry ---------- */
 function sdFlat(L, o) { o = o || []; (L || []).forEach(function (e) { if (typeof e[1] === "string") o.push(e); else if (Array.isArray(e)) sdFlat(e, o); }); return o; }
@@ -11435,14 +11435,16 @@ function sdCutCurve(q, n) { var A = Math.max(0, q[0]), Z = q[1], Y = Z + SDTAIL[
 /* the recordings an entry needs; those hidden inside made sounds are found when one is missing (sdClip says which) */
 function sdNeeds(E) { var o = []; SD.parts.forEach(function (p) { if (typeof E[p] !== "function") sdFlat(E[p]).forEach(function (e) { var n = e[1].replace("~", ""); if (!SB[e[1]] && o.indexOf(n) < 0) o.push(n); }); }); return o; }
 /* how long it takes until everything of an entry is silent; only = one part */
-function sdLength(E, deck, only) { var W = Object.assign({}, SDWET, (SDECK[deck] || {}).wet, E.wet), m = 0; SD.parts.forEach(function (p) { var L = E[p]; if (!L || !L.length || (only && p !== only)) return; m = Math.max(m, typeof L === "function" ? SD.LEN : sdEnd(L) + 0.25 + 1.1 * Math.min(1, W[p] * 2)); }); return E.cut ? Math.min(m, E.cut[1] + SDTAIL[0]) : m; }
+/* only = one part; "pre" = everything but the hit (an attack that misses) */
+function sdSkip(p, only) { return !!only && (only === "pre" ? p === "hit" : p !== only); }
+function sdLength(E, deck, only) { var W = Object.assign({}, SDWET, (SDECK[deck] || {}).wet, E.wet), m = 0; SD.parts.forEach(function (p) { var L = E[p]; if (!L || !L.length || sdSkip(p, only)) return; m = Math.max(m, typeof L === "function" ? SD.LEN : sdEnd(L) + 0.25 + 1.1 * Math.min(1, W[p] * 2)); }); return E.cut ? Math.min(m, E.cut[1] + SDTAIL[0]) : m; }
 /* one finished sound in one go (the game): all parts, or only one of them; h = 1 or 2 channels. Gives back {c, steps}: run every step, in order, with pauses wherever it suits the page, then c.startRendering() */
 function sdBounce(E, deck, only, h) {
   var W = Object.assign({}, SDWET, (SDECK[deck] || {}).wet, E.wet), seed = 3, n = sdLength(E, deck, only), c, to, S = []; for (var i = 0, s = E.id || ""; i < s.length; i++) seed = (seed * 31 + s.charCodeAt(i)) % 99991; if (!n) return null;
   c = new OfflineAudioContext(h || 2, Math.ceil(n * SD.SR), SD.SR); to = c.destination;
   if (E.cut) { to = c.createGain(); to.gain.value = 0; to.gain.setValueCurveAtTime(sdCutCurve(E.cut, n), 0, n); to.connect(c.destination); }
   SD.parts.forEach(function (p, i) {
-    var L = E[p], m; if (!L || !L.length || (only && p !== only)) return; S.push(function () { m = sdDesk(c, W[p], SDBAL[deck + "/" + E.id], sdGap(c, E, p, to)); });
+    var L = E[p], m; if (!L || !L.length || sdSkip(p, only)) return; S.push(function () { m = sdDesk(c, W[p], SDBAL[deck + "/" + E.id], sdGap(c, E, p, to)); });
     if (typeof L === "function") return S.push(function () { L(c, m); });
     var r = sdVar(seed + i * 17); sdFlat(L).forEach(function (e, j) { var k = r(); S.push(function () { SD.deck = deck; if (SB[e[1]]) SB[e[1]](c, m, Object.assign({}, e[3], { at: e[0], g: e[2], seed: 1 + Math.floor(k * 9973) + j })); else sdClip(c, m, e, k); }); });
   });

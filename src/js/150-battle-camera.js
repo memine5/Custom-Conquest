@@ -989,7 +989,11 @@ function runAnims() {
         if (AQ.length) runAnims();
         else afterAnims(b.at);
       },
-      sm = A.ooc
+      /* more of this battle is still waiting to be shown: the result comes after the last of it */
+      more = AQ.some(function (q) {
+        return q.at === b.at && q.anim && !q.anim.ooc && !q.anim.cap && !q.anim.dfx && !q.anim.rtroll;
+      }),
+      sm = A.ooc || more
         ? null
         : b.sum ||
           (bAt(b.at) && !bAt(b.at).done

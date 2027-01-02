@@ -317,7 +317,8 @@ function abGo(e, t0, n) {
         if (g) g.dur = performance.now() - g.t0 + ms;
       }
     }
-    abSound(e, hit);
+    /* the scene brought its own sound (998-sound-world) */
+    if (!o.swd) abSound(e, hit);
     abLand(e, hit);
   } catch (x) {
     ABP.err = x;

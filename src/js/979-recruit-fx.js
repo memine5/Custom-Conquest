@@ -709,7 +709,7 @@ function rcCheck() {
         came[fkey] = 1;
         if (!e.fig)
           setTimeout(function () {
-            rcSound(e.def);
+            rcSound(e.def, e.o);
           }, d);
         return;
       }
@@ -726,7 +726,7 @@ function rcCheck() {
     } catch (er) {}
     setTimeout(function () {
       try {
-        if (typeof rcSound === "function") rcSound(e.def);
+        if (typeof rcSound === "function") rcSound(e.def, e.o);
       } catch (er) {}
     }, d);
   });

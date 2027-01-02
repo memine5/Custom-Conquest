@@ -467,7 +467,7 @@ function abImage(key, outs, svg, pad) {
           );
         setTimeout(function () {
           try {
-            if (sndOk("card") && SNDREG["sleet-abyssal-ascension#" + e.s]) sndCardPlay("sleet-abyssal-ascension#" + e.s, e.s >= 4 ? 3 : e.s, {});
+            if (!swEvo(e.s) && sndOk("card") && SNDREG["sleet-abyssal-ascension#" + e.s]) sndCardPlay("sleet-abyssal-ascension#" + e.s, e.s >= 4 ? 3 : e.s, {});
           } catch (x) {}
           if (e.s < 4 || !UI || UI.screen !== "game") return;
           var L = polLayer(),

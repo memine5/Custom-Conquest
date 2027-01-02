@@ -16,7 +16,7 @@ function hqPhone() {
   return mobOn() || musPhone();
 }
 function hqCap() {
-  return hqPhone() ? 12e6 : 30e6;
+  return hqPhone() ? 16e6 : 44e6;
 }
 function hqCan() {
   return !!(SNDST.on && SETST.gest && window.OfflineAudioContext && window.RealmSoundKit && !window.__NOHQ);
@@ -64,7 +64,7 @@ function hqMix(x, part) {
   var K = hqKit();
   return hqClips(K.sdNeeds(x.E)).then(function () {
     K.SD.v = HQ.made % 7;
-    var B = K.sdBounce(x.E, x.deck, part, hqPhone() ? 1 : 2),
+    var B = K.sdBounce(x.E, x.deck, part, hqPhone() || x.deck === "units" ? 1 : 2),
       i = 0,
       tries = 0;
     return new Promise(function (res, rej) {
@@ -125,7 +125,7 @@ function hqRun() {
   HQ.tm = 0;
   if (HQ.job || !HQ.q.length || !hqCan()) return;
   var j = HQ.q[0];
-  if (!j.now && (document.hidden || hqBusy())) return hqSoon(500);
+  if (!j.now && (document.hidden || (hqBusy() && !swHurry(j)))) return hqSoon(500);
   HQ.q.shift();
   HQ.job = j;
   var t0 = performance.now(),
@@ -146,7 +146,7 @@ function hqRun() {
     (j.cb || []).forEach(function (f) {
       f(!!buf);
     });
-    if (HQ.q.length) hqSoon(HQ.q[0].now ? 0 : 120);
+    if (HQ.q.length) hqSoon(HQ.q[0].now ? 0 : HQ.q[0].deck === "units" ? 40 : 120);
     else
       setTimeout(function () {
         if (HQ.q.length || HQ.job) return;
@@ -212,7 +212,7 @@ function hqStart(k, t, vol) {
     r = 1 + 0.05 * (Math.random() - 0.5),
     /* a little faster or slower each time, the hit stays where it is */
     at = t / 1000 + b.h * (1 - 1 / r),
-    cap = hqPhone() ? 3 : 6;
+    cap = hqPhone() ? 5 : 10;
   s.buffer = b.buf;
   s.playbackRate.value = r;
   g.gain.value = b.g * HQVOL * vol;
@@ -229,7 +229,7 @@ function hqStart(k, t, vol) {
   HQ.on.push(o);
   while (HQ.on.length > cap) hqStop(HQ.on[0]);
   HQ.log.push(k + "@" + Math.round(t) + (vol < 1 ? "x" + vol : ""));
-  if (HQ.log.length > 60) HQ.log.shift();
+  if (HQ.log.length > 90) HQ.log.shift();
   SNDST.made++;
   return o;
 }
@@ -249,7 +249,8 @@ function hqStop(o) {
     o.s.stop(c.currentTime + 0.14);
   } catch (e) {}
 }
-/* plays a sound. o = {at, part, vol, late = ms it may come too late, lead = ms before the hit at which today's sound has to start, old = today's sound}.
+/* plays a sound. o = {at, part, vol, late = ms it may come too late, lead = ms before the hit at which today's sound has to start, old = today's sound,
+   mid = ms after its start at which it may still join in the middle, till = ms from now at which it fades out}.
    Gives back a handle for hqStop, or null when there is no such sound (the caller plays the one of before) */
 function hqPlay(deck, id, v, o) {
   if (!hqCan()) return null;
@@ -261,7 +262,8 @@ function hqPlay(deck, id, v, o) {
   }
   if (!x) return null;
   var part = o.part || "";
-  if (part && !x.E[part]) part = "";
+  if (part === "pre" && !x.E.in && !x.E.act && !x.E.end) return { off: 1 };
+  if (part && part !== "pre" && !x.E[part]) part = "";
   var k = hqKey(deck, id, x.v, part),
     vol = o.vol || 1,
     t0 = performance.now() + (o.at || 0),
@@ -278,6 +280,10 @@ function hqPlay(deck, id, v, o) {
       h.g = a.g;
       HQ.on[HQ.on.indexOf(a)] = h;
       h.end = a.end;
+      if (o.till)
+        setTimeout(function () {
+          hqStop(h);
+        }, Math.max(0, t0 - (o.at || 0) + o.till - performance.now()));
     }
   }
   function old() {
@@ -296,6 +302,7 @@ function hqPlay(deck, id, v, o) {
   }
   /* not ready: it is made now. At the last moment for today's sound it is decided which of the two plays */
   var by = part || (x.E.h || 0) > 0.3 ? hit - 30 : t0 + 120;
+  if (o.mid) by = Math.max(by, t0 + o.mid);
   if (o.late) by = t0 + o.late;
   hqAsk(deck, id, x.v, part, 1, function (ok) {
     if (ok && performance.now() <= by) go();
@@ -391,7 +398,14 @@ function hqHands() {
           if (D.cards[id].hit) L.push([G.intro.dk[k], id, 0, "hit"]);
         });
     });
-  return first.concat(L);
+  return hqUniq(swSmall().concat(G.ph !== undefined && PH[G.ph] === "Combat" ? swPhase() : [], first, swPhase(), L));
+}
+function hqUniq(L) {
+  var s = {};
+  return L.filter(function (x) {
+    var k = x.join();
+    return !s[k] && (s[k] = 1);
+  });
 }
 function hqHas(deck, id, v) {
   var D = hqKit().SDECK[deck],
@@ -399,15 +413,17 @@ function hqHas(deck, id, v) {
   return !!(E && E["v" + v]);
 }
 function hqWant() {
-  if (!hqCan() || !perfGame() || !G || !G.cards || !G.cards.hand || G.ph === undefined) return;
-  var L = hqHands(),
+  if (!hqCan()) return;
+  var game = perfGame() && G && G.cards && G.cards.hand && G.ph !== undefined;
+  if (!game && document.hidden) return;
+  var L = game ? hqHands() : swMenu(),
     sig = L.join();
   if (sig === HQ.want && !HQ.q.length) {
     /* played on a PC: another mix for the next time */
     if (!hqPhone() && !HQ.job)
       L.some(function (x) {
         var b = HQ.b[hqKey(x[0], x[1], x[2], x[3])];
-        if (!b || !b.n || performance.now() - b.t < 8000) return false;
+        if (!b || !b.n || x[0] === "units" || performance.now() - b.t < 8000) return false;
         b.n = 0;
         hqAsk(x[0], x[1], x[2], x[3]);
         return true;
@@ -423,7 +439,7 @@ function hqWant() {
     each = hqPhone() ? 3.5e5 : 1.1e6;
   L.forEach(function (x) {
     var b = HQ.b[hqKey(x[0], x[1], x[2], x[3])];
-    mem += b ? b.size : x[3] ? each * 0.5 : each;
+    mem += b ? b.size : x[0] === "units" ? swSize(x) : x[3] ? each * 0.5 : each;
     if (b) b.t = performance.now();
     else if (mem < hqCap()) hqAsk(x[0], x[1], x[2], x[3]);
   });

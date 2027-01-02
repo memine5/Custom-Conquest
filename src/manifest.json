@@ -177,11 +177,22 @@
    "docs/card-sound/greed-sounds.js",
    "docs/card-sound/momentum-sounds.js",
    "docs/card-sound/treasure-sounds.js",
+   "docs/game-sound/step-times.js",
+   "docs/game-sound/game-kit.js",
+   "docs/game-sound/unit-sounds.js",
+   "docs/game-sound/elite-sounds.js",
+   "docs/game-sound/battle-sounds.js",
+   "docs/game-sound/guard-sounds.js",
+   "docs/game-sound/boss-kit.js",
+   "docs/game-sound/boss-sounds.js",
+   "docs/game-sound/map-sounds.js",
+   "docs/game-sound/menu-sounds.js",
+   "docs/game-sound/trim.js",
    "docs/card-sound/gains.js"
   ],
   "name": "RealmSoundKit",
   "clips": "docs/card-sound/clips",
-  "gives": "SD, SDECK, SDGAIN, CLIPS, sdEntry, sdNeeds, sdBounce, sdLength, sdForget, sdFlat"
+  "gives": "SD, SDECK, SDGAIN, CLIPS, GSVOL, GSTRIM, gsKind, sdEntry, sdNeeds, sdBounce, sdLength, sdForget, sdFlat"
  },
  {
   "wrap": "script",
@@ -512,6 +523,7 @@
     "js/998-wind-routes.js",
     "js/998-deck-emblems.js",
     "js/998-sound-mix.js",
+    "js/998-sound-world.js",
    "js/998-depths-gate.js",
     "js/999-boot.js"
   ]

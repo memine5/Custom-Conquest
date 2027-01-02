@@ -9,7 +9,7 @@ await p.evaluate(()=>{const s=RealmSettings.st;s.cscn=s.ddeal=s.dcard=s.dscr=s.e
 ok(await p.evaluate(()=>RealmHQ.can()),'the player can work');
 // the hand is made ready by itself
 await p.waitForFunction(()=>Object.keys(RealmHQ.st.b).some(k=>/draw/.test(k))&&!RealmHQ.st.q.length&&!RealmHQ.st.job,null,{timeout:40000}).catch(()=>{});
-let z=await p.evaluate(()=>{const Q=RealmHQ.st,L=RealmHQ.hands();return{have:Object.keys(Q.b).length,want:L.length,miss:L.filter(x=>!Q.b[x[0]+'/'+x[1]+(x[2]||'')+'|'+x[3]]).length,mem:Q.mem,cap:RealmHQ.cap(),ms:Q.ms,err:Q.err&&Q.err.stack,ch:Object.values(Q.b)[0]&&Object.values(Q.b)[0].buf.numberOfChannels}});
+let z=await p.evaluate(()=>{const Q=RealmHQ.st,L=RealmHQ.hands();return{have:Object.keys(Q.b).length,want:L.length,miss:L.filter(x=>!Q.b[x[0]+'/'+x[1]+(x[2]||'')+'|'+x[3]]).length,mem:Q.mem,cap:RealmHQ.cap(),ms:Q.ms,err:Q.err&&Q.err.stack,ch:Object.keys(Q.b).some(k=>!/^units/.test(k))&&Q.b[Object.keys(Q.b).filter(k=>!/^units/.test(k))[0]].buf.numberOfChannels}});
 ok(z.want>4&&!z.err&&(z.miss===0||z.mem>z.cap*.6),'the hand is ready before it is played '+JSON.stringify(z));ok(z.mem<=z.cap,'within the limit');ok(z.ch===(PHONE?1:2),'channels '+z.ch);
 // every sound
 if(!PHONE){const r=await p.evaluate(async()=>{const K=RealmHQ.kit(),D=K.SDECK,bad=[],block=[];let n=0;const all=Object.keys(D).flatMap(d=>[...Object.keys(D[d].cards),'draw','disc','pick'].filter(k=>D[d].cards[k]||D[d][k]).flatMap(k=>[0,1,2,3].filter(v=>!v||(D[d].cards[k]||D[d][k])['v'+v]).map(v=>[d,k,v])));
