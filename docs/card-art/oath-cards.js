@@ -11,8 +11,8 @@ function soft(t, P) { if (cgame()) P.o = S(t, 0.12, 0.45); return P; }
 var KN = [[-34, -5, 1], [-23, 7, 1], [-10, 13, 1], [34, -5, -1], [23, 7, -1], [10, 13, -1]];
 L.push({
   id: "oath-sworn-oath", n: "Sworn Oath", k: 3, T: 4.2, hit: 3.1, b: [180, 8, 232, 174], bare: [4, 5, 6, 13, 14],
-  w: "The sky opens beside your capital and a giant golden sword comes down. It stands in the ground, your soldiers kneel around it, and sign by sign the vow lights up along its blade. Then the sword turns into light and moves into your capital. From now on heaven listens to your Oaths.",
-  cast: [CAP].concat(KN.map(function () { return OW; })), P: function () { return cp(0, 40, 49); }, at: function (t) { var u = up(t, 0.95, 1.25) * (1 - up(t, 2.95, 3.2)), p = this.P(), j = abump(t, 0.72, 0.78, 0.8, 0.98), r = abump(t, 3.2, 3.35, 3.6, 3.9); return [F(0, 0, 0, 1, { sy: 1 + 0.05 * abump(t, 3.08, 3.16, 3.3, 3.5) })].concat(KN.map(function (q, i) { return abf(p[0] + q[0] * CK, p[1] + q[1] * CK, q[2], soft(t, u > 0 ? kneel(u) : r > 0 ? craise("foot", r, t) : { y: -11 * j, r: -7 * j })); })); },
+  w: "The sky opens beside your capital and a giant golden sword comes down. It stands in the ground, and sign by sign the vow lights up along its blade. Then the sword turns into light and moves into your capital. From now on heaven listens to your Oaths.",
+  cast: [CAP], P: function () { return cp(0, 40, 49); }, at: function (t) { return [F(0, 0, 0, 1, { sy: 1 + 0.05 * abump(t, 3.08, 3.16, 3.3, 3.5) })]; },
   bk: function (c, t) { dim(c, this, t, 0.1, 3.3, 0.4); var p = this.P(), a = up(t, 0.74, 1.1) * (1 - up(t, 2.5, 2.8)); ohseal(c, p[0], p[1], 88 * a, a, 0.42, a * 0.9); var q = cp(0, 0, 0), b = up(t, 3.08, 3.3) * (1 - up(t, 3.8, 4.15)); ohseal(c, q[0], q[1] + 4, 82 * b, b, 0.42, b); },
   fx: function (c, t) {
     var p = this.P(), q = cp(0, 0, -16), i, e = S(t, 2.6, 3.08), z = 1.3, H = ohstart(c, t, p, { R: 56, w: 80, S: [p[0], 26 * CK], end: 2.7 }); drop(c, t, 0.72, 2.45, p, z, 0, H); ohhit(c, t, 0.72, p[0], p[1], 80);
@@ -154,7 +154,7 @@ L.push({
 L.push({
   id: "oath-penance", n: "Penance", k: 2, T: 3.3, hit: 1.95, b: [186, 32, 200, 150], bare: [4, 5, 13, 14],
   w: "A broken golden sword lies before your capital: your broken Oaths. The sky opens, one of your cards lays itself on the sword and burns in white fire. In the heat the pieces join, and the sword rises whole and shining. Your Faith is back.",
-  cast: [CAP, OW, OW], at: function (t) { var u = up(t, 0.1, 0.4) * (1 - up(t, 2, 2.25)), r = abump(t, 2.3, 2.45, 2.7, 2.95), p = this.P(); return [F(0, 0, 0)].concat([[-36, 6, 1], [36, 6, -1]].map(function (q) { return abf(p[0] + q[0] * CK, p[1] + q[1] * CK, q[2], soft(t, r > 0 ? craise("foot", r, t) : kneel(u))); })); }, P: function () { return cp(0, 34, 50); },
+  cast: [CAP], at: function () { return [F(0, 0, 0)]; }, P: function () { return cp(0, 34, 50); },
   bk: function (c, t) { dim(c, this, t, 0.05, 2.7, 0.44); var p = this.P(), a = up(t, 1.9, 2.15) * (1 - up(t, 2.8, 3.2)); ohseal(c, p[0], p[1], 80, a, 0.42, a); },
   fx: function (c, t) {
     var p = this.P(), m = up(t, 1.55, 1.9), h = up(t, 1.15, 1.35) * (1 - up(t, 1.95, 2.2)), q = up(t, 1.95, 2.3), e = up(t, 2.7, 3.1), i, k = up(t, 0.5, 1.05), b = S(t, 1.1, 1.65); ohstart(c, t, p, { R: 48, w: 70, end: 2.5, S: [p[0], this.B[1] + 46] }); for (i = 0; i < 4; i++) ohfire(c, p[0] - 48 + i * 32, p[1] - 2, 1.1, t, i, 1.15 * h);

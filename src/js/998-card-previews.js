@@ -92,7 +92,7 @@ function cpvScene(P, v) {
       col = a[1] === "o" ? P.own : a[1] === "e" ? P.foe : a[1];
     if (A[a[0]] && !U[a[0]]) U[a[0]] = { mk: A[a[0]], rx: 26 };
     S.row.keep[i] = 1;
-    S.role.push({ i: i, a: a, o: o, side: -1, h: { a: {}, z: {} }, f: { id: a[0], col: col, cut: o.cut, mask: o.mask, sh: o.shape || "ram", ring: col, st: U[a[0]].ct ? D.style : 0, sil: o.sil } });
+    S.role.push({ on: 1, i: i, a: a, o: o, side: -1, h: { a: {}, z: {} }, f: { id: a[0], col: col, cut: o.cut, mask: o.mask, sh: o.shape || "ram", ring: col, st: U[a[0]].ct ? D.style : 0, sil: o.sil } });
   });
   return S;
 }

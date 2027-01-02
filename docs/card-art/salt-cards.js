@@ -59,10 +59,10 @@ CARDS.sleet = { n: "Salt", style: "frost", home: "frost", vibe: "The power of th
         return abf(p[0], p[1], d, { y: u <= 0 ? 92 : 92 * (1 - KIT.ez(KIT.seg(v, 0, 0.16))) - 92 * Math.sin(u * 3.1416), r: d * akf(v, [0, -24, 0.3, 4, 0.6, 14, 0.85, 0]) + sh, sx: 1 + 0.14 * q2, sy: 1 - 0.2 * q2, o: u <= 0 ? 0 : 1, k: { "k-spear": [akf(v, [0, 0, 0.2, -34, 0.6, 24, 0.9, 0]), 28, 6, 0, -8 * g], "k-shield": [26 * g, -20, 11, -4 * g, -6 * g], "k-ll": [34 * g, -7, 24], "k-lr": [-30 * g, 8, 24] } }, { r: KIT.seg(v, 0.55, 0.7), c: u > 0.4 ? 0 : 1 });
       }));
     },
-    bk: function (c, t) { var me = this; this.W.forEach(function (q, i) { var a = cp.apply(null, q[0]), T0 = me.T0(i), e = abump(t, 0.03 + i * 0.05, 0.25 + i * 0.05, T0, T0 + 0.3); sunder(c, a[0], a[1], 36, e); srip(c, a[0], a[1], 26, t + i * 0.2, e); if (e > 0 && t < T0 + 0.05) { c.globalAlpha = e; [-7, 7].forEach(function (x) { eoval(c, a[0] + x, a[1] - 2, 4.4, 3.2, "#eafff6"); }); c.globalAlpha = 1; } }); },
+    bk: function (c, t) { var me = this; this.W.forEach(function (q, i) { if (!chas(i + 1)) return; var a = cp.apply(null, q[0]), T0 = me.T0(i), e = abump(t, 0.03 + i * 0.05, 0.25 + i * 0.05, T0, T0 + 0.3); sunder(c, a[0], a[1], 36, e); srip(c, a[0], a[1], 26, t + i * 0.2, e); if (e > 0 && t < T0 + 0.05) { c.globalAlpha = e; [-7, 7].forEach(function (x) { eoval(c, a[0] + x, a[1] - 2, 4.4, 3.2, "#eafff6"); }); c.globalAlpha = 1; } }); },
     fx: function (c, t) {
       var F = this.at(t), me = this; this.W.forEach(function (q, i) {
-        var f = F[i + 1], a = cp.apply(null, q[0]), b = cp.apply(null, q[1]), v = t - me.T0(i), k; c.save(); c.translate(a[0], a[1]); csplash(c, t, me.T0(i) + 0.04, 0, 36, 24, 12); KIT.ring(c, t, me.T0(i) + 0.05, 0, 0, 34, FOAM, 0.4, 3); c.restore(); cdust(c, t, me.T0(i) + 0.6, b[0], b[1], 7, 24, 0.4); if (v < 0.1) return;
+        if (!chas(i + 1)) return; var f = F[i + 1], a = cp.apply(null, q[0]), b = cp.apply(null, q[1]), v = t - me.T0(i), k; c.save(); c.translate(a[0], a[1]); csplash(c, t, me.T0(i) + 0.04, 0, 36, 24, 12); KIT.ring(c, t, me.T0(i) + 0.05, 0, 0, 34, FOAM, 0.4, 3); c.restore(); cdust(c, t, me.T0(i) + 0.6, b[0], b[1], 7, 24, 0.4); if (v < 0.1) return;
         sweed(c, f, AZ.s, 1 - KIT.seg(v, 1, 1.06), t); sglow(c, cface(f, AZ.s, "foot"), 0.85, abump(v, 0.08, 0.14, 1, 1.35), f.f);
         /* seaweed and drops they shake off */
         ebitsAt(c, t, me.T0(i) + 1.02, f.x, f.y - 24, 6, 30, 0.55, function (j) { KIT.trail(c, [[0, -5], [3, 0], [0, 5]], BA.o, 6.4); KIT.trail(c, [[0, -5], [3, 0], [0, 5]], j % 2 ? "#4fa05c" : "#2f7a50", 3.8); }); ebitsAt(c, t, me.T0(i) + 0.98, f.x, f.y - 20, 8, 34, 0.45, function () { eoval(c, 0, 0, 2.6, 3.2, FOAM); });
@@ -242,11 +242,11 @@ CARDS.sleet = { n: "Salt", style: "frost", home: "frost", vibe: "The power of th
     },
     at: function (t) { var o = [], i, g; for (i = 0; i < 4; i++) { var F = this.P(t, i); F.P.o = 1; o.push(Object.assign(F, { r: 1 - KIT.seg(t, 0.9 + i * 0.1, 1.3 + i * 0.1) })); } for (i = 0; i < 4; i++) { var H = this.P(t, i); g = KIT.seg(t, 0.9 + i * 0.1, 1.4 + i * 0.1); H.P.o = g; H.r = g; if (g >= 1) o[i].P.o = 0; o.push(H); } return o; },
     fx: function (c, t) {
-      var me = this; this.E.forEach(function (e, i) { var F = me.P(t, i), p = cface(F, AZ.s, e[0]), a = abump(t, 0.95 + i * 0.1, 1.1 + i * 0.1, 1.3 + i * 0.1, 1.7 + i * 0.1); KIT.flash(c, t, 0.72 + i * 0.1, p[0], p[1], 26, "#eafff6", 0.18);
+      var me = this; this.E.forEach(function (e, i) { if (!chas(i)) return; var F = me.P(t, i), p = cface(F, AZ.s, e[0]), a = abump(t, 0.95 + i * 0.1, 1.1 + i * 0.1, 1.3 + i * 0.1, 1.7 + i * 0.1); KIT.flash(c, t, 0.72 + i * 0.1, p[0], p[1], 26, "#eafff6", 0.18);
         /* the colour runs out of them */
         if (a > 0) for (var j = 0; j < 5; j++) { var u = (t * 1.7 + j / 5) % 1; c.globalAlpha = a * (1 - u * u); eoval(c, F.x + (j - 2) * 7, F.y - 34 + 36 * u, 3.2, 5.4, "#d8574d"); } c.globalAlpha = 1; });
     },
-    st: function (c, t) { var me = this; this.E.forEach(function (e, i) { var F = me.P(t, i), v = t - 0.3 - i * 0.1; sglow(c, cface(F, AZ.s, e[0]), 1, akf(v, [0, 0, 0.12, 1, 0.9, 1, 1.3, 0.8]), 1); }); },
+    st: function (c, t) { var me = this; this.E.forEach(function (e, i) { if (!chas(i)) return; var F = me.P(t, i), v = t - 0.3 - i * 0.1; sglow(c, cface(F, AZ.s, e[0]), 1, akf(v, [0, 0, 0.12, 1, 0.9, 1, 1.3, 0.8]), 1); }); },
   },
   {
     id: "sleet-drowned-dominion", n: "Drowned Dominion", k: 2, T: 2.4, hit: 1.35, b: [128, 4, 310, 232.5], after: [111, 110, 93, 112, 92], ta: 0.85, td: 0.2,

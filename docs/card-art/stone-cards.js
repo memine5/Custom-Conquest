@@ -226,7 +226,7 @@ L.push({
     /* the ringer hangs on the rope */
     var g = [p[0] + 46, p[1] + 12], pull = 0.5 + 0.5 * Math.sin((t - 0.3) * 12), z = sgup(t, 0.05, 1.8); if (z > 0.6 && t < 1.8) KIT.trail(c, [[B[0] + 25, B[1] - 18], [g[0] + 4, g[1] - 44 - 8 * pull]], "#e8d3a0", 2.6); sgol(c, g[0], g[1], O(), { s: z, f: -1, y: -9 * pull * abump(t, 0.28, 0.36, 1.35, 1.6), a: [160, 172], t: t });
     /* the gate falls shut */
-    KIT.flash(c, t, 1.72, p[0], p[1] - 8, 30, "#fff3c0", 0.2); cdust(c, t, 1.74, p[0], p[1] + 3, 11, 36, 0.45); this.W.forEach(function (w, i) { var a = cp(w[1], w[2], w[3]); cdust(c, t, 0.66 + i * 0.1, a[0], a[1], 5, 15, 0.3); });
+    KIT.flash(c, t, 1.72, p[0], p[1] - 8, 30, "#fff3c0", 0.2); cdust(c, t, 1.74, p[0], p[1] + 3, 11, 36, 0.45); this.W.forEach(function (w, i) { if (!chas(4 + i)) return; var a = cp(w[1], w[2], w[3]); cdust(c, t, 0.66 + i * 0.1, a[0], a[1], 5, 15, 0.3); });
   },
   st: function (c, t) { var p = this.P(), u = KIT.seg(t, 1.6, 1.73); if (u <= 0) return; c.save(); c.beginPath(); c.rect(p[0] - 9, p[1] - 13, 18, 14); c.clip(); c.translate(p[0], p[1] - 14 * (1 - u * u)); c.fillStyle = SWD; c.fillRect(-8, -12, 16, 12); [-5, 0, 5].forEach(function (x) { KIT.trail(c, [[x, -12], [x, 0]], SIR, 2.4); }); KIT.trail(c, [[-8, -5], [8, -5]], SIR, 2.4); c.restore(); },
 });
@@ -272,25 +272,24 @@ L.push({
     if (z > 0.03) { c.save(); c.translate(p[0], p[1]); if (t > 1) c.scale(z, z); else if (t < 0.25) { c.globalAlpha = KIT.seg(t, 0.06, 0.2); } c.rotate((r * Math.PI) / 180 + 0.05 * Math.sin((t - 0.68) * 30) * abump(t, 0.68, 0.7, 0.72, 0.95)); stower(c, o); if (on > 0 || t < 2.5) { var d = Z[0] < A[0] ? -1 : 1; eoval(c, 0, -104, 12, 12, BA.o); eoval(c, 0, -104, 9.4, 9.4, on > 0 ? "#fff6c8" : SIR); if (on > 0) KIT.flash(c, 0.05, 0, 0, -104, 34, "#fff3c0", 0.5); } stowroof(c, o); c.restore(); }
     cdust(c, t, 0.68, p[0], p[1], 14, 46, 0.5); KIT.ring(c, t, 0.68, p[0], p[1], 48, "#f0e0b8", 0.35, 4);
     [[62, 16], [80, 9]].forEach(function (g, i) { var x = p[0] + g[0] + 12 * up, y = p[1] + g[1], w = t < 0.72, R = (r * Math.PI) / 180, s = sgup(t, 0.05 + i * 0.05, 2.05 + i * 0.05); if (w && t > 0.15) KIT.trail(c, [[p[0] + 92 * Math.sin(R), p[1] - 92 * Math.cos(R)], [x - 12, y - 26]], "#e8d3a0", 2.6); sgdust(c, t, x, y, 0.05 + i * 0.05, 2.05); sgol(c, x, y, o, { s: s, f: -1, t: t, i: i, g: w ? 0.5 : 0, r: w ? -20 : 0, a: w ? [92, 86] : i ? [20, akf(t, [0.95, 30, 1.1, 96, 2, 96, 2.1, 30])] : [22, 22] }); });
-    this.V.forEach(function (v, i) { var a = abump(t, v[3], v[3] + 0.07, v[3] + 0.4, v[3] + 0.55), P = cp(v[0], v[1], v[2]); if (a > 0) { c.save(); c.translate(P[0], P[1] - 66 - 6 * a); c.scale(a, a); c.font = "800 34px Alegreya Sans,system-ui,sans-serif"; c.textAlign = "center"; c.lineWidth = 7; c.strokeStyle = BA.o; c.lineJoin = "round"; c.strokeText("!", 0, 10); c.fillStyle = "#ffd86a"; c.fillText("!", 0, 10); c.restore(); } });
+    this.V.forEach(function (v, i) { if (!chas(i)) return; var a = abump(t, v[3], v[3] + 0.07, v[3] + 0.4, v[3] + 0.55), P = cp(v[0], v[1], v[2]); if (a > 0) { c.save(); c.translate(P[0], P[1] - 66 - 6 * a); c.scale(a, a); c.font = "800 34px Alegreya Sans,system-ui,sans-serif"; c.textAlign = "center"; c.lineWidth = 7; c.strokeStyle = BA.o; c.lineJoin = "round"; c.strokeText("!", 0, 10); c.fillStyle = "#ffd86a"; c.fillText("!", 0, 10); c.restore(); } });
     KIT.flash(c, t, T, q[0], q[1] - 8, 62, "#fff3c0", 0.35); KIT.burst(c, t, T, q[0], q[1] - 8, ["#ffd86a", "#ff8a3a", "#fff"], 18, 60, 0.6, 4); ebitsAt(c, t, T, q[0], q[1] - 6, 9, 52, 0.7, function (i) { c.fillStyle = i % 2 ? "#c3ccd6" : "#b0483e"; c.strokeStyle = BA.o; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-5, 4); c.lineTo(0, -8); c.lineTo(5, 4); c.closePath(); c.fill(); c.stroke(); }); apuff(c, t, T + 0.04, q[0], q[1] - 6, 9, 36, "#6d6672", 0.6);
   },
 });
 /* ---------- Toll Gates ---------- */
 L.push({
   id: "stone-toll-gates", n: "Toll Gates", k: 1, T: 2.8, hit: 1.35, b: [236, 84, 152, 114], bare: [5],
-  w: "A grumpy toll keeper stomps out of its little hut and drops the barrier in front of a traveller. It holds out its hand until it gets a bag of gold. The coins fly to your capital, 2g for each castle and construction.",
-  cast: [CAP, ["rogue", "#8d8576", "s"]],
-  at: function (t) { var a = cp(5, 34, 0), b = cp(5, 15, 0), w = swalk(t, a, b, 0.15, 0.7, 0, 18), g = abump(t, 1.18, 1.32, 1.42, 1.6), go = KIT.seg(t, 2, 2.7), h = 0; [1.98, 2.06, 2.14].forEach(function (T) { h += abump(t, T, T + 0.03, T + 0.04, T + 0.12); }); if (t > 2) { w = swalk(t, b, cp(5, 34, 2), 2.05, 2.75, 1, 18); } w.P.y -= 8 * abump(t, 0.62, 0.68, 0.7, 0.8); w.P.r += 8 * g - 7 * abump(t, 0.62, 0.68, 0.8, 0.95); w.P.o = 1 - KIT.seg(t, 2.55, 2.75); return [abf.apply(null, cp(0, 0, 5).concat(1, { sx: 1 + 0.03 * h, sy: 1 - 0.035 * h })), abf(w.p[0], w.p[1], t > 2.05 ? 1 : -1, w.P, { r: w.P.o })]; },
+  w: "A small toll house with your colours pops up beside your capital and its barrier drops with a thud. Coins roll out from under it, and more come from your other castles and constructions. They fly to your capital, 2g for each one. Then the barrier goes up again.",
+  cast: [CAP],
+  at: function (t) { var h = 0; [1.98, 2.06, 2.14].forEach(function (T) { h += abump(t, T, T + 0.03, T + 0.04, T + 0.12); }); return [abf.apply(null, cp(0, 0, 5).concat(1, { sx: 1 + 0.03 * h, sy: 1 - 0.035 * h }))]; },
   bk: function (c, t) { var o = O(), p = cp(5, -13, -8), z = akf(t, [0, 0, 0.14, 1.1, 0.22, 1]) * (1 - KIT.seg(t, 2.6, 2.78)); if (z <= 0.02) return; c.save(); c.translate(p[0], p[1]); c.scale(z * 1.2, z * 1.2); eoval(c, 0, 0, 27, 7, "rgba(20,14,30,.3)"); sfil(c, "M-19 0V-27H19V0Z", STO); sfil(c, "M8 0V-27H19V0Z", STD2, 0); sfil(c, "M-8 0V-17Q0-25 8-17V0Z", "#2b2118"); sfil(c, "M-26-25L-15-44H15L26-25Z", o, 2.6); sfil(c, "M6-44H15L26-25H12Z", "rgba(23,18,28,.25)", 0); eoval(c, 0, -34, 7.4, 7.4, BA.o); eoval(c, 0, -34, 5.4, 5.4, "#f2bf3e"); c.restore(); },
   fx: function (c, t) {
-    var o = O(), h = cp(5, -13, -8), k = cp(5, -4, 1), B = cp(5, 5, 3), K = cp(0, 0, -6), out = KIT.seg(t, 0.28, 0.58), off = KIT.seg(t, 2.1, 2.45), p = mix2(mix2([h[0], h[1] + 2], k, out), [h[0], h[1] + 2], off), g = Math.max(abump(t, 0.28, 0.34, 0.52, 0.6), abump(t, 2.1, 2.16, 2.38, 2.45)), tap = 6 * Math.abs(Math.sin(t * 14)) * abump(t, 0.9, 0.95, 1.12, 1.18), hand = KIT.seg(t, 0.78, 0.92) * (1 - KIT.seg(t, 1.75, 1.95)), i;
+    var o = O(), B = cp(5, 5, 3), K = cp(0, 0, -6), i;
     /* the barrier */
     var bar = (akf(t, [0.05, -78, 0.52, -78, 0.66, 4, 0.71, -7, 0.76, 0, 1.95, 0, 2.15, -78]) * Math.PI) / 180, bz = akf(t, [0, 0, 0.14, 1.1, 0.22, 1]) * (1 - KIT.seg(t, 2.6, 2.78)); if (bz > 0.02) { c.save(); c.translate(B[0], B[1]); c.scale(bz, bz); sfil(c, "M-5 2V-24H5V2Z", STO); c.translate(0, -19); c.rotate(bar - 0.12); sfil(c, "M-9-4H46V4H-9Z", "#fff3dc", 2.6); [2, 18, 34].forEach(function (x) { sfil(c, "M" + x + "-4h8v8h-8Z", o, 0); }); c.beginPath(); c.rect(-9, -4, 55, 8); c.lineWidth = 2.4; c.strokeStyle = BA.o; c.stroke(); eoval(c, 0, 0, 3, 3, BA.o); c.restore(); }
     cdust(c, t, 0.66, B[0] + 40, B[1] + 2, 5, 16, 0.3);
-    if (t > 0.28 && t < 2.46) sgol(c, p[0], p[1], o, { f: off > 0 ? -1 : 1, t: t, g: g, y: 0, s: 1.12, face: "grump", a: [hand > 0 ? 18 : 24, hand > 0.05 ? 24 + 66 * hand : 22], r: 3 * tap / 6 });
-    /* the bag: from the traveller into the hand, then the coins */
-    var bg = KIT.seg(t, 1.35, 1.55), T0 = cp(5, 12, -8), H = [k[0] + 27, k[1] - 34]; if (t > 1.2 && t < 1.85) { var q = KIT.arcPos(bg, T0[0], T0[1], H[0], H[1], 16); sbag(c, q[0], q[1] - 6, 0.85 * KIT.seg(t, 1.2, 1.3) * (1 - KIT.seg(t, 1.72, 1.85))); } KIT.flash(c, t, 1.55, H[0], H[1] - 6, 24, "#ffe28a", 0.2);
+    /* the coins come from under the barrier and from the other castles */
+    var H = [B[0] + 24, B[1] - 8]; KIT.flash(c, t, 1.55, H[0], H[1] - 6, 30, "#ffe28a", 0.25);
     var from = [H, H, cp(14, 0, -10), cp(14, 0, -10)]; from.forEach(function (a, j) { var T = 1.6 + j * 0.08, v = KIT.seg(t, T, T + 0.45); if (v > 0 && v < 1) { var q = KIT.arcPos(v, a[0], a[1], K[0], K[1], 46); scoin(c, q[0], q[1], 9, Math.cos(v * 12)); } }); var F = cp(14, 0, -26); abnum(c, t, 1.55, H[0], H[1] - 22, "+2g"); abnum(c, t, 1.68, F[0], F[1], "+2g"); for (i = 0; i < 3; i++) KIT.flash(c, t, 2 + i * 0.08, K[0], K[1], 26, "#ffe28a", 0.16);
   },
 });

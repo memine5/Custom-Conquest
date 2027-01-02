@@ -18,10 +18,10 @@ var EFCARD = {
   "chord-dissonance": ["\ud83c\udfbb"], "arcana-blessing": ["\u2728"], "arcana-ray-of-sickness": ["\ud83e\udd22"], "arcana-silence": ["\ud83e\udd2b"],
   "eclipse-watchfire": ["\ud83d\udd6f\ufe0f"], "eclipse-fickle-fate": 0, "eclipse-rally-at-dusk": 0, "eclipse-stand-at-first-light": ["\ud83c\udf05"],
   "fate-fated-ground": ["\u231b", function (k, n) { return Math.max.apply(null, G.fx.fated.filter(function (f) { return f.at === n; }).map(function (f) { return f.t; })) + 2 - G.turn; }],
-  "fate-future-sight": ["\ud83d\udd2e", "For the rest of the game"], "fate-reversal-of-fortune": 0, "fate-rewrite": 0, "fate-unravel": 0,
-  "forge-delver-s-anvil": ["\u2692\ufe0f", "For the rest of the game"], "forge-prospector-s-claim": ["\ud83d\udcdc", "Until it is used"], "forge-tempering": 0,
+  "fate-reversal-of-fortune": 0, "fate-rewrite": 0, "fate-unravel": 0,
+  "forge-tempering": 0,
   "forge-masterwork-plate": 0, "forge-berserker-greaves": 0, "forge-war-standard": 0, "forge-champion-s-crown": 0,
-  "greed-bulk-order": 0, "greed-inflation": 0, "greed-market-crash": 0, "greed-truce": 0, "greed-open-the-books": ["\ud83d\udcd6", "For the rest of the game"],
+  "greed-bulk-order": 0, "greed-inflation": 0, "greed-market-crash": 0, "greed-truce": 0,
   "illusion-banish": ["\ud83d\udeaa", ""], "illusion-levitation": ["\ud83e\udebd"], "illusion-masquerade": ["\ud83c\udfad", ""], "illusion-polymorph": ["\ud83d\udc38", ""],
   "momentum-blink": 0, "momentum-bullet-time": 0, "momentum-clean-break": 0, "momentum-evasive-maneuvers": 0, "momentum-flanking-maneuvers": 0, "momentum-forced-march": 0, "momentum-momentum": 0,
   "momentum-preemptive-strike": 0, "momentum-rapid-retreat": 0, "momentum-sprint": 0,
@@ -29,7 +29,7 @@ var EFCARD = {
   "oath-sanctuary": ["\u26ea"], "oath-shield-of-faith": ["\ud83d\udee1\ufe0f"],
   "pact-fey-surge": ["\ud83e\uddda"], "pact-gift-unbidden": ["\ud83c\udf81", "Until its Bane has come"], "pact-hex": ["\ud83e\uddff"],
   "sleet-frozen-gaze": 0, "sleet-delirium": 0, "sleet-spreading-madness": 0, "spark-blaze-of-glory": 0, "spark-ember-trap": 0, "stars-frozen-sky": 0, "chord-scout-s-ballad": 0,
-  "undead-blight": 0, "undead-decay": 0, "undead-enfeeble": 0, "undead-silence": 0, "undead-wither": 0,
+  "undead-blight": 0, "undead-enfeeble": 0, "undead-silence": 0,
 };
 /* effects on a whole kingdom without a sign: key in G.fx, card, picture, turns or words, on = is it on for seat k, me = only its owner's screen lists it, bad = others put it there: its text for the one who has it */
 var EFSEAT = [
@@ -37,6 +37,10 @@ var EFSEAT = [
   ["stone-master-builder", "\ud83d\udc77", "For the rest of the game", function (k, f) { return f.build && f.build[k]; }],
   ["smoke-choking-smoke", "\ud83d\ude37", "For the rest of the game", function (k, f) { return f.chk && f.chk[k]; }],
   ["undead-wither", "\ud83e\udd40", "For the rest of the game", function (k, f) { return f.wither && f.wither[k] > 0; }, 0, function (k, f) { return "Income is " + f.wither[k] + "g lower."; }],
+  ["greed-open-the-books", "\ud83d\udcd6", "For the rest of the game", function (k) { return betHas(k); }],
+  ["fate-future-sight", "\ud83d\udd2e", "For the rest of the game", function (k) { return G.cards && G.cards.dws && G.cards.dws[k]; }],
+  ["forge-delver-s-anvil", "\u2692\ufe0f", "For the rest of the game", function (k, f) { return f.fanv && f.fanv[k]; }],
+  ["forge-prospector-s-claim", "\ud83d\udcdc", "Until it is used", function (k, f) { return f.fdbl && f.fdbl[k] > 0; }],
   ["sleet-abyssal-ascension", "\ud83d\udc19", "For the rest of the game", function (k, f) { return f.asc && f.asc[k]; }],
   ["beast-pack-instinct", "\ud83d\udc3a", "For the rest of the game", function (k, f) { return f.pk && f.pk[k]; }],
   ["stone-high-ground", "\u26f0\ufe0f", 1, function (k) { return stOn("hg", k); }],

@@ -355,7 +355,10 @@ function figTok(gi, e, x, y, at) {
   gi.classList.add("figtok");
   gi.setAttribute("data-ft", ft.toFixed(1));
   gi.setAttribute("data-tp", top.toFixed(1));
-  gi.setAttribute("data-fk", figKey(f));
+  gi.setAttribute("data-fk", figKey(f) + (gi.classList.contains("hidtok") ? "h" : ""));
+  /* a hidden unit is see-through (class hidtok), on the canvas too: figDraw and fmRing read it from the figure */
+  if (gi.classList.contains("hidtok")) f.hd = 0.5;
+  FMV.hd[k] = f.hd || 1;
   gi.__fig = f;
   gi.__fdir = e.fdir;
   gi.__fgn = e.n;
@@ -659,6 +662,7 @@ function figDraw(c, f, P, b, flip, w, al) {
     z = b[2],
     m = b[3] || 1;
   if (n.al) o *= n.al;
+  if (f.hd) o *= f.hd;
   if (o <= 0.01) return;
   var put = function (t) {
     t.translate(b[0] + s * (P.x || 0) * m, b[1] + (P.y || 0) * m);

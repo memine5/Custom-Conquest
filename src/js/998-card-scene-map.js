@@ -14,10 +14,11 @@ var CSROW = {},
   var A = function (X) {
       return X.at[0];
     },
-    one = function (n) {
+    one = function (n, more) {
       return function (X) {
         var m = {};
         m[n] = A(X);
+        if (more) more(X, m);
         return m;
       };
     },
@@ -148,7 +149,14 @@ var CSROW = {},
       z = L.length ? L[0].at : undefined;
     return { 24: a, 23: z, 96: cells[sea] && sea !== z ? sea : undefined };
   };
-  CSROW["sleet-delirium"] = one(28);
+  CSROW["sleet-delirium"] = {
+    who: { 4: 0, 5: 0, 6: 0, 7: 0 },
+    as: { 4: 0, 5: 1, 6: 2, 7: 3 },
+    m: one(28, function (X) {
+      var C = csCard("sleet-delirium").cast;
+      X.set = { cast: C.slice(0, 4).concat(C.slice(0, 4).map(function (a) { return [a[0], a[1], a[2], { gray: 1 }]; })) };
+    }),
+  };
   CSROW["sleet-drowned-dominion"] = {
     buoy: 1,
     m: function (X) {
@@ -298,8 +306,12 @@ var m = { 14: n },
       return { 13: n, 14: F.sort(Y.far(n))[0] };
     });
   };
-  CSROW["stone-muster"] = function (X) {
-    return X.fit([5, 13, 15, 6], uniq(X.cs.m.map(function (u) { return u.from; })), { 14: A(X) });
+  CSROW["stone-muster"] = {
+    who: { 0: 0, 1: 0, 2: 0 },
+    as: { 0: 4, 1: 6, 2: 5 },
+    m: function (X) {
+      return X.fit([5, 13, 15, 6], uniq(X.cs.m.map(function (u) { return u.from; })), { 14: A(X) });
+    },
   };
   /* secret until it stops a card: then where that card was aimed */
   CSROW["stone-unyielding"] = function (X) {
@@ -394,9 +406,14 @@ var m = { 14: n },
     var L = mine(X, function (u) { return kw(u, "flying"); });
     return L.length ? X.fit([5, 14], L.slice(0, 2)) : null;
   };
-  CSROW["smoke-vanish"] = function (X) {
-    X.v = X.mine(acting) ? 0 : 1;
-    return { 14: A(X) };
+  /* one shadow for every real group, in its shape */
+  var SHADE = { 3: 0, 4: 1, 5: 2 };
+  CSROW["smoke-vanish"] = {
+    as: SHADE,
+    m: function (X) {
+      X.v = X.mine(acting) ? 0 : 1;
+      return { 14: A(X) };
+    },
   };
   CSROW["smoke-backstab"] = function (X) {
     if (!X.trig) return null;
@@ -413,10 +430,13 @@ var m = { 14: n },
     X.cover = 1;
     m[5] = X.nb(X.cap, 0, 5, land);
   });
-  CSROW["smoke-shadow-step"] = function (X) {
-    if (!X.trig) return { 14: A(X) };
-    X.v = 1;
-    return { 14: A(X), 5: X.to };
+  CSROW["smoke-shadow-step"] = {
+    as: SHADE,
+    m: function (X) {
+      if (!X.trig) return { 14: A(X) };
+      X.v = 1;
+      return { 14: A(X), 5: X.to };
+    },
   };
   CSROW["smoke-smoke-bomb"] = function (X) {
     X.cover = 1;
@@ -427,7 +447,7 @@ var m = { 14: n },
     return { 26: A(X), 15: X.by(A(X), 26, 15) };
   };
   CSROW["smoke-watching-eyes"] = trap(26);
-  CSROW["smoke-jumpscare"] = one(14);
+  CSROW["smoke-jumpscare"] = { as: { 5: 0, 6: 1, 7: 2, 8: 3, 9: 4 }, m: one(14) };
   CSROW["smoke-smoke-trail"] = function (X) {
     var c = G.fx && G.fx.capt,
       L = ((c && c.t === G.turn && c.by[X.k]) || X.at).filter(function (n) {

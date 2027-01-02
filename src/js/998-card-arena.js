@@ -145,6 +145,26 @@ function csArBusy() {
   });
   return t;
 }
+/* the window goes: its card ends with it */
+function csArGone() {
+  CS.run.slice().forEach(function (W) {
+    if (W.X.ar && W.S && W.X.ar.A !== ARN) csArEnd(W);
+  });
+}
+(function () {
+  var k0 = arenaKill,
+    c0 = arenaClose;
+  arenaKill = function () {
+    var r = k0.apply(this, arguments);
+    csArGone();
+    return r;
+  };
+  arenaClose = function () {
+    var r = c0.apply(this, arguments);
+    csArGone();
+    return r;
+  };
+})();
 (function () {
   var r0 = runAnims,
     tm = 0;
