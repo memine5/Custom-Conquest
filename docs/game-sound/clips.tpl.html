@@ -32,7 +32,7 @@ const seek=()=>{v.currentTime=S.m==='o'&&v.duration?v.duration/2+.01:0};v.onload
 const play=()=>{$('info').textContent='';seek();const p=v.play();if(p)p.catch(e=>{if(e.name!=='AbortError')$('info').textContent='The video did not start: '+e.message})};
 const show=go=>{const D=L[S.d],c=D.c[S.i];$('nm').textContent=D.n+': '+c.n;$('say').textContent=c.w;for(const i of['decks','md','cards'])$(i).replaceChildren();
  L.forEach((q,d)=>btn($('decks'),q.n,d===S.d,()=>pick({d,i:0})));
- btn($('md'),'New sound',S.m==='n',()=>pick({m:'n'}));btn($('md'),c.x?'Today: silent':'Today\u2019s sound',S.m==='o',()=>pick({m:'o'}));D.c.forEach((q,i)=>btn($('cards'),q.n,i===S.i,()=>pick({i})));
+ btn($('md'),'New sound',S.m==='n',()=>pick({m:'n'}));btn($('md'),c.x?'Today: none of its own':'Today\u2019s sound',S.m==='o',()=>pick({m:'o'}));D.c.forEach((q,i)=>btn($('cards'),q.n,i===S.i,()=>pick({i})));
  $('all').textContent=auto?'Stop':'Play all of these';load(go)};
 const pick=o=>{auto=0;Object.assign(S,o);show(1)},step=()=>{S.i=(S.i+1)%L[S.d].c.length};
 $('go').onclick=v.onclick=()=>{auto=0;show(1)};$('next').onclick=()=>{auto=0;step();show(1)};$('all').onclick=()=>{if(auto){auto=0;v.pause();show(0)}else{auto=1;S.i=0;show(1)}};
