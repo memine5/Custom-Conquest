@@ -279,6 +279,8 @@ function efDraw() {
     row.id = "efrow";
     row.setAttribute("aria-label", "Active effects");
     wrap.appendChild(row);
+    /* it rides up and down with the hand (907) */
+    bottomBarFollow();
   }
   row.innerHTML = "";
   if (mobOn()) {

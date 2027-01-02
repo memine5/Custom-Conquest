@@ -78,7 +78,7 @@ function ucLabel(t) {
 }
 /* what is drawn for a token of the map */
 function ucTok(g) {
-  var f = g.__fig,
+  var f = g.__fig || g.__ctf,
     c = f ? null : g.querySelector("circle"),
     k = g.getAttribute("data-tok").split("|"),
     x = +g.getAttribute("data-x"),
@@ -307,7 +307,7 @@ function ucShow(q, by) {
     nm = ucName(q),
     f = q.fig,
     b = f && figEdge(f),
-    top = f ? q.ft - (42 - (b ? b[1] : -78)) * f.z : q.y - q.r,
+    top = f ? q.ft - (CLTOP[f.id] || 42 - (b ? b[1] : -78)) * f.z : q.y - q.r,
     g,
     c;
   if (!par || !nm) return;
@@ -317,7 +317,7 @@ function ucShow(q, by) {
   if (!q.T) g.id = "uclayer";
   if (f) {
     var rx = (figKit().UNITART[f.id].rx || 42) * f.z;
-    el("ellipse", { cx: q.x, cy: q.ft, rx: rx + 3.5, ry: 9 * f.z + 3.5, fill: "#ffe07a", "fill-opacity": 0.55, stroke: "#17121c", "stroke-width": 1 }, g);
+    el("ellipse", { cx: q.x, cy: q.ft - (q.g.__ctf ? 6 : 0), rx: rx + 3.5, ry: 9 * f.z + 3.5, fill: "#ffe07a", "fill-opacity": 0.55, stroke: "#17121c", "stroke-width": 1 }, g);
   } else el("circle", { cx: q.x, cy: q.y, r: q.r + 3, fill: "#ffe07a", stroke: "#17121c", "stroke-width": 1 }, g);
   c = q.g.cloneNode(true);
   ["data-tok", "data-ar", "id"].forEach(function (a) {
@@ -325,6 +325,10 @@ function ucShow(q, by) {
   });
   c.classList.remove("ucf", "fxtok", "arpkopt", "rfopt");
   c.classList.add("ucc");
+  if (q.g.__ctf) {
+    var pc = clPainted(q.g);
+    if (pc) g.appendChild(pc.cloneNode(true));
+  }
   g.appendChild(c);
   /* the name keeps its size on the screen, above status icons and the arrow */
   var fs = Math.max(6, 14 / s),

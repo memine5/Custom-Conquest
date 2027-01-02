@@ -18,8 +18,9 @@ var SNDUIM = {
   },
   click: function () {
     sndPlay("uim-click", 0, function () {
-      sndNoise({ at: 0, dur: 28, type: "bandpass", f0: 3200, f1: 2200, q: 1.2, gain: 0.025, atk: 0.002 });
-      sndTone({ at: 0, dur: 30, type: "sine", f0: 1250, f1: 1100, gain: 0.018, atk: 0.002 });
+      /* soft and dull */
+      sndNoise({ at: 0, dur: 50, type: "lowpass", f0: 800, f1: 400, q: 0.7, gain: 0.035, atk: 0.01 });
+      sndTone({ at: 0, dur: 60, type: "sine", f0: 330, f1: 240, gain: 0.03, atk: 0.01 });
     });
   },
   open: function () {

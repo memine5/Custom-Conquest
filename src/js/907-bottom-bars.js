@@ -1,6 +1,6 @@
 /* ===== Bottom bar: the battle summary slides up from the top edge of the hand, over the map.
-   It is an overlay, so the map never changes size. The summary and the bet box ride up and down with the hand's top edge
-   (request JF): the observer only runs while one of them is open and the hand really changes its height. ===== */
+   It is an overlay, so the map never changes size. The summary, the bet box and the row of active effects ride up and down with
+   the hand's top edge (requests JF, KY): the observer only runs while one of them is open and the hand really changes its height. ===== */
 /* how far the hand reaches up into the map box; a hand beside or below the map (phones) does not count */
 function bottomBarOff() {
   var hb = document.getElementById("handbar"),
@@ -16,8 +16,14 @@ function bottomBarOff() {
 var BBRO = null;
 function bottomBarSync() {
   var s = document.getElementById("bsum"),
-    x = document.getElementById("betbox");
-  if (!s && !x) {
+    x = document.getElementById("betbox"),
+    e = document.getElementById("efrow");
+  /* in Mobile mode the effects have a button of their own */
+  if (e && mobOn()) {
+    e.style.bottom = "";
+    e = null;
+  }
+  if (!s && !x && !e) {
     if (BBRO) BBRO.disconnect();
     BBRO = null;
     return;
@@ -25,6 +31,7 @@ function bottomBarSync() {
   var off = bottomBarOff();
   if (s) s.style.bottom = off + "px";
   if (x) x.style.bottom = off + 8 + "px";
+  if (e) e.style.bottom = off + 8 + "px";
 }
 /* called when one of the bars is put on the page */
 function bottomBarFollow() {

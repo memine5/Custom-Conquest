@@ -1238,7 +1238,7 @@ function importGame(d) {
   if (NET.role === "guest") return "Only the host can load a game into an online room.";
   try {
     if (d.lib && d.lib.decks && d.lib.cards) {
-      LIB = d.lib;
+      LIB = libFresh(d.lib);
       try {
         saveLib();
       } catch (e) {}
@@ -2786,6 +2786,7 @@ function guestMsg(m) {
     applyState(m.st);
   } else if (m.t === "reject") {
     bmsg = m.msg;
+    if (Date.now() - UPMV < 5000) upOpen = true;
     logs.unshift("\u26a0 " + m.msg);
     if (m.pop) hidPopup(m.pop);
     render();
@@ -3518,14 +3519,9 @@ function rebuildPal() {
       }
   } catch (e) {}
 }
+/* starts from the built-in cards; 998-own-decks.js adds what the player made and knows about a cleared library */
 function loadLib() {
-  var d = null;
-  try {
-    d = JSON.parse(localStorage.getItem("realm-cards3"));
-  } catch (e) {}
-  if (d && d.cleared) LIB = { decks: [], cards: [], cleared: true };
-  else if (d && Array.isArray(d.cards) && d.cards.length && Array.isArray(d.decks)) LIB = d;
-  else LIB = BUILTIN_LIB || { decks: [], cards: [] };
+  LIB = BUILTIN_LIB || { decks: [], cards: [] };
   try {
     fixTexts();
   } catch (e) {}
@@ -3704,7 +3700,7 @@ function loadLib() {
 function saveLib() {
   if (NET.role === "guest") return;
   try {
-    localStorage.setItem("realm-cards3", JSON.stringify(LIB));
+    localStorage.setItem("realm-cards3", JSON.stringify(LIB.cleared ? LIB : libOwn(LIB)));
   } catch (e) {}
 }
 function libChanged() {
@@ -3937,7 +3933,7 @@ function initCards() {
     libChanged();
   });
   document.getElementById("cd-reset").addEventListener("click", function () {
-    LIB = builtinLib();
+    LIB = libFresh(null);
     libChanged();
     reportParse({ cards: [], decks: [], warnings: [], skipped: 0 }, "Library reset to the built-in cards.");
   });

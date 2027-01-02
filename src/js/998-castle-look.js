@@ -5,13 +5,15 @@
    A castle is hundreds of shapes, so everything on the map is a still SVG picture (<image>): clPic makes it once per look and keeps it.
    (Turning them into pixels was measured: no faster, and soft when zoomed in.)
    A group on the map is only made again when its own signature changes (CL.sig). Growing, building and a new owner play a short scene once.
-   Tokens of castles on the map are invisible (capTokHide), they stay for battles, effects and picks. The battle window keeps its own castle. */
+   With Enhanced visuals the painted castle IS the castle (clSeats, clTok): its token draws nothing but the ring at its foot, stands where the
+   castle stands, and carries the figure of the castle as __ctf for clicks (134) and hits (fmHit). Without them its round token is invisible
+   until it is needed (capTokHide). The battle window keeps its own castle. */
 var CL = { kit: null, pic: {}, sig: {}, seen: null, g: null, run: {}, made: 0 },
-  CLZ = { castle: 0.4, cap1: 0.42, cap2: 0.38, cap3: 0.36 },
+  CLZ = { castle: 0.4, citadel: 0.4, cap1: 0.42, cap2: 0.38, cap3: 0.36 },
   /* top of the flag over the foot, in units of the figure */
-  CLTOP = { castle: 106, cap1: 108, cap2: 118, cap3: 138 },
+  CLTOP = { castle: 106, citadel: 116, cap1: 108, cap2: 118, cap3: 138 },
   /* the castle's figure: x, y, width, height around 0,0 with the foot at y = 42 */
-  CLBOX = { castle: [-70, -84, 140, 132], cap1: [-90, -84, 180, 132], cap2: [-92, -94, 184, 142], cap3: [-94, -116, 188, 164] };
+  CLBOX = { castle: [-70, -84, 140, 132], citadel: [-112, -100, 224, 152], cap1: [-90, -84, 180, 132], cap2: [-92, -94, 184, 142], cap3: [-94, -116, 188, 164] };
 function clKit() {
   return CL.kit || (CL.kit = window.RealmCastleKit());
 }
@@ -130,8 +132,8 @@ function clPlan() {
         hp: dm,
         cb: cb && h ? h.u.owner : 0,
       });
-    } else if (h && h.u.def === "castle" && !fogged(n) && !hidU(h.u))
-      out.push({ n: n, k: 0, st: clStyle(h.u.bld || h.u.owner), col: clCol(clOwner(n)), hp: dm, cb: cb ? h.u.owner : 0 });
+    } else if (h && (h.u.def === "castle" || (h.u.def === "citadel" && enhanced())) && !fogged(n) && !hidU(h.u))
+      out.push({ n: n, k: 0, cit: h.u.def === "citadel" ? 1 : 0, st: clStyle(h.u.bld || h.u.owner), col: clCol(clOwner(n)), hp: dm, cb: cb ? h.u.owner : 0 });
   });
   return out;
 }
@@ -213,7 +215,7 @@ function clScenery(plan) {
 }
 function clBuilt(g, q) {
   var p = cells[q.n].p,
-    C = { form: "castle", st: q.st, col: q.col, bare: true, x: p[0], y: p[1] + 4 };
+    C = { form: q.cit ? "citadel" : "castle", st: q.st, col: q.col, bare: true, x: p[0], y: p[1] + 4 };
   clCastle(g, C);
   clHp(g, q.n, C.x, C.y, 21);
   return C;
@@ -349,9 +351,48 @@ SNDMV.build = function () {
     sndTone({ at: 650, dur: 110, type: "triangle", f0: 780, f1: 740, gain: 0.025, atk: 0.002, wet: 0.2 });
   });
 };
+/* ---- the painted castle as the unit (Enhanced visuals) ----
+   clSeats: castles in the list of a space stand where they are painted (called from drawTokens before the places are given) */
+function clForm(n, d) {
+  if (!cells[n].cap) return d === "citadel" ? "citadel" : "castle";
+  var lv = cityLv(cells[n].cap);
+  return lv >= 7 ? "cap3" : lv >= 4 ? "cap2" : "cap1";
+}
+function clSeats(at, list) {
+  if (!enhanced()) return;
+  var p = cells[at].p;
+  list.forEach(function (e) {
+    if (e.d !== "castle" && e.d !== "citadel") return;
+    var id = clForm(at, e.d);
+    e.ct = { id: id, sh: "ram", st: clStyle(cells[at].cap || e.u.bld || e.o), col: clCol(e.o), bare: 1, z: CLZ[id], big: true, ring: clCol(e.o) };
+    e.bx = p[0];
+    e.ft = p[1] + (cells[at].cap ? -1 : 4);
+    e.by = e.ft - 14;
+  });
+}
+/* the front half of the ring at its foot (the castle stands in front of the back half). CSS shows it: chosen, a target, selected */
+function clTok(gi, e, at) {
+  var f = (gi.__ctf = e.ct),
+    rx = (f.id === "castle" ? 58 : 74) * f.z,
+    ry = 10 * f.z + 2,
+    y = (e.ft - 6).toFixed(1),
+    d = "M" + (e.bx - rx).toFixed(1) + " " + y + "A" + rx.toFixed(1) + " " + ry.toFixed(1) + " 0 0 0 " + (e.bx + rx).toFixed(1) + " " + y;
+  gi.classList.add("casttok");
+  /* not while units of the same space are selected */
+  if (sel === at && !Object.keys(moveSel).some(function (k) { return moveSel[k]; })) gi.classList.add("on");
+  gi.setAttribute("data-ft", e.ft.toFixed(1));
+  gi.setAttribute("data-tp", (e.ft - CLTOP[f.id] * f.z).toFixed(1));
+  el("circle", { cx: e.bx, cy: e.ft - 14, r: 15, fill: "#000", "fill-opacity": 0, "pointer-events": "all" }, gi);
+  el("path", { class: "ctr0", d: d }, gi);
+  el("path", { class: "ctr", d: d, stroke: f.ring }, gi);
+}
+/* the painted castle of a token: hidden while it shakes on the canvas */
+function clPainted(tk) {
+  return document.querySelector('#map [data-castle="' + tk.getAttribute("data-tok").split("|")[0] + '"] .clcastle');
+}
 /* ---- tokens of castles with a drawing on the map show only when they are needed ---- */
 function capTokHide() {
-  if (!tokG || !G) return;
+  if (!tokG || !G || enhanced()) return;
   var bat = function (n) {
     try {
       return !!battleAt(n);

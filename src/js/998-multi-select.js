@@ -76,12 +76,17 @@ function msGroup(idm, a) {
       sel = n;
       MVVIA = null;
       MVBOARD = false;
+      upOpen = false;
+      UPMV = Date.now();
       var err = "";
       os.forEach(function (a) {
         if (a === n || err) return;
         err = perform({ a: "move", ids: msGroup(ids, a), to: n, atk: atk ? 1 : 0 }) || "";
       });
-      if (err) bmsg = err;
+      if (err) {
+        bmsg = err;
+        upOpen = true;
+      }
       render();
     };
     var ao = allyTarget(acting, n);

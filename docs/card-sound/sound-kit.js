@@ -8,6 +8,7 @@
      ch = a bed that is chopped, so many times a second.
    The four parts (start, action, hit, end) are mixed apart: the page can switch them off, in the game cards of others play only their hit.
    cut: [from, to] = nothing is heard outside these times.
+   soft: hz = dull and without a sharp start (sdSoft).
    gap: 1 = start and action fall almost silent just before the hit and stay low under it (the blows of the bosses).
    Every mix uses SD.v: another number = other pitches, sparks and stones. */
 var SD = { HIT: 0.96, LEN: 4.2, SR: 44100, clips: {}, on: {}, v: 0, parts: ["in", "act", "hit", "end"] }, SDECK = {};
@@ -32,9 +33,11 @@ function sdDesk(c, wet, bal, to) {
   sdDesk.d = 1; cv.buffer = b; w.gain.value = wet; m.connect(cv); cv.connect(w); bal = bal || [0, 0];
   var x = SDEQ.map(function (q, i) { var f = c.createBiquadFilter(); f.type = q[0]; f.frequency.value = q[1]; f.Q.value = q[2]; f.gain.value = q[3] - (i ? bal[0] : bal[1]); return f; }); m.connect(x[0]); w.connect(x[0]); x[0].connect(x[1]); x[1].connect(x[2]); x[2].connect(to || c.destination); return m;
 }
+/* soft: hz = a dull, round sound: no sharp start (it swells for two hundredths of a second) and nothing above about hz (buttons of the menus) */
+function sdSoft(c, E, to) { var g = c.createGain(), h = E.h || 0.02, x = g; sdLine(g.gain, [[Math.max(0, h - 0.008), 0], [h + 0.014, 1]]); [0.6, 0.6].forEach(function (q) { var f = c.createBiquadFilter(); f.type = "lowpass"; f.Q.value = q; f.frequency.value = E.soft; x.connect(f); x = f; }); x.connect(to || c.destination); return g; }
 var SDTOP = 4;
 /* the breath before a great blow: a dial that closes just before h, stays shut for the blow and opens again after it */
-function sdGap(c, E, p, to) { if (!E.gap || p === "end") return to;
+function sdGap(c, E, p, to) { if (E.soft) to = sdSoft(c, E, to); if (!E.gap || p === "end") return to;
   /* the blow itself: its tallest peaks are rounded, so that it can be loud */
   if (p === "hit") { var a = c.createGain(), w = c.createWaveShaper(), z = c.createGain(); a.gain.value = 1 / SDTOP; w.curve = sdCurve(1.4); w.oversample = "2x"; z.gain.value = SDTOP * 0.7; a.connect(w); w.connect(z); z.connect(to || c.destination); return a; }
   var g = c.createGain(), h = E.h; sdLine(g.gain, [[Math.max(0, h - 0.1), 1], [Math.max(0.01, h - 0.055), 0.08], [h + 0.06, 0.08], [h + 0.4, 1]]); g.connect(to || c.destination); return g; }

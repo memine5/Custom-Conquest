@@ -311,7 +311,7 @@ function hitOnly(at, hit, sp) {
   var side = 1;
   try {
     /* a figure shows its hit on the canvas, and the number goes there too: moving a text on the map paints the whole map again */
-    var fg = !!(tg && tg.__fig && fmNum(tx + side * 19, ty + 8, "-" + (hit.a || 1), Math.max(450, 1100 / sp)));
+    var fg = !!(tg && (tg.__fig || tg.__ctf) && fmNum(tx + side * 19, ty + 8, "-" + (hit.a || 1), Math.max(450, 1100 / sp)));
     if (tg && !fg) {
       tg.classList.add("hitflash");
       setTimeout(
@@ -1723,6 +1723,7 @@ function drawTokens() {
         } catch (_e) {}
       }
     }
+    clSeats(+at, list);
     figPlace(+at, list, byRow);
     list.forEach(function (e, i) {
       var es = e.el ? 1.5 : 1,
@@ -1802,6 +1803,7 @@ function drawTokens() {
         } else if (e.o !== pb.pk.o) gi.classList.add("pkno");
       })();
       if (e.fig) figTok(gi, e, x, y, +at);
+      if (e.ct) clTok(gi, e, +at);
       applyGlide(gi, +at, e.o, e.d, x, y);
       lineGlide(gi, at, e, x, y);
       if (e.o === acting && (moveOn() || (e.d === "juggernaut" && PH[G.ph] === "Combat"))) {
@@ -1838,7 +1840,7 @@ function drawTokens() {
         TOKHD = 0;
         TOKMOD = null;
       });
-      if (e.fig);
+      if (e.fig || e.ct);
       else if (CRDEFS[e.d] || (e.o === CRS && e.d === "guardian")) crTok(gi, e, x, y, 9.5 * sc * (e.el ? 1 : es), +at);
       else if (e.o === CRS && crChAt(+at, e.d)) crChTok(gi, e, x, y, 9.5 * sc * es, crChAt(+at, e.d));
       else {
@@ -1870,7 +1872,7 @@ function drawTokens() {
       );
       t.textContent = e.ic;
       }
-      if (e.n > 1 && !e.fig) {
+      if (e.n > 1 && !e.fig && !e.ct) {
         var n = el(
           "text",
           {

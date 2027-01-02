@@ -74,7 +74,7 @@ var SNDMV = {
   },
   select: function () {
     sndPlay("mv-sel", 0, function () {
-      sndTone({ at: 0, dur: 40, type: "sine", f0: 1400, f1: 1350, gain: 0.012, atk: 0.001 });
+      sndTone({ at: 0, dur: 40, type: "sine", f0: 250, f1: 190, gain: 0.034, atk: 0.01 });
     });
   },
   drop: function (attack) {

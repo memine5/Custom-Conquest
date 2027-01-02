@@ -515,8 +515,11 @@ function figBody(c, f, P, x, zd, X, w, al) {
 }
 var FMHALF = [{ d: "M-90-90H4L-5-40L6-10L-6 12L5 28L-3 60H-90Z" }, { d: "M90-90H3L-6-40L5-10L-7 12L4 28L-4 60H90Z" }];
 function fmHit(tk, kill, sp) {
-  var f = tk && tk.__fig;
+  var ct = tk && tk.__ctf,
+    f = (tk && tk.__fig) || ct;
   if (!f || !fmCan()) return false;
+  /* a castle falls in the battle window or changes its colours by itself (998-castle-look) */
+  if (ct && kill) return false;
   var K = figKit(),
     key = tk.getAttribute("data-tok"),
     old = FMV.key[key],
@@ -532,6 +535,8 @@ function fmHit(tk, kill, sp) {
     dcol = K.UNITART[f.id].gu ? K.gcol(f.id, f.col) : 0,
     end = kill ? X.t || 1.2 : 0.6,
     S = { ca: "#fff", z: 1, zd: zd, x: FMART, y: FMARG - 40 * zd, kill: kill, xs: [FMART], ht: [0], col: dcol };
+  var pc = ct && clPainted(tk);
+  if (pc) pc.style.visibility = "hidden";
   if (kill) {
     var g = tk.querySelector(".fgring");
     if (g && g.animate) g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: end * 1000, fill: "forwards" });
@@ -541,6 +546,11 @@ function fmHit(tk, kill, sp) {
     hide: "fgact",
     y: y,
     dur: (end * 1000) / (sp || 1),
+    done: pc
+      ? function () {
+          pc.style.visibility = "";
+        }
+      : null,
     draw: function (c, ms) {
       var v = (ms / 1000) * (sp || 1),
         P = K.ahurt(f.id, v, 0, kill, null, FMART);

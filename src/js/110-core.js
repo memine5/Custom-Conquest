@@ -3003,9 +3003,13 @@ function moveTo(n) {
   if (via && via.length) mi.via = via;
   if (MVBOARD) mi.board = 1;
   MVBOARD = false;
+  /* where the units went only its outline shows; the unit menu opens with the next click (Request KY) */
+  upOpen = false;
+  UPMV = Date.now();
   var err = perform(mi);
   if (err) {
     bmsg = err;
+    upOpen = true;
     render();
   }
 }
@@ -3758,7 +3762,8 @@ function movable(u) {
   return moveOn() && (PH[G.ph] === "Move" || u.fl === G.turn || tpWingsU(u)) && u.owner === acting && u.left > 0 && !u.dead;
 }
 /* the menu of a space (998-unit-strip) is open */
-var upOpen = false;
+var upOpen = false,
+  UPMV = 0; /* when a move closed the unit menu: a host that refuses it opens it again */
 function unitTip(d, anchor) {
   var t = document.getElementById("utip");
   if (typeof d === "function") d = d();

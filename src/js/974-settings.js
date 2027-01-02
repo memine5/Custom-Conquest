@@ -13,14 +13,15 @@ var SNDKINDS = [
   ["move", "Move and unit sounds"],
   ["ui", "Menu and interface sounds"],
 ];
-var SETST = { on: true, vol: 0.6, kinds: {}, gest: false, deckAt: -9999, mob: "auto", mobsz: "normal", anim: "normal", skipfx: false, confirm: false, cb: false, mobfast: true, reduce: false, mus: "auto", musv: 0.5, musdk: true, tips: true, tipd: {}, fxl: "auto", fxn: "auto", umnext: false, keys: {}, enh: null, dcard: null, ddeal: null, dscr: null, cscn: null };
+var SETST = { on: true, vol: 0.2, kinds: {}, gest: false, deckAt: -9999, mob: "auto", mobsz: "normal", anim: "normal", skipfx: false, confirm: false, cb: false, mobfast: true, reduce: false, mus: "auto", musv: 0.5, musdk: true, tips: true, tipd: {}, fxl: "auto", fxn: "auto", umnext: false, keys: {}, enh: null, dcard: null, ddeal: null, dscr: null, cscn: null };
 var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
 (function () {
   try {
     var s = JSON.parse(localStorage.getItem("realm-settings"));
     if (s) {
       if (typeof s.on === "boolean") SETST.on = s.on;
-      if (typeof s.vol === "number") SETST.vol = Math.max(0, Math.min(1, s.vol));
+      /* the volume starts at 20%; whoever still has the old start of 60% gets it once, own values stay */
+      if (typeof s.vol === "number" && (s.v20 || s.vol !== 0.6)) SETST.vol = Math.max(0, Math.min(1, s.vol));
       if (s.kinds && typeof s.kinds === "object") SETST.kinds = s.kinds;
       if (s.mob === "on" || s.mob === "off") SETST.mob = s.mob;
       if (MOBSIZEOK.indexOf(s.mobsz) >= 0) SETST.mobsz = s.mobsz;
@@ -52,7 +53,7 @@ var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
 })();
 function setSave() {
   try {
-    localStorage.setItem("realm-settings", JSON.stringify({ on: SETST.on, vol: SETST.vol, kinds: SETST.kinds, mob: SETST.mob, mobsz: SETST.mobsz, anim: SETST.anim, skipfx: SETST.skipfx, confirm: SETST.confirm, cb: SETST.cb, mobfast: SETST.mobfast, reduce: SETST.reduce, mus: SETST.mus, musv: SETST.musv, musdk: SETST.musdk, tips: SETST.tips, tipd: SETST.tipd, fxl: SETST.fxl, fxn: SETST.fxn, umnext: SETST.umnext, keys: SETST.keys, enh: SETST.enh, dcard: SETST.dcard, ddeal: SETST.ddeal, dscr: SETST.dscr, cscn: SETST.cscn }));
+    localStorage.setItem("realm-settings", JSON.stringify({ v20: 1, on: SETST.on, vol: SETST.vol, kinds: SETST.kinds, mob: SETST.mob, mobsz: SETST.mobsz, anim: SETST.anim, skipfx: SETST.skipfx, confirm: SETST.confirm, cb: SETST.cb, mobfast: SETST.mobfast, reduce: SETST.reduce, mus: SETST.mus, musv: SETST.musv, musdk: SETST.musdk, tips: SETST.tips, tipd: SETST.tipd, fxl: SETST.fxl, fxn: SETST.fxn, umnext: SETST.umnext, keys: SETST.keys, enh: SETST.enh, dcard: SETST.dcard, ddeal: SETST.ddeal, dscr: SETST.dscr, cscn: SETST.cscn }));
   } catch (e) {}
 }
 /* true when a sound of this kind may play now */

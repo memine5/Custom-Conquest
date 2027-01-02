@@ -1867,7 +1867,12 @@ body.mob.mobdock #rlbox{left:var(--dkl);top:var(--dkt);transform:none;width:var(
 #utip .efw{font-weight:700}
 .efbtn{min-height:44px;min-width:56px}.efpop button{width:100%;min-height:44px;margin-top:10px}
 .efpop{position:fixed;left:8px;right:8px;top:calc(var(--mobhdr,90px) + 6px);max-height:60vh;overflow:auto;z-index:60;background:#1d160c;color:#f6ecd6;border:2px solid #d9b45a;border-radius:10px;padding:6px 12px 12px}
-body:not(.mob):not(.inarena) .mapwrap:has(#handbar:not([hidden])) #efrow{bottom:calc(var(--hbc,0px) + 8px)}
 body.inarena #efrow{display:none}
 /* decorations of the decks on the banners of a big battle (998-deck-emblems) */
 .drban canvas.drem{background:radial-gradient(closest-side,rgba(255,240,208,.42),rgba(255,240,208,.2) 55%,rgba(255,240,208,0));flex:none;width:min(80%,260px);height:auto;display:block}
+
+/* the painted castle is the castle (998-castle-look, Request KY): its token is only the ring at its foot */
+.casttok circle{animation:none!important;stroke:none!important}
+.casttok .ctr,.casttok .ctr0{fill:none;stroke-linecap:round;opacity:0;pointer-events:none}.casttok .ctr{stroke-width:3.4px}.casttok .ctr0{stroke:#17121c;stroke-width:6px}
+.casttok.on .ctr,.casttok.on .ctr0,.casttok.fxtok .ctr,.casttok.fxtok .ctr0,.casttok.pkopt .ctr,.casttok.pkopt .ctr0,.casttok.pkatk .ctr,.casttok.pkatk .ctr0,.casttok.rfopt .ctr,.casttok.rfopt .ctr0,.casttok.rfsel .ctr,.casttok.rfsel .ctr0{opacity:1}
+.casttok.fxtok{filter:none;animation:none}.casttok.fxtok .ctr{stroke:#ffd84a}.casttok.pkopt .ctr,.casttok.pkatk .ctr{stroke:#fff}.casttok.rfopt .ctr{stroke:#7dffa0}.casttok.rfsel .ctr{stroke:#38e06a}

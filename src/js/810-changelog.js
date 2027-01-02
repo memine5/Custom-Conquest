@@ -13,8 +13,37 @@ var CLAREAS = {
 };
 var CHANGELOG = [
   {
-    v: 13,
+    v: 14,
     cur: true,
+    title: "Everything since the last merge",
+    areas: [
+      [
+        "map",
+        [
+          "With Enhanced visuals, the painted castle on the map is the castle. Click it, point at it or pick it for a card like any other unit. It gets its own ring and shakes when it is hit.",
+          "Dice are flat with a bold outline, each kind in its own shape. A rolled die whirls like a wheel while its number changes, then lands with a small bounce.",
+          "The unit menu stays closed where your units have just moved. Click the space or a stack to open it.",
+          "The row of active effects moves up and down with your hand.",
+        ],
+      ],
+      [
+        "misc",
+        [
+          "Menu buttons and selecting a space have a soft, dull sound in the material of each deck.",
+          "Sound effects start at 20% volume.",
+        ],
+      ],
+      [
+        "fixes",
+        [
+          "The built-in decks always come from the version you are playing. A browser with an older copy of the cards had missed changes like the Command card. Your own decks and cards stay.",
+        ],
+      ],
+    ],
+  },
+  {
+    v: 13,
+    cur: false,
     title: "Everything since the last merge",
     areas: [
       [

@@ -10,7 +10,7 @@ const node=()=>({connect(){},start(){nodes++},stop(){},frequency:par(),gain:par(
 w.AudioContext=function(){this.currentTime=0;this.sampleRate=8000;this.state='running';this.destination={};this.createGain=node;this.createOscillator=node;this.createBufferSource=node;this.createBiquadFilter=node;this.createDynamicsCompressor=node;this.createConvolver=node;this.createDelay=node;this.createWaveShaper=node;this.createBuffer=(c,n)=>({getChannelData:()=>new Float32Array(n)})};
 const R=w.RealmSettings,S=w.RealmSound;
 ok(!!R&&!!S,'settings and sound exist');
-ok(R.st.on===true&&R.st.vol===0.6,'sound starts on at volume 60%');
+ok(R.st.on===true&&R.st.vol===0.2,'sound starts on at volume 20%');
 w.document.getElementById('m-sand').click();
 const T=w.RealmFxTier;
 const play=(cid,at)=>{nodes=0;S.st.voice={};T.mapFx({cid,at:at||[0],k:1});return nodes};

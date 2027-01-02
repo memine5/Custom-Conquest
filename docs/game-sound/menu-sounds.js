@@ -36,7 +36,7 @@ D["ui-join"] = { T: 0.9, h: 0.05, hit: [[0.05, "wood", 0.6, { r: 0.8 }], g.step(
 D["ui-leave"] = { T: 0.8, h: 0.05, hit: [g.step(0.05, 0.7), g.step(0.2, 0.5), g.step(0.34, 0.35)], end: [[0.4, "wood", 0.4, { r: 0.7 }]] };
 D["ui-intro"] = { T: 2.6, h: 0.1, hit: [dr(0.1, 1, 50, 0.9), hn(0.1, 0.3, [147, 220], 0.9)], act: [dr(0.9, 0.8, 58), hn(1, 0.36, [196, 294], 1.1)], end: [[0.3, "cloth", 0.5, { r: 0.7 }], bell(1.2, 0.1, [587, 880], 0.12)] };
 D["ui-enter"] = { T: 1.2, h: 0.2, in: [[0, "~page", 0.7, { l: 0.3 }]], hit: [[0.2, "cloth", 0.6, { r: 1 }], dr(0.2, 0.7, 60)] };
-D["ui-pick"] = { T: 0.5, h: 0.03, hit: [[0.03, "lute", 0.24, { n: [587, 880], l: 0.35 }], [0.03, "tap", 0.3, { r: 1.3 }]] };
+D["ui-pick"] = { T: 0.5, h: 0.03, soft: 1400, hit: [[0.03, "lute", 0.24, { n: [587, 880], l: 0.35 }], [0.03, "tap", 0.3, { r: 1.3 }]] };
 D["ui-error"] = { T: 0.4, h: 0.02, hit: [[0.02, "knock", 0.5, { r: 0.66 }], [0.12, "knock", 0.4, { r: 0.58 }]] };
 
 /* the materials: c = a press, t = a tab, o = something opens, x = it closes (same parts, the other way round and softer) */
@@ -64,7 +64,10 @@ var MA = {
   forge: { c: [c1("clunk", 0.5, { r: 1.2, l: 0.16 }), c1("ping", 0.1, { r: 1.2, l: 0.15 })], t: [c1("latch", 0.5, { r: 1.3 })], o: [at(0.02, "latch", 0.5, { r: 1 }), at(0.07, "steam", 0.09, { l: 0.26 })], x: [at(0.02, "clang", 0.24, { r: 1.2, l: 0.2 }), at(0.02, "clunk", 0.5, { r: 0.9 })] },
   illusion: { c: [c1("fiddle", 0.16, { n: 587, l: 0.08 }), c1("tap", 0.4)], t: [c1("flick", 0.5, { r: 1.1 })], o: [at(0.02, "wood", 0.34, { r: 1.2 }), at(0.08, "cloth", 0.34, { r: 1.3, l: 0.25 }), at(0.2, "bell", 0.07, { n: [1319, 1760], sp: 0.04, l: 0.3 })], x: [at(0.02, "cloth", 0.3, { r: 1.1, l: 0.2 }), at(0.12, "wood", 0.4, { r: 1 })] }
 };
-var NAM = { c: ["click", 0.25], t: ["tab", 0.25], o: ["open", 0.5], x: ["close", 0.4] };
-for (k in MA) for (var j in NAM) D["ui-" + k + "-" + NAM[j][0]] = { T: NAM[j][1], h: 0.02, hit: MA[k][j] };
+var NAM = { c: ["click", 0.25, 950], t: ["tab", 0.25, 1100], o: ["open", 0.5, 1500], x: ["close", 0.4, 1300] };
+/* his wish: buttons are soft and dull, no metal and no ringing: what would ring becomes the same touch in wood or leather, bells an octave lower where something opens */
+var DULL = { gold: ["wood", 1.2, { r: 0.85, l: 0.16 }], ping: ["thump", 0.6], clang: ["wood", 1.4, { r: 0.6 }], latch: ["clunk", 0.9, { r: 0.8 }], metal: ["wood", 1, { r: 0.8 }], bell: ["tap", 3.4, { r: 0.7 }], crack: ["thump", 1.2], spk: ["puff", 1.4, { z: 0.25 }], glit: ["tap", 2.6, { r: 0.6 }], fiddle: ["pop", 1.3, { r: 0.7 }], flick: ["cloth", 0.8, { r: 1.5, l: 0.14 }] };
+function dull(L, j) { return sdFlat(L).map(function (e) { var q = DULL[e[1]]; if (e[1] === "bell" && (j === "o" || j === "x")) return [e[0], "bell", e[2], Object.assign({}, e[3], { n: e[3].n.map(function (f) { return f / 2; }) })]; return q && !((j === "o" || j === "x") && /crack|spk|glit|fiddle|flick/.test(e[1])) ? [e[0], q[0], e[2] * q[1], q[2] || {}] : e; }); }
+for (k in MA) for (var j in NAM) D["ui-" + k + "-" + NAM[j][0]] = { T: NAM[j][1], h: 0.02, soft: NAM[j][2], hit: dull(MA[k][j], j) };
 SDECK.units.looks = Object.keys(MA);
 })();

@@ -132,7 +132,7 @@ function figCrewArt(f) {
 }
 function figKey(f) {
   return (
-    "f|" + f.id + "|" + f.sh + "|" + f.col + figTag(f) + (f.st ? "|" + f.st : "") +
+    "f|" + f.id + "|" + f.sh + "|" + f.col + figTag(f) + (f.st ? "|" + f.st : "") + (f.bare ? "|b" : "") +
     (f.crew && f.crew.length
       ? "|" +
         f.crew
@@ -152,7 +152,7 @@ function figArt(f) {
   var K = figKit(),
     U = K.UNITART[f.id],
     s;
-  if (U.ct) return clKit().castleArt(f.id, f.st || "field", f.col);
+  if (U.ct) return clKit().castleArt(f.id, f.st || "field", f.col, f.bare);
   s = K.unitArt(f.id, f.col, f.sh);
   if (f.crew && f.crew.length) s = s.replace('<g class="k-crew"></g>', '<g class="k-crew">' + figCrewArt(f) + "</g>");
   /* the shape the Juggernaut is not in stays folded away (on the review page a style sheet does it) */
@@ -332,7 +332,7 @@ function figPlace(at, list, byRow) {
     return !e.fig;
   });
   rest.forEach(function (e, i) {
-    if (e.bx !== undefined) return;
+    if (e.bx !== undefined || e.ct) return;
     e.bx = c.p[0] + (i - (rest.length - 1) / 2) * 24;
     e.by = c.p[1] - 14;
   });
