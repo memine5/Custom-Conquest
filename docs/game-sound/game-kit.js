@@ -48,8 +48,26 @@ SB.grunt = function (c, o, q) { var t = q.at, l = q.l || 0.2, n = Array.isArray(
 SB.neigh = function (c, o, q) { var t = q.at, l = q.l || 0.55, f = q.n || 900; [1, 1.5].forEach(function (m, i) { sdPlayTone(c, o, { at: t, end: t + l, type: "sawtooth", vib: [15, f * 0.11], hz: [[t, f * 0.75 * m], [t + l * 0.18, f * m], [t + l * 0.6, f * 0.72 * m], [t + l, f * 0.45 * m]], fm: [[950, 3], [1900, 4]], g: [[t, 0], [t + 0.05, q.g * (i ? 0.25 : 0.6)], [t + l * 0.6, q.g * (i ? 0.12 : 0.4)], [t + l, 0]], pan: 0 }); }); };
 /* steam whistle: two tones, a breath of steam */
 SB.whistle = function (c, o, q) { var t = q.at, l = q.l || 0.5; [[q.n || 740, 1], [(q.n || 740) * 1.26, 0.7]].forEach(function (m) { sdTone(c, o, { at: t, end: t + l, type: "triangle", vib: [9, 8], hz: [[t, m[0] * 0.9], [t + 0.07, m[0]], [t + l, m[0] * 0.97]], g: [[t, 0], [t + 0.05, q.g * 0.35 * m[1]], [t + l * 0.8, q.g * 0.3 * m[1]], [t + l, 0]] }); }); SB.steam(c, o, { at: t, l: l, g: q.g * 0.14, hp: 1600, lp: 3800, k: 0.2, seed: q.seed }); };
+/* the blow of a boss: a hard knock, a dry crack, a deep drop (n = its lowest tone) that growls a little so that small speakers carry it too, and the room shaking for l seconds; c = how bright the knock is */
+SB.impact = function (c, o, q) { var t = q.at, l = q.l || 1.1, n = q.n || 40, g = q.g, w = sdNoise(c, 2, q.seed), k = q.c === undefined ? 1 : q.c;
+  sdPlay(c, o, w, { at: t, end: t + 0.05, hard: 2, f: [["bandpass", 1500, 0.6]], g: [[t, 0], [t + 0.001, 1.5 * g * k], [t + 0.035, 0]] });
+  sdPlay(c, o, w, { at: t, end: t + 0.24, off: 0.3, hard: 3, f: [["lowpass", [[t, 2600], [t + 0.07, 900], [t + 0.22, 200]], 0.8]], g: [[t, 0], [t + 0.002, 0.8 * g], [t + 0.06, 0.45 * g], [t + 0.22, 0]] });
+  sdTone(c, o, { at: t, end: t + 0.2, hard: 2, hz: [[t, 340], [t + 0.03, 150], [t + 0.19, 80]], g: [[t, 0], [t + 0.002, 0.9 * g], [t + 0.07, 0.4 * g], [t + 0.19, 0]] });
+  sdTone(c, o, { at: t, end: t + l, hard: 2.6, hz: [[t, n * 3.4], [t + 0.07, n * 1.5], [t + l * 0.5, n * 1.05], [t + l, n * 0.9]], g: [[t, 0], [t + 0.004, 0.95 * g], [t + l * 0.25, 0.5 * g], [t + l * 0.6, 0.16 * g], [t + l - 0.01, 0]] });
+  sdPlay(c, o, sdNoise(c, 2, q.seed + 3, 1), { at: t + 0.02, end: t + 0.02 + l, f: [["lowpass", [[t, 480], [t + l, 110]], 0.7]], g: [[t + 0.02, 0], [t + 0.05, 0.5 * g], [t + l * 0.4, 0.2 * g], [t + l, 0]] }); };
+/* low brass and strings at once, as in a film: n = root, l = length */
+SB.braam = function (c, o, q) { var t = q.at, l = q.l || 0.9, n = q.n || 55; [[1, 1, 0], [1.007, 0.8, -0.5], [1.498, 0.55, 0.5], [2.01, 0.5, 0.3], [2.985, 0.22, -0.3]].forEach(function (m) { sdPlayTone(c, o, { at: t, end: t + l, type: "sawtooth", hz: [[t, n * m[0] * 1.03], [t + 0.06, n * m[0]], [t + l, n * m[0] * 0.97]], lp: [[t, 260], [t + 0.05, 1500], [t + l * 0.45, 620], [t + l, 160]], g: [[t, 0], [t + 0.025, q.g * 0.5 * m[1]], [t + l * 0.35, q.g * 0.34 * m[1]], [t + l, 0]], pan: m[2] }); }); };
+/* what swells before it and breaks off: ends at its time, l seconds long */
+SB.rise = function (c, o, q) { var e = q.at, l = Math.min(q.l || 0.8, e - 0.01), t = e - l, n = q.n || 55, g = q.g;
+  sdPlay(c, o, sdNoise(c, 2, q.seed), { at: t, end: e, f: [["lowpass", [[t, 140], [t + l * 0.6, 320], [e, 1100]], 1.2]], g: [[t, 0], [t + l * 0.5, 0.18 * g], [t + l * 0.8, 0.5 * g], [e - 0.03, g], [e, 0]] });
+  [1, 1.01, 2.02].forEach(function (m, i) { sdPlayTone(c, o, { at: t, end: e, type: "sawtooth", hz: [[t, n * m], [e, n * m * 1.9]], lp: [[t, 150], [e, 800]], g: [[t, 0], [t + l * 0.6, 0.12 * g], [e - 0.03, 0.4 * g], [e, 0]], pan: [0, -0.5, 0.5][i] }); }); };
+/* makes an attack great: P = {n: root of the brass, w: weight, b: brass, r: how much swells before, c: brightness of the knock}; last = the last attack, with a far echo of the blow */
+function gsPunch(E, P, last) { var h = E.h, w = P.w * (last ? 1.15 : 1), o = Object.assign({}, E, { gap: 1 });
+  o.act = [E.act || [], [h - 0.13, "rise", 0.9 * P.r, { n: P.n, l: last ? 1 : 0.75 }]];
+  o.hit = [E.hit, [[h, "impact", 1.5 * w, { n: P.n * 0.72, l: last ? 1.5 : 1.15, c: P.c }], [h, "braam", 0.62 * P.b * (last ? 1.15 : 1), { n: P.n, l: last ? 1.3 : 0.95 }]]];
+  if (last) o.end = [E.end || [], [h + 0.34, "thunder", 0.34 * w, { r: 0.7, lp: 800, l: 0.9 }]]; return o; }
 /* brings a list to another speed: times, and how long the long ones are */
-function gsPace(L, k) { return sdFlat(L).map(function (e) { var o = e[3], x = o && o.l && (e[1][0] === "~" || /woosh|roll|beam|choir|fire|steam|slide|eye|horn|trem|buzz/.test(e[1])); return [Math.max(0, e[0] * k), e[1], e[2], x ? Object.assign({}, o, { l: Math.max(0.08, o.l * k) }) : o]; }); }
+function gsPace(L, k) { return sdFlat(L).map(function (e) { var o = e[3], x = o && o.l && (e[1][0] === "~" || /woosh|roll|beam|choir|fire|steam|slide|eye|horn|trem|buzz|rise/.test(e[1])); return [Math.max(0, e[0] * k), e[1], e[2], x ? Object.assign({}, o, { l: Math.max(0.08, o.l * k) }) : o]; }); }
 function gsAll(E, k) { var o = Object.assign({}, E, { T: E.T * k, h: (E.h || 0) * k }); ["in", "act", "hit", "end"].forEach(function (p) { if (E[p]) o[p] = gsPace(E[p], k); }); for (var i = 1; i < 5; i++) if (E["v" + i]) o["v" + i] = gsAll(E["v" + i], k); return o; }
 /* how fast a scene plays in a battle: want = index of GS.want (0 units, 1 elites and castles, 2 bosses); castles have no way to go; a last attack has GS.last more time */
 function gsQuick(hit, want, still, last) { return Math.max(1, ((still ? 0 : GS.in) + hit) / (GS.want[want] + (last ? GS.last : 0))); }

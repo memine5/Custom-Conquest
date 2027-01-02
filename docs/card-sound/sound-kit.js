@@ -8,6 +8,7 @@
      ch = a bed that is chopped, so many times a second.
    The four parts (start, action, hit, end) are mixed apart: the page can switch them off, in the game cards of others play only their hit.
    cut: [from, to] = nothing is heard outside these times.
+   gap: 1 = start and action fall almost silent just before the hit and stay low under it (the blows of the bosses).
    Every mix uses SD.v: another number = other pitches, sparks and stones. */
 var SD = { HIT: 0.96, LEN: 4.2, SR: 44100, clips: {}, on: {}, v: 0, parts: ["in", "act", "hit", "end"] }, SDECK = {};
 /* the same "chance" every time, so that a version always sounds the same */
@@ -31,6 +32,12 @@ function sdDesk(c, wet, bal, to) {
   sdDesk.d = 1; cv.buffer = b; w.gain.value = wet; m.connect(cv); cv.connect(w); bal = bal || [0, 0];
   var x = SDEQ.map(function (q, i) { var f = c.createBiquadFilter(); f.type = q[0]; f.frequency.value = q[1]; f.Q.value = q[2]; f.gain.value = q[3] - (i ? bal[0] : bal[1]); return f; }); m.connect(x[0]); w.connect(x[0]); x[0].connect(x[1]); x[1].connect(x[2]); x[2].connect(to || c.destination); return m;
 }
+var SDTOP = 4;
+/* the breath before a great blow: a dial that closes just before h, stays shut for the blow and opens again after it */
+function sdGap(c, E, p, to) { if (!E.gap || p === "end") return to;
+  /* the blow itself: its tallest peaks are rounded, so that it can be loud */
+  if (p === "hit") { var a = c.createGain(), w = c.createWaveShaper(), z = c.createGain(); a.gain.value = 1 / SDTOP; w.curve = sdCurve(1.4); w.oversample = "2x"; z.gain.value = SDTOP * 0.7; a.connect(w); w.connect(z); z.connect(to || c.destination); return a; }
+  var g = c.createGain(), h = E.h; sdLine(g.gain, [[Math.max(0, h - 0.1), 1], [Math.max(0.01, h - 0.055), 0.08], [h + 0.06, 0.08], [h + 0.4, 1]]); g.connect(to || c.destination); return g; }
 function sdPan(c, x, to) { var p = c.createStereoPanner(); if (Array.isArray(x)) sdLine(p.pan, x); else p.pan.value = x; p.connect(to); return p; }
 /* o = {at, end, f: filter type, hz: points, q, g: points, pan, rate, off, hard} */
 function sdPlay(c, out, buf, o) {
@@ -193,7 +200,7 @@ var SDWET = { in: 0.25, act: 0.22, hit: 0.34, end: 0.22 };
 function sdMix(E, deck) {
   var W = Object.assign({}, SDWET, (SDECK[deck] || {}).wet, E.wet), seed = 3; for (var i = 0, s = E.id || ""; i < s.length; i++) seed = (seed * 31 + s.charCodeAt(i)) % 99991; SD.deck = deck;
   return Promise.all(SD.parts.map(function (p, i) {
-    var L = E[p]; if (!L || !L.length) return null; var fn = typeof L === "function", c = sdOff(fn ? SD.LEN : sdEnd(L) + 0.25 + 1.1 * Math.min(1, W[p] * 2)); if (fn) L(c, sdDesk(c, W[p], SDBAL[deck + "/" + E.id])); else sdPart(c, sdDesk(c, W[p], SDBAL[deck + "/" + E.id]), L, seed + i * 17);
+    var L = E[p]; if (!L || !L.length) return null; var fn = typeof L === "function", c = sdOff(fn ? SD.LEN : sdEnd(L) + 0.25 + 1.1 * Math.min(1, W[p] * 2)); if (fn) L(c, sdDesk(c, W[p], SDBAL[deck + "/" + E.id])); else sdPart(c, sdDesk(c, W[p], SDBAL[deck + "/" + E.id], sdGap(c, E, p)), L, seed + i * 17);
     return c.startRendering();
   })).then(function (B) { if (E.cut) B = B.map(function (b) { return b && sdCut(b, E.cut); }); var o = {}; B.forEach(function (b, i) { if (b) o[SD.parts[i]] = b; }); return o; });
 }
@@ -216,7 +223,7 @@ function sdBounce(E, deck, only, h) {
   c = new OfflineAudioContext(h || 2, Math.ceil(n * SD.SR), SD.SR); to = c.destination;
   if (E.cut) { to = c.createGain(); to.gain.value = 0; to.gain.setValueCurveAtTime(sdCutCurve(E.cut, n), 0, n); to.connect(c.destination); }
   SD.parts.forEach(function (p, i) {
-    var L = E[p], m; if (!L || !L.length || (only && p !== only)) return; S.push(function () { m = sdDesk(c, W[p], SDBAL[deck + "/" + E.id], to); });
+    var L = E[p], m; if (!L || !L.length || (only && p !== only)) return; S.push(function () { m = sdDesk(c, W[p], SDBAL[deck + "/" + E.id], sdGap(c, E, p, to)); });
     if (typeof L === "function") return S.push(function () { L(c, m); });
     var r = sdVar(seed + i * 17); sdFlat(L).forEach(function (e, j) { var k = r(); S.push(function () { SD.deck = deck; if (SB[e[1]]) SB[e[1]](c, m, Object.assign({}, e[3], { at: e[0], g: e[2], seed: 1 + Math.floor(k * 9973) + j })); else sdClip(c, m, e, k); }); });
   });
