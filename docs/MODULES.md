@@ -298,7 +298,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-knocked-out.js` | 245 | Knocked out (Request JB) | doConcede, commit, log, fogged, hidU |
 | `998-capital-fall.js` | 114 | A capital falls (Request JB) |  |
 | `998-end-scene.js` | 172 | The end of the game (Request JB) |  |
-| `998-battle-drama.js` | 231 | Big battles (Request JB) | arenaOpen, bfxPlay, arHit, arDie |
+| `998-battle-drama.js` | 237 | Big battles (Request JB) | arenaOpen, bfxPlay, arHit, arDie |
 | `998-war-marks.js` | 144 | Marks of war (Request JB) | settle, drawTrapIcons, markTxt, snapshot |
 | `998-moments-sound.js` | 68 | Sounds of the big moments (Request JB) |  |
 | `998-map-marks.js` | 323 | Private marks on the map: the rules and the drawing (Request JC) | commit, trigTraps, render, markTxt, snapshot |
@@ -378,6 +378,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-effects-list.js` | 350 | Active effects list (Request KQ) | render |
 | `998-surge-ring.js` | 270 | The range of Storm surge travels with its unit (Request KS) | drawTokens |
 | `998-wind-routes.js` | 449 |  |  |
+| `998-deck-emblems.js` | 101 | The decorations of the decks' game screens as emblems (Request KU) |  |
 | `998-sound-mix.js` | 438 | High quality sounds |  |
 | `998-depths-gate.js` | 12 | Dungeon depths: the turn waits for the Leave / Go deeper choice (Request IN) | nextPhase |
 | `999-boot.js` | 71 | Boot: init + load saved game (must stay LAST) |  |

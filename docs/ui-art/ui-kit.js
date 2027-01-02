@@ -2,7 +2,7 @@
    UI[look] = {n name, w what it is, d = deck of its cards, f / fw / up letters of the titles, c = colours of the words {a titles, tx text, btn, tab, on tab that is open, st words on the strip, nx words on Next phase}, b / bd = rim and its shadow, g = calm ground of panels [top, bottom], dk = shade over the material for the top bar,
      mat(c, w, h) = the material fills a rectangle (the kit cuts it to shape), strip(c, w, h, a, t, X) = the hand area, tab(c, w, h, X, a, t) (ts = shadow of its words, bl = it blinks when clicked, X.bl = how far shut), btn(c, w, h, X, a, t, i),
      gd(c, w, h) = faint pattern on the calm grounds, back(c, w, h, e, a, t) = what looks out from behind a frame (both only if the look has them),
-     orn(c, w, h, a, t, X) = ornament of 92 x 52, or bar(c, w, h, a, t, X) = the deck's own bar with X.v = its value, bw = its width}.
+     orn(c, w, h, a, t, X) = ornament of 92 x 52, or bar(c, w, h, a, t, X) = the deck's own bar with X.v = its value, bw = its width, and em = its main piece alone, like an ornament}.
    uipaint(c, look, kind, w, h, a, t, X) draws one piece, its corner at 0, 0; a = how awake it is (0 still, 1 pointed at), t = seconds. It may stick out by UIM.
    kinds: strip, tab, btn, orn, bar, next (the same plate for every look), step (phase track, X.st 0 done, 1 now, 2 next), gold (X.col = kingdom), head (top bar), panel, pop, seat, half (battle window, X.s -1 left, 1 right), ground.
    uiskin(element, look, kind, X) puts the picture behind a real element and wakes it up when it is pointed at; nothing runs while nothing is touched. */

@@ -11,6 +11,10 @@ var gs = {
   step: function (t, g, z) { z = z || 1; return [[t, "dirt", 0.3 * g, { r: 1.25 - 0.25 * z, l: 0.2 }], [t, "thump", 0.26 * g * z, { r: 1.35 - 0.3 * z, l: 0.18 }]]; },
   /* n boots from a to b */
   steps: function (a, b, n, g, z) { var o = []; for (var i = 0; i < n; i++) o.push(gs.step(a + ((b - a) * i) / Math.max(1, n - 1), g * (i % 2 ? 0.8 : 1), z)); return o; },
+  /* on the beats of the animation: every other foot a little softer; a gallop = three hooves while the horse is down; wings */
+  feet: function (B, g, z) { return B.map(function (t, i) { return gs.step(t, g * (i % 2 ? 0.8 : 1), z); }); },
+  hooves: function (B, g, c) { return B.map(function (t) { return [0, 0.25, 0.48].map(function (d, j) { return gs.hoof(t + d * (c || 0.45), g * [1, 0.7, 0.8][j], 1 + 0.06 * j); }); }); },
+  wings: function (B, g, r) { return B.map(function (t) { return gs.flap(Math.max(0.1, t - 0.03), g, r); }); },
   hoof: function (t, g, r) { return [[t, "knock", 0.3 * g, { r: (r || 1) * 0.95, l: 0.12, lp: 1800 }], [t, "dirt", 0.22 * g, { r: (r || 1) * 1.1, l: 0.16 }]]; },
   /* a gallop: three beats and a breath */
   gallop: function (a, b, g, r) { var o = [], t = a, i = 0, c = 0.3 / (r || 1); while (t < b) { [0, 0.25, 0.48].forEach(function (d, j) { if (t + d * c < b) o.push(gs.hoof(t + d * c, g * [0.7, 0.8, 1][j], 1 + 0.06 * j)); }); t += c; i++; } return o; },
@@ -49,14 +53,14 @@ function gsPace(L, k) { return sdFlat(L).map(function (e) { var o = e[3], x = o 
 function gsAll(E, k) { var o = Object.assign({}, E, { T: E.T * k, h: (E.h || 0) * k }); ["in", "act", "hit", "end"].forEach(function (p) { if (E[p]) o[p] = gsPace(E[p], k); }); for (var i = 1; i < 5; i++) if (E["v" + i]) o["v" + i] = gsAll(E["v" + i], k); return o; }
 /* how fast a scene plays in a battle: want = index of GS.want (0 units, 1 elites and castles, 2 bosses); castles have no way to go; a last attack has GS.last more time */
 function gsQuick(hit, want, still, last) { return Math.max(1, ((still ? 0 : GS.in) + hit) / (GS.want[want] + (last ? GS.last : 0))); }
-/* the walk of a unit over n spaces: M = {go, run: fn(from, to) in real seconds, stop: fn(t)} */
-function gsWalk(M, n) { var L = (0.24 * n + 0.13 * (n - 1)) / GS.mv; L = Math.min(5, L); return { T: L + 0.4, h: 0, in: M.go || [], act: [M.run(0.05, L - 0.08)], end: [M.stop ? M.stop(L) : []] }; }
+/* the walk of a unit over n spaces: M = {go, run: fn(from, to, B) in real seconds, stop: fn(t)}; B = when its feet touch the ground or its wings beat down in the animation (step-times.js) */
+function gsWalk(M, n, id) { var L = (0.24 * n + 0.13 * (n - 1)) / GS.mv; L = Math.min(5, L); return { T: L + 0.4, h: 0, in: M.go || [], act: [M.run(0.05, L - 0.08, (GSSTEP[id] || [])[n - 1] || [])], end: [M.stop ? M.stop(L) : []] }; }
 /* adds one unit: w = index of GS.want, U = {atk: entry or list of entries, last, def, die, come, mv, ...abilities as in ABIL} */
 function gsUnit(id, w, U) {
   var D = SDECK.units.cards, still = U.still;
   ["atk", "last"].forEach(function (k) { if (!U[k]) return; var L = [].concat(U[k]).map(function (E) { return gsAll(E, 1 / gsQuick(E.h, w, still, k === "last")); }), E = L[0]; L.slice(1).forEach(function (q, i) { E["v" + (i + 1)] = q; }); D[id + "-" + k] = E; });
   if (U.def) D[id + "-def"] = gsAll(U.def, 1 / GS.fall); if (U.die) D[id + "-die"] = gsAll(U.die, 1 / GS.fall); if (U.come) D[id + "-come"] = gsAll(U.come, 1 / GS.come);
-  if (U.mv) { var M = gsWalk(U.mv, 1); for (var i = 2; i < 6; i++) M["v" + (i - 1)] = gsWalk(U.mv, i); D[id + "-mv"] = M; }
+  if (U.mv) { var M = gsWalk(U.mv, 1, id); for (var i = 2; i < 6; i++) M["v" + (i - 1)] = gsWalk(U.mv, i, id); D[id + "-mv"] = M; }
   for (var k in U.ab || {}) { var A = [].concat(U.ab[k]), E = A[0]; A.slice(1).forEach(function (q, i) { E["v" + (i + 1)] = q; }); D[id + "-" + k] = E; }
 }
 SDECK.units = { n: "Units", wet: { in: 0.16, act: 0.16, hit: 0.24, end: 0.2 }, cards: {} };

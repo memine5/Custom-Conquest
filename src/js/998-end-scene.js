@@ -92,7 +92,7 @@ function endBurst(S, x, y, r, col, dl, k) {
   });
   /* a shape of the winner's deck floats down out of the star */
   if (k) {
-    var gl = momGlyph(g, momDeck(k), 0, 0, Math.max(3, r * 0.075), Math.round(dl) + 7);
+    var gl = emStill(g, k, r * 0.7) || momGlyph(g, momDeck(k), 0, 0, Math.max(3, r * 0.075), Math.round(dl) + 7);
     gl.setAttribute("opacity", 0);
     momAnim(
       gl,

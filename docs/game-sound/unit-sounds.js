@@ -7,7 +7,7 @@ gsUnit("foot", 0, {
   def: { T: 0.9, h: 0.25, hit: [[0.25, "wood", 0.9, { r: 0.7 }], [0.25, "clang", 0.5, { r: 0.8, l: 0.35 }], [0.25, "thump", 0.5, { r: 1 }]], end: [[0.3, "grunt", 0.16, { n: 140, l: 0.13, o: 0.3 }]] },
   die: { T: 1.2, h: 0.03, hit: [[0.03, "grunt", 0.4, { n: [190, 105], l: 0.3, o: 1 }]], act: [[0.22, "wood", 0.3, { r: 1.1 }], g.fall(0.48, 1, 0.8), [0.5, "metal", 0.16, { r: 1, l: 0.4 }]], end: [[0.62, "ping", 0.3, { r: 0.85 }], [0.79, "ping", 0.18, { r: 0.95 }], [0.9, "ping", 0.11, { r: 1.02 }]] },
   come: { T: 1.1, h: 0.72, in: [g.steps(0.06, 0.56, 6, 1)], hit: [[0.72, "clang", 0.6, { r: 1.15, l: 0.3 }], [0.72, "ping", 0.4, { r: 1 }]], end: [g.step(0.88, 1.2), [0.9, "wood", 0.4, { r: 0.75 }], [0.9, "grunt", 0.3, { n: [140, 120], l: 0.16 }]] },
-  mv: { run: function (a, b) { return [g.steps(a, b, Math.max(2, Math.round((b - a) / 0.24) + 1), 1), [a, "~metal", 0.05, { l: b - a, r: 1.4 }]]; }, stop: function (t) { return [g.step(t, 1.3, 1.2), [t + 0.02, "wood", 0.2, { r: 0.8 }]]; } }
+  mv: { run: function (a, b, B) { return [g.feet(B, 1), [a, "~metal", 0.05, { l: b - a, r: 1.4 }]]; }, stop: function (t) { return [g.step(t, 1.3, 1.2), [t + 0.02, "wood", 0.2, { r: 0.8 }]]; } }
 });
 gsUnit("fighter", 0, {
   atk: { T: 2.4, h: 1.1, in: [[0.12, "neigh", 0.3, { l: 0.45 }], [0.3, "metal", 0.1, { r: 1.3, l: 0.3 }]], act: [g.gallop(0.56, 1.06, 1.1), g.air(1.06, 1, 0.24)], hit: [g.blow(1.1, 1.15, 1.2), g.steel(1.1, 1, 1.1), g.wood(1.1, 0.5, 1.2)], end: [g.gallop(1.65, 2.25, 0.4)] },
@@ -15,7 +15,7 @@ gsUnit("fighter", 0, {
   def: { T: 1, h: 0.3, in: [[0.02, "neigh", 0.5, { l: 0.5 }]], hit: [[0.3, "woosh", 0.5, { l: 0.2, a: 700, b: 300 }]], end: [g.hoof(0.62, 1.1), g.hoof(0.68, 0.9)] },
   die: { T: 1.3, h: 0.03, hit: [[0.03, "grunt", 0.36, { n: [180, 100], l: 0.3, o: 1 }], [0.05, "neigh", 0.34, { l: 0.5 }]], act: [g.gallop(0.34, 1.05, 0.7, 1.15)], end: [g.fall(0.48, 1, 0.9), [0.5, "metal", 0.3, { r: 1, l: 0.5 }], [0.6, "wood", 0.25, { r: 1 }]] },
   come: { T: 1.1, h: 0.88, in: [g.gallop(0.02, 0.5, 1)], act: [[0.5, "dirt", 0.5, { r: 0.8 }], [0.52, "neigh", 0.45, { l: 0.36 }]], hit: [g.hoof(0.88, 1.5), g.hoof(0.91, 1.2), [0.88, "thump", 0.4, { r: 0.95 }], [0.89, "metal", 0.16, { r: 1.3, l: 0.3 }]] },
-  mv: { go: [[0, "neigh", 0.16, { l: 0.35 }]], run: function (a, b) { return [g.gallop(a + 0.1, b, 1)]; }, stop: function (t) { return [[t, "dirt", 0.7, { r: 0.8 }], g.hoof(t + 0.05, 1.2), [t + 0.1, "breath", 0.3, { r: 0.7 }]]; } }
+  mv: { go: [[0, "neigh", 0.16, { l: 0.35 }]], run: function (a, b, B) { return [g.hooves(B, 1)]; }, stop: function (t) { return [[t, "dirt", 0.7, { r: 0.8 }], g.hoof(t + 0.05, 1.2), [t + 0.1, "breath", 0.3, { r: 0.7 }]]; } }
 });
 gsUnit("wizard", 0, {
   atk: { T: 2.1, h: 1.4, in: [[0.2, "~flame", 0.8, { l: 0.78, r: [0.8, 1.3], k: 0.8, x: 0.95 }], [0.22, "beam", 0.13, { l: 0.7, n: 262, up: 1, k: 0.9 }]], act: [[0.95, "woosh", 0.9, { l: 0.45, a: 300, b: 1100, k: 0.4 }], [0.95, "~flame", 0.9, { l: 0.44, r: 1.4, k: 0.2 }]], hit: [[1.4, "blast", 0.5, { z: 0.45 }], [1.4, "boom", 0.4, { r: 1.2 }]], end: [[1.44, "fire", 0.25, { l: 0.55 }]] },
@@ -31,7 +31,7 @@ gsUnit("rogue", 0, {
   def: { T: 0.8, h: 0.3, in: [[0.14, "puff", 0.5, { z: 0.35 }]], hit: [[0.3, "swish", 0.55, { r: 1 }], [0.3, "woosh", 0.5, { l: 0.2, a: 1200, b: 500, k: 0.2 }]], end: [g.step(0.56, 0.5, 0.6)] },
   die: { T: 1.3, h: 0.03, hit: [[0.03, "puff", 0.9, { z: 0.7 }], [0.03, "grunt", 0.2, { n: [200, 130], l: 0.18 }]], end: [[0.55, "ping", 0.34, { r: 1.05 }], [0.6, "ping", 0.3, { r: 1.25 }], [0.73, "ping", 0.14, { r: 1.15 }], [0.56, "clang", 0.16, { r: 1.5, l: 0.2 }]] },
   come: { T: 1.1, h: 0.68, in: [[0.03, "puff", 0.7, { z: 0.6 }]], act: [g.step(0.42, 0.7, 0.7)], hit: [[0.68, "metal", 0.35, { r: 1.7, l: 0.3 }], [0.68, "ping", 0.3, { r: 1.35 }], [0.75, "metal", 0.35, { r: 1.9, l: 0.3 }], [0.75, "ping", 0.3, { r: 1.5 }]] },
-  mv: { go: [[0.02, "puff", 0.3, { z: 0.3 }]], run: function (a, b) { return [g.steps(a + 0.05, b, Math.max(2, Math.round((b - a) / 0.15)), 0.55, 0.5), [a, "~cloth", 0.16, { l: b - a, r: 1.2 }]]; }, stop: function (t) { return [[t, "puff", 0.2, { z: 0.25 }]]; } },
+  mv: { go: [[0.02, "puff", 0.3, { z: 0.3 }]], run: function (a, b, B) { return [g.feet(B, 0.7, 0.55), [a, "~cloth", 0.09, { l: b - a, r: 1.2 }]]; }, stop: function (t) { return [[t, "puff", 0.2, { z: 0.25 }]]; } },
   ab: { stealth: [{ T: 1.6, h: 0.72, in: [[0.1, "cloth", 0.45, { r: 1, l: 0.4 }]], hit: [[0.72, "woosh", 0.8, { l: 0.5, a: 900, b: 260, k: 0.3 }], [0.6, "~whisper", 0.25, { l: 0.7 }]], end: [[1.15, "breath", 0.3, { r: 0.7 }]] }, { T: 1.6, h: 0.72, in: [[0.15, "leaf", 0.3], [0.52, "leaves", 0.5, { l: 0.5 }]], hit: [[0.76, "ping", 0.5, { r: 1.4 }], [0.76, "clang", 0.3, { r: 1.5, l: 0.2 }], [0.7, "fiddle", 0.16, { n: [520, 980], l: 0.22 }], [0.8, "grunt", 0.25, { n: [210, 260], l: 0.16 }]], end: [g.step(1, 0.6, 0.6)] }] }
 });
 gsUnit("priest", 0, {
@@ -40,7 +40,7 @@ gsUnit("priest", 0, {
   def: { T: 1, h: 0.3, in: [[0.02, "choir", 0.2, { l: 0.6, n: [440, 554] }]], hit: [[0.3, "bell", 0.3, { n: [880, 1319], sp: 0.01, l: 0.7 }], [0.3, "thump", 0.5, { r: 1.2 }]] },
   die: { T: 1.4, h: 0.1, hit: [[0.1, "beam", 0.4, { l: 0.9, n: 440, up: 1, k: 0.4 }], [0.1, "choir", 0.3, { l: 0.9, n: [440, 554, 659] }]], end: [[0.4, "bell", 0.12, { n: [880, 1109, 1319, 1760], sp: 0.12, l: 0.7 }], [0.7, "cloth", 0.2, { r: 1, l: 0.3 }]] },
   come: { T: 1.1, h: 0.72, in: [[0, "beam", 0.3, { l: 0.85, n: 330, k: 0.5 }], [0.05, "choir", 0.2, { l: 0.8, n: [330, 415, 494] }]], hit: [[0.72, "bell", 0.34, { n: [659, 988], sp: 0.02, l: 0.9 }], g.step(0.72, 0.5, 0.6)] },
-  mv: { run: function (a, b) { var o = [g.steps(a, b, Math.max(2, Math.round((b - a) / 0.3) + 1), 0.8, 0.7)]; for (var t = a + 0.15; t < b; t += 0.6) o.push([t, "wood", 0.25, { r: 0.9 }], [t + 0.05, "bell", 0.045, { n: [1319, 1760], sp: 0.1, l: 0.5 }]); return o; }, stop: function (t) { return [[t, "wood", 0.35, { r: 0.75 }], [t, "bell", 0.06, { n: [880], l: 0.6 }]]; } },
+  mv: { run: function (a, b, B) { var o = [g.feet(B, 0.8, 0.7)]; B.forEach(function (t, i) { if (i % 2 === 0) o.push([t, "wood", 0.25, { r: 0.9 }], [t + 0.05, "bell", 0.045, { n: [1319, 1760], sp: 0.1, l: 0.5 }]); }); return o; }, stop: function (t) { return [[t, "wood", 0.35, { r: 0.75 }], [t, "bell", 0.06, { n: [880], l: 0.6 }]]; } },
   ab: {
     mend: [{ T: 2.4, h: 1.74, in: [[0.15, "grunt", 0.25, { n: [180, 110], l: 0.25 }], g.blow(0.17, 0.5, 0.7), g.fall(0.6, 0.6, 0.7)], act: [[0.8, "beam", 0.3, { l: 0.95, n: 330, up: 1, k: 0.9 }], [0.85, "choir", 0.18, { l: 0.9, n: [330, 415, 494] }]], hit: [[1.74, "bell", 0.34, { n: [659, 831, 988, 1319], sp: 0.05, l: 1 }], [1.74, "chime", 0.3, { n: 1319 }]], end: [[1.85, "metal", 0.2, { r: 1.2, l: 0.3 }], [1.9, "grunt", 0.22, { n: [130, 165], l: 0.16 }]] },
       { T: 2.4, h: 1.3, in: [[0.15, "grunt", 0.25, { n: [180, 110], l: 0.25 }], g.blow(0.17, 0.5, 0.7), g.fall(0.6, 0.6, 0.7)], act: [[0.8, "beam", 0.26, { l: 0.5, n: 330, up: 1, k: 0.9 }]], hit: [[1.3, "bell", 0.2, { n: [494, 440, 370], sp: 0.11, l: 0.6 }], [1.3, "breath", 0.5, { r: 0.55 }]], end: [[1.65, "cloth", 0.25, { r: 0.8, l: 0.35 }]] }],
@@ -53,7 +53,7 @@ gsUnit("warship", 0, {
   def: { T: 1.1, h: 0.3, in: [[0.02, "~surf", 0.6, { l: 0.9, r: 1.3 }]], hit: [[0.3, "splash2", 0.6, { r: 1 }]], end: [[0.45, "creak", 0.35, { r: 0.8 }]] },
   die: { T: 1.5, h: 0.03, hit: [g.wood(0.03, 1.3, 0.6), [0.03, "crack", 0.6, { r: 0.7 }], [0.03, "sub", 0.5]], act: [[0.2, "creak", 0.5, { r: 0.55 }]], end: [[0.55, "splash", 0.7, { r: 0.75 }], [0.5, "~bubbles", 0.7, { l: 0.95 }]] },
   come: { T: 1.2, h: 0.7, in: [[0, "~surf", 0.9, { l: 0.75, r: 1.2, k: 0.6 }], [0.1, "creak", 0.3, { r: 0.8 }], [0.52, "splash2", 0.6, { r: 0.85 }]], hit: [g.cannon(0.7, 0.8, 0.5)], end: [[0.9, "cloth", 0.3, { r: 0.7 }]] },
-  mv: { go: [[0, "cloth", 0.4, { r: 0.6 }]], run: function (a, b) { return [[a, "~surf", 1, { l: b - a + 0.2, r: 1.15, k: 0.15 }], [a + 0.3, "creak", 0.3, { r: 0.7 }], b - a > 1.5 ? [[a + 1.5, "creak", 0.24, { r: 0.8 }]] : []]; }, stop: function (t) { return [[t, "splash2", 0.3, { r: 1 }]]; } },
+  mv: { go: [[0, "cloth", 0.4, { r: 0.6 }]], run: function (a, b, B) { return [[a, "~surf", 1, { l: b - a + 0.2, r: 1.15, k: 0.15 }], [0.3].concat(B).map(function (t, i) { return [[t, "creak", 0.3, { r: 0.7 + 0.08 * (i % 2) }], i ? [[t, "splash2", 0.2, { r: 0.9 }]] : []]; })]; }, stop: function (t) { return [[t, "splash2", 0.3, { r: 1 }]]; } },
   ab: { broadside: { T: 3.2, h: 1.56, in: [[0.1, "~surf", 0.35, { l: 2.8 }], g.steps(0.1, 0.7, 6, 0.7), [0.75, "creak", 0.5, { r: 0.65 }], [0.9, "clunk", 0.5, { r: 0.8 }]], act: [1.06, 1.18, 1.3, 1.42, 1.54].map(function (t, i) { return g.cannon(t, 0.55, 0.4 + 0.03 * i); }), hit: [1.56, 1.68, 1.8, 1.92, 2.04].map(function (t, i) { return [[t, "slam", 0.7, { r: 1.1 - 0.05 * i }], [t, "rock" + (1 + (i % 3)), 0.35], [t, "sub", 0.5, { l: 0.3 }]]; }), end: [[2.15, "pebbles", 0.35]] } }
 });
 gsUnit("monster", 0, {
@@ -62,7 +62,7 @@ gsUnit("monster", 0, {
   def: { T: 1, h: 0.3, hit: [[0.3, "wood", 1, { r: 0.55 }], [0.3, "clunk", 0.6, { r: 0.7 }], [0.3, "thump", 0.6]], end: [[0.4, "growl", 0.5, { r: 0.9, l: 0.6 }]] },
   die: { T: 1.3, h: 0.03, hit: [[0.06, "beast", 0.8, { r: 0.7 }]], act: [[0.35, "wood", 0.5, { r: 0.6 }]], end: [g.quake(0.6, 0.9, 1.1), g.fall(0.6, 1, 1.8)] },
   come: { T: 1.2, h: 0.55, in: [[0, "crack", 0.7, { r: 0.7 }], [0, "roll", 0.8, { l: 0.5 }], [0.1, "rock3", 0.5, { r: 0.8 }]], hit: [[0.55, "roar", 1, { r: 0.8 }]], end: [[0.3, "pebbles", 0.35], g.step(0.95, 1.2, 2)] },
-  mv: { run: function (a, b) { var o = [[a + 0.1, "growl", 0.22, { r: 0.8 }]], n = Math.max(2, Math.round((b - a) / 0.36)); for (var i = 0; i < n; i++) o.push(g.step(a + ((b - a) * i) / (n - 1), 1.3, 2.2)); return o; }, stop: function (t) { return [g.step(t, 1.5, 2.4), [t, "sub", 0.3, { l: 0.3 }]]; } },
+  mv: { run: function (a, b, B) { return [[a + 0.1, "growl", 0.22, { r: 0.8 }], g.feet(B, 1.3, 2.2)]; }, stop: function (t) { return [g.step(t, 1.5, 2.4), [t, "sub", 0.3, { l: 0.3 }]]; } },
   ab: { amok: { T: 2.9, h: 1.24, in: [[0.18, 0.28, 0.38, 0.48].map(function (t) { return [[t, "drum", 0.5, { n: 75, l: 0.25 }], [t, "thump", 0.4, { r: 0.8 }]]; }), [0.55, "roar", 0.9, { r: 0.75 }]], act: [[0.98, "rock2", 0.6, { r: 0.8 }], g.step(1, 1.3, 2), [1.12, "woosh", 0.8, { l: 0.2, a: 500, b: 180 }]], hit: [1.24, 1.36, 1.42, 1.5, 1.66].map(function (t, i) { return [g.blow(t, 0.9, 1.2), [t, "clang", 0.25, { r: 0.9 + 0.1 * i, l: 0.25 }]]; }), end: [g.fall(1.9, 0.6), g.fall(2.02, 0.5), g.quake(2.1, 0.8, 1), [2.3, "growl", 0.5, { r: 0.75 }]] } }
 });
 gsUnit("siege", 0, {
@@ -71,7 +71,7 @@ gsUnit("siege", 0, {
   def: { T: 0.9, h: 0.3, in: [[0.04, "~grind", 0.35, { l: 0.5, r: 1.1 }], [0.1, "creak", 0.4, { r: 0.8 }]], hit: [[0.3, "woosh", 0.5, { l: 0.2, a: 700, b: 300 }]], end: [[0.55, "clunk", 0.35, { r: 0.7 }]] },
   die: { T: 1.3, h: 0.03, hit: [g.wood(0.03, 1.2, 0.7), [0.03, "crack", 0.6, { r: 0.8 }]], act: [g.fall(0.42, 1, 1.4), g.wood(0.42, 0.7, 0.9), [0.45, "scrap", 0.3, { r: 0.9 }]], end: [[0.45, "~grind", 0.16, { l: 0.65, r: 0.9 }], [1.05, "wood", 0.25, { r: 0.8 }]] },
   come: { T: 1.1, h: 0.88, in: [[0.05, "wood", 0.5, { r: 0.6 }]], act: [g.ham(0.26, 0.9, 0.9), g.ham(0.41, 0.9, 1), g.ham(0.49, 0.8, 0.95), g.ham(0.57, 0.9, 1.05), [0.79, "clunk", 0.6, { r: 0.7 }]], hit: [g.ham(0.88, 1.4, 0.8), [0.88, "latch", 0.5, { r: 0.8 }]] },
-  mv: { run: function (a, b) { var o = [[a, "~grind", 0.3, { l: b - a + 0.1, r: 0.7, lp: 1800 }], [a, "roll", 0.7, { l: b - a + 0.1, k: 0.4 }]]; for (var t = a + 0.2; t < b; t += 0.55) o.push([t, "creak", 0.22, { r: 0.7 }], [t + 0.25, "wood", 0.2, { r: 0.6 }]); return o; }, stop: function (t) { return [[t, "clunk", 0.5, { r: 0.7 }], [t + 0.03, "creak", 0.25, { r: 0.6 }]]; } }
+  mv: { run: function (a, b, B) { var o = [[a, "~grind", 0.2, { l: b - a + 0.1, r: 0.7, lp: 1800 }], [a + 0.1, "creak", 0.2, { r: 0.7 }], [a, "roll", 0.5, { l: b - a + 0.1, k: 0.4 }]]; B.forEach(function (t, i) { o.push(i % 2 ? [t, "wood", 0.42, { r: 0.72 }] : [t, "wood", 0.5, { r: 0.6 }]); }); return o; }, stop: function (t) { return [[t, "clunk", 0.5, { r: 0.7 }], [t + 0.03, "creak", 0.25, { r: 0.6 }]]; } }
 });
 gsUnit("storm", 0, {
   atk: { T: 2.3, h: 1.15, in: [[0.1, "~wind", 1.6, { l: 1, r: [0.8, 1.5], k: 0.85 }], [0.3, "roll", 0.5, { l: 0.7 }]], act: [[0.9, "zap", 0.25, { r: 1.5, l: 0.15 }]], hit: [g.bolt(1.15, 1), g.bolt(1.42, 1.1, 0.9)], end: [[1.5, "~wind", 0.7, { l: 0.7, r: [1.2, 0.8] }]] },
@@ -88,6 +88,6 @@ gsUnit("dragon", 0, {
   def: { T: 1, h: 0.3, in: [g.flap(0.16, 1.2, 0.6)], hit: [[0.3, "slab", 0.5, { r: 1.1 }], [0.3, "thump", 0.7, { r: 0.9 }]], end: [[0.42, "growl", 0.55, { r: 0.8, l: 0.5 }]] },
   die: { T: 1.4, h: 0.03, hit: [[0.06, "roar", 0.7, { r: 0.65 }]], act: [g.flap(0.2, 1)], end: [g.quake(0.56, 0.9, 1.3), g.fall(0.56, 1, 1.7), [0.65, "fire", 0.3, { l: 0.7 }]] },
   come: { T: 1.2, h: 0.52, in: [[0, "woosh", 1.3, { l: 0.5, a: 1100, b: 240, k: 0.8 }], g.flap(0.3, 1.2)], hit: [g.quake(0.52, 0.8, 1)], end: [[0.72, "~torch", 1, { l: 0.34, r: 1.2, k: 0.2 }], [0.72, "roar", 0.6, { r: 0.95, l: 0.5 }]] },
-  mv: { run: function (a, b) { return [g.flaps(a + 0.1, Math.max(1, Math.round((b - a - 0.1) / 0.42)), 0.42, 1.3, 0.6), [a, "~wind", 1, { l: b - a, r: 1 }]]; }, stop: function (t) { return [g.fall(t, 0.9, 1.5)]; } }
+  mv: { run: function (a, b, B) { return [g.wings(B, 1.3, 0.6), [a, "~wind", 1, { l: b - a, r: 1 }]]; }, stop: function (t) { return [g.fall(t, 0.9, 1.5)]; } }
 });
 })();

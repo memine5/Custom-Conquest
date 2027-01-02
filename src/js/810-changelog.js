@@ -72,7 +72,7 @@ var CHANGELOG = [
           "New lobby rule, Battle forecast, off by default: aim units at an enemy space, or point at a declared battle in the Plan step of Combat, to read how the fight will probably end and about how many units you lose. It only knows what you can see.",
           "New button in a battle, Retreat line: your side fights on by itself and retreats once it is down to a number of units you set, or has lost a set part of them. You also pick the space. Only you can see it.",
           "Fight on can be locked: right-click it, press and hold it on a phone, or press W. Your side then fights on by itself until the battle is over. Press the lit button to unlock it.",
-          "Big battles open with each side’s banner. A battle is big with 50 units on both sides together, a castle, a boss or an elite.",
+          "Big battles open with each side’s banner. It carries the decoration of the side’s deck, like Blood’s eyes or Stone’s crane, and the decoration wakes up when the banners meet. A battle is big with 50 units on both sides together, a castle, a boss or an elite.",
           "The last kill of a big battle, and the death of any elite or boss, plays in slow motion.",
           "Big battles and captured castles leave a battlefield behind: scorched ground, broken weapons and the loser’s torn banner. It fades over 3 turns.",
           "Your illusory copies and your disguised or equipped units slide along when they move, instead of jumping to their new space.",

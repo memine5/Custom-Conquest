@@ -19071,7 +19071,7 @@ CMAP={"cells":[{"d":"M284.3 135.6L239.4 123.7L242.6 71.8L249.8 67.8L290.2 77.1L3
    UI[look] = {n name, w what it is, d = deck of its cards, f / fw / up letters of the titles, c = colours of the words {a titles, tx text, btn, tab, on tab that is open, st words on the strip, nx words on Next phase}, b / bd = rim and its shadow, g = calm ground of panels [top, bottom], dk = shade over the material for the top bar,
      mat(c, w, h) = the material fills a rectangle (the kit cuts it to shape), strip(c, w, h, a, t, X) = the hand area, tab(c, w, h, X, a, t) (ts = shadow of its words, bl = it blinks when clicked, X.bl = how far shut), btn(c, w, h, X, a, t, i),
      gd(c, w, h) = faint pattern on the calm grounds, back(c, w, h, e, a, t) = what looks out from behind a frame (both only if the look has them),
-     orn(c, w, h, a, t, X) = ornament of 92 x 52, or bar(c, w, h, a, t, X) = the deck's own bar with X.v = its value, bw = its width}.
+     orn(c, w, h, a, t, X) = ornament of 92 x 52, or bar(c, w, h, a, t, X) = the deck's own bar with X.v = its value, bw = its width, and em = its main piece alone, like an ornament}.
    uipaint(c, look, kind, w, h, a, t, X) draws one piece, its corner at 0, 0; a = how awake it is (0 still, 1 pointed at), t = seconds. It may stick out by UIM.
    kinds: strip, tab, btn, orn, bar, next (the same plate for every look), step (phase track, X.st 0 done, 1 now, 2 next), gold (X.col = kingdom), head (top bar), panel, pop, seat, half (battle window, X.s -1 left, 1 right), ground.
    uiskin(element, look, kind, X) puts the picture behind a real element and wakes it up when it is pointed at; nothing runs while nothing is touched. */
@@ -19170,6 +19170,13 @@ var rnd = KIT.rnd, up = fseg, S = KIT.seg, soft = "rgba(255,255,255,.28)";
 
 /* ---------- Arcana: the open spellbook ---------- */
 function corner(c, x, y, sx, sy, z) { c.save(); c.translate(x, y); c.scale(sx * z, sy * z); sfil(c, "M-3-3H24L17 6H8V17L-3 24Z", "#5a4fd6", 2.8); sfil(c, "M-1-1H18L14 3H4V12L-1 16Z", "#a99bff", 0); eoval(c, 4.4, 4.4, 2.4, 2.4, "#f7f3ff"); c.restore(); }
+/* the inkwell, u = how full */
+function inkwell(c, x, y, r, u, a, mv, t) {
+    var L = y + r - 3 - u * (2 * r - 9), i;
+    if (u > 0) sksoft(c, x, y, 40, "140,112,255", 0.35 + 0.6 * u); eoval(c, x, y, r + 2.6, r + 2.2, BA.o); eoval(c, x, y, r, r - 0.4, "#cfc6f7"); eoval(c, x, y + 1, r - 3.4, r - 4, "#8f85cc");
+    if (u > 0) { c.save(); c.beginPath(); c.ellipse(x, y + 1, r - 3, r - 3.6, 0, 0, 6.283); c.clip(); c.beginPath(); c.moveTo(x - r, y + r); for (i = 0; i <= 12; i++) c.lineTo(x - r + (2 * r * i) / 12, L + (1.2 + 2 * mv) * Math.sin(i * 0.9 + t * 7)); c.lineTo(x + r, y + r); c.closePath(); var g = c.createLinearGradient(0, L, 0, y + r); g.addColorStop(0, "#a78dff"); g.addColorStop(1, "#4a34d8"); c.fillStyle = g; c.fill(); [[-8, 6, 0], [6, 11, 1], [1, 1, 2]].forEach(function (q) { var v = a > 0 ? (t * 0.7 + q[2] * 0.33) % 1 : 0.4 + 0.2 * q[2]; if (y + r - 6 - v * 2 * r * u > L + 3) nqtw(c, x + q[0], y + r - 6 - v * 2 * r * u, 4.4, "#f4f0ff"); }); c.restore(); }
+    c.beginPath(); c.arc(x - 1, y, r - 6, 3.6, 4.5); c.lineWidth = 3.4; c.strokeStyle = "rgba(255,255,255,.85)"; c.stroke(); sfil(c, "M" + (x - 9) + " " + (y - r + 3) + "V" + (y - r - 4) + "H" + (x + 9) + "V" + (y - r + 3) + "Z", "#cfc6f7", 2.6); sfil(c, "M" + (x - 12) + " " + (y - r - 3) + "V" + (y - r - 8) + "H" + (x + 12) + "V" + (y - r - 3) + "Z", "#5a4fd6", 2.6);
+}
 UI.arcana = { n: "Arcana", d: "arcana", f: "MedievalSharp", rgb: "140,112,255", b: "#a99bff", bd: "#5a4fd6", g: ["#231c52", "#151033"], dk: "rgba(22,16,58,.34)", c: { a: "#cbbcff", tx: "#eae5ff", btn: "#2c2390", tab: "#efeaff", on: "#2c2390", st: "#f4f0ff", nx: "#ffffff" },
   w: "Your hand lies on the open pages of the spellbook. Tabs are ribbon bookmarks, buttons are lilac paper with metal corners. The inkwell holds your mana and glows brighter the fuller it is.",
   mat: function (c, w, h) { c.fillStyle = skgrad(c, h, ["#4a3fd0", "#342bae", "#282089"]); c.fillRect(0, 0, w, h); c.save(); c.globalAlpha = 0.5; uirep(w, 118, function (x, q, i) { aqrune(c, i * 3 + 2, x + q / 2, h / 2, Math.min(1.5, h / 30), 0.4, 1, { c: "#7f72ee", h: "#7f72ee", d: "#3a31b6" }); }); c.restore(); },
@@ -19184,11 +19191,9 @@ UI.arcana = { n: "Arcana", d: "arcana", f: "MedievalSharp", rgb: "140,112,255", 
   tab: function (c, w, h, X, a, t) { var d = X.on ? 7 : 2 + 2 * a, P = [[0, -3], [w, -3], [w, h + d], [w / 2, h + d - 7], [0, h + d]]; skfill(c, P, 0, X.on ? skgrad(c, h, ["#ffffff", "#ddd2ff"]) : skgrad(c, h, [mapMix("#5247dc", "#6257e2", a), "#342bae"]), 3.2); skline(c, [[4, 1], [4, h - 3]], X.on ? "#a99bff" : "#8f84ff", 2); skline(c, [[w - 4, 1], [w - 4, h - 3]], X.on ? "#a99bff" : "#8f84ff", 2); },
   btn: function (c, w, h, X, a, t) { if (a > 0) uiglow(c, w, h, "140,112,255", a); skfill(c, skrim(w, h, 11, 1, 4, { cut: 2 }), 0, skgrad(c, h, ["#ffffff", mapMix("#d9cdfa", "#efe8ff", a)]), 3); corner(c, 1, 1, 1, 1, 0.55); corner(c, w - 1, 1, -1, 1, 0.55); corner(c, 1, h - 1, 1, -1, 0.55); corner(c, w - 1, h - 1, -1, -1, 0.55); },
   bw: 186, bar: function (c, w, h, a, t, X) {
-    var m = X.max || 100, u = Math.max(0, Math.min(1, X.v / m)), x = 31, y = h / 2 + 3, r = 23, L = y + r - 3 - u * (2 * r - 9), mv = Math.max(X.mv || 0, a), i;
+    var m = X.max || 100, u = Math.max(0, Math.min(1, X.v / m)), x = 31, y = h / 2 + 3, r = 23, mv = Math.max(X.mv || 0, a);
     sfil(c, "M" + (x + 8) + " " + (y - 12) + "H" + (w - 12) + "L" + (w - 3) + " " + y + "L" + (w - 12) + " " + (y + 14) + "H" + (x + 8) + "Z", "#241c6e", 3); sfil(c, "M" + (x + 18) + " " + (y - 9) + "H" + (w - 14) + "L" + (w - 12) + " " + (y - 6) + "H" + (x + 20) + "Z", "#4a3fd0", 0);
-    if (u > 0) sksoft(c, x, y, 40, "140,112,255", 0.35 + 0.6 * u); eoval(c, x, y, r + 2.6, r + 2.2, BA.o); eoval(c, x, y, r, r - 0.4, "#cfc6f7"); eoval(c, x, y + 1, r - 3.4, r - 4, "#8f85cc");
-    if (u > 0) { c.save(); c.beginPath(); c.ellipse(x, y + 1, r - 3, r - 3.6, 0, 0, 6.283); c.clip(); c.beginPath(); c.moveTo(x - r, y + r); for (i = 0; i <= 12; i++) c.lineTo(x - r + (2 * r * i) / 12, L + (1.2 + 2 * mv) * Math.sin(i * 0.9 + t * 7)); c.lineTo(x + r, y + r); c.closePath(); var g = c.createLinearGradient(0, L, 0, y + r); g.addColorStop(0, "#a78dff"); g.addColorStop(1, "#4a34d8"); c.fillStyle = g; c.fill(); [[-8, 6, 0], [6, 11, 1], [1, 1, 2]].forEach(function (q) { var v = a > 0 ? (t * 0.7 + q[2] * 0.33) % 1 : 0.4 + 0.2 * q[2]; if (y + r - 6 - v * 2 * r * u > L + 3) nqtw(c, x + q[0], y + r - 6 - v * 2 * r * u, 4.4, "#f4f0ff"); }); c.restore(); }
-    c.beginPath(); c.arc(x - 1, y, r - 6, 3.6, 4.5); c.lineWidth = 3.4; c.strokeStyle = "rgba(255,255,255,.85)"; c.stroke(); sfil(c, "M" + (x - 9) + " " + (y - r + 3) + "V" + (y - r - 4) + "H" + (x + 9) + "V" + (y - r + 3) + "Z", "#cfc6f7", 2.6); sfil(c, "M" + (x - 12) + " " + (y - r - 3) + "V" + (y - r - 8) + "H" + (x + 12) + "V" + (y - r - 3) + "Z", "#5a4fd6", 2.6);
+    inkwell(c, x, y, r, u, a, mv, t);
   } };
 
 /* ---------- Oath: the golden altar ---------- */
@@ -19259,6 +19264,18 @@ UI.eclipse = { n: "Eclipse", d: "eclipse", f: "'Cinzel Decorative'", fw: "900", 
     for (i = -4; i <= 4; i++) { var p = at(i), z = i ? 6 : 8.4; tastar(c, p[0], p[1], z + 3, BA.o); tastar(c, p[0], p[1], z, i ? "#fff" : E.hi); } p = at(v); if (v >= 0) SKH.sun(c, p[0], p[1] - 1, 11.5 + a, { e: Math.max(a, X.mv || 0), l: X.l || [0, 0], t: a * t, ray: 0.95, dk: 0 }); else SKH.moon(c, p[0], p[1] - 1, 13 + a, { e: Math.max(a, X.mv || 0), l: X.l || [0, 0] });
   } };
 Object.keys(EC[0]).forEach(function (k) { if (k !== "m") Object.defineProperty(UI.eclipse, k, { get: function () { return ecc()[k]; }, enumerable: true }); }); Object.defineProperty(UI.eclipse, "c", { get: function () { return UI.eclipse.cs[UI.eclipse.v ? 1 : 0]; }, enumerable: true }); UI.eclipse.dk = "rgba(20,8,24,.42)";
+/* em(c, w, h, a, t, X) = the main piece of a bar alone, 92 x 52 like an ornament (banners of a big battle, 998-deck-emblems.js in the game). X.n = Night */
+UI.arcana.em = function (c, w, h, a, t) { inkwell(c, 46, 30, 23, 0.3 + 0.6 * a, a, a, t); };
+UI.oath.em = function (c, w, h, a, t) { var u = 0.12 + 0.8 * a + 0.06 * a * Math.sin(t * 5); if (a > 0) sksoft(c, 46, 24, 46, "255,222,130", 0.8 * a); [-1, 1].forEach(function (s) { ohwing(c, 46 + s * 8, 33, 0.68, s, u, 1); }); ohhalo(c, 46, 17 - 7 * a - 1.5 * a * Math.sin(t * 3), 17 + 3 * a, 1, 0.36); };
+UI.pact.em = function (c, w, h, a, t) {
+  sfil(c, "M10 1H82V47H10Z", skgrad(c, h, ["#fffaea", "#f0ddb0"]), 3); [[13, 44], [22, 30]].forEach(function (q) { skline(c, [[20, q[0]], [20 + q[1], q[0]]], "#a88ab4", 2.6); }); [1, 48].forEach(function (y) { drr(c, 4, y - 5, 84, 10, 5); c.fillStyle = "#efdfba"; c.fill(); c.lineWidth = 3; c.strokeStyle = BA.o; c.stroke(); });
+  if (a > 0) sksoft(c, 60, 30, 40, "232,140,255", a); ptwax(c, 60, 30, 15, mapMix("#b153c9", "#ee8cff", 0.7 * a)); ptfly(c, 62 - 30 * a, 24 - 14 * a - 2 * a * Math.sin(t * 4), 0.55 + 0.35 * a, 0.3 - 0.5 * a, a > 0 ? 0.55 + 0.45 * Math.cos(t * 9) : 0.9);
+};
+UI.chord.em = function (c, w, h, a, t) {
+  if (a > 0) sksoft(c, 46, 27, 50, "255,226,120", 0.7 * a); skfill(c, uirim(-2, 1, 96, 50, 13, 1.2, 9, { cut: 5 }), 0, skgrad(c, h, ["#fff7dd", "#ecd49c"]), 3.2); for (var i = 0; i < 5; i++) skline(c, [[5, 12 + i * 7], [87, 12 + i * 7]], a > 0.5 ? "#c9820e" : "#7d5a32", 1.8); SKH.clef(c, 17, 27, 0.98, "#43260f");
+  ["b", "r", "g"].forEach(function (q, i) { munote(c, 38 + i * 18, 34 - i * 5 - 8 * a * Math.max(0, Math.sin(t * 7 - i * 1.1)), 0.86, 1, q, 0, 1); });
+};
+UI.eclipse.em = function (c, w, h, a, t, X) { if (a > 0) sksoft(c, 46, 27, 44, X.n ? "190,208,255" : "255,200,90", 0.7 * a); SKH[X.n ? "moon" : "sun"](c, 46, 27, X.n ? 25 : 19, { e: a, l: [0, 0], t: a * t, ray: 0.95, dk: 0 }); };
 Object.assign(UIH, { halo: halo, wax: wax, marble: marble, brass: brass, grad2: skgrad2 });
 })();
 
@@ -21023,6 +21040,60 @@ function sdClips(D) { var c = sdOff(1); return Promise.all(Object.keys(D).map(fu
 /* an entry by its card (or draw, disc, pick) and version */
 function sdEntry(deck, id, v) { var D = SDECK[deck]; if (!D) return null; var E = id === "draw" || id === "disc" || id === "pick" ? D[id] : D.cards[id]; if (!E) return null; if (v && E["v" + v]) E = E["v" + v]; E.id = id + (v || ""); return E; }
 
+/* made by scripts/make-step-times.js from the move animations: when something touches the ground or a wing beats down, per number of spaces */
+var GSSTEP = {
+  foot: [[0.331],[0.331,0.666,0.997,1.329],[0.331,0.666,0.997,1.329,1.663,1.994,2.326],[0.331,0.666,0.997,1.329,1.663,1.994,2.326,2.66,2.991,3.326,3.657],[0.331,0.666,0.997,1.329,1.663,1.994,2.326,2.66,2.991,3.326,3.657,3.989,4.323,4.654]],
+  fighter: [[0.446],[0.446,1.194],[0.446,1.194,1.943,2.691],[0.446,1.194,1.943,2.691,3.44],[0.446,1.194,1.943,2.691,3.44,4.186]],
+  rogue: [[0.171,0.397],[0.397,0.66,0.923,1.189,1.451],[0.397,0.66,0.923,1.189,1.451,1.717,1.98,2.243,2.509],[0.397,0.66,0.923,1.189,1.451,1.717,1.98,2.243,2.509,2.771,3.037,3.3,3.563],[0.397,0.66,0.923,1.189,1.451,1.717,1.98,2.243,2.509,2.771,3.037,3.3,3.563,3.829,4.091,4.357,4.62]],
+  priest: [[0.449],[0.449,0.897,1.346],[0.449,0.897,1.346,1.794,2.243],[0.449,0.897,1.346,1.794,2.243,2.691,3.143,3.591],[0.449,0.897,1.346,1.794,2.243,2.691,3.143,3.591,4.04,4.489]],
+  warship: [[],[],[1.38],[1.38,2.763],[1.38,2.763,4.143]],
+  monster: [[],[0.529,1.057],[0.529,1.057,1.583,2.111],[0.529,1.057,1.583,2.111,2.64,3.169],[0.529,1.057,1.583,2.111,2.64,3.169,3.697,4.223]],
+  siege: [[0.391],[0.391,0.78,1.171,1.56],[0.391,0.78,1.171,1.56,1.951,2.343],[0.391,0.78,1.171,1.56,1.951,2.343,2.731,3.123,3.511],[0.391,0.78,1.171,1.56,1.951,2.343,2.731,3.123,3.511,3.903,4.294,4.683]],
+  dragon: [[0.474],[0.409,1.42],[0.409,1.42,2.363],[0.409,1.42,2.363,3.309],[0.409,1.42,2.363,3.309,4.254]],
+  general: [[0.429],[0.429,0.854,1.283],[0.429,0.854,1.283,1.709,2.137,2.566],[0.429,0.854,1.283,1.709,2.137,2.566,2.991,3.42],[0.429,0.854,1.283,1.709,2.137,2.566,2.991,3.42,3.846,4.274,4.703]],
+  raider: [[0.411],[0.411,1.103],[0.411,1.103,1.794,2.483],[0.411,1.103,1.794,2.483,3.174],[0.411,1.103,1.794,2.483,3.174,3.866,4.554]],
+  infiltrator: [[0.206,0.537],[0.231,0.537,0.897,1.257,1.554],[0.231,0.537,0.897,1.257,1.614,1.974,2.334],[0.231,0.537,0.897,1.257,1.614,1.974,2.334,2.691,3.051,3.411],[0.231,0.537,0.897,1.257,1.614,1.974,2.334,2.691,3.051,3.411,3.769,4.129,4.489]],
+  lich: [[0.371],[0.371,0.743,1.114,1.486],[0.371,0.743,1.114,1.486,1.857,2.229,2.6],[0.371,0.743,1.114,1.486,1.857,2.229,2.6,2.971,3.343,3.714],[0.371,0.743,1.114,1.486,1.857,2.229,2.6,2.971,3.343,3.714,4.086,4.457]],
+  hydra: [[0.083],[0.857],[0.857,1.711],[0.857,1.711,2.566,3.38],[0.857,1.711,2.566,3.42,4.257]],
+  chimera: [[0.497],[0.497,1.351],[0.497,1.351,2.206],[0.497,1.351,2.206,3.063],[0.497,1.351,2.206,3.063,3.917,4.771]],
+  juggernaut: [[0.429],[0.429,0.854,1.283],[0.429,0.854,1.283,1.709,2.137,2.566],[0.429,0.854,1.283,1.709,2.137,2.566,2.991,3.42],[0.429,0.854,1.283,1.709,2.137,2.566,2.991,3.42,3.846,4.274,4.703]],
+  abomination: [[],[0.6,1.197],[0.6,1.197,1.797,2.394],[0.6,1.197,1.797,2.394,2.994,3.591],[0.6,1.197,1.797,2.394,2.994,3.591,4.191,4.789]],
+  gskel: [[0.36],[0.36,0.717,1.077,1.437],[0.36,0.717,1.077,1.437,1.794,2.154,2.514],[0.36,0.717,1.077,1.437,1.794,2.154,2.514,2.871,3.231,3.591],[0.36,0.717,1.077,1.437,1.794,2.154,2.514,2.871,3.231,3.591,3.949,4.309,4.669]],
+  ggolem: [[],[0.597,1.197],[0.597,1.197,1.794,2.394],[0.597,1.197,1.794,2.394,2.991,3.591],[0.597,1.197,1.794,2.394,2.991,3.591,4.189]],
+  gspider: [[0.143,0.206,0.26,0.334,0.411,0.486,0.543],[0.209,0.28,0.343,0.411,0.486,0.56,0.634,0.709,0.783,0.86,0.934,1.009,1.083,1.16,1.231,1.309,1.383,1.457,1.511,1.577],[0.209,0.28,0.343,0.411,0.486,0.56,0.634,0.709,0.783,0.86,0.934,1.009,1.083,1.16,1.231,1.309,1.383,1.457,1.531,1.609,1.68,1.757,1.831,1.906,1.98,2.057,2.129,2.206,2.28,2.354,2.429,2.506,2.56,2.626],[0.209,0.28,0.343,0.411,0.486,0.56,0.634,0.709,0.783,0.86,0.934,1.009,1.083,1.16,1.231,1.309,1.383,1.457,1.531,1.609,1.68,1.757,1.831,1.906,1.98,2.057,2.129,2.206,2.28,2.354,2.429,2.506,2.58,2.654,2.729,2.803,2.88,2.954,3.029,3.103,3.177,3.251,3.329,3.403,3.477,3.551,3.617,3.674],[0.209,0.28,0.343,0.411,0.486,0.56,0.634,0.709,0.783,0.86,0.934,1.009,1.083,1.16,1.231,1.309,1.383,1.457,1.531,1.609,1.68,1.757,1.831,1.906,1.98,2.057,2.129,2.206,2.28,2.354,2.429,2.506,2.58,2.654,2.729,2.803,2.88,2.954,3.029,3.103,3.177,3.251,3.329,3.403,3.477,3.551,3.626,3.7,3.777,3.851,3.926,4,4.074,4.151,4.226,4.3,4.374,4.451,4.523,4.6,4.674,4.723]],
+  gghost: [[0.206],[1.223],[1.223,2.04,2.56],[1.223,2.04,2.857],[1.223,2.04,2.857,3.671,4.489]],
+  gslime: [[],[0.871],[0.934,1.866],[0.771,1.543,2.314,3.086],[0.82,1.637,2.457,3.277,4.094]],
+  gmimic: [[],[0.871],[0.7,1.4,2.1],[0.771,1.543,2.314,3.086],[0.703,1.403,2.106,2.809,3.511,4.211]],
+  ggoblin: [[0.237,0.471],[0.237,0.471,0.709,0.946,1.18,1.417],[0.237,0.471,0.709,0.946,1.18,1.417,1.654,1.889,2.126,2.363,2.597],[0.237,0.471,0.709,0.946,1.18,1.417,1.654,1.889,2.126,2.363,2.597,2.834,3.071,3.306,3.543],[0.237,0.471,0.709,0.946,1.18,1.417,1.654,1.889,2.126,2.363,2.597,2.834,3.071,3.306,3.543,3.78,4.014,4.251,4.489,4.723]],
+  goblin: [[0.237,0.471],[0.237,0.471,0.709,0.946,1.18,1.417],[0.237,0.471,0.709,0.946,1.18,1.417,1.654,1.889,2.126,2.363,2.597],[0.237,0.471,0.709,0.946,1.18,1.417,1.654,1.889,2.126,2.363,2.597,2.834,3.071,3.306,3.543],[0.237,0.471,0.709,0.946,1.18,1.417,1.654,1.889,2.126,2.363,2.597,2.834,3.071,3.306,3.543,3.78,4.014,4.251,4.489,4.723]],
+  gwolf: [[],[0.691],[0.691,1.546,2.4],[0.691,1.546,2.4,3.257],[0.691,1.546,2.4,3.257,4.111]],
+  gsentry: [[0.471],[0.471,0.946,1.417],[0.471,0.946,1.417,1.889,2.363],[0.471,0.946,1.417,1.889,2.363,2.834,3.306],[0.471,0.946,1.417,1.889,2.363,2.834,3.306,3.78,4.251]],
+  swolf: [[],[0.691],[0.691,1.546,2.4],[0.691,1.546,2.4,3.257],[0.691,1.546,2.4,3.257,4.111]],
+  sbear: [[],[0.64,1.283],[0.64,1.283,1.923],[0.64,1.283,1.923,2.566,3.206],[0.64,1.283,1.923,2.566,3.206,3.846,4.489]],
+  sjaguar: [[],[0.717,1.437],[0.717,1.437,2.154],[0.717,1.437,2.154,2.871,3.591],[0.717,1.437,2.154,2.871,3.591,4.309]],
+  seagle: [[0.206],[0.343,1.503],[0.343,1.729],[0.343,1.729,3.109],[0.343,1.729,3.109,4.489]],
+  firstguardian: [[],[0.529,1.057],[0.529,1.057,1.586,2.114],[0.529,1.057,1.586,2.114,2.643,3.171],[0.529,1.057,1.586,2.114,2.643,3.171,3.7,4.229]],
+  abvessel: [[0.263],[0.343,0.791,1.32],[0.343,0.791,1.32,1.849,2.377],[0.343,0.791,1.32,1.849,2.377,2.903,3.431],[0.343,0.791,1.32,1.849,2.377,2.903,3.431,3.96,4.489]],
+  abmanif: [[0.198,0.398],[0.198,0.398,0.598,0.795,0.995,1.195,1.395,1.595],[0.198,0.398,0.598,0.795,0.995,1.195,1.395,1.595,1.795,1.992,2.192,2.392,2.592],[0.198,0.398,0.598,0.795,0.995,1.195,1.395,1.595,1.795,1.992,2.192,2.392,2.592,2.792,2.992,3.189,3.389,3.589],[0.198,0.398,0.598,0.795,0.995,1.195,1.395,1.595,1.795,1.992,2.192,2.392,2.592,2.792,2.992,3.189,3.389,3.589,3.789,3.989,4.189,4.386,4.586,4.786]],
+  stone: [[],[0.529,1.057],[0.529,1.057,1.586,2.114],[0.529,1.057,1.586,2.114,2.643,3.171],[0.529,1.057,1.586,2.114,2.643,3.171,3.7,4.229]],
+  sleet: [[0.3],[0.343,1.497],[0.343,1.497,2.56],[0.343,1.497,2.691,3.643],[0.343,1.497,2.691,3.889]],
+  spark: [[0.117],[0.783],[0.789,1.563,2.311],[0.789,1.563,2.343,3.114],[0.789,1.563,2.343,3.123,3.903]],
+  nature: [[],[0.529,1.057],[0.529,1.057,1.583,2.111],[0.529,1.057,1.583,2.111,2.64,3.169],[0.529,1.057,1.583,2.111,2.64,3.169,3.697,4.223]],
+  forge: [[],[0.529,1.057],[0.529,1.057,1.586,2.114],[0.529,1.057,1.586,2.114,2.643,3.171],[0.529,1.057,1.586,2.114,2.643,3.171,3.7,4.229]],
+  illusion: [[0.371],[0.371,0.743,1.114,1.486],[0.371,0.743,1.114,1.486,1.857,2.229,2.6],[0.371,0.743,1.114,1.486,1.857,2.229,2.6,2.971,3.343,3.714],[0.371,0.743,1.114,1.486,1.857,2.229,2.6,2.971,3.343,3.714,4.086,4.457]],
+  fate: [[0.477],[0.477,1.111,1.429,1.589],[0.477,1.111,1.429,1.589,1.749,1.906,2.066,2.223,2.383,2.54],[0.477,1.111,1.429,1.589,1.749,1.906,2.066,2.223,2.383,2.54,2.857,3.017],[0.477,1.111,1.429,1.589,1.749,1.906,2.066,2.223,2.383,2.54,2.857,3.017,3.969,4.289,4.446]],
+  momentum: [[],[0.666,1.329],[0.666,1.329,1.994],[0.666,1.329,1.994,2.66,3.326],[0.666,1.329,1.994,2.66,3.326,3.989,4.654]],
+  blood: [[],[0.914],[0.914,1.829],[0.914,1.829,2.743],[0.914,1.829,2.743,3.657]],
+  greed: [[],[0.529,1.057],[0.529,1.057,1.586,2.114],[0.529,1.057,1.586,2.114,2.643,3.171],[0.529,1.057,1.586,2.114,2.643,3.171,3.7,4.229]],
+  undead: [[0.529],[0.529,1.057,1.586],[0.529,1.057,1.586,2.114,2.643],[0.529,1.057,1.586,2.114,2.643,3.171,3.7],[0.529,1.057,1.586,2.114,2.643,3.171,3.7,4.229,4.757]],
+  stars: [[0.18,0.42],[0.42,0.7,0.983,1.263,1.511],[0.42,0.7,0.983,1.263,1.543,1.823,2.103,2.383,2.623],[0.42,0.7,0.983,1.263,1.543,1.823,2.103,2.383,2.666,2.946,3.226,3.506],[0.42,0.7,0.983,1.263,1.543,1.823,2.103,2.383,2.666,2.946,3.226,3.506,3.786,4.069,4.349,4.629]],
+  beast: [[],[0.529,1.057],[0.529,1.057,1.586,2.114],[0.529,1.057,1.586,2.114,2.643,3.171],[0.529,1.057,1.586,2.114,2.643,3.171,3.7,4.229]],
+  chord: [[0.529],[0.529,1.503],[0.529,1.586,2.56],[0.529,1.586,2.643,3.617],[0.529,1.586,2.643,3.7,4.674]],
+  eclipse: [[0.571],[0.571,1.143],[0.571,1.143,1.714,2.286],[0.571,1.143,1.714,2.286,2.857,3.429],[0.571,1.143,1.714,2.286,2.857,3.429,4,4.571]],
+  oath: [[],[0.529,1.057],[0.529,1.057,1.586,2.114],[0.529,1.057,1.586,2.114,2.643,3.171],[0.529,1.057,1.586,2.114,2.643,3.171,3.7,4.229]],
+  pact: [[],[1.057],[1.057,2.114],[1.057,2.114,3.171],[1.057,2.114,3.171,4.229]]
+};
+
 /* ===== Sounds of the game itself: units, battles, dice (after docs/card-sound/sound-kit.js, same lists of events) =====
    SDECK.units.cards["<unit>-<what>"], what =
      atk attack (v1 to v3 = school or shape), last = last attack, def = the block or dodge when it is missed (its h = when the blow would land),
@@ -21036,6 +21107,10 @@ var gs = {
   step: function (t, g, z) { z = z || 1; return [[t, "dirt", 0.3 * g, { r: 1.25 - 0.25 * z, l: 0.2 }], [t, "thump", 0.26 * g * z, { r: 1.35 - 0.3 * z, l: 0.18 }]]; },
   /* n boots from a to b */
   steps: function (a, b, n, g, z) { var o = []; for (var i = 0; i < n; i++) o.push(gs.step(a + ((b - a) * i) / Math.max(1, n - 1), g * (i % 2 ? 0.8 : 1), z)); return o; },
+  /* on the beats of the animation: every other foot a little softer; a gallop = three hooves while the horse is down; wings */
+  feet: function (B, g, z) { return B.map(function (t, i) { return gs.step(t, g * (i % 2 ? 0.8 : 1), z); }); },
+  hooves: function (B, g, c) { return B.map(function (t) { return [0, 0.25, 0.48].map(function (d, j) { return gs.hoof(t + d * (c || 0.45), g * [1, 0.7, 0.8][j], 1 + 0.06 * j); }); }); },
+  wings: function (B, g, r) { return B.map(function (t) { return gs.flap(t, g, r); }); },
   hoof: function (t, g, r) { return [[t, "knock", 0.3 * g, { r: (r || 1) * 0.95, l: 0.12, lp: 1800 }], [t, "dirt", 0.22 * g, { r: (r || 1) * 1.1, l: 0.16 }]]; },
   /* a gallop: three beats and a breath */
   gallop: function (a, b, g, r) { var o = [], t = a, i = 0, c = 0.3 / (r || 1); while (t < b) { [0, 0.25, 0.48].forEach(function (d, j) { if (t + d * c < b) o.push(gs.hoof(t + d * c, g * [0.7, 0.8, 1][j], 1 + 0.06 * j)); }); t += c; i++; } return o; },
@@ -21074,14 +21149,14 @@ function gsPace(L, k) { return sdFlat(L).map(function (e) { var o = e[3], x = o 
 function gsAll(E, k) { var o = Object.assign({}, E, { T: E.T * k, h: (E.h || 0) * k }); ["in", "act", "hit", "end"].forEach(function (p) { if (E[p]) o[p] = gsPace(E[p], k); }); for (var i = 1; i < 5; i++) if (E["v" + i]) o["v" + i] = gsAll(E["v" + i], k); return o; }
 /* how fast a scene plays in a battle: want = index of GS.want (0 units, 1 elites and castles, 2 bosses); castles have no way to go; a last attack has GS.last more time */
 function gsQuick(hit, want, still, last) { return Math.max(1, ((still ? 0 : GS.in) + hit) / (GS.want[want] + (last ? GS.last : 0))); }
-/* the walk of a unit over n spaces: M = {go, run: fn(from, to) in real seconds, stop: fn(t)} */
-function gsWalk(M, n) { var L = (0.24 * n + 0.13 * (n - 1)) / GS.mv; L = Math.min(5, L); return { T: L + 0.4, h: 0, in: M.go || [], act: [M.run(0.05, L - 0.08)], end: [M.stop ? M.stop(L) : []] }; }
+/* the walk of a unit over n spaces: M = {go, run: fn(from, to, B) in real seconds, stop: fn(t)}; B = when its feet touch the ground or its wings beat down in the animation (step-times.js) */
+function gsWalk(M, n, id) { var L = (0.24 * n + 0.13 * (n - 1)) / GS.mv; L = Math.min(5, L); return { T: L + 0.4, h: 0, in: M.go || [], act: [M.run(0.05, L - 0.08, (GSSTEP[id] || [])[n - 1] || [])], end: [M.stop ? M.stop(L) : []] }; }
 /* adds one unit: w = index of GS.want, U = {atk: entry or list of entries, last, def, die, come, mv, ...abilities as in ABIL} */
 function gsUnit(id, w, U) {
   var D = SDECK.units.cards, still = U.still;
   ["atk", "last"].forEach(function (k) { if (!U[k]) return; var L = [].concat(U[k]).map(function (E) { return gsAll(E, 1 / gsQuick(E.h, w, still, k === "last")); }), E = L[0]; L.slice(1).forEach(function (q, i) { E["v" + (i + 1)] = q; }); D[id + "-" + k] = E; });
   if (U.def) D[id + "-def"] = gsAll(U.def, 1 / GS.fall); if (U.die) D[id + "-die"] = gsAll(U.die, 1 / GS.fall); if (U.come) D[id + "-come"] = gsAll(U.come, 1 / GS.come);
-  if (U.mv) { var M = gsWalk(U.mv, 1); for (var i = 2; i < 6; i++) M["v" + (i - 1)] = gsWalk(U.mv, i); D[id + "-mv"] = M; }
+  if (U.mv) { var M = gsWalk(U.mv, 1, id); for (var i = 2; i < 6; i++) M["v" + (i - 1)] = gsWalk(U.mv, i, id); D[id + "-mv"] = M; }
   for (var k in U.ab || {}) { var A = [].concat(U.ab[k]), E = A[0]; A.slice(1).forEach(function (q, i) { E["v" + (i + 1)] = q; }); D[id + "-" + k] = E; }
 }
 SDECK.units = { n: "Units", wet: { in: 0.16, act: 0.16, hit: 0.24, end: 0.2 }, cards: {} };
@@ -21167,7 +21242,8 @@ var B = {
   /* 0 = yours, 1 = you took it, 2 = of two others */
   capital: Object.assign(fall([hn(1.95, 0.3, [220, 262], 0.4), hn(2.3, 0.3, [208, 247], 0.4), hn(2.65, 0.34, [147, 175], 0.9)]), { v1: fall([hn(1.95, 0.34, [294, 370], 0.3), hn(2.2, 0.36, [392, 494], 0.3), hn(2.5, 0.44, [294, 440, 587], 1), [2.5, "cym", 0.2, { l: 1 }]]), v2: fall([hn(1.95, 0.24, [262, 330], 0.5), hn(2.4, 0.24, [196, 294], 0.9)]) }),
   out: { T: 3, h: 0.1, hit: [hn(0.1, 0.44, [147, 175], 1.1), dr(0.1, 0.9, 45, 1)], act: [hn(1.1, 0.44, [110, 131], 1.5), dr(1.1, 0.9, 42, 1)], end: [[1.4, "cloth", 0.5, { r: 0.6 }], bell(2, 0.16, [147], 0, 1)] },
-  clash: { T: 1.8, h: 0.5, in: [wsh(0.24, 0.26, 1.2, 400, 1700, 0.9), [0.2, "cloth", 0.6]], hit: [dr(0.5, 1.4, 44, 1), [0.5, "slam", 0.9, { r: 0.7 }], g.steel(0.5, 1, 1.4), [0.5, "gong2", 0.5, { r: 0.8 }], low(0.5, 1)], end: [hn(0.7, 0.3, [147, 220], 0.7)] },
+  /* two blades crash: two clangs a hair apart and a clear ring of steel lead, the drum lies underneath */
+  clash: { T: 1.8, h: 0.5, in: [wsh(0.24, 0.26, 1.1, 400, 1700, 0.9), [0.2, "cloth", 0.5]], hit: [[0.5, "clang", 1.5, { r: 1.14, l: 0.4 }], [0.512, "clang", 1.1, { r: 0.84, l: 0.5 }], [0.5, "ping", 0.9, { r: 1.02, l: 0.5 }], [0.5, "metal", 0.5, { r: 1.25, l: 0.5 }], [0.5, "bell", 0.34, { n: [1174, 1188, 1655, 2210], sp: 0, l: 0.72, s: 0.002 }], dr(0.5, 0.52, 44, 0.8), low(0.5, 0.34)], end: [hn(0.85, 0.26, [147, 220], 0.6)] },
   blow: { T: 1.6, h: 0.05, hit: [[0.05, "slam", 1.2, { r: 0.55 }], [0.05, "thunder", 0.8, { r: 0.8 }], low(0.05, 1.4, 1.1), [0.05, "boom", 0.4, { r: 0.7 }]], act: [[0.15, "slide", 0.1, { l: 0.6, a: 196, b: 49, w: "sine" }]], end: [[0.3, "breath", 0.5, { r: 0.4 }]] },
   win: { T: 4, h: 0.1, hit: [dr(0.1, 0.9, 62), hn(0.1, 0.34, [262, 330], 0.2)], act: [hn(0.34, 0.34, [330, 392], 0.2), hn(0.58, 0.36, [392, 523], 0.2), dr(0.82, 1.2, 55, 1), hn(0.82, 0.44, [262, 392, 523, 659], 1.9), [0.82, "cym", 0.34, { l: 1.6 }], [0.9, "choir", 0.3, { l: 1.9, n: [262, 330, 392, 523] }]], end: [bell(1.3, 0.16, [1047, 1319, 1568, 2093], 0.12), bell(2.1, 0.12, [1568, 2093], 0.14), dr(2.6, 0.8, 62)] },
   lose: { T: 3.4, h: 0.1, hit: [hn(0.1, 0.38, [233, 277], 0.6), dr(0.1, 0.8, 50)], act: [hn(0.8, 0.38, [208, 247], 0.6), hn(1.5, 0.42, [147, 175], 1.5), dr(1.5, 0.9, 44, 1)], end: [bell(1.5, 0.16, [147, 220], 0, 1.5), [2, "~wind", 0.5, { l: 1, r: 0.6 }]] },
@@ -21328,7 +21404,11 @@ const at = (n, w) => { const p = MAPQ.C[n].p, W = w || 230; return [p[0] - W / 2
     E("star", "The Fallen Star", "It falls and hits the marked space.", F([31], {}, { b: [{ k: "crater", c: 31 }] }, { box: at(31, 260), T: 0.15, t0: 1.2 })), E("winds", "The Great Winds", "Wind tunnels and slipstreams open.", { a: {}, b: { w: [{ k: "wind", c: [30, 31, 32] }, { k: "wind", c: [30, 42, 41] }] }, q: [31, 30, 32, 42, 41], box: BIG, T: 1, t0: 0.6 }), E("blood", "The Blood Moon", "The moon rises in the sea.", { a: {}, b: { moon: 1 }, box: [60, 20, 820, 615], T: 1.6 }), E("fog", "The Great Fog", "Fog rolls over the land.", F([29, 30, 42, 31, 43, 44, 32], {}, { fog: [29, 30, 31, 32, 42, 43, 44] }, { box: BIG, T: 2 })), E("gates", "The Open Gates", "Two portals open.", F([30, 44], {}, { b: [{ k: "gate", c: 30, o: "#8be04e" }, { k: "gate", c: 44, o: "#a99bff" }] }, { box: BIG, T: 0.4, t0: 0.8 })),
     E("goblin", "The Treasure Goblin", "It giggles and runs.", { box: at(43), a: {}, b: {}, u: [[43, "goblin", 0, 6, 0.31]] }), E("goblin-s", "The goblin runs away", "", { box: at(43), a: {}, b: {}, u: [[43, "goblin", 0, 6, 0.31]] }), E("boss", "A Boss Awakens", "Drums, then its roar.", { box: at(43, 260), a: {}, b: {}, u: [[43, "stone", 0, 4, 0.5]] }), E("sky", "The Burning Sky", "The sky turns red and the first meteors fall.", F([31], {}, { b: [{ k: "meteor", c: 31 }] }, { box: at(31, 260), t0: 1 })), E("sky-s", "A meteor shower hits", "", { box: at(31, 260), a: { b: [{ k: "meteor", c: 31 }] }, b: {}, T: 0.2, t0: 0.5 }), E("hoard", "The Drowned Hoard", "Treasure rises from the sea.", F([93], {}, { b: [{ k: "hoard", c: 93 }] }, { box: at(93, 260), t0: 0.8 }))] });
   const Q = (k, n, w, o, v) => T("mom-" + k, n, w, o, v), mm = (k, a) => () => sndPlay("mom-" + k, 0, () => MOMSND[k](a));
-  GT.L.push({ d: "moments", n: "Big moments", c: [Q("capital", "Your capital falls", "Cracks, stone, then sinking horns.", mm("capital", "old")), Q("capital", "You take a capital", "The same fall, then your horns rise.", mm("capital", "new"), 1), Q("capital", "Another capital falls", "Seen by everyone else.", mm("capital", "x"), 2), Q("out", "A kingdom is out", "Two low horns.", mm("out")), Q("clash", "A big battle begins", "The two banners meet.", mm("banner", 500)), Q("blow", "The last blow", "The final hit of a big battle.", mm("blow", 1)), Q("win", "You win the game", "", () => SNDUI.win()), Q("lose", "You lose the game", "", () => SNDUI.lose()), Q("fireworks", "Fireworks", "Over the winner.", mm("fire", [500, 1150, 1450]))] });
+  /* the two banners of a big battle with the decorations of their decks, in the times of the game (998-battle-drama): off at 0.25 s, they meet at 0.5 s */
+  const banS = () => { stage("dark"); const c = $("fr").getContext("2d"), S = [["blood", "Crimson Court", "#c23a32"], ["stone", "Granite Hold", "#d07a2a"]], ease = (u) => u * u * (3 - 2 * u), way = (q) => q < 0 ? 1.05 : q < 0.255 ? 1.05 - 1.08 * Math.pow(q / 0.255, 2.2) : q < 0.36 ? -0.03 * (1 - (q - 0.255) / 0.105) : q < 1.14 ? 0 : 1.05 * Math.pow((q - 1.14) / 0.36, 2);
+    const draw = (t) => { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 1280, 960); const q = t - 0.25, u = way(q); if (q > 1.5) return; S.forEach((z, i) => { c.setTransform(2, 0, 0, 2, 2 * (i * 320 + (i ? 1 : -1) * 320 * u), 0); const g = c.createLinearGradient(0, 0, 320, 480); g.addColorStop(0, mapMix(z[2], "#120c06", 0.22)); g.addColorStop(1, mapMix(z[2], "#120c06", 0.52)); c.fillStyle = g; c.fillRect(0, 0, 320, 480); c.lineWidth = 4; c.strokeStyle = "#e8c06a"; c.strokeRect(2, 2, 316, 476); sksoft(c, 160, 200, 120, "255,240,208", 0.4); c.save(); c.translate(160 - 46 * 2.3, 200 - 26 * 2.3); c.scale(2.3, 2.3); const a = ease(Math.max(0, Math.min(1, (q - 0.25) / 0.28))); UI[z[0]].orn(c, 92, 52, a, 0.4 + Math.max(0, q - 0.25), { l: [0, 0] }); c.restore(); c.font = "800 27px Cinzel, serif"; c.textAlign = "center"; c.fillStyle = "#fff6e0"; c.fillText(z[1], 160, 320); c.textAlign = "left"; });
+      const f = (q - 0.24) / 0.42; if (f > 0 && f < 1) { c.setTransform(2, 0, 0, 2, 0, 0); c.globalAlpha = f < 0.15 ? f / 0.15 : 1 - (f - 0.15) / 0.85; sksoft(c, 320, 240, 150 + 75 * f, "255,236,180", 1); c.globalAlpha = 1; } }; return { q: 1, sc: { draw }, len: 1.9 }; };
+  GT.L.push({ d: "moments", n: "Big moments", c: [Q("capital", "Your capital falls", "Cracks, stone, then sinking horns.", mm("capital", "old")), Q("capital", "You take a capital", "The same fall, then your horns rise.", mm("capital", "new"), 1), Q("capital", "Another capital falls", "Seen by everyone else.", mm("capital", "x"), 2), Q("out", "A kingdom is out", "Two low horns.", mm("out")), Object.assign(Q("clash", "A big battle begins", "The two banners meet: two blades crash and ring, the drum underneath.", mm("banner", 500)), { s: banS }), Q("blow", "The last blow", "The final hit of a big battle.", mm("blow", 1)), Q("win", "You win the game", "", () => SNDUI.win()), Q("lose", "You lose the game", "", () => SNDUI.lose()), Q("fireworks", "Fireworks", "Over the winner.", mm("fire", [500, 1150, 1450]))] });
   const U = (k, n, w, o, v) => T(k, n, w, o, v), ph = (k, n) => U("turn-" + k, n + " phase", "The drum marks the phase, with a hint of what it is about.", () => SNDUI.phase(n));
   GT.L.push({ d: "turns", n: "Turns", c: [U("turn-horn", "A new turn", "The horn: your turn.", () => SNDUI.turn()), ph("income", "Income"), ph("draw", "Draw"), ph("move", "Move"), ph("combat", "Combat"), ph("conquest", "Conquest"), ph("recruit", "Recruit"), U("turn-unlock", "You unlock again", "Locking in plays the sound of your deck, as on the Card sounds page.", () => SNDUI.unlock()), U("turn-other", "Another player is ready", "", () => SNDUI.otherLock()), U("turn-ally", "An alliance is offered", "", () => SNDUI.ally()), U("turn-vote", "Vote to end the game", "", () => SNDUI.vote()), U("turn-latch", "Fight on is locked", "", () => SNDUIM.latch()), U("turn-unlatch", "Fight on is unlocked", "", () => SNDUIM.unlatch())] });
   GT.L.push({ d: "gold", n: "Gold", c: [["1 or 2 gold", 2], ["3 to 5 gold", 5], ["6 to 20 gold", 15], ["21 gold and more", 60]].map(([n, a], v) => U("gold-up", "You get " + n, "The ringing coin with the faint chain.", () => SNDUI.goldUp(a), v)).concat([U("gold-pay", "You pay", "One coin on the table.", () => SNDUI.goldDown()), U("gold-bet", "You win a small bet", "", () => SNDUI.bet("s")), U("gold-bet", "You win a good bet", "", () => SNDUI.bet("m"), 1), U("gold-bet", "You win a big bet", "", () => SNDUI.bet("l"), 2)]) });
