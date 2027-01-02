@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%TITLE%</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%TITLE%</title>%FONTS%
 <style>
 body{margin:0;background:#1d2530;color:#eef;font:16px/1.4 system-ui,sans-serif}#scene{position:fixed;left:0;top:0;width:640px;height:480px;overflow:hidden;background:#7fae62;z-index:2}#scene.wet{background:#3f86b0}#scene.dark{background:#20262e}
 #scene>*{position:absolute;left:0;top:0;width:100%;height:100%}#scene>img{width:auto;height:auto;max-width:none}#scene svg{overflow:hidden}#say{display:grid;place-content:center;text-align:center;font:700 38px/1.25 system-ui,sans-serif;padding:40px;box-sizing:border-box}
@@ -17,12 +17,15 @@ var SDCLIPS=%CLIPS%;
 </script><script>
 /* The list of what can be heard (GT.L), each with its scene and the list of sounds with their times; times in real seconds of the game */
 const $=i=>document.getElementById(i),MED={castle:50,storm:44,dragon:46,monster:34,warship:40,siege:40},MW=1160,A1="#3f8fe0",A2="#d8574d",GT={L:[]},UC=SDECK.units.cards;
-const nm=i=>(UNITART[i].n||i).replace(/^The /,""),isC=i=>!!UNITART[i].ct,isB=i=>!!UNITART[i].bs,isE=i=>!!UNITART[i].e||i==="abomination",zz=i=>isB(i)?BZ:isE(i)&&!isC(i)?ELZ:1,wet=(...a)=>a.some(i=>i==="warship"||i==="maelstrom"),want=i=>isB(i)?2:isE(i)||isC(i)?1:0;
+const nm=i=>(UNITART[i].n||i).replace(/^The /,""),isC=i=>!!UNITART[i].ct,isB=i=>!!UNITART[i].bs,isE=i=>!!UNITART[i].e||i==="abomination",zz=i=>isB(i)?BZ:isE(i)&&!isC(i)?ELZ:UNITART[i].gu?GSIZE[10]:1,wet=(...a)=>a.some(i=>i==="warship"||i==="maelstrom"),want=i=>isB(i)?2:isE(i)||isC(i)?1:0;
 const box=(im,B)=>{im.src=MAPI;im.style.cssText=`width:${MW/B[2]*640}px;left:${-B[0]/B[2]*640}px;top:${-B[1]/B[2]*640}px`};
 const stage=(c,map)=>{$("scene").className=c||"";$("mapi").style.display=map?"":"none";$("say").textContent="";$("fig").replaceChildren();for(const k of["bk","fr"]){$(k).width=1280;$(k).height=960}};
-const fightS=(a,d,res,v,last)=>{stage("fight"+(wet(a,d)?" wet":""));const o={a,d,n:1,ca:A1,cd:A2,za:zz(a),zd:zz(d),va:v,vd:0,res},K=last?LAST[a]:ATK[a],A=K.vs?K.vs[v]:K,q=gsQuick(A.hit,want(a),isC(a),last),sc=(last?lastScene:atkScene)($("fig"),$("fr"),o);return{q,sc,hit:A.hit/q,len:sc.len/q}};
-const comeS=id=>{stage("",1);const C=COME[id],at=C.sea?[1040,190]:[395,640],w=isB(id)||isC(id)?320:230,h=w*.75,B=[Math.min(at[0]-w/2,MW-w),Math.max(0,at[1]-h*.8),w,h];box($("mapi"),B);$("fig").setAttribute("viewBox",B.join(" "));const sc=comeScene($("fig"),$("bk"),$("fr"),{box:B,at},{id,c:A1,n:1,wb:0,big:id in MED,z:isB(id)?.5/.27:isE(id)?.387/.27:0});return{q:GS.come,sc,len:(C.t+.4)/GS.come,rest:sc.rest}};
-const moveS=(id,n)=>{stage("",1);const sea=MOVE[id].sea,B=sea?[690,0,480,360]:[180,410,480,360],pts=sea?[[1096,322],[1040,190],[846,200],[772,90],[985,82]]:[[262,560],[395,640],[518,705],[515,560],[395,545]];box($("mapi"),B);$("fig").setAttribute("viewBox",B.join(" "));const sc=moveScene($("fig"),$("fr"),{box:B,pts},{id,c:A1,n,wb:0,big:id in MED,z:isB(id)?.5/.27:isE(id)?.387/.27:0});return{q:GS.mv,sc,len:sc.len/GS.mv}};
+/* bosses without an owner have no ring, guardians and the First Guardian are neutral; for bosses v = version of the sound: 1 Worldbound, 2 and 3 three targets (normal, Worldbound), 4 at night */
+const wb=i=>isB(i)&&!UNITART[i].fg,bv=(i,v)=>wb(i)?v%2:v,bn=(i,v)=>wb(i)&&(v===2||v===3)?3:1,colr=(i,c)=>wb(i)?"none":i==="firstguardian"||UNITART[i].gu&&!UNITART[i].sp?GNEU:c;
+const fightS=(a,d,res,v,last)=>{stage("fight"+(wet(a,d)?" wet":""));const o={a,d,n:bn(a,v),nt:v===4,ca:colr(a,A1),cd:colr(d,A2),za:wb(a)&&bv(a,v)?BZW:zz(a),zd:zz(d),va:bv(a,v),vd:0,res},K=last?LAST[a]:ATK[a],A=K.vs?K.vs[v]:K,q=gsQuick(A.hit,want(a),isC(a),last),sc=(last?lastScene:atkScene)($("fig"),$("fr"),o);return{q,sc,hit:A.hit/q,len:sc.len/q}};
+const mz=(i,v)=>isB(i)?.5/.27*(v?1.3:1):UNITART[i].gu?GSIZE[10]:isE(i)?.387/.27:0;
+const comeS=(id,v)=>{stage("",1);const C=COME[id],at=C.sea?[1040,190]:[395,640],w=isB(id)||isC(id)?320:230,h=w*.75,B=[Math.min(at[0]-w/2,MW-w),Math.max(0,at[1]-h*.8),w,h];box($("mapi"),B);$("fig").setAttribute("viewBox",B.join(" "));const sc=comeScene($("fig"),$("bk"),$("fr"),{box:B,at},{id,c:colr(id,A1),n:1,wb:v||0,big:id in MED||!!UNITART[id].st,z:mz(id,v)});return{q:GS.come,sc,len:(C.t+.4)/GS.come,rest:sc.rest}};
+const moveS=(id,n)=>{stage("",1);const sea=MOVE[id].sea,B=sea?[690,0,480,360]:[180,410,480,360],pts=sea?[[1096,322],[1040,190],[846,200],[772,90],[985,82]]:[[262,560],[395,640],[518,705],[515,560],[395,545]];box($("mapi"),B);$("fig").setAttribute("viewBox",B.join(" "));const sc=moveScene($("fig"),$("fr"),{box:B,pts},{id,c:colr(id,A1),n,wb:0,big:id in MED||!!UNITART[id].st,z:mz(id)});return{q:GS.mv,sc,len:sc.len/GS.mv}};
 const abilS=(id,v)=>{stage("",1);const B=ABIL[id].box;box($("mapi"),B);const sc=abilScene($("fig"),$("bk"),$("fr"),id,v||0);return{q:1,sc,len:sc.len}};
 const castS=()=>{stage("fight");const sc=castScene($("fig"),$("fr"),{id:"castle",act:"take",c:A1,c2:A2});return{q:1,sc,len:sc.len}};
 const textS=t=>{stage("dark");$("say").textContent=t;return{q:1,sc:{draw(){}},len:1}};
@@ -49,5 +52,5 @@ Object.assign(GT,{S:{d:0,i:0},it(){return GT.L[GT.S.d].c[GT.S.i]},open(){const q
  /* as 16 bit text for the scripts; old = made as loud as a game at the same volume */
  async wav(m){const q=await GT.make(m),b=q.b,n=b.length,A=b.getChannelData(0),B=b.getChannelData(1);let pk=0,e=0;for(let i=0;i<n;i++){const x=Math.max(Math.abs(A[i]),Math.abs(B[i]));if(x>pk)pk=x;if(x>.0012)e=i}const k=(m==="old"?3.3:1)*.75,y=Math.min(1,.93/Math.max(1e-4,pk*k)),w=new Int16Array((e+1)*2);for(let i=0;i<=e;i++){w[i*2]=A[i]*k*y*32767;w[i*2+1]=B[i]*k*y*32767}const u=new Uint8Array(w.buffer);let s="";for(let j=0;j<u.length;j+=32768)s+=String.fromCharCode.apply(null,u.subarray(j,j+32768));return{s:btoa(s),len:e/SD.SR,pk,hit:q.hit}}});
 GT.L.forEach((g,d)=>g.c.forEach((q,i)=>{const b=document.createElement("button");b.textContent=g.n+": "+q.n;b.onclick=async()=>{Object.assign(GT.S,{d,i});const len=GT.open(),r=await GT.make("new"),c=GT.ac||(GT.ac=new AudioContext()),s=c.createBufferSource();s.buffer=r.b;s.connect(c.destination);const t0=c.currentTime+.05;s.start(t0);const f=()=>{const t=c.currentTime-t0;GT.step(Math.max(0,t));if(t<len)requestAnimationFrame(f)};f()};$("list").append(b)}));
-window.READY=sdClips(SDCLIPS).then(()=>1);
+window.READY=Promise.all([sdClips(SDCLIPS),window.PRE]).then(()=>1);
 </script></body></html>

@@ -4,7 +4,7 @@
      die = falls (starts with the hit), come = arrives, mv = walks over the map (0 = 1 space, v1 = 2 spaces ... v4 = 5 and more), and own names for abilities.
    Times are written in the time of the scene (ATK, LAST, COME ... in docs/boss-art) and brought to the speed of the game here: gsPace (blocks and deaths run at the speed of the attack that causes them, GS.fall = the middle of all).
    A missed attack plays everything but its part "hit"; the block of the target plays then. All are mixed with one channel. GSVOL = how loud each kind is beside the others. */
-var GS = { in: 0.26, want: [1, 1.2, 1.5], last: 0.5, fall: 1.4, come: 0.65, mv: 0.35 }, GSVOL = { atk: 1, last: 1.1, def: 0.75, die: 0.7, come: 0.75, mv: 0.4, ab: 0.9, battle: 0.9, dice: 0.5, ring: 0.6 };
+var GS = { in: 0.26, want: [1, 1.2, 1.5], last: 0.5, fall: 1.4, come: 0.65, mv: 0.35 }, GSVOL = { atk: 1, last: 1.1, def: 0.75, die: 0.7, come: 0.75, mv: 0.4, ab: 0.9, battle: 0.9, dice: 0.5, ring: 0.6, map: 0.65, ev: 1, mom: 1.1, turn: 0.65, gold: 0.5, ui: 0.3 };
 /* short names for what happens most */
 var gs = {
   /* a boot on the ground; z = weight */

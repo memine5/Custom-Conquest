@@ -1,5 +1,6 @@
 /* Turns the sounds of a game sound page into finished videos, so that nothing is drawn or mixed on the device that plays them (like make-card-sound-clips.js).
    node scripts/make-game-sound-clips.js PAGE OUTDIR i/n (after make-game-sound.js PAGE; n parts side by side; CARDS=foot-atk0,dice-d60 = only these; ONLYSOUND=DIR_WITH_VIDEOS = the pictures of finished videos stay)
+   node scripts/make-game-sound-clips.js PAGE OUTDIR pack = afterwards: OUTDIR/page/ = index.html + p/<group>.mp4 (all videos of a group one after the other), this is what goes online (few files)
    OUTDIR: index.html (docs/game-sound/clips.tpl.html) + v/<group>-<sound>.mp4 = new sound, then today's, each followed by GAP seconds of still picture */
 const fs = require("fs"), path = require("path"), { chromium } = require("playwright"), { spawn, execFileSync } = require("child_process");
 const R = path.join(__dirname, ".."), [PAGE, OUT, PT] = process.argv.slice(2), [part, parts] = (PT || "0/1").split("/").map(Number), FPS = 30, GAP = 0.5, CRF = process.env.CRF || "27";
@@ -9,7 +10,9 @@ const ff = (a) => execFileSync("ffmpeg", ["-nostdin", "-v", "error", "-y", ...a]
   const b = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}), p = await b.newPage({ viewport: { width: 700, height: 500 } });
   await p.goto("file://" + path.join(R, "docs/game-sound-" + PAGE + ".html")); await p.evaluate(() => window.READY);
   const L = await p.evaluate(() => GT.L.flatMap((g, d) => g.c.map((q, i) => ({ d, i, id: g.d + "-" + q.id }))));
-  if (!part) { const M = await p.evaluate(() => GT.L.map((g) => ({ d: g.d, n: g.n, c: g.c.map((q) => ({ i: q.id, n: q.n, w: q.w, x: q.o ? undefined : 1 })) }))); fs.writeFileSync(path.join(OUT, "index.html"), fs.readFileSync(path.join(R, "docs/game-sound/clips.tpl.html"), "utf8").replace(/%TITLE%/g, await p.title()).replace("%LIST%", () => JSON.stringify(M))); }
+  if (PT === "pack") { const M = await p.evaluate(() => GT.L.map((g) => ({ d: g.d, n: g.n, c: g.c.map((q) => ({ i: q.id, n: q.n, w: q.w, x: q.o ? undefined : 1 })) }))), Q = path.join(OUT, "page"); fs.mkdirSync(path.join(Q, "p"), { recursive: true });
+    M.forEach((g) => { const F = g.c.map((q) => { const f = fs.readFileSync(path.join(V, g.d + "-" + q.i + ".mp4")); q.b = f.length; return f; }); fs.writeFileSync(path.join(Q, "p", g.d + ".mp4"), Buffer.concat(F)); });
+    fs.writeFileSync(path.join(Q, "index.html"), fs.readFileSync(path.join(R, "docs/game-sound/clips.tpl.html"), "utf8").replace(/%TITLE%/g, await p.title()).replace("%LIST%", () => JSON.stringify(M))); fs.rmdirSync(T); return b.close(); }
   const clip = { x: 0, y: 0, width: 640, height: 480 }, CD = (process.env.CARDS || "").split(",").filter(Boolean);
   for (const [k, q] of L.entries()) {
     const out = path.join(V, q.id + ".mp4"); if (k % parts !== part || (CD.length ? !CD.includes(q.id) : fs.existsSync(out))) continue;
