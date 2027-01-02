@@ -30,7 +30,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `290-visual-polish-diff.js` | 680 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 163 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
-| `320-opening-overview.js` | 210 | Opening overview: kingdoms, decks and rules |  |
+| `320-opening-overview.js` | 46 | Opening overview: kingdoms, decks and rules |  |
 | `330-battle-summary-retreat.js` | 196 | Battle summary card and retreat popup |  |
 | `340-flavour-quotes.js` | 642 | Flavour: card quotes, wording fixes, deck effects |  |
 | `350-card-effects-r2.js` | 423 | Card-specific effects (round 2) |  |
@@ -85,7 +85,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 408 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 199 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 1078 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 1080 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -173,7 +173,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `981-move-hooks.js` | 109 | Moves and units sounds (request CE): the hooks | render, perform, select |
 | `982-ui-sound.js` | 73 | Menus and UI sounds (request CF): recipes only, the hooks are in 983 |  |
 | `983-ui-hooks.js` | 81 | Menus and UI sounds (request CF): the hooks | render, renderLobby, perform |
-| `984-intro-sound.js` | 36 | Sound for the game start / overview screen: a low drum and rising chord when it opens, then one soft chime for each kingdom card as it appears (same timing as the card animation). Gated by the Settings kind "ui". | showIntro |
+| `984-intro-sound.js` | 32 | Sound for the game start / overview screen: a low drum and rising chord when it opens, quiet, because the cards bring the draw sounds of their decks (998-overview.js). Gated by the Settings kind "ui". | showIntro |
 | `984-deck-complexity.js` | 76 | Deck complexity (request CG): every Event deck is tagged Simple, Moderate or Complex |  |
 | `985-plan-run.js` | 166 | Run move plans when Go starts (request CH) | applyIntent, nextPhase, render |
 | `986-perf.js` | 5 |  |  |
@@ -352,7 +352,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-deck-deals.js` | 322 | New drawing and discarding: one scene per deck over the real hand | drawCardAnim, dcSnap, dcPlay, renderHandBar |
 | `998-deck-screen.js` | 721 | Deck screen: the hand area, bars, top bar and side panel in the material of the player's deck | render, renderHandBar |
 | `998-deck-popups.js` | 479 | Deck screen, part 2: pop-ups, battle window, Codex, lobby and menus (same switch as 998-deck-screen.js: SETST.dscr) | render, showScreen, dskStop, renderLobby, helpShow, arBookOpen |
-| `998-lobby-cards.js` | 374 | Lobby: every seat is one big card of its deck (Request KN) | buildLobbyDom, renderLobby |
+| `998-lobby-cards.js` | 380 | Lobby: every seat is one big card of its deck (Request KN) | buildLobbyDom, renderLobby |
 | `998-card-scenes.js` | 2173 | New card effects: the scenes of the cards on the real map (Request KJ) | doPlayFx, annCard, snapshot, mapFx, abTook, dfxHeld, fxQueue, polRipple, rgnCaptured, drawTokens, fxSmokeFill, mtPlaced, trigTraps, mfsTrap, mtSnap, mtTrapWait, startGlides |
 | `998-card-scene-map.js` | 625 | New card effects: which real space plays which part (Request KJ) |  |
 | `998-card-cam.js` | 123 | New card effects outside the view (Request KJ) |  |
@@ -379,9 +379,10 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-surge-ring.js` | 270 | The range of Storm surge travels with its unit (Request KS) | drawTokens |
 | `998-wind-routes.js` | 449 |  |  |
 | `998-deck-emblems.js` | 101 | The decorations of the decks' game screens as emblems (Request KU) |  |
-| `998-sound-mix.js` | 454 | High quality sounds |  |
+| `998-sound-mix.js` | 456 | High quality sounds |  |
 | `998-sound-world.js` | 793 | High quality sounds of the game itself (Request KX) | showSum, momSound, rgnSound, uiChime, trophyPop, sndTrapSet, fxSound, fbAttack, bfxPlay, fbHurt, fbStage, fmHit, rcSound, fmGlide, abMap, abArena, abSurge, mtMoveSoon, mlPartSoon, mtSnap, qkLand, mlRunSoon, render |
 | `998-own-decks.js` | 60 | The built-in decks always come from the game (Request KY) | loadLib, mergeLib |
 | `998-my-kingdom.js` | 131 | Your kingdom stands out (Request KY) | render |
+| `998-overview.js` | 616 | Opening overview (Request KY) |  |
 | `998-depths-gate.js` | 12 | Dungeon depths: the turn waits for the Leave / Go deeper choice (Request IN) | nextPhase |
 | `999-boot.js` | 71 | Boot: init + load saved game (must stay LAST) |  |

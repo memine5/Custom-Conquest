@@ -173,7 +173,7 @@ function lcFit(d) {
     w = d.offsetWidth,
     h = d.offsetHeight;
   if (!p || w < 40 || h < 40) return;
-  var q = lcZoom(w),
+  var q = p.zq || lcZoom(w),
     z = Math.min(dcZ(), 1.5),
     M = dcKit().SKM,
     B = [];
@@ -242,6 +242,12 @@ function lcDress(k, c, L) {
   w.up.disabled = w.oc.disabled;
   w.up.title = w.oc.title;
   w.seal.hidden = back || !c.rd;
+  lcSkin(d, dk, back);
+}
+/* the card behind a box: its deck, and its letters and colours as variables (also used by the opening overview); p.zq = a zoom of its own */
+function lcSkin(d, dk, back) {
+  var p = d.__lc || (d.__lc = {}),
+    st = d.style;
   if (p.dk === dk && p.back === back) return;
   p.dk = dk;
   p.back = back;
@@ -262,7 +268,7 @@ function lcDress(k, c, L) {
     K.fw = dcKit().UI.neutral.fw;
     dcFontOf(K);
   }
-  var q = lcZoom(d.offsetWidth || 268),
+  var q = p.zq || lcZoom(d.offsetWidth || 268),
     dark = lcDark(K.t);
   st.setProperty("--lf", K.f + ",Alegreya,Georgia,serif");
   st.setProperty("--lw", K.fw || 400);

@@ -26,6 +26,8 @@ var CHANGELOG = [
       [
         "map",
         [
+          "The page at the start of a game shows every kingdom as a card of its deck, with a picture of its capital and homeland. The cards come in one by one with the draw animation of their deck. Below are the ways to win with pictures, and everything else explains itself when you point at it or tap it. The Overview button opens the same page during the game.",
+          "When you enter the realm, your own land lights up once.",
           "Your own kingdom stands out: your land is a little brighter and your units have a brighter, thicker ring. Switch it off with Highlight my kingdom in the Settings.",
           "With Enhanced visuals, the painted castle on the map is the castle. Click it, point at it or pick it for a card like any other unit. It gets its own ring and shakes when it is hit.",
           "Dice are flat with a bold outline, each kind in its own shape. A rolled die whirls like a wheel while its number changes, then lands with a small bounce.",

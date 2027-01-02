@@ -369,6 +369,8 @@ function hqHands() {
     if (!c) return;
     for (var i = 0; i < 4; i++) if (!i || hqHas(c.deck, id, i)) (i ? L : first).push([c.deck, id, i, ""]);
   }
+  /* the opening overview brings the draw sounds of all decks, one after the other */
+  if (OV && !OV.fast && sndOk("deck")) OV.L.forEach(function (o) { if (ovScene(o) && !o.on && hqKit().SDECK[o.deck]) first.push([o.deck, "draw", 0, ""]); });
   if (cardScenes() && sndOk("card") && fxSt && fxSt.id) add(fxSt.id);
   actSeats().forEach(function (k) {
     if (!ctl(k) || (NET.role === "solo" && k !== acting)) return;

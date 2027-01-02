@@ -1876,3 +1876,65 @@ body.inarena #efrow{display:none}
 .casttok .ctr,.casttok .ctr0{fill:none;stroke-linecap:round;opacity:0;pointer-events:none}.casttok .ctr{stroke-width:3.4px}.casttok .ctr0{stroke:#17121c;stroke-width:6px}
 .casttok.on .ctr,.casttok.on .ctr0,.casttok.fxtok .ctr,.casttok.fxtok .ctr0,.casttok.pkopt .ctr,.casttok.pkopt .ctr0,.casttok.pkatk .ctr,.casttok.pkatk .ctr0,.casttok.rfopt .ctr,.casttok.rfopt .ctr0,.casttok.rfsel .ctr,.casttok.rfsel .ctr0{opacity:1}
 .casttok.fxtok{filter:none;animation:none}.casttok.fxtok .ctr{stroke:#ffd84a}.casttok.pkopt .ctr,.casttok.pkatk .ctr{stroke:#fff}.casttok.rfopt .ctr{stroke:#7dffa0}.casttok.rfsel .ctr{stroke:#38e06a}
+
+/* ---- opening overview (998-overview.js) ---- */
+#intro .ip{width:min(1080px,100%);gap:12px}
+#intro .ikg{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,246px));justify-content:center;gap:30px 24px;padding:22px 4px 22px}
+#intro .ikg[data-n="5"],#intro .ikg[data-n="6"]{grid-template-columns:repeat(3,minmax(190px,246px))}
+#intro .ikg:is([data-n="7"],[data-n="8"]){grid-template-columns:repeat(4,minmax(170px,246px))}
+#intro .ikc{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;padding:var(--lpad,12px);color:var(--lt,var(--text))}
+#intro .ikc>:is(.lcb,.lct){position:absolute;max-width:none;pointer-events:none}
+#intro .ikc>.ikt{position:relative;display:flex;flex-direction:column;gap:3px;min-width:0}
+#intro .ikc[data-dk=pact]{padding-bottom:44px}
+#intro .ikpic{position:relative;width:100%;height:118px;border:2.5px solid #17121c;border-radius:6px;background:#1b2733;box-sizing:border-box}
+#intro .ikn{font-family:var(--lf,Cinzel,serif);font-weight:var(--lw,700);color:var(--ln,var(--kc));text-shadow:var(--lsh,none);font-size:1.28rem;line-height:1.1;position:relative;min-width:0;padding-left:var(--lind,0)}
+#intro .ik1{font-size:0}
+#intro .ikp{font-weight:700;font-size:.95rem}
+#intro .ikl{font-size:.88rem}
+#intro .ikd{display:flex;flex-direction:column;gap:0;margin-top:3px;cursor:help;border-radius:4px}
+#intro .ikd *{color:inherit}#intro .ikd b{font-size:.98rem}#intro .ikd small{font-size:.86rem;line-height:1.2}
+#intro .iknow{font-weight:700;font-size:.9rem;margin-top:2px}
+#intro .ovplain{background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 14%,#15100a),#0d0a05 75%);border:2px solid var(--kc);border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+#intro .ikyou{position:absolute;right:-7px;top:12px;z-index:3;padding:2px 12px 3px 14px;background:#ffd45a;color:#2a1a08;font:700 .88rem/1.3 "Alegreya Sans",system-ui,sans-serif;border:2px solid #17121c;border-radius:4px 0 0 4px;clip-path:none}
+#intro .ikout{filter:grayscale(.85) brightness(.7)}
+#intro .ovwait{visibility:hidden}
+#intro .ovpop{animation:ovPop .5s cubic-bezier(.2,.8,.3,1) both}
+@keyframes ovPop{from{opacity:0;transform:translateY(26px) scale(.94)}}
+#intro .ovcv{position:absolute;max-width:none;pointer-events:none;z-index:4;mask-image:linear-gradient(90deg,transparent,#000 70px calc(100% - 70px),transparent),linear-gradient(#000 calc(100% - 50px),transparent);mask-composite:intersect}
+#intro .irules,#intro .igo{transition:opacity .4s}
+#intro.ovrun .irules{opacity:0}#intro.ovrun .igo{opacity:.35}
+#intro .irules{display:flex;flex-direction:column;gap:10px}
+#intro .irules h2{font-size:1.25rem;text-align:center;margin:4px 0 0}
+#intro .iwin{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px}
+#intro .iw{flex:1 1 290px;max-width:430px;display:flex;gap:12px;align-items:center;padding:10px 14px;background:rgba(10,6,4,.5);border:2px solid rgba(20,12,16,.85);border-radius:8px}
+#intro .iwp{flex:none;width:56px;height:56px}#intro .iwp svg{width:100%;height:100%;overflow:visible}
+#intro .iw div{display:flex;flex-direction:column;gap:2px;min-width:0}#intro .iw b{font-size:1.1rem;color:#ffe0a0}#intro .iw div span{font-size:.9rem;line-height:1.25;color:#efe3cc}
+#intro .irg{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 30px}
+#intro .irb{display:flex;flex-direction:column;align-items:center;gap:5px}
+#intro .irb h3{font-size:.86rem;font-weight:700;margin:0;color:#e4cf9f;letter-spacing:.03em}
+#intro .irc{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#intro .irch{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;font-size:.88rem;background:rgba(10,6,4,.5);border:1.5px solid rgba(20,12,16,.85);border-radius:6px;color:#f4e9d2;cursor:help}
+#intro .irch i{font-style:normal}#intro .irch .uspic{width:28px;height:28px;object-fit:contain}
+#intro .irch.off{opacity:.65}#intro .irch.off>span{text-decoration:line-through}
+#intro .imode{text-align:center;font-size:.9rem;color:#e4cf9f;margin:0}
+#intro .ovtip{position:fixed;z-index:9;max-width:min(330px,calc(100vw - 16px));padding:8px 12px;background:#1c130c;border:2px solid #c99b3f;border-radius:7px;color:#f4e9d2;font-size:.9rem;line-height:1.3;pointer-events:none;box-shadow:0 8px 26px rgba(0,0,0,.6)}
+#intro .ovtip[hidden]{display:none}#intro .ovtip b{display:block;color:#ffe0a0}
+#intro .igo{align-self:center;min-width:240px;justify-content:center;font-size:1.1rem}
+/* phone upright: wide, low cards below each other */
+#intro.ovlow .ikg{grid-template-columns:minmax(0,1fr)!important;gap:24px;padding:20px 4px}
+#intro.ovlow .ikc{flex-flow:row wrap;align-items:center;gap:6px 12px}#intro.ovlow .ikn{flex:0 0 100%;box-sizing:border-box}#intro.ovlow .ikt{flex:1 1 0}
+#intro.ovlow .ikpic{width:36%;height:92px;flex:none}
+#intro.ovlow .ikn{font-size:1.14rem}
+#intro.ovlow .iw{flex-basis:100%;padding:8px 10px}#intro.ovlow .iwp{width:46px;height:46px}
+#intro.ovlow .ovcv{-webkit-mask-image:none;mask-image:none}body.mob #intro h1,#intro.ovrun h1{animation:none}
+#intro.ovlow h1{font-size:1.32rem;padding-right:64px}#intro.ovlow .sub{padding-right:64px}
+#intro .ovbg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#intro.ovtable .iw{background:linear-gradient(#f0e3c5,#dccba0);border:3px solid #17121c}
+#intro.ovtable .iw b{color:#4a2a10}#intro.ovtable .iw div span{color:#33261a}
+#intro.ovtable .irch{background:#33271a;border-color:#17121c}
+#intro.ovtable :is(.sub,.irb h3,.imode){color:#f0dcae}
+body:has(#intro) .polfloat{display:none}
+/* phone sideways: beside each other */
+@media (max-height:520px) and (min-width:560px){#intro .ikg{gap:16px 14px;grid-template-columns:repeat(4,minmax(150px,210px))!important}#intro .ikpic{height:84px}#intro h1{font-size:1.5rem}#intro .ikn{font-size:1.1rem}}
+/* the page covers the map: it need not be drawn */
+body.ovon .app{visibility:hidden}

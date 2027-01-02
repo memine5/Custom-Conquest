@@ -262,26 +262,12 @@ details.unroll{box-shadow:inset 0 -14px 12px -12px rgba(232,192,106,.28)}
 #intro .ip{position:relative;z-index:1;width:min(920px,100%);margin:auto;display:flex;flex-direction:column;gap:14px;padding:8px 0 20px}
 #intro h1{font-size:2.2rem;text-align:center;line-height:1.1;background:linear-gradient(100deg,#c99b3f 20%,#fff1c2 45%,#e8c06a 55%,#c99b3f 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(232,192,106,.25))}
 #intro .sub{text-align:center;color:var(--muted);font-style:italic;margin:-6px 0 4px}
-#intro .ikg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-#intro .ikc{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px 14px 12px;background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 14%,#120e07),#0d0a05 70%);border:1px solid color-mix(in srgb,var(--kc) 45%,#3a2f1c);border-top:3px solid var(--kc);box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 22px color-mix(in srgb,var(--kc) 14%,transparent)}
-#intro .ikh{display:flex;align-items:center;gap:9px}#intro .iksw{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px #0b0906,0 0 10px var(--kc);flex:none}
-#intro .ikh b{font-family:Cinzel,"Times New Roman",serif;font-size:1.15rem;letter-spacing:.03em}
-#intro .ikp{color:var(--text);font-size:.85rem}#intro .ikl{color:var(--muted);font-size:.8rem}
-#intro .ikd{display:flex;gap:8px;align-items:flex-start;margin-top:4px;padding-top:8px;border-top:1px solid rgba(232,192,106,.14)}
-#intro .ikdot{width:10px;height:10px;border-radius:2px;margin-top:5px;flex:none;transform:rotate(45deg)}
-#intro .ikdt{display:flex;flex-direction:column;gap:2px}#intro .ikdt b{color:var(--gold);font-weight:600;font-size:.92rem}#intro .ikdt small{color:var(--muted);font-size:.75rem;line-height:1.3}
-#intro .irules{background:#0f0c06;border:1px solid var(--line);padding:12px 14px}#intro .irules h2{font-size:1rem;margin-bottom:10px}
-#intro .irg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 16px}#intro .irb h3{font-size:.8rem;color:var(--muted);font-weight:600;margin:0 0 6px;letter-spacing:.04em}
-#intro .irc{display:flex;flex-wrap:wrap;gap:5px}#intro .irch{font-size:.8rem;padding:2px 9px;border:1px solid var(--gold-dim);border-radius:12px;color:var(--text);background:#17120a}#intro .irch.off{color:var(--muted);border-color:var(--line);text-decoration:line-through}
 #intro .igo{align-self:center;min-width:240px;justify-content:center;font-family:Cinzel,"Times New Roman",serif;letter-spacing:.06em;font-size:1.05rem;color:var(--gold);border-color:var(--gold)}
 #intro .iskip{position:absolute;top:12px;right:14px;z-index:2;min-height:34px;font-size:.8rem;color:var(--muted);background:transparent;border-color:transparent}#intro .iskip:hover{color:var(--gold)}
 /* solid, so no spark shows through; on narrow screens it would cover the title */
 @media(min-width:640px){#intro .iskip{background:#17120a}}
 @media (prefers-reduced-motion:no-preference){
 #intro h1,#intro .sub{animation:polUp .6s cubic-bezier(.2,.8,.3,1) both}#intro .sub{animation-delay:.12s}#intro h1{animation:polUp .6s cubic-bezier(.2,.8,.3,1) both,polShim 7s ease-in-out 1s infinite}
-#intro .ikc{animation:ikIn .7s cubic-bezier(.2,.8,.3,1) both}#intro .irules,#intro .igo{animation:polUp .6s cubic-bezier(.2,.8,.3,1) both}
-#intro.fast .ikc,#intro.fast .irules,#intro.fast .igo{animation-delay:0s!important;animation-duration:.2s!important}
-#intro .ikc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,240,200,.16) 50%,transparent 65%);background-size:250% 100%;animation:ikSh 1.1s ease-out both;animation-delay:inherit}
 #intro .igo{box-shadow:0 0 18px rgba(232,192,106,.25)}}
 #intro .embers{position:absolute;inset:0;pointer-events:none;overflow:hidden}#intro .embers i{position:absolute;bottom:-10px;border-radius:50%;background:#ffc46a;box-shadow:0 0 6px 2px rgba(255,170,70,.55);opacity:0;animation:polEmber linear infinite}
 @media (prefers-reduced-motion:reduce){#intro .embers{display:none}}
