@@ -1,0 +1,20 @@
+// Request KY: "Highlight my kingdom": own land and units stand out, only for who plays at this screen
+const {JSDOM}=require('jsdom');
+let h=require('./lib').html(process.argv[2],{enh:true});
+let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const w=new JSDOM(h,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true}).window;await sleep(200);
+const errs=[];w.addEventListener('error',e=>errs.push(e.message));
+w.document.getElementById('m-sand').click();await sleep(100);
+const D=w.RealmDebug(),C=D.cells,G=()=>w.RealmDebug().G,M=w.RealmMine,ren=()=>w.RealmDebug().perform({a:'x-none'});
+ok(M.side()===1,'this screen plays kingdom 1');
+const own=C.findIndex(c=>c.owner===1&&!c.sea),foe=C.findIndex(c=>c.owner===2&&!c.sea),free=C.findIndex(c=>!c.owner&&!c.sea&&!c.dungeon);
+ok(M.land(C[own],own)===1&&M.land(C[foe],foe)===0&&M.land(C[free],free)===0,'only own land');
+const sea=C.findIndex(c=>c.sea),o0=C[sea].owner;C[sea].owner=1;ok(M.land(C[sea],sea)===0,'no sea');C[sea].owner=o0;
+C[free].own2=1;C[free].owner=2;ok(M.land(C[free],free)===1,'shared land counts');C[free].own2=0;C[free].owner=0;
+ok(D.NET.spec!==true,'playing');D.NET.spec=true;ok(M.side()===0,'spectators: nobody');D.NET.spec=false;
+w.document.getElementById('m-settings')&&w.document.getElementById('m-settings').click();await sleep(50);
+const s=w.document.getElementById('set-mine');ok(s&&s.checked,'the setting is on at the start');
+s.click();ok(M.side()===0,'off: no highlight');ok(JSON.parse(w.localStorage.getItem('realm-settings')).mine===false,'and it is saved');s.click();ok(M.side()===1,'on again');
+ok(/^#[0-9a-f]{6}$/.test(M.bright('#203040'))&&M.bright('#203040')!=='#203040','a brighter colour of its own');
+ok(!errs.length,'no errors '+errs.slice(0,2));console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

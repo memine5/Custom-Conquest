@@ -13,7 +13,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `130-zoom-pan.js` | 225 | Wheel zoom + drag pan |  |
 | `134-unit-click.js` | 404 | Click what you see (Request KP) |  |
 | `140-glide.js` | 316 | Movement glide | glideFor |
-| `150-battle-camera.js` | 4539 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 4540 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 498 | Win conditions | allyIntent |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 165 | Game modes |  |
@@ -85,7 +85,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 408 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 199 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 1077 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 1078 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -163,7 +163,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `971-undead-sound.js` | 155 | Plague / Undead sounds (request BZ): wet and rotting. Bubbling sludge, buzzing flies, wet coughs, slow decay squelches and a low death-bell toll. one(t, n, B): t |  |
 | `972-sound-cues.js` | 60 | Sound cues (request CA): every card sound is re-timed to its picture | sndCardPlay |
 | `973-sound-cue-table.js` | 190 |  |  |
-| `974-settings.js` | 314 | Settings (request CB): Sound on/off, volume and kinds, and the sounds that now play in the game | dcPlay, bzPlay, sfxPlay |
+| `974-settings.js` | 317 | Settings (request CB): Sound on/off, volume and kinds, and the sounds that now play in the game | dcPlay, bzPlay, sfxPlay |
 | `975-turn-sound.js` | 98 | Turn flow and gold sounds (request CC): recipes only, the hooks are in 976 |  |
 | `976-turn-hooks.js` | 86 | Turn flow and gold sounds (request CC): the hook | render |
 | `977-battle-sound.js` | 200 | Battle and dice sounds (request CD): recipes only, the hooks are in 978 |  |
@@ -339,8 +339,8 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-d6-floor.js` | 26 | -1 effects never make a d6 roll worse (Request JG) | rollSet |
 | `998-dice.js` | 235 | Dice: flat cartoon shapes that whirl like a wheel and land on their number (Requests KN, KY) |  |
 | `998-enhanced-visuals.js` | 21 | Enhanced visuals: one switch for all new graphics |  |
-| `998-figures.js` | 735 | Figures on the map (Request KA, Enhanced visuals) | drawTokens |
-| `998-figure-move.js` | 706 | Figures that move, arrive and are hit on the map (Request KA, Enhanced visuals) | drawTokens, startGlides |
+| `998-figures.js` | 737 | Figures on the map (Request KA, Enhanced visuals) | drawTokens |
+| `998-figure-move.js` | 707 | Figures that move, arrive and are hit on the map (Request KA, Enhanced visuals) | drawTokens, startGlides |
 | `998-figure-battle.js` | 824 | Figures in the battle window (Request KA, Enhanced visuals) | bfxPlay, arDie, arRunOff, arCastle |
 | `998-last-attack.js` | 138 | Last attacks (Request KN) |  |
 | `998-ability-play.js` | 720 | Abilities played with figures: the player (Request KB, Enhanced visuals) |  |
@@ -366,7 +366,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-map-things.js` | 534 | The painted map, step 2: everything that stands or lies on the land (Request KE) |  |
 | `998-map-look-move.js` | 113 | What moves on the painted map (Request KD): the colour of a captured space, clouds that part |  |
 | `998-map-things-move.js` | 503 | How things arrive on the painted map and leave it (Request KE) | mapFx |
-| `998-map-look.js` | 522 | The painted map (Request KD, Enhanced visuals) | drawTokens, render, showScreen |
+| `998-map-look.js` | 523 | The painted map (Request KD, Enhanced visuals) | drawTokens, render, showScreen |
 | `998-buy-undo.js` | 291 | Take back a purchase (Request KQ) | doBuy, doBuild, applyIntent, nextPhase, commit, snapshot |
 | `998-shop.js` | 446 | The picture shop (Request KQ) | _renderUnits, renderBuy, positionPop, select, render |
 | `998-why-not.js` | 348 | "Why not?" on cards (Request KQ) | render |
@@ -382,5 +382,6 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-sound-mix.js` | 454 | High quality sounds |  |
 | `998-sound-world.js` | 793 | High quality sounds of the game itself (Request KX) | showSum, momSound, rgnSound, uiChime, trophyPop, sndTrapSet, fxSound, fbAttack, bfxPlay, fbHurt, fbStage, fmHit, rcSound, fmGlide, abMap, abArena, abSurge, mtMoveSoon, mlPartSoon, mtSnap, qkLand, mlRunSoon, render |
 | `998-own-decks.js` | 60 | The built-in decks always come from the game (Request KY) | loadLib, mergeLib |
+| `998-my-kingdom.js` | 131 | Your kingdom stands out (Request KY) | render |
 | `998-depths-gate.js` | 12 | Dungeon depths: the turn waits for the Leave / Go deeper choice (Request IN) | nextPhase |
 | `999-boot.js` | 71 | Boot: init + load saved game (must stay LAST) |  |

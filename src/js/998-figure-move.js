@@ -198,11 +198,12 @@ function fmRing(c, f, x, y, z, a) {
   c.fill();
   if (f.ring) {
     c.globalAlpha = a;
-    c.lineWidth = Math.max(2, 6.4 * z);
+    var q = myRing(f);
+    c.lineWidth = Math.max(2, 6.4 * z) + (q[1] > 1 ? 3.6 * z * (q[1] - 1) + 0.5 : 0);
     c.strokeStyle = "#17121c";
     c.stroke();
-    c.lineWidth = Math.max(1.1, 3.6 * z);
-    c.strokeStyle = f.ring;
+    c.lineWidth = Math.max(1.1, 3.6 * z) * q[1];
+    c.strokeStyle = q[0];
     c.stroke();
   }
   c.globalAlpha = 1;

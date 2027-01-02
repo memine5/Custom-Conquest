@@ -114,6 +114,7 @@ function mlCells() {
     q.s = c.sea ? 1 : 0;
     q.r = c.reg;
     q.o = see ? co(c.owner) : 0;
+    q.me = see && myLand(c, n) ? 1 : 0;
     q.o2 = see && c.own2 && F[c.own2] && c.owner ? co(c.own2) : 0;
     q.side = q.o2 ? mlSide(c) : 0;
     q.cap = see && town[n] === 2 ? 1 : 0;
@@ -151,7 +152,7 @@ function mlCells() {
   return C;
 }
 function mlSig(q) {
-  return [q.t, q.s, q.r, q.o, q.o2, q.side ? q.side[0].toFixed(2) + q.side[1].toFixed(2) : "", q.cap, q.clean, q.open, q.inc === undefined ? "" : q.inc, q.pay, q.bfx, q.wall].join("|");
+  return [q.t, q.s, q.r, q.o, q.o2, q.side ? q.side[0].toFixed(2) + q.side[1].toFixed(2) : "", q.cap, q.clean, q.open, q.inc === undefined ? "" : q.inc, q.pay, q.bfx, q.wall, q.me].join("|");
 }
 /* ---- the pictures ---- */
 function mlCanvas(id) {

@@ -13,7 +13,7 @@ var SNDKINDS = [
   ["move", "Move and unit sounds"],
   ["ui", "Menu and interface sounds"],
 ];
-var SETST = { on: true, vol: 0.2, kinds: {}, gest: false, deckAt: -9999, mob: "auto", mobsz: "normal", anim: "normal", skipfx: false, confirm: false, cb: false, mobfast: true, reduce: false, mus: "auto", musv: 0.5, musdk: true, tips: true, tipd: {}, fxl: "auto", fxn: "auto", umnext: false, keys: {}, enh: null, dcard: null, ddeal: null, dscr: null, cscn: null };
+var SETST = { on: true, vol: 0.2, kinds: {}, gest: false, deckAt: -9999, mob: "auto", mobsz: "normal", anim: "normal", skipfx: false, confirm: false, cb: false, mine: true, mobfast: true, reduce: false, mus: "auto", musv: 0.5, musdk: true, tips: true, tipd: {}, fxl: "auto", fxn: "auto", umnext: false, keys: {}, enh: null, dcard: null, ddeal: null, dscr: null, cscn: null };
 var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
 (function () {
   try {
@@ -31,6 +31,7 @@ var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
       SETST.skipfx = !!s.skipfx;
       SETST.confirm = !!s.confirm;
       SETST.cb = !!s.cb;
+      if (typeof s.mine === "boolean") SETST.mine = s.mine;
       SETST.umnext = !!s.umnext;
       if (typeof s.enh === "boolean") SETST.enh = s.enh;
       if (typeof s.dcard === "boolean") SETST.dcard = s.dcard;
@@ -53,7 +54,7 @@ var MOBSIZEOK = ["small", "normal", "large", "xlarge"];
 })();
 function setSave() {
   try {
-    localStorage.setItem("realm-settings", JSON.stringify({ v20: 1, on: SETST.on, vol: SETST.vol, kinds: SETST.kinds, mob: SETST.mob, mobsz: SETST.mobsz, anim: SETST.anim, skipfx: SETST.skipfx, confirm: SETST.confirm, cb: SETST.cb, mobfast: SETST.mobfast, reduce: SETST.reduce, mus: SETST.mus, musv: SETST.musv, musdk: SETST.musdk, tips: SETST.tips, tipd: SETST.tipd, fxl: SETST.fxl, fxn: SETST.fxn, umnext: SETST.umnext, keys: SETST.keys, enh: SETST.enh, dcard: SETST.dcard, ddeal: SETST.ddeal, dscr: SETST.dscr, cscn: SETST.cscn }));
+    localStorage.setItem("realm-settings", JSON.stringify({ v20: 1, on: SETST.on, vol: SETST.vol, kinds: SETST.kinds, mob: SETST.mob, mobsz: SETST.mobsz, anim: SETST.anim, skipfx: SETST.skipfx, confirm: SETST.confirm, cb: SETST.cb, mine: SETST.mine, mobfast: SETST.mobfast, reduce: SETST.reduce, mus: SETST.mus, musv: SETST.musv, musdk: SETST.musdk, tips: SETST.tips, tipd: SETST.tipd, fxl: SETST.fxl, fxn: SETST.fxn, umnext: SETST.umnext, keys: SETST.keys, enh: SETST.enh, dcard: SETST.dcard, ddeal: SETST.ddeal, dscr: SETST.dscr, cscn: SETST.cscn }));
   } catch (e) {}
 }
 /* true when a sound of this kind may play now */
@@ -207,6 +208,7 @@ function setDraw(B) {
     '<label class="setrow"><input type="checkbox" id="set-confirm"> Ask before ending a phase when you still have something to do</label>' +
     '<label class="setrow"><input type="checkbox" id="set-umnext"> Go to the next unmoved stack after a move</label>' +
     '<label class="setrow"><input type="checkbox" id="set-tips"> First game tips (a short tip the first time you reach each phase, until a game ends)</label>' +
+    '<label class="setrow"><input type="checkbox" id="set-mine"> Highlight my kingdom (your land a little brighter, your units with a brighter ring)</label>' +
     '<label class="setrow"><input type="checkbox" id="set-cb"> Show each player\u2019s number on their stacks</label>' +
     '<p class="hint2">These options are saved on this device only. Animation speed changes the map effects and glides, not the sounds.</p>';
   B.appendChild(ov);
@@ -253,6 +255,7 @@ function setDraw(B) {
   enhSettings();
   dcSettings();
   csSettings();
+  mkSettings();
   document.getElementById("set-on").checked = SETST.on;
   document.getElementById("set-vol").value = Math.round(SETST.vol * 100);
   document.getElementById("set-volv").textContent = Math.round(SETST.vol * 100) + "%";

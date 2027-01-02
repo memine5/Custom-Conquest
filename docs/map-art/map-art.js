@@ -121,6 +121,8 @@ function mapArt(cv, M) {
     /* the lake of a frozen lake lies under the units */
     if (g[3] === "n") { var X = q.p[0], Y = q.p[1] + 1; blob(X, Y, 20.5, "#231a26", n); blob(X, Y, 19.4, "#f4fbfd", n); blob(X, Y + 0.6, 17.6, "#8cc3dc", n); blob(X - 4, Y - 3, 9, "#a9d8ea", n + 3); [[-14, -3, -3, 1, 4, -2, 13, 2], [-3, 1, -6, 9, -4, 12, -4, 12], [4, -2, 6, -9, 9, -11, 9, -11]].forEach(function (z) { c.beginPath(); c.moveTo(X + z[0], Y + z[1]); c.lineTo(X + z[2], Y + z[3]); c.lineTo(X + z[4], Y + z[5]); c.lineTo(X + z[6], Y + z[7]); stroke("#e9f8fd", 1); }); }
     if (q.o) { c.globalAlpha = 0.07; one(q); c.fillStyle = q.o; c.fill(); c.globalAlpha = 1; }
+    /* the land of the player at this screen: a little brighter and richer (998-my-kingdom.js) */
+    if (q.me) { one(q); c.globalCompositeOperation = "overlay"; c.fillStyle = "rgba(255,246,214,.2)"; c.fill(); c.globalCompositeOperation = "source-over"; }
     c.restore();
   });
   RM.done();

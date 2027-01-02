@@ -53,7 +53,7 @@ function figOf(u, o, d) {
     (u.full || u.dice || []).forEach(function (x) {
       top = Math.max(top, x);
     });
-    return { id: gl, col: c, sh: "ram", z: 0.27 * (K.GSIZE[top] || 1), big: false, ring: isSeat(o) ? c : o === CRS ? K.GCOR : "#9a9388" };
+    return { my: o === mySide(), id: gl, col: c, sh: "ram", z: 0.27 * (K.GSIZE[top] || 1), big: false, ring: isSeat(o) ? c : o === CRS ? K.GCOR : "#9a9388" };
   }
   if (d === "goblin") return { id: d, col: nt ? K.GNEU : col, sh: "ram", z: 0.31, big: false, ring: nt ? "" : col };
   if (isCastle({ def: d }) || CRDEFS[d]) return null;
@@ -65,6 +65,7 @@ function figOf(u, o, d) {
   } else if (d === DDFG) f = { id: A, col: nt ? K.GNEU : col, sh: "ram", z: 0.5, big: true, ring: nt ? "#9a9388" : col };
   else if (U[A]) f = { id: A, col: col, sh: d === "juggernaut" && u.jm === "art" ? "tre" : "ram", z: A === "faceless" ? 0.62 : U[A].e ? 0.387 : FIGMED[A] ? 0.31 : 0.25, big: !!U[A].e || A === "faceless", ring: col };
   if (f && f.id === "archmage") f.sch = u.el;
+  if (f && o === mySide()) f.my = true;
   if (f && o === acting) disFlags(f, u, d);
   return f;
 }
@@ -189,12 +190,13 @@ function figRing(par, f, x, y, on) {
     el("ellipse", { cx: x, cy: y, rx: Math.max(2, rx - 2.4), ry: Math.max(1, 9 * z - 1), fill: "#000", "fill-opacity": 0.32 }, g);
     return g;
   }
+  var q = myRing(f);
   if (!f.ring) {
     el("ellipse", { cx: x, cy: y, rx: rx, ry: 8 * z, fill: "#000", "fill-opacity": 0.3 }, g);
     return g;
   }
-  el("ellipse", { class: "fgr", cx: x, cy: y, rx: rx, ry: 8.4 * z, fill: f.ring, "fill-opacity": 0.35, stroke: "#17121c", "stroke-width": Math.max(2, 6.4 * z) }, g);
-  el("ellipse", { cx: x, cy: y, rx: rx, ry: 8.4 * z, fill: "none", stroke: f.ring, "stroke-width": Math.max(1.1, 3.6 * z) }, g);
+  el("ellipse", { class: "fgr", cx: x, cy: y, rx: rx, ry: 8.4 * z, fill: f.ring, "fill-opacity": 0.35, stroke: "#17121c", "stroke-width": Math.max(2, 6.4 * z) + (q[1] > 1 ? 3.6 * z * (q[1] - 1) + 0.5 : 0) }, g);
+  el("ellipse", { cx: x, cy: y, rx: rx, ry: 8.4 * z, fill: "none", stroke: q[0], "stroke-width": Math.max(1.1, 3.6 * z) * q[1] }, g);
   return g;
 }
 /* the arrow over a selected stack, above its status icons (770 lifts it when there are some) */

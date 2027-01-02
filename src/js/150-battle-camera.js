@@ -1840,6 +1840,7 @@ function drawTokens() {
         TOKHD = 0;
         TOKMOD = null;
       });
+      if (!e.fig && !e.ct && !e.sl && e.o === mySide()) myTok(gi, x, y, 9.5 * sc * (CRDEFS[e.d] && e.el ? 1 : es));
       if (e.fig || e.ct);
       else if (CRDEFS[e.d] || (e.o === CRS && e.d === "guardian")) crTok(gi, e, x, y, 9.5 * sc * (e.el ? 1 : es), +at);
       else if (e.o === CRS && crChAt(+at, e.d)) crChTok(gi, e, x, y, 9.5 * sc * es, crChAt(+at, e.d));
