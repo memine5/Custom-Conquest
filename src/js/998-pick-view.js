@@ -314,7 +314,7 @@ function pkSay(q) {
   if (fxSt.pick) return /^(space|region)$/i.test(pkLabel(fxSt.pick)) ? clk + " a " + pkLabel(fxSt.pick).toLowerCase() + "." : clk + " a space: " + pkLabel(fxSt.pick) + ".";
   if (pkReady()) {
     var n = pkAt();
-    if (MOBBOXK.indexOf(q) >= 0) return pkLabel(q) + "?";
+    if (MOBBOXK.indexOf(q) >= 0) return "Choose how many, then press Play.";
     return (n >= 0 ? cells[n].name + ". " + clk + " it again or press Play." : "Ready to play.");
   }
   if (UNITK[q] || isUK(q)) return clk + " the unit on the map or in the list.";
