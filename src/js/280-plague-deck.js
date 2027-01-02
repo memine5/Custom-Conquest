@@ -649,6 +649,7 @@ function fxPickedName(kind, vo) {
     })[0];
   return m && String(v).indexOf("|") >= 0 ? m[1] : cells[fxCell(v)].name;
 }
+var FXLB = {}; /* names of the steps of a card */
 function renderFx0() {
   var X = document.getElementById("cd-fx");
   if (!X) return;
@@ -672,6 +673,9 @@ function renderFx0() {
   box.appendChild(mk("div", c.text));
   var LB = {
     oa_fs: "Spend Faith",
+    pa_en2: "Second enemy group",
+    pa_mode: "Gold or cards",
+    pa_pl: "Player",
     oa_mode: "Version",
     oa_en: "Enemy space",
     il_u: "Your unit",
@@ -810,6 +814,7 @@ function renderFx0() {
     auid: "Unit",
     tcard: "Treasure to steal",
   };
+  FXLB = LB;
   fxSt.ukind = null;
   fxSt.cands = null;
   fxSt.ukOpen = false;

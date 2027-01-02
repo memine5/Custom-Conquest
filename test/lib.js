@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 exports.root = root;
 exports.html = function (file, opt) {
   let h = fs.readFileSync(file || path.join(root, 'build/realm-map.html'), 'utf8');
-  return h.replace(/<head>/i, () => '<head><script>window.__LOBFAST=true;window.__LOGNOW=true;' + (opt && opt.ko ? '' : 'window.__NOKO=true;') + (opt && opt.enh || process.env.ENH ? '' : 'window.__NOENH=true;') + '' + (opt && opt.scene || process.env.SCENE ? '' : 'window.__NOSCENE=true;') + (opt && opt.deck || process.env.DECKLOOK ? '' : 'window.__NODECK=true;') + (opt && opt.lazy ? '' : 'window.__DRAWNOW=true;') + '</script>');
+  return h.replace(/<head>/i, () => '<head><script>window.__LOBFAST=true;window.__LOGNOW=true;' + (opt && opt.ko ? '' : 'window.__NOKO=true;') + (opt && opt.enh || process.env.ENH ? '' : 'window.__NOENH=true;') + (opt && opt.pick || process.env.PICK ? '' : 'window.__NOPICK=true;') + (opt && opt.scene || process.env.SCENE ? '' : 'window.__NOSCENE=true;') + (opt && opt.deck || process.env.DECKLOOK ? '' : 'window.__NODECK=true;') + (opt && opt.lazy ? '' : 'window.__DRAWNOW=true;') + '</script>');
 };
 // Output dir for files tests write (screenshots/svg dumps); gitignored.
 exports.out = function (name) {

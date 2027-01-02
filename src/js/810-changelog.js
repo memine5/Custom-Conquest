@@ -20,6 +20,8 @@ var CHANGELOG = [
       [
         "cards",
         [
+          "While you play a card, it hangs large over the side panel with its steps, choices, Play and Cancel, and your hand slides away. The map stays free and shows the whole world. On a phone the card sits in the area under or beside the map.",
+          "Pointing at a space lights up everything the card would affect and says who is there. The first click marks the space, a second click on it or the Play button there plays the card. Click a finished step to go back to it.",
           "Scent Trail (Beast) lays a glowing trail over land from a space with your units to a dungeon for 3 turns. Your units and allied guardians get +1 move along it, both ways. The last step into the dungeon counts for Heroes.",
         ],
       ],

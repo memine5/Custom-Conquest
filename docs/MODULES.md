@@ -26,7 +26,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `250-nature-deck-traps.js` | 632 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 485 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 307 | Premonition window |  |
-| `280-plague-deck.js` | 2635 | Plague deck effects |  |
+| `280-plague-deck.js` | 2640 | Plague deck effects |  |
 | `290-visual-polish-diff.js` | 680 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
 | `300-drag-card-to-map.js` | 163 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
@@ -85,7 +85,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 408 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 199 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 1080 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 1082 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -384,5 +384,6 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-own-decks.js` | 60 | The built-in decks always come from the game (Request KY) | loadLib, mergeLib |
 | `998-my-kingdom.js` | 131 | Your kingdom stands out (Request KY) | render |
 | `998-overview.js` | 616 | Opening overview (Request KY) |  |
+| `998-pick-view.js` | 611 | Playing a card: the new view (Request KY) | fxPickCell, unitPickFromToken, renderFx, render, camSet |
 | `998-depths-gate.js` | 12 | Dungeon depths: the turn waits for the Leave / Go deeper choice (Request IN) | nextPhase |
 | `999-boot.js` | 71 | Boot: init + load saved game (must stay LAST) |  |

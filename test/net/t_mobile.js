@@ -139,26 +139,28 @@ const mv2=await p.evaluate(()=>{const e=RealmMobilePick.perform({a:'x-none'});re
 const ph0=await p.evaluate(()=>{const D=RealmDebug();D.G.ph=1;D.api.render();return D.G.ph});
 await p.evaluate(()=>document.getElementById('mobl-next').click());await p.waitForTimeout(800);
 ok(await p.evaluate(p0=>RealmDebug().G.ph!==p0,ph0),'sideways: Next phase advances');
-// card picks: map only, tap to play (both ways)
+// card picks (Request KY): the small card, what to do, Play and Cancel in the dock; the map in its usual box; a second tap plays too
 for(const [w,h,tag] of [[852,393,'sideways'],[393,852,'upright']]){
  await p.setViewportSize({width:w,height:h});await p.waitForTimeout(1400);
  await p.evaluate(()=>{const D=RealmDebug();D.G.ph=2;const C=D.G.cards;for(let k=0;k<C.hand.length;k++)C.hand[k]=['spark-fireball','stone-muster'];if(D.G.cards.chc)D.G.cards.chc={};D.api.render()});await p.waitForTimeout(600);
  const h0=await p.evaluate(()=>RealmDebug().G.cards.hand.map(x=>x.length).join());
  await p.evaluate(()=>{const b=[...document.querySelectorAll('#handbar .hcard')].find(c=>/Fireball/.test(c.textContent));const pl=[...b.querySelectorAll('button')].find(x=>/Play/.test(x.textContent));pl.click()});await p.waitForTimeout(900);
- const pk=await p.evaluate(()=>{const v=e=>e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>1;const bn=document.getElementById('fxbanner');
+ const pk=await p.evaluate(()=>{const v=e=>e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>1;const bn=document.getElementById('pkview');
   return {map:document.body.classList.contains('mobmap'),top:v(document.querySelector('.top')),hand:v(document.getElementById('handbar')),side:v(document.querySelector('.side')),box:v(document.getElementById('cd-fx')),ban:v(bn)&&bn.textContent,br:bn&&(r=>[r.left,r.top,r.right])(bn.getBoundingClientRect()),pic:(()=>{const s=document.getElementById('map').getBoundingClientRect(),D=RealmDebug(),vb=document.getElementById('map').viewBox.baseVal,sc=Math.min(s.width/vb.width,s.height/vb.height);return [s.left+(s.width-vb.width*sc)/2,s.top+(s.height-vb.height*sc)/2,s.left+(s.width+vb.width*sc)/2]})(),vb:document.getElementById('map').getAttribute('viewBox'),
    mw:document.querySelector('.mapwrap').getBoundingClientRect().height,mr:document.querySelector('.mapwrap').getBoundingClientRect().right,mb:document.querySelector('.mapwrap').getBoundingClientRect().bottom,dk:['--dkl','--dkt','--dkw','--dkh'].map(v=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v))),vh:innerHeight,glow:[...document.querySelectorAll('#map .fxok')].map(g=>+g.getAttribute('data-cell')),cells:RealmDebug().cells.length}});
  ok(pk.map&&!pk.hand&&!pk.side&&!pk.box,tag+' pick: hand, panel and card box hidden '+JSON.stringify([pk.hand,pk.side,pk.box]));
- ok(/^Pick a space/.test(pk.ban||'')&&/Cancel/.test(pk.ban),tag+' pick: banner with Cancel ('+pk.ban+')');
+ ok(/Tap a space/.test(pk.ban||'')&&/Play/.test(pk.ban)&&/Cancel/.test(pk.ban),tag+' pick: what to do, Play and Cancel ('+pk.ban+')');
  ok(/^0(\.0)? 0(\.0)? /.test(pk.vb)&&pk.mw<pk.vh-20||tag==='sideways'&&/^0(\.0)? 0(\.0)? /.test(pk.vb)&&pk.mr<=pk.dk[0]+1,tag+' pick: whole map in its usual box, not full screen ('+pk.vb+')');
- ok(pk.br&&Math.abs(pk.br[0]-pk.dk[0])<2&&Math.abs(pk.br[2]-(pk.dk[0]+pk.dk[2]))<2&&pk.br[1]>=pk.dk[1]-1&&pk.br[1]<pk.dk[1]+8,tag+' pick: banner at the top of the dock '+(pk.br||[]).map(Math.round)+' dock '+pk.dk);
+ ok(pk.br&&Math.abs(pk.br[0]-pk.dk[0])<2&&Math.abs(pk.br[2]-(pk.dk[0]+pk.dk[2]))<2&&pk.br[1]>=pk.dk[1]-1&&pk.br[1]<pk.dk[1]+8,tag+' pick: the card view fills the dock '+(pk.br||[]).map(Math.round)+' dock '+pk.dk);
  ok(tag==='sideways'?pk.mr<=pk.dk[0]+1:pk.mb<=pk.dk[1]+1,tag+' pick: the dock does not cover the map');
- const bad=await p.evaluate(gl=>{const n=RealmDebug().cells.findIndex((c,i)=>!gl.includes(i)&&c.g);document.querySelector('#map [data-cell="'+n+'"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));const e=document.querySelector('#fxbanner .mobperr');return e&&e.textContent},pk.glow);
+ const bad=await p.evaluate(gl=>{const n=RealmDebug().cells.findIndex((c,i)=>!gl.includes(i)&&c.g);document.querySelector('#map [data-cell="'+n+'"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));const e=document.querySelector('#pkview .pke');return e&&e.textContent},pk.glow);
  await p.waitForTimeout(300);
  ok(!!bad,tag+' pick: a tap on a wrong space says why ('+bad+')');
+ await p.evaluate(n=>document.querySelector('#map [data-cell="'+n+'"]').dispatchEvent(new MouseEvent('click',{bubbles:true})),pk.glow[0]);await p.waitForTimeout(400);
+ ok(await p.evaluate(()=>!document.querySelector('#pkview .pkplay').disabled&&!!RealmPick.fx()),tag+' pick: a tap marks the space and Play lights up');
  await p.evaluate(n=>document.querySelector('#map [data-cell="'+n+'"]').dispatchEvent(new MouseEvent('click',{bubbles:true})),pk.glow[0]);await p.waitForTimeout(1200);
  const af=await p.evaluate(()=>({hand:RealmDebug().G.cards.hand.map(x=>x.length).join(),map:document.body.classList.contains('mobmap'),top:getComputedStyle(document.querySelector('.top')).display}));
- ok(af.hand!==h0&&!af.map,tag+' pick: a tap on a glowing space plays the card at once ('+h0+' -> '+af.hand+')');
+ ok(af.hand!==h0&&!af.map,tag+' pick: the second tap plays the card ('+h0+' -> '+af.hand+')');
  ok(tag==='sideways'||af.top!=='none',tag+' pick: the layout comes back');
 }
 // Request HF: pop-ups open in the dock (hand column sideways, panel area upright); the small upright map is a full play surface
@@ -174,8 +176,8 @@ for(const [w,h,tag] of [[852,393,'sideways'],[393,852,'upright']]){
  await p.evaluate(n=>document.querySelector('#map [data-cell="'+n+'"]').dispatchEvent(new MouseEvent('click',{bubbles:true})),g[0]);await p.waitForTimeout(900);
  let e=await inDock('#fxtiles');ok(!e,tag+': card option tiles open in the dock '+e);
  const mr=await p.evaluate(()=>{const m=document.querySelector('.mapwrap').getBoundingClientRect();return m.width>100&&m.height>100});ok(mr,tag+': map stays in view with the tiles open');
- await p.evaluate(()=>{const x=document.querySelector('#fxtiles .pkcard button');x&&x.click()});await p.waitForTimeout(1200);
- ok(await p.evaluate(()=>!document.body.classList.contains('mobmap')),tag+': picking a tile plays the card');
+ await p.evaluate(()=>{const x=document.querySelector('#fxtiles .pkcard button');x&&x.click()});await p.waitForTimeout(400);await p.evaluate(()=>document.querySelector('#pkview .pkplay').click());await p.waitForTimeout(1200);
+ ok(await p.evaluate(()=>!document.body.classList.contains('mobmap')&&!RealmPick.fx()),tag+': a tile, then Play');
  // a choice bar placed by pbPlace (Treasure pick)
  await p.evaluate(()=>{const D=RealmDebug();RealmChoice.chcOpen(1,'x','Pick one','test',[{name:'A',text:'a',tag:''},{name:'B',text:'b',tag:''}]);D.api.render()});await p.waitForTimeout(700);
  e=await inDock('#pickbar');ok(!e,tag+': choice bar in the dock '+e);

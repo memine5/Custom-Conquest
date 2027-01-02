@@ -15,7 +15,7 @@ function mobPort() {
 function mobSpaceCard() {
   if (!fxSt || !fxSt.id) return false;
   return specOf(fxSt.id).some(function (q) {
-    return SPACEK.indexOf(q) >= 0;
+    return SPACEK.indexOf(q) >= 0 || (pkOn() && !!UNITK[q]);
   });
 }
 /* the card box would need its own button (numbers to type, several units to tick) */
@@ -106,7 +106,7 @@ function mobPickBack(err) {
   renderFx();
 }
 function mobPickAuto() {
-  if (!MOBPK.on || !mobPickReady()) return;
+  if (!MOBPK.on || pkOn() || !mobPickReady()) return;
   var key = fxSt.id + "|" + JSON.stringify(fxSt.p);
   if (key === MOBPK.key) return;
   MOBPK.key = key;
@@ -134,11 +134,11 @@ function mobPickBanner() {
 }
 function mobPickSync() {
   var mob = document.body.classList.contains("mob"),
-    want = mob && mobSpaceCard();
+    want = mob && (pkOn() || mobSpaceCard());
   if (want && !MOBPK.on) mobPickStart();
   else if (!want && MOBPK.on) mobPickEnd();
   if (!MOBPK.on) return;
-  document.body.classList.toggle("mobmapbox", mobNeedsBox() && !fxSt.pick);
+  document.body.classList.toggle("mobmapbox", mobNeedsBox() && !fxSt.pick && !pkOn());
   mobPickBanner();
   if (typeof mobFit === "function") mobFit();
   mobPickAuto();

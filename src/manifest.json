@@ -527,6 +527,7 @@
     "js/998-own-decks.js",
     "js/998-my-kingdom.js",
     "js/998-overview.js",
+    "js/998-pick-view.js",
    "js/998-depths-gate.js",
     "js/999-boot.js"
   ]

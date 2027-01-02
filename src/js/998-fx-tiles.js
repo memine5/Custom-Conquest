@@ -61,7 +61,7 @@ function fxTileDraw() {
     sp = document.createElement("span"),
     cn = document.createElement("button");
   hd.className = "pkhd";
-  t.textContent = (LB[pk] || "Choose") + "";
+  t.textContent = (FXLB[pk] || "Choose").replace(/ ?\(.*?\)/g, "");
   sp.textContent = "Pick one option.";
   cn.type = "button";
   cn.textContent = "Cancel";
@@ -107,7 +107,7 @@ function fxTileDraw() {
   var hbx = document.getElementById("handbar");
   if (hbx && !hbx.hidden) {
     var rr = hbx.getBoundingClientRect();
-    if (rr.height) pbPlace(bar, rr);
+    if (rr.height && !pkOn()) pbPlace(bar, rr);
   }
 }
 (function () {

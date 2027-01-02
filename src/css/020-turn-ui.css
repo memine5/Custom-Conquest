@@ -1938,3 +1938,62 @@ body:has(#intro) .polfloat{display:none}
 @media (max-height:520px) and (min-width:560px){#intro .ikg{gap:16px 14px;grid-template-columns:repeat(4,minmax(150px,210px))!important}#intro .ikpic{height:84px}#intro h1{font-size:1.5rem}#intro .ikn{font-size:1.1rem}}
 /* the page covers the map: it need not be drawn */
 body.ovon .app{visibility:hidden}
+
+/* ---- playing a card (998-pick-view.js) ---- */
+body.pkon #cd-fx,body.pkon #fxmenu,body.pkon #fxbanner,body.pkon #fxconf{display:none!important}
+body.pkon.fxpick .cell.fxok .f{animation:none}
+body.pkon:not(.mob) #handbar{transform:translateY(calc(100% + 60px));pointer-events:none}
+#handbar{transition:transform .28s cubic-bezier(.3,.7,.3,1),max-height .22s ease}
+body.pknow #handbar{transform:none!important;transition:none!important}
+#pkview{position:fixed;z-index:58;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:18px 20px;overflow-y:auto;background:linear-gradient(180deg,#1b150c,#0d0a05);color:#f6eedd;animation:pkIn .26s cubic-bezier(.2,.8,.3,1)}
+#pkview[hidden],#pkgo[hidden],#pkview [hidden]{display:none!important}
+#pkview.pkleft{border-right:2px solid var(--gold)}
+@keyframes pkIn{from{opacity:0;transform:translateX(26px)}}
+#pkview .pkc{display:flex;justify-content:center;padding:26px 22px 20px;flex:none}
+#pkview .pkbig{width:min(270px,100%)!important;min-height:210px;flex:none;cursor:default;transform:none!important;font-size:1.04rem}
+#pkview .pkbig .ht{display:block!important}
+#pkview .pkt{display:flex;flex-direction:column;gap:10px;flex:none}
+#pkview .pkm{font-weight:700;font-size:1.05rem;line-height:1.25}
+#pkview .pks{display:flex;flex-wrap:wrap;gap:6px}
+#pkview .pkst{min-height:30px;padding:3px 10px;font-size:.86rem;opacity:.6}
+#pkview .pkst.ok{opacity:1}#pkview .pkst.on{opacity:1;outline:2px solid #ffd45a;outline-offset:1px}
+#pkview .pke{color:#ffb38a;font-size:.92rem;line-height:1.25}
+#pkview .pkf{display:flex;gap:10px;position:sticky;bottom:-6px;z-index:2;filter:drop-shadow(0 -6px 8px rgba(0,0,0,.55))}
+#pkview .pkf button{min-height:42px;font-size:1.05rem;flex:1;justify-content:center}#pkview .pkf .pkplay{flex:2}
+#pkview .pkf button:disabled{opacity:.45}
+#pkview .pkb{display:flex;flex-direction:column;gap:8px;min-height:0}
+#pkview .pkb label{display:block;font-weight:700}
+#pkview .pkb .row{display:flex;flex-wrap:wrap;gap:6px}
+body.pkon #pkview #fxtiles{position:static!important;width:auto!important;max-width:none!important;max-height:none!important;height:auto!important;inset:auto!important;border:0!important;box-shadow:none!important;padding:0!important;background:none!important;overflow:visible!important}
+body.pkon #pkview #fxtiles .pkhd{display:none}
+body.pkon #pkview #fxtiles .pkrow{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;overflow:visible;padding:4px}
+body.pkon #pkview #fxtiles .pkcard{position:relative;width:auto!important;min-width:0;min-height:0;cursor:pointer}
+body.pkon #pkview #fxtiles .pkcard button{position:absolute!important;inset:0;width:100%!important;height:100%!important;margin:0!important;opacity:0;cursor:pointer}
+body.pkon #pkview #fxtiles .pkcard:hover,body.pkon #pkview #fxtiles .pkcard:focus-within{outline:3px solid #ffd45a;outline-offset:1px}
+body.pkon #pkview #fxtiles .pkcard .ht{display:block!important;font-weight:700}
+#pkview .upick{max-height:none}#pkview .upall{display:none}
+#pkview .pkn{display:inline-flex;align-items:center;gap:4px}
+#pkview .pkn button{min-width:36px;min-height:34px;padding:0;justify-content:center;font-size:1.15rem}
+#pkview .pkn input{width:48px!important;text-align:center;-moz-appearance:textfield}
+#pkview .pkn input::-webkit-inner-spin-button{display:none}
+#pkgo{position:absolute;z-index:27;min-height:32px;padding:3px 16px;font-size:1rem;font-weight:700;animation:pkPop .16s ease-out}
+@keyframes pkPop{from{transform:scale(.7);opacity:0}}
+.pkhov .pkfill{fill:#ffe7a8;fill-opacity:.3}.pkold .pkfill{fill:none}
+.pkhov .pkedge0,.pkold .pkedge0{fill:none;stroke:#17121c;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.pkhov .pkedge{fill:none;stroke:#ffd45a;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.pkold .pkedge0{stroke-width:4.5;stroke-opacity:.6}.pkold .pkedge{fill:none;stroke:#fff3cf;stroke-width:2}
+body.pkon .fxtip{max-width:300px;padding:6px 10px}
+.fxtip .pkw{display:flex;gap:7px;align-items:baseline;line-height:1.25}.fxtip .pkw::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--o);border:1.5px solid #17121c}
+/* phones: in the dock, small card on the left, big buttons */
+body.mob.pkon #pkview{left:0;right:0;bottom:0;top:auto;width:auto;max-height:55%;padding:10px 12px;gap:8px;z-index:96}
+body.mob.mobdock.pkon #pkview{left:var(--dkl);top:var(--dkt);width:var(--dkw);height:var(--dkh);max-height:none;right:auto;bottom:auto}
+body.mob.pkon #pkview .pkf button{min-height:50px}
+body.mob.mobport.pkon #pkview{flex-direction:row}
+body.mob.mobport.pkon #pkview .pkc{width:38%;padding:16px 10px 10px;box-sizing:border-box}
+body.mob.mobport.pkon #pkview .pkbig{width:100%!important;min-height:0;font-size:.82rem;height:max-content}
+body.mob.mobport.pkon #pkview .pkt{flex:1;min-width:0;height:max-content}
+body.mob.moblan.pkon #pkview .pkc{order:2;padding:14px 12px}
+body.mob.moblan.pkon #pkview .pkbig{width:min(230px,100%)!important;min-height:0;font-size:.85rem}
+html body.mob.pkon.pkon.pkon.pkon :is(#mobcards,#nextph,#mobundo,#mobinfo,#handbar,#tipline,#mobtip){display:none!important}
+body.mob.pkon #pkgo{display:none}
+@media (prefers-reduced-motion:reduce){#pkview,#pkgo{animation:none}#handbar{transition:none}}

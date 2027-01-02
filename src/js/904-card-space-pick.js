@@ -90,7 +90,7 @@ var FXTIPAT = -1;
   function banner() {
     var B = ensure("fxbanner");
     if (!B) return;
-    if (!fxSt || !fxSt.pick) {
+    if (!fxSt || !fxSt.pick || pkOn()) {
       B.hidden = true;
       return;
     }
@@ -110,7 +110,7 @@ var FXTIPAT = -1;
     if (!P) return;
     var ks = pickedKinds(),
       anchor = ks.length ? fxCell(fxSt.p[ks[ks.length - 1]]) : -1;
-    if (!fxSt || fxSt.pick || anchor < 0 || !cells[anchor] || !cells[anchor].g || fxSt.chs) {
+    if (!fxSt || pkOn() || fxSt.pick || anchor < 0 || !cells[anchor] || !cells[anchor].g || fxSt.chs) {
       P.hidden = true;
       return;
     }
@@ -184,7 +184,7 @@ var FXTIPAT = -1;
       markers();
       banner();
       confirmPop();
-      if (!picking) tip(-1);
+      if (!picking && !pkOn()) tip(-1);
     } catch (e) {}
   };
   document.addEventListener("keydown", function (e) {
@@ -194,7 +194,7 @@ var FXTIPAT = -1;
     fxCancel();
   });
   document.addEventListener("pointermove", function (ev) {
-    if (!fxSt || !fxSt.pick) return;
+    if (!fxSt || !fxSt.pick || pkOn()) return;
     var t = ev.target && ev.target.closest && ev.target.closest("[data-cell]");
     tip(t ? +t.getAttribute("data-cell") : -1, ev);
   });
