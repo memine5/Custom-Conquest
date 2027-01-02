@@ -88,26 +88,5 @@ function msGroup(idm, a) {
     if (ao && arguments[1] === undefined) allyChoice(n, ao, go);
     else go(arguments[1]);
   };
-  /* the unit list title says how many more units are picked on other spaces */
-  var r0 = render;
-  render = function () {
-    var r = r0.apply(this, arguments);
-    try {
-      var t = document.getElementById("upn");
-      if (G && t && sel >= 0) {
-        var more = 0,
-          sp = 0;
-        msOrigins(moveSel).forEach(function (a) {
-          if (a === sel) return;
-          sp++;
-          G.units.forEach(function (u) {
-            if (moveSel[u.id] && u.at === a && !u.dead) more++;
-          });
-        });
-        if (more) t.textContent += " · +" + more + " selected on " + sp + (sp === 1 ? " other space" : " other spaces");
-      }
-    } catch (e) {}
-    return r;
-  };
 })();
 window.RealmMultiSel = { origins: msOrigins };

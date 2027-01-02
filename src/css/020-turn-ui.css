@@ -288,8 +288,6 @@ body.inarena #rndbar{display:none!important}
 #dmgcam{width:min(360px,56%)}#dmgcam svg{aspect-ratio:16/9}#dmgcam .dchd{padding:4px 10px;font-size:.9rem}#dmgcam .dcd{padding:4px 10px;font-size:.84rem}
 #awaypop>div{padding:5px 10px;font-size:12px;border-width:1px}
 #bsum .bsrow{padding:3px 7px}#bsum .bsx{font-size:.78rem}
-.upop{width:min(240px,calc(100% - 16px));max-height:min(60%,300px);padding:5px 8px 6px;font-size:.88em}
-@media(max-width:820px){.upop{width:auto;max-height:40dvh}}
 
 .arena .arwait{position:absolute;left:50%;transform:translateX(-50%);z-index:3;max-width:92%;padding:5px 14px;background:rgba(18,14,7,.88);border:1px solid #6b5a2c;border-radius:14px;color:#f3e6c0;font:600 .85rem system-ui,sans-serif;text-align:center;pointer-events:none;animation:arWaitIn .25s ease-out both}
 @keyframes arWaitIn{from{opacity:0;transform:translateX(-50%) translateY(-6px)}to{opacity:1;transform:translateX(-50%)}}
@@ -340,7 +338,6 @@ body.spec #endvotebtn{display:none!important}
 @keyframes bzglow{from{filter:drop-shadow(0 0 3px #ff2a10) brightness(1.1) sepia(.5) saturate(3)}to{filter:drop-shadow(0 0 10px #ff3a10) drop-shadow(0 0 4px #ffb02e) brightness(1.6) sepia(.6) saturate(4)}}
 @keyframes bzshake{0%{translate:0 0}25%{translate:1.4px -1px}50%{translate:-1.2px 1.2px}75%{translate:-1px -1.4px}100%{translate:0 0}}
 @media (prefers-reduced-motion:reduce){.bztok{animation:none}}
-.ubrow button{padding-left:4px;padding-right:4px;white-space:nowrap;font-size:.86em;min-height:33px;padding-top:4px;padding-bottom:4px}
 
 /* lobby deck menu: the seat card shows the chosen deck; clicking opens a list like the Codex Decks tab */
 .lp .dkbtn,.lp .clbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:3px 8px;font-size:1rem;text-align:left;justify-content:flex-start}
@@ -363,7 +360,6 @@ body.spec #endvotebtn{display:none!important}
 
 #rwbar button:disabled{opacity:.4;cursor:not-allowed}
 /* Conquer: a thin full-width bar under the Select all / 50% / Clear row */
-.cqbar{display:block;width:100%;height:22px;min-height:0;padding:0;line-height:20px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:4px;box-sizing:border-box}
 
 @keyframes slsnow{0%{transform:translate(0,0);opacity:0}15%{opacity:.95}50%{transform:translate(5px,20px)}100%{transform:translate(-3px,42px);opacity:0}}
 .sl-snow{animation:slsnow 3s linear infinite}
@@ -372,11 +368,7 @@ body.spec #endvotebtn{display:none!important}
 .sl-eye{transform-box:fill-box;transform-origin:50% 50%;animation:sleye 3.4s ease-in-out infinite}
 .sl-tip{transform-box:fill-box;transform-origin:50% 100%;animation:sltip 2.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.sl-snow{animation:none;opacity:.6}.sl-eye,.sl-tip{animation:none}}
-.cqrow{display:flex;gap:6px;margin-bottom:6px}
-.cqrow .cqbar{flex:1 1 0;width:auto}
 .cqbar.on{background:#1b7a45;border-color:#3ddc78;color:#fff}
-.spreadrow{display:flex;align-items:center;gap:6px;margin-bottom:6px}
-.spreadrow .hint2{flex:1}
 #buildrow{margin-top:8px}
 #buildrow button{border-color:color-mix(in srgb,var(--me) 50%,#2a2216);background:linear-gradient(90deg,color-mix(in srgb,var(--me) 26%,#17130b),color-mix(in srgb,var(--me) 8%,#100d07));box-shadow:inset 3px 0 0 var(--me)}
 #buildrow button:not(.dis):hover{border-color:var(--me);box-shadow:inset 3px 0 0 var(--me),0 0 14px color-mix(in srgb,var(--me) 30%,transparent)}
@@ -646,7 +638,7 @@ body.mob .actas .dot{display:none}
 /* Request GS: Mobile mode stage 2 */
 body.mob{--mobbot:calc(var(--mobtop,0px) + var(--mobvh,100dvh))}
 body.mob .app{position:fixed;left:0;right:0;top:var(--mobtop,0px);height:var(--mobvh,100dvh)}
-#mobcards,#mobrec,#mobundo,#mobhx,#mobrecx,#mobsplit{display:none}
+#mobcards,#mobrec,#mobundo,#mobhx,#mobrecx{display:none}
 body.mob #mobcards,body.mob #mobrec{display:block;position:fixed;z-index:44;top:calc(var(--mobbot) - 54px - env(safe-area-inset-bottom,0px));height:46px;padding:4px 12px;font-size:.95rem;background:#120f08;color:var(--text);border:1px solid var(--gold-dim)}
 body.mob #mobcards{left:calc(8px + env(safe-area-inset-left,0px));width:min(44vw,340px)}
 body.mob #mobrec{left:calc(min(44vw,340px) + 16px + env(safe-area-inset-left,0px));width:130px}
@@ -664,7 +656,6 @@ body.mob.mobrec #buybox{position:fixed;z-index:62;left:0;right:0;top:calc(var(--
 body.mob.mobrec #mobrecx{top:calc(var(--mobbot) - var(--mobvh,100dvh)*.7 + 6px)}
 body.mob.mobrec #buy button,body.mob.mobrec #buybatch button{min-height:56px;font-size:1.05rem}
 body.mob.mobrec #nextph,body.mob.mobrec #mobcards,body.mob.mobrec #mobrec,body.mob.mobrec #mobundo{display:none!important}
-body.mob #mobsplit:not([hidden]){display:block;position:fixed;z-index:90;left:50%;transform:translateX(-50%);top:calc(var(--mobtop,0px) + 8px);width:min(92vw,520px);max-height:calc(var(--mobvh,100dvh) - 16px);overflow:auto;background:#120f08;border:2px solid var(--gold);padding:10px 12px}
 .mobsh{font-family:Cinzel,serif;color:var(--gold);margin-bottom:6px}
 .mobsrow{display:flex;align-items:center;gap:10px;margin:6px 0}
 .mobsn{flex:1}
@@ -816,7 +807,7 @@ body.mob.mobport.mobpan.mobhandopen #mobcards,body.mob.mobport.mobpan.mobhandope
 body.mob.mobport.mobpan.mobhandopen.mobundo1 #mobundo{display:block!important}
 /* Request HF: pick pop-ups open in the dock (hand column sideways, panel area upright); card picks keep the map in place */
 body.mob.mobdock.mobmap #fxbanner{position:fixed!important;left:var(--dkl)!important;top:calc(var(--dkt) + 2px)!important;right:auto!important;bottom:auto!important;transform:none!important;width:var(--dkw)!important;max-width:none!important;box-sizing:border-box;z-index:96;flex-wrap:wrap;justify-content:center;border-radius:0}
-body.mob.mobdock #pickbar:not([hidden]),body.mob.mobdock #fxtiles,body.mob.mobdock #jbar,body.mob.mobdock #bkbar,body.mob.mobdock #fxmenu,body.mob.mobdock #cd-fx,body.mob.mobdock #mobsplit,body.mob.mobdock #chbar{position:fixed!important;left:var(--dkl)!important;top:var(--dkt2,var(--dkt))!important;right:auto!important;bottom:auto!important;transform:none!important;width:var(--dkw)!important;max-width:none!important;height:var(--dkh2,var(--dkh))!important;min-height:0!important;max-height:var(--dkh2,var(--dkh))!important;overflow-y:auto!important;box-sizing:border-box;z-index:95!important;border-radius:0!important;margin:0!important}
+body.mob.mobdock #pickbar:not([hidden]),body.mob.mobdock #fxtiles,body.mob.mobdock #jbar,body.mob.mobdock #bkbar,body.mob.mobdock #fxmenu,body.mob.mobdock #cd-fx,body.mob.mobdock #chbar{position:fixed!important;left:var(--dkl)!important;top:var(--dkt2,var(--dkt))!important;right:auto!important;bottom:auto!important;transform:none!important;width:var(--dkw)!important;max-width:none!important;height:var(--dkh2,var(--dkh))!important;min-height:0!important;max-height:var(--dkh2,var(--dkh))!important;overflow-y:auto!important;box-sizing:border-box;z-index:95!important;border-radius:0!important;margin:0!important}
 body.mob.mobdock #fxtiles .pkrow,body.mob.mobdock #jbar .pkrow,body.mob.mobdock #bkbar .pkrow,body.mob.mobdock #pickbar .pkrow{flex-wrap:wrap;overflow-x:visible}
 body.mob.moblan.mobhcol.mobmap #handbar:not([hidden]),body.mob.mobmap.mobhandopen #handbar{display:none!important}
 
@@ -1084,7 +1075,7 @@ body.mob #rwbar.inarena button{padding:1px 8px;font-size:.84rem;min-height:44px}
 .coinfly i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b8,#f0c24a 45%,#a87412);border:1px solid #6d4a08;box-sizing:border-box}
 .rgnnum{font:900 26px system-ui,sans-serif;fill:#ffe08a;stroke:#1a1206;stroke-width:5px;paint-order:stroke;transform-box:fill-box;transform-origin:50% 50%}
 .mwdust>*{transform-box:fill-box;transform-origin:50% 50%}
-#mvtip{position:fixed;left:0;top:0;z-index:57;pointer-events:none;max-width:min(260px,80vw);background:#120f08;color:#f3e6c4;border:1px solid var(--gold);border-radius:8px;padding:3px 9px;font-weight:700;font-size:.84rem;white-space:nowrap}
+#mvtip{position:fixed;left:0;top:0;z-index:57;pointer-events:none;max-width:min(260px,80vw);background:#120f08;color:#f3e6c4;border:1px solid var(--gold);border-radius:8px;padding:3px 9px;font-weight:700;font-size:.84rem;white-space:pre;text-align:center}
 #mvtip.bad{border-color:#e0523f;color:#ffb3a6}
 #mvtip.war{border-color:#e08a3f;color:#ffd0a0}
 #mvtip.gain{border-color:#8fce6a;color:#c9f0ae}
@@ -1156,15 +1147,12 @@ body:not(.mob) #nextph .umn{order:2}
 body:not(.mob) #nextph::after{order:1}
 /* several players on this screen: the battle's name makes room for every answer */
 body:not(.mob) #rwbar.inarena:not(.rw1)>b{display:none}
-body:not(.mob) .cqrow{gap:4px}
-body:not(.mob) .cqrow .cqbar{flex:1 1 auto;letter-spacing:0;font-size:10.5px}
 #keymsg{position:absolute;z-index:16;left:50%;top:10px;transform:translateX(-50%);max-width:90%;padding:6px 14px;background:rgba(20,16,10,.92);border:1px solid var(--gold);border-radius:999px;color:#f0e4c6;font-size:.9rem;text-align:center;pointer-events:none}
 #keymsg[hidden]{display:none}
 .keysl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 18px}
 .keysr{display:flex;flex-direction:row;align-items:center;gap:10px;font-size:.92rem}
 .keysr>span:first-child{flex:none;min-width:84px;text-align:right}
 .keysr kbd{display:inline-block;min-width:26px;padding:2px 7px;margin-left:4px;box-sizing:border-box;text-align:center;font:600 .85rem system-ui,sans-serif;color:#ffe9a8;background:#1b140c;border:1px solid var(--gold-dim);border-bottom-width:3px;border-radius:6px}
-.cqrow .cqbar{text-align:center;justify-content:center}
 .keysr button{flex:none;justify-content:center;width:84px;min-height:30px;padding:2px 6px;text-align:center;white-space:nowrap;font-size:.84rem}
 .keysr button.on{border-color:var(--gold);color:var(--gold)}
 #set-keyreset{margin-top:10px}
@@ -1221,8 +1209,6 @@ body.mob #rwbar button.ftlk,body.mob .arena .arhd button.ftlk{min-height:44px;pa
 }
 @keyframes ftfill{from{transform:scaleX(0)}to{transform:none}}
 @keyframes ftglow{from{box-shadow:0 0 0 0 rgba(255,226,138,.95)}to{box-shadow:0 0 0 16px rgba(255,226,138,0)}}
-/* upright phones: the side panel (z 30) used to cover the unit list */
-body.mob.mobport .upop{z-index:31}
 body.mob.mobport:has(#tab-log[aria-selected=true]) .upop{display:none}
 /* ===== Corruption (step 1) ===== */
 #crpop{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;background:rgba(6,4,10,.72);padding:16px}
@@ -1377,12 +1363,12 @@ body.mob.mobport #polwin .pwbtns{flex-wrap:wrap}
 #lm-back{display:block;width:100%;margin-top:8px}
 .crlob #lm-diff,.crlob #lm-back{display:none}
 /* a choice made on the map (998-map-choice) */
-#mpick{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:12px;background:rgba(10,8,5,.92);border:1px solid var(--gold);color:var(--text);padding:6px 12px;max-width:calc(100% - 16px);box-sizing:border-box;width:max-content;pointer-events:none}
-#mpick b{display:block}
-#mpick i{font-style:normal;font-size:.86em;opacity:.85}
-#mpick button{pointer-events:auto;min-height:30px;padding:2px 14px;flex:none}
-body.mob #mpick{padding:4px 10px;font-size:.88rem}
-body.mob #mpick button{min-height:44px;min-width:72px}
+#mpick,#mrpick{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:12px;background:rgba(10,8,5,.92);border:1px solid var(--gold);color:var(--text);padding:6px 12px;max-width:calc(100% - 16px);box-sizing:border-box;width:max-content;pointer-events:none}
+#mpick b,#mrpick b{display:block}
+#mpick i,#mrpick i{font-style:normal;font-size:.86em;opacity:.85}
+#mpick button,#mrpick button{pointer-events:auto;min-height:30px;padding:2px 14px;flex:none}
+body.mob #mpick,body.mob #mrpick{padding:4px 10px;font-size:.88rem}
+body.mob #mpick button,body.mob #mrpick button{min-height:44px;min-width:72px}
 /* the battle result while a battle is on screen: one narrow line */
 body.inarena #bsum{flex-wrap:nowrap;gap:12px;padding:3px 12px;pointer-events:none;white-space:nowrap;overflow:hidden}
 body.inarena #bsum>*{flex:none}
@@ -1470,7 +1456,8 @@ body.dlook .dsk-btn{color:var(--kb)!important;font-family:"Alegreya Sans",system
 body.dlook .dsk-btn :is(small,span,b){color:inherit}
 body.dlook .dsk-btn.dskof{color:#d6d0c8!important;opacity:1;cursor:default}
 body.dlook .dsk-btn.dskof :is(img,svg){opacity:.6}
-body.dlook .dsk-tab{color:var(--ktab)!important;font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;opacity:1;text-shadow:none;letter-spacing:0;text-transform:none}
+body.dlook .dsk-tab{color:var(--ktab)!important;font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;opacity:1;text-shadow:var(--kts,none);letter-spacing:0;text-transform:none}
+body.dlook .dsk-tab :is(small,span,kbd){text-shadow:inherit}
 body.dlook .dsk-tab:is(.on,[aria-selected=true]){color:var(--kon)!important}
 body.dlook .dsk-next{color:var(--knx)!important;font-family:var(--kf);font-weight:var(--kw);text-shadow:var(--knxs);justify-content:center;text-align:center;line-height:1.1;letter-spacing:.01em}
 body.dlook .dsk-next.dskof{color:#d6d0c8!important;text-shadow:none;opacity:1}
@@ -1601,7 +1588,7 @@ body.dlook.mob .dsk-next .umw{gap:4px;font-size:.8rem}
 .dlp .dsk-btn{color:var(--kb)!important;font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;text-shadow:none;justify-content:center;text-align:center;letter-spacing:0;text-transform:none}
 .dlp .dsk-btn :is(small,span,b){color:inherit}
 .dlp .dsk-btn.dskof{color:#d6d0c8!important;opacity:1;cursor:default}
-.dlp .dsk-tab{color:var(--ktab)!important;font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;text-shadow:none;letter-spacing:0;text-transform:none}
+.dlp .dsk-tab{color:var(--ktab)!important;font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;text-shadow:var(--kts,none);letter-spacing:0;text-transform:none}
 .dlp .dsk-tab[aria-selected=true]{color:var(--kon)!important}
 .dlp .dsk-next{color:var(--knx)!important;font-family:var(--kf);font-weight:var(--kw);text-shadow:var(--knxs);justify-content:center}
 .dlp .dsk-next.dskof{color:#d6d0c8!important;text-shadow:none;opacity:1}
@@ -1636,12 +1623,6 @@ body.dlook.mob .dsk-next .umw{gap:4px;font-size:.8rem}
 .dlp .hpnav .dsk-btn{font-size:.86rem;min-height:32px;padding:3px 10px}
 .dlp #hp-body :is(.hwcard,.hwstart){background:rgba(0,0,0,.26);border:1px solid var(--krd);border-left:4px solid var(--krim);border-radius:6px}
 /* lobby */
-.lp .scrow{display:contents}
-.lp .scmini{display:none}
-.dlpop .lp .scrow{display:flex;gap:9px;align-items:flex-start}
-.dlpop .lp .sctx{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
-.dlpop .lp .scmini:not(:empty){display:block;flex:none;width:62px;height:88px;position:relative}
-.scmini .hcard{position:absolute!important;left:0;top:0;width:138px!important;height:196px;min-height:0;transform:scale(.45);transform-origin:0 0;margin:0;pointer-events:none;box-sizing:border-box}
 .lp .sc.dlp{border-top:2px solid transparent;padding:19px 20px 18px}
 .lp .sc.dlp .who{font-family:var(--kf);font-weight:var(--kw);color:var(--ka)}
 .lp .sc.dlp .who .dot{box-shadow:0 0 0 2px #120a10}
@@ -1664,7 +1645,6 @@ body.mob .cxshow .hcard{transform:scale(.75);transform-origin:0 0}
 .arena.dlp .arhd .art{color:var(--mt);font-family:"Alegreya Sans",system-ui,sans-serif}
 .arena.dlp .arhd .arr{color:var(--kt);font:700 .9rem "Alegreya Sans",system-ui,sans-serif}
 body.mob.inarena .arena.dlp{padding:12px 10px 10px}
-.upop .uphead b{font-variant:normal;text-transform:none}
 .cxcard.cxtwo{gap:30px;padding:26px 0 26px 14px}
 .cxshow .hcard{height:auto;min-height:200px}
 .trophylist.trophylist .bossrow{gap:26px 34px;padding:16px 0}
@@ -1712,3 +1692,182 @@ body:has(:is(#helpov,#setov):not([hidden])) :is(#pickbar,#fxtiles,#jbar,#bkbar,#
 .cxprev.cxnew{max-width:340px}
 .cxprev.cxnew canvas{display:block;width:100%;height:auto}
 .cxprev.cxnew .cxpc:empty{display:none}
+
+/* small still dice in texts about units (998-dice.js): the first picture of the painted strip */
+.dzi{display:inline-block;width:1.35em;height:1.35em;margin:-.35em .12em -.3em 0;vertical-align:baseline;background:0 0/auto 100% no-repeat}
+
+/* lobby seats as big cards (998-lobby-cards.js) */
+#l-seats:has(.lcard){gap:26px 24px;padding:10px 8px 14px}
+.lp .sc.lcard{position:relative;border:0;background:none;box-shadow:none!important;border-radius:0;padding:var(--lpad);gap:6px;color:var(--lt);min-width:0}
+.lcard>:is(.lcb,.lct){position:absolute;max-width:none;pointer-events:none}
+.lcard>:not(canvas,.lcseal){position:relative}
+.lcard .who{margin:0 var(--lout) 0 var(--lind);font-family:var(--lf);font-weight:var(--lw)!important;color:var(--ln);text-shadow:var(--lsh);font-size:1.32rem!important;line-height:1.1}
+.lcard .who .dot{box-shadow:0 0 0 2px #120a10;flex:none}
+.lcard :is(label,.hint2,.dt,.ddesc){color:var(--lt)!important;opacity:1}
+.lcard label,.lcard .hint2{font-weight:700}
+.lcard .ddesc{border:0;background:none;padding:0;line-height:1.25}
+.lp .lcard :is(input[type=text],select,.dkbtn,.clbtn),.lcard .botbtns button{background:var(--lg);border:1.5px solid var(--lr);color:var(--lt);border-radius:5px;box-shadow:none;font-weight:700}
+.lp .lcard .botbtns{gap:4px}.lp .lcard .botbtns button{padding:4px 2px!important;justify-content:center;text-align:center}
+.lp .lcard .botbtns button[aria-pressed=true]{background:var(--lt);color:#fff;border-color:var(--lt)}
+.lp .lcard:not(.lcdark) .botbtns button[aria-pressed=true]{color:#1a1116}
+.lcard :is(.dkbtn,.clbtn) .dkar{color:var(--lt)}
+.lcard .cpsw{box-shadow:0 0 0 1.5px #120a10}
+.lp .lcard :is(.vbtn,.crvol,.lcup){background:none!important;border:0!important;box-shadow:none;color:var(--lb)!important;font-weight:700;min-height:38px;padding:4px 14px;align-self:flex-start;text-shadow:none;cursor:pointer}
+.lp .lcard :is(.vbtn,.crvol,.lcup):is(:hover,:focus-visible){text-decoration:underline}
+.lp .lcard :is(.vbtn,.lcup):disabled{opacity:.5;cursor:default;text-decoration:none}
+.lcard .lcseal{position:absolute;right:-6px;top:-10px;width:62px;height:62px;pointer-events:none;transform:rotate(9deg)}
+.lcard.lk>.lcb{filter:drop-shadow(0 0 3px #ffd45e) drop-shadow(0 0 9px rgba(255,196,60,.75))}
+.lcard.lk :is(label,.hint2,.botrow,.clbtn,.dkbtn,input[type=text]){opacity:.72}
+.lcard.lk label :is(.dkbtn,input[type=text]){opacity:1}
+.lp .sc.lcard.lcoff{align-items:center;justify-content:flex-end;text-align:center;min-height:230px}
+.lcard.lcoff>:not(canvas,.who,.lckd,.lcup){display:none!important}
+.lcard.lcoff>canvas{filter:brightness(.62)}
+.lcard.lcoff .who{font-size:1rem!important;opacity:.8}
+.lcard.lcoff .who .dot,.lcard .lckd:empty{display:none}
+.lcard .lckd{font-family:var(--lf);color:var(--ln);font-size:1.3rem;line-height:1.15}
+.lp .lcard.lcoff .lcup{align-self:center;background:#6a4f38!important;border:2px solid #140c10!important;border-radius:6px}
+.ardying:not(.figtok){opacity:.5}
+@media (max-height:520px){.lp .lcard:first-child{margin-top:14px}}
+/* ===== Request KP: the unit strip (998-unit-strip.js) and pointing at units (134-unit-click.js) ===== */
+.upop{max-width:calc(100% - 8px);box-sizing:border-box;padding:7px;font-size:.9rem;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;transition:opacity .12s}
+.upop.usgrab{cursor:grabbing}
+body.dragging .upop{opacity:.12;pointer-events:none}
+#ulistz{display:flex;flex-direction:column;gap:6px;position:relative;cursor:inherit}
+#ulistz [hidden]{display:none}
+.ustl{display:flex;gap:5px;justify-content:safe center;overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
+.ust{position:relative;flex:none;width:56px;height:66px;min-height:0;padding:0;overflow:hidden;border:2px solid #0b0b0c;border-radius:8px;background:linear-gradient(#55565e,#3c3d44);color:#fff;touch-action:pan-x;cursor:grab}
+.ust .uspic{position:absolute;left:3px;top:3px;width:46px;height:42px;object-fit:contain;pointer-events:none}
+.ustk{display:flex;align-items:center;justify-content:center;border:2px solid #000;border-radius:50%;box-sizing:border-box;font:22px/1 "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.ust .uspic.ustk{left:8px;top:5px;width:36px;height:36px}
+.ust .usn{position:absolute;inset:auto 0 0;font:800 15px/19px "Alegreya Sans",system-ui,sans-serif;font-variant-numeric:lining-nums;text-align:center;background:#17181b}
+.ust :is(.usmv,.ushp){position:absolute;top:1px;font:800 13px/14px "Alegreya Sans",system-ui,sans-serif;font-variant-numeric:lining-nums;text-shadow:0 0 2px #000,0 0 3px #000,0 0 3px #000}
+.ust .usmv{right:2px;color:#9fdcff}.ust .ushp{left:2px;color:#ff9d94}
+.ust .usst{position:absolute;left:1px;right:1px;bottom:19px;font-size:10px;line-height:12px;white-space:nowrap;overflow:hidden;text-align:left;text-shadow:0 0 2px #000,0 0 2px #000}
+.ust.some{border-color:#f0cf7a}.ust.all{border-color:#fff;background:linear-gradient(#b08a3c,#7c5d22)}
+.ust.all .usn{background:linear-gradient(#fbf0d2,#dcc48c);color:#2a1d0e}
+.ust.last::after{content:"";position:absolute;inset:0;border:2px dashed rgba(255,255,255,.6);border-radius:6px;pointer-events:none}
+.ust.off{opacity:.55;filter:grayscale(.8);cursor:default}
+.us-foe,.us-ally,.ust.us-none{cursor:pointer}
+.ust.us-foe{border-color:#e2493b;background:linear-gradient(#5b3a38,#3a2625)}.ust.us-ally{border-color:#4fc36b;background:linear-gradient(#3c5644,#26382c)}
+.ust.usdiv{margin-left:9px;overflow:visible}.ust.usdiv::before{content:"";position:absolute;left:-10px;top:2px;bottom:2px;width:2px;background:rgba(255,255,255,.35)}
+.usmk{position:absolute;right:1px;top:1px;width:16px;height:16px;pointer-events:none}.usmk svg{display:block;width:100%;height:100%;flex:none}
+@media (hover:hover){.ust:not(.off):hover{filter:brightness(1.18)}}
+.uslow{display:flex;gap:6px}
+.usb{display:flex;flex-direction:column;gap:4px;flex:1 0 auto}
+.usr{display:flex;gap:4px;margin:0}
+.usr button,.spreadrow button{flex:1 0 0;min-width:fit-content;min-height:32px;padding:2px 9px;font-size:.88rem;font-weight:700;white-space:nowrap;text-align:center;justify-content:center;line-height:1.1}
+body:not(.dlpop) .usr .cqbar{background:linear-gradient(#ffe28a,#e0a92c);border-color:#fff0b8;color:#2a1906}
+body:not(.dlpop) .usr button.on{background:#1b7a45;border-color:#3ddc78;color:#fff}
+.usnum{display:flex;align-items:center;gap:5px;min-height:32px;min-width:170px;padding:0 3px;border-radius:7px;background:rgba(0,0,0,.42);font-weight:700}
+.usnum>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.usnum button{width:32px;min-width:0;min-height:28px;height:28px;padding:0;font-size:1.15rem;font-weight:800;line-height:1;touch-action:none}
+.usnum .selnum{width:42px;min-height:0;height:26px;padding:1px 3px;text-align:center;font:inherit;font-weight:800;background:#120f08;color:#fff;border:1px solid #77705f;border-radius:5px;font-variant-numeric:lining-nums}
+.spreadrow{display:flex;align-items:center;gap:6px}.spreadrow .hint2{flex:1;font-size:.85rem}.spreadrow button{flex:none}
+.usoth{display:flex;flex-wrap:wrap;gap:4px;padding-right:0}
+.usl{position:relative;display:inline-flex;align-items:center;gap:4px;min-height:26px;padding:1px 9px 1px 6px;border:1.5px solid #8d8576;border-radius:13px;background:#17181b;color:#f3ead6;font-weight:700;font-size:.85rem;line-height:1.1;font-variant-numeric:lining-nums}
+.usl.us-foe{border-color:#e2493b}.usl.us-ally{border-color:#4fc36b}
+.usl .uspic{width:24px;height:24px;object-fit:contain;flex:none}.usl .uspic.ustk{width:22px;height:22px;font-size:11px;border-width:1.5px}
+.usl .usmk{position:static;width:14px;height:14px;flex:none}
+.usx{align-self:flex-end;position:absolute;right:-2px;top:-2px;width:26px;min-width:0;min-height:26px;height:26px;padding:0;font-size:1.05rem;line-height:1;border-radius:50%}
+#ulistz:has(>.usx:not([hidden])){padding-right:30px;min-height:26px;justify-content:center}
+.utip .tnow{margin:0 0 6px;font-weight:700}
+.utip .tst-neg b{color:#ffb0b0}.utip .tst-pos b{color:#b0ffc4}
+/* phones: in the dock under the map (the hand column sideways), bigger buttons, three rows */
+body.mob .upop{position:fixed;left:8px;right:8px;bottom:8px;top:auto;width:auto;max-width:none;z-index:31;overflow-y:auto;max-height:60dvh;cursor:default;touch-action:pan-y}
+body.mob.mobdock .upop{left:var(--dkl);top:var(--dkt2,var(--dkt));right:auto;bottom:auto;width:var(--dkw);max-height:var(--dkh2,var(--dkh));z-index:94}
+body.mob .uslow{flex-direction:column;gap:5px}
+body.mob .usb:last-child{flex-direction:row;flex-wrap:wrap}body.mob .usb:last-child .usr{flex:1 0 auto}
+body.mob .usr button,body.mob .spreadrow button{min-height:44px}
+body.mob .usnum{min-height:46px;padding:0 4px}body.mob .usnum button{width:50px;height:42px}body.mob .usnum .selnum{width:56px;height:36px;font-size:1.05rem}
+body.mob.moblan .usnum{flex-wrap:wrap}body.mob.moblan .usnum>span{flex:1 0 100%;padding-top:3px}body.mob.moblan .usnum .selnum{flex:1}
+body.mob .usl{min-height:34px;border-radius:17px}body.mob .usx{width:38px;height:38px;min-height:38px}body.mob #ulistz:has(>.usx:not([hidden])){padding-right:44px;min-height:40px}
+body.mob .ust{width:60px;height:70px}body.mob .ust .uspic{width:50px;height:46px}body.mob .ust .uspic.ustk{left:9px;top:6px;width:38px;height:38px}
+body.mob :is(.ust,.usl){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* the unit under the pointer, in front of the others */
+.ucl,.ucl *{pointer-events:none!important}
+.ucl .ucn{fill:#fff3cf;font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:800;font-variant-numeric:lining-nums}
+.ucl .ucc{opacity:1!important;animation:none!important}.ucl .ucc .fgring{display:none}
+.ucc.spent>.fgimg{filter:grayscale(.7) brightness(1.12)}
+svg [data-tok].ucf{opacity:.4!important;transition:none}
+/* ===== Request KQ: the picture shop (998-shop.js) ===== */
+.shg,#buy.shg{display:flex;flex-wrap:wrap;gap:5px;margin:0}
+.shline{margin-top:7px!important;padding-top:7px;border-top:1px solid rgba(255,255,255,.22)}
+.shw{position:relative;flex:none;width:66px}
+.sht,#buy .sht,#eliterow .sht,#buildrow .sht{position:relative;display:block;width:100%;height:82px;min-height:0;padding:0;overflow:hidden;border:2px solid #0b0b0c;border-radius:8px;background:linear-gradient(#55565e,#3c3d44);box-shadow:none;color:#fff;cursor:pointer;text-align:center;touch-action:manipulation}
+.sht.she{border-color:#b08a3c!important}
+.sht .uspic{position:absolute;left:6px;top:3px;width:50px;height:39px;object-fit:contain;pointer-events:none}
+.sht .uspic.ustk{left:13px;top:3px;width:36px;height:36px}
+.sht .shbd{display:flex;align-items:center;justify-content:center;font:30px/1 "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.sht .shn{position:absolute;left:0;right:0;bottom:17px;height:22px;display:flex;align-items:center;justify-content:center;font:700 11.5px/11px "Alegreya Sans",system-ui,sans-serif;text-shadow:0 0 2px #000,0 0 3px #000}
+.sht .shp{position:absolute;inset:auto 0 0;font:800 13.5px/17px "Alegreya Sans",system-ui,sans-serif;font-variant-numeric:lining-nums;background:#17181b;color:#ffe08a;white-space:nowrap}
+.sht .shl{position:absolute;left:3px;top:1px;display:flex;gap:4px;font:800 13px/15px "Alegreya Sans",system-ui,sans-serif;font-variant-numeric:lining-nums;text-shadow:0 0 2px #000,0 0 3px #000,0 0 3px #000}.sht .shh{color:#ff9d94}.sht .shc{color:#9dffb6}
+.sht .shn1{font-size:10.5px}.sht .shn2{font-size:9.6px;letter-spacing:-.02em}
+.sht .shy{position:absolute;left:0;right:0;top:18px;padding:1px 2px;font:700 11.5px/12px "Alegreya Sans",system-ui,sans-serif;font-variant-numeric:lining-nums;background:rgba(12,8,8,.86);color:#ffc4b8}
+.sht .shy:empty{display:none}
+.sht.dis{cursor:default!important;box-shadow:none!important;opacity:1!important;filter:none!important;background:#2b2b2f!important;color:#c9c4b8}
+.sht.dis .uspic{opacity:.4;filter:grayscale(1)}.sht.dis .shp{color:#c9b98a}
+.sht.on{outline:2px solid #f5d77a;outline-offset:-1px}
+@media (hover:hover){.sht:not(.dis):hover{filter:brightness(1.18)}}
+.shm{position:absolute;right:-3px;top:-4px;display:flex;align-items:center;justify-content:center;width:22px;min-width:0!important;height:22px;min-height:0!important;padding:0!important;border:1.5px solid #ffb0a6;border-radius:50%;background:#7c2018!important;color:#fff;font:800 17px/1 "Alegreya Sans",system-ui,sans-serif;z-index:1;touch-action:manipulation}
+.usx{display:flex;align-items:center;justify-content:center}
+.shm.dis{background:#3a3735!important;border-color:#8d8576;color:#b5ad9c;cursor:default}
+.shop{max-width:796px}
+.shhd{display:flex;align-items:center;gap:10px;min-height:28px;margin-bottom:6px;padding-right:30px}
+.shtabs{display:flex;gap:4px}
+.shtabs button{min-height:28px;padding:2px 12px;font-size:.88rem;font-weight:700;line-height:1.1}
+body:not(.dlpop) .shtabs button.on{background:linear-gradient(#ffe28a,#e0a92c);border-color:#fff0b8;color:#2a1906}
+body.dlpop .shtabs button.on{outline:2px solid #ffe28a;outline-offset:-1px}
+.shgold{font-weight:800;font-variant-numeric:lining-nums;white-space:nowrap}
+.shhd .batch{margin-left:auto}
+.shsay{margin:6px 0 0;font-weight:700;color:#ffc4b8}
+#ulistz:has(>.shop:not([hidden])){padding-right:0!important;justify-content:flex-start!important}
+#shpick{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:12px;background:rgba(10,8,5,.92);border:1px solid var(--gold);border-radius:8px;color:#f3ead6;font-weight:700;padding:6px 12px;max-width:calc(100% - 16px);box-sizing:border-box;width:max-content}
+#shpick button{min-height:30px;padding:2px 14px;flex:none}
+body.mob #shpick button{min-height:44px}
+body.mob .shw{width:72px}body.mob .sht{height:88px!important}body.mob .sht .uspic{width:56px;height:44px}body.mob .sht .uspic.ustk{left:15px;width:40px;height:40px}
+body.mob .shm{width:34px;height:34px;right:-5px;top:-6px;font-size:24px}
+body.mob .shtabs button{min-height:42px;padding:2px 16px}body.mob .shg{justify-content:center}body.mob .shop{max-width:none}
+body.mob .shhd{flex-wrap:wrap}
+/* why a card can't be played: one line in place of its button */
+.hcard .hb .hwhy.hwhy,body .hcard.dlc .hb .hwhy.hwhy{flex:0 1 auto;min-width:0;min-height:0!important;background:rgba(10,8,6,.72)!important;border:0!important;border-radius:5px!important;box-shadow:none!important;padding:5px 7px!important;color:#fff!important;font:700 11.5px/1.1 "Alegreya Sans",system-ui,sans-serif!important;text-align:left;white-space:normal;cursor:help;text-shadow:none!important}
+.wnlit{outline:2px solid #ffb59e!important;outline-offset:2px;border-radius:4px}
+/* the order of the hand: where a dragged card goes */
+.homark{position:fixed;z-index:99;pointer-events:none;border-radius:3px;background:#ffe7a8;box-shadow:0 0 0 1px #1a0a06}
+body.mob #handbar .hcard{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+body.mob.moblan .hosort span{display:none}
+
+/* ===== Retreat line (Request KQ) ===== */
+#rlbox{position:fixed;z-index:98;left:50%;top:84px;transform:translateX(-50%);width:min(380px,calc(100vw - 24px));box-sizing:border-box;padding:12px 16px 14px;background:#160f06;color:#f3e6c0;border:2px solid #ffd84a;border-radius:10px;font:500 14px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.55)}
+#rlbox h4{margin:0 0 4px;font-size:1.05rem}#rlbox p{margin:0 0 8px;opacity:.85;font-size:.86rem}
+#rlbox .rlr{display:flex;align-items:center;gap:8px;margin:7px 0}#rlbox .rlr label{display:flex;flex-direction:row;font-size:.95rem;color:inherit;align-items:center;gap:8px;flex:1;cursor:pointer}
+#rlbox .rlr input{width:18px;height:18px;min-height:0;padding:0;flex:none}#rlbox .rlr.off .rlst{opacity:.45}
+#rlbox .rlst{display:flex;align-items:center;gap:4px}#rlbox .rlst b{min-width:3.2em;text-align:center}#rlbox .rlst button{justify-content:center;text-align:center;width:32px;min-height:32px;padding:0;font-size:1.1rem}
+#rlbox .rlto{margin:8px 0 10px}#rlbox .rlb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+body.mob #rlbox button{min-height:44px}body.mob #rlbox .rlst button{width:44px}
+body.mob.mobdock #rlbox{left:var(--dkl);top:var(--dkt);transform:none;width:var(--dkw);max-height:var(--dkh);overflow-y:auto;z-index:98}
+#rlbox .rlr .rlst button{flex:none}
+.rlpk{fill-opacity:.22;stroke:#fff6c8;stroke-width:2.5;stroke-dasharray:8 6;stroke-linejoin:round}.rlpk.on{fill-opacity:.45;stroke-width:4;stroke-dasharray:none}
+/* ===== March orders and auto-conquer (Request KQ) ===== */
+.mrnum{font:800 15px system-ui,sans-serif;fill:#fff;stroke:#1a1205;stroke-width:3.5px;paint-order:stroke}
+.mrl0{fill:none;stroke:rgba(0,0,0,.75);stroke-width:7.5;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1 10}
+.mrl1{fill:none;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1 10}
+.mrhit{fill:none;stroke:transparent;stroke-width:12;pointer-events:stroke}
+.mrarrow.off .mrl0,.mrarrow.off .mrl1{opacity:.4}.mrflag text{font:800 11px system-ui,sans-serif;fill:#fff}.mrarrow.off .mrflag{opacity:.8}
+.usb button.on{outline:2px solid #ffd84a;outline-offset:-2px}
+/* ===== Active effects (Request KQ) ===== */
+#efrow{position:absolute;left:8px;bottom:8px;z-index:6;display:flex;gap:4px;flex-wrap:wrap;max-width:46%;pointer-events:none}
+#efrow>*{pointer-events:auto}
+.efi{position:relative;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:15px;line-height:1;background:rgba(20,15,8,.88);border:2px solid #d9b45a;cursor:help}
+.efi.good{border-color:#58b56f}.efi.bad{border-color:#e0574b}
+.efi b{position:absolute;right:-5px;bottom:-5px;min-width:14px;padding:0 2px;border-radius:7px;background:#1a1205;color:#fff;font:800 10px/14px system-ui,sans-serif;text-align:center;border:1px solid currentColor}
+.efh{margin:10px 0 4px;padding-left:7px;border-left:4px solid #d9b45a;font-size:.9rem}
+.efr{display:flex;gap:8px;padding:4px;border-radius:6px;font-size:.84rem;line-height:1.35}
+.efr:hover,.efr:focus{background:rgba(255,226,122,.16)}
+.efr>i{font-style:normal;flex:0 0 20px;text-align:center}.efr b{display:block}.efr em{display:block;font-style:normal;font-weight:600;opacity:.8}
+#utip .efw{font-weight:700}
+.efbtn{min-height:44px;min-width:56px}.efpop button{width:100%;min-height:44px;margin-top:10px}
+.efpop{position:fixed;left:8px;right:8px;top:calc(var(--mobhdr,90px) + 6px);max-height:60vh;overflow:auto;z-index:60;background:#1d160c;color:#f6ecd6;border:2px solid #d9b45a;border-radius:10px;padding:6px 12px 12px}
+body:not(.mob):not(.inarena) .mapwrap:has(#handbar:not([hidden])) #efrow{bottom:calc(var(--hbc,0px) + 8px)}
+body.inarena #efrow{display:none}
+/* decorations of the decks on the banners of a big battle (998-deck-emblems) */
+.drban canvas.drem{background:radial-gradient(closest-side,rgba(255,240,208,.42),rgba(255,240,208,.2) 55%,rgba(255,240,208,0));flex:none;width:min(80%,260px);height:auto;display:block}

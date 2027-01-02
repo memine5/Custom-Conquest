@@ -21,7 +21,9 @@ for (const part of manifest) {
     // "each" = files that run one by one, only when they are needed (decks[name]())
     const each = L => L.each ? `\nvar DECKRUN = {\n${Object.keys(L.each).map(k => `${k}: function () {\n${fs.readFileSync(path.join(root, L.each[k]), 'utf8')}\n}`).join(',\n')}\n};` : '';
     const later = L => L ? `, ${L.name}: function (${L.args}) {\n${L.files.map(f => { const [file, start] = f.split('|'), t = fs.readFileSync(path.join(root, file), 'utf8'); return start ? t.slice(t.indexOf(start)) : t; }).join('\n')}${each(L)}\nreturn { ${L.gives}${L.each ? ', decks: DECKRUN' : ''}${later(L.later)} };\n}` : '', more = later(part.later);
-    out += `<${part.wrap}>\nwindow.${part.name} = function () {\n${src}\nreturn { ${part.gives}${more} };\n};\n</${part.wrap}>\n`;
+    // "clips" = a folder of recordings, written into the page as text (base64)
+    const clips = part.clips ? `\nvar CLIPS = {${fs.readdirSync(path.join(root, part.clips)).filter(f => f.endsWith('.mp3')).map(f => `"${f.slice(0, -4)}":"${fs.readFileSync(path.join(root, part.clips, f)).toString('base64')}"`).join(',')}};` : '';
+    out += `<${part.wrap}>\nwindow.${part.name} = function () {\n${src}${clips}\nreturn { ${part.gives}${more} };\n};\n</${part.wrap}>\n`;
     continue;
   }
   const files = part.files || [part.file];

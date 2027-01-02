@@ -40,8 +40,8 @@ function uRoleLines(t, d) {
   });
   t.appendChild(b);
 }
-/* press and hold shows the popup: the buy buttons and the names in the unit list */
-var URHOLD = "#buybox button, .urow > span[tabindex]";
+/* press and hold shows the popup: the buy buttons and the pictures and labels of the unit strip */
+var URHOLD = ".sht, .ust, .usl";
 (function () {
   var H = null,
     done = 0;
@@ -63,6 +63,7 @@ var URHOLD = "#buybox button, .urow > span[tabindex]";
       H.t = setTimeout(function () {
         H = null;
         done = Date.now();
+        if (DRAG && !DRAG.on) dragEnd();
         unitTip(b.__tip, b);
       }, 450);
     },

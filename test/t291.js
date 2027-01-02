@@ -38,7 +38,7 @@ const lib=D().api;const ids=['greed-taxes','greed-trade-embargo'].filter(x=>true
 const have=(all||[]).filter(c=>c.deck==='greed').slice(0,3).map(c=>c.id);G().cards.hand[1]=have.length?have:G().cards.pile[1].slice(0,3);G().cards.pile[1]=G().cards.pile[1].slice(0,20);R();
 const hc=()=>doc.querySelectorAll('#handbar .hcard'),lift=()=>[...hc()].findIndex(d=>d.classList.contains('kblift'));ok(hc().length>=2,'cards in hand: '+hc().length);
 key('2');ok(lift()===1,'2 lifts the second card');key('1');ok(lift()===0,'1 lifts the first instead');key('1',{repeat:true});ok(lift()===0,'holding does not play it');key('Escape');ok(lift()===-1,'Escape puts it back');
-{const d=hc()[0],q=d.querySelector('.hb button');let n=0;q.disabled=false;q.addEventListener('click',e=>{n++;e.stopImmediatePropagation()},true);key('1');key('1');ok(n===1,'the same key presses its Play button once')}
+{const d=hc()[0],q=d.querySelector('.hb button');let n=0;q.disabled=false;q.classList.remove('hwhy');q.addEventListener('click',e=>{n++;e.stopImmediatePropagation()},true);key('1');key('1');ok(n===1,'the same key presses its Play button once')}
 R();{const d=hc()[0],q=d.querySelector('.hb button');q.disabled=true;q.title='Not in this phase.';key('1');key('1');ok(msg()==='Not in this phase.','cannot be played: says why: '+msg());key('Escape')}
 R();{const d=hc()[0],q=d.querySelector('.hb button');let n=0;d.classList.add('tre');q.disabled=false;q.addEventListener('click',e=>{n++;e.stopImmediatePropagation()},true);key('1');key('1');ok(n===0,'a Treasure card is never sold by a key')}
 R();key('9');ok(/no card 9/.test(msg()),'no such card');

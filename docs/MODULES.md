@@ -8,16 +8,17 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 
 | Module | Lines | What it is | Wraps |
 |---|---|---|---|
-| `110-core.js` | 4524 | Core: map generation, units, combat, phases, networking, render, menus |  |
+| `110-core.js` | 4150 | Core: map generation, units, combat, phases, networking, render, menus |  |
 | `120-drag-units.js` | 3 | Drag units to move |  |
 | `130-zoom-pan.js` | 225 | Wheel zoom + drag pan |  |
+| `134-unit-click.js` | 400 | Click what you see (Request KP) |  |
 | `140-glide.js` | 316 | Movement glide | glideFor |
-| `150-battle-camera.js` | 4549 | Battle camera + hit animations |  |
+| `150-battle-camera.js` | 4537 | Battle camera + hit animations |  |
 | `160-win-conditions.js` | 498 | Win conditions | allyIntent |
 | `170-auto-skip.js` | 86 | Auto-skip phases nobody can act in |  |
 | `180-game-modes.js` | 165 | Game modes |  |
 | `190-starting-army.js` | 238 | Starting army |  |
-| `200-sandbox.js` | 4251 | Testing sandbox | render |
+| `200-sandbox.js` | 4255 | Testing sandbox | render |
 | `210-treasure-deck.js` | 565 | Treasure deck |  |
 | `220-blood-deck.js` | 430 | Blood deck effects |  |
 | `230-greed-deck.js` | 642 | Greed deck effects |  |
@@ -25,9 +26,9 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `250-nature-deck-traps.js` | 632 | Nature deck effects and trap system |  |
 | `260-fate-deck.js` | 485 | Fate deck effects | applyIntent |
 | `270-premonition.js` | 307 | Premonition window |  |
-| `280-plague-deck.js` | 2628 | Plague deck effects |  |
+| `280-plague-deck.js` | 2633 | Plague deck effects |  |
 | `290-visual-polish-diff.js` | 680 | Visual polish: diff-driven flourishes (all skipped under reduced motion) | render, drawTokens |
-| `300-drag-card-to-map.js` | 149 | Drag a hand card onto the map to play it |  |
+| `300-drag-card-to-map.js` | 163 | Drag a hand card onto the map to play it |  |
 | `310-collapsible-sections.js` | 53 | Collapsible sections unroll like a scroll |  |
 | `320-opening-overview.js` | 210 | Opening overview: kingdoms, decks and rules |  |
 | `330-battle-summary-retreat.js` | 196 | Battle summary card and retreat popup |  |
@@ -48,7 +49,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `490-discard-anims.js` | 1484 | discard animations (per deck) | renderHandBar |
 | `500-draw-anims.js` | 1008 | Per-deck draw animations |  |
 | `510-stars-deck.js` | 3201 | Stars deck (celestial magic: utility and ranged attacks) | loadLib, fxOpts2, doPlayFx, doPlay, hmax, counterNeeded, doCounter, adj, shownTo, kw, TRAPT_NAME, trapIcon |
-| `520-stone-deck.js` | 2855 | Stone deck (construction, defences and stone) | loadLib, revertTransforms, maxHp, secretCard, annCard, kw, reachCore, doMove, doPlayFx, fxOpts2, render |
+| `520-stone-deck.js` | 2877 | Stone deck (construction, defences and stone) | loadLib, revertTransforms, maxHp, secretCard, annCard, kw, reachCore, doMove, doPlayFx, fxOpts2, render |
 | `530-blood-pentagrams.js` | 141 | Blood pentagrams: a blood-red summoning circle with a pentagram is drawn under every Blood effect (map + codex previews) | mapFx |
 | `540-forge-deck.js` | 2123 | Forge deck (smithing, equipment, treasure and dungeons) | loadLib, purge, drawFor, nextPhase, maxHp, kw, mvOf, cardMod, incomeBase, isUK, fxOpts, doPlayFx, fxOpts2, hidU, renderFx |
 | `550-illusion-deck.js` | 3667 | Illusion deck (stage magic: phantoms, disguises and mind games) | loadLib, secretCard, annCard, isUK, dealHit0, dealHit, fightRound0, fightRound, applyHits, sacUnits, kw, mvOf, rollSet, revertTransforms, foSweep, def, drawTokens, perform, snapshot, doBuy, fxOpts2, specOf, fxOpts, doPlayFx, applyIntent0, render, showDeckCards, renderLobby, showScreen |
@@ -57,7 +58,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `580-pings.js` | 105 | pings: double-click the map to drop a marker everyone sees |  |
 | `590-hand-bar-lock.js` | 223 | hand bar: lock to the tallest card in your deck | renderHandBar, drawCardAnim, hbSmooth |
 | `600-dungeon-cooldown.js` | 115 | dungeon cooldown + guardian counts | snapshot, render |
-| `610-batch-select.js` | 113 | 1x / 10x / 100x batch selection | renderBuy, applyIntent |
+| `610-batch-select.js` | 115 | 1x / 10x / 100x batch selection | renderBuy, applyIntent |
 | `620-lockin-spent-move.js` | 54 | lock-in + spent movement indicators | drawTokens |
 | `630-boarding-confirm.js` | 157 | boarding confirmation | moveTo |
 | `640-battle-replay-key.js` | 35 | battle replay key: creation turn | startBattles, commit, render |
@@ -66,7 +67,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `670-run-amok.js` | 301 | Run amok: chosen destination, battle starts at once | commit, applyIntent, select, tokClick, render |
 | `680-step-moves-traps.js` | 192 | moves step through every space: traps, storm surge and stops on the route trigger in order | doMove |
 | `690-trap-wait-tokens.js` | 44 | trap effects wait for moving tokens to arrive | watchBattles |
-| `700-combat-prep-strike.js` | 502 | Combat split into Plan and Strike (internally G.cs | applyIntent, render, nextPhase, commit, phaseIdle, nextLabel |
+| `700-combat-prep-strike.js` | 503 | Combat split into Plan and Strike (internally G.cs | applyIntent, render, nextPhase, commit, phaseIdle, nextLabel |
 | `710-path-preview.js` | 243 | movement path preview while dragging, and a fading trail for every move | dragMove, dragEnd, startGlides |
 | `720-masters-order.js` | 108 | Master's Order: pick 1 of the top 3 Treasure cards | applyIntent, snapshot, pickBar |
 | `730-online-popups.js` | 134 | online popups: "choose your kingdom" for players joining a running game, and the "a player lost connection, waiting for them" notice |  |
@@ -84,7 +85,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `880-pick-a-card.js` | 51 | Pick a Card: you see the target's hand (only you), pick one of their cards | applyIntent, snapshot |
 | `790-cargo-box.js` | 408 | Cargo box | drawTokens, moveTo, applyIntent, render |
 | `800-glossary-links.js` | 199 | Glossary words are bold and right-clickable; the browser's own right-click menu is switched off | helpShow |
-| `810-changelog.js` | 1019 | Changelog tab in the Codex | helpShow |
+| `810-changelog.js` | 1042 | Changelog tab in the Codex | helpShow |
 | `890-rules-panel.js` | 285 | Rules panel: a Codex-style popup for the lobby's rules & setup, with the Catch-up tab | renderLobby |
 | `896-card-wording.js` | 207 | Card wording: the final description of every built-in card (see docs/WORDING.md) | loadLib |
 | `895-catchup.js` | 175 | Catch-up mechanics (lobby: Customise rules > Catch-up). Underdog income and Bounty on the leader are on by default. | drawPhase, dealHit, settle |
@@ -96,7 +97,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `902-damage-inset.js` | 110 | Damage inset: damage outside combat (cards, Storm surge, traps) plays in a small cut-out camera in the top right corner, with a title and a line about what happened. The main camera stays where it is. It sits over the map, not the side tab. | viewBox4 |
 | `903-lockin-concede-spectate.js` | 452 | Auto lock-in, conceding, and spectators | humanSeats, fogged, applyIntent, nextPhase, snapshot, broadcast, netMapAll, perform, guestMsg, render |
 | `904-card-space-pick.js` | 209 | Picking spaces for cards: map picks for groups, banner, dim/pulse, reasons, confirm popup at the space | fxWhyNot, renderFx |
-| `905-battle-arena.js` | 1228 | Battle arena: battles play in a themed box in the middle of the screen instead of zooming the map | showRolls, bash, hitOnly, bashFlushAll, clearRolls, rndBar, blay, rtStart, rfStart, camBattle, rtPop, castleCapAnim, dfxShow, animForget, rwUI, pfxTop, polLayer, drawTokens, pkBar, render, watchBattles |
+| `905-battle-arena.js` | 1251 | Battle arena: battles play in a themed box in the middle of the screen instead of zooming the map | showRolls, bash, hitOnly, clearRolls, rndBar, blay, rtStart, rfStart, camBattle, rtPop, castleCapAnim, dfxShow, animForget, rwUI, pfxTop, polLayer, drawTokens, pkBar, render, watchBattles |
 | `906-card-popup.js` | 169 | Card choices as a popup next to the space: the unit / option rows of a card move out of the bottom box into a small popup at the space they belong to. Unit cards: click a space with an eligible unit first, then pick from that space's list. Cards without a space (a player, a number) keep the small bottom box. Phones get a bottom sheet. | renderFx |
 | `907-bottom-bars.js` | 47 | Bottom bar: the battle summary slides up from the top edge of the hand, over the map. It is an overlay, so the map never changes size. The summary and the bet box ride up and down with the hand's top edge (request JF): the observer only runs while one of them is open and the hand really changes its height. |  |
 | `909-misdirect-tag.js` | 30 | Misdirection: the misdirected enemy group is tagged in the arena so everyone can see who is affected | arTok |
@@ -122,7 +123,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `931-colour-menu.js` | 164 | Lobby: the colour of a seat is picked from its own menu; each colour shows its capital castle, town and space decorations | buildLobbyDom, renderLobby |
 | `932-dungeon-deed.js` | 29 |  | settle |
 | `933-spread-move.js` | 181 | Spread bar: pick spaces the selected units can reach, then deal the units out evenly between them | select, render, drawTrapIcons |
-| `934-build-bar.js` | 527 | Master Builder: the Build bar in the Recruit phase (Fortification, Wall, Shield, Pontoon) | applyIntent, phaseIdle, select, render, renderBuy, fxOpts2 |
+| `934-build-bar.js` | 436 | Master Builder: the Build bar in the Recruit phase (Fortification, Wall, Shield, Pontoon) | applyIntent, phaseIdle, select, render, fxOpts2 |
 | `935-stone-build-fx.js` | 266 | Stone build effects: Fortification, Wall, Shield, Pontoon and Demolish (map effects; the drawing helpers are shared with the Codex previews) | stoneSpecial |
 | `936-salt-cards.js` | 436 | Salt deck, new cards: Siren Song, Delirium, Drowned Dominion, Sea Monster (+ the Spreading Madness dice tier) | commit, fxOpts2, fxWhyNot, drawTrapIcons |
 | `937-abyssal-ascension.js` | 630 | Salt: Abyssal Ascension (a Herald that grows with its Worshippers, sea crossing, keyword picks) | drawPhase, nextPhase, phaseIdle, applyIntent, kw, reachCore, routeViaTry, walkSea, seaNoStop, wardedSpace, dealHit, startBattles, commit, rollSet, reinfOptions, pickBar, drawTokenKw, unitFxList |
@@ -134,7 +135,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `943-ui-motion.js` | 28 | Small interface motion: the step tag in the phase bar, token entrances (request BO) | render |
 | `944-spark-polish.js` | 208 | Spark effects, reworked per size (request BP): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
 | `945-sound-kit.js` | 237 | Sound kit (request BQ): effect sounds made in code with WebAudio, no files |  |
-| `946-spark-sound.js` | 217 | Spark sounds (request BQ): one recipe per card, read the size t (1 Small, 2 Medium, 3 Big) and n (spaces) |  |
+| `946-spark-sound.js` | 187 | Spark sounds (request BQ): one recipe per card, read the size t (1 Small, 2 Medium, 3 Big) and n (spaces) |  |
 | `947-salt-polish.js` | 85 | Salt effects, reworked per size (request BR): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
 | `948-salt-sound.js` | 306 | Salt sounds (request BR): deep and wet. Sub-bass swells, bubbling, sloshing water, distant whale drones, tentacle squelches and whispers. one(t, n, B): t |  |
 | `949-smoke-polish.js` | 104 | Smoke effects, reworked per size (request BS): each picture reads its tier (FXT.t: 1 Small, 2 Medium, 3 Big) |  |
@@ -160,9 +161,9 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `969-greed-sound.js` | 170 | Greed sounds (request BZ): coins and cash. Coin clinks and cascades, a cash register ding, paper rustle, bag thuds and a smug little jingle for the big deals. one(t, n, B): t |  |
 | `970-undead-polish.js` | 113 | Plague / Undead effects, reworked per size (request BZ) | mapFx |
 | `971-undead-sound.js` | 155 | Plague / Undead sounds (request BZ): wet and rotting. Bubbling sludge, buzzing flies, wet coughs, slow decay squelches and a low death-bell toll. one(t, n, B): t |  |
-| `972-sound-cues.js` | 52 | Sound cues (request CA): every card sound is re-timed to its picture | sndCardPlay |
-| `973-sound-cue-table.js` | 202 |  |  |
-| `974-settings.js` | 311 | Settings (request CB): Sound on/off, volume and kinds, and the sounds that now play in the game | dcPlay, bzPlay, sfxPlay |
+| `972-sound-cues.js` | 60 | Sound cues (request CA): every card sound is re-timed to its picture | sndCardPlay |
+| `973-sound-cue-table.js` | 190 |  |  |
+| `974-settings.js` | 313 | Settings (request CB): Sound on/off, volume and kinds, and the sounds that now play in the game | dcPlay, bzPlay, sfxPlay |
 | `975-turn-sound.js` | 98 | Turn flow and gold sounds (request CC): recipes only, the hooks are in 976 |  |
 | `976-turn-hooks.js` | 86 | Turn flow and gold sounds (request CC): the hook | render |
 | `977-battle-sound.js` | 200 | Battle and dice sounds (request CD): recipes only, the hooks are in 978 |  |
@@ -174,10 +175,10 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `983-ui-hooks.js` | 81 | Menus and UI sounds (request CF): the hooks | render, renderLobby, perform |
 | `984-intro-sound.js` | 36 | Sound for the game start / overview screen: a low drum and rising chord when it opens, then one soft chime for each kingdom card as it appears (same timing as the card animation). Gated by the Settings kind "ui". | showIntro |
 | `984-deck-complexity.js` | 76 | Deck complexity (request CG): every Event deck is tagged Simple, Moderate or Complex |  |
-| `985-plan-run.js` | 161 | Run move plans when Go starts (request CH) | applyIntent, nextPhase, render |
+| `985-plan-run.js` | 166 | Run move plans when Go starts (request CH) | applyIntent, nextPhase, render |
 | `986-perf.js` | 5 |  |  |
 | `987-lock-sounds.js` | 155 | A lock-in sound for every deck (request CL) |  |
-| `988-milestones.js` | 473 |  | reachCore, room, render, nextPhase |
+| `988-milestones.js` | 350 |  | reachCore, room, render, nextPhase |
 | `989-bot-core.js` | 283 | Bots (Request CU): computer-controlled kingdoms, run by the host | localOK, nextPhase, startLobby, seatOpenFor |
 | `990-bot-eval.js` | 121 | Bots: strength and value maths (Request CU) |  |
 | `991-bot-brain.js` | 162 | Bots: what each level does in each phase (Request CU) |  |
@@ -186,7 +187,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `994-bot-retreat.js` | 84 | Bots retreat from lost battles (Request CW) | rwNeed |
 | `995-map-styles.js` | 567 |  | renderLobby |
 | `996-lobby-lockin.js` | 152 | One Lock in button in the lobby (Request CZ): replaces Start game; all locked | renderLobby |
-| `997-elite-rework.js` | 281 | Elite rework, stage 1 (Request DA): elites are bought for 50g + 1 artifact (one on the board per player). General, Raider, Archmage, Airship, Maelstrom and Hydra are available; all ten elites are available. | doBuy, expireSummons, shownTo, kw, commit, render, computeReach, doMove, nextPhase, renderBuy |
+| `997-elite-rework.js` | 229 | Elite rework, stage 1 (Request DA): elites are bought for 50g + 1 artifact (one on the board per player). General, Raider, Archmage, Airship, Maelstrom and Hydra are available; all ten elites are available. | doBuy, expireSummons, shownTo, kw, commit, render, computeReach, doMove, nextPhase |
 | `998-chimera.js` | 302 | The Chimera (Request DA stage 2): an elite built with points. | applyIntent, doBuy, mvOf, kw, settle, drawPhase, render |
 | `998-fx-tiles.js` | 122 |  | renderFx |
 | `998-beast-anims.js` | 135 | Beast animations (request FA): draw |  |
@@ -211,7 +212,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-nebula-fx.js` | 273 | Nebula card effects on the map (request FM): the Stars look (pink and violet twinkles, light lines, rings) |  |
 | `998-nebula-sound.js` | 112 | Nebula sounds (request FM): the Stars voice. Twinkling chimes, airy shimmer, soft whooshes, a deep pulse for the big ones. one(t, n, B): t |  |
 | `998-juggernaut-citadel.js` | 515 | Elite stage 3 (Request DA): the Juggernaut and the Citadel. | applyIntent, mvOf, kw, startBattles, fightRound0, fightRound, expireSummons, income, doBuy, render, tokDown, drawTrapIcons, phaseIdle |
-| `998-multi-select.js` | 113 | Ctrl-click selects units on several spaces (Request DP) | reachCore, moveTo, render |
+| `998-multi-select.js` | 92 | Ctrl-click selects units on several spaces (Request DP) | reachCore, moveTo |
 | `998-world-bosses.js` | 643 | World bosses (lobby modifier, Request DR) | def, nextPhase, dungeons, dealHit, startBattles, startLobby, render |
 | `998-boss-keywords.js` | 649 | World bosses part 2 (Request DS): boss keywords, boss powers text and hover text | dealHit, bossRewards, madTier, rollSet, commit, nextPhase, bossMoveOne, bossSetup, bossSpawn, dealHit0, doMove, reachCore, bossNewTurn, trigTraps, fightRound0, fightRound, drawTokens |
 | `998-trophy-cards.js` | 573 | Trophy cards (Request DW): the boss powers as cards | applyIntent, dealHit, income, holder, smRegionMine, rw, madTier, tbOf, kw, autoHid, commit, nextPhase, drawPhase, runAmok, ilBattlePoof, phaseIdle, renderHandBar, render |
@@ -240,7 +241,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-boss-race.js` | 80 | Boss race (Request JT) | startLobby |
 | `998-presets.js` | 244 | Rule presets (Request JT) | renderMode |
 | `998-mobile.js` | 239 | Mobile mode, stage 1 (Request GR) | render |
-| `998-mobile-cards.js` | 319 | Mobile mode, stage 2 (Request GS) | render, mobApply |
+| `998-mobile-cards.js` | 195 | Mobile mode, stage 2 (Request GS) | render, mobApply |
 | `998-mobile-fit.js` | 213 | Mobile layout fit (Request GY) | mobApply, render |
 | `998-perf-cam.js` | 95 | Smooth camera (Request GW) | camSet |
 | `998-perf-anim.js` | 146 | Decorations rest (Request GW) | render, mapFx, renderHandBar, camSet, pcamCommit |
@@ -254,7 +255,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-oath-sound.js` | 233 | Oath sounds (request HO): a soft choir, struck bells and high chimes. Smite and the Divine Intervention strike are hits of power instead: cracks, zaps, thumps and rumbles. one(t, n, B): t |  |
 | `998-oath-fx.js` | 398 | Oath card effects on the map (request HP): gold light, halos, bells and candles |  |
 | `998-pact-deck.js` | 1021 | Pact deck (Request HU): a fae Patron posts Demands, you pick a Boon to go with each one. | loadLib, secretCard, settle, fightRound0, startBattles, doMove, doBuy, doPlayFx, doRetreat, doDiscard, doTSell, commit, drawPhase, nextPhase, snapshot, renderHandBar, render |
-| `998-pact-boons.js` | 817 | Pact deck (Request HU), part 2: the 27 Boon and Bane pairs. PABOONS | rollSet, madTier, kw, mvOf, okT, autoHid, doPlayFx, doBuy |
+| `998-pact-boons.js` | 819 | Pact deck (Request HU), part 2: the 27 Boon and Bane pairs. PABOONS | rollSet, madTier, kw, mvOf, okT, autoHid, doPlayFx, doBuy |
 | `998-pact-cards.js` | 450 | Pact deck (Request HU), part 3: the 16 card effects. | fxOpts2, fxWhyNot, rollSet, dealHit0, fightRound0, paStartTurn, counterNeeded, doCounter |
 | `998-pact-anims.js` | 132 | Pact animations (request HW): draw |  |
 | `998-pact-fx.js` | 302 | Pact card effects on the map (request HW): lilac fae magic, thorns, moths, glass and gold |  |
@@ -273,7 +274,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-perf-net.js` | 134 | Smaller online updates (performance pass) | guestMsg |
 | `998-perf-cache.js` | 126 | Draw-time memory (performance pass) | def, archmages, kw |
 | `998-perf-tokens.js` | 155 | Only changed tokens (performance pass) | drawTokens |
-| `998-fight-on.js` | 233 | Fight on, locked (Requests IZ and JH): one press answers "Fight on" for the rest of a battle | applyIntent, snapshot, nextPhase |
+| `998-fight-on.js` | 234 | Fight on, locked (Requests IZ and JH): one press answers "Fight on" for the rest of a battle | applyIntent, snapshot, nextPhase |
 | `998-waiting.js` | 80 | Who we are waiting for (Request IZ) | nextLabel, render |
 | `998-enemy-reach.js` | 197 | Enemy reach (Request IZ): click an enemy stack to see where it could go | canStep, tokClick, select, render |
 | `998-log-view.js` | 200 | Log grouped by turn, with filters (Request IZ) | showTab |
@@ -288,21 +289,22 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-coins.js` | 141 | Coins that fly (Request JA) | render |
 | `998-move-weight.js` | 135 | Weight when moving (Request JA) | startGlides |
 | `998-capital-alert.js` | 195 | Capital under threat (Request JA) | render, markTxt |
-| `998-move-preview.js` | 206 | Move preview and the reason for every "no" (Request JA) | mvPathDraw, dragEnd, render |
+| `998-move-preview.js` | 213 | Move preview and the reason for every "no" (Request JA) | mvPathDraw, dragEnd, render |
 | `998-card-targets.js` | 98 | Card targets on hover (Request JA) | cardMove, cardUp, render, renderFx |
 | `998-income-info.js` | 150 | Where your income comes from (Request JA) | render |
-| `998-unit-roles.js` | 98 | What a unit is for (Request JA) |  |
+| `998-unit-roles.js` | 99 | What a unit is for (Request JA) |  |
+| `998-unit-strip.js` | 791 | The unit strip (Request KP) | mobHandOpen, tokClick, pcamCommit, drawTokens, arBuild, runAnims |
 | `998-moments.js` | 318 | Big moments (Request JB) | render, guestMsg, runAnims, polBanner, showScreen |
 | `998-knocked-out.js` | 245 | Knocked out (Request JB) | doConcede, commit, log, fogged, hidU |
 | `998-capital-fall.js` | 114 | A capital falls (Request JB) |  |
 | `998-end-scene.js` | 172 | The end of the game (Request JB) |  |
-| `998-battle-drama.js` | 231 | Big battles (Request JB) | arenaOpen, bfxPlay, arHit, arDie |
+| `998-battle-drama.js` | 237 | Big battles (Request JB) | arenaOpen, bfxPlay, arHit, arDie |
 | `998-war-marks.js` | 144 | Marks of war (Request JB) | settle, drawTrapIcons, markTxt, snapshot |
 | `998-moments-sound.js` | 68 | Sounds of the big moments (Request JB) |  |
 | `998-map-marks.js` | 323 | Private marks on the map: the rules and the drawing (Request JC) | commit, trigTraps, render, markTxt, snapshot |
 | `998-mark-wheel.js` | 298 | The mark wheel (Request JC) | render, mrkDraw |
-| `998-unmoved.js` | 258 | Unmoved stacks (Request JD) | nextPhase, perform, nextLabel, render |
-| `998-shortcuts.js` | 512 | Keyboard shortcuts (Request JD) | actSeats, renderHandBar, nextLabel, render, setDraw |
+| `998-unmoved.js` | 237 | Unmoved stacks (Request JD) | nextPhase, perform, nextLabel, render |
+| `998-shortcuts.js` | 523 | Keyboard shortcuts (Request JD) | actSeats, renderHandBar, nextLabel, render, setDraw |
 | `998-card-history.js` | 213 | Card history (Request JD) | log, wrapPlay, annCard, trigTraps, doCounter, logDraw |
 | `998-music-mood.js` | 248 | Who is ahead, who is in danger: the mood of the music |  |
 | `998-music.js` | 320 | Background music | showScreen, lobSound, endScene, polWin, koScene, uiSound, momSound |
@@ -323,7 +325,7 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-cr-counter.js` | 261 | Corruption, step 3: stopping the god's surprise spells | doCounter, counterNeeded, applyIntent0 |
 | `998-cr-card-text.js` | 115 | Corruption, step 3: what cards say in this mode | mk |
 | `998-cr-score.js` | 172 | Corruption, step 4: score | doPlayFx, crGift |
-| `998-cr-champ.js` | 646 | Corruption, step 4: the fallen play a champion of the god | applyIntent, perform, humanSeats, ctl, phaseIdle, nextPhase, rwNeed, movers, retreatOptions, ifWho, ifOpts, chimeras, computeReach, kw, planSeen, logViewer, fogged, losVisFor, snapshot, render, seatOpenFor |
+| `998-cr-champ.js` | 649 | Corruption, step 4: the fallen play a champion of the god | applyIntent, perform, humanSeats, ctl, phaseIdle, nextPhase, rwNeed, movers, retreatOptions, ifWho, ifOpts, chimeras, computeReach, kw, planSeen, logViewer, fogged, losVisFor, snapshot, render, seatOpenFor |
 | `998-cr-champ-ui.js` | 384 | Corruption, step 4: what a champion looks like and how it is played on the screen | movable, tokClick, tokDown, pickBar, archmages, nextLabel, renderHand, renderHandBar, renderBuy, render |
 | `998-cr-godseat.js` | 352 | Corruption, step 5: a player as the god | lobPend, startLobby, setCfg, giveSeat, buildLobbyDom, renderLobby, humanSeats, seatsChanged, phaseIdle, seatOpenFor, applyIntent, nextPhase, snapshot |
 | `998-cr-god-play.js` | 799 | Corruption, step 5: what a player god can choose |  |
@@ -335,32 +337,49 @@ Add new features as a new module numbered just below `999-boot.js` (e.g. `730-my
 | `998-cr-bargain-ui.js` | 318 | Corruption, step 6: the contract on the screen | render, select, tokClick |
 | `998-creature-walk.js` | 321 | Everything that walks by itself moves when Go starts, together with the players' plans | nextPhase, commit, log, render |
 | `998-d6-floor.js` | 26 | -1 effects never make a d6 roll worse (Request JG) | rollSet |
+| `998-dice.js` | 371 | Dice: real solids that tumble and land on their number (Request KN) |  |
 | `998-enhanced-visuals.js` | 21 | Enhanced visuals: one switch for all new graphics |  |
-| `998-figures.js` | 697 | Figures on the map (Request KA, Enhanced visuals) | drawTokens |
-| `998-figure-move.js` | 605 | Figures that move, arrive and are hit on the map (Request KA, Enhanced visuals) | drawTokens, startGlides |
-| `998-figure-battle.js` | 738 | Figures in the battle window (Request KA, Enhanced visuals) | bfxPlay, arDie, arRunOff, arCastle |
-| `998-ability-play.js` | 719 | Abilities played with figures: the player (Request KB, Enhanced visuals) |  |
-| `998-ability-hooks.js` | 540 | Abilities played with figures: when they play on the map (Request KB) | snapshot, nextPhase, render, runAnims |
+| `998-figures.js` | 735 | Figures on the map (Request KA, Enhanced visuals) | drawTokens |
+| `998-figure-move.js` | 696 | Figures that move, arrive and are hit on the map (Request KA, Enhanced visuals) | drawTokens, startGlides |
+| `998-figure-battle.js` | 824 | Figures in the battle window (Request KA, Enhanced visuals) | bfxPlay, arDie, arRunOff, arCastle |
+| `998-last-attack.js` | 138 | Last attacks (Request KN) |  |
+| `998-ability-play.js` | 720 | Abilities played with figures: the player (Request KB, Enhanced visuals) |  |
+| `998-ability-hooks.js` | 541 | Abilities played with figures: when they play on the map (Request KB) | snapshot, nextPhase, render, runAnims |
 | `998-ability-battle.js` | 371 | Abilities played with figures: in the battle window (Request KB) | rollSet, dealHit, bfxPlay |
-| `998-ability-marks.js` | 704 | Abilities with figures: Storm surge, the evolutions, and what stays on the map (Request KB) | sfxPlay, drawAoe, render |
+| `998-ability-marks.js` | 706 | Abilities with figures: Storm surge, the evolutions, and what stays on the map (Request KB) | sfxPlay, drawAoe, render |
 | `998-disguise-play.js` | 353 | Cardboard copies and masks (Request KC, Enhanced visuals) | render |
 | `998-deck-cards.js` | 528 | New cards: every card is made of its deck's material | handFit, renderHandBar, pbPlace |
-| `998-deck-deals.js` | 323 | New drawing and discarding: one scene per deck over the real hand | drawCardAnim, dcSnap, dcPlay, renderHandBar |
-| `998-deck-screen.js` | 700 | Deck screen: the hand area, bars, top bar and side panel in the material of the player's deck | render, renderHandBar |
-| `998-deck-popups.js` | 507 | Deck screen, part 2: pop-ups, battle window, Codex, lobby and menus (same switch as 998-deck-screen.js: SETST.dscr) | render, showScreen, dskStop, renderLobby, helpShow, arBookOpen |
-| `998-card-scenes.js` | 2081 | New card effects: the scenes of the cards on the real map (Request KJ) | doPlayFx, annCard, snapshot, mapFx, abTook, dfxHeld, fxQueue, polRipple, rgnCaptured, drawTokens, fxSmokeFill, mtPlaced, trigTraps, mfsTrap, mtSnap, mtTrapWait, startGlides |
-| `998-card-scene-map.js` | 605 | New card effects: which real space plays which part (Request KJ) |  |
+| `998-deck-deals.js` | 322 | New drawing and discarding: one scene per deck over the real hand | drawCardAnim, dcSnap, dcPlay, renderHandBar |
+| `998-deck-screen.js` | 721 | Deck screen: the hand area, bars, top bar and side panel in the material of the player's deck | render, renderHandBar |
+| `998-deck-popups.js` | 479 | Deck screen, part 2: pop-ups, battle window, Codex, lobby and menus (same switch as 998-deck-screen.js: SETST.dscr) | render, showScreen, dskStop, renderLobby, helpShow, arBookOpen |
+| `998-lobby-cards.js` | 374 | Lobby: every seat is one big card of its deck (Request KN) | buildLobbyDom, renderLobby |
+| `998-card-scenes.js` | 2173 | New card effects: the scenes of the cards on the real map (Request KJ) | doPlayFx, annCard, snapshot, mapFx, abTook, dfxHeld, fxQueue, polRipple, rgnCaptured, drawTokens, fxSmokeFill, mtPlaced, trigTraps, mfsTrap, mtSnap, mtTrapWait, startGlides |
+| `998-card-scene-map.js` | 625 | New card effects: which real space plays which part (Request KJ) |  |
 | `998-card-cam.js` | 123 | New card effects outside the view (Request KJ) |  |
-| `998-card-arena.js` | 163 | New card effects in the battle window (Request KJ) | runAnims |
+| `998-card-arena.js` | 183 | New card effects in the battle window (Request KJ) | arenaKill, arenaClose, runAnims |
 | `998-card-later.js` | 274 | New card effects that come later than the card (Request KJ) | spBlaze, bzPlay, smkTick, doMove, snapshot, drawTokens, qkDraw, fxTeleport |
-| `998-card-signs.js` | 359 | Signs of new card effects that stay (Request KJ) | stonePers, render, csOver |
+| `998-card-signs.js` | 360 | Signs of new card effects that stay (Request KJ) | stonePers, render, csOver |
 | `998-card-previews.js` | 294 | The Codex shows a card with its new scene (Request KL) | cardPreview |
-| `998-card-scene-rows.js` | 998 | New card effects, part 2: who plays what in Beast, Chord, Eclipse, Arcana, Oath, Pact and Blood, and their signs that stay (Request KK) |  |
-| `998-card-scene-rows2.js` | 1301 | New card effects, part 3: who plays what in Greed, Momentum, Fate, Plague, Nebula, Forge and Illusion, and their signs that stay (Request KL) |  |
+| `998-card-scene-rows.js` | 1009 | New card effects, part 2: who plays what in Beast, Chord, Eclipse, Arcana, Oath, Pact and Blood, and their signs that stay (Request KK) |  |
+| `998-card-scene-rows2.js` | 1305 | New card effects, part 3: who plays what in Greed, Momentum, Fate, Plague, Nebula, Forge and Illusion, and their signs that stay (Request KL) |  |
 | `998-map-dim.js` | 75 | Bright means possible (Request KD, only on the painted map) | fxHl |
-| `998-map-things.js` | 424 | The painted map, step 2: everything that stands or lies on the land (Request KE) |  |
+| `998-map-things.js` | 528 | The painted map, step 2: everything that stands or lies on the land (Request KE) |  |
 | `998-map-look-move.js` | 113 | What moves on the painted map (Request KD): the colour of a captured space, clouds that part |  |
 | `998-map-things-move.js` | 503 | How things arrive on the painted map and leave it (Request KE) | mapFx |
 | `998-map-look.js` | 522 | The painted map (Request KD, Enhanced visuals) | drawTokens, render, showScreen |
+| `998-buy-undo.js` | 291 | Take back a purchase (Request KQ) | doBuy, doBuild, applyIntent, nextPhase, commit, snapshot |
+| `998-shop.js` | 446 | The picture shop (Request KQ) | _renderUnits, renderBuy, positionPop, select, render |
+| `998-why-not.js` | 347 | "Why not?" on cards (Request KQ) | render |
+| `998-hand-order.js` | 266 | The order of the hand (Request KQ) | renderHandBar |
+| `998-forecast.js` | 576 | Battle forecast (Request KQ, lobby rule `fcast`, off by default, G.fcast) | log, mvTipFor, mvTipHide, render, startLobby |
+| `998-retreat-line.js` | 262 | Retreat line (Request KQ) | applyIntent, snapshot, nextPhase, render, select, tokClick |
+| `998-march.js` | 490 | March orders (Request KQ) | enemyAt, enemyFlyAt, applyIntent, nextPhase, commit, snapshot, render, select, tokClick |
+| `998-auto-conquer.js` | 205 | Auto-conquer (Request KQ) |  |
+| `998-effects-list.js` | 350 | Active effects list (Request KQ) | render |
+| `998-surge-ring.js` | 270 | The range of Storm surge travels with its unit (Request KS) | drawTokens |
+| `998-wind-routes.js` | 449 |  |  |
+| `998-deck-emblems.js` | 101 | The decorations of the decks' game screens as emblems (Request KU) |  |
+| `998-sound-mix.js` | 454 | High quality sounds |  |
+| `998-sound-world.js` | 793 | High quality sounds of the game itself (Request KX) | showSum, momSound, rgnSound, uiChime, trophyPop, sndTrapSet, fxSound, fbAttack, bfxPlay, fbHurt, fbStage, fmHit, rcSound, fmGlide, abMap, abArena, abSurge, mtMoveSoon, mlPartSoon, mtSnap, qkLand, mlRunSoon, render |
 | `998-depths-gate.js` | 12 | Dungeon depths: the turn waits for the Leave / Go deeper choice (Request IN) | nextPhase |
 | `999-boot.js` | 71 | Boot: init + load saved game (must stay LAST) |  |

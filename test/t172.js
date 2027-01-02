@@ -107,6 +107,6 @@ ok(run(undefined)===plain,'locking in (no deck) plays the plain chord');
 const src=require('fs').readFileSync(require('path').join(__dirname,'../src/js/976-turn-hooks.js'),'utf8');
 ok(/uiSound\(s\.ready\[k\] \? "lock" : "unlock"\)/.test(src),'lock-in hook passes no deck');
 const m=require('fs').readFileSync(require('path').join(__dirname,'../src/js/930-deck-menu.js'),'utf8');
-ok(/d\.id !== cur && sndOk\("turn"\)\) uiSound\("lock", d\.id\)/.test(m),'lobby deck pick plays the deck sound only for a different deck');}
+ok(/d\.id !== cur && sndOk\("turn"\)( && !hqPick\(d\.id\))?\) uiSound\("lock", d\.id\)/.test(m),'lobby deck pick plays the deck sound only for a different deck');}
 ok(errs.length===0,'no page errors '+errs.slice(0,2));
 console.log(fails?'FAILED':'PASS');process.exit(fails?1:0)})();

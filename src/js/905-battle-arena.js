@@ -81,8 +81,38 @@ function arGroups(at, RT, A) {
     }
   });
   var gh = (GHOST[at] || []).concat(RT !== null && RT !== undefined ? GHOST[RT] || [] : []);
+  A = A || {};
+  /* what is still to be shown of this battle: who falls in it is still there, with the HP it loses in it */
+  var later = [],
+    gid = {};
+  gh.forEach(function (g) {
+    gid[g.u] = 1;
+  });
+  (A.ooc ? [] : [A])
+    .concat(
+      (AQ || [])
+        .filter(function (q) {
+          return q.at === at && q.anim && !q.anim.ooc && (q.anim.h || q.anim.st) && q.anim !== A;
+        })
+        .map(function (q) {
+          later.push(q.anim);
+          return q.anim;
+        }),
+    )
+    .forEach(function (q) {
+      (q.g || []).forEach(function (g) {
+        if (gid[g.u]) return;
+        gid[g.u] = 1;
+        gh.push(g);
+      });
+    });
   gh.forEach(function (g) {
     if (g.o !== acting && G.hideUnits) return;
+    /* the castle that is about to change hands is already counted */
+    if (pcap && isCastle({ def: g.d }) && by[g.o + "|" + g.d]) {
+      by[g.o + "|" + g.d].h = g.h || 0;
+      return;
+    }
     var e = mk2(g.o, g.d, null, g.u),
       d = def(g.d);
     e.n++;
@@ -93,15 +123,22 @@ function arGroups(at, RT, A) {
     e.pm = Math.max(e.pm, d ? d.hp : 1);
   });
   var hs = [];
-  A = A || {};
-  (A.st && A.st.length ? A.st : [{ h: A.h || [] }]).forEach(function (s) {
-    hs = hs.concat(s.h || []);
+  [A].concat(later).forEach(function (q) {
+    (q.st && q.st.length ? q.st : [{ h: q.h || [] }]).forEach(function (s) {
+      hs = hs.concat(s.h || []);
+    });
   });
   hs.forEach(function (h) {
     var e = by[h.to + "|" + h.td + (h.tu ? "#" + h.tu : "")];
     if (e) e.h = Math.min(e.m, e.h + (h.a || 1));
   });
   disGroups(at, by, mk2);
+  /* badly hurt groups that still owe an attack (998-last-attack) */
+  if (ARN && ARN.at === at && ARN.dy)
+    Object.keys(ARN.dy).forEach(function (k) {
+      if (by[k]) delete ARN.dy[k];
+      else by[k] = Object.assign({}, ARN.dy[k], { n: 0, h: 0, c: 0, dying: 1 });
+    });
   return Object.keys(by).map(function (k) {
     return by[k];
   });
@@ -223,11 +260,17 @@ function arTok(e, x, y, sc) {
     } catch (er) {}
   });
   ARN.tok[e.k] = T;
+  (ARN.was = ARN.was || {})[e.k] = { x: x, y: y, sc: sc };
+  if (e.dying) laHold(T);
   return T;
 }
 function arLabel(T) {
   T.lbl.textContent = T.e.n > 1 ? T.e.n + "×" : "";
   T.hv.c = T.e.n;
+  if (T.dying) {
+    T.lbl.textContent = T.hpl.textContent = "";
+    return;
+  }
   T.hpl.textContent = T.e.dd ? "\ud83c\udfb2" + T.hv.h + (T.e.dm ? "/" + T.e.dm : "") : hpLabel(T.hv);
   /* a figure has one number; the plain count is already beside it */
   if (T.fig && !T.e.dd) T.hpl.textContent = T.hpl.textContent.replace(/ ?👥\d+/, "");
@@ -409,13 +452,17 @@ function arenaOpen(b, A, RT) {
     mw = document.querySelector(".mapwrap");
   if (!mw) return false;
   var list = arGroups(at, RT, A),
-    cont = !!(ARN && ARN.at === at);
+    cont = !!(ARN && ARN.at === at),
+    rnd = ((A && A.st && A.st[0]) || {}).rnd || 0;
   if (ARN && !cont) arenaKill();
   if (!cont) {
     arShell(at, "⚔️ Battle of ", list);
+    ARN.rnd = rnd;
     arBuild(true);
     return false;
   }
+  ARN.same = !!rnd && ARN.rnd === rnd;
+  ARN.rnd = rnd;
   if (ARN.ct) clearTimeout(ARN.ct);
   ARN.ct = 0;
   ARN.play = true;
@@ -475,12 +522,20 @@ function arRolls(at, rs, nf) {
     var ks = lanes[si],
       x00 = 20 + si * bw,
       maxDice = Math.min(6, Math.max.apply(null, ks.map(function (k) { return grp[k].length; }))),
-      dr = Math.max(3.6, Math.min(7.4, (bw - 14 - 26) / Math.max(1, maxDice) / 2 - 1.5)),
-      gw = 26 + maxDice * (dr * 2 + 3) + (ks.some(function (k) { return grp[k].length > 6; }) ? 16 : 0),
-      perRow = Math.max(1, Math.floor((bw - 8) / gw)),
-      nRows = Math.ceil(ks.length / perRow),
-      rowH = Math.max(15, Math.min(32, (ARH - 318 - 6) / Math.max(1, nRows)));
-    if (rowH < 24) dr = Math.min(dr, rowH / 2 - 1.5);
+      many = ks.some(function (k) { return grp[k].length > 6; }) ? 16 : 0,
+      dr = 11.5,
+      gw,
+      perRow,
+      nRows,
+      rowH;
+    /* as big as they fit: many groups share the rows with smaller dice */
+    for (; ; dr -= 0.5) {
+      gw = 26 + maxDice * (dr * 2 + 3) + many;
+      perRow = ks.length < 6 ? 1 : Math.max(1, Math.floor((bw - 8) / gw)); /* every kind of unit has a row of its own while there is room */
+      nRows = Math.ceil(ks.length / perRow);
+      rowH = Math.max(15, Math.min(32, (ARH - 318 - 6) / nRows));
+      if (dr <= 4 || (gw <= bw - 8 && dr * 2 + 3 <= rowH && nRows * rowH <= ARH - 318)) break;
+    }
     var dir = x00 + bw / 2 < ARW / 2 - 1 ? -1 : 1;
     ks.forEach(function (k, gi) {
       var kp = k.split("|"),
@@ -491,18 +546,16 @@ function arRolls(at, rs, nf) {
         bl = x00 + bw / 2 + (cc - (inRow - 1) / 2) * gw - gw / 2,
         x0 = dir > 0 ? bl + 12 : bl + gw - 12,
         y0 = 318 + r * rowH,
-        list = grp[k].slice(0, 6);
+        /* the highest roll lies towards the middle, the others follow outwards */
+        list = dzSort(grp[k]).slice(0, 6);
       if (y0 > ARH - 6) return;
       arEl("circle", { cx: x0, cy: y0, r: Math.min(10, rowH / 2 - 1), fill: F[kp[0]].c, stroke: "#000", "stroke-width": 1 }, layer);
       var ic = arEl("text", { x: x0, y: y0 + 4, "text-anchor": "middle", style: "font-size:" + (rowH < 24 ? 10 : 12) + "px" }, layer);
       ic.textContent = icon({ owner: +kp[0], def: kp[1] });
       list.forEach(function (rr, i) {
-        var gx = x0 + dir * (16 + dr + i * (dr * 2 + 3)),
-          g = arEl("g", {}, layer),
-          sh = dieShape(g, rr.s, gx, y0, dr),
-          t = arEl("text", { x: gx, y: y0 + (rr.s === 4 ? 3.4 : 2.6), "text-anchor": "middle", style: "font-size:" + (dr < 6 ? 6 : rr.s >= 10 ? 7 : 8) + "px;font-weight:700;fill:#e8d6a0;font-family:system-ui,sans-serif" }, g);
-        t.textContent = String(1 + Math.floor(Math.random() * rr.s));
-        boxes.push({ t: t, r: rr, sh: sh, g: g });
+        var d = dzDie(layer, rr.s, x0 + dir * (16 + dr + i * (dr * 2 + 3)), y0, dr);
+        d.roll(flip, dir, rr.v);
+        boxes.push({ d: d, r: rr });
       });
       if (grp[k].length > 6) {
         var more = arEl("text", { x: x0 + dir * (16 + 6 * (dr * 2 + 3)), y: y0 + 3, "text-anchor": dir > 0 ? "start" : "end", style: "font-size:9px;fill:#e8d6a0" }, layer);
@@ -513,31 +566,26 @@ function arRolls(at, rs, nf) {
   if (!boxes.length) return 0;
   function land() {
     boxes.forEach(function (b) {
-      b.t.textContent = String(b.r.v);
-      b.sh.setAttribute("fill", b.r.hit ? "#2f6b1f" : "#2a2a2a");
-      b.g.style.opacity = b.r.hit ? "1" : "0.8";
-      b.t.style.fill = b.r.hit ? "#eaffd8" : "#aaa";
+      b.d.show(b.r.v, b.r.hit);
     });
   }
-  if (flip) {
-    var t0 = performance.now(),
-      iv = setInterval(function () {
-        if (!ARN || performance.now() - t0 >= flip) {
-          clearInterval(iv);
-          land();
-          return;
-        }
-        boxes.forEach(function (b) {
-          b.t.textContent = String(1 + Math.floor(Math.random() * b.r.s));
-        });
-      }, 60);
-  } else land();
+  if (flip) setTimeout(land, flip);
+  else land();
   return nf ? 0 : flip + 150;
 }
 /* an attacker that fights from another space (remote strike, assist) gets a small token at the edge of its side */
 function arVisitor(o, d) {
   var k = o + "|" + d;
   if (ARN.tok[k]) return ARN.tok[k];
+  var w = (ARN.was || {})[k];
+  if (w) {
+    /* it belongs to this battle and has already fallen: back where it stood, for its last attack */
+    var f0 = { k: k, o: o, d: d, ic: icon({ owner: o, def: d }), el: !!(def(d) || {}).elite, lv: 0, n: 0, h: 0, m: 0, c: 0, pm: 0, dying: 1 };
+    LA.back++;
+    if (w.ft && fbOn() && (f0.fig = fbFig(f0))) return fbTok(f0, w.x, w.ft, w.dir, ARN.fz);
+    return arTok(f0, w.x, w.y, w.sc || 1);
+  }
+  LA.edge++;
   var si = ARN.side[o] === undefined ? 0 : ARN.side[o],
     nS = Math.max(1, Object.keys(ARN.side).reduce(function (m, q) {
       return Math.max(m, ARN.side[q] + 1);
@@ -568,22 +616,20 @@ function arFloat(x, y, txt, cls, sp) {
 function arDie(T, sp) {
   if (T.g.animate && !reduceMo())
     try {
-      T.g.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(10px)" }], { duration: 420 / sp, fill: "forwards" });
+      T.g.animate([{ opacity: T.dying ? 0.5 : 1 }, { opacity: 0, transform: "translateY(10px)" }], { duration: 420 / sp, fill: "forwards" });
     } catch (e) {}
   setTimeout(function () {
     if (T.g.parentNode) T.g.parentNode.removeChild(T.g);
     if (ARN && ARN.tok[T.e.k] === T) delete ARN.tok[T.e.k];
   }, 430 / sp);
 }
-function arOut(ak) {
+function arOut(ak, au, sp) {
   if (OUTLEFT[ak] > 0) OUTLEFT[ak]--;
-  if (!OUTLEFT[ak] && ARN && ARN.kw && ARN.kw[ak]) {
-    var L = ARN.kw[ak];
-    delete ARN.kw[ak];
-    L.forEach(function (w) {
-      arDie(w.T, w.sp);
-    });
-  }
+  if (au && OUTLEFT[ak + "#" + au] > 0) OUTLEFT[ak + "#" + au]--;
+  /* badly hurt and nothing left to do: it falls (998-last-attack) */
+  [ak, ak + "#" + au].forEach(function (k) {
+    if (ARN && ARN.dy && ARN.dy[k] && !laOwes(k)) laFall(k, sp);
+  });
 }
 function arHit(h, sp) {
   var ak = h.ao + "|" + h.ad;
@@ -591,8 +637,13 @@ function arHit(h, sp) {
   sp = sp || 1;
   var T = ARN.tok[h.to + "|" + h.td + (h.tu ? "#" + h.tu : "")] || ARN.tok[h.to + "|" + h.td];
   if (!T) {
-    if (!h.ic && !h.ph) arOut(ak);
+    if (!h.ic && !h.ph && !h.miss) arOut(ak, h.au, sp);
     return 0;
+  }
+  if (h.miss) {
+    /* a group that is lost and hit nothing just falls */
+    var Am = ARN.tok[ak + (h.au ? "#" + h.au : "")] || ARN.tok[ak];
+    if (!Am || Am.dying || Am.gone) return 0;
   }
   var Atk = h.ic || h.ph ? null : ARN.tok[h.ao + "|" + h.ad + (h.au ? "#" + h.au : "")] || ARN.tok[h.ao + "|" + h.ad] || arVisitor(h.ao, h.ad);
   if (h.ic) arFloat(T.x, T.y - 34, h.ic, "arboom", sp);
@@ -610,7 +661,7 @@ function arHit(h, sp) {
   setTimeout(
     function () {
       if (!ARN || ARN.tok[T.e.k] !== T) return;
-      if (h.miss) return arOut(ak);
+      if (h.miss) return;
       if (T.fig && !BF && !reduceMo()) fbHurt(T, false, sp);
       if (!T.fig) var fl = arEl("circle", { cx: T.x, cy: T.y, r: 18 * T.sc * T.es, fill: "#ff3b3b", opacity: 0.7 }, ARN.fx);
       if (fl && fl.animate)
@@ -627,15 +678,12 @@ function arHit(h, sp) {
         T.hv.c = T.e.n;
         T.hv.h = T.e.n ? Math.min(T.hv.h, T.hv.m) : 0;
         if (T.e.n === 0) {
-          var vk = h.to + "|" + h.td;
-          if (OUTLEFT[vk] > 0 && vk !== ak) {
-            ARN.kw = ARN.kw || {};
-            (ARN.kw[vk] = ARN.kw[vk] || []).push({ T: T, sp: sp });
-          } else arDie(T, sp);
+          if (T !== Atk && laOwes(T.e.k)) laHold(T);
+          else arDie(T, sp);
         }
       }
       arLabel(T);
-      if (!h.ic && !h.ph) arOut(ak);
+      if (!h.ic && !h.ph) arOut(ak, h.au, sp);
     },
     reduceMo() ? 0 : BF ? BF.lead : 200 / sp,
   );
@@ -805,35 +853,23 @@ function arenaRetreat(b, R, cb) {
     lx = ARW * 0.26;
     rx = ARW * 0.74;
   }
-  var dl = dieShape(L, 20, lx, y0, 22),
-    dr = dieShape(L, 20, rx, y0, 22),
-    tl = word(lx, y0 + 5, "?", "font-size:15px;font-weight:800;fill:#e8d6a0"),
-    tr = word(rx, y0 + 5, "?", "font-size:15px;font-weight:800;fill:#e8d6a0");
+  var dl = dzDie(L, 20, lx, y0, 24),
+    dr = dzDie(L, 20, rx, y0, 24);
   word(lx, y0 + 40, me.name, "font-size:11px;fill:#cfc3a0");
   word(rx, y0 + 40, en, "font-size:11px;fill:#cfc3a0");
   word(cx, y0 + 4, "vs", "font-size:14px;fill:#cfc3a0;font-weight:700");
-  var t0 = performance.now(),
-    flipMs = fast ? 0 : 800,
-    iv = setInterval(function () {
-      if (!ARN || performance.now() - t0 >= flipMs) {
-        clearInterval(iv);
-        return;
-      }
-      tl.textContent = String(1 + Math.floor(Math.random() * 20));
-      tr.textContent = String(1 + Math.floor(Math.random() * 20));
-    }, 60);
+  var flipMs = fast ? 0 : 800;
+  dl.roll(flipMs, -1, R.rr ? "★" : R.r1);
+  dr.roll(flipMs, 1, R.r2);
   setTimeout(function () {
-    clearInterval(iv);
     if (!ARN) return;
     var tot1 = R.r1 + R.f1,
       tot2 = R.r2 + R.f2;
-    tl.textContent = R.rr ? "★" : String(R.r1);
-    tr.textContent = String(R.r2);
     word(lx, y0 + 56, R.rr ? "Rapid Retreat: automatic" : "+ " + R.f1 + " Move = " + tot1);
     word(rx, y0 + 56, (R.gd ? "+ " + R.f2 + " guardian die = " : "+ " + R.f2 + " Move = ") + tot2);
     var win = R.rr || tot1 >= tot2;
-    dl.setAttribute("fill", win ? "#2f6b1f" : "#2a2a2a");
-    dr.setAttribute("fill", win ? "#2a2a2a" : "#6b1f1f");
+    dl.show(R.rr ? "★" : R.r1, win);
+    dr.show(R.r2, !win);
     word(cx, y0 + 30, win ? "Retreat succeeds!" : "Caught! The enemy gets a free attack.", "font-size:13px;font-weight:800;fill:" + (win ? "#9fe08a" : "#ff9a86") + ";paint-order:stroke;stroke:#000;stroke-width:3px");
     setTimeout(
       function () {
@@ -1034,19 +1070,6 @@ function arPickMark() {
   hitOnly = function (at, h, sp) {
     if (ARN && ARN.play && +at === ARN.at) return arHit(h, sp);
     return ho0.apply(this, arguments);
-  };
-  var bfa0 = bashFlushAll;
-  bashFlushAll = function () {
-    bfa0.apply(this, arguments);
-    if (ARN && ARN.kw) {
-      var K = ARN.kw;
-      ARN.kw = {};
-      Object.keys(K).forEach(function (k) {
-        K[k].forEach(function (w) {
-          arDie(w.T, w.sp);
-        });
-      });
-    }
   };
   var cr0 = clearRolls;
   clearRolls = function () {

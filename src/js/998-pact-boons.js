@@ -36,7 +36,8 @@ function paBoon(id) {
     return b[0] === id;
   })[0];
 }
-var PAIMM = 0;
+var PAIMM = 0,
+  PANAME = null; /* [Boon id, 2 Boon | 3 Bane] while one is handed out: its name for the effects list */
 function paWhen() {
   return PAIMM ? G.turn : G.turn + 1;
 }
@@ -44,6 +45,7 @@ function paTimed(k, e, v, who, extra) {
   var f = paFx(),
     o = { k: k, e: e, v: v, who: who, t: paWhen() };
   if (extra) for (var x in extra) o[x] = extra[x];
+  if (PANAME) o.nm = PANAME;
   f.pae.push(o);
   return o;
 }

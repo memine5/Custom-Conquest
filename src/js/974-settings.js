@@ -138,6 +138,8 @@ function sndDraw(dk, at) {
   var now = Date.now();
   if (now - SETST.deckAt < 900) return;
   SETST.deckAt = now;
+  /* the new drawing brings its own sound when its scene begins */
+  if (hqDraws(dk)) return;
   sndDeckPlay(dk, "draw", at || 0, deckDeals() ? 1500 : 0);
 }
 (function () {
@@ -188,12 +190,12 @@ function setDraw(B) {
     '<label class="setrow"><input type="checkbox" id="set-mobfast"> Faster map in Mobile mode (rougher map edges)</label>' +
     '<p class="hint2">Mobile mode gives phones a bigger map, a side drawer, a big Next phase button and touch zoom. Auto turns it on for small touch screens.</p>' +
     '<label class="setrow"><input type="checkbox" id="set-enh"> Enhanced visuals</label>' +
-    '<p class="hint2">New graphics for units and castles, with animations for their moves, attacks and abilities. Off keeps the classic look with emoji tokens. This only changes your own screen.</p>' +
+    '<p class="hint2">New graphics for units and castles, with animations for their moves, attacks and abilities, and full sounds for units, battles and the map. Off keeps the classic look with emoji tokens and the simple sounds. This only changes your own screen.</p>' +
     '<label class="setrow"><input type="checkbox" id="set-dcard"> New cards</label>' +
     '<label class="setrow"><input type="checkbox" id="set-cscn"> New card effects</label>' +
     '<label class="setrow"><input type="checkbox" id="set-ddeal"> New drawing and discarding</label>' +
     '<label class="setrow"><input type="checkbox" id="set-dscr"> Deck screen</label>' +
-    '<p class="hint2">New cards gives the cards of every deck their own look. New drawing and discarding gives every deck its own scene when cards come into or leave your hand. Deck screen makes the hand area, the bars, the side panel, the pop-ups and your half of the battle window of the material of your deck, and gives the menus, the lobby and the Codex a new look. All three only change your own screen.</p>' +
+    '<p class="hint2">New cards gives the cards of every deck their own look. New drawing and discarding gives every deck its own scene when cards come into or leave your hand. Deck screen makes the hand area, the bars, the side panel, the pop-ups and your half of the battle window of the material of your deck, and gives the menus, the lobby and the Codex a new look. Each of them, like New card effects, also brings its own full sounds. They only change your own screen.</p>' +
     '<label class="setrow">Animation speed <select id="set-anim" aria-label="Animation speed"><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>' +
     '<label class="setrow">Effects <select id="set-fxl" aria-label="Effects"><option value="auto">Auto</option><option value="full">Full</option><option value="light">Light</option><option value="min">Minimal</option></select></label>' +
     '<p class="hint2">Light keeps card pictures but leaves out sparks, screen dimming, speed trails and recruit scenes. Minimal shows only small pops and rings. Auto is Light in Mobile mode and Full otherwise.</p>' +

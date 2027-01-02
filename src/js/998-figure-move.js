@@ -3,7 +3,7 @@
    while something acts. The figure of an acting stack in its token is hidden (class fgact = only the figure, fgmv = everything but the
    part that takes the clicks), so clicks, picks and marks work as before. Rules of the scenes = moveScene, comeScene and atkScene of
    docs/boss-art. A move starts from the same place as the slide of a token (applyGlide in 140) and lasts as long as g.dur says. */
-var FMV = { acts: [], key: {}, raf: 0, cv: null, pos: {}, posN: {}, ms: 0, n: 0, max: 0, fall: 0 },
+var FMV = { acts: [], key: {}, raf: 0, cv: null, pos: {}, posN: {}, hd: {}, ms: 0, n: 0, max: 0, fall: 0 },
   FMMAX = 5000;
 function fmSpeed() {
   return figKit().MVSPD;
@@ -43,7 +43,12 @@ function fmStop(a) {
   if (a.key && FMV.key[a.key] === a) delete FMV.key[a.key];
   a.off = true;
   fmMark(a);
-  if (a.done) a.done();
+  /* an error at the end of one act must not stop the others, or the last picture would stay on the map */
+  try {
+    if (a.done) a.done();
+  } catch (e) {
+    FMV.err = e;
+  }
 }
 /* the token of an acting stack shows only what the canvas does not */
 function fmClass(key) {
@@ -52,11 +57,19 @@ function fmClass(key) {
 }
 function fmMark(a) {
   if (!a.key || !tokG || !tokG.querySelector) return;
-  var t = tokG.querySelector('[data-tok="' + a.key + '"]'),
-    h = fmClass(a.key);
-  if (!t) return;
-  t.classList.toggle("fgact", h === "fgact");
-  t.classList.toggle("fgmv", h === "fgmv");
+  /* two stacks of one type can stand in one space (one of them hidden, spirits of two kinds): only the one that acts is hidden, and both come back */
+  var L = tokG.querySelectorAll('[data-tok="' + a.key + '"]'),
+    b = FMV.key[a.key],
+    h = fmClass(a.key),
+    is = function (t) {
+      return t.getAttribute("data-fk") === b.fk;
+    },
+    one = L.length > 1 && b && b.fk && [].some.call(L, is);
+  [].forEach.call(L, function (t) {
+    var k = one && !is(t) ? "" : h;
+    t.classList.toggle("fgact", k === "fgact");
+    t.classList.toggle("fgmv", k === "fgmv");
+  });
 }
 function fmCanvas() {
   var mw = document.querySelector(".mapwrap"),
@@ -122,8 +135,13 @@ function fmFrame() {
     L = FMV.acts.slice(),
     show = UI && UI.screen === "game" && !document.hidden && !document.body.classList.contains("inarena");
   L.forEach(function (a) {
-    if (now >= a.t0 + a.dur * gqK()) fmStop(a);
-    else if (a.tick) a.tick(now);
+    try {
+      if (now >= a.t0 + a.dur * gqK()) fmStop(a);
+      else if (a.tick) a.tick(now);
+    } catch (e) {
+      FMV.err = e;
+      fmStop(a);
+    }
   });
   if (!FMV.acts.length) {
     if (FMV.cv) {
@@ -160,6 +178,9 @@ function fmFrame() {
     } catch (e) {
       FMV.err = e;
     }
+  } else if (FMV.cv && FMV.cv.style.display !== "none") {
+    /* covered by the battle window: nothing may stand still beside it (the next visible frame asks for the canvas again) */
+    FMV.cv.style.display = "none";
   }
   if (INSET && INSET.card) csCamDraw(now);
   FMV.ms = FMV.ms * 0.9 + (performance.now() - t0) * 0.1;
@@ -167,6 +188,7 @@ function fmFrame() {
 }
 /* the ring of the kingdom on the canvas, at 0, 0 */
 function fmRing(c, f, x, y, z, a) {
+  a *= f.hd || 1;
   if (a <= 0.02) return;
   var rx = (figKit().UNITART[f.id].rx || 42) * z;
   c.globalAlpha = 0.3 * a;
@@ -265,15 +287,33 @@ function fmMove(key, f, pts, dur, o) {
       for (var i = 1; i < e.length; i++) v = K.akf(t, [e[i][0] - 0.05, v, e[i][0] + 0.07, e[i][1]]);
       return Math.abs(v) < 0.12 ? (v < 0 ? -0.12 : 0.12) : v;
     },
-    wait = o.wait || 0;
+    wait = o.wait || 0,
+    /* hidden units are see-through; one that hides or shows itself by this move changes on the way */
+    hd0 = o.hd || f.hd || 1,
+    hd1 = f.hd || 1,
+    g1 = hd0 === hd1 ? f : Object.assign({}, f);
+  f = g1;
   act = {
     key: key,
     hide: "fgmv",
     move: 1,
     end: pts[n],
     dur: wait + dur + K.MVEND / rate,
+    /* when it stands in its place (then it only comes to a stop) */
+    arr: wait + dur,
     draw: function (c, ms) {
-      if (ms < wait) return;
+      if (hd0 !== hd1) f.hd = hd0 + (hd1 - hd0) * KT.seg(ms, wait, wait + Math.min(500, dur));
+      if (ms < wait) {
+        /* stepping aside: it stands in its old place until it is time */
+        if (o.aside) {
+          act.y = pts[0][1];
+          act.p = pts[0];
+          fmRing(c, f, pts[0][0], pts[0][1], f.z, 1);
+          figDraw(c, f, { sx: N[0][1] }, [pts[0][0], pts[0][1], f.z, f.z], false, 0);
+          if (o.n > 1) fmText(c, o.n + "×", pts[0][0] + 42 * f.z * 0.98, pts[0][1] + 2.5, 10.5, f.hd);
+        }
+        return;
+      }
       var t = (ms - wait) * rate,
         z = f.z,
         p = at(t),
@@ -310,7 +350,7 @@ function fmMove(key, f, pts, dur, o) {
       e.x = (e.x || 0) * s;
       e.sx = (e.sx || 1) * m.f;
       figDraw(c, f, e, [p[0], p[1], z, z], false, e.w || 0);
-      if (t < T && o.n > 1) fmText(c, o.n + "×", p[0] + 42 * z * 0.98, p[1] + 2.5, 10.5);
+      if (t < T && o.n > 1) fmText(c, o.n + "×", p[0] + 42 * z * 0.98, p[1] + 2.5, 10.5, f.hd);
     },
   };
   return act;
@@ -352,10 +392,11 @@ function fmGlide(gi, g, at, o, d, x, y) {
     FMV.fall++;
     return false;
   }
-  a = fmMove(key, f, way(g.r), g.rf ? g.dur * 0.6 : g.dur, { n: +gi.__fgn || 1, wait: g.rf ? g.dur * 0.4 : 0, dir: gi.__fdir });
+  a = fmMove(key, f, way(g.r), g.rf ? g.dur * 0.6 : g.dur, { n: +gi.__fgn || 1, wait: g.rf ? g.dur * 0.4 : 0, dir: gi.__fdir, hd: FMV.hd[g.r[0] + "|" + o + "|" + d] });
   if (!a) return false;
   a.t0 = g.t0;
   a.fdir = gi.__fdir;
+  a.fk = gi.getAttribute("data-fk");
   g.fm = fmStart(a);
   gi.classList.add("fgmv");
   return true;
@@ -392,6 +433,7 @@ function fmCome(tk, n, all, dl) {
     T = C.t,
     a = {
       key: key,
+      fk: tk.getAttribute("data-fk"),
       hide: n >= all ? "fgact" : "",
       come: 1,
       count: n,
@@ -562,21 +604,70 @@ function fmPrepAll() {
   });
   if (FMPREP.q.length && !FMPREP.on) FMPREP.on = setTimeout(fmPrep, 400);
 }
+/* ---- making room: when a type comes into a space or leaves it, the others walk to their new places ----
+   A newcomer and the ones who step aside arrive together. Called at the end of drawTokens, while tokG is the copy that is not shown yet. */
+var FMASIDE = 420;
+function fmAside(was) {
+  if (!fmCan() || !was) return;
+  var now = performance.now();
+  Object.keys(FMV.posN).forEach(function (k) {
+    var a = FMV.key[k],
+      p = was[k] && FMV.pos[k],
+      q = FMV.posN[k];
+    if (!p) return;
+    /* on its way by a move or in another act: that one goes on */
+    if (a && !a.aside) return;
+    if (a) p = Math.hypot(a.end[0] - q[0], a.end[1] - q[1]) < 1 ? q : a.p || p;
+    var d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+    if (
+      d < 2 ||
+      d > 90 ||
+      GLIDES.some(function (g) {
+        return g.key === k;
+      })
+    )
+      return;
+    var gi = tokG.querySelector('[data-tok="' + k + '"]'),
+      f = gi && gi.__fig,
+      at = k.split("|")[0] + "|",
+      end = 0;
+    if (!f || (!a && abBusy() >= fmCap())) return;
+    GLIDES.forEach(function (g) {
+      if (g.key && g.key.indexOf(at) === 0 && g.t0) end = Math.max(end, g.t0 + g.dur);
+    });
+    var dur = Math.max(260, FMASIDE * Math.min(1, 0.5 + d / 40)) * gqK(),
+      b = fmMove(k, f, [[p[0], p[1]], [q[0], q[1]]], dur, { n: +gi.__fgn || 1, wait: a ? 0 : Math.max(0, Math.min(6000, end - now - dur)), dir: gi.__fdir, aside: 1 });
+    if (!b) return;
+    b.aside = 1;
+    b.fdir = gi.__fdir;
+    b.fk = gi.getAttribute("data-fk");
+    if (a) fmStop(a);
+    if (fmStart(b)) gi.classList.add("fgmv");
+  });
+}
 /* after every drawing: where each figure stands (a move starts from there), and acts of stacks that are gone */
 (function () {
   var d0 = drawTokens;
   drawTokens = function () {
     var r,
       now = performance.now(),
-      seen = {};
+      seen = {},
+      was = FMV.was;
     FMV.posN = {};
     r = d0.apply(this, arguments);
+    try {
+      fmAside(was);
+    } catch (e) {
+      FMV.err = e;
+    }
+    FMV.was = FMV.posN;
     Object.keys(FMV.posN).forEach(function (k) {
       seen[k] = 1;
       FMV.pos[k] = FMV.posN[k].concat(now);
     });
     Object.keys(FMV.key).forEach(function (k) {
       if (!seen[k]) fmStop(FMV.key[k]);
+      else if (FMV.key[k].fk) fmMark(FMV.key[k]);
     });
     fmPrepAll();
     return r;

@@ -7,9 +7,11 @@ var SCUT = [
   ["next", " ", "Next phase, or Fight on in a battle"],
   ["unm", "e", "Next unmoved stack"],
   ["stay", "s", "Stay"],
-  ["all", "a", "Select all"],
+  ["all", "a", "All units of the space"],
   ["conq", "d", "Conquer"],
   ["spr", "x", "Spread"],
+  ["auto", "c", "Auto-conquer on or off"],
+  ["march", "v", "March, or stop the march"],
   ["undo", "z", "Undo your last move plan"],
   ["home", "w", "Whole map"],
   ["cap", "f", "Your capital"],
@@ -20,6 +22,7 @@ var SCUT = [
   ["chat", "t", "Chat"],
   ["b-ret", "a", "Retreat", "b"],
   ["b-rei", "d", "Reinforce", "b"],
+  ["b-line", "f", "Retreat line", "b"],
   ["b-end", "w", "Lock or unlock Fight on", "b"],
 ];
 var SC = { end: 0, rw: false, ask: 0, askT: 0, lift: null, kbf: false, pt: null, cap: null, msgT: 0 };
@@ -77,6 +80,7 @@ function scBattle() {
     var t = b.textContent;
     if (b.classList.contains("ftlk")) return;
     if (/Fight on/.test(t)) o.next = b;
+    else if (b.dataset.k === "b-line") o["b-line"] = b;
     else if (/Retreat/.test(t)) o["b-ret"] = b;
     else if (/Reinforce/.test(t)) o["b-rei"] = b;
   });
@@ -90,8 +94,8 @@ function scBlock(t) {
   if (document.querySelector(".ov:not([hidden])")) return 2;
   var ml = document.getElementById("menulist");
   if (ml && !ml.hidden) return 2;
-  if (fxSt || RTSEL || RSEL || NET.spec || (G.win && G.win.over)) return 1;
-  for (var i = 0, c = ["pickbar", "mpick", "chbar", "jbar", "bkbar", "ddbar", "spellbook", "trophypop", "mobsplit"]; i < c.length; i++) if (scVis(c[i])) return 1;
+  if (fxSt || RTSEL || RSEL || RLB || NET.spec || (G.win && G.win.over)) return 1;
+  for (var i = 0, c = ["pickbar", "mpick", "chbar", "jbar", "bkbar", "ddbar", "spellbook", "trophypop"]; i < c.length; i++) if (scVis(c[i])) return 1;
   return 0;
 }
 /* do the kingdoms this player plays still have something to do in this step (having cards to discard does not count) */
@@ -156,9 +160,14 @@ var SCDO = {
   stay: function () {
     if (!umStay()) scSay(umOn() ? SCNOU : "Stacks move in the Move phase.");
   },
-  all: function () { scPress(scBtn("#ulistz .ubrow button", /^Select all$/), SCNOU); },
+  all: function () { scPress(scBtn("#ulistz .ubrow button", /^All$/), SCNOU); },
   conq: function () { scPress(scBtn("#ulistz .cqrow button", /^Conquer$/), SCNOU); },
   spr: function () { scPress(scBtn("#ulistz .cqrow button", /^Spread$/), SCNOU); },
+  auto: function () { scPress(scBtn('#ulistz button[data-k="auto"]:not([hidden])'), SCNOU); },
+  march: function () {
+    if (MRP) mrPickEnd();
+    else scPress(scBtn('#ulistz button[data-k="march"]:not([hidden])'), SCNOU);
+  },
   undo: function () {
     if (mobPlans().length) mobUndo();
     else scSay(msOn() ? "You have no move plans to take back." : "Move plans can only be taken back in the Plan step.");
@@ -237,7 +246,7 @@ function scCard(i) {
   if (d.classList.contains("tre") || d.classList.contains("tro")) return;
   var b = d.querySelector(".hb button");
   if (!b) return;
-  if (b.disabled) {
+  if (b.disabled || b.classList.contains("hwhy")) {
     scLift(i);
     return scSay(b.title || "This card can’t be played now.");
   }
@@ -434,6 +443,8 @@ var SCSHOW = {
   all: ['#ulistz [data-k="all"]'],
   conq: ['#ulistz [data-k="conq"]'],
   spr: ['#ulistz [data-k="spr"]'],
+  auto: ['#ulistz [data-k="auto"]'],
+  march: ['#ulistz [data-k="march"]'],
   cx: ["#cxbtn"],
   log: ["#tab-log"],
   mark: ["#markbtn"],

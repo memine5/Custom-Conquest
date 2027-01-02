@@ -30,7 +30,7 @@ set(false);ok(!w.document.querySelector('.figtok')&&tok(A,1,'foot'),'off: round 
 clr();const many=['foot','fighter','wizard','dragon','monster','siege','rogue','priest'];many.forEach(d=>add(d,A,1));draw();
 ok(w.document.querySelectorAll('.figtok').length===8,'8 stacks are figures');
 const xs=many.map(d=>[+tok(A,1,d).getAttribute('data-x'),+tok(A,1,d).getAttribute('data-y')]);ok(new Set(xs.map(String)).size===8,'each has a place of its own');
-add('storm',A,1);draw();ok(!w.document.querySelector('.figtok')&&tok(A,1,'storm'),'9 stacks are round tokens');
+add('storm',A,1);draw();ok(w.document.querySelectorAll('.figtok').length===9,'9 stacks are figures too');
 /* crew on deck */
 clr();const ship=add('warship',sea,1,1,{hp:2})[0],crew=()=>F.crew(sea,1,'warship').map(f=>f.id);
 ok(!crew().length,'an empty ship has an empty deck');add('foot',sea,1,2,{on:ship.id});add('wizard',sea,1,1,{on:ship.id});ok(crew().join()==='foot,foot,wizard','3 aboard, 3 on deck');

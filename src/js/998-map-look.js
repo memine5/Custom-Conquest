@@ -426,7 +426,7 @@ function mlSync() {
   if (!calm) mlPartSoon(C, was);
   ML.sig = now;
   ML.was = C.map(function (q) {
-    return { o: q.o, o2: q.o2, fog: q.fog || q.veil, veil: q.veil };
+    return { o: q.o, o2: q.o2, fog: q.fog || q.veil, veil: q.veil, smk: q.smk };
   });
   mlClouds();
   dimDraw();

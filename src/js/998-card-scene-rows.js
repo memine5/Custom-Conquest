@@ -28,11 +28,14 @@
     };
   /* ---------- Beast ---------- */
   CSROW["beast-pack-instinct"] = {
-    who: { 2: 0, 3: 0 },
     m: cap(function (X, m) {
-      m[8] = dungeon(X, X.cap);
-      m[16] = X.nb(m[8], 8, 16, land);
-      if (m[8] === undefined) delete m[0];
+      var L = X.cap < 0 ? [] : X.find(X.cap, function (n) { return cells[n].dungeon && !X.fog(n); }).slice(0, 3),
+        D = [];
+      L.forEach(function (n, i) {
+        m[i ? 899 + i : 8] = n;
+        D.push(i ? 899 + i : 8);
+      });
+      X.set = { DG: D };
     }),
   };
   CSROW["beast-call-of-the-wild"] = one(26);
@@ -292,7 +295,6 @@
     X.set = { N: Math.min(3, (X.fx.x || {}).c || 0) };
   });
   CSROW["chord-call-to-arms"] = {
-    who: { 1: 0, 2: 0, 3: 0 },
     m: cap(function (X, m) {
       song(X);
       m[5] = X.nb(X.cap, 0, 5, land);
@@ -443,9 +445,8 @@
     },
   };
   /* ---------- Oath: x.f = Faith spent, x.p = what one pick of a card does ---------- */
-  CSROW["oath-sworn-oath"] = { who: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }, m: cap() };
+  CSROW["oath-sworn-oath"] = cap();
   CSROW["oath-penance"] = {
-    who: { 1: 0, 2: 0 },
     m: cap(function (X) {
       var n = oaSt(X.k).pen || 0;
       X.set = { NUM: n ? "+" + n : "" };
@@ -699,7 +700,6 @@
     },
   };
   CSROW["arcana-conjure-army"] = {
-    who: { 0: 0, 1: 0 },
     m: cap(function (X, m) {
       m[14] = X.nb(X.cap, 0, 5, land);
       if (m[14] === undefined) {
@@ -877,6 +877,13 @@
       return X.mine(e.o) && (n === undefined || e.at === n);
     });
   }
+  /* n units that are given, each drawn twice: itself and the red shape it turns into */
+  function pairs(n) {
+    var o = {},
+      i;
+    for (i = 0; i < 2 * n; i++) o[i] = i >> 1;
+    return o;
+  }
   function fed(num) {
     return function (X) {
       var n = q(X, "at"),
@@ -890,16 +897,16 @@
     };
   }
   var FED = { 1: 0 };
-  CSROW["blood-offering"] = { who: FED, m: fed() };
-  CSROW["blood-blood-money"] = { who: FED, m: fed(1) };
+  CSROW["blood-offering"] = { gave: FED, m: fed() };
+  CSROW["blood-blood-money"] = { gave: FED, m: fed(1) };
   CSROW["blood-blood-gate"] = {
-    who: { 0: 0, 1: 0 },
+    gave: { 0: 0, 1: 0 },
     m: function (X) {
       return { 40: q(X, "at"), 14: q(X, "to") };
     },
   };
   CSROW["blood-sacrificial-pact"] = {
-    who: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    gave: pairs(10),
     m: function (X) {
       var n = Math.max(1, Math.min(10, Math.floor(+(X.fx.q || {}).n || given(X).length || 1)));
       X.v = n > 7 ? 2 : n > 3 ? 1 : 0;
@@ -907,10 +914,10 @@
       return { 40: A(X) };
     },
   };
-  CSROW["blood-boiling-blood"] = { who: { 0: 0, 1: 0 }, m: one(40) };
-  CSROW["blood-blinding-blood"] = { who: { 1: 0, 2: 0 }, m: one(40) };
+  CSROW["blood-boiling-blood"] = { gave: { 0: 0, 1: 0 }, m: one(40) };
+  CSROW["blood-blinding-blood"] = { gave: { 1: 0, 2: 0 }, m: one(40) };
   CSROW["blood-dissolve"] = {
-    who: { 0: 0, 1: 0 },
+    gave: { 0: 0, 1: 0 },
     m: function (X) {
       var g = given(X)[0],
         N = X.cs.n.length || 1,
@@ -922,7 +929,8 @@
     },
   };
   CSROW["blood-transmutation"] = {
-    who: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    gave: pairs(11),
+    as: { 22: 24, 23: 24, 25: 27, 26: 27, 28: 30, 29: 30 },
     m: function (X) {
       var C = csCard("blood-transmutation").cast.slice(),
         K = kinds(X.cs.n).slice(0, 3),
@@ -938,9 +946,9 @@
       return { 40: q(X, "at") };
     },
   };
-  CSROW["blood-fresh-meat"] = cap();
+  CSROW["blood-fresh-meat"] = { as: { 1: 2, 3: 4, 5: 6, 7: 8, 9: 10 }, m: cap() };
   CSROW["blood-create-abomination"] = {
-    who: [0, 0, 0, 0, 0, 0],
+    gave: [0, 1, 2, 3, 4, 5],
     m: function (X) {
       var L = given(X, q(X, "at")),
         K = kinds(L),
@@ -954,19 +962,22 @@
         if (P.filter(function (x) { return x === d; }).length < L.filter(function (e) { return e.d === d; }).length) P.push(d);
       }
       P.forEach(function (d, i) { C[i] = part(d); });
+      X.give = P.map(function (d, i) {
+        return L.filter(function (e) { return e.d === d; })[P.slice(0, i).filter(function (x) { return x === d; }).length];
+      });
       X.set = { N: P.length, cast: C };
       return { 40: q(X, "at") };
     },
   };
   CSROW["blood-monstrous-transmutation"] = {
-    who: { 0: 0, 1: 0 },
+    gave: { 0: 0, 1: 0 },
     m: function (X) {
       X.d = { 2: "monster" };
       return { 40: q(X, "at") };
     },
   };
   CSROW["blood-draconic-transmutation"] = {
-    who: { 0: 0 },
+    gave: { 0: 0 },
     m: function (X) {
       X.d = { 1: "dragon" };
       return { 40: q(X, "at") };

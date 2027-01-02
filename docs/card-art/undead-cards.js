@@ -10,11 +10,10 @@ var skull = function (c, t, T, x, y, z, X) { pgskull(c, x, y, z, up(t, T, T + 0.
 var WL = [[36, 0.35, 153, 318], [37, 0.5, 198, 305], [49, 0.95, 120, 350], [50, 1.15, 172, 365], [51, 1.05, 222, 340], [63, 1.75, 118, 398], [64, 1.95, 176, 435], [65, 1.8, 224, 392], [75, 2.6, 160, 492], [74, 2.55, 118, 462]], WC = WL.map(function (q) { return q[0]; });
 L.push({
   id: "undead-wither", n: "Wither", k: 3, T: 5.4, hit: 2.6, b: [58, 312, 272, 204], foes: WC, ter: { "h-thorn": WC }, aft: { foes: WC, ter: { rotland: WC } },
-  sg: function (c) { var h = cp(74); skull(c, 99, 0, h[0] + 118, h[1] - 84, 1.1); },
-  w: "Dark rot creeps out of the ground at the edge of an enemy homeland. It moves on slowly, space by space. Trees lose their leaves, houses fall grey and empty, every colour fades. At the capital the last coin turns black and crumbles to dust, and a skull of mist stays over the dead land.",
+  w: "Dark rot creeps out of the ground at the edge of an enemy homeland. It moves on slowly, space by space. Trees lose their leaves, houses fall grey and empty, every colour fades. At the capital the last coin turns black and crumbles to dust, and a skull of mist rises over the dead land. Then the skull and the rot fade away.",
   cast: [["pgcapd", "e", "c", NR], ["pgcapg", "e", "c", NR]],
-  at: function (t) { return two(74, 0, 0, 1, {}, up(t, 2.9, 3.9)); },
-  bk: function (c, t) { pgland(this, c, t, WL.map(function (q) { return [q[0], q[1], 1.15, q[2], q[3]]; })); dim(c, this, t, 0.2, 4.4, 0.3); var h = cp(74); skull(c, t, 4, h[0] + 118, h[1] - 84, 1.25); },
+  at: function (t) { return two(74, 0, 0, 1, {}, up(t, 2.9, 3.9) * (1 - up(t, 4.6, 5.3))); },
+  bk: function (c, t) { c.save(); c.globalAlpha *= 1 - up(t, 4.6, 5.35); pgland(this, c, t, WL.map(function (q) { return [q[0], q[1], 1.15, q[2], q[3]]; })); dim(c, this, t, 0.2, 4.4, 0.3); var h = cp(74); skull(c, t, 3.7, h[0] + 118, h[1] - 84, 1.25); c.restore(); },
   fx: function (c, t) {
     WL.forEach(function (g, i) { for (var j = 0; j < 2; j++) { var T = g[1] + 0.35 + 0.25 * j, v = (t - T) / 1.3; if (v <= 0 || v >= 1) continue; var p = cp(g[0], (j ? 16 : -18), -24), w = Math.sin(v * 7 + i) * 14; c.save(); c.globalAlpha *= 1 - S(v, 0.75, 1); nleaf(c, p[0] + w, p[1] + 52 * v, 1.25, w * 0.08 + v * 3, mapMix("#7fb052", "#7a5a32", Math.min(1, v * 1.6))); c.restore(); } });
     var h = cp(74, 48, -30), a = up(t, 0.3, 0.7), k = S(t, 3.1, 3.7), d = S(t, 3.75, 4.5), y = h[1] - 6 + 3 * Math.sin(t * 2.4) * (1 - k) + 26 * d; if (d < 1 && a > 0) { fglow(c, h[0], y, 58, "255,214,100", 0.8 * a * (1 - k)); c.save(); c.globalAlpha *= 1 - S(d, 0.35, 0.8); scoin(c, h[0], y, 21 * a, 1 - 0.1 * d); c.globalAlpha *= k; eoval(c, h[0], y, 21, 21, "#3a372a"); eoval(c, h[0], y, 13, 13, "#25231a", 3); if (k > 0.5) { c.strokeStyle = "#0f0e0a"; c.lineWidth = 3; c.beginPath(); c.moveTo(h[0] - 8, y - 18); c.lineTo(h[0] + 1, y - 5); c.lineTo(h[0] - 5, y + 5); c.lineTo(h[0] + 6, y + 18); c.stroke(); } c.restore(); } apuff(c, t, 3.8, h[0], h[1] + 10, 7, 34, "#6b6653", 1.1); apuff(c, t, 4, h[0], h[1] + 24, 6, 28, "#8a8470", 1);
@@ -137,9 +136,9 @@ L.push({
 var CN = [[42, 38], [80, 36], [14, 64], [54, 72]];
 L.push({
   id: "undead-cannibalise", n: "Cannibalise", k: 1, T: 4.6, hit: 2.6, b: [212, 50, 208, 156], bare: [4, 5, 13, 1, 6, 14],
-  w: "Your fallen units lie in the field. Rot spreads under them and closes over them slowly, until nothing is left. Where each one lay a pale mushroom grows. It opens, a gold coin lies in it, and the coins drift home to your capital in a quiet row.",
-  cast: [CAP].concat(CN.map(function () { return ["foot", "o", "s", { clip: 1, nr: 1 }]; })),
-  at: function (t) { return [F(0, 0, 0)].concat(CN.slice(0, this.N || 4).map(function (q, i) { var T = 0.95 + 0.14 * i, s = up(t, T, T + 0.8), P = abfall(0.5); P.y = (P.y || 0) + 40 * s; var B = pgb(q[0], q[1]); return F(0, B[0], B[1], i % 2 ? -1 : 1, P, { h: s >= 1, r: 0 }); })); },
+  w: "The fallen of this turn leave dark spots of rot in the ground before your capital. In each of them a pale mushroom grows. It opens, a gold coin lies in it, and the coins drift home in a quiet row.",
+  cast: [CAP],
+  at: function () { return [F(0, 0, 0)]; },
   bk: function (c, t) { dim(c, this, t, 0.1, 3.9, 0.28); CN.slice(0, this.N || 4).forEach(function (q, i) { var p = pgcp(q[0], q[1]); pgrot(c, t, p[0] + (i % 2 ? -8 : 8), p[1], 46, up(t, 0.25 + 0.14 * i, 1.1 + 0.14 * i), { a: 1 - up(t, 3.7, 4.3), s: i * 5, b: 0, w: i < 2 ? 1 : 0 }); }); },
   fx: function (c, t) {
     var h = cp(0, 0, -20); CN.slice(0, this.N || 4).forEach(function (q, i) {
@@ -182,13 +181,12 @@ L.push({
 /* ---------- Decay ---------- */
 L.push({
   id: "undead-decay", n: "Decay", k: 2, T: 4.4, hit: 2.2, b: [218, 44, 200, 150], bare: [4, 5, 13, 1, 6, 14],
-  sg: function (c) { var p = pgcp(58, 38); this.bk(c, this.T); skull(c, 99, 0, p[0], p[1] - 100, 0.6); },
-  w: "In the rotten ground in front of your capital lies a black seed, and it beats like a heart. It swells, tears down the middle, and now two seeds beat side by side. They wait there for the next Wither, and a skull of mist watches over them.",
+  w: "In the rotten ground in front of your capital lies a black seed, and it beats like a heart. It swells, tears down the middle, and now two seeds beat side by side. They wait for the next Wither. A skull of mist looks down at them, and then it is all gone again.",
   cast: [CAP],
   at: function () { return [F(0, 0, 0)]; },
   seed: function (c, x, y, z, b, cr) { if (z <= 0.03) return; c.save(); c.translate(x, y); c.scale(z * (1 + 0.1 * b), z * (1 - 0.05 * b)); fglow(c, 0, -16, 54, "170,240,90", 0.25 + 0.55 * b); eoval(c, 0, 4, 24, 7, "rgba(12,12,8,.5)"); sfil(c, "M0-46C16-36 24-22 23-10C22 2 12 7 0 7C-12 7-22 2-23-10C-24-22-16-36 0-46Z", "#26241b", 3.6); sfil(c, "M4-40C15-31 21-20 20-10C19 0 11 4 3 5C12-8 13-24 4-40Z", "#14130e", 0); [[[-2, -38], [-9, -22], [-5, -8], [-10, 3]], [[6, -30], [4, -16], [11, -6]], [[-14, -20], [-9, -22]]].forEach(function (P) { KIT.trail(c, P, mapMix("#5d7a2c", "#d8ff8a", b), 3.4); }); if (cr > 0) { var P = [[-3, -46], [4, -34], [-4, -22], [4, -8], [-2, 7]]; KIT.trail(c, bdcut(P, cr), "#efffc4", 6); } c.restore(); },
   beat: function (t) { var v = (t * 1.15) % 1; return Math.max(0, Math.sin(v * 9.4)) * (v < 0.67 ? 1 : 0) * (v < 0.34 ? 1 : 0.6); },
-  bk: function (c, t) { var p = pgcp(58, 38), a = up(t, 3, 3.6), me = this, s = up(t, 2.1, 2.7), g = up(t, 0.7, 1.4), cr = S(t, 1.6, 2.08), b = t >= this.T ? 0.55 : me.beat(t), q = 28 * s; dim(c, this, t, 0.1, 3.6, 0.3); skull(c, t, 2.7, p[0], p[1] - 100, 1.02); pgrot(c, t, p[0], p[1] + 2, 84, up(t, 0.1, 1), { w: 4, s: 4 }); if (s <= 0) me.seed(c, p[0], p[1] + 2 + 14 * (1 - g), 1.3 * g * (1 + 0.16 * cr), b, cr); else [-1, 1].forEach(function (k) { me.seed(c, p[0] + k * q, p[1] + 2 - 14 * Math.sin(s * 3.14), 0.86 + 0.24 * s, t >= me.T ? 0.55 : me.beat(t + (k > 0 ? 0.1 : 0)), 0); }); },
+  bk: function (c, t) { var p = pgcp(58, 38), a = up(t, 3, 3.6), me = this, s = up(t, 2.1, 2.7), g = up(t, 0.7, 1.4), cr = S(t, 1.6, 2.08), b = t >= this.T ? 0.55 : me.beat(t), q = 28 * s; dim(c, this, t, 0.1, 3.4, 0.3); c.save(); c.globalAlpha *= 1 - up(t, 3.75, 4.35); skull(c, t, 2.6, p[0], p[1] - 100, 1.02); pgrot(c, t, p[0], p[1] + 2, 84, up(t, 0.1, 1), { w: 4, s: 4 }); if (s <= 0) me.seed(c, p[0], p[1] + 2 + 14 * (1 - g), 1.3 * g * (1 + 0.16 * cr), b, cr); else [-1, 1].forEach(function (k) { me.seed(c, p[0] + k * q, p[1] + 2 - 14 * Math.sin(s * 3.14), 0.86 + 0.24 * s, me.beat(t + (k > 0 ? 0.1 : 0)), 0); }); c.restore(); },
   fx: function (c, t) { var p = pgcp(58, 38); KIT.burst(c, t, 2.1, p[0], p[1] - 20, ["#d8ff8a", "#5d7a2c"], 9, 74, 0.6, 7); KIT.ring(c, t, 2.1, p[0], p[1] + 2, 104, "#b3cf8a", 0.7, 7); },
 });
 /* ---------- Touch of death ---------- */

@@ -8,7 +8,7 @@
 var DSP = { on: false, R: [], pic: {}, px: 0, mo: null, top: null, ro: null, own: "", raf: 0, q: [], n: 0 };
 var DSPQ = [
   ["#arena", "own", "arena"],
-  [".lp .sc", "seat", "seat"],
+  [".lp .sc:not(.lcard)", "seat", "seat"],
   ["#helpov details.cxdeck", "deck", "seat"],
   [".dkpo.cxdeck", "deck", "tile"],
   [".dkp:not(.dkpm)", "deck", "pop"],
@@ -18,13 +18,13 @@ var DSPQ = [
   ["#lobby .lp,#intro,#menu .sandbtn", "neutral", ""],
   ["#spellbook .arbox", "arcana", "panel"],
   ["#polwin .pwbox,#achoice .acbox,#evpop,.trophypop,#chrend", "own", "pop"],
-  ["#upop,#cd-fx,#fxmenu,.fxconf,.incbox,.betbox,#ddbar,#chbar,#pickbar,#fxtiles,#jbar,#bkbar,#pabook,.papop,#cargopick,#artpop,#hidpop,#bsum:not(.betbar),#rtpop,#ilp,#mobsplit,#awaypop>div,#amokbar,#rtbar,#rfbar,#pkbar", "own", "panel"],
-  ["#rwbar,#mobsheet,#mkbox", "own", ""],
-  ["#utip,#fxtip,.fxtip,#mvtip,#fxbanner,#mpick,#chattoast,.menulist,#keymsg,#mkhint,#rndbar,.arwait,#dmgcam", "own", "tip"],
+  ["#upop,#cd-fx,#fxmenu,.fxconf,.incbox,.betbox,#ddbar,#chbar,#pickbar,#fxtiles,#jbar,#bkbar,#pabook,.papop,#cargopick,#artpop,#hidpop,#bsum:not(.betbar),#rtpop,#ilp,#awaypop>div,#amokbar,#rtbar,#rfbar,#pkbar", "own", "panel"],
+  ["#rwbar,#mobsheet,#mkbox,#rlbox", "own", ""],
+  ["#utip,#fxtip,.fxtip,#mvtip,#fxbanner,#mpick,#mrpick,#chattoast,.menulist,#keymsg,#mkhint,#rndbar,.arwait,#dmgcam", "own", "tip"],
 ];
 var DSPTOP = ".ov,.dkv,.arena,.cpstack,#achoice,#seatpick,#crpop,#polwin,#awaypop,#chrov,#crbook,#intro";
 var DSPNO =
-  ".hcard button,.swr button,.botrow button,.dkbtn,.clbtn,.dkpo,.dktiles button,.glchips button,.hpchips button,.artile,.ftlk,.lnk,.crpcard,button.card,.chc,[role=switch],.stp,.lsw *,.mkw button,.sandbtn,#l-pvw *,.rdy,.tpl,.cxjump,.pkx";
+  ".hcard button,.sht,.shm,.ust,.usl,.usx,.lcard button,.swr button,.botrow button,.dkbtn,.clbtn,.dkpo,.dktiles button,.glchips button,.hpchips button,.artile,.ftlk,.lnk,.crpcard,button.card,.chc,[role=switch],.stp,.lsw *,.mkw button,.sandbtn,#l-pvw *,.rdy,.tpl,.cxjump,.pkx";
 var DSPSEL = "";
 function dspLook(el, w) {
   if (w === "own") return DSP.own;
@@ -118,7 +118,12 @@ function dspFrame(el) {
   try {
     dspPic(key, q.D, q.k, q.w, h, L, function (url, d) {
       if (el.__dsp !== q || q.key !== key || !DSP.on) return;
-      el.style.borderImage = "url(" + url + ") " + Math.round((DSKM + DSPE) * d) + (tall ? " / " : " fill / ") + (DSKM + DSPE) + "px / " + DSKM + "px" + (tall ? " stretch round" : "");
+      /* important: the shrunk copy of the game (scripts/build.js) joins the border rules of .dlpi to one "border: ... !important", and that one takes any weaker border image away */
+      el.style.setProperty(
+        "border-image",
+        "url(" + url + ") " + Math.round((DSKM + DSPE) * d) + (tall ? " / " : " fill / ") + (DSKM + DSPE) + "px / " + DSKM + "px" + (tall ? " stretch round" : ""),
+        "important",
+      );
       el.classList.add("dlpi");
       el.classList.toggle("dlpt", tall);
     });
@@ -274,7 +279,7 @@ function dspStop() {
     var q = el.__dsp;
     delete el.__dsp;
     delete el.dataset.dlk;
-    el.style.borderImage = "";
+    el.style.removeProperty("border-image");
     el.classList.remove("dlp", "dlpi", "dlpt", "dlup", "dlp-" + ((q && q.k) || "no"));
   });
   dspBox().forEach(function (b) {
@@ -345,39 +350,7 @@ function dspSync() {
   };
 })();
 window.RealmDeckPopups = { st: DSP, sync: dspSync, sides: dspSides };
-/* ---------- lobby seats: which deck, and one small card of it ---------- */
-function dspMini(k, dk) {
-  var w = LOBW[k],
-    b = w.mini;
-  if (!b) {
-    var r = mk("div", null, "scrow"),
-      t = mk("div", null, "sctx");
-    b = w.mini = mk("div", null, "scmini");
-    b.setAttribute("aria-hidden", "true");
-    w.dd.parentNode.insertBefore(r, w.dd);
-    r.appendChild(b);
-    r.appendChild(t);
-    t.appendChild(w.dd);
-    t.appendChild(w.vb);
-  }
-  var c =
-    DSP.on && deckCards() && dk
-      ? LIB.cards.filter(function (q) {
-          return q.deck === dk;
-        })[0]
-      : null;
-  if (b.dataset.c === (c ? c.id : "")) return;
-  b.dataset.c = c ? c.id : "";
-  b.innerHTML = "";
-  if (!c) return;
-  var d = mk("div", null, "hcard");
-  d.dataset.look = dk;
-  d.appendChild(mk("b", c.name));
-  d.appendChild(mk("span", (c.phase || "Any") + " phase", "hph"));
-  d.appendChild(mk("span", cardBlurb(c.id, c.text), "ht"));
-  b.appendChild(d);
-  dcDress(d);
-}
+/* ---------- lobby seats: which deck (with the new cards a seat is a card itself, see 998-lobby-cards.js) ---------- */
 (function () {
   var r0 = renderLobby;
   renderLobby = function () {
@@ -390,7 +363,6 @@ function dspMini(k, dk) {
           d = deckById(c.dk || ""),
           dk = c.off || (L.set && L.set.nocards) || !d || d.kind ? "" : c.dk;
         if (LOBW[k].d.dataset.dk !== dk) LOBW[k].d.dataset.dk = dk;
-        dspMini(k, dk);
       }
       if (DSP.on) dspTop(document.getElementById("lobby"));
       dcSweep();

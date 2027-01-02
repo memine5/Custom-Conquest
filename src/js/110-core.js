@@ -3757,10 +3757,8 @@ function moveOn() {
 function movable(u) {
   return moveOn() && (PH[G.ph] === "Move" || u.fl === G.turn || tpWingsU(u)) && u.owner === acting && u.left > 0 && !u.dead;
 }
-var upOpen = false,
-  upSel = -2,
-  upPos = null,
-  upDrag = null;
+/* the menu of a space (998-unit-strip) is open */
+var upOpen = false;
 function unitTip(d, anchor) {
   var t = document.getElementById("utip");
   if (typeof d === "function") d = d();
@@ -3773,6 +3771,12 @@ function unitTip(d, anchor) {
   t.classList.toggle("wide", !!d.rwd);
   var h3 = mk("h3", (d.icon || "\u2694\ufe0f") + " " + d.name + (d.elite ? " \u2605" : ""));
   t.appendChild(h3);
+  if (d.txt !== undefined) {
+    /* only words: a trap, a range, a guardian */
+    t.appendChild(mk("p", d.txt, "kwl"));
+    unitTipAt(t, anchor);
+    return;
+  }
   var bd = d.elite && d.base ? def(d.base) : null;
   t.appendChild(mk("div", (d.role || "") + (bd ? " \u00b7 elite " + bd.name : ""), "role"));
   uRoleLines(t, d);
@@ -3785,11 +3789,18 @@ function unitTip(d, anchor) {
     ["Dmg", d.dmg],
   ].forEach(function (r) {
     var c = mk("div");
-    c.appendChild(mk("b", String(r[1])));
+    c.appendChild(r[0] === "Dmg" ? dzIcons(mk("b"), r[1]) : mk("b", String(r[1])));
     c.appendChild(mk("span", r[0]));
     st.appendChild(c);
   });
   t.appendChild(st);
+  if (d.now) t.appendChild(mk("p", d.now, "tnow"));
+  (d.sts || []).forEach(function (x) {
+    var p = mk("p", null, "kwl tst-" + STATUS[x.n].kind);
+    p.appendChild(mk("b", STATUS[x.n].ic + " " + x.n));
+    p.appendChild(mk("span", ": " + STATUS[x.n].t + (x.left ? " (" + x.left + (x.left === 1 ? " turn" : " turns") + ")" : "")));
+    t.appendChild(p);
+  });
   if (d.wb) bossTipBlock(t, "btwb", "Worldbound", d.wb);
   (d.kw || []).forEach(function (k) {
     if (/^durable$/i.test(k.n)) return;
@@ -3809,6 +3820,10 @@ function unitTip(d, anchor) {
     t.appendChild(p);
   });
   if (d.rwd) bossTipBlock(t, "btrw", "Reward", d.rwd);
+  unitTipAt(t, anchor);
+}
+/* beside what it is about; for a picture of the unit strip under or over the strip, so that the units on the map stay free */
+function unitTipAt(t, anchor) {
   t.hidden = false;
   t.scrollTop = 0;
   if (t.offsetHeight > innerHeight - 16) t.classList.add("tall");
@@ -3820,6 +3835,20 @@ function unitTip(d, anchor) {
   if (x < 8) {
     x = Math.min(r.left, innerWidth - w - 8);
     y = r.bottom + 8;
+  }
+  var P = anchor.closest && anchor.closest("#upop"),
+    q = P && P.getBoundingClientRect();
+  if (q) {
+    var lo = innerHeight - q.bottom - 8 >= hh,
+      hi = q.top - 8 >= hh,
+      up = typeof US !== "undefined" && US.side === "t";
+    x = Math.min(r.left, innerWidth - w - 8);
+    if (up ? hi : lo) y = up ? q.top - hh - 6 : q.bottom + 6;
+    else {
+      /* no room on that side: next to the strip */
+      x = innerWidth - q.right - 8 >= w ? q.right + 6 : q.left - 8 >= w ? q.left - w - 6 : x;
+      y = x > q.right || x + w < q.left ? q.top : lo ? q.bottom + 6 : hi ? q.top - hh - 6 : innerHeight - hh - 8;
+    }
   }
   if (y + hh > innerHeight - 8) y = innerHeight - hh - 8;
   if (y < 8) y = 8;
@@ -3893,96 +3922,6 @@ function tipOn(el, d) {
   });
   el.addEventListener("mouseleave", hideTip);
   el.addEventListener("blur", hideTip);
-}
-function positionPop() {
-  var P = document.getElementById("upop");
-  if (!P) return;
-  var us =
-    G && sel >= 0
-      ? G.units.filter(function (u) {
-          return u.at === sel && !u.dead && !hidU(u);
-        })
-      : [];
-  if (!upOpen || (!us.length && !spaceFx(sel).length) || (fxSt && fxSt.pick) || (UI && UI.screen !== "game")) {
-    P.hidden = true;
-    return;
-  }
-  document.getElementById("upn").textContent = cells[sel].name || "Units here";
-  P.hidden = false;
-  if (sel !== upSel) {
-    upSel = sel;
-    upPos = null;
-  }
-  if (matchMedia("(max-width:820px)").matches) {
-    P.style.left = "";
-    P.style.top = "";
-    return;
-  }
-  var wrap = P.parentNode,
-    wr = wrap.getBoundingClientRect(),
-    mp = document.getElementById("map"),
-    x,
-    y;
-  if (upPos) {
-    x = upPos.x;
-    y = upPos.y;
-  } else {
-    try {
-      var pt = mp.createSVGPoint();
-      pt.x = cells[sel].p[0];
-      pt.y = cells[sel].p[1];
-      var sp = pt.matrixTransform(mp.getScreenCTM());
-      x = sp.x - wr.left + 30;
-      y = sp.y - wr.top - 40;
-      if (x + P.offsetWidth > wr.width - 8) x = sp.x - wr.left - 30 - P.offsetWidth;
-    } catch (e) {
-      x = 12;
-      y = 12;
-    }
-  }
-  x = Math.max(4, Math.min(x, wr.width - P.offsetWidth - 4));
-  y = Math.max(4, Math.min(y, wr.height - P.offsetHeight - 4));
-  P.style.left = x + "px";
-  P.style.top = y + "px";
-}
-function closePop() {
-  upOpen = false;
-  positionPop();
-}
-function initPop() {
-  var P = document.getElementById("upop"),
-    H = document.getElementById("uphead");
-  if (!P || !H) return;
-  document.getElementById("upx").addEventListener("click", closePop);
-  H.addEventListener("pointerdown", function (e) {
-    if (e.target.closest("button") || matchMedia("(max-width:820px)").matches) return;
-    var pr = P.getBoundingClientRect();
-    upDrag = { dx: e.clientX - pr.left, dy: e.clientY - pr.top };
-    H.style.cursor = "grabbing";
-    try {
-      H.setPointerCapture(e.pointerId);
-    } catch (x) {}
-  });
-  H.addEventListener("pointermove", function (e) {
-    if (!upDrag) return;
-    var wr = P.parentNode.getBoundingClientRect(),
-      x = Math.max(4, Math.min(e.clientX - wr.left - upDrag.dx, wr.width - P.offsetWidth - 4)),
-      y = Math.max(4, Math.min(e.clientY - wr.top - upDrag.dy, wr.height - P.offsetHeight - 4));
-    upPos = { x: x, y: y };
-    P.style.left = x + "px";
-    P.style.top = y + "px";
-  });
-  function end() {
-    upDrag = null;
-    H.style.cursor = "";
-  }
-  H.addEventListener("pointerup", end);
-  H.addEventListener("pointercancel", end);
-  window.addEventListener("resize", positionPop);
-}
-function renderUnits() {
-  _renderUnits();
-  positionPop();
 }
 function aoeSrc() {
   var out = [];
@@ -4105,286 +4044,8 @@ function spaceFx(n) {
   });
   return out;
 }
-function trapRows(L) {
-  var fx = spaceFx(sel);
-  if (!fx.length) return;
-  var h = mk("div", "Traps, marks and ranges", "hint");
-  h.style.cssText = "margin:8px 0 2px;color:var(--gold)";
-  L.appendChild(h);
-  fx.forEach(function (f) {
-    var tr = mk("div", null, "urow");
-    tr.style.alignItems = "flex-start";
-    var dot = mk("span");
-    dot.className = "dot";
-    dot.style.borderColor = F[f.o] ? F[f.o].c : "#888";
-    dot.style.marginTop = "5px";
-    tr.appendChild(dot);
-    var bx = mk("div");
-    bx.style.flex = "1";
-    bx.appendChild(mk("b", f.ic + " " + f.n));
-    bx.appendChild(mk("div", f.tx, "hint"));
-    tr.appendChild(bx);
-    L.appendChild(tr);
-  });
-}
-function _renderUnits() {
-  var L = document.getElementById("ulistz"),
-    hn = document.getElementById("uhint");
-  L.innerHTML = "";
-  hn.textContent = "";
-  if (sel < 0) {
-    hn.textContent = "Select a space to see its units.";
-    return;
-  }
-  var us = G.units.filter(function (u) {
-      return u.at === sel && !u.dead && !hidU(u);
-    }),
-    mv = moveOn();
-  if (!us.length) {
-    hn.textContent = spaceFx(sel).length ? "" : "No units here.";
-    trapRows(L);
-    return;
-  }
-  var mine = us.filter(movable);
-  if (mine.length) {
-    var tb = mk("div", null, "row");
-    tb.style.marginBottom = "6px";
-    var sa = mk("button", "Select all"),
-      cl = mk("button", "Clear");
-    sa.type = cl.type = "button";
-    sa.dataset.k = "all"; /* its key is shown on it (998-shortcuts) */
-    sa.addEventListener("click", function () {
-      mine.forEach(function (u) {
-        moveSel[u.id] = true;
-      });
-      render();
-    });
-    cl.addEventListener("click", function () {
-      moveSel = {};
-      render();
-    });
-    var hf = mk("button", "50%");
-    hf.type = "button";
-    hf.title = "Select half of each group (rounded up)";
-    hf.addEventListener("click", function () {
-      var gg = {};
-      mine.forEach(function (u) {
-        delete moveSel[u.id];
-        var k = [u.def, u.hp, u.on || 0, mv ? u.left : 0].join("|");
-        (gg[k] = gg[k] || []).push(u);
-      });
-      Object.keys(gg).forEach(function (k) {
-        var a = gg[k],
-          n = Math.ceil(a.length / 2);
-        for (var i = 0; i < n; i++) moveSel[a[i].id] = true;
-      });
-      render();
-    });
-    tb.classList.add("ubrow");
-    tb.appendChild(sa);
-    var cq = null;
-    if (mv) {
-      cq = mk("button", "Conquer");
-      cq.type = "button";
-      cq.title = "Spread the selected units out to fill every neutral or empty enemy space they can reach";
-      cq.className = "cqbar";
-      cq.dataset.k = "conq";
-      cq.addEventListener("click", function () {
-        conquerMove();
-      });
-    }
-    tb.appendChild(hf);
-    tb.appendChild(cl);
-    L.appendChild(tb);
-    if (cq) {
-      var cqr = mk("div", null, "cqrow"),
-        spb = mk("button", "Spread");
-      spb.type = "button";
-      spb.className = "cqbar" + (SPREADON ? " on" : "");
-      spb.dataset.k = "spr";
-      spb.title = "Pick spaces the selected units can reach and spread them evenly between them";
-      spb.addEventListener("click", function () {
-        spreadToggle();
-      });
-      cqr.appendChild(cq);
-      cqr.appendChild(spb);
-      L.appendChild(cqr);
-      if (SPREADON) {
-        var spr = mk("div", null, "spreadrow");
-        spr.appendChild(mk("span", spreadLine(), "hint2"));
-        var sgo = mk("button", "Go"),
-          scn = mk("button", "Cancel");
-        sgo.type = scn.type = "button";
-        sgo.addEventListener("click", function () {
-          spreadMove();
-        });
-        scn.addEventListener("click", function () {
-          spreadOff();
-          render();
-        });
-        spr.appendChild(sgo);
-        spr.appendChild(scn);
-        L.appendChild(spr);
-      }
-    }
-    var brw = mk("div", null, "batchrow");
-    brw.appendChild(mk("span", "+ and \u2212 change by", "hint2"));
-    brw.appendChild(batchCtl());
-    L.appendChild(brw);
-    hn.textContent =
-      "Pick units with + and \u2212, or click a unit icon on the map, then drag them onto a blue space to move them.";
-  }
-  var groups = [],
-    gi = {};
-  us.forEach(function (u) {
-    var k = [
-        u.owner,
-        u.def,
-        u.hp,
-        u.on || 0,
-        (u.tmp || []).join("+"),
-        (u.fkw || []).join("+"),
-        typeof foOn === "function"
-          ? foOn(u)
-              .map(function (a) {
-                return a.c;
-              })
-              .join("+")
-          : "",
-        mv ? u.left : 0,
-        unitBadges(u, acting)
-          .map(function (x) {
-            return x.t;
-          })
-          .join(","),
-      ].join("|"),
-      g = gi[k];
-    if (!g) {
-      g = gi[k] = { u0: u, us: [], o: u.owner };
-      groups.push(g);
-    }
-    g.us.push(u);
-  });
-  groups.sort(function (a, b) {
-    return (b.o === acting) - (a.o === acting) || a.o - b.o;
-  });
-  groups.forEach(function (g) {
-    var u = g.u0,
-      d = def(u.def),
-      row = mk("div", null, "urow"),
-      mvb = g.us.filter(movable),
-      nsel = mvb.filter(function (x) {
-        return moveSel[x.id];
-      }).length;
-    var dot = mk("span");
-    dot.className = "dot";
-    dot.style.borderColor = F[u.owner].c;
-    row.appendChild(dot);
-    var cp = capOf(d),
-      txt =
-        icon(u) +
-        " " +
-        (u.dice ? guardName(u.owner) : d ? d.name : u.def) +
-        (g.us.length > 1 ? " \u00d7" + g.us.length : "") +
-        (u.dice
-          ? " \u00b7 dice " +
-            u.dice
-              .map(function (f) {
-                return "d" + f;
-              })
-              .join(", ") +
-            (typeof bsGk === "function" ? bsGk(u) : u.gk ? " \u00b7 " + gname(u.gk) : "")
-          : maxHp(u) <= 1
-            ? ""
-            : " \u00b7 " + u.hp + "/" + maxHp(u) + " HP") +
-        (mv && u.owner === acting ? " \u00b7 " + u.left + " move left" : "") +
-        (cp && !noSeat(u.owner) ? " \u00b7 carrying " + carriedBy(u.id).length + (cp < 99 ? "/" + cp : "") : "");
-    var t = mk("span", txt);
-    t.style.flex = "1";
-    if (!u.dice)
-      badgeEls(u, acting).forEach(function (be) {
-        t.appendChild(document.createTextNode(" "));
-        t.appendChild(be);
-      });
-    if (d && !u.dice) {
-      t.tabIndex = 0;
-      /* worked out when the popup opens */
-      tipOn(t, function () {
-        return uTipDef(u, typeof bossTipDef === "function" ? bossTipDef(u, typeof chTipDef === "function" ? chTipDef(u, typeof abTipDef === "function" ? abTipDef(u, typeof ascTipDef === "function" ? ascTipDef(u, d) : d) : d) : d) : d);
-      });
-    }
-    row.appendChild(t);
-    if (!u.dice && typeof statusRow === "function") {
-      var sr = statusRow(u, acting);
-      if (sr) t.appendChild(sr);
-    }
-    if (mvb.length) {
-      var st = mk("span", null, "stk"),
-        dec = mk("button", "\u2212"),
-        inc = mk("button", "+"),
-        lb = mk("span", null, "selamt"),
-        ai = document.createElement("input");
-      ai.type = "text";
-      ai.inputMode = "numeric";
-      ai.className = "selnum";
-      ai.value = String(nsel);
-      ai.size = 3;
-      ai.setAttribute("aria-label", "How many to select");
-      ai.addEventListener("focus", function () {
-        ai.select();
-      });
-      ai.addEventListener("keydown", function (e) {
-        e.stopPropagation();
-        if (e.key === "Enter") ai.blur();
-        else if (e.key === "Escape") {
-          ai.value = String(nsel);
-          ai.blur();
-        }
-      });
-      ai.addEventListener("change", function () {
-        var want = Math.max(0, Math.min(mvb.length, parseInt(ai.value, 10) || 0));
-        mvb.forEach(function (x, i) {
-          if (i < want) moveSel[x.id] = true;
-          else delete moveSel[x.id];
-        });
-        render();
-      });
-      lb.appendChild(ai);
-      lb.appendChild(document.createTextNode("/" + mvb.length));
-      dec.type = inc.type = "button";
-      dec.setAttribute("aria-label", "Fewer");
-      inc.setAttribute("aria-label", "More");
-      dec.addEventListener("click", function () {
-        var nb = BATCH;
-        for (var i = mvb.length - 1; i >= 0 && nb > 0; i--)
-          if (moveSel[mvb[i].id]) {
-            delete moveSel[mvb[i].id];
-            nb--;
-          }
-        render();
-      });
-      inc.addEventListener("click", function () {
-        var nb = BATCH;
-        for (var i = 0; i < mvb.length && nb > 0; i++)
-          if (!moveSel[mvb[i].id]) {
-            moveSel[mvb[i].id] = true;
-            nb--;
-          }
-        render();
-      });
-      st.appendChild(dec);
-      st.appendChild(lb);
-      st.appendChild(inc);
-      row.appendChild(st);
-    }
-    L.appendChild(row);
-  });
-  trapRows(L);
-}
 function renderBuy() {
-  var B = document.getElementById("buy"),
-    bh = document.getElementById("bhint");
-  B.innerHTML = "";
+  var bh = document.getElementById("bhint");
   var ph = PH[G.ph],
     can = ph === "Recruit" || ph === "Setup",
     bx = document.getElementById("buybox"),
@@ -4407,42 +4068,7 @@ function renderBuy() {
           : "Select a castle space, then buy.")
     : "Units can be bought in the Setup and Recruit phases." +
       (window.matchMedia && window.matchMedia("(hover:hover)").matches ? " Hover a unit to see what it does." : "");
-  roster()
-    .filter(function (d) {
-      return d.cost > 0 && !d.elite && d.id !== "castle";
-    })
-    .forEach(function (d) {
-      var b = document.createElement("button");
-      b.type = "button";
-      var bq = can && BATCH > 1 && d.id !== "castle" ? batchQuote(d, acting, BATCH) : null;
-      b.textContent =
-        (d.icon || "\u2694\ufe0f") +
-        " " +
-        d.name +
-        (bq && bq.n > 0 ? " \u00d7" + bq.n : "") +
-        " \u00b7 \u2764" +
-        d.hp +
-        " \u00b7 " +
-        (bq && bq.n > 0 ? bq.gold : priceFor(d, acting)) +
-        "g" +
-        (d.elite ? " + \u2728" : "");
-      if (d.elite) b.textContent = "\u2605 " + b.textContent;
-      var eerr = d.elite && can ? eliteBuyErr(d, acting) : "";
-      var off = !can || G.gold[acting] < priceFor(d, acting) || !!eerr;
-      b.setAttribute("aria-disabled", String(off));
-      if (off) b.className = "dis";
-      b.addEventListener("click", function () {
-        hideTip();
-        if (off) {
-          bmsg = can ? eerr || F[acting].name + " can\u2019t afford a " + d.name + "." : "";
-          render();
-          return;
-        }
-        buy(d.id);
-      });
-      tipOn(b, uTipBuy(d));
-      B.appendChild(b);
-    });
+  /* the pictures come from 998-shop */
 }
 function maxHp(u) {
   if (hasSt(u,"Frail")) return 1;

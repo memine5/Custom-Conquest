@@ -302,15 +302,16 @@ function csSignMake(key) {
     });
   }
   g = el("image", { href: cv.toDataURL(), x: p[0] - R, y: p[1] - R - 12, width: 2 * R, height: 2 * R, class: "cssign", "data-cs": w.cid, opacity: D.al || 1 });
-  if (o.g) o.g.remove();
+  var had = !!o.g;
+  if (had) o.g.remove();
   o.g = g;
   layer.appendChild(g);
   CSSG.made++;
-  /* it comes with the group, not before it */
+  /* it comes with the group, not before it (one that was there already stays) */
   csToks(w.n).forEach(function (t) {
     if (t.o === w.o) wait = Math.max(wait, abArrive(t.key));
   });
-  if (wait && !reduceMo()) g.animate([{ opacity: 0 }, { opacity: 0, offset: 0.9 }, { opacity: D.al || 1 }], { duration: wait / 0.9 });
+  if (wait && !had && g.animate && !reduceMo()) g.animate([{ opacity: 0 }, { opacity: 0, offset: 0.9 }, { opacity: D.al || 1 }], { duration: wait / 0.9 });
 }
 (function () {
   var r0 = render,

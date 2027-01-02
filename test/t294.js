@@ -33,10 +33,11 @@ D.api.render();let art=w.document.querySelector('[data-fort="'+fn+'|1"]');ok(!!a
 fo.hp=1;D.api.render();art=w.document.querySelector('[data-fort="'+fn+'|1"]');ok(art&&/1/.test(art.querySelector('.lbl').textContent),'damaged: shows its HP');
 const tk=w.document.querySelector('[data-tok="'+fn+'|1|fort"]');ok(!tk||/opacity:\s*0/.test(tk.getAttribute('style')||''),'its token is not shown');
 G().units=G().units.filter(u=>u!==fo);D.api.render();ok(!w.document.querySelector('[data-fort]'),'gone when it falls');
-/* roads: shortest, then most existing road, then most land */
+/* roads: over land if that takes 3 moves or fewer, else the shortest way (t334) */
+const ld={[cap]:0};for(let q=[cap],i=0;i<q.length;i++)C[q[i]].nb.forEach(x=>{if(ld[x]===undefined&&land(x)){ld[x]=ld[q[i]]+1;q.push(x)}});
 let worse=0,tested=0;C.forEach((c,n)=>{if(!land(n)||n===cap||d[n]===undefined||tested>25)return;tested++;const old=C[n].owner;C[n].owner=1;const u=spawn('fort',1,n);G().fx.roads=null;
- if(B.build(1,'road',n)==='')if(G().fx.roads[1].length!==d[n])worse++;G().units=G().units.filter(x=>x!==u);C[n].owner=old});
-ok(tested>5&&!worse,'every road is as short as possible ('+tested+' tried)');
+ if(B.build(1,'road',n)==='')if(G().fx.roads[1].length!==(ld[n]<=3?ld[n]:d[n]))worse++;G().units=G().units.filter(x=>x!==u);C[n].owner=old});
+ok(tested>5&&!worse,'every road is as short as the rule allows ('+tested+' tried)');
 G().fx.roads=null;
 /* pontoons: free for the owner, 1 extra for an enemy; every sea space of a road shows a pontoon under the road */
 const sea=C.findIndex((c,n)=>c.sea&&!c.dungeon&&C[n].nb.some(x=>C[x].owner===1)&&C[n].nb.some(x=>C[x].sea&&!C[x].dungeon));

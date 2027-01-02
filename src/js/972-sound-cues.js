@@ -4,6 +4,14 @@
    anchors that map the recipe's own timeline onto the picture's. The recipes themselves stay as they are (voices, sizes, de-stacking);
    this wrapper only moves their start offsets and lengths while the recipe runs, between the anchors (outside them it keeps the speed 1). */
 var SNDCUE = {};
+/* Spark is timed by hand: its hits are all at 550 ms in the recipes (946), here is where the old pictures hit. Only the run-up is stretched or squeezed, never what follows the hit */
+(function (L) {
+  Object.keys(L).forEach(function (id) {
+    [1, 2, 3].forEach(function (t) {
+      SNDCUE["spark-" + id + "|" + t] = [[550, L[id]]];
+    });
+  });
+})({ ignite: 120, "hurl-torch": 850, wildfire: 150, "scorched-earth": 300, "wall-of-fire": 250, fireball: 800, firestorm: 400, "ember-trap": 120, "rising-heat": 400, kindle: 400, "volcanic-fumes": 500, "smouldering-ruins": 300, backflash: 600, napalm: 800 });
 function sndWarp(an, t) {
   if (!an || !an.length) return t;
   var p0 = [0, 0],

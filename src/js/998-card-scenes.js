@@ -400,7 +400,7 @@ function csCastle(n) {
   var f = q.k ? (q.lv >= 7 ? "cap3" : q.lv >= 4 ? "cap2" : "cap1") : "castle",
     z = CLZ[f],
     p = cells[n].p;
-  return { key: "", el: g, ct: 1, f: { id: f, sh: "ram", col: q.col, st: q.st, ring: "", z: z }, x: p[0], y: p[1] + (q.k ? -1 : 4) + 42 * z, at: n, o: clOwner(n), dir: 1 };
+  return { key: "", el: g, ct: 1, f: { id: f, sh: "ram", col: q.col, st: q.st, ring: "", z: z }, x: p[0], y: p[1] + (q.k ? -1 : 4), at: n, o: clOwner(n), dir: 1 };
 }
 /* d of a space, moved or mirrored */
 function csPath(d, s) {
@@ -542,6 +542,10 @@ function csScene(fx, C0, row, X, m, taken) {
       return n;
     });
   C1.B = C.B;
+  /* places of the row that decide who stands where */
+  ["ES", "EN"].forEach(function (k) {
+    if (X.set && X.set[k]) C1[k] = X.set[k];
+  });
   S.map = { cells: smp, smp: 1 };
   csWith(S, function () {
     for (i = 0; i <= N; i++) F0.push(C1.at((C1.T * i) / N, v));
@@ -585,9 +589,46 @@ function csScene(fx, C0, row, X, m, taken) {
       return e.at === t.at && X.mine(e.o) === t.own;
     });
   }
+  /* never more figures than units that really came or went */
+  var some = {};
+  function oneOf(k, L) {
+    var i = some[k] || 0;
+    some[k] = i + 1;
+    return L[i];
+  }
+  /* a unit the card takes: it steps out of its group (gave: {place in the cast: which of them}) */
+  var GV = [];
+  function victim(j) {
+    if (GV[j]) return GV[j];
+    var L = X.give || X.cs.d.filter(function (e) {
+        return X.mine(e.o) && !X.fog(e.at);
+      }),
+      e = L[j],
+      t,
+      g;
+    if (!e) return null;
+    t = T.filter(function (t) {
+      return t.at === e.at && t.o === e.o && (t.d === e.d || t.f.id === e.d) && !t.ct;
+    })[0];
+    g = { d: e.d, at: e.at, t: t || null };
+    if (t) g.f = Object.assign({}, t.f);
+    else {
+      var near = T.filter(function (t) { return t.at === e.at && !t.ct; })[0];
+      g.f = figOf({ id: e.u || 0, def: e.d, owner: e.o, hp: 1 }, e.o, e.d);
+      g.p = near ? [near.x, near.y] : null;
+    }
+    /* the last of its kind: the group itself steps in */
+    if (t && t.kill && took.indexOf(t) < 0) {
+      took.push(t);
+      g.all = t;
+      S.use.push(t);
+    }
+    if (t) g.p = [t.x, t.y];
+    return (GV[j] = g);
+  }
   /* a sign for one stack: the place of one figure, each stack another one */
   var took = [],
-    lone = X.only && Math.max(1, C.cast.filter(function (a) { return a[2] !== "c" && !(a[3] && a[3].sil); }).length);
+    lone = X.only && Math.max(1, C.cast.filter(function (a) { return a[2] !== "c" && /^[oe]$/.test(a[1]) && !(a[3] && a[3].sil); }).length);
   C.cast.forEach(function (a, i) {
     var o = a[3] || {},
       h = csHome(F0, C1.T, i),
@@ -618,7 +659,16 @@ function csScene(fx, C0, row, X, m, taken) {
     /* the other side plays it, or the one with a colour of its own */
     if (who === "e") r.side = 0;
     if (who === "o") r.side = 1;
-    if (r.side >= 0) {
+    var gj = row.gave && row.gave[i];
+    if (gj !== undefined) {
+      var g = X.trig || lone ? null : victim(gj);
+      r.side = -1;
+      if (g && g.f) {
+        r.f = g.f;
+        r.gv = g;
+        if (o.sil) r.f = Object.assign({}, g.f, { sil: o.sil });
+      } else r.no = 1;
+    } else if (r.side >= 0) {
       if (who === 0) r.side = -1;
       else if (lone && i !== X.only.i % lone) at = null;
       else at = row.start ? pick(h.a) || pick(h.z) : pick(h.z) || pick(h.a);
@@ -629,8 +679,8 @@ function csScene(fx, C0, row, X, m, taken) {
         mv = X.cs.m.filter(function (e) {
           return e.from === m[z0] && m[z0] !== undefined && X.mine(e.o) === (r.side === 1) && !X.fog(e.at);
         });
-      if (mv.length) {
-        mv = mv[i % mv.length];
+      mv = mv.length && oneOf("m" + m[z0] + r.side, mv);
+      if (mv) {
         var mu = G.units.filter(function (u) {
           return u.at === mv.at && u.owner === mv.o && u.def === mv.d && !u.dead && !hidU(u);
         })[0];
@@ -641,11 +691,14 @@ function csScene(fx, C0, row, X, m, taken) {
       }
     }
     /* new, but others of its kind stood there before: it only looks like them */
-    if (!at && r.side >= 0 && !h.a && a[2] !== "c" && r.sn !== undefined) {
-      var ne = X.cs.n.filter(function (e) {
-          return e.at === m[r.sn] && X.mine(e.o) === (r.side === 1);
-        }),
-        nu = ne.length && G.units.filter(function (u) { return u.at === m[r.sn] && u.def === ne[i % ne.length].d && u.owner === ne[i % ne.length].o && !u.dead && !hidU(u); })[0];
+    if (r.side >= 0 && !h.a && a[2] !== "c" && r.sn !== undefined) {
+      var ne = oneOf(
+          "n" + m[r.sn] + r.side,
+          X.cs.n.filter(function (e) {
+            return e.at === m[r.sn] && X.mine(e.o) === (r.side === 1);
+          }),
+        ),
+        nu = !at && ne && G.units.filter(function (u) { return u.at === m[r.sn] && u.def === ne.d && u.owner === ne.o && !u.dead && !hidU(u); })[0];
       if (nu) r.f = figOf(nu, nu.owner, nu.def);
       if (r.f) r.nw = 1;
     }
@@ -657,8 +710,10 @@ function csScene(fx, C0, row, X, m, taken) {
     /* it looks like the one who plays another part */
     if (row.as && row.as[i] !== undefined && !r.t) {
       var af = S.role[row.as[i]];
-      if (af && af.t) r.f = Object.assign({}, af.t.f, { sil: o.sil });
-      else if (af) r.no = 1;
+      if (af && (af.t || af.keep || af.nw || af.gv)) {
+        r.f = Object.assign({}, af.t ? af.t.f : af.f, { sil: o.sil });
+        r.mate = 1;
+      } else if (af) r.no = 1;
     }
     if (r.must && !r.t) r.no = 1;
     S.role.push(r);
@@ -668,9 +723,18 @@ function csScene(fx, C0, row, X, m, taken) {
     S.role.forEach(function (r) {
       var o = S.role[row.as[r.i]];
       if (!o || row.as[r.i] < r.i || r.t) return;
-      if (o.t || o.f) r.f = Object.assign({}, o.t ? o.t.f : o.f, { sil: r.o.sil });
-      else r.no = 1;
+      if (o.t || o.keep || o.nw || o.gv) {
+        r.f = Object.assign({}, o.t ? o.t.f : o.f, { sil: r.o.sil });
+        r.mate = 1;
+      } else r.no = 1;
     });
+  /* A unit seen in a scene is a real one on the map: one that stands there, walked away, just came or is given away, or the pale twin of such a one.
+     Everything else needs a word in the row of the card: prop = it is no unit, or the card shows one unit changing (1 = all of them),
+     keep = the same, and it doesn't fade at the end. Nobody there for a part: that part stays empty */
+  S.role.forEach(function (r) {
+    var p = row.prop;
+    r.on = !r.no && !!(r.t || r.keep || r.nw || r.gv || r.mate || p === 1 || (p && p[r.i]) || (row.keep && row.keep[r.i]));
+  });
   /* mirrored: when the spaces, or the unit, face the other way */
   var tr = 0;
   sk.forEach(function (a) {
@@ -711,7 +775,7 @@ function csScene(fx, C0, row, X, m, taken) {
   };
   S.map.has = function (i) {
     var r = S.role[i];
-    return !!r && !r.no && (lone ? !!r.t : !!(r.t ? !r.t.lost : r.keep || r.side < 0 || r.o.sil || r.h.a === null || (row.keep && row.keep[i])));
+    return !!r && r.on && (lone ? !!r.t : !(r.t && r.t.lost));
   };
   /* is this space of the sample map a real one in this scene? (chsp in card-help.js) */
   S.map.on = function (n) {
@@ -887,6 +951,8 @@ function csSide(a, m) {
   });
   return Math.abs(n[0] - n[1]) < 0.4 ? 0 : n[0] - n[1];
 }
+/* seconds until a unit that is given away has left its group */
+var CSGIVE = 0.5;
 /* the pose of one figure at t */
 function csPose(S, r, F, t) {
   var P = Object.assign({}, F.P),
@@ -938,6 +1004,15 @@ function csPose(S, r, F, t) {
     }
   }
   if (!same && P.k) delete P.k;
+  /* given away: it comes out of its group first */
+  if (r.gv && r.gv.p) {
+    var u = K.KIT.ez(K.KIT.seg(t, 0.02, CSGIVE));
+    if (u < 1) {
+      out.x += (S.s * r.gv.p[0] * csKit().CK - out.x) * (1 - u);
+      out.y += (r.gv.p[1] * csKit().CK - out.y) * (1 - u);
+      if (u > 0.02) Object.assign(P, { y: (P.y || 0) - 5 * Math.abs(Math.sin(t * 16)), r: (P.r || 0) + 4 * Math.sin(t * 16) });
+    }
+  }
   return out;
 }
 function csFigOf(S, r) {
@@ -1000,8 +1075,7 @@ function csDraw(S, c, t) {
         }
         if (r.idle && r.t.fresh && t < C.hit) return;
         if (r.idle) return void L.push([r, { x: S.s * r.t.x * CK, y: r.t.y * CK, f: r.t.dir * S.s, P: {}, r: r.t.goes ? 1 : 0 }, r.t.y]);
-        if (r.no) return;
-        if (r.side >= 0 && !r.t && !(r.o.sil || r.h.a === null) && !r.keep && !(S.row.keep && S.row.keep[r.i])) return;
+        if (!r.on || r.no) return;
         var q = r.t && r.t.fresh && r.cp && t < C.hit ? null : csPose(S, r, F[r.i], t);
         if (q && !q.h) L.push([r, q, r.a[2] === "c" ? -1e4 : q.y / CK]);
         if (q && r.tw && !q.dead && !F[r.tw.i].h && q.P.o !== undefined && q.P.o < 1)
@@ -1035,13 +1109,13 @@ function csFig(S, c, r, q, t) {
     FK = figKit(),
     f = csFigOf(S, r),
     P = Object.assign({}, q.P),
-    z = r.t || r.keep || r.nw ? f.z * CK : FK.AZ[r.a[2]],
+    z = r.t || r.keep || r.nw || r.gv || r.mate ? f.z * CK : FK.AZ[r.a[2]],
     m = q.m || z,
     g = q.f,
     cut = (r.o.clip || q.ct !== undefined) && !q.dead,
     al = 1;
   /* a figure that comes in the scene but is none of the real stacks leaves at the end */
-  if (!r.t && !r.keep && !r.o.sil && r.h && r.h.z && !(S.row.keep && S.row.keep[r.i])) al = Math.min(1, (S.C.T - t) / 0.25);
+  if (!r.t && !r.keep && !r.gv && !r.o.sil && r.h && r.h.z && !(S.row.keep && S.row.keep[r.i])) al = Math.min(1, (S.C.T - t) / 0.25);
   if (al <= 0.01) return;
   if (!r.o.nr && !(r.t && r.t.ct) && q.r > 0.02 && (!r.t || r.t.goes)) {
     c.save();
@@ -1072,6 +1146,11 @@ function csSil(c, f, P, b, al, o) {
     al2 = P.o === undefined ? 1 : P.o,
     Q = Object.assign({}, P, { o: 1 });
   R = Math.min(R, 700);
+  /* a hidden unit: see-through as a whole */
+  if (f.hd) {
+    al *= f.hd;
+    f = Object.assign({}, f, { hd: 0 });
+  }
   if (al * al2 <= 0.01) return;
   if (cv.width < 2 * R || cv.height < 2 * R) cv.width = cv.height = 2 * R;
   x = cv.getContext("2d");
@@ -1512,6 +1591,7 @@ function csGold(W) {
 function csFail(W) {
   if (W.bad) return;
   W.bad = 1;
+  hqStop(W.snd);
   CS.fail = (CS.fail || 0) + 1;
   CS.dec[W.fx.t + (W.fx.trig ? "!" : "")] = null;
   csHit(W);
@@ -1565,7 +1645,7 @@ function csFlash(W) {
     if (rs.indexOf(r) < 0 && !fogged(r)) rs.push(r);
   });
   try {
-    fxSound(W.fx);
+    if (!hqCard(W, 40, 1)) fxSound(W.fx);
   } catch (e) {}
   rs.slice(0, 6).forEach(function (r, i) {
     abFlash(cells[r].p[0], cells[r].p[1] + 9, col, i * 60);
@@ -1601,7 +1681,7 @@ function csStart(W) {
         if (t.el) t.el.style.visibility = "hidden";
         return;
       }
-      W.acts.push({ key: t.key, hide: t.goes ? "fgmv" : "fgact", hold: 1, t0: now, y: t.y, dur: ms, ab: 1, cs: 1, draw: function () {} });
+      W.acts.push({ key: t.key, fk: t.el && t.el.getAttribute("data-fk"), hide: t.goes ? "fgmv" : "fgact", hold: 1, t0: now, y: t.y, dur: ms, ab: 1, cs: 1, draw: function () {} });
     });
   });
   W.acts.forEach(fmStart);
@@ -1718,9 +1798,15 @@ function csHit(W) {
 function csOver(W) {
   if (W.over) return;
   W.over = 1;
-  csHit(W);
-  csHoldEnd(W.hold);
-  csCamEnd(W);
+  /* whatever fails here, the rest is still cleared away */
+  [csHit, function () { csHoldEnd(W.hold); }, csCamEnd].forEach(function (fn) {
+    try {
+      fn(W);
+    } catch (e) {
+      CS.err = e;
+    }
+  });
+  if (W.main && !W.main.off) fmStop(W.main);
   (W.acts || []).forEach(function (a) {
     if (!a.off) fmStop(a);
   });
@@ -1742,16 +1828,22 @@ function csOver(W) {
   if (W.done) W.done();
 }
 function csStop(W) {
+  hqStop(W.snd);
   if (W.main && !W.main.off) fmStop(W.main);
   else csOver(W);
 }
-/* the older sound of the card, moved so that its hit falls on the hit of the scene */
+/* the new sound of the card (998-sound-mix); the older one when it is not there, moved so that its hit falls on the hit of the scene */
 function csSound(W, hit) {
   var fx = W.fx,
     t = fxTier(fx.cid, fx, fx.trig ? "trig" : "play"),
     q = SNDCUE[fx.cid + "|" + (t || 2)],
     at = q && q.length ? q[0][1] : 550;
   if (String(fx.t).slice(0, 2) === "tp") return;
+  try {
+    if (hqCard(W, hit)) return;
+  } catch (e) {
+    HQ.err = e;
+  }
   if (W.row.snd !== undefined) at = W.row.snd * 1000;
   setTimeout(
     function () {

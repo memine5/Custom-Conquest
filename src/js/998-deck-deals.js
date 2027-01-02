@@ -3,7 +3,7 @@
    page and the game). One canvas lies over the hand while a scene plays, everything on it is worked out from the time; the real cards that take part are
    hidden (class dlhid) and stand exactly where the scene ends. Cards drawn together share one scene.
    DDL.q = scenes: {dk, kind draw / disc, t0 start, T length, keys = what drawCardAnim calls the drawn cards, H = the cards of the hand as the kit wants them}.
-   The sounds are the ones of the old pictures, shortened to the new length. Nothing plays with Reduce motion. */
+   The sounds come from 998-sound-mix; the older ones, shortened to the new length, play when those are not there. Nothing plays with Reduce motion. */
 var DDL = { q: [], raf: 0, cv: null, box: null, n: 0 };
 function deckDeals() {
   return SETST.ddeal === null ? !window.__NODECK : SETST.ddeal;
@@ -148,6 +148,7 @@ function dlsStart(s) {
   if (s.todo.length) return true;
   s.on = 1;
   s.t0 = performance.now();
+  if (!s.pop) hqDeal(s.dk, "draw", s.G.v);
   return true;
 }
 /* cards that only stand in the hand don't take part: a place is enough */
@@ -286,9 +287,6 @@ function dlsGo(s) {
   };
   dcPlay = function (sn) {
     if (!sn || !sn.dd || !dlsOk(sn.dk)) return dp.apply(this, arguments);
-    try {
-      if (sndOk("deck")) sndDeckPlay(sn.dk, "disc", 0, 1500);
-    } catch (e) {}
     var D = dcKit().DEAL[sn.dk].disc,
       s = { dk: sn.dk, kind: "disc", t0: performance.now(), T: D.T || 1.5, box: sn.dd.box, on: 1, hid: [], pop: sn.fol || null };
     s.cv = dlsCanvas(s.box, !!sn.fol);
@@ -301,6 +299,7 @@ function dlsGo(s) {
     s.ids = sn.dd.list;
     dlsGo(s);
     if (s.keep) dlsKeep(s);
+    if (!hqDeal(sn.dk, "disc", s.G.v) && sndOk("deck")) sndDeckPlay(sn.dk, "disc", 0, 1500);
     return s.T * 1000;
   };
   window.dcSnap = dcSnap;

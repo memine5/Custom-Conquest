@@ -85,14 +85,24 @@
     };
   /* ---------- Greed ---------- */
   CSROW["greed-truce"] = {
-    keep: { 3: 1, 4: 1, 5: 1 },
     m: function (X) {
       var p = q(X, "pl"),
         L = mine(X).filter(land),
-        h = homeIdx(p);
+        h = homeIdx(p),
+        m = {},
+        z;
       X.foe = p;
       if (!L.length) return null;
-      return { 40: h < 0 ? L[0] : L.sort(X.far(h))[0] };
+      m[40] = h < 0 ? L[0] : L.sort(X.far(h))[0];
+      /* the group of the other player that is nearest, in its own space */
+      z = X.find(m[40], function (n) {
+        return !X.fog(n) && X.far(m[40])(n, m[40]) < 240 && G.units.some(function (u) { return u.at === n && u.owner === p && !u.dead && !u.cd && !isCastle(u) && !hidU(u); });
+      })[0];
+      if (z !== undefined && z !== m[40]) {
+        m[28] = z;
+        X.set = { EN: 28 };
+      }
+      return m;
     },
   };
   CSSIGN["greed-truce"] = {
@@ -136,7 +146,6 @@
     },
   };
   CSROW["greed-tribute"] = {
-    keep: { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1 },
     m: function (X) {
       ((G.fx && G.fx.lost) || []).forEach(function (x) {
         if (x[0] === X.k && x[2] === G.turn) X.foe = x[1];
@@ -267,13 +276,6 @@
     }),
   };
   CSROW["greed-open-the-books"] = cap();
-  CSSIGN["greed-open-the-books"] = {
-    s: 0,
-    big: 100,
-    L: atCap(function (k) {
-      return !!betHas(k);
-    }),
-  };
   /* ---------- Momentum ---------- */
   CSROW["momentum-sprint"] = {
     as: copies(0, 3, 6),
@@ -291,11 +293,21 @@
   };
   CSSIGN["momentum-blink"] = { s: 40, low: 1, L: given("Granted: Blink", "mo") };
   CSROW["momentum-bullet-time"] = {
-    keep: { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1 },
-    who: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 },
+    who: { 1: 0, 3: 0, 5: 0, 7: 0 },
+    as: { 1: 0, 3: 2, 5: 4, 7: 6 },
     m: function (X) {
-      var L = mine(X).filter(land);
-      return L.length ? { 40: L[0] } : null;
+      var L = mine(X).filter(land),
+        S = [28, 27, 41, 29],
+        m = {},
+        E;
+      if (!L.length) return null;
+      /* the own group with enemies near it, and the groups of these enemies: each of them freezes where it stands */
+      E = L.map(function (n) { return foes(X, n).filter(function (z) { return z !== n && X.far(n)(z, n) < 170; }).slice(0, 4); });
+      var b = E.map(function (e, i) { return i; }).sort(function (a, b) { return E[b].length - E[a].length; })[0];
+      m[40] = L[b];
+      E[b].forEach(function (z, i) { m[S[i]] = z; });
+      X.set = { ES: S.slice(0, E[b].length) };
+      return m;
     },
   };
   CSSIGN["momentum-bullet-time"] = {
@@ -336,7 +348,6 @@
   CSSIGN["momentum-momentum"] = { s: 29, low: 1, L: given("Granted: Run amok", "mo") };
   CSROW["momentum-rapid-retreat"] = {
     start: 1,
-    keep: { 3: 1, 4: 1, 5: 1 },
     as: Object.assign({ 0: 9, 1: 13, 2: 17 }, copies(6, 3, 3)),
     m: function (X) {
       var n = field(X);
@@ -388,7 +399,6 @@
   };
   CSSIGN["momentum-flanking-maneuvers"] = { s: 40, low: 1, L: given("Granted: Arcane sight", "mo") };
   CSROW["momentum-rapid-deployment"] = {
-    who: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0].reduce(function (o, z, i) { if (i) o[i] = 0; return o; }, {}),
     m: cap(function (X, m) {
       var S = [4, 5, 13, 6, 12, 14];
       if (X.cap < 0) return;
@@ -397,7 +407,6 @@
     }),
   };
   CSROW["momentum-taxes"] = {
-    who: { 1: 0, 2: 0, 3: 0, 4: 0 },
     m: cap(function (X, m) {
       var c = G.fx && G.fx.capt,
         L = c && c.t === G.turn && c.by[X.k] ? c.by[X.k].slice() : [],
@@ -444,21 +453,25 @@
       });
     },
   };
-  CSROW["momentum-change-of-plans"] = cap();
+  /* the postman is no unit */
+  CSROW["momentum-change-of-plans"] = { prop: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1 }, m: cap() };
   /* ---------- Fate ---------- */
   CSROW["fate-reroll"] = cap();
   CSROW["fate-omen"] = cap();
-  CSROW["fate-expedite-profit"] = cap();
+  CSROW["fate-expedite-profit"] = { prop: { 1: 1 }, m: cap() };
   CSROW["fate-favoured"] = one(40);
   CSROW["fate-dimension-hop"] = one(40);
   CSROW["fate-unlucky"] = function (X) {
     X.foe = q(X, "bpl");
     return { 40: A(X) };
   };
-  CSROW["fate-scry"] = cap(function (X) {
-    X.foe = q(X, "pl");
-    X.set = { CAPE: clStyle(X.foe) };
-  });
+  CSROW["fate-scry"] = {
+    prop: { 1: 1 },
+    m: cap(function (X) {
+      X.foe = q(X, "pl");
+      X.set = { CAPE: clStyle(X.foe) };
+    }),
+  };
   /* it happens where the card was played that is undone */
   CSROW["fate-counterspell"] = function (X) {
     if (!X.has(A(X), true)) X.who = { 0: "e", 1: "e", 2: "e" };
@@ -505,14 +518,14 @@
     },
   };
   CSROW["fate-fated-ground"] = {
-    keep: { 0: 1, 1: 1, 2: 1 },
+    start: 1,
     m: function (X) {
       var n = q(X, "own"),
         e = foes(X, n)[0];
       X.foe = e === undefined ? undefined : (G.units.filter(function (u) { return u.at === e && !u.dead && !X.mine(u.owner); })[0] || {}).owner;
       if (X.foe === undefined || noSeat(X.foe)) X.foe = seatKs().filter(function (k) { return foe(k, X.k); })[0];
       if (X.foe === undefined) delete X.foe;
-      return { 40: n, 28: X.nb(n, 40, 28, function (z) { return land(z) && !X.has(z); }) || X.nb(n, 40, 28) };
+      return { 40: n, 28: X.nb(n, 40, 28, function (z) { return X.has(z, false); }) || X.nb(n, 40, 28, function (z) { return land(z) && !X.has(z); }) || X.nb(n, 40, 28) };
     },
   };
   CSSIGN["fate-fated-ground"] = {
@@ -564,13 +577,6 @@
       });
     }),
   };
-  CSSIGN["fate-future-sight"] = {
-    s: 0,
-    big: 84,
-    L: atCap(function (k) {
-      return !!(G.cards && G.cards.dws && G.cards.dws[k]);
-    }),
-  };
   CSROW["fate-rewind"] = function (X) {
     var S = [[27, 40], [26, 39], [41, 28]],
       by = {},
@@ -590,8 +596,12 @@
     X.rest = L.slice(3).map(function (e) { return e.at; });
     return L.length ? m : null;
   };
-  CSROW["fate-recall"] = function (X) {
-    return X.cap < 0 ? null : { 14: q(X, "gat"), 0: X.cap };
+  CSROW["fate-recall"] = {
+    who: { 2: 0, 4: 0, 6: 0 },
+    as: { 2: 1, 4: 3, 6: 5 },
+    m: function (X) {
+      return X.cap < 0 ? null : { 14: q(X, "gat"), 0: X.cap };
+    },
   };
   /* ---------- Plague ---------- */
   /* n figures that are drained: the pale twin below, the real one fades above it */
@@ -653,12 +663,6 @@
         return Object.assign(round(Y, [63, 64, 75, 50, 51, 65, 49, 37, 36], n, function (i) { return cells[i].t === t; }), { 74: n });
       });
     },
-  };
-  CSSIGN["undead-wither"] = {
-    wait: 1,
-    big: 84,
-    s: 74,
-    L: atCap(function (k) { return !!(G.fx.wither && G.fx.wither[k] > 0); }),
   };
   CSROW["undead-enfeeble"] = {
     as: twins(3).as,
@@ -726,11 +730,10 @@
   };
   CSROW["undead-cannibalise"] = {
     mir: 0,
-    keep: { 1: 1, 2: 1, 3: 1, 4: 1 },
     m: cap(function (X, m) {
       if (X.cap >= 0) m[5] = beside(X, X.cap);
       var n = Math.max(1, Math.min(4, X.cs.g[X.k] || 1));
-      X.set = { N: n, cast: [["cap1", "o", "c", { nr: 1 }]].concat([0, 0, 0, 0].slice(0, n).map(function () { return ["foot", "o", "s", { clip: 1, nr: 1 }]; })) };
+      X.set = { N: n };
     }),
   };
   CSROW["undead-restoring-decay"] = {
@@ -742,7 +745,6 @@
   };
   CSROW["undead-mounting-dread"] = { mir: 0, m: side5 };
   CSROW["undead-decay"] = { mir: 0, m: side5 };
-  CSSIGN["undead-decay"] = { wait: 1, big: 70, s: 0, L: atCap(function (k) { return !!(G.fx.decay && G.fx.decay[k]); }) };
   CSROW["undead-touch-of-death"] = picked("xuid");
   CSROW["undead-pandemic"] = {
     as: { 3: 4, 7: 8, 11: 12 },
@@ -1074,19 +1076,19 @@
   ["forge-salvage", "forge-commission", "forge-master-s-order", "forge-delver-s-anvil"].forEach(function (id) {
     CSROW[id] = { mir: 0, m: side5 };
   });
-  CSSIGN["forge-delver-s-anvil"] = { s: 0, low: 1, big: 70, L: atCap(function (k) { return !!(G.fx.fanv && G.fx.fanv[k]); }) };
   /* a dungeon and a free space beside it for the machine */
   function vault(X, n) {
     return { 54: n, 53: X.nb(n, 54, 53, function (z) { return land(z) && !castleAt(z); }) };
   }
   CSROW["forge-blunted-blades"] = {
+    who: { 0: "e", 1: "e" },
     mir: 0,
     m: function (X) {
       X.set = { cast: [["gskel", "#9a9aa4", "s"], ["ggoblin", "#9a9aa4", "s"]] };
       return { 54: q(X, "fo_dun") };
     },
   };
-  CSROW["forge-corrode"] = { mir: 0, m: function (X) { return vault(X, q(X, "fo_dun")); } };
+  CSROW["forge-corrode"] = { who: { 0: "e", 1: "e" }, mir: 0, m: function (X) { return vault(X, q(X, "fo_dun")); } };
   CSROW["forge-prospector-s-claim"] = {
     mir: 0,
     m: function (X) {
@@ -1097,7 +1099,6 @@
       return vault(X, X.cap < 0 ? L[0] : L.sort(X.far(X.cap))[0]);
     },
   };
-  CSSIGN["forge-prospector-s-claim"] = { s: 0, big: 70, L: atCap(function (k) { return !!(G.fx.fdbl && G.fx.fdbl[k] > 0); }) };
   /* ---------- Illusion ---------- */
   /* The stage belongs to the players of the scene, the real stacks of its space step aside (empty). Which ones are only painted, and who wears a mask,
      is shown on the screen of their owner alone: the others get neither the turn to cardboard (TN) nor the place of the real group (RI). */
@@ -1118,7 +1119,7 @@
       return X.cs.n.filter(function (e) { return e.was && e.at === X.at[0]; })[0];
     },
     solo = function (m, more) {
-      return Object.assign({ who: ZERO, empty: 1, alone: 1, mir: 0, m: m }, more);
+      return Object.assign({ who: ZERO, prop: 1, empty: 1, alone: 1, mir: 0, m: m }, more);
     };
   CSROW["illusion-stunt-double"] = solo(function (X) {
     var u = unitById((X.fx.q || {}).il_u);
@@ -1133,7 +1134,7 @@
     return { 5: X.at[0] };
   });
   ["illusion-glamor", "illusion-sleight-of-hand", "illusion-encore"].forEach(function (id) {
-    CSROW[id] = { mir: 0, who: [undefined].concat(ZERO), m: side5 };
+    CSROW[id] = { mir: 0, who: [undefined].concat(ZERO), prop: id === "illusion-encore" ? 0 : 1, m: side5 };
   });
   CSROW["illusion-sleight-of-hand"].m = cap(function (X, m) {
     if (X.cap < 0) return;
@@ -1199,9 +1200,12 @@
     who: { 2: 0, 3: 0, 4: 0, 5: 0 },
     as: { 2: 0, 3: 1 },
     must: { 0: 1, 1: 1 },
+    /* the cardboard looks like the group it stands for */
+    prop: { 4: 1, 5: 1 },
     m: function (X) {
-      var E = ["foot", "e", "m"],
-        D = ["foot", "o", "m", { cut: 1, nr: 1 }];
+      var me = G.units.filter(function (u) { return u.at === X.at[0] && X.mine(u.owner) && !u.dead && !u.cd && !isCastle(u) && !hidU(u); })[0],
+        E = ["foot", "e", "m"],
+        D = part(me ? seen(me) : "foot", "o", { cut: 1, nr: 1 });
       /* in the battle window it stands behind the enemy */
       var w = csArWant(X, { 28: X.at[0] });
       X.set = { MO: 1, MQ: w ? [28, 58, 4] : [28, 30, -22], MR: w ? [50, 4] : [24, -22], cast: [E, E, ["foot", "e", "m", { nr: 1 }], ["foot", "e", "m", { nr: 1 }], D, D] };

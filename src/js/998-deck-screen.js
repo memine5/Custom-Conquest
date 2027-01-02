@@ -19,7 +19,7 @@ var DSKQ = [
   ["panel", ".side .card"],
   ["btn", ".top button,.actas,.side button,#mobmenu,#mobcards,#mobrec,#mobundo,#mobl-undo,#mobhx,#mobdrw"],
 ];
-var DSKNO = "#tipline button,.tipoff,.tipx,.bstep button,#nextph button,.hcard button,.oldlook,.lnk,#mobtip button";
+var DSKNO = "#tipline button,.tipoff,.tipx,.bstep button,#nextph button,.hcard button,.oldlook,.lnk,#mobtip button,.sht,.shm";
 /* where to look: never through the whole page, the map alone has thousands of shapes */
 var DSKIN = [
   [".top", ".top,#phases>.ph,#nextph,button,.actas,#hud>.chip2"],
@@ -299,7 +299,7 @@ function dskPaint(el) {
     return;
   }
   /* a woken piece goes on being drawn; it gets its still picture when it has calmed down */
-  if (q.mv || q.wake || q.live) return dskAwake(el);
+  if (q.mv || q.wake || q.live || (DSKBL.n && dskBlink(el))) return dskAwake(el);
   /* a bar goes from the value it had to the new one */
   if (q.k === "bar" && !X.off && typeof X.v === "number" && DSK.D !== "pact" && DSK.D !== "chord") {
     var id = acting + DSK.D,
@@ -325,6 +325,12 @@ function dskPut(el, cv) {
   if (DSK.mo) DSK.mo.takeRecords();
 }
 /* ---------- awake ---------- */
+/* Blood: a tab is an eye and blinks once when it is clicked. The click often makes the tab anew, so its name is kept, not the element */
+var DSKBL = { n: "", t: 0 };
+function dskBlink(el) {
+  var u = (performance.now() - DSKBL.t) / 280;
+  return u < 1 && el.__dsk.k === "tab" && DSKBL.n === el.textContent.slice(0, 4) ? Math.sin(u * 3.14) : 0;
+}
 function dskStill() {
   return reduceMo() || fxLevel() === 0;
 }
@@ -349,7 +355,9 @@ function dskAwake(el) {
 function dskLive(el, dt) {
   var q = el.__dsk,
     X = Object.assign({ l: q.l || [0, 0], dn: q.dn || 0 }, q.X),
-    m = q.mv;
+    m = q.mv,
+    bl = DSKBL.n && dskBlink(el);
+  if (bl) X.bl = bl;
   q.a = Math.max(0, Math.min(1, q.a + (q.wake && !X.off ? dt : -dt) * 4.5));
   q.t = q.a > 0 || m ? q.t + dt : 0;
   if (m) {
@@ -360,7 +368,7 @@ function dskLive(el, dt) {
     if (m.u >= 1) q.mv = null;
   }
   dskDraw(q.cv, q.D || DSK.D, q.k, q.w, q.h, q.a * q.a * (3 - 2 * q.a), q.t, X);
-  return q.a > 0 || q.wake || q.mv;
+  return q.a > 0 || q.wake || q.mv || bl;
 }
 function dskTick(n) {
   var dt = Math.min(0.05, DSK.last ? (n - DSK.last) / 1000 : 0.016);
@@ -391,6 +399,10 @@ function dskPoint(e, on) {
   if (q.X.off || (on && q.wake && e.type === "pointerover")) return;
   q.wake = on ? 1 : 0;
   q.dn = e.type === "pointerdown" ? 1 : 0;
+  if (q.dn && q.k === "tab" && dcKit().UI[q.D || DSK.D].bl && !dskStill()) {
+    DSKBL.n = el.textContent.slice(0, 4);
+    DSKBL.t = performance.now();
+  }
   if (on && e.clientX) {
     var r = el.getBoundingClientRect();
     q.l = [((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1];
@@ -605,6 +617,7 @@ function dskVarsOn(el, D, nofont) {
     },
     V = { a: c.a, t: c.tx, b: c.btn, tab: c.tab, on: c.on, st: c.st, nx: c.nx, rim: K.b, rd: K.bd, g0: K.g[0], g1: K.g[1], f: K.f + ",Alegreya,Georgia,serif", w: K.fw || "400", bw: (K.bw || 92) + "px" };
   V.nxs = dark(c.nx) ? "0 1px 0 rgba(255,255,255,.45)" : "0 1.5px 0 rgba(0,0,0,.35)";
+  V.ts = K.ts || "none";
   V.sts = dark(c.st) ? "none" : "0 0 4px #120a10,0 0 4px #120a10,0 1px 2px #120a10";
   Object.keys(V).forEach(function (k) {
     s.setProperty("--k" + k, V[k]);
@@ -693,6 +706,14 @@ function dskStop() {
     return r;
   };
   document.addEventListener("pointerover", function (e) { dskPoint(e, 1); }, { passive: true });
+  /* an eye follows the pointer, only while something is awake */
+  document.addEventListener("pointermove", function (e) {
+    for (var i = 0; i < DSK.wake.length; i++) {
+      var q = DSK.wake[i].__dsk;
+      if (!q || !q.wake || !/^(tab|orn)$/.test(q.k) || !DSK.wake[i].contains(e.target)) continue;
+      q.l = [(e.offsetX / q.w) * 2 - 1, (e.offsetY / q.h) * 2 - 1];
+    }
+  }, { passive: true });
   document.addEventListener("pointerout", function (e) { dskPoint(e, 0); }, { passive: true });
   document.addEventListener("pointerdown", function (e) { dskPoint(e, 1); }, { passive: true });
   document.addEventListener("pointerup", function (e) { if (e.pointerType !== "touch") dskPoint(e, 1); }, { passive: true });

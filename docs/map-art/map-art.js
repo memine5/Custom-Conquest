@@ -148,11 +148,11 @@ var mapInside = function (q, x, y, d) { if (q.bent === undefined) q.bent = mapTu
 function mapPlan(M) {
   var C = M.cells, E = M.edges || mapEdges(C), BM = { cells: C, builds: M.builds || [], edges: E }, memo = M.memo || {}, ch = [], x, y;
   var W = { sea: function (x, y) { return !C.some(function (q) { return !q.s && Math.abs(q.p[0] - x) < 60 && Math.abs(q.p[1] - y) < 60 && mapInside(q, x, y, 0); }); } };
-  var curve = function (w) { var k = w.k + w.c.join(); return memo[k] || (memo[k] = wayCurve(w.c.map(function (i) { return C[i].p; }), WAYBEND[w.k])); };
+  var FL = {}, curve = function (w) { var air = w.k === "wind" || w.k === "slip", P = air && wayFlow(w.c, C, FL[w.k] = FL[w.k] || {}, w.b), k = w.k + (air ? P.join() : w.c.join()); return memo[k] || (memo[k] = wayCurve(air ? P : w.c.map(function (i) { return C[i].p; }), WAYBEND[w.k])); };
   C.forEach(function (q) { q.bare = q.clean || 0; });
   BM.builds.forEach(function (b) { if (/^(burn|burnt|corrupt|growth|cinder|crater)$/.test(b.k)) [].concat(b.c).forEach(function (n) { C[n].bare = 1; }); });
   /* ---- roads and the other ways, see route-art.js ---- */
-  var ways = (M.ways || []).map(function (w) { return { k: w.k, o: w.o, last: w.last, c: w.c, K: curve(w) }; }), clear = (M.clear || []).concat(markClear(BM), eventClear(BM), effectClear(BM));
+  var PF = {}, ways = (M.ways || []).map(function (w) { return { k: w.k, o: w.o, b: w.b, last: w.last, c: w.c, K: curve(w), pf: (w.pf || []).map(function (i) { return PF[i] || (PF[i] = [C[i].p[0], C[i].p[1]]); }) }; }), clear = (M.clear || []).concat(markClear(BM), eventClear(BM), effectClear(BM));
   if (ways.length) {
     /* a Root Bridge holds on to the edge of the land, the middle of the space stays free */
     ways.forEach(function (w) { if (w.k !== "roots") return; var a = -1, b = 0; w.K.forEach(function (p, i) { if (W.sea(p[0], p[1])) { if (a < 0) a = i; b = i; } }); if (a >= 0) w.K = w.K.slice(Math.max(0, a - 11), b + 12); });

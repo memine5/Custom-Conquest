@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Card sounds</title>
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#3a100b;--deep:#260806;--btn:#65221a;--hov:#7a2c21;--ink:#ffeeda;--soft:#eebf9f;--acc:#ffd25e;--on:#351002}
+body[data-d=sleet]{--bg:#0c3438;--deep:#062124;--btn:#1a545a;--hov:#226a71;--ink:#e8fbf4;--soft:#a9d8cc;--acc:#8ff0c8;--on:#04231f}
+body[data-d=stone]{--bg:#3b342b;--deep:#241f19;--btn:#5f5444;--hov:#746752;--ink:#fbf3e2;--soft:#d9cbb0;--acc:#f0c860;--on:#2b2008}
+body[data-d=forge]{--bg:#2b2a30;--deep:#18171b;--btn:#4a4851;--hov:#5d5a66;--ink:#f6f0ea;--soft:#cfc4bb;--acc:#ff9a4a;--on:#2b1202}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:20px 16px 48px;display:grid;gap:16px}h1{font:400 clamp(32px,5vw,46px)/1.05 "Berkshire Swash",Georgia,serif;margin:0;color:var(--acc)}h2{font-size:20px;line-height:1.2;margin:0}p{margin:0;max-width:66ch}
+.two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:22px;align-items:start}.col{display:grid;gap:12px}.stick{position:sticky;top:12px}
+video{width:100%;aspect-ratio:4/3;display:block;border-radius:12px;background:var(--deep);cursor:pointer}
+button{font:500 17px/1.25 "Alegreya Sans",system-ui,sans-serif;min-height:44px;padding:8px 13px;border:0;border-radius:9px;background:var(--btn);color:var(--ink);cursor:pointer;text-align:left}button:hover{background:var(--hov)}button[aria-pressed=true]{background:var(--acc);color:var(--on)}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#go{background:var(--acc);color:var(--on);font-weight:800;font-size:19px;padding-inline:26px}#decks button{font-size:19px;padding-inline:20px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:7px}
+label{display:flex;gap:10px;align-items:center}input{accent-color:var(--acc);width:130px;height:44px}.soft{color:var(--soft)}#say{min-height:3em}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.stick{top:0;z-index:2;gap:8px;background:var(--bg);padding-block:8px}video{width:min(100%,52svh);margin:auto}.stick label{display:none}.stick button{min-height:44px}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{display:flex;flex-direction:column;gap:4px}.card button{width:100%}.card button+button{width:calc(100% - 16px);margin-left:16px;font-size:.85em;opacity:.92;min-height:36px;padding-block:4px}
+</style></head><body><main>
+<h1>Card sounds</h1>
+<div id="decks" class="row"></div><p id="vibe" class="soft"></p>
+<div class="two"><div class="col stick">
+<video id="vid" playsinline preload="auto" aria-label="The card with its sound"></video>
+<div class="row"><button id="go">Play</button><button id="next">Next</button><button id="all">Play the whole deck</button><label>Volume <input id="vol" type="range" min="0" max="100" value="80"></label></div>
+</div><div class="col">
+<h2 id="nm"></h2><div id="vs" class="row"></div><p id="say"></p>
+<div id="md" class="row"></div><p id="info" class="soft" aria-live="polite"></p>
+<h2>Cards</h2><div id="cards"></div>
+</div></div>
+</main><script>
+{
+const L=%LIST%,$=i=>document.getElementById(i),v=$('vid'),S={d:0,i:8,v:0,m:'n'};let auto=0,seq=0; /* seq: play the other versions of the card after this one */
+const src=(o=S)=>'v/'+[L[o.d].d,o.i,o.v].concat(L[o.d].two?o.m:[]).join('-')+'.mp4',btn=(box,t,p,fn)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',String(!!p));b.onclick=fn;box.append(b)};
+/* a file with both sounds: new in the first half, today's in the second */
+const one=()=>!L[S.d].two,seek=()=>{v.currentTime=one()&&S.m==='o'&&v.duration?v.duration/2:0};v.onloadedmetadata=()=>{if(one())seek()};v.ontimeupdate=()=>{if(one()&&S.m==='n'&&!v.paused&&v.currentTime>v.duration/2-.3){v.pause();v.onended()}};
+const play=()=>{$('info').textContent='';seek();const p=v.play();if(p)p.catch(e=>{if(e.name!=='AbortError')$('info').textContent='The video did not start: '+e.message})};
+const show=go=>{const D=L[S.d],c=D.c[S.i];document.body.dataset.d=D.d;$('vibe').textContent=D.says;$('nm').textContent=c.n;$('say').textContent=Array.isArray(c.w)?c.w[S.v]:c.w;
+ for(const i of['decks','vs','md','cards'])$(i).replaceChildren();
+ L.forEach((q,d)=>btn($('decks'),q.n,d===S.d,()=>pick({d,i:q.c[3]?3:0,v:0},1)));(c.vs||[]).forEach((t,n)=>btn($('vs'),t,n===S.v,()=>pick({v:n})));$('vs').style.display=c.vs?'':'none';
+ btn($('md'),'New sound',S.m==='n',()=>pick({m:'n'}));btn($('md'),'Today\u2019s sound',S.m==='o',()=>pick({m:'o'}));D.c.forEach((q,i)=>{const b=document.createElement('div');b.className='card';btn(b,q.n,i===S.i,()=>pick({i,v:0},1));(q.vs||[]).forEach((t,n)=>btn(b,t,i===S.i&&n===S.v,()=>pick({i,v:n})));$('cards').append(b)});
+ $('all').textContent=auto?'Stop':'Play the whole deck';if(v.getAttribute('src')!==src())v.src=src();if(go)play()};
+const pick=(o,all)=>{auto=0;seq=all||0;Object.assign(S,o);show(1)},step=()=>{S.i=(S.i+1)%L[S.d].c.length;S.v=0};
+$('go').onclick=v.onclick=()=>{auto=0;seq=0;show(1)};$('next').onclick=()=>{auto=0;seq=1;step();show(1)};$('all').onclick=()=>{if(auto){auto=0;v.pause();show(0)}else{auto=1;S.i=0;S.v=0;show(1)}};
+v.onended=()=>{const c=L[S.d].c[S.i];if((auto||seq)&&c.vs&&S.v<c.vs.length-1){S.v++;show(1);return}if(!auto)return;step();if(!S.i)auto=0;show(auto)};v.onerror=()=>{$('info').textContent='This video could not be loaded'+(v.error?' ('+(v.error.message||v.error.code)+')':'')};
+$('vol').oninput=()=>{v.volume=($('vol').value/100)**2};v.volume=.64;
+L.length&&(S.i=L[0].c.findIndex(c=>c.n==='Fireball'));show(0);
+}
+</script></body></html>

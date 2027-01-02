@@ -1719,7 +1719,7 @@ function renderHandBar() {
     n = 0;
   var lb = mk("span", "Your hand", "hlb");
   H.appendChild(lb);
-  function card(cls, name, sub, text, btn, fn, ok, tip, key, cid) {
+  function card(cls, name, sub, text, btn, fn, ok, tip, key, cid, wy) {
     var d = mk("div", null, "hcard" + (cls ? " " + cls : ""));
     if (key) d.dataset.key = key;
     if (cid) d.setAttribute("data-card", cid);
@@ -1733,7 +1733,8 @@ function renderHandBar() {
     }
     var row = mk("div", null, "hb");
     if (btn && !ok && cls !== "tre") d.classList.add("nop");
-    if (btn) {
+    if (wy) row.appendChild(wnButton(wy, k));
+    else if (btn) {
       var b = mk("button", btn);
       b.type = "button";
       b.disabled = !ok;
@@ -1756,9 +1757,9 @@ function renderHandBar() {
     var c = id && cardById(id);
     if (!c) return;
     var dd = deckById(c.deck),
-      ok = sbFree() || !c.phase || c.phase === "Any" || c.phase === ph;
-    var nt = ok && !!FX[id] && fxNoTgt(id, k);
-    if (nt) ok = false;
+      /* why it can't be played now, null = it can (998-why-not) */
+      wy = whyNot(id, k),
+      ok = !wy;
     var iscs = id === "fate-counterspell" || id === "stars-counterspell" || id === "pact-unweave",
       cdr = iscs
         ? card(
@@ -1802,9 +1803,10 @@ function renderHandBar() {
               }
             },
             ok,
-            ok ? "" : nt ? "No valid targets right now" : "Play during the " + c.phase + " phase",
+            wy ? wy.l : "",
             "h:" + i,
             id,
+            wy,
           );
     if (iscs) {
       cdr.parentNode.dataset.cs = "1";
@@ -1850,7 +1852,8 @@ function renderHandBar() {
   ((C.th && C.th[k]) || []).forEach(function (id, i) {
     var c = id && cardById(id);
     if (!c) return;
-    var ok = sbFree() || !c.phase || c.phase === "Any" || c.phase === ph;
+    var twy = whyNot(id, k, "th"),
+      ok = !twy;
     var trw = card(
       "trp",
       c.name,
@@ -1861,9 +1864,10 @@ function renderHandBar() {
         openFx(i, id, "th");
       },
       ok,
-      ok ? "" : "Place during the " + c.phase + " phase",
+      twy ? twy.l : "",
       "th:" + i,
       id,
+      twy,
     );
     try {
       var tdd = deckById(c.deck);
@@ -1871,6 +1875,7 @@ function renderHandBar() {
       if (tdd && tdd.color) trw.parentNode.style.setProperty("--dc", tdd.color);
     } catch (e) {}
   });
+  hoSort(H, k); /* 998-hand-order.js */
   (T.hand[k] || []).forEach(function (e, i) {
     var pay = sellPay(k, e);
     var trr = card(

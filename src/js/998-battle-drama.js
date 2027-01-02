@@ -44,6 +44,7 @@ function drBanners(at) {
     N = S.sides.length,
     R = ARN.root,
     still = reduceMo(),
+    ems = [],
     w = mk("div", "", "drwrap");
   w.setAttribute("aria-hidden", "true");
   S.sides.forEach(function (s, i) {
@@ -73,8 +74,12 @@ function drBanners(at) {
     bn.style.setProperty("--dr2", F[s[s.length - 1]].c);
     bn.style.left = (i * 100) / N + "%";
     bn.style.width = 100 / N + "%";
-    var sy;
-    if (dk && MADT[dk]) {
+    var sy,
+      em = emBanner(o, top, still);
+    if (em) {
+      bn.appendChild(em.cv);
+      ems.push(em);
+    } else if (dk && MADT[dk]) {
       sy = el("svg", { viewBox: "-20 -20 40 40" }, bn);
       momGlyph(sy, dk, 0, 2, 3, 11 * o + 3);
     } else bn.appendChild(mk("i", noSeat(o) && top ? top.ic : "🏰", ""));
@@ -101,6 +106,7 @@ function drBanners(at) {
     fl.animate([{ opacity: 0, transform: "scale(.3)" }, { opacity: 0.95, transform: "scale(1)", offset: 0.15 }, { opacity: 0, transform: "scale(1.5)" }], { duration: 420, delay: 240, fill: "both" });
     R.animate([{ translate: "0 0" }, { translate: "7px 3px" }, { translate: "-6px -2px" }, { translate: "4px 2px" }, { translate: "-2px 0" }, { translate: "0 0" }], { duration: 380, delay: 250 });
   }
+  if (!still) emWake(ems, w, 250 * gqK());
   momSound("banner", still ? 0 : 250 * gqK());
   DR.ent++;
   setTimeout(

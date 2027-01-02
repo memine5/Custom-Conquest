@@ -302,7 +302,7 @@ function abFight(x, sp) {
     o.short = lg === "short";
     took = abArena(o, s);
     if (took) {
-      ABAR = { lead: ABP.last.hitMs, dur: took };
+      ABAR = { lead: ABP.last.hitMs, dur: took, snd: ABP.last.swd };
       (o.to || []).forEach(function (q) {
         /* the scene shows how it falls */
         if (q.kill && ABP.last.ko.indexOf(q.T) >= 0) q.T.dies = ABP.last;

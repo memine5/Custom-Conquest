@@ -26,156 +26,126 @@
   function scale(n) {
     return Math.min(1.3, 0.9 + n * 0.03);
   }
-  R["spark-ignite"] = {
-    one: function (t, n, B) {
-      sndPlay("hiss", B, function () {
-        sndNoise({ at: B, dur: 140, type: "highpass", f0: 3500, f1: 7000, q: 0.5, gain: 0.1, atk: 0.004 });
+  /* Every card but Blaze of Glory: a short strike (his wish). A short run-up, the hit at H, whose own voices end by H + 500, then a soft echo
+     that fades until H + 900 and is much quieter than the strike (echo; t346). Where the hit falls in the old pictures is in SNDCUE (972); the new scenes put H on their own hit. */
+  var H = 550;
+  /* an explosion */
+  function bang(B, at, t, g, f0) {
+    boom(B, at, sndSz(t, 300, 380, 470), sndSz(t, 0.3, 0.4, 0.52) * (g || 1), f0 || 115);
+  }
+  /* a space catches fire: it roars, never a bang */
+  function roar(B, at, dur, g) {
+    sndPlay("flame", B + at, function () {
+      sndNoise({ at: B + at, dur: dur, type: "lowpass", f0: 1300, f1: 380, q: 0.8, gain: 0.3 * g, atk: 0.03 });
+      sndNoise({ at: B + at, dur: dur * 0.7, type: "bandpass", f0: 1700, f1: 600, q: 0.6, gain: 0.13 * g, atk: 0.02 });
+      sndTone({ at: B + at, dur: dur * 0.8, type: "sine", f0: 92, f1: 52, gain: 0.24 * g, atk: 0.02 });
+    });
+  }
+  function snap(B, at, g) {
+    sndPlay("snap", B + at, function () {
+      sndNoise({ at: B + at, dur: 60, type: "highpass", f0: 2400, f1: 1100, q: 0.7, gain: g, atk: 0.002 });
+    });
+  }
+  function echo(B, t) {
+    sndPlay("echo", B + H + 120, function () {
+      var g = sndSz(t, 0.09, 0.105, 0.12);
+      sndNoise({ at: B + H + 120, dur: 780, type: "lowpass", f0: 900, f1: 260, q: 0.6, gain: g, atk: 0.1 });
+      sndTone({ at: B + H + 120, dur: 650, type: "sine", f0: 74, f1: 48, gain: g * 0.8, atk: 0.1 });
+    });
+  }
+  function card(id, one) {
+    R["spark-" + id] = {
+      one: function (t, n, B) {
+        one(t, n, B);
+        echo(B, t);
+      },
+    };
+  }
+  card("ignite", function (t, n, B) {
+    sndPlay("hiss", B + H - 150, function () {
+      sndNoise({ at: B + H - 150, dur: 150, type: "highpass", f0: 3500, f1: 6500, q: 0.5, gain: 0.08, atk: 0.01 });
+    });
+    roar(B, H, 480, sndSz(t, 0.9, 1.1, 1.3));
+  });
+  card("hurl-torch", function (t, n, B) {
+    whoosh(B, H - 430, 430, 350, 1500, 0.12);
+    roar(B, H, 480, sndSz(t, 0.9, 1.1, 1.3));
+    snap(B, H + 10, 0.12);
+  });
+  card("wildfire", function (t, n, B) {
+    whoosh(B, H - 380, 480, 300, 1700, 0.13);
+    roar(B, H, 480, 1.1 * scale(n));
+    roar(B, H + 130, 340, 0.7);
+  });
+  card("scorched-earth", function (t, n, B) {
+    whoosh(B, H - 400, 420, 220, 900, 0.12);
+    roar(B, H, 490, sndSz(t, 1.1, 1.3, 1.5));
+    for (var i = 0; i < sndSz(t, 2, 3, 4); i++) snap(B, H + 60 + i * 95, 0.13);
+  });
+  card("wall-of-fire", function (t, n, B) {
+    whoosh(B, H - 450, 480, 300, 2000, 0.15);
+    roar(B, H, 480, sndSz(t, 1, 1.2, 1.4));
+  });
+  card("fireball", function (t, n, B) {
+    sndPlay("whistle", B + 50, function () {
+      sndTone({ at: B + 50, dur: H - 50, type: "triangle", f0: 1250, f1: 420, gain: 0.07, atk: 0.1 });
+    });
+    whoosh(B, 50, H - 50, 500, 2200, 0.13);
+    bang(B, H, t, 1.3, 140);
+    sndPlay("debris", B + H + 20, function () {
+      sndNoise({ at: B + H + 20, dur: 440, type: "lowpass", f0: 3000, f1: 260, q: 0.7, gain: sndSz(t, 0.14, 0.18, 0.22), atk: 0.01 });
+    });
+  });
+  card("firestorm", function (t, n, B) {
+    whoosh(B, H - 500, 560, 250, 1700, 0.17);
+    roar(B, H, 490, sndSz(t, 1.1, 1.3, 1.5));
+    whoosh(B, H + 100, 380, 1400, 380, 0.12);
+  });
+  card("ember-trap", function (t, n, B) {
+    snap(B, H - 60, 0.25);
+    roar(B, H, 460, sndSz(t, 0.9, 1.1, 1.3));
+  });
+  card("rising-heat", function (t, n, B) {
+    sndPlay("shimmer", B + H - 480, function () {
+      sndTone({ at: B + H - 480, dur: 560, type: "sine", f0: 380, f1: 620, gain: 0.05, atk: 0.3 });
+      sndTone({ at: B + H - 480, dur: 560, type: "sine", f0: 384, f1: 628, gain: 0.05, atk: 0.3 });
+    });
+    roar(B, H, 480, 0.9);
+  });
+  card("kindle", function (t, n, B) {
+    roar(B, H - 300, 420, 0.4);
+    sndPlay("chime", B + H, function () {
+      [880, 1175, 1568, 1760].forEach(function (f, i) {
+        sndTone({ at: B + H + i * 55, dur: 490 - i * 55, type: "triangle", f0: f, f1: f * 0.99, gain: 0.07, atk: 0.005 });
       });
-      boom(B, 60, sndSz(t, 260, 380, 520), sndSz(t, 0.22, 0.3, 0.4), 95);
-      flame(B, 120, sndSz(t, 900, 1300, 1800), sndSz(t, 0.1, 0.13, 0.17));
-      crack(B, 300, sndSz(t, 700, 1000, 1500), sndSz(t, 5, 9, 16), 0.12);
-    }
-  };
-  R["spark-hurl-torch"] = {
-    one: function (t, n, B) {
-      whoosh(B, 0, 820, 350, 1500, 0.12);
-      boom(B, 850, sndSz(t, 240, 360, 500), sndSz(t, 0.22, 0.3, 0.4), 105);
-      flame(B, 880, sndSz(t, 900, 1300, 1700), sndSz(t, 0.1, 0.13, 0.16));
-      crack(B, 1000, 1200, sndSz(t, 5, 9, 14), 0.12);
-    }
-  };
-  R["spark-wildfire"] = {
-    one: function (t, n, B) {
-      boom(B, 0, 400, 0.3 * scale(n), 90);
-      whoosh(B, 50, sndSz(t, 1500, 1900, 2400), 400, 1800, 0.13);
-      flame(B, 150, sndSz(t, 1500, 2000, 2600), 0.14);
-      crack(B, 300, sndSz(t, 1200, 1600, 2200), sndSz(t, 8, 14, 22), 0.12);
-    }
-  };
-  R["spark-scorched-earth"] = {
-    one: function (t, n, B) {
-      var d = sndSz(t, 1800, 2400, 3200);
-      sndPlay("rumble", B, function () {
-        sndTone({ at: B, dur: d, type: "sine", f0: 58, f1: 36, gain: 0.3, atk: 0.3 });
-        sndNoise({ at: B, dur: d, type: "lowpass", f0: 260, f1: 110, q: 1, gain: 0.16, atk: 0.4 });
-      });
-      for (var i = 0; i < sndSz(t, 3, 5, 8); i++)
-        (function (at) {
-          sndPlay("snap" + (i % 2), B + at, function () {
-            sndNoise({ at: B + at, dur: 70, type: "highpass", f0: 1800, f1: 900, q: 0.7, gain: 0.16, atk: 0.003 });
-          });
-        })(300 + i * (d / 9));
-      crack(B, 800, d - 600, sndSz(t, 6, 10, 16), 0.1);
-    }
-  };
-  R["spark-wall-of-fire"] = {
-    one: function (t, n, B) {
-      boom(B, 0, 300, 0.22, 90);
-      whoosh(B, 0, sndSz(t, 1200, 1600, 2200), 300, 2000, 0.15);
-      flame(B, 200, sndSz(t, 1200, 1800, 2400), 0.15);
-      crack(B, 500, 1200, sndSz(t, 6, 10, 14), 0.1);
-    }
-  };
-  R["spark-fireball"] = {
-    one: function (t, n, B) {
-      sndPlay("whistle", B, function () {
-        sndTone({ at: B, dur: 1000, type: "triangle", f0: 280, f1: 1300, gain: 0.07, atk: 0.2 });
-      });
-      whoosh(B, 0, 1050, 500, 2200, 0.13);
-      var d = sndSz(t, 700, 1100, 1700) + Math.min(n, 12) * 25;
-      boom(B, 1100, d, sndSz(t, 0.4, 0.55, 0.7), 140);
-      sndPlay("debris", B + 1150, function () {
-        sndNoise({ at: B + 1150, dur: d, type: "lowpass", f0: 3000, f1: 300, q: 0.7, gain: 0.2, atk: 0.01 });
-      });
-      crack(B, 1400, 1500, sndSz(t, 6, 12, 20), 0.12);
-    }
-  };
-  R["spark-firestorm"] = {
-    one: function (t, n, B) {
-      var d = sndSz(t, 2200, 2800, 3600);
-      whoosh(B, 0, d, 300, 1500, 0.15);
-      flame(B, 100, d, 0.12);
-      crack(B, 200, d, sndSz(t, 14, 20, 24), 0.12);
-    }
-  };
-  R["spark-ember-trap"] = {
-    one: function (t, n, B) {
-      sndPlay("snap", B, function () {
-        sndNoise({ at: B, dur: 60, type: "highpass", f0: 2500, f1: 1200, q: 0.7, gain: 0.25, atk: 0.002 });
-      });
-      boom(B, 40, sndSz(t, 260, 360, 480), sndSz(t, 0.22, 0.3, 0.4), 100);
-      flame(B, 100, sndSz(t, 900, 1300, 1700), 0.11);
-      crack(B, 250, 900, sndSz(t, 5, 8, 12), 0.12);
-    }
-  };
-  R["spark-rising-heat"] = {
-    one: function (t, n, B) {
-      var d = sndSz(t, 1500, 2000, 2600);
-      sndPlay("shimmer", B, function () {
-        sndTone({ at: B, dur: d, type: "sine", f0: 380, f1: 520, gain: 0.05, atk: 0.5 });
-        sndTone({ at: B, dur: d, type: "sine", f0: 384, f1: 526, gain: 0.05, atk: 0.5 });
-        sndNoise({ at: B, dur: d, type: "bandpass", f0: 2200, f1: 3600, q: 3, gain: 0.04, atk: 0.5 });
-      });
-      flame(B, 200, d - 300, 0.06);
-    }
-  };
-  R["spark-kindle"] = {
-    one: function (t, n, B) {
-      flame(B, 0, 900, 0.07);
-      sndPlay("chime", B + 300, function () {
-        [880, 1175, 1568, 1760].forEach(function (f, i) {
-          sndTone({ at: B + 300 + i * 120, dur: 500, type: "triangle", f0: f, f1: f * 0.99, gain: 0.07, atk: 0.005 });
-        });
-      });
-      sndPlay("flick", B + 800, function () {
-        sndNoise({ at: B + 800, dur: 120, type: "bandpass", f0: 3000, f1: 1500, q: 1.5, gain: 0.08, atk: 0.004 });
-      });
-    }
-  };
-  R["spark-volcanic-fumes"] = {
-    one: function (t, n, B) {
-      sndPlay("vent", B, function () {
-        sndNoise({ at: B, dur: sndSz(t, 700, 900, 1100), type: "bandpass", f0: 2400, f1: 1500, q: 1.2, gain: 0.15, atk: 0.05 });
-        sndTone({ at: B, dur: 700, type: "sine", f0: 70, f1: 55, gain: 0.2, atk: 0.1 });
-      });
-      boom(B, 900, sndSz(t, 260, 360, 480), sndSz(t, 0.22, 0.3, 0.4), 100);
-      flame(B, 950, 1200, 0.1);
-    }
-  };
-  R["spark-smouldering-ruins"] = {
-    one: function (t, n, B) {
-      var d = sndSz(t, 1800, 2300, 2900);
-      sndPlay("rumble", B, function () {
-        sndTone({ at: B, dur: d, type: "sine", f0: 52, f1: 40, gain: 0.16, atk: 0.4 });
-      });
-      sndPlay("hiss", B + 100, function () {
-        sndNoise({ at: B + 100, dur: d, type: "bandpass", f0: 1800, f1: 1100, q: 0.8, gain: 0.05, atk: 0.4 });
-      });
-      crack(B, 600, d - 500, sndSz(t, 5, 8, 12), 0.09);
-    }
-  };
-  R["spark-backflash"] = {
-    one: function (t, n, B) {
-      sndPlay("zap", B, function () {
-        sndTone({ at: B, dur: 450, type: "sawtooth", f0: 180, f1: 700, gain: 0.07, atk: 0.02 });
-        sndTone({ at: B + 250, dur: 450, type: "sawtooth", f0: 200, f1: 800, gain: 0.07, atk: 0.02 });
-      });
-      boom(B, 600, sndSz(t, 300, 420, 560), sndSz(t, 0.25, 0.33, 0.42), 120);
-      crack(B, 700, 900, sndSz(t, 5, 9, 14), 0.1);
-    }
-  };
-  R["spark-napalm"] = {
-    one: function (t, n, B) {
-      sndPlay("splash", B, function () {
-        sndNoise({ at: B, dur: 500, type: "bandpass", f0: 900, f1: 500, q: 0.7, gain: 0.16, atk: 0.02 });
-      });
-      whoosh(B, 700, 900, 300, 1600, 0.14);
-      boom(B, 800, 450, 0.4, 100);
-      boom(B, 1500, 400, 0.33, 120);
-      flame(B, 1000, 2400, 0.13);
-      crack(B, 1400, 1800, 14, 0.12);
-    }
-  };
+    });
+  });
+  card("volcanic-fumes", function (t, n, B) {
+    sndPlay("vent", B + H - 450, function () {
+      sndNoise({ at: B + H - 450, dur: 460, type: "bandpass", f0: 2400, f1: 1500, q: 1.2, gain: 0.14, atk: 0.1 });
+    });
+    bang(B, H, t, 1, 100);
+  });
+  card("smouldering-ruins", function (t, n, B) {
+    whoosh(B, H - 300, 320, 300, 1100, 0.12);
+    roar(B, H, 480, sndSz(t, 1, 1.15, 1.3));
+    snap(B, H + 20, 0.2);
+    snap(B, H + 190, 0.14);
+  });
+  card("backflash", function (t, n, B) {
+    sndPlay("zap", B + H - 350, function () {
+      sndTone({ at: B + H - 350, dur: 360, type: "sawtooth", f0: 180, f1: 800, gain: 0.07, atk: 0.02 });
+    });
+    bang(B, H, t, 0.9, 120);
+  });
+  card("napalm", function (t, n, B) {
+    whoosh(B, H - 350, 360, 300, 1500, 0.13);
+    sndPlay("splash", B + H, function () {
+      sndNoise({ at: B + H, dur: 260, type: "bandpass", f0: 1000, f1: 450, q: 0.7, gain: 0.16, atk: 0.006 });
+    });
+    bang(B, H, t, 1, 105);
+    roar(B, H + 60, 420, 1);
+  });
   /* Blaze of Glory: ignition when played, red-hot hum while it waits, then (at Combat start) the star build-up and the BOOM */
   R["spark-blaze-of-glory"] = {
     one: function (t, n, B) {

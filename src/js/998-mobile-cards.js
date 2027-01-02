@@ -1,6 +1,5 @@
 /* ===== Mobile mode, stage 2 (Request GS) =====
-   Hand strip + fan (#mobcards, body.mobhandopen), card picks (body.mobpick), long-press split sheet (#mobsplit), Select all here
-   (#mobsall in the info strip), Undo a move plan (#mobundo, Plan step only) and the Recruit sheet (#mobrec / body.mobrec: #buybox
+   Hand strip + fan (#mobcards, body.mobhandopen), card picks (body.mobpick), press and hold a stack for its details, Undo a move plan (#mobundo, Plan step only) and the Recruit sheet (#mobrec / body.mobrec: #buybox
    moves to the body while it is open). Landscape and portrait (body.mob); everything is behind the Mobile mode classes. */
 var MOBLP = null;
 var MOBRECHOME = null;
@@ -39,19 +38,9 @@ function mobCardEls() {
   rx.addEventListener("click", function () {
     mobRecruit(false);
   });
-  var sa = mobMk("button", "mobsall", "Select all", "mobsmall");
-  sa.hidden = true;
-  sa.addEventListener("click", function (e) {
-    e.stopPropagation();
-    mobSelectAll();
-  });
-  var sp = mobMk("div", "mobsplit", "", "");
-  sp.hidden = true;
-  [cards, rec, und, hx, rx, sp].forEach(function (e) {
+  [cards, rec, und, hx, rx].forEach(function (e) {
     b.appendChild(e);
   });
-  var info = document.getElementById("mobinfo");
-  if (info) info.appendChild(sa);
   var hb = document.getElementById("handbar");
   if (hb && window.MutationObserver)
     new MutationObserver(function () {
@@ -107,119 +96,15 @@ function mobUndo() {
   if (!ps.length) return;
   perform({ a: "planx", id: ps[ps.length - 1].id });
 }
-/* ---- picking units: select all, long-press split sheet ---- */
-function mobStack(at) {
-  var all = G.units.filter(function (u) {
-    return u.at === at && crOwn(u) && u.left > 0 && !u.dead && bzOk(u);
-  });
-  var free = all.filter(function (u) {
-    return !u.on && !planLocked(u);
-  });
-  return free.length ? free : all.filter(function (u) { return !u.on; }).length ? all.filter(function (u) { return !u.on; }) : all;
-}
-function mobSelectAll() {
-  if (!G || typeof sel !== "number" || sel < 0 || PH[G.ph] !== "Move") return;
-  mobStack(sel).forEach(function (u) {
-    moveSel[u.id] = true;
-  });
-  upOpen = true;
-  render();
-}
-function mobSplitUi(at) {
-  var P = document.getElementById("mobsplit");
-  if (!P || !G) return;
-  var us = mobStack(at);
-  P.innerHTML = "";
-  if (!us.length) {
-    P.hidden = true;
-    return;
-  }
-  var by = {},
-    order = [];
-  us.forEach(function (u) {
-    if (!by[u.def]) {
-      by[u.def] = [];
-      order.push(u.def);
-    }
-    by[u.def].push(u);
-  });
-  var h = mobMk("div", "", "Pick units to move from " + (cells[at] ? cells[at].name : "this space"), "mobsh");
-  P.appendChild(h);
-  order.forEach(function (d) {
-    var arr = by[d],
-      n = arr.filter(function (u) {
-        return moveSel[u.id];
-      }).length,
-      row = mobMk("div", "", "", "mobsrow"),
-      df = def(d),
-      nm = (df && (df.name || df.n)) || d;
-    row.appendChild(mobMk("span", "", nm + " (" + arr.length + ")", "mobsn"));
-    var set = function (k) {
-      arr.forEach(function (u) {
-        delete moveSel[u.id];
-      });
-      arr.slice(0, Math.max(0, Math.min(arr.length, k))).forEach(function (u) {
-        moveSel[u.id] = true;
-      });
-      mobSplitUi(at);
-    };
-    var mi = mobMk("button", "", "\u2212", "mobsb"),
-      pl = mobMk("button", "", "+", "mobsb");
-    mi.addEventListener("click", function () {
-      set(n - 1);
-    });
-    pl.addEventListener("click", function () {
-      set(n + 1);
-    });
-    row.appendChild(mi);
-    row.appendChild(mobMk("b", "", String(n), "mobsc"));
-    row.appendChild(pl);
-    P.appendChild(row);
-  });
-  var act = mobMk("div", "", "", "mobsact");
-  var mk = function (t, f) {
-    var b = mobMk("button", "", t, "mobitem");
-    b.addEventListener("click", f);
-    act.appendChild(b);
-  };
-  mk("All", function () {
-    us.forEach(function (u) {
-      moveSel[u.id] = true;
-    });
-    mobSplitUi(at);
-  });
-  mk("Half", function () {
-    us.forEach(function (u) {
-      delete moveSel[u.id];
-    });
-    order.forEach(function (d) {
-      by[d].slice(0, Math.ceil(by[d].length / 2)).forEach(function (u) {
-        moveSel[u.id] = true;
-      });
-    });
-    mobSplitUi(at);
-  });
-  mk("None", function () {
-    us.forEach(function (u) {
-      delete moveSel[u.id];
-    });
-    mobSplitUi(at);
-  });
-  mk("Done: tap a destination", function () {
-    P.hidden = true;
-    sel = at;
-    upOpen = false;
-    render();
-  });
-  P.appendChild(act);
-  P.hidden = false;
-}
-function mobSplitOpen(at) {
-  if (!G || PH[G.ph] !== "Move" && !moveOn()) return;
-  sel = at;
-  if (typeof DRAG !== "undefined" && DRAG) dragEnd();
+/* ---- press and hold a stack of your own: its details, as on the pictures of the unit strip ---- */
+function mobHold(at, d, g) {
+  var u = G.units.filter(function (x) {
+    return x.at === at && !x.dead && crOwn(x) && (ilView(x, acting) || x.def) === d;
+  })[0];
+  if (DRAG) dragEnd();
   NOCLICK = Date.now();
-  mobSplitUi(at);
+  if (!u) return;
+  unitTip(usTip(u.id, d), g);
 }
 document.addEventListener(
   "pointerdown",
@@ -229,11 +114,11 @@ document.addEventListener(
     if (!t || !moveOn()) return;
     var p = t.getAttribute("data-tok").split("|");
     if (+p[1] !== acting) return;
-    MOBLP = { x: e.clientX, y: e.clientY, at: +p[0], fired: false, id: e.pointerId };
+    MOBLP = { x: e.clientX, y: e.clientY, at: +p[0], d: p[2], g: t, fired: false, id: e.pointerId };
     MOBLP.t = setTimeout(function () {
       if (!MOBLP) return;
       MOBLP.fired = true;
-      mobSplitOpen(MOBLP.at);
+      mobHold(MOBLP.at, MOBLP.d, MOBLP.g);
     }, 500);
   },
   true,
@@ -283,13 +168,6 @@ function mobCardsSync() {
   var und = document.getElementById("mobundo");
   if (und) und.hidden = !mobPlans().length;
   b.classList.toggle("mobundo1", !!und && !und.hidden);
-  var sa = document.getElementById("mobsall");
-  if (sa) {
-    var can = G && PH[G.ph] === "Move" && typeof sel === "number" && sel >= 0 && mobStack(sel).length > 1;
-    sa.hidden = !can;
-  }
-  var sp = document.getElementById("mobsplit");
-  if (sp && !sp.hidden && (!G || PH[G.ph] !== "Move")) sp.hidden = true;
 }
 (function () {
   var r0 = render;
@@ -310,10 +188,8 @@ function mobCardsSync() {
 window.RealmMobile.apply = mobApply;
 window.RealmMobileCards = {
   hand: mobHandOpen,
-  split: mobSplitOpen,
-  all: mobSelectAll,
   undo: mobUndo,
   recruit: mobRecruit,
-  stack: mobStack,
+  hold: mobHold,
   sync: mobCardsSync,
 };

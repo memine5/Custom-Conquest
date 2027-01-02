@@ -79,7 +79,7 @@ function capSet(on, at) {
     CAPST.beat[acting] = G.turn;
     CAPST.beats++;
     CAPST.fresh = true;
-    if (sndOk("turn"))
+    if (sndOk("turn") && !swHeart())
       sndPlay("ui-heart", 0, function () {
         [0, 190, 820, 1010].forEach(function (t, i) {
           sndTone({ at: t, dur: i % 2 ? 190 : 150, type: "sine", f0: i % 2 ? 62 : 74, f1: 38, gain: i % 2 ? 0.13 : 0.17, atk: 0.006 });

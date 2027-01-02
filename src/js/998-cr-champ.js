@@ -332,6 +332,9 @@ function crChIntent(k, it, go) {
       return k === 1 || !multi() ? go() : "Only the host can skip ahead.";
     case "rwgo":
     case "fte":
+    case "rln":
+    case "march":
+    case "autoq":
     case "autolock":
       return go();
   }

@@ -14,7 +14,7 @@ function fteSet(k, at, on) {
     if (G.fte) delete G.fte[k];
     return "";
   }
-  if (!csOn() || G.cs !== "strike" || !b || b.done || b.sides.indexOf(k) < 0) return "That battle is not being fought.";
+  if (!csOn() || (G.cs !== "strike" && !rlOf(k, at)) || !b || b.done || b.sides.indexOf(k) < 0) return "That battle is not being fought.";
   G.fte = G.fte || {};
   G.fte[k] = { at: at, t: G.turn };
   return "";
@@ -52,7 +52,7 @@ function fteTick(now) {
   });
   if (!who.length || ((ABUSY || AQ.length) && now - FTE.since < 20000) || now - FTE.since < 500) return false;
   who.forEach(function (o) {
-    applyIntent(o, { a: "rwgo", at: w.at });
+    if (!rlAnswer(o, w.at)) applyIntent(o, { a: "rwgo", at: w.at });
   });
   commit();
   return true;
@@ -105,6 +105,7 @@ function fteLit(x) {
   b.dataset.o = x.o;
   b.setAttribute("aria-pressed", "true");
   b.appendChild(mk("span", "\ud83d\udd12", "ftk"));
+  if (rlOf(x.o, x.at)) b.appendChild(mk("small", " \u21a9 " + rlText(x.o, x.at)));
   if (two) b.appendChild(mk("small", " " + F[x.o].name));
   b.title = "Locked: your side fights on by itself until the battle is over. Click to unlock.";
   if (Date.now() - FTL.glow < 700) b.classList.add("glow");
@@ -124,7 +125,7 @@ function fteTitle() {
   var hd = ARN ? ARN.root.querySelector(".arhd") : null,
     l = hd ? fteAll().filter(function (x) { return x.at === ARN.at; }) : [],
     w = document.getElementById("ftwrap"),
-    sig = l.map(function (x) { return x.o; }).join();
+    sig = l.map(function (x) { return x.o + rlText(x.o, x.at); }).join();
   if (!l.length) {
     if (w) w.remove();
     return;

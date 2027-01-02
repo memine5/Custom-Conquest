@@ -51,13 +51,13 @@ function mv981Check() {
       }, 250);
     }
     if (PH[G.ph] !== "Setup" && !G.sandbox) {
-      var flip = false;
+      var flip = 0;
       Object.keys(s.own).forEach(function (n) {
-        if (o.own[n] !== undefined && o.own[n] !== s.own[n] && !fogged(+n)) flip = true;
+        if (o.own[n] !== undefined && o.own[n] !== s.own[n] && !fogged(+n)) flip++;
       });
       /* a space that changed hands in a fight plays its flag sound after the arena has closed */
       if (flip && arBusy()) held = true;
-      else if (flip) mvSound("flag");
+      else if (flip) mvSound("flag", flip);
     }
   }
   MV981.ok = true;

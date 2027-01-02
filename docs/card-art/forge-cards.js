@@ -192,30 +192,28 @@ L.push({
 });
 /* ---------- Delver's Anvil ---------- */
 L.push({
-  sg: function (c) { var m = cp(0, -30, 20); mfmark(c, m[0], m[1], 0.62, 1, 0); },
   id: "forge-delver-s-anvil", n: "Delver's Anvil", k: 1, T: 5.2, hit: 2.2, b: BC, own: [0, 4, 5, 13, 14], bare: [4, 5, 6, 13, 14, 15],
-  w: "Beside your capital the ground opens and the press rises: it is here to stay. A chest from a dungeon comes flying and lands on the anvil. One mighty blow, and it is a piece of equipment. The machine sinks back, but the smith's mark keeps glowing in the ground for the rest of the game.",
+  w: "Beside your capital the ground opens and the press rises. A chest from a dungeon comes flying and lands on the anvil. One mighty blow, and it is a piece of equipment. The machine sinks back, and the smith's mark glows in the ground for a moment longer.",
   cast: [CAP], at: function () { return [F(0, 0, 0, 1)]; },
-  bk: function (c, t) { var p = cp(5, -6, 6), z = 0.98; dim(c, this, t, 0, 3.8, 0.24); mfmark(c, p[0], p[1] + 8, 0.98, up(t, 4, 4.6), t); mach(c, t, p, z, 0.05, 3.7, [2.2]); },
+  bk: function (c, t) { var p = cp(5, -6, 6), z = 0.98; dim(c, this, t, 0, 3.8, 0.24); c.save(); c.globalAlpha *= 1 - up(t, 4.6, 5.15); mfmark(c, p[0], p[1] + 8, 0.98, up(t, 3.8, 4.3), t); c.restore(); mach(c, t, p, z, 0.05, 3.7, [2.2]); },
   fx: function (c, t) { var p = cp(5, -6, 6), z = 0.98, y = p[1] - 36 * z, u = S(t, 1.1, 1.75); if (u > 0 && t < 2.2) aqchest(c, p[0] + 210 * (1 - u), y - 110 * (1 - u) * u * 2.6 - 60 * (1 - u), 0.86, 0); mfdust(c, t, 1.75, p[0], y, 5, 40, 0.5); mfblow(c, t, 2.2, p[0], y, z, 1.25); mfsparks(c, t, 2.2, p[0], y, z); var o = up(t, 2.5, 2.9), a = [p[0], y - 5 - 46 * o]; if (t > 2.22) { if (t < 3.3) mfcard(c, a[0], a[1], 0.95 + 0.4 * o, 0, "boots", { fl: 1.25 * (1 - o), hot: 1 - S(t, 2.55, 3.1), glow: 0.8 }); else home(c, t, 3.3, 4, a, 1.35, "boots", { glow: 0.8 }); } },
 });
 /* ---------- Prospector's Claim ---------- */
 var VN = [[[-4, 6], [-24, 15], [-40, 10], [-60, 20]], [[4, 8], [6, 20], [-8, 29], [-4, 39]], [[8, 6], [26, 14], [40, 8], [60, 16]], [[10, 10], [24, 24], [34, 25], [46, 34]], [[-10, 10], [-24, 26], [-40, 28]], [[0, -14], [14, -26], [34, -25], [48, -34]], [[-6, -14], [-24, -24], [-36, -20], [-54, -30]]];
 L.push({
-  sg: function (c) { var m = cp(0, 34, 18); mfstake(c, m[0], m[1], 0.7, 1, 0); },
   id: "forge-prospector-s-claim", n: "Prospector's Claim", k: 1, T: 5.2, hit: 2.5, b: [360, 294, 168, 126], bare: DU,
   w: "Every dungeon lights up for you. The machine lets its great hammer crash down in front of the one you pick, and veins of gold light up in the ground all round it. A second blow, and they are twice as thick. Then an iron stake with your colour is driven in: this gold is yours.",
   cast: [], at: function () { return []; },
   bk: function (c, t) {
-    var p = cp(53, 6, 4), z = 0.86, h = cp(54, 0, 14); dim(c, this, t, 0, 3.6, 0.22); lit(c, t); var g = up(t, 1.65, 2.25), w = 5 + 5.5 * up(t, 2.5, 2.75) + 2 * abump(t, 2.5, 2.6, 2.7, 3); if (g > 0) { VN.forEach(function (q) { fglow(c, cp(54, q[1][0], q[1][1])[0], cp(54, q[1][0], q[1][1])[1], 46, "255,200,80", 0.45 * g); }); [[BA.o, 5], ["#e0a226", 0], ["#ffe89a", -999]].forEach(function (k) { VN.forEach(function (q) { var P = q.map(function (e) { return cp(54, e[0], e[1]); }), Q = [], i; for (i = 0; i <= 9; i++) Q.push(mupath(P, (i / 9) * g)); KIT.trail(c, Q, k[0], k[1] === -999 ? w * 0.34 : w + k[1]); }); }); }
-    if (g > 0.3) VN.forEach(function (q, i) { var j = 1 + (i % 2), v = up(g, j * 0.3, j * 0.3 + 0.3), e = cp(54, q[j][0], q[j][1]); mfnug(c, e[0], e[1], (5 + w * 0.95) * v, i); });
+    var p = cp(53, 6, 4), z = 0.86, h = cp(54, 0, 14); dim(c, this, t, 0, 3.6, 0.22); lit(c, t); var g = up(t, 1.65, 2.25), gz = 1 - up(t, 4.45, 5.1), w = 5 + 5.5 * up(t, 2.5, 2.75) + 2 * abump(t, 2.5, 2.6, 2.7, 3); c.save(); c.globalAlpha *= gz; if (g > 0) { VN.forEach(function (q) { fglow(c, cp(54, q[1][0], q[1][1])[0], cp(54, q[1][0], q[1][1])[1], 46, "255,200,80", 0.45 * g); }); [[BA.o, 5], ["#e0a226", 0], ["#ffe89a", -999]].forEach(function (k) { VN.forEach(function (q) { var P = q.map(function (e) { return cp(54, e[0], e[1]); }), Q = [], i; for (i = 0; i <= 9; i++) Q.push(mupath(P, (i / 9) * g)); KIT.trail(c, Q, k[0], k[1] === -999 ? w * 0.34 : w + k[1]); }); }); }
+    if (g > 0.3) VN.forEach(function (q, i) { var j = 1 + (i % 2), v = up(g, j * 0.3, j * 0.3 + 0.3), e = cp(54, q[j][0], q[j][1]); mfnug(c, e[0], e[1], (5 + w * 0.95) * v, i); }); c.restore();
     ygate(c, 54, 0, mfshake(t, [1.6, 2.5])); mach(c, t, p, z, 0.3, 3.3, [], { h: 1 }); var a = up(t, 1.0, 1.35) * (1 - up(t, 2.9, 3.2)); mfarm(c, p[0], p[1], z, a, 104 + (h[0] - p[0]) / z - 100, 1);
   },
   fx: function (c, t) {
     var p = cp(53, 6, 4), z = 0.86, h = cp(54, 0, 14), yb = p[1] - 122 * z, H = mfham(t, [1.6, 2.5]), a = up(t, 1.2, 1.4) * (1 - up(t, 2.8, 3)), y = h[1] - 62 * H * a - (1 - a) * 90; if (a > 0) { c.save(); c.globalAlpha *= a; KIT.trail(c, [[h[0], yb], [h[0], y - 24]], BA.o, 17); KIT.trail(c, [[h[0], yb], [h[0], y - 24]], MF.l, 11); c.translate(h[0], y); sfil(c, "M-27-32H27L31-8L26 0H-26L-31-8Z", MF.i, 3.4); sfil(c, "M10-32H27L31-8L26 0H13Z", MF.d, 0); sfil(c, "M-26-6H26V0H-26Z", MF.l, 2.2); sfil(c, "M-19-26H-5V-20H-19Z", MF.l, 0); c.restore(); }
     [1.6, 2.5].forEach(function (T) { mfblow(c, t, T, h[0], h[1], 0.9, 1.15); mfsparks(c, t, T, h[0], h[1], 0.95); mfdust(c, t, T, h[0], h[1], 8, 90, 0.7); }); var s = cp(54, 27, 20); mfdust(c, t, 3.42, s[0], s[1], 6, 46, 0.6);
   },
-  st: function (c, t) { var s = cp(54, 27, 20), u = S(t, 3.1, 3.4); mfstake(c, s[0], s[1], 0.86, u * u, t); },
+  st: function (c, t) { var s = cp(54, 27, 20), u = S(t, 3.1, 3.4); c.save(); c.globalAlpha *= 1 - up(t, 4.45, 5.1); mfstake(c, s[0], s[1], 0.86, u * u, t); c.restore(); },
 });
 CARDS.forge = { n: "Forge", style: "forge", home: "forge", vibe: "A machine does the work. The ground cracks open, a great iron press rises round its glowing anvil, gears turn, chains swing and the hammer crashes down in embers, smoke and steam. What it makes is really worn by your units.", list: L };
 })();

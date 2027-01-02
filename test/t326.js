@@ -40,12 +40,12 @@ set('set-ddeal');ok(!w.RealmDeckDeals.on()&&R.on(),'the scenes have a switch of 
 ok(Z.on()&&B.classList.contains('dlook')&&B.dataset.look==='eclipse','the screen has the look of the own deck: '+B.dataset.look);
 const vars=()=>['--ka','--kb','--kf','--kst'].map(v=>B.style.getPropertyValue(v));ok(vars().every(x=>x),'its colours and letters are set '+vars());
 G().fx.ec[seat].v=-2;rd();ok(Z.st.v===1,'Night '+Z.look()+Z.st.v);G().fx.ec[seat].v=1;rd();ok(Z.st.v===0,'Day');
-ok(q('#handbar>.dskrow>.dskin').length===1&&q('.dskin .pvtabs').length===1&&q('.dskin #eclbar').length===1,'one row with bar and tabs');rd();rd();ok(q('.dskin .pvtabs').length===1&&q('.dskin .pvtab').length===3,'still one after more redraws '+q('.dskin .pvtab').length);
+ok(q('#handbar>.dskrow>.dskin').length===1&&q('.dskin .pvtabs').length===1&&q('.dskin #eclbar').length===1,'one row with bar and tabs');rd();rd();ok(q('.dskin .pvtabs').length===1&&q('.dskin .pvtab:not(.hosort)').length===3,'still one after more redraws '+q('.dskin .pvtab').length);
 const nx=w.document.getElementById('nextph');ok(nx&&nx.__dsk&&nx.__dsk.k==='next','Next phase has its plate');
 const seen=[];for(const d of DK.concat('none','chaos')){const e=DK.indexOf(d);dk(d);seen.push(Z.look()===(e<0?'neutral':d))}
 ok(seen.every(x=>x),'every deck has its look, No deck and Chaos the war camp '+DK.concat('none','chaos').filter((d,i)=>!seen[i]));
 B.classList.add('spec');ok(Z.look()==='neutral','spectators see the war camp');B.classList.remove('spec');
-set('set-dscr');ok(!Z.on()&&!B.classList.contains('dlook')&&!B.dataset.look&&!q('.dskb,.dskrow,#dskhand,.dskcv').length,'off: nothing of it is left');ok(q('#handbar .pvtab').length===3,'and the tabs are back');
+set('set-dscr');ok(!Z.on()&&!B.classList.contains('dlook')&&!B.dataset.look&&!q('.dskb,.dskrow,#dskhand,.dskcv').length,'off: nothing of it is left');ok(q('#handbar .pvtab:not(.hosort)').length===3,'and the tabs are back');
 set('set-dscr');ok(B.classList.contains('dlook')&&q('.dskb').length>5,'on again')}
 // pop-ups, menus, Codex, Settings and battle window (998-deck-popups.js)
 {const V=w.RealmDeckPopups,$=i=>w.document.getElementById(i),dk=d=>{G().cards.deck[seat]=d;D().api.render()},wait=()=>new Promise(r=>setTimeout(r,60));dk('stone');await wait();

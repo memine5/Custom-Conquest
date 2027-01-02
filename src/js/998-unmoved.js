@@ -37,7 +37,7 @@ function umList() {
       if (p.o === acting) p.ids.forEach(function (id) { plan[id] = 1; });
     });
   G.units.forEach(function (u) {
-    if (u.dead || u.cd || u.on || !crOwn(u) || u.def === "castle" || u.def === "guardian" || plan[u.id] || !(u.left > 0) || umMoved(u) || umStayed(u)) return;
+    if (u.dead || u.cd || u.on || !crOwn(u) || u.def === "castle" || u.def === "guardian" || plan[u.id] || !(u.left > 0) || umMoved(u) || umStayed(u) || mrQuiet(u)) return;
     var k = u.at + "|" + u.def,
       e = by[k];
     if (!e) {
@@ -123,26 +123,6 @@ function umStay() {
     render();
   }
   return true;
-}
-function umPanel() {
-  var row = document.querySelector("#ulistz .cqrow"),
-    b = row && row.querySelector(".umstay"),
-    us = umOn() && row ? umPick() : [];
-  if (!row) return;
-  if (!us.length) {
-    if (b) b.remove();
-    return;
-  }
-  if (!b) {
-    b = mk("button", "Stay", "cqbar umstay");
-    b.type = "button";
-    b.title = "These units stay here this turn. The next stack that hasn’t moved is selected.";
-    b.addEventListener("click", umStay);
-    row.appendChild(b);
-  }
-  var on = us.every(umStayed);
-  b.classList.toggle("on", on);
-  b.setAttribute("aria-pressed", String(on));
 }
 function umLabel() {
   var b = document.getElementById("nextph");
@@ -233,7 +213,6 @@ function umAfter() {
   render = function () {
     var r = r0.apply(this, arguments);
     try {
-      umPanel();
       umDots();
       /* the small button of a sideways phone shows the same count */
       var x = document.getElementById("nextph"),

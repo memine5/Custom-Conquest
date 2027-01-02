@@ -19,7 +19,7 @@ ok(!!st,'arena open');
 console.log(Object.keys(st.tok),st.play);st.play=true;R.out('1|foot',1);
 R.hit({ao:2,ad:'foot',to:1,td:'foot',a:3,k:1},1);await sleep(700);console.log('after1',!!w.RealmArena.state(),Object.keys((w.RealmArena.state()||{tok:{}}).tok),JSON.stringify(G().units.map(u=>[u.owner,u.hp,u.dead])));
 ok(!!d.querySelector('#arena [data-ar="1|foot"]'),'dying unit stays until its own attack lands');
-R.hit({ao:1,ad:'foot',to:2,td:'foot',a:3,k:1},1);await sleep(700);
+R.hit({ao:1,ad:'foot',to:2,td:'foot',a:3,k:1},1);await sleep(1800);
 ok(!d.querySelector('#arena [data-ar="1|foot"]'),'then it goes down');
 }catch(e){fails++;console.log('ERR',e.stack)}
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)},600);

@@ -4,6 +4,13 @@ var rnd = KIT.rnd, up = fseg, S = KIT.seg, soft = "rgba(255,255,255,.28)";
 
 /* ---------- Arcana: the open spellbook ---------- */
 function corner(c, x, y, sx, sy, z) { c.save(); c.translate(x, y); c.scale(sx * z, sy * z); sfil(c, "M-3-3H24L17 6H8V17L-3 24Z", "#5a4fd6", 2.8); sfil(c, "M-1-1H18L14 3H4V12L-1 16Z", "#a99bff", 0); eoval(c, 4.4, 4.4, 2.4, 2.4, "#f7f3ff"); c.restore(); }
+/* the inkwell, u = how full */
+function inkwell(c, x, y, r, u, a, mv, t) {
+    var L = y + r - 3 - u * (2 * r - 9), i;
+    if (u > 0) sksoft(c, x, y, 40, "140,112,255", 0.35 + 0.6 * u); eoval(c, x, y, r + 2.6, r + 2.2, BA.o); eoval(c, x, y, r, r - 0.4, "#cfc6f7"); eoval(c, x, y + 1, r - 3.4, r - 4, "#8f85cc");
+    if (u > 0) { c.save(); c.beginPath(); c.ellipse(x, y + 1, r - 3, r - 3.6, 0, 0, 6.283); c.clip(); c.beginPath(); c.moveTo(x - r, y + r); for (i = 0; i <= 12; i++) c.lineTo(x - r + (2 * r * i) / 12, L + (1.2 + 2 * mv) * Math.sin(i * 0.9 + t * 7)); c.lineTo(x + r, y + r); c.closePath(); var g = c.createLinearGradient(0, L, 0, y + r); g.addColorStop(0, "#a78dff"); g.addColorStop(1, "#4a34d8"); c.fillStyle = g; c.fill(); [[-8, 6, 0], [6, 11, 1], [1, 1, 2]].forEach(function (q) { var v = a > 0 ? (t * 0.7 + q[2] * 0.33) % 1 : 0.4 + 0.2 * q[2]; if (y + r - 6 - v * 2 * r * u > L + 3) nqtw(c, x + q[0], y + r - 6 - v * 2 * r * u, 4.4, "#f4f0ff"); }); c.restore(); }
+    c.beginPath(); c.arc(x - 1, y, r - 6, 3.6, 4.5); c.lineWidth = 3.4; c.strokeStyle = "rgba(255,255,255,.85)"; c.stroke(); sfil(c, "M" + (x - 9) + " " + (y - r + 3) + "V" + (y - r - 4) + "H" + (x + 9) + "V" + (y - r + 3) + "Z", "#cfc6f7", 2.6); sfil(c, "M" + (x - 12) + " " + (y - r - 3) + "V" + (y - r - 8) + "H" + (x + 12) + "V" + (y - r - 3) + "Z", "#5a4fd6", 2.6);
+}
 UI.arcana = { n: "Arcana", d: "arcana", f: "MedievalSharp", rgb: "140,112,255", b: "#a99bff", bd: "#5a4fd6", g: ["#231c52", "#151033"], dk: "rgba(22,16,58,.34)", c: { a: "#cbbcff", tx: "#eae5ff", btn: "#2c2390", tab: "#efeaff", on: "#2c2390", st: "#f4f0ff", nx: "#ffffff" },
   w: "Your hand lies on the open pages of the spellbook. Tabs are ribbon bookmarks, buttons are lilac paper with metal corners. The inkwell holds your mana and glows brighter the fuller it is.",
   mat: function (c, w, h) { c.fillStyle = skgrad(c, h, ["#4a3fd0", "#342bae", "#282089"]); c.fillRect(0, 0, w, h); c.save(); c.globalAlpha = 0.5; uirep(w, 118, function (x, q, i) { aqrune(c, i * 3 + 2, x + q / 2, h / 2, Math.min(1.5, h / 30), 0.4, 1, { c: "#7f72ee", h: "#7f72ee", d: "#3a31b6" }); }); c.restore(); },
@@ -18,11 +25,9 @@ UI.arcana = { n: "Arcana", d: "arcana", f: "MedievalSharp", rgb: "140,112,255", 
   tab: function (c, w, h, X, a, t) { var d = X.on ? 7 : 2 + 2 * a, P = [[0, -3], [w, -3], [w, h + d], [w / 2, h + d - 7], [0, h + d]]; skfill(c, P, 0, X.on ? skgrad(c, h, ["#ffffff", "#ddd2ff"]) : skgrad(c, h, [mapMix("#5247dc", "#6257e2", a), "#342bae"]), 3.2); skline(c, [[4, 1], [4, h - 3]], X.on ? "#a99bff" : "#8f84ff", 2); skline(c, [[w - 4, 1], [w - 4, h - 3]], X.on ? "#a99bff" : "#8f84ff", 2); },
   btn: function (c, w, h, X, a, t) { if (a > 0) uiglow(c, w, h, "140,112,255", a); skfill(c, skrim(w, h, 11, 1, 4, { cut: 2 }), 0, skgrad(c, h, ["#ffffff", mapMix("#d9cdfa", "#efe8ff", a)]), 3); corner(c, 1, 1, 1, 1, 0.55); corner(c, w - 1, 1, -1, 1, 0.55); corner(c, 1, h - 1, 1, -1, 0.55); corner(c, w - 1, h - 1, -1, -1, 0.55); },
   bw: 186, bar: function (c, w, h, a, t, X) {
-    var m = X.max || 100, u = Math.max(0, Math.min(1, X.v / m)), x = 31, y = h / 2 + 3, r = 23, L = y + r - 3 - u * (2 * r - 9), mv = Math.max(X.mv || 0, a), i;
+    var m = X.max || 100, u = Math.max(0, Math.min(1, X.v / m)), x = 31, y = h / 2 + 3, r = 23, mv = Math.max(X.mv || 0, a);
     sfil(c, "M" + (x + 8) + " " + (y - 12) + "H" + (w - 12) + "L" + (w - 3) + " " + y + "L" + (w - 12) + " " + (y + 14) + "H" + (x + 8) + "Z", "#241c6e", 3); sfil(c, "M" + (x + 18) + " " + (y - 9) + "H" + (w - 14) + "L" + (w - 12) + " " + (y - 6) + "H" + (x + 20) + "Z", "#4a3fd0", 0);
-    if (u > 0) sksoft(c, x, y, 40, "140,112,255", 0.35 + 0.6 * u); eoval(c, x, y, r + 2.6, r + 2.2, BA.o); eoval(c, x, y, r, r - 0.4, "#cfc6f7"); eoval(c, x, y + 1, r - 3.4, r - 4, "#8f85cc");
-    if (u > 0) { c.save(); c.beginPath(); c.ellipse(x, y + 1, r - 3, r - 3.6, 0, 0, 6.283); c.clip(); c.beginPath(); c.moveTo(x - r, y + r); for (i = 0; i <= 12; i++) c.lineTo(x - r + (2 * r * i) / 12, L + (1.2 + 2 * mv) * Math.sin(i * 0.9 + t * 7)); c.lineTo(x + r, y + r); c.closePath(); var g = c.createLinearGradient(0, L, 0, y + r); g.addColorStop(0, "#a78dff"); g.addColorStop(1, "#4a34d8"); c.fillStyle = g; c.fill(); [[-8, 6, 0], [6, 11, 1], [1, 1, 2]].forEach(function (q) { var v = a > 0 ? (t * 0.7 + q[2] * 0.33) % 1 : 0.4 + 0.2 * q[2]; if (y + r - 6 - v * 2 * r * u > L + 3) nqtw(c, x + q[0], y + r - 6 - v * 2 * r * u, 4.4, "#f4f0ff"); }); c.restore(); }
-    c.beginPath(); c.arc(x - 1, y, r - 6, 3.6, 4.5); c.lineWidth = 3.4; c.strokeStyle = "rgba(255,255,255,.85)"; c.stroke(); sfil(c, "M" + (x - 9) + " " + (y - r + 3) + "V" + (y - r - 4) + "H" + (x + 9) + "V" + (y - r + 3) + "Z", "#cfc6f7", 2.6); sfil(c, "M" + (x - 12) + " " + (y - r - 3) + "V" + (y - r - 8) + "H" + (x + 12) + "V" + (y - r - 3) + "Z", "#5a4fd6", 2.6);
+    inkwell(c, x, y, r, u, a, mv, t);
   } };
 
 /* ---------- Oath: the golden altar ---------- */
@@ -93,5 +98,17 @@ UI.eclipse = { n: "Eclipse", d: "eclipse", f: "'Cinzel Decorative'", fw: "900", 
     for (i = -4; i <= 4; i++) { var p = at(i), z = i ? 6 : 8.4; tastar(c, p[0], p[1], z + 3, BA.o); tastar(c, p[0], p[1], z, i ? "#fff" : E.hi); } p = at(v); if (v >= 0) SKH.sun(c, p[0], p[1] - 1, 11.5 + a, { e: Math.max(a, X.mv || 0), l: X.l || [0, 0], t: a * t, ray: 0.95, dk: 0 }); else SKH.moon(c, p[0], p[1] - 1, 13 + a, { e: Math.max(a, X.mv || 0), l: X.l || [0, 0] });
   } };
 Object.keys(EC[0]).forEach(function (k) { if (k !== "m") Object.defineProperty(UI.eclipse, k, { get: function () { return ecc()[k]; }, enumerable: true }); }); Object.defineProperty(UI.eclipse, "c", { get: function () { return UI.eclipse.cs[UI.eclipse.v ? 1 : 0]; }, enumerable: true }); UI.eclipse.dk = "rgba(20,8,24,.42)";
+/* em(c, w, h, a, t, X) = the main piece of a bar alone, 92 x 52 like an ornament (banners of a big battle, 998-deck-emblems.js in the game). X.n = Night */
+UI.arcana.em = function (c, w, h, a, t) { inkwell(c, 46, 30, 23, 0.3 + 0.6 * a, a, a, t); };
+UI.oath.em = function (c, w, h, a, t) { var u = 0.12 + 0.8 * a + 0.06 * a * Math.sin(t * 5); if (a > 0) sksoft(c, 46, 24, 46, "255,222,130", 0.8 * a); [-1, 1].forEach(function (s) { ohwing(c, 46 + s * 8, 33, 0.68, s, u, 1); }); ohhalo(c, 46, 17 - 7 * a - 1.5 * a * Math.sin(t * 3), 17 + 3 * a, 1, 0.36); };
+UI.pact.em = function (c, w, h, a, t) {
+  sfil(c, "M10 1H82V47H10Z", skgrad(c, h, ["#fffaea", "#f0ddb0"]), 3); [[13, 44], [22, 30]].forEach(function (q) { skline(c, [[20, q[0]], [20 + q[1], q[0]]], "#a88ab4", 2.6); }); [1, 48].forEach(function (y) { drr(c, 4, y - 5, 84, 10, 5); c.fillStyle = "#efdfba"; c.fill(); c.lineWidth = 3; c.strokeStyle = BA.o; c.stroke(); });
+  if (a > 0) sksoft(c, 60, 30, 40, "232,140,255", a); ptwax(c, 60, 30, 15, mapMix("#b153c9", "#ee8cff", 0.7 * a)); ptfly(c, 62 - 30 * a, 24 - 14 * a - 2 * a * Math.sin(t * 4), 0.55 + 0.35 * a, 0.3 - 0.5 * a, a > 0 ? 0.55 + 0.45 * Math.cos(t * 9) : 0.9);
+};
+UI.chord.em = function (c, w, h, a, t) {
+  if (a > 0) sksoft(c, 46, 27, 50, "255,226,120", 0.7 * a); skfill(c, uirim(-2, 1, 96, 50, 13, 1.2, 9, { cut: 5 }), 0, skgrad(c, h, ["#fff7dd", "#ecd49c"]), 3.2); for (var i = 0; i < 5; i++) skline(c, [[5, 12 + i * 7], [87, 12 + i * 7]], a > 0.5 ? "#c9820e" : "#7d5a32", 1.8); SKH.clef(c, 17, 27, 0.98, "#43260f");
+  ["b", "r", "g"].forEach(function (q, i) { munote(c, 38 + i * 18, 34 - i * 5 - 8 * a * Math.max(0, Math.sin(t * 7 - i * 1.1)), 0.86, 1, q, 0, 1); });
+};
+UI.eclipse.em = function (c, w, h, a, t, X) { if (a > 0) sksoft(c, 46, 27, 44, X.n ? "190,208,255" : "255,200,90", 0.7 * a); SKH[X.n ? "moon" : "sun"](c, 46, 27, X.n ? 25 : 19, { e: a, l: [0, 0], t: a * t, ray: 0.95, dk: 0 }); };
 Object.assign(UIH, { halo: halo, wax: wax, marble: marble, brass: brass, grad2: skgrad2 });
 })();

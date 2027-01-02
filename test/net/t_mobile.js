@@ -180,10 +180,10 @@ for(const [w,h,tag] of [[852,393,'sideways'],[393,852,'upright']]){
  await p.evaluate(()=>{const D=RealmDebug();RealmChoice.chcOpen(1,'x','Pick one','test',[{name:'A',text:'a',tag:''},{name:'B',text:'b',tag:''}]);D.api.render()});await p.waitForTimeout(700);
  e=await inDock('#pickbar');ok(!e,tag+': choice bar in the dock '+e);
  await p.evaluate(()=>{const D=RealmDebug();if(D.G.cards.chc)D.G.cards.chc={};D.api.render()});await p.waitForTimeout(300);
- // the split sheet
- await p.evaluate(()=>{const s=document.getElementById('mobsplit');if(s){s.hidden=false;s.style.display=''}});await p.waitForTimeout(100);
- e=await inDock('#mobsplit');ok(!e,tag+': split sheet in the dock '+e);
- await p.evaluate(()=>{const s=document.getElementById('mobsplit');if(s)s.hidden=true});
+ // the unit strip
+ await p.evaluate(()=>{const D=RealmDebug(),n=D.cells.findIndex(c=>c.cap===1);RealmReach.sel(n);D.api.render()});await p.waitForTimeout(200);
+ e=await inDock('#upop');ok(!e,tag+': unit strip in the dock '+e);
+ await p.evaluate(()=>{[...document.querySelectorAll('#upop button')].filter(b=>/^(Close|×)$/.test(b.textContent)).forEach(b=>b.click())});
 }
 // upright small map: zoom by pinch-like camera change and card target taps work (moves checked above)
 await p.setViewportSize({width:393,height:852});await p.waitForTimeout(1400);
